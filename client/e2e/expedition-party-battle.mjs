@@ -18,9 +18,12 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
+const flank = process.argv.includes("--flank");
 const groundSpells = [
   {
-    fixture: ["TestRockfallFixture", "KITHLANDS_ROCKFALL_FIXTURE"],
+    fixture: flank
+      ? ["TestRockfallFlank", "KITHLANDS_FLANK_FIXTURE"]
+      : ["TestRockfallFixture", "KITHLANDS_ROCKFALL_FIXTURE"],
     kind: "goblin",
     cast: "Rockfall",
     label: "rockfall",
@@ -45,6 +48,10 @@ const groundSpells = [
   },
 ].filter(({ label }) => process.argv.includes("--" + label));
 const [groundSpell] = groundSpells;
+if (flank) {
+  assert.equal(groundSpell?.label, "rockfall");
+  assert(!process.argv.includes("--dodge"), "Keep the tank still for --flank");
+}
 const ricochet = process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
@@ -309,6 +316,11 @@ try {
         received: Date.now(),
         hp: f.party[0].hp,
         position: [f.party[0].x, f.party[0].z],
+        healer: flank && [f.party[2].x, f.party[2].z],
+        range:
+          flank &&
+          caster &&
+          Math.hypot(f.party[2].x - caster.x, f.party[2].z - caster.z),
         warning: caster && {
           actor: caster.id,
           cast: caster.cast,
@@ -746,6 +758,18 @@ try {
       Math.hypot(x - warning.x, z - warning.z) > warning.radius;
     if (dodge) await page.keyboard.down("e");
     await shot("warning");
+    if (flank) {
+      assert(trace[0].range > 7);
+      const flanked = await waitFor((f) => f.range < 7 || !f.warning);
+      assert(flanked.warning && flanked.range >= 4.5);
+      console.log(
+        "Healer range",
+        trace[0].range,
+        flanked.range,
+        flanked.warning.remaining,
+      );
+      await shot("flank");
+    }
     if (dodge) {
       const safe = await waitFor((f) => outside(f) || !f.warning);
       await page.keyboard.up("e");
@@ -758,8 +782,15 @@ try {
     assert.equal(released.waves.length, 1);
     const [wave] = released.waves;
     assert.equal(wave.label, groundSpell.label);
-    assert.equal(outside(released), dodge);
-    assert.equal(released.hp < trace[0].hp, !dodge);
+    if (flank) {
+      for (const frame of trace) {
+        assert(outside({ position: frame.healer }));
+        assert.deepEqual(frame.position, trace[0].position);
+        if (frame === released) break;
+      }
+    }
+    assert.equal(outside(released), dodge || flank);
+    assert.equal(released.hp < trace[0].hp, !dodge && !flank);
     for (const key of ["actor", "x", "z", "radius"])
       assert.equal(wave[key], warning[key]);
     for (const [ms, name] of [

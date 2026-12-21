@@ -38,6 +38,50 @@ func settleParty(t *testing.T, f *fieldSession) {
 	}
 }
 
+func TestBacklineBlockedByCast(t *testing.T) {
+	for _, tc := range []struct {
+		name               string
+		knockedOut, member int
+	}{
+		{"healer", striker, healer},
+		{"tank down", tank, healer},
+		{"ranged damage", healer, striker},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			member := tc.member
+			f := marchingTrio(t)
+			f.Progress.HP[tc.knockedOut] = 0
+			if tc.knockedOut == tank {
+				f.Leader = striker
+			}
+			e := positionParty(f, point{X: 1.5})
+			f.Formation = "wedge"
+			f.Members[member] = point{X: -7.7, Z: 1.35}
+			wing := point{Z: 1}
+			goal := f.combatPosition(member, e, wing)
+			f.markCast(e, "Rockfall", 2.4, 2.35, goal)
+			start := f.anchor()
+			step := f.moveSpeed(member) * .05
+			for range 46 {
+				at := f.Members[member]
+				next := f.mobileStep(member, (member-f.Leader+3)%3, wing, step, e, true)
+				if at.dist(next) > step+1e-6 || f.blastAt(next) != nil || !f.mesh.clear(at, next) {
+					t.Fatal("unsafe move", at, next)
+				}
+				f.Members[member] = next
+			}
+			at := f.Members[member]
+			if f.anchor() != start || e.dist(at) >= f.attackReach(member) || e.dist(at) < 4.5 || !f.mesh.clear(at, e.point) {
+				t.Fatal("blocked member failed to take an open flank", at, e.dist(at))
+			}
+			e.endWindup()
+			if next := f.mobileStep(member, (member-f.Leader+3)%3, wing, step, e, true); next.dist(goal) >= at.dist(goal) {
+				t.Fatal("member failed to return after warning", next)
+			}
+		})
+	}
+}
+
 func TestCombatPositionRoles(t *testing.T) {
 	for _, shape := range []string{"wedge", "column", "spread"} {
 		t.Run(shape, func(t *testing.T) {

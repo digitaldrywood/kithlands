@@ -81,6 +81,54 @@ func TestStormbreakInterception(t *testing.T) {
 	}
 }
 
+func TestRockfallFlank(t *testing.T) {
+	f := marchingTrio(t)
+	f.journalAction("guide:seen")
+	e := f.foe("slate")
+	f.warp(e.add(point{X: 1.5}))
+	f.Target, e.Chasing, e.Threat[tank] = e.ID, true, 100
+	f.Formation = "wedge"
+	f.Members[healer] = e.add(point{X: 9.2, Z: -1.35})
+	f.Members[striker] = e.add(point{X: 5.84, Z: 1.35})
+	f.Attack = [3]float64{5, 5, 5}
+	f.Doctrine = map[string]int{f.Lineup[healer]: 3}
+	center := f.combatPosition(healer, e, point{Z: -1})
+	f.markCast(e, "Rockfall", 1.6, 2.35, center)
+	file := filepath.Join(t.TempDir(), "flank.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	boss := g.foe("slate")
+	if !liveBlast(boss) || boss.dist(g.Members[healer]) <= g.attackReach(healer) {
+		t.Fatal("missing blocked lane", g.Members)
+	}
+	reached := false
+	for tick := 0; tick < 40 && liveBlast(boss); tick++ {
+		pulse(g, fieldCommand{Init: tick == 0})
+		if g.insideImpact(healer, center, 2.35) || g.anchor() != f.anchor() {
+			t.Fatal("entered warning or moved leader", g.Members)
+		}
+		at := g.Members[healer]
+		if liveBlast(boss) && boss.dist(at) < g.attackReach(healer) && g.mesh.clear(at, boss.point) {
+			reached = true
+		}
+	}
+	if !reached || liveBlast(boss) {
+		t.Fatal("lost shot before impact", g.Members, center, boss.Remaining)
+	}
+	if dest := os.Getenv("KITHLANDS_FLANK_FIXTURE"); dest != "" {
+		if err := f.save(dest); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestPartyBattleFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_BATTLE_FIXTURE")
 	f := stewardParty(t)

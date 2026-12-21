@@ -165,10 +165,15 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 	if focus != nil {
 		focus = f.priorityInReach(i, focus, true)
 		// Keep a non-evading profile committed to its attack during a tell.
-		if !dodge && liveBlast(focus) && at.dist(focus.point) < f.attackReach(i) && f.mesh.clear(at, focus.point) {
+		reach := f.attackReach(i)
+		if !dodge && liveBlast(focus) && at.dist(focus.point) < reach && f.mesh.clear(at, focus.point) {
 			return at
 		}
-		goal = f.combatPosition(i, focus, wing)
+		if dodge && reach > 3 {
+			goal = f.firingPosition(i, &focus.fieldEnemy, wing, nil, true)
+		} else {
+			goal = f.combatPosition(i, focus, wing)
+		}
 		next = f.mesh.approach(at, goal, step)
 	} else {
 		goal = f.formationGoal(rank, wing)
@@ -246,22 +251,27 @@ func (f *fieldSession) nearBlast(p point, margin float64) *foeState {
 // Sample landing points on the earliest blast rim. Stay on the mesh and
 // within the normal walking budget. Pass around a warning only for a safe goal.
 func (f *fieldSession) evade(member int, at, next, goal point, step float64, focus *foeState) point {
+	reach := f.attackReach(member)
 	e := f.blastAt(at)
 	if e == nil {
 		const clearance = .55
 		if block := f.nearBlast(next, clearance); block != nil {
 			center := point{block.AOEX, block.AOEZ}
-			if f.attackReach(member) > 3 && goal.dist(center) <= block.Radius && f.mesh.clear(center, goal) {
+			if reach > 3 && goal.dist(center) <= block.Radius && f.mesh.clear(center, goal) {
 				return f.safeOutwardStep(at, center, block.Radius+clearance, step)
 			}
 			if danger := f.blastAt(next); danger != nil {
+				if focus != nil && reach > 3 && focus.dist(at) >= reach {
+					if flank := f.skirtBlast(at, f.anchor(), danger, step); flank != at && f.meleeAt(at, flank, nil) == nil {
+						return flank
+					}
+				}
 				return f.skirtBlast(at, goal, danger, step)
 			}
 		}
 		return next
 	}
 	speed := f.moveSpeed(member)
-	reach := f.attackReach(member)
 	backline := reach > 3
 	var threats []point
 	var idle []patrolZone

@@ -38,10 +38,10 @@ type combatLine struct {
 // Measure combat slots from the enemy, independent of the leader's last
 // movement direction. Near a wall try the flanks before shortening the lane.
 func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
-	return f.firingPosition(i, &e.fieldEnemy, wing, nil)
+	return f.firingPosition(i, &e.fieldEnemy, wing, nil, false)
 }
 
-func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats []point) point {
+func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats []point, dodge bool) point {
 	lead := f.anchor()
 	back := f.Facing.mul(-1)
 	if d := e.dist(lead); d > .1 {
@@ -113,9 +113,16 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 	}
 	front := f.frontliner()
 	const spacing = foeMeleeReach + .55
+	var warnings []patrolZone
 	var idle []patrolZone
 	for j := range f.Foes {
 		other := &f.Foes[j]
+		if dodge && liveBlast(other) {
+			center := point{other.AOEX, other.AOEZ}
+			if center.dist(lead) <= formationTether+other.Radius+.22 {
+				warnings = append(warnings, patrolZone{center, other.Radius + .22})
+			}
+		}
 		if other.HP <= 0 || other.Returning || other.ID == e.ID {
 			continue
 		}
@@ -127,6 +134,9 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 			threats = append(threats, other.point)
 		}
 	}
+	if len(warnings) > 0 && e.dist(at) < reach && f.mesh.clear(at, e.point) {
+		warnings = nil
+	}
 	patient := -1
 	if healing && f.Progress.Size == 3 {
 		other := 3 - i - f.Leader
@@ -134,7 +144,8 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 			patient = other
 		}
 	}
-	var fallback, covered, exposed point
+	var fallback, covered, exposed, blocked point
+	haveBlocked := false
 	haveFallback, haveCovered, haveExposed := false, false, false
 	clear := func(p point) bool {
 		if d := p.dist(lead); d < gap || d > formationTether || p.dist(e.point) >= reach-.1 {
@@ -163,6 +174,14 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 				exposed, haveExposed = p, true
 			}
 			return false
+		}
+		for _, warning := range warnings {
+			if p.dist(warning.point) <= warning.radius && f.mesh.clear(warning.point, p) {
+				if !haveBlocked {
+					blocked, haveBlocked = p, true
+				}
+				return false
+			}
 		}
 		if patient >= 0 && !f.mesh.clear(p, f.Members[patient]) {
 			if !haveCovered {
@@ -243,6 +262,9 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 	}
 	if haveCovered {
 		return covered
+	}
+	if haveBlocked {
+		return blocked
 	}
 	if haveExposed {
 		return exposed

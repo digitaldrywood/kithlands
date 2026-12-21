@@ -101,7 +101,7 @@ func (f *fieldSession) move(dt float64) {
 		}
 		wing := side.mul(float64(2*j - 3))
 		if len(entries) > 0 {
-			goal := f.firingPosition(i, &fieldEnemy{point: entries[0]}, wing, entries[1:])
+			goal := f.firingPosition(i, &fieldEnemy{point: entries[0]}, wing, entries[1:], false)
 			f.Members[i] = f.mesh.approach(f.Members[i], goal, step)
 			continue
 		}

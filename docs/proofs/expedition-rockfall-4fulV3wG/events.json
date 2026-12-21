@@ -1,0 +1,403 @@
+[
+  {
+    "received": 1797823137696,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      20.2,
+      -37.35
+    ],
+    "range": 9.29852138783366,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 1.6,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823142952,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      20.2,
+      -37.35
+    ],
+    "range": 9.29852138783366,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 1.6,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823143085,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      19.535626413094533,
+      -37.70367762112527
+    ],
+    "range": 8.703989642723624,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 1.466787834,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823143248,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      19.56878954999401,
+      -36.953863353345206
+    ],
+    "range": 8.62171732597059,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 1.3334246669999998,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823143351,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      19.30954084990148,
+      -36.529187387707346
+    ],
+    "range": 8.326374266599474,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 1.2001367919999997,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823143485,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      18.978141784089782,
+      -35.856700870642705
+    ],
+    "range": 7.979428611593304,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 1.0668764589999995,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823143635,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      18.36318252354296,
+      -35.292192179352014
+    ],
+    "range": 7.397124359234399,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 0.9103801249999994,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823143768,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.91658760274069,
+      -34.875624021257984
+    ],
+    "range": 7.00738220792603,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 0.7827334999999993,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823143901,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.70739307730959,
+      -34.51648172970595
+    ],
+    "range": 6.869494038998567,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 0.6502211669999992,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823144051,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.70739307730959,
+      -34.51648172970595
+    ],
+    "range": 6.869494038998567,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 0.5005587499999992,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823144185,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.70739307730959,
+      -34.51648172970595
+    ],
+    "range": 6.869494038998567,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 0.36710504199999916,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823144318,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.70739307730959,
+      -34.51648172970595
+    ],
+    "range": 6.869494038998567,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 0.23377995899999918,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823144452,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.70739307730959,
+      -34.51648172970595
+    ],
+    "range": 6.869494038998567,
+    "warning": {
+      "actor": "slate",
+      "cast": "Rockfall",
+      "x": 17.09,
+      "z": -37.35,
+      "radius": 2.35,
+      "remaining": 0.10035704199999917,
+      "followUp": false
+    },
+    "waves": []
+  },
+  {
+    "received": 1797823144585,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.70739307730959,
+      -34.51648172970595
+    ],
+    "waves": [
+      {
+        "label": "rockfall",
+        "x": 17.09,
+        "z": -37.35,
+        "radius": 2.35,
+        "actor": "slate",
+        "target": "",
+        "amount": 0,
+        "kind": "rupture"
+      }
+    ]
+  },
+  {
+    "received": 1797823144734,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.380853951237395,
+      -34.294130251595064
+    ],
+    "waves": []
+  },
+  {
+    "received": 1797823144884,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.105057057210477,
+      -34.592227060075196
+    ],
+    "waves": []
+  },
+  {
+    "received": 1797823145017,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.09,
+      -34.65
+    ],
+    "waves": []
+  },
+  {
+    "received": 1797823145150,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.09,
+      -34.65
+    ],
+    "waves": []
+  },
+  {
+    "received": 1797823145285,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.09,
+      -34.65
+    ],
+    "waves": []
+  },
+  {
+    "received": 1797823145418,
+    "hp": 35,
+    "position": [
+      12.5,
+      -36
+    ],
+    "healer": [
+      17.09,
+      -34.65
+    ],
+    "waves": []
+  }
+]
