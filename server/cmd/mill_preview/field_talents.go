@@ -245,10 +245,14 @@ func (f *fieldSession) talent(i int, kind string) float64 {
 	return total
 }
 
+func (f *fieldSession) guardDuration(i int) float64 {
+	return 4 + f.talent(i, "guard")
+}
+
 func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
 	i := s.Owner
 	if s.ID == "guard" {
-		s.Description = fmt.Sprintf("Hold nearby foes’ attention and block 75%% of damage for %.0fs. Protect everyone at level 4 with three heroes.", 4+f.talent(i, "guard"))
+		s.Description = fmt.Sprintf("Hold nearby foes’ attention and block 75%% of damage for %gs. Protect everyone at level 4 with three heroes.", f.guardDuration(i))
 	}
 	if s.ID == "spark" && f.meleeDPS(i) {
 		s.Range = f.attackReach(i)

@@ -72,6 +72,18 @@ func TestOathkeeperDeadlines(t *testing.T) {
 	if got := f.exposedAlly(healer, 2); got != tank {
 		t.Fatal("protection cannot land before the early impact", got)
 	}
+	key := "intercede:" + f.Lineup[striker]
+	for _, margin := range []float64{0, combatStep / 2, combatStep} {
+		f.Cooldowns[key] = early.Remaining + margin
+		want := striker
+		if margin >= combatStep {
+			want = tank
+		}
+		if got := f.exposedAlly(healer, 1); got != want {
+			t.Errorf("Intercede margin %g targeted %d, want %d", margin, got, want)
+		}
+	}
+	delete(f.Cooldowns, key)
 	f.Shield = 2.5
 	if got := f.exposedAlly(healer, 1); got != tank {
 		t.Fatal("ignored current shield", got)
@@ -81,6 +93,15 @@ func TestOathkeeperDeadlines(t *testing.T) {
 		t.Fatal("both impacts are already covered", got)
 	}
 	f.Shield = 0
+	late.Remaining = 9
+	early.Remaining = 1 + f.veilDuration(healer) - combatStep/2
+	if got := f.exposedAlly(healer, 1); got != -1 {
+		t.Errorf("premature Intercede for %d", got)
+	}
+	early.Remaining -= combatStep
+	if got := f.exposedAlly(healer, 1); got != striker {
+		t.Fatal("missed safe Intercede", got)
+	}
 	early.Remaining, late.Remaining = 8, 9
 	if got := f.exposedAlly(healer, 1); got != -1 {
 		t.Fatal("protection would expire before impact", got)

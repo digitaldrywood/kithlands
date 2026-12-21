@@ -192,13 +192,20 @@ func (f *fieldSession) threatensParty(e *foeState) bool {
 
 // Shields tick down before damage. The final step can be up to
 // combatStep long, even if the cast has only a fraction of it left.
+func coversImpact(expires, impact float64) bool {
+	return expires >= impact+combatStep
+}
+
 func (f *fieldSession) shieldCoversImpact(e *foeState) bool {
-	return f.Shield >= e.Remaining+combatStep
+	return coversImpact(f.Shield, e.Remaining)
 }
 
 // Call after threatensParty. A tank who stepped out of a warning can
 // protect the allies still inside only after learning party-wide guard.
 func (f *fieldSession) guardCoversCast(s fieldSkill, e *foeState) bool {
+	if !coversImpact(f.guardDuration(s.Owner), e.Remaining) {
+		return false
+	}
 	return s.AOE || e.Radius <= 0 || f.insideImpact(s.Owner, point{e.AOEX, e.AOEZ}, e.Radius)
 }
 
@@ -539,7 +546,7 @@ func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime fu
 		if damage < hp {
 			return false
 		}
-		if !basic && level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && f.rules.Apprentice["oath"].Seconds >= hits.firstAt+combatStep {
+		if !basic && level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && coversImpact(f.rules.Apprentice["oath"].Seconds, hits.firstAt) {
 			damage = f.protectedDamage(hits)
 		}
 		amount := basicHealAmount(level)

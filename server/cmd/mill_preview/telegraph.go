@@ -47,7 +47,7 @@ func (f *fieldSession) protectedDamage(hits impactDamage) int {
 }
 
 func (f *fieldSession) predictedDamage(j int, at float64, hits impactDamage) int {
-	if hits.total > 0 && f.Cooldowns["intercede:"+f.Lineup[j]] >= at+combatStep {
+	if hits.total > 0 && coversImpact(f.Cooldowns["intercede:"+f.Lineup[j]], at) {
 		return f.protectedDamage(hits)
 	}
 	return hits.total

@@ -63,14 +63,15 @@ func (f *fieldSession) exposedAlly(i int, duration float64) int {
 	if duration > 0 {
 		ready += combatStep
 	}
-	target, deadline := -1, duration+f.veilDuration(i)
+	expires := duration + f.veilDuration(i)
+	target, deadline := -1, expires
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		if e.Remaining <= ready || e.Remaining >= deadline || f.shieldCoversImpact(e) || !f.threatensParty(e) {
+		if e.Remaining <= ready || e.Remaining >= deadline || !coversImpact(expires, e.Remaining) || f.shieldCoversImpact(e) || !f.threatensParty(e) {
 			continue
 		}
 		for j := range f.Progress.Size {
-			if f.Progress.HP[j] <= 0 || !f.aidVisible(i, j) || f.Cooldowns["intercede:"+f.Lineup[j]] >= e.Remaining {
+			if f.Progress.HP[j] <= 0 || !f.aidVisible(i, j) || coversImpact(f.Cooldowns["intercede:"+f.Lineup[j]], e.Remaining) {
 				continue
 			}
 			if e.Radius <= 0 || f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
@@ -88,7 +89,7 @@ func (f *fieldSession) intercede(i int, automatic bool) {
 		amounts := f.mendAmounts(i, f.heroLevel(f.Lineup[i]), true, true)
 		rescue := f.rescuePatient(i, func(_ *foeState, j int, hits impactDamage) bool {
 			hp := f.healthAfterMend(i, j, amounts[j])
-			return f.veilDuration(i) >= hits.firstAt+combatStep && hits.total >= hp && f.protectedDamage(hits) < hp
+			return coversImpact(f.veilDuration(i), hits.firstAt) && hits.total >= hp && f.protectedDamage(hits) < hp
 		})
 		if rescue >= 0 {
 			j = rescue

@@ -32,6 +32,9 @@ execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_PARTY_FIXTURE: save,
+    KITHLANDS_TRAINED_GUARD: process.argv.includes("--trained-guard")
+      ? "1"
+      : "0",
     KITHLANDS_ROUND_FIXTURE: instructor ? "1" : "0",
     KITHLANDS_RECRUIT_FIXTURE: recruit ? "brin" : "",
     KITHLANDS_PACK_FIXTURE: supplies
@@ -955,6 +958,9 @@ try {
     };
     const guard = (f) => f.skills.find((s) => s.id === "guard");
     assert.equal(guard(start).remaining, 0);
+    if (process.argv.includes("--trained-guard")) {
+      assert.match(guard(start).description, /4\.6s/);
+    }
     await hold(530, 648, "healer");
     await hold(388, 648, "guard");
     assert.equal(guard(await snapshot()).remaining, 0);

@@ -49,7 +49,7 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 		}
 		for j := range f.Foes {
 			e := &f.Foes[j]
-			if e.Remaining > ready && !f.shieldCoversImpact(e) && e.Remaining < s.Duration+f.veilDuration(i) && f.threatensParty(e) {
+			if e.Remaining > ready && !f.shieldCoversImpact(e) && coversImpact(s.Duration+f.veilDuration(i), e.Remaining) && f.threatensParty(e) {
 				return r.Reason
 			}
 		}
@@ -75,10 +75,10 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 			if f.threatensParty(e) {
 				return ""
 			}
+			if p.Heal > 0 && e.Chasing && !e.Returning && e.HP > 0 && f.reserveBloom(e, s.Cooldown) {
+				return ""
+			}
 			if f.bloomTarget(i, e) {
-				if p.Heal > 0 && f.reserveBloom(e, s.Cooldown) {
-					return ""
-				}
 				count++
 				elite = elite || f.elite(e)
 			}

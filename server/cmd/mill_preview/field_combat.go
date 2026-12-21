@@ -396,7 +396,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	level := f.heroLevel(f.Lineup[tank])
 	switch id {
 	case "guard":
-		f.Shield = max(4+f.talent(tank, "guard"), f.Shield)
+		f.Shield = max(f.guardDuration(tank), f.Shield)
 		f.challenge()
 		f.events = append(f.events, fieldEvent{Actor: "0", Target: "0", Kind: "guard"})
 	case "potion":

@@ -63,6 +63,23 @@ func TestSupportShield(t *testing.T) {
 	}
 }
 
+func TestWardThroughImpact(t *testing.T) {
+	f, e := supportParty(t, "fenn")
+	s := f.readiness(f.ability(f.tacticSkill("mend")))
+	end := s.Duration + f.veilDuration(healer)
+	f.markCast(e, "blast", end-combatStep/2, 2, f.anchor())
+	mana := f.Mana[healer]
+	f.assist(combatStep, e)
+	if f.Support[healer].ID != "" || f.Mana[healer] != mana {
+		t.Fatal("ward expires in the impact tick")
+	}
+	e.Remaining -= combatStep
+	f.assist(combatStep, e)
+	if f.Support[healer].ID != "mend" {
+		t.Fatal("did not cast when ward could last through impact")
+	}
+}
+
 func TestBloomBeforeBossCast(t *testing.T) {
 	for _, tc := range []struct {
 		name          string
@@ -90,6 +107,49 @@ func TestBloomBeforeBossCast(t *testing.T) {
 			f.assist(.1, e)
 			if (f.Support[healer].ID == "mend") != tc.cast || (f.Mana[healer] < mana) != tc.cast || (f.Cooldowns["mend"] > 0) != tc.cast {
 				t.Fatalf("unexpected heal decision %+v %v", f.Support[healer], f.decisions)
+			}
+		})
+	}
+}
+
+func TestBloomDistantBoss(t *testing.T) {
+	for _, state := range []string{"engaged", "returning", "idle", "dead", "delayed", "injury"} {
+		t.Run(state, func(t *testing.T) {
+			f, e := supportParty(t, "oren")
+			add, boss := &f.Foes[1], &f.Foes[2]
+			add.point, add.Chasing, add.Threat = e.point, true, e.Threat
+			add.HP, add.MaxHP = e.HP, e.MaxHP
+			boss.point = f.Members[healer].add(point{X: f.rules.Traits["bloom"].Aid.Radius + 1})
+			boss.Kind, boss.Phase, boss.Hits, boss.Timer = "warden_hound", 1, 1, .1
+			boss.Chasing, boss.Returning, boss.HP = state != "idle", state == "returning", 100
+			boss.Threat = e.Threat
+			switch state {
+			case "dead":
+				boss.HP = 0
+			case "delayed":
+				boss.Timer = 20
+			case "injury":
+				f.Progress.HP[tank] = 1
+			}
+			if f.bloomTarget(healer, boss) {
+				t.Fatal("boss inside offensive range")
+			}
+			mana := f.Mana[healer]
+			f.assist(.1, e)
+			if state == "engaged" {
+				if f.Support[healer].ID != "" || f.Cooldowns["mend"] > 0 || f.Mana[healer] != mana {
+					t.Fatal("spent healing cooldown before distant boss attack")
+				}
+				return
+			}
+			if f.Support[healer].ID != "mend" {
+				t.Fatal("suppressed available cast", f.decisions)
+			}
+			if state == "injury" {
+				f.assist(2, e)
+				if f.Progress.HP[tank] <= 1 {
+					t.Fatal("reserved heal instead of treating injury")
+				}
 			}
 		})
 	}

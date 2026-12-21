@@ -59,6 +59,15 @@ func TestPartyFixture(t *testing.T) {
 		return
 	}
 	f := marchingTrio(t)
+	expected := []string{"alden", "rook", "mira"}
+	if os.Getenv("KITHLANDS_TRAINED_GUARD") == "1" {
+		f.unlock("brin")
+		f.swap("brin")
+		expected[tank] = "brin"
+		track := f.Masteries["brin"]
+		track.Lessons[f.rules.Mastery.Trees.Classes["ward"].Slot] = 2
+		f.Masteries["brin"] = track
+	}
 	if id := os.Getenv("KITHLANDS_VISIT_FIXTURE"); id != "" {
 		if !f.unlocked(id) || f.story(id).ID == "" {
 			t.Fatal("expected a recruited hero", id)
@@ -146,7 +155,7 @@ func TestPartyFixture(t *testing.T) {
 	if v.Creating || v.Combat || !validLocation || v.Level != 6 || v.Leader != tank || len(v.Party) != 3 {
 		t.Fatal("unexpected QA location", v.Level, v.Leader, v.Message)
 	}
-	for i, id := range []string{"alden", "rook", "mira"} {
+	for i, id := range expected {
 		m := v.Party[i]
 		valid := m.Tactic.Switch == "preset" && m.Tactic.Mode == 0
 		if practice {

@@ -1,6 +1,36 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
+
+func TestBulwarkTiming(t *testing.T) {
+	f := fresh(t)
+	f.creating = true
+	f.creationStep(fieldCommand{Action: "create:brin:ward"})
+	f.awardXP(f.rules.Levels[1])
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.Chasing = true
+	f.markCast(e, "Sweep", 4.3, 2, f.Members[tank])
+	guard := f.readiness(f.ability(f.tacticSkill("guard")))
+	if f.guardNeeded(e, guard) {
+		t.Fatal("recommended a shield that ends before impact")
+	}
+	id := f.Lineup[tank]
+	track := f.Masteries[id]
+	track.Lessons[f.rules.Mastery.Trees.Classes["ward"].Slot] = 2
+	f.Masteries[id] = track
+	guard = f.readiness(f.ability(f.tacticSkill("guard")))
+	if !strings.Contains(guard.Description, "4.6s") || !f.guardNeeded(e, guard) {
+		t.Fatal("missing trained duration", guard.Description)
+	}
+	f.resolveCast("guard", e)
+	if f.Shield != 4.6 || !f.shieldCoversImpact(e) || f.guardNeeded(e, guard) {
+		t.Fatal("guard and forecast disagree", f.Shield)
+	}
+}
 
 func TestBulwarkCoverage(t *testing.T) {
 	for _, tc := range []struct {
