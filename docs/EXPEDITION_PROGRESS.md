@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Braking into a turn
+
+In a675e460 the boot already in the air leads the turn. The supporting boot stays down while the leading foot settles. Compare the [side](proofs/expedition-brake-gafNP13M/align280.webp), [rear](proofs/expedition-brake-gafNP13M/align281.webp) and [play camera](proofs/expedition-brake-gafNP13M/align282.webp) in Chrome. Each strip shows the prior motion above the revision at ticks 59, 63, 67, 71, 75, 79 and 89. At tick 63 the lower ankle now stays at its initial 0.1215 m instead of rising to 0.1681 m.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_stride_test.gd" -- --brake-turn`. Previously 117 of the original 144 cases lost support. All 432 now pass, including eight rigs at 30, 60 and 120 Hz plus 288 Alden variations from 45° to 178°. The complete field_stride_test.gd, field_landing_test.gd and field_motion_test.gd runs passed. Inspected `node client/e2e/expedition-turn.mjs 22800 --hero=alden --brake-turn` on the instrumented export and [keyboard stops](proofs/expedition-brake-gafNP13M/keys28.webp) from `node client/e2e/expedition-turn.mjs 22799 --hero=alden --brake` on the playable export. Native Metal motion remains unverified.
+
 ## December 21 · Interrupting the second caster
 
 In 747b55e8, [the wide portrait camera](proofs/expedition-counter-bywD53fU/touch.webp) includes nearby enemies targeting the party or casting, even while the tank keeps a different enemy selected. On [desktop](proofs/expedition-counter-bywD53fU/desktop.webp), a warning that would cover the fight can move to a clear side and stay there through selection. When the warning overlaps a duplicate health badge, the target card keeps the health reading. These comparisons use the same staged fight with different capture times and the initial party tooltip open only in the earlier shots.
