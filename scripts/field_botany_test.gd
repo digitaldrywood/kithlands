@@ -246,13 +246,42 @@ func _orchard_roots() -> bool:
 	region.materials.Rock = StandardMaterial3D.new()
 	preload("res://caldera_shores.gd").build(region, chapter, shore)
 	var ok := region.get_child_count() == 2
+	var raised := 0
 	for grove in region.get_children():
 		var bounds: AABB = grove.mesh.get_aabb()
+		if bounds.size.y > 1.:
+			raised += 1
 		ok = ok and bounds.size.x < 7. and bounds.size.y > .3
 		for vertex: Vector3 in grove.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			ok = ok and vertex.is_finite() and not plaza.has_point(Vector2(vertex.x, vertex.z))
 	region.free()
-	return ok
+	var tree := preload("res://caldera_shores.gd").new("graft-test")
+	shore.fill(Vector2(0., -.25))
+	var stock := Transform3D(Basis.IDENTITY, Vector3(5., -.27, 0.))
+	tree._graft(Vector2(5., 0.), stock, shore, chapter)
+	ok = ok and tree._points.is_empty()
+	shore.fill(Vector2.ZERO)
+	tree._graft(Vector2(5., 0.), stock, shore, chapter)
+	ok = ok and tree._indices.size() > 0 and tree._indices.size() <= 256 * 3
+	for i in range(0, tree._indices.size(), 3):
+		var a := tree._indices[i]
+		var b := tree._indices[i + 1]
+		var c := tree._indices[i + 2]
+		var normal := (tree._points[c] - tree._points[a]).cross(tree._points[b] - tree._points[a])
+		ok = ok and normal.dot(tree._normals[a] + tree._normals[b] + tree._normals[c]) > 0.
+	for vertex: Vector3 in tree._points:
+		ok = ok and vertex.x > plaza.end.x
+	tree._root_ball(Vector2(5., 0.), stock, shore, 1.)
+	var high := preload("res://caldera_shores.gd").new("graft-test")
+	stock.origin.y += 1.17
+	shore.fill(Vector2(0., 1.17))
+	high._graft(Vector2(5., 0.), stock, shore, chapter)
+	high._root_ball(Vector2(5., 0.), stock, shore, 1.)
+	if high._points.size() != tree._points.size():
+		return false
+	for i in high._points.size():
+		ok = ok and high._points[i].distance_to(tree._points[i] + Vector3.UP * 1.17) < .001
+	return ok and raised == 1
 
 
 func fail(message: String) -> void:

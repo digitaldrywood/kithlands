@@ -180,14 +180,18 @@ void vertex(){
 // A tall copse close to the camera can hide the road on either side of
 // the narrow party sight cones. Drop only high foreground branches. Keep
 // the understorey, the far bank, buildings and shadow pass intact.
-bool foreground_growth(vec3 p,vec3 eye,vec2 pixel,mat4 projection){
+bool foreground_growth(vec3 p,vec3 eye,vec3 forward,vec2 pixel,mat4 projection){
 	if(field_lead.w<=0. || projection[3][3]>.5) return false;
 	float high=p.y-field_lead.y;
 	if(high<=-.54) return false;
 	vec3 path=field_lead.xyz-eye;
-	float along=dot(p-eye,path)/max(.001,dot(path,path));
+	float squared=max(.001,dot(path,path));
+	float facing=dot(path,forward);
+	if(facing<=0.) return false;
+	float along=dot(p-eye,path)/squared;
 	if(along>.78) return false;
 	float amount=(1.-smoothstep(.61,.78,along))*smoothstep(-.54,.28,high);
+	amount*=smoothstep(0.,.16,facing*facing/squared);
 	return amount>fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
 }
 vec2 lava_flow(vec2 at, float clock){
@@ -198,7 +202,7 @@ vec2 lava_flow(vec2 at, float clock){
 }
 void fragment(){
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
-	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,-INV_VIEW_MATRIX[2].xyz,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 clearance=vec2(1.44,6.25);
 	if(nursery) clearance=COLOR.r>.79 ? vec2(6.25,10.24) : vec2(.64,1.96);
 	bool upper=(framed && cutting.w>.22) || (spring && cutting.w>.41 && dot(cutting.xy,cutting.xy)<1.);

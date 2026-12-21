@@ -1076,6 +1076,12 @@ func _ash_study() -> void:
 	game.camera.look_at(bend)
 	await get_tree().create_timer(.35).timeout
 	await _window("rook-bend", 950, _benchmark_camera())
+	var grove: Vector2 = game.region.prologues.rook.center
+	var graft := Vector3(grove.x - 3.94, 1.35, grove.y - 8.43)
+	game.camera.position = graft + Vector3(1.26, 1.15, 5.42)
+	game.camera.look_at(graft)
+	await get_tree().create_timer(.35).timeout
+	await _window("rook-graft", 950, _benchmark_camera())
 	var jar := Vector3.ZERO
 	var den := Vector3.ZERO
 	for site in game.region.prologues.rook.evidence:

@@ -360,7 +360,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -370,6 +370,7 @@ async function capture(dir) {
           geologyViews.includes(key) ||
           buildingViews.includes(key) ||
           bends.includes(key) ||
+          key === "rook-graft" ||
           lensViews.includes(key) ||
           arcViews.includes(key));
       if (tracked) views.set(key, JSON.parse(match[3]));
@@ -437,7 +438,7 @@ async function capture(dir) {
         ...arrivals,
         ...(geology ? geologyViews : []),
         ...(glass ? buildingViews : []),
-        ...(ashTrail ? bends : []),
+        ...(ashTrail ? [...bends, "rook-graft"] : []),
         ...(lensPass ? lensViews : []),
         ...(coast ? arcViews : []),
       ])
@@ -515,7 +516,7 @@ async function capture(dir) {
                 (lensPass ? lensViews.length : 0) +
                 (shoal ? 7 : 0) +
                 (flight ? 35 : 0) +
-                (ashTrail ? 5 : 0) +
+                (ashTrail ? 6 : 0) +
                 (square ? 32 : 0) +
                 (exposures ? 6 : 0) +
                 (air ? 4 : 0))

@@ -29,7 +29,12 @@ static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array
 						if not groves.has(cell):
 							groves[cell] = new("grove")
 							groves[cell].rng = sequence
-						groves[cell]._root_ball(local, placement.basis, shore, region.distance_to_floor(at, chapter.rooms))
+						var clearance: float = region.distance_to_floor(at, chapter.rooms)
+						groves[cell]._root_ball(local, placement, shore, clearance)
+						if clearance > .8 and clearance < 5.5:
+							var previous := sequence.state
+							groves[cell]._graft(local, placement, shore, chapter)
+							sequence.state = previous
 	for grove in groves.values():
 		grove._mount(region, chapter.center, "OrchardRoots")
 	for room in chapter.rooms:
@@ -166,12 +171,13 @@ func _pad(at: Vector3, forward: Vector3, width: float, reach: float, strength: f
 		previous = edge
 
 
-func _root_ball(p: Vector2, basis: Basis, shore: PackedVector2Array, clearance: float) -> void:
+func _root_ball(p: Vector2, placement: Transform3D, shore: PackedVector2Array, clearance: float) -> void:
+	var basis := placement.basis
 	var scale := basis.x.length()
 	var reach := minf(clearance - .11, scale * 1.24)
 	if reach < .64:
 		return
-	var base := Vector3(p.x, -.27, p.y)
+	var base := Vector3(p.x, placement.origin.y, p.y)
 	for i in 5:
 		var angle := TAU * i / 5. + rng.randf_range(-.28, .28)
 		var out := basis.x.normalized().rotated(Y, angle)
@@ -198,6 +204,75 @@ func _root_ball(p: Vector2, basis: Basis, shore: PackedVector2Array, clearance: 
 			left = a
 			ridge = b
 			right = c
+
+
+func _graft(p: Vector2, placement: Transform3D, shore: PackedVector2Array, chapter: Dictionary) -> void:
+	var basis := placement.basis
+	var reach := clampf(basis.x.length() * 1.31, 1.19, 1.46)
+	var start := Vector3(p.x, placement.origin.y, p.y) + basis * Vector3(-.14, 1.02, .084)
+	for attempt in 9:
+		var out := Z.rotated(Y, PI / 3. + 2.4 * attempt)
+		var side := out.cross(Y)
+		var site := p + Vector2(out.x, out.z) * reach
+		var soil := LAND.height_at(site, shore)
+		if soil < maxf(LAVA + .052, start.y - 1.45) or soil > start.y - .32:
+			continue
+		var clear := true
+		var span := Rect2(p + chapter.center, site - p).abs().grow(.56)
+		for room in chapter.rooms:
+			if span.intersects(room.rect):
+				clear = false
+				break
+		if not clear:
+			continue
+		var foot := Vector3(site.x, soil, site.y)
+		var joint := foot + Y * rng.randf_range(1.05, 1.28)
+		var elbow := start.lerp(joint, .52) + Y * .16 - side * .06
+		beam(start, elbow, .073, "61352b", .052, 5)
+		beam(elbow, joint, .054, "723d27", .029, 5)
+		beam(foot - Y * .16, joint - Y * .05, .049, "ad6740", .036, 5)
+		for s in [-1., 1.]:
+			var tip: Vector3 = joint + side * s * .19 + Y * .12
+			beam(joint - Y * .14, tip, .035, "b57549", .022, 4)
+			beam(joint, tip, .032, "663523", .017, 4)
+			_emberfruit(tip, side * s, .151)
+		beam(joint - Y * .15, joint - Y * .08, .058, "ecaa51", -1., 6)
+		_emberfruit(elbow, -side, .165)
+		return
+
+
+func _emberfruit(tip: Vector3, side: Vector3, r: float) -> void:
+	var shoulder := tip - Y * .123 + side * .04
+	beam(tip, shoulder, .015, "965629", .011, 4)
+	var axis := side.cross(Y)
+	var leaf := tip + side * .31 - Y * .096
+	var mid := tip.lerp(leaf, .46) + Y * .067
+	var left := tip.lerp(leaf, .48) + axis * .079
+	var right := tip.lerp(leaf, .48) - axis * .079
+	quad(tip, mid, left, tip, "ed8038")
+	quad(left, mid, leaf, left, "ff9b48")
+	quad(tip, right, mid, tip, "a73226")
+	quad(mid, right, leaf, mid, "c34a27")
+	var start := _points.size()
+	var core := shoulder - Y * r * .68
+	var rings := [Vector2(.65, .81), Vector2(1., .21), Vector2(.74, -.65)]
+	var colors := ["ffc552", "ef6322", "a32321"]
+	for row in rings.size():
+		var ring: Vector2 = rings[row]
+		for i in 8:
+			var ray := side.rotated(Y, TAU * i / 8.)
+			_points.append(core + (ray * ring.x + Y * ring.y) * r)
+			_normals.append((ray * ring.x + Y * ring.y).normalized())
+			_paint.append(paint(colors[row]).lerp(paint("ffc340"), .29 if i % 3 == 0 else 0.))
+			if row:
+				var a := start + row * 8 + i
+				var b := start + row * 8 + (i + 1) % 8
+				_indices.append_array(PackedInt32Array([a - 8, b - 8, b, a - 8, b, a]))
+	for i in 8:
+		var a := start + i
+		var b := start + (i + 1) % 8
+		quad(shoulder, _points[b], _points[a], shoulder, "cb6325")
+		quad(_points[a + 16], _points[b + 16], core - Y * r * .85, _points[a + 16], "892125")
 
 
 func _unobstructed(center: Vector2, obstacles: PackedVector2Array, clearance: float) -> bool:
