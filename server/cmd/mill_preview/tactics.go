@@ -27,12 +27,18 @@ type supportCast struct {
 	fieldCast
 	Owner, ID, Target string
 }
+type threatReading struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Percent int    `json:"percent"`
+}
 type tacticCard struct {
-	OrderTarget    string   `json:"order_target,omitempty"`
-	OrderName      string   `json:"order_name,omitempty"`
-	CastTarget     string   `json:"cast_target,omitempty"`
-	TargetOverride string   `json:"target_override,omitempty"`
-	Options        []string `json:"options"`
+	Threats        []threatReading `json:"threats,omitempty"`
+	OrderTarget    string          `json:"order_target,omitempty"`
+	OrderName      string          `json:"order_name,omitempty"`
+	CastTarget     string          `json:"cast_target,omitempty"`
+	TargetOverride string          `json:"target_override,omitempty"`
+	Options        []string        `json:"options"`
 	profilePair
 	Active  string     `json:"active"`
 	Reason  string     `json:"reason"`
@@ -169,6 +175,24 @@ func (f *fieldSession) tacticCard(i int) tacticCard {
 	}
 	if aim != nil {
 		c.Threat = f.liveThreat(i, aim)
+		if c.Threat != nil {
+			c.Threats = append(c.Threats, threatReading{aim.ID, aim.Name, *c.Threat})
+		}
+	}
+	if f.Progress.Size > 1 && f.Progress.HP[i] > 0 {
+		var other threatReading
+		for j := range f.Foes {
+			e := &f.Foes[j]
+			if !e.Chasing || e == aim {
+				continue
+			}
+			if pct := f.liveThreat(i, e); pct != nil && (other.ID == "" || *pct > other.Percent) {
+				other = threatReading{e.ID, e.Name, *pct}
+			}
+		}
+		if other.ID != "" {
+			c.Threats = append(c.Threats, other)
+		}
 	}
 	return c
 }

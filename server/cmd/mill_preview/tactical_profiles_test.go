@@ -182,6 +182,33 @@ func TestProfileFinishingShot(t *testing.T) {
 	}
 }
 
+func TestProfileThreatReadings(t *testing.T) {
+	f, first := profileParty(t)
+	first.Threat[tank], first.Threat[striker] = 10, 28
+	second := *first
+	second.ID = "second"
+	second.Threat[striker] = 10
+	third := second
+	third.ID = "third"
+	third.Threat[striker] = 40
+	f.Foes = append(f.Foes, second, third)
+	check := func(want ...threatReading) {
+		t.Helper()
+		card := f.tacticCard(striker)
+		if !slices.Equal(card.Threats, want) {
+			t.Fatalf("got %+v, want %+v", card.Threats, want)
+		}
+	}
+	primary := threatReading{first.ID, first.Name, 87}
+	check(primary, threatReading{third.ID, third.Name, 100})
+	f.Foes[len(f.Foes)-1].Returning = true
+	check(primary, threatReading{second.ID, second.Name, 31})
+	f.Foes[len(f.Foes)-2].Stun = 1
+	check(primary)
+	f.Progress.HP[striker] = 0
+	check()
+}
+
 func TestProfileLiveThreat(t *testing.T) {
 	f, e := profileParty(t)
 	check := func(i int, want string) {

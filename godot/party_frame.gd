@@ -110,6 +110,15 @@ static func post_status(member: Dictionary) -> String:
 	return "Holding" if offset.length_squared() <= .01 else "To post"
 
 
+static func threat_lines(plan: Dictionary) -> String:
+	var lines := PackedStringArray()
+	for reading in plan.get("threats", []):
+		lines.append("Threat %d%%   ·   %s" % [int(reading.percent), reading.name])
+	if lines.is_empty() and plan.has("threat"):
+		lines.append("Threat %d%%" % int(plan.threat))
+	return "\n".join(lines)
+
+
 static func summary(member: Dictionary, leading: bool, party_size: int) -> String:
 	if member.hp <= 0:
 		return member.get("help_up", "Down   ·   Rest to recover")
@@ -118,12 +127,13 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 	if member.has("auto_heal_in") and not incoming:
 		aid = "\nFirst in line for an automatic heal"
 	var plan: Dictionary = member.get("tactic", {})
+	var threat := threat_lines(plan)
 	var mode: String = plan.get("switch", "preset")
 	var active: String = plan.get("active", "")
 	if leading:
 		var status := "You control this hero"
-		if plan.has("threat"):
-			status += "   ·   Threat %d%%" % int(plan.threat)
+		if threat:
+			status += "\n" + threat
 		var resume: String = plan.get("label", "")
 		if mode == "auto":
 			resume = "Auto · " + active.capitalize()
@@ -143,9 +153,9 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 		lines.append(mode.capitalize() + " profile")
 	if mode == "preset" and plan.get("label", ""):
 		lines.append("Auto basics · Manual skills" if plan.get("mode") == 0 else plan.label)
-	if plan.has("threat"):
-		lines.append("Threat %d%%" % int(plan.threat))
-	var status := order + "   ·   ".join(lines) + aid
+	if threat:
+		lines.append(threat)
+	var status := order + "\n".join(lines) + aid
 	if plan.get("order_name", ""):
 		status += "\nTarget   ·   " + str(plan.order_name)
 	var reason: String = plan.get("reason", "")
@@ -272,6 +282,8 @@ static func draw_inspection(hud, slot: int) -> void:
 			ink = Color("ffb190")
 		elif line.begins_with("Incoming heal") or line.begins_with("First in line"):
 			ink = Color("96efbf")
+		elif line.begins_with("Threat "):
+			ink = Color("ffc583")
 		elif line.begins_with("Target   ·"):
 			ink = Color("90d8fc")
 		elif line.begins_with("Click") or line.begins_with("Tap") or line.begins_with("Party orders") or line.begins_with("Shift-click"):

@@ -52,6 +52,12 @@ func _initialize() -> void:
 	assert(not Frame.hint(member, true, 0, false, 1).contains("handoff"))
 	var tip := Frame.hint(member, true, 0, false, 3)
 	assert(tip.contains("Auto · Normal") and tip.contains("Threat 74%"))
+	plan.threats = [{"name": "Ink moth", "percent": 74}, {"name": "Iron Steward", "percent": 91}]
+	for leading in [true, false]:
+		var readings := Frame.summary(member, leading, 3)
+		assert(readings.contains("Threat 74%   ·   Ink moth\nThreat 91%   ·   Iron Steward"))
+		assert(readings.count("Threat ") == 2)
+	plan.erase("threats")
 	plan.active = "boss"
 	assert(Frame.summary(member, true, 3).contains("Auto · Boss"))
 	plan.switch = "boss"

@@ -474,6 +474,12 @@ try {
     if (enemyAim) {
       entry.pressure = f.focus;
       entry.threat = f.party.map((h) => h.tactic.threat);
+      entry.readings = f.party.map((h) => h.tactic.threats);
+      for (const readings of entry.readings) {
+        for (const row of readings ?? []) {
+          assert.equal(row.name, f.enemies.find((e) => e.id === row.id)?.name);
+        }
+      }
       entry.victim = f.enemies.find((e) => e.id === "lock_captain")?.victim;
       entry.swing = f.events?.find(
         (e) => e.actor === "lock_captain" && e.kind === "hit",
@@ -1259,9 +1265,31 @@ try {
     assert.equal(swap.pressure.challenger, "1");
     assert(swap.pressure.threat_pct >= 80 && swap.pressure.threat_pct < 100);
     assert.equal(swap.threat[0], 100);
+    const scores = new Map(
+      swap.readings[1].map((row) => [row.id, row.percent]),
+    );
+    assert.equal(scores.size, 2);
+    assert.equal(scores.get("lock_scribe"), swap.pressure.threat_pct);
+    assert.ok(scores.has("lock_captain"));
     if (!portrait) {
-      await page.mouse.move(55, 32);
+      await page.mouse.move(
+        55,
+        process.argv.includes("--watch-dps") ? 102 : 32,
+      );
       await page.waitForTimeout(400);
+    } else if (process.argv.includes("--watch-dps")) {
+      const touch = await browser.newCDPSession(page);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: 43, y: 77 }],
+      });
+      await page.waitForTimeout(850);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await page.waitForTimeout(120);
+      assert.equal(trace.at(-1).leader, 2);
     }
     await shot("healer");
     const hit = await waitFor((f) => f.swing);
