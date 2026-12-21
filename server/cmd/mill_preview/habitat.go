@@ -109,9 +109,9 @@ func (f *fieldSession) approachMark(e *foeState, travel, dt float64) {
 	}
 }
 
-func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64) {
+func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool) {
 	if e.Returning || f.Contract.owns(e.ID) {
-		return "", 0
+		return "", 0, false
 	}
 	clear := f.rules.Origin.Clear
 	var travel float64
@@ -130,9 +130,9 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64) {
 		warning, travel = s.Warning, s.Travel
 	}
 	if warning != "" && f.Progress.Size == 1 && f.Progress.HP[0] > 0 && !f.insideImpact(0, point{e.AOEX, e.AOEZ}, e.Radius) {
-		return clear, travel
+		return clear, travel, true
 	}
-	return warning, travel
+	return warning, travel, false
 }
 
 func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string, caught int) {

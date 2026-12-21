@@ -63,7 +63,7 @@ func TestOriginOpening(t *testing.T) {
 						want = f.rules.Origin.Clear
 					}
 					if !slices.ContainsFunc(f.frame(false).Enemies, func(v fieldEnemy) bool {
-						return v.ID == e.ID && v.OpenerTravel == s.Travel && v.CastWarning == want && v.WindupCue == f.rules.Foes[e.Kind].Release
+						return v.ID == e.ID && v.OpenerTravel == s.Travel && v.OpeningClear == (mode == "dodge") && v.CastWarning == want && v.WindupCue == f.rules.Foes[e.Kind].Release
 					}) {
 						t.Fatal("missing warning", e)
 					}
@@ -280,12 +280,12 @@ func TestHabitatWarningReentry(t *testing.T) {
 				if delta > 0 {
 					want = outside
 				}
-				if v.Enemies[i].CastWarning != want || (v.Party[0].Impact > 0) != (delta < 0) {
+				if v.Enemies[i].OpeningClear != (delta > 0) || v.Enemies[i].CastWarning != want || (v.Party[0].Impact > 0) != (delta < 0) {
 					t.Fatal("warning disagreed with impact after crossing the ring", delta, v.Enemies[i].CastWarning)
 				}
 			}
 			f.stopCast(e)
-			if v := f.frame(false); v.Enemies[i].CastWarning != "" || v.Party[0].Impact > 0 {
+			if v := f.frame(false); v.Enemies[i].OpeningClear || v.Enemies[i].CastWarning != "" || v.Party[0].Impact > 0 {
 				t.Fatal("interrupted cast retained an opening prompt")
 			}
 		})
@@ -330,6 +330,9 @@ func TestHabitatWarningFrame(t *testing.T) {
 						want = h.Clear
 					}
 				}
+			}
+			if v.OpeningClear != (v.Cast != "" && impact == 0) {
+				t.Fatalf("unexpected opening clearance for %q at impact %f", v.Cast, impact)
 			}
 			if v.WindupCue != cue {
 				t.Fatalf("cast %q cue %q, want %q", v.Cast, v.WindupCue, cue)

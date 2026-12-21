@@ -49,6 +49,10 @@ func _initialize() -> void:
 	var outside := inside.duplicate()
 	outside.remaining = .7
 	outside.erase("impact_slots")
+	assert(FOCUS.clear_instruction(outside, "Keep moving") == "Outside the circle")
+	var safe := outside.merged({"opening_clear": true})
+	assert(FOCUS.clear_instruction(safe, "Wait for the stun") == "Wait for the stun")
+	assert(FOCUS.clear_instruction(safe, "") == "Outside the circle")
 	assert(FOCUS.left_circle(inside, outside, 0, false))
 	assert(FOCUS.left_circle(outside, outside, 0, true))
 	assert(not FOCUS.left_circle(inside, outside, 1, false))

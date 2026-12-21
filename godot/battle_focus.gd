@@ -424,6 +424,12 @@ static func left_circle(previous: Dictionary, current: Dictionary, leader: int, 
 	return cleared or (int(previous.get("impact_slots", 0)) & slot) != 0
 
 
+static func clear_instruction(foe: Dictionary, warning: String) -> String:
+	if foe.get("opening_clear") and warning:
+		return warning
+	return "Outside the circle"
+
+
 static func impact_prompt(hud) -> String:
 	var other := incoming_cast(hud)
 	var danger: Dictionary = other if other else hud.foe
@@ -498,10 +504,13 @@ static func draw_notice(hud, warning: String = "") -> void:
 		text = "%s  ·  %ss" % [other.cast, hud.BAR.countdown(other.remaining - hud.age)]
 	elif prompt and hud.foe.get("rebound_target", ""):
 		text = "If hit, Aftershock targets %s" % hud.foe.rebound_target
-	var clear: bool = hud.cleared_circle and not other and not prompt and hud.foe.get("remaining", 0.) > hud.age
+	var clear: bool = (
+		(hud.cleared_circle or hud.foe.get("opening_clear", false))
+		and not other and not prompt and hud.foe.get("remaining", 0.) > hud.age
+	)
 	if clear:
-		prompt = "Outside the circle"
-		text = warning
+		prompt = clear_instruction(hud.foe, warning)
+		text = "" if prompt == warning else warning
 	var lines := PackedStringArray()
 	var widest := 0.
 	while prompt and lines.size() < 3:
