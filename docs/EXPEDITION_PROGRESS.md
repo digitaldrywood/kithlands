@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Damage beside incoming heals
+
+In build acddb165 Rook’s 70 HP, projected loss of 18 and automatic heal timer all fit in the [landscape](proofs/expedition-forecast-fz8FzgA6/wide.jpg) and [portrait](proofs/expedition-forecast-fz8FzgA6/tall.jpg) frames during Aftershock. Maximum HP drops out when it would crowd the current value. The danger rings at a hero’s feet and beside the portrait use the same cast duration. Expired rings and warnings clear together.
+
+The headless Godot field_resume_test.gd checks labels for pending heal amounts and automatic timers alongside predicted damage, including overlap and expiration. field_reticle_test.gd checks short and long cast timing. Both passed, along with eight client tests and the client build. Inspected both Chrome runs of expedition-party-battle.mjs --reckoning --guard with and without --tall. Each drill confirmed the forecast matched the hit. The Mac app passed signature and headless launch checks. Both local servers matched the export and the two development saves matched backups.
+
 ## December 20 · Protection through impact
 
 Build 738bd1b7 checks that shields last through the tick when an enemy hits. [Intercede](proofs/expedition-coverage-a35LSoLu/intercede.jpg) no longer skips a teammate whose protection expires on that tick. Fenn waits until the ward will last. Brin’s [Bulwark](proofs/expedition-coverage-a35LSoLu/guard.webp) shows the trained 4.6 seconds and uses that duration for counter advice. Oren considers engaged enemies outside Graft range before spending the healing cooldown on damage. An ally who needs treatment still gets it.
