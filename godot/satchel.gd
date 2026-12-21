@@ -990,11 +990,30 @@ func show_contract(hero_id: String) -> void:
 	call_deferred("_reveal_selection")
 
 
-func _roster_focus() -> String:
-	var recruit: String = state.get("recruit_pick", "")
+func _leader_id() -> String:
 	var party := _array("party")
 	var leader := int(state.get("leader", 0))
-	var lead: String = party[leader].get("hero_id", "") if leader >= 0 and leader < party.size() else ""
+	return party[leader].get("hero_id", "") if leader >= 0 and leader < party.size() else ""
+
+
+func _contract_focus() -> String:
+	if state.get("contract_id"):
+		return state.contract_id
+	if state.get("camp_contract"):
+		return state.camp_contract
+	var lead := _leader_id()
+	var available := ""
+	for job in _array("contracts"):
+		if job.get("booked"):
+			return job.id
+		if job.get("available") and (available.is_empty() or job.id == lead):
+			available = job.id
+	return available
+
+
+func _roster_focus() -> String:
+	var recruit: String = state.get("recruit_pick", "")
+	var lead := _leader_id()
 	var saved := ""
 	for hero in _array("roster"):
 		if not hero.get("checkpoint"):
@@ -1095,9 +1114,11 @@ func _filter(index: int, preferred := "") -> void:
 	notebook.expanded = ""
 	review_ids = ""
 	selection = preferred
-	if page == "roster" and index == 1 and preferred.is_empty() and state.get("camp_contract"):
-		selection = "roster/" + state.camp_contract
-		call_deferred("_reveal_selection")
+	if page == "roster" and index == 1 and preferred.is_empty():
+		var focus := _contract_focus()
+		if focus:
+			selection = "roster/" + focus
+			call_deferred("_reveal_selection")
 	if page == "roster" and index == 0 and preferred.is_empty() and state.get("can_swap") and not _story():
 		var focus := _roster_focus()
 		if focus:

@@ -344,6 +344,22 @@ func _test_reserve_actions() -> void:
 	assert(bag._roster_focus() == "rook")
 	bag.state.leader = 1
 	assert(bag._roster_focus() == hero.id)
+	bag.state.contracts = [{"id": "alden"}, {"id": "rook", "available": true}, {"id": hero.id, "available": true}]
+	assert(bag._contract_focus() == hero.id)
+	bag.state.contracts[2].available = false
+	assert(bag._contract_focus() == "rook")
+	bag.state.contracts[1].available = false
+	assert(bag._contract_focus().is_empty())
+	bag.state.contracts[1].booked = true
+	assert(bag._contract_focus() == "rook")
+	bag.state.contracts[1].booked = false
+	bag.state.camp_contract = "brin"
+	assert(bag._contract_focus() == "brin")
+	bag.state.contract_id = hero.id
+	assert(bag._contract_focus() == hero.id)
+	bag.state.erase("contract_id")
+	bag.state.erase("camp_contract")
+	bag.state.erase("contracts")
 	bag.state.quests = [{"companion": hero.id, "id": "water", "name": "Water", "objective": "Visit", "done": false, "offer": true, "ready": false}]
 	bag._hero_details(hero, PackedStringArray())
 	assert(bag.action_id == "story:chapter:kest" and bag.secondary_id == "view_bond:water")

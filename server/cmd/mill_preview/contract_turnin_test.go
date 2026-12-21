@@ -121,7 +121,7 @@ func TestContractRelicPaths(t *testing.T) {
 					var board fieldFrame
 					f.contractFrame(&board)
 					if !slices.ContainsFunc(board.Contracts, func(c contractCard) bool {
-						return c.ID == d.ID && strings.Contains(c.Description, want.Objective)
+						return c.ID == d.ID && strings.Count(c.Objective+"\n"+c.Description, want.Objective) == 1
 					}) {
 						t.Fatal("missing route at camp", tier)
 					}

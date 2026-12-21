@@ -226,13 +226,13 @@ func (f *fieldSession) envoy(d storyDef, v *fieldFrame, s fieldSite) {
 	f.nativeAppearance(v.Envoy)
 }
 
-func (f *fieldSession) helpedStage(stage contractStage) bool {
-	return stage.Waves > 1 && stage.Elite == "" && f.Marks["settled:"+f.Contract.ID] == offerAid
+func (f *fieldSession) helpedStage(id string, stage contractStage) bool {
+	return stage.Waves > 1 && stage.Elite == "" && f.Marks["settled:"+id] == offerAid
 }
 
-func (f *fieldSession) accordStage(stage contractStage) contractStage {
-	if f.helpedStage(stage) {
-		a := f.story(f.Contract.ID).Chronicle.Accord
+func (f *fieldSession) accordStage(id string, stage contractStage) contractStage {
+	if f.helpedStage(id, stage) {
+		a := f.story(id).Chronicle.Accord
 		stage.Room = a.Room
 		stage.Objective = a.Aid
 		stage.Waves--

@@ -767,6 +767,28 @@ async function run() {
     const camp = await home;
     assert(camp.contracts.some((c) => c.id === hero && c.clears === 1));
     await shot("camp");
+    if (hero === "brin" && !portrait) {
+      const route = card.errand.choices[1].next_hunt;
+      const offer = camp.contracts.find((c) => c.id === hero);
+      assert.equal(offer.objective, route);
+      assert(!offer.description.includes(route));
+      await press("r");
+      await page.mouse.click(328, 183);
+      await shot("offer");
+      const booked = frame((f) =>
+        f.contracts?.some((c) => c.id === hero && c.booked),
+      );
+      await page.mouse.click(865, 578);
+      const booking = (await booked).contracts.find((c) => c.id === hero);
+      assert.equal(booking.objective, "Ready to depart · " + route);
+      await shot("booked");
+      const arrival = frame((f) => f.contract_id === hero);
+      await page.mouse.click(760, 580);
+      assert.equal((await arrival).story.objective, route);
+      await shot("arrival");
+      await press("Enter");
+      await shot("tracker");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS", hero, card.errand.choices[1].next_hunt);
     return;

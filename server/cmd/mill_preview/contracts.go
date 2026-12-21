@@ -68,9 +68,9 @@ func (d contractDef) route(tier, choice int) contractTask {
 	return routes[choice-1]
 }
 
-func (d contractDef) briefing(tier, choice int) string {
+func (d contractDef) briefing(tier, choice int, objective string) string {
 	description := d.visit(tier).Description
-	if route := d.route(tier, choice); route.Objective != "" {
+	if route := d.route(tier, choice); route.Objective != "" && route.Objective != objective {
 		description += "\nRelic path · " + route.Objective
 	}
 	return description
@@ -340,22 +340,33 @@ func (f *fieldSession) contractPledge(id string, tier int) int {
 	return f.Marks["vow:"+id]
 }
 
-func (f *fieldSession) contractStage() contractStage {
-	if f.Contract.Ready {
-		return contractStage{Room: -2, Objective: "Return to " + f.story(f.Contract.ID).Resident}
+func (f *fieldSession) planContract(d contractDef) *contractRun {
+	c := &contractRun{ID: d.ID, VisitTasks: true, Tier: min(3, 1+f.Marks["contract:"+d.ID])}
+	c.Pledge = f.contractPledge(d.ID, c.Tier)
+	if choice := f.Marks["relic:"+d.ID]; d.route(c.Tier, choice).Objective != "" {
+		c.Route = choice
 	}
-	c := f.Contract
+	return c
+}
+
+func (f *fieldSession) contractStage() contractStage {
+	return f.resolveStage(f.contract(f.Contract.ID), f.Contract)
+}
+
+func (f *fieldSession) resolveStage(d contractDef, c *contractRun) contractStage {
+	if c.Ready {
+		return contractStage{Room: -2, Objective: "Return to " + f.story(c.ID).Resident}
+	}
 	tier := 1
 	if c.VisitTasks {
 		tier = c.Tier
 	}
-	d := f.contract(c.ID)
 	stage := d.stage(tier, c.Index)
 	if stage.pairedPatrol() && c.Route != 0 && tier > 1 {
 		task := d.route(tier, c.Route)
 		stage.Objective, stage.Kind, stage.Partner = task.Objective, task.Kind, task.Partner
 	}
-	stage = f.accordStage(stage)
+	stage = f.accordStage(c.ID, stage)
 	if signal := d.signal(c.Pledge); signal != nil && c.Index == d.work {
 		stage.Objective = signal.Task
 		stage.Room = signal.Site
@@ -548,11 +559,7 @@ func (f *fieldSession) contractAction(id string) {
 		f.Progress.Message = reason
 		return
 	}
-	c := &contractRun{ID: id, VisitTasks: true, Tier: min(3, 1+f.Marks["contract:"+id])}
-	c.Pledge = f.contractPledge(id, c.Tier)
-	if choice := f.Marks["relic:"+id]; d.route(c.Tier, choice).Objective != "" {
-		c.Route = choice
-	}
+	c := f.planContract(d)
 	for i, e := range []int{1, 3} {
 		target := f.story(id).stepID(e)
 		for j := range f.Foes {
@@ -1057,7 +1064,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		}
 		stage := f.contractStage()
 		goal := f.contractGoal()
-		if !c.Ready && f.helpedStage(d.Stages[c.Index]) {
+		if !c.Ready && f.helpedStage(c.ID, d.Stages[c.Index]) {
 			f.envoy(f.story(d.ID), v, goal)
 		}
 		progress := fmt.Sprintf("%d / %d", c.Index, len(d.Stages))
@@ -1074,7 +1081,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 				Entries:   entries,
 			}
 		}
-		v.Story = storyCard{Wave: f.waveProgress(stage), Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.briefing(c.Tier, c.Route) + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Story = storyCard{Wave: f.waveProgress(stage), Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.briefing(c.Tier, c.Route, stage.Objective) + f.accordRecall(d.ID) + " " + f.guardianWarning(d, c.Tier), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
 		if c.Ready {
 			v.Story.Description = "Collect your reward and return to camp."
@@ -1107,15 +1114,16 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 			objective = "Finish " + f.hero(d.ID).Name + "’s story."
 		}
 		available := (booked == "" || booked == d.ID) && f.contractReady(d)
-		if booked == d.ID {
-			objective = "Accepted. Bring three heroes to camp to depart."
-			if available {
-				objective = "Ready to depart · " + d.stage(tier, 0).Objective
+		if available {
+			objective = f.resolveStage(d, f.planContract(d)).Objective
+			if booked == d.ID {
 				if reason := f.departureBlock(); reason != "" {
 					objective = reason
 					available = false
 				}
 			}
+		} else if booked == d.ID {
+			objective = "Accepted. Bring three heroes to camp to depart."
 		} else if booked != "" && f.contractReady(d) {
 			objective = "Finish or cancel " + f.contract(booked).Name + " first."
 		}
@@ -1126,7 +1134,10 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if c != nil && c.ID == d.ID {
 			route = c.Route
 		}
-		description := d.briefing(tier, route) + f.accordRecall(d.ID) + "\n" + f.guardianWarning(d, tier)
+		description := d.briefing(tier, route, objective) + f.accordRecall(d.ID) + "\n" + f.guardianWarning(d, tier)
+		if available && booked == d.ID {
+			objective = "Ready to depart · " + objective
+		}
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}

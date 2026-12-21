@@ -72,6 +72,50 @@ func TestFallenContractParty(t *testing.T) {
 	}
 }
 
+func TestContractOpeningPreview(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			f.Marks = map[string]int{}
+			card := func(v fieldFrame) contractCard {
+				t.Helper()
+				for _, entry := range v.Contracts {
+					if entry.ID == d.ID && entry.Available {
+						return entry
+					}
+				}
+				t.Fatal("missing available contract", d.ID)
+				return contractCard{}
+			}
+			for tier := 1; tier <= 3; tier++ {
+				for _, accord := range []int{0, offerAid, standWatch} {
+					for choice := 0; choice <= 2; choice++ {
+						f.Marks["contract:"+d.ID] = tier - 1
+						f.Marks["settled:"+d.ID] = accord
+						f.Marks["vow:"+d.ID] = choice
+						f.Marks["kept:"+d.ID] = min(1, choice)
+						if tier > 1 {
+							f.Marks["relic:"+d.ID] = choice
+						}
+						camp := f.anchor()
+						offer := card(pulse(f, fieldCommand{}))
+						booked := card(pulse(f, fieldCommand{Action: "contract:" + d.ID}))
+						if offer.Booked || !booked.Booked || f.Contract != nil || f.anchor() != camp {
+							t.Fatal("preview changed trip state")
+						}
+						arrival := pulse(f, fieldCommand{Action: "contract:depart:" + d.ID})
+						goal := arrival.Story.Objective
+						if arrival.ContractID != d.ID || goal == "" || booked.Objective != "Ready to depart · "+goal || offer.Objective != goal {
+							t.Errorf("tier %d accord %d choice %d: offer %q, booking %q, arrival %q", tier, accord, choice, offer.Objective, booked.Objective, goal)
+						}
+						f.leaveContract(false)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestContractDeparture(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		t.Run(d.ID, func(t *testing.T) {
