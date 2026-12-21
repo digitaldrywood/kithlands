@@ -1204,7 +1204,7 @@ Improve:
 - [x] [Crafting with an equipment preview](proofs/expedition-first-Xlwdq7iT/wrists.webp)
 - [x] [Trading](proofs/expedition-trade-review/README.md) · [Clear the sale selection after a stack runs out](proofs/expedition-sales-WAQKYPqV/web-sold.webp) and verify the next purchase still requires review.
 - [x] [Full item names in scrolling loot lists](proofs/expedition-panel-qIXYEKuk/README.md) at desktop and portrait sizes.
-- [x] [Loot windows](proofs/expedition-finds/README.md)
+- [x] [Loot windows](proofs/expedition-finds/README.md) [Identify the drop selected by the shortcut.](EXPEDITION_PROGRESS.md#december-20--which-drop-will-i-loot)
 - [x] [Dialogue](proofs/expedition-tales-LQL9IEXH/README.md) · Nine council previews, keyboard navigation, touch confirmation and Rook’s return to camp.
 - [x] World map · [Fog of war](proofs/expedition-fog-vFVJjYVG/native.webp) follows the party leader. [Reload](proofs/expedition-fog-vFVJjYVG/return.webp), [touch](proofs/expedition-fog-vFVJjYVG/touch.webp) and [regional overview](proofs/expedition-fog-vFVJjYVG/districts.webp) verified.
 - [x] [Inspect supplies and quest deliveries before pickup](EXPEDITION_PROGRESS.md#december-17--inspect-supplies) with mouse or touch in Chrome.

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Which drop will I loot
+
+Build 4dcc33d2 ties gold brackets to the loot shortcut’s actual target, whether it’s a [fallen bat](proofs/expedition-lootfocus-TBJbdYXD/live-drop.webp) or a [pouch](proofs/expedition-lootfocus-TBJbdYXD/beside.webp). An [arrow above the chest](proofs/expedition-lootfocus-TBJbdYXD/behind.webp) points toward a drop outside the view or behind the prompt. When two drops share the same click location, reachable loot takes priority. Quest items win ties within reach. Repeated clicks can still cycle through the pile.
+
+Inspected headless Chrome runs of expedition-loot.mjs --battle --prompt, --click-loot --moving-prompt, --bearing and --bearing --rebound. Moving from [wolf](proofs/expedition-lootfocus-TBJbdYXD/wolf.webp) to [bat](proofs/expedition-lootfocus-TBJbdYXD/bat.webp) with the button held took neither. A fresh click collected only the bat. Both keyboard runs walked out of reach and returned to collect the wolf alone. The field_loot_select, field_loot_pose, field_loot_window, field_loot_order and field_reticle Godot tests passed headlessly. The local Mac app passed signature and headless arrival checks. Both local web exports matched and both saves were unchanged.
+
 ## December 20 · Repairing the ferry
 
 Build e2acac4d shows a [broken mast](proofs/expedition-ferrycloth-eQLGW5hD/closed.webp), [Tess’s linen patch and missing strips](proofs/expedition-ferrycloth-eQLGW5hD/stitched.webp) and [a complete canopy with the boarding lamp lit](proofs/expedition-ferrycloth-eQLGW5hD/open.webp). The landing now points to the fields, workbench, unfinished roost or Tess according to the party’s progress. The [level 4 hunt card](proofs/expedition-ferrycloth-eQLGW5hD/hunt-map.webp) counts bats at the named roost. After turn-in it shows [free passage](proofs/expedition-ferrycloth-eQLGW5hD/open-map.webp).
