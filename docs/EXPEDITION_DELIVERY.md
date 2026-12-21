@@ -1,6 +1,6 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 9abc8f3b. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build 3bb67a90. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
 Press K and choose Projects at a crafting station. With the partner project completed, the ingredients, catalyst and fee ready, choose [Joint craft](proofs/expedition-pledges-mTo2Z8G8/project.webp). Check the [fee and quest supplies](proofs/expedition-joint-ALxe2OIe/review.webp) before pressing Craft. Bulk sales and salvage now keep gear recorded on quest receipts.
 
@@ -11,6 +11,8 @@ Hover over an unselected enemy to [check your aim](EXPEDITION_PROGRESS.md#decemb
 At the mill, accept The night watch and Something warm from Elin. Cook mint broth and bring it back after one or both patrols. Choose Something warm first. Elin’s [reply](EXPEDITION_PROGRESS.md#december-21--supper-at-the-bridge) changes with your progress. You can review the watch before claiming its reward.
 
 In Choose Your Hero, open Compare → Outfits. Drag to turn both models. Next outfit changes the preview on the right. Select swaps it with the class on the left. Begin adventure uses the selected class.
+
+With Alden, Vara and Mira in the party, press F2 to lead with Vara. Close on a Briar Wolf and watch Alden step to one side. Press F3 to [take over as Mira](proofs/expedition-melee-YzqAw2KH/mira.webp). The two fighters should hold separate positions when there is room.
 
 While controlling your healer, click the ground to retreat and order your tank to Rush. The tank closes the gap while your healer keeps moving toward the destination.
 
@@ -166,7 +168,7 @@ At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). Port 19728 uses expedition-dev.json, port 22114 uses expedition-preview.json and the Mac app keeps separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22504/Kithlands.app) to play the same changes as the browser build at 9abc8f3b. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22508/Kithlands.app) to play the same changes as the browser build at 3bb67a90. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 

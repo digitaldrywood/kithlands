@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Holding the flank through a switch
+
+In 3bb67a90 the tank can stand on either side of a melee leader. A handoff preserves a usable position while letting a crowded companion move. In the Briar Wolf encounter, compare the earlier build on the left with the revision on the right while [Vara leads](proofs/expedition-melee-YzqAw2KH/vara.webp) and [Mira takes over](proofs/expedition-melee-YzqAw2KH/mira.webp). The earlier pair [merged at zero separation](proofs/expedition-melee-YzqAw2KH/before.json). The new pair [settled 1.28 m apart](proofs/expedition-melee-YzqAw2KH/after.json). Alden stayed 1.44 m from the wolf, Vara 1.25 m and Mira 6.24 m. Avoiding an idle patrol takes priority over extra space in a tight spot.
+
+Ran node client/e2e/expedition-party-battle.mjs 22507 --melee in headless Chrome. The disposable company starts in combat with attacks delayed to isolate movement. The first revision on 22505 let the wolf chase Alden across Vara. The revised flank stays inside the wolf’s reach. The check covered eight snapshots through F3, and I inspected both views. TestMeleePursuitHandoff follows the moving wolf for 36 ticks. TestCombatPositionMeleeOverlap checks three leaders at four angles. TestCombatPositionMeleeLeaderNearPatrol checks both sides. The combat positioning, backline, firing lane, telegraph and Belfry balance tests passed, as did make balance-sim. The Mac app passed signature verification and headless arrival. Both local saves matched their backups.
+
 ## December 21 · Reset while looking back
 
 In the [earlier build](proofs/expedition-reset-5HTcx7cS/before.webp), Home turned a moving party back toward the starting camera angle. After steering about 72 degrees, the [outgoing movement heading](proofs/expedition-reset-5HTcx7cS/before.txt) jumped from −2.249 to 2.781 radians. In 9abc8f3b, [W and Home](proofs/expedition-reset-5HTcx7cS/walking.webp) and [auto-run and backslash](proofs/expedition-reset-5HTcx7cS/autorun.webp) kept the chosen route. Read each strip left to right from steering to looking back, resetting, and releasing after another drag. Both [W](proofs/expedition-reset-5HTcx7cS/walking.txt) and [auto-run](proofs/expedition-reset-5HTcx7cS/autorun.txt) held −2.249 radians through the reset and release. At rest, the keys restore the original angle.
