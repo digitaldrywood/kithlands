@@ -2,6 +2,7 @@ extends "res://wild_carving.gd"
 ## Group the server's small walkable rectangles into lanes. Floor decoration
 ## follows those same bends, with every facet clipped to the actual grade.
 const Kiln := preload("res://caldera_plaza.gd")
+const ASH_STONE := ["75727b", "6e6772", "626373", "696775", "726667"]
 const HUES := {
 	"alden": ["6a4730", "885d43", "af804f", "d2a767"],
 	"rook": ["442d38", "6e4444", "342d37", "ff9d45"],
@@ -217,13 +218,23 @@ func _orchard_lane(path: Curve2D, stops: Array) -> void:
 				var chip := rng.randf_range(.025, .16)
 				slab.append(corner.lerp(corners[j - 1], chip))
 				slab.append(corner.lerp(corners[(j + 1) % 4], chip * .68))
-			var palette := Kiln.PAVERS if middle else Kiln.HEARTH
+			var palette := ASH_STONE if middle else Kiln.HEARTH
 			_patch(slab, palette[rng.randi() % palette.size()], 0.)
-			if middle and i % 5 == 2:
-				var side := _frame(path, d)
-				_leaf(p, side, .32, .18, Kiln.IRON, .003)
-				_leaf(p, side, .26, .135, Kiln.BRASS, .005)
-				_leaf(p, side, .14, .062, Kiln.HEARTH[1], .007)
+			if not middle:
+				var rim: float = row * (outside - .12)
+				_band(a, b, u, v, rim, .019, Kiln.RIM, .003)
+				if end - start > .45:
+					var axis := a.direction_to(b)
+					var vein := p + _frame(path, d) * rim
+					_leaf(vein, axis, .213, .065, Kiln.BRASS, .005)
+			elif i % 3 == 1:
+				var axis := a.direction_to(b)
+				var across := axis.orthogonal()
+				_leaf(p, across, .33, .196, Kiln.IRON, .003)
+				for side: float in [-1., 1.]:
+					var stem := p + across * side * .125
+					var blade := (across * side + axis * .51).normalized()
+					_leaf(stem, blade, .163, .075, Kiln.BRASS, .006)
 
 
 func _frame(path: Curve2D, d: float) -> Vector2:

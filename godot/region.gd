@@ -1383,6 +1383,9 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 	for side in [-1, 1]:
 		var x: float = plaza.x + side * 5.7
 		var z := plaza.y - 5.52
+		if id == "rook" and room.key == "room_2" and side < 0:
+			x = plaza.x - 3.45
+			z = plaza.y - 6.43
 		var deco: String = {
 			"alden": "Banner",
 			"rook": "Bushel",
@@ -1422,7 +1425,11 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 				groundcover = "Moon" if k % 4 else "Reeds"
 			"kest":
 				groundcover = "Fern"
-		place(groundcover, p.x, p.y, rng.randf_range(0.38, 0.86), rng.randf() * TAU)
+		var spread := rng.randf_range(0.38, 0.86)
+		var yaw := rng.randf() * TAU
+		if id == "rook" and rooms.any(func(area): return area.key.begins_with("cut_") and area.rect.has_point(p)):
+			continue
+		place(groundcover, p.x, p.y, spread, yaw)
 	if id == "oren":
 		for i in range(-1, 2):
 			for j in range(-2, 3):
