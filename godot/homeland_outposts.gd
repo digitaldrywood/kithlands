@@ -10,6 +10,30 @@ var worksites: Dictionary = {}
 var apparatus: Array[Apparatus] = []
 var rows: Array
 var lights: Array[MeshInstance3D] = []
+var fire: ShaderMaterial
+var bowl: ShaderMaterial
+var flame: QuadMesh
+
+
+func _kindle(light: MeshInstance3D) -> void:
+	if not fire:
+		fire = ShaderMaterial.new()
+		fire.shader = preload("res://outpost_fire.gdshader")
+		fire.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
+		bowl = ShaderMaterial.new()
+		bowl.shader = preload("res://amber_lamp.gdshader")
+		bowl.set_shader_parameter("coals", true)
+		flame = QuadMesh.new()
+		flame.size = Vector2(1.38, 1.48)
+		flame.material = fire
+	light.material_override = bowl
+	var plume := MeshInstance3D.new()
+	plume.mesh = flame
+	plume.position.y = 1.68
+	plume.extra_cull_margin = .95
+	plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plume.visibility_range_end = light.visibility_range_end
+	light.add_child(plume)
 
 
 func chapter(story: Dictionary) -> Dictionary:
@@ -105,9 +129,12 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 		_dress(region, id, p, n)
 		if n > 0 and id in ["vara", "brin", "sol", "kest", "mira", "oren"]:
 			continue
+		var warm := id in ["rook", "kest", "alden"]
 		var light: MeshInstance3D = region.prop(
-			"Ember" if id in ["rook", "kest", "alden"] else "Spirit", p.x + 1.44, p.y - .45
+			"Ember" if warm else "Spirit", p.x + 1.44, p.y - .45
 		)
+		if warm:
+			_kindle(light)
 		light.scale = Vector3.ONE * .73
 		light.visible = false
 		lights.append(light)
@@ -187,6 +214,8 @@ func refresh(state: Dictionary, still := false, gathering := "", party: Array = 
 	for n in apparatus.size():
 		apparatus[n].still = still
 		apparatus[n].engaged = bool(int(state.get("lit", 0)) & (1 << n))
+	if fire and fire.get_shader_parameter("still") != still:
+		fire.set_shader_parameter("still", still)
 	for i in lights.size():
 		lights[i].visible = (
 			state.get("complete", false)

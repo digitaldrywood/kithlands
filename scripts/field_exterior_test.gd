@@ -271,6 +271,19 @@ func _run() -> void:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
 		_check((region.refuge_school != null) == (id == "fenn"), id + " resident clearance lifecycle")
+		var posts = region._outposts
+		var warm: bool = id in ["alden", "rook", "kest"]
+		_check(not posts.lights.is_empty(), id + " missing lamps")
+		for lamp in posts.lights:
+			_check((lamp.material_override == posts.bowl) == warm, id + " wrong lamp base")
+			if warm:
+				_check(lamp.get_child_count() == 1 and lamp.get_child(0).mesh == posts.flame, id + " missing fire")
+				_check(lamp.get_child(0).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, id + " solid flame shadow")
+		if warm:
+			posts.refresh({"complete": true}, true)
+			_check(posts.fire.get_shader_parameter("still") and posts.lights[0].visible, id + " still fire")
+			posts.refresh({}, false)
+			_check(not posts.fire.get_shader_parameter("still") and not posts.lights[0].visible, id + " stale fire")
 		if id == "fenn":
 			var school := region.refuge_school
 			region.residents.follow(school.faces[0].global_position, false, [])
