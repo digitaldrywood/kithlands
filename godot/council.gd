@@ -33,6 +33,7 @@ var inactive := _style(INK, Color("3c4851"))
 var chosen := _style(RUST, GOLD)
 var replies: Array[Button] = []
 var speaker: Dictionary = {}
+var speaker_origin := Vector3.INF
 var right_page := false
 var card: Dictionary = {}
 var hero: Dictionary = {}
@@ -142,6 +143,34 @@ func refresh(data: Dictionary) -> void:
 			break
 	if visible:
 		_present()
+
+
+func separate_speaker(visitor: Vector3, across: Vector3) -> void:
+	if not visible or speaker_origin.is_finite() or not is_instance_valid(speaker.get("rig")):
+		return
+	if speaker.has("guide") or speaker.has("duty"):
+		return
+	var rig: Node3D = speaker.rig
+	var gap := (rig.global_position - visitor).slide(Vector3.UP)
+	if gap.length_squared() >= .64:
+		return
+	var side := across.slide(Vector3.UP).normalized()
+	if side.is_zero_approx():
+		return
+	speaker_origin = rig.global_position
+	var offset := side * (-1.55 if gap.dot(side) < 0. else 1.55)
+	var obstacles: Array = speaker.get("obstacles", [])
+	for turn: float in [0., PI, .55, -.55, PI + .55, PI - .55]:
+		var spot := speaker_origin + offset.rotated(Vector3.UP, turn) - gap
+		var blocked := false
+		for area: Rect2 in obstacles:
+			if area.has_point(Vector2(spot.x, spot.z)):
+				blocked = true
+				break
+		if not blocked:
+			rig.global_position = spot
+			return
+	rig.global_position = speaker_origin + offset - gap
 
 
 func show_dialogue(target := "", residents: Array = [], still := false) -> void:
@@ -573,6 +602,9 @@ func handle_escape() -> void:
 					ordered.emit("reply:" + reply.id)
 					break
 		sheet.face.texture = null
+		if speaker_origin.is_finite() and is_instance_valid(speaker.get("rig")):
+			speaker.rig.global_position = speaker_origin
+		speaker_origin = Vector3.INF
 		speaker.erase("speaking")
 		speaker.erase("listener")
 		speaker = {}

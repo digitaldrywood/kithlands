@@ -319,6 +319,23 @@ func _circle(id: String, center: Vector2) -> void:
 			actor.visitor = circles[actor.custom.source]
 
 
+func speaker_clearance(batches: Dictionary, library: Dictionary) -> void:
+	var hosts := locals.filter(func(entry): return entry.has("talk_site") and entry.has("home") and not entry.has("guide"))
+	for host in hosts:
+		host.obstacles = []
+	for key in batches:
+		if key[0] not in ["Kelp", "Coral", "Fan", "Atoll", "Cinder", "Basalt", "Glasshouse", "Dispensary", "Caldera"]:
+			continue
+		var bounds: AABB = library[key[0]].get_aabb()
+		for placement: Transform3D in batches[key]:
+			var box := placement * bounds
+			var area := Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(.38)
+			var nearby := area.grow(2.4)
+			for host in hosts:
+				if nearby.has_point(Vector2(host.home.x, host.home.z)):
+					host.obstacles.append(area)
+
+
 func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	var lanes: Array[Vector2] = []
 	for site in sites:

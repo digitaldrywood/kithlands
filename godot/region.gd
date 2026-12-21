@@ -692,6 +692,8 @@ func _stream_homeland(point: Vector3) -> void:
 			Shelves.fit_kelp(batches, library.Atoll, library.Kelp)
 			Shelves.clear_displays(batches, _pearl_displays)
 			_pearl_displays.clear()
+		if next in ["fenn", "rook"]:
+			residents.speaker_clearance(batches, library)
 		preload("res://soil_contacts.gd").apply(self, next, prologues[next].center, batches)
 		for key in ["bed_area", "canopy_or_bed"]:
 			materials.Pool.set_shader_parameter(key, materials[next].get_shader_parameter(key))

@@ -169,7 +169,10 @@ async function run() {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.text().includes("SCRIPT ERROR")) errors.push(m.text().slice(0, 240));
+    if (m.text().includes("SCRIPT ERROR")) {
+      if (!errors.length) console.error(m.text().slice(0, 500));
+      errors.push(m.text().slice(0, 240));
+    }
   });
   const frame = async (matches, timeout = 15000) => {
     const response = await page.waitForResponse(
@@ -1627,6 +1630,28 @@ async function run() {
     await press("j");
     await shot("handoff");
     await press("Escape");
+  }
+  if (process.argv.includes("--speaker-orbit")) {
+    const initial = await frame((f) => f.party?.length);
+    const visitor = initial.party[initial.leader];
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.move(600, 370);
+      await page.mouse.down();
+      await page.mouse.move(731, i === 0 ? 270 : 370, { steps: 10 });
+      await page.mouse.up();
+      await shot("approach-" + i);
+      assert.equal(errors.length, 0, errors[0]);
+      const speaker = await open();
+      assert.equal(speaker.hero_id, hero);
+      await shot("conversation-" + i);
+      await press("Escape");
+      const back = await frame((f) => !f.council);
+      assert.equal(back.party[back.leader].x, visitor.x);
+      assert.equal(back.party[back.leader].z, visitor.z);
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS speaker orbit", hero);
+    return;
   }
   const priorPromise = promise
     ? (await frame((f) => f.story?.id === hero)).story.promise

@@ -276,7 +276,7 @@ func fit_camp(stall: Node3D) -> void:
 
 # Update four vectors once per frame, including during a formation change.
 # Streamed materials, one-off duplicates and MultiMeshes read the same state.
-func track(state: Dictionary, actors: Dictionary) -> void:
+func track(state: Dictionary, actors: Dictionary, speaker := Vector4.ZERO) -> void:
 	var party: Array = state.get("party", [])
 	var first := int(state.get("leader", 0))
 	var keys := [&"field_lead", &"field_second", &"field_third"]
@@ -296,8 +296,8 @@ func track(state: Dictionary, actors: Dictionary) -> void:
 				ray = Vector4(point.x, point.y + chest, point.z, radius)
 		RenderingServer.global_shader_parameter_set(keys[i], ray)
 	var target = actors.get(state.get("target", ""))
-	var mark := Vector4.ZERO
-	if is_instance_valid(target) and target.visible and not target.down:
+	var mark := speaker
+	if mark.w == 0. and is_instance_valid(target) and target.visible and not target.down:
 		var point: Vector3 = target.position
 		var height := clampf(target.anchor_height * .46, .55, 1.84)
 		mark = Vector4(point.x, point.y + height, point.z, clampf(height * 1.23, 1.12, 2.18))

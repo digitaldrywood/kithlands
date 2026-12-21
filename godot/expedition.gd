@@ -2162,7 +2162,8 @@ func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
 			var clearance := .46 * rig.scale.x + (.15 if hidden else 0.)
 			if absf(overlap.y + .84) < 1.45 and Vector2(overlap.x, overlap.z).length_squared() < clearance * clearance:
 				covered = true
-			covered = covered or _blocks_view(camera.position, anchor, rig.position, size, hidden)
+			if not entry.get("speaking", false):
+				covered = covered or _blocks_view(camera.position, anchor, rig.position, size, hidden)
 			if not covered and rig.position.distance_squared_to(camera.position) < 12. and entry.has("prop"):
 				var prop: MeshInstance3D = entry.prop
 				if prop.visible and prop.mesh:
@@ -2254,10 +2255,12 @@ static func dialogue_clearance(arm: Vector3, visitor: Vector3, speaker: Vector3,
 		low = low.max(center + padding - limit * depth)
 		high = high.min(center - padding - start * depth)
 	var fit := (low - high) / (limit - start)
-	var extra := maxf(0., maxf(fit.x, fit.y))
-	if not portrait:
-		extra = maxf(extra, maxf(low.y, -high.y) / limit.y)
-	var pan := Vector2.ZERO.clamp(low - limit * extra, high - start * extra)
+	var nearest := arm.length() - maxf(visitor.dot(eye), speaker.dot(eye))
+	var approach := minf(0., 5.4 - nearest) if not portrait else 0.
+	var extra := maxf(approach, maxf(fit.x, fit.y))
+	var minimum := low - limit * extra
+	var maximum := high - start * extra
+	var pan := Vector2.ZERO.clamp(minimum, maximum) if portrait else (minimum + maximum) * .5
 	return Vector3(pan.x, extra, pan.y)
 
 
@@ -2422,6 +2425,8 @@ func _follow_party(dt: float) -> void:
 		var visitor_face: Vector3 = actor.bones.face_position() if actor.bones and not actor.down else Vector3.INF
 		for population in [region.residents, frontier.residents, wilderness.residents]:
 			population.visitor_face = visitor_face
+		if council.visible and council.speaker:
+			council.separate_speaker(actor.global_position, camera.global_basis.x)
 		if council.speaker and visitor_face.is_finite() and is_instance_valid(council.speaker.get("eyes")):
 			council.speaker.listener = visitor_face
 			var eyes: MeshInstance3D = council.speaker.eyes
@@ -2430,7 +2435,13 @@ func _follow_party(dt: float) -> void:
 		frontier.follow(center, visitors)
 		wilderness.follow(center, visitors)
 	weather.motes.position = center + Vector3.UP
-	weather.track(state, actors)
+	var speaker_mark := Vector4.ZERO
+	if council.visible and not state.get("combat") and is_instance_valid(council.speaker.get("eyes")):
+		var eyes: MeshInstance3D = council.speaker.eyes
+		if eyes.is_visible_in_tree():
+			var face := eyes.to_global(eyes.get_aabb().get_center())
+			speaker_mark = Vector4(face.x, face.y - .31, face.z, .88)
+	weather.track(state, actors, speaker_mark)
 	# Keep the same compass heading as the camera lowers to eye level.
 	var in_combat: bool = hud.visible and state.get("combat", false)
 	var fighting := in_combat and not reduced
@@ -2668,7 +2679,8 @@ func _follow_party(dt: float) -> void:
 	if dialogue_offset.length_squared() > .000001:
 		focus += Vector3.UP.cross(arm).normalized() * dialogue_offset.x
 		focus += arm.cross(Vector3.UP.cross(arm)).normalized() * dialogue_offset.z
-		view += dialogue_offset.y / arm.length()
+		var distance := arm.length() * view
+		view += maxf(dialogue_offset.y, minf(0., 5.4 - distance)) / arm.length()
 	camera.position = focus + arm * view
 	if booted and (tilt < 0. or orbit != 0.):
 		# Keep the view above uphill bends even on a tight orbit.

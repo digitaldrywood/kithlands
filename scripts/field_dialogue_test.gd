@@ -385,6 +385,21 @@ func _run() -> void:
 	panel.refresh({"council":card})
 	panel.show_dialogue("host", people.locals)
 	check(people.locals[0].get("speaking", false), "missing speaker before combat")
+	var host_rig: Node3D = panel.speaker.rig
+	var initial_host := host_rig.global_position
+	panel.separate_speaker(initial_host + Vector3.RIGHT, Vector3.RIGHT)
+	check(host_rig.global_position == initial_host, "moved a separate speaker")
+	people.speaker_clearance({["Coral", 0]: [Transform3D(Basis.IDENTITY, initial_host + Vector3.RIGHT * 1.55)]}, {"Coral": BoxMesh.new()})
+	panel.separate_speaker(initial_host, Vector3.RIGHT)
+	check(host_rig.global_position.distance_to(initial_host) > 1.4, "host hidden inside visitor")
+	check(host_rig.global_position.x < initial_host.x, "speaker inside coral")
+	var spot := host_rig.global_position
+	panel.separate_speaker(initial_host, Vector3.FORWARD)
+	check(host_rig.global_position == spot, "speaker changed sides mid-reply")
+	panel.handle_escape()
+	check(host_rig.global_position == initial_host, "speaker displaced after dismissal")
+	panel.refresh({"council":card})
+	panel.show_dialogue("host", people.locals)
 	var visitor: Node3D = load("res://assets/hero.glb").instantiate()
 	root.add_child(visitor)
 	var bones := preload("res://field_skeleton.gd").new()

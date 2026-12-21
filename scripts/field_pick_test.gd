@@ -142,6 +142,9 @@ func _test_dialogue_view() -> void:
 					var across := Vector3.UP.cross(framing).normalized()
 					assert(absf((speaker - visitor).dot(across)) >= minf(.92 * distance, 1.08) - .001)
 					var offset := Expedition.dialogue_clearance(framing, visitor, speaker, size, page, camera.fov)
+					if size.x > size.y and zoom == 1. and distance <= 2.:
+						assert(offset.y < -4.)
+					assert(framing.length() + offset.y >= minf(5.4, framing.length()) - .001)
 					var focus := across * offset.x
 					focus += framing.cross(across).normalized() * offset.z
 					camera.position = focus + framing + framing.normalized() * offset.y
