@@ -28,8 +28,14 @@ func _check_lane(lane: MeshInstance3D, grade: RefCounted, rooms: Array) -> void:
 			inner = minf(inner, room.rect.get_center().distance_to(Vector2(vertex.x, vertex.z)))
 		_check(absf(inner - radius) < .2, "Lane misses " + room.key + " rim")
 	var finishes := {}
+	var facets := [0, 0, 0, 0]
 	for color: Color in data[Mesh.ARRAY_COLOR]:
-		finishes[roundi(color.a * 4.)] = true
+		if color.a < .22:
+			facets[roundi(color.a * 16.)] += 1
+		else:
+			finishes[roundi(color.a * 4.)] = true
+	for chapter in range(1, 4):
+		_check(facets[chapter] >= 6, "Missing coal for chapter %d" % chapter)
 	_check(finishes.has_all([1, 2, 3, 4]), "Missing bronze, iron, clay or stone")
 	for vertex: Vector3 in data[Mesh.ARRAY_VERTEX]:
 		var y: float = grade.height(Vector2(vertex.x, vertex.z))
@@ -225,7 +231,8 @@ func _run() -> void:
 		push_error("Pass an expedition init frame")
 		quit(1)
 		return
-	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0])).world
+	var frame: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	var world: Dictionary = frame.world
 	var sky := preload("res://atmosphere.gd").new()
 	var weather := preload("res://ground_weather.gd").new()
 	var region := REGION.new()
@@ -304,6 +311,13 @@ func _run() -> void:
 		_check(lane.material_override == (brick if id == "rook" else materials.Rock), id + " path finish")
 		if id == "rook":
 			_check_lane(lane, region.footing.grade(Vector3(center.x, 0., center.y)), region.prologues[id].rooms)
+			for step: int in [0, 1, 2, 3, 10, 0]:
+				if step == 0:
+					frame.erase("origin_step")
+				else:
+					frame.origin_step = step
+				region.refresh(frame)
+				_check(brick.get_shader_parameter("orchard_coals") == clampi(step, 1, 3), "Wrong coal count after step %d" % step)
 		var map = materials.LitSpan.get_shader_parameter("canopy_or_bed")
 		if id in ["fenn", "rook"]:
 			_check(map == materials[id].get_shader_parameter("canopy_or_bed"), id + " span map")

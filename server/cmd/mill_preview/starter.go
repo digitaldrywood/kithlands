@@ -57,17 +57,18 @@ type fieldStories struct {
 	Chapters     map[string]int            `json:"chapters,omitempty"`
 }
 type storyView struct {
-	TownWork *projectView           `json:"town_work,omitempty"`
-	Visiting string                 `json:"visiting,omitempty"`
-	Envoy    *fieldEnemy            `json:"envoy,omitempty"`
-	Trails   map[string]trailStatus `json:"trails,omitempty"`
-	Detour   *detourView            `json:"detour,omitempty"`
-	Trial    *trialView             `json:"trial,omitempty"`
-	Fellow   *fellowshipView        `json:"fellow,omitempty"`
-	Legacy   *heritageView          `json:"legacy,omitempty"`
-	Tending  int                    `json:"tending,omitempty"`
-	Renewal  int                    `json:"renewal,omitempty"`
-	Story    storyCard              `json:"story"`
+	TownWork   *projectView           `json:"town_work,omitempty"`
+	Visiting   string                 `json:"visiting,omitempty"`
+	Envoy      *fieldEnemy            `json:"envoy,omitempty"`
+	Trails     map[string]trailStatus `json:"trails,omitempty"`
+	Detour     *detourView            `json:"detour,omitempty"`
+	Trial      *trialView             `json:"trial,omitempty"`
+	Fellow     *fellowshipView        `json:"fellow,omitempty"`
+	Legacy     *heritageView          `json:"legacy,omitempty"`
+	Tending    int                    `json:"tending,omitempty"`
+	OriginStep int                    `json:"origin_step,omitempty"`
+	Renewal    int                    `json:"renewal,omitempty"`
+	Story      storyCard              `json:"story"`
 }
 type storyNote struct {
 	Title string `json:"title"`
@@ -379,6 +380,12 @@ func (d storyDef) chapterTitle(step int) string {
 func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	land := f.heritageStory()
 	frame.Renewal = f.renewalStage(land)
+	if land.ID != "" {
+		frame.OriginStep = f.Chapters[land.ID]
+		if frame.Renewal == 3 {
+			frame.OriginStep = len(land.Steps)
+		}
+	}
 	if frame.Renewal >= 2 && f.Marks["kept:"+land.ID] > 0 && f.vow(land) != nil {
 		frame.Tending = f.Marks["vow:"+land.ID]
 	}

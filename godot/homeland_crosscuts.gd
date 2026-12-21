@@ -2,6 +2,7 @@ extends "res://wild_carving.gd"
 ## Group the server's small walkable rectangles into lanes. Floor decoration
 ## follows those same bends, with every facet clipped to the actual grade.
 const Kiln := preload("res://caldera_plaza.gd")
+const EMBER := "fa7027"
 const ASH_STONE := ["75727b", "6e6772", "626373", "696775", "726667"]
 const HUES := {
 	"alden": ["6a4730", "885d43", "af804f", "d2a767"],
@@ -228,13 +229,36 @@ func _orchard_lane(path: Curve2D, stops: Array) -> void:
 					var vein := p + _frame(path, d) * rim
 					_leaf(vein, axis, .213, .065, Kiln.BRASS, .005)
 			elif i % 3 == 1:
-				var axis := a.direction_to(b)
-				var across := axis.orthogonal()
-				_leaf(p, across, .33, .196, Kiln.IRON, .003)
-				for side: float in [-1., 1.]:
-					var stem := p + across * side * .125
-					var blade := (across * side + axis * .51).normalized()
-					_leaf(stem, blade, .163, .075, Kiln.BRASS, .006)
+				_coal_inlay(p, a.direction_to(b))
+
+
+func _coal_inlay(p: Vector2, axis: Vector2) -> void:
+	var across := axis.orthogonal()
+	var rim := []
+	var inset := []
+	for point: Vector2 in [
+		Vector2(-.428, 0.), Vector2(-.234, .138), Vector2(0., .19), Vector2(.234, .138),
+		Vector2(.428, 0.), Vector2(.234, -.138), Vector2(0., -.19), Vector2(-.234, -.138)
+	]:
+		var offset := across * point.x + axis * point.y
+		rim.append(p + offset)
+		inset.append(p + offset * .86)
+	_patch(rim, Kiln.RIM, .003)
+	_patch(inset, Kiln.IRON, .006)
+	for index: int in [-1, 0, 1]:
+		var first := _paint.size()
+		var live := index == 0
+		var center := p + across * (.176 * index)
+		var half_axis := axis * (.135 if live else .079)
+		var edge := across * (.101 if live else .064)
+		var tip := center + half_axis
+		var base := center - half_axis * .84
+		var shoulder := center - half_axis * .16
+		_patch([tip, shoulder + edge, base], Kiln.BRASS, .009)
+		_patch([tip, base, shoulder - edge], EMBER, .009)
+		var chapter := 1 if live else (2 if index < 0 else 3)
+		for vertex in range(first, _paint.size()):
+			_paint[vertex].a = chapter / 16.
 
 
 func _frame(path: Curve2D, d: float) -> Vector2:

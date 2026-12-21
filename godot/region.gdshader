@@ -20,6 +20,7 @@ uniform vec3 house_size;
 uniform vec3 house_center;
 uniform bool dressed;
 uniform bool kiln;
+uniform float orchard_coals = 1.;
 uniform bool wagon_span;
 uniform float vent_radius;
 uniform bool deck;
@@ -81,6 +82,15 @@ float house_cover(vec3 eye, vec3 center, vec3 span, vec4 subject){
 }
 
 void vertex(){
+	if(kiln && COLOR.a < .22){
+		float chapter = round(COLOR.a * 16.);
+		if(chapter > orchard_coals){
+			COLOR.rgb *= vec3(.19,.14,.21);
+			COLOR.a = .75;
+		} else {
+			COLOR.a = .125;
+		}
+	}
 	if(entrance){
 		float reach=max(VERTEX.z-3.88,0.);
 		float compression=1./(1.+reach*4.);
@@ -399,6 +409,7 @@ void fragment(){
 			// Per-face finishes from caldera_plaza. The trim is hammered,
 			// the clay porous and the worn paving dark and slightly glossy.
 			if(COLOR.a < .62){
+				if(COLOR.a < .22) EMISSION += COLOR.rgb * vec3(.88,.62,.27);
 				float bronze = 1. - step(.38,COLOR.a);
 				float oxide = smoothstep(.46,.71,.60*detail+.40*stain+.22*(1.-stone.b));
 				float polish = 1.-oxide;

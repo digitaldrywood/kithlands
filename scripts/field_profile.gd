@@ -1128,7 +1128,12 @@ func _ash_study() -> void:
 	game.camera.position = bend + origin.basis.z * 6.8
 	game.camera.look_at(bend)
 	await get_tree().create_timer(.35).timeout
-	await _window("rook-bend", 950, _benchmark_camera())
+	var view := _benchmark_camera()
+	await _window("rook-bend", 950, view)
+	for step in [2, 3]:
+		game.region.set_orchard_chapter(step)
+		await _window("rook-coals%d" % step, 950, view)
+	game.region.set_orchard_chapter(int(game.state.get("origin_step", 0)))
 	var grove: Vector2 = game.region.prologues.rook.center
 	var graft := Vector3(grove.x - 3.94, 1.35, grove.y - 8.43)
 	game.camera.position = graft + Vector3(1.26, 1.15, 5.42)

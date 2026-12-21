@@ -139,6 +139,7 @@ var land_keys: Array[String] = []
 var _active_land := ""
 var renewal: MeshInstance3D
 var _season := -1
+var _orchard_coals := 0
 var _tending := 0
 var _landscape_root: Node3D
 var _heritage: Node3D
@@ -894,6 +895,8 @@ func refresh(data: Dictionary) -> void:
 				break
 		for id in _ferries:
 			_ferries[id].set_open(id in data.get("open_ferries", []), patched)
+	if _active_land == "rook":
+		set_orchard_chapter(int(data.get("origin_step", 0)))
 	if renewal:
 		restore_site(int(data.get("renewal", 0)), int(data.get("tending", 0)))
 	residents.fellow.refresh(data, indoors())
@@ -1487,6 +1490,13 @@ func add_fishing_pool(id: String, bank: Vector3) -> Vector3:
 
 # The landscape owns the prop. Rebuild only on a chapter change. A loaded
 # save should already show its changes without replaying the first bloom.
+func set_orchard_chapter(step: int) -> void:
+	var coals := clampi(step, 1, 3)
+	if coals != _orchard_coals:
+		_orchard_coals = coals
+		materials.Firebrick.set_shader_parameter("orchard_coals", float(coals))
+
+
 func restore_site(stage: int, tending := 0) -> void:
 	if stage == _season and tending == _tending:
 		return

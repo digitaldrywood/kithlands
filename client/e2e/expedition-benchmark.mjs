@@ -26,6 +26,7 @@ const schoolViews = ["fenn-casting", "fenn-unshadowed"];
 const shoal = process.env.FIELD_SHOAL === "1";
 const flight = process.env.FIELD_FLIGHT === "1";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
+const coalViews = ["rook-coals2", "rook-coals3"];
 const ashTrail = process.env.FIELD_ASH_TRAIL === "1";
 const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
@@ -499,7 +500,7 @@ async function capture(dir) {
               /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
             )
           : line.match(
-              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
             );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -509,6 +510,7 @@ async function capture(dir) {
           geologyViews.includes(key) ||
           buildingViews.includes(key) ||
           orchardViews.includes(key) ||
+          coalViews.includes(key) ||
           schoolViews.includes(key) ||
           lensViews.includes(key) ||
           arcViews.includes(key));
@@ -588,12 +590,18 @@ async function capture(dir) {
         ...arrivals,
         ...(geology ? geologyViews : []),
         ...(glass ? buildingViews : []),
-        ...(ashTrail ? orchardViews : []),
+        ...(ashTrail ? [...orchardViews, ...coalViews] : []),
         ...(schoolShadows ? schoolViews : []),
         ...(lensPass ? lensViews : []),
         ...(coast ? arcViews : []),
       ])
         checkView(key, views.get(key));
+      if (ashTrail) {
+        const bend = JSON.stringify(views.get("rook-bend").camera);
+        for (const key of coalViews)
+          if (JSON.stringify(views.get(key).camera) !== bend)
+            errors.push("Orchard camera moved for " + key);
+      }
       if (schoolShadows) {
         const casting = views.get("fenn-casting");
         const unshadowed = views.get("fenn-unshadowed");
@@ -682,7 +690,7 @@ async function capture(dir) {
                 (schoolShadows ? 2 : 0) +
                 (shoal ? 7 : 0) +
                 (flight ? 35 : 0) +
-                (ashTrail ? 6 : 0) +
+                (ashTrail ? 6 + coalViews.length : 0) +
                 (square ? 32 : 0) +
                 (exposures ? 6 : 0) +
                 (air ? 4 : 0))

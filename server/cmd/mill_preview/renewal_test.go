@@ -87,12 +87,12 @@ func TestRenewalJourney(t *testing.T) {
 			f := fresh(t)
 			d := f.story(id)
 			v := pulse(f, fieldCommand{Action: "story:" + id})
-			if v.Story.ID != id || v.Renewal != 0 {
+			if v.Story.ID != id || v.Renewal != 0 || v.OriginStep != 0 {
 				t.Fatal("unexpected opening", v.Story.ID, v.Renewal)
 			}
 			for i := range d.Steps {
 				playChapter(t, f, d, i)
-				if i == 4 || i == 8 {
+				if i == 1 || i == 2 || i == 4 || i == 8 {
 					file := filepath.Join(t.TempDir(), "journey.json")
 					if err := f.save(file); err != nil {
 						t.Fatal(err)
@@ -102,16 +102,20 @@ func TestRenewalJourney(t *testing.T) {
 						t.Fatal(err)
 					}
 					f = loaded
-					if got := f.frame(false).Renewal; got != map[int]int{4: 1, 8: 2}[i] {
+					frame := f.frame(false)
+					if frame.OriginStep != i+1 {
+						t.Fatalf("after reloading step %d, got %d completed", i, frame.OriginStep)
+					}
+					if got := frame.Renewal; got != map[int]int{4: 1, 8: 2}[i] {
 						t.Fatalf("site after %d = %d", i, got)
 					}
 				}
 			}
-			if f.frame(false).Renewal != 0 {
+			if camp := f.frame(false); camp.Renewal != 0 || camp.OriginStep != 0 {
 				t.Fatal("scenery leaked to camp")
 			}
 			v = pulse(f, fieldCommand{Action: "story:visit:" + id})
-			if v.Visiting != id || v.Renewal != 3 || v.Tending != 0 {
+			if v.Visiting != id || v.Renewal != 3 || v.Tending != 0 || v.OriginStep != len(d.Steps) {
 				t.Fatal("no renewal on return", v.Visiting, v.Renewal, f.Progress.Message)
 			}
 			// Optional QA export of a completed story using a fresh directory.

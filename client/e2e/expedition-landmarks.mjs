@@ -91,8 +91,10 @@ for (const [id, role] of battle
       restored ? {} : { action: "create:" + id + ":" + role },
     );
     assert.equal(first.story.id, id);
-    if (restored) assert.equal(first.renewal, 3);
-    else await step({ action: "guide:seen" });
+    if (restored) {
+      assert.equal(first.renewal, 3);
+      assert(first.origin_step >= 3, "Lost chapter progress on return");
+    } else await step({ action: "guide:seen" });
     const issues = [];
     ctx = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
