@@ -328,6 +328,17 @@ func _run() -> void:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
 		_check_tables(region, id)
+		if id in ["rook", "brin", "vara", "sol"]:
+			var vein_site: String = "origin_" + id + "_6"
+			_check(region._vein_site == vein_site, id + " missing mineral")
+			var target: Dictionary = region.work_site({"id": vein_site})
+			_check(target.get("extract", false) and region.story_bounds[vein_site].has_point(target.work_spot), id + " unreachable mineral")
+			_check(not region.work_site({"id": "mint"}).has("extract"), id + " tool on unrelated site")
+			for stage in [6, 7, 10, 6]:
+				region.refresh(frame.merged({"origin_step": stage}, true))
+				_check(region._vein.visible == (stage == 6), id + " mineral visibility at " + str(stage))
+		else:
+			_check(region._vein == null, id + " retained mineral")
 		if id in ["alden", "fenn"]:
 			var net: String = "origin_" + id + "_6"
 			_check(region._net_site == net, id + " net site")

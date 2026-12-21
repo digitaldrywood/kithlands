@@ -114,6 +114,7 @@ func _run() -> void:
 			_check(actor.bones.job.career == career.title, actor, "work", "lost career")
 		await _review(index)
 		await _review_haul()
+		await _review_extract()
 	var separation := INF
 	for kind in WORK:
 		var poses: Dictionary = movements[kind]
@@ -130,6 +131,47 @@ func _run() -> void:
 	print("Closest peak elbow separation (rig mm): ", separation * 1000.)
 	print("Labor rig checks: ", checks, " failures: ", failed)
 	quit(int(failed != 0))
+
+
+func _review_extract() -> void:
+	var miners := {}
+	for actor in all:
+		if actor.kind not in ["rook", "brin", "sol", "vara"]:
+			continue
+		var focus := actor.to_global(Vector3(0, .76, 1.08))
+		actor.bones.job.begin("extract", focus)
+		miners[actor] = {"focus": focus, "gap": INF, "peak": -INF}
+	_check(miners.size() == 4, all[0], "extract", "missing miner")
+	var dt := 1. / 30.
+	for frame in 45:
+		for actor in miners:
+			actor.bones.job.advance(dt, true, false, false)
+			actor.bones.animate(dt, 0., 0., true, actor.attire.casting, false)
+		await process_frame
+		for actor in miners:
+			var job = actor.bones.job
+			_check(job._stand.mesh == null, actor, "extract", "duplicate ore")
+			if frame < 5:
+				continue
+			var tool: MeshInstance3D = job._tool
+			var support: Vector3 = job._ik.left.to_global(job._ik.LEFT)
+			var grip := tool.to_global(Vector3(0, 0, -.117))
+			_check(tool.visible and tool.position.is_equal_approx(job._ik.RIGHT), actor, "extract", "right grip")
+			_check(support.distance_to(grip) < .005, actor, "extract", "released shaft at frame " + str(frame))
+			var tip := tool.to_global(Vector3(0, -.14, .59))
+			if job._stroke > .99:
+				_check(job._marks.is_visible_in_tree(), actor, "extract", "missing impact")
+				_check(tip.distance_to(job.focus) < .15, actor, "extract", "impact off target")
+			var sample: Dictionary = miners[actor]
+			sample.gap = minf(sample.gap, tip.distance_to(sample.focus))
+			sample.peak = maxf(sample.peak, tip.y - sample.focus.y)
+	for actor in miners:
+		var job = actor.bones.job
+		var sample: Dictionary = miners[actor]
+		_check(sample.peak > .35, actor, "extract", "weak swing " + str(sample.peak))
+		_check(sample.gap < .15, actor, "extract", "missed ore by " + str(sample.gap))
+		job.advance(.32, false, false, true)
+		_check(not job._tool.visible and not job._marks.is_visible_in_tree(), actor, "extract", "visible after cancellation")
 
 
 func _review_haul() -> void:

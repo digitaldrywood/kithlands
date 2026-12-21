@@ -1670,7 +1670,14 @@ async function run() {
         assert.equal(hero, "alden");
         await page.mouse.click(685, 250, { button: "right" });
       } else await press("f");
-      await lifting;
+      const active = await lifting;
+      if (site.prop === "ore") {
+        const miner = active.party[active.leader];
+        assert.equal(miner.x, site.x);
+        assert.equal(miner.z, site.z + 0.75);
+        assert(!active.path?.length);
+        await page.waitForTimeout(140);
+      }
       await shot("lifting");
       if (process.argv.includes("--side-view")) await shot("draw");
       const after = await completed;

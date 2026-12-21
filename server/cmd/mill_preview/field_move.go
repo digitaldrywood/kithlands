@@ -501,6 +501,19 @@ func (f *fieldSession) interact() {
 				f.Progress.Message = "Finish casting first."
 				return
 			}
+			if site.Kind == "story" && site.Prop == "ore" && f.Chapters[f.soloID()] == fieldwork {
+				stand := site.point.add(point{0, .75})
+				if f.anchor() != stand {
+					if !f.mesh.clear(f.anchor(), stand) || !f.mesh.clear(stand, site.point) {
+						f.Progress.Message = "No path to that site."
+						return
+					}
+					f.path = []point{stand}
+					f.pending = site.ID
+					return
+				}
+				f.Facing = point{0, -1}
+			}
 			if f.gathering == "" {
 				f.gathering = site.ID
 				label := site.Name

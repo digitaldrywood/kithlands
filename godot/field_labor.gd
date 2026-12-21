@@ -110,9 +110,10 @@ func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> v
 	_tail = seconds
 	_pending = deferred
 	_tool.hide()
-	if not _library.has(kind):
-		_library[kind] = _model(kind)
-	_tool.mesh = _library[kind]
+	var tool_kind := "mine" if kind == "extract" else kind
+	if not _library.has(tool_kind):
+		_library[tool_kind] = _model(tool_kind)
+	_tool.mesh = _library[tool_kind]
 	_stand.hide()
 	_stand.mesh = null
 	if kind in ["forge", "craft", "cook", "alchemy", "mine"] or kind in SEW:
@@ -120,9 +121,6 @@ func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> v
 		if not _library.has(key):
 			_library[key] = preload("res://work_surfaces.gd").new().make(kind)
 		_stand.mesh = _library[key]
-		if not _marks:
-			_marks = preload("res://work_marks.gd").new()
-			_stand.add_child(_marks)
 		_kit_at = Vector3(.075, 0, .78)
 		if kind in ["cook", "alchemy"]:
 			_kit_at = Vector3(.137, 0, .678)
@@ -131,6 +129,9 @@ func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> v
 		elif kind == "mine":
 			_kit_at = Vector3(.04, 0, 1.05)
 		_stand.position = _kit_at
+	if (_stand.mesh or kind == "extract") and not _marks:
+		_marks = preload("res://work_marks.gd").new()
+		_stand.add_child(_marks)
 	if _sprig:
 		_sprig.hide()
 	if kind in HARVEST:
@@ -205,7 +206,9 @@ func line_after_pose(footing: Callable) -> void:
 	if _mode.begins_with("study_"):
 		_inspect_hands(blend)
 		return
-	if _stand.visible and footing.is_valid():
+	if _mode == "extract":
+		_stand.position = _ik.rig.to_local(focus) - Vector3.UP * .184
+	elif _stand.visible and footing.is_valid():
 		_surface = clampf(
 			footing.call(_ik.rig.to_global(_kit_at)) / _ik.rig.global_basis.y.length(), -.12, .12
 		)
@@ -220,8 +223,8 @@ func line_after_pose(footing: Callable) -> void:
 			var aim := Vector3(-.04, height + .1 - .16 * _stroke, 1.29)
 			_ik.strike(_tool, Vector3.BACK, aim, blend)
 			_ik.reach(_ik.left, Vector3(-.245, height - .12, .41 + .09 * _stroke) + _guide, blend)
-		"mine", "forge", "craft", "plant":
-			var deep := _mode in ["mine", "plant"]
+		"mine", "extract", "forge", "craft", "plant":
+			var deep := _mode in ["mine", "extract", "plant"]
 			var planting := _mode == "plant"
 			var target := at + Vector3.UP * (.184 if deep else .754)
 			var tip := Vector3(0, -.14, .59) if deep else Vector3(0, -.117, .39)
@@ -233,6 +236,8 @@ func line_after_pose(footing: Callable) -> void:
 			# Carry the load outside the head, then move it over the
 			# workpiece. Only the right hand guides the short mallet.
 			var hold := Vector3(.012, .807, -.585) if deep else Vector3(.17, .82, -.55)
+			if _mode == "extract":
+				hold = Vector3(.08, .32, -.54)
 			var high := Vector3(.158, 1.65, .425) if deep else Vector3(.388, 1.404, .493)
 			var raised_tip := Vector3(.436, 2.03, .703) if deep else Vector3(.44, 1.84, .694)
 			if planting:
@@ -293,7 +298,7 @@ func line_after_pose(footing: Callable) -> void:
 	if _stand.visible:
 		_marks.visible = blend > .96
 		if _marks.visible:
-			_marks.draw(_mode, _elapsed, _tool)
+			_marks.draw("mine" if _mode == "extract" else _mode, _elapsed, _tool)
 
 
 func _fine_work(at: Vector3, blend: float) -> void:
@@ -414,7 +419,7 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 	for strand in _haul_lines:
 		strand.visible = _mode == "haul" and active and weight > .55
 	_tool.visible = _tool.mesh != null and weight > .1
-	_stand.visible = _stand.mesh != null and _tool.visible
+	_stand.visible = (_stand.mesh != null or _mode == "extract") and _tool.visible
 	if _stand.visible:
 		_stand.scale = Vector3.ONE * maxf(.001, smoothstep(.1, .68, weight))
 	if _sprig:
@@ -458,9 +463,9 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			free = Vector3(-1.12, -.52, -.16)
 			look = .38
 			opening = .14
-		"mine", "forge", "craft", "plant":
+		"mine", "extract", "forge", "craft", "plant":
 			# Slow lift, brief acceleration into contact and a smaller rebound.
-			var deep := _mode in ["mine", "plant"]
+			var deep := _mode in ["mine", "extract", "plant"]
 			var p := fmod(t * (1.13 if deep else 1.68), 1.)
 			var drive := smoothstep(.30, .604, p) * (1. - smoothstep(.69, 1., p))
 			if _mode == "plant":
@@ -480,6 +485,9 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 				spine.y = .124 + .022 * stroke
 				spine.z = -.026 - .026 * stroke
 				hips = Vector3(.012, -.05 - .238 * stroke, .026 + .11 * stroke)
+			if _mode == "extract":
+				spine.x = .05 + .31 * stroke
+				hips = Vector3(.01, -.06 - .084 * stroke, .03 + .042 * stroke)
 			lead = Vector3(-1.75 + .85 * stroke, -.85 + .59 * stroke, .26 - .13 * stroke)
 			free = Vector3(-.61 + .13 * stroke, -.58, .18 + .15 * stroke)
 			look = .34

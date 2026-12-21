@@ -553,6 +553,8 @@ func channel(id: String, site: Dictionary, casting: bool) -> void:
 
 
 func _work_kind(site: Dictionary) -> String:
+	if site.get("extract", false):
+		return "extract"
 	if site.has("haul_progress"):
 		return "haul"
 	if site.get("kind") == "detour_work":

@@ -363,6 +363,123 @@ def crystal(c, height=1):
     gem((0, 0.64, 0), 0.264, 0.635 * height, c)
 
 
+def outcrop(name, strata, tilt, colors):
+    for i in range(7):
+        p = radial(i * tau / 7) * (0.54 + 0.04 * sin(i * 4))
+        rock = pick(colors)
+        shaft(p - up * 0.06, p + up * (0.12 + 0.05 * (i % 3)), 0.179, rock, 5, 0.106)
+    previous = []
+    for y, width, depth, offset, color in strata:
+        ring = []
+        for i, scale in enumerate([1, 0.86, 1.05, 0.98, 0.90, 1.04, 0.87, 1.02]):
+            ray = radial(-i * tau / 8 + 0.16) * scale
+            x = width * ray.x + offset
+            ring.append(V((x, y + x * tilt + 0.032 * sin(5 * i), depth * ray.z)))
+        if previous:
+            for i in range(8):
+                face(color, previous[i - 1], previous[i], ring[i], ring[i - 1])
+        else:
+            face(color, *reversed(ring))
+        previous = ring
+    for i in range(8):
+        face(colors[i % 3], previous[i - 1], previous[i], V((offset, y + 0.046 + tilt * offset, 0)))
+    bake(name + "Trace6")
+
+
+def amber_terrace():
+    outcrop("rook", [
+        (-0.10, 0.66, 0.61, 0, "291f26"),
+        (0.19, 0.63, 0.56, 0, "453238"),
+        (0.22, 0.53, 0.46, 0, "9c492f"),
+        (0.27, 0.58, 0.47, 0, "302120"),
+        (0.43, 0.54, 0.38, -0.04, "653835"),
+        (0.46, 0.49, 0.37, -0.04, "b16237"),
+        (0.53, 0.43, 0.32, -0.08, "33272e"),
+    ], -0.13, ["443039", "603634", "503732"])
+    for x, y, z, r in [(-0.08, 0.78, 0, 0.32), (0.268, 0.58, 0.1, 0.17), (-0.34, 0.63, -0.12, 0.134)]:
+        p = V((x, y, z))
+        oval(p, r, r * 1.09, r * 0.84, "ef7716")
+        for i in range(6):
+            direction = radial(tau * i / 6)
+            point = p + V((direction.x, 0, direction.z * 0.84)) * r
+            gem(point * 0.9 + p * 0.1, r * 0.26, r * 0.46, "ffa51b")
+            gem(point + up * r * 0.21, r * 0.115, r * 0.18, "ffe69c")
+        oval(p + up * (0.86 * r), r * 0.61, r * 0.23, r * 0.53, "ffcd47")
+
+
+def iron_seam():
+    outcrop("brin", [
+        (-0.17, 0.69, 0.56, 0, "453632"),
+        (0.18, 0.63, 0.57, 0, "85412b"),
+        (0.23, 0.62, 0.52, 0, "ce723c"),
+        (0.31, 0.59, 0.49, 0, "523031"),
+        (0.34, 0.58, 0.48, 0, "db9550"),
+        (0.49, 0.57, 0.39, 0.025, "693934"),
+        (0.55, 0.51, 0.36, 0.04, "b14d29"),
+    ], 0.26, ["8c4835", "6c3a33", "a75c39"])
+    for i, x in enumerate([-0.39, -0.17, 0.07, 0.29, 0.42]):
+        p = V((x, 0.59 + 0.26 * x, 0.085 * sin(i * 4)))
+        for j in range(3):
+            q = p + V((-0.046 * j, 0.117 * j, 0))
+            depth = 0.74 - abs(x) * 0.62 - j * 0.086
+            yaw = -0.16 + 0.11 * i
+            box(q, (0.241, 0.143, depth), "394657", yaw, 0.32)
+            box(q + up * 0.049, (0.252, 0.044, depth + 0.014), "95a7b6", yaw, 0.32)
+            if j == 2:
+                box(q + up * 0.085, (0.214, 0.036, depth - 0.018), "bccad2", yaw, 0.32)
+
+
+def mirror_fault():
+    outcrop("vara", [
+        (-0.13, 0.63, 0.63, 0, "30324e"),
+        (0.23, 0.54, 0.6, 0.04, "515078"),
+        (0.258, 0.53, 0.59, 0.04, "b5c2dd"),
+        (0.42, 0.48, 0.48, 0.06, "766a8c"),
+        (0.47, 0.43, 0.43, 0.08, "c1d7eb"),
+    ], -0.17, ["74638a", "aca5bd", "637293"])
+    for x, z, angle, scale in [(0, 0, -0.17, 1), (-0.34, 0.09, -0.82, 0.51), (0.33, -0.07, 0.74, 0.43)]:
+        base = V((x, 0.34, z))
+        right = V((cos(angle), -sin(angle), 0)) * scale
+        rise = V((sin(angle), cos(angle), 0)) * scale
+        edge = [(-0.2, 0), (0.23, 0), (0.32, 0.68), (0.09, 1.01), (-0.29, 0.82)]
+        rim = [base + right * dx + rise * dy for dx, dy in edge]
+        for side in [-1, 1]:
+            inset = base + rise * 0.48 + V((0, 0, 0.54 * side * scale))
+            pane = [p.lerp(inset, 0.24) for p in rim]
+            for i, c in enumerate(["c1fcff", "308caf", "eaffff", "77daed", "338cad"]):
+                quad = [rim[i - 1], rim[i], pane[i], pane[i - 1]]
+                face(c, *quad[::side])
+            face("63becd", *pane[::side])
+            for start, end, width in [(0.19, 0.78, 0.032), (0.4, 0.68, 0.012)]:
+                shift = V((0, 0, side * 0.13 * scale))
+                a = base + rise * start - right * 0.143 + shift
+                b = base + rise * end + right * 0.137 + shift
+                shaft(a, b, width * scale, "e7ffff", 4, 0.005)
+
+
+def quay_silver():
+    outcrop("sol", [
+        (-0.1, 0.67, 0.57, 0, "384345"),
+        (0.27, 0.62, 0.52, 0, "445554"),
+        (0.35, 0.57, 0.45, -0.02, "78918a"),
+        (0.386, 0.58, 0.43, -0.035, "d5caaa"),
+        (0.54, 0.54, 0.32, -0.06, "4c6162"),
+        (0.64, 0.46, 0.245, -0.08, "263944"),
+    ], 0.09, ["42535b", "50696d", "667774"])
+    for i in range(5):
+        x = 0.19 * (i - 2)
+        base = V((x, 0.54, 0.067 * sin(3.7 * i)))
+        elbow = base + V((0.13, 0.205, 0.098 * cos(2.32 * i)))
+        tip = elbow + V((-0.102, 0.14 + 0.08 * (i % 3), -0.09))
+        shaft(base, elbow, 0.101, "b8c4d6", 6, 0.08)
+        shaft(elbow, tip, 0.094, "edf3ff", 6, 0.041)
+        for side in [-1, 1]:
+            fork = elbow + V((0.061, 0.116, 0.149 * side))
+            shaft(elbow, fork, 0.049, "d0dcf4", 5, 0.023)
+            gem(fork, 0.052, 0.1, "ffffff")
+            shaft(base, base + V((-0.094, -0.19, side * 0.458)), 0.039, "dae3ff", 5, 0.01)
+
+
 def spindle_bank(reef):
     right = V((1, 0, 0))
     rise = V((0, 1, -1)).normalized()
@@ -1065,8 +1182,8 @@ def build():
     bake("rookTrace0")
     blooms("ef6429")
     bake("rookTrace2")
-    crystal("ff9439")
-    bake("rookTrace6")
+    amber_terrace()
+    bake("rookTrace6Ore")
     table()
     gem((0, 1.13, 0), 0.32, 0.441, "ff8b25")
     for i in range(4):
@@ -1101,8 +1218,8 @@ def build():
     bake("brinTrace0")
     chain_trolley()
     bake("brinTrace2")
-    crystal("96aab7")
-    bake("brinTrace6")
+    iron_seam()
+    bake("brinTrace6Ore")
     table()
     box((0, 0.948, 0), (0.443, 0.43, 0.33), iron)
     box((0, 1.206, 0), (0.891, 0.174, 0.378), iron)
@@ -1152,8 +1269,8 @@ def build():
     ]:
         ledger(c)
         bake(name + "Trace" + str(n))
-    crystal("8fe7ed")
-    bake("varaTrace6")
+    mirror_fault()
+    bake("varaTrace6Ore")
     wind_shrine()
     bake("orenTrace0")
     reed_loom()
@@ -1165,8 +1282,8 @@ def build():
     bake("orenTrace8")
     fallen_arch()
     bake("solTrace2")
-    crystal("c7d1ec")
-    bake("solTrace6")
+    quay_silver()
+    bake("solTrace6Ore")
     table()
     band(0, 1.14, 0, 0.406, brass, 0.061, True)
     for i in range(11):
