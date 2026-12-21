@@ -1209,6 +1209,12 @@ for (const [hero, skill] of subjects) {
         (s) => "use:" + s.id === first.story.action,
       );
       await shot("start");
+      if (process.argv.includes("--arrival-pair")) {
+        await page.keyboard.press("h");
+        await shot("start-clean");
+        await page.keyboard.press("h");
+        await shot("start-restored");
+      }
       await page.keyboard.press("j");
       await shot("offer");
       await page.keyboard.press("Escape");

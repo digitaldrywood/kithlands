@@ -89,7 +89,11 @@ static func caption_bounds(camera: Camera3D, tag: Label3D) -> Rect2:
 # Project one loose silhouette per active member. Reuse it across
 # nearby signs, avoiding per-pixel tests or scene searches.
 static func raised_head(camera: Camera3D, actor: Node3D) -> Rect2:
-	if not actor.visible or not (actor.mount or actor.jumping):
+	return _head_bounds(camera, actor) if actor.mount or actor.jumping else Rect2()
+
+
+static func _head_bounds(camera: Camera3D, actor: Node3D) -> Rect2:
+	if not actor.visible:
 		return Rect2()
 	var crown: Vector3 = actor.rig.global_position + Vector3.UP * actor.anchor_height
 	if camera.is_position_behind(crown):
@@ -180,7 +184,7 @@ static func _clear(bounds: Rect2, areas: Array[Rect2]) -> bool:
 # Don't leave half a word above the viewport when the camera dips.
 static func arrange_captions(camera: Camera3D, tags: Array[Label3D], leader: Node3D) -> void:
 	var areas: Array[Rect2] = []
-	var head := raised_head(camera, leader)
+	var head := _head_bounds(camera, leader)
 	if head.has_area():
 		var waist: Vector3 = leader.rig.global_position + Vector3.UP * .82 * leader.rig.scale.y
 		if not camera.is_position_behind(waist):
@@ -333,7 +337,13 @@ func present(
 	var world_height := 2.0 * depth * tan(deg_to_rad(camera.fov * .5))
 	var viewport := camera.get_viewport()
 	var screen := viewport.get_visible_rect()
-	var point := camera.unproject_position(position)
+	var anchor := camera.unproject_position(position)
+	var point := anchor
+	if errand and site.kind == "story" and site.get("prop") != "npc" and host_bounds.has_volume():
+		var middle := host_bounds.get_center()
+		middle.y = host_bounds.end.y
+		if not camera.is_position_behind(middle):
+			point = camera.unproject_position(middle)
 	if not screen.grow(-12).has_point(point):
 		hide()
 		return
@@ -398,8 +408,14 @@ func present(
 			bounds.position.y = minf(bounds.position.y, mark.position.y - bounds.size.y - 4.)
 		for area in areas:
 			if area.intersects(bounds):
+				if mark.has_area() and not point.is_equal_approx(anchor):
+					var side := area.position.x - bounds.size.x - 5. if point.x < area.get_center().x else area.end.x + 5.
+					var shifted := Rect2(Vector2(side, bounds.position.y), bounds.size)
+					if absf(shifted.get_center().x - point.x) <= half.x * .72 and screen.encloses(shifted) and _clear(shifted, areas):
+						bounds = shifted
+						break
 				bounds.position.y = area.position.y - bounds.size.y - 4.
-		offset.y = (point.y - bounds.get_center().y) * px / pixel_size
+		offset = (bounds.get_center() - anchor) * Vector2(1., -1.) * px / pixel_size
 	if caption and screen.encloses(bounds) and _clear(bounds, areas):
 		areas.append(bounds)
 		text = caption

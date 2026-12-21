@@ -1535,6 +1535,8 @@ func receive(data: Dictionary) -> void:
 				marker.visible = id in data.available and (not objective.is_empty() or resident or cue.has("review"))
 			_:
 				marker.visible = resident or (not objective.is_empty() and id in data.available)
+		if site.kind == "story" and not resident:
+			marker.host_bounds = region.story_bounds.get(id, AABB())
 		if resident:
 			marker.position.y = 2.46 + region.footing.height(marker.position)
 			if site.kind in ["npc", "wild", "dungeon", "merchant"]:

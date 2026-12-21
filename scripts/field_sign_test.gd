@@ -93,6 +93,21 @@ func _run() -> void:
 	assert(marker.text == "Inspect Vials")
 	marker.present(camera, opening, "", true, [], Rect2(), offer)
 	assert(marker.text == "Tap to inspect Vials")
+	marker.host_bounds = AABB(Vector3(.25, 0., -.96), Vector3(.8, 1.7, .6))
+	var top := marker.host_bounds.get_center()
+	top.y = marker.host_bounds.end.y
+	for touch in [false, true]:
+		marker.present(camera, opening, "", touch, [], Rect2(), offer)
+		var symbol := camera.unproject_position(marker.click_point())
+		assert(absf(symbol.x - camera.unproject_position(top).x) < 1.)
+		assert(absf(Sign.caption_bounds(camera, marker).get_center().x - symbol.x) < 1.)
+		for corner in 8:
+			var edge := camera.unproject_position(marker.host_bounds.get_endpoint(corner))
+			assert(symbol.y + (24. if touch else 21.) < edge.y)
+		var corner_panel := Rect2(Vector2(symbol.x + 60., 0.), Vector2(300., symbol.y + 10.))
+		marker.present(camera, opening, "", touch, [corner_panel], Rect2(), offer)
+		assert(marker.text.contains("Vials") and not Sign.caption_bounds(camera, marker).intersects(corner_panel))
+	marker.host_bounds = AABB()
 	opening.prop = "npc"
 	offer.speaker = "Elin"
 	marker.present(camera, opening, "", false, [], Rect2(), offer)
@@ -123,6 +138,14 @@ func _run() -> void:
 	Sign.instructor(instructor, camera)
 	assert(instructor.visible and instructor.pixel_size < .007)
 	var cursor := camera.unproject_position(instructor.global_position)
+	actor.position = Vector3(0., 0., 2.)
+	actor.rig.position.y = 0.
+	Sign.arrange_captions(camera, [instructor], actor)
+	assert(not Sign.caption_bounds(camera, instructor).has_point(cursor))
+	assert(not Sign.caption_bounds(camera, instructor).intersects(Sign._head_bounds(camera, actor)))
+	actor.position.x = 3.
+	Sign.arrange_captions(camera, [instructor], actor)
+	assert(instructor.offset.is_zero_approx())
 	var host := {"cue": instructor}
 	assert(Sign.resident_page([host], camera, cursor) == "circle")
 	host.exchange = true
