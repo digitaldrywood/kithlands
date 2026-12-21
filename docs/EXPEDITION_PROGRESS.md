@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Browser canvas memory
+
+In 140961bb the browser requests 4,096 items per canvas buffer. [Godot’s canvas renderer](https://github.com/godotengine/godot/blob/4.7-stable/drivers/gles3/rasterizer_canvas_gles3.cpp#L2520-L2529) allocates 128 bytes per item. On a return visit the old build requested 18 more 2 MiB stream buffers at the Glasshouse door, accounting for 36 MiB of the 37,901,088 byte increase. The new buffers cost 512 KiB each. The renderer still chooses how many it needs.
+
+Ran FIELD_BUFFERS=1 FIELD_GLASS=1 node client/e2e/expedition-benchmark.mjs with private exports 22576 and 22577, FIELD_RETURNING=1 on the control and a repeat without tracing on 22577. Both --compare-buildings checks matched 13 cameras. In the [traced comparison](proofs/expedition-canvas-2b5mQ1S0/buffers.csv) every shot saved 60,499,488 bytes at unchanged calls, primitives and texture bytes. The [original arrivals above the revision](proofs/expedition-canvas-2b5mQ1S0/arrival.webp) retain their HUD. FIELD_BUFFERS measures requested capacity at capture. Driver residency and frame timing need separate checks. Verified offsets, typed lengths, numeric replacement, VAO changes and deletion in headless Chrome.
+
+Ran node client/e2e/expedition-turn.mjs 22578 --hero=fenn --opening --arrival-pair and repeated with rook. Both [opening flows](proofs/expedition-canvas-2b5mQ1S0/openings.webp) passed with 12 XP, 10 gold and a rare reward. Verified both served packs and both dev saves byte for byte. Native settings are unchanged.
+
 ## December 21 · Firing the orchard kilns
 
 In ffade0dc the [grate](proofs/expedition-furnace-S0Esxh8n/entry.webp), [roof](proofs/expedition-furnace-S0Esxh8n/roof.webp) and [threshold](proofs/expedition-furnace-S0Esxh8n/threshold.webp) show the original above the revision. Fire moves behind the bars, iron catches the heat and the glazed clay darkens up the chimney. Four authored pigments separate fire from bright tile edges. Inspected [Glasshouse Hollow](proofs/expedition-furnace-S0Esxh8n/fenn.webp) and [Ashfall Orchard](proofs/expedition-furnace-S0Esxh8n/rook.webp) in Chrome with and without the HUD. Metal comparison remains open.

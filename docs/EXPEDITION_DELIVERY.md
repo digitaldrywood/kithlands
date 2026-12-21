@@ -1,6 +1,6 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build ffade0dc. Refresh an older tab to load the update. Press F1, F2 or F3 or tap a party portrait to switch heroes. The notice shows the new leader above the orders your previous hero resumed. When you move out of your target’s attack circle, look under the cast bar for “Outside the circle”. Keep watching the ground for other attacks. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build 140961bb with [smaller browser graphics buffers](EXPEDITION_PROGRESS.md#december-21--browser-canvas-memory). Refresh an older tab to load the update. Press F1, F2 or F3 or tap a party portrait to switch heroes. The notice shows the new leader above the orders your previous hero resumed. When you move out of your target’s attack circle, look under the cast bar for “Outside the circle”. Keep watching the ground for other attacks. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
 Hover over Potion to [check the recipient and HP gain](EXPEDITION_PROGRESS.md#december-21--potion-targets-and-chapter-reminders). In Alden’s or Vara’s story, right-click the opening speaker again for a hint about your current chapter. Choose Track main story to switch back from a side quest.
 
