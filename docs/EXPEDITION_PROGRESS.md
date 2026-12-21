@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 20 · Foot placement through a bow reversal
+
+Build 8fdb3327 uses alternating foot support during stationary turns with a bow. [Kest at full height](proofs/expedition-stance-OQdxhNWu/stance.webp) and the [foot detail](proofs/expedition-stance-OQdxhNWu/feet.webp) show frames 0–9 at 24 Hz in headless Chrome. Compare the first two rows from 46deb977 with the last two from the new stationary turn. The view uses a wider camera in both exports. The arrow leaves on frame eight. Reproduce with FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=22413 bash scripts/expedition.command build and node client/e2e/expedition-turn.mjs 22413 --hero=kest --strike-turn --rear-draw.
+
+The headless volley test measured ankle motion while a foot stayed within 6 mm of its resting height. In the baseline Brin moved 47 cm on a rear turn. Across 72 stationary shots the revised maximum was 1 cm. Six two-legged archers turned both ways at 24, 60 and 120 Hz. Fenn uses the swimming rig. The 126 moving shots still passed. Review exposed two more cases. Kest could lift both feet when braking and the feet could oppose a turn when the mark passed directly behind. Those nine checks passed after refinements to the stop and crossing logic. These refinements were checked numerically after the stationary browser capture. The limb, support, contacts and pivot scripts passed through scripts/expedition_qa.awk. Sloped and native footage remain open.
+
 ## December 20 · Turning into a rear shot
 
 In [Kest’s turn](proofs/expedition-reardraw-LAqeeNgN/turn.webp), read the first two rows for the previous motion and the last two for 46deb977. The first step turns 9.1° instead of 37.4° at 24 Hz. The bow now gathers speed through the middle of the draw. The archer faces the uphill mark when the arrow leaves on frame eight in both runs. The nearby resident is behind the action. This is a staged test with an invisible mark. Reproduce with FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=22405 bash scripts/expedition.command build and node client/e2e/expedition-turn.mjs 22405 --hero=kest --strike-turn --rear-draw.
