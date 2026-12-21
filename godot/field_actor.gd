@@ -754,8 +754,13 @@ func _process(dt: float) -> void:
 			if is_instance_valid(spell_recipient):
 				var release: float = THROW_PEAK if throwing else 1. - bones.release_phase()
 				var left := attack - release
-				var portion := minf(1., dt * rate / maxf(.0001, left))
-				target = lerp_angle(rotation.y, facing, 1. - pow(1. - portion, 1.6))
+				if throwing:
+					var portion := minf(1., dt * rate / maxf(.0001, left))
+					target = lerp_angle(rotation.y, facing, 1. - pow(1. - portion, 1.6))
+				else:
+					var remaining := smoothstep(0., 1. - release, left)
+					var next := smoothstep(0., 1. - release, left - dt * rate)
+					target = lerp_angle(rotation.y, facing, 1. - next / maxf(.000001, remaining))
 			var turn_rate := THROW_TURN_RATE if throwing else BOW_TURN_RATE
 			rotation.y = rotate_toward(rotation.y, target, dt * turn_rate)
 		elif not hostile and attack > 0. and (is_instance_valid(melee_recipient) or is_instance_valid(spell_recipient)):

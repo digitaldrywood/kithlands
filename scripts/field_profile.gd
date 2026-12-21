@@ -192,11 +192,13 @@ func _tour() -> void:
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
 	var strike_turn := false
+	var rear_draw := false
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		strike_turn = "strike_turn=1" in flags
+		rear_draw = "rear_draw=1" in flags
 		benchmark = strike_turn or "benchmark=1" in flags
 		air = "air=1" in flags
 		_bridge_angles = "bridge_angles=1" in flags
@@ -243,7 +245,7 @@ func _tour() -> void:
 		await get_tree().process_frame
 	game.link.delay = 3600.
 	if strike_turn:
-		await _strike_turn()
+		await _strike_turn(rear_draw)
 		return
 	if benchmark and garden:
 		await _garden()
@@ -396,15 +398,15 @@ class StrikeMark extends Node3D:
 	var anchor_height := 2.36
 
 
-func _strike_turn() -> void:
+func _strike_turn(rear_draw: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
 	var actor = game.actors[game.state.party[int(game.state.leader)].id]
 	actor.set_process(false)
-	actor.rotation.y = 0.
+	actor.rotation.y = PI - .02 if rear_draw else 0.
 	actor.facing_target = true
-	actor.aim = actor.position + Vector3.BACK * 2.
+	actor.aim = actor.position + actor.basis.z * 2.
 	for tick in 24:
 		actor._process(1. / 24.)
 	var mark := StrikeMark.new()

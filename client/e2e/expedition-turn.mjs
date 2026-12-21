@@ -309,7 +309,10 @@ for (const [hero, skill] of subjects) {
         if (message.text().includes("PROFILE strike"))
           frames.push(message.text());
       });
-      await page.goto(base + "/?strike_turn=1");
+      const rearDraw = process.argv.includes("--rear-draw");
+      await page.goto(
+        base + "/?strike_turn=1" + (rearDraw ? "&rear_draw=1" : ""),
+      );
       for (let i = 0; i <= 12; i++) {
         const label = "strike" + i;
         for (let j = 0; j < 650 && !frames[i] && !errors.length; j++)
@@ -323,6 +326,19 @@ for (const [hero, skill] of subjects) {
         }, label);
       }
       assert.deepEqual(errors, []);
+      if (rearDraw) {
+        const poses = frames.map((line) =>
+          JSON.parse(line.slice(line.indexOf("{"))),
+        );
+        const angles = poses.map(({ yaw }) => Math.abs(yaw));
+        assert(angles[0] > 3, "Expected a shot behind the archer");
+        assert(angles[0] - angles[1] < 0.33, "Abrupt first step");
+        assert.equal(
+          poses.findIndex(({ fired }) => fired),
+          8,
+        );
+        assert(angles[8] < 0.002, "Archer fired before completing the turn");
+      }
       continue;
     }
     await page.goto(base + "/");

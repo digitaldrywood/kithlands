@@ -57,6 +57,8 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet:
 	var dt := 1. / hz
 	var interval := roundi(hz / 10.)
 	var peak := 0.
+	var launch_speed := 0.
+	var aim_error := INF
 	var error := INF
 	var nock_error := INF
 	var release_frame := -1
@@ -77,11 +79,15 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet:
 		actor._process(dt)
 		if frame < 0:
 			continue
-		peak = maxf(peak, absf(angle_difference(yaw, actor.rotation.y)) / dt)
+		var speed := absf(angle_difference(yaw, actor.rotation.y)) / dt
+		if frame == 0:
+			launch_speed = speed
+		peak = maxf(peak, speed)
 		if not releases.is_empty() and not is_finite(error):
 			var point := target.position + Vector3.UP * target.anchor_height * .55
 			var flight: Transform3D = volley.flight(point - releases[0], volley.lift, 0.)
 			release_frame = frame
+			aim_error = absf(angle_difference(actor.rotation.y, atan2(point.x - actor.position.x, point.z - actor.position.z)))
 			for link in actor.bones._links:
 				link.on_skeleton_update()
 			actor.bones._apply()
@@ -91,6 +97,8 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet:
 		seen = seen or volley._arrow.visible
 	var label: String = "%s %s %d %s quiet=%s" % [id, card.title, hz, travel, quiet]
 	print("Moving draw %s speed %.3f miss %.3f nock %.4f" % [label, peak, error, nock_error])
+	print("Rear shot %s start %.3f aim %.5f" % [label, launch_speed, aim_error])
+	_check(launch_speed <= 8. and aim_error < .002, label + " abrupt turn or missed bearing")
 	_check(seen and releases.size() == 1, label + " missing draw or release")
 	var expected: float = volley.RELEASE / (2.38 * actor.bones.tempo())
 	_check(absf((release_frame + 1) * dt - expected) < dt, label + " shifted release")
