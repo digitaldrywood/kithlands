@@ -1,12 +1,18 @@
 # Expedition production ledger
 
+## December 21 · Tunnel rush
+
+In 4c28dfa6 Brin’s Shaft Wolf [loads its hind legs](proofs/expedition-rush-9hKLv9H3/brace.jpg) during the 1.46-second windup, pins its ears and pushes off for the last 0.64 seconds. The server supplies the travel duration from the active opening attack. Compare [before](proofs/expedition-rush-9hKLv9H3/a.webp), [after](proofs/expedition-rush-9hKLv9H3/b.webp) and [reduced motion](proofs/expedition-rush-9hKLv9H3/d.webp). Each strip shows the warning, crouch, launch, impact and recovery. Brin fell from 33 HP to 29 standing still. [Sidestepping](proofs/expedition-rush-9hKLv9H3/dodge.jpg) preserved all 33 HP and stunned the wolf.
+
+Ran node client/e2e/expedition-party-battle.mjs 22556 --rush, then repeated with --dodge and --reduced. Inspected all three runs and the 22554 control. Headless field_creature_contact_test.gd covered 12, 30, 60 and 120 Hz at both motion settings. The first paw measurement included a 90-degree turn. The planted check now starts facing the target and measures all four toes to a 3 mm tolerance. Separate heading and retargeting tests cover turns. From server/cmd/mill_preview, go test . -run '^Test(OriginOpening|Habitat|Howl|Dive|StunFrames|FieldWire|ProfileThreat|ProfileLiveThreat)' passed, along with make balance-sim and Prettier. Both local servers returned the new pack and both development saves matched their backups. The Mac build passed signature verification and a headless arrival. Native graphics remain unverified.
+
 ## December 21 · Reading a dive
 
 In d46f09a4 a bat [rises into its windup](proofs/expedition-batflight-LRuQgjBl/rise.jpg), draws back its wings and pitches toward the marked spot. The health marker yields when it would conceal the climb. Compare the [previous hover](proofs/expedition-batflight-LRuQgjBl/a.webp), [new dive](proofs/expedition-batflight-LRuQgjBl/e.webp) and [reduced motion](proofs/expedition-batflight-LRuQgjBl/g.webp). Each strip samples the warning, climb, release and recovery. Wingbeat phases vary. Alden lost 8 of 35 HP standing in the circle and [kept all 35 after strafing out](proofs/expedition-batflight-LRuQgjBl/dodge.jpg).
 
 Ran node client/e2e/expedition-party-battle.mjs 22554 --dive with default settings, --dodge and --reduced. Inspected all three Chrome runs and compared the earlier 22550 fight. The first revision let the marker cover the bat’s ears. Headless field_reticle_test.gd checked marker clearance and return. Headless field_creature_contact_test.gd checked ascent, sweep, pitch, contact shadows, recovery, mid-cast arrival and stun at 12, 30, 60 and 120 Hz with both motion settings. Both served packs and development saves matched. The local Mac app passed signature verification and a headless launch. Native rendering remains unchecked.
 
-Brin’s Tunnel rush still needs an earlier crouch. The server holds the wolf for 1.46 seconds and moves it for the last 0.64 seconds. The body currently coils on the server’s impact event. Check the opening and recovery against the authored travel time and keep the paws planted before launch.
+The late wolf crouch found during this review is covered in [Tunnel rush](#december-21--tunnel-rush).
 
 ## December 21 · Names at the screen edge
 
@@ -18,7 +24,7 @@ Ran node client/e2e/expedition-party-battle.mjs 22550 --enemy-aim --watch-dps wi
 
 In d796d34c [Rook’s portrait](proofs/expedition-threat-j7O3wUSx/rook.jpg) shows 91% threat on the Ink moth and 0% on Scrip. Mira leads while Rook attacks Scrip. Compare [Alden before](proofs/expedition-threat-j7O3wUSx/before.jpg) with [Alden after](proofs/expedition-threat-j7O3wUSx/alden.jpg). On [touch](proofs/expedition-threat-j7O3wUSx/touch.jpg), holding Rook’s portrait and releasing it kept Mira in control. Scrip’s overhead name clips against the left edge in this capture. The two readings show the current combat aim when available and the highest other eligible threat. A stunned or retreating foe drops out.
 
-Ran node client/e2e/expedition-party-battle.mjs 22548 --enemy-aim, then checked --watch-dps and --watch-dps --touch. All three runs passed in headless Chrome. Inspected the 22546 control and 22548 frames. From server/cmd/mill_preview, go test . -run 'Threat|^TestTactics' passed. Also checked scripts/field_resume_test.gd headlessly, Prettier, the signed Mac build’s headless arrival, the two served packs and both saves. The full make test in progress started before this change.
+Ran node client/e2e/expedition-party-battle.mjs 22548 --enemy-aim, then checked --watch-dps and --watch-dps --touch. All three runs passed in headless Chrome. Inspected the 22546 control and 22548 frames. From server/cmd/mill_preview, go test . -run 'Threat|^TestTactics' passed. Also checked scripts/field_resume_test.gd headlessly, Prettier, the signed Mac build’s headless arrival, the two served packs and both saves. The full make test run at f291bd67 passed before the threat and motion updates.
 
 ## December 21 · Potion targets and chapter reminders
 

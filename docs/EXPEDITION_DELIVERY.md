@@ -1,6 +1,6 @@
 # Play the December 21 expedition
 
-[Continue your saved game](http://127.0.0.1:19728/) on build d46f09a4. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
+[Continue your saved game](http://127.0.0.1:19728/) on build 4c28dfa6. Refresh an older tab to load the update. Press F8 to save and open Adventures, press 1 or 2 to preview a company, then press Enter to resume it. The [separate preview](http://127.0.0.1:22114/) uses its own saves.
 
 Hover over Potion to [check the recipient and HP gain](EXPEDITION_PROGRESS.md#december-21--potion-targets-and-chapter-reminders). In Alden’s or Vara’s story, right-click the opening speaker again for a hint about your current chapter. Choose Track main story to switch back from a side quest.
 
@@ -178,7 +178,7 @@ At a forge or workbench, inspect a piece of gear and choose Upgrade. If the cost
 
 Check [Brin’s homecoming](proofs/expedition-returns-v2JCVSST/training.webp) after recruiting him into a veteran company. His XP and company XP appear separately when they differ. Right-click or tap [Isa](proofs/expedition-vendor-z09X7fZL/shop.webp) to trade. Choose [Mailbox](proofs/expedition-post-yYj3Fxrj/mail.webp) next to your gold, then Mail beside spare gear in the company bag. Selecting a recipient sends the piece immediately. Visit [Dey and Lua](proofs/expedition-workers-hgoJVKo2/glasshouse.webp) at Glasshouse Hollow and try [Fenn’s swimming motion](proofs/expedition-swim-3JklUDrQ/swim.webp) with Q, E and S. Review shared supplies at [the shell font](proofs/expedition-reeds-BQH1CadZ/reeds.webp) and [Saltglass Spring](proofs/expedition-spring-xu6E89Q1/spring.webp), [target flying enemies](proofs/expedition-wingpick-3978D9pF/marker.webp) by wing or health bar and try the [party healing countdown](proofs/expedition-triage-IVAgDSaG/priority.webp). Port 19728 uses expedition-dev.json, port 22114 uses expedition-preview.json and the Mac app keeps separate saves.
 
-[Open the local Apple silicon app](../client/tmp/expedition-22555/Kithlands.app) to play the same changes as the browser build at d46f09a4. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-22557/Kithlands.app) to play the same changes as the browser build at 4c28dfa6. The app has its own save slots. This build passed the signature and headless launch checks. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## What to try in this build
 
@@ -321,6 +321,8 @@ Armor is the protection rating. The material under the class name is what you st
 Watch for a blue Select line beneath the incoming attack timer. Click or tap that warning to target the caster without walking toward it. If an interrupt is ready and in range, the new target shows the ability to use. In the Ninth Lock, select Scrip and press 5 for Daze when Alden has that skill equipped. You can also step out of the circle and keep fighting your current enemy.
 
 ## Your first dodge
+
+In Splitstone Pass, watch the [Shaft Wolf crouch](EXPEDITION_PROGRESS.md#december-21--tunnel-rush). Sidestep out of the circle while its ears are pinned back. If the rush misses, close in while the wolf is stunned.
 
 Watch the bat [climb and fold its wings](EXPEDITION_PROGRESS.md#december-21--reading-a-dive). Step outside the circle under your feet before the cast finishes. The Sluice Bat dives at the spot you left. When the purple stun timer appears, press Enter to close the gap and use your first attack. Ranged heroes can fire from outside the circle. Rook and Fenn keep their own local fights.
 
