@@ -149,7 +149,11 @@ func _run() -> void:
 		]
 	}
 	window.refresh(data)
+	_check("Common" in window._rows.get_child(-1).get_child(2).text, "Missing rarity")
+	pile.items[0].rarity = ""
+	window.refresh(data)
 	var supply := window._rows.get_child(-1)
+	_check("×3" in supply.get_child(2).text and "In bags 2 → 5" in supply.get_child(2).text, "Missing stack totals before pickup")
 	supply.get_child(-1).pressed.emit()
 	text = _facts(window)
 	_check(orders.is_empty() and "×3" in text and "2   →   5" in text, "incorrect stack preview")
@@ -158,6 +162,7 @@ func _run() -> void:
 	data.inventory[0].quantity = 5
 	window.refresh(data)
 	_check("5   →   8" in _facts(window), "stale inventory")
+	_check("In bags 5 → 8" in supply.get_child(2).text and "In bags 5 → 8" in supply.tooltip_text, "Stale stack totals on row")
 	data.recipes = data.recipes.duplicate(true)
 	data.recipes[1].learned = true
 	window.refresh(data)

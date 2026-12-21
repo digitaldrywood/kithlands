@@ -16,6 +16,7 @@ var _reading := ""
 var _inventory: Array = []
 var _recipes: Array = []
 var _supply_count := -1
+var _stack_rows := {}
 var prompt := Button.new()
 var _page := Control.new()
 var _title := Label.new()
@@ -132,6 +133,8 @@ func refresh(data: Dictionary) -> void:
 	_recipes = recipes
 	if visible:
 		_sync()
+		for row in _stack_rows:
+			_stack_preview(row, _stack_rows[row])
 		if _reading and _supply_count >= 0 and (changed or _held(_reading) != _supply_count):
 			_read(_reading)
 
@@ -277,6 +280,7 @@ func dismiss() -> void:
 	_reading = ""
 	_selected = ""
 	_shown = {}
+	_stack_rows.clear()
 
 
 func _sync() -> void:
@@ -445,8 +449,20 @@ func _details(item: Dictionary) -> PackedStringArray:
 	return lines
 
 
+func _stack_preview(row: Button, item: Dictionary) -> void:
+	var held := _held(item.id)
+	if row.get_meta("held", -1) == held:
+		return
+	row.set_meta("held", held)
+	var detail := "×%d   ·   In bags %d → %d" % [item.quantity, held, held + item.quantity]
+	row.get_child(2).text = detail
+	row.accessibility_name = "Loot %s, %s" % [item.name, detail]
+	_item_hint(row, item, detail)
+
+
 func _present(pile: Dictionary) -> void:
 	_view()
+	_stack_rows.clear()
 	# Keep the enemy and epithet together without crowding Close.
 	var parts := str(pile.name).split(", ", false, 1)
 	var two_lines := parts.size() == 2
@@ -473,13 +489,16 @@ func _present(pile: Dictionary) -> void:
 			detail = item.description
 		elif item.slot:
 			detail += " · Lv %d · %s" % [item.level, str(item.slot).capitalize()]
-		elif item.quantity > 1:
+		elif detail and item.quantity > 1:
 			detail += "   ·   ×%d" % item.quantity
 		var art: Texture2D = HUD.RELICS.gear_icon(item, ART.get(item.icon, ART.bag))
 		var row := _line(item.id, art, item.name, detail, GOLD if needed else _color(item))
 		if item.slot and not needed:
 			_comparison(row, item)
 		_inspector(row, item)
+		if not detail and not item.slot and not item.get("delivery"):
+			_stack_rows[row] = item
+			_stack_preview(row, item)
 	if _reading:
 		_read(_reading)
 
@@ -540,7 +559,11 @@ func _inspector(row: Button, item: Dictionary) -> void:
 	row.get_child(1).offset_right = -58
 	row.get_child(2).offset_right = -58
 	row.get_child(2).add_theme_font_size_override("font_size", 14)
-	var lines := PackedStringArray([item.name, _kind(item)])
+	_item_hint(row, item, _kind(item))
+
+
+func _item_hint(row: Button, item: Dictionary, detail: String) -> void:
+	var lines := PackedStringArray([item.name, detail])
 	if row.has_node("Comparison"):
 		lines.append(row.get_node("Comparison").text)
 	lines.append_array(_details(item))
