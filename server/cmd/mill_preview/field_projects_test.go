@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -88,6 +89,10 @@ func TestGuildProjects(t *testing.T) {
 		if card == nil || !strings.Contains(card.Detail, r.Ingredients) || !f.completedProject(p) {
 			t.Fatal(name, "no joint recipe")
 		}
+		cost := fmt.Sprintf("%d gold · %d left · 1 %s\n%s", p.Fee, f.Gold-p.Fee, f.material(p.Catalyst).Name, r.Ingredients)
+		if !strings.HasPrefix(card.Detail, cost) || card.Confirm != fmt.Sprintf("Craft · %dg", p.Fee) {
+			t.Fatal(name, "missing joint craft costs", card)
+		}
 		before := len(f.Equipment)
 		gold, stock, xp := f.Gold, f.count(p.Catalyst), f.Trades[p.Partner]
 		f.warp(f.place("market").point)
@@ -111,9 +116,9 @@ func TestGuildProjects(t *testing.T) {
 	}
 }
 
-func TestJointCraftSupplies(t *testing.T) {
+func jointCraftFixture(t *testing.T) (*fieldSession, *guildLot) {
+	t.Helper()
 	f := fresh(t)
-	f.Foes = nil
 	f.Gold = 500
 	f.Chapters = map[string]int{"mira": len(f.story("mira").Steps)}
 	f.Lineup[0] = "mira"
@@ -131,6 +136,12 @@ func TestJointCraftSupplies(t *testing.T) {
 		t.Fatal("missing honey quest")
 	}
 	f.warp(site.point)
+	return f, before
+}
+
+func TestJointCraftSupplies(t *testing.T) {
+	f, before := jointCraftFixture(t)
+	p := f.economy.Projects["Cooking"]
 	var quoted *guildLot
 	book := f.openBook()
 	for _, recipe := range f.frame(false).Recipes {

@@ -10,6 +10,7 @@ import { once } from "node:events";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const port = Number(process.argv[2]);
+const joint = process.argv.includes("--joint");
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/expedition-mail-"));
@@ -24,16 +25,17 @@ execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_PARTY_FIXTURE: save,
-    KITHLANDS_PACK_FIXTURE: "1",
+    KITHLANDS_PACK_FIXTURE: joint ? "joint" : "1",
   },
   stdio: "inherit",
 });
 const fixture = load();
-fixture.Unlocked.brin = true;
+if (!joint) fixture.Unlocked.brin = true;
 const errors = [];
 const context = await chromium.launchPersistentContext(join(dir, "profile"), {
   viewport: { width: 1280, height: 720 },
   headless: true,
+  hasTouch: joint,
   ...(process.platform === "darwin"
     ? { channel: "chrome", args: ["--use-angle=metal"] }
     : {}),
@@ -99,6 +101,11 @@ async function visit(company, siteID, run) {
       .waitFor({ state: "detached", timeout: 120000 });
     await frame((f) => f.storage, 90000);
     await shot(siteID);
+    if (joint) {
+      await run({ page, frame, click, shot });
+      assert.deepEqual(errors, []);
+      return;
+    }
     await page.keyboard.press("b");
     await shot(siteID + "-bags");
     if (siteID === "market") {
@@ -215,7 +222,44 @@ async function visit(company, siteID, run) {
       await once(server, "exit");
   }
 }
-try {
+
+async function projects() {
+  await visit(fixture, "hearth", async ({ page, frame, click, shot }) => {
+    await page.keyboard.press("k");
+    await frame();
+    await click(820, 184);
+    await click(650, 69);
+    await page.keyboard.type("vint");
+    await shot("project");
+    await click(976, 581);
+    await shot("review");
+    await page.setViewportSize({ width: 800, height: 1100 });
+    await page.waitForTimeout(500);
+    await shot("portrait");
+    await page.touchscreen.tap(570, 970);
+    await shot("cancel");
+    assert.equal((await frame()).gold, fixture.Gold);
+    assert.equal(load().Goods.honey, fixture.Goods.honey);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.waitForTimeout(500);
+    await click(976, 581);
+    await click(749, 583);
+    await frame((f) => f.gold === fixture.Gold - 45);
+    await shot("crafted");
+  });
+  const result = load();
+  assert.equal(
+    result.Equipment.filter((g) => g.design === "Cooking").length,
+    1,
+  );
+  assert.equal(result.Gold, fixture.Gold - 45);
+  for (const id of ["honey", "ironink", "sunfibre", "pike"]) {
+    assert.equal(result.Goods[id], fixture.Goods[id] - 1);
+  }
+  console.log("PASS · joint project review, cancellation and confirmed charge");
+}
+
+async function storage() {
   const forge = structuredClone(fixture);
   forge.Gold = 20;
   forge.Goods = { ...forge.Goods, iron: 4, filings: 1 };
@@ -266,6 +310,11 @@ try {
   );
   assert.equal(result.Equipment.find((g) => g.id === "gear-1").pack_id, "brin");
   console.log("PASS · merchant mail, reserve persistence and vault round trip");
+}
+
+try {
+  if (joint) await projects();
+  else await storage();
 } finally {
   await closeProofBrowser(context, dir);
 }

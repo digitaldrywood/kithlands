@@ -145,12 +145,20 @@ func (f *fieldSession) finishQuote(p craftProject, site fieldSite) *guildLot {
 	needs := maps.Clone(r.Needs)
 	needs[p.Catalyst]++
 	token, warning := f.supplyRisk("", needs)
-	offer := &guildLot{Command: fmt.Sprintf("finish:%s:%s:%d:%d", r.Profession, site.ID, f.Marks["craft:"+r.ID], f.Gold) + token,
-		Label: "Joint craft", Detail: fmt.Sprintf("%s with %s\n%s · %s\n\n%s\nPlus 1 %s and %d gold\nGold remaining   %d", r.Name, p.Partner, f.projectQuality(r), p.Boost.label(), r.Ingredients, f.material(p.Catalyst).Name, p.Fee, f.Gold-p.Fee)}
-	if warning != "" {
-		offer.Detail = warning + "\n\n" + offer.Detail
+	lines := []string{
+		fmt.Sprintf("%d gold · %d left · 1 %s", p.Fee, f.Gold-p.Fee, f.material(p.Catalyst).Name),
+		r.Ingredients,
 	}
-	return offer
+	if warning != "" {
+		lines = append(lines, warning)
+	}
+	lines = append(lines, p.Partner+" · "+f.projectQuality(r), p.Boost.label())
+	return &guildLot{
+		Command: fmt.Sprintf("finish:%s:%s:%d:%d", r.Profession, site.ID, f.Marks["craft:"+r.ID], f.Gold) + token,
+		Label:   "Joint craft",
+		Confirm: fmt.Sprintf("Craft · %dg", p.Fee),
+		Detail:  strings.Join(lines, "\n"),
+	}
 }
 
 func (f *fieldSession) finishProject(command string, site fieldSite) {

@@ -45,13 +45,33 @@ func TestPartyFixture(t *testing.T) {
 		}
 		return
 	}
-	if kind := os.Getenv("KITHLANDS_PACK_FIXTURE"); kind == "supplies" || kind == "ledger" {
-		crew := bagSupplyFixture
-		if kind == "ledger" {
-			crew = mixedDiverCrew
-		}
-		if err := crew(t).save(candidate); err != nil {
+	kind := os.Getenv("KITHLANDS_PACK_FIXTURE")
+	var crew *fieldSession
+	switch kind {
+	case "supplies":
+		crew = bagSupplyFixture(t)
+	case "ledger":
+		crew = mixedDiverCrew(t)
+	case "joint":
+		crew, _ = jointCraftFixture(t)
+		crew.Lineup[0] = "alden"
+		crew.Unlocked["mira"] = true
+	}
+	if crew != nil {
+		if err := crew.save(candidate); err != nil {
 			t.Fatal(err)
+		}
+		if kind == "joint" {
+			game := testGame(t)
+			game.chooseFounder = true
+			g, err := game.newField(fieldShared, candidate)
+			if err != nil {
+				t.Fatal(err)
+			}
+			v := pulse(g, fieldCommand{Init: true})
+			if v.Creating || v.Combat || v.Station != "cook" || v.Gold != 500 || g.count("honey") != 3 || !g.memoryStarted(memoryID("mira", 0)) {
+				t.Fatal("unexpected joint craft fixture", v.Station, v.Gold, v.Message)
+			}
 		}
 		if err := os.Link(candidate, path); err != nil {
 			t.Fatal(err)

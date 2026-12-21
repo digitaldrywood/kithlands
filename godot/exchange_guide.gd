@@ -789,7 +789,7 @@ static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 		lines.append("In bag    %d\n%s" % [_held(bag, e.id), offer.detail])
 	else:
 		lines.append(offer.detail)
-	bag._action(offer.command, "Confirm")
+	bag._action(offer.command, offer.get("confirm", "Confirm"))
 	bag._alternate("cancel_lot", "Cancel")
 	return true
 

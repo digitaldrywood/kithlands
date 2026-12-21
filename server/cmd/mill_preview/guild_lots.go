@@ -15,6 +15,7 @@ type guildLot struct {
 	Command  string `json:"command"`
 	Label    string `json:"label"`
 	Detail   string `json:"detail"`
+	Confirm  string `json:"confirm,omitempty"`
 	quantity int
 	result   string
 }
