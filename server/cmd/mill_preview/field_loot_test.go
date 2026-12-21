@@ -51,8 +51,13 @@ func TestLootFixture(t *testing.T) {
 				t.Fatal("missing equipped helm")
 			}
 			base = "crag_head"
-		case "1":
+		case "1", "upgrade":
 			base = f.classPiece(f.hero(f.Lineup[tank]), "body").ID
+			if os.Getenv("KITHLANDS_LOOT_ARMOR") == "upgrade" {
+				worn := f.rollLimitedItem(base, 0, 0, f.activeLevel())
+				f.Equipment = append(f.Equipment, worn)
+				f.commerce("equip:" + worn.ID)
+			}
 		}
 		f.drop(lootPile{point: f.anchor().add(point{1, 0}), Name: "Moss wolf", Gold: 11, Items: []fieldItem{f.rollItem(base, 2)}})
 		f.drop(lootPile{point: f.anchor().add(point{-2, 0}), Name: "Cave bat", Gold: 7})

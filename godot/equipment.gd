@@ -106,6 +106,7 @@ var cycle := Button.new()
 var pattern := 0
 var prompt := ""
 var quote := ""
+var reviewed_kit := PackedStringArray()
 var state := {}
 var who := ""
 var inventory := []
@@ -636,7 +637,7 @@ func _select(key: String) -> void:
 	stylist.cancel()
 	_cancel()
 	_point_at(key)
-	picked = ""
+	picked = upgrades.get(key, {}).get("id", "")
 	compare = false
 	refresh(state)
 
@@ -757,6 +758,7 @@ func _review(action: String) -> void:
 		modal.show()
 		return
 	if action == "kit":
+		reviewed_kit = change_kit.review_ids.duplicate()
 		confirm_title.text = "Switch %s’s kit?" % current.name
 		confirm_detail.text = quote
 		confirm.disabled = change_kit.blocked
@@ -790,7 +792,10 @@ func _terms() -> String:
 
 
 func _commit() -> void:
-	if prompt == "kit" and quote == _terms() and not change_kit.blocked:
+	if prompt == "kit":
+		if quote != _terms() or change_kit.blocked or reviewed_kit != change_kit.review_ids:
+			_cancel()
+			return
 		_cancel()
 		compare = false
 		picked = ""
@@ -884,8 +889,8 @@ func refresh(snapshot: Dictionary) -> void:
 	for item in inventory:
 		if not item.slot:
 			continue
-		if item.role == current.role and is_upgrade(item):
-			upgrades[item.slot] = true
+		if item.role == current.role:
+			_consider_upgrade(item)
 		if item.role == current.role and item.equipped:
 			worn[item.slot] = item
 		if item.slot == slot and (item.role == current.role or item.id == picked):
@@ -899,14 +904,16 @@ func refresh(snapshot: Dictionary) -> void:
 	if picked != previous:
 		compare = false
 		_cancel()
-	change_kit.refresh(inventory, who, slot_names)
+	change_kit.refresh(inventory, who, slot_names, worn)
+	if prompt == "kit" and reviewed_kit != change_kit.review_ids:
+		_cancel()
 	if stylist.visible:
 		change_kit.hide()
 	personal.refresh()
 	note.visible = not change_kit.visible
 	if prompt and (quote != _terms() or (prompt == "release" and not _reserve(inspected))):
 		_cancel()
-	if prompt:
+	if prompt and prompt != "kit":
 		_review(prompt)
 	# Rebuild the display only after a meaningful equipment or selection change.
 	var kit := [
@@ -988,9 +995,10 @@ func _draw_slots() -> void:
 		box.get_child(2).add_theme_color_override("font_color", tint)
 		box.tooltip_text = entry.get("name", base if base else slot_names[key])
 		if upgrades.has(key):
-			box.get_child(2).text = "+ " + box.get_child(2).text
+			box.get_child(2).text = "Upgrade"
 			box.get_child(2).add_theme_color_override("font_color", AQUA)
-			box.tooltip_text += "\nUpgrade available in your bag."
+			box.tooltip_text += "\nInspect upgrade · " + upgrades[key].name
+		box.accessibility_name = slot_names[key] + ". " + box.tooltip_text
 
 
 func _can_preview() -> bool:
@@ -1078,6 +1086,8 @@ func _detail() -> void:
 		var status: String = "Worn" if item.equipped else "Reserved" if _reserve(item) else "In bag"
 		if item.has("pack_id"):
 			status = "Packed"
+		elif status == "In bag" and is_upgrade(item):
+			status = "Upgrade"
 		elif status == "In bag" and is_tradeoff(item):
 			status = "Trade-off"
 		if item.get("locked"):
@@ -1099,6 +1109,10 @@ func _detail() -> void:
 			lines.append("[color=#8ce1ca]" + item.attributes + "[/color]")
 		if item.get("change"):
 			lines.append(change_summary(item))
+			if worn.has(slot):
+				var replaced: Dictionary = worn[slot]
+				var suffix := " +%d" % replaced.upgrade if replaced.get("upgrade") else ""
+				lines.append("[color=#9cb8c5]Replaces   " + replaced.name + suffix + "[/color]")
 		if item.get("attribute_hint"):
 			lines.append(item.attribute_hint)
 		if item.has("pack_id"):
@@ -1152,6 +1166,13 @@ func is_upgrade(item: Dictionary) -> bool:
 
 func is_tradeoff(item: Dictionary) -> bool:
 	return Finds.compare_ratings(item) == Finds.Comparison.TRADEOFF
+
+
+func _consider_upgrade(item: Dictionary) -> void:
+	if item.equipped or item.get("owner_id") or item.get("requirement") or not is_upgrade(item):
+		return
+	if not upgrades.has(item.slot) or _choice_before(item, upgrades[item.slot]):
+		upgrades[item.slot] = item
 
 
 func _choice_before(a: Dictionary, b: Dictionary) -> bool:

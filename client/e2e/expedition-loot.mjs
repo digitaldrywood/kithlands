@@ -27,6 +27,7 @@ const build = join(
 const dir = mkdtempSync(join(root, "client/tmp/loot-"));
 console.log(dir);
 const fitting = process.argv.includes("--fitting");
+const upgradeSlot = process.argv.includes("--upgrade-slot");
 const swap = process.argv.includes("--swap");
 const camp = process.argv.includes("--camp");
 const battle = process.argv.includes("--battle");
@@ -36,11 +37,13 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_LOOT_FIXTURE: save,
-    KITHLANDS_LOOT_ARMOR: swap
-      ? "swap"
-      : fitting || process.argv.includes("--armor")
-        ? "1"
-        : "0",
+    KITHLANDS_LOOT_ARMOR: upgradeSlot
+      ? "upgrade"
+      : swap
+        ? "swap"
+        : fitting || process.argv.includes("--armor")
+          ? "1"
+          : "0",
     KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
   },
   stdio: "inherit",
@@ -56,7 +59,7 @@ if (!camp && !battle && process.argv.includes("--long-name")) {
 }
 const rebound = process.argv.includes("--rebound");
 const lootKey = rebound ? "1" : "y";
-const reviewGear = process.argv.includes("--review-gear");
+const reviewGear = upgradeSlot || process.argv.includes("--review-gear");
 const clickLoot =
   fitting || reviewGear || process.argv.includes("--click-loot");
 if (clickLoot) {
@@ -453,6 +456,60 @@ try {
     if (reviewGear) {
       assert.equal(one.last_loot_gear, wolf.items[0].id);
       featured = await openGear("view-pickup");
+      if (upgradeSlot) {
+        const worn = start.inventory.find(
+          (i) => i.equipped && i.slot === "body",
+        );
+        assert(worn && wolf.items[0].change.armor > 0);
+        await page.touchscreen.tap(1110, 600);
+        await shot("inspect-upgrade");
+        const heading = () =>
+          page.screenshot({ clip: { x: 875, y: 207, width: 310, height: 75 } });
+        const upgrade = await heading();
+        await page.touchscreen.tap(810, 175);
+        await shot("worn-body");
+        const equipped = await heading();
+        assert(!equipped.equals(upgrade), "Previous did not select worn gear");
+        await page.touchscreen.tap(135, 295);
+        await shot("slot-upgrade");
+        assert((await heading()).equals(upgrade), "Slot did not open upgrade");
+        await page.mouse.click(810, 175);
+        await shot("previous");
+        assert((await heading()).equals(equipped), "Worn gear moved");
+        await page.mouse.click(135, 295);
+        await shot("mouse-upgrade");
+        assert((await heading()).equals(upgrade), "Mouse did not open upgrade");
+        const drop = wolf.items[0].id;
+        const transfer = async (x, y, id, owner) => {
+          const [result] = await Promise.all([
+            frame((f) =>
+              f.inventory?.some(
+                (g) => g.id === id && (g.pack_id ?? "") === owner,
+              ),
+            ),
+            page.touchscreen.tap(x, y),
+          ]);
+          await page.waitForTimeout(360);
+          return result;
+        };
+        await transfer(910, 595, drop, "alden");
+        await page.touchscreen.tap(412, 615);
+        await shot("review-kit");
+        await page.touchscreen.tap(870, 553);
+        await shot("cancel-kit");
+        await page.touchscreen.tap(412, 615);
+        await shot("confirm-kit");
+        const changed = await transfer(1090, 553, worn.id, "alden");
+        assert(changed.inventory.some((g) => g.id === drop && g.equipped));
+        await shot("kit-swapped");
+        await page.touchscreen.tap(412, 615);
+        await shot("reverse-kit");
+        const reversed = await transfer(1090, 553, drop, "alden");
+        assert(reversed.inventory.some((g) => g.id === worn.id && g.equipped));
+        await page.touchscreen.tap(135, 295);
+        await shot("packed-upgrade");
+        await transfer(910, 595, drop, "");
+      }
       await page.keyboard.press("Escape");
     }
     if (fitting) {
