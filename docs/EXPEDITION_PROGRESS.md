@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Coals at the bread stall
+
+The completion braziers in Alden’s, Kest’s and Rook’s homelands now use the old gemstone tips as a low bed of coals. A shared flame samples the existing water texture for turbulence. Compare [the stall](proofs/expedition-coals-pbFtNVSB/stall.webp), [three moments during the hand-in](proofs/expedition-coals-pbFtNVSB/animated.webp) and [Reduced Motion](proofs/expedition-coals-pbFtNVSB/still.webp). The fire is a camera-facing effect with depth testing. Each visible lit bowl adds one transparent draw. Between 9e6eed2b and a344846b the Brotli-compressed main pack grew by 1,201 bytes.
+
+Ran `node client/e2e/expedition-turn.mjs 22606 --keepsake --speaker-left` with and without `--reduced`. Inspected the reward sequence at Kit’s stall in Chrome. `field_exterior_test.gd` checked the lamp types in all nine regions, quest visibility and motion preferences. `field_heartwood_test.gd`, 18 client tests and the client build passed. Both servers returned the expected pack and the development saves matched their backups. The other two homelands and native rendering still need visual review.
+
 ## December 21 · Keeping both speakers in view
 
 With the camera directly behind Kit at close zoom, the game hid him to keep Alden visible. Opening his quest then left him invisible because framing depended on seeing his eyes. In 9e6eed2b the camera uses the two standing positions to ease sideways, then fits both faces around the page. Compare [before and after](proofs/expedition-speaker-jqv6iB7g/kit.webp), the [portrait hand-in](proofs/expedition-speaker-jqv6iB7g/portrait.webp) and the [view restored on dismissal](proofs/expedition-speaker-jqv6iB7g/return.webp). The camera stays still with Reduced Motion. Kit can remain hidden in that case, with his portrait visible in the page. Click the nearby interaction button or press F if his model is hidden.
