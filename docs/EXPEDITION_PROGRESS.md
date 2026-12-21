@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Reading Rockfall before impact
+
+In 8a02a35e, [the plain ring](proofs/expedition-seams-bhDt0XKx/before.webp) now shows [the ground splitting](proofs/expedition-seams-bhDt0XKx/peak.webp) before [the stone breaks loose](proofs/expedition-seams-bhDt0XKx/release.webp). The bright expanding circle still shows timing. The distance beside the hero’s name measures the shortest distance to the edge, rounded up to a tenth of a metre. Walls and other spells can make a longer route necessary. A ready counter keeps its shortcut. Only the server decides who is exposed.
+
+Alden took 19 damage standing still. In [touch mode with reduced motion](proofs/expedition-seams-bhDt0XKx/warning.webp) he [cleared the circle](proofs/expedition-seams-bhDt0XKx/outside.webp) with 35/35 HP. Both Chrome runs recorded one impact with no projectile. Reproduce with `FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs 22788 --rockfall --windup` and replace `--windup` with `--touch --dodge --reduced` for the escape. Headless Godot passed field_notice_test.gd and field_creature_contact_test.gd. The asset inventory now covers 429 files including the shared seam shader, 11 previously omitted shaders and two SVGs. Five client tests and the client build passed. Native rendering remains unverified for this change.
+
 ## December 21 · Keeping faces clickable
 
 In 42f77962 at close zoom the quest tracker moves [below Bram’s face](proofs/expedition-clearance-q7dDNUVH/tracker.webp) when space permits. The right-click that previously timed out opens [Trade](proofs/expedition-clearance-q7dDNUVH/trade.webp) without starting a route. Clicking the moved quest title opens [the journal](proofs/expedition-clearance-q7dDNUVH/moved-journal.webp). Z restores [the wider view](proofs/expedition-clearance-q7dDNUVH/normal.webp). When there is too little space above movement or action controls, the tracker stays in its original position.
