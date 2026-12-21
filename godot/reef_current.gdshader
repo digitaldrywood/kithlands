@@ -73,10 +73,11 @@ void vertex() {
 	vec3 center = MODEL_MATRIX[3].xyz + vec3(swim.x, bob, swim.y);
 	float lift = 1.45 + .47 * INSTANCE_CUSTOM.g;
 	vec3 velocity = vec3(travel.x, ascent, travel.y);
-	vec2 climb = rise(center, velocity, field_lead, CAMERA_POSITION_WORLD);
-	vec2 second = rise(center, velocity, field_second, CAMERA_POSITION_WORLD);
-	vec2 third = rise(center, velocity, field_third, CAMERA_POSITION_WORLD);
-	vec2 mark = rise(center, velocity, field_mark, CAMERA_POSITION_WORLD);
+	vec3 eye = MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
+	vec2 climb = rise(center, velocity, field_lead, eye);
+	vec2 second = rise(center, velocity, field_second, eye);
+	vec2 third = rise(center, velocity, field_third, eye);
+	vec2 mark = rise(center, velocity, field_mark, eye);
 	if (second.x > climb.x) climb = second;
 	if (third.x > climb.x) climb = third;
 	if (mark.x > climb.x) climb = mark;
@@ -87,7 +88,7 @@ void vertex() {
 	NORMAL.xy = pitch * NORMAL.xy;
 	VERTEX.xz = turn * VERTEX.xz + swim / size;
 	center.y += lift * climb.x;
-	lens_fade = 1. - smoothstep(1.32, 2.05, distance(center, CAMERA_POSITION_WORLD) / size);
+	lens_fade = 1. - smoothstep(1.32, 2.05, distance(center, eye) / size);
 	VERTEX.y += (bob + lift * climb.x) / size;
 	NORMAL.xz = turn * NORMAL.xz;
 	reef_position = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;

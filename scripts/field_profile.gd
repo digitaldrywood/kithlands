@@ -108,7 +108,7 @@ func _window(label: String, ms: int, expected_camera: Array = []) -> void:
 		)
 	)
 	if OS.has_feature("web"):
-		await get_tree().create_timer(.6).timeout
+		await get_tree().create_timer(.6, true, false, true).timeout
 		if paired:
 			await _wait_for_capture(label)
 	else:
@@ -170,6 +170,7 @@ func _tour() -> void:
 	var bound := _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
+	var school_shadows := OS.get_environment("FIELD_SCHOOL_SHADOWS") == "1"
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
@@ -206,6 +207,7 @@ func _tour() -> void:
 		bound = _foot_bridge or _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		pivot = "pivot=1" in flags
+		school_shadows = "school_shadows=1" in flags
 		shoal = "shoal=1" in flags
 		lens_pass = "lens_pass=1" in flags
 		flight = "flight=1" in flags
@@ -348,6 +350,8 @@ func _tour() -> void:
 			game.hud.hide()
 			game.sky.hide()
 			await _window(place + "-clean", 1600, expected_camera)
+			if school_shadows and place == "fenn":
+				await _school_shadows(expected_camera)
 			if OS.get_environment("FIELD_SEDIMENT") == "1":
 				await _sediment_study(place, landmark)
 			if conversation:
@@ -960,6 +964,37 @@ func _pivot_study(place: String, leader: Node3D) -> void:
 	actor.free()
 	leader.show()
 	camera.transform = original
+
+
+func _school_shadows(view: Array) -> void:
+	var schools: Array[MultiMeshInstance3D] = []
+	var original: ShaderMaterial
+	for node in game.region.find_children("*", "MultiMeshInstance3D", true, false):
+		var paint = node.material_override
+		if paint is ShaderMaterial and paint.shader == preload("res://reef_current.gdshader"):
+			original = paint
+			schools.append(node)
+	if schools.is_empty() or not game.weather.sun.shadow_enabled:
+		push_error("Missing schools or directional shadows")
+		_failed = true
+		return
+	var still: ShaderMaterial = original.duplicate()
+	var frozen := Shader.new()
+	frozen.code = original.shader.code.replace("TIME", "6.0")
+	still.shader = frozen
+	for school in schools:
+		school.material_override = still
+	await get_tree().create_timer(.5).timeout
+	var previous_scale := Engine.time_scale
+	Engine.time_scale = 0.
+	await _window("fenn-casting", 1500, view)
+	for school in schools:
+		school.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	await _window("fenn-unshadowed", 1500, view)
+	Engine.time_scale = previous_scale
+	for school in schools:
+		school.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		school.material_override = original
 
 
 func _lens_pass(landmark: Vector3) -> void:

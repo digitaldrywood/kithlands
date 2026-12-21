@@ -181,7 +181,6 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 		school.material_override = fish
 		school.position = anchor + Vector3(.28, 2.54, -.93)
 		school.visibility_range_end = 29.
-		school.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		region._scenery(school)
 		for j in 2:
 			var shaft := MeshInstance3D.new()
