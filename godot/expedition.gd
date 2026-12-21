@@ -216,6 +216,8 @@ func _ready() -> void:
 	atlas.track_supply.connect(order)
 	atlas.open_journal.connect(show_bag.bind("quests"))
 	atlas.options.ordered.connect(order)
+	atlas.options.changed.connect(_update_quest_bearing)
+	_update_quest_bearing()
 	sky.add_child(notice)
 	notice.position = Vector2(30, 185)
 	notice.add_theme_constant_override("outline_size", 5)
@@ -964,6 +966,16 @@ func _apply_view(yaw: float, pitch: float) -> void:
 	tilt = clampf(tilt + pitch, -.4, .63)
 	atlas.bearing = Lens.COMPASS + orbit
 	atlas.queue_redraw()
+	_update_quest_bearing()
+
+
+func _update_quest_bearing() -> void:
+	if not hud:
+		return
+	hud.route.view_bearing = atlas.bearing
+	hud.route.show_direction = atlas.options.objective
+	if hud.route.visible:
+		hud.sheet.queue_redraw()
 
 
 static func pick_supply(view: Camera3D, mouse: Vector2, bases: Dictionary, touch: bool) -> String:

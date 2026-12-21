@@ -26,6 +26,7 @@ class Tracker:
 
 
 class Page:
+	signal ordered(action: String)
 	signal locate_clue(site: Dictionary)
 	var items := {}
 	var selection := ""
@@ -370,6 +371,15 @@ func _check_tracking() -> void:
 	hud.ordered.connect(func(id): events.append(id))
 	route.refresh(hud, 10)
 	assert(route.caption == "SW  ·  5 m   ·   Show on map")
+	assert(route.direction() == Vector2.ZERO)
+	route.show_direction = true
+	assert(route.direction().is_equal_approx(Vector2(-.6, .8)))
+	route.view_bearing = PI / 2
+	assert(route.direction().is_equal_approx(Vector2(-.8, -.6)))
+	hud.sites.inn.kind = "herbs"
+	route.refresh(hud, 10)
+	assert(route.direction() == Vector2.ZERO)
+	hud.sites.inn.erase("kind")
 	hud.info.fellow = {"paused": true, "visit": "inn", "guide": {"x": 13, "z": 2}}
 	route.refresh(hud, 10)
 	assert(route.caption == "E  ·  12 m   ·   Show on map" and route.order == "map:inn")
@@ -391,6 +401,7 @@ func _check_tracking() -> void:
 	route.pressed_order = route.order
 	route.follow(hud)
 	assert(events == ["map", "use:inn"])
+	assert(route.direction() == Vector2.ZERO)
 	assert(route.caption == "Talk to Kit  ›")
 	hud.tracked.objective = "Talk to Kit"
 	route.refresh(hud, 10)
@@ -588,6 +599,17 @@ func _check_local_errands() -> void:
 
 func _check_optional_tasks() -> void:
 	var page := Page.new()
+	var commands := []
+	page.ordered.connect(func(id): commands.append(id))
+	var lesson := "lesson:track:yew_key:bond_rook_3"
+	page.items = {"bond_rook_3": {"lessons": [{"id": lesson}]}}
+	page.selection = "bond_rook_3"
+	Journal.direct_crew(lesson, page)
+	Journal.direct_crew("lesson:track:yew_key", page)
+	page.selection = "vesper"
+	Journal.direct_crew(lesson, page)
+	assert(commands == [lesson])
+	page = Page.new()
 	page.state = {
 		"legacy": {"name": "Archive", "complete": false, "read": "book"},
 		"fellow": {"name": "Guide", "title": "Walk", "active": false, "paused": false, "visit": "camp"},

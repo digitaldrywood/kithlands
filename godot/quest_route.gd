@@ -12,6 +12,9 @@ var loot_caption := ""
 var order := ""
 var caption := ""
 var pressed_order := ""
+var destination_delta := Vector2.ZERO
+var view_bearing := 0.
+var show_direction := false
 
 
 func _ready() -> void:
@@ -33,6 +36,7 @@ func follow(hud) -> void:
 
 func refresh(hud, y: float) -> void:
 	order = ""
+	destination_delta = Vector2.ZERO
 	var quest: Dictionary = hud.tracked
 	if hud.collapsed or hud.info.combat or hud.info.get("hide_objective") or not quest or quest.has("wave"):
 		hide()
@@ -97,6 +101,8 @@ func refresh(hud, y: float) -> void:
 		caption = nearby.label + "  ›"
 	else:
 		order = "map:" + destination
+		if nearby.is_empty() and site.get("kind") not in preload("res://wayfinder.gd").RESOURCE_KINDS:
+			destination_delta = offset
 		caption = bearing(offset) + "   ·   Show on map"
 	hud._place(self, 17, y, 276, 54, caption)
 
@@ -109,11 +115,31 @@ static func bearing(offset: Vector2) -> String:
 	return "%s  ·  %d m" % [directions[index], ceili(offset.length())]
 
 
+func direction() -> Vector2:
+	if not show_direction or destination_delta.length_squared() < 1.:
+		return Vector2.ZERO
+	return destination_delta.normalized().rotated(view_bearing)
+
+
+func _draw_needle(sheet: Control, center: Vector2, axis: Vector2, radius: float) -> void:
+	var tip := center + axis * radius
+	var heel := center + axis * (radius - 9.)
+	var wing := axis.orthogonal() * 5.
+	var notch := heel + axis * 2.5
+	var points := PackedVector2Array([tip, heel + wing, notch, heel - wing])
+	sheet.draw_colored_polygon(points, Color("ffe18c"))
+	sheet.draw_colored_polygon(PackedVector2Array([tip, notch, heel - wing]), Color("d38a37"))
+	points.append(tip)
+	sheet.draw_polyline(points, Color("161519"), 1.4, true)
+
+
 func draw_goal(hud, objective: String) -> void:
 	var box := get_rect()
 	var shade := Color("193b41") if is_hovered() else Color("0b1b26ed")
 	hud._box(box, hud.GOLD if is_hovered() else hud.BRASS, shade)
 	var badge := Rect2(box.position + Vector2(7, 11), Vector2(32, 32))
+	var axis := direction()
+	var marked := true
 	if hud.tracked.get("offer"):
 		hud.sheet.draw_texture_rect(BADGE, badge, false)
 	else:
@@ -126,9 +152,14 @@ func draw_goal(hud, objective: String) -> void:
 			hud._text(badge, "?", 23, tint)
 		elif hud.tracked.get("subtask", false) and hud.tracked.get("progress"):
 			hud._text(badge, hud.tracked.progress.replace(" ", ""), 13, tint)
+		elif axis:
+			_draw_needle(hud.sheet, c, axis, 12.)
+			marked = false
 		else:
 			hud.sheet.draw_arc(c, 9, 0, TAU, 4, tint, 1.8, true)
 			hud.sheet.draw_circle(c, 3, tint)
+	if axis and marked:
+		_draw_needle(hud.sheet, badge.get_center(), axis, 22.)
 	var line := Rect2(box.position + Vector2(45, 4), Vector2(225, 22))
 	var size := 15
 	while size > 13 and hud.font.get_string_size(objective, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > line.size.x:

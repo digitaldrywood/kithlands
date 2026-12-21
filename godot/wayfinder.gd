@@ -1,6 +1,7 @@
 extends RefCounted
 
 const ASSETS := preload("res://compass_options.gd").TEXTURES
+const RESOURCE_KINDS := ["mine", "fish", "gather", "herbs", "plant"]
 const MOSS := Color("bbef76")
 const GOLD := Color("fff0ab")
 const INK := Color("0e1720")
@@ -27,7 +28,7 @@ static func area_name(areas: Array, point: Vector2) -> String:
 
 
 func resource(site: Dictionary) -> bool:
-	return site.get("resource", false) or site.kind in ["mine", "fish", "gather", "herbs", "plant"]
+	return site.get("resource", false) or site.kind in RESOURCE_KINDS
 
 
 func in_region(point: Vector2) -> bool:

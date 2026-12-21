@@ -589,6 +589,25 @@ async function run() {
     assert.equal(active.pinned, "detour_alden");
     await press("Escape");
     await shot("tracking");
+    if (process.argv.includes("--bearing")) {
+      await page.mouse.move(620, 370);
+      await page.mouse.down();
+      await page.mouse.move(1000, 370, { steps: 12 });
+      await page.mouse.up();
+      await shot("rotated");
+      await press("Home");
+      await shot("reset");
+      await page.mouse.click(1085, 187);
+      await page.waitForTimeout(300);
+      await page.mouse.click(850, 337);
+      await shot("disabled");
+      await press("Escape");
+      const still = await frame((f) => f.pinned === active.pinned);
+      assert.equal(still.party[0].x, active.party[0].x);
+      assert.equal(still.party[0].z, active.party[0].z);
+      assert.deepEqual(errors, []);
+      return;
+    }
     assert.match(active.quests[0].description, /sickle/);
     if (keyboard) {
       await press("j");
