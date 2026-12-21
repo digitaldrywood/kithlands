@@ -1,10 +1,18 @@
 # Expedition production ledger
 
+## December 20 · Learning a carving at the tree
+
+Build 93baf119 replaces [Show on map at zero metres](proofs/expedition-carvings-HB80jb6A/e-nearby.webp) with [Learn carving](proofs/expedition-carvings-HB80jb6A/i-nearby.webp). The click unlocked Yew and [returned the tracker to the den](proofs/expedition-carvings-HB80jb6A/i-read.webp) without starting a walk. The nearby fixture placed Rook’s party at the tree with the puzzle solved and ordinary enemies cleared. The boss remained alive. The old fixture also cleared the boss, so its respawn timer was misleading.
+
+Inspected headless Chrome expedition-council.mjs 22449 with --keyboard --carving on disposable saves. [Rook’s shared hunt](proofs/expedition-carvings-HB80jb6A/j-tracking-yew.webp) and [Vara’s rematch](proofs/expedition-carvings-HB80jb6A/k-tracking-yew.webp) both kept Elm prepared and Yew tracked after a page reload for [Rook](proofs/expedition-carvings-HB80jb6A/j-restored.webp) and [Vara](proofs/expedition-carvings-HB80jb6A/k-restored.webp). The rematch used --rematch. The tree interaction used --nearby. These are staged states, not complete campaigns.
+
+Headless field_journal_test.gd, targeted Go carving and shared boss tests, eight client tests, Prettier, Vite build and Mac signature and headless arrival passed. The earlier full Go suite passed and a new run includes the companion changes. Both servers matched the export and both development saves stayed identical. Native visual review remains open.
+
 ## December 20 · Turning toward a quest
 
 In build 842f8e11 the gold needle points toward [Kit’s west wheat](proofs/expedition-bearing-3GaYiNLM/tracking.webp). [Turn the camera](proofs/expedition-bearing-3GaYiNLM/rotated.webp) to see the needle turn while the compass text stays west. [Turn Quest bearing off](proofs/expedition-bearing-3GaYiNLM/disabled.webp) to hide it. The [five tracker crops](proofs/expedition-bearing-3GaYiNLM/controls.png) show the old build, new build, orbit, Home and disabled states. The needle gives a direction only. It does not trace a walkable path or point out hidden gathering nodes.
 
-Rook and Vara now keep their own chapter when tracking a carving in a shared hunt. Commit f05d99bd also restores preparation after the main hunt is complete. Go tests TestCompanionCarvingLessons, TestCourtLesson.*, TestCourtCarvingRoute and TestSharedBossHunts passed, including stale selections from a benched companion. The headless journal test checks that the link only works in its own chapter. The companion flow still needs a browser playthrough.
+Rook and Vara now keep their own chapter when tracking a carving in a shared hunt. Commit f05d99bd also restores preparation after the main hunt is complete. Go tests TestCompanionCarvingLessons, TestCourtLesson.*, TestCourtCarvingRoute and TestSharedBossHunts passed, including stale selections from a benched companion. The headless journal test checks that the link only works in its own chapter. The [companion browser checks](#december-20--learning-a-carving-at-the-tree) followed on build 93baf119.
 
 Ran expedition-council.mjs on 22445 and 22446 with alden --first-offer --keyboard --bearing in headless Chrome. Inspected both captures and verified Alden did not move. Headless field_journal_test.gd and atlas_test.gd, make balance-sim, eight client tests, Prettier, Vite build and local Mac signature and headless arrival passed. Both served packages matched the export and both saves stayed identical. Native visual review remains open.
 
