@@ -199,7 +199,26 @@ func readyCraftOrders(f *fieldSession) {
 		f.questItem("accepted:"+id, 1)
 		f.questItem("order:"+id, 1)
 	}
+	f.questItem("investigate:smith", 2)
 	f.Pinned = ""
+}
+
+func TestResumeQuarryRepair(t *testing.T) {
+	f := fresh(t)
+	f.questItem("accepted:smith", 1)
+	f.questItem("investigate:smith", 1)
+	f.questItem("order:smith", 1)
+	f.journalAction("pin:smith")
+	f = reloadOrders(t, f)
+	if _, next := f.resumeNote(); !strings.Contains(next, "Cut the frayed cable") {
+		t.Fatalf("expected repair directions, got %q", next)
+	}
+	f.warp(f.place("quarry_road").point)
+	use(t, f, "quarry_road")
+	f = reloadOrders(t, f)
+	if _, next := f.resumeNote(); next != "Go to Miner Linn" {
+		t.Fatalf("expected return directions, got %q", next)
+	}
 }
 
 func TestNearestTurnIn(t *testing.T) {
