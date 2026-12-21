@@ -26,6 +26,8 @@ const guardianOpeners = [
   { flag: "swoop", hero: "oren", kind: "bat", label: "dive" },
   { flag: "seals", hero: "vara", kind: "goblin", label: "rockfall" },
   { flag: "wash", hero: "alden", kind: "slime", label: "acid" },
+  { flag: "surge", hero: "fenn", kind: "slime", label: "surge" },
+  { flag: "vent", hero: "rook", kind: "goblin", label: "vent" },
 ];
 const rushFixture = ["TestTunnelRushFixture", "KITHLANDS_RUSH_FIXTURE"];
 const groundSpells = [
@@ -35,13 +37,17 @@ const groundSpells = [
       const { stories } = JSON.parse(
         readFileSync(join(root, "shared/field_origins.json"), "utf8"),
       );
-      const opener = stories.find((story) => story.id === entry.hero)
-        .openers[7];
+      const story = stories.find((story) => story.id === entry.hero);
+      const habitat = story.habitat;
+      const opener = habitat ?? story.openers[7];
       return {
         ...entry,
         fixture: rushFixture,
         opener,
-        cast: opener.name,
+        habitat,
+        cast: habitat
+          ? habitat.encounters.find((e) => e.step === 7).cast
+          : opener.name,
         actor: "origin_" + entry.hero + "_7",
       };
     }),
@@ -390,6 +396,7 @@ try {
           stunLeft: attacker?.stun_left ?? 0,
           status: attacker?.status,
           enemyHP: attacker?.hp,
+          enemyPosition: attacker && [attacker.x, attacker.z],
         }),
         hp: f.party[0].hp,
         predicted: f.party[0].impact_damage ?? 0,
@@ -402,6 +409,7 @@ try {
         warning: caster && {
           actor: caster.id,
           cast: caster.cast,
+          effect: caster.windup_cue,
           travel: caster.opener_travel,
           cue: caster.cast_warning,
           clear: caster.opening_clear,
@@ -949,9 +957,12 @@ try {
     assert.equal(warning.cast, groundSpell.cast);
     assert(warning.radius > 0);
     const dodge = process.argv.includes("--dodge");
-    const strafe = groundSpell.opener?.travel === 0 ? "q" : "e";
-    const outside = ({ position: [x, z] }) =>
-      Math.hypot(x - warning.x, z - warning.z) > warning.radius;
+    const strafe =
+      groundSpell.habitat?.pulse || groundSpell.opener?.travel === 0
+        ? "q"
+        : "e";
+    const outside = ({ position: [x, z] }, ring = warning) =>
+      Math.hypot(x - ring.x, z - ring.z) > ring.radius;
     assert.equal(trace[0].predicted > 0, !flank);
     const stick = dodge && portrait ? await browser.newCDPSession(page) : null;
     if (stick) {
@@ -978,7 +989,9 @@ try {
     if (groundSpell.flag === "rush") assert.equal(warning.travel, 0.64);
     if (groundSpell.opener) {
       assert.equal(warning.actor, groundSpell.actor);
-      assert.equal(warning.travel ?? 0, groundSpell.opener.travel);
+      if (groundSpell.habitat)
+        assert.equal(warning.effect, groundSpell.habitat.motion);
+      else assert.equal(warning.travel ?? 0, groundSpell.opener.travel);
       assert.equal(warning.cue, groundSpell.opener.warning);
     }
     if (["rush", "rail"].includes(groundSpell.flag) && !dodge) {
@@ -1046,16 +1059,42 @@ try {
       assert.equal(released.hp, Math.max(0, trace[0].hp - trace[0].predicted));
     for (const key of ["actor", "x", "z", "radius"])
       assert.equal(wave[key], warning[key]);
+    let impact = released;
+    if (groundSpell.habitat?.pulse) {
+      const pulse = released.warning;
+      assert.equal(released.stunLeft, 0);
+      assert.equal(pulse.cast, groundSpell.habitat.pulse.name);
+      assert.equal(pulse.radius, groundSpell.habitat.pulse.radius);
+      assert.equal(pulse.effect, "vent_pulse");
+      assert.deepEqual([pulse.x, pulse.z], released.enemyPosition);
+      if (dodge) {
+        assert.equal(pulse.clear, true);
+        assert(outside(released, pulse));
+      }
+      await shot("pulse");
+      impact = await waitFor((f) => f.waves.length || !f.warning);
+      assert.equal(impact.waves.length, 1);
+      assert.equal(impact.waves[0].label, groundSpell.label);
+      for (const key of ["actor", "x", "z", "radius"])
+        assert.equal(impact.waves[0][key], pulse[key]);
+      if (dodge) {
+        assert(outside(impact, pulse));
+        assert.equal(impact.hp, trace[0].hp);
+      }
+    }
     if (groundSpell.opener && dodge) {
-      assert.equal(released.status, "Stunned");
-      assert(released.stunLeft > 0);
+      assert.equal(impact.status, "Stunned");
+      assert(
+        impact.stunLeft > 0 && impact.stunLeft <= groundSpell.opener.recovery,
+      );
       for (const [elapsed, stage] of [
         [0.2, "release"],
         [0.55, "stunned"],
         [0.85, "settled"],
       ]) {
+        if (stage === "settled" && elapsed >= impact.stunLeft) continue;
         const state = await waitFor(
-          (f) => released.stunLeft - f.stunLeft >= elapsed,
+          (f) => impact.stunLeft - f.stunLeft >= elapsed,
         );
         assert(
           state.enemyHP > 0 && state.stunLeft > 0,
@@ -1075,11 +1114,14 @@ try {
         [850, "settled"],
       ]) {
         await page.waitForTimeout(
-          Math.max(0, released.received + ms - Date.now()),
+          Math.max(0, impact.received + ms - Date.now()),
         );
         await shot(name);
       }
-      assert.equal(trace.flatMap((f) => f.waves).length, 1);
+      assert.equal(
+        trace.flatMap((f) => f.waves).length,
+        groundSpell.habitat?.pulse ? 2 : 1,
+      );
     }
     assert.deepEqual(errors, []);
     if (measureShaders && groundSpell.label === "rockfall" && !flank) {

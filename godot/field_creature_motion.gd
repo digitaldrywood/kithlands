@@ -253,7 +253,7 @@ func advance(
 			_finishing_rush = false
 		_brace = lerpf(_brace, _brace_goal, 1. - exp(-dt * (22. if _brace_goal < _brace else 12.)))
 	var stagger := 0.
-	if kind in ["wolf", "bat", "goblin", "slime"]:
+	if _native or kind in ["wolf", "bat", "goblin", "slime"]:
 		stun_left = maxf(0., stun_left - dt)
 		var speed := 13.
 		if kind == "bat":
@@ -295,7 +295,7 @@ func advance(
 	if rig.has_meta("crownwater"):
 		_crownwater(rig.get_meta("crownwater"), phase, hit, flinch, motion)
 	if _native:
-		_native.advance(actor, hit, _opening, flinch, effort)
+		_native.advance(actor, hit, _opening, flinch, effort, stagger)
 		return
 	if not _contact:
 		_contact = CONTACT.new(body, kind)

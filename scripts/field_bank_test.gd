@@ -38,6 +38,9 @@ func _run() -> void:
 		for variant in ["hatchling", "hunter", "guardian"]:
 			_stationary(model, variant)
 			_moving_strike(model, variant)
+			for rate in [12, 30, 60, 120]:
+				for reduced in [false, true]:
+					_stagger(model, variant, rate, reduced)
 	quit(1 if failed else 0)
 
 
@@ -108,6 +111,66 @@ func _predator(model: String, variant: String) -> ACTOR:
 	a.rotation = Vector3.ZERO
 	a.phase = 0.
 	return a
+
+
+func _appendages(actor: ACTOR) -> Dictionary:
+	var parts := {}
+	var names := ["HammerL", "HammerR", "Fan"] if actor.kind == "reef_mantis" else ["Wake0", "Wake1", "Wake2", "Wake3", "Chin"]
+	for key in names:
+		var node: MeshInstance3D = actor._creature._native.joint[key]
+		var vertices := PackedVector3Array()
+		for surface in node.mesh.get_surface_count():
+			vertices.append_array(node.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+		parts[node] = vertices
+	return parts
+
+
+func _stagger(model: String, variant: String, rate: int, reduced: bool) -> void:
+	var a := _predator(model, variant)
+	var idle := _predator(model, variant)
+	var dt := 1. / rate
+	var info := {"id": "study", "kind": "slime", "model": model, "variant": variant, "x": 0., "z": 0., "hp": 5, "level": 1, "name": "Study", "cast": ""}
+	for subject in [idle, a]:
+		subject.reduced_windup = reduced
+		subject.update(info, true, 2., null)
+		subject._process(dt)
+	var driver = a._creature._native
+	var rest := PackedVector3Array()
+	for limb in driver.limbs:
+		rest.append(_toe(limb))
+	var parts := _appendages(a)
+	var reference := _appendages(idle)
+	var drift := 0.
+	var clearance := INF
+	var drop := 0.
+	var nod := 0.
+	var mask: Node3D = driver.joint.Mask
+	var neutral: Node3D = idle._creature._native.joint.Mask
+	info.stun_left = .8
+	a.update(info, true, 2., null)
+	for tick in 2 * rate:
+		a._process(dt)
+		idle._process(dt)
+		_check_feet(a)
+		for i in rest.size():
+			drift = maxf(drift, rest[i].distance_to(_toe(driver.limbs[i])))
+		var floor_y := minf(0., _height(reference, Vector3.UP))
+		clearance = minf(clearance, _height(parts, Vector3.UP) - floor_y)
+		if tick + 1 == ceili(.4 * rate):
+			drop = idle.rig.position.y - a.rig.position.y
+			nod = mask.rotation.x - neutral.rotation.x
+	var label := "%s %s stun %d Hz reduced %s drop %.4f nod %.4f drift %.6f clearance %.5f" % [
+		model, variant, rate, reduced, drop, nod, drift, clearance
+	]
+	print(label)
+	if not (drop > .024 and nod > .10 and drift <= .002 and clearance >= -.002 and is_finite(clearance)):
+		push_error(label)
+		failed = true
+	if not a.rig.position.is_equal_approx(idle.rig.position) or not mask.rotation.is_equal_approx(neutral.rotation):
+		push_error(label + " failed to recover")
+		failed = true
+	a.free()
+	idle.free()
 
 
 func _moving_strike(model: String, variant: String) -> void:

@@ -95,7 +95,7 @@ func travel(displacement: Vector3, turn: float, dt: float) -> void:
 	step = fposmod(step + TAU * distance / span, TAU)
 
 
-func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float) -> void:
+func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float, stagger := 0.) -> void:
 	var body: Node3D = actor.body
 	var rig: Node3D = actor.rig
 	var motion := maxf(actor.motion, pivot)
@@ -110,47 +110,49 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	rig.quaternion = grade
 	var shift := .33 * hit - .15 * flinch - .1 * opening
 	var brace := .025 * hit if not mantis else 0.
-	var translation := Vector3(0., pulse - brace, shift * (1. - .61 * motion))
+	var sink := (.092 if mantis else .062) * stagger
+	var translation := Vector3(0., pulse - brace - sink, shift * (1. - .61 * motion))
 	rig.position = grade * translation * size
-	body.rotation = Vector3(.045 * hit - .08 * flinch, -.084 * stride, .025 * stride)
+	body.rotation = Vector3(.045 * hit - .08 * flinch + .062 * stagger, -.084 * stride, .025 * stride - .036 * stagger)
 	var base_pose := body.transform
 	base_pose.origin += translation
 	for limb in limbs:
 		limb.place(base_pose, step / TAU, span, motion, bearing, curvature)
 	joint.Mask.rotation = Vector3(
-		(.27 if mantis else .12) * hit - .11 * opening - .18 * flinch + breath * .018,
+		(.27 if mantis else .12) * hit - .11 * opening - .18 * flinch + breath * .018 + .226 * stagger,
 		.05 * sin(phase * 1.84) + stride * .08,
-		-.055 * stride
+		-.055 * stride - .095 * stagger
 	)
-	joint.Crown.rotation.x = -.13 * opening + .19 * flinch + .05 * breath
+	joint.Crown.rotation.x = -.13 * opening + .19 * flinch + .05 * breath + .19 * stagger
 	if mantis:
-		joint.Fan.rotation = Vector3(.13 * breath + .35 * hit, .2 * stride, .07 * breath)
+		joint.Fan.rotation = Vector3(.13 * breath + .35 * hit + .26 * stagger, .2 * stride - .16 * stagger, .07 * breath)
 	else:
-		joint.Chin.rotation.x = .048 + .031 * breath + .48 * opening + .21 * hit
+		joint.Chin.rotation.x = .048 + .031 * breath + .48 * opening + .21 * hit + .07 * stagger
 		for j in 4:
 			joint["Wake%d" % j].rotation.y = (
-				.09 * sin(phase * 2.7 - j * .72) + .22 * motion * sin(step - .7 * j) + .08 * hit
+				(.09 * sin(phase * 2.7 - j * .72) + .22 * motion * sin(step - .7 * j)) * (1. - .78 * stagger)
+				+ .08 * hit + (.16 - .035 * j) * stagger
 			)
 	for side in ["L", "R"]:
 		var s := -1. if side == "L" else 1.
 		if mantis:
 			var sense := phase * 3.9 + s * .63
 			joint["Feeler" + side].rotation = Vector3(
-				.127 * sin(sense) - .22 * opening + .34 * hit,
+				.127 * sin(sense) - .22 * opening + .34 * hit + .43 * stagger,
 				s * (.19 * cos(sense * .67) - .28 * hit), .052 * stride
 			)
 			joint["Lens" + side].rotation.y = .26 * sin(phase * 2.7 + s) + .13 * s * flinch
 			joint["Strike" + side].rotation = Vector3(
-				-.19 * opening + .125 * hit,
-				s * (.23 * opening - .46 * hit),
+				-.19 * opening + .125 * hit + .17 * stagger,
+				s * (.23 * opening - .46 * hit + .22 * stagger),
 				s * (.11 * breath + .27 * opening)
 			)
 			joint["Hammer" + side].rotation.x = (
-				-.51 * opening + .78 * hit + .13 * stride * s + .08 * sin(phase * 3.4 + s)
+				-.51 * opening + .78 * hit + .13 * stride * s + .08 * sin(phase * 3.4 + s) + (.61 + .09 * s) * stagger
 			)
 		else:
 			joint["Gill" + side].rotation.y = s * (
-				.086 * sin(phase * 4.1) + .53 * opening + .18 * effort - .26 * flinch
+				.086 * sin(phase * 4.1) + .53 * opening + .18 * effort - .26 * flinch - .56 * stagger
 			)
 
 	_project(actor, size)

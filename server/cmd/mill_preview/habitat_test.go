@@ -24,8 +24,12 @@ func TestTunnelRushFixture(t *testing.T) {
 	pulse(f, fieldCommand{Action: "story:" + hero})
 	f.journalAction("guide:seen")
 	d := f.story(hero)
-	opener := d.Openers[step]
-	if opener == nil {
+	var cast string
+	if native := f.natives[d.stepID(step)]; native != nil {
+		cast = native.Cast
+	} else if opener := d.Openers[step]; opener != nil {
+		cast = opener.Name
+	} else {
 		t.Fatalf("no opening attack for %s at step %d", hero, step)
 	}
 	f.Chapters[hero] = step
@@ -41,8 +45,8 @@ func TestTunnelRushFixture(t *testing.T) {
 	e := &f.Foes[i]
 	f.warp(e.add(point{-3, 0}))
 	f.advanceFoe(i, .1)
-	if !liveBlast(e) || e.Cast != opener.Name {
-		t.Fatal("missing opener", opener.Name, e)
+	if !liveBlast(e) || e.Cast != cast {
+		t.Fatal("missing opener", cast, e)
 	}
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
