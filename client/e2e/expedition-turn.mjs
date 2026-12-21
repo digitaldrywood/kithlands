@@ -1257,6 +1257,9 @@ for (const [hero, skill] of subjects) {
         const repeat = await command("");
         assert.equal(repeat.council?.errand.status, "active");
         assert.equal(repeat.council.question, active.objective);
+        assert.ok(repeat.council.clue);
+        assert.notEqual(repeat.council.clue, active.description);
+        assert.equal(repeat.story.description, active.description);
         assert.equal(repeat.guidance, pin);
         await page.keyboard.press("Escape");
         await shot("dismissed");

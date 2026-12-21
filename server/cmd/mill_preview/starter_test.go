@@ -164,7 +164,11 @@ func TestOpeningRecap(t *testing.T) {
 }
 
 func TestOpeningRecapProgress(t *testing.T) {
-	for _, id := range []string{"alden", "vara"} {
+	for _, origin := range fresh(t).storyDefs {
+		if origin.Steps[0][0] != "npc" {
+			continue
+		}
+		id := origin.ID
 		t.Run(id, func(t *testing.T) {
 			f := fresh(t)
 			f.storyAction("story:" + id)
@@ -181,6 +185,15 @@ func TestOpeningRecapProgress(t *testing.T) {
 				card := f.conversation()
 				if card == nil || card.Quest != want.Name || card.Question != want.Objective {
 					t.Fatal("wrong chapter reminder", step, card, want)
+				}
+				if card.Name != d.Opening.Speaker || card.Clue != d.Opening.Recaps[step-1] || card.Clue == want.Description {
+					t.Fatal("speaker repeated the hero’s journal", step, card.Clue)
+				}
+				if id == "vara" && step == 4 && (!strings.Contains(card.Clue, "your sister") || !strings.Contains(want.Description, "my sister")) {
+					t.Fatal("lost the informant’s perspective", card.Clue, want.Description)
+				}
+				if f.currentStoryCard().Description != want.Description {
+					t.Fatal("speaker changed the hero’s journal", step)
 				}
 				if reward := card.Errand; reward == nil || reward.Gold != offer.Gold || reward.Item != offer.Item || reward.XP != offer.XP {
 					t.Fatal("changed the promised reward", step, reward, offer)

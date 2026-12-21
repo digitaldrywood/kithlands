@@ -62,7 +62,7 @@ func (f *fieldSession) openingCard(d storyDef) *councilCard {
 		details.Status = "active"
 		card := &councilCard{
 			Dismiss: "recap:" + d.ID + ":decline", HeroID: d.ID, Name: d.Opening.Speaker,
-			Quest: frame.Story.Name, Clue: frame.Story.Description, Question: frame.Story.Objective, Errand: details,
+			Quest: frame.Story.Name, Clue: d.Opening.Recaps[step-1], Question: frame.Story.Objective, Errand: details,
 			Replies: []answer{},
 		}
 		if run, _ := f.activeFellow(); run != nil {

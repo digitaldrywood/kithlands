@@ -22,7 +22,10 @@ type jumpProfile struct {
 }
 
 type storyDef struct {
-	Opening                   struct{ Speaker, Request string }
+	Opening struct {
+		Speaker, Request string
+		Recaps           []string
+	}
 	Jump                      jumpProfile
 	Technique                 regionalTechnique
 	Habitat                   *storyHabitat
@@ -178,6 +181,16 @@ func (f *fieldSession) initStories(dir string) error {
 		seen[d.ID] = true
 		if err = f.extendStory(&d, chronicles[d.ID]); err != nil {
 			return err
+		}
+		if d.Steps[0][0] == "npc" {
+			if len(d.Opening.Recaps) != len(d.Steps)-1 {
+				return fmt.Errorf("missing opening speaker recaps for %q", d.ID)
+			}
+			for j, line := range d.Opening.Recaps {
+				if strings.TrimSpace(line) == "" {
+					return fmt.Errorf("empty opening speaker recap for %q step %d", d.ID, j+1)
+				}
+			}
 		}
 		for step, s := range d.Openers {
 			if !f.earlyStoryPatrol(d, step) || s == nil || d.Habitat != nil {

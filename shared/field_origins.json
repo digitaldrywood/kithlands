@@ -6,7 +6,21 @@
       "1": {"name": "Rope dive", "warning": "Dodge the dive to stun the bat.", "windup": 2.45, "radius": 1.45, "reach": 4, "travel": 0.68, "recovery": 1.8},
       "3": {"name": "Sluice spray", "warning": "Dodge the spray to stun the slime.", "windup": 2.15, "radius": 1.85, "reach": 4.55, "travel": 0, "recovery": 1.45}
     },
-    "opening": {"speaker":"Warden Elin","request":"Hear that scraping? A bat’s tangled in the sluice rope. If the wheel catches now, it’ll tear the axle out. Drive the bat off, then help me reset the stone."},
+    "opening": {
+      "speaker": "Warden Elin",
+      "request": "Hear that scraping? A bat’s tangled in the sluice rope. If the wheel catches now, it’ll tear the axle out. Drive the bat off, then help me reset the stone.",
+      "recaps": [
+        "Keep an eye on the sluice rope. Dodge the bat’s dive and you’ll have a moment to strike.",
+        "You found a clean cut? Someone wanted that wheel stopped. Line up the brass pointers and we’ll see what’s jammed below.",
+        "Look at the water coming through the gate. That black stuff moves against the current.",
+        "Take that brass key up the tower. Three flags will bring the lock tender running.",
+        "I counted nine knocks after you raised the flags. Ask Ada what those cuts on the key mean.",
+        "Ada knows these waters. If she says follow the silverbacks, take a net.",
+        "That wire runs straight to the wheel. We need Siltbell clear of it before we can reach the bell.",
+        "Keep that clapper safe. The millers below will know the sound of their own bell.",
+        "I heard them through the shaft! Send the cart down. I’ll count them as they come up."
+      ]
+    },
     "jump": {"style": "alden", "height": 0.77, "duration": 0.73},
     "heritage": {"anchor": 2, "x": 0, "z": -1, "name": "The Ferry Winch", "mode": "sequence", "pattern": [2, 0, 1], "controls": ["Rope", "Drum", "Bell"], "hint": "Ring the bell before tying the rope. Wind the drum last.", "finish": "The ferry brings a cradle across the flood. Small knots mark the newborns.", "reward": "flax"},
     "technique": {"name": "Breadboat curing", "profession": "Cooking", "output": "riverhide", "bonus": "fly", "method": "Smoke a flax-wrapped catch over the bread oven. The cured hide binds leather gear."},
@@ -148,7 +162,21 @@
       "1": {"name": "Slate shower", "warning": "Dodge the slate to stun the lookout.", "windup": 2.5, "radius": 1.65, "reach": 5.8, "travel": 0, "recovery": 1.85},
       "3": {"name": "Gate lunge", "warning": "Sidestep the lunge to stun the hound.", "windup": 2.05, "radius": 1.55, "reach": 4.35, "travel": 0.51, "recovery": 1.5}
     },
-    "opening": {"speaker":"Court informant","request":"I saw them write your sister’s name in the ledger. The lookout keeps it under the broken clock. I can hold the door, but you’ll have to get past him."},
+    "opening": {
+      "speaker": "Court informant",
+      "request": "I saw them write your sister’s name in the ledger. The lookout keeps it under the broken clock. I can hold the door, but you’ll have to get past him.",
+      "recaps": [
+        "I’ll keep the door open. Watch the lookout’s hands as you pass the broken clock.",
+        "The chest slides easily on the ice. Get its seal into the moonlight before the watch comes back.",
+        "The watch keeps a hound on the ledger’s trail. It can follow the scent of the binding.",
+        "You found your sister’s name. Clear the frost from the others too. Someone’s waiting for each of them.",
+        "I heard your sister answer. Why did Siv have to call that last name twice?",
+        "Take Siv’s advice. A mirror crystal will show whose hand wrote that last entry.",
+        "You saw your captain in the crystal? Then it’s time we heard from the Witness.",
+        "Your sister’s confession is still under the crew’s seal. I’ll keep the clerk here.",
+        "Your sister signed herself free. Bring the book back so the whole court can see her signature."
+      ]
+    },
     "jump": {"style": "vara", "height": 0.98, "duration": 0.8},
     "heritage": {"anchor": 3, "x": 0, "z": 1, "name": "The Melt Registry", "mode": "links", "pattern": [0, 1, 1], "controls": ["Seal", "Ink", "Ice"], "hint": "Light all names. Seal also turns Ink. Ink also turns Ice. Ice turns alone.", "finish": "A second ledger shines through the ice. The debts were paid three winters ago.", "reward": "silver"},
     "technique": {"name": "Frost spinning", "profession": "Tailoring", "output": "mooncord", "bonus": "blotter", "method": "Draw silver across a crystal edge. The fine cord takes magical embroidery."},
