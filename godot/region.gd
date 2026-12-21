@@ -340,7 +340,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			watch_post = preload("res://lantern_window.gd").new("Watch post")
 			watch_post.watch(self, post)
 		if PEOPLE.has(site.id):
-			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z), site.id if site.kind == "npc" else "")
+			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z), site.id)
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
 		if site.get("resource"):
 			var specimen: String = world.get("specimens", {}).get(site.id, site.id)

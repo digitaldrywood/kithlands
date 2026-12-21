@@ -80,6 +80,7 @@ func _run() -> void:
 	await create_timer(.3).timeout
 	_check(ally.rig.visible and ally.shadow.visible, "New leader remained hidden")
 	_check(game.lens == .315 and game.orbit == align, "Changed manual camera controls")
+	_market_clicks(game)
 	_bystanders(game)
 	_zoom(game)
 	_study_orbit(game)
@@ -117,6 +118,31 @@ func _guard_positions(game, hero: String) -> void:
 			var aim := Vector2(order.get("x", INF), order.get("z", INF))
 			_check(aim.distance_to(point) < .002, "Guard missed %s by %.3f m" % [point, aim.distance_to(point)])
 			game.link.intent.erase("order")
+
+
+func _market_clicks(game) -> void:
+	var stall: Vector3 = game.point(game.sites.market)
+	for entry in game.region.residents.locals:
+		var rig: Node3D = entry.rig
+		if entry.role != "Trader" or rig.position.distance_to(stall) > 1.:
+			continue
+		var camera: Camera3D = game.camera
+		var original := camera.transform
+		var feet := rig.global_position
+		var eyes: Vector3 = entry.eyes.to_global(entry.eyes.get_aabb().get_center())
+		var chest := feet.lerp(eyes, .65)
+		camera.position = chest + Vector3(1., .3, 2.6)
+		camera.look_at(chest)
+		var was_visible: bool = entry.body.visible
+		entry.body.show()
+		for target in [eyes, chest, feet.lerp(eyes, .12)]:
+			var click := camera.unproject_position(target)
+			var picked: Dictionary = game._pick_field(click, "")
+			_check(picked.get("order") == "use:market", "Missed Bram at %s, selected %s" % [click, picked])
+		entry.body.visible = was_visible
+		camera.transform = original
+		return
+	_check(false, "No trader at Bram's Provisions")
 
 
 func _bystanders(game) -> void:

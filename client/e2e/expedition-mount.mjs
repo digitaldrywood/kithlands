@@ -254,6 +254,16 @@ async function exerciseMount() {
     await shot("takeoff", 175);
     await shot("flight", 120);
     await shot("landed", 940);
+    if (process.argv.includes("--trade")) {
+      const shop = frame((s) =>
+        s.events?.some((e) => e.kind === "open" && e.target === "market"),
+      );
+      await page.mouse.click(794, 180, { button: "right" });
+      const opened = await shop;
+      assert(!opened.path?.length);
+      assert.equal(opened.leader, 1);
+      await shot("trade");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS delayed switch to", leader.party[1].hero_id);
     return;
