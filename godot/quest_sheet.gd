@@ -250,8 +250,8 @@ func _reward_text(button: Button, text: String, x: float, y: float, width: float
 	return y + label.get_minimum_size().y
 
 
-func _leads(replies: Array, y: float, pending: bool) -> float:
-	y = _section("Track a lead", y + 6)
+func _leads(replies: Array, y: float, pending: bool, heading := "Track a lead") -> float:
+	y = _section(heading, y + 6)
 	for i in replies.size():
 		var reply: Dictionary = replies[i]
 		var button := Button.new()
@@ -443,10 +443,11 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		y += 56
 	if data.get("choices"):
 		y = _rewards(data, y, pending)
-	if branching:
-		y = _leads(card.replies, y, pending)
-	y += 12 if branching else 26
-	accept.visible = not branching and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
+	var crafting: bool = data.status == "active" and card.get("replies") is Array and card.replies.any(func(a): return a.id.begins_with("crafter:"))
+	if branching or crafting:
+		y = _leads(card.replies, y, pending, "Fill the order" if crafting else "Track a lead")
+	y += 12 if branching or crafting else 26
+	accept.visible = not branching and not crafting and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
 	follow_up = ""
 	if story:
 		accept.visible = true

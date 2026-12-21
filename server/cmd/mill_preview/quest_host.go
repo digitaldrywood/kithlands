@@ -474,13 +474,38 @@ func (f *fieldSession) hostCard() *councilCard {
 		if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
 			c.Clue = w.Line
 			c.Replies = append(c.Replies, answer{ID: "witness:" + q.ID, Label: w.Reply})
-		} else if a, warning, ok := f.commissionOffer(q); ok {
+		} else {
+			offer, warning, canPay := f.commissionOffer(q)
+			if canPay {
+				offer.Preview = "Spend the supplies and pay now"
+				c.Replies = append(c.Replies, offer)
+			}
+			if helper := f.orderCrafter(selected); helper != nil {
+				recipe, _ := f.questRecipe(selected)
+				c.Question = selected.Objective
+				if q.Goal-f.progress(q) > 1 {
+					details.Work = "If you hire out all remaining batches\n" + details.Work
+					if canPay {
+						c.Replies[0].Preview = "Pay for one batch and use " + recipe.Ingredients
+					}
+				} else {
+					details.Work = "Supplies in your bags · " + recipe.Ingredients
+				}
+				if !canPay {
+					details.Work += fmt.Sprintf("\nNext batch costs %d gold · You have %d", q.Commission, f.Gold)
+				}
+				c.Replies = append(c.Replies, answer{
+					ID:      "crafter:" + q.ID + ":" + helper.Hero,
+					Label:   "Switch to " + helper.Name + " · " + helper.Trade,
+					Preview: fmt.Sprintf("Craft at %s · Save %dg per batch", f.place(selected.To).Name, q.Commission),
+				})
+			}
 			if warning != "" {
 				c.Question += "\n" + warning
 			}
-			c.Replies = append(c.Replies, a)
-		} else if f.Pinned != q.ID {
-			c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: "Track quest"})
+			if len(c.Replies) == 0 && f.Pinned != q.ID {
+				c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: "Track quest"})
+			}
 		}
 	}
 	return c
@@ -517,6 +542,25 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 				f.meeting = questMeeting{}
 				return
 			}
+		}
+		return
+	}
+	if verb == "crafter" {
+		order, hero, ok := strings.Cut(id, ":")
+		if !ok || order != c.Selected || !f.near(f.place(m.host)) || f.inBattle() {
+			return
+		}
+		for _, q := range f.openBook() {
+			if q.ID != order || q.NPC != m.host {
+				continue
+			}
+			if helper := f.orderCrafter(q); helper != nil && helper.Hero == hero {
+				f.handoff(slices.Index(f.Lineup[:f.Progress.Size], hero))
+				f.journalAction("pin:" + order)
+				f.meeting = questMeeting{}
+				f.Progress.Message = helper.Name + " · " + f.place(q.To).Name
+			}
+			return
 		}
 		return
 	}
@@ -859,6 +903,13 @@ func (f *fieldSession) questRecipe(q questDef) (fieldRecipe, bool) {
 		}
 	}
 	return fieldRecipe{}, false
+}
+
+func (f *fieldSession) orderCrafter(q questDef) *tradeHelper {
+	if q.Commission <= 0 || f.progress(q) >= q.Goal || f.hostStatus(q) != "active" || q.Companion != "" && !f.memoryActive(q) {
+		return nil
+	}
+	return f.questHelper(q, "")
 }
 
 func (f *fieldSession) commissionOffer(q questDef) (answer, string, bool) {

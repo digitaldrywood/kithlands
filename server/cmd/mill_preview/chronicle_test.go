@@ -775,6 +775,16 @@ func TestCouncilFixture(t *testing.T) {
 			t.Fatal("missing commissioned blade")
 		}
 		visitTree(f.place("quarry_road").point)
+	} else if os.Getenv("KITHLANDS_COUNCIL_CRAFTER") == "shipment" {
+		f, _, _ = overlappingOrders(t, "brew", "bond_fenn_2")
+		f.openSchool()
+		f.Studies["fenn"] = heroStudy{Primaries: []string{"Alchemy"}}
+		f.Gold = 5
+		f.setCount("mint", 1)
+		f.setCount("sage", 1)
+		f.warp(f.place("farmer").point)
+	} else if os.Getenv("KITHLANDS_COUNCIL_CRAFTER") == "1" {
+		f = alchemistOrder(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_COMMISSION") == "1" {
 		f = competingTopics(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_RELIC") == "1" {

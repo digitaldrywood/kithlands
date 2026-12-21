@@ -283,6 +283,108 @@ func competingTopics(t *testing.T) *fieldSession {
 	return f
 }
 
+func alchemistOrder(t *testing.T) *fieldSession {
+	t.Helper()
+	f := competingTopics(t)
+	f.unlock("mira")
+	f.Studies["mira"] = heroStudy{Primaries: []string{"Alchemy"}}
+	f.warp(f.place("farmer").point)
+	return f
+}
+
+func TestCommissionCrafter(t *testing.T) {
+	const action = "reply:crafter:brew:mira"
+	f := alchemistOrder(t)
+	f.Pinned = "cloth"
+	if !f.openQuestTopic("brew") {
+		t.Fatal("could not discuss the order")
+	}
+	card := f.hostCard()
+	if len(card.Replies) != 2 || card.Replies[0].ID != "commission:brew:0" || "reply:"+card.Replies[1].ID != action || !strings.Contains(card.Replies[1].Preview, "Juniper Apothecary") {
+		t.Fatal("missing choice", card.Replies)
+	}
+	if !strings.Contains(card.Errand.Work, "Supplies in your bags") || strings.Contains(card.Question, "gold") {
+		t.Fatal("commission presented as mandatory", card.Question, card.Errand.Work)
+	}
+	f.setCount("sage", 0)
+	f.hostReply(card, action)
+	f.setCount("sage", 1)
+	f.Progress.HP[1] = 0
+	f.hostReply(card, action)
+	if f.Leader != 0 || f.Pinned != "cloth" {
+		t.Fatal("invalid handoff")
+	}
+	f.Progress.HP[1] = 10
+	f.Gold = 0
+	f.HideObjective = true
+	if rows := f.hostCard().Replies; len(rows) != 1 || "reply:"+rows[0].ID != action {
+		t.Fatal("crafting was gated by commission fee", rows)
+	}
+	f.reply(action)
+	if f.Lineup[f.Leader] != "mira" || f.Pinned != "brew" || f.HideObjective || f.meeting.host != "" || len(f.path) != 0 || f.Gold != 0 || f.count("sage") != 1 || f.count("mint") != 1 || f.Marks["order:brew"] != 0 {
+		t.Fatal("unexpected switch outcome", f.Leader, f.Pinned, f.Progress.Message)
+	}
+	f = reloadOrders(t, f)
+	if f.Pinned != "brew" || f.Lineup[f.Leader] != "mira" {
+		t.Fatal("lost the crafter on reload")
+	}
+	f.warp(f.place("distillery").point)
+	pulse(f, fieldCommand{Action: "make:brew"})
+	if f.Marks["order:brew"] != 1 || f.Gold != 0 || f.count("sage") != 0 || f.count("mint") != 0 {
+		t.Fatal("manual batch did not fill the order", f.Progress.Message)
+	}
+}
+
+func TestCommissionCompetingOrders(t *testing.T) {
+	for _, companion := range []bool{true, false} {
+		f, local, personal := overlappingOrders(t, "brew", "bond_fenn_2")
+		selected, other := local, personal
+		if companion {
+			selected, other = personal, local
+		}
+		f.openSchool()
+		f.Studies["fenn"] = heroStudy{Primaries: []string{"Alchemy"}}
+		f.Gold = 5
+		f.setCount("mint", 1)
+		f.setCount("sage", 1)
+		f.Pinned = other.ID
+		f.warp(f.place(selected.NPC).point)
+		if !f.openQuestTopic(selected.ID) {
+			t.Fatal("missing order", selected.ID)
+		}
+		card := f.hostCard()
+		if len(card.Replies) != 2 || !strings.Contains(card.Question, other.Name) {
+			t.Fatal("missing competing supplies warning", card.Question, card.Replies)
+		}
+		if companion && (!strings.Contains(card.Errand.Work, "4g fees") || !strings.Contains(card.Replies[0].Preview, "one batch")) {
+			t.Fatal("lost remaining batch budget", card.Errand.Work, card.Replies)
+		}
+		f.reply("reply:crafter:" + selected.ID + ":fenn")
+		if f.Pinned != selected.ID || f.Lineup[f.Leader] != "fenn" || f.Gold != 5 {
+			t.Fatal("lost order selection", selected.ID, f.Pinned)
+		}
+		f.warp(f.place(selected.To).point)
+		pulse(f, fieldCommand{Action: "make:brew"})
+		if f.progress(selected) != 1 || f.progress(other) != 0 {
+			t.Fatal("wrong order filled", selected.ID, f.Progress.Message)
+		}
+	}
+}
+
+func TestCommissionInsteadOfHandoff(t *testing.T) {
+	f := alchemistOrder(t)
+	if !f.openQuestTopic("brew") {
+		t.Fatal("missing order")
+	}
+	card := f.hostCard()
+	f.reply("reply:commission:brew:0")
+	f.hostReply(card, "reply:crafter:brew:mira")
+	f.reply("reply:commission:brew:0")
+	if f.Leader != 0 || f.Gold != 0 || f.Marks["order:brew"] != 1 || f.count("sage") != 0 || f.count("mint") != 0 {
+		t.Fatal("paid order must keep the leader and consume one batch")
+	}
+}
+
 func TestCommissionTopic(t *testing.T) {
 	f := competingTopics(t)
 	if !f.openQuestHost("farmer") || f.hostCard().Selected != "cloth" {

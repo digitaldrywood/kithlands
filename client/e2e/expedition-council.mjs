@@ -30,7 +30,9 @@ const supply = process.argv.includes("--route-supply");
 const sequence = process.argv.includes("--sequence");
 const garden = process.argv.includes("--garden");
 const cable = process.argv.includes("--cable");
-const commission = process.argv.includes("--commission");
+const shipment = process.argv.includes("--shipment");
+const crafter = shipment || process.argv.includes("--crafter");
+const commission = crafter || process.argv.includes("--commission");
 const benched = process.argv.includes("--benched");
 const relic = process.argv.includes("--relic");
 const reward = process.argv.includes("--reward");
@@ -81,6 +83,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_SEQUENCE: sequence ? "1" : "",
     KITHLANDS_COUNCIL_GARDEN: garden ? "1" : "",
     KITHLANDS_COUNCIL_CABLE: cable ? "1" : "0",
+    KITHLANDS_COUNCIL_CRAFTER: shipment ? "shipment" : crafter ? "1" : "0",
     KITHLANDS_COUNCIL_COMMISSION: commission ? "1" : "0",
     KITHLANDS_COUNCIL_LEDGER: ledger ? "1" : "0",
     KITHLANDS_COUNCIL_HERO: hero,
@@ -496,11 +499,55 @@ async function run() {
   if (commission) {
     await shot("tracking");
     const arrival = frame((f) => f.council);
-    await page.mouse.click(132, 231);
+    if (crafter && portrait) await page.touchscreen.tap(136, 364);
+    else await page.mouse.click(132, crafter ? 302 : 231);
     const result = await arrival;
     await shot("order");
-    assert.equal(result.council.selected, "brew");
-    assert(result.council.replies.some((r) => r.id === "commission:brew:0"));
+    const order = shipment ? "bond_fenn_2" : "brew";
+    const artisan = shipment ? "fenn" : "mira";
+    assert.equal(result.council.selected, order);
+    assert(
+      result.council.replies.some((r) =>
+        r.id.startsWith("commission:" + order + ":0"),
+      ),
+    );
+    if (shipment) assert.match(result.council.errand.work, /4g fees/);
+    if (crafter) {
+      assert.equal(
+        result.council.replies[1].id,
+        "crafter:" + order + ":" + artisan,
+      );
+      if (process.argv.includes("--pay")) {
+        const paid = frame(
+          (f) =>
+            f.council?.errand?.status === "ready" &&
+            f.council.selected === order,
+        );
+        await press("1");
+        const after = await paid;
+        assert.equal(after.leader, result.leader);
+        assert.equal(after.gold, result.gold - 2);
+        await shot("paid");
+        assert.deepEqual(errors, []);
+        console.log("PASS paid commission");
+        return;
+      }
+      const switchLead = frame(
+        (f) => !f.council && f.party[f.leader].hero_id === artisan,
+      );
+      if (keyboard || shipment) await press("2");
+      else if (portrait) await page.touchscreen.tap(374, 990);
+      else await page.mouse.click(905, 542);
+      const after = await switchLead;
+      assert.equal(after.gold, result.gold);
+      assert.equal(after.pinned, order);
+      assert(!after.path?.length);
+      assert.equal(after.quests.find((q) => q.id === order).recipe, "brew");
+      await shot("craft");
+      assert.deepEqual(errors, []);
+      console.log("PASS manual craft handoff");
+      return;
+    }
     await press("Escape");
     assert.equal((await open()).selected, "cloth");
     await shot("patch");
