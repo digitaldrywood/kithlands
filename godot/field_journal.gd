@@ -929,6 +929,19 @@ static func caption(e: Dictionary) -> String:
 	return e.objective
 
 
+static func _fit_title(row: Button) -> void:
+	var title := row.get_child(1) as Label
+	var caption := row.get_child(2) as Label
+	var stamp := row.get_node("Status") as Label
+	var extra := 24 if title.get_line_count() > 1 else 0
+	row.custom_minimum_size.y = 69 + extra
+	title.offset_bottom = 35 + extra
+	caption.offset_top = 35 + extra
+	caption.offset_bottom = 63 + extra
+	stamp.offset_top = caption.offset_top
+	stamp.offset_bottom = caption.offset_bottom
+
+
 static func decorate(book, row: Button, entry: Dictionary) -> void:
 	if entry.get("help") or entry.has("trail"):
 		return
@@ -944,10 +957,12 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 		stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		stamp.anchor_left = 1.
 		stamp.anchor_right = 1.
-		stamp.offset_left = -96
 		stamp.offset_right = -13
-		stamp.offset_top = 6
-		stamp.offset_bottom = 35
+		var title := row.get_child(1) as Label
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.max_lines_visible = 2
+		title.clip_text = true
+		row.resized.connect(_fit_title.bind(row))
 	var status := ""
 	var tint: Color = book.MUTED
 	if entry.done:
@@ -976,7 +991,11 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 			status = progress
 	stamp.text = status
 	stamp.add_theme_color_override("font_color", tint)
-	row.get_child(1).offset_right = -100 if status else -12
+	var font := stamp.get_theme_font("font")
+	var width := ceilf(font.get_string_size(status, HORIZONTAL_ALIGNMENT_LEFT, -1, stamp.get_theme_font_size("font_size")).x)
+	stamp.offset_left = stamp.offset_right - width - 2
+	row.get_child(2).offset_right = stamp.offset_left - 10 if status else -12
+	_fit_title(row)
 	row.get_child(2).add_theme_color_override(
 		"font_color", Color("8de0b2") if entry.ready else book.MUTED
 	)

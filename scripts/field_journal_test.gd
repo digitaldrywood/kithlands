@@ -4,6 +4,11 @@ const Journal := preload("res://field_journal.gd")
 const Equipment := preload("res://equipment.gd")
 
 
+class JournalBook extends "res://satchel_theme.gd":
+	var state := {}
+	var route_id := ""
+
+
 class Tracker:
 	signal journal
 	signal show_map
@@ -783,7 +788,42 @@ func _check_story_tracking() -> void:
 	assert(page.action == "pin:story:alden")
 
 
+func _check_journal_rows() -> void:
+	var book := JournalBook.new()
+	root.add_child(book)
+	var list := GridContainer.new()
+	book.add_child(list)
+	var row := book._row(list, _check_story_tracking, false)
+	var title := row.get_child(1) as Label
+	var caption := row.get_child(2) as Label
+	var entry := {"id": "letter", "level": 1, "name": "A bell beneath the river", "done": false, "ready": false, "offer": true}
+	row.size = Vector2(430, 69)
+	title.text = Journal.ranked_name(entry)
+	caption.text = "Available in the Vale"
+	Journal.decorate(book, row, entry)
+	var stamp := row.get_node("Status") as Label
+	assert(stamp.text == "Offer" and stamp.position.y == caption.position.y)
+	assert(title.get_line_count() == 1 and title.size.x > caption.size.x)
+	assert(caption.get_rect().end.x < stamp.position.x)
+	var offer_width := caption.size.x
+	book.route_id = entry.id
+	row.size.x = 320
+	Journal.decorate(book, row, entry)
+	assert(stamp.text == "Suggested" and caption.size.x < offer_width - 110)
+	assert(title.get_line_count() == 2 and row.custom_minimum_size.y > 69)
+	assert(title.get_rect().end.y <= caption.position.y)
+	assert(caption.get_rect().end.x < stamp.position.x)
+	entry.done = true
+	title.text = "Crossing"
+	Journal.decorate(book, row, entry)
+	assert(stamp.text.is_empty() and caption.size.x == title.size.x)
+	assert(row.custom_minimum_size.y == 69 and caption.position.y == 35)
+	book.free()
+
+
 func _initialize() -> void:
+	await process_frame
+	_check_journal_rows()
 	_check_story_tracking()
 	_check_story_notes()
 	var errand := {"id": "detour_alden", "region": "Quay", "done": false, "ready": true, "objective": "Kit", "description": "Three deliveries", "progress": "3 / 3", "action": ""}
