@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Light inside the reef beacons
+
+In 85169b66 the [Glasshouse](proofs/expedition-beacons-GP9SJwvo/glasshouse.webp) and [dispensary](proofs/expedition-beacons-GP9SJwvo/dispensary.webp) show the original on the left and the revised crystal on the right. The six ridges catch light around a refracted center. Local shading on the roof below each crystal simulates spill. The change adds 1,584 bytes to the uncompressed browser pack. Inspected both close-ups and the arrival cameras in [Glasshouse Hollow](proofs/expedition-beacons-GP9SJwvo/fenn.webp) and [Ashfall Orchard](proofs/expedition-beacons-GP9SJwvo/rook.webp) with and without the HUD.
+
+Ran `FIELD_GLASS=1 node client/e2e/expedition-benchmark.mjs PORT` on 22811 and 22821 for the standard route. Repeated on 22813 and 22819 with a temporary roof camera aimed at local heights 5.10 and 6.50 from offset (1.7, 0.8, 2.35) to include both tips. All 13 camera arrays and HUD flags matched within each comparison. Standard HUD arrivals held 16.7 ms median in both regions. All Glasshouse draw counts matched. The Ashfall roof went from 124 to 126 draws on the standard route. Native Metal comparison remains open.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_exterior_test.gd" --quit-after 4000 -- "$h/init1336.json"` with a local expedition frame. Checked both sets of eight crystal corners, pigments and 27 roofs. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-benchmark.mjs` passed. The full server `make test` passed, including the Mac launcher changes, with mill_preview at 1382.168 seconds.
+
 ## December 21 · Seeing nearby landmarks
 
 On homeland maps larger than 96 metres deep, choose Nearby map to center the chart on the party. In 732172f8, compare [Glasshouse Hollow](proofs/expedition-nearby-diDvE0WW/fenn-speaker-map.webp) with [the roads around Pip](proofs/expedition-nearby-diDvE0WW/fenn-nearby-map.webp), and [Ashfall Orchard](proofs/expedition-nearby-diDvE0WW/rook-speaker-map.webp) with [the shrine near Ash](proofs/expedition-nearby-diDvE0WW/rook-nearby-map.webp). Region map restores the overview. Closing the map also resets the view.
