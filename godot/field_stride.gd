@@ -73,10 +73,7 @@ func _span(at: Vector3, target: Vector3) -> float:
 	var distance := step.length()
 	var alignment := step.normalized().dot(_previous.normalized())
 	_previous = step
-	if (
-		_first or _interval < .001 or _interval > MAX_INTERVAL or distance < .001
-		or alignment < -.5
-	):
+	if _first or _interval < .001 or _interval > MAX_INTERVAL or distance < .001:
 		_history.clear()
 		_gaps.clear()
 		return _period
@@ -92,7 +89,8 @@ func _span(at: Vector3, target: Vector3) -> float:
 	# Respond immediately to a switch between running and precision walking.
 	if total.y > 0.:
 		var ratio := distance * total.y / (_interval * total.x)
-		if ratio < .43 or ratio > 2.3:
+		var reliable_interval := _interval >= MIN_INTERVAL or _history.size() >= 2
+		if reliable_interval and (ratio < .43 or ratio > 2.3):
 			_history.clear()
 			_history.append(Vector2(distance, _interval))
 			return clampf(high, _period, _period + .065)
@@ -111,6 +109,6 @@ func _span(at: Vector3, target: Vector3) -> float:
 	var ideal := total.y / count + reserve
 	var adjustment := clampf((moving_time - ideal) * 2., -.2, .24)
 	var floor_time := MIN_INTERVAL
-	if alignment < .5 or low < MIN_INTERVAL:
+	if high - low > .006 or alignment < .5 or low < MIN_INTERVAL:
 		floor_time = clampf(high, MIN_INTERVAL, _period + .065)
 	return clampf(moving_time / (1. + adjustment), floor_time, minf(MAX_INTERVAL, _period + .105))

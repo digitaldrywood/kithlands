@@ -1397,6 +1397,49 @@ for (const [hero, skill] of subjects) {
       console.log("PASS", hero, "backpedal");
       continue;
     }
+    if (process.argv.includes("--switchback")) {
+      const side = process.argv.includes("--side-view");
+      if (side) {
+        await page.keyboard.press("h");
+        await page.keyboard.press("z");
+        await page.waitForTimeout(1000);
+        await profileView();
+      }
+      let packets = 0;
+      await page.route("**/step?*", async (route) => {
+        const response = await route.fetch();
+        if (++packets % 2 === 0) await page.waitForTimeout(60);
+        await route.fulfill({ response });
+      });
+      const start = await position();
+      await page.keyboard.down("q");
+      await page.waitForTimeout(580);
+      const pivot = await position();
+      await page.keyboard.up("q");
+      await page.keyboard.down("e");
+      try {
+        const begin = performance.now();
+        for (const t of [0, 120, 240, 360, 480, 600]) {
+          await page.waitForTimeout(Math.max(0, begin + t - performance.now()));
+          await page.screenshot({ path: join(dir, "turn-" + t + ".jpg") });
+        }
+      } finally {
+        await page.keyboard.up("e");
+        if (side) await page.mouse.up();
+      }
+      await page.waitForTimeout(750);
+      const end = await position();
+      assert.deepEqual(await position(), end);
+      await page.unrouteAll({ behavior: "wait" });
+      const dot =
+        (pivot[0] - start[0]) * (end[0] - pivot[0]) +
+        (pivot[1] - start[1]) * (end[1] - pivot[1]);
+      assert(dot < -0.5 && packets >= 6, "Expected opposite strafes");
+      await page.screenshot({ path: join(dir, "settled.jpg") });
+      assert.deepEqual(errors, []);
+      console.log("PASS", hero, packets, start, pivot, end);
+      continue;
+    }
     if (process.argv.includes("--brake")) {
       await page.keyboard.press("h");
       await page.keyboard.press("z");
