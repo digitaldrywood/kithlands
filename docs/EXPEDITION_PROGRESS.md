@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 20 · The first mounted step
+
+A mount used to plant its running feet after the body had moved. Starting with a turn also borrowed the new heading. Build 2bfce744 anchors each grounded foot to the previous world pose until it lifts. The extra reach ends at lift-off. The launch phase adjusts for lateral movement.
+
+The [measurements by mount and rate](proofs/expedition-launch-SwecOmNr/first-stance.csv) compare 2f9ca216 and 2bfce744. The same Godot test measures the distance between a sole’s resting world position and each sample before its first lift. It checks five speeds, five travel directions, forward acceleration and two turning starts on flat ground at 30, 60 and 120 Hz. Previously 684 of 864 cases missed the 2 mm threshold, with Nightfin reaching 431.1 mm while turning. The new peak was 0.74 mm, with all 864 cases passing. These figures describe startup on the test surface. Slopes and ongoing stride slip need separate checks.
+
+Ran scripts/field_jump_test.gd headlessly with --first-stance, --walk-only, --brake-turn, --run-landings, --walk-landings, --contacts-only and --yaw-landings. In headless Chrome, node client/e2e/expedition-mount.mjs 22360 --stride captured [the bay and rider starting and running](proofs/expedition-launch-SwecOmNr/stride.webp). The purchase, jump, dismount, save reload and remount passed. Both local servers matched the web export and development saves matched both backups.
+
 ## December 20 · Reading party health in combat
 
 Build 680677ae moves desktop party inspection away from the portraits. Hover over the tank or hold a portrait on touch to read current health, attackers, expected healing and orders. The panel uses the same placement checks as touch inspection and updates with combat.
