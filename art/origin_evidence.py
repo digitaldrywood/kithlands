@@ -1232,6 +1232,69 @@ def roads():
         bake(name + "Hearth")
 
 
+def ember_jar():
+    profile = [
+        (0, .314, "342932"),
+        (.056, .342, "ab7146"),
+        (.086, .342, "523133"),
+        (.175, .406, "76352e"),
+        (.31, .476, "ab4630"),
+        (.435, .502, "d49c56"),
+        (.46, .504, "26303c"),
+        (.584, .492, "e1ae60"),
+        (.606, .486, "a94329"),
+        (.7, .428, "82312c"),
+        (.778, .328, "572e30"),
+        (.82, .288, "30262b"),
+        (.894, .288, "b9793d"),
+        (.92, .346, "e0a25a"),
+        (.968, .346, "ffe09a"),
+        (.968, .274, "8c492c"),
+        (.916, .254, "33202a"),
+        (.802, .254, "211922"),
+    ]
+    sides = 24
+    rings = [
+        [radial(tau * i / sides) * radius + up * height for i in range(sides)]
+        for height, radius, _ in profile
+    ]
+    face("35212a", *rings[0])
+    face("6e251a", *reversed(rings[-1]))
+    for (_, _, tint), lower, upper in zip(profile, rings, rings[1:]):
+        for i in range(sides):
+            face(tint, lower[i-1], upper[i-1], upper[i], lower[i])
+    for i in range(12):
+        angle = tau * i / 12
+        normal = radial(angle)
+        across = normal.cross(up)
+        center = normal * .502 + up * .521
+        face("ffd98a", center + up * .054, center + across * .079, center - up * .054, center - across * .079)
+        gem(center + normal * .006, .022, .03, "e55b2c")
+    for sign in [-1, 1]:
+        path = [(.268, .854), (.428, .892), (.563, .879), (.606, .82), (.603, .748), (.55, .666), (.433, .62)]
+        grip = []
+        for i, (x, y) in enumerate(path):
+            a, b = path[max(0, i-1)], path[min(i+1, len(path)-1)]
+            tangent = V((sign * (b[0]-a[0]), b[1]-a[1], 0)).normalized()
+            side = V((0, 0, 1))
+            out = tangent.cross(side)
+            grip.append([
+                V((x * sign, y, 0)) + side * (.067 * cos(tau * j / 8)) + out * (.043 * sin(tau * j / 8))
+                for j in range(8)
+            ])
+        for i, (a, b) in enumerate(zip(grip, grip[1:])):
+            for j in range(8):
+                face(brass if i in (0, 5) else "512e2a", a[j-1], a[j], b[j], b[j-1])
+    post(0, .803, 0, .038, .249, "ff6524")
+    for i in range(8):
+        p = radial(tau * i / 8) * .175 + up * .862
+        box(p, (.092, .068, .122), ["352731", "702a21", "3f2728"][i % 3], tau * i / 8, .19)
+    gem((0, .92, 0), .16, .13, "ffaf35")
+    for i in range(5):
+        p = radial(tau * i / 5) * .082 + up * .984
+        box(p, (.073, .043, .078), "9a381b", tau * i / 5, -.48)
+
+
 def build():
     roads()
     post(0, 0, 0, 0.16, 0.689, oak[2])
@@ -1270,19 +1333,7 @@ def build():
         box((0.86, 0.434, z), (1.119, 0.083, 0.083), oak[1], 0, -0.28)
     bake("aldenTrace9")
 
-    for i, (y, r, h, t) in enumerate(
-        [
-            (0, 0.301, 0.38, 0.52),
-            (0.38, 0.52, 0.28, 0.42),
-            (0.66, 0.42, 0.128, 0.203),
-            (0.788, 0.203, 0.112, 0.222),
-        ]
-    ):
-        post(0, y, 0, h, r, "a64326", t)
-        band(0, y, 0, r, brass, 0.043)
-    for s in [-1, 1]:
-        band(s * 0.453, 0.637, 0, 0.171, brass, 0.031, True)
-    gem((0, 0.911, 0), 0.173, 0.342, "ff9528")
+    ember_jar()
     bake("rookTrace0")
     blooms("ef6429")
     bake("rookTrace2")
