@@ -1,8 +1,14 @@
 # Expedition production ledger
 
+## December 21 · Keeping faces clickable
+
+In 42f77962 at close zoom the quest tracker moves [below Bram’s face](proofs/expedition-clearance-q7dDNUVH/tracker.webp) when space permits. The right-click that previously timed out opens [Trade](proofs/expedition-clearance-q7dDNUVH/trade.webp) without starting a route. Clicking the moved quest title opens [the journal](proofs/expedition-clearance-q7dDNUVH/moved-journal.webp). Z restores [the wider view](proofs/expedition-clearance-q7dDNUVH/normal.webp). When there is too little space above movement or action controls, the tracker stays in its original position.
+
+Ran `node client/e2e/expedition-council.mjs 22786 alden --merchant --mounted --keyboard` and inspected the HUD and both interactions. Headless party_lesson_test.gd and field_reticle_test.gd passed, along with five client tests, build and Prettier. Checked both preview packs. The full server run started on the merchant price changes passed (mill_preview 1372.606 s). A second run includes the quest and character creation updates.
+
 ## December 21 · Greeting a mounted visitor
 
-In da4a92e5 nearby residents follow the visitor’s actual face height during a greeting and at close range. Compare Bram looking toward [Alden on foot](proofs/expedition-greeting-DtgPOPge/standing.webp) and [in the saddle](proofs/expedition-greeting-DtgPOPge/mounted.webp). Opening [Trade](proofs/expedition-greeting-DtgPOPge/trade.webp) dismounts the rider. Bram [lowers his gaze](proofs/expedition-greeting-DtgPOPge/farewell.webp). I hid the HUD with H for the face comparisons. The [tracker overlap](proofs/expedition-greeting-DtgPOPge/overlap.webp) at close zoom remains open.
+In da4a92e5 nearby residents follow the visitor’s actual face height during a greeting and at close range. Compare Bram looking toward [Alden on foot](proofs/expedition-greeting-DtgPOPge/standing.webp) and [in the saddle](proofs/expedition-greeting-DtgPOPge/mounted.webp). Opening [Trade](proofs/expedition-greeting-DtgPOPge/trade.webp) dismounts the rider. Bram [lowers his gaze](proofs/expedition-greeting-DtgPOPge/farewell.webp). I hid the HUD with H for the face comparisons. See [the original overlap](proofs/expedition-greeting-DtgPOPge/overlap.webp) and [the corrected layout](#december-21--keeping-faces-clickable).
 
 Three headless checks failed before this change. Ran field_dialogue_test.gd, field_quest_hosts_test.gd with shared data, field_civic_test.gd --glance and `node client/e2e/expedition-council.mjs 22785 alden --merchant --mounted --keyboard`. Verified a raised visitor, shorter visitor, bounded pitch during a dismount and release on departure. Checked both preview packs. Five targeted client tests, build and Prettier passed.
 
@@ -22,7 +28,7 @@ TestNettlePatrolEndpoint reproduced the missing countdown and 42 and 32 second w
 
 In 9c3ead09 click the [flax price](proofs/expedition-merchant-Um4yN29m/sources.webp) to [locate Bram](proofs/expedition-merchant-Um4yN29m/flax-merchant.webp). Press K after closing the map to [recover the recipe](proofs/expedition-merchant-Um4yN29m/back-from-market.webp), or walk over and open trade to select the quoted item. The server uses the same prices as the reachable shop. Starter workshops retain their local quotes.
 
-Ran `node client/e2e/expedition-gather.mjs 22780 --craft` in headless Chrome. Inspected desktop and [portrait](proofs/expedition-merchant-Um4yN29m/supplies-portrait.webp). The party stayed put with gold unchanged, then grew flax and equipped River bindings. TestServiceRoutes checks prices against actual stock, disconnected islands and starter shops. Headless field_bag_navigation_test.gd and field_trade_test.gd, five client tests, build and Prettier passed. Checked compressed and raw packs on 22114. The full Go suite is running.
+Ran `node client/e2e/expedition-gather.mjs 22780 --craft` in headless Chrome. Inspected desktop and [portrait](proofs/expedition-merchant-Um4yN29m/supplies-portrait.webp). The party stayed put with gold unchanged, then grew flax and equipped River bindings. TestServiceRoutes checks prices against actual stock, disconnected islands and starter shops. Headless field_bag_navigation_test.gd and field_trade_test.gd, five client tests, build and Prettier passed. Checked compressed and raw packs on 22114. The full Go suite passed.
 
 ## December 21 · Back to the recipe
 
