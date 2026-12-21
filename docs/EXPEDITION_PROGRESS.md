@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Pectoral fin movement
+
+In c140fb73 the [pennantfish](proofs/expedition-fins-lmaEi0LR/fish.webp) rotate their paired fins around the gill plate. Compare [seven points in the stroke](proofs/expedition-fins-lmaEi0LR/stroke.webp), original above and revised below. The WebGL check in `node client/e2e/expedition-shoal.mjs` samples 201 angles for attachment drift, edge lengths, mirrored movement and normal rotation before body flex. Lateral reach ranged from 0.133 to 0.189 model units. The playable pack grew by 400 bytes before compression.
+
+Inspected [both regions](proofs/expedition-fins-lmaEi0LR/arrivals.webp) using `FIELD_SHOAL=1 node client/e2e/expedition-benchmark.mjs 22827`. That route follows a different school. For the close-ups, ran `FIELD_LENS_PASS=1 node client/e2e/expedition-benchmark.mjs PORT` on 22834 and 22833 with a temporary single mesh, fixed orbit and seven beat angles above the plaza. The first two camera setups missed the specimen and were discarded. The isolated view disables avoidance. `--compare-lens` matched all 11 camera poses. Five client tests, the client build and Prettier passed. Native Metal review is pending.
+
 ## December 21 · Directions to discovered stops
 
 On f9d0b152, open M at Alden’s tower, choose Nearby map and select [Return to camp](proofs/expedition-landmark-KBXTENsR/camp-focus.webp). The map expands to the region, with camp highlighted in teal 59 m west. Switch to [Ferryman Ivo](proofs/expedition-landmark-KBXTENsR/trainer-focus.webp) for 54 m west. Select him again to clear. The quest to return to Kit stays gold. Inspected both Chrome views. `node client/e2e/expedition-turn.mjs 22825 --keepsake --camp-map` checked the quest, empty path, unchanged coordinates and restored map. `godot --headless --path godot --script "$PWD/scripts/atlas_test.gd" --quit-after 150`, five client tests, `npm run build` and `npx prettier --check e2e/expedition-turn.mjs` passed. Native rendering remains unverified for this change.
