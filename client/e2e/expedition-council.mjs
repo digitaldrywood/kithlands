@@ -233,8 +233,20 @@ async function run() {
     await shot("loose-end");
     const payment = frame((f) => f.council?.errand?.status === "done");
     await press("1");
-    assert.equal((await payment).gold, 37);
+    const receipt = await payment;
+    assert.equal(receipt.gold, 37);
+    const elin = sites.find((s) => s.id === "warden");
+    const leader = receipt.party[receipt.leader];
+    const meters = Math.ceil(Math.hypot(elin.x - leader.x, elin.z - leader.z));
+    assert(receipt.council.errand.work.includes(`Warden Elin · ${meters} m `));
+    assert.equal(receipt.council.question, "");
     await shot("paid");
+    const tracking = frame((f) => !f.council && f.pinned === "letter");
+    await press("1");
+    const tracked = await tracking;
+    assert.equal(tracked.gold, receipt.gold);
+    assert.equal(tracked.quests.find((q) => q.id === "letter").offer, true);
+    await shot("lead");
     assert.deepEqual(errors, []);
     return;
   }

@@ -373,22 +373,25 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))
+	var lead: bool = data.status == "done" and data.get("work", "") != "" and card.get("replies") is Array and card.replies.size() == 1 and (card.replies[0].id.begins_with("track:") or card.replies[0].id.begins_with("topic:"))
 	var story: String = data.get("next_story", "")
 	if story:
 		y = _section("Next story", y)
 		y = _write(story, y, 18, INK) + 6
 	else:
 		if not branching:
-			y = _section("Objectives", y)
+			if lead and card.question and card.question != card.clue:
+				y = _write(card.question, y, 17, RUST) + 10
+			y = _section("Next lead" if lead else "Objectives", y)
 			if not data.get("choices"):
 				column_heading = writing.get_child(-1)
 				column_top = rules.back()
 				column_start = y
-		if not branching and data.get("goal", 0) > 0:
+		if not branching and not lead and data.get("goal", 0) > 0:
 			_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 122, 96)
 			if column_heading:
 				progress_label = writing.get_child(-1)
-		if not branching and card.question:
+		if not branching and not lead and card.question:
 			var review: bool = card.get("replies") is Array and not card.replies.is_empty() and card.replies[0].id.contains(":review:")
 			if review:
 				y = _write("Also needed for another quest", y, 18, RUST) + 4
@@ -399,7 +402,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 			y = _write(data.steps[i], y, 17, Color("31553d") if done else INK, MARGIN + 30, BODY - 30) + 4
 		for detail in ["work", "cargo"]:
 			if data.get(detail):
-				y = _write(data[detail], y + 4, 17, RUST) + 4
+				y = _write(data[detail], y + 4, 17, INK if lead else RUST) + 4
 	y = _section("Rewards collected" if data.status == "done" else "Rewards", y + 8)
 	prize_y = y
 	if data.get("choices"):

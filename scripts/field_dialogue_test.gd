@@ -62,8 +62,32 @@ func press(code: Key) -> void:
 	panel._input(event)
 
 
+func check_lead_sheet() -> void:
+	var receipt := {
+		"name":"Miner Linn", "quest":"A sharper edge", "clue":"The cable is loose.",
+		"question":"The cart rolls free.", "replies":[{"id":"track:letter","label":"Track lead"}],
+		"errand":{"status":"done","count":1,"goal":1,"gold":30,"xp":20,"work":"Level 1 · A bell beneath the river\nSpeak to Warden Elin · 28 m east"}
+	}
+	var sheet := panel.sheet
+	sheet.present(receipt, null, false)
+	for view in [Vector2(1280, 720), Vector2(820, 1180), Vector2(1087, 843)]:
+		sheet.layout(view, true)
+		check(sheet.column_heading.text == "Next lead" and not sheet.progress_label, "lead shows old progress")
+		check(sheet.accept.text == "Track lead" and sheet.accept.visible, "missing lead action")
+		check(sheet.position.y >= 0. and sheet.position.y + sheet.height * sheet.scale.y <= view.y + 1., "lead taller than view")
+	receipt.topics = [{"id":"letter","name":"A bell beneath the river","status":"offer","level":1}]
+	sheet.present(receipt, null, false)
+	check(sheet.follow_up == "letter" and sheet.accept.text == "Ask about it", "local offer should open dialogue")
+	receipt.replies.clear()
+	receipt.errand.work = ""
+	sheet.present(receipt, null, false)
+	check(sheet.column_heading.text == "Objectives" and sheet.progress_label != null and not sheet.accept.visible, "regular receipt inherited lead")
+	sheet.hide()
+
+
 func _run() -> void:
 	root.add_child(panel)
+	check_lead_sheet()
 	panel.ordered.connect(func(id): actions.append(id))
 	var card := {
 		"dismiss":"pledge:kest:decline", "hero_id":"kest", "name":"Scout Yara", "place":"The High Pines",

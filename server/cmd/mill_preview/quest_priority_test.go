@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -679,6 +681,35 @@ func TestSmithRepairDirections(t *testing.T) {
 	}) {
 		t.Fatal("journal and dialogue disagree")
 	}
+}
+
+func TestLeadDirections(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("shaft").point)
+	f.meeting.host = "shaft"
+	for _, q := range f.questBook {
+		if q.ID != "letter" {
+			continue
+		}
+		host := f.place(q.NPC)
+		bearing := fmt.Sprintf("%.0f m %s", math.Ceil(f.anchor().dist(host.point)), compassDirection(f.anchor(), host.point))
+		for _, status := range []string{"offer", "ready"} {
+			line := f.leadDirections(q, status)
+			if !strings.Contains(line, host.Name) || !strings.Contains(line, bearing) {
+				t.Fatal(status, line)
+			}
+		}
+		f.questItem("accepted:"+q.ID, 1)
+		if line := f.leadDirections(q, "active"); strings.Contains(line, bearing) || !strings.Contains(line, f.questDirections(q).Objective) {
+			t.Fatal("directed back to host before work was done", line)
+		}
+		f.warp(host.point)
+		if line := f.leadDirections(q, "ready"); strings.Contains(line, " m ") {
+			t.Fatal("unneeded travel directions", line)
+		}
+		return
+	}
+	t.Fatal("missing letter")
 }
 
 func TestSmithStoryThreads(t *testing.T) {

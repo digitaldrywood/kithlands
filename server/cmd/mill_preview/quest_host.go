@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 )
@@ -638,6 +639,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 		if q.ID == id && q.Coda != "" {
 			c.Clue = q.Coda
+			if q.Finding != "" && c.Question == q.Finding {
+				c.Question = ""
+			}
 			if q.Companion != "" {
 				c.Clue = f.hero(q.Companion).Name + " • " + q.Coda
 			}
@@ -678,11 +682,8 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			host := f.place(next.NPC)
 			a := answer{ID: "track:" + next.ID, Label: next.Name, Preview: fmt.Sprintf("Lv %d · %s", next.Level, host.Name)}
 			if len(leads) == 1 {
-				details.Work = fmt.Sprintf("Level %d · Ask %s about “%s”.", next.Level, host.Name, next.Name)
-				if hint := f.questAdvice(next); hint != "" {
-					details.Work += "\n" + hint
-				}
-				a.Label = "Track next quest"
+				details.Work = f.leadDirections(next, "offer")
+				a.Label = "Track lead"
 			} else if road, warn := f.guardedApproach(host); warn {
 				a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, f.rules.Foes[road.guard.Kind].Name)
 			}
@@ -734,19 +735,57 @@ func (f *fieldSession) storyThread(threads []questThread) (*questDef, string) {
 	return nil, ""
 }
 
+func (f *fieldSession) leadDirections(q questDef, status string) string {
+	host := f.place(q.NPC)
+	title := fmt.Sprintf("Level %d · %s", q.Level, q.Name)
+	if status == "active" {
+		text := title + "\n" + f.questDirections(q).Objective
+		if hint := f.questAdvice(q); hint != "" {
+			text += "\n" + hint
+		}
+		return text
+	}
+	action := "Speak to "
+	if status == "ready" {
+		action = "Return to "
+	}
+	if host.ID == f.meeting.host {
+		action = "Here with "
+	}
+	text := title + "\n" + action + host.Name
+	if host.ID != "" && !f.near(host) {
+		var route journalEntry
+		f.routeToWildSite(&route, host)
+		if stop, ok := strings.CutPrefix(route.Action, "use:"); ok {
+			host = f.place(stop)
+			text += "\nVia " + host.Name
+		}
+		if host.ID != "" && !f.near(host) {
+			from := f.anchor()
+			text += fmt.Sprintf(" · %.0f m %s", math.Ceil(from.dist(host.point)), compassDirection(from, host.point))
+		}
+	}
+	if status == "offer" {
+		if hint := f.questAdvice(q); hint != "" {
+			text += "\n" + hint
+		}
+	}
+	return text
+}
+
 func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, threads []questThread) {
 	next, line := f.storyThread(threads)
 	if next == nil {
 		return
 	}
 	c.Clue += " " + line
-	details.Work = fmt.Sprintf("Level %d · %s · %s", next.Level, next.Name, f.place(next.NPC).Name)
-	reply := answer{ID: "track:" + next.ID, Label: "Track quest"}
+	status := f.hostStatus(*next)
+	details.Work = f.leadDirections(*next, status)
+	reply := answer{ID: "track:" + next.ID, Label: "Track lead"}
 	local := next.NPC == f.meeting.host
 	if local {
 		reply = answer{ID: "topic:" + next.ID, Label: "Ask about it"}
 	}
-	status := f.hostStatus(*next)
 	switch status {
 	case "ready":
 		if local {
@@ -759,11 +798,6 @@ func (f *fieldSession) offerStoryThread(c *councilCard, details *errandDetails, 
 			reply.Label = "Review progress"
 		} else {
 			reply.Label = "Track progress"
-		}
-	}
-	if !local && status != "ready" {
-		if hint := f.questAdvice(*next); hint != "" {
-			details.Work += "\n" + hint
 		}
 	}
 	c.Replies = append(c.Replies, reply)
