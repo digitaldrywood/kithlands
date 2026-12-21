@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Reloading the first quest on Mac
+
+Built the 153 MB Apple silicon application from the changes in 581ed9e5 with `FIELD_PORT=22806 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. Verified its local ad hoc signature with `codesign --verify --deep --strict client/tmp/expedition-22806/Kithlands.app`. Both executables are arm64. All 206 bundled JSON files matched the working tree byte for byte.
+
+Ran `client/tmp/expedition-22806/Kithlands.app/Contents/MacOS/Kithlands --headless` and repeated with one `--origin=<hero>` argument for each of alden, rook, mira, brin, kest, fenn, vara, oren and sol. All ten isolated launches created a level one hero, walked to the opening site, pressed F and Enter, shut down and loaded the temporary save in Go. Each save had the expected founder, a solo party in the same homeland, chapter one and the opening acceptance mark. A duplicate origin argument and an unknown hero both failed as expected. The launcher removed the temporary profiles. The app does not have a distribution signature or notarization.
+
+The earlier `make test` completed successfully on the resident reminder changes. The two later queued runs skipped stale inputs. A fresh run covering the journal links, vent preview and Mac launcher is in progress. Godot’s installed headless display driver offers only the dummy renderer. This verifies the packaged game flow and persistence. Native Metal appearance, performance and audio remain unchecked for this build.
+
 ## December 21 · Seeing the second blast
 
 In b0be3722, a dashed amber line marks Cooling crust around the newt during the first cast. Compare the [previous windup](proofs/expedition-second-blast-CHBSgzxx/before.webp) with [the same fight showing both areas](proofs/expedition-second-blast-CHBSgzxx/after.webp). The solid ring takes priority where the two overlap. The server sends the same pending radius it uses for party dodges. The second outline disappears when interrupted or when the pulse becomes the current attack.
