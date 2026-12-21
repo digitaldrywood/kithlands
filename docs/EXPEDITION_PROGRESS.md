@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Finding a seller
+
+In 9c3ead09 click the [flax price](proofs/expedition-merchant-Um4yN29m/sources.webp) to [locate Bram](proofs/expedition-merchant-Um4yN29m/flax-merchant.webp). Press K after closing the map to [recover the recipe](proofs/expedition-merchant-Um4yN29m/back-from-market.webp), or walk over and open trade to select the quoted item. The server uses the same prices as the reachable shop. Starter workshops retain their local quotes.
+
+Ran `node client/e2e/expedition-gather.mjs 22780 --craft` in headless Chrome. Inspected desktop and [portrait](proofs/expedition-merchant-Um4yN29m/supplies-portrait.webp). The party stayed put with gold unchanged, then grew flax and equipped River bindings. TestServiceRoutes checks prices against actual stock, disconnected islands and starter shops. Headless field_bag_navigation_test.gd and field_trade_test.gd, five client tests, build and Prettier passed. Checked compressed and raw packs on 22114. The full Go suite is running.
+
 ## December 21 · Back to the recipe
 
 In 40a10684 follow a Garden link and choose [Back to recipe](proofs/expedition-garden-kHQzkduN/seed.webp) or press K to restore [the original recipe](proofs/expedition-garden-kHQzkduN/back-from-seed.webp), its search and earlier links. Opening another menu clears the return.
