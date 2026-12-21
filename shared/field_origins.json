@@ -41,7 +41,7 @@
     "id": "rook",
     "opening": {"speaker":"Ember jar","request":"One coal rattles in the jar. A cinderling scampers off on hot feet, a second coal wedged under its chin. Get it back before the mother tree’s roots freeze."},
     "jump": {"style": "rook", "height": 0.71, "duration": 0.68},
-    "habitat": {"model": "kiln_newt", "motion": "vent", "warning": "The second blast hits around the newt.", "recovery": 0.85, "clear": "First ring clear. Keep away from the newt.", "pulse": {"name": "Cooling crust", "warning": "Back away from the newt to stun it.", "radius": 2.05, "windup": 1.65},
+    "habitat": {"model": "kiln_newt", "motion": "vent", "warning": "Next blast surrounds the newt.", "recovery": 0.85, "clear": "Clear of both blasts. Hold here.", "pulse": {"name": "Cooling crust", "approach": "First ring clear. Back away from the newt.", "warning": "If everyone dodges, the newt is stunned.", "radius": 2.05, "windup": 1.65},
       "encounters": [
         {"step": 1, "variant": "hatchling", "name": "Cinderling", "cast": "Ash puff", "radius": 1.65, "windup": 2.05, "reach": 3.6},
         {"step": 3, "variant": "hunter", "name": "Bellows Newt", "cast": "Coal spit", "radius": 2.05, "windup": 1.8, "reach": 4.25},
@@ -54,7 +54,7 @@
     "hall": {"name": "Coal Shrine", "x": 0, "z": -1, "host_offset": -0.67},
     "name": "Ashfall Orchard",
     "intro": "Three coals kept the mother tree alive through winter. This morning her roots were cold. A trail of little ash prints led from the grate to my empty hearth.",
-    "steps": [["treasure", "Find the ember jar", "Each breath fans the stolen coal. When the ash flashes, I need to step clear of the cinderling’s back."], ["slime", "Defeat Cinderling", "The second coal rolls free. Apple smoke leads me to the last bloom."], ["flower", "Light every petal on the bloom", "Three embers. A bellows newt has curled its tail around the brazier."], ["goblin", "Defeat the Bellows Newt", "The brazier is clear. One little ash print stays on the copper."], ["altar", "Divide sap for the mother tree", "A green leaf unfolds. Seta kneels beside a child’s pot of ash. Something in it beats like a heart."]],
+    "steps": [["treasure", "Find the ember jar", "Each breath fans the stolen coal. Ash gathers under my feet first. I need to leave that ring and stay clear of the blast around the cinderling."], ["slime", "Defeat Cinderling", "The second coal rolls free. Apple smoke leads me to the last bloom."], ["flower", "Light every petal on the bloom", "Three embers. A bellows newt has curled its tail around the brazier."], ["goblin", "Defeat the Bellows Newt", "The brazier is clear. One little ash print stays on the copper."], ["altar", "Divide sap for the mother tree", "A green leaf unfolds. Seta kneels beside a child’s pot of ash. Something in it beats like a heart."]],
     "points": [{"x": -25, "z": -23}, {"x": -25, "z": 0}, {"x": 0, "z": 0}, {"x": 25, "z": 0}, {"x": 25, "z": 23}, {"x": 0, "z": -23}],
     "roads": [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5]],
     "resident": "Coalkin Ash",

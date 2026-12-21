@@ -315,6 +315,36 @@ func TestHabitatWarningReentry(t *testing.T) {
 	}
 }
 
+func TestHabitatPulseApproach(t *testing.T) {
+	f, i := nativeTrial(t, "rook")
+	e := &f.Foes[i]
+	h := f.story("rook").Habitat
+	mark := f.anchor()
+	for _, step := range []struct {
+		pos     point
+		warning string
+		clear   bool
+	}{
+		{mark, h.Warning, false},
+		{e.point, h.Pulse.Approach, true},
+		{e.add(point{Z: h.Pulse.Radius + .1}), h.Clear, true},
+		{e.add(point{Z: h.Pulse.Radius - .1}), h.Pulse.Approach, true},
+		{mark, h.Warning, false},
+	} {
+		f.Members[0] = step.pos
+		view := f.frame(false)
+		if got := view.Enemies[i]; got.CastWarning != step.warning || got.PulseRisk != (step.warning == h.Pulse.Approach) || got.OpeningClear != step.clear || (view.Party[0].Impact == 0) != step.clear {
+			t.Fatal(step.pos, got.CastWarning, step.warning, view.Party[0].Impact)
+		}
+	}
+	f.Members[0] = e.point
+	f.advanceFoe(i, e.Remaining)
+	view := f.frame(false)
+	if view.Enemies[i].CastWarning != h.Pulse.Warning || view.Enemies[i].PulseRisk || view.Party[0].Impact <= 0 {
+		t.Fatal("pulse did not replace the advance warning")
+	}
+}
+
 func TestHabitatWarningFrame(t *testing.T) {
 	for _, id := range []string{"fenn", "rook"} {
 		f, i := nativeTrial(t, id)

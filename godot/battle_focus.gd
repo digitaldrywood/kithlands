@@ -629,7 +629,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 				var divider := row.position + Vector2(0., 4.)
 				hud.canvas.draw_line(divider, divider + Vector2(row.size.x, 0.), hud.BRASS)
 				row.position.y += 8.
-		if (clear and i < action_rows) or (other and i == lines.size() - 1):
+		if (clear and not hud.foe.get("pulse_risk") and i < action_rows) or (other and i == lines.size() - 1):
 			color = Color("8aebec")
 		hud._text(row, lines[i], 16, color)
 		row.position.y += 21

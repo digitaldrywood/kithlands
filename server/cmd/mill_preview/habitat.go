@@ -8,8 +8,8 @@ type storyHabitat struct {
 	Model, Motion, Warning, Clear string
 	Recovery, Travel              float64
 	Pulse                         struct {
-		Name, Warning  string
-		Radius, Windup float64
+		Name, Warning, Approach string
+		Radius, Windup          float64
 	}
 	Encounters []nativeEncounter
 }
@@ -39,7 +39,7 @@ func (f *fieldSession) installHabitat(d storyDef) error {
 			return fmt.Errorf("missing surge duration: %s", d.ID)
 		}
 	case "vent":
-		if h.Clear == "" || h.Pulse.Warning == "" || h.Pulse.Name == "" || h.Pulse.Windup <= 0 || h.Pulse.Radius <= 0 {
+		if h.Clear == "" || h.Pulse.Approach == "" || h.Pulse.Warning == "" || h.Pulse.Name == "" || h.Pulse.Windup <= 0 || h.Pulse.Radius <= 0 {
 			return fmt.Errorf("missing thermal pulse: %s", d.ID)
 		}
 	default:
@@ -109,10 +109,11 @@ func (f *fieldSession) approachMark(e *foeState, travel, dt float64) {
 	}
 }
 
-func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool) {
+func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool, bool) {
 	if e.Returning || f.Contract.owns(e.ID) {
-		return "", 0, false
+		return "", 0, false, false
 	}
+	var vent *storyHabitat
 	clear := f.rules.Origin.Clear
 	var travel float64
 	warning := ""
@@ -122,6 +123,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool
 			warning = h.Warning
 			if h.Motion == "vent" {
 				clear = h.Clear
+				vent = h
 			}
 		} else if h.Motion == "vent" && e.Cast == h.Pulse.Name {
 			warning = h.Pulse.Warning
@@ -130,9 +132,12 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool
 		warning, travel = s.Warning, s.Travel
 	}
 	if warning != "" && f.Progress.Size == 1 && f.Progress.HP[0] > 0 && !f.insideImpact(0, point{e.AOEX, e.AOEZ}, e.Radius) {
-		return clear, travel, true
+		if vent != nil && f.insideImpact(0, e.point, vent.Pulse.Radius) {
+			return vent.Pulse.Approach, travel, true, true
+		}
+		return clear, travel, true, false
 	}
-	return warning, travel, false
+	return warning, travel, false, false
 }
 
 func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string, caught int) {

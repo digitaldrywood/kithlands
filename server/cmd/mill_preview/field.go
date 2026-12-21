@@ -969,7 +969,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					e.WindupCue = "vent_pulse"
 				}
 			}
-			e.CastWarning, e.OpenerTravel, e.OpeningClear = f.openingWarning(i, &e)
+			e.CastWarning, e.OpenerTravel, e.OpeningClear, e.PulseRisk = f.openingWarning(i, &e)
 			if trap := f.world.Patrols[i].Trap; trap != nil {
 				switch e.Cast {
 				case trap.Opener.Name:
