@@ -225,6 +225,39 @@ async function exerciseMount() {
     first.mount.at_vendor && !first.mount.owned && !first.mount.buy_blocked,
   );
   assert(first.gold >= cost);
+  if (process.argv.includes("--switch-jump")) {
+    assert.equal(first.leader, 0);
+    assert.equal(first.party.length, 3);
+    await page.keyboard.press("z");
+    await shot("ready", 900);
+    let release;
+    const pending = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/step?*", async (route) => {
+      if (route.request().postDataJSON().leader === 1) await pending;
+      await route.continue();
+    });
+    const sent = page.waitForRequest(
+      (r) => r.url().includes("/step?") && r.postDataJSON().leader === 1,
+    );
+    await page.keyboard.press("F2");
+    await sent;
+    try {
+      await page.keyboard.press("Space");
+      await shot("waiting", 320);
+    } finally {
+      release();
+    }
+    const leader = await frame((s) => s.leader === 1);
+    assert.equal(leader.party[1].hero_id, first.party[1].hero_id);
+    await shot("takeoff", 175);
+    await shot("flight", 120);
+    await shot("landed", 940);
+    assert.deepEqual(errors, []);
+    console.log("PASS delayed switch to", leader.party[1].hero_id);
+    return;
+  }
   await shot("vendor");
   assert.deepEqual(downloads, []);
   const model = "mount_" + first.mount.model;

@@ -54,8 +54,28 @@ func _run() -> void:
 	game.orbit = align
 	await create_timer(.3).timeout
 	_check(hero.rig.visible and hero.shadow.visible and not ally.rig.visible, "Blocked pedestrian")
+	var space := InputEventKey.new()
+	space.pressed = true
+	space.keycode = KEY_SPACE
 	game._select_member(next)
+	game._unhandled_input(space)
+	game.link.intent.leader = game.state.party.size()
+	while game.hud.incoming_hero:
+		await process_frame
+	_check(int(game.state.leader) == slot and not hero.jumping and not ally.jumping, "Rejected handoff started a jump")
+	game._select_member(next)
+	game._unhandled_input(space)
+	game._select_member(slot)
+	while game.hud.incoming_hero:
+		await process_frame
+	_check(not hero.jumping and not ally.jumping, "Cancelled handoff transferred Space")
+	game._select_member(next)
+	game._unhandled_input(space)
+	_check(not hero.jumping and not ally.jumping, "Jump preceded confirmation of the new leader")
 	while int(game.state.leader) != next:
+		await process_frame
+	_check(ally.jumping and not hero.jumping, "Space did not follow the selected hero")
+	while hero.jumping or ally.jumping:
 		await process_frame
 	await create_timer(.3).timeout
 	_check(ally.rig.visible and ally.shadow.visible, "New leader remained hidden")

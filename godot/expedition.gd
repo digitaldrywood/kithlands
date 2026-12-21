@@ -65,6 +65,7 @@ var _pinch_span := 0.
 var _pinch_lens := 1.
 var running_with_mouse := false
 var auto_run := false
+var _jump_after_switch := ""
 var looking := false
 var travel_bearing := INF
 var dueling := Vector3.ZERO
@@ -287,6 +288,7 @@ func _ready() -> void:
 	link.snapshot.connect(receive)
 	link.disconnected.connect(func():
 		trial.expect("")
+		_jump_after_switch = ""
 		hud.incoming_hero = ""
 		notice.text = "Reconnecting to the expedition…"
 	)
@@ -464,6 +466,8 @@ func _select_member(slot: int) -> void:
 		return
 	if slot != int(state.leader):
 		_stop_handoff_run()
+	if _jump_after_switch != state.party[slot].hero_id:
+		_jump_after_switch = ""
 	hud.incoming_hero = state.party[slot].hero_id
 	link.intent.leader = slot
 	if link.intent.get("order", {}).get("mode") == "party_profiles":
@@ -576,6 +580,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_MOUSE_EXIT and view_button != MOUSE_BUTTON_NONE and orbit_finger < 0 and not _touch_drag:
 		_end_look()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_jump_after_switch = ""
 		auto_run = false
 		_end_look()
 		travel_bearing = INF
@@ -810,13 +815,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			stable.toggle()
 			return
 		if event.keycode == KEY_SPACE and _field_open() and not spoils.visible and not tactics.pending:
-			var leader: Dictionary = state.party[int(state.leader)]
-			var actor = actors.get(leader.id)
-			var profile: Dictionary = world.get("jumps", {}).get(leader.hero_id, {})
-			if actor and not link.changing_mount() and not stable.landing_actor and actor.jump(profile, shelf.settings.values.motion > 0):
-				actor.bones.leap.contact.connect(_jump_contact.bind(actor, leader.hero_id))
-				if actor.mount:
-					actor.bones.leap.hoof_landed.connect(_mounted_landing.bind(actor))
+			if hud.incoming_hero:
+				_jump_after_switch = hud.incoming_hero
+				get_viewport().set_input_as_handled()
+			elif _jump_leader():
 				get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_ESCAPE and auto_run:
@@ -1341,7 +1343,10 @@ func receive(data: Dictionary) -> void:
 	notice.text = ""
 	# A response may precede the queued switch. Only clear the preview once
 	# the latest request has actually left the single-flight queue.
+	var jumper := ""
 	if not link.intent.has("leader"):
+		jumper = _jump_after_switch
+		_jump_after_switch = ""
 		hud.incoming_hero = ""
 	bag.equipment.stylist.catalog(data)
 	if data.get("creating", false):
@@ -1620,6 +1625,8 @@ func receive(data: Dictionary) -> void:
 	draw_route(hero, data.path)
 	for hit in Feedback.flights(data.events, actors):
 		play_event(hit)
+	if jumper and jumper == data.party[int(data.leader)].hero_id and _field_open() and not spoils.visible and not tactics.pending:
+		_jump_leader()
 	if arriving:
 		link.reveal()
 
@@ -1643,6 +1650,20 @@ func _mounted_landing(fore: bool, at: Vector3, actor: Node3D) -> void:
 	if actors.get(state.party[int(state.leader)].id) == actor:
 		_trail(at, 1.48 if fore else .94)
 	feedback.mounted_touchdown(fore, here, climate.active, actor._mount_model, reduced)
+
+
+func _jump_leader() -> bool:
+	var leader: Dictionary = state.party[int(state.leader)]
+	var actor = actors.get(leader.id)
+	if not actor or link.changing_mount() or stable.landing_actor:
+		return false
+	var profile: Dictionary = world.get("jumps", {}).get(leader.hero_id, {})
+	if not actor.jump(profile, shelf.settings.values.motion > 0):
+		return false
+	actor.bones.leap.contact.connect(_jump_contact.bind(actor, leader.hero_id))
+	if actor.mount:
+		actor.bones.leap.hoof_landed.connect(_mounted_landing.bind(actor))
+	return true
 
 
 func _jump_contact(landing: bool, actor: Node3D, origin: String) -> void:
