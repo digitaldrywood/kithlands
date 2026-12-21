@@ -185,17 +185,24 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   },
   stdio: "inherit",
 });
-const groupChain = process.argv.includes("--group-chain");
+const rescue = process.argv.includes("--rescue");
+const groupChain = rescue || process.argv.includes("--group-chain");
 if (groupChain) {
-  assert(chain && process.argv.includes("--break-chain"));
+  assert(chain && (rescue || process.argv.includes("--break-chain")));
   const state = JSON.parse(readFileSync(save, "utf8"));
-  state.Progress.HP[1] = 64;
-  for (const id of ["rook", "mira"]) {
+  state.Progress.HP[1] = rescue ? 60 : 64;
+  if (rescue) {
+    state.Progress.HP[0] = 89;
+    state.Leader = 2;
+    state.Members[2].z += 6;
+  }
+  for (const id of ["rook", rescue ? "alden" : "mira"]) {
     state.Profiles[id].boss.evade = false;
     state.Profiles[id].boss.moves = [];
   }
   for (const foe of state.Foes)
-    if (["lock_captain", "lock_scribe"].includes(foe.id)) foe.radius = 9;
+    if (["lock_captain", "lock_scribe"].includes(foe.id))
+      foe.radius = rescue ? 4.5 : 9;
   writeFileSync(save, JSON.stringify(state));
 }
 const marker = process.argv.includes("--target-marker");
@@ -572,6 +579,16 @@ try {
       const hero = f.party[0];
       if (groupChain) {
         entry.exposed = f.incoming?.exposed_slots;
+        if (rescue) {
+          const { active, reason, label, channel } = f.party[2].tactic;
+          entry.mira = {
+            active,
+            reason,
+            label,
+            channel,
+            switch: f.party[2].tactic.switch,
+          };
+        }
         entry.totals = f.party.map((m) =>
           m.chain_lethal ? m.impact_total : 0,
         );
@@ -778,7 +795,7 @@ try {
     !detour &&
     !reckoning
   )
-    await waitFor((f) => f.active === "boss" && f.leader === 0);
+    await waitFor((f) => f.active === "boss" && f.leader === (rescue ? 2 : 0));
   const useSkill = async (key) => {
     if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
     else await page.keyboard.press(key);
@@ -923,6 +940,49 @@ try {
     assert.equal(commands[0].leader, 1);
     assert.deepEqual(errors, []);
     console.log("PASS · Fresh click required after a fall or revival");
+  } else if (rescue) {
+    const opening = await waitFor((f) => f.totals?.[1] > 0);
+    assert.equal(opening.leader, 2);
+    assert.equal(opening.mira.reason, "Direct control");
+    assert.equal(opening.exposed, 3);
+    assert.deepEqual(opening.totals, [0, 76, 0]);
+    await waitFor(() => recipes.frames >= 4);
+    await page.waitForTimeout(300);
+    await shot("rescue");
+    assert.equal(trace.at(-1).exposed, 3);
+    if (tall) await page.touchscreen.tap(60, 130);
+    else await page.keyboard.press("F2");
+    const switched = await waitFor((f) => f.leader === 1);
+    assert.equal(switched.mira.switch, "auto");
+    assert.equal(switched.mira.active, "boss");
+    assert.equal(switched.walk, 0);
+    await waitFor(
+      (f) => f.leader === 1 && f.mira.channel?.cast === "Springwell",
+    );
+    await page.waitForTimeout(250);
+    await shot("transferred");
+    const healed = await waitFor((f) => f.hp[1] !== opening.hp[1]);
+    assert.equal(healed.leader, 1);
+    assert(
+      healed.hits.some(
+        ([actor, kind, target, amount]) =>
+          actor === "2" && kind === "mend" && target === "1" && amount < 0,
+      ),
+    );
+    assert(healed.hp[1] >= opening.totals[1] + 1);
+    assert.deepEqual(healed.totals, [0, 0, 0]);
+    await shot("rescued");
+    const survived = await waitFor((f) =>
+      f.hits.some(
+        ([actor, , target, amount]) =>
+          actor === opening.focus && target === "1" && amount > 0,
+      ),
+    );
+    assert.equal(survived.leader, 1);
+    assert(survived.hp[1] > 0);
+    await shot("survived");
+    assert.deepEqual(errors, []);
+    console.log("PASS rescue", switched.mira.label);
   } else if (chain) {
     const opening = await waitFor((f) => f.chain?.fatal);
     assert.equal(opening.chain.total, opening.chain.hp);

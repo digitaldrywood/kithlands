@@ -92,7 +92,10 @@ func _run() -> void:
 	hud.info.party[1].merge({"chain_lethal": true, "impact_total": 81, "impact": .9})
 	hud.info.incoming.exposed = "Rook, Mira (Healer)"
 	hud.info.incoming.exposed_slots = 6
-	assert(FOCUS.impact_prompt(hud).ends_with("F2 to take control"))
+	assert(FOCUS.impact_prompt(hud).ends_with("F2 to control Rook"))
+	hud.touch = true
+	assert(FOCUS.impact_prompt(hud).ends_with("Tap Rook’s portrait"))
+	hud.touch = false
 	hud.info.party[1].impact = 1.4
 	assert(FOCUS.impact_prompt(hud).ends_with("F3 to take control"))
 	hud.info.party[1].chain_lethal = false

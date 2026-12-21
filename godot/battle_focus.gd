@@ -456,6 +456,14 @@ static func _escape_prompt(info: Dictionary, danger: Dictionary) -> String:
 	return "Move out  ·  %.1f m to edge" % (ceilf(gap * 10.) / 10.)
 
 
+static func _unique_name(party: Array, slot: int) -> String:
+	var name: String = party[slot].name
+	for i in party.size():
+		if i != slot and name.nocasecmp_to(party[i].name) == 0:
+			return ""
+	return name
+
+
 static func lethal_combo(hud, compact := false) -> String:
 	var danger := incoming_cast(hud)
 	if not danger:
@@ -473,11 +481,9 @@ static func lethal_combo(hud, compact := false) -> String:
 			continue
 		if (slots & (slots - 1)) == 0:
 			return "Lethal combo  ·  %d damage" % int(member.impact_total)
-		var label: String = member.name
-		for j in party.size():
-			if compact or (i != j and label.nocasecmp_to(party[j].name) == 0):
-				label = ("#%d" if hud.touch else "F%d") % (i + 1)
-				break
+		var label := "" if compact else _unique_name(party, i)
+		if label.is_empty():
+			label = ("#%d" if hud.touch else "F%d") % (i + 1)
 		totals.append("%s −%d" % [label, member.impact_total])
 	return "" if totals.is_empty() else "Lethal  ·  " + "   ".join(totals)
 
@@ -513,6 +519,10 @@ static func impact_prompt(hud) -> String:
 		if priority >= 0:
 			var switch_key := "Tap portrait %d" % (priority + 1) if hud.touch else "F%d" % (priority + 1)
 			response = "%s to take control" % switch_key
+			if slots & (slots - 1):
+				var name := _unique_name(party, priority)
+				if name:
+					response = "Tap %s’s portrait" % name if hud.touch else "%s to control %s" % [switch_key, name]
 	if other:
 		return "%s  •  %s" % [exposed, response]
 	for i in hud.skills.size():
