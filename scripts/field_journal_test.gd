@@ -548,6 +548,30 @@ func _check_tracking() -> void:
 		assert(page.action == "talk:one")
 
 
+func _check_bell_actions() -> void:
+	var hud := Tracker.new()
+	var route := preload("res://quest_route.gd").new()
+	var events := []
+	hud.ordered.connect(func(id): events.append(id))
+	for bell in ["dawn", "dusk"]:
+		var label: String = "Ring " + bell.capitalize() + " bell"
+		hud.sites[bell] = {"kind": "sigil", "tone": .5, "x": 1, "z": 1}
+		hud.tracked = {"id": "bells", "action": "use:" + bell, "objective": label}
+		hud.info.nearby = []
+		route.refresh(hud, 10)
+		assert(route.order == "map:" + bell)
+		hud.info.nearby = [{"id": bell, "label": label}]
+		route.refresh(hud, 10)
+		assert(route.order == "use:" + bell and route.caption == label + "  ›")
+		route.pressed_order = route.order
+		route.follow(hud)
+		hud.sites[bell].erase("tone")
+		route.refresh(hud, 10)
+		assert(route.order == "map:" + bell)
+	assert(events == ["use:dawn", "use:dusk"])
+	route.free()
+
+
 func _check_rescue_actions() -> void:
 	var hud := Tracker.new()
 	hud.sites.inn.kind = "frontier"
@@ -852,6 +876,7 @@ func _check_journal_rows() -> void:
 func _initialize() -> void:
 	await process_frame
 	_check_journal_rows()
+	_check_bell_actions()
 	_check_rescue_actions()
 	_check_story_tracking()
 	_check_story_notes()

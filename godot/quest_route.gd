@@ -103,6 +103,9 @@ func refresh(hud, y: float) -> void:
 		else:
 			var talk_to := "Talk to %s" % (errand.speaker if errand and errand.host == destination else site.name)
 			caption = "Start conversation  ›" if quest.get("objective") == talk_to else talk_to + "  ›"
+	elif can_use and site.get("kind") == "sigil" and site.get("tone", 0) > 0 and nearby.get("label"):
+		order = command
+		caption = nearby.label + "  ›"
 	elif can_use and site.get("kind") in ["detour_work", "detour", "dial"] and nearby.get("label"):
 		order = command
 		caption = nearby.label + "  ›"
