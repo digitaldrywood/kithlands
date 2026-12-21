@@ -391,8 +391,17 @@ func TestChronicleChoices(t *testing.T) {
 			if c == nil || len(c.Replies) != 2 || c.Name != d.Chronicle.Speaker || frame.Story.Name != d.Chronicle.Title {
 				t.Fatal("no choice", c, frame.Story)
 			}
+			if !strings.Contains(c.Response, "optional") || !strings.Contains(c.Response, d.Steps[fieldwork][1]) {
+				t.Fatal("missing deadline for optional pledge", c.Response)
+			}
 			for i, route := range d.Chronicle.Vows {
 				preview := c.Replies[i].Preview
+				gift := f.material(route.Gift).Name
+				first := "First try  ·  " + gift + " ×2  ·  " + f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4))
+				repair := "After repair  ·  " + gift + " ×1  ·  " + f.vowPractice(route.Trade, f.practiceXP(route.Trade, 2))
+				if !strings.Contains(preview, first+"\n"+repair) {
+					t.Fatal("missing pledge reward comparison", preview)
+				}
 				if !strings.HasPrefix(preview, "After the guardian  ·  "+route.Title+"\n"+route.Stops[0].Action) || !strings.Contains(preview, f.material(route.Gift).Name+" ×2") || !strings.Contains(preview, route.Trade+" practice") || !strings.Contains(preview, f.court.Dock.Allies[d.ID][i][1]) {
 					t.Fatal("preview does not match chosen route", i)
 				}

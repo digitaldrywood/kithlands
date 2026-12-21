@@ -328,7 +328,7 @@ func (f *fieldSession) pendingPledge(d storyDef) bool {
 
 func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 	c := d.Chronicle
-	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Response: fmt.Sprintf("Pledge before completing “%s”.", d.Steps[fieldwork][1])}
+	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Response: fmt.Sprintf("Pledges are optional. Decide before you finish “%s”.", d.Steps[fieldwork][1])}
 	for i, choice := range c.Choices {
 		id := "pledge:" + d.ID + ":" + strconv.Itoa(i)
 		if f.Marks[id] > 0 {
@@ -353,7 +353,10 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 			return card
 		}
 		route := c.Vows[i]
-		preview := fmt.Sprintf("After the guardian  ·  %s\n%s\nUp to %s ×2  ·  %s", route.Title, route.Stops[0].Action, f.material(route.Gift).Name, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4)))
+		gift := f.material(route.Gift).Name
+		preview := fmt.Sprintf("After the guardian  ·  %s\n%s\nFirst try  ·  %s ×2  ·  %s\nAfter repair  ·  %s ×1  ·  %s", route.Title, route.Stops[0].Action,
+			gift, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 4)),
+			gift, f.vowPractice(route.Trade, f.practiceXP(route.Trade, 2)))
 		if aid := f.contract(d.ID).signal(i + 1); aid != nil && f.Marks["contract:"+d.ID] == 0 {
 			preview += fmt.Sprintf("\nFirst contract · %s +%.1fs warning", aid.phases[aid.Phase-1].Name, aid.Seconds)
 			preview += "\n" + aid.instruction() + " · " + aid.benefit() + " once"

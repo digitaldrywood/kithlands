@@ -12,6 +12,8 @@ const RUST := Color("803318")
 var shade := ColorRect.new()
 var scroll := ScrollContainer.new()
 var panel := Control.new()
+var pledge_rows := Control.new()
+var pledge_note := Label.new()
 var sheet := preload("res://quest_sheet.gd").new()
 var host := preload("res://speaker_portrait.gd").new()
 var location := Label.new()
@@ -89,6 +91,11 @@ func _ready() -> void:
 	sheet.lead_selected.connect(_choose)
 	sheet.topic_selected.connect(_select_topic)
 	sheet.add_child(scroll)
+	sheet.add_child(pledge_rows)
+	_label(pledge_note, 16, RUST)
+	pledge_note.reparent(pledge_rows)
+	pledge_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pledge_note.text = "Confirmed choices are permanent."
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.add_child(panel)
 	shade.add_child(host)
@@ -162,6 +169,7 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 func _present() -> void:
 	var face: Texture2D = host.texture if host.visible else HUD.SCROLL
 	scroll.visible = not card.has("errand")
+	pledge_rows.visible = scroll.visible and not card.replies.is_empty() and card.replies[0].id.begins_with("pledge:")
 	if not scroll.visible:
 		confirm.hide()
 		farewell.hide()
@@ -186,6 +194,7 @@ func _present() -> void:
 		subtitle = "Choose a pilot"
 	sheet.begin(card, face, pending > 0, "Field notes" if card.get("brush") else subtitle)
 	location.text = quest if quest else str(card.get("place", hero.get("homeland", "")))
+	clue.add_theme_font_size_override("font_size", 18)
 	clue.text = card.clue
 	question.text = card.question
 	response.text = card.response
@@ -214,6 +223,9 @@ func _present() -> void:
 		var b := replies[i]
 		b.visible = i < card.replies.size()
 		if b.visible:
+			var owner_panel := pledge_rows if pledge_rows.visible else panel
+			if b.get_parent() != owner_panel:
+				b.reparent(owner_panel, false)
 			var active: bool = card.replies[i].get("active", false)
 			b.disabled = pending > 0 or active
 			b.add_theme_stylebox_override("disabled", equipped if active else inactive)
@@ -222,13 +234,15 @@ func _present() -> void:
 			if active:
 				choice += "   ·   Active"
 			var preview: String = card.replies[i].get("preview", "")
-			b.get_child(3).text = preview
+			b.get_child(3).text = "" if pledge_rows.visible else preview
 			b.accessibility_name = choice + (". " + preview if preview else "")
 			b.get_child(0).text = str(i + 1)
 			# Permanent routes pair the answer and its named reward in the server label.
 			var cut := choice.rfind("·") if confirm.visible else -1
 			b.get_child(1).text = choice.left(cut).strip_edges() if cut >= 0 else choice
 			b.get_child(2).text = choice.substr(cut + 1).strip_edges() if cut >= 0 else ""
+			if pledge_rows.visible and cut >= 0:
+				b.get_child(2).text = "Now  ·  " + b.get_child(2).text + " ×1"
 	_mark_choice()
 	var dismiss_in_list: bool = not card.replies.is_empty() and card.replies[0].id == card.get("dismiss")
 	farewell.visible = not confirm.visible and not dismiss_in_list and card.get("dismiss") != "contract:stay"
@@ -277,11 +291,16 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	var width := sheet.BODY - 6
 	var compact: bool = confirm.visible or (card.get("approach", false) and not card.replies.is_empty())
 	var gap := 6. if compact else 10.
+	if pledge_rows.visible and cursor >= 0:
+		gap = 3.
 	var y := gap
 	for line in [location, clue, question, response]:
 		line.visible = not line.text.is_empty()
 		if line.visible:
 			y += _fit(line, 0, y, width) + gap
+	var story_height := y
+	if pledge_rows.visible:
+		y = 0.
 	for b in replies:
 		if not b.visible:
 			continue
@@ -294,6 +313,20 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 		_place(b.get_child(0), 12, 8, 24, 28)
 		_place(b, 0, y, width, maxf(48, bottom + 8))
 		y += b.size.y + 8
+	var fit := sheet.page_fit(view, touch)
+	if pledge_rows.visible:
+		y += _fit(pledge_note, 0, y, width)
+		var height := minf(732., fit.y / minf(1., fit.x))
+		var body_height := height - 196. - y
+		panel.custom_minimum_size = Vector2(width, story_height)
+		_place(scroll, sheet.MARGIN, 102, width + 20, body_height)
+		_place(pledge_rows, sheet.MARGIN, 106 + body_height, width, y)
+		sheet.height = height
+		sheet.size = Vector2(sheet.WIDTH, height)
+		_place(confirm, 22, height - 72, sheet.WIDTH - 44, 50)
+		_place_page(view)
+		sheet.queue_redraw()
+		return
 	gift.visible = not gift.text.is_empty()
 	if gift.visible:
 		y += _fit(gift, 0, y + 4, width) + 12
@@ -301,7 +334,6 @@ func _layout(view := get_viewport().get_visible_rect().size) -> void:
 	if follow_up.visible:
 		y += _fit(follow_up, 0, y + 4, width) + 12
 	panel.custom_minimum_size = Vector2(width, y)
-	var fit := sheet.page_fit(view, touch)
 	var minimum_scale := minf(fit.x, .92) if compact else fit.x
 	if card.get("brush") or str(card.get("dismiss", "")).get_slice(":", 0) in ["resident", "project"]:
 		minimum_scale = minf(fit.x, 1.)
@@ -328,9 +360,28 @@ static func _path(id: String) -> bool:
 
 
 func _mark_choice() -> void:
+	if pledge_rows.visible:
+		scroll.scroll_vertical = 0
+		gift.hide()
+		follow_up.hide()
+		clue.add_theme_font_size_override("font_size", 16 if cursor >= 0 else 18)
+		if cursor >= 0 and card.replies[cursor].get("preview"):
+			var details: String = card.replies[cursor].preview
+			location.text = details.get_slice("\n", 0)
+			clue.text = details.trim_prefix(location.text).strip_edges()
+			question.text = ""
+			response.text = ""
+		else:
+			location.text = card.get("place", hero.get("homeland", ""))
+			clue.text = card.clue
+			question.text = card.question
+			response.text = card.response
+		_layout()
 	confirm.disabled = selected.is_empty() or pending > 0
 	confirm.text = "Choose trial or combat" if card.get("approach") else "Select a path above"
-	if _skipping_pledge():
+	if pledge_rows.visible:
+		confirm.text = "Select a pledge to compare rewards"
+	elif _skipping_pledge():
 		confirm.text = "Select an answer above"
 	elif _answering_vow():
 		confirm.text = "Choose an answer above"
@@ -343,7 +394,8 @@ func _mark_choice() -> void:
 		button.add_theme_stylebox_override("normal", chosen if picked else normal)
 		button.add_theme_stylebox_override("hover", chosen if picked else hover)
 		if picked:
-			scroll.ensure_control_visible(button)
+			if not pledge_rows.visible:
+				scroll.ensure_control_visible(button)
 			confirm.text = "Confirm path %d" % (i + 1)
 			var prize: String = button.get_child(2).text
 			if _skipping_pledge():
@@ -354,6 +406,8 @@ func _mark_choice() -> void:
 				confirm.text = "Send " + card.replies[i].label
 			elif card.get("approach"):
 				confirm.text = "Confirm " + prize.to_lower()
+			elif pledge_rows.visible:
+				confirm.text = "Confirm path %d    ·    %s" % [i + 1, prize.get_slice("·", 1).strip_edges()]
 			elif prize:
 				confirm.text += "    ·    " + prize
 			if not touch:
@@ -396,8 +450,8 @@ func _choose(i: int) -> void:
 		handle_escape()
 		return
 	if card.get("pilots") or _path(id):
-		cursor = i
-		selected = id
+		cursor = -1 if pledge_rows.visible and selected == id else i
+		selected = "" if cursor < 0 else id
 		_mark_choice()
 		return
 	_submit(id)

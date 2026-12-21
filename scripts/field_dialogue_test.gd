@@ -32,8 +32,17 @@ func check_layout() -> void:
 	if panel.response.text:
 		check(y <= panel.response.position.y, "clipped response")
 		y = panel.response.get_rect().end.y
+	if panel.pledge_rows.visible:
+		check(y <= panel.panel.custom_minimum_size.y, "missing story scroll range")
+		check(panel.scroll.get_rect().end.y <= panel.pledge_rows.position.y, "story covers pledges")
+		check(panel.pledge_rows.get_rect().end.y <= panel.confirm.position.y, "pledge covers confirmation")
+		y = 0.
 	for b in panel.replies:
 		if b.visible:
+			if panel.pledge_rows.visible:
+				check(b.get_parent() == panel.pledge_rows, "pledge in scrolling text")
+				check(b.get_rect().end.y <= panel.pledge_note.position.y, "pledge covers warning")
+				check("Now" in b.get_child(2).text and "×1" in b.get_child(2).text, "unclear immediate gift")
 			check(y <= b.position.y, "overlapping replies")
 			check_copy(b.get_child(1))
 			check_copy(b.get_child(2))
@@ -46,7 +55,8 @@ func check_layout() -> void:
 	if panel.gift.visible:
 		check(y <= panel.gift.position.y, "overlapping reward")
 		y = panel.gift.get_rect().end.y
-	check(y <= panel.panel.custom_minimum_size.y, "missing scroll range")
+	if not panel.pledge_rows.visible:
+		check(y <= panel.panel.custom_minimum_size.y, "missing scroll range")
 	var footer = panel.confirm if panel.confirm.visible else panel.farewell
 	check(panel.scroll.get_rect().end.y <= footer.position.y, "overlapping action")
 	check(footer.get_rect().end.y <= panel.sheet.height, "action outside frame")
@@ -103,7 +113,7 @@ func _run() -> void:
 	compact.clue = "Three identical packs turned up along the north trail. One belongs to the missing scout."
 	compact.question = "How should we mark the trail for a safe return to the village?"
 	compact.replies[0].preview = "White ribbons · Follow the trees"
-	compact.replies[1].preview = "Scent marks · Follow the hounds"
+	compact.replies[1].preview = "After the guardian  ·  Scent marks\nFollow the hounds\nFirst try  ·  Leaf compost ×2  ·  Farming practice +4\nAfter repair  ·  Leaf compost ×1  ·  Farming practice +2\nFirst contract · Ash rake +0.4s warning\nAll dodge · +11 mana each once\nBond · Lv 3 · Ash in the schoolyard\nRescue allies  ·  Orchard pupils (Witness)"
 	var pilots: Dictionary = card.duplicate(true)
 	pilots.erase("dismiss")
 	pilots.pilots = true
@@ -159,6 +169,17 @@ func _run() -> void:
 			check(panel.sheet.scale.x >= .92, "path text too small")
 			if touch:
 				check(panel.confirm.size.y * pixels >= 44., "small touch target at %s" % size)
+			var previous := panel.replies[1].get_global_rect()
+			press(KEY_2)
+			check(panel.location.text + "\n" + panel.clue.text == compact.replies[1].preview, "Show second path details")
+			check(panel.panel.custom_minimum_size.y <= panel.scroll.size.y + 1., "long path scrolls at %s touch %s" % [size, touch])
+			check(panel.clue.get_rect().end.y <= panel.scroll.size.y, "Final consequence clipped")
+			check(panel.pledge_note.visible and not panel.confirm.disabled, "Confirm only after reviewing a pledge")
+			press(KEY_1)
+			check(panel.location.text == compact.replies[0].preview, "Show first path details")
+			check(previous == panel.replies[1].get_global_rect(), "Path changed position")
+			press(KEY_1)
+			check(panel.clue.text == compact.clue and panel.confirm.disabled, "Reread the question")
 			panel.handle_escape()
 			check(actions == PackedStringArray(["reply:pledge:kest:decline"]), "close pledge without committing")
 			actions.clear()
