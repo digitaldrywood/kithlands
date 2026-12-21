@@ -990,6 +990,22 @@ func show_contract(hero_id: String) -> void:
 	call_deferred("_reveal_selection")
 
 
+func _roster_focus() -> String:
+	var recruit: String = state.get("recruit_pick", "")
+	var party := _array("party")
+	var leader := int(state.get("leader", 0))
+	var lead: String = party[leader].get("hero_id", "") if leader >= 0 and leader < party.size() else ""
+	var saved := ""
+	for hero in _array("roster"):
+		if not hero.get("checkpoint"):
+			continue
+		if hero.id == lead:
+			return lead
+		if hero.get("active") and saved.is_empty():
+			saved = hero.id
+	return recruit if recruit else saved
+
+
 func show_recruits(hero_id := "") -> void:
 	show_page("roster")
 	var target: String = hero_id if hero_id else state.get("visiting", state.get("recruit_pick", picker.recommend(state)))
@@ -1082,9 +1098,11 @@ func _filter(index: int, preferred := "") -> void:
 	if page == "roster" and index == 1 and preferred.is_empty() and state.get("camp_contract"):
 		selection = "roster/" + state.camp_contract
 		call_deferred("_reveal_selection")
-	if page == "roster" and index == 0 and preferred.is_empty() and state.get("can_swap") and state.get("recruit_pick") and not _story():
-		selection = "roster/" + state.recruit_pick
-		call_deferred("_reveal_selection")
+	if page == "roster" and index == 0 and preferred.is_empty() and state.get("can_swap") and not _story():
+		var focus := _roster_focus()
+		if focus:
+			selection = "roster/" + focus
+			call_deferred("_reveal_selection")
 	if page == "shop" and index == 1 and preferred.is_empty():
 		var sale := _quest_sale(Journal.tracked(state))
 		if sale:
@@ -2083,9 +2101,13 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	var story_action := ("story:chapter:" if checkpoint.get("story") else "story:") + str(e.id)
 	if bond:
 		var caption := "View quest offer" if bond.get("offer") else ("View turn-in" if bond.ready else "Continue quest")
-		_action("view_bond:" + bond.id, caption)
-		_alternate(story_action, label)
-		secondary.disabled = not state.can_swap
+		if checkpoint and state.can_swap and bond.get("offer"):
+			_action(story_action, label)
+			_alternate("view_bond:" + bond.id, caption)
+		else:
+			_action("view_bond:" + bond.id, caption)
+			_alternate(story_action, label)
+			secondary.disabled = not state.can_swap
 		return
 	if not e.active and e.available and state.can_swap and not e.get("swap", {}).get("blocked"):
 		_action("swap:" + e.id, picker.swap_label(e, state.party))

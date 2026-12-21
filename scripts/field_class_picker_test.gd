@@ -335,6 +335,24 @@ func _test_reserve_actions() -> void:
 	assert(bag.secondary_id == "story:kest")
 	bag._perform(false)
 	assert(commands.pop_back() == "swap:kest")
+	hero.active = true
+	hero.visit_open = true
+	hero.checkpoint = {"progress": "5 / 10", "story": "Council", "recap": "At the tower"}
+	bag.state.party[1].hero_id = hero.id
+	bag.state.roster = [hero]
+	bag.state.recruit_pick = "rook"
+	assert(bag._roster_focus() == "rook")
+	bag.state.leader = 1
+	assert(bag._roster_focus() == hero.id)
+	bag.state.quests = [{"companion": hero.id, "id": "water", "name": "Water", "objective": "Visit", "done": false, "offer": true, "ready": false}]
+	bag._hero_details(hero, PackedStringArray())
+	assert(bag.action_id == "story:chapter:kest" and bag.secondary_id == "view_bond:water")
+	bag.state.quests[0].offer = false
+	bag.state.quests[0].ready = true
+	bag._hero_details(hero, PackedStringArray())
+	assert(bag.action_id == "view_bond:water" and bag.secondary_id == "story:chapter:kest")
+	hero.erase("checkpoint")
+	assert(bag._roster_focus() == "rook")
 	bag.queue_free()
 
 
