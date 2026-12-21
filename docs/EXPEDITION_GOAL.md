@@ -423,7 +423,7 @@ Finish and verify the following in ordinary play before expanding content. Keep 
 
 - [x] [Check return gates at close zoom across all nine homelands](EXPEDITION_PROGRESS.md#december-19--return-gates-at-close-zoom)
 - [x] [Stop unintended movement when switching between mouse and touch](EXPEDITION_PROGRESS.md#december-19--switching-input-devices)
-- [x] Use familiar MMO defaults. W/S move, A/D turn, Q/E strafe, right drag steers and enables A/D strafing, left drag looks without changing course, both buttons run forward. Support wheel zoom and easy camera reset. Keep clicks separate from drags and prevent world input through menus. Test on Mac and in the browser.
+- [x] Use familiar MMO defaults. W/S move, A/D turn, Q/E strafe, right drag steers and enables A/D strafing, left drag looks without changing course, both buttons run forward. Support wheel zoom and easy camera reset. [Stay on course during reset](EXPEDITION_PROGRESS.md#december-21--reset-while-looking-back). Keep clicks separate from drags and prevent world input through menus. Test on Mac and in the browser.
 - [x] Separate Bags (B), character gear, journal, map, crafting and party controls. Match key hints to the actual bindings and keep secondary actions out of the main bag view.
 - [x] Make [delivery items](proofs/expedition-cargo-YCi6pUoo/carry.webp) visible between pickup and handoff. Allow direct interaction with available errand fixtures.
 - [x] Give all nine homeland errand hosts [repeat conversations](proofs/expedition-quest-FbQ9Wdth/talk.webp), visible quest status and explicit acceptance and turn-in. Keep the current delivery on reload and let the player ask for directions.

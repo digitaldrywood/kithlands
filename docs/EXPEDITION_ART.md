@@ -24,7 +24,7 @@ To experiment, change the number of turns in the formula for `a` and render the 
 
 [Compare the same nine backs](proofs/expedition-drape-pZ6PBEwn/cut.webp). Start in `godot/field_ornaments.gd` with a grid that narrows at the neck. Give neighboring triangles shared corners so the light rolls across a fold. In `field_drape.gd`, measure from the top to the bottom of the actual cloth. A point halfway down a short cloak can now react like a point halfway down a tall one. Keep the first eight percent still at the collar. Watch the [turn](proofs/expedition-drape-pZ6PBEwn/turn.webp) to see where the cloth catches up. The braid in `field_attire.gd` follows the fabric coordinates so it moves with the hem.
 
-Use **Z** for the close camera, **H** to hide the interface and **L** to open the Almanac. Scroll to adjust distance. Drag left to scan while moving, right to steer or middle to orbit and tilt. Use **[** and **]** to turn. **Home** or backslash resets the angle and distance. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion keeps the close distance steady. Hide the interface for the closest view.
+Use **Z** for the close camera, **H** to hide the interface and **L** to open the Almanac. Scroll to adjust distance. Drag left to scan while moving, right to steer or middle to orbit and tilt. Use **[** and **]** to turn. While moving, press Home or backslash to center the camera behind your hero without changing course. At rest, either key restores the default view. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion keeps the close distance steady. Hide the interface for the closest view.
 
 ## Animate paired wings
 

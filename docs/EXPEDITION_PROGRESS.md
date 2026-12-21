@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Reset while looking back
+
+In the [earlier build](proofs/expedition-reset-5HTcx7cS/before.webp), Home turned a moving party back toward the starting camera angle. After steering about 72 degrees, the [outgoing movement heading](proofs/expedition-reset-5HTcx7cS/before.txt) jumped from −2.249 to 2.781 radians. In 9abc8f3b, [W and Home](proofs/expedition-reset-5HTcx7cS/walking.webp) and [auto-run and backslash](proofs/expedition-reset-5HTcx7cS/autorun.webp) kept the chosen route. Read each strip left to right from steering to looking back, resetting, and releasing after another drag. Both [W](proofs/expedition-reset-5HTcx7cS/walking.txt) and [auto-run](proofs/expedition-reset-5HTcx7cS/autorun.txt) held −2.249 radians through the reset and release. At rest, the keys restore the original angle.
+
+Inspected headless Chrome captures from node client/e2e/expedition-turn.mjs 22503 --target-turn --reset-course and the same command with --autorun. The test checks each moving request during the reset and release. The earlier build on 22501 failed. The --target-turn --rear-view --map-turn check passed. After buying the Riverfolk Bay in a private save, Godot --headless passed scripts/field_travel_camera_test.gd with checks for strafing, a second finger, two-button steering and idle reset. Both local saves matched backups. The Mac app passed signature verification, headless hero creation, arrival and shutdown. Native visual checks remain open.
+
 ## December 21 · The price of a joint craft
 
 In 97ddcc8a, open [Projects](proofs/expedition-joint-ALxe2OIe/project.webp) and select Joint craft. The [desktop review](proofs/expedition-joint-ALxe2OIe/review.webp) and [portrait review](proofs/expedition-joint-ALxe2OIe/portrait.webp) show the 45 gold fee, remaining 455 gold, Iron ink, recipe ingredients, honey warning and both stat gains together. The price stays on the craft button while scrolling.
