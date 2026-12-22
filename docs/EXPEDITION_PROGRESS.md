@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Clearance at the hall windows
+
+On 8b49279f, `node client/e2e/expedition-turn.mjs 23234 --gait --wall-stop --roster` passed nine approaches, landings and departures after the three-camera review exposed intersections. Compare [Brin](proofs/expedition-landing-aoQP8Y2L/brin.webp) and [Vara](proofs/expedition-landing-aoQP8Y2L/vara.webp) before and after. Outside combat, party members put weapons away beside solid walls. The raised hall blocks now leave about 43 cm between their front edges and the nearest legal player center. Headless outfit checks passed all 38 combinations. [The rested XP hint](proofs/expedition-landing-aoQP8Y2L/rest.webp) now fits after saving and the phone run restored Rowan. Port 22114 served the matching release pack. The separate saved game on 19728 stayed on 340cef72.
+
+On 273a6575, all 16 timed vault counters passed with victory required against both bosses at 900 and 1500 ms across four seeds. Lowest recorded health was 36%. These are simulated reaction delays. On be2fbc3e and 560883dd, the mounted landing compresses 10 cm at full motion. Headless checks covered 288 bridge crossings and 63 standing jumps. The minimum loaded front knee angles across nine mounts increased from 66.66° to 75.30° along +X and from 71.82° to 81.72° along −X. Peak hoof slip rose from 0.0540 to 0.0558 m/s. Maximum saddle separation was 0.05 mm. Browser comparison of the new landing remains open.
+
 ## December 22 · Tall phone save and return
 
 `node client/e2e/expedition-headwear.mjs 23227 --touch --phone-classes` passed in Chrome at 390×844 on a008f97e. Checked [class selection](proofs/expedition-ridges-YOUgQ3tH/phone-selected.webp), [field shortcuts](proofs/expedition-ridges-YOUgQ3tH/phone-field.webp), [party orders](proofs/expedition-ridges-YOUgQ3tH/phone-orders.webp) and a [saved Pine Hunter](proofs/expedition-ridges-YOUgQ3tH/saved.webp). The slot labels are clearer, but the recap and footer remain soft. Refreshing text on visibility changes in cc024acd changed zero pixels in the two Saves captures and was removed. The runtime matches the tested build. Physical touch remains open.
