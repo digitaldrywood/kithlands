@@ -61,6 +61,7 @@ var _look_window
 var _return_mouse := Vector2.INF
 var touch_photo := false
 var view_start := Vector2.ZERO
+var _pressed_look := ""
 var orbit_finger := -1
 var _view_points := {}
 var _pinch_span := 0.
@@ -569,6 +570,7 @@ func _capture_look() -> void:
 
 
 func _end_look() -> void:
+	_pressed_look = ""
 	if _look_window:
 		_look_window.kithlandsLook(false)
 		_look_window = null
@@ -720,9 +722,13 @@ func _input(event: InputEvent) -> void:
 				not looking
 				and event.position.distance_squared_to(view_start) < _drag_threshold_squared()
 			)
+			var selected := _pressed_look
 			_end_look()
 			if click and touch_photo:
 				_leave_photo()
+			elif click and selected:
+				if selected == state.get("target", "") and not spirits.departed():
+					_look_at_enemy()
 			elif click:
 				handle_click(event)
 		get_viewport().set_input_as_handled()
@@ -926,6 +932,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if view_button == MOUSE_BUTTON_NONE and orbit_finger < 0:
 		view_button = event.button_index
+		var selected: String = state.get("target", "")
+		_pressed_look = selected if not tactics.pending and hud.reticle.points_to(event.position, selected) else ""
 		_touch_drag = event.device == InputEvent.DEVICE_ID_EMULATION
 		view_start = event.position
 
@@ -1070,9 +1078,6 @@ func ground_at(mouse: Vector2) -> Variant:
 func handle_click(event: InputEventMouseButton) -> void:
 	if tactics.pending:
 		tactics.position_member(event.position)
-		return
-	if not spirits.departed() and hud.reticle.points_to(event.position, state.get("target", "")):
-		_look_at_enemy()
 		return
 	_stop_loot_walk()
 	var prior := spoils.selection()

@@ -70,6 +70,7 @@ const visitParty =
 const keepsake = process.argv.includes("--keepsake");
 const upright =
   (belfryRecap ||
+    targetTurn ||
     keepsake ||
     directedMend ||
     process.argv.includes("--resident-reminder")) &&
@@ -1329,6 +1330,39 @@ for (const [hero, skill] of subjects) {
       }
       await page.keyboard.press("Tab");
       await page.waitForTimeout(500);
+      if (process.argv.includes("--scout-edge")) {
+        const selected = await command("");
+        assert(selected.target);
+        await page.keyboard.press("End");
+        await page.waitForTimeout(950);
+        for (let turn = 0; turn <= 44; turn++) {
+          if (turn) await page.keyboard.press("BracketRight");
+          if (turn % 2) continue;
+          await page.waitForTimeout(175);
+          await page.screenshot({
+            path: join(dir, "edge-" + String(turn).padStart(2, "0") + ".png"),
+          });
+        }
+        if (upright || process.argv.includes("--narrow-trial")) {
+          await page.keyboard.press("End");
+          await page.waitForTimeout(950);
+          for (let i = 0; i < 18; i++)
+            await page.keyboard.press("BracketRight");
+          await page.waitForTimeout(350);
+          await page.screenshot({ path: join(dir, "before-look.png") });
+          if (upright) await page.touchscreen.tap(108, 605);
+          else await page.mouse.click(271, 469);
+          await page.waitForTimeout(950);
+          await page.screenshot({ path: join(dir, "after-look.png") });
+        }
+        const after = await command("");
+        assert.equal(after.target, selected.target);
+        assert(!after.combat);
+        assert.equal(samples.length, 0);
+        assert.deepEqual(errors, []);
+        console.log("PASS scouting around the party");
+        continue;
+      }
       if (process.argv.includes("--scout-swap")) {
         const selected = await command("");
         assert(selected.target);

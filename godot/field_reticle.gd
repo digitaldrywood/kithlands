@@ -118,13 +118,10 @@ func _draw_preview(marks: Array[Dictionary]) -> void:
 	var center := camera.unproject_position(chest) / unit
 	var mouse := get_viewport().get_mouse_position() / unit
 	var frame := Rect2(Vector2.ZERO, hud.sheet.size).grow(-8.)
-	var reserved := caption_controls(hud)
-	if hud.pack.is_visible_in_tree():
-		var start := Vector2(hud.bar_start - 10., hud.pack.position.y - 28.)
-		reserved.append(Rect2(start, Vector2(hud.pack.get_rect().end.x + 10., hud.sheet.size.y) - start))
-	if game.atlas.is_visible_in_tree():
-		var map: Rect2 = game.atlas.get_global_transform_with_canvas() * game.atlas.window
-		reserved.append(Rect2(map.position / unit, map.size / unit))
+	var reserved := _hud_obstacles(unit)
+	if look_target:
+		reserved.append(Rect2(look_area.position / unit, look_area.size / unit))
+		reserved.append(Rect2(look_tip.position / unit, look_tip.size / unit))
 	if hud.info.get("combat") or not marks.is_empty():
 		reserve_combatants(reserved, game, unit, marks)
 	elif actor.badge.is_visible_in_tree():
@@ -158,6 +155,61 @@ func _draw() -> void:
 	_draw_preview(marks)
 
 
+static func look_position(screen: Rect2, desired: Vector2, direction: Vector2, reserved: Array[Rect2]) -> Vector2:
+	var footprint := Rect2(-20., -20., 40., 40.).merge(Rect2(-direction * 67. - Vector2(38., 23.), Vector2(76., 46.)))
+	var room := Rect2(screen.position - footprint.position, screen.size - footprint.size)
+	var tip := desired.clamp(room.position, room.end)
+	var blocked: Array[Rect2] = []
+	var xs := [tip.x]
+	var ys := [tip.y]
+	var best := Vector2.INF
+	var score := INF
+	for area in reserved:
+		if not area.has_area():
+			continue
+		var zone := Rect2(area.position - footprint.end, area.size + footprint.size).grow(4.)
+		blocked.append(zone)
+	if not blocked.any(func(zone): return zone.has_point(tip)):
+		return tip
+	for zone in blocked:
+		xs.append(zone.position.x - 1.)
+		xs.append(zone.end.x)
+		ys.append(zone.position.y - 1.)
+		ys.append(zone.end.y)
+	for x in xs:
+		if x < room.position.x or x > room.end.x:
+			continue
+		for y in ys:
+			var candidate := Vector2(x, y)
+			var cost := candidate.distance_squared_to(tip)
+			if cost >= score or y < room.position.y or y > room.end.y:
+				continue
+			var free := true
+			for zone in blocked:
+				if zone.has_point(candidate):
+					free = false
+					break
+			if free:
+				best = candidate
+				score = cost
+	return best
+
+
+func _hud_obstacles(unit: float) -> Array[Rect2]:
+	var reserved := caption_controls(hud)
+	for control in [hud.joystick, game.shelf.trigger, game.tactics.trigger, hud.loot_button]:
+		if control and control.is_visible_in_tree():
+			var area: Rect2 = control.get_global_rect()
+			reserved.append(Rect2(area.position / unit, area.size / unit))
+	if game.atlas.is_visible_in_tree():
+		var map: Rect2 = game.atlas.get_global_transform_with_canvas() * game.atlas.window
+		reserved.append(Rect2(map.position / unit, map.size / unit))
+	if hud.pack.is_visible_in_tree():
+		var start := Vector2(hud.bar_start - 10., hud.pack.position.y - 28.)
+		reserved.append(Rect2(start, Vector2(hud.pack.get_rect().end.x + 10., hud.sheet.size.y) - start))
+	return reserved
+
+
 func _draw_focus(marks: Array[Dictionary]) -> void:
 	look_target = ""
 	_marked = ""
@@ -189,21 +241,19 @@ func _draw_focus(marks: Array[Dictionary]) -> void:
 	var radius := clampf(245. / maxf(.1, -local.z), 16., 38.) * scale_ui
 	var margin := radius + 17 * scale_ui
 	var bounds := Rect2(Vector2.ZERO, size).grow(-margin)
-	var party_edge: float = guide_edge(hud)
-	if point.x < 300 * scale_ui + margin and point.y < party_edge * scale_ui + margin:
-		bounds = bounds.grow_individual(-300 * scale_ui, 0, 0, 0)
-	if point.x > size.x - 259 * scale_ui and point.y < 249 * scale_ui:
-		bounds.size.x -= 245 * scale_ui
-	bounds = bounds.grow_individual(
-		0, -(218 if scale_ui > 1 else 95) * scale_ui, 0, -106 * scale_ui
-	)
-	if behind or not bounds.has_point(point):
-		var edge := bounds.get_center()
-		var ray := offset if behind else point - edge
-		var direction := ray.normalized() if ray.length_squared() > .001 else Vector2.DOWN
-		var extent := bounds.size * .5
+	var obstacles := _hud_obstacles(scale_ui)
+	var target_area := Rect2(point / scale_ui, Vector2.ZERO).grow(radius / scale_ui)
+	if behind or not bounds.has_point(point) or obstacles.any(func(area): return area.intersects(target_area)):
+		var direction := offset.normalized() if offset.length_squared() > .001 else Vector2.DOWN
+		var extent := (center - Vector2.ONE * margin).max(Vector2.ONE)
 		var factor := maxf(absf(direction.x) / extent.x, absf(direction.y) / extent.y)
-		var tip := edge + direction / factor
+		var desired := (center + direction / factor) / scale_ui
+		for mark in marks:
+			obstacles.append(Rect2(mark.box.position / scale_ui, mark.box.size / scale_ui))
+		var tip := look_position(Rect2(Vector2.ZERO, hud.sheet.size).grow(-8.), desired, direction, obstacles)
+		if not tip.is_finite():
+			return
+		tip *= scale_ui
 		# Give the directional arrow a distance so it cannot be mistaken
 		# for a nearby enemy standing under the pointer.
 		var aim: Dictionary = hud.info.get("focus", {})

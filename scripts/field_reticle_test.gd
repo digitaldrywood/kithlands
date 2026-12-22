@@ -27,7 +27,32 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_look_controls(size: Vector2, portrait: bool) -> void:
+	var screen := Rect2(Vector2.ZERO, size).grow(-8.)
+	var joystick := Rect2(34, size.y - (322 if portrait else 201), 144, 144)
+	var reserved: Array[Rect2] = [
+		joystick, Rect2(0, 0, 306, 492 if portrait else 331),
+		Rect2(size.x - 283, size.y - (373 if portrait else 165), 265, 147),
+		Rect2(size.x - 232, 0, 232, 169), Rect2(size.x * .5 - 204, size.y - 132, 408, 132),
+		Rect2(size.x - 362 if portrait else size.x * .5 - 172, 128 if portrait else 14, 344, 117)
+	]
+	for degree in 360:
+		var direction := Vector2.RIGHT.rotated(deg_to_rad(degree))
+		var extent := size * .5 - Vector2.ONE * 55.
+		var desired := size * .5 + direction / maxf(absf(direction.x) / extent.x, absf(direction.y) / extent.y)
+		var tip := Focus.look_position(screen, desired, direction, reserved)
+		var arrow := Rect2(tip - Vector2.ONE * 20., Vector2.ONE * 40.)
+		var button := Rect2(tip - direction * 67. - Vector2(38, 23), Vector2(76, 46))
+		check(screen.encloses(arrow) and screen.encloses(button), "Look outside viewport")
+		for area in reserved:
+			check(not area.intersects(arrow) and not area.intersects(button), "Look covered by HUD")
+	check(not Focus.look_position(screen, size * .5, Vector2.DOWN, [screen]).is_finite(), "Look through modal")
+
+
 func _run() -> void:
+	_check_look_controls(Vector2(672, 1075), true)
+	_check_look_controls(Vector2(1280, 720), false)
+	_check_look_controls(Vector2(940, 540), false)
 	check(Party.impact_fraction({"impact": 3., "impact_duration": 4.}, 1.) == .5, "long warning")
 	check(Party.impact_fraction({"impact": .75, "impact_duration": 1.}, .25) == .5, "short warning")
 	check(Party.impact_fraction({"impact": .05}, .1) == 0., "expired warning")
