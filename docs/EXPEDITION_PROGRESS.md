@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · The price of a false note
+
+Build b99568fd keeps the sentry fight on a wrong note without paying again. On the previous build the first retry on Dawn and Dusk each awarded one extra victory and one loot drop. The level 12 company received zero XP in that test. Ran `cd server && go test ./cmd/mill_preview -run '^TestBell.*$' -count=1`, including two wrong answers on both routes and a save reload before the second fight. `make balance-sim` passed. `node client/e2e/expedition-council.mjs 23190 alden --retry-bell --keyboard` loaded a Dawn rematch in headless Chrome, finished the sentry with no new loot and [returned to the puzzle](proofs/expedition-sentry-oSjEgT9B/dawn.webp).
+
 ## December 22 · Keeping a spell in view
 
 In 07df0ae5 an open tooltip keeps its side if both sides are equally clear. The earlier browser replay still switched sides because the forecast would have touched the tracker. Allowing up to 16 pixels of the gap above the desktop action bar kept [both stages of recovery](proofs/expedition-steady-ub8SxHkv/recovery.webp) on the left. Also inspected [the portrait hold](proofs/expedition-steady-ub8SxHkv/touch.webp). Ran `node client/e2e/expedition-party-battle.mjs 23188 --low-mana --inspect-skill` and `node client/e2e/expedition-party-battle.mjs 23188 --incoming --inspect-skill --touch` in headless Chrome. `godot --headless --path godot --script "$PWD/scripts/field_action_tip_test.gd" --quit-after 500` covered more restrictive placements for loot, warnings and party movement. Headless reticle, target and action key tests passed along with the client build and five layout and terrain tests.

@@ -18,6 +18,7 @@ const splitGuide = ["guide", "story"].find((s) =>
   process.argv.includes("--opening-" + s),
 );
 const bells = process.argv.includes("--bells");
+const retryBell = process.argv.includes("--retry-bell");
 const ledger = process.argv.includes("--ledger");
 const shrine = process.argv
   .find((arg) => arg.startsWith("--shrine="))
@@ -100,7 +101,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
-    KITHLANDS_COUNCIL_BELLS: bells ? "1" : "",
+    KITHLANDS_COUNCIL_BELLS: retryBell ? "retry" : bells ? "1" : "",
     KITHLANDS_COUNCIL_SPLIT_GUIDE: splitGuide ? "1" : "",
     KITHLANDS_COUNCIL_CROSSING: crossing ?? "",
     KITHLANDS_COUNCIL_ROUTE: mapRoute ?? "",
@@ -286,6 +287,17 @@ async function run() {
     await shot("arrival");
     assert.deepEqual(errors, []);
     console.log("PASS independent opening", state.story.name);
+    return;
+  }
+  if (retryBell) {
+    const cleared = await frame((f) =>
+      f.message?.includes("Try the bell again"),
+    );
+    assert(!cleared.loot?.length);
+    assert.doesNotMatch(cleared.message, /XP|Loot the body/);
+    await shot("sentry");
+    assert.deepEqual(errors, []);
+    console.log("PASS sentry retry without extra loot");
     return;
   }
   if (bells) {

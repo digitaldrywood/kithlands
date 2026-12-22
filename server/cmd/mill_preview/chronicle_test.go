@@ -794,6 +794,20 @@ func TestCouncilFixture(t *testing.T) {
 	}
 	if os.Getenv("KITHLANDS_COUNCIL_SPLIT_GUIDE") == "1" {
 		leaveOpeningGuide(t, f, id)
+	} else if os.Getenv("KITHLANDS_COUNCIL_BELLS") == "retry" {
+		f = diverCrew(t)
+		f.bellReply(f.bellCard(), "reply:bell:0:route:0")
+		r := f.Replay
+		w := f.reprise.Routes[r.Route]
+		f.bellKill(f.reprise.Verses[r.Verse].Guard)
+		f.bellKill(w.Watch)
+		f.warp(f.place(w.Bell).point)
+		card := f.bellCard()
+		wrong := (f.reprise.Riddles[r.Riddle].Answer + 1) % 3
+		f.bellReply(card, "reply:"+card.Replies[wrong].ID)
+		e := f.foe(w.Watch)
+		e.HP = 1
+		f.warp(e.point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_BELLS") == "1" {
 		f.questItem("done:mine", 1)
 		f.warp(f.place("shaft").point)
