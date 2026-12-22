@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · The cost of a party spell
+
+Build 7e5c2d16 shows the caster’s projected mana in the skill tooltip and their party frame. In headless Chrome I watched [Mira short by 19](proofs/expedition-mana-7b5x5oRK/inspecting.webp) recover to [exactly 23 mana](proofs/expedition-mana-7b5x5oRK/affordable.webp) without spending it. [Touch inspection](proofs/expedition-mana-7b5x5oRK/touch.webp) kept the forecast open without ordering a cast. The separate full-mana order cost Mira 23 and healed Alden for 37 through a switch to Rook. Ran `node client/e2e/expedition-party-battle.mjs 23184 --incoming --inspect-skill` with and without `--touch` and repeated with `--low-mana` in place of `--incoming`. `godot --headless --path godot --script "$PWD/scripts/field_action_tip_test.gd" --quit-after 500`, the client build, formatter check and five layout and terrain tests passed. The desktop tooltip changed sides as the healing forecast appeared. Review placement as the cost and target change.
+
 ## December 22 · Protecting the healer during a switch
 
 In 868e8599 the automatic tank considers idle patrols between its starting position and the enemy. The old approach entered a 5.5 m detection radius on step three. In bc9d57ef an automatic striker can take threat from the closest attacker after losing the tank even when the player selects a distant idle enemy. The regression recorded zero striker threat before the fix. `cd server && go test ./cmd/mill_preview -run '^Test(CombatPosition.*|Profile.*|Backline.*|Handoff.*|Threat.*|Dodge.*)$' -count=1` passed. As a separate check on e25194da, `node client/e2e/expedition-party-battle.mjs 23181 --melee` passed ten formation samples through [the switch from Vara to Mira](proofs/expedition-handoff-Nm4RCW9v/control.webp). In the last sample the melee fighters were 1.28 m apart and Mira was 6.24 m from the Briar Wolf. The specific idle-patrol cases were exercised on the server.
