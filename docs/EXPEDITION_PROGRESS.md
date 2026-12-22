@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · Nine jumps at contact
+
+I reviewed the 432 frames from the 23273 Chrome profile with the e7af74db recorder. Each sheet shows a standing jump and then a running jump from the side, behind and the regular play camera. The eight columns show the initial pose, crouch, takeoff, apex, leg extension, touchdown, compression and recovery. Each jump produced one takeoff event and one touchdown event. Run `node client/e2e/expedition-turn.mjs PORT --jump-study` or add `--hero=rook` for one homeland.
+
+[Alden](proofs/expedition-landings-MKuVAswl/alden.webp) · [Mira](proofs/expedition-landings-MKuVAswl/mira.webp) · [Brin](proofs/expedition-landings-MKuVAswl/brin.webp) · [Rook](proofs/expedition-landings-MKuVAswl/rook.webp) · [Kest](proofs/expedition-landings-MKuVAswl/kest.webp) · [Fenn](proofs/expedition-landings-MKuVAswl/fenn.webp) · [Vara](proofs/expedition-landings-MKuVAswl/vara.webp) · [Oren](proofs/expedition-landings-MKuVAswl/oren.webp) · [Sol](proofs/expedition-landings-MKuVAswl/sol.webp)
+
+The moving side camera briefly looks through a worker in Alden’s square, through the growing beds in Mira’s garden and past the fire bowl in Rook’s square. I checked the rear and gameplay views for those poses. Fenn curls the tail at the apex and uncoils before returning to the water. The test moves a local actor along a straight line. Server pathfinding is outside this check.
+
+I rebuilt the 09748a97 Godot sources with the same profile script and compared [Mira](proofs/expedition-landings-MKuVAswl/mira-compare.webp) and [Rook](proofs/expedition-landings-MKuVAswl/rook-compare.webp) against 037c40ff’s robe change. The top row of each pair is the earlier jump. The revised hem lifts over the bent knee and relaxes after landing. The two runs produced identical camera and movement data for all 96 samples. These are browser comparisons. Native jump sequences are still outstanding.
+
 ## December 22 · Bites and rider balance
 
 In 83035601 the newt sizes its lunge to the distance and body scale. [Earlier and revised bites](proofs/expedition-landings-MKuVAswl/bites.webp) show Rook at 1.42 m. The earlier jaw closed 0.327 m from Rook’s central axis. The new bite reached 0.168 m on frame 11. The Chrome replay used `FIELD_GUARDIAN_LUNGE=newt node client/e2e/expedition-benchmark.mjs 23273`. The headless field_bank_test.gd checked 36 bite cycles and 27 approaches to Rook. The nearest shin axis was within 0.108 m for all three sizes. This measures jaw position relative to a bone, not exact surface collision.
