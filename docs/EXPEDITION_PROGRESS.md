@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 22 · Conversation camera and target warnings
+
+In e865706a the camera accelerates into conversation and settles without overshoot. The first 30 Hz frame now covers 8.03% of the move, down from 25.92%. Headless scripts/field_pick_test.gd checked 30, 60 and 120 Hz, interruption, a stalled frame and 720 projected views. Inspected opening and closing at the [kiln](proofs/expedition-framing-Bay10EyC/rook.webp) and [reef](proofs/expedition-framing-Bay10EyC/fenn.webp) with node client/e2e/expedition-council.mjs 23032 rook --keyboard --speaker-step and repeated with fenn.
+
+In dcd8b022 enemy names, markers, assist diamonds and Look controls leave room for the cast and quest rows. Godot headless scripts/field_reticle_test.gd reproduced the overlap before the change and passed after, alongside scripts/field_action_tip_test.gd. The reticle fixture now supplies the action bar offset. Inspected 23 angles on each layout plus Look before and after on [portrait](proofs/expedition-target-Eko0UboM/portrait.webp) and [narrow landscape](proofs/expedition-target-Eko0UboM/narrow-trial.webp). Ran node client/e2e/expedition-turn.mjs 23035 --target-turn --scout-edge --portrait and repeated with --narrow-trial. The mill wall still has a conspicuous circular cutout when crossing behind it. Prettier, 14 client tests, npm run build and make balance-sim passed. Local Mac signature and 206 JSON files checked, Fenn Song and Rook Oath reached the first quest and reloaded headlessly.
+
+## December 22 · Map labels after a choice
+
+Build 03934d5a uses the current chapter action for the matching explored site. Alden’s [pledge](proofs/expedition-marker-ksnTE7Tx/ph.webp) now says “Trace the cistern pipe” on hover, and his [rescue](proofs/expedition-marker-ksnTE7Tx/rh.webp) says “Open a channel for Siltbell.” The authored site name stays intact. The map header fits the progress count. Evidence and second chances no longer get a second progress label appended.
+
+Ran Godot headlessly on scripts/atlas_test.gd and scripts/field_journal_test.gd, then node client/e2e/expedition-council.mjs 23034 alden --keyboard --map-pledge --marker=554,246 and repeated with --map-rescue --marker=660,464. Inspected both hovered markers. The browser checked that neither interaction changed the active objective.
+
 ## December 22 · Returning after a rescue choice
 
 Build 45b0460c uses the rescue task when you ask for a reminder after choosing aid. Combat keeps the speaker’s original advice. TestGuardianReminder reproduced the contradiction in every origin. After the fix all 18 combinations of origin and route passed after reload, including both the opening speaker and the resident dialogue paths. From server/cmd/mill_preview ran go test . -run '^Test(GuardianReminder|ResidentReminder|OpeningRecapProgress)$' -count=1. The browser checks used node client/e2e/expedition-council.mjs 23030 brin --keyboard --rescue-reminder and repeated with alden. Inspected [Tarn’s nine lamps](proofs/expedition-reminder-qi5SXwWW/brin.webp) and [Elin’s oak stop](proofs/expedition-reminder-qi5SXwWW/alden.webp). Prettier, 14 client tests, npm run build and make balance-sim passed.
