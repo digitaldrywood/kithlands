@@ -31,6 +31,12 @@ const guardianOpeners = [
 ];
 const rushFixture = ["TestTunnelRushFixture", "KITHLANDS_RUSH_FIXTURE"];
 const groundSpells = [
+  {
+    fixture: ["TestHabitatPartyWarning", "KITHLANDS_PARTY_VENT"],
+    kind: "slime",
+    label: "party-vent",
+    actor: "origin_rook_1",
+  },
   ...guardianOpeners
     .filter(({ flag }) => process.argv.includes("--" + flag))
     .map((entry) => {
@@ -431,6 +437,8 @@ try {
           cast: caster.cast,
           effect: caster.windup_cue,
           pulseRadius: caster.pulse_radius,
+          pulseRisk: caster.pulse_risk,
+          leader: f.leader,
           travel: caster.opener_travel,
           cue: caster.cast_warning,
           clear: caster.opening_clear,
@@ -1097,6 +1105,26 @@ try {
       "samples",
       samples.at(-1),
     );
+  } else if (groundSpell?.label === "party-vent") {
+    const first = await openingWarning();
+    assert(first.clear && first.pulseRisk && first.pulseRadius > 0);
+    assert.equal(first.leader, 0);
+    await page.waitForTimeout(250);
+    await shot("next-blast");
+    if (portrait) await page.touchscreen.tap(43, 124);
+    else await page.keyboard.press("F3");
+    const switched = await waitFor(
+      (f) => !f.warning || f.warning.leader === 2 || f.waves.length,
+    );
+    assert.equal(switched.warning?.cast, first.cast);
+    assert(switched.warning.pulseRisk && switched.warning.cue !== first.cue);
+    await shot("companion");
+    const safe = await waitFor((f) => !f.warning?.pulseRisk);
+    assert(safe.warning?.clear && safe.warning.cast === first.cast);
+    await page.waitForTimeout(120);
+    await shot("both-clear");
+    assert.deepEqual(errors, []);
+    console.log("PASS", first.cue, switched.warning.cue, safe.warning.cue);
   } else if (groundSpell) {
     const warning = await openingWarning();
     assert.equal(warning.cast, groundSpell.cast);

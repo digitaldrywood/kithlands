@@ -428,7 +428,7 @@ static func left_circle(previous: Dictionary, current: Dictionary, leader: int, 
 		if previous.get(key) != current.get(key):
 			return false
 	var slot := 1 << leader
-	if int(current.get("impact_slots", 0)) & slot or current.get("exposed_slots", 0):
+	if current.get("impact_slots", 0) or current.get("exposed_slots", 0):
 		return false
 	return cleared or (int(previous.get("impact_slots", 0)) & slot) != 0
 

@@ -70,6 +70,10 @@ func _run() -> void:
 	assert(FOCUS.clear_instruction(safe, "") == "Outside the circle")
 	assert(FOCUS.left_circle(inside, outside, 0, false))
 	assert(FOCUS.left_circle(outside, outside, 0, true))
+	for mask in [2, 6]:
+		var guarded := outside.merged({"impact_slots": mask})
+		assert(not FOCUS.left_circle(inside, guarded, 0, false))
+		assert(not FOCUS.left_circle(outside, guarded, 0, true))
 	assert(not FOCUS.left_circle(inside, outside, 1, false))
 	assert(not FOCUS.left_circle(outside, outside, 0, false))
 	for change in [{"id": "other"}, {"remaining": 1.6}, {"remaining": 0.}, {"aoe_x": 1.}, {"impact_slots": 1}, {"exposed_slots": 2}, {"follow_up": true}]:

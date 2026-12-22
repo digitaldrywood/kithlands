@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"strings"
 )
 
 // Story encounter overlays preserve the base kind, XP, drops and save key.
@@ -165,13 +166,29 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool
 	} else if s := f.currentPatrol(i).Opener; s != nil && e.Cast == s.Name {
 		warning, travel = s.Warning, s.Travel
 	}
-	if warning != "" && f.Progress.Size == 1 && f.Progress.HP[0] > 0 && !f.insideImpact(0, point{e.AOEX, e.AOEZ}, e.Radius) {
-		if vent != nil && f.insideImpact(0, e.point, vent.Pulse.Radius) {
+	if warning == "" || f.Progress.HP[f.Leader] <= 0 {
+		return warning, travel, false, false
+	}
+	for slot := range f.Progress.Size {
+		if f.insideImpact(slot, point{e.AOEX, e.AOEZ}, e.Radius) {
+			return warning, travel, false, false
+		}
+	}
+	if vent != nil {
+		if f.insideImpact(f.Leader, e.point, vent.Pulse.Radius) {
 			return vent.Pulse.Approach, travel, true, true
 		}
-		return clear, travel, true, false
+		var atRisk []string
+		for slot := range f.Progress.Size {
+			if slot != f.Leader && f.insideImpact(slot, e.point, vent.Pulse.Radius) {
+				atRisk = append(atRisk, f.impactName(slot))
+			}
+		}
+		if len(atRisk) > 0 {
+			return vent.Pulse.Name + " • " + strings.Join(atRisk, ", "), travel, true, true
+		}
 	}
-	return warning, travel, false, false
+	return clear, travel, true, false
 }
 
 func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string, caught, damage int) {

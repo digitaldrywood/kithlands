@@ -438,6 +438,53 @@ func TestHabitatWarningReentry(t *testing.T) {
 	}
 }
 
+func TestHabitatPartyWarning(t *testing.T) {
+	f := contractParty(t, "rook")
+	pulse(f, fieldCommand{Action: "story:visit:rook"})
+	d := f.story("rook")
+	f.Target = d.stepID(1)
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
+	e := &f.Foes[i]
+	f.warp(e.add(point{-3, 0}))
+	f.Leader = tank
+	f.Members[healer] = e.add(point{-3, 3})
+	f.Members[striker] = e.add(point{-4, -3})
+	f.advanceFoe(i, .1)
+	if !liveBlast(e) || f.Progress.Size != 3 {
+		t.Fatal("expected a three-hero opening")
+	}
+	f.Members[tank] = e.add(point{0, 1.2})
+	if path := os.Getenv("KITHLANDS_PARTY_VENT"); path != "" {
+		f.Attack = [3]float64{5, 5, 5}
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(clear, risk bool, text string) {
+		t.Helper()
+		v := f.frame(false).Enemies[i]
+		if v.OpeningClear != clear || v.PulseRisk != risk || v.CastWarning != text {
+			t.Fatalf("clear %v, pulse %v, warning %q, want %v %v %q", v.OpeningClear, v.PulseRisk, v.CastWarning, clear, risk, text)
+		}
+	}
+	h := d.Habitat
+	check(true, true, h.Pulse.Approach)
+	f.Leader = healer
+	check(true, true, h.Pulse.Name+" • "+f.impactName(tank))
+	f.Shield = 5
+	f.Members[tank] = point{e.AOEX, e.AOEZ}
+	check(false, false, h.Warning)
+	f.Members[tank] = e.add(point{0, 3})
+	check(true, false, h.Clear)
+	f.Members[striker] = e.add(point{0, 1})
+	f.Progress.HP[striker] = 0
+	check(true, false, h.Clear)
+	f.advanceFoe(i, e.Remaining)
+	check(true, false, f.rules.Origin.Clear)
+	f.Members[tank] = e.add(point{0, 1})
+	check(false, false, h.Pulse.Warning)
+}
+
 func TestHabitatPulseHandoff(t *testing.T) {
 	for _, step := range []int{1, 3} {
 		f := contractParty(t, "rook")
