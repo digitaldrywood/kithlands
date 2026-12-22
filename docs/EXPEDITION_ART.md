@@ -96,6 +96,12 @@ Open `reef_door` in `art/origin_spires.py`. The Glasshouse has five green blades
 
 Keep the sign and handle inside the doorway clearance at 2.8 metres along local Z. Run `field_exterior_test.gd` with an expedition init frame after importing the model. Use the entry view to check the silhouette, then switch between the lit and unlit doorway views to check the relief. Both Fenn and the frontier use the Glasshouse model.
 
+## Grow tube sponges beside a doorway
+
+In `sponge_cluster` in `art/origin_spires.py`, follow the rings up the outside of a sponge, over the bright lip and down into its dark center. Moving the center of each ring by the square of its height gives the stem a gentle bend. Alternating the distance from the wall keeps the shorter tubes visible from the path.
+
+Try changing the lip color on one building. Compare the [approach](proofs/expedition-sponges-NpR5dvnJ/entry.webp) with the [view from above](proofs/expedition-sponges-NpR5dvnJ/threshold.webp). You should see a hollow opening from above and still be able to pick out the leaf or shell on the door.
+
 ## Build a coal fire in Ashfall
 
 Start in `art/region_origins.py` with `coal_pan`. Each stand has six feet and a forged lip. The bed sits 0.409 metres above the ground. Each chunk of charcoal starts inside that bed so the pieces still touch when viewed from the side. `furnace_coal` builds a broken rim and a split in the top face. Change the local random seed to try another arrangement without shifting neighboring models.

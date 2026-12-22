@@ -333,6 +333,46 @@ def reef_door(dispensary):
         shaft(ring[i - 1], point, 0.016, gold, 6)
 
 
+def sponge_cluster(side, dispensary):
+    lip = "f1bc9c" if dispensary else "a6e2d6"
+    skin = "c56275" if dispensary else "9369b6"
+    for i in range(7):
+        height = u(0.45, 1.031)
+        angle = 0.79 + (i - 3) * 0.057
+        ray = radial(angle)
+        ray.x *= side
+        origin = ray * (2.715 if i % 2 else 2.998)
+        spread = ray * (0.02 if i % 2 else 0.094) + front * (i - 3) * 0.011
+        size = 0.076 + height * 0.052
+        rings = [
+            (-0.07, 1.04, "482e51"),
+            (0.32, 0.76, "743e68"),
+            (0.73, 0.92, skin),
+            (0.94, 1.09, skin),
+            (1.00, 1.04, lip),
+            (0.98, 0.81, lip),
+            (0.86, 0.67, "61294c"),
+            (0.61, 0.48, "261834"),
+        ]
+        previous, last = [], ""
+        for level, radius, color in rings:
+            center = origin + up * height * level + spread * level**2
+            ring = []
+            for j in range(9):
+                t = tau * j / 9
+                edge = radial(t) * size * radius * (1 + 0.07 * sin(3 * t + angle))
+                wave = 0.017 * sin(2 * t + angle) - 0.036 * cos(t - (angle if side > 0 else pi - angle))
+                ring.append(center + edge + up * wave * level**3)
+            if previous:
+                tint = (last, color, color, last)
+                for j in range(len(ring)):
+                    face(tint, previous[j - 1], ring[j - 1], ring[j], previous[j])
+            else:
+                face(color, *ring)
+            previous, last = ring, color
+        face(last, *reversed(previous))
+
+
 def reef(dispensary=False):
     # The clinic has a slate foundation and a central lantern chamber.
     if dispensary:
@@ -404,10 +444,7 @@ def reef(dispensary=False):
                 0.089,
             )
         lantern((side * 0.998, 1.685, 2.39), aqua)
-        for i in range(7):
-            d = radial(i * 2.4)
-            p = d * 0.429 + V((side * 1.774, 0, 1.959))
-            shaft(p, p + up * u(0.45, 1.031), 0.081, "985068", 5, 0.124)
+        sponge_cluster(side, dispensary)
 
 
 def frost(clock=False):
