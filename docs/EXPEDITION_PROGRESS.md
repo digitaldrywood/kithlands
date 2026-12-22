@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 21 · Rear strike footwork
+
+61132024 gives stationary melee fighters three steps to face an enemy behind them. The [ankle comparison](proofs/expedition-reversal-FnFqtZsw/feet.webp) pairs old and new frames for Alden and Rook. Alden’s cape hides part of the transfer and Rook’s robe obscures most of it. The [full swing](proofs/expedition-reversal-FnFqtZsw/swing.webp) shows both silhouettes. I inspected the browser frames from client/e2e/expedition-turn.mjs --strike-turn. Yaw and attack clock matched across all 13 samples per hero. Godot headless scripts/field_limb_test.gd passed 38 builds. Twenty melee builds faced three fixed bearings and a sidestep at 24, 30, 60 and 120 Hz. Alden Mill Warden’s maximum per-frame travel of the quieter ankle on the half turn fell from 149 to 16 mm. The headless support, volley and stride suites, eight client tests, client build, 30 archive comparisons and both signed local Mac first-quest reloads passed. The separate field_pivot_test.gd restart failure also reproduces on the preceding build. Native rendered comparison remains open.
+
 ## December 21 · Separating Elin and Pella
 
 In bd2c6d70, trainer labels avoid the tracked quest host's interaction area. [Before and after](proofs/expedition-trainer-iYsHlhGD/names.webp) shows Pella's label moving off Elin's coat. In [the two tap results](proofs/expedition-trainer-iYsHlhGD/visits.webp), tapping Elin gives the distance to her, and tapping the shifted name opens Pella Reed's cooking lesson. Neither starts a walk or accepts the quest.
