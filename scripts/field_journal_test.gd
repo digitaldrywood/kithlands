@@ -493,6 +493,9 @@ func _check_tracking() -> void:
 	hud.info.detour = {"host":"one_0", "stations":["one_1", "one_2", "one_3"]}
 	route.refresh(hud, 10)
 	assert(route.caption == "Map explored stations")
+	hud.info.detour.map_clue = "North shore"
+	route.refresh(hud, 10)
+	assert(route.caption == "Map  ·  North shore" and route.order == "map:one")
 	route.pressed_order = route.order
 	route.follow(hud)
 	assert(events.back() == "map")

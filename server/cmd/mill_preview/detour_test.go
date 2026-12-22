@@ -13,7 +13,7 @@ func puzzleStation(t *testing.T, d storyDef, v fieldFrame) string {
 	view := v.Detour
 	p := d.Detour
 	if view.Status != "active" || p.Mode != "order" && p.Mode != "links" && p.Mode != "survey" {
-		if len(view.Stations) != 0 {
+		if len(view.Stations) != 0 || view.MapClue != "" {
 			t.Fatal("unexpected puzzle stations", view)
 		}
 		return view.Destination
@@ -29,7 +29,7 @@ func puzzleStation(t *testing.T, d storyDef, v fieldFrame) string {
 			}
 		}
 	}
-	if view.Destination != "" || !slices.Equal(view.Stations, stations) || q.ID != detourID(d.ID) || q.Action != "" || q.Objective != objective || objective == "" || !strings.Contains(q.Description, p.Help) {
+	if view.MapClue == "" || view.MapClue != p.MapClue || view.Destination != "" || !slices.Equal(view.Stations, stations) || q.ID != detourID(d.ID) || q.Action != "" || q.Objective != objective || objective == "" || !strings.Contains(q.Description, p.Help) {
 		t.Fatalf("expected a clue and available stations, got %+v and %+v", view, q)
 	}
 	if p.Mode == "survey" {

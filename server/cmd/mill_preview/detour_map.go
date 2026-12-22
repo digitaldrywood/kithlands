@@ -46,7 +46,7 @@ type errandPrize struct {
 
 type detourPlan struct {
 	Rewards                                  []errandPrize
-	Puzzle, Survey, Nest                     string
+	Puzzle, Survey, Nest, MapClue            string
 	Tasks                                    []detourTask
 	Bakery                                   *bakeryPlan
 	Spring                                   *detourTask
@@ -111,6 +111,9 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	}
 	if p.XP < 1 || p.Level < 1 || p.LegacyGold < 0 {
 		return nil, fmt.Errorf("invalid quest reward for %s", d.ID)
+	}
+	if (p.Puzzle != "" || p.Survey != "") != (p.MapClue != "") {
+		return nil, fmt.Errorf("invalid station map clue for %s", d.ID)
 	}
 	if (p.Mode == "order" || p.Mode == "links") != (p.Puzzle != "") {
 		return nil, fmt.Errorf("invalid puzzle objective for %s", d.ID)

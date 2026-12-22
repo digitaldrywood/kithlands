@@ -99,6 +99,8 @@ static func _card(a, rect: Rect2):
 		task = a.tracked.get("objective", "")
 		if a.tracked.get("offer"):
 			task = preload("res://field_journal.gd").tracker_line(a.tracked, a.frame)
+		elif preload("res://field_journal.gd").has_stations(a.frame, a.tracked) and a.frame.detour.get("map_clue"):
+			task = a.frame.detour.map_clue
 		elif a.tracked.get("ready", false) and a.tracked.get("label", ""):
 			task = a.tracked.label
 	var pos := rect.get_center()

@@ -43,7 +43,7 @@ func refresh(hud, y: float) -> void:
 		return
 	if Journal.has_stations(hud.info, quest):
 		order = "map:" + quest.id
-		caption = "Map explored stations"
+		caption = "Map  ·  " + hud.info.detour.map_clue if hud.info.detour.get("map_clue") else "Map explored stations"
 		hud._place(self, 17, y, 276, 54, caption)
 		return
 	var talk := Journal.conversation(quest)

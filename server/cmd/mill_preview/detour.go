@@ -34,6 +34,7 @@ type errandDetails struct {
 }
 
 type detourView struct {
+	MapClue     string         `json:"map_clue,omitempty"`
 	Reminder    string         `json:"reminder,omitempty"`
 	Roost       string         `json:"roost,omitempty"`
 	Capacity    int            `json:"capacity,omitempty"`
@@ -793,6 +794,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Progress = "Complete"
 		row.Objective = ""
 	} else if (p.Puzzle != "" || p.Survey != "") && t.status() == "active" {
+		frame.Detour.MapClue = p.MapClue
 		frame.Detour.Destination = ""
 		for n := 1; n <= 3; n++ {
 			if p.Survey != "" && t.mask&(1<<(n-1)) != 0 {
