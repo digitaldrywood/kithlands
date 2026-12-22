@@ -311,7 +311,11 @@ func _ready() -> void:
 	zoom.visible = touch
 	_button(power_button, powers.emit)
 	_button(march, _party_shortcut)
-	_button(pack, bag.emit)
+	_button(pack, _activate.bind(hotkeys.size()))
+	pack.gui_input.connect(_hover_skill.bind(hotkeys.size()))
+	pack.button_down.connect(_hold.bind(hotkeys.size()))
+	pack.button_up.connect(_release_skill.bind(hotkeys.size()))
+	pack.mouse_exited.connect(_leave_skill.bind(hotkeys.size()))
 	_button(find_button, _open_find)
 	find_button.button_down.connect(func(): pressed_find = find_id)
 	_button(journal_button, journal.emit)
@@ -470,7 +474,8 @@ func _hold(i: int) -> void:
 		hold_serial += 1
 		var serial := hold_serial
 		await get_tree().create_timer(0.45).timeout
-		if serial == hold_serial and hotkeys[i].is_pressed():
+		var button: Button = pack if i == hotkeys.size() else hotkeys[i]
+		if serial == hold_serial and button.is_pressed():
 			_preview(i)
 			inspecting = true
 
@@ -500,6 +505,9 @@ func _advance_skill_tip(delta: float) -> void:
 
 func _activate(i: int) -> void:
 	if inspecting:
+		return
+	if i == hotkeys.size():
+		bag.emit()
 		return
 	use_slot(i, true)
 
@@ -1059,7 +1067,11 @@ func _layout() -> void:
 			skills[i].name + "  [" + action_keys[i] + "] " + _requirement(skills[i])
 		)
 		x += pitch
-	_place(pack, x + 4, h - 104, pitch - 6, pitch - 6, "Bags  [B]")
+	_place(pack, x + 4, h - 104, pitch - 6, pitch - 6, "")
+	var free := BAR.company_free(info)
+	pack.accessibility_name = "Bags  [B]"
+	if free >= 0:
+		pack.accessibility_name += "  %d free company gear slots" % free
 	var base := h - 226 if portrait else h - 18
 	for i in nearby.size():
 		if i >= options.size():
@@ -1084,7 +1096,7 @@ func _refresh_bar() -> void:
 	if layout != _rail_layout:
 		_rail_layout = layout
 		rail.queue_redraw()
-	var bag_display := [pack.get_rect(), touch, high_contrast, info.gold, gold_gain, gold_left > 0.]
+	var bag_display := [pack.get_rect(), touch, high_contrast, BAR.company_free(info), info.gold, gold_gain, gold_left > 0.]
 	if bag_display != _purse_display:
 		_purse_display = bag_display
 		purse.queue_redraw()

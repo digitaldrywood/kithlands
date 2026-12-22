@@ -59,6 +59,8 @@ if (!camp && !battle && process.argv.includes("--long-name")) {
   item.name = "Stonecut edge of the " + item.affix;
   writeFileSync(save, JSON.stringify(sample));
 }
+const space = process.argv.includes("--bag-space");
+const touchSpace = space && process.argv.includes("--touch");
 const rebound = process.argv.includes("--rebound");
 const lootKey = rebound ? "1" : "y";
 const reviewGear = upgradeSlot || process.argv.includes("--review-gear");
@@ -104,7 +106,7 @@ try {
     portrait = { width: 840, height: 1020 };
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: landscape,
-    hasTouch: !rebound,
+    hasTouch: space ? touchSpace : !rebound,
     headless: true,
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -219,7 +221,63 @@ try {
   const start = await enter();
   assert.equal(start.auto_loot, clickLoot);
   const walking = supplies || process.argv.includes("--walking");
-  if (process.argv.includes("--bearing")) {
+  if (space) {
+    const bag = start.storage.packs.company;
+    const slots = start.skills
+      .slice(0, 9)
+      .filter((s) => s.learned !== false).length;
+    const x = 641 + 36 * slots;
+    const inspect = async (label, point = { x, y: 648 }) => {
+      if (touchSpace) {
+        const session = await context.newCDPSession(page);
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [point],
+        });
+        await page.waitForTimeout(680);
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await session.detach();
+      } else {
+        await page.mouse.move(x - 28, 622);
+        await page.mouse.move(x, 648, { steps: 6 });
+      }
+      await shot(label);
+    };
+    await shot("space-before");
+    await inspect("space-info");
+    assert.deepEqual((await frame(() => true)).loot, start.loot);
+    await page.mouse.move(850, 300);
+    const [wolf] = start.loot;
+    assert.equal(wolf.items.length, 1);
+    const [taken] = await Promise.all([
+      frame((f) => f.loot?.length === 1 && f.storage?.packs?.company),
+      page.keyboard.press("Shift+" + lootKey),
+    ]);
+    assert.equal(taken.storage.packs.company.used, bag.used + 1);
+    assert.equal(taken.storage.packs.company.capacity, bag.capacity);
+    assert.equal(taken.gold, start.gold + wolf.gold);
+    await shot("space-gain");
+    await page.waitForTimeout(3000);
+    await inspect("space-after");
+    if (touchSpace) {
+      await page.setViewportSize({ width: 740, height: 1120 });
+      await page.waitForTimeout(700);
+      const point = { x: 370 + (36 * slots * 1.86 * 740) / 1280, y: 1044 };
+      await inspect("space-portrait", point);
+      await page.touchscreen.tap(point.x, point.y);
+    } else await page.mouse.click(x, 648);
+    await shot("space-open");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Company gear slots",
+      bag.used,
+      taken.storage.packs.company.used,
+      bag.capacity,
+    );
+  } else if (process.argv.includes("--bearing")) {
     const [wolf, bat] = start.loot;
     assert(wolf.near && bat.near && !start.auto_loot);
     const gap = (f, drop) => {

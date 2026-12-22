@@ -18,12 +18,38 @@ func run() -> void:
 	potion.potion = {"count": 0, "recipient": -1}
 	assert(HUD.BAR.portrait_slot(potion) == -1)
 	assert(HUD.GUIDE.source(potion, party) == "Party supply    ·    0 in bags")
+	var gear := {
+		"party": [{"name": "Mira", "hero_id": "mira"}],
+		"storage": {"packs": {
+			"company": {"capacity": 12, "used": 11},
+			"mira": {"capacity": 4, "used": 2, "filter": "hands"},
+			"rook": {"capacity": 4, "used": 1}
+		}, "filters": [{"id": "hands", "name": "Hand slots"}]}
+	}
+	assert(HUD.BAR.company_free({}) == -1)
+	assert(HUD.BAR.company_free(gear) == 1)
+	assert(HUD.BAR.bag_rows(gear) == [["Company bag", "Shared", 11, 12], ["Mira", "Hand slots", 2, 4]])
+	gear.storage.packs.company.used = 13
+	assert(HUD.BAR.company_free(gear) == 0)
 	var hud := HUD.new()
 	root.add_child(hud)
 	hud.ordered.connect(func(id): orders.append(id))
 	hud.touch = true
 	hud.skills = [{"id": "guard", "locked": false, "owner": 0}]
 	hud.info = {"party": [{}]}
+	var openings := []
+	hud.bag.connect(func(): openings.append(true))
+	hud.pack.button_down.emit()
+	hud._preview(hud.hotkeys.size())
+	hud.inspecting = true
+	hud.pack.button_up.emit()
+	hud.pack.pressed.emit()
+	assert(openings.is_empty() and hud.hovered == hud.hotkeys.size())
+	hud._advance_skill_tip(3.)
+	hud.pack.button_down.emit()
+	hud.pack.button_up.emit()
+	hud.pack.pressed.emit()
+	assert(openings.size() == 1 and hud.hovered == -1 and orders.is_empty())
 	var guard: Button = hud.hotkeys[0]
 	guard.mouse_entered.emit()
 	assert(hud.hovered == -1)

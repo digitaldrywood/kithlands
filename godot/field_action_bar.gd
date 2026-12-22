@@ -85,8 +85,107 @@ static func portrait_slot(skill: Dictionary) -> int:
 	return int(skill.potion.recipient if skill.has("potion") else skill.get("owner", -1))
 
 
+static func company_free(data: Dictionary) -> int:
+	var bag: Dictionary = data.get("storage", {}).get("packs", {}).get("company", {})
+	return maxi(0, int(bag.capacity) - int(bag.used)) if bag else -1
+
+
+static func bag_rows(data: Dictionary) -> Array:
+	var storage: Dictionary = data.get("storage", {})
+	var packs: Dictionary = storage.get("packs", {})
+	var rows := []
+	for member in [{"hero_id": "company", "name": "Company bag"}] + data.get("party", []):
+		var id: String = member.get("hero_id", "")
+		var bag: Dictionary = packs.get(id, {})
+		if not bag:
+			continue
+		var rule := "Shared"
+		if id != "company":
+			rule = str(bag.get("filter", "any")).capitalize()
+			for filter in storage.get("filters", []):
+				if filter.id == bag.get("filter"):
+					rule = filter.name
+					break
+		rows.append([member.name, rule, int(bag.used), int(bag.capacity)])
+	return rows
+
+
+static func _bag_tip(hud, compact: bool) -> void:
+	var rows := bag_rows(hud.info)
+	if rows.is_empty():
+		return
+	var height := 83 + 31 * rows.size()
+	var width := clampf(hud.sheet.size.x - 318., 330., 448.) if compact else 448.
+	if not _start_tip(hud, hud.pack.get_rect(), height, compact, width):
+		return
+	hud._box(Rect2(0, 0, width, height), hud.BRASS, Color("0a101bfa"))
+	hud._text(Rect2(14, 6, 196, 26), "Gear slots" if hud.touch else "Gear slots    [B]", 18, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	var route := "Packs first" if hud.info.storage.get("route_loot", false) else "Company bag first"
+	hud._text(Rect2(148, 6, width - 162, 26), route, 16, hud.LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+	var y := 36
+	for row in rows:
+		var free := maxi(0, row[3] - row[2])
+		var ink := Color("ffac89") if free == 0 else Color("8adace")
+		hud._text(Rect2(14, y, width - 226, 25), row[0], 16, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+		hud._text(Rect2(width - 204, y, 90, 25), row[1], 15, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+		hud._text(Rect2(width - 114, y, 100, 25), "%d / %d used" % [row[2], row[3]], 16, ink, HORIZONTAL_ALIGNMENT_RIGHT)
+		hud.canvas.draw_rect(Rect2(14, y + 25, width - 28, 3), Color("394b59"))
+		hud.canvas.draw_rect(Rect2(14, y + 25, (width - 28) * clampf(float(row[2]) / maxf(1., row[3]), 0., 1.), 3), ink)
+		y += 31
+	var free := company_free(hud.info)
+	var summary := "Company bag full" if free == 0 else "%d free in company bag" % free
+	if not compact:
+		summary += "   ·   Materials stack separately"
+	hud._text(Rect2(14, y + 6, width - 28, 27), summary, 15, hud.GOLD)
+	hud.canvas.draw_set_transform(Vector2.ZERO, 0., Vector2.ONE)
+
+
+static func _start_tip(hud, r: Rect2, height: int, compact: bool, width := 448.) -> bool:
+	var area: Vector2 = hud.sheet.size
+	var zoom := 1.
+	if hud.touch and not compact:
+		var portrait_scale := 1.5 if area.y > area.x else 1.15
+		zoom = clampf(portrait_scale / hud.sheet.scale.x, 1., minf(1.55, (area.x - 24.) / width))
+	var extent := Vector2(width, height) * zoom
+	var edge := 12. if area.x < 1042 or hud.touch else 296.
+	var left := clampf(r.get_center().x - extent.x * .5, edge, area.x - edge - extent.x)
+	var bottom := r.position.y - (64. if hud.info.cast else 32.)
+	if compact:
+		left = area.x - extent.x - 12.
+		bottom = area.y - 174.
+	elif area.x < 940:
+		bottom -= 174 + hud.options.size() * 49
+	elif hud.touch and hud.joystick.visible:
+		left = maxf(left, hud.joystick.get_rect().end.x + 10.)
+	if hud.hovered == hud.hotkeys.size() and area.x >= 1042. and not hud.info.get("combat") and not hud.foe:
+		left = area.x - extent.x - 14.
+	if hud.loot_button and hud.loot_button.visible:
+		bottom = minf(bottom, hud.loot_button.position.y / hud.sheet.scale.y - 8.)
+	for button in hud.nearby:
+		if button.visible and button.position.x < left + extent.x + 8. and button.get_rect().end.x > left - 8.:
+			bottom = minf(bottom, button.position.y - 8.)
+	var bounds := Rect2(Vector2(left, bottom - extent.y).round(), extent)
+	for notice: Rect2 in hud.overlay_areas:
+		if bounds.intersects(notice.grow(6.)):
+			var above := notice.position.y - extent.y - 8.
+			if above < 8.:
+				return false
+			bounds.position.y = above
+	bounds.position.y = maxf(8., bounds.position.y)
+	bounds = _combat_tip(hud, bounds)
+	hud.overlay_areas.append(bounds)
+	if hud.touch:
+		var tip := Vector2(r.get_center().x, r.position.y - 8.)
+		hud.canvas.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -10), tip + Vector2(9, -10)]), hud.GOLD)
+	hud.canvas.draw_set_transform(bounds.position, 0., Vector2.ONE * zoom)
+	return true
+
+
 static func tooltip(hud) -> void:
 	if hud.bag_open or hud.receipt_covered:
+		return
+	if hud.hovered == hud.hotkeys.size():
+		_bag_tip(hud, hud.touch and hud.sheet.size.y > hud.sheet.size.x * 1.25 and hud.sheet.size.x >= 648)
 		return
 	if hud.hovered < 0 or hud.hovered >= hud.skills.size():
 		return
@@ -111,40 +210,8 @@ static func tooltip(hud) -> void:
 		if single_line:
 			saved += 20
 		height -= saved
-	var zoom := 1.
-	if hud.touch and not compact:
-		var portrait_scale := 1.5 if area.y > area.x else 1.15
-		zoom = clampf(portrait_scale / hud.sheet.scale.x, 1., minf(1.55, (area.x - 24.) / 448.))
-	var extent := Vector2(448, height) * zoom
-	var edge := 12. if area.x < 1042 or hud.touch else 296.
-	var left := clampf(r.get_center().x - extent.x * .5, edge, area.x - edge - extent.x)
-	var bottom := r.position.y - (64. if hud.info.cast else 32.)
-	if compact:
-		left = area.x - extent.x - 12.
-		bottom = area.y - 174.
-		for button in hud.nearby:
-			if button.visible and button.position.y < bottom and button.get_rect().end.y > bottom - extent.y - 6.:
-				bottom = button.position.y - 8.
-		if hud.loot_button and hud.loot_button.visible:
-			bottom = minf(bottom, hud.loot_button.position.y / hud.sheet.scale.y - 8.)
-	elif area.x < 940:
-		bottom -= 174 + hud.options.size() * 49
-	elif hud.touch and hud.joystick.visible:
-		left = maxf(left, hud.joystick.get_rect().end.x + 10.)
-	var bounds := Rect2(Vector2(left, bottom - extent.y).round(), extent)
-	for notice: Rect2 in hud.overlay_areas:
-		if bounds.intersects(notice.grow(6.)):
-			var above := notice.position.y - extent.y - 8.
-			if above < 8.:
-				return
-			bounds.position.y = above
-	bounds.position.y = maxf(8., bounds.position.y)
-	bounds = _combat_tip(hud, bounds)
-	hud.overlay_areas.append(bounds)
-	if hud.touch:
-		var tip := Vector2(r.get_center().x, r.position.y - 8.)
-		hud.canvas.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -10), tip + Vector2(9, -10)]), hud.GOLD)
-	hud.canvas.draw_set_transform(bounds.position, 0., Vector2.ONE * zoom)
+	if not _start_tip(hud, r, height, compact):
+		return
 	var x := 0.
 	var y := 0.
 	var pane := Rect2(x, y, 448, height)
@@ -320,6 +387,12 @@ static func slot(hud, i: int) -> void:
 static func pack(hud) -> void:
 	_icon(hud, hud.pack, "bag", false)
 	_keycap(hud, hud.pack.get_rect(), "B")
+	var free := company_free(hud.info)
+	if free >= 0:
+		var ink: Color = Color("ffac89") if free == 0 else hud.GOLD
+		var badge := Rect2(hud.pack.get_rect().end.x - 27, hud.pack.position.y - 4, 29, 21)
+		hud._box(badge, ink, Color("59251e") if free == 0 else hud.INK, 3)
+		hud._text(badge, str(free), 15, ink)
 	hud._text(
 		Rect2(
 			hud.pack.position.x - 4,
