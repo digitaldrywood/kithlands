@@ -160,8 +160,15 @@ func _run() -> void:
 	_check(orders.is_empty() and "×3" in text and "2   →   5" in text, "incorrect stack preview")
 	_check("Strong cloth." in text and text.count("Weaving") == 1 and "2 per recipe" in text, "recipe grouping")
 	_check("Wrap" in text and "Mantle" in text and "Pattern needed" in text and "Tea" not in text, "recipe matches")
+	_check("Enough Flax in bags" in text, "existing material supply")
+	data.recipes = data.recipes.duplicate(true)
+	for index in [0, 1]:
+		data.recipes[index].needs.flax = 7
+	window.refresh(data)
+	_check("Still need 2 more Flax" in _facts(window), "missing material after pickup")
 	data.inventory[0].quantity = 5
 	window.refresh(data)
+	_check("Enough Flax after pickup" in _facts(window) and "Still need" not in _facts(window), "pickup covers only this material")
 	_check("5   →   8" in _facts(window), "stale inventory")
 	_check("In bags 5 → 8" in supply.get_child(2).text and "In bags 5 → 8" in supply.tooltip_text, "Stale stack totals on row")
 	data.recipes = data.recipes.duplicate(true)

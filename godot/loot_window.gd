@@ -409,16 +409,24 @@ func _supply_uses(item: Dictionary) -> void:
 	for recipe in _recipes:
 		if not recipe.get("needs") or not recipe.needs.has(item.id):
 			continue
-		var group := "%s   ·   %d per recipe" % [recipe.profession, recipe.needs[item.id]]
+		var required := int(recipe.needs[item.id])
+		var group := "%s   ·   %d per recipe" % [recipe.profession, required]
 		if not groups.has(group):
-			groups[group] = []
+			groups[group] = {"titles": [], "required": required}
 		var title: String = recipe.name
 		if recipe.get("pattern") and not recipe.get("learned"):
 			title += "   ·   Pattern needed"
-		groups[group].append(title)
+		groups[group].titles.append(title)
 	for group in groups:
 		_fact(group, GOLD)
-		for title in groups[group]:
+		var missing := int(groups[group].required) - _supply_count - int(item.quantity)
+		if missing > 0:
+			_fact("Still need %d more %s" % [missing, item.name], Color("ffac99"), 15)
+		elif _supply_count < groups[group].required:
+			_fact("Enough %s after pickup" % item.name, Color("8de0b2"), 15)
+		else:
+			_fact("Enough %s in bags" % item.name, MUTED, 15)
+		for title in groups[group].titles:
 			_fact(title, PAPER, 15)
 
 
