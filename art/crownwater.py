@@ -223,9 +223,11 @@ def bells():
             for j in range(3):
                 for i in range(11):
                     d = spoke(i * tau / 11 + 0.27 * j)
+                    brow = max(0, d.z) ** 2
                     b.lock(
-                        Y * (0.355 + j * 0.16) + d * 0.222,
-                        d * (0.59 - j * 0.13) + Y * (0.15 + j * 0.159),
+                        Y * (0.355 + j * 0.16 + brow * 0.21) + d * 0.222,
+                        d * (0.59 - j * 0.13 - brow * 0.18)
+                        + Y * (0.15 + j * 0.159 + brow * 0.19),
                         Y,
                         0.191,
                         "ce4257" if j != 1 else "fda457",
@@ -334,6 +336,7 @@ def trackers():
                     )
             p = V((s * 0.213, 1.126, 0.728))
             if id == "cf_pat14":
+                p += Y * 0.126 + X * (s * 0.042) - Z * 0.045
                 horn = part(id, "Snout", (0, 0.97, 0.47), "Crest" + side, p)
                 for j in range(5):
                     d = V((s * (0.063 + 0.088 * j), 0.71 - 0.12 * j, -0.309))
@@ -342,7 +345,7 @@ def trackers():
                     pearl(horn, p + d * 0.87, 0.039)
                 head.oval(sea, p, 0.136, 0.116, 0.177, 9, 1)
                 pearl(head, p + Z * 0.151, 0.069)
-                head.line(gold, p + Z * 0.135, (0, 1.143, 0.954), 0.039, 0.048, 9, 1)
+                head.line(gold, p + Z * 0.135, (0, 1.269, 0.909), 0.039, 0.048, 9, 1)
             elif id == "cf_pat07":
                 for j in range(6):
                     head.lock(
