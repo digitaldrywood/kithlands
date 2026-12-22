@@ -62,11 +62,17 @@ func _swing(actor: Node3D, label: String) -> void:
 	var support := Vector3.ZERO
 	var plant := Vector3.ZERO
 	var samples := 0
+	var weapon: MeshInstance3D = actor.attire.relics.hand
+	var grip := weapon.get_parent().get_node_or_null("Grip") as Skeleton3D
+	var deviation := 0.
 	var rebound := false
 	var windup := false
 	actor.attack = 1.
 	for frame in 52:
 		actor._process(1. / 60.)
+		if bones.has_melee_pose() and weapon.visible:
+			var palm := grip.get_bone_pose_rotation(1) * Vector3.BACK if grip else Vector3.BACK
+			deviation = maxf(deviation, palm.angle_to(weapon.basis.y))
 		peak = maxf(peak, bones._plant)
 		if bones.effort(actor.attack) > .998:
 			held += 1
@@ -86,6 +92,9 @@ func _swing(actor: Node3D, label: String) -> void:
 				plant = a
 				support = b
 			samples += 1
+	if bones.has_melee_pose():
+		print(label, " maximum grip angle ", rad_to_deg(deviation))
+		_check(deviation < deg_to_rad(12.), label + " weapon slips across the fingers")
 	_check(held > 0, label + " missed held pose")
 	_check(peak > .99 and windup and rebound, label + " lost follow-through")
 	_check(reach > .14 and (not bones._legs or samples >= 5), label + " missing loaded pose")

@@ -1109,6 +1109,7 @@ func _process(dt: float) -> void:
 			_hang_cargo()
 	if bones.salute_pitch > 0. and attire.relics.hand.mesh:
 		attire.relics.hand.rotation.x += bones.salute_pitch
+	attire.relics.harness.align_grip(attire.relics.hand, bones.has_melee_pose())
 	var casting: bool = bones.swing_clock > 0. and (attire.relics.caster or bones.sun_cast)
 	if casting or (bones.support.mending() and casts("mend", "")):
 		if not weave:

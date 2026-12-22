@@ -316,6 +316,7 @@ func _tour() -> void:
 	var air_strike := false
 	var rear_draw := false
 	var wrist_study := false
+	var grip_study := false
 	var far_planes := false
 	var climate_fronts := {}
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
@@ -343,6 +344,7 @@ func _tour() -> void:
 		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
 		wrist_study = "wrist_study=1" in flags
+		grip_study = "grip_study=1" in flags
 		benchmark = jump_study or strike_turn or "benchmark=1" in flags
 		air = "air=1" in flags
 		_bridge_angles = "bridge_angles=1" in flags
@@ -415,7 +417,7 @@ func _tour() -> void:
 		await _brake_turn()
 		return
 	if strike_turn:
-		await _strike_turn(rear_draw, air_strike, wrist_study)
+		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study)
 		return
 	if benchmark and garden:
 		await _garden()
@@ -808,7 +810,7 @@ func _brake_turn() -> void:
 			index += 1
 
 
-func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool) -> void:
+func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -874,6 +876,12 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool) -> void:
 				flights[0].custom_step(1. / 24.)
 			var slow := (air_strike and frame <= 3) or (wrist_study and frame <= 6)
 			actor._process(1. / 60. if slow else 1. / 24.)
+		if grip_study:
+			var weapon: MeshInstance3D = actor.attire.relics.hand
+			var elbow: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.WristR)
+			var grip: Vector3 = actor.bones.to_global(elbow * weapon.position)
+			game.camera.global_position = grip + actor.global_basis * Vector3(.76, .13, .24)
+			game.camera.look_at(grip)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var label := "strike%d" % frame

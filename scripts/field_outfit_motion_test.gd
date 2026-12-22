@@ -152,6 +152,34 @@ func _check_rest(roster: Array, classes: Dictionary) -> void:
 	_check(count == 38 and bearings.size() == 9, "incomplete starting poses")
 
 
+func _check_grip(a: ACTOR, label: String) -> void:
+	var weapon: MeshInstance3D = a.attire.relics.hand
+	var wrist := weapon.get_parent() as MeshInstance3D
+	var grip := wrist.get_node_or_null(wrist.skeleton) as Skeleton3D
+	if not grip or not wrist.skin or wrist.skin.get_bind_count() != 2:
+		_check(false, label + " missing grip skin")
+		return
+	var palm := grip.get_bone_global_pose(1) * wrist.skin.get_bind_pose(1)
+	_check((palm * weapon.position).distance_to(weapon.position) < .0001, label + " moved grip center")
+	var moving := 0
+	var fixed := 0
+	for surface in wrist.mesh.get_surface_count():
+		var data := wrist.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+		var indices: PackedInt32Array = data[Mesh.ARRAY_BONES]
+		for i in vertices.size():
+			var weight := weights[4 * i + 1]
+			if vertices[i].y < -.31 and weight > .999 and indices[4 * i + 1] == 1:
+				moving += 1
+			if vertices[i].y > -.15 and weights[4 * i] > .999 and indices[4 * i] == 0:
+				fixed += 1
+	_check(moving > 40 and fixed > 8, label + " missing finger or forearm weights")
+	for attachment in a.attire.relics.harness._fingers:
+		var rest: Transform3D = a.attire.relics.harness._fingers[attachment]
+		_check(attachment.transform.is_equal_approx(palm * rest), label + " detached " + str(attachment.name))
+
+
 func _check_rig(a: ACTOR, label: String, swimmer: bool) -> void:
 	var bones: Skeleton3D = a.bones
 	var parents := {"Traveler": "", "Cowl": "Traveler", "Mantle": "Traveler"}
@@ -188,6 +216,7 @@ func _check_rig(a: ACTOR, label: String, swimmer: bool) -> void:
 		if joint.begins_with("Boot") or joint.begins_with("Sole"):
 			_check_binding(bones, "Dress" + joint, index, nameplate)
 	_check(a.attire.relics.hand.get_parent() == body.get_node("GloveR/WristR"), label + " detached grip")
+	_check_grip(a, label)
 	if swimmer:
 		_check(body.has_node("Tail/FittedLegs") and body.has_node("Tail/Fluke/FittedFeet"), label + " missing tail fittings")
 		return
@@ -237,11 +266,13 @@ func _trial(id: String, card: Dictionary, profile := {}, reverse := false, rigs_
 	a.set_process(false)
 	var kit := CAREERS.fitted(card)
 	if rigs_only:
+		kit.append({"slot": "ring_2", "equipped": true, "role": card.role, "level": 10, "rarity": "epic"})
 		for items: Array in [[], kit]:
 			a.attire.refresh(items, card.role, card.title, card)
 			a.facade_stowed = true
 			a._process(1. / 60.)
 			_check(not a.attire.relics.hand.visible, id + " weapon crossed the wall")
+			_check(a.attire.relics.harness._grip.get_bone_pose_rotation(1).is_equal_approx(Quaternion.IDENTITY), id + " retained grip")
 			a.facade_stowed = false
 			a._process(1. / 60.)
 			_check(a.attire.relics.hand.visible, id + " weapon remained stowed")

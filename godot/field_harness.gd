@@ -37,6 +37,64 @@ var helmet: MeshInstance3D
 var _head: MeshInstance3D
 var _wearer := ""
 var _coat: Vector3
+var _grip: Skeleton3D
+var _fingers: Dictionary[Node3D, Transform3D] = {}
+
+
+static func _weighted_grip(source: ArrayMesh) -> ArrayMesh:
+	if source.has_meta(&"_weighted_grip"):
+		var existing: ArrayMesh = source.get_meta(&"_weighted_grip").get_ref()
+		if existing:
+			return existing
+	var mesh := ArrayMesh.new()
+	mesh.blend_shape_mode = source.blend_shape_mode
+	for i in source.get_blend_shape_count():
+		mesh.add_blend_shape(source.get_blend_shape_name(i))
+	for i in source.get_surface_count():
+		var data := source.surface_get_arrays(i)
+		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var indices := PackedInt32Array()
+		var weights := PackedFloat32Array()
+		indices.resize(points.size() * 4)
+		weights.resize(points.size() * 4)
+		for j in points.size():
+			var bend := smoothstep(.251, .298, -points[j].y)
+			indices[j * 4 + 1] = 1
+			weights[j * 4] = 1. - bend
+			weights[j * 4 + 1] = bend
+		data[Mesh.ARRAY_BONES] = indices
+		data[Mesh.ARRAY_WEIGHTS] = weights
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data, source.surface_get_blend_shape_arrays(i))
+		mesh.surface_set_material(i, source.surface_get_material(i))
+	source.set_meta(&"_weighted_grip", weakref(mesh))
+	return mesh
+
+
+func _bind_grip(wrist: MeshInstance3D, center: Vector3) -> void:
+	_grip = Skeleton3D.new()
+	_grip.name = "Grip"
+	wrist.add_child(_grip)
+	_grip.add_bone("Forearm")
+	_grip.add_bone("Palm")
+	_grip.set_bone_parent(1, 0)
+	_grip.set_bone_rest(1, Transform3D(Basis.IDENTITY, center))
+	_grip.reset_bone_poses()
+	wrist.mesh = _weighted_grip(wrist.mesh)
+	wrist.skin = _grip.create_skin_from_rest_transforms()
+	wrist.skeleton = wrist.get_path_to(_grip)
+
+
+func align_grip(weapon: MeshInstance3D, melee: bool) -> void:
+	var rotation := Quaternion.IDENTITY
+	if melee and weapon.visible and weapon.mesh:
+		var turn := Quaternion(Vector3.BACK, weapon.basis.y.normalized())
+		rotation = Quaternion.IDENTITY.slerp(turn, .90)
+	_grip.set_bone_pose_rotation(1, rotation)
+	var basis := Basis(rotation)
+	var pivot := weapon.position
+	var correction := Transform3D(basis, pivot - basis * pivot)
+	for piece in _fingers:
+		piece.transform = correction * _fingers[piece]
 
 
 func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) -> void:
@@ -80,12 +138,16 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 		var sleeve: MeshInstance3D = arm.get_node("Right" if side == "R" else "Left")
 		_sleeves.append(sleeve)
 		_mount(arm, "shoulders", flip * sleeve.scale)
+		if side == "R":
+			_bind_grip(wrist, hand.position)
 		_lining.append(wrist)
 		_wrists[wrist] = wrist.mesh
 		var size: float = HAND_SIZE.get(kind, 1.)
 		for slot in ["hands", "ring_1" if side == "L" else "ring_2"]:
 			var piece := _mount(wrist, slot, flip * size)
 			piece.position = PALM * flip * (1. - size)
+			if side == "R":
+				_fingers[piece] = piece.transform
 		_mount(wrist, "wrists", flip)
 		if side == "L":
 			_draw_hand = wrist
