@@ -377,6 +377,47 @@ func TestTacticsOverlappingBlasts(t *testing.T) {
 	}
 }
 
+func TestTacticsCorridorEscape(t *testing.T) {
+	for n := range 4 {
+		f := marchingTrio(t)
+		direction := 1. - 2*float64(n%2)
+		f.mesh = makeMesh([]fieldRect{{point: point{X: -direction}, W: 7, D: 1.2}}, nil)
+		f.Foes = f.Foes[:2]
+		f.world.Patrols = append([]patrol(nil), f.world.Patrols[:2]...)
+		for i := range f.Foes {
+			f.world.Patrols[i].point = point{}
+			f.Foes[i].point = point{}
+			f.Foes[i].Chasing = true
+		}
+		f.warp(point{})
+		f.Members[healer] = point{X: 1.8 * direction}
+		f.Doctrine = map[string]int{"mira": 3}
+		before := f.Progress.HP[healer]
+		early, late := &f.Foes[n/2], &f.Foes[1-n/2]
+		f.markCast(early, "First", .1, 2, point{})
+		f.markCast(late, "Second", 1, 2.75, point{X: 2.4 * direction})
+		for tick := range 20 {
+			at := f.Members[healer]
+			f.move(combatStep)
+			next := f.Members[healer]
+			if at.dist(next) > combatStep*f.moveSpeed(healer)+1e-6 || !f.mesh.clear(at, next) {
+				t.Fatal("illegal step", n, tick, at, next)
+			}
+			for i := range f.Foes {
+				if f.Foes[i].Remaining > 0 {
+					f.advanceFoe(i, combatStep)
+				}
+			}
+			if f.Progress.HP[healer] != before {
+				t.Fatalf("run %d caught on step %d at %v", n, tick+1, next)
+			}
+		}
+		if early.Remaining > 0 || late.Remaining > 0 {
+			t.Fatal("both impacts must resolve")
+		}
+	}
+}
+
 func TestTacticsStaggeredBlasts(t *testing.T) {
 	for n := range 48 {
 		f := marchingTrio(t)

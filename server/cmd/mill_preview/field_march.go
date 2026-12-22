@@ -344,7 +344,65 @@ func (f *fieldSession) evade(member int, at, next, goal point, step float64, foc
 			break
 		}
 	}
+	if hits > 0 && len(warnings) > 1 {
+		if turn, ok := f.stagedEscape(at, speed, limit, warnings, threats, idle); ok {
+			best = turn
+		}
+	}
 	return at.toward(best, step)
+}
+
+func (f *fieldSession) stagedEscape(at point, speed, limit float64, warnings []*foeState, threats []point, idle []patrolZone) (point, bool) {
+	first := warnings[0]
+	center := point{first.AOEX, first.AOEZ}
+	safe := func(from, to point) bool {
+		return to.dist(f.anchor()) <= limit && f.mesh.clear(from, to) && f.patrolRisk(from, to, idle) == 0
+	}
+	var best point
+	cost := math.Inf(1)
+	for _, late := range warnings[1:] {
+		budget := speed * (late.Remaining - first.Remaining)
+		later := point{late.AOEX, late.AOEZ}
+		if budget <= 0 || later.dist(at) > late.Radius || !f.mesh.clear(later, at) {
+			continue
+		}
+		for k := range 24 {
+			s, c := math.Sincos(float64(k) * math.Pi / 12)
+			turn := at.toward(center.add(point{c, s}.mul(first.Radius+.22)), speed*first.Remaining)
+			if turn.dist(center) <= first.Radius || !safe(at, turn) {
+				continue
+			}
+			for j := range 24 {
+				s, c := math.Sincos(float64(j) * math.Pi / 12)
+				end := later.add(point{c, s}.mul(late.Radius + .22))
+				distance := turn.dist(end)
+				if distance > budget {
+					continue
+				}
+				exposure := f.crossesMelee(at, turn, threats) + f.crossesMelee(turn, end, threats)
+				score := at.dist(turn) + distance + float64(exposure)*formationTether
+				if score >= cost || !safe(turn, end) {
+					continue
+				}
+				clear := true
+				for _, warning := range warnings {
+					p := at.toward(turn, speed*warning.Remaining)
+					if warning.Remaining > first.Remaining {
+						p = turn.toward(end, speed*(warning.Remaining-first.Remaining))
+					}
+					origin := point{warning.AOEX, warning.AOEZ}
+					if p.dist(origin) <= warning.Radius && f.mesh.clear(origin, p) {
+						clear = false
+						break
+					}
+				}
+				if clear {
+					best, cost = turn, score
+				}
+			}
+		}
+	}
+	return best, !math.IsInf(cost, 1)
 }
 
 func (f *fieldSession) safeOutwardStep(at, center point, radius, step float64) point {
