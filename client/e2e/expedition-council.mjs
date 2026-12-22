@@ -1812,6 +1812,124 @@ async function run() {
     }
     await press("Escape");
   }
+  async function fieldwork(story, undecided = false) {
+    const step = async (input) => {
+      const response = await fetch(base + "/step?slot=1", {
+        method: "POST",
+        body: JSON.stringify(input),
+      });
+      assert(response.ok);
+      return response.json();
+    };
+    const { world, path } = await step({ init: true });
+    assert(!path?.length);
+    const site = world.sites.find((s) => story.action === "use:" + s.id);
+    assert(site, story.action);
+    if (process.argv.includes("--walk-work")) {
+      await press("Home");
+      const move = async (keys, ms) => {
+        for (const key of keys) await page.keyboard.down(key);
+        await page.waitForTimeout(ms);
+        for (const key of keys) await page.keyboard.up(key);
+        await page.waitForTimeout(180);
+        const state = await step({});
+        assert(!state.path?.length && !state.gathering);
+        assert.equal(state.story.action, story.action);
+        return state;
+      };
+      const start = await step({});
+      const from = start.party[start.leader];
+      let current = await move("w", 500);
+      const ahead = current.party[current.leader];
+      const heading = Math.atan2(ahead.x - from.x, from.z - ahead.z);
+      assert(Math.hypot(ahead.x - from.x, ahead.z - from.z) > 0.2);
+      for (let n = 0; n < 24; n++) {
+        if (current.nearby?.some((s) => s.id === site.id)) break;
+        const actor = current.party[current.leader];
+        const dx = site.x - actor.x;
+        const crossBoardwalk = hero === "oren" && Math.abs(dx) > 3.5;
+        const dz = site.z + (crossBoardwalk ? 5.5 : 0) - actor.z;
+        const angle = Math.atan2(dx, -dz) - heading;
+        const index = (Math.round((angle * 4) / Math.PI) + 8) % 8;
+        const directions = ["w", "we", "e", "se", "s", "sq", "q", "wq"];
+        const keys = directions[index];
+        const distance = Math.hypot(dx, dz);
+        console.log("Walking", keys, distance.toFixed(1));
+        if (n === 2) await shot("approach");
+        current = await move(keys, Math.min(900, distance * 125));
+        const next = current.party[current.leader];
+        if (Math.hypot(next.x - actor.x, next.z - actor.z) < 0.25) {
+          const strafe = directions[(index + 2) % 8];
+          console.log("Sidestep", strafe, next.x, next.z, site.x, site.z);
+          await shot("obstacle-" + n);
+          current = await move(strafe, 500);
+        }
+      }
+      assert(current.nearby?.some((s) => s.id === site.id));
+    } else await step({ go: true, x: site.x - 1.25, z: site.z + 1.1 });
+    await frame(
+      (f) => !f.path?.length && f.nearby?.some((s) => s.id === site.id),
+      45000,
+    );
+    if (process.argv.includes("--side-view")) {
+      await page.mouse.move(540, 370);
+      await page.mouse.down();
+      await page.mouse.move(295, 370, { steps: 12 });
+      await page.mouse.up();
+      await press("z");
+    }
+    await shot("work");
+    await press("h");
+    await shot("clear");
+    await press("h");
+    const completed = frame((f) =>
+      undecided
+        ? f.council?.dismiss?.startsWith("unpledged:")
+        : f.story?.action && f.story.action !== story.action,
+    );
+    const lifting = frame((f) => f.gathering === site.id && f.remaining > 0);
+    if (process.argv.includes("--click-work")) {
+      await page.mouse.click(157, 235);
+    } else if (process.argv.includes("--click-net")) {
+      assert.equal(hero, "alden");
+      await page.mouse.click(685, 250, { button: "right" });
+    } else await press("f");
+    const active = await lifting;
+    if (["ore", "flower"].includes(site.prop)) {
+      const worker = active.party[active.leader];
+      assert.equal(worker.x, site.x);
+      assert.equal(worker.z, site.z + (site.prop === "ore" ? 0.75 : 0.34));
+      assert(!active.path?.length);
+      await page.waitForTimeout(140);
+    }
+    await shot("lifting");
+    if (process.argv.includes("--side-view")) await shot("draw");
+    const after = await completed;
+    if (undecided) {
+      assert.equal(after.story.action, story.action);
+      assert.equal(after.story.choice_site, story.choice_site);
+      await shot("warning");
+      const dismissed = frame((f) => !f.council);
+      await press("Escape");
+      const kept = await dismissed;
+      assert.equal(kept.story.action, story.action);
+      assert.equal(kept.story.choice_site, story.choice_site);
+      assert(!kept.gathering && !kept.path?.length && !kept.story.promise);
+      await shot("kept");
+      return;
+    }
+    assert.equal(after.origin_step, 7);
+    assert(!after.path?.length);
+    assert.equal(after.story.promise, story.promise);
+    await shot("finished");
+  }
+  if (process.argv.includes("--unpledged-work")) {
+    assert.equal(family, "pledge");
+    await fieldwork(rejected.story, true);
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, "kept both options");
+    return;
+  }
   const click = process.argv.find((a) => a.startsWith("--click="));
   const reopened = await open(click && click.slice(8).split(",").map(Number));
   assert.equal(reopened.solved, visit);
@@ -1924,57 +2042,7 @@ async function run() {
     await shot("pledge-receipt");
     if (process.argv.includes("--fieldwork")) {
       await press("Escape");
-      const step = async (input) => {
-        const response = await fetch(base + "/step?slot=1", {
-          method: "POST",
-          body: JSON.stringify(input),
-        });
-        assert(response.ok);
-        return response.json();
-      };
-      const { world, path } = await step({ init: true });
-      assert(!path?.length);
-      const site = world.sites.find((s) => story.action === "use:" + s.id);
-      assert(site, story.action);
-      await step({ go: true, x: site.x - 1.25, z: site.z + 1.1 });
-      await frame(
-        (f) => !f.path?.length && f.nearby?.some((s) => s.id === site.id),
-        45000,
-      );
-      if (process.argv.includes("--side-view")) {
-        await page.mouse.move(540, 370);
-        await page.mouse.down();
-        await page.mouse.move(295, 370, { steps: 12 });
-        await page.mouse.up();
-        await press("z");
-      }
-      await shot("work");
-      await press("h");
-      await shot("clear");
-      await press("h");
-      const completed = frame(
-        (f) => f.story?.action && f.story.action !== story.action,
-      );
-      const lifting = frame((f) => f.gathering === site.id && f.remaining > 0);
-      if (process.argv.includes("--click-net")) {
-        assert.equal(hero, "alden");
-        await page.mouse.click(685, 250, { button: "right" });
-      } else await press("f");
-      const active = await lifting;
-      if (["ore", "flower"].includes(site.prop)) {
-        const worker = active.party[active.leader];
-        assert.equal(worker.x, site.x);
-        assert.equal(worker.z, site.z + (site.prop === "ore" ? 0.75 : 0.34));
-        assert(!active.path?.length);
-        await page.waitForTimeout(140);
-      }
-      await shot("lifting");
-      if (process.argv.includes("--side-view")) await shot("draw");
-      const after = await completed;
-      assert.equal(after.origin_step, 7);
-      assert(!after.path?.length);
-      assert.equal(after.story.promise, story.promise);
-      await shot("finished");
+      await fieldwork(story);
     }
     assert.deepEqual(errors, []);
     console.log("PASS", hero, result.reward);
