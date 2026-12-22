@@ -30,7 +30,7 @@ func setup(bag) -> void:
 	active = bag._plate(Color("13545c"), Color("7ae6d9"), 8)
 	locked = bag._plate(Color("202932"), Color("495766"), 8)
 	for k in 9:
-		var gate := Button.new()
+		var gate := preload("res://field_hint_button.gd").new()
 		add_child(gate)
 		bag._button(gate, "", _tap.bind(k, bag))
 		gate.add_theme_font_size_override("font_size", 18)
@@ -111,7 +111,9 @@ func _cut(gate: Button, cut: Dictionary) -> void:
 	gate.add_theme_stylebox_override("disabled", style)
 	gate.disabled = not prefix or not ready
 	gate.text = ("[+%d]\n−%d" if chosen else "+%d\n−%d") % [cut.grade, cut.cost]
-	gate.tooltip_text = "Grade +%d, strain %d" % [cut.grade, cut.cost]
+	gate.accessibility_description = "Grade +%d, strain %d" % [cut.grade, cut.cost]
+	gate.tooltip_text = gate.accessibility_description
+	gate.refresh_hint()
 	if chosen:
 		trace.append(gate.position + gate.size * .5)
 
@@ -137,7 +139,9 @@ func _display(bag, e: Dictionary) -> void:
 		gate.disabled = not prefix
 		gate.add_theme_stylebox_override("normal", plate_wet if wet else plate_dry)
 		gate.add_theme_stylebox_override("disabled", plate_wet if wet else plate_dry)
-		gate.tooltip_text = "Open or close this gate and adjacent gates."
+		gate.accessibility_description = "Open or close this gate and adjacent gates."
+		gate.tooltip_text = ""
+		gate.refresh_hint()
 	text.position = Vector2(gap * 3 + 12 if grid else 0, 138 if tension else 0)
 	text.size = size - text.position
 	text.text = e.detail

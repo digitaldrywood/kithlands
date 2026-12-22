@@ -56,6 +56,17 @@ func _check_card() -> void:
 		var task: Label = row._lines[5]
 		assert(task.text == objective and task.get_line_count() == task.get_visible_line_count())
 		assert(task.get_rect().end.y <= row.size.y)
+	card.location = card.chapter
+	card.recap = "The glasswright left a message on the dock."
+	row.present(card, false, false, false, true)
+	assert(row.tooltip_text.is_empty())
+	assert(row.accessibility_description == "\n".join([card.chapter, card.recap, card.objective]))
+	row.present(card, false, false)
+	assert(row.tooltip_text == row.accessibility_description)
+	var hint := row._make_custom_tooltip(row.tooltip_text)
+	var copy: Label = hint.get_child(0)
+	assert(copy.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART and copy.custom_minimum_size.x <= 385.)
+	hint.free()
 	row.free()
 
 

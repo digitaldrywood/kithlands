@@ -28,6 +28,7 @@ const supplies = process.argv.includes("--bag-supplies");
 const tight = process.argv.includes("--tight");
 const workshop = tight || reserve || process.argv.includes("--workshop");
 const garden = process.argv.includes("--garden");
+const hintAudit = process.argv.includes("--hint-audit");
 execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
@@ -103,7 +104,7 @@ try {
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: { width: 1280, height: 720 },
     headless: !process.argv.includes("--headed"),
-    hasTouch: !process.argv.includes("--mouse"),
+    hasTouch: !hintAudit && !process.argv.includes("--mouse"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
@@ -202,6 +203,25 @@ try {
   const failedRead = recovery
     ? page.waitForResponse("**/preferences", { timeout: 120000 })
     : null;
+  const prepare = async (slot, action) => {
+    const response = await fetch(
+      `http://127.0.0.1:${bound}/step?slot=${slot}`,
+      {
+        method: "POST",
+        body: JSON.stringify({ action }),
+      },
+    );
+    assert(response.ok);
+    return response.json();
+  };
+  if (hintAudit) {
+    const founder = await prepare(2, "create:alden:cleave:Rowan");
+    assert.equal(founder.story.id, "alden");
+    const planted = await prepare(1, "seed:apple");
+    assert(
+      planted.channels.some((c) => c.id === "plot" && c.board && c.command),
+    );
+  }
   const start = await enter();
   if (failedRead) {
     const response = await failedRead;
@@ -214,7 +234,62 @@ try {
       JSON.stringify({ Music: 37, action_0: 1, action_1: 0, map_party: 0 }),
     );
   }
-  if (supplies) {
+  if (hintAudit) {
+    const hover = async (name, x, y) => {
+      await page.mouse.move(8, 8);
+      await page.waitForTimeout(320);
+      await page.mouse.move(x, y);
+      await page.waitForTimeout(1100);
+      await page.screenshot({ path: join(dir, name + ".png") });
+      console.log(name);
+      await page.mouse.move(8, 8);
+      await page.waitForTimeout(200);
+    };
+    const close = async () => {
+      await page.keyboard.press("Escape");
+      await snapshot();
+    };
+    const openShelf = async () => {
+      const list = page.waitForResponse(
+        (r) => r.url().includes("list=1") && r.ok(),
+      );
+      await page.keyboard.press("F8");
+      return (await list).json();
+    };
+    const cards = await openShelf();
+    assert.equal(cards[1].name, "Rowan");
+    assert(cards[1].recap.endsWith("…") && cards[1].objective);
+    await hover("save-recap", 632, 206);
+    await close();
+    const extra = await prepare(7, "create:kest:chain:Wren");
+    assert.equal(extra.story.id, "kest");
+    const crowded = await openShelf();
+    assert.equal(crowded[6].name, "Wren");
+    assert.equal(crowded[1].recap, cards[1].recap);
+    await hover("save-recap-compact", 632, 206);
+    await close();
+    await page.keyboard.press("F9");
+    await hover("music-button", 703, 428);
+    await hover("music-slider", 849, 428);
+    await close();
+    await page.keyboard.press("c");
+    await snapshot();
+    await click(384, 183);
+    await hover("talent", 749, 336);
+    await hover("talent-locked", 990, 336);
+    await close();
+    await page.keyboard.press("b");
+    await snapshot();
+    await click(1139, 46);
+    await click(929, 145);
+    await click(500, 183);
+    await hover("garden-gate", 678, 313);
+    await close();
+    const after = await snapshot();
+    assert.equal(after.party[0].name, start.party[0].name);
+    assert.equal(after.gold, start.gold);
+    assert.deepEqual(errors, []);
+  } else if (supplies) {
     await page.keyboard.press("i");
     await shot("bench");
     await click(677, 610);

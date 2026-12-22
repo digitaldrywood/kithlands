@@ -40,9 +40,14 @@ func _run() -> void:
 		commands.clear()
 		view.refresh(hero.duplicate(true))
 		assert(view.selected == 1 and view.milestone.text.contains("55 XP"))
+		assert(view.options[1].tooltip_text.is_empty())
+		assert(view.options[1].accessibility_description == book.choices[1].detail)
+		assert(view.options[3].tooltip_text == book.choices[3].detail)
 		view.learn.pressed.emit()
 		assert(commands == PackedStringArray(["upgrade-token"]))
 		view.options[3].pressed.emit()
+		assert(view.options[3].tooltip_text.is_empty())
+		assert(view.options[1].tooltip_text == book.choices[1].detail)
 		assert(view.learn.disabled and view.description.text.contains("Requires another"))
 		view.swap.pressed.emit()
 		assert(view.advanced and view.learn.disabled and view.milestone.text.contains("359 XP"))
@@ -50,6 +55,7 @@ func _run() -> void:
 			var card := view.forks[index]
 			var effect := card.get_node("Card/Effect") as Label
 			assert(effect.text == book.techniques[index].detail)
+			assert(card.tooltip_text.is_empty() and card.accessibility_description == effect.text)
 		var earned: Dictionary = hero.duplicate(true)
 		var offer: Dictionary = earned.talents
 		offer.xp = 600

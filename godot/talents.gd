@@ -127,7 +127,7 @@ func _caption(row: BoxContainer, id: String, size_px: int) -> Label:
 
 
 func _button(row: BoxContainer, callback: Callable) -> Button:
-	var b := Button.new()
+	var b := preload("res://field_hint_button.gd").new()
 	row.add_child(b)
 	b.custom_minimum_size.y = 44
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -310,7 +310,9 @@ func _choice_state(b: Button, entry: Dictionary, chosen: bool) -> void:
 	else:
 		state.text = "Learned" if entry.learned else ("Ready" if entry.get("action") else "Locked")
 	b.accessibility_name = label.text + " " + state.text
-	b.tooltip_text = entry.detail
+	b.accessibility_description = entry.detail
+	b.tooltip_text = "" if advanced or chosen else entry.detail
+	b.refresh_hint()
 	var bg := Color("1d403b") if entry.learned else Color("192b35")
 	var border := GOLD if chosen else Color("40505a")
 	if chosen:

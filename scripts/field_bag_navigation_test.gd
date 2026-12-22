@@ -27,6 +27,12 @@ func key(code: Key, shift := false) -> void:
 
 func _run() -> void:
 	root.add_child(bag)
+	var gate: Button = bag.garden.gates[0]
+	bag.garden._cut(gate, {"grade": 2, "cost": 3})
+	check(gate.tooltip_text == "Grade +2, strain 3", "Explain mining values")
+	bag.garden._display(bag, {"board": true, "wet": 1, "detail": "Turn all nine tiles blue."})
+	check(gate.text == "Wet" and not gate.tooltip_text, "Keep irrigation instructions clear")
+	check(gate.accessibility_description.contains("adjacent"), "Describe gate action")
 	bag.ordered.connect(func(id: String): commands.append(id))
 	var items := []
 	for i in 8:

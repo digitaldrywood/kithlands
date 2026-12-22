@@ -1,4 +1,4 @@
-extends Button
+extends "res://field_hint_button.gd"
 ## Keep the native button and its asynchronous portrait. Independent labels
 ## let the quest use the entire width below the portrait in the three-column view.
 
@@ -45,7 +45,7 @@ func _line(i: int, value: String, x: int, y: int, width: int, pt: int, color: Co
 	line.show()
 
 
-func present(card: Dictionary, current: bool, copying: bool, first_empty := false) -> void:
+func present(card: Dictionary, current: bool, copying: bool, first_empty := false, full_preview := false) -> void:
 	clear_card()
 	var wide := size.x > 400
 	vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if wide else VERTICAL_ALIGNMENT_TOP
@@ -97,13 +97,14 @@ func present(card: Dictionary, current: bool, copying: bool, first_empty := fals
 	var career := "Lv. %d   ·   %s" % [card.level, card.career]
 	var chapter: String = card.get("chapter", "")
 	var objective: String = card.get("objective", "")
-	accessibility_name = "%s, %s, %s, %s, %s, %s" % [tag, card.name, career, group, clock, chapter]
+	accessibility_name = "%s, %s, %s, %s, %s" % [tag, card.name, career, group, clock]
 	var details := PackedStringArray()
 	for key in ["location", "chapter", "recap", "objective"]:
-		if card.get(key, ""):
+		if card.get(key, "") and card[key] not in details:
 			details.append(card[key])
 	accessibility_description = "\n".join(details)
-	tooltip_text = accessibility_description
+	if not full_preview:
+		tooltip_text = accessibility_description
 	var w := int(size.x) - 94
 	if wide:
 		_line(0, tag, 81, 5, 116, 14, ink)

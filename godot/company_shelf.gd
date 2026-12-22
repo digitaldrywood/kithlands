@@ -6,6 +6,7 @@ const Folio := preload("res://folio.gd")
 const HUD := preload("res://field_hud.gd")
 const GOLD := Color("efd095")
 const IVORY := Color("f9f1dc")
+const FULL_RECAP_HEIGHT := 155.
 const DrillMenu := preload("res://drill_menu.gd")
 var drill: DrillMenu
 var direct_settings := false
@@ -258,11 +259,13 @@ func _preview_card(index: int) -> void:
 	var wash: GradientTexture2D = tint.texture
 	wash.fill_from = Vector2(0., 1.) if tall else Vector2.ZERO
 	wash.fill_to = Vector2.ZERO if tall else Vector2.RIGHT * (1.6 if width < 600. else 1.)
-	place.text = card.name + ("   ·   " + location if location else "")
+	var compact := height < FULL_RECAP_HEIGHT
 	chapter.text = card.get("chapter", "")
+	place.text = card.name
+	if location and (compact or location != chapter.text):
+		place.text += "   ·   " + location
 	recap.text = memory
 	next_step.text = "Next   ·   " + objective if objective else ""
-	var compact := height < 155.
 	next_step.visible = not objective.is_empty()
 	var pt := 14 if compact else 17
 	for label in [place, chapter, recap, next_step]:
@@ -553,7 +556,7 @@ func _draw_cards() -> void:
 			can_copy = occupied
 		elif not empty_slot and not occupied and not card.get("unavailable", false):
 			empty_slot = slot
-		row.present(card, slot == active, selecting_copy, slot == empty_slot)
+		row.present(card, slot == active, selecting_copy, slot == empty_slot, preview.size.y >= FULL_RECAP_HEIGHT)
 		if occupied and not card.get("unavailable", false):
 			row.icon = HUD.PORTRAITS.get(card.hero)
 			game.hud.cameos.remember(card, row)
