@@ -367,6 +367,13 @@ func _run() -> void:
 			print("Dismounts checked for ", data.stories.size(), " origins")
 			quit(int(failed))
 			return
+	if "--bank-turn" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for story in data.stories:
+			for rate in [30, 60, 120]:
+				_bank_turn(story.jump, economy.mounts[story.id].model, rate)
+		if "--bank-turn" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--bend-jump" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for story in data.stories:
 			for rate in [30, 60, 120]:
@@ -2578,6 +2585,71 @@ func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, st
 	check(samples.size() >= 4 and (crossed or stop), "Incomplete bridge crossing " + profile.style)
 	actor.free()
 	return samples
+
+
+func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
+	var dt := 1. / rate
+	var fit := Vector3.ZERO
+	var peak := Vector2.ZERO
+	var footing := Vector2.ZERO
+	for sign_x in [-1., 1.]:
+		for brake in [false, true]:
+			var actor := ACTOR.new()
+			root.add_child(actor)
+			actor.set_process(false)
+			actor.ground = _raised_bridge(false)
+			var edge := -202. if sign_x > 0. else -193.
+			actor.spawn({"hero_id": profile.style, "id": "0", "x": edge - sign_x * 10.67, "z": 0.}, false)
+			actor.rotation.y = sign_x * PI * .5
+			actor.set_mount(model)
+			var prior := Vector3.ZERO
+			var flying := false
+			var planted := {}
+			var touched := {}
+			var launch := actor.basis.z
+			for tick in range(-rate, 2 * rate):
+				var seconds := tick * dt
+				var heading := Vector3.BACK.rotated(Vector3.UP, sign_x * (PI * .5 - clampf(seconds - .35, 0., .85) * 1.7))
+				actor.manual_heading = heading
+				if tick % (rate / 10) == 0:
+					actor._stride.sample()
+					if not brake or seconds < .6:
+						actor.goal += heading * .667
+				if tick == 0:
+					check(actor.jump(profile, false), model + " refused bank jump")
+				actor._process(dt)
+				if tick < 0:
+					continue
+				var grip := _rider_grip(actor, model)
+				fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
+				var up: Vector3 = actor.mount.global_basis.y
+				if prior != Vector3.ZERO:
+					var speed := prior.angle_to(up) / dt
+					var airborne: bool = actor.jumping and actor.bones.leap.flight > 0. and actor.bones.leap.flight < 1.
+					flying = flying or airborne
+					if flying and not airborne:
+						for leg in actor.mount._legs:
+							if leg.contact.y > .00001:
+								planted.erase(leg)
+								continue
+							var sole: Vector3 = leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
+							var error: float = absf(sole.y - actor.ground.resident_height(sole))
+							footing.x = maxf(footing.x, error)
+							if planted.has(leg):
+								touched[leg] = true
+								footing.y = maxf(footing.y, sole.distance_to(planted[leg]) / dt)
+							planted[leg] = sole
+					var index := int(not airborne)
+					peak[index] = maxf(peak[index], speed)
+				prior = up
+			check(flying and not actor.jumping and touched.size() == 4, model + " incomplete bank jump")
+			check(launch.angle_to(actor.basis.z) > 1., model + " incomplete turn")
+			actor.free()
+	var label := "%s %d Hz bank air/ground rad/s %s grip/boot/seat mm %s" % [model, rate, peak, fit * 1000.]
+	label += " gap m/slide m/s %s" % footing
+	print(label)
+	check(peak.x < .5 and peak.y < .1 and footing.x < .001 and footing.y < .08, label)
+	check(fit.x < .002 and fit.y < .002 and fit.z < .002, label)
 
 
 func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := false) -> void:

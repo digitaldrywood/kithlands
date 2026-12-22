@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Turning over a raised crossing
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 600 -- --bank-turn` against f779ce07. Nine rider and mount pairs turned uphill and downhill at 30, 60 and 120 Hz while continuing or braking. All 108 jumps landed with all four feet sampled through consecutive planted frames. Peak rein, boot and saddle errors stayed under 0.062 mm. The largest planted sole height error was 0.029 mm and the peak slide speed was 0.055 m/s rounded up. These measurements cover contact and tilt. Reviewing the motion in native Metal remains open.
+
 ## December 22 · Between bounds
 
 The previous hare rig slid 32 cm while planted over the second half of a 64 cm stride. In f779ce07 it gathers on both feet, moves during flight, reaches forward and absorbs the landing. Interrupted hops finish before a turning jump. [Compare the old motion on the left with the new motion on the right](proofs/expedition-hare-YjHWXikJ/leap.webp). These 13 slowed WebGL samples use the actual rig on the same straight 64 cm path with ground marks every 20 cm. The side view isolates the limb movement. [The First Watch](proofs/expedition-hare-YjHWXikJ/watch.webp) shows Alden’s normal play camera in headless Chrome. `node client/e2e/expedition-turn.mjs 23177 --hero=alden --opening` completed with 12 XP, 10 gold and a ring. The headless field_contacts_test.gd follows the curved path during a midair reversal at 30, 60 and 120 Hz. Slow, normal and startled landings all stayed within 2 mm of their planted positions on level ground. Toe mesh checks caught a low turning hop, so leg swing and pitch now scale with jump height. The headless field_markings_test.gd, five client tests and the client build passed. Metal appearance and irregular ground still need review.
