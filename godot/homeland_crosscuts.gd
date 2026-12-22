@@ -2,6 +2,8 @@ extends "res://wild_carving.gd"
 ## Group the server's small walkable rectangles into lanes. Floor decoration
 ## follows those same bends, with every facet clipped to the actual grade.
 const Kiln := preload("res://caldera_plaza.gd")
+const LANDING_SIDES := {"rook": 6, "brin": 16, "kest": 4, "fenn": 20, "vara": 24, "sol": 16}
+const LANDING_RADIUS := 1.46
 const EMBER := "fa7027"
 const ASH_STONE := ["75727b", "6e6772", "626373", "696775", "726667"]
 const HUES := {
@@ -72,6 +74,17 @@ func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector
 	region._scenery(road)
 
 
+func _trim_landings(p: Vector2, stops: Array) -> void:
+	var sides: int = LANDING_SIDES[_id]
+	for center: Vector2 in stops:
+		if p.distance_squared_to(center) > 9.:
+			continue
+		var rim := PackedVector2Array()
+		for j in sides:
+			rim.append(center + Vector2.from_angle(TAU * j / sides) * LANDING_RADIUS)
+		_seams.append(rim)
+
+
 func _pave(path: Curve2D, stops: Array) -> void:
 	if _firebrick:
 		_orchard_lane(path, stops)
@@ -87,12 +100,13 @@ func _pave(path: Curve2D, stops: Array) -> void:
 		var a := path.sample_baked(d - step * .5)
 		var b := path.sample_baked(d + step * .5)
 		var along := a.direction_to(b)
-		if stops.any(func(stop: Vector2): return p.distance_to(stop) < 1.55):
+		var at_landing := stops.any(func(stop: Vector2): return p.distance_to(stop) < 1.55)
+		if at_landing and _id != "fenn":
 			continue
 		var side := along.orthogonal()
 		var u := _frame(path, i * step)
 		var v := _frame(path, (i + 1) * step)
-		var wood: String = _style[rng.randi() % 3]
+		var wood: String = _style[0] if at_landing else _style[rng.randi() % 3]
 		var left := a.lerp(b, .025)
 		var right := b.lerp(a, .025)
 		match _id:
@@ -132,6 +146,7 @@ func _pave(path: Curve2D, stops: Array) -> void:
 					wood
 				)
 			"fenn":
+				_trim_landings(p, stops)
 				_shell_course(left, right, u, v, i)
 			"vara":
 				for s in [-.79, .79]:
@@ -202,8 +217,8 @@ func _orchard_lane(path: Curve2D, stops: Array) -> void:
 			var end := minf(count, i + 1. - shift) * pitch - .014
 			var d := (start + end) * .5
 			var p := path.sample_baked(d)
-			if stops.any(func(stop: Vector2): return p.distance_to(stop) < 1.36):
-				continue
+			var saved := rng.state
+			_trim_landings(p, stops)
 			var a := path.sample_baked(start)
 			var b := path.sample_baked(end)
 			var u := _frame(path, start)
@@ -230,6 +245,9 @@ func _orchard_lane(path: Curve2D, stops: Array) -> void:
 					_leaf(vein, axis, .213, .065, Kiln.BRASS, .005)
 			elif i % 3 == 1:
 				_coal_inlay(p, a.direction_to(b))
+			if stops.any(func(stop: Vector2): return p.distance_to(stop) < 1.36):
+				rng.state = saved
+			_seams.clear()
 
 
 func _coal_inlay(p: Vector2, axis: Vector2) -> void:
@@ -288,15 +306,13 @@ func _band(
 func _emblem(p: Vector2, index: int) -> void:
 	# A wheel, furnace mark, bloom, gear, feather, tidal spiral, crescent,
 	# leaf crown or compass rose. The number of rim pins marks the landing.
-	var n: int = {"rook": 6, "brin": 16, "kest": 4, "fenn": 20, "vara": 24, "sol": 16}.get(
-		_id, 8 + index * 2
-	)
+	var n: int = LANDING_SIDES.get(_id, 8 + index * 2)
 	for j in n:
 		var a := Vector2.from_angle(TAU * j / n)
 		var b := Vector2.from_angle(TAU * (j + 1) / n)
 		var mid := (a + b).normalized()
 		_patch([p, p + a * 1.35, p + b * 1.35], _style[0], .011)
-		var edge := 1.56 if _id == "brin" and j % 2 == 0 else 1.46
+		var edge := 1.56 if _id == "brin" and j % 2 == 0 else LANDING_RADIUS
 		_patch([p + a * 1.35, p + a * edge, p + b * edge, p + b * 1.35], _style[1 + j % 2], .012)
 		if _id != "kest":
 			_patch([p + a * 1.21, p + a * 1.26, p + b * 1.26, p + b * 1.21], _style[3], .014)

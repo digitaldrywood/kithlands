@@ -340,6 +340,37 @@ func _check_paving(region: Node3D, id: String, kind: String) -> void:
 			break
 
 
+func _check_landing_rims(region: Node3D, id: String, rooms: Array) -> void:
+	var lane := region.get_node("Crosscuts") as MeshInstance3D
+	var vertices := lane.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var sides := 20 if id == "fenn" else 6
+	for room in rooms:
+		if not room.key.begins_with("landing_"):
+			continue
+		var origin: Vector2 = room.rect.get_center()
+		var level := -.011 + .003 * float(room.key.get_slice("_", 1))
+		var touches := PackedVector2Array()
+		var width := 0.
+		for vertex in vertices:
+			var radial := Vector2(vertex.x, vertex.z) - origin
+			if radial.length() > 1.47 or absf(vertex.y - region.footing.height(vertex) - level) > .0005:
+				continue
+			var angle := fposmod(radial.angle(), TAU / sides) - PI / sides
+			var clearance := radial.length() * cos(angle) - 1.46 * cos(PI / sides)
+			if clearance < -.002:
+				push_error("%s %s paving intrudes on the landing by %.3f m" % [id, room.key, -clearance])
+				failed = true
+				break
+			if clearance < .002:
+				for point in touches:
+					width = maxf(width, point.distance_to(radial))
+				touches.append(radial)
+		print(id, " ", room.key, " rim contact span ", width)
+		if width < 2.18:
+			push_error("%s %s paving does not meet both sides of the landing" % [id, room.key])
+			failed = true
+
+
 func _check_shell_joint(region: Node3D, rooms: Array) -> void:
 	var crossing := Rect2()
 	for room in rooms:
@@ -368,6 +399,8 @@ func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) ->
 	if not chapter.rooms.any(func(r): return r.key.begins_with("cut_")):
 		return
 	_check_paving(region, id, "Crosscuts")
+	if id in ["fenn", "rook"]:
+		_check_landing_rims(region, id, chapter.rooms)
 	if id == "fenn":
 		_check_shell_joint(region, chapter.rooms)
 	var key: String = TRADES.SPANS[id]
