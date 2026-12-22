@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Keeping Look clear of party controls
+
+In a902b77c select a foe with Tab, turn away and use Look to face it again. The arrow and distance button share a clear space around the visible controls. A click follows the target held at press time even if the button moves during the tap. Changing targets before release cancels that click.
+
+I compared [the arrow above Manage party](proofs/expedition-look-Os1I1Mce/nearby.webp) before and after, then inspected a [portrait tap](proofs/expedition-look-Os1I1Mce/tap.webp) and a [narrow landscape click](proofs/expedition-look-Os1I1Mce/mouse.webp). Both returned the Mill Bat to view at 6 m. The three heroes stayed still, kept their selection and remained out of combat.
+
+Ran `node client/e2e/expedition-turn.mjs 22954 --target-turn --scout-edge --portrait` and repeated with --narrow-trial. The camera sweep captured 23 views per layout. The browser test checks movement, target and combat state. Recentring was verified visually. Ran `godot --headless --path godot --script "$PWD/scripts/field_reticle_test.gd" --quit-after 450` for 360 directions at each of three sizes and field_travel_camera_test.gd with a private mounted party fixture. Eight HUD and render mode tests, Prettier and the client build passed. The Mac app passed local signature verification and headless save reloads with Fenn and Rook. Native visual review remains open.
+
 ## December 21 · Iron baskets in Ashfall
 
 In c42e3597 Ashfall’s kiln and worksite fires sit inside ten iron ribs with a rolled lip and two hoops. The [close view](proofs/expedition-basket-AlGc2xqX/guard.webp) shows the old spikes on the left and new charcoal on the right. I inspected the [entry](proofs/expedition-basket-AlGc2xqX/entry.webp) and [threshold](proofs/expedition-basket-AlGc2xqX/threshold.webp) in Chrome, original above current. The guard remains dark against the plume. Worksite placement was checked headlessly. Metal comparison remains open.
