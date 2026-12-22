@@ -269,7 +269,8 @@ if (splitThreat) {
   writeFileSync(save, JSON.stringify(state));
 }
 const basicHeal = process.argv.includes("--basic-heal");
-const potion = process.argv.includes("--potion");
+const potionCast = process.argv.includes("--potion-cast");
+const potion = potionCast || process.argv.includes("--potion");
 const incoming = basicHeal || potion || process.argv.includes("--incoming");
 if (incoming || marker) {
   assert(!court && !detour && !reckoning && !splitThreat);
@@ -2449,6 +2450,30 @@ try {
     await shot("restored");
     assert.deepEqual(errors, []);
     console.log("PASS · Basic heal reached Alden", start.hp, resolved.hp);
+  } else if (potionCast) {
+    const slot = portrait ? 2 : 0;
+    const before = trace.at(-1);
+    const count = before.potion.count;
+    if (portrait) await page.touchscreen.tap(349, 973);
+    else await page.keyboard.press("4");
+    const ordered = await waitFor((f) => !!f.cast);
+    assert.equal(ordered.potion.recipient, slot);
+    assert(ordered.projection[slot] > 0);
+    if (portrait) await page.touchscreen.tap(487, 973);
+    else await page.keyboard.press("7");
+    const saved = await waitFor((f) => f.potion.count < count);
+    assert.equal(saved.cast, ordered.cast);
+    assert.equal(saved.leader, ordered.leader);
+    assert.equal(saved.potion.count, count - 1);
+    assert(saved.hp[slot] > before.hp[slot]);
+    assert(saved.projection[slot] > 0);
+    await shot("drink");
+    const resolved = await waitFor((f) => !f.cast);
+    assert.equal(resolved.hp[slot], saved.hp[slot] + saved.projection[slot]);
+    assert.equal(resolved.potion.count, saved.potion.count);
+    assert.equal(resolved.leader, saved.leader);
+    await shot("healed");
+    console.log("PASS potion during Mend", before.hp, saved.hp, resolved.hp);
   } else if (potion) {
     const slot = portrait ? 2 : 0;
     const count = portrait ? 1 : 12;

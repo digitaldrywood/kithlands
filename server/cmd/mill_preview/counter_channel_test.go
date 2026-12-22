@@ -150,6 +150,57 @@ func TestCounterBusyOwner(t *testing.T) {
 	}
 }
 
+func TestPotionDuringCompanionCast(t *testing.T) {
+	for _, spell := range []string{"spark", "mend"} {
+		t.Run(spell, func(t *testing.T) {
+			f, target := profileParty(t)
+			f.Progress.HP[tank] = 1
+			f.Progress.Potions = 2
+			f.cast(spell)
+			paid, mana := f.Casting, f.Mana
+			owner := f.manualCaster()
+			if owner <= tank || paid.Remaining <= 0 {
+				t.Fatalf("missing companion cast %s", spell)
+			}
+			var potion fieldSkill
+			for _, s := range f.frame(false).Skills {
+				if s.ID == "potion" {
+					potion = s
+					break
+				}
+			}
+			if potion.Reason != "" || potion.Potion == nil || potion.Potion.Recipient != tank {
+				t.Fatalf("idle leader cannot use potion: %+v", potion)
+			}
+			first := len(f.events)
+			f.cast("potion")
+			hp := f.Progress.HP[tank]
+			events := f.events[first:]
+			if len(events) != 1 || !events[0].Passive || events[0].Kind != "mend" || events[0].Amount != 1-hp {
+				t.Fatalf("expected recovery without a casting gesture: %+v", events)
+			}
+			if hp <= 1 || f.Progress.Potions != 1 || f.Cooldowns["potion"] <= 0 {
+				t.Fatal("missing potion recovery", f.Progress.Message)
+			}
+			f.cast("potion")
+			if f.Casting != paid || f.CastTarget != target.ID || f.Mana != mana || f.Progress.Potions != 1 || f.Progress.HP[tank] != hp {
+				t.Fatal("potion displaced or double charged the spell or potion")
+			}
+			f.handoff(owner)
+			delete(f.Cooldowns, "potion")
+			f.Progress.HP[tank] = 1
+			f.cast("potion")
+			if f.Progress.Potions != 1 || f.Progress.HP[tank] != 1 || f.Casting != paid {
+				t.Fatal("caster used a potion during their own spell")
+			}
+			f.finishCast()
+			if spell == "spark" && target.HP >= 900 || spell == "mend" && f.Progress.HP[tank] <= 1 {
+				t.Fatal("paid cast did not land")
+			}
+		})
+	}
+}
+
 func TestCounterDoesNotUnlockOtherActions(t *testing.T) {
 	f, e := profileParty(t)
 	f.Progress.HP[tank] = 8

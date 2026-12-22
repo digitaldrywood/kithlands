@@ -192,6 +192,16 @@ func (f *fieldSession) channeling(i int) bool {
 	return f.Support[i].Remaining > 0 || f.manualCaster() == i
 }
 
+func (s fieldSkill) duringCompanionCast() bool {
+	switch s.ID {
+	case "mend":
+		return true
+	case "guard", "interrupt", "potion":
+		return s.Duration == 0
+	}
+	return false
+}
+
 func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant bool) fieldSkill {
 	s.Approach = ""
 	s.MinParty = max(s.MinParty, 1)
@@ -236,7 +246,7 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 			s.Reason = s.Name + " is recharging."
 		case f.channeling(s.Owner):
 			s.Reason = "Finish casting first."
-		case !assistant && f.Casting.Remaining > 0 && s.ID != "mend" && (s.Duration != 0 || (s.ID != "guard" && s.ID != "interrupt")):
+		case !assistant && f.Casting.Remaining > 0 && !s.duringCompanionCast():
 			s.Reason = "Finish casting first."
 		case s.ID == "mend":
 			f.mendReadiness(&s)
@@ -403,7 +413,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		if i := f.injured(f.Progress); i >= 0 {
 			hp := f.Progress.HP[i]
 			f.Progress.Potions--
-			f.heal(i, i, f.data.ConsumableByID(f.Potion).Value)
+			f.restoreHealth(i, i, f.data.ConsumableByID(f.Potion).Value, true)
 			if !automatic {
 				supply := fmt.Sprintf("%d left", f.Progress.Potions)
 				if f.Progress.Potions == 0 {
