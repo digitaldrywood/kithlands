@@ -227,6 +227,21 @@ func _test_dialogue_view() -> void:
 	frame.free()
 
 
+func _test_orbit_tilt() -> void:
+	const Expedition = preload("res://expedition.gd")
+	for height in [1.95, 3., 4.8, 8.25]:
+		var elevation := asin(Vector3(-4.4, height, 11.65).normalized().y)
+		var limit := maxf(.12 - elevation, -.4)
+		var angle := Expedition.orbit_tilt(0., -.8, elevation)
+		assert(is_equal_approx(angle, limit))
+		for step in 10:
+			angle = Expedition.orbit_tilt(angle, -.04, elevation)
+		assert(is_equal_approx(Expedition.orbit_tilt(angle, .004, elevation), limit + .004))
+		assert(is_equal_approx(Expedition.orbit_tilt(-.4, .004, elevation), limit + .004))
+		assert(is_equal_approx(Expedition.orbit_tilt(-.4, 0., elevation), -.4))
+		assert(is_equal_approx(Expedition.orbit_tilt(.62, .08, elevation), .63))
+
+
 func _test_scout_view() -> void:
 	const Expedition = preload("res://expedition.gd")
 	var eye := Vector3(-4.4, 0., 11.65).normalized()
@@ -359,6 +374,7 @@ func _test() -> void:
 	_test_dialogue_motion()
 	_test_dialogue_view()
 	_test_scout_view()
+	_test_orbit_tilt()
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	var close := Foe.new()

@@ -473,6 +473,57 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     const arrival = await position();
+    if (process.argv.includes("--pitch-reversal")) {
+      const sample = async (label, delay = 300) => {
+        await page.waitForTimeout(delay);
+        const image = await page.screenshot({
+          path: join(dir, label + ".png"),
+        });
+        return page.evaluate(async (data) => {
+          const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+          const bitmap = await createImageBitmap(
+            new Blob([bytes], { type: "image/png" }),
+          );
+          const ctx = new OffscreenCanvas(96, 54).getContext("2d");
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(bitmap, 0, 0, 96, 54);
+          bitmap.close();
+          return Array.from(ctx.getImageData(0, 0, 96, 54).data);
+        }, image.toString("base64"));
+      };
+      const difference = (a, b) =>
+        a.reduce((sum, value, i) => sum + Math.abs(value - b[i]), 0) / a.length;
+      await page.keyboard.press("h");
+      await page.mouse.move(640, 420);
+      const baseline = await sample("pitch-start", 850);
+      await page.keyboard.press("z");
+      const close = await sample("pitch-close", 850);
+      await page.mouse.down({ button: "right" });
+      let low, held, reversed;
+      try {
+        await page.mouse.move(640, 400, { steps: 2 });
+        await page.waitForTimeout(180);
+        await page.mouse.move(640, 240, { steps: 10 });
+        low = await sample("pitch-limit");
+        held = await sample("pitch-held");
+        await page.mouse.move(640, 260, { steps: 4 });
+        reversed = await sample("pitch-reverse");
+      } finally {
+        await page.mouse.up({ button: "right" });
+      }
+      await page.keyboard.press("Home");
+      const home = await sample("pitch-home", 1000);
+      const idle = difference(low, held);
+      const response = difference(held, reversed);
+      const zoom = difference(baseline, close);
+      const reset = difference(baseline, home);
+      console.log("Pitch reversal", { idle, response, zoom, reset });
+      assert(response > idle * 1.5 + 1, "Reverse drag stalled at lower limit");
+      assert(reset < zoom * 0.5, "Home did not restore the original view");
+      assert.deepEqual(await position(), arrival);
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (firstSteps) {
       assert(first.first_steps && first.story.offer);
       await page.screenshot({ path: join(dir, "arrival.png") });

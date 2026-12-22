@@ -58,6 +58,8 @@ var look_leader := ""
 var look_aspect := 1.
 var hold_course := false
 var tilt := 0.0
+const MIN_PITCH := .12
+var _orbit_elevation := .58
 var view_button := MOUSE_BUTTON_NONE
 var _touch_drag := false
 var _look_window
@@ -647,10 +649,17 @@ func _notification(what: int) -> void:
 		travel_bearing = INF
 
 
+static func orbit_tilt(current: float, change: float, elevation: float) -> float:
+	if change == 0.:
+		return current
+	var lower := maxf(-.4, MIN_PITCH - elevation)
+	return clampf(maxf(current, lower) + change, lower, .63)
+
+
 func _orbit_view(yaw: float, pitch: float) -> void:
 	if study_site and (lens < .63 or opening_site):
 		manual_study_site = study_site.id
-	_turn_view(yaw, pitch)
+	_turn_view(yaw, orbit_tilt(tilt, pitch, _orbit_elevation) - tilt)
 
 
 func _drag_view(at: Vector2, relative := Vector2.ZERO) -> void:
@@ -2824,6 +2833,7 @@ func _follow_party(dt: float) -> void:
 	focus.y += airborne * (.85 + .15 * headroom) * jump_follow
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)
+	_orbit_elevation = elevation
 	var lift_goal := 0.
 	if fighting and not looking:
 		var focused: bool = look_enemy != "" and state.target == look_enemy
@@ -2832,7 +2842,7 @@ func _follow_party(dt: float) -> void:
 		melee_lift = 0.
 	else:
 		melee_lift = lerpf(melee_lift, lift_goal, 1. - exp(-dt * (5. if lift_goal > melee_lift else 3.)))
-	var pitch := clampf(elevation + tilt + melee_lift, .12, 1.24)
+	var pitch := clampf(elevation + tilt + melee_lift, MIN_PITCH, 1.24)
 	if not hud.visible or reduced or fighting:
 		work_angle = 0.
 	else:
