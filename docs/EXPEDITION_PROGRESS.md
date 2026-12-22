@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · The two crossings
+
+In 1e35945d Elin asks for both crossings and offers extra pay for the missing brass. The journal no longer claims the last jelly died at the ford. Keeping the map link, contact and reward together leaves the location of the first jelly visible without scrolling at 1280 × 720.
+
+Ran `node client/e2e/expedition-council.mjs 23113 rook --crossing=barley` and repeated with `--crossing=bank`. Inspected the journal, Elin and the map after reloading a fixture with [Barley ford first](proofs/expedition-crossings-VifqA2Hh/barley.webp) and [Lower spring first](proofs/expedition-crossings-VifqA2Hh/bank.webp). Both map checks preserved position, gold and the unclaimed clue with no automatic walk. The fixture simulates the kills and charts each site before saving.
+
+Passed `make validate-data`, `make balance-sim`, `cd server && go test ./cmd/mill_preview -run '^Test(PatrolEvidence|TurnInAcrossVault|SharedJellyEvidence|PatrolLiveAlternative)$' -count=1`, `godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_journal_test.gd"` and, in client, `npx prettier --check e2e/expedition-council.mjs`, `npm test -- src/scenes/battle_hud_layout.test.js --maxWorkers=1` and `npm run build`. The ongoing full run started before these changes.
+
 ## December 22 · Solo powers and returning companions
 
 Build 6e3a2649 explains why a missing role cannot join a solo story. The server supplies the restriction to the action bar and the Powers panel. Inspected [Mend in Rook’s story](proofs/expedition-supplies-xOJj35ld/solo-role.webp) with `node client/e2e/expedition-turn.mjs 23111 --hero=rook --opening --solo-powers`. Rook completed the opening quest for 12 XP and 10 gold.
