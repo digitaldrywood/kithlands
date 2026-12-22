@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Helmets in party portraits
+
+In 032d1b9b the party portrait uses the helmet mesh, fit and material from the equipped model. Removing it restores the cosmetic headwear selection. Headless field_head_test.gd verified these switches on 38 race and class fittings. The camera check now projects the deformed vertices of skinned meshes, including Fenn’s moving tail. The maximum half-span was 0.476 of the frame. The rendered comparison of Alden in a laurel and a helmet is pending.
+
+## December 22 · Braking into a predator turn
+
+In 1a6dc765 the reef mantis and kiln newt keep the position of each planted foot when running turns into a stationary pivot. The headless field_bank_test.gd replay failed on all 108 combinations before the change. The largest single-frame slip was 294 mm. Afterward the largest drift over an entire planted interval was 0.46 mm, and at least half the feet remained grounded. The full bank suite passed. The combined stop and pivot camera route in 4fee8b70 still needs browser inspection.
+
 ## December 22 · Fenn turns and Brin comes home
 
 Build a8160fee is on the [saved preview](http://127.0.0.1:22114/). The served index.pck matched the tested export byte for byte. [Fenn’s tail bends into the fluke](proofs/expedition-footing-pBvNA2wi/fenn.webp) without the field lighting pass exposing a second rigid tail. The headless swim test covered 2,340 poses and eight jumps with at least 3.15 mm ground clearance. I checked the Chrome turns, sprint and stop. The saved homeland appeared after 10.35 seconds cold and 8.65 seconds on reload in one local run.
