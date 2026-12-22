@@ -328,9 +328,12 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	if "--reverse" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for card in CAREERS.roster():
+			for rate in [30, 60, 120]:
+				_rider_reversal(card, economy.mounts[card.id].model, rate)
 		for entry in economy.mounts.values():
 			for rate in [30, 60, 120]:
-				for speed in [1.7, 6.67]:
+				for speed in [1.4674, 1.7, 6.67]:
 					_reverse_stride(entry.model, rate, speed)
 		if "--reverse" in OS.get_cmdline_user_args():
 			quit(int(failed))
@@ -1436,6 +1439,32 @@ func _canter_lead(model: String, rate: int) -> void:
 	mount.free()
 
 
+func _rider_reversal(card: Dictionary, model: String, rate: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.set_mount(model)
+	var fit := Vector3.ZERO
+	for speed in [1.4674, 6.67]:
+		for side in [-1., 1.]:
+			var start := actor.position.x
+			for tick in rate:
+				if tick % (rate / 10) == 0:
+					actor._stride.sample()
+					actor.goal.x += side * speed * .1
+				actor.manual_heading = Vector3.BACK
+				actor._process(1. / rate)
+				var grip := _rider_grip(actor, model)
+				fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
+			check((actor.position.x - start) * side > .65 * speed, model + " missed reversal")
+			check(actor.basis.z.dot(Vector3.BACK) > .99, model + " turned out of strafe")
+	var label := "%s %d Hz reversal rein stirrup seat %s" % [model, rate, fit]
+	print(label)
+	check(fit.x < .002 and fit.y < .002 and fit.z < .002, label)
+	actor.free()
+
+
 func _reverse_stride(model: String, rate: int, speed: float) -> void:
 	var mount := preload("res://field_mount.gd").new()
 	root.add_child(mount)
@@ -1451,14 +1480,24 @@ func _reverse_stride(model: String, rate: int, speed: float) -> void:
 	var peak := 0.
 	var previous := {}
 	var clearance := INF
+	var stretch := Vector2.ZERO
+	var drop := Vector2.ZERO
+	var support := 4
 	for side in 12:
 		var direction := Vector3.RIGHT if side % 2 else Vector3.LEFT
 		var travel := direction * speed * dt
 		for tick in roundi(rate * (.57 + .013 * side)):
 			mount.position += travel
 			mount.advance(dt, travel)
+			var down := 0
+			var steady := int(tick > rate * .4)
 			for leg in mount._legs:
 				var foot: Vector3 = leg.foot.to_global(soles[leg])
+				if leg.contact.y <= .00001:
+					down += 1
+				var width := absf(leg.contact.x - leg.rest.x)
+				stretch[steady] = maxf(stretch[steady], width)
+				drop[steady] = maxf(drop[steady], leg.socket.y - leg.hip.position.y)
 				if previous.has(leg):
 					peak = maxf(peak, foot.distance_to(previous[leg]) / dt)
 				previous[leg] = foot
@@ -1470,11 +1509,15 @@ func _reverse_stride(model: String, rate: int, speed: float) -> void:
 						measured[leg] = true
 				else:
 					planted[leg] = foot
+			if steady:
+				support = mini(support, down)
 			for i in 2:
 				var left: Vector3 = previous[mount._legs[i]]
 				clearance = minf(clearance, left.distance_to(previous[mount._legs[i + 2]]))
 	var label := "%s %d Hz reversal %.2f drift %.5f m peak %.2f m/s clearance %.3f contacts %d" % [model, rate, speed, drift, peak, clearance, measured.size()]
-	print(label)
+	print(label, " reach ", stretch, " drop ", drop, " support ", support)
+	check(speed >= 2. or support >= 2, label + " lost walking support")
+	check(stretch.y < .49 and drop.y < .11, label + " overextended during steady strides")
 	check(drift < .002 and measured.size() == 4 and peak < 21. and clearance > .14, label)
 	mount.free()
 

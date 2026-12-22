@@ -492,22 +492,31 @@ async function exerciseMount() {
   await page.mouse.move(820, 350);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
   await page.waitForTimeout(650);
-  if (process.argv.includes("--reverse-strafe")) {
+  const walkingReversal = process.argv.includes("--walk-strafe");
+  if (walkingReversal || process.argv.includes("--reverse-strafe")) {
     await page.keyboard.press("h");
     await page.keyboard.press("z");
     await page.waitForTimeout(400);
+    await page.keyboard.down("e");
+    await page.waitForTimeout(450);
+    await page.keyboard.up("e");
+    await page.waitForTimeout(550);
     const origin = await frame((f) => f.mount.riding);
     const from = origin.party[origin.leader];
+    if (walkingReversal) await page.keyboard.down("Shift");
     await page.keyboard.down("q");
-    await page.waitForTimeout(550);
-    const left = await frame((f) => f.mount.riding);
+    await page.waitForTimeout(walkingReversal ? 900 : 550);
+    const left = await frame((f) => {
+      const at = f.party[f.leader];
+      return f.mount.riding && Math.hypot(at.x - from.x, at.z - from.z) > 1.25;
+    });
     const turn = left.party[left.leader];
     await page.keyboard.up("q");
     await page.keyboard.down("e");
     const start = performance.now();
     const times = [];
     try {
-      while (performance.now() - start < 680) {
+      while (performance.now() - start < (walkingReversal ? 1500 : 680)) {
         times.push(Math.round(performance.now() - start));
         await page.screenshot({
           path: join(dir, "reverse-" + times.length + ".jpg"),
@@ -517,14 +526,19 @@ async function exerciseMount() {
       }
     } finally {
       await page.keyboard.up("e");
+      if (walkingReversal) await page.keyboard.up("Shift");
     }
     const right = await frame((f) => f.mount.riding);
     const to = right.party[right.leader];
-    assert(
-      (turn.x - from.x) * (to.x - turn.x) +
-        (turn.z - from.z) * (to.z - turn.z) <
-        -1,
+    console.log(
+      "Reversal positions",
+      [from, turn, to].map(({ x, z }) => [x, z]),
     );
+    const outbound = Math.hypot(turn.x - from.x, turn.z - from.z);
+    const inbound = Math.hypot(to.x - turn.x, to.z - turn.z);
+    const dot =
+      (turn.x - from.x) * (to.x - turn.x) + (turn.z - from.z) * (to.z - turn.z);
+    assert(inbound > 1 && dot < -0.85 * outbound * inbound);
     assert(times.length >= 5);
     console.log("Reversal", model, times.join(" "));
     await page.keyboard.press("z");

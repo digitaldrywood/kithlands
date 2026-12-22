@@ -178,6 +178,7 @@ class Leg:
 	const SETTLE_STEP := .19
 	const REDIRECT_STEP := .115
 	const SWING_SPEED := 9.
+	const SIDE_REACH := .41
 	const PIVOT_CLEARANCE := .18
 	const SOLE_FORWARD := .063
 	const FORE_INTERVAL := .046
@@ -295,6 +296,9 @@ class Leg:
 				var side := signf(rest.x)
 				var clearance := PIVOT_CLEARANCE * (1. - smoothstep(.14, .32, absf(target.z - base.z)))
 				target.x += side * maxf(0., clearance - side * (target.x - base.x))
+		var sidestepping: bool = mount._redirecting > 0. and not landing and absf(mount._direction.z) < .5
+		if not planted and sidestepping:
+			target.x = clampf(target.x, rest.x - SIDE_REACH, rest.x + SIDE_REACH)
 		if point.y > .0001 or redirect_time > 0.:
 			return target
 		if not planted:
@@ -314,7 +318,8 @@ class Leg:
 		var max_reach := .55 if landing or first_stance else .32 + .16 * walk
 		var span := Vector2(local.x - rest.x, local.z - rest.z)
 		var crossing := signf(rest.x) * local.x < 0. and absf(mount._direction.x) > .2
-		if mount._redirecting > 0. and (crossing or local.distance_to(target) > max_reach or absf(yaw) >= swivel or span.length_squared() > .60 * .60):
+		var wide := sidestepping and absf(span.x) > SIDE_REACH
+		if mount._redirecting > 0. and (wide or crossing or local.distance_to(target) > max_reach or absf(yaw) >= swivel or span.length_squared() > .60 * .60):
 			redirect_time = REDIRECT_STEP
 			planted = false
 			correction = Vector3.ZERO
@@ -329,17 +334,18 @@ class Leg:
 		var strike := lerpf(mount._canter_strike(self, cycle), offset, walk)
 		var step := fposmod(cycle - strike, 1.)
 		var corner := walk * smoothstep(.45, 1.45, absf(mount._curvature))
-		var stance := lerpf(.29, .61, walk) - .09 * corner
+		var lateral := absf(direction.x)
+		var sidestep := smoothstep(.6, 1., lateral) * (1. - walk)
+		var stance := lerpf(.29, .61, walk) - .09 * corner - .10 * sidestep
 		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
 		var flex := sin(PI * recovery)
 		var reach := stride * (stance * .5 - step + smoothstep(0., 1., recovery))
 		var curl := flex * flex * (.33 if fore else .25) * limb_scale * (1. - .59 * walk)
-		var lateral := absf(direction.x)
 		var step_offset := direction * reach
-		var spread := lateral * maxf(0., .22 - absf(rest.x)) * walk
+		var spread := lateral * maxf(0., .18 - absf(rest.x)) * walk
 		spread += lateral * clampf(.34 - absf(rest.x), 0., .13) * sin(PI * walk)
 		var widen := .055 * corner
-		step_offset.x += signf(rest.x) * (lateral * .12 + widen + spread)
+		step_offset.x += signf(rest.x) * (lateral * (.12 - .04 * walk) + widen + spread - .06 * sidestep)
 		step_offset.y = curl * (1. - .32 * lateral) + widen * flex * flex
 		var goal := rest + step_offset * weight
 		var tuck := 0.
@@ -764,7 +770,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var lateral := absf(_direction.x)
 	var last_spacing := _spacing_scale
 	_spacing_scale = 1. - .28 * lateral
-	stride *= _gait.stride * (1. - .35 * lateral)
+	stride *= _gait.stride * (1. - (.35 + .17 * _walk) * lateral)
 	var outside_arc := absf(_curvature * _legs[1].rest.x) * (1. - _walk) * maxf(0., _direction.z)
 	stride /= 1. + minf(.14, outside_arc)
 	if _walk > 0.:
