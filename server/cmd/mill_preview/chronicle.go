@@ -254,18 +254,21 @@ func (f *fieldSession) finishedNotes(d storyDef) []storyNote {
 	if prior, ok := f.PriorStories[d.ID]; ok && f.Chapters[d.ID] < len(d.Steps) {
 		saved := fieldSession{economy: f.economy}
 		saved.Marks = prior
-		return saved.journalNotes(d, len(d.Steps))
+		return f.withOpening(d, saved.storyNotes(d, len(d.Steps)), prior["opening:"+d.ID])
 	}
 	return f.journalNotes(d, len(d.Steps))
 }
 
 func (f *fieldSession) journalNotes(d storyDef, step int) []storyNote {
-	notes := f.storyNotes(d, step)
-	if step == 0 {
+	return f.withOpening(d, f.storyNotes(d, step), f.Marks["opening:"+d.ID])
+}
+
+func (f *fieldQuests) withOpening(d storyDef, notes []storyNote, route int) []storyNote {
+	if len(notes) == 0 {
 		return notes
 	}
 	var intro, request string
-	switch f.Marks["opening:"+d.ID] {
+	switch route {
 	case directOpening:
 		intro, request = d.Intro, d.Opening.Request
 	case detourOpening:

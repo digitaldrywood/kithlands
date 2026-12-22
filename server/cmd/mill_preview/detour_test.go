@@ -1608,6 +1608,21 @@ func TestFirstBasket(t *testing.T) {
 			if !strings.Contains(f.journalNotes(d, 1)[0].Text, want) {
 				t.Fatal("lost mill story")
 			}
+			f.finishChapter(d, homecoming, false)
+			original := f.finishedNotes(d)
+			if !f.storyAction("story:"+id) || f.Chapters[id] != 0 {
+				t.Fatal("could not replay the mill story")
+			}
+			f = reloadOrders(t, f)
+			for _, hero := range pulse(f, fieldCommand{ReadStory: id}).Roster {
+				if hero.ID == id {
+					if !slices.Equal(original, hero.History) || !strings.Contains(original[0].Text, want) {
+						t.Fatal("replay changed the first delivery in the completed journal", want)
+					}
+					return
+				}
+			}
+			t.Fatal("missing founder")
 		})
 	}
 }
