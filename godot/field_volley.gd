@@ -256,7 +256,7 @@ func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 	_arrow.scale.x = 1. / (bones.global_basis * upright.x).length()
 	var finish := pivot + upright * (REST + Vector3.RIGHT * lerpf(CENTER.x, DRAW, pull))
 	finish += Vector3(-.155, .046, -.091) * loose
-	var other := reach(bones, "L", finish, Vector3(-.89, .28, -.34), _weight)
+	var other := reach(bones, "L", finish, Vector3(-.89, .28, -.34), _weight, true)
 	_frame = (main.basis.inverse() * upright).get_rotation_quaternion()
 	var local := upright.inverse() * (other.origin - main.origin)
 	var tension := smoothstep(.14, .21, t) * (1. - loose)
@@ -271,7 +271,7 @@ func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 # Solve the two articulated segments in the shoulder frame. Interpolate
 # authored local poses so interrupting a cast preserves the elbows' lengths.
 static func reach(
-	bones: Skeleton3D, side: String, goal: Vector3, pole: Vector3, weight := 1.
+	bones: Skeleton3D, side: String, goal: Vector3, pole: Vector3, weight := 1., draw_arm := false
 ) -> Transform3D:
 	var palm := GRIP if side == "R" else Vector3(-GRIP.x, GRIP.y, GRIP.z)
 	var arm := bones.find_bone("Glove" + side)
@@ -289,9 +289,18 @@ static func reach(
 		axis * along + pole.slide(axis).normalized() * sqrt(maxf(.0, a * a - along * along))
 	)
 	var upper := Quaternion(segment.normalized(), elbow.normalized())
-	var lower := Quaternion(palm.normalized(), (axis * distance - elbow).normalized())
+	var reach_vector := axis * distance - elbow
+	var forearm: Quaternion
+	if draw_arm:
+		var hinge := segment.cross(palm).normalized()
+		var bend := elbow.cross(axis).normalized()
+		var roll := (upper * hinge).signed_angle_to(bend, elbow.normalized())
+		upper = Quaternion(elbow.normalized(), roll) * upper
+		var flexion := elbow.angle_to(reach_vector) - segment.angle_to(palm)
+		forearm = Quaternion(hinge, flexion)
+	else:
+		forearm = upper.inverse() * Quaternion(palm.normalized(), reach_vector.normalized())
 	var shoulder := parent.get_rotation_quaternion().inverse() * upper
-	var forearm := upper.inverse() * lower
 	bones.set_bone_pose_rotation(arm, bones.get_bone_pose_rotation(arm).slerp(shoulder, weight))
 	bones.set_bone_pose_rotation(wrist, bones.get_bone_pose_rotation(wrist).slerp(forearm, weight))
 	var pose := bones.get_bone_global_pose(wrist)

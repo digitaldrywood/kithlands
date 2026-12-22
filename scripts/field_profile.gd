@@ -213,6 +213,7 @@ func _tour() -> void:
 	var strike_turn := false
 	var air_strike := false
 	var rear_draw := false
+	var wrist_study := false
 	var far_planes := false
 	var climate_fronts := {}
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
@@ -226,6 +227,7 @@ func _tour() -> void:
 		air_strike = "air_strike=1" in flags
 		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
+		wrist_study = "wrist_study=1" in flags
 		benchmark = strike_turn or "benchmark=1" in flags
 		air = "air=1" in flags
 		_bridge_angles = "bridge_angles=1" in flags
@@ -285,7 +287,7 @@ func _tour() -> void:
 		await _brake_turn()
 		return
 	if strike_turn:
-		await _strike_turn(rear_draw, air_strike)
+		await _strike_turn(rear_draw, air_strike, wrist_study)
 		return
 	if benchmark and garden:
 		await _garden()
@@ -499,7 +501,7 @@ func _brake_turn() -> void:
 			index += 1
 
 
-func _strike_turn(rear_draw: bool, air_strike: bool) -> void:
+func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -540,12 +542,15 @@ func _strike_turn(rear_draw: bool, air_strike: bool) -> void:
 	if bow and not rear_draw:
 		focus += Vector3(.0, .38, .65)
 	game.camera.position = focus + (Vector3(3.2, .48, -.2) if bow and not rear_draw else Vector3(3.8, 2.35, 1.8))
+	if wrist_study:
+		game.camera.position = focus + Vector3(-2.1, .32, -.25)
 	game.camera.look_at(focus)
 	for frame in 13:
 		if frame:
 			if flights and flights[0].is_valid():
 				flights[0].custom_step(1. / 24.)
-			actor._process(1. / 60. if air_strike and frame <= 3 else 1. / 24.)
+			var slow := (air_strike and frame <= 3) or (wrist_study and frame <= 6)
+			actor._process(1. / 60. if slow else 1. / 24.)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var label := "strike%d" % frame

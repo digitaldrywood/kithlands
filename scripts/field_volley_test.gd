@@ -27,12 +27,17 @@ func _run() -> void:
 	var paths := CAREERS.classes(roster)
 	var builds := 0
 	var archers := 0
+	var grip_only := "--grip" in OS.get_cmdline_user_args()
 	for hero in roster:
 		for path in hero.paths:
+			if grip_only and paths[path].starter_prop != "Longbow":
+				continue
 			_swing(hero.id, paths[path])
 			builds += 1
 			if paths[path].starter_prop == "Longbow":
 				archers += 1
+				if grip_only:
+					continue
 				for hz in [24, 60, 120]:
 					for bearing in [-3.12, -1.5, .85, 3.12]:
 						_stationary_draw(hero.id, paths[path], hz, bearing)
@@ -43,7 +48,7 @@ func _run() -> void:
 					for travel in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
 						for quiet in [false, true]:
 							_moving_draw(hero.id, paths[path], hz, travel, quiet)
-	_check(builds == 38 and archers == 7, "Missing career combinations")
+	_check(builds == (7 if grip_only else 38) and archers == 7, "Missing career combinations")
 	quit(1 if failed else 0)
 
 
@@ -258,12 +263,25 @@ func _swing(id: String, card: Dictionary) -> void:
 		var count := 0
 		var draws := 0
 		var checked := false
+		var rig: Skeleton3D = actor.bones
+		var wrist := rig.find_bone("WristL")
+		var previous := rig.get_bone_pose_rotation(wrist)
+		var peak := 0.
+		var orientation := rig.get_bone_global_pose(wrist).basis.get_rotation_quaternion()
+		var hand_peak := 0.
 		for frame in hz:
 			actor._process(1. / hz)
 			# The test steps animation on demand without a normal render pass.
 			for link in actor.bones._links:
 				link.on_skeleton_update()
 			actor.bones._apply()
+			if hunter:
+				var current := rig.get_bone_pose_rotation(wrist)
+				peak = maxf(peak, previous.angle_to(current))
+				previous = current
+				var palm_frame := rig.get_bone_global_pose(wrist).basis.get_rotation_quaternion()
+				hand_peak = maxf(hand_peak, orientation.angle_to(palm_frame))
+				orientation = palm_frame
 			var at := head.global_transform.affine_inverse() * hand.global_transform
 			if hz == 60:
 				var center := Vector3.UP * fit.x
@@ -300,6 +318,8 @@ func _swing(id: String, card: Dictionary) -> void:
 					label + " split arc"
 				)
 		if hunter:
+			_check(peak * hz < 26., label + " draw wrist snapped %.2f° at %d Hz" % [rad_to_deg(peak), hz])
+			_check(hand_peak * hz < 55., label + " palm flipped %.2f° at %d Hz" % [rad_to_deg(hand_peak), hz])
 			_check(
 				releases.size() == 1 and releases[0].is_finite(),
 				label + " expected one release at %d Hz" % hz

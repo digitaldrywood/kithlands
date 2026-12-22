@@ -85,6 +85,11 @@ const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
+const wristStudy = process.argv.includes("--draw-wrist");
+if (wristStudy) {
+  assert(process.argv.includes("--strike-turn"));
+  assert.equal(founder, "alden");
+}
 const subjects = liveFrames
   ? [
       ["fenn", "barrier"],
@@ -325,7 +330,7 @@ for (const [hero, skill] of subjects) {
           ? "story:visit:" + hero + ":aid_" + hero + "_0"
           : returning
             ? ""
-            : "create:" + hero + ":" + skill,
+            : "create:" + hero + ":" + (wristStudy ? "chain" : skill),
     );
     if (!fromCamp) assert.equal(first.story.id, hero);
     if (visitParty && !fromCamp) {
@@ -391,7 +396,11 @@ for (const [hero, skill] of subjects) {
       });
       const rearDraw = process.argv.includes("--rear-draw");
       await page.goto(
-        base + "/?" + prefix + "_turn=1" + (rearDraw ? "&rear_draw=1" : ""),
+        base +
+          "/?" +
+          prefix +
+          "_turn=1" +
+          (rearDraw ? "&rear_draw=1" : wristStudy ? "&wrist_study=1" : ""),
       );
       for (let i = 0; i < (brake ? 21 : 13); i++) {
         const label = prefix + i;
@@ -429,6 +438,8 @@ for (const [hero, skill] of subjects) {
           8,
         );
         assert(angles[8] < 0.002, "Archer fired before completing the turn");
+      } else if (wristStudy) {
+        assert(frames.at(-1).includes('"fired":true'), "Missing release");
       }
       continue;
     }
