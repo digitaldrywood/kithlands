@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Finding a race by class
+
+In 7b51852b choose [Find by class](proofs/expedition-finder-N0tBvTjy/desktop-finder-anchor.webp) above the portraits. The twelve careers come from the roster. [Ironbound](proofs/expedition-finder-N0tBvTjy/desktop-matches-anchor.webp) has two eligible origins. [Oathkeeper](proofs/expedition-finder-N0tBvTjy/touch-matches-oath.webp) has four. Each match shows the passive and its effect. The other panel shows the starting weapon, reach and [skills by level for every class](proofs/expedition-finder-N0tBvTjy/progression.webp). Choose an eligible portrait or a row to try the combination. Only Begin adventure creates a hero.
+
+I inspected the desktop and emulated touch runs from a named [Pine Hunter draft](proofs/expedition-finder-N0tBvTjy/draft-retained.webp) through [Birdfolk Ironbound](proofs/expedition-finder-N0tBvTjy/desktop-other-origin.webp), [Human Oathkeeper](proofs/expedition-finder-N0tBvTjy/touch-matched.webp) and [reload](proofs/expedition-finder-N0tBvTjy/touch-restored.webp). An ineligible click left the finder open. With the pointer clear, Escape went back to the catalog and Escape again returned to the same class. A tooltip under the pointer can consume Escape. The first draft used Playwright’s bundled Chromium and lost a response body during creation. The installed Chrome runs passed with the existing project settings.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_class_picker_test.gd" --quit-after 150`, `node client/e2e/expedition-headwear.mjs 22940 --finder` and the same command with `--touch`. The checks cover all listed race and class combinations, a single creation request, the first level, starting equipment, stats, name and appearance. The local Mac app passed signature verification and headless Fenn and Rook save checks. The 30 web packs were unchanged and the compressed and ordinary game package on port 22114 matched the export. Windowed Mac appearance still needs review.
+
 ## December 21 · Landing into a turn
 
 In 839732a3, a running mount picks its lead while the legs are folded. On a bend, the outside front foot lands before the inside front foot. The rear pair follows the same order. Changing direction after the legs reach forward keeps the chosen sequence through touchdown.
