@@ -46,6 +46,11 @@ const geology = process.env.FIELD_GEOLOGY === "1" || sweep || bounce || coast;
 const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
+const farPlanes = process.env.FIELD_FAR_PLANES === "1";
+const climate = process.env.FIELD_CLIMATE === "1";
+const landscapeAudit = climate || farPlanes;
+if (climate && farPlanes)
+  throw Error("Run FIELD_CLIMATE and FIELD_FAR_PLANES separately");
 const garden = process.env.FIELD_GARDEN === "1";
 const arrivals = ["fenn", "fenn-clean", "rook", "rook-clean"];
 const lensViews = Array.from({ length: 7 }, (_, i) => "fenn-lens0" + i);
@@ -80,6 +85,77 @@ function checkView(key, sample, requireFog = true) {
   )
     throw Error("Invalid benchmark pose for " + key);
   return camera;
+}
+
+async function climateFronts() {
+  const data = async (name) =>
+    JSON.parse(
+      await readFile(
+        new URL("../../shared/field_" + name + ".json", import.meta.url),
+        "utf8",
+      ),
+    );
+  const { places } = await data("almanac");
+  const { stories } = await data("origins");
+  const fronts = {};
+  for (const { id } of stories) {
+    const choices = places[id].weather;
+    fronts[id] = ["Swell", "Snow", "Ash", "Storm", "Rain", "Mist"].find(
+      (front) => choices.includes(front),
+    );
+    if (!fronts[id]) throw Error("Missing regional weather for " + id);
+  }
+  if (Object.keys(fronts).length < 9) throw Error("Missing starter climates");
+  return fronts;
+}
+
+function checkClimate(views, fronts) {
+  for (const [place, front] of Object.entries(fronts)) {
+    let baseline;
+    for (const view of ["sun", "moon", "weather"]) {
+      const key = place + "-climate-" + view;
+      const sample = views.get(key);
+      const pose = JSON.stringify(checkView(key, sample));
+      baseline ??= pose;
+      const clear = place === "fenn" ? "Clear tide" : "Fair";
+      if (
+        pose !== baseline ||
+        sample.active !== place ||
+        sample.front !== (view === "weather" ? front : clear) ||
+        sample.hour !== (view === "moon" ? 22 : 12) ||
+        sample.far !== 42 ||
+        !(sample.calls > 0) ||
+        !(sample.sun > 0)
+      )
+        throw Error("Unmatched climate view " + key);
+    }
+  }
+}
+
+function checkFarPlanes(views) {
+  for (const place of ["rook", "mira", "kest", "vara"]) {
+    for (const level of ["performance", "high"]) {
+      if (place === "rook" && level === "high") continue;
+      for (const angle of [0, 180]) {
+        let baseline;
+        for (const view of ["normal", "extended", "repeat"]) {
+          const key = [place, level, angle, view].join("-");
+          const sample = views.get(key);
+          const pose = JSON.stringify(checkView(key, sample));
+          baseline ??= pose;
+          const far = view === "extended" ? 112 : level === "high" ? 42 : 36;
+          if (
+            pose !== baseline ||
+            sample.far !== far ||
+            sample.active !== place ||
+            !(sample.arm > 20.5 && sample.arm < 20.8) ||
+            !(sample.calls > 0)
+          )
+            throw Error("Unmatched far-plane view " + key);
+        }
+      }
+    }
+  }
 }
 
 async function readViews(path, expected, platform, prefix) {
@@ -370,7 +446,7 @@ async function capture(dir) {
       : { width: 1280, height: 720 },
     hasTouch: tablet,
     deviceScaleFactor: 1,
-    headless: !process.argv.includes("--headed"),
+    headless: landscapeAudit || !process.argv.includes("--headed"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
@@ -452,7 +528,12 @@ async function capture(dir) {
           };
         };
       });
-    if (paired)
+    const fronts = climate ? await climateFronts() : {};
+    if (climate)
+      await page.addInitScript((data) => {
+        window.climateFronts = JSON.stringify(data);
+      }, fronts);
+    if (paired || landscapeAudit)
       await page.addInitScript(() => {
         window.benchmarkCaptured = "";
       });
@@ -569,27 +650,32 @@ async function capture(dir) {
       if (!line.includes("PROFILE ")) return;
       evidence.push(line);
       console.log(line);
-      const match = patrolSites
-        ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
-        : death
-          ? line.match(
-              /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
-            )
-          : line.match(
-              /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
-            );
+      const match = landscapeAudit
+        ? line.match(
+            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)))(-(?:normal|extended|repeat|sun|moon|weather)) (\{.*\})/,
+          )
+        : patrolSites
+          ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
+          : death
+            ? line.match(
+                /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
+              )
+            : line.match(
+                /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+              );
       if (!match) return;
       const key = match[1] + (match[2] || "");
       const tracked =
-        paired &&
-        (arrivals.includes(key) ||
-          geologyViews.includes(key) ||
-          buildingViews.includes(key) ||
-          orchardViews.includes(key) ||
-          coalViews.includes(key) ||
-          schoolViews.includes(key) ||
-          lensViews.includes(key) ||
-          arcViews.includes(key));
+        landscapeAudit ||
+        (paired &&
+          (arrivals.includes(key) ||
+            geologyViews.includes(key) ||
+            buildingViews.includes(key) ||
+            orchardViews.includes(key) ||
+            coalViews.includes(key) ||
+            schoolViews.includes(key) ||
+            lensViews.includes(key) ||
+            arcViews.includes(key)));
       if (tracked) views.set(key, JSON.parse(match[3]));
       if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
       shots.set(
@@ -625,6 +711,8 @@ async function capture(dir) {
     await page.goto(
       origin +
         "/?benchmark=1" +
+        (farPlanes ? "&far_planes=1" : "") +
+        (climate ? "&climate=1" : "") +
         (patrolSites ? "&patrol_sites=1" : "") +
         (air ? "&air=1" : "") +
         (conversation ? "&conversation=1" : "") +
@@ -662,10 +750,14 @@ async function capture(dir) {
     );
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
-      timeout: patrolSites ? 600000 : death ? 300000 : 120000,
+      timeout: patrolSites || landscapeAudit ? 600000 : death ? 300000 : 120000,
     });
     await Promise.all(shots.values());
-    if (paired) {
+    if (climate) {
+      checkClimate(views, fronts);
+    } else if (farPlanes) {
+      checkFarPlanes(views);
+    } else if (paired) {
       for (const key of [
         ...arrivals,
         ...(geology ? geologyViews : []),
@@ -751,29 +843,37 @@ async function capture(dir) {
     if (
       !finish.text().includes("finished") ||
       shots.size !==
-        (patrolSites
-          ? 27
-          : death
-            ? 18
-            : garden
-              ? 8
-              : (bridgeAngles ? 78 : bridgeJump ? 26 : orbit ? 12 : 4) +
-                (conversation ? 18 : 0) +
-                (glass ? buildingViews.length : 0) +
-                (geology ? 3 : 0) +
-                (bounce ? 8 : 0) +
-                (sweep ? 16 : 0) +
-                (coast ? 27 : 0) +
-                (localLunge && !standingLunge ? 80 : guardianStride ? 40 : 0) +
-                (pivot ? 14 : 0) +
-                (lensPass ? lensViews.length : 0) +
-                (schoolShadows ? 2 : 0) +
-                (shoal ? 7 : 0) +
-                (flight ? 35 : 0) +
-                (ashTrail ? 6 + coalViews.length : 0) +
-                (square ? 32 : 0) +
-                (exposures ? 6 : 0) +
-                (air ? 4 : 0))
+        (landscapeAudit
+          ? climate
+            ? Object.keys(fronts).length * 3
+            : 42
+          : patrolSites
+            ? 27
+            : death
+              ? 18
+              : garden
+                ? 8
+                : (bridgeAngles ? 78 : bridgeJump ? 26 : orbit ? 12 : 4) +
+                  (conversation ? 18 : 0) +
+                  (glass ? buildingViews.length : 0) +
+                  (geology ? 3 : 0) +
+                  (bounce ? 8 : 0) +
+                  (sweep ? 16 : 0) +
+                  (coast ? 27 : 0) +
+                  (localLunge && !standingLunge
+                    ? 80
+                    : guardianStride
+                      ? 40
+                      : 0) +
+                  (pivot ? 14 : 0) +
+                  (lensPass ? lensViews.length : 0) +
+                  (schoolShadows ? 2 : 0) +
+                  (shoal ? 7 : 0) +
+                  (flight ? 35 : 0) +
+                  (ashTrail ? 6 + coalViews.length : 0) +
+                  (square ? 32 : 0) +
+                  (exposures ? 6 : 0) +
+                  (air ? 4 : 0))
     )
       errors.push("Missing complete benchmark windows");
     if (errors.length) throw Error(errors.join("\n"));

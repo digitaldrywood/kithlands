@@ -212,10 +212,15 @@ func _tour() -> void:
 	var strike_turn := false
 	var air_strike := false
 	var rear_draw := false
+	var far_planes := false
+	var climate_fronts := {}
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
+		far_planes = "far_planes=1" in flags
+		if "climate=1" in flags:
+			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
 		brake_turn = "brake_turn=1" in flags
 		air_strike = "air_strike=1" in flags
 		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
@@ -303,13 +308,15 @@ func _tour() -> void:
 		await _groups("field")
 	var previous := ""
 	var route := ["fenn", "rook"] if benchmark else ["alden", "mira", "alden"]
+	if far_planes:
+		route = ["rook", "mira", "kest", "vara"]
 	if benchmark and flight:
 		route.append_array(["alden", "kest", "sol"])
 	if riding:
 		route = ["kest"]
 	if banks:
 		route = ["alden", "rook", "oren", "sol"]
-	if caches or patrol_sites:
+	if caches or patrol_sites or not climate_fronts.is_empty():
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
@@ -337,7 +344,11 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if riding:
+		if far_planes:
+			await _far_plane_study(place, snapshot)
+		elif not climate_fronts.is_empty():
+			await _climate_study(place, snapshot, climate_fronts[place])
+		elif riding:
 			await _rider_grade(snapshot, landmark, bound)
 		elif patrol_sites:
 			await _patrol_sites(place)
@@ -625,6 +636,85 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 		game.camera.look_at(focus)
 		await get_tree().create_timer(.8).timeout
 		await _window("kest-" + view, 800)
+
+
+func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
+	const Graphics := preload("res://graphics_profile.gd")
+	var original: Dictionary = game.shelf.settings.values.duplicate()
+	var settings := original.duplicate()
+	settings.graphics = Graphics.Level.HIGH
+	var report: Dictionary = snapshot.sky.duplicate()
+	report.minute = 720
+	report.change = 810
+	report.weather = front
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	Graphics.apply(game, settings)
+	for view in ["sun", "moon", "weather"]:
+		report.look = "auto" if view == "weather" else view
+		game.climate.update(game.center, place, true, false, report)
+		game.climate.camera_depth(game.camera.global_position.distance_to(game.center + Vector3.UP * .93), game.camera.far)
+		await get_tree().create_timer(.8).timeout
+		await RenderingServer.frame_post_draw
+		var key: String = "%s-climate-%s" % [place, view]
+		_capture_motion(key, {
+			"camera": _benchmark_camera(), "far": game.camera.far, "front": game.climate.daylight.key[2],
+			"sun": game.weather.sun.light_energy, "hour": game.climate.daylight.key[1],
+			"hud": game.hud.visible or game.sky.visible, "active": game.region._active_land,
+			"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		})
+		await _wait_for_capture(key)
+	Graphics.apply(game, original)
+	game.climate.update(game.center, place, true, false, snapshot.sky)
+	game.hud.show()
+	game.sky.show()
+	game.set_process(true)
+
+
+func _far_plane_study(place: String, snapshot: Dictionary) -> void:
+	const Graphics := preload("res://graphics_profile.gd")
+	var camera: Camera3D = game.camera
+	var saved_pose := camera.global_transform
+	var original: Dictionary = game.shelf.settings.values.duplicate()
+	var settings := original.duplicate()
+	var report: Dictionary = snapshot.sky.duplicate()
+	report.look = "sun"
+	var target: Vector3 = game.center + Vector3.UP * .93
+	var arm := Vector3(-4.4, 8.25, 11.65) * 1.38
+	arm = arm.rotated(arm.cross(Vector3.UP).normalized(), -.4)
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	game.climate.update(game.center, place, true, false, report)
+	for level in [Graphics.Level.PERFORMANCE, Graphics.Level.HIGH]:
+		if place == "rook" and level == Graphics.Level.HIGH:
+			continue
+		settings.graphics = level
+		settings.motion = 1
+		Graphics.apply(game, settings)
+		var actual := camera.far
+		for angle in [0, 180]:
+			camera.global_position = target + arm.rotated(Vector3.UP, deg_to_rad(angle))
+			_focus_study(target)
+			var prefix := "%s-%s-%d-" % [place, Graphics.LABELS[level].to_lower(), angle]
+			for view in ["normal", "extended", "repeat"]:
+				camera.far = Graphics.FAR_PLANES[Graphics.Level.ULTRA] if view == "extended" else actual
+				for frame in 4:
+					await RenderingServer.frame_post_draw
+				var key: String = prefix + view
+				_capture_motion(key, {
+					"camera": _benchmark_camera(), "far": camera.far, "arm": camera.global_position.distance_to(target),
+					"hud": game.hud.visible or game.sky.visible, "active": game.region._active_land,
+					"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				})
+				await _wait_for_capture(key)
+	camera.global_transform = saved_pose
+	Graphics.apply(game, original)
+	game.climate.update(game.center, place, true, false, snapshot.sky)
+	game.hud.show()
+	game.sky.show()
+	game.set_process(true)
 
 
 func _patrol_sites(place: String) -> void:
