@@ -988,6 +988,8 @@ func _layout() -> void:
 	var stacked_bar := columns < length + 1
 	var pitch := 100. if phone else minf(72, (w - (40 if portrait else 580)) / float(columns))
 	bar_offset = (150. if stacked_bar else 22.) if phone else 0.
+	var row := 94 if phone else 70
+	var party_end: int = info.party.size() * row
 	var targeted_heal := false
 	if touch and info.party.size() > 1:
 		for skill in info.skills:
@@ -1002,11 +1004,15 @@ func _layout() -> void:
 		var m: Dictionary = info.party[i]
 		var threats: Array = attackers.get(m.id, [])
 		var intercept := members[i].intercept
-		var stacked := targeted_heal and portrait
+		var stacked := targeted_heal and portrait and not phone
+		var row_y := i * row
 		if m.hp > 0 and threats:
 			var hint := "Target enemies attacking %s\n%s" % [m.name, PARTY_FRAME.warning(threats)]
 			var left := 312 if targeted_heal and not portrait else 266
-			_place(intercept, left, (15 if stacked else 25) + i * 70, 44, 31 if stacked else 44, hint)
+			if phone:
+				_place(intercept, 360 if targeted_heal else 268, row_y + 15, 88, 88, hint)
+			else:
+				_place(intercept, left, (15 if stacked else 25) + row_y, 44, 31 if stacked else 44, hint)
 			if touch:
 				intercept.tooltip_text = ""
 		else:
@@ -1019,7 +1025,10 @@ func _layout() -> void:
 				if PARTY_FRAME.mend_blocked(m):
 					label = "Inspect " + m.name
 				label += " · " + m.mend_preview
-			_place(heal, 265, (48 if stacked else 25) + i * 70, 44, 31 if stacked else 44, label)
+			if phone:
+				_place(heal, 268, row_y + 15, 88, 88, label)
+			else:
+				_place(heal, 265, (48 if stacked else 25) + row_y, 44, 31 if stacked else 44, label)
 			heal.tooltip_text = ""
 		else:
 			heal.hide()
@@ -1033,14 +1042,14 @@ func _layout() -> void:
 					if not skill.get("basic", false):
 						hint += " (group)"
 					break
-		_place(members[i], 16, 15 + i * 70, 248, 64, hint)
-	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
+		_place(members[i], 16, 15 + row_y, 248, row - 6, hint)
+	_place(power_button, 14, 58 + party_end, 251, 32, "Review abilities and unlocks")
 	var shortcut := preload("res://formation_diagrams.gd").shortcut(info.get("formation", "wedge"))
 	var key := "Shift+F"
 	if info.party.size() == 1:
 		key = "R"
 		shortcut = "Choose a companion or start a recruitment story" if info.get("can_swap") else "View heroes and their stories. Recruit at camp or an inn."
-	_place(march, 18, 16 + info.party.size() * 70, 152, 39, shortcut + "  [" + key + "]")
+	_place(march, 18, 16 + party_end, 152, 39, shortcut + "  [" + key + "]")
 	_place(light, 175, march.position.y, 118, 39, "Almanac, weather and field notes  [L]")
 	if touch:
 		_place(march, 18, march.position.y, 113, 44, shortcut)
@@ -1069,7 +1078,8 @@ func _layout() -> void:
 		tx = w - 362
 	elif info.party.size() > 1:
 		tx = maxf(360 if targeted_heal else 314, tx)
-	FOCUS.layout(self, tx, 128 if portrait else 14)
+	var focus_y := 128 if portrait else 14
+	FOCUS.layout(self, tx, maxi(focus_y, party_end + 16) if phone else focus_y)
 	# Preserve bindings as new abilities appear. Unlearned powers stay in the guide.
 	bar_start = (w - pitch * columns) * .5
 	var slot := 0
@@ -1388,7 +1398,7 @@ func _member(i: int) -> void:
 	var b := members[i]
 	var r := b.get_rect()
 	var x := r.position.x
-	var y := r.position.y
+	var y := r.position.y + (r.size.y - 64.) * .5
 	var accent: Color = ACCENTS[i]
 	var leading: bool = info.leader == i
 	var full_party: bool = info.party.size() > 1

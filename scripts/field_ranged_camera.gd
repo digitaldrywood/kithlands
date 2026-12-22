@@ -18,6 +18,23 @@ func _check_touch_bar(hud) -> void:
 			hud.skills[i].learned = i < count
 		hud._layout()
 		var seen: Array[Rect2] = [hud.joystick.get_rect(), hud._cast_rect("Intercede")]
+		for focus in [hud.target, hud.pursue]:
+			if focus.visible:
+				seen.append(focus.get_rect())
+		for member in hud.members:
+			for control in [member, member.intercept, member.mend]:
+				if not control.visible:
+					continue
+				var rect: Rect2 = control.get_rect()
+				var height: float = rect.size.y * hud.sheet.scale.y * root.size.y / root.get_visible_rect().size.y
+				if height < 44.:
+					push_error("Small party control %s" % rect)
+					failed = true
+				for occupied in seen:
+					if rect.intersects(occupied):
+						push_error("Party control overlaps %s" % occupied)
+						failed = true
+				seen.append(rect)
 		var buttons := 0
 		for button in hud.hotkeys + [hud.pack]:
 			if not button.visible:

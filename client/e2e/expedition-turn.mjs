@@ -68,14 +68,16 @@ const veteranGuide = process.argv.includes("--veteran-guide");
 const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
 const keepsake = process.argv.includes("--keepsake");
+const phoneMend = directedMend && process.argv.includes("--phone");
 const upright =
-  (belfryRecap ||
+  phoneMend ||
+  ((belfryRecap ||
     targetTurn ||
     keepsake ||
     directedMend ||
     process.argv.includes("--patrol-tracker") ||
     process.argv.includes("--resident-reminder")) &&
-  process.argv.includes("--portrait");
+    process.argv.includes("--portrait"));
 const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
@@ -344,13 +346,16 @@ for (const [hero, skill] of subjects) {
         touchRecovery ||
         tabletFight ||
         (firstSteps && process.argv.includes("--touch")),
-      viewport: tabletFight
-        ? { width: 1024, height: 640 }
-        : upright || firstSteps
-          ? { width: 720, height: 1152 }
-          : process.argv.includes("--narrow-trial")
-            ? { width: 940, height: 540 }
-            : { width: 1280, height: 720 },
+      ...(phoneMend ? { deviceScaleFactor: 2 } : {}),
+      viewport: phoneMend
+        ? { width: 390, height: 844 }
+        : tabletFight
+          ? { width: 1024, height: 640 }
+          : upright || firstSteps
+            ? { width: 720, height: 1152 }
+            : process.argv.includes("--narrow-trial")
+              ? { width: 940, height: 540 }
+              : { width: 1280, height: 720 },
       ...(process.platform === "darwin"
         ? { channel: "chrome", args: ["--use-angle=metal"] }
         : {}),
@@ -831,7 +836,7 @@ for (const [hero, skill] of subjects) {
       assert.match(patient.mend_preview, /\+5 HP/);
       assert.equal(patient.mend_gain, 5);
       assert.equal(first.leader, 2);
-      const point = { x: 307, y: 143 };
+      const point = phoneMend ? { x: 177, y: 87 } : { x: 307, y: 143 };
       const input = await context.newCDPSession(page);
       if (upright) {
         await input.send("Input.dispatchTouchEvent", {
@@ -887,7 +892,7 @@ for (const [hero, skill] of subjects) {
       assert.equal(alden.hero_id, "alden");
       assert.equal(alden.mend_preview, "Mend is recharging.");
       assert.equal(alden.mend_gain, undefined);
-      if (upright) await page.touchscreen.tap(point.x, 68);
+      if (upright) await page.touchscreen.tap(point.x, phoneMend ? 33 : 68);
       else {
         await page.keyboard.down("Shift");
         await page.mouse.click(116, 39);

@@ -39,7 +39,8 @@ static func impact_fraction(member: Dictionary, age: float) -> float:
 func draw_intercept(hud, member: Dictionary) -> void:
 	var box := intercept.get_rect()
 	var center := box.get_center()
-	var radius := minf(box.size.y * 0.5 - 5, 15)
+	var large := box.size.y >= 80.
+	var radius := 26. if large else minf(box.size.y * 0.5 - 5, 15)
 	var fraction := impact_fraction(member, hud.age)
 	var gold := Color("fff1b2") if intercept.is_hovered() else Color("ffb380")
 	hud._box(box, gold, Color("3c131aff"), 5)
@@ -51,7 +52,7 @@ func draw_intercept(hud, member: Dictionary) -> void:
 		hud.sheet.draw_arc(center, radius, 0, TAU, 32, gold, 1.5, true)
 		for axis in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 			hud.sheet.draw_line(center + axis * (radius - 3), center + axis * (radius + 4), gold, 2, true)
-	hud._text(box, str(hud.attackers.get(member.id, []).size()), 14 if radius < 12 else 17, Color.WHITE)
+	hud._text(box, str(hud.attackers.get(member.id, []).size()), 25 if large else (14 if radius < 12 else 17), Color.WHITE)
 
 
 static func mend_blocked(member: Dictionary) -> bool:
@@ -62,13 +63,15 @@ static func draw_mend(hud, rect: Rect2, member: Dictionary, compact: bool) -> vo
 	var blocked := mend_blocked(member)
 	var ink := Color("ffcea1") if blocked else Color("c3ffdb")
 	hud._box(rect, ink, Color("412228") if blocked else Color("113d36"), 4)
+	var large := rect.size.y >= 80.
 	if blocked:
-		hud._text(rect, "Info", 13, ink)
+		hud._text(rect, "Info", 21 if large else 13, ink)
 		return
 	if not compact:
-		hud._text(Rect2(rect.position, Vector2(rect.size.x, 15)), "Mend", 11, ink)
-		rect = rect.grow_side(SIDE_TOP, -13.)
-	hud._text(rect, "+%d" % int(member.mend_gain), 15, Color.WHITE)
+		var title_height := 38. if large else 15.
+		hud._text(Rect2(rect.position, Vector2(rect.size.x, title_height)), "Mend", 20 if large else 11, ink)
+		rect = rect.grow_side(SIDE_TOP, 2. - title_height)
+	hud._text(rect, "+%d" % int(member.mend_gain), 26 if large else 15, Color.WHITE)
 
 
 func begin_mend(hud, slot: int) -> void:
@@ -581,7 +584,7 @@ func badge(hud, member: Dictionary, leading: bool) -> void:
 	var post := "" if leading else post_status(member)
 	if post:
 		fill = Color("153836")
-	var rect := Rect2(position + Vector2(185, 26), Vector2(53, 32))
+	var rect := Rect2(position + Vector2(185, 26 + (size.y - 64.) * .5), Vector2(53, 32))
 	if hud.preview_mend and member.get("mend_preview", ""):
 		draw_mend(hud, rect, member, false)
 		return

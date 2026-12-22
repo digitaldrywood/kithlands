@@ -1458,7 +1458,7 @@ try {
       [2, "4"],
       [0, "2"],
     ]) {
-      if (phone) await page.touchscreen.tap(46, 26 + index * 40);
+      if (phone) await page.touchscreen.tap(46, 33 + index * 53);
       else if (tall) await page.touchscreen.tap(52, 47 + index * 74);
       else if (portrait) await page.touchscreen.tap(43, 30 + index * 47);
       else await page.keyboard.press("F" + (index + 1));
