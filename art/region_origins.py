@@ -469,6 +469,62 @@ def culture():
     bake("Candles")
 
 
+def kiln_torch():
+    iron = "302731"
+    edge = "874329"
+    origin_evidence.turned(
+        up * 0,
+        [
+            (0, 0.267, iron),
+            (0.056, 0.267, steel),
+            (0.109, 0.251, brass),
+            (0.139, 0.214, edge),
+            (0.19, 0.183, iron),
+            (0.232, 0.172, brass),
+            (0.92, 0.129, steel),
+            (1.04, 0.138, iron),
+            (1.076, 0.172, brass),
+            (1.146, 0.172, edge),
+            (1.209, 0.206, iron),
+            (1.325, 0.306, steel),
+            (1.352, 0.338, edge),
+            (1.371, 0.338, brass),
+            (1.535, 0.394, iron),
+            (1.559, 0.439, edge),
+            (1.612, 0.439, steel),
+            (1.635, 0.418, brass),
+            (1.635, 0.377, edge),
+            (1.531, 0.348, iron),
+        ],
+        20,
+    )
+    for i in range(10):
+        d = radial(i * tau / 10)
+        shaft(d * 0.169 + up * 0.218, d * 0.132 + up * 1.063, 0.017, edge, 5)
+        heel = d * 0.16 + up * 1.128
+        lip = d * 0.42 + up * 1.58
+        elbow = d * 0.35 + up * 1.348
+        shaft(heel, elbow, 0.034, iron, 5, 0.046)
+        shaft(elbow, lip, 0.046, steel, 5, 0.03)
+        shaft(elbow, elbow + d * 0.053, 0.029, brass, 6, 0.021)
+        tip = d * 0.395 + up * 1.82
+        shaft(lip, tip, 0.029, iron, 5, 0.021)
+        shaft(tip, tip - d * 0.054 + up * 0.049, 0.023, edge, 5, 0.012)
+    for y, radius, color in [(1.675, 0.414, steel), (1.809, 0.397, edge)]:
+        for i in range(20):
+            a = radial(i * tau / 20) * radius + up * y
+            b = radial((i + 1) * tau / 20) * radius + up * y
+            shaft(a, b, 0.015, color, 4)
+    shaft(up * 1.532, up * 1.601, 0.349, "ed5417", 20, 0.364)
+    scatter = Random(643)
+    for ring, (count, radius) in enumerate([(10, 0.253), (4, 0.104)]):
+        for i in range(count):
+            p = radial(i * tau / count + ring * 0.39) * radius
+            heat = scatter.choice(["dc4319", "ec7322", "ff8a27"])
+            furnace_coal(p + up * 1.587, heat, ring, scatter)
+    bake("KilnTorch")
+
+
 def coal_pan():
     iron = "352e33"
     origin_evidence.turned(
@@ -772,4 +828,5 @@ origin_evidence.build()
 road_props.build()
 origin_vistas.build()
 origin_yards.build()
+kiln_torch()
 export("region_origins")

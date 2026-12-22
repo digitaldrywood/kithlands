@@ -36,7 +36,7 @@ static func flame_pose(post: Transform3D, pan := false) -> Transform3D:
 	return post.translated_local(Vector3.UP * 1.68)
 
 
-func kindle_batch(lamps: MultiMeshInstance3D, posts: Array, pan: bool) -> void:
+func _prepare_kiln() -> void:
 	_prepare_fire()
 	if not kiln_bowl:
 		kiln_bowl = bowl.duplicate()
@@ -44,6 +44,10 @@ func kindle_batch(lamps: MultiMeshInstance3D, posts: Array, pan: bool) -> void:
 		kiln_bowl.set_shader_parameter("forged", preload("res://surfaces/forged.png"))
 		coal_pan = kiln_bowl.duplicate()
 		coal_pan.set_shader_parameter("pan", true)
+
+
+func kindle_batch(lamps: MultiMeshInstance3D, posts: Array, pan: bool) -> void:
+	_prepare_kiln()
 	lamps.material_override = coal_pan if pan else kiln_bowl
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -60,9 +64,12 @@ func kindle_batch(lamps: MultiMeshInstance3D, posts: Array, pan: bool) -> void:
 	lamps.add_child(plumes)
 
 
-func _kindle(light: MeshInstance3D) -> void:
-	_prepare_fire()
-	light.material_override = bowl
+func _kindle(light: MeshInstance3D, kiln: bool) -> void:
+	if kiln:
+		_prepare_kiln()
+	else:
+		_prepare_fire()
+	light.material_override = kiln_bowl if kiln else bowl
 	var plume := MeshInstance3D.new()
 	plume.mesh = flame
 	plume.transform = flame_pose(Transform3D.IDENTITY)
@@ -166,11 +173,12 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 		if n > 0 and id in ["vara", "brin", "sol", "kest", "mira", "oren"]:
 			continue
 		var warm := id in ["rook", "kest", "alden"]
+		var lamp := "Ember" if warm else "Spirit"
 		var light: MeshInstance3D = region.prop(
-			"Ember" if warm else "Spirit", p.x + 1.44, p.y - .45
+			"KilnTorch" if id == "rook" else lamp, p.x + 1.44, p.y - .45
 		)
 		if warm:
-			_kindle(light)
+			_kindle(light, id == "rook")
 		light.scale = Vector3.ONE * .73
 		light.visible = false
 		lights.append(light)

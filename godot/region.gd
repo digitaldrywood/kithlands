@@ -379,7 +379,8 @@ func flush() -> void:
 		var instance := MultiMeshInstance3D.new()
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = library[kind]
+		var kiln_torch := _building_land and _active_land == "rook" and kind == "Ember"
+		mm.mesh = library["KilnTorch" if kiln_torch else kind]
 		var house := kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]
 		mm.instance_count = transforms.size()
 		for i in transforms.size():

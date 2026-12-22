@@ -3,7 +3,7 @@ extends SceneTree
 const COMMON := "Seedbed Irrigated Squash Sapling Moon Flax Sunroot Sage Planks Lilies Reeds"
 const GROUPS := {
 	"alden": "Weirhouse FamilyWheel Watch Ropewalk Capstan Pollard TowSpan",
-	"rook": "Kiln Cinder Coal MotherTree Basalt Embers BlastPortal SapTap Caldera KilnSpan",
+	"rook": "Kiln Cinder Coal KilnTorch MotherTree Basalt Embers BlastPortal SapTap Caldera KilnSpan",
 	"mira":
 	(
 		"Springhouse Bower Botanist Rosewood RainPorch RainChimes ChalkBeds GardenRun "

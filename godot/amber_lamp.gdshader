@@ -16,8 +16,10 @@ void vertex() {
 	column = VERTEX.xz;
 	height = VERTEX.y;
 	flame = step(.97, COLOR.r);
-	if (pan) {
-		flame = smoothstep(.22, .84, COLOR.r) * step(.35, height) * (1. - step(.49, length(column)));
+	if (kiln) {
+		float bed = pan ? .35 : 1.53;
+		float radius = pan ? .49 : .37;
+		flame = smoothstep(.22, .84, COLOR.r) * step(bed, height) * (1. - step(1.75, height)) * (1. - step(radius, length(column)));
 	} else if (coals && flame > .5) VERTEX.y = 1.67 + (height - 1.72) * .15;
 	point = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 }
@@ -67,14 +69,19 @@ void fragment() {
 		float core = 1. - smoothstep(.06, pan ? .48 : .29, length(column));
 		fire = mix(vec3(.061,.014,.008), vec3(1.45,.22,.009), crust);
 		fire += vec3(.64,.23,.019) * core * (.23 + .77 * crust);
-		if (pan) {
-			float ash = smoothstep(.423, .47, height) * (1. - flame);
+		if (pan || (height > 1.529 && height < 1.75 && length(column) < .374)) {
+			float ash = smoothstep(.423, .47, height - (pan ? 0. : 1.192)) * (1. - flame);
 			fire = mix(vec3(.87,.068,.003), vec3(1.82,.49,.028), crust) * (.78 + .22 * core);
 			METALLIC *= 1. - ash;
 			reflected *= .12 + .88 * flame;
 			reflected += vec3(.105,.019,.004) * lip * (1. - ash);
 			ALBEDO = mix(ALBEDO, COLOR.rgb * (.34 + .93 * crust), ash);
 			ROUGHNESS = mix(ROUGHNESS, .92, ash);
+		} else {
+			float guard = smoothstep(1.59, 1.64, height);
+			ALBEDO = mix(ALBEDO, COLOR.rgb * (.67 + .74 * wear.b), .64);
+			reflected *= .32;
+			reflected += vec3(.28,.056,.004) * lip * (.18 + edge) * (1. - guard * .44);
 		}
 		ALBEDO *= 1. - .82 * flame;
 	}

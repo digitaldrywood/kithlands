@@ -92,7 +92,9 @@ Check both renderers with the [Reef and orchard comparisons](proofs/expedition-b
 
 Start in `art/region_origins.py` with `coal_pan`. Each stand has six feet and a forged lip. The bed sits 0.409 metres above the ground. Each chunk of charcoal starts inside that bed so the pieces still touch when viewed from the side. `furnace_coal` builds a broken rim and a split in the top face. Change the local random seed to try another arrangement without shifting neighboring models.
 
-The mesh carries both the dark crust and the hot seams in its vertex colors. In `godot/amber_lamp.gdshader` the pan branch uses those colors and the distance to the centre to put the glow inside the rim. The tall torch beside the door uses the same shader. Check both sides of the doorway after edits. The separate flame starts at 0.49 metres in `godot/homeland_outposts.gd`.
+The mesh carries both the dark crust and the hot seams in its vertex colors. In `godot/amber_lamp.gdshader` the kiln branch uses those colors, height and distance from the centre to keep the glow inside the rim. The separate flame starts at 0.49 metres for the pan and 1.68 metres for the tall basket in `godot/homeland_outposts.gd`.
+
+Use `kiln_torch` to change the tall baskets at the kiln and the orchard worksites. Ten ribs wrap around the bowl and curl inward above the guard. Their tips cross into the same radius as the coals, so the shader stops the charcoal effect at 1.75 metres. Keep the guard above the coals and check both sides of the doorway after edits. `scripts/world_export.gd` packs the basket with Ashfall. Other regions keep the shared torch.
 
 Run `python3 scripts/rebuild_field_art.py --only region_origins` to compare the generated model with the tracked GLB. Include FIELD_DOORWAYS=1 in a benchmark run to inspect rook-kiln-threshold.png. Use field_exterior_test.gd to check the footprint, feet, hot seams and ash coverage.
 

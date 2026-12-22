@@ -188,6 +188,28 @@ func _check_footing(mesh: Mesh, kind: String) -> void:
 	_check(edges.size() == sides * 2, kind + " footing pigments or geometry changed")
 
 
+func _check_kiln_torch(mesh: Mesh) -> void:
+	_check(mesh.get_surface_count() == 1, "Split kiln torch batch")
+	var data := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+	_check(indices.size() <= 3000 * 3, "Kiln basket exceeds triangle budget")
+	var tips := {}
+	var heat := false
+	var ash := false
+	for i in vertices.size():
+		var p := vertices[i]
+		var radius := Vector2(p.x, p.z).length()
+		_check(radius < .48 and p.y >= -.001 and p.y < 1.89, "Basket outside torch footprint")
+		if p.y > 1.83 and radius > .31:
+			tips[posmod(roundi(atan2(p.z, p.x) * 10. / TAU), 10)] = true
+		if p.y > 1.61 and radius < .37:
+			heat = heat or colors[i].r > .4
+			ash = ash or colors[i].r < .2
+	_check(tips.size() == 10 and heat and ash, "Missing basket guard, ember or ash")
+
+
 func _check_coal_pan(mesh: Mesh) -> void:
 	_check(mesh.get_surface_count() == 1, "Split coal pan batch")
 	var data := mesh.surface_get_arrays(0)
@@ -452,7 +474,10 @@ func _run() -> void:
 		var warm: bool = id in ["alden", "rook", "kest"]
 		_check(not posts.lights.is_empty(), id + " missing lamps")
 		for lamp in posts.lights:
-			_check((lamp.material_override == posts.bowl) == warm, id + " wrong lamp base")
+			if id == "rook":
+				_check(lamp.mesh == region.library.KilnTorch and lamp.material_override == posts.kiln_bowl, "Wrong orchard worksite basket")
+			else:
+				_check((lamp.material_override == posts.bowl) == warm, id + " wrong lamp base")
 			if warm:
 				_check(lamp.get_child_count() == 1 and lamp.get_child(0).mesh == posts.flame, id + " missing fire")
 				_check(lamp.get_child(0).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, id + " solid flame shadow")
@@ -543,7 +568,7 @@ func _run() -> void:
 			var kelp := 0
 			var glazed := {}
 			for mesh in active.find_children("*", "MultiMeshInstance3D", true, false):
-				if id == "rook" and mesh.multimesh.mesh in [region.library.get("Ember"), region.library.get("Coal")]:
+				if id == "rook" and mesh.multimesh.mesh in [region.library.get("KilnTorch"), region.library.get("Coal")]:
 					var pan: bool = mesh.multimesh.mesh == region.library.get("Coal")
 					var anchor := Vector3.UP * (.49 if pan else 1.68)
 					if pan:
@@ -551,6 +576,8 @@ func _run() -> void:
 							_check_coal_pan(mesh.multimesh.mesh)
 						pans += mesh.multimesh.instance_count
 					else:
+						if braziers == 0:
+							_check_kiln_torch(mesh.multimesh.mesh)
 						braziers += mesh.multimesh.instance_count
 					_check(mesh.material_override == (posts.coal_pan if pan else posts.kiln_bowl) and mesh.get_child_count() == 1, "Missing orchard coal bowls")
 					var flames := mesh.get_child(0) as MultiMeshInstance3D
