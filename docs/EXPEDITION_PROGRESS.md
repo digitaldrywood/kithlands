@@ -2,6 +2,8 @@
 
 ## December 22 · Gestures in the field
 
+The regular browser build at eb58544b includes runtime e94140d9. I ran node client/e2e/expedition-return.mjs 23314 rook --timing and repeated it with fenn, inspected both cold and reload views, then verified the preview at 22114 served both pack URLs byte for byte. The original server remained at 19728.
+
 With e94140d9, type /wave and press Enter, or use /emotes. Press ? to open the Field guide. Its Gestures button opens a [touch picker](proofs/expedition-gestures-tp9dyyx2/tablet.webp). I checked the command field, Escape, movement keys, F8, switching from guide to picker, sitting, standing, laughing, waving, bowing, cheering, dancing, jumping out of a dance and walking out of a seated pose. This is local animation. Commands don’t change the save or grant rest or combat benefits.
 
 I ran node client/e2e/expedition-turn.mjs 23308 --gestures with each --hero on an isolated profile. The rows show [Alden, Fenn and Rook](proofs/expedition-gestures-tp9dyyx2/square.webp), [Mira, Brin and Kest](proofs/expedition-gestures-tp9dyyx2/bridge.webp), then [Oren, Vara and Sol](proofs/expedition-gestures-tp9dyyx2/ridge.webp). Columns show sit, laugh, wave, bow, cheer and dance. The early bow tipped the backs of Rook’s and Mira’s robes up. [The lower row](proofs/expedition-gestures-tp9dyyx2/bows.webp) shows the revised fabric on 23311, after reducing the hip angle and letting the hems settle. I repeated the gesture sequence with --hero=fenn --touch --portrait --reduced on 23313 after increasing the picker size. The [party handoff](proofs/expedition-gestures-tp9dyyx2/party.webp) run with --hero=alden --from-camp on 23311 found zero active gestures after each of three leader switches.
@@ -10,7 +12,7 @@ Headless Godot passed field_emotes_test.gd, field_picker_test.gd, field_action_k
 
 ## December 22 · Reef mantis melee reach
 
-The browser preview on port 22114 serves the 500424cd runtime built at 6eefa056. Both the versioned and direct game packs matched the regular export byte for byte. Port 19728 remained on the original save. I checked the cold and reload frames from node client/e2e/expedition-return.mjs 23307 rook --timing and the same command with fenn. Both saved homeland checks passed. Ashfall appeared after 10.46 seconds cold and 8.77 seconds on reload. Glasshouse appeared after 10.22 and 8.74 seconds on the same machine.
+The browser preview on port 22114 previously served the 500424cd runtime built at 6eefa056. Both the versioned and direct game packs matched the regular export byte for byte. Port 19728 remained on the original save. I checked the cold and reload frames from node client/e2e/expedition-return.mjs 23307 rook --timing and the same command with fenn. Both saved homeland checks passed. Ashfall appeared after 10.46 seconds cold and 8.77 seconds on reload. Glasshouse appeared after 10.22 and 8.74 seconds on the same machine.
 
 In 500424cd a reef mantis adjusts its strike to its size and the distance to Fenn. The headless field_bank_test.gd --mantis-reach run passed all 27 approaches from three orientations at 30, 60 and 120 Hz across hatchlings, hunters and guardians. The largest gap to Fenn’s vertical axis was 0.082 m and straight-on toe drift stayed below 0.4 mm. The earlier strike missed that axis by as much as 0.390 m.
 

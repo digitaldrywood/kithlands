@@ -1,10 +1,10 @@
 # Play the December 22 expedition
 
-[Play the browser preview](http://127.0.0.1:22114/) on build 500424cd. In Glasshouse Hollow, watch the [courier’s tail](proofs/expedition-swimmers-vHaHwJJV/courier.webp) and the [reef mantis strike](proofs/expedition-hammer-TjAgCC4B/reach.webp). If you already have it open, save with F8 and refresh to load the update.
+[Play the browser preview](http://127.0.0.1:22114/) on build e94140d9. Try /wave while stationary, or press ? and open [Gestures](proofs/expedition-gestures-tp9dyyx2/tablet.webp). In Glasshouse Hollow, watch the [courier’s tail](proofs/expedition-swimmers-vHaHwJJV/courier.webp) and the [reef mantis strike](proofs/expedition-hammer-TjAgCC4B/reach.webp). If you already have it open, save with F8 and refresh to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23298/Kithlands.app) to try build e8eebe67. It predates the two Glasshouse movement changes. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23298/Kithlands.app) to try build e8eebe67. It predates gestures and the two Glasshouse movement changes. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Your first quest
 
