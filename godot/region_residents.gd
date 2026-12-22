@@ -236,6 +236,17 @@ class Contact:
 		bank.z.y = gradient.dot(rig.basis.z) / rig.scale.y
 		return bank
 
+	func check_lanes(rig: Node3D, body: Node3D, elevation: Callable) -> void:
+		if curved or not elevation.is_valid():
+			return
+		for side in ["L", "R"]:
+			var thigh: Node3D = body.get_node("Thigh" + side)
+			var probe := rig.basis.x * thigh.position.x
+			var ground := float(elevation.call(rig.position + probe))
+			if absf(ground - rig.position.y - gradient.dot(probe)) > .001:
+				curved = true
+				return
+
 	func project() -> void:
 		var plane := global_transform.affine_inverse()
 		for i in 2:
@@ -950,14 +961,7 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 		rig.position.y = elevation.call(rig.position)
 		var contact: Contact = entry.contact
 		contact.slope(rig, elevation)
-		if not contact.curved:
-			for side in ["L", "R"]:
-				var thigh: Node3D = body.get_node("Thigh" + side)
-				var probe := rig.basis.x * thigh.position.x
-				var ground := float(elevation.call(rig.position + probe))
-				if absf(ground - rig.position.y - contact.gradient.dot(probe)) > .001:
-					contact.curved = true
-					break
+		contact.check_lanes(rig, body, elevation)
 		if arriving and (contact.curved or contact.gradient.length_squared() > .0001):
 			entry.turn_angle = 0.
 	if entry.has("turn_angle"):
@@ -1108,6 +1112,7 @@ func _prepare_legs(entry: Dictionary) -> Basis:
 	if elevation.is_valid():
 		rig.position.y = elevation.call(rig.position)
 	var bank := contact.slope(rig, elevation)
+	contact.check_lanes(rig, body, elevation)
 	for leg: CourierLeg in entry.legs:
 		leg.ground = elevation if contact.curved else Callable()
 	return bank

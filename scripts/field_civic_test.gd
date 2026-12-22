@@ -1485,7 +1485,7 @@ func _square_steps(id: String, hz: int, festival: bool, uneven := false) -> floa
 	return average
 
 
-func _footfalls(id: String, hz: int, grade: Vector2) -> void:
+func _footfalls(id: String, hz: int, grade: Vector2, seam := 0.) -> void:
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
 	residents._person(id, Vector3.ZERO, 2, "Courier")
 	var entry: Dictionary = residents.locals.back()
@@ -1493,6 +1493,10 @@ func _footfalls(id: String, hz: int, grade: Vector2) -> void:
 	var patch: WARDROBE.Contact = entry.contact
 	patch.bind(entry.body)
 	rig.rotation.y = PI * .5
+	if seam != 0.:
+		var lane := absf(entry.body.get_node("ThighR").position.x) * rig.scale.x * seam
+		residents.elevation = func(at: Vector3) -> float:
+			return .045 * (1. - smoothstep(.015, .09, absf(at.z - lane)))
 	entry.route = 0.
 	var last := {}
 	var peak := 0.
@@ -1517,18 +1521,23 @@ func _footfalls(id: String, hz: int, grade: Vector2) -> void:
 		for side in ["l", "r"]:
 			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
 			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
-			peak = maxf(peak, -minf(heel.z, toe.z))
-			if cos(PI * step) * (1. if side == "l" else -1.) >= -.02:
+			var planted := stance * (1. if side == "l" else -1.) < -.02
+			var foot := patch.to_global(Vector3(heel.x, heel.z - WARDROBE.Contact.HEIGHT, heel.y))
+			var tip := patch.to_global(Vector3(toe.x, toe.z - WARDROBE.Contact.HEIGHT, toe.y))
+			for point in [foot, tip]:
+				var gap: float = point.y - float(residents.elevation.call(point))
+				peak = maxf(peak, absf(gap) if planted else -gap)
+			if not planted:
 				last.erase(side)
 				continue
-			peak = maxf(peak, maxf(heel.z, toe.z))
-			var foot := rig.to_global(Vector3(heel.x, heel.z, heel.y))
 			if last.has(side):
 				slip = maxf(slip, Vector2(foot.x - last[side].x, foot.z - last[side].z).length() * hz)
 				count += 1
 			last[side] = foot
 	residents.elevation = Callable()
-	var label := "%s %d Hz sole error %.4f local, slide %.3f m/s on %s" % [id, hz, peak, slip, grade]
+	var label := "%s %d Hz sole error %.4f m, slide %.3f m/s on %s" % [id, hz, peak, slip, grade]
+	if seam != 0.:
+		label += " seam %.1f" % seam
 	label += " transfer %.4f / %.4f head %.4f" % [transfer[0], transfer[1], head_sway]
 	print(label)
 	check(transfer.min() > .026 and transfer.max() < .042 and head_sway < .020, label)
@@ -1977,6 +1986,8 @@ func _run() -> void:
 			for hz in [30, 60, 120]:
 				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
 					_footfalls(id, hz, grade)
+				for side in [-1., 1.]:
+					_footfalls(id, hz, Vector2.ZERO, side)
 			residents.unload(id)
 			await process_frame
 		quit(int(failed))
@@ -2046,6 +2057,8 @@ func _run() -> void:
 		else:
 			for hz in [30, 60, 120]:
 				_visitor_seams(id, hz)
+				for side in [-1., 1.]:
+					_footfalls(id, hz, Vector2.ZERO, side)
 				for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
 					_visitor_turn(id, hz, grade)
 					_footfalls(id, hz, grade)
