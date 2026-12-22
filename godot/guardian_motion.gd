@@ -8,6 +8,7 @@ var _joints: Dictionary = {}
 var _time := 0.
 var _speed := 0.
 var _lead := 1.
+var _pinch_distance := 0.
 var _loaded := false
 var _sting := 0.
 var _lag := 0.
@@ -28,6 +29,7 @@ func bind(body: Node3D) -> void:
 func reset() -> void:
 	_loaded = false
 	_lead = 1.
+	_pinch_distance = 0.
 	_sting = 0.
 	_lag = 0.
 	_speed = 0.
@@ -107,6 +109,8 @@ func advance(
 	_offset = Vector3(.0, bob, thrust)
 	actor.rig.quaternion = tilt
 	actor.rig.position = tilt * (_offset * actor._rest_scale)
+	if not lunge and actor._melee_lunge and actor.attack > 0.:
+		_pinch(actor)
 	for s in [-1., 1.]:
 		var side := "L" if s < 0. else "R"
 		for i in 2 if lunge else 3:
@@ -120,6 +124,25 @@ func advance(
 				stem = "Stilt" + str(i)
 				rest = Vector3(s * (.692 - .036 * i), -.518, .391 - .446 * i)
 			_plant(actor, _joints[stem + side], rest, offset, stride, lunge)
+
+
+func _pinch(actor) -> void:
+	if actor._strike_aim.is_finite():
+		var delta: Vector3 = actor._strike_aim - actor.position
+		_pinch_distance = Vector2(delta.x, delta.z).length()
+	var weight := smoothstep(.23, .54, actor.attack) * (1. - smoothstep(actor.LUNGE_PEAK, .94, actor.attack))
+	var side := "L" if _lead < 0. else "R"
+	var arm: Node3D = _joints["Pincer" + side]
+	var claw: Node3D = _joints["Claw" + side]
+	claw.rotation.x = lerpf(claw.rotation.x, -.04, weight)
+	var frame: Transform3D = actor.rig.transform * actor.body.transform
+	var shoulder := frame * arm.position
+	var pad := claw.transform * Vector3(-_lead * .044, .028, .202)
+	var reach := frame.basis * arm.basis * pad
+	var target := Vector3.BACK * _pinch_distance - shoulder
+	var turn := angle_difference(atan2(reach.x, reach.z), atan2(target.x, target.z))
+	var up := (frame.basis.inverse() * Vector3.UP).normalized()
+	arm.quaternion = Quaternion(up, clampf(turn, -1.08, 1.08) * weight) * arm.quaternion
 
 
 func _plant(actor, part: Node3D, rest: Vector3, offset: float, stride: float, croc: bool) -> void:

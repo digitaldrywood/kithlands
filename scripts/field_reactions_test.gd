@@ -54,6 +54,8 @@ func _run() -> void:
 			for rate in [12, 30, 60, 120]:
 				for sign_x in [-1., 1.]:
 					_turning_strike(rate, sign_x)
+				for side in [-1., 0., 1.]:
+					_pincer_contact(rate, side)
 		else:
 			for rate in [12, 30, 60, 120]:
 				for side in [-1., 0., 1.]:
@@ -66,6 +68,47 @@ func _run() -> void:
 		actor.free()
 	print("Guardians attacking, recoiling and landing on 3 grades: ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _pincer_contact(hz: int, side: float) -> void:
+	var actor := KIT.new()
+	root.add_child(actor)
+	actor.spawn({"kind": "relay_keeper", "model": "tollkeeper", "id": "relay_keeper", "x": 0., "z": 0.}, true)
+	actor.set_process(false)
+	actor.facing_target = true
+	actor.phase = .7
+	var victim := Node3D.new()
+	root.add_child(victim)
+	var misses: Array[float] = []
+	var hands := []
+	actor.melee_contact.connect(func(_edge):
+		var driver = actor._creature._guardian
+		var hand := "L" if driver._lead < 0. else "R"
+		hands.append(hand)
+		var gap := INF
+		var claw: MeshInstance3D = driver._joints["Claw" + hand]
+		for vertex in claw.mesh.get_faces():
+			var delta := claw.to_global(vertex) - victim.global_position
+			delta.y -= clampf(delta.y, .55, 1.35)
+			gap = minf(gap, delta.length())
+		misses.append(gap)
+	)
+	for distance in [1.55, 1.3, 1.3, 1.55, 1.4, 1.4]:
+		victim.position = Vector3.BACK.rotated(Vector3.UP, side * 2.8) * distance
+		actor._battle_stage = 3 if distance == 1.4 else 1
+		actor.rotation = Vector3.ZERO
+		actor.aim = victim.position
+		actor.gesture("hit")
+		actor.strike_at(victim.position, victim)
+		for tick in hz:
+			if distance == 1.4:
+				victim.position = victim.position.rotated(Vector3.UP, .7 / hz)
+			actor._process(1. / hz)
+	print("Pincer ", hz, " Hz direction ", side, " maximum torso distance ", misses.max())
+	if hands != ["L", "R", "L", "R", "L", "R"] or misses.max() > .18:
+		_fail("Toll Collector missed the intended target at melee contact")
+	victim.free()
+	actor.free()
 
 
 func _bite_gap(jaw: Node3D) -> float:

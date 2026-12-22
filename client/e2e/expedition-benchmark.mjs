@@ -21,8 +21,15 @@ const pursuit = process.env.FIELD_PREDATOR_CHASE === "1";
 const slowPivot = process.env.FIELD_PREDATOR_PIVOT === "1";
 const standingLunge =
   pursuit || slowPivot || braking || process.env.FIELD_STANDING_LUNGE === "1";
+const guardianContact =
+  !localLunge &&
+  !standingLunge &&
+  process.env.FIELD_GUARDIAN_LUNGE === "contact";
 const guardianLunge =
-  standingLunge || localLunge || process.env.FIELD_GUARDIAN_LUNGE === "1";
+  guardianContact ||
+  standingLunge ||
+  localLunge ||
+  process.env.FIELD_GUARDIAN_LUNGE === "1";
 const guardianTurn = guardianLunge || process.env.FIELD_GUARDIAN_TURN === "1";
 const guardianStride =
   guardianTurn || process.env.FIELD_GUARDIAN_STRIDE === "1";
@@ -755,6 +762,7 @@ async function capture(dir) {
         (guardianStride ? "&guardian_stride=1" : "") +
         (guardianTurn ? "&guardian_turn=1" : "") +
         (guardianLunge ? "&guardian_lunge=1" : "") +
+        (guardianContact ? "&guardian_contact=1" : "") +
         (pursuit ? "&predator_chase=1" : "") +
         (slowPivot ? "&predator_pivot=1" : "") +
         (braking ? "&predator_stop=1" : "") +

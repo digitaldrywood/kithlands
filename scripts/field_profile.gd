@@ -179,6 +179,7 @@ func _tour() -> void:
 	var bound := _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var guardian_stride := false
+	var guardian_contact := false
 	var turning_guardian := false
 	var lunging_guardian := false
 	var local_lunge := false
@@ -273,6 +274,7 @@ func _tour() -> void:
 		local_lunge = standing_lunge or "local_lunge=1" in flags
 		lunging_guardian = local_lunge or "guardian_lunge=1" in flags
 		turning_guardian = lunging_guardian or "guardian_turn=1" in flags
+		guardian_contact = lunging_guardian and not local_lunge and "guardian_contact=1" in flags
 		if "wildlife=wings" in flags:
 			exhibit = "wings"
 		if "wildlife=footing" in flags:
@@ -308,6 +310,15 @@ func _tour() -> void:
 		for land in ["frontier", "sunwash"]:
 			if not await _guardian_pack(land):
 				push_error("Missing guardian archive " + land)
+				print("PROFILE incomplete")
+				return
+	if guardian_contact:
+		var heroes = game.landscapes.heroes
+		if not heroes.ensure("rook", Callable()):
+			while heroes.requests.has("rook"):
+				await get_tree().process_frame
+			if heroes.missing.has("rook"):
+				push_error("Missing Rook for guardian contact")
 				print("PROFILE incomplete")
 				return
 	if laps > 0:
@@ -466,6 +477,8 @@ func _tour() -> void:
 					await _guardian_stride(place, visitor, not standing_lunge, true, -1, braking, slow_pivot, pursuit)
 					if not standing_lunge:
 						await _guardian_stride(place, visitor, true, true, 0)
+				elif guardian_contact and place == "rook":
+					await _collector_contact(visitor, game.actors[snapshot.party[int(snapshot.leader)].id].position)
 				else:
 					await _guardian_stride(place, visitor, turning_guardian, lunging_guardian)
 			if visitor or hollow:
@@ -1835,11 +1848,39 @@ func _wing_study(place: String, actor) -> void:
 	camera.transform = original
 
 
-func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool, model := -1, braking := false, slow_pivot := false, pursuit := false) -> void:
+func _collector_contact(group: Node3D, mark: Vector3) -> void:
+	var target := preload("res://field_actor.gd").new()
+	var keeper := preload("res://field_actor.gd").new()
+	for model in [target, keeper]:
+		group.add_child(model)
+		model.ground = game.region.footing
+		model.set_process(false)
+		model.ring.hide()
+		model.badge.hide()
+	target.spawn({"id": "receiver", "hero_id": "rook", "x": mark.x, "z": mark.z}, false)
+	keeper.spawn({
+		"id": "relay_keeper", "kind": "relay_keeper", "model": "tollkeeper",
+		"x": mark.x, "z": mark.z + 1.55
+	}, true)
+	target.rotation.y = 0.
+	keeper.rotation.y = -PI + 2.90
+	target.phase = 0.
+	keeper.phase = 0.
+	target.facing_target = true
+	target.aim = keeper.position
+	for tick in 30:
+		target._process(1. / 60.)
+	await _guardian_stride("rook", group, true, true, -1, false, false, false, target)
+
+
+func _guardian_stride(
+	place: String, group: Node3D, turning: bool, lunging: bool, model := -1,
+	braking := false, slow_pivot := false, pursuit := false, target = null
+) -> void:
 	var actor = group.get_child(model)
 	actor.show()
 	for other in group.get_children():
-		if other != actor:
+		if other != actor and other != target:
 			other.hide()
 	var camera: Camera3D = game.camera
 	var original := camera.transform
@@ -1855,6 +1896,20 @@ func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool
 	elif actor.kind in actor.NATIVE_FAUNA:
 		side = -4.7
 	camera.position = center + actor.basis * Vector3(side, 2.6 if actor.kind == "boss" else .78, 1.18)
+	var impact := {}
+	if target:
+		center = actor.position.lerp(target.position, .4) + Vector3.UP * 1.07
+		camera.position = center + Vector3(4.7, 1.42, -1.06)
+		actor.melee_contact.connect(func(_edge):
+			var claw: MeshInstance3D = actor._creature._guardian._joints.ClawL
+			var gap := INF
+			for vertex in claw.mesh.get_faces():
+				var delta: Vector3 = claw.to_global(vertex) - target.global_position
+				delta.y -= clampf(delta.y, .55, 1.35)
+				gap = minf(gap, delta.length())
+			impact.gap = gap
+			target.recoil = 1.
+		)
 	camera.look_at(center)
 	if slow_pivot or pursuit:
 		actor.motion = 0.
@@ -1866,7 +1921,11 @@ func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool
 		actor.aim = actor.position + actor.basis * Vector3(signf(side) * 2., 0., -.7)
 		if lunging:
 			actor.gesture("hit")
-			actor.strike_at(actor.position + actor.basis * Vector3(signf(side) * .6, 0., -1.85))
+			if target:
+				actor.aim = target.position
+				actor.strike_at(target.position, target)
+			else:
+				actor.strike_at(actor.position + actor.basis * Vector3(signf(side) * .6, 0., -1.85))
 	elif not lunging:
 		actor.motion = 1.
 	else:
@@ -1893,6 +1952,8 @@ func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool
 			actor.motion = exp(-11. * (tick + 1) * .004)
 			actor._creature.advance(actor, Vector3.ZERO, .004, 0., 0.)
 		elif turning or lunging:
+			if target:
+				target._process(.007)
 			actor._process(.007)
 		else:
 			actor.phase += .005
@@ -1902,8 +1963,20 @@ func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool
 		await RenderingServer.frame_post_draw
 		var key := "%s-stride%02d" % [place, tick / 5 + (20 if model == 0 else 0)]
 		var phase: float = actor._creature._guardian._time if actor._creature._guardian else actor.phase
-		_capture_motion(key, {"kind": actor.kind, "phase": phase, "yaw": actor.rotation.y, "attack": actor.attack})
+		var sample := {"kind": actor.kind, "phase": phase, "yaw": actor.rotation.y, "attack": actor.attack}
+		if target:
+			sample.target = target.kind
+			sample.scale = actor._rest_scale.y
+			var delta: Vector3 = actor.position - target.position
+			sample.range_m = Vector2(delta.x, delta.z).length()
+			if impact.has("gap") and not impact.has("frame"):
+				impact.frame = key
+				sample.contact_gap_m = impact.gap
+		_capture_motion(key, sample)
 		await _wait_for_capture(key)
+	if target and (not impact.has("frame") or impact.gap > .18):
+		push_error("Toll Collector missed Rook during the contact study")
+		_failed = true
 	camera.transform = original
 
 
