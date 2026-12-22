@@ -234,6 +234,44 @@ func TestBasicHealRescue(t *testing.T) {
 	}
 }
 
+func TestTacticsMendAfterKill(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = f.Foes[:2]
+	focus := &f.Foes[0]
+	focus.Chasing, focus.Timer = true, 20
+	f.Target = focus.ID
+	f.Attack = [3]float64{20, 20, 20}
+	f.mesh = makeMesh([]fieldRect{{W: 40, D: 40}}, nil)
+	f.warp(point{})
+	f.Leader = striker
+	f.assignPlan(healer, 2)
+	plan := f.profilePair(tank).Normal
+	plan.Moves = []string{"slash"}
+	plan.Target = "focus"
+	setProfile(t, f, tank, "normal", plan)
+	f.Members[tank] = point{X: -1}
+	f.Members[healer] = point{X: -3}
+	focus.point, focus.HP = point{X: -2}, 1
+	e := &f.Foes[1]
+	e.point, e.Chasing, e.Level = point{X: 4}, true, 2
+	f.world.Patrols = append([]patrol(nil), f.world.Patrols[:2]...)
+	f.world.Patrols[0].point, f.world.Patrols[1].point = focus.point, e.point
+	f.markCast(e, "Strike", .08, 1, f.Members[striker])
+	hit := f.incomingDamage(e, striker, f.announcedPower(e), true, false)
+	f.Progress.HP[striker] = hit
+	f.fight(combatStep)
+	if focus.HP > 0 || !e.Chasing || e.Remaining <= 0 {
+		t.Fatal("expected the tank to kill the first foe before impact", focus.HP, e.Remaining, f.decisions)
+	}
+	if f.Progress.HP[striker] <= hit {
+		t.Fatal("healer skipped the rescue after a kill", f.decisions)
+	}
+	f.fight(combatStep)
+	if f.Progress.HP[striker] <= 0 || e.Remaining > 0 {
+		t.Fatal("rescue failed", f.Progress.HP, e.Remaining)
+	}
+}
+
 func TestTacticsMendRescue(t *testing.T) {
 	for _, mode := range []string{"lethal", "safe", "miss", "manual", "too strong", "threshold"} {
 		t.Run(mode, func(t *testing.T) {

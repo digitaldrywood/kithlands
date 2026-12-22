@@ -420,7 +420,13 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 		}
 		// A paid cast belongs to the hero, even across a change of leader or plan.
 		_, plan := f.plan(i)
-		if i == f.Leader || len(plan.Moves) == 0 || f.Progress.Size < 2 || focus == nil || !focus.Chasing {
+		if i == f.Leader || len(plan.Moves) == 0 || f.Progress.Size < 2 || focus == nil {
+			continue
+		}
+		if !focus.Chasing {
+			focus = f.closestPursuer()
+		}
+		if focus == nil {
 			continue
 		}
 		target := f.priorityTarget(i, focus)
