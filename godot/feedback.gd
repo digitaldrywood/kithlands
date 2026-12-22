@@ -798,6 +798,16 @@ func warm_combat(sky: Environment) -> void:
 	var camera := Camera3D.new()
 	stage.add_child(camera)
 	camera.environment = sky
+	var marks := MultiMeshInstance3D.new()
+	var surface := StandardMaterial3D.new()
+	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	marks.multimesh = MultiMesh.new()
+	marks.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	marks.multimesh.mesh = BoxMesh.new()
+	marks.multimesh.mesh.material = surface
+	marks.multimesh.instance_count = 1
+	marks.multimesh.set_instance_transform(0, Transform3D.IDENTITY)
+	stage.add_child(marks)
 	var footsteps := preload("res://field_trail.gd").new()
 	stage.add_child(footsteps)
 	footsteps.mark(Vector3.FORWARD * 2., "rook", 1.)
