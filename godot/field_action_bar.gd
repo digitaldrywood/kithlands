@@ -283,7 +283,11 @@ static func tooltip(hud) -> void:
 		var mana := Rect2(x + 317, y + 144, 116, 16)
 		var actor: Dictionary = hud.info.party[owner]
 		hud._bar(mana, actor.mana, actor.max_mana, Color("2766a4"))
-		hud._text(mana, "%d / %d mana" % [actor.mana, actor.max_mana], 13, hud.LIGHT)
+		var cost: int = hud.PARTY_FRAME.mana_cost(s, owner, actor)
+		if cost > 0:
+			hud.PARTY_FRAME.draw_mana(hud, mana, actor, cost, true)
+		else:
+			hud._text(mana, "%d / %d mana" % [actor.mana, actor.max_mana], 13, hud.LIGHT)
 	hud._text(line, hint, 15, color, HORIZONTAL_ALIGNMENT_LEFT)
 	if link_left > 0.:
 		var active := s.has("link_by")

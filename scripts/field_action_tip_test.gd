@@ -18,6 +18,22 @@ func run() -> void:
 	potion.potion = {"count": 0, "recipient": -1}
 	assert(HUD.BAR.portrait_slot(potion) == -1)
 	assert(HUD.GUIDE.source(potion, party) == "Party supply    ·    0 in bags")
+	var caster := {"hp": 23, "mana": 14}
+	var power := {"owner": 1, "cost": 12, "learned": true}
+	assert(HUD.PARTY_FRAME.mana_cost(power, 1, caster) == 12)
+	assert(HUD.PARTY_FRAME.mana_cost(power, 0, caster) == 0)
+	assert(HUD.PARTY_FRAME.mana_label(14, 12) == "14 → 2")
+	assert(HUD.PARTY_FRAME.mana_label(12, 12) == "12 → 0")
+	power.locked = true
+	assert(HUD.PARTY_FRAME.mana_cost(power, 1, caster) == 0)
+	caster.mana = 7
+	assert(HUD.PARTY_FRAME.mana_cost(power, 1, caster) == 12)
+	assert(HUD.PARTY_FRAME.mana_label(7, 12) == "Need 5 more")
+	power.remaining = .8
+	assert(HUD.PARTY_FRAME.mana_cost(power, 1, caster) == 0)
+	power.remaining = 0.
+	caster.hp = 0
+	assert(HUD.PARTY_FRAME.mana_cost(power, 1, caster) == 0)
 	var gear := {
 		"party": [{"name": "Mira", "hero_id": "mira"}],
 		"storage": {"packs": {

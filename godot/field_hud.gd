@@ -1101,6 +1101,12 @@ func _layout() -> void:
 		b.accessibility_name = (
 			skills[i].name + "  [" + action_keys[i] + "] " + _requirement(skills[i])
 		)
+		var owner := BAR.portrait_slot(skills[i])
+		if owner >= 0 and owner < info.party.size():
+			var actor: Dictionary = info.party[owner]
+			var cost := PARTY_FRAME.mana_cost(skills[i], owner, actor)
+			if cost > 0:
+				b.accessibility_name += " · %s · %d mana · %s" % [actor.name, cost, PARTY_FRAME.mana_label(actor.mana, cost)]
 		slot += 1
 	var bag_x := bar_start + (columns - 1) * pitch + 4
 	_place(pack, bag_x, top + (128. if stacked_bar else 0.), pitch - 6, pitch - 6, "")
@@ -1493,7 +1499,10 @@ func _member(i: int) -> void:
 		if life:
 			PARTY_FRAME.draw_health(self, bar, m)
 		else:
-			_text(bar, "%d / %d" % [amount, limit], 12, Color.WHITE)
+			var cost := 0
+			if hovered >= 0 and hovered < skills.size() and not bag_open and not receipt_covered:
+				cost = PARTY_FRAME.mana_cost(skills[hovered], i, m)
+			PARTY_FRAME.draw_mana(self, bar, m, cost)
 
 
 func _cast_rect(title: String) -> Rect2:

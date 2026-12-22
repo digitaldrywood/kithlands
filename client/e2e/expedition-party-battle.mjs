@@ -271,7 +271,10 @@ if (splitThreat) {
 const basicHeal = process.argv.includes("--basic-heal");
 const potionCast = process.argv.includes("--potion-cast");
 const potion = potionCast || process.argv.includes("--potion");
-const incoming = basicHeal || potion || process.argv.includes("--incoming");
+const lowMana = process.argv.includes("--low-mana");
+const incoming =
+  lowMana || basicHeal || potion || process.argv.includes("--incoming");
+if (lowMana) assert(!portrait && !potion && !basicHeal);
 if (incoming || marker) {
   assert(!court && !detour && !reckoning && !splitThreat);
   // Isolate a single ordered Springwell. Keep other damage and automatic
@@ -280,6 +283,7 @@ if (incoming || marker) {
   state.Progress.HP[potion && portrait ? 2 : 0] -= 42;
   if (potion) state.Progress.Potions = portrait ? 1 : 12;
   state.Attack.fill(12);
+  if (lowMana) state.Mana[2] = 0;
   state.Profiles.mira.boss.moves = [];
   if (basicHeal) state.Attack[2] = 3.2;
   for (const foe of state.Foes) if (foe.Chasing) foe.Timer = 12;
@@ -683,6 +687,10 @@ try {
         (s) => s.id === (potion ? "potion" : "mend"),
       );
       entry.forecast = healing?.forecast;
+      entry.healCost = healing?.cost;
+      if (lowMana) entry.healLocked = healing?.locked;
+      entry.healOwner = healing?.owner;
+      entry.mana = f.party.map((member) => member.mana);
       entry.potion = healing?.potion;
       if (potion) entry.result = f.message;
       const patient = f.party[potion && portrait ? 2 : 0];
@@ -2553,6 +2561,14 @@ try {
       await page.mouse.move(526, 650, { steps: 4 });
       await page.waitForTimeout(250);
       await shot("inspecting");
+      if (lowMana) {
+        const before = trace.at(-1);
+        assert(before.healLocked && before.mana[2] < before.healCost);
+        await waitFor((f) => !f.healLocked && f.mana[2] >= f.healCost);
+        await page.waitForTimeout(150);
+        await shot("affordable");
+        assert(!trace.some((f) => f.cast || f.support));
+      }
       await page.mouse.move(600, 480);
     }
     const initial = trace.at(-1);
@@ -2578,6 +2594,11 @@ try {
     assert.deepEqual(initial.projection, empty);
     assert.equal(ordered.caster, "mira");
     assert.equal(ordered.leader, 0);
+    assert.equal(initial.healOwner, 2);
+    assert(initial.healCost > 0);
+    const projected = initial.mana[2] - initial.healCost;
+    assert(ordered.mana[2] >= projected && ordered.mana[2] <= projected + 1);
+    assert.equal(ordered.mana[0], initial.mana[0]);
     assert.equal(transferred.support, ordered.cast);
     assert.equal(transferred.caster, undefined);
     const amount = ordered.projection[0];

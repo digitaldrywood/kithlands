@@ -419,6 +419,42 @@ static func impact_segment(bar: Rect2, member: Dictionary, age: float) -> Rect2:
 	return Rect2(bar.position.x + unit * member.hp - width, bar.position.y, width, bar.size.y)
 
 
+static func mana_cost(skill: Dictionary, slot: int, member: Dictionary) -> int:
+	if slot != int(skill.get("owner", -1)) or member.hp <= 0 or skill.has("potion"):
+		return 0
+	if not skill.get("learned", true) or skill.get("remaining", 0.) > 0.:
+		return 0
+	var cost := int(skill.get("cost", 0))
+	if skill.get("locked", false) and cost <= int(member.mana):
+		return 0
+	return cost
+
+
+static func mana_label(amount: int, cost: int) -> String:
+	if amount < cost:
+		return "Need %d more" % (cost - amount)
+	return "%d → %d" % [amount, amount - cost]
+
+
+static func draw_mana(hud, bar: Rect2, member: Dictionary, cost: int, tooltip := false) -> void:
+	var amount := int(member.mana)
+	if cost <= 0:
+		hud._text(bar, "%d / %d" % [amount, member.max_mana], 12, Color.WHITE)
+		return
+	var unit := bar.size.x / maxf(member.max_mana, 1.)
+	var spent := Rect2(bar.position, bar.size)
+	spent.position.x += unit * maxi(amount - cost, 0)
+	spent.size.x = unit * mini(amount, cost)
+	var shortfall := cost > amount
+	var edge := Color("ffac89") if shortfall else Color("9eeaff")
+	hud.canvas.draw_rect(spent, Color("742d25") if shortfall else Color("164055"))
+	hud.canvas.draw_rect(bar.grow(1), edge, false, 1.)
+	var label := mana_label(amount, cost)
+	if tooltip and not shortfall:
+		label += " mana"
+	hud._text(bar, label, 13 if tooltip else 12, Color.WHITE)
+
+
 static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 	var loss := impact_segment(bar, member, hud.age)
 	if loss.has_area():
