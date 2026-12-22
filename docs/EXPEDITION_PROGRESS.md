@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Paving the five landings
+
+The [shell path](proofs/expedition-landings-PnFgj1zC/spiral.webp) now reaches the spiral from both sides. The [north bridge](proofs/expedition-landings-PnFgj1zC/crossing.webp) has two amber lamps set into the stone shoulders. The tree hides the left lamp’s base from this angle. In each comparison 50d4daa9 is above b8ff00f5. I inspected the 1280×720 views with and without the HUD for [Glasshouse Hollow](proofs/expedition-landings-PnFgj1zC/glasshouse.webp) and [Ashfall Orchard](proofs/expedition-landings-PnFgj1zC/ashfall.webp). The benchmark places Alden at each landmark for comparison.
+
+The new field_terrain_test.gd check reproduced a break at all three shell landings and paving inside two hexagonal rims by up to 7.6 cm. With 81775a37, contacts on opposite edges span 2.90–2.93 m at all five landings. All 291,741 terrain samples and 22 bridge openings passed. The headless field_kiln_test.gd checked 16 approaches, both kiln sizes and a blocked lamp site. The lanterns in cf683640 share the existing iron and fire geometry batches. The final pass in b8ff00f5 lights the surrounding stone.
+
+I ran the full [browser route](EXPEDITION_ART.md#match-glasshouse-hollow-and-ashfall-orchard-across-renderers) on profile builds 23316, 23319 and 23320. All three passed --verify-route with their own clean revision. Camera arrays matched for 52 views and 435 motion samples. In the final Chrome capture Glasshouse drew 352 calls at 60.1 FPS and Ashfall drew 296 at 60.0 FPS with the HUD. Those call counts match the control. Kiln entry went from 115 to 116. These are single local runs. Matching native Metal review remains open.
+
 ## December 22 · Gestures in the field
 
 The regular browser build at eb58544b includes runtime e94140d9. I ran node client/e2e/expedition-return.mjs 23314 rook --timing and repeated it with fenn, inspected both cold and reload views, then verified the preview at 22114 served both pack URLs byte for byte. The original server remained at 19728.
