@@ -72,12 +72,17 @@ func _run() -> void:
 	var selected: String = bag.selection
 	check(bag.rows[selected] == last and bag.scroll.scroll_vertical > 0, "Select last item")
 	await key(KEY_SLASH)
+	check(not bag.bag_guide.visible, "Plain slash is reserved for command entry")
+	await key(KEY_QUESTION)
 	check(bag.bag_guide.visible and not bag.scroll.visible and not bag.details.visible, "Help hides item actions")
 	bag.state.storage = {"packs": {"company": {"used": 0, "capacity": 4}, "alden": {"used": 1, "capacity": 3}}}
 	bag.refresh(bag.state)
 	check(bag.pack_summary.text == "Alden  1/3", "Live pack capacity")
 	await key(KEY_ESCAPE)
 	check(bag.visible and bag.scroll.visible and bag.selection == selected, "Return from help")
+	await key(KEY_SLASH, true)
+	check(bag.bag_guide.visible, "Shift and slash open bag help")
+	await key(KEY_ESCAPE)
 	bag.state.message = "A [rare] find. ".repeat(120) + "End of receipt"
 	bag.finds.last_loot = ["Ore"]
 	bag.refresh(bag.state)
@@ -305,3 +310,11 @@ func _check_journal_keys() -> void:
 	check(bag.lore.get_v_scroll_bar().value > 0, "Read long quest")
 	await key(KEY_PAGEUP)
 	check(bag.lore.get_v_scroll_bar().value == 0, "Return to quest start")
+	var openings := []
+	bag.gestures_requested.connect(func(): openings.append(bag.visible))
+	bag._filter(bag.Journal.Tab.GUIDE)
+	check(bag.action_id == "open_log" and bag.secondary.visible and bag.secondary.text == "Gestures", "Gesture picker from first guide page")
+	bag._select("quests/guide_song")
+	check("/emotes" in bag.lore.get_parsed_text(), "Show gesture commands")
+	bag.secondary.pressed.emit()
+	check(openings == [false], "Close guide before opening gesture picker")

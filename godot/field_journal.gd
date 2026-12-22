@@ -25,7 +25,7 @@ const NOTES := [
 		"Compass, missions and pins",
 		(
 			"Left-drag to look around while moving. Right-drag to steer. Scroll to zoom."
-			+ " Home or backslash resets the view. M opens the map, J the journal and / this guide."
+			+ " Home or backslash resets the view. Press M for the map, J for the journal or ? for this guide."
 		),
 		"Tap the round map to expand it. Tap the quest title to open the journal.",
 		(
@@ -125,6 +125,14 @@ const NOTES := [
 			+ " Turn on Gathering in compass options, then search the shaded area by sight."
 			+ " Take ingredients to the station shown on the recipe."
 		)
+	],
+	[
+		"song",
+		"Gestures",
+		"Sit, wave or dance",
+		"Press / to start a command. Try /wave and press Enter. Use /emotes to see every gesture. Esc cancels typing.",
+		"Tap Gestures below and choose a pose for your hero.",
+		"Choose Sit to settle on the ground. Move or choose Stand to get back up."
 	],
 	[
 		"bag",
@@ -445,6 +453,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append(e.description)
 		lines.append(e.tip)
 		book._action("open_log", "Return to journal")
+		book._alternate("gestures", "Gestures")
 		return
 	if e.get("prologue"):
 		book._story_choices(e, lines)
@@ -862,6 +871,11 @@ static func open_chapter(book, command: String) -> bool:
 		book._filter(0)
 		book._select("roster/" + command.trim_prefix("bond_hero:"))
 		book._reveal_selection()
+		return true
+	if command == "gestures":
+		if book.page == "quests" and book.selection.begins_with("quests/guide_"):
+			book.handle_escape()
+			book.gestures_requested.emit()
 		return true
 	if command == "open_log":
 		book._filter(0)

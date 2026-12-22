@@ -36,6 +36,8 @@ var herbs: Node3D
 const PRELOAD_RADIUS := 26.
 const RELEASE_RADIUS := 35.
 var actors: Dictionary = {}
+var gestures := preload("res://emote_picker.gd").new()
+var gesture_keys: Dictionary = {}
 var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
 var enemy_names: Array[Label3D] = []
@@ -325,6 +327,13 @@ func _ready() -> void:
 	add_child(shelf)
 	add_child(tactics)
 	add_child(stable)
+	var gesture_layer := CanvasLayer.new()
+	gesture_layer.layer = 90
+	add_child(gesture_layer)
+	gesture_layer.add_child(gestures)
+	gestures.requested.connect(_play_gesture)
+	gestures.visibility_changed.connect(func(): shelf.set_process_input(not gestures.visible))
+	bag.gestures_requested.connect(_open_gestures.bind(true))
 	bag.stable_requested.connect(stable.toggle)
 	if OS.get_environment("FIELD_PROOF"):
 		var tour = load("res://expedition_tour.gd").new()
@@ -564,9 +573,37 @@ func _quest_site(command: String, site: Dictionary) -> bool:
 	return state.get("story", {}).get("action") == command
 
 
+func _open_gestures(picker := false) -> void:
+	if not _field_open() or spoils.visible or tactics.pending or spirits.departed():
+		return
+	auto_run = false
+	travel_bearing = INF
+	_stop_loot_walk()
+	_end_look()
+	if picker:
+		gestures.show_picker()
+	else:
+		gestures.show_entry()
+
+
+func _play_gesture(command: String) -> void:
+	if not _field_open() or not state.get("party") or spirits.departed():
+		return
+	var leader: Dictionary = state.party[int(state.leader)]
+	var actor = actors.get(leader.id)
+	if not actor or leader.hp <= 0 or link.intent.has("leader"):
+		return
+	if state.get("combat"):
+		hud.notify("Finish the fight before using a gesture.")
+	elif actor.mount or link.changing_mount() or stable.landing_actor:
+		hud.notify("Dismount before using a gesture.")
+	elif not actor.emote(command):
+		hud.notify("Stand still before using a gesture.")
+
+
 func _field_open() -> bool:
 	return (
-		booted and not founding and not shelf.veil.visible and not bag.visible
+		booted and not founding and not shelf.veil.visible and not bag.visible and not gestures.visible
 		and not atlas.expanded and not curtain.visible and not almanac.visible
 		and not trial.visible and not council.visible and not tactics.curtain.visible and not stable.curtain.visible
 	)
@@ -625,6 +662,8 @@ func _end_look() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		gesture_keys.clear()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and OS.has_feature("android"):
 		if _back_frame == Engine.get_process_frames():
 			return
@@ -693,6 +732,11 @@ func _view_span() -> float:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		if not event.pressed:
+			gesture_keys.erase(event.keycode)
+		elif gestures.visible and event.keycode in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
+			gesture_keys[event.keycode] = true
 	if event is InputEventKey and event.keycode == KEY_BACK and OS.has_feature("android"):
 		get_viewport().set_input_as_handled()
 		return
@@ -778,12 +822,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _menu_shortcut(key: Key) -> bool:
+func _menu_shortcut(key: Key, shift := false) -> bool:
 	if bag.MENU_KEYS.has(key):
 		show_bag(bag.MENU_KEYS[key])
 	elif key == KEY_M:
 		atlas.toggle()
-	elif key in [KEY_SLASH, KEY_QUESTION]:
+	elif key == KEY_QUESTION or (key == KEY_SLASH and shift):
 		show_bag("guide")
 	else:
 		return false
@@ -791,6 +835,9 @@ func _menu_shortcut(key: Key) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if gestures.visible:
+		get_viewport().set_input_as_handled()
+		return
 	if touch_photo and event is InputEventKey and event.pressed and not event.echo:
 		_leave_photo()
 		if event.keycode in [KEY_ESCAPE, KEY_H]:
@@ -870,7 +917,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					bag.handle_escape()
 			else:
-				_menu_shortcut(event.keycode)
+				_menu_shortcut(event.keycode, event.shift_pressed)
 			return
 		if spirits.departed():
 			if event.keycode == KEY_F:
@@ -929,7 +976,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if index >= 0 and index < state.skills.size():
 			hud.use_slot(index)
 			return
-		if _menu_shortcut(event.keycode):
+		if event.keycode == KEY_SLASH and not event.shift_pressed:
+			_open_gestures()
+			get_viewport().set_input_as_handled()
+			return
+		if _menu_shortcut(event.keycode, event.shift_pressed):
 			return
 		match event.keycode:
 			KEY_F1, KEY_F2, KEY_F3:
@@ -1600,8 +1651,10 @@ func receive(data: Dictionary) -> void:
 				else entity.id == data.party[int(data.leader)].id
 			)
 			var focus: Variant = null
+			actors[entity.id].reduced_windup = shelf.settings.values.motion > 0
+			if not hostile and (not selected or data.combat or entity.hp <= 0):
+				actors[entity.id].cancel_emote()
 			if hostile:
-				actors[entity.id].reduced_windup = shelf.settings.values.motion > 0
 				focus = Actor.enemy_focus(entity, data.party)
 				if focus == null and not data.combat and dist < 2.6:
 					focus = hero
@@ -2166,7 +2219,7 @@ func _process(dt: float) -> void:
 	link.read_story = bag.archive_selection()
 	link.fitting = bag.equipment.who if bag.equipment.is_visible_in_tree() else ""
 	link.axis = Vector2.ZERO
-	var shortcut := Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT)
+	var shortcut := gestures.visible or not gesture_keys.is_empty() or Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT)
 	if mode != 2 and not shortcut:
 		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var field_open := _field_open()
@@ -2230,6 +2283,8 @@ func _process(dt: float) -> void:
 	if manual and _field_open() and state.get("party"):
 		var controlled = actors.get(state.party[int(state.leader)].id)
 		if controlled:
+			if link.axis != Vector2.ZERO or turning:
+				controlled.cancel_emote()
 			controlled.manual_heading = Vector3.FORWARD.rotated(Vector3.UP, heading)
 	link.axis = link.axis.rotated(-heading).limit_length()
 	_follow_party(dt)

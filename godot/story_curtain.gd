@@ -88,8 +88,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		_dismiss()
+		if event.keycode in [KEY_SLASH, KEY_QUESTION] and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed):
+			return
 		if not event.get_modifiers_mask() and (
-			SATCHEL.MENU_KEYS.has(event.keycode) or event.keycode in [KEY_M, KEY_T, KEY_SLASH]
+			SATCHEL.MENU_KEYS.has(event.keycode) or event.keycode in [KEY_M, KEY_T]
 		):
 			return
 	elif (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:

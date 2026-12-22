@@ -132,6 +132,7 @@ var _loss := 0.
 var _previous_goal := Vector3.ZERO
 var _escaping := false
 var _drape
+var social := preload("res://field_emotes.gd").new()
 
 
 static func facade_stow(point: Vector3, hall, shop) -> bool:
@@ -531,6 +532,25 @@ func casts(event: String, projectile: String) -> bool:
 	return attire.relics.caster or (attire.casting and (event == "mend" or projectile != ""))
 
 
+func _can_emote() -> bool:
+	return (
+		bones and visible and not mount and _seat_pose.is_empty() and not down and _loss == 0.
+		and not jumping and not gathering and not _charge and attack == 0. and recoil == 0.
+		and not facing_target and not cargo and bones.job.weight == 0. and bones.job._tail == 0.
+		and bones.support.weight == 0. and motion < .1 and not bones.speaker.is_finite()
+		and Vector2(goal.x - position.x, goal.z - position.z).length_squared() < .0001
+	)
+
+
+func emote(command: String) -> bool:
+	return _can_emote() and social.start(command)
+
+
+func cancel_emote() -> void:
+	if social.action != "":
+		social.clear(self)
+
+
 func jump(profile: Dictionary, reduced: bool) -> bool:
 	if not bones or jumping or not _seat_pose.is_empty() or down or _loss > 0. or not visible:
 		return false
@@ -540,6 +560,7 @@ func jump(profile: Dictionary, reduced: bool) -> bool:
 		return false
 	if bones.job._mode == "study_loot":
 		bones.job._tail = 0.
+	cancel_emote()
 	bones.leap = preload("res://field_jump.gd").new(profile, reduced)
 	if mount:
 		bones.leap.saddle()
@@ -769,6 +790,8 @@ func set_mount(model: String, animate: bool = false) -> void:
 
 
 func _process(dt: float) -> void:
+	if social.action != "" and not _can_emote():
+		cancel_emote()
 	if not _seat_pose.is_empty() and not visible:
 		_seat_pose.clear()
 		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
@@ -1033,6 +1056,11 @@ func _process(dt: float) -> void:
 	elif attack == 0.:
 		bones.volley.target = Vector3.INF
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
+	if social.action != "":
+		if working or steering or listening or travel.length_squared() > .000001:
+			cancel_emote()
+		else:
+			social.advance(self, dt)
 	if mount:
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * _seat_height)
 		mount.hold_reins(bones)
@@ -1072,7 +1100,7 @@ func _process(dt: float) -> void:
 	if kind == "fenn" and attire.relics.volley.active:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
-	var hands_free := working or listening or mount != null or _loss > stow or facade_stowed
+	var hands_free := social.action != "" or working or listening or mount != null or _loss > stow or facade_stowed
 	attire.relics.animate(dt, phase, motion, hit, hands_free, bones.flourish)
 	if cargo:
 		cargo.visible = bones.delivering

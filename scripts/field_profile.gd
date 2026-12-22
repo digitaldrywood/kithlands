@@ -206,6 +206,33 @@ func _stage_region(snapshot: Dictionary, zone: Dictionary) -> void:
 		snapshot.storage.accessible = false
 
 
+func _gesture_button(button: Control) -> Array:
+	var center := button.get_global_transform_with_canvas() * (button.size * .5)
+	return [center.x, center.y]
+
+
+func _gesture_study() -> void:
+	var window = JavaScriptBridge.get_interface("window")
+	while is_inside_tree():
+		await RenderingServer.frame_post_draw
+		var actor = game.actors[game.state.party[int(game.state.leader)].id]
+		var picker = game.gestures
+		window.gestureSample = JSON.stringify({
+			"action": actor.social.action,
+			"leader": game.state.leader,
+			"busy": game.state.party.filter(func(m): return game.actors[m.id].social.action != "").size(),
+			"entry": picker.field.is_visible_in_tree(),
+			"picker": picker.commands.sit.is_visible_in_tree(),
+			"guide": game.bag.visible and game.bag.secondary_id == "gestures",
+			"trigger": _gesture_button(game.bag.secondary),
+			"sit": _gesture_button(picker.commands.sit),
+			"jump": actor.jumping,
+			"time": actor.social._time,
+			"seat": actor.social._seat,
+			"reduced": actor.reduced_windup
+		})
+
+
 func _tour() -> void:
 	if not OS.has_feature("web") and OS.get_environment("FIELD_JUMP_STUDY") == "1" and OS.has_environment("FIELD_JUMP_ROSTER"):
 		var passed := await _native_jumps()
@@ -295,6 +322,9 @@ func _tour() -> void:
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
+		if "gesture_study=1" in flags:
+			await _gesture_study()
+			return
 		far_planes = "far_planes=1" in flags
 		if "climate=1" in flags:
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)

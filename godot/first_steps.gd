@@ -375,7 +375,7 @@ func refresh(hud, at: Vector2) -> void:
 			if hud.touch
 			else _travel_input() + " to move."
 		)
-		help.text = "Field guide" if hud.touch else "Field guide   /"
+		help.text = "Field guide" if hud.touch else "Field guide   ?"
 
 
 func _travel_input() -> String:
@@ -401,7 +401,7 @@ func _opening(hud, site: Dictionary) -> void:
 		elif movement_mode == 2:
 			travel = "Click the ground"
 		text.text = travel + " to reach\n" + landmark + "."
-		help.text = "Field guide" if hud.touch else "Field guide   /"
+		help.text = "Field guide" if hud.touch else "Field guide   ?"
 		return
 	var action := "Tap" if hud.touch else "Click"
 	if first and not hud.touch:

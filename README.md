@@ -58,6 +58,8 @@ Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to
 walk slowly. Release Shift to run again. On a tablet, drag the stick a
 little way from its center to walk, or farther to run.
 
+While standing still, type `/wave` and press Enter. Try `/sit`, `/stand`, `/laugh`, `/bow`, `/cheer` or `/dance`. Press Escape to cancel typing. To see every gesture, type `/emotes` or open the Field guide with **?** and choose **Gestures**. On a tablet, tap the quest title, then **Guide** and **Gestures**. The [gesture poses](godot/field_emotes.gd) use the same joints as walking and combat. Try changing the rhythm of the wave and compare it across heroes.
+
 Hold an ability on the action bar to read it on a touchscreen. Lift your finger to finish inspecting it, then tap to cast. On a computer, hover to inspect. Springwell previews the ally and health gain based on current injuries. The result can change while the spell is casting.
 
 Tap **Space** to jump, even while running. [Compare all nine jumps](docs/proofs/expedition-first-Xlwdq7iT/poses.webp). Scroll to zoom, drag with the left mouse button to look around and press **Home** to reset the view.

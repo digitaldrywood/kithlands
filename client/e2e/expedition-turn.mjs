@@ -74,7 +74,8 @@ const phoneOffer =
 const phone = phoneMend || phoneOffer;
 const upright =
   phone ||
-  ((belfryRecap ||
+  ((process.argv.includes("--gestures") ||
+    belfryRecap ||
     targetTurn ||
     keepsake ||
     directedMend ||
@@ -84,7 +85,8 @@ const upright =
 const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
 const jumpStudy = process.argv.includes("--jump-study");
-const roster = jumpStudy || process.argv.includes("--roster");
+const gestures = process.argv.includes("--gestures");
+const roster = gestures || jumpStudy || process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const frostStrike = process.argv.includes("--frost-strike");
 if (frostStrike) {
@@ -295,6 +297,15 @@ for (const [hero, skill] of subjects) {
         track.Training = levels[id === hero ? 9 : 14];
       writeFileSync(save, JSON.stringify(company));
     }
+  } else if (gestures && fromCamp) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestPartyFixture$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: { ...process.env, KITHLANDS_PARTY_FIXTURE: save },
+      },
+    );
   } else if (visitParty) copyFileSync(join(build, "visit.json"), save);
   else if (returning)
     copyFileSync(
@@ -346,7 +357,7 @@ for (const [hero, skill] of subjects) {
       assert.equal(first.visiting, hero);
       assert.equal(first.party.length, 3);
     }
-    if (targetTurn || keepsake || phoneOffer) {
+    if (gestures || targetTurn || keepsake || phoneOffer) {
       const motion = Number(process.argv.includes("--reduced"));
       const prefs = await fetch(base + "/preferences", {
         method: "POST",
@@ -362,7 +373,7 @@ for (const [hero, skill] of subjects) {
         upright ||
         touchRecovery ||
         tabletFight ||
-        (firstSteps && process.argv.includes("--touch")),
+        ((gestures || firstSteps) && process.argv.includes("--touch")),
       ...(phone ? { deviceScaleFactor: 2 } : {}),
       viewport: phone
         ? { width: 390, height: 844 }
@@ -392,6 +403,118 @@ for (const [hero, skill] of subjects) {
       const player = (await r.json()).party[0];
       return [player.x, player.z];
     };
+    if (gestures) {
+      const wait = async (expected, time = 0) => {
+        await page.waitForFunction(
+          ({ expected, time }) => {
+            const state = JSON.parse(window.gestureSample || "{}");
+            return (
+              Object.keys(expected).every((k) => state[k] === expected[k]) &&
+              state.time >= time
+            );
+          },
+          { expected, time },
+          { timeout: 15000 },
+        );
+        return page.evaluate(() => JSON.parse(window.gestureSample));
+      };
+      const shot = (name) =>
+        page.screenshot({ path: join(dir, name + ".png") });
+      const type = async (command) => {
+        await page.keyboard.press("Slash");
+        await wait({ entry: true });
+        await page.keyboard.type(command, { delay: 35 });
+        await page.keyboard.press("Enter");
+      };
+      try {
+        await page.goto(base + "/?gesture_study=1");
+        await page
+          .locator("#arrival")
+          .waitFor({ state: "detached", timeout: 120000 });
+        await wait({ action: "", reduced: process.argv.includes("--reduced") });
+        if (fromCamp) {
+          assert.equal(first.party.length, 3);
+          for (const leader of [1, 2, 0]) {
+            await type("sit");
+            await wait({ action: "sit", seat: 1 });
+            const changed = page.waitForResponse(
+              async (response) =>
+                response.url().includes("/step?") &&
+                response.ok() &&
+                (await response.json()).leader === leader,
+            );
+            await page.keyboard.press("F" + (leader + 1));
+            await changed;
+            await wait({ action: "", seat: 0, leader, busy: 0 });
+            await page.waitForTimeout(600);
+            await shot("switch-" + leader);
+          }
+          assert.deepEqual(errors, []);
+          console.log("PASS", hero, "gesture handoffs");
+          continue;
+        }
+        const before = await position();
+        await page.keyboard.press("z");
+        const { width, height } = page.viewportSize();
+        await page.mouse.move(width / 2 + 230, height / 2 + 5);
+        await page.mouse.down();
+        await page.mouse.move(width / 2 - 290, height / 2 - 90, { steps: 14 });
+        await page.mouse.up();
+        await page.keyboard.press("Slash");
+        await wait({ entry: true });
+        await page.keyboard.type("wasd1bmj", { delay: 55 });
+        await page.keyboard.press("F8");
+        await shot("entry");
+        await page.keyboard.press("Escape");
+        await wait({ entry: false, action: "" });
+        assert.deepEqual(await position(), before);
+        await page.keyboard.press("Shift+Slash");
+        const guide = await wait({ guide: true });
+        await shot("guide");
+        const scale = Math.min(width / 1280, height / 720);
+        const click = async ([x, y]) =>
+          process.argv.includes("--touch")
+            ? page.touchscreen.tap(x * scale, y * scale)
+            : page.mouse.click(x * scale, y * scale);
+        await click(guide.trigger);
+        const picker = await wait({ picker: true, guide: false });
+        await shot("picker");
+        await click(picker.sit);
+        await wait({ action: "sit", seat: 1 });
+        await shot("sit");
+        await type("stand");
+        await wait({ action: "", seat: 0 });
+        await type("emotes");
+        await wait({ picker: true });
+        await page.keyboard.press("Escape");
+        await wait({ picker: false });
+        for (const action of ["laugh", "wave", "bow", "cheer", "dance"]) {
+          await type(action);
+          await wait({ action }, 0.67);
+          await shot(action);
+        }
+        await page.keyboard.press("Space");
+        await wait({ action: "", jump: true });
+        await wait({ jump: false });
+        await type("sit");
+        await wait({ action: "sit", seat: 1 });
+        await page.keyboard.down("w");
+        await wait({ action: "" });
+        await page.waitForTimeout(350);
+        await page.keyboard.up("w");
+        assert.notDeepEqual(await position(), before);
+        assert.deepEqual(errors, []);
+        console.log("PASS", hero, "gestures and input");
+      } catch (error) {
+        await shot("failure");
+        console.log(
+          errors.slice(0, 3),
+          await page.evaluate(() => window.gestureSample),
+        );
+        throw error;
+      }
+      continue;
+    }
     if (jumpStudy) {
       const selection = (key, values) => {
         const flag = process.argv.find((arg) =>
@@ -3620,7 +3743,7 @@ for (const [hero, skill] of subjects) {
         );
         return r.postDataJSON();
       };
-      await page.keyboard.press("/");
+      await page.keyboard.press("Shift+Slash");
       await page.waitForTimeout(600);
       await shot("guide");
       await page.keyboard.press("Escape");

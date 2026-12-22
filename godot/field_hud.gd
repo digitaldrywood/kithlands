@@ -1787,7 +1787,7 @@ func _guide() -> void:
 		# Keep the objective and escort orders. The journal retains the controls.
 		return
 	elif info.get("story") and info.story.get("id", "") and not foe:
-		hint.append("Journal   ·   Guide" if touch else "/   Field guide")
+		hint.append("Journal   ·   Guide" if touch else "?   Field guide")
 	elif foe:
 		if touch:
 			hint.append("Tap a foe to focus attacks.")
@@ -1817,7 +1817,7 @@ func _guide() -> void:
 		else:
 			hint.append("Tap the map or bag to explore.")
 	else:
-		hint.append("M  Map   ·   B  Bags   ·   /  Guide")
+		hint.append("M  Map   ·   B  Bags   ·   ?  Guide")
 	# A single scrim under the visible lines keeps bright terrain from
 	# obscuring the lesson without adding another outlined control.
 	var rows := hint.size()

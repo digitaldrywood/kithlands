@@ -6,6 +6,7 @@ signal ordered(id: String)
 signal review_loot
 signal closed
 signal stable_requested
+signal gestures_requested
 signal trade_lead(hero_id: String)
 signal show_map
 signal locate_service(site_id: String)
@@ -557,7 +558,7 @@ func _input(event: InputEvent) -> void:
 	var panel_arrow: bool = panel_open and event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]
 	if not compact_bag and not panel_arrow and (page not in ["quests", "craft", "equipment", "shop"] or event.keycode != KEY_TAB):
 		return
-	if (event.keycode in [KEY_QUESTION, KEY_SLASH] and not expanded_navigation) or (event.keycode == KEY_ESCAPE and bag_guide.visible):
+	if ((event.keycode == KEY_QUESTION or (event.keycode == KEY_SLASH and event.shift_pressed)) and not expanded_navigation) or (event.keycode == KEY_ESCAPE and bag_guide.visible):
 		if not event.echo:
 			_toggle_bag_help()
 			bag_help.grab_focus()

@@ -603,7 +603,7 @@ func _run() -> void:
 	start.contract_id = "alden"
 	curtain.refresh(start)
 	check(curtain.visible, "contract introduction")
-	for code in [KEY_J, KEY_R, KEY_B, KEY_C, KEY_I, KEY_K, KEY_M, KEY_T, KEY_SLASH, KEY_1, KEY_F, KEY_ESCAPE]:
+	for code in [KEY_J, KEY_R, KEY_B, KEY_C, KEY_I, KEY_K, KEY_M, KEY_T, KEY_SLASH, KEY_QUESTION, KEY_1, KEY_F, KEY_ESCAPE]:
 		curtain.refresh(camp)
 		curtain.refresh(start)
 		var press := InputEventKey.new()
@@ -612,6 +612,14 @@ func _run() -> void:
 		root.push_input(press)
 		check(not curtain.visible, "dismiss introduction with " + press.as_text())
 		check(root.is_input_handled() == (code in [KEY_1, KEY_F, KEY_ESCAPE]), "route " + press.as_text())
+	curtain.refresh(camp)
+	curtain.refresh(start)
+	var guide_key := InputEventKey.new()
+	guide_key.keycode = KEY_SLASH
+	guide_key.shift_pressed = true
+	guide_key.pressed = true
+	root.push_input(guide_key)
+	check(not curtain.visible and not root.is_input_handled(), "Pass Shift and slash to the field guide")
 	curtain.refresh(camp)
 	curtain.refresh(start)
 	var quick_order := InputEventKey.new()

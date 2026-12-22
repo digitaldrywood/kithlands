@@ -1107,7 +1107,7 @@ func adventure() -> void:
 			await key(KEY_SPACE)
 		game.bag.handle_escape()
 		if id == "orders-guide":
-			await key(KEY_SLASH)
+			await key(KEY_QUESTION)
 			await pause(.35)
 			for topic in ["rally", "mend"]:
 				game.bag._select("quests/guide_" + topic)

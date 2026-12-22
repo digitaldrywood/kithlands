@@ -1,0 +1,158 @@
+extends RefCounted
+
+const DURATION := {"laugh": 2.15, "wave": 1.88, "bow": 1.92, "cheer": 2.25, "dance": 5.25}
+const TEMPO := {"alden": 1., "mira": 1.08, "brin": .91, "rook": .96, "kest": 1.14, "fenn": .94, "vara": 1.04, "oren": .81, "sol": .85}
+var action := ""
+var _time := 0.
+var _seat := 0.
+var _settled := false
+
+
+func start(command: String) -> bool:
+	if command != "sit" and command != "stand" and not DURATION.has(command):
+		return false
+	if command == "stand" and action == "":
+		return true
+	action = command
+	_time = 0.
+	return true
+
+
+func clear(actor) -> void:
+	if _settled:
+		_cloth(actor, 0.)
+	_seat = 0.
+	action = ""
+
+
+func advance(actor, dt: float) -> void:
+	var tempo: float = TEMPO.get(actor.kind, 1.)
+	if _seat > 0. or action == "sit":
+		_seat = move_toward(_seat, float(action == "sit"), dt * tempo / .68)
+		var sit := smoothstep(0., 1., _seat)
+		_cloth(actor, sit)
+		if sit > 0.:
+			_pose(actor, "sit", sit)
+			return
+	if action == "stand":
+		clear(actor)
+		return
+	_time += dt * tempo
+	var duration: float = DURATION[action]
+	if _time >= duration:
+		clear(actor)
+		return
+	var weight := smoothstep(0., .36, _time) * smoothstep(0., .44, duration - _time)
+	if action == "bow" or _settled:
+		_cloth(actor, weight if action == "bow" else 0.)
+	_pose(actor, action, weight)
+
+
+func _cloth(actor, weight: float) -> void:
+	_settled = weight > 0.
+	var slope: Basis = actor.shadow.basis
+	var up: Vector3 = actor.global_basis * Vector3(-slope.x.y, 1., -slope.z.y).normalized()
+	var deck: float = actor.ground.sample(actor.position) if actor.ground else 0.
+	var plane := Vector4(up.x, up.y, up.z, -up.dot(actor.global_position + Vector3.UP * deck))
+	actor._drape.settle(plane, weight)
+	actor.attire._hem.settle(plane, weight)
+
+
+func _rotate(bones: Skeleton3D, id: int, pose: Vector3, weight: float) -> void:
+	var rest := bones.get_bone_pose_rotation(id)
+	bones.set_bone_pose_rotation(id, rest.slerp(Quaternion.from_euler(pose), weight))
+
+
+func _pose(actor, command: String, weight: float) -> void:
+	var b = actor.bones
+	var ids: Dictionary = b._ids
+	var ease := .28 if actor.reduced_windup else 1.
+	var beat := sin(_time * TAU * 1.1)
+	var pulse := pow(.5 + .5 * sin(_time * 16.), 2.)
+	var breadth: float = .15 + .10 * b._heft
+	var torso := Vector3.ZERO
+	var head := Vector3.ZERO
+	var shift := Vector3.ZERO
+	var upper := Vector3(-.09, -.32, breadth)
+	var left := upper
+	var right := upper
+	var swivel := 0.
+	match command:
+		"sit":
+			torso.x = .13 + sin(actor.phase * 1.67) * .018 * ease
+			head.x = -.08
+			right = Vector3(-.75, -.54, breadth)
+			left = Vector3(-.57, -.74, breadth)
+		"laugh":
+			var chuckle := (pulse - .5) * ease
+			torso = Vector3(.09 + .26 * chuckle, .08 * beat * ease, -.064)
+			head.x = -.16 + .23 * chuckle
+			right = Vector3(-.56, -1.23 - .3 * chuckle, .10)
+			left = Vector3(-.28, -.62, breadth + .17 * pulse * ease)
+			swivel = -.83
+			if b._eyes:
+				b._eyes.set_blend_shape_value(0, maxf(b._eyes.get_blend_shape_value(0), weight * (.49 + .35 * pulse)))
+				b._eyes.set_blend_shape_value(1, weight * (.38 + .54 * pulse))
+		"wave":
+			torso.y = -.18
+			head = Vector3(.05, .19, .13)
+			right = Vector3(-1.49, -.99, .68 + .38 * sin(_time * 12.) * ease)
+		"bow":
+			torso.x = .32 + .29 * ease
+			head.x = .35
+			right = Vector3(-.32, -1.38, .05)
+			left = Vector3(.47, -.27, breadth)
+			swivel = -.91
+			shift.z = -.11
+		"cheer":
+			torso.x = -.10
+			head.x = -.20
+			var lift := .26 * beat * ease
+			right = Vector3(-2.56 - lift, -.29, .51)
+			left = Vector3(-2.44 - lift, -.36, .62)
+			shift.y = -.062 * (1. - beat) * ease
+		"dance":
+			var sway := beat * ease
+			torso = Vector3(.06, .32 * sway, -.19 * sway)
+			head = Vector3(.14 * cos(_time * 13.8) * ease, -.23 * sway, .12 * sway)
+			right = Vector3(-1.24 - sway, -.7, .65 + .37 * sway)
+			left = Vector3(-1.24 + sway, -.7, .65 - .37 * sway)
+			shift = Vector3(.113 * sway, -.036 - .067 * absf(sway), 0.)
+	_rotate(b, ids.Cowl, head, weight)
+	_rotate(b, ids.GloveR, Vector3(right.x, swivel, right.z), weight)
+	_rotate(b, ids.GloveL, Vector3(left.x, 0., -left.z), weight)
+	_rotate(b, ids.WristR, Vector3(right.y, 0., 0.), weight)
+	_rotate(b, ids.WristL, Vector3(left.y, 0., 0.), weight)
+	var base: Transform3D = b.get_bone_pose(ids.Traveler)
+	var pivot: Vector3 = b._swimmer._tail if b._swimmer else Vector3.UP * b._hip
+	var hip := base * pivot
+	var turn := base.basis.slerp(Basis.from_euler(torso), weight)
+	if b._swimmer:
+		var tail: Basis = base.basis * b.get_bone_pose(ids.Tail).basis
+		var curl := .81 if command == "sit" else .08 * beat * ease
+		var trail := Basis.from_euler(Vector3(curl, -.59, 0.))
+		tail = tail.slerp(trail, weight if command == "sit" else weight * .35)
+		b.set_bone_pose_rotation(ids.Tail, (turn.inverse() * tail).get_rotation_quaternion())
+		var tip: Quaternion = b.get_bone_pose_rotation(ids.Fluke)
+		var joint: Transform3D = actor.rig.global_transform * Transform3D(tail, hip)
+		var gap: float = b._swimmer._clearance(b.footing, joint, tip, 0.)
+		shift.y = (.056 - gap) / actor.rig.scale.y
+	elif command == "sit":
+		shift.z = -.27
+		shift.y = .213 + _floor(actor, hip + shift) - hip.y
+	var pose := Transform3D(turn, hip + shift * weight - turn * pivot)
+	for i in b._legs.size():
+		var leg: Dictionary = b._legs[i]
+		var ankle: Vector3 = b.get_bone_global_pose(leg.foot).origin
+		if command == "sit":
+			ankle.z += (.39 if i == 0 else .28) * weight
+			ankle.x += (-.09 if i == 0 else .09) * weight
+			ankle.y += _floor(actor, ankle) - _floor(actor, b.get_bone_global_pose(leg.foot).origin)
+		b._anchor(leg, ankle, pose, i)
+	b.set_bone_pose(ids.Traveler, pose)
+
+
+func _floor(actor, at: Vector3) -> float:
+	if not actor.bones.footing.is_valid():
+		return 0.
+	return actor.bones.footing.call(actor.rig.to_global(at)) / actor.rig.scale.y
