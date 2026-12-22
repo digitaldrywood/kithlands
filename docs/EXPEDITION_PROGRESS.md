@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · How close was the fight
+
+On codex/old-mill-3d, 0912f638 records attacker health when a hit lands, before a wipe resets the fight. The final row shows how much health the attacker had left. Earlier saves without health data omit the bar. A [Briar Wolf](proofs/expedition-defeat-Rw2sxN2Z/wolf.webp) had 44 HP left after a solo loss. A staged [Final toll](proofs/expedition-defeat-Rw2sxN2Z/boss.webp) hit three heroes with 246 of 1,972 HP left on the Queen. Both the recap and combat marker show 12%. Shared blasts suggest spreading out.
+
+In a3ae3077 the Belfry test now separates ancestry powers from Guard and Interrupt. Across [108 scripted fights](proofs/expedition-defeat-Rw2sxN2Z/teams.csv), 18 of 27 level-six teams won without Guard or Interrupt, with 31 knockdowns. Disabling the controlled hero’s ancestry power as well gave 14 wins and 42 knockdowns. Both counter rotations won 27 of 27 with no knockdowns. These teams still attacked, healed and used companions. Idle level-six, eight and ten parties lost in separate runs. No encounter stats changed. The tests use fixed equipment and one seed. Human reaction timing remains open.
+
+Ran TestFieldBelfryTeams, TestFieldBelfryBalance, TestFieldTelegraphDodge, TestFieldVaultPacks, TestStarterDefense, graveyard and reload tests, TestGraveyardBelfryRecap and make balance-sim. Checked `node client/e2e/expedition-turn.mjs 22904 --hero=alden --belfry-recap --portrait` and repeated with --touch-recovery for release, map, steering and reclaim. Eight client tests, Prettier, client build and headless field_reticle_test.gd passed. The 153 MB Mac app passed signature, 206 JSON comparisons and two headless reloads. A full Go suite is queued behind the previous run.
+
 ## December 21 · Finding the reef dispensary
 
 On codex/old-mill-3d at 35746d32, look for a [violet flask above the scalloped canopy](proofs/expedition-shell-guoCOok4/door.webp) at the summit of Glasshouse Hollow. The [ordinary glasshouse at the entrance](proofs/expedition-shell-guoCOok4/arrival.webp) retains its original dome. [Compare the two thresholds](proofs/expedition-shell-guoCOok4/threshold.webp). In the [first side view](proofs/expedition-shell-guoCOok4/clearance.webp) the flask lined up with the hero's head. Two braces now support it above the canopy. This is a visual landmark only.
