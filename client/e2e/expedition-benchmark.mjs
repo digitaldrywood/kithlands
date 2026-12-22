@@ -138,12 +138,12 @@ function checkFarPlanes(views) {
       if (place === "rook" && level === "high") continue;
       for (const angle of [0, 180]) {
         let baseline;
-        for (const view of ["normal", "extended", "repeat"]) {
+        for (const view of ["normal", "baseline", "repeat"]) {
           const key = [place, level, angle, view].join("-");
           const sample = views.get(key);
           const pose = JSON.stringify(checkView(key, sample));
           baseline ??= pose;
-          const far = view === "extended" ? 112 : level === "high" ? 42 : 36;
+          const far = view !== "baseline" ? 112 : level === "high" ? 42 : 36;
           if (
             pose !== baseline ||
             sample.far !== far ||
@@ -652,7 +652,7 @@ async function capture(dir) {
       console.log(line);
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)))(-(?:normal|extended|repeat|sun|moon|weather)) (\{.*\})/,
+            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)))(-(?:normal|baseline|repeat|sun|moon|weather)) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)

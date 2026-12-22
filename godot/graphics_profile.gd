@@ -40,6 +40,14 @@ static func bind_scatter(detail: GeometryInstance3D) -> void:
 		detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+static func homeland_depth(level: int, land: String, camera: Transform3D) -> float:
+	var base: float = FAR_PLANES[level]
+	if level == Level.ULTRA or land not in ["rook", "mira", "kest", "vara"]:
+		return base
+	var overhead := smoothstep(.23, .54, camera.basis.z.y)
+	return lerpf(FAR_PLANES[Level.ULTRA], base, overhead)
+
+
 static func cavern_depth(level: int, camera: Transform3D, focus: Vector3, walls: Array[AABB]) -> float:
 	var depth: float = FAR_PLANES[level]
 	if level == Level.ULTRA:

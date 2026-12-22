@@ -693,19 +693,21 @@ func _far_plane_study(place: String, snapshot: Dictionary) -> void:
 		settings.graphics = level
 		settings.motion = 1
 		Graphics.apply(game, settings)
-		var actual := camera.far
+		var baseline := camera.far
 		for angle in [0, 180]:
 			camera.global_position = target + arm.rotated(Vector3.UP, deg_to_rad(angle))
 			_focus_study(target)
+			var live := Graphics.homeland_depth(level, game.region._active_land, camera.global_transform)
 			var prefix := "%s-%s-%d-" % [place, Graphics.LABELS[level].to_lower(), angle]
-			for view in ["normal", "extended", "repeat"]:
-				camera.far = Graphics.FAR_PLANES[Graphics.Level.ULTRA] if view == "extended" else actual
+			for view in ["normal", "baseline", "repeat"]:
+				camera.far = baseline if view == "baseline" else live
 				for frame in 4:
 					await RenderingServer.frame_post_draw
 				var key: String = prefix + view
 				_capture_motion(key, {
 					"camera": _benchmark_camera(), "far": camera.far, "arm": camera.global_position.distance_to(target),
 					"hud": game.hud.visible or game.sky.visible, "active": game.region._active_land,
+					"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 					"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				})
 				await _wait_for_capture(key)

@@ -2905,9 +2905,11 @@ func _follow_party(dt: float) -> void:
 	if booted:
 		var graphics := preload("res://graphics_profile.gd")
 		var level := int(shelf.settings.values.graphics)
-		var far_plane: float = graphics.FAR_PLANES[level]
+		var far_plane: float
 		if climate.active in ["vault", "court"]:
 			far_plane = graphics.cavern_depth(level, camera.global_transform, center, region.cavern_bounds)
+		else:
+			far_plane = graphics.homeland_depth(level, region._active_land, camera.global_transform)
 		if not is_equal_approx(camera.far, far_plane):
 			camera.far = far_plane
 		climate.camera_depth(camera.position.distance_to(focus), camera.far)

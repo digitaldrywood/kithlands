@@ -6,7 +6,6 @@ const Profile := preload("res://graphics_profile.gd")
 
 var failures := 0
 var samples := 0
-var review := {}
 
 
 func _initialize() -> void:
@@ -22,17 +21,42 @@ func _check(ok: bool, message: String) -> void:
 func _check_camera(climate: Climate, sky: Environment, id: String) -> void:
 	if sky.fog_mode != Environment.FOG_MODE_DEPTH:
 		return
+	var pose := Transform3D(Basis(Vector3.LEFT, .185), Vector3.ZERO)
 	for level in Profile.FAR_PLANES.size():
-		var far_plane: float = Profile.FAR_PLANES[level]
+		var far_plane := Profile.homeland_depth(level, id, pose)
 		for arm in [4., 20.7]:
 			climate.camera_depth(arm, far_plane)
 			var label: String = id + " " + Profile.LABELS[level]
 			_check(sky.fog_depth_begin < arm and sky.fog_depth_end > arm, label + " hero outside haze")
-			if sky.fog_depth_end >= far_plane:
-				review[label] = sky.fog_depth_end - far_plane
+			_check(sky.fog_depth_end < far_plane, label + " shallow camera clips before fog ends")
+
+
+func _check_depth_limits() -> void:
+	for level in Profile.FAR_PLANES.size():
+		var base: float = Profile.FAR_PLANES[level]
+		var maximum: float = Profile.FAR_PLANES[Profile.Level.ULTRA]
+		for id in ["", "vault", "court", "brine", "rime", "clinker", "rowan", "delta", "alden", "brin", "sol", "fenn", "oren"]:
+			_check(Profile.homeland_depth(level, id, Transform3D.IDENTITY) == base, id + " draw distance leaked")
+		for id in ["rook", "mira", "kest", "vara"]:
+			for yaw in [0., PI]:
+				var previous := maximum
+				for step in range(12, 61):
+					var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.LEFT, step * .01)
+					var depth := Profile.homeland_depth(level, id, Transform3D(basis, Vector3.ZERO))
+					_check(depth >= base and depth <= previous and previous - depth < 4., id + " abrupt camera transition")
+					if step == 19:
+						_check(depth == maximum, id + " lost the skyline")
+					if step == 58:
+						_check(depth == base, id + " overhead draw distance changed")
+					previous = depth
+		var walls: Array[AABB] = [AABB(Vector3(-5., -5., -60.), Vector3(10., 10., 65.))]
+		var inside := Profile.cavern_depth(level, Transform3D.IDENTITY, Vector3.ZERO, walls)
+		var outside := Profile.cavern_depth(level, Transform3D.IDENTITY, Vector3.RIGHT * 8., walls)
+		_check(inside > 60. and outside == base, "cavern bounds changed")
 
 
 func _run() -> void:
+	_check_depth_limits()
 	var weather := preload("res://atmosphere.gd").new()
 	var climate := Climate.new()
 	var camera := Camera3D.new()
@@ -108,6 +132,5 @@ func _run() -> void:
 	_check(samples == count * 8, "Missed regional weather samples")
 	climate.free()
 	weather.free()
-	print("Depth fog beyond camera range in metres, inspect visually ", review)
 	print(RenderingServer.get_current_rendering_method(), " climate regions ", count, ", samples ", samples, ", failures ", failures)
 	quit(int(failures > 0))
