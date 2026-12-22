@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // Story encounter overlays preserve the base kind, XP, drops and save key.
 // Repeat contracts borrow these same patrol slots but own their boss phases.
@@ -101,12 +104,27 @@ func (f *fieldSession) approachMark(e *foeState, travel, dt float64) {
 		return
 	}
 	mark := point{e.AOEX, e.AOEZ}
-	if f.mesh.clear(e.point, mark) {
-		// Stop just short of the mark so the two bodies never land on
-		// top of one another when the player takes the hit.
-		destination := mark.toward(e.point, .85)
-		e.point = e.toward(destination, e.dist(destination)*min(1., step/remaining))
+	const clearance = .85
+	distance := e.dist(mark)
+	if distance <= clearance || !f.mesh.clear(e.point, mark) {
+		return
 	}
+	forward := mark.sub(e.point).mul(1 / distance)
+	advance := (distance - clearance) * min(1., step/remaining)
+	for i := range f.Progress.Size {
+		if !f.insideImpact(i, mark, e.Radius) {
+			continue
+		}
+		offset := f.Members[i].sub(e.point)
+		along := offset.X*forward.X + offset.Z*forward.Z
+		across := offset.X*forward.Z - offset.Z*forward.X
+		if along <= 0 || math.Abs(across) >= clearance {
+			continue
+		}
+		contact := along - math.Sqrt(clearance*clearance-across*across)
+		advance = min(advance, max(0, contact))
+	}
+	e.point = e.add(forward.mul(advance))
 }
 
 func (f *fieldSession) isNewtPulse(e *foeState) bool {

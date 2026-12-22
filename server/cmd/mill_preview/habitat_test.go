@@ -224,6 +224,80 @@ func TestHabitatDodge(t *testing.T) {
 	}
 }
 
+func TestHabitatSurgeContact(t *testing.T) {
+	for _, offset := range []point{{.85, 0}, {.85, .45}, {1.15, -.3}} {
+		f, i := nativeTrial(t, "fenn")
+		e := &f.Foes[i]
+		mark := f.anchor()
+		hp := f.Progress.HP[0]
+		here := mark.add(offset)
+		f.Members[0] = here
+		f.advanceFoe(i, e.Remaining-.21)
+		if e.dist(here) < .8499 || e.point == mark || f.Progress.HP[0] != hp {
+			t.Fatal("contact before impact", offset, e.point)
+		}
+		file := filepath.Join(t.TempDir(), "contact.json")
+		if err := f.save(file); err != nil {
+			t.Fatal(err)
+		}
+		restored, err := testGame(t).newField(fieldShared, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, session := range []*fieldSession{f, restored} {
+			foe := &session.Foes[i]
+			start := len(session.events)
+			session.advanceFoe(i, foe.Remaining)
+			if session.anchor() != here || foe.dist(here) < .8499 || foe.dist(here) > .851 || foe.Z != mark.Z {
+				t.Fatalf("surge landed at %v against %v, distance %.3f", foe.point, session.anchor(), foe.dist(here))
+			}
+			if session.Progress.HP[0] >= hp || foe.Stun != 0 || liveBlast(foe) {
+				t.Fatal("stopping short changed impact", session.Progress.HP[0], hp)
+			}
+			impacts := 0
+			for _, event := range session.events[start:] {
+				if event.Kind == "rupture" {
+					impacts++
+					if (point{event.X, event.Z}) != mark {
+						t.Fatal("impact followed the player")
+					}
+				}
+			}
+			if impacts != 1 {
+				t.Fatal("unexpected number of impacts", impacts)
+			}
+		}
+	}
+}
+
+func TestHabitatSurgeParty(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		ally point
+		hp   int
+		stop float64
+	}{
+		{"nearest ally", point{1.2, 0}, 10, 2.05},
+		{"fallen ally", point{1.2, 0}, 0, 1.45},
+		{"beside the path", point{1.2, .9}, 10, 1.45},
+		{"beyond the warning", point{1.8, 0}, 10, 1.45},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, i := nativeTrial(t, "fenn")
+			e := &f.Foes[i]
+			mark := f.anchor()
+			f.Progress.Size = 3
+			f.Progress.HP[1], f.Progress.HP[2] = 10, tc.hp
+			f.Members[1] = mark.add(point{.6, 0})
+			f.Members[2] = mark.add(tc.ally)
+			f.approachMark(e, e.Remaining, e.Remaining)
+			if e.dist(mark.add(point{tc.stop, 0})) > .0001 {
+				t.Fatalf("stopped %.3f from mark, want %.3f", e.dist(mark), tc.stop)
+			}
+		})
+	}
+}
+
 func TestHabitatResume(t *testing.T) {
 	for _, id := range []string{"rook", "fenn"} {
 		f, i := nativeTrial(t, id)

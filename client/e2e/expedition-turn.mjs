@@ -2064,16 +2064,16 @@ for (const [hero, skill] of subjects) {
           (s) => "use:" + s.id === active.action,
         );
         const inspect = process.argv.includes("--inspect-hatchling");
+        const surgeContact = process.argv.includes("--surge-contact");
         const offset = inspect ? 2.65 : 0;
         const angle = Math.atan2(firstSite.z - enemy.z, firstSite.x - enemy.x);
-        const walk = async () => {
+        const walk = async (
+          x = enemy.x + offset * Math.cos(angle),
+          z = enemy.z + offset * Math.sin(angle),
+        ) => {
           const r = await fetch(base + "/step?slot=1", {
             method: "POST",
-            body: JSON.stringify({
-              go: true,
-              x: enemy.x + offset * Math.cos(angle),
-              z: enemy.z + offset * Math.sin(angle),
-            }),
+            body: JSON.stringify({ go: true, x, z }),
           });
           assert(r.ok);
         };
@@ -2090,6 +2090,11 @@ for (const [hero, skill] of subjects) {
               observed = Math.floor(gap);
               console.log("Distance", observed, f.combat, f.story.objective);
             }
+            if (surgeContact) {
+              return f.enemies.some(
+                (e) => e.id === enemy.id && e.opener_travel > 0,
+              );
+            }
             if (f.combat && gap < (inspect ? 2.85 : 1.8)) return true;
             if (f.combat && Date.now() - lastWalk > 400) {
               lastWalk = Date.now();
@@ -2101,6 +2106,42 @@ for (const [hero, skill] of subjects) {
         );
         await walk();
         const encounter = await (await reached).json();
+        if (surgeContact) {
+          const foe = (f) => f.enemies.find((e) => e.id === enemy.id);
+          const { x, z, aoe_x, aoe_z } = foe(encounter);
+          const scale = 0.85 / Math.hypot(x - aoe_x, z - aoe_z);
+          const approach = [
+            aoe_x + (x - aoe_x) * scale,
+            aoe_z + (z - aoe_z) * scale,
+          ];
+          const impact = page.waitForResponse(async (r) => {
+            if (!r.url().includes("/step?") || !r.ok()) return false;
+            const f = await r.json();
+            return f.events?.some(
+              (e) => e.kind === "rupture" && e.actor === enemy.id,
+            );
+          });
+          await walk(...approach);
+          await page.keyboard.press("End");
+          await page.keyboard.press("z");
+          await shot("approach");
+          const after = await (await impact).json();
+          const actor = after.party[0];
+          const gap = Math.hypot(
+            actor.x - foe(after).x,
+            actor.z - foe(after).z,
+          );
+          console.log("Contact gap", gap);
+          await page.waitForTimeout(170);
+          await page.screenshot({ path: join(dir, "impact.png") });
+          assert(
+            Math.hypot(actor.x - approach[0], actor.z - approach[1]) < 0.01,
+          );
+          assert(gap > 0.849 && gap < 0.851);
+          assert(actor.hp < encounter.party[0].hp);
+          assert.deepEqual(errors, []);
+          continue;
+        }
         if (inspect) {
           assert(encounter.enemies.some((e) => e.variant === "hatchling"));
           await page.keyboard.press("End");
