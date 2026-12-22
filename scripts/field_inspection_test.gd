@@ -56,6 +56,7 @@ func _run() -> void:
 			await _pose(panel, slot)
 		panel.actor.bones.study = null
 		_survey(panel.actor, row.id)
+		_pickup(panel.actor, row.id)
 		_mirror(panel, row)
 		print("Checked ", row.id, " inspections and object poses")
 	panel.free()
@@ -183,6 +184,49 @@ func _pose(panel: Control, slot: String) -> void:
 		await RenderingServer.frame_post_draw
 		var path := out.path_join(panel.who + "-" + slot + ".png")
 		check(panel.figures.get_texture().get_image().save_png(path) == OK, path)
+
+
+func _pickup(hero: Node3D, id: String) -> void:
+	var wrist: Node3D = hero.rig.find_child("WristR", true, false)
+	var job = hero.bones.job
+	for hz: int in [30, 60, 120]:
+		var target: Vector3 = hero.goal + Vector3(.42, 0., .55)
+		hero.pick_up(target)
+		check(job.focus == target, id + " lost pickup point")
+		var low := INF
+		var raised := -INF
+		for tick in range(hz * 12 / 10):
+			hero._process(1. / hz)
+			for link in hero.bones._links:
+				link.on_skeleton_update()
+			hero.bones._apply()
+			if job._elapsed >= .37 and job._elapsed <= .54:
+				check(job._pouch.visible, id + " missing pouch")
+				var tie: Vector3 = job._pouch.to_global(Vector3.UP * .34)
+				check(tie.distance_to(wrist.to_global(CONTACT.RIGHT)) < .012, id + " pouch lost grip")
+			var height: float = hero.rig.to_local(wrist.to_global(CONTACT.RIGHT)).y
+			var t := float(tick) / hz
+			if t > .28 and t < .43:
+				low = minf(low, height)
+			elif t > .57 and t < .7:
+				raised = maxf(raised, height)
+		check(low < .53 and raised - low > .24, "%s %d Hz reach %.2f lift %.2f" % [id, hz, low, raised])
+		check(job.weight == 0. and not job._pouch.visible, id + " pickup did not release")
+	hero.pick_up(hero.goal + Vector3.FORWARD)
+	hero._process(.1)
+	var origin: Vector3 = hero.goal
+	hero.goal += Vector3.RIGHT
+	for i in 16:
+		hero._process(1. / 60.)
+	check(job.weight == 0., id + " movement failed to cancel pickup")
+	hero.goal = origin
+	hero.position = origin
+	hero.pick_up(origin + Vector3.BACK)
+	hero._process(.16)
+	check(hero.jump({"style": id, "height": .7, "duration": .76}, false), id + " pickup blocked a jump")
+	for i in 64:
+		hero._process(1. / 60.)
+	check(job.weight == 0. and job._tail == 0., id + " pickup resumed after jumping")
 
 
 func _survey(hero: Node3D, id: String) -> void:

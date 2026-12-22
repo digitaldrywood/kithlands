@@ -1918,6 +1918,10 @@ func play_event(hit: Dictionary) -> void:
 		return
 	var source = actors.get(hit.actor)
 	var target = actors.get(hit.target)
+	if hit.kind == "pickup":
+		if source and source.visible and not state.get("combat") and shelf.settings.values.motion == 0:
+			source.pick_up(Vector3(hit.x, source.goal.y, hit.z))
+		return
 	if hit.kind in ["inspect", "unseal"]:
 		if source and source.visible and sites.has(hit.target):
 			var subject: Dictionary = sites[hit.target]

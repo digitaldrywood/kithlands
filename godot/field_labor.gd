@@ -42,6 +42,7 @@ var _mode := ""
 var _tail := 0.
 var _elapsed := 0.
 var _pending := false
+var _pouch: MeshInstance3D
 
 
 func attach(rig: Node3D) -> void:
@@ -75,6 +76,16 @@ func handcraft(kind: String, target: Vector3, trade: String, deferred: bool) -> 
 
 
 func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> void:
+	if _pouch:
+		_pouch.hide()
+	if kind == "study_loot" and not _pouch:
+		if not _library.has("pickup_pouch"):
+			_library.pickup_pouch = preload("res://loot_lights.gd").pouch_mesh()
+		_pouch = MeshInstance3D.new()
+		_pouch.mesh = _library.pickup_pouch
+		_pouch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_ik.rig.add_child(_pouch)
+		_pouch.hide()
 	_mode = kind
 	_stroke = 0.
 	haul_pose = {}
@@ -205,6 +216,13 @@ func line_after_pose(footing: Callable) -> void:
 		return
 	if _mode.begins_with("study_"):
 		_inspect_hands(blend)
+		if _mode == "study_loot" and _pouch.visible:
+			var size := .64 * smoothstep(.24, .35, _elapsed) * (1. - smoothstep(.58, .73, _elapsed)) * blend
+			var wrist := _ik.right.to_global(_ik.RIGHT)
+			var swing := -.18 * sin(PI * smoothstep(.33, .66, _elapsed))
+			var pose := _ik.rig.global_basis.orthonormalized() * Basis(Vector3.RIGHT, swing)
+			var scale := maxf(.001, size)
+			_pouch.global_transform = Transform3D(pose.scaled(Vector3.ONE * scale), wrist - pose.y * .34 * scale)
 		return
 	if _mode == "extract":
 		_stand.position = _ik.rig.to_local(focus) - Vector3.UP * .184
@@ -432,12 +450,16 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 	if cancel:
 		_tail = 0.
 		_pending = false
+	if _pouch and (cancel or _mode != "study_loot"):
+		_pouch.hide()
 	if not menu:
 		_pending = false
 	var active := not cancel and arrived and (channel or (_tail > 0. and not _pending))
 	if active:
 		_tail = maxf(0., _tail - dt)
 		_elapsed += dt
+	if _pouch:
+		_pouch.visible = active and _mode == "study_loot" and _elapsed > .24 and _elapsed < .73
 	weight = move_toward(weight, 1. if active else 0., dt * (6. if active else 4.8))
 	for strand in _haul_lines:
 		strand.visible = _mode == "haul" and active and weight > .55
@@ -632,6 +654,14 @@ func _inspect_posture(t: float) -> void:
 			hips = Vector3(-.055, -.038 * bend, -.016)
 			look = .124 * sin(TAU * t)
 			lead = Vector3(-.72, -1.48, .43)
+		"study_loot":
+			var lift := smoothstep(.35, .68, t)
+			pick = smoothstep(.025, .34, t) * (1. - smoothstep(.63, .82, t))
+			var crouch := pick * (1. - .88 * lift)
+			spine = Vector3(.78, -.15, .08) * crouch
+			hips = Vector3(-.046, -.395, .077) * crouch
+			look = .35 * crouch
+			opening *= 1. - .88 * smoothstep(.28, .39, t)
 		"study_flower":
 			spine = Vector3(.84 * pick, .17 * pick, -.08)
 			hips = Vector3(.043, -.413 * pick, .086 * pick)
@@ -659,6 +689,11 @@ func _inspect_hands(blend: float) -> void:
 		"study_npc":
 			var wave := Vector3(.394 + .136 * sin(t * 12.), 1.63, .367)
 			_ik.reach(_ik.right, wave, contact * smoothstep(.38, .71, t))
+		"study_loot":
+			var lift := smoothstep(.35, .68, t)
+			var take := Vector3(.11, .19, extent).lerp(Vector3(.26, .88, .19), lift)
+			_ik.reach(_ik.right, take, contact)
+			_ik.reach(_ik.left, Vector3(-.32, .58 + .32 * lift, .37), contact)
 		"study_flower":
 			var trace := lerpf(-.28, .095, smoothstep(.44, 1.16, t))
 			_ik.reach(_ik.left, Vector3(trace, .169, extent), contact)

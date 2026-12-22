@@ -139,7 +139,7 @@ const PROFILE := [
 ]
 
 
-func _build_mesh() -> ArrayMesh:
+static func pouch_mesh() -> ArrayMesh:
 	var body := SurfaceTool.new()
 	body.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const SIDES := 24
@@ -168,7 +168,11 @@ func _build_mesh() -> ArrayMesh:
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	body.set_material(material)
-	var mesh := body.commit()
+	return body.commit()
+
+
+func _build_mesh() -> ArrayMesh:
+	var mesh := pouch_mesh()
 
 	# One halo and six drifting glints. Animate on the GPU, without point lights.
 	var sprites := _stars()

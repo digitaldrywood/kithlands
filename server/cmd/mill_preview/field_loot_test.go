@@ -293,6 +293,38 @@ func TestPatrolEvidence(t *testing.T) {
 	}
 }
 
+func TestPickupMotion(t *testing.T) {
+	f := fresh(t)
+	at := f.anchor().add(point{.6, .2})
+	id := f.drop(lootPile{point: at, Gold: 3, Items: []fieldItem{{ID: "flax", Quantity: 1}}})
+	check := func(choice string, want int) {
+		t.Helper()
+		frame := pulse(f, fieldCommand{Action: "loot:" + id + ":" + choice})
+		count := 0
+		for _, event := range frame.Events {
+			if event.Kind != "pickup" {
+				continue
+			}
+			count++
+			if event.Target != id || event.Actor != "0" || event.X != at.X || event.Z != at.Z {
+				t.Fatal("wrong pickup location", event)
+			}
+		}
+		if count != want {
+			t.Fatalf("%s got %d pickup gestures, want %d", choice, count, want)
+		}
+	}
+	f.Drops[0].point = at.add(point{8, 0})
+	check("all", 0)
+	f.Drops[0].point = at
+	check("missing", 0)
+	check("gold", 1)
+	check("gold", 0)
+	f.AutoLoot = true
+	check("all", 1)
+	check("all", 0)
+}
+
 func TestLootLifecycle(t *testing.T) {
 	f := fresh(t)
 	bat := f.foe("mill_bat")

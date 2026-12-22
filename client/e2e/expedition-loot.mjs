@@ -506,6 +506,21 @@ try {
       [bat.id],
     );
     assert.equal(one.gold, start.gold + wolf.gold);
+    if (process.argv.includes("--pickup-motion")) {
+      const reach = one.events.filter((event) => event.kind === "pickup");
+      assert.equal(reach.length, 1);
+      assert.equal(reach[0].target, wolf.id);
+      assert.equal(reach[0].actor, one.party[one.leader].id);
+      assert.equal(reach[0].x, wolf.x);
+      assert.equal(reach[0].z, wolf.z);
+      const startTime = performance.now();
+      for (const ms of [160, 350, 610, 1100]) {
+        await page.waitForTimeout(
+          Math.max(0, ms + startTime - performance.now()),
+        );
+        await page.screenshot({ path: join(dir, "reach-" + ms + ".png") });
+      }
+    }
     assert.deepEqual(one.loot_receipt, [
       "+" + wolf.gold + " gold",
       wolf.items[0].name,

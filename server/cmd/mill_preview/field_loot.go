@@ -300,6 +300,9 @@ func (f *fieldSession) takeLoot(request string) []string {
 		if len(lines) == 0 {
 			return nil
 		}
+		f.events = append(f.events, fieldEvent{
+			Kind: "pickup", Actor: strconv.Itoa(f.Leader), Target: id, X: p.X, Z: p.Z,
+		})
 		receipt := strings.Join(lines, " • ")
 		if p.Name != "" && (what == "all" || what == "gold") {
 			f.Progress.Message = "Looted " + p.Name + " • " + receipt

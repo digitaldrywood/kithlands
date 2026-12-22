@@ -515,10 +515,12 @@ func casts(event: String, projectile: String) -> bool:
 func jump(profile: Dictionary, reduced: bool) -> bool:
 	if not bones or jumping or not _seat_pose.is_empty() or down or _loss > 0. or not visible:
 		return false
-	if gathering or _charge or bones.job.weight > 0. or bones.job._tail > 0.:
+	if gathering or _charge or (bones.job._mode != "study_loot" and (bones.job.weight > 0. or bones.job._tail > 0.)):
 		return false
 	if not profile.get("style") or profile.get("height", 0.) <= 0. or profile.get("duration", 0.) <= 0.:
 		return false
+	if bones.job._mode == "study_loot":
+		bones.job._tail = 0.
 	bones.leap = preload("res://field_jump.gd").new(profile, reduced)
 	if mount:
 		bones.leap.saddle()
@@ -590,6 +592,14 @@ func study_position(site: Dictionary) -> Vector3:
 	if not site.has("work_spot") and site.prop not in ["npc", "trail", "gate"]:
 		focus.z -= .66
 	return focus
+
+
+func pick_up(at: Vector3) -> void:
+	if down or jumping or attack > 0. or gathering or _charge or mount or not _seat_pose.is_empty():
+		return
+	_work_origin = goal
+	_work_menu = null
+	bones.job.begin("study_loot", at, .82)
 
 
 func study_object(site: Dictionary) -> void:
