@@ -44,6 +44,9 @@ func _initialize() -> void:
 			return fail("%s has %d triangles" % [kind, triangles])
 		counts[kind] = triangles
 	scene.free()
+	for variant in ["low", "high"]:
+		if not _reef_fans(variant):
+			return fail("Check rooted Fenn fans, winding and clearance on " + variant)
 	const Shelves := preload("res://homeland_shelves.gd")
 	var vent := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.25), Vector3(-8., -.17, 4.))
 	var vents := Shelves.vent_clearance({["Caldera", -1, 0]: [vent], ["Slate", 0, 0]: [Transform3D.IDENTITY]})
@@ -160,6 +163,55 @@ func _pearl(vertices: PackedVector3Array, normals: PackedVector3Array, colors: P
 			return false
 		surface.append(i)
 	return surface.size() % 3 == 0 and _closed_mesh(vertices, normals, surface)
+
+
+func _reef_fans(variant: String) -> bool:
+	var bluff := preload("res://homeland_bluffs.gd").new("fenn-" + variant)
+	var mesh := bluff.carve("fenn", variant == "high")
+	var surface := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+	const STONE := 8 * 7 * 3
+	const BRANCHES := 5 * 9 * 20 * 3
+	const FAN := 108 * 3
+	var end := indices.size() - BRANCHES
+	if indices.size() > 3014 * 3 or end < STONE + 7 * FAN or (end - STONE) % FAN != 0:
+		return false
+	for start in range(STONE, end, FAN):
+		var fan := indices.slice(start, start + FAN)
+		if not _closed_mesh(points, normals, fan):
+			return false
+		var root := points[fan[0]]
+		var volume := 0.
+		for k in range(0, fan.size(), 3):
+			var a := points[fan[k]] - root
+			var b := points[fan[k + 1]] - root
+			var c := points[fan[k + 2]] - root
+			volume += a.dot(c.cross(b)) / 6.
+		if volume <= 0.:
+			return false
+		var center := Vector3.UP * root.y
+		var axis := center.direction_to(root)
+		var attached := false
+		for k in range(0, STONE, 3):
+			var hit = Geometry3D.segment_intersects_triangle(
+				center, root + axis * .30, points[indices[k]], points[indices[k + 1]], points[indices[k + 2]]
+			)
+			if hit != null and (hit - root).dot(axis) > .12:
+				attached = true
+		if not attached:
+			return false
+		var extent := 0.
+		for index in fan:
+			var point := points[index]
+			if Vector2(point.x, point.z).length() > 2.54:
+				return false
+			extent = maxf(extent, (point - root).dot(axis))
+		if extent < .48:
+			return false
+	print("Fenn ", variant, " ", (end - STONE) / FAN, " anchored fans, ", indices.size() / 3, " triangles")
+	return true
 
 
 func _basalt_shoulders(vertices: PackedVector3Array, indices: PackedInt32Array) -> bool:

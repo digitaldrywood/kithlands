@@ -104,19 +104,67 @@ func _stack(tall: bool) -> void:
 		)
 
 
+func _reef_fan(root: Vector3, outward: Vector3, reach: float, palette: Array) -> void:
+	var side := outward.cross(Y)
+	var spread := rng.randf_range(.76, 1.18)
+	var lean := rng.randf_range(-.34, .34)
+	var roll := rng.randf_range(-.24, .24)
+	var pitch := rng.randf_range(-.12, .48)
+	var phase := rng.randf_range(0., TAU)
+	var previous := PackedVector3Array()
+	for j in 11:
+		var fraction := j * .2 - 1.
+		var angle := fraction * spread
+		var lobe := sin(phase + fraction * 8.) * .09 + rng.randf_range(-.04, .04)
+		var length := reach * (1. + lobe - fraction * fraction * .22 + fraction * lean)
+		var axis := outward * cos(angle) + side * sin(angle)
+		var curl := .12 + lobe * .5 + fraction * fraction * .10
+		var ray := (axis + Y * (pitch + roll * fraction)) * length
+		var edge := root + ray + Y * (length * curl)
+		var spine := root + ray * .54 + Y * (length * .22 * curl)
+		var rib := PackedVector3Array([
+			spine, edge.lerp(spine, .17), edge, edge - Y * .044, spine - Y * .105
+		])
+		if j:
+			quad(root, previous[0], rib[0], root, palette[1])
+			for k in 4:
+				var tint: String = palette[[2, 3, 2, 0][k]]
+				quad(previous[k], previous[k + 1], rib[k + 1], previous[k], tint)
+				quad(previous[k], rib[k + 1], rib[k], previous[k], tint)
+			quad(root, rib[4], previous[4], root, palette[0])
+		if j == 0 or j == 10:
+			var end := rib.duplicate()
+			if j == 10:
+				end.reverse()
+			quad(root, end[4], end[0], root, palette[0])
+			quad(end[0], end[4], end[1], end[0], palette[1])
+			quad(end[1], end[4], end[3], end[1], palette[1])
+			quad(end[1], end[3], end[2], end[1], palette[2])
+		previous = rib
+
+
 func _atoll(tall: bool) -> void:
 	var h := 4.05 if tall else 2.43
 	crag(Vector3.ZERO, Vector3(1.63, h, 1.48), REEF, 8, .48)
+	var stone := _indices.size()
 	for i in 7:
-		var n := X.rotated(Y, 2.4 * i)
-		var p := n * rng.randf_range(.82, 1.2) + Y * (.38 + h * .106 * i)
+		var angle := 2.4 * i + rng.randf_range(-.27, .27)
+		var count := rng.randi_range(1, 2 if i % 2 else 3)
 		var palette := (
-			["935165", "c76666", "ed8967", "ffc479"] if i % 2 else ["86467e", "a65699", "ed90c2"]
+			["582f43", "a15952", "c57e5e", "f1b58a"] if i % 2 else ["492d55", "73406b", "9c6188", "d29ca9"]
 		)
-		for j in 3:
-			var petal := p + n.rotated(Y, j * .84 - .81) * .44 + Y * j * .23
-			crag(petal, Vector3(.67, .095, .59), palette, 9, .95)
-			crag(petal - Y * .27, Vector3(.24, .31, .21), REEF, 5, 2.1)
+		for j in count:
+			var n := X.rotated(Y, angle + j * rng.randf_range(.24, .46))
+			var center := Y * (h * (.16 + .10 * i) + j * rng.randf_range(.14, .20))
+			for k in range(0, stone, 3):
+				var hit = Geometry3D.segment_intersects_triangle(
+					center, center + n * 2., _points[_indices[k]], _points[_indices[k + 1]], _points[_indices[k + 2]]
+				)
+				if hit != null:
+					var root: Vector3 = hit - n * .16
+					var reach := minf(rng.randf_range(.64, 1.03), (2.5 - Vector2(root.x, root.z).length()) / 1.28)
+					_reef_fan(root, n, reach, palette)
+					break
 	for i in 5:
 		var s := _radial() * .51 + Y * (h - .13)
 		var tip := s + Y * rng.randf_range(.69, 1.94) + _radial() * .36
