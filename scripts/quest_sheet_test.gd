@@ -95,6 +95,7 @@ func _run() -> void:
 		assert(absf(bounds.get_center().x - view.x * .5) < 1.)
 		assert(Rect2(Vector2.ZERO, view).encloses(bounds))
 	council._layout()
+	assert(not sheet.writing.get_children().any(func(line): return line is Label and line.text == "0 / 3"))
 	await _proof("offer")
 	sheet.accept.pressed.emit()
 	sheet.accept.pressed.emit()
@@ -107,6 +108,7 @@ func _run() -> void:
 	card.replies = []
 	council.refresh({"council": card.duplicate(true)})
 	assert(not sheet.accept.visible and sheet.checks[0].y == 1)
+	assert(sheet.writing.get_children().any(func(line): return line is Label and line.text == "1 / 3"))
 	await _proof("active")
 	var key := InputEventKey.new()
 	key.pressed = true

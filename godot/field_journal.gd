@@ -513,8 +513,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	var command: String = "pin:auto" if pinned else "pin:" + e.id
 	var caption := "Unpin" if pinned else "Pin quest"
 	if e.get("local") and book._story():
-		var detour = book.state.get("detour")
-		var giver: String = detour.get("speaker", "") if detour and detour.get("host") == e.id + "_0" else ""
+		var giver := errand_giver(e, book.state)
 		if e.get("offer") and giver:
 			lines.append("[color=#f3ce87]Talk to %s to accept.[/color]" % giver)
 			caption = "Track giver"
@@ -918,8 +917,20 @@ static func story_task(entry: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("[color=#8de0b2]Story reward[/color]   " + entry.completion_reward.replace("[", "[lb]"))
 
 
-static func tracker_line(entry: Dictionary) -> String:
+static func errand_giver(entry: Dictionary, state: Dictionary) -> String:
+	var detour = state.get("detour")
+	if not entry.get("local") or not detour or detour.get("host") != entry.get("id", "") + "_0":
+		return ""
+	return detour.get("speaker", "")
+
+
+static func tracker_line(entry: Dictionary, state: Dictionary = {}) -> String:
 	var objective: String = entry.label if entry.get("ready", false) else entry.objective
+	if entry.get("offer"):
+		var giver := errand_giver(entry, state)
+		return "Talk to " + giver if giver else objective
+	if entry.get("ready") and entry.get("turn_in") and errand_giver(entry, state):
+		return objective
 	if entry.get("subtask", false) or entry.get("completion_reward"):
 		return objective
 	var progress := str(entry.get("progress", "")).replace(" / ", "/")

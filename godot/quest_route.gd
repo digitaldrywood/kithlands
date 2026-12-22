@@ -104,7 +104,10 @@ func refresh(hud, y: float) -> void:
 			caption = "Review reward  ›" if hosts and hosts.get(destination) == "ready" else "Inspect  ›"
 		else:
 			var talk_to := "Talk to %s" % (errand.speaker if errand and errand.host == destination else site.name)
-			caption = "Start conversation  ›" if quest.get("objective") == talk_to else talk_to + "  ›"
+			if (quest.get("offer") or quest.get("ready")) and errand and errand.host == destination and Journal.errand_giver(quest, hud.info):
+				caption = "Review reward  ›" if quest.get("ready") else "Review quest  ›"
+			else:
+				caption = "Start conversation  ›" if quest.get("objective") == talk_to else talk_to + "  ›"
 	elif can_use and site.get("kind") == "sigil" and site.get("tone", 0) > 0 and nearby.get("label"):
 		order = command
 		caption = nearby.label + "  ›"

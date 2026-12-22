@@ -414,6 +414,23 @@ func _check_tracking() -> void:
 	hud.tracked.objective = "Talk to Kit"
 	route.refresh(hud, 10)
 	assert(route.caption == "Start conversation  ›" and route.order == "use:inn")
+	var original := hud.tracked
+	hud.tracked = {"id": "detour_fenn", "local": true, "objective": "Dive raft", "action": "use:detour_fenn_0", "offer": true, "progress": "0 / 4"}
+	assert(Journal.tracker_line(hud.tracked, hud.info) == "Dive raft")
+	hud.info.detour = {"speaker": "Inne", "host": "detour_fenn_0"}
+	hud.sites.detour_fenn_0 = {"name": "Dive raft", "kind": "detour", "x": 1, "z": 2}
+	hud.info.nearby = [{"id": "detour_fenn_0", "label": "Talk to Inne"}]
+	route.refresh(hud, 10)
+	assert(Journal.tracker_line(hud.tracked, hud.info) == "Talk to Inne")
+	assert(route.caption == "Review quest  ›" and route.order == "use:detour_fenn_0")
+	hud.tracked.offer = false
+	assert(Journal.tracker_line(hud.tracked, hud.info) == "0/4    Dive raft")
+	hud.tracked.merge({"ready": true, "label": "Return to Inne", "turn_in": "Inne"})
+	route.refresh(hud, 10)
+	assert(Journal.tracker_line(hud.tracked, hud.info) == "Return to Inne")
+	assert(route.caption == "Review reward  ›" and route.order == "use:detour_fenn_0")
+	hud.tracked = original
+	hud.info.nearby = [{"id":"inn", "label":"Talk to Kit"}]
 	hud.tracked.erase("objective")
 	hud.info.detour = {}
 	hud.info.quest_hosts = {"inn": "offer"}

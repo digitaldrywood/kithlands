@@ -421,7 +421,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 				column_heading = writing.get_child(-1)
 				column_top = rules.back()
 				column_start = y
-		if not branching and not lead and data.get("goal", 0) > 0:
+		if not branching and not lead and data.status != "offer" and data.get("goal", 0) > 0:
 			_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 122, 96)
 			if column_heading:
 				progress_label = writing.get_child(-1)

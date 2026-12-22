@@ -1282,6 +1282,7 @@ async function run() {
   if (reward) {
     if (keyboard) {
       await frame((f) => f.quests?.[0]?.turn_in_place);
+      await shot("return-giver");
       await press("j");
       await shot("return-journal");
       await press("Escape");

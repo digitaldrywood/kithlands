@@ -1592,6 +1592,89 @@ for (const [hero, skill] of subjects) {
           assert(!pinned.path?.length && !pinned.council);
         }
         assert(!pinned.quest_hosts[firstSite.id]);
+        if (process.argv.includes("--visit-giver")) {
+          assert(trackGiver);
+          await shot("giver-route");
+          const host = first.world.sites.find(
+            (s) => s.id === pinned.detour.host,
+          );
+          assert(host);
+          const approachHost = async () => {
+            const response = await fetch(base + "/step?slot=1", {
+              method: "POST",
+              body: JSON.stringify({ go: true, x: host.x, z: host.z }),
+            });
+            assert(response.ok);
+            const arrival = await page.waitForResponse(async (r) => {
+              if (!r.url().includes("/step?") || !r.ok()) return false;
+              const f = await r.json();
+              return (
+                f.combat ||
+                (!f.path?.length && f.nearby?.some((s) => s.id === host.id))
+              );
+            });
+            return arrival.json();
+          };
+          let arrival = await approachHost();
+          if (arrival.combat) {
+            assert.equal("use:" + arrival.target, active.action);
+            await shot("giver-interrupted");
+            await page.keyboard.press("1");
+            await page.waitForResponse(async (r) => {
+              if (!r.url().includes("/step?") || !r.ok()) return false;
+              const f = await r.json();
+              return (
+                !f.combat && f.story?.action && f.story.action !== active.action
+              );
+            });
+            const clear = await command("");
+            assert.equal(clear.detour.status, "offer");
+            assert.equal(clear.guidance, pin);
+            assert(!clear.path?.length);
+            await shot("giver-clear");
+            arrival = await approachHost();
+          }
+          assert(!arrival.combat && arrival.detour.status === "offer");
+          await shot("giver-arrival");
+          const atHost = await position();
+          await page.keyboard.press("f");
+          await shot("giver-offer");
+          const speakerTitle = () =>
+            page.screenshot({
+              clip: { x: 122, y: 32, width: 125, height: 20 },
+            });
+          const title = await speakerTitle();
+          const offered = await command("");
+          assert.equal(offered.council?.errand?.status, "offer");
+          assert.equal(offered.council.name, pinned.detour.speaker);
+          await page.keyboard.press("Escape");
+          await shot("giver-declined");
+          const declined = await command("");
+          assert(!(await speakerTitle()).equals(title));
+          assert.equal(declined.detour.status, "offer");
+          assert.equal(declined.guidance, pin);
+          if (upright) await page.keyboard.press("f");
+          else await page.mouse.click(122, 236);
+          await shot("giver-reopened");
+          if (!upright) assert((await speakerTitle()).equals(title));
+          assert.deepEqual(
+            (await command("")).council.replies,
+            offered.council.replies,
+          );
+          await page.keyboard.press("Enter");
+          await shot("giver-accepted");
+          const accepted = await command("");
+          assert.equal(accepted.detour.status, "active");
+          assert.equal(accepted.guidance, pin);
+          assert.equal(accepted.story.progress, arrival.story.progress);
+          assert(!accepted.path?.length);
+          assert.deepEqual(await position(), atHost);
+          if (accepted.council) await page.keyboard.press("Escape");
+          await shot("giver-objective");
+          assert.deepEqual(errors, []);
+          console.log("PASS", hero, offered.council.name);
+          continue;
+        }
         const site = first.world.sites.find(
           (s) => "use:" + s.id === active.instructor,
         );
