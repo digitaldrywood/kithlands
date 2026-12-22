@@ -380,12 +380,12 @@ def tapping():
     bake("SapTap")
 
 
-def lava_seam(rings, i, radius, stone, heat, rim, seed):
+def lava_seam(rings, i, radius, stone, heat, seed):
     rng = Random(seed * 17 + i + 971)
     a, b = i - 1, i
-    base, low, high, collar, cap = rings
+    base, low, high, collar, _ = rings
     forks = (0, 3) if seed % 2 else (1, 5)
-    count = 5 if i in forks else 4
+    count = 4 if i in forks else 3
     drift = rng.uniform(-0.31, 0.09)
     path = [(low[a], high[a], "ff341b")]
     for step in range(1, count):
@@ -427,7 +427,29 @@ def lava_seam(rings, i, radius, stone, heat, rim, seed):
     foot = (stone, stone) + tuple(rng.choice(crust) for _ in range(len(boundary) + 1))
     face(foot, base[a], base[b], low[b], *reversed(boundary))
     face(edges + ("3a3039", "3a3039"), *(pair[1] for pair in path), collar[b], collar[a])
-    face(rim, collar[a], collar[b], cap[b], cap[a])
+
+
+def broken_crown(collar, cap, lip, radius, seed):
+    wear = Random(seed + 1627)
+    fault = wear.randrange(6)
+    chips = {fault, (fault + wear.choice((2, 3, 4))) % 6}
+    center = lip.lerp(cap[fault], wear.uniform(0.12, 0.28)) - up * radius * wear.uniform(0.03, 0.13)
+    for i in range(6):
+        a, b = cap[i - 1], cap[i]
+        low, high = collar[i - 1], collar[i]
+        rim = wear.choice(("795d50", "584249", "635158"))
+        if i in chips:
+            t = wear.uniform(0.29, 0.71)
+            notch = a.lerp(b, t).lerp(center, wear.uniform(0.27, 0.53))
+            notch.y -= radius * wear.uniform(0.17, 0.36)
+            face(("40353f", "51414a", "291f2b"), low, high, notch)
+            face((rim, "392c38", "635359"), low, notch, a)
+            face((rim, "705854", "392c38"), high, b, notch)
+            face(("65575a", "40343a", "514449"), a, notch, center)
+            face(("40343a", "675456", "514449"), notch, b, center)
+        else:
+            face(("40333b", "493840", rim, rim), low, high, b, a)
+            face(("65575a", "675456", "514449"), a, b, center)
 
 
 def basalt_column(base, top, foot, radius, stone, heat, seed):
@@ -451,21 +473,33 @@ def basalt_column(base, top, foot, radius, stone, heat, seed):
         rings[2].append(split + up * radius * width)
         rings[3].append(crest - up * radius * chip)
         rings[4].append(crest.lerp(lip, chip))
+    if heat == "a34029":
+        wear = Random(1807 + seed)
+        shoulder = wear.randrange(6)
+        for i in range(6):
+            flake = (i - shoulder) % 6 in (0, 1)
+            erosion = wear.uniform(0.21, 0.36) if flake else wear.uniform(0.01, 0.08)
+            rings[3][i] = rings[3][i].lerp(rings[4][i], erosion)
+            rings[3][i].y -= radius * erosion
+            rings[1][i] = rings[1][i].lerp(rings[0][i], wear.uniform(0.04, 0.22))
     face(stone, *reversed(rings[0]))
-    face("56474a", *rings[-1])
+    if heat == "b34e2a":
+        face("56474a", *rings[-1])
+    else:
+        broken_crown(rings[3], rings[4], lip, radius, seed)
     for i in range(6):
         seam = heat if i in (0, 1, 3, 5) else "552c2b"
         rim = "70524a" if i % 3 == 0 else "483842"
         if heat == "a34029":
-            root, split, _, collar, cap = rings
+            root, split, _, collar, _ = rings
             face(stone, root[i - 1], root[i], split[i], split[i - 1])
             face("3a3039", split[i - 1], split[i], collar[i], collar[i - 1])
-            face(rim, collar[i - 1], collar[i], cap[i], cap[i - 1])
             continue
         if heat == warm and seam == heat:
-            lava_seam(rings, i, radius, stone, heat, rim, seed)
+            lava_seam(rings, i, radius, stone, heat, seed)
             continue
-        for j, tint in enumerate((stone, seam, "3a3039", rim)):
+        bands = (stone, seam, "3a3039") if heat == warm else (stone, seam, "3a3039", rim)
+        for j, tint in enumerate(bands):
             lo, hi = rings[j], rings[j + 1]
             face(tint, lo[i - 1], lo[i], hi[i], hi[i - 1])
 
