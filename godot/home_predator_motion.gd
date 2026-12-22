@@ -3,7 +3,7 @@ extends RefCounted
 ## and phase timing. Both animals stand on the plane sampled for their shadow.
 var joint := {}
 var mantis := false
-var bite_reach := .33
+var strike_reach := .33
 var step := 0.
 var span := .77
 var bearing := Vector3.BACK
@@ -249,11 +249,14 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	var normal := Vector3(-base.x.y, 1., -base.z.y).normalized()
 	var grade := Quaternion(Vector3.UP, normal)
 	rig.quaternion = grade
-	if not mantis and actor._melee_lunge and actor._strike_aim.is_finite():
+	if actor._melee_lunge and actor._strike_aim.is_finite():
 		var offset: Vector3 = actor._strike_aim - actor.position
 		var distance := Vector2(offset.x, offset.z).length()
-		bite_reach = clampf((distance - .15) / size - .9, -.16, .66)
-	var reach := bite_reach if not mantis and actor._melee_lunge else .33 * (1. - .61 * motion)
+		if mantis:
+			strike_reach = clampf((distance - .06) / size - 1.06, -.16, .62)
+		else:
+			strike_reach = clampf((distance - .15) / size - .9, -.16, .66)
+	var reach := strike_reach if actor._melee_lunge else .33 * (1. - .61 * motion)
 	var shift := reach * hit - (.15 * flinch + .1 * opening) * (1. - .61 * motion)
 	var brace := .025 * hit if not mantis else 0.
 	var sink := (.092 if mantis else .062) * stagger
@@ -266,6 +269,8 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 		stride_weight = 1. if departure > 0. else motion
 	for limb in limbs:
 		limb.place(base_pose, step / TAU, span, stride_weight, bearing, curvature, stopped, pivoting)
+	if mantis and actor._melee_lunge:
+		opening *= 1. - smoothstep(.7, .96, hit)
 	var bite := hit
 	opening = maxf(opening, cast_pose.x)
 	hit = maxf(hit, cast_pose.y)
@@ -302,7 +307,7 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 			joint["Lens" + side].rotation.y = .26 * sin(phase * 2.7 + s) + .13 * s * flinch
 			joint["Strike" + side].rotation = Vector3(
 				-.19 * opening + .125 * hit + .17 * stagger,
-				s * (.23 * opening - .46 * hit + .22 * stagger),
+				s * (.23 * opening - (.58 if actor._melee_lunge else .46) * hit + .22 * stagger),
 				s * (.11 * breath + .27 * opening)
 			)
 			joint["Hammer" + side].rotation.x = (

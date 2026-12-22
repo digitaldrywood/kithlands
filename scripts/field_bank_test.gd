@@ -10,6 +10,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for variant in ["hatchling", "hunter", "guardian"]:
+		for rate in [30, 60, 120]:
+			for side in [-1., 0., 1.]:
+				_melee_reach("reef_mantis", variant, rate, side)
+	if "--mantis-reach" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for model in ACTOR.NATIVE_FAUNA:
 		for variant in ["hatchling", "hunter", "guardian"]:
 			for rate in [30, 60, 120]:
@@ -24,7 +31,7 @@ func _run() -> void:
 			for side in [-1., 0., 1.]:
 				_newt_bite(variant, rate, side)
 				if rate >= 30:
-					_newt_reach(variant, rate, side)
+					_melee_reach("kiln_newt", variant, rate, side)
 	if "--newt-bite" in OS.get_cmdline_user_args():
 		quit(int(failed))
 		return
@@ -188,12 +195,24 @@ func _shin_gap(chin: MeshInstance3D, target: ACTOR) -> float:
 	return gap
 
 
-func _newt_reach(variant: String, rate: int, side: float) -> void:
-	var a := _predator("kiln_newt", variant)
+func _hammer_gap(a: ACTOR, target: ACTOR) -> float:
+	var gap := INF
+	for side in ["L", "R"]:
+		var hammer: MeshInstance3D = a._creature._native.joint["Hammer" + side]
+		for vertex in hammer.mesh.get_faces():
+			var delta := hammer.to_global(vertex) - target.global_position
+			delta.y -= clampf(delta.y, .12, 1.35)
+			gap = minf(gap, delta.length())
+	return gap
+
+
+func _melee_reach(model: String, variant: String, rate: int, side: float) -> void:
+	var a := _predator(model, variant)
+	var mantis := model == "reef_mantis"
 	var target := ACTOR.new()
 	root.add_child(target)
 	target.set_process(false)
-	target.spawn({"id": "receiver", "hero_id": "rook", "x": 0., "z": -1.42}, false)
+	target.spawn({"id": "receiver", "hero_id": "fenn" if mantis else "rook", "x": 0., "z": -1.42}, false)
 	target.rotation.y = 0.
 	target.phase = 0.
 	target.facing_target = true
@@ -203,17 +222,27 @@ func _newt_reach(variant: String, rate: int, side: float) -> void:
 	a.rotation.y = -PI + side * 2.90
 	a.facing_target = true
 	a.aim = target.position
-	var chin: MeshInstance3D = a._creature._native.joint.Chin
 	var gaps: Array[float] = []
-	a.melee_contact.connect(func(_edge): gaps.append(_shin_gap(chin, target)))
+	if mantis:
+		a.melee_contact.connect(func(_edge): gaps.append(_hammer_gap(a, target)))
+	else:
+		var chin: MeshInstance3D = a._creature._native.joint.Chin
+		a.melee_contact.connect(func(_edge): gaps.append(_shin_gap(chin, target)))
 	a.gesture("hit")
 	a.strike_at(target.position, target)
+	var drift := 0.
 	for tick in rate:
 		target._process(1. / rate)
 		a._process(1. / rate)
-	var label := "%s %d Hz side %.0f jaw to Rook shin (m) %s" % [variant, rate, side, gaps]
+		if mantis and side == 0.:
+			for leg in a._creature._native.limbs:
+				drift = maxf(drift, _toe(leg).distance_to(a.to_global(leg.foot * a._rest_scale)))
+	var contact := "hammer to Fenn" if mantis else "jaw to Rook shin"
+	var label := "%s %d Hz side %.0f %s (m) %s" % [variant, rate, side, contact, gaps]
+	if mantis and side == 0.:
+		label += " toe drift %.5f" % drift
 	print(label)
-	if gaps.size() != 1 or not is_finite(gaps[0]) or gaps[0] > .12:
+	if gaps.size() != 1 or not is_finite(gaps[0]) or gaps[0] > .12 or drift > .002:
 		push_error(label + " missed melee contact")
 		failed = true
 	a.free()

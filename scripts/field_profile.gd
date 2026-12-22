@@ -235,6 +235,7 @@ func _tour() -> void:
 	var guardian_stride := false
 	var guardian_contact := false
 	var newt_bite := false
+	var receiver := "rook"
 	var turning_guardian := false
 	var lunging_guardian := false
 	var local_lunge := false
@@ -356,6 +357,8 @@ func _tour() -> void:
 		turning_guardian = lunging_guardian or "guardian_turn=1" in flags
 		guardian_contact = lunging_guardian and not local_lunge and "guardian_contact=1" in flags
 		newt_bite = guardian_contact and "newt_bite=1" in flags
+		if guardian_contact and "mantis_strike=1" in flags:
+			receiver = "fenn"
 		if "wildlife=wings" in flags:
 			exhibit = "wings"
 		if "wildlife=footing" in flags:
@@ -398,11 +401,11 @@ func _tour() -> void:
 				return
 	if guardian_contact:
 		var heroes = game.landscapes.heroes
-		if not heroes.ensure("rook", Callable()):
-			while heroes.requests.has("rook"):
+		if not heroes.ensure(receiver, Callable()):
+			while heroes.requests.has(receiver):
 				await get_tree().process_frame
-			if heroes.missing.has("rook"):
-				push_error("Missing Rook for guardian contact")
+			if heroes.missing.has(receiver):
+				push_error("Missing %s for guardian contact" % receiver)
 				print("PROFILE incomplete")
 				return
 	if laps > 0:
@@ -563,8 +566,8 @@ func _tour() -> void:
 					await _guardian_stride(place, visitor, not standing_lunge, true, -1, braking, slow_pivot, pursuit)
 					if not standing_lunge:
 						await _guardian_stride(place, visitor, true, true, 0)
-				elif guardian_contact and place == "rook":
-					await _rook_contact(visitor, game.actors[snapshot.party[int(snapshot.leader)].id].position, newt_bite)
+				elif guardian_contact and place == receiver:
+					await _guardian_contact(place, visitor, game.actors[snapshot.party[int(snapshot.leader)].id].position, newt_bite)
 				else:
 					await _guardian_stride(place, visitor, turning_guardian, lunging_guardian)
 			if visitor or hollow:
@@ -2154,7 +2157,7 @@ func _wing_study(place: String, actor) -> void:
 	camera.transform = original
 
 
-func _rook_contact(group: Node3D, mark: Vector3, newt: bool) -> void:
+func _guardian_contact(place: String, group: Node3D, mark: Vector3, newt: bool) -> void:
 	var target := preload("res://field_actor.gd").new()
 	var keeper := preload("res://field_actor.gd").new()
 	for model in [target, keeper]:
@@ -2163,8 +2166,13 @@ func _rook_contact(group: Node3D, mark: Vector3, newt: bool) -> void:
 		model.set_process(false)
 		model.ring.hide()
 		model.badge.hide()
-	target.spawn({"id": "receiver", "hero_id": "rook", "x": mark.x, "z": mark.z}, false)
-	if newt:
+	target.spawn({"id": "receiver", "hero_id": place, "x": mark.x, "z": mark.z}, false)
+	if place == "fenn":
+		keeper.spawn({
+			"id": "reef_mantis", "kind": "slime", "model": "reef_mantis", "variant": "hatchling",
+			"x": mark.x, "z": mark.z + 1.42
+		}, true)
+	elif newt:
 		keeper.spawn({
 			"id": "bellows_newt", "kind": "slime", "model": "kiln_newt", "variant": "hunter",
 			"x": mark.x, "z": mark.z + 1.42
@@ -2182,7 +2190,7 @@ func _rook_contact(group: Node3D, mark: Vector3, newt: bool) -> void:
 	target.aim = keeper.position
 	for tick in 30:
 		target._process(1. / 60.)
-	await _guardian_stride("rook", group, true, true, -1, false, false, false, target)
+	await _guardian_stride(place, group, true, true, -1, false, false, false, target)
 
 
 func _guardian_stride(
@@ -2213,16 +2221,22 @@ func _guardian_stride(
 		center = actor.position.lerp(target.position, .4) + Vector3.UP * 1.07
 		camera.position = center + Vector3(4.7, 1.42, -1.06)
 		var newt: bool = actor.kind == "kiln_newt"
-		if newt:
+		var mantis: bool = actor.kind == "reef_mantis"
+		if newt or mantis:
 			center.y -= .36
 			camera.position = center + Vector3(3.65, .6, -.48)
 		actor.melee_contact.connect(func(_edge):
-			var edge: MeshInstance3D = actor._creature._native.joint.Chin if newt else actor._creature._guardian._joints.ClawL
+			var edges: Array[MeshInstance3D] = []
+			if mantis:
+				edges.assign([actor._creature._native.joint.HammerL, actor._creature._native.joint.HammerR])
+			else:
+				edges.append(actor._creature._native.joint.Chin if newt else actor._creature._guardian._joints.ClawL)
 			var gap := INF
-			for vertex in edge.mesh.get_faces():
-				var delta: Vector3 = edge.to_global(vertex) - target.global_position
-				delta.y -= clampf(delta.y, .12 if newt else .55, 1.35)
-				gap = minf(gap, delta.length())
+			for edge in edges:
+				for vertex in edge.mesh.get_faces():
+					var delta: Vector3 = edge.to_global(vertex) - target.global_position
+					delta.y -= clampf(delta.y, .12 if newt or mantis else .55, 1.35)
+					gap = minf(gap, delta.length())
 			impact.gap = gap
 			target.recoil = 1.
 		)
@@ -2304,8 +2318,8 @@ func _guardian_stride(
 				sample.contact_gap_m = impact.gap
 		_capture_motion(key, sample)
 		await _wait_for_capture(key)
-	if target and (not impact.has("frame") or impact.gap > .18):
-		push_error("%s missed Rook during the contact study" % actor.kind)
+	if target and (not impact.has("frame") or impact.gap > (.12 if actor.kind == "reef_mantis" else .18)):
+		push_error("%s missed %s during the contact study" % [actor.kind, place])
 		_failed = true
 	camera.transform = original
 

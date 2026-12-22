@@ -22,10 +22,11 @@ const slowPivot = process.env.FIELD_PREDATOR_PIVOT === "1";
 const standingLunge =
   pursuit || slowPivot || braking || process.env.FIELD_STANDING_LUNGE === "1";
 const newtBite = process.env.FIELD_GUARDIAN_LUNGE === "newt";
+const mantisStrike = process.env.FIELD_GUARDIAN_LUNGE === "mantis";
 const guardianContact =
   !localLunge &&
   !standingLunge &&
-  (newtBite || process.env.FIELD_GUARDIAN_LUNGE === "contact");
+  (mantisStrike || newtBite || process.env.FIELD_GUARDIAN_LUNGE === "contact");
 const guardianLunge =
   guardianContact ||
   standingLunge ||
@@ -765,6 +766,7 @@ async function capture(dir) {
         (guardianTurn ? "&guardian_turn=1" : "") +
         (guardianLunge ? "&guardian_lunge=1" : "") +
         (guardianContact ? "&guardian_contact=1" : "") +
+        (guardianContact && mantisStrike ? "&mantis_strike=1" : "") +
         (guardianContact && newtBite ? "&newt_bite=1" : "") +
         (pursuit ? "&predator_chase=1" : "") +
         (slowPivot ? "&predator_pivot=1" : "") +
@@ -981,6 +983,7 @@ async function capture(dir) {
                       ? 40
                       : 0) +
                   (guardianLunge && !localLunge && !standingLunge ? 14 : 0) +
+                  (guardianContact && mantisStrike ? 14 : 0) +
                   (pivot ? 14 : 0) +
                   (lensPass ? lensViews.length : 0) +
                   (schoolShadows ? 2 : 0) +
