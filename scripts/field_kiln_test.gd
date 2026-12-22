@@ -12,6 +12,11 @@ func _check(ok: bool, label: String) -> void:
 
 
 class Landing extends Node3D:
+	var lamps: Array[Vector3] = []
+
+	func lamp(x: float, z: float, _color: Color, _energy: float, height: float) -> void:
+		lamps.append(Vector3(x, height, z))
+
 	func distance_to_floor(point: Vector2, rooms: Array) -> float:
 		var gap := INF
 		for room in rooms:
@@ -31,7 +36,12 @@ func _north_landing() -> void:
 		court.fire = preload("res://wild_carving.gd").new("embers")
 		var stone_state := court.rng.state
 		var heat_state: int = court.fire.rng.state
+		region.lamps.clear()
 		court._north_landing(region, Vector2.ZERO, rooms, 23.)
+		_check(region.lamps.size() == (1 if blocked else 2), "Light without a supported lantern")
+		for lamp in region.lamps:
+			_check(Vector3(absf(lamp.x), lamp.y, lamp.z).is_equal_approx(Vector3(3.21, 1.29, -14.88)), "Light outside lantern")
+			_check(not blocked or lamp.x < 0., "Light on closed shoulder")
 		_check(court.rng.state == stone_state and court.fire.rng.state == heat_state, "Lamp changed paving seed")
 		for mesh in [court, court.fire]:
 			var sides := {}

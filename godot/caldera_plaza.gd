@@ -395,6 +395,7 @@ func _north_landing(region: Node3D, place: Vector2, rooms: Array, length: float)
 		var world := place + Vector2(stem.x, stem.z)
 		if region.distance_to_floor(world, rooms) >= .67:
 			_lantern(stem, true)
+			region.lamp(world.x, world.y, Color("ff913e"), 2.4, 1.29)
 	rng.state = stone_state
 	fire.rng.state = heat_state
 
