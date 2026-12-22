@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · Guardian combat objectives
+
+Build 8497d37f tells players which guardian to defeat in each of the nine campaigns. The old text suggested that pulling Glassback away from a crate or leading the Tollman off its nest would earn credit. All nine trial alternatives retain their original puzzle, reward and progression rules. Inspected [the combat choices](proofs/expedition-accord-N6swSoRA/choices.webp) and [the trial choices](proofs/expedition-accord-N6swSoRA/trials.webp). In headless Chrome, `node client/e2e/expedition-council.mjs 23138 rook --approach --watch --compact-plan` confirmed combat and its amber reward. The Fenn run without `--watch` confirmed the peaceful path and one fewer contract wave. `go test ./cmd/mill_preview -run '^Test(Guardian.*|StoryFightPrompts|EarlyStoryPatrol)$' -count=1`, `make validate-data balance-sim`, preview pack comparisons, local Mac signature and 206 content comparisons passed. Fenn Song and Rook Oath passed first quest reloads on the Mac app in headless mode.
+
+## December 22 · From a turn into pursuit
+
+In 64130e18, the kiln newt and reef mantis alternate supports through faster pivots. The first short step starts from the existing foothold. `godot --headless --path godot --script "$PWD/scripts/field_bank_test.gd"` exercised both lunge turn limits for a third of a second followed by forward motion at 1.65 body units per second. Across 36 cases in three sizes, two directions and 30, 60 and 120 Hz, maximum planted drift fell from 54.1 cm to 0.001 mm in the pivot and 26.5 cm to 0.646 mm during pursuit. At least half the feet stayed down. These are scripted level-ground tests. Uneven terrain and other chase speeds remain open.
+
+Inspected [reef mantis](proofs/expedition-pursuit-B3o9lat2/fenn.webp) and [kiln newt](proofs/expedition-pursuit-B3o9lat2/rook.webp) before and after, with the old sequence on top. `FIELD_PREDATOR_CHASE=1 FIELD_GLASS=1 FIELD_DOORWAYS=1 node client/e2e/expedition-benchmark.mjs PORT` captured matching phase and yaw for all 40 poses in both headless Chrome runs. Godot contact and rupture checks, five HUD and terrain tests, Prettier and the client build passed. The earlier full `make test` run through 78d08db4 passed separately.
+
 ## December 22 · Planted feet in slow turns
 
 Build 88023ff3 lets the reef mantis and kiln newt plant alternating groups of feet and lift them to catch up as the animal turns in place. Before the change a three-second turn at 0.35 radians per second dragged the hunter-size mantis toes 65.9 cm and newt toes 78.1 cm at 60 Hz. The expanded test repeats the turn, reverses at 0.72 radians per second and comes to rest. Across 36 species, size, direction and frame rate combinations at 30, 60 and 120 Hz, at least half the feet stayed down and the largest measured drift during support was 0.404 mm. The test covers level ground. Faster combat spins and transitions into a run still need review.
