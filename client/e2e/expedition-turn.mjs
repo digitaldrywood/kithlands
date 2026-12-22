@@ -3061,9 +3061,10 @@ for (const [hero, skill] of subjects) {
     };
     if (process.argv.includes("--gait")) {
       if (!process.argv.includes("--hud")) await page.keyboard.press("h");
-      await page.keyboard.press("z");
+      const playing = process.argv.includes("--play-view");
+      if (!playing) await page.keyboard.press("z");
       await page.waitForTimeout(1000);
-      const rear = process.argv.includes("--rear-view");
+      const rear = playing || process.argv.includes("--rear-view");
       if (process.argv.includes("--front-view")) {
         assert(!rear);
         await page.mouse.move(940, 356);
@@ -3084,7 +3085,7 @@ for (const [hero, skill] of subjects) {
         console.log(hero, label, marks.join(" "));
       };
       const origin = await position();
-      const arc = [95, 210, 350, 490, 650, 800, 1050];
+      const arc = [45, 140, 245, 350, 490, 650, 800, 1050];
       await page.keyboard.press("Space");
       await capture("standing", arc);
       assert.deepEqual(await position(), origin);
