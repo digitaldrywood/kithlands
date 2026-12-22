@@ -1,12 +1,46 @@
 """Checks for the optional, lossless export step."""
 
 import random
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import expedition_scenes as scenes
+
+
+class NodeIdTest(unittest.TestCase):
+    def scene(self, ids, tail=scenes.SCENE_ENDS[0]):
+        return (
+            scenes.SCENE_HEADER
+            + b"mesh"
+            + scenes.field("node_count", 3, 2)
+            + scenes.field("nodes", 32, 2)
+            + struct.pack("<II", 20, 21)
+            + scenes.field("node_ids", 32, len(ids))
+            + struct.pack(f"<{len(ids)}I", *ids)
+            + tail
+        )
+
+    def test_only_ids_change(self):
+        for tail in scenes.SCENE_ENDS:
+            expected = self.scene([1, 2], tail)
+            for ids in ([543, 891], [21, 20], [1, 2]):
+                self.assertEqual(scenes.stable_node_ids(self.scene(ids, tail)), expected)
+
+    def test_skip_unknown_or_referenced_scenes(self):
+        body = self.scene([24, 37])
+        for other in (
+            self.scene([42]),
+            body[:-4],
+            body.replace(b"node_ids", b"old_keys"),
+            body.replace(b"mesh", scenes.field("node_count", 3, 1)),
+            body.replace(scenes.field("id_paths", 30, 0), scenes.field("id_paths", 30, 1)),
+            body.replace(scenes.SCENE_HEADER, struct.pack("<5I", 0, 0, 4, 8, 6)),
+            body.replace(scenes.field("nodes", 32, 2), scenes.field("nodes", 32, 99)),
+        ):
+            self.assertEqual(scenes.stable_node_ids(other), other)
 
 
 @unittest.skipIf(scenes.zstd is None, "Python 3.14 required for compression")

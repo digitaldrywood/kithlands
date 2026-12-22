@@ -24,10 +24,11 @@ Python 3.14 enables an optional export step. In the disposable staging
 directory, `scripts/expedition_scenes.py` reads [Godot's compressed file
 format](https://github.com/godotengine/godot/blob/4.7-stable/core/io/file_access_compressed.cpp#L112-L151)
 and uses [compression.zstd](https://docs.python.org/3/library/compression.zstd.html)
-to rebuild 4 KiB scene blocks as 256 KiB blocks. It replaces a scene only
-when smaller and byte-identical after decompression. Use a fresh FIELD_PORT
-and FIELD_COMPACT=0 for an unmodified reference import. Older Python
-versions use Godot's original blocks. [Measurements and retry proof](proofs/expedition-tiles-R9uk2EvM/README.md).
+to rebuild 4 KiB scene blocks as 256 KiB blocks. It keeps a smaller scene only after checking that decoding restores the input to the compressor exactly. Use a fresh FIELD_PORT and FIELD_COMPACT=0 for an unmodified reference import. Older Python versions use Godot's original blocks. [Measurements and retry proof](proofs/expedition-tiles-R9uk2EvM/README.md).
+
+Godot creates new node IDs each time it imports a model. A single changed byte gives a pack a new download URL. Before compression, the compact web exporter assigns IDs in scene order to standalone field, hero and mount scenes. It checks the Godot 4.7 header, node count and array lengths, and requires empty connections, node paths, ID paths and editable instances. Unrecognized layouts keep their original IDs. This step leaves the source models, native app and save data alone.
+
+To check cache reuse, build the same revision into two fresh ports and run `node client/e2e/expedition-pack-retry.mjs FIRST_PORT SECOND_PORT`. This compares both manifests and all referenced ZIPs byte for byte. Chrome then receives a damaged field pack on a private server, retries, saves and reloads after the server switches to the second export. The field request count should stay at two. The initial engine and core package are separate from these ZIPs.
 
 The landscape exporter builds separate scenes after the initial import pass. With compact mode enabled, Godot stages those archives under `mesh_cache/raw`. The launcher runs `scripts/expedition_homelands.py` to apply the same block conversion, check the decoded bytes and publish only the smaller representation under its new digest. Python installations without Zstandard copy the originals. The score always passes through unchanged. [Download sizes and launch measurements](proofs/expedition-launch-KSgsfR59/README.md).
 

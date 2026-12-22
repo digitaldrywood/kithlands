@@ -56,10 +56,7 @@ def bundle(game: Path, names: list[str]) -> bytes:
     return data.getvalue()
 
 
-def export(root: Path, origins: Path) -> None:
-    game = root / "game"
-    output = root / "web" / "packs"
-    manifest = {}
+def pack_sources(origins: Path) -> dict[str, list[str]]:
     # The first hero, also used by the Vale townsfolk, always ships in core.
     stories = json.loads(origins.read_text())["stories"]
     packs = {story["id"]: [f"assets/{story['id']}.glb"] for story in stories[1:]}
@@ -68,6 +65,14 @@ def export(root: Path, origins: Path) -> None:
         model = "mount_" + offer["model"]
         packs[model] = [f"assets/{model}.glb"]
     packs["region"] = FIELD
+    return packs
+
+
+def export(root: Path, origins: Path) -> None:
+    game = root / "game"
+    output = root / "web" / "packs"
+    manifest = {}
+    packs = pack_sources(origins)
     for name, names in packs.items():
         body = bundle(game, names)
         digest = sha256(body).hexdigest()

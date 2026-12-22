@@ -48,11 +48,58 @@ def encode(body: bytes) -> bytes:
     return header + sizes + b"".join(chunks) + MAGIC
 
 
-def compact(path: Path) -> int:
+def field(name: str, kind: int, value: int) -> bytes:
+    key = name.encode() + b"\0"
+    return struct.pack("<II", 5, len(key)) + key + struct.pack("<II", kind, value)
+
+
+SCENE_HEADER = struct.pack("<5I", 0, 0, 4, 7, 6)
+EMPTY_REFERENCES = (
+    field("conn_count", 3, 0)
+    + field("conns", 32, 0)
+    + field("node_paths", 30, 0)
+    + field("id_paths", 30, 0)
+    + field("editable_instances", 30, 0)
+    + field("version", 3, 3)
+)
+SCENE_ENDS = tuple(EMPTY_REFERENCES + struct.pack("<II", index, 1) + b"RSRC" for index in (8, 124))
+
+
+def stable_node_ids(body: bytes) -> bytes:
+    if not body.startswith(SCENE_HEADER) or not body.endswith(SCENE_ENDS):
+        return body
+    marker = field("node_count", 3, 0)[:-4]
+    if body.count(marker) != 1:
+        return body
+    start = body.index(marker) + len(marker)
+    if start + 4 > len(body):
+        return body
+    (count,) = struct.unpack_from("<I", body, start)
+    if not 0 < count <= 65535:
+        return body
+    start += 4
+    nodes = field("nodes", 32, 0)[:-4]
+    if not body.startswith(nodes, start) or start + len(nodes) + 4 > len(body):
+        return body
+    (length,) = struct.unpack_from("<I", body, start + len(nodes))
+    ids = start + len(nodes) + 4 + 4 * length
+    header = field("node_ids", 32, count)
+    if not body.startswith(header, ids):
+        return body
+    ids += len(header)
+    end = len(body) - len(SCENE_ENDS[0])
+    if end != ids + 4 * count:
+        return body
+    return body[:ids] + struct.pack(f"<{count}I", *range(1, count + 1)) + body[end:]
+
+
+def compact(path: Path, streamed: bool = False) -> int:
     data = path.read_bytes()
     if len(data) < 32768 or HEADER.unpack_from(data)[:3] != (MAGIC, ZSTD, 4096):
         return 0
     original = decode(data)
+    if streamed:
+        original = stable_node_ids(original)
     candidate = encode(original)
     if len(candidate) >= len(data):
         return 0
@@ -64,7 +111,7 @@ def compact(path: Path) -> int:
     return len(data) - len(candidate)
 
 
-def main(game: Path) -> None:
+def main(game: Path, origins: Path | None = None) -> None:
     if game.name != "game" or not game.parent.name.startswith("expedition-"):
         raise SystemExit("Expected a disposable expedition export directory")
     if zstd is None:
@@ -76,13 +123,21 @@ def main(game: Path) -> None:
         *sorted(imports.glob("*.glb-*.scn")),
         *sorted((game / "homelands").glob("*.scn")),
     ]
+    streamed = set()
+    if origins:
+        from expedition_heroes import pack_sources
+
+        streamed = {
+            Path(name).name for group in pack_sources(origins).values() for name in group
+        }
     savings = []
     for path in paths:
         if path.name.startswith("region_ground.glb-"):
             continue  # Replaced by the tiled valley on every platform.
-        savings.append(compact(path))
+        source = path.name.split("-", 1)[0] if path.parent == imports else path.name
+        savings.append(compact(path, source in streamed))
     print(f"Repacked {sum(bool(n) for n in savings)} scenes, {sum(savings):,} bytes saved in staging")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]) if len(sys.argv) > 2 else None)

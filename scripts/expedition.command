@@ -116,7 +116,11 @@ fi
 # Only touch the staged imports. The archive hashes below must cover the
 # final scene bytes, including any streamed character models.
 if [[ "$mode" != mac && "${FIELD_COMPACT:-1}" == 1 ]]; then
-  python3 scripts/expedition_scenes.py "$out/game"
+  scene_args=("$out/game")
+  if [[ "$mode" != app && "${FIELD_PACKS:-1}" == 1 ]]; then
+    scene_args+=(shared/field_origins.json)
+  fi
+  python3 scripts/expedition_scenes.py "${scene_args[@]}"
 fi
 if [[ "$mode" == app ]]; then
   bash scripts/expedition_app.sh "$out" "$destination"

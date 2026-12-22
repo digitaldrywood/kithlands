@@ -23,6 +23,27 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const slot = Number(process.argv[2]);
 assert(Number.isInteger(slot) && slot > 1023 && slot < 65536);
 const build = join(root, "client/tmp/expedition-" + slot);
+const nextSlot = process.argv[3] && Number(process.argv[3]);
+let nextWeb;
+if (nextSlot !== undefined) {
+  assert(Number.isInteger(nextSlot) && nextSlot > 1023 && nextSlot <= 65535);
+  assert.notEqual(slot, nextSlot);
+  const next = join(root, "client/tmp/expedition-" + nextSlot);
+  nextWeb = join(next, "web");
+  for (const index of ["hero_index.json", "world_index.json"]) {
+    const manifest = readFileSync(join(build, "game", index));
+    assert(manifest.equals(readFileSync(join(next, "game", index))), index);
+    for (const [id, { hash }] of Object.entries(JSON.parse(manifest))) {
+      const asset = join("packs", hash + ".zip");
+      assert(
+        readFileSync(join(build, "web", asset)).equals(
+          readFileSync(join(nextWeb, asset)),
+        ),
+        id,
+      );
+    }
+  }
+}
 const { region } = JSON.parse(
   readFileSync(join(build, "game/hero_index.json"), "utf8"),
 );
@@ -150,6 +171,10 @@ try {
   );
   await page.keyboard.press("F8");
   await saved;
+  if (nextWeb) {
+    cpSync(nextWeb, web, { recursive: true, mode: constants.COPYFILE_FICLONE });
+    console.log("Switched to independently exported build", nextSlot);
+  }
   await page.reload();
   await ready();
   await play();
