@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Keeping downloaded models across updates
+
+Two exports before 4e27745e changed the URLs of 18 packs containing 24,291,489 bytes of unchanged assets. I decoded all 43 scenes in the shared field, eight heroes and nine mounts. The differences were confined to 877 generated node IDs in 42 scenes. After the [export change](EXPEDITION_WORLD_PACKS.md), builds 22915 and 22916 produced identical copies of all 30 ZIPs. The shared field now weighs 12,680,508 bytes. A player downloads each changed pack once and can reuse it on subsequent builds while it remains cached. This does not reduce first launch by 24 MB. The core PCK still differs between exports.
+
+[Chrome rejected the damaged download, retried and resumed Alden on a second build](proofs/expedition-cache-4nzWhOrd/reload.webp). `node client/e2e/expedition-pack-retry.mjs 22915 22916` recorded one creation and two field responses including the corrupt one. No third field download occurred. Headless world_pack_test.gd verified 84 field entries, 17 hero and mount scenes, 11 landscape archives, 460 models and two guardian rigs. field_scene_test.gd loaded 46 scenes with 1,626 surfaces from the exported core and packs. The six Python tests, eight client checks and client build passed.
+
 ## December 21 · The raided nest
 
 In 2b862644 Kest finds [an empty nest in the bracken](proofs/expedition-bracken-Dq7ZY0mC/track.webp) with barred flight feathers, a twig lining and five boot impressions. The two crops show the same place in the rain with the HUD hidden. [Right-clicking the nest](proofs/expedition-bracken-Dq7ZY0mC/inspect.webp) from within reach opens The High Pines. Accepting reveals the Trail Wolf objective. At maximum zoom with the HUD hidden, Kest can obscure the clue from some angles.
