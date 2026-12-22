@@ -202,6 +202,8 @@ void vertex(){
 	if(kelp){
 		// A shared wave moves through each bed, with the tips lagging
 		// the anchored bases. Displace in world space across rotated tufts.
+		cutting.xy=VERTEX.xz;
+		cutting.z=NORMAL.x*NORMAL.x/max(.001,dot(NORMAL.xz,NORMAL.xz));
 		float bend=smoothstep(.04,2.6,VERTEX.y);
 		float phase=dot(position.xz,vec2(.56,.27))-TIME*1.13+VERTEX.y*.71;
 		vec3 flow=vec3(.21*sin(phase),-.018,.086*cos(phase*.79))*bend;
@@ -607,9 +609,20 @@ void fragment(){
 			// Lift backlit young growth and leave the soil contact dark.
 			float tips=smoothstep(.025,.4,position.y);
 			ALBEDO*=mix(vec3(.75,.77,.71),vec3(1.04,1.,.84),tips);
-			EMISSION+=ALBEDO*(.065+.117*tips);
 			ROUGHNESS=.81-.14*tips-.36*sheen;
 			SPECULAR=.22;
+			if(kelp && submerged){
+				vec4 face=texture(swell,cutting.wx*vec2(.38,1.24));
+				vec4 flank=texture(swell,cutting.wy*vec2(.38,1.24));
+				vec4 fibres=mix(face,flank,cutting.z)-.5;
+				vec3 folds=vec3((face.g-.5)*(1.-cutting.z),.32*fibres.r,(flank.g-.5)*cutting.z);
+				vec3 relief=mat3(VIEW_MATRIX)*(mat3(MODEL_MATRIX)*folds)/max(.001,length(MODEL_MATRIX[0].xyz));
+				NORMAL=normalize(NORMAL+.62*(relief-NORMAL*dot(relief,NORMAL)));
+				ALBEDO*=1.+.57*fibres.b+.16*fibres.a;
+				ROUGHNESS=clamp(ROUGHNESS-.12-.28*fibres.b,.32,.86);
+				SPECULAR=.31;
+			}
+			EMISSION+=ALBEDO*(.065+.117*tips);
 		}
 	} else if(!lava && !pool && habitat!=5 && (ground || habitat>0)){
 		// Submerged sand has its own bed and shell relief below. Stacking
