@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Every frame along the coast
+
+Chrome recorded 145 frames each around the Glasshouse coral, Ashfall basalt and caldera vent on 1b13a1e0. The route verifier checked 52 views and 435 camera samples. I inspected the HUD pairs, three contact sheets and [frames 0, 71 and 144 from each turn](proofs/expedition-recording-IFvtLmIp/turns.webp). The local viewer played all three sequences and paused at frame 71. The 14.5-second video plays at 30 fps. Capture overhead makes it unsuitable for measuring gameplay speed. The matching Metal run remains open.
+
 ## December 22 · Reef and grip on Apple silicon
 
 Built the local application at 8b5b4946 with `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23336 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. The 155 MiB bundle includes the same reef and grip changes as the 39b96cb0 browser preview. `codesign --verify --deep --strict client/tmp/expedition-23336/Kithlands.app` passed. All 206 packaged JSON files matched shared data byte for byte. I ran `Contents/MacOS/Kithlands --headless --origin=HERO --class=PATH` for each of the 38 roster combinations. All passed creation, arrival, first quest and save reload. The local signature and headless checks do not establish Metal visual quality.

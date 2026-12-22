@@ -1,5 +1,7 @@
 # Play the December 22 expedition
 
+[Watch the three camera turns](../client/tmp/expedition-benchmark-OMVJvv/review.mp4) or [step through each frame](../client/tmp/field-comparison-6wf8b6x9/index.html) on the capture Mac. The [nine comparison frames](proofs/expedition-recording-IFvtLmIp/turns.webp) are available in the repository.
+
 [Play the browser preview](http://127.0.0.1:22114/) on build 39b96cb0. Watch the [weapon hand during a strike](proofs/expedition-grip-FwwYsxHN/hilt.webp). Right-click the fallen enemy to loot it, even on a wing or snout outside the sparkles. In Glasshouse Hollow, look for [the coral by the dispensary](proofs/expedition-fans-KUlRaKsY/atoll.webp). If you already have the preview open, save with F8 and refresh to load the update.
 
 Look for the [shell road meeting the spiral](proofs/expedition-landings-PnFgj1zC/spiral.webp) and [lamps on the north bridge](proofs/expedition-landings-PnFgj1zC/crossing.webp). Try /wave while stationary, or press ? and open [Gestures](proofs/expedition-gestures-tp9dyyx2/tablet.webp). In Glasshouse Hollow, watch the [courier’s tail](proofs/expedition-swimmers-vHaHwJJV/courier.webp) and the [reef mantis strike](proofs/expedition-hammer-TjAgCC4B/reach.webp).
