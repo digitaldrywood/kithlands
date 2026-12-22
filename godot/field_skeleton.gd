@@ -897,11 +897,13 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 				p.y = .114
 			elif side * old.x < .027:
 				p.y = maxf(p.y, .114 + minf(.046, .027 - side * old.x))
-			p.x = side * maxf(.027, side * old.x)
+			p.x = old.x if _pivot_landing else side * maxf(.027, side * old.x)
 			p.z = old.z
 		else:
 			var swing_arc := smoothstep(.0, .89, pivot_phase)
-			p.x = side * maxf(.034, side * lerpf(old.x, p.x, swing_arc))
+			p.x = lerpf(old.x, p.x, swing_arc)
+			if not _pivot_landing:
+				p.x = side * maxf(.034, side * p.x)
 			p.z = lerpf(old.z, p.z, swing_arc)
 			p.y = maxf(p.y, .114 + .112 * shuffle)
 			var remaining := angle_difference(leg.heading, _old_facing)

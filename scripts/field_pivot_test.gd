@@ -200,6 +200,7 @@ func _redirect(row: Dictionary, hz: int) -> void:
 	var skeleton: Skeleton3D = hero.bones
 	var prior := {}
 	var slip := 0.
+	var knee_gap := INF
 	var leap := 0.
 	var kick := 0.
 	var contacts := 0
@@ -224,6 +225,10 @@ func _redirect(row: Dictionary, hz: int) -> void:
 			hero.update(sample, false, 0., aim)
 			hero.badge.hide()
 		hero._process(dt)
+		if skeleton._pivot_landing and skeleton._legs.size() == 2:
+			var left := skeleton.get_bone_global_pose(skeleton._legs[0].shin).origin
+			var right := skeleton.get_bone_global_pose(skeleton._legs[1].shin).origin
+			knee_gap = minf(knee_gap, right.x - left.x)
 		for leg in skeleton._legs:
 			var ankle: Vector3 = skeleton.to_global(skeleton.get_bone_global_pose(leg.foot).origin)
 			var low := ankle.y <= .121 * hero.rig.scale.y
@@ -251,6 +256,7 @@ func _redirect(row: Dictionary, hz: int) -> void:
 	if not skeleton._legs.is_empty():
 		check(contacts > hz, id + " lost ground contact")
 		check(slip < .012, id + " sliding restart")
+		check(is_finite(knee_gap) and knee_gap > .10, id + " missed pivot or crossed knees")
 		check(leap < (.39 if hz == 30 else .24), id + " skipped swing")
 		check(kick < (.39 if hz == 30 else .24), id + " abrupt ankle reversal")
 		print(
