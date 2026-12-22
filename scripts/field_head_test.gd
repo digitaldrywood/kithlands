@@ -183,13 +183,23 @@ func _inspect(room: Control, card: Dictionary, piece: Dictionary) -> void:
 	portraits.remember(member, null, a.attire.relics.harness.helmet)
 	var key: String = portraits.current[room.who]
 	_check(key != original, label + " portrait retained the cosmetic hat")
-	var rig := Node3D.new()
-	var cowl := Node3D.new()
-	cowl.name = "Cowl"
-	rig.add_child(cowl)
-	portraits._dress(rig, a.kind, member.headwear, key)
-	var fitted := cowl.get_child(0) as MeshInstance3D
-	_check(cowl.get_child_count() == 1 and fitted.mesh == hat.mesh, label + " portrait mesh mismatch")
+	var rig: Node3D = load("res://assets/%s.glb" % a.kind).instantiate()
+	var camera := Camera3D.new()
+	root.add_child(rig)
+	root.add_child(camera)
+	var fitted := portraits._dress(rig, a.kind, member.headwear, key)
+	_check(fitted.mesh == hat.mesh, label + " portrait mesh mismatch")
+	portraits._frame(camera, rig, room.who, fitted)
+	var radius := 0.
+	var top := 0.
+	for point in fitted.global_transform * fitted.mesh.get_faces():
+		var delta: Vector3 = (point - camera.position) / camera.size
+		radius = maxf(radius, Vector2(delta.x, delta.y).length())
+		if absf(delta.x) <= .16:
+			top = maxf(top, delta.y)
+	print(label, " portrait radius ", radius, " top ", top)
+	_check(radius < .465 and top < .42, label + " portrait clipped")
+	camera.free()
 	_check(fitted.transform == hat.transform and fitted.material_override == hat.material_override, label + " portrait fit mismatch")
 	portraits.remember(member)
 	_check(portraits.current[room.who] == original, label + " cosmetic portrait not restored")

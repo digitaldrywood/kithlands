@@ -76,16 +76,39 @@ func remember(member: Dictionary, button: Button = null, helmet: MeshInstance3D 
 	set_process(true)
 
 
-func _dress(rig: Node3D, kind: String, style: String, key: String) -> void:
+func _dress(rig: Node3D, kind: String, style: String, key: String) -> MeshInstance3D:
 	if not _helmets.has(key):
 		preload("res://headwear.gd").new().wear(rig, kind, style)
-		return
+		return null
 	var snapshot: Dictionary = _helmets[key]
 	var fitted := MeshInstance3D.new()
 	fitted.mesh = snapshot.mesh
 	fitted.transform = snapshot.transform
 	fitted.material_override = snapshot.paint
 	rig.find_child("Cowl", true, false).add_child(fitted)
+	return fitted
+
+
+func _frame(camera: Camera3D, rig: Node3D, hero: String, helmet: MeshInstance3D) -> void:
+	var info: Array = HEADS[hero]
+	rig.rotation.y = -.31 if hero != "kest" else -.55
+	camera.position = Vector3(0, info[0] * rig.scale.y, 4)
+	camera.size = info[1] * maxf(rig.scale.x, rig.scale.y) * 1.13
+	if not helmet:
+		return
+	var vertices := PackedVector3Array()
+	for i in helmet.mesh.get_surface_count():
+		vertices.append_array(helmet.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+	vertices = helmet.global_transform * vertices
+	var top := camera.position.y
+	for point in vertices:
+		top = maxf(top, point.y)
+	camera.position.y += clampf(top - camera.position.y - camera.size * .395, 0., camera.size * .105)
+	var center := camera.position.y
+	var span := maxf(camera.size, (top - center) / .405)
+	for point in vertices:
+		span = maxf(span, Vector2(point.x, point.y - center).length() / .45)
+	camera.size = span
 
 
 func _process(_delta: float) -> void:
@@ -129,11 +152,9 @@ func _process(_delta: float) -> void:
 	var rig: Node3D = load("res://assets/%s.glb" % kind).instantiate()
 	stage.add_child(rig)
 	preload("res://lineage_style.gd").new().sculpt(rig, kind, parts[1])
-	_dress(rig, kind, parts[2], key)
+	var helmet := _dress(rig, kind, parts[2], key)
 	_helmets.erase(key)
-	rig.rotation.y = -.31 if hero != "kest" else -.55
-	camera.position = Vector3(0, info[0] * rig.scale.y, 4)
-	camera.size = info[1] * maxf(rig.scale.x, rig.scale.y) * 1.13
+	_frame(camera, rig, hero, helmet)
 	var frame := SubViewport.new()
 	frame.size = Vector2i(144, 144)
 	frame.transparent_bg = true
