@@ -641,13 +641,13 @@ Improve:
 - [ ] Skin, scales, bark, fur and other organic materials · [Surface lighting in Chrome](proofs/expedition-hide-suDwczOX/README.md). [Shell growth bands and newt scales](proofs/expedition-tracks-uNxoUIJ6/README.md) checked in both renderers. Other families still need review.
 - [ ] Anatomically appropriate joints · [Landing from the saddle](EXPEDITION_PROGRESS.md#december-21--landing-from-the-saddle) · [Independent mount foot placement](EXPEDITION_PROGRESS.md#december-15--riding-across-sailcloth-quay) verified at a ferry and on a stepped test surface.
 - [ ] Character silhouettes · [Shoulder lighting on all 38 outfits](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [38 starting outfits and 10 hybrid fits](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) checked in Chrome and native Godot. [Aurik and the Walking Kiln](proofs/expedition-quarry-art-FmjAJqPR/browser.webp) now have distinct silhouettes. The full enemy review remains open.
-- [ ] Race-specific anatomy · [Throat and collar fitting](proofs/expedition-mantle-4eVFQWgr/README.md) reviewed across nine founders and 27 outfits.
+- [x] Race-specific anatomy · [Front and side views of all nine founders in 27 outfits](proofs/expedition-mantle-4eVFQWgr/outfits.jpg) show Kest’s beak, Sol’s tusks and Oren’s branching crown above the fitted collars. [The palm study](proofs/expedition-joint-lM2T5hBO/palms.webp) shows webbing between Fenn’s fingers. [All five of Fenn’s starting outfits](proofs/expedition-sunrise-ZcLCBZSr/creator.webp) leave the tail and fluke exposed.
 - [ ] Skeletal rigging · [Founder skeletons](EXPEDITION_PROGRESS.md#december-22--founder-skeletons) verified across 38 builds. Enemy joint checks in 34c757de cover 238 attachments on 18 forms across ten families. Run `godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" --quit-after 600 -- --rigs`. These are rigid mesh pivots. Full skin deformation and visual review remain open.
 - [ ] Skin weighting · [Flexible boot cuffs on the eight walking rigs](EXPEDITION_PROGRESS.md#december-17--knee-bends) checked with both robe cuts. [Fitted leg armor](EXPEDITION_PROGRESS.md#december-17--fitted-leg-armor) checked at two angles on Alden with motion tests across 38 outfits.
 - [ ] Clothing deformation · [Stitching the leaves](EXPEDITION_PROGRESS.md#december-20--stitching-the-leaves-into-the-robe) · [Following the heel](EXPEDITION_PROGRESS.md#december-20--following-the-heel-through-a-stride) · [Nine mantle fits, turns and sprint recovery](proofs/expedition-drape-pZ6PBEwn/README.md)
 - [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
 - [x] Equipment attachment
-- [ ] Character customization · [Rook and Fenn crest shapes](EXPEDITION_PROGRESS.md#december-19--volcanic-and-aquatic-crests) verified through save and reload. · [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) verified on desktop and emulated touch.
+- [x] Character customization · Reviewed [three face contours across nine races](proofs/expedition-contour-HtGu7aEY/README.md) and [reset and undo on a phone layout](proofs/expedition-portraits-Bu5COM1Y/appearance.webp). [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) preserve the chosen appearance. [Rook’s high crown and Fenn’s swept fins](EXPEDITION_PROGRESS.md#december-19--volcanic-and-aquatic-crests) survived save and reload in Chrome with mouse and emulated touch.
 - [ ] Visible individuality between characters · [Eight homeland shields](EXPEDITION_PROGRESS.md#december-22--shields-and-carrying-poses) · [Class-specific quiver fittings](EXPEDITION_PROGRESS.md#december-19--a-free-hand-for-the-bowstring). [Harpstring longbow and Ironbound maul](EXPEDITION_PROGRESS.md#december-19--harp-strings-and-a-hooked-maul). [The opening portrait](EXPEDITION_PROGRESS.md#december-19--rowan-in-the-opening-scene) reflects the saved appearance. [Nine quest givers](proofs/expedition-residents-xBmXw4RT/hosts.webp) keep their field faces, headwear and clothing in dialogue. Wider cast review remains open.
 
 Maintain a diverse set of original playable societies including aquatic,
@@ -656,7 +656,7 @@ along with other established races.
 
 Each race must have distinctive:
 
-- [ ] Physical characteristics
+- [x] Physical characteristics · Compare [all 38 starting outfits](proofs/expedition-sunrise-ZcLCBZSr/creator.webp) and [nine close portraits](proofs/expedition-gaze-TsuN2Om5/front.webp). Brin’s compact build and Sol’s broad shoulders read at full length. The portraits distinguish Alden’s cropped beard, Mira’s long ears and braids, Vara’s cheek markings, Kest’s hooked bill, Oren’s bark, Rook’s basalt spires and Fenn’s cheek fins.
 - [ ] Movement · [Fenn’s swim stroke](EXPEDITION_PROGRESS.md#december-22--following-the-tail-beat)
 - [ ] Posture
 - [ ] Cultural identity
