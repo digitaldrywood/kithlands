@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · A way out of the blast
+
+Build 8255a3e3 shows two aqua arrows for early solo fights, prominent warnings and lethal hits. The server checks travel time, walls, idle patrols, overlapping attack circles and the newt’s follow-up before suggesting a direction. You still move manually. A second attacker’s warning can take over between updates when the selected cast expires. In the Ninth Lock, switch to Rook at 1 HP and move out of Blot. Inspected the [keyboard handoff](proofs/expedition-dodge-OBTg2qTh/desktop.webp) and [phone handoff](proofs/expedition-dodge-OBTg2qTh/phone.webp) after moving the arrows away from the action bar and portrait. Both headless Chrome runs of expedition-party-battle.mjs 23155 --chain --last-chance (desktop and --phone) cleared the ring before impact. The drill checks a manual escape and does not require following the suggested direction. Targeted Go tests for DodgeExit, Impact and HabitatPulseHandoff, make balance-sim, five client tests, the client build and headless field_notice, field_pick, field_target and field_reticle checks passed. The local Mac app passed signature verification, 206 shared JSON comparisons and Fenn Song and Rook Oath save reloads. Native Metal rendering remains unverified for this change.
+
 ## December 22 · Casting from the path
 
 In e06c179e click or tap a fishing ripple to walk to the bank and cast. The previous nine-metre cutoff could send a ground movement command. The camera could also cull the pool while the bank was in reach. Fishing now uses the projected size of the pool and its 28 m camera visibility limit. Lower bankside stones and ferns leave the scales and ripples visible. [Pilgrim’s Crossing before and after](proofs/expedition-fishing-gzhaaTbu/water.webp) shows the original above the revision with the pointer over the shoal.
