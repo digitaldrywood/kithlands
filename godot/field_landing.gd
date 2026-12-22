@@ -12,6 +12,7 @@ const BOOT := [
 const FITTED := [
 	Vector3(0., -.112, .209), Vector3(.037, -.112, .190),
 	Vector3(.064, -.112, .137), Vector3(.074, -.112, .064),
+	Vector3(.0758, -.051, .1721),
 ]
 const NARROW := [
 	Vector3(0., -.108, .172), Vector3(.024, -.108, .163), Vector3(.044, -.108, .136),
@@ -110,13 +111,17 @@ static func shoulder(actor: Node3D, axis: Vector3) -> float:
 
 
 static func glove(actor: Node3D, axis: Vector3, wrist: Transform3D) -> float:
+	var low := INF
+	var cuff: MeshInstance3D = actor.attire._anchors.R
+	if cuff.visible and cuff.mesh:
+		low = _support(axis, wrist * cuff.transform, _marks(cuff.mesh, .03))
 	if not actor.attire._worn.has("hands"):
-		return INF
+		return low
 	var root: Node3D = actor.attire.relics.harness._root
 	var fitted := root.get_node("GloveR/WristR/FittedHands") as MeshInstance3D
 	if not fitted.mesh:
-		return INF
-	return _support(axis, wrist * fitted.transform, _marks(fitted.mesh, .03))
+		return low
+	return minf(low, _support(axis, wrist * fitted.transform, _marks(fitted.mesh, .03)))
 
 
 static func height(actor: Node3D, normal: Vector3, deck_height: float) -> float:

@@ -2,6 +2,7 @@ extends RefCounted
 ## Damped followers per actor. The ends of a plait catch up quickly,
 ## while heavy cloth carries a turn out past the wearer's shoulders.
 const FINISH := preload("res://field_finish.gd")
+const CLOTH_DROP := "min(max(0.0, gap - edge) * sag, gap - 0.002)"
 const FOLDS := """
 uniform vec3 draft = vec3(0.0);
 uniform vec3 trailing = vec3(0.0);
@@ -45,7 +46,7 @@ void fold(inout vec3 p, inout vec3 normal, float length_ratio, mat4 model) {
 		float gap = dot(local_plane, vec4(p, 1.));
 		float sag = settled * smoothstep(.12, .94, h);
 		float edge = .024 + .012 * sin(rest.x * 31. + h * 4.);
-		float drop_by = max(0., gap - edge) * sag;
+		float drop_by = """ + CLOTH_DROP + """;
 		vec3 down = local_plane.xyz / max(.0001, dot(local_plane.xyz, local_plane.xyz));
 		p -= down * drop_by;
 		normal = mix(normal, normalize(local_plane.xyz) * sign(dot(normal, down)), sag * .78);

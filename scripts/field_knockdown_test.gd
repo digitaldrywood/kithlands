@@ -21,6 +21,8 @@ var fitted_peak := .0
 var fitted_rest := .0
 var peak_pose := ""
 var rest_pose := ""
+var draped := INF
+var cloth_drop := Expression.new()
 
 
 func _initialize() -> void:
@@ -28,6 +30,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if cloth_drop.parse(preload("res://field_drape.gd").CLOTH_DROP, ["gap", "edge", "sag"]) != OK:
+		_fail(cloth_drop.get_error_text())
+		quit(1)
+		return
+	for sample in [[-.0182, .5, .002], [.015, 1., .015], [.224, .5, .124], [.224, 1., .024]]:
+		var drop: float = cloth_drop.execute([sample[0], .024, sample[1]])
+		if not is_equal_approx(sample[0] - drop, sample[2]):
+			_fail("Cloak missed the bank or lost its folds")
 	stage.size = Vector2i(496, 400)
 	stage.own_world_3d = true
 	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -75,6 +85,10 @@ func _run() -> void:
 		if out:
 			break
 	print("Sampled contact %.4f..%.4f m. Resting error %.4f m." % [minimum, maximum, resting])
+	if equipped:
+		print("Lowest unmodified cloak vertex %.4f m" % draped)
+		if not is_finite(draped) or draped < -.031:
+			_fail("Fitted cloak lost its support range")
 	if not equipped:
 		print("Walking starter contact %.4f m (%s). Resting error %.4f m (%s)." % [fitted_peak, peak_pose, fitted_rest, rest_pose])
 	if fitted_peak > .011 or fitted_rest > .004:
@@ -137,6 +151,8 @@ func _route(row: Dictionary, slope: Vector2, deck := 0.) -> void:
 			await RenderingServer.frame_post_draw
 			stage.get_texture().get_image().save_png(out.path_join("%s-%03d.png" % [label, frame]))
 		var gap := _gap(hero, vertices, slope) - deck
+		if equipped and gap < -.011:
+			_fail("%s fitted gear crossed the bank on %s frame %d gap %.4f" % [label, slope, frame, gap])
 		if deck > 0. and gap < -.011:
 			_fail("%s crossed the deck at frame %d gap %.4f" % [label, frame, gap])
 		if all_outfits:
@@ -295,6 +311,17 @@ func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 					points.append_array(verts)
 			vertices[part.mesh] = points
 		var pts: PackedVector3Array = part.global_transform * vertices[part.mesh]
+		if part.name == "FittedCloak" and hero._drape._cape.get_shader_parameter("settled"):
+			var plane: Vector4 = hero._drape._cape.get_shader_parameter("bank_plane")
+			if part.material_override != hero._drape._cape or not Vector3(plane.x, plane.y, plane.z).is_equal_approx(normal.normalized()):
+				_fail("Fitted cloak lost its support plane")
+			var raw := INF
+			for point in pts:
+				raw = minf(raw, plane.dot(Vector4(point.x, point.y, point.z, 1.)))
+			draped = minf(draped, raw)
+			if raw < 0. and not is_equal_approx(raw - float(cloth_drop.execute([raw, .024, 1.])), .002):
+				_fail("Fitted cloak crossed the bank")
+			continue
 		for point in pts:
 			low = minf(low, normal.dot(point))
 	return low
