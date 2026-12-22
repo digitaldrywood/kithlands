@@ -24,6 +24,7 @@ var _auto := CheckBox.new()
 var _next := Button.new()
 var _scroll := ScrollContainer.new()
 var _rows := GridContainer.new()
+var _preview := VBoxContainer.new()
 var _piles: Array = []
 var _selected := ""
 var _shown: Dictionary = {}
@@ -70,7 +71,14 @@ func _ready() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_theme_constant_override("v_separation", 6)
-	_scroll.add_child(_rows)
+	var contents := VBoxContainer.new()
+	contents.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	contents.add_theme_constant_override("separation", 8)
+	_scroll.add_child(contents)
+	contents.add_child(_rows)
+	contents.add_child(_preview)
+	_preview.add_theme_constant_override("separation", 1)
+	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_page.add_child(_auto)
 	_auto.text = "Auto-loot"
@@ -337,7 +345,7 @@ func _view() -> void:
 	_single.visible = reading
 
 
-func _fact(text: String, color: Color, size := 16) -> void:
+func _fact(text: String, color: Color, size := 16, panel := _facts) -> void:
 	if text.is_empty():
 		return
 	var line := Label.new()
@@ -345,7 +353,7 @@ func _fact(text: String, color: Color, size := 16) -> void:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	line.text = text
-	_facts.add_child(line)
+	panel.add_child(line)
 
 
 func _read(key: String) -> void:
@@ -369,14 +377,7 @@ func _read(key: String) -> void:
 			kind += "     In bags   %d   →   %d" % [_supply_count, _supply_count + item.quantity]
 		_fact(kind, MUTED)
 		for line in _details(item):
-			var color := PAPER
-			if line.begins_with("Gain"):
-				color = Color("8de0b2")
-			elif line.begins_with("Lose") or line == item.get("requirement", ""):
-				color = Color("ffac99")
-			elif line.begins_with("Compared") or line.begins_with("Needed for ") or line == item.get("combat_effect", ""):
-				color = GOLD
-			_fact(line, color)
+			_fact(line, _detail_color(line, item))
 		_fact(item.get("description", ""), MUTED)
 		_view()
 		if supply:
@@ -384,6 +385,16 @@ func _read(key: String) -> void:
 		_study.scroll_vertical = offset
 		return
 	back()
+
+
+func _detail_color(line: String, item: Dictionary) -> Color:
+	if line.begins_with("Gain"):
+		return Color("8de0b2")
+	if line.begins_with("Lose") or line == item.get("requirement", ""):
+		return Color("ffac99")
+	if line.begins_with("Compared") or line.begins_with("Needed for ") or line == item.get("combat_effect", ""):
+		return GOLD
+	return PAPER
 
 
 func _held(key: String) -> int:
@@ -470,6 +481,10 @@ func _present(pile: Dictionary) -> void:
 	_title.add_theme_constant_override("line_spacing", 0)
 	_title.add_theme_font_size_override("font_size", 16 if two_lines else 20)
 	_title.tooltip_text = pile.name
+	for child in _preview.get_children():
+		_preview.remove_child(child)
+		child.queue_free()
+	_preview.hide()
 	for child in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -495,12 +510,28 @@ func _present(pile: Dictionary) -> void:
 		var row := _line(item.id, art, item.name, detail, GOLD if needed else _color(item))
 		if item.slot and not needed:
 			_comparison(row, item)
+			if pile.items.size() == 1:
+				_preview_changes(item, pile.gold > 0)
 		_inspector(row, item)
 		if not detail and not item.slot and not item.get("delivery"):
 			_stack_rows[row] = item
 			_stack_preview(row, item)
 	if _reading:
 		_read(_reading)
+
+
+func _preview_changes(item: Dictionary, has_gold: bool) -> void:
+	if item.get("requirement"):
+		_fact(item.requirement, Color("ffac99"), 15, _preview)
+	elif item.has("change") and item.get("loot_wearer"):
+		if not has_gold:
+			var worn: String = item.get("loot_replaces", "")
+			_fact("Replaces " + worn if worn else "Empty slot", MUTED, 15, _preview)
+		for line in Equipment.change_summary(item, false).split("\n"):
+			if has_gold and line == item.change.get("protection"):
+				continue
+			_fact(line, _detail_color(line, item), 15, _preview)
+	_preview.visible = _preview.get_child_count() > 0
 
 
 func _comparison(row: Button, item: Dictionary) -> void:

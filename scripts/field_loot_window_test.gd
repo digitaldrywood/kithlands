@@ -56,6 +56,7 @@ func _run() -> void:
 		var pt := window._title.get_theme_font_size("font_size")
 		_check(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x <= window._title.size.x, "clipped title")
 	_check(window._scroll.get_v_scroll_bar().visible, "missing scrollbar")
+	_check(not window._preview.visible, "one verdict applied to multiple items")
 	for row in window._rows.get_children():
 		var name_label := row.get_child(1) as Label
 		var detail := row.get_child(2) as Label
@@ -198,9 +199,27 @@ func _run() -> void:
 		_check(row.get_node("Comparison").text == option[1] + " for Brin", "wrong verdict " + str(option))
 		_check("empty slot" in row.tooltip_text, "missing empty slot")
 		if option[0].get("loss") == HEAL:
+			for i in 4:
+				await process_frame
+			_check(window._preview.visible and window._preview.get_child_count() == 2, "missing inline comparison beside gold")
+			_check("Lose   " + HEAL == window._preview.get_child(1).text, "hidden healing loss")
+			_check(window._preview.position.y >= window._rows.get_rect().end.y, "comparison overlaps take button")
 			_check("Lose   " + HEAL in row.tooltip_text, "missing lost heal on hover")
 			window._read(spare.id)
 			_check("Lose   " + HEAL in _facts(window), "missing lost heal on inspection")
 			window.back()
+	spare.loot_replaces = "Pinewatch longbow"
+	spare.change = {"armor": 2, "protection": "Normal hit · 2 → 3 absorbed"}
+	pile.gold = 0
+	window.refresh(data)
+	_check(window._preview.get_child(0).text == "Replaces Pinewatch longbow", "missing equipped weapon")
+	_check(window._preview.get_child(-1).text == spare.change.protection, "missing protection after gold")
+	spare.requirement = "Requires level 5"
+	window.refresh(data)
+	_check(window._preview.get_child_count() == 1 and window._preview.get_child(0).text == spare.requirement, "blocked item retained comparison")
+	pile.items = []
+	pile.gold = 8
+	window.refresh(data)
+	_check(not window._preview.visible and not window._preview.get_child_count(), "gold retained loot stats")
 	print("Loot panel layout and final row selection, failures ", errors)
 	quit(1 if errors else 0)
