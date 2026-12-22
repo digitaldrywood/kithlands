@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Nine starter climates
+
+The 76e423dc browser harness ran FIELD_CLIMATE=1 node client/e2e/expedition-benchmark.mjs 23204 with a private profile export. Columns show sun, moon and a local weather event from one fixed camera. [Alden, Rook and Mira](proofs/expedition-homelands-WpsPdFI6/first.webp) show storm, ash and rain. [Brin, Kest and Fenn](proofs/expedition-homelands-WpsPdFI6/second.webp) show mist, storm and swell. [Vara, Oren and Sol](proofs/expedition-homelands-WpsPdFI6/third.webp) show snow, storm and rain. All 27 captures were inspected alongside the 72 weather slot checks. Kest is particularly dark at night. FIELD_FAR_PLANES=1 exposed clipped scenery at shallow angles in four regions. Lighting, camera range and the matched Metal review are separate checks.
+
+## December 22 · Airborne knockdowns
+
+In a3fe1dd4, godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --air-fall passed 162 knockdowns across nine origins on foot and mounted at three jump phases and three frame rates. The --impulse and --dismount runs and field_knockdown_test.gd passed too. In the isolated Chrome stage, [Fenn](proofs/expedition-airborne-rOiWXvqC/fenn-review.jpg) dropped 3.66 mm on the first frame at the apex instead of 930 mm. [Mounted Rook](proofs/expedition-airborne-rOiWXvqC/rook-review.jpg) dropped 0.24 mm instead of 1290 mm. Each sheet compares 54651453 on the left with the correction on the right from three angles at the apex and after 1, 12, 36 and 84 ticks at 60 Hz. [Measured heights](proofs/expedition-airborne-rOiWXvqC/heights.csv). Rook briefly straightens. Uneven ground and live combat still need review.
+
 ## December 22 · Two regions and nine weather cycles
 
 For 54651453 I ran FIELD_PROFILE=1 FIELD_PORT=23202 bash scripts/expedition.command build, then FIELD_GLASS=1 FIELD_DOORWAYS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 23202 against an isolated server. With the same flags, --verify-route accepted client/tmp/expedition-benchmark-eZhdHl/report.json, 49 Chrome views and 435 camera samples. I inspected the seven main views at 1280×720. In Glasshouse Hollow the vial and fallen messenger remain visible beyond the action bar. Ashfall’s tree, forge and circle remain distinct when the HUD is hidden. The [reef turn](proofs/expedition-survey-ZYv8UASf/fenn-coast.jpg), [basalt](proofs/expedition-survey-ZYv8UASf/rook-coast.jpg), [vent](proofs/expedition-survey-ZYv8UASf/rook-vent.jpg) and [doorway comparisons](proofs/expedition-survey-ZYv8UASf/arch.jpg) show the additional captures. These are stills. The matching native Metal run and visual comparison remain open.

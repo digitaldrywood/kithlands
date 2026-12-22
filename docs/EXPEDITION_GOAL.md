@@ -744,7 +744,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Dodging · [Moving through hidden markers](EXPEDITION_PROGRESS.md#december-21--moving-through-hidden-markers) · [Claws before the lunge](EXPEDITION_PROGRESS.md#december-21--claws-before-the-lunge) · [Switching during Coal spit](EXPEDITION_PROGRESS.md#december-21--switching-during-coal-spit) · [Two blasts at the orchard](EXPEDITION_PROGRESS.md#december-21--two-blasts-at-the-orchard) · [One cue for a successful dodge](EXPEDITION_PROGRESS.md#december-21--one-cue-for-a-successful-dodge)
 - [x] Taking damage
 - [x] Healing
-- [ ] Death · [Free arm and cloak](EXPEDITION_PROGRESS.md#december-19--shoulder-and-cloak-during-a-fall) settle during the roll. [Fitted coats](EXPEDITION_PROGRESS.md#december-19--landing-in-fitted-armor) now use visible surfaces. [Starter and equipped falls on three slopes](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) now include the new combinations. [Held loot poses](proofs/expedition-fallen-SX2uFAaF/README.md) reviewed on ten enemy rigs and live on Mac and Chrome for the bat and jelly. Wider live encounter and party coverage remains open.
+- [ ] Death · [Airborne knockdowns](EXPEDITION_PROGRESS.md#december-22--airborne-knockdowns) · [Free arm and cloak](EXPEDITION_PROGRESS.md#december-19--shoulder-and-cloak-during-a-fall) settle during the roll. [Fitted coats](EXPEDITION_PROGRESS.md#december-19--landing-in-fitted-armor) now use visible surfaces. [Starter and equipped falls on three slopes](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) now include the new combinations. [Held loot poses](proofs/expedition-fallen-SX2uFAaF/README.md) reviewed on ten enemy rigs and live on Mac and Chrome for the bat and jelly. Wider live encounter and party coverage remains open.
 - [x] Revival
 - [x] Gathering
 - [x] Mining · [A pick against the seam](EXPEDITION_PROGRESS.md#december-21--a-pick-against-the-seam)
@@ -861,7 +861,7 @@ Each region must feel like a distinct civilization with its own:
 
 - [ ] Geography
 - [x] [Check weather and ground material state for all 72 starter weather slots](EXPEDITION_PROGRESS.md#december-22--two-regions-and-nine-weather-cycles) in both headless rendering modes.
-- [ ] Climate · [Sun, rain and moonlight](proofs/expedition-horizon-QarEUsVA/skies.webp) compared at five Far Roads stops.
+- [x] Climate · [Nine starter climates](EXPEDITION_PROGRESS.md#december-22--nine-starter-climates) · [Sun, rain and moonlight](proofs/expedition-horizon-QarEUsVA/skies.webp) compared at five Far Roads stops.
 - [ ] Lighting
 - [ ] Architecture · [Barley Narrows bakehouses](proofs/expedition-cargo-YCi6pUoo/ovens.webp) now open painted shutters over warm panes as each delivery arrives. Other settlements remain under review.
 - [x] Show the three pollen clues on [Mothveil’s flowers](EXPEDITION_PROGRESS.md#december-17--mothveil-in-bloom) and keep harvested flowers distinct after reload.
