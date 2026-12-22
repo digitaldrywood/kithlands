@@ -165,6 +165,57 @@ func TestOpeningRecap(t *testing.T) {
 	}
 }
 
+func TestPledgeReminderAfterReload(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		for i, route := range d.Chronicle.Vows {
+			t.Run(d.ID+"/"+route.Title, func(t *testing.T) {
+				check := func(evidence, repair int, target vowStop) {
+					t.Helper()
+					f := fresh(t)
+					f.storyAction("story:" + d.ID)
+					f.Chapters[d.ID] = restoration
+					f.questItem("vow:"+d.ID, i+1)
+					f.questItem("evidence:"+d.ID, evidence)
+					f.questItem("repair:"+d.ID, repair)
+					f = reloadOrders(t, f)
+					site := f.reminderSite(d)
+					if target.Site == 0 {
+						if site != "" {
+							t.Fatal("reminder displaced pledge interaction")
+						}
+						return
+					}
+					f.warp(f.place(site).point)
+					f.useSite(site)
+					f.interact()
+					if d.Steps[0][0] != "npc" {
+						f.reply("reply:reminder:" + d.ID)
+					}
+					card := f.conversation()
+					want := route.Question
+					if repair > 0 {
+						want = route.Setbacks[repair-firstRepairChoice]
+					} else if evidence > 0 {
+						want = route.Stops[evidence-1].Note
+					}
+					to := f.place(d.stepID(target.Site))
+					if !f.near(to) {
+						want += fmt.Sprintf("\n%.0f m %s", math.Ceil(f.anchor().dist(to.point)), compassDirection(f.anchor(), to.point))
+					}
+					if card == nil || card.Question != target.Action || card.Clue != want {
+						t.Fatalf("expected %q with %q, got %+v", target.Action, want, card)
+					}
+				}
+				for n, stop := range route.Stops {
+					check(n, 0, stop)
+				}
+				check(len(route.Stops), 0, vowStop{Site: councilVisit, Action: "Report to " + d.Chronicle.Speaker})
+				check(len(route.Stops), firstRepairChoice+(route.Correct+1)%len(route.Options), route.Repair)
+			})
+		}
+	}
+}
+
 func TestGuardianReminder(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
