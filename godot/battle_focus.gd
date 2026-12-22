@@ -107,7 +107,20 @@ static func threat_warning(aim: Dictionary, party: Array) -> String:
 	return ""
 
 
+static func _phone_scale(hud) -> float:
+	var size: Vector2 = hud.sheet.size
+	if not hud.touch or size.y < size.x * 1.65 or hud.touch_width > 540.:
+		return 1.
+	return clampf(.94 * size.x / maxf(1., hud.touch_width), 1., 1.78)
+
+
 static func layout(hud, x: float, y: float) -> void:
+	var zoom := _phone_scale(hud)
+	if zoom > 1.:
+		x = (hud.sheet.size.x - 344. * zoom) * .5
+		y = maxf(y, hud.march.get_rect().end.y + 9.)
+		if hud.power_button.visible:
+			y = maxf(y, hud.power_button.get_rect().end.y + 4.)
 	var active: bool = not hud.foe.is_empty()
 	hud.pursue.visible = active
 	hud.target.disabled = not active and hud.info.has("reinforcements")
@@ -137,20 +150,21 @@ static func layout(hud, x: float, y: float) -> void:
 			tip += "\nFor the trial, return to " + str(aim.trial_contact) + " before winning this fight."
 		if aim.get("elite", false):
 			tip += "\nCrowned enemy · Activates Boss orders in combat"
-		hud._place(hud.pursue, x, y, 266, 79, tip)
+		hud._place(hud.pursue, x, y, 266 * zoom, 79 * zoom, tip)
 		hud.pursue.refresh_hint()
-		hud._place(hud.target, x + 270, y, 74, 79, "Cycle nearby enemies  [Tab]")
+		hud._place(hud.target, x + 270 * zoom, y, 74 * zoom, 79 * zoom, "Cycle nearby enemies  [Tab]")
 	elif not hud.target.disabled and not hud.info.get("combat") and not hud.info.get("can_scout"):
 		hud.target.hide()
 	else:
 		var tip := "Incoming reinforcements" if hud.target.disabled else "Cycle nearby enemies  [Tab]"
 		if hud.target.disabled:
-			hud._place(hud.target, x, y, 344, 39, tip)
+			hud._place(hud.target, x, y, 344 * zoom, 39 * zoom, tip)
 		elif hud.scout:
 			tip = "Select %s without attacking" % hud.scout.name
-			hud._place(hud.target, x + 32, y, 280, 48, tip)
+			hud._place(hud.target, x + 32 * zoom, y, 280 * zoom, 48 * zoom, tip)
 		else:
-			hud._place(hud.target, x + 76, y, 192, 46 if hud.touch else 36, tip)
+			var height := 46. if hud.touch else 36.
+			hud._place(hud.target, x + 76 * zoom, y, 192 * zoom, 48 * zoom if zoom > 1. else height, tip)
 
 
 static func needs_approach(aim: Dictionary) -> bool:
@@ -245,7 +259,21 @@ static func _name_size(hud, title: String, width: float, pt: int) -> int:
 static func draw(hud) -> void:
 	if not hud.target.visible:
 		return
-	var next: Rect2 = hud.target.get_rect()
+	var zoom := _phone_scale(hud)
+	if zoom == 1.:
+		_draw_target(hud, hud.target.get_rect(), hud.pursue.get_rect())
+		return
+	var transform := Transform2D.IDENTITY.scaled(Vector2.ONE * zoom)
+	var local := transform.affine_inverse()
+	var start: int = hud.overlay_areas.size()
+	hud.canvas.draw_set_transform_matrix(transform)
+	_draw_target(hud, local * hud.target.get_rect(), local * hud.pursue.get_rect())
+	hud.canvas.draw_set_transform(Vector2.ZERO)
+	for i in range(start, hud.overlay_areas.size()):
+		hud.overlay_areas[i] = transform * hud.overlay_areas[i]
+
+
+static func _draw_target(hud, next: Rect2, r: Rect2) -> void:
 	hud._box(next, hud.GOLD if hud.target.is_hovered() else hud.BRASS)
 	var foe: Dictionary = hud.foe
 	if foe.is_empty():
@@ -274,19 +302,18 @@ static func draw(hud) -> void:
 		var action := "Tap to select enemy" if hud.touch else "Tab    ·    Select enemy"
 		hud._text(next, action, 16, hud.GOLD)
 		return
-	var r: Rect2 = hud.pursue.get_rect()
 	var x := r.position.x
 	var y := r.position.y
 	hud._box(r, hud.GOLD if hud.pursue.is_hovered() else Color("da8055"))
 	if hud.sheet.size.x > 860:
 		hud._scrolls(r.merge(next), 42)
 	hud._text(
-		Rect2(x + 270, y + 4, 74, 37),
+		Rect2(next.position + Vector2(0, 4), Vector2(next.size.x, 37)),
 		"›" if hud.touch else "TAB",
 		23 if hud.touch else 16,
 		hud.GOLD
 	)
-	hud._text(Rect2(x + 270, y + 39, 74, 28), "Next", 15, hud.LIGHT)
+	hud._text(Rect2(next.position + Vector2(0, 39), Vector2(next.size.x, 28)), "Next", 15, hud.LIGHT)
 	preload("res://quarry_portrait.gd").draw(hud, r.position, foe)
 	var detected := spotting(hud)
 	var title: String = foe.name
@@ -601,11 +628,16 @@ static func draw_notice(hud, warning: String = "") -> void:
 		not above and size.y > size.x * 1.25 and hud.info.get("combat", false)
 		and hud.options.is_empty() and not (hud.loot_button and hud.loot_button.visible)
 	)
+	var zoom := _phone_scale(hud) if hud.info.get("combat") else 1.
+	var pt := roundi(16. * minf(zoom, 1.5))
+	var row_height := pt + 5
 	var under_target: bool = beside_stick and hud.pursue.visible and hud.target.visible and (
+		zoom == 1. or not hud.journal_button.visible
+	) and (
 		warning or selectable_cast(hud) or hud.foe.get("remaining", 0.) > hud.age
 	)
 	if under_target:
-		width = 316.
+		width = 316. * zoom
 	elif beside_stick:
 		if hud.joystick.visible:
 			inset = hud.joystick.get_rect().end.x + 6.
@@ -643,7 +675,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 	if not warning and not other and not prompt and not hud.approach_id and text:
 		var pile: String = hud.loot_button.get_meta("pile", "") if hud.loot_button and hud.loot_button.visible else ""
 		caption = story_caption(hud.info, text, pile)
-		if caption and font.get_string_size(caption.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > width:
+		if caption and font.get_string_size(caption.title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > width:
 			if caption.title.ends_with(" mastery"):
 				caption.title = caption.title.get_slice(" • ", 1)
 			else:
@@ -651,29 +683,29 @@ static func draw_notice(hud, warning: String = "") -> void:
 		if caption:
 			text = caption.clue
 			lines.append(caption.title)
-			widest = font.get_string_size(caption.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+			widest = font.get_string_size(caption.title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
 	while prompt and lines.size() < 3:
-		var parts: PackedStringArray = hud._lines(prompt, width, 16)
+		var parts: PackedStringArray = hud._lines(prompt, width, pt)
 		lines.append(parts[0])
-		widest = maxf(widest, font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+		widest = maxf(widest, font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x)
 		prompt = parts[1]
 	var action_rows := 0 if caption else lines.size()
 	var limit := 5 if caption else 3
 	while text and lines.size() < limit:
-		var pair: PackedStringArray = hud._lines(text, width, 16)
+		var pair: PackedStringArray = hud._lines(text, width, pt)
 		if action_rows > 0 and lines.size() == 2 and pair[1]:
 			lines.resize(action_rows)
 			break
 		var line := pair[0] if lines.size() < limit - 1 else text
-		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x)
 		lines.append(line)
 		text = pair[1]
 	var combo := lethal_combo(hud) if action_rows else ""
 	if combo:
-		var span := font.get_string_size(combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		var span := font.get_string_size(combo, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
 		if span > width:
 			combo = lethal_combo(hud, true)
-			span = font.get_string_size(combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+			span = font.get_string_size(combo, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
 		if span <= width:
 			lines.insert(action_rows, combo)
 			widest = maxf(widest, span)
@@ -681,24 +713,27 @@ static func draw_notice(hud, warning: String = "") -> void:
 	if not warning and not action_rows and hud.approach_id:
 		hint = hud.approach_hint()
 	if hint and lines.size() < 3:
-		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x)
 		lines.append(hint)
 	if other:
 		var select := "Select  ·  %s" % other.source
-		widest = maxf(widest, font.get_string_size(select, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+		widest = maxf(widest, font.get_string_size(select, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x)
 		lines.append(select)
-	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
+	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + row_height * lines.size())
 	if caption:
 		extent.y += 8.
 	var secondary := selectable_cast(hud) if not other else {}
+	var button_width := minf(width + 28., 326. * zoom)
 	var extra := 46. if secondary else 0.
+	if secondary and zoom > 1.:
+		extra = 50. * zoom
 	var rect := notice_rect(hud, extent + Vector2(0., extra), above, bottom, inset)
 	if under_target:
 		var plaque: Rect2 = hud.pursue.get_rect().merge(hud.target.get_rect())
 		var top := below_target(hud)
 		rect.position = Vector2(plaque.get_center().x - rect.size.x * .5, top)
 	if above and (other or secondary) and not hud.warning_obstacles.is_empty():
-		var span := maxf(extent.x, minf(width + 28., 326.) if secondary else 0.)
+		var span := maxf(extent.x, button_width if secondary else 0.)
 		var source: String = other.id if other else secondary.id
 		var held: Rect2 = hud.caster_button.get_rect()
 		var same: bool = hud.caster_button.visible and hud.warning_source == source and hud.warning_view == size
@@ -715,7 +750,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 		hud.warning_source = ""
 	rect.size.y -= extra
 	if secondary:
-		var span := minf(width + 28., 326.)
+		var span := button_width
 		var button := Rect2(rect.get_center().x - span * .5, rect.end.y + 3., span, extra - 3.)
 		var label := "Select  ·  %s  ·  %s s" % [secondary.cast, hud.BAR.countdown(secondary.remaining - hud.age)]
 		hud.overlay_areas.append(button)
@@ -723,14 +758,14 @@ static func draw_notice(hud, warning: String = "") -> void:
 		hud.caster_button.accessibility_name = "Select %s casting %s" % [secondary.source, secondary.cast]
 		var over: bool = hud.caster_button.is_hovered()
 		hud._box(button, hud.GOLD if over else Color("549997"), Color("18333af5") if over else Color("0b1e24f5"), 5)
-		hud._text(button.grow(-5.), label, 16, Color("8aebec"))
+		hud._text(button.grow(-5.), label, _name_size(hud, label, span - 10., pt), Color("8aebec"))
 	hud.overlay_areas.append(rect)
 	if other:
 		hud._place(hud.caster_button, rect.position.x, rect.position.y, rect.size.x, rect.size.y, "")
 		hud.caster_button.accessibility_name = "Select " + other.source
 	var hover: bool = other and hud.caster_button.is_hovered()
 	hud._box(rect, hud.GOLD if hover else Color("9c7848"), Color("18333af5") if hover else Color("0b111aea"), 5)
-	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
+	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, row_height))
 	for i in lines.size():
 		var color: Color = hud.LIGHT if lines[i] == hint or (action_rows and i >= action_rows) else hud.GOLD
 		if caption and i > 0:
@@ -743,8 +778,8 @@ static func draw_notice(hud, warning: String = "") -> void:
 			color = Color("8aebec")
 		if combo and lines[i] == combo:
 			color = Color("ffad99")
-		hud._text(row, lines[i], 16, color)
-		row.position.y += 21
+		hud._text(row, lines[i], pt, color)
+		row.position.y += row_height
 
 
 static func below_target(hud) -> float:
@@ -752,9 +787,10 @@ static func below_target(hud) -> float:
 		return 14.
 	var bottom: float = hud.target.get_rect().end.y + 9.
 	if not hud.foe.is_empty():
-		bottom += 32.
+		var zoom := maxf(1., hud.target.size.y / 79.)
+		bottom += 32. * zoom
 		if _show_credit(hud) or _ally_cue(hud):
-			bottom += 30.
+			bottom += 30. * zoom
 	return bottom
 
 

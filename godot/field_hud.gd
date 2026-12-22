@@ -968,7 +968,7 @@ static func guide_clearance(home: Rect2, faces: Array[Rect2], limit: float, curr
 func avoid_residents() -> void:
 	if info.is_empty() or (guide_faces.is_empty() and guide_offset == 0.):
 		return
-	var home := Rect2(16., journal_button.position.y - guide_offset, 278., maxf(39., guide_bottom - journal_button.position.y))
+	var home := Rect2(16., journal_button.position.y - guide_offset, route.tracker_width + 2., maxf(route.tap, guide_bottom - journal_button.position.y))
 	var limit := joystick.position.y - 8. if touch else sheet.size.y - 153.
 	var shift := guide_clearance(home, guide_faces, limit, guide_offset)
 	if shift != guide_offset:
@@ -980,6 +980,33 @@ func avoid_residents() -> void:
 static func phone_shortcut(view: Vector2, width: float, offset: float, orders: bool) -> Rect2:
 	var height := ceilf(44. * view.x / maxf(1., width))
 	return Rect2(161. if orders else 8., view.y - offset - 116. - height, 145., height)
+
+
+func _layout_tracker(y: float, phone_units: float, compact: bool) -> void:
+	if info.combat:
+		guide_offset = 0.
+	var dy := y + guide_offset
+	route.size_tracker(phone_units)
+	var side := route.tap
+	var title_width := route.tracker_width - side - 4.
+	_place(journal_button, 17, dy, title_width, side, "Open the journal  [J]")
+	_place(fold, 21 + title_width, dy, side, side, "Show guidance" if collapsed else "Hide guidance")
+	journal_button.visible = not compact or tracked.get("wave") != null
+	fold.visible = journal_button.visible
+	fold.refresh_hint()
+	route.refresh(self, dy + side + 4.)
+	var next := _tracker_end()
+	steps.refresh(self, Vector2(16, next))
+	var tutorial_scale := 1.
+	if phone_units and steps.visible:
+		tutorial_scale = minf(route.tracker_width / steps.size.x, (joystick.position.y - next - 6.) / steps.size.y)
+	steps.scale = Vector2.ONE * maxf(1., tutorial_scale)
+	route.context_button(self, next)
+	_layout_recipe(next)
+
+
+func _tracker_end() -> float:
+	return journal_button.position.y + route.tap + route.goal_height + 11.
 
 
 func _layout() -> void:
@@ -1077,24 +1104,12 @@ func _layout() -> void:
 	march.refresh_hint()
 	var compact: bool = portrait and info.combat
 	power_button.visible = not compact
-	if info.combat:
-		guide_offset = 0.
-	var dy := march.position.y + (48 if compact else 79) + guide_offset
-	_place(journal_button, 17, dy, 233, 39, "Open the journal  [J]")
-	_place(fold, 254, dy, 39, 39, "Show guidance" if collapsed else "Hide guidance")
-	journal_button.visible = not compact or tracked.get("wave") != null
-	fold.visible = journal_button.visible
-	fold.refresh_hint()
-	route.refresh(self, dy + 43)
-	steps.refresh(self, Vector2(16, dy + 104))
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
 	joystick.position = Vector2(34, h - bar_offset - (322 if portrait else 201))
 	if phone:
 		var save_area := phone_shortcut(sheet.size, touch_width, bar_offset, false)
 		joystick.position.y = minf(joystick.position.y, save_area.position.y - joystick.size.y - 8.)
-	route.context_button(self, dy + 104)
-	_layout_recipe(dy + 104)
 	var tx := (w - 344) * 0.5
 	if portrait:
 		tx = w - 362
@@ -1104,6 +1119,10 @@ func _layout() -> void:
 	if portrait and compass:
 		focus_y = maxi(focus_y, ceili((compass.portrait_bottom() + 8.) / sheet.scale.y))
 	FOCUS.layout(self, tx, maxi(focus_y, party_end + 16) if phone else focus_y)
+	var dy := march.position.y + (48 if compact else 79)
+	if phone and target.visible:
+		dy = maxf(dy, FOCUS.below_target(self))
+	_layout_tracker(dy, w / maxf(1., touch_width) if phone else 0., compact)
 	# Preserve bindings as new abilities appear. Unlearned powers stay in the guide.
 	bar_start = (w - pitch * columns) * .5
 	var slot := 0
@@ -1592,7 +1611,7 @@ func coach_party(delta: float, field_open: bool, orders_open: bool) -> void:
 	var group: bool = info.party.size() > 1
 	if group and (orders_open or (tip_leader >= 0 and tip_leader != info.leader)):
 		party_tip_left = 0
-	var at := journal_button.position + Vector2(0, 104)
+	var at := Vector2(journal_button.position.x, _tracker_end())
 	var limit := joystick.position.y if touch else sheet.size.y - 188
 	var show_tip: bool = (
 		group
@@ -1676,8 +1695,8 @@ func _wave_header(header: Rect2, wave: Dictionary) -> void:
 	var status := "Incoming" if wave.incoming else "%d left" % wave.left
 	var ink := Color("ffba7a") if wave.incoming else LIGHT
 	var row := header.grow_individual(-12, -2, -12, -9)
-	_text(row, label, 16, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
-	_text(row, status, 15, ink, HORIZONTAL_ALIGNMENT_RIGHT)
+	_text(row, label, route.point + 1, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(row, status, route.point, ink, HORIZONTAL_ALIGNMENT_RIGHT)
 	var width := (row.size.x + 4.) / float(wave.total)
 	for i in int(wave.total):
 		var fill := Color("345060")
@@ -1690,11 +1709,11 @@ func _wave_header(header: Rect2, wave: Dictionary) -> void:
 
 func _guide() -> void:
 	var area := journal_button.get_rect()
-	var header := Rect2(area.position, Vector2(area.size.x, 39))
+	var header := area
 	guide_bottom = header.end.y
 	_box(header, GOLD if journal_button.is_hovered() else BRASS)
 	_box(fold.get_rect(), GOLD if fold.is_hovered() else BRASS)
-	_text(fold.get_rect(), "+" if collapsed else "−", 20, GOLD)
+	_text(fold.get_rect(), "+" if collapsed else "−", maxi(20, route.point + 5), GOLD)
 	var caption := "Journal"
 	var tint := GOLD
 	if not tracked.is_empty() and not collapsed:
@@ -1702,32 +1721,33 @@ func _guide() -> void:
 		if tracked.get("level", 0) > 0:
 			tint = preload("res://field_journal.gd").level_color(tracked.level, info.level)
 	var title := ("J  ·  " if not touch else "") + caption
-	var size := 15
-	while size > 12 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > header.size.x - 8:
+	var size := route.point
+	while size > route.point - 3 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > header.size.x - 8:
 		size -= 1
 	if tracked.get("wave") and not collapsed and not info.get("hide_objective", false):
 		_wave_header(header, tracked.wave)
 	else:
 		_text(header.grow(-4), title, size, tint)
-	if collapsed or info.get("hide_objective", false) or (info.combat and sheet.scale.x > 1):
+	if collapsed or info.get("hide_objective", false) or (info.combat and (sheet.scale.x > 1 or route.tap > 39.)):
 		return
 	var objective: String = info.objective
 	if not tracked.is_empty():
 		objective = preload("res://field_journal.gd").tracker_line(tracked, info)
-	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
+	area = Rect2(area.position + Vector2(0, route.tap + 5.), Vector2(route.tracker_width, route.point + 7.))
 	if route.visible:
 		guide_bottom = route.get_rect().end.y
 		route.draw_goal(self, preload("res://amber_court.gd").tracker(info, tracked, objective))
 	else:
-		var lines := _lines(objective, area.size.x - 16, 15)
-		var box := Rect2(area.position, Vector2(276, 52 if lines[1] else 31))
+		var lines := _lines(objective, area.size.x - 16, route.point)
+		var row := route.point + 6.
+		var box := Rect2(area.position, Vector2(area.size.x, row * (2 if lines[1] else 1) + 10.))
 		guide_bottom = box.end.y
 		_box(box, BRASS)
 		area = area.grow_individual(-8, -4, -8, 4)
 		for line in lines:
-			_text(area, line, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-			area.position.y += 21
-	area.position.y = header.position.y + 104
+			_text(area, line, route.point, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+			area.position.y += row
+	area.position.y = _tracker_end()
 	if steps.visible:
 		guide_bottom = steps.get_rect().end.y
 		return

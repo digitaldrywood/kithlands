@@ -49,6 +49,7 @@ func run() -> void:
 	root.add_child(stage)
 	stage.add_child(hud)
 	hud.set_process(false)
+	_phone_targets()
 	hud.reticle._marked = "scribe"
 	for scale_ui: float in [.65, 1., 1.25]:
 		var origin := Vector2(420, 260)
@@ -111,6 +112,32 @@ func run() -> void:
 			assert(err == OK)
 	print("Matched %d enemy records to %d target families" % [count, names.size()])
 	quit()
+
+
+func _phone_targets() -> void:
+	hud.touch = true
+	hud.info = {"combat": true, "party": [], "leader": 0}
+	hud.march.position = Vector2(18, 298)
+	hud.march.size = Vector2(113, 44)
+	hud.power_button.hide()
+	for width in [360., 390., 430., 540.]:
+		hud.touch_width = width
+		hud.sheet.size = Vector2(672, 1454)
+		var unit: float = width / hud.sheet.size.x
+		hud.foe = {"name": "Iron Steward", "cast": "Rockfall"}
+		FOCUS.layout(hud, 310, 298)
+		var card := hud.pursue.get_rect().merge(hud.target.get_rect())
+		assert(card.position.y >= hud.march.get_rect().end.y + 8)
+		assert(card.position.x >= 16 and card.end.x <= hud.sheet.size.x - 16)
+		assert(not hud.pursue.get_rect().intersects(hud.target.get_rect()))
+		assert(hud.target.size.x * unit >= 44. and hud.target.size.y * unit >= 44.)
+		assert(FOCUS._phone_scale(hud) * 14. * unit >= 13.)
+		assert(FOCUS.below_target(hud) >= card.end.y + 32. * FOCUS._phone_scale(hud))
+		hud.foe = {}
+		FOCUS.layout(hud, 310, 298)
+		assert(not hud.pursue.visible and hud.target.size.y * unit >= 44.)
+	hud.touch = false
+	hud.info = {}
 
 
 func plate() -> void:

@@ -2337,7 +2337,7 @@ func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
 			var screen := camera.unproject_position(face)
 			var crown := camera.unproject_position(face + camera.global_basis.y * .28 * rig.scale.y)
 			var radius := clampf(screen.distance_to(crown), 18., 82.)
-			if screen.x - radius <= 315. * hud.sheet.scale.x and screen.x + radius >= 0.:
+			if screen.x - radius <= (hud.route.tracker_width + 39.) * hud.sheet.scale.x and screen.x + radius >= 0.:
 				var bounds := Rect2(screen, Vector2.ZERO).grow(radius)
 				hud.guide_faces.append(hud.sheet.get_global_transform_with_canvas().affine_inverse() * bounds)
 

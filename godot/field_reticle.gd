@@ -423,7 +423,11 @@ static func caption_controls(hud) -> Array[Rect2]:
 
 
 static func guide_rect(overlay) -> Rect2:
-	return Rect2(0., 0., 306., guide_edge(overlay) + 8.)
+	var width := 306.
+	if overlay.journal_button.visible:
+		var title: Rect2 = overlay.journal_button.get_rect()
+		width = maxf(width, title.end.x + title.size.y + 17.)
+	return Rect2(0., 0., width, guide_edge(overlay) + 8.)
 
 
 static func guide_edge(overlay) -> float:

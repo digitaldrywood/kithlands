@@ -19,6 +19,21 @@ var pressed_order := ""
 var destination_delta := Vector2.ZERO
 var view_bearing := 0.
 var show_direction := false
+var tracker_width := 276.
+var tap := 39.
+var point := 15
+var goal_height := 54.
+
+
+func size_tracker(units: float) -> void:
+	tap = ceilf(44. * units) if units else 39.
+	point = ceili(13. * units) if units else 15
+	tracker_width = clampf(roundf(244. * units), 316., 502.) if units else 276.
+	goal_height = 3. * (point + 5.) + 10. if units else 54.
+
+
+func _place_goal(hud, y: float) -> void:
+	hud._place(self, 17, y, tracker_width, goal_height, caption)
 
 
 func _ready() -> void:
@@ -68,13 +83,13 @@ func refresh(hud, y: float) -> void:
 	if Journal.has_stations(hud.info, quest):
 		order = "map:" + quest.id
 		caption = "Map  ·  " + hud.info.detour.map_clue if hud.info.detour.get("map_clue") else "Map explored stations"
-		hud._place(self, 17, y, 276, 54, caption)
+		_place_goal(hud, y)
 		return
 	var talk := Journal.conversation(quest)
 	if talk:
 		order = talk
 		caption = "Discuss reward  ›" if quest.get("ready") else "Discuss quest  ›"
-		hud._place(self, 17, y, 276, 54, caption)
+		_place_goal(hud, y)
 		return
 	var command: String = quest.get("action", "")
 	var destination: String = command.substr(4) if command.begins_with("use:") else quest.get("next_site", "")
@@ -86,21 +101,21 @@ func refresh(hud, y: float) -> void:
 	if quest.get("search_nearby") and site.get("name"):
 		order = "map:" + destination
 		caption = "Map  ·  " + site.name
-		hud._place(self, 17, y, 276, 54, caption)
+		_place_goal(hud, y)
 		return
 	if destination and destination == hud.info.get("gathering"):
 		caption = "Stay still to finish"
-		hud._place(self, 17, y, 276, 54, caption)
+		_place_goal(hud, y)
 		return
 	if command.begins_with("use:") and nearby.get("inspection") and nearby.inspection == quest.get("id"):
 		order = command
 		caption = "Inspect here  ›"
-		hud._place(self, 17, y, 276, 54, caption)
+		_place_goal(hud, y)
 		return
 	if site.get("resource") and site.get("search_area"):
 		order = "journal:" + quest.id
 		caption = "Search %s  ›" % site.search_area
-		hud._place(self, 17, y, 276, 54, caption)
+		_place_goal(hud, y)
 		return
 	if not site or site.get("resource"):
 		hide()
@@ -116,7 +131,7 @@ func refresh(hud, y: float) -> void:
 		and command == "use:" + destination
 		and _patrol(hud.info, destination, leader)
 	):
-		hud._place(self, 17, y, 276, 54, caption)
+		_place_goal(hud, y)
 		return
 	if can_use and site.get("kind") == "frontier" and quest.get("active"):
 		order = command
@@ -170,7 +185,7 @@ func refresh(hud, y: float) -> void:
 		if nearby.is_empty() and site.get("kind") not in preload("res://wayfinder.gd").RESOURCE_KINDS:
 			destination_delta = offset
 		caption = bearing(offset) + "   ·   Show on map"
-	hud._place(self, 17, y, 276, 54, caption)
+	_place_goal(hud, y)
 
 
 static func bearing(offset: Vector2, precise := false) -> String:
@@ -206,7 +221,8 @@ func draw_goal(hud, objective: String) -> void:
 	var hover := is_hovered() and not order.is_empty()
 	var shade := Color("193b41") if hover else Color("0b1b26ed")
 	hud._box(box, hud.GOLD if hover else hud.BRASS, shade)
-	var badge := Rect2(box.position + Vector2(7, 11), Vector2(32, 32))
+	var badge_size := maxf(32., point * 2.)
+	var badge := Rect2(box.position + Vector2(7, (box.size.y - badge_size) * .5), Vector2.ONE * badge_size)
 	var axis := direction()
 	var marked := true
 	if hud.tracked.get("offer"):
@@ -215,12 +231,12 @@ func draw_goal(hud, objective: String) -> void:
 		var c := badge.get_center()
 		var ready: bool = hud.tracked.get("ready", false)
 		var tint: Color = hud.GOLD if ready else Color("9bcfd4")
-		hud.sheet.draw_circle(c, 15, Color("0b141c"))
-		hud.sheet.draw_arc(c, 14, 0, TAU, 36, tint, 1.8, true)
+		hud.sheet.draw_circle(c, badge_size * .5 - 1., Color("0b141c"))
+		hud.sheet.draw_arc(c, badge_size * .5 - 2., 0, TAU, 36, tint, 1.8, true)
 		if ready:
 			hud._text(badge, "?", 23, tint)
 		elif hud.tracked.get("subtask", false) and hud.tracked.get("progress"):
-			hud._text(badge, hud.tracked.progress.replace(" ", ""), 13, tint)
+			hud._text(badge, hud.tracked.progress.replace(" ", ""), point - 2, tint)
 		elif axis:
 			_draw_needle(hud.sheet, c, axis, 12.)
 			marked = false
@@ -228,8 +244,20 @@ func draw_goal(hud, objective: String) -> void:
 			hud.sheet.draw_arc(c, 9, 0, TAU, 4, tint, 1.8, true)
 			hud.sheet.draw_circle(c, 3, tint)
 	if axis and marked:
-		_draw_needle(hud.sheet, badge.get_center(), axis, 22.)
-	var line := Rect2(box.position + Vector2(45, 4), Vector2(225, 22))
+		_draw_needle(hud.sheet, badge.get_center(), axis, badge_size * .5 + 6.)
+	var inset := badge_size + 13.
+	var line := Rect2(box.position + Vector2(inset, 4), Vector2(box.size.x - inset - 6., 22))
+	if tap > 39.:
+		var wrapped: PackedStringArray = hud._lines(objective, line.size.x, point)
+		var row := point + 5.
+		line.size.y = row
+		line.position.y = box.get_center().y - (1.5 if wrapped[1] else 1.) * row
+		for part in wrapped:
+			if part:
+				hud._text(line, part, point, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+				line.position.y += row
+		hud._text(line, caption, point, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+		return
 	var size := 15
 	while size > 13 and hud.font.get_string_size(objective, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > line.size.x:
 		size -= 1
@@ -264,10 +292,11 @@ func context_button(hud, y: float) -> void:
 		hud._button(secondary, _visit.bind(hud))
 		secondary.button_down.connect(func(): held_action = secondary_action)
 	secondary_action = _context_action(hud)
+	var height := maxf(tap, 44.)
 	secondary.visible = (
 		not secondary_action.is_empty()
 		and not hud.steps.visible
-		and (not hud.touch or y + 44 < hud.joystick.position.y)
+		and (not hud.touch or y + height < hud.joystick.position.y)
 	)
 	if not secondary.visible:
 		held_action = ""
@@ -299,7 +328,7 @@ func context_button(hud, y: float) -> void:
 			var site: Dictionary = hud.sites[hud.tracked.choice_site]
 			var hero: Dictionary = hud.info.party[int(hud.info.leader)]
 			secondary_detail += "   ·   " + bearing(Vector2(site.x - hero.x, site.z - hero.z))
-	hud._place(secondary, 17, y, 276, 44, secondary_label)
+	hud._place(secondary, 17, y, tracker_width, height, secondary_label)
 
 
 func _visit(hud) -> void:
@@ -317,9 +346,9 @@ func draw_context(hud) -> void:
 	var r := secondary.get_rect()
 	hud._box(r, hud.GOLD if secondary.is_hovered() else hud.BRASS)
 	if secondary_detail:
-		var line := Rect2(r.position + Vector2(8, 3), Vector2(r.size.x - 16, 19))
-		hud._text(line, secondary_label, 15, hud.GOLD)
-		line.position.y += 19
-		hud._text(line, secondary_detail, 13, hud.LIGHT)
+		var line := Rect2(r.position + Vector2(8, 3), Vector2(r.size.x - 16, (r.size.y - 6.) * .5))
+		hud._text(line, secondary_label, point, hud.GOLD)
+		line.position.y += line.size.y
+		hud._text(line, secondary_detail, point - 2, hud.LIGHT)
 	else:
-		hud._text(r, secondary_label + "   ›", 15, hud.GOLD)
+		hud._text(r, secondary_label + "   ›", point, hud.GOLD)

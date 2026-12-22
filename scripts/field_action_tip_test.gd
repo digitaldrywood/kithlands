@@ -7,7 +7,47 @@ func _initialize() -> void:
 	call_deferred("run")
 
 
+func _phone_tracker() -> void:
+	var hud := HUD.new()
+	root.add_child(hud)
+	hud.touch = true
+	hud.joystick.position.y = 975.
+	var member := {"x": 0., "z": 0., "tactic": {"switch": "preset"}}
+	hud.info = {"leader": 0, "party": [member], "combat": false, "first_steps": true, "can_swap": true}
+	hud.tracked = {"id": "first", "action": "use:inn", "offer": true}
+	hud.sites = {"inn": {"id": "inn", "x": -3., "z": 4.}}
+	for width in [320., 390., 430., 540.]:
+		var units: float = 672. / width
+		hud._layout_tracker(189., units, false)
+		for button in [hud.journal_button, hud.fold, hud.route]:
+			assert(button.visible and button.size.y >= units * 44. and button.size.x >= units * 44.)
+		assert(hud.route.point >= units * 13.)
+		assert(hud.journal_button.get_rect().end.x < hud.fold.position.x)
+		assert(hud.fold.get_rect().end.y < hud.route.position.y)
+		assert(hud.steps.visible and hud.steps.position.y > hud.route.get_rect().end.y)
+		assert(hud.steps.get_rect().size.y > hud.steps.size.y)
+		assert(preload("res://field_reticle.gd").guide_rect(hud).end.x >= hud.route.get_rect().end.x)
+	hud.info.first_steps = false
+	hud.info.party.append_array([member, member])
+	hud.tracked.choice_site = "inn"
+	hud._layout_tracker(377., 672. / 390., false)
+	assert(hud.route.secondary.visible and hud.route.secondary.position.y > hud.route.get_rect().end.y)
+	assert(hud.route.secondary.size.y >= 44. * 672. / 390.)
+	hud.tracked.erase("choice_site")
+	hud._layout_tracker(377., 672. / 390., false)
+	hud.coach_party(.01, true, false)
+	assert(hud.party_tip.visible and hud.party_tip.position.y > hud.route.get_rect().end.y)
+	hud.info.combat = true
+	hud._layout_tracker(377., 672. / 390., true)
+	assert(not hud.journal_button.visible and not hud.route.visible and not hud.fold.visible)
+	hud.info.combat = false
+	hud._layout_tracker(189., 0., false)
+	assert(hud.fold.size == Vector2(39, 39) and hud.route.size == Vector2(276, 54))
+	hud.free()
+
+
 func run() -> void:
+	_phone_tracker()
 	assert(HUD.BAR.countdown(7.01) == "7.1")
 	assert(HUD.BAR.countdown(0.001) == "0.1")
 	assert(HUD.BAR.countdown(12.5) == "13")
