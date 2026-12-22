@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Landmarks after the council
+
+In 3143fac5 the nine council speakers describe how to reach the first worksite. [Nim and Siv give directions](proofs/expedition-work-pYY14h8A/landmarks.webp) in the portrait conversation and the landscape journal. Oren should cross the boardwalk west before turning north to the pools. Vara can follow the violet crystals over the north bridge. These directions are relative to the speaker.
+
+I repeated `node client/e2e/expedition-council.mjs 22929 $hero --keyboard --fieldwork --walk-work --click-work` for Oren and Vara after editing the dialogue. Both reached the next step. The other seven routes were walked before the wording change. make validate-data, make balance-sim and the targeted Go tests for work prompts, approaches, unpledged fieldwork, story notes, choices and pledge handoffs passed. The preview restarted with the new shared data. The Apple silicon app matched 206 JSON files, passed local signature verification and reloaded Fenn and Rook saves headlessly. The earlier full Go suite was still running and the next full run was queued.
+
 ## December 21 · From the council to the worksite
 
 In 25f583a6, [the tracked task at Alden’s net](proofs/expedition-work-pYY14h8A/net.webp) changes from Show on map to Start here when the server offers nearby work. Clicking starts the same timed task as F. The duration comes from the chapter rules. [Without a pledge](proofs/expedition-work-pYY14h8A/decision.webp), the tracker explains that the player will review the choice. Escape at that warning preserved both options and left the objective open.
