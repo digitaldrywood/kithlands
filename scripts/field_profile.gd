@@ -196,7 +196,8 @@ func _tour() -> void:
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
-	var square := OS.get_environment("FIELD_SQUARE") == "1"
+	var shift := OS.get_environment("FIELD_SQUARE") == "shift"
+	var square := shift or OS.get_environment("FIELD_SQUARE") == "1"
 	var conversation := OS.get_environment("FIELD_CONVERSATION") == "1"
 	var glass := OS.get_environment("FIELD_GLASS") == "1"
 	var doorways := OS.get_environment("FIELD_DOORWAYS") == "1"
@@ -248,7 +249,8 @@ func _tour() -> void:
 		cross_slope = "cross_slope=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
-		square = "square=1" in flags
+		shift = "square=shift" in flags
+		square = shift or "square=1" in flags
 		conversation = "conversation=1" in flags
 		glass = "glass=1" in flags
 		doorways = "doorways=1" in flags
@@ -461,7 +463,9 @@ func _tour() -> void:
 			if ash_trail and place == "rook":
 				await _ash_study()
 			if square and place in ["rook", "fenn"]:
-				await _square_study(place)
+				await _square_study(place, shift)
+				if shift and place == "rook":
+					await _kiln_sill_study()
 			if orbit:
 				await _orbit_study(place)
 			if air:
@@ -1525,7 +1529,36 @@ func _ash_study() -> void:
 	game.camera.global_transform = origin
 
 
-func _square_study(place: String) -> void:
+func _kiln_sill_study() -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.global_transform
+	var rooms: Array = game.region.prologues.rook.rooms
+	var court: Vector2
+	for room in rooms:
+		if room.key == "room_2":
+			court = room.rect.get_center()
+	for room in rooms:
+		var lane: Rect2 = room.rect
+		if not room.key.begins_with("path_") or not lane.grow(.01).has_point(court):
+			continue
+		var center := lane.get_center()
+		var along := court.direction_to(center)
+		var sections := ceili((maxf(lane.size.x, lane.size.y) - 14.) / 3.)
+		var joint := center - along * (sections * 1.5 + .2)
+		var at := Vector3(joint.x, 0., joint.y)
+		at.y = game.region.footing.height(at)
+		var axis := Vector3(along.x, 0., along.y)
+		camera.position = at - axis * 3.7 + Vector3.UP * 3.9 + axis.cross(Vector3.UP) * .7
+		camera.look_at(at)
+		await get_tree().create_timer(.35).timeout
+		await _window("rook-sill", 900)
+		camera.global_transform = original
+		return
+	_failed = true
+	push_error("Missing kiln crossing")
+
+
+func _square_study(place: String, shift: bool) -> void:
 	var residents = game.region.residents
 	var pair: Array = residents.locals.filter(func(a): return a.get("square") == place)
 	if pair.size() != 2 or not pair[0].has("custom"):
@@ -1539,6 +1572,12 @@ func _square_study(place: String) -> void:
 	camera.look_at(focus)
 	var visitor := focus + Vector3.BACK * 5.
 	var report := {"watch": pair[0].custom.watch, "openings": [place], "place": place}
+	if shift:
+		report.openings = []
+		for watch in pair[0].watchlist.hours.size():
+			if pair[0].watchlist.hours[watch].act == "measure":
+				report.watch = watch
+				break
 	var crossing := focus + Vector3(-4.5, -1., -.55)
 	residents._person(place, crossing, 2, "Courier")
 	var courier: Dictionary = residents.locals.pop_back()
@@ -1546,6 +1585,8 @@ func _square_study(place: String) -> void:
 	courier.rig.rotation.y = PI * .5
 	for frame in range(-60, 241):
 		var clock := (frame / 60. - absf(pair[0].home.z) * .17 / 1.54)
+		if shift and frame == 64:
+			report.watch = (int(report.watch) + 1) % pair[0].watchlist.hours.size()
 		if place == "fenn" and frame == 120:
 			visitor = focus + Vector3.BACK * 1.2 - Vector3.UP
 		var target := crossing + Vector3.RIGHT * (frame + 60) / 30.
@@ -1561,7 +1602,7 @@ func _square_study(place: String) -> void:
 		await RenderingServer.frame_post_draw
 		if frame % 16 == 0:
 			var label := "%s-square%02d" % [place, frame / 16]
-			_capture_motion(label, {"frame": frame})
+			_capture_motion(label, {"frame": frame, "act": pair[0].work_act, "pause": pair[0].work_pause})
 	courier.rig.free()
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout

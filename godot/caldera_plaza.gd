@@ -161,13 +161,9 @@ func _apron(u: Vector3, end: float, scale: float) -> void:
 				tile.append(u * lerpf(near, end, t) + v * side)
 			_stone(tile[0], tile[1], tile[2], tile[3], PAVERS[rng.randi() % PAVERS.size()])
 	# Set the bridge into a transverse iron sill with brass anchors.
-	var sill := u * (end - .12) + Y * .011
-	var ext := v * 2.5
-	var lip := u * .114
-	quad(sill - lip - ext, sill + lip - ext, sill + lip + ext, sill - lip + ext, IRON)
-	for slot in range(-2, 3):
-		var pin := sill + v * slot + Y * .003
-		quad(pin - u * .08, pin - v * .14, pin + u * .08, pin + v * .14, BRASS)
+	var saved := rng.state
+	_sill(u, end)
+	rng.state = saved
 	for side: float in [-1., 1.]:
 		var x := 2.42 * (.84 if scale < 1. else 1.14)
 		var p := u * sqrt(radius * radius - x * x) + v * x * side + Y * .009
@@ -175,6 +171,31 @@ func _apron(u: Vector3, end: float, scale: float) -> void:
 		var w := v * .042
 		quad(p - w, q - w, q + w, p + w, RIM)
 		_road_drift(p, q, v * side)
+
+
+func _sill(u: Vector3, end: float) -> void:
+	var v := u.cross(Y)
+	var sill := u * (end - .137) + Y * .012
+	var lip := u * .135
+	var ext := v * 2.5
+	quad(sill - lip - ext, sill + lip - ext, sill + lip + ext, sill - lip + ext, COAL)
+	for slot in range(-4, 5):
+		var center := sill + v * slot * .55 + Y * .004
+		var half := v * .266
+		var edge := u * .116
+		quad(center - edge - half, center + edge - half, center + edge + half, center - edge + half, IRON)
+		var reach := .48 if slot % 2 == 0 else .29
+		var neck := center - u * .105 + Y * .002
+		var toe := neck - u * reach - Y * .007
+		var wide := v * .123
+		var narrow := v * .072
+		quad(toe - narrow, neck - wide, neck + wide, toe + narrow, RIM)
+		quad(toe - narrow, toe + narrow, toe - u * .082, toe - narrow, BRASS)
+		var pin := toe.lerp(neck, .39) + Y * .003
+		quad(pin - u * .064, pin - v * .061, pin + u * .064, pin + v * .061, IRON)
+		for side: float in [-1., 1.]:
+			var key := center + v * side * .162 + Y * .003
+			quad(key - u * .075, key - v * .052, key + u * .075, key + v * .052, BRASS)
 
 
 func _road_drift(p: Vector3, q: Vector3, outside: Vector3) -> void:

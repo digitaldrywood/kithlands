@@ -56,6 +56,14 @@ func _initialize() -> void:
 
 
 func _apron(u: Vector3, length: float, scale: float) -> void:
+	var sill := Court.new("sill")
+	sill._sill(u, length)
+	for point in sill._points:
+		_check(point.y > .006 and point.y < .022, "Sill outside walking surface")
+		_check(point.dot(u) <= length and point.dot(u) > length - .84, "Loose bridge anchor")
+		_check(absf(point.dot(u.cross(Vector3.UP))) <= 2.5, "Sill beyond bridge")
+	for normal in sill._normals:
+		_check(normal.y > .99, "Inverted sill")
 	var road := Court.new("road")
 	road._apron(u, length, scale)
 	var rows := 5 if scale < 1. else 3

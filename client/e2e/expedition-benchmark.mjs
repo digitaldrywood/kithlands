@@ -47,7 +47,8 @@ const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
 const coalViews = ["rook-coals2", "rook-coals3"];
 const ashTrail = process.env.FIELD_ASH_TRAIL === "1";
-const square = process.env.FIELD_SQUARE === "1";
+const shift = process.env.FIELD_SQUARE === "shift";
+const square = shift || process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
 const conversation = process.env.FIELD_CONVERSATION === "1";
 const doorways = process.env.FIELD_DOORWAYS === "1";
@@ -695,7 +696,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -777,7 +778,7 @@ async function capture(dir) {
         (crossSlope ? "&cross_slope=1" : "") +
         (flight ? "&flight=1" : "") +
         (ashTrail ? "&ash_trail=1" : "") +
-        (square ? "&square=1" : "") +
+        (shift ? "&square=shift" : square ? "&square=1" : "") +
         (riderGrade ? "&rider_grade=1" : "") +
         (bridgeJump ? "&bridge_jump=1" : "") +
         (footBridge ? "&foot_bridge=1" : "") +
@@ -985,7 +986,7 @@ async function capture(dir) {
                   (flight ? 35 : 0) +
                   (wings ? 26 : 0) +
                   (ashTrail ? 6 + coalViews.length : 0) +
-                  (square ? 32 : 0) +
+                  (shift ? 33 : square ? 32 : 0) +
                   (exposures ? 6 : 0) +
                   (air ? 4 : 0))
     )
