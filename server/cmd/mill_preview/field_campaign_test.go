@@ -905,7 +905,7 @@ func TestCampaignBossChoices(t *testing.T) {
 	if os.Getenv("KITHLANDS_CAMPAIGN_PRESSURE") != "1" {
 		t.Skip("matched boss checkpoints")
 	}
-	for _, seed := range []int64{2048, 1218, 1812} {
+	for _, seed := range []int64{2048, 1218, 1812, 19073} {
 		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {
 			runCampaignSeed(t, false, "choices", seed)
 		})
