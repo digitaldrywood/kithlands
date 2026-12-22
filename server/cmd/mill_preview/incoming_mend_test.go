@@ -328,9 +328,20 @@ func TestPotionForecast(t *testing.T) {
 			t.Fatal("preview spent a potion or changed health")
 		}
 		for _, s := range frame.Skills {
-			if s.ID == "potion" {
-				return s.Forecast
+			if s.ID != "potion" {
+				if s.Potion != nil {
+					t.Fatal("potion attached to", s.ID)
+				}
+				continue
 			}
+			want := -1
+			if stock > 0 && s.Remaining == 0 {
+				want = f.injured(f.Progress)
+			}
+			if s.Potion == nil || s.Potion.Count != stock || s.Potion.Recipient != want {
+				t.Fatalf("potion preview %+v, want %d left and slot %d", s.Potion, stock, want)
+			}
+			return s.Forecast
 		}
 		t.Fatal("missing potion")
 		return ""
@@ -352,6 +363,13 @@ func TestPotionForecast(t *testing.T) {
 	if gain <= 0 || got != recoveryForecast(before, gain) || f.Progress.Potions != 1 || f.Progress.HP[1] != 0 {
 		t.Fatalf("preview %q, restored %d", got, gain)
 	}
+	if want := fmt.Sprintf("%s +%d HP • 1 left", f.impactName(healer), gain); f.Progress.Message != want {
+		t.Fatalf("potion result %q, want %q", f.Progress.Message, want)
+	}
+	if got := forecast(); got != "" {
+		t.Fatal("recipient visible during cooldown", got)
+	}
+	delete(f.Cooldowns, "potion")
 	f.Progress.Potions = 0
 	if got := forecast(); got != "" {
 		t.Fatalf("empty stock: %q", got)

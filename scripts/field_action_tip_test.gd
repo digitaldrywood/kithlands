@@ -11,6 +11,13 @@ func run() -> void:
 	assert(HUD.BAR.countdown(7.01) == "7.1")
 	assert(HUD.BAR.countdown(0.001) == "0.1")
 	assert(HUD.BAR.countdown(12.5) == "13")
+	var party := {"party": [{"name": "Alden"}, {"name": "Mira"}]}
+	var potion := {"owner": 0, "potion": {"count": 2, "recipient": 1}}
+	assert(HUD.BAR.portrait_slot(potion) == 1)
+	assert(HUD.GUIDE.source(potion, party) == "Heals Mira    ·    2 in bags")
+	potion.potion = {"count": 0, "recipient": -1}
+	assert(HUD.BAR.portrait_slot(potion) == -1)
+	assert(HUD.GUIDE.source(potion, party) == "Party supply    ·    0 in bags")
 	var hud := HUD.new()
 	root.add_child(hud)
 	hud.ordered.connect(func(id): orders.append(id))
@@ -98,6 +105,20 @@ func run() -> void:
 	hud.overlay_areas.append(upper)
 	assert(HUD.BAR._combat_tip(hud, low) == low)
 	_lineage_handoff(hud)
+	hud.info = {"leader": 0, "party": party.party, "gold": 0}
+	potion.merge({"id": "potion", "icon": "potion", "locked": false, "remaining": 0., "name": "Potion"})
+	potion.potion = {"count": 3, "recipient": 1}
+	hud.skills = [potion]
+	hud.hotkeys[0].show()
+	hud._refresh_bar()
+	var prior: Array = hud._slot_display[0]
+	potion.potion.count = 4
+	hud._refresh_bar()
+	assert(hud._slot_display[0] != prior, "Collecting a potion must update the count")
+	prior = hud._slot_display[0]
+	potion.potion.recipient = 0
+	hud._refresh_bar()
+	assert(hud._slot_display[0] != prior, "The new patient must replace the old portrait")
 	hud.free()
 	print("Action tip tap, hold, dismissal, unavailable skill and hover passed")
 	quit()

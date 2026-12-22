@@ -100,7 +100,14 @@ type foeSpec struct {
 	Boss                            bool
 }
 
+type potionPreview struct {
+	Count     int `json:"count"`
+	Recipient int `json:"recipient"`
+}
+
 type fieldSkill struct {
+	Potion *potionPreview `json:"potion,omitempty"`
+
 	Forecast           string  `json:"forecast,omitempty"`
 	Counter            bool    `json:"counter,omitempty"`
 	Approach           string  `json:"approach,omitempty"`

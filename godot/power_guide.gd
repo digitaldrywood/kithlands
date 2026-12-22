@@ -12,6 +12,12 @@ static func tag(s: Dictionary, info: Dictionary) -> String:
 
 
 static func source(s: Dictionary, info: Dictionary) -> String:
+	if s.has("potion"):
+		var stock := int(s.potion.count)
+		var target := int(s.potion.recipient)
+		if target >= 0 and target < info.party.size():
+			return "Heals %s    ·    %d in bags" % [info.party[target].name, stock]
+		return "Party supply    ·    %d in bags" % stock
 	if s.owner >= 0 and s.owner < info.party.size():
 		var m: Dictionary = info.party[int(s.owner)]
 		return "%s    ·    %s    ·    %s" % [m.name, m.get("class_name", m.role), m.role]

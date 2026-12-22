@@ -77,17 +77,20 @@ func recoveryForecast(m fieldMember, gain int) string {
 	return fmt.Sprintf("%s   +%d HP   ·   %d → %d / %d", m.Name, gain, m.HP, m.HP+gain, m.MaxHP)
 }
 
-func (f *fieldSession) potionForecast(s fieldSkill, party []fieldMember) string {
+func (f *fieldSession) previewPotion(s *fieldSkill, party []fieldMember) {
+	s.Potion = &potionPreview{Count: f.Progress.Potions, Recipient: -1}
 	if !s.Learned || s.Locked || s.Reason != "" {
-		return ""
+		return
 	}
 	i := f.injured(f.Progress)
 	if i < 0 {
-		return "Living allies at full health"
+		s.Forecast = "Living allies at full health"
+		return
 	}
+	s.Potion.Recipient = i
 	projected := f.Progress
 	f.aid(&projected, i, i, f.healingAmount(i, i, f.data.ConsumableByID(f.Potion).Value))
-	return recoveryForecast(party[i], projected.HP[i]-f.Progress.HP[i])
+	s.Forecast = recoveryForecast(party[i], projected.HP[i]-f.Progress.HP[i])
 }
 
 func (f *fieldSession) projectMend(i int, automatic bool, patient string) (gain [enemyID]int) {

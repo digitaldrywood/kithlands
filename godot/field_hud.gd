@@ -1097,14 +1097,14 @@ func _refresh_bar() -> void:
 				_slot_display[i] = null
 				slots[i].queue_redraw()
 				continue
-			var owner := int(skill.get("owner", -1))
+			var owner := BAR.portrait_slot(skill)
 			var face: Texture2D
 			if info.party.size() > 1 and owner >= 0 and owner < info.party.size():
 				face = portrait(info.party[owner].get("hero_id", ""), CRESTS[owner])
 			display = [
 				button.get_rect(), bar_start, touch, high_contrast, action_keys[i], info.leader, face,
 				skill.id, owner, skill.icon, skill.locked, skill.name, skill.get("short_name"),
-				skill.get("approach")
+				skill.get("approach"), skill.potion.count if skill.has("potion") else null
 			]
 		if display != _slot_display[i]:
 			_slot_display[i] = display

@@ -254,7 +254,8 @@ if (incoming || marker) {
   // Isolate a single ordered Springwell. Keep other damage and automatic
   // healing out of the measurement window in this private save.
   const state = JSON.parse(readFileSync(save, "utf8"));
-  state.Progress.HP[0] -= 42;
+  state.Progress.HP[potion && portrait ? 2 : 0] -= 42;
+  if (potion) state.Progress.Potions = portrait ? 1 : 12;
   state.Attack.fill(12);
   state.Profiles.mira.boss.moves = [];
   if (basicHeal) state.Attack[2] = 3.2;
@@ -631,11 +632,15 @@ try {
       );
     }
     if (incoming) {
-      entry.forecast = f.skills?.find(
+      const healing = f.skills?.find(
         (s) => s.id === (potion ? "potion" : "mend"),
-      )?.forecast;
-      entry.recipient = f.party[0].name;
-      entry.maximum = f.party[0].max_hp;
+      );
+      entry.forecast = healing?.forecast;
+      entry.potion = healing?.potion;
+      if (potion) entry.result = f.message;
+      const patient = f.party[potion && portrait ? 2 : 0];
+      entry.recipient = patient.name;
+      entry.maximum = patient.max_hp;
       entry.projection = f.party.map((h) => h.incoming_heal ?? 0);
       entry.autoHeal = f.party.map((h) => h.auto_heal_in ?? null);
       entry.support = f.party[2].tactic.channel?.cast;
@@ -2293,19 +2298,42 @@ try {
     assert.deepEqual(errors, []);
     console.log("PASS · Basic heal reached Alden", start.hp, resolved.hp);
   } else if (potion) {
-    assert(!portrait);
+    const slot = portrait ? 2 : 0;
+    const count = portrait ? 1 : 12;
     await page.waitForTimeout(200);
-    await page.mouse.move(703, 620);
-    await page.mouse.move(740, 650, { steps: 6 });
-    await page.waitForTimeout(450);
+    const tap = { x: 487, y: 973 };
+    if (portrait) {
+      const touch = await browser.newCDPSession(page);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [tap],
+      });
+      await page.waitForTimeout(700);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await page.waitForTimeout(120);
+    } else {
+      await page.mouse.move(703, 620);
+      await page.mouse.move(740, 650, { steps: 6 });
+      await page.waitForTimeout(450);
+    }
     await shot("potion");
     const before = trace.at(-1);
-    await page.mouse.click(740, 650);
-    const after = await waitFor((f) => f.hp[0] > before.hp[0]);
-    const gain = after.hp[0] - before.hp[0];
+    assert.deepEqual(before.potion, { count, recipient: slot });
+    if (portrait) await page.touchscreen.tap(tap.x, tap.y);
+    else await page.mouse.click(740, 650);
+    const after = await waitFor((f) => f.hp[slot] > before.hp[slot]);
+    assert.deepEqual(after.potion, { count: count - 1, recipient: -1 });
+    const gain = after.hp[slot] - before.hp[slot];
+    assert.equal(
+      after.result,
+      `${before.recipient} +${gain} HP • ${portrait ? "Last potion used" : "11 left"}`,
+    );
     assert.equal(
       before.forecast?.replace(/\s+/g, " "),
-      `${before.recipient} +${gain} HP · ${before.hp[0]} → ${after.hp[0]} / ${before.maximum}`,
+      `${before.recipient} +${gain} HP · ${before.hp[slot]} → ${after.hp[slot]} / ${before.maximum}`,
     );
     await page.waitForTimeout(250);
     await shot("restored");

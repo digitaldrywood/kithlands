@@ -81,6 +81,10 @@ static func _combat_tip(hud, bounds: Rect2) -> Rect2:
 	return best
 
 
+static func portrait_slot(skill: Dictionary) -> int:
+	return int(skill.potion.recipient if skill.has("potion") else skill.get("owner", -1))
+
+
 static func tooltip(hud) -> void:
 	if hud.bag_open or hud.receipt_covered:
 		return
@@ -144,7 +148,7 @@ static func tooltip(hud) -> void:
 	var x := 0.
 	var y := 0.
 	var pane := Rect2(x, y, 448, height)
-	var owner := int(s.owner)
+	var owner := portrait_slot(s)
 	var has_owner: bool = owner >= 0 and owner < hud.info.party.size()
 	var accent: Color = hud.ACCENTS[owner] if has_owner else hud.GOLD
 	hud._box(pane, Color("d88972") if s.locked else accent, Color("0a101bfa"))
@@ -224,20 +228,20 @@ static func tooltip(hud) -> void:
 
 static func _caster(hud, r: Rect2, skill: Dictionary) -> void:
 	# Group commands retain their key positions during a handoff.
-	var i := int(skill.get("owner", -1))
+	var i := portrait_slot(skill)
 	if hud.info.party.size() < 2 or i < 0 or i >= hud.info.party.size():
 		return
-	if skill.id in ["potion", "retreat"]:
+	if skill.id == "retreat" or (skill.id == "potion" and not skill.has("potion")):
 		return
 	var hero: Dictionary = hud.info.party[i]
 	var radius := minf(12.0, r.size.x * 0.19)
 	var tip := Vector2(r.end.x - radius + 2, r.position.y + radius - 4)
-	var edge: Color = hud.GOLD if i == hud.info.leader else hud.BRASS
+	var edge: Color = Color("89ebba") if skill.has("potion") else (hud.GOLD if i == hud.info.leader else hud.BRASS)
 	var bounds := Rect2(tip - Vector2.ONE * radius, Vector2.ONE * radius * 2)
 	Frames.roundel(hud.canvas, tip, radius + 2, hud.INK)
 	hud.canvas.draw_texture_rect(hud.portrait(hero.get("hero_id", ""), hud.CRESTS[i]), bounds, false)
 	Frames.roundel(hud.canvas, tip, radius, edge, true)
-	if i == hud.info.leader:
+	if i == hud.info.leader and not skill.has("potion"):
 		hud.canvas.draw_line(
 			r.position + Vector2(2, r.size.y - 1), r.end - Vector2(2, 1), hud.GOLD, 2
 		)
@@ -281,6 +285,14 @@ static func slot(hud, i: int) -> void:
 		_counter(hud, r)
 	_keycap(hud, r, hud.action_keys[i])
 	_caster(hud, r, s)
+	if s.has("potion"):
+		var count := int(s.potion.count)
+		var label := str(count) if count < 100 else "99+"
+		var width := 21 if count < 10 else (29 if count < 100 else 37)
+		var badge := Rect2(r.end.x - width + 2, r.end.y - 17, width, 19)
+		var ink: Color = hud.LIGHT if count > 1 else (hud.GOLD if count else Color("ff9187"))
+		hud._box(badge, hud.BRASS if count else ink, hud.INK, 3)
+		hud._text(badge, label, 15, ink)
 	# Keep a gutter between full-length hud.skills even with ten slots visible.
 	var caption := Rect2(r.position.x + 1, r.end.y + 2, r.size.x - 2, 23)
 	if r.position.x > hud.bar_start + 1:

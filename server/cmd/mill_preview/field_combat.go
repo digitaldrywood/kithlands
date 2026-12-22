@@ -401,8 +401,16 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		f.events = append(f.events, fieldEvent{Actor: "0", Target: "0", Kind: "guard"})
 	case "potion":
 		if i := f.injured(f.Progress); i >= 0 {
+			hp := f.Progress.HP[i]
 			f.Progress.Potions--
 			f.heal(i, i, f.data.ConsumableByID(f.Potion).Value)
+			if !automatic {
+				supply := fmt.Sprintf("%d left", f.Progress.Potions)
+				if f.Progress.Potions == 0 {
+					supply = "Last potion used"
+				}
+				f.Progress.Message = fmt.Sprintf("%s +%d HP • %s", f.impactName(i), f.Progress.HP[i]-hp, supply)
+			}
 		}
 	case "retreat":
 		if f.Contract != nil && f.Contract.Ready {
