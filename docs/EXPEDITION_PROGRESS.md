@@ -114,6 +114,8 @@ On 273a6575, all 16 timed vault counters passed with victory required against bo
 
 ## December 22 · Every founder on Apple silicon
 
+Repeated the complete headless route on e153625a after the Frostblade equipment update. All 38 selections passed creation, home arrival, quest start and save reload. The 154 MiB Apple silicon app passed `codesign --verify --deep --strict` and all 206 bundled JSON files matched shared/. This run did not render Metal frames.
+
 Local build a008f97e passed all 38 allowed origin and class pairs across the nine homelands in `shared/field_roster.json`. Each run created a hero, reached home, tested the first quest and reloaded a private save. The 153 MiB app passed `codesign --verify --deep --strict` and byte comparisons for all 206 shared JSON files. Build with `FIELD_PORT=23228 FIELD_TEMP_APP=1 bash scripts/expedition.command app` on an unused port. Run the packaged `Contents/MacOS/Kithlands --headless --origin=alden --class=cleave` for each origin ID and its paths. These runs do not test Metal, window input or download notarization.
 
 ## December 22 · The bridge and the pine fox
