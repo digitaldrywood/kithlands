@@ -40,6 +40,7 @@ var stacked_height := 0.
 var _text_scale := Vector2.ZERO
 var split := false
 var hero_level := 1
+var topic_pitch := 48
 var topics: Array = []
 var selected := ""
 var follow_up := ""
@@ -198,6 +199,10 @@ func _turn(step: int) -> void:
 	var pages := ceili(float(topics.size()) / PAGE_SIZE)
 	page = clampi(page + step, 0, maxi(0, pages - 1))
 	var closer := _closer_offer()
+	next.position.y = 111 + 2 * topic_pitch
+	counter.position.y = 107 + topic_pitch
+	for arrow in [previous, next]:
+		arrow.size.y = topic_pitch - 4
 	var paging := pages > 1
 	counter.visible = paging
 	counter.text = "%d/%d" % [page + 1, pages]
@@ -214,7 +219,8 @@ func _turn(step: int) -> void:
 		var topic: Dictionary = topics[index]
 		var current: bool = topic.id == selected
 		var style := selected_style if current else other_style
-		row.size = Vector2(BODY + 12 - (56 if paging else 0), 44)
+		row.position.y = 111 + i * topic_pitch
+		row.size = Vector2(BODY + 12 - (56 if paging else 0), topic_pitch - 4)
 		var warning := Journal.level_warning(topic.level, hero_level) if topic.status == "offer" else ""
 		var hint := "Try first" if topic.id == closer else Journal.level_risk(topic.level, hero_level) if warning else ""
 		var prefix := hint + "   ·   " if hint else ""
@@ -418,13 +424,15 @@ func conversation(speaker: String, place: String, portrait: Texture2D, title: St
 
 
 func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
+	var small := get_viewport_rect().size.y > get_viewport_rect().size.x and HUD.screen_width(get_window()) <= 540
+	topic_pitch = 68 if small else 48
 	var data: Dictionary = card.errand
 	var level := int(data.get("level", 1))
 	var warning := Journal.level_warning(level, hero_level) if data.status == "offer" else ""
 	var subtitle := "Level %d   ·   %s" % [level, warning if warning else STATES.get(data.status, "")]
 	begin(card, portrait, pending, subtitle, Journal.level_color(level, hero_level) if warning else GOLD)
 	back.show()
-	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * 48
+	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * topic_pitch
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))
@@ -530,7 +538,16 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		back.text = "Map clue [M]"
 	back.position = Vector2(280 if accept.visible else 146, y)
 	back.size = Vector2(158 if accept.visible else 168, 50)
-	height = y + 72
+	if small:
+		if topics.size() > 1:
+			y = maxf(y, 774.)
+			back.position.y = y
+			accept.position.y = y
+		back.size.y = 64
+		accept.size.y = 64
+		close.size = Vector2(64, 64)
+		close.position = Vector2(WIDTH - 76, 18)
+	height = y + back.size.y + 22
 	stacked_height = height
 	size = Vector2(WIDTH, height)
 	show()

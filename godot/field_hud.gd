@@ -142,6 +142,8 @@ var hotkeys: Array[Button] = []
 var bar_start := 0.0
 var bar_offset := 0.0
 var touch_width := 0.
+var prompt_scale := 1.
+var prompt_height := 0.
 var members: Array[PARTY_FRAME] = []
 var nearby: Array[Button] = []
 var more_actions := Button.new()
@@ -366,12 +368,16 @@ func _ready() -> void:
 	_resize()
 
 
-func _resize() -> void:
-	touch_width = get_window().size.x
+static func screen_width(window: Window) -> float:
 	if OS.has_feature("web"):
-		touch_width = float(JavaScriptBridge.get_interface("window").innerWidth)
-	elif OS.has_feature("android"):
-		touch_width /= maxf(1., DisplayServer.screen_get_dpi() / 160.)
+		return float(JavaScriptBridge.get_interface("window").innerWidth)
+	if OS.has_feature("android"):
+		return window.size.x / maxf(1., DisplayServer.screen_get_dpi() / 160.)
+	return window.size.x
+
+
+func _resize() -> void:
+	touch_width = screen_width(get_window())
 	_layout()
 
 
@@ -1106,6 +1112,7 @@ func _layout() -> void:
 	pack.accessibility_name = "Bags  [B]"
 	if free >= 0:
 		pack.accessibility_name += "  %d free company gear slots" % free
+	prompt_scale = clampf(w / maxf(1., touch_width), 1., (w - joystick.get_rect().end.x - 32.) / 265.) if phone else 1.
 	_layout_actions(w, h - bar_offset - (226 if portrait else 18))
 	_layout_loot()
 	sheet.queue_redraw()
@@ -1175,6 +1182,7 @@ func visible_actions() -> int:
 
 
 func _layout_actions(w: float, base: float) -> void:
+	var bottom := base
 	var compact := _can_fold_actions()
 	if not compact or expanded_foe != foe.get("id", ""):
 		expanded_foe = ""
@@ -1187,8 +1195,8 @@ func _layout_actions(w: float, base: float) -> void:
 		var label := preload("res://site_prompt.gd").describe(options[i], sites, info.get("frontier", {}))
 		if options[i].get("preview"):
 			label += "\n" + options[i].preview
-		var height := 45 + maxi(0, label.count("\n") - 1) * 20
-		base -= height + 4
+		var height := ceilf((45 + maxi(0, label.count("\n") - 1) * 20) * prompt_scale)
+		base -= height + 4 * prompt_scale
 		var width := 265
 		if compact and i == 0:
 			var line_width := 180 if touch else 145
@@ -1198,10 +1206,11 @@ func _layout_actions(w: float, base: float) -> void:
 			else:
 				width = 189
 				var toggle := "Hide" if expanded_foe else "More +%d" % (options.size() - 1)
-				_place(more_actions, w - 90, base, 72, height, "")
+				_place(more_actions, w - 18 - 72 * prompt_scale, base, 72 * prompt_scale, height, "")
 				more_actions.accessibility_name = toggle
-		_place(button, w - 283, base, width, height, "")
+		_place(button, w - 18 - 265 * prompt_scale, base, width * prompt_scale, height, "")
 		button.accessibility_name = label
+	prompt_height = bottom - base
 	if not compact:
 		more_actions.hide()
 
@@ -1897,15 +1906,16 @@ func _prompt(i: int) -> void:
 		r.position.x += 35
 		r.size.x -= 35
 	var label := b.accessibility_name
-	var lines := label.split("\n") if label.contains("\n") else _lines(label, r.size.x - 10, 15)
-	var line := Rect2(r.position + Vector2(5, 2), Vector2(r.size.x - 10, 20))
+	var size := roundi(15 * prompt_scale)
+	var lines := label.split("\n") if label.contains("\n") else _lines(label, r.size.x - 10, size)
+	var line := Rect2(r.position + Vector2(5, 2 * prompt_scale), Vector2(r.size.x - 10, 20 * prompt_scale))
 	if lines[1].is_empty():
-		line.position.y += 10
-	_text(line, lines[0], 15, GOLD if options[i].get("missing_trade") else LIGHT)
+		line.position.y += 10 * prompt_scale
+	_text(line, lines[0], size, GOLD if options[i].get("missing_trade") else LIGHT)
 	for j in range(1, lines.size()):
-		line.position.y += 20
-		var pt := 15
-		while pt > 12 and font.get_string_size(lines[j], HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > line.size.x:
+		line.position.y += line.size.y
+		var pt := size
+		while pt > roundi(12 * prompt_scale) and font.get_string_size(lines[j], HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > line.size.x:
 			pt -= 1
 		_text(line, lines[j], pt, GOLD if j == 2 else LIGHT)
 
@@ -1946,7 +1956,7 @@ func _paint() -> void:
 	if more_actions.visible:
 		var toggle := more_actions.get_rect()
 		_box(toggle, GOLD if more_actions.is_hovered() else BRASS)
-		_text(toggle, more_actions.accessibility_name, 15, GOLD)
+		_text(toggle, more_actions.accessibility_name, roundi(15 * prompt_scale), GOLD)
 
 
 func _draw_experience() -> void:

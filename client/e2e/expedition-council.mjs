@@ -79,8 +79,9 @@ const journalReview = process.argv.find((arg) =>
   arg.startsWith("--journal-review="),
 );
 const family = visit ? "resident" : approach ? "approach" : "pledge";
-const keyboard = process.argv.includes("--keyboard");
-const portrait = process.argv.includes("--portrait");
+const phone = process.argv.includes("--phone");
+const portrait = phone || process.argv.includes("--portrait");
+const keyboard = process.argv.includes("--keyboard") || (risk && !portrait);
 const dir = mkdtempSync(join(root, "client/tmp/council-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
@@ -171,9 +172,11 @@ async function run() {
   assert(Number(bound) > 0);
   const base = "http://127.0.0.1:" + bound;
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
-    viewport: portrait
-      ? { width: 820, height: 1180 }
-      : { width: 1280, height: 720 },
+    viewport: phone
+      ? { width: 390, height: 844 }
+      : portrait
+        ? { width: 820, height: 1180 }
+        : { width: 1280, height: 720 },
     hasTouch: !keyboard,
     headless: true,
     ...(process.platform === "darwin"
@@ -1602,7 +1605,34 @@ async function run() {
     return;
   }
   if (risk) {
-    const first = await open();
+    const controls = phone
+      ? {
+          talk: [300, 680],
+          ArrowDown: [190, 360],
+          ArrowUp: [190, 310],
+          Enter: [125, 780],
+          Escape: [190, 780],
+        }
+      : {
+          talk: [654, 874],
+          ArrowDown: [420, 534],
+          ArrowUp: [420, 486],
+          Enter: [330, 1101],
+          Escape: [410, 1101],
+        };
+    const choose = async (key) => {
+      if (keyboard) return press(key);
+      await page.touchscreen.tap(...controls[key]);
+      await page.waitForTimeout(240);
+    };
+    const talk = async () => {
+      if (keyboard) return open();
+      const reply = frame((f) => f.events?.some((e) => e.kind === "council"));
+      await choose("talk");
+      return (await reply).council;
+    };
+    await shot("before");
+    const first = await talk();
     assert.deepEqual(
       first.topics.map((topic) => topic.level),
       [3, 5],
@@ -1610,24 +1640,24 @@ async function run() {
     assert.equal(first.selected, "nettle");
     await shot("offers");
     const higher = frame((f) => f.council?.selected === "cache");
-    await press("ArrowDown");
+    await choose("ArrowDown");
     const offer = await higher;
     assert.equal(offer.council.errand.status, "offer");
     assert(!offer.path?.length);
     await shot("risk");
     const lower = frame((f) => f.council?.selected === "nettle");
-    await press("ArrowUp");
+    await choose("ArrowUp");
     assert.equal((await lower).council.errand.status, "offer");
     const confirmed = frame((f) => f.council?.selected === "cache");
-    await press("ArrowDown");
+    await choose("ArrowDown");
     assert.equal((await confirmed).council.errand.status, "offer");
     const pinned = frame((f) => f.pinned === "cache");
-    await press("Enter");
+    await choose("Enter");
     const accepted = await pinned;
     if (accepted.council) {
       assert.equal(accepted.council.errand.status, "active");
       await shot("in-progress");
-      await press("Escape");
+      await choose("Escape");
       const tracked = await frame((f) => f.pinned === "cache");
       assert(!tracked.path?.length);
     }
@@ -1635,7 +1665,7 @@ async function run() {
     assert.equal(accepted.party[0].x, offer.party[0].x);
     assert.equal(accepted.party[0].z, offer.party[0].z);
     await shot("accepted");
-    const reopened = await open();
+    const reopened = await talk();
     assert.equal(reopened.selected, "cache");
     assert.equal(reopened.errand.status, "active");
     assert.deepEqual(errors, []);

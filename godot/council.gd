@@ -322,7 +322,7 @@ func _fit(label: Label, x: float, y: float, width: float) -> float:
 func _place_page(view: Vector2) -> void:
 	sheet.layout(view, touch)
 	if view.x <= view.y and is_instance_valid(speaker.get("eyes")):
-		var readable := maxf(1., view.y * .68 / sheet.size.y)
+		var readable := maxf(1., view.y * (.725 if card.has("errand") and sheet.topic_pitch > 48 else .68) / sheet.size.y)
 		if sheet.scale.y > readable:
 			sheet.scale = Vector2.ONE * readable
 			sheet.position.x = roundf((view.x - sheet.size.x * readable) * .5)

@@ -112,6 +112,17 @@ func _check_scouting(hud: HUD, duration: float) -> void:
 	hud.foe.clear()
 	hud._layout_actions(672., 850.)
 	assert(hud.visible_actions() == 3 and not hud.more_actions.visible)
+	for width in [390., 430., 540.]:
+		hud.prompt_scale = 688. / width
+		hud._layout_actions(688., 850.)
+		for i in 3:
+			var bounds: Rect2 = hud.nearby[i].get_rect()
+			assert(bounds.position.x >= 190.)
+			assert(bounds.size.y / hud.prompt_scale >= 44.)
+			if i:
+				assert(bounds.end.y < hud.nearby[i - 1].position.y)
+		assert(absf(850. - hud.prompt_height - hud.nearby[2].position.y) < 1.)
+	hud.prompt_scale = 1.
 
 
 func _check_handoff(hud: HUD) -> void:
