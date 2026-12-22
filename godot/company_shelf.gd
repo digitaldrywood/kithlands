@@ -318,6 +318,10 @@ func _layout() -> void:
 	retry.size = Vector2(222, 48)
 	retry.position = Vector2((page.size.x - retry.size.x) * .5, page.size.y / 2 + 16)
 	settings.layout()
+	for text in page.get_children() + preview.get_children():
+		if text is Label or text is Button:
+			text.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
+			text.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 
 
 func _process(_dt: float) -> void:

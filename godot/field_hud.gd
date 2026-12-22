@@ -986,7 +986,13 @@ func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var portrait := view.y > view.x * 1.25
 	# Keep the right-aligned enemy plaque clear of the touch handoff targets.
-	sheet.scale = Vector2.ONE * (minf(1.86, view.x / 672.) if portrait else 1.0)
+	var scale_factor := minf(1.86, view.x / 672.) if portrait else 1.0
+	if not is_equal_approx(sheet.scale.x, scale_factor):
+		sheet.scale = Vector2.ONE * scale_factor
+		for child in steps.get_children():
+			if child is Label or child is Button:
+				child.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
+				child.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	sheet.size = view / sheet.scale
 	var w := sheet.size.x
 	var h := sheet.size.y
