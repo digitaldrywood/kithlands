@@ -66,6 +66,7 @@ const promise = ["waiting", "reunion"].find((s) =>
 const visit = Boolean(promise) || process.argv.includes("--visit");
 const kept = process.argv.includes("--kept");
 const skip = process.argv.includes("--unpledged");
+const rescueReminder = process.argv.includes("--rescue-reminder");
 const checkpointStage = ["pledge", "rescue"].find((stage) =>
   process.argv.includes("--resume-" + stage),
 );
@@ -128,7 +129,9 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_CLEARED: process.argv.includes("--cleared") ? "1" : "0",
     KITHLANDS_COUNCIL_KEPT: kept ? "1" : "0",
     KITHLANDS_COUNCIL_SKIP: skip ? "1" : "0",
-    KITHLANDS_COUNCIL_CHECKPOINT: checkpointStage ?? "",
+    KITHLANDS_COUNCIL_CHECKPOINT: rescueReminder
+      ? "reminder"
+      : (checkpointStage ?? ""),
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
   },
   stdio: "inherit",
@@ -1798,6 +1801,22 @@ async function run() {
     await press("j");
     await shot("handoff");
     await press("Escape");
+  }
+  if (rescueReminder) {
+    const speaker = await open();
+    if (speaker.reminder) await press("r");
+    const current = await frame((f) => f.council?.errand?.status === "active");
+    const accord = JSON.parse(
+      readFileSync(join(root, "shared/field_accords.json"), "utf8"),
+    )[hero];
+    assert.equal(current.council.clue, accord.trial.task);
+    assert.equal(current.council.question, accord.offer);
+    await shot("rescue-reminder");
+    await press("Escape");
+    await frame((f) => !f.council);
+    assert.deepEqual(errors, []);
+    console.log("PASS rescue reminder", hero);
+    return;
   }
   if (process.argv.includes("--speaker-step")) {
     const before = await frame((f) => f.party?.length);

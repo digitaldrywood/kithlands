@@ -80,9 +80,13 @@ func (f *fieldSession) reminderCard(d storyDef, speaker string) *councilCard {
 	f.chapterFrame(d, step, &frame)
 	details := f.originDetails(d, "offer")
 	details.Status = "active"
+	clue := d.Opening.Recaps[step-1]
+	if d.preparing(&f.expedition) {
+		clue = d.Chronicle.Accord.Trial.Task
+	}
 	card := &councilCard{
 		Dismiss: "recap:" + d.ID + ":decline", HeroID: d.ID, Name: speaker,
-		Quest: frame.Story.Name, Clue: d.Opening.Recaps[step-1], Question: frame.Story.Objective, Errand: details,
+		Quest: frame.Story.Name, Clue: clue, Question: frame.Story.Objective, Errand: details,
 		Replies: []answer{},
 	}
 	if run, _ := f.activeFellow(); run != nil {

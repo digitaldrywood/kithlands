@@ -165,6 +165,35 @@ func TestOpeningRecap(t *testing.T) {
 	}
 }
 
+func TestGuardianReminder(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			for _, plan := range []int{standWatch, offerAid} {
+				f := fresh(t)
+				f.storyAction("story:" + d.ID)
+				f.Chapters[d.ID] = sentinel
+				f.questItem("approach:"+d.ID, plan)
+				f = reloadOrders(t, f)
+				site := f.reminderSite(d)
+				f.warp(f.place(site).point)
+				f.useSite(site)
+				f.interact()
+				if d.Steps[0][0] != "npc" {
+					f.reply("reply:reminder:" + d.ID)
+				}
+				card := f.conversation()
+				want := d.Opening.Recaps[sentinel-1]
+				if plan == offerAid {
+					want = d.Chronicle.Accord.Trial.Task
+				}
+				if card == nil || card.Clue != want || card.Question != f.currentStoryCard().Objective {
+					t.Fatalf("plan %d expected %q, got %+v", plan, want, card)
+				}
+			}
+		})
+	}
+}
+
 func TestResidentReminder(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		if d.Steps[0][0] == "npc" {
