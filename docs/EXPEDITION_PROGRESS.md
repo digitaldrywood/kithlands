@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Keeping a spell in view
+
+In 07df0ae5 an open tooltip keeps its side if both sides are equally clear. The earlier browser replay still switched sides because the forecast would have touched the tracker. Allowing up to 16 pixels of the gap above the desktop action bar kept [both stages of recovery](proofs/expedition-steady-ub8SxHkv/recovery.webp) on the left. Also inspected [the portrait hold](proofs/expedition-steady-ub8SxHkv/touch.webp). Ran `node client/e2e/expedition-party-battle.mjs 23188 --low-mana --inspect-skill` and `node client/e2e/expedition-party-battle.mjs 23188 --incoming --inspect-skill --touch` in headless Chrome. `godot --headless --path godot --script "$PWD/scripts/field_action_tip_test.gd" --quit-after 500` covered more restrictive placements for loot, warnings and party movement. Headless reticle, target and action key tests passed along with the client build and five layout and terrain tests.
+
 ## December 22 · The cost of a party spell
 
 Build 7e5c2d16 shows the caster’s projected mana in the skill tooltip and their party frame. In headless Chrome I watched [Mira short by 19](proofs/expedition-mana-7b5x5oRK/inspecting.webp) recover to [exactly 23 mana](proofs/expedition-mana-7b5x5oRK/affordable.webp) without spending it. [Touch inspection](proofs/expedition-mana-7b5x5oRK/touch.webp) kept the forecast open without ordering a cast. The separate full-mana order cost Mira 23 and healed Alden for 37 through a switch to Rook. Ran `node client/e2e/expedition-party-battle.mjs 23184 --incoming --inspect-skill` with and without `--touch` and repeated with `--low-mana` in place of `--incoming`. `godot --headless --path godot --script "$PWD/scripts/field_action_tip_test.gd" --quit-after 500`, the client build, formatter check and five layout and terrain tests passed. The desktop tooltip changed sides as the healing forecast appeared. Review placement as the cost and target change.
