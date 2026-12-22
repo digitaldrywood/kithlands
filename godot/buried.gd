@@ -42,7 +42,9 @@ static func build(region: Node, pieces: Array) -> void:
 				ledges[wall] = detail
 	for room in pieces:
 		if room.kind == "vault" or room.id == "hound":
-			region.add_child(cavern(room, tiles))
+			var wall := cavern(room, tiles)
+			region.add_child(wall)
+			region.cavern_bounds.append(wall.transform * wall.mesh.get_aabb())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7182
 	var talus := {}

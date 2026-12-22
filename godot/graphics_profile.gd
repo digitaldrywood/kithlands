@@ -3,6 +3,7 @@ extends RefCounted
 ## Stable indices stored by the preferences endpoint.
 enum Level { PERFORMANCE, HIGH, ULTRA }
 const LABELS := ["Performance", "High", "Ultra"]
+const FAR_PLANES := [36., 42., 112.]
 const LEAN := &"kithlands_lean"
 const SCATTER := &"kithlands_scatter"
 const SHIMMER := &"kithlands_shimmer"
@@ -39,6 +40,18 @@ static func bind_scatter(detail: GeometryInstance3D) -> void:
 		detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+static func cavern_depth(level: int, camera: Transform3D, focus: Vector3, walls: Array[AABB]) -> float:
+	var depth: float = FAR_PLANES[level]
+	if level == Level.ULTRA:
+		return depth
+	var forward := -camera.basis.z
+	for wall in walls:
+		if wall.grow(1.).has_point(focus):
+			var farthest := wall.get_support(forward)
+			depth = maxf(depth, forward.dot(farthest - camera.origin) + 1.)
+	return depth
+
+
 static func apply(game: Node, values: Dictionary) -> void:
 	var view := game.get_viewport()
 	var level := int(values.graphics)
@@ -52,7 +65,7 @@ static func apply(game: Node, values: Dictionary) -> void:
 	view.scaling_3d_scale = [1., .85, .7][int(values.resolution)]
 	view.mesh_lod_threshold = [3.5, 2., 1.][level]
 	view.msaa_3d = Viewport.MSAA_2X if full and forward else Viewport.MSAA_DISABLED
-	game.camera.far = [36., 42., 112.][level]
+	game.camera.far = FAR_PLANES[level]
 	sun.shadow_enabled = values.shadows == 0
 	sun.directional_shadow_max_distance = [18., 24., 32.][level]
 	sun.directional_shadow_mode = (

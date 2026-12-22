@@ -2836,6 +2836,13 @@ func _follow_party(dt: float) -> void:
 				Sign.arrange_captions(camera, land.residents.captions, leader, protected)
 	_place_battle_captions(dt)
 	if booted:
+		var graphics := preload("res://graphics_profile.gd")
+		var level := int(shelf.settings.values.graphics)
+		var far_plane: float = graphics.FAR_PLANES[level]
+		if climate.active in ["vault", "court"]:
+			far_plane = graphics.cavern_depth(level, camera.global_transform, center, region.cavern_bounds)
+		if not is_equal_approx(camera.far, far_plane):
+			camera.far = far_plane
 		climate.camera_depth(camera.position.distance_to(focus), camera.far)
 	# Reuse the portrait light for diffuse reef and lava bounce. Keep
 	# the source near shoulder height as the camera pitches overhead.

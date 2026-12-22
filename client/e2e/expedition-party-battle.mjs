@@ -309,17 +309,23 @@ try {
       Number(bound) > 0 &&
       Number(bound) <= 65535,
   );
+  const settings = {};
   if (
     (groundSpell || hybrids || ricochet || reckoning) &&
     process.argv.includes("--reduced")
-  ) {
+  )
+    settings.motion = 1;
+  if (hybrids && process.argv.includes("--performance")) settings.graphics = 0;
+  if (Object.keys(settings).length) {
     const prefs = await fetch("http://127.0.0.1:" + bound + "/preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ motion: 1 }),
+      body: JSON.stringify(settings),
     });
     assert.equal(prefs.status, 200);
-    assert.equal((await prefs.json()).motion, 1);
+    const saved = await prefs.json();
+    for (const [key, value] of Object.entries(settings))
+      assert.equal(saved[key], value);
   }
   browser = await engine.launchPersistentContext(join(dir, "profile"), {
     viewport: phone

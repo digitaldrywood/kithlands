@@ -121,6 +121,7 @@ var _lids := {}
 var _unopened := {}
 var _chest_lights := {}
 var _vault_bells := {}
+var cavern_bounds: Array[AABB] = []
 var _hollow_lands := {}
 const LOOT_LIGHTS := preload("res://loot_lights.gd")
 const CHEST_REACH := .34

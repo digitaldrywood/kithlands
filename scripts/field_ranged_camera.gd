@@ -8,6 +8,41 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_depth(game) -> void:
+	var level: int = game.shelf.settings.values.graphics
+	var orbit: float = game.orbit
+	var original: Vector3 = game.center
+	var profile := preload("res://graphics_profile.gd")
+	var checks := 0
+	for tier in [profile.Level.PERFORMANCE, profile.Level.HIGH, profile.Level.ULTRA]:
+		game.shelf.settings.values.graphics = tier
+		for angle in 8:
+			game.orbit = PI * .25 * angle
+			for frame in 24:
+				game._follow_party(.05)
+			var camera: Camera3D = game.camera
+			for wall: AABB in game.region.cavern_bounds:
+				if not wall.has_point(game.center):
+					continue
+				for index in 8:
+					var point := camera.to_local(wall.get_endpoint(index))
+					if -point.z >= camera.far:
+						push_error("Cavern clipped at tier %d, angle %d, depth %.2f" % [tier, angle, -point.z])
+						failed = true
+					checks += 1
+				var outside := wall.end + Vector3.ONE * 8.
+				if profile.cavern_depth(tier, camera.global_transform, outside, [wall]) != profile.FAR_PLANES[tier]:
+					push_error("Cavern range persisted outside the chamber")
+					failed = true
+	if checks != 192:
+		push_error("Missing boss chamber bounds")
+		failed = true
+	print("Checked ", checks, " cavern corners")
+	game.shelf.settings.values.graphics = level
+	game.orbit = orbit
+	game.center = original
+
+
 func _check_boss_view(game) -> void:
 	var tank = game.actors[game.state.party[0].id]
 	var boss = game.actors[game.state.target]
@@ -139,6 +174,7 @@ func _run() -> void:
 		while game.link.in_flight:
 			await process_frame
 		if headless and not early:
+			_check_depth(game)
 			_check_boss_view(game)
 			_check_handoffs(game)
 		for i in 4:
