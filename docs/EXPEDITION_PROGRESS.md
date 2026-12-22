@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Dodging with the touch stick
+
+Retested the Iron Steward handoff on build 2f55f17a in headless Chrome. The test now taps Rook, presses the center of the stick, drags forward and releases before the spell lands. It checks that Rook started inside, exited while the cast was live, stopped moving on release, kept 1 HP and left Bulwark ready. The initial wide-tablet test missed the stick, leaving Rook in place until he died. I adjusted its touch coordinates to match the visible control.
+
+Ran `node client/e2e/expedition-party-battle.mjs 23077 --chain --last-chance --tall` and repeated with `--phone` and `--touch` instead of `--tall`. Inspected [740×1120](proofs/expedition-stick-DJCZu862/tall.webp), [390×844](proofs/expedition-stick-DJCZu862/phone.webp) and [840×1020](proofs/expedition-stick-DJCZu862/touch.webp). These are touch emulations. A wedge of foreground scenery crosses the floor on the initial views. The full `make test` run through 6a99b3c5 passed. The next full run started after 2f55f17a.
+
 ## December 22 · Escaping at one hit point
 
 Build 2f55f17a checks whether a guard would still leave someone dead at impact. The prompt keeps the handoff available when the shield cannot save them. The forecast includes overlapping casts through the selected deadline, Intercede and the immediate healing from Tide. It does not assume future healing ticks or movement. An automatic tank can still cover a surviving ally when another needs to dodge. Manual casts remain available.

@@ -136,7 +136,9 @@ if (reckoning)
   assert(guardian?.release, "Choose a Reckoning boss with a ground release");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const phone = process.argv.includes("--phone");
-if (phone && !hybrids) throw Error("Use --phone with --hybrids");
+const lastChance = process.argv.includes("--last-chance");
+if (phone && !hybrids && !lastChance)
+  throw Error("Use --phone with --hybrids or --chain --last-chance");
 const tall = phone || process.argv.includes("--tall");
 if (
   tall &&
@@ -154,7 +156,8 @@ const portrait = tall || process.argv.includes("--touch");
 if (
   engine === webkit &&
   portrait &&
-  ((reckoning && process.argv.includes("--evade")) ||
+  (lastChance ||
+    (reckoning && process.argv.includes("--evade")) ||
     (groundSpell && process.argv.includes("--dodge")))
 )
   throw Error("The portrait dodge test uses Chrome touch events");
@@ -193,7 +196,6 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   },
   stdio: "inherit",
 });
-const lastChance = process.argv.includes("--last-chance");
 if (lastChance) {
   assert(chain);
   const state = JSON.parse(readFileSync(save, "utf8"));
@@ -620,6 +622,7 @@ try {
       const hero = f.party[0];
       if (lastChance) {
         entry.fatalHit = striker.impact_lethal;
+        entry.rookPosition = [striker.x, striker.z];
         entry.blot = f.enemies.find((e) => e.id === "lock_scribe")?.remaining;
         entry.guarding = f.skills.some(
           (s) => s.id === "guard" && s.remaining > 0,
@@ -1009,19 +1012,40 @@ try {
     await page.waitForTimeout(250);
     await shot("last-chance");
     assert(trace.at(-1).fatalHit);
-    if (tall) await page.touchscreen.tap(60, 130);
+    if (portrait) await page.touchscreen.tap(46, phone ? 86 : tall ? 130 : 77);
     else await page.keyboard.press("F2");
-    await waitFor((f) => f.leader === 1);
-    await page.keyboard.down("w");
+    const takeover = await waitFor((f) => f.leader === 1);
+    assert(takeover.fatalHit);
+    const stick = portrait ? await browser.newCDPSession(page) : null;
     try {
-      await waitFor((f) => !f.fatalHit);
+      if (stick) {
+        const [x, y] = phone ? [62, 612] : tall ? [117, 845] : [70, 935];
+        await stick.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x, y }],
+        });
+        await stick.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x, y: y - 60 }],
+        });
+      } else await page.keyboard.down("w");
+      const escaped = await waitFor((f) => !f.fatalHit);
+      assert(escaped.blot > 0);
+      assert.notDeepEqual(escaped.rookPosition, takeover.rookPosition);
     } finally {
-      await page.keyboard.up("w");
+      if (stick) {
+        await stick.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await stick.detach();
+      } else await page.keyboard.up("w");
     }
     assert.equal(trace.at(-1).hp[1], 1);
     await shot("clear");
     const safe = await waitFor((f) => !f.blot);
     assert.equal(safe.hp[1], 1);
+    assert.deepEqual(safe.rookPosition, trace.at(-3).rookPosition);
     assert(!trace.some((f) => f.guarding));
     assert.deepEqual(errors, []);
     console.log("PASS handoff and escape at 1 HP");
