@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Riding into a patrol
+
+On codex/old-mill-3d at b0659862, a mount fades from its last pose over 240 ms as its rider leaves the saddle. Reduced motion shortens this to 120 ms and skips the forward drift. The [Briar Wolf encounter](proofs/expedition-combat-ride-IsXOU6/release.webp) shows Rowan’s approach, the horse fading, the rider descending and the first exchange of blows. I inspected the recording from the normal play camera. There are gaps between captured frames, so the sequence does not establish a frame rate.
+
+Ran `node client/e2e/expedition-mount.mjs 22864 --combat-dismount` in headless Chromium. The test sends one ground destination to the private fixture, presses Space as the rider enters detection range and checks that combat starts without an F4 dismount request. The server picked the Briar Wolf. Other mounts still need visual review in combat.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 180 -- --dismount`. Both motion settings passed release and cleanup checks across nine origins alongside the 108 landing cases. In client, `npx prettier --check e2e/expedition-mount.mjs`, `npx vitest run src/scenes/walkPlayback.test.js src/systems/renderMode.test.js` and `npm run build` passed. Mac app 22865 passed signature verification, 206 data comparisons and headless first quest and reload checks for Fenn/song and Rook/oath. Native Metal visuals remain unverified.
+
 ## December 21 · Landing from the saddle
 
 Build c3333def on codex/old-mill-3d keeps the rider’s vertical speed and blends from the saddle pose into the ground pose. Combat releases the mount immediately. Manual F4 still waits for the animal to land. The [browser sequence](proofs/expedition-dismount-GGhk4S/landing.webp) shows the manual case. The horse still disappears at release.
