@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Clues on the hatchlings
+
+On codex/old-mill-3d at 74b2b06b, the [Cinderling carries a coal](proofs/expedition-hatchlings-YEwtIl/rook-profile.webp) against its moving jaw, with a hot seam reflected under the chin. The [Tideglass Nymph has blue dye](proofs/expedition-hatchlings-YEwtIl/fenn-profile.webp) running down its right claw. Its other claw keeps the natural red shell. The coal adds 64 triangles on the hatchling. The dye uses the existing shell material pass.
+
+Ran `node client/e2e/expedition-turn.mjs 22872 --hero=rook --opening --fight-prompt --inspect-hatchling` and repeated with `--hero=fenn`. Inspected both profiles and [Rook's combat view](proofs/expedition-hatchlings-YEwtIl/rook-fight.webp) and [Fenn's combat view](proofs/expedition-hatchlings-YEwtIl/fenn-fight.webp) in headless Chrome. The inspection route stops 2.65 m from the original encounter point to give the camera room. The previous direct trip to the enemy's center put Rook on top of the newt. Direct ground movement and contact range are unchanged. The nymph's lunge can still end directly against Fenn.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_patrol_test.gd" --quit-after 400`. Checked both details during selection and deselection, the coal's mesh and attachment, and the absence of the markings on hunters and guardians. All 1,043 patrol mesh comparisons passed. In client, `npx prettier --check e2e/expedition-turn.mjs`, `npx vitest run src/systems/renderMode.test.js src/data/battleCharacters.test.js` and `npm run build` passed. The 153 MB Mac build 22873 passed local signature verification, 206 data comparisons and headless Fenn/song and Rook/oath quest and reload checks. Native Metal appearance remains unverified.
+
 ## December 21 · Restarting a broken sequence
 
 On codex/old-mill-3d at f08cb9f5, a wrong buoy or mine control clears the sequence. The journal and quest giver name the first step and label the missed step separately. Asking for a hint keeps the feedback and places the next action in the hint line.
