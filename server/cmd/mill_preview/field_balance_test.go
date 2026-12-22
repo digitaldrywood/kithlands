@@ -105,7 +105,8 @@ func TestFieldBelfryTeams(t *testing.T) {
 		}
 	}
 	unansweredDowns := 0
-	for _, policy := range []string{"uncountered", "attentive", "relaxed"} {
+	for _, policy := range []string{"no-guard-or-interrupt", "uncountered", "attentive", "relaxed"} {
+		skipCounters := policy == "no-guard-or-interrupt" || policy == "uncountered"
 		won, downs, tries := 0, 0, 0
 		low := 100
 		elapsed := 0.0
@@ -126,12 +127,12 @@ func TestFieldBelfryTeams(t *testing.T) {
 						t.Fatalf("unexpected levels %v or boss %s", levels, e.ID)
 					}
 					f.warp(e.add(point{-1.4, 0}))
-					c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, relaxed: policy == "relaxed", skipCounters: policy == "uncountered"}
+					c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, relaxed: policy == "relaxed", skipCounters: skipCounters, skipAncestry: policy == "uncountered"}
 					for f.Elapsed < 100 && c.v.Combat {
 						c.fight()
 					}
 					t.Logf("trial,%s,%s,%s,%s,%d,%d,%d,%d,%d,%d,%d,%.1f", policy, a, b, d, levels[0], levels[1], levels[2], c.counters, c.downs, c.low, e.HP, f.Elapsed)
-					if (policy == "uncountered") != (c.counters == 0) || c.combat == 0 {
+					if skipCounters != (c.counters == 0) || c.combat == 0 {
 						t.Fatalf("%s %v had %d combat ticks and %d counters", policy, f.Lineup, c.combat, c.counters)
 					}
 					tries++

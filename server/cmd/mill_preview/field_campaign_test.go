@@ -20,7 +20,7 @@ type campaign struct {
 	approaches                                int
 	techniqueHits                             map[string]int
 	onlySkill                                 string
-	ignoreCounters                            bool
+	ignoreCounters, skipAncestry              bool
 	counters                                  int
 	tankHits, tankHeals, tankBasics           int
 	aidCasts                                  int
@@ -253,6 +253,9 @@ func (c *campaign) fight() {
 		}
 	}
 	for _, slot := range []int{4, 1, 3, 6, 8, 0, 2, 5} {
+		if slot == 8 && c.skipAncestry {
+			continue
+		}
 		s := v.Skills[slot]
 		if s.Locked || s.Reason != "" || (c.onlySkill != "" && s.ID != c.onlySkill) {
 			continue
