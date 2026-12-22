@@ -336,7 +336,8 @@ class Leg:
 		var corner := walk * smoothstep(.45, 1.45, absf(mount._curvature))
 		var lateral := absf(direction.x)
 		var sidestep := smoothstep(.6, 1., lateral) * (1. - walk)
-		var stance := lerpf(.29, .61, walk) - .09 * corner - .10 * sidestep
+		var lateral_release := lerpf(.065, .10, smoothstep(.82, 1., limb_scale))
+		var stance := lerpf(.29, .61, walk) - .09 * corner - lateral_release * sidestep
 		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
 		var flex := sin(PI * recovery)
 		var reach := stride * (stance * .5 - step + smoothstep(0., 1., recovery))
@@ -735,7 +736,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var facing := atan2(level.x, level.z)
 	var turn := angle_difference(_bearing, facing) / maxf(dt, .001) if dt > 0. else 0.
 	var reversing := not leap and _moving and _direction.dot(travel) < -.35 * distance
-	var turning := _turn_recovery > 0. and absf(turn) > 2.5
+	var turning := _moving and _turn_recovery > 0. and absf(turn) > 2.5
 	_redirecting = (.28 + .35 * _walk) if reversing else maxf(0., _redirecting - dt)
 	if turning:
 		_redirecting = maxf(.2, _redirecting)
@@ -773,6 +774,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	stride *= _gait.stride * (1. - (.35 + .17 * _walk) * lateral)
 	var outside_arc := absf(_curvature * _legs[1].rest.x) * (1. - _walk) * maxf(0., _direction.z)
 	stride /= 1. + minf(.14, outside_arc)
+	if turning and _walk < .5:
+		stride *= 1. - .14 * smoothstep(2.5, 5., absf(turn))
 	if _walk > 0.:
 		var stance := lerpf(.29, .61, _walk)
 		var curve := maxf(absf(_curvature), minf(2.4, absf(turn)) / maxf(.5, speed))

@@ -480,6 +480,19 @@ func _run() -> void:
 					await _conversation(card, economy.mounts[card.id].model, rate, bearing)
 		quit(int(failed))
 		return
+	if "--ride-only" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			var actor := ACTOR.new()
+			root.add_child(actor)
+			actor.set_process(false)
+			actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+			actor.attire.refresh([], card.role, card.title, card)
+			var profile: Dictionary = data.stories.filter(func(story): return story.id == card.id)[0].jump
+			_ride(actor, profile, economy.mounts[card.id].model)
+			actor.free()
+		quit(int(failed))
+		return
 	var bridge_only := "--bridge-only" in OS.get_cmdline_user_args()
 	var contacts_only := "--contacts-only" in OS.get_cmdline_user_args()
 	for entry in economy.mounts.values():
@@ -1192,6 +1205,9 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		check(false, model + " missing")
 		return
 	var saddle = actor.mount
+	var soles := {}
+	for leg in saddle._legs:
+		soles[leg] = leg.contact - leg.rest
 	actor.set_mount(model)
 	check(actor.mount == saddle and not actor.shadow.visible, model + " unstable mount")
 	actor._process(.016)
@@ -1248,17 +1264,15 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	for angle in [0., PI * .5, PI]:
 		saddle.rotation.y = angle
 		saddle.advance(.016, Vector3.ZERO)
+		check(saddle._redirecting == 0., model + " began a running reversal at rest")
 		for leg in saddle._legs:
-			var sole: Vector3 = leg.foot.to_global(leg.contact - leg.rest)
+			var sole: Vector3 = leg.foot.to_global(soles[leg])
 			var error := sole.y - deck.sample(sole)
 			check(absf(error) < .001, model + " missed the dock by " + str(error))
 	saddle.rotation.y = 0.
 	saddle.position.y = 0.
 	saddle.ground = null
 	saddle.advance(.016, Vector3.ZERO)
-	var soles := {}
-	for leg in saddle._legs:
-		soles[leg] = leg.contact - leg.rest
 	for rate in [30, 60, 120]:
 		_canter(actor, profile, model, rate, soles)
 		_directional(actor, model, rate, soles)
