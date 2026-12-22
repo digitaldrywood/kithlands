@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Frog Ferry Steps
+
+Oren’s level four quest now takes the party to the west bank below the mill after collecting four lantern nettles. Use F at the steps to light the boats, then return to Tess to choose a keepsake. Completed saves keep their credit. The new lamps use the existing discovery mark or completion record and stay separate from the Kingfisher Bridge memorial. The first position hid the boats under the crossing ferry. I moved them downstream and inspected [the moored and lit boats](proofs/expedition-ferries-4kXeO2JK/view.webp) in headless Chrome on f05fd261. `node client/e2e/expedition-council.mjs 23129 oren --keyboard --ferry` exercised the prompt, F and the four lights. `go test ./cmd/mill_preview -run '^Test(FerryLights|Memory.*|ReturningBondGates|Supply.*|FixedWorldAcrossLevels|NinthRollCallRecovery)$' -count=1` passed from server, including both story choices, salvage and reload. `make validate-data balance-sim` and Prettier passed. The preview served matching compressed and uncompressed packs.
+
 ## December 22 · Clicking a waiting guide
 
 In 78d08db4 a distant click on a paused escort uses the guide’s current position. The party stays put until the player moves. After escorting Bren 4.22 m and reloading at camp, the old post was 5 m away. [The click prompt and tracker both showed 7 m east](proofs/expedition-guide-click-fU9teorr/guide.webp). After walking over, F reopened the conversation and confirming resume moved Bren 0.41 m on his first step. The signed 153 MiB Mac app matched all 206 shared files and passed both Fenn Song and Rook Oath first-quest save reload checks headlessly.
