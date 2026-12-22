@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Regional armor shapes
+
+Compare [before](proofs/expedition-mantles-RX4GuVEz/before257.webp) and [after](proofs/expedition-mantles-RX4GuVEz/guards257.webp) in the browser. The top row shows Alden, Brin, Mira and Oren as Mill Wardens. The bottom shows Alden, Brin, Rook and Sol as Oathkeepers. Alden keeps the original fittings for comparison. Build 52cf8d16 adds six shoulder meshes and three sets of overlapping waist plates. The 38 starter fittings and 64 replacement masks passed headlessly. The browser creator tour covered all 38 choices and restored the saved selection. The remaining 30 outfits retained their weapons, armor and exposed anatomy in the side-by-side creator review.
+
+The fall checks in 6d059758 now include the starter shoulder and skip removed coat faces. Before the correction, Brin's Flame shoulder sank 102.2 mm and Rook's Flame coat hovered 37.8 mm. The default, STUDIO_OUTFITS=1 and STUDIO_OUTFITS=equipped runs of scripts/field_knockdown_test.gd passed headlessly. Across flat ground and two slopes, the largest resting errors were 3.2 mm for the 38 starters and 5.6 mm for the 38 equipped combinations. Equipped pieces can still penetrate by 18.2 mm in motion. Visual review of the falls remains open.
+
 ## December 22 · Crossing the square
 
 On 737303d7 Alden had an 83 ms browser frame interval on four passes through the square. These covered video recording, no recording, a delayed start and skipping the second jump. The WebGL trace identified first use of the unshaded instanced surface. Build 128936fe draws it once in the existing private web warmup viewport. The same trace saw no new shader sources during travel.
