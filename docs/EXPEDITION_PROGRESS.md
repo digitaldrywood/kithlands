@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Drawing the bow
+
+In e2482df1 the upper arm rolls to put the elbow hinge in the draw plane. In the Pine Hunter regression, peak wrist rotation at 60 Hz fell from 112° per frame to 19.4°. `godot --headless --path godot --script "$PWD/scripts/field_volley_test.gd" --quit-after 600 -- --grip` passed for seven archers at 24, 60 and 120 Hz. In the [first six intervals](proofs/expedition-orders-wpDkUJ/draw-c.webp) at 60 Hz, the hand follows the string across the chest without the earlier wrist reversal. The [turn toward a rear target](proofs/expedition-orders-wpDkUJ/draw-d.webp) at 24 Hz reaches the mark before release on frame eight. Reproduce with `FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=23222 bash scripts/expedition.command build` and `node client/e2e/expedition-turn.mjs 23222 --hero=alden --strike-turn --draw-wrist`, then repeat with `--rear-draw`. These Chrome poses use a stationary Alden and a staged target. The sleeve hides part of the wrist at full draw.
+
 ## December 22 · Room for five classes
 
 In cdc0ca78, tall phones use two columns and reserve a centered row for a fifth choice. `node client/e2e/expedition-headwear.mjs 23220 --touch --phone-classes` opened [Brin’s fifth class](proofs/expedition-orders-wpDkUJ/phone-fifth.webp), triggered [its bow preview](proofs/expedition-orders-wpDkUJ/phone-preview.webp), selected [Alden’s Pine Hunter](proofs/expedition-orders-wpDkUJ/phone-selected.webp) and saved and restored the hero at 390×844 in Chrome emulation. Headless field_class_picker_test.gd checked three to five classes at 390×844 and 720×1152, then returned to the tablet layout. The ancestry details above the class choices remain small on phones.
