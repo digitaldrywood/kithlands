@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Bites and rider balance
+
+In 83035601 the newt sizes its lunge to the distance and body scale. [Earlier and revised bites](proofs/expedition-landings-MKuVAswl/bites.webp) show Rook at 1.42 m. The earlier jaw closed 0.327 m from Rook’s central axis. The new bite reached 0.168 m on frame 11. The Chrome replay used `FIELD_GUARDIAN_LUNGE=newt node client/e2e/expedition-benchmark.mjs 23273`. The headless field_bank_test.gd checked 36 bite cycles and 27 approaches to Rook. The nearest shin axis was within 0.108 m for all three sizes. This measures jaw position relative to a bone, not exact surface collision.
+
+In 990e5961 the rider leans briefly as the mount reverses and settles on the level saddle. Reviewed the [bay](proofs/expedition-landings-MKuVAswl/bay.webp) and [stag](proofs/expedition-landings-MKuVAswl/stag.webp). The headless field_jump_test.gd reversal and landing runs covered nine mounts. Peak roll reached 6.1 degrees and settled within 0.06 degrees of upright. `KITHLANDS_RIDER=alden node client/e2e/expedition-mount.mjs 23274 --reverse-strafe` and the Mira --walk-strafe run passed purchase, reversal, jump, dismount, reload and remount. One earlier profile run reached the landing on foot for an unknown reason. The test now reports the server’s reason when available.
+
 ## December 22 · Where the blade ends
 
 In 21969e93 [the contact frame sits between windup and follow-through](proofs/expedition-strikes-xn5x5Lgf/blades.webp) for Kest, Fenn and Vara, top to bottom. The old centerline missed Kest’s curved edge by 201 mm. All three flashes originated within 0.07 mm of a mesh vertex on frame eight in Chrome using `node client/e2e/expedition-turn.mjs 23271 --strike-turn --hero=kest --frost-strike` and the other two founders. The headless field_limb_test.gd passed all 38 selections.
