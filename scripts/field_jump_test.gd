@@ -296,6 +296,42 @@ func _dismount(story: Dictionary, model: String, hz: int) -> void:
 	actor.free()
 
 
+func _airborne_knockdown(story: Dictionary, model: String, hz: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+	var dt := 1. / hz
+	for riding in [false, true]:
+		for phase in [.23, .5, .78]:
+			var label := "%s %d Hz mounted=%s fall %.2f" % [story.id, hz, riding, phase]
+			actor.set_mount(model if riding else "")
+			for tick in 5:
+				actor._process(dt)
+			check(actor.jump(story.jump, false), label + " jump refused")
+			for tick in 2 * hz:
+				actor._process(dt)
+				if actor.jumping and actor.bones.leap.flight >= phase:
+					break
+			var start := actor.rig.position.y
+			check(start > .2, label + " missed jump")
+			actor.down = true
+			actor.set_mount("")
+			actor._process(dt)
+			check(absf(actor.rig.position.y - start) < 7. * dt, label + " snapped to ground")
+			if phase == .23:
+				check(actor.rig.position.y > start, label + " lost upward momentum")
+			check(not actor.jump(story.jump, false), label + " jumped while down")
+			for tick in 2 * hz:
+				actor._process(dt)
+			check(not actor.jumping and actor.bones.fallen == 1., label + " failed to settle")
+			actor.down = false
+			for tick in hz:
+				actor._process(dt)
+			check(actor.rig.position.is_zero_approx() and actor.bones.fallen == 0., label + " failed to revive")
+	actor.free()
+
+
 func _run() -> void:
 	var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
 	var data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
@@ -357,6 +393,14 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if "--air-fall" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for story in data.stories:
+			for hz in [30, 60, 120]:
+				_airborne_knockdown(story, economy.mounts[story.id].model, hz)
+		if "--air-fall" in OS.get_cmdline_user_args():
+			print("Airborne knockdowns checked for ", data.stories.size(), " origins")
+			quit(int(failed))
+			return
 	if "--dismount" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		await _release_mounts(data.stories, economy.mounts)
 		for story in data.stories:
@@ -2989,4 +3033,7 @@ func _interruptions(actor: ACTOR, profile: Dictionary) -> void:
 	actor._process(profile.duration * .4)
 	actor.down = true
 	actor._process(1. / 60.)
-	check(not actor.jumping, label + " stayed airborne after falling")
+	check(actor.rig.position.y > 0., label + " snapped down in flight")
+	for frame in 90:
+		actor._process(1. / 60.)
+	check(not actor.jumping and actor.bones.fallen == 1., label + " stayed airborne after falling")

@@ -710,7 +710,7 @@ func set_mount(model: String, animate: bool = false) -> void:
 		return
 	_takeoff.clear()
 	_seat_pose.clear()
-	if mount and model.is_empty() and _seat_sampled and visible and not down:
+	if mount and model.is_empty() and _seat_sampled and visible:
 		_leave_saddle()
 	_seat_sampled = false
 	if jumping:
@@ -753,13 +753,13 @@ func set_mount(model: String, animate: bool = false) -> void:
 
 
 func _process(dt: float) -> void:
-	if not _seat_pose.is_empty() and (down or not visible):
+	if not _seat_pose.is_empty() and not visible:
 		_seat_pose.clear()
 		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
 	var previous_height := rig.position.y
 	if jumping:
 		rig.position.y = 0.
-		if down or not visible or not bones.leap.advance(dt):
+		if not visible or (down and bones.leap.flight <= 0.) or not bones.leap.advance(dt):
 			bones.leap = null
 	if not visible:
 		_mend_targets.clear()
@@ -961,7 +961,8 @@ func _process(dt: float) -> void:
 			_finish_strike()
 		return
 	var was_fallen := _loss > 0.
-	_loss = move_toward(_loss, float(down), dt * 1.65)
+	var grounded: bool = _seat_pose.is_empty() and (not jumping or bones.leap.flight >= 1.)
+	_loss = move_toward(_loss, float(down and grounded), dt * 1.65)
 	var normal := Vector3.UP
 	# The deck skin can sit above the landscape used for the actor pivot.
 	# Always derive the height afresh, including on the first step off a span.
