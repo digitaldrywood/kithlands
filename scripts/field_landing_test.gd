@@ -100,7 +100,7 @@ func _land(actor: Node3D, slope: Vector2, recoil: bool, moving: bool) -> void:
 			for j in node.mesh.get_surface_count():
 				var data := node.mesh.surface_get_arrays(j)
 				points.append_array(data[Mesh.ARRAY_VERTEX])
-				if actor.kind == "wolf" and node.skin:
+				if actor.kind in ["wolf", "goblin"] and node.skin:
 					if not weights.has(node):
 						weights[node] = PackedFloat32Array()
 					weights[node].append_array(data[Mesh.ARRAY_WEIGHTS])
@@ -149,11 +149,12 @@ func _land(actor: Node3D, slope: Vector2, recoil: bool, moving: bool) -> void:
 			var depth := INF
 			if weights.has(node):
 				var skeleton: Skeleton3D = node.get_node(node.skeleton)
-				var torso := skeleton.get_bone_global_pose(2)
+				var joint := 2 if actor.kind == "wolf" else 1
+				var pose: Transform3D = skeleton.get_bone_global_pose(joint) * node.skin.get_bind_pose(joint)
 				var blend: PackedFloat32Array = weights[node]
 				var points: PackedVector3Array = samples[node]
 				for j in points.size():
-					var v := points[j].lerp(torso * points[j], blend[j * 4 + 1])
+					var v := points[j].lerp(pose * points[j], blend[j * 4 + 1])
 					depth = minf(depth, axis.dot(v))
 			else:
 				for v: Vector3 in samples[node]:

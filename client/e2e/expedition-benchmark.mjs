@@ -46,15 +46,17 @@ const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
 const forage = process.env.FIELD_FORAGE === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
 const wolfFit = process.env.FIELD_WOLF_FIT === "1";
-const stagedFrames = wolfFit
-  ? 16
-  : escapePath
-    ? 35
-    : crossSlope || forage
-      ? 9
-      : roost
-        ? 22
-        : 0;
+const goblinFit = process.env.FIELD_GOBLIN_FIT === "1";
+const stagedFrames =
+  wolfFit || goblinFit
+    ? 16
+    : escapePath
+      ? 35
+      : crossSlope || forage
+        ? 9
+        : roost
+          ? 22
+          : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
 const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
@@ -805,7 +807,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-wolf(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-(?:wolf|goblin)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -887,6 +889,7 @@ async function capture(dir) {
         (schoolShadows ? "&school_shadows=1" : "") +
         (shoal ? "&shoal=1" : "") +
         (roost ? "&roost=1" : "") +
+        (goblinFit ? "&goblin_fit=1" : "") +
         (wolfFit ? "&wolf_fit=1" : "") +
         (escapePath ? "&escape_path=1" : "") +
         (forage ? "&forage=1" : "") +
@@ -938,11 +941,12 @@ async function capture(dir) {
       checkClimate(views, fronts);
     } else if (farPlanes) {
       checkFarPlanes(views);
-    } else if (wolfFit) {
+    } else if (wolfFit || goblinFit) {
+      const prefix = goblinFit ? "rook-goblin" : "fenn-wolf";
       for (const tick of [8, 16, 24, 32, 40, 48, 56, 60]) {
         const frame = String(tick).padStart(2, "0");
-        const rigid = views.get("fenn-wolfrigid" + frame);
-        const fitted = views.get("fenn-wolffit" + frame);
+        const rigid = views.get(prefix + "rigid" + frame);
+        const fitted = views.get(prefix + "fit" + frame);
         if (
           rigid?.tick !== tick ||
           fitted?.tick !== tick ||
@@ -950,7 +954,7 @@ async function capture(dir) {
           fitted.fitted !== true ||
           JSON.stringify(rigid.camera) !== JSON.stringify(fitted.camera)
         )
-          errors.push("Unmatched wolf shoulder pose " + tick);
+          errors.push("Unmatched " + prefix + " pose " + tick);
       }
     } else if (escapePath) {
       for (const place of ["alden", "fenn"]) {

@@ -285,6 +285,7 @@ func _tour() -> void:
 	var forage := false
 	var escape_path := false
 	var wolf_fit := false
+	var goblin_fit := false
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
@@ -368,6 +369,7 @@ func _tour() -> void:
 		forage = "forage=1" in flags
 		escape_path = "escape_path=1" in flags
 		wolf_fit = "wolf_fit=1" in flags
+		goblin_fit = "goblin_fit=1" in flags
 		cross_slope = "cross_slope=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
@@ -477,8 +479,8 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if wolf_fit:
-		route = ["fenn"]
+	if wolf_fit or goblin_fit:
+		route = ["rook" if goblin_fit else "fenn"]
 	elif escape_path:
 		route = ["fenn", "alden"]
 	elif forage:
@@ -516,8 +518,8 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if wolf_fit:
-			await _wolf_fit(snapshot)
+		if wolf_fit or goblin_fit:
+			await _limb_fit(snapshot, goblin_fit)
 		elif escape_path:
 			await _escape_study(place)
 			game.set_process(true)
@@ -931,7 +933,7 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 	return center if nearest <= 2. else Vector3.INF
 
 
-func _wolf_fit(snapshot: Dictionary) -> void:
+func _limb_fit(snapshot: Dictionary, goblin: bool) -> void:
 	_at_rail(snapshot, true)
 	await get_tree().create_timer(.5).timeout
 	game.set_process(false)
@@ -939,28 +941,44 @@ func _wolf_fit(snapshot: Dictionary) -> void:
 	game.sky.hide()
 	var actor = _wildlife(snapshot, true)
 	var camera: Camera3D = game.camera
-	camera.fov = 35.
-	actor.motion = 1.
+	camera.fov = 31. if goblin else 35.
+	actor.motion = 0. if goblin else 1.
+	var prefix := "rook-goblin" if goblin else "fenn-wolf"
 	var dt := 1. / 60.
 	for tick in 61:
 		var delta := Vector3.BACK * (1.55 if tick < 27 else 3.8) * dt
 		actor.phase += dt
-		actor.position += actor.basis * delta * actor._rest_scale.y
-		actor.position.y = actor.ground.sample(actor.position)
-		actor._creature.advance(actor, delta, dt, maxf(0., sin((tick - 38) * PI / 22.)), 0.)
+		if goblin:
+			actor.throwing = tick < 40
+			actor.attack = maxf(0., 1. - tick / 40.)
+			actor._creature.advance(actor, Vector3.ZERO, dt, maxf(0., sin((tick - 40) * PI / 20.)) if tick >= 40 else 0., 0.)
+			if tick == 21:
+				actor._creature.drop_stone()
+		else:
+			actor.position += actor.basis * delta * actor._rest_scale.y
+			actor.position.y = actor.ground.sample(actor.position)
+			actor._creature.advance(actor, delta, dt, maxf(0., sin((tick - 38) * PI / 22.)), 0.)
 		if tick not in [8, 16, 24, 32, 40, 48, 56, 60]:
 			continue
 		var target: Vector3 = actor.position + Vector3.UP * .69 * actor._rest_scale.y
 		camera.global_position = target + actor.basis * Vector3(-3.15, .33, .24) * actor._rest_scale.y
+		if goblin:
+			target = actor._creature._parts.ElbowR.global_position
+			camera.global_position = target + actor.basis * Vector3(1.52, .18, .38) * actor._rest_scale.y
 		_focus_study(target)
 		for fitted in [false, true]:
+			for arm in actor._creature._arms:
+				if fitted:
+					arm.flex()
+				else:
+					arm.bones.reset_bone_poses()
 			for mark in actor._creature._tracks:
 				if fitted:
 					mark.flex()
 				else:
 					mark.shoulder.reset_bone_poses()
 			await RenderingServer.frame_post_draw
-			var key := "fenn-wolf%s%02d" % ["fit" if fitted else "rigid", tick]
+			var key := "%s%s%02d" % [prefix, "fit" if fitted else "rigid", tick]
 			_capture_motion(key, {"tick": tick, "camera": _benchmark_camera(), "fitted": fitted})
 			await _wait_for_capture(key)
 	actor.free()

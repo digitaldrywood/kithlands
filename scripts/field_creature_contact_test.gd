@@ -136,6 +136,65 @@ func _wolf_flex(actor: ACTOR) -> void:
 		_check(delta.is_equal_approx(Basis.IDENTITY), "Wolf shoulder pulled off chest")
 
 
+func _goblin_weights(actor: ACTOR) -> void:
+	for side in ["L", "R"]:
+		var arm: MeshInstance3D = actor.body.get_node("Hand" + side)
+		var elbow: Node3D = arm.get_node("Elbow" + side)
+		var bones := arm.get_node_or_null(arm.skeleton) as Skeleton3D
+		_check(bones != null and arm.skin != null, "Missing goblin arm skin " + side)
+		if failed:
+			return
+		_check(bones.get_bone_count() == 2 and arm.skin.get_bind_count() == 2, "Goblin arm bindings")
+		if failed:
+			return
+		_check(bones.get_bone_rest(1).origin.is_equal_approx(elbow.position), "Offset elbow pivot")
+		var fixed := 0
+		var blended := 0
+		for surface in arm.mesh.get_surface_count():
+			var data := arm.mesh.surface_get_arrays(surface)
+			var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+			var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+			var indices: PackedInt32Array = data[Mesh.ARRAY_BONES]
+			for j in colors.size():
+				var slot := j * 4
+				var bend := weights[slot + 1]
+				_check(indices[slot] == 0 and (bend == 0. or indices[slot + 1] == 1), "Wrong elbow binding")
+				_check(absf(weights[slot] + bend - 1.) < .0001, "Unbalanced elbow weights")
+				var color := colors[j]
+				if color.g <= maxf(color.r, color.b):
+					_check(bend == 0., "Goblin armor bends with elbow " + side)
+					fixed += 1
+				elif bend > .001 and bend < .999:
+					blended += 1
+		_check(fixed > 0 and blended > 0, "Incomplete goblin arm coverage " + side)
+
+
+func _goblin_flex(actor: ACTOR) -> void:
+	for side in ["L", "R"]:
+		var arm: MeshInstance3D = actor.body.get_node("Hand" + side)
+		var elbow: Node3D = arm.get_node("Elbow" + side)
+		var bones: Skeleton3D = arm.get_node(arm.skeleton)
+		_check(bones.get_bone_global_pose(0).is_equal_approx(Transform3D.IDENTITY), "Goblin shoulder drift")
+		_check(bones.get_bone_global_pose(1).is_equal_approx(elbow.transform), "Goblin elbow detached " + side)
+
+
+func _goblin_throw(actor: ACTOR) -> void:
+	var releases: Array[Vector3] = []
+	actor.spell_release.connect(func(at: Vector3, _color: Color): releases.append(at))
+	actor.gesture("hit", "stone")
+	var arm: MeshInstance3D = actor.body.get_node("HandR")
+	var bones: Skeleton3D = arm.get_node(arm.skeleton)
+	for tick in 60:
+		var held := releases.is_empty()
+		actor._process(1. / 60.)
+		_goblin_flex(actor)
+		if held and not releases.is_empty():
+			var stone: MeshInstance3D = actor._creature._stone
+			var palm := arm.global_transform * bones.get_bone_global_pose(1) * stone.position
+			_check(releases[0].distance_to(palm) < .0001, "Stone missed weighted throwing arm")
+	_check(releases.size() == 1, "Expected one goblin stone release")
+
+
 func _rig(kind: String, variant := "hunter") -> int:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -148,6 +207,11 @@ func _rig(kind: String, variant := "hunter") -> int:
 		return 0
 	if kind == "wolf":
 		_wolf_weights(actor)
+	elif kind == "goblin":
+		_goblin_weights(actor)
+		if failed:
+			actor.free()
+			return 0
 	var anchors := {}
 	for tip in RIG_TIPS[kind]:
 		for side in ["L", "R"] if "@" in tip else [""]:
@@ -173,6 +237,8 @@ func _rig(kind: String, variant := "hunter") -> int:
 		actor._creature.advance(actor, Vector3(0., 0., .075), .03, hit, flinch)
 		if kind == "wolf":
 			_wolf_flex(actor)
+		elif kind == "goblin":
+			_goblin_flex(actor)
 		for part: MeshInstance3D in anchors:
 			var pose := part.global_transform
 			_check(pose.is_finite() and pose.basis.determinant() > .001, label + "collapsed " + part.name)
@@ -183,12 +249,15 @@ func _rig(kind: String, variant := "hunter") -> int:
 				moving[part] = true
 	for part: MeshInstance3D in anchors:
 		_check(moving.has(part), label + "frozen " + part.name)
-	if kind == "wolf":
+	if kind == "goblin":
+		_goblin_throw(actor)
+	if kind in ["wolf", "goblin"]:
+		var flex := _wolf_flex if kind == "wolf" else _goblin_flex
 		for tick in 37:
 			actor._creature.fall(actor, 1. / 60.)
-			_wolf_flex(actor)
+			flex.call(actor)
 		actor._creature.revive(actor.rig, actor._rest_scale)
-		_wolf_flex(actor)
+		flex.call(actor)
 	actor.free()
 	return anchors.size()
 
