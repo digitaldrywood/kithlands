@@ -19,6 +19,15 @@ func _run() -> void:
 	while not current_scene or not current_scene.booted:
 		await process_frame
 	var game = current_scene
+	while not game._field_open():
+		await process_frame
+	_hidden_map(game)
+	if "--hidden-map" in OS.get_cmdline_user_args():
+		unload_current_scene()
+		await create_timer(.35).timeout
+		print("Hidden map checks complete")
+		quit(int(failed))
+		return
 	if game.state.party.size() != 3 or not game.state.mount.owned or game.state.mount.riding:
 		push_error("Expected a fresh three-member mount fixture")
 		quit(1)
@@ -95,6 +104,51 @@ func _run() -> void:
 	await create_timer(.35).timeout
 	print("Travel sightline checks complete")
 	quit(int(failed))
+
+
+func _press_key(game, key: Key) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = key
+	game._unhandled_input(event)
+
+
+func _hidden_map(game) -> void:
+	_press_key(game, KEY_H)
+	_check(not game.hud.visible and not game.sky.visible, "Clean view kept the minimap")
+	_press_key(game, KEY_M)
+	_check(not game.hud.visible and game.sky.visible and game.atlas.expanded and not game._field_open(), "Hidden HUD concealed the open map")
+	_press_key(game, KEY_ESCAPE)
+	_check(not game.sky.visible and game._field_open(), "Escape failed to restore clean view")
+	game.atlas.toggle({}, false)
+	_check(game.sky.visible and game.atlas.expanded, "Journal map stayed hidden")
+	_press_key(game, KEY_M)
+	_check(not game.sky.visible and game._field_open(), "M failed to restore clean view")
+	_map_revival(game, false)
+	_press_key(game, KEY_H)
+	_check(game.sky.visible and game.hud.visible, "H failed to restore the minimap")
+	_map_revival(game, true)
+	game._start_photo()
+	_press_key(game, KEY_M)
+	_check(not game.touch_photo and game.hud.visible and game.sky.visible and game.atlas.expanded, "Map failed to leave touch photo mode")
+	_press_key(game, KEY_ESCAPE)
+	_check(game.sky.visible and game._field_open(), "Closing the map hid the restored minimap")
+
+
+func _map_revival(game, show_hud: bool) -> void:
+	var hero: Dictionary = game.state.party[int(game.state.leader)]
+	var info := {"stage": "fallen", "x": hero.x, "z": hero.z, "grave_x": hero.x, "grave_z": hero.z, "can_reclaim": true}
+	var data := {"party": game.state.party, "leader": game.state.leader, "recovery": info}
+	_press_key(game, KEY_M)
+	game.spirits.refresh(data)
+	_check(not game.atlas.expanded and not game.sky.visible and game.spirits.visible, "Defeat retained the map")
+	info.stage = "spirit"
+	game.spirits.refresh(data)
+	_press_key(game, KEY_M)
+	game.spirits.refresh(data)
+	_check(game.sky.visible and game.atlas.expanded and not game.spirits.visible, "Spirit map stayed hidden")
+	game.spirits.refresh({})
+	_check(not game.atlas.expanded and game.hud.visible == show_hud and game.sky.visible == show_hud, "Revival changed HUD preference")
 
 
 func _guard_positions(game, hero: String) -> void:

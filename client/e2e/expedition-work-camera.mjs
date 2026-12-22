@@ -238,8 +238,15 @@ try {
       const moving = ({ dx, dz }) => Math.hypot(dx, dz) > 0.9;
       const stopped = ({ dx, dz }) => dx === 0 && dz === 0;
       await page.mouse.move(502, 336);
+      await page.keyboard.press("h");
+      await shot("hidden-field", 450);
+      await page.keyboard.press("m");
+      await shot("hidden-map", 650);
+      await page.keyboard.press("Escape");
+      await shot("hidden-return", 450);
       await page.keyboard.down("w");
       const axis = await motion(moving);
+      await page.keyboard.press("h");
       const dot = ({ dx, dz }) => axis.dx * dx + axis.dz * dz;
       await page.mouse.down({ button: "left" });
       await page.mouse.move(683, 351, { steps: 5 });

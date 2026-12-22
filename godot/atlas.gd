@@ -1,6 +1,7 @@
 extends Control
 
 signal open_journal
+signal expansion_changed(is_expanded: bool)
 signal track_supply(action: String)
 signal destination(point: Vector2)
 
@@ -199,6 +200,7 @@ func toggle(requested: Dictionary = {}, prefer_pin := true) -> void:
 	hover = {}
 	layout()
 	mouse = get_local_mouse_position()
+	expansion_changed.emit(expanded)
 
 
 func world_point(obj: Dictionary) -> Vector2:

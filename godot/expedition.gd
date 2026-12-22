@@ -235,6 +235,7 @@ func _ready() -> void:
 	add_child(sky)
 	sky.layer = 3
 	sky.add_child(atlas)
+	atlas.expansion_changed.connect(func(is_expanded: bool): sky.visible = is_expanded or hud.visible)
 	atlas.destination.connect(navigate)
 	atlas.track_supply.connect(order)
 	atlas.open_journal.connect(show_bag.bind("quests"))

@@ -205,15 +205,13 @@ func refresh(data: Dictionary) -> void:
 		cairn.queue_free()
 		cairn = null
 	if prior != departed():
-		if not departed() and game.atlas.expanded:
+		if game.atlas.expanded:
 			game.atlas.toggle()
 		if departed():
 			previous_hud = game.hud.visible
 			previous_sky = game.sky.visible
 			game.bag.hide()
 			game.spoils.dismiss()
-			if game.atlas.expanded:
-				game.atlas.toggle()
 		game.hud.visible = not departed() and previous_hud
 		game.sky.visible = not departed() and previous_sky
 	if stage == "spirit":
