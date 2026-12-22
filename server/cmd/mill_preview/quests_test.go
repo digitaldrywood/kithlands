@@ -2607,6 +2607,9 @@ func TestReturningBondGates(t *testing.T) {
 			}
 			f.questKill(f.foe(target))
 			f.warp(f.place(q.NPC).point)
+			if hero == "brin" {
+				f = ringRollCall(t, f)
+			}
 			if q.ReturnNote == "" || q.ReadyLine == "" || f.questDirections(q).Description != q.ReturnNote || !f.openQuestTopic(id) || f.conversation().Clue != q.ReadyLine {
 				t.Fatal("missing personal return", f.questDirections(q).Description)
 			}

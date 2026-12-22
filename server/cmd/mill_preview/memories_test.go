@@ -329,8 +329,8 @@ func readyRollCall(t *testing.T) *fieldSession {
 	return f
 }
 
-func TestRollCallResume(t *testing.T) {
-	f := reloadOrders(t, readyRollCall(t))
+func ringRollCall(t *testing.T, f *fieldSession) *fieldSession {
+	t.Helper()
 	for step, action := range []string{"Ring the miner’s bell", "Sound three beats"} {
 		if !f.openQuestTopic("bond_brin_3") {
 			t.Fatal("missing bell", step)
@@ -342,6 +342,11 @@ func TestRollCallResume(t *testing.T) {
 		f.reply("reply:" + card.Replies[0].ID)
 		f = reloadOrders(t, f)
 	}
+	return f
+}
+
+func TestRollCallResume(t *testing.T) {
+	f := ringRollCall(t, reloadOrders(t, readyRollCall(t)))
 	if !f.openQuestTopic("bond_brin_3") || len(f.conversation().Errand.Choices) != 2 {
 		t.Fatal("missing reward choices")
 	}
