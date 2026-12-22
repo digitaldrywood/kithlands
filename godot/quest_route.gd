@@ -2,6 +2,9 @@ extends Button
 ## The title opens the journal. The route below it acts on the displayed
 ## objective only. Keep deliveries, choices and claims inside their menus.
 
+signal scout_foe(id: String)
+signal face_foe(id: String)
+
 const Journal := preload("res://field_journal.gd")
 const BADGE := preload("res://compass/quest.svg")
 var secondary: Button
@@ -23,6 +26,12 @@ func _ready() -> void:
 
 func follow(hud) -> void:
 	if visible and order and pressed_order == order:
+		if order.begins_with("scout:"):
+			scout_foe.emit(order.trim_prefix("scout:"))
+			return
+		if order.begins_with("face:"):
+			face_foe.emit(order.trim_prefix("face:"))
+			return
 		if order.begins_with("talk:") or order.begins_with("use:"):
 			hud.ordered.emit(order)
 			return
@@ -32,6 +41,22 @@ func follow(hud) -> void:
 		hud.show_map.emit()
 		if hud.info.get("first_steps"):
 			hud.ordered.emit("guide:seen")
+
+
+func _patrol(info: Dictionary, id: String, leader: Dictionary) -> bool:
+	if not id or info.get("envoy", {}).get("id") == id:
+		return false
+	var selected: bool = info.get("target") == id
+	if not selected and (info.get("target") or info.get("scout_id") != id):
+		return false
+	for enemy in info.get("enemies", []):
+		if enemy.id != id or enemy.hp <= 0:
+			continue
+		destination_delta = Vector2(enemy.x - leader.x, enemy.z - leader.z)
+		order = ("face:" if selected else "scout:") + id
+		caption = "%.1f m   ·   %s  ›" % [destination_delta.length(), "Face enemy" if selected else "Select enemy"]
+		return true
+	return false
 
 
 func refresh(hud, y: float) -> void:
@@ -82,6 +107,13 @@ func refresh(hud, y: float) -> void:
 	var hosts = hud.info.get("quest_hosts")
 	var errand = hud.info.get("detour")
 	var can_use: bool = command.begins_with("use:") and not nearby.is_empty() and not nearby.get("missing_trade")
+	if (
+		site.get("kind") == "story" and site.get("prop") == "trail"
+		and command == "use:" + destination and not nearby
+		and _patrol(hud.info, destination, leader)
+	):
+		hud._place(self, 17, y, 276, 54, caption)
+		return
 	if can_use and site.get("kind") == "frontier" and quest.get("active"):
 		order = command
 		caption = quest.label + "  ›"

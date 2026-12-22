@@ -191,6 +191,14 @@ func _ready() -> void:
 	hud.select_member.connect(_select_member)
 	hud.trade_lead.connect(_trade_lead)
 	hud.cycle_target.connect(func(): link.intent.target = "scout:" + hud.scout.id if hud.scout else "next")
+	hud.route.scout_foe.connect(func(id):
+		if _field_open() and state.get("scout_id") == id and not state.get("target"):
+			link.intent.target = "scout:" + id
+	)
+	hud.route.face_foe.connect(func(id):
+		if state.get("target") == id:
+			_look_at_enemy()
+	)
 	hud.select_caster.connect(func(id): link.intent.target = id)
 	hud.target_attacker.connect(func(id): link.intent.target = "attacker:" + id)
 	hud.formation.connect(formation)

@@ -73,6 +73,7 @@ const upright =
     targetTurn ||
     keepsake ||
     directedMend ||
+    process.argv.includes("--patrol-tracker") ||
     process.argv.includes("--resident-reminder")) &&
   process.argv.includes("--portrait");
 const returning =
@@ -1967,13 +1968,28 @@ for (const [hero, skill] of subjects) {
           (f) => !f.path?.length && f.scout_id === id,
         );
         assert(!ready.combat);
-        await page.keyboard.press("Tab");
+        const tracker = process.argv.includes("--patrol-tracker");
+        const pressTracker = () =>
+          upright
+            ? page.touchscreen.tap(150, 252)
+            : page.mouse.click(
+                120,
+                process.argv.includes("--narrow-trial") ? 175 : 235,
+              );
+        if (tracker) {
+          await shot("patrol");
+          await pressTracker();
+        } else await page.keyboard.press("Tab");
         const selected = await waitForFrame((f) => f.focus?.scouting);
         assert.equal(selected.target, id);
         assert(selected.focus.distance > selected.focus.reach);
         await shot("selected");
-        await page.keyboard.press("End");
+        if (tracker) await pressTracker();
+        else await page.keyboard.press("End");
         await shot("framed");
+        const framed = await command("");
+        assert.equal(framed.target, id);
+        assert(framed.focus.scouting && !framed.combat && !framed.path?.length);
         assert.deepEqual(await position(), [
           ready.party[0].x,
           ready.party[0].z,
@@ -2146,8 +2162,21 @@ for (const [hero, skill] of subjects) {
               await waitForFrame(
                 (f) => !f.path?.length && f.scout_id === enemy,
               );
-              await page.keyboard.press("Tab");
-              await waitForFrame((f) => f.target === enemy);
+              if (tracker) {
+                await shot("second-patrol");
+                await pressTracker();
+              } else await page.keyboard.press("Tab");
+              const next = await waitForFrame((f) => f.target === enemy);
+              if (tracker) {
+                assert(next.focus.scouting && !next.combat);
+                await shot("second-selected");
+                await pressTracker();
+                await shot("second-framed");
+                assert.deepEqual(await position(), [
+                  next.party[0].x,
+                  next.party[0].z,
+                ]);
+              }
               await page.keyboard.press("Enter");
               await waitForFrame((f) => f.combat && f.target === enemy).catch(
                 async (error) => {

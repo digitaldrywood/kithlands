@@ -636,6 +636,52 @@ func _check_bell_actions() -> void:
 	route.free()
 
 
+func _check_patrol() -> void:
+	var hud := Tracker.new()
+	var route := preload("res://quest_route.gd").new()
+	var events := []
+	route.scout_foe.connect(func(id): events.append("select:" + id))
+	route.face_foe.connect(func(id): events.append("face:" + id))
+	hud.show_map.connect(func(): events.append("map"))
+	hud.sites.inn.merge({"kind": "story", "prop": "trail"})
+	hud.info.enemies = [{"id": "inn", "hp": 40, "x": 7., "z": 10.}]
+	hud.info.scout_id = "other"
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	route.pressed_order = route.order
+	hud.info.scout_id = "inn"
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events.is_empty() and route.order == "scout:inn")
+	assert(route.destination_delta == Vector2(6, 8) and route.caption.contains("10.0 m"))
+	route.pressed_order = route.order
+	route.follow(hud)
+	hud.info.erase("scout_id")
+	hud.info.target = "inn"
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events == ["select:inn"] and route.order == "face:inn")
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["select:inn", "face:inn"])
+	hud.info.envoy = {"id": "inn"}
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	hud.info.nearby = [{"id": "inn", "trial": true, "label": "Start trial"}]
+	route.refresh(hud, 10)
+	assert(route.order == "use:inn")
+	hud.info.nearby.clear()
+	hud.info.erase("envoy")
+	hud.info.enemies[0].hp = 0
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	hud.info.enemies[0].hp = 40
+	hud.info.combat = true
+	route.refresh(hud, 10)
+	assert(not route.visible and route.order.is_empty())
+	route.free()
+
+
 func _check_story_work() -> void:
 	var hud := Tracker.new()
 	hud.sites.inn.kind = "story"
@@ -1011,6 +1057,7 @@ func _initialize() -> void:
 	_check_exit_actions()
 	_check_bell_actions()
 	_check_rescue_actions()
+	_check_patrol()
 	_check_story_work()
 	_check_homeland_tracking()
 	_check_story_tracking()
