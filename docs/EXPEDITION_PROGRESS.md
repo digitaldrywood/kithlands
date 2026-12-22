@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · First basket at the oven
+
+Build 68cde555 shows [the three first-delivery bonuses](proofs/expedition-oven-nnXXgubb/baking-arrival.webp) while the first loaf is ready to bake. The reward stays open until delivery. In headless Chrome, I checked [Driftwood’s flax](proofs/expedition-oven-nnXXgubb/island.webp) and [the next harvest](proofs/expedition-oven-nnXXgubb/delivered.webp) after walking past the suggested route. The test now walks to the bed with movement keys after a click failed to move the character. Passed `node client/e2e/expedition-council.mjs 23179 alden --first-offer --keyboard --bread` and `cd server && go test ./cmd/mill_preview -run '^Test(FirstBasket|Detour.*|Bakery.*)$' -count=1`. The bakery regression failed before the fix and checks the bonus disappears for both subsequent trips. Client formatting, five targeted layout and terrain tests and the client build passed.
+
 ## December 22 · Turning over a raised crossing
 
 Ran `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 600 -- --bank-turn` against f779ce07. Nine rider and mount pairs turned uphill and downhill at 30, 60 and 120 Hz while continuing or braking. All 108 jumps landed with all four feet sampled through consecutive planted frames. Peak rein, boot and saddle errors stayed under 0.062 mm. The largest planted sole height error was 0.029 mm and the peak slide speed was 0.055 m/s rounded up. These measurements cover contact and tilt. Reviewing the motion in native Metal remains open.
