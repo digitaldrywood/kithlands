@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Inspecting the sleeves
+
+Build 4714fd55 stows held items during single-hero armor inspection. Compare the [previous buckler overlap](proofs/expedition-pinch-bTTrAQfK/inspection.webp) with the [close-up and restored equipment](proofs/expedition-sleeves-jnYFnis2/inspect.webp). Both bracers and mail sleeves are visible, and the sword and buckler return at full zoom. The headless field_class_picker_test checks starting a lesson from inspection, returning from practice and restoring the full outfit. Headless Chrome expedition-headwear.mjs 23159 --touch passed portrait pinch, creation and save reload with emulated touch. The 154 MiB Mac build passed signature verification, 206 JSON comparisons and the Fenn Song and Rook Oath headless reload checks. Physical touch and native rendering remain open.
+
 ## December 22 · Bringing the bell crew home
 
 Build 90f704fa tells you to return to Miner Linn to activate a crew’s extra warning. The first bell still selects the crew. After ringing Dusk then Dawn, the [second bell](proofs/expedition-bell-KH7pC2el/second.webp) and the journal on [desktop](proofs/expedition-bell-KH7pC2el/desktop.webp) and [phone](proofs/expedition-bell-KH7pC2el/phone.webp) show the extra 0.4 seconds before Shattered chime. The first capture buried this effect below the shield preview. The new Unlocks line sits above rewards. Entering the Queen’s room early still works and repeats the reminder. Both first-bell choices passed Go tests across reload, early entry, rescue and combat. Headless Chrome expedition-council.mjs 23157 rook --bells --keyboard passed with and without --phone. These checks use keyboard input on both layouts. Headless field_journal_test, Prettier, five client tests, the client build, Mac signature and 206 shared file checks and two headless Mac save reloads passed. The earlier full Go suite passed through the pledge work. The combat and quest suite is still running.
