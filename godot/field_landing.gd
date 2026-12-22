@@ -59,8 +59,6 @@ const HEMS := {
 	"Cloth": [Vector3(.346, .171, .076), Vector3(.366, .202, -.019)],
 	"Mail": [Vector3(.244, .626, -.088), Vector3(.259, .626, -.045)],
 	"Leather": [Vector3(.285, .695, -.040), Vector3(.295, .672, .004)],
-	"Ashfall": [Vector3(.346, .171, .076), Vector3(.332, .172, .092)],
-	"Glade": [Vector3(.346, .171, .076), Vector3(.372, .231, 0.)],
 	"Highland": [Vector3(.432, .314, 0.)],
 	"Falconer": [Vector3(.303, .626, -.125)],
 	"Icewing": [Vector3(.305, .640, -.109)],
@@ -102,10 +100,13 @@ static func shoulder(actor: Node3D, axis: Vector3) -> float:
 	var bones: Skeleton3D = actor.bones
 	var sleeve: MeshInstance3D = actor.attire._costume.pieces.Right
 	var plate := sleeve.get_parent().get_node_or_null("FittedShoulders") as MeshInstance3D
-	if not plate or not plate.mesh or not plate.visible:
-		return INF
 	var arm := bones.get_bone_global_pose(bones._ids.GloveR)
-	return _support(axis, arm * plate.transform, _marks(plate.mesh, .10))
+	if plate and plate.mesh and plate.visible:
+		return _support(axis, arm * plate.transform, _marks(plate.mesh, .10))
+	var trim: MeshInstance3D = actor.attire._costume.trims[1]
+	if not sleeve.visible or not trim.visible or not trim.mesh:
+		return INF
+	return _support(axis, arm * sleeve.transform * trim.transform, _marks(trim.mesh, .10))
 
 
 static func glove(actor: Node3D, axis: Vector3, wrist: Transform3D) -> float:

@@ -19,6 +19,8 @@ var maximum := -INF
 var resting := .0
 var fitted_peak := .0
 var fitted_rest := .0
+var peak_pose := ""
+var rest_pose := ""
 
 
 func _initialize() -> void:
@@ -74,7 +76,7 @@ func _run() -> void:
 			break
 	print("Sampled contact %.4f..%.4f m. Resting error %.4f m." % [minimum, maximum, resting])
 	if not equipped:
-		print("Walking starter contact %.4f m. Resting error %.4f m." % [fitted_peak, fitted_rest])
+		print("Walking starter contact %.4f m (%s). Resting error %.4f m (%s)." % [fitted_peak, peak_pose, fitted_rest, rest_pose])
 	if fitted_peak > .011 or fitted_rest > .004:
 		_fail("toe, cuff or stowed gear missed the bank")
 	quit(int(failed))
@@ -143,9 +145,12 @@ func _route(row: Dictionary, slope: Vector2, deck := 0.) -> void:
 			if gap < -.031 or (id != "fenn" and gap > .031):
 				_fail("%s grade %s frame %d gap %.4f" % [label, slope, frame, gap])
 		if fitted:
-			fitted_peak = maxf(fitted_peak, absf(gap))
-			if frame == 84:
-				fitted_rest = maxf(fitted_rest, absf(gap))
+			if absf(gap) > fitted_peak:
+				fitted_peak = absf(gap)
+				peak_pose = "%s frame %d slope %s deck %.3f" % [label, frame, slope, deck]
+			if frame == 84 and absf(gap) > fitted_rest:
+				fitted_rest = absf(gap)
+				rest_pose = "%s slope %s deck %.3f" % [label, slope, deck]
 		if still:
 			print("%s %d %.4f" % [label, frame, gap])
 		# A swimming hero hovers on the way in and out. Only require
@@ -271,17 +276,21 @@ func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 			continue
 		# Skip secondary fabric and shader-only offsets, and measure the
 		# skin below the ankle separately using its actual bone transform.
-		if part.name in ["ArticulatedBootL", "ArticulatedBootR", "Mantle", "ApprenticeMantle", "Cape"]:
+		if part.name in ["ArticulatedBootL", "ArticulatedBootR", "Mantle", "Cape"]:
 			continue
 		if not vertices.has(part.mesh):
 			var points := PackedVector3Array()
 			for i in part.mesh.get_surface_count():
 				var surface: Array = part.mesh.surface_get_arrays(i)
 				var verts: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
-				if part.name == "Coat" and equipped and surface[Mesh.ARRAY_INDEX] != null:
+				if part.name == "Coat" and surface[Mesh.ARRAY_INDEX] != null:
 					# Fitted gear removes faces but can retain their unused vertices.
+					var used := PackedByteArray()
+					used.resize(verts.size())
 					for index in surface[Mesh.ARRAY_INDEX]:
-						points.append(verts[index])
+						if not used[index]:
+							used[index] = 1
+							points.append(verts[index])
 				else:
 					points.append_array(verts)
 			vertices[part.mesh] = points
