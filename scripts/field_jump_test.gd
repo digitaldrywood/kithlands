@@ -181,6 +181,37 @@ func _channel_jump(actor: ACTOR, profile: Dictionary, casting: bool) -> void:
 		actor._process(dt)
 
 
+func _release_mounts(stories: Array, offers: Dictionary) -> void:
+	var actors := []
+	var departures := []
+	for story in stories:
+		for reduced in [true, false]:
+			var actor := ACTOR.new()
+			root.add_child(actor)
+			actors.append(actor)
+			actor.set_process(false)
+			actor.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+			actor.reduced_windup = reduced
+			actor.set_mount(offers[story.id].model)
+			actor._process(.016)
+			var animal: Node3D = actor.mount
+			var pose := animal.global_transform
+			actor.set_mount("")
+			departures.append(weakref(animal))
+			actor.position.x += 2.
+			check(animal.visible and animal.global_transform.is_equal_approx(pose), story.id + " departure followed rider")
+			check(not animal.hoofbeat.has_connections(), story.id + " hoof sounds still linked")
+			for part in animal.find_children("*", "MeshInstance3D", true, false):
+				if part.visible:
+					check(part.material_override is ShaderMaterial and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, story.id + " retained opaque mesh")
+	await create_timer(.34).timeout
+	await process_frame
+	for ref in departures:
+		check(ref.get_ref() == null, "Departed mount still present")
+	for actor in actors:
+		actor.free()
+
+
 func _dismount(story: Dictionary, model: String, hz: int) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -278,6 +309,7 @@ func _run() -> void:
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
 	if "--dismount" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		await _release_mounts(data.stories, economy.mounts)
 		for story in data.stories:
 			for hz in [30, 60, 120]:
 				_dismount(story, economy.mounts[story.id].model, hz)

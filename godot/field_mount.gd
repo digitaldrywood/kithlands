@@ -68,6 +68,18 @@ const TREADS := {
 	"moonclaw": Vector3(.643, -.658, .239),
 }
 const HOOVES := [&"hoof0", &"hoof1", &"hoof2", &"hoof3"]
+const RELEASE := """
+shader_type spatial;
+uniform float departure = 0.;
+void fragment() {
+	float threshold = fract(52.982 * fract(dot(FRAGCOORD.xy, vec2(.06711, .00583))));
+	if (threshold < departure) discard;
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = .78;
+}
+"""
+static var _release_shader: Shader
+
 const PATCH := """
 shader_type spatial;
 render_mode blend_mix, unshaded, depth_draw_never, cull_disabled, world_vertex_coords;
@@ -122,6 +134,7 @@ var _ears: Array[Node3D] = []
 var _back: Vector3
 var _legs: Array[Leg] = []
 var _shade := ShaderMaterial.new()
+var _departure_speed := Vector3.ZERO
 var _time := 0.
 var _cycle := 0.
 var _weight := 0.
@@ -544,6 +557,29 @@ func append_footprint(visitors: Array[Rect2]) -> void:
 		visitors.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 
 
+func release(reduced: bool) -> void:
+	var pose := global_transform
+	top_level = true
+	global_transform = pose
+	if not _release_shader:
+		_release_shader = Shader.new()
+		_release_shader.code = RELEASE
+	var veil := ShaderMaterial.new()
+	veil.shader = _release_shader
+	for part in find_children("*", "MeshInstance3D", true, false):
+		if part.material_override == _shade:
+			part.hide()
+		else:
+			part.material_override = veil
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var duration := .12 if reduced else .24
+	var fade := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fade.tween_method(func(value: float): veil.set_shader_parameter(&"departure", value), 0., 1., duration)
+	if not reduced:
+		fade.tween_property(self, "global_position", pose.origin + .5 * duration * _departure_speed, duration)
+	fade.chain().tween_callback(queue_free)
+
+
 func hold_reins(bones: Skeleton3D) -> void:
 	if not _bridle:
 		return
@@ -639,6 +675,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	if incline:
 		_shade.set_shader_parameter(&"deck", position.y)
 	_time += dt
+	if dt > 0.:
+		_departure_speed = (global_basis * travel / dt).limit_length(9.)
 	var distance := Vector2(travel.x, travel.z).length()
 	var speed := distance / maxf(dt, .001)
 	if leap:

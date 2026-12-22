@@ -684,8 +684,12 @@ func set_mount(model: String) -> void:
 		if not mount:
 			rig.position.y = 0.
 	if mount:
-		mount.hide()
-		mount.queue_free()
+		if _seat_pose.is_empty():
+			mount.hide()
+			mount.queue_free()
+		else:
+			mount.hoofbeat.disconnect(hoofbeat.emit)
+			mount.release(reduced_windup)
 		mount = null
 		_mount_model = ""
 		if _seat_pose.is_empty():

@@ -138,25 +138,30 @@ async function rideKeys(label, keys) {
   }
 }
 
-async function captureJump(stopAfter = 0, strafe = false, steer = false) {
-  let pivot;
+async function recordMotion() {
   const session = await context.newCDPSession(page);
   const frames = [];
   session.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
     frames.push({ time: Math.round(metadata.timestamp * 1000), data });
     void session.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
   });
+  await session.send("Page.startScreencast", {
+    format: "jpeg",
+    quality: 90,
+    maxWidth: 960,
+    maxHeight: 540,
+    everyNthFrame: 1,
+  });
+  return { session, frames };
+}
+
+async function captureJump(stopAfter = 0, strafe = false, steer = false) {
+  let pivot;
   let start;
   const twist = process.argv.includes("--standing-turn");
   if (twist) assert.equal(stopAfter, 0);
+  const { session, frames } = await recordMotion();
   try {
-    await session.send("Page.startScreencast", {
-      format: "jpeg",
-      quality: 90,
-      maxWidth: 960,
-      maxHeight: 540,
-      everyNthFrame: 1,
-    });
     if (stopAfter) await page.keyboard.down("w");
     await page.waitForTimeout(300);
     start = Date.now();
@@ -353,6 +358,53 @@ async function exerciseMount() {
   const mounted = await frame((f) => f.mount.riding);
   await shot("mounted", 650);
   const vendor = mounted.party[mounted.leader];
+  if (process.argv.includes("--combat-dismount")) {
+    const gap = (f, enemy) => {
+      const rider = f.party[f.leader];
+      return Math.hypot(rider.x - enemy.x, rider.z - enemy.z) - enemy.aggro;
+    };
+    const foe = mounted.enemies
+      .filter((enemy) => enemy.hp > 0 && enemy.aggro > 0)
+      .sort((a, b) => gap(mounted, a) - gap(mounted, b))[0];
+    assert(foe, "Missing patrol");
+    console.log("Approach", foe.id, gap(mounted, foe), foe.aggro);
+    await page.route(
+      "**/step?*",
+      (route) => {
+        const cmd = route.request().postDataJSON();
+        route.continue({
+          postData: JSON.stringify({ ...cmd, go: true, x: foe.x, z: foe.z }),
+        });
+      },
+      { times: 1 },
+    );
+    const { session, frames } = await recordMotion();
+    const near = await frame(
+      (f) =>
+        !f.mount.riding ||
+        f.enemies.some((e) => e.hp > 0 && e.aggro > 0 && gap(f, e) < 3.5),
+      24000,
+    );
+    assert(near.mount.riding, "Approach ended before jump");
+    const launch = Date.now();
+    await page.keyboard.press("Space");
+    const fight = frame((f) => f.combat && !f.mount.riding);
+    await shot("approach", 130);
+    const contact = await fight;
+    await shot("combat-release", 0);
+    await shot("combat-descent", 45);
+    await shot("combat-settle", 480);
+    await session.detach();
+    for (const { time, data } of frames) {
+      if (time < launch) continue;
+      const name = "combat-" + String(time - launch).padStart(4, "0") + ".jpg";
+      writeFileSync(join(dir, name), Buffer.from(data, "base64"));
+    }
+    assert.deepEqual(actions, ["mount:buy:" + hero, "mount:ride:" + hero]);
+    assert.deepEqual(errors, []);
+    console.log("PASS combat dismount", contact.target);
+    return;
+  }
   if (process.argv.includes("--sightlines")) {
     await page.keyboard.press("h");
     await page.mouse.move(640, 415);
