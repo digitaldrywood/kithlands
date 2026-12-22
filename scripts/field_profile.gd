@@ -514,6 +514,7 @@ func _tour() -> void:
 		await get_tree().create_timer(.7).timeout
 		if escape_path:
 			await _escape_study(place)
+			game.set_process(true)
 		elif forage:
 			await _forage_study()
 		elif cross_slope:
@@ -937,7 +938,7 @@ func _escape_study(place: String) -> void:
 		var center: Vector3 = group.root.global_position
 		group.lift = 0.
 		group.rise_speed = 0.
-		camera.fov = 20.
+		camera.fov = 28.
 		for tick in 121:
 			camera.global_position = center + Vector3.UP * 12.
 			var visitor := center if tick > 0 and tick <= 60 else center + Vector3.RIGHT * 5.
@@ -964,7 +965,7 @@ func _escape_study(place: String) -> void:
 			den._advance(visitor, tick / 60. - animal.seed, {}, 1. / 60.)
 			if tick % 6 != 0:
 				continue
-			var target: Vector3 = animal.root.global_position + Vector3.UP * .08
+			var target: Vector3 = animal.root.global_position + Vector3.UP * .14
 			camera.global_position = target + Vector3(.18, .51, 1.55)
 			_focus_study(target)
 			await RenderingServer.frame_post_draw
