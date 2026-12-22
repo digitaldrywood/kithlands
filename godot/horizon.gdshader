@@ -5,6 +5,7 @@ uniform vec3 relief = vec3(1.,0.,0.);
 uniform bool cavern = false;
 uniform bool submerged = false;
 uniform bool kiln = false;
+uniform vec3 ash_light = vec3(.45, .77, .45);
 uniform bool highlands = false;
 uniform vec3 horizon : source_color;
 uniform vec3 zenith : source_color;
@@ -45,8 +46,31 @@ void sky(){
 		air=mix(air,haze,mist*relief.z*.56);
 	}
 	vec3 mountain=mix(zenith*.29,horizon,.55);
-	air=mix(mountain,air,smoothstep(distant-.002,distant+.002,y));
-	air=mix(mountain*.67,air,smoothstep(near_line-.002,near_line+.002,y));
+	vec3 far_rock = mountain;
+	vec3 near_rock = mountain * .67;
+	if (kiln && y < max(distant, near_line) + .003 && y > -.22) {
+		vec2 side = vec2(-bearing.y, bearing.x);
+		vec2 cut = bearing * 1.46 + side * (y * .49 + .046 * ridge) + vec2(.0, y * .16);
+		float rib = textureLod(grain, cut, .8).r;
+		float flank = textureLod(grain, cut + side * .009, .8).r;
+		float talus = textureLod(grain, cut * 3.6 + vec2(.17 * rib, y * 1.6), 1.).r;
+		float fall = clamp(13. * (rib - flank) + .85 * (talus - .5), -1.6, 1.6);
+		vec2 face = side * fall - bearing * .56;
+		vec3 normal = normalize(vec3(face.x, .36 + .44 * rib, face.y));
+		float sun = max(0., dot(normal, ash_light));
+		float shadow = smoothstep(.16, .69, rib + .23 * (talus - .5));
+		vec3 basalt = mountain * (.56 + .46 * shadow);
+		basalt += haze * (.095 + .18 * shadow) * sun * sun;
+		float drift = cloud * .054 + .023 * (talus - .5);
+		float ash = 1. - smoothstep(-.075, .16, y - drift);
+		far_rock = mix(basalt, horizon, .24 + .55 * ash);
+		near_rock = mix(basalt * .72, horizon, .48 * ash);
+		float shelf = 1. - smoothstep(-.11, -.02, y);
+		far_rock = mix(far_rock, mountain, shelf);
+		near_rock = mix(near_rock, mountain * .67, shelf);
+	}
+	air=mix(far_rock,air,smoothstep(distant-.002,distant+.002,y));
+	air=mix(near_rock,air,smoothstep(near_line-.002,near_line+.002,y));
 	if (submerged) {
 		// Refracted light shafts break at the rippled sea surface.
 		float shafts = texture(grain, bearing * 1.41 + ray.xz * .18 + vec2(y * .36, 0.)).r;

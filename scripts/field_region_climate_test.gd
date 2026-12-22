@@ -98,6 +98,10 @@ func _run() -> void:
 			_check(weather.sun.light_energy > 0 and weather.sky.fog_density > 0, label + "unlit or missing haze")
 			_check(weather.backdrop.get_shader_parameter("horizon") == weather.sky.fog_light_color, label + "sky seam")
 			_check(weather.shelf.visible == (id == "fenn"), label + "reef shelf")
+			if id == "rook":
+				var incoming: Vector3 = weather.backdrop.get_shader_parameter("ash_light")
+				_check(incoming.normalized().dot(weather.sun.transform.basis.z) > .999, label + "detached ridge light")
+				_check(incoming.length() <= 1.001 and incoming.length() > .1, label + "invalid ridge intensity")
 			_check(weather.backdrop.get_shader_parameter("kiln") == (id == "rook"), label + "kiln sky")
 			_check(material.get_shader_parameter("submerged") == (id == "fenn"), label + "underwater lighting")
 			_check(climate.daylight.emitting == (front in ["Storm", "Rain", "Ash", "Swell", "Snow"]), label + "precipitation")
