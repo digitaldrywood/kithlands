@@ -275,6 +275,93 @@ func TestWorkshopQuotes(t *testing.T) {
 	}
 }
 
+func TestWorkshopBundles(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			if !f.storyAction("story:" + d.ID) {
+				t.Fatal(f.Progress.Message)
+			}
+			orders := f.economy.Exchange.Orders
+			i := slices.IndexFunc(orders, func(q commission) bool { return q.ID == d.ID+"_bundle" })
+			if i < 0 || orders[i].Merchant != "shop_"+d.ID {
+				t.Fatal("missing local bundle")
+			}
+			q := orders[i]
+			prices := map[string]int{}
+			for _, m := range f.economy.Materials {
+				prices[m.ID] = f.localBid(m, q.Merchant)
+			}
+			value := func(needs map[string]int) int {
+				total := 0
+				for id, n := range needs {
+					total += prices[id] * n
+				}
+				return total
+			}
+			for pass := 0; pass < len(prices); pass++ {
+				changed := false
+				for _, r := range f.economy.Recipes {
+					if r.Level > q.Level || prices[r.Output] == 0 || r.Output == "potion" {
+						continue
+					}
+					if cost := value(r.Needs); cost > prices[r.Output] {
+						prices[r.Output] = cost
+						changed = true
+					}
+				}
+				if !changed {
+					break
+				}
+			}
+			if sale := value(q.Needs); q.Gold*100 < sale*105 {
+				t.Fatalf("%s pays %dg against %dg selling inputs locally", q.ID, q.Gold, sale)
+			}
+			f.openSchool()
+			if !f.hasProfession(q.Profession) {
+				f.commerce("trade:learn:" + q.Profession)
+			}
+			f.warp(f.place(q.Merchant).point)
+			for id, n := range q.Needs {
+				f.setCount(id, 2*n)
+			}
+			cmd := "order:" + q.ID
+			gold, seals := f.Gold, f.Marks["seals"]
+			check := func(paid int) {
+				t.Helper()
+				if f.Gold != gold+paid*q.Gold || f.Marks["seals"] != seals+paid*q.Earn {
+					t.Fatalf("expected %d payments, got %dg and %d seals", paid, f.Gold-gold, f.Marks["seals"]-seals)
+				}
+				for id, n := range q.Needs {
+					if f.count(id) != (2-paid)*n {
+						t.Fatalf("wrong stock after %d payments, %s ×%d", paid, id, f.count(id))
+					}
+				}
+			}
+			f.commerce(cmd)
+			check(0)
+			f.gainTrade(q.Profession, 5*(q.Level-1))
+			if card := f.orderQuote(q); !card.Ready || card.Lot != nil {
+				t.Fatal(card)
+			}
+			f.commerce(cmd)
+			check(1)
+			f.commerce(cmd)
+			check(1)
+			f = reloadOrders(t, f)
+			check(1)
+			if f.orderQuote(q).Ready || f.Refill[cmd] <= f.Elapsed {
+				t.Fatal("missing bundle cooldown")
+			}
+			f.commerce(cmd)
+			check(1)
+			f.Elapsed = f.Refill[cmd]
+			f.commerce(cmd)
+			check(2)
+		})
+	}
+}
+
 func TestExchangeMiningJourney(t *testing.T) {
 	if testing.Short() {
 		t.Skip("full mining journey")

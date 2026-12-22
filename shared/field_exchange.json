@@ -1423,7 +1423,7 @@
         "silver": 2
       },
       "earn": 3,
-      "gold": 56,
+      "gold": 68,
       "interval": 330,
       "description": "Deliver supplies for the next workshop class."
     },
@@ -1540,7 +1540,7 @@
         "crystal": 2
       },
       "earn": 3,
-      "gold": 78,
+      "gold": 110,
       "interval": 330,
       "description": "Deliver supplies for the next workshop class."
     },
@@ -1579,7 +1579,7 @@
         "reed": 2
       },
       "earn": 3,
-      "gold": 43,
+      "gold": 53,
       "interval": 330,
       "description": "Deliver supplies for the next workshop class."
     },
