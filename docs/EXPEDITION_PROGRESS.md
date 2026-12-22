@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Returning to a pledge after camp
+
+In e60bcfc5 the journal and camp recap keep the pledge question alongside the evidence. A wrong answer replaces the question with the consequence and repair action. A peaceful guardian trial now gives the next objective when tracking is on. The journal removes repeated story text from the victory line and respects hidden directions.
+
+Compared [Rook at 1087×844](proofs/expedition-pledge-journal-OPHOxpit/rook.webp) and [Fenn at 390×844](proofs/expedition-pledge-journal-OPHOxpit/fenn.webp) in headless Chrome. The original is on the left. Opening the journal with J after reloading clears transient messages, so these comparisons replay the actual victory messages recorded by the server into the matching encounter saves. Both show XP, the loot prompt and the next task in full. The unmodified saves also showed the question in the journal after reload. The first change missed camp recaps and failed TestPledgeCampCheckpoint. After sharing the recap code, go test ./cmd/mill_preview -run '^Test(Guardian|Pledge|KeptPledge|Trial|Camp|ResidentReminder)' -count=1 passed. Also passed make balance-sim, five client tests, npm run build, headless field_journal_test.gd and field_travel_camera_test.gd with a private mount server. The signed Mac app matched 206 shared JSON files and passed headless first-quest reloads for Fenn Song and Rook Oath.
+
 ## December 22 · Asking about an unfinished pledge
 
 Build b2730abe keeps the reminder on the active pledge until the final task actually unlocks. Ask [Coalkin Ash](proofs/expedition-pledge-guide-VeOkKxwM/rook.webp) about the amber bands or [Blower Pip](proofs/expedition-pledge-guide-VeOkKxwM/fenn.webp) about a failed chalk test. The first visit poses the question. Later visits repeat the last evidence or the consequence of the wrong answer. A bearing and distance give directions without moving the party. The combat reminders for Siltbell, the Tollman and Glassback no longer suggest moving them away to win.
