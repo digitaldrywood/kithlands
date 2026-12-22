@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · The orchard kiln vent
+
+On codex/old-mill-3d at 4c5c79df, [compare the kiln crown before and after](proofs/expedition-vent-rQWYiMzb/crown.webp). A copper cap, twelve seams, eight forked braces and a shallow fire cup frame [the chimney light](proofs/expedition-vent-rQWYiMzb/roof.webp). The original ironwork picks up simulated heat on faces pointing toward the flame. The trim shares the existing masonry surface. The roof sits above the arrival frame, so walk closer or orbit to see the change. Checked the [Ashfall](proofs/expedition-vent-rQWYiMzb/rook.webp) and [Glasshouse](proofs/expedition-vent-rQWYiMzb/fenn.webp) arrivals with the HUD on and off.
+
+Ran `FIELD_GLASS=1 node client/e2e/expedition-benchmark.mjs PORT` on 22882 and 22884. The intermediate run on 22883 revealed eight hollow studs. Replaced them with closed facets. The final --compare-buildings run matched all 13 camera poses. HUD flags agreed. The eight Glasshouse views kept their draw counts. Ashfall arrival rose from 288 to 289 draws with HUD and 212 to 213 without it. The roof rose from 124 to 128. The entry and threshold stayed at 115 and 118. Median frame times for the five Ashfall views changed by at most 0.1 ms. The regular browser pack grew by 1,680 bytes raw and 1,089 bytes with Brotli. These are individual Chrome captures. Matched Metal captures remain open.
+
+Ran headless field_exterior_test.gd with an isolated init frame. All 27 roofs passed, including checks for the cap ribs, eight braces, stud normals, flame clearance and a single surface per sill. Seven client tests and the client build passed. The earlier full make test passed with mill_preview at 1388.787 seconds. A fresh run covering the party changes started after that run.
+
 ## December 21 · Waiting for the whole party
 
 On codex/old-mill-3d at 9c657897, [Alden clears the first ring](proofs/expedition-party-vent-HXfANdDR/next-blast.jpg) in Ashfall Orchard. Pressing F3 switches to Mira. The HUD [names Alden](proofs/expedition-party-vent-HXfANdDR/companion.jpg) while he is in the newt’s next blast and [signals safety](proofs/expedition-party-vent-HXfANdDR/both-clear.jpg) when he leaves. A shielded ally still inside the current ring prevents an all-clear. A fallen ally does not. This applies to the selected cast.
