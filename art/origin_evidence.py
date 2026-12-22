@@ -322,6 +322,50 @@ def ledger(c):
     box((0.565, 1.34, -0.154), (0.37, 0.08, 0.038), pearl, 0, 1.22)
 
 
+def flooded_oath():
+    table()
+    spine = -0.192
+    box((spine, 0.773, 0), (0.914, 0.091, 0.712), "603129")
+    for side in (-1, 1):
+        center = spine + side * 0.218
+        box((center, 0.843, 0), (0.426, 0.059, 0.649), "ac875a")
+        previous = []
+        for i in range(9):
+            x = spine + side * i * 0.053
+            curl = (i / 8) ** 5
+            tide = 0.042 * sin(i * 1.82 * side) - 0.056 * side
+            edge = 0.318 - (0.041 if i == 6 and side < 0 else 0)
+            depths = (-0.321, tide - 0.044, tide, tide + 0.022, 0.234, edge)
+            row = [V((x, 0.891 + curl * (0.079 - z * 0.125), z)) for z in depths]
+            if previous:
+                left, right = (previous, row) if side > 0 else (row, previous)
+                for j, shade in enumerate((linen, "c2a168", "4d493c", "476264", "38494c")):
+                    face(shade, left[j], left[j + 1], right[j + 1], right[j])
+                for a, b in [(left[0], right[0]), (right[-1], left[-1])]:
+                    face("c8a676", a, b, V((b.x, 0.871, b.z)), V((a.x, 0.871, a.z)))
+            previous = row
+        for a, b in zip(previous, previous[1:]):
+            if side < 0:
+                a, b = b, a
+            face("b79d73", a, b, V((b.x, 0.871, b.z)), V((a.x, 0.871, a.z)))
+    box((spine, 0.886, 0), (0.022, 0.019, 0.648), "704534")
+    for x, width in [(0.079, 0.073), (0.153, 0.036), (0.217, 0.062), (0.292, 0.052)]:
+        box((spine + x, 0.898, 0.179), (width, 0.015, 0.037), "ffdb71")
+    turned((0.463, 0.714, -0.062), [
+        (0, 0.151, iron),
+        (0.046, 0.164, brass),
+        (0.095, 0.073, "7f5032"),
+        (0.214, 0.065, brass),
+        (0.256, 0.134, "855034"),
+        (0.412, 0.216, "bd7c3c"),
+        (0.455, 0.222, "ffd875"),
+        (0.455, 0.185, brass),
+        (0.374, 0.143, "462f29"),
+        (0.372, 0.139, "27383e"),
+    ])
+    shaft((0.463, 1.084, -0.062), (0.49, 1.179, -0.045), 0.026, "221d21", 7, 0.017)
+
+
 def nest(y, eggs):
     post(0, y, 0, 0.37, 0.445, "86552d", 0.596)
     post(0, y + 0.367, 0, 0.038, 0.529, "493126")
@@ -1522,10 +1566,11 @@ def build():
     for name, c, n in [
         ("vara", "5b58a3", 8),
         ("brin", "9a4022", 9),
-        ("sol", "603129", 0),
     ]:
         ledger(c)
         bake(name + "Trace" + str(n))
+    flooded_oath()
+    bake("solTrace0")
     mirror_fault()
     bake("varaTrace6Ore")
     wind_shrine()
