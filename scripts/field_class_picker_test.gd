@@ -131,6 +131,30 @@ func _check_catalog(options: Array) -> void:
 	gallery.free()
 
 
+func _check_phone_classes(gallery: Founding, count: int) -> void:
+	for screen in [Vector2(390, 844), Vector2(720, 1152)]:
+		gallery._fit_screen(screen)
+		assert(gallery.tall_portrait)
+		var scale := gallery.panel.scale.x
+		var controls := [gallery.compare_button, gallery.practice, gallery.begin]
+		for i in count:
+			var button := gallery.classes[i]
+			assert(button.size.x * scale >= 180. and button.size.y * scale >= 44.)
+			assert(button.position.y >= 780. and button.get_rect().end.y <= 1100.)
+			button.pressed.emit()
+			assert(gallery.path == i)
+			controls.append(button)
+		assert(gallery.practice.size.y * scale >= 44. and gallery.begin.size.y * scale >= 44.)
+		for i in controls.size():
+			var box: Rect2 = controls[i].get_rect()
+			assert(Rect2(Vector2.ZERO, gallery.panel.size).encloses(box))
+			for j in i:
+				assert(not box.intersects(controls[j].get_rect()))
+		gallery.classes[0].pressed.emit()
+	gallery._fit_screen(Vector2(840, 1020))
+	assert(not gallery.tall_portrait and gallery.practice.size.y == 58. and gallery.begin.size.y == 66.)
+
+
 func _run() -> void:
 	create_timer(10.).timeout.connect(func(): quit(1))
 	var gallery := Founding.new()
@@ -217,6 +241,7 @@ func _run() -> void:
 	var data := {"party": [], "can_swap": true}
 	for count in [3, 4, 5, 3]:
 		hero.classes = options.slice(0, count)
+		_check_phone_classes(gallery, count)
 		for portrait in [false, true]:
 			gallery.portrait = portrait
 			gallery._layout_classes()

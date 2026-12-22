@@ -158,6 +158,7 @@ var reduced_motion := false
 var framing := 0.
 var resume_zoom := 0.
 var portrait := false
+var tall_portrait := false
 var roster: Array = []
 var index := -1
 var path := 0
@@ -424,8 +425,12 @@ func _layout_catalog() -> void:
 	practice.visible = not exploring and not showing_career
 	compare_button.visible = not exploring and not showing_career
 	begin.position = Vector2(472, 864) if portrait else Vector2(896, 601)
+	begin.size = Vector2(338, 66)
 	if portrait and showing_career:
 		begin.position = Vector2(251, 918)
+	elif tall_portrait:
+		begin.position = Vector2(482, 1156)
+		begin.size.y = 96
 	var grid := open and browsing.is_empty()
 	var n := 0
 	for b in careers.values():
@@ -1187,9 +1192,15 @@ func _check_name(value: String) -> void:
 
 
 func _layout() -> void:
-	var screen := get_viewport().get_visible_rect().size
+	_fit_screen(get_viewport().get_visible_rect().size)
+
+
+func _fit_screen(screen: Vector2) -> void:
 	portrait = screen.x / screen.y < 1.21
+	tall_portrait = screen.y >= screen.x * 1.55
 	var canvas := Vector2(840, 1020) if portrait else Vector2(1280, 720)
+	if tall_portrait:
+		canvas.y = 1344
 	panel.scale = Vector2.ONE * minf(screen.x / canvas.x, screen.y / canvas.y)
 	panel.size = canvas
 	panel.position = (screen - canvas * panel.scale) / 2
@@ -1203,6 +1214,9 @@ func _layout() -> void:
 	_layout_gallery()
 	compare_button.position = Vector2(690, 700) if portrait else Vector2(1122, 77)
 	compare_button.size = Vector2(130 if portrait else 112, 44)
+	if tall_portrait:
+		compare_button.position = Vector2(628, 706)
+		compare_button.size = Vector2(192, 64)
 	armor_button.position = card.position + Vector2(9, 8)
 	armor_button.size = Vector2(78, 43)
 	zoom_button.position = card.position + Vector2(371, 8)
@@ -1228,7 +1242,9 @@ func _layout() -> void:
 		_layout_classes()
 	practice.position = Vector2(20, 868) if portrait else Vector2(896, 436)
 	practice.size = Vector2(411 if portrait else 338, 58)
-	begin.size = Vector2(338, 66)
+	if tall_portrait:
+		practice.position.y = 1156
+		practice.size = Vector2(446, 96)
 	heritage_button.position = Vector2(edit_button.position.x, 536)
 	heritage_button.size = Vector2(332, 40)
 	homeland_button.position = Vector2(edit_button.position.x, 634)
@@ -1319,7 +1335,12 @@ func _layout_classes() -> void:
 		b.visible = not exploring and not showing_career and i < count
 		if i >= count:
 			continue
-		if portrait:
+		if tall_portrait:
+			var row_height := 110. if count > 4 else 165.
+			var centered := i == count - 1 and count % 2 == 1
+			b.position = Vector2(222.5 if centered else 20. + 405. * (i % 2), 780. + row_height * floori(i / 2.))
+			b.size = Vector2(395., row_height - 10.)
+		elif portrait:
 			b.position = Vector2(20. + (width + 10.) * i, 747.)
 			b.size = Vector2(width, 83.)
 		else:
@@ -1417,6 +1438,8 @@ func _draw_screen() -> void:
 	var column := _style(Color("09131de5"), Color("8470508e"), 10)
 	panel.draw_style_box(column, Rect2(edit_button.position.x - 11, 76, 354, 613))
 	var side := Rect2(9, 699, 822, 292) if portrait else Rect2(885, 76, 360, 613)
+	if tall_portrait and not exploring and not showing_career:
+		side.size.y = panel.size.y - side.position.y - 29
 	panel.draw_style_box(column, side)
 	_rule(24, 29, w * 0.5 - 140)
 	_rule(w * 0.5 + 116, 29, w * 0.5 - 140)
@@ -1832,7 +1855,7 @@ func _loadout(c: Dictionary) -> String:
 
 
 func _draw_play() -> void:
-	var center := Vector2(23, 29)
+	var center := Vector2(23, practice.size.y * .5)
 	var ink := DIM if practice.disabled else tint
 	practice.draw_arc(center, 13, 0., TAU, 32, Color(ink, .45), 1.5, true)
 	var playing := actor if actor and actor.practicing else twin
@@ -1883,15 +1906,15 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var x := classes[0].position.x
 	panel.draw_string(
 		display,
-		Vector2(x, 730 if portrait else 108),
+		Vector2(x, 748 if tall_portrait else 730 if portrait else 108),
 		"Choose a class",
 		HORIZONTAL_ALIGNMENT_CENTER,
 		800 if portrait else 220,
-		22,
+		30 if tall_portrait else 22,
 		GOLD
 	)
 	var tab := _plate(compare_button, comparing)
-	_text("Show hero" if comparing else "Compare", tab.position.x, tab.position.y + 28, tab.size.x, 17, GOLD, true)
+	_text("Show hero" if comparing else "Compare", tab.position.x, tab.get_center().y + (9 if tall_portrait else 6), tab.size.x, 25 if tall_portrait else 17, GOLD, true)
 	for i in h.classes.size():
 		var option: Dictionary = h.classes[i]
 		var box := _plate(classes[i], i == path)
@@ -1902,7 +1925,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		var accent := Color(ROLE[option.role])
 		if not portrait and option.lesson.has("reach"):
 			role += "  ·  Basic %s m" % str(option.lesson.reach).trim_suffix(".0")
-		if portrait and h.classes.size() > 3:
+		if portrait and not tall_portrait and h.classes.size() > 3:
 			var mid := box.get_center().x
 			panel.draw_texture_rect(glyph, Rect2(mid - 14, p.y + 6, 28, 28), false)
 			var width := box.size.x - 14.
@@ -1911,19 +1934,19 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 			_text(role, p.x + 7, p.y + 72, width, _fit_size(regular, role, width, 16), accent)
 			continue
 		var compact := box.size.y < 70.
-		var side := 36. if compact else 51.
+		var side := 66. if tall_portrait else 36. if compact else 51.
 		var mid := box.get_center().y
 		var left := p.x + side + 26.
 		var width := box.end.x - left - (10. if portrait else 36.)
 		panel.draw_texture_rect(glyph, Rect2(p.x + 14, mid - side / 2., side, side), false)
 		_text(
 			option.title, left, mid - (2 if compact else 6), width,
-			_fit_size(bold, option.title, width, 19 if portrait or compact else 21),
+			_fit_size(bold, option.title, width, 30 if tall_portrait else 19 if portrait or compact else 21),
 			color, true, HORIZONTAL_ALIGNMENT_LEFT
 		)
 		_text(
-			role, left, mid + (17 if compact else 20), width,
-			_fit_size(regular, role, width, 16 if compact else 17),
+			role, left, mid + (30 if tall_portrait else 17 if compact else 20), width,
+			_fit_size(regular, role, width, 26 if tall_portrait else 16 if compact else 17),
 			accent, false, HORIZONTAL_ALIGNMENT_LEFT
 		)
 		if not portrait and i == path:
@@ -1932,8 +1955,8 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var w := practice.size.x
 	var detail_width := 800. if portrait else w
 	_text(
-		guide, x, 854 if portrait else 135, detail_width,
-		_fit_size(regular, guide, detail_width, 16), DIM
+		guide, x, 1135 if tall_portrait else 854 if portrait else 135, detail_width,
+		_fit_size(regular, guide, detail_width, 24 if tall_portrait else 16), DIM
 	)
 	var first: Dictionary = c.lesson
 	var lesson := _plate(practice, false)
@@ -1942,10 +1965,10 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	if twin:
 		label = "Preview both skills   ·   Lv 1"
 		detail = "%s   /   %s" % [first.name, h.classes[alternate].lesson.name]
-	var label_size := _fit_size(bold, label, w - 52, 17)
-	_text(label, x + 43, lesson.position.y + 23, w - 52, label_size, tint, true)
-	var size := _fit_size(regular, detail, w - 52, 16)
-	_text(detail, x + 43, lesson.position.y + 45, w - 52, size, MILK)
+	var label_size := _fit_size(bold, label, w - 52, 24 if tall_portrait else 17)
+	_text(label, x + 43, lesson.position.y + (39 if tall_portrait else 23), w - 52, label_size, tint, true)
+	var size := _fit_size(regular, detail, w - 52, 21 if tall_portrait else 16)
+	_text(detail, x + 43, lesson.position.y + (71 if tall_portrait else 45), w - 52, size, MILK)
 	var rank := "Lv %d   ·   %s" % [first.rank_level, first.rank_name]
 	var signature := "%s   ·   Needs Lv %d + %d heroes" % [c.signature, first.level, first.party]
 	var y := lesson.end.y + 22
@@ -1956,14 +1979,14 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		if portrait:
 			y += 5.
 			var path_text := rank + "      ›      " + signature
-			_text(path_text, x, y, detail_width, _fit_size(bold, path_text, detail_width, 17), GOLD, true)
+			_text(path_text, x, y, detail_width, _fit_size(bold, path_text, detail_width, 22 if tall_portrait else 17), GOLD, true)
 		else:
 			_text(rank, x, y, w, 16, MILK, true)
 			y += 23.
 			_text(signature, x, y, w, _fit_size(bold, signature, w, 17), GOLD, true)
 		panel.draw_multiline_string(
-			regular, Vector2(x, y + 21), c.description, HORIZONTAL_ALIGNMENT_CENTER,
-			detail_width - 1, 16, 2, DIM
+			regular, Vector2(x, y + (27 if tall_portrait else 21)), c.description, HORIZONTAL_ALIGNMENT_CENTER,
+			detail_width - 1, 21 if tall_portrait else 16, 2, DIM
 		)
 
 
@@ -1987,9 +2010,9 @@ func _draw_begin() -> void:
 	_text(
 		action,
 		box.position.x,
-		box.position.y + 41,
+		box.get_center().y + (10 if tall_portrait else 8),
 		box.size.x,
-		22,
+		29 if tall_portrait else 22,
 		INK if ready else MILK,
 		true
 	)

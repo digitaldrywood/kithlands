@@ -45,6 +45,8 @@ try {
   ]);
   assert(Number(port) > 0);
   const touch = process.argv.includes("--touch");
+  const phoneClasses = process.argv.includes("--phone-classes");
+  if (phoneClasses) assert(touch);
   const finder = process.argv.includes("--finder");
   ctx = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: touch
@@ -95,6 +97,7 @@ try {
   const crests = process.argv.includes("--crests");
   const faces = crests || process.argv.includes("--faces");
   const draft =
+    phoneClasses ||
     finder ||
     allPaths ||
     practice ||
@@ -104,7 +107,7 @@ try {
     process.argv.includes("--draft");
   const crestHero = crests && !draft ? (touch ? "rook" : "fenn") : null;
   const creations = [];
-  if (finder || practice || compare || heritage) {
+  if (finder || practice || compare || heritage || phoneClasses) {
     page.on("request", (r) => {
       if (r.method() !== "POST" || new URL(r.url()).pathname !== "/step")
         return;
@@ -594,6 +597,24 @@ try {
   }
   await press(touch ? 782 : 831, 408);
   await shot("side");
+  if (phoneClasses) {
+    const { roster } = await (await first).json();
+    assert.equal(roster[3].classes.length, 5);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot("phone-classes");
+    await press(34, 252);
+    await shot("phone-brin", 1250);
+    await press(195, 597);
+    await shot("phone-fifth");
+    await press(110, 669);
+    await shot("phone-preview", 340);
+    await press(34, 201);
+    await page.waitForTimeout(900);
+    await press(288, 511);
+    chosen = roster[0].classes[1];
+    await shot("phone-selected");
+    assert.deepEqual(creations, []);
+  }
   if (retryField)
     assert.equal(fieldRequests, 0, "Field data downloaded during creation");
   const rejected = retryField
@@ -602,7 +623,10 @@ try {
   if (finder || practice || compare)
     assert.deepEqual(creations, [], "Created before confirmation");
   const begin = performance.now();
-  const enter = () => press(touch ? 620 : 1040, touch ? 903 : 641);
+  const enter = () =>
+    phoneClasses
+      ? press(302, 669)
+      : press(touch ? 620 : 1040, touch ? 903 : 641);
   if (process.argv.includes("--slow-create")) {
     assert(compare);
     let release;
@@ -639,7 +663,7 @@ try {
     assert(stable, "Changed hero during creation");
     await hero();
   } else await Promise.all([hero(), enter()]);
-  if (finder || practice || compare) {
+  if (finder || practice || compare || phoneClasses) {
     assert.equal(creations.length, 1);
     assert(creations[0].startsWith("create:alden:" + chosen.id + ":"));
   }
