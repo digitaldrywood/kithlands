@@ -662,7 +662,7 @@ Each race must have distinctive:
 - [ ] Architecture
 - [ ] Clothing
 - [ ] Equipment design
-- [ ] Starting environment
+- [ ] Starting environment · [Kest’s raided nest](EXPEDITION_PROGRESS.md#december-21--the-raided-nest)
 - [x] Racial traits
 - [x] Available classes
 - [x] Gathering or combat advantages

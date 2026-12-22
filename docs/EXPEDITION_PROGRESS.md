@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · The raided nest
+
+In 2b862644 Kest finds [an empty nest in the bracken](proofs/expedition-bracken-Dq7ZY0mC/track.webp) with barred flight feathers, a twig lining and five boot impressions. The two crops show the same place in the rain with the HUD hidden. [Right-clicking the nest](proofs/expedition-bracken-Dq7ZY0mC/inspect.webp) from within reach opens The High Pines. Accepting reveals the Trail Wolf objective. At maximum zoom with the HUD hidden, Kest can obscure the clue from some angles.
+
+Blender 4.2.2 rebuilt the origin library. Comparing vertex attributes and indices across 294 meshes identified only kestTrace0, from 1,187 to 3,138 triangles. Kest’s browser pack grew from 641,050 to 662,825 bytes. The other entries in world_index.json retained their hashes. I checked the live preview pack against the export and ran `node client/e2e/expedition-turn.mjs 22913 --hero=kest --opening --bracken --arrival-pair`. The client build and eight HUD and render tests passed. The Mac app passed local signature verification, 206 data comparisons and headless first-quest save reloads for Kest, Fenn and Rook. Native visual review is still open.
+
 ## December 21 · Finding the first quest in portrait
 
 In fb53a8b6 the camera shares the opening view between the hero and the first tracked speaker or clue. [Compare Elin before and after](proofs/expedition-opening-5dvtgqhm/portrait.webp). Turning takes control and Home restores the view. [Alden turned and reset](proofs/expedition-opening-5dvtgqhm/orbit.webp) without moving, starting a path, opening dialogue or accepting the quest. The new framing uses the default lens with tracking and the HUD visible. Reduced motion keeps the existing centered view.
