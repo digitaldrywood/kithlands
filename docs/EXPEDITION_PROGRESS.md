@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Walking along a raised paving edge
+
+On 8df9b3a3, moving residents check the ground beneath each leg before choosing how to plant a shoe. A 45 mm strip under one foot used to escape the central terrain samples on Alden, Brin, Oren, Rook and Sol. Both sides failed at 30, 60 and 120 Hz for those five rigs. `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --footfalls` now compares each heel and toe with the terrain in world coordinates. All 120 crossings passed on eight walking rigs, with at most 0.3 mm reported clearance error along the strip. The same command with `--seams` passed 216 standing and turning cases.
+
+I inspected [the shift change in Ashfall and Glasshouse](proofs/expedition-footfalls-QgnjuxyD/shift.webp) from `FIELD_SQUARE=shift node client/e2e/expedition-benchmark.mjs 23326` on a FIELD_PROFILE export. The courier walks behind the kiln workers and the swimmers cross the reef square. The narrow strip is a separate synthetic terrain test. Native playback remains open.
+
+The regular browser release passed `node client/e2e/expedition-return.mjs 23327 rook --timing` and the equivalent Fenn check. I inspected both arrivals before and after reload and compared the direct and versioned packages on port 22114 with the export byte for byte.
+
 ## December 22 · Picking a fallen wolf
 
 In af39ca24, clicks outside the sparkles now test the visible body. Running `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_loot_pose_test.gd" --quit-after 300` reproduced 72 missed mouse and touch selections before the change and zero afterward across ten enemy families. Hiding the rig or respawning removes the old target. The same command with `field_loot_select_test.gd` and `field_pick_test.gd` passed overlapping piles and three camera angles.
