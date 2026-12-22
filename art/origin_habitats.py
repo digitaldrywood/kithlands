@@ -514,13 +514,24 @@ def caldera():
         for k in range(2):
             x = q + r * 0.482 + up * (0.917 + 0.214 * k)
             gem(x, 0.064, 0.193, "fe923a")
-    for i in range(6):
-        gem(
-            up * 0.416 + radial(i * 2.4) * 0.237,
-            0.221,
-            u(0.549, 1.017),
-            pick(["ee5221", "ffab36"]),
-        )
+    lobes = [(u(0.549, 1.017), pick(["ee5221", "ffab36"])) for _ in range(6)]
+    rings = [[], [], [], []]
+    for i in range(24):
+        sector, part = divmod(i, 4)
+        angle = tau * i / 24
+        height, _ = lobes[sector]
+        height += (lobes[(sector + 1) % 6][0] - height) * part / 4
+        rings[0].append(radial(angle + 0.18) * 0.16 + up * (0.416 + height))
+        rings[1].append(radial(angle + 0.08) * 0.33 + up * (0.27 + height * 0.64))
+        rings[2].append(radial(angle) * 0.488 + up * (0.048 + height * 0.22))
+        rings[3].append(radial(angle) * 0.488 - up * 0.68)
+    for i in range(24):
+        tint = lobes[i // 4][1]
+        face(tint, up * 1.18, rings[0][i], rings[0][i - 1])
+        for inner, outer in zip(rings, rings[1:]):
+            face(tint, inner[i], outer[i], outer[i - 1])
+            face(tint, inner[i], outer[i - 1], inner[i - 1])
+        face(tint, -up * 0.68, rings[-1][i - 1], rings[-1][i])
     bake("Caldera")
 
 

@@ -131,7 +131,9 @@ func _orchard_blades(uv: Variant, indices: PackedInt32Array) -> bool:
 func _vent_faces(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:
 	if colors.size() != vertices.size():
 		return false
-	var molten := 0
+	var molten := PackedInt32Array()
+	var coverage := PackedByteArray()
+	coverage.resize(73)
 	var walls := 0
 	for triangle in range(0, indices.size(), 3):
 		var count := 0
@@ -146,10 +148,20 @@ func _vent_faces(vertices: PackedVector3Array, normals: PackedVector3Array, colo
 					var quadrant := int(p.x > 0.) + 2 * int(p.z > 0.)
 					walls |= 1 << quadrant
 		if count == 3:
-			molten += 1
+			var a := vertices[indices[triangle]]
+			var b := vertices[indices[triangle + 1]]
+			var c := vertices[indices[triangle + 2]]
+			molten.append_array(indices.slice(triangle, triangle + 3))
+			if (c - a).cross(b - a).y <= 0.:
+				continue
+			for sample in coverage.size():
+				var radius := .46 * ceilf(float(sample) / 24.) / 3.
+				var p := Vector2.from_angle(float(sample) * TAU / 24.) * radius
+				if Geometry2D.point_is_inside_triangle(p, Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(c.x, c.z)):
+					coverage[sample] = 1
 		elif count != 0:
 			return false
-	return walls == 15 and molten > 0 and molten * 3 < indices.size()
+	return walls == 15 and not coverage.has(0) and molten.size() < indices.size() and _closed_mesh(vertices, normals, molten)
 
 
 func _pearl(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:
