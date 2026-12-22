@@ -56,8 +56,8 @@ const watchSupper =
       : "";
 const patrol = process.argv.includes("--patrol");
 const risk = process.argv.includes("--risk");
-const gatheringCheck = ["sprigs", "banks"].find((id) =>
-  process.argv.includes("--" + id),
+const gatheringCheck = ["sprigs", "banks", "watch-chest", "fish-order"].find(
+  (id) => process.argv.includes("--" + id),
 );
 const nettle = process.argv.includes("--nettle");
 const earlyPatrol = process.argv.includes("--early-patrol");
@@ -1831,10 +1831,19 @@ async function run() {
     console.log("PASS west bank cleared and east bank outstanding");
     return;
   }
-  if (gatheringCheck === "sprigs") {
-    const first = await frame((f) => f.quests?.some((q) => q.id === "nettle"));
-    const order = first.quests.find((q) => q.id === "nettle");
-    assert.deepEqual(order.manual_sites, ["moss", "moss_east"]);
+  if (gatheringCheck) {
+    const [quest, site, x, y, label] = {
+      sprigs: ["nettle", "moss_east", 942, 299, "east"],
+      "fish-order": ["brew", "millrace", 1027, 307, "bank"],
+      "watch-chest": ["cache", "abbey", 942, 326, "chest"],
+    }[gatheringCheck];
+    const first = await frame((f) => f.quests?.some((q) => q.id === quest));
+    const order = first.quests.find((q) => q.id === quest);
+    assert(order.manual_sites.includes(site));
+    if (quest === "nettle")
+      assert.deepEqual(order.manual_sites, ["moss", "moss_east"]);
+    if (quest === "cache") assert.equal(order.action, "use:crown");
+    if (quest === "brew") assert.equal(order.next_site, "camp");
     const actions = [];
     page.on("request", (r) => {
       if (r.url().includes("/step?") && r.postData()) {
@@ -1842,15 +1851,17 @@ async function run() {
         if (cmd.action || cmd.go) actions.push(cmd.action || "travel");
       }
     });
-    await page.mouse.click(942, 299, { button: "right" });
-    await shot("east");
+    await page.mouse.move(x, y);
+    if (quest === "brew") await shot("ripples");
+    await page.mouse.click(x, y, { button: "right" });
+    await shot(label);
     const stopped = await frame((f) => f.party?.length);
     assert(!stopped.path?.length && !stopped.gathering);
     assert.equal(stopped.party[0].x, first.party[0].x);
     assert.equal(stopped.party[0].z, first.party[0].z);
     assert.deepEqual(actions, []);
     assert.deepEqual(errors, []);
-    console.log("PASS manual approach to second nettle");
+    console.log("PASS manual approach", site);
     return;
   }
   if (nettle) {

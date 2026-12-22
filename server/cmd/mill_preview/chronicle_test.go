@@ -1033,6 +1033,25 @@ func TestCouncilFixture(t *testing.T) {
 			t.Fatal("missing supper offer")
 		}
 		f.questItem("craft:broth", 1)
+	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "watch-chest" {
+		f.warp(f.place("hermit").point)
+		if !f.questAction("quest:accept:cache") {
+			t.Fatal("missing watch assignment")
+		}
+		f.journalAction("chest:track:crown")
+		e := f.foe("ruin")
+		e.HP, e.Respawn = 0, f.rules.Foes[e.Kind].Respawn
+		f.warp(f.place("abbey").point.add(point{-5, 0}))
+	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "fish-order" {
+		f.openSchool()
+		f.Gold = 7
+		f.setCount("mint", 0)
+		f.setCount("sage", 0)
+		f.warp(f.place("farmer").point)
+		if !f.questAction("quest:accept:brew") {
+			t.Fatal("missing commission")
+		}
+		f.warp(f.place("millrace").point.add(point{-5, 0}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "banks" {
 		f.warp(f.place("brine_watch").point)
 		if !f.wildHostReply("brine_watch", "accept") {
