@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · A stone leaves the hand
+
+The Copper Thief’s stone used to be part of the fist. A second stone appeared during the throw, and the first stayed in the hand. The Blender generator now exports a separate ThrowStone mesh under the right elbow. The hand holds it through the windup and lets go at the projectile signal. In the [three matching poses](proofs/expedition-elbow-UfDHmBY1/stone.webp), the top row shows the old hand and the bottom row shows the corrected release. The [close view](proofs/expedition-elbow-UfDHmBY1/elbow.webp) compares the rigid upper arm on the left with skin weights on the right. Leather and metal remain rigid. The seam at the inner elbow is still visible in close-up.
+
+`FIELD_GOBLIN_FIT=1 node client/e2e/expedition-benchmark.mjs 23348` verified eight pairs of [rigid](proofs/expedition-elbow-UfDHmBY1/rigid.webp) and [weighted](proofs/expedition-elbow-UfDHmBY1/fit.webp) Chrome captures at 07db0460. I inspected the paired poses, including the windup, release and next melee attack. These captures cover the hand and elbow. They do not show the projectile’s flight or native Metal rendering.
+
+I ran `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" --quit-after 600`, then the same command with `field_creature_contact_test.gd` and `field_landing_test.gd`. The throw released once from the hand at 12, 24, 30, 60 and 120 Hz. Both goblin sizes passed joint, fall and revival checks. The Blender 4.2.2 generator reproduced the original file byte for byte before the change. The revised model is 4,008 bytes smaller.
+
+The regular export ad21a945 passed `node client/e2e/expedition-return.mjs 23349 rook --timing` and `node client/e2e/expedition-return.mjs 23349 fenn --timing`. The browser on 22114 served a byte-identical pack. The original game on 19728 stayed online.
+
 ## December 22 · Wolf shoulders under load
 
 I compared [the rigid leg](proofs/expedition-wolf-fit-Ztv0tAJh/rigid.webp) with [weighted shoulders and haunches](proofs/expedition-wolf-fit-Ztv0tAJh/fit.webp) at eight points in a walk, run and bite in Chrome. [The close view](proofs/expedition-wolf-fit-Ztv0tAJh/leg.webp) shows the old pose on the left and the new one on the right. The upper leg tucks beneath the coat while the paw keeps its original pose. The model still has a visible boundary at the haunch. The last shots overlap the low garden border, so they are useful for checking shoulders but unsuitable for judging toe contact.
