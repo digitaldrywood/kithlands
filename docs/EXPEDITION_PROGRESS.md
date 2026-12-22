@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Turning after touchdown
+
+Build 75c1286d keeps a stationary mount out of the running reversal when the camera turns after landing. Previously all four hooves could rise four millimetres at once. Measuring the sole offset during that lift also biased the rest of the ride test. The test now records the offset before jumping. A sharp turn at speed temporarily shortens the stride. Shorter legs spend longer on the ground in a sidestep.
+
+Ran `godot --headless --path godot --quit-after 600 --script "$PWD/scripts/field_jump_test.gd" -- --yaw-landings` and repeated with --reverse and --ride-only. All passed. In 135 turns the longest gap without support fell from 250 to 208 ms. All three previously failing drake and lynx reversals measured 200 ms or less. The intermediate change overextended the stag at all three rates. After scaling the timing by leg length, the maximum steady lateral reach for those runs was 0.473 m, below the 0.49 m limit. The full unfiltered rerun is in progress.
+
+I inspected the [Ashfall Boar stepping sideways](proofs/expedition-recovery-MYZobUEs/rookTurn122.jpg) and the [Aurora Lynx turning](proofs/expedition-recovery-MYZobUEs/varaTurn122.jpg) in Chrome with `KITHLANDS_RIDER=rook node client/e2e/expedition-mount.mjs 23066 --motion-strip --close --landing-strafe` and `KITHLANDS_RIDER=vara node client/e2e/expedition-mount.mjs 23066 --motion-strip --close --landing-turn`. Both passed through reload and remount. The browser tests covered those two moves. The numerical tests covered reversals. Both preview pack encodings matched. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1` and `npm run build` passed. The ad hoc Mac app passed local signature checks, 206 shared file comparisons and headless first-quest reloads with Fenn Song and Rook Oath. Metal visuals remain unverified.
+
 ## December 22 · Picking up a drop
 
 Build 979bf8da adds [a short reach and lift](proofs/expedition-pickup-biTM5hHD/reach.webp) when the server awards loot. The pose can be interrupted by walking, attacking or jumping. It stays off during combat and reduced motion. [Click and manual pickup](proofs/expedition-pickup-biTM5hHD/receipt.webp) kept the other drop intact. I inspected Chrome runs with `node client/e2e/expedition-loot.mjs 23063 --click-loot --pickup-motion` and `--click --cycle --inspect`. Both tested reloads. Both preview encodings matched the build. The Mac app passed local signature and 206 data comparisons and headless Fenn Song and Rook Oath first-quest save reloads.
