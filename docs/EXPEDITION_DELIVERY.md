@@ -1,12 +1,16 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build e273d942. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build e80346e2. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23199/Kithlands.app) to try the same e273d942 build. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23211/Kithlands.app) to try the same e80346e2 build. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- Zoom out and lower the camera in Rook, Mira, Kest or Vara’s homeland. [Look across town](proofs/expedition-homelands-WpsPdFI6/angle-180.webp) to see the far buildings and hills. The latest build is on the right.
+
+- Open F8 and hover a saved adventure. [The full recap stays visible](proofs/expedition-homelands-WpsPdFI6/hints.webp) without a second popup. With seven occupied slots, hover the card for the [compact recap](proofs/expedition-homelands-WpsPdFI6/details.webp).
 
 - Give a companion permission to evade in [Party orders](EXPEDITION_PARTY_PLAY.md). In a tight passage they can now dodge the first blast and turn back before the second lands. A healer can still act when a teammate defeats your target and another foe is attacking.
 
