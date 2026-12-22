@@ -18,6 +18,7 @@ def build():
     parser.add_argument("--geology", action="store_true", help="Include FIELD_GEOLOGY formation views")
     parser.add_argument("--glass", action="store_true", help="Include nine FIELD_GLASS architecture views")
     parser.add_argument("--doorways", action="store_true", help="Include --glass and FIELD_DOORWAYS lighting pairs")
+    parser.add_argument("--crowns", action="store_true", help="Include --glass and FIELD_CROWNS roof silhouettes")
     parser.add_argument("--coast", action="store_true", help="Include FIELD_COAST_MOTION samples and geology")
     parser.add_argument("--orbit", action="store_true", help="Include four FIELD_ORBIT views per scene")
     parser.add_argument("--air", action="store_true", help="Include FIELD_AIR shaft and vent views")
@@ -34,8 +35,11 @@ def build():
         views["fenn"].append("-atoll")
         views["rook"].extend(["-basalt", "-caldera"])
     doorways = paths.pop("doorways")
-    if paths.pop("glass") or doorways:
+    crowns = paths.pop("crowns")
+    if paths.pop("glass") or doorways or crowns:
         angles = ["entry", "roof", "threshold"]
+        if crowns:
+            angles.append("crown")
         if doorways:
             angles.extend(["unlit", "lit"])
         for region, building in [("fenn", "glasshouse"), ("fenn", "dispensary"), ("rook", "kiln")]:

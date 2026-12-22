@@ -6,6 +6,8 @@ For the standard route, use `FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/
 
 To review doorway lighting, set `FIELD_DOORWAYS=1` for both captures and for the `--verify-route` and `--compare-route` commands. Replace `--glass` with `--doorways` in the viewer command. This keeps the nine architecture views and adds six captures to the Scene menu. Switch between Unlit and Lit at the Glasshouse, Dispensary and Kiln to compare the same pose with local lighting off and on.
 
+For a full roof view alongside each close-up, set `FIELD_CROWNS=1` for both captures and verification commands. Add `--crowns` to the viewer and select Crown under Glasshouse, Dispensary or Kiln. With `--doorways --crowns --coast` the viewer expects 52 images per set. Omit `--crowns` when comparing with an older 49-image set.
+
 Once --compare-route passes, run `python3 -B scripts/expedition_compare.py --web-after DIR --mac-after PROFILE_OUT_PREFIX --glass --coast` to inspect the same build across renderers. The left side shows Metal and the right side shows WebGL. Use the arrow keys on the divider to check framing and edges. The viewer loads images only. The route verifier checks renderer identity and camera alignment.
 
 Keep the four original PNG files alongside the browser report from `node client/e2e/expedition-benchmark.mjs PORT` on a private FIELD_PROFILE export. For a native capture, use FIELD_PROFILE=1, FIELD_BENCHMARK=1 and a fresh PROFILE_OUT prefix with the Mac launcher at 1280×720. Save its terminal output to a separate log. This step requires a visible window. Headless Godot disables Metal.
