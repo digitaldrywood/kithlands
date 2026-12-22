@@ -85,6 +85,8 @@ var hover: Dictionary = {}
 var tracked: Dictionary = {}
 var landmark_id := ""
 var service: Dictionary = {}
+var choice_pin: Dictionary = {}
+var pin_button := Rect2()
 var guide_arrow := Vector2.INF
 var compass := preload("res://wayfinder.gd").new()
 var options := preload("res://compass_options.gd").new()
@@ -128,7 +130,7 @@ func layout() -> void:
 		window = Rect2(((screen - dimensions) / 2).round(), dimensions.round())
 		map = Rect2(window.position + Vector2(10, 10), window.size - Vector2(240, 20))
 	else:
-		size = Vector2(320 if screen.y > screen.x * 1.25 else 200, 220)
+		size = Vector2(320, 251) if screen.y > screen.x * 1.25 else Vector2(200, 225)
 		scale = Vector2.ONE * mini_scale
 		position = Vector2(screen.x - size.x * mini_scale - 16, 13)
 		window = Rect2(Vector2.ZERO, size)
@@ -150,11 +152,27 @@ func _map_site(site: Dictionary) -> Dictionary:
 	return site
 
 
-func toggle(requested: Dictionary = {}) -> void:
+func _active_choice(id: String) -> bool:
+	var chapter = frame.get("story")
+	return (
+		id != "" and chapter and chapter.get("choice_site") == id
+		and frame.get("guidance") == "@story" and options.objective
+		and not frame.get("hide_objective") and not frame.get("recovery")
+	)
+
+
+func can_pin_choice() -> bool:
+	return expanded and not service.is_empty() and _active_choice(service.id)
+
+
+func toggle(requested: Dictionary = {}, prefer_pin := true) -> void:
 	coaches.reset()
 	expanded = not expanded
 	landmark_id = ""
 	nearby_chart = false
+	pin_button = Rect2()
+	if expanded and prefer_pin and not requested and choice_pin and _active_choice(choice_pin.id):
+		requested = choice_pin
 	service = _map_site(requested) if expanded and requested and _on_layer(requested) and not compass.resource(requested) else {}
 	wide_chart = false
 	preview = {}
@@ -329,6 +347,10 @@ func update_state(data: Dictionary) -> void:
 	if expanded and data.get("combat", false) and not frame.get("combat", false):
 		toggle()
 	frame = data
+	if choice_pin and not _active_choice(choice_pin.id):
+		if service == choice_pin:
+			service = {}
+		choice_pin = {}
 	fog.receive(data)
 	options.permission(data.get("can_track_enemies", false))
 	options.surveys(data)
@@ -356,6 +378,7 @@ func update_state(data: Dictionary) -> void:
 		nearby_chart = false
 		chart_switch = Rect2()
 		service = {}
+		choice_pin = {}
 		sketches.clear()
 		if expedition.get("id") != "wild":
 			waypoint = null
@@ -450,6 +473,9 @@ func _gui_input(event: InputEvent) -> void:
 			var p: Vector2 = event.position
 			var selected := _hit(p)
 			if close.has_point(p) or not window.has_point(p):
+				_close_chart(event)
+			elif pin_button.has_point(p) and can_pin_choice():
+				choice_pin = {} if choice_pin else service
 				_close_chart(event)
 			elif journal.has_point(p):
 				open_journal.emit()
@@ -917,7 +943,9 @@ func _arrange() -> void:
 
 func _caption(at: Vector2, word: String, pt: int, c: Color, outline: int = 4) -> void:
 	var font := ThemeDB.fallback_font
-	var limit := 196 if at.x > map.end.x or not expanded else 260
+	var limit := 196 if at.x > map.end.x else 260
+	if not expanded:
+		limit = int(size.x) - 10
 	if portrait and at.y > map.end.y:
 		limit = window.size.x - 34
 	while pt > 10 and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > limit:

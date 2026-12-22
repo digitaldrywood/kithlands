@@ -267,6 +267,30 @@ async function run() {
       assert.equal(current.story.objective, checkpoint.objective);
       assert.equal(current.guidance, "@story");
       assert(!current.council && !current.path?.length);
+      if (process.argv.includes("--pin-decision")) {
+        const pin = async () => {
+          if (portrait) await page.touchscreen.tap(410, 750);
+          else await page.mouse.click(1020, 195);
+        };
+        await pin();
+        await shot("pinned");
+        if (portrait) await page.touchscreen.tap(215, 288);
+        else await page.mouse.click(174, 248);
+        await shot("main-objective");
+        await press("Escape");
+        await press("m");
+        await shot("pinned-map");
+        await pin();
+        await shot("unpinned");
+        const after = await frame((f) => f.story?.id === hero);
+        assert.equal(after.story.choice_site, story.story.choice_site);
+        assert.equal(after.guidance, "@story");
+        assert.equal(after.story.objective, checkpoint.objective);
+        assert(!after.council && !after.path?.length);
+        assert.equal(after.party[0].x, current.party[0].x);
+        assert.equal(after.party[0].z, current.party[0].z);
+        await press("m");
+      }
       await press("Escape");
       await shot("back-in-world");
       assert(

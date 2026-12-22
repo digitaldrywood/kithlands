@@ -65,6 +65,9 @@ func inspect(a) -> void:
 	if a.options.objective and not a.frame.get("hide_objective"):
 		field_target = a.tracked.get("beacon", a.tracked.get("trophy_site", {}))
 	var locating: bool = a.expanded and not a.service.is_empty()
+	if not a.expanded and a.choice_pin and a._active_choice(a.choice_pin.id):
+		field_target = {}
+		next = a.choice_pin.id
 	if locating:
 		field_target = a.service if a.service.get("kind") == "evidence" else {}
 		next = a.service.id
@@ -269,7 +272,15 @@ func rim(a) -> void:
 		a.draw_set_transform(p + direction * 72, direction.angle() + PI * .5)
 		icon(a, "route", Vector2.ZERO, 26)
 		a.draw_set_transform(Vector2.ZERO)
-	a._caption(p + Vector2.DOWN * 114, a.heading if a.heading else "Kingfisher Vale", 14, a.GOLD)
+	var label: String = a.heading if a.heading else "Kingfisher Vale"
+	if a.choice_pin and target_id == a.choice_pin.id:
+		label = "%s  ·  %d m" % [a.choice_pin.name, ceili(bearing.length())]
+	var tall: bool = a.size.x > 250
+	var height := 36 if tall else 24
+	var plate := Rect2(0, a.size.y - height, a.size.x, height)
+	a.draw_rect(plate, Color("0b111be6"))
+	a.draw_rect(plate, Color("926c40"), false)
+	a._caption(plate.get_center() + Vector2.DOWN * (7 if tall else 5), label, 21 if tall else 14, a.GOLD, 0)
 
 
 func controls(a) -> void:

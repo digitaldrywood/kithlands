@@ -505,6 +505,41 @@ func _check_service_map() -> void:
 	var pin := chart._map_site(kitchen)
 	check(chart.service == pin and pin.name == "River chart" and chart._site_badge(pin) == "quest", "Decision name and symbol match the map card")
 	check(kitchen.name == "Kitchen" and not chart.fog.known(chart.world_point(kitchen)), "Preview preserves the original site and fog")
+	chart.frame.guidance = "@story"
+	check(chart.can_pin_choice(), "Offer directions for an unanswered decision")
+	chart.pin_button = Rect2(chart.window.get_center(), Vector2(100, 50))
+	tap.position = chart.pin_button.get_center()
+	chart._gui_input(tap)
+	chart.compass.inspect(chart)
+	check(not chart.expanded and chart.choice_pin == pin and chart.compass.target_id == kitchen.id, "Keep the chosen speaker on the minimap")
+	check(not chart.fog.known(chart.world_point(kitchen)) and chart.tracked.action == "use:warden", "Keep the journal and fog intact")
+	var switched := chart.frame.duplicate(true)
+	switched.party.append({"x": 12., "z": -5.})
+	switched.leader = 1
+	chart.update_state(switched)
+	chart.compass.inspect(chart)
+	check(chart.compass.bearing == Vector2(24, 7), "Recompute the pinned bearing after a handoff")
+	chart.toggle({}, false)
+	chart.compass.inspect(chart)
+	check(chart.service.is_empty() and chart.compass.target_id == quest.id, "Explicit objective requests override the pin")
+	chart.toggle()
+	chart.compass.inspect(chart)
+	check(chart.compass.target_id == kitchen.id, "Viewing the main objective keeps the speaker pinned")
+	chart.toggle()
+	check(chart.service == pin, "Reopen the pinned destination")
+	chart.pin_button = Rect2(chart.window.get_center(), Vector2(100, 50))
+	chart._gui_input(tap)
+	chart.compass.inspect(chart)
+	check(chart.choice_pin.is_empty() and chart.compass.target_id == quest.id, "Unpin restores the original objective")
+	chart.toggle(kitchen)
+	chart.options.objective = false
+	check(not chart.can_pin_choice(), "Respect disabled bearings")
+	chart.options.objective = true
+	chart.choice_pin = pin
+	var next := chart.frame.duplicate(true)
+	next.guidance = "another_task"
+	chart.update_state(next)
+	check(chart.choice_pin.is_empty() and chart.service.is_empty(), "A different tracked task clears the optional bearing")
 	var fight := chart.frame.duplicate(true)
 	fight.combat = true
 	chart.update_state(fight)
@@ -514,7 +549,12 @@ func _check_service_map() -> void:
 	chart.update_state(fight)
 	check(chart.expanded, "Allow reopening the map during combat")
 	chart.toggle()
-	chart.frame.story = {}
+	chart.update_state(switched)
+	chart.choice_pin = pin
+	var answered := switched.duplicate(true)
+	answered.story = {}
+	chart.update_state(answered)
+	check(chart.choice_pin.is_empty(), "Answered decisions no longer take priority")
 	chart.compass.inspect(chart)
 	check(chart._map_site(kitchen) == kitchen and chart.compass.target_id == quest.id, "Restore site and tracking after a decision")
 	chart.toggle({"id": "pool", "kind": "fish", "x": 3., "z": 4.})

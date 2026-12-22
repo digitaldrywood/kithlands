@@ -273,7 +273,7 @@ func _ready() -> void:
 		hud.connect("journal", show_bag.bind("quests"))
 	hud.show_map.connect(func():
 		if not atlas.expanded:
-			atlas.toggle()
+			atlas.toggle({}, false)
 	)
 	curtain.locate_choice.connect(func(id: String):
 		if sites.has(id) and not atlas.expanded:
@@ -301,7 +301,7 @@ func _ready() -> void:
 	bag.show_map.connect(func():
 		bag.handle_escape()
 		if not atlas.expanded:
-			atlas.toggle()
+			atlas.toggle({}, false)
 	)
 	link.snapshot.connect(receive)
 	link.disconnected.connect(func():

@@ -67,19 +67,26 @@ static func _label(a, pos: Vector2, word: String, pt: int, width: float, color: 
 
 
 static func _card(a, rect: Rect2):
+	a.pin_button = Rect2()
 	if a.service:
 		a.journal = Rect2()
-		a.draw_rect(rect, Color("152831"))
+		if a.can_pin_choice():
+			a.pin_button = rect
+		a.draw_rect(rect, Color("254346") if a.pin_button.has_point(a.mouse) else Color("152831"))
 		a.draw_rect(rect, a.GOLD, false)
 		var middle := rect.get_center()
 		var pt := 20 if a.portrait else 16
 		var width := rect.size.x - 14
-		_label(a, middle - Vector2(0, 13), a.service.name, pt, width, a.GOLD)
+		var spacing := 21 if a.pin_button.has_area() else 13
+		_label(a, middle - Vector2(0, spacing), a.service.name, pt, width, a.GOLD)
 		var point: Vector2 = a.world_point(a.service)
 		var status := "Unexplored"
 		if a.fog.known(point):
 			status = "Marked on map" if a.map.grow(-5).has_point(a.project(point)) else "Outside view"
-		_label(a, middle + Vector2(0, 13), status, pt - 1, width, a.IVORY)
+		if a.pin_button.has_area():
+			_label(a, middle, status, pt - 2, width, a.IVORY)
+			status = "Unpin from minimap" if a.choice_pin else "Pin to minimap"
+		_label(a, middle + Vector2(0, spacing), status, pt - 1, width, a.AQUA if a.pin_button.has_area() else a.IVORY)
 		return
 	a.journal = rect
 	var hot: bool = rect.has_point(a.mouse)
