@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 22 · Making room at the stall
+
+Build b9817bda on codex/old-mill-3d is live on port 22114. The served pack matched the new export byte for byte. The saved campaign on 19728 stayed on its earlier version.
+
+In the [raised deck comparison](proofs/expedition-crossing-UxVgX44V/deck.jpg), the left column shows the earlier fall and the right shows deck support. Rook sank 119.5 mm into the deck before and 0.5 mm after. The headless knockdown test also covered a hidden follower falling at 24 m and returning to view at 22 m. The first visible frame now shows the completed fall or revival. The equipped run with STUDIO_OUTFITS=equipped and --deck covered nine Rook and Fenn combinations. The browser comparison uses starter gear. The later fitted glove and hidden follower fixes have headless coverage.
+
+The Toll Collector had slipped up to 110 mm while planted. In scripts/field_reactions_test.gd the worst drift fell below 0.5 mm across eight turns. A separate curved surface test covered 120 frames. The headless scripts/field_civic_test.gd --work-interruption check exercised Rook, Fenn and Alden at 30, 60 and 120 Hz. Tool motion paused when workers stepped aside and regained its previous range on return.
+
+The new --gait --realtime option in client/e2e/expedition-turn.mjs records the canvas during normal input. I inspected samples of Kest from the side and Alden from the play camera on cbfdc8e3. The recordings include a 603 ms initial gap for Kest and a 135 ms gap for Alden. These runs do not establish smooth timing across all actors or native Metal rendering.
+
+I reviewed the courier crossing in [Glasshouse Hollow](proofs/expedition-crossing-UxVgX44V/fenn-square.webp) and [Ashfall Orchard](proofs/expedition-crossing-UxVgX44V/rook-square.webp), plus the [Toll Collector pivot and recovery](proofs/expedition-crossing-UxVgX44V/rook-stride.webp). FIELD_SQUARE=1 FIELD_GUARDIAN_LUNGE=1 node client/e2e/expedition-benchmark.mjs 23253 produced 90 views in isolated headless Chrome. The last turn sample still has a small yaw change. The full rest check comes from the two-second headless regression. Native comparison is pending.
+
 ## December 22 · Interface and camera review
 
 I reviewed the interface against section 11 using the original keyboard, mouse and touch requirements. On 5dcef3ec, `node client/e2e/expedition-work-camera.mjs 23248 --controls` tested both mouse buttons, capture and release, steering, keyboard movement, interrupting a drag, seven menu shortcuts and the map with the HUD hidden. Rook reached the orchard and solved Coals in the Bloom. I inspected the field, menu, map and trial views alongside the earlier [close zoom test](proofs/expedition-portraits-Bu5COM1Y/camera.webp) and [all starter outfits](proofs/expedition-portraits-Bu5COM1Y/choices.webp).

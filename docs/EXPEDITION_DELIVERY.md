@@ -1,12 +1,14 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build cbfdc8e3. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build b9817bda. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
 [Open the local Apple silicon app](../client/tmp/expedition-23243/Kithlands.app) to try build 26650e6d. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- Walk through a pair of workers in the town square. Watch them make room, lower their tools and resume work when they return. At Ashfall, watch how the Toll Collector plants its feet when it pivots. A fallen companion who went down out of sight should already be on the ground when you return.
 
 - In the browser on a phone, open Orders and edit a hero’s Normal or Boss profile. [Tactics shows healing and mana thresholds](proofs/expedition-riders-W1v5xIzj/profiles.webp). Skills lets you save cooldowns for bosses, toggle skills and move them up the list. Save applies both tabs. Cancel discards both.
 
