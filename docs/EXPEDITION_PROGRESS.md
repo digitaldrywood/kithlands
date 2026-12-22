@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Walking around the vials
+
+Build 21c3489f gives the two tables, ember jar, crystal outcrop, planter and reed shrine solid footprints. The opening clue stays accessible from all four faces. The first run revealed a [camera problem beside the bottles](proofs/expedition-clearance-sBSozZhx/table.webp). In the upper frame the table disappeared beside Fenn. The lower frame uses a narrower camera mask for tables and retains the full display.
+
+I inspected the [left and right approaches and the offers](proofs/expedition-clearance-sBSozZhx/routes.webp) using `node client/e2e/expedition-turn.mjs 23059 --hero=fenn --opening --around-prop`, then repeated with rook and sol. The tests sampled movement, checked the detour and opened each offer with F. The separate `--hero=fenn --opening --vials` run checked distant and nearby right-clicks. The preview served both pack encodings correctly. The locally signed Mac app passed headless Fenn Song and Rook Oath first-quest save reloads. Native rendering is still unverified.
+
+Passed `cd server && nice -n19 env GOMAXPROCS=2 go test ./cmd/mill_preview -run '^Test(OpeningClearance|StarterInspection|VeteranOpeningReward|FieldRoutes|FieldCollision|ShopReloadLegacyPositions|FounderFirstReload|FounderCouncilJourney)$'` including saves inside all six objects and routes on both navigation meshes. Also passed `make validate-data`, `make balance-sim` and `godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_exterior_test.gd" -- "$h/solidInit120.json"` using a disposable Fenn init frame. In client, `npx prettier --check e2e/expedition-turn.mjs`, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1` and `npm run build` passed. Full tests for this change are queued behind the previous run.
+
 ## December 22 · Finding the first clue
 
 Build 8949f1ac names a feature you can spot in [each opening scene](proofs/expedition-landmarks-eEJ7d2C4/openings.webp). Look for the blue stain on Fenn’s table, the glowing rim of Rook’s jar or the fallen nest in Kest’s bracken. Walking into range changes the instruction to an interaction. The hint only mentions F when the opening site has priority.
