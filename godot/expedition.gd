@@ -235,7 +235,11 @@ func _ready() -> void:
 	add_child(sky)
 	sky.layer = 3
 	sky.add_child(atlas)
-	atlas.expansion_changed.connect(func(is_expanded: bool): sky.visible = is_expanded or hud.visible)
+	atlas.expansion_changed.connect(func(is_expanded: bool):
+		if is_expanded:
+			bag.close_all()
+		sky.visible = is_expanded or hud.visible
+	)
 	atlas.destination.connect(navigate)
 	atlas.track_supply.connect(order)
 	atlas.open_journal.connect(show_bag.bind("quests"))
@@ -297,16 +301,13 @@ func _ready() -> void:
 	)
 	bag.locate_clue.connect(func(site: Dictionary):
 		if not atlas.expanded:
-			bag.handle_escape()
 			atlas.toggle(site)
 	)
 	bag.locate_service.connect(func(id: String):
 		if sites.has(id) and not atlas.expanded:
-			bag.handle_escape()
 			atlas.toggle(sites[id])
 	)
 	bag.show_map.connect(func():
-		bag.handle_escape()
 		if not atlas.expanded:
 			atlas.toggle({}, false)
 	)
@@ -772,7 +773,6 @@ func _menu_shortcut(key: Key) -> bool:
 	if bag.MENU_KEYS.has(key):
 		show_bag(bag.MENU_KEYS[key])
 	elif key == KEY_M:
-		bag.handle_escape()
 		atlas.toggle()
 	elif key in [KEY_SLASH, KEY_QUESTION]:
 		show_bag("guide")
@@ -1747,7 +1747,7 @@ func receive(data: Dictionary) -> void:
 	if data.path.is_empty() and not link.intent.has("go"):
 		atlas.waypoint = null
 	if data.combat and not was_fighting and bag.visible:
-		bag.handle_escape()
+		bag.close_all()
 	hud.refresh(data)
 	spirits.refresh(data)
 
@@ -1929,7 +1929,7 @@ func play_event(hit: Dictionary) -> void:
 		return
 	if hit.kind == "council":
 		if bag.visible:
-			bag.handle_escape()
+			bag.close_all()
 		var target: String = hit.get("target", "")
 		var locals: Array = wilderness.residents.locals if sites.get(target, {}).get("wild", false) else region.residents.locals
 		council.show_dialogue(target, locals, shelf.settings.values.motion > 0)

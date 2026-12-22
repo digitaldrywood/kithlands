@@ -391,7 +391,7 @@ func _perform(alternate: bool) -> void:
 			or id in ["frontier:go", "frontier:reckoning", "frontier:leave"]
 			or id.begins_with("frontier:crew:")
 		):
-			handle_escape()
+			close_all()
 
 
 func _place_actions() -> void:
@@ -873,9 +873,21 @@ func _place_navigation() -> void:
 
 
 func _review_loot() -> void:
+	close_all()
+	review_loot.emit()
+
+
+func close_all() -> void:
+	if not visible:
+		return
+	if page == "equipment":
+		equipment.dismiss_panel()
+	if picker.visible and picker.body.visible:
+		picker._expand(false)
+	report.hide()
+	contract_review = ""
 	hide()
 	closed.emit()
-	review_loot.emit()
 
 
 func handle_escape() -> void:
@@ -891,9 +903,7 @@ func handle_escape() -> void:
 		if not picker.cancel_review():
 			picker._expand(false)
 		return
-	if visible:
-		hide()
-		closed.emit()
+	close_all()
 
 
 func _compact_layout(viewport: Vector2) -> void:

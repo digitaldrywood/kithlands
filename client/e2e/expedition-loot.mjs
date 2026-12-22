@@ -276,6 +276,25 @@ try {
       await page.touchscreen.tap(point.x, point.y);
     } else await page.mouse.click(x, 648);
     await shot("space-open");
+    if (process.argv.includes("--bag-map")) {
+      assert(!touchSpace);
+      const bagTitle = () =>
+        page.screenshot({ clip: { x: 742, y: 28, width: 62, height: 26 } });
+      const title = await bagTitle();
+      await page.mouse.click(910, 655);
+      await page.mouse.move(620, 405);
+      await shot("map-capacity");
+      assert((await bagTitle()).equals(title));
+      await page.keyboard.press("m");
+      await shot("map-open");
+      assert(!(await bagTitle()).equals(title), "Bags still cover the map");
+      await page.keyboard.press("Escape");
+      await shot("map-field");
+      assert(!(await bagTitle()).equals(title), "Bags returned after Escape");
+      await page.keyboard.press("b");
+      await shot("map-reopened");
+      assert((await bagTitle()).equals(title), "B did not reopen Bags");
+    }
     assert.deepEqual(errors, []);
     console.log(
       "PASS · Company gear slots",

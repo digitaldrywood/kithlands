@@ -271,7 +271,7 @@ func toggle() -> void:
 	if game.state.get("combat", false):
 		return
 	from_party = game.bag.visible and game.bag.page == "party"
-	game.bag.handle_escape()
+	game.bag.close_all()
 	game.auto_run = false
 	trigger.hide()
 	curtain.show()

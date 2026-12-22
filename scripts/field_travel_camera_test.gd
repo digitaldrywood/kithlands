@@ -21,6 +21,7 @@ func _run() -> void:
 	var game = current_scene
 	while not game._field_open():
 		await process_frame
+	_bag_transitions(game)
 	_hidden_map(game)
 	if "--hidden-map" in OS.get_cmdline_user_args():
 		unload_current_scene()
@@ -111,6 +112,40 @@ func _press_key(game, key: Key) -> void:
 	event.pressed = true
 	event.keycode = key
 	game._unhandled_input(event)
+
+
+func _bag_transitions(game) -> void:
+	_press_key(game, KEY_B)
+	game.bag.capacity.pressed.emit()
+	_check(game.bag.report.visible, "Could not open bag space")
+	_press_key(game, KEY_M)
+	_check(game.atlas.expanded and not game.bag.visible and not game.bag.report.visible, "Bags covered map")
+	_press_key(game, KEY_ESCAPE)
+	_check(game._field_open(), "Escape from map did not restore gameplay")
+	_press_key(game, KEY_B)
+	game.bag.capacity.pressed.emit()
+	game.hud.show_map.emit()
+	_check(game.atlas.expanded and not game.bag.visible and not game.bag.report.visible, "Bags covered HUD map")
+	_press_key(game, KEY_ESCAPE)
+	_press_key(game, KEY_I)
+	game.bag.equipment.appearance_button.pressed.emit()
+	_check(game.bag.equipment.stylist.visible, "Could not open Appearance")
+	_press_key(game, KEY_M)
+	_check(game.atlas.expanded and not game.bag.visible and not game.bag.equipment.panel_open(), "Appearance covered map")
+	_press_key(game, KEY_ESCAPE)
+	_press_key(game, KEY_B)
+	game.bag.capacity.pressed.emit()
+	game.play_event({"kind": "council"})
+	_check(not game.bag.visible and not game.bag.report.visible, "Bags covered conversation")
+	_press_key(game, KEY_B)
+	game.bag.capacity.pressed.emit()
+	var prior: Dictionary = game.state
+	var combat := prior.duplicate(true)
+	combat.combat = true
+	combat.events = []
+	game.receive(combat)
+	_check(game.state.combat and not game.bag.visible and not game.bag.report.visible, "Bags covered combat")
+	game.receive(prior)
 
 
 func _hidden_map(game) -> void:
