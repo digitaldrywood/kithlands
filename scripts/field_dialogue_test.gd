@@ -145,8 +145,35 @@ func check_lead_sheet() -> void:
 	sheet.hide()
 
 
+func _speaker_framing() -> void:
+	var people := preload("res://region_residents.gd").new()
+	root.add_child(people)
+	var host := panel.host
+	for id in ["alden", "fenn", "rook", "mira", "vara", "brin", "kest", "oren", "sol"]:
+		people._person(id, Vector3.ZERO, 1, "Trader")
+		host.present(people.locals.back(), false)
+		var camera := host.stage.get_camera_3d()
+		var bounds := host.eyes.mesh.get_aabb()
+		var width := bounds.size.x / camera.size
+		check(width >= .28, "%s face fills only %.1f%% of the dialogue circle" % [id, width * 100.])
+		var radius := 0.
+		for tick in 100:
+			host.elapsed = tick * .05
+			if tick == 32:
+				host.acknowledge()
+			host._pose()
+			for corner in 8:
+				var point := host.eyes.to_global(bounds.get_endpoint(corner)) - camera.position
+				radius = maxf(radius, Vector2(point.x, point.y).length() / camera.size)
+		check(radius < .43, "%s expression reaches dialogue rim at %.3f" % [id, radius])
+		host.clear()
+		people.unload(id)
+	people.queue_free()
+
+
 func _run() -> void:
 	root.add_child(panel)
+	_speaker_framing()
 	check_offer_levels()
 	check_lead_sheet()
 	panel.ordered.connect(func(id): actions.append(id))

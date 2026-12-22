@@ -46,10 +46,9 @@ func present(resident: Dictionary, still: bool) -> void:
 	elapsed = 0.
 	next_frame = 0.
 	_pose()
-	var race: String = resident.get("watchlist", {}).get("race", resident.origin)
-	var kind := race if preload("res://headwear.gd").FIT.has(race) else "hero"
-	camera.size = Studio.portrait_span(kind) * .91
-	camera.position = Studio.inspection_center(head, kind) + Vector3(0., -.065, 3.)
+	var expression := eyes.mesh.get_aabb()
+	camera.size = maxf(.45, maxf(expression.size.x * 2., expression.size.y * 2.2))
+	camera.position = eyes.to_global(expression.get_center()) + Vector3(0., -.01, 3.)
 	texture = stage.get_texture()
 	show()
 	set_process(not still)
