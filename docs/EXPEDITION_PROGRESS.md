@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Comparing Old Tor’s offers
+
+Build d444fe49 shows difficulty in the offer list. Selecting a hard or dangerous quest highlights a closer offer within two levels when the same speaker has one. [Compare the original sheet and both new offers](proofs/expedition-choices-sBU3Ab08/desktop.webp). At level 1, Alden can still accept Tor’s level 5 investigation. [The portrait view](proofs/expedition-choices-sBU3Ab08/portrait.webp) shows the warning and the tracker after acceptance. The server keeps the same quest levels, rewards and acceptance rules.
+
+The browser test exposed a 480 ms lock after changing topics. The list now unlocks on the matching reply. Headless `field_dialogue_test.gd` checked stale replies, switching back immediately and repeat submission protection. `field_journal_test.gd` passed. Ran `node client/e2e/expedition-council.mjs 23088 alden --risk --keyboard` and repeated with `--portrait`. Switched twice, confirmed the harder quest, checked no path or movement, dismissed the page and reopened the active quest. The portrait test used keyboard input. The earlier `make test` completed before the council fixture change. Ran `go test ./cmd/mill_preview -run '^Test(QuestTopicPriority|WatchChest.*)$' -count=1` from server, three HUD tests, Prettier and the client build.
+
 ## December 22 · Finding the return stones
 
 Build 72bd86fe gives the two homelands different landmarks around the same blue return stone. Compare [the fluted shell and pearl inlays](proofs/expedition-beacons-PZvnAqSl/fenn-detail.webp) and [the ring of coal bowls](proofs/expedition-beacons-PZvnAqSl/rook-detail.webp) with their previous shapes on the left. Inspected [Glasshouse Hollow](proofs/expedition-beacons-PZvnAqSl/fenn.webp) and [Ashfall Orchard](proofs/expedition-beacons-PZvnAqSl/rook.webp) with the HUD on and off in headless Chrome. Ran `node client/e2e/expedition-turn.mjs 23085 --hero=fenn --opening --arrival-pair --vials` and repeated with `--hero=rook --jar` replacing the Fenn options. Compared both against 23083. Each run awarded 12 XP and 10 gold. Matched Metal views are still pending.
