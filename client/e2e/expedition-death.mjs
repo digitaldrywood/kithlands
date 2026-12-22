@@ -18,7 +18,10 @@ assert.match(
   /name="kithlands-run" content="death_study"/,
   "Build with FIELD_DEATH=1",
 );
-const dir = mkdtempSync(join(root, "client/tmp/flame-fall-"));
+const fitted = process.argv.includes("--fitted");
+const dir = mkdtempSync(
+  join(root, "client/tmp", fitted ? "fitted-fall-" : "flame-fall-"),
+);
 console.log(dir);
 const server = spawn(
   join(build, "field"),
@@ -67,18 +70,30 @@ try {
     window.fallCaptured = "";
     window.fallReplay = "";
   });
-  await page.goto("http://127.0.0.1:" + port + "/?flame_fall=1");
+  const query = fitted ? "fitted_fall" : "flame_fall";
+  await page.goto("http://127.0.0.1:" + port + "/?" + query + "=1");
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   const frames = [
     29, 37, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 120, 124, 138,
   ];
+  const takes = [
+    ["brin-flame", "Ember Mage", "Cloth"],
+    ["rook-flame", "Ember Mage", "Cloth"],
+  ];
+  if (fitted) {
+    frames.splice(frames.indexOf(84), 0, 66);
+    takes.push(
+      ["kest-chain", "Pine Hunter", "Leather"],
+      ["brin-cleave", "Mill Warden", "Mail"],
+    );
+  }
   const samples = [];
-  for (const id of ["brin", "rook"]) {
+  for (const [id, career, armor] of takes) {
     let previous;
     for (const frame of frames) {
-      const label = id + "-flame-" + String(frame).padStart(3, "0");
+      const label = id + "-" + String(frame).padStart(3, "0");
       const handle = await page.waitForFunction(
         () => {
           const value = window.fallReplay && JSON.parse(window.fallReplay);
@@ -91,7 +106,20 @@ try {
       await handle.dispose();
       assert.deepEqual(errors, []);
       assert.equal(sample.label, label);
-      assert.equal(sample.career, "Ember Mage");
+      assert.equal(sample.career, career);
+      assert.equal(sample.armor, armor);
+      assert.equal(sample.slots, fitted ? 12 : 0);
+      if (fitted && [66, 84].includes(frame)) {
+        assert.equal(sample.settled, 1);
+        assert.equal(sample.armed, false);
+        assert(Math.abs(sample.bank[0] + 0.16) < 0.00001);
+        assert(Math.abs(sample.bank[1] - 0.19) < 0.00001);
+        for (const gap of [sample.cuffL, sample.cuffR])
+          assert(
+            Number.isFinite(gap) && gap >= -0.011,
+            label + " cuff below grade " + gap,
+          );
+      }
       assert(sample.fall >= 0 && sample.fall <= 1);
       if (previous)
         assert(

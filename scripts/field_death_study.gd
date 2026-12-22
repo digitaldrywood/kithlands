@@ -16,9 +16,11 @@ func _ready() -> void:
 
 
 func _tour() -> void:
-	if OS.has_feature("web") and str(JavaScriptBridge.get_interface("window").location.search) == "?flame_fall=1":
-		await _flame_replay()
-		return
+	if OS.has_feature("web"):
+		var query := str(JavaScriptBridge.get_interface("window").location.search)
+		if query in ["?flame_fall=1", "?fitted_fall=1"]:
+			await _hero_replay(query == "?fitted_fall=1")
+			return
 	while not game.booted:
 		await get_tree().process_frame
 	await get_tree().create_timer(1.5).timeout
@@ -44,7 +46,7 @@ func _tour() -> void:
 		await game.shutdown()
 
 
-func _flame_replay() -> void:
+func _hero_replay(fitted: bool) -> void:
 	var deadline := Time.get_ticks_msec() + 90000
 	while not game.founding or game.founding.roster.is_empty():
 		if Time.get_ticks_msec() > deadline:
@@ -77,9 +79,20 @@ func _flame_replay() -> void:
 	material.albedo_color = Color("677062")
 	floor_mesh.material_override = material
 	stage.add_child(floor_mesh)
-	for id in ["brin", "rook"]:
+	var slope := Vector2(-.16, .19) if fitted else Vector2.ZERO
+	var bank := Basis.IDENTITY
+	bank.x.y = slope.x
+	bank.z.y = slope.y
+	floor_mesh.basis = bank
+	var takes := [["brin", "flame"], ["rook", "flame"]]
+	if fitted:
+		takes.append_array([["kest", "chain"], ["brin", "cleave"]])
+	for take in takes:
+		var id: String = take[0]
+		var path: String = take[1]
 		var packs = game.landscapes.heroes
 		var result := {}
+		deadline = Time.get_ticks_msec() + 60000
 		if not packs.ensure(id, func(key, ok): result[key] = ok):
 			while not result.has(id) and Time.get_ticks_msec() < deadline:
 				await get_tree().process_frame
@@ -90,19 +103,33 @@ func _flame_replay() -> void:
 		for row in game.founding.roster:
 			if row.id == id:
 				for option in row.classes:
-					if option.id == "flame":
+					if option.id == path:
 						kit = option.duplicate()
-		if kit.is_empty() or kit.starter_armor != "Cloth" or kit.starter_prop.is_empty():
-			_fail("Missing flame outfit " + id)
+		if kit.is_empty() or kit.starter_armor.is_empty() or kit.starter_prop.is_empty():
+			_fail("Missing outfit " + id + "-" + path)
 			return
 		kit.hero_id = id
-		if not await _flame_take(stage, camera, id, kit):
-			_fail("Invalid replay " + id)
+		var gear := _fitted_rows(kit) if fitted else []
+		if not await _hero_take(stage, camera, kit, gear, slope):
+			_fail("Invalid replay " + id + "-" + path)
 			return
 	print("PROFILE finished")
 
 
-func _flame_take(stage: SubViewport, camera: Camera3D, id: String, kit: Dictionary) -> bool:
+func _fitted_rows(kit: Dictionary) -> Array:
+	var gear := []
+	for slot in preload("res://equipment.gd").SLOT_ART:
+		if slot in ["ring_1", "ring_2", "charm"]:
+			continue
+		gear.append({
+			"equipped": true, "slot": slot, "role": kit.role, "level": 10, "rarity": "epic",
+			"armor_type": kit.starter_armor if slot != "neck" else ""
+		})
+	return gear
+
+
+func _hero_take(stage: SubViewport, camera: Camera3D, kit: Dictionary, gear: Array, slope: Vector2) -> bool:
+	var id: String = kit.hero_id
 	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
 	var hero := preload("res://field_actor.gd").new()
 	stage.add_child(hero)
@@ -110,8 +137,12 @@ func _flame_take(stage: SubViewport, camera: Camera3D, id: String, kit: Dictiona
 	hero.set_process(false)
 	hero.rotation = Vector3.ZERO
 	hero.bones._time = 0.
-	hero.bones.footing = func(_at: Vector3) -> float: return 0.
-	hero.attire.refresh([], kit.role, kit.title, kit)
+	hero.bones.footing = func(at: Vector3) -> float: return slope.dot(Vector2(at.x, at.z))
+	hero.attire.refresh(gear, kit.role, kit.title, kit)
+	var bank := Basis.IDENTITY
+	bank.x.y = slope.x
+	bank.z.y = slope.y
+	hero.shadow.basis = bank
 	camera.size = 2.7 * hero.rig.scale.y
 	var center := Vector3(.53, .92, 0.) * hero.rig.scale.y
 	camera.position = center + Vector3(1., 1., 5.)
@@ -124,7 +155,7 @@ func _flame_take(stage: SubViewport, camera: Camera3D, id: String, kit: Dictiona
 			hero.update(sample, false, 0., null)
 			hero.badge.hide()
 		hero._process(1. / 60.)
-		if frame not in [29, 37, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 120, 124, 138]:
+		if frame not in [29, 37, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 120, 124, 138] and not (frame == 66 and not gear.is_empty()):
 			continue
 		for link in links:
 			link.on_skeleton_update()
@@ -134,17 +165,53 @@ func _flame_take(stage: SubViewport, camera: Camera3D, id: String, kit: Dictiona
 		stage.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		var label := "%s-flame-%03d" % [id, frame]
-		browser.fallReplay = JSON.stringify({
+		var label := "%s-%s-%03d" % [id, kit.id, frame]
+		var pose := {
 			"label": label, "career": hero.bones.career, "fall": hero.bones.fallen,
-			"armed": hero.attire.relics.hand.visible, "settled": hero._drape._cape.get_shader_parameter("settled")
-		})
+			"armed": hero.attire.relics.hand.visible, "settled": hero._drape._cape.get_shader_parameter("settled"),
+			"armor": hero.attire._armor, "slots": hero.attire._worn.details.size()
+		}
+		if not gear.is_empty() and frame in [66, 84]:
+			if not _contact(hero, slope, pose):
+				return false
+		browser.fallReplay = JSON.stringify(pose)
 		var deadline := Time.get_ticks_msec() + 15000
 		while browser.fallCaptured != label:
 			if Time.get_ticks_msec() > deadline:
 				return false
 			await get_tree().process_frame
 	hero.free()
+	return true
+
+
+func _contact(hero: Node3D, slope: Vector2, pose: Dictionary) -> bool:
+	var normal := Vector3(-slope.x, 1., -slope.y).normalized()
+	var plane := Vector4(normal.x, normal.y, normal.z, 0.)
+	var cloak := hero.rig.find_child("FittedCloak", true, false) as MeshInstance3D
+	if not cloak or not cloak.is_visible_in_tree() or not cloak.mesh or cloak.material_override != hero._drape._cape:
+		return false
+	var support: Vector4 = cloak.material_override.get_shader_parameter("bank_plane")
+	if not support.is_equal_approx(plane):
+		return false
+	pose.bank = [slope.x, slope.y]
+	if pose.armor == "Cloth":
+		var apron := hero.attire._body.get_node("FittedLegs") as MeshInstance3D
+		if not apron.visible or not apron.mesh or apron.material_override not in hero.attire._hem._surfaces:
+			return false
+		for surface in hero.attire._hem._surfaces:
+			var hem: Vector4 = surface.get_shader_parameter("hem_plane")
+			if not hem.is_equal_approx(plane) or surface.get_shader_parameter("hem_settled") != 1.:
+				return false
+	for side in ["L", "R"]:
+		var cuff: MeshInstance3D = hero.attire._anchors[side]
+		if not cuff.is_visible_in_tree() or not cuff.mesh:
+			return false
+		var low := INF
+		for i in cuff.mesh.get_surface_count():
+			var vertices: PackedVector3Array = cuff.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			for point in cuff.global_transform * vertices:
+				low = minf(low, normal.dot(point))
+		pose["cuff" + side] = low
 	return true
 
 
