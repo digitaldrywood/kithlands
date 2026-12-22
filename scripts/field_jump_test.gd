@@ -479,6 +479,19 @@ func _run() -> void:
 		if "--bracers" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if OS.get_cmdline_user_args().is_empty() or "--mounted-classes" in OS.get_cmdline_user_args():
+		var founders := CAREERS.roster()
+		var careers := CAREERS.classes(founders)
+		for founder in founders:
+			var profile: Dictionary = data.stories.filter(func(story): return story.id == founder.id)[0].jump
+			for path in founder.paths:
+				var card: Dictionary = careers[path].duplicate()
+				card.starter_armor = card.get("starter_armor", card.armor_type)
+				print("Mounted class ", founder.id, " ", path, " ", card.starter_armor)
+				_rider_contact(card, profile, economy.mounts[founder.id].model, 60, "000000", [1., 1., 4.], CAREERS.fitted(card))
+		if "--mounted-classes" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--impact" in OS.get_cmdline_user_args():
 		for card in CAREERS.roster():
 			card.starter_armor = card.get("starter_armor", card.armor_type)
@@ -1216,12 +1229,12 @@ func _crown_clearance(poll: MeshInstance3D, head_pose: Transform3D, bounds: AABB
 	return sqrt(gap)
 
 
-func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: int, appearance := "000000", timing := []) -> void:
+func _rider_contact(card: Dictionary, profile: Dictionary, model: String, rate: int, appearance := "000000", timing := [], gear := []) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
 	actor.set_process(false)
-	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0., "appearance": appearance}, false)
-	actor.attire.refresh([], card.role, card.title, card)
+	actor.spawn({"id": "0", "hero_id": profile.style, "x": 0., "z": 0., "appearance": appearance}, false)
+	actor.attire.refresh(gear, card.role, card.title, card)
 	actor.set_mount(model)
 	var bones: Skeleton3D = actor.bones
 	var bridle: MeshInstance3D = actor.mount._bridle

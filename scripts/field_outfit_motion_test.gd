@@ -6,20 +6,6 @@ const CAREERS := preload("field_career_data.gd")
 const ACTOR := preload("res://field_actor.gd")
 const SMITH := preload("res://field_ornaments.gd")
 const GRADE := Vector3(.143, 0., .121)
-const SLOTS := [
-	"off_hand",
-	"main_hand",
-	"head",
-	"shoulders",
-	"waist",
-	"legs",
-	"feet",
-	"neck",
-	"wrists",
-	"body",
-	"hands",
-	"cloak"
-]
 var failed := false
 var max_slide := 0.
 var horizontal := 0.
@@ -205,18 +191,7 @@ func _trial(id: String, card: Dictionary, profile := {}, reverse := false, rigs_
 		info.z = start.y
 	a.spawn(info, false)
 	a.set_process(false)
-	var kit := []
-	for slot in SLOTS:
-		kit.append(
-			{
-				"equipped": true,
-				"slot": slot,
-				"role": card.role,
-				"level": 10,
-				"rarity": "epic",
-				"armor_type": card.starter_armor if slot != "neck" else ""
-			}
-		)
+	var kit := CAREERS.fitted(card)
 	if rigs_only:
 		for items: Array in [[], kit]:
 			a.attire.refresh(items, card.role, card.title, card)
