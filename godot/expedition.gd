@@ -1579,7 +1579,7 @@ func receive(data: Dictionary) -> void:
 			actors[entity.id].update(entity, selected, dist, focus, selected and not hostile and link.sent_movement)
 			if not hostile:
 				var ride: Dictionary = data.get("mount", {})
-				actors[entity.id].set_mount(ride.model if selected and ride.get("riding", false) else "")
+				actors[entity.id].set_mount(ride.model if selected and ride.get("riding", false) else "", not arriving and shelf.settings.values.motion == 0)
 			preload("res://signature_aura.gd").sync(
 				actors[entity.id], entity, shelf.settings.values.motion > 0
 			)

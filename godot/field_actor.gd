@@ -37,6 +37,9 @@ var _flight_up := Vector3.UP
 var _mount_model := ""
 var _seat_velocity := 0.
 var _seat_sampled := false
+var _takeoff: Array[Transform3D] = []
+var _launch := Transform3D.IDENTITY
+var _mount_time := 0.
 var _departure := Transform3D.IDENTITY
 var _seat_pose: Array[Transform3D] = []
 var _drop_time := 0.
@@ -688,9 +691,24 @@ func _land_rider(dt: float) -> void:
 		rig.transform = rest
 
 
-func set_mount(model: String) -> void:
+func _rise_to_saddle(dt: float) -> void:
+	_mount_time += dt
+	var t := minf(1., _mount_time / .5)
+	var lift := smoothstep(0., .72, t)
+	var tuck := smoothstep(.06, .8, t)
+	rig.transform = _launch.interpolate_with(rig.transform, lift)
+	rig.position.y += .14 * lift * (1. - smoothstep(.68, 1., t))
+	for i in _takeoff.size():
+		bones.set_bone_pose(i, _takeoff[i].interpolate_with(bones.get_bone_pose(i), tuck))
+	mount.reveal(smoothstep(.43, .88, t))
+	if t >= 1.:
+		_takeoff.clear()
+
+
+func set_mount(model: String, animate: bool = false) -> void:
 	if model == _mount_model:
 		return
+	_takeoff.clear()
 	_seat_pose.clear()
 	if mount and model.is_empty() and _seat_sampled and visible and not down:
 		_leave_saddle()
@@ -717,6 +735,12 @@ func set_mount(model: String) -> void:
 		if mount.setup(model):
 			_mount_model = model
 			mount.hoofbeat.connect(hoofbeat.emit)
+			if animate and visible and not down:
+				_launch = rig.transform
+				_mount_time = 0.
+				for i in bones.get_bone_count():
+					_takeoff.append(bones.get_bone_pose(i))
+				mount.reveal(0.)
 		else:
 			mount.queue_free()
 			mount = null
@@ -992,10 +1016,12 @@ func _process(dt: float) -> void:
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if mount:
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * _seat_height)
+		mount.hold_reins(bones)
+		if not _takeoff.is_empty():
+			_rise_to_saddle(dt)
 		if dt > 0.:
 			_seat_velocity = clampf((rig.position.y - previous_height) / dt, -6., 6.) if _seat_sampled else 0.
 			_seat_sampled = true
-		mount.hold_reins(bones)
 	elif not _seat_pose.is_empty():
 		_land_rider(dt)
 	elif jumping:

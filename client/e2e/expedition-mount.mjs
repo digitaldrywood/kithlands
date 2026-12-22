@@ -378,6 +378,13 @@ async function exerciseMount() {
   await shot("purchased");
   await choose();
   const mounted = await frame((f) => f.mount.riding);
+  if (process.argv.includes("--mount-strip")) {
+    for (let i = 0; i < 7; i++)
+      await page.screenshot({
+        path: join(dir, "mount-" + i + ".png"),
+        clip: { x: 490, y: 194, width: 300, height: 300 },
+      });
+  }
   await shot("mounted", 650);
   const vendor = mounted.party[mounted.leader];
   if (process.argv.includes("--combat-dismount")) {

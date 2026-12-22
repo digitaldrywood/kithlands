@@ -212,6 +212,48 @@ func _release_mounts(stories: Array, offers: Dictionary) -> void:
 		actor.free()
 
 
+func _mount_up(story: Dictionary, model: String, hz: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+	var dt := 1. / hz
+	for interrupt in [false, true]:
+		var label := "%s %d Hz mounting" % [model, hz]
+		for i in int(.3 * hz):
+			if interrupt:
+				actor.goal.z += 3.2 * dt
+			actor._process(dt)
+		if interrupt:
+			check(actor.position.z > .25, label + " did not walk")
+		var hand: int = actor.bones._ids.WristR
+		var wrist: Vector3 = actor.rig.transform * actor.bones.get_bone_global_pose(hand).origin
+		var previous := actor.rig.position
+		var peak := 0.
+		actor.set_mount(model, true)
+		check(not actor.mount.visible, label + " appeared before takeoff")
+		for i in int(hz * (.32 if interrupt else .6)):
+			if interrupt:
+				actor.goal.z += 6.4 * dt
+			actor._process(dt)
+			var point: Vector3 = actor.rig.transform * actor.bones.get_bone_global_pose(hand).origin
+			check(point.distance_to(wrist) < 12. * dt, label + " wrist snapped at " + str(i))
+			check(actor.rig.position.distance_to(previous) < 8. * dt, label + " pelvis snapped")
+			wrist = point
+			previous = actor.rig.position
+			peak = maxf(peak, previous.y)
+		check(actor.mount.visible, label + " missing mount")
+		if not interrupt:
+			check(peak > previous.y + .06 and actor._takeoff.is_empty(), label + " failed to settle")
+			check(actor.mount._finishes.is_empty(), label + " coat not restored")
+		actor.set_mount("")
+		check(actor._takeoff.is_empty() and actor.rig.position.is_equal_approx(previous), label + " release snapped")
+		for i in hz:
+			actor._process(dt)
+		check(actor.rig.position.is_zero_approx(), label + " failed to return to ground")
+	actor.free()
+
+
 func _dismount(story: Dictionary, model: String, hz: int) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -319,6 +361,7 @@ func _run() -> void:
 		await _release_mounts(data.stories, economy.mounts)
 		for story in data.stories:
 			for hz in [30, 60, 120]:
+				_mount_up(story, economy.mounts[story.id].model, hz)
 				_dismount(story, economy.mounts[story.id].model, hz)
 		if "--dismount" in OS.get_cmdline_user_args():
 			print("Dismounts checked for ", data.stories.size(), " origins")

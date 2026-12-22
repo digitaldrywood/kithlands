@@ -570,15 +570,44 @@ func append_footprint(visitors: Array[Rect2]) -> void:
 		visitors.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 
 
-func release(reduced: bool) -> void:
-	var pose := global_transform
-	top_level = true
-	global_transform = pose
+var _arrival: ShaderMaterial
+var _finishes := {}
+
+
+func reveal(amount: float) -> void:
+	if amount >= 1.:
+		for part in _finishes:
+			part.material_override = _finishes[part]
+		_finishes.clear()
+		_arrival = null
+		visible = true
+		return
+	visible = amount > 0.
+	if not visible:
+		return
+	if not _arrival:
+		_arrival = _veil()
+		for part in find_children("*", "MeshInstance3D", true, false):
+			if part.material_override != _shade:
+				_finishes[part] = part.material_override
+				part.material_override = _arrival
+	_arrival.set_shader_parameter(&"departure", 1. - amount)
+
+
+static func _veil() -> ShaderMaterial:
 	if not _release_shader:
 		_release_shader = Shader.new()
 		_release_shader.code = RELEASE
 	var veil := ShaderMaterial.new()
 	veil.shader = _release_shader
+	return veil
+
+
+func release(reduced: bool) -> void:
+	var pose := global_transform
+	top_level = true
+	global_transform = pose
+	var veil := _veil()
 	for part in find_children("*", "MeshInstance3D", true, false):
 		if part.material_override == _shade:
 			part.hide()
@@ -587,7 +616,7 @@ func release(reduced: bool) -> void:
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var duration := .12 if reduced else .24
 	var fade := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	fade.tween_method(func(value: float): veil.set_shader_parameter(&"departure", value), 0., 1., duration)
+	fade.tween_method(func(value: float): veil.set_shader_parameter(&"departure", value), _arrival.get_shader_parameter(&"departure") if _arrival else 0., 1., duration)
 	if not reduced:
 		fade.tween_property(self, "global_position", pose.origin + .5 * duration * _departure_speed, duration)
 	fade.chain().tween_callback(queue_free)
