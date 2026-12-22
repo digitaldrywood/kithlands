@@ -1,10 +1,18 @@
 # Expedition production ledger
 
+## December 22 · Over the Glasshouse workshop
+
+The close view caught an actual collision. The turn crossed a sleeve on watches 0 and 3, clothing on watch 1 and a hand on watch 2. Commit 5acf6d52 lifts the shoal as it approaches the refuge work area. Pitch follows the slope of the new path. The other swimming routes keep their previous height.
+
+`nice -n19 godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" --quit-after 600 -- --shoal-clearance` checked all four fish against the workers’ meshes over 420 samples per watch. All four watches passed. Within 75 cm of a worker horizontally, the lowest corner of the transformed fish bounds stayed at least 2.33 m above the worker’s base. The same command with `--flight` passed. `FIELD_ESCAPE_PATH=1 node client/e2e/expedition-benchmark.mjs 23341` passed 35 browser captures. I inspected the [paired front and side views](proofs/expedition-shoal-pass-kNfAiTbk/workshop.webp) and the [return after a visitor approaches](proofs/expedition-shoal-pass-kNfAiTbk/escape.webp). This checks the workshop turn, not every possible interaction between the two schools.
+
+Build 9d3a972c passed `node client/e2e/expedition-return.mjs 23342 rook --timing` and `node client/e2e/expedition-return.mjs 23342 fenn --timing` before serving the identical pack on port 22114. `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23343 FIELD_TEMP_APP=1 bash scripts/expedition.command app` produced a 154 MiB Mac app. `codesign --verify --deep --strict` passed, 206 packaged JSON files matched, and all 38 race and class combinations passed headless creation, homeland arrival, first quest and reload. The native renderer still needs visual inspection.
+
 ## December 22 · When wildlife scatters
 
 On 49993b2c the swifts and fish pitch into the climb as a visitor approaches and ease back onto their route when the visitor moves away. At 60 Hz the largest angle between a fish and its path fell from 52.52° to 6.10° and for the Alden swift from 37.97° to 4.53°. The crab now plants alternating leg pairs along the curved trail in either direction. All eight toe tips held within 0.8 mm across reversals on level ground and ±18% grades at 30, 60 and 120 Hz. Run `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" --quit-after 600` and `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" --quit-after 600 -- --flight`.
 
-`FIELD_ESCAPE_PATH=1 node client/e2e/expedition-benchmark.mjs 23339` passed on ac56bda1. I inspected all 27 frames of the [crab reversal](proofs/expedition-escape-Qz5Fa0ue/fenn-crab.webp), [Fenn shoal](proofs/expedition-escape-Qz5Fa0ue/fenn-escape.webp) and [Alden swift](proofs/expedition-escape-Qz5Fa0ue/alden-escape.webp). The last two shoal frames show the fish overlapping a resident in projection. Check clearance from the side before accepting that route. Native playback remains open.
+`FIELD_ESCAPE_PATH=1 node client/e2e/expedition-benchmark.mjs 23339` passed on ac56bda1. I inspected all 27 frames of the [crab reversal](proofs/expedition-escape-Qz5Fa0ue/fenn-crab.webp), [Fenn shoal](proofs/expedition-escape-Qz5Fa0ue/fenn-escape.webp) and [Alden swift](proofs/expedition-escape-Qz5Fa0ue/alden-escape.webp). The last two shoal frames show the fish overlapping a resident in projection. [The side view and contact tests](#december-22--over-the-glasshouse-workshop) confirmed the collision and verified the corrected route. Native playback remains open.
 
 The normal browser export d47b3442 passed `node client/e2e/expedition-return.mjs 23340 rook --timing` and `node client/e2e/expedition-return.mjs 23340 fenn --timing` for saved arrival and reload. The live preview on 22114 served the identical pack. The original game on 19728 stayed online.
 
