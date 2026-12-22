@@ -1,12 +1,16 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build b9817bda. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build 128936fe. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
 [Open the local Apple silicon app](../client/tmp/expedition-23243/Kithlands.app) to try build 26650e6d. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- In Choose Your Hero, compare [Mill Warden and Oathkeeper shields](proofs/expedition-bucklers-61HmLzkG/guards254.webp). Try Brin, Mira and Oren as Wardens, then Rook and Sol as Oathkeepers. Their starter shields carry the shapes of their homelands and leave the off-hand slot open for loot.
+
+- Strafe left and right with a cloak equipped, then back away. [Fenn’s cloak](proofs/expedition-bucklers-61HmLzkG/fin.webp) follows the change in direction. Visit Kit to gather wheat, bake a loaf and see Alden take the basket.
 
 - Walk through a pair of workers in the town square. Watch them make room, lower their tools and resume work when they return. At Ashfall, watch how the Toll Collector plants its feet when it pivots. A fallen companion who went down out of sight should already be on the ground when you return.
 

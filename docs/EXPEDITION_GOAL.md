@@ -648,7 +648,7 @@ Improve:
 - [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
 - [x] Equipment attachment
 - [ ] Character customization · [Rook and Fenn crest shapes](EXPEDITION_PROGRESS.md#december-19--volcanic-and-aquatic-crests) verified through save and reload. · [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) verified on desktop and emulated touch.
-- [ ] Visible individuality between characters · [Class-specific quiver fittings](EXPEDITION_PROGRESS.md#december-19--a-free-hand-for-the-bowstring). [Harpstring longbow and Ironbound maul](EXPEDITION_PROGRESS.md#december-19--harp-strings-and-a-hooked-maul). [The opening portrait](EXPEDITION_PROGRESS.md#december-19--rowan-in-the-opening-scene) reflects the saved appearance. [Nine quest givers](proofs/expedition-residents-xBmXw4RT/hosts.webp) keep their field faces, headwear and clothing in dialogue. Wider cast review remains open.
+- [ ] Visible individuality between characters · [Eight homeland shields](EXPEDITION_PROGRESS.md#december-22--shields-and-carrying-poses) · [Class-specific quiver fittings](EXPEDITION_PROGRESS.md#december-19--a-free-hand-for-the-bowstring). [Harpstring longbow and Ironbound maul](EXPEDITION_PROGRESS.md#december-19--harp-strings-and-a-hooked-maul). [The opening portrait](EXPEDITION_PROGRESS.md#december-19--rowan-in-the-opening-scene) reflects the saved appearance. [Nine quest givers](proofs/expedition-residents-xBmXw4RT/hosts.webp) keep their field faces, headwear and clothing in dialogue. Wider cast review remains open.
 
 Maintain a diverse set of original playable societies including aquatic,
 volcanic, treant, human, dwarven, elven, ogre and frost-oriented peoples,
@@ -1306,7 +1306,7 @@ Measure performance instead of assuming improvements.
 Target:
 
 - [ ] 60 FPS on the native Mac at an appropriate quality setting
-- [ ] 30–60 FPS in supported browsers · [Live movement through the starter squares](EXPEDITION_PROGRESS.md#december-21--live-movement-through-the-starter-squares)
+- [ ] 30–60 FPS in supported browsers · [Crossing the square](EXPEDITION_PROGRESS.md#december-22--crossing-the-square) · [Live movement through the starter squares](EXPEDITION_PROGRESS.md#december-21--live-movement-through-the-starter-squares)
 - [ ] Playable performance on Android tablets · [API 36 emulator dodge and recovery](proofs/expedition-wounds-xnB84o82/android.webp) verified. Physical tablet performance remains open.
 - [x] [Compress browser game updates and compare two cold starts and reloads](EXPEDITION_PROGRESS.md#december-17--browser-game-state-compression) with tablet input and simulated network limits.
 - [ ] Reasonable initial downloads · [Keeping downloaded models across updates](EXPEDITION_PROGRESS.md#december-21--keeping-downloaded-models-across-updates) · [17.33 MB compressed core including engine and JS, 12.42 MB shared field](proofs/expedition-amber-NYl0iNOC/README.md#when-the-field-opens). Physical mobile transfer and cold loading time still need measurement.

@@ -1,5 +1,21 @@
 # Expedition production ledger
 
+## December 22 · Crossing the square
+
+On 737303d7 Alden had an 83 ms browser frame interval on four passes through the square. These covered video recording, no recording, a delayed start and skipping the second jump. The WebGL trace identified first use of the unshaded instanced surface. Build 128936fe draws it once in the existing private web warmup viewport. The same trace saw no new shader sources during travel.
+
+I ran `node client/e2e/expedition-turn.mjs 23255 --hero=alden --gait --frame-times` and repeated it with rook, brin, vara and oren. All five had a longest animation frame interval of 17 ms across 353–358 callbacks each in headless Chrome. The test measures callbacks during a short route. A windowed Metal run, other browsers and physical tablet play remain separate checks. The local preview served the new pack byte for byte.
+
+## December 22 · Shields and carrying poses
+
+In 737303d7 [the four Mill Wardens and four Oathkeepers](proofs/expedition-bucklers-61HmLzkG/guards254.webp) carry shields shaped for their homeland. The grip and contact point stay fixed. I inspected all eight in the creator and ran the full 38-choice path through save and reload with `node client/e2e/expedition-headwear.mjs 23254 --paths`. The headless field_support_test.gd compared all eight actual meshes, tested 25 support builds and verified the starter shield can be replaced without occupying a gear slot.
+
+I inspected [Fenn swimming sideways, then backing away](proofs/expedition-bucklers-61HmLzkG/fin.webp) in a fitted cloak with `node client/e2e/expedition-cloak.mjs 23254 --hero=fenn --swim`. The hem now trails the direction of travel. The stock and fitted cloth checks in field_drape_test.gd also measure the angle of the mantle bone in world space. The field_motion_test.gd carrying checks cover nine rigs at three frame rates. The grip stays within 1 mm during the change. I checked the loaf, arrival and receipt with `node client/e2e/expedition-council.mjs 23254 alden --first-offer --keyboard --bread`. The browser run verifies the interaction and save. The frame measurements are headless.
+
+I also ran the same council script for fenn and rook. Both local pledges passed, including the reward and journal. Compare the speakers [during a choice](proofs/expedition-bucklers-61HmLzkG/read.webp) and [after the reply](proofs/expedition-bucklers-61HmLzkG/nod.webp). The closer view crops tall crests. The field_dialogue_test.gd checked 100 poses per race.
+
+The [nine starter routes](proofs/expedition-bucklers-61HmLzkG/strides.webp) show a standing jump, walk, run, moving jump, stop and reversal in roster order. I sampled each real-time recording from build b9817bda with `node client/e2e/expedition-turn.mjs 23252 --gait --realtime --roster`. Gaps over 100 ms on five routes prompted a separate browser frame test on build 737303d7. On Alden the hitch persisted with the recorder disabled, with a delayed start, and without a moving jump. The browser spent 105 ms in a task that included new WebGL program compilations.
+
 ## December 22 · Making room at the stall
 
 Build b9817bda on codex/old-mill-3d is live on port 22114. The served pack matched the new export byte for byte. The saved campaign on 19728 stayed on its earlier version.
