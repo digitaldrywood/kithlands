@@ -2,6 +2,7 @@ extends RefCounted
 ## Skirts respond to the legs inside them. Leave the chest, belt and sleeve
 ## meshes rigid and stretch only cloth below the hip along the lifted knee.
 const FINISH := preload("res://field_finish.gd")
+const JUMP := preload("res://field_jump.gd")
 const HEM_DROP := "min(max(0.0, gap - 0.23) * gather, max(0.0, gap - 0.002))"
 const HEM_LIFT := "max(0.0, 0.002 - gap) * hem_contact"
 const LIFT := """
@@ -10,6 +11,7 @@ uniform float length_scale;
 uniform vec4 knee;
 uniform vec4 ankle;
 uniform vec2 boot_lift;
+uniform vec2 robe_lift = vec2(0.);
 uniform vec3 hem_wake;
 uniform vec4 hem_plane;
 uniform float hem_contact = 0.;
@@ -55,6 +57,11 @@ void drape(inout vec3 point, inout vec3 normal, mat4 model) {
 		float lift = smoothstep(.43,.80,drop)*step_up;
 		point.y += lift*(.18+.39*edge);
 		point.z += lift*dir*edge*.23;
+		float gather_side = smoothstep(-.18,.18,base.x);
+		float raised = mix(robe_lift.x,robe_lift.y,gather_side)
+			* smoothstep(.21,.84,drop)*smoothstep(-.20,.035,base.z);
+		point.y += raised;
+		point.z -= raised*.28*smoothstep(.04,.21,base.z);
 		float loose = smoothstep(.35,.91,drop)*(1.-hem_settled);
 		float back = 1.-smoothstep(-.18,.03,point.z);
 		float wave = sin(TIME*4.1+point.x*8.-drop*5.);
@@ -143,6 +150,8 @@ var _foot_l := -1
 var _foot_r := -1
 var _flex := 1.
 var _cloth := false
+var ride := 0.
+var jump: JUMP
 
 
 func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
@@ -207,6 +216,18 @@ func settle(plane: Vector4, weight: float) -> void:
 			mat.set_shader_parameter("hem_settled", weight)
 
 
+func _gather() -> Vector2:
+	if ride > 0.:
+		return Vector2.ONE * (.245 * ride)
+	if not jump:
+		return Vector2.ZERO
+	var phase: float = jump._elapsed / jump._duration
+	var weight: float = jump._amount * smoothstep(.015, .41, phase) * (1. - smoothstep(.66, 1., phase))
+	var high: float = .13 + .14 * jump._reach
+	var low: float = .085 + .10 * jump._fold
+	return (Vector2(high, low) if jump._side < 0. else Vector2(low, high)) * weight
+
+
 func update(wake := Vector3.ZERO) -> void:
 	if _surfaces.is_empty() or not _coat.is_visible_in_tree():
 		return
@@ -221,7 +242,10 @@ func update(wake := Vector3.ZERO) -> void:
 	var b := inverse * (_skeleton.get_bone_global_pose(_foot_r) * Vector3(0., 0., .064))
 	var lift := Vector2(clampf(a.y - .17, 0., .21), clampf(b.y - .17, 0., .21))
 	var ankle := Vector4(a.x + .112, a.z - .045, b.x - .112, b.z - .045)
+	var gathered := _gather() if _cloth else Vector2.ZERO
 	for mat in _surfaces:
+		if _cloth:
+			mat.set_shader_parameter("robe_lift", gathered)
 		mat.set_shader_parameter("knee", knee)
 		mat.set_shader_parameter("ankle", ankle)
 		mat.set_shader_parameter("boot_lift", lift)

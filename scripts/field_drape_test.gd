@@ -2,6 +2,7 @@ extends SceneTree
 ## godot --headless --path godot --script "$PWD/scripts/field_drape_test.gd"
 const ACTOR := preload("res://field_actor.gd")
 const DRAPE := preload("res://field_drape.gd")
+const CAREERS := preload("field_career_data.gd")
 var failed := false
 
 
@@ -146,7 +147,80 @@ func _travel(id: String, fitted: bool) -> void:
 	hero.free()
 
 
+func _robe(hero: Node3D, label: String) -> Vector2:
+	hero.attire._process(0.)
+	var hem = hero.attire._hem
+	var lining: ShaderMaterial = hem._coat.get_active_material(0)
+	var lift: Vector2 = lining.get_shader_parameter("robe_lift")
+	for mat in hem._surfaces:
+		check(lift.is_equal_approx(mat.get_shader_parameter("robe_lift")), label + " separated apron from lining")
+	return lift
+
+
+func _robe_route(card: Dictionary, profile: Dictionary, model: String, fitted: bool, hz: int) -> void:
+	var hero := ACTOR.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	var state := {"hero_id": card.id, "id": "0", "x": 0., "z": 0., "hp": 100}
+	hero.spawn(state, false)
+	card = card.duplicate()
+	card.hero_id = card.id
+	card.starter_armor = card.get("starter_armor", card.armor_type)
+	hero.attire.refresh(CAREERS.fitted(card) if fitted else [], card.role, card.title, card)
+	var label := "%s %d Hz fitted=%s" % [card.id, hz, fitted]
+	if fitted:
+		var apron: MeshInstance3D = hero.attire._body.get_node("FittedLegs")
+		check(apron.is_visible_in_tree() and apron.material_override in hero.attire._hem._surfaces, label + " missing apron")
+	var last := Vector2.ZERO
+	var peak := 0.
+	var dt := 1. / hz
+	for mode in ["standing", "running", "reduced", "mount", "mounted jump", "dismount"]:
+		var highest := Vector2.ZERO
+		for tick in range(-int(.5 * hz), 2 * hz):
+			if tick == 0:
+				if mode in ["mount", "dismount"]:
+					hero.set_mount(model if mode == "mount" else "", true)
+				else:
+					check(hero.jump(profile, mode == "reduced"), label + " refused " + mode)
+			if mode == "running" and tick % int(hz * .1) == 0:
+				state.z += .42
+				hero.update(state, false, 0., null)
+			hero._process(dt)
+			var lift := _robe(hero, label)
+			var delta := (lift - last).abs()
+			peak = maxf(peak, maxf(delta.x, delta.y) * hz)
+			last = lift
+			highest = highest.max(lift)
+			if mode == "mounted jump":
+				check(lift.x > .22 and lift.x == lift.y, label + " lost stirrup clearance")
+		if mode in ["standing", "running", "reduced"]:
+			var lead := highest.x if card.id == "mira" else highest.y
+			var trail := highest.y if card.id == "mira" else highest.x
+			check(lead > trail + .03, label + " lost leading knee in " + mode)
+			var correct := (lead > .07 and lead < .11) if mode == "reduced" else lead > .18
+			check(correct, label + " incorrect " + mode + " lift")
+		if mode not in ["mount", "mounted jump"]:
+			check(last.is_zero_approx(), label + " retained lift after " + mode)
+	check(peak < 2.2, label + " robe snapped at %.3f m/s" % peak)
+	print(label, " robe lift peak %.3f m/s" % peak)
+	hero.free()
+
+
 func _run() -> void:
+	var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
+	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
+	var economy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	var profiles := {}
+	for story in origins.stories:
+		profiles[story.id] = story.jump
+	for card in CAREERS.roster():
+		if card.id in ["rook", "mira"]:
+			for hz in [30, 120]:
+				for fitted in [false, true]:
+					_robe_route(card, profiles[card.id], economy.mounts[card.id].model, fitted, hz)
+	if "--robe" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	var portrait := SubViewport.new()
 	root.add_child(portrait)
 	DRAPE.climate(root, "alden", "Rain", false)
