@@ -228,7 +228,9 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	add_child(badge)
 	badge.pixel_size = 0.006
 	badge.font_size = 33
-	badge.outline_size = 8
+	badge.outline_size = 12 if enemy else 8
+	if enemy:
+		badge.outline_modulate = Color("100b13")
 	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	badge.no_depth_test = true
 	badge.position.y = anchor_height
@@ -442,7 +444,7 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direc
 	ring.visible = selected
 	if hostile:
 		badge.visible = selected or dist < 7.8 or not info.cast.is_empty()
-		badge.modulate = Color("ffce89") if selected else Color("ff9280")
+		badge.modulate = Color("ffce89") if selected else Color("ffb39b")
 		if info.cast.is_empty():
 			badge.pixel_size = .006
 			badge.text = "%s  ·  %d" % [info.name, info.level]

@@ -2364,34 +2364,27 @@ func _place_battle_captions(dt: float) -> void:
 	# Ordinary names yield to the party panel as the camera moves. Cast
 	# warnings and the selected target have their own presentation.
 	if booted and (envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
-		var panel := Rect2(Vector2.ZERO, hud.journal_button.get_rect().end)
-		if not hud.journal_button.visible:
-			panel.size.y = hud.march.get_rect().end.y
-		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
-		panel.size *= hud.sheet.scale
-		var reserved: Array[Rect2] = [panel]
-		if hud.visible and hud.pack.is_visible_in_tree():
-			for area: Rect2 in hud.overlay_areas:
-				reserved.append(Rect2(area.position * hud.sheet.scale, area.size * hud.sheet.scale))
+		var reserved: Array[Rect2] = []
+		var screen: Transform2D = hud.sheet.get_global_transform_with_canvas()
+		for area in preload("res://field_reticle.gd").caption_controls(hud):
+			reserved.append(screen * area)
+		if atlas.is_visible_in_tree() and not atlas.expanded:
+			reserved.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
+		if hud.pack.is_visible_in_tree():
 			var left: float = maxf(0., hud.bar_start - 36.)
 			var top: float = hud.pack.position.y - 30.
 			var size := Vector2(hud.pack.get_rect().end.x - left + 8., hud.sheet.size.y - top)
-			reserved.append(Rect2(Vector2(left, top) * hud.sheet.scale, size * hud.sheet.scale))
+			reserved.append(screen * Rect2(Vector2(left, top), size))
 		var marker := preload("res://field_reticle.gd").marker_rect(self)
 		if marker.has_area():
 			reserved.append(marker)
 		reserved.append_array(Sign.clearances(camera, state.party, actors))
 		if not enemy_warnings.is_empty():
-			for button in [hud.target, hud.pursue]:
-				if button.is_visible_in_tree():
-					reserved.append(button.get_global_rect())
 			var warning_age := link.frame_age(state, hud.age, dt) if dt > 0. else 0.
 			for warning in enemy_warnings:
 				if is_instance_valid(warning) and warning.update_warning(warning_age):
 					Sign.cast_caption(camera, warning.badge, reserved, hud.touch)
 		if envoy.show_name:
-			if atlas.is_visible_in_tree() and not atlas.expanded:
-				reserved.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
 			envoy.caption(camera, reserved)
 		for tag in enemy_names:
 			if is_instance_valid(tag):

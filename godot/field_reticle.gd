@@ -118,15 +118,10 @@ func _draw_preview(marks: Array[Dictionary]) -> void:
 	var center := camera.unproject_position(chest) / unit
 	var mouse := get_viewport().get_mouse_position() / unit
 	var frame := Rect2(Vector2.ZERO, hud.sheet.size).grow(-8.)
-	var reserved: Array[Rect2] = []
-	reserved.append_array(hud.overlay_areas)
-	reserved.append(guide_rect(hud))
+	var reserved := caption_controls(hud)
 	if hud.pack.is_visible_in_tree():
 		var start := Vector2(hud.bar_start - 10., hud.pack.position.y - 28.)
 		reserved.append(Rect2(start, Vector2(hud.pack.get_rect().end.x + 10., hud.sheet.size.y) - start))
-	for button in [hud.target, hud.pursue]:
-		if button.is_visible_in_tree():
-			reserved.append(button.get_rect().grow(6.))
 	if game.atlas.is_visible_in_tree():
 		var map: Rect2 = game.atlas.get_global_transform_with_canvas() * game.atlas.window
 		reserved.append(Rect2(map.position / unit, map.size / unit))
@@ -347,6 +342,23 @@ func _attack_edge(camera: Camera3D, target: Vector3, unit: float) -> void:
 	for line in [arc, arrow]:
 		draw_polyline(line, INK, 5. * unit, true)
 		draw_polyline(line, GOLD, 2.5 * unit, true)
+
+
+static func caption_controls(hud) -> Array[Rect2]:
+	var reserved: Array[Rect2] = []
+	if not hud.sheet.is_visible_in_tree():
+		return reserved
+	reserved.append(guide_rect(hud))
+	reserved.append_array(hud.overlay_areas)
+	var buttons := [hud.target, hud.pursue, hud.caster_button, hud.power_button, hud.march, hud.fold, hud.light, hud.zoom]
+	buttons.append_array(hud.nearby)
+	for member in hud.members:
+		buttons.append(member.intercept)
+		buttons.append(member.mend)
+	for button in buttons:
+		if button.is_visible_in_tree():
+			reserved.append(button.get_rect().grow(6.))
+	return reserved
 
 
 static func guide_rect(overlay) -> Rect2:

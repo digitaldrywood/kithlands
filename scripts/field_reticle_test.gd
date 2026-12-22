@@ -115,6 +115,41 @@ func _run() -> void:
 		live_hud.foe = hud.foe
 		live_hud.sheet.scale = hud.sheet.scale
 		live_hud.sheet.size = hud.sheet.size
+		check(Focus.caption_controls(live_hud).is_empty(), "hidden HUD blocked enemy names")
+		live_hud.show()
+		var previous_guide := live_hud.guide_bottom
+		var previous_target := live_hud.target.get_rect()
+		live_hud.guide_bottom = 325.
+		live_hud.target.position = Vector2(347., 214.)
+		live_hud.target.size = Vector2(260., 80.)
+		live_hud.target.show()
+		var controls := Focus.caption_controls(live_hud)
+		check(controls[0].has_point(Vector2(285., 320.)), "quest objective missing from caption layout")
+		var target_card := live_hud.target.get_rect().grow(6.)
+		check(controls.has(target_card), "idle focus panel missing from caption layout")
+		var tag := Label3D.new()
+		view.add_child(tag)
+		tag.text = "Iron Steward"
+		var screen := live_hud.sheet.get_global_transform_with_canvas()
+		var blocked := screen * target_card
+		tag.position = camera.project_position(Vector2(blocked.get_center().x, blocked.position.y + 1.), 7.)
+		var reserved: Array[Rect2] = []
+		for control in controls:
+			reserved.append(screen * control)
+		var sign = preload("res://field_sign.gd")
+		sign.enemy_caption(camera, tag, reserved)
+		check(tag.visible and not sign.caption_bounds(camera, tag).intersects(blocked), "name did not clear focus panel")
+		live_hud.target.hide()
+		reserved.clear()
+		for control in Focus.caption_controls(live_hud):
+			reserved.append(screen * control)
+		sign.enemy_caption(camera, tag, reserved)
+		check(tag.visible and tag.offset.is_zero_approx() and sign.caption_bounds(camera, tag).intersects(blocked), "closed focus panel blocked enemy names")
+		tag.queue_free()
+		live_hud.target.position = previous_target.position
+		live_hud.target.size = previous_target.size
+		live_hud.guide_bottom = previous_guide
+		live_hud.hide()
 		var marks := Focus.cast_marks({"camera":camera, "actors":scene.actors, "hud":live_hud})
 		live_hud.info = {}
 		check(marks.size() == 1, "missing split target at " + str(size))
