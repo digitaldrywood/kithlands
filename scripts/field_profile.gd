@@ -191,6 +191,7 @@ func _tour() -> void:
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var roost := false
+	var forage := false
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
@@ -241,6 +242,7 @@ func _tour() -> void:
 		shoal = "shoal=1" in flags
 		lens_pass = "lens_pass=1" in flags
 		roost = "roost=1" in flags
+		forage = "forage=1" in flags
 		cross_slope = "cross_slope=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
@@ -327,7 +329,9 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if cross_slope:
+	if forage:
+		route = ["kest"]
+	elif cross_slope:
 		route = ["brin"]
 	elif roost:
 		route = ["alden"]
@@ -355,7 +359,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if cross_slope:
+		if forage:
+			await _forage_study()
+		elif cross_slope:
 			await _trader_study(snapshot, landmark)
 		elif roost:
 			await _roost_study()
@@ -579,6 +585,40 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 				nearest = distance
 				center = p
 	return center if nearest <= 2. else Vector3.INF
+
+
+func _forage_study() -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var den = game.region.residents._critters
+	for animal: Dictionary in den.trails:
+		if animal.id != "kest" or animal.species != "Fox":
+			continue
+		animal.u = 0.
+		animal.goal = 1.
+		animal.wait = 2.
+		animal.alert = 0.
+		animal.gait = 0.
+		animal.erase("yaw")
+		var center: Vector3 = animal.home
+		center.y += game.region.residents.elevation.call(center)
+		var camera: Camera3D = game.camera
+		camera.global_position = center + Vector3(1.75, .69, -1.06)
+		camera.fov = 28.
+		_focus_study(center + Vector3.UP * .35)
+		for tick in 61:
+			var visitor := center + Vector3.LEFT * (3. if tick < 45 else 1.)
+			den._advance(visitor, tick / 60. + .2 - animal.seed, {}, 1. / 60.)
+			if tick < 44 or tick % 2 != 0:
+				continue
+			await RenderingServer.frame_post_draw
+			var key := "kest-forage%02d" % ((tick - 44) / 2)
+			_capture_motion(key, {"tick": tick, "dip": animal.body.get_node("FoxHead").rotation.x, "u": animal.u})
+			await _wait_for_capture(key)
+		return
+	push_error("Missing pine fox")
+	_failed = true
 
 
 func _trader_study(snapshot: Dictionary, landmark: Vector3) -> void:

@@ -73,7 +73,10 @@ func populate(id: String, plaza: Vector2, species := "") -> void:
 
 
 func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
-	var dt := minf(.09, get_process_delta_time())
+	_advance(point, clock, report, minf(.09, get_process_delta_time()))
+
+
+func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> void:
 	for animal in trails:
 		var root: Node3D = animal.root
 		var gap := point - root.position
