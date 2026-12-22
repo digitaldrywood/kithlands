@@ -1048,6 +1048,17 @@ func _check_journal_rows() -> void:
 	Journal.decorate(book, row, entry)
 	assert(stamp.text.is_empty() and caption.size.x == title.size.x)
 	assert(row.custom_minimum_size.y == 69 and caption.position.y == 35)
+	entry.done = false
+	entry.offer = false
+	entry.completion_reward = "12 XP"
+	entry.objective = "Lay out hearth plots with the Tollman"
+	Journal.decorate(book, row, entry)
+	assert(caption.text == entry.objective and caption.get_line_count() == 2)
+	assert(row.custom_minimum_size.y >= 90 and caption.get_rect().end.x < stamp.position.x)
+	assert(caption.get_rect().end.y < row.custom_minimum_size.y)
+	entry.objective = "Speak to Ada"
+	Journal.decorate(book, row, entry)
+	assert(caption.get_line_count() == 1 and row.custom_minimum_size.y == 69)
 	book.free()
 
 
@@ -1221,6 +1232,17 @@ func _initialize() -> void:
 	book.state.party[0].x = 3
 	assert(Journal.heading(book, mission, "Story").begins_with("S  ·  4 m"))
 	book.state.party[0].x = 0
+	book.state.enemies = [{"id": "inn", "x": -6.21, "z": 0., "hp": 20}]
+	book.state.scout_id = "inn"
+	assert(Journal.heading(book, mission, "Story").begins_with("W  ·  6.2 m"))
+	book.state.erase("scout_id")
+	book.state.target = "inn"
+	book.state.enemies[0].x = 8.4
+	assert(Journal.heading(book, mission, "Story").begins_with("E  ·  8.4 m"))
+	book.state.enemies[0].hp = 0
+	assert(Journal.heading(book, mission, "Story").begins_with("SE  ·  5 m"))
+	book.state.erase("target")
+	book.state.erase("enemies")
 	open.progress = "1 / 2"
 	assert(Journal.heading(book, open, "").ends_with("SE  ·  5 m"))
 	book.state.fellow = {"paused": true, "visit": "inn", "guide": {"x": 0, "z": -8}}

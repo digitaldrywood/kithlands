@@ -531,6 +531,19 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		book._alternate(command, caption)
 
 
+static func patrol(info: Dictionary, id: String) -> Dictionary:
+	if not id or info.get("combat") or info.get("envoy", {}).get("id") == id:
+		return {}
+	if info.get("target") != id and (info.get("target") or info.get("scout_id") != id):
+		return {}
+	if nearby(info, id):
+		return {}
+	for enemy in info.get("enemies", []):
+		if enemy.id == id and enemy.hp > 0:
+			return enemy
+	return {}
+
+
 static func site_point(state: Dictionary, id: String, home: Vector2) -> Vector2:
 	var fellow: Dictionary = state.get("fellow", {})
 	if fellow.get("paused") and id == fellow.get("visit") and fellow.has("guide"):
@@ -981,10 +994,11 @@ static func _fit_title(row: Button) -> void:
 	var caption := row.get_child(2) as Label
 	var stamp := row.get_node("Status") as Label
 	var extra := 24 if title.get_line_count() > 1 else 0
-	row.custom_minimum_size.y = 69 + extra
+	var wrap := 21 if caption.get_line_count() > 1 else 0
+	row.custom_minimum_size.y = 69 + extra + wrap
 	title.offset_bottom = 35 + extra
 	caption.offset_top = 35 + extra
-	caption.offset_bottom = 63 + extra
+	caption.offset_bottom = 63 + extra + wrap
 	stamp.offset_top = caption.offset_top
 	stamp.offset_bottom = caption.offset_bottom
 
@@ -1045,7 +1059,13 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 	var font := stamp.get_theme_font("font")
 	var width := ceilf(font.get_string_size(status, HORIZONTAL_ALIGNMENT_LEFT, -1, stamp.get_theme_font_size("font_size")).x)
 	stamp.offset_left = stamp.offset_right - width - 2
-	row.get_child(2).offset_right = stamp.offset_left - 10 if status else -12
+	var caption := row.get_child(2) as Label
+	caption.offset_right = stamp.offset_left - 10 if status else -12
+	if entry.get("completion_reward") and entry.get("objective"):
+		caption.text = entry.objective
+		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		caption.max_lines_visible = 2
+		caption.clip_text = true
 	_fit_title(row)
 	row.get_child(2).add_theme_color_override(
 		"font_color", Color("8de0b2") if entry.ready else book.MUTED
@@ -1058,8 +1078,9 @@ static func _site_bearing(book, entry: Dictionary) -> String:
 	if not site or not book.journal_sites.has(site) or not book.state.get("party"):
 		return ""
 	var hero: Dictionary = book.state.party[int(book.state.leader)]
-	var target := site_point(book.state, site, book.journal_sites[site])
-	return preload("res://quest_route.gd").bearing(target - Vector2(hero.x, hero.z))
+	var enemy := patrol(book.state, site) if entry.get("prologue") else {}
+	var target := Vector2(enemy.x, enemy.z) if enemy else site_point(book.state, site, book.journal_sites[site])
+	return preload("res://quest_route.gd").bearing(target - Vector2(hero.x, hero.z), not enemy.is_empty())
 
 
 static func heading(book, e: Dictionary, caption_text: String) -> String:

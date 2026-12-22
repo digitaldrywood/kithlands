@@ -230,6 +230,7 @@ func _ready() -> void:
 	details.add_theme_stylebox_override("panel", _plate(Color("0c121a"), BRASS))
 	panorama.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	panorama.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panorama.draw.connect(_draw_landscape)
 	panorama.hide()
 	for l in [heading, subtitle]:
 		l.add_theme_constant_override("outline_size", 4)
@@ -646,6 +647,33 @@ func _toggle_capacity() -> void:
 	bag_guide.hide()
 	_navigation(false)
 	capacity.grab_focus()
+
+
+func _draw_landscape() -> void:
+	if page != "quests":
+		return
+	var area := panorama.size
+	var top := Color("08131f22")
+	var bottom := Color("08131fee")
+	panorama.draw_polygon(
+		PackedVector2Array([Vector2.ZERO, Vector2(area.x, 0), area, Vector2(0, area.y)]),
+		PackedColorArray([top, top, bottom, bottom])
+	)
+	var story: Dictionary = items.get(selection, {})
+	if not story.get("completion_reward") or story.get("offer"):
+		return
+	var steps := str(story.get("progress", "")).split("/", false)
+	if steps.size() != 2:
+		return
+	var total := steps[1].to_int()
+	var complete := steps[0].to_int()
+	var width := area.x - 122.
+	if total < 1 or total * 6 > width or complete < 0 or complete > total:
+		return
+	var pitch := width / total
+	for i in total:
+		var segment := Rect2(106 + i * pitch, area.y - 6, pitch - 3., 4)
+		panorama.draw_rect(segment, GOLD if i < complete else Color("465463"))
 
 
 func _draw_capacity() -> void:
@@ -2248,6 +2276,7 @@ func _detail(e: Dictionary) -> void:
 	panorama.visible = hero_page and landscape != null
 	if panorama.visible:
 		panorama.texture = landscape
+		panorama.queue_redraw()
 	var power := page == "party" and category == 1
 	lore.add_theme_font_size_override(
 		"normal_font_size", 16 if hero_page or e.get("slot") or power else 18

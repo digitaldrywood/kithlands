@@ -44,19 +44,14 @@ func follow(hud) -> void:
 
 
 func _patrol(info: Dictionary, id: String, leader: Dictionary) -> bool:
-	if not id or info.get("envoy", {}).get("id") == id:
+	var enemy := Journal.patrol(info, id)
+	if not enemy:
 		return false
 	var selected: bool = info.get("target") == id
-	if not selected and (info.get("target") or info.get("scout_id") != id):
-		return false
-	for enemy in info.get("enemies", []):
-		if enemy.id != id or enemy.hp <= 0:
-			continue
-		destination_delta = Vector2(enemy.x - leader.x, enemy.z - leader.z)
-		order = ("face:" if selected else "scout:") + id
-		caption = "%.1f m   ·   %s  ›" % [destination_delta.length(), "Face enemy" if selected else "Select enemy"]
-		return true
-	return false
+	destination_delta = Vector2(enemy.x - leader.x, enemy.z - leader.z)
+	order = ("face:" if selected else "scout:") + id
+	caption = "%.1f m   ·   %s  ›" % [destination_delta.length(), "Face enemy" if selected else "Select enemy"]
+	return true
 
 
 func refresh(hud, y: float) -> void:
@@ -109,7 +104,7 @@ func refresh(hud, y: float) -> void:
 	var can_use: bool = command.begins_with("use:") and not nearby.is_empty() and not nearby.get("missing_trade")
 	if (
 		site.get("kind") == "story" and site.get("prop") == "trail"
-		and command == "use:" + destination and not nearby
+		and command == "use:" + destination
 		and _patrol(hud.info, destination, leader)
 	):
 		hud._place(self, 17, y, 276, 54, caption)
@@ -160,11 +155,13 @@ func refresh(hud, y: float) -> void:
 	hud._place(self, 17, y, 276, 54, caption)
 
 
-static func bearing(offset: Vector2) -> String:
+static func bearing(offset: Vector2, precise := false) -> String:
 	if offset.length_squared() < .01:
 		return "Here  ·  0 m"
 	var directions := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 	var index := posmod(roundi(offset.angle() / (PI * .25)), 8)
+	if precise:
+		return "%s  ·  %.1f m" % [directions[index], offset.length()]
 	return "%s  ·  %d m" % [directions[index], ceili(offset.length())]
 
 

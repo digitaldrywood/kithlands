@@ -1984,6 +1984,19 @@ for (const [hero, skill] of subjects) {
         assert.equal(selected.target, id);
         assert(selected.focus.distance > selected.focus.reach);
         await shot("selected");
+        if (process.argv.includes("--patrol-journal")) {
+          await page.keyboard.press("j");
+          await shot("patrol-journal");
+          await page.keyboard.press("Escape");
+          await shot("return-to-patrol");
+          const returned = await command("");
+          assert.equal(returned.target, id);
+          assert(returned.focus.scouting && !returned.path?.length);
+          assert.deepEqual(await position(), [
+            ready.party[0].x,
+            ready.party[0].z,
+          ]);
+        }
         if (tracker) await pressTracker();
         else await page.keyboard.press("End");
         await shot("framed");
