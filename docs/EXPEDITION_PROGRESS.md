@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Reading a chapter during a patrol
+
+In fed8ba3e a main story row shows the current task. The detail panel shows the step count and a gold segment for each completed step. The journal and tracker now share a patrol position when that enemy is offered for scouting or already selected. The normal landmark remains the fallback.
+
+I inspected [Briarwell Garden in landscape](proofs/expedition-ledger-UI6RfiOs/garden.webp) with the original above the update and [Ashfall Orchard in portrait](proofs/expedition-ledger-UI6RfiOs/orchard.webp) with the original on the left. The Well Bat was 12.3 m away on the [tracker and journal](proofs/expedition-ledger-UI6RfiOs/return.webp). Closing the journal kept both players in place with their targets selected. Both attacked only after Enter.
+
+Ran `node client/e2e/expedition-turn.mjs 22961 --hero=mira --opening --attack-range --narrow-trial --patrol-tracker --patrol-journal` and repeated with --hero=rook --portrait. Compared with 22959. Headless atlas, field_bag_navigation, field_satchel_compare, quest_sheet and field_journal tests passed, including a 320 px row and a moving enemy. Prettier, eight client tests and the client build passed. The compressed core grew by 1,080 bytes with Brotli. All 30 downloadable packs matched. The local Mac app passed signature verification and headless first quest reloads for Fenn and Rook. Metal review remains open.
+
 ## December 21 · Following a moving patrol
 
 In f8307b2a, the tracked patrol switches from [the starting location to the live enemy](proofs/expedition-patrol-tZrXM1nd/bearing.webp) when the server offers that enemy for scouting. Select enemy targets it. Face enemy turns the camera. Neither starts a walk or an attack. The tracker leaves trials and peaceful envoys alone.
