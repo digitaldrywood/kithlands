@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Who earned the gloves
+
+d0ce11bc records the active leader when a gear reward has no named companion. The Night Watch test reproduced an empty wearer after earning gloves with Alden, switching to Brin and reloading. Both the permanent receipt and recent entry now retain Alden. Existing receipts with an unknown wearer stay unchanged. The preview uses the new server with the same web files as 66bdbb79.
+
+Ran go test . -run '^Test(WatchRewardAfterHandoff|WildHostConversationStaysPut|WildStories)$' -count=1 in server/cmd/mill_preview and make balance-sim. The full make test run is pending.
+
 ## December 22 · Healing from the party list
 
 66bdbb79 gives each hero a roughly 50-pixel-high row at 390 × 844. Mend and attacker selection have independent square buttons. The target sits below the party to keep those actions clear. Compare [inspect, cast and cooldown](proofs/expedition-mend-M14mhqfT/heal.webp), [boss handoffs](proofs/expedition-mend-M14mhqfT/switch.webp) and [tablet and desktop](proofs/expedition-mend-M14mhqfT/inspect.webp).
