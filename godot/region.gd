@@ -366,7 +366,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	rng.seed = 507
 	woods()
 	_roadside(world.areas)
-	_riverbed()
+	_riverbed(world.sites)
 	settlements()
 	if world.has("vault"):
 		dungeon(world.vault)
@@ -597,7 +597,11 @@ func _roadside(areas: Array) -> void:
 				place("Tuft", p.x, p.y, scale_factor, direction + j)
 
 
-func _riverbed() -> void:
+func _riverbed(sites: Array) -> void:
+	var shallows: Array[Vector3] = []
+	for site in sites:
+		if site.kind == "fish":
+			shallows.append(_shoal_position(Vector3(site.x, 0., site.z)))
 	for i in range(-240, 241):
 		var z := i * 0.31
 		if absf(z) < 1.53 or absf(absf(z) - 36) < 2.35:
@@ -606,9 +610,13 @@ func _riverbed() -> void:
 			if side == 1 and z < -2.4 and z > -5.7:
 				continue
 			var x: float = side * rng.randf_range(1.29, 1.63)
-			place("Stone", x, z, rng.randf_range(0.28, 0.76), rng.randf() * TAU, -0.36)
+			var scale_at_bank := 1.
+			for pool in shallows:
+				if x * pool.x > 0.:
+					scale_at_bank = minf(scale_at_bank, lerpf(.34, 1., smoothstep(.85, 1.85, absf(pool.z - z))))
+			place("Stone", x, z, rng.randf_range(0.28, 0.76) * scale_at_bank, rng.randf() * TAU, -0.36)
 			if i % 3 == 0:
-				place("Fern", x * 1.17, z, 0.79, rng.randf() * TAU)
+				place("Fern", x * 1.17, z, 0.79 * scale_at_bank, rng.randf() * TAU)
 		if i % 9 == 0:
 			place(
 				"Slate",
@@ -1627,12 +1635,17 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 				)
 
 
-func add_fishing_pool(id: String, bank: Vector3) -> Vector3:
+func _shoal_position(bank: Vector3) -> Vector3:
 	var at := Vector3(signf(bank.x) * .45, -.255, bank.z)
 	for ferry: Node3D in _ferries.values():
 		var gap := at.z - ferry.position.z
 		if absf(gap) < 3.2:
 			at.z = ferry.position.z + (-3.2 if gap <= 0. else 3.2)
+	return at
+
+
+func add_fishing_pool(id: String, bank: Vector3) -> Vector3:
+	var at := _shoal_position(bank)
 	var pool := MeshInstance3D.new()
 	var surface := PlaneMesh.new()
 	surface.size = Vector2(1.58, 1.58)
@@ -1642,7 +1655,7 @@ func add_fishing_pool(id: String, bank: Vector3) -> Vector3:
 	pool.mesh = surface
 	pool.position = at
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	pool.visibility_range_end = 25
+	pool.visibility_range_end = 28
 	add_child(pool)
 	harvest[id] = pool
 	return at

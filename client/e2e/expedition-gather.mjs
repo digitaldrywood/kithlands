@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { copyFileSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
@@ -18,6 +18,28 @@ const build = join(root, "client/tmp/expedition-" + port);
 const craft = process.argv.includes("--craft");
 const roster = process.argv.includes("--roster");
 const fallen = process.env.KITHLANDS_FALLEN_SAVE;
+const fishing = process.argv.includes("--fishing");
+const touchFishing = fishing && process.argv.includes("--touch");
+if (fishing) {
+  execFileSync(
+    "go",
+    [
+      "test",
+      "./cmd/mill_preview",
+      "-run",
+      "^TestFishingBankFixture$",
+      "-count=1",
+    ],
+    {
+      cwd: join(root, "server"),
+      env: {
+        ...process.env,
+        KITHLANDS_FISHING_FIXTURE: join(dir, "company.json"),
+      },
+      stdio: "inherit",
+    },
+  );
+}
 if (fallen) copyFileSync(fallen, join(dir, "company.json"));
 const server = spawn(
   join(build, "field"),
@@ -26,7 +48,7 @@ const server = spawn(
     "0",
     "-report-port",
     "-field",
-    "-create",
+    ...(fishing ? [] : ["-create"]),
     "-save",
     join(dir, "company.json"),
     "-web",
@@ -55,7 +77,7 @@ try {
     assert(r.ok);
     return r.json();
   }
-  if (!fallen) {
+  if (!fallen && !fishing) {
     const first = await step({
       action: craft ? "create:alden:spring" : "create:alden:cleave",
     });
@@ -66,7 +88,7 @@ try {
   }
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     headless: true,
-    hasTouch: roster,
+    hasTouch: roster || touchFishing,
     viewport,
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -138,6 +160,38 @@ try {
     await shot("recruitment");
     assert.deepEqual(errors, []);
     console.log("PASS · solo shortcut and deliberate story start");
+  } else if (fishing) {
+    assert(start.available.includes("crossing"));
+    assert(Math.hypot(start.party[0].x + 2.5, start.party[0].z + 33) > 9);
+    await page.waitForTimeout(900);
+    for (let i = 0; i < 11; i++) await page.keyboard.press("]");
+    await page.waitForTimeout(1200);
+    const cursor = () =>
+      page
+        .locator("#canvas")
+        .evaluate((canvas) => getComputedStyle(canvas).cursor);
+    if (!touchFishing) await page.mouse.move(493, 125);
+    await shot("shoal");
+    if (!touchFishing) assert.equal(await cursor(), "pointer");
+    const action = page.waitForRequest(
+      (r) =>
+        r.url().includes("/step?") &&
+        (r.postDataJSON()?.action || r.postDataJSON()?.go),
+    );
+    if (touchFishing) await page.touchscreen.tap(493, 125);
+    else await page.mouse.click(493, 125, { button: "right" });
+    const command = (await action).postDataJSON();
+    assert.equal(command.action, "use:crossing");
+    await frame((f) => f.gathering === "crossing", 15000);
+    await shot("fishing");
+    await frame((f) => !f.available.includes("crossing"));
+    await shot("catch");
+    const saved = await step({ init: true });
+    assert.equal(saved.inventory.find((i) => i.id === "trout")?.quantity, 1);
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · distant shoal click, bank approach and Brown trout in bags",
+    );
   } else if (craft) {
     const click = async (x, y) => {
       await page.mouse.click(x, y);

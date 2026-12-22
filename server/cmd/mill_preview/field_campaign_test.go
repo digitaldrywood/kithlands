@@ -618,6 +618,26 @@ func TestSoloOrchardApproach(t *testing.T) {
 	}
 }
 
+func TestFishingBankFixture(t *testing.T) {
+	target := os.Getenv("KITHLANDS_FISHING_FIXTURE")
+	if target == "" {
+		t.Skip("set KITHLANDS_FISHING_FIXTURE")
+	}
+	f, path := pilgrimWorld(t, 2048, "alden")
+	pulse(f, fieldCommand{Action: "guide:seen"})
+	pulse(f, fieldCommand{Action: "story:leave"})
+	bank := f.place("crossing")
+	f.warp(bank.add(point{-9.1, 0}))
+	wolf := f.foe("pine")
+	wolf.HP, wolf.Respawn = 0, 180
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Link(path, target); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestSoloFishingCommission(t *testing.T) {
 	for _, founder := range []string{"alden", "brin"} {
 		t.Run(founder, func(t *testing.T) { soloFishingCommission(t, founder) })

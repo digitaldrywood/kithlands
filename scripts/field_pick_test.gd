@@ -76,6 +76,34 @@ func _test_station(camera: Camera3D) -> void:
 	guide.free()
 
 
+func _test_shoal(camera: Camera3D) -> void:
+	var pool := MeshInstance3D.new()
+	var water := PlaneMesh.new()
+	water.size = Vector2(1.58, 1.58)
+	pool.mesh = water
+	pool.visibility_range_end = 28.
+	root.add_child(pool)
+	for yaw: float in [0., 1.6, 3.1]:
+		for depth: float in [5., 14., 25.1, 27.9]:
+			camera.position = Vector3(0., .4, 1.).normalized().rotated(Vector3.UP, yaw) * depth
+			camera.look_at(Vector3.ZERO)
+			var center := camera.unproject_position(Vector3.ZERO)
+			var edge := camera.unproject_position(camera.global_basis.x * .54)
+			for touch in [false, true]:
+				assert(Pick.shoal(camera, center, pool, touch) == 0.)
+				assert(is_finite(Pick.shoal(camera, edge, pool, touch)))
+				assert(is_inf(Pick.shoal(camera, center + Vector2.UP * 180., pool, touch)))
+			pool.hide()
+			assert(is_inf(Pick.shoal(camera, center, pool, true)))
+			pool.show()
+			camera.look_at(camera.position * 2.)
+			assert(is_inf(Pick.shoal(camera, center, pool, false)))
+	camera.position = Vector3(0., 1., 28.)
+	camera.look_at(Vector3.ZERO)
+	assert(is_inf(Pick.shoal(camera, camera.unproject_position(Vector3.ZERO), pool, true)))
+	pool.free()
+
+
 func _test_supplies(camera: Camera3D) -> void:
 	const Expedition = preload("res://expedition.gd")
 	var bases := {"aid_first": Vector3(-2., .35, 0.), "aid_second": Vector3(2., -.4, 0.)}
@@ -390,6 +418,7 @@ func _test() -> void:
 	assert(Pick.enemy(camera, [close, far], overlap, 1., false) == "near")
 	_test_story_object(camera)
 	_test_supplies(camera)
+	_test_shoal(camera)
 	_test_station(camera)
 	_test_dials(camera)
 	var bench := Vector3(-6, 0, -1.65)

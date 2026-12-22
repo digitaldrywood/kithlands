@@ -18,6 +18,7 @@ void fragment() {
 	float rise = fract(t * 0.42);
 	float foam = wake(p - vec2(0.06, -0.04), rise);
 	foam += wake(p + vec2(0.09, 0.06), fract(rise + 0.48));
+	float far_bank = smoothstep(14.0, 23.0, length(VERTEX));
 	float fish = 0.0;
 	float flash = 0.0;
 	for (int i = 0; i < 3; i++) {
@@ -28,7 +29,7 @@ void fragment() {
 		vec2 heading = normalize(axes * vec2(-sin(a), cos(a)));
 		vec2 q = vec2(dot(d, heading), dot(d, vec2(-heading.y, heading.x)));
 		q.y += sin(phase + t * 12.0 + q.x * 29.0) * (0.004 + 0.016 * smoothstep(0.0, 0.11, -q.x));
-		float width = 0.023 + 0.009 * sin(phase + t * 1.9);
+		float width = 0.023 + 0.009 * sin(phase + t * 1.9) + 0.011 * far_bank;
 		float body = 1.0 - smoothstep(0.80, 1.12, length(q / vec2(0.102, width)));
 		float fin = smoothstep(0.075, 0.09, -q.x) * (1.0 - smoothstep(0.126, 0.14, -q.x));
 		fin *= 1.0 - smoothstep(0.0, 0.01, abs(q.y) - (-q.x - 0.075) * 0.48);
@@ -37,6 +38,8 @@ void fragment() {
 		fish = max(fish, max(body, fin));
 	}
 	vec3 flank = mix(vec3(0.012, 0.052, 0.058), vec3(0.92, 0.84, 0.52), flash);
+	flank += vec3(1.1, 1.0, 0.7) * flash * far_bank;
+	foam *= 1.0 + 0.85 * far_bank;
 	ALBEDO = mix(flank, vec3(0.76, 0.99, 1.0), clamp(foam, 0.0, 1.0));
 	ALPHA = clamp(foam + fish * 0.82, 0.0, 1.0);
 }

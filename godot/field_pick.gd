@@ -105,6 +105,23 @@ static func _gap(camera: Camera3D, mouse: Vector2, a: Vector3, b: Vector3, radiu
 	return gap if gap <= reach else INF
 
 
+static func shoal(camera: Camera3D, mouse: Vector2, pool: MeshInstance3D, touch: bool) -> float:
+	if not pool or not pool.is_visible_in_tree():
+		return INF
+	var center := pool.global_position
+	var depth := camera.global_position.distance_to(center)
+	if camera.is_position_behind(center) or depth >= pool.visibility_range_end:
+		return INF
+	var extent := pool.get_aabb().size.x * .42
+	var offset := camera.unproject_position(center) - mouse
+	var radius := _reach(camera, center, extent, touch)
+	var rise := absf(camera.global_position.y - center.y) / maxf(depth, .01)
+	var padding := 16. if touch else 7.
+	var vertical := (radius - padding) * rise + padding
+	var gap := Vector2(offset.x / radius, offset.y / vertical)
+	return offset.length() if gap.length_squared() <= 1. else INF
+
+
 static func host(camera: Camera3D, residents: Array, mouse: Vector2, touch: bool) -> String:
 	var chosen := ""
 	var best := INF

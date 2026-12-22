@@ -1237,20 +1237,25 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		if supply:
 			return {"order": "use:" + supply}
 	var site: String = ""
-	var nearest := 47.0 / zoom_distance
+	var range_pixels := 47.0 / zoom_distance
+	var nearest := INF
 	for id in resources:
 		var spot: Vector3 = resources[id]
-		var approach := point(sites[id]) if sites[id].kind == "fish" else spot
-		if (
-			id not in state.available
-			or approach.distance_to(center) > 9
-			or camera.is_position_behind(spot)
-		):
+		if id not in state.available:
 			continue
-		var d := camera.unproject_position(spot).distance_to(mouse)
+		var d: float
+		if sites[id].kind == "fish":
+			d = Pick.shoal(camera, mouse, region.harvest.get(id), hud.touch)
+		elif spot.distance_to(center) <= 9 and not camera.is_position_behind(spot):
+			d = camera.unproject_position(spot).distance_to(mouse)
+			if d >= range_pixels:
+				continue
+		else:
+			continue
 		if d < nearest:
 			nearest = d
 			site = id
+	nearest = minf(nearest, range_pixels)
 	for id in markers:
 		var marker: Sign = markers[id]
 		if (
