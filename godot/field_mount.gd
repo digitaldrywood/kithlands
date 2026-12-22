@@ -141,6 +141,7 @@ var _weight := 0.
 var _gait: Dictionary
 var _strikes := PackedFloat64Array()
 var _mirror_lead := false
+var _mirror_landing := false
 var _previous_lead := false
 const LEAD_DECISION := .43
 var _wings: Array[Node3D] = []
@@ -344,14 +345,15 @@ class Leg:
 		if leap:
 			var target := leap.fore if fore else leap.hind
 			var stagger := 0.
-			if not fore and not leading:
+			var first: bool = leading != mount._mirror_landing
+			if not fore and not first:
 				stagger = .042 * smoothstep(.65, 1., direction.z) * smoothstep(.3, .95, mount._pace)
 				if stagger > 0.:
 					target = leap.hind_pose(Jump.HIND_TOUCHDOWN + stagger)
 			var touchdown := Jump.HIND_TOUCHDOWN + stagger
 			target.z *= limb_scale
 			var elapsed := (leap.flight - 1.) * leap.airtime
-			if fore and not leading:
+			if fore and not first:
 				var split := smoothstep(.46, .84, leap.flight)
 				var swing := smoothstep(-.065, FORE_INTERVAL, elapsed)
 				var follow := minf(.20, mount._landing_speed * .03) * smoothstep(.55, .95, direction.z) * weight
@@ -769,7 +771,14 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_cycle = fposmod(_cycle + progress, 1.)
 	if leap and leap.flight >= 1. and (leap.flight - 1.) * leap.airtime < dt:
 		_cycle = _strikes[2] * _spacing_scale
-	if _weight < .01 or _walk >= 1. or (leap and leap.blend >= .99):
+	if not leap or leap.flight < 0.:
+		_mirror_landing = false
+	elif leap.flight < .45 and _direction.z > .85 and _walk == 0. and absf(_bend) > .035:
+		_mirror_landing = _legs[1].rest.x * _bend < 0.
+	if leap and leap.blend >= .99:
+		_mirror_lead = _mirror_landing
+		_previous_lead = _mirror_lead
+	elif _weight < .01 or _walk >= 1.:
 		_mirror_lead = false
 		_previous_lead = false
 	elif previous < LEAD_DECISION and _cycle >= LEAD_DECISION:

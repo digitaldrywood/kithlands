@@ -317,6 +317,16 @@ func _run() -> void:
 			print("Dismounts checked for ", data.stories.size(), " origins")
 			quit(int(failed))
 			return
+	if "--bend-jump" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for story in data.stories:
+			for rate in [30, 60, 120]:
+				for yaw in [-2., 2.]:
+					for turn in ["continuous", "midair", "reverse"]:
+						_bend_jump(economy.mounts[story.id].model, story.jump, rate, yaw, turn)
+		if "--bend-jump" in OS.get_cmdline_user_args():
+			print("Turning jumps checked for ", data.stories.size(), " origins")
+			quit(int(failed))
+			return
 	if "--canter-lead" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for entry in economy.mounts.values():
 			for rate in [30, 60, 120]:
@@ -1306,6 +1316,41 @@ func _balance(actor: ACTOR, model: String, rate: int) -> void:
 	for tick in rate:
 		saddle.advance(dt, Vector3.ZERO)
 	check(saddle.rider_balance.length() < .002 and absf(saddle._bank) < .001, label + " did not settle")
+
+
+func _bend_jump(model: String, profile: Dictionary, rate: int, yaw: float, turn: String) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	check(mount.setup(model), model)
+	mount.advance(0., Vector3.ZERO)
+	var arc := preload("res://field_jump.gd").new(profile, false)
+	arc.saddle()
+	var dt := 1. / rate
+	var travel := Vector3.BACK * 6.67 * dt
+	var strikes := {true: {}, false: {}}
+	var soles := {}
+	for leg in mount._legs:
+		soles[leg] = leg.contact - leg.rest
+	for tick in range(-rate, ceili(arc._duration * rate)):
+		var jumping := tick >= 0 and arc.advance(dt)
+		if turn == "reverse" and jumping and arc.flight >= .5:
+			mount.rotation.y -= yaw * dt
+		elif turn != "midair" or (jumping and arc.flight >= 0. and arc.flight < .5):
+			mount.rotation.y += yaw * dt
+		mount.position += mount.basis * travel
+		mount.advance(dt, travel, arc if jumping else null)
+		if not jumping or arc.flight < .85:
+			continue
+		for leg in mount._legs:
+			var side := signf(leg.rest.x)
+			var pair: Dictionary = strikes[leg.fore]
+			var sole: Vector3 = leg.foot.to_global(soles[leg])
+			if not pair.has(side) and absf(sole.y) < .0001:
+				pair[side] = tick
+	var inside := signf(yaw)
+	for pair in strikes.values():
+		check(pair.size() == 2 and pair[-inside] < pair[inside], "%s %d Hz turn %s %s contacts %s" % [model, rate, yaw, turn, pair])
+	mount.free()
 
 
 func _canter_lead(model: String, rate: int) -> void:
