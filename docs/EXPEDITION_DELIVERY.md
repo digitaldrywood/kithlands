@@ -1,12 +1,14 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build 1ccd5312. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build 76aee0da. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
 [Open the local Apple silicon app](../client/tmp/expedition-23237/Kithlands.app) to try build 0622dad4. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- In the browser on a phone, open Orders and edit a hero’s Normal or Boss profile. [Tactics shows healing and mana thresholds](proofs/expedition-riders-W1v5xIzj/profiles.webp). Skills lets you save cooldowns for bosses, toggle skills and move them up the list. Save applies both tabs. Cancel discards both.
 
 - In the [phone preview](proofs/expedition-bridge-Tpfrza93/phone.webp), Pine Hunter starts in leather and can wear mail later. Open Orders to set normal and boss profiles for when another hero leads. During a [lethal cast](proofs/expedition-bridge-Tpfrza93/escape.webp), tap the threatened hero’s portrait and use the stick to leave the marked area.
 
