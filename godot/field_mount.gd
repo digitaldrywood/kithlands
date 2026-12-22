@@ -44,7 +44,7 @@ const GAITS := {
 	"bay": {"spacing": .21, "stride": 1., "limb": 1., "rise": .067, "phase": .88, "drop": .047},
 	"ram": {"spacing": .177, "stride": .84, "limb": .8, "rise": .082, "phase": .62, "drop": .043},
 	"boar": {"spacing": .192, "stride": .89, "limb": .82, "rise": .048, "phase": .77, "drop": .046},
-	"stag": {"spacing": .19, "stride": 1.04, "limb": 1.04, "rise": .09, "phase": .74, "drop": .05},
+	"stag": {"spacing": .19, "stride": 1.04, "limb": 1.04, "rise": .09, "phase": .74, "drop": .05, "hock_reserve": .044},
 }
 const REINS := {
 	"bay": Vector3(.246, .542, -.112),
@@ -210,6 +210,7 @@ class Leg:
 	var toe := 0.
 	var fore: bool
 	var limb_scale := 1.
+	var hock_reserve := 0.
 	var leading := false
 	var a: float
 	var b: float
@@ -458,12 +459,22 @@ class Leg:
 		hip.position = socket
 		if not fore:
 			swivel = clampf((rest.z - goal.z) * .95 - .26 * flex * weight, -.61, .78)
+			if hock_reserve > 0.:
+				var target := body.affine_inverse() * goal - socket
+				var aligned := atan2(-target.z, -target.y) - atan2(-thigh.position.z, -thigh.position.y)
+				swivel = lerpf(swivel, aligned, .4 * smoothstep(.2, .6, goal.z - rest.z))
 			hip.rotation.x = swivel
 		if fore:
 			hip.position.z += (goal.z - rest.z) * .25 * (1. - tuck)
 		var base := body * hip.transform
 		var root := base.origin if fore else base * thigh.position
 		var delta := goal - root
+		if hock_reserve > 0.:
+			var margin := a + b - 1.4 * hock_reserve
+			var excess := maxf(0., delta.length() - margin)
+			var give := delta.normalized() * (excess * excess / (excess + .4 * hock_reserve))
+			hip.position += body.basis.transposed() * give
+			delta -= give
 		var reach_axis := Vector3(delta.x, 0., delta.z)
 		var shift := reach_axis - reach_axis.limit_length(.88 * (a + b))
 		hip.position += body.basis.transposed() * shift
@@ -551,6 +562,8 @@ func setup(model: String) -> bool:
 		_legs.append(Leg.new(_barrel, side, true, _strikes[1 if side == "L" else 2]))
 	for leg in _legs:
 		leg.limb_scale = _gait.limb
+		if not leg.fore:
+			leg.hock_reserve = _gait.get("hock_reserve", 0.)
 	var patch := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1.78, 3.25)
@@ -906,6 +919,9 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			var joint := i % 3
 			var phase := _time * 2.04 - joint * .85 - floori(i / 3.) * 1.5
 			var lift_tail := .055 * sin(phase) + .035 * air + .042 * sin(beat - joint * .76) * gait
+			if i < 3:
+				var fall := smoothstep(.12, .68, leap.flight - joint * .06) * air if leap else 0.
+				lift_tail -= .25 * (1. + fall) * pow(.45, joint)
 			_plumes[i].rotation = Vector3(lift_tail, .092 * cos(phase) + _bend * .4, 0.)
 	elif _tail:
 		_tail[0].rotation = Vector3(-.09 * _weight - .05 * air, _bend * .6, .072 * sin(_time * 2.1))

@@ -339,6 +339,18 @@ func _run() -> void:
 		push_error("Missing field origins")
 		quit(1)
 		return
+	if OS.get_cmdline_user_args().is_empty() or "--lynx-tail" in OS.get_cmdline_user_args():
+		var vara: Array = data.stories.filter(func(story): return story.id == "vara")
+		if vara.size() != 1:
+			push_error("Missing Vara jump")
+			quit(1)
+			return
+		for hz in [30, 60, 120]:
+			_lynx_tail(vara[0].jump, hz)
+			_turn("lynx", hz)
+		if "--lynx-tail" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--air-strike" in OS.get_cmdline_user_args():
 		for story in data.stories:
 			for hz in [30, 60, 120]:
@@ -589,9 +601,10 @@ func _run() -> void:
 		return
 	var standing_only := "--standing-jumps" in OS.get_cmdline_user_args()
 	var bridge_only := "--bridge-only" in OS.get_cmdline_user_args()
+	var stag_only := "--stag-landing" in OS.get_cmdline_user_args()
 	var contacts_only := "--contacts-only" in OS.get_cmdline_user_args()
 	for entry in economy.mounts.values():
-		if contacts_only or bridge_only or standing_only:
+		if contacts_only or bridge_only or standing_only or stag_only:
 			break
 		for rate in [30, 60, 120]:
 			_short_pivot(entry.model, rate)
@@ -610,6 +623,8 @@ func _run() -> void:
 	var roster := CAREERS.roster()
 	check(not roster.is_empty() and profiles.size() == roster.size(), "Inconsistent origin roster")
 	for card in roster:
+		if stag_only and economy.mounts[card.id].model != "stag":
+			continue
 		var profile: Dictionary = profiles.get(card.id, {})
 		if profile.get("style") != card.id or profile.get("height", 0.) <= 0. or profile.get("duration", 0.) <= 0.:
 			check(false, card.id + " missing jump profile")
@@ -630,7 +645,7 @@ func _run() -> void:
 			for rate in [30, 60, 120]:
 				_bridge_jump(profile, economy.mounts[card.id].model, rate)
 			_bridge_jump(profile, economy.mounts[card.id].model, 60, true)
-		if bridge_only:
+		if bridge_only or stag_only:
 			continue
 		if economy.mounts.has(card.id):
 			var ride: String = economy.mounts[card.id].model
@@ -2498,6 +2513,45 @@ func _canter(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles:
 	print("%s: %.3f s between contacts, peak seat speed %.2f m/s, planted error %.2f mm, slide %.3f m/s" % [label, rear - front, speed, max_error * 1000., max_slide])
 
 
+func _lynx_tail(profile: Dictionary, rate: int) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	if not mount.setup("lynx"):
+		check(false, "Missing lynx rig")
+		mount.free()
+		return
+	var veil := mount._plumes[2] as MeshInstance3D
+	var tip := Vector3.ZERO
+	for v in veil.mesh.get_faces():
+		if v.z < tip.z:
+			tip = v
+	check(tip.z < -.35, "Missing center tail tip")
+	var dt := 1. / rate
+	var highest := -INF
+	var lowest := INF
+	var fastest := 0.
+	for start in [0., .77, 1.54, 2.31]:
+		var arc := JUMP.new(profile, false)
+		arc.saddle()
+		mount._time = start
+		var last := Vector3.ZERO
+		for tick in range(-rate, ceili(arc._duration * rate) + rate / 2):
+			var jumping := tick >= 0 and tick * dt < arc._duration and arc.advance(dt)
+			mount.advance(dt, Vector3.BACK * 6.67 * dt, arc if jumping else null)
+			var point := veil.to_global(tip)
+			var relative := point - mount._dock.global_position
+			if tick > -rate:
+				fastest = maxf(fastest, last.distance_to(relative) / dt)
+			last = relative
+			lowest = minf(lowest, point.y)
+			if jumping and arc.flight >= .75 and arc.flight <= 1.18:
+				highest = maxf(highest, relative.y)
+	print("Lynx %d Hz landing tail rise %.3f m, clearance %.3f m, peak %.3f m/s" % [rate, highest, lowest, fastest])
+	check(is_finite(highest) and highest < .32, "Center plume obscures Vara on landing")
+	check(lowest > .35 and fastest < 6., "Lynx tail snapped or dragged")
+	mount.free()
+
+
 func _turn(model: String, rate: int) -> void:
 	var dt := 1. / rate
 	var label := "%s %d Hz" % [model, rate]
@@ -2697,7 +2751,7 @@ func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
 			var touched := {}
 			var launch := actor.basis.z
 			for tick in range(-rate, 2 * rate):
-				var seconds := tick * dt
+				var seconds := 1.
 				var heading := Vector3.BACK.rotated(Vector3.UP, sign_x * (PI * .5 - clampf(seconds - .35, 0., .85) * 1.7))
 				actor.manual_heading = heading
 				if tick % (rate / 10) == 0:
@@ -2744,6 +2798,9 @@ func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
 func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := false) -> void:
 	var field := _raised_bridge(variable)
 	var loaded_knee := Vector2(180., 180.)
+	var hock_angle := Vector2.ZERO
+	var hock_speed := Vector2.ZERO
+	var socket_shift := 0.
 	check(field.sample(Vector3(-200., 0., 0.)) > .11, "Missing raised bridge deck")
 	var dt := 1. / rate
 	var worst := 0.
@@ -2769,6 +2826,7 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := fal
 				var planted := {}
 				var touched := {}
 				var crossed := false
+				var prev_hock := {}
 				for tick in range(-rate, 2 * rate):
 					if variable:
 						dt = (.64 if tick % 2 == 0 else 1.36) / rate
@@ -2783,6 +2841,22 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := fal
 					if tick >= 0:
 						var grip := _rider_grip(actor, model)
 						fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
+					if model == "stag" and arc and not stop and (direction > 0.) == (edge == -202.):
+						var seconds: float = (arc.flight - 1.) * arc.airtime
+						if seconds >= -.12:
+							for leg in actor.mount._legs:
+								if leg.fore:
+									continue
+								var joint: Vector3 = leg.shin.global_position
+								var upper: Vector3 = leg.thigh.global_position - joint
+								var lower: Vector3 = leg.foot.global_position - joint
+								var angle := rad_to_deg(upper.angle_to(lower))
+								var heading := int(direction < 0.)
+								if seconds >= -.04 and seconds <= .15:
+									hock_angle[heading] = maxf(hock_angle[heading], angle)
+								socket_shift = maxf(socket_shift, leg.hip.position.distance_to(leg.socket))
+								hock_speed[heading] = maxf(hock_speed[heading], absf(angle - prev_hock.get(leg, angle)) / dt)
+								prev_hock[leg] = angle
 					if tick > 0 and (not arc or arc.flight >= 1.):
 						for leg in actor.mount._legs:
 							if leg.contact.y > .00001:
@@ -2834,6 +2908,12 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := fal
 	label += " slide %.4f m/s gap %.2f mm variable=%s" % [slide, gap * 1000., variable]
 	label += " reins %.2f stirrup %.2f seat %.2f mm" % [fit.x * 1000., fit.y * 1000., fit.z * 1000.]
 	print(label)
+	if model == "stag":
+		print("Stag hock angle ", hock_angle, " peak degrees/s ", hock_speed, " socket ", socket_shift)
+		for heading in 2:
+			check(hock_angle[heading] > 100. and hock_angle[heading] < 145., label + " locked hock")
+			check(hock_speed[heading] < 1750., label + " hock snapped on recovery")
+		check(socket_shift < .08, label + " hind leg separated from haunch")
 	var minimum := Vector2(100., 110.) if model == "bay" else Vector2(73., 79.)
 	for heading in 2:
 		check(loaded_knee[heading] > minimum[heading] and loaded_knee[heading] < 180., label)
