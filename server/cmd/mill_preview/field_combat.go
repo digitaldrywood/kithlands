@@ -1169,6 +1169,7 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	if f.graveyards && amount > 0 {
 		copy(f.recentHits[:], f.recentHits[1:])
 		hit := recoveryHit{
+			EnemyHP: e.HP, EnemyMaxHP: e.MaxHP,
 			at: f.Elapsed, source: e.ID, Enemy: e.Name, Hero: f.hero(f.Lineup[victim]).Name, Cast: cast, Damage: amount,
 		}
 		if depth >= 0 {

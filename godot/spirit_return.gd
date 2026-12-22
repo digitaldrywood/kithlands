@@ -93,6 +93,7 @@ func _show_hits(recent: Array) -> void:
 	recap_height = 0
 	var i := 0
 	var blast := false
+	var shared_blast := false
 	while i < hits.size():
 		var hit: Dictionary = hits[i]
 		var end := i + 1
@@ -107,9 +108,22 @@ func _show_hits(recent: Array) -> void:
 		var height := 52 if count == 1 else 56 + 24 * count
 		if hit.has("impact"):
 			blast = true
+			shared_blast = shared_blast or count > 1
 			if count == 1:
 				height += 24
 				_entry(row, _impact(hit), 12, 49, 454, 15, Color("a1e3db"))
+		var remaining := int(hit.get("enemy_hp", 0))
+		var maximum := int(hit.get("enemy_max_hp", 0))
+		if final and remaining > 0 and remaining <= maximum:
+			var ratio := float(remaining) / maximum
+			var bar := Rect2(12, height + 7, 212, 8)
+			row.draw.connect(func():
+				row.draw_rect(bar, Color("160e16"))
+				row.draw_rect(Rect2(bar.position, Vector2(maxf(1., bar.size.x * ratio), bar.size.y)), Color("ec9061"))
+			)
+			var percent := preload("res://field_reticle.gd").health_percent(remaining, maximum)
+			_entry(row, "Enemy HP   %d / %d   (%d%%)" % [remaining, maximum, percent], 230, height, 236, 15, GOLD, true)
+			height += 28
 		_place(row, 0, recap_height, 478, height)
 		var ago := float(hit.get("ago", 0.))
 		var timing := "%.1fs before" % ago if ago >= .05 else "At defeat"
@@ -138,7 +152,8 @@ func _show_hits(recent: Array) -> void:
 		recap.add_child(tip)
 		tip.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		_place(tip, 0, recap_height, 478, 32)
-		_entry(tip, "Move past the ring’s edge before the cast ends.", 12, 4, 454, 16, GOLD)
+		var advice := "Spread out so one blast can’t hit the whole party." if shared_blast else "Move past the ring’s edge before the cast ends."
+		_entry(tip, advice, 12, 4, 454, 16, GOLD)
 		recap_height += 32
 
 

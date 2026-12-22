@@ -96,6 +96,8 @@ func TestGraveyardImpactDepth(t *testing.T) {
 			f.Shield = 2
 		}
 		phase := f.rules.Foes[e.Kind].Phases[0]
+		e.HP = e.MaxHP / 2
+		remaining, maximum := e.HP, e.MaxHP
 		f.markCast(e, phase.Name, phase.Windup, 1.5, f.anchor().add(point{X: .75}))
 		f.advanceFoe(i, e.Remaining)
 		check := func(s *fieldSession) {
@@ -103,7 +105,11 @@ func TestGraveyardImpactDepth(t *testing.T) {
 			if !s.departed() || len(s.Afterlife.Hits) != 1 {
 				t.Fatal("missing impact")
 			}
-			got := s.Afterlife.Hits[0].Impact
+			last := s.Afterlife.Hits[0]
+			if last.EnemyHP != remaining || last.EnemyMaxHP != maximum || last.Enemy != e.Name {
+				t.Fatal("lost enemy health at impact", last)
+			}
+			got := last.Impact
 			if got == nil || got.Guarded != guarded || got.Inside != .75 {
 				t.Fatal("wrong impact recap", got)
 			}
@@ -141,6 +147,34 @@ func TestGraveyardRecapWindup(t *testing.T) {
 	pulse(f, fieldCommand{Action: "recovery:release"})
 	if f.Afterlife == nil || f.Afterlife.Stage != "spirit" || len(f.Afterlife.Hits) != 0 {
 		t.Fatal("spirit retained hit history", f.Afterlife)
+	}
+}
+
+func TestGraveyardBelfryRecap(t *testing.T) {
+	f, boss := belfryTrial(t, 6)
+	f.graveyards = true
+	boss.HP = boss.MaxHP / 8
+	boss.Chasing = true
+	remaining, maximum := boss.HP, boss.MaxHP
+	for i := range f.Progress.Size {
+		f.Progress.HP[i] = 7 + i
+	}
+	phases := f.rules.Foes[boss.Kind].Phases
+	phase := phases[len(phases)-1]
+	f.markCast(boss, phase.Name, phase.Windup, phase.Radius, f.anchor())
+	f.advanceFoe(slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == boss.ID }), boss.Remaining)
+	if !f.departed() || len(f.Afterlife.Hits) != f.Progress.Size {
+		t.Fatal("missing party wipe", f.Afterlife)
+	}
+	for i, hit := range f.Afterlife.Hits {
+		if hit.EnemyHP != remaining || hit.EnemyMaxHP != maximum || hit.Cast != phase.Name || hit.SameCast != (i > 0) || hit.Impact == nil {
+			t.Fatal("inconsistent boss health or grouping", hit)
+		}
+	}
+	if file := os.Getenv("KITHLANDS_BELFRY_RECAP"); file != "" {
+		if err := f.save(file); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 

@@ -47,7 +47,9 @@ const pasture = process.argv
   ?.slice(10);
 const turnIns = process.argv.includes("--turn-ins");
 const touchRecovery = process.argv.includes("--touch-recovery");
-const recoverySave = touchRecovery || process.argv.includes("--recovery-save");
+const belfryRecap = process.argv.includes("--belfry-recap");
+const recoverySave =
+  belfryRecap || touchRecovery || process.argv.includes("--recovery-save");
 const fromCamp =
   combatClick ||
   pasture ||
@@ -66,7 +68,10 @@ const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
 const keepsake = process.argv.includes("--keepsake");
 const upright =
-  (keepsake || directedMend || process.argv.includes("--resident-reminder")) &&
+  (belfryRecap ||
+    keepsake ||
+    directedMend ||
+    process.argv.includes("--resident-reminder")) &&
   process.argv.includes("--portrait");
 const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
@@ -128,6 +133,16 @@ for (const [hero, skill] of subjects) {
     copyFileSync(
       join(process.env.KITHLANDS_PASTURE_DIR, pasture + ".json"),
       save,
+    );
+  } else if (belfryRecap) {
+    execFileSync(
+      "go",
+      ["test", ".", "-run", "^TestGraveyardBelfryRecap$", "-count=1"],
+      {
+        cwd: join(root, "server/cmd/mill_preview"),
+        env: { ...process.env, KITHLANDS_BELFRY_RECAP: save },
+        stdio: "inherit",
+      },
     );
   } else if (recoverySave) {
     execFileSync(
@@ -552,6 +567,17 @@ for (const [hero, skill] of subjects) {
         await page.keyboard.press("Escape");
         await position();
       };
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: join(dir, "defeat.png") });
+      if (belfryRecap) {
+        assert.equal(first.recovery.hits.length, 3);
+        const last = first.recovery.hits.at(-1);
+        assert(
+          last.same_cast && last.enemy_hp === Math.floor(last.enemy_max_hp / 8),
+        );
+        assert.deepEqual(errors, []);
+        continue;
+      }
       await review("fallen", /^Release spirit$/);
       await command("recovery:release");
       await position();

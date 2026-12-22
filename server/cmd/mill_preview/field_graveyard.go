@@ -206,15 +206,17 @@ type recoveryImpact struct {
 }
 
 type recoveryHit struct {
-	Impact   *recoveryImpact `json:"impact,omitempty"`
-	at       float64
-	source   string
-	SameCast bool    `json:"same_cast,omitempty"`
-	Ago      float64 `json:"ago"`
-	Enemy    string  `json:"enemy"`
-	Hero     string  `json:"hero"`
-	Cast     string  `json:"cast,omitempty"`
-	Damage   int     `json:"damage"`
+	EnemyHP    int             `json:"enemy_hp,omitempty"`
+	EnemyMaxHP int             `json:"enemy_max_hp,omitempty"`
+	Impact     *recoveryImpact `json:"impact,omitempty"`
+	at         float64
+	source     string
+	SameCast   bool    `json:"same_cast,omitempty"`
+	Ago        float64 `json:"ago"`
+	Enemy      string  `json:"enemy"`
+	Hero       string  `json:"hero"`
+	Cast       string  `json:"cast,omitempty"`
+	Damage     int     `json:"damage"`
 }
 
 type fieldRecovery struct {
