@@ -34,6 +34,15 @@ void fragment() {
 		light = vec3(1., .92, .65);
 	}
 	float opacity = max(.17 + rising * .16 + charge * .06, max(.89 * edge, .71 * wave));
+	if ((pattern == 3 || pattern == 4) && !follow_up && !rebound && !arrival) {
+		float distance_to_wave = abs(d - charge * .94);
+		float shadow = 1. - smoothstep(.045, .06 + aa, distance_to_wave);
+		float contrast = shadow * (1. - edge);
+		ink = mix(ink, vec3(.12, .008, .026), .52 - .21 * rising);
+		ink = mix(ink, vec3(.036, .009, .024), contrast);
+		opacity = max(opacity, max(.38 + .19 * rising, contrast));
+		wave = 1. - smoothstep(.018 - .35 * aa, .024 + .55 * aa, distance_to_wave);
+	}
 	if ((pattern == 1 || pattern == 2) && !follow_up && !rebound) {
 		vec2 p = abs(UV * 2. - 1.);
 		float x = max(max(p.x, p.y), (p.x + p.y) * .707107);
