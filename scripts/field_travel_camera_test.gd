@@ -140,6 +140,36 @@ func _market_clicks(game) -> void:
 			var click := camera.unproject_position(target)
 			var picked: Dictionary = game._pick_field(click, "")
 			_check(picked.get("order") == "use:market", "Missed Bram at %s, selected %s" % [click, picked])
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_RIGHT
+		press.position = camera.unproject_position(chest)
+		var closeup := camera.transform
+		for key in [KEY_A, KEY_D]:
+			press.pressed = true
+			game._unhandled_input(press)
+			var strafe := InputEventKey.new()
+			strafe.keycode = key
+			strafe.pressed = true
+			Input.parse_input_event(strafe)
+			Input.flush_buffered_events()
+			game._process(.016)
+			_check(game.link.axis.length() > .9, "Right-button strafe failed")
+			var release := strafe.duplicate() as InputEventKey
+			release.pressed = false
+			Input.parse_input_event(release)
+			Input.flush_buffered_events()
+			game._process(.016)
+			camera.transform = closeup
+			entry.body.show()
+			press.pressed = false
+			game._input(press)
+			_check(game.link.orders.is_empty(), "Right-button strafe interacted with Bram")
+		press.pressed = true
+		game._unhandled_input(press)
+		press.pressed = false
+		game._input(press)
+		_check(game.link.orders.has("use:market"), "Ordinary right click stopped interacting")
+		game.link.orders.clear()
 		entry.body.visible = was_visible
 		camera.transform = original
 		return

@@ -1289,6 +1289,53 @@ for (const [hero, skill] of subjects) {
         console.log(label, bearing);
         return bearing;
       };
+      if (process.argv.includes("--right-strafe")) {
+        const aim = [890, 353];
+        const clicks = [];
+        const step = (r) => r.url().includes("/step?") && r.method() === "POST";
+        const clicked = (r) => {
+          if (!step(r)) return false;
+          const { go, action, target } = r.postDataJSON();
+          return Boolean(go || action || target);
+        };
+        page.on("request", (r) => {
+          if (clicked(r)) clicks.push(r.postDataJSON());
+        });
+        await page.mouse.move(...aim);
+        const headings = [];
+        for (const key of ["a", "d"]) {
+          await page.mouse.down({ button: "right" });
+          const moving = (r) => {
+            const { dx, dz } = r.postDataJSON();
+            return Math.hypot(dx, dz) > 0.1;
+          };
+          const waitForMovement = (active) =>
+            page.waitForRequest((r) => step(r) && moving(r) === active, {
+              timeout: 4000,
+            });
+          const [start] = await Promise.all([
+            waitForMovement(true),
+            page.keyboard.down(key),
+          ]);
+          const { dx, dz } = start.postDataJSON();
+          headings.push(Math.atan2(dx, dz));
+          await Promise.all([waitForMovement(false), page.keyboard.up(key)]);
+          await page.mouse.up({ button: "right" });
+          await position();
+          await position();
+          assert.deepEqual(clicks, [], "Strafing triggered a world click");
+        }
+        assert(Math.cos(headings[0] - headings[1]) < -0.99);
+        await page.screenshot({ path: join(dir, "strafe-released.png") });
+        await Promise.all([
+          page.waitForRequest(clicked, { timeout: 4000 }),
+          page.mouse.click(...aim, { button: "right" }),
+        ]);
+        assert.equal(clicks.length, 1);
+        assert.deepEqual(errors, []);
+        console.log("PASS stationary right-button strafing and click", clicks);
+        continue;
+      }
       if (process.argv.includes("--reset-course")) {
         const auto = process.argv.includes("--autorun");
         const toggle = () => page.mouse.click(890, 353, { button: "middle" });

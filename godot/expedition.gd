@@ -65,6 +65,7 @@ var _return_mouse := Vector2.INF
 var touch_photo := false
 var view_start := Vector2.ZERO
 var _pressed_look := ""
+var _used_right_strafe := false
 var orbit_finger := -1
 var _view_points := {}
 var _pinch_span := 0.
@@ -601,6 +602,7 @@ func _capture_look() -> void:
 
 func _end_look() -> void:
 	_pressed_look = ""
+	_used_right_strafe = false
 	if _look_window:
 		_look_window.kithlandsLook(false)
 		_look_window = null
@@ -750,6 +752,7 @@ func _input(event: InputEvent) -> void:
 		elif not event.pressed and event.button_index == view_button:
 			var click: bool = (
 				not looking
+				and not _used_right_strafe
 				and event.position.distance_squared_to(view_start) < _drag_threshold_squared()
 			)
 			var selected := _pressed_look
@@ -2167,6 +2170,8 @@ func _process(dt: float) -> void:
 		if not hud.action_keys.contains("Q"):
 			strafe -= float(Input.is_key_pressed(KEY_Q))
 		if view_button == MOUSE_BUTTON_RIGHT or running_with_mouse or mode == 3:
+			if mode == 0 and view_button == MOUSE_BUTTON_RIGHT and horizontal != 0.:
+				_used_right_strafe = true
 			strafe += horizontal
 		elif field_open and horizontal != 0.:
 			turning = true
