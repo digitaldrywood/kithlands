@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Counting the trees in Amber Court
+
+On codex/old-mill-3d at 2671d97c, turning Elm also lit Ash. The [tracker](proofs/expedition-trees-0A0TsBUg/lit.webp) and [journal](proofs/expedition-trees-0A0TsBUg/tree-journal.webp) now both show two of three. Turning a tree can extinguish its neighbors, so the count follows the lights. Opening the arch still controls the reward. A return trip still counts sap samples.
+
+Ran `go test ./cmd/mill_preview -run '^Test(CourtJournalRoute|RevisitSolvedSites)$' -count=1` in server. The initial regression returned 0 / 1 for three unlit trees. All seven unsolved starts, reloads and the revisit passed after the change. Ran `make balance-sim`, Prettier and `node client/e2e/expedition-council.mjs 22893 rook --keyboard --shrine=elm --tree-journal`. The earlier full suite passed. A fresh make test started after the change and remains in progress.
+
+For the benchmark, `FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 22892` on f20a875e produced client/tmp/expedition-benchmark-NI2yg7. The --verify-route check passed 43 browser views and 435 camera samples. Inspected both arrivals with and without HUD, building angles and selected sweep frames. Glasshouse and the dispensary share nearly identical doors. The [comparison viewer](EXPEDITION_ART.md) at 9fdd2459 now allows a direct Metal and WebGL wipe. Tested its controls with browser fixtures on both sides. Native comparison remains open.
+
 ## December 21 · Reading names in a crowded fight
 
 On codex/old-mill-3d at ac840351, compare the Iron Steward against the glowing metal [before](proofs/expedition-plates-iXaReaOd/before.jpg) and on [touch](proofs/expedition-plates-iXaReaOd/touch.jpg) and [desktop](proofs/expedition-plates-iXaReaOd/desktop.jpg). The thicker outline separates his name from the fire. Enemy names and spell warnings now account for the map and focus controls even without a nearby speaker or active cast. The hover card and labels share the quest tracker and party control bounds.
