@@ -14,6 +14,25 @@ func claimMemory(t *testing.T, f *fieldSession, q questDef, index int) {
 		t.Fatal("missing turn-in", q.ID)
 	}
 	card := f.conversation()
+	for step, signal := range q.Signals {
+		if len(card.Replies) != 1 || card.Replies[0].Label != signal.Action || card.Clue != signal.Prompt || len(card.Errand.Choices) != 0 {
+			t.Fatal("wrong signal prompt", q.ID, step, card)
+		}
+		if card.Errand.Status != "active" || card.Errand.Count != step || card.Errand.Goal != len(q.Signals) {
+			t.Fatal("wrong signal progress", card.Errand)
+		}
+		if q.Keepsake != nil && f.questChoice("quest:"+q.ID, q.Keepsake.Affixes[index]) {
+			t.Fatal("skipped signal", q.ID)
+		}
+		action := "reply:" + card.Replies[0].ID
+		first := len(f.events)
+		f.reply(action)
+		f.reply(action)
+		if len(f.events) != first+1 || f.events[first].Target != q.NPC || f.events[first].Kind != "chime" || f.events[first].Amount != signal.Beats {
+			t.Fatal("wrong bell sequence", f.events[first:])
+		}
+		card = f.conversation()
+	}
 	if q.Keepsake == nil {
 		f.reply("reply:complete:" + q.ID)
 		return
@@ -291,6 +310,44 @@ func TestCompanionEvidence(t *testing.T) {
 	}
 	if count != 6 {
 		t.Fatal("unexpected patrol count", count)
+	}
+}
+
+func readyRollCall(t *testing.T) *fieldSession {
+	t.Helper()
+	f := fresh(t)
+	f.unlock("brin")
+	f.swap("brin")
+	f.Chapters = map[string]int{"brin": len(f.story("brin").Steps)}
+	f.questItem("done:bond_brin_0", 1)
+	f.questItem("done:bond_brin_2", 1)
+	f.warp(f.place("shaft").point.add(point{-1, .7}))
+	if !f.questAction("quest:accept:bond_brin_3") {
+		t.Fatal("missing roll call")
+	}
+	f.questItem("kill:boss", 1)
+	return f
+}
+
+func TestRollCallResume(t *testing.T) {
+	f := reloadOrders(t, readyRollCall(t))
+	for step, action := range []string{"Ring the miner’s bell", "Sound three beats"} {
+		if !f.openQuestTopic("bond_brin_3") {
+			t.Fatal("missing bell", step)
+		}
+		card := f.conversation()
+		if len(card.Replies) != 1 || card.Replies[0].Label != action {
+			t.Fatal("lost signal after reload", step, card.Replies)
+		}
+		f.reply("reply:" + card.Replies[0].ID)
+		f = reloadOrders(t, f)
+	}
+	if !f.openQuestTopic("bond_brin_3") || len(f.conversation().Errand.Choices) != 2 {
+		t.Fatal("missing reward choices")
+	}
+	f.reply("reply:complete:bond_brin_3:Oak")
+	if !reloadOrders(t, f).done("bond_brin_3") {
+		t.Fatal("lost completion")
 	}
 }
 

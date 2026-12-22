@@ -18,6 +18,11 @@ type memoryStory struct {
 	Chapters  []questDef
 }
 
+type memorySignal struct {
+	Prompt, Action string
+	Beats          int
+}
+
 type memoryKeepsake struct {
 	Name, Icon string
 	Affixes    []string
@@ -52,6 +57,11 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
 			}
 			q.ID = memoryID(id, i)
+			for _, signal := range q.Signals {
+				if strings.TrimSpace(signal.Prompt) == "" || strings.TrimSpace(signal.Action) == "" || signal.Beats < 1 || signal.Beats > 4 {
+					return fmt.Errorf("invalid signal for %s", q.ID)
+				}
+			}
 			if !q.validEvidence() || q.AfterEvidence != "" && (i <= 2 || f.memories[len(f.memories)-1].Evidence == nil) {
 				return fmt.Errorf("invalid evidence for %s", q.ID)
 			}

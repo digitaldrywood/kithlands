@@ -1858,6 +1858,13 @@ func play_event(hit: Dictionary) -> void:
 		maker.handcraft(location, bag, hit.get("label", ""))
 	if hit.kind == "chime":
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
+		if hit.get("label") == "signal" and not site.is_empty():
+			var shaft := Vector2(site.x, site.z)
+			for beat in clampi(int(hit.amount), 1, 4):
+				if beat > 0:
+					await get_tree().create_timer(.33).timeout
+				feedback.chapel_bell(shaft, .72)
+			return
 		if site.get("prop") in feedback.ROAD_SOUNDS:
 			feedback.play_effect(feedback.ROAD_SOUNDS[site.prop], Vector2(site.x, site.z), 0., 1.)
 			return

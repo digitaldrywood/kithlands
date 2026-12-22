@@ -966,6 +966,8 @@ func TestCouncilFixture(t *testing.T) {
 		}
 	} else if os.Getenv("KITHLANDS_COUNCIL_FIRST") == "1" {
 		f = firstOffer(t, testGame(t))
+	} else if os.Getenv("KITHLANDS_COUNCIL_ROLL_CALL") == "1" {
+		f = readyRollCall(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_KEEPSAKE") == "1" {
 		f, _ = benchedKeepsake(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_SEAL") == "1" {

@@ -337,11 +337,15 @@
         "npc": "shaft",
         "goal": 1,
         "to": "gateway",
-        "objective": "Defeat the Belfry Queen in the Sunken Vault",
+        "objective": "Defeat the Belfry Queen in the Sunken Vault and call the miners home",
         "description": "The Queen keeps a miner’s bell under her crown. Linn needs its sound to guide the night shift home.",
         "afterEvidence": "Four miners answered the clapper. The Queen has their bell under her crown.",
-        "returnNote": "The bell slipped free of the crown. Four voices answered its first note. Bring it to Linn for roll call.",
-        "readyLine": "Let me hear it once before I call the names. My brother always answered before I got to his.",
+        "returnNote": "You pried the bell from the Queen’s crown. Take it to Linn and ring it over the shaft.",
+        "signals": [
+          {"prompt": "Linn holds the rope steady. “Lean over the edge with Brin. Give them one clear note to follow.”", "action": "Ring the miner’s bell", "beats": 1},
+          {"prompt": "Three miners climb out. Brin feels three taps through the ladder. Linn grips his arm. “That’s my brother. Give him the same signal back.”", "action": "Sound three beats", "beats": 3}
+        ],
+        "readyLine": "A fourth hand catches the top rung. Linn hauls her brother up by his collar. “You can let go of that bell now, Brin.”",
         "endings": ["Linn adds a line in silver beneath the names. “All accounted for.”", "From the top rung, the last miner taps the ladder three times."],
         "coda": "Four lunch boxes go down the shaft together. This time four come back.",
         "gold": 32,

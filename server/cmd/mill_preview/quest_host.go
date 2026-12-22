@@ -445,6 +445,14 @@ func (f *fieldSession) hostCard() *councilCard {
 	case "offer":
 		c.Replies = append(c.Replies, answer{ID: "accept:" + q.ID, Label: "Accept quest"})
 	case "ready":
+		if step := f.Marks["roll_call:"+q.ID]; step >= 0 && step < len(q.Signals) {
+			signal := q.Signals[step]
+			c.Clue, c.Question = signal.Prompt, signal.Action
+			details.Status, details.Count, details.Goal = "active", step, len(q.Signals)
+			details.Choices = nil
+			c.Replies = []answer{{ID: fmt.Sprintf("signal:%s:%d", q.ID, step), Label: signal.Action}}
+			return c
+		}
 		if q.Evidence != nil && q.Evidence.CoachDiscount > 0 && f.Marks["picked:"+q.ID+":"+evidenceSource] == 0 {
 			if m.reviewClue != q.ID {
 				c.Replies = append(c.Replies, answer{ID: "review_clue:" + q.ID, Label: "Review missing clue"})
@@ -528,6 +536,22 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		return
 	}
 	verb, id, _ := strings.Cut(c.Replies[index].ID, ":")
+	if verb == "signal" {
+		quest, stage, _ := strings.Cut(id, ":")
+		for _, q := range f.openBook() {
+			if q.ID != quest || q.NPC != m.host || !f.near(f.place(q.NPC)) || f.inBattle() || f.hostStatus(q) != "ready" {
+				continue
+			}
+			key := "roll_call:" + q.ID
+			step := f.Marks[key]
+			if step >= 0 && step < len(q.Signals) && stage == fmt.Sprint(step) {
+				f.Marks[key]++
+				f.events = append(f.events, fieldEvent{Kind: "chime", Target: m.host, Label: "signal", Amount: q.Signals[step].Beats})
+			}
+			return
+		}
+		return
+	}
 	if verb == "review_clue" {
 		m.reviewClue = id
 		return

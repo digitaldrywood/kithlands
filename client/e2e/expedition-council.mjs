@@ -112,6 +112,9 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
     KITHLANDS_COUNCIL_LOCAL: localStop ? String(localStop) : "",
     KITHLANDS_COUNCIL_FIRST: firstOffer ? "1" : "0",
+    KITHLANDS_COUNCIL_ROLL_CALL: process.argv.includes("--roll-call")
+      ? "1"
+      : "",
     KITHLANDS_COUNCIL_KEEPSAKE: process.argv.includes("--keepsake") ? "1" : "0",
     KITHLANDS_COUNCIL_SEAL: seal ? "1" : "0",
     KITHLANDS_COUNCIL_UNCLAIMED: process.argv.includes("--unclaimed")
@@ -246,6 +249,41 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (process.argv.includes("--roll-call")) {
+    const id = "bond_brin_3";
+    let card = await open();
+    assert.equal(card.selected, id);
+    for (const [stage, beats] of [1, 3].entries()) {
+      assert.equal(card.replies.length, 1);
+      assert.equal(card.replies[0].id, "signal:" + id + ":" + stage);
+      assert(!card.errand.choices?.length);
+      assert.equal(card.errand.status, "active");
+      await shot(stage ? "answer" : "ring");
+      const heard = frame((f) =>
+        f.events?.some(
+          (e) =>
+            e.kind === "chime" &&
+            e.target === "shaft" &&
+            e.amount === beats &&
+            e.label === "signal",
+        ),
+      );
+      await press("Enter");
+      card = (await heard).council;
+      assert.equal(card.selected, id);
+    }
+    assert.equal(card.errand.choices.length, 2);
+    await page.waitForTimeout(800);
+    await shot("rescued");
+    await press("1");
+    const paid = frame((f) => f.quests?.some((q) => q.id === id && q.done));
+    await press("Enter");
+    await paid;
+    await shot("receipt");
+    assert.deepEqual(errors, []);
+    console.log("PASS roll call");
+    return;
+  }
   if (resumeChapter) {
     await press("j");
     await shot("journal");

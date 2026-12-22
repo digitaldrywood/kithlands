@@ -101,6 +101,7 @@ type questDef struct {
 	Campaign                                                      bool
 	guardName                                                     string
 	WorkSite, WorkLine, Landmark, Investigate, Finding            string
+	Signals                                                       []memorySignal
 	Keepsake                                                      *memoryKeepsake
 	pickup                                                        *lootPile
 	huntingGround                                                 *fieldSite
@@ -1803,6 +1804,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		}
 		if base != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.hostStatus(q) != "ready" {
 			continue
+		}
+		if f.Marks["roll_call:"+q.ID] < len(q.Signals) {
+			return false
 		}
 		if token, _ := f.handoffReview(q); action != base+token {
 			f.Progress.Message = "Review quest supplies before turning in."
