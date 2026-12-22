@@ -6,6 +6,14 @@ const STEP := 1. / 60.
 var failures := 0
 
 
+class Saddle:
+	var center := Vector2(-200., 0.)
+
+	func height(at: Vector2) -> float:
+		var p := at - center
+		return .12 * p.x - .09 * p.y + .065 * (p.x * p.x - p.y * p.y)
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -42,6 +50,7 @@ func _run() -> void:
 		for slope in [Vector2.ZERO, Vector2(.17, -.13), Vector2(-.16, .19)]:
 			_sequence(actor, parts, slope)
 		if kind == "tollkeeper":
+			_curved_strike()
 			for rate in [12, 30, 60, 120]:
 				for sign_x in [-1., 1.]:
 					_turning_strike(rate, sign_x)
@@ -53,6 +62,39 @@ func _run() -> void:
 		actor.free()
 	print("Guardians attacking, recoiling and landing on 3 grades: ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _curved_strike() -> void:
+	var actor := KIT.new()
+	root.add_child(actor)
+	var bank := Saddle.new()
+	actor.ground = preload("res://field_footing.gd").new()
+	actor.ground.grades.append(bank)
+	actor.spawn({"kind": "wolf", "model": "tollkeeper", "id": "study", "x": bank.center.x, "z": 0.}, true)
+	actor.set_process(false)
+	actor.rotation = Vector3.ZERO
+	actor.facing_target = true
+	actor.aim = actor.position + Vector3(2., 0., -.7)
+	actor.gesture("hit")
+	actor.strike_at(actor.position + Vector3(.6, 0., -1.85))
+	var worst := 0.
+	var lowest := 0.
+	for tick in 120:
+		actor._process(STEP)
+		var gaps: Array[float] = []
+		for s in [-1., 1.]:
+			for i in 3:
+				var name := "Stilt" + str(i) + ("L" if s < 0. else "R")
+				var leg: Node3D = actor._creature._guardian._joints[name]
+				var toe := leg.to_global(Vector3((.692 - .036 * i) * s, -.518, .391 - .446 * i))
+				gaps.append(toe.y - bank.height(Vector2(toe.x, toe.z)))
+		gaps.sort()
+		lowest = minf(lowest, gaps[0])
+		worst = maxf(worst, gaps[2] if tick < 100 else gaps[5])
+	print("Curved ground stilt clearance ", lowest, " through ", worst)
+	if lowest < -.005 or worst > .005:
+		_fail("Toll Collector lost ground contact on curved terrain")
+	actor.free()
 
 
 func _turning_strike(hz: int, side: float) -> void:

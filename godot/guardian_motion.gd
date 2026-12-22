@@ -116,10 +116,10 @@ func advance(
 			else:
 				stem = "Stilt" + str(i)
 				rest = Vector3(s * (.692 - .036 * i), -.518, .391 - .446 * i)
-			_plant(_joints[stem + side], rest, offset, stride, lunge)
+			_plant(actor, _joints[stem + side], rest, offset, stride, lunge)
 
 
-func _plant(part: Node3D, rest: Vector3, offset: float, stride: float, croc: bool) -> void:
+func _plant(actor, part: Node3D, rest: Vector3, offset: float, stride: float, croc: bool) -> void:
 	var t := fposmod(_time + offset, 1.)
 	var swing := clampf((t - STANCE) / (1. - STANCE), 0., 1.)
 	var tripod := 0 if offset == 0. else 1
@@ -135,7 +135,12 @@ func _plant(part: Node3D, rest: Vector3, offset: float, stride: float, croc: boo
 	if croc:
 		# A splayed foot rolls over its outer toe during the lunge.
 		target.y += maxf(0., _offset.z) * (.277 if rest.z > 0. else .232)
-	target.y += lift - (.006 if croc else .024)
+	target.y -= .006 if croc else .024
+	if not croc and actor.ground:
+		var toe: Vector3 = actor.rig.transform * (actor.body.position + target)
+		var clearance: float = actor.shoe(actor.transform * toe) - toe.y
+		target += actor.rig.basis.inverse() * Vector3.UP * clearance
+	target.y += lift
 	var reach: Vector3 = part.get_parent_node_3d().basis.inverse() * target - part.position
 	part.quaternion = Quaternion(rest.normalized(), reach.normalized())
 	var length := clampf(reach.length() / rest.length(), .81, 1.23)
