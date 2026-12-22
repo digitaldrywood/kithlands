@@ -36,6 +36,9 @@ func _run() -> void:
 	for model in ACTOR.NATIVE_FAUNA:
 		_stride(model)
 		for rate in [30, 60, 120]:
+			for side in [-1., 1.]:
+				for size in ["hatchling", "hunter", "guardian"]:
+					_pivot(model, size, rate, side)
 			for at in [.04, .54, .77]:
 				for size in ["hatchling", "hunter", "guardian"]:
 					_brake(model, size, rate, at)
@@ -423,6 +426,56 @@ func _stride(model: String) -> void:
 				push_error("Revived mid-stride " + model + " " + variant)
 				failed = true
 		a.free()
+
+
+func _pivot(model: String, variant: String, rate: int, side: float) -> void:
+	var a := _predator(model, variant)
+	var driver = a._creature._native
+	var dt := 1. / rate
+	a.motion = 0.
+	a._creature.advance(a, Vector3.ZERO, dt, 0., 0.)
+	var anchors := PackedVector3Array()
+	var rest := PackedVector3Array()
+	var lifted := PackedByteArray()
+	lifted.resize(driver.limbs.size())
+	for limb in driver.limbs:
+		anchors.append(_toe(limb))
+		rest.append(a.to_local(_toe(limb)))
+	var drift := 0.
+	var settling := 0.
+	for tick in range(rate * 6):
+		var angle := .35 * dt * side if tick < rate * 3 else 0.
+		if tick >= rate * 3 and tick < rate * 5:
+			angle = -.72 * dt * side
+		var planted := 0
+		a.rotation.y += angle
+		a.phase += dt
+		a._creature.advance(a, Vector3.ZERO, dt, 0., 0., false, angle)
+		_check_feet(a)
+		for i in driver.limbs.size():
+			var toe := _toe(driver.limbs[i])
+			var height := (toe.y - rest[i].y) / a._rest_scale.y
+			if height > .025:
+				lifted[i] = 1
+			if height <= .001:
+				planted += 1
+			if height > .001:
+				anchors[i] = Vector3.INF
+			elif not anchors[i].is_finite():
+				anchors[i] = toe
+			else:
+				drift = maxf(drift, anchors[i].distance_to(toe))
+			if tick == rate * 6 - 1:
+				settling = maxf(settling, a.to_local(toe).distance_to(rest[i]))
+		if planted * 2 < driver.limbs.size():
+			push_error(model + " lost support during turn")
+			failed = true
+	var report := "%s %s %d Hz %+.0f pivot drift %.6f settle %.6f" % [model, variant, rate, side, drift, settling]
+	print(report)
+	if drift > .002 or settling > .002 or lifted.has(0):
+		push_error(report)
+		failed = true
+	a.free()
 
 
 func _brake(model: String, variant: String, rate: int, at: float) -> void:

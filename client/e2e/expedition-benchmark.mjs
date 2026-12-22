@@ -17,7 +17,9 @@ const bridgeJump =
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
 const localLunge = process.env.FIELD_LOCAL_LUNGE === "1";
 const braking = process.env.FIELD_PREDATOR_STOP === "1";
-const standingLunge = braking || process.env.FIELD_STANDING_LUNGE === "1";
+const slowPivot = process.env.FIELD_PREDATOR_PIVOT === "1";
+const standingLunge =
+  slowPivot || braking || process.env.FIELD_STANDING_LUNGE === "1";
 const guardianLunge =
   standingLunge || localLunge || process.env.FIELD_GUARDIAN_LUNGE === "1";
 const guardianTurn = guardianLunge || process.env.FIELD_GUARDIAN_TURN === "1";
@@ -634,6 +636,7 @@ async function capture(dir) {
         (guardianStride ? "&guardian_stride=1" : "") +
         (guardianTurn ? "&guardian_turn=1" : "") +
         (guardianLunge ? "&guardian_lunge=1" : "") +
+        (slowPivot ? "&predator_pivot=1" : "") +
         (braking ? "&predator_stop=1" : "") +
         (standingLunge ? "&standing_lunge=1" : "") +
         (localLunge && !standingLunge ? "&local_lunge=1" : "") +

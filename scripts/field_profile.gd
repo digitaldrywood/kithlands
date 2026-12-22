@@ -181,6 +181,7 @@ func _tour() -> void:
 	var turning_guardian := false
 	var lunging_guardian := false
 	var local_lunge := false
+	var slow_pivot := false
 	var braking := false
 	var standing_lunge := false
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
@@ -248,8 +249,9 @@ func _tour() -> void:
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
 		guardian_stride = "guardian_stride=1" in flags and exhibit == "pack"
+		slow_pivot = "predator_pivot=1" in flags
 		braking = "predator_stop=1" in flags
-		standing_lunge = braking or "standing_lunge=1" in flags
+		standing_lunge = slow_pivot or braking or "standing_lunge=1" in flags
 		local_lunge = standing_lunge or "local_lunge=1" in flags
 		lunging_guardian = local_lunge or "guardian_lunge=1" in flags
 		turning_guardian = lunging_guardian or "guardian_turn=1" in flags
@@ -416,7 +418,7 @@ func _tour() -> void:
 				if local_lunge:
 					var local := _wildlife(snapshot)
 					local.reparent(visitor)
-					await _guardian_stride(place, visitor, not standing_lunge, true, -1, braking)
+					await _guardian_stride(place, visitor, not standing_lunge, true, -1, braking, slow_pivot)
 					if not standing_lunge:
 						await _guardian_stride(place, visitor, true, true, 0)
 				else:
@@ -1485,7 +1487,7 @@ func _wildlife(snapshot: Dictionary, footing := false) -> Node3D:
 	return visitor
 
 
-func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool, model := -1, braking := false) -> void:
+func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool, model := -1, braking := false, slow_pivot := false) -> void:
 	var actor = group.get_child(model)
 	actor.show()
 	for other in group.get_children():
@@ -1506,7 +1508,9 @@ func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool
 		side = -4.7
 	camera.position = center + actor.basis * Vector3(side, 2.6 if actor.kind == "boss" else .78, 1.18)
 	camera.look_at(center)
-	if braking:
+	if slow_pivot:
+		actor.motion = 0.
+	elif braking:
 		actor.motion = 1.
 		actor._creature.advance(actor, Vector3.BACK * actor._creature._native.span * .04, .004, 0., 0.)
 	elif turning:
@@ -1521,7 +1525,11 @@ func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool
 		actor.motion = 0.
 		actor.gesture("hit")
 	for tick in range(0 if turning or lunging else -300, 100):
-		if braking:
+		if slow_pivot:
+			actor.phase += .015
+			actor.rotation.y += .35 * .015
+			actor._creature.advance(actor, Vector3.ZERO, .015, 0., 0., false, .35 * .015)
+		elif braking:
 			actor.phase += .004
 			actor.motion = exp(-11. * (tick + 1) * .004)
 			actor._creature.advance(actor, Vector3.ZERO, .004, 0., 0.)

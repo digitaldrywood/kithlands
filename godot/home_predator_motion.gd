@@ -10,6 +10,7 @@ var curvature := 0.
 var pivot := 0.
 var stopped := .4
 var stride_weight := 0.
+var pivoting := false
 var limbs: Array[Limb] = []
 var _feet := PackedVector4Array()
 
@@ -26,6 +27,11 @@ class Limb:
 	var offset: float
 	var length: float
 	var reach: float
+	var yaw := 0.
+	var swing_time := 0.
+	var duration := .2
+	var lift_height := 0.
+	var stepped := false
 
 	func _init(body: Node3D, leg: Node3D, ankle: Node3D, side: float, i: int, shell: bool) -> void:
 		upper = leg
@@ -45,14 +51,37 @@ class Limb:
 		length = knee.length()
 		reach = length + end.length() - .002
 
-	func place(frame: Transform3D, cycle: float, span: float, motion: float, bearing: Vector3, curvature: float, halt: float) -> void:
+	func reset_pivot() -> void:
+		yaw = 0.
+		swing_time = 0.
+		lift_height = 0.
+		stepped = false
+
+	func turn_foot(turn: float, dt: float, halt: float, can_step: bool) -> void:
+		yaw -= turn
+		var threshold := .14 if stepped or offset > 0. else .056
+		if swing_time <= 0. and can_step and (absf(yaw) >= threshold or (halt > 0. and absf(yaw) > .0001)):
+			duration = clampf(.075 * dt / maxf(absf(turn), .00001), .08, .2)
+			swing_time = duration
+			stepped = true
+		if swing_time <= 0.:
+			return
+		var before := smoothstep(0., duration, swing_time)
+		swing_time = 0. if swing_time <= dt + .00001 else swing_time - dt
+		var target := clampf(turn / maxf(dt, .001) * .15, -.06, .06)
+		yaw = lerpf(target, yaw, smoothstep(0., duration, swing_time) / maxf(before, .000001))
+		lift_height = .067 * sin(PI * swing_time / duration)
+
+	func place(frame: Transform3D, cycle: float, span: float, motion: float, bearing: Vector3, curvature: float, halt: float, turning: bool) -> void:
 		var t := fposmod(cycle + offset, 1.)
 		var air := smoothstep(.56, 1., t)
 		var sweep := (.28 - t + air) * span
 		var lift := sin(PI * clampf((t - .56) / .44, 0., 1.))
 		var point := foot.rotated(Vector3.UP, sweep * motion * curvature)
 		point += bearing * sweep * motion + Vector3.UP * lift * .093 * motion
-		if halt >= .32:
+		if turning:
+			point = foot.rotated(Vector3.UP, yaw) + Vector3.UP * lift_height
+		elif halt >= .32:
 			point = foot
 			lift = 0.
 		elif halt > 0.:
@@ -79,7 +108,8 @@ class Limb:
 		upper.quaternion = frame.basis.get_rotation_quaternion().inverse() * hip
 		lower.quaternion = hip.inverse() * shin
 		if pad:
-			pad.quaternion = shin.inverse() * Quaternion(Vector3.RIGHT, lift * motion * -.19)
+			var pitch := lift_height * -2. if turning else lift * motion * -.19
+			pad.quaternion = shin.inverse() * Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, pitch)
 
 
 func bind(body: Node3D) -> void:
@@ -103,6 +133,13 @@ func reset() -> void:
 	bearing = Vector3.BACK
 	stopped = .4
 	stride_weight = 0.
+	pivoting = false
+	for limb in limbs:
+		limb.reset_pivot()
+
+
+func _adjusting(leg: Limb) -> bool:
+	return leg.swing_time > 0. or absf(leg.yaw) > .0001
 
 
 func travel(displacement: Vector3, turn: float, dt: float) -> void:
@@ -115,6 +152,23 @@ func travel(displacement: Vector3, turn: float, dt: float) -> void:
 		curvature = lerpf(curvature, turn / distance, response)
 	else:
 		stopped = minf(.4, stopped + dt)
+	var slow_turn := displacement.length_squared() < .00000001 and absf(turn) <= dt * 1.2
+	if slow_turn and absf(turn) > .00001:
+		pivoting = true
+	elif pivoting and (not slow_turn or (stopped >= .4 and not limbs.any(_adjusting))):
+		pivoting = false
+		for limb in limbs:
+			limb.reset_pivot()
+	if pivoting:
+		var active := -1.
+		for limb in limbs:
+			if limb.swing_time > 0.:
+				active = limb.offset
+				break
+		for limb in limbs:
+			limb.turn_foot(turn, dt, stopped, active < 0. or active == limb.offset)
+			if limb.swing_time > 0.:
+				active = limb.offset
 	step = fposmod(step + TAU * distance / span, TAU)
 
 
@@ -142,7 +196,7 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	if stopped == 0.:
 		stride_weight = motion
 	for limb in limbs:
-		limb.place(base_pose, step / TAU, span, stride_weight, bearing, curvature, stopped)
+		limb.place(base_pose, step / TAU, span, stride_weight, bearing, curvature, stopped, pivoting)
 	var bite := hit
 	opening = maxf(opening, cast_pose.x)
 	hit = maxf(hit, cast_pose.y)
