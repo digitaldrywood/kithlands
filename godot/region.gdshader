@@ -118,6 +118,15 @@ void vertex(){
 		VERTEX.xz*=1.26;
 		VERTEX.y=.965+.16*(VERTEX.y-.416)+.047*pulse;
 		NORMAL=normalize(vec3(NORMAL.x,NORMAL.y/.16,NORMAL.z));
+	} else if(caldera && COLOR.r>.98){
+		float sector=round(atan(VERTEX.z,VERTEX.x)*7./TAU);
+		float seed=dot(MODEL_MATRIX[3].xz,vec2(.06711,.00583));
+		float exposure=fract(52.982*fract(seed+.373*sector));
+		float height=mix(.24,1.,exposure);
+		float spread=mix(.87,.96,exposure);
+		VERTEX.xz*=spread;
+		VERTEX.y=(VERTEX.y+.223)*height-.223;
+		NORMAL=normalize(vec3(NORMAL.x,NORMAL.y*spread/height,NORMAL.z));
 	}
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
@@ -920,6 +929,10 @@ void fragment(){
 			ALBEDO+=vec3(.074,.072,.081)*exposed*ash;
 			vec3 skylight=OUTPUT_IS_SRGB ? vec3(.085,.099,.13) : vec3(.008,.011,.018);
 			EMISSION+=skylight*exposed*aperture*(.39+.75*detail+.36*ash);
+			float rise=position.y+.244;
+			float crust=1.-smoothstep(.025,.19,rise+.115*(detail-.5)+.068*(stain-.5));
+			ALBEDO*=1.-.46*crust;
+			EMISSION+=vec3(.51,.075,.009)*crust*surface.x*(.21+.79*detail);
 		}
 		if(lava_bounce){
 			vec2 flow=lava_flow(position.xz,TIME);
