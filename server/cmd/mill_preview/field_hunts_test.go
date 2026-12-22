@@ -79,6 +79,44 @@ func TestHuntFromBoss(t *testing.T) {
 	}
 }
 
+func TestNamedHuntWatchCredit(t *testing.T) {
+	catalogue := fresh(t)
+	checked := 0
+	for _, region := range catalogue.wild.Regions {
+		for _, patrol := range region.Hunt.Patrols {
+			if catalogue.economy.Hunts.bySite[patrol] == nil {
+				continue
+			}
+			checked++
+			t.Run(patrol, func(t *testing.T) {
+				f := marchingTrio(t)
+				host := f.place(region.Hunt.Host)
+				f.warp(host.point)
+				f.wildSite(host)
+				f.reply("reply:accept:" + host.ID)
+				f.Trades["Alchemy"] = 5
+				f.warp(f.place("distillery").point)
+				f.give("bell_ash", 1)
+				f.give("sage", 1)
+				f.commerce("make:call_" + patrol)
+				if f.Hunting[patrol] == 0 || f.huntStatus(region.Hunt) != "active" {
+					t.Fatal("missing call or patrol assignment")
+				}
+				e := f.foe(patrol)
+				f.warp(e.point)
+				f.hit(e, tank, e.HP, "link")
+				f.takeLoot(e.LootID + ":all")
+				if f.Marks["sweep:"+patrol] != 1 || f.Marks["hunt:"+host.ID] != 1 || f.done(host.ID) {
+					t.Fatal("a named kill and trophy pickup must satisfy exactly one patrol slot")
+				}
+			})
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no shared patrols")
+	}
+}
+
 func TestHuntCatalogue(t *testing.T) {
 	f := marchingTrio(t)
 	f.AutoLoot = true
