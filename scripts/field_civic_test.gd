@@ -1625,6 +1625,34 @@ func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
 	check(group.lift > 0. if departing else group.lift == -1., "Incomplete swift " + action)
 
 
+func _escape_path(group: Dictionary, hz: int) -> void:
+	var wildlife := residents._wildlife
+	var dt := 1. / hz
+	var center: Vector3 = group.root.position
+	var far := center + Vector3.RIGHT * 5.
+	var bird: Node3D = group.animals[0].body
+	group.lift = 0.
+	wildlife.follow(far, 0., {}, 0.)
+	var before := bird.position
+	var error := 0.
+	var peak := 0.
+	var height := 0.
+	for tick in range(1, 3 * hz + 1):
+		var facing := bird.basis.z
+		var last := bird.position
+		var pitch := bird.rotation.x
+		var near := tick <= hz or (tick > hz + hz / 4. and tick <= hz * 1.5)
+		wildlife.follow(center if near else far, tick * dt, {}, dt)
+		height = maxf(height, group.lift)
+		if tick > 1:
+			error = maxf(error, facing.angle_to(bird.position - before))
+		peak = maxf(peak, absf(bird.rotation.x - pitch))
+		before = last
+	print("%s escape %d Hz heading error %.2f degrees" % [group.origin, hz, rad_to_deg(error)])
+	check(height > .95 and group.lift < .005, "Incomplete escape and return")
+	check(error < .10 + 5. * dt and peak < 31. * dt, "Body does not follow escape arc")
+
+
 func _flight(id: String) -> void:
 	var wildlife := residents._wildlife
 	wildlife.populate(id, Vector2.ZERO)
@@ -1713,6 +1741,9 @@ func _flight(id: String) -> void:
 		check(first.global_position.y > 1., id + " did not flee")
 		wildlife.follow(Vector3(40., 0., 0.), 1.)
 		check(not group.root.visible, id + " distant insects still rendering")
+	if group.bird or group.fish:
+		for hz in [30, 60, 120]:
+			_escape_path(group, hz)
 	group.lift = 1.
 	wildlife.follow(group.root.position, 2.)
 	var natural := first.global_position

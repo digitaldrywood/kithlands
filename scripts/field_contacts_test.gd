@@ -74,6 +74,52 @@ func _check_hare(hz: int, startled: bool, resting := false) -> void:
 	den.free()
 
 
+func _check_crab(hz: int, grade := 0.) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("fenn", Vector2.ZERO, "Crab")
+	if grade != 0.:
+		den.elevation = func(p: Vector3) -> float: return grade * p.z
+	var a: Dictionary = den.trails.back()
+	a.pace = 1.
+	a.wait = 0.
+	var toes := {}
+	for key in ["CrabL0", "CrabL1", "CrabR0", "CrabR1"]:
+		var leg: MeshInstance3D = a.body.get_node(key)
+		var tips := [Vector3.UP, Vector3.UP]
+		for vertex in leg.mesh.get_faces():
+			var index := int(vertex.z > 0.)
+			if vertex.y < tips[index].y:
+				tips[index] = vertex
+		toes[leg] = tips
+	var drift := 0.
+	var planted := {}
+	var dt := 1. / hz
+	for direction in [1., -1.]:
+		a.goal = direction
+		var lifted := {}
+		var held := {}
+		for tick in range(hz >> 1):
+			den._advance(Vector3(5., 0., 0.), tick * dt, {}, dt)
+			for leg: MeshInstance3D in toes:
+				for tip: Vector3 in toes[leg]:
+					var toe := leg.to_global(tip)
+					var rise: float = a.root.to_local(toe).y - a.body.position.y - leg.position.y - tip.y
+					if rise > .00001:
+						planted.erase(tip)
+						if rise > .035:
+							lifted[tip] = true
+					elif planted.has(tip):
+						drift = maxf(drift, toe.distance_to(planted[tip]))
+						held[tip] = true
+					else:
+						planted[tip] = toe
+		if lifted.size() != 8 or held.size() != 8 or drift > .002:
+			failed = true
+	print("Crab ", hz, " Hz, grade ", grade, ", reversal drift ", drift)
+	den.free()
+
+
 func _check_newt(hz: int, turning: bool, grade := 0.) -> void:
 	var den := TRAIL.new()
 	root.add_child(den)
@@ -149,6 +195,9 @@ func _run() -> void:
 		quit(int(failed))
 		return
 	for hz in [30, 60, 120]:
+		_check_crab(hz)
+		_check_crab(hz, .18)
+		_check_crab(hz, -.18)
 		_check_newt(hz, false)
 		_check_newt(hz, true)
 		_check_newt(hz, false, .18)

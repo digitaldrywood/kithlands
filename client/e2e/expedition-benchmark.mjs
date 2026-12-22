@@ -44,7 +44,14 @@ const shoal = process.env.FIELD_SHOAL === "1";
 const roost = process.env.FIELD_ROOST === "1";
 const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
 const forage = process.env.FIELD_FORAGE === "1";
-const stagedFrames = crossSlope || forage ? 9 : roost ? 22 : 0;
+const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
+const stagedFrames = escapePath
+  ? 27
+  : crossSlope || forage
+    ? 9
+    : roost
+      ? 22
+      : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
 const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
@@ -795,7 +802,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -877,6 +884,7 @@ async function capture(dir) {
         (schoolShadows ? "&school_shadows=1" : "") +
         (shoal ? "&shoal=1" : "") +
         (roost ? "&roost=1" : "") +
+        (escapePath ? "&escape_path=1" : "") +
         (forage ? "&forage=1" : "") +
         (crossSlope ? "&cross_slope=1" : "") +
         (flight ? "&flight=1" : "") +
@@ -926,6 +934,36 @@ async function capture(dir) {
       checkClimate(views, fronts);
     } else if (farPlanes) {
       checkFarPlanes(views);
+    } else if (escapePath) {
+      for (const place of ["alden", "fenn"]) {
+        const get = (tick) =>
+          views.get(place + "-escape" + String(tick).padStart(3, "0"));
+        for (const tick of [0, 10, 20, 40, 60, 70, 80, 100, 120])
+          if (get(tick)?.tick !== tick)
+            errors.push("Missing escape frame " + place + tick);
+        if (
+          !(
+            get(60)?.lift > 0.95 &&
+            get(120)?.lift < 0.02 &&
+            get(10)?.pitch < 0 &&
+            get(70)?.pitch > 0
+          )
+        )
+          errors.push("Incomplete escape " + place);
+      }
+      for (let tick = 0; tick <= 48; tick += 6) {
+        if (
+          views.get("fenn-crab" + String(tick).padStart(3, "0"))?.tick !== tick
+        )
+          errors.push("Missing crab frame " + tick);
+      }
+      if (
+        !(
+          views.get("fenn-crab018")?.u > views.get("fenn-crab000")?.u &&
+          views.get("fenn-crab048")?.u < views.get("fenn-crab024")?.u
+        )
+      )
+        errors.push("Missing crab reversal");
     } else if (forage) {
       let previous = null;
       for (let i = 0; i < stagedFrames; ++i) {

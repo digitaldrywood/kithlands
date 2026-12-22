@@ -3,6 +3,7 @@ extends Node3D
 ## forage and scatter when the leader gets close. They never block a route.
 const KIT := preload("res://assets/hedgerow.glb")
 const SHADOW := preload("res://contact.gdshader")
+const CRAB_STRIDE := .22
 const FOX_STRIDE := .81
 const NEWT_STRIDE := .25
 const SIDES := ["L", "R"]
@@ -112,7 +113,7 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 		var old: float = animal.u
 		# Take short adjustment steps before sprinting back along the verge.
 		# Prevent backwards skating while reversing an escape route.
-		var yaw := .42 * sin(t * .47)
+		var yaw := 0.
 		if animal.species != "Crab":
 			yaw = atan2(animal.span, 1.13 * cos(old * PI)) + (PI if animal.goal < 0. else 0.)
 		var facing: float = animal.get("yaw", yaw)
@@ -136,19 +137,19 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 		if elevation.is_valid():
 			root.position.y += elevation.call(root.position)
 		# A complete step covers a fixed path distance, even at a sprint.
-		var stride_length: float = {"Crab": .41, "Fox": FOX_STRIDE, "Newt": NEWT_STRIDE}[
+		var stride_length: float = {"Crab": CRAB_STRIDE, "Fox": FOX_STRIDE, "Newt": NEWT_STRIDE}[
 			animal.species
 		]
 		var path := Vector3((u - old) * animal.span, 0., .36 * (sin(u * PI) - sin(old * PI)))
 		if moving and elevation.is_valid():
 			path.y = root.position.y - animal.home.y - elevation.call(root.position - path)
-		var stride := path.length()
+		var stride := path.x if animal.species == "Crab" else path.length()
 		if animal.species == "Fox":
 			stride = maxf(stride, pivot * .22)
 		elif animal.species == "Newt":
 			stride += pivot * .29
 		animal.gait = fposmod(animal.gait + stride * TAU / stride_length, TAU)
-		_pose(animal, t, stride > .00001, dt)
+		_pose(animal, t, absf(stride) > .00001, dt)
 		if animal.body.has_node("FieldMark"):
 			_markings.display(animal, t, report.get("present", false))
 
@@ -217,7 +218,6 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 	var pace := move_toward(float(a.pace), 1. if moving else 0., dt * 8.)
 	a.pace = pace
 	var stride := sin(a.gait) * pace
-	var recovery := cos(a.gait) * pace
 	var twitch := sin(t * 2.1)
 	match a.species:
 		"Fox":
@@ -269,10 +269,9 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 			for side in SIDES:
 				var sign_x := 1. if side == "L" else -1.
 				for i in 2:
-					var lift := maxf(0., sign_x * stride * (1. if i else -1.))
-					var leg: Node3D = body.get_node("Crab" + side + str(i))
-					leg.rotation.z = -sign_x * lift * .27
-					leg.rotation.y = .24 * recovery * (1. if i else -1.)
+					var diagonal: bool = (i == 0) == (side == "L")
+					var phase := fposmod(a.gait / TAU + (.5 if diagonal else 0.), 1.)
+					_crab_step(a, body.get_node("Crab" + side + str(i)), phase, pace)
 				body.get_node("Pinch" + side).rotation.x = -.33 - .26 * sin(t * 2.4 + sign_x)
 		"Newt":
 			body.rotation.y = .075 * stride
@@ -282,6 +281,22 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 				var phase := fposmod(a.gait / TAU + (.5 if side == "L" else 0.), 1.)
 				_newt_step(a, "Fore" + side, phase, moving, dt)
 				_newt_step(a, "Rear" + side, fposmod(phase + .5, 1.), moving, dt)
+
+
+func _crab_step(a: Dictionary, leg: Node3D, phase: float, pace: float) -> void:
+	var swing := clampf(phase * 2. - 1., 0., 1.)
+	var reach := CRAB_STRIDE * pace * (.25 - phase + smoothstep(0., 1., swing))
+	var at: float = a.u + reach / a.span
+	var offset := Vector3(reach, .047 * sin(PI * swing) ** 2 * pace, .36 * (sin(at * PI) - sin(a.u * PI)))
+	if elevation.is_valid():
+		var contact: Vector3 = a.root.position + Vector3(offset.x, 0., offset.z)
+		contact.y += elevation.call(contact) - _center_height
+		offset = a.root.basis.transposed() * (contact - a.root.position) + Vector3.UP * offset.y
+	var shell: Basis = a.body.basis
+	var tip := .284 * signf(leg.position.x)
+	var step := Basis.IDENTITY
+	step.x += (offset + leg.position - shell * leg.position) / tip
+	leg.basis = shell.inverse() * step
 
 
 func _newt_step(a: Dictionary, joint: String, phase: float, moving: bool, dt: float) -> void:

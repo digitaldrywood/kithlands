@@ -283,6 +283,7 @@ func _tour() -> void:
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var roost := false
 	var forage := false
+	var escape_path := false
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
@@ -364,6 +365,7 @@ func _tour() -> void:
 		lens_pass = "lens_pass=1" in flags
 		roost = "roost=1" in flags
 		forage = "forage=1" in flags
+		escape_path = "escape_path=1" in flags
 		cross_slope = "cross_slope=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
@@ -473,7 +475,9 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if forage:
+	if escape_path:
+		route = ["fenn", "alden"]
+	elif forage:
 		route = ["kest"]
 	elif cross_slope:
 		route = ["brin"]
@@ -508,7 +512,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if forage:
+		if escape_path:
+			await _escape_study(place)
+		elif forage:
 			await _forage_study()
 		elif cross_slope:
 			await _trader_study(snapshot, landmark)
@@ -916,6 +922,56 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 				nearest = distance
 				center = p
 	return center if nearest <= 2. else Vector3.INF
+
+
+func _escape_study(place: String) -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var camera: Camera3D = game.camera
+	var wildlife = game.region.residents._wildlife
+	for group in wildlife._flocks:
+		if group.origin != place:
+			continue
+		var subject: Node3D = group.animals[0].body
+		var center: Vector3 = group.root.global_position
+		group.lift = 0.
+		group.rise_speed = 0.
+		camera.fov = 20.
+		for tick in 121:
+			camera.global_position = center + Vector3.UP * 12.
+			var visitor := center if tick > 0 and tick <= 60 else center + Vector3.RIGHT * 5.
+			wildlife.follow(visitor, tick / 60. - group.seed, {}, 1. / 60.)
+			if tick not in [0, 10, 20, 40, 60, 70, 80, 100, 120]:
+				continue
+			camera.global_position = subject.global_position + Vector3(.2, .28, 1.5)
+			_focus_study(subject.global_position)
+			await RenderingServer.frame_post_draw
+			var key := "%s-escape%03d" % [place, tick]
+			_capture_motion(key, {"tick": tick, "lift": group.lift, "pitch": subject.rotation.x})
+			await _wait_for_capture(key)
+		break
+	if place != "fenn":
+		return
+	var den = game.region.residents._critters
+	for animal: Dictionary in den.trails:
+		if animal.id != place or animal.species != "Crab":
+			continue
+		animal.merge({"u": -.25, "goal": 1., "wait": 0., "alert": 0., "gait": 0., "pace": 0.}, true)
+		animal.erase("yaw")
+		for tick in 49:
+			var visitor: Vector3 = animal.root.position + Vector3.RIGHT * (4. if tick < 24 else 1.)
+			den._advance(visitor, tick / 60. - animal.seed, {}, 1. / 60.)
+			if tick % 6 != 0:
+				continue
+			var target: Vector3 = animal.root.global_position + Vector3.UP * .08
+			camera.global_position = target + Vector3(.18, .51, 1.55)
+			_focus_study(target)
+			await RenderingServer.frame_post_draw
+			var key := "fenn-crab%03d" % tick
+			_capture_motion(key, {"tick": tick, "u": animal.u, "gait": animal.gait})
+			await _wait_for_capture(key)
+		break
 
 
 func _forage_study() -> void:

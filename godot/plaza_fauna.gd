@@ -62,6 +62,7 @@ func populate(id: String, center: Vector2, tint: Color = Color.WHITE) -> void:
 			"root": group,
 			"animals": wings,
 			"lift": 0.,
+			"rise_speed": 0.,
 			"fish": fish,
 			"bird": swift,
 			"seed": fmod(absf(center.x * .94 + center.y), TAU)
@@ -105,6 +106,16 @@ func follow(
 			-1. if roost and not spooked else 1. if spooked else 0.,
 			delta * 1.4
 		)
+		if (flock.bird or flock.fish) and flock.lift >= 0. and (spooked or flock.lift > .0001):
+			var target := 1. if spooked else 0.
+			var offset: float = flock.lift - target
+			var damping := 6.5
+			var slope: float = flock.rise_speed + damping * offset
+			var decay := exp(-damping * delta)
+			lift = target + (offset + slope * delta) * decay
+			flock.rise_speed = (flock.rise_speed - damping * slope * delta) * decay
+		else:
+			flock.rise_speed = 0.
 		flock.lift = lift
 		for i: int in flock.animals.size():
 			var animal: Dictionary = flock.animals[i]
@@ -194,14 +205,14 @@ func follow(
 				lateral = rx * rz * rate * rate / length
 				if flock.bird:
 					var climb := .31 * 2.4 * cos(bob) - .16 * 1.5 * sin(t * 1.5)
-					body.rotation.x = -atan2(climb, speed)
+					body.rotation.x = -atan2(climb + .92 * flock.rise_speed, speed)
 			if flock.local:
 				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift), lateral)
 			elif flock.fish:
 				var climb := .19 * 1.68 * cos(bob) - .13 * 1.5 * sin(t * 1.5)
 				var beat := t * 9.4 + .84 * sin(.97 * t) + .36 * sin(2. * phase)
 				var drive := smoothstep(.65, 2.1, speed)
-				body.rotation.x = -atan2(climb, speed)
+				body.rotation.x = -atan2(climb + .92 * flock.rise_speed, speed)
 				body.rotation.z = -atan(lateral / 6.)
 				body.rotation.y += .072 * sin(beat)
 				animal.limbs[0].rotation.y = (.42 + .24 * drive) * sin(beat - .92)
