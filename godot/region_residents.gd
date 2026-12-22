@@ -1264,22 +1264,27 @@ func _round(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: A
 	var guide: Dictionary = report.instructor
 	var at := Vector3(guide.x, rig.position.y, guide.z)
 	var distance := at.distance_squared_to(player)
-	rig.visible = distance < 450.
-	if not rig.visible:
+	if distance >= 450.:
+		rig.hide()
 		return
+	if not rig.visible:
+		entry.erase("round_center")
+		entry.erase("round_offset")
+		entry.erase("round_direction")
 	var tag: Label3D = entry.nameplate
 	tag.visible = guide.active or (distance < (32. if guide.can else 14.) and guide.result == 0)
 	if tag.visible:
 		tag.text = str(guide.name).get_slice(" ", 0) + "  ·  Train" if guide.can else guide.name
 		captions.append(tag)
 	_pursue(entry, guide, at + _passing_offset(entry, at, visitors, dt), player, t, dt, false)
+	rig.show()
 
 
 func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3, t: float, dt: float, escorting: bool) -> void:
 	var rig: Node3D = entry.rig
 	var change := at - rig.position
 	var velocity: Vector3 = entry.get("velocity", Vector3.ZERO)
-	var relocated := change.length_squared() >= 9.
+	var relocated := (not escorting and not rig.visible) or change.length_squared() >= 9.
 	if escorting:
 		var reported_position := Vector2(at.x, at.z)
 		var age := minf(1., float(entry.get("report_age", 0.)) + dt)
@@ -1309,7 +1314,10 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	velocity = (velocity - drive * (response * dt)) * decay
 	var facing := rig.rotation.y
 	var swimmer: bool = entry.body.has_node("Tail")
-	if escorting and swimmer:
+	if not escorting:
+		step = step.limit_length(3. * dt)
+		velocity = velocity.limit_length(3.)
+	elif swimmer:
 		var max_glide := 5.8
 		step = step.limit_length(max_glide * dt)
 		velocity = velocity.limit_length(max_glide)

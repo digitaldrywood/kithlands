@@ -993,6 +993,30 @@ func _instructor_route(id: String, hz: int) -> void:
 	print(label)
 	check(speed < 3. and lag < .5 and spin < 4. and gap < .009 and slip < .14, label)
 	check(absf(rig.position.x - 4.5) < .001 and absf(rig.rotation.y) < .02, label + " missed stop")
+	var distant := Vector3(60., 0., 0.)
+	var nearby := Vector3(8., 0., 2.)
+	guide.x = 7.3
+	residents._round(entry, distant, 6., dt)
+	check(not rig.visible, label + " still visible at distance")
+	residents._round(entry, nearby, 7., dt)
+	residents._ground(entry, nearby)
+	var miss := absf(guide.x - rig.position.x)
+	if id != "fenn":
+		for side in ["l", "r"]:
+			var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
+			var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
+			check(maxf(absf(heel.z), absf(toe.z)) < .009, label + " floating foot after re-entry " + side)
+	var peak := 0.
+	for frame in hz:
+		var before := rig.position
+		guide.x = 7.3 + floorf((frame + 1) * 10. / hz) * .225
+		residents._round(entry, nearby, 7. + (frame + 1) * dt, dt)
+		residents._ground(entry, nearby)
+		residents.captions.clear()
+		peak = maxf(peak, absf(rig.position.x - before.x) * hz)
+	var resume := "%s re-entry %d Hz miss %.3f m peak %.2f m/s" % [id, hz, miss, peak]
+	print(resume)
+	check(rig.visible and miss < .001 and peak < 3. and peak > 2., resume)
 	residents.elevation = Callable()
 	residents.report = {}
 
