@@ -352,6 +352,8 @@ async function run() {
       return;
     }
     assert(!initial.lights);
+    const orchard = (state) => state.quests.find((q) => q.id === "orchard");
+    assert.equal(orchard(initial).progress, "0 / 3");
     const guide = process.argv.includes("--court-guide");
     if (guide) {
       await page.waitForTimeout(1500);
@@ -368,7 +370,15 @@ async function run() {
     assert(bit >= 0 && active.lights & (1 << bit));
     assert.equal(active.party[0].x, initial.party[0].x);
     assert.equal(active.party[0].z, initial.party[0].z);
+    const count = active.lights.toString(2).replaceAll("0", "").length;
+    assert.equal(orchard(active).progress, `${count} / 3`);
     await shot("lit");
+    if (process.argv.includes("--tree-journal")) {
+      await press("j");
+      await shot("tree-journal");
+      assert.deepEqual(errors, []);
+      return;
+    }
     if (guide) {
       await page.waitForTimeout(6900);
       await shot("result");

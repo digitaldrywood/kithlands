@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"math/bits"
 	"os"
 	"path/filepath"
 	"slices"
@@ -1511,6 +1512,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.Ready = false
 			frame.Quests = append(frame.Quests, row)
 			continue
+		}
+		if q.Event == "amber:opened" && !offer && !f.revisiting(q) {
+			row.Progress = fmt.Sprintf("%d / %d", bits.OnesCount(uint(f.lights())), len(f.court.Wings))
 		}
 		if (f.needsPreparation(q) || f.needsInvestigation(q)) && n == q.Goal {
 			row.Progress = "0 / 1"

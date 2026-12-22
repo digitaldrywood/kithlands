@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -324,6 +325,10 @@ func TestCourtJournalRoute(t *testing.T) {
 					task = q
 					break
 				}
+			}
+			lit := [...]int{0, 1, 1, 2, 1, 2, 2, 3}[f.lights()]
+			if want := fmt.Sprintf("%d / %d", lit, len(f.court.Wings)); task.Progress != want || task.Ready != (f.Marks["amber:opened"] > 0) {
+				t.Fatalf("lights %03b step %d: got %q ready %v, want %q with arch mark %d", initial, step, task.Progress, task.Ready, want, f.Marks["amber:opened"])
 			}
 			if task.Ready {
 				if task.Action != "use:amber_exit" || f.lights() != 7 {
