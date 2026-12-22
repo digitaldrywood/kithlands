@@ -1595,6 +1595,10 @@ for (const [hero, skill] of subjects) {
         if (process.argv.includes("--visit-giver")) {
           assert(trackGiver);
           await shot("giver-route");
+          await page.keyboard.press("m");
+          await shot("giver-map");
+          await page.keyboard.press("Escape");
+          await page.waitForTimeout(350);
           const host = first.world.sites.find(
             (s) => s.id === pinned.detour.host,
           );
@@ -1671,6 +1675,13 @@ for (const [hero, skill] of subjects) {
           assert.deepEqual(await position(), atHost);
           if (accepted.council) await page.keyboard.press("Escape");
           await shot("giver-objective");
+          await page.keyboard.press("m");
+          await shot("giver-search");
+          const search = await command("");
+          assert.deepEqual(search.detour, accepted.detour);
+          assert.equal(search.guidance, pin);
+          assert.deepEqual(await position(), atHost);
+          assert(!search.path?.length);
           assert.deepEqual(errors, []);
           console.log("PASS", hero, offered.council.name);
           continue;

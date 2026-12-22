@@ -3,13 +3,15 @@ extends RefCounted
 
 
 static func draw(chart, used: Array[Rect2]) -> void:
+	var focused_name := ""
 	for pin in chart.pins:
 		if pin.site.id == chart.compass.target_id:
 			var label: String = pin.site.name if chart.service else "Objective"
 			_place(chart, used, pin.at, label, chart.GOLD, true)
 	for pin in chart.pins:
 		if pin.site.id == chart.landmark_id:
-			_place(chart, used, pin.at, pin.site.name, chart.AQUA, true)
+			focused_name = pin.site.name
+			_place(chart, used, pin.at, focused_name, chart.AQUA, true)
 	# Reserve both named walks before fitting the decorative district text.
 	var areas: Array = chart.world.areas
 	for i in areas.size():
@@ -24,7 +26,7 @@ static func draw(chart, used: Array[Rect2]) -> void:
 		):
 			_trail(chart, used, stop)
 	for area in areas:
-		if area.get("story") != chart.story.id or area.name == chart.story.name:
+		if area.get("story") != chart.story.id or area.name == chart.story.name or area.name == focused_name:
 			continue
 		var id: String = area.id
 		if not (

@@ -211,20 +211,39 @@ func _check_puzzle() -> void:
 		a.expanded = expanded
 		check(a._on_layer(a.world.sites[0]), "Known puzzle station")
 		check(not a._on_layer(a.world.sites[1]), "Puzzle station hidden by fog")
+		check(PANEL._rows(a, false) == [a.world.sites[0]], "Only discovered stations in the list")
+		check(not a.puzzle_landmark(a.world.sites[1]), "No bearing for an unseen station")
 	a.fog.receive({"survey_rev":3, "surveyed":[[10,0], [20,0]]})
 	a.compass.inspect(a)
 	check(not a.compass.target_id and a.compass.bearing == Vector2.ZERO, "No solution bearing")
+	check(PANEL._rows(a, false) == a.world.sites, "Station list follows the map order")
 	for site in a.world.sites:
-		check(a._on_layer(site) and a._site_badge(site) == "quest", "Equal candidate markers")
+		check(a.puzzle_landmark(site) and a._site_badge(site) == "quest", "Equal candidate markers")
 		a.options.objective = false
 		check(a._site_badge(site) != "quest", "No candidate with tracking off")
+		check(PANEL._rows(a, false).is_empty() and not a.puzzle_landmark(site), "No station shortcut with tracking off")
 		a.options.objective = true
 		a.frame.hide_objective = true
 		check(a._site_badge(site) != "quest", "No candidate with journal hidden")
 		a.frame.hide_objective = false
 		a.tracked.id = "vara"
 		check(a._site_badge(site) != "quest", "Unpinned puzzle")
+		check(PANEL._rows(a, false).is_empty(), "Unpinned puzzle shortcuts hidden")
 		a.tracked.id = "detour_vara"
+	root.add_child(a)
+	a.expanded = true
+	a.window = Rect2(0, 0, 600, 440)
+	a.map = Rect2(0, 0, 440, 440)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(220, 200)
+	a.pins.append({"site": a.world.sites[1], "at": click.position})
+	a._gui_input(click)
+	check(a.landmark_id == ids[1] and a.expanded and a.waypoint == null, "Inspect a puzzle pin without walking")
+	check(a.tracked.id == "detour_vara" and not a.compass.target_id, "Manual focus preserves the quest")
+	a._gui_input(click)
+	check(a.landmark_id.is_empty(), "Tap a station again to clear the highlight")
 	a.options.free()
 	a.free()
 

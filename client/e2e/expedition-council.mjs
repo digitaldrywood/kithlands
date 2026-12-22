@@ -861,6 +861,43 @@ async function run() {
     )[hero];
     const stop = plan.stops[localStop];
     const here = await frame((f) => f.nearby?.some((o) => o.id === id));
+    if (process.argv.includes("--station-map")) {
+      assert.equal(here.guidance, "detour_" + hero);
+      assert(here.detour.stations.includes(id));
+      await press("m");
+      await shot("stations");
+      const point = portrait ? [230, 865] : [1020, 261];
+      const row = () =>
+        page.screenshot({
+          clip: {
+            x: point[0] - 72,
+            y: point[1] - 16,
+            width: 144,
+            height: 32,
+          },
+        });
+      const select = () =>
+        portrait ? page.touchscreen.tap(...point) : page.mouse.click(...point);
+      await select();
+      await shot("station-selected");
+      const focused = await row();
+      await select();
+      await shot("station-cleared");
+      assert(!(await row()).equals(focused), "Station row did not toggle");
+      await select();
+      await shot("station-restored");
+      assert((await row()).equals(focused), "Station selection did not return");
+      await press("Escape");
+      const back = await frame(() => true);
+      assert.equal(back.guidance, here.guidance);
+      assert.equal(back.party[0].x, here.party[0].x);
+      assert.equal(back.party[0].z, here.party[0].z);
+      assert(!back.path?.length);
+      assert.deepEqual(back.detour, here.detour);
+      assert.deepEqual(errors, []);
+      console.log("PASS", hero, stop.name);
+      return;
+    }
     if (plan.mode === "links") {
       const changed = plan.links[localStop - 1];
       const preview = (state, label) => {

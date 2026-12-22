@@ -472,7 +472,7 @@ func _gui_input(event: InputEvent) -> void:
 				track_supply.emit("guide:track:" + selected.id)
 				mouse = p
 				queue_redraw()
-			elif selected and selected.id != compass.target_id and homeland_service(selected):
+			elif selected and selected.id != compass.target_id and (homeland_service(selected) or puzzle_landmark(selected)):
 				landmark_id = "" if landmark_id == selected.id else selected.id
 				if landmark_id and nearby_chart and not map.grow(-5).has_point(project(world_point(selected))):
 					nearby_chart = false
@@ -848,6 +848,10 @@ func _symbol(p: Vector2, kind: String) -> void:
 	compass.icon(self, kind, p, 23)
 
 
+func puzzle_landmark(site: Dictionary) -> bool:
+	return story and site.get("kind") == "detour" and _tracked_station(site) and _on_layer(site)
+
+
 func homeland_service(site: Dictionary) -> bool:
 	return (
 		story and site.get("story") == story.id
@@ -864,6 +868,8 @@ func _arrange() -> void:
 	if compass.field_target and fog.known(world_point(compass.field_target)):
 		hosts.append(compass.field_target)
 	for site in world.sites:
+		if site.id == landmark_id and not (homeland_service(site) or puzzle_landmark(site)):
+			landmark_id = ""
 		if (wide_chart or site.kind in ["search", "ceremony"]) and site.id != compass.target_id:
 			continue
 		if _on_layer(site) and fog.known(world_point(site)) and not compass.resource(site):
@@ -948,12 +954,10 @@ func _caption(at: Vector2, word: String, pt: int, c: Color, outline: int = 4) ->
 func _titles() -> void:
 	district_tabs.clear()
 	for pin in pins:
-		if pin.site.id == compass.target_id or _tracked_station(pin.site):
+		var focused: bool = pin.site.id == landmark_id
+		if focused or pin.site.id == compass.target_id or _tracked_station(pin.site):
 			draw_circle(pin.at, 16, INK, false, 6, true)
-			draw_circle(pin.at, 16, GOLD, false, 3, true)
-		elif pin.site.id == landmark_id:
-			draw_circle(pin.at, 16, INK, false, 6, true)
-			draw_circle(pin.at, 16, AQUA, false, 3, true)
+			draw_circle(pin.at, 16, AQUA if focused else GOLD, false, 3, true)
 	if wide_chart and expedition.get("id") == "wild":
 		PANEL.districts(self)
 		return

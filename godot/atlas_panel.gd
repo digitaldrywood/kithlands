@@ -36,12 +36,16 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 	var sites := {}
 	if a.compass.field_target and not a.preview:
 		sites[a.compass.field_target.id] = a.compass.field_target
+	var services := []
 	for site in a.world.sites:
-		if a.homeland_service(site):
+		if a.puzzle_landmark(site):
 			ids.append(site.id)
-		if site.id in ids and a._on_layer(site) and not a.compass.resource(site):
+		elif a.homeland_service(site):
+			services.append(site.id)
+		if (site.id in ids or site.id in services) and a._on_layer(site) and not a.compass.resource(site):
 			if not a.expanded or site.id == a.compass.target_id or a.fog.known(a.world_point(site)):
 				sites[site.id] = site
+	ids.append_array(services)
 	for id in ids:
 		if sites.has(id):
 			entries.append(sites[id])
@@ -88,10 +92,14 @@ static func _card(a, rect: Rect2):
 		if a.tracked.get("hunt"):
 			heading = "Lv %d" % a.tracked.level
 		var progress: String = preload("res://field_journal.gd").story_progress(a.tracked)
+		if a.tracked.get("offer"):
+			progress = "Quest available"
 		if progress:
 			heading += "   ·   " + progress
 		task = a.tracked.get("objective", "")
-		if a.tracked.get("ready", false) and a.tracked.get("label", ""):
+		if a.tracked.get("offer"):
+			task = preload("res://field_journal.gd").tracker_line(a.tracked, a.frame)
+		elif a.tracked.get("ready", false) and a.tracked.get("label", ""):
 			task = a.tracked.label
 	var pos := rect.get_center()
 	var width := rect.size.x - 16
