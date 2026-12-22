@@ -960,6 +960,7 @@ func _stone_flight(snapshot: Dictionary) -> void:
 	var flights: Array[Tween] = []
 	actor.spell_release.connect(func(point: Vector3, color: Color):
 		var hit := {"actor": actor.actor_id, "kind": "hit", "amount": 1, "target": id, "projectile": "stone"}
+		print("PROFILE release ", point)
 		game._launch(point, color, hit, actor, hero)
 		var flight: Tween = get_tree().get_processed_tweens().back()
 		flight.pause()
@@ -976,6 +977,7 @@ func _stone_flight(snapshot: Dictionary) -> void:
 		push_error("Missing Copper Thief release")
 		_failed = true
 		return
+	print("PROFILE flight ", stream.global_position)
 	var stone: MeshInstance3D = stream.get_node("ThrownStone")
 	var palm: MeshInstance3D = actor.throwing_stone()
 	var release := palm.global_transform
@@ -1002,7 +1004,7 @@ func _stone_flight(snapshot: Dictionary) -> void:
 				"step": step, "visible": stone.is_visible_in_tree(), "held": palm.visible,
 				"same": stone.mesh == palm.mesh, "gap": stone.global_position.distance_to(aim),
 				"aligned": stone.global_transform.is_equal_approx(release),
-				"progress": stream.material_override.get_shader_parameter("age") * 1.36
+				"progress": 0. if step == 0 else stream.material_override.get_shader_parameter("age") * 1.36
 			})
 			await _wait_for_capture(key)
 	actor.free()
