@@ -89,6 +89,7 @@ func _check_prompt_press(window, piles: Array) -> void:
 
 
 func _run() -> void:
+	const Expedition = preload("res://expedition.gd")
 	var window := preload("res://loot_window.gd").new()
 	root.add_child(window)
 	window.prompt.reparent(root, false)
@@ -97,6 +98,15 @@ func _run() -> void:
 		piles.append({"id": id, "near": id != "blocked", "name": id, "x": 1., "z": 0., "gold": 1})
 	piles[0].x = .4
 	piles[1].name = "bat, Keeper of the Orchard"
+	var interrupted := {"path": [], "loot": piles, "combat": true}
+	_check(not Expedition.interrupted_loot_walk("blocked", interrupted, ["approach-loot:blocked"]), "Discarded queued approach")
+	_check(Expedition.interrupted_loot_walk("blocked", interrupted, []), "Patrol left the original corpse selected")
+	_check(not Expedition.interrupted_loot_walk("bat", interrupted, []), "Arrival cancelled a reachable pickup")
+	interrupted.path = [Vector2.ONE]
+	_check(not Expedition.interrupted_loot_walk("blocked", interrupted, []), "Cancelled an active route during combat")
+	interrupted.path = []
+	interrupted.combat = false
+	_check(Expedition.interrupted_loot_walk("blocked", interrupted, []), "Lost cancellation after a short encounter")
 	window.refresh({"loot": piles})
 	window.offer(Vector2.ZERO, false)
 	_check(

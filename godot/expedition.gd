@@ -442,6 +442,15 @@ func _mark_reinforcements(data: Dictionary) -> void:
 		paint.set_shader_parameter("charge", 0.5 if shelf.settings.values.motion > 0 else clampf(progress, 0., 1.))
 
 
+static func interrupted_loot_walk(id: String, data: Dictionary, orders: Array) -> bool:
+	if not data.path.is_empty() or orders.has("approach-loot:" + id):
+		return false
+	for pile in data.get("loot", []):
+		if pile.id == id:
+			return not pile.near
+	return true
+
+
 func _refresh_loot(data: Dictionary) -> void:
 	drops.refresh(data, _loot_height, actors)
 	spoils.refresh(data)
@@ -450,6 +459,8 @@ func _refresh_loot(data: Dictionary) -> void:
 		spoils.dismiss()
 		spoils.prompt.hide()
 		return
+	if approaching and interrupted_loot_walk(approaching, data, link.orders):
+		approaching = ""
 	if approaching == "":
 		if data.get("combat", false) or data.get("cast", "") or tactics.curtain.visible:
 			spoils.prompt.hide()

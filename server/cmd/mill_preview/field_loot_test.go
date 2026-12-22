@@ -754,6 +754,27 @@ func TestLootWalkCancellation(t *testing.T) {
 	}
 }
 
+func TestLootWalkPatrolInterruption(t *testing.T) {
+	f := fresh(t)
+	bat := f.foe("mill_bat")
+	id := f.drop(lootPile{point: bat.point, Gold: 7})
+	v := pulse(f, fieldCommand{Action: "approach-loot:" + id})
+	if len(v.Path) == 0 || f.lootWalk == nil {
+		t.Fatal("missing initial loot route")
+	}
+	waitFor(t, f, func() bool { return bat.Chasing })
+	v = pulse(f, fieldCommand{})
+	if !v.Combat || len(v.Path) != 0 || f.lootWalk != nil || len(v.Loot) != 1 || v.Loot[0].ID != id || v.Loot[0].Near {
+		t.Fatal("expected an interrupted route with the original pile still visible", v.Path, v.Loot)
+	}
+	waitFor(t, f, func() bool { return f.inReach(bat.point) })
+	f.hit(bat, tank, bat.HP, "link")
+	v = pulse(f, fieldCommand{})
+	if v.Combat || len(v.Path) != 0 || len(v.Loot) != 2 || !slices.ContainsFunc(v.Loot, func(p lootView) bool { return p.ID != id && p.Near }) {
+		t.Fatal("expected nearby loot without resuming the interrupted walk", v.Path, v.Loot)
+	}
+}
+
 func TestLootAutoRangedKill(t *testing.T) {
 	f := fresh(t)
 	f.AutoLoot = true
