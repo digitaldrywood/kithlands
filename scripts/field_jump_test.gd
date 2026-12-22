@@ -181,6 +181,48 @@ func _channel_jump(actor: ACTOR, profile: Dictionary, casting: bool) -> void:
 		actor._process(dt)
 
 
+func _dismount(story: Dictionary, model: String, hz: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+	var dt := 1. / hz
+	var rest := actor.rig.transform
+	for phase in [0., .23, .5, .78]:
+		var label := "%s %d Hz departure %.2f" % [model, hz, phase]
+		actor.set_mount(model)
+		for i in 5:
+			actor._process(dt)
+		if phase > 0.:
+			check(actor.jump(story.jump, false), label + " jump refused")
+			for i in hz * 2:
+				actor._process(dt)
+				if actor.jumping and actor.bones.leap.flight >= phase:
+					break
+			check(actor.jumping, label + " missed flight")
+		var seat := actor.rig.transform
+		var hip: int = actor.bones._ids.Traveler
+		var pivot: Vector3 = Vector3.UP * actor.bones._hip
+		var start: Vector3 = seat * (actor.bones.get_bone_global_pose(hip) * pivot)
+		actor.set_mount("")
+		check(not actor.mount and not actor.bones.riding and not actor.jumping, label + " still mounted")
+		check(actor.rig.transform.is_equal_approx(seat), label + " snapped on release")
+		if phase == .5:
+			actor.gesture("strike")
+			check(actor.attack == 1., label + " attack refused")
+		actor._process(dt)
+		var next: Vector3 = actor.rig.transform * (actor.bones.get_bone_global_pose(hip) * pivot)
+		check(next.distance_to(start) < 7. * dt, label + " snapped on first step")
+		if phase == .23:
+			check(actor.rig.position.y > seat.origin.y, label + " lost upward momentum")
+		for i in hz:
+			actor._process(dt)
+			check(actor.rig.position.y >= -.001, label + " below floor")
+		check(actor.shadow.material_override.get_shader_parameter(&"lift") == 0., label + " shadow stayed airborne")
+		check(actor.rig.transform.is_equal_approx(rest) and actor._seat_pose.is_empty(), label + " did not settle")
+	actor.free()
+
+
 func _run() -> void:
 	var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
 	var data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
@@ -235,6 +277,14 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if "--dismount" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for story in data.stories:
+			for hz in [30, 60, 120]:
+				_dismount(story, economy.mounts[story.id].model, hz)
+		if "--dismount" in OS.get_cmdline_user_args():
+			print("Dismounts checked for ", data.stories.size(), " origins")
+			quit(int(failed))
+			return
 	if "--canter-lead" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for entry in economy.mounts.values():
 			for rate in [30, 60, 120]:
@@ -1169,6 +1219,8 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	actor.carry("", false)
 	check(actor.shadow.visible and not actor.bones.riding and not actor.bones.wide_saddle, model + " failed dismount")
 	check(actor.bones.stirrup_ankle == Vector3.ZERO and actor.bones.stirrup_rise == Vector3.ZERO, model + " retained stirrup target")
+	for i in 48:
+		actor._process(.016)
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
 
 

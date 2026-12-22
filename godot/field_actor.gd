@@ -35,6 +35,12 @@ var rig: Node3D
 var mount
 var _flight_up := Vector3.UP
 var _mount_model := ""
+var _seat_velocity := 0.
+var _seat_sampled := false
+var _departure := Transform3D.IDENTITY
+var _seat_pose: Array[Transform3D] = []
+var _drop_time := 0.
+var _drop_duration := 0.
 var _seat_height := 0.
 var body: Node3D
 var kind: String
@@ -501,7 +507,7 @@ func casts(event: String, projectile: String) -> bool:
 
 
 func jump(profile: Dictionary, reduced: bool) -> bool:
-	if not bones or jumping or down or _loss > 0. or not visible:
+	if not bones or jumping or not _seat_pose.is_empty() or down or _loss > 0. or not visible:
 		return false
 	if gathering or _charge or bones.job.weight > 0. or bones.job._tail > 0.:
 		return false
@@ -633,18 +639,57 @@ func _hang_cargo() -> void:
 	cargo.transform = Transform3D(turn, grip - turn.y * height)
 
 
+func _leave_saddle() -> void:
+	_departure = rig.transform
+	_drop_time = 0.
+	var fall := maxf(0., _departure.origin.y)
+	_seat_velocity = maxf(_seat_velocity, -fall / .18)
+	var impact := sqrt(_seat_velocity ** 2 + 36. * fall)
+	_drop_duration = maxf(.18, (_seat_velocity + impact) / 18.)
+	for i in bones.get_bone_count():
+		_seat_pose.append(bones.get_bone_pose(i))
+
+
+func _land_rider(dt: float) -> void:
+	_drop_time += dt
+	var cushion := .06
+	var contact := _drop_duration + cushion
+	var remaining := maxf(0., contact - _drop_time)
+	var elapsed := _drop_time
+	if remaining < 2. * cushion:
+		elapsed = _drop_duration - remaining * remaining / (4. * cushion)
+	var progress := elapsed / _drop_duration
+	var unfold := smoothstep(0., minf(.26, _drop_duration), _drop_time)
+	var rest := Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
+	rig.transform = _departure.interpolate_with(rest, unfold)
+	var height := _departure.origin.y * (1. + progress) + _seat_velocity * elapsed
+	rig.position.y = height * (1. - progress)
+	if unfold < 1.:
+		for i in _seat_pose.size():
+			bones.set_bone_pose(i, _seat_pose[i].interpolate_with(bones.get_bone_pose(i), unfold))
+	if progress >= 1.:
+		_seat_pose.clear()
+		rig.transform = rest
+
+
 func set_mount(model: String) -> void:
 	if model == _mount_model:
 		return
+	_seat_pose.clear()
+	if mount and model.is_empty() and _seat_sampled and visible and not down:
+		_leave_saddle()
+	_seat_sampled = false
 	if jumping:
 		bones.leap = null
-		rig.position.y = 0.
+		if not mount:
+			rig.position.y = 0.
 	if mount:
 		mount.hide()
 		mount.queue_free()
 		mount = null
 		_mount_model = ""
-		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
+		if _seat_pose.is_empty():
+			rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
 	if not model.is_empty():
 		mount = preload("res://field_mount.gd").new()
 		add_child(mount)
@@ -664,6 +709,10 @@ func set_mount(model: String) -> void:
 
 
 func _process(dt: float) -> void:
+	if not _seat_pose.is_empty() and (down or not visible):
+		_seat_pose.clear()
+		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
+	var previous_height := rig.position.y
 	if jumping:
 		rig.position.y = 0.
 		if down or not visible or not bones.leap.advance(dt):
@@ -918,7 +967,12 @@ func _process(dt: float) -> void:
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if mount:
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * _seat_height)
+		if dt > 0.:
+			_seat_velocity = clampf((rig.position.y - previous_height) / dt, -6., 6.) if _seat_sampled else 0.
+			_seat_sampled = true
 		mount.hold_reins(bones)
+	elif not _seat_pose.is_empty():
+		_land_rider(dt)
 	elif jumping:
 		rig.position.y = bones.leap.lift
 		if ground and dt > 0. and bones.leap.flight > 0. and bones.leap.flight < 1.:
@@ -994,6 +1048,8 @@ func _project_contacts() -> void:
 	var mat := shadow.material_override as ShaderMaterial
 	mat.set_shader_parameter(&"standing", 1. - bones.fallen)
 	var lift: float = bones.leap.lift if jumping and not mount else 0.
+	if not _seat_pose.is_empty():
+		lift = maxf(0., rig.position.y)
 	if lift != _shadow_lift:
 		_shadow_lift = lift
 		mat.set_shader_parameter(&"lift", lift)

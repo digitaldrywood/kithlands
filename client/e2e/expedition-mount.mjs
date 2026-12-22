@@ -707,6 +707,10 @@ async function exerciseMount() {
     assert.equal(actions.length, 2, "Dismounted before landing");
   }
   await frame((f) => !f.mount.riding);
+  if (process.argv.includes("--dismount-strip")) {
+    await shot("release", 0);
+    await shot("drop", 45);
+  }
   await shot("dismounted");
   assert.deepEqual(actions, [
     "mount:buy:" + hero,
