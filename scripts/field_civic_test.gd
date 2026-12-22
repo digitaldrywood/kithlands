@@ -1143,21 +1143,55 @@ func _swimming_workers(hz: int) -> void:
 	residents.unload("fenn")
 
 
+func _work_clothing(entry: Dictionary, race: String) -> PackedVector3Array:
+	var file := "hero" if race == "alden" else race
+	var faces := PackedVector3Array()
+	var parts := residents._mesh_cache
+	var clothes := [parts[entry.role + "Jacket"], parts[file + "Wrap"], parts.TownCoat]
+	for child in entry.body.get_children():
+		if child is MeshInstance3D and child.visible and child.mesh in clothes:
+			faces.append_array(child.transform * child.mesh.get_faces())
+	return faces
+
+
+func _tool_clear(surface: TriangleMesh, faces: PackedVector3Array) -> bool:
+	for i in range(0, faces.size(), 3):
+		for edge in 3:
+			if surface.intersect_segment(faces[i + edge], faces[i + (edge + 1) % 3]):
+				return false
+	return true
+
+
 func _work_interruption(id: String, circle: Dictionary, slot: int, watch: int, hz: int) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
-	residents._person(id, Vector3.ZERO, 1, circle.roles[slot])
+	residents._person(circle.race, Vector3.ZERO, 1, circle.roles[slot])
 	var entry: Dictionary = residents.locals.back()
+	entry.origin = id
 	WARDROBE.Circle.join(entry, id, circle, -1. if slot == 0 else 1.)
 	var job: String = circle.hours[watch].act
 	var span: float = {"haul": 1., "pass": .64, "measure": .38, "tell": .65}[job]
 	var report := {"watch": watch, "place": id}
-	var prop: Node3D = entry.prop
+	var prop: MeshInstance3D = entry.prop
 	var left: Node3D = entry.body.get_node("GloveL")
 	var right: Node3D = entry.body.get_node("GloveR")
 	var wrist: Node3D = entry.body.get_node("GloveL/WristL")
 	var other: Node3D = entry.body.get_node("GloveR/WristR")
 	var grip := prop.position
 	var label := "%s %s %s %d Hz" % [id, circle.roles[slot], job, hz]
+	var torso := _work_clothing(entry, circle.race)
+	var surface := TriangleMesh.new()
+	if torso.is_empty():
+		check(false, label + " missing clothing surface")
+		residents.unload(id)
+		residents.elevation = Callable()
+		return
+	surface.create_from_faces(torso)
+	var bounds := AABB(torso[0], Vector3.ZERO)
+	for point in torso:
+		bounds = bounds.expand(point)
+	var tool := prop.mesh.get_faces()
+	check(not tool.is_empty(), label + " missing tool faces")
+	var clear := true
 	var clock := 83.
 	var before := 0.
 	var paused := 0.
@@ -1179,6 +1213,11 @@ func _work_interruption(id: String, circle: Dictionary, slot: int, watch: int, h
 		var pitch := other.rotation.x
 		residents._work_shift(entry, visitor, clock, dt, report, crowd)
 		residents._ground(entry, visitor)
+		if clear and (i * 10) % hz == 0:
+			var local: Transform3D = entry.body.global_transform.affine_inverse() * prop.global_transform
+			if bounds.intersects(local * prop.mesh.get_aabb()):
+				clear = _tool_clear(surface, local * tool)
+				check(clear, label + " tool pierced clothing at %.3f s" % (clock - 83.))
 		held = held and prop.get_parent() == wrist and prop.position.is_equal_approx(grip)
 		var movement := absf(left.rotation.x + .27)
 		if job == "measure":
@@ -1207,8 +1246,9 @@ func _work_interruption(id: String, circle: Dictionary, slot: int, watch: int, h
 
 
 func _crowded_shift(id: String, circle: Dictionary, hz: int) -> void:
-	residents._person(id, Vector3.ZERO, 1, circle.roles[1])
+	residents._person(circle.race, Vector3.ZERO, 1, circle.roles[1])
 	var entry: Dictionary = residents.locals.back()
+	entry.origin = id
 	WARDROBE.Circle.join(entry, id, circle, 1.)
 	var first := 0
 	while first < circle.hours.size() and circle.hours[first].act != "measure":
@@ -1728,7 +1768,7 @@ func _run() -> void:
 	root.add_child(residents)
 	if OS.get_cmdline_user_args().is_empty() or "--crowded-shift" in OS.get_cmdline_user_args():
 		var circles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
-		for id in GRADES.SHELVES:
+		for id in circles:
 			for hz in [30, 120]:
 				_crowded_shift(id, circles[id], hz)
 			await process_frame
@@ -1737,7 +1777,7 @@ func _run() -> void:
 			return
 	if OS.get_cmdline_user_args().is_empty() or "--work-interruption" in OS.get_cmdline_user_args():
 		var circles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
-		for id in GRADES.SHELVES:
+		for id in circles:
 			for slot in circles[id].roles.size():
 				for watch in circles[id].hours.size():
 					for hz in [30, 60, 120]:
