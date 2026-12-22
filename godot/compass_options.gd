@@ -98,6 +98,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMagnifyGesture:
+		accept_event()
+		return
 	if not event is InputEventMouseButton or not event.pressed:
 		return
 	accept_event()

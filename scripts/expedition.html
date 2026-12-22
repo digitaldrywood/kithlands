@@ -194,6 +194,50 @@ window.fetch = (url, init) => {
     }
     return send(url, init);
 };
+const lookCanvas = document.getElementById('canvas');
+let draggingView = false;
+let lookPointer = null;
+lookCanvas.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse') lookPointer = event.pointerId;
+});
+lookCanvas.addEventListener('pointercancel', event => {
+    if (event.pointerId === lookPointer) {
+        lookPointer = null;
+        if (draggingView) window.kithlandsLookState = -1;
+    }
+});
+window.kithlandsLookState = 0;
+window.kithlandsLook = enabled => {
+    draggingView = enabled;
+    if (!enabled) {
+        window.kithlandsLookState = 0;
+        if (document.pointerLockElement === lookCanvas) document.exitPointerLock();
+        if (lookPointer !== null && lookCanvas.hasPointerCapture(lookPointer)) {
+            lookCanvas.releasePointerCapture(lookPointer);
+        }
+        lookPointer = null;
+        return;
+    }
+    if (lookPointer === null) return;
+    try {
+        lookCanvas.setPointerCapture(lookPointer);
+    } catch {
+        return;
+    }
+    if (!lookCanvas.requestPointerLock || document.pointerLockElement) return;
+    try {
+        lookCanvas.requestPointerLock()?.catch(() => {});
+    } catch {}
+};
+document.addEventListener('pointerlockchange', () => {
+    if (document.pointerLockElement === lookCanvas) {
+        if (draggingView) window.kithlandsLookState = 1;
+        else document.exitPointerLock();
+    } else if (window.kithlandsLookState === 1) {
+        window.kithlandsLookState = -1;
+    }
+});
+window.addEventListener('blur', () => window.kithlandsLook(false));
 window.kithlandsStep = async (url, body, sections, timeout, complete) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);

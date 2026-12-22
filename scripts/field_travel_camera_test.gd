@@ -87,6 +87,7 @@ func _run() -> void:
 	_reset_course(game)
 	_mouse_exit(game, false)
 	_mouse_exit(game, true)
+	_relative_view(game)
 	_trackpad_view(game)
 	_touch_view(game)
 	_guard_positions(game, game.state.party[slot].hero_id)
@@ -314,10 +315,39 @@ func _mouse_exit(game, touch: bool) -> void:
 	game.auto_run = false
 
 
+func _relative_view(game) -> void:
+	var start: float = game.orbit
+	game.view_start = Vector2(50, 400)
+	game.view_button = MOUSE_BUTTON_RIGHT
+	game.looking = true
+	game._return_mouse = game.view_start
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(640, 360)
+	motion.relative = Vector2(-90, 0)
+	for i in 16:
+		game._input(motion)
+		var expected := wrapf(start + .54 * (i + 1), -PI, PI)
+		_check(absf(angle_difference(expected, game.orbit)) < .001, "Captured turn ignored relative motion")
+	game._return_mouse = Vector2.INF
+	game._end_look()
+	game._reset_view()
+
+
 func _trackpad_view(game) -> void:
 	var gesture := InputEventMagnifyGesture.new()
 	game.lens = 1.
 	var orbit: float = game.orbit
+	gesture.factor = 2.
+	var atlas: Control = game.atlas
+	gesture.position = atlas.get_global_transform_with_canvas() * (atlas.size * .5)
+	root.push_input(gesture, true)
+	_check(game.lens == 1., "Minimap pinch reached field camera")
+	game.atlas.options.display()
+	var panel: Control = game.atlas.options
+	gesture.position = panel.get_global_transform_with_canvas() * game.atlas.options.panel.get_center()
+	root.push_input(gesture, true)
+	_check(game.lens == 1., "Tracking options pinch reached field camera")
+	panel.hide()
 	for pair in [[2., .5], [1.25, .4], [0., .4], [2., .315], [.1, 1.38]]:
 		gesture.factor = pair[0]
 		game._unhandled_input(gesture)

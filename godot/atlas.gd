@@ -420,6 +420,9 @@ func _finish_close() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMagnifyGesture:
+		accept_event()
+		return
 	if event is InputEventMouseMotion:
 		mouse = event.position
 		if expanded:

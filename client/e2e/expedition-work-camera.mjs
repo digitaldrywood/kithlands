@@ -149,16 +149,50 @@ try {
     await page.waitForTimeout(1000);
     if (process.argv.includes("--controls")) {
       const point = await step();
+      await page.evaluate(() => {
+        document.addEventListener("pointerdown", (event) => {
+          window.testPointer = event.pointerId;
+        });
+      });
+      const captured = (expected) =>
+        page.waitForFunction(
+          (active) => {
+            const canvas = document.querySelector("canvas");
+            return (
+              (document.pointerLockElement === canvas ||
+                canvas.hasPointerCapture(window.testPointer)) === active
+            );
+          },
+          expected,
+          { timeout: 3500 },
+        );
       await page.mouse.move(610, 330);
       await page.mouse.down({ button: "left" });
       await page.mouse.move(802, 370, { steps: 12 });
+      await captured(true);
       await page.mouse.up({ button: "left" });
+      await captured(false);
       for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -160);
       await shot("farther", 550);
       for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 160);
       await shot("around", 550);
       await page.keyboard.press("Home");
       await shot("home", 550);
+      await page.mouse.move(500, 325);
+      await page.mouse.down({ button: "right" });
+      await page.mouse.move(655, 329, { steps: 5 });
+      await captured(true);
+      await page.mouse.move(viewport.width + 100, 329, { steps: 14 });
+      await shot("edge", 240);
+      await captured(true);
+      await page.keyboard.press("b");
+      await captured(false);
+      await page.mouse.up({ button: "right" });
+      await page.mouse.move(510, 325);
+      await shot("interrupted", 350);
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Home");
+      await page.waitForTimeout(350);
       for (const [key, name] of [
         ["b", "bags"],
         ["k", "craft"],
@@ -218,9 +252,11 @@ try {
       await page.keyboard.down("w");
       await motion(moving);
       await page.mouse.move(488, 342, { steps: 5 });
+      await captured(true);
       await motion((v) => moving(v) && dot(v) < 0.65);
       await page.keyboard.up("w");
       await page.mouse.up({ button: "right" });
+      await captured(false);
       await motion(stopped);
       await page.keyboard.press("Home");
       await page.keyboard.down("q");

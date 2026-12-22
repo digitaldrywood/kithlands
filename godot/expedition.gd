@@ -57,6 +57,8 @@ var hold_course := false
 var tilt := 0.0
 var view_button := MOUSE_BUTTON_NONE
 var _touch_drag := false
+var _look_window
+var _return_mouse := Vector2.INF
 var touch_photo := false
 var view_start := Vector2.ZERO
 var orbit_finger := -1
@@ -551,7 +553,29 @@ func _leave_photo() -> void:
 	sky.show()
 
 
+func _capture_look() -> void:
+	if _touch_drag or orbit_finger >= 0 or _pinch_span > 0. or view_button == MOUSE_BUTTON_NONE:
+		return
+	if OS.has_feature("web"):
+		_look_window = JavaScriptBridge.get_interface("window")
+		if _look_window.kithlandsLook:
+			_look_window.kithlandsLook(true)
+		else:
+			_look_window = null
+	elif DisplayServer.get_name() != "headless" and not OS.has_feature("mobile"):
+		_return_mouse = view_start
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
 func _end_look() -> void:
+	if _look_window:
+		_look_window.kithlandsLook(false)
+		_look_window = null
+	if _return_mouse.is_finite():
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if get_window().has_focus():
+			get_viewport().warp_mouse(_return_mouse)
+		_return_mouse = Vector2.INF
 	_view_points.clear()
 	_pinch_span = 0.
 	orbit_finger = -1
@@ -592,11 +616,14 @@ func _orbit_view(yaw: float, pitch: float) -> void:
 	_turn_view(yaw, pitch)
 
 
-func _drag_view(at: Vector2) -> void:
+func _drag_view(at: Vector2, relative := Vector2.ZERO) -> void:
 	var delta := at - view_start
+	if _return_mouse.is_finite() or (_look_window and _look_window.kithlandsLookState == 1):
+		delta = relative
 	if not looking:
 		if delta.length_squared() < _drag_threshold_squared():
 			return
+		_capture_look()
 		looking = true
 		if melee_lift > 0. and absf(delta.y) > absf(delta.x) * .15:
 			tilt = minf(.63, tilt + melee_lift)
@@ -666,7 +693,9 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion:
-		_drag_view(event.position)
+		if running_with_mouse and not _return_mouse.is_finite() and not _look_window and not _touch_drag:
+			_capture_look()
+		_drag_view(event.position, event.relative)
 	elif event is InputEventMouseButton and view_button == MOUSE_BUTTON_MIDDLE:
 		if event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
 			if not looking and not event.canceled:
@@ -2014,6 +2043,8 @@ func _process(dt: float) -> void:
 	var field_open := _field_open()
 	hud.receipt_covered = not field_open
 	_field_pointer(dt, field_open)
+	if _look_window and _look_window.kithlandsLookState == -1:
+		_end_look()
 	if not field_open:
 		_end_look()
 		if not (tactics.curtain.visible or atlas.expanded or bag.visible or almanac.visible):
