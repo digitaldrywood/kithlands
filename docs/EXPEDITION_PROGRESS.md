@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 22 · Returning after a rescue choice
+
+Build 45b0460c uses the rescue task when you ask for a reminder after choosing aid. Combat keeps the speaker’s original advice. TestGuardianReminder reproduced the contradiction in every origin. After the fix all 18 combinations of origin and route passed after reload, including both the opening speaker and the resident dialogue paths. From server/cmd/mill_preview ran go test . -run '^Test(GuardianReminder|ResidentReminder|OpeningRecapProgress)$' -count=1. The browser checks used node client/e2e/expedition-council.mjs 23030 brin --keyboard --rescue-reminder and repeated with alden. Inspected [Tarn’s nine lamps](proofs/expedition-reminder-qi5SXwWW/brin.webp) and [Elin’s oak stop](proofs/expedition-reminder-qi5SXwWW/alden.webp). Prettier, 14 client tests, npm run build and make balance-sim passed.
+
+## December 22 · Speaking at close range
+
+In [Ashfall Orchard](proofs/expedition-speaker-xFesorGm/rook.webp) and [Glasshouse Hollow](proofs/expedition-speaker-xFesorGm/fenn.webp) the host moves aside and returns after dismissal. Build c6ed121e checks the path as well as the endpoint against registered obstacles. When all six directions are blocked the speaker stays put. Each strip shows approach, movement, conversation, dismissal and return in headless Chrome. Ran node client/e2e/expedition-council.mjs 23029 rook --keyboard --speaker-step and repeated with fenn. The visitor kept their server coordinates.
+
+Godot headless scripts/field_dialogue_test.gd caught the original jump and blocked fallback, then exposed sliding during the weight transfer at 30 Hz. A brief interval with both feet planted brought measured support slip below 0.001 m/s at 30, 60 and 120 Hz. The fixture also checks mid-step combat interruption and dismissal.
+
+In f356c2a9 guides ease their palm, fingers and downward gaze into the walking pose. Headless scripts/field_civic_test.gd passed the full suite and the 54 departure cases. Inspected [the normal escort](proofs/expedition-escort-kE77AXq0/steps.webp) with node client/e2e/expedition-turn.mjs 23027 --guide --escort --hero=alden. The guide travelled 1.65 m. The close palm rotation is checked numerically because a full greeting can finish before the conversation ends.
+
 ## December 22 · Gear from completed quests
 
 Build 1ec26431 keeps the equipment link after eight newer rewards displace the original receipt. With Brin leading after a save reload, I checked [The night watch](proofs/expedition-archive-BwhHLuuq/entry.webp), [Alden’s reserve equipment](proofs/expedition-archive-BwhHLuuq/gloves.webp) and [the worn gauntlets](proofs/expedition-archive-BwhHLuuq/equipped.webp). The browser run checked the saved item ID and wearer after Equip. Away from camp the journal directs you back to the reserve hero. Sold items lose their link.
