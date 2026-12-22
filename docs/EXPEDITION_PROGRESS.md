@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Readable hover hints
+
+In 40c967ee I inspected [save, talent and garden hints before and after](proofs/expedition-homelands-WpsPdFI6/hints.webp) and [compact save, locked talent and music controls](proofs/expedition-homelands-WpsPdFI6/details.webp) using node client/e2e/expedition-party.mjs 23206 --hint-audit --mouse in a private Chrome session. Occupying slot seven replaces the large recap with a short summary. Rowan’s full recap then wraps inside the window on hover. A selected talent keeps its description visible, locked talents still explain their effects and the irrigation instructions remain readable. Headless field_save_queue_test.gd, field_talents_test.gd and field_bag_navigation_test.gd passed, as did five layout and visibility tests, Prettier and npm run build. This completes the hover review alongside the earlier map, skill, party, equipment and loot checks. Physical touchscreen testing remains open.
+
 ## December 22 · Nine starter climates
 
 The 76e423dc browser harness ran FIELD_CLIMATE=1 node client/e2e/expedition-benchmark.mjs 23204 with a private profile export. Columns show sun, moon and a local weather event from one fixed camera. [Alden, Rook and Mira](proofs/expedition-homelands-WpsPdFI6/first.webp) show storm, ash and rain. [Brin, Kest and Fenn](proofs/expedition-homelands-WpsPdFI6/second.webp) show mist, storm and swell. [Vara, Oren and Sol](proofs/expedition-homelands-WpsPdFI6/third.webp) show snow, storm and rain. All 27 captures were inspected alongside the 72 weather slot checks. Kest is particularly dark at night. FIELD_FAR_PLANES=1 exposed clipped scenery at shallow angles in four regions. Lighting, camera range and the matched Metal review are separate checks.
