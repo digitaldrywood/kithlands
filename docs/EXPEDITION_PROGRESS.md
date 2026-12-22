@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · From fist to impact
+
+A thrown stone now carries the hand model’s mesh, surface materials, release orientation and scale through the arc. It spins in flight unless reduced motion is on. The existing ribbon traces the path behind it. Its turn ends when it reaches the moving receiver. Other projectiles and the server’s combat timing are unchanged.
+
+`nice -n19 godot --headless --path godot --script "$PWD/scripts/field_flight_test.gd" --quit-after 600` passed movement, removal, warp, spin and reduced-motion checks. `FIELD_STONE_FLIGHT=1 node client/e2e/expedition-benchmark.mjs 23351` on 2cf6348d captured [nine steps from release to impact](proofs/expedition-stone-GUGuWvWL/wide.webp) and [eight close views](proofs/expedition-stone-GUGuWvWL/near.webp). I inspected both sequences. The actual throw signal launched the same mesh from the same transform, and the receiver moved 60 cm across the route. The measured gap at contact was zero. The throw study stages a hit locally and steps through the animation, so it does not measure frame rate or combat balance.
+
+The player export ac3d63b3 passed `node client/e2e/expedition-return.mjs 23352 rook --timing` and `node client/e2e/expedition-return.mjs 23352 fenn --timing`. I verified that port 22114 serves the tested pack byte for byte. Port 19728 stayed online.
+
 ## December 22 · A stone leaves the hand
 
 The Copper Thief’s stone used to be part of the fist. A second stone appeared during the throw, and the first stayed in the hand. The Blender generator now exports a separate ThrowStone mesh under the right elbow. The hand holds it through the windup and lets go at the projectile signal. In the [three matching poses](proofs/expedition-elbow-UfDHmBY1/stone.webp), the top row shows the old hand and the bottom row shows the corrected release. The [close view](proofs/expedition-elbow-UfDHmBY1/elbow.webp) compares the rigid upper arm on the left with skin weights on the right. Leather and metal remain rigid. The seam at the inner elbow is still visible in close-up.
