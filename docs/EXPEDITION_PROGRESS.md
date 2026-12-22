@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Landing from the saddle
+
+Build c3333def on codex/old-mill-3d keeps the rider’s vertical speed and blends from the saddle pose into the ground pose. Combat releases the mount immediately. Manual F4 still waits for the animal to land. The [browser sequence](proofs/expedition-dismount-GGhk4S/landing.webp) shows the manual case. The horse still disappears at release.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 180 -- --dismount` and repeated with `--switch-in-air`. All nine origins passed. The 108 dismount cases cover ground, ascent, apex and descent at 30, 60 and 120 Hz. The apex test calls the actor’s strike gesture on release. The forced combat case still needs in-game visual review.
+
+Ran `node client/e2e/expedition-mount.mjs 22862 --standing-jump --close --profile --switch-in-air --dismount-strip` in headless Chromium. Inspected the airborne, release, descent and settled frames. Buying, riding, dismounting, reloading and mounting again passed. In client, `npx prettier --check e2e/expedition-mount.mjs`, `npx vitest run src/scenes/walkPlayback.test.js src/systems/renderMode.test.js` (11 tests) and `npm run build` passed. The 153 MB Mac build 22863 passed local signature verification, 206 JSON comparisons and headless Fenn/song and Rook/oath quest and reload checks. Metal visuals remain unverified.
+
 ## December 21 · Turning the Ashfall valves
 
 On codex/old-mill-3d at 4e5d974a, Rook can turn Cinder vent’s brass wheel with a right-click or F. The handle turns and the light rises with the steam. Distant linked mechanisms update when a vent changes. Compare the [cycle](proofs/expedition-handwheel-EYG5TWcf/cycle.webp), [initial position](proofs/expedition-handwheel-EYG5TWcf/before.webp), [open vent](proofs/expedition-handwheel-EYG5TWcf/open.webp) and [closed vent](proofs/expedition-handwheel-EYG5TWcf/closed.webp). I inspected the browser views after removing the rectangular fog edges around the steam.
