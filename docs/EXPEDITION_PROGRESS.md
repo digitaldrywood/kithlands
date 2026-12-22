@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Hoof placement on sideways reversals
+
+1b64a402 lets a mount pick up its foot before its body carries the hoof across the center line. The other foot keeps space for the corrective step. Reviewed [Alden on the bay](proofs/expedition-strafe-Ji4c7Rn6/a.webp) and [Mira on the stag](proofs/expedition-strafe-Ji4c7Rn6/b.webp) changing from Q to E. The bay still reaches wide at full speed. The stag’s rear feet are partly obscured by the party in the second frame.
+
+The same world-space test failed 54 of 54 cases on the earlier script. The largest displacement during a planted stance fell from 0.69406 m on the stag to 0.00001 m across the new samples. At 1.70 and 6.67 m/s, all nine mounts maintained at least 0.18 m between opposite hoof centers at 30, 60 and 120 Hz. Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" separately with --reverse, --first-stance, --canter-lead, --walk-only and --bend-jump after the argument separator. Ran node client/e2e/expedition-mount.mjs 23020 --reverse-strafe with KITHLANDS_RIDER set to alden and mira. Both completed purchase, reversal, dismount, save reload and remount. Prettier, 14 Vitest cases and npm run build passed. The incremental Web export retained the server from d0ce11bc and all 30 download packs.
+
 ## December 22 · Who earned the gloves
 
 d0ce11bc records the active leader when a gear reward has no named companion. The Night Watch test reproduced an empty wearer after earning gloves with Alden, switching to Brin and reloading. Both the permanent receipt and recent entry now retain Alden. Existing receipts with an unknown wearer stay unchanged. The preview uses the new server with the same web files as 66bdbb79.
