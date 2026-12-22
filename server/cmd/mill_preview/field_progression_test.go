@@ -195,6 +195,16 @@ func TestEveryQuarryAcrossLevels(t *testing.T) {
 	t.Logf("%d rare hunts across %d levels", len(baseline), len(levels))
 }
 
+func TestHomelandQuestPair(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.storyDefs {
+		total := d.Detour.XP + d.Fellow.XP
+		if total < f.rules.Levels[1] {
+			t.Errorf("%s grants %d XP for both local jobs, need %d to reach level two", d.ID, total, f.rules.Levels[1])
+		}
+	}
+}
+
 func TestEveryJournalLevel(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

@@ -390,6 +390,32 @@ func TestRollCallResume(t *testing.T) {
 	}
 }
 
+func TestRollCallHistoricalGold(t *testing.T) {
+	f := ringRollCall(t, readyRollCall(t))
+	const id = "bond_brin_3"
+	f.memories = slices.Clone(f.memories)
+	i := slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == id })
+	if i < 0 || f.memories[i].Gold <= 32 {
+		t.Fatal("missing boss premium")
+	}
+	f.memories[i].Gold = 32
+	if !f.openQuestTopic(id) {
+		t.Fatal("missing old reward offer")
+	}
+	before := f.Gold
+	f.reply("reply:complete:" + id + ":Oak")
+	g := reloadOrders(t, f)
+	if g.Gold != before+32 || g.PaidQuests[id].Gold != 32 || !g.done(id) {
+		t.Fatal("reloading a completed quest changed the old reward")
+	}
+	for _, row := range g.frame(false).Quests {
+		if row.ID == id && strings.Contains(row.Reward, "32 gold") {
+			return
+		}
+	}
+	t.Fatal("journal lost the old reward")
+}
+
 func TestMemoryBranches(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		for branch := range 2 {
@@ -522,7 +548,14 @@ func TestMemoryBranches(t *testing.T) {
 						t.Fatal("claimed without companion")
 					}
 					f.Lineup[0] = h.ID
+					gold, xp := f.Gold, f.Progress.XP
+					expected := f.questNarrative(q)
+					expectedXP := f.questXP(q.Level, q.XP)
 					claimMemory(t, f, q, branch)
+					paid := f.PaidQuests[id]
+					if paid.Gold != expected.Gold || paid.XP != expectedXP || f.Gold-gold != paid.Gold || f.Progress.XP-xp != paid.XP {
+						t.Fatalf("%s expected %d XP and %d gold, recorded %+v, received %d XP and %d gold", id, expectedXP, expected.Gold, paid, f.Progress.XP-xp, f.Gold-gold)
+					}
 					if q.Investigate != "" {
 						checkDiscovery(t, f, id, f.place(q.inspectionSite()).Name, q.Finding)
 					} else if q.Evidence != nil {
