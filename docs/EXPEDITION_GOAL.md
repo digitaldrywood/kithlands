@@ -157,7 +157,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] Track [nearby flowers and trees](EXPEDITION_PROGRESS.md#december-17--nearby-flowers-and-trees) through pollen collection and refilling, including visits out of order.
 - [x] Track [out-of-order bread deliveries](EXPEDITION_PROGRESS.md#december-17--out-of-order-bread-deliveries) at the island the player chose and keep delivery progress visible during preparation.
 - [x] Make [Kit’s bakery directions](EXPEDITION_PROGRESS.md#december-17--kits-bakery-directions) follow the work and verify the first three cuts in Chrome.
-- [x] Give [starter quest markers](EXPEDITION_PROGRESS.md#december-17--starter-quest-markers) a separate click target and distinct offer, progress and turn-in states.
+- [x] Give [starter quest markers](EXPEDITION_PROGRESS.md#december-17--starter-quest-markers) a separate click target and distinct offer, progress and turn-in states. [Keep untracked offers visible](EXPEDITION_PROGRESS.md#december-22--finding-an-untracked-story-offer).
 - [x] Dismiss the tutorial on [first quest acceptance](EXPEDITION_PROGRESS.md#december-17--first-quest-acceptance) and recover older saves that still prompt the player to find a quest giver.
 - [x] Match the [first Vale offer](EXPEDITION_PROGRESS.md#december-16--first-vale-leads) in the tracker and at the quest giver after returning from a level 2 starter story.
 - [x] Match district kill messages to the [pinned supply quest or hunt](EXPEDITION_PROGRESS.md#december-16--shared-patrol-credit). Preserve credit, XP and loot with tracking hidden.

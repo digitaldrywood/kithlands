@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Finding an untracked story offer
+
+In build 07ad52fa, an opening quest at an object stays visible when the player tracks something else. Compare [Fenn’s vial table before and after the fix](proofs/expedition-unpinned-u9bS37ww/fenn.webp) while tracking Names in the glass. [Rook’s jar](proofs/expedition-unpinned-u9bS37ww/rook.webp) keeps a gold exclamation point while Breath of the caldera is tracked. Accepting Ashfall Orchard clears the offer and tracks the Cinderling.
+
+Inspected both Chrome sessions from `node client/e2e/expedition-turn.mjs 23101 --hero=fenn --opening --side-offer` and the same run with `--hero=rook`. The test pins the side quest through the field command and checks that the player stays put. F opens the offer after approaching and Enter accepts. The headless field_sign_test, field_dialogue_test and field_journal_test scripts, HUD layout tests, client build and Prettier passed.
+
 ## December 22 · Following the tail beat
 
 Fenn’s arms used a walking clock while the fluke followed a separate swimming rhythm. In build 91e080de, the shoulders, elbows and hands follow the fluke. The free hand sweeps farther than a hand holding gear. [Inspect the four columns](proofs/expedition-strokes-oHzi91Wj/fenn.webp) for forward travel, right and left strafing, then reverse travel and rest. Captured with `node client/e2e/expedition-cloak.mjs 23099 --hero=fenn --stock --swim` in headless Chrome.
