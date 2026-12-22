@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Shorter sidesteps in the saddle
+
+e614438e shortens the sideways walk and lifts the feet earlier in a fast sidestep. At 6.67 m/s, peak sideways displacement from a hoof’s resting position during steady travel fell from 0.586 m to 0.473 m. The largest downward correction of the hip joint fell from 0.219 m to 0.087 m. All 81 stride cases at 1.4674, 1.70 and 6.67 m/s passed. Steady walking kept at least two feet down. A second check drove all nine riders from 10 Hz movement samples at 30, 60 and 120 Hz. Rein, stirrup and seat errors remained under 2 mm.
+
+Reviewed [Mira walking the stag](proofs/expedition-sidestep-yaDJ66Fy/stag-turn.webp) and [Alden reversing the bay at speed](proofs/expedition-sidestep-yaDJ66Fy/bay-turn.webp). The first stag path curved around a fountain, so the test now moves into open space and checks that the paths point in nearly opposite directions. Both passed through dismount, reload and remount. Ran KITHLANDS_RIDER=mira node client/e2e/expedition-mount.mjs 23021 --walk-strafe and KITHLANDS_RIDER=alden node client/e2e/expedition-mount.mjs 23021 --reverse-strafe. Ran headless scripts/field_jump_test.gd with --reverse, --first-stance, --walk-only, --walk-turns and --steer-landings. Prettier, npm run build, 14 Vitest cases and all 30 archive comparisons passed.
+
 ## December 22 · Hoof placement on sideways reversals
 
 1b64a402 lets a mount pick up its foot before its body carries the hoof across the center line. The other foot keeps space for the corrective step. Reviewed [Alden on the bay](proofs/expedition-strafe-Ji4c7Rn6/a.webp) and [Mira on the stag](proofs/expedition-strafe-Ji4c7Rn6/b.webp) changing from Q to E. The bay still reaches wide at full speed. The stag’s rear feet are partly obscured by the party in the second frame.
