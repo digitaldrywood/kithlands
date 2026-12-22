@@ -792,7 +792,9 @@ func TestCouncilFixture(t *testing.T) {
 			}
 		}
 	}
-	if tree := os.Getenv("KITHLANDS_COUNCIL_TREE"); tree != "" {
+	if os.Getenv("KITHLANDS_COUNCIL_ARCHIVE") == "1" {
+		f = archivedWatch(t)
+	} else if tree := os.Getenv("KITHLANDS_COUNCIL_TREE"); tree != "" {
 		site := f.place(tree + "_key")
 		if site.Kind != "dial" {
 			t.Fatal("invalid court tree", tree)

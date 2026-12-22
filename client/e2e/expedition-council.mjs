@@ -84,6 +84,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_ARCHIVE: process.argv.includes("--archive") ? "1" : "",
     KITHLANDS_COUNCIL_SUPPER: supper ? "1" : "0",
     KITHLANDS_COUNCIL_WATCH_SUPPER: watchSupper,
     KITHLANDS_COUNCIL_TREE: shrine ?? "",
@@ -224,6 +225,9 @@ async function run() {
     assert.equal(checkpoint.progress, previous.story.progress);
     assert.equal(checkpoint.objective, previous.story.objective);
   }
+  const archive = process.argv.includes("--archive")
+    ? frame((f) => f.inventory?.length, 120000)
+    : null;
   await page.goto(base + "/", { waitUntil: "commit" });
   await page
     .locator("#arrival")
@@ -363,6 +367,37 @@ async function run() {
     assert.equal(tracked.gold, receipt.gold);
     assert.equal(tracked.quests.find((q) => q.id === "letter").offer, true);
     await shot("lead");
+    assert.deepEqual(errors, []);
+    return;
+  }
+  if (archive) {
+    const state = await archive;
+    assert.equal(state.recent.length, 8);
+    const watch = state.quests.find((q) => q.id === "watch");
+    assert(watch.done && watch.gear_id);
+    assert.equal(watch.gear_hero_id, "alden");
+    assert(!state.recent.some((q) => q.gear_id === watch.gear_id));
+    assert.equal(state.party[state.leader].hero_id, "brin");
+    await press("j");
+    await shot("journal");
+    assert(state.inventory.some((piece) => piece.id === watch.gear_id));
+    await page.mouse.click(354, 184);
+    await shot("done");
+    await page.mouse.click(344, 399);
+    await shot("entry");
+    await page.mouse.click(733, 288);
+    await page.mouse.move(40, 40);
+    await shot("gloves");
+    const fitted = frame((f) =>
+      f.inventory?.some(
+        (piece) => piece.id === watch.gear_id && piece.owner_id === "alden",
+      ),
+    );
+    await page.mouse.click(1092, 472);
+    const result = await fitted;
+    assert.equal(result.party[result.leader].hero_id, "brin");
+    await page.mouse.move(40, 40);
+    await shot("equipped");
     assert.deepEqual(errors, []);
     return;
   }

@@ -117,7 +117,16 @@ func _check_receipts() -> void:
 	lines.clear()
 	Journal.describe(book, receipt, lines)
 	assert("Inspect at camp" in "\n".join(lines) and "url=reward:" not in "\n".join(lines))
+	var completed := {"id": "watch", "name": "Watch", "done": true, "ready": false, "reward": "Mail", "action": "", "description": "Safe", "gear_id": "gear-2", "gear_hero_id": "brin"}
+	book.state.quests = [completed]
+	lines.clear()
+	Journal.describe(book, completed, lines)
+	assert("Inspect at camp" in "\n".join(lines) and "url=reward:" not in "\n".join(lines))
 	book.state.can_swap = true
+	lines.clear()
+	Journal.describe(book, completed, lines)
+	assert("For Brin" in "\n".join(lines) and "url=reward:gear-2" in "\n".join(lines))
+	assert(Equipment.reward_recipient(piece, [], {"brin": brin}, book.state.quests) == "brin")
 	lines.clear()
 	Journal.describe(book, receipt, lines)
 	assert("For Brin" in "\n".join(lines) and "url=reward:gear-2" in "\n".join(lines))
@@ -135,6 +144,9 @@ func _check_receipts() -> void:
 	Journal.describe(book, receipt, lines)
 	text = "\n".join(lines)
 	assert(text.count("Mail") == 2 and not text.contains("Inspect gear"))
+	lines.clear()
+	Journal.describe(book, completed, lines)
+	assert(not "Inspect gear" in "\n".join(lines))
 
 
 func _check_openings() -> void:

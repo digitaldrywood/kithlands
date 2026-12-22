@@ -156,6 +156,7 @@ func (f *fieldSession) paidRewards(rows []journalEntry) {
 		}
 		paid.Loot = f.travelReward(row.ID, paid.Loot)
 		row.Reward = paid.summary()
+		row.GearID, row.GearHeroID = paid.GearID, paid.GearHeroID
 	}
 }
 

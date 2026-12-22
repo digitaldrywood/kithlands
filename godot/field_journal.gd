@@ -435,22 +435,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			lines.append("  ·  ".join(details))
 			if row.get("practice_trade"):
 				practice_link(book, row.practice_trade, row.student, lines)
-			var piece := _reward_piece(book, row.get("gear_id", ""))
-			if piece:
-				var location := "Company bag"
-				if piece.get("owner_id"):
-					location = "Worn by " + str(book._hero(piece.owner_id).get("name", piece.owner_id))
-				elif piece.get("pack_id"):
-					location = str(book._hero(piece.pack_id).get("name", piece.pack_id)) + "’s bag"
-				elif row.get("gear_hero_id"):
-					var recipient: Dictionary = book._hero(row.gear_hero_id)
-					if recipient.get("role") == piece.get("role") and recipient.get("name"):
-						location = "For " + recipient.name
-						if not recipient.get("active") and not book.state.get("can_swap"):
-							lines.append(location + "   ·   Inspect at camp or an inn")
-							location = ""
-				if location:
-					lines.append("[url=reward:%s][color=#91dbef]Inspect gear   ·   %s[/color][/url]" % [piece.id, location])
+			_reward_link(book, row, lines)
 			if row.get("training"):
 				lines.append("[color=#9edebc]Training   %s[/color]" % row.training)
 		book._action("open_log", "Return to journal")
@@ -464,6 +449,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("prologue"):
 		book._story_choices(e, lines)
 		return
+	if e.done:
+		_reward_link(book, e, lines)
 	if e.get("expedition"):
 		_expedition(book, e, lines)
 		if e.active or not e.available:
@@ -652,6 +639,25 @@ static func practice_link(book, trade: String, student: String, lines: PackedStr
 			var status := "Rank %d" % profession.level if profession.learned else "Not learned"
 			lines.append("[url=practice:%s:%s][color=#91dbef]%s   ·   %s[/color][/url]" % [student, trade, caption, status])
 			return
+
+
+static func _reward_link(book, row: Dictionary, lines: PackedStringArray) -> void:
+	var piece := _reward_piece(book, row.get("gear_id", ""))
+	if piece:
+		var location := "Company bag"
+		if piece.get("owner_id"):
+			location = "Worn by " + str(book._hero(piece.owner_id).get("name", piece.owner_id))
+		elif piece.get("pack_id"):
+			location = str(book._hero(piece.pack_id).get("name", piece.pack_id)) + "’s bag"
+		elif row.get("gear_hero_id"):
+			var recipient: Dictionary = book._hero(row.gear_hero_id)
+			if recipient.get("role") == piece.get("role") and recipient.get("name"):
+				location = "For " + recipient.name
+				if not recipient.get("active") and not book.state.get("can_swap"):
+					lines.append(location + "   ·   Inspect at camp or an inn")
+					location = ""
+		if location:
+			lines.append("[url=reward:%s][color=#91dbef]Inspect gear   ·   %s[/color][/url]" % [piece.id, location])
 
 
 static func _reward_piece(book, id: String) -> Dictionary:

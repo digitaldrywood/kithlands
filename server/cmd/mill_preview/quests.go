@@ -184,6 +184,8 @@ type journalEntry struct {
 	Objective   string        `json:"objective"`
 	Progress    string        `json:"progress"`
 	Reward      string        `json:"reward"`
+	GearID      string        `json:"gear_id,omitempty"`
+	GearHeroID  string        `json:"gear_hero_id,omitempty"`
 	Action      string        `json:"action"`
 	Label       string        `json:"label"`
 	Ready       bool          `json:"ready"`

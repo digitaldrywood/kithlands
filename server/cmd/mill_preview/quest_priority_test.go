@@ -587,7 +587,8 @@ func watchReceipt(t *testing.T, level int) (*fieldSession, *councilCard) {
 	return f, card
 }
 
-func TestWatchRewardAfterHandoff(t *testing.T) {
+func archivedWatch(t *testing.T) *fieldSession {
+	t.Helper()
 	f, _ := watchReceipt(t, 2)
 	gloves := f.PaidQuests["watch"].GearID
 	if gloves == "" || f.Lineup[f.Leader] != "alden" {
@@ -605,6 +606,25 @@ func TestWatchRewardAfterHandoff(t *testing.T) {
 			t.Fatalf("watch gloves lost their original recipient after handoff: %+v", receipt)
 		}
 	}
+	for range 8 {
+		g.receipt("Supply run", 1, 0, "", "")
+	}
+	return reloadOrders(t, g)
+}
+
+func TestWatchRewardAfterHandoff(t *testing.T) {
+	g := archivedWatch(t)
+	gloves := g.PaidQuests["watch"].GearID
+	frame := g.frame(false)
+	if len(frame.Recent) != 8 || slices.ContainsFunc(frame.Recent, func(r questPayout) bool { return r.GearID == gloves }) {
+		t.Fatal("expected gloves to age out of recent rewards")
+	}
+	for _, row := range frame.Quests {
+		if row.ID == "watch" && row.Done && row.GearID == gloves && row.GearHeroID == "alden" {
+			return
+		}
+	}
+	t.Fatal("completed Watch entry lost Alden's gloves")
 }
 
 func watchSupper(t *testing.T, f *fieldSession, ready bool) {
