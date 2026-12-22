@@ -7,6 +7,24 @@ const CHESTS := {
 	"archivist": Vector3(0., .365, .169),
 	"boss": Vector3(0., .181, .115),
 }
+const RIG_TIPS := {
+	"reef_mantis": [
+		"Leg@0/Ankle@0", "Leg@1/Ankle@1", "Leg@2/Ankle@2", "Mask/Crown",
+		"Mask/Feeler@", "Mask/Lens@", "Strike@/Hammer@", "Fan",
+	],
+	"kiln_newt": [
+		"Leg@0/Ankle@0/Pad@0", "Leg@1/Ankle@1/Pad@1", "Wake0/Wake1/Wake2/Wake3",
+		"Mask/Crown", "Mask/Chin", "Mask/Gill@",
+	],
+	"lockjaw": ["Scull0/Scull1/Scull2", "Snout/Jaw", "Crest@", "Fore@", "Hind@"],
+	"tollkeeper": ["Escrow", "Eye@", "Mandible@", "Pincer@/Claw@", "Stilt0@", "Stilt1@", "Stilt2@"],
+	"archivist": ["Orbit", "Iris", "Arm0", "Arm1", "Arm2", "Arm3", "Arm4", "Arm5", "Arm6", "Arm7"],
+	"wolf": ["Brush", "Fore@/Fore@Pad", "Hind@/Hind@Pad", "Snout/Jaw", "Snout/Pinna@"],
+	"bat": ["Wing@", "Pinna@"],
+	"boss": ["Wing@", "Hindwing@", "Palpus@"],
+	"slime": ["Fronds", "Palp@"],
+	"goblin": ["Cowl/Chin", "Fore@/Knee@/Boot@", "Hand@/Elbow@"],
+}
 var failed := false
 
 
@@ -15,6 +33,21 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var count := 0
+	for kind in ACTOR.HEIGHTS:
+		_check(RIG_TIPS.has(kind), "Missing enemy rig contract for " + kind)
+		if failed:
+			break
+		count += _rig(kind)
+		if kind in ACTOR.NATIVE_FAUNA:
+			count += _rig(kind, "hatchling")
+		if kind in ACTOR.NATIVE_FAUNA or kind in ["bat", "wolf", "goblin", "slime"]:
+			count += _rig(kind, "guardian")
+	if not failed:
+		print("Checked ", count, " joint bindings across ", ACTOR.HEIGHTS.size(), " enemy families")
+	if failed or "--rigs" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for rate in [12, 30, 60, 120]:
 		for quiet in [true, false]:
 			_dive(rate, quiet)
@@ -66,6 +99,53 @@ func _check(ok: bool, message: String) -> void:
 	if not ok and not failed:
 		push_error(message)
 		failed = true
+
+
+func _rig(kind: String, variant := "hunter") -> int:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "study", "kind": kind, "variant": variant, "x": 0., "z": 0.}, true)
+	var label := kind + "/" + variant + " "
+	_check(actor.body is MeshInstance3D and actor.body.mesh != null, label + "missing body")
+	if failed:
+		actor.free()
+		return 0
+	var anchors := {}
+	for tip in RIG_TIPS[kind]:
+		for side in ["L", "R"] if "@" in tip else [""]:
+			var path: String = tip.replace("@", side)
+			var part := actor.body.get_node_or_null(path) as MeshInstance3D
+			while part != actor.body:
+				_check(part != null and part.mesh != null, label + "missing mesh chain " + path)
+				if failed:
+					actor.free()
+					return 0
+				_check(part.visible == (variant != "hatchling" or part.name != &"Crown"), label + path)
+				anchors[part] = part.position
+				part = part.get_parent() as MeshInstance3D
+	actor.phase = 0.
+	actor._process(1. / 60.)
+	actor.motion = 1.
+	var first_pose := {}
+	var moving := {}
+	for tick in 48:
+		actor.phase += .079
+		var hit := maxf(0., sin((tick - 16) * PI / 16.))
+		var flinch := maxf(0., sin((tick - 32) * PI / 16.))
+		actor._creature.advance(actor, Vector3(0., 0., .075), .03, hit, flinch)
+		for part: MeshInstance3D in anchors:
+			var pose := part.global_transform
+			_check(pose.is_finite() and pose.basis.determinant() > .001, label + "collapsed " + part.name)
+			_check(part.position.is_equal_approx(anchors[part]) and not part.top_level, label + "detached " + part.name)
+			if tick == 0:
+				first_pose[part] = part.basis
+			elif not part.basis.is_equal_approx(first_pose[part]):
+				moving[part] = true
+	for part: MeshInstance3D in anchors:
+		_check(moving.has(part), label + "frozen " + part.name)
+	actor.free()
+	return anchors.size()
 
 
 func _enemy_lunge(kind: String, hz: int, side: float) -> void:
