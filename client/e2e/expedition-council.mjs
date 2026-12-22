@@ -70,6 +70,9 @@ const checkpointStage = ["pledge", "rescue"].find((stage) =>
   process.argv.includes("--resume-" + stage),
 );
 const approach = process.argv.includes("--approach");
+const journalReview = process.argv.find((arg) =>
+  arg.startsWith("--journal-review="),
+);
 const family = visit ? "resident" : approach ? "approach" : "pledge";
 const keyboard = process.argv.includes("--keyboard");
 const portrait = process.argv.includes("--portrait");
@@ -1810,7 +1813,7 @@ async function run() {
       assert.equal(mapped.story.action, rejected.story.action);
       assert(!mapped.council && !mapped.path?.length);
     }
-    await press("Escape");
+    if (!journalReview) await press("Escape");
   }
   async function fieldwork(story, undecided = false) {
     const step = async (input) => {
@@ -1931,7 +1934,16 @@ async function run() {
     return;
   }
   const click = process.argv.find((a) => a.startsWith("--click="));
-  const reopened = await open(click && click.slice(8).split(",").map(Number));
+  const coords = journalReview?.split("=")[1] ?? click?.slice(8);
+  const reopened = await open(coords?.split(",").map(Number));
+  if (journalReview) {
+    assert.equal(reopened.name, card.name);
+    assert.deepEqual(reopened.replies, card.replies);
+    const viewing = await frame((f) => f.council?.name === card.name);
+    assert.equal(viewing.story.action, rejected.story.action);
+    assert.equal(viewing.story.choice_site, reviewSite);
+    assert(!viewing.path?.length);
+  }
   assert.equal(reopened.solved, visit);
   if (approach) {
     assert(reopened.approach);
@@ -2011,7 +2023,7 @@ async function run() {
     await page.setViewportSize({ width: 840, height: 1080 });
     await shot("portrait");
     if (keyboard) await press("1");
-    else await page.touchscreen.tap(411, 814);
+    else await page.touchscreen.tap(411, 890);
     await shot("selected");
     assert.equal((await frame((f) => f.council)).council.solved, false);
     const done = frame((f) => f.council?.solved);

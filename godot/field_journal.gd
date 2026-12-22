@@ -614,6 +614,20 @@ static func objective_action(book, entry: Dictionary) -> void:
 		book._action("show_map", "Show on map")
 
 
+static func can_review(state: Dictionary, site: String) -> bool:
+	return not state.get("combat", false) and state.get("quest_hosts", {}).get(site) in ["pledge", "approach"] and not nearby(state, site).is_empty()
+
+
+static func story_choice(state: Dictionary, story: Dictionary, lines: PackedStringArray) -> void:
+	var site: String = story.get("choice_site", "")
+	if not site:
+		return
+	var kind := "Optional pledge" if state.get("quest_hosts", {}).get(site) == "pledge" else "Trial or combat"
+	if can_review(state, site):
+		kind = "[url=review_choice:%s][color=#f3ce87]Review %s[/color][/url]" % [site, kind.to_lower()]
+	lines.append("%s   ·   [url=choice:%s][color=#91dbef]%s on map[/color][/url]" % [kind, site, story.choice_name])
+
+
 static func story_notes(notes: Array, lines: PackedStringArray, expanded: bool) -> void:
 	var caption := "Back to objective" if expanded else "Story so far   ·   %d" % notes.size()
 	lines.append("[url=story_notes][color=#91dbef]%s[/color][/url]" % caption)
@@ -706,10 +720,16 @@ static func direct_crew(meta: Variant, book) -> void:
 		var story: Dictionary = book._story()
 		if story.get("reminder_site") and book.selection == "quests/" + story.id and meta == "reminder:" + story.reminder_site:
 			book.locate_service.emit(story.reminder_site)
-	elif str(meta).begins_with("choice:"):
+	elif book.page == "quests" and (str(meta).begins_with("choice:") or str(meta).begins_with("review_choice:")):
 		var story: Dictionary = book._story()
-		if story.get("choice_site") and meta == "choice:" + story.choice_site:
-			book.locate_service.emit(story.choice_site)
+		var site: String = story.get("choice_site", "")
+		if not site or book.selection != "quests/" + story.id:
+			return
+		if meta == "choice:" + site:
+			book.locate_service.emit(site)
+		elif meta == "review_choice:" + site and can_review(book.state, site):
+			book.ordered.emit("use:" + site)
+			book.handle_escape()
 	elif str(meta).begins_with("chapter:"):
 		open_chapter(book, str(meta))
 	elif str(meta).begins_with("frontier:crew:"):

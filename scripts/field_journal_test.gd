@@ -47,6 +47,10 @@ class Page:
 	var page := "quests"
 	var trade := ""
 	var comparing_reward := false
+	var closed := false
+
+	func handle_escape() -> void:
+		closed = true
 
 	func _story() -> Dictionary:
 		return state.get("story", {})
@@ -513,10 +517,12 @@ func _check_tracking() -> void:
 	hud.tracked.action = "use:inn"
 	hud.locate_choice.connect(func(id): events.append("locate:" + id))
 	hud.tracked.choice_site = "inn"
+	hud.tracked.choice_name = "Elin"
 	hud.info.quest_hosts = {"inn":"pledge"}
 	hud.info.nearby = []
 	route.context_button(hud, 64)
 	assert(route.secondary_label == "Optional pledge   ·   Map")
+	assert(route.secondary_detail == "Elin   ·   SW  ·  5 m")
 	route.secondary.button_down.emit()
 	route.secondary.pressed.emit()
 	assert(events.back() == "locate:inn")
@@ -532,6 +538,7 @@ func _check_tracking() -> void:
 	route.secondary.pressed.emit()
 	assert(events.back() == "use:inn")
 	hud.tracked.erase("choice_site")
+	hud.tracked.erase("choice_name")
 	hud.tracked.reminder_site = "inn"
 	hud.options = [{"id":"inn"}]
 	hud.sites.inn.name = "Blower Pip"
@@ -1035,6 +1042,34 @@ func _check_story_tracking() -> void:
 	page.selection = "quests/alden"
 	Journal.direct_crew("reminder:speaker", page)
 	assert(targets == ["speaker"] and page.state.guidance == "detour_alden")
+	story.choice_site = "mill"
+	story.choice_name = "Elin"
+	page.state.quest_hosts = {"mill": "pledge"}
+	var links := PackedStringArray()
+	Journal.story_choice(page.state, story, links)
+	assert("choice:mill" in links[0] and "review_choice" not in links[0])
+	page.ordered.connect(func(id): targets.append(id))
+	Journal.direct_crew("choice:mill", page)
+	Journal.direct_crew("review_choice:mill", page)
+	page.state.nearby = [{"id": "mill"}]
+	Journal.story_choice(page.state, story, links)
+	assert("Review optional pledge" in links[1])
+	page.state.combat = true
+	Journal.direct_crew("review_choice:mill", page)
+	page.state.combat = false
+	page.selection = "quests/detour_alden"
+	Journal.direct_crew("review_choice:mill", page)
+	page.selection = "quests/alden"
+	Journal.direct_crew("review_choice:other", page)
+	assert(not page.closed and targets == ["speaker", "mill"])
+	page.state.quest_hosts.mill = "approach"
+	Journal.story_choice(page.state, story, links)
+	assert("Review trial or combat" in links[2])
+	Journal.direct_crew("review_choice:mill", page)
+	assert(page.closed and targets == ["speaker", "mill", "use:mill"])
+	story.erase("choice_site")
+	story.erase("choice_name")
+	page.state.nearby.clear()
 	for route in ["detour_alden", "aid_alden_0", "keepsake_alden", "rare_alden", "@work"]:
 		page.state.guidance = route
 		Journal.objective_action(page, story)

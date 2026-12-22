@@ -2066,6 +2066,7 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		Roster.project(state, lines)
 	if main_story:
 		notice.text = Journal.story_notice(story, state.message)
+	Journal.story_choice(state, story, lines)
 	lines.append(story.description)
 	Journal.story_task(story, lines)
 	if guide_quest:
@@ -2097,8 +2098,6 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if main_story and story.get("reminder_site") and site_names.has(story.reminder_site):
 		lines.append("[url=reminder:%s][color=#91dbef]Story help  ·  Show %s on map[/color][/url]" % [story.reminder_site, site_names[story.reminder_site]])
-	if story.get("choice_site"):
-		lines.append("[url=choice:%s][color=#91dbef]Show %s on map[/color][/url]" % [story.choice_site, story.choice_name])
 	if story.get("contract_bonus"):
 		lines.append("[color=#8de0b2]Contract bonus[/color]   " + story.contract_bonus)
 	if story.get("promise"):

@@ -289,6 +289,11 @@ func context_button(hud, y: float) -> void:
 		var pledge: bool = hosts != null and hosts.get(hud.tracked.choice_site) == "pledge"
 		secondary_label = "Optional pledge" if pledge else "Trial or combat"
 		secondary_label += "   ·   Map" if secondary_action.begins_with("map:") else "   ·   Review"
+		secondary_detail = hud.tracked.get("choice_name", "")
+		if secondary_detail and secondary_action.begins_with("map:"):
+			var site: Dictionary = hud.sites[hud.tracked.choice_site]
+			var hero: Dictionary = hud.info.party[int(hud.info.leader)]
+			secondary_detail += "   ·   " + bearing(Vector2(site.x - hero.x, site.z - hero.z))
 	hud._place(secondary, 17, y, 276, 44, secondary_label)
 
 
