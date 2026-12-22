@@ -15,6 +15,31 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _check_opening_trace(region: REGION, id: String, frame: Dictionary) -> void:
+	if id not in ["rook", "fenn"]:
+		_check(region._trace_light == null, id + " inherited clue light")
+		return
+	var light := region._trace_light
+	var plume := region._trace_plume
+	var bounds: AABB = region.story_bounds["origin_" + id + "_0"]
+	_check(bounds.grow(.03).has_point(light.position - Vector3.UP * .19), id + " light misses clue")
+	var paint := plume.material_override as ShaderMaterial
+	_check(paint.get_shader_parameter("draught") == (id == "fenn"), id + " incorrect plume")
+	region.still_apparatus = true
+	for stage in [1, 0, 1, 12, 0]:
+		region.refresh(frame.merged({"origin_step": stage}, true))
+		_check(plume.visible == (stage == 0), id + " wrong trace state")
+		_check(is_equal_approx(light.light_energy, 2.4 if stage == 0 else .35), id + " wrong light energy")
+		_check(paint.get_shader_parameter("still"), id + " moving trace")
+	region.still_apparatus = false
+	region.refresh(frame.merged({"origin_step": 1}, true))
+	var fade := region._trace_fade
+	region.refresh(frame.merged({"origin_step": 1}, true))
+	_check(fade != null and region._trace_fade == fade, id + " restarted trace fade")
+	region.refresh(frame.merged({"origin_step": 0}, true))
+	_check(not fade.is_running() and plume.visible and not paint.get_shader_parameter("still"), id + " stale fade")
+
+
 func _check_dials(region: Node3D, id: String) -> void:
 	var dials: MultiMeshInstance3D = region._trial_dials
 	if id not in ["alden", "fenn"]:
@@ -470,6 +495,7 @@ func _run() -> void:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
 		_check_tables(region, id)
+		_check_opening_trace(region, id, frame)
 		_check(region.has_fieldwork_motion("origin_" + id + "_6"), id + " missing fieldwork motion")
 		_check(not region.has_fieldwork_motion("mint") and not region.has_fieldwork_motion(""), id + " lost gathering cue")
 		if id not in ["alden", "fenn"]:

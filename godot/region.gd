@@ -143,6 +143,9 @@ var land_keys: Array[String] = []
 var _active_land := ""
 const SAMPLE_ACTIONS := {"Ore": "extract", "Bloom": "listen", "Fronds": "trace", "Flax": "reap"}
 var _sample_action := ""
+var _trace_light: OmniLight3D
+var _trace_plume: MeshInstance3D
+var _trace_fade: Tween
 var _field_sample_site := ""
 var _field_sample: MeshInstance3D
 var _net_site := ""
@@ -677,6 +680,9 @@ func _stream_homeland(point: Vector3) -> void:
 		_trial_dials = null
 		_gear_board = ""
 		millwheels.clear()
+		_trace_light = null
+		_trace_plume = null
+		_trace_fade = null
 		_field_sample = null
 		_field_sample_site = ""
 		_net_site = ""
@@ -938,6 +944,8 @@ func refresh(data: Dictionary) -> void:
 		set_orchard_chapter(int(data.get("origin_step", 0)))
 	if _trial_dials:
 		_set_dials(data.get("gear_board", ""))
+	if _trace_light:
+		_refresh_trace(int(data.get("origin_step", 0)) == 0)
 	if _field_sample:
 		_field_sample.visible = int(data.get("origin_step", 0)) <= 6
 	if _net_ropes:
@@ -1202,6 +1210,53 @@ static func dial_pose(i: int, direction: int) -> Transform3D:
 	return Transform3D(Basis(Vector3.BACK, -direction * PI / 2.), hub)
 
 
+func _mount_trace(pose: Transform3D, draught: bool) -> void:
+	var source := Vector3(.37, .81, .256) if draught else Vector3(0., .968, 0.)
+	_trace_light = OmniLight3D.new()
+	_trace_light.position = pose * source + Vector3.UP * .19
+	_trace_light.light_color = Color("60bbff") if draught else Color("ff953c")
+	_trace_light.omni_range = 3.1
+	_trace_light.light_energy = .35
+	_trace_light.distance_fade_enabled = true
+	_trace_light.distance_fade_begin = 16.
+	_trace_light.distance_fade_length = 6.
+	_scenery(_trace_light)
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://opening_trace.gdshader")
+	paint.set_shader_parameter("draught", draught)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1., 1.32)
+	_trace_plume = MeshInstance3D.new()
+	_trace_plume.mesh = quad
+	_trace_plume.position.y = .26 * quad.size.y - .19
+	_trace_plume.material_override = paint
+	_trace_plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_trace_plume.visibility_range_end = 23.
+	_trace_plume.hide()
+	_trace_light.add_child(_trace_plume)
+
+
+func _refresh_trace(active: bool) -> void:
+	var paint := _trace_plume.material_override as ShaderMaterial
+	if paint.get_shader_parameter("still") != still_apparatus:
+		paint.set_shader_parameter("still", still_apparatus)
+	if _trace_fade and _trace_fade.is_running():
+		if not active and not still_apparatus:
+			return
+		_trace_fade.kill()
+	elif active == _trace_plume.visible:
+		return
+	if active or still_apparatus:
+		_trace_light.light_energy = 2.4 if active else .35
+		paint.set_shader_parameter("intensity", 1. if active else 0.)
+		_trace_plume.visible = active
+	else:
+		_trace_fade = _trace_light.create_tween()
+		_trace_fade.tween_property(_trace_light, "light_energy", .35, .64)
+		_trace_fade.parallel().tween_property(paint, "shader_parameter/intensity", 0., .64)
+		_trace_fade.tween_callback(_trace_plume.hide)
+
+
 func story_site(site: Dictionary) -> void:
 	var x: float = site.x
 	var z: float = site.z
@@ -1247,7 +1302,10 @@ func story_site(site: Dictionary) -> void:
 					renewal.visibility_range_end = 31.
 					renewal.hide()
 					_scenery(renewal)
-				lamp(x, z, color, 2.9)
+				if evidence in ["rookTrace0", "fennTrace0"]:
+					_mount_trace(pose, evidence == "fennTrace0")
+				else:
+					lamp(x, z, color, 2.9)
 				return
 			var pieces := {"ore": "Ore", "flower": "Moon", "altar": "Prism", "treasure": "Cache"}
 			var piece: String = pieces.get(site.prop, "Rune")
