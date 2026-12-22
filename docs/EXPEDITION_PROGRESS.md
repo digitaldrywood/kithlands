@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Returning from the map
+
+With 07d7bceb, H then M opens the map even in a clean view. Closing the map restores the prior HUD setting. The headless field_travel_camera_test.gd --hidden-map run covered both revival settings, the spirit map, journal entry and touch photo mode. In 4a4f68fe, field_save_queue_test.gd, field_class_picker_test.gd, field_action_tip_test.gd and field_resume_test.gd passed the tall creator and field shortcut checks. In 0517f579 the headless field_civic_test.gd --cross-slope replay reduced maximum boot penetration from 16.8 to 0.5 mm on 24 turns. The 72 walking cases passed with --footfalls. These changes need visual review. The browser preview stays on e2482df1 pending inspection of expedition-work-camera.mjs --controls, expedition-headwear.mjs --touch --phone-classes and FIELD_CROSS_SLOPE=1 expedition-benchmark.mjs.
+
 ## December 22 · Drawing the bow
 
 In e2482df1 the upper arm rolls to put the elbow hinge in the draw plane. In the Pine Hunter regression, peak wrist rotation at 60 Hz fell from 112° per frame to 19.4°. `godot --headless --path godot --script "$PWD/scripts/field_volley_test.gd" --quit-after 600 -- --grip` passed for seven archers at 24, 60 and 120 Hz. In the [first six intervals](proofs/expedition-orders-wpDkUJ/draw-c.webp) at 60 Hz, the hand follows the string across the chest without the earlier wrist reversal. The [turn toward a rear target](proofs/expedition-orders-wpDkUJ/draw-d.webp) at 24 Hz reaches the mark before release on frame eight. Reproduce with `FIELD_PROFILE=1 FIELD_FOUNDER=1 FIELD_PORT=23222 bash scripts/expedition.command build` and `node client/e2e/expedition-turn.mjs 23222 --hero=alden --strike-turn --draw-wrist`, then repeat with `--rear-draw`. These Chrome poses use a stationary Alden and a staged target. The sleeve hides part of the wrist at full draw.
