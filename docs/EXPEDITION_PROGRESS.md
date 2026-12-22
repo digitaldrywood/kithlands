@@ -2,6 +2,8 @@
 
 ## December 22 · Paving the five landings
 
+The regular b8ff00f5 build on port 22114 passed node client/e2e/expedition-return.mjs 23321 rook --timing and the same check with fenn. I checked each cold arrival and reload, then compared both served pack URLs with the tested file byte for byte. Port 19728 still uses the original server and its own save.
+
 The [shell path](proofs/expedition-landings-PnFgj1zC/spiral.webp) now reaches the spiral from both sides. The [north bridge](proofs/expedition-landings-PnFgj1zC/crossing.webp) has two amber lamps set into the stone shoulders. The tree hides the left lamp’s base from this angle. In each comparison 50d4daa9 is above b8ff00f5. I inspected the 1280×720 views with and without the HUD for [Glasshouse Hollow](proofs/expedition-landings-PnFgj1zC/glasshouse.webp) and [Ashfall Orchard](proofs/expedition-landings-PnFgj1zC/ashfall.webp). The benchmark places Alden at each landmark for comparison.
 
 The new field_terrain_test.gd check reproduced a break at all three shell landings and paving inside two hexagonal rims by up to 7.6 cm. With 81775a37, contacts on opposite edges span 2.90–2.93 m at all five landings. All 291,741 terrain samples and 22 bridge openings passed. The headless field_kiln_test.gd checked 16 approaches, both kiln sizes and a blocked lamp site. The lanterns in cf683640 share the existing iron and fire geometry batches. The final pass in b8ff00f5 lights the surrounding stone.
