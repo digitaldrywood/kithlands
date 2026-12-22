@@ -2,17 +2,17 @@
 
 ## December 22 · Helmets in party portraits
 
-In 032d1b9b the party portrait uses the helmet mesh, fit and material from the equipped model. Removing it restores the cosmetic headwear selection. Headless field_head_test.gd verified these switches on 38 race and class fittings. The camera check now projects the deformed vertices of skinned meshes, including Fenn’s moving tail. The maximum half-span was 0.476 of the frame. The rendered comparison of Alden in a laurel and a helmet is pending.
+In 032d1b9b the party portrait uses the helmet mesh, fit and material from the equipped model. Removing it restores the cosmetic headwear selection. Headless field_head_test.gd verified these switches on 38 race and class fittings. The camera check now projects the deformed vertices of skinned meshes, including Fenn’s moving tail. The maximum half-span was 0.476 of the frame. I ran node client/e2e/expedition-party.mjs 23288 --laurel and repeated it with --helmet. [Compare the portraits above the matching field models](proofs/expedition-camp-TIrXrIQF/helmet.webp). Both show the helmet replacing the laurel. The crown marker overlaps the upper rim of the portrait. The two views used isolated copies of the same three-person party.
 
 ## December 22 · Braking into a predator turn
 
-In 1a6dc765 the reef mantis and kiln newt keep the position of each planted foot when running turns into a stationary pivot. The headless field_bank_test.gd replay failed on all 108 combinations before the change. The largest single-frame slip was 294 mm. Afterward the largest drift over an entire planted interval was 0.46 mm, and at least half the feet remained grounded. The full bank suite passed. The combined stop and pivot camera route in 4fee8b70 still needs browser inspection.
+In 1a6dc765 the reef mantis and kiln newt keep the position of each planted foot when running turns into a stationary pivot. The headless field_bank_test.gd replay failed on all 108 combinations before the change. The largest single-frame slip was 294 mm. Afterward the largest drift over an entire planted interval was 0.46 mm, and at least half the feet remained grounded. The full bank suite passed. I ran FIELD_PREDATOR_STOP=1 FIELD_PREDATOR_PIVOT=1 FIELD_GLASS=1 FIELD_DOORWAYS=1 node client/e2e/expedition-benchmark.mjs 23289 with an isolated profile server on 4e5b6b7b. [See both animals turn and settle](proofs/expedition-camp-TIrXrIQF/pivots.webp). Chrome captured 20 frames per animal. The foreground light hides part of the mantis’s back feet, so the drift figures come from the headless replay.
 
 ## December 22 · Fenn turns and Brin comes home
 
 Build a8160fee is on the [saved preview](http://127.0.0.1:22114/). The served index.pck matched the tested export byte for byte. [Fenn’s tail bends into the fluke](proofs/expedition-footing-pBvNA2wi/fenn.webp) without the field lighting pass exposing a second rigid tail. The headless swim test covered 2,340 poses and eight jumps with at least 3.15 mm ground clearance. I checked the Chrome turns, sprint and stop. The saved homeland appeared after 10.35 seconds cold and 8.65 seconds on reload in one local run.
 
-The experimental delay in Vale construction coincided with a WebAssembly crash on Brin’s return. I removed that experiment. [The turn-in, pouch and receipt](proofs/expedition-footing-pBvNA2wi/brin.webp) passed in headless Chrome with node client/e2e/expedition-council.mjs 23282 brin --veteran. The test waits for the next playable camp response and checks the 10 gold receipt and removal of the pouch. Full make test is running separately.
+The experimental delay in Vale construction coincided with a WebAssembly crash on Brin’s return. I removed that experiment. [The turn-in, pouch and receipt](proofs/expedition-footing-pBvNA2wi/brin.webp) passed in headless Chrome with node client/e2e/expedition-council.mjs 23282 brin --veteran. The test waits for the next playable camp response and checks the 10 gold receipt and removal of the pouch. The full make test passed, including the uncached mill_preview package in 1,885 seconds.
 
 ## December 22 · Lockjaw settles after turning
 
