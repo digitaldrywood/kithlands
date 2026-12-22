@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Checking a drop before pickup
+
+Build 258de680 shows gains, losses and unmet requirements below a single gear drop. After taking the gold, the available space shows what the item replaces and how normal hits change. The comparison stays separate from the take button and clears when the loot changes. Piles with multiple items retain individual verdicts and inspections.
+
+Ran `node client/e2e/expedition-loot.mjs 23075 --charm --inspect` and repeated with `--swap --inspect`. Inspected the [charm](proofs/expedition-inline-rNvO0rKe/charm.webp) and [helm](proofs/expedition-inline-rNvO0rKe/swap.webp) before and after taking gold, plus the [charm](proofs/expedition-inline-rNvO0rKe/charm-tall.webp) and [helm](proofs/expedition-inline-rNvO0rKe/swap-tall.webp) in portrait Chrome. Both sessions retained the gold, gear and auto-loot setting on restart. `godot --headless --path godot --quit-after 600 --script "$PWD/scripts/field_loot_window_test.gd"` passed with long names, blocked gear, multiple items and gold-only refreshes.
+
 ## December 22 · When a charm costs a heal
 
 Build 8af88d63 compares the effect of a complete gem and enchantment pair alongside ratings and set bonuses. A swap that raises power but removes healing now reads as a trade-off. An incomplete pair grants nothing, and identical effects cancel. The warning appears on hover and inside the item details.
