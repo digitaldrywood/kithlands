@@ -1077,7 +1077,18 @@ func TestCouncilFixture(t *testing.T) {
 		if !f.storyAction("story:" + id) {
 			t.Fatal("invalid origin", id)
 		}
-		if stage := os.Getenv("KITHLANDS_COUNCIL_CHECKPOINT"); stage == "pledge" {
+		if route := os.Getenv("KITHLANDS_COUNCIL_ROUTE"); route != "" {
+			if route == "pledge" {
+				f.Chapters[id] = restoration
+				f.questItem("vow:"+id, 1)
+			} else {
+				f.Chapters[id] = sentinel
+				f.questItem("approach:"+id, offerAid)
+			}
+			target := strings.TrimPrefix(f.currentStoryCard().Action, "use:")
+			f.warp(f.place(target).point)
+			f.chartPosition(&fieldFrame{}, 0)
+		} else if stage := os.Getenv("KITHLANDS_COUNCIL_CHECKPOINT"); stage == "pledge" {
 			f.Chapters[id] = restoration
 			f.questItem("vow:"+id, 1)
 			f.questItem("evidence:"+id, 1)

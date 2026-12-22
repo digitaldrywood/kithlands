@@ -455,6 +455,34 @@ func _host_proof(out: String) -> void:
 	stage.free()
 
 
+func _check_story_markers() -> void:
+	var chart := ATLAS.new()
+	root.add_child(chart)
+	var mill := {"id":"origin_alden_2", "name":"Align the millstone pointers", "kind":"story", "story":"alden", "x":4., "z":2.}
+	var guard := {"id":"origin_alden_7", "name":"Defeat Siltbell", "kind":"story", "story":"alden", "x":6., "z":2.}
+	chart.world = {"areas":[], "sites":[mill, guard], "origins":[{"id":"alden", "x":0., "z":0., "d":260.}]}
+	for site: Dictionary in [mill, guard]:
+		var original := site.duplicate()
+		var task := "Trace the cistern pipe" if site == mill else "Open a channel for Siltbell"
+		var chapter := {"id":"alden", "action":"use:" + site.id, "objective":task}
+		chart.tracked = chapter
+		chart.update_state({"story":chapter, "leader":0, "party":[{"x":4., "z":2.}], "available":[mill.id, guard.id], "guidance":"@story", "survey_rev":1, "surveyed":[[1, 0]]})
+		chart.toggle(site)
+		chart.factor = 2.
+		chart.compass.inspect(chart)
+		chart.pins.assign([{"site":chart._map_site(site), "at":chart.project(chart.world_point(site))}])
+		check(chart.service.get("name") == task, "Chart request still shows " + original.name)
+		var pin_seen := false
+		for pin in chart.pins:
+			if pin.site.id == site.id:
+				chart.hover = chart._hit(pin.at)
+				pin_seen = PANEL._hint(chart).begins_with(task)
+		check(pin_seen, "Explored pin missing " + task)
+		check(site == original, "Changed permanent chapter site")
+		chart.toggle()
+	chart.free()
+
+
 func _check_service_map() -> void:
 	var chart := ATLAS.new()
 	root.add_child(chart)
@@ -699,6 +727,7 @@ func _run() -> void:
 	_check_map_clicks()
 	_check_spirit_chart()
 	_check_coach_payment()
+	_check_story_markers()
 	_check_service_map()
 	_check_vault()
 	_check_inlays()

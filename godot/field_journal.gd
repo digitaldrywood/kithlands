@@ -943,7 +943,10 @@ static func story_progress(entry: Dictionary) -> String:
 	if entry.get("completion_reward"):
 		if entry.get("offer"):
 			return "Quest available"
-		return str(entry.progress).replace(" / ", "/") + " steps complete"
+		var progress := str(entry.progress).replace(" / ", "/")
+		if progress.get_slice("/", 0).is_valid_int() and progress.get_slice("/", 1).is_valid_int():
+			return progress + " steps complete"
+		return progress
 	return str(entry.get("progress", ""))
 
 

@@ -378,6 +378,8 @@ func _check_tracking() -> void:
 	opening.progress = "2 / 10"
 	opening.objective = "Light every petal on the bloom"
 	assert(Journal.story_progress(opening) == "2/10 steps complete")
+	assert(Journal.story_progress({"progress":"Evidence 1 / 2", "completion_reward":"Seal"}) == "Evidence 1/2")
+	assert(Journal.story_progress({"progress":"Second chance", "completion_reward":"Seal"}) == "Second chance")
 	assert(Journal.tracker_line(opening) == opening.objective)
 	var clue := "The pump coughs up a living blight."
 	var report := {"description": clue + " Mastered the pump.", "objective": "Defeat the blight", "notes": [{"text": clue}]}

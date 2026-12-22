@@ -66,6 +66,9 @@ const promise = ["waiting", "reunion"].find((s) =>
 const visit = Boolean(promise) || process.argv.includes("--visit");
 const kept = process.argv.includes("--kept");
 const skip = process.argv.includes("--unpledged");
+const mapRoute = ["rescue", "pledge"].find((route) =>
+  process.argv.includes("--map-" + route),
+);
 const rescueReminder = process.argv.includes("--rescue-reminder");
 const checkpointStage = ["pledge", "rescue"].find((stage) =>
   process.argv.includes("--resume-" + stage),
@@ -85,6 +88,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_ROUTE: mapRoute ?? "",
     KITHLANDS_COUNCIL_ARCHIVE: process.argv.includes("--archive") ? "1" : "",
     KITHLANDS_COUNCIL_SUPPER: supper ? "1" : "0",
     KITHLANDS_COUNCIL_WATCH_SUPPER: watchSupper,
@@ -1801,6 +1805,22 @@ async function run() {
     await press("j");
     await shot("handoff");
     await press("Escape");
+  }
+  if (mapRoute) {
+    const initial = await frame((f) => f.story?.id === hero);
+    await press("m");
+    await shot("chart");
+    const point = process.argv.find((arg) => arg.startsWith("--marker="));
+    if (point) {
+      await page.mouse.move(...point.slice(9).split(",").map(Number));
+      await shot("hover");
+    }
+    const current = await frame((f) => f.story?.id === hero);
+    assert.equal(current.story.action, initial.story.action);
+    assert.equal(current.story.objective, initial.story.objective);
+    assert.deepEqual(errors, []);
+    console.log("PASS chart", mapRoute, current.story.objective);
+    return;
   }
   if (rescueReminder) {
     const speaker = await open();

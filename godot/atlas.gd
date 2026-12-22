@@ -149,6 +149,14 @@ func _map_site(site: Dictionary) -> Dictionary:
 		choice.name = chapter.choice_name
 		choice.prop = "quest"
 		return choice
+	if (
+		chapter and chapter.get("objective") and site.get("story") == chapter.get("id")
+		and site.get("kind") == "story" and chapter.get("action") == "use:" + site.id
+		and (site.get("prop") != "npc" or chapter.get("promise"))
+	):
+		var current := site.duplicate()
+		current.name = chapter.objective
+		return current
 	return site
 
 
