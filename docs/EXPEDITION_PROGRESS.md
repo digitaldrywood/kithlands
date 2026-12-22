@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Shadows under the first clues
+
+Build d231aeca shades the four feet and underside of all twelve quest table models using their placement and rotation. The ember jar stands on an extra layer of paving. A terrain-only shadow passed numeric tests but disappeared in the browser. The final shadow shares the chalk circle mesh and fades inside the ring. The compressed browser pack grew by 2,035 bytes.
+
+Compare the original on the left with the new [vial table](proofs/expedition-contact-Cq2JpNr8/fenn.webp) and [ember jar](proofs/expedition-contact-Cq2JpNr8/rook.webp) on the right. I inspected [Glasshouse Hollow](proofs/expedition-contact-Cq2JpNr8/fenn-arrival.webp) and [Ashfall Orchard](proofs/expedition-contact-Cq2JpNr8/rook-arrival.webp) with and without the HUD. Both quests awarded 12 XP and 10 gold. Ran `node client/e2e/expedition-turn.mjs 23072 --hero=fenn --opening --arrival-pair --vials` and repeated with `--hero=rook --jar` in place of the Fenn options. Used port 23066 for the baseline. Matched native Metal captures remain open.
+
+Godot passed `godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_terrain_test.gd" -- "$h/solidInit120.json"` and the equivalent field_exterior_test.gd run using the nine-origin frame. Checked rotated feet, the jar shadow surface, 291,741 floor and slope samples and 27 roofs. Five tests passed with `cd client && npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1 && npm run build` before the final jar adjustment. The full nine-mount field_jump_test.gd run through 75c1286d and `make test` through 8949f1ac also passed.
+
 ## December 22 · Turning after touchdown
 
 Build 75c1286d keeps a stationary mount out of the running reversal when the camera turns after landing. Previously all four hooves could rise four millimetres at once. Measuring the sole offset during that lift also biased the rest of the ride test. The test now records the offset before jumping. A sharp turn at speed temporarily shortens the stride. Shorter legs spend longer on the ground in a sidestep.
