@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 22 · Where the blade ends
+
+In 21969e93 [the contact frame sits between windup and follow-through](proofs/expedition-strikes-xn5x5Lgf/blades.webp) for Kest, Fenn and Vara, top to bottom. The old centerline missed Kest’s curved edge by 201 mm. All three flashes originated within 0.07 mm of a mesh vertex on frame eight in Chrome using `node client/e2e/expedition-turn.mjs 23271 --strike-turn --hero=kest --frost-strike` and the other two founders. The headless field_limb_test.gd passed all 38 selections.
+
+## December 22 · Knee clearance
+
+In 037c40ff [Rook’s boots clear the robe](proofs/expedition-strikes-xn5x5Lgf/robe.webp) on a standing jump and a moving jump. Reviewed the front and running captures from `node client/e2e/expedition-turn.mjs 23271 --hero=rook --jump --front-view`. Eight headless `field_drape_test.gd -- --robe` combinations covered Rook and Mira with two outfits at 30 and 120 Hz including mounting. The live camera skipped the exact landing frame.
+
+## December 22 · The drowned ledger
+
+The [two approaches to Sol’s first clue](proofs/expedition-strikes-xn5x5Lgf/oath.webp) show a flood line, curled pages and a cold bowl beside the surviving oath in 09748a97. Only solTrace0 changed among 295 meshes. Inspected Chrome on the private profile and ran the normal export with `node client/e2e/expedition-turn.mjs 23272 --hero=sol --opening --around-prop`. Sol earned 12 XP, 10 gold and the Amber sunrise trinket. The lettering reads as gold marks at this distance.
+
 ## December 22 · Frostblades at rest
 
 [Before and after](proofs/expedition-contact-dEW69LnA/frost.webp) shows Kest, Fenn and Vara with three regional blades and three shoulder sets. Vara also wears a split leather winter skirt. Main hand, shoulder and leg loot replace the corresponding parts independently. Across 38 combinations the headless fitting, bow, replacement, surface, rig, motion and fall checks passed. The browser creator tour covered all 38 combinations and restored the hero on reload. The Brotli compressed game pack grew from 12,369,180 to 12,643,647 bytes between 70403134 and af5c049f, including the other gameplay and rendering changes.

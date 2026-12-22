@@ -644,7 +644,7 @@ Improve:
 - [x] Race-specific anatomy · [Front and side views of all nine founders in 27 outfits](proofs/expedition-mantle-4eVFQWgr/outfits.jpg) show Kest’s beak, Sol’s tusks and Oren’s branching crown above the fitted collars. [The palm study](proofs/expedition-joint-lM2T5hBO/palms.webp) shows webbing between Fenn’s fingers. [All five of Fenn’s starting outfits](proofs/expedition-sunrise-ZcLCBZSr/creator.webp) leave the tail and fluke exposed.
 - [ ] Skeletal rigging · [Founder skeletons](EXPEDITION_PROGRESS.md#december-22--founder-skeletons) verified across 38 builds. Enemy joint checks in 34c757de cover 238 attachments on 18 forms across ten families. Run `godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" --quit-after 600 -- --rigs`. These are rigid mesh pivots. Full skin deformation and visual review remain open.
 - [ ] Skin weighting · [Flexible boot cuffs on the eight walking rigs](EXPEDITION_PROGRESS.md#december-17--knee-bends) checked with both robe cuts. [Fitted leg armor](EXPEDITION_PROGRESS.md#december-17--fitted-leg-armor) checked at two angles on Alden with motion tests across 38 outfits.
-- [ ] Clothing deformation · [Robes on the ground](EXPEDITION_PROGRESS.md#december-22--robes-on-the-ground) · [Stitching the leaves](EXPEDITION_PROGRESS.md#december-20--stitching-the-leaves-into-the-robe) · [Following the heel](EXPEDITION_PROGRESS.md#december-20--following-the-heel-through-a-stride) · [Nine mantle fits, turns and sprint recovery](proofs/expedition-drape-pZ6PBEwn/README.md)
+- [ ] Clothing deformation · [Knee clearance](EXPEDITION_PROGRESS.md#december-22--knee-clearance) · [Robes on the ground](EXPEDITION_PROGRESS.md#december-22--robes-on-the-ground) · [Stitching the leaves](EXPEDITION_PROGRESS.md#december-20--stitching-the-leaves-into-the-robe) · [Following the heel](EXPEDITION_PROGRESS.md#december-20--following-the-heel-through-a-stride) · [Nine mantle fits, turns and sprint recovery](proofs/expedition-drape-pZ6PBEwn/README.md)
 - [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
 - [x] Equipment attachment
 - [x] Character customization · Reviewed [three face contours across nine races](proofs/expedition-contour-HtGu7aEY/README.md) and [reset and undo on a phone layout](proofs/expedition-portraits-Bu5COM1Y/appearance.webp). [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) preserve the chosen appearance. [Rook’s high crown and Fenn’s swept fins](EXPEDITION_PROGRESS.md#december-19--volcanic-and-aquatic-crests) survived save and reload in Chrome with mouse and emulated touch.
@@ -663,7 +663,7 @@ Each race must have distinctive:
 - [ ] Architecture · [Shell and clay roofs](EXPEDITION_PROGRESS.md#december-22--shell-and-clay-roofs) · [A pearl and a kelp frond](EXPEDITION_PROGRESS.md#december-21--a-pearl-and-a-kelp-frond) · [Finding the return stones](EXPEDITION_PROGRESS.md#december-22--finding-the-return-stones)
 - [x] Clothing · [Tail, feather and winter cuts](proofs/expedition-contact-dEW69LnA/frost.webp), [kiln, foundry and highland robes](proofs/expedition-contact-dEW69LnA/poses.webp) and [regional guard fittings](proofs/expedition-strikes-B4JQU0RB/blade.webp)
 - [x] Equipment design · [Frostblade swords and shoulders](proofs/expedition-contact-dEW69LnA/frost.webp) for Kest, Fenn and Vara and [shields and shoulders](proofs/expedition-strikes-B4JQU0RB/blade.webp) for Alden, Brin, Mira, Oren, Rook and Sol. These cover a distinctive kit per race. Some classes still share weapons.
-- [ ] Starting environment · [Kest’s raided nest](EXPEDITION_PROGRESS.md#december-21--the-raided-nest)
+- [ ] Starting environment · [The drowned ledger](EXPEDITION_PROGRESS.md#december-22--the-drowned-ledger) · [Kest’s raided nest](EXPEDITION_PROGRESS.md#december-21--the-raided-nest)
 - [x] Racial traits
 - [x] Available classes
 - [x] Gathering or combat advantages
@@ -967,7 +967,7 @@ Include:
 - [x] Enemy awareness and pursuit
 - [x] Enemy leashing
 - [x] Preserve [enemy health and incoming attacks](EXPEDITION_PROGRESS.md#december-17--pursuit-during-a-handoff) when switching to a distant healer while the tank is still fighting. Keep patrol boundaries intact.
-- [x] Melee and ranged combat · [Back-line movement and portrait handoffs](proofs/expedition-crossing-xvjHXmqz/README.md)
+- [x] Melee and ranged combat · [Where the blade ends](EXPEDITION_PROGRESS.md#december-22--where-the-blade-ends) · [Back-line movement and portrait handoffs](proofs/expedition-crossing-xvjHXmqz/README.md)
 - [x] Interruptible abilities
 - [x] Check [automatic interrupt priorities](EXPEDITION_PROGRESS.md#december-17--overlapping-casts-and-guard) when guard protects only the first attacker’s target, expires during a second cast or cannot prevent a knockdown. Preserve manual targeting.
 - [x] Cast times
