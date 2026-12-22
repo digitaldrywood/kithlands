@@ -1277,6 +1277,20 @@ try {
         assert(outside(released, pulse));
       }
       await shot("pulse");
+      if (process.argv.includes("--windup")) {
+        for (const [fraction, stage] of [
+          [0.4, "pulse-brace"],
+          [0.16, "pulse-release"],
+        ]) {
+          const sample = await waitFor(
+            (f) =>
+              !f.warning || f.warning.remaining <= pulse.remaining * fraction,
+          );
+          assert.equal(sample.warning?.effect, "vent_pulse");
+          assert(sample.warning.remaining > 0);
+          await shot(stage);
+        }
+      }
       impact = await waitFor((f) => f.waves.length || !f.warning);
       assert.equal(impact.waves.length, 1);
       assert.equal(impact.waves[0].label, groundSpell.label);

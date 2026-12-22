@@ -31,6 +31,8 @@ func _run() -> void:
 		for slope in [Vector2.ZERO, Vector2(.17, -.13), Vector2(-.16, .19)]:
 			_sequence(a, parts, slope)
 		a.free()
+	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_origins.json"))
+	var kiln: Dictionary = origins.stories.filter(func(s): return s.id == "rook")[0].habitat
 	for model in ACTOR.NATIVE_FAUNA:
 		_stride(model)
 		for rate in [30, 60, 120]:
@@ -47,7 +49,8 @@ func _run() -> void:
 					_stagger(model, variant, rate, reduced)
 					_cast_pose(model, variant, rate, reduced)
 					if model == "kiln_newt":
-						_cast_pose(model, variant, rate, reduced, true)
+						var opener: Dictionary = kiln.encounters.filter(func(e): return e.variant == variant)[0]
+						_cast_pose(model, variant, rate, reduced, kiln.pulse, opener)
 	quit(1 if failed else 0)
 
 
@@ -132,15 +135,35 @@ func _appendages(actor: ACTOR) -> Dictionary:
 	return parts
 
 
-func _cast_pose(model: String, variant: String, rate: int, reduced: bool, pulse := false) -> void:
+func _gill_span(driver) -> float:
+	var tip := Vector3(.267, .348, -.203)
+	var right: Vector3 = driver.joint.GillR.transform * tip
+	tip.x = -tip.x
+	var left: Vector3 = driver.joint.GillL.transform * tip
+	return right.x - left.x
+
+
+func _cast_pose(model: String, variant: String, rate: int, reduced: bool, pulse := {}, opener := {}) -> void:
 	var a := _predator(model, variant)
 	var mantis := model == "reef_mantis"
 	var dt := 1. / rate
 	var info := {"id": "study", "kind": "slime", "model": model, "variant": variant, "x": 0., "z": 0., "hp": 5, "level": 1, "name": "Study", "cast": "Strike", "duration": 2., "remaining": 2., "radius": 1.65, "aoe_x": 0., "aoe_z": 3., "windup_cue": "surge" if mantis else "vent", "opener_travel": .42 if mantis else 0.}
-	if pulse:
-		info.windup_cue = "vent_pulse"
 	a.reduced_windup = reduced
 	var driver = a._creature._native
+	var spit := Vector3.ZERO
+	if pulse:
+		info.duration = opener.windup
+		info.radius = opener.radius
+		for tick in ceili(rate * info.duration):
+			info.remaining = info.duration - tick * dt
+			a.update(info, true, 2., null)
+			a._process(dt)
+			if tick == roundi(.65 * info.duration * rate):
+				spit = Vector3(a.rig.position.y / a._rest_scale.y, driver.joint.Chin.rotation.x, _gill_span(driver))
+		info.windup_cue = "vent_pulse"
+		info.duration = pulse.windup
+		info.aoe_z = 0.
+		info.radius = pulse.radius
 	var parts := _appendages(a)
 	var joint: Node3D = driver.joint.HammerL if mantis else driver.joint.Chin
 	var toes := PackedVector3Array()
@@ -148,8 +171,9 @@ func _cast_pose(model: String, variant: String, rate: int, reduced: bool, pulse 
 	var drift := 0.
 	var windup := 0.
 	var release := 0.
-	for tick in 3 * rate:
-		info.remaining = maxf(0., 2. - tick * dt)
+	var frames := ceili(info.duration * rate)
+	for tick in frames + rate:
+		info.remaining = maxf(0., info.duration - tick * dt)
 		if not info.remaining:
 			info.cast = ""
 		a.update(info, true, 2., null)
@@ -160,21 +184,40 @@ func _cast_pose(model: String, variant: String, rate: int, reduced: bool, pulse 
 				toes.append(toe)
 			drift = maxf(drift, toes[i].distance_to(toe))
 		clearance = minf(clearance, _height(parts, Vector3.UP))
-		if tick == roundi(1.4 * rate):
+		if tick == roundi(.65 * frames):
 			windup = joint.rotation.x
+			if pulse:
+				var crouch: float = spit.x - a.rig.position.y / a._rest_scale.y
+				var flare := _gill_span(driver) - spit.z
+				if crouch < (.014 if reduced else .04) or flare < (.12 if reduced else .28) or windup > spit.y * .65:
+					push_error("%s %d Hz reduced %s pulse resembles spit, crouch %.3f flare %.3f jaw %.3f" % [variant, rate, reduced, crouch, flare, windup])
+					failed = true
 			if not mantis and driver.joint.Wake0.rotation.x < (.09 if reduced else .21):
 				push_error("Newt tail stayed down during " + info.windup_cue)
 				failed = true
-		if tick == 2 * rate - 1:
+		if tick == frames - 1:
 			release = joint.rotation.x
 			a.gesture("attack")
 			if a.attack > 0.:
 				push_error(model + " repeated the strike at impact")
 				failed = true
-	var turn := (release - windup) * (1. if mantis else -1.)
-	if clearance < -.002 or drift > .002 or turn < (.09 if reduced else .14) or a._creature._spell.length() > .001:
+	var turn := (release - windup) * (1. if mantis or pulse else -1.)
+	if clearance < -.002 or drift > .002 or turn < (.09 if reduced else .14) or maxf(a._creature._spell.length(), a._creature._vent.length()) > .001:
 		push_error("%s %s %d Hz reduced %s turn %.4f floor %.4f drift %.4f" % [model, variant, rate, reduced, turn, clearance, drift])
 		failed = true
+	if pulse:
+		info.remaining = .03
+		info.cast = pulse.name
+		a.update(info, true, 2., null)
+		a._process(.08)
+		if not a._creature.releasing_cast():
+			push_error("Missing pulse release before respawn")
+			failed = true
+		a._creature.revive(a.rig, a._rest_scale)
+		a._process(dt)
+		if a._creature.releasing_cast() or not a._creature._vent.is_zero_approx():
+			push_error("Pulse survived respawn")
+			failed = true
 	a.free()
 
 

@@ -24,6 +24,8 @@ var stun_left := 0.
 var _sag := 0.
 var _spell := Vector2.ZERO
 var _spell_goal := Vector2.ZERO
+var _vent := Vector2.ZERO
+var _vent_goal := Vector2.ZERO
 var _brace := 0.
 var _brace_goal := 0.
 var _rushing := false
@@ -160,11 +162,12 @@ func bind(body: Node3D) -> void:
 
 
 func releasing_cast() -> bool:
-	return _native != null and _spell.y > .12
+	return _native != null and maxf(_spell.y, _vent.y) > .12
 
 
 func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 	_spell_goal = Vector2.ZERO
+	_vent_goal = Vector2.ZERO
 	var cue: String = info.get("windup_cue", "")
 	if stun_left > 0. or info.get("follow_up", false):
 		return
@@ -178,11 +181,15 @@ func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 		if kind == "reef_mantis" and cue == "surge" and release > 0.:
 			var launch := smoothstep(0., .72, 1. - left / release)
 			_spell_goal = Vector2(.92 * smoothstep(.05, .62, progress) * (1. - launch), .76 * launch)
-		elif kind == "kiln_newt" and cue in ["vent", "vent_pulse"]:
+		elif kind == "kiln_newt" and cue == "vent_pulse":
+			var heave := smoothstep(.73, .94, progress)
+			_vent_goal = Vector2(smoothstep(.04, .55, progress) * (1. - heave), heave)
+		elif kind == "kiln_newt" and cue == "vent":
 			var spit := smoothstep(.74, .96, progress)
 			_spell_goal = Vector2(.7 * smoothstep(.05, .65, progress) * (1. - spit), .56 * spit)
 		if reduced:
 			_spell_goal *= .45
+			_vent_goal *= .45
 		return
 	if cue != ("rockfall" if kind == "goblin" else "acid"):
 		return
@@ -262,6 +269,11 @@ func advance(
 		_spell = _spell.lerp(target, 1. - exp(-dt * (18. if target != Vector2.ZERO else 10.)))
 		if _spell.length_squared() < .000001:
 			_spell = Vector2.ZERO
+	if kind == "kiln_newt":
+		var vent := Vector2.ZERO if actor.throwing else _vent_goal
+		_vent = _vent.lerp(vent, 1. - exp(-dt * (18. if vent != Vector2.ZERO else 10.)))
+		if _vent.length_squared() < .000001:
+			_vent = Vector2.ZERO
 	if kind == "bat":
 		_climb = lerpf(_climb, _climb_goal, 1. - exp(-dt * 14.))
 		_fold = lerpf(_fold, _fold_goal, 1. - exp(-dt * 19.))
@@ -312,7 +324,7 @@ func advance(
 	if rig.has_meta("crownwater"):
 		_crownwater(rig.get_meta("crownwater"), phase, hit, flinch, motion)
 	if _native:
-		_native.advance(actor, hit, _opening, flinch, effort, stagger, _spell)
+		_native.advance(actor, hit, _opening, flinch, effort, stagger, _spell, _vent)
 		return
 	if not _contact:
 		_contact = CONTACT.new(body, kind)
@@ -812,6 +824,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_sag = 0.
 	_spell = Vector2.ZERO
 	_spell_goal = Vector2.ZERO
+	_vent = Vector2.ZERO
+	_vent_goal = Vector2.ZERO
 	_brace = 0.
 	_brace_goal = 0.
 	_rushing = false

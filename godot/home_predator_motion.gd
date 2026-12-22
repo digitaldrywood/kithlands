@@ -118,7 +118,7 @@ func travel(displacement: Vector3, turn: float, dt: float) -> void:
 	step = fposmod(step + TAU * distance / span, TAU)
 
 
-func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float, stagger := 0., cast_pose := Vector2.ZERO) -> void:
+func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float, stagger := 0., cast_pose := Vector2.ZERO, vent := Vector2.ZERO) -> void:
 	var body: Node3D = actor.body
 	var rig: Node3D = actor.rig
 	var motion := maxf(actor.motion, pivot)
@@ -134,7 +134,7 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	var shift := .33 * hit - .15 * flinch - .1 * opening
 	var brace := .025 * hit if not mantis else 0.
 	var sink := (.092 if mantis else .062) * stagger
-	var translation := Vector3(0., pulse - brace - sink, shift * (1. - .61 * motion))
+	var translation := Vector3(0., pulse - brace - sink - .076 * vent.x + .055 * vent.y, shift * (1. - .61 * motion))
 	rig.position = grade * translation * size
 	body.rotation = Vector3(.045 * hit - .08 * flinch + .062 * stagger, -.084 * stride, .025 * stride - .036 * stagger)
 	var base_pose := body.transform
@@ -155,9 +155,11 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	if mantis:
 		joint.Fan.rotation = Vector3(.13 * breath + .35 * hit + .26 * stagger, .2 * stride - .16 * stagger, .07 * breath)
 	else:
-		joint.Chin.rotation.x = .048 + .031 * breath + .48 * opening + .21 * bite + .07 * stagger
+		joint.Mask.rotation.x += .06 * vent.x - .28 * vent.y
+		joint.Crown.rotation.x -= .18 * vent.x + .09 * vent.y
+		joint.Chin.rotation.x = .048 + .031 * breath + .41 * vent.y + .48 * opening + .21 * bite + .07 * stagger
 		for j in 4:
-			joint["Wake%d" % j].rotation.x = (.36 - .045 * j) * cast_pose.x + .047 * j * cast_pose.y
+			joint["Wake%d" % j].rotation.x = (.36 - .045 * j) * (cast_pose.x + vent.x) + .047 * j * (cast_pose.y + vent.y)
 			joint["Wake%d" % j].rotation.y = (
 				(.09 * sin(phase * 2.7 - j * .72) + .22 * motion * sin(step - .7 * j)) * (1. - .78 * stagger)
 				+ .08 * hit + (.16 - .035 * j) * stagger
@@ -180,8 +182,10 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 				-.51 * opening + .78 * hit + .13 * stride * s + .08 * sin(phase * 3.4 + s) + (.61 + .09 * s) * stagger
 			)
 		else:
-			joint["Gill" + side].rotation.y = s * (
-				.086 * sin(phase * 4.1) + .53 * opening + .18 * effort - .26 * flinch - .56 * stagger
+			var flare := vent.x + .72 * vent.y
+			joint["Gill" + side].rotation = Vector3(
+				0., s * (.086 * sin(phase * 4.1) + .53 * opening + .18 * effort - .26 * flinch - .56 * stagger - .64 * flare),
+				-.42 * s * flare
 			)
 
 	_project(actor, size)
