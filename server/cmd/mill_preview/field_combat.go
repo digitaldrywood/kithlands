@@ -600,6 +600,11 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 	if s.Growth > 0 {
 		s.Growth = ripe
 	}
+	if f.Hunting[e.ID] > 0 {
+		if target := f.economy.Hunts.bySite[e.ID]; target != nil && target.Gold > 0 {
+			spec.Gold = target.Gold
+		}
+	}
 	if f.tempestActive() {
 		spec.Gold = f.tempestGold(spec.Gold)
 	}

@@ -4,7 +4,7 @@
   "ash": {"id":"bell_ash","name":"Bell ash","rarity":"epic","icon":"ore","value":12,"description":"Loot bosses or contract champions."},
   "targets":[
     {
-      "id":"mine","ground":"quarry_road","name":"Aurik the Borrower","livery":"fcb94c","health":470,"power":3,
+      "id":"mine","ground":"quarry_road","name":"Aurik the Borrower","livery":"fcb94c","health":470,"power":3,"gold":20,
       "trail":"Quarry road, west of Miner Linn. Dodge his stamp, then close in.",
       "trophy":{"id":"suncoin","name":"Mintless coin","rarity":"epic","icon":"charm","value":21,"description":"Call Aurik the Borrower at the apothecary. Hunt on Quarry road, west of Miner Linn."},
       "phases":[
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "id":"tomb","ground":"barrow_ridge","name":"Mother of Echoes","livery":"c291ef","health":580,"power":3,
+      "id":"tomb","ground":"barrow_ridge","name":"Mother of Echoes","livery":"c291ef","health":580,"power":3,"gold":23,
       "trail":"Barrow Ridge in Fallows End, south of the Forgotten Causeway. Scatter when her song reaches its last note.",
       "trophy":{"id":"hush","name":"Hush membrane","rarity":"epic","icon":"robe","value":23,"description":"Call Mother of Echoes at the apothecary. Hunt on Barrow Ridge in Fallows End."},
       "phases":[
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "id":"brine_pack2","ground":"brine_pack2_ground","name":"Widow of the Salt Road","livery":"94dffb","health":480,"power":5,
+      "id":"brine_pack2","ground":"brine_pack2_ground","name":"Widow of the Salt Road","livery":"94dffb","health":480,"power":5,"gold":16,
       "trail":"Salt Flats trail, heading east out of Candlefen. Keep a healer back from her last rush.",
       "trophy":{"id":"brine_fang","name":"Salt fang","rarity":"epic","icon":"charm","value":25,"description":"Call Widow of the Salt Road at the apothecary. Follow Salt Flats trail east of Candlefen."},
       "phases":[
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "id":"clinker_pack2","ground":"clinker_pack2_ground","name":"The Walking Kiln","livery":"e56a2a","health":720,"power":4,
+      "id":"clinker_pack2","ground":"clinker_pack2_ground","name":"The Walking Kiln","livery":"e56a2a","health":720,"power":4,"gold":28,
       "trail":"Coal track, east of the Sootscar furnaces. Retreat before the kiln splits.",
       "trophy":{"id":"meltstone","name":"Molten heart","rarity":"epic","icon":"ore","value":27,"description":"Call the Walking Kiln at the apothecary. Hunt on Coal track in eastern Sootscar."},
       "phases":[
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "id":"rime_pack2","ground":"rime_pack2_ground","name":"Crown of Sleet","livery":"9cf4c6","health":880,"power":5,
+      "id":"rime_pack2","ground":"rime_pack2_ground","name":"Crown of Sleet","livery":"9cf4c6","health":880,"power":5,"gold":35,
       "trail":"West stair trail, high on the Cloudbreak ridge. Save a stun for the whiteout.",
       "trophy":{"id":"ice_crown","name":"Ice crown","rarity":"epic","icon":"gem","value":29,"description":"Call Crown of Sleet at the apothecary. Hunt on West stair trail in Cloudbreak."},
       "phases":[

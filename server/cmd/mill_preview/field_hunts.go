@@ -15,7 +15,7 @@ import (
 type huntTarget struct {
 	baseLevel                       int
 	ID, Name, Livery, Trail, Ground string
-	Health, Power                   int
+	Health, Power, Gold             int
 	Trophy                          fieldItem
 	Phases                          []fieldPhase
 }
@@ -91,7 +91,7 @@ func (f *fieldSession) readHunts(dir string) error {
 		r.Quarry = t.ID
 		r.Trophy = t.Trophy.ID
 		r.Name = "Call " + t.Name
-		if _, err := strconv.ParseUint(t.Livery, 16, 24); err != nil || len(t.Livery) != 6 || enemy == nil || f.rules.Foes[enemy.Kind].Boss || t.Power < 1 || t.Health <= enemy.MaxHP || t.Name == "" || t.Trail == "" || !add(t.Trophy) || known[r.ID] || len(t.Phases) < 2 {
+		if _, err := strconv.ParseUint(t.Livery, 16, 24); err != nil || len(t.Livery) != 6 || enemy == nil || f.rules.Foes[enemy.Kind].Boss || t.Power < 1 || t.Gold <= f.rules.Foes[enemy.Kind].Gold || t.Health <= enemy.MaxHP || t.Name == "" || t.Trail == "" || !add(t.Trophy) || known[r.ID] || len(t.Phases) < 2 {
 			return fmt.Errorf("invalid hunt target %q", t.ID)
 		}
 		if err := t.checkPhases(); err != nil {

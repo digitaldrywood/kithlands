@@ -100,8 +100,16 @@ func TestHuntCatalogue(t *testing.T) {
 			t.Fatal("quarry missing", h.ID)
 		}
 		f.warp(e.point)
+		gold := f.Gold
 		f.hit(e, tank, e.HP, "link")
+		pile := f.trophyPile(&h)
+		if pile == nil || pile.Gold != h.Gold || f.Gold != gold {
+			t.Fatal(h.ID, "expected the hunt purse on the corpse")
+		}
 		f.takeLoot(e.LootID + ":all")
+		if f.Gold != gold+h.Gold {
+			t.Fatal(h.ID, "wrong hunt payout", f.Gold-gold)
+		}
 		if f.count(h.Trophy.ID) != 1 {
 			t.Fatal(h.ID, "no trophy")
 		}
