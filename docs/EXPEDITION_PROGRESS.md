@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Turning the Ashfall valves
+
+On codex/old-mill-3d at 4e5d974a, Rook can turn Cinder vent’s brass wheel with a right-click or F. The handle turns and the light rises with the steam. Distant linked mechanisms update when a vent changes. Compare the [cycle](proofs/expedition-handwheel-EYG5TWcf/cycle.webp), [initial position](proofs/expedition-handwheel-EYG5TWcf/before.webp), [open vent](proofs/expedition-handwheel-EYG5TWcf/open.webp) and [closed vent](proofs/expedition-handwheel-EYG5TWcf/closed.webp). I inspected the browser views after removing the rectangular fog edges around the steam.
+
+Ran `node client/e2e/expedition-council.mjs 22860 rook --keyboard --local-stop --stop=1` and repeated with `--inspect-valve`. Right-clicking opened and closed the vent without moving Rook. Headless field_vent_signal_test.gd and field_outpost_test.gd passed, including a second outpost run against streamed packs. The 153 MB Mac build 22861 passed local signature verification, 206 data comparisons and headless Fenn/song and Rook/oath quest and reload checks. Native Metal appearance remains unverified.
+
 ## December 21 · Finding puzzle stations
 
 In 84a8ff12 the map names the giver for [a tracked offer](proofs/expedition-stations-agLKzR97/offer.webp). Once you discover a station, choose its name or pin for direction and distance. Choose again to clear it. In 09dfa893 all six puzzle and survey errands keep a regional clue on the tracker and map. Compare [Fenn’s clue](proofs/expedition-stations-agLKzR97/fenn-objective.webp), [unexplored buoys](proofs/expedition-stations-agLKzR97/fenn-search.webp) and [High buoy after discovery](proofs/expedition-stations-agLKzR97/fenn-known.webp). Rook has [a vent clue](proofs/expedition-stations-agLKzR97/rook-objective.webp), [a fogged chart](proofs/expedition-stations-agLKzR97/rook-search.webp) and [Cinder vent after discovery](proofs/expedition-stations-agLKzR97/rook-known.webp). The discovered views use separate fixtures. The map does not choose a solution or move the party.
