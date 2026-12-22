@@ -101,6 +101,9 @@ func _check_catalog(options: Array) -> void:
 			var match_button := gallery.matches[i]
 			assert(match_button.visible == (key in origins[i].paths))
 			assert(match_button.visible != gallery.heroes[i].disabled)
+			var hint: String = gallery.heroes[i].accessibility_description
+			assert(origins[i].ancestry in hint)
+			assert(("cannot choose" in hint) == gallery.heroes[i].disabled)
 			if match_button.visible:
 				assert(origins[i].ancestry in match_button.accessibility_name)
 				assert(not last.intersects(match_button.get_rect()))
@@ -112,6 +115,19 @@ func _check_catalog(options: Array) -> void:
 	gallery.heroes[0].pressed.emit()
 	assert(not gallery.heroes.any(func(b): return b.disabled))
 	assert(not gallery.comparing and gallery.path == origins[0].paths.size() - 1)
+	gallery.palette = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_appearance.json"))
+	for i in origins.size():
+		gallery.index = i
+		for j in gallery.palette.size():
+			var feature: Dictionary = gallery.palette[j]
+			var choices: Array = feature.get("lineage", {}).get(origins[i].id, feature.choices)
+			for k in choices.size():
+				gallery.appearance[j] = k
+				gallery._label_adjustments()
+				for step in 2:
+					var label: String = gallery.adjustments[2 * j + step].accessibility_name
+					assert(label.begins_with("Previous " if step == 0 else "Next "))
+					assert(feature.label in label and choices[k] in label)
 	gallery.free()
 
 

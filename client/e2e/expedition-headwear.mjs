@@ -527,7 +527,7 @@ try {
       };
       await choosePath(1, paths.length);
       const draftPanel = () =>
-        page.screenshot({ clip: { x: 895, y: 150, width: 340, height: 275 } });
+        page.screenshot({ clip: { x: 895, y: 80, width: 363, height: 345 } });
       await shot("hunter-draft");
       const priorClass = !touch && (await draftPanel());
       if (touch) {
@@ -541,15 +541,14 @@ try {
       await lookup("anchor");
       if (!touch) {
         await press(101, 196);
-        await page.mouse.move(850, 45);
-        await shot("ineligible");
+        await shot("ineligible", 1200);
         await page.keyboard.press("Escape");
         await shot("back-to-catalog");
         await page.keyboard.press("Escape");
         await shot("draft-retained");
         assert(
           priorClass.equals(await draftPanel()),
-          "Changed the draft class",
+          "Escape must return from the catalog to the original class and Compare button",
         );
         await lookup("anchor");
         await press(213, 307);

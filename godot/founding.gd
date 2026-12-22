@@ -439,6 +439,8 @@ func _layout_catalog() -> void:
 		var b := matches[i]
 		b.visible = open and not grid and i in catalog[browsing].heroes
 		heroes[i].disabled = showing_career and not b.visible
+		heroes[i].tooltip_text = "" if showing_career else roster[i].ancestry
+		heroes[i].accessibility_description = _race_hint(i) if showing_career else ""
 		heroes[i].mouse_default_cursor_shape = Control.CURSOR_ARROW if heroes[i].disabled else Control.CURSOR_POINTING_HAND
 		if b.visible:
 			var h: Dictionary = roster[i]
@@ -446,6 +448,13 @@ func _layout_catalog() -> void:
 			b.size = Vector2(440, 73)
 			b.accessibility_name = "Preview %s as %s. %s. %s" % [h.ancestry, catalog[browsing].option.title, h.passive.name, h.passive.description]
 			n += 1
+
+
+func _race_hint(i: int) -> String:
+	var title: String = catalog[browsing].option.title
+	if heroes[i].disabled:
+		return "%s cannot choose %s" % [roster[i].ancestry, title]
+	return "Preview %s as %s" % [roster[i].ancestry, title]
 
 
 func _draw_catalog() -> void:
@@ -469,7 +478,13 @@ func _draw_catalog() -> void:
 	var c: Dictionary = catalog[browsing].option
 	_text("%s  ·  %s  ·  %s" % [c.title, c.role, c.starter_armor], x, y + 71, 458, 19, Color(ROLE[c.role]), true)
 	_text("%s  ·  %s" % [c.difficulty, c.playstyle], x, y + 95, 458, 17, MILK)
-	_text("Choose a race to preview this class", x, y + 126, 458, 17, GOLD, true)
+	var hint := "Choose a race to preview this class"
+	var hover := get_viewport().gui_get_hovered_control()
+	for i in roster.size():
+		if heroes[i] == hover and not keyboard_navigation:
+			hint = _race_hint(i)
+			break
+	_text(hint, x, y + 126, 458, _fit_size(bold, hint, 450, 17), GOLD, true)
 	for i in catalog[browsing].heroes:
 		var h: Dictionary = roster[i]
 		var box := _plate(matches[i], i == index and h.classes[path].id == browsing)
@@ -793,6 +808,11 @@ func _input(event: InputEvent) -> void:
 		elif keyboard_navigation and (event is InputEventMouse or event is InputEventScreenTouch):
 			keyboard_navigation = false
 			panel.queue_redraw()
+	if visible and event.is_action_pressed("ui_cancel") and not nickname.has_focus():
+		var hovered := get_viewport().gui_get_hovered_control()
+		if hovered and is_ancestor_of(hovered) and hovered.tooltip_text:
+			_back()
+			return
 	if event is InputEventScreenTouch and not event.pressed:
 		preview_touches.erase(event.index)
 		if preview_touches.is_empty():
@@ -804,7 +824,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or begin.disabled or not event.is_action_pressed("ui_cancel"):
+	if visible and event.is_action_pressed("ui_cancel"):
+		_back()
+
+
+func _back() -> void:
+	if begin.disabled:
 		return
 	if showing_career:
 		var key := browsing
@@ -949,6 +974,7 @@ func _choose(i: int) -> void:
 			_sync_outfits()
 	manual_angle = false
 	turn = 0.55 if h.id == "fenn" else 0.19
+	_label_adjustments()
 	nickname.placeholder_text = h.name
 	heritage_button.visible = not editing and h.has("lineage_preview")
 	if heritage_button.visible:
@@ -960,7 +986,6 @@ func _choose(i: int) -> void:
 	for j in heroes.size():
 		heroes[j].visible = not editing and j < roster.size()
 		if heroes[j].visible:
-			heroes[j].tooltip_text = roster[j].ancestry
 			heroes[j].accessibility_name = "%s%s, %s, %d classes" % [
 				"Selected, " if j == index else "", roster[j].name,
 				roster[j].ancestry, roster[j].classes.size()
@@ -1400,12 +1425,23 @@ func _draw_screen() -> void:
 	_rule(24, panel.size.y - 22, w - 48)
 
 
+func _trait_choice(i: int) -> String:
+	var names: Array = palette[i].get("lineage", {}).get(roster[index].id, palette[i].choices)
+	return names[appearance[i]]
+
+
+func _label_adjustments() -> void:
+	for i in palette.size():
+		var detail := "%s, currently %s" % [palette[i].label, _trait_choice(i)]
+		adjustments[2 * i].accessibility_name = "Previous " + detail
+		adjustments[2 * i + 1].accessibility_name = "Next " + detail
+
+
 func _draw_style() -> void:
 	for i in palette.size():
 		var row := adjustments[2 * i].position
 		_text(palette[i].label, row.x, row.y + 13, 332, 16, DIM)
-		var names: Array = palette[i].get("lineage", {}).get(roster[index].id, palette[i].choices)
-		_text(names[appearance[i]], row.x, row.y + 42, 332, 19, MILK, true)
+		_text(_trait_choice(i), row.x, row.y + 42, 332, 19, MILK, true)
 		for j in 2:
 			var rect := _plate(adjustments[i * 2 + j], false)
 			_chevron(rect, j == 1)
