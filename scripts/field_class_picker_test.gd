@@ -139,9 +139,15 @@ func _check_phone_classes(gallery: Founding, count: int) -> void:
 		var min_touch := 41. if screen.x < 390 else 44.
 		var controls := [gallery.compare_button, gallery.practice, gallery.begin]
 		var extra := gallery.ancestry_space
+		assert(gallery.back_to_classes.size.y * scale >= 44.)
+		assert(gallery.back_to_classes.position.y >= 1150 + extra)
 		if screen.x < 400:
 			assert(extra == 336. and gallery.panel.position.y + 76. * scale >= 47.)
 			controls.append_array(gallery.heroes)
+			for control in gallery.turns + gallery.style_buttons + [gallery.zoom_button, gallery.armor_button]:
+				assert(control.size.x * scale >= min_touch and control.size.y * scale >= min_touch)
+				assert(not control.get_rect().intersects(gallery.nickname.get_rect()))
+				controls.append(control)
 			controls.append_array([gallery.edit_button, gallery.browse_button, gallery.heritage_button, gallery.homeland_button])
 			assert(gallery.heritage_button.size.y * scale >= 44. and gallery.homeland_button.size.y * scale >= 44.)
 			assert(gallery.back_to_classes.get_rect().end.y <= gallery.panel.size.y)

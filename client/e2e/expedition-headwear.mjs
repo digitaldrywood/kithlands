@@ -619,9 +619,17 @@ try {
     await page.waitForTimeout(400);
     await press(34, 200);
     await shot("phone-brin", 1250);
+    await press(196, 96);
+    await shot("phone-armor");
+    await press(196, 96);
+    await press(360, 329);
+    await shot("phone-headwear");
+    await press(192, 329);
     await press(118, 471);
     await shot("phone-ancestry");
-    await press(320, 616);
+    await press(300, 471);
+    await shot("phone-homeland");
+    await press(195, 751);
     await shot("phone-back");
     await press(195, 676);
     await shot("phone-fifth");

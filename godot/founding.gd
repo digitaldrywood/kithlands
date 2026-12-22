@@ -264,6 +264,8 @@ func _ready() -> void:
 	edit_button = _button(_toggle_style)
 	zoom_button = _button(_toggle_zoom)
 	armor_button = _button(_toggle_armor)
+	for button in [armor_button, zoom_button]:
+		button.draw.connect(_draw_phone_inspect.bind(button))
 	heritage_button = _button(_toggle_homeland.bind(true))
 	homeland_button = _button(_toggle_homeland.bind(false))
 	homeland_button.accessibility_name = "Explore homeland"
@@ -725,6 +727,9 @@ func _zoom(value: float) -> void:
 		actor.attire.relics.inspect_hands = _inspecting_armor()
 	armor_button.accessibility_name = "Show full outfit" if _inspecting_armor() else "Inspect armor"
 	zoom_button.accessibility_name = "Show full outfit" if zoom > 3. else "Inspect face"
+	if ancestry_space:
+		armor_button.queue_redraw()
+		zoom_button.queue_redraw()
 	camera.size = maxf(
 		portrait_span, height / zoom * lerpf(FULL_VIEW, 1., smoothstep(1., 1.8, zoom))
 	)
@@ -1229,6 +1234,13 @@ func _fit_screen(screen: Vector2) -> void:
 	armor_button.size = Vector2(78, 43)
 	zoom_button.position = card.position + Vector2(371, 8)
 	zoom_button.size = armor_button.size
+	if ancestry_space:
+		armor_button.size = Vector2(96, 96)
+		zoom_button.size = armor_button.size
+		zoom_button.position.x = card.end.x - 9 - zoom_button.size.x
+		for i in turns.size():
+			turns[i].size = armor_button.size
+			turns[i].position = Vector2(armor_button.position.x if i == 0 else zoom_button.position.x, card.end.y - 164)
 	for i in adjustments.size():
 		adjustments[i].size = Vector2(46, 52)
 		adjustments[i].position = Vector2(
@@ -1242,6 +1254,12 @@ func _fit_screen(screen: Vector2) -> void:
 	for i in 2:
 		style_buttons[i].position = Vector2(nickname.position.x + i * 284, 634)
 		style_buttons[i].size = Vector2(48, 44)
+	if ancestry_space:
+		nickname.position.x = card.get_center().x - 125
+		nickname.size.x = 250
+		for i in 2:
+			style_buttons[i].size = Vector2(96, 96)
+			style_buttons[i].position = Vector2(card.position.x + i * (card.size.x - 96), 592)
 	for i in heroes.size():
 		var b := heroes[i]
 		b.position = Vector2((20 if portrait else 47) + 112 * (i % 3), 121 + 111 * floori(i / 3.0))
@@ -1267,6 +1285,9 @@ func _fit_screen(screen: Vector2) -> void:
 		homeland_button.size = Vector2(326, 110)
 	back_to_classes.position = Vector2(581, 882 + ancestry_space) if portrait else Vector2(913, 611)
 	back_to_classes.size = Vector2(220 if portrait else 304, 50)
+	if tall_portrait:
+		back_to_classes.position = Vector2(165, 1160 + ancestry_space)
+		back_to_classes.size = Vector2(510, 104)
 	panel.queue_redraw()
 
 
@@ -1415,25 +1436,36 @@ func _diamond(center: Vector2, s: float, c: Color) -> void:
 
 # The preview is a child of the panel. Draw over the actor so a broad
 # shoulder or a raised prop cannot conceal a working rotation button.
+func _draw_phone_inspect(button: Button) -> void:
+	if not ancestry_space:
+		return
+	var active := _inspecting_armor() if button == armor_button else zoom > 3.
+	var fill := Color("302a26") if active else Color("223444") if _inspecting(button) else Color("101b28")
+	var label := "Armor" if button == armor_button else "Face"
+	button.draw_style_box(_style(fill, GOLD if active else EDGE, 7), Rect2(Vector2.ZERO, button.size))
+	button.draw_string(bold, Vector2(0, 56), "Full" if active else label, HORIZONTAL_ALIGNMENT_CENTER, button.size.x, 24, GOLD)
+
+
 func _draw_turn(button: Button, forward: bool) -> void:
 	var active := button.is_hovered() or button.has_focus()
 	var fill := Color("223444") if active else Color("101b28")
 	var border := GOLD if active else Color("526477")
 	var rect := Rect2(Vector2.ZERO, button.size)
 	button.draw_style_box(_style(fill, border, 7), rect)
-	_chevron(Rect2(0, 0, button.size.x, 30), forward, button)
+	_chevron(Rect2(0, 0, button.size.x, 56 if ancestry_space else 30), forward, button)
 	button.draw_string(
-		regular, Vector2(0, 37), "Turn", HORIZONTAL_ALIGNMENT_CENTER, button.size.x, 13, MILK
+		regular, Vector2(0, 76 if ancestry_space else 37), "Turn", HORIZONTAL_ALIGNMENT_CENTER, button.size.x, 24 if ancestry_space else 13, MILK
 	)
 
 
 func _chevron(box: Rect2, forward: bool, surface: Control = panel) -> void:
 	var mid := box.get_center()
-	var dx := 4.0 if forward else -4.0
+	var radius := 14. if ancestry_space and box.size.x >= 96 else 8.
+	var dx := radius * (.5 if forward else -.5)
 	var points := PackedVector2Array(
-		[mid + Vector2(-dx, -8), mid + Vector2(dx, 0), mid + Vector2(-dx, 8)]
+		[mid + Vector2(-dx, -radius), mid + Vector2(dx, 0), mid + Vector2(-dx, radius)]
 	)
-	surface.draw_polyline(points, GOLD, 3.0, true)
+	surface.draw_polyline(points, GOLD, 5. if radius > 8. else 3., true)
 
 
 func _inspecting(button: Button) -> bool:
@@ -1464,7 +1496,7 @@ func _draw_screen() -> void:
 		panel.draw_style_box(column, Rect2(9, 699, 822, ancestry_space - 10))
 		_draw_phone_ancestry(h)
 		side.position.y += ancestry_space
-	if tall_portrait and not exploring and not showing_career:
+	if tall_portrait and (exploring or not showing_career):
 		side.size.y = panel.size.y - side.position.y - 29
 	panel.draw_style_box(column, side)
 	_rule(24, 29, w * 0.5 - 140)
@@ -1621,12 +1653,38 @@ func _draw_heritage(h: Dictionary) -> void:
 	_text("%d mana   ·   %ds cooldown" % [skill.cost, skill.cooldown], x, 924 if portrait else 539, details, 17, MILK)
 
 
+func _draw_tall_homeland(h: Dictionary) -> void:
+	var skill: Dictionary = h.lineage_preview if heritage else {}
+	var title: String = h.lineage_skill if heritage else h.homeland
+	var text: String = skill.description if heritage else h.culture
+	var picture: Texture2D = HUD.ICONS[skill.icon] if heritage else panorama
+	var image := Rect2(43, 812, 196, 196)
+	panel.draw_style_box(_style(INK, EDGE, 5), image.grow(6))
+	panel.draw_texture_rect(picture, image, false)
+	_text("ANCESTRAL SKILL" if heritage else "HOMELAND", 30, 744, 780, 24, GOLD, true)
+	panel.draw_string(display, Vector2(30, 790), title, HORIZONTAL_ALIGNMENT_CENTER, 780, _fit_size(display, title, 780, 37), MILK)
+	var pt := 29
+	while pt > 23 and regular.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, 524, pt).y > 210:
+		pt -= 1
+	var height := regular.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, 524, pt).y
+	panel.draw_multiline_string(regular, Vector2(271, 910 - height / 2 + regular.get_ascent(pt)), text, HORIZONTAL_ALIGNMENT_CENTER, 524, pt, -1, MILK)
+	_rule(45, 1040, 750)
+	if heritage:
+		_text("Requires level %d and %d heroes" % [h.lineage_level, skill.min_party], 30, 1084, 780, 29, GOLD, true)
+		_text("%d mana   ·   %ds cooldown" % [skill.cost, skill.cooldown], 30, 1128, 780, 28, MILK)
+	elif workshops.has(h.id):
+		_text("Village workshop   ·   " + workshops[h.id], 30, 1084, 780, 28, GOLD, true)
+		_text(artisans.get(h.id, ""), 30, 1128, 780, 27, MILK)
+
+
 func _draw_homeland(h: Dictionary) -> void:
 	var close := _plate(back_to_classes, false)
-	_text(back_to_classes.accessibility_name, close.position.x + 10, close.position.y + 32, close.size.x - 10, 18, GOLD, true)
+	_text(back_to_classes.accessibility_name, close.position.x + 10, close.get_center().y + (10 if tall_portrait else 7), close.size.x - 10, 30 if tall_portrait else 18, GOLD, true)
 	_chevron(Rect2(close.position, Vector2(50, close.size.y)), false)
 	panel.draw_set_transform(Vector2(0, ancestry_space))
-	if heritage:
+	if tall_portrait:
+		_draw_tall_homeland(h)
+	elif heritage:
 		_draw_heritage(h)
 	else:
 		_draw_culture(h)
@@ -1673,7 +1731,11 @@ func _draw_world(h: Dictionary) -> void:
 	for i in 2:
 		var box := _plate(style_buttons[i], false)
 		_chevron(box, i == 1)
-	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
+	if ancestry_space:
+		_text("Headwear", top.x, 646, card.size.x, 19, DIM, true)
+		_text(headwear[accessory].name, top.x, 675, card.size.x, 24, MILK, true)
+	else:
+		_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
 
 
 func _draw_model(h: Dictionary) -> void:
@@ -1694,11 +1756,12 @@ func _draw_model(h: Dictionary) -> void:
 		for y in [top.y, card.end.y]:
 			_diamond(Vector2(x, y), 7, GOLD)
 			_diamond(Vector2(x, y), 3, INK)
-	for button in [armor_button, zoom_button]:
-		var active := _inspecting_armor() if button == armor_button else zoom > 3.
-		var rect := _plate(button, active)
-		var label := "Armor" if button == armor_button else "Face"
-		_text("Full" if active else label, rect.position.x, rect.position.y + 28, rect.size.x, 17, GOLD, true)
+	if not ancestry_space:
+		for button in [armor_button, zoom_button]:
+			var active := _inspecting_armor() if button == armor_button else zoom > 3.
+			var rect := _plate(button, active)
+			var label := "Armor" if button == armor_button else "Face"
+			_text("Full" if active else label, rect.position.x, rect.position.y + 28, rect.size.x, 17, GOLD, true)
 	var c: Dictionary = h.classes[path]
 	panel.draw_rect(Rect2(top.x + 1, card.end.y - 60, card.size.x - 2, 59), Color("0a121ef5"))
 	var loadout := _loadout(c)
