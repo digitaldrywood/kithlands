@@ -86,22 +86,29 @@ function loadViews(){
  const hud=el('hud')
  hud.disabled=!!angle.value
  hud.closest('label').style.display=angle.value?'none':'flex'
- el('motion').hidden=!angle.selectedOptions[0].hasAttribute('data-motion')
+ const count=Number(angle.selectedOptions[0].dataset.motion || 0)
+ el('motion').hidden=!count
+ if(count)frame.max=count-1
  showImages()
 }
 async function showImages(){
  const current=++revision
  const moving=!el('motion').hidden
  const index=frame.valueAsNumber
- const suffix=moving?angle.value+frame.value.padStart(2,'0'):angle.value || (el('hud').checked?'':'-clean')
+ const count=Number(frame.max)+1
+ const recorded=moving && count===145
+ const suffix=angle.value || (el('hud').checked?'':'-clean')
+ const file=recorded?'-'+frame.value.padStart(3,'0')+'.jpg':(moving?frame.value.padStart(2,'0'):'')+'.png'
+ const started=performance.now()
  const images=series.map(([phase,id])=>{
   const image=new Image()
   const source=el(phase).dataset.source || (platform?.value || 'web')+'_'+phase
-  image.src=source+'-'+el('land').value+suffix+'.png'
+  image.src=source+'-'+el('land').value+suffix+file
   return {phase,id,image}
  })
  try{
   await Promise.all(images.map(({image})=>image.decode()))
+  if(recorded && images.some(({image})=>image.naturalWidth!==1280 || image.naturalHeight!==720))throw Error('Unexpected frame size')
  }catch{
   if(current===revision){
    pause()
@@ -115,16 +122,17 @@ async function showImages(){
   image.alt=el(id).alt
   el(id).replaceWith(image)
   el(phase).href=image.src
+  if(el(phase).hasAttribute('download'))el(phase).textContent=recorded?'Download JPEG':'Download PNG'
  }
  el('status').textContent=''
  if(!moving)return
- const label='Sample '+(index+1)+' / 9 · Frame '+index*18
+ const label=recorded?'Frame '+index+' / 144':'Sample '+(index+1)+' / 9 · Frame '+index*18
  el('sample').value=label
  frame.setAttribute('aria-valuetext',label)
  if(playing)timer=setTimeout(()=>{
-  frame.valueAsNumber=(index+1)%9
+  frame.valueAsNumber=(index+1)%count
   showImages()
- },350)
+ },recorded?Math.max(0,1000/30-(performance.now()-started)):350)
 }
 el('play').onclick=()=>{
  if(playing)return pause()

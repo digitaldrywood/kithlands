@@ -1,6 +1,7 @@
 """Review browser captures or compare before and after series at 1280x720."""
 
 from argparse import ArgumentParser
+from os import link
 from pathlib import Path
 from shutil import copyfile
 from struct import unpack
@@ -20,6 +21,7 @@ def build():
     parser.add_argument("--doorways", action="store_true", help="Include --glass and FIELD_DOORWAYS lighting pairs")
     parser.add_argument("--crowns", action="store_true", help="Include --glass and FIELD_CROWNS roof silhouettes")
     parser.add_argument("--coast", action="store_true", help="Include FIELD_COAST_MOTION samples and geology")
+    parser.add_argument("--recording", action="store_true", help="Play all 145 JPEGs per camera sweep instead of nine samples")
     parser.add_argument("--orbit", action="store_true", help="Include four FIELD_ORBIT views per scene")
     parser.add_argument("--air", action="store_true", help="Include FIELD_AIR shaft and vent views")
     parser.add_argument("--exposures", action="store_true", help="Include FIELD_EXPOSURES light and weather views")
@@ -30,6 +32,7 @@ def build():
     if metal and not paired and not (paths["mac_before"] and paths["mac_after"] and split):
         parser.error("Supply both after captures for a renderer comparison or all four for before and after")
     coast = paths.pop("coast")
+    recording = paths.pop("recording")
     views = {"fenn": [], "rook": []}
     if paths.pop("geology") or coast:
         views["fenn"].append("-atoll")
@@ -59,8 +62,23 @@ def build():
     for group, path in paths.items():
         for region, scenes in views.items():
             shots = suffixes + scenes
-            if coast:
-                for arc in (["coast", "vent"] if region == "rook" else ["coast"]):
+            arcs = ["coast", "vent"] if region == "rook" else ["coast"]
+            if recording:
+                folder = path / "coast" if group.startswith("web_") else Path(f"{path}-coast")
+                for arc in arcs:
+                    for frame in range(145):
+                        name = f"{region}-{arc}-{frame:03d}.jpg"
+                        src = folder / name
+                        if not src.is_file() or src.stat().st_size < 4:
+                            parser.error(f"Missing recording frame {src}")
+                        with src.open("rb") as f:
+                            start = f.read(2)
+                            f.seek(-2, 2)
+                            if start != b"\xff\xd8" or f.read(2) != b"\xff\xd9":
+                                parser.error(f"Invalid JPEG recording frame {src}")
+                        sources[f"{group}-{name}"] = src
+            elif coast:
+                for arc in arcs:
                     shots.extend(f"-{arc}{frame:02d}" for frame in range(9))
             for suffix in shots:
                 view = f"{region}{suffix}.png"
@@ -75,6 +93,12 @@ def build():
     scratch.mkdir(exist_ok=True)
     dest = Path(mkdtemp(prefix="field-comparison-", dir=scratch))
     for name, src in sources.items():
+        if src.suffix == ".jpg":
+            try:
+                link(src, dest / name)
+                continue
+            except OSError:
+                pass
         copyfile(src, dest / name)
     page = Path(__file__).with_suffix(".html").read_text()
     page = "".join(
@@ -98,9 +122,12 @@ def build():
         for region, scenes in views.items()
         for suffix in scenes
     )
-    if coast:
-        options += '<option value="-coast" data-motion>Coast · Camera sweep</option>'
-        options += '<option value="-vent" data-land="rook" data-motion>Caldera vent · Camera sweep</option>'
+    if coast or recording:
+        frames = 145 if recording else 9
+        options += f'<option value="-coast" data-motion="{frames}">Coast · Camera sweep</option>'
+        options += f'<option value="-vent" data-land="rook" data-motion="{frames}">Caldera vent · Camera sweep</option>'
+    if recording:
+        page = page.replace("Original PNGs", "JPEG sweeps and PNG stills")
     arrival = '<option value="">Arrival</option>'
     page = page.replace(arrival, arrival + options)
     if air or orbit or exposures or options:

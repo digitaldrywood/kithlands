@@ -171,7 +171,14 @@ class CoastRecording:
 			return ERR_FILE_CORRUPT
 		if bytes + data.size() > BYTE_LIMIT:
 			return ERR_OUT_OF_MEMORY
-		var path := folder.path_join("%s-%03d.jpg" % [label, frame])
+		var name := "%s-%03d.jpg" % [label, frame]
+		if OS.has_feature("web"):
+			var browser = JavaScriptBridge.get_interface("window")
+			browser.recordCoastFrame(name, Marshalls.raw_to_base64(data))
+			bytes += data.size()
+			count += 1
+			return OK
+		var path := folder.path_join(name)
 		var file := FileAccess.open(path, FileAccess.WRITE)
 		if not file:
 			return FileAccess.get_open_error()
@@ -369,6 +376,9 @@ func _tour() -> void:
 		sweep = "reef_sweep=1" in flags
 		bounce = "lava_bounce=1" in flags
 		_coast_motion = "coast_motion=1" in flags
+		if _coast_motion and "coast_record=1" in flags:
+			_coast_recording = CoastRecording.new()
+			_coast_recording.folder = "coast"
 		geology = "geology=1" in flags or sweep or bounce or _coast_motion
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
@@ -1435,6 +1445,10 @@ func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> 
 		poses.append({"camera": _benchmark_camera(), "hud": game.hud.visible})
 		if _coast_recording:
 			_record_coast_frame(label, frame)
+			if OS.has_feature("web") and _coast_recording:
+				await _wait_for_capture("%s-%03d.jpg" % [label, frame])
+				if _failed:
+					return
 		if game.hud.visible or game.sky.visible:
 			_failed = true
 		if frame % 18 == 0:

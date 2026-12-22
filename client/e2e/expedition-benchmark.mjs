@@ -58,7 +58,8 @@ const doorways = process.env.FIELD_DOORWAYS === "1";
 const crowns = process.env.FIELD_CROWNS === "1";
 const glass = doorways || crowns || process.env.FIELD_GLASS === "1";
 const bounce = process.env.FIELD_LAVA_BOUNCE === "1";
-const coast = process.env.FIELD_COAST_MOTION === "1";
+const recordCoast = process.env.FIELD_COAST_RECORD === "1";
+const coast = recordCoast || process.env.FIELD_COAST_MOTION === "1";
 const geology = process.env.FIELD_GEOLOGY === "1" || sweep || bounce || coast;
 const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
@@ -179,6 +180,53 @@ function checkFarPlanes(views) {
   }
 }
 
+function coastName(index) {
+  const frame = String(index % 145).padStart(3, "0");
+  return arcs[Math.floor(index / 145)] + "-" + frame + ".jpg";
+}
+
+async function checkRecording(lines, folder) {
+  const summaries = lines.filter((line) =>
+    line.startsWith("PROFILE coast recording "),
+  );
+  if (summaries.length !== 1)
+    throw Error("Expected a single coast recording in " + folder);
+  const digests = new Set();
+  let bytes = 0;
+  for (let i = 0; i < arcs.length * 145; i++) {
+    const path = join(folder, coastName(i));
+    const image = await readFile(path);
+    bytes += image.length;
+    if (bytes > 192 * 1024 * 1024)
+      throw Error("Oversize recording in " + folder);
+    const sof = image.indexOf(Buffer.from([0xff, 0xc0]));
+    if (
+      image.length < 100 ||
+      image.readUInt16BE(0) !== 0xffd8 ||
+      sof < 2 ||
+      sof + 10 > image.length ||
+      image.readUInt16BE(sof + 5) !== 720 ||
+      image.readUInt16BE(sof + 7) !== 1280 ||
+      image.readUInt16BE(image.length - 2) !== 0xffd9
+    )
+      throw Error("Invalid 1280x720 JPEG " + path);
+    const digest = createHash("sha256").update(image).digest("hex");
+    if (digests.has(digest)) throw Error("Duplicate coast frame " + path);
+    digests.add(digest);
+  }
+  if (
+    !summaries[0].startsWith(
+      "PROFILE coast recording " +
+        digests.size +
+        " frames " +
+        bytes +
+        " bytes ",
+    )
+  )
+    throw Error("Incorrect coast recording totals in " + folder);
+  console.log("Verified", digests.size, "coast frames,", bytes, "bytes");
+}
+
 async function readViews(path, expected, platform, prefix, pair) {
   const text = await readFile(path, "utf8");
   const report = text.trimStart().startsWith("{") ? JSON.parse(text) : null;
@@ -204,7 +252,9 @@ async function readViews(path, expected, platform, prefix, pair) {
     if (
       native === Boolean(report) ||
       lines.some((line) =>
-        /SCRIPT ERROR:|SHADER ERROR:|Expedition QA failed/.test(line),
+        /SCRIPT ERROR:|SHADER ERROR:|^\s*ERROR:|WARNING: .*([Ll]eaked|still in use at exit)|Expedition QA failed/.test(
+          line.replace(/\u001b\[[0-9;]*m/g, ""),
+        ),
       ) ||
       renderers.length !== 1 ||
       renderers[0].trim() !== "PROFILE renderer " + driver
@@ -265,6 +315,11 @@ async function readViews(path, expected, platform, prefix, pair) {
       images.add(digest);
     }
     if (expected.includes(arcViews[0])) {
+      if (recordCoast)
+        await checkRecording(
+          lines,
+          report ? join(dirname(path), "coast") : prefix + "-coast",
+        );
       for (const arc of arcs) {
         const start = "PROFILE path " + arc + " ";
         const samples = lines.filter((line) => line.startsWith(start));
@@ -501,6 +556,25 @@ async function capture(dir) {
   let timing = {};
   try {
     const page = browser.pages()[0] || (await browser.newPage());
+    if (recordCoast) {
+      const folder = join(dir, "coast");
+      await mkdir(folder);
+      let next = 0;
+      await page.exposeFunction("saveCoastFrame", async (name, data) => {
+        if (next >= arcs.length * 145 || name !== coastName(next))
+          throw Error("Unexpected coast frame " + name);
+        await writeFile(join(folder, name), Buffer.from(data, "base64"), {
+          flag: "wx",
+        });
+        next++;
+      });
+      await page.addInitScript(() => {
+        window.recordCoastFrame = async (name, data) => {
+          await window.saveCoastFrame(name, data);
+          window.benchmarkCaptured = name;
+        };
+      });
+    }
     if (traceBuffers)
       await page.addInitScript(() => {
         const api = WebGL2RenderingContext.prototype;
@@ -786,6 +860,7 @@ async function capture(dir) {
         (bounce ? "&lava_bounce=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
         (coast ? "&coast_motion=1" : "") +
+        (recordCoast ? "&coast_record=1" : "") +
         (guardianStride ? "&guardian_stride=1" : "") +
         (guardianTurn ? "&guardian_turn=1" : "") +
         (guardianLunge ? "&guardian_lunge=1" : "") +
@@ -820,9 +895,15 @@ async function capture(dir) {
     );
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
-      timeout: patrolSites || landscapeAudit ? 600000 : death ? 300000 : 120000,
+      timeout:
+        patrolSites || landscapeAudit || recordCoast
+          ? 600000
+          : death
+            ? 300000
+            : 120000,
     });
     await Promise.all(shots.values());
+    if (recordCoast) await checkRecording(evidence, join(dir, "coast"));
     if (partyStudy) {
       for (const [actor, kind] of [
         ["wood_wolf", "wolf"],
@@ -1058,6 +1139,7 @@ async function capture(dir) {
         2,
       ),
     );
+    if (recordCoast) await markProofCaptures(join(dir, "coast"));
     await markProofCaptures(dir);
   }
 }

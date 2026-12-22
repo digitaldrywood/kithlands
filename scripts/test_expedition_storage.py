@@ -157,6 +157,29 @@ class StorageTest(unittest.TestCase):
                 self.assertTrue(marker.exists())
                 cleanup.assert_not_called()
 
+    def test_coast_recordings_follow_benchmark_lifetime(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            run = root / "expedition-benchmark-1Bc23D"
+            external = root / "external"
+            other = root / "expedition-benchmark-0Kb15E"
+            other.mkdir()
+            external.mkdir()
+            (other / "returning").symlink_to(external, target_is_directory=True)
+            shots = []
+            for folder in (run / "coast", run / "returning/coast", external / "coast"):
+                folder.mkdir(parents=True)
+                shot = folder / "rook-vent-000.jpg"
+                shot.touch()
+                shots.append(shot)
+                marker = folder / ".expedition-captures"
+                marker.write_text(json.dumps({shot.name: [0, str(shot.stat().st_mtime_ns)]}))
+                os.utime(marker, (1, 1))
+            prune(root, None, str(run / "state"), 90000)
+            self.assertTrue(all(shot.exists() for shot in shots))
+            prune(root, None, "", 90000)
+            self.assertEqual([shot.exists() for shot in shots], [False, False, True])
+
     def test_returning_benchmark_uses_parent_activity(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
