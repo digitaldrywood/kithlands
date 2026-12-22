@@ -368,16 +368,19 @@ async function exerciseMount() {
       .sort((a, b) => gap(mounted, a) - gap(mounted, b))[0];
     assert(foe, "Missing patrol");
     console.log("Approach", foe.id, gap(mounted, foe), foe.aggro);
-    await page.route(
-      "**/step?*",
-      (route) => {
-        const cmd = route.request().postDataJSON();
-        route.continue({
-          postData: JSON.stringify({ ...cmd, go: true, x: foe.x, z: foe.z }),
-        });
-      },
-      { times: 1 },
-    );
+    const approach = (enemy) =>
+      page.route(
+        "**/step?*",
+        (route) => {
+          const cmd = route.request().postDataJSON();
+          const { x, z } = enemy;
+          return route.continue({
+            postData: JSON.stringify({ ...cmd, go: true, x, z }),
+          });
+        },
+        { times: 1 },
+      );
+    await approach(foe);
     const { session, frames } = await recordMotion();
     const near = await frame(
       (f) =>
@@ -386,6 +389,10 @@ async function exerciseMount() {
       24000,
     );
     assert(near.mount.riding, "Approach ended before jump");
+    const patrol = near.enemies
+      .filter((e) => e.hp > 0 && e.aggro > 0)
+      .sort((a, b) => gap(near, a) - gap(near, b))[0];
+    await approach(patrol);
     const launch = Date.now();
     await page.keyboard.press("Space");
     const fight = frame((f) => f.combat && !f.mount.riding);

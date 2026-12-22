@@ -1,5 +1,20 @@
 # Expedition production ledger
 
+## December 21 · Eight more mounted patrol encounters
+
+I reviewed normal gameplay camera recordings on browser build 22864 using `KITHLANDS_RIDER=<origin> node client/e2e/expedition-mount.mjs 22864 --combat-dismount`. Each run bought the native mount in a separate save, approached a live patrol, jumped and entered combat without a manual dismount. The ram's first destination was stale by the time it reached the patrol. The test now updates its destination from the patrol position before jumping. Brin passed the rerun.
+
+- [Fenn on the nightfin](proofs/expedition-patrols-7TIrCq/fenn.webp) · 473, 823, 873, 1290 ms after jump input
+- [Oren on the groveback](proofs/expedition-patrols-7TIrCq/oren.webp) · 314, 697, 747, 1497 ms after jump input
+- [Kest on the drake](proofs/expedition-patrols-7TIrCq/kest.webp) · 296, 513, 1013, 1462 ms after jump input
+- [Sol on the moonclaw](proofs/expedition-patrols-7TIrCq/sol.webp) · 304, 587, 737, 1504 ms after jump input
+- [Brin on the ram](proofs/expedition-patrols-7TIrCq/brin.webp) · 488, 804, 888, 1388 ms after jump input
+- [Rook on the boar](proofs/expedition-patrols-7TIrCq/rook.webp) · 307, 540, 690, 1373 ms after jump input
+- [Mira on the stag](proofs/expedition-patrols-7TIrCq/mira.webp) · 295, 612, 662, 1345 ms after jump input
+- [Vara on the lynx](proofs/expedition-patrols-7TIrCq/vara.webp) · 331, 648, 748, 1348 ms after jump input
+
+Together with [Rowan](proofs/expedition-combat-ride-IsXOU6/release.webp), this covers combat release on all nine mounts. The drake recording skipped 500 ms between 513 and 1013 ms. It shows the airborne rider and the fight, but misses most of the fade. These captures do not cover all side views or verify native Metal motion.
+
 ## December 21 · Riding into a patrol
 
 On codex/old-mill-3d at b0659862, a mount fades from its last pose over 240 ms as its rider leaves the saddle. Reduced motion shortens this to 120 ms and skips the forward drift. The [Briar Wolf encounter](proofs/expedition-combat-ride-IsXOU6/release.webp) shows Rowan’s approach, the horse fading, the rider descending and the first exchange of blows. I inspected the recording from the normal play camera. There are gaps between captured frames, so the sequence does not establish a frame rate.
