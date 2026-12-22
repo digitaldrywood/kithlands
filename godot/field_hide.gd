@@ -29,6 +29,58 @@ static var focused := {}
 static var spoils := {}
 static var variants := {}
 static var _coats_loaded := false
+static var _ember: ArrayMesh
+
+
+static func hatchling(rig: Node3D, kind: String) -> void:
+	if kind == "reef_mantis":
+		rig.find_child("HammerR", true, false).set_meta("fever_dye", true)
+	elif kind == "kiln_newt":
+		if not _ember:
+			_ember = _stolen_coal()
+		var coal := MeshInstance3D.new()
+		coal.name = "StolenCoal"
+		coal.mesh = _ember
+		coal.position = Vector3(.056, -.061, .47)
+		coal.rotation.z = .18
+		rig.find_child("Chin", true, false).add_child(coal)
+
+
+static func _stolen_coal() -> ArrayMesh:
+	var ember := preload("res://wild_carving.gd").new("stolen_coal")
+	var crust := ["321f24", "691f15", "271d26", "4e2321", "bd3820", "241e28", "702014", "3c1d19"]
+	var last := PackedVector3Array()
+	for j in 6:
+		var ring := PackedVector3Array()
+		var radius: float = [0., .83, 1., .93, .78, 0.][j]
+		for i in 8:
+			var angle := float(i) * TAU / 8.
+			var ridge := radius * (1. + .1 * sin(angle * 3.))
+			var height: float = [-.124, -.081, -.022, .019, .07, .092][j]
+			height += .021 * sin(angle * 3. + j * .4) * radius
+			ring.append(Vector3(.183 * ridge * cos(angle), height, .148 * ridge * sin(angle)))
+		if j:
+			for i in 8:
+				var hue: String = crust[(i + j) % 8]
+				if j == 3 or (j == 2 and i in [1, 6]) or (j == 4 and i == 4):
+					hue = ["ff4512", "ff9b23", "e82709"][i % 3]
+				if j == 1:
+					ember.quad(last[i], ring[i], ring[i - 1], last[i], hue)
+				elif j == 5:
+					ember.quad(last[i - 1], last[i], ring[i], last[i - 1], hue)
+				else:
+					ember.quad(last[i - 1], last[i], ring[i], ring[i - 1], hue)
+		last = ring
+	var mesh := ember.finish()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.emission_enabled = true
+	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	mat.emission = Color.WHITE
+	mat.emission_energy_multiplier = 2.4
+	mesh.surface_set_material(0, mat)
+	return mesh
 
 
 static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> void:
@@ -128,7 +180,9 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 		var bell := kind == "slime" and mesh.name == &"Beast"
 		# The smooth stalk eyes share a base material with the hard shell.
 		var shell := kind == "reef_mantis" and not str(mesh.name).begins_with("Lens")
-		var key := [kind, source, livery, wing, bell, shell, towering]
+		var stained := shell and mesh.has_meta("fever_dye")
+		var ember := kind == "kiln_newt" and mesh.name == &"Chin" and mesh.has_node("StolenCoal")
+		var key := [kind, source, livery, wing, bell, shell, towering, stained, ember]
 		if not cache.has(key):
 			var finish := ShaderMaterial.new()
 			finish.shader = DETAIL
@@ -151,6 +205,9 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 			var hide := kind == "kiln_newt" and source.resource_name == "Storm pelt"
 			finish.set_shader_parameter("newt", hide)
 			finish.set_shader_parameter("shell", shell)
+			finish.set_shader_parameter("stained", stained)
+			if ember:
+				finish.set_shader_parameter("coal_center", mesh.get_node("StolenCoal").position)
 			var field := load("res://surfaces/oak.png" if fur else "res://surfaces/moraine.png")
 			finish.set_shader_parameter("texture_field", GRAIN if hide else field)
 			finish.set_shader_parameter("rough", source.roughness)

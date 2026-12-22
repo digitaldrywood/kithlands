@@ -2063,10 +2063,17 @@ for (const [hero, skill] of subjects) {
         const enemy = first.world.sites.find(
           (s) => "use:" + s.id === active.action,
         );
+        const inspect = process.argv.includes("--inspect-hatchling");
+        const offset = inspect ? 2.65 : 0;
+        const angle = Math.atan2(firstSite.z - enemy.z, firstSite.x - enemy.x);
         const walk = async () => {
           const r = await fetch(base + "/step?slot=1", {
             method: "POST",
-            body: JSON.stringify({ go: true, x: enemy.x, z: enemy.z }),
+            body: JSON.stringify({
+              go: true,
+              x: enemy.x + offset * Math.cos(angle),
+              z: enemy.z + offset * Math.sin(angle),
+            }),
           });
           assert(r.ok);
         };
@@ -2083,7 +2090,7 @@ for (const [hero, skill] of subjects) {
               observed = Math.floor(gap);
               console.log("Distance", observed, f.combat, f.story.objective);
             }
-            if (f.combat && gap < 1.8) return true;
+            if (f.combat && gap < (inspect ? 2.85 : 1.8)) return true;
             if (f.combat && Date.now() - lastWalk > 400) {
               lastWalk = Date.now();
               await walk();
@@ -2094,6 +2101,30 @@ for (const [hero, skill] of subjects) {
         );
         await walk();
         const encounter = await (await reached).json();
+        if (inspect) {
+          assert(encounter.enemies.some((e) => e.variant === "hatchling"));
+          await page.keyboard.press("End");
+          await page.keyboard.press("z");
+          await page.keyboard.press("h");
+          await page.waitForTimeout(520);
+          await page.mouse.move(550, 295);
+          await page.mouse.down();
+          await page.mouse.move(835, 284, { steps: 8 });
+          await page.mouse.up();
+          await page.waitForTimeout(170);
+          await page.screenshot({ path: join(dir, "hatchling.png") });
+          await page.mouse.down();
+          await page.mouse.move(675, 324, { steps: 7 });
+          await page.mouse.up();
+          await page.waitForTimeout(200);
+          await page.screenshot({ path: join(dir, "profile.png") });
+          await page.mouse.down();
+          await page.mouse.move(387, 292, { steps: 9 });
+          await page.mouse.up();
+          await page.waitForTimeout(170);
+          await page.screenshot({ path: join(dir, "jaw.png") });
+          await page.keyboard.press("h");
+        }
         await shot("fight");
         assert.equal(encounter.story.action, active.action);
         assert(encounter.available.includes(enemy.id));

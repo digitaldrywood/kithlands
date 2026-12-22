@@ -38,6 +38,9 @@ func _run() -> void:
 		DirAccess.make_dir_recursive_absolute(out)
 		camera.fov = 16.
 		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+	for kind in ["kiln_newt", "reef_mantis"]:
+		for form in ["hunter", "hatchling", "guardian", "hatchling"]:
+			_traces(kind, form)
 	poses.start(HashingContext.HASH_SHA256)
 	for kind in KINDS:
 		await _route(kind)
@@ -79,6 +82,37 @@ func _timing(moving: bool, deferred: bool) -> void:
 			times.append((Time.get_ticks_usec() - start) / 3000.)
 	times.sort()
 	print("Moving ", moving, " deferred ", deferred, " median us ", times[3])
+	actor.free()
+
+
+func _traces(kind: String, form: String) -> void:
+	var actor := Actor.new()
+	stage.add_child(actor)
+	actor.set_process(false)
+	var data := {"id": "test", "kind": "slime", "model": kind, "variant": form, "hp": 16, "name": kind, "level": 1, "x": 0., "z": 0., "cast": ""}
+	actor.spawn(data, true)
+	var young := form == "hatchling"
+	for selected in [false, true, false]:
+		actor.update(data, selected, 1., null)
+		actor._process(STEP)
+		if kind == "kiln_newt":
+			var coal := actor.rig.find_child("StolenCoal", true, false) as MeshInstance3D
+			_check((coal != null) == young, "Unexpected coal on " + form)
+			if coal:
+				var faces := coal.mesh.get_faces()
+				_check(faces.size() == 64 * 3, "Unexpected coal topology")
+				for i in range(0, faces.size(), 3):
+					_check(not (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).is_zero_approx(), "Degenerate coal face")
+				_check(coal.get_parent().name == &"Chin" and coal.get_active_material(0).emission_enabled, "Coal lost jaw attachment or fire")
+		else:
+			for side in ["L", "R"]:
+				var claw := actor.rig.find_child("Hammer" + side, true, false) as MeshInstance3D
+				var dyed := false
+				for i in claw.mesh.get_surface_count():
+					var surface := claw.get_active_material(i) as ShaderMaterial
+					if surface and surface.get_shader_parameter("stained"):
+						dyed = true
+				_check(dyed == (young and side == "R"), form + " incorrect stain on " + side)
 	actor.free()
 
 

@@ -162,6 +162,8 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 			var form: String = info.get("variant", "hunter")
 			rig.scale *= {"hatchling": .84, "guardian": 1.47}.get(form, 1.08)
 			var crest := rig.find_child("Crown", true, false) as Node3D
+			if form == "hatchling":
+				HIDE_KIT.hatchling(rig, kind)
 			crest.visible = form != "hatchling"
 			crest.scale = Vector3.ONE if form == "guardian" else Vector3(1., .47, .53)
 		elif info.get("variant") == "guardian":

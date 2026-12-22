@@ -6,6 +6,8 @@ uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropi
 uniform bool pelt;
 uniform bool newt;
 uniform bool shell;
+uniform bool stained;
+uniform vec3 coal_center = vec3(0.);
 uniform bool winter;
 uniform bool wing;
 uniform bool silk;
@@ -118,6 +120,15 @@ void fragment(){
 			ROUGHNESS = clamp(.36 + .09*stripe*near_detail - .48*variation, .22, .66);
 			strength *= 1.85;
 			EMISSION += vec3(.012,.075,.084) * rim;
+			if (stained) {
+				float drip = .11 * pow(max(0., sin(44. * p.x + 19. * p.z + fold)), 4.);
+				float edge = p.y + drip + .065 * spots + variation * .2;
+				float stain = smoothstep(.194, .213, edge) * (1. - smoothstep(.49, .56, p.y));
+				vec3 ink = OUTPUT_IS_SRGB ? vec3(.045,.19,.83) : vec3(.004,.035,.66);
+				ALBEDO = mix(ALBEDO, ink * (.94 + .3 * fold + variation), .96 * stain);
+				ROUGHNESS = mix(ROUGHNESS, .17, stain);
+				EMISSION += ink * stain * (.13 + rim * .28);
+			}
 		}
 	}
 	NORMAL = relief_normal(NORMAL, mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX), w, side.rg, top.rg, front.rg, strength);
@@ -146,6 +157,10 @@ void fragment(){
 		ALBEDO = mix(ALBEDO,dye, (.43+.48*raised)*smoothstep(.01,.15,value));
 		METALLIC = min(1.,METALLIC+.22*raised);
 		EMISSION += marking*raised*.081;
+	}
+	if (coal_center.z > 0.) {
+		float heat = 1. - smoothstep(.11, .34, distance(p, coal_center));
+		EMISSION += vec3(.88, .164, .012) * heat * heat;
 	}
 	if (lootable) {
 		// The same finish follows each moving part. Keep the central
