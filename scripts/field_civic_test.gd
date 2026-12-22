@@ -2,6 +2,7 @@ extends SceneTree
 ## godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd"
 const WARDROBE := preload("res://region_residents.gd")
 const POSE := preload("res://pose.gd")
+const GRADES := preload("res://homeland_grade.gd")
 var residents := WARDROBE.new()
 var failed := false
 
@@ -481,7 +482,7 @@ func _visitor_seam(id: String, hz: int, height: float, side := 0., turn := 2.95)
 
 
 func _cross_slope(id: String, role: String, hz: int) -> void:
-	var grade := preload("res://homeland_grade.gd").new(id, Vector2.ZERO)
+	var grade := GRADES.new(id, Vector2.ZERO)
 	residents.elevation = func(at: Vector3) -> float: return grade.height(Vector2(at.x, at.z))
 	var axis := Vector3(grade.gradient.x, 0., grade.gradient.y).normalized()
 	var center := axis * ((grade.offset + grade.rise * .5) / grade.gradient.length())
@@ -496,10 +497,29 @@ func _cross_slope(id: String, role: String, hz: int) -> void:
 	var previous := {}
 	var drift := 0.
 	var dt := 1. / hz
+	var fin_points := PackedVector3Array()
+	var tail_points := PackedVector3Array()
+	var tail: MeshInstance3D = person.body.get_node_or_null("Tail")
+	var fin: MeshInstance3D = person.body.get_node_or_null("Tail/Fluke")
+	if fin:
+		for surface in tail.mesh.get_surface_count():
+			tail_points.append_array(tail.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+		for surface in fin.mesh.get_surface_count():
+			fin_points.append_array(fin.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+		check(not fin_points.is_empty() and not tail_points.is_empty(), id + " missing fin vertices")
+	var minimum := INF
+	var maximum := -INF
 	for tick in 2 * hz:
 		var visitor := axis.cross(Vector3.UP) if tick < hz / 2 else -axis.cross(Vector3.UP)
 		residents._receive(person, center + visitor * 2., tick * dt, dt)
 		residents._ground(person, center)
+		if fin:
+			var gap := INF
+			for p in (fin.global_transform * fin_points) + (tail.global_transform * tail_points):
+				gap = minf(gap, p.y - grade.height(Vector2(p.x, p.z)))
+			minimum = minf(minimum, gap)
+			maximum = maxf(maximum, gap)
+			continue
 		var speed := INF
 		var support := INF
 		for leg: WARDROBE.CourierLeg in person.legs:
@@ -529,8 +549,12 @@ func _cross_slope(id: String, role: String, hz: int) -> void:
 		drift = maxf(drift, speed)
 		support_error = maxf(support_error, support)
 	var label := "%s %s %d Hz buried %.4f m, support error %.4f m, drift %.3f m/s" % [id, role, hz, depth, support_error, drift]
+	if fin:
+		label = "%s %s %d Hz tail clearance %.4f..%.4f m" % [id, role, hz, minimum, maximum]
+		check(minimum > 0. and maximum < .4, label)
+	else:
+		check(depth < .003 and support_error < .003 and drift < .13, label)
 	print(label)
-	check(depth < .003 and support_error < .003 and drift < .13, label)
 	residents.unload(id)
 	residents.elevation = Callable()
 
@@ -1119,24 +1143,29 @@ func _swimming_workers(hz: int) -> void:
 	residents.unload("fenn")
 
 
-func _work_interruption(id: String, circle: Dictionary, hz: int) -> void:
+func _work_interruption(id: String, circle: Dictionary, slot: int, watch: int, hz: int) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
-	residents._person(id, Vector3.ZERO, 1, circle.roles[0])
+	residents._person(id, Vector3.ZERO, 1, circle.roles[slot])
 	var entry: Dictionary = residents.locals.back()
-	WARDROBE.Circle.join(entry, id, circle, -1.)
-	var watch: int = circle.hours.find_custom(func(hour): return hour.act == "measure")
+	WARDROBE.Circle.join(entry, id, circle, -1. if slot == 0 else 1.)
+	var job: String = circle.hours[watch].act
+	var span: float = {"haul": 1., "pass": .64, "measure": .38, "tell": .65}[job]
 	var report := {"watch": watch, "place": id}
 	var prop: Node3D = entry.prop
+	var left: Node3D = entry.body.get_node("GloveL")
+	var right: Node3D = entry.body.get_node("GloveR")
 	var wrist: Node3D = entry.body.get_node("GloveL/WristL")
 	var other: Node3D = entry.body.get_node("GloveR/WristR")
 	var grip := prop.position
-	var label := "%s %d Hz" % [id, hz]
+	var label := "%s %s %s %d Hz" % [id, circle.roles[slot], job, hz]
 	var clock := 83.
 	var before := 0.
 	var paused := 0.
 	var after := 0.
 	var peak := 0.
 	var held := true
+	var stepped_aside := false
+	var last := 0.
 	for i in 14 * hz:
 		var dt := (.65 if i % 2 else 1.35) / hz
 		clock += dt
@@ -1151,16 +1180,25 @@ func _work_interruption(id: String, circle: Dictionary, hz: int) -> void:
 		residents._work_shift(entry, visitor, clock, dt, report, crowd)
 		residents._ground(entry, visitor)
 		held = held and prop.get_parent() == wrist and prop.position.is_equal_approx(grip)
+		var movement := absf(left.rotation.x + .27)
+		if job == "measure":
+			movement = absf(prop.rotation.y)
+		elif job == "tell":
+			movement = absf(right.rotation.z)
 		if i > 0:
 			peak = maxf(peak, maxf(absf(yaw - prop.rotation.y), absf(pitch - other.rotation.x)) / dt)
+			peak = maxf(peak, absf(movement - last) / dt)
+		last = movement
 		if i < 5 * hz:
-			before = maxf(before, absf(prop.rotation.y))
+			before = maxf(before, movement)
 		elif i >= 6 * hz and i < 8 * hz:
-			paused = maxf(paused, maxf(absf(prop.rotation.y), absf(other.rotation.x + .5)))
+			stepped_aside = stepped_aside or (entry.has("aside") and entry.rig.position.length() > .65)
+			paused = maxf(paused, maxf(movement, absf(other.rotation.x + .5)))
 		elif i >= 10 * hz:
-			after = maxf(after, absf(prop.rotation.y))
+			after = maxf(after, movement)
 	check(held, label + " dropped the tool")
-	check(before > .35 and after > .35 and not entry.has("aside"), label + " failed to resume")
+	check(stepped_aside and not entry.has("aside") and entry.rig.position.length() < .32, label + " missed return")
+	check(absf(before - span) < .01 and absf(after - span) < .01, label + " failed to resume")
 	check(paused < .005, label + " continued working away from the stall")
 	check(peak < 6., label + " sudden wrist or tool motion %.2f rad/s" % peak)
 	print(label, " wrist/tool peak %.2f rad/s, tool %.3f, resting drift %.3f, resumed %.3f" % [peak, before, paused, after])
@@ -1642,15 +1680,17 @@ func _run() -> void:
 	root.add_child(residents)
 	if OS.get_cmdline_user_args().is_empty() or "--work-interruption" in OS.get_cmdline_user_args():
 		var circles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
-		for id in ["rook", "fenn", "alden"]:
-			for hz in [30, 60, 120]:
-				_work_interruption(id, circles[id], hz)
+		for id in GRADES.SHELVES:
+			for slot in circles[id].roles.size():
+				for watch in circles[id].hours.size():
+					for hz in [30, 60, 120]:
+						_work_interruption(id, circles[id], slot, watch, hz)
 			await process_frame
 		if "--work-interruption" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
 	if OS.get_cmdline_user_args().is_empty() or "--cross-slope" in OS.get_cmdline_user_args():
-		for id in ["brin", "kest", "sol", "rook"]:
+		for id in GRADES.SHELVES:
 			for role in ["Trader", "Warden", "Courier"]:
 				for hz in [24, 60]:
 					_cross_slope(id, role, hz)
