@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Lockjaw settles after turning
+
+In 0bf58de9 the feet settle as the last few degrees of a turn ease out. In 54 simulated stops the largest slip fell from 381 mm to 19 mm. The recorded turn began its recovery at 434 ms. Sustained slow turns retained foot lift through 240 Hz. [Compare the previous and revised Chrome sequences](proofs/expedition-footing-pBvNA2wi/lockjaw.webp). The upper row is the previous build. Reeds obscure part of the rear foot, so the measurements come from the headless replay.
+
+## December 22 · Shield timing in a crowded fight
+
+In c026bb5f the healer now predicts simultaneous hits in the same order the server applies them. A one-use shield covers the first hit, so the healer can recognize the lethal second hit and save the 21 HP tank. TestImpactSharedStepRescue failed before the change and passed after it. All 124 focused combat tests passed, and make balance-sim completed 4,000 battles. Damage values are unchanged.
+
 ## December 22 · Matching the live browser route
 
 I compared [arrival views with and without the interface](proofs/expedition-route-WsdrXrj8/compare.webp) from cbfdc8e3 on the left and c50af473 on the right. I also inspected the [buildings and geology](proofs/expedition-route-WsdrXrj8/places.webp) and [three camera arcs](proofs/expedition-route-WsdrXrj8/arcs.webp). The 435 camera samples matched the earlier Chrome report exactly. This comparison checks for browser regressions. A matched Metal run of the same revision is still required.
