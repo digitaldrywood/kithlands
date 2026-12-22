@@ -934,7 +934,12 @@ func (c *campaign) compareBossChoices(id string) {
 	if err := c.f.save(path); err != nil {
 		c.t.Fatal(err)
 	}
-	for _, policy := range []string{"active", "delayed", "no-counters", "basic"} {
+	policies := []string{"active", "delayed", "no-counters", "basic"}
+	delays := map[string]int{"900ms": 9, "1500ms": 15}
+	if os.Getenv("KITHLANDS_WARNING_DELAYS") == "1" {
+		policies = append(policies, "900ms", "1500ms")
+	}
+	for _, policy := range policies {
 		c.t.Run(id+"/"+policy, func(t *testing.T) {
 			f, err := testGame(t).newField(fieldShared, path)
 			if err != nil {
@@ -953,6 +958,10 @@ func (c *campaign) compareBossChoices(id string) {
 			if boss == nil {
 				t.Fatal("missing boss", id)
 			}
+			if delay, ok := delays[policy]; ok {
+				q.replayVaultWarnings(boss, delay)
+				return
+			}
 			q.turn("engage:" + id)
 			for q.ticks < 1500 && boss.HP > 0 && q.wipes == 0 {
 				q.fight()
@@ -966,6 +975,36 @@ func (c *campaign) compareBossChoices(id string) {
 				q.fail("boss replay failed")
 			}
 		})
+	}
+}
+
+func (c *campaign) replayVaultWarnings(boss *foeState, delay int) {
+	w := warningClock{delay: delay, single: true}
+	late := 0
+	c.tick("engage:" + boss.ID)
+	for c.ticks < 1500 && boss.HP > 0 && c.wipes == 0 {
+		action := w.counter(c.v, c.ticks)
+		if action == "" {
+			if c.ticks%9 == 0 {
+				action = rotationWithoutCounters(c.v)
+			}
+			c.tick(action)
+			continue
+		}
+		before := c.counters
+		expired := c.f.expiredCounter(action, fieldPulse.Seconds())
+		c.tick(action)
+		if expired && c.counters == before {
+			late++
+		} else if c.counters != before+1 {
+			c.fail("unconfirmed counter " + action)
+		}
+	}
+	won := boss.HP <= 0 && c.wipes == 0
+	unanswered := w.warnings - c.counters - late - w.unavailable
+	c.t.Logf("VAULT %s,%d,%d,%t,%.1f,%d,%d,%d,%d,%d,%d,%d", boss.ID, c.f.Seed, delay*100, won, float64(c.ticks)/10, c.low, c.downs, w.warnings, c.counters, w.unavailable, late, unanswered)
+	if !won && c.wipes == 0 || w.warnings == 0 || c.counters == 0 || unanswered < 0 {
+		c.fail("incomplete vault warning replay")
 	}
 }
 
