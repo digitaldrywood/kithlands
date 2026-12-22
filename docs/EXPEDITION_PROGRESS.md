@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Striking in midair
+
+In a1942c9e the torso and arms ease out of the jump as the attack takes over. The previous pose change exceeded the first-frame rotation limits 79 times across nine origins at 30, 60 and 120 Hz. All 27 combinations passed after the change. Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --air-strike and repeated with --jump-turns. The second test covered turns in both directions. Combat timing and save data are unchanged.
+
+Inspected Alden [facing the target](proofs/expedition-air-strike-Ednv7UV0/direct115.webp) and [turning into the attack](proofs/expedition-air-strike-Ednv7UV0/new115.webp) in headless Chrome on an isolated FIELD_PROFILE=1 build with ?air_strike=1 and either rear_draw=1 or the default turn. Read left to right. The first four frames are 1/60 second apart, followed by 1/24 second intervals. The target is a test marker at the market stall.
+
+On the preceding c8b7dd33 build, FIELD_GLASS=1 FIELD_DOORWAYS=1 node client/e2e/expedition-benchmark.mjs 23040 passed after restarting the isolated server with all landscape packs present. Inspected [both browser arrivals with and without the HUD](proofs/expedition-air-strike-Ednv7UV0/arrivals.webp) and the glasshouse, dispensary and kiln doorways. Matching native Metal views remain open.
+
 ## December 22 · Looking past the wheelhouse
 
 Build c8b7dd33 checks the sightlines to three party members and the current speaker or target against the mill walls, eaves and roof ridge. The upper walls, roof and their lights recede together when blocked, exposing the timber floor above the foundation. The bridge and wheel stay in view. Reduced motion skips the transition. The bounds follow the current geometry in art/architecture.py and art/mill_detail.py and need review if that building changes.
