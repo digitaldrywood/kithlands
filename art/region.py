@@ -467,13 +467,14 @@ def house(name, width, depth, height, paint, colors, overhang=False):
                 pick(masonry),
             )
         box((side * w, h / 2, 0), (0.21, h, 0.19), umber)
+        rise = h - 0.56
         for k in (-1, 1):
             box(
-                (side * w, h * 0.61, k * d * 0.5),
-                (0.04, 0.16, d * 1.37),
+                (side * (w + 0.035), h - rise / 2, k * d / 2),
+                ((d * d + rise * rise) ** 0.5, 0.16, 0.11),
                 umber,
                 pi / 2,
-                k * 0.71,
+                k * atan2(rise, d),
             )
         box((side * w * 0.62, 1.5, d + 0.09), (1.02, 1.21, 0.16), dark)
         for j in range(3):
