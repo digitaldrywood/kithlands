@@ -122,6 +122,30 @@ func run() -> void:
 	hud.skill_obstacles.append(Rect2(970, 420, 100, 82))
 	var left := HUD.BAR._combat_tip(hud, middle)
 	assert(left.position.x < 20 and not left.intersects(hud.skill_obstacles[1]))
+	hud._preview(0)
+	hud.preferred_tip_x = left.position.x
+	hud.skill_obstacles.pop_back()
+	var shorter := Rect2(middle.position + Vector2(0, 28), middle.size - Vector2(0, 28))
+	assert(HUD.BAR._combat_tip(hud, shorter).position.x == left.position.x, "Keep a clear side while recovering mana")
+	hud._preview(0)
+	assert(HUD.BAR._combat_tip(hud, middle) == left, "Keep the side when the forecast appears")
+	hud.guide_bottom = 381
+	var adjusted := HUD.BAR._combat_tip(hud, middle, 16.)
+	assert(adjusted.position == Vector2(left.position.x, 387), "Fit below the quest tracker")
+	assert(HUD.BAR._combat_tip(hud, middle, 4.) == right, "Preserve the action bar")
+	hud.loot_button = Button.new()
+	hud.add_child(hud.loot_button)
+	assert(HUD.BAR._combat_tip(hud, middle, 16.) == right, "Preserve the loot prompt")
+	hud.loot_button.hide()
+	hud.guide_bottom = 0
+	hud.overlay_areas.append(left)
+	assert(HUD.BAR._combat_tip(hud, middle) == right, "Move away from a warning")
+	hud.overlay_areas.clear()
+	hud.skill_obstacles.append(left)
+	assert(HUD.BAR._combat_tip(hud, middle) == right, "Move away from a companion")
+	hud.skill_obstacles[1] = Rect2()
+	hud._leave_skill(0)
+	assert(HUD.BAR._combat_tip(hud, middle) == right, "Reset placement when inspection ends")
 	hud.overlay_areas.append(left)
 	hud.skill_obstacles[1] = Rect2(818, 380, 448, 200)
 	assert(HUD.BAR._combat_tip(hud, middle) == right)
@@ -144,9 +168,14 @@ func run() -> void:
 	var low := Rect2(212, 623, 448, 143)
 	var upper := HUD.BAR._combat_tip(hud, low)
 	assert(upper.end.y <= 500 and not upper.intersects(hud.skill_obstacles[0]))
+	hud._preview(0)
+	hud.preferred_tip_x = upper.position.x
+	hud.skill_obstacles.clear()
+	assert(HUD.BAR._combat_tip(hud, low) == upper, "Keep the upper panel when both fit")
 	hud.overlay_areas.append(upper)
 	assert(HUD.BAR._combat_tip(hud, low) == low)
 	hud.overlay_areas.clear()
+	hud.hovered = -1
 	hud.sheet.size = Vector2(688, 1489)
 	hud.info.combat = true
 	hud.info.focus = {"quest": {"name": "Watch"}}

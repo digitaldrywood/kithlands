@@ -203,7 +203,12 @@ var incoming_hero := "":
 			_check_lineage()
 var gather_focus := preload("res://site_prompt.gd").GatherFocus.new()
 var options: Array = []
-var hovered := -1
+var preferred_tip_x := INF
+var hovered := -1:
+	set(value):
+		if value != hovered:
+			preferred_tip_x = INF
+		hovered = value
 var age := 0.0
 var frame_age: Callable
 const Finds := preload("res://field_finds.gd")

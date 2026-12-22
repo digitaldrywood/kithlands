@@ -38,7 +38,7 @@ static func _keycap(hud, r: Rect2, key: String) -> void:
 	hud._text(badge, key, 15, hud.GOLD)
 
 
-static func _combat_tip(hud, bounds: Rect2) -> Rect2:
+static func _combat_tip(hud, bounds: Rect2, room := 0.) -> Rect2:
 	var area: Vector2 = hud.sheet.size
 	if not hud.info.get("combat") and not hud.foe:
 		return bounds
@@ -52,6 +52,8 @@ static func _combat_tip(hud, bounds: Rect2) -> Rect2:
 		for subject in hud.skill_obstacles:
 			lower_cost += bounds.intersection(subject).get_area()
 			upper_cost += upper.intersection(subject).get_area()
+		if upper_cost == lower_cost and hud.preferred_tip_x == upper.position.x:
+			return upper
 		return upper if upper_cost < lower_cost else bounds
 	if area.x < 1042.:
 		return bounds
@@ -64,7 +66,10 @@ static func _combat_tip(hud, bounds: Rect2) -> Rect2:
 		if x == right and candidate.position.y < 250.:
 			continue
 		if x == inset and candidate.position.y < hud.guide_bottom + 6.:
-			continue
+			var shift: float = hud.guide_bottom + 6. - candidate.position.y
+			if shift > room or (hud.loot_button and hud.loot_button.visible):
+				continue
+			candidate.position.y += shift
 		if hud.nearby.any(func(b): return b.visible and b.get_rect().grow(6.).intersects(candidate)):
 			continue
 		if hud.overlay_areas.any(func(r): return r.grow(6.).intersects(candidate)):
@@ -76,7 +81,7 @@ static func _combat_tip(hud, bounds: Rect2) -> Rect2:
 				covered += intersection.get_area()
 				if i == 0:
 					covered += bounds.get_area()
-		if covered < cost:
+		if covered < cost or (covered == cost and hud.preferred_tip_x == x):
 			cost = covered
 			best = candidate
 	return best
@@ -173,7 +178,9 @@ static func _start_tip(hud, r: Rect2, height: int, compact: bool, width := 448.)
 				return false
 			bounds.position.y = above
 	bounds.position.y = maxf(8., bounds.position.y)
-	bounds = _combat_tip(hud, bounds)
+	var room := 0. if hud.touch else clampf(r.position.y - bounds.end.y - 16., 0., 16.)
+	bounds = _combat_tip(hud, bounds, room)
+	hud.preferred_tip_x = bounds.position.x
 	hud.overlay_areas.append(bounds)
 	if hud.touch:
 		var tip := Vector2(r.get_center().x, r.position.y - 8.)
