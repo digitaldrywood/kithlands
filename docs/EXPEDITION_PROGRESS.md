@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Separating Elin and Pella
+
+In bd2c6d70, trainer labels avoid the tracked quest host's interaction area. [Before and after](proofs/expedition-trainer-iYsHlhGD/names.webp) shows Pella's label moving off Elin's coat. In [the two tap results](proofs/expedition-trainer-iYsHlhGD/visits.webp), tapping Elin gives the distance to her, and tapping the shifted name opens Pella Reed's cooking lesson. Neither starts a walk or accepts the quest.
+
+Ran `node client/e2e/expedition-turn.mjs 22975 --hero=alden --first-steps --touch --opening-orbit --view-offer --trainer-overlap`. Port 22973 failed the trainer tap and 22975 passed. I inspected both views in headless Chrome. Headless field_pick_test.gd, field_sign_test.gd, field_journal_test.gd and quest_sheet_test.gd passed, along with Prettier, eight client tests, npm run build, all 30 unchanged pack hashes and both Mac save reloads. The touch run used browser emulation. Physical tablet and native Metal presentation remain open.
+
 ## December 21 · Looking toward a nearby offer
 
 In 718e0312, select [Look at clue](proofs/expedition-look-6uZ9qmQt/b.webp) or [Face speaker](proofs/expedition-look-6uZ9qmQt/a.webp) within 12 metres of a tracked opening offer. The camera turns without starting a walk or a conversation. When close enough, use the tracker to inspect or talk. M still opens the map. I inspected both browser comparisons and [the guide after rotating and resetting the view](proofs/expedition-look-6uZ9qmQt/guide.webp). Pella's training label can overlap Warden Elin's coat in portrait. Native Metal appearance remains unverified.
