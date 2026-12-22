@@ -45,6 +45,7 @@ try {
   ]);
   assert(Number(port) > 0);
   const touch = process.argv.includes("--touch");
+  const finder = process.argv.includes("--finder");
   ctx = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: touch
       ? { width: 840, height: 1020 }
@@ -94,6 +95,7 @@ try {
   const crests = process.argv.includes("--crests");
   const faces = crests || process.argv.includes("--faces");
   const draft =
+    finder ||
     allPaths ||
     practice ||
     compare ||
@@ -102,7 +104,7 @@ try {
     process.argv.includes("--draft");
   const crestHero = crests && !draft ? (touch ? "rook" : "fenn") : null;
   const creations = [];
-  if (practice || compare || heritage) {
+  if (finder || practice || compare || heritage) {
     page.on("request", (r) => {
       if (r.method() !== "POST" || new URL(r.url()).pathname !== "/step")
         return;
@@ -499,6 +501,67 @@ try {
         await shot("swapped");
       }
     }
+    if (finder) {
+      const { roster } = await (await first).json();
+      const roles = ["Tank", "Healer", "DPS"];
+      const choices = [
+        ...new Map(
+          roster.flatMap((h) => h.classes.map((c) => [c.id, c])),
+        ).values(),
+      ].sort(
+        (a, b) =>
+          roles.indexOf(a.role) - roles.indexOf(b.role) ||
+          a.title.localeCompare(b.title),
+      );
+      assert.equal(choices.length, 12);
+      const lookup = async (id) => {
+        const i = choices.findIndex((c) => c.id === id);
+        assert(i >= 0);
+        await press(touch ? 270 : 298, 93);
+        await shot("finder-" + id);
+        await press(
+          (touch ? 480 : 525) + 223 * (i % 2),
+          186 + 63 * Math.floor(i / 2),
+        );
+        await shot("matches-" + id);
+      };
+      await choosePath(1, paths.length);
+      const draftPanel = () =>
+        page.screenshot({ clip: { x: 895, y: 150, width: 340, height: 275 } });
+      await shot("hunter-draft");
+      const priorClass = !touch && (await draftPanel());
+      if (touch) {
+        for (const c of choices) {
+          if (["anchor", "oath"].includes(c.id)) continue;
+          await lookup(c.id);
+          await press(420, 951);
+          await page.waitForTimeout(460);
+        }
+      }
+      await lookup("anchor");
+      if (!touch) {
+        await press(101, 196);
+        await page.mouse.move(850, 45);
+        await shot("ineligible");
+        await page.keyboard.press("Escape");
+        await shot("back-to-catalog");
+        await page.keyboard.press("Escape");
+        await shot("draft-retained");
+        assert(
+          priorClass.equals(await draftPanel()),
+          "Changed the draft class",
+        );
+        await lookup("anchor");
+        await press(213, 307);
+      } else await press(590, 258);
+      await shot("other-origin", 1450);
+      chosen = paths.find((c) => c.id === "oath");
+      await lookup(chosen.id);
+      if (touch) await press(74, 196);
+      else await press(630, 258);
+      await shot("matched", 1250);
+      assert.deepEqual(creations, []);
+    }
     if (homelands) {
       const roster = (await (await first).json()).roster;
       assert.equal(roster.length, 9);
@@ -529,7 +592,7 @@ try {
   const rejected = retryField
     ? page.waitForResponse((r) => r.url().endsWith(fieldPath))
     : null;
-  if (practice || compare)
+  if (finder || practice || compare)
     assert.deepEqual(creations, [], "Created before confirmation");
   const begin = performance.now();
   const enter = () => press(touch ? 620 : 1040, touch ? 903 : 641);
@@ -569,7 +632,7 @@ try {
     assert(stable, "Changed hero during creation");
     await hero();
   } else await Promise.all([hero(), enter()]);
-  if (practice || compare) {
+  if (finder || practice || compare) {
     assert.equal(creations.length, 1);
     assert(creations[0].startsWith("create:alden:" + chosen.id + ":"));
   }

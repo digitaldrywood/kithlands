@@ -103,12 +103,20 @@ var armor_button: Button
 var compare_button: Button
 var comparisons: Array[Button] = []
 var compare_tabs: Array[Button] = []
-enum Comparison { OUTFITS, STATS, SKILLS }
+enum Comparison { OUTFITS, STATS, SKILLS, RACES }
+var catalog := {}
+var careers := {}
+var matches: Array[Button] = []
+var browsing := ""
+var showing_career: bool:
+	get:
+		return comparing and comparison == Comparison.RACES and not browsing.is_empty()
+var browse_button: Button
 enum SkillStage { START, UPGRADE, PARTY }
 var skill_tabs: Array[Button] = []
 var skill_labels: Array[String] = []
 var skill_stage := SkillStage.START
-const PAGES := ["Outfits", "Stats", "Skills"]
+const PAGES := ["Outfits", "Stats", "Skills", "All classes"]
 var comparison := Comparison.STATS
 var outfits: bool:
 	get:
@@ -207,6 +215,8 @@ func _ready() -> void:
 	panel.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	for i in 9:
 		heroes.append(_button(_choose.bind(i)))
+	browse_button = _button(_browse_class.bind(""))
+	browse_button.accessibility_name = "Find a race by class"
 	compare_button = _button(_toggle_comparison)
 	compare_button.accessibility_name = "Compare starting equipment and stats"
 	next_outfit = _button(_cycle_outfit)
@@ -214,7 +224,7 @@ func _ready() -> void:
 	next_outfit.hide()
 	take_outfit.hide()
 	for label in PAGES:
-		var tab := _button(_compare_page.bind(compare_tabs.size()))
+		var tab := _button(_browse_class.bind("") if compare_tabs.size() == Comparison.RACES else _compare_page.bind(compare_tabs.size()))
 		tab.accessibility_name = "Compare " + label.to_lower()
 		tab.hide()
 		compare_tabs.append(tab)
@@ -359,6 +369,116 @@ func _redress(distance: float) -> void:
 	if actor:
 		actor.rotation.y = turn
 	_zoom(distance)
+
+
+func _build_catalog() -> void:
+	for i in roster.size():
+		for option in roster[i].classes:
+			if not catalog.has(option.id):
+				catalog[option.id] = {"option": option, "heroes": []}
+			catalog[option.id].heroes.append(i)
+	var keys := catalog.keys()
+	keys.sort_custom(func(a, b):
+		var left: Dictionary = catalog[a].option
+		var right: Dictionary = catalog[b].option
+		if left.role == right.role:
+			return left.title < right.title
+		return ROLE.keys().find(left.role) < ROLE.keys().find(right.role)
+	)
+	for key in keys:
+		var b := _button(_browse_class.bind(key))
+		b.accessibility_name = "%s. %d races" % [CLASS_PICKER.describe(catalog[key].option, false), catalog[key].heroes.size()]
+		b.hide()
+		careers[key] = b
+	for i in roster.size():
+		var b := _button(_take_match.bind(i))
+		b.hide()
+		matches.append(b)
+
+
+func _browse_class(key: String) -> void:
+	browsing = key
+	if not comparing:
+		_toggle_comparison()
+	_compare_page(Comparison.RACES)
+	if keyboard_navigation:
+		if key.is_empty():
+			careers[roster[index].classes[path].id].grab_focus()
+		else:
+			matches[catalog[key].heroes[0]].grab_focus()
+
+
+func _take_match(i: int) -> void:
+	var choice: int = roster[i].classes.find_custom(func(c): return c.id == browsing)
+	if choice < 0:
+		return
+	_toggle_comparison()
+	_choose(i)
+	_specialize(choice)
+	if keyboard_navigation:
+		classes[choice].grab_focus()
+
+
+func _layout_catalog() -> void:
+	var open := comparing and comparison == Comparison.RACES
+	practice.visible = not exploring and not showing_career
+	compare_button.visible = not exploring and not showing_career
+	begin.position = Vector2(472, 864) if portrait else Vector2(896, 601)
+	if portrait and showing_career:
+		begin.position = Vector2(251, 918)
+	var grid := open and browsing.is_empty()
+	var n := 0
+	for b in careers.values():
+		b.visible = grid
+		if grid:
+			b.position = card.position + Vector2(9 + 223 * (n % 2), 76 + 63 * floori(n / 2.))
+			b.size = Vector2(217, 58)
+		n += 1
+	n = 0
+	for i in matches.size():
+		var b := matches[i]
+		b.visible = open and not grid and i in catalog[browsing].heroes
+		heroes[i].disabled = showing_career and not b.visible
+		heroes[i].mouse_default_cursor_shape = Control.CURSOR_ARROW if heroes[i].disabled else Control.CURSOR_POINTING_HAND
+		if b.visible:
+			var h: Dictionary = roster[i]
+			b.position = card.position + Vector2(9, 142 + 78 * n)
+			b.size = Vector2(440, 73)
+			b.accessibility_name = "Preview %s as %s. %s. %s" % [h.ancestry, catalog[browsing].option.title, h.passive.name, h.passive.description]
+			n += 1
+
+
+func _draw_catalog() -> void:
+	var x := card.position.x
+	var y := card.position.y
+	var summary := "%d classes   ·   %d races" % [careers.size(), roster.size()]
+	if showing_career:
+		summary = "%d eligible races" % catalog[browsing].heroes.size()
+	_text(summary, x + 174, y + 30, 265, 18, DIM, true)
+	if browsing.is_empty():
+		_text("Choose a class to see its races", x, y + 66, 458, 17, MILK, true)
+		for key in careers:
+			var entry: Dictionary = catalog[key]
+			var c: Dictionary = entry.option
+			var box := _plate(careers[key], key == roster[index].classes[path].id)
+			var p := box.position
+			panel.draw_texture_rect(HUD.class_icon(key), Rect2(p + Vector2(9, 9), Vector2(40, 40)), false)
+			_text(c.title, p.x + 57, p.y + 24, 152, _fit_size(bold, c.title, 152, 18), MILK, true, HORIZONTAL_ALIGNMENT_LEFT)
+			_text("%s  ·  %d races" % [c.role, entry.heroes.size()], p.x + 57, p.y + 45, 152, 16, Color(ROLE[c.role]), false, HORIZONTAL_ALIGNMENT_LEFT)
+		return
+	var c: Dictionary = catalog[browsing].option
+	_text("%s  ·  %s  ·  %s" % [c.title, c.role, c.starter_armor], x, y + 71, 458, 19, Color(ROLE[c.role]), true)
+	_text("%s  ·  %s" % [c.difficulty, c.playstyle], x, y + 95, 458, 17, MILK)
+	_text("Choose a race to preview this class", x, y + 126, 458, 17, GOLD, true)
+	for i in catalog[browsing].heroes:
+		var h: Dictionary = roster[i]
+		var box := _plate(matches[i], i == index and h.classes[path].id == browsing)
+		var p := box.position
+		panel.draw_texture_rect(studio.drafts.get(h.id, HUD.PORTRAITS[h.id]), Rect2(p + Vector2(9, 9), Vector2(55, 55)), false)
+		_text(h.ancestry, p.x + 74, p.y + 26, 335, 18, MILK, true, HORIZONTAL_ALIGNMENT_LEFT)
+		var trait_text := "%s  ·  %s" % [h.passive.name, h.passive.description]
+		_text(trait_text, p.x + 74, p.y + 52, 335, _fit_size(regular, trait_text, 335, 17), GOLD, false, HORIZONTAL_ALIGNMENT_LEFT)
+		_chevron(Rect2(p.x + 407, p.y + 15, 26, 42), true)
 
 
 func _set_skill_stage(stage: SkillStage) -> void:
@@ -510,6 +630,7 @@ func _toggle_homeland(ability: bool) -> void:
 	_cancel_practice()
 	exploring = not exploring or ability != heritage
 	heritage = exploring and ability
+	browse_button.visible = not editing and not exploring
 	compare_button.visible = not exploring
 	practice.visible = not exploring
 	homeland_button.accessibility_name = "Show classes" if exploring and not heritage else "Explore homeland"
@@ -685,9 +806,17 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or begin.disabled or not event.is_action_pressed("ui_cancel"):
 		return
-	if comparing:
+	if showing_career:
+		var key := browsing
+		_browse_class("")
+		careers[key].grab_focus()
+	elif comparing:
+		var finder := comparison == Comparison.RACES
 		_toggle_comparison()
-		compare_button.grab_focus()
+		if finder:
+			browse_button.grab_focus()
+		else:
+			compare_button.grab_focus()
 	elif exploring:
 		_return_to_classes()
 	elif editing:
@@ -773,6 +902,7 @@ func refresh(data: Dictionary, queued := false) -> void:
 		headwear.append_array(data.get("headwear", []))
 		roster = data.roster
 		race_names = _race_names(roster)
+		_build_catalog()
 		# Only the first frame carries the world. Keep two labels per town.
 		for site in data.get("world", {}).get("sites", []):
 			if not site.get("workshop", false):
@@ -796,6 +926,9 @@ func _race_names(choices: Array) -> Array[String]:
 
 
 func _choose(i: int) -> void:
+	if showing_career:
+		_take_match(i)
+		return
 	if i >= roster.size() or i == index:
 		return
 	if index >= 0:
@@ -973,6 +1106,10 @@ func _cycle(step: int) -> void:
 
 
 func _enter() -> void:
+	if comparing and comparison == Comparison.RACES:
+		_toggle_comparison()
+		_returned_at = Time.get_ticks_msec()
+		return
 	if Time.get_ticks_msec() - _returned_at < 400:
 		return
 	_check_name(nickname.text)
@@ -1052,7 +1189,6 @@ func _layout() -> void:
 		_layout_classes()
 	practice.position = Vector2(20, 868) if portrait else Vector2(896, 436)
 	practice.size = Vector2(411 if portrait else 338, 58)
-	begin.position = Vector2(472, 864) if portrait else Vector2(896, 601)
 	begin.size = Vector2(338, 66)
 	heritage_button.position = Vector2(edit_button.position.x, 536)
 	heritage_button.size = Vector2(332, 40)
@@ -1066,6 +1202,9 @@ func _layout() -> void:
 func _layout_gallery() -> void:
 	edit_button.position = Vector2(20 if portrait else 47, 87 if editing else 580)
 	edit_button.size = Vector2(332, 46)
+	browse_button.visible = not editing and not exploring
+	browse_button.position = Vector2(edit_button.position.x + 176, 77)
+	browse_button.size = Vector2(156, 44)
 	edit_button.accessibility_name = "Back to races" if editing else "Customize appearance"
 
 
@@ -1094,9 +1233,13 @@ func _layout_classes() -> void:
 	next_outfit.position = card.position + Vector2(12, 409)
 	take_outfit.position = card.position + Vector2(233, 409)
 	for i in compare_tabs.size():
-		compare_tabs[i].visible = comparing
+		compare_tabs[i].visible = comparing and comparison != Comparison.RACES
 		compare_tabs[i].position = card.position + Vector2(168 + 95 * i, 1)
 		compare_tabs[i].size = Vector2(91, 44)
+	compare_tabs[Comparison.RACES].visible = comparing and comparison == Comparison.RACES
+	compare_tabs[Comparison.RACES].position = card.position + Vector2(9, 1)
+	compare_tabs[Comparison.RACES].size = Vector2(154, 44)
+	_layout_catalog()
 	var skills := comparing and comparison == Comparison.SKILLS
 	if skills:
 		var first: Dictionary = roster[index].classes[0].lesson
@@ -1115,7 +1258,7 @@ func _layout_classes() -> void:
 	var stride := (452. - top) / count
 	for i in comparisons.size():
 		var row := comparisons[i]
-		row.visible = comparing and not outfits and i < count
+		row.visible = comparing and not outfits and comparison != Comparison.RACES and i < count
 		row.position = card.position + Vector2(9, top + stride * i)
 		row.size = Vector2(card.size.x - 18, stride - 5)
 	var gap := 12. if count <= 3 else 6.
@@ -1123,7 +1266,7 @@ func _layout_classes() -> void:
 	var width := (800. - 10. * (count - 1)) / count
 	for i in classes.size():
 		var b := classes[i]
-		b.visible = not exploring and i < count
+		b.visible = not exploring and not showing_career and i < count
 		if i >= count:
 			continue
 		if portrait:
@@ -1249,7 +1392,11 @@ func _draw_screen() -> void:
 	if exploring:
 		_draw_homeland(h)
 	else:
-		_draw_classes(h, c)
+		if showing_career:
+			_draw_career(catalog[browsing].option)
+		else:
+			_draw_classes(h, c)
+		_draw_begin()
 	_rule(24, panel.size.y - 22, w - 48)
 
 
@@ -1281,14 +1428,18 @@ func _draw_style() -> void:
 func _draw_gallery(h: Dictionary) -> void:
 	var x := heroes[0].position.x
 	panel.draw_string(
-		display, Vector2(x, 108), "Choose a race", HORIZONTAL_ALIGNMENT_CENTER, 332, 22, GOLD
+		display, Vector2(x, 108), "Races", HORIZONTAL_ALIGNMENT_CENTER, 171, 22, GOLD
 	)
+	if browse_button.visible:
+		var search := _plate(browse_button, comparing and comparison == Comparison.RACES)
+		_text("Find by class", search.position.x, 105, search.size.x, 17, GOLD, true)
 	for i in roster.size():
 		var b := heroes[i]
 		var info: Dictionary = roster[i]
-		var box := _plate(b, index == i)
+		var active := index == i and not b.disabled
+		var box := _plate(b, active)
 		var face: Vector2 = box.position + Vector2(54, 34)
-		panel.draw_circle(face, 28.5, GOLD if index == i else EDGE)
+		panel.draw_circle(face, 28.5, GOLD if active else EDGE)
 		panel.draw_texture_rect(
 			studio.drafts.get(info.id, HUD.PORTRAITS[info.id]),
 			Rect2(face - Vector2.ONE * 27, Vector2.ONE * 54),
@@ -1300,6 +1451,8 @@ func _draw_gallery(h: Dictionary) -> void:
 		)
 		var size := _fit_size(regular, race_names[i], box.size.x - 10., 15)
 		_text(race_names[i], box.position.x, box.end.y - 9, box.size.x, size, DIM)
+		if b.disabled:
+			panel.draw_style_box(_style(Color("080f19b8"), INK, 7), box)
 	_rule(x + 4, 461, 324)
 	panel.draw_string(
 		display, Vector2(x, 483), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 21, MILK
@@ -1428,13 +1581,19 @@ func _draw_comparison(h: Dictionary) -> void:
 	panel.draw_style_box(_style(INK, EDGE, 7), card.grow(4))
 	var x := card.position.x
 	var y := card.position.y
-	var title := "Lv %d   ·   %s" % [starting_level, race_names[index]]
-	if comparison == Comparison.SKILLS:
-		title = race_names[index]
-	_text(title, x + 8, y + 29, 150, _fit_size(bold, title, 150, 19), GOLD, true)
+	if comparison != Comparison.RACES:
+		var title := "Lv %d   ·   %s" % [starting_level, race_names[index]]
+		if comparison == Comparison.SKILLS:
+			title = race_names[index]
+		_text(title, x + 8, y + 29, 150, _fit_size(bold, title, 150, 19), GOLD, true)
 	for i in compare_tabs.size():
+		if not compare_tabs[i].visible:
+			continue
 		var tab := _plate(compare_tabs[i], i == comparison)
 		_text(PAGES[i], tab.position.x, tab.position.y + 28, tab.size.x, 17, GOLD, true)
+	if comparison == Comparison.RACES:
+		_draw_catalog()
+		return
 	if outfits:
 		if actor:
 			_draw_outfits(h)
@@ -1613,6 +1772,31 @@ func _fit_size(face: Font, text: String, width: float, preferred: int) -> int:
 	return pt
 
 
+func _draw_career(c: Dictionary) -> void:
+	var x := 20 if portrait else 896
+	var y := 730 if portrait else 109
+	var w := 800 if portrait else 338
+	var first: Dictionary = c.lesson
+	var caption := "%s   ·   %s" % [_weapon(c), _reach(first)]
+	panel.draw_texture_rect(HUD.class_icon(c.id), Rect2(x + 4, y - 25, 46, 46), false)
+	_text(c.title, x + 60, y, w - 60, 22, Color(ROLE[c.role]), true, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(caption, x + 60, y + 23, w - 60, _fit_size(regular, caption, w - 60, 17), MILK, false, HORIZONTAL_ALIGNMENT_LEFT)
+	var stages := [
+		["Level %d" % starting_level, first.name, first.description],
+		["Level %d" % first.rank_level, first.rank_name, first.rank_description],
+		["Level %d  ·  %d heroes" % [first.level, first.party], c.signature, first.signature_description]
+	]
+	for i in stages.size():
+		var left := x + (269 * i if portrait else 0)
+		var top := y + 37 + (0 if portrait else 144 * i)
+		var width := 262 if portrait else w
+		var area := Rect2(left, top, width, 143 if portrait else 134)
+		panel.draw_style_box(_style(INK, EDGE, 7), area)
+		_text(stages[i][0], left, top + 24, width, 16, DIM)
+		_text(stages[i][1], left, top + 50, width, 19, GOLD, true)
+		panel.draw_multiline_string(regular, Vector2(left + 10, top + 76), stages[i][2], HORIZONTAL_ALIGNMENT_CENTER, width - 20, 16, 4, MILK)
+
+
 func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var x := classes[0].position.x
 	panel.draw_string(
@@ -1699,6 +1883,9 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 			regular, Vector2(x, y + 21), c.description, HORIZONTAL_ALIGNMENT_CENTER,
 			detail_width - 1, 16, 2, DIM
 		)
+
+
+func _draw_begin() -> void:
 	var box := begin.get_rect()
 	var hot := begin.is_hovered() or begin.has_focus()
 	var ready := _valid and actor != null and not begin.disabled
@@ -1706,7 +1893,9 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	panel.draw_style_box(_style(fill if ready else Color("665c50"), MILK if hot else GOLD, 8), box)
 	panel.draw_style_box(_style(Color.TRANSPARENT, Color("775328"), 5), box.grow(-5))
 	var action := "Begin adventure"
-	if not actor:
+	if comparing and comparison == Comparison.RACES:
+		action = "Return to hero"
+	elif not actor:
 		action = "Preview pending"
 	elif not _valid:
 		action = "Check hero name"

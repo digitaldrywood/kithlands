@@ -71,6 +71,50 @@ func _check_back(gallery: Founding) -> void:
 	gallery.index = -1
 
 
+func _check_catalog(options: Array) -> void:
+	var gallery := Founding.new()
+	root.add_child(gallery)
+	var origins: Array = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_roster.json"))
+	for h in origins:
+		h.classes = []
+		h.passive.description = h.passive.name
+		for key in h.paths:
+			var c: Dictionary = options[0].duplicate(true)
+			c.id = key
+			h.classes.append(c)
+	gallery.roster = origins
+	gallery.index = 0
+	gallery._build_catalog()
+	assert(gallery.careers.size() == 12)
+	gallery._layout_classes()
+	gallery.browse_button.pressed.emit()
+	for key in gallery.careers:
+		var button: Button = gallery.careers[key]
+		assert(button.visible and gallery.card.encloses(button.get_rect()))
+		button.pressed.emit()
+		assert(not gallery.compare_tabs[Founding.Comparison.SKILLS].visible)
+		assert(gallery.showing_career and not gallery.practice.visible and not gallery.compare_button.visible)
+		assert(gallery.compare_tabs[Founding.Comparison.RACES].visible)
+		assert(not gallery.classes.any(func(b): return b.visible))
+		var last := Rect2()
+		for i in origins.size():
+			var match_button := gallery.matches[i]
+			assert(match_button.visible == (key in origins[i].paths))
+			assert(match_button.visible != gallery.heroes[i].disabled)
+			if match_button.visible:
+				assert(origins[i].ancestry in match_button.accessibility_name)
+				assert(not last.intersects(match_button.get_rect()))
+				last = match_button.get_rect()
+				assert(gallery.card.encloses(last))
+		assert(gallery.index == 0 and gallery.path == 0)
+		gallery.compare_tabs[Founding.Comparison.RACES].pressed.emit()
+	gallery.careers[origins[0].paths.back()].pressed.emit()
+	gallery.heroes[0].pressed.emit()
+	assert(not gallery.heroes.any(func(b): return b.disabled))
+	assert(not gallery.comparing and gallery.path == origins[0].paths.size() - 1)
+	gallery.free()
+
+
 func _run() -> void:
 	create_timer(10.).timeout.connect(func(): quit(1))
 	var gallery := Founding.new()
@@ -136,6 +180,7 @@ func _run() -> void:
 	assert("Same starting stats" == gallery._class_delta(hunter, hunter))
 	for i in options.size():
 		options[i].lesson.merge({"max_hp": 35 - i, "power": 3, "armor": 4, "reach": 1.75})
+	_check_catalog(options)
 	gallery.roster = [hero]
 	gallery.race_names = ["Human"]
 	gallery.index = 0
@@ -177,7 +222,8 @@ func _run() -> void:
 					assert(button.accessibility_name.contains(option[key]))
 			gallery.compare_button.pressed.emit()
 			assert(gallery.comparing and not gallery.crop.visible and not gallery.armor_button.visible)
-			for tab in gallery.compare_tabs:
+			assert(not gallery.compare_tabs[Founding.Comparison.RACES].visible)
+			for tab in gallery.compare_tabs.slice(0, Founding.Comparison.RACES):
 				assert(tab.visible and gallery.card.encloses(tab.get_rect()))
 				assert(not tab.get_rect().intersects(gallery.comparisons[0].get_rect()))
 			gallery.compare_tabs[Founding.Comparison.OUTFITS].pressed.emit()
