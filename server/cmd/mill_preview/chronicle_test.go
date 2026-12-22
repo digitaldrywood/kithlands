@@ -1036,6 +1036,16 @@ func TestCouncilFixture(t *testing.T) {
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "risk" {
 		f.openSchool()
 		f.warp(f.place("hermit").point.add(point{-.8, .6}))
+	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "sprigs" {
+		f.Studies = map[string]heroStudy{}
+		f.schoolAction("learn:Herbalism")
+		f.warp(f.place("hermit").point)
+		if !f.hasProfession("Herbalism") || !f.questAction("quest:accept:nettle") {
+			t.Fatal("missing herbalist order")
+		}
+		e := f.foe("shadeleaf")
+		e.HP, e.Respawn = 0, f.rules.Foes[e.Kind].Respawn
+		f.warp(f.place("moss_east").point.add(point{-5, 0}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "nettle" {
 		f.openSchool()
 		f.warp(f.place("hermit").point)

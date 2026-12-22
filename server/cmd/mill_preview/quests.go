@@ -190,6 +190,7 @@ type journalEntry struct {
 	GearID      string        `json:"gear_id,omitempty"`
 	GearHeroID  string        `json:"gear_hero_id,omitempty"`
 	Action      string        `json:"action"`
+	ManualSites []string      `json:"manual_sites,omitempty"`
 	Label       string        `json:"label"`
 	Ready       bool          `json:"ready"`
 	Done        bool          `json:"done"`
@@ -1477,6 +1478,13 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
 		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID)}
+		if len(q.Sources) > 0 && f.Marks["fresh:"+q.ID] > 0 && f.hostStatus(q) == "active" {
+			for _, source := range q.Sources {
+				if !f.sourceTaken(q, source) {
+					row.ManualSites = append(row.ManualSites, source.Site)
+				}
+			}
+		}
 		row.Companion = q.Companion
 		f.previewJournalReward(&row, q, f.questXP(q.Level, q.XP))
 		if q.Companion != "" {

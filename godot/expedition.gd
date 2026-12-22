@@ -543,7 +543,7 @@ func _quest_site(command: String, site: Dictionary) -> bool:
 	]:
 		return true
 	for entry in state.get("quests", []) if state.get("quests") else []:
-		if entry.get("action") == command:
+		if entry.get("action") == command or site.id in entry.get("manual_sites", []):
 			return true
 	return state.get("story", {}).get("action") == command
 

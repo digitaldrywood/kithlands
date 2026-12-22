@@ -1217,7 +1217,7 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 	var journal fieldFrame
 	f.questRows(&journal)
 	for _, row := range journal.Quests {
-		if row.Action == action {
+		if row.Action == action || slices.Contains(row.ManualSites, id) {
 			return true
 		}
 	}

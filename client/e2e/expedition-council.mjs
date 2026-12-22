@@ -56,6 +56,7 @@ const watchSupper =
       : "";
 const patrol = process.argv.includes("--patrol");
 const risk = process.argv.includes("--risk");
+const sprigs = process.argv.includes("--sprigs");
 const nettle = process.argv.includes("--nettle");
 const earlyPatrol = process.argv.includes("--early-patrol");
 const localStop = process.argv.includes("--local-stop")
@@ -132,15 +133,17 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       ? "1"
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
-    KITHLANDS_COUNCIL_EARLY: risk
-      ? "risk"
-      : nettle
-        ? "nettle"
-        : earlyPatrol
-          ? patrol
-            ? "patrol"
-            : "opening"
-          : "",
+    KITHLANDS_COUNCIL_EARLY: sprigs
+      ? "sprigs"
+      : risk
+        ? "risk"
+        : nettle
+          ? "nettle"
+          : earlyPatrol
+            ? patrol
+              ? "patrol"
+              : "opening"
+            : "",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_VETERAN: veteran ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
@@ -1808,6 +1811,28 @@ async function run() {
     console.log(
       "PASS review both offers and accept higher quest without moving",
     );
+    return;
+  }
+  if (sprigs) {
+    const first = await frame((f) => f.quests?.some((q) => q.id === "nettle"));
+    const order = first.quests.find((q) => q.id === "nettle");
+    assert.deepEqual(order.manual_sites, ["moss", "moss_east"]);
+    const actions = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/step?") && r.postData()) {
+        const cmd = r.postDataJSON();
+        if (cmd.action || cmd.go) actions.push(cmd.action || "travel");
+      }
+    });
+    await page.mouse.click(942, 299, { button: "right" });
+    await shot("east");
+    const stopped = await frame((f) => f.party?.length);
+    assert(!stopped.path?.length && !stopped.gathering);
+    assert.equal(stopped.party[0].x, first.party[0].x);
+    assert.equal(stopped.party[0].z, first.party[0].z);
+    assert.deepEqual(actions, []);
+    assert.deepEqual(errors, []);
+    console.log("PASS manual approach to second nettle");
     return;
   }
   if (nettle) {

@@ -765,6 +765,37 @@ func checkLegacyNettle(t *testing.T, f *fieldSession, id string) {
 	t.Fatal("lost existing order")
 }
 
+func TestNettleManualApproach(t *testing.T) {
+	for _, order := range [][]string{{"moss", "moss_east"}, {"moss_east", "moss"}} {
+		t.Run(order[0], func(t *testing.T) {
+			f := fresh(t)
+			f.Studies = map[string]heroStudy{}
+			f.schoolAction("learn:Herbalism")
+			f.warp(f.place("hermit").point)
+			if !f.questAction("quest:accept:nettle") {
+				t.Fatal("could not accept Tor’s order")
+			}
+			for i, id := range order {
+				site := f.place(id)
+				away := site.point
+				away.X += 5
+				f.warp(away)
+				if !f.remoteQuestAction("use:" + id) {
+					t.Fatalf("remote %s click can queue travel", id)
+				}
+				f.warp(site.point)
+				if f.remoteQuestAction("use:"+id) || !f.useFacility(site, id) || f.Marks["delivery:nettle"] != i+1 {
+					t.Fatalf("local %s harvest failed", id)
+				}
+				f.warp(away)
+				if f.remoteQuestAction("use:" + id) {
+					t.Fatalf("%s still marked as required", id)
+				}
+			}
+		})
+	}
+}
+
 func TestNettleHarvest(t *testing.T) {
 	f := fresh(t)
 	f.Studies = map[string]heroStudy{}
