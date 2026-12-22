@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Nine second trials
+
+In 7dd88ce7, --second-trial covers the seven additional solutions and --review-council follows the next conversation. I ran `node client/e2e/expedition-turn.mjs 22922 --hero=$hero --opening --attack-range --first-victory --first-trial --second-trial --narrow-trial` for Alden, Mira, Brin, Kest, Fenn, Rook, Vara, Sol and Oren with the new shared stories. All nine cleared both fights, collected the first drop, solved both puzzles, earned five mastery at the second puzzle and reached the council objective. [Compare the nine clues before combat](proofs/expedition-patrol-KjtVl7og/second-journal.webp) and [the nine outcomes after the puzzle](proofs/expedition-patrol-KjtVl7og/turn-in-clue.webp) in that order. These are cropped 940 × 540 browser captures. The script sends movement destinations and uses keyboard controls for interactions. It does not establish unaided navigation or whether the difficulty feels right.
+
+The suite gained stricter assertions while the runs were in progress. Alden also passed the final script including council review on 22927. Only that last run covers the new council history in the browser. Prettier, the eight battle HUD and render mode tests, and the client build passed. The full Go rerun after the history change was still running when these captures were recorded.
+
 ## December 21 · Leaving the council undecided
 
 In de3dee0d, leaving the council without a pledge keeps the speaker’s clue and question in Story so far. Finishing the next task without a pledge preserves the same conversation. Only a confirmed pledge adds its outcome and gift. [Read Ada’s question again](proofs/expedition-patrol-KjtVl7og/council.webp). Escape left the trout objective active. J and Story so far showed the nine millers’ predicament without starting a path or choosing a pledge.
