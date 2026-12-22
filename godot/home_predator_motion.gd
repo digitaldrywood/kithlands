@@ -37,6 +37,8 @@ class Limb:
 	var launch := Vector3.ZERO
 	var release := 0.
 	var start_yaw := 0.
+	var planted: Vector3
+	var carry := Vector3.ZERO
 
 	func _init(body: Node3D, leg: Node3D, ankle: Node3D, side: float, i: int, shell: bool) -> void:
 		upper = leg
@@ -49,6 +51,7 @@ class Limb:
 			pad = lower.get_node("Pad" + str(lower.name).trim_prefix("Ankle"))
 			end = pad.position
 		foot = stance + end
+		planted = foot
 		# The original knee establishes the outward bend for each leg.
 		var axis := (end + knee).normalized()
 		pole = knee.slide(axis).normalized()
@@ -62,9 +65,17 @@ class Limb:
 		swing_time = 0.
 		lift_height = 0.
 		stepped = false
+		carry = Vector3.ZERO
+		planted = foot
+
+	func begin_pivot() -> void:
+		release = 0.
+		carry = planted.rotated(Vector3.UP, -yaw) - foot
+		if carry.length_squared() < .000001:
+			carry = Vector3.ZERO
 
 	func start_run(first: float) -> void:
-		launch = foot.rotated(Vector3.UP, yaw) + Vector3.UP * lift_height
+		launch = planted
 		start_yaw = yaw
 		release = .44 if offset == first else .94
 
@@ -73,7 +84,7 @@ class Limb:
 		var threshold := .14 if stepped or offset > 0. else .056
 		var trailing := absf(yaw) >= threshold and yaw * turn < 0.
 		var settling := halt > 0. and absf(yaw) > .0001
-		if swing_time <= 0. and can_step and (trailing or settling):
+		if swing_time <= 0. and can_step and (trailing or settling or carry != Vector3.ZERO):
 			duration = clampf(.075 * dt / maxf(absf(turn), .00001), maxf(2. * dt, .049), .2)
 			swing_time = duration
 			stepped = true
@@ -84,8 +95,10 @@ class Limb:
 		var rate := turn / maxf(dt, .001)
 		var lead := maxf(minf(absf(rate) * .15, .06), absf(rate) * duration * .55)
 		var target := signf(rate) * minf(.32, lead)
-		yaw = lerpf(target, yaw, smoothstep(0., duration, swing_time) / maxf(before, .000001))
-		lift_height = .067 * sin(PI * swing_time / duration)
+		var remaining := smoothstep(0., duration, swing_time) / maxf(before, .000001)
+		yaw = lerpf(target, yaw, remaining)
+		carry *= remaining
+		lift_height = maxf(0., .067 - carry.y) * sin(PI * swing_time / duration)
 
 	func place(frame: Transform3D, cycle: float, span: float, motion: float, bearing: Vector3, curvature: float, halt: float, turning: bool) -> void:
 		var t := fposmod(cycle + offset, 1.)
@@ -99,7 +112,7 @@ class Limb:
 			yaw = start_yaw * (1. - blend)
 			point = launch.lerp(point, blend) + Vector3.UP * lift * .093 * motion * (1. - blend)
 		if turning:
-			point = foot.rotated(Vector3.UP, yaw) + Vector3.UP * lift_height
+			point = (foot + carry).rotated(Vector3.UP, yaw) + Vector3.UP * lift_height
 		elif halt >= .32:
 			point = foot
 			lift = 0.
@@ -117,6 +130,7 @@ class Limb:
 			var shrink := sqrt(maxf(.0, reach * reach - toe.y * toe.y) / maxf(.0001, span_sq))
 			toe.x *= shrink
 			toe.z *= shrink
+		planted = frame * upper.position + toe
 		var distance := toe.length()
 		var axis := toe / distance
 		var along := (length * length + distance * distance - end.length_squared()) / (2. * distance)
@@ -128,7 +142,7 @@ class Limb:
 		upper.quaternion = frame.basis.get_rotation_quaternion().inverse() * hip
 		lower.quaternion = hip.inverse() * shin
 		if pad:
-			var pitch := lift_height * -2. if turning else lift * motion * -.19
+			var pitch := (lift_height + carry.y) * -2. if turning else lift * motion * -.19
 			pad.quaternion = shin.inverse() * Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, pitch)
 
 
@@ -177,7 +191,7 @@ func travel(displacement: Vector3, turn: float, dt: float) -> void:
 	if stationary and absf(turn) > .00001:
 		if not pivoting:
 			for limb in limbs:
-				limb.release = 0.
+				limb.begin_pivot()
 		departure = 0.
 		pivoting = true
 	elif pivoting and (not stationary or (stopped >= .4 and not limbs.any(_adjusting))):
@@ -201,7 +215,7 @@ func travel(displacement: Vector3, turn: float, dt: float) -> void:
 	if pivoting:
 		var active := -1.
 		for limb in limbs:
-			if limb.swing_time > 0.:
+			if limb.swing_time > 0. or limb.carry.y > .001:
 				active = limb.offset
 				break
 		for limb in limbs:

@@ -10,6 +10,15 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for model in ACTOR.NATIVE_FAUNA:
+		for variant in ["hatchling", "hunter", "guardian"]:
+			for rate in [30, 60, 120]:
+				for side in [-1., 1.]:
+					for at in [.04, .54, .77]:
+						_brake_turn(model, variant, rate, side, at)
+	if "--brake-turn" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for variant in ["hatchling", "hunter", "guardian"]:
 		for rate in [12, 30, 60, 120]:
 			for side in [-1., 0., 1.]:
@@ -606,6 +615,49 @@ func _pursuit(model: String, variant: String, rate: int, side: float) -> void:
 	var report := "%s %s %d Hz %+.0f pursuit turn %.6f run %.6f support %d" % [model, variant, rate, side, turn_drift, chase_drift, minimum]
 	print(report)
 	if turn_drift > .002 or chase_drift > .002 or minimum * 2 < driver.limbs.size():
+		push_error(report)
+		failed = true
+	a.free()
+
+
+func _brake_turn(model: String, variant: String, rate: int, side: float, at: float) -> void:
+	var a := _predator(model, variant)
+	var driver = a._creature._native
+	var dt := 1. / rate
+	a.motion = 1.
+	for i in range(rate):
+		a._creature.advance(a, Vector3.BACK * driver.span * (1. + at) * dt, dt, 0., 0.)
+	var anchors := PackedVector3Array()
+	for limb in driver.limbs:
+		anchors.append(_toe(limb))
+	var drift := 0.
+	var minimum: int = driver.limbs.size()
+	var rest := 0.
+	for tick in rate:
+		var angle := side * .72 * dt if tick < rate / 3 else 0.
+		a.motion *= exp(-11. * dt)
+		a.rotation.y += angle
+		a._creature.advance(a, Vector3.ZERO, dt, 0., 0., false, angle)
+		var support := 0
+		for i in driver.limbs.size():
+			var limb = driver.limbs[i]
+			var toe := _toe(limb)
+			var joint: Vector3 = limb.lower.to_global(limb.end)
+			var neutral: Vector3 = limb.foot * a._rest_scale
+			if tick == rate - 1:
+				rest = maxf(rest, a.to_local(joint).distance_to(neutral))
+			if joint.y > neutral.y + .001:
+				anchors[i] = Vector3.INF
+				continue
+			support += 1
+			if anchors[i].is_finite():
+				drift = maxf(drift, anchors[i].distance_to(toe))
+			else:
+				anchors[i] = toe
+		minimum = mini(minimum, support)
+	var report := "%s %s %d Hz %+.0f phase %.2f drift %.6f support %d rest %.6f" % [model, variant, rate, side, at, drift, minimum, rest]
+	print(report)
+	if drift > .002 or minimum * 2 < driver.limbs.size() or rest > .002:
 		push_error(report)
 		failed = true
 	a.free()
