@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Gestures in the field
+
+With e94140d9, type /wave and press Enter, or use /emotes. Press ? to open the Field guide. Its Gestures button opens a [touch picker](proofs/expedition-gestures-tp9dyyx2/tablet.webp). I checked the command field, Escape, movement keys, F8, switching from guide to picker, sitting, standing, laughing, waving, bowing, cheering, dancing, jumping out of a dance and walking out of a seated pose. This is local animation. Commands don’t change the save or grant rest or combat benefits.
+
+I ran node client/e2e/expedition-turn.mjs 23308 --gestures with each --hero on an isolated profile. The rows show [Alden, Fenn and Rook](proofs/expedition-gestures-tp9dyyx2/square.webp), [Mira, Brin and Kest](proofs/expedition-gestures-tp9dyyx2/bridge.webp), then [Oren, Vara and Sol](proofs/expedition-gestures-tp9dyyx2/ridge.webp). Columns show sit, laugh, wave, bow, cheer and dance. The early bow tipped the backs of Rook’s and Mira’s robes up. [The lower row](proofs/expedition-gestures-tp9dyyx2/bows.webp) shows the revised fabric on 23311, after reducing the hip angle and letting the hems settle. I repeated the gesture sequence with --hero=fenn --touch --portrait --reduced on 23313 after increasing the picker size. The [party handoff](proofs/expedition-gestures-tp9dyyx2/party.webp) run with --hero=alden --from-camp on 23311 found zero active gestures after each of three leader switches.
+
+Headless Godot passed field_emotes_test.gd, field_picker_test.gd, field_action_keys_test.gd, field_bag_navigation_test.gd and field_dialogue_test.gd. Across 27 combinations of founder and terrain the minimum sampled clearance was 4.9 mm for feet or fins. This does not measure every cloth vertex or prove the absence of clipping. Native playback and physical tablet input still need inspection.
+
 ## December 22 · Reef mantis melee reach
 
 The browser preview on port 22114 serves the 500424cd runtime built at 6eefa056. Both the versioned and direct game packs matched the regular export byte for byte. Port 19728 remained on the original save. I checked the cold and reload frames from node client/e2e/expedition-return.mjs 23307 rook --timing and the same command with fenn. Both saved homeland checks passed. Ashfall appeared after 10.46 seconds cold and 8.77 seconds on reload. Glasshouse appeared after 10.22 and 8.74 seconds on the same machine.
