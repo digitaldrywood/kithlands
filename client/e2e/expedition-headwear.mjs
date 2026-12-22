@@ -717,7 +717,11 @@ try {
       await shot("phone-field");
       await press(130, 730);
       await shot("phone-orders");
+      await press(285, 525);
+      await shot("phone-boss-orders");
       await page.keyboard.press("Escape");
+      await page.waitForTimeout(320);
+      await press(195, 687);
       await hero();
     }
     const saved = page.waitForResponse(

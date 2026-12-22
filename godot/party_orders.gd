@@ -468,6 +468,31 @@ func _solo_guidance(state: Dictionary) -> String:
 	return "Choose a hero from the roster to fill an open role.\nComplete their story or bring someone out of reserve."
 
 
+func _solo_portrait(member: Dictionary) -> void:
+	var guidance := _label(_solo_guidance(game.state), Rect2(12, 182, column_width - 24, 184), 20)
+	guidance.add_theme_font_size_override("font_size", 23)
+	guidance.add_theme_font_override("font", Folio.small_print())
+	_card("Open roster", Rect2(20, 378, column_width - 40, 78), _roster, true)
+	if member.tactic.has("normal") and member.hp > 0:
+		var hint_text := "These profiles guide %s when another hero leads." % member.name
+		var explanation := _label(hint_text, Rect2(12, 480, column_width - 24, 98), 20)
+		explanation.add_theme_font_size_override("font_size", 23)
+		var saving: bool = not game.link.pending_profile.is_empty()
+		for i in 2:
+			var profile := "normal" if i == 0 else "boss"
+			var action := profiles.edit.bind(self, member.hero_id, profile)
+			var title := "Saving…" if saving else "Edit " + profile + " profile"
+			_card(title, _row(i, 2, 590, 78), action, false).disabled = saving
+	if not game.state.combat:
+		_button("Bow", _row(0, 2, 704, 78), _greet.bind(false))
+		_button("Cheer", _row(1, 2, 704, 78), _greet.bind(true))
+	_button("Return", Rect2(20, 842, column_width - 40, 78), toggle)
+	for control in page.get_children():
+		if control is Button and not control.text.is_empty():
+			control.add_theme_font_size_override("font_size", 23)
+			control.add_theme_font_override("font", Folio.small_print())
+
+
 func refresh() -> void:
 	meters.clear()
 	for child in page.get_children():
@@ -493,6 +518,9 @@ func refresh() -> void:
 	elif m.has("post"):
 		line += "   ·   Holding position disables dodging"
 	_label(line, Rect2(0, 139, width, 34), 18)
+	if tall and not across and party.size() == 1:
+		_solo_portrait(m)
+		return
 	var row := 720 if tall else 454
 	if (
 		m.tactic.has("normal")

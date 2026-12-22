@@ -4,6 +4,18 @@ const Frame := preload("res://party_frame.gd")
 const Orders := preload("res://party_orders.gd")
 
 
+class SoloGame extends Node:
+	var state := {}
+	var link := {"pending_profile": {}}
+	var shelf:
+		get:
+			return self
+
+	func _button(control: Button, title: String, parent: Node) -> void:
+		control.text = title
+		parent.add_child(control)
+
+
 class HealthDisplay:
 	var font := ThemeDB.fallback_font
 	var touch := false
@@ -26,7 +38,38 @@ class HealthDisplay:
 		labels[text] = rect
 
 
+func _check_solo_orders() -> void:
+	var host := SoloGame.new()
+	var orders := Orders.new()
+	orders.game = host
+	orders.column_width = 570.
+	orders.tall = true
+	root.add_child(orders.page)
+	var member := {"name": "Rowan", "hero_id": "alden", "hp": 6, "tactic": {"normal": {}, "boss": {}}}
+	for state in [{"visiting": true}, {"contract_id": "test"}, {"story": {"id": "alden"}}, {"can_swap": true}, {"combat": true}]:
+		host.state = state.merged({"combat": false})
+		orders._solo_portrait(member)
+		var buttons := 0
+		var occupied := []
+		for item in orders.page.get_children():
+			var bounds: Rect2 = item.get_rect()
+			assert(Rect2(0, 172, 570, 764).encloses(bounds))
+			for previous in occupied:
+				assert(not bounds.intersects(previous))
+			occupied.append(bounds)
+			if item is Label:
+				assert(item.get_line_count() == item.get_visible_line_count())
+			else:
+				assert(bounds.size.y * 360. / 610. >= 44.)
+				buttons += 1
+			item.free()
+		assert(buttons == (4 if host.state.combat else 6))
+	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host]:
+		item.free()
+
+
 func _initialize() -> void:
+	_check_solo_orders()
 	var plan := {"switch": "auto", "active": "normal", "threat": 74, "label": "Guard"}
 	var member := {"name": "Tank", "role": "Tank", "tactic": plan, "hp": 6}
 	member.id = "0"
