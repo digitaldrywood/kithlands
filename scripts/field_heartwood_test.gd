@@ -53,9 +53,15 @@ func _check_caverns() -> void:
 		var wall := Buried.cavern(room, tiles)
 		var surface := wall.mesh.surface_get_arrays(0)
 		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var planes: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV2]
+		assert(planes.size() == vertices.size())
 		assert(vertices.size() == 76 * 7 * 6)
 		for i in vertices.size():
 			var p := Vector2(vertices[i].x, vertices[i].z)
+			var plane := planes[i]
+			assert(plane == planes[i - i % 3])
+			assert(is_equal_approx(plane.length(), 10.) and plane.x * plane.y == 0.)
+			assert(absf(p.dot(plane.normalized()) - plane.length()) < 1.4)
 			assert(maxf(absf(p.x), absf(p.y)) > 8.)
 			assert(p.dot(Vector2(axis)) < 8. or absf(p.dot(Vector2(across))) >= 2.)
 			var n: Vector3 = surface[Mesh.ARRAY_NORMAL][i]

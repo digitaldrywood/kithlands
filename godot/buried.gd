@@ -131,6 +131,7 @@ static func cavern(room: Dictionary, tiles: Dictionary) -> MeshInstance3D:
 					for index in [0, 1, 2, 0, 2, 3]:
 						var p: Vector3 = quad[index]
 						stone.set_uv(Vector2(i - 1 if index < 2 else i, p.y))
+						stone.set_uv2(Vector2(axis) * (half + 3.))
 						stone.add_vertex(p)
 			previous = column
 	stone.generate_normals()

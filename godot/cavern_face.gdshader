@@ -5,12 +5,20 @@ uniform sampler2D geology : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool resin;
 varying vec3 rock;
 varying vec3 face;
+varying float wall_visibility;
 
 void vertex(){
 	rock = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
 	face = MODEL_NORMAL_MATRIX * NORMAL;
+	vec2 eye = CAMERA_POSITION_WORLD.xz - MODEL_MATRIX[3].xz;
+	float clearance = dot(UV2 - eye, normalize(UV2));
+	wall_visibility = smoothstep(1.4, 2.25, clearance);
 }
 void fragment(){
+	if (wall_visibility < 1.) {
+		float pattern = fract(52.982 * fract(dot(FRAGCOORD.xy, vec2(.06711,.00583))));
+		if (pattern >= wall_visibility) discard;
+	}
 	if (cuts_view(rock, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
 	vec4 strata = texture(geology, UV * vec2(.117,.094));
 	vec2 tilt = vec2(UV.x + .19*UV.y, UV.y - .14*UV.x);
