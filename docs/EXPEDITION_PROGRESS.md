@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Scouting beside the flax bed
+
+In eb50c937, selecting an enemy pauses the party lesson. When every additional action is routine, More opens the extra rows. The first action stays available with F or a tap. Clearing the target brings the rows back. During combat or when there is a second quest clue, travel prompt, trial, trade requirement or tracked objective, the full list remains visible.
+
+I inspected [the party beside the flax bed](proofs/expedition-scout-qdP4eYOt/touch.webp) in portrait with the Mill Bat selected, after opening More and after clearing the target. I checked [the narrow mouse layout](proofs/expedition-scout-qdP4eYOt/mouse.webp) and used Look in both orientations. The bat remained selected throughout each camera turn. Neither interaction moved the party or started combat.
+
+Ran `node client/e2e/expedition-turn.mjs 22957 --target-turn --scout-actions --portrait` and repeated with --narrow-trial and both --scout-edge variants. Headless party_lesson_test.gd checked F, quest exceptions, target switching, combat and lesson timing. field_reticle_test.gd and field_action_tip_test.gd passed along with Prettier, eight client tests and the production build. The local Mac app passed signature verification and headless first quest reloads with Fenn and Rook. I have not visually checked this change on Metal.
+
 ## December 21 · Keeping Look clear of party controls
 
 In a902b77c select a foe with Tab, turn away and use Look to face it again. The arrow and distance button share a clear space around the visible controls. A click follows the target held at press time even if the button moves during the tap. Changing targets before release cancels that click.
