@@ -123,6 +123,42 @@ func _test_host(camera: Camera3D) -> void:
 	town.free()
 
 
+func _test_dialogue_motion() -> void:
+	const Expedition = preload("res://expedition.gd")
+	var goal := Vector3(-1.25, -9., .45)
+	for hz: int in [30, 60, 120]:
+		var motion := Expedition.DialogueMotion.new()
+		var dt := 1. / hz
+		var peak := 0.
+		var initial := 0.
+		for frame in hz:
+			var previous := motion.yaw
+			motion.follow(goal, 1., dt)
+			var speed := (motion.yaw - previous) * hz
+			assert(speed >= 0. and motion.yaw <= 1.)
+			assert(motion.offset.distance_to(goal * motion.yaw) < .001)
+			peak = maxf(peak, speed)
+			if frame == 0:
+				initial = motion.yaw
+			if frame == hz / 2:
+				assert(motion.yaw > .99)
+		print("Dialogue %d Hz first %.4f peak %.2f" % [hz, initial, peak])
+		assert(initial < .09 and peak < 5.3)
+		motion.follow(Vector3.ZERO, 0., dt)
+		assert(motion.yaw > .91)
+		motion.reset()
+		motion.follow(goal, 1., .4)
+		assert(motion.yaw < .2)
+		var interrupted := motion.yaw
+		for frame in hz:
+			motion.follow(Vector3.ZERO, 0., dt)
+			assert(motion.yaw >= 0. and motion.yaw <= interrupted)
+			interrupted = motion.yaw
+		assert(motion.offset.length() < .001)
+		motion.reset()
+		assert(motion.offset == Vector3.ZERO and motion.yaw == 0.)
+
+
 func _test_dialogue_view() -> void:
 	const Expedition = preload("res://expedition.gd")
 	var frame := SubViewport.new()
@@ -292,6 +328,7 @@ func _test_hover_placement() -> void:
 
 func _test() -> void:
 	_test_hover_placement()
+	_test_dialogue_motion()
 	_test_dialogue_view()
 	_test_scout_view()
 	var camera := Camera3D.new()

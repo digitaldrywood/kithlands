@@ -77,8 +77,7 @@ const HANDOFF_RAMP := .12
 var combat_leader := ""
 var handoff_age := 0.
 var scout_offset := Vector3.ZERO
-var dialogue_offset := Vector3.ZERO
-var dialogue_yaw := 0.
+var dialogue_motion := DialogueMotion.new()
 var combat_pull := 0.0
 var melee_lift := 0.
 var ranged_view := 0.
@@ -2319,6 +2318,39 @@ func _advance_zoom(dt: float, reduced: bool) -> void:
 	zoom_velocity = (zoom_velocity - rate * slope * dt) * decay
 
 
+class DialogueMotion:
+	var offset := Vector3.ZERO
+	var yaw := 0.
+	var velocity := Vector4.ZERO
+
+	func reset() -> void:
+		offset = Vector3.ZERO
+		yaw = 0.
+		velocity = Vector4.ZERO
+
+	func follow(target: Vector3, angle: float, dt: float) -> void:
+		if offset == target and yaw == angle:
+			velocity = Vector4.ZERO
+			return
+		var rate := 14.
+		var step := clampf(dt, 0., .05)
+		var delta := offset - target
+		var gap := Vector4(delta.x, delta.y, delta.z, yaw - angle)
+		if gap.length_squared() < .00000001:
+			offset = target
+			yaw = angle
+			velocity = Vector4.ZERO
+			return
+		var bound := -rate * gap
+		velocity = velocity.clamp(bound.min(Vector4.ZERO), bound.max(Vector4.ZERO))
+		var slope := velocity + rate * gap
+		var decay := exp(-rate * step)
+		var remaining := (gap + slope * step) * decay
+		velocity = (velocity - rate * slope * step) * decay
+		offset = target + Vector3(remaining.x, remaining.y, remaining.z)
+		yaw = angle + remaining.w
+
+
 static func dialogue_turn(arm: Vector3, separation: Vector3) -> float:
 	var line := separation.slide(Vector3.UP)
 	var distance := line.length()
@@ -2771,8 +2803,7 @@ func _follow_party(dt: float) -> void:
 	var conversation := Vector3.ZERO
 	var turn := 0.
 	if reduced or not hud.visible or not booted or in_combat:
-		dialogue_offset = Vector3.ZERO
-		dialogue_yaw = 0.
+		dialogue_motion.reset()
 	else:
 		if council.visible and not council.right_page and is_instance_valid(council.speaker.get("eyes")):
 			var eyes: MeshInstance3D = council.speaker.eyes
@@ -2785,10 +2816,9 @@ func _follow_party(dt: float) -> void:
 				turn = dialogue_turn(arm, rig.global_position - leader.global_position)
 				var framing := arm.rotated(Vector3.UP, turn)
 				conversation = dialogue_clearance(framing * view, visitor, speaker, get_viewport().get_visible_rect().size, page, camera.fov)
-		var ease := 1. - exp(-dt * 9.)
-		dialogue_yaw = lerpf(dialogue_yaw, turn, ease)
-		dialogue_offset = dialogue_offset.lerp(conversation, ease)
-		arm = arm.rotated(Vector3.UP, dialogue_yaw)
+		dialogue_motion.follow(conversation, turn, dt)
+		arm = arm.rotated(Vector3.UP, dialogue_motion.yaw)
+	var dialogue_offset := dialogue_motion.offset
 	if dialogue_offset.length_squared() > .000001:
 		focus += Vector3.UP.cross(arm).normalized() * dialogue_offset.x
 		focus += arm.cross(Vector3.UP.cross(arm)).normalized() * dialogue_offset.z
