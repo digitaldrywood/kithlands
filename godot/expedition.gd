@@ -2093,6 +2093,8 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 func _process(dt: float) -> void:
 	if touch_photo and (not _field_open() or state.get("combat")):
 		_leave_photo()
+	if region:
+		region.advance_net(dt)
 	trail.advance(dt, climate.active, shelf.settings.values.motion > 0)
 	if wheel and weather.turn_wheel(wheel, dt, state.get("mill_running", false)):
 		if center.distance_squared_to(wheel.global_position) < 196. and not feedback.indoors:

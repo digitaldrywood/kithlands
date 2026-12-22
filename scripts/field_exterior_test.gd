@@ -393,6 +393,30 @@ func _check_pasture(region: Node3D) -> void:
 	_check(not pen.visible and not pen.is_processing(), "Distant sheep still active")
 
 
+func _check_net(region: REGION, net: String, hz: int) -> void:
+	var pose: Dictionary = region.work_site({"id": net}).haul_pose
+	var previous := 0.
+	var dt := 1. / hz
+	var label := "%s at %d Hz" % [net, hz]
+	for tick in range(hz * 14 / 10):
+		if tick % (hz / 10) == 0:
+			region._lift_net({"gathering": net, "duration": 1.5, "remaining": 1.5 - tick * dt})
+			_check(pose.pull == previous, label + " stepped at a snapshot")
+		region.advance_net(dt)
+		_check(pose.pull >= previous and pose.pull - previous < 1.6 * dt, label + " jerked upward")
+		_check(pose.knot.is_equal_approx(region._net_ropes.to_global(Vector3(0., .15, .264))), label + " hand detached")
+		_check(is_equal_approx(region._net_catch.position.y, .45 * pose.pull), label + " catch detached")
+		previous = pose.pull
+	_check(previous > .9, label + " failed to approach the rack")
+	region._lift_net({"origin_step": 6})
+	_check(pose.pull == previous, label + " snapped on cancellation")
+	for tick in hz:
+		region.advance_net(dt)
+		_check(absf(pose.pull - previous) < 6. * dt and region._net_catch.visible, label + " lost the catch")
+		previous = pose.pull
+	_check(pose.pull == 0., label + " did not settle")
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -466,17 +490,29 @@ func _run() -> void:
 				var bounds: AABB = region.story_bounds[net]
 				_check(bounds.end.z < -32., "trout rack on walking surface")
 				_check(is_equal_approx(bounds.position.y, REGION.LAND.LEVEL), "underwater net hitbox")
+			region._lift_net({"origin_step": 6})
+			region.advance_net(1.)
+			for hz in [30, 60, 120]:
+				_check_net(region, net, hz)
 			region._lift_net({"gathering": net, "duration": 1.5, "remaining": .75})
+			region.advance_net(1.)
 			_check(is_equal_approx(region._net_ropes.scale.y, .73) and region._net_catch.visible, id + " partial lift")
 			var site := {"id": net}
 			var active: Dictionary = region.work_site(site)
 			_check(active.work_spot.is_equal_approx(region._net_ropes.to_global(Vector3(0., .15, .264))), id + " lower knot")
-			_check(is_equal_approx(active.haul_progress, .5) and not site.has("haul_progress"), id + " hand draw")
-			_check(not region.work_site({"id": "mint"}).has("haul_progress"), id + " unrelated harvest")
+			_check(is_equal_approx(active.haul_pose.pull, .5) and not site.has("haul_pose"), id + " hand draw")
+			_check(not region.work_site({"id": "mint"}).has("haul_pose"), id + " unrelated harvest")
 			region._lift_net({"origin_step": 6})
+			region.advance_net(1.)
 			_check(region._net_ropes.position.y == 0. and region._net_catch.position.y == 0., id + " cancelled lift")
 			region._lift_net({"origin_step": 7})
+			_check(not region._net_catch.visible, id + " retained catch after handoff")
+			region.advance_net(1.)
 			_check(not region._net_catch.visible and region._net_ropes.position.y > .8, id + " emptied net")
+			region.still_apparatus = true
+			region._lift_net({"origin_step": 6})
+			_check(region._net_ropes.position.y == 0. and region._net_catch.visible, id + " reduced motion")
+			region.still_apparatus = false
 		else:
 			_check(region._net_ropes == null, id + " retained fishing net")
 		_check_dials(region, id)

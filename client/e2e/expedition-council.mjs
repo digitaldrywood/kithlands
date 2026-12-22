@@ -2023,6 +2023,25 @@ async function run() {
     await press("h");
     await shot("clear");
     await press("h");
+    if (process.argv.includes("--interrupt-net")) {
+      assert(["fenn", "alden"].includes(hero));
+      const pulling = frame(
+        (f) => f.gathering === site.id && f.remaining <= f.duration * 0.4,
+      );
+      await press("f");
+      await pulling;
+      const stopped = frame((f) => !f.gathering);
+      await page.keyboard.down("w");
+      try {
+        const result = await stopped;
+        assert.equal(result.origin_step, 6);
+        assert.equal(result.story.action, story.action);
+        assert.equal(result.story.promise, story.promise);
+      } finally {
+        await page.keyboard.up("w");
+      }
+      await shot("released");
+    }
     const completed = frame((f) =>
       undecided
         ? f.council?.dismiss?.startsWith("unpledged:")

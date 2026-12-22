@@ -32,7 +32,7 @@ var _ik := preload("res://work_contact.gd").new()
 var _line: MeshInstance3D
 var _bob: MeshInstance3D
 var _haul_lines: Array[MeshInstance3D] = []
-var haul_progress := 0.
+var haul_pose := {}
 var _sprig: MeshInstance3D
 var _stroke := 0.
 var _kit_at := Vector3.ZERO
@@ -77,7 +77,7 @@ func handcraft(kind: String, target: Vector3, trade: String, deferred: bool) -> 
 func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> void:
 	_mode = kind
 	_stroke = 0.
-	haul_progress = 0.
+	haul_pose = {}
 	if kind == "haul" and _haul_lines.is_empty():
 		var rope := CylinderMesh.new()
 		rope.top_radius = .017
@@ -546,7 +546,9 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			grip = .15 * side
 			_tool.rotation.x = -.24 - .12 * beat
 		"haul":
-			_stroke = lerpf(_stroke, haul_progress, 1. - exp(-dt * 24.))
+			if haul_pose:
+				_stroke = haul_pose.pull
+				focus = haul_pose.knot
 			var brace := sin(PI * _stroke)
 			spine = Vector3(.34 - .50 * _stroke, .13 - .26 * _stroke, -.045 * brace)
 			hips = Vector3(.024, -.093 - .058 * brace, -.123 * _stroke)

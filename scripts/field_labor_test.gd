@@ -208,16 +208,19 @@ func _review_extract() -> void:
 func _review_haul() -> void:
 	var samples := {}
 	for actor in all:
-		actor.bones.job.begin("haul", actor.to_global(Vector3(0, .25, 2.4)))
+		var knot: Vector3 = actor.to_global(Vector3(0, .25, 2.4))
+		actor.channel("rack", {"work_spot": knot, "haul_pose": {"pull": 0., "knot": knot}}, false)
 		samples[actor] = []
 	for frame in 31:
 		var progress := frame / 30.
 		for actor in all:
 			var job = actor.bones.job
-			job.haul_progress = progress
-			job.focus = actor.to_global(Vector3(.1, .25 + .75 * progress, 2.4 - .6 * progress))
+			job.haul_pose.pull = progress
+			job.haul_pose.knot = actor.to_global(Vector3(.1, .25 + .75 * progress, 2.4 - .6 * progress))
 			var dt := 0. if frame == 0 else .05
 			job.advance(dt, true, false, false)
+			if job.weight > 0.:
+				_check(job.focus == job.haul_pose.knot and job._stroke == progress, actor, "haul", "lagged behind the knot")
 			actor.bones.animate(dt, 0., 0., true, actor.attire.casting, false)
 		await process_frame
 		if frame < 4:
@@ -254,6 +257,7 @@ func _review_haul() -> void:
 			draw = draw.max(reach - pose)
 		_check(minf(draw.x, draw.y) > .12, actor, "haul", "weak hand draw " + str(draw))
 		_check(draw.z > .12, actor, "haul", "rigid back " + str(draw))
+		actor.channel("", {}, false)
 		job.advance(.32, false, false, true)
 		for line in job._haul_lines:
 			_check(not line.visible, actor, "haul", "rope visible after cancellation")

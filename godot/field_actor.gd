@@ -559,9 +559,8 @@ func channel(id: String, site: Dictionary, casting: bool) -> void:
 	if id and id != _channel:
 		_work_origin = goal
 		bones.job.begin(_work_kind(site), _site_position(site))
-	if site.has("haul_progress"):
-		bones.job.focus = site.work_spot
-		bones.job.haul_progress = site.haul_progress
+	if site.has("haul_pose"):
+		bones.job.haul_pose = site.haul_pose
 	_channel = id
 	gathering = not id.is_empty()
 
@@ -569,7 +568,7 @@ func channel(id: String, site: Dictionary, casting: bool) -> void:
 func _work_kind(site: Dictionary) -> String:
 	if site.has("field_action"):
 		return site.field_action
-	if site.has("haul_progress"):
+	if site.has("haul_pose"):
 		return "haul"
 	if site.get("kind") == "detour_work":
 		return {"Wheat": "wheat", "Bushel": "grind", "Kettle": "bake"}.get(site.get("model", ""), "gather")

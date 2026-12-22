@@ -151,6 +151,9 @@ var _field_sample: MeshInstance3D
 var _net_site := ""
 var _net_ropes: MeshInstance3D
 var _net_catch: MeshInstance3D
+var _net_pose := {}
+var _net_goal := 0.
+var _net_speed := 0.
 var renewal: MeshInstance3D
 var _season := -1
 var _orchard_coals := 0
@@ -672,6 +675,7 @@ func _stream_homeland(point: Vector3) -> void:
 		_net_site = ""
 		_net_ropes = null
 		_net_catch = null
+		_net_pose = {}
 		renewal = null
 		_season = -1
 		bridge_lights = null
@@ -1079,6 +1083,8 @@ static func patrol_remains(site: Dictionary, patrol: Dictionary, grade: RefCount
 
 func _hang_net(site_id: String, evidence: String, pose: Transform3D) -> void:
 	_net_site = site_id
+	_net_pose = {}
+	_net_speed = 0.
 	var rack := Node3D.new()
 	rack.transform = pose
 	_scenery(rack)
@@ -1118,9 +1124,11 @@ func work_site(site: Dictionary) -> Dictionary:
 		return site.merged({"work_spot": _field_sample.global_position + offset, "field_action": _sample_action}, true)
 	if not _net_ropes or site.get("id", "") != _net_site:
 		return site
+	if _net_pose.is_empty():
+		_pose_net(0.)
 	var target := site.duplicate()
-	target.work_spot = _net_ropes.to_global(Vector3(0., .15, .264))
-	target.haul_progress = clampf((1. - _net_ropes.scale.y) / .54, 0., 1.)
+	target.work_spot = _net_pose.knot
+	target.haul_pose = _net_pose
 	return target
 
 
@@ -1129,10 +1137,34 @@ func _lift_net(data: Dictionary) -> void:
 	var pull := 1. if lifted else 0.
 	if not lifted and data.get("gathering", "") == _net_site and data.get("duration", 0.) > 0.:
 		pull = smoothstep(0., 1., 1. - float(data.remaining) / float(data.duration))
+	_net_catch.visible = not lifted
+	_net_goal = pull
+	if _net_pose.is_empty() or still_apparatus:
+		_net_speed = 0.
+		_pose_net(pull)
+
+
+func advance_net(dt: float) -> void:
+	if _net_pose.is_empty() or (_net_pose.pull == _net_goal and _net_speed == 0.):
+		return
+	var gap: float = _net_pose.pull - _net_goal
+	var rate := 16. if gap > 0. else 28.
+	var decay := exp(-rate * dt)
+	var drift := (_net_speed + rate * gap) * dt
+	var pull := _net_goal + (gap + drift) * decay
+	_net_speed = (_net_speed - rate * drift) * decay
+	if absf(pull - _net_goal) < .0001 and absf(_net_speed) < .002:
+		pull = _net_goal
+		_net_speed = 0.
+	_pose_net(clampf(pull, 0., 1.))
+
+
+func _pose_net(pull: float) -> void:
 	_net_ropes.scale.y = 1. - .54 * pull
 	_net_ropes.position.y = 1.594 * (1. - _net_ropes.scale.y)
 	_net_catch.position.y = .45 * pull
-	_net_catch.visible = not lifted
+	_net_pose.pull = pull
+	_net_pose.knot = _net_ropes.to_global(Vector3(0., .15, .264))
 
 
 func _mount_dials(pose: Transform3D, mesh: Mesh) -> void:
