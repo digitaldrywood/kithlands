@@ -341,6 +341,7 @@ func _ready() -> void:
 	_button(party_tip, party_help.emit)
 	party_tip.accessibility_name = "Open party orders to let allies use class skills automatically"
 	sheet.add_child(steps)
+	steps.visibility_changed.connect(preload("res://folio.gd").refresh_text.bind(steps))
 	steps.select_member.connect(select_member.emit)
 	steps.preview_recruit.connect(review_recruit.emit)
 	steps.manual.connect(
@@ -989,10 +990,7 @@ func _layout() -> void:
 	var scale_factor := minf(1.86, view.x / 672.) if portrait else 1.0
 	if not is_equal_approx(sheet.scale.x, scale_factor):
 		sheet.scale = Vector2.ONE * scale_factor
-		for child in steps.get_children():
-			if child is Label or child is Button:
-				child.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
-				child.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+		preload("res://folio.gd").refresh_text(steps)
 	sheet.size = view / sheet.scale
 	var w := sheet.size.x
 	var h := sheet.size.y

@@ -4,6 +4,16 @@ const GOLD := Color("f3ce87")
 const DEEP := Color("101821")
 
 
+static func refresh_text(panel: Control) -> void:
+	if not panel.is_visible_in_tree():
+		return
+	for child in panel.get_children():
+		if child is Label or child is Button:
+			child.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
+			child.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+			child.queue_redraw()
+
+
 static func heading(title: Label) -> void:
 	var display := FontVariation.new()
 	display.base_font = preload("res://type/Cinzel.ttf")
