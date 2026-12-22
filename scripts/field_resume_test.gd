@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Frame := preload("res://party_frame.gd")
+const Orders := preload("res://party_orders.gd")
 
 
 class HealthDisplay:
@@ -31,6 +32,9 @@ func _initialize() -> void:
 	member.id = "0"
 	var basic := {"tactic": {"switch": "preset", "mode": 0, "label": "Manual"}, "hp": 6}
 	basic.name = "Rook"
+	assert(Orders.order_status(basic, false) == "Basic attacks")
+	assert(Orders.order_status(member, false) == "Auto · Normal")
+	assert(Orders.order_status(member, true) == "Leader")
 	assert(Frame.resumed_orders(basic) == "Rook  ·  Basic attacks only")
 	assert(Frame.resumed_orders(member) == "Tank  ·  Auto · Normal")
 	assert(Frame.resumed_orders(member.merged({"hp": 0}, true)).is_empty())
@@ -65,7 +69,9 @@ func _initialize() -> void:
 	plan.active = "boss"
 	assert(Frame.summary(member, true, 3).contains("Auto · Boss"))
 	assert(Frame.resumed_orders(member) == "Tank  ·  Auto · Boss")
+	assert(Orders.order_status(member, false) == "Auto · Boss")
 	plan.switch = "boss"
+	assert(Orders.order_status(member, false) == "Pinned · Boss")
 	assert(Frame.resumed_orders(member) == "Tank  ·  Boss (pinned)")
 	assert(Frame.summary(member, true, 3).contains("Boss (pinned)"))
 	plan.switch = "preset"
@@ -158,6 +164,7 @@ func _initialize() -> void:
 	assert(not Frame.aid_segment(bar, member).has_area())
 	member.incoming_heal = 12
 	member.hp = 0
+	assert(Orders.order_status(member, true) == "Down")
 	assert(not Frame.aid_segment(bar, member).has_area())
 	assert(not Frame.summary(member, false, 3).contains("Incoming heal"))
 	assert(not Frame.summary(member, true, 3).contains("handoff"))

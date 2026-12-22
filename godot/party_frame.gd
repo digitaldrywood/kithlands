@@ -122,14 +122,14 @@ static func threat_lines(plan: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-static func profile_label(plan: Dictionary) -> String:
+static func profile_label(plan: Dictionary, compact := false) -> String:
 	var mode: String = plan.get("switch", "preset")
 	if mode == "auto" and plan.get("active", ""):
 		return "Auto · " + str(plan.active).capitalize()
 	if mode in ["normal", "boss"]:
-		return mode.capitalize() + " (pinned)"
+		return "Pinned · " + mode.capitalize() if compact else mode.capitalize() + " (pinned)"
 	if plan.get("mode") == 0:
-		return "Basic attacks only"
+		return "Basic attacks" if compact else "Basic attacks only"
 	return plan.get("label", "")
 
 

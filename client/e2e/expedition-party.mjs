@@ -1144,6 +1144,13 @@ try {
       await click(x, 483);
       await snapshot((f) => f.party.every((h) => h.tactic.switch === mode));
       await shot(mode);
+      if (mode === "boss") {
+        const viewport = page.viewportSize();
+        await page.setViewportSize({ width: 840, height: 1020 });
+        await shot("portrait-pinned");
+        await page.setViewportSize(viewport);
+        await snapshot();
+      }
     }
     await page.keyboard.press("Escape");
     await snapshot();

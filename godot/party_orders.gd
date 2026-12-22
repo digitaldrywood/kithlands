@@ -219,6 +219,33 @@ func _refresh_meters() -> void:
 		]
 
 
+static func order_status(member: Dictionary, leading: bool) -> String:
+	if member.hp <= 0:
+		return "Down"
+	if leading:
+		return "Leader"
+	return preload("res://party_frame.gd").profile_label(member.tactic, true)
+
+
+func _face_line(face: Button, title: String, top: int, tone: Color) -> void:
+	var label := Label.new()
+	face.add_child(label)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.position = Vector2(58 if tall else 70, top)
+	label.size = Vector2(face.size.x - label.position.x - 6, 29)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.clip_text = true
+	label.text = title
+	label.add_theme_color_override("font_color", tone)
+	var font := label.get_theme_font("font")
+	var pt := 19 if top < 30 else 17
+	while pt > 14 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > label.size.x:
+		pt -= 1
+	label.add_theme_font_size_override("font_size", pt)
+
+
 func _roles(party: Array, leader: int) -> int:
 	var pick := 0
 	if not party.any(func(m): return m.hero_id == selected):
@@ -228,25 +255,22 @@ func _roles(party: Array, leader: int) -> int:
 		var chosen: bool = m.hero_id == selected
 		if chosen:
 			pick = i
-		var status: String = "Down" if m.hp <= 0 else "Leader" if i == leader else m.tactic.label
-		if m.hp > 0 and i != leader and m.tactic.get("switch", "preset") != "preset":
-			status = (
-				("Auto · " if m.tactic.switch == "auto" else "") + str(m.tactic.active).capitalize()
-			)
-		var face := _card(
-			m.name + "\n" + status, _row(i, party.size(), 56, 82), _select.bind(m.hero_id), chosen
-		)
-		if tall:
-			face.add_theme_font_size_override("font_size", 17)
-			if status.begins_with("Auto · "):
-				face.text = m.name + "\nAuto"
-				face.accessibility_name = m.name + " · " + status
+		var status := order_status(m, i == leader)
+		var face := _card("", _row(i, party.size(), 56, 82), _select.bind(m.hero_id), chosen)
+		var nameplate: String = m.name
 		if not game.hud.touch and party.size() > 1:
-			face.text = "F%d  ·  %s" % [i + 1, face.text]
+			nameplate = "F%d  ·  %s" % [i + 1, nameplate]
 		face.icon = game.shelf.HUD.portrait(m.hero_id)
-		face.add_theme_constant_override("icon_max_width", 40 if tall else 48)
-		face.add_theme_constant_override("h_separation", 7)
-		face.tooltip_text = m.name + "  ·  " + m.class_name
+		face.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		face.add_theme_constant_override("icon_max_width", 38 if tall else 48)
+		face.tooltip_text = m.name + "  ·  " + m.class_name + "\n" + status
+		var tone := Color("96dfd3") if status.begins_with("Auto") else Color("cadcea")
+		if m.hp <= 0:
+			tone = Color("ffa283")
+		elif m.tactic.get("active") == "boss" and i != leader:
+			tone = Color("ffbc87")
+		_face_line(face, nameplate, 5, Color("ffe7a8") if chosen else Color("fff8e8"))
+		_face_line(face, status, 33, tone)
 		meters.append({
 			"face": face, "status": status,
 			"health": _meter(face, 66, 6, Color("39bf90")),
@@ -343,7 +367,7 @@ func _party_switch(mode: String) -> void:
 
 func _party_profiles(party: Array) -> void:
 	var y := 560 if tall else 354
-	_label("Auto for all lets companions use class skills.", Rect2(0, y, column_width, 35), 20 if tall else 18)
+	_label("Whole party   ·   Auto lets companions use skills.", Rect2(0, y, column_width, 35), 20 if tall else 18)
 	var modes := ["auto", "normal", "boss"]
 	for i in modes.size():
 		var mode: String = modes[i]
@@ -464,7 +488,9 @@ func refresh() -> void:
 	var index := _roles(party, int(game.state.leader))
 	var m: Dictionary = party[index]
 	var line: String = m.class_name + "   ·   " + m.role
-	if m.has("post"):
+	if index == int(game.state.leader) and party.size() > 1 and m.hp > 0 and m.tactic.has("normal"):
+		line += "   ·   After handoff"
+	elif m.has("post"):
 		line += "   ·   Holding position disables dodging"
 	_label(line, Rect2(0, 139, width, 34), 18)
 	var row := 720 if tall else 454
