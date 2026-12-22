@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Robes on the ground
+
+[Matched knockdown frames](proofs/expedition-strikes-B4JQU0RB/robes.webp) show Brin and Rook at frames 65 and 84 before the change above and with 70403134 below. The raised side settles over the legs, leaving the boots visible beyond the edge. The grounded side stays put. Two headless Chrome replays each covered 30 poses from standing through recovery using FIELD_DEATH=1 and client/e2e/expedition-death.mjs. The 38 starter and 38 equipped runs of scripts/field_knockdown_test.gd checked the cloth plane, fall and recovery weights, sampled lower garment edges and unchanged rigid armor on flat ground and two slopes. The numeric tests sample the shader’s drop calculation separately from knee and wind motion. Fitted aprons and steep slopes still need visual review. The release check for Mira using client/e2e/expedition-turn.mjs with --gait --frame-times --hero=mira passed walking, running, stopping and reversing without a browser callback interval over 50 ms. Callback timing does not measure GPU frame delivery.
+
 ## December 22 · Dawnsteel and knockdowns
 
 [The two starter swords](proofs/expedition-strikes-B4JQU0RB/blade.webp) now have separate silhouettes and guards. The Oathkeeper carries the winged Dawnsteel blade until a main hand item replaces it. The headless volley suite tested removal and restoration, and the browser tour of 5bc3dabd covered 38 combinations and save reload. [Brin and Rook falling and returning to their feet](proofs/expedition-strikes-B4JQU0RB/falls.webp) shows the Ember Mage test on level ground with the new boot and cuff contact and cloak correction. This is an isolated replay with controlled HP changes. The robe still holds a bell shape at rest. Equipped contact tests across three slopes found 10.9 mm peak rigid penetration and 5.0 mm worst resting error.
