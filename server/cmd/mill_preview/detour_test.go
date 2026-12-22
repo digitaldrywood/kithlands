@@ -1138,6 +1138,9 @@ func TestDetourHostConversation(t *testing.T) {
 			f.reply(prefix + "refill")
 			talk("offer", "accept")
 			f.reply(prefix + "accept")
+			if f.Progress.Message != d.Detour.Stops[0].Line {
+				t.Fatal("expected the first instruction on acceptance", f.Progress.Message)
+			}
 			if d.Detour.Mode == "order" || d.Detour.Mode == "links" {
 				talk("active", "hint")
 				old := f.trail(d)

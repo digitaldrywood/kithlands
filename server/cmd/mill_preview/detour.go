@@ -1184,7 +1184,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		if p.Mode == "ferry" && p.Bakery == nil {
 			f.Marks["load:"+key] = 1
 		}
-		f.Progress.Message = p.Stops[0].Line + " " + p.Help
+		f.Progress.Message = p.Stops[0].Line
 		f.dirty = true
 	}
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: stopID(d.ID, 0)})
