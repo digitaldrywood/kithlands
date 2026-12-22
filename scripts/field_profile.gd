@@ -642,6 +642,7 @@ func _trader_study(snapshot: Dictionary, landmark: Vector3) -> void:
 	_focus_study(center + Vector3.UP * .18)
 	for tick in 120:
 		var visitor := center + Vector3.BACK * (2. if tick < 30 else -2.)
+		trader.listener = visitor + Vector3.UP * 1.6
 		residents._receive(trader, visitor, tick / 60., 1. / 60.)
 		residents._ground(trader, center)
 		if tick < 29 or (tick - 29) % 11 != 0:
