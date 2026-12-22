@@ -587,6 +587,26 @@ func watchReceipt(t *testing.T, level int) (*fieldSession, *councilCard) {
 	return f, card
 }
 
+func TestWatchRewardAfterHandoff(t *testing.T) {
+	f, _ := watchReceipt(t, 2)
+	gloves := f.PaidQuests["watch"].GearID
+	if gloves == "" || f.Lineup[f.Leader] != "alden" {
+		t.Fatal("expected gloves for Alden")
+	}
+	f.warp(f.rules.Spawn)
+	f.unlock("brin")
+	f.swap("brin")
+	g := reloadOrders(t, f)
+	if g.Lineup[g.Leader] != "brin" {
+		t.Fatal("expected Brin to lead after reload")
+	}
+	for _, receipt := range []questPayout{g.PaidQuests["watch"], g.Recent[0]} {
+		if receipt.GearID != gloves || receipt.GearHeroID != "alden" {
+			t.Fatalf("watch gloves lost their original recipient after handoff: %+v", receipt)
+		}
+	}
+}
+
 func watchSupper(t *testing.T, f *fieldSession, ready bool) {
 	t.Helper()
 	f.questItem("done:letter", 1)

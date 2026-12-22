@@ -76,6 +76,9 @@ func (f *fieldSession) questReceipt(id, name string, xp, gold int, loot, trainin
 func (f *fieldSession) questReceiptFor(id, name string, xp, gold int, loot, training, gearID, heroID string) {
 	paid := f.receipt(name, xp, gold, f.travelReward(id, loot), training)
 	if gearID != "" {
+		if heroID == "" {
+			heroID = f.Lineup[f.Leader]
+		}
 		paid.GearID, paid.GearHeroID = gearID, heroID
 	}
 	f.recordPayout(id, *paid)

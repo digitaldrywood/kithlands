@@ -313,6 +313,9 @@ func TestWildStories(t *testing.T) {
 			}
 			marker := f.questHosts()[host.ID]
 			if status == "done" {
+				if f.Recent[0].GearHeroID != f.Lineup[f.Leader] {
+					t.Fatal("missing road reward recipient", r.ID, f.Recent[0])
+				}
 				if marker != "" || !c.Solved || c.Errand.Item == "" || c.Errand.Item != f.Recent[0].Loot {
 					t.Fatal("incorrect completion receipt", r.ID, marker, c.Errand)
 				}
