@@ -71,6 +71,7 @@ func _kiln_sill(region: Node3D, kiln: Transform3D) -> void:
 		var normal := (_points[i + 2] - _points[i]).cross(_points[i + 1] - _points[i]).normalized()
 		for j in 4:
 			_normals[i + j] = normal
+	_vent_cage()
 	var sill := MeshInstance3D.new()
 	sill.name = "KilnSill"
 	sill.mesh = finish()
@@ -79,6 +80,37 @@ func _kiln_sill(region: Node3D, kiln: Transform3D) -> void:
 	sill.visibility_range_end = 38.
 	sill.visibility_range_end_margin = 4.
 	region._scenery(sill)
+
+
+func _vent_cage() -> void:
+	var copper := "be7840"
+	var iron := "493236"
+	var collar := Y * 4.77
+	beam(Y * 5.552, Y * 5.614, .225, copper, .195, 12)
+	beam(collar, collar + Y * .124, .244, iron, .355, 12)
+	beam(collar + Y * .099, collar + Y * .136, .371, "e68c42", .371, 12)
+	for i in 12:
+		var ray := X.rotated(Y, TAU * i / 12.)
+		var next := X.rotated(Y, TAU * (i + 1) / 12.)
+		var rim := Y * 5.245 + ray * .824
+		beam(rim, Y * 5.245 + next * .824, .029, copper, .029, 5)
+		beam(rim, Y * 5.576 + ray * .191, .022, "98603a", .014, 5)
+	for i in 8:
+		var ray := X.rotated(Y, TAU * i / 8.)
+		var tangent := ray.cross(Y)
+		var foot := collar + ray * .531
+		beam(foot, foot + Y * .066, .091, copper, .066, 6)
+		beam(foot + Y * .39, foot + Y * .479, .062, copper, .104, 6)
+		for side: float in [-1., 1.]:
+			var bend := foot + Y * .352 + tangent * (.079 * side)
+			beam(foot + Y * .208, bend, .019, copper, .026, 5)
+			beam(bend, foot + Y * .46 + tangent * (.194 * side), .026, copper, .019, 5)
+		var stud := foot + ray * .154 - Y * .058
+		var tip := stud + ray * .044
+		for facet in 6:
+			var a := stud + Y.rotated(ray, TAU * facet / 6.) * .047
+			var b := stud + Y.rotated(ray, TAU * (facet + 1) / 6.) * .047
+			quad(a, tip, b, a, "e2984a")
 
 
 func _firebrick(x: float, z: float, width: float, depth: float, pigment: String) -> void:

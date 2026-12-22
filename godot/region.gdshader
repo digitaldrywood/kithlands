@@ -188,6 +188,7 @@ void vertex(){
 	if(furnace){
 		finish=furnace_finish(COLOR.rgb);
 		cutting.xy=VERTEX.xz;
+		cutting.z=max(0.,dot(NORMAL,normalize(vec3(0.,5.04,0.)-VERTEX)));
 	}
 	if(conservatory){
 		finish=conservatory_finish(COLOR.rgb,VERTEX);
@@ -713,6 +714,12 @@ void fragment(){
 		ALBEDO=vec3(.11,.022,.007);
 		EMISSION=mix(vec3(.18,.009,.002),vec3(1.17,.16,.012),coal);
 		EMISSION+=vec3(.57,.61,.13)*core;
+		if(cutting.w>4.6){
+			float grate=abs(cutting.w-5.01+.046*(draft-.5));
+			float blaze=1.-smoothstep(.012,.139,grate+.071*(plume-.5));
+			EMISSION*=.54+.39*plume;
+			EMISSION+=vec3(1.45,.69,.19)*blaze;
+		}
 		ROUGHNESS=.83;
 	} else if(furnace && (finish==IRON || finish==ALLOY)){
 		float scale=smoothstep(.26,.71,.52*stain+.48*detail);
@@ -726,6 +733,11 @@ void fragment(){
 		SPECULAR=.55;
 		EMISSION=(.024+.17*edge*edge)*mix(vec3(.62,.48,.36),vec3(1.,.57,.19),copper);
 		EMISSION+=vec3(.84,.18,.024)*fire*(.061+.48*edge*edge+.055*detail);
+		if(cutting.w>4.4){
+			vec3 offset=vec3(cutting.xy,cutting.w-5.04);
+			float glow=1.-smoothstep(.35,.86,length(offset));
+			EMISSION+=vec3(.92,.205,.032)*glow*(.12+.87*cutting.z+.19*edge*edge);
+		}
 	} else if(conservatory && finish==REEF_LAMP){
 		vec3 lamp=reef_lamp_offset(cutting.xwy);
 		float rim=length(lamp.xz)/(.174+.07619*lamp.y);

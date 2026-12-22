@@ -100,8 +100,23 @@ func _check_sill(sill: MeshInstance3D, footing: RefCounted) -> void:
 	var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
 	var edge := -INF
 	var width := 0.
+	var ribs := {}
+	var braces := {}
+	var studs := {}
 	for i in vertices.size():
 		var point := vertices[i]
+		if point.y > 4.6:
+			var radius := Vector2(point.x, point.z).length()
+			var angle := atan2(point.z, point.x) / TAU
+			_check(radius < .86 and point.y < 5.62, "Loose kiln trim")
+			if absf(point.y - 4.712) < .001 and radius > .728:
+				studs[posmod(roundi(angle * 8.), 8)] = true
+				_check(normals[i].dot(Vector3(point.x, 0., point.z)) > 0., "Inverted kiln stud")
+			if point.y > 5.56 and point.y < 5.59:
+				ribs[posmod(roundi(angle * 12.), 12)] = true
+			elif point.y > 4.95 and point.y < 5.08:
+				_check(radius > .46, "Vent blocked at flame height")
+				braces[posmod(roundi(angle * 8.), 8)] = true
 		var forward := point.z * sill.basis.z.length()
 		if forward > 2.94:
 			var world := sill.transform * point
@@ -109,6 +124,7 @@ func _check_sill(sill: MeshInstance3D, footing: RefCounted) -> void:
 		if point.z < 2.25 and normals[i].y > .95 and point.y > .035:
 			width = maxf(width, absf(point.x))
 		_check(point.z < 1.8 or point.z > 2.25 or point.y < .055, "Brick intersects grate")
+	_check(ribs.size() == 12 and braces.size() == 8 and studs.size() == 8 and sill.mesh.get_surface_count() == 1, "Incomplete kiln vent")
 	_check(width > .9 and width < 1., "Kiln opening unsupported")
 	_check(edge > .005 and edge < .035, "Kiln edge misses floor by " + str(edge))
 	_check(sill.mesh.get_aabb().position.y * sill.basis.y.length() < -.45, "Shallow kiln footing")
