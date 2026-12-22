@@ -216,7 +216,11 @@ func (f *fieldSession) retryClue(d storyDef, t trailState) string {
 	if step < 1 || step > len(d.Detour.Retries) || t.status() != "active" || t.count != 0 {
 		return ""
 	}
-	return d.Detour.Retries[step-1]
+	restart := "Start again"
+	if f.requestedHint(d, t) == "" {
+		restart += " • " + d.Detour.Stops[t.next].Name
+	}
+	return fmt.Sprintf("%s\nMissed step %d • %s", restart, step, d.Detour.Retries[step-1])
 }
 
 func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
@@ -366,7 +370,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 			f.Marks["order:"+key] = 0
 			f.Marks["lit:"+key] = 0
 			f.Marks["retry:"+key] = t.count + 1
-			line = "Start again • " + f.retryClue(d, f.trail(d))
+			line = f.retryClue(d, f.trail(d))
 		} else {
 			delete(f.Marks, "retry:"+key)
 			f.Marks["order:"+key]++

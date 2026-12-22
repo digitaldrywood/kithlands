@@ -597,8 +597,10 @@ func TestDetourRetryClues(t *testing.T) {
 						visit(n)
 					}
 					visit(wrong)
-					clue := p.Retries[step]
-					if !strings.Contains(f.Progress.Message, clue) || f.trail(d).count != 0 {
+					first := p.Stops[p.Sequence[0]].Name
+					clue := fmt.Sprintf("Missed step %d • %s", step+1, p.Retries[step])
+					restart := "Start again • " + first + "\n" + clue
+					if f.Progress.Message != restart || f.trail(d).count != 0 || f.trail(d).mask != 0 {
 						t.Fatal("missing feedback", f.Progress.Message)
 					}
 					path := filepath.Join(t.TempDir(), "retry.json")
@@ -612,12 +614,22 @@ func TestDetourRetryClues(t *testing.T) {
 					}
 					v := f.frame(false)
 					puzzleStation(t, d, v)
-					if !strings.Contains(v.Quests[0].Description, clue) || v.Detour.Work != "" {
+					if !strings.HasPrefix(v.Quests[0].Description, restart) || v.Detour.Work != "" {
 						t.Fatal("lost clue or kept previous sequence", v.Quests[0])
 					}
 					visit(0)
-					if card := f.detourCard(); card == nil || card.Clue != clue {
-						t.Fatal("missing clue at host")
+					if card := f.detourCard(); card == nil || card.Clue != restart {
+						t.Fatal("missing restart at host")
+					}
+					f.reply("reply:detour:" + d.ID + ":hint")
+					hint := "Try next • " + first
+					card := f.detourCard()
+					if card == nil || card.Errand.Work != hint || card.Clue != "Start again\n"+clue {
+						t.Fatal("hint disagrees with restart", card)
+					}
+					text := f.frame(false).Quests[0].Description
+					if !strings.Contains(text, hint+"\nStart again\n"+clue) {
+						t.Fatal("journal disagrees with hint", text)
 					}
 					visit(p.Sequence[0])
 					if f.trail(d).count != 1 || strings.Contains(f.frame(false).Quests[0].Description, clue) {

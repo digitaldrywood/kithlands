@@ -891,7 +891,7 @@ func TestCouncilFixture(t *testing.T) {
 	} else if os.Getenv("KITHLANDS_COUNCIL_LEDGER") == "1" {
 		f = diverCrew(t)
 		f.Pinned = "bells"
-	} else if os.Getenv("KITHLANDS_COUNCIL_SEQUENCE") == "1" {
+	} else if mode := os.Getenv("KITHLANDS_COUNCIL_SEQUENCE"); mode == "1" || mode == "retry" {
 		f = startLocalStop(t, id, 1)
 		sequence := f.story(id).Detour.Sequence
 		if len(sequence) < 2 {
@@ -899,6 +899,12 @@ func TestCouncilFixture(t *testing.T) {
 		}
 		for _, n := range sequence[:len(sequence)-1] {
 			site := f.place(stopID(id, n))
+			f.warp(site.point)
+			f.visitDetour(site)
+		}
+		if mode == "retry" {
+			wrong := sequence[len(sequence)-1]%3 + 1
+			site := f.place(stopID(id, wrong))
 			f.warp(site.point)
 			f.visitDetour(site)
 		}

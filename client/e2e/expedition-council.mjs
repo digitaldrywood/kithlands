@@ -27,7 +27,8 @@ const carvingStage = process.argv.includes("--nearby")
 const merchant = process.argv.includes("--merchant");
 const spring = process.argv.includes("--spring");
 const supply = process.argv.includes("--route-supply");
-const sequence = process.argv.includes("--sequence");
+const retrySequence = process.argv.includes("--retry-sequence");
+const sequence = retrySequence || process.argv.includes("--sequence");
 const garden = process.argv.includes("--garden");
 const directions = process.argv.includes("--directions");
 const cable = directions || process.argv.includes("--cable");
@@ -88,7 +89,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_MERCHANT: merchant ? "1" : "0",
     KITHLANDS_COUNCIL_SPRING: spring ? "1" : "0",
     KITHLANDS_COUNCIL_SUPPLY: supply ? "1" : "0",
-    KITHLANDS_COUNCIL_SEQUENCE: sequence ? "1" : "",
+    KITHLANDS_COUNCIL_SEQUENCE: retrySequence ? "retry" : sequence ? "1" : "",
     KITHLANDS_COUNCIL_GARDEN: garden ? "1" : "",
     KITHLANDS_COUNCIL_CABLE: directions ? "directions" : cable ? "1" : "0",
     KITHLANDS_COUNCIL_CRAFTER: shipment ? "shipment" : crafter ? "1" : "0",
@@ -636,6 +637,26 @@ async function run() {
   }
   if (sequence) {
     const card = await open();
+    if (retrySequence) {
+      const task = JSON.parse(
+        readFileSync(join(root, "shared/field_detours.json"), "utf8"),
+      )[hero];
+      const first = task.stops[task.sequence[0]].name;
+      const missed = "Missed step " + task.sequence.length + " • ";
+      assert(card.clue.startsWith("Start again • " + first + "\n" + missed));
+      await shot("restart");
+      const help = frame((f) => f.council?.errand?.work?.includes("Try next"));
+      await press("Enter");
+      const answer = (await help).council;
+      assert.equal(answer.errand.work, "Try next • " + first);
+      assert(answer.clue.startsWith("Start again\n" + missed));
+      await shot("advice");
+      await press("Escape");
+      await press("j");
+      await shot("journal");
+      assert.deepEqual(errors, []);
+      return;
+    }
     const record = card.errand.work;
     assert(record && !record.includes("Try next"));
     assert.equal(card.replies[0].id, "detour:" + hero + ":hint");
