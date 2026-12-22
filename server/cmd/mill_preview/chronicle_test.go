@@ -359,6 +359,34 @@ func TestAldenFieldworkAtNorthWaterline(t *testing.T) {
 	}
 }
 
+func TestChapterWorkPrompts(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			check := func(step int, seconds float64) {
+				t.Helper()
+				f.Chapters[d.ID] = step
+				site := f.place(d.stepID(step))
+				f.warp(site.point)
+				frame := f.frame(false)
+				for _, prompt := range frame.Nearby {
+					if prompt.ID == site.ID {
+						if prompt.WorkSeconds != seconds || step == fieldwork && prompt.Preview == "" {
+							t.Fatal("wrong work prompt", step, prompt)
+						}
+						return
+					}
+				}
+				t.Fatal("missing work prompt", step, frame.Nearby)
+			}
+			check(councilVisit, 0)
+			check(fieldwork, 1.5)
+			check(restoration, 2.2)
+		})
+	}
+}
+
 func TestFieldworkApproach(t *testing.T) {
 	offsets := map[string]float64{"ore": .75, "flower": .34}
 	for _, d := range fresh(t).storyDefs {

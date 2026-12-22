@@ -636,6 +636,37 @@ func _check_bell_actions() -> void:
 	route.free()
 
 
+func _check_story_work() -> void:
+	var hud := Tracker.new()
+	hud.sites.inn.kind = "story"
+	hud.tracked.choice_site = "tower"
+	var route := preload("res://quest_route.gd").new()
+	var events := []
+	hud.ordered.connect(func(id): events.append(id))
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	route.pressed_order = route.order
+	hud.info.nearby = [{"id": "inn", "work_seconds": 1.5}]
+	hud.info.quest_hosts = {"tower": "pledge"}
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events.is_empty() and route.order == "use:inn" and route.caption.contains("review pledge"))
+	hud.info.quest_hosts.clear()
+	route.refresh(hud, 10)
+	assert(route.caption == "Start here   ·   1.5 s  ›")
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["use:inn"])
+	hud.info.nearby[0].missing_trade = "Fishing"
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	hud.info.nearby.clear()
+	hud.info.gathering = "inn"
+	route.refresh(hud, 10)
+	assert(route.order.is_empty() and route.caption == "Stay still to finish")
+	route.free()
+
+
 func _check_rescue_actions() -> void:
 	var hud := Tracker.new()
 	hud.sites.inn.kind = "frontier"
@@ -980,6 +1011,7 @@ func _initialize() -> void:
 	_check_exit_actions()
 	_check_bell_actions()
 	_check_rescue_actions()
+	_check_story_work()
 	_check_homeland_tracking()
 	_check_story_tracking()
 	_check_story_notes()

@@ -1120,6 +1120,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					f.wild.Delta.Tale.Ferries[site.ID] != "" && f.deltaOption(site.ID) ||
 					site.Kind == "ferry" && f.done(site.Requires))
 				if site.Kind == "story" && !frame.Combat {
+					prompt.WorkSeconds = f.chapterChannel(site)
 					f.storyPrompt(&prompt)
 				} else if site.Kind == "dungeon" {
 					prompt.Preview = f.huntDoorPreview(site.ID)
