@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Mac pickup and footfall build
+
+The 154 MiB local Mac app at 7e0353d2 includes the visible corpse pickup and resident walking changes on port 22114. I used `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23328 FIELD_TEMP_APP=1 bash scripts/expedition.command app` and `codesign --verify --deep --strict client/tmp/expedition-23328/Kithlands.app`. All 206 packaged JSON files matched shared data. I ran `Contents/MacOS/Kithlands --headless --origin=HERO --class=PATH` for all 38 combinations in field_roster.json. All 38 passed creation, arrival, first quest and save reload. Native graphics and continuous motion still require Metal playback.
+
 ## December 22 · Walking along a raised paving edge
 
 On 8df9b3a3, moving residents check the ground beneath each leg before choosing how to plant a shoe. A 45 mm strip under one foot used to escape the central terrain samples on Alden, Brin, Oren, Rook and Sol. Both sides failed at 30, 60 and 120 Hz for those five rigs. `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --footfalls` now compares each heel and toe with the terrain in world coordinates. All 120 crossings passed on eight walking rigs, with at most 0.3 mm reported clearance error along the strip. The same command with `--seams` passed 216 standing and turning cases.
