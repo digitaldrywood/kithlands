@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 21 · Turning past the window edge
+
+On codex/old-mill-3d at 19a06583, dragging the camera captures the mouse after the movement threshold. Left drag looks around while moving, right drag steers. Releasing the button, leaving the field or losing focus ends the drag. A browser that refuses pointer lock can still send captured pointer events outside the canvas until the physical screen edge. Native trackpad magnification over the minimap and its settings stays out of the world camera.
+
+Ran `node client/e2e/expedition-work-camera.mjs 22866 --controls` in headless Chrome. Inspected [Home, a right drag 100 pixels beyond the canvas, Bags interrupting the drag and steering after release](proofs/expedition-drag-yRY5mL/controls.webp). Rook completed Coals in the Bloom. Headless Chrome rejected a standalone pointer lock request, so this proves the fallback. Unrestricted desktop pointer lock and cursor restoration on a physical Mac still need interactive review.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_travel_camera_test.gd"` with a private TestMountFixture and purchased bay. The test exercised 16 relative deltas totaling 8.64 radians at a fixed cursor position, focus and exit handling, trackpad gestures over the map and its options, touch, switching and sightlines. In client, `npx prettier --check e2e/expedition-{mount,work-camera}.mjs`, `npx vitest run src/scenes/walkPlayback.test.js src/systems/renderMode.test.js` and `npm run build` passed. Mac build 22867 passed local signature verification, 206 data comparisons and headless Fenn/song and Rook/oath quest and reload checks.
+
+Repeated `KITHLANDS_RIDER=kest node client/e2e/expedition-mount.mjs 22866 --combat-dismount`. The [second drake recording](proofs/expedition-drag-yRY5mL/drake.webp) shows the mounted jump at 520 ms, partial fade at 704 ms and dismounted Kest at 754 and 1104 ms.
+
 ## December 21 · Eight more mounted patrol encounters
 
 I reviewed normal gameplay camera recordings on browser build 22864 using `KITHLANDS_RIDER=<origin> node client/e2e/expedition-mount.mjs 22864 --combat-dismount`. Each run bought the native mount in a separate save, approached a live patrol, jumped and entered combat without a manual dismount. The ram's first destination was stale by the time it reached the patrol. The test now updates its destination from the patrol position before jumping. Brin passed the rerun.
