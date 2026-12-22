@@ -1,12 +1,14 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build 8b49279f. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build be2fbc3e. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
 [Open the local Apple silicon app](../client/tmp/expedition-23228/Kithlands.app) to try build a008f97e. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- On a tall phone, choose Brin. Tap Armor to inspect his plate, Full to zoom out and the arrows beside his name to change headwear. [Inspect Council Stone and Splitstone Pass](proofs/expedition-landing-aoQP8Y2L/creator.webp) before choosing a class. Back to classes returns to the five choices.
 
 - In the browser, enter a name longer than 14 characters. The [creator keeps the full name](proofs/expedition-ridges-YOUgQ3tH/name.webp) so you can correct it. Press H in the field, then M to [check the map](proofs/expedition-ridges-YOUgQ3tH/map.webp). Close the map and hold W to continue in the clear view. Press H again to restore the interface.
 
