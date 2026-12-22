@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Returning to a patrol
+
+On codex/old-mill-3d at be019e3e, an instructor who moved 2.8 m while out of view [used to sprint](proofs/expedition-patrol-26QqQaF7/before.txt) when the player returned. The instructor now starts at the reported position, clears old foot placements and resumes the route. [All 27 returns](proofs/expedition-patrol-26QqQaF7/after.txt) began within 1 mm of the intended position. Peak speed fell from 17.47 to 2.52 m/s. The eight land models also passed heel and toe contact checks on the slope.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --instructors` and again with `--instructor-crossing` for 54 crossings. Inspected [a mounted party crossing](proofs/expedition-patrol-26QqQaF7/crossing.webp) with `node client/e2e/expedition-party.mjs 22876 --instructor --crossing --mounted`. The browser frames show a continuous patrol. The out-of-view return was measured in the headless test. Other resident roles and native Metal playback still need separate checks.
+
 ## December 21 · Leaving room for a lunge
 
 On codex/old-mill-3d at d2fabb8d, stepping toward the Tideglass Nymph during Bubble skip leaves [0.85 m between the two centers](proofs/expedition-surge-qXdPQcvR/after.webp). In the [previous build](proofs/expedition-surge-qXdPQcvR/before.webp) their centers coincided. Fenn took four damage in both browser runs. The nymph stops at the nearest living party member in the impact zone along its path. The strike stays on the original mark. Players can still walk into a stationary enemy.
