@@ -148,6 +148,8 @@ static func guide(hud: Node, w: float) -> void:
 	var text := str(hud.info.court).split("   •   ", true, 1)
 	var notice: bool = hud.toast_left > 0. and hud.toast and hud.hovered < 0
 	var box := guide_box(w, 34., notice)
+	if w < 940 and hud.target.visible:
+		box.position.y = maxf(box.position.y, hud.target.get_rect().end.y + 8.)
 	if text.size() == 1:
 		hud._box(box, hud.BRASS)
 		hud._text(box, text[0], 16, hud.GOLD)

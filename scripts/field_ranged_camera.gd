@@ -8,6 +8,22 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_compass(game) -> void:
+	var original: float = game.atlas.mini_scale
+	for factor in [.85, 1., 1.2]:
+		game.atlas.mini_scale = factor
+		game.atlas.layout()
+		game.hud._layout()
+		var bounds: Rect2 = game.atlas.get_global_rect()
+		for button in [game.hud.target, game.hud.pursue]:
+			if button.visible and bounds.intersects(button.get_global_rect()):
+				push_error("Map %s covers target %s" % [bounds, button.get_global_rect()])
+				failed = true
+	game.atlas.mini_scale = original
+	game.atlas.layout()
+	game.hud._layout()
+
+
 func _check_touch_bar(hud) -> void:
 	var original: Array = hud.skills
 	var was_touch: bool = hud.touch
@@ -224,6 +240,7 @@ func _run() -> void:
 		while game.link.in_flight:
 			await process_frame
 		if headless and not early:
+			_check_compass(game)
 			if phone:
 				_check_touch_bar(game.hud)
 			_check_depth(game)

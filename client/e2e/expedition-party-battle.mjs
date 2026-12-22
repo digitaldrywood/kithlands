@@ -875,7 +875,7 @@ try {
     assert(recipes.frames >= 4, "Court did not resume after scene loading");
     if (tall) {
       await shot("landing");
-      await page.touchscreen.tap(675, 159);
+      await page.touchscreen.tap(675, 184);
     } else await page.keyboard.press("Tab");
     await waitFor((f) => f.focus === "vault_hound");
     if (process.argv.includes("--focus-view")) {
@@ -2122,7 +2122,7 @@ try {
         assert.deepEqual(frame.position, before.position);
       }
       await page.mouse.click(639, 158);
-    } else if (tall) await page.touchscreen.tap(550, 150);
+    } else if (tall) await page.touchscreen.tap(550, 184);
     else await page.keyboard.press("Tab");
     const selected = await waitFor((f) => !!f.focus);
     assert.equal(selected.focus, before.scout);

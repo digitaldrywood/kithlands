@@ -101,6 +101,14 @@ func _ready() -> void:
 	layout()
 
 
+const PORTRAIT_SIZE := Vector2(320, 251)
+const MINI_TOP := 13.
+
+
+func portrait_bottom() -> float:
+	return MINI_TOP + PORTRAIT_SIZE.y * mini_scale
+
+
 func layout() -> void:
 	options.hide()
 	var screen := get_viewport_rect().size
@@ -130,9 +138,9 @@ func layout() -> void:
 		window = Rect2(((screen - dimensions) / 2).round(), dimensions.round())
 		map = Rect2(window.position + Vector2(10, 10), window.size - Vector2(240, 20))
 	else:
-		size = Vector2(320, 251) if screen.y > screen.x * 1.25 else Vector2(200, 225)
+		size = PORTRAIT_SIZE if screen.y > screen.x * 1.25 else Vector2(200, 225)
 		scale = Vector2.ONE * mini_scale
-		position = Vector2(screen.x - size.x * mini_scale - 16, 13)
+		position = Vector2(screen.x - size.x * mini_scale - 16, MINI_TOP)
 		window = Rect2(Vector2.ZERO, size)
 		map = Rect2(18, 18, 164, 164)
 	queue_redraw()

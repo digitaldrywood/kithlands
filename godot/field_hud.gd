@@ -125,6 +125,7 @@ const PORTRAITS := {
 	"sol": preload("res://portraits/sol.png"),
 }
 const SCROLL := preload("res://icons/scroll.svg")
+var compass: Control
 var sheet := Control.new()
 # Draw the action rail and timed notices above the retained party and quest
 # panels. Node2D inherits the sheet transform without capturing touch input.
@@ -1079,6 +1080,8 @@ func _layout() -> void:
 	elif info.party.size() > 1:
 		tx = maxf(360 if targeted_heal else 314, tx)
 	var focus_y := 128 if portrait else 14
+	if portrait and compass:
+		focus_y = maxi(focus_y, ceili((compass.portrait_bottom() + 8.) / sheet.scale.y))
 	FOCUS.layout(self, tx, maxi(focus_y, party_end + 16) if phone else focus_y)
 	# Preserve bindings as new abilities appear. Unlearned powers stay in the guide.
 	bar_start = (w - pitch * columns) * .5

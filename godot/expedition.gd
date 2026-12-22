@@ -181,6 +181,7 @@ func _ready() -> void:
 	paint.albedo_color = Color("f6df92")
 	path.material_override = paint
 	hud = load("res://field_hud.gd").new()
+	hud.compass = atlas
 	hud.frame_age = link.frame_age
 	add_child(hud)
 	# Labels and selection rings live in 3D. Culling them with the HUD
