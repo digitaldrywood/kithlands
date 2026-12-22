@@ -92,12 +92,18 @@ func _land(actor: Node3D, slope: Vector2, recoil: bool, moving: bool) -> void:
 		)
 	var original := {}
 	var samples := {}
+	var weights := {}
 	for node: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
 		if node.is_visible_in_tree() and node.mesh:
 			original[node] = node.material_override
 			var points := PackedVector3Array()
 			for j in node.mesh.get_surface_count():
-				points.append_array(node.mesh.surface_get_arrays(j)[Mesh.ARRAY_VERTEX])
+				var data := node.mesh.surface_get_arrays(j)
+				points.append_array(data[Mesh.ARRAY_VERTEX])
+				if actor.kind == "wolf" and node.skin:
+					if not weights.has(node):
+						weights[node] = PackedFloat32Array()
+					weights[node].append_array(data[Mesh.ARRAY_WEIGHTS])
 			samples[node] = points
 	var duration := 1.12 if actor.kind in ["boss", "archivist"] else .86
 	var normal := Vector3(-slope.x, 1., -slope.y).normalized()
@@ -141,8 +147,17 @@ func _land(actor: Node3D, slope: Vector2, recoil: bool, moving: bool) -> void:
 			var axis := xform.basis.transposed() * normal
 			var floor_y := xform.origin.dot(normal)
 			var depth := INF
-			for v: Vector3 in samples[node]:
-				depth = minf(depth, axis.dot(v))
+			if weights.has(node):
+				var skeleton: Skeleton3D = node.get_node(node.skeleton)
+				var torso := skeleton.get_bone_global_pose(2)
+				var blend: PackedFloat32Array = weights[node]
+				var points: PackedVector3Array = samples[node]
+				for j in points.size():
+					var v := points[j].lerp(torso * points[j], blend[j * 4 + 1])
+					depth = minf(depth, axis.dot(v))
+			else:
+				for v: Vector3 in samples[node]:
+					depth = minf(depth, axis.dot(v))
 			low = minf(low, depth + floor_y)
 			if actor.kind == "bat" and i == 12:
 				if node.name == &"WingL" and absf(depth + floor_y) > .01:

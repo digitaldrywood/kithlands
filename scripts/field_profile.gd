@@ -284,6 +284,7 @@ func _tour() -> void:
 	var roost := false
 	var forage := false
 	var escape_path := false
+	var wolf_fit := false
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
@@ -366,6 +367,7 @@ func _tour() -> void:
 		roost = "roost=1" in flags
 		forage = "forage=1" in flags
 		escape_path = "escape_path=1" in flags
+		wolf_fit = "wolf_fit=1" in flags
 		cross_slope = "cross_slope=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
@@ -475,7 +477,9 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if escape_path:
+	if wolf_fit:
+		route = ["fenn"]
+	elif escape_path:
 		route = ["fenn", "alden"]
 	elif forage:
 		route = ["kest"]
@@ -512,7 +516,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if escape_path:
+		if wolf_fit:
+			await _wolf_fit(snapshot)
+		elif escape_path:
 			await _escape_study(place)
 			game.set_process(true)
 		elif forage:
@@ -923,6 +929,41 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 				nearest = distance
 				center = p
 	return center if nearest <= 2. else Vector3.INF
+
+
+func _wolf_fit(snapshot: Dictionary) -> void:
+	_at_rail(snapshot, true)
+	await get_tree().create_timer(.5).timeout
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var actor = _wildlife(snapshot, true)
+	var camera: Camera3D = game.camera
+	camera.fov = 35.
+	actor.motion = 1.
+	var dt := 1. / 60.
+	for tick in 61:
+		var delta := Vector3.BACK * (1.55 if tick < 27 else 3.8) * dt
+		actor.phase += dt
+		actor.position += actor.basis * delta * actor._rest_scale.y
+		actor.position.y = actor.ground.sample(actor.position)
+		actor._creature.advance(actor, delta, dt, maxf(0., sin((tick - 38) * PI / 22.)), 0.)
+		if tick not in [8, 16, 24, 32, 40, 48, 56, 60]:
+			continue
+		var target: Vector3 = actor.position + Vector3.UP * .69 * actor._rest_scale.y
+		camera.global_position = target + actor.basis * Vector3(-3.15, .33, .24) * actor._rest_scale.y
+		_focus_study(target)
+		for fitted in [false, true]:
+			for mark in actor._creature._tracks:
+				if fitted:
+					mark.flex()
+				else:
+					mark.shoulder.reset_bone_poses()
+			await RenderingServer.frame_post_draw
+			var key := "fenn-wolf%s%02d" % ["fit" if fitted else "rigid", tick]
+			_capture_motion(key, {"tick": tick, "camera": _benchmark_camera(), "fitted": fitted})
+			await _wait_for_capture(key)
+	actor.free()
 
 
 func _escape_study(place: String) -> void:

@@ -56,6 +56,7 @@ var _footprint: FOOTPRINT
 
 
 class PawTrack:
+	var shoulder: Skeleton3D
 	var joint: Node3D
 	var pad: Node3D
 	var phase: float
@@ -75,8 +76,52 @@ class PawTrack:
 	var lift := 0.
 	var curl := 0.
 
+	static func _weighted_limb(source: Mesh) -> ArrayMesh:
+		if source.has_meta(&"_weighted_limb"):
+			var cached: ArrayMesh = source.get_meta(&"_weighted_limb").get_ref()
+			if cached:
+				return cached
+		var mesh := ArrayMesh.new()
+		for surface in source.get_surface_count():
+			var data := source.surface_get_arrays(surface)
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var joints := PackedInt32Array()
+			var weights := PackedFloat32Array()
+			joints.resize(points.size() * 4)
+			weights.resize(points.size() * 4)
+			for index in points.size():
+				var hold := smoothstep(-.14, .13, points[index].y)
+				joints[index * 4 + 1] = 2
+				weights[index * 4] = 1. - hold
+				weights[index * 4 + 1] = hold
+			data[Mesh.ARRAY_BONES] = joints
+			data[Mesh.ARRAY_WEIGHTS] = weights
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+			mesh.surface_set_material(surface, source.surface_get_material(surface))
+		source.set_meta(&"_weighted_limb", weakref(mesh))
+		return mesh
+
+	func _attach(limb: MeshInstance3D) -> void:
+		shoulder = Skeleton3D.new()
+		shoulder.name = "Shoulder" if limb.name.begins_with("Fore") else "Haunch"
+		limb.add_child(shoulder)
+		shoulder.add_bone("Leg")
+		shoulder.add_bone("Length")
+		shoulder.add_bone("Torso")
+		shoulder.set_bone_parent(1, 0)
+		shoulder.set_bone_parent(2, 1)
+		shoulder.reset_bone_poses()
+		limb.mesh = _weighted_limb(limb.mesh)
+		limb.skin = shoulder.create_skin_from_rest_transforms()
+		limb.skeleton = limb.get_path_to(shoulder)
+
+	func flex() -> void:
+		shoulder.set_bone_pose_scale(1, Vector3.ONE / joint.scale)
+		shoulder.set_bone_pose_rotation(2, joint.quaternion.inverse())
+
 	func _init(part: Node3D, foot: Node3D, cycle: float) -> void:
 		joint = part
+		_attach(part)
 		pad = foot
 		phase = cycle
 		anchor = foot.position
@@ -657,6 +702,8 @@ func _wolf_step(
 			return
 	for mark in _tracks:
 		_paw(mark.joint, mark.phase, reach, contact, rise, motion, .69, defer_pose, mark)
+		if not defer_pose:
+			mark.flex()
 	_tracking = motion >= .04 or (_tracking and _braking > 0.)
 
 
@@ -848,6 +895,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	for joint in _loosened:
 		joint.transform = _loosened[joint]
 	_loosened.clear()
+	for mark in _tracks:
+		mark.flex()
 	_opening = 0.
 	_last_hit = 0.
 	_running = 0.
@@ -917,6 +966,8 @@ func fall(actor: Node3D, dt: float) -> bool:
 			_slump(_parts.ForeR, Vector3(-.52, .2, .18), trail)
 			_slump(_parts.HindL, Vector3(-.44, 0, .09), buckle)
 			_slump(_parts.HindR, Vector3(-.12, 0, .22), trail)
+			for mark in _tracks:
+				mark.flex()
 			_slump(_parts.Brush, Vector3(-.17, -.05, 0.), trail)
 			_slump(_parts.Snout, Vector3(.31, -.18, .13), trail)
 			_slump(_parts.Jaw, Vector3(.042, 0, 0), trail)

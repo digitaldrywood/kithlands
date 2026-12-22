@@ -101,6 +101,39 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _wolf_weights(actor: ACTOR) -> void:
+	_check(actor._creature._tracks.size() == 4, "Four wolf legs required")
+	for mark in actor._creature._tracks:
+		var limb: MeshInstance3D = mark.joint
+		_check(limb.get_node(limb.skeleton) == mark.shoulder, "Missing shoulder skin")
+		var regions := [0, 0, 0]
+		for i in limb.mesh.get_surface_count():
+			var data := limb.mesh.surface_get_arrays(i)
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+			var indices: PackedInt32Array = data[Mesh.ARRAY_BONES]
+			for j in points.size():
+				var torso := weights[j * 4 + 1]
+				_check(indices[j * 4] == 0 and indices[j * 4 + 1] == 2, "Wrong shoulder bindings")
+				_check(absf(weights[j * 4] + torso - 1.) < .0001, "Unbalanced shoulder weights")
+				if points[j].y >= .13:
+					_check(torso > .999, "Upper fur moves with paw")
+					regions[0] += 1
+				elif points[j].y <= -.14:
+					_check(torso < .001, "Paw pinned to torso")
+					regions[2] += 1
+				elif torso > .05 and torso < .95:
+					regions[1] += 1
+		_check(not regions.has(0), "Incomplete leg coverage " + str(regions))
+
+
+func _wolf_flex(actor: ACTOR) -> void:
+	for mark in actor._creature._tracks:
+		var pose: Transform3D = mark.shoulder.get_bone_global_pose(2)
+		var delta: Basis = mark.joint.basis * pose.basis
+		_check(delta.is_equal_approx(Basis.IDENTITY), "Wolf shoulder pulled off chest")
+
+
 func _rig(kind: String, variant := "hunter") -> int:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -111,6 +144,8 @@ func _rig(kind: String, variant := "hunter") -> int:
 	if failed:
 		actor.free()
 		return 0
+	if kind == "wolf":
+		_wolf_weights(actor)
 	var anchors := {}
 	for tip in RIG_TIPS[kind]:
 		for side in ["L", "R"] if "@" in tip else [""]:
@@ -134,6 +169,8 @@ func _rig(kind: String, variant := "hunter") -> int:
 		var hit := maxf(0., sin((tick - 16) * PI / 16.))
 		var flinch := maxf(0., sin((tick - 32) * PI / 16.))
 		actor._creature.advance(actor, Vector3(0., 0., .075), .03, hit, flinch)
+		if kind == "wolf":
+			_wolf_flex(actor)
 		for part: MeshInstance3D in anchors:
 			var pose := part.global_transform
 			_check(pose.is_finite() and pose.basis.determinant() > .001, label + "collapsed " + part.name)
@@ -144,6 +181,12 @@ func _rig(kind: String, variant := "hunter") -> int:
 				moving[part] = true
 	for part: MeshInstance3D in anchors:
 		_check(moving.has(part), label + "frozen " + part.name)
+	if kind == "wolf":
+		for tick in 37:
+			actor._creature.fall(actor, 1. / 60.)
+			_wolf_flex(actor)
+		actor._creature.revive(actor.rig, actor._rest_scale)
+		_wolf_flex(actor)
 	actor.free()
 	return anchors.size()
 
