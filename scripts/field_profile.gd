@@ -604,9 +604,9 @@ func _forage_study() -> void:
 		var center: Vector3 = animal.home
 		center.y += game.region.residents.elevation.call(center)
 		var camera: Camera3D = game.camera
-		camera.global_position = center + Vector3(1.75, .69, -1.06)
-		camera.fov = 28.
-		_focus_study(center + Vector3.UP * .35)
+		camera.global_position = center + Vector3(2.28, .86, -1.4)
+		camera.fov = 30.
+		_focus_study(center + Vector3(.18, .35, .18))
 		for tick in 61:
 			var visitor := center + Vector3.LEFT * (3. if tick < 45 else 1.)
 			den._advance(visitor, tick / 60. + .2 - animal.seed, {}, 1. / 60.)
