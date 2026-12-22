@@ -18,6 +18,7 @@ const splitGuide = ["guide", "story"].find((s) =>
   process.argv.includes("--opening-" + s),
 );
 const bells = process.argv.includes("--bells");
+const choir = process.argv.includes("--choir");
 const retryBell = process.argv.includes("--retry-bell");
 const ledger = process.argv.includes("--ledger");
 const shrine = process.argv
@@ -101,7 +102,13 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
-    KITHLANDS_COUNCIL_BELLS: retryBell ? "retry" : bells ? "1" : "",
+    KITHLANDS_COUNCIL_BELLS: choir
+      ? "choir"
+      : retryBell
+        ? "retry"
+        : bells
+          ? "1"
+          : "",
     KITHLANDS_COUNCIL_SPLIT_GUIDE: splitGuide ? "1" : "",
     KITHLANDS_COUNCIL_CROSSING: crossing ?? "",
     KITHLANDS_COUNCIL_ROUTE: mapRoute ?? "",
@@ -287,6 +294,14 @@ async function run() {
     await shot("arrival");
     assert.deepEqual(errors, []);
     console.log("PASS independent opening", state.story.name);
+    return;
+  }
+  if (choir) {
+    const card = await open();
+    assert.match(card.response, /Two voices rise/);
+    await shot("choir");
+    assert.deepEqual(errors, []);
+    console.log("PASS choir at the bell");
     return;
   }
   if (retryBell) {

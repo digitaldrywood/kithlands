@@ -24,7 +24,8 @@ type bellRiddle struct {
 	Answer int
 }
 type bellPlan struct {
-	GuardReach              float64
+	GuardReach, EchoDelay   float64
+	Echo                    string
 	Name, Host, Offer, Boss string
 	Chart, Lift             fieldSite
 	Routes                  []bellRoute
@@ -46,7 +47,7 @@ type bellRun struct {
 
 func (f *fieldSession) checkBells() error {
 	p := &f.reprise
-	if p.GuardReach < 7 || p.Name == "" || p.Host == "" || p.Offer == "" || p.Chart.ID == "" || p.Lift.ID == "" || f.foe(p.Boss) == nil || len(p.Routes) != 2 || len(p.Verses) != 2 || len(p.Notes) != 3 || len(p.Riddles) < 3 || min(p.Level, p.Gold, p.XP, p.Bonus) < 1 {
+	if p.EchoDelay <= 0 || p.Echo == "" || p.GuardReach < 7 || p.Name == "" || p.Host == "" || p.Offer == "" || p.Chart.ID == "" || p.Lift.ID == "" || f.foe(p.Boss) == nil || len(p.Routes) != 2 || len(p.Verses) != 2 || len(p.Notes) != 3 || len(p.Riddles) < 3 || min(p.Level, p.Gold, p.XP, p.Bonus) < 1 {
 		return fmt.Errorf("invalid vault replay")
 	}
 	for _, phase := range f.rules.Foes[f.foe(p.Boss).Kind].Phases {
@@ -229,7 +230,7 @@ func (f *fieldSession) crewBenefit() string {
 }
 
 func (f *fieldSession) crewWatching(w bellRoute) bool {
-	return f.done("bells") && f.Marks["signal:"+w.Bell] > 0 && !f.done("queen") && f.Replay == nil
+	return f.done("bells") && f.Marks["signal:"+w.Bell] > 0 && !f.done("queen") && (f.Replay == nil || !f.Replay.Tuned || f.Replay.Ready)
 }
 
 func (f *fieldSession) bellLessons() string {
@@ -303,7 +304,9 @@ func (f *fieldSession) bellCard() *councilCard {
 	c.Question = "Strike the missing note on the " + w.Name + " bell."
 	c.Response = "A false note wakes the sentry."
 	if !r.Found[1-r.Verse] {
-		c.Response += fmt.Sprintf("\nTuning now gives up %dg. Defeat the %s guard first for both verses.", p.Bonus, p.Verses[1-r.Verse].Name)
+		c.Response += fmt.Sprintf("\nTuning now costs you %dg and the choir’s help. Defeat the %s guard first.", p.Bonus, p.Verses[1-r.Verse].Name)
+	} else {
+		c.Response += "\n" + p.Echo
 	}
 	for i, n := range p.Notes {
 		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:note:%d", f.Replays, i), Label: n})
@@ -479,6 +482,10 @@ func (f *fieldSession) bellAttack(e *foeState) bool {
 	}
 	w := f.reprise.Routes[r.Route]
 	e.Hits = 2
+	if r.Found[0] && r.Found[1] {
+		w.Windup += f.reprise.EchoDelay
+		w.Warning += fmt.Sprintf(" · Choir +%.1fs", f.reprise.EchoDelay)
+	}
 	f.markPeal(e, w, w.Cast, w.Windup, w.Radius)
 	return true
 }
@@ -529,7 +536,7 @@ func (f *fieldSession) bellTask() journalEntry {
 		} else if !r.Tuned {
 			other := p.Verses[1-r.Verse]
 			q.RouteChoices = f.verseChoices()
-			q.Description = fmt.Sprintf("Optional · Defeat the %s guard before tuning for %dg extra.", other.Name, p.Bonus)
+			q.Description = fmt.Sprintf("Optional · Defeat the %s guard before tuning for %dg and a slower first peal.", other.Name, p.Bonus)
 			if r.TrackBonus {
 				q.Description = "Next · " + q.Objective
 				q.Objective = "Bonus · Defeat the guard at " + other.Name
@@ -547,6 +554,9 @@ func (f *fieldSession) bellTask() journalEntry {
 		} else if r.Tuned {
 			q.Progress = "2 / 3"
 			q.Description = w.Warning
+			if r.Found[0] && r.Found[1] {
+				q.Description += fmt.Sprintf("\n%s (+%.1fs)", p.Echo, p.EchoDelay)
+			}
 			q.Objective = "Defeat the Belfry Queen"
 			dest = f.place("vault_seal")
 		}

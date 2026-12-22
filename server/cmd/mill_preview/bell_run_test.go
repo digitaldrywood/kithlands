@@ -446,12 +446,55 @@ func TestBellCampaignDuringReplay(t *testing.T) {
 			if !f.questAction("quest:bells") || f.Replay == nil || f.Replay.Tuned || f.Replay.Route != i {
 				t.Fatal("campaign hand-in changed the replay", f.Progress.Message, f.Replay)
 			}
+			f = reloadOrders(t, f)
+			if !f.crewWatching(f.reprise.Routes[0]) || f.crewWatching(f.reprise.Routes[1]) {
+				t.Fatal("untuned contract lost the Dawn crew", f.Marks)
+			}
 			bell := f.place(route.Bell)
 			f.warp(bell.point)
 			if !f.questSite(bell) || f.Progress.Message != f.bellTask().Objective {
 				t.Fatal("lost replay guidance", f.Progress.Message)
 			}
+			f.Replay.Tuned = true
+			if f.crewWatching(f.reprise.Routes[0]) {
+				t.Fatal("campaign signal carried into the tuned fight")
+			}
+			f.Replay.Ready = true
+			if !f.crewWatching(f.reprise.Routes[0]) {
+				t.Fatal("unclaimed ledger suppressed campaign signal")
+			}
 		})
+	}
+}
+
+func TestBellChoirEcho(t *testing.T) {
+	for route := range 2 {
+		for first := range 2 {
+			f := diverCrew(t)
+			f.bellReply(f.bellCard(), fmt.Sprintf("reply:bell:0:route:%d", route))
+			r := f.Replay
+			p := f.reprise
+			w := p.Routes[route]
+			f.bellKill(p.Verses[first].Guard)
+			f.bellKill(p.Verses[1-first].Guard)
+			f.bellKill(w.Watch)
+			f.warp(f.place(w.Bell).point)
+			card := f.bellCard()
+			if !strings.Contains(card.Response, p.Echo) {
+				t.Fatal("missing choir", card)
+			}
+			f.bellReply(card, "reply:"+card.Replies[p.Riddles[r.Riddle].Answer].ID)
+			g := reloadOrders(t, f)
+			e := g.foe(p.Boss)
+			g.warp(e.point)
+			if !strings.Contains(g.bellTask().Description, p.Echo) || !g.bellAttack(e) || e.Remaining != w.Windup+p.EchoDelay || !strings.Contains(g.Progress.Message, w.Warning) {
+				t.Fatal("lost choir after reload", g.bellTask(), e)
+			}
+			e.endWindup()
+			if g.bellAttack(e) {
+				t.Fatal("second opening peal")
+			}
+		}
 	}
 }
 
