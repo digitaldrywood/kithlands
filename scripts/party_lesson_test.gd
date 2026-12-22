@@ -52,6 +52,7 @@ func _test() -> void:
 	hud.coach_party(1, true, false)
 	assert(not hud.party_tip.visible and hud.party_tip_left == duration)
 	hud.joystick.position.y = 519
+	_check_scouting(hud, duration)
 	hud.coach_party(1, true, false)
 	assert(hud.party_tip.visible and hud.party_tip.get_rect().end.y < hud.joystick.position.y)
 	hud.info.leader = 1
@@ -70,6 +71,47 @@ func _test() -> void:
 	hud.free()
 	print("PASS party lesson visibility, timeout, handoff, controls and menu dismissal")
 	quit()
+
+
+func _check_scouting(hud: HUD, duration: float) -> void:
+	hud.foe = {"id": "bat"}
+	hud.coach_party(1, true, false)
+	assert(not hud.party_tip.visible and hud.party_tip_left == duration)
+	hud.sites = {"mint": {"kind": "gather", "name": "Mint"}}
+	hud.options = [{"id": "plot", "label": "Plant flax"}, {"id": "mint", "label": "Mint"}, {"id": "@roster", "label": "Manage party"}]
+	for option in hud.options:
+		var button := Button.new()
+		hud.sheet.add_child(button)
+		hud.nearby.append(button)
+	hud._layout_actions(672., 850.)
+	assert(hud.visible_actions() == 1 and hud.more_actions.visible)
+	assert(not hud.nearby[1].visible and not hud.nearby[2].visible)
+	assert(not hud.nearby[0].get_rect().intersects(hud.more_actions.get_rect()))
+	var actions := []
+	hud.ordered.connect(func(action): actions.append(action))
+	hud.interact_first()
+	assert(actions == ["use:plot"])
+	hud.expanded_foe = "bat"
+	hud._layout_actions(672., 850.)
+	assert(hud.visible_actions() == 3 and hud.nearby[2].visible)
+	hud.foe = {"id": "wolf"}
+	hud._layout_actions(672., 850.)
+	assert(hud.visible_actions() == 1)
+	for key in ["preview", "inspection", "travel", "trial", "trade_helper", "missing_trade", "work_seconds"]:
+		hud.options[1][key] = true
+		assert(not hud._can_fold_actions())
+		hud.options[1].erase(key)
+	hud.tracked = {"next_site": "mint"}
+	assert(not hud._can_fold_actions())
+	hud.tracked = {"action": "use:mint"}
+	assert(not hud._can_fold_actions())
+	hud.tracked.clear()
+	hud.info.combat = true
+	assert(not hud._can_fold_actions())
+	hud.info.combat = false
+	hud.foe.clear()
+	hud._layout_actions(672., 850.)
+	assert(hud.visible_actions() == 3 and not hud.more_actions.visible)
 
 
 func _check_handoff(hud: HUD) -> void:

@@ -141,6 +141,8 @@ var hotkeys: Array[Button] = []
 var bar_start := 0.0
 var members: Array[PARTY_FRAME] = []
 var nearby: Array[Button] = []
+var more_actions := Button.new()
+var expanded_foe := ""
 var loot_button: Button
 var target := Button.new()
 var caster_button := Button.new()
@@ -325,6 +327,7 @@ func _ready() -> void:
 	)
 	_button(route, route.follow.bind(self))
 	_button(fold, _fold)
+	_button(more_actions, _toggle_actions)
 	_button(party_tip, party_help.emit)
 	party_tip.accessibility_name = "Open party orders to let allies use class skills automatically"
 	sheet.add_child(steps)
@@ -1072,19 +1075,7 @@ func _layout() -> void:
 	pack.accessibility_name = "Bags  [B]"
 	if free >= 0:
 		pack.accessibility_name += "  %d free company gear slots" % free
-	var base := h - 226 if portrait else h - 18
-	for i in nearby.size():
-		if i >= options.size():
-			nearby[i].hide()
-		else:
-			nearby[i].set_meta("site_id", options[i].id)
-			var label := preload("res://site_prompt.gd").describe(options[i], sites, info.get("frontier", {}))
-			if options[i].get("preview"):
-				label += "\n" + options[i].preview
-			var height := 45 + maxi(0, label.count("\n") - 1) * 20
-			base -= height + 4
-			_place(nearby[i], w - 283, base, 265, height, "")
-			nearby[i].accessibility_name = label
+	_layout_actions(w, h - (226 if portrait else 18))
 	_layout_loot()
 	sheet.queue_redraw()
 	overlay.queue_redraw()
@@ -1121,6 +1112,67 @@ func _refresh_bar() -> void:
 		if display != _slot_display[i]:
 			_slot_display[i] = display
 			slots[i].queue_redraw()
+
+
+func _can_fold_actions() -> bool:
+	if foe.is_empty() or info.combat or options.size() < 2 or approach_id or arrival_id or gather_focus.site_id:
+		return false
+	for i in range(1, options.size()):
+		var option: Dictionary = options[i]
+		if (
+			option.get("inspection") or option.get("trial") or option.get("travel")
+			or option.get("preview") or option.get("work_seconds")
+			or option.get("trade_helper") or option.get("missing_trade")
+		):
+			return false
+		if option.id == tracked.get("next_site") or tracked.get("action") == "use:" + option.id:
+			return false
+		if option.id in ["@roster", "@mail", "@vault"]:
+			continue
+		if sites.get(option.id, {}).get("kind") not in ["gather", "plant", "rest"]:
+			return false
+	return true
+
+
+func _toggle_actions() -> void:
+	expanded_foe = "" if expanded_foe else foe.get("id", "")
+	_layout()
+
+
+func visible_actions() -> int:
+	return 1 if more_actions.visible and not expanded_foe else options.size()
+
+
+func _layout_actions(w: float, base: float) -> void:
+	var compact := _can_fold_actions()
+	if not compact or expanded_foe != foe.get("id", ""):
+		expanded_foe = ""
+	for i in nearby.size():
+		var button := nearby[i]
+		if i >= options.size() or (i > 0 and compact and not expanded_foe):
+			button.hide()
+			continue
+		button.set_meta("site_id", options[i].id)
+		var label := preload("res://site_prompt.gd").describe(options[i], sites, info.get("frontier", {}))
+		if options[i].get("preview"):
+			label += "\n" + options[i].preview
+		var height := 45 + maxi(0, label.count("\n") - 1) * 20
+		base -= height + 4
+		var width := 265
+		if compact and i == 0:
+			var line_width := 180 if touch else 145
+			if label.contains("\n") or font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > line_width:
+				compact = false
+				expanded_foe = ""
+			else:
+				width = 189
+				var toggle := "Hide" if expanded_foe else "More +%d" % (options.size() - 1)
+				_place(more_actions, w - 90, base, 72, height, "")
+				more_actions.accessibility_name = toggle
+		_place(button, w - 283, base, width, height, "")
+		button.accessibility_name = label
+	if not compact:
+		more_actions.hide()
 
 
 func _layout_loot() -> void:
@@ -1482,6 +1534,7 @@ func coach_party(delta: float, field_open: bool, orders_open: bool) -> void:
 		group
 		and field_open
 		and party_tip_left > 0
+		and foe.is_empty()
 		and info.get("can_swap", false)
 		and not info.combat
 		and not collapsed
@@ -1857,8 +1910,12 @@ func _paint() -> void:
 	_draw_recipe()
 	if touch:
 		_draw_stick()
-	for i in options.size():
+	for i in visible_actions():
 		_prompt(i)
+	if more_actions.visible:
+		var toggle := more_actions.get_rect()
+		_box(toggle, GOLD if more_actions.is_hovered() else BRASS)
+		_text(toggle, more_actions.accessibility_name, 15, GOLD)
 
 
 func _draw_experience() -> void:

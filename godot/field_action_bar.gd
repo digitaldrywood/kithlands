@@ -154,7 +154,7 @@ static func _start_tip(hud, r: Rect2, height: int, compact: bool, width := 448.)
 		left = area.x - extent.x - 12.
 		bottom = area.y - 174.
 	elif area.x < 940:
-		bottom -= 174 + hud.options.size() * 49
+		bottom -= 174 + hud.visible_actions() * 49
 	elif hud.touch and hud.joystick.visible:
 		left = maxf(left, hud.joystick.get_rect().end.x + 10.)
 	if hud.hovered == hud.hotkeys.size() and area.x >= 1042. and not hud.info.get("combat") and not hud.foe:

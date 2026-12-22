@@ -608,7 +608,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 	elif above:
 		width = minf(width, size.x - 634.)
 	elif size.x < 940:
-		bottom -= 128 + hud.options.size() * 49
+		bottom -= 128 + hud.visible_actions() * 49
 	elif hud.reward_left > 0 and not hud.touch:
 		width = minf(width, size.x - 710.)
 	if not above and not hud.info.get("combat") and hud.steps.visible and hud.steps.recruit_id:

@@ -401,6 +401,7 @@ static func caption_controls(hud) -> Array[Rect2]:
 	reserved.append(guide_rect(hud))
 	reserved.append_array(hud.overlay_areas)
 	var buttons := [hud.target, hud.pursue, hud.caster_button, hud.power_button, hud.march, hud.fold, hud.light, hud.zoom]
+	buttons.append(hud.more_actions)
 	buttons.append_array(hud.nearby)
 	for member in hud.members:
 		buttons.append(member.intercept)

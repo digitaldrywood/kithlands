@@ -1330,6 +1330,34 @@ for (const [hero, skill] of subjects) {
       }
       await page.keyboard.press("Tab");
       await page.waitForTimeout(500);
+      if (process.argv.includes("--scout-actions")) {
+        const selected = await command("");
+        assert(selected.target);
+        const toggle = async () => {
+          if (upright) await page.touchscreen.tap(662, 883);
+          else await page.mouse.click(886, 496);
+          await page.waitForTimeout(450);
+        };
+        const capture = async (name) => {
+          const frame = await command("");
+          assert.equal(frame.target, selected.target);
+          assert(!frame.combat);
+          assert.equal(samples.length, 0);
+          await page.screenshot({ path: join(dir, name + ".png") });
+        };
+        await capture("scouting");
+        await toggle();
+        await capture("expanded");
+        await toggle();
+        await capture("folded");
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(550);
+        assert(!(await command("")).target);
+        await page.screenshot({ path: join(dir, "clear.png") });
+        assert.deepEqual(errors, []);
+        console.log("PASS nearby actions during scouting");
+        continue;
+      }
       if (process.argv.includes("--scout-edge")) {
         const selected = await command("");
         assert(selected.target);
