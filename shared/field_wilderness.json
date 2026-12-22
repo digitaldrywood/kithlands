@@ -1905,12 +1905,12 @@
       "hunt": {
         "host": "brine_watch",
         "title": "Before the nets go out",
-        "story": "The night crews need a clear path between the split keel and the salt flats. Sweep the trails on both banks.",
+        "story": "The night crews need both banks clear. Hunt a Brine Wolf at Split Keel and Salt Flats, and a Tide Bat at Pearl Cut and Widow’s Teeth.",
         "finish": "See the green thread? My daughter mended that tear. Those fish are her first catch.",
         "objective": "Hunt in Candlefen",
         "targets": [
-          {"kind": "wolf", "name": "Brine Wolves", "creature": "Brine Wolf", "livery": "528d86", "count": 2},
-          {"kind": "bat", "name": "Tide Bats", "creature": "Tide Bat", "livery": "428597", "count": 2}
+          {"kind": "wolf", "name": "Brine Wolves", "creature": "Brine Wolf", "livery": "528d86", "count": 2, "grounds": ["brine_pack0", "brine_pack2"]},
+          {"kind": "bat", "name": "Tide Bats", "creature": "Tide Bat", "livery": "428597", "count": 2, "grounds": ["brine_pack1", "brine_pack3"]}
         ],
         "goal": 4,
         "xp": 24,
@@ -1981,12 +1981,12 @@
       "hunt": {
         "host": "rowan_watch",
         "title": "Honey on the road",
-        "story": "A broken honey cart drew scavengers to both ends of the timber road. Keep the next wagon safe.",
+        "story": "Honey’s leaking from a broken cart. Clear a raider and a wolf from each end of the timber road. Take one more raider anywhere along the road.",
         "finish": "I asked the cooper for a barrel hoop. He fitted it round the split wheel while I tied down the hives.",
         "objective": "Hunt in Hartwood",
         "targets": [
-          {"kind": "goblin", "name": "Hive Raiders", "creature": "Hive Raider", "livery": "76894b", "count": 3},
-          {"kind": "wolf", "name": "Burr Wolves", "creature": "Burr Wolf", "livery": "9a6b42", "count": 2}
+          {"kind": "goblin", "name": "Hive Raiders", "creature": "Hive Raider", "livery": "76894b", "count": 3, "grounds": ["rowan_pack0", "rowan_pack2"]},
+          {"kind": "wolf", "name": "Burr Wolves", "creature": "Burr Wolf", "livery": "9a6b42", "count": 2, "grounds": ["rowan_pack1", "rowan_pack3"]}
         ],
         "goal": 5,
         "xp": 36,
@@ -2057,12 +2057,12 @@
       "hunt": {
         "host": "clinker_watch",
         "title": "The charcoal run",
-        "story": "Our kiln has one load of fuel left. Clear the mine tracks for the charcoal runners. Check the bends again on your way back.",
+        "story": "Our kiln has one load of fuel left. Hunt an ooze and a thief on each side of the mine, then one more of each on the way back.",
         "finish": "Hear the charcoal settling? Three crews made it through. Brann can fire the kiln again tonight.",
         "objective": "Hunt in Sootscar",
         "targets": [
-          {"kind": "slime", "name": "Cinder Oozes", "creature": "Cinder Ooze", "livery": "b94c27", "count": 3},
-          {"kind": "goblin", "name": "Flue Thieves", "creature": "Flue Thief", "livery": "88412e", "count": 3}
+          {"kind": "slime", "name": "Cinder Oozes", "creature": "Cinder Ooze", "livery": "b94c27", "count": 3, "grounds": ["clinker_pack0", "clinker_pack2"]},
+          {"kind": "goblin", "name": "Flue Thieves", "creature": "Flue Thief", "livery": "88412e", "count": 3, "grounds": ["clinker_pack1", "clinker_pack3"]}
         ],
         "goal": 6,
         "xp": 50,
@@ -2133,12 +2133,12 @@
       "hunt": {
         "host": "rime_watch",
         "title": "Silence on the ridge",
-        "story": "The bell crews are stranded above the snow line. Patrol both ridges until the way down stays clear.",
+        "story": "Bell crews are stranded above the snow line. Hunt a bat and an ooze on each ridge, plus two more bats and one more ooze anywhere on the pass.",
         "finish": "Three bells, three crews home. The little one came down the pass in a shepherd’s coat.",
         "objective": "Hunt in Cloudbreak",
         "targets": [
-          {"kind": "bat", "name": "Rime Bats", "creature": "Rime Bat", "livery": "7493bd", "count": 4},
-          {"kind": "slime", "name": "Ice Floe Oozes", "creature": "Ice Floe Ooze", "livery": "60a8b8", "count": 3}
+          {"kind": "bat", "name": "Rime Bats", "creature": "Rime Bat", "livery": "7493bd", "count": 4, "grounds": ["rime_pack0", "rime_pack2"]},
+          {"kind": "slime", "name": "Ice Floe Oozes", "creature": "Ice Floe Ooze", "livery": "60a8b8", "count": 3, "grounds": ["rime_pack1", "rime_pack3"]}
         ],
         "goal": 7,
         "xp": 66,

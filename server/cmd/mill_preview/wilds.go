@@ -19,6 +19,7 @@ type wildStep struct {
 type wildHuntTarget struct {
 	Kind, Name, Creature, Livery string
 	Count                        int
+	Grounds                      []string
 }
 
 type wildHunt struct {
@@ -135,6 +136,14 @@ func (f *fieldSession) checkWild() error {
 		for _, target := range h.Targets {
 			if _, err := strconv.ParseUint(target.Livery, 16, 24); err != nil || len(target.Livery) != 6 || target.Creature == "" || !kinds[target.Kind] || target.Count <= 0 || target.Name == "" {
 				return fmt.Errorf("invalid hunt target %s in %s", target.Kind, r.ID)
+			}
+			if len(target.Grounds) < 2 || len(target.Grounds) > target.Count {
+				return fmt.Errorf("invalid ground quota for %s in %s", target.Kind, r.ID)
+			}
+			for i, id := range target.Grounds {
+				if !slices.Contains(h.Patrols, id) || slices.Contains(target.Grounds[:i], id) || f.foe(id).Kind != target.Kind {
+					return fmt.Errorf("invalid hunt ground %s for %s in %s", id, target.Kind, r.ID)
+				}
 			}
 			for _, id := range h.Patrols {
 				e := f.foe(id)
@@ -818,6 +827,27 @@ func (f *fieldSession) huntObjective(h wildHunt) string {
 	return strings.Join(parts, " · ")
 }
 
+func (f *fieldSession) needsPatrol(h wildHunt, target wildHuntTarget, id string, count int) bool {
+	if count >= target.Count {
+		return false
+	}
+	if slices.Contains(target.Grounds, id) && f.Marks["sweep:"+id] == 0 {
+		return true
+	}
+	extra := 0
+	for _, patrol := range h.Patrols {
+		if f.wild.coats[patrol].Kind != target.Kind {
+			continue
+		}
+		kills := f.Marks["sweep:"+patrol]
+		if kills > 0 && slices.Contains(target.Grounds, patrol) {
+			kills--
+		}
+		extra += kills
+	}
+	return extra < target.Count-len(target.Grounds)
+}
+
 func (f *fieldSession) huntQuota(r wildRegion, e *foeState) (int, int) {
 	h := r.Hunt
 	if f.huntStatus(h) != "active" || !slices.Contains(h.Patrols, e.ID) || !f.inHuntDistrict(r, e.point) {
@@ -825,7 +855,11 @@ func (f *fieldSession) huntQuota(r wildRegion, e *foeState) (int, int) {
 	}
 	for i, t := range h.Targets {
 		if t.Kind == e.Kind {
-			return f.huntCounts(h)[i], t.Count
+			count := f.huntCounts(h)[i]
+			if f.needsPatrol(h, t, e.ID, count) {
+				return count, t.Count
+			}
+			return 0, 0
 		}
 	}
 	return 0, 0
@@ -839,6 +873,7 @@ func (f *fieldSession) wildHuntKill(e *foeState) string {
 		}
 		h := r.Hunt
 		key := "hunt:" + h.Host
+		f.Marks["sweep:"+e.ID]++
 		f.Marks[key+":"+e.Kind]++
 		f.questItem(key, 1)
 		if f.HideObjective {
@@ -864,7 +899,7 @@ func (f *fieldSession) huntingGround(h wildHunt, counts []int) (fieldSite, strin
 		}
 		if counts != nil {
 			j := slices.IndexFunc(h.Targets, func(t wildHuntTarget) bool { return t.Kind == e.Kind })
-			if j < 0 || counts[j] >= h.Targets[j].Count {
+			if j < 0 || !f.needsPatrol(h, h.Targets[j], e.ID, counts[j]) {
 				continue
 			}
 		}

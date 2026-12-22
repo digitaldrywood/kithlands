@@ -56,7 +56,9 @@ const watchSupper =
       : "";
 const patrol = process.argv.includes("--patrol");
 const risk = process.argv.includes("--risk");
-const sprigs = process.argv.includes("--sprigs");
+const gatheringCheck = ["sprigs", "banks"].find((id) =>
+  process.argv.includes("--" + id),
+);
 const nettle = process.argv.includes("--nettle");
 const earlyPatrol = process.argv.includes("--early-patrol");
 const localStop = process.argv.includes("--local-stop")
@@ -133,9 +135,9 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       ? "1"
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
-    KITHLANDS_COUNCIL_EARLY: sprigs
-      ? "sprigs"
-      : risk
+    KITHLANDS_COUNCIL_EARLY:
+      gatheringCheck ??
+      (risk
         ? "risk"
         : nettle
           ? "nettle"
@@ -143,7 +145,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
             ? patrol
               ? "patrol"
               : "opening"
-            : "",
+            : ""),
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_VETERAN: veteran ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
@@ -1813,7 +1815,23 @@ async function run() {
     );
     return;
   }
-  if (sprigs) {
+  if (gatheringCheck === "banks") {
+    const state = await frame((f) => f.pinned === "brine_watch");
+    const hunt = state.quests.find((q) => q.id === state.pinned);
+    assert.equal(hunt.steps_done, 2);
+    assert.equal(hunt.ready, false);
+    assert.equal(hunt.action, "use:brine_pack2_ground");
+    assert(!state.path?.length);
+    await shot("east-bank");
+    const host = await open();
+    assert.equal(host.errand.status, "active");
+    assert.equal(host.question, "Brine Wolves 1/2 · Tide Bats 1/2");
+    await shot("banks");
+    assert.deepEqual(errors, []);
+    console.log("PASS west bank cleared and east bank outstanding");
+    return;
+  }
+  if (gatheringCheck === "sprigs") {
     const first = await frame((f) => f.quests?.some((q) => q.id === "nettle"));
     const order = first.quests.find((q) => q.id === "nettle");
     assert.deepEqual(order.manual_sites, ["moss", "moss_east"]);

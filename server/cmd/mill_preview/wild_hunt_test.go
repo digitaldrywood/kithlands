@@ -193,7 +193,7 @@ func TestWildDistrictHunts(t *testing.T) {
 				t.Fatal("foreign kill")
 			}
 			for n := 0; n < h.Goal; n++ {
-				id := h.Patrols[n%2]
+				id := h.Patrols[n%4]
 				for j := range f.Foes {
 					if f.Foes[j].ID == id {
 						e = &f.Foes[j]
@@ -343,6 +343,49 @@ func TestWildSharedPatrolNotice(t *testing.T) {
 	}
 }
 
+func TestWildHuntBothBanks(t *testing.T) {
+	for _, region := range fresh(t).wild.Regions {
+		t.Run(region.ID, func(t *testing.T) {
+			for _, start := range []int{0, 2} {
+				f := fresh(t)
+				h := region.Hunt
+				host := f.place(h.Host)
+				f.warp(host.point)
+				if !f.wildHostReply(h.Host, "accept") {
+					t.Fatal("could not start hunt")
+				}
+				for range h.Goal {
+					for _, id := range h.Patrols[start : start+2] {
+						f.wildHuntKill(f.foe(id))
+					}
+				}
+				f = reloadOrders(t, f)
+				row := f.huntNotice(region)
+				if row.Ready || row.StepsDone != h.Goal-2 || f.wildHostReply(h.Host, "complete") {
+					t.Fatal("one bank paid for both", row)
+				}
+				for _, id := range h.Patrols[start : start+2] {
+					if f.focusCredit(f.foe(id)) != nil || f.wildHuntKill(f.foe(id)) != "" {
+						t.Fatal("duplicate patrol after reload", id)
+					}
+				}
+				for _, id := range h.Patrols[2-start : 4-start] {
+					e := f.foe(id)
+					f.warp(e.point)
+					if f.huntNotice(region).Action != "use:"+id+"_ground" || f.focusCredit(e) == nil {
+						t.Fatal("missing patrol guidance", id)
+					}
+					f.wildHuntKill(e)
+				}
+				f.warp(host.point)
+				if !f.huntNotice(region).Ready || !f.wildHostReply(h.Host, "complete") || f.wildHostReply(h.Host, "complete") {
+					t.Fatal("expected one reward")
+				}
+			}
+		})
+	}
+}
+
 func TestWildHuntSpecies(t *testing.T) {
 	for _, r := range fresh(t).wild.Regions {
 		t.Run(r.ID, func(t *testing.T) {
@@ -354,8 +397,8 @@ func TestWildHuntSpecies(t *testing.T) {
 			f.reply("reply:accept:" + host.ID)
 			key := "hunt:" + h.Host
 			first, second := h.Targets[0], h.Targets[1]
-			target := f.foe(h.Patrols[0])
 			for n := range h.Goal {
+				target := f.foe(first.Grounds[n%len(first.Grounds)])
 				got := f.focusCredit(target)
 				if n < first.Count {
 					if got == nil || *got != (focusQuest{h.Title, n, first.Count}) {

@@ -27,7 +27,7 @@ func TestWildLead(t *testing.T) {
 				}
 				if id == h.Host {
 					for n := range h.Goal {
-						f.wildHuntKill(f.foe(h.Patrols[n%2]))
+						f.wildHuntKill(f.foe(h.Patrols[n%4]))
 					}
 				} else {
 					for _, step := range r.Steps[1 : len(r.Steps)-1] {

@@ -1263,8 +1263,8 @@ func TestWildHuntingGrounds(t *testing.T) {
 			check(ground.ID)
 			e.point = host.point
 			check(ground.ID)
-			for range first.Count {
-				f.wildHuntKill(f.foe(h.Patrols[0]))
+			for n := range first.Count {
+				f.wildHuntKill(f.foe(first.Grounds[n%len(first.Grounds)]))
 			}
 			e.HP, e.Respawn = 0, 8.2
 			check(h.Patrols[3] + "_ground")
@@ -1290,6 +1290,15 @@ func TestWildHuntingGrounds(t *testing.T) {
 func TestWildHuntingGroundValidation(t *testing.T) {
 	f := fresh(t)
 	r := f.wild.Regions[0]
+	target := &r.Hunt.Targets[0]
+	original := target.Grounds
+	for _, bad := range [][]string{nil, {original[0], original[0]}, {original[0], r.Hunt.Patrols[1]}, {original[0], "missing"}} {
+		target.Grounds = bad
+		if err := f.checkWild(); err == nil || !strings.Contains(err.Error(), "ground") {
+			t.Fatal("accepted invalid hunt grounds", bad, err)
+		}
+	}
+	target.Grounds = original
 	e := f.foe(r.Hunt.Patrols[0])
 	e.Level++
 	if err := f.checkWild(); err == nil || !strings.Contains(err.Error(), "invalid patrol") {

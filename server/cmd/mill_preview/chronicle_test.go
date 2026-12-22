@@ -1033,6 +1033,16 @@ func TestCouncilFixture(t *testing.T) {
 			t.Fatal("missing supper offer")
 		}
 		f.questItem("craft:broth", 1)
+	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "banks" {
+		f.warp(f.place("brine_watch").point)
+		if !f.wildHostReply("brine_watch", "accept") {
+			t.Fatal("missing patrol")
+		}
+		for range 2 {
+			f.wildHuntKill(f.foe("brine_pack0"))
+			f.wildHuntKill(f.foe("brine_pack1"))
+		}
+		f.journalAction("pin:brine_watch")
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "risk" {
 		f.openSchool()
 		f.warp(f.place("hermit").point.add(point{-.8, .6}))
