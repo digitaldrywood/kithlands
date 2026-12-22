@@ -253,10 +253,11 @@ func TestEveryJournalLevel(t *testing.T) {
 		checkReach(view.Quests)
 		leader := f.Lineup[0]
 		for _, d := range f.storyDefs {
-			before := len(view.Quests)
-			f.detourFrame(d, &view)
-			f.fellowEntry(d, &view)
-			checkReach(view.Quests[before:])
+			var local fieldFrame
+			f.detourFrame(d, &local)
+			f.fellowEntry(d, &local)
+			checkReach(local.Quests)
+			view.Quests = append(view.Quests, local.Quests...)
 			f.Lineup[0] = d.ID
 			f.Marks["completed_origin:"+d.ID] = 1
 			for branch := range 2 {
