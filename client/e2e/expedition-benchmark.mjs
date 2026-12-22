@@ -968,6 +968,7 @@ async function capture(dir) {
                     : guardianStride
                       ? 40
                       : 0) +
+                  (guardianLunge && !localLunge && !standingLunge ? 14 : 0) +
                   (pivot ? 14 : 0) +
                   (lensPass ? lensViews.length : 0) +
                   (schoolShadows ? 2 : 0) +

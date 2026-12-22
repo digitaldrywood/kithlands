@@ -1833,7 +1833,8 @@ func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool
 	else:
 		actor.motion = 0.
 		actor.gesture("hit")
-	for tick in range(0 if turning or lunging else -300, 100):
+	var frames := 170 if actor.kind == "tollkeeper" and turning and lunging else 100
+	for tick in range(0 if turning or lunging else -300, frames):
 		if pursuit:
 			var dt := 1. / 120.
 			var angle: float = actor.LUNGE_TURN_RATE[actor.kind] * dt if tick < 40 else 0.
