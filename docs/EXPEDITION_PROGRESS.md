@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Nine mounted landings and a clear market
+
+The [nine landing comparisons](proofs/expedition-bridge-Tpfrza93/landings.webp) show Alden, Fenn, Sol, Brin, Kest, Rook, Mira, Vara and Oren from top to bottom. Read each row as uphill before and after, then downhill before and after. The [bay horse sequence](proofs/expedition-bridge-Tpfrza93/horse.webp) pairs old and new frames 06–08 in side, rear and play views. Builds 01ba5b19 and b0c9f149 produced 78 matching browser samples per rider each, plus 78 on foot per hero in the earlier build. The largest measured saddle offset changed from 0.163 to 0.158 mm. Maximum movement between successive samples of a planted hoof changed from 0.188 to 0.183 mm. Some mounts had slightly more movement. Mira’s stag still has a stiff rear-leg landing and Vara’s tail partly blocks her back from behind. Native comparison remains open.
+
+On 429996bd the phone party test switched leaders and fired three signatures. The [one-HP escape](proofs/expedition-bridge-Tpfrza93/escape.webp) used `node client/e2e/expedition-party-battle.mjs 23238 --chain --last-chance --phone`. The larger tutorial obscured a market resident. On 1ccd5312, `node client/e2e/expedition-headwear.mjs 23239 --touch --phone-classes` verified the [updated phone layout](proofs/expedition-bridge-Tpfrza93/phone.webp), boss profile access, first arrival, save and reload in Chrome at 390×844. Physical tablet review remains open.
+
+The 153 MiB local Apple silicon app at 0622dad4 passed `codesign --verify --deep --strict`, comparison of 206 JSON files and all 38 headless founder and class pairs on port directory 23237. Each pair reached home, exercised the first quest and reloaded a private save. The browser preview on port 22114 includes later touch changes.
+
 ## December 22 · Clearance at the hall windows
 
 On 8b49279f, `node client/e2e/expedition-turn.mjs 23234 --gait --wall-stop --roster` passed nine approaches, landings and departures after the three-camera review exposed intersections. Compare [Brin](proofs/expedition-landing-aoQP8Y2L/brin.webp) and [Vara](proofs/expedition-landing-aoQP8Y2L/vara.webp) before and after. Outside combat, party members put weapons away beside solid walls. The raised hall blocks now leave about 43 cm between their front edges and the nearest legal player center. Headless outfit checks passed all 38 combinations. [The rested XP hint](proofs/expedition-landing-aoQP8Y2L/rest.webp) now fits after saving and the phone run restored Rowan. Port 22114 served the matching release pack. The separate saved game on 19728 stayed on 340cef72.
