@@ -4,9 +4,24 @@ const GOLD := Color("f3ce87")
 const DEEP := Color("101821")
 
 
-static func heading(title: Label) -> void:
+static var _small_print: FontFile
+static var _small_heading: FontFile
+
+
+static func small_print() -> FontFile:
+	if not _small_print:
+		_small_print = ThemeDB.fallback_font.duplicate()
+		_small_print.oversampling = 1.5
+	return _small_print
+
+
+static func heading(title: Label, scaled := false) -> void:
 	var display := FontVariation.new()
-	display.base_font = preload("res://type/Cinzel.ttf")
+	var face := preload("res://type/Cinzel.ttf")
+	if scaled and not _small_heading:
+		_small_heading = face.duplicate()
+		_small_heading.oversampling = 1.5
+	display.base_font = _small_heading if scaled else face
 	display.variation_opentype = {
 		TextServerManager.get_primary_interface().name_to_tag("wght"): 650
 	}

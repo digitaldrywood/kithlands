@@ -94,6 +94,18 @@ func _check_card() -> void:
 
 
 func _test() -> void:
+	var folio := preload("res://folio.gd")
+	var body := folio.small_print()
+	assert(body == folio.small_print() and body != ThemeDB.fallback_font)
+	assert(body.oversampling == 1.5 and body.get_string_size("Rest").x > 0.)
+	var title := Label.new()
+	for scaled in [true, false, true]:
+		folio.heading(title, scaled)
+		var display := title.get_theme_font("font") as FontVariation
+		assert(display.base_font != body)
+		assert((display.base_font == preload("res://type/Cinzel.ttf")) != scaled)
+		assert(display.get_string_size("Your adventures").x > 0.)
+	title.free()
 	await _check_card()
 	var link := Probe.new()
 	root.add_child(link)

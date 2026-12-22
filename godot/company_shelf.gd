@@ -248,7 +248,7 @@ func _preview_card(index: int) -> void:
 	var width := preview.size.x
 	var inset := 20.
 	var text_width := width - (40. if tall else 316.)
-	var start := height - 205. if tall else (2. if height < 100. else 14.)
+	var start := height - 234. if tall else (2. if height < 100. else 14.)
 	if not memory and height > 155.:
 		start += 24.
 	if width < 600. and not tall:
@@ -269,7 +269,7 @@ func _preview_card(index: int) -> void:
 	recap.text = memory
 	next_step.text = "Next   ·   " + objective if objective else ""
 	next_step.visible = not objective.is_empty()
-	var pt := 14 if compact else 17
+	var pt := 14 if compact else (19 if tall else 17)
 	for label in [place, chapter, recap, next_step]:
 		label.add_theme_font_size_override("font_size", pt)
 		label.size = Vector2(text_width, 0.)
@@ -278,7 +278,7 @@ func _preview_card(index: int) -> void:
 	chapter.add_theme_font_size_override("font_size", 23)
 	chapter.position = Vector2(inset, start + 27.)
 	recap.position = Vector2(inset, start + (21. if compact else 66.))
-	recap.max_lines_visible = 1 if compact and next_step.visible else (2 if compact else 3)
+	recap.max_lines_visible = 4 if tall else (1 if compact and next_step.visible else (2 if compact else 3))
 	next_step.position = Vector2(inset, height - (25. if compact else 37.))
 	recap.size.y = (next_step.position.y if next_step.visible else height) - recap.position.y - 2.
 	preview.show()
@@ -300,16 +300,19 @@ func _layout() -> void:
 		label.position.x = 20
 		label.size.x = page.size.x - 40
 	var count := 4 if columns == 3 else 2
-	var y := page.size.y - (74 if columns == 3 else 130)
-	note.position.y = y - 36
-	note.add_theme_font_size_override("font_size", 14 if columns == 1 else 16)
-	saved.add_theme_font_size_override("font_size", 14 if columns == 1 else 16)
+	var y := page.size.y - (74 if columns == 3 else 154)
+	note.position.y = y - (48 if columns == 1 else 36)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if columns == 1 else TextServer.AUTOWRAP_OFF
+	note.size.y = 46 if columns == 1 else 26
+	note.add_theme_font_size_override("font_size", 16)
+	saved.add_theme_font_size_override("font_size", 17 if columns == 1 else 16)
 	var w := minf(190, (page.size.x - 40) / count - 10)
 	var x := (page.size.x - count * (w + 10) + 10) * .5
 	var controls := [back, fresh, duplicate_save, tune]
 	for i in controls.size():
-		controls[i].position = Vector2(x + (i % count) * (w + 10), y + floori(float(i) / count) * 56)
-		controls[i].size = Vector2(w, 46)
+		controls[i].position = Vector2(x + (i % count) * (w + 10), y + floori(float(i) / count) * 70)
+		controls[i].size = Vector2(w, 60 if columns == 1 else 46)
+		controls[i].add_theme_font_size_override("font_size", 19 if columns == 1 else 16)
 
 	if cards and not loading:
 		_draw_cards()
@@ -320,8 +323,15 @@ func _layout() -> void:
 	settings.layout()
 	for text in page.get_children() + preview.get_children():
 		if text is Label or text is Button:
-			text.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
-			text.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+			if text is Card:
+				continue
+			if text is Label and text.get_theme_font("font") is FontVariation:
+				Folio.heading(text, columns == 1)
+				continue
+			if columns == 1:
+				text.add_theme_font_override("font", Folio.small_print())
+			else:
+				text.remove_theme_font_override("font")
 
 
 func _process(_dt: float) -> void:
@@ -618,7 +628,8 @@ func _rest_note() -> String:
 		hint = "Time away builds bonus XP for kills"
 	if bank >= limit:
 		hint = "Full reserve · Earn double XP on kills"
-	return "%s   ·   %d/%d rested XP   ·   %s" % [hero.name, bank, limit, hint]
+	var progress := "%s   ·   %d/%d rested XP" % [hero.name, bank, limit]
+	return progress + ("\n" if page.size.x < 600. else "   ·   ") + hint
 
 
 func _inspect(index: int) -> void:

@@ -49,6 +49,7 @@ func _ready() -> void:
 	for node in [title, text, help, skip, gear, orders, handoff, join_review, bond_review] + candidates:
 		add_child(node)
 		node.add_theme_font_size_override("font_size", 16)
+		node.add_theme_font_override("font", preload("res://folio.gd").small_print())
 		node.add_theme_color_override(
 			"font_color", Color("f5d69b") if node != text else Color("f1f1e1")
 		)
