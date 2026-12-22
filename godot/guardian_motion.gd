@@ -15,6 +15,7 @@ var _lag := 0.
 var _offset := Vector3.ZERO
 var _heading := Vector3.BACK
 var _arc := 0.
+var _turn_rate := 0.
 var _stopped := 2. * SETTLE_STEP
 var _landing := Vector2.ZERO
 var _weight := Vector2.ZERO
@@ -35,6 +36,7 @@ func reset() -> void:
 	_speed = 0.
 	_heading = Vector3.BACK
 	_arc = 0.
+	_turn_rate = 0.
 	_stopped = 2. * SETTLE_STEP
 	_landing = Vector2.ZERO
 	_weight = Vector2.ZERO
@@ -47,6 +49,15 @@ func travel(actor, movement: Vector3, turn: float, dt: float) -> void:
 	var angle := 1.05 if croc else .78
 	var limit: float = dt * actor.LUNGE_TURN_RATE[actor.kind]
 	var rotation := clampf(turn, -limit, limit)
+	var rate := absf(rotation) / maxf(.0001, dt)
+	var easing := rate < 1.2 and rate < .72 * _turn_rate
+	_turn_rate = lerpf(_turn_rate, rate, 1. - exp(-dt * 14.))
+	var stationary := movement.is_zero_approx()
+	var pivoting := stationary and rate >= .01 and not easing
+	if pivoting:
+		angle *= clampf(rate / 1.05, .14, 1.)
+	elif stationary:
+		rotation = 0.
 	var straight := movement.length() * STANCE / length
 	var cycles := Vector2(straight, rotation / angle).length()
 	if cycles > .000001:
@@ -54,17 +65,16 @@ func travel(actor, movement: Vector3, turn: float, dt: float) -> void:
 		_heading = _heading.lerp(movement * (STANCE / (cycles * length)), response)
 		_arc = lerpf(_arc, rotation / cycles, response)
 	_time = fposmod(_time + cycles, 1.)
-	var pivot := smoothstep(.1, 1.8, absf(rotation) / maxf(.001, dt))
+	var pivot := smoothstep(.1, 1.8, rate)
 	_speed = lerpf(_speed, maxf(actor.motion, pivot), 1. - exp(-dt * 13.))
-	if not croc:
-		_settle_tripods(dt, cycles > .000001)
+	_settle_feet(dt, cycles > .000001, 1. if pivoting else _speed)
 
 
-func _settle_tripods(dt: float, moving: bool) -> void:
+func _settle_feet(dt: float, moving: bool, weight: float) -> void:
 	_stopped = 0. if moving else minf(2. * SETTLE_STEP, _stopped + dt)
 	for i in 2:
 		if moving:
-			_weight[i] = move_toward(_weight[i], _speed, 9. * dt)
+			_weight[i] = move_toward(_weight[i], weight, 9. * dt)
 			_lift[i] = move_toward(_lift[i], 0., 1.4 * dt)
 			_landing[i] = _weight[i]
 		else:
@@ -148,12 +158,12 @@ func _pinch(actor) -> void:
 func _plant(actor, part: Node3D, rest: Vector3, offset: float, stride: float, croc: bool) -> void:
 	var t := fposmod(_time + offset, 1.)
 	var swing := clampf((t - STANCE) / (1. - STANCE), 0., 1.)
-	var tripod := 0 if offset == 0. else 1
-	var weight := _speed if croc else _weight[tripod]
-	var settle_lift := 0. if croc else _lift[tripod] * (1. - sin(PI * swing))
+	var group := 0 if offset == 0. else 1
+	var weight := _weight[group]
+	var settle_lift := _lift[group] * (1. - sin(PI * swing))
 	var step := (.5 + (smoothstep(0., 1., swing) - t) / STANCE) * stride * weight
 	var lift := sin(swing * PI) ** 2 * .125 * weight + settle_lift
-	var turning := smoothstep(.02, .82, absf(_arc)) * _speed if croc else 0.
+	var turning := smoothstep(.02, .82, absf(_arc)) * weight if croc else 0.
 	if turning > 0.:
 		rest = rest.lerp(Vector3(.323 * signf(rest.x), -.414, rest.z), turning)
 	var contact := rest + part.position

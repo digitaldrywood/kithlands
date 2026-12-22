@@ -19,6 +19,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for dt in [1. / 30., 1. / 60., .007, 1. / 240.]:
+		_lockjaw_turn(dt)
+	for hz in [30, 60, 120]:
+		for direction in [-1., 0., 1.]:
+			_lockjaw_braking(hz, direction)
+	if "--braking" in OS.get_cmdline_user_args():
+		quit(1 if failures else 0)
+		return
 	for kind in ["lockjaw", "tollkeeper"]:
 		var actor := KIT.new()
 		root.add_child(actor)
@@ -116,6 +124,102 @@ func _bite_gap(jaw: Node3D) -> float:
 	var lower := upper + Vector3(-.029, -.104, .033)
 	var tip := lower + Vector3.UP * .074 - Vector3(0., .413, .657)
 	return upper.y - .515 - .068 - (jaw.transform * tip).y
+
+
+func _lockjaw_turn(dt: float) -> void:
+	var actor := KIT.new()
+	root.add_child(actor)
+	actor.spawn({"kind": "lockjaw", "id": "visitor", "x": 0., "z": 0.}, true)
+	actor.set_process(false)
+	actor.rotation.y = -.67
+	actor.phase = 0.
+	actor._process(STEP)
+	actor.facing_target = true
+	actor.aim = actor.position + actor.basis * Vector3(2., 0., -.7)
+	var gait = actor._creature._guardian
+	var recovered := 0.
+	var begun := INF
+	var residual := 0.
+	for tick in ceili(.95 / dt):
+		var before := actor.rotation.y
+		actor._process(dt)
+		if tick * dt > .4 and gait._stopped > 0.:
+			begun = minf(begun, tick * dt)
+			recovered = maxf(recovered, gait._lift.length())
+			residual += absf(angle_difference(before, actor.rotation.y))
+	print("Lockjaw soft stop dt ", dt, " began ", begun, " lift ", recovered, " residual yaw ", residual)
+	if begun > .53 or recovered < .045 or residual <= 0. or residual > .1 or gait._weight.length() > .001:
+		_fail("Lockjaw dragged through the end of the patrol turn")
+	for rate in [-.35, .12]:
+		var peak := 0.
+		for tick in ceili(3. / dt):
+			actor.rotate_y(rate * dt)
+			actor._creature.advance(actor, Vector3.ZERO, dt, 0., 0., false, rate * dt)
+			var leg: Node3D = gait._joints.ForeR
+			var toe := leg.to_global(Vector3(.323, -.414, .094))
+			peak = maxf(peak, toe.y)
+			if tick * dt > .3 and gait._stopped > 0.:
+				_fail("Steady slow pivot stopped")
+				break
+		print("Lockjaw steady pivot ", rate, " peak toe ", peak)
+		if peak < .055:
+			_fail("Lockjaw turned with a planted foot")
+	actor.free()
+
+
+func _lockjaw_braking(hz: int, direction: float) -> void:
+	var actor := KIT.new()
+	root.add_child(actor)
+	actor.spawn({"kind": "sun_lockjaw", "model": "lockjaw", "id": "sun_lockjaw", "x": 0., "z": 0.}, true)
+	actor.set_process(false)
+	actor.rotation = Vector3.ZERO
+	var gait = actor._creature._guardian
+	var dt := 1. / hz
+	var turn := direction * 1.05 * dt
+	var travel := Vector3.BACK * (.588 / .57) * dt if direction == 0. else Vector3.ZERO
+	var worst := 0.
+	var support := 4
+	var lowest_peak := INF
+	for phase in [.02, .17, .31, .48, .55, .78]:
+		gait.reset()
+		gait._time = phase
+		actor.motion = 1. if direction == 0. else 0.
+		for tick in hz:
+			actor.phase += dt
+			actor.rotate_y(turn)
+			actor._creature.advance(actor, travel, dt, 0., 0., false, turn)
+		var previous := {}
+		var drift := {}
+		var peaks := {}
+		for tick in range(hz + 1):
+			if tick:
+				actor.phase += dt
+				actor.motion = exp(-11. * dt * tick) if direction == 0. else 0.
+				actor._creature.advance(actor, Vector3.ZERO, dt, 0., 0.)
+			var grounded := 0
+			for key in ["ForeL", "ForeR", "HindL", "HindR"]:
+				var leg: Node3D = gait._joints[key]
+				var side := -1. if key.ends_with("L") else 1.
+				var z := .094 if key.begins_with("Fore") else -.094
+				var heel := leg.to_global(Vector3(.323 * side, -.35, z))
+				var depth: float = gait._depth(Vector3(.401 * side, -.415, z), leg.global_basis.orthonormalized().inverse() * Vector3.DOWN)
+				var gap := leg.global_position.y - leg.global_basis.x.length() * depth
+				peaks[key] = maxf(peaks.get(key, 0.), gap)
+				if gap <= .009:
+					grounded += 1
+					var at := Vector2(heel.x, heel.z)
+					if previous.has(key):
+						drift[key] = drift.get(key, 0.) + at.distance_to(previous[key])
+						worst = maxf(worst, drift[key])
+					previous[key] = at
+				else:
+					previous.erase(key)
+			support = mini(support, grounded)
+		lowest_peak = minf(lowest_peak, peaks.values().min())
+	print("Lockjaw braking ", hz, " Hz turn ", direction, " heel drift ", worst, " minimum step ", lowest_peak, " support ", support)
+	if worst > .05 or lowest_peak < .04 or support < 2:
+		_fail("Lockjaw dragged its heels or lost its support pair")
+	actor.free()
 
 
 func _bite(hz: int, side: float) -> void:
