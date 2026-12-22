@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Keeping helmets below the leader crown
+
+The original portrait camera put part of a helmet outside the safe area in 27 of 38 legendary fittings. In 673c02d3 it adjusts for the silhouette of the equipped helmet. Godot’s headless field_head_test.gd passed all 38 fittings. [Compare Alden in a laurel, the first helmet crop and the revised frame](proofs/expedition-camp-TIrXrIQF/frame.webp). I checked both the --laurel and --helmet routes with node client/e2e/expedition-party.mjs on ports 23288 and 23291. These are enlarged crops of the 52-pixel party portrait. Only Alden received the rendered comparison.
+
 ## December 22 · Helmets in party portraits
 
 In 032d1b9b the party portrait uses the helmet mesh, fit and material from the equipped model. Removing it restores the cosmetic headwear selection. Headless field_head_test.gd verified these switches on 38 race and class fittings. The camera check now projects the deformed vertices of skinned meshes, including Fenn’s moving tail. The maximum half-span was 0.476 of the frame. I ran node client/e2e/expedition-party.mjs 23288 --laurel and repeated it with --helmet. [Compare the portraits above the matching field models](proofs/expedition-camp-TIrXrIQF/helmet.webp). Both show the helmet replacing the laurel. The crown marker overlaps the upper rim of the portrait. The two views used isolated copies of the same three-person party.
