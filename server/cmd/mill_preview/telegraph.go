@@ -145,5 +145,8 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 			m.ImpactTotal = m.ImpactDamage + total - next.total
 			m.ChainLethal = !m.ImpactLethal && m.ImpactTotal >= f.Progress.HP[j]
 		}
+		if j == f.Leader && (!m.ImpactGuarded || m.ImpactLethal || m.ChainLethal) {
+			m.DodgeExit = f.dodgeExit(m.Impact)
+		}
 	}
 }

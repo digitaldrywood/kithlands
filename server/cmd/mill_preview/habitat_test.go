@@ -506,6 +506,10 @@ func TestHabitatPulseHandoff(t *testing.T) {
 		if f.Visiting != "rook" || f.Progress.Size != 3 || !liveBlast(e) {
 			t.Fatal(id, f.Visiting, f.Progress.Size, e.Cast)
 		}
+		exit := f.frame(false).Party[tank].DodgeExit
+		if exit == nil || exit.dist(point{e.AOEX, e.AOEZ}) <= e.Radius || exit.dist(e.point) <= d.Habitat.Pulse.Radius {
+			t.Fatal("unsafe manual exit before newt pulse", id, exit)
+		}
 		f.handoff(healer)
 		if got := f.frame(false).Enemies[index].PulseRadius; got != d.Habitat.Pulse.Radius {
 			t.Fatalf("%s party pulse preview %.2f, want %.2f", id, got, d.Habitat.Pulse.Radius)

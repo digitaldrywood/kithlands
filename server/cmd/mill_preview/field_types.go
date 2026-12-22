@@ -224,6 +224,7 @@ type fieldMember struct {
 	restedView
 	Reinforcement  string     `json:"reinforcement,omitempty"`
 	StarterWeapon  string     `json:"starter_weapon,omitempty"`
+	DodgeExit      *point     `json:"dodge_exit,omitempty"`
 	Impact         float64    `json:"impact,omitempty"`
 	ImpactDamage   int        `json:"impact_damage,omitempty"`
 	ImpactTotal    int        `json:"impact_total,omitempty"`

@@ -408,7 +408,12 @@ static func approach_hint(info: Dictionary, skills: Array, message: String, touc
 
 static func incoming_cast(hud) -> Dictionary:
 	var other: Dictionary = hud.info.get("incoming", {})
-	return other if other.get("remaining", 0.) > hud.age else {}
+	if other.get("remaining", 0.) > hud.age:
+		return other
+	var secondary: Dictionary = hud.info.get("secondary_cast", {})
+	if secondary.get("exposed_slots", 0) and hud.foe.get("remaining", 0.) <= hud.age and secondary.get("remaining", 0.) > hud.age:
+		return secondary
+	return {}
 
 
 static func selectable_cast(hud) -> Dictionary:

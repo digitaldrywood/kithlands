@@ -2,6 +2,45 @@ package main
 
 import "testing"
 
+func TestDodgeExit(t *testing.T) {
+	f := mixedParty(t)
+	e := positionParty(f, point{X: 2})
+	f.markCast(e, "Sweep", 1, 2, f.anchor())
+	at := f.anchor()
+	preview := f.frame(false)
+	exit := preview.Party[f.Leader].DodgeExit
+	if exit == nil || exit.X >= -2 || exit.dist(at) > f.moveSpeed(f.Leader) || f.anchor() != at || len(f.path) != 0 {
+		t.Fatal("expected a reachable exit away from the caster without moving", exit)
+	}
+	for i, m := range preview.Party {
+		if i != f.Leader && m.DodgeExit != nil {
+			t.Fatal("showed an exit for an uncontrolled companion")
+		}
+	}
+	f.mesh = makeMesh([]fieldRect{{W: 48, D: 48}}, []fieldRect{{point: point{X: -1}, W: .4, D: 4}})
+	if hint := f.dodgeExit(1); hint == nil || !f.mesh.clear(at, *hint) || hint.dist(at) <= 2 {
+		t.Fatal("failed to route around a wall", hint)
+	}
+	f.mesh = makeMesh([]fieldRect{{W: 48, D: 48}}, nil)
+	second := *e
+	second.ID = "second"
+	f.markCast(&second, "Burst", 1.3, 1, point{X: -1.8})
+	f.Foes = append(f.Foes, second)
+	hint := f.frame(false).Party[f.Leader].DodgeExit
+	if hint == nil || guideClearance(at, *hint, point{X: -1.8}) <= 1 || f.blastAt(*hint) != nil {
+		t.Fatal("directed leader through the second strike", hint)
+	}
+	f.Foes[0].Remaining = .1
+	if f.frame(false).Party[f.Leader].DodgeExit != nil {
+		t.Fatal("recommended an unreachable exit")
+	}
+	f.Foes[0].Remaining = 1
+	f.mesh = makeMesh([]fieldRect{{W: 2, D: 2}}, nil)
+	if f.dodgeExit(1) != nil {
+		t.Fatal("suggested walking outside the arena")
+	}
+}
+
 func TestImpactWarnings(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

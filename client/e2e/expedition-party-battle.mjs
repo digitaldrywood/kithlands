@@ -622,6 +622,7 @@ try {
     if (chain) {
       const hero = f.party[0];
       if (lastChance) {
+        entry.dodgeExit = f.party[f.leader].dodge_exit;
         entry.fatalHit = striker.impact_lethal;
         entry.rookPosition = [striker.x, striker.z];
         entry.blot = f.enemies.find((e) => e.id === "lock_scribe")?.remaining;
@@ -1017,6 +1018,9 @@ try {
     else await page.keyboard.press("F2");
     const takeover = await waitFor((f) => f.leader === 1);
     assert(takeover.fatalHit);
+    assert(takeover.dodgeExit);
+    await page.waitForTimeout(120);
+    await shot("way-out");
     const stick = portrait ? await browser.newCDPSession(page) : null;
     try {
       if (stick) {

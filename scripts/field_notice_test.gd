@@ -150,6 +150,18 @@ func _run() -> void:
 	hud.touch = false
 	hud.age = 1.4
 	assert(FOCUS.impact_prompt(hud).is_empty())
+	hud.info.leader = 2
+	hud.info.enemies[0].cast = "Rush"
+	hud.info.secondary_cast = hud.info.incoming
+	hud.info.erase("incoming")
+	hud.foe.remaining = .04
+	hud.age = .02
+	assert(FOCUS.incoming_cast(hud).is_empty())
+	hud.age = .06
+	assert(FOCUS.impact_prompt(hud).ends_with("1.7 m to edge"))
+	assert(FOCUS.selectable_cast(hud).id == "north")
+	hud.age = .8
+	assert(FOCUS.impact_prompt(hud).is_empty())
 	var aim := {"reach": 7., "shot_reach": 5.75}
 	assert(FOCUS.preview({"detection": 4, "reach": 7.}, 0) == "Melee foe · Aggro 4 m · Your reach 7 m")
 	assert(FOCUS.preview(aim.merged({"detection": 6}), 0) == "Foe range 5.75 m · Aggro 6 m · Your reach 7 m")

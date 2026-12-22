@@ -609,6 +609,26 @@ func _draw_marker(area: Rect2) -> void:
 
 # The server accounts for line of sight and overlapping casts. A displaced
 # marker keeps a short pointer to the actual ground contact in a tight group.
+func _draw_exit(camera: Camera3D, foot: Vector2, destination: Dictionary, r: float, taken: Array[Vector2]) -> void:
+	var ground: Vector3 = game.point(destination)
+	ground.y = game.region.footing.height(ground) + .06
+	if camera.is_position_behind(ground):
+		return
+	var delta := camera.unproject_position(ground) - foot
+	if delta.length() < 1.:
+		return
+	var axis := delta.normalized()
+	var side := axis.orthogonal() * r * .62
+	var end := foot + axis * clampf(delta.length(), r * 3., r * 4.)
+	taken.append(end - axis * r * .6)
+	for i in 2:
+		var tip := end - axis * r * .62 * i
+		var base := tip - axis * r * .52
+		var arrow := PackedVector2Array([base + side, tip, base - side])
+		draw_polyline(arrow, INK, 7., true)
+		draw_polyline(arrow, Color("85ffed"), 3.5, true)
+
+
 func _exposure() -> void:
 	var camera: Camera3D = game.camera
 	var area := get_viewport_rect()
@@ -625,6 +645,10 @@ func _exposure() -> void:
 		var foot := camera.unproject_position(actor.global_position)
 		if not area.has_point(foot):
 			continue
+		if i == hud.info.leader and member.has("dodge_exit"):
+			var starter: bool = hud.info.party.size() == 1 and member.get("level", 1) <= 2
+			if starter or hud.danger == 1 or member.get("impact_lethal") or member.get("chain_lethal"):
+				_draw_exit(camera, foot, member.dodge_exit, maxf(12., r), taken)
 		var spot := exposure_spot(foot, taken, area, r, hud.danger == 1)
 		if not spot.is_finite():
 			continue

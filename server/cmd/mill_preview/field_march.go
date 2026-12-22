@@ -394,6 +394,77 @@ func (f *fieldSession) escapeRisk(at, end point, speed float64, warnings []*foeS
 	return risk
 }
 
+func (f *fieldSession) dodgeExit(deadline float64) *point {
+	at := f.anchor()
+	budget := f.moveSpeed(f.Leader) * (deadline - combatStep)
+	if budget <= 0 {
+		return nil
+	}
+	var warnings []*foeState
+	var first *foeState
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if !liveBlast(e) || e.Returning {
+			continue
+		}
+		warnings = append(warnings, e)
+		if e.Remaining == deadline && f.insideImpact(f.Leader, point{e.AOEX, e.AOEZ}, e.Radius) {
+			first = e
+		}
+	}
+	if first == nil {
+		return nil
+	}
+	away := at.sub(point{first.AOEX, first.AOEZ})
+	if math.Hypot(away.X, away.Z) < .15 {
+		away = at.sub(first.point)
+	}
+	bearing := math.Atan2(away.Z, away.X)
+	idle := f.detourPatrols(at, budget)
+	best, cost := at, math.Inf(1)
+	for k := range 24 {
+		s, c := math.Sincos(bearing + float64(k)*math.Pi/12)
+		direction := point{c, s}
+		distance := 0.
+		for _, e := range warnings {
+			offset := point{e.AOEX, e.AOEZ}.sub(at)
+			radius := e.Radius + .28
+			if math.Hypot(offset.X, offset.Z) <= radius {
+				along := direction.X*offset.X + direction.Z*offset.Z
+				across := direction.X*offset.Z - direction.Z*offset.X
+				distance = max(distance, along+math.Sqrt(max(0, radius*radius-across*across)))
+			}
+		}
+		score := distance + .02*float64(min(k, 24-k))
+		if distance > budget || score >= cost {
+			continue
+		}
+		end := at.add(direction.mul(distance))
+		if !f.travelMesh().clear(at, end) || f.patrolRisk(at, end, idle) > 0 {
+			continue
+		}
+		clear := true
+		for _, e := range warnings {
+			center := point{e.AOEX, e.AOEZ}
+			if center.dist(at) > e.Radius+.28 && guideClearance(at, end, center) < e.Radius+.28 {
+				clear = false
+				break
+			}
+			if pulse := f.pendingPulse(e); pulse > 0 && e.dist(end) <= pulse+.28 {
+				clear = false
+				break
+			}
+		}
+		if clear {
+			best, cost = end, score
+		}
+	}
+	if best == at {
+		return nil
+	}
+	return &best
+}
+
 func (f *fieldSession) detourPatrols(center point, radius float64) []patrolZone {
 	var idle []patrolZone
 	for j := range f.Foes {
