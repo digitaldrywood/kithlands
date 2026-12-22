@@ -1003,7 +1003,10 @@ func (c *campaign) replayVaultWarnings(boss *foeState, delay int) {
 	won := boss.HP <= 0 && c.wipes == 0
 	unanswered := w.warnings - c.counters - late - w.unavailable
 	c.t.Logf("VAULT %s,%d,%d,%t,%.1f,%d,%d,%d,%d,%d,%d,%d", boss.ID, c.f.Seed, delay*100, won, float64(c.ticks)/10, c.low, c.downs, w.warnings, c.counters, w.unavailable, late, unanswered)
-	if !won && c.wipes == 0 || w.warnings == 0 || c.counters == 0 || unanswered < 0 {
+	if !won {
+		c.fail("timed vault counters did not defeat " + boss.ID)
+	}
+	if w.warnings == 0 || c.counters == 0 || unanswered < 0 {
 		c.fail("incomplete vault warning replay")
 	}
 }
