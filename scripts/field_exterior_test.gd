@@ -247,8 +247,17 @@ func _check_reef_lanterns(mesh: Mesh, kind: String) -> void:
 	for channel in 3:
 		aqua[channel] = pow(aqua[channel] / 255., 2.2)
 	var rims := {}
+	var flask := {}
+	var wings := {}
 	for i in vertices.size():
 		var v := vertices[i]
+		if v.z > 2.8:
+			_check(absf(v.x) > .7 or v.y > 2.2, kind + " obstructs entrance")
+			if absf(v.x) > 1.34 and v.y > 1.9:
+				wings[signf(v.x)] = true
+			var glass := Vector3(colors[i].r, colors[i].g, colors[i].b)
+			if v.z > 3.24 and glass.distance_to(aqua) < .012:
+				flask[roundi(v.y * 100.)] = true
 		var offset := Vector3(absf(v.x) - .998, v.y - 1.685, v.z - 2.39)
 		var radial := Vector2(offset.x, offset.z)
 		if absf(offset.y) > .22 or radial.length() > .2:
@@ -264,6 +273,10 @@ func _check_reef_lanterns(mesh: Mesh, kind: String) -> void:
 		if not rims.has(rim):
 			rims[rim] = {}
 		rims[rim][Vector2i((radial * 100.).round())] = true
+	if kind == "Dispensary":
+		_check(wings.size() == 2 and flask.size() == 3, "Missing shell edges or medicine flask")
+	else:
+		_check(flask.is_empty(), "Clinic sign on a glasshouse")
 	_check(rims.size() == 4, kind + " expected two aqua lanterns")
 	for rim in rims:
 		_check(rims[rim].size() == 6, kind + " expected six-sided lantern glass")

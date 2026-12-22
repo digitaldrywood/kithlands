@@ -230,6 +230,62 @@ def eyrie():
         gem(p, 0.216, 0.31, "e2d6bb", 8)
 
 
+def dispensary_shell():
+    def shell_point(i, t):
+        s = i / 18 - 1
+        fold = sin(i * pi / 4) ** 2
+        z = 2.28 + t * (1.06 - 0.44 * s * s + 0.12 * fold)
+        y = 2.385 + t * (0.21 - 0.49 * s * s + 0.09 * fold) - 0.12 * t * t
+        return V((s * (0.7 + t * 0.71), y, z))
+
+    for i in range(36):
+        for j in range(3):
+            a, b = (shell_point(k, j / 3) for k in (i, i + 1))
+            d, c = (shell_point(k, (j + 1) / 3) for k in (i, i + 1))
+            face(("895f77", "c58896", "f4c7ad", "ce8589")[i % 4], a, d, c, b)
+            if i % 4 == 0:
+                shaft(a, d, 0.022, brass, 5)
+            if i == 35:
+                shaft(b, c, 0.022, brass, 5)
+        shaft(d, c, 0.031, brass, 5)
+    for side in (-1, 1):
+        p = V((side * 1.27, 2.038, 2.846))
+        shaft((side * 1.24, 1.39, 1.91), p, 0.046, bronze, 6)
+        shaft(p, shell_point(18 + side * 18, 1), 0.056, brass, 6)
+        gem(p - up * 0.096, 0.064, 0.145, aqua, 8)
+
+    center = V((0, 2.843, 3.222))
+    for side in (-1, 1):
+        foot = shell_point(18 + side * 5, 0.74)
+        shaft(foot, center + right * (side * 0.272) - up * 0.127, 0.039, brass, 6)
+    shaft(center - front * 0.105, center, 0.367, brass, 32)
+    shaft(center, center + front * 0.019, 0.33, "223451", 32)
+    for i in range(12):
+        t = tau * i / 12
+        gem(center + (right * cos(t) + up * sin(t)) * 0.349, 0.023, 0.023, gold)
+    base = center + front * 0.057
+    for low, high, width, tip, tint in [
+        (-0.232, -0.186, 0.101, 0.162, bronze),
+        (-0.186, -0.063, 0.162, 0.186, "8053aa"),
+        (-0.063, -0.034, 0.186, 0.161, "cc7aba"),
+        (-0.034, -0.019, 0.161, 0.148, "f7c4dd"),
+        (-0.019, 0.082, 0.148, 0.062, aqua),
+        (0.082, 0.158, 0.062, 0.062, aqua),
+        (0.158, 0.197, 0.094, 0.094, brass),
+        (0.197, 0.248, 0.051, 0.061, "db935f"),
+    ]:
+        shaft(base + up * low, base + up * high, width, tint, 12, tip)
+    gem(base + up * 0.255, 0.057, 0.045, "f3c99f", 8)
+    for side in (-1, 1):
+        direction = right * (side * 0.77) + front * 0.64
+        heel = base - up * 0.204 + direction * 0.147
+        belly = base - up * 0.063 + direction * 0.188
+        collar = base + up * 0.084 + direction * 0.064
+        shaft(heel, belly, 0.012, brass, 5)
+        shaft(belly, collar, 0.012, brass, 5)
+        gem(belly, 0.021, 0.027, gold, 6)
+
+
 def reef(dispensary=False):
     # The clinic has a slate foundation and a central lantern chamber.
     if dispensary:
@@ -244,6 +300,7 @@ def reef(dispensary=False):
             arched(d * 1.047 + up * 4.29, 0.145, 0.727, aqua, bronze, normal=d)
         tiles(up * 5.506, 1.249, 1.168, 4, slate)
         gem(up * 6.806, 0.208, 0.488, aqua)
+        dispensary_shell()
     else:
         for i in range(14):
             t = i * tau / 14
