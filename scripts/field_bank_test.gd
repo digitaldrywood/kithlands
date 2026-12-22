@@ -10,6 +10,15 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for variant in ["hatchling", "hunter", "guardian"]:
+		for rate in [12, 30, 60, 120]:
+			for side in [-1., 0., 1.]:
+				_newt_bite(variant, rate, side)
+				if rate >= 30:
+					_newt_reach(variant, rate, side)
+	if "--newt-bite" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for family in ["boss", "archivist", "bat", "lockjaw", "reef_mantis", "kiln_newt"]:
 		var a := ACTOR.new()
 		root.add_child(a)
@@ -125,6 +134,81 @@ func _predator(model: String, variant: String) -> ACTOR:
 	a.rotation = Vector3.ZERO
 	a.phase = 0.
 	return a
+
+
+func _newt_gap(chin: Node3D) -> float:
+	var lip := Vector3(0., .404 + .02, .901) - Vector3(0., .402, .451)
+	return .472 - .064 - .412 - (chin.transform * lip).y
+
+
+func _newt_bite(variant: String, rate: int, side: float) -> void:
+	var a := _predator("kiln_newt", variant)
+	var chin: Node3D = a._creature._native.joint.Chin
+	var contacts: Array[float] = []
+	a.melee_contact.connect(func(_edge): contacts.append(_newt_gap(chin)))
+	a.facing_target = true
+	a.aim = Vector3(side * .45, 0., -1.35 if side else 1.42)
+	a.gesture("hit")
+	a.strike_at(a.aim)
+	var widest := 0.
+	var release := 0.
+	for tick in rate:
+		a._process(1. / rate)
+		if contacts.is_empty():
+			widest = maxf(widest, _newt_gap(chin))
+		else:
+			release = maxf(release, _newt_gap(chin))
+	var label := "%s bite %d Hz side %.0f, windup %.4f contact %s release %.4f" % [variant, rate, side, widest, contacts, release]
+	print(label)
+	if contacts.size() != 1 or absf(contacts[0]) > .012 or widest < .06 or release < .015:
+		push_error(label + " missed bite cycle")
+		failed = true
+	a.free()
+
+
+func _shin_gap(chin: MeshInstance3D, target: ACTOR) -> float:
+	var gap := INF
+	var points := chin.global_transform * chin.mesh.get_faces()
+	var bones: Skeleton3D = target.bones
+	for leg in target.bones._legs:
+		var ankle := bones.to_global(bones.get_bone_global_pose(leg.foot).origin)
+		var knee := bones.to_global(bones.get_bone_global_pose(leg.shin).origin)
+		for point in points:
+			var closest := Geometry3D.get_closest_point_to_segment(point, ankle, knee)
+			gap = minf(gap, point.distance_to(closest))
+	return gap
+
+
+func _newt_reach(variant: String, rate: int, side: float) -> void:
+	var a := _predator("kiln_newt", variant)
+	var target := ACTOR.new()
+	root.add_child(target)
+	target.set_process(false)
+	target.spawn({"id": "receiver", "hero_id": "rook", "x": 0., "z": -1.42}, false)
+	target.rotation.y = 0.
+	target.phase = 0.
+	target.facing_target = true
+	target.aim = a.position
+	for tick in 30:
+		target._process(1. / 60.)
+	a.rotation.y = -PI + side * 2.90
+	a.facing_target = true
+	a.aim = target.position
+	var chin: MeshInstance3D = a._creature._native.joint.Chin
+	var gaps: Array[float] = []
+	a.melee_contact.connect(func(_edge): gaps.append(_shin_gap(chin, target)))
+	a.gesture("hit")
+	a.strike_at(target.position, target)
+	for tick in rate:
+		target._process(1. / rate)
+		a._process(1. / rate)
+	var label := "%s %d Hz side %.0f jaw to Rook shin (m) %s" % [variant, rate, side, gaps]
+	print(label)
+	if gaps.size() != 1 or not is_finite(gaps[0]) or gaps[0] > .12:
+		push_error(label + " missed melee contact")
+		failed = true
+	a.free()
+	target.free()
 
 
 func _appendages(actor: ACTOR) -> Dictionary:

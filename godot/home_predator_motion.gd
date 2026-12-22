@@ -3,6 +3,7 @@ extends RefCounted
 ## and phase timing. Both animals stand on the plane sampled for their shadow.
 var joint := {}
 var mantis := false
+var bite_reach := .33
 var step := 0.
 var span := .77
 var bearing := Vector3.BACK
@@ -234,10 +235,15 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	var normal := Vector3(-base.x.y, 1., -base.z.y).normalized()
 	var grade := Quaternion(Vector3.UP, normal)
 	rig.quaternion = grade
-	var shift := .33 * hit - .15 * flinch - .1 * opening
+	if not mantis and actor._melee_lunge and actor._strike_aim.is_finite():
+		var offset: Vector3 = actor._strike_aim - actor.position
+		var distance := Vector2(offset.x, offset.z).length()
+		bite_reach = clampf((distance - .15) / size - .9, -.16, .66)
+	var reach := bite_reach if not mantis and actor._melee_lunge else .33 * (1. - .61 * motion)
+	var shift := reach * hit - (.15 * flinch + .1 * opening) * (1. - .61 * motion)
 	var brace := .025 * hit if not mantis else 0.
 	var sink := (.092 if mantis else .062) * stagger
-	var translation := Vector3(0., pulse - brace - sink - .076 * vent.x + .055 * vent.y, shift * (1. - .61 * motion))
+	var translation := Vector3(0., pulse - brace - sink - .076 * vent.x + .055 * vent.y, shift)
 	rig.position = grade * translation * size
 	body.rotation = Vector3(.045 * hit - .08 * flinch + .062 * stagger, -.084 * stride, .025 * stride - .036 * stagger)
 	var base_pose := body.transform
@@ -260,7 +266,11 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	else:
 		joint.Mask.rotation.x += .06 * vent.x - .28 * vent.y
 		joint.Crown.rotation.x -= .18 * vent.x + .09 * vent.y
-		joint.Chin.rotation.x = .048 + .031 * breath + .41 * vent.y + .48 * opening + .21 * bite + .07 * stagger
+		var gape := .048 + .031 * breath + .41 * vent.y + .48 * opening + .21 * bite + .07 * stagger
+		if actor._melee_lunge:
+			var close := smoothstep(.24, .49, actor.attack) * (1. - smoothstep(actor.LUNGE_PEAK, .80, actor.attack))
+			gape = lerpf(gape, .036, close)
+		joint.Chin.rotation.x = gape
 		for j in 4:
 			joint["Wake%d" % j].rotation.x = (.36 - .045 * j) * (cast_pose.x + vent.x) + .047 * j * (cast_pose.y + vent.y)
 			joint["Wake%d" % j].rotation.y = (

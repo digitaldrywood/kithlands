@@ -21,10 +21,11 @@ const pursuit = process.env.FIELD_PREDATOR_CHASE === "1";
 const slowPivot = process.env.FIELD_PREDATOR_PIVOT === "1";
 const standingLunge =
   pursuit || slowPivot || braking || process.env.FIELD_STANDING_LUNGE === "1";
+const newtBite = process.env.FIELD_GUARDIAN_LUNGE === "newt";
 const guardianContact =
   !localLunge &&
   !standingLunge &&
-  process.env.FIELD_GUARDIAN_LUNGE === "contact";
+  (newtBite || process.env.FIELD_GUARDIAN_LUNGE === "contact");
 const guardianLunge =
   guardianContact ||
   standingLunge ||
@@ -764,6 +765,7 @@ async function capture(dir) {
         (guardianTurn ? "&guardian_turn=1" : "") +
         (guardianLunge ? "&guardian_lunge=1" : "") +
         (guardianContact ? "&guardian_contact=1" : "") +
+        (guardianContact && newtBite ? "&newt_bite=1" : "") +
         (pursuit ? "&predator_chase=1" : "") +
         (slowPivot ? "&predator_pivot=1" : "") +
         (braking ? "&predator_stop=1" : "") +
