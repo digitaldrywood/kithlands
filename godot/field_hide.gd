@@ -90,7 +90,7 @@ static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> 
 			mesh.free()
 			continue
 		_surface(mesh, kind, tint, kind == "bat" and str(mesh.name).begins_with("Wing"), kind in ["archivist", "boss"] and rig.scale.y > 1.3)
-	_dress(rig, livery, identity)
+	_dress(rig, kind, livery, identity)
 
 
 # Selection belongs to one opponent. Never mutate a finish shared by its
@@ -117,7 +117,7 @@ static func mark(rig: Node3D, selected: bool, loot := false) -> void:
 
 # The Blender library stores offsets in the target bone's rest frame. Mount
 # only the requested meshes, even when an actor is already mid-stride.
-static func _dress(rig: Node3D, livery: String, identity: String) -> void:
+static func _dress(rig: Node3D, kind: String, livery: String, identity: String) -> void:
 	var rescue := identity.begins_with("cf_")
 	if (
 		not rescue
@@ -156,8 +156,10 @@ static func _dress(rig: Node3D, livery: String, identity: String) -> void:
 			part.set_meta("stage", int(outfit.style.trim_prefix("Phase")))
 			part.hide()
 		joint.add_child(part)
+		var wing := kind == "bat" and str(outfit.bone).begins_with("Wing")
+		if rescue or wing:
+			_surface(part, "regalia", "", wing, rescue and rig.scale.y > 1.3)
 		if rescue:
-			_surface(part, "regalia", "", str(outfit.bone).begins_with("Wing"), rig.scale.y > 1.3)
 			if outfit.style != "Still":
 				appendages[outfit.style] = part
 		else:

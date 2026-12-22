@@ -36,6 +36,7 @@ const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
 const forage = process.env.FIELD_FORAGE === "1";
 const stagedFrames = crossSlope || forage ? 9 : roost ? 22 : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
+const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
 const coalViews = ["rook-coals2", "rook-coals3"];
 const ashTrail = process.env.FIELD_ASH_TRAIL === "1";
@@ -687,7 +688,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -717,7 +718,7 @@ async function capture(dir) {
                 throw Error("Invalid buffer sample for " + key);
               buffers[key] = snapshot;
             }
-            if (tracked || key.includes("-stride")) {
+            if (tracked || key.includes("-stride") || key.includes("-flap")) {
               await page.evaluate((label) => {
                 window.benchmarkCaptured = label;
               }, key);
@@ -733,7 +734,7 @@ async function capture(dir) {
     const hollow = process.env.FIELD_HOLLOW === "1" ? "&hollow=1" : "";
     const crossing = process.env.FIELD_CROSSING === "1" ? "&crossing=1" : "";
     const exhibit = guardianStride ? "pack" : process.env.FIELD_WILDLIFE;
-    const wildlife = ["1", "pack", "footing"].includes(exhibit)
+    const wildlife = ["1", "pack", "footing", "wings"].includes(exhibit)
       ? `&wildlife=${exhibit}`
       : "";
     await page.goto(
@@ -974,6 +975,7 @@ async function capture(dir) {
                   (schoolShadows ? 2 : 0) +
                   (shoal ? 7 : 0) +
                   (flight ? 35 : 0) +
+                  (wings ? 26 : 0) +
                   (ashTrail ? 6 + coalViews.length : 0) +
                   (square ? 32 : 0) +
                   (exposures ? 6 : 0) +

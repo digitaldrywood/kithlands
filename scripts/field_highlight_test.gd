@@ -25,7 +25,62 @@ func _skins(actor: ACTOR) -> Array:
 	return result
 
 
+func _wing_trim() -> void:
+	var plumage := {
+		"brine_pack1": "428597", "rime_pack0": "7493bd", "tomb": "c291ef", "lock_moth": "aa85e6",
+		"rime_boss": "c2dcfe", "vault_dusk": "", "vault_ash": "", "vault_nave": ""
+	}
+	for id in plumage:
+		var actor := ACTOR.new()
+		root.add_child(actor)
+		var info := {
+			"id": id, "kind": "bat", "livery": plumage[id], "x": 0., "z": 0.,
+			"hp": 10, "cast": "", "name": id, "level": 1, "max_hp": 10
+		}
+		if id == "rime_boss":
+			info.kind = id
+			info.model = "bat"
+		actor.spawn(info, true)
+		actor.update(info, true, 1., null)
+		var tips: Array[Node3D] = []
+		for side in ["WingL", "WingR"]:
+			var limb := actor.rig.find_child(side, true, false) as MeshInstance3D
+			var count := 0
+			var attached := true
+			for part in limb.get_children():
+				if not part.has_meta("regalia"):
+					continue
+				tips.append(part)
+				for index in part.mesh.get_surface_count():
+					var source := part.mesh.surface_get_material(index) as StandardMaterial3D
+					if source.emission_enabled:
+						continue
+					count += 1
+					var skin := part.get_active_material(index) as ShaderMaterial
+					attached = (
+						attached and skin != null and skin.shader == HIDE
+						and skin.get_shader_parameter("wing") and skin.get_shader_parameter("focused")
+					)
+			_check(count > 0 and attached, "%s %s rigid decoration (%d surfaces)" % [id, side, count])
+		actor.phase = 0.
+		var low := INF
+		var high := -INF
+		var aligned := true
+		for tick in 60:
+			actor._process(1. / 60.)
+			for tip in tips:
+				var wing := tip.get_parent_node_3d()
+				aligned = aligned and tip.global_transform.is_equal_approx(wing.global_transform)
+				if wing.name == &"WingR":
+					var lift := wing.global_basis.x.normalized().y
+					low = minf(low, lift)
+					high = maxf(high, lift)
+		_check(aligned and low < -.4 and high > .4, id + " wing trim failed across the flap")
+		actor.free()
+
+
 func _run() -> void:
+	_wing_trim()
 	for kind in ["wolf", "bat", "goblin", "slime", "kiln_newt", "reef_mantis", "archivist", "boss"]:
 		var info := {
 			"id": "one",

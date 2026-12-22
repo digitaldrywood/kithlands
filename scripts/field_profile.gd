@@ -273,6 +273,8 @@ func _tour() -> void:
 		local_lunge = standing_lunge or "local_lunge=1" in flags
 		lunging_guardian = local_lunge or "guardian_lunge=1" in flags
 		turning_guardian = lunging_guardian or "guardian_turn=1" in flags
+		if "wildlife=wings" in flags:
+			exhibit = "wings"
 		if "wildlife=footing" in flags:
 			exhibit = "footing"
 		laps = 8 if "travel=1" in flags else 0
@@ -281,7 +283,7 @@ func _tour() -> void:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
 	benchmark = benchmark or banks or caches or patrol_sites or bounce
-	var wildlife := exhibit in ["1", "pack", "footing"]
+	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
 	# Reuse real world data for a controlled rendering-only transition.
@@ -401,7 +403,7 @@ func _tour() -> void:
 			elif crossing or wildlife:
 				_at_rail(snapshot, wildlife)
 				if wildlife:
-					visitor = _pack(snapshot) if exhibit == "pack" else _wildlife(snapshot, exhibit == "footing")
+					visitor = _pack(snapshot) if exhibit == "pack" else _wildlife(snapshot, exhibit == "footing", exhibit == "wings")
 				await get_tree().create_timer(1.2).timeout
 			game.set_process(false)
 			if exhibit == "footing":
@@ -455,6 +457,8 @@ func _tour() -> void:
 				await _air_study(place, landmark, snapshot if exposures else {})
 			if exposures and not air:
 				await _exposure_study(place, snapshot)
+			if exhibit == "wings":
+				await _wing_study(place, visitor)
 			if guardian_stride:
 				if local_lunge:
 					var local := _wildlife(snapshot)
@@ -1760,14 +1764,21 @@ func _at_rail(snapshot: Dictionary, wildlife: bool) -> void:
 
 # Place the actual regional rig in the same lighting as the hero test.
 # Keep this isolated from selection, combat, drops and the server save.
-func _wildlife(snapshot: Dictionary, footing := false) -> Node3D:
+func _wildlife(snapshot: Dictionary, footing := false, wings := false) -> Node3D:
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	game.actors[lead.id].hide()
 	var visitor := preload("res://field_actor.gd").new()
 	game.add_child(visitor)
 	visitor.ground = game.region.footing
 	var model := "reef_mantis" if snapshot.story.id == "fenn" else "kiln_newt"
-	if footing:
+	if wings:
+		model = "bat"
+		var tide: bool = snapshot.story.id == "fenn"
+		visitor.spawn({
+			"id": "brine_pack1" if tide else "rime_pack0", "kind": model, "variant": "regional",
+			"livery": "428597" if tide else "7493bd", "x": lead.x, "z": lead.z
+		}, true)
+	elif footing:
 		model = "wolf" if snapshot.story.id == "fenn" else "goblin"
 		var center := Vector3(lead.x, 0., lead.z)
 		var best := center
@@ -1794,6 +1805,34 @@ func _wildlife(snapshot: Dictionary, footing := false) -> Node3D:
 	visitor.set_process(false)
 	print("PROFILE wildlife ", model, " ", visitor.position)
 	return visitor
+
+
+func _wing_study(place: String, actor) -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var center: Vector3 = actor.position + Vector3.UP * 1.23
+	camera.position = center + actor.basis * Vector3(1.36, .72, 3.14)
+	camera.look_at(center)
+	var wing: Node3D = actor.rig.find_child("WingR", true, false)
+	var low := INF
+	var high := -INF
+	for tick in 49:
+		actor.phase = TAU * tick / (48. * 13.8)
+		actor._creature.advance(actor, Vector3.ZERO, TAU / (48. * 13.8), 0., 0.)
+		if tick % 4 != 0:
+			continue
+		await RenderingServer.frame_post_draw
+		var key := "%s-flap%02d" % [place, tick / 4]
+		var lift := wing.global_basis.x.normalized().y
+		low = minf(low, lift)
+		high = maxf(high, lift)
+		_capture_motion(key, {"id": actor.actor_id, "phase": actor.phase, "lift": lift})
+		if OS.has_feature("web"):
+			await _wait_for_capture(key)
+	if low > -.4 or high < .4:
+		push_error("Incomplete wingbeat for " + actor.actor_id)
+		_failed = true
+	camera.transform = original
 
 
 func _guardian_stride(place: String, group: Node3D, turning: bool, lunging: bool, model := -1, braking := false, slow_pivot := false, pursuit := false) -> void:
