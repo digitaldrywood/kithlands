@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Skill range and casting time
+
+Build 18328cb2 separates basic attack reach from the range of each class power. For Alden a Pine Hunter can use Quickshot at 9 m while the bow’s basic attack has 8 m reach. At level four with a full party, Ricochet takes 1.1 seconds to cast. Heals without a distance check show casting time without a misleading zero range. Long descriptions receive more vertical space.
+
+Inspected desktop [start](proofs/expedition-skill-range-yqZlyUe6/desktop-skills-alden.webp), [upgrade](proofs/expedition-skill-range-yqZlyUe6/desktop-upgrade-alden.webp), [party](proofs/expedition-skill-range-yqZlyUe6/desktop-party-alden.webp), [five classes](proofs/expedition-skill-range-yqZlyUe6/desktop-skills-brin.webp) and touch [start](proofs/expedition-skill-range-yqZlyUe6/touch-skills-alden.webp), [upgrade](proofs/expedition-skill-range-yqZlyUe6/touch-upgrade-alden.webp), [party](proofs/expedition-skill-range-yqZlyUe6/touch-party-alden.webp), [five classes](proofs/expedition-skill-range-yqZlyUe6/touch-skills-brin.webp). Ran `node client/e2e/expedition-headwear.mjs 23123 --compare` with `--desktop` and `--touch`. Both saved and reloaded a level-one Pine Hunter.
+
+Passed `godot --headless --path godot --script "$PWD/scripts/field_class_picker_test.gd"`, `cd server && go test ./cmd/mill_preview -run '^Test(ClassPreview|FieldClassChoices|StarterDefense|AllClassLessons|SparkReachAtImpact|BasicRangeDoesNotLimitSkill|FieldSingleTargetBeforeSignature|FocusReach|RangedExchange|TurnInAcrossVault|ReturningBondGates|PatrolEvidence)$' -count=1`, `make balance-sim` and, in client, `npm test -- src/scenes/battle_hud_layout.test.js --maxWorkers=1` and `npm run build`. The class test checked opening skill timing and range against all 38 live starts, plus party cast times against combat data. The signed local Mac app matched all 206 shared files and passed headless Fenn Song and Rook Oath first-quest save reload checks.
+
 ## December 22 · Hearthvale timber braces
 
 Build 6043e4f8 fixes 28 side braces that crossed through the walls of the inn, bazaar, smithy, lodge, apothecary, barn and cabin. Inspected the [previous and corrected frames](proofs/expedition-timbers-PEtdo8It/frame.webp) in the mount purchase and turning sequence. The upper view shows a short timber protruding from plaster. The lower view shows the diagonal running from the center post to the eaves.
