@@ -341,7 +341,7 @@ func _draw_assist(actor, camera: Camera3D, unit: float) -> void:
 	var screen := get_viewport_rect().size / unit
 	var marker := camera.unproject_position(chest) / unit + Vector2(39, 0)
 	marker = marker.clamp(Vector2(16, 16), screen - Vector2(16, 16))
-	var panel: Rect2 = hud.pursue.get_rect().merge(hud.target.get_rect()).grow_side(SIDE_BOTTOM, 36.).grow(17.)
+	var panel := focus_bounds(hud).grow(17.)
 	if panel.has_point(marker):
 		marker.y = panel.end.y
 	draw_set_transform(marker * unit, 0, Vector2.ONE * unit)
@@ -394,13 +394,23 @@ func _attack_edge(camera: Camera3D, target: Vector3, unit: float) -> void:
 		draw_polyline(line, GOLD, 2.5 * unit, true)
 
 
+static func focus_bounds(overlay) -> Rect2:
+	var bounds: Rect2 = overlay.pursue.get_rect().merge(overlay.target.get_rect())
+	var bottom := preload("res://battle_focus.gd").below_target(overlay)
+	return bounds.grow_side(SIDE_BOTTOM, maxf(0., bottom - bounds.end.y))
+
+
 static func caption_controls(hud) -> Array[Rect2]:
 	var reserved: Array[Rect2] = []
 	if not hud.sheet.is_visible_in_tree():
 		return reserved
 	reserved.append(guide_rect(hud))
 	reserved.append_array(hud.overlay_areas)
-	var buttons := [hud.target, hud.pursue, hud.caster_button, hud.power_button, hud.march, hud.fold, hud.light, hud.zoom]
+	if hud.target.is_visible_in_tree() and hud.pursue.is_visible_in_tree() and hud.foe:
+		reserved.append(focus_bounds(hud).grow(6.))
+	elif hud.target.is_visible_in_tree():
+		reserved.append(hud.target.get_rect().grow(6.))
+	var buttons := [hud.caster_button, hud.power_button, hud.march, hud.fold, hud.light, hud.zoom]
 	buttons.append(hud.more_actions)
 	buttons.append_array(hud.nearby)
 	for member in hud.members:
@@ -460,8 +470,9 @@ static func marker_rect(scene) -> Rect2:
 		area.position.y = maxf(area.position.y, guide_edge(overlay) + 3.)
 	if area.end.x > edge.x - 250:
 		area.position.y = maxf(area.position.y, 245.)
-	var focus: Rect2 = overlay.pursue.get_rect().merge(overlay.target.get_rect())
-	focus = focus.grow(8).grow_side(SIDE_BOTTOM, 34 if unit > 1 else 90)
+	var focus := focus_bounds(overlay).grow_individual(8., 8., 8., 1.)
+	if unit <= 1.:
+		focus.end.y = maxf(focus.end.y, overlay.target.get_rect().end.y + 98.)
 	if area.intersects(focus):
 		area.position.y = focus.end.y
 	if (diving or unit <= 1.) and area.end.y > head.y + 14. * factor:

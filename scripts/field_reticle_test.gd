@@ -92,7 +92,7 @@ func _run() -> void:
 	var neighbor := Foe.new()
 	var hud := {
 		"sheet":Control.new(), "target":Button.new(), "pursue":Button.new(),
-		"guide_bottom": 0., "overlay_areas":[], "journal_button":Button.new(), "info":{"combat":true}, "foe":{"id":"a", "hp":124, "max_hp":1944}
+		"guide_bottom": 0., "bar_offset": 0., "collapsed":true, "age":0., "overlay_areas":[], "journal_button":Button.new(), "info":{"combat":true}, "foe":{"id":"a", "hp":124, "max_hp":1944, "cast":""}
 	}
 	for node in [camera, selected, neighbor, numbers, hud.sheet, hud.target, hud.pursue, hud.journal_button]:
 		view.add_child(node)
@@ -137,7 +137,7 @@ func _run() -> void:
 		neighbor.position.x = -1.9
 		live_hud.info = hud.info
 		live_hud.age = hud.age
-		live_hud.foe = hud.foe
+		live_hud.foe = {}
 		live_hud.sheet.scale = hud.sheet.scale
 		live_hud.sheet.size = hud.sheet.size
 		check(Focus.caption_controls(live_hud).is_empty(), "hidden HUD blocked enemy names")
@@ -164,6 +164,37 @@ func _run() -> void:
 		var sign = preload("res://field_sign.gd")
 		sign.enemy_caption(camera, tag, reserved)
 		check(tag.visible and not sign.caption_bounds(camera, tag).intersects(blocked), "name did not clear focus panel")
+		var previous_pursue := live_hud.pursue.get_rect()
+		var prior_visibility := live_hud.pursue.visible
+		live_hud.pursue.show()
+		live_hud.pursue.position = Vector2(320., 214.)
+		live_hud.pursue.size = Vector2(266., 79.)
+		live_hud.target.position = Vector2(590., 214.)
+		live_hud.target.size = Vector2(74., 79.)
+		live_hud.foe = hud.foe.duplicate()
+		live_hud.info = hud.info.duplicate()
+		live_hud.info.focus = {"quest":{"name":"Old Mill"}}
+		for casting in [true, false]:
+			live_hud.foe.cast = "Tempest" if casting else ""
+			var row := Rect2(344., 298. if casting else 328., 296., 27.)
+			var alert := screen * row
+			reserved.clear()
+			for control in Focus.caption_controls(live_hud):
+				reserved.append(screen * control)
+			check(reserved.any(func(area): return area.encloses(alert)), "target warning missing at " + str(size))
+			var direction := Vector2.UP
+			var tip := Focus.look_position(Rect2(Vector2.ZERO, Vector2(size)), alert.get_center(), direction, reserved)
+			check(tip.is_finite() and not alert.intersects(Rect2(tip - Vector2(20., 20.), Vector2(40., 40.))), "Look arrow covered warning")
+			check(not alert.intersects(Rect2(tip - direction * 67. - Vector2(38., 23.), Vector2(76., 46.))), "Look button covered warning")
+			tag.position = camera.project_position(alert.get_center(), 7.)
+			sign.enemy_caption(camera, tag, reserved)
+			check(not tag.visible or not sign.caption_bounds(camera, tag).intersects(alert), "name covered target warning")
+		live_hud.pursue.position = previous_pursue.position
+		live_hud.pursue.size = previous_pursue.size
+		live_hud.pursue.visible = prior_visibility
+		live_hud.foe = hud.foe
+		live_hud.info = hud.info
+		tag.position = camera.project_position(Vector2(blocked.get_center().x, blocked.position.y + 1.), 7.)
 		live_hud.target.hide()
 		reserved.clear()
 		for control in Focus.caption_controls(live_hud):
