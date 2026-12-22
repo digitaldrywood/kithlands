@@ -131,6 +131,22 @@ func _check_catalog(options: Array) -> void:
 	gallery.free()
 
 
+func _check_phone_loadout(gallery: Founding, option: Dictionary) -> void:
+	var width := gallery.card.size.x - 20.
+	for line in [
+		[gallery.bold, gallery._level_weapon(option), width, 24],
+		[gallery.regular, gallery._armor_label(option), width, 24],
+		[gallery.regular, gallery._starting_stats(option), 800., 28],
+	]:
+		var font: Font = line[0]
+		var size := gallery._fit_size(font, line[1], line[2], line[3])
+		assert(size >= 24, option.title)
+		assert(font.get_string_size(line[1], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= line[2], option.title)
+	assert(gallery.card.end.y - gallery.crop.get_rect().end.y == 60.)
+	assert(gallery.style_buttons[0].get_rect().end.y < 699.)
+	assert(gallery.heritage_button.position.y > 872 + gallery.regular.get_descent(29))
+
+
 func _check_phone_classes(gallery: Founding, count: int) -> void:
 	for screen in [Vector2(390, 844), Vector2(360, 800), Vector2(720, 1152)]:
 		gallery._fit_screen(screen)
@@ -143,6 +159,8 @@ func _check_phone_classes(gallery: Founding, count: int) -> void:
 		assert(gallery.back_to_classes.position.y >= 1150 + extra)
 		if screen.x < 400:
 			assert(extra == 336. and gallery.panel.position.y + 76. * scale >= 47.)
+			for option in gallery.roster[gallery.index].classes:
+				_check_phone_loadout(gallery, option)
 			controls.append_array(gallery.heroes)
 			for control in gallery.turns + gallery.style_buttons + [gallery.zoom_button, gallery.armor_button]:
 				assert(control.size.x * scale >= min_touch and control.size.y * scale >= min_touch)
@@ -230,6 +248,13 @@ func _run() -> void:
 	warden.lesson.merge({"max_hp": 35, "power": 3, "armor": 4, "reach": 1.75})
 	hunter.id = "hunt"
 	hunter.title = "Pine Hunter"
+	assert(gallery._level_weapon(hunter) == "Level 1   ·   Pinewatch longbow")
+	assert(gallery._armor_label(hunter) == "Leather armor (up to Mail)")
+	assert(gallery._armor_label(warden) == "Mail armor")
+	gallery._fit_screen(Vector2(390, 844))
+	_check_phone_loadout(gallery, hunter)
+	_check_phone_loadout(gallery, warden)
+	gallery._layout()
 	assert(gallery._stat_change(8., 1.75) == "+6.25")
 	assert(gallery._stat_change(1.75, 8.) == "-6.25")
 	assert(gallery._stat_change(1.751, 1.75).is_empty())

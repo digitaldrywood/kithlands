@@ -1493,7 +1493,10 @@ func _draw_screen() -> void:
 	panel.draw_style_box(column, Rect2(edit_button.position.x - 11, 76, 354, 613))
 	var side := Rect2(9, 699, 822, 292) if portrait else Rect2(885, 76, 360, 613)
 	if ancestry_space:
-		panel.draw_style_box(column, Rect2(9, 699, 822, ancestry_space - 10))
+		panel.draw_style_box(column, Rect2(9, 699, 822, 48))
+		var stats := _starting_stats(c)
+		_text(stats, 20, 733, 800, _fit_size(regular, stats, 800, 28), MILK)
+		panel.draw_style_box(column, Rect2(9, 757, 822, ancestry_space - 68))
 		_draw_phone_ancestry(h)
 		side.position.y += ancestry_space
 	if tall_portrait and (exploring or not showing_career):
@@ -1619,9 +1622,9 @@ func _draw_gallery(h: Dictionary) -> void:
 
 
 func _draw_phone_ancestry(h: Dictionary) -> void:
-	panel.draw_string(display, Vector2(20, 755), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 800, 36, MILK)
-	_text("Passive   ·   " + h.passive.name, 20, 805, 800, 30, GOLD, true)
-	_text(h.passive.description, 20, 850, 800, _fit_size(regular, h.passive.description, 800, 29), DIM)
+	panel.draw_string(display, Vector2(20, 794), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 800, 36, MILK)
+	_text("Passive   ·   " + h.passive.name, 20, 834, 800, 30, GOLD, true)
+	_text(h.passive.description, 20, 872, 800, _fit_size(regular, h.passive.description, 800, 29), DIM)
 	if editing:
 		_text("Level %d   ·   %s" % [h.lineage_level, h.lineage_skill], 20, 948, 800, 28, GOLD, true)
 		return
@@ -1764,12 +1767,18 @@ func _draw_model(h: Dictionary) -> void:
 			_text("Full" if active else label, rect.position.x, rect.position.y + 28, rect.size.x, 17, GOLD, true)
 	var c: Dictionary = h.classes[path]
 	panel.draw_rect(Rect2(top.x + 1, card.end.y - 60, card.size.x - 2, 59), Color("0a121ef5"))
-	var loadout := _loadout(c)
-	_text(
-		loadout, top.x, card.end.y - 35, card.size.x,
-		_fit_size(bold, loadout, card.size.x - 20, 18), GOLD, true
-	)
-	_text(_starting_stats(c), top.x, card.end.y - 11, card.size.x, 16, MILK)
+	if ancestry_space:
+		var weapon := _level_weapon(c)
+		var armor := _armor_label(c)
+		_text(weapon, top.x, card.end.y - 36, card.size.x, _fit_size(bold, weapon, card.size.x - 20, 24), GOLD, true)
+		_text(armor, top.x, card.end.y - 8, card.size.x, _fit_size(regular, armor, card.size.x - 20, 24), MILK)
+	else:
+		var loadout := _loadout(c)
+		_text(
+			loadout, top.x, card.end.y - 35, card.size.x,
+			_fit_size(bold, loadout, card.size.x - 20, 18), GOLD, true
+		)
+		_text(_starting_stats(c), top.x, card.end.y - 11, card.size.x, 16, MILK)
 	if zoom < 1.4:
 		_text(h.homeland, top.x, top.y + 22, card.size.x, 16, DIM, true)
 
@@ -1960,11 +1969,19 @@ func _draw_changes(option: Dictionary, selected: Dictionary, x: float, y: float,
 		_text(lines[i], x, y + i * 23, w, size, [GOLD, MILK, Color("8adace"), DIM][i], i == 0)
 
 
-func _loadout(c: Dictionary) -> String:
-	var text := "Level %d   ·   %s   ·   %s armor" % [starting_level, _weapon(c), c.starter_armor]
+func _level_weapon(c: Dictionary) -> String:
+	return "Level %d   ·   %s" % [starting_level, _weapon(c)]
+
+
+func _armor_label(c: Dictionary) -> String:
+	var text := "%s armor" % c.starter_armor
 	if c.get("armor_type") and c.armor_type != c.starter_armor:
 		text += " (up to " + c.armor_type + ")"
 	return text
+
+
+func _loadout(c: Dictionary) -> String:
+	return _level_weapon(c) + "   ·   " + _armor_label(c)
 
 
 func _draw_play() -> void:
