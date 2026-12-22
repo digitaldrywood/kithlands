@@ -132,19 +132,29 @@ func _check_catalog(options: Array) -> void:
 
 
 func _check_phone_classes(gallery: Founding, count: int) -> void:
-	for screen in [Vector2(390, 844), Vector2(720, 1152)]:
+	for screen in [Vector2(390, 844), Vector2(360, 800), Vector2(720, 1152)]:
 		gallery._fit_screen(screen)
 		assert(gallery.tall_portrait)
 		var scale := gallery.panel.scale.x
+		var min_touch := 41. if screen.x < 390 else 44.
 		var controls := [gallery.compare_button, gallery.practice, gallery.begin]
+		var extra := gallery.ancestry_space
+		if screen.x < 400:
+			assert(extra == 336. and gallery.panel.position.y + 76. * scale >= 47.)
+			controls.append_array(gallery.heroes)
+			controls.append_array([gallery.edit_button, gallery.browse_button, gallery.heritage_button, gallery.homeland_button])
+			assert(gallery.heritage_button.size.y * scale >= 44. and gallery.homeland_button.size.y * scale >= 44.)
+			assert(gallery.back_to_classes.get_rect().end.y <= gallery.panel.size.y)
+		else:
+			assert(extra == 0.)
 		for i in count:
 			var button := gallery.classes[i]
-			assert(button.size.x * scale >= 180. and button.size.y * scale >= 44.)
-			assert(button.position.y >= 780. and button.get_rect().end.y <= 1100.)
+			assert(button.size.x * scale >= screen.x * .46 and button.size.y * scale >= min_touch)
+			assert(button.position.y >= 780. + extra and button.get_rect().end.y <= 1100. + extra)
 			button.pressed.emit()
 			assert(gallery.path == i)
 			controls.append(button)
-		assert(gallery.practice.size.y * scale >= 44. and gallery.begin.size.y * scale >= 44.)
+		assert(gallery.practice.size.y * scale >= min_touch and gallery.begin.size.y * scale >= min_touch)
 		for i in controls.size():
 			var box: Rect2 = controls[i].get_rect()
 			assert(Rect2(Vector2.ZERO, gallery.panel.size).encloses(box))

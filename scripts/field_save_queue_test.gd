@@ -26,6 +26,29 @@ func _initialize() -> void:
 
 
 func _check_card() -> void:
+	var shelf := preload("res://company_shelf.gd")
+	var button := Button.new()
+	root.add_child(button)
+	for screen: Vector2 in [Vector2(390, 844), Vector2(360, 740), Vector2(720, 1152)]:
+		var unit := 1280. / screen.x
+		shelf.place_creator_shortcut(button, screen * unit, screen.x, 3)
+		var box := Rect2(button.position / unit, button.size * button.scale / unit)
+		assert(box.has_point(Vector2(75, 35)) and box.size.y >= 44.)
+		assert(box.end.x < screen.x * .25 and box.end.y < 50.)
+		assert(button.text.contains("3"))
+	shelf.place_creator_shortcut(button, Vector2(1280, 720), 0., 1)
+	assert(button.scale == Vector2.ONE and button.position == Vector2(14, 12))
+	assert(button.size == Vector2(158, 38) and button.text.contains("F8"))
+	button.free()
+	for width in [320., 360., 390., 540.]:
+		var view := Vector2(1280., 2560.) / 1.86
+		for offset in [22., 150.]:
+			var saves := shelf.HUD.phone_shortcut(view, width, offset, false)
+			var orders := shelf.HUD.phone_shortcut(view, width, offset, true)
+			assert(saves.size.y * width / view.x >= 44.)
+			assert(not saves.intersects(orders))
+			assert(orders.end.x <= view.x - 372.)
+			assert(orders.end.y <= view.y - offset - 114.)
 	var row := preload("res://adventure_card.gd").new()
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		row.add_theme_stylebox_override(state, StyleBoxFlat.new())

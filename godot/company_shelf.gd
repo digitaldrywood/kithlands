@@ -344,11 +344,23 @@ func _process(_dt: float) -> void:
 	if drill and drill.is_visible_in_tree():
 		drill.refresh(game.state)
 	if game.founding:
-		trigger.scale = Vector2.ONE
-		trigger.position = Vector2(14, 12)
-		trigger.size = Vector2(158, 38)
+		place_creator_shortcut(trigger, get_viewport().get_visible_rect().size, game.hud.touch_width if game.hud.touch else 0., active)
 	else:
 		place_shortcut(trigger, false)
+
+
+static func place_creator_shortcut(button: Button, screen: Vector2, touch_width: float, slot: int) -> void:
+	button.text = "Saves  ·  %d" % slot if touch_width > 0. else "Adventures  ·  F8"
+	if touch_width > 0. and screen.y >= screen.x * 1.55:
+		var unit := screen.x / touch_width
+		var width := minf(88., touch_width * .225)
+		button.scale = Vector2.ONE * unit * width / 104.
+		button.position = Vector2(4., 3.) * unit
+		button.size = Vector2(104., ceilf(44. * unit / button.scale.y))
+	else:
+		button.scale = Vector2.ONE
+		button.position = Vector2(14, 12)
+		button.size = Vector2(158, 38)
 
 
 func place_shortcut(button: Button, orders: bool) -> void:
@@ -364,12 +376,18 @@ func place_shortcut(button: Button, orders: bool) -> void:
 			button.text = "Rest & save  ·  F8" if at_rest else "Adventures  ·  F8"
 	elif game.hud.touch:
 		button.text = "Orders"
+	var hud = game.hud
+	if hud.touch and screen.y >= screen.x * 1.65 and hud.touch_width > 0. and hud.touch_width <= 540.:
+		var area := HUD.phone_shortcut(hud.sheet.size, hud.touch_width, hud.bar_offset, orders)
+		button.scale = hud.sheet.scale * 1.18
+		button.size = area.size / 1.18
+		button.position = area.position * hud.sheet.scale
+		return
 	button.scale = Vector2.ONE * (1.68 if tall else 1.0)
-	button.size = Vector2(158, 38)
+	button.size = Vector2(158, 38) if tall or not hud.touch else Vector2(128, 43)
 	if tall:
 		button.position = Vector2(294 if orders else 16, screen.y - 316 - game.hud.bar_offset * game.hud.sheet.scale.y)
 	elif game.hud.touch:
-		button.size = Vector2(128, 43)
 		button.position = Vector2(148 if orders else 12, screen.y - 51)
 	else:
 		button.position = Vector2(14, screen.y - (96 if orders else 51))

@@ -159,6 +159,7 @@ var framing := 0.
 var resume_zoom := 0.
 var portrait := false
 var tall_portrait := false
+var ancestry_space := 0.
 var roster: Array = []
 var index := -1
 var path := 0
@@ -427,9 +428,9 @@ func _layout_catalog() -> void:
 	begin.position = Vector2(472, 864) if portrait else Vector2(896, 601)
 	begin.size = Vector2(338, 66)
 	if portrait and showing_career:
-		begin.position = Vector2(251, 918)
+		begin.position = Vector2(251, 918 + ancestry_space)
 	elif tall_portrait:
-		begin.position = Vector2(482, 1156)
+		begin.position = Vector2(482, 1156 + ancestry_space)
 		begin.size.y = 96
 	var grid := open and browsing.is_empty()
 	var n := 0
@@ -1198,9 +1199,10 @@ func _layout() -> void:
 func _fit_screen(screen: Vector2) -> void:
 	portrait = screen.x / screen.y < 1.21
 	tall_portrait = screen.y >= screen.x * 1.55
+	ancestry_space = 336. if screen.y >= screen.x * 2.08 else 0.
 	var canvas := Vector2(840, 1020) if portrait else Vector2(1280, 720)
 	if tall_portrait:
-		canvas.y = 1344
+		canvas.y = 1344 + ancestry_space
 	panel.scale = Vector2.ONE * minf(screen.x / canvas.x, screen.y / canvas.y)
 	panel.size = canvas
 	panel.position = (screen - canvas * panel.scale) / 2
@@ -1215,7 +1217,7 @@ func _fit_screen(screen: Vector2) -> void:
 	compare_button.position = Vector2(690, 700) if portrait else Vector2(1122, 77)
 	compare_button.size = Vector2(130 if portrait else 112, 44)
 	if tall_portrait:
-		compare_button.position = Vector2(628, 706)
+		compare_button.position = Vector2(628, 706 + ancestry_space)
 		compare_button.size = Vector2(192, 64)
 	armor_button.position = card.position + Vector2(9, 8)
 	armor_button.size = Vector2(78, 43)
@@ -1238,18 +1240,26 @@ func _fit_screen(screen: Vector2) -> void:
 		var b := heroes[i]
 		b.position = Vector2((20 if portrait else 47) + 112 * (i % 3), 121 + 111 * floori(i / 3.0))
 		b.size = Vector2(108, 107)
+		if ancestry_space:
+			b.position.y = 150 + 144 * floori(i / 3.)
+			b.size.y = 138
 	if index >= 0:
 		_layout_classes()
 	practice.position = Vector2(20, 868) if portrait else Vector2(896, 436)
 	practice.size = Vector2(411 if portrait else 338, 58)
 	if tall_portrait:
-		practice.position.y = 1156
+		practice.position.y = 1156 + ancestry_space
 		practice.size = Vector2(446, 96)
 	heritage_button.position = Vector2(edit_button.position.x, 536)
 	heritage_button.size = Vector2(332, 40)
 	homeland_button.position = Vector2(edit_button.position.x, 634)
 	homeland_button.size = Vector2(332, 44)
-	back_to_classes.position = Vector2(581, 882) if portrait else Vector2(913, 611)
+	if ancestry_space:
+		heritage_button.position = Vector2(20, 891)
+		heritage_button.size = Vector2(458, 110)
+		homeland_button.position = Vector2(494, 891)
+		homeland_button.size = Vector2(326, 110)
+	back_to_classes.position = Vector2(581, 882 + ancestry_space) if portrait else Vector2(913, 611)
 	back_to_classes.size = Vector2(220 if portrait else 304, 50)
 	panel.queue_redraw()
 
@@ -1260,6 +1270,12 @@ func _layout_gallery() -> void:
 	browse_button.visible = not editing and not exploring
 	browse_button.position = Vector2(edit_button.position.x + 176, 77)
 	browse_button.size = Vector2(156, 44)
+	if ancestry_space:
+		browse_button.position = Vector2(162, 83)
+		browse_button.size = Vector2(190, 60)
+		if not editing:
+			edit_button.position.y = 586
+			edit_button.size.y = 92
 	edit_button.accessibility_name = "Back to races" if editing else "Customize appearance"
 
 
@@ -1338,7 +1354,7 @@ func _layout_classes() -> void:
 		if tall_portrait:
 			var row_height := 110. if count > 4 else 165.
 			var centered := i == count - 1 and count % 2 == 1
-			b.position = Vector2(222.5 if centered else 20. + 405. * (i % 2), 780. + row_height * floori(i / 2.))
+			b.position = Vector2(222.5 if centered else 20. + 405. * (i % 2), 780. + ancestry_space + row_height * floori(i / 2.))
 			b.size = Vector2(395., row_height - 10.)
 		elif portrait:
 			b.position = Vector2(20. + (width + 10.) * i, 747.)
@@ -1438,6 +1454,10 @@ func _draw_screen() -> void:
 	var column := _style(Color("09131de5"), Color("8470508e"), 10)
 	panel.draw_style_box(column, Rect2(edit_button.position.x - 11, 76, 354, 613))
 	var side := Rect2(9, 699, 822, 292) if portrait else Rect2(885, 76, 360, 613)
+	if ancestry_space:
+		panel.draw_style_box(column, Rect2(9, 699, 822, ancestry_space - 10))
+		_draw_phone_ancestry(h)
+		side.position.y += ancestry_space
 	if tall_portrait and not exploring and not showing_career:
 		side.size.y = panel.size.y - side.position.y - 29
 	panel.draw_style_box(column, side)
@@ -1451,9 +1471,9 @@ func _draw_screen() -> void:
 	_text(
 		edit_button.accessibility_name,
 		tab.position.x,
-		tab.position.y + 30,
+		tab.get_center().y + (9 if tab.size.y > 46 else 7),
 		332,
-		18,
+		24 if tab.size.y > 46 else 18,
 		GOLD,
 		true
 	)
@@ -1512,31 +1532,34 @@ func _draw_style() -> void:
 func _draw_gallery(h: Dictionary) -> void:
 	var x := heroes[0].position.x
 	panel.draw_string(
-		display, Vector2(x, 108), "Races", HORIZONTAL_ALIGNMENT_CENTER, 171, 22, GOLD
+		display, Vector2(x, 121 if ancestry_space else 108), "Races", HORIZONTAL_ALIGNMENT_CENTER, 142 if ancestry_space else 171, 22, GOLD
 	)
 	if browse_button.visible:
 		var search := _plate(browse_button, comparing and comparison == Comparison.RACES)
-		_text("Find by class", search.position.x, 105, search.size.x, 17, GOLD, true)
+		_text("Find by class", search.position.x, search.get_center().y + (8 if ancestry_space else 6), search.size.x, 23 if ancestry_space else 17, GOLD, true)
 	for i in roster.size():
 		var b := heroes[i]
 		var info: Dictionary = roster[i]
 		var active := index == i and not b.disabled
 		var box := _plate(b, active)
-		var face: Vector2 = box.position + Vector2(54, 34)
-		panel.draw_circle(face, 28.5, GOLD if active else EDGE)
+		var face: Vector2 = box.position + Vector2(54, 43 if ancestry_space else 34)
+		var radius := 35. if ancestry_space else 27.
+		panel.draw_circle(face, radius + 1.5, GOLD if active else EDGE)
 		panel.draw_texture_rect(
 			studio.drafts.get(info.id, HUD.PORTRAITS[info.id]),
-			Rect2(face - Vector2.ONE * 27, Vector2.ONE * 54),
+			Rect2(face - Vector2.ONE * radius, Vector2.ONE * radius * 2.),
 			false
 		)
 		_text(
-			info.name, box.position.x, box.end.y - 27, box.size.x,
-			17, GOLD if i == index else MILK, true
+			info.name, box.position.x, box.end.y - (33 if ancestry_space else 27), box.size.x,
+			23 if ancestry_space else 17, GOLD if i == index else MILK, true
 		)
-		var size := _fit_size(regular, race_names[i], box.size.x - 10., 15)
+		var size := _fit_size(regular, race_names[i], box.size.x - 10., 20 if ancestry_space else 15)
 		_text(race_names[i], box.position.x, box.end.y - 9, box.size.x, size, DIM)
 		if b.disabled:
 			panel.draw_style_box(_style(Color("080f19b8"), INK, 7), box)
+	if ancestry_space:
+		return
 	_rule(x + 4, 461, 324)
 	panel.draw_string(
 		display, Vector2(x, 483), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 21, MILK
@@ -1555,6 +1578,25 @@ func _draw_gallery(h: Dictionary) -> void:
 		_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 560, 332, 16, DIM, true)
 	var rect := _plate(homeland_button, exploring and not heritage)
 	_text(homeland_button.accessibility_name, x, rect.position.y + 29, rect.size.x, 18, GOLD, true)
+
+
+func _draw_phone_ancestry(h: Dictionary) -> void:
+	panel.draw_string(display, Vector2(20, 755), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 800, 36, MILK)
+	_text("Passive   ·   " + h.passive.name, 20, 805, 800, 30, GOLD, true)
+	_text(h.passive.description, 20, 850, 800, _fit_size(regular, h.passive.description, 800, 29), DIM)
+	if editing:
+		_text("Level %d   ·   %s" % [h.lineage_level, h.lineage_skill], 20, 948, 800, 28, GOLD, true)
+		return
+	if heritage_button.visible:
+		var skill: Dictionary = h.lineage_preview
+		var box := _plate(heritage_button, heritage)
+		panel.draw_texture_rect(HUD.ICONS[skill.icon], Rect2(34, 912, 68, 68), false)
+		_text(h.lineage_skill, 110, 936, 326, _fit_size(bold, h.lineage_skill, 326, 28), GOLD, true)
+		var required := "Level %d   ·   %d heroes" % [h.lineage_level, skill.min_party]
+		_text(required, 110, 973, 326, 25, DIM)
+		_chevron(Rect2(436, box.position.y, 36, box.size.y), not heritage)
+	var home := _plate(homeland_button, exploring and not heritage)
+	_text(homeland_button.accessibility_name, home.position.x, home.get_center().y + 9, home.size.x, 27, GOLD, true)
 
 
 func _draw_heritage(h: Dictionary) -> void:
@@ -1577,10 +1619,12 @@ func _draw_homeland(h: Dictionary) -> void:
 	var close := _plate(back_to_classes, false)
 	_text(back_to_classes.accessibility_name, close.position.x + 10, close.position.y + 32, close.size.x - 10, 18, GOLD, true)
 	_chevron(Rect2(close.position, Vector2(50, close.size.y)), false)
+	panel.draw_set_transform(Vector2(0, ancestry_space))
 	if heritage:
 		_draw_heritage(h)
 	else:
 		_draw_culture(h)
+	panel.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_culture(h: Dictionary) -> void:
@@ -1879,7 +1923,7 @@ func _fit_size(face: Font, text: String, width: float, preferred: int) -> int:
 
 func _draw_career(c: Dictionary) -> void:
 	var x := 20 if portrait else 896
-	var y := 730 if portrait else 109
+	var y := 730 + ancestry_space if portrait else 109.
 	var w := 800 if portrait else 338
 	var first: Dictionary = c.lesson
 	var caption := "%s   ·   %s" % [_weapon(c), _reach(first)]
@@ -1906,7 +1950,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var x := classes[0].position.x
 	panel.draw_string(
 		display,
-		Vector2(x, 748 if tall_portrait else 730 if portrait else 108),
+		Vector2(x, 748 + ancestry_space if tall_portrait else 730 if portrait else 108),
 		"Choose a class",
 		HORIZONTAL_ALIGNMENT_CENTER,
 		800 if portrait else 220,
@@ -1955,7 +1999,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var w := practice.size.x
 	var detail_width := 800. if portrait else w
 	_text(
-		guide, x, 1135 if tall_portrait else 854 if portrait else 135, detail_width,
+		guide, x, 1135 + ancestry_space if tall_portrait else 854 if portrait else 135, detail_width,
 		_fit_size(regular, guide, detail_width, 24 if tall_portrait else 16), DIM
 	)
 	var first: Dictionary = c.lesson

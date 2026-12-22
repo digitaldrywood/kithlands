@@ -602,15 +602,28 @@ try {
     assert.equal(roster[3].classes.length, 5);
     await page.setViewportSize({ width: 390, height: 844 });
     await shot("phone-classes");
-    await press(34, 252);
+    const listing = page.waitForResponse(
+      (r) => r.ok() && new URL(r.url()).searchParams.get("list") === "1",
+      { timeout: 8000 },
+    );
+    await press(75, 35);
+    assert.equal((await (await listing).json()).length, 9);
+    await shot("phone-saves");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    await press(34, 200);
     await shot("phone-brin", 1250);
-    await press(195, 597);
+    await press(118, 471);
+    await shot("phone-ancestry");
+    await press(320, 616);
+    await shot("phone-back");
+    await press(195, 676);
     await shot("phone-fifth");
-    await press(110, 669);
+    await press(110, 747);
     await shot("phone-preview", 340);
-    await press(34, 201);
+    await press(34, 134);
     await page.waitForTimeout(900);
-    await press(288, 511);
+    await press(288, 586);
     chosen = roster[0].classes[1];
     await shot("phone-selected");
     assert.deepEqual(creations, []);
@@ -625,7 +638,7 @@ try {
   const begin = performance.now();
   const enter = () =>
     phoneClasses
-      ? press(302, 669)
+      ? press(302, 747)
       : press(touch ? 620 : 1040, touch ? 903 : 641);
   if (process.argv.includes("--slow-create")) {
     assert(compare);
@@ -686,10 +699,18 @@ try {
     // so the Adventures shortcut is visible before pressing F8.
     await page.keyboard.press("Enter");
     await hero();
+    if (phoneClasses) {
+      await shot("phone-field");
+      await press(130, 730);
+      await shot("phone-orders");
+      await page.keyboard.press("Escape");
+      await hero();
+    }
     const saved = page.waitForResponse(
       (r) => r.ok() && new URL(r.url()).searchParams.get("list") === "1",
     );
-    await page.keyboard.press("F8");
+    if (phoneClasses) await press(45, 730);
+    else await page.keyboard.press("F8");
     const cards = await (await saved).json();
     assert.equal(cards.length, 9);
     if (draft) {

@@ -977,6 +977,11 @@ func avoid_residents() -> void:
 		_layout()
 
 
+static func phone_shortcut(view: Vector2, width: float, offset: float, orders: bool) -> Rect2:
+	var height := ceilf(44. * view.x / maxf(1., width))
+	return Rect2(161. if orders else 8., view.y - offset - 116. - height, 145., height)
+
+
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var portrait := view.y > view.x * 1.25
@@ -1079,6 +1084,9 @@ func _layout() -> void:
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
 	joystick.position = Vector2(34, h - bar_offset - (322 if portrait else 201))
+	if phone:
+		var save_area := phone_shortcut(sheet.size, touch_width, bar_offset, false)
+		joystick.position.y = minf(joystick.position.y, save_area.position.y - joystick.size.y - 8.)
 	route.context_button(self, dy + 104)
 	_layout_recipe(dy + 104)
 	var tx := (w - 344) * 0.5
