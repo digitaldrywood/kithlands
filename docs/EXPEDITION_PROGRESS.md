@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Reading the newt before it erupts
+
+In d3d30876 the Cinderling, Bellows Newt and Cinder Tollman spit toward a target, then crouch with a closed jaw and spread their gills before Cooling crust erupts around them. In the [matched Chrome views](proofs/expedition-newt-ggyWEqsi/casts.jpg) the old sequence is on top. Read left to right from Molten seed through the brace, upward heave and impact. In 5a323106 the ground ring, rising wave and local light use the same elapsed time as the HUD between server updates. Only the server determines the impact, affected area and stun.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_bank_test.gd" with the actual opener and pulse durations for all three variants at 12, 30, 60 and 120 Hz with normal and reduced motion. The initial joint rotation brought the gill tips closer. Measuring tip separation caught it. Checks passed after reversing the flare, including foot drift, ground clearance, a single attack, recovery and respawn. Headless field_rupture_test.gd and field_save_queue_test.gd passed timing, interruption and pause checks. Prettier passed on the browser test.
+
+Ran node client/e2e/expedition-party-battle.mjs 23054 --vent --windup, then repeated with --vent --touch --dodge --reduced and --surge --touch --windup. Inspected all three. The stationary hero went from 25 to 17 HP in both builds. Rook [dodged both blasts](proofs/expedition-newt-ggyWEqsi/dodge.webp) with 25 HP and the newt was stunned for 0.85 seconds. [Glassback in the reef](proofs/expedition-newt-ggyWEqsi/reef.webp) retained its own windup and impact. The local Mac build passed signature verification, 206 JSON checks and headless Fenn Song and Rook Oath first-quest reloads. Native visual inspection is pending.
+
 ## December 22 · Returning from the class finder
 
 In d11cba72 the class finder explains unavailable combinations above the eligible races. With the pointer on Alden, pressing Escape twice used to [leave the catalog open](proofs/expedition-catalog-JbJD4KQD/HJdrRA.webp). The class list was unchanged, so the old test passed. It now checks the Compare button as well. The same keystrokes [restore Rowan’s Pine Hunter draft](proofs/expedition-catalog-JbJD4KQD/DhEBtS.webp). All twelve customization arrows now identify the direction, trait and current choice, including ancestry-specific names. VoiceOver and physical tablet checks remain open.
