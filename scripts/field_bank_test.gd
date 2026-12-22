@@ -39,6 +39,7 @@ func _run() -> void:
 			for side in [-1., 1.]:
 				for size in ["hatchling", "hunter", "guardian"]:
 					_pivot(model, size, rate, side)
+					_pursuit(model, size, rate, side)
 			for at in [.04, .54, .77]:
 				for size in ["hatchling", "hunter", "guardian"]:
 					_brake(model, size, rate, at)
@@ -473,6 +474,54 @@ func _pivot(model: String, variant: String, rate: int, side: float) -> void:
 	var report := "%s %s %d Hz %+.0f pivot drift %.6f settle %.6f" % [model, variant, rate, side, drift, settling]
 	print(report)
 	if drift > .002 or settling > .002 or lifted.has(0):
+		push_error(report)
+		failed = true
+	a.free()
+
+
+func _pursuit(model: String, variant: String, rate: int, side: float) -> void:
+	var a := _predator(model, variant)
+	var driver = a._creature._native
+	var dt := 1. / rate
+	var scale_y := a._rest_scale.y
+	a.motion = 0.
+	a._creature.advance(a, Vector3.ZERO, dt, 0., 0.)
+	var anchors := PackedVector3Array()
+	var ground := PackedFloat32Array()
+	for limb in driver.limbs:
+		anchors.append(_toe(limb))
+		ground.append(_toe(limb).y)
+	var turn_drift := 0.
+	var chase_drift := 0.
+	var minimum: int = driver.limbs.size()
+	for tick in range(rate):
+		var running := tick >= rate / 3
+		var angle: float = 0. if running else side * ACTOR.LUNGE_TURN_RATE[model] * dt
+		var delta := Vector3.BACK * 1.65 * dt if running else Vector3.ZERO
+		a.rotation.y += angle
+		a.phase += dt
+		a.position += a.basis * delta * scale_y
+		if running:
+			a.motion = lerpf(a.motion, 1., 1. - exp(-dt * 17.))
+		a._creature.advance(a, delta, dt, 0., 0., false, angle)
+		_check_feet(a)
+		var planted := 0
+		for i in driver.limbs.size():
+			var toe := _toe(driver.limbs[i])
+			if toe.y - ground[i] > .001 * scale_y:
+				anchors[i] = Vector3.INF
+				continue
+			planted += 1
+			if not anchors[i].is_finite():
+				anchors[i] = toe
+			elif running:
+				chase_drift = maxf(chase_drift, toe.distance_to(anchors[i]))
+			else:
+				turn_drift = maxf(turn_drift, toe.distance_to(anchors[i]))
+		minimum = mini(minimum, planted)
+	var report := "%s %s %d Hz %+.0f pursuit turn %.6f run %.6f support %d" % [model, variant, rate, side, turn_drift, chase_drift, minimum]
+	print(report)
+	if turn_drift > .002 or chase_drift > .002 or minimum * 2 < driver.limbs.size():
 		push_error(report)
 		failed = true
 	a.free()

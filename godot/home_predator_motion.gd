@@ -11,6 +11,7 @@ var pivot := 0.
 var stopped := .4
 var stride_weight := 0.
 var pivoting := false
+var departure := 0.
 var limbs: Array[Limb] = []
 var _feet := PackedVector4Array()
 
@@ -32,6 +33,9 @@ class Limb:
 	var duration := .2
 	var lift_height := 0.
 	var stepped := false
+	var launch := Vector3.ZERO
+	var release := 0.
+	var start_yaw := 0.
 
 	func _init(body: Node3D, leg: Node3D, ankle: Node3D, side: float, i: int, shell: bool) -> void:
 		upper = leg
@@ -52,23 +56,33 @@ class Limb:
 		reach = length + end.length() - .002
 
 	func reset_pivot() -> void:
+		release = 0.
 		yaw = 0.
 		swing_time = 0.
 		lift_height = 0.
 		stepped = false
 
+	func start_run(first: float) -> void:
+		launch = foot.rotated(Vector3.UP, yaw) + Vector3.UP * lift_height
+		start_yaw = yaw
+		release = .44 if offset == first else .94
+
 	func turn_foot(turn: float, dt: float, halt: float, can_step: bool) -> void:
 		yaw -= turn
 		var threshold := .14 if stepped or offset > 0. else .056
-		if swing_time <= 0. and can_step and (absf(yaw) >= threshold or (halt > 0. and absf(yaw) > .0001)):
-			duration = clampf(.075 * dt / maxf(absf(turn), .00001), .08, .2)
+		var trailing := absf(yaw) >= threshold and yaw * turn < 0.
+		var settling := halt > 0. and absf(yaw) > .0001
+		if swing_time <= 0. and can_step and (trailing or settling):
+			duration = clampf(.075 * dt / maxf(absf(turn), .00001), maxf(2. * dt, .049), .2)
 			swing_time = duration
 			stepped = true
 		if swing_time <= 0.:
 			return
 		var before := smoothstep(0., duration, swing_time)
 		swing_time = 0. if swing_time <= dt + .00001 else swing_time - dt
-		var target := clampf(turn / maxf(dt, .001) * .15, -.06, .06)
+		var rate := turn / maxf(dt, .001)
+		var lead := maxf(minf(absf(rate) * .15, .06), absf(rate) * duration * .55)
+		var target := signf(rate) * minf(.32, lead)
 		yaw = lerpf(target, yaw, smoothstep(0., duration, swing_time) / maxf(before, .000001))
 		lift_height = .067 * sin(PI * swing_time / duration)
 
@@ -79,6 +93,10 @@ class Limb:
 		var lift := sin(PI * clampf((t - .56) / .44, 0., 1.))
 		var point := foot.rotated(Vector3.UP, sweep * motion * curvature)
 		point += bearing * sweep * motion + Vector3.UP * lift * .093 * motion
+		if release > 0.:
+			var blend := 1. - smoothstep(0., .44, release)
+			yaw = start_yaw * (1. - blend)
+			point = launch.lerp(point, blend) + Vector3.UP * lift * .093 * motion * (1. - blend)
 		if turning:
 			point = foot.rotated(Vector3.UP, yaw) + Vector3.UP * lift_height
 		elif halt >= .32:
@@ -88,6 +106,7 @@ class Limb:
 			var progress := clampf((halt - (.16 if t < .5 else 0.)) / .16, 0., 1.)
 			var swing := sin(PI * progress)
 			var height := .065 * motion * swing * (1. - lift)
+			yaw *= 1. - smoothstep(0., 1., progress)
 			point = point.lerp(foot, smoothstep(0., 1., progress)) + Vector3.UP * height
 			lift = lerpf(lift, 0., progress) + swing * (1. - lift) * .7
 		var toe := point - frame * upper.position
@@ -133,6 +152,7 @@ func reset() -> void:
 	bearing = Vector3.BACK
 	stopped = .4
 	stride_weight = 0.
+	departure = 0.
 	pivoting = false
 	for limb in limbs:
 		limb.reset_pivot()
@@ -152,13 +172,31 @@ func travel(displacement: Vector3, turn: float, dt: float) -> void:
 		curvature = lerpf(curvature, turn / distance, response)
 	else:
 		stopped = minf(.4, stopped + dt)
-	var slow_turn := displacement.length_squared() < .00000001 and absf(turn) <= dt * 1.2
-	if slow_turn and absf(turn) > .00001:
+	var stationary := displacement.length_squared() < .00000001
+	if stationary and absf(turn) > .00001:
+		if not pivoting:
+			for limb in limbs:
+				limb.release = 0.
+		departure = 0.
 		pivoting = true
-	elif pivoting and (not slow_turn or (stopped >= .4 and not limbs.any(_adjusting))):
+	elif pivoting and (not stationary or (stopped >= .4 and not limbs.any(_adjusting))):
 		pivoting = false
-		for limb in limbs:
-			limb.reset_pivot()
+		if stationary:
+			for limb in limbs:
+				limb.reset_pivot()
+		else:
+			var first := 0.
+			for limb in limbs:
+				if limb.swing_time > 0.:
+					first = limb.offset
+					break
+			departure = 1.
+			step = (.56 - first) * TAU
+			bearing = displacement / distance
+			curvature = turn / distance
+			for limb in limbs:
+				limb.start_run(first)
+	var advance := distance / span
 	if pivoting:
 		var active := -1.
 		for limb in limbs:
@@ -169,7 +207,18 @@ func travel(displacement: Vector3, turn: float, dt: float) -> void:
 			limb.turn_foot(turn, dt, stopped, active < 0. or active == limb.offset)
 			if limb.swing_time > 0.:
 				active = limb.offset
-	step = fposmod(step + TAU * distance / span, TAU)
+	elif departure > 0.:
+		advance += minf(advance, maxf(0., departure - .56) * .5)
+		departure = maxf(0., departure - advance) if stopped < .32 else 0.
+		for limb in limbs:
+			if limb.release <= 0.:
+				continue
+			limb.start_yaw -= turn
+			limb.launch = limb.launch.rotated(Vector3.UP, -turn) - displacement
+			limb.release -= advance
+			if limb.release <= 0. or stopped >= .32:
+				limb.reset_pivot()
+	step = fposmod(step + TAU * advance, TAU)
 
 
 func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float, stagger := 0., cast_pose := Vector2.ZERO, vent := Vector2.ZERO) -> void:
@@ -194,7 +243,7 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	var base_pose := body.transform
 	base_pose.origin += translation
 	if stopped == 0.:
-		stride_weight = motion
+		stride_weight = 1. if departure > 0. else motion
 	for limb in limbs:
 		limb.place(base_pose, step / TAU, span, stride_weight, bearing, curvature, stopped, pivoting)
 	var bite := hit
