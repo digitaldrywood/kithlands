@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Checking founder classes on Mac
+
+The local Apple silicon app with 6d9153b5 passed `Kithlands.app/Contents/MacOS/Kithlands --headless --origin=<id> --class=<path>` for all 38 roster pairs and a default launch. Each used an isolated save and checked the first quest and reload. Missing origin, duplicate class and Alden with song were rejected. After the zoom fix in 9f2b8ff7, I repeated the default launch and alden/chain, fenn/song and rook/oath. Both bundles passed `codesign --verify --deep --strict` and matched all 206 shared JSON files. The targeted `go test ./cmd/mill_preview -run '^Test(FounderLoadouts|AllClassLessons)$' -count=1` passed from server. These checks leave native Metal appearance and frame pacing open.
+
+## December 21 · Inspecting armor after a skill
+
+In 9f2b8ff7, comparing two skills pulls back to show the full movements and restores the previous close-up when both finish. Changing classes mid-action restores it too. A manual zoom takes precedence. I inspected [mouse](proofs/expedition-inspect-VkEwjHvl/desktop.webp) and [emulated touch](proofs/expedition-inspect-VkEwjHvl/touch.webp) captures of the bow shot, return and plate comparison. Both runs saved and reloaded the hero. Checks passed with `godot --headless --path godot --script "$PWD/scripts/field_class_picker_test.gd" --quit-after 150`, `node client/e2e/expedition-headwear.mjs 22843 --outfits` and the same browser command with `--touch`.
+
 ## December 21 · Healing thresholds in HP
 
 In 025a6234 open Party orders, select your healer and edit Normal or Boss. Adjust Heal at to preview each ally’s HP cutoff. [Mira’s Boss settings](proofs/expedition-healing-LZNckiQZ/levels.webp) compare 80% and 75%. At 80% Rook qualifies at 44 HP in this party. At 75% he qualifies at 41 HP. The preview uses current maximum HP and rounds down. The server still decides who receives a heal. The [portrait layout](proofs/expedition-healing-LZNckiQZ/portrait.webp) keeps skill priority and Save visible.
