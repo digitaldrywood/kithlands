@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Getting into the saddle
+
+Build 4e2de1ef blends the rider’s last pose into the moving saddle over half a second. The mount appears under the rider during the lift. Loading a mounted save and choosing reduced motion skip the lift. [Riverfolk Bay in the browser](proofs/expedition-saddle-gbU395PV/riverfolk.webp) shows the rider before, during and after the reveal.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --dismount` across all nine origins at 30, 60 and 120 Hz. Checked wrist and rig displacement, settling, coat restoration and releasing during a moving ascent. Ran `node client/e2e/expedition-mount.mjs 23083 --mount-strip --dismount-strip` through buying, riding, dismounting, reloading and riding again. Inspected the browser sequence for Alden only. Prettier, the terrain visibility tests and the client build passed.
+
 ## December 22 · Clear boss targets
 
 The minimap covered Vesper’s name and took the tap. Build 71a1d8c8 reserves room for the current map size before laying out the target and room instructions. [Compare the failed tap, corrected preview and selection](proofs/expedition-compass-WXWUJHBS/den.webp). Ran `node client/e2e/expedition-party-battle.mjs 23081 --court --preview --tall` in the Den and repeated with `--belfry` and `--steward`. All three bosses selected without pursuit. Inspected both views in each room. Headless `scripts/field_ranged_camera.gd` checked portrait clearance at 85%, 100% and 120%, 192 cavern corners and 192 boss views.
