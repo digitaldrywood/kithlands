@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Tall phone save and return
+
+`node client/e2e/expedition-headwear.mjs 23227 --touch --phone-classes` passed in Chrome at 390×844 on a008f97e. Checked [class selection](proofs/expedition-ridges-YOUgQ3tH/phone-selected.webp), [field shortcuts](proofs/expedition-ridges-YOUgQ3tH/phone-field.webp), [party orders](proofs/expedition-ridges-YOUgQ3tH/phone-orders.webp) and a [saved Pine Hunter](proofs/expedition-ridges-YOUgQ3tH/saved.webp). The slot labels are clearer, but the recap and footer remain soft. Refreshing text on visibility changes in cc024acd changed zero pixels in the two Saves captures and was removed. The runtime matches the tested build. Physical touch remains open.
+
 ## December 22 · Every founder on Apple silicon
 
 Local build a008f97e passed all 38 allowed origin and class pairs across the nine homelands in `shared/field_roster.json`. Each run created a hero, reached home, tested the first quest and reloaded a private save. The 153 MiB app passed `codesign --verify --deep --strict` and byte comparisons for all 206 shared JSON files. Build with `FIELD_PORT=23228 FIELD_TEMP_APP=1 bash scripts/expedition.command app` on an unused port. Run the packaged `Contents/MacOS/Kithlands --headless --origin=alden --class=cleave` for each origin ID and its paths. These runs do not test Metal, window input or download notarization.
