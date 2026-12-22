@@ -6,6 +6,8 @@
 
 The stationary goblin formerly dragged each boot about 59 cm on a near half turn. scripts/field_goblin_turn_test.gd measured under 18 mm per boot during intervals when that boot stayed within 10 mm of resting height. Tests ran in both directions at 30, 60 and 120 Hz with no simultaneous foot lift or root travel. I inspected seven frames each in Glasshouse and Ashfall with FIELD_GOBLIN_TURN=1. Native Metal playback remains open.
 
+The regular browser export of 42668b38 passed expedition-return.mjs --timing for Rook and Fenn. In headless Chrome, Ashfall revealed in 9.63 s cold and 8.18 s on reload. Glasshouse revealed in 9.69 s cold and 8.27 s on reload. I inspected both cold and reload views and compared the preview server’s index.pck byte for byte against the tested pack.
+
 ## December 22 · Stone flight on Apple silicon
 
 [Mac build cc34e408](../client/tmp/expedition-23353/Kithlands.app) includes the wolf leg, goblin arm and stone flight changes in the browser preview. The 154 MiB app passed codesign --verify --deep --strict. All 206 shared JSON files matched byte for byte. Running the packaged executable with --headless, --origin and --class for each of 38 distinct pairings passed creation, homeland arrival, the first quest and save reload. These tests use the dummy renderer. The new goblin turn in e46602d5 came after this build and the Metal comparison remains open.
