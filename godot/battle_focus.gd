@@ -690,9 +690,7 @@ static func draw_notice(hud, warning: String = "") -> void:
 	var rect := notice_rect(hud, extent + Vector2(0., extra), above, bottom, inset)
 	if under_target:
 		var plaque: Rect2 = hud.pursue.get_rect().merge(hud.target.get_rect())
-		var top := plaque.end.y + 41.
-		if _show_credit(hud) or _ally_cue(hud):
-			top += 30.
+		var top := below_target(hud)
 		rect.position = Vector2(plaque.get_center().x - rect.size.x * .5, top)
 	if above and (other or secondary) and not hud.warning_obstacles.is_empty():
 		var span := maxf(extent.x, minf(width + 28., 326.) if secondary else 0.)
@@ -744,15 +742,23 @@ static func draw_notice(hud, warning: String = "") -> void:
 		row.position.y += 21
 
 
+static func below_target(hud) -> float:
+	if not hud.target.visible:
+		return 14.
+	var bottom: float = hud.target.get_rect().end.y + 9.
+	if not hud.foe.is_empty():
+		bottom += 32.
+		if _show_credit(hud) or _ally_cue(hud):
+			bottom += 30.
+	return bottom
+
+
 static func notice_rect(hud, extent: Vector2, above: bool, bottom: float, inset: float) -> Rect2:
 	if hud.loot_button and hud.loot_button.visible:
 		bottom = minf(bottom, hud.loot_button.position.y / hud.sheet.scale.y - 10.)
 	var rect := Rect2((hud.sheet.size.x + inset - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
 	if above:
-		var cast_space := 32 if not hud.foe.is_empty() else 0
-		if _show_credit(hud) or _ally_cue(hud):
-			cast_space += 30
-		rect.position.y = hud.target.get_rect().end.y + cast_space + 9 if hud.target.visible else 14.
+		rect.position.y = below_target(hud)
 		var guiding: bool = hud.info.get("fellow", {}).get("active", false) and not hud.info.combat and not hud.info.get("hide_objective")
 		if guiding or (hud.objective_pointer.has_area() and rect.grow(4.).intersects(hud.objective_pointer)):
 			rect.position.y = bottom - extent.y

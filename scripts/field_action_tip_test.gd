@@ -101,7 +101,7 @@ func run() -> void:
 	assert(right.position.x > 800 and not right.intersects(hud.skill_obstacles[0]))
 	hud.info.combat = false
 	assert(HUD.BAR._combat_tip(hud, middle) == middle)
-	hud.foe = {"id": "target"}
+	hud.foe = {"id": "target", "cast": ""}
 	assert(HUD.BAR._combat_tip(hud, middle) == right)
 	hud.skill_obstacles.append(Rect2(970, 420, 100, 82))
 	var left := HUD.BAR._combat_tip(hud, middle)
@@ -130,6 +130,28 @@ func run() -> void:
 	assert(upper.end.y <= 500 and not upper.intersects(hud.skill_obstacles[0]))
 	hud.overlay_areas.append(upper)
 	assert(HUD.BAR._combat_tip(hud, low) == low)
+	hud.overlay_areas.clear()
+	hud.sheet.size = Vector2(688, 1489)
+	hud.info.combat = true
+	hud.info.focus = {"quest": {"name": "Watch"}}
+	hud.collapsed = false
+	hud.journal_button.position.y = 346
+	hud.target.show()
+	hud.target.position = Vector2(596, 298)
+	hud.target.size = Vector2(74, 79)
+	hud.skill_obstacles.assign([Rect2(390, 1040, 100, 100)])
+	var phone_low := Rect2(228, 1022, 448, 143)
+	var phone_high := HUD.BAR._combat_tip(hud, phone_low)
+	assert(phone_high.position.y >= 448 and phone_high.end.y < phone_low.position.y, "Skill inspection obscures target or quest credit")
+	hud.info.focus.clear()
+	hud.info.ally_answered = true
+	hud.info.ally_cue = "Cover"
+	assert(HUD.BAR._combat_tip(hud, phone_low) == phone_high)
+	hud.info.ally_cue = ""
+	var clear := HUD.BAR._combat_tip(hud, phone_low)
+	assert(clear.position.y >= 418 and clear.position.y < phone_high.position.y)
+	hud.overlay_areas.append(clear)
+	assert(HUD.BAR._combat_tip(hud, phone_low) == phone_low)
 	_lineage_handoff(hud)
 	hud.info = {"leader": 0, "party": party.party, "gold": 0}
 	potion.merge({"id": "potion", "icon": "potion", "locked": false, "remaining": 0., "name": "Potion"})

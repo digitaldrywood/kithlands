@@ -323,19 +323,20 @@ static func draw_inspection(hud, slot: int) -> void:
 	var extent := Vector2(352, lines.size() * 21 + 26)
 	var portrait := area.y > area.x * 1.25
 	var right := area.x - extent.x - 14.
-	var candidates := [Vector2(right, 280 if portrait else 244), Vector2(14, 310)]
+	var top: float = hud.FOCUS.below_target(hud) if portrait else 0.
+	var candidates := [Vector2(right, maxf(280., top) if portrait else 244.), Vector2(14, maxf(310., top))]
 	if not portrait:
 		candidates.append(Vector2(right, maxf(10., area.y - extent.y - 120.)))
 	if hud.reward_left > 0:
 		hud.overlay_areas.append(hud._reward_rect())
-		candidates.insert(0, Vector2(right, hud._reward_rect().end.y + 10.))
+		candidates.insert(0, Vector2(right, maxf(top, hud._reward_rect().end.y + 10.)))
 	if portrait and area.y - extent.y >= 800:
-		candidates.push_front(Vector2(right, area.y - extent.y - 247.))
+		candidates.push_front(Vector2(right, area.y - hud.bar_offset - extent.y - 247.))
 	var best := Rect2()
 	var cost := INF
 	for origin: Vector2 in candidates:
 		var box := Rect2(origin, extent)
-		if box.position.y < 10 or box.end.y > area.y - 110:
+		if box.position.y < maxf(10., top) or box.end.y > area.y - 110. - hud.bar_offset:
 			continue
 		var overlap := 0.
 		for obstacle in hud.overlay_areas:

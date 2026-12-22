@@ -43,7 +43,8 @@ static func _combat_tip(hud, bounds: Rect2) -> Rect2:
 	if not hud.info.get("combat") and not hud.foe:
 		return bounds
 	if hud.touch and area.y > area.x * 1.25 and area.x >= 648:
-		var upper := Rect2(Vector2(12, maxf(300, hud.journal_button.position.y)), bounds.size)
+		var top := maxf(300., hud.journal_button.position.y)
+		var upper := Rect2(Vector2(12, maxf(top, hud.FOCUS.below_target(hud))), bounds.size)
 		if hud.overlay_areas.any(func(r): return r.grow(6.).intersects(upper)):
 			return bounds
 		var lower_cost := 0.

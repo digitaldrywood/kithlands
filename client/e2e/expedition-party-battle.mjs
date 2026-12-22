@@ -1505,6 +1505,32 @@ try {
       assert.deepEqual(errors, []);
     }
     if (phone) {
+      if (process.argv.includes("--inspect-skill")) {
+        const input = await page.context().newCDPSession(page);
+        const commands = [];
+        const record = (request) => {
+          if (
+            request.url().includes("/step?") &&
+            request.postDataJSON()?.action
+          )
+            commands.push(request.postDataJSON().action);
+        };
+        page.on("request", record);
+        await input.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x: 80, y: 727 }],
+        });
+        await page.waitForTimeout(780);
+        await shot("phone-skill");
+        await input.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await page.waitForTimeout(250);
+        page.off("request", record);
+        assert.deepEqual(commands, []);
+        await input.detach();
+      }
       await page.touchscreen.tap(310, 799);
       await page.waitForTimeout(460);
       await shot("phone-bags");
