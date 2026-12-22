@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Two front feet before the hind pair
+
+In 1fd2745b the second forefoot swings forward before the first one touches down. Its reach follows travel speed, with the most extension during a forward run. [The bay at normal speed and quarter speed](proofs/expedition-forefeet-qCN7FGkC/bay.mp4) shows the old jump on the left and the new one on the right. Both captures have 109 frames with no interval above 17 ms. The second foot previously came down 9–28 cm behind its neutral stance. It now arrives 7–37 cm ahead. In six of nine 30 Hz runs it used to strike in the same frame as the first hind foot. All [27 straight running cases](proofs/expedition-forefeet-qCN7FGkC/contact.csv) now separate the two front contacts and the first rear contact by 33–67 ms each.
+
+I inspected the [boar in profile](proofs/expedition-forefeet-qCN7FGkC/boar.webp), [bay from behind](proofs/expedition-forefeet-qCN7FGkC/rear.webp) and [bay during play](proofs/expedition-forefeet-qCN7FGkC/hud.webp). The earlier build is above the revision. These are the nearest captured frames at three input times, not synchronized physics ticks. The boar baseline missed 100 ms before touchdown. A notification appears in the last gameplay view. On 22929 and 22932 I ran `node client/e2e/expedition-mount.mjs PORT --motion-strip --landing-run` with --close for rear and --close --profile for side, setting KITHLANDS_RIDER=rook for the boar. The revised rear run passed the gameplay assertions and Chrome exited, but I stopped the stalled Node cleanup process.
+
+Headless field_jump_test.gd passed --run-landings, --landing-stops, --yaw-landings, --steer-landings, --walk-landings, --contacts-only and --bridge-only. Eight Vitest cases and npm run build passed. All 30 downloadable pack hashes were unchanged. The locally signed app matched all 206 JSON files and passed headless Fenn and Rook reloads. The full Go run for the council history passed and the subsequent fieldwork run started. Native Metal motion and visual review of the other seven mount families remain open.
+
 ## December 21 · Landmarks after the council
 
 In 3143fac5 the nine council speakers describe how to reach the first worksite. [Nim and Siv give directions](proofs/expedition-work-pYY14h8A/landmarks.webp) in the portrait conversation and the landscape journal. Oren should cross the boardwalk west before turning north to the pools. Vara can follow the violet crystals over the north bridge. These directions are relative to the speaker.
