@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Matching the live browser route
+
+I compared [arrival views with and without the interface](proofs/expedition-route-WsdrXrj8/compare.webp) from cbfdc8e3 on the left and c50af473 on the right. I also inspected the [buildings and geology](proofs/expedition-route-WsdrXrj8/places.webp) and [three camera arcs](proofs/expedition-route-WsdrXrj8/arcs.webp). The 435 camera samples matched the earlier Chrome report exactly. This comparison checks for browser regressions. A matched Metal run of the same revision is still required.
+
+With FIELD_GLASS, FIELD_DOORWAYS, FIELD_CROWNS and FIELD_COAST_MOTION set to 1, `node client/e2e/expedition-benchmark.mjs 23277` and `node client/e2e/expedition-benchmark.mjs --verify-route client/tmp/expedition-benchmark-3Gf803/report.json` verified 52 browser views and 435 samples. The local temporary folder may expire during cleanup. The compressed sheets retain all 52 views.
+
 ## December 22 · Room for passing couriers
 
 In c50af473 workers consider a courier’s next step and the midpoint of their own movement. On the earlier version, 38 of 120 crossings put tools through another character. The revised headless `field_civic_test.gd -- --tool-clearance` run passed all 120 crossings and nine counter sweeps. The --square and --crowded-shift checks also passed. The mesh tests sample tools against hands, sleeves, clothing and carried items. The shop tests use local shop layouts.
