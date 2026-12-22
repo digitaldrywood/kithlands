@@ -215,7 +215,10 @@ async function run() {
   });
   page = context.pages()[0];
   const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("pageerror", (e) => {
+    if (!errors.length) console.error((e.stack ?? e.message).slice(0, 800));
+    errors.push(e.message);
+  });
   page.on("console", (m) => {
     if (m.text().includes("SCRIPT ERROR")) {
       if (!errors.length) console.error(m.text().slice(0, 500));
@@ -2073,6 +2076,12 @@ async function run() {
       assert(result.camp_pouch.includes("Quarry Howler"));
       assert(result.message.includes(result.camp_pouch));
       assert(result.loot.some((p) => p.near && p.name === "Quarry Howler"));
+      await frame(
+        (f) =>
+          !f.story?.id &&
+          f.loot?.some((p) => p.near && p.name === "Quarry Howler"),
+        30000,
+      );
       await shot("payout");
       await page.waitForTimeout(1000);
       await shot("pouch");
