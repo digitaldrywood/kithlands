@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Healing from the party list
+
+66bdbb79 gives each hero a roughly 50-pixel-high row at 390 × 844. Mend and attacker selection have independent square buttons. The target sits below the party to keep those actions clear. Compare [inspect, cast and cooldown](proofs/expedition-mend-M14mhqfT/heal.webp), [boss handoffs](proofs/expedition-mend-M14mhqfT/switch.webp) and [tablet and desktop](proofs/expedition-mend-M14mhqfT/inspect.webp).
+
+Ran node client/e2e/expedition-turn.mjs 23018 --directed-mend with --phone, --portrait and desktop defaults. Holding the button sent no command. One tap healed Rook from 20 to 25 HP without changing leaders. Tapping during cooldown sent no extra command. Ran node client/e2e/expedition-party-battle.mjs 23018 --hybrids --phone --retina and checked the return to Kest. Headless scripts/field_ranged_camera.gd checked party targets alongside one through nine abilities, 192 cavern corners and 192 boss views. Both browser scripts passed Prettier, all 14 field_magic and battleTargeting tests passed and npm run build passed. All 30 packs matched the previous browser build.
+
 ## December 22 · A larger touch bar
 
 ecf25366 gives narrow portrait touch screens a second row once the learned skills and bag exceed five buttons. The full bar went from roughly 33 to 53 display pixels per button at 390 × 844. See the [double-density comparison and open bags](proofs/expedition-thumb-j3ARXCZQ/display.webp), [party handoffs](proofs/expedition-thumb-j3ARXCZQ/party.webp) and [tablet layout](proofs/expedition-thumb-j3ARXCZQ/tablet.webp). The first double-density run still used one row. Checking the outgoing command caught the missed tap even when the party used its own abilities.
