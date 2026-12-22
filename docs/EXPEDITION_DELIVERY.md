@@ -6,6 +6,17 @@
 
 [Open the local Apple silicon app](../client/tmp/expedition-23270/Kithlands.app) to try build e153625a. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
+## Your first quest
+
+1. Choose a level-one hero. For a first trip through the fields, pick Alden and look for the gold !. For an underwater investigation, pick Fenn and look for [the discarded vials](#start-fenns-investigation).
+2. Use W and S to move, A and D to turn, and Q and E to strafe unless you assigned Q to a skill. Drag with the left mouse button to look around or hold the right button to steer. Scroll to zoom. Press Home or backslash to center the camera. On a tablet, move with the stick, drag the scenery to look around and pinch to zoom.
+3. Walk up to the marked person or clue. Click it or press F, then choose **Accept quest**. J opens the journal. M opens the map. Selecting a distant objective shows where to go. You walk there yourself.
+4. When you reach Kit’s bread quay in Alden’s story, accept **The last bread boat**. Then [cut three sheaves of wheat](proofs/expedition-bakery-5tzCyDBf/web-wheat-before.webp), grind them at the mill and bake one basket. Deliver it to any island still waiting for bread. Return for the next load.
+5. In a fight, Tab selects an enemy. Right-click to engage and use the keys shown on the action bar. Step out of marked areas before the cast ends. Click a sparkling body or press Y to see the loot. Shift-click takes everything that fits. Press B to open Bags.
+6. After recruiting companions, use F1 through F3 to take control of a party member. T opens party orders. To [switch adventures](#save-and-switch-heroes), press F8 to save, select a company and press Enter to resume.
+
+[Starter areas](#starter-areas) · [Quest leads and crafting](#quest-leads-and-crafting) · [Party controls](EXPEDITION_PARTY_PLAY.md) · [Android setup](EXPEDITION_ANDROID.md)
+
 ## Try the latest changes
 
 - Watch [Fenn turn and straighten](proofs/expedition-footing-pBvNA2wi/fenn.webp) and [Lockjaw settle after a pivot](proofs/expedition-footing-pBvNA2wi/lockjaw.webp). During overlapping attacks the healer now accounts for which hit will consume a shield.

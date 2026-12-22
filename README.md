@@ -4,6 +4,8 @@ In the **3D Expedition**, you can start in an underwater town, meet a new
 teammate and lead a party into a dungeon. The towns are built by hand.
 Some dungeon rooms, encounters and treasures change from run to run.
 
+[Start playing](docs/EXPEDITION_DELIVERY.md#your-first-quest) · [Build the game](#build-and-play-the-3d-game) · [Install on Android](docs/EXPEDITION_ANDROID.md)
+
 ## Choose a party
 
 Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1calfDYR/README.md).
