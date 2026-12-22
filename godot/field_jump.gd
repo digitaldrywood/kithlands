@@ -7,6 +7,8 @@ const TAKEOFF := .145
 const TOUCHDOWN := .825
 const SUPPORT_SPAN := .065
 const HIND_TOUCHDOWN := .10
+const ABSORPTION_TRAVEL := .46
+const LANDING_DEPTH := .10
 const PRELOAD_DEPTH := .82
 
 var mounted := false
@@ -131,7 +133,7 @@ func saddle() -> void:
 	airtime = 2. * sqrt(2. * (_height - _clearance) / (9.81 * _amount))
 	var speed := 4. * (_height - _clearance) / airtime
 	_launch = .10 + 2. * (_clearance + .10 * _amount) / speed
-	_absorb = 2. * (_clearance + .14 * _amount) / speed
+	_absorb = ABSORPTION_TRAVEL * _amount / speed
 	_duration = _launch + airtime + _absorb + .18
 
 
@@ -154,10 +156,12 @@ func _bound(dt: float) -> bool:
 	elif _elapsed < landing:
 		lift = _clearance + 4. * (_height - _clearance) * flight * (1. - flight)
 	elif _elapsed < landing + _absorb:
-		var remaining := 1. - (_elapsed - landing) / _absorb
-		lift = _amount * (.23 * remaining * remaining - .14)
+		var progress := (_elapsed - landing) / _absorb
+		var descent := _clearance - ABSORPTION_TRAVEL * _amount / 3.
+		var bottom := -LANDING_DEPTH * _amount
+		lift = bezier_interpolate(_clearance, descent, bottom, bottom, progress)
 	else:
-		lift = -.14 * _amount * (1. - recovery)
+		lift = -LANDING_DEPTH * _amount * (1. - recovery)
 	compression = maxf(0., -lift)
 	var reach := smoothstep(.40, .83, flight)
 	var push := smoothstep(.06, _launch + .15, _elapsed)
