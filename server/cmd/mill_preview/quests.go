@@ -153,6 +153,7 @@ type journalEntry struct {
 	Stops        []fieldOption     `json:"other_stops,omitempty"`
 	Lessons      []fieldOption     `json:"lessons,omitempty"`
 	RouteChoices []fieldOption     `json:"route_choices,omitempty"`
+	SearchNearby bool              `json:"search_nearby,omitempty"`
 
 	OptionalLoot   *optionalLoot `json:"optional_loot,omitempty"`
 	Speaker        string        `json:"speaker,omitempty"`

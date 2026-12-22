@@ -259,6 +259,13 @@ func _check_fog() -> void:
 	check(a.fog.known(Vector2(14, 2)) and not a.fog.scouted(Vector2(14, 2)), "Distant terrain does not unlock a trail")
 	check(a.fog.scouted(Vector2(5, 2)), "Scouting a trail reveals the shortcut")
 	check(not a.fog.known(Vector2(36, 2)) and PANEL._rows(a, false).is_empty(), "Hide unexplored shortcut")
+	a.tracked = {"next_site":"gateway", "search_nearby":true}
+	a.expanded = false
+	a.compass.inspect(a)
+	check(not a.compass.target_id and a.compass.bearing == Vector2.ZERO, "Stop steering to a landmark in the search area")
+	a.expanded = true
+	a.compass.inspect(a)
+	check(a.compass.target_id == "gateway", "Keep the search landmark on the full map")
 	a.tracked = {"action":"use:gateway"}
 	a.compass.inspect(a)
 	check(a.compass.target_id == "gateway" and PANEL._rows(a, false) == [gate], "Allow quest guidance")

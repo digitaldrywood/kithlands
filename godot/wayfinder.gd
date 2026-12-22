@@ -61,6 +61,8 @@ func inspect(a) -> void:
 	var next: String = (
 		action.substr(4) if action.begins_with("use:") else a.tracked.get("next_site", "")
 	)
+	if a.tracked.get("search_nearby") and not a.expanded:
+		next = ""
 	field_target = {}
 	if a.options.objective and not a.frame.get("hide_objective"):
 		field_target = a.tracked.get("beacon", a.tracked.get("trophy_site", {}))

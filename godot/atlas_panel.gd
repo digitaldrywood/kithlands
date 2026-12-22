@@ -193,6 +193,8 @@ static func _button(a, box: Rect2, site: Dictionary):
 			_label(a, center + Vector2(0, box.size.y * .22), direction, 15 if a.portrait else 12, width, a.IVORY)
 			return
 		text = direction
+	if active and not a.service and a.tracked.get("search_nearby") and site.id == a.tracked.get("next_site"):
+		text = site.name if a.fog.known(a.world_point(site)) else "Search area"
 	if site.kind == "dial" and a.fog.known(a.world_point(site)):
 		var tree := _tree_status(site, int(a.frame.get("lights", 0)))
 		if tree:

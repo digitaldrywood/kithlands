@@ -525,6 +525,15 @@ func TestCommissionBudget(t *testing.T) {
 	check("Next batch · 13 gold (11 supplies + 2 fee) · 6 short", true)
 	check("Sell Brook trout ×2 for 6 gold", true)
 	spot := f.place("millrace")
+	for _, distance := range []float64{12.1, 12, 5, 13} {
+		f.warp(spot.point.add(point{-distance, 0}))
+		var journal fieldFrame
+		f.questRows(&journal)
+		index := slices.IndexFunc(journal.Quests, func(row journalEntry) bool { return row.ID == "brew" })
+		if index < 0 || journal.Quests[index].SearchNearby != (distance <= 12) || journal.Quests[index].NextSite != "camp" {
+			t.Fatalf("wrong search area guidance at %.1fm", distance)
+		}
+	}
 	if !f.remoteQuestAction("use:"+spot.ID) || f.remoteQuestAction("use:crossing") {
 		t.Fatal("only the recommended fishing spot should require a manual approach")
 	}

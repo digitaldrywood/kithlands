@@ -438,6 +438,13 @@ func _check_tracking() -> void:
 	assert(route.direction().is_equal_approx(Vector2(-.6, .8)))
 	route.view_bearing = PI / 2
 	assert(route.direction().is_equal_approx(Vector2(-.8, -.6)))
+	hud.tracked = {"id": "one", "next_site": "inn", "search_nearby": true}
+	hud.sites.inn.name = "Kingfisher Camp"
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn" and route.caption == "Map  ·  Kingfisher Camp")
+	assert(route.direction() == Vector2.ZERO)
+	hud.tracked = {"id": "one", "action": "use:inn", "done": false}
+	hud.sites.inn.erase("name")
 	hud.sites.inn.kind = "herbs"
 	route.refresh(hud, 10)
 	assert(route.direction() == Vector2.ZERO)

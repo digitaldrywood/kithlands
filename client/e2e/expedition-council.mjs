@@ -1843,7 +1843,10 @@ async function run() {
     if (quest === "nettle")
       assert.deepEqual(order.manual_sites, ["moss", "moss_east"]);
     if (quest === "cache") assert.equal(order.action, "use:crown");
-    if (quest === "brew") assert.equal(order.next_site, "camp");
+    if (quest === "brew") {
+      assert.equal(order.next_site, "camp");
+      assert(order.search_nearby);
+    }
     const actions = [];
     page.on("request", (r) => {
       if (r.url().includes("/step?") && r.postData()) {
@@ -1859,6 +1862,12 @@ async function run() {
     assert(!stopped.path?.length && !stopped.gathering);
     assert.equal(stopped.party[0].x, first.party[0].x);
     assert.equal(stopped.party[0].z, first.party[0].z);
+    if (quest === "brew") {
+      await page.mouse.click(134, 239);
+      await shot("camp-map");
+      await press("m");
+      await shot("back-at-bank");
+    }
     assert.deepEqual(actions, []);
     assert.deepEqual(errors, []);
     console.log("PASS manual approach", site);

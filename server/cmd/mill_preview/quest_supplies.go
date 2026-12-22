@@ -279,6 +279,7 @@ func (f *fieldSession) practiceRecipe(goal fieldRecipe) (fieldRecipe, bool) {
 
 type craftFunding struct {
 	text, objective, destination, sale, fishingSpot string
+	searchNearby                                    bool
 }
 
 type ingredientClaim struct {
@@ -494,13 +495,14 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 		hint := fmt.Sprintf("Catch %s ×%d near %s. Look for ripples at the bank.\n", fish.Name, missing, landmark.Name)
 		objective := fmt.Sprintf("Fish for gold · %s ×%d", fish.Name, missing)
 		spot := f.place(tip.Site)
-		if spot.dist(f.anchor()) <= 12 {
+		nearby := spot.dist(f.anchor()) <= 12
+		if nearby {
 			objective = "Look for ripples · " + fish.Name
 			if f.Refill[spot.ID] > f.Elapsed {
 				objective = f.harvestHint(spot, fish.ID, missing)
 			}
 		}
-		return craftFunding{text: line + hint + sale.text, objective: objective, destination: landmark.ID, fishingSpot: spot.ID}
+		return craftFunding{text: line + hint + sale.text, objective: objective, destination: landmark.ID, fishingSpot: spot.ID, searchNearby: nearby}
 	}
 	return craftFunding{text: line}
 }
@@ -546,6 +548,7 @@ func (f *fieldSession) fundingLead(row *journalEntry, budget craftFunding) field
 		return dest
 	}
 	if budget.fishingSpot != "" {
+		row.SearchNearby = budget.searchNearby
 		row.ManualSites = append(row.ManualSites, budget.fishingSpot)
 	}
 	row.NextSite = dest.ID

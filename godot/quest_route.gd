@@ -83,6 +83,11 @@ func refresh(hud, y: float) -> void:
 		destination = site.id
 		command = ""
 	var nearby := Journal.nearby(hud.info, destination)
+	if quest.get("search_nearby") and site.get("name"):
+		order = "map:" + destination
+		caption = "Map  ·  " + site.name
+		hud._place(self, 17, y, 276, 54, caption)
+		return
 	if destination and destination == hud.info.get("gathering"):
 		caption = "Stay still to finish"
 		hud._place(self, 17, y, 276, 54, caption)
