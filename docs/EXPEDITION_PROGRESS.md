@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Replay the two vault bosses
+
+In 77f7b563 the original seed can be repeated without editing the test. From server, KITHLANDS_CAMPAIGN_PRESSURE=1 go test ./cmd/mill_preview -timeout 30m -run '^TestCampaignBossChoices$/^19073$' -count=1 -v passed [eight boss replays](proofs/expedition-homelands-WpsPdFI6/choices.csv). Active and delayed play defeated both bosses without a down. Against the hound, delaying decisions lowered minimum health from 59% to 44%, skipping counters cost one down, and relying on basic attacks and companions led to a wipe. This measures scripted choices from matched saves. Human timing still needs a play session.
+
+## December 22 · Checking homeland errands
+
+In bf3415e5 the journal check now collects each homeland’s errands and guides separately before checking for unintended travel. The earlier test checked only appended rows and missed nine errands inserted at the front. The focused TestEveryJournalLevel run passed for 87 XP entries across 15 levels, including Second Lamp. The count includes 17 Vale quests, one party quest, 36 companion entries, three homecoming entries, nine errands, nine guides, eight Far Roads entries, two crossings, Ninth Lock and Bell Diver. Nine keepsake returns and 14 summoned hunts are separate. This checks level, XP preview and travel restrictions. Reward value relative to effort remains under review.
+
 ## December 22 · Nine standing jumps
 
 In bd549d6e, godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 600 -- --standing-jumps passed [63 cases](proofs/expedition-homelands-WpsPdFI6/standing.csv) across nine mounts at 30, 60 and 120 Hz with normal and reduced movement, plus irregular updates. On the [Chrome side views](proofs/expedition-homelands-WpsPdFI6/jumps.jpg), each mount pushes off, folds the forelegs, reaches before landing and absorbs the impact. The legs overlap in profile, so measurements check each foot independently. The hind pair followed the front pair by 33 to 67 ms. Normal chest compression was 192 to 214 mm. The largest recovery error was 2.76 mm. The frames align by phase and do not show real-time pacing. The full rider review and matched native checks remain open.
