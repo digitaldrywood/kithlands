@@ -70,6 +70,15 @@ func _run() -> void:
 			outfits.append(kit)
 	if all_outfits and outfits.size() != 38:
 		_fail("incomplete starter wardrobe")
+	if "--kest-hem" in OS.get_cmdline_user_args():
+		for row in outfits:
+			if row.id == "kest" and row.path == "chain":
+				equipped = true
+				await _route(row, Vector2(-.16, .19))
+		if not is_finite(minimum):
+			_fail("Missing Kest fall")
+		quit(int(failed))
+		return
 	print("Testing %d outfits" % outfits.size())
 	var deck_only := "--deck" in OS.get_cmdline_user_args()
 	if not out and (deck_only or not all_outfits):
@@ -156,6 +165,8 @@ func _route(row: Dictionary, slope: Vector2, deck := 0.) -> void:
 			await RenderingServer.frame_post_draw
 			stage.get_texture().get_image().save_png(out.path_join("%s-%03d.png" % [label, frame]))
 		var gap := _gap(hero, vertices, slope) - deck
+		if equipped and id == "kest" and row.path == "chain" and slope == Vector2(-.16, .19):
+			_check_leather(hero, frame, vertices, slope)
 		if frame in [84, 138] and id != "fenn":
 			_check_hem(hero, label, vertices, slope, deck, frame == 84)
 		if equipped and gap < -.011:
@@ -274,6 +285,44 @@ func _hidden_follower(hero: Node3D, sample: Dictionary, vertices: Dictionary, de
 				hero._process(1. / 60.)
 		elif not hero.rig.transform.is_equal_approx(Transform3D(Basis.from_scale(hero._rest_scale), Vector3.ZERO)):
 			_fail(hero.kind + " remained prone after hidden revival")
+
+
+func _check_leather(hero: Node3D, frame: int, vertices: Dictionary, slope: Vector2) -> void:
+	var coat: MeshInstance3D = hero.attire._hem._coat
+	var mat: ShaderMaterial = coat.get_active_material(0)
+	var value = mat.get_shader_parameter("hem_contact")
+	var contact := float(value) if value != null else 0.
+	var weight := smoothstep(.64, 1., hero._loss)
+	if not is_equal_approx(contact, smoothstep(0., .5, weight)):
+		_fail("Kest coat failed to ease into contact at frame %d" % frame)
+	if frame != 66:
+		return
+	hero.attire._process(0.)
+	var knee: Vector4 = mat.get_shader_parameter("knee")
+	var plane: Vector4 = mat.get_shader_parameter("hem_plane")
+	var normal := Vector3(plane.x, plane.y, plane.z)
+	if not normal.is_equal_approx(Vector3(-slope.x, 1., -slope.y).normalized()) or minf(knee.y, knee.w) <= 0.:
+		_fail("Kest roll lost its bank or folded knee")
+		return
+	var lift := Expression.new()
+	if lift.parse(preload("res://field_hems.gd").HEM_LIFT, ["gap", "hem_contact"]) != OK:
+		_fail(lift.get_error_text())
+		return
+	var lowest := INF
+	var reach: float = mat.get_shader_parameter("length_scale")
+	var flex: float = mat.get_shader_parameter("flexible")
+	for point: Vector3 in vertices[coat.mesh]:
+		var drop := .979 - point.y
+		if point.x < .19 or point.z > -.04 or drop <= .15 or drop >= .32:
+			continue
+		var gain := smoothstep(0., reach, drop) * flex
+		point.x += knee.z * gain * .78
+		point.x += (1. - smoothstep(.25, .44, drop)) * (.016 + .042 * smoothstep(.04, .27, absf(knee.w)))
+		lowest = minf(lowest, normal.dot(coat.to_global(point)) + plane.w)
+	var corrected := lowest + float(lift.execute([lowest, contact]))
+	if not is_finite(lowest) or lowest > -.1 or not is_equal_approx(corrected, .002):
+		_fail("Kest leather seam missed the bank")
+	print("Kest leather seam %.4f m before support, %.4f m after" % [lowest, corrected])
 
 
 func _check_hem(hero: Node3D, label: String, vertices: Dictionary, slope: Vector2, deck: float, resting_pose: bool) -> void:

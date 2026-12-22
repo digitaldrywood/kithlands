@@ -3,6 +3,7 @@ extends RefCounted
 ## meshes rigid and stretch only cloth below the hip along the lifted knee.
 const FINISH := preload("res://field_finish.gd")
 const HEM_DROP := "min(max(0.0, gap - 0.23) * gather, max(0.0, gap - 0.002))"
+const HEM_LIFT := "max(0.0, 0.002 - gap) * hem_contact"
 const LIFT := """
 uniform float flexible;
 uniform float length_scale;
@@ -11,6 +12,7 @@ uniform vec4 ankle;
 uniform vec2 boot_lift;
 uniform vec3 hem_wake;
 uniform vec4 hem_plane;
+uniform float hem_contact = 0.;
 uniform float hem_settled = 0.;
 void drape(inout vec3 point, inout vec3 normal, mat4 model) {
 	vec3 base = point;
@@ -70,14 +72,15 @@ void drape(inout vec3 point, inout vec3 normal, mat4 model) {
 		point.y += roll*(.031+.015*wave);
 		float billow = smoothstep(.03,.26,abs(mix(delta.y,delta.w,side)));
 		point.y += loose*(.014*abs(hem_wake.x)+(.056+.091*billow)*hem_wake.z+.009*wave);
-		if (hem_settled > 0.) {
+		if (hem_contact > 0.) {
 			vec4 bank = hem_plane * model;
 			vec3 up = normalize(bank.xyz);
 			float gap = dot(bank, vec4(point, 1.));
 			float weight = smoothstep(.21,.80,drop)*hem_settled;
 			float gather = weight*(.54+.04*cos(24.*base.z+5.*drop));
 			float sink = """ + HEM_DROP + """;
-			point -= up * sink / max(.0001,length(bank.xyz));
+			float clearance = """ + HEM_LIFT + """;
+			point += up * (clearance - sink) / max(.0001,length(bank.xyz));
 			vec3 across = cross(up,vec3(0.,1.,0.));
 			float width = dot(across,base);
 			point += across*width*.17*weight*smoothstep(.015,.14,gap);
@@ -196,9 +199,11 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 
 
 func settle(plane: Vector4, weight: float) -> void:
-	if _cloth:
-		for mat in _surfaces:
-			mat.set_shader_parameter("hem_plane", plane)
+	var contact := smoothstep(0., .5, weight)
+	for mat in _surfaces:
+		mat.set_shader_parameter("hem_plane", plane)
+		mat.set_shader_parameter("hem_contact", contact)
+		if _cloth:
 			mat.set_shader_parameter("hem_settled", weight)
 
 
