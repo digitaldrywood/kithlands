@@ -22,7 +22,67 @@ func advance(actor: Node3D, frames: int) -> void:
 		actor._process(1. / 60.)
 
 
+func _carry_turn(card: Dictionary, hz: int) -> void:
+	var actor := Actor.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	var sample := {"id": "0", "hero_id": card.id, "x": 0., "z": 0., "hp": 9}
+	actor.spawn(sample, false)
+	actor.bones._time = 0.
+	card.hero_id = card.id
+	card.starter_armor = card.get("starter_armor", card.armor_type)
+	actor.attire.refresh([], card.role, card.title, card)
+	var dt := 1. / hz
+	var parcel := "oren" if card.id == "oren" else "alden"
+	var height := .29 if parcel == "oren" else .38
+	var prior := Vector3.ZERO
+	var prior_arm := Quaternion.IDENTITY
+	var turn := 0.
+	var peak := 0.
+	var transition := 0.
+	var reversal := 0.
+	for frame in hz * 4:
+		var second := float(frame) / hz
+		var pickup := frame == hz or frame == hz * 2
+		var release := frame == hz * 3 / 2 or frame == hz * 3
+		if pickup or release:
+			actor.carry(parcel if pickup else "", false)
+			transition = .2
+		if frame % (hz / 10) == 0:
+			sample.x += .15 if second < 1.5 else .42 if second < 2. else -.42
+			actor.update(sample, true, 0., null, true)
+		actor.manual_heading = Vector3.RIGHT
+		actor._process(dt)
+		if frame == hz * 2:
+			reversal = actor.position.x
+		var wrist: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.WristR)
+		var hand: Vector3 = actor.rig.transform * (wrist * actor.attire.relics.hand.position)
+		var arm: Quaternion = actor.bones.get_bone_pose_rotation(actor.bones._ids.GloveR)
+		if actor.cargo:
+			var grip := actor.cargo.transform * (Vector3.UP * height)
+			check(actor.cargo.visible and not actor.attire.relics.hand.visible, "carry visibility")
+			check(grip.distance_to(wrist * actor.attire.relics.hand.position) < .001, "detached cargo")
+		if transition > 0.:
+			peak = maxf(peak, hand.distance_to(prior) / dt)
+			turn = maxf(turn, arm.angle_to(prior_arm) / dt)
+			transition -= dt
+		prior = hand
+		prior_arm = arm
+	var label := "%s %d Hz grip %.3f m/s shoulder %.3f rad/s" % [card.id, hz, peak, turn]
+	print(label)
+	check(reversal > 3. and actor.position.x < reversal - 7., card.id + " missed running reversal")
+	check(peak < 10. and turn < 9., label)
+	actor.free()
+
+
 func run() -> void:
+	var carry_turn := "--carry-turn" in OS.get_cmdline_user_args()
+	for card in preload("field_career_data.gd").roster():
+		for hz in ([30, 60, 120] if carry_turn else [60]):
+			_carry_turn(card, hz)
+	if carry_turn:
+		quit(int(failed))
+		return
 	var menu := CanvasLayer.new()
 	root.add_child(menu)
 	var actor := Actor.new()

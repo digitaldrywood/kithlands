@@ -19,6 +19,7 @@ var career := "":
 
 var delivering := false
 var cargo_phase := 0.
+var _cargo_blend := 0.
 var robed := false:
 	set(value):
 		if robed == value:
@@ -1231,6 +1232,7 @@ func animate(
 		speaker = Vector3.INF
 	_pace(dt, motion)
 	_work = smoothstep(0., 1., job.weight)
+	_cargo_blend = move_toward(_cargo_blend, float(delivering), dt * 6.)
 	_step_action(magic)
 	support.advance(dt, (1. - hit) * (1. - _work) * (1. - fallen), career)
 	_hurt = move_toward(_hurt, 0.0, dt * 3.35)
@@ -1675,13 +1677,15 @@ func animate(
 			spread = .14
 			rotation = -.34 * sign_side
 			grip = 0.
-		if lead and delivering:
+		if lead and _cargo_blend > 0. and not riding:
 			cargo_phase = beat
-			arm = -.17 + .18 * stride + .018 * breath
-			elbow = -.32 - .08 * _move
-			spread = .35 + .04 * _move
-			rotation = -.06
-			grip = -.11
+			var load := smoothstep(0., 1., _cargo_blend)
+			load *= 1. - maxf(maxf(attack, charge), maxf(_work, maxf(fallen, support.weight)))
+			arm = lerpf(arm, -.17 + .18 * stride + .018 * breath, load)
+			elbow = lerpf(elbow, -.32 - .08 * _move, load)
+			spread = lerpf(spread, .35 + .04 * _move, load)
+			rotation = lerpf(rotation, -.06, load)
+			grip = lerpf(grip, -.11, load)
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		var wrist := Vector3(elbow, sign_side * attack * .21, grip)
 		if not lead and support.weight > 0.:
