@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · The bridge and the pine fox
+
+In a008f97e the corrected [bridge and fox replays](proofs/expedition-ridges-YOUgQ3tH/README.md#wildlife-and-residents) passed. All 18 frames were inspected. The [second Chrome comparison](proofs/expedition-ridges-YOUgQ3tH/README.md#follow-up-at-a008f97e) passed 49 views and 435 samples. Review confirmed the shell is clear and the cutaway no longer splits a rib. A returning rib briefly appears as a hairline. The terrain run covered 291,741 positions in nine homelands, 41,086 paving faces and 22 bridge openings. Headless field_exterior_test.gd checked 27 roofs and field_kiln_test.gd checked 16 approaches. Physical touch and matched native rendering are outstanding.
+
 ## December 22 · Reviewing the ridge and reef
 
 [Browser comparisons and reproduction commands](proofs/expedition-ridges-YOUgQ3tH/README.md) cover 07ec164f. `nice -n19 env GOMAXPROCS=1 make test` passed, including 1750 seconds in cmd/mill_preview. In Chrome, 49 views and 435 camera samples passed revision verification. Visual inspection found partial cutaways on the whale ribs, a shell crossing and repeating orange spires. The cross-slope replay failed because the resident kept looking toward the player. These changes need a new capture. Native Metal comparison remains open.
