@@ -141,7 +141,8 @@ void vertex(){
 		float arc=drop>.4 ? sqrt(max(0.,drop)/5.42) : (abs(VERTEX.z)+.867*drop)/4.6;
 		float t=round(arc*14.)/14.;
 		vec3 spine=vec3(row*.57,arch-5.42*t*t,side*t*(4.6+t*(-4.7+1.4*t)));
-		VERTEX=mix(spine,VERTEX,reveal);
+		float taper=smoothstep(.72*t,.72*t+.28,reveal);
+		VERTEX=mix(spine,VERTEX,taper);
 	}
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));

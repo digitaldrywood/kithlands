@@ -27,20 +27,30 @@ void vertex() {
 	float height = smoothstep(.03,1.36,h);
 	blade = COLOR.rg;
 	float edge = smoothstep(.67,1.,blade.y);
+	float maturity = fract(COLOR.b*6.18+dot(root.xz,vec2(.17,.31)));
 	tint = mix(vec3(.009,.036,.058),vec3(.018,.37,.26),height);
+	tint *= mix(vec3(.78,.83,1.11),vec3(1.32,1.08,.81),maturity);
 	light = edge*height*(.55+.45*sin(phase-h*3.8));
 }
 void fragment() {
 	float u = abs(blade.x-.5);
 	float vein_phase = 91.*blade.y-12.*u;
 	float resolution = 1.-smoothstep(.75, 3.14, fwidth(vein_phase));
+	vec2 uv_dx = dFdx(blade);
+	vec2 uv_dy = dFdy(blade);
+	vec3 across = dFdx(VERTEX)*uv_dy.y-dFdy(VERTEX)*uv_dx.y;
+	across *= sign(uv_dx.x*uv_dy.y-uv_dy.x*uv_dx.y);
+	across *= inversesqrt(max(1e-14,dot(across,across)));
 	if(cuts_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if(dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
-	float rim = 1.-max(0.,dot(NORMAL,VIEW));
 	float midrib = 1.-smoothstep(.01,.074,u);
+	float flank = smoothstep(.0,.046,u)*(1.-smoothstep(.046,.105,u));
+	float curl = (.39*flank-.46*u+.084*sin(vein_phase)*resolution)*sign(blade.x-.5);
+	NORMAL = normalize(NORMAL+across*curl);
+	float rim = 1.-max(0.,dot(NORMAL,VIEW));
 	float vein = mix(.225586, pow(.5+.5*cos(vein_phase),6.), resolution);
 	float lace = midrib + .29*vein + .47*smoothstep(.42,.5,u);
-	ALBEDO = tint*(.76+lace*.34);
-	ROUGHNESS = .32;
+	ALBEDO = tint*(.76+lace*.34)+vec3(.035,.108,.032)*midrib*blade.y;
+	ROUGHNESS = .37-.105*midrib+.063*vein;
 	EMISSION = vec3(.24,1.,.81)*light*(.84+.72*lace) + tint*rim*rim*.46;
 }
