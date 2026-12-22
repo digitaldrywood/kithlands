@@ -379,27 +379,40 @@ func _check_ferries(region: Node3D) -> void:
 		_check(not ferry._rigged and not ferry._glow.visible, "Ferry retained another company's repair")
 
 
+func _hand_in(pen, rows: Array, id: String) -> void:
+	var previous: Array[Transform3D] = []
+	for sheep in pen._flock:
+		var rig: Skeleton3D = sheep._rig
+		previous.append(sheep.transform * rig.get_bone_pose(1))
+	rows.append({"id": id, "done": true})
+	pen.refresh(rows)
+	for i in previous.size():
+		var sheep: Node3D = pen._flock[i]
+		var rig: Skeleton3D = sheep._rig
+		var pose := sheep.transform * rig.get_bone_pose(1)
+		_check(previous[i].is_equal_approx(pose), "%s snapped sheep %d" % [id, i])
+
+
 func _check_pasture(region: Node3D) -> void:
 	var pen = region._pasture
 	var here: Vector3 = pen.position
-	var spring := {"id": "waterline", "ready": true, "done": false}
-	var rows := [spring]
-	pen.refresh(rows)
+	var rows := []
+	pen.refresh([{"id": "waterline", "ready": true, "done": false}])
 	pen.approach(Vector3.ZERO, region.materials.Craft)
 	_check(not pen.is_processing() and pen._flock.is_empty(), "Distant flock was built")
 	pen.approach(here, region.materials.Craft)
 	_check(pen._flock.size() == 2 and not pen._water.visible, "Spring restored before hand-in")
 	var start: Vector3 = pen._flock[1].position
-	spring.done = true
-	pen.refresh(rows)
+	pen._process(1.4)
+	_hand_in(pen, rows, "waterline")
 	pen._process(.7)
 	var middle: Vector3 = pen._flock[1].position
 	pen.refresh(rows)
 	pen._process(3.)
 	_check(start.x < middle.x and middle.x < pen._flock[1].position.x, "Lamb missed the channel")
 	_check(pen._water.visible and not pen._wool.visible, "Missing spring")
-	rows.append({"id": "drovers", "done": true})
-	pen.refresh(rows)
+	_hand_in(pen, rows, "drovers")
+	var returning: Vector3 = pen._flock[2].position
 	_check(pen._flock.size() == 4 and not pen._wool.visible, "Wrong returning flock")
 	for tick in 240:
 		pen._process(1. / 60.)
@@ -409,11 +422,15 @@ func _check_pasture(region: Node3D) -> void:
 			for i in 4:
 				low = minf(low, rig.get_bone_pose_position(5 + 3 * i).y)
 			_check(absf(low - .067) < .001, "Sheep lost hoof support")
-	rows.append({"id": "levy", "done": true})
-	pen.refresh(rows)
+	var drinking: Vector3 = pen._flock[2].position
+	_check(returning.x - drinking.x > 1., "Returning ewe never walked to the channel")
+	_hand_in(pen, rows, "levy")
 	_check(pen._wool.visible and pen._water.visible, "Missing toll-free bales")
 	pen.refresh([])
 	_check(not pen._flock[2].visible and not pen._wool.visible and not pen._water.visible, "Farm carried over")
+	pen.refresh(rows)
+	_check(pen._flock[2].position.is_equal_approx(drinking), "Replayed the walk on a completed farm")
+	pen.refresh([])
 	pen.approach(Vector3.ZERO, region.materials.Craft)
 	_check(not pen.visible and not pen.is_processing(), "Distant sheep still active")
 

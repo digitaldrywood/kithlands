@@ -3,8 +3,11 @@ extends Node3D
 const Ewe := preload("res://pasture_ewe.gd")
 const Carving := preload("res://wild_carving.gd")
 const LANES := [-.47, .31, 1.08, -1.19]
+const START_DELAY := [.86, .1, .65, 1.18]
+const FIRST_DRINK := 2.86
 var _stage := 0
 var _clock := 0.
+var _approach_start: Array[float] = [0., 0.]
 var _flock: Array[Node3D] = []
 var _water: MeshInstance3D
 var _wool: MeshInstance3D
@@ -24,8 +27,13 @@ func refresh(quests: Array) -> void:
 					stage = 3
 	if stage == _stage:
 		return
+	for pair in _approach_start.size():
+		var arrival := pair + 1
+		if stage == arrival:
+			_approach_start[pair] = _clock
+		elif stage > arrival and _stage < arrival:
+			_approach_start[pair] = _clock - FIRST_DRINK - START_DELAY.max()
 	_stage = stage
-	_clock = 0.
 	if _water:
 		_update_flock()
 
@@ -102,14 +110,13 @@ func _process(dt: float) -> void:
 		if not sheep.visible:
 			continue
 		var lamb := i % 2 == 1
-		var t: float = _clock - [.86, .1, .65, 1.18][i] if _stage else -1.
-		if _stage > 1 and i < 2:
-			t += 3.
+		var elapsed := _clock - _approach_start[0 if i < 2 else 1]
+		var t: float = elapsed - START_DELAY[i] if _stage else -1.
 		var stride := .64 if lamb else 1.18
 		var travel := smoothstep(0., 2., t)
 		var speed := 1.5 * stride * maxf(0., t * (1. - .5 * t))
 		var pause := fposmod(t + i * 1.87, 7.)
-		var sip := smoothstep(2., 2.86, t) * (1. - smoothstep(4.4, 5.2, pause) + smoothstep(6., 7., pause))
+		var sip := smoothstep(2., FIRST_DRINK, t) * (1. - smoothstep(4.4, 5.2, pause) + smoothstep(6., 7., pause))
 		var gap := (.54 if lamb else .84) + stride * (1. - travel)
 		sheep.position = Vector3(-gap if lamb else gap, 0., LANES[i])
 		sheep.pose(_clock, stride * travel, speed, sip)
