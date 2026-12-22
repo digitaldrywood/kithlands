@@ -444,6 +444,44 @@ def kiln_roof():
         gem(ray * 2.59 + up * 2.28, 0.122, 0.182, bronze, 6)
 
 
+def kiln_portal():
+    center = up * 1.13
+    for side in (-1, 1):
+        for course in range(4):
+            box(
+                (side * 0.932, 0.19 + course * 0.268, 1.84),
+                (0.222, 0.258, 0.72),
+                clay[(course * 3 + side) % len(clay)],
+            )
+    for i in range(13):
+        key = i == 6
+        outer = 1.105 if key else 1.045
+        depth = 2.237 if key else 2.202
+        a = pi * i / 13 + 0.005
+        b = pi * (i + 1) / 13 - 0.005
+        color = "ce8858" if key else clay[i * 3 % len(clay)]
+        previous = []
+        for z, inset in [(1.46, 0), (depth - 0.016, 0), (depth, 0.014)]:
+            start, end = a + inset, b - inset
+            ring = [
+                center + front * z + (right * cos(t) + up * sin(t)) * radius
+                for t, radius in [
+                    (start, 0.81 + inset),
+                    (start, outer - inset),
+                    (end, outer - inset),
+                    (end, 0.81 + inset),
+                ]
+            ]
+            if previous:
+                for j in range(4):
+                    shade = 1.12 if inset else (0.47 if j == 0 else 0.78)
+                    face(tone(color, shade), previous[j - 1], previous[j], ring[j], ring[j - 1])
+            else:
+                face(night, *reversed(ring))
+            previous = ring
+        face(color, *previous)
+
+
 def kiln():
     kiln_roof()
     for j in range(12):
@@ -475,6 +513,7 @@ def kiln():
                 q + up * 0.278 - b * 0.08,
                 p + up * 0.278 - a * 0.08,
             )
+    kiln_portal()
     arched((0, 0.064, 2.178), 0.782, 1.066, "f88532", night)
     for i in range(7):
         shaft(

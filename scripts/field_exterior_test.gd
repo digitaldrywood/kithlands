@@ -245,7 +245,16 @@ func _check_furnace(mesh: Mesh) -> void:
 	var gate := false
 	var lantern := false
 	var vents := {}
+	var arch := {}
+	var keystone := false
 	for i in vertices.size():
+		var p := vertices[i]
+		if p.z > 2.17 and p.z < 2.25 and p.y > 1.13:
+			var offset := Vector2(p.x, p.y - 1.13)
+			if offset.length() > 1. and offset.length() < 1.12:
+				arch[floori(offset.angle() * 8. / PI)] = true
+				if absf(p.x) < .16 and p.y > 2.19:
+					keystone = true
 		var c := colors[i]
 		var pigment := Vector3(c.r, c.g, c.b)
 		if not heat.any(func(color):
@@ -253,7 +262,6 @@ func _check_furnace(mesh: Mesh) -> void:
 			return delta[delta.max_axis_index()] < .006
 		):
 			continue
-		var p := vertices[i]
 		if p.y > 4.6:
 			lantern = true
 			_check(Vector2(p.x, p.z).length() < .37, "Fire outside chimney")
@@ -264,6 +272,9 @@ func _check_furnace(mesh: Mesh) -> void:
 			var point := Vector2(p.x, p.z)
 			_check(absf(point.length() - 1.96) < .025 and p.y < 1.54, "Fire outside inspection arch %s %s" % [p, c])
 			vents[floori(wrapf(atan2(p.x, p.z), 0., TAU) * 12. / TAU)] = true
+	for sector in 8:
+		_check(arch.has(sector), "Gap in the kiln arch at sector " + str(sector))
+	_check(keystone, "Missing kiln keystone")
 	_check(gate and lantern and vents.size() == 10, "Missing kiln grate, chimney or inspection arches %s %s %s" % [gate, lantern, vents])
 
 

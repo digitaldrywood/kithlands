@@ -268,9 +268,6 @@ def homes():
                 center = d * (2.016 - 0.157 * height / 2.41) + up * height
                 shaft(center - up * 0.066, center + up * 0.066, 0.123, steel, 8)
                 gem(center + d * 0.12, 0.044, 0.054, brass)
-    box((0, 0.84, 2), (1.26, 1.75, 0.31), "472637")
-    for j in [-1, 1]:
-        box((0.62 * j, 0.88, 2), (0.112, 1.82, 0.39), brass)
     craft.kiln()
     bake("Kiln")
     # The gardeners raise their roofs like upturned petals.

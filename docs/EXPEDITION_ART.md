@@ -102,6 +102,12 @@ In `sponge_cluster` in `art/origin_spires.py`, follow the rings up the outside o
 
 Try changing the lip color on one building. Compare the [approach](proofs/expedition-sponges-NpR5dvnJ/entry.webp) with the [view from above](proofs/expedition-sponges-NpR5dvnJ/threshold.webp). You should see a hollow opening from above and still be able to pick out the leaf or shell on the door.
 
+## Fit a firebrick arch around the grate
+
+In `art/origin_masons.py`, `kiln_portal` divides a half circle into thirteen wedges. The odd count puts a single keystone at the top. Each wedge extends into the curved wall. Its last two rings form a bevel so that the light catches the edges. Compare the [front](proofs/expedition-firebrick-wJ8sOjhW/entry.webp) and [side](proofs/expedition-firebrick-wJ8sOjhW/lit.webp) before and after.
+
+When changing the shape, keep the inside edge behind the iron rim and leave the glowing surface visible. Check the [bottom course](proofs/expedition-firebrick-wJ8sOjhW/threshold.webp) against the sill. The exterior test checks eight sections of the arch, the keystone and the bounds of the fire.
+
 ## Build a coal fire in Ashfall
 
 Start in `art/region_origins.py` with `coal_pan`. Each stand has six feet and a forged lip. The bed sits 0.409 metres above the ground. Each chunk of charcoal starts inside that bed so the pieces still touch when viewed from the side. `furnace_coal` builds a broken rim and a split in the top face. Change the local random seed to try another arrangement without shifting neighboring models.
