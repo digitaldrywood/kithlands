@@ -1230,7 +1230,7 @@ Create a beautiful circular minimap with:
 - [x] High-quality icons
 - [x] Party members
 - [x] Direction indicators
-- [x] Optional quest tracking
+- [x] Optional quest tracking · [Pin a pending choice](EXPEDITION_PROGRESS.md#december-22--pin-a-pending-choice)
 - [x] Profession-based resource tracking · [Missing ingredients, ancestry and trade selection](EXPEDITION_PROGRESS.md#december-15--gathering-from-crafting)
 - [x] Class-specific tracking abilities
 - [x] Zoom controls

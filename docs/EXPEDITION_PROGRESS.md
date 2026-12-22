@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Pin a pending choice
+
+af54c3c3 adds an optional direction to the speaker while keeping the story objective in the journal. The first version showed the speaker when players explicitly requested the main objective. I reproduced that with Alden, then separated the two map requests. In the final [portrait touch sequence](proofs/expedition-pin-jwucHbKI/ada.webp) and [desktop sequence](proofs/expedition-pin-jwucHbKI/seta.webp), read across each row to see the choice, the pin, the main objective and the reopened pin. The [minimap comparison](proofs/expedition-pin-jwucHbKI/bearings.webp) shows the pinned and unpinned views. The caption now has a dark background and uses the same rounding as the tracker.
+
+Ran node client/e2e/expedition-council.mjs 23006 alden --resume-chapter --map-decision --pin-decision --unpledged --portrait and the rook --approach --keyboard variant. Both returned to the same objective without moving, choosing an answer or opening the save menu. Headless scripts/atlas_test.gd and scripts/field_journal_test.gd passed, including a simulated leader switch, disabling bearings, changing the tracked task and answering a decision. All 17 landmark tests, Prettier and the client build passed. All 30 archives matched. The preview served the tested PCK byte for byte. The local Mac app passed signature verification, 206 JSON comparisons and headless Fenn Song and Rook Oath first-quest reloads. Native graphics and physical tablet input remain unverified.
+
 ## December 22 · The Ashfall firebrick arch
 
 467942ce replaces the rectangular door posts that poked through the iron rim. Compare the [approach](proofs/expedition-firebrick-wJ8sOjhW/entry.webp), [sill](proofs/expedition-firebrick-wJ8sOjhW/threshold.webp) and [view beside the grate](proofs/expedition-firebrick-wJ8sOjhW/lit.webp), with the previous model on the left. Thirteen wedges and two stacks of bricks add 320 triangles. Rook gained 2,996 bytes and the frontier gained 3,499. I verified both downloads on port 22114. The other 28 packs matched the preceding build.
