@@ -118,6 +118,7 @@ class PawTrack:
 	func flex() -> void:
 		shoulder.set_bone_pose_scale(1, Vector3.ONE / joint.scale)
 		shoulder.set_bone_pose_rotation(2, joint.quaternion.inverse())
+		shoulder.set_bone_pose_position(2, joint.quaternion.inverse() * Vector3(-.066 * side, 0., 0.))
 
 	func _init(part: Node3D, foot: Node3D, cycle: float) -> void:
 		joint = part

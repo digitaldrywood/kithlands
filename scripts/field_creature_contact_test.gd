@@ -130,6 +130,8 @@ func _wolf_weights(actor: ACTOR) -> void:
 func _wolf_flex(actor: ACTOR) -> void:
 	for mark in actor._creature._tracks:
 		var pose: Transform3D = mark.shoulder.get_bone_global_pose(2)
+		var root_offset: Vector3 = mark.joint.basis * pose.origin
+		_check(root_offset.is_equal_approx(Vector3(-.066 * mark.side, 0., 0.)), "Wolf fur left the flank")
 		var delta: Basis = mark.joint.basis * pose.basis
 		_check(delta.is_equal_approx(Basis.IDENTITY), "Wolf shoulder pulled off chest")
 
