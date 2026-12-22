@@ -2,6 +2,8 @@
 
 ## December 22 · Reef mantis melee reach
 
+The browser preview on port 22114 serves the 500424cd runtime built at 6eefa056. Both the versioned and direct game packs matched the regular export byte for byte. Port 19728 remained on the original save. I checked the cold and reload frames from node client/e2e/expedition-return.mjs 23307 rook --timing and the same command with fenn. Both saved homeland checks passed. Ashfall appeared after 10.46 seconds cold and 8.77 seconds on reload. Glasshouse appeared after 10.22 and 8.74 seconds on the same machine.
+
 In 500424cd a reef mantis adjusts its strike to its size and the distance to Fenn. The headless field_bank_test.gd --mantis-reach run passed all 27 approaches from three orientations at 30, 60 and 120 Hz across hatchlings, hunters and guardians. The largest gap to Fenn’s vertical axis was 0.082 m and straight-on toe drift stayed below 0.4 mm. The earlier strike missed that axis by as much as 0.390 m.
 
 [Turn, impact and recovery](proofs/expedition-hammer-TjAgCC4B/reach.webp) show frames 5, 9 and 18 from FIELD_GUARDIAN_LUNGE=mantis node client/e2e/expedition-benchmark.mjs 23305. Chrome captured 72 views including both recovery sequences. At the melee event a hammer vertex reached within 0.010 m of the axis. This measures alignment with the character centerline, not exact skin contact. Damage and attack timing are unchanged.
@@ -14,7 +16,7 @@ The headless field_civic_test.gd --swimming-workers check failed on the rigid me
 
 ## December 22 · Closing the Ashfall vent
 
-The [browser preview](http://127.0.0.1:22114/) now serves e8eebe67. Both the direct index.pck and the versioned pack named by the served HTML matched the tested export byte for byte. Port 19728 continues to use its existing server and save.
+The [browser preview](http://127.0.0.1:22114/) previously served e8eebe67. Both the direct index.pck and the versioned pack named by the served HTML matched the tested export byte for byte. Port 19728 continues to use its existing server and save.
 
 In e8eebe67 a single closed pool replaces six separate crystals inside the basalt ring. [Inspect the hole from three angles before and after](proofs/expedition-vent-ChiNoi7d/melt.webp). The top row is b7d4228c. The new pool covers the center and extends under the stones. Blender 4.2.2 rebuilt 295 meshes. Only Caldera changed in the index and vertex data. It grew from 632 to 752 triangles within the existing 800-triangle budget. The Rook landscape pack grew from 1,209,670 to 1,215,625 bytes. The headless field_botany_test.gd failed against the old geometry and passed on the new model, including 73 coverage samples and the closed mesh check.
 
