@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Looking toward a nearby offer
+
+In 718e0312, select [Look at clue](proofs/expedition-look-6uZ9qmQt/b.webp) or [Face speaker](proofs/expedition-look-6uZ9qmQt/a.webp) within 12 metres of a tracked opening offer. The camera turns without starting a walk or a conversation. When close enough, use the tracker to inspect or talk. M still opens the map. I inspected both browser comparisons and [the guide after rotating and resetting the view](proofs/expedition-look-6uZ9qmQt/guide.webp). Pella's training label can overlap Warden Elin's coat in portrait. Native Metal appearance remains unverified.
+
+Ran `node client/e2e/expedition-turn.mjs 22973 --hero=fenn --opening --attack-range --narrow-trial --view-offer --patrol-tracker --portrait` and repeated with --hero=alden --offer-click in place of Fenn and portrait. Both retained their position and offer, then passed the first combat test. Both also passed --first-steps --touch --opening-orbit --view-offer. Headless field_journal_test.gd and field_pick_test.gd checked the switch to interaction range, map fallback, hidden tracking and projected picking. Eight client tests, Prettier, npm run build and two Mac headless save reloads passed. All 30 downloadable packs matched 22971.
+
 ## December 21 · Choosing when to accept a quest
 
 In 24d72e5f pressing 1 leaves a quest offer open. [Before and after pressing 1 on Alden’s offer](proofs/expedition-offer-26nXcLVM/number.webp) shows the old automatic acceptance above the corrected dialog. Desktop labels show Enter and Esc when they fit. [Fenn’s portrait layout](proofs/expedition-offer-26nXcLVM/touch.webp) keeps the shorter touch labels. Numbered reward selection still works.
