@@ -188,6 +188,31 @@ func _check_footing(mesh: Mesh, kind: String) -> void:
 	_check(edges.size() == sides * 2, kind + " footing pigments or geometry changed")
 
 
+func _check_coal_pan(mesh: Mesh) -> void:
+	_check(mesh.get_surface_count() == 1, "Split coal pan batch")
+	var data := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var feet := {}
+	var hot := {}
+	var crust := {}
+	for i in vertices.size():
+		var p := vertices[i]
+		var radius := Vector2(p.x, p.z).length()
+		_check(radius < .57 and p.y < .59, "Coal outside the pan footprint or above the flame")
+		var sector := roundi(atan2(p.z, p.x) * 6. / TAU) % 6
+		if p.y < 0.:
+			feet[posmod(sector, 6)] = true
+		if p.y > .44 and radius < .49:
+			var ring := clampi(floori(radius * 6.), 0, 2)
+			if colors[i].r > .4:
+				hot[ring] = true
+			if colors[i].r < .2:
+				crust[ring] = true
+	_check(feet.size() == 6, "Missing kiln stand feet")
+	_check(hot.size() == 3 and crust.size() == 3, "Missing heat seams or ash across the pan")
+
+
 func _check_furnace(mesh: Mesh) -> void:
 	var data := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -522,6 +547,8 @@ func _run() -> void:
 					var pan: bool = mesh.multimesh.mesh == region.library.get("Coal")
 					var anchor := Vector3.UP * (.49 if pan else 1.68)
 					if pan:
+						if pans == 0:
+							_check_coal_pan(mesh.multimesh.mesh)
 						pans += mesh.multimesh.instance_count
 					else:
 						braziers += mesh.multimesh.instance_count

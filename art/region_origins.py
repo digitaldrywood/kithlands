@@ -6,6 +6,7 @@ Run blender -b --factory-startup --python-exit-code 1 -P art/region_origins.py.
 import sys
 from math import cos, pi, sin, tau
 from pathlib import Path
+from random import Random
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import itertools
@@ -381,12 +382,7 @@ def culture():
     bake("FamilyWheel")
     origin_cinder.build()
     bake("Cinder", face_uv=origin_cinder.blade_uv)
-    for i in range(6):
-        d = radial(i * tau / 6)
-        shaft(d * 0.262, d * 0.369 + up * 0.41, 0.15, pick(oak), 6)
-        gem(d * 0.319 + up * 0.63, 0.16, 0.28, pick(["d43a18", "e66a24", warm]))
-    shaft((0, 0.294, 0), (0, 0.433, 0), 0.571, brass, 12)
-    gem(up * 0.54, 0.298, 0.37, warm)
+    coal_pan()
     bake("Coal")
     for side in [-1, 1]:
         shaft((side * 0.97, 0, 0), (side * 0.97, 1.83, 0), 0.105, pick(oak), 6)
@@ -471,6 +467,75 @@ def culture():
         p = radial(j * 2.4) * u(0.361, 0.972)
         shaft(p, p + up * u(0.28, 0.871), 0.087, "f3dba9", 7)
     bake("Candles")
+
+
+def coal_pan():
+    iron = "352e33"
+    origin_evidence.turned(
+        V((0, 0, 0)),
+        [
+            (0.106, 0.255, iron),
+            (0.141, 0.325, steel),
+            (0.185, 0.344, "ad6934"),
+            (0.322, 0.511, iron),
+            (0.352, 0.532, "563936"),
+            (0.377, 0.532, steel),
+            (0.389, 0.562, brass),
+            (0.414, 0.562, "935232"),
+            (0.426, 0.534, brass),
+            (0.426, 0.495, "ba7345"),
+            (0.354, 0.459, iron),
+        ],
+        24,
+    )
+    heat = []
+    for i in range(6):
+        d = radial(i * tau / 6)
+        tint = pick(oak)
+        heat.append(pick(["d43a18", "e66a24", warm]))
+        foot = d * 0.405
+        joint = d * 0.319 + up * 0.158
+        shaft(foot, joint, 0.062, iron, 6, 0.042)
+        shaft(foot - up * 0.023, foot + up * 0.035, 0.078, tint, 6, 0.064)
+        shaft(joint, d * 0.515 + up * 0.348, 0.044, steel, 6, 0.03)
+        shaft(d * 0.521 + up * 0.348, d * 0.556 + up * 0.348, 0.026, brass, 6, 0.019)
+    shaft(up * 0.355, up * 0.409, 0.458, "f45113", 24, 0.486)
+    scatter = Random(932)
+    for ring, (count, radius) in enumerate([(13, 0.371), (7, 0.207), (3, 0.071)]):
+        for i in range(count):
+            angle = i * tau / count + ring * 0.41
+            p = radial(angle) * (radius + 0.012 * sin(i * 4.3))
+            p += up * 0.398
+            furnace_coal(p, heat[i % 6], ring, scatter)
+
+
+def furnace_coal(p, heat, ring, scatter):
+    vary = scatter.uniform
+    size = vary(0.084, 0.121)
+    turn = vary(0, tau)
+    height = vary(0.062, 0.125) + 0.023 * ring
+    peak = p + radial(turn) * size * 0.31 + up * height
+    base, seam, crust = [], [], []
+    sides = scatter.randint(5, 8)
+    split = scatter.randrange(sides)
+    for i in range(sides):
+        angle = turn + (i + vary(-0.21, 0.21)) * tau / sides
+        offset = radial(angle) * size * vary(0.79, 1.12)
+        high = height * vary(0.35, 0.93)
+        base.append(p + offset)
+        seam.append(p + offset * 0.97 + up * high)
+        crust.append(p + offset * vary(0.6, 0.94) + up * (high + vary(0.003, 0.014)))
+    for i in range(sides):
+        face(("bf4118", "973112", "422930", "29212a"), base[i], base[i - 1], seam[i - 1], seam[i])
+        lip = heat if (i - split) % 3 else "592d23"
+        face(lip, seam[i], seam[i - 1], crust[i - 1], crust[i])
+        ash = scatter.choice(["443b3c", "84756a", "534c53", "332933"])
+        a, b = crust[i], crust[i - 1]
+        if i == split:
+            edge = a.lerp(b, 0.13)
+            face(heat, a, edge, peak)
+            a = edge
+        face(ash, a, b, peak)
 
 
 def clinker(p, j):
