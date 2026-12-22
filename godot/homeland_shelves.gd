@@ -36,21 +36,22 @@ static func clear_displays(batches: Dictionary, displays: Array[Transform3D]) ->
 			batches[key] = fitted
 
 
-static func fit_kelp(batches: Dictionary, atoll: Mesh, kelp: Mesh) -> void:
-	var ledge := _outline(atoll)
+static func fit_kelp(batches: Dictionary, atoll: Mesh, kelp: Mesh, scallop: Mesh) -> void:
+	var outlines := {"Atoll": _outline(atoll), "Scallop": _outline(scallop)}
 	var width := 0.
 	for tip in _outline(kelp):
 		width = maxf(width, tip.length())
 	var reefs: Array[PackedVector2Array] = []
 	var bounds: Array[Rect2] = []
 	for key in batches:
-		if key[0] != "Atoll":
+		if not outlines.has(key[0]):
 			continue
-		for rock: Transform3D in batches[key]:
+		var outline: PackedVector2Array = outlines[key[0]]
+		for obstacle: Transform3D in batches[key]:
 			var shape := PackedVector2Array()
-			var rect := Rect2(Vector2(rock.origin.x, rock.origin.z), Vector2.ZERO)
-			for lip in ledge:
-				var p := rock * Vector3(lip.x, 0., lip.y)
+			var rect := Rect2(Vector2(obstacle.origin.x, obstacle.origin.z), Vector2.ZERO)
+			for lip in outline:
+				var p := obstacle * Vector3(lip.x, 0., lip.y)
 				shape.append(Vector2(p.x, p.z))
 				rect = rect.expand(shape[-1])
 			reefs.append(shape)

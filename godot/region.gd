@@ -708,8 +708,8 @@ func _stream_homeland(point: Vector3) -> void:
 		landscape(next, prologues[next])
 		if next == "fenn":
 			const Shelves := preload("res://homeland_shelves.gd")
-			Shelves.fit_kelp(batches, library.Atoll, library.Kelp)
 			Shelves.clear_displays(batches, _pearl_displays)
+			Shelves.fit_kelp(batches, library.Atoll, library.Kelp, library.Scallop)
 			_pearl_displays.clear()
 		if next in ["fenn", "rook"]:
 			residents.speaker_clearance(batches, library)

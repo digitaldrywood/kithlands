@@ -71,7 +71,7 @@ func _initialize() -> void:
 	if not _display_clearance():
 		return fail("Check shell and coral clearance beside the dispensary")
 	if not _reef_clearance():
-		return fail("Kelp crossed a shelf or lost its root")
+		return fail("Kelp crossed a shelf or shell, or lost its root")
 	var weather := TestWeather.new()
 	var materials := {}
 	preload("res://region_materials.gd").create(materials, weather)
@@ -230,6 +230,12 @@ func _reef_clearance() -> bool:
 	var rock := BoxMesh.new()
 	rock.size = Vector3(2., 1., 4.)
 	var kelp := BoxMesh.new()
+	var scallop := BoxMesh.new()
+	scallop.size = Vector3(2., 1., 4.)
+	var shell := Transform3D(Basis(Vector3.UP, PI / 2.).scaled(Vector3.ONE * .5), Vector3(20., .018, 0.))
+	var inside := Transform3D(Basis.IDENTITY, Vector3(20.8, 0., 0.))
+	var beside := Transform3D(Basis.IDENTITY, Vector3(21.85, 0., 0.))
+	var beyond := Transform3D(Basis.IDENTITY, Vector3(22.2, 0., 0.))
 	var shelf := Transform3D(Basis(Vector3.UP, PI / 2.), Vector3(10., 0., 0.))
 	var buried := Transform3D(Basis.IDENTITY, Vector3(11.9, 0., 0.))
 	var exposed := Transform3D(Basis(Vector3.UP, .6), Vector3(12.85, 0., 0.))
@@ -239,12 +245,23 @@ func _reef_clearance() -> bool:
 		var reef := ["Atoll", 0, 0]
 		var bed := ["Kelp", 1, 0]
 		var blocked := ["Kelp", 0, 0]
+		var shells := ["Scallop", 2, 0]
+		var fringe := ["Kelp", 3, 0]
 		if reverse:
 			batches[reef] = [shelf]
+			batches[shells] = [shell]
+		batches[fringe] = [inside, beside, beyond]
+		batches[shells] = [shell]
 		batches[bed] = [buried, exposed, clear]
 		batches[blocked] = [buried]
 		batches[reef] = [shelf]
-		preload("res://homeland_shelves.gd").fit_kelp(batches, rock, kelp)
+		preload("res://homeland_shelves.gd").fit_kelp(batches, rock, kelp, scallop)
+		if batches[shells] != [shell] or batches[fringe].size() != 2 or batches[fringe][1] != beyond:
+			return false
+		var trimmed: Transform3D = batches[fringe][0]
+		var radius := trimmed.basis.x.length()
+		if trimmed.origin != beside.origin or radius * sqrt(.5) + radius * radius * Vector2(.21, .086).length() >= .85:
+			return false
 		if batches.has(blocked) or batches[bed].size() != 2 or batches[bed][1] != clear:
 			return false
 		var fit: Transform3D = batches[bed][0]
