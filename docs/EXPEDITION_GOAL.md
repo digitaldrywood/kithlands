@@ -659,7 +659,7 @@ Each race must have distinctive:
 - [ ] Movement · [Fenn’s swim stroke](EXPEDITION_PROGRESS.md#december-22--following-the-tail-beat)
 - [ ] Posture
 - [ ] Cultural identity
-- [ ] Architecture · [A pearl and a kelp frond](EXPEDITION_PROGRESS.md#december-21--a-pearl-and-a-kelp-frond) · [Finding the return stones](EXPEDITION_PROGRESS.md#december-22--finding-the-return-stones)
+- [ ] Architecture · [Shell and clay roofs](EXPEDITION_PROGRESS.md#december-22--shell-and-clay-roofs) · [A pearl and a kelp frond](EXPEDITION_PROGRESS.md#december-21--a-pearl-and-a-kelp-frond) · [Finding the return stones](EXPEDITION_PROGRESS.md#december-22--finding-the-return-stones)
 - [ ] Clothing
 - [ ] Equipment design
 - [ ] Starting environment · [Kest’s raided nest](EXPEDITION_PROGRESS.md#december-21--the-raided-nest)

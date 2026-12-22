@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Shell and clay roofs
+
+Build 2c5b7f2c adds overlapping [shell scales](proofs/expedition-tilework-Ejxf278R/fenn-tiles.webp) and [curved clay tiles](proofs/expedition-tilework-Ejxf278R/rook-tiles.webp) to the two benchmark workshops. The comparison shows the previous roof above the new one. Compressed size grew by 2,606 bytes.
+
+Inspected three angles per workshop and paired HUD views in [Glasshouse Hollow](proofs/expedition-tilework-Ejxf278R/fenn.webp) and [Ashfall Orchard](proofs/expedition-tilework-Ejxf278R/rook.webp) with `node client/e2e/expedition-turn.mjs 23107 --hero=fenn --opening --arrival-pair --workshop-orbit` and the same command for rook. The headless field_exterior_test.gd checks, battle_hud_layout.test.js and client build passed. The signed 153 MB local Mac build passed headless first-quest reloads for Fenn Song and Rook Oath. Matching native Metal images remain outstanding.
+
 ## December 22 · Framing the first clue on phones
 
 Build 5d2fa0df keeps the nearby tracked offer in view in portrait after the first steps tutorial ends. [Before and after in Glasshouse Hollow](proofs/expedition-pocket-Eczw5Wpy/arrival.webp). A larger crest and short caption sit above the object. A manual orbit still releases the framing.
