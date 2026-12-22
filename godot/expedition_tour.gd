@@ -202,7 +202,9 @@ func run(parent: Node, file: String) -> void:
 		DirAccess.make_dir_recursive_absolute(prefix + "-film")
 		start_ms = Time.get_ticks_msec()
 		film = true
-	await pause(3)
+	var desktop_check := DisplayServer.get_name() == "headless" and OS.has_environment("FIELD_SMOKE_ORIGIN")
+	if not desktop_check:
+		await pause(3)
 	if OS.get_environment("FIELD_FOUNDER") and not game.booted:
 		if not await _await_snapshot(
 			func(): return game.founding and game.founding.actor, "creation"
@@ -243,9 +245,27 @@ func run(parent: Node, file: String) -> void:
 				await game.shutdown(1)
 				return
 		game.founding._choose(index)
-		game.founding._specialize(0)
+		var options: Array = game.founding.roster[index].classes
+		var choice := 0
+		var requested := OS.get_environment("FIELD_SMOKE_CLASS") if desktop_check else ""
+		if requested:
+			choice = options.find_custom(func(option): return option.id == requested)
+			if choice < 0:
+				push_error("Unavailable class " + requested + " for " + smoke_origin)
+				await game.shutdown(1)
+				return
+		game.founding._specialize(choice)
 		game.founding.nickname.text = "Robin"
-		await pause(1)
+		if desktop_check:
+			var option: Dictionary = options[choice]
+			var model := preload("res://field_actor.gd").model({"hero_id": game.founding.roster[index].id})
+			var equipped := func():
+				var preview = game.founding.actor
+				return preview and preview.kind == model and preview.attire._armor == option.starter_armor and preview.attire._title == option.title
+			if not await _await_snapshot(equipped, "creator equipment " + smoke_origin):
+				return
+		else:
+			await pause(1)
 		await shot("chosen")
 		game.founding._enter()
 		if not await _await_snapshot(
@@ -262,8 +282,19 @@ func run(parent: Node, file: String) -> void:
 				and game.state.level == 1
 				and game.state.story.id == game.state.party[0].hero_id
 			)
-			if ready and OS.has_environment("FIELD_SMOKE_ORIGIN"):
-				ready = await _check_first_quest()
+			if ready and desktop_check:
+				var kit: Dictionary = options[choice]
+				var member: Dictionary = game.state.party[0]
+				ready = (
+					member.class_name == kit.title and member.role == kit.role
+					and member.starter_armor == kit.starter_armor and member.starter_prop == kit.starter_prop
+					and member.starter_weapon == kit.lesson.weapon and member.max_hp == kit.lesson.max_hp
+					and member.armor == kit.lesson.armor and member.power == kit.lesson.power
+				)
+				if not ready:
+					push_error("Starting kit differs from preview for " + member.hero_id + " " + kit.id)
+				else:
+					ready = await _check_first_quest()
 			if ready:
 				print("Kithlands headless arrival passed")
 			await game.shutdown(0 if ready else 1)

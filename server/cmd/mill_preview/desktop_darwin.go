@@ -39,7 +39,7 @@ func desktop() error {
 	}
 	profile := filepath.Join(home, "Kithlands")
 	smoke := slices.Contains(os.Args[1:], "--headless")
-	origin := ""
+	origin, classID := "", ""
 	for _, arg := range os.Args[1:] {
 		if id, ok := strings.CutPrefix(arg, "--origin="); ok {
 			if !smoke || id == "" || origin != "" {
@@ -47,6 +47,15 @@ func desktop() error {
 			}
 			origin = id
 		}
+		if id, ok := strings.CutPrefix(arg, "--class="); ok {
+			if !smoke || id == "" || classID != "" {
+				return errors.New("use --headless with one --class=<id> argument")
+			}
+			classID = id
+		}
+	}
+	if classID != "" && origin == "" {
+		return errors.New("--class requires --origin")
 	}
 	if smoke || os.Getenv("FIELD_PROOF") != "" {
 		profile, err = os.MkdirTemp("", "kithlands-proof-*")
@@ -77,7 +86,7 @@ func desktop() error {
 	defer func() { _ = output.Close() }()
 	log.SetOutput(output)
 	defer log.SetOutput(os.Stderr)
-	err = runDesktop(dir, resources, profile, output, smoke, origin)
+	err = runDesktop(dir, resources, profile, output, smoke, origin, classID)
 	if smoke {
 		data, readErr := os.ReadFile(output.Name())
 		if err != nil || readErr != nil || bytes.Contains(data, []byte("ERROR:")) || !bytes.Contains(data, []byte("Kithlands headless arrival passed")) {
@@ -90,7 +99,7 @@ func desktop() error {
 	return err
 }
 
-func runDesktop(dir, resources, profile string, output *os.File, smoke bool, origin string) error {
+func runDesktop(dir, resources, profile string, output *os.File, smoke bool, origin, classID string) error {
 	var lc net.ListenConfig
 	listener, err := lc.Listen(context.Background(), "tcp4", "127.0.0.1:0")
 	if err != nil {
@@ -123,7 +132,7 @@ func runDesktop(dir, resources, profile string, output *os.File, smoke bool, ori
 		defer cancel()
 		args = []string{"--headless", "--max-fps", "30", "--audio-driver", "Dummy"}
 		env = slices.DeleteFunc(env, func(v string) bool { return strings.HasPrefix(v, "FIELD_") })
-		env = append(env, "HOME="+profile, "FIELD_PROOF="+filepath.Join(profile, "arrival"), "FIELD_FOUNDER=1", "FIELD_SMOKE_ORIGIN="+origin)
+		env = append(env, "HOME="+profile, "FIELD_PROOF="+filepath.Join(profile, "arrival"), "FIELD_FOUNDER=1", "FIELD_SMOKE_ORIGIN="+origin, "FIELD_SMOKE_CLASS="+classID)
 	}
 	// #nosec G204 -- fixed sibling inside the locally signed bundle, no supplied arguments.
 	cmd := exec.CommandContext(renderCtx, filepath.Join(dir, "KithlandsRenderer"), args...)
@@ -148,6 +157,15 @@ func runDesktop(dir, resources, profile string, output *os.File, smoke bool, ori
 		if origin != "" && saved.Founder != origin {
 			return fmt.Errorf("created %q instead of %q", saved.Founder, origin)
 		}
+		hero := saved.hero(saved.Founder)
+		if classID != "" && hero.ClassID != classID {
+			return fmt.Errorf("reloaded %q instead of %q for %s", hero.ClassID, classID, saved.Founder)
+		}
+		member := saved.frame(false).Party[0]
+		if member.Level != 1 || member.ClassName != hero.Title || member.StarterWeapon == "" || member.StarterArmor != hero.StarterArmor {
+			return fmt.Errorf("invalid starting kit for %s %s", hero.ID, hero.ClassID)
+		}
+		log.Printf("Reloaded %s %s with %s and %s", hero.ID, hero.ClassID, member.StarterWeapon, member.StarterArmor)
 		if saved.soloID() != saved.Founder || saved.Chapters[saved.Founder] != 1 || saved.Marks["opening:"+saved.Founder] != directOpening {
 			return fmt.Errorf("missing first quest for %s on reload", saved.Founder)
 		}
