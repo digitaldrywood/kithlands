@@ -53,6 +53,7 @@ uniform float wind_strength = 1.0;
 uniform bool foliage;
 uniform bool timber;
 uniform bool entrance;
+uniform bool hall_carpet;
 uniform bool ground;
 uniform bool vale;
 uniform vec2 toll;
@@ -100,7 +101,7 @@ void vertex(){
 			COLOR.a = .125;
 		}
 	}
-	if(entrance){
+	if(entrance || (hall_carpet && abs(VERTEX.x)>1.53)){
 		float reach=max(VERTEX.z-3.88,0.);
 		float compression=1./(1.+reach*4.);
 		float height=clamp((VERTEX.y-3.2)/1.1,0.,1.);

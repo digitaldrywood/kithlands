@@ -28,15 +28,14 @@ func furnish(id: String, rooms: Array, library: Dictionary, materials: Dictionar
 		load(file if FileAccess.file_exists(file) else "res://assets/council_halls.glb")
 		. instantiate()
 	)
-	var surface: Material = (
-		materials.Rock if id in ["rook", "brin", "fenn", "vara", "sol"] else materials.Wood
-	)
+	var finish := "Rock" if id in ["rook", "brin", "fenn", "vara", "sol"] else "Wood"
+	var surface: Material = materials[finish]
 	for section: String in ["Floor", "Carpet", "Door", "Rear", "Left", "Right", "Roof"]:
 		var key := section if section == "Floor" else id + section
 		var mesh := kit.get_node(key) as MeshInstance3D
 		mesh.owner = null
 		mesh.reparent(self, false)
-		mesh.material_override = surface
+		mesh.material_override = materials["Carpet" + finish] if section == "Carpet" else surface
 		if section in CUT:
 			walls[section] = mesh
 		elif section == "Roof":

@@ -95,6 +95,10 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		weather.surfaces.append(exposed)
 		materials["Exterior" + kind] = exposed
 	for kind in ["Wood", "Rock"]:
+		var carpet: ShaderMaterial = materials[kind].duplicate(false)
+		carpet.set_shader_parameter("hall_carpet", true)
+		weather.surfaces.append(carpet)
+		materials["Carpet" + kind] = carpet
 		var jamb: ShaderMaterial = materials[kind].duplicate(false)
 		jamb.set_shader_parameter("entrance", true)
 		weather.surfaces.append(jamb)
