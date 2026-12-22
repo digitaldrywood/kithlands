@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Potions during companion casts
+
+Build 69a452e2 lets an idle leader use a potion while a companion casts. The recipient gains health without starting another casting gesture. On [desktop](proofs/expedition-potion-jQPH6Omk/desktop.webp), keys 4 and 7 took Alden from 47 to 77 HP and Springwell finished at 89. On [touch](proofs/expedition-potion-jQPH6Omk/touch.webp), the last potion took Mira from 40 to 71 HP during her own Springwell, which then brought her to 82. Alden stayed in charge both times.
+
+`node client/e2e/expedition-party-battle.mjs 23094 --potion-cast` passed with and without `--touch`. `TestPotionDuringCompanionCast` failed before the fix and passed for both Wildfire and Mend. The caster still cannot issue a potion command. Related counter and healing tests, `make balance-sim`, HUD layout tests, Prettier and the client build passed. The 153 MiB Mac app passed signature checks and headless Fenn Song and Rook Oath save reloads with 206 matching JSON files. Native rendering remains unverified.
+
 ## December 22 · Talking to Tor by touch
 
 At 390×844, Old Tor’s [interaction button](proofs/expedition-phone-ZVDcagqd/prompt.webp) was about 26 pixels high. Build 406aaedb gives it about 45 pixels and keeps it beside the movement stick. Nearby actions, combat notices and skill descriptions now account for the space those buttons take. The first phone pass exposed a missed tap when switching back to a shorter offer. [The two offers and the accepted quest](proofs/expedition-phone-ZVDcagqd/offers.webp) now keep the rows aligned and leave room above the page for both speakers. Longer conversations can still need more room.
