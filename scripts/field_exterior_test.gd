@@ -569,6 +569,15 @@ func _run() -> void:
 			var prints := active.get_node_or_null("CinderlingTracks") as MeshInstance3D
 			_check((prints != null) == (id == "rook"), id + " ash print placement")
 			if prints:
+				var trail := prints.mesh.surface_get_arrays(0)
+				var feet := 0
+				for vertex in trail[Mesh.ARRAY_VERTEX].size():
+					var point: Vector3 = trail[Mesh.ARRAY_VERTEX][vertex]
+					var distance := Vector2(point.x, point.z + .66).length()
+					if absf(distance - .34) < .001:
+						_check(trail[Mesh.ARRAY_NORMAL][vertex].y > .99 and trail[Mesh.ARRAY_COLOR][vertex].a > .8, "Jar contact must face up and meet the foot")
+						feet += 1
+				_check(feet > 40, "Missing contact under the ember jar")
 				var bounds := prints.mesh.get_aabb()
 				_check(bounds.size.z > 17. and bounds.size.x < 5., "ash trail missed crossing")
 				for point: Vector3 in prints.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:

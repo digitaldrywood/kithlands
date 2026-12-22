@@ -176,6 +176,7 @@ func _ash_trail(region: Node3D, chapter: Dictionary) -> void:
 			var ray := forward.rotated(Y, (digit - 1.5) * .54)
 			var reach := .11 if digit in [0, 3] else .15
 			_pad(foot + ray * reach * .76, ray, .031, reach * .57, ink)
+	_jar_contact(center)
 	var prints := MeshInstance3D.new()
 	prints.name = "CinderlingTracks"
 	prints.mesh = finish()
@@ -189,6 +190,24 @@ func _ash_trail(region: Node3D, chapter: Dictionary) -> void:
 	prints.material_override = ash
 	prints.visibility_range_end = 26.
 	region._scenery(prints)
+
+
+func _jar_contact(center: Vector3) -> void:
+	const RADII := [.23, .34, .52, .78]
+	const OPACITY := [.89, .83, .32, 0.]
+	var previous := X
+	for step in range(1, 25):
+		var ray := X.rotated(Y, -TAU * step / 24.)
+		for band in 3:
+			var inner: float = RADII[band]
+			var outer: float = RADII[band + 1]
+			quad(center + previous * inner, center + previous * outer,
+				center + ray * outer, center + ray * inner, "190e18")
+			_paint[-4].a = OPACITY[band]
+			_paint[-3].a = OPACITY[band + 1]
+			_paint[-2].a = OPACITY[band + 1]
+			_paint[-1].a = OPACITY[band]
+		previous = ray
 
 
 func _pad(at: Vector3, forward: Vector3, width: float, reach: float, strength: float) -> void:

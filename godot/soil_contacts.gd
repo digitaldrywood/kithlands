@@ -3,6 +3,10 @@ extends RefCounted
 ## batches participate. Harvestables and the party can move or disappear.
 const SIZE := Vector2i(576, 960)
 const DENSITY := 6.
+const TABLES := [
+	"rookTrace8", "miraTrace8", "miraTrace9", "brinTrace8", "brinTrace9", "kestTrace8",
+	"fennTrace0", "fennTrace8", "varaTrace8", "orenTrace8", "solTrace0", "solTrace8"
+]
 # Soft outer radius in metres at authored scale. Trunk and post footprints
 # are narrower than their branching crowns or overhanging lanterns.
 const RADIUS := {
@@ -81,10 +85,37 @@ static func bake(center: Vector2, batches: Dictionary) -> Image:
 	# and its reflected light. Each channel uses the same bilinear lookup.
 	var lit := _stamp(bed, center, batches, POOLS, true)
 	lit = _thresholds(bed, center, batches) or lit
+	_workbenches(bed, center, batches)
 	_stamp(bed, center, batches, RADIUS, false)
 	bed.convert(Image.FORMAT_RG8 if lit else Image.FORMAT_R8)
 	bed.generate_mipmaps()
 	return bed
+
+
+static func _workbenches(bed: Image, center: Vector2, batches: Dictionary) -> void:
+	for key in batches:
+		if key[0] not in TABLES:
+			continue
+		for item: Transform3D in batches[key]:
+			var at := (Vector2(item.origin.x, item.origin.z) - center) * DENSITY + Vector2(SIZE) * .5
+			var radius := ceili(item.basis.x.length() * DENSITY * 1.6)
+			var pos := Vector2i(at.floor()) - Vector2i.ONE * radius
+			var end := pos + Vector2i.ONE * (2 * radius + 1)
+			if pos.x <= 0 or pos.y <= 0 or end.x >= SIZE.x or end.y >= SIZE.y:
+				continue
+			var inverse := item.basis.inverse()
+			for y in range(pos.y, end.y):
+				for x in range(pos.x, end.x):
+					var local := inverse * Vector3(x + .5 - at.x, 0., y + .5 - at.y) / DENSITY
+					var pixel := bed.get_pixel(x, y)
+					var p := Vector2(local.x, local.z).abs()
+					var leg := p.distance_to(Vector2(.51, .27))
+					var edge := (p - Vector2(.47, .21)).max(Vector2.ZERO).length()
+					var shade := .55 * (1. - smoothstep(0., .68, edge))
+					shade = lerpf(shade, .97, 1. - smoothstep(.06, .32, leg))
+					pixel.r *= 1. - shade
+					pixel.g = lerpf(pixel.g, NEUTRAL, shade)
+					bed.set_pixel(x, y, pixel)
 
 
 static func _thresholds(bed: Image, center: Vector2, batches: Dictionary) -> bool:

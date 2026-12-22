@@ -72,6 +72,7 @@ func run() -> void:
 		return
 	_check_shore_extremes()
 	_check_spill()
+	_check_story_contacts()
 	_check_pearl_and_basalt()
 	_check_thresholds()
 	var kit: Node = load(REGION.ORIGINS).instantiate()
@@ -488,6 +489,22 @@ func _check_blocks(region: REGION, id: String, focus: Vector2, rooms: Array) -> 
 						push_error("%s lost a terrain patch at %s" % [id, p])
 						failed = true
 						return
+
+
+func _check_story_contacts() -> void:
+	const SOIL := preload("res://soil_contacts.gd")
+	var midpoint := SOIL.SIZE / 2
+	var table := Transform3D(Basis(Vector3.UP, PI / 2.), Vector3(.5, 0., .5) / SOIL.DENSITY)
+	var bed := SOIL.bake(Vector2.ZERO, {["fennTrace0", 0]: [table]})
+	var center := bed.get_pixelv(midpoint).r
+	if bed.get_format() != Image.FORMAT_R8 or center < .35 or center > .55:
+		push_error("The vial table needs soft shade without a light channel")
+		failed = true
+	for x in [-2, 2]:
+		for y in [-3, 3]:
+			if bed.get_pixelv(midpoint + Vector2i(x, y)).r > .18 or bed.get_pixelv(midpoint + Vector2i(y, x)).r < .3:
+				push_error("Table shadow missed a rotated foot")
+				failed = true
 
 
 func _check_spill() -> void:
