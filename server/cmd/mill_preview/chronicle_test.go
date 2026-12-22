@@ -792,7 +792,26 @@ func TestCouncilFixture(t *testing.T) {
 			}
 		}
 	}
-	if os.Getenv("KITHLANDS_COUNCIL_ARCHIVE") == "1" {
+	if first := os.Getenv("KITHLANDS_COUNCIL_CROSSING"); first != "" {
+		f.warp(f.place("warden").point)
+		if !f.questAction("quest:accept:letter") {
+			t.Fatal("missing crossings offer")
+		}
+		order := []string{"barley", "bank"}
+		if first == "bank" {
+			slices.Reverse(order)
+		} else if first != "barley" {
+			t.Fatal("unknown crossing", first)
+		}
+		for _, key := range order {
+			foe := f.foe(key)
+			f.warp(foe.point)
+			f.chartPosition(&fieldFrame{}, 0)
+			f.hit(foe, 0, foe.HP, "link")
+		}
+		f.journalAction("pin:letter")
+		f.warp(f.place("warden").point)
+	} else if os.Getenv("KITHLANDS_COUNCIL_ARCHIVE") == "1" {
 		f = archivedWatch(t)
 	} else if tree := os.Getenv("KITHLANDS_COUNCIL_TREE"); tree != "" {
 		site := f.place(tree + "_key")

@@ -40,6 +40,9 @@ const relic = process.argv.includes("--relic");
 const reward = process.argv.includes("--reward");
 const seal = process.argv.includes("--seal");
 const supper = process.argv.includes("--supper");
+const crossing = process.argv
+  .find((arg) => arg.startsWith("--crossing="))
+  ?.split("=")[1];
 const letters = process.argv.includes("--letters");
 const watchSupper =
   letters || process.argv.includes("--watch-ready")
@@ -90,6 +93,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_CROSSING: crossing ?? "",
     KITHLANDS_COUNCIL_ROUTE: mapRoute ?? "",
     KITHLANDS_COUNCIL_ARCHIVE: process.argv.includes("--archive") ? "1" : "",
     KITHLANDS_COUNCIL_SUPPER: supper ? "1" : "0",
@@ -249,6 +253,40 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (crossing) {
+    const state = await frame((f) => f.pinned === "letter");
+    const hunt = state.quests.find((q) => q.id === "letter");
+    assert(hunt.ready && hunt.optional_loot);
+    assert(hunt.description.includes("Both crossings are clear"));
+    assert(
+      hunt.description.includes(
+        crossing === "bank" ? "Lower spring" : "Barley ford",
+      ),
+    );
+    await press("j");
+    await shot("crossings");
+    await press("Escape");
+    const card = await open();
+    assert.equal(card.selected, "letter");
+    assert.equal(card.errand.optional_loot.id, hunt.optional_loot.id);
+    assert.equal(card.replies[0].label, "Finish without clue");
+    await shot("brass");
+    await press("m");
+    await shot("clue-map");
+    await press("Escape");
+    const after = await frame((f) => f.pinned === "letter");
+    assert.equal(after.gold, state.gold);
+    assert.equal(
+      after.quests.find((q) => q.id === "letter").optional_loot.id,
+      hunt.optional_loot.id,
+    );
+    assert(!after.path?.length);
+    assert.deepEqual(errors, []);
+    assert.equal(after.party[after.leader].x, state.party[state.leader].x);
+    assert.equal(after.party[after.leader].z, state.party[state.leader].z);
+    console.log("PASS crossing", crossing);
+    return;
+  }
   if (process.argv.includes("--roll-call")) {
     const id = "bond_brin_3";
     let card = await open();

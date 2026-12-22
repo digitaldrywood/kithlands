@@ -1159,6 +1159,7 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 			lines.append("[color=#a8cbe1]%s[/color]\n%s" % [e.discovery.source, e.discovery.finding])
 		lines.append(e.description)
 		return
+	var clue_start := lines.size()
 	if e.get("optional_loot"):
 		var clue: Dictionary = e.optional_loot
 		lines.append("[url=clue:%s:%s][color=#91dbef]Map clue   ›   %s   +%dg[/color][/url]" % [e.id, clue.id, clue.name, clue.bonus])
@@ -1215,6 +1216,10 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 			lines.append("[color=#d9e3eb]" + e.description + "[/color]")
 		if e.reward:
 			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+	if e.ready and e.get("optional_loot"):
+		var handoff := "\n".join(lines.slice(clue_start))
+		lines.resize(clue_start)
+		lines.append(handoff)
 	if prize:
 		lines.append(prize)
 	if e.ready and e.description:

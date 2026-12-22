@@ -613,6 +613,15 @@ func _check_tracking() -> void:
 	Journal.direct_crew("clue:other:drop-9", journal)
 	Journal.direct_crew("clue:one:drop-1", journal)
 	assert(locations == ["drop-9"])
+	var handoff := PackedStringArray(["Pinned"])
+	Journal._objective({
+		"id": "one", "done": false, "ready": true, "optional_loot": hud.tracked.optional_loot,
+		"turn_in": "Elin", "label": "Discuss reward", "action": "talk:warden",
+		"description": "Search the ford.", "reward": "8 gold",
+	}, handoff)
+	assert(handoff.size() == 3 and handoff[0] == "Pinned")
+	assert("clue:one:drop-9" in handoff[1] and "Elin" in handoff[1] and "8 gold" in handoff[1])
+	assert("Search the ford." in handoff[2])
 	hud.tracked.erase("optional_loot")
 	Journal.direct_crew("clue:one:drop-9", journal)
 	assert(locations == ["drop-9"])
