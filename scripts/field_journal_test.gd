@@ -1079,6 +1079,20 @@ func _initialize() -> void:
 		"route_id": "one",
 		"journal_sites": {"inn": Vector2(3., 4.)}
 	}
+	var mission := {"prologue": true, "id": "one", "action": "", "next_site": "inn"}
+	assert(Journal.heading(book, mission, "Story") == "SE  ·  5 m    |    Story")
+	mission.action = "use:unmarked"
+	assert(Journal.heading(book, mission, "Story") == "Story")
+	mission.action = "use:inn"
+	book.route_id = "detour"
+	assert(Journal.heading(book, mission, "Story") == "Story")
+	book.route_id = "one"
+	book.state.guidance = "@work"
+	assert(Journal.heading(book, mission, "Story") == "Story")
+	book.state.guidance = "@story"
+	book.state.party[0].x = 3
+	assert(Journal.heading(book, mission, "Story").begins_with("S  ·  4 m"))
+	book.state.party[0].x = 0
 	open.progress = "1 / 2"
 	assert(Journal.heading(book, open, "").ends_with("SE  ·  5 m"))
 	book.state.fellow = {"paused": true, "visit": "inn", "guide": {"x": 0, "z": -8}}

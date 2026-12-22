@@ -953,10 +953,14 @@ static func _fit_title(row: Button) -> void:
 	stamp.offset_bottom = caption.offset_bottom
 
 
+static func _tracked_now(book, entry: Dictionary) -> bool:
+	return book.route_id == entry.id and not (entry.get("prologue") and book.state.get("guidance") == "@work")
+
+
 static func decorate(book, row: Button, entry: Dictionary) -> void:
 	if entry.get("help") or entry.has("trail"):
 		return
-	var tracked_now: bool = book.route_id == entry.id and not (entry.get("prologue") and book.state.get("guidance") == "@work")
+	var tracked_now := _tracked_now(book, entry)
 	var pinned: bool = book.state.get("pinned", "") == entry.id
 	var stamp := row.get_node_or_null("Status") as Label
 	if not stamp:
@@ -1012,8 +1016,24 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 	)
 
 
+static func _site_bearing(book, entry: Dictionary) -> String:
+	var action := str(entry.get("action", ""))
+	var site := action.trim_prefix("use:") if action.begins_with("use:") else str(entry.get("next_site", ""))
+	if not site or not book.journal_sites.has(site) or not book.state.get("party"):
+		return ""
+	var hero: Dictionary = book.state.party[int(book.state.leader)]
+	var target := site_point(book.state, site, book.journal_sites[site])
+	return preload("res://quest_route.gd").bearing(target - Vector2(hero.x, hero.z))
+
+
 static func heading(book, e: Dictionary, caption_text: String) -> String:
-	if e.get("help") or e.get("prologue") or e.get("expedition") or e.has("trail") or e.get("done"):
+	if e.get("help") or e.get("expedition") or e.has("trail") or e.get("done"):
+		return caption_text
+	if e.get("prologue"):
+		var direction := _site_bearing(book, e) if _tracked_now(book, e) else ""
+		if direction:
+			var progress := story_progress(e) if e.get("completion_reward") else caption_text
+			return direction + "    |    " + progress
 		return caption_text
 	if paused_bond(e):
 		return "Paused    ·    Turn in with " + e.label if e.get("turn_in") else "Paused    ·    " + str(e.progress)
@@ -1034,12 +1054,9 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 			details.append("Offer")
 	elif e.progress:
 		details.append(str(e.progress))
-	var site: String = str(e.action).trim_prefix("use:")
-	if e.action.begins_with("use:") and book.journal_sites.has(site):
-		var hero: Dictionary = book.state.party[int(book.state.leader)]
-		var target := site_point(book.state, site, book.journal_sites[site])
-		var offset := target - Vector2(hero.x, hero.z)
-		details.append(preload("res://quest_route.gd").bearing(offset))
+	var bearing := _site_bearing(book, e) if e.action.begins_with("use:") else ""
+	if bearing:
+		details.append(bearing)
 	return "    ·    ".join(details)
 
 
