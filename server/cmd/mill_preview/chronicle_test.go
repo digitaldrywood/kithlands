@@ -998,6 +998,9 @@ func TestCouncilFixture(t *testing.T) {
 			t.Fatal("missing supper offer")
 		}
 		f.questItem("craft:broth", 1)
+	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "risk" {
+		f.openSchool()
+		f.warp(f.place("hermit").point.add(point{-.8, .6}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "nettle" {
 		f.openSchool()
 		f.warp(f.place("hermit").point)

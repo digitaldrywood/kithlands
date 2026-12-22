@@ -912,12 +912,17 @@ static func preferred(items: Dictionary, route: String, pin: String) -> String:
 	return first
 
 
-static func level_warning(level: int, hero_level: int) -> String:
+static func level_risk(level: int, hero_level: int) -> String:
 	if level >= hero_level + 5:
-		return "Dangerous at level %d" % hero_level
+		return "Dangerous"
 	if level >= hero_level + 3:
-		return "Hard at level %d" % hero_level
+		return "Hard"
 	return ""
+
+
+static func level_warning(level: int, hero_level: int) -> String:
+	var risk := level_risk(level, hero_level)
+	return "%s at level %d" % [risk, hero_level] if risk else ""
 
 
 static func level_color(level: int, hero_level: int) -> Color:

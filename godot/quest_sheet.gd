@@ -180,9 +180,24 @@ func cycle_topic(step: int) -> void:
 			return
 
 
+func _closer_offer() -> String:
+	var found := topics.find_custom(func(t): return t.id == selected)
+	if found < 0 or topics[found].status != "offer" or not Journal.level_warning(topics[found].level, hero_level):
+		return ""
+	var best := ""
+	var gap := 3
+	for topic in topics:
+		var distance := absi(int(topic.level) - hero_level)
+		if topic.status == "offer" and distance < gap:
+			best = topic.id
+			gap = distance
+	return best
+
+
 func _turn(step: int) -> void:
 	var pages := ceili(float(topics.size()) / PAGE_SIZE)
 	page = clampi(page + step, 0, maxi(0, pages - 1))
+	var closer := _closer_offer()
 	var paging := pages > 1
 	counter.visible = paging
 	counter.text = "%d/%d" % [page + 1, pages]
@@ -200,8 +215,12 @@ func _turn(step: int) -> void:
 		var current: bool = topic.id == selected
 		var style := selected_style if current else other_style
 		row.size = Vector2(BODY + 12 - (56 if paging else 0), 44)
-		row.text = "   %s    Lv %d   ·   %s" % [MARKS.get(topic.status, "•"), topic.level, topic.name]
-		row.tooltip_text = "%s   ·   %s" % [topic.name, STATES.get(topic.status, "")]
+		var warning := Journal.level_warning(topic.level, hero_level) if topic.status == "offer" else ""
+		var hint := "Try first" if topic.id == closer else Journal.level_risk(topic.level, hero_level) if warning else ""
+		var prefix := hint + "   ·   " if hint else ""
+		row.text = "   %s    Lv %d   ·   %s%s" % [MARKS.get(topic.status, "•"), topic.level, prefix, topic.name]
+		var note: String = warning if warning else prefix + STATES.get(topic.status, "")
+		row.tooltip_text = "Lv %d   ·   %s   ·   %s" % [topic.level, topic.name, note]
 		row.accessibility_name = row.tooltip_text
 		row.add_theme_stylebox_override("normal", style)
 		row.add_theme_stylebox_override("disabled", style)
@@ -503,6 +522,8 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		accept.size = Vector2(246, 50)
 	clue = data.get("optional_loot", {})
 	if data.status == "offer" and accept.visible:
+		if warning and card.replies[0].id.begins_with("accept:"):
+			accept.text = "Accept anyway"
 		offer_label = accept.text
 	back.text = "Not now" if data.status == "offer" else "Farewell"
 	if not clue.is_empty():

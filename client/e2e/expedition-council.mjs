@@ -48,6 +48,7 @@ const watchSupper =
       ? "active"
       : "";
 const patrol = process.argv.includes("--patrol");
+const risk = process.argv.includes("--risk");
 const nettle = process.argv.includes("--nettle");
 const earlyPatrol = process.argv.includes("--early-patrol");
 const localStop = process.argv.includes("--local-stop")
@@ -116,13 +117,15 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       ? "1"
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
-    KITHLANDS_COUNCIL_EARLY: nettle
-      ? "nettle"
-      : earlyPatrol
-        ? patrol
-          ? "patrol"
-          : "opening"
-        : "",
+    KITHLANDS_COUNCIL_EARLY: risk
+      ? "risk"
+      : nettle
+        ? "nettle"
+        : earlyPatrol
+          ? patrol
+            ? "patrol"
+            : "opening"
+          : "",
     KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
     KITHLANDS_COUNCIL_VETERAN: veteran ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
@@ -1596,6 +1599,49 @@ async function run() {
     assert.match(council.clue, /empty stools/);
     assert.match(council.clue, /quarry/);
     assert.deepEqual(errors, []);
+    return;
+  }
+  if (risk) {
+    const first = await open();
+    assert.deepEqual(
+      first.topics.map((topic) => topic.level),
+      [3, 5],
+    );
+    assert.equal(first.selected, "nettle");
+    await shot("offers");
+    const higher = frame((f) => f.council?.selected === "cache");
+    await press("ArrowDown");
+    const offer = await higher;
+    assert.equal(offer.council.errand.status, "offer");
+    assert(!offer.path?.length);
+    await shot("risk");
+    const lower = frame((f) => f.council?.selected === "nettle");
+    await press("ArrowUp");
+    assert.equal((await lower).council.errand.status, "offer");
+    const confirmed = frame((f) => f.council?.selected === "cache");
+    await press("ArrowDown");
+    assert.equal((await confirmed).council.errand.status, "offer");
+    const pinned = frame((f) => f.pinned === "cache");
+    await press("Enter");
+    const accepted = await pinned;
+    if (accepted.council) {
+      assert.equal(accepted.council.errand.status, "active");
+      await shot("in-progress");
+      await press("Escape");
+      const tracked = await frame((f) => f.pinned === "cache");
+      assert(!tracked.path?.length);
+    }
+    assert(!accepted.path?.length);
+    assert.equal(accepted.party[0].x, offer.party[0].x);
+    assert.equal(accepted.party[0].z, offer.party[0].z);
+    await shot("accepted");
+    const reopened = await open();
+    assert.equal(reopened.selected, "cache");
+    assert.equal(reopened.errand.status, "active");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS review both offers and accept higher quest without moving",
+    );
     return;
   }
   if (nettle) {

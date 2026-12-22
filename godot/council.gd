@@ -38,6 +38,7 @@ var right_page := false
 var card: Dictionary = {}
 var hero: Dictionary = {}
 var pending := 0.0
+var pending_topic := ""
 var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 
 
@@ -129,6 +130,10 @@ func refresh(data: Dictionary) -> void:
 	var level := int(data.get("level", 1))
 	if card == update and sheet.hero_level == level:
 		return
+	if pending_topic and update.get("selected", "") == pending_topic:
+		pending_topic = ""
+		pending = 0.
+		set_process(false)
 	sheet.hero_level = level
 	if card.get("hero_id", "") != update.hero_id:
 		card = {}
@@ -536,6 +541,7 @@ func _ask_reminder() -> void:
 
 func _submit(id: String) -> void:
 	reminder.disabled = true
+	pending_topic = id.trim_prefix("topic:") if id.begins_with("topic:") else ""
 	pending = 0.48
 	sheet.set_pending(true)
 	confirm.disabled = true
@@ -548,6 +554,7 @@ func _submit(id: String) -> void:
 func _process(delta: float) -> void:
 	pending -= delta
 	if pending <= 0:
+		pending_topic = ""
 		set_process(false)
 		sheet.set_pending(false)
 		reminder.disabled = false
@@ -631,4 +638,5 @@ func handle_escape() -> void:
 		host.clear()
 		hide()
 		set_process(false)
+		pending_topic = ""
 		pending = 0

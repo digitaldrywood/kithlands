@@ -75,6 +75,53 @@ func press(code: Key) -> void:
 	panel._input(event)
 
 
+func check_offer_levels() -> void:
+	var sheet := panel.sheet
+	var offer := {
+		"name":"Old Tor", "quest":"Hoard of the lost watch", "selected":"cache",
+		"clue":"Look under three lids.", "question":"Check three watch chests.",
+		"topics":[
+			{"id":"nettle","name":"A light in the ruins","status":"offer","level":3},
+			{"id":"cache","name":"Hoard of the lost watch","status":"offer","level":5},
+			{"id":"higher","name":"The last bell","status":"offer","level":8}
+		],
+		"errand":{"status":"offer","level":5},
+		"replies":[{"id":"accept:cache","label":"Accept quest"}]
+	}
+	sheet.hero_level = 1
+	sheet.present(offer, null, false)
+	check("Try first" in sheet.rows[0].text and not sheet.rows[0].disabled, "missing easier topic")
+	check("Hard" in sheet.rows[1].text and "Dangerous" in sheet.rows[2].accessibility_name, "missing offer risk")
+	check(sheet.accept.text == "Accept anyway" and not sheet.accept.disabled, "hard offer blocked")
+	offer.topics[0].status = "ready"
+	sheet.present(offer, null, false)
+	check("Try first" not in sheet.rows[0].text, "turn-in suggested as a new quest")
+	sheet.hero_level = 5
+	sheet.present(offer, null, false)
+	check(sheet.accept.text == "Accept quest" and "Hard" not in sheet.rows[1].text, "stale risk at quest level")
+	sheet.hero_level = 1
+	offer.hero_id = ""
+	offer.topics[0].status = "offer"
+	panel.refresh({"council":offer})
+	panel.show_dialogue()
+	press(KEY_UP)
+	check(panel.pending_topic == "nettle" and sheet.accept.disabled, "input enabled before server reply")
+	panel.refresh({"council":offer, "level":2})
+	check(sheet.accept.disabled, "level change unlocked pending reply")
+	var other := offer.duplicate(true)
+	other.selected = "nettle"
+	other.errand.level = 3
+	other.replies[0].id = "accept:nettle"
+	panel.refresh({"council":other})
+	check(not sheet.accept.disabled and not panel.pending_topic, "topic confirmation kept controls locked")
+	press(KEY_DOWN)
+	check(panel.pending_topic == "cache", "quick return ignored")
+	panel.refresh({"council":offer})
+	press(KEY_ENTER)
+	check(panel.pending > 0. and not panel.pending_topic, "acceptance was not protected")
+	panel.refresh({"combat":true})
+
+
 func check_lead_sheet() -> void:
 	var receipt := {
 		"name":"Miner Linn", "quest":"A sharper edge", "clue":"The cable is loose.",
@@ -100,6 +147,7 @@ func check_lead_sheet() -> void:
 
 func _run() -> void:
 	root.add_child(panel)
+	check_offer_levels()
 	check_lead_sheet()
 	panel.ordered.connect(func(id): actions.append(id))
 	var card := {
