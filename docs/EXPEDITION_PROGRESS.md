@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Which profile is running
+
+In 65a81440 the [portrait cards](proofs/expedition-orders-wpDkUJ/portrait.webp) identify the active profile instead of showing [only Auto](proofs/expedition-orders-wpDkUJ/old.webp). [A pinned Boss profile](proofs/expedition-orders-wpDkUJ/portrait-pinned.webp) stays distinguishable from an automatic selection. [The full panel](proofs/expedition-orders-wpDkUJ/orders.webp) explains basic attacks and separates the leader’s handoff settings from whole-party orders. `node client/e2e/expedition-party.mjs 23220` passed preview, switching leaders, target override and save recovery. `godot --headless --path godot --script "$PWD/scripts/field_resume_test.gd" --quit-after 120` checked Basic attacks, Auto, pinned Boss, leader and downed labels.
+
 ## December 22 · Inspecting during a strike
 
 In 304733ca, `node client/e2e/expedition-headwear.mjs 23217 --practice` passed with a mouse and again with `--touch`, including creation and reload. The [desktop](proofs/expedition-controls-55qYyT/inspection-m.webp) and [touch emulation](proofs/expedition-controls-55qYyT/inspection-t.webp) pairs show the first and settled armor views. Mill Warden holds both arms clear of the torso instead of continuing the attack. The headless field_class_picker_test.gd regression also covers face inspection and fractional scroll input. The test failed before the fix. Native trackpad and tablet checks remain open.
