@@ -3122,11 +3122,27 @@ for (const [hero, skill] of subjects) {
         await page.mouse.down();
         await page.mouse.move(416, 277, { steps: 20 });
       } else if (!rear) await profileView();
-      const realtime = process.argv.includes("--realtime");
+      const record = process.argv.includes("--realtime");
+      const realtime = record || process.argv.includes("--frame-times");
       const timeline = [];
       let recordingStart;
       if (realtime) {
-        await page.evaluate(() => {
+        await page.evaluate((record) => {
+          const started = performance.now();
+          const frames = [];
+          let handle;
+          const tick = (time) => {
+            frames.push(Math.round(time - started));
+            handle = requestAnimationFrame(tick);
+          };
+          handle = requestAnimationFrame(tick);
+          if (!record) {
+            window.finishGait = () => {
+              cancelAnimationFrame(handle);
+              return { frames };
+            };
+            return;
+          }
           const stream = document.querySelector("canvas").captureStream(30);
           const recorder = new MediaRecorder(stream, {
             mimeType: "video/webm;codecs=vp8",
@@ -3139,15 +3155,19 @@ for (const [hero, skill] of subjects) {
               recorder.onstop = () => {
                 stream.getTracks().forEach((track) => track.stop());
                 const reader = new FileReader();
-                reader.onload = () => resolve(reader.result.split(",")[1]);
+                reader.onload = () =>
+                  resolve({ video: reader.result.split(",")[1], frames });
                 reader.onerror = () => reject(reader.error);
                 reader.readAsDataURL(new Blob(chunks));
               };
+              cancelAnimationFrame(handle);
               recorder.stop();
             });
           recorder.start();
-        });
+        }, record);
         recordingStart = performance.now();
+        if (process.argv.includes("--delayed-start"))
+          await page.waitForTimeout(2200);
       }
       const capture = async (label, times) => {
         if (realtime) {
@@ -3216,8 +3236,12 @@ for (const [hero, skill] of subjects) {
         await page.keyboard.up("Shift");
         if (wallStop) await page.waitForTimeout(700);
         else await capture("run", [260, 370, 480, 590, 700]);
-        await page.keyboard.press("Space");
-        await capture("moving", wallStop ? [650, 800, 1050] : arc);
+        if (process.argv.includes("--run-through")) {
+          await capture("running", arc);
+        } else {
+          await page.keyboard.press("Space");
+          await capture("moving", wallStop ? [650, 800, 1050] : arc);
+        }
       } finally {
         await page.keyboard.up("w");
         await page.keyboard.up("Shift");
@@ -3237,10 +3261,21 @@ for (const [hero, skill] of subjects) {
       assert.deepEqual(errors, []);
       if (realtime) {
         await capture("rest", [500]);
-        const video = await page.evaluate(() => window.finishGait());
-        assert(video.length > 0);
-        writeFileSync(join(dir, "gait.webm"), Buffer.from(video, "base64"));
-        console.log(hero, JSON.stringify({ origin, end, back, timeline }));
+        const { video, frames } = await page.evaluate(() =>
+          window.finishGait(),
+        );
+        assert((!record || video.length > 0) && frames.length > 1);
+        const stalls = frames.filter((time, i) => time - frames[i - 1] > 50);
+        writeFileSync(
+          join(dir, "gait.json"),
+          JSON.stringify({ hero, timeline, frames, origin, end, back }),
+        );
+        if (record)
+          writeFileSync(join(dir, "gait.webm"), Buffer.from(video, "base64"));
+        console.log(
+          hero,
+          JSON.stringify({ origin, end, back, timeline, stalls }),
+        );
       }
       console.log("PASS", hero, "gait");
       continue;

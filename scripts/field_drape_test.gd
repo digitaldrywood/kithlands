@@ -118,20 +118,28 @@ func _travel(id: String, fitted: bool) -> void:
 	var cloth: RefCounted = hero._drape
 	var cape: ShaderMaterial = cloth._cape if fitted else cloth._coat[0]
 	var pulls := PackedVector3Array()
+	var angles := PackedFloat32Array()
 	var facing := hero.basis.z
 	for axis in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD, Vector3.ZERO]:
 		var step: Vector3 = hero.basis * axis * .25
+		var pitch := 0.
 		for tick in 72:
 			if tick % 4 == 0:
 				info.x += step.x
 				info.z += step.z
 				hero.update(info, false, 0., hero.position + facing * 8.)
 			hero._process(1. / 60.)
+			if tick >= 48:
+				var pose: Transform3D = hero.bones.get_bone_global_pose(hero.bones._ids.Mantle)
+				var down: Vector3 = -(hero.bones.global_basis * pose.basis.y).normalized()
+				pitch += atan2(-down.dot(facing), -down.y) / 24.
+		angles.append(pitch)
 		var pull: Vector3 = cape.get_shader_parameter("trailing")
 		pulls.append(pull)
 		check(hero.basis.z.dot(facing) > .99, id + " turned during strafe")
 		check(cloth.hem.distance_to(pull) < .12, id + " skirt and cloak pulled apart")
-	print(id, " cloak drafts ", pulls)
+	print(id, " mantle pitch ", angles, " cloak drafts ", pulls)
+	check(angles[3] < angles[2] - .04, id + " reversing raised the mantle")
 	check(pulls[0].x < -.25 and pulls[1].x > .25, id + " cloak ignored opposite strafes")
 	check(pulls[2].z > .65 and pulls[3].z < .25, id + " cloak streamed backward while reversing")
 	check(pulls[4].length() < .03, id + " cloak stayed loaded after stopping")
