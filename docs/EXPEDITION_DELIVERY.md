@@ -1,10 +1,10 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build 76aee0da. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build bcebf6d7. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23237/Kithlands.app) to try build 0622dad4. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23243/Kithlands.app) to try build 26650e6d. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
 

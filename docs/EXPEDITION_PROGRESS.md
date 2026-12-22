@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · From Bags to the Vale map
+
+On 15ed77eb, opening the [map from Bag space](proofs/expedition-sunspool-map-NkVfBJrP/map.webp) exposes the quest controls. The previous preview is above the fix. In headless Chrome, `node client/e2e/expedition-loot.mjs 23242 --bag-space --bag-map` failed with inventory still visible. The same test on 23244 passed through Escape and reopening Bags. Headless field_travel_camera_test.gd and field_bag_navigation_test.gd covered panel transitions. In 5172545f, the Vale’s 64 terrain tiles load on approach. The climate test checked deferred loading and reuse. The browser still downloads the shared terrain archive. Startup savings remain unmeasured.
+
+On bcebf6d7, [Sunspool’s returning sheep](proofs/expedition-sunspool-map-NkVfBJrP/flock.webp) stay by the water after The second toll. The previous preview is on the left. TestSoloDroverRoad supplied the saves. I inspected arrival, drink and rest with `node client/e2e/expedition-turn.mjs 23244 --pasture=levy` and again with `--pasture=drovers`. The younger pair still walks in on the earlier quest. The headless exterior test checked continuity at all three hand-ins.
+
 ## December 22 · Fitted riders and phone orders
 
 On 26650e6d, `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --mounted-classes` tested the 38 founder and class pairs with fitted equipment, alternating frame durations, walking and running turns, jumps and slopes. The largest measured gaps were 0.047 mm at the reins, 0.031 mm at the stirrups and 0.032 mm at the saddle, rounded up. The swimming rider uses no stirrups. On 76aee0da the [stag landing](proofs/expedition-riders-W1v5xIzj/stag.webp) keeps the rear legs bent and the [lynx landing](proofs/expedition-riders-W1v5xIzj/lynx.webp) clears Vara’s back. Top rows show b0c9f149 and bottom rows show 76aee0da. All 78 paired camera transforms per rider matched. The largest seat gap for the two updated mounts in Chrome was 0.155 mm, rounded up. See [all nine ride comparisons](proofs/expedition-bridge-Tpfrza93/landings.webp). Native motion inspection is separate.
