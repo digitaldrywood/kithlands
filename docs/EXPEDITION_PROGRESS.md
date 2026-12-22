@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Looking into the turn
+
+In b5a13d65 a stationary mount turns its head into the step. The neck follows and the rider twists in the saddle. Compare [previous](proofs/expedition-neck-UcrSnH2s/turn-a.webp) and [revised](proofs/expedition-neck-UcrSnH2s/turn-b.webp) turns. Inspected both browser runs of `node client/e2e/expedition-mount.mjs 23115 --pivot --close --profile --small-turn --reverse` and baseline 23113. The frames are sampled during play and differ slightly in timing.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 200 -- --pivot-only` before and after. The nine mounts had zero neck rotation before and reached 0.148 radians during sustained turns after. All 162 stationary surface and reversal cases passed. Rein, stirrup and seat gaps stayed below 2 mm in 27 rider runs at 30, 60 and 120 Hz. Also passed with `--quit-after 1600` for `--brake-turn`, `--standing-turns` and `--conversation-only`. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1` and `npm run build` passed. The signed 153 MiB Mac package matched 206 shared files and passed headless Fenn Song and Rook Oath first-quest reloads. Native graphics remain unverified.
+
 ## December 22 · The two crossings
 
 In 1e35945d Elin asks for both crossings and offers extra pay for the missing brass. The journal no longer claims the last jelly died at the ford. Keeping the map link, contact and reward together leaves the location of the first jelly visible without scrolling at 1280 × 720.
