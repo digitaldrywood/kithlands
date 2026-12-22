@@ -7,7 +7,7 @@
   "rooms":[[25,-25],[25,25]],"roads":[[4,5],[5,2],[4,6],[6,3]],"route":[5,6,4,0],
   "fieldOffset":{"x":-3,"z":-6.5},
   "foe":"slime","guard":"Siltbell","livery":"9a8646","profession":"Fishing","resource":"trout","prop":"treasure","trade":"Blacksmithing","reward":"ring_1",
-  "steps":[["Speak with Ada at the tower","Ada presses a wet brass scale into my palm. “Follow the silver fish. They know the old channel.”"],["Net a silver-backed trout","A strand of bell wire trails from its fin, all the way to the flooded wheel."],["Drive Siltbell off the wheel","A hollow clapper rolls out of the ooze. Its notes are cut into the brass."],["Fit the clapper to the tower bell","“We cut the rope!” a voice shouts up the bell shaft. “The wheel was pulling us under!”"],["Send the recovery cart","Nine millers ride the first cart home. Elin ties a knot for each one in a new sluice rope."]]
+  "steps":[["Speak with Ada at the tower","Ada presses a wet brass scale into my palm. “Cross the wooden bridge north of the wheel. The silver fish still run in the old channel.”"],["Net a silver-backed trout","A strand of bell wire trails from its fin, all the way to the flooded wheel."],["Drive Siltbell off the wheel","A hollow clapper rolls out of the ooze. Its notes are cut into the brass."],["Fit the clapper to the tower bell","“We cut the rope!” a voice shouts up the bell shaft. “The wheel was pulling us under!”"],["Send the recovery cart","Nine millers ride the first cart home. Elin ties a knot for each one in a new sluice rope."]]
  },
  "rook":{
   "title":"A seed made of coal","speaker":"Kiln keeper Seta",
@@ -16,7 +16,7 @@
   "choices":[["The children of the orchard","Then every child will know how to grow a hearth.","sunfibre"],["The last kiln keeper","Good. I know how to coax a winter seed through the frost.","starslate"]],
   "rooms":[[0,23],[-25,23]],"roads":[[4,6],[6,7],[7,1]],"route":[6,7,6,4],
   "foe":"goblin","guard":"The Cinder Tollman","livery":"e88442","profession":"Mining","resource":"amber","prop":"ore","trade":"Enchanting","reward":"charm",
-  "steps":[["Find Seta beside the mother tree","“That coal needs a shell. Look for amber in the cracked terraces.”"],["Chip amber from the terrace","Each seed is wrapped in a ribbon of shed skin. The old kiln newt we call the Tollman has been keeping them warm."],["Lead the Cinder Tollman off the nest","The great newt retreats. In the basket under its tail a seed opens like an eye."],["Seal the living coal in amber","The seed rolls uphill toward the mother tree, melting a path in the ash."],["Set the nursery stone","Red blossoms open on both sides of the path."]]
+  "steps":[["Find Seta beside the mother tree","“That coal needs a shell. Head west past the forge and chip amber from the cracked terrace.”"],["Chip amber from the terrace","Each seed is wrapped in a ribbon of shed skin. The old kiln newt we call the Tollman has been keeping them warm."],["Lead the Cinder Tollman off the nest","The great newt retreats. In the basket under its tail a seed opens like an eye."],["Seal the living coal in amber","The seed rolls uphill toward the mother tree, melting a path in the ash."],["Set the nursery stone","Red blossoms open on both sides of the path."]]
  },
  "mira":{
   "title":"The names in the well","speaker":"Rain reader Iris",
@@ -25,7 +25,7 @@
   "choices":[["Sow a bed for every name","The beds will bloom in the order of their dreams.","sunfibre"],["Sing them to the river","I’ll teach the first verse to the boat crews.","riverpearl"]],
   "rooms":[],"roads":[],"route":[5,6,4,0],
   "foe":"bat","guard":"Echo of Briarwell","livery":"7ab6bf","profession":"Herbalism","resource":"blossom","prop":"flower","trade":"Alchemy","reward":"neck",
-  "steps":[["Read Iris’s dream map","“A white flower marks the spot where the first name sank.”"],["Gather the listening blossom","It sings in two voices. One is a child. The other comes from the far arch."],["Quiet the Echo of Briarwell","The echo leaves behind a single drop of ink."],["Brew the ink into clear water","Every name in the well rises to the surface. The last one is my own."],["Carry the names to the nursery","Tonight the children sleep without dreaming."]]
+  "steps":[["Read Iris’s dream map","“Head west past the rows of flowerpots. A white flower marks where the first name sank.”"],["Gather the listening blossom","It sings in two voices. One is a child. The other comes from the far arch."],["Quiet the Echo of Briarwell","The echo leaves behind a single drop of ink."],["Brew the ink into clear water","Every name in the well rises to the surface. The last one is my own."],["Carry the names to the nursery","Tonight the children sleep without dreaming."]]
  },
  "brin":{
   "title":"The fourth lunch box","speaker":"Cartwright Ulla",
@@ -34,7 +34,7 @@
   "choices":[["Seal it with a memorial stone","I’ll set the names in iron where no clerk can erase them.","starslate"],["Make a second way out","A short ladder will outlast a hundred warnings.","sunfibre"]],
   "rooms":[[24,24]],"roads":[[4,6],[6,7],[7,1]],"route":[6,7,6,0],
   "foe":"wolf","guard":"Quarry Howler","livery":"ad7955","profession":"Mining","resource":"iron","prop":"ore","trade":"Blacksmithing","reward":"neck",
-  "steps":[["Examine Ulla’s lunch box","“There’s a tapping in the eastern seam. Bring iron to mend the brake.”"],["Cut iron from the eastern seam","The tapping stops. A howl rises from the lower siding."],["Clear the siding of the Quarry Howler","A chalk arrow under the rail points to the jammed lift."],["Forge a catch for the lift","An old surveyor steps out. “About time you counted the night shift.”"],["Post the corrected roll","We start a new column for every person underground."]]
+  "steps":[["Examine Ulla’s lunch box","“Hear that tapping? Take the south passage. There’s iron in the eastern seam to mend the brake.”"],["Cut iron from the eastern seam","The tapping stops. A howl rises from the lower siding."],["Clear the siding of the Quarry Howler","A chalk arrow under the rail points to the jammed lift."],["Forge a catch for the lift","An old surveyor steps out. “About time you counted the night shift.”"],["Post the corrected roll","We start a new column for every person underground."]]
  },
  "kest":{
   "title":"A ribbon on the wind","speaker":"Scout Yara",
@@ -43,7 +43,7 @@
   "choices":[["Hang white ribbons above the trail","Even the smallest scout will see them from the ground.","sunfibre"],["Leave a scent trail for the hounds","A hound remembers a friend long after the rain.","dewheart"]],
   "rooms":[[24,24]],"roads":[[4,6],[5,7]],"route":[6,7,5,4],
   "foe":"wolf","guard":"The Thicket Runner","livery":"7d984b","profession":"Herbalism","resource":"fern","prop":"flower","trade":"Leatherworking","reward":"ring_1",
-  "steps":[["Check the torn coat with Yara","“Rusted fern grows where the scouts camp. Look beneath the north boughs.”"],["Trace the crushed fern","Fresh paw prints lead toward an overturned pack on the lower trail."],["Drive off the Thicket Runner","Inside the pack a scout’s whistle is wrapped in an old leather strap."],["Mend the whistle strap","Two short calls answer mine. A torn banner rises through the trees."],["Guide the scouts to the eyrie","The last scout carries a rescued fledgling home."]]
+  "steps":[["Check the torn coat with Yara","“The scouts camp west of here. Look for rusted fern beneath the north boughs.”"],["Trace the crushed fern","Fresh paw prints lead toward an overturned pack on the lower trail."],["Drive off the Thicket Runner","Inside the pack a scout’s whistle is wrapped in an old leather strap."],["Mend the whistle strap","Two short calls answer mine. A torn banner rises through the trees."],["Guide the scouts to the eyrie","The last scout carries a rescued fledgling home."]]
  },
  "fenn":{
   "title":"A bottle in the tide","speaker":"Diver Kes",
@@ -52,7 +52,7 @@
   "choices":[["Use shells to stamp each dose","A patient can feel that mark even in the dark.","riverpearl"],["Tint the glass with a rare herb","Even across the quay, we’ll know which bottle to reach for.","dewheart"]],
   "rooms":[[24,-24]],"roads":[[4,7],[7,6]],"route":[7,6,5,0],
   "foe":"slime","guard":"Glassback","livery":"38bfa4","profession":"Fishing","resource":"pike","prop":"treasure","trade":"Alchemy","reward":"ring_1",
-  "steps":[["Ask Kes about the green glass","“The fish are carrying glass in their gills. Check the reef before the tide turns.”"],["Lift the reef nets","A reef mantis big enough to split the crate is tracking every glint of green glass."],["Separate Glassback from the crate","The glass is clear again. The labels slide off in a single sheet."],["Distill a waterproof seal","I turn the first bottle under water. The mark holds."],["Restock the ferry dispensary","Kes takes the first safe shipment out with the tide."]]
+  "steps":[["Ask Kes about the green glass","“The fish have glass in their gills. Check the nets on the northern reef before the tide turns.”"],["Lift the reef nets","A reef mantis big enough to split the crate is tracking every glint of green glass."],["Separate Glassback from the crate","The glass is clear again. The labels slide off in a single sheet."],["Distill a waterproof seal","I turn the first bottle under water. The mark holds."],["Restock the ferry dispensary","Kes takes the first safe shipment out with the tide."]]
  },
  "vara":{
   "title":"The hundredth name","speaker":"Page Siv",
@@ -61,7 +61,7 @@
   "choices":[["Read it to the families","My mother has waited twenty winters to hear it.","dewheart"],["Enter it in the public archive","Even a king will need a witness to remove it.","starslate"]],
   "rooms":[[-24,0]],"roads":[[4,7],[7,5]],"route":[7,5,6,4],
   "foe":"goblin","guard":"The False Witness","livery":"91b9dc","profession":"Mining","resource":"crystal","prop":"ore","trade":"Enchanting","reward":"neck",
-  "steps":[["Read the last entry with Siv","“Scratch frost across a mirror crystal. It will show you the original hand.”"],["Lift a mirror crystal","My captain’s face appears behind the writing. His old seal hangs in the court."],["Challenge the False Witness","A confession in my sister’s script slips out of his ledger."],["Unbind the crew’s seal","The ice cracks down the spine of the book. My sister has signed herself free."],["Return the ledger to the court","For the first time the clerk asks my sister to speak."]]
+  "steps":[["Read the last entry with Siv","“Take the north bridge lined with violet crystals. Scratch frost on a mirror crystal to see the original hand.”"],["Lift a mirror crystal","My captain’s face appears behind the writing. His old seal hangs in the court."],["Challenge the False Witness","A confession in my sister’s script slips out of his ledger."],["Unbind the crew’s seal","The ice cracks down the spine of the book. My sister has signed herself free."],["Return the ledger to the court","For the first time the clerk asks my sister to speak."]]
  },
  "oren":{
   "title":"The frog ferries","speaker":"Reed pilot Nim",
@@ -71,7 +71,7 @@
   "rooms":[],"roads":[],"route":[7,6,7,4],
   "fieldOffset":{"x":2.5,"z":-5.5},
   "foe":"bat","guard":"Hushwing","livery":"997bcd","profession":"Farming","resource":"flax","prop":"flower","trade":"Weaving","reward":"neck",
-  "steps":[["Meet Nim at the moon reed","“Cut flax from the wet bank. We need baskets small enough for a frog.”"],["Cut flax beside the pools","The reeds fall silent under a wide shadow. Hushwing has found the brood."],["Send Hushwing back to the caves","A hundred silver tails stir the mud. We have minutes to carry them."],["Weave floating nursery baskets","The first basket follows a ribbon of moonlight."],["Release the brood at the crossing","The smallest voices start the evening song."]]
+  "steps":[["Meet Nim at the moon reed","“Take the boardwalk west, then turn north for flax. We need baskets small enough for a frog.”"],["Cut flax beside the pools","The reeds fall silent under a wide shadow. Hushwing has found the brood."],["Send Hushwing back to the caves","A hundred silver tails stir the mud. We have minutes to carry them."],["Weave floating nursery baskets","The first basket follows a ribbon of moonlight."],["Release the brood at the crossing","The smallest voices start the evening song."]]
  },
  "sol":{
   "title":"The last lamp","speaker":"Keeper Rua",
@@ -80,6 +80,6 @@
   "choices":[["A lamp in every doorway","They can choose the house where they feel safest.","sunfibre"],["A beacon over the harbour","Even the last boat will see it through the fog.","starslate"]],
   "rooms":[],"roads":[],"route":[7,6,7,4],
   "foe":"goblin","guard":"The Wick Thief","livery":"dc9f49","profession":"Mining","resource":"silver","prop":"ore","trade":"Blacksmithing","reward":"charm",
-  "steps":[["Answer Rua’s signal","“Silver catches the smallest light. Find a piece on the upper quay.”"],["Pry silver from the upper quay","A string of stolen wicks leads down to the stranded boats."],["Recover the wicks from the Wick Thief","The boats are intact. I climb to the signal shelf with a fistful of wet wicks."],["Hammer a silver lamp reflector","A narrow beam touches the old tower. One by one the boats cast off."],["Welcome the survivors ashore","I am the last to leave the quay this time."]]
+  "steps":[["Answer Rua’s signal","“Follow the lamps east along the upper quay. Even a sliver of silver will catch their light.”"],["Pry silver from the upper quay","A string of stolen wicks leads down to the stranded boats."],["Recover the wicks from the Wick Thief","The boats are intact. I climb to the signal shelf with a fistful of wet wicks."],["Hammer a silver lamp reflector","A narrow beam touches the old tower. One by one the boats cast off."],["Welcome the survivors ashore","I am the last to leave the quay this time."]]
  }
 }
