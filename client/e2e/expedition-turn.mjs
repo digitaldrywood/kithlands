@@ -83,7 +83,8 @@ const upright =
     process.argv.includes("--portrait"));
 const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
-const roster = process.argv.includes("--roster");
+const jumpStudy = process.argv.includes("--jump-study");
+const roster = jumpStudy || process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const frostStrike = process.argv.includes("--frost-strike");
 if (frostStrike) {
@@ -391,6 +392,99 @@ for (const [hero, skill] of subjects) {
       const player = (await r.json()).party[0];
       return [player.x, player.z];
     };
+    if (jumpStudy) {
+      const selection = (key, values) => {
+        const flag = process.argv.find((arg) =>
+          arg.startsWith("--" + key + "="),
+        );
+        if (!flag) return values;
+        const value = flag.slice(key.length + 3);
+        assert(values.includes(value), "Unknown " + flag);
+        return [value];
+      };
+      const aspects = selection("aspect", ["side", "rear", "play"]);
+      const modes = selection("motion", ["standing", "moving"]);
+      const params = new URLSearchParams({ jump_study: "1" });
+      if (aspects.length === 1) params.set("aspect", aspects[0]);
+      if (modes.length === 1) params.set("motion", modes[0]);
+      const origins = JSON.parse(
+        readFileSync(join(root, "shared/field_origins.json"), "utf8"),
+      );
+      const profile = origins.stories.find(({ id }) => id === hero).jump;
+      const phases = {
+        prep: 0,
+        load: 0.08,
+        takeoff: 0.145,
+        apex: 0.485,
+        reach: 0.74,
+        touchdown: 0.825,
+        compress: 0.89,
+        planted: 1.16,
+      };
+      await page.addInitScript(() => {
+        window.benchmarkCaptured = "";
+      });
+      const frames = [];
+      const samples = [];
+      page.on("console", (message) => {
+        if (message.text().includes("PROFILE jump-"))
+          frames.push(message.text());
+      });
+      await page.goto(base + "/?" + params);
+      for (const mode of modes) {
+        let previous = -1;
+        for (const [phase, fraction] of Object.entries(phases)) {
+          let pose;
+          for (const aspect of aspects) {
+            const label = ["jump", hero, mode, aspect, phase].join("-");
+            const deadline = Date.now() + (samples.length ? 15000 : 120000);
+            while (!frames.length && !errors.length && Date.now() < deadline)
+              await page.waitForTimeout(50);
+            assert.deepEqual(errors, []);
+            const line = frames.shift();
+            assert(line?.includes("PROFILE " + label + " "), label);
+            const { camera, ...sample } = JSON.parse(
+              line.slice(line.indexOf("{")),
+            );
+            assert(camera.length >= 15 && camera.every(Number.isFinite), label);
+            assert.equal(sample.hero, hero);
+            assert.equal(sample.home, hero);
+            assert.equal(sample.mode, mode);
+            assert.equal(sample.phase, phase);
+            assert(
+              Math.abs(sample.seconds - profile.duration * fraction) < 1e-6,
+              label,
+            );
+            assert.deepEqual(
+              sample.events,
+              phase === "takeoff" || phase === "touchdown" ? [phase] : [],
+              label,
+            );
+            assert.equal(sample.jumping, phase !== "planted", label);
+            if (phase === "apex")
+              assert(Math.abs(sample.lift - profile.height) < 0.001, label);
+            if (["takeoff", "touchdown", "planted"].includes(phase))
+              assert(Math.abs(sample.lift) < 0.001, label);
+            if (mode === "standing") assert(sample.distance < 0.001, label);
+            if (pose) assert.deepEqual(sample, pose, label);
+            else {
+              if (mode === "moving") assert(sample.distance > previous, label);
+              previous = sample.distance;
+              pose = sample;
+            }
+            await page.screenshot({ path: join(dir, label + ".png") });
+            samples.push({ label, aspect, camera, ...sample });
+            await page.evaluate((name) => {
+              window.benchmarkCaptured = name;
+            }, label);
+          }
+        }
+      }
+      assert.deepEqual(errors, []);
+      writeFileSync(join(dir, "jumps.json"), JSON.stringify(samples, null, 2));
+      console.log("PASS", hero, "jump study", samples.length, "frames");
+      continue;
+    }
     const brake = process.argv.includes("--brake-turn");
     if (brake || process.argv.includes("--strike-turn")) {
       const prefix = brake ? "brake" : "strike";

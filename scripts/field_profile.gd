@@ -217,6 +217,9 @@ func _tour() -> void:
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
 	var brake_turn := false
+	var jump_study := false
+	var jump_views := ["side", "rear", "play"]
+	var jump_modes := ["standing", "moving"]
 	var strike_turn := false
 	var air_strike := false
 	var rear_draw := false
@@ -231,11 +234,21 @@ func _tour() -> void:
 		if "climate=1" in flags:
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
 		brake_turn = "brake_turn=1" in flags
+		jump_study = "jump_study=1" in flags
+		if jump_study:
+			for view in jump_views:
+				if "aspect=" + view in flags:
+					jump_views = [view]
+					break
+			for mode in jump_modes:
+				if "motion=" + mode in flags:
+					jump_modes = [mode]
+					break
 		air_strike = "air_strike=1" in flags
 		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
 		wrist_study = "wrist_study=1" in flags
-		benchmark = strike_turn or "benchmark=1" in flags
+		benchmark = jump_study or strike_turn or "benchmark=1" in flags
 		air = "air=1" in flags
 		_bridge_angles = "bridge_angles=1" in flags
 		_foot_bridge = "foot_bridge=1" in flags
@@ -298,6 +311,9 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
+	if jump_study:
+		await _jump_study(jump_views, jump_modes)
+		return
 	if brake_turn:
 		await _brake_turn()
 		return
@@ -506,6 +522,86 @@ func _tour() -> void:
 
 class StrikeMark extends Node3D:
 	var anchor_height := 2.36
+
+
+func _jump_study(views: Array, modes: Array) -> void:
+	const JUMP := preload("res://field_jump.gd")
+	var lead: Dictionary = game.state.party[int(game.state.leader)].duplicate()
+	var actor = game.actors[lead.id]
+	var profile: Dictionary = game.world.jumps[lead.hero_id]
+	var duration: float = profile.duration
+	var times := {
+		"prep": 0., "load": .08, "takeoff": JUMP.TAKEOFF,
+		"apex": (JUMP.TAKEOFF + JUMP.TOUCHDOWN) * .5, "reach": .74,
+		"touchdown": JUMP.TOUCHDOWN, "compress": .89, "planted": 1.16,
+	}
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	actor.set_process(false)
+	actor.rotation.y = PI * .5
+	actor.facing_target = false
+	actor._pending_heading = Vector3.ZERO
+	actor.bones._time = 0.
+	actor.bones._phase = 0.
+	actor._stride.reset(actor.position)
+	for mode in ["standing", "moving"]:
+		var elapsed := -.6
+		var packet := elapsed
+		var events := []
+		var start: Vector3
+		for phase in times:
+			events.clear()
+			var target: float = duration * times[phase]
+			if phase in ["takeoff", "touchdown"]:
+				target += 1.e-9
+			while target - elapsed > 1.e-10:
+				if packet - elapsed < 1.e-10:
+					if mode == "moving":
+						lead.x += .42
+					actor.update(lead, true, 0., null, true)
+					packet += .1
+				var span := minf(packet, target) - elapsed
+				var ticks := maxi(1, ceili(60. * span - 1.e-7))
+				for tick in ticks:
+					actor.manual_heading = Vector3.RIGHT
+					actor._process(span / ticks)
+					game._follow_party(span / ticks)
+				elapsed += span
+			if phase == "prep":
+				start = actor.position
+				if not actor.jump(profile, false):
+					push_error("Jump study refused for " + lead.hero_id)
+					return
+				actor.bones.leap.contact.connect(func(land: bool): events.append("touchdown" if land else "takeoff"))
+			if mode not in modes:
+				continue
+			var play: Transform3D = game.camera.transform
+			var center: Vector3 = actor.position + Vector3.UP * (actor.anchor_height * .5 + profile.height * .4)
+			var radius: float = (actor.anchor_height + profile.height + .48) / (2. * tan(deg_to_rad(game.camera.fov * .5)))
+			var sample := {
+				"hero": lead.hero_id, "home": game.state.story.id,
+				"mode": mode, "phase": phase, "seconds": elapsed, "events": events,
+				"distance": actor.position.distance_to(start), "jumping": actor.jumping,
+				"lift": actor.bones.leap.lift if actor.jumping else 0.,
+			}
+			for view in views:
+				game.camera.transform = play
+				if view != "play":
+					var axis := Vector3.BACK if view == "side" else Vector3.LEFT
+					game.camera.position = center + axis * radius + Vector3.UP * .35
+					game.camera.look_at(center)
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+				var label := "jump-%s-%s-%s-%s" % [lead.hero_id, mode, view, phase]
+				sample.camera = _benchmark_camera()
+				_capture_motion(label, sample)
+				await _wait_for_capture(label)
+				if _failed:
+					return
+			game.camera.transform = play
+		if modes == ["standing"]:
+			return
 
 
 func _brake_turn() -> void:
