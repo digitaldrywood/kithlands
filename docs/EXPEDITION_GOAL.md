@@ -322,7 +322,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Keep Mira’s whispered name and the moths’ warning intact when starting Briarwell through Lume’s garden](EXPEDITION_PROGRESS.md#december-18--the-speckled-petals)
 - [x] [Keep the accepted opening and the council’s question in Story so far without lengthening the roster recap](EXPEDITION_PROGRESS.md#december-18--remembering-the-first-clue)
 - [x] [Read completed hero stories in Journal → Done and return to an active contract without abandoning it](EXPEDITION_PROGRESS.md#december-18--completed-hero-stories)
-- [x] [Preserve the last completed story during a replay until the new homecoming](EXPEDITION_PROGRESS.md#december-18--keeping-the-last-ending)
+- [x] [Preserve the last completed story during a replay until the new homecoming](EXPEDITION_PROGRESS.md#december-18--keeping-the-last-ending) · [Remember the first delivery](EXPEDITION_PROGRESS.md#december-21--remembering-the-first-delivery).
 - [x] [Count the remaining harvest, milling and baking after each bread delivery](EXPEDITION_PROGRESS.md#december-18--the-final-basket)
 - [x] [Keep completed local quests and their outcomes readable away from home](EXPEDITION_PROGRESS.md#december-18--home-from-the-islands)
 - [x] [Show the companion quest and level each pledge leads to, including the fallback and locked outcomes](EXPEDITION_PROGRESS.md#december-18--before-the-pledge)
