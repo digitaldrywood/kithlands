@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Releasing a fishing net
+
+In 5c3d436a, Fenn and Alden now pull the same moving knot that anchors the rope. The catch rises with the net. If you move away, the load settles back down. Reduced motion follows the server pose directly. In 1856ef1f an old movement warning clears when another gathering attempt starts. Only a completed server action removes the fish and advances the story.
+
+Inspected [Fenn at the reef](proofs/expedition-net-kjCX7nxy/fenn.webp) with node client/e2e/expedition-council.mjs 23045 fenn --keyboard --fieldwork --side-view and [Alden stopping and retrying](proofs/expedition-net-kjCX7nxy/alden.webp) with node client/e2e/expedition-council.mjs 23047 alden --keyboard --fieldwork --side-view --interrupt-net. The interrupted attempt kept step six and the existing pledge. The retry reached step seven without the old warning.
+
+Headless field_exterior_test.gd covered both racks at 30, 60 and 120 Hz. Headless field_labor_test.gd passed 14,333 checks. The server regression failed before the fix and passed afterward, including a second interruption. Ran go test ./cmd/mill_preview -run '^Test.*(Harvest|Gather|Channel|DetourBakery|Net)' -count=1 from server and make balance-sim. The Mac app passed local signature verification, 206 JSON checks and Fenn Song and Rook Oath first-quest save reloads. Native visuals remain unverified for this build.
+
 ## December 22 · Striking in midair
 
 In a1942c9e the torso and arms ease out of the jump as the attack takes over. The previous pose change exceeded the first-frame rotation limits 79 times across nine origins at 30, 60 and 120 Hz. All 27 combinations passed after the change. Ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --air-strike and repeated with --jump-turns. The second test covered turns in both directions. Combat timing and save data are unchanged.
