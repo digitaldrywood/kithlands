@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Leaving the council undecided
+
+In de3dee0d, leaving the council without a pledge keeps the speaker’s clue and question in Story so far. Finishing the next task without a pledge preserves the same conversation. Only a confirmed pledge adds its outcome and gift. [Read Ada’s question again](proofs/expedition-patrol-KjtVl7og/council.webp). Escape left the trout objective active. J and Story so far showed the nine millers’ predicament without starting a path or choosing a pledge.
+
+TestStoryNotes, TestChronicleChoices and TestUnpledgedFieldwork reproduced the loss on Alden before the change and passed across the nine campaigns afterward. TestChronicleMigration, TestLegacyCouncilContinuation, TestReplayJournal, TestFinishedStories, TestJournalOpening, TestPledgeHandoff, TestKeptPledgeHandoff and TestCampDecisionReminder passed separately. The browser run used `node client/e2e/expedition-turn.mjs 22927 --hero=alden --opening --attack-range --first-victory --first-trial --second-trial --narrow-trial --review-council`. All 30 packs retained their hashes. The Apple silicon build passed local signature verification, a comparison of 206 JSON files and headless Fenn and Rook reload checks. No save migration was needed.
+
 ## December 21 · Reading the next patrol
 
 In df0a8950, all nine first puzzles leave a clue about how the next enemy attacks. Rook needs to escape both the distant coal and the blast around the newt. Fenn can draw Prismclaw into a missed lunge. Four opening encounters also have new dodge cues. Press J to reread the clue. [Alden’s journal before and after at 940 × 540](proofs/expedition-patrol-KjtVl7og/journal.webp) shows the full clue above a shorter mastery receipt. The original message stays in the tooltip. Opening and closing the journal left Alden in place.
