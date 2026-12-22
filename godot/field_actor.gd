@@ -55,6 +55,7 @@ var _ring_remaining := 0.
 var hostile: bool
 var reduced_windup := false
 var ground: RefCounted
+var facade_stowed := false
 const PATCH_HEIGHT := .038
 var shadow := MeshInstance3D.new()
 var _shadow_lift := 0.
@@ -131,6 +132,19 @@ var _loss := 0.
 var _previous_goal := Vector3.ZERO
 var _escaping := false
 var _drape
+
+
+static func facade_stow(point: Vector3, hall, shop) -> bool:
+	for building in [hall, shop]:
+		if not is_instance_valid(building) or not building.is_inside_tree():
+			continue
+		var local: Vector3 = building.to_local(point)
+		var x := absf(local.x)
+		var side := absf(x - 4.2) <= 1.25 and absf(local.z) <= 4.45
+		var panel := absf(absf(local.z) - 3.75) <= 1.25 and x <= 4.9
+		if side or (panel and (local.z < 0. or x >= 1.29)):
+			return true
+	return false
 
 
 static func model(info: Dictionary) -> String:
@@ -1046,7 +1060,8 @@ func _process(dt: float) -> void:
 	if kind == "fenn" and attire.relics.volley.active:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
-	attire.relics.animate(dt, phase, motion, hit, working or listening or mount != null or _loss > stow, bones.flourish)
+	var hands_free := working or listening or mount != null or _loss > stow or facade_stowed
+	attire.relics.animate(dt, phase, motion, hit, hands_free, bones.flourish)
 	if cargo:
 		cargo.visible = bones.delivering
 		if cargo.visible:

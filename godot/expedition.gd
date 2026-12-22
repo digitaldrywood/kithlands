@@ -1602,6 +1602,9 @@ func receive(data: Dictionary) -> void:
 					focus = rescue_focus
 			actors[entity.id].update(entity, selected, dist, focus, selected and not hostile and link.sent_movement)
 			if not hostile:
+				actors[entity.id].facade_stowed = not data.combat and Actor.facade_stow(
+					point(entity), region._hall, region._workshop
+				)
 				var ride: Dictionary = data.get("mount", {})
 				actors[entity.id].set_mount(ride.model if selected and ride.get("riding", false) else "", not arriving and shelf.settings.values.motion == 0)
 			preload("res://signature_aura.gd").sync(

@@ -40,7 +40,31 @@ func _check(ok: bool, reason: String) -> void:
 		failed = true
 
 
+func _facades() -> void:
+	var hall := Node3D.new()
+	var shop := Node3D.new()
+	root.add_child(hall)
+	root.add_child(shop)
+	hall.position = Vector3(134., 0., -56.)
+	shop.position = Vector3(-180., 0., 204.)
+	shop.rotation.y = PI / 2.
+	for building in [hall, shop]:
+		for point in [Vector3(2.82, 0., 4.23), Vector3(-2.4, 0., 3.17), Vector3(0., 0., -4.5), Vector3(-4.71, 0., 0.), Vector3(3.6, 0., .7)]:
+			_check(ACTOR.facade_stow(building.to_global(point), hall, shop), "Missed wall at " + str(point))
+		for point in [Vector3.ZERO, Vector3(.92, 0., 3.75), Vector3(-.9, 0., 4.12), Vector3(2.82, 0., 5.8)]:
+			_check(not ACTOR.facade_stow(building.to_global(point), hall, shop), "Blocked clear floor at " + str(point))
+	var at := hall.to_global(Vector3(2.82, 0., 4.23))
+	hall.free()
+	shop.free()
+	_check(not ACTOR.facade_stow(at, hall, shop), "Kept an unloaded facade")
+
+
 func _run() -> void:
+	_facades()
+	if "--facades" in OS.get_cmdline_user_args():
+		print("Checked hall, rotated shop and door clearance")
+		quit(int(failed))
+		return
 	var roster := CAREERS.roster()
 	for h in roster:
 		h.starter_armor = h.get("starter_armor", h.armor_type)
@@ -196,6 +220,12 @@ func _trial(id: String, card: Dictionary, profile := {}, reverse := false, rigs_
 	if rigs_only:
 		for items: Array in [[], kit]:
 			a.attire.refresh(items, card.role, card.title, card)
+			a.facade_stowed = true
+			a._process(1. / 60.)
+			_check(not a.attire.relics.hand.visible, id + " weapon crossed the wall")
+			a.facade_stowed = false
+			a._process(1. / 60.)
+			_check(a.attire.relics.hand.visible, id + " weapon remained stowed")
 			if not items.is_empty():
 				a.gesture("attack")
 			for tick in 8:
