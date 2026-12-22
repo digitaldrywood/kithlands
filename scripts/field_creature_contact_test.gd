@@ -179,6 +179,8 @@ func _goblin_flex(actor: ACTOR) -> void:
 
 
 func _goblin_throw(actor: ACTOR) -> void:
+	var held_stone: MeshInstance3D = actor.body.get_node("HandR/ElbowR/ThrowStone")
+	_check(not held_stone.visible and held_stone == actor._creature._stone, "Unexpected stone in resting fist")
 	var releases: Array[Vector3] = []
 	actor.spell_release.connect(func(at: Vector3, _color: Color): releases.append(at))
 	actor.gesture("hit", "stone")
@@ -188,6 +190,7 @@ func _goblin_throw(actor: ACTOR) -> void:
 		var held := releases.is_empty()
 		actor._process(1. / 60.)
 		_goblin_flex(actor)
+		_check(held_stone.visible == releases.is_empty(), "Stone visibility did not follow release")
 		if held and not releases.is_empty():
 			var stone: MeshInstance3D = actor._creature._stone
 			var palm := arm.global_transform * bones.get_bone_global_pose(1) * stone.position

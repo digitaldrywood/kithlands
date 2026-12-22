@@ -979,7 +979,10 @@ func _limb_fit(snapshot: Dictionary, goblin: bool) -> void:
 					mark.shoulder.reset_bone_poses()
 			await RenderingServer.frame_post_draw
 			var key := "%s%s%02d" % [prefix, "fit" if fitted else "rigid", tick]
-			_capture_motion(key, {"tick": tick, "camera": _benchmark_camera(), "fitted": fitted})
+			var sample := {"tick": tick, "camera": _benchmark_camera(), "fitted": fitted}
+			if goblin:
+				sample.holding = actor._creature._stone.visible
+			_capture_motion(key, sample)
 			await _wait_for_capture(key)
 	actor.free()
 

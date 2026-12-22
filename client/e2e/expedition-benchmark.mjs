@@ -950,6 +950,8 @@ async function capture(dir) {
         if (
           rigid?.tick !== tick ||
           fitted?.tick !== tick ||
+          (goblinFit &&
+            (rigid.holding !== tick < 21 || fitted.holding !== tick < 21)) ||
           rigid.fitted !== false ||
           fitted.fitted !== true ||
           JSON.stringify(rigid.camera) !== JSON.stringify(fitted.camera)

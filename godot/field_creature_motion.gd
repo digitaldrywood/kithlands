@@ -170,20 +170,6 @@ func drop_stone() -> Vector3:
 
 
 func _throw(body: Node3D, clock: float, peak: float) -> void:
-	if not _stone:
-		_stone = MeshInstance3D.new()
-		var rock := SphereMesh.new()
-		rock.radius = .096
-		rock.height = .16
-		rock.radial_segments = 7
-		rock.rings = 4
-		var grit := StandardMaterial3D.new()
-		grit.albedo_color = Color("a27a55")
-		grit.roughness = .91
-		rock.material = grit
-		_stone.mesh = rock
-		_stone.position = Vector3(.022, .062, .366)
-		_parts.ElbowR.add_child(_stone)
 	_stone.visible = clock > peak
 	var windup := 1. - smoothstep(.73, 1., clock)
 	var cast := 1. - smoothstep(peak, .76, clock)
@@ -226,6 +212,8 @@ func bind(body: Node3D) -> void:
 						_parts[str(part.name)] = part
 			for side in ["L", "R"]:
 				_arms.append(ArmBend.new(_parts["Hand" + side], _parts["Elbow" + side]))
+			_stone = _parts.ElbowR.get_node("ThrowStone")
+			_stone.hide()
 		if _parts.has("Snout"):
 			var phases := {"HindL": .5 - .069, "HindR": -.069, "ForeL": 0., "ForeR": .5}
 			for key in phases:
