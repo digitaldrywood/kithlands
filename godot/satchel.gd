@@ -2036,6 +2036,8 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 	var guide_quest: bool = page == "quests" and guide.get("active", false)
 	if not main_story and not guide_quest:
 		Roster.project(state, lines)
+	if main_story:
+		notice.text = Journal.story_notice(story, state.message)
 	lines.append(story.description)
 	Journal.story_task(story, lines)
 	if guide_quest:

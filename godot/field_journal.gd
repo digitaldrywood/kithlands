@@ -908,6 +908,19 @@ static func story_progress(entry: Dictionary) -> String:
 	return str(entry.get("progress", ""))
 
 
+static func story_notice(entry: Dictionary, message: String) -> String:
+	if not entry.get("notes"):
+		return message
+	var clue := str(entry.notes.back().text)
+	if clue.is_empty() or not entry.description.begins_with(clue):
+		return message
+	var receipt := message.trim_suffix("  •  " + entry.objective)
+	var suffix := " • " + clue
+	if not receipt.ends_with(" mastery" + suffix):
+		return message
+	return receipt.trim_suffix(suffix) + "   ·   " + entry.objective
+
+
 static func story_task(entry: Dictionary, lines: PackedStringArray) -> void:
 	var title := "[color=#f3ce87]%s[/color]" % entry.objective
 	if not entry.get("completion_reward"):

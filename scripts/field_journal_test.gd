@@ -363,6 +363,12 @@ func _check_tracking() -> void:
 	opening.objective = "Light every petal on the bloom"
 	assert(Journal.story_progress(opening) == "2/10 steps complete")
 	assert(Journal.tracker_line(opening) == opening.objective)
+	var clue := "The pump coughs up a living blight."
+	var report := {"description": clue + " Mastered the pump.", "objective": "Defeat the blight", "notes": [{"text": clue}]}
+	var receipt := "The pump • +3 mastery • " + clue
+	assert(Journal.story_notice(report, receipt + "  •  Defeat the blight") == "The pump • +3 mastery   ·   Defeat the blight")
+	assert(Journal.story_notice(report, "Bag full") == "Bag full")
+	assert(Journal.story_notice(report, receipt + "  •  Patrol returning") == receipt + "  •  Patrol returning")
 	var chapter := PackedStringArray()
 	Journal.story_task(opening, chapter)
 	assert(chapter.size() == 2 and chapter[0].contains(opening.objective))
