@@ -1533,10 +1533,11 @@ for (const [hero, skill] of subjects) {
       await page.keyboard.press("j");
       await shot("offer");
       await page.keyboard.press("Escape");
-      if (process.argv.includes("--vials") || process.argv.includes("--jar")) {
-        const jar = process.argv.includes("--jar");
-        const x = firstSite.x - (jar ? 2.3 : 1.15);
-        const z = firstSite.z + (jar ? 0.3 : 1.25);
+      const bracken = process.argv.includes("--bracken");
+      const jar = process.argv.includes("--jar");
+      if (process.argv.includes("--vials") || jar || bracken) {
+        const x = firstSite.x - (jar ? 2.3 : bracken ? 1.6 : 1.15);
+        const z = firstSite.z + (jar || bracken ? 0.3 : 1.25);
         const walk = await fetch(base + "/step?slot=1", {
           method: "POST",
           body: JSON.stringify({ go: true, x, z }),
@@ -1555,26 +1556,43 @@ for (const [hero, skill] of subjects) {
           await page.mouse.wheel(0, 685);
           await shot("jar");
         }
+        if (bracken) {
+          assert.equal(hero, "kest");
+          await page.mouse.move(650, 340);
+          await page.keyboard.press("h");
+          await page.mouse.wheel(0, 685);
+          await shot("bracken");
+          await page.keyboard.press("h");
+          await shot("bracken-clean");
+          await page.mouse.wheel(0, -685);
+        }
         await page.keyboard.press("h");
       }
-      const route = await fetch(base + "/step?slot=1", {
-        method: "POST",
-        body: JSON.stringify({ go: true, x: firstSite.x, z: firstSite.z }),
-      });
-      assert(route.ok);
-      await page.waitForResponse(async (r) => {
-        if (!r.url().includes("/step?") || !r.ok()) return false;
-        const f = await r.json();
-        return !f.path?.length && f.nearby?.some((s) => s.id === firstSite.id);
-      });
-      if (process.argv.includes("--vials")) {
-        assert.equal(hero, "fenn");
+      if (bracken) {
         await shot("near");
-        await page.mouse.click(604, 324, { button: "right" });
-      } else await page.keyboard.press("f");
+        await page.mouse.click(680, 330, { button: "right" });
+      } else {
+        const route = await fetch(base + "/step?slot=1", {
+          method: "POST",
+          body: JSON.stringify({ go: true, x: firstSite.x, z: firstSite.z }),
+        });
+        assert(route.ok);
+        await page.waitForResponse(async (r) => {
+          if (!r.url().includes("/step?") || !r.ok()) return false;
+          const f = await r.json();
+          return (
+            !f.path?.length && f.nearby?.some((s) => s.id === firstSite.id)
+          );
+        });
+        if (process.argv.includes("--vials")) {
+          assert.equal(hero, "fenn");
+          await shot("near");
+          await page.mouse.click(604, 324, { button: "right" });
+        } else await page.keyboard.press("f");
+      }
       await shot("details");
       const council = (await command("")).council;
-      assert.equal(council.replies[0].id, "opening:" + hero);
+      assert.equal(council?.replies[0].id, "opening:" + hero);
       await page.keyboard.press("Enter");
       await shot("accepted");
       const active = (await command("")).story;

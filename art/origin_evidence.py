@@ -921,10 +921,61 @@ def eyrie_signal():
     shaft((0, 1.639, 0.342), (0, 1.575, 0.349), 0.055, "eda83f", 6, 0.009)
 
 
+def fallen_nest():
+    base = V((-0.52, 0.16, -0.53))
+    normal = V((0.21, 1, 0.36)).normalized()
+    across = normal.cross(V((0, 0, 1))).normalized()
+    along = across.cross(normal)
+    shaft(base - up * 0.12, base, 0.19, "604029", 12, 0.275)
+    lining = []
+    for i in range(16):
+        a = tau * i / 16
+        d = across * cos(a) + along * sin(a)
+        lining.append(base + d * 0.26)
+    face("39271c", *reversed(lining))
+    for i, d in enumerate(lining):
+        edge = d - base
+        stem = base + edge * 0.76 - normal * 0.07
+        tip = d + edge * 0.54 + normal * (0.2 + 0.06 * sin(7 * i))
+        shaft(stem, tip, 0.022, "946038", 4, 0.009)
+        if i % 3 == 1:
+            shaft(tip - normal * 0.07, tip + edge * 0.43, 0.012, "cc9b59", 4, 0.005)
+    for row, color in enumerate(["755036", "9e6432", "b87e40", "d1a05a", "e0b769"]):
+        braid = []
+        for i, point in enumerate(lining):
+            radius = 1.03 + row * 0.1 + 0.074 * (-1) ** (row + i)
+            height = row * 0.053 + 0.024 * sin(i * 1.6 + row * 0.7)
+            braid.append(base + (point - base) * radius + normal * height)
+        for i, point in enumerate(braid):
+            shaft(braid[i - 1], point, 0.033, color, 5, 0.027)
+    for i in range(8):
+        d = radial(i * 2.4)
+        p = base + d * 0.11 + normal * 0.037
+        shaft(p, p + d.cross(normal) * 0.15, 0.014, "d1ab71", 4, 0.005)
+
+
+def flight_feather(p, axis, side):
+    previous = None
+    bars = ["f4deb1", "f2ca87", "c87538", "ffb550", "743824", "40251f", "fff4d5"]
+    for i, width in enumerate([0, 0.51, 0.93, 1, 0.86, 0.68, 0.35, 0]):
+        t = i / 7
+        center = p + axis * t + up * (0.067 * sin(t * tau * 0.5))
+        left = center + side * width - up * (0.027 * width)
+        right = center - side * width * 0.67 - up * (0.019 * width)
+        if previous:
+            a, b, c = previous
+            tint = bars[i - 1]
+            face(tint, a, b, center, left)
+            face(tint, b, c, right, center)
+            shaft(b, center, 0.009, "fff1ce", 4, 0.007)
+        previous = left, center, right
+
+
 def bracken_sign():
+    fallen_nest()
     # Alternating toe and heel impressions. Three fallen pinions mark the turn.
     for i in range(5):
-        p = V((0.146 * (-1) ** i + 0.047 * i, 0.022, i * 0.364 - 0.79))
+        p = V((0.146 * (-1) ** i + 0.047 * i, 0.019, i * 0.364 - 0.79))
         direction = radial(tau * 0.75 + 0.21 * (-1) ** i)
         cross = direction.cross(up)
         shape = [
@@ -939,28 +990,34 @@ def bracken_sign():
             (-0.074, 0.008),
             (-0.054, -0.045),
         ]
-        for j, size in enumerate([1.19, 1.0]):
-            rim = [
-                p + (direction * z + cross * x) * size + up * 0.005 * j
-                for x, z in shape
-            ]
-            face("966232" if not j else "4b2c1c", *reversed(rim))
-        for z in [-0.052, 0.024, 0.073]:
-            q = p + direction * z + up * 0.011
-            shaft(q - cross * 0.058, q + cross * 0.058, 0.008, "b07f4a", 4)
-    for i in range(3):
-        p = V((-0.44 if i != 1 else 0.45, 0.04, 0.56 - i * 0.52))
-        d = radial(0.93 + i * 2.14)
-        pinion(
-            p,
-            p + d * 0.347 + up * 0.046,
-            d.cross(up) * 0.069,
-            up * 0.024,
-            linen,
-            "d25028",
-        )
+        sole = [p + direction * z + cross * x for x, z in shape]
+        face("392419", *sole)
+        crest = []
+        skirt = []
+        for j, point in enumerate(sole):
+            churn = sin(i * 4.7 + j * 8.2)
+            crest.append(point + up * (0.021 + 0.009 * churn))
+            skirt.append(p + (point - p) * (1.46 + 0.27 * churn) - up * 0.025)
+        for j in range(len(sole)):
+            face("6b422b", sole[j - 1], crest[j - 1], crest[j], sole[j])
+            face(
+                ["81552d", "a77144", "92633a", "684326"][j % 4],
+                crest[j - 1], skirt[j - 1], skirt[j], crest[j],
+            )
+        for z in [-0.086, 0.028, 0.082]:
+            q = p + direction * z + up * 0.004
+            width = 0.046 if z < 0 else 0.066
+            shaft(q - cross * width, q + cross * width, 0.007, "83593a", 4)
+    for p, axis in [
+        ((-0.06, 0.06, 0.51), (-0.49, 0.14, 0.26)),
+        ((0.38, 0.06, -0.21), (0.18, 0.32, 0.42)),
+        ((-0.32, 0.34, -0.4), (-0.14, 0.42, -0.26)),
+    ]:
+        flight_feather(V(p), V(axis), V(axis).cross(up).normalized() * 0.105)
     for s in [-1, 1]:
         for i in range(3):
+            if s < 0 and i == 2:
+                continue
             p = V((s * 0.624, 0, 0.5 - i * 0.54))
             for j in range(2):
                 d = radial(0.92 + j * 2.37 + i * 1.59)
