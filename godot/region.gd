@@ -10,7 +10,8 @@ const ORIGINS := "res://assets/region_origins.glb"
 const BASE := "res://assets/origin_base.scn"
 const VAULT := preload("res://assets/region_vault.glb")
 const LAND := preload("res://homeland_terrain.gd")
-const EARTH := preload("res://assets/region_ground.glb")
+const EARTH := "res://assets/region_ground.glb"
+const VALE_APPROACH := 230.
 const FOREST := ["Alder", "Maple", "Fir", "Fir"]
 const CANOPY := ["Alder", "Maple", "Silverleaf", "Rosewood", "Cinder", "Fir"]
 const VERGE := {
@@ -172,6 +173,7 @@ var _floor_focus: Vector2
 var _broad_scatter := false
 var _ferries := {}
 var _toll_site := Vector3.INF
+var _vale_ground: Node3D
 var _watch_gate := Vector3.INF
 
 
@@ -217,11 +219,6 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		materials[id] = paving
 	weather.set_look(weather.current)
 	materials.Ground.set_shader_parameter("vale", true)
-	var soil := EARTH.instantiate()
-	add_child(soil)
-	for mesh in soil.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = materials.Ground
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for zone in world.areas:
 		if zone.get("wild", false):
 			continue
@@ -738,6 +735,13 @@ func indoors() -> bool:
 
 
 func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
+	if not _vale_ground and absf(point.x) <= VALE_APPROACH:
+		var terrain := load(EARTH) as PackedScene
+		_vale_ground = terrain.instantiate()
+		add_child(_vale_ground)
+		for mesh in _vale_ground.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = materials.Ground
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_stream_homeland(point)
 	# Load once on the approach. The other homelands do not pay the
 	# geometry cost of the Vale crossing during initial scene assembly.
