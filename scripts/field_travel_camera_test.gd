@@ -329,7 +329,11 @@ func _relative_view(game) -> void:
 		var expected := wrapf(start + .54 * (i + 1), -PI, PI)
 		_check(absf(angle_difference(expected, game.orbit)) < .001, "Captured turn ignored relative motion")
 	game._return_mouse = Vector2.INF
-	game._end_look()
+	game.running_with_mouse = true
+	game.auto_run = true
+	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check(not game.looking and not game.running_with_mouse and not game.auto_run, "Lost focus kept steering")
+	_check(game.view_button == MOUSE_BUTTON_NONE, "Lost focus retained the mouse button")
 	game._reset_view()
 
 
