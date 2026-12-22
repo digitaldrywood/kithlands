@@ -14,6 +14,7 @@ const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
+const bells = process.argv.includes("--bells");
 const ledger = process.argv.includes("--ledger");
 const shrine = process.argv
   .find((arg) => arg.startsWith("--shrine="))
@@ -93,6 +94,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_BELLS: bells ? "1" : "",
     KITHLANDS_COUNCIL_CROSSING: crossing ?? "",
     KITHLANDS_COUNCIL_ROUTE: mapRoute ?? "",
     KITHLANDS_COUNCIL_ARCHIVE: process.argv.includes("--archive") ? "1" : "",
@@ -254,6 +256,24 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (bells) {
+    const ready = frame((f) =>
+      f.quests?.some((q) => q.id === "bells" && q.ready),
+    );
+    await press("f");
+    const state = await ready;
+    const quest = state.quests.find((q) => q.id === "bells");
+    assert.equal(quest.action, "use:vault_exit");
+    assert.match(quest.description, /scouts see us/);
+    assert.equal(quest.turn_in, "Miner Linn");
+    assert.match(quest.turn_in_effect, /Dusk warning.*Shattered chime \+0\.4s/);
+    await shot("second-bell");
+    await press("j");
+    await shot("rescue");
+    assert.deepEqual(errors, []);
+    console.log("PASS bell crew reminder");
+    return;
+  }
   if (process.argv.includes("--ferry")) {
     await frame((f) => f.ferry_lights === 4 && !f.ferry_lit);
     await shot("moored");

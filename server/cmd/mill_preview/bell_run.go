@@ -201,11 +201,30 @@ func (f *fieldSession) crewSignal() string {
 			return route.Crew.Answer
 		}
 	}
-	text := "Ring either first for extra warning against the Queen."
+	text := "Choose the first bell, ring both, then return to " + f.place("shaft").Name + " for extra warning against the Queen."
 	for _, w := range f.reprise.Routes {
 		text += "\n" + w.signalLabel()
 	}
 	return text
+}
+
+func (f *fieldSession) crewReturn() string {
+	if benefit := f.crewBenefit(); benefit != "" {
+		return "Return to " + f.place("shaft").Name + " • " + benefit
+	}
+	return ""
+}
+
+func (f *fieldSession) crewBenefit() string {
+	if f.Marks["accepted:bells"] == 0 || f.done("bells") || f.done("queen") || f.nextVaultBell() != "" {
+		return ""
+	}
+	for _, w := range f.reprise.Routes {
+		if f.Marks["signal:"+w.Bell] > 0 {
+			return fmt.Sprintf("%s warning • %s +%.1fs", w.Name, w.phase, w.Crew.Delay)
+		}
+	}
+	return ""
 }
 
 func (f *fieldSession) crewWatching(w bellRoute) bool {

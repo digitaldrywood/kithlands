@@ -1177,6 +1177,8 @@ static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> 
 				lines.append("[color=#f3ce87]Next stop[/color]   " + stop)
 			elif not e.action and e.label:
 				lines.append("[color=#f3ce87]%s[/color]" % e.label)
+			if e.get("turn_in_effect"):
+				lines.append("[color=#91dbef]Unlocks[/color]   " + e.turn_in_effect)
 			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
 		else:
 			lines.append(place + "[color=#8de0b2]Ready to claim[/color]    " + e.reward)

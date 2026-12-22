@@ -792,7 +792,17 @@ func TestCouncilFixture(t *testing.T) {
 			}
 		}
 	}
-	if first := os.Getenv("KITHLANDS_COUNCIL_CROSSING"); first != "" {
+	if os.Getenv("KITHLANDS_COUNCIL_BELLS") == "1" {
+		f.questItem("done:mine", 1)
+		f.warp(f.place("shaft").point)
+		if !f.questAction("quest:accept:bells") {
+			t.Fatal("missing bell offer")
+		}
+		f.questSite(f.place("gateway"))
+		f.questSite(f.place("dusk"))
+		f.journalAction("pin:bells")
+		visitTree(f.place("dawn").point)
+	} else if first := os.Getenv("KITHLANDS_COUNCIL_CROSSING"); first != "" {
 		f.warp(f.place("warden").point)
 		if !f.questAction("quest:accept:letter") {
 			t.Fatal("missing crossings offer")

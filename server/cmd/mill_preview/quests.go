@@ -144,6 +144,7 @@ type journalDiscovery struct {
 }
 
 type journalEntry struct {
+	TurnInEffect   string  `json:"turn_in_effect,omitempty"`
 	TurnInDistance float64 `json:"turn_in_distance,omitempty"`
 
 	Discovery    *journalDiscovery `json:"discovery,omitempty"`
@@ -1578,6 +1579,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		if q.ID == "bells" && !offer {
 			row.RouteChoices = f.bellChoices()
+			if row.Ready && !row.Done {
+				row.TurnInEffect = f.crewBenefit()
+			}
 		}
 		if len(row.RouteChoices) > 0 && q.ID == "bells" {
 			row.Description = "The first bell you ring decides which crew helps you dodge the Queen’s attacks.\n" + row.Description
@@ -1900,6 +1904,9 @@ func (f *fieldSession) vaultHint() string {
 		return "Ring " + f.place(id).Name + " • " + f.vaultPaths[id]
 	}
 	if f.Marks["accepted:bells"] > 0 && !f.done("bells") {
+		if hint := f.crewReturn(); hint != "" {
+			return "Door open • " + hint
+		}
 		return "The eastern door opens • Return to " + f.place("shaft").Name
 	}
 	return "The eastern door is open • Enter the belfry"
@@ -1955,6 +1962,9 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 			} else {
 				f.warp(point{291, 0})
 				f.Progress.Message = "The Belfry Queen stirs."
+				if hint := f.crewReturn(); hint != "" {
+					f.Progress.Message = hint
+				}
 				if wait := f.patrolReturn(f.reprise.Boss); wait != "" {
 					f.Progress.Message = wait
 				}

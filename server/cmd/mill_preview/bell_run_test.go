@@ -290,9 +290,32 @@ func TestCrewSignal(t *testing.T) {
 					t.Fatal("changed crew", w)
 				}
 			}
+			f = reloadOrders(t, f)
+			hint := f.crewReturn()
+			if !strings.Contains(hint, f.place("shaft").Name) || !strings.Contains(f.vaultHint(), hint) {
+				t.Fatal("missing turn-in help", f.vaultHint())
+			}
+			found := false
+			for _, row := range f.frame(false).Quests {
+				if row.ID == "bells" && row.Ready && row.TurnInEffect != "" && strings.Contains(hint, row.TurnInEffect) {
+					found = true
+				}
+			}
+			for _, w := range f.reprise.Routes {
+				if w.Bell == first && (!found || !strings.Contains(hint, w.phase) || !strings.Contains(hint, fmt.Sprintf("+%.1fs", w.Crew.Delay))) {
+					t.Fatal("lost the chosen crew's warning", hint)
+				}
+			}
+			f.questSite(f.place("vault_seal"))
+			if f.anchor().X <= 285 || !strings.Contains(f.Progress.Message, hint) {
+				t.Fatal("missing reminder on early entry", f.Progress.Message)
+			}
 			f.warp(f.place("shaft").point)
 			if !f.questAction("quest:bells") {
 				t.Fatal("missing rescue")
+			}
+			if f.crewReturn() != "" {
+				t.Fatal("stale rescue reminder")
 			}
 			f = reloadOrders(t, f)
 			e := f.foe(f.reprise.Boss)

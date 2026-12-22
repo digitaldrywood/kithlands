@@ -349,6 +349,9 @@ func _check_tracking() -> void:
 	var remote := PackedStringArray()
 	Journal._objective(finish, remote)
 	assert(remote[0].ends_with("Elin") and remote[1].ends_with("Vale ferry") and remote[2].ends_with("16 XP"))
+	var rescue := PackedStringArray()
+	Journal._objective(finish.merged({"turn_in_effect": "Dusk warning"}), rescue, "Shield")
+	assert(rescue[2].ends_with("Dusk warning") and rescue[3].ends_with("16 XP"))
 	for route in [["use:warden", "Go to Elin"], ["quest:watch", "Claim from Elin"], ["use:warden", "Return to Elin"]]:
 		finish.action = route[0]
 		finish.label = route[1]
