@@ -253,6 +253,27 @@ async function run() {
     assert.equal(story.guidance, "@story");
     await page.waitForTimeout(2600);
     await shot("resumed");
+    if (process.argv.includes("--map-decision")) {
+      assert(story.story.choice_site && story.story.choice_name);
+      let openedShelf = false;
+      page.on("request", (request) => {
+        if (request.url().includes("list=1")) openedShelf = true;
+      });
+      if (portrait) await page.touchscreen.tap(600, 800);
+      else await page.mouse.click(990, 486);
+      await shot("mapped-decision");
+      const current = await frame((f) => f.story?.id === hero);
+      assert.equal(current.story.choice_site, story.story.choice_site);
+      assert.equal(current.story.objective, checkpoint.objective);
+      assert.equal(current.guidance, "@story");
+      assert(!current.council && !current.path?.length);
+      await press("Escape");
+      await shot("back-in-world");
+      assert(
+        !openedShelf,
+        "Escape should close the map, not open the save menu",
+      );
+    }
     assert.deepEqual(errors, []);
     console.log("PASS", hero, checkpoint.progress, checkpoint.objective);
     return;

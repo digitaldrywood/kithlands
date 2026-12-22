@@ -326,6 +326,8 @@ func _switch_at(box: Rect2) -> void:
 
 
 func update_state(data: Dictionary) -> void:
+	if expanded and data.get("combat", false) and not frame.get("combat", false):
+		toggle()
 	frame = data
 	fog.receive(data)
 	options.permission(data.get("can_track_enemies", false))

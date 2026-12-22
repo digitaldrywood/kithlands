@@ -456,6 +456,35 @@ func _run() -> void:
 	check(curtain.visible, "scroll skipped introduction")
 	curtain.refresh(camp)
 	check(not curtain.visible, "return to camp dismisses introduction")
+	var pending := start.duplicate(true)
+	pending.story.choice_site = "mill"
+	pending.story.choice_name = "Lock tender Ada"
+	pending.guidance = "@story"
+	pending.quest_hosts = {"mill": "pledge"}
+	var locations := []
+	curtain.locate_choice.connect(func(id): locations.append(id))
+	curtain.refresh(pending)
+	check(curtain.locate.visible and curtain.decision.text.contains("Lock tender Ada"), "pledge on return")
+	check(curtain.duration > curtain.LENGTH and curtain.objective.text == "Meet Elin", "preserve next task")
+	curtain.refresh({"story":pending.story, "combat":true})
+	curtain.locate.pressed.emit()
+	check(not curtain.visible and not locations, "combat cancels pending location")
+	curtain.refresh(camp)
+	pending.quest_hosts.mill = "approach"
+	curtain.refresh(pending)
+	check(curtain.decision.text.contains("Trial or combat"), "guardian on return")
+	curtain.refresh(start)
+	curtain.locate.pressed.emit()
+	check(not curtain.visible and not locations, "dismiss expired choice")
+	curtain.refresh(camp)
+	curtain.refresh(pending)
+	curtain.locate.pressed.emit()
+	check(not curtain.visible and locations == ["mill"], "map the pending decision")
+	curtain.refresh(camp)
+	pending.guidance = "detour_alden"
+	curtain.refresh(pending)
+	check(not curtain.locate.visible and curtain.duration == curtain.LENGTH, "detour kept separate")
+	curtain.refresh(camp)
 	start.contract_id = "alden"
 	curtain.refresh(start)
 	check(curtain.visible, "contract introduction")

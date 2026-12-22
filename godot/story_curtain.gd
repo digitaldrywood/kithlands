@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 ## An interlude is presentation only. Combat, movement and time continue on the server.
+signal locate_choice(id: String)
+
 const HUD := preload("res://field_hud.gd")
 const SATCHEL := preload("res://satchel.gd")
 const GOLD := Color("f9d99a")
@@ -20,6 +22,10 @@ var chapter := Label.new()
 var prose := Label.new()
 var objective := Label.new()
 var skip := Button.new()
+var locate := Button.new()
+var decision := Label.new()
+var choice_site := ""
+var duration := LENGTH
 var last_key := ""
 var first := true
 var elapsed := 0.0
@@ -46,7 +52,7 @@ func _ready() -> void:
 	ornament.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	stage.draw.connect(_drape)
 	ornament.draw.connect(_paint)
-	for label in [headline, byline, chapter, prose, objective]:
+	for label in [headline, byline, chapter, prose, objective, decision]:
 		card.add_child(label)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -56,12 +62,14 @@ func _ready() -> void:
 		if label in [headline, byline, chapter]:
 			label.add_theme_constant_override("outline_size", 6)
 			label.add_theme_color_override("font_outline_color", Color("080d17b9"))
-	card.add_child(skip)
+	for button in [skip, locate]:
+		card.add_child(button)
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.add_theme_color_override("font_color", GOLD)
+		button.add_theme_font_size_override("font_size", 20)
 	skip.text = "Continue    ›"
-	skip.focus_mode = Control.FOCUS_NONE
-	skip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	skip.add_theme_color_override("font_color", GOLD)
-	skip.add_theme_font_size_override("font_size", 20)
+	locate.text = "Show on map"
 	for state in ["normal", "hover", "pressed"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color("1a2731" if state == "normal" else "284646")
@@ -69,6 +77,8 @@ func _ready() -> void:
 		style.border_color = EMBER if state == "normal" else GOLD
 		style.set_corner_radius_all(5)
 		skip.add_theme_stylebox_override(state, style)
+		locate.add_theme_stylebox_override(state, style)
+	locate.pressed.connect(_locate)
 	skip.pressed.connect(_dismiss)
 	get_viewport().size_changed.connect(_layout)
 
@@ -85,13 +95,23 @@ func _input(event: InputEvent) -> void:
 	elif (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
 		if event.canceled or (event is InputEventMouseButton and event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 			return
+		if locate.visible and locate.get_global_rect().has_point(event.position) and (event is InputEventScreenTouch or event.button_index == MOUSE_BUTTON_LEFT):
+			return
 		_dismiss()
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
+func _locate() -> void:
+	if visible and choice_site:
+		var id := choice_site
+		_dismiss()
+		locate_choice.emit(id)
+
+
 func _dismiss() -> void:
+	choice_site = ""
 	hide()
 	set_process(false)
 
@@ -116,11 +136,15 @@ func refresh(data: Dictionary) -> void:
 							story.description = "%s   ·   %s\n%s" % [quest.name, quest.progress, detour.reminder]
 							story.objective = quest.label if quest.ready else quest.objective
 							break
+				choice_site = story.get("choice_site", "") if not contract and data.get("guidance") == "@story" else ""
+				if choice_site:
+					var pledge: bool = data.get("quest_hosts", {}).get(choice_site) == "pledge"
+					decision.text = ("Optional pledge" if pledge else "Trial or combat") + "   ·   " + story.choice_name
 				_present(story, hero, contract)
 				break
 	first = false
 	last_key = key
-	if visible and (key.is_empty() or data.get("combat", false)):
+	if visible and (key.is_empty() or data.get("combat", false) or (choice_site and choice_site != story.get("choice_site", ""))):
 		_dismiss()
 
 
@@ -134,6 +158,9 @@ func _present(story: Dictionary, hero: Dictionary, contract: bool) -> void:
 		chapter.text = hero.title
 	if contract:
 		chapter.text = "Company contract    ·    " + chapter.text
+	locate.visible = not choice_site.is_empty()
+	decision.visible = locate.visible
+	duration = 9.0 if locate.visible else LENGTH
 	prose.text = story.description
 	objective.text = story.objective
 	elapsed = 0.0
@@ -155,9 +182,13 @@ func _layout() -> void:
 		return
 	var view := get_viewport().get_visible_rect().size
 	var tall := view.y > view.x * 1.22
-	card.scale = Vector2.ONE * (1.82 if tall else 1.0)
-	var w := minf(960, view.x / card.scale.x - 36)
 	var h := 536.0 if tall else 428.0
+	var zoom := 1.82 if tall else 1.0
+	if locate.visible:
+		h = 644. if tall else 534.
+		zoom = minf(zoom, minf(view.y / (h + 20.), view.x / (522. if tall else 840.)))
+	card.scale = Vector2.ONE * zoom
+	var w := minf(960, view.x / card.scale.x - 36)
 	card.size = Vector2(w, h)
 	card.position = ((view - card.size * card.scale) * 0.5).round()
 	horizon = 208
@@ -169,7 +200,13 @@ func _layout() -> void:
 	_label(byline, 18, Rect2(x, 24, w - x - 20, 32), 1)
 	_label(headline, 32 if tall else 38, Rect2(x, 51, w - x - 26, 99), 2)
 	_label(chapter, 19, Rect2(x, 143, w - x - 20, 56), 2)
-	_label(prose, 22, Rect2(38, horizon + 14, w - 76, h - horizon - 119), 5 if tall else 3)
+	if locate.visible:
+		_label(prose, 19, Rect2(38, horizon + 9, w - 76, h - horizon - 191), 9 if tall else 5)
+		_label(decision, 17, Rect2(38, h - 172, w - 260, 62), 2)
+		locate.position = Vector2(w - 207, h - 168)
+		locate.size = Vector2(170, 54)
+	else:
+		_label(prose, 22, Rect2(38, horizon + 14, w - 76, h - horizon - 119), 5 if tall else 3)
 	_label(objective, 20, Rect2(58, h - 89, w - 290, 66), 2)
 	skip.position = Vector2(w - 207, h - 83)
 	skip.size = Vector2(170, 54)
@@ -178,11 +215,11 @@ func _layout() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	if elapsed >= LENGTH:
+	if elapsed >= duration:
 		_dismiss()
 		return
-	stage.modulate.a = clampf(minf(elapsed / 0.23, (LENGTH - elapsed) / 0.35), 0, 1)
-	panorama.position.x = -4 - 40 * elapsed / LENGTH
+	stage.modulate.a = clampf(minf(elapsed / 0.23, (duration - elapsed) / 0.35), 0, 1)
+	panorama.position.x = -4 - 40 * elapsed / duration
 	ornament.queue_redraw()
 
 
@@ -218,5 +255,5 @@ func _paint() -> void:
 		GOLD
 	)
 	ornament.draw_line(
-		Vector2(8, h - 6), Vector2(8 + (w - 16) * (1.0 - elapsed / LENGTH), h - 6), GOLD, 3
+		Vector2(8, h - 6), Vector2(8 + (w - 16) * (1.0 - elapsed / duration), h - 6), GOLD, 3
 	)

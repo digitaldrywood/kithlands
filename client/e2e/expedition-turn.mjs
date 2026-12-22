@@ -2064,7 +2064,12 @@ for (const [hero, skill] of subjects) {
           ready.party[0].z,
         ]);
         await page.keyboard.press("Enter");
-        const contact = await waitForFrame((f) => f.focus?.auto_action);
+        const engaging = waitForFrame((f) => f.focus?.auto_action);
+        if (process.argv.includes("--map-contact")) {
+          await page.keyboard.press("m");
+          await shot("map-before-contact");
+        }
+        const contact = await engaging;
         const { distance, reach, auto_action, clear } = contact.focus;
         const ranged = reach > 3;
         assert(clear && distance <= reach && distance > reach - 1.5);

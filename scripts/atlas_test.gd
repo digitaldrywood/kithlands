@@ -505,6 +505,14 @@ func _check_service_map() -> void:
 	var pin := chart._map_site(kitchen)
 	check(chart.service == pin and pin.name == "River chart" and chart._site_badge(pin) == "quest", "Decision name and symbol match the map card")
 	check(kitchen.name == "Kitchen" and not chart.fog.known(chart.world_point(kitchen)), "Preview preserves the original site and fog")
+	var fight := chart.frame.duplicate(true)
+	fight.combat = true
+	chart.update_state(fight)
+	check(not chart.expanded and chart.service.is_empty(), "Clear decision map on combat entry")
+	if not chart.expanded:
+		chart.toggle()
+	chart.update_state(fight)
+	check(chart.expanded, "Allow reopening the map during combat")
 	chart.toggle()
 	chart.frame.story = {}
 	chart.compass.inspect(chart)

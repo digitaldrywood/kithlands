@@ -275,6 +275,10 @@ func _ready() -> void:
 		if not atlas.expanded:
 			atlas.toggle()
 	)
+	curtain.locate_choice.connect(func(id: String):
+		if sites.has(id) and not atlas.expanded:
+			atlas.toggle(sites[id])
+	)
 	hud.locate_choice.connect(func(id: String):
 		if atlas.expanded:
 			return
