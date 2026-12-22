@@ -2227,7 +2227,11 @@ func _guardian_stride(
 			target.recoil = 1.
 		)
 	camera.look_at(center)
-	if slow_pivot or pursuit:
+	if braking and slow_pivot:
+		actor.motion = 1.
+		for i in 60:
+			actor._creature.advance(actor, Vector3.BACK * actor._creature._native.span * 1.04 / 60., 1. / 60., 0., 0.)
+	elif slow_pivot or pursuit:
 		actor.motion = 0.
 	elif braking:
 		actor.motion = 1.
@@ -2259,6 +2263,14 @@ func _guardian_stride(
 			if tick >= 40:
 				actor.motion = lerpf(actor.motion, 1., 1. - exp(-dt * 17.))
 			actor._creature.advance(actor, delta, dt, 0., 0., false, angle)
+		elif braking and slow_pivot:
+			var dt := .006
+			var angle := .72 * dt if tick > 4 and tick < 60 else 0.
+			actor.phase += dt
+			actor.motion *= exp(-11. * dt)
+			actor.rotation.y += angle
+			if tick > 4:
+				actor._creature.advance(actor, Vector3.ZERO, dt, 0., 0., false, angle)
 		elif slow_pivot:
 			actor.phase += .015
 			actor.rotation.y += .35 * .015
