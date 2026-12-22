@@ -414,8 +414,23 @@ func _check_paired_lessons(gallery: Founding) -> void:
 	assert(gallery.actor.practicing and not gallery.actor.attire.relics.inspect_hands)
 	gallery._cancel_practice()
 	assert(gallery.actor.attire.relics.inspect_hands)
+	gallery._practice()
+	gallery.zoom_button.pressed.emit()
+	assert(not gallery.actor.practicing and gallery.resume_zoom == 0.)
+	assert(gallery.zoom == 5. and not gallery.actor.attire.relics.inspect_hands)
+	gallery._practice()
+	gallery.armor_button.pressed.emit()
+	assert(not gallery.actor.practicing and gallery.actor.attire.relics.inspect_hands)
 	gallery.armor_button.pressed.emit()
 	assert(not gallery.actor.attire.relics.inspect_hands)
+	var scroll := InputEventMouseButton.new()
+	scroll.button_index = gallery.zoom_in_button
+	scroll.pressed = true
+	scroll.factor = .25
+	gallery._practice()
+	gallery._rotate(scroll)
+	assert(not gallery.actor.practicing and is_equal_approx(gallery.zoom, 1.055))
+	gallery._zoom(1.)
 	gallery.compare_button.pressed.emit()
 	gallery.compare_tabs[Founding.Comparison.OUTFITS].pressed.emit()
 	for action in [gallery.next_outfit, gallery.take_outfit, gallery.compare_tabs[Founding.Comparison.SKILLS]]:

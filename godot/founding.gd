@@ -713,6 +713,9 @@ func _zoom(value: float) -> void:
 	resume_zoom = 0.
 	zoom = clampf(value, 1., 5.)
 	if actor and not twin:
+		if zoom > 1. and actor.practicing:
+			actor.cancel_lesson()
+			practice.queue_redraw()
 		actor.attire.relics.inspect_hands = _inspecting_armor()
 	armor_button.accessibility_name = "Show full outfit" if _inspecting_armor() else "Inspect armor"
 	zoom_button.accessibility_name = "Show full outfit" if zoom > 3. else "Inspect face"
@@ -779,11 +782,12 @@ func _rotate(event: InputEvent) -> void:
 			pinch_span = maxf(1., _touch_span())
 			pinch_zoom = pair_zoom if outfits else zoom
 	var current := pair_zoom if outfits else zoom
-	if event is InputEventMagnifyGesture and preview_touches.is_empty():
+	if event is InputEventMagnifyGesture and preview_touches.is_empty() and event.factor > 0. and is_finite(event.factor):
 		_preview_zoom(current * event.factor)
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			_preview_zoom(current + (.22 if event.button_index == zoom_in_button else -.22))
+			var steps: float = event.factor if event.factor > 0. else 1.
+			_preview_zoom(current + steps * (.22 if event.button_index == zoom_in_button else -.22))
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		drag = event.pressed
 	if event is InputEventMouseMotion and drag:

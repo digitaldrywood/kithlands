@@ -367,6 +367,14 @@ try {
         await press(touch ? 225 : 1065, touch ? 896 : 465);
         await shot("practice-" + path.id, 330);
         await shot("recovered-" + path.id, 1250);
+        if (i === 0) {
+          await press(touch ? 225 : 1065, touch ? 896 : 465);
+          await page.waitForTimeout(280);
+          await press(touch ? 414 : 459, 110);
+          await shot("interrupt-armor", 150);
+          await shot("interrupt-settled", 1250);
+          await press(touch ? 414 : 459, 110);
+        }
         assert.deepEqual(creations, [], "Practice submitted a character");
       }
     }
