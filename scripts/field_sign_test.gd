@@ -175,6 +175,12 @@ func _run() -> void:
 	host.exchange = true
 	assert(Sign.resident_hit([host], camera, cursor).get("page", "") == "exchange")
 	var block := Rect2(cursor - Vector2(55, 45), Vector2(110, 90))
+	Sign.arrange_captions(camera, [instructor], actor, block)
+	var shifted := Sign.caption_bounds(camera, instructor)
+	assert(not shifted.intersects(block))
+	assert(Sign.resident_hit([host], camera, shifted.get_center()).get("page") == "exchange")
+	Sign.arrange_captions(camera, [instructor], actor)
+	assert(instructor.offset.is_zero_approx())
 	var reserved: Array[Rect2] = [block]
 	Sign.instructor(instructor, camera, reserved)
 	var moved := Sign.caption_bounds(camera, instructor)

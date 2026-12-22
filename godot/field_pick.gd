@@ -1,5 +1,7 @@
 extends RefCounted
 const Sign := preload("res://field_sign.gd")
+const HOST_RADIUS := .39
+const HOST_BASE := .12
 
 
 static func wing_depth(actor, camera: Camera3D, mouse: Vector2) -> float:
@@ -67,18 +69,40 @@ static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, 
 	return chosen
 
 
+static func _reach(camera: Camera3D, mid: Vector3, radius: float, touch: bool) -> float:
+	var width := camera.unproject_position(mid).distance_to(
+		camera.unproject_position(mid + camera.global_basis.x * radius)
+	)
+	return width + (16. if touch else 7.)
+
+
+static func host_area(camera: Camera3D, residents: Array, id: String, touch: bool) -> Rect2:
+	for resident in residents:
+		if resident.get("talk_site") != id:
+			continue
+		var eyes: MeshInstance3D = resident.eyes
+		if not eyes.is_visible_in_tree() or not (eyes.layers & camera.cull_mask):
+			continue
+		var rig: Node3D = resident.rig
+		var head := eyes.to_global(eyes.get_aabb().get_center())
+		var base := rig.global_position.lerp(head, HOST_BASE)
+		if camera.is_position_behind(base) or camera.is_position_behind(head):
+			continue
+		var reach := _reach(camera, base.lerp(head, .5), HOST_RADIUS * rig.global_basis.x.length(), touch)
+		var area := Rect2(camera.unproject_position(base), Vector2.ZERO)
+		return area.expand(camera.unproject_position(head)).grow(reach)
+	return Rect2()
+
+
 static func _gap(camera: Camera3D, mouse: Vector2, a: Vector3, b: Vector3, radius: float, touch: bool) -> float:
 	if camera.is_position_behind(a) or camera.is_position_behind(b):
 		return INF
 	var low := camera.unproject_position(a)
 	var high := camera.unproject_position(b)
-	var mid := a.lerp(b, .5)
-	var width := camera.unproject_position(mid).distance_to(
-		camera.unproject_position(mid + camera.global_basis.x * radius)
-	)
+	var reach := _reach(camera, a.lerp(b, .5), radius, touch)
 	var nearest := Geometry2D.get_closest_point_to_segment(mouse, low, high)
 	var gap := mouse.distance_to(nearest)
-	return gap if gap <= width + (16. if touch else 7.) else INF
+	return gap if gap <= reach else INF
 
 
 static func host(camera: Camera3D, residents: Array, mouse: Vector2, touch: bool) -> String:
@@ -94,7 +118,7 @@ static func host(camera: Camera3D, residents: Array, mouse: Vector2, touch: bool
 			continue
 		var head := eyes.to_global(eyes.get_aabb().get_center())
 		var feet := rig.global_position
-		var gap := _gap(camera, mouse, feet.lerp(head, .12), head, .39 * rig.global_basis.x.length(), touch)
+		var gap := _gap(camera, mouse, feet.lerp(head, HOST_BASE), head, HOST_RADIUS * rig.global_basis.x.length(), touch)
 		if gap == INF:
 			continue
 		var depth := -camera.to_local(feet.lerp(head, .5)).z

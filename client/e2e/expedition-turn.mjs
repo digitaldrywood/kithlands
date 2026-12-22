@@ -480,6 +480,26 @@ for (const [hero, skill] of subjects) {
         await page.touchscreen.tap(150, 252);
         await page.waitForTimeout(1000);
         await page.screenshot({ path: join(dir, "face-opening.png") });
+        if (process.argv.includes("--trainer-overlap")) {
+          assert.equal(hero, "alden");
+          const visits = [];
+          page.on("request", (request) => {
+            if (
+              request.url().includes("/step?") &&
+              request.postDataJSON()?.talk_place
+            )
+              visits.push(request.postDataJSON().talk_place);
+          });
+          await page.touchscreen.tap(426, 505);
+          await page.waitForTimeout(800);
+          await page.screenshot({ path: join(dir, "warden.png") });
+          assert.equal(visits.length, 0);
+          await page.touchscreen.tap(500, 505);
+          await page.waitForTimeout(900);
+          await page.screenshot({ path: join(dir, "trainer.png") });
+          assert.equal(visits.length, 1);
+          await page.keyboard.press("Escape");
+        }
       }
       assert.deepEqual(await position(), arrival);
       const still = await command("");

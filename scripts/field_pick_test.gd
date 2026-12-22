@@ -109,12 +109,15 @@ func _test_host(camera: Camera3D) -> void:
 				camera.position = center + Vector3(0, 2., distance).rotated(Vector3.UP, angle)
 				camera.look_at(center)
 				for touch in [false, true]:
+					var reserved := Pick.host_area(camera, town.locals, host.id, touch)
 					for height: float in [.1, .55, 1.05, 1.72]:
 						var click := camera.unproject_position(feet + rig.global_basis.y * height)
 						assert(Pick.host(camera, town.locals, click, touch) == host.id)
+						assert(reserved.has_point(click))
 					var empty := camera.unproject_position(center + camera.global_basis.x * 2.)
 					assert(Pick.host(camera, town.locals, empty, touch) == "")
 		rig.hide()
+		assert(not Pick.host_area(camera, town.locals, host.id, true).has_area())
 		assert(Pick.host(camera, town.locals, camera.unproject_position(center), true) == "")
 		town.unload(race)
 	town.free()

@@ -2819,7 +2819,13 @@ func _follow_party(dt: float) -> void:
 		for land in [region, wilderness, frontier]:
 			if land.visible and not land.residents.captions.is_empty():
 				var leader: Node3D = actors[state.party[int(state.leader)].id]
-				Sign.arrange_captions(camera, land.residents.captions, leader)
+				var protected := Rect2()
+				var action: String = hud.tracked.get("action", "")
+				if not in_combat and not state.get("hide_objective") and action.begins_with("use:"):
+					var host := action.trim_prefix("use:")
+					if state.get("quest_hosts") and state.quest_hosts.has(host):
+						protected = Pick.host_area(camera, land.residents.locals, host, hud.touch)
+				Sign.arrange_captions(camera, land.residents.captions, leader, protected)
 	_place_battle_captions(dt)
 	if booted:
 		climate.camera_depth(camera.position.distance_to(focus), camera.far)

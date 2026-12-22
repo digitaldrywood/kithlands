@@ -187,8 +187,10 @@ static func _clear(bounds: Rect2, areas: Array[Rect2]) -> bool:
 
 # Hold a nearby instructor's name to the same scale as landmark labels.
 # Don't leave half a word above the viewport when the camera dips.
-static func arrange_captions(camera: Camera3D, tags: Array[Label3D], leader: Node3D) -> void:
+static func arrange_captions(camera: Camera3D, tags: Array[Label3D], leader: Node3D, speaker := Rect2()) -> void:
 	var areas: Array[Rect2] = []
+	if speaker.has_area():
+		areas.append(speaker)
 	var head := _head_bounds(camera, leader)
 	if head.has_area():
 		var waist: Vector3 = leader.rig.global_position + Vector3.UP * .82 * leader.rig.scale.y
