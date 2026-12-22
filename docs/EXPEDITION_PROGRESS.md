@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 22 · Solo powers and returning companions
+
+Build 6e3a2649 explains why a missing role cannot join a solo story. The server supplies the restriction to the action bar and the Powers panel. Inspected [Mend in Rook’s story](proofs/expedition-supplies-xOJj35ld/solo-role.webp) with `node client/e2e/expedition-turn.mjs 23111 --hero=rook --opening --solo-powers`. Rook completed the opening quest for 12 XP and 10 gold.
+
+The earlier full suite failed TestReturningBondGates/brin because it skipped both new bell signals. Commit af5baf84 uses the same two replies and intervening save reloads as TestRollCallResume before checking the final dialogue and journal. Passed `cd server && go test ./cmd/mill_preview -run '^Test(ReturningBondGates|RollCallResume|FieldHighLevelSoloStillBasic)$' -count=1`, `godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_powers_test.gd"`, `make balance-sim` and, in client, `npx prettier --check e2e/expedition-turn.mjs`, `npm test -- src/scenes/battle_hud_layout.test.js --maxWorkers=1` and `npm run build`. The signed 153 MiB Mac bundle matched all 206 shared JSON files and passed headless first-quest save reloads for Fenn Song and Rook Oath. Full suite rerun pending.
+
+## December 22 · Counting supplies before pickup
+
+Build 278d14cc shows how much of the inspected ingredient a recipe still needs after pickup. It distinguishes an existing supply from one the drop will complete. Other ingredients, patterns and profession requirements still apply.
+
+Ran `godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_loot_window_test.gd"` and `node client/e2e/expedition-loot.mjs 23109 --camp --inspect`. Inspected the [desktop](proofs/expedition-supplies-xOJj35ld/review.webp) and [portrait](proofs/expedition-supplies-xOJj35ld/touch.webp) Bell ash panels. The champion pouch persisted across a reload and inspection left the contents untouched until manual pickup.
+
 ## December 22 · Shell and clay roofs
 
 Build 2c5b7f2c adds overlapping [shell scales](proofs/expedition-tilework-Ejxf278R/fenn-tiles.webp) and [curved clay tiles](proofs/expedition-tilework-Ejxf278R/rook-tiles.webp) to the two benchmark workshops. The comparison shows the previous roof above the new one. Compressed size grew by 2,606 bytes.
