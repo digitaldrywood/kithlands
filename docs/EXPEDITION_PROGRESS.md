@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Leaving room for a lunge
+
+On codex/old-mill-3d at d2fabb8d, stepping toward the Tideglass Nymph during Bubble skip leaves [0.85 m between the two centers](proofs/expedition-surge-qXdPQcvR/after.webp). In the [previous build](proofs/expedition-surge-qXdPQcvR/before.webp) their centers coincided. Fenn took four damage in both browser runs. The nymph stops at the nearest living party member in the impact zone along its path. The strike stays on the original mark. Players can still walk into a stationary enemy.
+
+Reproduce with `node client/e2e/expedition-turn.mjs 22874 --hero=fenn --opening --fight-prompt --surge-contact` on the local test export. The targeted Go tests covered off-center contact, three heroes, fallen allies, dodging, damage and a mid-lunge reload. The balance simulation, 11 client tests, formatting and client build passed. The signed local Mac app matched all 206 JSON files and passed headless first-quest reloads for Fenn and Rook. Native rendered motion still needs inspection.
+
 ## December 21 · Clues on the hatchlings
 
 On codex/old-mill-3d at 74b2b06b, the [Cinderling carries a coal](proofs/expedition-hatchlings-YEwtIl/rook-profile.webp) against its moving jaw, with a hot seam reflected under the chin. The [Tideglass Nymph has blue dye](proofs/expedition-hatchlings-YEwtIl/fenn-profile.webp) running down its right claw. Its other claw keeps the natural red shell. The coal adds 64 triangles on the hatchling. The dye uses the existing shell material pass.
