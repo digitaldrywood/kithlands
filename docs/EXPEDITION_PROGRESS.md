@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Reading the next patrol
+
+In df0a8950, all nine first puzzles leave a clue about how the next enemy attacks. Rook needs to escape both the distant coal and the blast around the newt. Fenn can draw Prismclaw into a missed lunge. Four opening encounters also have new dodge cues. Press J to reread the clue. [Alden’s journal before and after at 940 × 540](proofs/expedition-patrol-KjtVl7og/journal.webp) shows the full clue above a shorter mastery receipt. The original message stays in the tooltip. Opening and closing the journal left Alden in place.
+
+The browser run used `node client/e2e/expedition-turn.mjs 22926 --hero=alden --opening --attack-range --first-victory --first-trial --second-trial --narrow-trial`. Both victories yielded loot. The second trial awarded five mastery and pointed to Ada. Headless field_journal_test.gd, world_pack_test.gd and field_scene_test.gd passed, as did make test, make validate-data, make balance-sim, eight targeted opening and trial tests, Prettier, eight Vitest cases and npm run build. All 30 downloadable packs retained their hashes. The locally signed Mac build matched 206 JSON files and passed headless Fenn and Rook first-quest reloads. Native visual comparison and the wider story audit remain open.
+
 ## December 21 · Charcoal at the kiln
 
 In 5182aa0c [compare the old and new fire pans](proofs/expedition-coal-SDu85KIZ/coal.webp). The six-footed stand holds a rolled rim and 23 pieces of charcoal. Fractured ash covers the glow except along the edges and splits. [See both sides of the entrance](proofs/expedition-coal-SDu85KIZ/entrance.webp). The taller torch still uses the shared model. [How the model and shader work together](EXPEDITION_ART.md#build-a-coal-fire-in-ashfall).
