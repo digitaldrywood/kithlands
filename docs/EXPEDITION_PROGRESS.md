@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Framing the first clue on phones
+
+Build 5d2fa0df keeps the nearby tracked offer in view in portrait after the first steps tutorial ends. [Before and after in Glasshouse Hollow](proofs/expedition-pocket-Eczw5Wpy/arrival.webp). A larger crest and short caption sit above the object. A manual orbit still releases the framing.
+
+Ran `node client/e2e/expedition-turn.mjs 23104 --hero=fenn --opening --phone` and repeated for Rook in headless Chrome at 390×844 and double pixel density. In [Glasshouse Hollow](proofs/expedition-pocket-Eczw5Wpy/fenn.webp) and [Ashfall Orchard](proofs/expedition-pocket-Eczw5Wpy/rook.webp) a distant tap prompted an approach without moving the hero. Held the touch stick, tapped the nearby action and accepted the quest by touch. Both campaigns advanced. A separate Fenn run showed that tapping the table’s edge at (283, 485) repeated the approach prompt. Tapping clear paving at (250, 455) moved Fenn within reach and exposed the nearby action. The sign, arrival and mounted travel camera checks passed headlessly. Travel used a private TestMountFixture with a purchased bay. The client build, HUD layout tests and Prettier passed. The signed 153 MiB local Mac build matched all 206 shared JSON files and passed Fenn Song and Rook Oath headless quest and save checks. These tests do not verify Metal rendering or physical phone input.
+
 ## December 22 · Finding an untracked story offer
 
 In build 07ad52fa, an opening quest at an object stays visible when the player tracks something else. Compare [Fenn’s vial table before and after the fix](proofs/expedition-unpinned-u9bS37ww/fenn.webp) while tracking Names in the glass. [Rook’s jar](proofs/expedition-unpinned-u9bS37ww/rook.webp) keeps a gold exclamation point while Breath of the caldera is tracked. Accepting Ashfall Orchard clears the offer and tracks the Cinderling.
