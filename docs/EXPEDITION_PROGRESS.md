@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Protecting the healer during a switch
+
+In 868e8599 the automatic tank considers idle patrols between its starting position and the enemy. The old approach entered a 5.5 m detection radius on step three. In bc9d57ef an automatic striker can take threat from the closest attacker after losing the tank even when the player selects a distant idle enemy. The regression recorded zero striker threat before the fix. `cd server && go test ./cmd/mill_preview -run '^Test(CombatPosition.*|Profile.*|Backline.*|Handoff.*|Threat.*|Dodge.*)$' -count=1` passed. As a separate check on e25194da, `node client/e2e/expedition-party-battle.mjs 23181 --melee` passed ten formation samples through [the switch from Vara to Mira](proofs/expedition-handoff-Nm4RCW9v/control.webp). In the last sample the melee fighters were 1.28 m apart and Mira was 6.24 m from the Briar Wolf. The specific idle-patrol cases were exercised on the server.
+
+## December 22 · Who earns the rescue
+
+Before e25194da, beating Vesper alone offered a trip that described a victory over the Belfry Queen. Tested actual kills in that order and checked the locked offer, direct acceptance, departure and the subsequent Queen unlock. An existing Vesper booking still launches and the first checkpoint survives leaving and reloading without granting Queen credit. From server, `go test ./cmd/mill_preview -run '^Test(Crownwater.*|FieldConfluenceGate|Frontier.*|FieldArchiveWard|RescueCrew.*)$' -count=1` passed, followed by `go test ./cmd/mill_preview -run '^TestCrownwater.*$' -count=1` with the legacy booking case. `make balance-sim` passed. The previous full suite passed through 7c91147d. A new `make test` started on e25194da.
+
 ## December 22 · First basket at the oven
 
 Build 68cde555 shows [the three first-delivery bonuses](proofs/expedition-oven-nnXXgubb/baking-arrival.webp) while the first loaf is ready to bake. The reward stays open until delivery. In headless Chrome, I checked [Driftwood’s flax](proofs/expedition-oven-nnXXgubb/island.webp) and [the next harvest](proofs/expedition-oven-nnXXgubb/delivered.webp) after walking past the suggested route. The test now walks to the bed with movement keys after a click failed to move the character. Passed `node client/e2e/expedition-council.mjs 23179 alden --first-offer --keyboard --bread` and `cd server && go test ./cmd/mill_preview -run '^Test(FirstBasket|Detour.*|Bakery.*)$' -count=1`. The bakery regression failed before the fix and checks the bonus disappears for both subsequent trips. Client formatting, five targeted layout and terrain tests and the client build passed.

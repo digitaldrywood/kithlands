@@ -1,12 +1,15 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build 68cde555. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build e25194da. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23180/Kithlands.app) to try the same 68cde555 build. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23182/Kithlands.app) to try the same e25194da build. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- [Switch from Vara to Mira](proofs/expedition-handoff-Nm4RCW9v/control.webp) during a fight. With a fallen tank, automatic damage dealers can protect the healer while you inspect an idle enemy. Tanks now consider patrols along their approach.
+- Defeat the Belfry Queen and bring three heroes to camp to unlock Crownwater Rescue. Vesper alone no longer opens the first trip. Existing bookings and checkpoints still work.
 
 - Grind three sheaves and approach [the bread oven](proofs/expedition-oven-nnXXgubb/baking-arrival.webp). Pick your first delivery for wild sage, flax or iron ore. Kit pays the bonus when you return after all three deliveries.
 
