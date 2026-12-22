@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Looking past the wheelhouse
+
+Build c8b7dd33 checks the sightlines to three party members and the current speaker or target against the mill walls, eaves and roof ridge. The upper walls, roof and their lights recede together when blocked, exposing the timber floor above the foundation. The bridge and wheel stay in view. Reduced motion skips the transition. The bounds follow the current geometry in art/architecture.py and art/mill_detail.py and need review if that building changes.
+
+Compared build dcd8b022 on the left with c8b7dd33 on the right in [narrow landscape](proofs/expedition-wheelhouse-OgoYhLwQ/narrow-trial.webp) and [portrait](proofs/expedition-wheelhouse-OgoYhLwQ/portrait.webp). Ran node client/e2e/expedition-turn.mjs 23038 --target-turn --scout-edge --narrow-trial and repeated with --portrait. Inspected 23 angles per layout and checked Look returned to the selected bat without movement or attack. Ran godot --headless --path godot --script "$PWD/scripts/field_water_test.gd" with a disposable field initialization frame. The four sightlines, reduced motion, release and wheel checks passed at 30, 60 and 120 Hz. Native Metal visual verification remains open.
+
 ## December 22 · Conversation camera and target warnings
 
 In e865706a the camera accelerates into conversation and settles without overshoot. The first 30 Hz frame now covers 8.03% of the move, down from 25.92%. Headless scripts/field_pick_test.gd checked 30, 60 and 120 Hz, interruption, a stalled frame and 720 projected views. Inspected opening and closing at the [kiln](proofs/expedition-framing-Bay10EyC/rook.webp) and [reef](proofs/expedition-framing-Bay10EyC/fenn.webp) with node client/e2e/expedition-council.mjs 23032 rook --keyboard --speaker-step and repeated with fenn.
