@@ -218,12 +218,15 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 	var twitch := sin(t * 2.1)
 	match a.species:
 		"Fox":
-			var digging := smoothstep(.14, .71, twitch) if not moving and a.alert <= 0. else 0.
+			var resting: bool = not moving and a.alert <= 0.
+			a.forage = move_toward(float(a.get("forage", 0.)), float(resting), dt * (4. if resting else 6.))
+			var attention := smoothstep(0., 1., float(a.forage))
+			var digging := smoothstep(.14, .71, twitch) * attention
 			body.position.y = .396 - .017 * absf(stride) - .036 * digging
 			body.rotation.x = .03 * stride + .22 * digging
 			var muzzle: Node3D = body.get_node("FoxHead")
-			muzzle.rotation.x = .79 * digging + .07 * sin(t * 12.) - .19 * minf(1., a.alert)
-			muzzle.rotation.y = .34 * sin(t * 1.6) if not moving else 0.
+			muzzle.rotation.x = .79 * digging + .07 * sin(t * 12.) - .19 * minf(1., a.alert) * (1. - attention)
+			muzzle.rotation.y = .34 * sin(t * 1.6) * attention
 			var tail: Node3D = body.get_node("Brush")
 			tail.rotation.y = .42 * sin(t * 3.4) + .13 * stride
 			tail.rotation.x = .18 + .21 * digging + .09 * sin(t * 2.7)

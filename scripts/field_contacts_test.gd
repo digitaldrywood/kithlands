@@ -114,7 +114,40 @@ func _check_newt(hz: int, turning: bool, grade := 0.) -> void:
 	den.free()
 
 
+func _fox_forage(hz: int) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("kest", Vector2.ZERO, "Fox")
+	var fox: Dictionary = den.trails.back()
+	var head: Node3D = fox.body.get_node("FoxHead")
+	var paw: Node3D = fox.body.find_child("FrontPawL", true, false)
+	var dt := 1. / hz
+	var turn := 0.
+	var speed := 0.
+	var dip := 0.
+	for frame in hz:
+		var t := frame * dt
+		var fleeing := t >= .75
+		fox.alert = 1.61 if fleeing else 0.
+		var before := head.global_basis.get_rotation_quaternion()
+		var foot := paw.global_position
+		den._pose(fox, t + .2, t < .25 or fleeing, dt)
+		if frame > 0:
+			turn = maxf(turn, before.angle_to(head.global_basis.get_rotation_quaternion()) * hz)
+			speed = maxf(speed, foot.distance_to(paw.global_position) * hz)
+		dip = maxf(dip, head.rotation.x)
+	print("Fox %d Hz: head %.2f rad/s, paw %.2f m/s, forage %.2f rad" % [hz, turn, speed, dip])
+	if turn > 13. or speed > 2.5 or dip < .7 or head.rotation.x > -.1:
+		failed = true
+	den.free()
+
+
 func _run() -> void:
+	for hz in [24, 60, 120]:
+		_fox_forage(hz)
+	if "--fox-forage" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for hz in [30, 60, 120]:
 		_check_newt(hz, false)
 		_check_newt(hz, true)
