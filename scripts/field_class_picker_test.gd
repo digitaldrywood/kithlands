@@ -408,6 +408,14 @@ func _check_paired_lessons(gallery: Founding) -> void:
 	gallery.alternate = 1
 	var hero: Dictionary = gallery.roster[gallery.index]
 	gallery._arrived(hero.id, true)
+	gallery.armor_button.pressed.emit()
+	assert(gallery.actor.attire.relics.inspect_hands)
+	gallery._practice()
+	assert(gallery.actor.practicing and not gallery.actor.attire.relics.inspect_hands)
+	gallery._cancel_practice()
+	assert(gallery.actor.attire.relics.inspect_hands)
+	gallery.armor_button.pressed.emit()
+	assert(not gallery.actor.attire.relics.inspect_hands)
 	gallery.compare_button.pressed.emit()
 	gallery.compare_tabs[Founding.Comparison.OUTFITS].pressed.emit()
 	for action in [gallery.next_outfit, gallery.take_outfit, gallery.compare_tabs[Founding.Comparison.SKILLS]]:

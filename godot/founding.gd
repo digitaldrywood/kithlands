@@ -550,7 +550,6 @@ func _sync_outfits() -> void:
 		return
 	if not outfits:
 		pair_zoom = 1.
-		actor.attire.relics.inspect_hands = false
 		_label_practice()
 		actor.position.x = 0.
 		actor.goal.x = 0.
@@ -713,6 +712,8 @@ func _camera_offset() -> Vector3:
 func _zoom(value: float) -> void:
 	resume_zoom = 0.
 	zoom = clampf(value, 1., 5.)
+	if actor and not twin:
+		actor.attire.relics.inspect_hands = _inspecting_armor()
 	armor_button.accessibility_name = "Show full outfit" if _inspecting_armor() else "Inspect armor"
 	zoom_button.accessibility_name = "Show full outfit" if zoom > 3. else "Inspect face"
 	camera.size = maxf(
