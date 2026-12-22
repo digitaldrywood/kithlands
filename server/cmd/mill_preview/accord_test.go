@@ -101,6 +101,10 @@ func TestGuardianAgreements(t *testing.T) {
 				t.Fatal("missing immediate reward comparison", c.Response)
 			}
 			trial, battle := c.Replies[0], c.Replies[1]
+			guardian := strings.TrimPrefix(d.Chronicle.Guard, "The ")
+			if !strings.HasPrefix(battle.Label, "Defeat ") || !strings.Contains(battle.Label, guardian) || !strings.HasPrefix(trial.Label, a.Offer) {
+				t.Fatal("guardian paths must distinguish victory from the trial", c.Replies)
+			}
 			if trial.Task != a.Trial.Task || trial.Payout+"\n"+battle.Payout != c.Response {
 				t.Fatal("wrong guardian tasks or payouts", c.Replies)
 			}

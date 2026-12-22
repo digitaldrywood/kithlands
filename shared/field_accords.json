@@ -1,7 +1,7 @@
 {
   "alden": {
     "voice":"Ada’s river chart",
-    "clue":"Siltbell swallows whatever catches on the wheel. Pull it off by force, or try opening the shallow channel where its young used to feed.",
+    "clue":"Siltbell swallows whatever catches on the wheel. Fight it at the wheel or open the shallow channel where its young used to feed.",
     "offer":"Open a channel for Siltbell",
     "result":"The wheel shudders. Siltbell slips through the boards, leaving a clapper wrapped in pondweed.",
     "ally":"Siltbell clogs the side sluice. A whole flight has to turn back.",
@@ -11,7 +11,7 @@
   },
   "rook": {
     "voice":"Seta’s tally",
-    "clue":"The Tollman keeps each basket warm under his tail. We can drive him off or show him a bed of warm ash for every family.",
+    "clue":"The Tollman keeps each basket warm under his tail. We can fight him for the seeds or show him a bed of warm ash for every family.",
     "offer":"Lay out hearth plots with the Tollman",
     "result":"The great newt noses a basket into each bed. In the last one a seed stirs, warm as the brick under a new hearth.",
     "ally":"The Tollman sweeps his tail across the firebreak. One surge of ash slips past the orchard.",
@@ -21,7 +21,7 @@
   },
   "mira": {
     "voice":"Iris’s dream map",
-    "clue":"Listen closely. The Echo has been repeating just half of a child’s song. Chase it from the arch or finish the missing bars.",
+    "clue":"Listen closely. The Echo has been repeating just half of a child’s song. Fight it under the arch or finish the missing bars.",
     "offer":"Answer the Echo in song",
     "result":"The Echo holds the last note long enough to shake a drop of ink from the carved arch.",
     "ally":"The Echo calls one flock into the empty arch. The fountain can breathe again.",
@@ -31,7 +31,7 @@
   },
   "brin": {
     "voice":"Ulla’s shift notes",
-    "clue":"The Howler keeps coming back to the rescue cage. Its paw prints circle the lamps. Drive it off, or light the old route to its den.",
+    "clue":"The Howler keeps coming back to the rescue cage. Its paw prints circle the lamps. Fight it by the cage or light the old route to its den.",
     "offer":"Guide the Howler out by lamplight",
     "result":"The Howler pads after the light. Its tail sweeps the dust off a chalk arrow pointing to the lift.",
     "ally":"The Howler barks down the shaft. Half the scavengers scatter.",
@@ -41,7 +41,7 @@
   },
   "kest": {
     "voice":"Yara’s torn sleeve",
-    "clue":"The Runner fetched the missing scout’s pack all the way down the ridge. We can wrestle it back or offer the water left in our flasks.",
+    "clue":"The Runner fetched the missing scout’s pack all the way down the ridge. We can fight for the pack or offer the water left in our flasks.",
     "offer":"Give the Runner a drink",
     "result":"The Runner drinks, then drops the pack beside me. A scout’s whistle is tied into its strap.",
     "ally":"The Runner leads a hunting party down a false track. One pack remains.",
@@ -51,7 +51,7 @@
   },
   "fenn": {
     "voice":"Kes’s glass slide",
-    "clue":"Glassback follows the gleam from the green bottles. We can lure the mantis away or shade the nursery and let it drift out with the tide.",
+    "clue":"Glassback follows the gleam from the green bottles. We can fight the mantis for the crate or shade the nursery and let it drift out with the tide.",
     "offer":"Darken the reef for Glassback",
     "result":"Glassback drifts into deep water with a last curl of green. The false labels float up in one sheet.",
     "ally":"Glassback seals the widest crack. A smaller spill spreads under the nets.",
@@ -61,7 +61,7 @@
   },
   "vara": {
     "voice":"Siv’s private seal",
-    "clue":"The Witness swore his oath under a borrowed face. Challenge him in open court, or bring his true reflection out of the ice and let him speak.",
+    "clue":"The Witness swore his oath under a borrowed face. Fight him in open court or bring his true reflection out of the ice and let him speak.",
     "offer":"Restore the Witness’s reflection",
     "result":"The Witness gives his real name. He slides my sister’s sealed confession across the ice.",
     "ally":"The Witness names the corrupt watch. One company lays down its badges.",
@@ -71,7 +71,7 @@
   },
   "oren": {
     "voice":"Nim’s reed whistle",
-    "clue":"Hushwing casts a shadow over the nursery because the old pool is dry. Send it away, or share some of the brood water with the cave.",
+    "clue":"Hushwing casts a shadow over the nursery because the old pool is dry. Fight for the nursery or share some of the brood water with the cave.",
     "offer":"Refill Hushwing’s pool",
     "result":"Hushwing follows the water into the cave. A hundred silver tails disturb the mud below the reed.",
     "ally":"Hushwing sweeps the cave mouth clear. Only the stragglers reach the fen.",
@@ -81,7 +81,7 @@
   },
   "sol": {
     "voice":"Rua’s signal book",
-    "clue":"The Wick Thief is signalling the stranded boats. His code is years out of date. Take the wicks from him or teach him the new harbour call.",
+    "clue":"The Wick Thief is signalling the stranded boats. His code is years out of date. Fight him for the wicks or teach him the new harbour call.",
     "offer":"Signal the boats with the Wick Thief",
     "result":"Three lanterns answer in order. The Thief presses the wet wicks into my palms and takes the tiller.",
     "ally":"The Wick Thief flashes a warning. One flock turns back over the water.",
