@@ -223,7 +223,7 @@ func TestPledgeReminderAfterReload(t *testing.T) {
 func TestGuardianReminder(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
-			for _, plan := range []int{standWatch, offerAid} {
+			for _, plan := range []int{0, standWatch, offerAid} {
 				f := fresh(t)
 				f.storyAction("story:" + d.ID)
 				f.Chapters[d.ID] = sentinel
@@ -238,7 +238,14 @@ func TestGuardianReminder(t *testing.T) {
 				}
 				card := f.conversation()
 				want := d.Opening.Recaps[sentinel-1]
-				if plan == offerAid {
+				if plan == 0 {
+					a := d.Chronicle.Accord
+					want = a.Clue + "\n" + a.trialDirection()
+					story := f.currentStoryCard()
+					if story.Objective != a.Choice || !strings.Contains(story.Description, a.Voice) || story.ChoiceSite != d.stepID(fieldwork) || f.guardianPlan(d.ID) != 0 {
+						t.Fatal("missing guardian choice after reload", story)
+					}
+				} else if plan == offerAid {
 					want = d.Chronicle.Accord.Trial.Task
 				}
 				if card == nil || card.Clue != want || card.Question != f.currentStoryCard().Objective {
@@ -247,6 +254,13 @@ func TestGuardianReminder(t *testing.T) {
 			}
 		})
 	}
+}
+
+func expectedRecap(d storyDef, step int) string {
+	if step == sentinel {
+		return d.Chronicle.Accord.Clue + "\n" + d.Chronicle.Accord.trialDirection()
+	}
+	return d.Opening.Recaps[step-1]
 }
 
 func TestResidentReminder(t *testing.T) {
@@ -289,7 +303,7 @@ func TestResidentReminder(t *testing.T) {
 				want := f.currentStoryCard()
 				f.reply("reply:" + original.Reminder)
 				c := f.conversation()
-				if c == nil || c.Name != d.Resident || c.Clue != d.Opening.Recaps[step-1] || c.Question != want.Objective || c.Errand == nil || c.Errand.Status != "active" {
+				if c == nil || c.Name != d.Resident || c.Clue != expectedRecap(d, step) || c.Question != want.Objective || c.Errand == nil || c.Errand.Status != "active" {
 					t.Fatal("wrong chapter reminder", step, c)
 				}
 				f.reply("reply:" + original.Replies[d.Council.Correct].ID)
@@ -342,7 +356,7 @@ func TestOpeningRecapProgress(t *testing.T) {
 				if card == nil || card.Quest != want.Name || card.Question != want.Objective {
 					t.Fatal("wrong chapter reminder", step, card, want)
 				}
-				if card.Name != d.Opening.Speaker || card.Clue != d.Opening.Recaps[step-1] || card.Clue == want.Description {
+				if card.Name != d.Opening.Speaker || card.Clue != expectedRecap(d, step) || card.Clue == want.Description {
 					t.Fatal("speaker repeated the hero’s journal", step, card.Clue)
 				}
 				if id == "vara" && step == 4 && (!strings.Contains(card.Clue, "your sister") || !strings.Contains(want.Description, "my sister")) {

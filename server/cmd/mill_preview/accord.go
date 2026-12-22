@@ -12,9 +12,9 @@ import (
 // Planning happens at the fieldwork station. The contract only changes
 // once the company has actually resolved the meeting.
 type accordPlan struct {
-	Voice, Clue, Offer, Result, Ally, Watch, Aid string
-	Room                                         int
-	Trial                                        trialDef
+	Voice, Clue, Choice, Offer, Result, Ally, Watch, Aid string
+	Room                                                 int
+	Trial                                                trialDef
 }
 
 const (
@@ -36,7 +36,7 @@ func loadAccords(dir string, book map[string]chronicle) error {
 	}
 	for id, c := range book {
 		a := plans[id]
-		if a == nil || a.Voice == "" || a.Clue == "" || a.Offer == "" || a.Result == "" ||
+		if a == nil || a.Voice == "" || a.Choice == "" || a.Clue == "" || a.Offer == "" || a.Result == "" ||
 			a.Ally == "" || a.Watch == "" || a.Aid == "" || a.Room < councilVisit || a.Room > homecoming {
 			return fmt.Errorf("incomplete guardian decision for %s", id)
 		}
@@ -200,6 +200,10 @@ func (f *fieldSession) resolveAccord(d storyDef) {
 	delete(f.Marks, "approach:"+d.ID)
 }
 
+func (a *accordPlan) trialDirection() string {
+	return "For the trial, return to " + a.Voice + " before the fight."
+}
+
 func (a *accordPlan) rescueBrief() string {
 	return a.Clue + " " + a.Trial.Task
 }
@@ -217,7 +221,10 @@ func (f *fieldSession) accordStory(d storyDef, v *fieldFrame) {
 			}
 			f.envoy(d, v, f.place(d.stepID(sentinel)))
 		} else if f.Marks["approach:"+d.ID] == 0 {
-			v.Story.Description += " Return to the fieldwork site before the fight to try another approach."
+			if f.guardianPlan(d.ID) == 0 {
+				v.Story.Objective = a.Choice
+			}
+			v.Story.Description += " " + a.trialDirection()
 		}
 	case restoration, homecoming:
 		v.Story.ContractBonus = f.guardianBonus(d, f.Marks["settled:"+d.ID])

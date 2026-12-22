@@ -1187,10 +1187,12 @@ func TestCouncilFixture(t *testing.T) {
 			f.Chapters[id] = restoration
 			f.questItem("vow:"+id, 1)
 			f.questItem("evidence:"+id, 1)
-		} else if stage == "rescue" || stage == "reminder" {
+		} else if stage == "rescue" || stage == "reminder" || stage == "undecided" {
 			f.Chapters[id] = sentinel
-			f.questItem("approach:"+id, offerAid)
-			if stage == "reminder" {
+			if stage != "undecided" {
+				f.questItem("approach:"+id, offerAid)
+			}
+			if stage != "rescue" {
 				f.warp(f.place(f.reminderSite(d)).point)
 			}
 		} else if os.Getenv("KITHLANDS_COUNCIL_SKIP") == "1" {

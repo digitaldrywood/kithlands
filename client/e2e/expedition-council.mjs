@@ -82,6 +82,7 @@ const skip = process.argv.includes("--unpledged");
 const mapRoute = ["rescue", "pledge"].find((route) =>
   process.argv.includes("--map-" + route),
 );
+const undecided = process.argv.includes("--undecided");
 const rescueReminder = process.argv.includes("--rescue-reminder");
 const checkpointStage = ["pledge", "rescue"].find((stage) =>
   process.argv.includes("--resume-" + stage),
@@ -164,9 +165,11 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_CLEARED: process.argv.includes("--cleared") ? "1" : "0",
     KITHLANDS_COUNCIL_KEPT: kept ? "1" : "0",
     KITHLANDS_COUNCIL_SKIP: skip ? "1" : "0",
-    KITHLANDS_COUNCIL_CHECKPOINT: rescueReminder
-      ? "reminder"
-      : (checkpointStage ?? ""),
+    KITHLANDS_COUNCIL_CHECKPOINT: undecided
+      ? "undecided"
+      : rescueReminder
+        ? "reminder"
+        : (checkpointStage ?? ""),
     KITHLANDS_COUNCIL_APPROACH: approach ? "1" : "0",
   },
   stdio: "inherit",
@@ -2137,20 +2140,27 @@ async function run() {
     console.log("PASS chart", mapRoute, current.story.objective);
     return;
   }
-  if (rescueReminder) {
+  if (rescueReminder || undecided) {
     const speaker = await open();
     if (speaker.reminder) await press("r");
     const current = await frame((f) => f.council?.errand?.status === "active");
     const accord = JSON.parse(
       readFileSync(join(root, "shared/field_accords.json"), "utf8"),
     )[hero];
-    assert.equal(current.council.clue, accord.trial.task);
-    assert.equal(current.council.question, accord.offer);
-    await shot("rescue-reminder");
+    if (undecided) {
+      assert(current.council.clue.includes(accord.clue));
+      assert(current.council.clue.includes(accord.voice));
+      assert.equal(current.council.question, accord.choice);
+      assert.equal(current.story.choice_name, accord.voice);
+    } else {
+      assert.equal(current.council.clue, accord.trial.task);
+      assert.equal(current.council.question, accord.offer);
+    }
+    await shot(undecided ? "undecided" : "rescue-reminder");
     await press("Escape");
     await frame((f) => !f.council);
     assert.deepEqual(errors, []);
-    console.log("PASS rescue reminder", hero);
+    console.log("PASS guardian reminder", hero, current.council.question);
     return;
   }
   if (process.argv.includes("--speaker-step")) {

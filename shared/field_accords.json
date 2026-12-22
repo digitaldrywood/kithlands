@@ -1,5 +1,6 @@
 {
   "alden": {
+    "choice":"Fight Siltbell or open the channel",
     "voice":"Ada’s river chart",
     "clue":"Siltbell swallows whatever catches on the wheel. Fight it at the wheel or open the shallow channel where its young used to feed.",
     "offer":"Open a channel for Siltbell",
@@ -10,6 +11,7 @@
     "trial":{"kind":"push","title":"The shallow channel","task":"Push the oak stop into the ring to divert the current.","tint":"80dccc","start":"#...#..#..@.*...#...#...#","goal":"8","mastery":5}
   },
   "rook": {
+    "choice":"Fight the Tollman or plant the seeds",
     "voice":"Seta’s tally",
     "clue":"The Tollman keeps each basket warm under his tail. We can fight him for the seeds or show him a bed of warm ash for every family.",
     "offer":"Lay out hearth plots with the Tollman",
@@ -20,6 +22,7 @@
     "trial":{"kind":"trail","title":"A plot for every hearth","task":"Lay a continuous bed through the ash. Visit every empty tile once.","tint":"ff8650","start":"@....####.......####.....","goal":"","mastery":5}
   },
   "mira": {
+    "choice":"Fight the Echo or finish the song",
     "voice":"Iris’s dream map",
     "clue":"Listen closely. The Echo has been repeating just half of a child’s song. Fight it under the arch or finish the missing bars.",
     "offer":"Answer the Echo in song",
@@ -30,6 +33,7 @@
     "trial":{"kind":"signal","title":"A missing refrain","task":"Answer the five beats that are missing from the child’s song.","tint":"f8a2c6","start":"","goal":"03542","mastery":5}
   },
   "brin": {
+    "choice":"Fight the Howler or light its path",
     "voice":"Ulla’s shift notes",
     "clue":"The Howler keeps coming back to the rescue cage. Its paw prints circle the lamps. Fight it by the cage or light the old route to its den.",
     "offer":"Guide the Howler out by lamplight",
@@ -40,6 +44,7 @@
     "trial":{"kind":"lamps","title":"Nine lamps below","task":"Light all nine cage lamps so the Howler can see the siding.","tint":"91ccff","start":"100110100","goal":"111111111","mastery":5}
   },
   "kest": {
+    "choice":"Fight the Runner or share your water",
     "voice":"Yara’s torn sleeve",
     "clue":"The Runner fetched the missing scout’s pack all the way down the ridge. We can fight for the pack or offer the water left in our flasks.",
     "offer":"Give the Runner a drink",
@@ -50,6 +55,7 @@
     "trial":{"kind":"pour","title":"A drink on the ridge","task":"Set aside four measures each for scout and Runner, one for the hawk.","tint":"f5c97b","vessels":"964","start":"900","goal":"414","mastery":5}
   },
   "fenn": {
+    "choice":"Fight Glassback or shade the reef",
     "voice":"Kes’s glass slide",
     "clue":"Glassback follows the gleam from the green bottles. We can fight the mantis for the crate or shade the nursery and let it drift out with the tide.",
     "offer":"Darken the reef for Glassback",
@@ -60,6 +66,7 @@
     "trial":{"kind":"lamps","title":"A reef at dusk","task":"Extinguish all nine reflections so Glassback can find the open sea.","tint":"60e3de","start":"011011101","goal":"000000000","mastery":5}
   },
   "vara": {
+    "choice":"Fight the Witness or restore his reflection",
     "voice":"Siv’s private seal",
     "clue":"The Witness swore his oath under a borrowed face. Fight him in open court or bring his true reflection out of the ice and let him speak.",
     "offer":"Restore the Witness’s reflection",
@@ -70,6 +77,7 @@
     "trial":{"kind":"gears","title":"Four silver mirrors","task":"Turn the four silver mirrors upright to restore the Witness’s face.","tint":"c0b3ff","start":"1031","goal":"0000","mastery":5}
   },
   "oren": {
+    "choice":"Fight Hushwing or refill the pool",
     "voice":"Nim’s reed whistle",
     "clue":"Hushwing casts a shadow over the nursery because the old pool is dry. Fight for the nursery or share some of the brood water with the cave.",
     "offer":"Refill Hushwing’s pool",
@@ -80,6 +88,7 @@
     "trial":{"kind":"pour","title":"Water beneath the roots","task":"Reserve two measures for each pool and three for the roots.","tint":"95dc8a","vessels":"743","start":"700","goal":"223","mastery":5}
   },
   "sol": {
+    "choice":"Fight the Wick Thief or teach the signal",
     "voice":"Rua’s signal book",
     "clue":"The Wick Thief is signalling the stranded boats. His code is years out of date. Fight him for the wicks or teach him the new harbour call.",
     "offer":"Signal the boats with the Wick Thief",

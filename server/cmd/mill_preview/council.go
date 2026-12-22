@@ -81,7 +81,10 @@ func (f *fieldSession) reminderCard(d storyDef, speaker string) *councilCard {
 	details := f.originDetails(d, "offer")
 	details.Status = "active"
 	clue := d.Opening.Recaps[step-1]
-	if d.preparing(&f.expedition) {
+	if step == sentinel && f.guardianPlan(d.ID) == 0 {
+		a := d.Chronicle.Accord
+		clue = a.Clue + "\n" + a.trialDirection()
+	} else if d.preparing(&f.expedition) {
 		clue = d.Chronicle.Accord.Trial.Task
 	} else if goal, active := f.vowTarget(d); active {
 		route := f.vow(d)
