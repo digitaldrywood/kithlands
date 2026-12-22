@@ -12,6 +12,7 @@ var _fighting := 0
 var _sampling := false
 var _failed := false
 var _coast_motion := false
+var _coast_recording: CoastRecording
 var _bridge_angles := false
 var _foot_bridge := false
 
@@ -144,6 +145,48 @@ func _save_capture(label: String) -> void:
 		_failed = true
 
 
+class CoastRecording:
+	const ARCS := ["fenn-coast", "rook-coast", "rook-vent"]
+	const FRAMES := 145
+	const BYTE_LIMIT := 192 * 1024 * 1024
+	var folder: String
+	var count := 0
+	var bytes := 0
+
+	func start(prefix: String) -> Error:
+		if prefix.is_empty():
+			return ERR_INVALID_PARAMETER
+		folder = prefix + "-coast"
+		if DirAccess.dir_exists_absolute(folder):
+			return ERR_ALREADY_EXISTS
+		return DirAccess.make_dir_absolute(folder)
+
+	func capture(label: String, frame: int, image: Image) -> Error:
+		if count >= ARCS.size() * FRAMES or label != ARCS[count / FRAMES] or frame != count % FRAMES:
+			return ERR_INVALID_DATA
+		if not image or image.is_empty() or image.get_size() != Vector2i(1280, 720):
+			return ERR_INVALID_DATA
+		var data := image.save_jpg_to_buffer(.92)
+		if data.is_empty():
+			return ERR_FILE_CORRUPT
+		if bytes + data.size() > BYTE_LIMIT:
+			return ERR_OUT_OF_MEMORY
+		var path := folder.path_join("%s-%03d.jpg" % [label, frame])
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if not file:
+			return FileAccess.get_open_error()
+		var written := file.store_buffer(data)
+		file.flush()
+		var valid := written and file.get_error() == OK and file.get_length() == data.size()
+		file.close()
+		if not valid:
+			DirAccess.remove_absolute(path)
+			return ERR_FILE_CANT_WRITE
+		bytes += data.size()
+		count += 1
+		return OK
+
+
 func _stage_region(snapshot: Dictionary, zone: Dictionary) -> void:
 	snapshot.story.id = zone.id
 	snapshot.story.name = zone.name
@@ -206,6 +249,16 @@ func _tour() -> void:
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
 	var bounce := OS.get_environment("FIELD_LAVA_BOUNCE") == "1"
 	_coast_motion = OS.get_environment("FIELD_COAST_MOTION") == "1"
+	if OS.get_environment("FIELD_COAST_RECORD") == "1" and not OS.has_feature("web"):
+		_coast_motion = true
+		benchmark = true
+		_coast_recording = CoastRecording.new()
+		var result := _coast_recording.start(OS.get_environment("PROFILE_OUT"))
+		if result != OK:
+			push_error("Coast recording needs a fresh PROFILE_OUT prefix: " + error_string(result))
+			print("PROFILE incomplete")
+			await game.shutdown(1)
+			return
 	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep or bounce or _coast_motion
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
@@ -515,6 +568,12 @@ func _tour() -> void:
 		if groups and previous == "alden":
 			await _groups(place)
 		previous = place
+	if _coast_recording:
+		if _coast_recording.count != CoastRecording.ARCS.size() * CoastRecording.FRAMES:
+			push_error("Incomplete coast recording: %d frames" % _coast_recording.count)
+			_failed = true
+		else:
+			print("PROFILE coast recording ", _coast_recording.count, " frames ", _coast_recording.bytes, " bytes ", _coast_recording.folder)
 	print("PROFILE incomplete" if _failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(_failed))
@@ -1210,6 +1269,16 @@ func _geology_study(place: String, kind: String, landmark: Vector3, sweep: bool,
 	camera.transform = original
 
 
+func _record_coast_frame(label: String, frame: int) -> void:
+	var result := ERR_BUSY
+	if not _sampling and not _timed_viewport.is_valid():
+		result = _coast_recording.capture(label, frame, get_viewport().get_texture().get_image())
+	if result != OK:
+		push_error("Cannot record %s frame %d: %s" % [label, frame, error_string(result)])
+		_failed = true
+		_coast_recording = null
+
+
 func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> void:
 	var original := camera.transform
 	if place == "fenn":
@@ -1247,6 +1316,8 @@ func _coast_arc(camera: Camera3D, focus: Vector3, place: String, vent: bool) -> 
 		_focus_study(focus)
 		await RenderingServer.frame_post_draw
 		poses.append({"camera": _benchmark_camera(), "hud": game.hud.visible})
+		if _coast_recording:
+			_record_coast_frame(label, frame)
 		if game.hud.visible or game.sky.visible:
 			_failed = true
 		if frame % 18 == 0:

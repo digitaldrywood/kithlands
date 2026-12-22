@@ -2,6 +2,8 @@
 
 ## Match Glasshouse Hollow and Ashfall Orchard across renderers
 
+For native motion review add `FIELD_COAST_RECORD=1` to the Metal command with a fresh absolute `PROFILE_OUT` prefix and 1280×720 resolution. The recorder enables benchmark and coastal motion and writes 145 JPEGs per turn under `PREFIX-coast/`, capped at 192 MiB in total. Check the log for `PROFILE coast recording 435 frames` and `PROFILE finished`. Review `fenn-coast`, `rook-coast` and `rook-vent` in numerical order from 000 to 144. Use the separate timing windows to judge performance. Reading pixels and saving images can slow the recorded turns.
+
 For the standard route, use `FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs PORT` on a private profile build. Run `node client/e2e/expedition-benchmark.mjs --verify-route DIR/report.json` before opening `python3 -B scripts/expedition_compare.py --web-after DIR --glass --coast`. Each sweep saves nine stills and records all 145 camera positions. Playback steps through stills and cannot establish frame pacing. Compare a corresponding Metal run with `node client/e2e/expedition-benchmark.mjs --compare-route DIR/report.json METAL_LOG PROFILE_OUT_PREFIX`. Headless Godot cannot provide the Metal images.
 
 To review doorway lighting, set `FIELD_DOORWAYS=1` for both captures and for the `--verify-route` and `--compare-route` commands. Replace `--glass` with `--doorways` in the viewer command. This keeps the nine architecture views and adds six captures to the Scene menu. Switch between Unlit and Lit at the Glasshouse, Dispensary and Kiln to compare the same pose with local lighting off and on.
