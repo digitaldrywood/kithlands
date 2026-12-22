@@ -108,6 +108,12 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 		if id == "alden":
 			check(not station.shutters.panes.visible, "unserved oven")
 		station._pose(1.)
+		if station.vent:
+			var wheel := station.vent.wheel
+			var grip := wheel.to_global(Vector3(0, 1.28, .648))
+			check(stations.objective_anchor(station.site_id).y > grip.y, "vent marker below raised handle")
+			for touch in [false, true]:
+				check(stations.pick(camera, camera.unproject_position(grip), [station.site_id], touch) == station.site_id, "raised handwheel miss")
 		if id == "alden":
 			check(station.shutters.panes.visible, "served oven")
 		check(station.visible and station.transform.is_finite(), id + " invalid active model")
@@ -120,10 +126,7 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 			var station := stations.apparatus[i]
 			check(station.engaged == active, id + " wrong signal")
 			station.still = true
-			if id in ["sol", "kest", "mira", "oren", "alden"]:
-				station._process(.016)
-			else:
-				station._pose(float(active))
+			station._process(.016)
 			if id == "alden":
 				check(station.shutters.spill.is_visible_in_tree() == active, "distant bakehouse light")
 			if id == "oren":
@@ -150,6 +153,8 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 			if id == "rook":
 				check(station.vent.get_parent() == station.get_parent(), "vent moves with cap")
 				check(station.vent.vapor.visible == active, "vent plume mismatched signal")
+				check(station.vent.wheel.get_parent() == station, "detached handwheel")
+				check(is_equal_approx(station.position.y, 1.396 if active else .806), "distant vent lift")
 	if id in ["kest", "sol"]:
 		check_roost(region, stations, data, id == "sol")
 	region.free()

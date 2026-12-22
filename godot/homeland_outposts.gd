@@ -187,6 +187,8 @@ func objective_anchor(id: String) -> Vector3:
 				base = control.get_parent() as MeshInstance3D
 				if control.moths:
 					height = 3.1
+				elif control.vent:
+					height = control.position.y + control.vent.wheel.get_aabb().end.y
 				break
 	if not base or not base.is_visible_in_tree():
 		return Vector3.INF
@@ -217,6 +219,8 @@ func pick(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> 
 			continue
 		var base := control.get_parent() as MeshInstance3D
 		var parts: Array[MeshInstance3D] = [base, control]
+		if control.vent:
+			parts.append(control.vent.wheel)
 		if control.moths:
 			for wing in control.get_children():
 				parts.append(wing)

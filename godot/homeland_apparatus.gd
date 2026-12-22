@@ -87,7 +87,7 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 	if id == "rook":
 		vent = Vent.new()
 		stand.add_child(vent)
-		vent.build(n)
+		vent.build(n, self)
 	if id == "brin":
 		mine = Mine.new()
 		stand.add_child(mine)
@@ -97,7 +97,7 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 		add_child(mirror)
 		mirror.build(n)
 	_pose(0.)
-	if mirror or lamp or ribbon:
+	if mirror or lamp or ribbon or vent:
 		return
 	if moths:
 		r.lamp(site.x + shift.x, site.y + shift.y, Color(Moths.HUES[n - 1][0]), .82, 3.12)
@@ -135,7 +135,7 @@ func _process(delta: float) -> void:
 	_amount = move_toward(_amount, float(engaged), delta * 1.24)
 	var camera := get_viewport().get_camera_3d()
 	if not camera or camera.global_position.distance_squared_to(global_position) > 38. * 38.:
-		if previous != _amount and (ribbon or lamp or moths or spring or shutters):
+		if previous != _amount:
 			_pose(smoothstep(0., 1., _amount))
 		return
 	if not still:

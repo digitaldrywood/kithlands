@@ -912,13 +912,29 @@ async function run() {
         );
       };
       preview(here, plan.litLabel);
+      const inspectValve = process.argv.includes("--inspect-valve");
+      if (inspectValve) {
+        assert.equal(id, "detour_rook_1");
+        await page.mouse.move(650, 355);
+        for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 100);
+        await page.waitForTimeout(550);
+      }
       await shot("before");
       for (const lit of [changed, 0]) {
         const change = frame((f) => f.detour?.lit === lit);
-        if (portrait) await page.touchscreen.tap(640, 866);
+        if (inspectValve)
+          await page.mouse.click(lit ? 512 : 445, lit ? 169 : 64, {
+            button: "right",
+          });
+        else if (portrait) await page.touchscreen.tap(640, 866);
         else await press("f");
-        preview(await change, lit ? plan.darkLabel : plan.litLabel);
+        const result = await change;
+        preview(result, lit ? plan.darkLabel : plan.litLabel);
+        assert.equal(result.party[0].x, here.party[0].x);
+        assert.equal(result.party[0].z, here.party[0].z);
+        assert(!result.path?.length);
         await shot(lit ? "switched" : "restored");
+        await shot(lit ? "open" : "closed");
       }
       assert.deepEqual(errors, []);
       return;
