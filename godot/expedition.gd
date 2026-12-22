@@ -1679,7 +1679,9 @@ func receive(data: Dictionary) -> void:
 				)
 				marker.position.y = 2.55
 			"story":
-				marker.visible = id in data.available and (not objective.is_empty() or resident or cue.has("review"))
+				marker.visible = id in data.available and (
+					not objective.is_empty() or resident or cue.has("review") or cue.get("status") == "offer"
+				)
 			_:
 				marker.visible = resident or (not objective.is_empty() and id in data.available)
 		if site.kind == "story" and not resident:

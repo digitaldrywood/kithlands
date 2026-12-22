@@ -1602,6 +1602,16 @@ for (const [hero, skill] of subjects) {
               process.argv.includes("--narrow-trial") ? 175 : 235,
             );
       await shot("start");
+      const sideOffer = process.argv.includes("--side-offer");
+      if (sideOffer) {
+        const before = await position();
+        const pin = "detour_" + hero;
+        const pinned = await command("pin:" + pin);
+        assert.equal(pinned.guidance, pin);
+        assert.equal(pinned.quest_hosts[firstSite.id], "offer");
+        await shot("side-offer");
+        assert.deepEqual(await position(), before);
+      }
       if (process.argv.includes("--view-offer")) {
         const before = await position();
         assert.equal(first.quest_hosts[firstSite.id], "offer");
@@ -1760,8 +1770,13 @@ for (const [hero, skill] of subjects) {
         await page.mouse.click(120, 468);
       } else await page.keyboard.press("Enter");
       await shot("accepted");
-      const active = (await command("")).story;
+      const accepted = await command("");
+      const active = accepted.story;
       assert(!active.offer);
+      if (sideOffer) {
+        assert.notEqual(accepted.quest_hosts?.[firstSite.id], "offer");
+        assert.equal(accepted.guidance, "@story");
+      }
       assert.equal(active.completion_reward, first.story.completion_reward);
       if (process.argv.includes("--resident-reminder")) {
         assert.equal("use:" + active.reminder_site, active.instructor);
