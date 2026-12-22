@@ -702,6 +702,31 @@ func TestCombatPositionMeleeLeaderNearPatrol(t *testing.T) {
 	}
 }
 
+func TestCombatPositionPatrolBetweenTankAndTarget(t *testing.T) {
+	for _, side := range []float64{-1, 1} {
+		f := marchingTrio(t)
+		idle := f.Foes[1]
+		f.Leader = healer
+		positionParty(f, point{X: 7})
+		f.Members[tank] = point{}
+		idle.point = point{X: 1.05, Z: side * (idle.Aggro + .04)}
+		f.world.Patrols = append([]patrol(nil), f.world.Patrols[:2]...)
+		f.world.Patrols[1].point = idle.point
+		f.world.Patrols[1].Group = ""
+		f.Foes = append(f.Foes, idle)
+		for step := range 38 {
+			f.move(.05)
+			at := f.Members[tank]
+			if idle.dist(at) <= idle.Aggro {
+				t.Fatalf("side %v step %d tank at %v entered patrol %v radius %.2f", side, step, at, idle.point, idle.Aggro)
+			}
+		}
+		if f.Foes[0].dist(f.Members[tank]) >= f.attackReach(tank) {
+			t.Fatal("tank never reached the target", f.Members)
+		}
+	}
+}
+
 func TestCombatPositionSharedFlank(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		f := marchingTrio(t)

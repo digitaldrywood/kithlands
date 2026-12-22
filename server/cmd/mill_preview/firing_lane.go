@@ -76,10 +76,11 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 			lanes = [...]lane{{depth, 1.05}, {depth, -1.05}, {depth, offset}, {depth, -offset}, {depth, 0}}
 		}
 		var idle []patrolZone
+		approach := max(reach, e.dist(at))
 		for j := range f.Foes {
 			other := &f.Foes[j]
 			if other.HP > 0 && !other.Chasing && !other.Returning && other.ID != e.ID {
-				idle = f.nearbyPatrol(idle, j, e.point, reach)
+				idle = f.nearbyPatrol(idle, j, e.point, approach)
 			}
 		}
 		best := e.toward(lead, depth)
