@@ -587,10 +587,11 @@ func _run() -> void:
 			actor.free()
 		quit(int(failed))
 		return
+	var standing_only := "--standing-jumps" in OS.get_cmdline_user_args()
 	var bridge_only := "--bridge-only" in OS.get_cmdline_user_args()
 	var contacts_only := "--contacts-only" in OS.get_cmdline_user_args()
 	for entry in economy.mounts.values():
-		if contacts_only or bridge_only:
+		if contacts_only or bridge_only or standing_only:
 			break
 		for rate in [30, 60, 120]:
 			_short_pivot(entry.model, rate)
@@ -614,6 +615,17 @@ func _run() -> void:
 			check(false, card.id + " missing jump profile")
 			continue
 		card.starter_armor = card.get("starter_armor", card.armor_type)
+		if standing_only or all:
+			if not economy.mounts.has(card.id):
+				check(false, card.id + " missing standing mount")
+				continue
+			var model: String = economy.mounts[card.id].model
+			for rate in [30, 60, 120]:
+				for restrained in [false, true]:
+					_standing_jump(model, profile, rate, restrained)
+			_standing_jump(model, profile, 60, false, true)
+		if standing_only:
+			continue
 		if not contacts_only and economy.mounts.has(card.id):
 			for rate in [30, 60, 120]:
 				_bridge_jump(profile, economy.mounts[card.id].model, rate)
@@ -643,10 +655,6 @@ func _run() -> void:
 		check(reduced > 0. and reduced < normal, card.id + " ignored reduced motion")
 		if economy.mounts.has(card.id):
 			var model: String = economy.mounts[card.id].model
-			for rate in [30, 60, 120]:
-				for restrained in [false, true]:
-					_standing_jump(model, profile, rate, restrained)
-			_standing_jump(model, profile, 60, false, true)
 			_ride(actor, profile, model)
 		if not actor.bones._swimmer:
 			_running_rates(profile)
@@ -811,9 +819,20 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 	var dt := 1. / rate
 	mount.advance(dt, Vector3.ZERO)
 	var home := {}
+	var chest := Vector2.ZERO
+	var impact := Vector2.INF
+	var front_time := Vector2.INF
+	var hind_time := Vector2.INF
+	var tuck := Vector2.ZERO
+	var extension := Vector2.ZERO
+	var drive := Vector2.ZERO
+	var compression := Vector2.ZERO
+	var recovery := Vector2.ZERO
 	var last := {}
 	for leg in mount._legs:
 		var sole := leg.foot.to_global(leg.contact - leg.rest)
+		if leg.fore:
+			chest[0 if leg.leading else 1] = mount._barrel.to_global(leg.socket).y - sole.y
 		home[leg] = sole
 		last[leg] = sole
 	var leap := preload("res://field_jump.gd").new(profile, reduced)
@@ -822,8 +841,6 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 	var slide := 0.
 	var planted := {}
 	var speed := 0.
-	var extension := 0.
-	var drive := 0.
 	var contacts := 0
 	var neck := Vector2.ZERO
 	var gaze := 0.
@@ -847,18 +864,46 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 			if grounded and planted.get(leg, false):
 				slide = maxf(slide, velocity)
 			planted[leg] = grounded
+			var side := 0 if leg.leading else 1
+			if leg.fore:
+				var clearance := mount._barrel.to_global(leg.socket).y - sole.y
+				var drop := chest[side] - clearance
+				if leap.flight > .22 and leap.flight < .42:
+					tuck[side] = maxf(tuck[side], drop)
+				if grounded and leap.flight >= .95:
+					if is_inf(front_time[side]):
+						front_time[side] = leap._elapsed
+						impact[side] = drop
+					compression[side] = maxf(compression[side], drop)
+					recovery[side] = absf(drop)
+			elif grounded and leap.flight >= .95:
+				hind_time[side] = minf(hind_time[side], leap._elapsed)
 			if grounded:
 				contacts += 1
 				drift = maxf(drift, offset.length())
 			elif leg.fore and leap.flight > .7 and leap.flight < .84:
-				extension = maxf(extension, offset.z / leg.limb_scale)
+				extension[side] = maxf(extension[side], offset.z / leg.limb_scale)
 			elif not leg.fore and leap.flight < .5:
-				drive = maxf(drive, -offset.z / leg.limb_scale)
-	var label := "%s %d Hz reduced %s standing drift %.4f m, peak %.2f m/s, reach %.3f, drive %.3f, slide %.4f m/s, dock %s" % [model, rate, reduced, drift, speed, extension, drive, slide, dock]
-	print(label)
+				drive[side] = maxf(drive[side], -offset.z / leg.limb_scale)
+	var label := "%s %d Hz reduced %s standing drift %.4f m, peak %.2f m/s, slide %.4f m/s, dock %s" % [model, rate, reduced, drift, speed, slide, dock]
+	var yield_after_contact := compression - impact
+	var stagger := minf(hind_time.x, hind_time.y) - maxf(front_time.x, front_time.y)
+	print(label, ", reach ", extension, ", drive ", drive, ", tuck ", tuck,
+		", compression ", compression, ", after contact ", yield_after_contact,
+		", recovery ", recovery, ", hind delay ", stagger)
 	check(neck.x - neck.y > (.08 if reduced else .22), label + " missing neck extension")
 	check(gaze < (.10 if reduced else .22), label + " excessive head pitch")
-	check(contacts > rate and drift < .002 and slide < .08 and speed < 8. and extension > .32 and drive > .3, label)
+	check(contacts > rate and drift < .002 and slide < .08 and speed < 8., label)
+	check(front_time.is_finite() and hind_time.is_finite() and stagger > 0., label + " landing order")
+	var lead := extension[0 if front_time.x <= front_time.y else 1]
+	check(lead > .32, label + " missing leading forefoot reach")
+	for side in 2:
+		var limb := label + (" left" if side == 0 else " right")
+		check(extension[side] > .5 * lead, limb + " short forefoot reach")
+		check(drive[side] > .3, limb + " missing hind drive")
+		check(tuck[side] > .24 * leap._amount, limb + " missing foreleg tuck")
+		check(compression[side] > .12 * leap._amount and yield_after_contact[side] > .01 * leap._amount, limb + " rigid landing")
+		check(recovery[side] < .01, limb + " chest did not recover")
 	mount.free()
 
 
