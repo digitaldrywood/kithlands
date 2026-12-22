@@ -89,7 +89,7 @@ def rings():
 
 # Separate removable fittings within the same draw surfaces. UV2.x carries
 # one integer bit per face; field_costume drops just the replaced triangles.
-CHEST, BELT, LEGS = 1, 2, 4
+CHEST, BELT, LEGS, FAULD = 1, 2, 4, 16
 
 
 class Garment(Part):
@@ -522,6 +522,7 @@ def cuirass(o):
         32,
         keel,
     )
+    o.cut = FAULD
     for j in range(3):
         y = 0.724 + j * 0.091
         w = 0.286 - j * 0.018

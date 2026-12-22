@@ -39,7 +39,7 @@ func _elbows(actor, card: Dictionary) -> void:
 
 func _outlines(actor, card: Dictionary) -> void:
 	var costume = actor.attire._costume
-	if card.starter_armor != "Cloth" and card.hero_id != "kest":
+	if card.starter_armor != "Cloth" and card.hero_id != "kest" and card.title != "Oathkeeper":
 		return
 	var name := "%s/%s" % [card.hero_id, card.title]
 	var shape: Mesh = costume.pieces.Coat.mesh
@@ -180,6 +180,6 @@ func _run() -> void:
 		if not counts.has(kind):
 			failed = true
 			push_error("No finished surfaces tested for " + kind)
-	print("Distinct robe and Skyrill meshes: ", hems.size())
+	print("Distinct robe, Skyrill and Oathkeeper meshes: ", hems.size())
 	print("Inspected %d starter outfits: %s" % [kits, counts])
 	quit(1 if failed else 0)

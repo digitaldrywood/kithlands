@@ -1,4 +1,4 @@
-"""Twelve apprentice shoulder fittings. Mount at the shoulder pivot, mirrored left."""
+"""Apprentice shoulder fittings. Mount at the shoulder pivot, mirrored left."""
 
 import sys
 from math import pi, sin, cos
@@ -26,8 +26,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 def cap(name, base, edge, size=1.0):
     """Cut the yoke to the armhole, then lay the binding along the same surface."""
     p = Part(name, (0, 0, 0))
-    metal = name in ("DuskKnight", "MillWarden", "Ironbound", "Oathkeeper")
-    hidework = name in ("PineHunter", "FenDruid", "FieldAlchemist", "Frostblade")
+    metal = name in ("DuskKnight", "MillWarden", "Ironbound", "Oathkeeper", "GladeWatch")
+    hidework = name in ("PineHunter", "FenDruid", "FieldAlchemist", "Frostblade", "RootWatch")
     rows = [
         (0.059, -0.083, 0.145, 0.157),
         (0.059, -0.069, 0.146, 0.158),
@@ -336,6 +336,128 @@ for j in range(3):
     x = 0.056 + j * 0.032
     p.thread(gold, [(x, -0.061 + abs(j - 1) * 0.017, 0.186),
                     (x, 0.056 + j * 0.007, 0.165)], 0.0035, 5)
+
+def segmented_guard(name, bands, facets, face, edge, lining):
+    p = Part(name, (0, 0, 0))
+    for j in range(bands):
+        height = -0.123 + 0.163 * j / bands
+        width = 0.192 - 0.023 * j / bands
+        rise = 0.163 / bands
+        p.loft(
+            [shade, edge, face, face, shade],
+            [
+                (0.046, height + dy, 0, width * w, width * d)
+                for dy, w, d in [
+                    (0, 1, 0.99),
+                    (0.008, 1.03, 1.01),
+                    (0.018, 1.02, 1),
+                    (rise, 0.94, 0.94),
+                    (rise + 0.025, 0.87, 0.87),
+                    (rise + 0.032, 0.71, 0.76),
+                ]
+            ],
+            facets,
+            lambda v, a, k: (
+                v[0] + 0.063 * max(0, -sin(a)),
+                v[1] - 0.048 * max(0, sin(a)) * (1 - k / 5),
+                v[2],
+            ),
+        )
+    p.loft(
+        [face, edge, lining, face, edge],
+        [
+            (0.039, -0.005, 0, 0.168, 0.166),
+            (0.043, 0.046, 0, 0.157, 0.155),
+            (0.048, 0.057, 0, 0.16, 0.157),
+            (0.054, 0.086, 0, 0.144, 0.146),
+            (0.049, 0.139, 0, 0.086, 0.092),
+            (0.048, 0.15, 0, 0.061, 0.072),
+        ],
+        facets,
+    )
+    for side in (-1, 1):
+        for i in range(3):
+            a = (i + 1) * pi / 5
+            p.ball(edge, 0.046 + 0.163 * cos(a), 0.018, side * 0.162 * sin(a),
+                   0.009, 0.011, 0.01, 6)
+    return p
+
+
+p = segmented_guard("FoundryOath", 3, 8, steel, gold, shade)
+for z in (-0.059, 0.059):
+    p.thread(
+        brass,
+        [(-0.034, 0.11, z), (0.003, 0.169, z), (0.131, 0.169, z),
+         (0.198, 0.102, z), (0.21, 0.03, z)],
+        [0.009, 0.017, 0.021, 0.02, 0.01], 4,
+    )
+p.ball(brass, 0.046, -0.011, 0.18, 0.071, 0.069, 0.029, 4)
+p.ball(silver, 0.046, -0.011, 0.201, 0.045, 0.045, 0.024, 4)
+
+p = segmented_guard("HearthOath", 2, 12, shade, brass, "a53c20")
+for index in range(5):
+    a = (index - 2) * 0.53
+    x, z = cos(a), sin(a)
+    height = 0.254 - 0.037 * abs(index - 2)
+    p.loft(
+        [shade, gold, shade, steel],
+        [
+            (0.045 + x * r, h, z * r, w, w)
+            for h, r, w in [
+                (0.016, 0.104, 0.034), (0.102, 0.138, 0.05),
+                (0.116, 0.143, 0.05), (height - 0.038, 0.16, 0.035),
+                (height, 0.183, 0.012),
+            ]
+        ],
+        6,
+    )
+roundel(p, 0.049, -0.002, 0.183, "b23719")
+
+p = segmented_guard("CloisterOath", 1, 24, brass, gold, "462646")
+for i in range(7):
+    plume(p, 0.19 + 0.46 * i, 0.079, -0.18 - 0.092 * sin(pi * i / 6),
+          shade if i % 2 else steel, gold, 0.055)
+for side in (-1, 1):
+    p.thread(
+        gold,
+        [(0.13, -0.021, side * 0.152), (0.144, 0.08, side * 0.132),
+         (0.118, 0.157, side * 0.082), (0.061, 0.194, 0.0)],
+        [0.009, 0.024, 0.019, 0.008], 7,
+    )
+roundel(p, 0.03, 0.005, 0.175, "603b70")
+
+p = cap("GladeWatch", "31635b", brass, 1.02)
+for i in range(6):
+    a = 0.09 + i * 0.52
+    plume(p, a, 0.108, -0.119 - 0.077 * sin(a), "437464", gold, 0.068)
+roundel(p, 0.043, 0.042, 0.151, "318886")
+
+p = cap("RootWatch", hide, brass)
+for i in range(5):
+    a = 0.14 + 0.68 * i
+    p.thread(
+        russet if i % 2 else hide,
+        [
+            (0.059 + r * sin(a + turn), y, r * cos(a + turn))
+            for r, turn, y in [
+                (0.186, -0.1, -0.195), (0.174, 0.025, -0.076),
+                (0.164, 0.075, 0.01), (0.129, 0.16, 0.08),
+                (0.061, 0.34, 0.129), (0.014, 0.52, 0.135),
+            ]
+        ],
+        [0.004, 0.037, 0.039, 0.034, 0.031, 0.014], 7,
+    )
+    plume(p, a + 0.245, 0.137, -0.087 - 0.063 * (i % 2), "405631", brass, 0.053)
+roundel(p, 0.04, 0.01, 0.18, "80963b")
+
+p = segmented_guard("QuarryWatch", 2, 12, steel, silver, shade)
+for height in (-0.052, 0.012):
+    p.thread(
+        brass,
+        [(-0.026, height + 0.051, 0.167), (0.045, height, 0.198),
+         (0.127, height + 0.051, 0.167)],
+        0.011, 4,
+    )
 
 for p in parts:
     # Keep the arm socket and the sleeve clearance fixed. Draw in the

@@ -11,6 +11,9 @@ const BOLTS := {
 	"Foundry": [Color("4f2d26"), Color("a4744e")],
 	"Glade": [Color("386359"), Color("b4cdb6")],
 }
+const OATH_GUARDS := {"brin": "FoundryOath", "rook": "HearthOath", "sol": "CloisterOath"}
+const WATCH_GUARDS := {"brin": "QuarryWatch", "mira": "GladeWatch", "oren": "RootWatch"}
+const FAULD := 16
 static var shapes := {}
 static var caps := {}
 var trims: Array[MeshInstance3D] = []
@@ -58,6 +61,10 @@ func bind(root: MeshInstance3D) -> void:
 
 func specialize(title: String, armor: String, replaced: bool) -> void:
 	var style := title.replace(" ", "")
+	if title == "Oathkeeper":
+		style = OATH_GUARDS.get(origin, style)
+	elif title == "Mill Warden":
+		style = WATCH_GUARDS.get(origin, style)
 	var cap: Mesh = null if replaced or armor.is_empty() else caps.get(style)
 	for trim in trims:
 		trim.mesh = FINISH.mirrored(cap) if cap and trim == trims[0] else cap
@@ -86,6 +93,8 @@ static func coverage(equipped: Dictionary) -> int:
 func hemline(title: String, fabric: String, cuts: int) -> String:
 	if cuts & 4:
 		return ""
+	if fabric == "Plate" and title == "Oathkeeper":
+		return OATH_GUARDS.get(origin, "")
 	if fabric == "Plate" and origin == "kest" and title == "Ironbound":
 		return "Pinion"
 	if fabric == "Leather" and origin == "kest":
@@ -115,6 +124,8 @@ static func _pattern(fabric: String, source: Mesh, swimmer: bool, mask: int, hem
 	var key := "%s/%d/%d/%s" % [fabric, int(swimmer), mask, hem]
 	if hem and fabric == "Cloth":
 		mask |= 4 | 8  # Replace both the stole ends and pleated lining.
+	if fabric == "Plate" and OATH_GUARDS.find_key(hem) != null:
+		mask |= FAULD
 	if shapes.has(key):
 		return shapes[key]
 	var result := ArrayMesh.new()

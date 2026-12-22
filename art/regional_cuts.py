@@ -117,7 +117,45 @@ def flight_scales(o):
                 prior = row
 
 
+def oath_plates(o, count, drop, shape, face, edge):
+    half = tau / (2 * count)
+    for i in range(count):
+        center = i * 2 * half
+        depth = drop * (1.0 - 0.12 * (i % 2))
+        prior = None
+        for t in (0, 0.13, 0.18, 0.58, 0.87, 0.91, 0.98, 1):
+            row = []
+            for u in (-1, -0.91, -0.44, 0, 0.44, 0.91, 1):
+                angle = center + half * u
+                if shape == "Foundry":
+                    trim = 0.046 * max(0, (abs(u) - 0.44) / 0.56)
+                    fold = 0.013 * (1 - abs(u))
+                elif shape == "Hearth":
+                    trim = 0.119 * abs(u)
+                    fold = 0.032 * (1 - abs(u))
+                else:
+                    trim = 0.064 * u * u
+                    fold = 0.011 * cos(tau * u)
+                reach = (depth - trim) * t
+                x = (0.217 + 0.25 * reach + fold * t) * sin(angle)
+                z = (0.17 + 0.18 * reach + fold * t) * cos(angle)
+                y = 0.998 - reach
+                row.append((x, y, z))
+            if prior:
+                for j in range(6):
+                    color = edge if j in (0, 5) or t in (0.18, 0.98) else face
+                    if t == 1:
+                        color = shade
+                    o.face(color, row[j], row[j + 1], prior[j + 1], prior[j])
+            if t == 0.13:
+                o.ball(edge, *row[3], 0.011, 0.012, 0.011, n=6)
+            prior = row
+
+
 def make(garment):
+    oath_plates(garment("FoundryOath"), 8, 0.346, "Foundry", steel, brass)
+    oath_plates(garment("HearthOath"), 12, 0.399, "Hearth", shade, brass)
+    oath_plates(garment("CloisterOath"), 10, 0.383, "Cloister", steel, silver)
     # Separate bolt names let Godot replace the skirt without copying a
     # complete torso into the game pack for every combination.
     o = garment("Glade")

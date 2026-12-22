@@ -16,6 +16,7 @@ func _run() -> void:
 	)
 	var careers := CAREERS.classes(heroes)
 	var count := 0
+	var profiles := {}
 	for h in heroes:
 		var model := ACTOR.new()
 		root.add_child(model)
@@ -79,8 +80,15 @@ func _run() -> void:
 							push_error("Mirrored geometry mismatch " + c.title)
 							quit(1)
 							return
+			if c.title in ["Mill Warden", "Oathkeeper"]:
+				var outline := hash(mesh.get_faces())
+				if profiles.has(outline):
+					push_error("Duplicate guard shoulder " + h.id + " and " + profiles[outline])
+					quit(1)
+					return
+				profiles[outline] = h.id
 			seen[mesh] = true
 			count += 1
 		model.free()
 	print("Career fittings and shoulder replacements ", count)
-	quit(0 if count == 38 else 1)
+	quit(0 if count == 38 and profiles.size() == 8 else 1)
