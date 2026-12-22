@@ -314,6 +314,7 @@ func _circle(id: String, center: Vector2) -> void:
 		var actor: Dictionary = locals.back()
 		actor.origin = id
 		Circle.join(actor, id, c, side)
+		actor.work_span = .15 + .6 * maxf(0., actor.rig.scale.x - 1.)
 		if i == 1:
 			actor.partner = locals[-2]
 		if traditions.has(id):
@@ -694,12 +695,23 @@ func visitor_bounds(at: Vector3) -> Rect2:
 	return Rect2(at.x - .25, at.z - .25, .5, .5)
 
 
+func _square_visitors(visitors: Array[Rect2], point: Vector3) -> Array[Rect2]:
+	var crowd: Array[Rect2] = visitors.duplicate()
+	for entry in locals:
+		if entry.get("walking", false) and not entry.has("square") and entry.rig.visible and entry.rig.position.distance_squared_to(point) < 625.:
+			var stride: Vector3 = entry.rig.basis.z * .48
+			crowd.append(visitor_bounds(entry.rig.position).merge(visitor_bounds(entry.rig.position + stride)))
+	return crowd
+
+
 func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
 	_wildlife.follow(point, clock, report)
 	_critters.follow(point, clock, report)
 	captions.clear()
+	var crowd: Array[Rect2] = []
+	var scanned := false
 	for entry in locals:
 		var rig: Node3D = entry.rig
 		if entry.has("river"):
@@ -731,7 +743,10 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			continue
 		var t: float = clock + entry.phase
 		if entry.has("square"):
-			_work_shift(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), report, visitors)
+			if not scanned:
+				crowd = _square_visitors(visitors, point)
+				scanned = true
+			_work_shift(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), report, crowd)
 			if entry.has("cue") and entry.cue.visible:
 				captions.append(entry.cue)
 			_ground(entry, point)

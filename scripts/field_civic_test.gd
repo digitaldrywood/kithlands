@@ -1162,6 +1162,90 @@ func _tool_clear(surface: TriangleMesh, faces: PackedVector3Array) -> bool:
 	return true
 
 
+func _tool_obstacles(actor: Dictionary) -> Array:
+	var parts := [actor.prop, actor.hand, actor.body.get_node("GloveL/WristL")]
+	for child in actor.body.get_children():
+		if child is MeshInstance3D and child.visible and child.mesh and child.name != "Cowl":
+			parts.append(child)
+	for arm in ["GloveL", "GloveR"]:
+		parts.append(actor.body.get_node(arm + "/Sleeve"))
+	return parts
+
+
+func _test_tool(prop: MeshInstance3D, obstacles: Array, cache: Dictionary, label: String) -> bool:
+	for obstacle: MeshInstance3D in obstacles:
+		var local := obstacle.global_transform.affine_inverse() * prop.global_transform
+		if not obstacle.get_aabb().intersects(local * prop.get_aabb()):
+			continue
+		if not cache.has(obstacle.mesh):
+			var target := TriangleMesh.new()
+			target.create_from_faces(obstacle.mesh.get_faces())
+			cache[obstacle.mesh] = target
+		if not _tool_clear(cache[obstacle.mesh], local * prop.mesh.get_faces()):
+			print(label, " ", prop.name, " hit ", obstacle.get_parent().name, "/", obstacle.name)
+			return false
+	return true
+
+
+func _pair_clearance(id: String, watch: int, direction: float) -> void:
+	var circle: Dictionary = residents.circles[id]
+	residents._circle(id, -Vector2(circle.x, circle.z))
+	var pair := [residents.locals[-2], residents.locals[-1]]
+	var crossing := Vector3(-4.5 * direction, 0., -.55)
+	residents._person(circle.race, crossing, 2, "Courier")
+	var courier: Dictionary = residents.locals.back()
+	courier.origin = id
+	courier.stride = 0.
+	courier.rig.rotation.y = direction * PI * .5
+	var visitors := _tool_obstacles(courier)
+	var workers := [_tool_obstacles(pair[0]), _tool_obstacles(pair[1])]
+	var cache := {}
+	var report := {"place": id, "watch": watch}
+	var visitor := Vector3(0., 1., 5.)
+	var hits := {}
+	for frame in range(-60, 241):
+		var t := frame / 60.
+		if frame == 64:
+			report.watch = (watch + 1) % circle.hours.size()
+		if id == "fenn" and frame == 120:
+			visitor = Vector3.BACK * 1.2
+		var target := crossing + Vector3.RIGHT * direction * (frame + 60) / 30.
+		residents._pursue(courier, {}, target, visitor, t, 1. / 60., true)
+		var crowd := residents._square_visitors([], visitor)
+		check(crowd.size() == 1, id + " missing crossing courier")
+		for worker in pair:
+			residents._work_shift(worker, visitor, t, 1. / 60., report, crowd)
+		for i in 2:
+			for obstacles in [visitors, workers[1 - i]]:
+				var key := "%s %d %.0f %s vs %s" % [id, watch, direction, pair[i].role, "courier" if obstacles == visitors else "partner"]
+				if not hits.has(key) and not _test_tool(pair[i].prop, obstacles, cache, key + " frame %d" % frame):
+					hits[key] = true
+	check(hits.is_empty(), id + " crossing overlap")
+	residents.unload(id)
+
+
+func _counter_clearance(story: Dictionary, library: Node) -> void:
+	var anchor: Dictionary = story.workshop.layout.counter
+	var bay := preload("res://interior_activity.gd").stall(residents, anchor)
+	var counter: MeshInstance3D = library.find_child(story.id + "Counter", true, false).duplicate()
+	bay.add_child(counter)
+	counter.transform = Transform3D.IDENTITY
+	residents._person(story.id, Vector3(anchor.x, 0., anchor.z), 1, "Trader")
+	var vendor: Dictionary = residents.locals.back()
+	var cache := {}
+	var clear := true
+	for frame in 480:
+		var t := frame / 60.
+		var target: Vector3 = vendor.home + Vector3.BACK.rotated(Vector3.UP, t * PI * .25)
+		residents._receive(vendor, target, t, 1. / 60.)
+		if not _test_tool(vendor.prop, [counter], cache, "%s counter frame %d" % [story.id, frame]):
+			clear = false
+			break
+	check(clear, story.id + " counter overlap")
+	bay.free()
+	residents.unload(story.id)
+
+
 func _work_interruption(id: String, circle: Dictionary, slot: int, watch: int, hz: int) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
 	residents._person(circle.race, Vector3.ZERO, 1, circle.roles[slot])
@@ -1766,6 +1850,21 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--tool-clearance" in OS.get_cmdline_user_args():
+		residents.circles = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
+		for id in residents.circles:
+			for watch in residents.circles[id].hours.size():
+				for direction in [1., -1.]:
+					_pair_clearance(id, watch, direction)
+			await process_frame
+		var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_origins.json"))
+		var library: Node = load("res://assets/region_origins.glb").instantiate()
+		for story in origins.stories:
+			_counter_clearance(story, library)
+		library.free()
+		print("Verified 15 worker pairs across four shifts in both directions and nine workshop counters")
+		quit(int(failed))
+		return
 	if OS.get_cmdline_user_args().is_empty() or "--crowded-shift" in OS.get_cmdline_user_args():
 		var circles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
 		for id in circles:

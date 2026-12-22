@@ -47,7 +47,7 @@ static func _clearance(at: Vector2, visitors: Array[Rect2]) -> float:
 
 
 static func _make_room(a: Dictionary, goal: Vector2, visitors: Array[Rect2]) -> Vector2:
-	var clearance := .49 * maxf(1., a.rig.scale.x)
+	var clearance := .66 * maxf(1., a.rig.scale.x)
 	var margin := .16 if a.has("aside") else 0.
 	if visitors.is_empty() or _clearance(goal, visitors) >= clearance + margin:
 		a.erase("aside")
@@ -56,14 +56,13 @@ static func _make_room(a: Dictionary, goal: Vector2, visitors: Array[Rect2]) -> 
 	var best: Vector2 = a.get("aside", home)
 	var score := _clearance(best, visitors)
 	if score < clearance:
+		var start := Vector2(a.rig.position.x, a.rig.position.z)
 		for offset in [Vector2(.32, -.96), Vector2(.32, .96), Vector2(1., 0.), Vector2(.85, -.75), Vector2(.85, .75)]:
 			var candidate := home + Vector2(offset.x * a.side, offset.y)
-			var gap := _clearance(candidate, visitors)
+			var gap := minf(_clearance(candidate, visitors), _clearance(start.lerp(candidate, .5), visitors))
 			if gap > score:
 				score = gap
 				best = candidate
-				if score >= clearance + .1:
-					break
 	a.aside = best
 	return best
 
@@ -108,6 +107,7 @@ static func advance(
 	var rig: Node3D = a.rig
 	var h: Vector3 = a.home
 	var offset: float = side * (.26 - .32 * reach) if trade or both else side * .16
+	offset += side * float(a.get("work_span", 0.))
 	var last: float = rig.position.x
 	var previous_z := rig.position.z
 	var orbit := maxf(0., rhythm * side) if festival else 0.

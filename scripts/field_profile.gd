@@ -1768,7 +1768,7 @@ func _square_study(place: String, shift: bool) -> void:
 				break
 	var crossing := focus + Vector3(-4.5, -1., -.55)
 	residents._person(place, crossing, 2, "Courier")
-	var courier: Dictionary = residents.locals.pop_back()
+	var courier: Dictionary = residents.locals.back()
 	courier.stride = 0.
 	courier.rig.rotation.y = PI * .5
 	for frame in range(-60, 241):
@@ -1780,7 +1780,7 @@ func _square_study(place: String, shift: bool) -> void:
 		var target := crossing + Vector3.RIGHT * (frame + 60) / 30.
 		residents._pursue(courier, {}, target, visitor, clock, 1. / 60., true)
 		residents._ground(courier, visitor)
-		var crowd: Array[Rect2] = [residents.visitor_bounds(courier.rig.position)]
+		var crowd: Array[Rect2] = residents._square_visitors([], visitor)
 		for worker in pair:
 			worker.rig.show()
 			residents._work_shift(worker, visitor, clock, 1. / 60., report, crowd)
@@ -1791,6 +1791,7 @@ func _square_study(place: String, shift: bool) -> void:
 		if frame % 16 == 0:
 			var label := "%s-square%02d" % [place, frame / 16]
 			_capture_motion(label, {"frame": frame, "act": pair[0].work_act, "pause": pair[0].work_pause})
+	residents.locals.pop_back()
 	courier.rig.free()
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
