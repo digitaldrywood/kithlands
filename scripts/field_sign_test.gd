@@ -135,6 +135,16 @@ func _run() -> void:
 	var left := camera.unproject_position(emblem.global_position)
 	var right := camera.unproject_position(emblem.global_position + camera.global_basis.x * width)
 	assert(left.distance_to(right) > 64.)
+	var original_bounds := marker.host_bounds
+	for side: float in [-1., 1.]:
+		marker.host_bounds = AABB(original_bounds.position + Vector3.RIGHT * side * 8., original_bounds.size)
+		marker.present(camera, edge_site, "Inspect the discarded vials", true, [], Rect2(), edge_offer)
+		assert(marker.quest_mark.visible and marker.text.contains("‹" if side < 0. else "›"))
+		var tap := camera.unproject_position(marker.click_point())
+		assert(root.get_visible_rect().grow(-32.).has_point(tap))
+		assert(signf(tap.x - root.size.x * .5) == side)
+		assert(root.get_visible_rect().encloses(Sign.caption_bounds(camera, marker)))
+	marker.host_bounds = original_bounds
 	root.size = prior_size
 	marker.host_bounds = AABB()
 	opening.prop = "npc"

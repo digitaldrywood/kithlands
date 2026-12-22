@@ -332,7 +332,7 @@ for (const [hero, skill] of subjects) {
       assert.equal(first.visiting, hero);
       assert.equal(first.party.length, 3);
     }
-    if (targetTurn || keepsake) {
+    if (targetTurn || keepsake || phoneOffer) {
       const motion = Number(process.argv.includes("--reduced"));
       const prefs = await fetch(base + "/preferences", {
         method: "POST",
@@ -1627,7 +1627,9 @@ for (const [hero, skill] of subjects) {
       if (phoneOffer) {
         const before = await position();
         assert(["fenn", "rook"].includes(hero));
-        await page.touchscreen.tap(332, hero === "fenn" ? 417 : 434);
+        if (process.argv.includes("--reduced"))
+          await page.touchscreen.tap(375, hero === "fenn" ? 313 : 336);
+        else await page.touchscreen.tap(332, hero === "fenn" ? 417 : 434);
         await shot("distant-tap");
         assert.deepEqual(await position(), before);
         const prompt = await command("");

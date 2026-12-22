@@ -359,6 +359,17 @@ func present(
 					if not camera.is_position_behind(corner):
 						point.y = minf(point.y, camera.unproject_position(corner).y)
 				point.y -= maxf(15. if touch else 12., screen.size.y * .02) + 5.
+	var portrait_offer: bool = (
+		touch and screen.size.y > screen.size.x and site.kind == "story"
+		and site.get("prop") != "npc" and errand.get("status") == "offer" and not objective.is_empty()
+	)
+	var offer_scale := clampf(screen.size.y / 1160., 1., 1.55) if portrait_offer else 1.
+	var direction := 0.
+	if portrait_offer:
+		var margin := 32. * offer_scale
+		var inset := clampf(point.x, screen.position.x + margin, screen.end.x - margin)
+		direction = signf(point.x - inset)
+		point.x = inset
 	if not screen.grow(-12).has_point(point):
 		hide()
 		return
@@ -378,11 +389,6 @@ func present(
 		return
 	pixel_size = minf(.007, world_height * .025 / font_size)
 	var mark := Rect2()
-	var portrait_offer: bool = (
-		touch and screen.size.y > screen.size.x and site.kind == "story"
-		and site.get("prop") != "npc" and errand.get("status") == "offer" and not objective.is_empty()
-	)
-	var offer_scale := clampf(screen.size.y / 1160., 1., 1.55) if portrait_offer else 1.
 	if errand:
 		if errand.get("review"):
 			caption = errand.review
@@ -412,6 +418,8 @@ func present(
 				quest_mark.stamp(errand.status, px * offer_scale, touch, not objective.is_empty())
 				if portrait_offer:
 					caption = site.name
+					if direction != 0.:
+						caption = "‹  " + caption if direction < 0. else caption + "  ›"
 				elif depth >= 15. and not over:
 					caption = ""
 				elif errand.status == "active":
