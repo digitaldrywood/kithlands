@@ -4,11 +4,11 @@
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23213/Kithlands.app) to try build 3bb99107. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23215/Kithlands.app) to try build 6323d987. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
 
-- The browser preview includes [updated workshop orders and a guide to local customs](proofs/expedition-rewards-wV4RRPuL/towns.md). At profession level three, compare the bundle offer with selling its raw ingredients. Splitstone, the Veiled Court and Moonfen now pay more for finished work.
+- Both builds include [updated workshop orders and a guide to local customs](proofs/expedition-rewards-wV4RRPuL/towns.md). At profession level three, compare the bundle offer with selling its raw ingredients. Splitstone, the Veiled Court and Moonfen now pay more for finished work.
 
 - With Vara or Sol, either guardian choice now brings a fresh hero home at 62 XP. Rescue still offers mastery for solving the puzzle unaided. Combat offers loot and can use rested XP. [Compare all nine starts](proofs/expedition-rewards-wV4RRPuL/README.md#first-journeys).
 

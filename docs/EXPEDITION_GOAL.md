@@ -642,7 +642,7 @@ Improve:
 - [ ] Anatomically appropriate joints · [Landing from the saddle](EXPEDITION_PROGRESS.md#december-21--landing-from-the-saddle) · [Independent mount foot placement](EXPEDITION_PROGRESS.md#december-15--riding-across-sailcloth-quay) verified at a ferry and on a stepped test surface.
 - [ ] Character silhouettes · [Shoulder lighting on all 38 outfits](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [38 starting outfits and 10 hybrid fits](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) checked in Chrome and native Godot. [Aurik and the Walking Kiln](proofs/expedition-quarry-art-FmjAJqPR/browser.webp) now have distinct silhouettes. The full enemy review remains open.
 - [ ] Race-specific anatomy · [Throat and collar fitting](proofs/expedition-mantle-4eVFQWgr/README.md) reviewed across nine founders and 27 outfits.
-- [ ] Skeletal rigging
+- [ ] Skeletal rigging · [Founder skeletons](EXPEDITION_PROGRESS.md#december-22--founder-skeletons) verified across 38 builds. Enemy families remain open.
 - [ ] Skin weighting · [Flexible boot cuffs on the eight walking rigs](EXPEDITION_PROGRESS.md#december-17--knee-bends) checked with both robe cuts. [Fitted leg armor](EXPEDITION_PROGRESS.md#december-17--fitted-leg-armor) checked at two angles on Alden with motion tests across 38 outfits.
 - [ ] Clothing deformation · [Stitching the leaves](EXPEDITION_PROGRESS.md#december-20--stitching-the-leaves-into-the-robe) · [Following the heel](EXPEDITION_PROGRESS.md#december-20--following-the-heel-through-a-stride) · [Nine mantle fits, turns and sprint recovery](proofs/expedition-drape-pZ6PBEwn/README.md)
 - [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
@@ -874,7 +874,7 @@ Each region must feel like a distinct civilization with its own:
 - [x] Customs · [Both choices and exchanges across the nine homelands](EXPEDITION_PROGRESS.md#december-22--what-the-towns-trade)
 - [x] NPCs
 - [ ] Enemies · [Clues on the hatchlings](EXPEDITION_PROGRESS.md#december-21--clues-on-the-hatchlings) · [Eight Far Roads patrol forms on Mac and Chrome](EXPEDITION_PROGRESS.md#december-15--far-roads-patrols). Wider review remains open.
-- [ ] Music and environmental sound · [Nine daytime sequences](EXPEDITION_PROGRESS.md#december-19--nine-daytime-scores) reuse the synchronized recordings.
+- [ ] Music and environmental sound · [Listening across nine arrivals](EXPEDITION_PROGRESS.md#december-22--listening-across-nine-arrivals) · [Nine daytime sequences](EXPEDITION_PROGRESS.md#december-19--nine-daytime-scores) reuse the synchronized recordings.
 - [x] Quest themes
 - [x] [Regional crafting specializations](proofs/expedition-techniques/README.md)
 

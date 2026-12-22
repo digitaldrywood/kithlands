@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Listening across nine arrivals
+
+The headless Chrome run of node client/e2e/expedition-travel.mjs 23214 1 --record-audio passed all nine visits. Each stop recorded a loaded score and a measurable signal. FFmpeg silencedetect at −70 dB for 80 ms found a gap at each arrival, lasting 0.59 to 1.54 seconds. The travel test changes the whole region in one step. Check normal crossings separately before attributing the gaps to the game mixer or marking transitions complete.
+
+## December 22 · Founder skeletons
+
+In 3016a7fa, godot --headless --path godot --script "$PWD/scripts/field_outfit_motion_test.gd" --quit-after 600 -- --rigs checked all 38 race and class combinations in their starter pose and during an attack in fitted gear. The 33 walking builds have 13 bones each. Fenn’s five builds use nine, including the tail and fluke. The test checks joint ancestry, finite transforms, mesh attachments, weapon grips and boot bindings. Most pieces move rigidly with their joints. This does not show natural deformation across all poses or cover enemy families.
+
 ## December 22 · What the towns trade
 
 [Nine local customs and trading routes](proofs/expedition-rewards-wV4RRPuL/towns.md) pairs each settlement’s story with its two permanent outcomes, a later meeting, a destination for the pattern, local prices and workshop orders. TestCircleWatches and TestTraditionExchanges passed both choices in all 15 communities. TestCircleSaveValidation and TestTraditionSaveValidation passed. The [local meeting](proofs/expedition-promises-RYGQW8ro/promise.webp) and [other appointments](proofs/expedition-promises-RYGQW8ro/away.webp) show how to find the pair again. The customs use the same two-visit interaction. These tests cover the choices and consequences. They do not verify the appearance of every sign or ceremony.
