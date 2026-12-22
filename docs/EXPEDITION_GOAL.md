@@ -1483,7 +1483,7 @@ further progress.
 
 Added December 12 at the player's request. This work is part of the goal and must pass alongside the earlier acceptance checklist.
 
-- [x] [Protect exposed allies during a handoff without diverting emergency heals](EXPEDITION_PROGRESS.md#december-18--intercede-during-a-handoff)  · [Keep the tank in position when a ranged ally withdraws](EXPEDITION_PROGRESS.md#december-20--holding-the-line-during-a-switch)
+- [x] [Protect exposed allies during a handoff without diverting emergency heals](EXPEDITION_PROGRESS.md#december-18--intercede-during-a-handoff) · [Escaping at one hit point](EXPEDITION_PROGRESS.md#december-22--escaping-at-one-hit-point)  · [Keep the tank in position when a ranged ally withdraws](EXPEDITION_PROGRESS.md#december-20--holding-the-line-during-a-switch)
 - [x] [Show a reserve’s available role change alongside a new recruitment story](EXPEDITION_PROGRESS.md#december-18--a-healer-in-reserve)
 - [x] [Keep settled heroes in place when switching control at rest](EXPEDITION_PROGRESS.md#december-18--stationary-handoffs) [Cast the incoming hero’s heritage skill immediately from Party Orders](EXPEDITION_PROGRESS.md#december-19--moonwell-on-the-first-keypress).
 - [x] Check [safe damage priorities](EXPEDITION_PROGRESS.md#december-17--safe-damage-priorities) against tank threat, chain attacks, Focus orders and mid-cast handoffs. [Icebreaker and tank threat](EXPEDITION_PROGRESS.md#december-20--icebreaker-and-tank-threat)

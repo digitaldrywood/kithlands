@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Escaping at one hit point
+
+Build 2f55f17a checks whether a guard would still leave someone dead at impact. The prompt keeps the handoff available when the shield cannot save them. The forecast includes overlapping casts through the selected deadline, Intercede and the immediate healing from Tide. It does not assume future healing ticks or movement. An automatic tank can still cover a surviving ally when another needs to dodge. Manual casts remain available.
+
+The original server failed TestGuardHintSurvival with guard recommended for a 1 HP ally. In the first corrected browser run the tank still spent Bulwark on handoff. After correcting the automatic response, I inspected the [keyboard escape](proofs/expedition-escape-cvZpUOgW/b.webp) and [portrait handoff](proofs/expedition-escape-cvZpUOgW/t.webp) with `node client/e2e/expedition-party-battle.mjs 23077 --chain --last-chance` and again with `--tall`. Both runs switched to Rook and moved with W. Rook retained 1 HP when Blot resolved and Bulwark stayed ready. The portrait test exercised touch selection with a keyboard for movement.
+
+Ran `cd server && go test ./cmd/mill_preview -run '^Test(GuardHintSurvival|HeritageCounter|CounterHint|ShieldThroughImpact|BulwarkCoverage|FieldAncestry|TideCasterSwap|GlasshouseTideResume|OverlappingGuard)$' -count=1 -v` after the automatic response changed. Nine tests passed. An earlier broader run passed 71 tests before that change. Ran `make balance-sim` with 200 battles per level across 20 levels. This sim covers turn-based balance. The live drill above covers the field counter. Five client tests passed with `cd client && npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1 && npm run build`. The player’s active session on port 19728 remains on 340cef72.
+
 ## December 22 · Checking a drop before pickup
 
 Build 258de680 shows gains, losses and unmet requirements below a single gear drop. After taking the gold, the available space shows what the item replaces and how normal hits change. The comparison stays separate from the take button and clears when the loot changes. Piles with multiple items retain individual verdicts and inspections.
