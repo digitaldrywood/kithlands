@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 21 · Tracking a homeland offer
+
+In 1b53dd2d, compare [Inne’s offer](proofs/expedition-bearing-LGytySv4/fenn-local-offer.webp) with [Inne tracked](proofs/expedition-bearing-LGytySv4/fenn-local-tracked.webp) and [Evre’s offer](proofs/expedition-bearing-LGytySv4/rook-local-offer.webp) with [Evre tracked](proofs/expedition-bearing-LGytySv4/rook-local-tracked.webp). Track giver points you to the speaker. To accept, visit them in person. The previous quest’s acceptance message no longer appears under an untracked local offer while another quest is tracked.
+
+Ran `node client/e2e/expedition-turn.mjs 22848 --hero=fenn --opening --resident-reminder --speaker-map --track-giver` and repeated with `--hero=rook --portrait`. Both checked the real button, stationary hero, empty path and offer status. Ran `godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd" --quit-after 150` and `go test ./cmd/mill_preview -run '^TestDetourPin$' -count=1` from server for the Vale pin. Five client tests, client build and Prettier passed. The 153 MB Mac app passed signature verification, 206 content comparisons and headless quest and save checks for fenn/song and rook/oath. Native Metal presentation remains open.
+
+## December 21 · Story directions in the journal
+
+In eb9f350a the journal gives the bearing from the controlled hero to the tracked story stop, beside the step count. Compare [Fenn on desktop](proofs/expedition-bearing-LGytySv4/fenn.webp) and [Rook in portrait](proofs/expedition-bearing-LGytySv4/rook.webp). Resource sites remain outside the journal’s coordinate list. Following another quest or a town project suppresses the story bearing. Ran `godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd" --quit-after 150` and `node client/e2e/expedition-turn.mjs 22846 --hero=fenn --opening --resident-reminder --speaker-map --nearby-map`, then repeated with `--hero=rook --portrait`. Both passed the map round trip, position and story guidance checks.
+
 ## December 21 · Checking founder classes on Mac
 
 The local Apple silicon app with 6d9153b5 passed `Kithlands.app/Contents/MacOS/Kithlands --headless --origin=<id> --class=<path>` for all 38 roster pairs and a default launch. Each used an isolated save and checked the first quest and reload. Missing origin, duplicate class and Alden with song were rejected. After the zoom fix in 9f2b8ff7, I repeated the default launch and alden/chain, fenn/song and rook/oath. Both bundles passed `codesign --verify --deep --strict` and matched all 206 shared JSON files. The targeted `go test ./cmd/mill_preview -run '^Test(FounderLoadouts|AllClassLessons)$' -count=1` passed from server. These checks leave native Metal appearance and frame pacing open.
