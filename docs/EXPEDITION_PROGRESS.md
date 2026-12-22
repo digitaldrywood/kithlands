@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Reef and grip on Apple silicon
+
+Built the local application at 8b5b4946 with `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23336 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. The 155 MiB bundle includes the same reef and grip changes as the 39b96cb0 browser preview. `codesign --verify --deep --strict client/tmp/expedition-23336/Kithlands.app` passed. All 206 packaged JSON files matched shared data byte for byte. I ran `Contents/MacOS/Kithlands --headless --origin=HERO --class=PATH` for each of the 38 roster combinations. All passed creation, arrival, first quest and save reload. The local signature and headless checks do not establish Metal visual quality.
+
 ## December 22 · Holding a moving blade
 
 The [strike close-ups](proofs/expedition-grip-FwwYsxHN/hilt.webp) show Alden, Kest and Fenn in rows at frames 0, 6, 8 and 11. In 39b96cb0 the right palm rotates around the grip, with a weighted transition to the fixed forearm. Gloves and rings follow the hand. The weapon still drives impact position. During the 60 Hz swing, the largest angle between the palm’s grip axis and the handle fell from 88.4° to 8.8° across 20 melee combinations. This measures alignment, not clearance at each fingertip.

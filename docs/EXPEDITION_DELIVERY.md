@@ -6,7 +6,7 @@ Look for the [shell road meeting the spiral](proofs/expedition-landings-PnFgj1zC
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23328/Kithlands.app) to try build 7e0353d2 with the new corpse pickup and walking fixes. It predates the reef fans and weapon grip update. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--mac-pickup-and-footfall-build) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23336/Kithlands.app) to try build 8b5b4946 with the same reef fans, weapon grips and corpse pickup as the browser preview. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 155 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--reef-and-grip-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Your first quest
 
