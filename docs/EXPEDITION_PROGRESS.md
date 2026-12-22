@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Finding the return stones
+
+Build 72bd86fe gives the two homelands different landmarks around the same blue return stone. Compare [the fluted shell and pearl inlays](proofs/expedition-beacons-PZvnAqSl/fenn-detail.webp) and [the ring of coal bowls](proofs/expedition-beacons-PZvnAqSl/rook-detail.webp) with their previous shapes on the left. Inspected [Glasshouse Hollow](proofs/expedition-beacons-PZvnAqSl/fenn.webp) and [Ashfall Orchard](proofs/expedition-beacons-PZvnAqSl/rook.webp) with the HUD on and off in headless Chrome. Ran `node client/e2e/expedition-turn.mjs 23085 --hero=fenn --opening --arrival-pair --vials` and repeated with `--hero=rook --jar` replacing the Fenn options. Compared both against 23083. Each run awarded 12 XP and 10 gold. Matched Metal views are still pending.
+
+Compared the vertex attributes and indices of 295 Blender meshes. Only fennHearth and rookHearth changed. A repeat `python3 scripts/rebuild_field_art.py --only region_origins` produced an identical GLB. The two browser packs grew by 23,669 and 22,589 bytes respectively. The other 28 packs matched byte for byte. Ran `field_terrain_test.gd` and `field_exterior_test.gd` headlessly with the nine-origin frame. The new sight checks cast three rays per landmark toward its return stone. The tests covered 291,741 terrain positions and 27 roofs.
+
 ## December 22 · Getting into the saddle
 
 Build 4e2de1ef blends the rider’s last pose into the moving saddle over half a second. The mount appears under the rider during the lift. Loading a mounted save and choosing reduced motion skip the lift. [Riverfolk Bay in the browser](proofs/expedition-saddle-gbU395PV/riverfolk.webp) shows the rider before, during and after the reveal.
