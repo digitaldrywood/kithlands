@@ -1,13 +1,14 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build 4c931f84. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build d624602e. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23166/Kithlands.app) to try the same 4c931f84 build. Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23168/Kithlands.app) to try the same d624602e build. Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
 
+- Start as Rook or Fenn. Look for sparks above the jar or bubbles over the spilled vial. The light fades when you accept the quest.
 - At camp, press R and select Rook. If you accepted The Ember Tax before finding the ember jar, [choose which quest to continue](proofs/expedition-opening-guide-3L2iwYGB/choices.webp).
 - Press B and select Last loot. [Check whose bag holds the item](proofs/expedition-carrier-9rgza0Px/review.webp), then select View outside combat to inspect it. A stored item becomes inspectable again after withdrawal.
 - Give your Auto tank Guard followed by Interrupt. [Switch to the healer](EXPEDITION_PROGRESS.md#december-22--one-action-before-impact) during a dangerous cast. If only one action remains, the tank can interrupt when that saves more lives. [Compare party controls](EXPEDITION_PROGRESS.md#december-22--healing-from-the-party-list). Hold Mend to inspect a patient or tap it to heal.
