@@ -30,7 +30,9 @@ Companions look for visible, living enemies already in combat within eight metre
 
 **Take over.** Press **F1**, **F2** or **F3** for the corresponding living party member, or tap their frame. Basic attacks follow your selected engaged enemy. When you switch away the hero resumes their standing orders. A cast already paid for keeps its original target and cooldown.
 
-**Healing under pressure.** A healer following a saved profile uses the same health threshold for basic healing in combat even when the enemy moves out of reach. Between fights, the healer can top up allies. A manually ordered Mend keeps that healer busy until the channel finishes, including when you take over or switch away. Other heroes remain free to act.
+**Overlapping attacks.** With evasion enabled, companions try to leave both warning circles in one move. In a narrow space they can step past the first ring, wait for it to land, then double back before the second hit. The turn needs a clear path, enough time at the hero’s current speed and room to stay near the leader. You still have to move the hero you control.
+
+**Healing under pressure.** If the tank finishes your target while another enemy attacks, the healer can still act on that same combat tick. A healer following a saved profile uses the same health threshold for basic healing in combat even when the enemy moves out of reach. Between fights, the healer can top up allies. A manually ordered Mend keeps that healer busy until the channel finishes, including when you take over or switch away. Other heroes remain free to act.
 
 **Watch for new enemies.** Avoid aggro checks threat separately for each enemy. If a new enemy joins during an automatic chained shot, the paid first shot still lands on a valid target. The extra hit is skipped if it would break the threat limit. A downed tank’s old threat gives no protection. Directly ordering the shot leaves that decision to you.
 

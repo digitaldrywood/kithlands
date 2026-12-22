@@ -1,12 +1,14 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build d9674db8. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build e273d942. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23197/Kithlands.app) to try the same d9674db8 build. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23199/Kithlands.app) to try the same e273d942 build. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- Give a companion permission to evade in [Party orders](EXPEDITION_PARTY_PLAY.md). In a tight passage they can now dodge the first blast and turn back before the second lands. A healer can still act when a teammate defeats your target and another foe is attacking.
 
 - Watch the ore newt beside [Brin’s arrival circle](proofs/expedition-newt-0nzXGudd/square.webp) in Splitstone Pass. [Compare its steps](proofs/expedition-newt-0nzXGudd/stride.webp) with the previous build on the left.
 
