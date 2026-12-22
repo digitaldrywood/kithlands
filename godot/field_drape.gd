@@ -185,6 +185,9 @@ var _cape: ShaderMaterial
 var _mantle: MeshInstance3D
 var _body: Node3D
 var _head: Node3D
+var _wearer: Node3D
+var _position := Vector3.ZERO
+var _travel := Vector3.BACK
 var _previous := Vector3.ZERO
 var _began := false
 var _swing := Vector3.ZERO
@@ -225,6 +228,7 @@ func _breeze() -> Vector3:
 
 
 func bind(rig: Node3D, kind: String, embroidery: ShaderMaterial) -> void:
+	_wearer = rig.get_parent_node_3d()
 	_cape = embroidery
 	_body = rig.find_child("Traveler", true, false)
 	_head = _body.get_node("Cowl")
@@ -290,16 +294,24 @@ func advance(dt: float, movement: float, run := .5) -> void:
 	var current := Vector3(
 		_body.global_rotation.y, _head.global_position.y, _head.global_rotation.y
 	)
-	if not _began or dt > .24:
+	var displacement := _wearer.global_position - _position
+	_position = _wearer.global_position
+	displacement.y = 0.
+	if not _began or dt > .24 or displacement.length_squared() > 2.25:
+		_travel = Vector3.BACK
 		_previous = current
 		_began = true
+	elif displacement.length_squared() > .000001:
+		_travel = _wearer.global_basis.orthonormalized().transposed() * displacement.normalized()
 	var inv := 1. / maxf(dt, .001)
 	var turn := angle_difference(_previous.x, current.x) * inv
 	var nod := clampf((_previous.y - current.y) * inv, -1., 1.)
 	var toss := angle_difference(_previous.z, current.z) * inv
 	_previous = current
 	var speed := movement * (.58 + .42 * run)
-	var cloth := Vector3(clampf(turn * .14, -1., 1.), nod, speed)
+	var side := _travel.x * speed
+	var drag := speed * (.12 + .88 * maxf(0., _travel.z))
+	var cloth := Vector3(clampf(turn * .14 - .62 * side, -1., 1.), nod, drag)
 	var hair := Vector3(clampf(toss * .12, -1., 1.), nod, speed)
 	_air = _air.lerp(_breeze(), 1. - exp(-dt * 6.2))
 	var gust := Vector3(_air.x, .17 * absf(_air.x), maxf(0., -_air.z) * .56)
