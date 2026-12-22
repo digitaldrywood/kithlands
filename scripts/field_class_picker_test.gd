@@ -337,6 +337,7 @@ func _run() -> void:
 
 
 func _check_paired_lessons(gallery: Founding) -> void:
+	gallery.show()
 	gallery.ordered.connect(func(order): commands.append(order))
 	gallery.alternate = 1
 	var hero: Dictionary = gallery.roster[gallery.index]
@@ -376,7 +377,19 @@ func _check_paired_lessons(gallery: Founding) -> void:
 		pinch.factor = .45
 		gallery._rotate(pinch)
 		assert(gallery.pair_zoom == 1. and gallery.zoom == solo_zoom)
-		gallery.inspect_pair.pressed.emit()
+		gallery._frame_pair(1.43)
+		gallery.practice.pressed.emit()
+		gallery.actor.cancel_lesson()
+		gallery._process(.05)
+		assert(gallery.pair_zoom == 1. and twin.practicing)
+		twin.cancel_lesson()
+		gallery._process(.05)
+		assert(is_equal_approx(gallery.pair_zoom, 1.43))
+		gallery.practice.pressed.emit()
+		gallery._preview_zoom(1.22)
+		gallery._process(.05)
+		assert(is_equal_approx(gallery.pair_zoom, 1.22))
+		gallery._frame_pair(1.85)
 		gallery.practice.pressed.emit()
 		assert(is_equal_approx(gallery.camera.size, span))
 		assert(gallery.comparing and gallery.outfits and gallery.twin == twin)
@@ -392,6 +405,8 @@ func _check_paired_lessons(gallery: Founding) -> void:
 		action.pressed.emit()
 		assert(is_equal_approx(gallery.turn, PI))
 		if gallery.outfits:
+			assert(gallery.pair_zoom == 1.85)
+			gallery.inspect_pair.pressed.emit()
 			gallery.turn_pair.pressed.emit()
 			assert(is_zero_approx(gallery.turn))
 		assert(not gallery.actor.practicing and not twin.practicing)
@@ -403,6 +418,7 @@ func _check_paired_lessons(gallery: Founding) -> void:
 			assert(not gallery.twin and gallery.comparison == Founding.Comparison.SKILLS)
 			assert(not gallery.turn_pair.visible and not gallery.inspect_pair.visible and not gallery.actor.attire.relics.inspect_hands)
 		assert(commands.is_empty())
+	gallery.hide()
 
 
 func _test_reserve_actions() -> void:

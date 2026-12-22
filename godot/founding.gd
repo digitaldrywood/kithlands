@@ -118,6 +118,7 @@ var twin: PreviewActor
 var inspect_pair: Button
 var turn_pair: Button
 var pair_zoom := 1.
+var resume_pair_zoom := 0.
 var next_outfit: Button
 var take_outfit: Button
 var comparing := false
@@ -447,6 +448,7 @@ func _frame_pair(value: float) -> void:
 		return
 	if value > 1. and (actor.practicing or twin.practicing):
 		_cancel_practice()
+	resume_pair_zoom = 0.
 	pair_zoom = clampf(value, 1., 1.85)
 	inspect_pair.accessibility_name = "Show both full outfits" if pair_zoom > 1. else "Inspect both sets of armor"
 	var span := maxf(4.12, height * 1.36) * (1.09 if actor.kind in ["sol", "brin"] else 1.)
@@ -704,6 +706,8 @@ func _process(dt: float) -> void:
 		if not actor.practicing and resume_zoom > 0.:
 			_zoom(resume_zoom)
 		if twin:
+			if resume_pair_zoom > 0. and not actor.practicing and not twin.practicing:
+				_frame_pair(resume_pair_zoom)
 			actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-16 * dt))
 			twin.rotation.y = actor.rotation.y
 			actor.bones.portrait_weight = 0.
@@ -883,7 +887,10 @@ func _practice() -> void:
 	if not actor or exploring or begin.disabled or actor.practicing or (twin and twin.practicing):
 		return
 	if twin:
+		var inspection := pair_zoom
 		_frame_pair(1.)
+		if inspection > 1.:
+			resume_pair_zoom = inspection
 		twin.play_lesson(roster[index].classes[alternate].role == "Healer", reduced_motion)
 	elif comparing:
 		_toggle_comparison()
@@ -900,6 +907,8 @@ func _cancel_practice() -> void:
 		twin.cancel_lesson()
 	if actor:
 		actor.cancel_lesson()
+		if twin and resume_pair_zoom > 0.:
+			_frame_pair(resume_pair_zoom)
 		if resume_zoom > 0.:
 			_zoom(resume_zoom)
 

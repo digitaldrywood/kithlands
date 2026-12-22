@@ -437,7 +437,15 @@ try {
           assert(right.equals(await caption(false)), "Lost alternate outfit");
           assert.deepEqual(creations, [], "Preview submitted a character");
         };
+        const zoomButton = () =>
+          page.screenshot({
+            clip: { x: touch ? 505 : 550, y: 138, width: 74, height: 22 },
+          });
+        const inspecting = await zoomButton();
         await previewPair("duet");
+        assert(!inspecting.equals(await zoomButton()), "Skill view too close");
+        await shot("duet-return", 2000);
+        assert(inspecting.equals(await zoomButton()), "Lost inspection zoom");
         await press(touch ? 482 : 525, 511);
         await shot("robe");
         await previewPair("duet-heal");
@@ -445,6 +453,11 @@ try {
         assert(!hunter.equals(await caption(false)), "Preview did not advance");
         await press(touch ? 482 : 525, 511);
         await shot("plate");
+        assert(
+          inspecting.equals(await zoomButton()),
+          "Lost zoom on class change",
+        );
+        await inspect();
         if (!touch) {
           await page.mouse.move(530, 310);
           await page.mouse.down();
