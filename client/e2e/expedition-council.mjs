@@ -2055,6 +2055,8 @@ async function run() {
       await page.mouse.click(685, 250, { button: "right" });
     } else await press("f");
     const active = await lifting;
+    if (process.argv.includes("--interrupt-net"))
+      assert(!active.message?.includes("Interrupted by movement"));
     if (["ore", "flower"].includes(site.prop)) {
       const worker = active.party[active.leader];
       assert.equal(worker.x, site.x);

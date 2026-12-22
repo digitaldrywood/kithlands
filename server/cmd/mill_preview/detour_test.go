@@ -1734,6 +1734,14 @@ func TestDetourBakery(t *testing.T) {
 	if !strings.Contains(f.Progress.Message, "Stand still") {
 		t.Fatal("missing interruption guidance", f.Progress.Message)
 	}
+	pulse(f, fieldCommand{Action: "use:" + station(0).ID})
+	if f.gathering != station(0).ID || strings.Contains(f.Progress.Message, "Stand still") {
+		t.Fatal("retry kept the interruption warning", f.gathering, f.Progress.Message)
+	}
+	pulse(f, fieldCommand{DX: -1})
+	if f.gathering != "" || !strings.Contains(f.Progress.Message, "Stand still") {
+		t.Fatal("missing second interruption guidance", f.Progress.Message)
+	}
 	tracker := func(delivered int, destination, objective, stock string) {
 		t.Helper()
 		v := f.frame(false)

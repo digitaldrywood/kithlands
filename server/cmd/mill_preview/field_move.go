@@ -525,6 +525,9 @@ func (f *fieldSession) interact() {
 				f.Facing = point{0, -1}
 			}
 			if f.gathering == "" {
+				if f.Progress.Message == gatheringInterrupted {
+					f.Progress.Message = ""
+				}
 				f.gathering = site.ID
 				label := site.Name
 				if harvest := f.woodlandHarvest(site.ID); harvest != "" {

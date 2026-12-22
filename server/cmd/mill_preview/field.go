@@ -490,6 +490,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 
 const combatStep = 0.05
 const maxFieldStep = 0.4
+const gatheringInterrupted = "Interrupted by movement · Stand still until the bar fills."
 
 func (f *fieldSession) anchor() point { return f.Members[f.Leader] }
 
@@ -677,7 +678,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	}
 	if f.direction != (point{}) || c.Go || c.Action != "" {
 		if f.gathering != "" && c.Action == "" {
-			f.Progress.Message = "Interrupted by movement · Stand still until the bar fills."
+			f.Progress.Message = gatheringInterrupted
 		}
 		f.gathering = ""
 		f.gatherCast = fieldCast{}
