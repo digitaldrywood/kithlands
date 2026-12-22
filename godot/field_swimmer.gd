@@ -20,24 +20,28 @@ func bind(rig: Node3D, tail: MeshInstance3D, bones: Skeleton3D) -> void:
 	_tail = tail.position
 	var fin: Node3D = tail.get_node("Fluke")
 	_fluke = fin.position
+	attach(tail, fin, bones, AABB(Vector3(-1.2, -.5, -1.2), Vector3(2.4, 2.6, 2.4)))
+
+
+static func attach(tail: MeshInstance3D, fin: Node3D, bones: Skeleton3D, bounds: AABB) -> void:
 	var binding := Skin.new()
 	binding.add_bind(bones.find_bone("Tail"), Transform3D.IDENTITY)
 	binding.add_bind(bones.find_bone("Fluke"), fin.transform.affine_inverse())
 	var body := MeshInstance3D.new()
 	body.name = "ArticulatedTail"
-	body.mesh = _tail_mesh(tail.mesh)
+	body.mesh = _tail_mesh(tail.mesh, fin.position)
 	for i in body.mesh.get_surface_count():
 		body.set_surface_override_material(i, tail.get_surface_override_material(i))
 	body.layers = tail.layers
 	body.skin = binding
 	body.skeleton = NodePath("..")
-	body.custom_aabb = AABB(Vector3(-1.2, -.5, -1.2), Vector3(2.4, 2.6, 2.4))
+	body.custom_aabb = bounds
 	bones.add_child(body)
 	tail.layers = 0
 	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func _tail_mesh(source: Mesh) -> ArrayMesh:
+static func _tail_mesh(source: Mesh, fluke: Vector3) -> ArrayMesh:
 	if source.has_meta(&"_weighted_tail"):
 		return source.get_meta(&"_weighted_tail")
 	var mesh := ArrayMesh.new()
@@ -51,12 +55,12 @@ func _tail_mesh(source: Mesh) -> ArrayMesh:
 		weights.resize(points.size() * 4)
 		for j in points.size():
 			var p := points[j]
-			var bend := smoothstep(.27, -_fluke.z, -p.z)
+			var bend := smoothstep(.27, -fluke.z, -p.z)
 			indices[4 * j + 1] = 1
 			weights[4 * j] = 1. - bend
 			weights[4 * j + 1] = bend
 			if p.z < -.28:
-				var angle := atan2(p.x, _fluke.y - p.y)
+				var angle := atan2(p.x, fluke.y - p.y)
 				var glint := pow(.5 + .5 * cos(12. * angle + 25. * p.z), 3.)
 				var fade := smoothstep(.28, .35, -p.z) * (1. - smoothstep(.43, .65, -p.z))
 				var c := colors[j]

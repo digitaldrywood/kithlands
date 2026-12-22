@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Glasshouse residents in motion
+
+The workers and courier now bend the last part of the tail with the fin. In the [worker](proofs/expedition-swimmers-vHaHwJJV/swimmers.webp) and [courier](proofs/expedition-swimmers-vHaHwJJV/courier.webp) comparisons the earlier Chrome frames are above the new ones. The bend is subtle at this distance. Both FIELD_SQUARE=shift runs finished in client/e2e/expedition-benchmark.mjs on ports 23296 and 23303. I saw no detached fins in the inspected frames.
+
+The headless field_civic_test.gd --swimming-workers check failed on the rigid mesh and passed at 30, 60 and 120 Hz after binding. The --cross-slope check measured the deformed mesh and fins of traders, wardens and couriers at 24 and 60 Hz, with 0.163–0.354 m ground clearance. The separate field_swim_test.gd --tail check passed 2,340 player poses and eight jumps.
+
 ## December 22 · Closing the Ashfall vent
 
 The [browser preview](http://127.0.0.1:22114/) now serves e8eebe67. Both the direct index.pck and the versioned pack named by the served HTML matched the tested export byte for byte. Port 19728 continues to use its existing server and save.

@@ -498,12 +498,22 @@ func _cross_slope(id: String, role: String, hz: int) -> void:
 	var drift := 0.
 	var dt := 1. / hz
 	var fin_points := PackedVector3Array()
-	var tail_points := PackedVector3Array()
+	var tail_points := {}
+	var fin_bind := Transform3D.IDENTITY
 	var tail: MeshInstance3D = person.body.get_node_or_null("Tail")
 	var fin: MeshInstance3D = person.body.get_node_or_null("Tail/Fluke")
 	if fin:
-		for surface in tail.mesh.get_surface_count():
-			tail_points.append_array(tail.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+		var skin := tail.get_node("Swim/ArticulatedTail") as MeshInstance3D
+		fin_bind = skin.skin.get_bind_pose(1)
+		for surface in skin.mesh.get_surface_count():
+			var arrays := skin.mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i in vertices.size():
+				var weight: float = arrays[Mesh.ARRAY_WEIGHTS][i * 4 + 1]
+				if not tail_points.has(weight):
+					tail_points[weight] = PackedVector3Array()
+				tail_points[weight].append(vertices[i])
+		check(tail_points.size() > 2, id + " rigid tail")
 		for surface in fin.mesh.get_surface_count():
 			fin_points.append_array(fin.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
 		check(not fin_points.is_empty() and not tail_points.is_empty(), id + " missing fin vertices")
@@ -515,7 +525,12 @@ func _cross_slope(id: String, role: String, hz: int) -> void:
 		residents._ground(person, center)
 		if fin:
 			var gap := INF
-			for p in (fin.global_transform * fin_points) + (tail.global_transform * tail_points):
+			var tip := fin.global_transform * fin_bind
+			for weight: float in tail_points:
+				for vertex: Vector3 in tail_points[weight]:
+					var at := (tail.global_transform * vertex).lerp(tip * vertex, weight)
+					gap = minf(gap, at.y - grade.height(Vector2(at.x, at.z)))
+			for p in fin.global_transform * fin_points:
 				gap = minf(gap, p.y - grade.height(Vector2(p.x, p.z)))
 			minimum = minf(minimum, gap)
 			maximum = maxf(maximum, gap)
@@ -1129,7 +1144,18 @@ func _swimming_workers(hz: int) -> void:
 		for j in 2:
 			var entry := pair[j]
 			residents._work_shift(entry, visitor, t, 1. / hz, report)
-			var tail: Node3D = entry.body.get_node("Tail")
+			residents._ground(entry, visitor)
+			var tail: MeshInstance3D = entry.body.get_node("Tail")
+			var fin: MeshInstance3D = tail.get_node("Fluke")
+			var bones := tail.get_node_or_null("Swim") as Skeleton3D
+			if not bones:
+				check(false, "Missing tail articulation on " + entry.role)
+				residents.unload("fenn")
+				return
+			var skin := bones.get_node("ArticulatedTail") as MeshInstance3D
+			check(not tail.layers and skin.layers and skin.mesh == tail.mesh.get_meta(&"_weighted_tail"), "Resident tail doubled or missing")
+			check((bones.global_transform * bones.get_bone_global_pose(1)).is_equal_approx(fin.global_transform), "Fluke lost contact with the tail")
+			check(skin.get_active_material(0) == tail.get_active_material(0), "Resident lost scale material")
 			if i > 0:
 				peak = maxf(peak, absf(angle_difference(previous[j], tail.rotation.y)) * hz)
 			previous[j] = tail.rotation.y

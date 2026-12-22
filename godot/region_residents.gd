@@ -50,6 +50,21 @@ var _soles := PlaneMesh.new()
 
 
 
+class Swim extends Skeleton3D:
+	var fin: Node3D
+
+	func fit(tail: MeshInstance3D) -> void:
+		name = "Swim"
+		fin = tail.get_node("Fluke")
+		tail.add_child(self)
+		add_bone("Tail")
+		add_bone("Fluke")
+		set_bone_parent(1, 0)
+		set_bone_rest(1, fin.transform)
+		reset_bone_poses()
+		preload("res://field_swimmer.gd").attach(tail, fin, self, tail.get_aabb().grow(.35))
+
+
 class CourierLeg extends Skeleton3D:
 	var thigh: Node3D
 	var shin: MeshInstance3D
@@ -182,6 +197,7 @@ class Contact:
 	var feet: Array[MeshInstance3D] = []
 	var tail: Node3D
 	var fin: Node3D
+	var swim: Swim
 	var sampled := Vector3.INF
 	var gradient := Vector3.ZERO
 	var curved := false
@@ -424,6 +440,9 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	preload("res://lineage_style.gd").new().sculpt(rig, file, portrait)
 	var carried := _clothe(body, style, file, look)
 	var contact := Contact.new()
+	if body.has_node("Tail"):
+		contact.swim = Swim.new()
+		contact.swim.fit(body.get_node("Tail"))
 	contact.mesh = _halo
 	contact.position.y = Contact.HEIGHT
 	contact.material_override = _shadow
@@ -643,6 +662,8 @@ func _ground(entry: Dictionary, point: Vector3) -> void:
 	if elevation.is_valid() and not (entry.walking and entry.has("legs")):
 		rig.position.y = elevation.call(rig.position)
 	var contact: Contact = entry.contact
+	if contact.swim:
+		contact.swim.set_bone_pose(1, contact.swim.fin.transform)
 	if rig.position.distance_squared_to(point) > 144.:
 		if contact.mesh != _halo:
 			contact.mesh = _halo
