@@ -28,6 +28,8 @@ func _initialize() -> void:
 				if not vertices[i].is_finite() or not normals[i].is_finite() or normals[i].length() < 0.9:
 					return fail("Broken geometry on " + kind)
 			var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+			if kind == "Atoll" and not _atoll_growth(data[Mesh.ARRAY_TEX_UV], vertices, colors, indices):
+				return fail("Check growing fan tips and recessed polyp mouths")
 			if kind == "Cinder" and not _orchard_blades(data[Mesh.ARRAY_TEX_UV], indices):
 				return fail("Cinder leaves need independent veins from bud to tip")
 			if kind == "Caldera" and not _vent_faces(vertices, normals, colors, indices):
@@ -85,7 +87,7 @@ func _initialize() -> void:
 		var orchard: bool = kind in ["Caldera", "HotBasalt"]
 		if (materials[kind].get_shader_parameter("orchard_ash") == true) != orchard:
 			return fail("Misplaced orchard ash on " + kind)
-	for kind in ["Shelf", "Colony"]:
+	for kind in ["Shelf", "Colony", "Atoll"]:
 		var surface: ShaderMaterial = materials[kind]
 		if (
 			surface not in weather.surfaces
@@ -95,7 +97,7 @@ func _initialize() -> void:
 			return fail("Reef surfaces need weather without canopy fading on " + kind)
 	if not materials.Thicket.get_shader_parameter("thicket"):
 		return fail("Lost thicket fading")
-	var masks := {"Colony": "colony", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock", "Basalt": "natural_rock", "Caldera": "natural_rock"}
+	var masks := {"Atoll": "atoll", "Colony": "colony", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock", "Basalt": "natural_rock", "Caldera": "natural_rock"}
 	for kind in masks:
 		if not materials[kind].get_shader_parameter(masks[kind]) or materials[kind] not in weather.surfaces:
 			return fail("Lost sightline mask or weather on " + kind)
@@ -109,6 +111,33 @@ func _initialize() -> void:
 	weather.free()
 	print("Verified vegetation, basalt and isolated materials ", counts)
 	quit()
+
+
+func _atoll_growth(uv: Variant, vertices: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array) -> bool:
+	if not uv is PackedVector2Array or uv.size() != vertices.size():
+		return false
+	var mouths := {}
+	var buds := {}
+	var roots := {}
+	for i in range(0, indices.size(), 3):
+		var fan: bool = uv[indices[i]].x > .5
+		for j in 3:
+			var index := indices[i + j]
+			var point := vertices[index]
+			if (uv[index].x > .5) != fan:
+				return false
+			if fan:
+				if uv[index].y > .999:
+					roots[point] = true
+				if uv[index].y < .25 and colors[index].g > .45:
+					buds[point] = true
+			elif colors[index].r < .012 and colors[index].g < .02 and colors[index].b < .08:
+				var a := vertices[indices[i + (j + 1) % 3]]
+				var b := vertices[indices[i + (j + 2) % 3]]
+				if minf(a.y, b.y) - point.y < .025 or (b - point).cross(a - point).y <= 0.:
+					return false
+				mouths[point] = mouths.get(point, 0) + 1
+	return mouths.size() == 18 and mouths.values().min() == 6 and roots.size() == 8 and buds.size() >= 24
 
 
 func _orchard_blades(uv: Variant, indices: PackedInt32Array) -> bool:

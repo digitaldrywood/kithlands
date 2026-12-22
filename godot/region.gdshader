@@ -39,6 +39,7 @@ uniform sampler2D scatter : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D canopy_or_bed : hint_default_white, repeat_enable, filter_linear_mipmap;
 uniform bool canopy;
 uniform bool colony;
+uniform bool atoll;
 uniform bool cinder;
 uniform bool kelp;
 uniform bool thicket;
@@ -571,6 +572,18 @@ void fragment(){
 			NORMAL=projected_bump(n,(clay.rg-.5)*.43,VIEW_MATRIX,NORMAL);
 			ROUGHNESS=clamp(clay.a-.13*sheen,.37,.93);
 		}
+	} else if(atoll){
+		vec4 pores=texture(lithic,p*2.74);
+		float branch=UV.x*smoothstep(.06,.75,1.-UV.y);
+		float bud=branch*smoothstep(.27,.61,COLOR.g);
+		float rim=smoothstep(.42,.81,COLOR.g)*smoothstep(.28,.55,COLOR.b);
+		float tissue=max(branch,rim);
+		float translucence=.67+.32*pores.a;
+		EMISSION=translucence*(branch*COLOR.rgb*.29+vec3(.84,.27,.09)*bud+vec3(.035,.52,.63)*rim);
+		NORMAL=projected_bump(n,(pores.rg-.5)*mix(.62,.21,tissue),VIEW_MATRIX,NORMAL);
+		ALBEDO*=mix(.77,1.11,pores.b);
+		ROUGHNESS=mix(.81,.38,tissue);
+		SPECULAR=.32;
 	} else if(colony){
 		// Pale new growth on the tips. The grooves in the old limestone
 		// are much finer than the surrounding fractured reef.

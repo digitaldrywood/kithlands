@@ -445,7 +445,7 @@ func flush() -> void:
 			elif kind == "Caldera":
 				instance.material_override = materials.Caldera
 			elif kind == "Atoll":
-				instance.material_override = materials.Shelf
+				instance.material_override = materials.Atoll
 			elif kind == "Pollard":
 				instance.material_override = materials.Thicket
 			instance.lod_bias = 0.53

@@ -190,7 +190,7 @@ def reef_ledge(center, radius, direction, shell, pool):
         face("334551", bottom[i], bottom[i - 1], center - up * 0.14)
 
 
-def sea_fan(root, bearing):
+def sea_fan(root, bearing, growth):
     span = radial(bearing)
     normal = span.cross(up)
 
@@ -203,12 +203,15 @@ def sea_fan(root, bearing):
             axes = (front, -across, -front, across)
             if fine:
                 axes = (front, -0.5 * front - 0.866 * across, -0.5 * front + 0.866 * across)
-            rings.append([point + axis * widths[j] for axis in axes])
+            ring = [point + axis * widths[j] for axis in axes]
+            for vertex in ring:
+                growth[tuple(vertex)] = (1.0, max(0.0, min(1.0, (point.y - root.y) / 1.46)))
+            rings.append(ring)
         for j, (a, b) in enumerate(zip(rings, rings[1:])):
             gradient = (colors[j], colors[j], colors[j + 1], colors[j + 1])
             for k in range(len(a)):
                 face(gradient, a[k - 1], a[k], b[k], b[k - 1])
-        if not fine:
+        if not fine or len(path) == 3:
             face(colors[-1], *rings[-1])
 
     crown = root + up * 0.23 + normal * 0.055
@@ -230,13 +233,13 @@ def sea_fan(root, bearing):
             tip = crown + reach + up * length + normal * (curl * 2 + 0.035)
             branch(
                 [crown, elbow, wrist, wrist.lerp(tip, 0.63) + out * curl, tip],
-                [0.053, 0.039, 0.026, 0.017, 0.008],
+                [0.053, 0.041, 0.033, 0.021, 0.027],
                 ["bc5966", bark_color, tip_color, "ef9b8a", "fad4ab"],
             )
             for joint, direction, height in [(elbow, 1, 0.43), (wrist, -1, 0.25)]:
                 split = joint + out * (direction * 0.099) + reach * 0.125 - normal * 0.041
                 end = split + up * (height * 0.52 + length * 0.35) + out * (0.04 + curl)
-                branch([joint, split, end], [0.025, 0.018, 0.004], [tip_color, "ef957b", "fbc19b"], True)
+                branch([joint, split, end], [0.026, 0.015, 0.022], [tip_color, "ef957b", "fbc19b"], True)
             if previous:
                 inner, outer = previous
                 for a, b in (
@@ -248,8 +251,28 @@ def sea_fan(root, bearing):
             previous = elbow.lerp(wrist, 0.1), wrist
 
 
+def cup_polyp(root, tip, pigment, phase):
+    axis = (tip - root).normalized()
+    side = axis.orthogonal().normalized()
+    across = axis.cross(side)
+    base, lip, throat = [], [], []
+    for i in range(6):
+        angle = tau * i / 6 + phase
+        edge = side * cos(angle) + across * sin(angle)
+        fold = 1 if i % 2 else -1
+        base.append(root + edge * 0.062)
+        lip.append(tip + edge * (0.118 + fold * 0.014) + axis * (fold * 0.038))
+        throat.append(tip + edge * 0.063 - axis * (0.035 - fold * 0.009))
+    face(pigment, *reversed(base))
+    for i in range(6):
+        face((pigment, pigment, "7897cc", "7897cc"), base[i - 1], base[i], lip[i], lip[i - 1])
+        face((pearl, pearl, "39b4bd", "39b4bd"), lip[i - 1], lip[i], throat[i], throat[i - 1])
+        face(("275f86", "275f86", "131a45"), throat[i - 1], throat[i], tip - axis * 0.12)
+
+
 def shelf():
     # Layered limestone mesas with bowl coral and long soft polyps.
+    growth = {}
     for i in range(5):
         q = radial(i * 2.4) * u(0.13, 0.892) - up * 0.662
         h = u(0.719, 2.347)
@@ -265,14 +288,16 @@ def shelf():
                 pick(["417a78", "376369"]),
             )
         if i % 2:
-            sea_fan(q + up * h, (i - 2) * 0.51)
+            sea_fan(q + up * h, (i - 2) * 0.51, growth)
         else:
             for k in range(6):
                 p = q + up * h + radial(k * 2.39) * 0.165
                 t = p + up * u(0.22, 0.6) + radial(k * 2.39) * 0.12
-                shaft(p, t, 0.067, pick(["50629e", "785d9d"]), 6, 0.114)
-                shaft(t, t + up * 0.02, 0.094, pearl, 6)
-    bake("Atoll")
+                cup_polyp(p, t, pick(["50629e", "785d9d"]), k * 2.39)
+    def fan_uv(_tint, points):
+        return [growth.get(tuple(point), (0.0, 0.0)) for point in points]
+
+    bake("Atoll", face_uv=fan_uv)
 
 
 def furnace():
