@@ -498,9 +498,13 @@ func _draw_catalog() -> void:
 
 func _set_skill_stage(stage: SkillStage) -> void:
 	skill_stage = stage
-	for i in skill_tabs.size():
-		skill_tabs[i].accessibility_name = ("Selected, " if i == stage else "") + skill_labels[i]
+	_layout_classes()
 	panel.queue_redraw()
+
+
+func _update_skill_labels() -> void:
+	for i in skill_tabs.size():
+		skill_tabs[i].accessibility_name = ("Selected, " if i == skill_stage else "") + skill_labels[i]
 
 
 func _compare_page(page: Comparison) -> void:
@@ -1091,6 +1095,11 @@ func _specialize(i: int) -> void:
 			classes[j].accessibility_name += ". %s, %d mana, %.1f seconds cooldown. %s" % [
 				option.signature, option.lesson.signature_cost, option.lesson.signature_cooldown, option.lesson.signature_description
 			]
+		if option.lesson.has("skill_range"):
+			classes[j].accessibility_name += ". %s. %s. %s. %s." % [
+				option.lesson.name, _skill_timing(option.lesson, false),
+				option.signature, _skill_timing(option.lesson, true)
+			]
 		comparisons[j].accessibility_name = classes[j].accessibility_name
 		if j != path and option.lesson.has("reach"):
 			comparisons[j].accessibility_name += ". Compared with %s, %s" % [h.classes[path].title, _class_delta(option, h.classes[path])]
@@ -1273,19 +1282,30 @@ func _layout_classes() -> void:
 			"Lv %d  Upgrade" % first.rank_level,
 			"Lv %d  ·  %d heroes" % [first.level, first.party]
 		]
-		_set_skill_stage(skill_stage)
+		_update_skill_labels()
 	for i in skill_tabs.size():
 		var tab := skill_tabs[i]
 		tab.visible = skills
 		tab.position = card.position + Vector2(9 + 129 * i, 50)
 		tab.size = Vector2(182 if i == SkillStage.PARTY else 124, 44)
 	var top := 99. if skills else 70.
-	var stride := (452. - top) / count
+	var extra := PackedFloat32Array()
+	extra.resize(count)
+	var available := 452. - top
+	if skills:
+		for i in count:
+			var detail := _stage_description(roster[index].classes[i].lesson)
+			if _skill_wraps(detail, count):
+				extra[i] = 15.
+				available -= extra[i]
+	var stride := available / count
 	for i in comparisons.size():
 		var row := comparisons[i]
 		row.visible = comparing and not outfits and comparison != Comparison.RACES and i < count
-		row.position = card.position + Vector2(9, top + stride * i)
-		row.size = Vector2(card.size.x - 18, stride - 5)
+		if i < count:
+			row.position = card.position + Vector2(9, top)
+			row.size = Vector2(card.size.x - 18, stride + extra[i] - 5)
+			top += stride + extra[i]
 	var gap := 12. if count <= 3 else 6.
 	var height := minf(83., (273. - gap * (count - 1)) / count)
 	var width := (800. - 10. * (count - 1)) / count
@@ -1686,6 +1706,26 @@ func _draw_outfits(h: Dictionary) -> void:
 		_text(label, box.position.x, box.position.y + 28, box.size.x, _fit_size(bold, label, 200, 17), GOLD, true)
 
 
+func _stage_description(lesson: Dictionary) -> String:
+	match skill_stage:
+		SkillStage.UPGRADE:
+			return lesson.rank_description
+		SkillStage.PARTY:
+			return lesson.signature_description
+	return lesson.description
+
+
+func _skill_wraps(detail: String, count: int) -> bool:
+	return regular.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 14 if count > 4 else 16).x > 416
+
+
+func _skill_timing(lesson: Dictionary, signature: bool) -> String:
+	var duration := float(lesson.get("signature_duration" if signature else "duration", 0.))
+	var timing := "Instant" if duration == 0. else "%s s cast" % str(duration).trim_suffix(".0")
+	var reach := float(lesson.get("skill_range", 0.))
+	return "%s m   ·   %s" % [str(reach).trim_suffix(".0"), timing] if reach > 0. else timing
+
+
 func _draw_skill_comparison(h: Dictionary) -> void:
 	for i in skill_tabs.size():
 		var tab := _plate(skill_tabs[i], skill_stage == i)
@@ -1695,26 +1735,27 @@ func _draw_skill_comparison(h: Dictionary) -> void:
 		var first: Dictionary = option.lesson
 		var row := _plate(comparisons[i], i == path)
 		var title: String = first.name
-		var detail: String = first.description
+		var detail := _stage_description(first)
 		var cost := int(first.cost)
 		var cooldown := float(first.cooldown)
 		if skill_stage == SkillStage.UPGRADE:
 			title = first.rank_name
-			detail = first.rank_description
 		elif skill_stage == SkillStage.PARTY:
 			title = option.signature
-			detail = first.signature_description
 			cost = int(first.signature_cost)
 			cooldown = float(first.signature_cooldown)
 		var x := row.position.x + 12.
-		var size := 15 if row.size.y < 75 else 16
-		var wraps := regular.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 416
-		var y := row.get_center().y - (14. if wraps else 8.)
+		var compact: bool = h.classes.size() > 4
+		var size := 14 if compact else 16
+		var wraps := _skill_wraps(detail, h.classes.size())
+		var step := 15 if compact else 18
+		var y := row.get_center().y + 4. - step - (regular.get_height(size) * .5 if wraps else 0.)
 		var price := "%d MP · %s s cooldown" % [cost, str(cooldown).trim_suffix(".0")]
-		_text(option.title, x, y, 144, _fit_size(bold, option.title, 144, 17), GOLD if i == path else MILK, true, HORIZONTAL_ALIGNMENT_LEFT)
-		_text(title, x + 146, y, 128, _fit_size(bold, title, 128, 17), Color(ROLE[option.role]), true)
-		_text(price, x + 268, y, 148, _fit_size(regular, price, 148, 16), DIM, false, HORIZONTAL_ALIGNMENT_RIGHT)
-		panel.draw_multiline_string(regular, Vector2(x, y + (19 if wraps else 25)), detail, HORIZONTAL_ALIGNMENT_LEFT, 416, size, 2, MILK)
+		_text(option.title, x, y, 204, size + 1, GOLD if i == path else MILK, true, HORIZONTAL_ALIGNMENT_LEFT)
+		_text(title, x + 208, y, 208, size + 1, Color(ROLE[option.role]), true, HORIZONTAL_ALIGNMENT_RIGHT)
+		_text(_skill_timing(first, skill_stage == SkillStage.PARTY), x, y + step, 202, size, DIM, false, HORIZONTAL_ALIGNMENT_LEFT)
+		_text(price, x + 206, y + step, 210, size, DIM, false, HORIZONTAL_ALIGNMENT_RIGHT)
+		panel.draw_multiline_string(regular, Vector2(x, y + step * 2), detail, HORIZONTAL_ALIGNMENT_LEFT, 416, size, 2, MILK)
 
 
 func _weapon(c: Dictionary) -> String:
@@ -1855,7 +1896,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		var role := "%s  ·  %s" % [option.role, option.starter_armor]
 		var accent := Color(ROLE[option.role])
 		if not portrait and option.lesson.has("reach"):
-			role += "  ·  " + _reach(option.lesson)
+			role += "  ·  Basic %s m" % str(option.lesson.reach).trim_suffix(".0")
 		if portrait and h.classes.size() > 3:
 			var mid := box.get_center().x
 			panel.draw_texture_rect(glyph, Rect2(mid - 14, p.y + 6, 28, 28), false)

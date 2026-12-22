@@ -246,12 +246,15 @@ func TestAllClassLessons(t *testing.T) {
 				if s.Name != c.Lesson.Name || s.Description != c.Lesson.Description || s.UpgradeName != c.Signature || s.UpgradeParty != c.Lesson.Party || s.UpgradeLevel != c.Lesson.Level || s.AOE || s.Cooldown <= 0 || s.Cost <= 0 {
 					t.Fatalf("%s %s: lesson %#v does not match %#v", hero.ID, c.ID, c.Lesson, s)
 				}
+				if s.Range != c.Lesson.SkillRange || s.Duration != c.Lesson.Duration || g.attackReach(s.Owner) != c.Lesson.Reach {
+					t.Fatalf("%s %s: spell range %.2f cast %.2f attack reach %.2f disagree with preview %+v", hero.ID, c.ID, s.Range, s.Duration, g.attackReach(s.Owner), c.Lesson)
+				}
 				if c.Lesson.SignatureDescription != s.UpgradeDescription || s.UpgradeDescription == "" {
 					t.Fatalf("%s %s: wrong signature effect %q, want %q", hero.ID, c.ID, c.Lesson.SignatureDescription, s.UpgradeDescription)
 				}
 				for _, group := range g.rules.Skills {
-					if group.ID == s.ID && (c.Lesson.SignatureCost != group.Cost || c.Lesson.SignatureCooldown != group.Cooldown) {
-						t.Fatalf("%s %s: wrong party skill cost or cooldown", hero.ID, c.ID)
+					if group.ID == s.ID && (c.Lesson.SignatureCost != group.Cost || c.Lesson.SignatureCooldown != group.Cooldown || c.Lesson.SignatureDuration != group.Duration) {
+						t.Fatalf("%s %s: wrong party skill cost, cooldown or cast time", hero.ID, c.ID)
 					}
 				}
 				next := fmt.Sprintf("Lv %d · %s — %s", c.Lesson.RankLevel, c.Lesson.RankName, c.Lesson.RankDescription)

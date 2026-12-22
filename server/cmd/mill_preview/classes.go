@@ -10,6 +10,9 @@ import (
 )
 
 type firstLesson struct {
+	SkillRange           float64 `json:"skill_range"`
+	Duration             float64 `json:"duration"`
+	SignatureDuration    float64 `json:"signature_duration"`
 	SignatureDescription string  `json:"signature_description"`
 	SignatureCost        int     `json:"signature_cost"`
 	SignatureCooldown    float64 `json:"signature_cooldown"`
@@ -382,13 +385,20 @@ func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classC
 				member := g.memberWithArmor(state{Size: 1}, 0, f.rules.StarterDefense[c.StarterArmor])
 				power, armor, _ := f.startingBonuses(c.Trait, passive)
 				rank := f.rules.Apprentice[c.ID]
+				melee := f.rules.Mastery.Trees.Classes[c.Trait].Melee
+				reach := basicReach(s.Owner, melee, false)
+				skillRange := s.Range
+				if s.ID == "spark" && melee {
+					skillRange = reach
+				}
 				out[i].Lesson = &firstLesson{
 					SignatureDescription: f.signatureDescription(c.ID, c.Trait, c.Description, s.Description),
 					SignatureCost:        s.Cost, SignatureCooldown: s.Cooldown,
 					Weapon: f.regalia(fieldHero{ClassID: c.ID, StarterProp: c.StarterProp}).Main,
 					MaxHP:  member.MaxHP, Power: member.WeaponPower + power, Armor: member.ArmorAbsorb + armor,
-					Reach: basicReach(s.Owner, f.rules.Mastery.Trees.Classes[c.Trait].Melee, false),
-					Name:  basic.Name, Description: basic.Description, Level: f.rules.SignatureLevel, Party: enemyID,
+					Reach: reach, SkillRange: skillRange,
+					Duration: basic.Duration, SignatureDuration: s.Duration,
+					Name: basic.Name, Description: basic.Description, Level: f.rules.SignatureLevel, Party: enemyID,
 					Cost: basic.Cost, Cooldown: basic.Cooldown,
 					RankName: rank.Name, RankDescription: rank.Description, RankLevel: f.rules.ApprenticeLevel,
 				}

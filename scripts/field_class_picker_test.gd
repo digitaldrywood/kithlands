@@ -135,6 +135,10 @@ func _run() -> void:
 	create_timer(10.).timeout.connect(func(): quit(1))
 	var gallery := Founding.new()
 	root.add_child(gallery)
+	var shot := {"skill_range": 9., "duration": 0., "signature_duration": 1.1}
+	assert(gallery._skill_timing(shot, false) == "9 m   ·   Instant")
+	assert(gallery._skill_timing(shot, true) == "9 m   ·   1.1 s cast")
+	assert(gallery._skill_timing({"skill_range": 0., "signature_duration": 1.2}, true) == "1.2 s cast")
 	_check_preview(gallery)
 	_check_back(gallery)
 	var combat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_combat.json"))
