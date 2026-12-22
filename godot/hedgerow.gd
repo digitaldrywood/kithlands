@@ -4,6 +4,7 @@ extends Node3D
 const KIT := preload("res://assets/hedgerow.glb")
 const SHADOW := preload("res://contact.gdshader")
 const FOX_STRIDE := .81
+const NEWT_STRIDE := .25
 const SIDES := ["L", "R"]
 var elevation: Callable
 var trails: Array[Dictionary] = []
@@ -112,7 +113,11 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		if animal.species != "Crab":
 			yaw = atan2(animal.span, 1.13 * cos(old * PI)) + (PI if animal.goal < 0. else 0.)
 		var facing: float = animal.get("yaw", yaw)
-		var next := rotate_toward(facing, yaw, dt * (14. if animal.alert > 0. else 8.))
+		var turn_rate := 14. if animal.alert > 0. else 8.
+		if animal.species == "Newt":
+			turn_rate = 3.8 if animal.alert > 0. else 2.8
+			speed *= .78
+		var next := rotate_toward(facing, yaw, dt * turn_rate)
 		var pivot := absf(angle_difference(facing, next))
 		if animal.species != "Crab":
 			speed *= maxf(0., cos(yaw - next))
@@ -128,7 +133,7 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		if elevation.is_valid():
 			root.position.y += elevation.call(root.position)
 		# A complete step covers a fixed path distance, even at a sprint.
-		var stride_length: float = {"Crab": .41, "Fox": FOX_STRIDE, "Newt": .39}[
+		var stride_length: float = {"Crab": .41, "Fox": FOX_STRIDE, "Newt": NEWT_STRIDE}[
 			animal.species
 		]
 		var path := Vector3((u - old) * animal.span, 0., .36 * (sin(u * PI) - sin(old * PI)))
@@ -137,6 +142,8 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		var stride := path.length()
 		if animal.species == "Fox":
 			stride = maxf(stride, pivot * .22)
+		elif animal.species == "Newt":
+			stride += pivot * .29
 		animal.gait = fposmod(animal.gait + stride * TAU / stride_length, TAU)
 		_pose(animal, t, stride > .00001, dt)
 		if animal.body.has_node("FieldMark"):
@@ -262,20 +269,66 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 					leg.rotation.y = .24 * recovery * (1. if i else -1.)
 				body.get_node("Pinch" + side).rotation.x = -.33 - .26 * sin(t * 2.4 + sign_x)
 		"Newt":
-			body.rotation.y = .14 * stride
+			body.rotation.y = .075 * stride
 			body.get_node("NewtHead").rotation.y = -.26 * stride + .16 * twitch
 			body.get_node("NewtTail").rotation.y = -.36 * stride + .28 * sin(t * 3.1)
 			for side in SIDES:
-				var turn := stride * .47
-				var parity := -1. if side == "L" else 1.
-				body.get_node("NewtFore" + side).rotation.z = (
-					parity * .24 * maxf(0., parity * recovery)
-				)
-				body.get_node("NewtRear" + side).rotation.z = (
-					parity * .24 * maxf(0., -parity * recovery)
-				)
-				body.get_node("NewtFore" + side).rotation.y = turn
-				body.get_node("NewtRear" + side).rotation.y = -turn
+				var phase := fposmod(a.gait / TAU + (.5 if side == "L" else 0.), 1.)
+				_newt_step(a, "Fore" + side, phase, moving, dt)
+				_newt_step(a, "Rear" + side, fposmod(phase + .5, 1.), moving, dt)
+
+
+func _newt_step(a: Dictionary, joint: String, phase: float, moving: bool, dt: float) -> void:
+	var upper: Node3D = a.body.get_node("Newt" + joint)
+	var shin: Node3D = upper.get_node("NewtShin" + joint)
+	var pad: Node3D = shin.get_node("NewtPad" + joint)
+	var base: Transform3D = a.root.transform
+	var rest := upper.position + shin.position + pad.position
+	rest.y = .024
+	rest.z -= .022
+	rest.x *= .95
+	var center := base * rest
+	var state: Dictionary = a.get(joint, {})
+	if state.is_empty():
+		state = {"anchor": center, "last": center, "beat": a.gait, "lift": 0., "sole": base.basis}
+		a[joint] = state
+	var advance := fposmod(a.gait - float(state.beat), TAU) * NEWT_STRIDE / TAU
+	var delta: Vector3 = center - state.last
+	state.last = center
+	state.beat = a.gait
+	var target: Vector3 = state.anchor
+	var sole: Basis = state.sole
+	if phase > .5 and moving:
+		var swing := 2. * phase - 1.
+		var ahead := delta.limit_length(advance) * ((1.25 - phase) * NEWT_STRIDE / maxf(.0001, advance))
+		target = target.lerp(center + ahead, smoothstep(0., 1., swing))
+		state.lift = .044 * sin(PI * swing) ** 2
+		sole = sole.slerp(base.basis, smoothstep(0., 1., swing))
+		state.landing = target
+		state.heading = sole
+	elif state.has("landing"):
+		state.anchor = state.landing
+		state.sole = state.heading
+		sole = state.sole
+		state.erase("landing")
+		target = state.anchor
+	if not moving:
+		state.lift = move_toward(state.lift, 0., dt * .48)
+	elif phase <= .5:
+		state.lift = 0.
+	target.y += state.lift
+	var offset: Vector3 = a.body.transform.affine_inverse() * (base.affine_inverse() * target) - upper.position
+	var first := shin.position.length()
+	var second := pad.position.length()
+	var reach := clampf(offset.length(), .01, first + second - .0001)
+	var along := (first * first - second * second + reach * reach) / (2. * reach)
+	var axis := offset.normalized()
+	var bend := shin.position.slide(axis).normalized()
+	var elbow := axis * along + bend * sqrt(maxf(0., first * first - along * along))
+	upper.basis = Basis(Quaternion(shin.position.normalized(), elbow.normalized()))
+	var lower := upper.basis.inverse() * (axis * reach - elbow)
+	shin.basis = Basis(Quaternion(pad.position.normalized(), lower.normalized()))
+	pad.basis = (base.basis * a.body.basis * upper.basis * shin.basis).inverse() * sole
 
 
 # The opposite fore and hind paw support the body together. Stance travel

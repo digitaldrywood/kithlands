@@ -498,14 +498,26 @@ def newt():
                 7,
             )
         for name, z in [("Fore", 0.191), ("Rear", -0.192)]:
-            foot = Piece("Newt" + name + k, (s * 0.086, 0.122, z), body)
+            joint = name + k
+            elbow = V((s * 0.204, 0.09, z - 0.052))
             ankle = V((s * 0.218, 0.024, z + 0.055))
+            upper = Piece("Newt" + joint, (s * 0.086, 0.122, z), body)
+            lower = Piece("NewtShin" + joint, elbow, upper)
+            foot = Piece("NewtPad" + joint, ankle, lower)
             limb(
-                foot,
+                upper,
                 [
                     ((s * 0.086, 0.133, z), 0.046),
                     ((s * 0.17, 0.112, z - 0.046), 0.044),
-                    ((s * 0.204, 0.09, z - 0.052), 0.038),
+                    (elbow, 0.038),
+                ],
+                teal,
+            )
+            lower.oval(teal, elbow, 0.039, 0.038, 0.038, 9)
+            limb(
+                lower,
+                [
+                    (elbow, 0.038),
                     ((s * 0.215, 0.06, z - 0.012), 0.034),
                     (ankle, 0.022),
                 ],

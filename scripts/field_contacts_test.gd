@@ -74,8 +74,52 @@ func _check_hare(hz: int, startled: bool, resting := false) -> void:
 	den.free()
 
 
+func _check_newt(hz: int, turning: bool, grade := 0.) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("rook", Vector2.ZERO, "Newt")
+	if grade != 0.:
+		den.elevation = func(p: Vector3) -> float: return grade * p.z
+	var a: Dictionary = den.trails.back()
+	var planted := {}
+	var drift := 0.
+	var height := 0.
+	var sink := 0.
+	var dt := 1. / hz
+	for tick in range(hz * 3):
+		var t := minf(2., tick * dt)
+		var distance := t * (3.8 * .29 if turning else 1.025)
+		a.root.rotation.y = 3.8 * t if turning else 0.
+		a.root.position = Vector3.ZERO if turning else Vector3(0., grade * distance, distance)
+		a.gait = fposmod(distance * TAU / TRAIL.NEWT_STRIDE, TAU)
+		den._pose(a, t, tick < 2 * hz, dt)
+		for key in ["ForeL", "RearR", "ForeR", "RearL"]:
+			var foot: Node3D = a.body.find_child("NewtPad" + key, true, false)
+			var toe := foot.to_global(Vector3(0., -.022, .075))
+			var clearance := toe.y - grade * toe.z
+			height = maxf(height, clearance)
+			sink = minf(sink, clearance)
+			var beat := fposmod(a.gait / TAU + (.5 if key in ["ForeL", "RearR"] else 0.), 1.)
+			if beat > .5 or tick < hz / 4:
+				planted.erase(key)
+			elif planted.has(key):
+				drift = maxf(drift, toe.distance_to(planted[key]))
+			else:
+				planted[key] = toe
+			if tick == hz * 3 - 1 and clearance > .004:
+				failed = true
+	print("Newt ", hz, " Hz, grade ", grade, ", pivot ", turning, ", drift ", drift, ", lift ", height, ", sink ", sink)
+	if drift > .004 or height < .035 or sink < -.002:
+		failed = true
+	den.free()
+
+
 func _run() -> void:
 	for hz in [30, 60, 120]:
+		_check_newt(hz, false)
+		_check_newt(hz, true)
+		_check_newt(hz, false, .18)
+		_check_newt(hz, false, -.18)
 		_check_hare(hz, false, true)
 		_check_hare(hz, false)
 		_check_hare(hz, true)
