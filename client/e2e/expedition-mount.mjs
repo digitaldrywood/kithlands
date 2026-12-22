@@ -492,6 +492,44 @@ async function exerciseMount() {
   await page.mouse.move(820, 350);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
   await page.waitForTimeout(650);
+  if (process.argv.includes("--reverse-strafe")) {
+    await page.keyboard.press("h");
+    await page.keyboard.press("z");
+    await page.waitForTimeout(400);
+    const origin = await frame((f) => f.mount.riding);
+    const from = origin.party[origin.leader];
+    await page.keyboard.down("q");
+    await page.waitForTimeout(550);
+    const left = await frame((f) => f.mount.riding);
+    const turn = left.party[left.leader];
+    await page.keyboard.up("q");
+    await page.keyboard.down("e");
+    const start = performance.now();
+    const times = [];
+    try {
+      while (performance.now() - start < 680) {
+        times.push(Math.round(performance.now() - start));
+        await page.screenshot({
+          path: join(dir, "reverse-" + times.length + ".jpg"),
+          clip: { x: 350, y: 70, width: 580, height: 580 },
+          quality: 95,
+        });
+      }
+    } finally {
+      await page.keyboard.up("e");
+    }
+    const right = await frame((f) => f.mount.riding);
+    const to = right.party[right.leader];
+    assert(
+      (turn.x - from.x) * (to.x - turn.x) +
+        (turn.z - from.z) * (to.z - turn.z) <
+        -1,
+    );
+    assert(times.length >= 5);
+    console.log("Reversal", model, times.join(" "));
+    await page.keyboard.press("z");
+    await page.keyboard.press("h");
+  }
   const standingJump =
     process.argv.includes("--standing-jump") ||
     process.argv.includes("--motion-strip");

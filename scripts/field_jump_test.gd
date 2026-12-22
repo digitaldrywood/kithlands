@@ -327,6 +327,14 @@ func _run() -> void:
 			print("Turning jumps checked for ", data.stories.size(), " origins")
 			quit(int(failed))
 			return
+	if "--reverse" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for entry in economy.mounts.values():
+			for rate in [30, 60, 120]:
+				for speed in [1.7, 6.67]:
+					_reverse_stride(entry.model, rate, speed)
+		if "--reverse" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--canter-lead" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for entry in economy.mounts.values():
 			for rate in [30, 60, 120]:
@@ -1425,6 +1433,49 @@ func _canter_lead(model: String, rate: int) -> void:
 	var label := "%s %d Hz canter leads %s peak %.2f m/s clearance %.3f m slide %.4f m/s" % [model, rate, turns, peak, clearance, drift]
 	print(label)
 	check(peak < 21. and clearance > .14 and drift < .08, label)
+	mount.free()
+
+
+func _reverse_stride(model: String, rate: int, speed: float) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	check(mount.setup(model), model)
+	mount.advance(0., Vector3.ZERO)
+	var soles := {}
+	var planted := {}
+	var measured := {}
+	for leg in mount._legs:
+		soles[leg] = leg.contact - leg.rest
+	var dt := 1. / rate
+	var drift := 0.
+	var peak := 0.
+	var previous := {}
+	var clearance := INF
+	for side in 12:
+		var direction := Vector3.RIGHT if side % 2 else Vector3.LEFT
+		var travel := direction * speed * dt
+		for tick in roundi(rate * (.57 + .013 * side)):
+			mount.position += travel
+			mount.advance(dt, travel)
+			for leg in mount._legs:
+				var foot: Vector3 = leg.foot.to_global(soles[leg])
+				if previous.has(leg):
+					peak = maxf(peak, foot.distance_to(previous[leg]) / dt)
+				previous[leg] = foot
+				if leg.contact.y > .00001:
+					planted.erase(leg)
+				elif planted.has(leg):
+					drift = maxf(drift, foot.distance_to(planted[leg]))
+					if side and tick < rate * .25:
+						measured[leg] = true
+				else:
+					planted[leg] = foot
+			for i in 2:
+				var left: Vector3 = previous[mount._legs[i]]
+				clearance = minf(clearance, left.distance_to(previous[mount._legs[i + 2]]))
+	var label := "%s %d Hz reversal %.2f drift %.5f m peak %.2f m/s clearance %.3f contacts %d" % [model, rate, speed, drift, peak, clearance, measured.size()]
+	print(label)
+	check(drift < .002 and measured.size() == 4 and peak < 21. and clearance > .14, label)
 	mount.free()
 
 
