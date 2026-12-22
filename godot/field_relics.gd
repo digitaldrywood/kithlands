@@ -58,6 +58,7 @@ var _lag := Vector3.ZERO
 var _previous := Basis.IDENTITY
 var _settled := false
 var _prop := ""
+var _origin := ""
 var _staff_roll := 0.
 
 
@@ -90,6 +91,7 @@ static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
 
 
 func setup(body: Node3D) -> void:
+	_origin = body.get_parent().scene_file_path.get_file().get_basename()
 	_staff_roll = .14 if body.has_node("Tail") else .55
 	if library.is_empty():
 		var source := KIT.instantiate()
@@ -133,6 +135,9 @@ func fit(equipped: Dictionary, role: String) -> void:
 	var model := prop
 	if not equipped.has("main_hand"):
 		match equipped.get("career", ""):
+			"Frostblade":
+				if prop == "Icebrand":
+					model = {"kest": "RookTalon", "fenn": "ReefGlass", "vara": "RimeQuill"}.get(_origin, prop)
 			"Oathkeeper":
 				if prop == "Stonecut":
 					model = "Dawnsteel"

@@ -39,7 +39,7 @@ func _elbows(actor, card: Dictionary) -> void:
 
 func _outlines(actor, card: Dictionary) -> void:
 	var costume = actor.attire._costume
-	if card.starter_armor != "Cloth" and card.hero_id != "kest" and card.title != "Oathkeeper":
+	if card.starter_armor != "Cloth" and card.hero_id != "kest" and card.title not in ["Oathkeeper", "Frostblade"]:
 		return
 	var name := "%s/%s" % [card.hero_id, card.title]
 	var shape: Mesh = costume.pieces.Coat.mesh
@@ -174,12 +174,12 @@ func _run() -> void:
 			kits += 1
 		actor.free()
 	var shapes: Dictionary = preload("res://field_costume.gd").shapes
-	for label in ["Glade", "Ashfall", "Highland", "Foundry", "Falconer", "Icewing", "Reedwing"]:
+	for label in ["Glade", "Ashfall", "Highland", "Foundry", "Falconer", "Icewing", "Reedwing", "Winterhide"]:
 		_check_stitches(label, shapes[label])
 	for kind in ["cloth", "leather", "steel", "ringmail", "skin", "Obsidian"]:
 		if not counts.has(kind):
 			failed = true
 			push_error("No finished surfaces tested for " + kind)
-	print("Distinct robe, Skyrill and Oathkeeper meshes: ", hems.size())
+	print("Distinct robe, Skyrill, Frostblade and Oathkeeper meshes: ", hems.size())
 	print("Inspected %d starter outfits: %s" % [kits, counts])
 	quit(1 if failed else 0)

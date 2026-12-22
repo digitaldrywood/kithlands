@@ -112,6 +112,8 @@ class Garment(Part):
         super().face(c, *points)
         if c == mail:
             self.groups[-1] = "ringmail"
+        elif self.name == "Winterhide" and c in regional_cuts.DYES["Winterhide"][2:]:
+            self.groups[-1] = "leather"
 
     def knit(self, rows, repeats, n=40, drape=None):
         self.loft(mail, rows, n, drape)

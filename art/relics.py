@@ -173,6 +173,68 @@ def dawnsteel():
         o.jewel(0, -0.187, 0.022 * side, 0.027, "ce753a")
 
 
+def frostblades():
+    for name, tone, guard, profile in [
+        ("RimeQuill", "a6d8ff", silver, [
+            (0.17, 0, 0.045), (0.26, 0, 0.072), (0.38, 0, 0.043),
+            (0.75, 0, 0.068), (0.80, 0, 0.048), (1.02, 0, 0.002),
+        ]),
+        ("ReefGlass", "4ec6b8", brass, [
+            (0.17, 0, 0.052), (0.31, 0.029, 0.081), (0.48, 0.008, 0.048),
+            (0.69, -0.044, 0.065), (0.82, -0.041, 0.049), (0.96, 0.045, 0.002),
+        ]),
+        ("RookTalon", "75aed0", gold, [
+            (0.17, 0, 0.046), (0.29, -0.014, 0.067), (0.52, -0.016, 0.044),
+            (0.68, 0.009, 0.084), (0.8, 0.061, 0.064), (0.9, 0.203, 0.002),
+        ]),
+    ]:
+        o = Part(name, (0, 0, 0))
+        wound(o)
+        o.ball(guard, 0, -0.184, 0, 0.042, 0.049, 0.036)
+        for s in (-1, 1):
+            for z in (-1, 1):
+                prev = None
+                for y, x, w in profile:
+                    d = min(0.027, w * 0.52)
+                    row = [
+                        (x + s * w * a, y, z * d * b)
+                        for a, b in [(0, 1), (0.16, 0.8), (0.68, 0.63), (1, 0)]
+                    ]
+                    if prev:
+                        for j, color in enumerate([shade, tone, "d6f5ff"]):
+                            o.face(color, prev[j], prev[j + 1], row[j + 1], row[j])
+                    prev = row
+            o.thread(
+                guard,
+                [(0, 0.18, 0), (0.087 * s, 0.19, 0), (0.161 * s, 0.16, 0)],
+                [0.036, 0.03, 0.013],
+            )
+            if name == "ReefGlass":
+                for i in range(3):
+                    x = s * (0.066 + i * 0.034)
+                    o.thread(
+                        "31888b",
+                        [(x, 0.181, 0), (x * 1.17, 0.233, 0), (x * 1.46, 0.32 - i * 0.032, 0)],
+                        [0.023, 0.026, 0.003],
+                    )
+                    o.ball("ddebe5", x * 1.46, 0.32 - i * 0.032, 0, 0.014, 0.014, 0.014)
+            elif name == "RimeQuill":
+                for i in range(2):
+                    x = s * (0.079 + i * 0.053)
+                    o.thread(
+                        tone,
+                        [(x, 0.18, 0), (x, 0.245, 0), (x * 1.24, 0.39 - i * 0.09, 0)],
+                        [0.019, 0.031, 0.001], 5,
+                    )
+            else:
+                o.thread(
+                    guard,
+                    [(0.084 * s, 0.19, 0), (0.151 * s, 0.24, 0), (0.173 * s, 0.35, 0)],
+                    [0.031, 0.023, 0.002],
+                )
+            o.jewel(0, 0.19, 0.032 * s, 0.041, tone)
+
+
 def branches(crook):
     o = Part("Linden" if crook else "Starfall", (0, 0, 0))
     wound(o)
@@ -518,6 +580,7 @@ medallion("Smolder", "d85e35", 8)
 songbow()
 ward_pick()
 dawnsteel()
+frostblades()
 for part in parts:
     part.build()
 bpy.ops.export_scene.gltf(

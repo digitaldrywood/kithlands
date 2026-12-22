@@ -13,6 +13,7 @@ const BOLTS := {
 }
 const OATH_GUARDS := {"brin": "FoundryOath", "rook": "HearthOath", "sol": "CloisterOath"}
 const WATCH_GUARDS := {"brin": "QuarryWatch", "mira": "GladeWatch", "oren": "RootWatch"}
+const FROST_GUARDS := {"kest": "RimePinion", "fenn": "ReefIce", "vara": "LedgerIce"}
 const FAULD := 16
 static var shapes := {}
 static var caps := {}
@@ -65,6 +66,8 @@ func specialize(title: String, armor: String, replaced: bool) -> void:
 		style = OATH_GUARDS.get(origin, style)
 	elif title == "Mill Warden":
 		style = WATCH_GUARDS.get(origin, style)
+	elif title == "Frostblade":
+		style = FROST_GUARDS.get(origin, style)
 	var cap: Mesh = null if replaced or armor.is_empty() else caps.get(style)
 	for trim in trims:
 		trim.mesh = FINISH.mirrored(cap) if cap and trim == trims[0] else cap
@@ -93,6 +96,8 @@ static func coverage(equipped: Dictionary) -> int:
 func hemline(title: String, fabric: String, cuts: int) -> String:
 	if cuts & 4:
 		return ""
+	if fabric == "Leather" and origin == "vara" and title == "Frostblade":
+		return "Winterhide"
 	if fabric == "Plate" and title == "Oathkeeper":
 		return OATH_GUARDS.get(origin, "")
 	if fabric == "Plate" and origin == "kest" and title == "Ironbound":

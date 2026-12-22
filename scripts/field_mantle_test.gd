@@ -80,7 +80,15 @@ func _run() -> void:
 							push_error("Mirrored geometry mismatch " + c.title)
 							quit(1)
 							return
-			if c.title in ["Mill Warden", "Oathkeeper"]:
+			if c.title == "Frostblade":
+				var bounds := mesh.get_aabb()
+				var hanging := bounds.position.y < -.24
+				var raised := bounds.end.y > .23
+				if hanging != (h.id == "kest") or raised != (h.id == "vara") or (h.id == "fenn" and bounds.size.y > .34):
+					push_error("Wrong Frostblade shoulder profile " + h.id + " " + str(bounds))
+					quit(1)
+					return
+			if c.title in ["Mill Warden", "Oathkeeper", "Frostblade"]:
 				var outline := hash(mesh.get_faces())
 				if profiles.has(outline):
 					push_error("Duplicate guard shoulder " + h.id + " and " + profiles[outline])
@@ -91,4 +99,4 @@ func _run() -> void:
 			count += 1
 		model.free()
 	print("Career fittings and shoulder replacements ", count)
-	quit(0 if count == 38 and profiles.size() == 8 else 1)
+	quit(0 if count == 38 and profiles.size() == 11 else 1)

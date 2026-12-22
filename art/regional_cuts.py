@@ -18,6 +18,7 @@ DYES = {
     "Falconer": ("2d392e", "a78156", hide, russet),
     "Icewing": ("283946", "b7c0b8", "345068", "507381"),
     "Reedwing": ("283c32", "bba468", "40604a", "748351"),
+    "Winterhide": ("321c18", "b4c9c7", "304355", "586773"),
 }
 
 
@@ -64,7 +65,25 @@ def panel(o, name, center, sweep, length, flare, point, outer, reverse=False):
             depth = 0.163 + 0.042 * bias + 0.094 * down + roll
             if name == "Glade":
                 depth += 0.037 * t * t
+            elif name == "Winterhide":
+                lift = min(1, down / 0.19)
+                if reverse:
+                    w += 0.026 * lift
+                    depth += 0.028 * lift
+                else:
+                    w -= 0.027 * lift
+                    depth -= 0.009 * lift
             band.append((w * sin(a), 0.994 - down, depth * cos(a)))
+        if name == "Winterhide" and reverse:
+            if row == 0:
+                o.thread(
+                    "d4c6ae",
+                    band,
+                    [0.008, 0.012, 0.013, 0.016, 0.013, 0.012, 0.008],
+                    6,
+                )
+            elif row == 4:
+                o.ball(silver, *band[3], 0.011, 0.015, 0.011, n=6)
         if prior:
             for k in range(6):
                 color = contrast if reverse else cloth
@@ -250,3 +269,20 @@ def make(garment):
             0.28,
             j % 2,
         )
+
+    o = garment("Winterhide")
+    for side in (-1, 1):
+        for angle, length in ((0.96, 0.394), (1.68, 0.497), (2.40, 0.564)):
+            panel(o, "Winterhide", side * angle, 0.389, length, 0.174, 0.32, side * 0.24)
+        for angle, length in ((1.51, 0.331), (2.13, 0.386), (2.75, 0.354)):
+            panel(
+                o,
+                "Winterhide",
+                side * angle,
+                0.338,
+                length,
+                0.177,
+                0.58,
+                -side * 0.15,
+                True,
+            )

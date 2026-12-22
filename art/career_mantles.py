@@ -27,7 +27,10 @@ def cap(name, base, edge, size=1.0):
     """Cut the yoke to the armhole, then lay the binding along the same surface."""
     p = Part(name, (0, 0, 0))
     metal = name in ("DuskKnight", "MillWarden", "Ironbound", "Oathkeeper", "GladeWatch")
-    hidework = name in ("PineHunter", "FenDruid", "FieldAlchemist", "Frostblade", "RootWatch")
+    hidework = name in (
+        "PineHunter", "FenDruid", "FieldAlchemist", "Frostblade", "RootWatch",
+        "RimePinion", "ReefIce", "LedgerIce",
+    )
     rows = [
         (0.059, -0.083, 0.145, 0.157),
         (0.059, -0.069, 0.146, 0.158),
@@ -458,6 +461,79 @@ for height in (-0.052, 0.012):
          (0.127, height + 0.051, 0.167)],
         0.011, 4,
     )
+
+p = cap("RimePinion", "283d51", silver)
+for i in range(8):
+    a = 0.13 + i * 0.41
+    length = 0.116 + 0.126 * sin(a) + 0.026 * (i % 2)
+    plume(p, a, 0.073, -length, ("435776", "77959d")[i % 2], silver, 0.051)
+for i in range(5):
+    plume(p, 0.39 + i * 0.6, 0.112, -0.079 - 0.023 * (i % 2),
+          "c4dfe0" if i % 2 == 0 else "9cbccd", steel, 0.062)
+p.thread(
+    brass, [(0.006, 0.019, 0.16), (0.061, 0.036, 0.18),
+            (0.152, 0.031, 0.14), (0.206, 0.018, 0.031)],
+    0.009, 6,
+)
+roundel(p, 0.062, 0.002, 0.193, "368397")
+
+p = cap("ReefIce", "195565", silver)
+for tier in range(2):
+    y = -0.103 + tier * 0.064
+    radius = 0.191 - tier * 0.014
+    p.loft(
+        [silver, "6fb5ba" if tier else "277987", "3a879a", midnight],
+        [
+            (0.052, y + rise, 0., radius * w, radius * w)
+            for rise, w in [(0., 1.), (0.01, 1.01), (0.061, 0.94),
+                            (0.106, 0.77), (0.124, 0.44)]
+        ],
+        48,
+        lambda v, a, j: (
+            v[0] + 0.064 * max(0., -sin(a)),
+            v[1] + (0.019 * cos(8 * a) - 0.027 * sin(a)) * (1. - j / 4),
+            v[2],
+        ),
+    )
+for i in range(5):
+    a = 0.28 + i * 0.64
+    p.thread(
+        silver,
+        [(0.052 + r * sin(a), h, r * cos(a))
+         for h, r in [(0.008, 0.18), (0.073, 0.136), (0.115, 0.069),
+                      (0.121, 0.022)]],
+        [0.003, 0.009, 0.008, 0.003], 5,
+    )
+p.ball(brass, 0.053, -0.029, 0.174, 0.048, 0.048, 0.017, 12)
+p.ball("f6dda4", 0.053, -0.029, 0.19, 0.036, 0.036, 0.034, 12)
+
+p = cap("LedgerIce", midnight, silver)
+for i in range(3):
+    x = 0.099 + i * 0.038
+    z = 0.063 - i * 0.062
+    peak = 0.288 - i * 0.047
+    p.loft(
+        [steel, silver, "778bb6", "afcdea", "e1f9fb"],
+        [(x, -0.005, z, 0.032, 0.041),
+         (x + 0.012, 0.071, z, 0.037, 0.048),
+         (x + 0.016, 0.085, z, 0.037, 0.048),
+         (x + 0.029, peak - 0.066, z - 0.018, 0.028, 0.04),
+         (x + 0.036, peak - 0.04, z - 0.025, 0.024, 0.033),
+         (x + 0.049, peak, z - 0.053, 0.002, 0.003)],
+        5,
+    )
+for i in range(3):
+    x = 0.045 + i * 0.061
+    z = 0.166 - i * 0.017
+    y = -0.195 + i * 0.028
+    p.loft(
+        [silver, "464b75", silver],
+        [(x, y, z, 0.003, 0.003), (x, y + 0.035, z, 0.034, 0.014),
+         (x, 0.004, z - 0.009, 0.032, 0.012), (x, 0.031, z - 0.021, 0.015, 0.009)],
+        4,
+    )
+    p.thread(silver, [(x, y + 0.041, z + 0.014), (x, -0.026, z + 0.005)],
+             [0.002, 0.005], 4)
 
 for p in parts:
     # Keep the arm socket and the sleeve clearance fixed. Draw in the
