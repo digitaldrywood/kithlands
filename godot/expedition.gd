@@ -2608,7 +2608,8 @@ func _follow_party(dt: float) -> void:
 		line = other.position - leader.position
 		line.y = 0.
 		var distance := line.length()
-		var aspect := maxf(.5, get_viewport().get_visible_rect().size.aspect())
+		var screen_aspect := maxf(.4, get_viewport().get_visible_rect().size.aspect())
+		var aspect := maxf(.625, screen_aspect)
 		var portrait_fit := 1. - smoothstep(.7, 1., aspect)
 		share = smoothstep(1.5, 2.85, distance) if reduced else smoothstep(2.1, 3.65, distance)
 		share = lerpf(share, smoothstep(.85, 1.9, distance), portrait_fit)
@@ -2684,6 +2685,9 @@ func _follow_party(dt: float) -> void:
 			var shoulder_room := maxf(0., height * .36 - 1.)
 			span_needed = maxf(span_needed + shoulder_room / (4.35 * aspect), vertical_fit)
 			span_limit += .16 * tall
+		var horizontal_fit := aspect / screen_aspect
+		span_needed *= horizontal_fit
+		span_limit *= horizontal_fit
 	var required := minf(span_limit, span_needed)
 	if not hud.visible:
 		ranged_view = 0.

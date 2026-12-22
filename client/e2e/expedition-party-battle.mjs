@@ -135,7 +135,9 @@ const guardian =
 if (reckoning)
   assert(guardian?.release, "Choose a Reckoning boss with a ground release");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
-const tall = process.argv.includes("--tall");
+const phone = process.argv.includes("--phone");
+if (phone && !hybrids) throw Error("Use --phone with --hybrids");
+const tall = phone || process.argv.includes("--tall");
 if (
   tall &&
   !lane &&
@@ -320,11 +322,13 @@ try {
     assert.equal((await prefs.json()).motion, 1);
   }
   browser = await engine.launchPersistentContext(join(dir, "profile"), {
-    viewport: portrait
-      ? tall
-        ? { width: 740, height: 1120 }
-        : { width: 840, height: 1020 }
-      : { width: 1280, height: 720 },
+    viewport: phone
+      ? { width: 390, height: 844 }
+      : portrait
+        ? tall
+          ? { width: 740, height: 1120 }
+          : { width: 840, height: 1020 }
+        : { width: 1280, height: 720 },
     headless: !process.argv.includes("--headed"),
     hasTouch: portrait,
     ...(engine === chromium && process.platform === "darwin"
@@ -810,7 +814,9 @@ try {
   )
     await waitFor((f) => f.active === "boss" && f.leader === (rescue ? 2 : 0));
   const useSkill = async (key) => {
-    if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
+    if (phone) await page.touchscreen.tap(28 + 37 * (Number(key) - 1), 801);
+    else if (tall)
+      await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
     else await page.keyboard.press(key);
   };
   async function enterCourt() {
@@ -1440,7 +1446,8 @@ try {
       [2, "4"],
       [0, "2"],
     ]) {
-      if (tall) await page.touchscreen.tap(52, 47 + index * 74);
+      if (phone) await page.touchscreen.tap(46, 26 + index * 40);
+      else if (tall) await page.touchscreen.tap(52, 47 + index * 74);
       else if (portrait) await page.touchscreen.tap(43, 30 + index * 47);
       else await page.keyboard.press("F" + (index + 1));
       if (index !== 0 || key === "2") await waitFor((f) => f.leader === index);

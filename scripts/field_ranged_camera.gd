@@ -108,10 +108,13 @@ func _check_handoffs(game) -> void:
 
 
 func _run() -> void:
-	var narrow := OS.get_environment("PARTY_PORTRAIT") == "1"
+	var phone := OS.get_environment("PARTY_PHONE") == "1"
+	var narrow := phone or OS.get_environment("PARTY_PORTRAIT") == "1"
 	var headless := DisplayServer.get_name() == "headless"
 	if headless:
 		root.size = Vector2i(720, 1152) if narrow else Vector2i(768, 1024)
+		if phone:
+			root.size = Vector2i(390, 844)
 	elif out.is_empty():
 		quit(1)
 		return
@@ -128,6 +131,8 @@ func _run() -> void:
 		await process_frame
 	var reduced := OS.get_environment("REDUCED_HANDOFF") == "1"
 	game.shelf.settings.values.motion = int(reduced)
+	if phone:
+		game.tilt = -.4 if reduced else .63
 	print("Viewport ", root.get_visible_rect().size, " reduced ", reduced)
 	if narrow:
 		game.link.set_process(false)
