@@ -199,6 +199,7 @@ func _tour() -> void:
 	var conversation := OS.get_environment("FIELD_CONVERSATION") == "1"
 	var glass := OS.get_environment("FIELD_GLASS") == "1"
 	var doorways := OS.get_environment("FIELD_DOORWAYS") == "1"
+	var crowns := OS.get_environment("FIELD_CROWNS") == "1"
 	var sweep := OS.get_environment("FIELD_REEF_SWEEP") == "1"
 	var bounce := OS.get_environment("FIELD_LAVA_BOUNCE") == "1"
 	_coast_motion = OS.get_environment("FIELD_COAST_MOTION") == "1"
@@ -250,6 +251,7 @@ func _tour() -> void:
 		conversation = "conversation=1" in flags
 		glass = "glass=1" in flags
 		doorways = "doorways=1" in flags
+		crowns = "crowns=1" in flags
 		sweep = "reef_sweep=1" in flags
 		bounce = "lava_bounce=1" in flags
 		_coast_motion = "coast_motion=1" in flags
@@ -426,8 +428,8 @@ func _tour() -> void:
 				await _conversation_study(place)
 			var sky: Environment = game.climate.environment.sky
 			var arrival_fog := Vector2(sky.fog_depth_begin, sky.fog_depth_end)
-			if glass or doorways:
-				await _roof_study(place, landmark, doorways)
+			if glass or doorways or crowns:
+				await _roof_study(place, landmark, doorways, crowns)
 			if geology:
 				for kind in (["Atoll"] if place == "fenn" else ["Basalt", "Caldera"]):
 					await _geology_study(place, kind, landmark, sweep, bounce)
@@ -1013,9 +1015,12 @@ func _doorway_study(label: String, building: Transform3D) -> void:
 	rig.follow(actor.global_position, false, .3)
 
 
-func _roof_study(place: String, landmark: Vector3, doorways: bool) -> void:
+func _roof_study(place: String, landmark: Vector3, doorways: bool, crowns: bool) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
+	var angles := ["entry", "roof", "threshold"]
+	if crowns:
+		angles.append("crown")
 	for kind in (["Glasshouse", "Dispensary"] if place == "fenn" else ["Kiln"]):
 		var building := _nearest_instance(kind, landmark)
 		if not building.is_finite():
@@ -1023,13 +1028,16 @@ func _roof_study(place: String, landmark: Vector3, doorways: bool) -> void:
 			_failed = true
 			return
 		var clinic: bool = kind == "Dispensary"
-		for angle in ["entry", "roof", "threshold"]:
+		for angle in angles:
 			var high: bool = angle == "roof"
 			var target := Vector3(0., 4.65 if clinic else 3.55, 0.) if high else Vector3(.3, 1.72, 1.3)
 			var view := Vector3(3.4, 2.95, 4.7) if high else Vector3(2.7, .58, 5.2)
 			if angle == "threshold":
 				target = Vector3(0., .54, 2.65)
 				view = Vector3(-1.4, 2.7, 4.65)
+			elif angle == "crown":
+				target = Vector3.UP * (4.23 if clinic else 3.52)
+				view = Vector3(6.9, 4.1, 9.54) if clinic else Vector3(5.35, 3.65, 7.4)
 			camera.position = building * (target + view)
 			_focus_study(building * target)
 			await get_tree().create_timer(.35).timeout

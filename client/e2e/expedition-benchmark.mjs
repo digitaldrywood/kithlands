@@ -43,7 +43,8 @@ const square = process.env.FIELD_SQUARE === "1";
 const sweep = process.env.FIELD_REEF_SWEEP === "1";
 const conversation = process.env.FIELD_CONVERSATION === "1";
 const doorways = process.env.FIELD_DOORWAYS === "1";
-const glass = doorways || process.env.FIELD_GLASS === "1";
+const crowns = process.env.FIELD_CROWNS === "1";
+const glass = doorways || crowns || process.env.FIELD_GLASS === "1";
 const bounce = process.env.FIELD_LAVA_BOUNCE === "1";
 const coast = process.env.FIELD_COAST_MOTION === "1";
 const geology = process.env.FIELD_GEOLOGY === "1" || sweep || bounce || coast;
@@ -64,9 +65,13 @@ const buildingViews = [
   "fenn-dispensary",
   "rook-kiln",
 ].flatMap((prefix) =>
-  ["entry", "roof", "threshold", ...(doorways ? ["unlit", "lit"] : [])].map(
-    (key) => prefix + "-" + key,
-  ),
+  [
+    "entry",
+    "roof",
+    "threshold",
+    ...(crowns ? ["crown"] : []),
+    ...(doorways ? ["unlit", "lit"] : []),
+  ].map((key) => prefix + "-" + key),
 );
 const arcs = ["fenn-coast", "rook-coast", "rook-vent"];
 const arcViews = arcs.flatMap((prefix) =>
@@ -682,7 +687,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -741,6 +746,7 @@ async function capture(dir) {
         (conversation ? "&conversation=1" : "") +
         (glass ? "&glass=1" : "") +
         (doorways ? "&doorways=1" : "") +
+        (crowns ? "&crowns=1" : "") +
         (geology ? "&geology=1" : "") +
         (bounce ? "&lava_bounce=1" : "") +
         (sweep ? "&reef_sweep=1" : "") +
