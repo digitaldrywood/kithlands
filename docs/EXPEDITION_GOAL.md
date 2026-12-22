@@ -868,10 +868,10 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Vegetation · [Ashfall vent clearance](EXPEDITION_PROGRESS.md#december-21--ashfall-vent-clearance) · [Under the emberfruit trees](EXPEDITION_PROGRESS.md#december-21--under-the-emberfruit-trees) · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
 - [ ] Wildlife · [Swimming across sightlines](EXPEDITION_PROGRESS.md#december-21--swimming-across-sightlines) · [Glasshouse plaza fish](EXPEDITION_PROGRESS.md#december-20--fish-at-the-glasshouse-plaza) · [Close camera flight paths](EXPEDITION_PROGRESS.md#december-19--keeping-wildlife-out-of-the-lens) checked in all nine starter zones headlessly and two in Chrome. [Wing lighting in flight and at rest](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [Kest and Sol’s nesting sites](proofs/expedition-roost-PxrtIqRe/stations.webp), [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
 - [x] Resources
-- [ ] Economy ·  [Protect workshop supplies](EXPEDITION_PROGRESS.md#december-20--workshop-quest-supplies). [Check full commission costs](EXPEDITION_PROGRESS.md#december-19--pricing-a-whole-commission) before accepting. · [Local offers](EXPEDITION_PROGRESS.md#december-19--merchant-offers-and-commissions) match sale proceeds in nine homelands.
+- [x] Economy · [What the towns trade](EXPEDITION_PROGRESS.md#december-22--what-the-towns-trade) ·  [Protect workshop supplies](EXPEDITION_PROGRESS.md#december-20--workshop-quest-supplies). [Check full commission costs](EXPEDITION_PROGRESS.md#december-19--pricing-a-whole-commission) before accepting. · [Local offers](EXPEDITION_PROGRESS.md#december-19--merchant-offers-and-commissions) match sale proceeds in nine homelands.
 - [ ] Settlements
 - [x] History
-- [ ] Customs
+- [x] Customs · [Both choices and exchanges across the nine homelands](EXPEDITION_PROGRESS.md#december-22--what-the-towns-trade)
 - [x] NPCs
 - [ ] Enemies · [Clues on the hatchlings](EXPEDITION_PROGRESS.md#december-21--clues-on-the-hatchlings) · [Eight Far Roads patrol forms on Mac and Chrome](EXPEDITION_PROGRESS.md#december-15--far-roads-patrols). Wider review remains open.
 - [ ] Music and environmental sound · [Nine daytime sequences](EXPEDITION_PROGRESS.md#december-19--nine-daytime-scores) reuse the synchronized recordings.

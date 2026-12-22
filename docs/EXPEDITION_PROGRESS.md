@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · What the towns trade
+
+[Nine local customs and trading routes](proofs/expedition-rewards-wV4RRPuL/towns.md) pairs each settlement’s story with its two permanent outcomes, a later meeting, a destination for the pattern, local prices and workshop orders. TestCircleWatches and TestTraditionExchanges passed both choices in all 15 communities. TestCircleSaveValidation and TestTraditionSaveValidation passed. The [local meeting](proofs/expedition-promises-RYGQW8ro/promise.webp) and [other appointments](proofs/expedition-promises-RYGQW8ro/away.webp) show how to find the pair again. The customs use the same two-visit interaction. These tests cover the choices and consequences. They do not verify the appearance of every sign or ceremony.
+
+In 6323d987, three workshop bundles now pay more than the best local sale of the ingredients, intermediates or finished items. Splitstone went from 56 to 68 gold, the Veiled Court from 78 to 110 and Moonfen from 43 to 53. The other six kept their prices. TestWorkshopBundles verifies at least a 5% margin at base prices, the profession gate, payment, stock, seals, immediate retry, reload and renewal across nine towns. TestCounterPremium, TestWorkshopQuotes, TestExchangePrices, TestWorkshopServices, TestExchangeMiningJourney and TestShopReloadLegacyPositions passed, as did make validate-data and make balance-sim. The Go tests exercise expedition economics. The shared validator and balance simulator also cover the legacy game.
+
 ## December 22 · Work and rewards across the campaign
 
 The [quest audit](proofs/expedition-rewards-wV4RRPuL/README.md) covers 87 XP entries, all nine starter journeys, nine keepsake returns and 14 summoned hunts. It draws on the two earlier fresh grand campaigns, direct playthroughs of all 18 guide routes and 18 errand reward paths, the four Far Roads journeys, Sunwash and the Ninth Lock tests. Local opt-in, the required work, return trips, fixed levels and compensation are recorded by family. The checks use Go actions and saved fixtures. They do not establish how easy each puzzle feels to a human or how quickly a player can earn gold.
