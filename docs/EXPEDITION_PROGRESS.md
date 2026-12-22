@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Charcoal at the kiln
+
+In 5182aa0c [compare the old and new fire pans](proofs/expedition-coal-SDu85KIZ/coal.webp). The six-footed stand holds a rolled rim and 23 pieces of charcoal. Fractured ash covers the glow except along the edges and splits. [See both sides of the entrance](proofs/expedition-coal-SDu85KIZ/entrance.webp). The taller torch still uses the shared model. [How the model and shader work together](EXPEDITION_ART.md#build-a-coal-fire-in-ashfall).
+
+Blender 4.2.2 reproduced the GLB byte for byte. Only Coal changed among 294 meshes, from 248 to 1,899 triangles. The Ashfall archive grew from 740,796 to 760,287 bytes. All 29 other downloadable packs retained their hashes. The served Ashfall ZIP and core matched the local export. Headless field_exterior_test.gd checked the feet, footprint, seams, crust and 27 roofs. world_pack_test.gd and field_scene_test.gd verified the archives and 1,626 surfaces. Client tests and build passed. The signed local Mac bundle passed 206 data comparisons and headless Fenn and Rook first-quest save reloads.
+
+With FIELD_GLASS, FIELD_DOORWAYS and FIELD_COAST_MOTION enabled, expedition-benchmark.mjs verified 49 Chrome views and 435 camera samples. Matched 19 building views and 34 geology views including their four shared arrivals. At the threshold, submissions held at 118 and primitives increased from 179,450 to 182,752. Median frame time measured 16.7 ms before and 16.6 ms after in this run. The lit actor view rose from 255 to 258 calls. Native Metal comparison remains open.
+
 ## December 21 · Keeping downloaded models across updates
 
 Two exports before 4e27745e changed the URLs of 18 packs containing 24,291,489 bytes of unchanged assets. I decoded all 43 scenes in the shared field, eight heroes and nine mounts. The differences were confined to 877 generated node IDs in 42 scenes. After the [export change](EXPEDITION_WORLD_PACKS.md), builds 22915 and 22916 produced identical copies of all 30 ZIPs. The shared field now weighs 12,680,508 bytes. A player downloads each changed pack once and can reuse it on subsequent builds while it remains cached. This does not reduce first launch by 24 MB. The core PCK still differs between exports.
