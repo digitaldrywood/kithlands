@@ -3122,7 +3122,42 @@ for (const [hero, skill] of subjects) {
         await page.mouse.down();
         await page.mouse.move(416, 277, { steps: 20 });
       } else if (!rear) await profileView();
+      const realtime = process.argv.includes("--realtime");
+      const timeline = [];
+      let recordingStart;
+      if (realtime) {
+        await page.evaluate(() => {
+          const stream = document.querySelector("canvas").captureStream(30);
+          const recorder = new MediaRecorder(stream, {
+            mimeType: "video/webm;codecs=vp8",
+            videoBitsPerSecond: 6000000,
+          });
+          const chunks = [];
+          recorder.ondataavailable = (event) => chunks.push(event.data);
+          window.finishGait = () =>
+            new Promise((resolve, reject) => {
+              recorder.onstop = () => {
+                stream.getTracks().forEach((track) => track.stop());
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(",")[1]);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(new Blob(chunks));
+              };
+              recorder.stop();
+            });
+          recorder.start();
+        });
+        recordingStart = performance.now();
+      }
       const capture = async (label, times) => {
+        if (realtime) {
+          timeline.push([
+            label,
+            Math.round(performance.now() - recordingStart),
+          ]);
+          await page.waitForTimeout(times.at(-1));
+          return;
+        }
         const start = performance.now();
         const marks = [];
         for (const t of times) {
@@ -3200,6 +3235,13 @@ for (const [hero, skill] of subjects) {
       const back = await position();
       assert(Math.hypot(end[0] - back[0], end[1] - back[1]) > 0.3);
       assert.deepEqual(errors, []);
+      if (realtime) {
+        await capture("rest", [500]);
+        const video = await page.evaluate(() => window.finishGait());
+        assert(video.length > 0);
+        writeFileSync(join(dir, "gait.webm"), Buffer.from(video, "base64"));
+        console.log(hero, JSON.stringify({ origin, end, back, timeline }));
+      }
       console.log("PASS", hero, "gait");
       continue;
     }
