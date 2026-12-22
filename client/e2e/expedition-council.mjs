@@ -14,6 +14,9 @@ const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const build = join(root, "client/tmp", "expedition-" + port);
 const hero = process.argv[3] ?? "rook";
+const splitGuide = ["guide", "story"].find((s) =>
+  process.argv.includes("--opening-" + s),
+);
 const bells = process.argv.includes("--bells");
 const ledger = process.argv.includes("--ledger");
 const shrine = process.argv
@@ -95,6 +98,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_COUNCIL_BELLS: bells ? "1" : "",
+    KITHLANDS_COUNCIL_SPLIT_GUIDE: splitGuide ? "1" : "",
     KITHLANDS_COUNCIL_CROSSING: crossing ?? "",
     KITHLANDS_COUNCIL_ROUTE: mapRoute ?? "",
     KITHLANDS_COUNCIL_ARCHIVE: process.argv.includes("--archive") ? "1" : "",
@@ -256,6 +260,29 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (splitGuide) {
+    assert.equal(hero, "rook");
+    await press("r");
+    await page.waitForTimeout(400);
+    await page.mouse.click(382, 261);
+    await shot("choices");
+    const guide = splitGuide === "guide";
+    const action = guide ? "story:guide:rook" : "story:chapter:rook";
+    const request = page.waitForRequest(
+      (r) => r.url().includes("/step?") && r.postDataJSON()?.action === action,
+      { timeout: 7000 },
+    );
+    const arrival = frame((f) => f.story?.id === hero);
+    await page.mouse.click(guide ? 980 : 750, 580);
+    const [state] = await Promise.all([arrival, request]);
+    assert.equal(state.story.name === "The Ember Tax", guide);
+    assert.equal(state.party[0].hero_id, hero);
+    await page.waitForTimeout(2300);
+    await shot("arrival");
+    assert.deepEqual(errors, []);
+    console.log("PASS independent opening", state.story.name);
+    return;
+  }
   if (bells) {
     const ready = frame((f) =>
       f.quests?.some((q) => q.id === "bells" && q.ready),

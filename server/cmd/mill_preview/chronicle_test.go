@@ -792,7 +792,9 @@ func TestCouncilFixture(t *testing.T) {
 			}
 		}
 	}
-	if os.Getenv("KITHLANDS_COUNCIL_BELLS") == "1" {
+	if os.Getenv("KITHLANDS_COUNCIL_SPLIT_GUIDE") == "1" {
+		leaveOpeningGuide(t, f, id)
+	} else if os.Getenv("KITHLANDS_COUNCIL_BELLS") == "1" {
 		f.questItem("done:mine", 1)
 		f.warp(f.place("shaft").point)
 		if !f.questAction("quest:accept:bells") {

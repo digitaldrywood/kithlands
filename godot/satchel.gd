@@ -2137,6 +2137,11 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("Bring %s to speak to %s." % [e.name, offer.speaker])
 	_swap_details(e, lines)
 	var checkpoint: Dictionary = e.get("checkpoint", {})
+	var guide: Dictionary = e.get("pending_guide", {})
+	var solo_guide := str(guide.get("action", "")).begins_with("story:guide:")
+	if not story and solo_guide:
+		lines.append("[color=#f3ce87]Optional   ·   %s   ·   %s[/color]" % [guide.name, guide.progress])
+		lines.append(guide.objective)
 	if not story and checkpoint:
 		lines.append("[color=#f3ce87]Story saved   ·   " + checkpoint.progress + "[/color]")
 		if checkpoint.get("objective", ""):
@@ -2174,7 +2179,7 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		label = "Replay story"
 	if checkpoint:
 		label = "Resume story"
-	var story_action := ("story:chapter:" if checkpoint.get("story") else "story:") + str(e.id)
+	var story_action := ("story:chapter:" if checkpoint.get("story") or solo_guide else "story:") + str(e.id)
 	if bond:
 		var caption := "View quest offer" if bond.get("offer") else ("View turn-in" if bond.ready else "Continue quest")
 		if checkpoint and state.can_swap and bond.get("offer"):
@@ -2190,6 +2195,9 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 		_alternate(story_action, label)
 		return
 	_action(story_action, label, state.can_swap)
+	if solo_guide:
+		_alternate(guide.action, "Resume " + guide.name)
+		secondary.disabled = not state.can_swap
 
 
 func _mastery_details(e: Dictionary, lines: PackedStringArray) -> void:

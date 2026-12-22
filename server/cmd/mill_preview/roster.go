@@ -516,26 +516,12 @@ func (f *fieldSession) addCompanion(id string) {
 }
 
 func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
-	step, run := f.Chapters[id], f.Fellows[id]
-	if id == f.soloID() || step == 0 && run == nil {
+	step := f.Chapters[id]
+	if id == f.soloID() || step <= 0 {
 		return nil
 	}
 	d := f.story(id)
-	if step < 0 || step >= len(d.Steps) {
-		return nil
-	}
-	if run != nil && step == 0 {
-		path := d.Fellow.Paths[run.Path]
-		if run.Stage < len(path.Stops) {
-			checkpoint := run.checkpoint(d.Fellow)
-			checkpoint.Recap = d.Fellow.Title + " · " + checkpoint.Recap
-			if run.Paused {
-				checkpoint.Recap += " · Resume from the journal"
-			}
-			return &checkpoint
-		}
-	}
-	if step == 0 {
+	if step >= len(d.Steps) {
 		return nil
 	}
 	notes := f.storyNotes(d, step)

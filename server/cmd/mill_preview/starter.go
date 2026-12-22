@@ -528,8 +528,11 @@ func (f *fieldSession) storyAction(action string) bool {
 	}
 	id, chapter := strings.CutPrefix(id, "chapter:")
 	d := f.story(id)
-	if chapter && (f.Chapters[id] <= 0 || f.Chapters[id] >= len(d.Steps)) {
-		return false
+	if chapter {
+		step := f.Chapters[id]
+		if step < 0 || step >= len(d.Steps) || step == 0 && (f.visitReady(id) || f.pendingGuide(id) == nil) {
+			return false
+		}
 	}
 	if d.ID == "" || !f.canSwap() || !f.beginSolo(id) {
 		f.Progress.Message = "Visit camp or the inn to start a story."

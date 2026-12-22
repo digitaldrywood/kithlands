@@ -503,6 +503,10 @@ func _test_reserve_actions() -> void:
 	bag.state = {"can_swap": true, "party": [{"name": "Alden", "role": "Tank"}]}
 	var hero := {"id": "kest", "role": "Healer", "active": false, "available": true, "signature": "", "description": ""}
 	bag.show()
+	var opening := hero.merged({"available": false, "pending_guide": {"action": "story:guide:kest", "name": "Supply run", "progress": "1 / 3", "objective": "Find wheat"}}, true)
+	bag._hero_details(opening, PackedStringArray())
+	assert(bag.action_id == "story:chapter:kest" and bag.action.text == "Start recruitment story")
+	assert(bag.secondary_id == "story:guide:kest" and bag.secondary.text == "Resume Supply run")
 	bag._hero_details(hero, PackedStringArray())
 	assert(bag.action_id == "swap:kest" and bag.action.text == "Join party")
 	assert(bag.secondary_id == "story:kest")

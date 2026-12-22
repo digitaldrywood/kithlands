@@ -53,6 +53,46 @@ func TestStoryCheckpointRoster(t *testing.T) {
 	}
 }
 
+func leaveOpeningGuide(t *testing.T, f *fieldSession, id string) {
+	t.Helper()
+	if !f.storyAction("story:" + id) {
+		t.Fatal("missing opening")
+	}
+	guide := f.place(fellowID(id, 0))
+	f.warp(guide.point)
+	pulse(f, fieldCommand{Action: "use:" + guide.ID})
+	pulse(f, fieldCommand{Action: "reply:aid:" + id + ":0"})
+	if f.Fellows[id] == nil || f.Chapters[id] != 0 || !f.storyAction("story:leave") {
+		t.Fatal("could not leave the opening guide", f.Progress.Message)
+	}
+}
+
+func TestOpeningGuideAndRecruitment(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			leaveOpeningGuide(t, f, d.ID)
+			f = reloadOrders(t, f)
+			for _, row := range f.frame(false).Roster {
+				if row.ID != d.ID {
+					continue
+				}
+				if row.Checkpoint != nil || row.PendingGuide == nil || row.PendingGuide.Name != d.Fellow.Title {
+					t.Fatal("guide replaced opening", row.Checkpoint, row.PendingGuide)
+				}
+				if !f.storyAction("story:chapter:"+d.ID) || !f.Fellows[d.ID].Paused || f.currentStoryCard().Name != d.Name {
+					t.Fatal("could not start the first chapter independently", f.Progress.Message)
+				}
+				if !f.storyAction("story:leave") || !f.storyAction(row.PendingGuide.Action) || f.currentStoryCard().Name != d.Fellow.Title || f.Chapters[d.ID] != 0 {
+					t.Fatal("lost the guide during recruitment", f.Progress.Message)
+				}
+				return
+			}
+			t.Fatal("missing hero")
+		})
+	}
+}
+
 func TestStoryAndGuideCheckpoints(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
