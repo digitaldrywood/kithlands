@@ -506,7 +506,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] Animated water caustics
 - [x] Bioluminescent vegetation
 - [x] Schools of moving fish · [Vary spacing through a turn](EXPEDITION_PROGRESS.md#december-19--reef-schools-and-kiln-bridges) and pitch up as the school clears a hero. [Keep the raised fish out of the lens](EXPEDITION_PROGRESS.md#december-20--close-passes-by-reef-fish). [Check shadows beneath the school](EXPEDITION_PROGRESS.md#december-21--shadows-beneath-the-school).
-- [x] Keep [three fishing pools](EXPEDITION_PROGRESS.md#december-16--fishing-in-clear-water) clear of ferries and foreground trees. Check each catch by clicking the ripples in Chrome.
+- [x] Keep [three fishing pools](EXPEDITION_PROGRESS.md#december-16--fishing-in-clear-water) clear of ferries and foreground trees. Check each catch by clicking the ripples in Chrome. [Casting from the path](EXPEDITION_PROGRESS.md#december-22--casting-from-the-path).
 - [x] Floating organic particles
 - [x] Light shafts penetrating the water
 - [x] Atmospheric depth and underwater scattering

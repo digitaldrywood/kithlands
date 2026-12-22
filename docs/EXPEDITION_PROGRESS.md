@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Casting from the path
+
+In e06c179e click or tap a fishing ripple to walk to the bank and cast. The previous nine-metre cutoff could send a ground movement command. The camera could also cull the pool while the bank was in reach. Fishing now uses the projected size of the pool and its 28 m camera visibility limit. Lower bankside stones and ferns leave the scales and ripples visible. [Pilgrim’s Crossing before and after](proofs/expedition-fishing-gzhaaTbu/water.webp) shows the original above the revision with the pointer over the shoal.
+
+Ran node client/e2e/expedition-gather.mjs 23151 --fishing in headless Chrome and repeated with --touch. A private level-one save placed Alden 9.1 m west of the bank with the local wolf on a respawn timer. On the original build the pointer failed to activate. On the revision both clicks sent use:crossing and the server walked the hero to the bank. Inspected the [cast](proofs/expedition-fishing-gzhaaTbu/cast.webp) and [touch receipt](proofs/expedition-fishing-gzhaaTbu/touch.webp). Both runs checked one Brown trout in inventory and a depleted pool. The original first-harvest scenario passed for mint. Headless field_pick_test.gd checked mouse and touch across three angles, hidden pools, reverse views and the range limit. Focused Go gathering and husbandry tests, five client tests, Prettier and the client build passed. The local signed Mac app matched 206 shared files and passed first-quest reloads for Fenn Song and Rook Oath. Godot’s headless display driver lists only dummy rendering. Native Metal image comparison remains open.
+
 ## December 22 · Returning to a pledge after camp
 
 In e60bcfc5 the journal and camp recap keep the pledge question alongside the evidence. A wrong answer replaces the question with the consequence and repair action. A peaceful guardian trial now gives the next objective when tracking is on. The journal removes repeated story text from the victory line and respects hidden directions.
