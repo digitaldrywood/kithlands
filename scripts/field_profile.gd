@@ -287,6 +287,7 @@ func _tour() -> void:
 	var wolf_fit := false
 	var goblin_fit := false
 	var stone_flight := false
+	var forms: Array = []
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
@@ -372,6 +373,8 @@ func _tour() -> void:
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
 		stone_flight = "stone_flight=1" in flags
+		if "enemy_forms=1" in flags:
+			forms = JSON.parse_string(JavaScriptBridge.get_interface("window").enemyForms)
 		cross_slope = "cross_slope=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
@@ -443,7 +446,7 @@ func _tour() -> void:
 		if not OS.has_feature("web"):
 			await game.shutdown(int(_failed))
 		return
-	if benchmark and exhibit == "pack" and OS.has_feature("web"):
+	if benchmark and (exhibit == "pack" or not forms.is_empty()) and OS.has_feature("web"):
 		for land in ["frontier", "sunwash"]:
 			if not await _guardian_pack(land):
 				push_error("Missing guardian archive " + land)
@@ -481,7 +484,9 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if wolf_fit or goblin_fit or stone_flight:
+	if forms:
+		route = ["rook"]
+	elif wolf_fit or goblin_fit or stone_flight:
 		route = ["rook" if goblin_fit or stone_flight else "fenn"]
 	elif escape_path:
 		route = ["fenn", "alden"]
@@ -520,7 +525,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if stone_flight:
+		if forms:
+			await _enemy_forms(forms)
+		elif stone_flight:
 			await _stone_flight(snapshot)
 		elif wolf_fit or goblin_fit:
 			await _limb_fit(snapshot, goblin_fit)
@@ -935,6 +942,85 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 				nearest = distance
 				center = p
 	return center if nearest <= 2. else Vector3.INF
+
+
+func _form_bounds(rig: Node3D) -> AABB:
+	var bounds := AABB()
+	var local: Transform3D = rig.get_parent().get_parent().global_transform.affine_inverse()
+	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		if not part.is_visible_in_tree() or not part.layers or not part.mesh:
+			continue
+		var box := local * part.global_transform * part.get_aabb()
+		bounds = bounds.merge(box) if bounds.has_volume() else box
+	return bounds
+
+
+func _enemy_forms(forms: Array) -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var camera: Camera3D = game.camera
+	var stage := Node3D.new()
+	game.add_child(stage)
+	stage.position = Vector3(0., 64., 0.)
+	var backdrop := MeshInstance3D.new()
+	var panel := QuadMesh.new()
+	panel.size = Vector2(14., 8.)
+	var cloth := StandardMaterial3D.new()
+	cloth.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cloth.albedo_color = Color("485967")
+	panel.material = cloth
+	backdrop.mesh = panel
+	backdrop.position.z = -4.
+	stage.add_child(backdrop)
+	camera.set_orthogonal(6., .1, 20.)
+	camera.global_position = stage.global_position + Vector3.BACK * 7.
+	_focus_study(stage.global_position)
+	for start in range(0, forms.size(), 6):
+		var subjects := []
+		var records := []
+		for info: Dictionary in forms.slice(start, start + 6):
+			var pivot := Node3D.new()
+			stage.add_child(pivot)
+			var foe := preload("res://field_actor.gd").new()
+			pivot.add_child(foe)
+			foe.set_process(false)
+			foe.spawn(info.merged({"x": 0., "z": 0.}, true), true)
+			foe.ring.hide()
+			foe.badge.hide()
+			foe.shadow.hide()
+			foe.phase = .32
+			foe._creature.advance(foe, Vector3.ZERO, 1. / 60., 0., 0.)
+			var trim := 0
+			for part in foe.rig.find_children("*", "MeshInstance3D", true, false):
+				if part.has_meta("regalia") and part.visible:
+					trim += 1
+			subjects.append(foe)
+			records.append({"key": info.key, "model": foe.kind, "attachments": trim})
+		for view in ["front", "side", "rear", "strike"]:
+			for i in subjects.size():
+				var foe = subjects[i]
+				var pivot: Node3D = foe.get_parent()
+				pivot.transform = Transform3D.IDENTITY
+				foe.rotation.y = {"front": 0., "side": PI * .5, "rear": PI, "strike": -.72}[view]
+				if view == "strike":
+					for tick in 12:
+						foe.phase += 1. / 60.
+						foe._creature.advance(foe, Vector3.ZERO, 1. / 60., (tick + 1) / 12., 0.)
+				var bounds := _form_bounds(foe.rig)
+				var fit := minf(3.17 / bounds.size.x, 2.62 / bounds.size.y)
+				pivot.scale = Vector3.ONE * fit
+				var cell := Vector3((i % 3 - 1) * 32. / 9., 1.5 if i < 3 else -1.5, 0.)
+				pivot.position = cell - bounds.get_center() * fit
+				records[i].width = bounds.size.x
+				records[i].height = bounds.size.y
+			await RenderingServer.frame_post_draw
+			var key := "rook-forms%s%02d" % [view, start / 6]
+			_capture_motion(key, {"subjects": records})
+			await _wait_for_capture(key)
+		for foe in subjects:
+			foe.get_parent().free()
+	stage.free()
 
 
 func _stone_flight(snapshot: Dictionary) -> void:
