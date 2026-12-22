@@ -1264,6 +1264,17 @@ func (f *fieldSession) automaticPatient(i int, target *foeState, threshold int) 
 	return f.basicHealPatient(i, f.heroLevel(f.Lineup[i]), threshold)
 }
 
+func (f *fieldSession) closestPursuer() *foeState {
+	var closest *foeState
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.Chasing && (closest == nil || e.dist(f.anchor()) < closest.dist(f.anchor())) {
+			closest = e
+		}
+	}
+	return closest
+}
+
 func (f *fieldSession) fight(dt float64) {
 	if f.departed() {
 		return
@@ -1303,21 +1314,13 @@ func (f *fieldSession) fight(dt float64) {
 		}
 	}
 	previousLeader := f.Leader
-	var closest *foeState
 	for i := range f.Foes {
 		f.advanceFoe(i, dt)
 		if f.departed() {
 			return
 		}
-		e := &f.Foes[i]
-		if e.Chasing && (closest == nil || e.dist(f.anchor()) < closest.dist(f.anchor())) {
-			closest = e
-		}
 	}
-	// A later foe may have wiped the party, ending the earlier chase.
-	if closest != nil && !closest.Chasing {
-		closest = nil
-	}
+	closest := f.closestPursuer()
 	target := f.foe(f.Target)
 	if target == nil || (target.dist(f.anchor()) > engageRange && f.engaging != f.Target) {
 		f.Target = ""

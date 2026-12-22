@@ -188,7 +188,7 @@ func TestProfileBossReserve(t *testing.T) {
 }
 
 func TestProfileProtectExposedHealer(t *testing.T) {
-	for _, scenario := range []string{"duo", "tank down"} {
+	for _, scenario := range []string{"duo", "tank down", "idle selection"} {
 		t.Run(scenario, func(t *testing.T) {
 			f, e := profileParty(t)
 			if scenario == "duo" {
@@ -201,6 +201,12 @@ func TestProfileProtectExposedHealer(t *testing.T) {
 			f.Leader = f.roleIndex(healer)
 			i := f.roleIndex(striker)
 			e.Threat[f.Leader] = 1
+			if scenario == "idle selection" {
+				idle := &f.Foes[1]
+				idle.point = e.add(point{X: 12})
+				f.Target = idle.ID
+				f.Attack[f.Leader] = 1
+			}
 			if f.frontliner() >= 0 || f.leadingThreat(e, false) != f.Leader {
 				t.Fatal("expected exposed healer")
 			}
@@ -217,6 +223,9 @@ func TestProfileProtectExposedHealer(t *testing.T) {
 			f.fight(.1)
 			if f.leadingThreat(e, false) != i || !f.allowBasic(i, e, p) {
 				t.Fatal("striker left the healer exposed", e.Threat, f.decisions)
+			}
+			if scenario == "idle selection" && (f.Target != f.Foes[1].ID || f.Foes[1].Chasing) {
+				t.Fatal("changed or engaged the idle selection")
 			}
 			if scenario == "tank down" {
 				f.Progress.HP[tank] = 20

@@ -358,8 +358,15 @@ func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int,
 	if !p.Avoid || i == front {
 		return true
 	}
-	if front < 0 && i == f.roleIndex(striker) && e.Chasing && e.ID == f.Target {
-		return true
+	if front < 0 && i == f.roleIndex(striker) && e.Chasing {
+		if e.ID == f.Target {
+			return true
+		}
+		if selected := f.foe(f.Target); selected != nil && !selected.Chasing {
+			if focus := f.closestPursuer(); focus != nil && focus.ID == e.ID {
+				return true
+			}
+		}
 	}
 	if guard := f.roleIndex(tank); guard >= 0 && f.Progress.HP[guard] > 0 && e.Threat[guard] <= 0 {
 		f.decisions[i] = "Waiting for tank"
