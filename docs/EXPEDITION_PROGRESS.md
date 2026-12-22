@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · A pearl and a kelp frond
+
+In 99f0fb62 the Glasshouse has a kelp relief and the dispensary has a shell with a pearl. See [both approaches before and after](proofs/expedition-doors-xU77RIN0/entry.webp) and [both lighting states](proofs/expedition-doors-xU77RIN0/light.webp). I inspected the Chrome captures. The shield partly covers the plaques when standing against the doors. The first pearl protruded beyond the 2.8 m clearance. Recessing it cleared field_exterior_test.gd across 27 roofs. Native Metal comparison remains open.
+
+Blender reproduced the asset byte for byte with `python3 scripts/rebuild_field_art.py --only region_origins`. Only two of 295 meshes changed. The Glasshouse gained 680 triangles and the dispensary gained 690. The Fenn and frontier packs grew by 24,449 and 9,959 bytes respectively. Verified both hashes on port 22114 and all 28 unchanged packs locally. Headless world_pack_test.gd verified 461 models and 11 archives. Eight client tests, npm run build, local signature verification and Mac headless Fenn and Rook first-quest reloads passed.
+
+Ran `FIELD_DOORWAYS=1 FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 22968` and verified report.json with --verify-route and the same flags. Compared with YdMZlR, all 49 browser views and 435 path samples in hjrKmq matched in camera and HUD state. Entry draw calls stayed at 118 and 51, with 16.7 ms median frame intervals. In d147c1cd the viewer gained --doorways to include the six lighting views.
+
 ## December 21 · Reading the countdown on water and lava
 
 In 105b7c47 the moving circle has a dark border against foam and hot rock. Leave the fixed outer ring before the moving ring reaches it. The impact radius and timing still come from the server. Compare the old top row with the new bottom row at three stages in [Glasshouse Hollow](proofs/expedition-warning-baKjCvx7/glass.webp) and [Ashfall Orchard](proofs/expedition-warning-baKjCvx7/ash.webp).

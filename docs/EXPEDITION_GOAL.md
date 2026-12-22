@@ -659,7 +659,7 @@ Each race must have distinctive:
 - [ ] Movement
 - [ ] Posture
 - [ ] Cultural identity
-- [ ] Architecture
+- [ ] Architecture · [A pearl and a kelp frond](EXPEDITION_PROGRESS.md#december-21--a-pearl-and-a-kelp-frond)
 - [ ] Clothing
 - [ ] Equipment design
 - [ ] Starting environment · [Kest’s raided nest](EXPEDITION_PROGRESS.md#december-21--the-raided-nest)
