@@ -906,7 +906,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if spec.RepeatWound && !echo {
 			previous, e.ExposedLast = e.ExposedLast, 0
 		}
-		caught, exposed := 0, 0
+		caught, exposed, damage := 0, 0, 0
 		var drained float64
 		dodged, blocked := e.Marked, uint8(0)
 		e.endWindup()
@@ -942,7 +942,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 					f.Mana[j] -= loss
 					drained += loss
 				}
-				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
+				loss := hp - f.Progress.HP[j]
+				damage += loss
+				f.tideImpact(e, cast, j, loss)
 			}
 		}
 		if levy.Warning != "" && strings.HasSuffix(f.Progress.Message, levy.Warning) {
@@ -986,7 +988,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			s := p.Trap.FollowUp
 			f.markCast(e, s.Name, s.Windup, s.Radius, center)
 		} else if native != nil {
-			f.finishNative(e, native, cast, caught)
+			f.finishNative(e, native, cast, caught, damage)
 		} else if rebound && exposed > 0 {
 			f.aftershock(e, center)
 		} else if !echo && ((resonant && caught >= 2) || (resonateOnHit && exposed >= 2)) {

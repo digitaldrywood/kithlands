@@ -2138,7 +2138,12 @@ for (const [hero, skill] of subjects) {
             Math.hypot(actor.x - approach[0], actor.z - approach[1]) < 0.01,
           );
           assert(gap > 0.849 && gap < 0.851);
-          assert(actor.hp < encounter.party[0].hp);
+          const damage = encounter.party[0].hp - actor.hp;
+          assert(damage > 0);
+          assert.equal(
+            after.message,
+            `${foe(encounter).cast} • ${damage} damage`,
+          );
           assert.deepEqual(errors, []);
           continue;
         }

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -216,11 +217,46 @@ func TestHabitatDodge(t *testing.T) {
 				} else if e.dist(mark) > 1 || e.dist(mark) < .65 {
 					t.Fatal("incorrect lunge distance", e.dist(mark))
 				}
+				cast := f.story(id).Habitat.Encounters[0].Cast
+				if id == "rook" {
+					cast = f.story(id).Habitat.Pulse.Name
+				}
+				want := cast + " dodged • Strike back!"
+				if !evade {
+					want = fmt.Sprintf("%s • %d damage", cast, hp-f.Progress.HP[0])
+				}
+				if f.Progress.Message != want {
+					t.Fatalf("impact notice %q, want %q", f.Progress.Message, want)
+				}
 				if liveBlast(e) || evade != (e.Stun > 0) {
 					t.Fatal("wrong recovery window", e)
 				}
 			})
 		}
+	}
+}
+
+func TestHabitatImpactNotice(t *testing.T) {
+	f, i := nativeTrial(t, "fenn")
+	e := &f.Foes[i]
+	n := f.natives[e.ID]
+	for _, tc := range []struct {
+		caught, damage int
+		want           string
+	}{
+		{1, 0, "No damage"},
+		{2, 7, "2 hit for 7 total"},
+	} {
+		f.Progress.Message = n.habitat.Warning
+		f.finishNative(e, n, n.Cast, tc.caught, tc.damage)
+		if f.Progress.Message != n.Cast+" • "+tc.want || e.Stun != 0 {
+			t.Fatal("incorrect party impact", f.Progress.Message, e.Stun)
+		}
+	}
+	f.Progress.Message = "Heavy hit interrupted Rally."
+	f.finishNative(e, n, n.Cast, 1, 4)
+	if f.Progress.Message != "Heavy hit interrupted Rally." {
+		t.Fatal("impact replaced a newer notice")
 	}
 }
 

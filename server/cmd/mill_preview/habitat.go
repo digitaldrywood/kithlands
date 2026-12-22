@@ -174,7 +174,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool
 	return warning, travel, false, false
 }
 
-func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string, caught int) {
+func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string, caught, damage int) {
 	h := n.habitat
 	if h.Motion == "vent" && cast == n.Cast {
 		// One fixed ring around the animal after the distant vent, even on
@@ -182,8 +182,24 @@ func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string
 		f.markCast(e, h.Pulse.Name, h.Pulse.Windup, h.Pulse.Radius, e.point)
 		return
 	}
-	if caught == 0 && (cast == n.Cast || h.Motion == "vent" && cast == h.Pulse.Name) {
+	if cast != n.Cast && !(h.Motion == "vent" && cast == h.Pulse.Name) {
+		return
+	}
+	if caught == 0 {
 		e.Stun = h.Recovery
 		e.Status = "Stunned"
+	}
+	if f.Progress.Message != h.Warning {
+		return
+	}
+	switch {
+	case caught == 0:
+		f.Progress.Message = cast + " dodged • Strike back!"
+	case damage == 0:
+		f.Progress.Message = cast + " • No damage"
+	case caught == 1:
+		f.Progress.Message = fmt.Sprintf("%s • %d damage", cast, damage)
+	default:
+		f.Progress.Message = fmt.Sprintf("%s • %d hit for %d total", cast, caught, damage)
 	}
 }
