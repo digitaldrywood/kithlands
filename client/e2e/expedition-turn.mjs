@@ -3084,19 +3084,54 @@ for (const [hero, skill] of subjects) {
         }
         console.log(hero, label, marks.join(" "));
       };
+      const contact = process.argv.includes("--contact");
+      const wallStop = process.argv.includes("--wall-stop");
+      if (contact) {
+        assert(!wallStop && !rear && !process.argv.includes("--front-view"));
+        const [x, z] = await position();
+        await page.keyboard.down("w");
+        let pivot;
+        try {
+          await capture("approach", [370, 530]);
+          pivot = await position();
+        } finally {
+          await page.keyboard.up("w");
+        }
+        await page.keyboard.down("s");
+        try {
+          await capture("reversal", [0, 75, 150, 225, 320, 450, 620]);
+        } finally {
+          await page.keyboard.up("s");
+        }
+        await page.waitForTimeout(650);
+        const [u, v] = await position();
+        const [a, b] = pivot;
+        const forward = Math.hypot(a - x, b - z);
+        assert(forward > 0.5, hero + " failed to approach");
+        assert(
+          (u - a) * (a - x) + (v - b) * (b - z) < -0.3 * forward,
+          hero + " failed to reverse directly",
+        );
+      }
       const origin = await position();
-      const arc = [45, 140, 245, 350, 490, 650, 800, 1050];
-      await page.keyboard.press("Space");
-      await capture("standing", arc);
-      assert.deepEqual(await position(), origin);
+      const arc = contact
+        ? [45, 140, 245, 350, 420, 490, 545, 600, 650, 720, 800, 1050]
+        : [45, 140, 245, 350, 490, 650, 800, 1050];
+      if (!wallStop) {
+        await page.keyboard.press("Space");
+        await capture("standing", arc);
+        assert.deepEqual(await position(), origin);
+      }
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");
       try {
-        await capture("walk", [340, 480, 620, 760, 900, 1040]);
+        if (wallStop) await page.waitForTimeout(1040);
+        else await capture("walk", [340, 480, 620, 760, 900, 1040]);
         await page.keyboard.up("Shift");
-        await capture("run", [260, 370, 480, 590, 700]);
+        if (wallStop) await page.waitForTimeout(700);
+        else await capture("run", [260, 370, 480, 590, 700]);
         await page.keyboard.press("Space");
-        await capture("moving", arc);
+        await capture("moving", wallStop ? [650, 800, 1050] : arc);
       } finally {
         await page.keyboard.up("w");
         await page.keyboard.up("Shift");
@@ -3106,7 +3141,7 @@ for (const [hero, skill] of subjects) {
       assert(Math.hypot(end[0] - origin[0], end[1] - origin[1]) > 1);
       await page.keyboard.down("s");
       try {
-        await capture("reverse", [320, 450, 580, 710]);
+        await capture("reverse", wallStop ? [320, 710] : [320, 450, 580, 710]);
       } finally {
         await page.keyboard.up("s");
         if (!rear) await page.mouse.up();
