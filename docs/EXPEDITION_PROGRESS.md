@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Every founder on Apple silicon
+
+Local build a008f97e passed all 38 allowed origin and class pairs across the nine homelands in `shared/field_roster.json`. Each run created a hero, reached home, tested the first quest and reloaded a private save. The 153 MiB app passed `codesign --verify --deep --strict` and byte comparisons for all 206 shared JSON files. Build with `FIELD_PORT=23228 FIELD_TEMP_APP=1 bash scripts/expedition.command app` on an unused port. Run the packaged `Contents/MacOS/Kithlands --headless --origin=alden --class=cleave` for each origin ID and its paths. These runs do not test Metal, window input or download notarization.
+
 ## December 22 · The bridge and the pine fox
 
 In a008f97e the corrected [bridge and fox replays](proofs/expedition-ridges-YOUgQ3tH/README.md#wildlife-and-residents) passed. All 18 frames were inspected. The [second Chrome comparison](proofs/expedition-ridges-YOUgQ3tH/README.md#follow-up-at-a008f97e) passed 49 views and 435 samples. Review confirmed the shell is clear and the cutaway no longer splits a rib. A returning rib briefly appears as a hairline. The terrain run covered 291,741 positions in nine homelands, 41,086 paving faces and 22 bridge openings. Headless field_exterior_test.gd checked 27 roofs and field_kiln_test.gd checked 16 approaches. Physical touch and matched native rendering are outstanding.

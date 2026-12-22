@@ -1317,7 +1317,7 @@ Target:
 
 Maintain:
 
-- [x] Native Apple Silicon Mac build · [Nine first quests and reloads](EXPEDITION_PROGRESS.md#december-21--reloading-the-first-quest-on-mac) · [Headless creation, entry and reload](EXPEDITION_PROGRESS.md#december-19--testing-the-packaged-mac-game-without-a-window)
+- [x] Native Apple Silicon Mac build · [All 38 first quests and reloads](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) · [Nine first quests and reloads](EXPEDITION_PROGRESS.md#december-21--reloading-the-first-quest-on-mac) · [Headless creation, entry and reload](EXPEDITION_PROGRESS.md#december-19--testing-the-packaged-mac-game-without-a-window)
 - [x] Browser-playable build
 - [x] Android-compatible build
 - [x] Stable browser preview address
