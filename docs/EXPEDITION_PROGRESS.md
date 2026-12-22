@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Reviewing the ridge and reef
+
+[Browser comparisons and reproduction commands](proofs/expedition-ridges-YOUgQ3tH/README.md) cover 07ec164f. `nice -n19 env GOMAXPROCS=1 make test` passed, including 1750 seconds in cmd/mill_preview. In Chrome, 49 views and 435 camera samples passed revision verification. Visual inspection found partial cutaways on the whale ribs, a shell crossing and repeating orange spires. The cross-slope replay failed because the resident kept looking toward the player. These changes need a new capture. Native Metal comparison remains open.
+
 ## December 22 · Returning from the map
 
 With 07d7bceb, H then M opens the map even in a clean view. Closing the map restores the prior HUD setting. The headless field_travel_camera_test.gd --hidden-map run covered both revival settings, the spirit map, journal entry and touch photo mode. In 4a4f68fe, field_save_queue_test.gd, field_class_picker_test.gd, field_action_tip_test.gd and field_resume_test.gd passed the tall creator and field shortcut checks. In 0517f579 the headless field_civic_test.gd --cross-slope replay reduced maximum boot penetration from 16.8 to 0.5 mm on 24 turns. The 72 walking cases passed with --footfalls. These changes need visual review. The browser preview stays on e2482df1 pending inspection of expedition-work-camera.mjs --controls, expedition-headwear.mjs --touch --phone-classes and FIELD_CROSS_SLOPE=1 expedition-benchmark.mjs.
