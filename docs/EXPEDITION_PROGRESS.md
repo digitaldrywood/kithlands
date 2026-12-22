@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Editing a hero and reversing the camera
+
+On 09e15f4a I inspected [all 38 starting outfits](proofs/expedition-portraits-Bu5COM1Y/choices.webp) in roster order, followed by [editing, Reset and Undo](proofs/expedition-portraits-Bu5COM1Y/appearance.webp) at 390×844. `node client/e2e/expedition-headwear.mjs 23245 --paths --touch --phone-classes` verified Rowan’s Pine Hunter loadout, level, headwear and appearance through creation, save selection and reload. The headless field_class_picker_test.gd verified button bounds and minimum sizes on two phone layouts. Physical touch testing remains open.
+
+With 6c02b888, `node client/e2e/expedition-turn.mjs 23245 --hero=alden --pitch-reversal` passed after failing on 23244. Compare the same [20-pixel reverse drag](proofs/expedition-portraits-Bu5COM1Y/camera.webp) on the old build above and the fix below. Home restored the original framing and the party stayed put. The headless field_pick_test.gd covered four camera elevations.
+
 ## December 22 · From Bags to the Vale map
 
 On 15ed77eb, opening the [map from Bag space](proofs/expedition-sunspool-map-NkVfBJrP/map.webp) exposes the quest controls. The previous preview is above the fix. In headless Chrome, `node client/e2e/expedition-loot.mjs 23242 --bag-space --bag-map` failed with inventory still visible. The same test on 23244 passed through Escape and reopening Bags. Headless field_travel_camera_test.gd and field_bag_navigation_test.gd covered panel transitions. In 5172545f, the Vale’s 64 terrain tiles load on approach. The climate test checked deferred loading and reuse. The browser still downloads the shared terrain archive. Startup savings remain unmeasured.
