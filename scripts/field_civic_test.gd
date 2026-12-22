@@ -480,6 +480,61 @@ func _visitor_seam(id: String, hz: int, height: float, side := 0., turn := 2.95)
 	check(gap < .004, label)
 
 
+func _cross_slope(id: String, role: String, hz: int) -> void:
+	var grade := preload("res://homeland_grade.gd").new(id, Vector2.ZERO)
+	residents.elevation = func(at: Vector3) -> float: return grade.height(Vector2(at.x, at.z))
+	var axis := Vector3(grade.gradient.x, 0., grade.gradient.y).normalized()
+	var center := axis * ((grade.offset + grade.rise * .5) / grade.gradient.length())
+	residents._person(id, center, 0, role)
+	var person: Dictionary = residents.locals.back()
+	var rig: Node3D = person.rig
+	rig.rotation.y = atan2(-axis.z, axis.x)
+	person.speaking = true
+	var soles := {}
+	var depth := 0.
+	var support_error := 0.
+	var previous := {}
+	var drift := 0.
+	var dt := 1. / hz
+	for tick in 2 * hz:
+		var visitor := axis.cross(Vector3.UP) if tick < hz / 2 else -axis.cross(Vector3.UP)
+		residents._receive(person, center + visitor * 2., tick * dt, dt)
+		residents._ground(person, center)
+		var speed := INF
+		var support := INF
+		for leg: WARDROBE.CourierLeg in person.legs:
+			if not soles.has(leg):
+				var points := PackedVector3Array()
+				for surface in leg.shoe.mesh.get_surface_count():
+					var data := leg.shoe.mesh.surface_get_arrays(surface)
+					for vertex: Vector3 in data[Mesh.ARRAY_VERTEX]:
+						if vertex.y <= leg.shoe.get_aabb().position.y + .001:
+							points.append(vertex)
+				check(points.size() >= 2, id + " missing sole vertices")
+				soles[leg] = points
+			var skin := leg.get_bone_global_pose(1) * leg.get_bone_global_rest(1).affine_inverse()
+			var error := 0.
+			var planted := leg.shoe.global_transform * skin
+			var before: Transform3D = previous.get(leg, planted)
+			var slide := 0.
+			for vertex: Vector3 in soles[leg]:
+				var point := planted * vertex
+				slide = maxf(slide, point.distance_to(before * vertex) * hz)
+				var gap := point.y - float(residents.elevation.call(point))
+				depth = maxf(depth, -gap)
+				error = maxf(error, absf(gap))
+			previous[leg] = planted
+			speed = minf(speed, slide)
+			support = minf(support, error)
+		drift = maxf(drift, speed)
+		support_error = maxf(support_error, support)
+	var label := "%s %s %d Hz buried %.4f m, support error %.4f m, drift %.3f m/s" % [id, role, hz, depth, support_error, drift]
+	print(label)
+	check(depth < .003 and support_error < .003 and drift < .13, label)
+	residents.unload(id)
+	residents.elevation = Callable()
+
+
 func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
 	var standing := 0.
@@ -1536,6 +1591,15 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if OS.get_cmdline_user_args().is_empty() or "--cross-slope" in OS.get_cmdline_user_args():
+		for id in ["brin", "kest", "sol", "rook"]:
+			for role in ["Trader", "Warden", "Courier"]:
+				for hz in [24, 60]:
+					_cross_slope(id, role, hz)
+			await process_frame
+		if "--cross-slope" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--square" in OS.get_cmdline_user_args() or "--swimming-workers" in OS.get_cmdline_user_args():
 		for hz in [30, 60, 120]:
 			_swimming_workers(hz)

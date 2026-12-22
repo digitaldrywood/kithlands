@@ -32,6 +32,8 @@ const schoolShadows = process.env.FIELD_SCHOOL_SHADOWS === "1";
 const schoolViews = ["fenn-casting", "fenn-unshadowed"];
 const shoal = process.env.FIELD_SHOAL === "1";
 const roost = process.env.FIELD_ROOST === "1";
+const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
+const stagedFrames = crossSlope ? 9 : roost ? 22 : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
 const coalViews = ["rook-coals2", "rook-coals3"];
@@ -447,7 +449,8 @@ async function capture(dir) {
       : { width: 1280, height: 720 },
     hasTouch: tablet,
     deviceScaleFactor: 1,
-    headless: roost || landscapeAudit || !process.argv.includes("--headed"),
+    headless:
+      !!stagedFrames || landscapeAudit || !process.argv.includes("--headed"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
@@ -662,12 +665,12 @@ async function capture(dir) {
                 /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
       const tracked =
-        roost ||
+        !!stagedFrames ||
         landscapeAudit ||
         (paired &&
           (arrivals.includes(key) ||
@@ -737,6 +740,7 @@ async function capture(dir) {
         (schoolShadows ? "&school_shadows=1" : "") +
         (shoal ? "&shoal=1" : "") +
         (roost ? "&roost=1" : "") +
+        (crossSlope ? "&cross_slope=1" : "") +
         (flight ? "&flight=1" : "") +
         (ashTrail ? "&ash_trail=1" : "") +
         (square ? "&square=1" : "") +
@@ -760,6 +764,15 @@ async function capture(dir) {
       checkClimate(views, fronts);
     } else if (farPlanes) {
       checkFarPlanes(views);
+    } else if (crossSlope) {
+      for (let i = 0; i < stagedFrames; ++i) {
+        const key = "brin-trader0" + i;
+        const pose = views.get(key);
+        if (pose?.tick !== 29 + 11 * i || !(pose.slope > 0.1))
+          errors.push("Missing sloped trader pose " + key);
+      }
+      if (!(Math.abs(views.get("brin-trader08")?.yaw) > 3))
+        errors.push("Trader did not finish the turn");
     } else if (roost) {
       for (const action of ["landing", "takeoff"]) {
         const crossing = action === "landing" ? 31 : 12;
@@ -854,9 +867,9 @@ async function capture(dir) {
     if (
       !finish.text().includes("finished") ||
       shots.size !==
-        (roost || landscapeAudit
-          ? roost
-            ? 22
+        (stagedFrames || landscapeAudit
+          ? stagedFrames
+            ? stagedFrames
             : climate
               ? Object.keys(fronts).length * 3
               : 42

@@ -190,6 +190,7 @@ func _tour() -> void:
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var roost := false
+	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
@@ -239,6 +240,7 @@ func _tour() -> void:
 		shoal = "shoal=1" in flags
 		lens_pass = "lens_pass=1" in flags
 		roost = "roost=1" in flags
+		cross_slope = "cross_slope=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
 		square = "square=1" in flags
@@ -324,7 +326,9 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if roost:
+	if cross_slope:
+		route = ["brin"]
+	elif roost:
 		route = ["alden"]
 	for place in route:
 		var start := Time.get_ticks_msec()
@@ -350,7 +354,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if roost:
+		if cross_slope:
+			await _trader_study(snapshot, landmark)
+		elif roost:
 			await _roost_study()
 		elif far_planes:
 			await _far_plane_study(place, snapshot)
@@ -558,12 +564,10 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool) -> void:
 		await _wait_for_capture(label)
 
 
-func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
-	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
-	var actor = game.actors[lead.id]
+func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 	var bank = actor.ground.grade(landmark)
 	var nearest := INF
-	var center := Vector3.ZERO
+	var center := Vector3.INF
 	for node in game.region._landscape_root.get_children():
 		if not node is MultiMeshInstance3D or node.multimesh.mesh != game.region.library.get(bank.span):
 			continue
@@ -573,7 +577,45 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 			if distance < nearest:
 				nearest = distance
 				center = p
-	if nearest > 2. or not actor.mount:
+	return center if nearest <= 2. else Vector3.INF
+
+
+func _trader_study(snapshot: Dictionary, landmark: Vector3) -> void:
+	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
+	var center := _bridge_center(game.actors[lead.id], landmark)
+	if not center.is_finite():
+		push_error("Missing Brin bridge deck")
+		_failed = true
+		return
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var residents = game.region.residents
+	center.y = residents.elevation.call(center)
+	residents._person("brin", center, 0, "Trader")
+	var trader: Dictionary = residents.locals.back()
+	trader.speaking = true
+	var camera: Camera3D = game.camera
+	camera.global_position = center + Vector3(-1.33, .31, .53)
+	camera.fov = 27.
+	_focus_study(center + Vector3.UP * .18)
+	for tick in 120:
+		var visitor := center + Vector3.BACK * (2. if tick < 30 else -2.)
+		residents._receive(trader, visitor, tick / 60., 1. / 60.)
+		residents._ground(trader, center)
+		if tick < 29 or (tick - 29) % 11 != 0:
+			continue
+		await RenderingServer.frame_post_draw
+		var label := "brin-trader%02d" % ((tick - 29) / 11)
+		_capture_motion(label, {"tick": tick, "yaw": trader.rig.rotation.y, "slope": trader.contact.gradient.x})
+		await _wait_for_capture(label)
+
+
+func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
+	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
+	var actor = game.actors[lead.id]
+	var center := _bridge_center(actor, landmark)
+	if not center.is_finite() or not actor.mount:
 		push_error("Missing mounted rider or bridge deck")
 		_failed = true
 		return

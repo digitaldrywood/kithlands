@@ -159,13 +159,15 @@ class CourierLeg extends Skeleton3D:
 		set_bone_pose_rotation(2, Quaternion(Vector3.RIGHT, -shin.rotation.x))
 		var turn := atan2(sin(lower + pitch) * aspect, cos(lower + pitch))
 		var joint := Basis(Vector3.RIGHT, turn)
+		var local := body.transform * thigh.transform * shin.transform
+		if shoe != shin:
+			local *= shoe.transform
+		var normal := local.basis.transposed() * (foot * Vector3(-plane.x.y, 1., -slope))
+		joint *= Basis(Vector3.BACK, atan2(-normal.x, normal.dot(joint.y)))
 		set_bone_pose_rotation(1, joint.get_rotation_quaternion())
 		correction = Transform3D(joint, ankle - joint * ankle)
 		var shift := Vector3.ZERO
 		if support > 0.:
-			var local := body.transform * thigh.transform * shin.transform
-			if shoe != shin:
-				local *= shoe.transform
 			var sole := Vector3(0., shoe.get_aabb().position.y, 0.)
 			var goal := foot * Vector3(thigh.position.x + side, height + lift, offset + shin.position.z)
 			shift = (local.affine_inverse() * goal - correction * sole).limit_length(.022) * support
