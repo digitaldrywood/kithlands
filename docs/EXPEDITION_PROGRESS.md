@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Reading names in a crowded fight
+
+On codex/old-mill-3d at ac840351, compare the Iron Steward against the glowing metal [before](proofs/expedition-plates-iXaReaOd/before.jpg) and on [touch](proofs/expedition-plates-iXaReaOd/touch.jpg) and [desktop](proofs/expedition-plates-iXaReaOd/desktop.jpg). The thicker outline separates his name from the fire. Enemy names and spell warnings now account for the map and focus controls even without a nearby speaker or active cast. The hover card and labels share the quest tracker and party control bounds.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22890 --enemy-aim --watch-dps --touch` and repeated with `--desktop`. In both fights Mira led and Scrip struck Alden. The headless field_reticle test put a name directly behind the target panel and checked that it moved clear and returned when the panel closed at three viewport sizes. The field_sign, field_pick and field_cast_impact suites, eight client tests and client build passed. The 153 MB local Mac app passed signature checks, matched 206 JSON files and reloaded Fenn and Rook saves headlessly. Native Metal visuals remain unverified.
+
 ## December 21 · Who gets the last potion
 
 On codex/old-mill-3d at 3eb6c2da, the [old potion slot](proofs/expedition-potion-Uk5iCiJW/before.jpg) showed no supply count and the tooltip named the tank. The new icon shows how many potions remain and, when usable, a green-rimmed portrait of the ally who would receive it. The server checks the patient again when the order arrives. The count caps at 99+ on the bar and stays exact in the tooltip. Using a potion reports the actual healing and flags the last dose.
