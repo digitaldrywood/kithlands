@@ -2907,6 +2907,16 @@ for (const [hero, skill] of subjects) {
               Math.ceil(Math.hypot(p.x - leader.x, p.z - leader.z));
             console.log("Home", distance(start), "parked", distance(parked));
             assert.notEqual(distance(start), distance(parked));
+            if (process.argv.includes("--guide-click")) {
+              assert.equal(hero, "alden");
+              await page.mouse.click(1068, 278);
+              await shot("parked-click");
+              const clicked = await command("");
+              assert(!clicked.path?.length && !clicked.council);
+              assert.deepEqual(clicked.fellow.guide, parked);
+              assert.equal(clicked.party[clicked.leader].x, leader.x);
+              assert.equal(clicked.party[clicked.leader].z, leader.z);
+            }
             await page.keyboard.press("j");
             await shot("parked-journal");
             await page.keyboard.press("Escape");
@@ -2942,7 +2952,9 @@ for (const [hero, skill] of subjects) {
               { timeout: 8000 },
             );
           const contact = guideResponse("use:" + visit);
-          if (fromCamp) await page.mouse.click(132, 382);
+          if (fromCamp && process.argv.includes("--guide-click"))
+            await page.keyboard.press("f");
+          else if (fromCamp) await page.mouse.click(132, 382);
           else if (hero === "alden") await page.mouse.click(560, 340);
           else await page.keyboard.press("f");
           const meeting = await (await contact).json();

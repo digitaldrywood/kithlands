@@ -646,7 +646,8 @@ func approach_hint() -> String:
 		return ""
 	var site: Dictionary = sites[approach_id]
 	var leader: Dictionary = info.party[int(info.leader)]
-	var offset := Vector2(site.x - leader.x, site.z - leader.z)
+	var target := preload("res://field_journal.gd").site_point(info, approach_id, Vector2(site.x, site.z))
+	var offset := target - Vector2(leader.x, leader.z)
 	return route.bearing(offset) + ("  ·  Then tap again" if touch else "  ·  Then press F  ·  Esc to cancel")
 
 

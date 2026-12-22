@@ -236,6 +236,15 @@ func _run() -> void:
 	hud.sites[speaker.id] = {"x": 2., "z": -4.}
 	hud.touch = false
 	check(hud.approach_hint() == "N  ·  7 m  ·  Then press F  ·  Esc to cancel", "wrong leader or binding")
+	hud.info.fellow = {"paused": true, "visit": speaker.id, "guide": {"x": 2., "z": 8.}}
+	check(hud.approach_hint() == "S  ·  5 m  ·  Then press F  ·  Esc to cancel", "directions point to the guide’s former post")
+	hud.touch = true
+	hud.info.fellow.guide.x = 14.
+	check(hud.approach_hint() == "SE  ·  13 m  ·  Then tap again", "guide position did not update")
+	hud.info.fellow.visit = "other"
+	check(hud.approach_hint().begins_with("N  ·  7 m"), "unrelated speaker moved with guide")
+	hud.info.fellow.visit = speaker.id
+	hud.info.fellow.paused = false
 	hud.info.party[1].z = -1.
 	hud.touch = true
 	check(hud.approach_hint() == "N  ·  3 m  ·  Then tap again", "stale touch distance")
