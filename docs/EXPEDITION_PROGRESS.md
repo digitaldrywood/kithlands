@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Timed vault counters
+
+TestCampaignBossChoices replayed the Queen and Vesper on seeds 2048, 1218, 1812 and 19073. Active and delayed rotations won 16 fights without knockdowns. Skipping counters won eight with one knockdown. Basic attacks defeated the Queen four times with three knockdowns and wiped against Vesper four times. With 17293700, run `cd server && env GOMAXPROCS=1 KITHLANDS_CAMPAIGN_PRESSURE=1 KITHLANDS_WARNING_DELAYS=1 go test ./cmd/mill_preview -timeout 30m -run '^TestCampaignBossChoices$/.*/.*/^(900ms|1500ms)$' -count=1 -v` to issue one response per warning. All 16 replays won without knockdowns. Vesper counters fell from 16 of 16 at 900 ms to 8 of 16 at 1500 ms. Minimum health fell from 59% to 36%. Queen counters fell from 13 of 24 to 10 of 23. No counter was available at the scheduled moment for 21 of her warnings. Minimum health stayed at 60%. These runs measure the server’s response to fixed delays from the first observed cast. They exclude human timing and display latency.
+
 ## December 22 · Listening across nine arrivals
 
 The headless Chrome run of node client/e2e/expedition-travel.mjs 23214 1 --record-audio passed all nine visits. Each stop recorded a loaded score and a measurable signal. FFmpeg silencedetect at −70 dB for 80 ms found a gap at each arrival, lasting 0.59 to 1.54 seconds. The travel test changes the whole region in one step. Check normal crossings separately before attributing the gaps to the game mixer or marking transitions complete.
