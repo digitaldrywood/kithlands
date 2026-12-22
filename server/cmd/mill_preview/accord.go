@@ -181,7 +181,9 @@ func (f *fieldSession) resolveAccord(d storyDef) {
 		if f.Marks["rescueXP:"+d.ID] == 0 {
 			before := f.Masteries[d.ID].Training
 			f.questItem("rescueXP:"+d.ID, 1)
-			company, _ := f.awardQuestXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
+			base := f.rules.Foes[d.Chronicle.Foe].XP
+			company := f.rescueCompanyXP(base)
+			f.distributeXP(company, base, 1, false)
 			earned := f.Masteries[d.ID].Training - before
 			reward := fmt.Sprintf("+%d XP", earned)
 			if earned != company {

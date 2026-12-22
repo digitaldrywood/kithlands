@@ -79,6 +79,48 @@ func TestGuardianHomecoming(t *testing.T) {
 	}
 }
 
+func TestFreshGuardianOutcomes(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			var totals [2]int
+			for i, route := range []string{"aid", "watch"} {
+				f, _ := pilgrimWorld(t, 42, d.ID)
+				for step := 0; step < sentinel; step++ {
+					playChapter(t, f, d, step)
+				}
+				card := f.conversation()
+				if card == nil || !card.Approach || len(card.Replies) != 2 {
+					t.Fatal("missing guardian decision", f.Progress.Message)
+				}
+				choice := card.Replies[i]
+				if choice.ID != "approach:"+d.ID+":"+route {
+					t.Fatal("unexpected guardian reply", choice.ID)
+				}
+				before, training := f.Progress.XP, f.Masteries[d.ID].Training
+				pulse(f, fieldCommand{Action: "reply:" + choice.ID})
+				if f.guardianPlan(d.ID) != i+1 || f.Progress.XP != before {
+					t.Fatal("choosing the approach must lock it without paying", route)
+				}
+				playChapter(t, f, d, sentinel)
+				gain := f.Progress.XP - before
+				if gain <= 0 || f.Masteries[d.ID].Training-training != gain || !strings.Contains(choice.Payout, fmt.Sprintf(" %d XP", gain)) {
+					t.Fatalf("%s promised %q, earned %d company XP and %d training", route, choice.Payout, gain, f.Masteries[d.ID].Training-training)
+				}
+				playChapter(t, f, d, restoration)
+				playChapter(t, f, d, homecoming)
+				if f.Home != nil || f.Progress.XP != before+gain+originBaseXP || f.Gold != 10 {
+					t.Fatal("unexpected fresh homecoming", route, f.Progress.XP, f.Gold)
+				}
+				totals[i] = f.Progress.XP
+				t.Logf("%s approach %d XP, guardian +%d, homecoming %d XP at level %d", route, before, gain, f.Progress.XP, f.activeLevel())
+			}
+			if totals[0] != totals[1] {
+				t.Errorf("guardian choice changed the founder’s final XP from %d in combat to %d on rescue", totals[1], totals[0])
+			}
+		})
+	}
+}
+
 func TestGuardianAgreements(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
