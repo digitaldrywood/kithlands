@@ -2,6 +2,7 @@ extends RefCounted
 ## Skirts respond to the legs inside them. Leave the chest, belt and sleeve
 ## meshes rigid and stretch only cloth below the hip along the lifted knee.
 const FINISH := preload("res://field_finish.gd")
+const HEM_DROP := "min(max(0.0, gap - 0.23) * gather, max(0.0, gap - 0.002))"
 const LIFT := """
 uniform float flexible;
 uniform float length_scale;
@@ -9,7 +10,9 @@ uniform vec4 knee;
 uniform vec4 ankle;
 uniform vec2 boot_lift;
 uniform vec3 hem_wake;
-void drape(inout vec3 point, inout vec3 normal) {
+uniform vec4 hem_plane;
+uniform float hem_settled = 0.;
+void drape(inout vec3 point, inout vec3 normal, mat4 model) {
 	vec3 base = point;
 	float drop = max(0., .979 - point.y);
 	if(drop>0.0001) {
@@ -50,7 +53,7 @@ void drape(inout vec3 point, inout vec3 normal) {
 		float lift = smoothstep(.43,.80,drop)*step_up;
 		point.y += lift*(.18+.39*edge);
 		point.z += lift*dir*edge*.23;
-		float loose = smoothstep(.35,.91,drop);
+		float loose = smoothstep(.35,.91,drop)*(1.-hem_settled);
 		float back = 1.-smoothstep(-.18,.03,point.z);
 		float wave = sin(TIME*4.1+point.x*8.-drop*5.);
 		float stride = smoothstep(.035,.34,abs(ankle.y-ankle.w));
@@ -67,6 +70,19 @@ void drape(inout vec3 point, inout vec3 normal) {
 		point.y += roll*(.031+.015*wave);
 		float billow = smoothstep(.03,.26,abs(mix(delta.y,delta.w,side)));
 		point.y += loose*(.014*abs(hem_wake.x)+(.056+.091*billow)*hem_wake.z+.009*wave);
+		if (hem_settled > 0.) {
+			vec4 bank = hem_plane * model;
+			vec3 up = normalize(bank.xyz);
+			float gap = dot(bank, vec4(point, 1.));
+			float weight = smoothstep(.21,.80,drop)*hem_settled;
+			float gather = weight*(.54+.04*cos(24.*base.z+5.*drop));
+			float sink = """ + HEM_DROP + """;
+			point -= up * sink / max(.0001,length(bank.xyz));
+			vec3 across = cross(up,vec3(0.,1.,0.));
+			float width = dot(across,base);
+			point += across*width*.17*weight*smoothstep(.015,.14,gap);
+			normal += up*dot(up,normal)*gather*smoothstep(.18,.29,gap);
+		}
 		normal.y += dot(normal,point-base)*1.34;
 		normal = normalize(normal);
 	}
@@ -88,7 +104,7 @@ uniform bool wool;
 """
 	+ LIFT
 	+ """
-void vertex() { drape(VERTEX, NORMAL); }
+void vertex() { drape(VERTEX, NORMAL, MODEL_MATRIX); }
 void fragment() {
 	ALBEDO = COLOR.rgb * tint * texture(pattern,UV).rgb;
 	METALLIC = metal;
@@ -123,10 +139,12 @@ var _right := -1
 var _foot_l := -1
 var _foot_r := -1
 var _flex := 1.
+var _cloth := false
 
 
 func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 	_surfaces.clear()
+	_cloth = armor == "Cloth"
 	_coat = coat
 	if body.has_node("Tail") or not coat.mesh:
 		return
@@ -175,6 +193,13 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 		mat.set_shader_parameter("length_scale", reach)
 		coat.set_surface_override_material(i, mat)
 		_surfaces.append(mat)
+
+
+func settle(plane: Vector4, weight: float) -> void:
+	if _cloth:
+		for mat in _surfaces:
+			mat.set_shader_parameter("hem_plane", plane)
+			mat.set_shader_parameter("hem_settled", weight)
 
 
 func update(wake := Vector3.ZERO) -> void:

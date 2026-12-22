@@ -1054,7 +1054,9 @@ func _process(dt: float) -> void:
 		bones.set_bone_pose_scale(mantle, width)
 		var up := (global_basis * normal).normalized()
 		var plane := Vector4(up.x, up.y, up.z, -up.dot(global_position + Vector3.UP * deck_height))
-		_drape.settle(plane, smoothstep(.64, 1., _loss))
+		var settled := smoothstep(.64, 1., _loss)
+		_drape.settle(plane, settled)
+		attire._hem.settle(plane, settled)
 	_drape.advance(dt, motion, bones.running())
 	attire.draft = _drape.hem
 	# Stow the longbow before its lower tip sweeps below the bank.

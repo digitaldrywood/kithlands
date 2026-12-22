@@ -23,6 +23,7 @@ var peak_pose := ""
 var rest_pose := ""
 var draped := INF
 var cloth_drop := Expression.new()
+var hem_drop := Expression.new()
 
 
 func _initialize() -> void:
@@ -30,6 +31,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if hem_drop.parse(preload("res://field_hems.gd").HEM_DROP, ["gap", "gather"]) != OK:
+		_fail(hem_drop.get_error_text())
+		quit(1)
+		return
 	if cloth_drop.parse(preload("res://field_drape.gd").CLOTH_DROP, ["gap", "edge", "sag"]) != OK:
 		_fail(cloth_drop.get_error_text())
 		quit(1)
@@ -151,6 +156,8 @@ func _route(row: Dictionary, slope: Vector2, deck := 0.) -> void:
 			await RenderingServer.frame_post_draw
 			stage.get_texture().get_image().save_png(out.path_join("%s-%03d.png" % [label, frame]))
 		var gap := _gap(hero, vertices, slope) - deck
+		if frame in [84, 138] and id != "fenn":
+			_check_hem(hero, label, vertices, slope, deck, frame == 84)
 		if equipped and gap < -.011:
 			_fail("%s fitted gear crossed the bank on %s frame %d gap %.4f" % [label, slope, frame, gap])
 		if deck > 0. and gap < -.011:
@@ -267,6 +274,59 @@ func _hidden_follower(hero: Node3D, sample: Dictionary, vertices: Dictionary, de
 				hero._process(1. / 60.)
 		elif not hero.rig.transform.is_equal_approx(Transform3D(Basis.from_scale(hero._rest_scale), Vector3.ZERO)):
 			_fail(hero.kind + " remained prone after hidden revival")
+
+
+func _check_hem(hero: Node3D, label: String, vertices: Dictionary, slope: Vector2, deck: float, resting_pose: bool) -> void:
+	var hem = hero.attire._hem
+	var cloth: bool = hero.attire._armor == "Cloth"
+	var up := Vector3(-slope.x, 1., -slope.y).normalized()
+	var plane := Vector4(up.x, up.y, up.z, -deck * up.y)
+	for surface in hem._surfaces:
+		var weight = surface.get_shader_parameter("hem_settled")
+		if not cloth:
+			if weight:
+				_fail(label + " gathered rigid armor")
+			continue
+		if weight != float(resting_pose):
+			_fail(label + " robe did not follow the fall and recovery")
+		var actual = surface.get_shader_parameter("hem_plane")
+		if resting_pose and (not actual is Vector4 or not plane.is_equal_approx(actual)):
+			_fail(label + " robe missed the bank plane")
+	if not cloth or not resting_pose:
+		return
+	if hem._surfaces.is_empty():
+		_fail(label + " robe has no draped surfaces")
+		return
+	var pieces := [hem._coat]
+	if equipped:
+		var apron: MeshInstance3D = hero.attire._body.get_node("FittedLegs")
+		if apron.material_override not in hem._surfaces or not apron.is_visible_in_tree() or not apron.mesh:
+			_fail(label + " fitted apron lost its lining")
+			return
+		pieces.append(apron)
+	for part in pieces:
+		var highest := -INF
+		var lowest := INF
+		var raised := Vector3.ZERO
+		for point in vertices[part.mesh]:
+			if point.y > .45:
+				continue
+			var gap := up.dot(part.global_transform * point) + plane.w
+			lowest = minf(lowest, gap)
+			if gap > highest:
+				highest = gap
+				raised = point
+		if not is_finite(highest):
+			_fail(label + " missing lower robe vertices")
+			continue
+		var drop := .979 - raised.y
+		var gather := smoothstep(.21, .80, drop) * (.54 + .04 * cos(24. * raised.z + 5. * drop))
+		var sink: float = hem_drop.execute([highest, gather])
+		if sink < .015 or highest - sink < .229 or sink > .581 * (highest - .23):
+			_fail("%s %s high hem %.4f dropped %.4f" % [label, part.name, highest, sink])
+		var low_sink: float = hem_drop.execute([lowest, .58])
+		if low_sink < 0. or low_sink > maxf(0., lowest - .23):
+			_fail(label + " robe moved its planted edge through the bank")
 
 
 func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:

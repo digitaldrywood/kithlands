@@ -36,7 +36,7 @@ void vertex(){
 		VERTEX=mix(VERTEX,knee_bend*VERTEX,flex);
 		NORMAL=normalize(mix(NORMAL,knee_bend*NORMAL,flex));
 	}
-	if(apron) drape(VERTEX, NORMAL);
+	if(apron) drape(VERTEX, NORMAL, MODEL_MATRIX);
 	if(UV.x<0.0){
 		fold(VERTEX, NORMAL, UV2.y, MODEL_MATRIX);
 	}
