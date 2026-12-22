@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Gear from completed quests
+
+Build 1ec26431 keeps the equipment link after eight newer rewards displace the original receipt. With Brin leading after a save reload, I checked [The night watch](proofs/expedition-archive-BwhHLuuq/entry.webp), [Alden’s reserve equipment](proofs/expedition-archive-BwhHLuuq/gloves.webp) and [the worn gauntlets](proofs/expedition-archive-BwhHLuuq/equipped.webp). The browser run checked the saved item ID and wearer after Equip. Away from camp the journal directs you back to the reserve hero. Sold items lose their link.
+
+Passed node client/e2e/expedition-council.mjs 23025 alden --archive, headless scripts/field_journal_test.gd, the Go journal tests including TestWatchRewardAfterHandoff, 14 client tests, the client build and make balance-sim.
+
 ## December 22 · Keep the boss visible while inspecting
 
 41468d6c uses the bottom of the target and warning rows to place skill and party details on portrait touch screens. [Compare the previous Kest inspection, the new inspection and the held skill](proofs/expedition-target-EmiKFwaa/inspect.webp) at 390 × 844. The earlier inspection concealed the boss. The new one leaves health, attack range and the targeted hero visible. Lockdown stayed below the fight, and releasing it sent no action. The headless test also forced the tooltip into its upper position and checked clearance for quest credit and ally messages.
