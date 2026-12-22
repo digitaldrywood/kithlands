@@ -144,6 +144,57 @@ func (c *campaign) rescueRoute(stopAtBoss bool) {
 	}
 	c.fail("Confluence timeout")
 }
+func TestCrownwaterRequiresBelfryQueen(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(1100)
+	defeat := func(kind string) {
+		t.Helper()
+		i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.Kind == kind })
+		if i < 0 {
+			t.Fatal("missing boss", kind)
+		}
+		f.hit(&f.Foes[i], tank, 100000, "attack")
+		if f.Marks["kill:"+kind] == 0 {
+			t.Fatal("missing victory", kind)
+		}
+	}
+	defeat("warden_hound")
+	if f.Progress.BossWins != 1 {
+		t.Fatal("expected Vesper to count as a boss")
+	}
+	for _, action := range []string{"", "frontier:accept:rescue", "frontier:go"} {
+		view := pulse(f, fieldCommand{Action: action}).Frontier
+		if view.Available || view.Accepted || view.Active || view.Action != "" {
+			t.Fatal("Vesper unlocked Crownwater", action, view.Action)
+		}
+	}
+	defeat("boss")
+	if view := pulse(f, fieldCommand{}).Frontier; !view.Available || view.Action != "frontier:accept:rescue" {
+		t.Fatal("missing offer after the Queen", view)
+	}
+}
+
+func TestCrownwaterLegacyVesperBooking(t *testing.T) {
+	f := tideParty(t)
+	delete(f.Marks, "kill:boss")
+	f.questItem("kill:warden_hound", 1)
+	f.take(f.rescue.Reward.ID, 1)
+	f.Rescue = rescueState{Booked: true}
+	f = reloadOrders(t, f)
+	if !f.Rescue.Booked || !f.frontierAvailable() {
+		t.Fatal("lost existing Vesper booking")
+	}
+	f.frontierAction("frontier:go")
+	if !f.Rescue.Active {
+		t.Fatal("could not depart with existing booking")
+	}
+	f.exitFrontier()
+	f = reloadOrders(t, f)
+	if !f.frontierAvailable() || f.unstartedTrip() != "" || f.defeatedQueen() {
+		t.Fatal("lost first checkpoint or invented a Queen victory", f.Rescue)
+	}
+}
+
 func TestFieldConfluenceGate(t *testing.T) {
 	f := fresh(t)
 	pulse(f, fieldCommand{Action: "frontier:go"})
@@ -155,6 +206,7 @@ func TestFieldConfluenceGate(t *testing.T) {
 	f.Progress.Battles = 1
 	f.Progress.Wins = 1
 	f.Progress.BossWins = 1
+	f.questItem("kill:boss", 1)
 	f.awardXP(1100)
 	offer := pulse(f, fieldCommand{Action: "frontier:go"})
 	if f.Rescue.Active || offer.Frontier.Action != "frontier:accept:rescue" {
@@ -283,6 +335,7 @@ func resumeStations(t *testing.T, proactive bool, route string) {
 	f.Progress.Battles = 2
 	f.Progress.Wins = 2
 	f.Progress.BossWins = 1
+	f.questItem("kill:boss", 1)
 	f.awardXP(f.rules.Levels[9])
 	// This fixture enters without upgraded equipment. Fan out to avoid
 	// shared blasts and keep that order while reloading each station.

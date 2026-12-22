@@ -1165,7 +1165,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 	case s.Size < 3:
 		frame.Objective = "Play a hero’s story at the company banner"
-	case s.BossWins == 0:
+	case !f.defeatedQueen():
 		frame.Objective = "Seek the ruler of the sunken halls"
 	default:
 		frame.Objective = "Explore the valley and hunt for relics"

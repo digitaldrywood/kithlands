@@ -58,6 +58,7 @@ func tideParty(t *testing.T) *fieldSession {
 	f.Progress.Wins = 3
 	f.Progress.Battles = 3
 	f.Progress.BossWins = 1
+	f.questItem("kill:boss", 1)
 	f.awardXP(1510)
 	f.Progress.Weave = 2
 	f.rest(&f.Progress)

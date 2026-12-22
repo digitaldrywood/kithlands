@@ -1402,7 +1402,7 @@ func (f *fieldSession) describeCraftOrder(row *journalEntry) {
 func (f *fieldSession) questFrame(frame *fieldFrame) {
 	defer f.lockFrame(frame)
 	defer f.bellFrame(frame)
-	frame.MillRunning = f.Marks["kill:boss"] > 0 || f.done("queen") || f.Replays > 0 || f.Replay != nil
+	frame.MillRunning = f.defeatedQueen()
 	frame.QuestHosts = f.questHosts()
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)

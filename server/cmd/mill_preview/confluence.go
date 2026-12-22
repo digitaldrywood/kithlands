@@ -143,8 +143,15 @@ func (f *fieldSession) frontierStage() frontierStep {
 	}
 	return f.rescue.Stages[f.Rescue.Index]
 }
+func (f *fieldSession) defeatedQueen() bool {
+	return f.Marks["kill:boss"] > 0 || f.done("queen") || f.Replays > 0 || f.Replay != nil
+}
+
 func (f *fieldSession) frontierAvailable() bool {
-	return f.Progress.Size == 3 && f.Progress.BossWins > 0
+	if f.Progress.Size != 3 || f.Progress.BossWins == 0 {
+		return false
+	}
+	return f.defeatedQueen() || f.Rescue.Booked || f.unstartedTrip() != "rescue"
 }
 func (f *fieldSession) frontierCheckpoint() string {
 	start := 0
