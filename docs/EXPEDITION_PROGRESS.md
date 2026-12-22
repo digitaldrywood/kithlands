@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Ranged fights on narrow screens
+
+ef3cba0b reserves horizontal room for combat below a 5:8 aspect ratio. The field of view, player zoom and orbit settings stay unchanged. In the [390 × 844 touch comparison](proofs/expedition-narrow-Lcg91JAJ/compare.webp), the top row shows the old view and the bottom shows the new one. Brin and Alden were clipped on the right while Scrip fell off the left. Read left to right through Kest, Brin, Alden and Kest again. The [normal motion run](proofs/expedition-narrow-Lcg91JAJ/standard.webp) also exposes a dark triangle along the far wall behind the fight. The cause needs inspection.
+
+Ran TestHybridDrill and headless scripts/field_ranged_camera.gd with PARTY_PHONE=1, first at maximum tilt and then with REDUCED_HANDOFF=1 at minimum tilt. The old camera failed 54 and 41 boss sample checks respectively. The reduced run also lost the target on six switches. All 192 views per configuration and the handoffs passed after the change, including a separate 720 × 1152 PARTY_PORTRAIT=1 check. I inspected node client/e2e/expedition-party-battle.mjs 23008 --hybrids --phone with and without --reduced. All three signature skills landed through touch input. Prettier, 14 client tests and the client build passed. The 30 archives matched and port 22114 served the tested PCK. The signed local app passed 206 JSON checks and headless Fenn Song and Rook Oath reloads. Physical phone and native graphics checks remain open.
+
 ## December 22 · Pin a pending choice
 
 af54c3c3 adds an optional direction to the speaker while keeping the story objective in the journal. The first version showed the speaker when players explicitly requested the main objective. I reproduced that with Alden, then separated the two map requests. In the final [portrait touch sequence](proofs/expedition-pin-jwucHbKI/ada.webp) and [desktop sequence](proofs/expedition-pin-jwucHbKI/seta.webp), read across each row to see the choice, the pin, the main objective and the reopened pin. The [minimap comparison](proofs/expedition-pin-jwucHbKI/bearings.webp) shows the pinned and unpinned views. The caption now has a dark background and uses the same rounding as the tracker.
