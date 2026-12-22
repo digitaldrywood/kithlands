@@ -951,6 +951,21 @@ func _escape_study(place: String) -> void:
 			var key := "%s-escape%03d" % [place, tick]
 			_capture_motion(key, {"tick": tick, "lift": group.lift, "pitch": subject.rotation.x})
 			await _wait_for_capture(key)
+		if place == "fenn" and group.workshop:
+			var focus := center + Vector3(2.04, .08, -.85)
+			camera.fov = 40.
+			group.lift = 0.
+			group.rise_speed = 0.
+			for tick in [100, 120, 190, 220]:
+				camera.global_position = center + Vector3.UP * 12.
+				wildlife.follow(center + Vector3.RIGHT * 5., tick / 60. - group.seed, {}, 0.)
+				for side in [false, true]:
+					camera.global_position = focus + (Vector3(4.9, .7, 1.2) if side else Vector3(.4, .7, 5.))
+					_focus_study(focus)
+					await RenderingServer.frame_post_draw
+					var key := "fenn-pass%s%d" % ["side" if side else "front", tick]
+					_capture_motion(key, {"tick": tick, "height": subject.global_position.y - center.y})
+					await _wait_for_capture(key)
 		break
 	if place != "fenn":
 		return

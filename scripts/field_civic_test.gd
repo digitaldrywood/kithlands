@@ -1213,6 +1213,50 @@ func _test_tool(prop: MeshInstance3D, obstacles: Array, cache: Dictionary, label
 	return true
 
 
+func _shoal_clearance(watch: int) -> void:
+	residents._circle("fenn", Vector2.ZERO)
+	var wildlife := residents._wildlife
+	wildlife.populate("fenn", Vector2.ZERO, Color.WHITE, true)
+	var shoal: Dictionary = wildlife._flocks.back()
+	var report := {"watch": watch, "place": "fenn"}
+	var visitor := Vector3.BACK * 5.
+	var cache := {}
+	var obstacles := []
+	for worker in residents.locals:
+		for mesh in worker.rig.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh and mesh.visible and mesh != worker.contact:
+				obstacles.append(mesh)
+	var nearest := INF
+	var overhead := INF
+	var clear := true
+	for tick in 420:
+		var t := tick / 30.
+		for worker in residents.locals:
+			residents._work_shift(worker, visitor, t, 1. / 30., report)
+			residents._ground(worker, visitor)
+		wildlife.follow(visitor, t, report, 1. / 30.)
+		for fish in shoal.animals:
+			var body: MeshInstance3D = fish.body
+			for worker in residents.locals:
+				var gap: Vector3 = body.global_position - worker.rig.global_position
+				var distance := Vector2(gap.x, gap.z).length()
+				nearest = minf(nearest, distance)
+				if distance < .75:
+					for part: MeshInstance3D in [body, fish.limbs[0]]:
+						var bounds := part.global_transform * part.get_aabb()
+						overhead = minf(overhead, bounds.position.y - worker.rig.global_position.y)
+			if not clear:
+				continue
+			for part in [body, fish.limbs[0]]:
+				if not _test_tool(part, obstacles, cache, "Fenn watch %d tick %d" % [watch, tick]):
+					clear = false
+					break
+	print("Fenn watch %d nearest %.3f m, lowest passing fin %.3f m" % [watch, nearest, overhead])
+	check(overhead > 2. and overhead < INF, "Missing overhead crossing")
+	check(clear, "Shoal crosses a worker")
+	residents.unload("fenn")
+
+
 func _pair_clearance(id: String, watch: int, direction: float) -> void:
 	var circle: Dictionary = residents.circles[id]
 	residents._circle(id, -Vector2(circle.x, circle.z))
@@ -1655,7 +1699,7 @@ func _escape_path(group: Dictionary, hz: int) -> void:
 
 func _flight(id: String) -> void:
 	var wildlife := residents._wildlife
-	wildlife.populate(id, Vector2.ZERO)
+	wildlife.populate(id, Vector2.ZERO, Color.WHITE, true)
 	var group: Dictionary = wildlife._flocks.back()
 	var first: MeshInstance3D = group.animals[0].body
 	var sibling: MeshInstance3D = group.animals[1].body
@@ -1916,6 +1960,13 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--shoal-clearance" in OS.get_cmdline_user_args():
+		residents.circles = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
+		for watch in residents.circles.fenn.hours.size():
+			_shoal_clearance(watch)
+			await process_frame
+		quit(int(failed))
+		return
 	if "--tool-clearance" in OS.get_cmdline_user_args():
 		residents.circles = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
 		for id in residents.circles:

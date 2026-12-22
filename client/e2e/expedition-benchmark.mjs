@@ -46,7 +46,7 @@ const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
 const forage = process.env.FIELD_FORAGE === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
 const stagedFrames = escapePath
-  ? 27
+  ? 35
   : crossSlope || forage
     ? 9
     : roost
@@ -802,7 +802,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -950,6 +950,19 @@ async function capture(dir) {
           )
         )
           errors.push("Incomplete escape " + place);
+      }
+      for (const tick of [100, 120, 190, 220]) {
+        const front = views.get("fenn-passfront" + tick);
+        const side = views.get("fenn-passside" + tick);
+        if (
+          !(
+            front?.tick === tick &&
+            side?.tick === tick &&
+            side.height === front.height &&
+            side.height > 0.8
+          )
+        )
+          errors.push("Missing overhead swim at " + tick);
       }
       for (let tick = 0; tick <= 48; tick += 6) {
         if (

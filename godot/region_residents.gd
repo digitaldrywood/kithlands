@@ -403,7 +403,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 			_person(id, p, 2, "Courier")
 			break
 		_critters.populate(id, plaza, habitats.get(id, {}).get("model", ""))
-		_wildlife.populate(id, plaza)
+		_wildlife.populate(id, plaza, Color.WHITE, room.key == "refuge" and circles.has(id))
 
 	return lanes
 

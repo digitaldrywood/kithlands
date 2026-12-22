@@ -15,7 +15,7 @@ func _init() -> void:
 	_paint.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 
-func populate(id: String, center: Vector2, tint: Color = Color.WHITE) -> void:
+func populate(id: String, center: Vector2, tint: Color = Color.WHITE, workshop := false) -> void:
 	var local := id in INSECTS.TYPES
 	var fish := id == "fenn"
 	var swift := id in ["alden", "kest", "sol"]
@@ -64,6 +64,7 @@ func populate(id: String, center: Vector2, tint: Color = Color.WHITE) -> void:
 			"lift": 0.,
 			"rise_speed": 0.,
 			"fish": fish,
+			"workshop": workshop,
 			"bird": swift,
 			"seed": fmod(absf(center.x * .94 + center.y), TAU)
 		}
@@ -156,8 +157,14 @@ func follow(
 			body.position = Vector3(
 				rx * sin(phase), .31 * sin(bob) + .16 * cos(t * 1.5), rz * cos(phase)
 			)
+			var current_rise := 0.
 			if flock.fish:
 				body.position.y = .19 * sin(bob) + .13 * cos(t * 1.5)
+				if flock.workshop:
+					var crossing := clampf(sin(phase - .48) + .5, 0., 1.)
+					var clearance := 1.35
+					body.position.y += clearance * smoothstep(0., 1., crossing)
+					current_rise = clearance * 6. * crossing * (1. - crossing) * cos(phase - .48) * rate
 			if flock.local:
 				match flock.origin:
 					"oren":
@@ -209,7 +216,7 @@ func follow(
 			if flock.local:
 				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift), lateral)
 			elif flock.fish:
-				var climb := .19 * 1.68 * cos(bob) - .13 * 1.5 * sin(t * 1.5)
+				var climb := current_rise + .19 * 1.68 * cos(bob) - .13 * 1.5 * sin(t * 1.5)
 				var beat := t * 9.4 + .84 * sin(.97 * t) + .36 * sin(2. * phase)
 				var drive := smoothstep(.65, 2.1, speed)
 				body.rotation.x = -atan2(climb + .92 * flock.rise_speed, speed)
