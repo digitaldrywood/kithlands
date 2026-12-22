@@ -214,6 +214,8 @@ On 273a6575, all 16 timed vault counters passed with victory required against bo
 
 ## December 22 · Every founder on Apple silicon
 
+I packaged e94140d9 at documentation revision 691cdb07 with FIELD_PORT=23315 FIELD_TEMP_APP=1 GOMAXPROCS=1 bash scripts/expedition.command app. The 154 MiB app passed codesign --verify --deep --strict, and all 206 shared JSON files matched. All 38 race and class pairs passed headless creation, arrival, first quest and private save reload. These checks do not test gesture playback on Metal.
+
 The e8eebe67 runtime at 16c486ca passed all 38 packaged headless creation, homeland arrival, first quest and save reload checks. I used FIELD_PORT=23298 FIELD_TEMP_APP=1 GOMAXPROCS=1 bash scripts/expedition.command app. All 206 bundled JSON files matched shared/ byte for byte. The 154 MiB app passed codesign --verify --deep --strict. Native Metal rendering remains unverified.
 
 I built the 673c02d3 runtime at documentation revision c79be5f5 with FIELD_PORT=23292 FIELD_TEMP_APP=1 GOMAXPROCS=1 bash scripts/expedition.command app. All 38 origin and class pairs passed creation, arrival, first quest and private save reload using the packaged headless launcher. All 206 shared JSON files matched byte for byte. The 155 MiB app passed codesign --verify --deep --strict. These checks do not cover Metal rendering, window input or notarization.
