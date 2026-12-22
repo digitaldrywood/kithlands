@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Room for passing couriers
+
+In c50af473 workers consider a courier’s next step and the midpoint of their own movement. On the earlier version, 38 of 120 crossings put tools through another character. The revised headless `field_civic_test.gd -- --tool-clearance` run passed all 120 crossings and nine counter sweeps. The --square and --crowded-shift checks also passed. The mesh tests sample tools against hands, sleeves, clothing and carried items. The shop tests use local shop layouts.
+
+I reviewed the [Glasshouse and Ashfall crossings](proofs/expedition-workers-qecS4x7i/shifts.webp) using `FIELD_SQUARE=shift node client/e2e/expedition-benchmark.mjs 23277` with the live courier footprint calculation. In the regular export `node client/e2e/expedition-turn.mjs 23278 --hero=rook --opening --around-prop` passed on both approaches. Rook earned 12 XP, 10 gold and a Smoldering eye trinket. The preview package matched that export byte for byte.
+
 ## December 22 · Nine jumps at contact
 
 I reviewed the 432 frames from the 23273 Chrome profile with the e7af74db recorder. Each sheet shows a standing jump and then a running jump from the side, behind and the regular play camera. The eight columns show the initial pose, crouch, takeoff, apex, leg extension, touchdown, compression and recovery. Each jump produced one takeoff event and one touchdown event. Run `node client/e2e/expedition-turn.mjs PORT --jump-study` or add `--hero=rook` for one homeland.

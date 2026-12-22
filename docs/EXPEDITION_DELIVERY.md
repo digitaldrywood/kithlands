@@ -1,6 +1,6 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build 990e5961. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build c50af473. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
