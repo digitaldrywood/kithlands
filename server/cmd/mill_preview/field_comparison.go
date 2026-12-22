@@ -86,10 +86,27 @@ func (f *fieldSession) comparison(g fieldItem, kit *gearLoadout) *gearChange {
 			}
 		}
 	}
+	if g.Slot == "charm" {
+		from, to := f.charmEffect(old), f.charmEffect(g)
+		if from != to {
+			d.Loss = combineBenefits(d.Loss, from)
+			d.Gain = combineBenefits(d.Gain, to)
+		}
+	}
 	if kit != nil && kit.wearerArmor != nil && d.Armor != 0 {
 		d.Protection = protectionPreview(*kit.wearerArmor, d.Armor)
 	}
 	return d
+}
+
+func combineBenefits(set, effect string) string {
+	if effect == "" {
+		return set
+	}
+	if set == "" {
+		return effect
+	}
+	return set + " · " + effect
 }
 
 func protectionPreview(armor, change int) string {

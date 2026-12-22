@@ -43,6 +43,29 @@ func (f *fieldSession) trinketPair(g fieldItem) (trigger, benefit treatment) {
 	return
 }
 
+func (f *fieldSession) charmEffect(g fieldItem) string {
+	if g.Slot != "charm" || g.Enchant == "" || g.Gem == "" {
+		return ""
+	}
+	trigger, gem := f.trinketPair(g)
+	var when string
+	switch trigger.Trigger {
+	case "block":
+		when = "on guarded hit"
+	case "dodge":
+		when = "on dodge"
+	default:
+		return ""
+	}
+	if gem.Mend > 0 {
+		return fmt.Sprintf("Ally heal up to %d HP %s", gem.Mend, when)
+	}
+	if gem.Recharge > 0 {
+		return fmt.Sprintf("%gs primary cooldown reduction %s", gem.Recharge, when)
+	}
+	return ""
+}
+
 func (f *fieldSession) trinketDetail(g fieldItem) string {
 	trigger, benefit := f.trinketPair(g)
 	switch {

@@ -45,6 +45,17 @@ func TestLootFixture(t *testing.T) {
 		f.warp(f.rules.Spawn)
 		base := ""
 		switch os.Getenv("KITHLANDS_LOOT_ARMOR") {
+		case "charm":
+			base = "sunrise"
+			worn := f.rollLimitedItem(base, 0, 0, f.activeLevel())
+			gem := f.economy.Artifice.Socket["craft"]
+			enchant := f.economy.Artifice.Enchant["craft"]
+			worn.Gem, worn.Enchant = gem.Name, enchant.Name
+			worn.Power += gem.Power + enchant.Power
+			worn.Armor += gem.Armor + enchant.Armor
+			worn.Mana += gem.Mana + enchant.Mana
+			f.Equipment = append(f.Equipment, worn)
+			f.commerce("equip:" + worn.ID)
 		case "swap":
 			prepareLootSwap(f)
 			if f.Lineup[tank] != "brin" || len(f.Equipment) != 3 || !f.Equipment[0].Equipped {

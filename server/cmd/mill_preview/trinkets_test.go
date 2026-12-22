@@ -6,6 +6,36 @@ import (
 	"testing"
 )
 
+func TestTrinketComparison(t *testing.T) {
+	f := fresh(t)
+	old := fieldItem{Slot: "charm", Gem: "Honeyglass", Enchant: "Dewsong", SetName: "Weirguard"}
+	kit := gearLoadout{worn: map[string]fieldItem{"charm": old}}
+	kit.add(old)
+	const heal = "Ally heal up to 6 HP on dodge"
+	plain := fieldItem{Slot: "charm", Power: 5}
+	if d := f.comparison(plain, &kit); d.Power <= 0 || d.Loss != heal || d.Gain != "" {
+		t.Fatalf("plain replacement hid healing loss: %+v", d)
+	}
+	if d := f.comparison(old, &kit); d.Gain != "" || d.Loss != "" {
+		t.Fatalf("unchanged effect: %+v", d)
+	}
+	partial := old
+	partial.Enchant = ""
+	if d := f.comparison(partial, nil); d.Gain != "" || d.Loss != "" {
+		t.Fatalf("inactive gem: %+v", d)
+	}
+	if d := f.comparison(old, nil); d.Gain != heal || d.Loss != "" {
+		t.Fatalf("first active charm: %+v", d)
+	}
+	kit.add(fieldItem{SetName: old.SetName})
+	kit.add(fieldItem{SetName: "Crag"})
+	other := fieldItem{Slot: "charm", Gem: "Starfall", Enchant: "Briarsteel", SetName: "Crag"}
+	d := f.comparison(other, &kit)
+	if d.Loss != "Weirguard 2pc · "+heal || d.Gain != "Crag 2pc · 1.5s primary cooldown reduction on guarded hit" {
+		t.Fatalf("set and charm swap: %+v", d)
+	}
+}
+
 func TestTrinketCraftAndResume(t *testing.T) {
 	const healHint = "Heal the ally in sight missing the most HP (up to 6)"
 	for _, socket := range []string{"craft", "forge"} {

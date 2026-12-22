@@ -29,6 +29,7 @@ console.log(dir);
 const fitting = process.argv.includes("--fitting");
 const upgradeSlot = process.argv.includes("--upgrade-slot");
 const swap = process.argv.includes("--swap");
+const charm = process.argv.includes("--charm");
 const camp = process.argv.includes("--camp");
 const battle = process.argv.includes("--battle");
 const supplies = process.argv.includes("--supplies");
@@ -39,13 +40,15 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
     ...process.env,
     KITHLANDS_LOOT_FIXTURE: save,
     KITHLANDS_LOOT_SUPPLIES: supplies ? "1" : "0",
-    KITHLANDS_LOOT_ARMOR: upgradeSlot
-      ? "upgrade"
-      : swap
-        ? "swap"
-        : fitting || process.argv.includes("--armor")
-          ? "1"
-          : "0",
+    KITHLANDS_LOOT_ARMOR: charm
+      ? "charm"
+      : upgradeSlot
+        ? "upgrade"
+        : swap
+          ? "swap"
+          : fitting || process.argv.includes("--armor")
+            ? "1"
+            : "0",
     KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
   },
   stdio: "inherit",
@@ -798,6 +801,11 @@ try {
     assert.equal(first.items.length, 1);
     const other = start.loot.find((p) => p.id !== first.id);
     const gear = first.items[0];
+    if (charm) {
+      assert.equal(gear.slot, "charm");
+      assert.equal(gear.change.loss, "Ally heal up to 6 HP on dodge");
+      assert(gear.change.power > 0 || gear.change.armor > 0);
+    }
     if (swap) {
       const worn = start.inventory.find(
         (item) =>
