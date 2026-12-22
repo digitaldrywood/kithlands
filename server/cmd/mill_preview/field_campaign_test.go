@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -409,12 +410,28 @@ func (c *campaign) questReply(id, verb string) {
 		if reply.ID != wanted {
 			continue
 		}
+		gold, xp, items := c.f.Gold, c.f.Progress.XP, len(c.f.Equipment)
 		c.turn("reply:" + reply.ID)
 		if verb == "complete" && c.f.done(id) {
 			paid := c.v.Council
 			if paid == nil || paid.Selected != id || paid.Errand == nil || paid.Errand.Status != "done" || paid.Errand.XP != card.Errand.XP || paid.Errand.Gold != card.Errand.Gold {
 				c.fail("missing or mismatched receipt for " + id)
 			}
+			receipt, ok := c.f.PaidQuests[id]
+			if !ok || receipt.Gold != card.Errand.Gold || receipt.XP != card.Errand.XP || c.f.Gold-gold != receipt.Gold || c.f.Progress.XP-xp != receipt.XP {
+				c.fail(fmt.Sprintf("%s promised %d gold and %d XP, recorded %d and %d, received %d and %d", id, card.Errand.Gold, card.Errand.XP, receipt.Gold, receipt.XP, c.f.Gold-gold, c.f.Progress.XP-xp))
+			}
+			slot := c.f.economy.Drops.QuestSlots[id]
+			if slot != "" || receipt.GearID != "" {
+				if receipt.GearID == "" || len(c.f.Equipment) != items+1 {
+					c.fail("missing or duplicated gear for " + id)
+				}
+				gear := c.f.Equipment[items]
+				if gear.ID != receipt.GearID || gear.Slot != slot {
+					c.fail("wrong reward item or slot for " + id)
+				}
+			}
+			c.t.Logf("HANDOFF %s %d XP %d gold %q", id, receipt.XP, receipt.Gold, slot)
 		}
 		return
 	}
