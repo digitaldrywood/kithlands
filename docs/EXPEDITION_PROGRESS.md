@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Who gets the last potion
+
+On codex/old-mill-3d at 3eb6c2da, the [old potion slot](proofs/expedition-potion-Uk5iCiJW/before.jpg) showed no supply count and the tooltip named the tank. The new icon shows how many potions remain and, when usable, a green-rimmed portrait of the ally who would receive it. The server checks the patient again when the order arrives. The count caps at 99+ on the bar and stays exact in the tooltip. Using a potion reports the actual healing and flags the last dose.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22888 --potion --desktop` and repeated with `--touch`. [Alden gained 30 HP](proofs/expedition-potion-Uk5iCiJW/desktop-potion.jpg) and [12 became 11](proofs/expedition-potion-Uk5iCiJW/desktop-restored.jpg). [Holding the last potion](proofs/expedition-potion-Uk5iCiJW/touch-potion.jpg) left it in the bag. [Tapping restored 31 HP to Mira](proofs/expedition-potion-Uk5iCiJW/touch-restored.jpg) and left zero. The touch run used Chrome emulation. Headless field_action_tip_test.gd checked changes in stock and recipient without a cooldown, including a simulated pickup. Go potion, Mend and loot checks, make balance-sim, eight client checks, Prettier and client build passed.
+
 ## December 21 · The orchard kiln vent
 
 On codex/old-mill-3d at 4c5c79df, [compare the kiln crown before and after](proofs/expedition-vent-rQWYiMzb/crown.webp). A copper cap, twelve seams, eight forked braces and a shallow fire cup frame [the chimney light](proofs/expedition-vent-rQWYiMzb/roof.webp). The original ironwork picks up simulated heat on faces pointing toward the flame. The trim shares the existing masonry surface. The roof sits above the arrival frame, so walk closer or orbit to see the change. Checked the [Ashfall](proofs/expedition-vent-rQWYiMzb/rook.webp) and [Glasshouse](proofs/expedition-vent-rQWYiMzb/fenn.webp) arrivals with the HUD on and off.
