@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Returning from the class finder
+
+In d11cba72 the class finder explains unavailable combinations above the eligible races. With the pointer on Alden, pressing Escape twice used to [leave the catalog open](proofs/expedition-catalog-JbJD4KQD/HJdrRA.webp). The class list was unchanged, so the old test passed. It now checks the Compare button as well. The same keystrokes [restore Rowan’s Pine Hunter draft](proofs/expedition-catalog-JbJD4KQD/DhEBtS.webp). All twelve customization arrows now identify the direction, trait and current choice, including ancestry-specific names. VoiceOver and physical tablet checks remain open.
+
+Ran godot --headless --path godot --script "$PWD/scripts/field_class_picker_test.gd" and node client/e2e/expedition-headwear.mjs 23050 --finder, then repeated with --touch. Inspected [all twelve class lists](proofs/expedition-catalog-JbJD4KQD/tablet.webp) in portrait touch emulation and [Rowan’s start and reload](proofs/expedition-catalog-JbJD4KQD/rowan.webp) on desktop. Both runs verified no creation before confirmation, the selected gear, class, appearance and saved character. Local Mac signature verification, 206 JSON checks and headless Fenn Song and Rook Oath first-quest reloads passed. The previous full Go suite passed through dcd8b022. The rerun through c5e9dd41 is separate from these client checks.
+
 ## December 22 · Releasing a fishing net
 
 In 5c3d436a, Fenn and Alden now pull the same moving knot that anchors the rope. The catch rises with the net. If you move away, the load settles back down. Reduced motion follows the server pose directly. In 1856ef1f an old movement warning clears when another gathering attempt starts. Only a completed server action removes the fish and advances the story.
