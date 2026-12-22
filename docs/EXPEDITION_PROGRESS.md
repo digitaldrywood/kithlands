@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 21 · Iron baskets in Ashfall
+
+In c42e3597 Ashfall’s kiln and worksite fires sit inside ten iron ribs with a rolled lip and two hoops. The [close view](proofs/expedition-basket-AlGc2xqX/guard.webp) shows the old spikes on the left and new charcoal on the right. I inspected the [entry](proofs/expedition-basket-AlGc2xqX/entry.webp) and [threshold](proofs/expedition-basket-AlGc2xqX/threshold.webp) in Chrome, original above current. The guard remains dark against the plume. Worksite placement was checked headlessly. Metal comparison remains open.
+
+Ran `python3 scripts/rebuild_field_art.py --only region_origins` with Blender 4.2.2. All 294 original meshes retained their geometry and attributes. KilnTorch adds 2,791 triangles. The Ashfall ZIP grew from 760,287 to 799,443 bytes. All other 29 pack hashes matched. Verified the served preview core and Ashfall ZIP byte for byte.
+
+Ran `FIELD_GLASS=1 FIELD_DOORWAYS=1 FIELD_COAST_MOTION=1 GOMAXPROCS=2 node client/e2e/expedition-benchmark.mjs 22948` and repeated on 22952. All 49 stills and 435 motion samples matched camera and HUD settings. Entry and threshold stayed at 115 and 118 draw calls. The new medians were 16.7 ms in both views. This comparison covers these two runs only.
+
+Godot headless field_exterior_test.gd checked 27 roofs, both fire types and worksite lamps. world_pack_test.gd checked 11 archives and 461 models. The first field_scene_test.gd invocation used the source tree and saw deferred assets. Running it against the exported index.pck decoded 46 scenes with no failures. Eight HUD and render mode tests and the client build passed. The signed local Mac app passed Fenn song and Rook oath first quest and reload checks.
+
 ## December 21 · Checking bag space before pickup
 
 In 812b0f47 the number on Bags is the number of free company gear slots. Hover or hold to see the active heroes’ separate pack limits, filters and the current loot order. A short press opens Bags. Only the server decides whether a particular drop can go into a personal pack. Equipped items and stacks of gathered materials do not use these gear slots.
