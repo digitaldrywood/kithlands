@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Closing the Ashfall vent
+
+In e8eebe67 a single closed pool replaces six separate crystals inside the basalt ring. [Inspect the hole from three angles before and after](proofs/expedition-vent-ChiNoi7d/melt.webp). The top row is b7d4228c. The new pool covers the center and extends under the stones. Blender 4.2.2 rebuilt 295 meshes. Only Caldera changed in the index and vertex data. It grew from 632 to 752 triangles within the existing 800-triangle budget. The Rook landscape pack grew from 1,209,670 to 1,215,625 bytes. The headless field_botany_test.gd failed against the old geometry and passed on the new model, including 73 coverage samples and the closed mesh check.
+
+I compared [Glasshouse Hollow](proofs/expedition-vent-ChiNoi7d/hollow.webp) and [Ashfall Orchard](proofs/expedition-vent-ChiNoi7d/orchard.webp) with and without the HUD, plus the [reef, basalt columns and vent](proofs/expedition-vent-ChiNoi7d/banks.webp). The 49 shared Chrome still cameras and 435 motion samples matched exactly. The revised run includes three additional roof views. FIELD_CROWNS=1 FIELD_GLASS=1 FIELD_DOORWAYS=1 FIELD_COAST_MOTION=1 FIELD_PAIR_REVISION=$(git rev-parse e8eebe67) node client/e2e/expedition-benchmark.mjs --verify-route client/tmp/expedition-benchmark-92GHYq/report.json passed for all 52 browser views. The corresponding Metal run is outstanding.
+
+On the standard e8eebe67 export I ran node client/e2e/expedition-return.mjs 23297 rook --timing and repeated it with fenn. Both passed the saved homeland handoff and reload. Ashfall appeared in 10.57 seconds cold and 8.46 on reload. Glasshouse Hollow appeared in 10.20 and 8.66 seconds. The two cold transfers were 36,787,632 and 37,552,006 bytes. These are single local headless Chrome runs.
+
 ## December 22 · Keeping helmets below the leader crown
 
 The original portrait camera put part of a helmet outside the safe area in 27 of 38 legendary fittings. In 673c02d3 it adjusts for the silhouette of the equipped helmet. Godot’s headless field_head_test.gd passed all 38 fittings. [Compare Alden in a laurel, the first helmet crop and the revised frame](proofs/expedition-camp-TIrXrIQF/frame.webp). I checked both the --laurel and --helmet routes with node client/e2e/expedition-party.mjs on ports 23288 and 23291. These are enlarged crops of the 52-pixel party portrait. Only Alden received the rendered comparison.

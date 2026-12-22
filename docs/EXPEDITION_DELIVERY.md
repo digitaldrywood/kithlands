@@ -1,6 +1,6 @@
 # Play the December 22 expedition
 
-[Play the browser preview](http://127.0.0.1:22114/). The launcher waits for the current connection to close before switching from a8160fee to 673c02d3. Save with F8 before closing the tab.
+[Play the browser preview](http://127.0.0.1:22114/). The launcher waits for the current connection to close before switching from a8160fee to e8eebe67. Save with F8 before closing the tab.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
@@ -18,6 +18,8 @@
 [Starter areas](#starter-areas) · [Quest leads and crafting](#quest-leads-and-crafting) · [Party controls](EXPEDITION_PARTY_PLAY.md) · [Android setup](EXPEDITION_ANDROID.md)
 
 ## Try the latest changes
+
+- In the browser preview, look down into the [molten vent at Ashfall](proofs/expedition-vent-ChiNoi7d/melt.webp). The old surface is above the revised pool. The current Mac app predates this change.
 
 - Equip a helmet, then remove it. [Alden’s laurel and helmet](proofs/expedition-camp-TIrXrIQF/frame.webp) show the cosmetic hat, the old crop and the current portrait. Watch a [reef mantis or kiln newt](proofs/expedition-camp-TIrXrIQF/pivots.webp) plant its feet as it turns at the end of a chase.
 
