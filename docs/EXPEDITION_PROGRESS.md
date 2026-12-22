@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Talking to Tor by touch
+
+At 390×844, Old Tor’s [interaction button](proofs/expedition-phone-ZVDcagqd/prompt.webp) was about 26 pixels high. Build 406aaedb gives it about 45 pixels and keeps it beside the movement stick. Nearby actions, combat notices and skill descriptions now account for the space those buttons take. The first phone pass exposed a missed tap when switching back to a shorter offer. [The two offers and the accepted quest](proofs/expedition-phone-ZVDcagqd/offers.webp) now keep the rows aligned and leave room above the page for both speakers. Longer conversations can still need more room.
+
+Ran `node client/e2e/expedition-council.mjs 23091 alden --risk --phone` and repeated with `--portrait` and `--keyboard`. Both phone and [tablet](proofs/expedition-phone-ZVDcagqd/tablet.webp) emulations used taps for every interaction including opening the conversation, changing topics, accepting, dismissing and reopening. Desktop used keyboard input. Rook survived the touch dodge in `node client/e2e/expedition-party-battle.mjs 23091 --chain --last-chance --phone`. Godot headless passed party_lesson, field_notice, field_pick and field_dialogue tests. Prettier, three HUD tests and the client build passed. Physical tablet checks remain open.
+
 ## December 22 · Comparing Old Tor’s offers
 
 Build d444fe49 shows difficulty in the offer list. Selecting a hard or dangerous quest highlights a closer offer within two levels when the same speaker has one. [Compare the original sheet and both new offers](proofs/expedition-choices-sBU3Ab08/desktop.webp). At level 1, Alden can still accept Tor’s level 5 investigation. [The portrait view](proofs/expedition-choices-sBU3Ab08/portrait.webp) shows the warning and the tracker after acceptance. The server keeps the same quest levels, rewards and acceptance rules.
