@@ -284,6 +284,13 @@ func _preview_card(index: int) -> void:
 	preview.show()
 
 
+static func place_note(label: Label, controls_y: float, portrait: bool) -> void:
+	label.position.y = controls_y - (56 if portrait else 36)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if portrait else TextServer.AUTOWRAP_OFF
+	label.size.y = 54 if portrait else 26
+	label.add_theme_font_size_override("font_size", 16)
+
+
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var columns := 3 if screen.x >= screen.y else 1
@@ -301,10 +308,7 @@ func _layout() -> void:
 		label.size.x = page.size.x - 40
 	var count := 4 if columns == 3 else 2
 	var y := page.size.y - (74 if columns == 3 else 154)
-	note.position.y = y - (48 if columns == 1 else 36)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if columns == 1 else TextServer.AUTOWRAP_OFF
-	note.size.y = 46 if columns == 1 else 26
-	note.add_theme_font_size_override("font_size", 16)
+	place_note(note, y, columns == 1)
 	saved.add_theme_font_size_override("font_size", 17 if columns == 1 else 16)
 	var w := minf(190, (page.size.x - 40) / count - 10)
 	var x := (page.size.x - count * (w + 10) + 10) * .5

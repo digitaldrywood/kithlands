@@ -98,6 +98,18 @@ func _test() -> void:
 	var body := folio.small_print()
 	assert(body == folio.small_print() and body != ThemeDB.fallback_font)
 	assert(body.oversampling == 1.5 and body.get_string_size("Rest").x > 0.)
+	var note := Label.new()
+	root.add_child(note)
+	note.clip_text = true
+	note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	note.add_theme_font_override("font", body)
+	note.size.x = 490.
+	note.text = "Rowan   ·   0/24 rested XP\nLog out at an inn or camp to earn more"
+	preload("res://company_shelf.gd").place_note(note, 992., true)
+	await process_frame
+	assert(note.get_visible_line_count() == 2 and note.get_line_count() == 2)
+	assert(note.position.y > 932. and note.get_rect().end.y < 992.)
+	note.free()
 	var title := Label.new()
 	for scaled in [true, false, true]:
 		folio.heading(title, scaled)
