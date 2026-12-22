@@ -17,6 +17,7 @@ def build():
             )
     parser.add_argument("--geology", action="store_true", help="Include FIELD_GEOLOGY formation views")
     parser.add_argument("--glass", action="store_true", help="Include nine FIELD_GLASS architecture views")
+    parser.add_argument("--doorways", action="store_true", help="Include --glass and FIELD_DOORWAYS lighting pairs")
     parser.add_argument("--coast", action="store_true", help="Include FIELD_COAST_MOTION samples and geology")
     parser.add_argument("--orbit", action="store_true", help="Include four FIELD_ORBIT views per scene")
     parser.add_argument("--air", action="store_true", help="Include FIELD_AIR shaft and vent views")
@@ -32,9 +33,13 @@ def build():
     if paths.pop("geology") or coast:
         views["fenn"].append("-atoll")
         views["rook"].extend(["-basalt", "-caldera"])
-    if paths.pop("glass"):
+    doorways = paths.pop("doorways")
+    if paths.pop("glass") or doorways:
+        angles = ["entry", "roof", "threshold"]
+        if doorways:
+            angles.extend(["unlit", "lit"])
         for region, building in [("fenn", "glasshouse"), ("fenn", "dispensary"), ("rook", "kiln")]:
-            views[region].extend(f"-{building}-{angle}" for angle in ["entry", "roof", "threshold"])
+            views[region].extend(f"-{building}-{angle}" for angle in angles)
     exposures = paths.pop("exposures")
     air = paths.pop("air")
     orbit = paths.pop("orbit")

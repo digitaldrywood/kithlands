@@ -2,7 +2,9 @@
 
 ## Match Glasshouse Hollow and Ashfall Orchard across renderers
 
-For a full run, use `FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs PORT` on a private profile build. Run `node client/e2e/expedition-benchmark.mjs --verify-route DIR/report.json` before opening `python3 -B scripts/expedition_compare.py --web-after DIR --glass --coast`. Each sweep saves nine stills and records all 145 camera positions. Playback steps through stills and cannot establish frame pacing. Compare a corresponding Metal run with `node client/e2e/expedition-benchmark.mjs --compare-route DIR/report.json METAL_LOG PROFILE_OUT_PREFIX`. Headless Godot cannot provide the Metal images.
+For the standard route, use `FIELD_GLASS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs PORT` on a private profile build. Run `node client/e2e/expedition-benchmark.mjs --verify-route DIR/report.json` before opening `python3 -B scripts/expedition_compare.py --web-after DIR --glass --coast`. Each sweep saves nine stills and records all 145 camera positions. Playback steps through stills and cannot establish frame pacing. Compare a corresponding Metal run with `node client/e2e/expedition-benchmark.mjs --compare-route DIR/report.json METAL_LOG PROFILE_OUT_PREFIX`. Headless Godot cannot provide the Metal images.
+
+To review doorway lighting, set `FIELD_DOORWAYS=1` for both captures and for the `--verify-route` and `--compare-route` commands. Replace `--glass` with `--doorways` in the viewer command. This keeps the nine architecture views and adds six captures to the Scene menu. Switch between Unlit and Lit at the Glasshouse, Dispensary and Kiln to compare the same pose with local lighting off and on.
 
 Once --compare-route passes, run `python3 -B scripts/expedition_compare.py --web-after DIR --mac-after PROFILE_OUT_PREFIX --glass --coast` to inspect the same build across renderers. The left side shows Metal and the right side shows WebGL. Use the arrow keys on the divider to check framing and edges. The viewer loads images only. The route verifier checks renderer identity and camera alignment.
 
