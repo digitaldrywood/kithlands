@@ -16,6 +16,7 @@ var slot := ""
 var draft := {}
 var previous := {}
 var mode := ""
+var skills_tab := false
 
 
 static func rule_summary(role: String, plan: Dictionary, compact := false) -> String:
@@ -53,6 +54,7 @@ func edit(owner: Node, id: String, which: String) -> void:
 		panel = owner
 		hero = id
 		slot = which
+		skills_tab = false
 		previous.clear()
 		draft = _settings(member.tactic[slot])
 		mode = member.tactic.switch
@@ -119,11 +121,12 @@ func _number(key: String, label: String, bounds: Rect2) -> void:
 	var x := bounds.position.x
 	var y := bounds.position.y
 	var width := bounds.size.x
-	var step := 62 if panel.across else 45
+	var phone := bounds.size.y >= 76.
+	var step := 76 if phone else (62 if panel.across else 45)
 	panel._label(
-		label + "   " + str(int(draft[key])) + ("%" if key != "mana" else ""),
+		label + ("\n" if phone else "   ") + str(int(draft[key])) + ("%" if key != "mana" else ""),
 		Rect2(x + step, y, width - 2 * step, bounds.size.y),
-		16
+		21 if phone else 16
 	)
 	panel._card("−", Rect2(x, y, step, bounds.size.y), _adjust.bind(key, -5), false).disabled = draft[key] <= 0
 	panel._card("+", Rect2(x + width - step, y, step, bounds.size.y), _adjust.bind(key, 5), false).disabled = (
@@ -153,7 +156,7 @@ func _move(id: String, up: bool) -> void:
 	panel.refresh()
 
 
-static func heal_limits(party: Array, percent: int, width: float) -> String:
+static func heal_limits(party: Array, percent: int, width: float, stacked := false) -> String:
 	if percent == 0:
 		return "Automatic healing off in combat"
 	if percent == 100:
@@ -172,9 +175,9 @@ static func heal_limits(party: Array, percent: int, width: float) -> String:
 			label = slot
 		limits.append("%s %d HP" % [label, amount])
 		compact.append("%s %d HP" % [slot, amount])
-	var prefix := "Heal at or below   ·   "
+	var prefix := "Heal at or below\n" if stacked else "Heal at or below   ·   "
 	var text := prefix + "   ·   ".join(limits)
-	if ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > width:
+	if ThemeDB.fallback_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > width:
 		return prefix + "   ·   ".join(compact)
 	return text
 
@@ -227,34 +230,7 @@ func _target() -> void:
 	_change("target", modes[(index + 1) % modes.size()])
 
 
-func draw(member: Dictionary) -> void:
-	var width: float = panel.column_width
-	var tall: bool = panel.tall
-	var target_width := 265 if tall else 310
-	var target: String = panel.PRIORITIES.get(draft.get("target", "focus"), "Leader’s target")
-	panel._label(
-		member.name + "   ·   " + slot.capitalize(),
-		Rect2(0, 0, width - target_width - 8, 49),
-		24 if tall else 30
-	)
-	panel._card(
-		("Target  " if tall else "Target   ·   ") + target + "  ›",
-		Rect2(width - target_width, 1, target_width, 46),
-		_target,
-		false
-	)
-	var hint := "Auto switches between Normal and Boss during combat"
-	if draft.get("target") == "protect":
-		hint = "Fight enemies targeting the back line. Healer first."
-	if member.tactic.get("target_override"):
-		hint = "Target pinned. Choose Use profile in Party orders to unpin."
-	panel._label(hint, Rect2(0, 49, width, 32), 17)
-	for i in MODES.size():
-		var key: String = MODES.keys()[i]
-		panel._card(MODES[key], panel._row(i, 3, 86, 64 if panel.across else 46), _switch.bind(key), mode == key)
-	var y := 174. if panel.across else 151.
-	var row_step := 80. if panel.across else 57.
-	var control_height := 66 if panel.across else 44
+func _limits(member: Dictionary, y: float, row_step: float, control_height: int) -> float:
 	var tank: bool = member.role == "Tank"
 	var medic: bool = member.role == "Healer"
 	_number("mana", "Keep mana", panel._row(0, 2, y, control_height))
@@ -273,18 +249,119 @@ func draw(member: Dictionary) -> void:
 		else:
 			panel._label("Keep damage below the cap", panel._row(1, 2, y, control_height), 16)
 	y += row_step if not tank else 0.
+	return y
+
+
+func _response(member: Dictionary, names: Dictionary, width: float, stacked := false) -> String:
+	var tank: bool = member.role == "Tank"
+	var medic: bool = member.role == "Healer"
+	var note := "Offense uses only spare mana. Healing and defense may use the reserve."
+	if medic:
+		note = heal_limits(panel.game.state.party, int(draft.heal), width, stacked)
+		if draft.heal > 0:
+			note += "\nBasic heals can use reserved mana even on Hold."
+	elif tank:
+		note = tank_response(draft, names)
+	return note
+
+
+func _tab(skills: bool) -> void:
+	skills_tab = skills
+	panel.refresh()
+
+
+func _phone_priorities(member: Dictionary, names: Dictionary) -> void:
+	for i in SPENDING.size():
+		var key: String = SPENDING.keys()[i]
+		var title: String = {"ready": "Ready", "burst": "Burst"}.get(key, SPENDING[key])
+		panel._card(title, panel._row(i, 4, 182, 76), _change.bind("cooldowns", key), draft.cooldowns == key)
+	panel._label(SPENDING_HINTS[draft.cooldowns], Rect2(6, 264, 558, 64), 20)
+	panel._label("Skill priority   ·   Tap a skill to toggle it", Rect2(0, 335, 570, 48), 22)
+	var moves: Array = draft.moves.duplicate()
+	for id in member.tactic.options:
+		if id not in moves:
+			moves.append(id)
+	for i in moves.size():
+		var id: String = moves[i]
+		var active: bool = i < draft.moves.size()
+		var label := ("%d   " % (i + 1) if active else "Off   ") + str(names.get(id, id))
+		var row := Rect2(0, 395 + 86 * i, 570, 76)
+		if active and i > 0:
+			row.size.x -= 122
+			panel._card("Up", Rect2(458, row.position.y, 112, 76), _move.bind(id, true), false)
+		panel._card(label, row, _move.bind(id, false), active)
+	if moves.size() > 1:
+		panel._label("Use Up to move a skill ahead of another.", Rect2(0, 662, 570, 48), 21)
+	panel._label(_response(member, names, 435, true), Rect2(6, 712, 558, 126), 20)
+
+
+func _phone(member: Dictionary, target: String, hint: String) -> void:
+	var title: Label = panel._label(member.name + "  ·  " + slot.capitalize(), Rect2(0, 0, 270, 76), 23)
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	panel._card("Target\n" + target + "  ›", Rect2(278, 0, 292, 76), _target, false)
+	panel._card("Tactics", panel._row(0, 2, 88, 76), _tab.bind(false), not skills_tab)
+	panel._card("Skills", panel._row(1, 2, 88, 76), _tab.bind(true), skills_tab)
+	var names := {}
+	for skill in panel.game.state.skills:
+		names[skill.id] = skill.name
+	if skills_tab:
+		_phone_priorities(member, names)
+	else:
+		panel._label(hint, Rect2(0, 165, 570, 62), 20)
+		for i in MODES.size():
+			var key: String = MODES.keys()[i]
+			panel._card(MODES[key], panel._row(i, 3, 228, 76), _switch.bind(key), mode == key)
+		_limits(member, 322, 88, 76)
+		panel._label(_response(member, names, 435, true), Rect2(6, 590, 558, 138), 20)
+		panel._label("Cooldowns   ·   " + SPENDING[draft.cooldowns], Rect2(0, 744, 570, 62), 22)
+	_footer(member, 570, 78)
+	for item in panel.page.get_children():
+		if item is Button or item is Label:
+			item.add_theme_font_override("font", preload("res://folio.gd").small_print())
+			if item is Button:
+				item.add_theme_font_size_override("font_size", 22)
+
+
+func draw(member: Dictionary) -> void:
+	var width: float = panel.column_width
+	var tall: bool = panel.tall
+	var target_width := 265 if tall else 310
+	var target: String = panel.PRIORITIES.get(draft.get("target", "focus"), "Leader’s target")
+	var hint := "Auto switches between Normal and Boss during combat"
+	if draft.get("target") == "protect":
+		hint = "Fight enemies targeting the back line. Healer first."
+	if member.tactic.get("target_override"):
+		hint = "Target pinned. Choose Use profile in Party orders to unpin."
+	if tall and not panel.across and panel.game.hud.touch and panel.game.hud.touch_width <= 540.:
+		_phone(member, target, hint)
+		return
+	panel._label(
+		member.name + "   ·   " + slot.capitalize(),
+		Rect2(0, 0, width - target_width - 8, 49),
+		24 if tall else 30
+	)
+	panel._card(
+		("Target  " if tall else "Target   ·   ") + target + "  ›",
+		Rect2(width - target_width, 1, target_width, 46),
+		_target,
+		false
+	)
+	panel._label(hint, Rect2(0, 49, width, 32), 17)
+	for i in MODES.size():
+		var key: String = MODES.keys()[i]
+		panel._card(MODES[key], panel._row(i, 3, 86, 64 if panel.across else 46), _switch.bind(key), mode == key)
+	var y := 174. if panel.across else 151.
+	var row_step := 80. if panel.across else 57.
+	var control_height := 66 if panel.across else 44
+	var tank: bool = member.role == "Tank"
+	var medic: bool = member.role == "Healer"
+	y = _limits(member, y, row_step, control_height)
 	if panel.across:
 		panel.origin = Vector2(width + 20, -y)
 	var names := {}
 	for skill in panel.game.state.skills:
 		names[skill.id] = skill.name
-	var note := "Offense uses only spare mana. Healing and defense may use the reserve."
-	if medic:
-		note = heal_limits(panel.game.state.party, int(draft.heal), width)
-		if draft.heal > 0:
-			note += "\nBasic heals can use reserved mana even on Hold."
-	elif tank:
-		note = tank_response(draft, names)
+	var note := _response(member, names, width)
 	panel._label(note, Rect2(0, y, width, 50 if tall or tank or medic else 33), 16)
 	y += 64. if tall or tank else (52. if medic else 36.)
 	panel._label(SPENDING_HINTS[draft.cooldowns], Rect2(0, y, width, 29), 16)
@@ -297,7 +374,10 @@ func draw(member: Dictionary) -> void:
 			draft.cooldowns == key
 		)
 	_priorities(member, y + (142 if panel.across else (109 if tall else 85)), width, names)
-	var button_height := 66 if panel.across else 50
+	_footer(member, width, 66 if panel.across else 50)
+
+
+func _footer(member: Dictionary, width: float, button_height: int) -> void:
 	var bottom: float = panel.page.size.y - button_height - 2
 	if panel.across:
 		panel.origin = Vector2(width + 20, 0)

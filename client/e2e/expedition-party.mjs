@@ -29,6 +29,7 @@ const tight = process.argv.includes("--tight");
 const workshop = tight || reserve || process.argv.includes("--workshop");
 const garden = process.argv.includes("--garden");
 const hintAudit = process.argv.includes("--hint-audit");
+const phoneProfiles = process.argv.includes("--phone-profiles");
 execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
@@ -102,7 +103,9 @@ try {
   assert(Number(bound) > 0);
   const errors = [];
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
-    viewport: { width: 1280, height: 720 },
+    viewport: phoneProfiles
+      ? { width: 390, height: 844 }
+      : { width: 1280, height: 720 },
     headless: !process.argv.includes("--headed"),
     hasTouch: !hintAudit && !process.argv.includes("--mouse"),
     ...(process.platform === "darwin"
@@ -308,6 +311,109 @@ try {
     await shot("expanded");
     assert.deepEqual(errors, []);
     console.log("PASS · Reviewed quest supplies before expanding a pack");
+  } else if (phoneProfiles) {
+    const [tank, damage, healer] = start.party;
+    assert.equal(start.leader, 0);
+    assert.equal(tank.role, "Tank");
+    assert.equal(healer.role, "Healer");
+    assert.equal(healer.tactic.switch, "preset");
+    assert.deepEqual(tank.tactic.boss.moves, ["interrupt", "guard", "slash"]);
+    const { width, height } = page.viewportSize();
+    const scale = width / 610;
+    const tap = async (x, y) => {
+      await page.touchscreen.tap(
+        Math.round(width / 2 + (x - 285) * scale),
+        Math.round(height / 2 + (y - 468) * scale),
+      );
+      await snapshot();
+    };
+    const writes = [];
+    page.on("request", (request) => {
+      if (!request.url().includes("/step?")) return;
+      const order = request.postDataJSON()?.order;
+      if (order?.mode === "profile") writes.push([order.hero, order.slot]);
+    });
+    const saveProfile = async (member, slot, profile) => {
+      const saved = snapshot(
+        (frame) =>
+          frame.party.find((m) => m.hero_id === member.hero_id)?.tactic
+            .switch === "auto",
+      );
+      await tap(475, 894);
+      const frame = await saved;
+      const updated = frame.party.find((m) => m.hero_id === member.hero_id);
+      assert.deepEqual(updated.tactic[slot], profile);
+      assert.equal(updated.tactic.active, "normal");
+      await shot("phone-saved-" + slot);
+    };
+    const normal = {
+      ...healer.tactic.normal,
+      target: "nearest",
+      heal: healer.tactic.normal.heal + 5,
+      cooldowns: "burst",
+    };
+    const boss = {
+      ...tank.tactic.boss,
+      heal: tank.tactic.boss.heal + 5,
+      moves: ["guard", "interrupt", "slash"],
+    };
+    const stacked =
+      start.skills.filter((skill) => skill.learned !== false).length > 4;
+    const bar = stacked ? 150 : 22;
+    await page.touchscreen.tap(
+      134,
+      Math.round(height - ((bar + 116) * width) / 672 - 22),
+    );
+    await shot("phone-orders");
+    await tap(475, 96);
+    await tap(75, 26);
+    await shot("phone-healer-tactics");
+    await tap(242, 360);
+    await tap(95, 894);
+    await shot("phone-canceled");
+    assert.deepEqual(writes, []);
+    await tap(75, 26);
+    await tap(420, 38);
+    await tap(532, 360);
+    await tap(430, 126);
+    await tap(215, 220);
+    await shot("phone-healer-skills");
+    await saveProfile(healer, "normal", normal);
+    await tap(95, 96);
+    await tap(285, 397);
+    await tap(532, 360);
+    await shot("phone-tank-tactics");
+    await tap(430, 126);
+    await tap(510, 519);
+    await shot("phone-tank-priority");
+    await saveProfile(tank, "boss", boss);
+    await tap(430, 900);
+    const restored = await reloadAdventure();
+    assert.deepEqual(writes, [
+      [healer.hero_id, "normal"],
+      [tank.hero_id, "boss"],
+    ]);
+    const profiles = JSON.parse(readFileSync(save, "utf8")).Profiles;
+    for (const [index, member, expected] of [
+      [0, tank, { normal: tank.tactic.normal, boss }],
+      [2, healer, { normal, boss: healer.tactic.boss }],
+    ]) {
+      assert.deepEqual(profiles[member.hero_id], {
+        ...expected,
+        switch: "auto",
+      });
+      const tactic = restored.party[index].tactic;
+      assert.equal(tactic.switch, "auto");
+      assert.deepEqual(tactic.normal, expected.normal);
+      assert.deepEqual(tactic.boss, expected.boss);
+    }
+    assert.equal(restored.party[2].priority, "nearest");
+    assert.equal(restored.party[1].tactic.switch, damage.tactic.switch);
+    assert.equal(restored.leader, start.leader);
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Phone profile cancel, healer targets, tank skill priority and reload",
+    );
   } else if (process.argv.includes("--handoff-orders")) {
     for (const [index, mode, key, sequence] of [
       [2, "boss", "b", "in-flight"],

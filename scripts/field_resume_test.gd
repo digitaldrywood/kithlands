@@ -7,6 +7,7 @@ const Orders := preload("res://party_orders.gd")
 class SoloGame extends Node:
 	var state := {}
 	var link := {"pending_profile": {}}
+	var hud := {"touch": true, "touch_width": 390.}
 	var shelf:
 		get:
 			return self
@@ -64,6 +65,27 @@ func _check_solo_orders() -> void:
 				buttons += 1
 			item.free()
 		assert(buttons == (4 if host.state.combat else 6))
+	orders.page.size = Vector2(570, 936)
+	var plan := {"mana": 25, "threat": 85, "heal": 70, "base": 0, "target": "protect", "damage": true, "avoid": true, "evade": true, "cooldowns": "burst", "moves": ["interrupt", "guard", "slash"]}
+	member.tactic = {"normal": plan, "boss": plan, "options": plan.moves, "switch": "auto"}
+	member.max_hp = 92
+	host.state = {"party": [member, member, member], "skills": []}
+	for role in ["Healer", "Tank", "DPS"]:
+		member.role = role
+		for skills in [false, true]:
+			orders.profiles.edit(orders, "alden", "boss")
+			orders.profiles._tab(skills)
+			var occupied: Array[Rect2] = []
+			for item in orders.page.get_children():
+				var bounds: Rect2 = item.get_rect()
+				assert(Rect2(Vector2.ZERO, orders.page.size).encloses(bounds), item.text)
+				for previous in occupied:
+					assert(not previous.intersects(bounds), item.text)
+				occupied.append(bounds)
+				if item is Label:
+					assert(item.get_visible_line_count() == item.get_line_count(), item.text)
+				else:
+					assert(minf(bounds.size.x, bounds.size.y) * 360. / 610. >= 44., item.text)
 	for item in [orders.page, orders.trigger, orders.hint, orders.curtain, orders, host]:
 		item.free()
 

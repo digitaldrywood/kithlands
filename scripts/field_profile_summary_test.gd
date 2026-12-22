@@ -7,6 +7,7 @@ func _initialize() -> void:
 		{"name": "Alden", "max_hp": 89.}, {"name": "Rook", "max_hp": 79.}, {"name": "Mira", "max_hp": 82.}
 	]
 	assert(editor.heal_limits(party, 80, 570.) == "Heal at or below   ·   Alden 71 HP   ·   Rook 63 HP   ·   Mira 65 HP")
+	assert(editor.heal_limits(party, 80, 435., true) == "Heal at or below\nAlden 71 HP   ·   Rook 63 HP   ·   Mira 65 HP")
 	assert(editor.heal_limits(party, 75, 570.).contains("Rook 59 HP"))
 	assert(editor.heal_limits(party, 100, 570.) == "Heal any injured ally")
 	assert(editor.heal_limits(party, 0, 570.).contains("off"))
