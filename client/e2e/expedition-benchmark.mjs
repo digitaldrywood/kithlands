@@ -882,7 +882,17 @@ async function capture(dir) {
               Boolean(sample.saddle) === footBridge
             )
               errors.push("Missing bridge pose at " + key + suffix);
-            else angles.add(JSON.stringify(sample.camera.slice(3, 15)));
+            else {
+              angles.add(JSON.stringify(sample.camera.slice(3, 15)));
+              if (!footBridge && i === 12) {
+                if (!(sample.seat_mm >= 0 && sample.seat_mm < 2))
+                  errors.push("Saddle separation at " + key + suffix);
+                if (!(sample.planted > 0 && sample.slip_mm >= 0))
+                  errors.push("Missing hoof measurements at " + key + suffix);
+                else if (sample.slip_mm * 60 >= 80)
+                  errors.push("Planted hoof slid at " + key + suffix);
+              }
+            }
           }
           if (angles.size !== (bridgeAngles ? 3 : 1)) {
             errors.push("Missing distinct camera angles for " + key);

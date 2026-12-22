@@ -658,6 +658,29 @@ func _trader_study(snapshot: Dictionary, landmark: Vector3) -> void:
 		await _wait_for_capture(label)
 
 
+func _bridge_contact(actor, planted: Dictionary, peaks: Vector3) -> Vector3:
+	var bones: Skeleton3D = actor.bones
+	var swimming: bool = actor.bones._legs.is_empty()
+	var joint := bones.find_bone("Tail" if swimming else "Traveler")
+	var pivot := Vector3.ZERO if swimming else Vector3.UP * float(actor.bones._hip)
+	var contact := bones.to_global(bones.get_bone_global_pose(joint) * pivot)
+	var expected := Vector3.UP * (.19 if swimming else .115)
+	if not swimming:
+		var push: float = actor.bones.leap.rider_rise if actor.jumping else 0.
+		expected += actor.bones.stirrup_rise * lerpf(actor.mount.rider_lift, 1., push) * actor.rig.scale
+	peaks.x = maxf(peaks.x, expected.distance_to(actor.mount._saddle.to_local(contact)))
+	for leg in actor.mount._legs:
+		if not leg.planted:
+			planted.erase(leg)
+			continue
+		var sole: Vector3 = leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
+		if planted.has(leg):
+			peaks.y = maxf(peaks.y, sole.distance_to(planted[leg]))
+			peaks.z += 1.
+		planted[leg] = sole
+	return peaks
+
+
 func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	var actor = game.actors[lead.id]
@@ -683,6 +706,8 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 		var start := 4.6 * (1. + .48 * float(game.world.jumps[lead.hero_id].duration)) if _foot_bridge else 10.67
 		for direction in [1., -1.]:
 			var label := "climb" if direction > 0. else "descend"
+			var planted := {}
+			var peaks := Vector3.ZERO
 			var edge: float = landmark.x + (8. if direction > 0. else 17.)
 			var travel: Vector3 = Vector3.RIGHT * direction
 			actor.rotation.y = direction * PI * .5
@@ -704,6 +729,8 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 					game.weather.track(game.state, game.actors)
 				if frame < 0:
 					continue
+				if actor.mount:
+					peaks = _bridge_contact(actor, planted, peaks)
 				if frame % 9 != 0:
 					await RenderingServer.frame_post_draw
 					continue
@@ -716,6 +743,9 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 				var sample := {"frame": frame, "rider": actor.rig.global_position, "hero": lead.hero_id, "mount": actor._mount_model}
 				if actor.mount:
 					sample.saddle = actor.mount._saddle.global_position
+					sample.seat_mm = peaks.x * 1000.
+					sample.slip_mm = peaks.y * 1000.
+					sample.planted = int(peaks.z)
 				sample.camera = _benchmark_camera()
 				_capture_motion(key, sample)
 				if OS.has_feature("web"):
