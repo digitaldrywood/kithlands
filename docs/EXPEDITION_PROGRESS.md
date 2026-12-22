@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Choosing when to accept a quest
+
+In 24d72e5f pressing 1 leaves a quest offer open. [Before and after pressing 1 on Alden’s offer](proofs/expedition-offer-26nXcLVM/number.webp) shows the old automatic acceptance above the corrected dialog. Desktop labels show Enter and Esc when they fit. [Fenn’s portrait layout](proofs/expedition-offer-26nXcLVM/touch.webp) keeps the shorter touch labels. Numbered reward selection still works.
+
+I reproduced the failure on build 22969. On the corrected build, `node client/e2e/expedition-turn.mjs 22971 --hero=alden --opening --attack-range --narrow-trial --offer-click --patrol-tracker` verified that 1 kept the offer open, Esc postponed it, F reopened it, and clicking Accept advanced the story. Repeated with --hero=fenn --portrait instead of --hero=alden --offer-click to verify Enter. Both reached the first fight. Headless quest_sheet_test.gd and field_journal_test.gd, eight client tests, Prettier, npm run build and both headless Mac reloads passed. All 30 pack hashes stayed the same. Native window appearance remains unverified.
+
 ## December 21 · A pearl and a kelp frond
 
 In 99f0fb62 the Glasshouse has a kelp relief and the dispensary has a shell with a pearl. See [both approaches before and after](proofs/expedition-doors-xU77RIN0/entry.webp) and [both lighting states](proofs/expedition-doors-xU77RIN0/light.webp). I inspected the Chrome captures. The shield partly covers the plaques when standing against the doors. The first pearl protruded beyond the 2.8 m clearance. Recessing it cleared field_exterior_test.gd across 27 roofs. Native Metal comparison remains open.
