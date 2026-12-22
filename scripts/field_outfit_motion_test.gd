@@ -51,16 +51,21 @@ func _run() -> void:
 		var data = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
 		for story in data.stories:
 			jumps[story.id] = story.jump
+	var rigs_only := "--rigs" in OS.get_cmdline_user_args()
 	var count := 0
 	for hero in roster:
 		for path in hero.paths:
-			if jumps.is_empty():
+			if rigs_only:
+				await _trial(hero.id, classes[path], {}, false, true)
+			elif jumps.is_empty():
 				await _trial(hero.id, classes[path])
 			else:
 				for reverse in [false, true]:
 					await _trial(hero.id, classes[path], jumps[hero.id], reverse)
 			count += 1
-	if not jumps.is_empty():
+		if rigs_only:
+			print(hero.id, " ", hero.paths.size(), " classes, ", 9 if hero.id == "fenn" else 13, " bones per rig")
+	if rigs_only or not jumps.is_empty():
 		_check(count == 38, "incomplete roster")
 		quit(int(failed))
 		return
@@ -93,7 +98,68 @@ func _run() -> void:
 	quit(int(failed))
 
 
-func _trial(id: String, card: Dictionary, profile := {}, reverse := false) -> void:
+func _check_rig(a: ACTOR, label: String, swimmer: bool) -> void:
+	var bones: Skeleton3D = a.bones
+	var parents := {"Traveler": "", "Cowl": "Traveler", "Mantle": "Traveler"}
+	for side: String in ["L", "R"]:
+		parents["Glove" + side] = "Traveler"
+		parents["Wrist" + side] = "Glove" + side
+		if not swimmer:
+			parents["Thigh" + side] = "Traveler"
+			parents["Boot" + side] = "Thigh" + side
+			parents["Sole" + side] = "Boot" + side
+	if swimmer:
+		parents.Tail = "Traveler"
+		parents.Fluke = "Tail"
+	_check(bones.get_bone_count() == parents.size(), label + " unexpected bone count")
+	_check((bones._swimmer != null) == swimmer, label + " wrong locomotion rig")
+	var body := a.rig.find_child("Traveler", true, false) as Node3D
+	for joint: String in parents:
+		var index := bones.find_bone(joint)
+		var nameplate := label + " " + joint
+		_check(index >= 0 and bones._ids.get(joint, -1) == index, nameplate + " missing bone")
+		if index < 0:
+			continue
+		var parent: String = parents[joint]
+		var expected := -1 if parent.is_empty() else bones.find_bone(parent)
+		_check(bones.get_bone_parent(index) == expected, nameplate + " wrong parent")
+		var rest := bones.get_bone_global_rest(index)
+		var pose := bones.get_bone_global_pose(index)
+		_check(rest.is_finite() and absf(rest.basis.determinant()) > .00001, nameplate + " invalid rest")
+		_check(pose.is_finite() and absf(pose.basis.determinant()) > .00001, nameplate + " invalid pose")
+		if not joint.begins_with("Sole"):
+			var part := body if joint == "Traveler" else body.find_child(joint, true, false) as Node3D
+			_check(part != null and part.global_transform.is_equal_approx(bones.global_transform * pose), nameplate + " detached mesh")
+			_check_binding(bones, "Bind" + joint, index, nameplate)
+		if joint.begins_with("Boot") or joint.begins_with("Sole"):
+			_check_binding(bones, "Dress" + joint, index, nameplate)
+	_check(a.attire.relics.hand.get_parent() == body.get_node("GloveR/WristR"), label + " detached grip")
+	if swimmer:
+		_check(body.has_node("Tail/FittedLegs") and body.has_node("Tail/Fluke/FittedFeet"), label + " missing tail fittings")
+		return
+	for side: String in ["L", "R"]:
+		var shoe := bones.get_node_or_null("ArticulatedBoot" + side) as MeshInstance3D
+		if not shoe or not shoe.skin or shoe.skin.get_bind_count() != 3:
+			_check(false, label + " missing boot skin " + side)
+			continue
+		_check(shoe.get_node_or_null(shoe.skeleton) == bones, label + " detached boot " + side)
+		var shin := bones.get_bone_global_rest(bones.find_bone("Boot" + side))
+		for slot in 3:
+			var joint: String = ["Boot", "Sole", "Thigh"][slot] + side
+			var index := bones.find_bone(joint)
+			_check(shoe.skin.get_bind_bone(slot) == index, label + " wrong skin joint " + joint)
+			var bind := bones.get_bone_global_rest(index) * shoe.skin.get_bind_pose(slot)
+			_check(bind.is_equal_approx(shin), label + " wrong bind pose " + joint)
+
+
+func _check_binding(bones: Skeleton3D, key: String, index: int, label: String) -> void:
+	var link := bones.get_node_or_null(key) as BoneAttachment3D
+	_check(link != null and link.bone_idx == index, label + " wrong attachment " + key)
+	if link:
+		_check(link.transform.is_equal_approx(bones.get_bone_global_pose(index)), label + " stale attachment " + key)
+
+
+func _trial(id: String, card: Dictionary, profile := {}, reverse := false, rigs_only := false) -> void:
 	var a := ACTOR.new()
 	root.add_child(a)
 	var info := {
@@ -127,6 +193,20 @@ func _trial(id: String, card: Dictionary, profile := {}, reverse := false) -> vo
 				"armor_type": card.starter_armor if slot != "neck" else ""
 			}
 		)
+	if rigs_only:
+		for items: Array in [[], kit]:
+			a.attire.refresh(items, card.role, card.title, card)
+			if not items.is_empty():
+				a.gesture("attack")
+			for tick in 8:
+				a._process(1. / 60.)
+			await process_frame
+			await process_frame
+			var label := "%s %s %s" % [id, card.title, "starter" if items.is_empty() else "fitted"]
+			_check(a.bones.career == card.title, label + " inactive class")
+			_check_rig(a, label, id == "fenn")
+		a.free()
+		return
 	a.attire.refresh(kit, card.role, card.title, card)
 	var bones: Skeleton3D = a.bones
 	bones._time = 0.
