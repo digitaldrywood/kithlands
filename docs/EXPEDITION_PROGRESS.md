@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · When wildlife scatters
+
+On 49993b2c the swifts and fish pitch into the climb as a visitor approaches and ease back onto their route when the visitor moves away. At 60 Hz the largest angle between a fish and its path fell from 52.52° to 6.10° and for the Alden swift from 37.97° to 4.53°. The crab now plants alternating leg pairs along the curved trail in either direction. All eight toe tips held within 0.8 mm across reversals on level ground and ±18% grades at 30, 60 and 120 Hz. Run `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" --quit-after 600` and `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" --quit-after 600 -- --flight`.
+
+`FIELD_ESCAPE_PATH=1 node client/e2e/expedition-benchmark.mjs 23339` passed on ac56bda1. I inspected all 27 frames of the [crab reversal](proofs/expedition-escape-Qz5Fa0ue/fenn-crab.webp), [Fenn shoal](proofs/expedition-escape-Qz5Fa0ue/fenn-escape.webp) and [Alden swift](proofs/expedition-escape-Qz5Fa0ue/alden-escape.webp). The last two shoal frames show the fish overlapping a resident in projection. Check clearance from the side before accepting that route. Native playback remains open.
+
+The normal browser export d47b3442 passed `node client/e2e/expedition-return.mjs 23340 rook --timing` and `node client/e2e/expedition-return.mjs 23340 fenn --timing` for saved arrival and reload. The live preview on 22114 served the identical pack. The original game on 19728 stayed online.
+
 ## December 22 · Every frame along the coast
 
 Chrome recorded 145 frames each around the Glasshouse coral, Ashfall basalt and caldera vent on 1b13a1e0. The route verifier checked 52 views and 435 camera samples. I inspected the HUD pairs, three contact sheets and [frames 0, 71 and 144 from each turn](proofs/expedition-recording-IFvtLmIp/turns.webp). The local viewer played all three sequences and paused at frame 71. The 14.5-second video plays at 30 fps. Capture overhead makes it unsuitable for measuring gameplay speed. The matching Metal run remains open.
