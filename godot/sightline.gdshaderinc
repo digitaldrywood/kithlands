@@ -18,7 +18,7 @@ float sight_cone(vec3 eye, vec3 ray, vec4 subject){
 	return (1.-smoothstep(.60,1.68,distance2))*(1.-smoothstep(.959,.999,t));
 }
 
-float view_coverage(vec3 p, vec3 eye, mat4 projection, vec2 squared_range){
+float view_coverage(vec3 p, vec3 eye, mat4 projection, vec2 squared_range, float radius_scale){
 	// Leave the floor and bridge decking intact, and never perforate the
 	// directional light's orthographic shadow map.
 	if(p.y<.135 || projection[3][3]>.5 || (field_lead.w+field_second.w+field_third.w)<=0.) return 0.;
@@ -26,11 +26,16 @@ float view_coverage(vec3 p, vec3 eye, mat4 projection, vec2 squared_range){
 	// A camera inside a wall needs a clear near plane. Fade only surfaces
 	// close to the eye, leaving distant sections of that mesh untouched.
 	float amount=1.-smoothstep(squared_range.x,squared_range.y,dot(ray,ray));
-	amount=max(amount,sight_cone(eye,ray,field_lead));
-	amount=max(amount,sight_cone(eye,ray,field_second));
-	amount=max(amount,sight_cone(eye,ray,field_third));
-	amount=max(amount,sight_cone(eye,ray,field_mark));
+	vec4 scale=vec4(1.,1.,1.,radius_scale);
+	amount=max(amount,sight_cone(eye,ray,field_lead*scale));
+	amount=max(amount,sight_cone(eye,ray,field_second*scale));
+	amount=max(amount,sight_cone(eye,ray,field_third*scale));
+	amount=max(amount,sight_cone(eye,ray,field_mark*scale));
 	return amount*smoothstep(.135,.19,p.y);
+}
+
+float view_coverage(vec3 p, vec3 eye, mat4 projection, vec2 squared_range){
+	return view_coverage(p,eye,projection,squared_range,1.);
 }
 
 bool cuts_view_range(vec3 p, vec3 eye, vec2 pixel, mat4 projection, vec2 squared_range){

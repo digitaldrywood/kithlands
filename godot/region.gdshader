@@ -152,7 +152,7 @@ void vertex(){
 			float overlap=max(table_overlap(field_lead,MODEL_MATRIX),table_overlap(field_second,MODEL_MATRIX));
 			overlap=max(overlap,table_overlap(field_third,MODEL_MATRIX));
 			vec3 top=MODEL_MATRIX[3].xyz+vec3(0.,.72,0.);
-			float cover=view_coverage(top,CAMERA_POSITION_WORLD,PROJECTION_MATRIX,vec2(1.44,6.25));
+			float cover=view_coverage(top,CAMERA_POSITION_WORLD,PROJECTION_MATRIX,vec2(1.44,6.25),.57);
 			cutting.w=max(overlap,smoothstep(.18,.6,cover));
 		}
 	}

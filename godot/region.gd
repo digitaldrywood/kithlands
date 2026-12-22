@@ -310,6 +310,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			if site.prop == "npc":
 				story_site(site)
 			else:
+				if site.has("solid"):
+					site.work_spot = Vector3(site.solid.x, 0., site.solid.z)
 				if site.id == "origin_alden_6":
 					site.work_spot = Vector3(site.x, 0., site.z - 1.36)
 				if site.id == "origin_rook_2":

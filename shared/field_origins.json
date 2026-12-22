@@ -42,6 +42,7 @@
     "id": "rook",
     "opening": {
       "speaker": "Ember jar",
+      "clearance": {"w": 1.64, "d": 1.64},
       "landmark": "the red jar with a glowing rim",
       "request": "One coal rattles in the jar. A cinderling scampers off on hot feet, a second coal wedged under its chin. Get it back before the mother tree’s roots freeze.",
       "recaps": [
@@ -88,6 +89,7 @@
     },
     "opening": {
       "speaker": "Speckled petals",
+      "clearance": {"w": 1.28, "d": 1.28},
       "landmark": "the pink flowers in a pot",
       "request": "The speckles rub off on your fingers. They smell of stagnant water. A bat shrieks from the well, drowning out the whisper of your name.",
       "recaps": [
@@ -127,6 +129,7 @@
     },
     "opening": {
       "speaker": "Rock face",
+      "clearance": {"w": 1.74, "d": 1.74},
       "landmark": "the pale crystal spikes",
       "request": "Three knocks answer yours through the stone. Get past the raiders and bring the children up in the lift.",
       "recaps": [
@@ -199,6 +202,7 @@
     "id": "fenn",
     "opening": {
       "speaker": "Discarded vials",
+      "clearance": {"w": 2.16, "d": 1.76},
       "landmark": "the blue-stained table",
       "request": "Blue dye leaks from a vial bearing your own fever draught label. A tideglass nymph lunges for the glass. Drive it back before it breaks the vial.",
       "recaps": [
@@ -284,6 +288,7 @@
     },
     "opening": {
       "speaker": "Reed shrine",
+      "clearance": {"w": 1.82, "d": 1.82},
       "landmark": "the green reed pipes",
       "request": "The reeds part around a pale seed drifting upstream. A bat skims the water and doubles back for another pass. Keep the seed safe until it takes root.",
       "recaps": [
@@ -323,6 +328,7 @@
     },
     "opening": {
       "speaker": "Broken oath",
+      "clearance": {"w": 2.16, "d": 1.76},
       "landmark": "the open book on the table",
       "request": "Only the last words of your oath survive the flood. Pass the guardian and find what remains of the cloister flame.",
       "recaps": [

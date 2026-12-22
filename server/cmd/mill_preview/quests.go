@@ -473,7 +473,19 @@ func (f *fieldSession) near(s fieldSite) bool {
 	if (s.Kind == "npc" || s.storyHost()) && !f.huntTrail(s) {
 		reach = 3.5
 	}
-	return f.anchor().dist(s.point) <= reach && f.mesh.clear(f.anchor(), s.point)
+	from := f.anchor()
+	if from.dist(s.point) <= reach && f.mesh.clear(from, s.point) {
+		return true
+	}
+	block := s.Solid
+	if block == nil || from.dist(block.point) > reach {
+		return false
+	}
+	edge := point{
+		max(block.X-block.W/2, min(from.X, block.X+block.W/2)),
+		max(block.Z-block.D/2, min(from.Z, block.Z+block.D/2)),
+	}
+	return f.mesh.clear(from, edge)
 }
 func (f *fieldSession) questItem(id string, amount int) {
 	if f.Marks == nil {

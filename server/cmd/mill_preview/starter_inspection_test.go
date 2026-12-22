@@ -27,6 +27,58 @@ func TestVeteranOpeningReward(t *testing.T) {
 	t.Fatal("missing recruit with an opening conversation")
 }
 
+func TestOpeningClearance(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		if d.Opening.Clearance == nil {
+			continue
+		}
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			s := f.place(d.stepID(0))
+			b := s.Solid
+			if b == nil || b.inside(s.point) {
+				t.Fatal("missing obstacle or obstructed interaction point", s)
+			}
+			a, z := b.point.add(point{-1.5, 0}), b.point.add(point{1.5, 0})
+			for _, rider := range []string{"", d.ID} {
+				f.rider = rider
+				m := f.travelMesh()
+				if m.clear(a, z) || m.slide(a, z.sub(a)) != a {
+					t.Fatal("can cross solid prop", rider)
+				}
+				path := m.route(a, z)
+				last := a
+				for _, next := range path {
+					if !m.clear(last, next) {
+						t.Fatal("obstructed detour", path)
+					}
+					last = next
+				}
+				if last != z {
+					t.Fatal("detour did not reach destination", path)
+				}
+			}
+			f.rider = ""
+			for _, at := range []point{a, z, s.point, b.point.add(point{0, -1.4})} {
+				f.Members[f.Leader] = at
+				if !f.near(s) {
+					t.Fatal("unreachable face", at, b)
+				}
+			}
+			f.Members[f.Leader] = b.point
+			restored := reloadOrders(t, f)
+			if restored.anchor() == b.point || !restored.near(s) || !restored.frame(false).Story.Offer {
+				t.Fatal("old save trapped inside opening prop", restored.anchor(), b)
+			}
+			use(t, restored, s.ID)
+			if card := restored.conversation(); card == nil || card.Name != s.Name {
+				t.Fatal("missing inspection after reload", card)
+			}
+		})
+	}
+}
+
 func TestStarterInspection(t *testing.T) {
 	for _, story := range fresh(t).storyDefs {
 		t.Run(story.ID, func(t *testing.T) {

@@ -24,6 +24,7 @@ type jumpProfile struct {
 type storyDef struct {
 	Opening struct {
 		Speaker, Request, Landmark string
+		Clearance                  *struct{ W, D float64 }
 		Recaps                     []string
 	}
 	Jump                      jumpProfile
@@ -121,6 +122,10 @@ func (f *fieldSession) initStories(dir string) error {
 		return err
 	}
 	var areas, sites, origins []json.RawMessage
+	var blocks []fieldRect
+	if err = json.Unmarshal(raw["blocks"], &blocks); err != nil {
+		return err
+	}
 	if err = json.Unmarshal(raw["areas"], &areas); err != nil {
 		return err
 	}
@@ -135,6 +140,11 @@ func (f *fieldSession) initStories(dir string) error {
 			item["prop"] = prop
 			if id == story.stepID(0) {
 				item["landmark"] = story.Opening.Landmark
+				if size := story.Opening.Clearance; size != nil {
+					block := fieldRect{p.add(point{0, -size.D/2 - .05}), size.W, size.D}
+					item["solid"] = block
+					blocks = append(blocks, block)
+				}
 			}
 		}
 		buf, _ := json.Marshal(item)
@@ -179,6 +189,9 @@ func (f *fieldSession) initStories(dir string) error {
 		}
 		if d.Opening.Speaker == "" || d.Opening.Request == "" || d.Opening.Landmark == "" {
 			return fmt.Errorf("missing opening conversation for %q", d.ID)
+		}
+		if size := d.Opening.Clearance; size != nil && (size.W <= 0 || size.D <= 0 || size.W >= 2*interactionReach || size.D >= 2*interactionReach || d.Steps[0][0] == "npc") {
+			return fmt.Errorf("invalid opening clearance for %q", d.ID)
 		}
 		if d.Jump.Style != d.ID || d.Jump.Height <= 0 || d.Jump.Duration <= 0 {
 			return fmt.Errorf("invalid jump profile for %q", d.ID)
@@ -323,7 +336,7 @@ func (f *fieldSession) initStories(dir string) error {
 	if len(seen) != len(f.heroes) {
 		return fmt.Errorf("each hero requires an origin")
 	}
-	for k, v := range map[string]any{"jumps": jumps, "trails": cards, "plans": f.planGuide(), "areas": areas, "sites": sites, "origins": origins, "patrols": f.world.Patrols} {
+	for k, v := range map[string]any{"blocks": blocks, "jumps": jumps, "trails": cards, "plans": f.planGuide(), "areas": areas, "sites": sites, "origins": origins, "patrols": f.world.Patrols} {
 		raw[k], err = json.Marshal(v)
 		if err != nil {
 			return err

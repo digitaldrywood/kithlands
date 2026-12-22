@@ -1680,7 +1680,41 @@ for (const [hero, skill] of subjects) {
         }
         await page.keyboard.press("h");
       }
-      if (bracken) {
+      if (process.argv.includes("--around-prop")) {
+        const block = firstSite.solid;
+        assert(block);
+        for (const side of [-1, 1]) {
+          const x = block.x + side * 1.5;
+          const z = block.z;
+          const walk = await fetch(base + "/step?slot=1", {
+            method: "POST",
+            body: JSON.stringify({ go: true, x, z }),
+          });
+          assert(walk.ok);
+          const route = await walk.json();
+          if (side === 1) assert(route.path.length >= 2);
+          const samples = [];
+          await page.waitForResponse(async (r) => {
+            if (!r.url().includes("/step?") || !r.ok()) return false;
+            const frame = await r.json();
+            const leader = frame.party[0];
+            samples.push(leader);
+            return (
+              !frame.path?.length &&
+              Math.hypot(leader.x - x, leader.z - z) < 0.1 &&
+              frame.nearby?.some((s) => s.id === firstSite.id)
+            );
+          });
+          for (const at of samples)
+            assert(
+              Math.abs(at.x - block.x) >= block.w / 2 - 0.001 ||
+                Math.abs(at.z - block.z) >= block.d / 2 - 0.001,
+            );
+          await shot(side === -1 ? "left" : "right");
+          assert((await command("")).story.offer);
+        }
+        await page.keyboard.press("f");
+      } else if (bracken) {
         await shot("near");
         await page.mouse.click(680, 330, { button: "right" });
       } else {

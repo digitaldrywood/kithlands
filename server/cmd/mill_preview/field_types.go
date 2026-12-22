@@ -27,11 +27,12 @@ type fieldCommand struct {
 }
 
 type fieldSite struct {
-	Landmark    string  `json:"landmark,omitempty"`
-	Tone        float64 `json:"tone,omitempty"`
-	Prop        string  `json:"prop,omitempty"`
-	Destination string  `json:"destination,omitempty"`
-	Requires    string  `json:"requires,omitempty"`
+	Solid       *fieldRect `json:"solid,omitempty"`
+	Landmark    string     `json:"landmark,omitempty"`
+	Tone        float64    `json:"tone,omitempty"`
+	Prop        string     `json:"prop,omitempty"`
+	Destination string     `json:"destination,omitempty"`
+	Requires    string     `json:"requires,omitempty"`
 	point
 	ID   string `json:"id"`
 	Name string `json:"name"`
