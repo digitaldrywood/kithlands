@@ -214,6 +214,13 @@ def sea_fan(root, bearing, growth):
         if not fine or len(path) == 3:
             face(colors[-1], *rings[-1])
 
+    def filament(a, b, width, color, end_color):
+        edge = normal.cross(b - a).normalized() * width
+        points = (a - edge, a + edge, b + edge * 0.64, b - edge * 0.64)
+        for vertex in points:
+            growth[tuple(vertex)] = (1.0, max(0.0, min(1.0, (vertex.y - root.y) / 1.46)))
+        face((color, color, end_color, end_color), *points)
+
     crown = root + up * 0.23 + normal * 0.055
     branch([root - up * 0.06, crown], [0.104, 0.056], ["81415b", "bc5966"])
     for side in sides:
@@ -231,8 +238,9 @@ def sea_fan(root, bearing, growth):
             elbow = crown + reach * 0.37 + bend + normal * curl
             wrist = crown + reach * 0.73 + bend * 0.72 + normal * (curl + 0.062)
             tip = crown + reach + up * length + normal * (curl * 2 + 0.035)
+            knuckle = wrist.lerp(tip, 0.63) + out * curl
             branch(
-                [crown, elbow, wrist, wrist.lerp(tip, 0.63) + out * curl, tip],
+                [crown, elbow, wrist, knuckle, tip],
                 [0.053, 0.041, 0.033, 0.021, 0.027],
                 ["bc5966", bark_color, tip_color, "ef9b8a", "fad4ab"],
             )
@@ -240,15 +248,19 @@ def sea_fan(root, bearing, growth):
                 split = joint + out * (direction * 0.099) + reach * 0.125 - normal * 0.041
                 end = split + up * (height * 0.52 + length * 0.35) + out * (0.04 + curl)
                 branch([joint, split, end], [0.026, 0.015, 0.022], [tip_color, "ef957b", "fbc19b"], True)
+            rib = [elbow, elbow.lerp(wrist, 0.54), wrist, wrist.lerp(knuckle, 0.58), knuckle]
             if previous:
-                inner, outer = previous
-                for a, b in (
-                    (inner, elbow.lerp(wrist, 0.43)),
-                    (elbow.lerp(wrist, 0.43), outer),
-                    (outer, wrist.lerp(tip, 0.37)),
-                ):
-                    branch([a, b], [0.014, 0.009], [bark_color, tip_color], True)
-            previous = elbow.lerp(wrist, 0.1), wrist
+                stem = previous[0]
+                for j in range(4):
+                    inner, outer = previous[j], rib[j]
+                    joint = inner.lerp(outer, 0.48 + 0.12 * sin(i + j * 2.4))
+                    joint += normal * (0.021 * cos(j * 1.7 + i)) + up * 0.04
+                    tint = "ef957b" if j >= 2 else tip_color
+                    filament(stem, joint, 0.018, bark_color, tint)
+                    filament(joint, inner.lerp(previous[j + 1], 0.92), 0.013, tint, tip_color)
+                    filament(joint, outer.lerp(rib[j + 1], 0.71), 0.014, tint, "fbc19b")
+                    stem = joint
+            previous = rib
 
 
 def cup_polyp(root, tip, pigment, phase):
@@ -294,6 +306,7 @@ def shelf():
                 p = q + up * h + radial(k * 2.39) * 0.165
                 t = p + up * u(0.22, 0.6) + radial(k * 2.39) * 0.12
                 cup_polyp(p, t, pick(["50629e", "785d9d"]), k * 2.39)
+
     def fan_uv(_tint, points):
         return [growth.get(tuple(point), (0.0, 0.0)) for point in points]
 
