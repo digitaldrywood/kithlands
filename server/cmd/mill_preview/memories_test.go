@@ -74,7 +74,7 @@ func claimMemory(t *testing.T, f *fieldSession, q questDef, index int) {
 
 func investigateMemory(t *testing.T, f *fieldSession, q questDef) {
 	t.Helper()
-	site := f.place(q.To)
+	site := f.place(q.inspectionSite())
 	if f.hostStatus(q) != "active" || f.questAction("quest:"+q.ID) || f.questDirections(q).To != site.ID {
 		t.Fatal("stock bypassed investigation", q.ID)
 	}
@@ -88,7 +88,7 @@ func investigateMemory(t *testing.T, f *fieldSession, q questDef) {
 	f.useSite(site.ID)
 	f.interact()
 	if f.anchor() != start || f.Progress.Message != q.Finding || f.hostStatus(q) != "ready" || f.investigationAt(site.ID) != nil {
-		t.Fatal("missing local finding", q.ID, f.Progress.Message)
+		t.Fatal("missing local finding", q.ID, f.Progress.Message, site.ID, start, site.point, f.near(site), f.pending, f.guardedSite(site))
 	}
 	if f.count(q.Item) != count || f.Refill[site.ID] != f.Elapsed+30 || !f.Progress.Picked {
 		t.Fatal("investigation changed stock", q.ID)
@@ -313,6 +313,40 @@ func TestCompanionEvidence(t *testing.T) {
 	}
 }
 
+func readyFerryLights(t *testing.T) *fieldSession {
+	t.Helper()
+	f := fresh(t)
+	f.unlock("oren")
+	f.swap("oren")
+	f.Chapters = map[string]int{"oren": len(f.story("oren").Steps)}
+	f.questItem("done:bond_oren_0", 1)
+	f.questItem("done:bond_oren_2", 1)
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:bond_oren_3") {
+		t.Fatal("missing ferry chapter")
+	}
+	f.give("moss", 4)
+	if !f.remoteQuestAction("use:frog_mooring") || f.investigationAt("moss") != nil {
+		t.Fatal("wrong ferry directions")
+	}
+	f.warp(f.place("frog_mooring").point)
+	return f
+}
+
+func TestFerryLights(t *testing.T) {
+	f := reloadOrders(t, readyFerryLights(t))
+	v := f.frame(false)
+	if v.FerryLights != 4 || v.FerryLit || len(v.Nearby) == 0 || v.Nearby[0].ID != "frog_mooring" {
+		t.Fatal("missing launch prompt", v.Nearby)
+	}
+	use(t, f, "frog_mooring")
+	f = reloadOrders(t, f)
+	v = f.frame(false)
+	if !v.FerryLit || v.FerryLights != 4 || v.BoatsLit || f.investigationAt("frog_mooring") != nil || f.count("moss") != 4 {
+		t.Fatal("launch lost or changed the memorial or delivery")
+	}
+}
+
 func readyRollCall(t *testing.T) *fieldSession {
 	t.Helper()
 	f := fresh(t)
@@ -423,11 +457,11 @@ func TestMemoryBranches(t *testing.T) {
 						checkReserveStory(t, f, id, q.Leads[branch])
 					}
 					if q.Item != "" {
-						if !f.remoteQuestAction("use:" + q.To) {
+						if !f.remoteQuestAction("use:" + q.inspectionSite()) {
 							t.Fatal("allowed remote inspection", id)
 						}
 						f.Lineup[0] = ""
-						if f.investigationAt(q.To) != nil {
+						if f.investigationAt(q.inspectionSite()) != nil {
 							t.Fatal("could investigate without companion")
 						}
 						f.Lineup[0] = h.ID
@@ -490,7 +524,7 @@ func TestMemoryBranches(t *testing.T) {
 					f.Lineup[0] = h.ID
 					claimMemory(t, f, q, branch)
 					if q.Investigate != "" {
-						checkDiscovery(t, f, id, f.place(q.To).Name, q.Finding)
+						checkDiscovery(t, f, id, f.place(q.inspectionSite()).Name, q.Finding)
 					} else if q.Evidence != nil {
 						checkDiscovery(t, f, id, "", "")
 					}

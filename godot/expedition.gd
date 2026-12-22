@@ -17,6 +17,7 @@ var stable := preload("res://stable.gd").new()
 var tactics := preload("res://party_orders.gd").new()
 var shelf := preload("res://company_shelf.gd").new()
 var weather := Atmosphere.new()
+var frog_ferries := preload("res://paper_boats.gd").new()
 var memorial := preload("res://paper_boats.gd").new()
 var feedback := Feedback.new()
 var trail := preload("res://field_trail.gd").new()
@@ -166,6 +167,9 @@ func _ready() -> void:
 		optics.dof_blur_amount = 0.095
 		camera.attributes = optics
 	add_child(weather)
+	frog_ferries.lamp_tint = Vector3(.28, 2.6, 1.65)
+	frog_ferries.position.z = 6.75
+	add_child(frog_ferries)
 	add_child(memorial)
 	weather.setup(null, camera, true)
 	add_child(climate)
@@ -2118,6 +2122,7 @@ func _process(dt: float) -> void:
 	if wheel and weather.turn_wheel(wheel, dt, state.get("mill_running", false)):
 		if center.distance_squared_to(wheel.global_position) < 196. and not feedback.indoors:
 			feedback.mill_paddle(Vector2(wheel.global_position.x, wheel.global_position.z))
+	frog_ferries.drift(state.get("ferry_lights", 0), center, dt, state.get("ferry_lit", false))
 	memorial.drift(state.get("paper_boats", 0), center, dt, state.get("boats_lit", false))
 	if feedback.score:
 		feedback.score.reading = (

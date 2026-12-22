@@ -3,6 +3,7 @@ extends Node3D
 const MOORINGS := [0, 2, 5, 3, 6, 1, 4]
 var boats: Array[MeshInstance3D] = []
 var lamps: Array[ShaderMaterial] = []
+var lamp_tint := Vector3.ONE
 var clock := 0.
 var ceremony := 0.
 var pattern: ArrayMesh
@@ -75,6 +76,7 @@ func _launch() -> void:
 	skiff.scale *= .64 + .042 * (boats.size() % 3)
 	var lamp := ShaderMaterial.new()
 	lamp.shader = gleam
+	lamp.set_shader_parameter(&"tint", lamp_tint)
 	skiff.set_surface_override_material(1, lamp)
 	add_child(skiff)
 	boats.append(skiff)
@@ -100,7 +102,9 @@ func drift(count: int, center: Vector3, dt: float, lit: bool = false) -> void:
 		skiff.visible = i < count
 		if not skiff.visible:
 			continue
-		var slot := float(MOORINGS[i]) / MOORINGS.size() if count <= MOORINGS.size() else float(i) / count
+		var slot := float(i) / count
+		if lamp_tint == Vector3.ONE and count <= MOORINGS.size():
+			slot = float(MOORINGS[i]) / MOORINGS.size()
 		var phase := slot * TAU + .21 * clock
 		var x := .81 * cos(phase) + .016 * sin(phase * 3. + clock)
 		var z := 2.32 + .82 * sin(phase)
@@ -115,6 +119,7 @@ func drift(count: int, center: Vector3, dt: float, lit: bool = false) -> void:
 const WICK := """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_transform;
+uniform vec3 tint = vec3(1.0);
 uniform float fire = 0.0;
 varying float layer;
 varying float pulse;
@@ -139,7 +144,7 @@ void fragment() {
 		float halo = max(0.0, 1.0 - length(p));
 		p.x += p.y * sin(TIME * 6.) * 0.13;
 		float flame = 1.0 - smoothstep(0.02, 0.14, length(p * vec2(1.3 + p.y * 2., 0.78 / pulse)));
-		ALBEDO = vec3(.72, .24, .04) * halo * halo * halo + vec3(2.1, 1.45, .53) * flame;
+		ALBEDO = tint * (vec3(.72, .24, .04) * halo * halo * halo + vec3(2.1, 1.45, .53) * flame);
 		ALPHA = fire * pulse;
 	} else {
 		p.y -= .22;
@@ -149,7 +154,7 @@ void fragment() {
 		float ripple = edge * smoothstep(.04, .39, trailing) * (1. - smoothstep(.46, 1.13, trailing));
 		float glint = .68 + .32 * sin(28. * p.y + TIME * 6. + 2. * sin(p.x * 9.));
 		float falloff = max(0., 1. - length(p * vec2(1.08, 1.39)));
-		ALBEDO = vec3(.88, .39, .075) * fire * falloff * falloff + vec3(.26,.41,.4) * ripple;
+		ALBEDO = tint * vec3(.88, .39, .075) * fire * falloff * falloff + vec3(.26,.41,.4) * ripple;
 		ALPHA = glint * pulse;
 	}
 }

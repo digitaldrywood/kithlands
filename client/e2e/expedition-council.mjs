@@ -116,6 +116,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_REWARD: reward ? "1" : "0",
     KITHLANDS_COUNCIL_LOCAL: localStop ? String(localStop) : "",
     KITHLANDS_COUNCIL_FIRST: firstOffer ? "1" : "0",
+    KITHLANDS_COUNCIL_FERRY: process.argv.includes("--ferry") ? "1" : "0",
     KITHLANDS_COUNCIL_ROLL_CALL: process.argv.includes("--roll-call")
       ? "1"
       : "",
@@ -253,6 +254,18 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await frame((f) => f.party?.length, 60000);
+  if (process.argv.includes("--ferry")) {
+    await frame((f) => f.ferry_lights === 4 && !f.ferry_lit);
+    await shot("moored");
+    const lit = frame((f) => f.ferry_lit && f.ferry_lights === 4);
+    await press("f");
+    await lit;
+    await page.waitForTimeout(1300);
+    await shot("lit");
+    assert.deepEqual(errors, []);
+    console.log("PASS ferry lights");
+    return;
+  }
   if (crossing) {
     const state = await frame((f) => f.pinned === "letter");
     const hunt = state.quests.find((q) => q.id === "letter");

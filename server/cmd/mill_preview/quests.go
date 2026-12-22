@@ -100,6 +100,7 @@ type questDef struct {
 	Leads, Endings                                                []string
 	Campaign                                                      bool
 	guardName                                                     string
+	LaunchSite                                                    string
 	WorkSite, WorkLine, Landmark, Investigate, Finding            string
 	Signals                                                       []memorySignal
 	Keepsake                                                      *memoryKeepsake
@@ -196,6 +197,8 @@ type questView struct {
 	WatchLit    bool              `json:"watch_lit,omitempty"`
 	QuestHosts  map[string]string `json:"quest_hosts,omitempty"`
 	MillRunning bool              `json:"mill_running,omitempty"`
+	FerryLit    bool              `json:"ferry_lit,omitempty"`
+	FerryLights int               `json:"ferry_lights,omitempty"`
 	Boats       int               `json:"paper_boats,omitempty"`
 	RiverCrowd  bool              `json:"river_crowd,omitempty"`
 	BoatsLit    bool              `json:"boats_lit,omitempty"`
@@ -1684,7 +1687,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			if active && f.near(dest) && dest.ID == f.activeSpeaker(q) {
 				row.Speaker = dest.ID
 			}
-			if dest.ID == q.WorkSite && f.needsInvestigation(q) {
+			if (dest.ID == q.WorkSite || dest.ID == q.LaunchSite) && f.needsInvestigation(q) {
 				row.Label = q.Investigate
 			} else if dest.Kind == "search" {
 				row.Label = "Search " + dest.Name

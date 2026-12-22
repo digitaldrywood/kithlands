@@ -57,6 +57,9 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
 			}
 			q.ID = memoryID(id, i)
+			if q.LaunchSite != "" && (q.Item == "" || f.place(q.LaunchSite).Kind != "search") {
+				return fmt.Errorf("invalid ferry launch for %s", q.ID)
+			}
 			for _, signal := range q.Signals {
 				if strings.TrimSpace(signal.Prompt) == "" || strings.TrimSpace(signal.Action) == "" || signal.Beats < 1 || signal.Beats > 4 {
 					return fmt.Errorf("invalid signal for %s", q.ID)
@@ -186,7 +189,7 @@ func (f *fieldSession) questDiscovery(q questDef) *journalDiscovery {
 		return &journalDiscovery{Source: q.Evidence.Name, Finding: q.Evidence.Finding}
 	}
 	if q.Investigate != "" && f.Marks["investigate:"+q.ID] == 2 {
-		return &journalDiscovery{Source: f.place(q.To).Name, Finding: q.Finding}
+		return &journalDiscovery{Source: f.place(q.inspectionSite()).Name, Finding: q.Finding}
 	}
 	return nil
 }
@@ -218,6 +221,12 @@ func (f *fieldSession) huntRoleConflict(q questDef) string {
 func (f *fieldSession) awayBonds(frame *fieldFrame) {
 	for _, q := range f.memories {
 		done := f.done(q.ID)
+		if q.LaunchSite != "" {
+			frame.FerryLit = done || f.Marks["investigate:"+q.ID] == 2
+			if frame.FerryLit || f.investigationAt(q.LaunchSite) != nil {
+				frame.FerryLights = q.Goal
+			}
+		}
 		if (!done && !f.memoryAccepted(q)) || slices.Contains(f.Lineup[:f.Progress.Size], q.Companion) {
 			continue
 		}
@@ -320,22 +329,27 @@ func (f *fieldSession) needsInvestigation(q questDef) bool {
 	return q.Investigate != "" && f.Marks["investigate:"+q.ID] == 1 && (q.WorkSite == "" || f.progress(q) >= q.Goal)
 }
 
-func (f *fieldSession) investigationAt(site string) *questDef {
-	if site != "" {
-		for i := range f.questBook {
-			q := &f.questBook[i]
-			if q.WorkSite == site && f.needsInvestigation(*q) && f.hostStatus(*q) == "active" {
-				return q
-			}
-		}
+func (q *questDef) inspectionSite() string {
+	if q.LaunchSite != "" {
+		return q.LaunchSite
 	}
-	if _, ok := f.economy.Nodes[site]; !ok && f.economy.Plots[site] == "" {
+	return q.To
+}
+
+func (f *fieldSession) investigationAt(site string) *questDef {
+	if site == "" {
 		return nil
+	}
+	for i := range f.questBook {
+		q := &f.questBook[i]
+		if q.WorkSite == site && f.needsInvestigation(*q) && f.hostStatus(*q) == "active" {
+			return q
+		}
 	}
 	var next *questDef
 	for i := range f.memories {
 		q := &f.memories[i]
-		if q.To != site || !f.needsInvestigation(*q) || !f.memoryActive(*q) || f.deliveryCount(*q) < q.Goal {
+		if q.inspectionSite() != site || !f.needsInvestigation(*q) || !f.memoryActive(*q) || f.deliveryCount(*q) < q.Goal {
 			continue
 		}
 		if q.ID == f.Pinned {
