@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Finding a choice after camp
+
+7a855d34 gives returning players nine seconds to read a pending decision, with separate controls to continue or mark the site. I compared [Ada and the fishing objective](proofs/expedition-return-map-iBvGOJoW/ada.webp) on a portrait touch viewport and [Seta and the Cinder Tollman](proofs/expedition-return-map-iBvGOJoW/seta.webp) with a desktop mouse. Each sequence shows the original card, revised card and map. The party stayed still, both objectives survived and the map kept unexplored terrain hidden. The original portrait tap missed the button. The corrected client/e2e/expedition-council.mjs --resume-chapter --map-decision checks on Alden --unpledged --portrait and Rook --approach --keyboard also reject opening the save shelf when closing the map.
+
+The expanded map now closes on combat entry. I inspected [the approach and first dive](proofs/expedition-return-map-iBvGOJoW/bat.webp) with client/e2e/expedition-turn.mjs --hero=alden --opening --attack-range --narrow-trial --patrol-tracker --map-contact --first-victory. Alden collected six gold and a Stonecut edge of the Oak and advanced to the millstone. The atlas regression failed before the fix and passed afterward, including reopening the map during combat. Headless dialogue and journal tests, eight client tests, Prettier, client build, all 30 archives and local Mac Fenn and Rook first-quest save reloads passed. Native rendered and physical tablet comparisons remain open.
+
 ## December 21 · Reopening an unanswered choice
 
 df28b1cc puts an unanswered decision under Story so far. Compare [Rook’s journal](proofs/expedition-decisions-c4RgqPQo/journal.webp) before and after. In range, the gold link [reopens both options](proofs/expedition-decisions-c4RgqPQo/reopened.webp) without selecting a path. The blue link [marks the site](proofs/expedition-decisions-c4RgqPQo/location.webp) without walking or changing objectives. The [nearby tracker](proofs/expedition-decisions-c4RgqPQo/dismissed.webp) names Seta’s tally. After [walking away from Ada](proofs/expedition-decisions-c4RgqPQo/walk.webp), the tracker gives her bearing separately from the fishing objective.
