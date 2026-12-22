@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Frostblades at rest
+
+[Before and after](proofs/expedition-contact-dEW69LnA/frost.webp) shows Kest, Fenn and Vara with three regional blades and three shoulder sets. Vara also wears a split leather winter skirt. Main hand, shoulder and leg loot replace the corresponding parts independently. Across 38 combinations the headless fitting, bow, replacement, surface, rig, motion and fall checks passed. The browser creator tour covered all 38 combinations and restored the hero on reload. The Brotli compressed game pack grew from 12,369,180 to 12,643,647 bytes between 70403134 and af5c049f, including the other gameplay and rendering changes.
+
+[Resting posture](proofs/expedition-contact-dEW69LnA/poses.webp) shows Alden, Mira and Oren above Brin, Rook and Sol, with Kest, Fenn and Vara below. The --rest check in scripts/field_outfit_motion_test.gd measured distinct torso offsets for all nine, consistent across their classes at 30, 60 and 120 Hz. All released their standing offset within a quarter second of movement. These images cover founder posture and cultural fittings. They do not establish native animation or enemy acceptance.
+
 ## December 22 · The Toll Collector reaches Rook
 
 [Turn, reach, contact and recoil](proofs/expedition-contact-dEW69LnA/claw.webp) show Rook facing the full-size Toll Collector at 1.55 m. Before 96951895 the nearest upper claw missed the torso axis by 51 to 64 cm in 24 measured strikes. After the change, 72 headless strikes at 12, 30, 60 and 120 Hz covered both claws, turns, a circling target and straight approaches. Peak distance to the axis was 15.55 cm. The FIELD_GUARDIAN_LUNGE=contact browser replay measured 11.37 cm at impact. The visual adjustment preserves the server’s attack reach and damage timing.
