@@ -149,6 +149,41 @@ func _check_fishing(region: Shore, world: Dictionary) -> void:
 func _check_race(sky: Node3D) -> void:
 	var valley: Node3D = load("res://assets/mill.glb").instantiate()
 	root.add_child(valley)
+	sky.fit_valley(valley)
+	var eye := Vector3(7., 6., -8.)
+	var bridge := Vector4(0., 1., 0., 1.)
+	var clear := Vector3(-5., 5., 3.)
+	for slot in 4:
+		sky.sightlines[slot] = bridge
+		for hz: int in [30, 60, 120]:
+			var dt := 1. / hz
+			sky.frame_mill(eye, dt, false)
+			if sky.mill_cut <= 0. or sky.mill_cut > .21:
+				push_error("Abrupt mill transition")
+				failed = true
+			for i in hz / 4:
+				sky.frame_mill(eye, dt, false)
+			if sky.mill_cut != 1. or sky.mill_shell.size() != 2:
+				push_error("Mill still blocks sightline %d" % slot)
+				failed = true
+			for material in sky.mill_shell:
+				if material.get_shader_parameter("mill_cut") != 1.:
+					push_error("Mill shell and lanterns out of sync")
+					failed = true
+			for i in hz / 2:
+				sky.frame_mill(clear, dt, false)
+			if sky.mill_cut != 0.:
+				push_error("Mill did not return")
+				failed = true
+		sky.frame_mill(eye, .01, true)
+		if sky.mill_cut != 1.:
+			push_error("Reduced motion still animates the mill")
+			failed = true
+		sky.sightlines[slot] = Vector4.ZERO
+		sky.frame_mill(eye, 0., false)
+	if sky.mill_cut != 0. or sky.mill_blocks(Vector3(7., 10., -8.), Vector3(2., 8., -4.)):
+		push_error("Mill hidden without a blocked sightline")
+		failed = true
 	var wheel: Node3D = valley.find_child("MillWheel", true, false)
 	var hub := wheel.global_position
 	if hub.distance_to(Vector3(1.2, 1.14, -4.)) > .001:

@@ -2834,6 +2834,7 @@ func _follow_party(dt: float) -> void:
 				camera.position.y += lift / step
 	camera.look_at(focus)
 	if booted:
+		weather.frame_mill(camera.global_position, dt, reduced)
 		_clear_travel_view()
 		hud.warning_obstacles.clear()
 		if in_combat and hud.sheet.size.x >= 940 and hud.FOCUS.selectable_cast(hud):

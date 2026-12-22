@@ -6,6 +6,9 @@ var sun := DirectionalLight3D.new()
 var sky := Environment.new()
 var lamps: Array[OmniLight3D] = []
 var surfaces: Array[ShaderMaterial] = []
+var mill_shell: Array[ShaderMaterial] = []
+var mill_cut := 0.
+var sightlines: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
 var water := ShaderMaterial.new()
 var noise := NoiseTexture2D.new()
 var motes := CPUParticles3D.new()
@@ -174,12 +177,15 @@ func fit_valley(valley: Node3D) -> void:
 		if mesh.name == &"Lamplight":
 			var glass := ShaderMaterial.new()
 			glass.shader = preload("res://glass.gdshader")
+			mill_shell.append(glass)
 			mesh.material_override = glass
 			continue
 		if mesh.name in [&"MillWorks", &"MillWheel"]:
 			mesh.lod_bias = .58
 		var surface := ShaderMaterial.new()
 		surface.shader = preload("res://patina.gdshader")
+		if mesh.name == &"MillWorks":
+			mill_shell.append(surface)
 		surface.set_shader_parameter("oak", load("res://surfaces/oak.png"))
 		surface.set_shader_parameter("cleft", load("res://surfaces/cleft.png"))
 		surface.set_shader_parameter("grain", noise)
@@ -192,6 +198,28 @@ func fit_valley(valley: Node3D) -> void:
 	water.set_shader_parameter("millrace", load("res://surfaces/millrace.png"))
 	water.set_shader_parameter("gravel", load("res://surfaces/moraine.png"))
 	water.set_shader_parameter("swell", load("res://surfaces/swell.png"))
+
+
+static func mill_blocks(eye: Vector3, subject: Vector3) -> bool:
+	const HOUSE := AABB(Vector3(1.75, .44, -5.96), Vector3(4.5, 2.83, 4.18))
+	const EAVES := AABB(Vector3(1.24, 2.68, -6.56), Vector3(5.52, .95, 5.03))
+	const RIDGE := AABB(Vector3(2.55, 3.55, -6.56), Vector3(2.9, 2.2, 5.03))
+	return HOUSE.intersects_segment(eye, subject) != null or EAVES.intersects_segment(eye, subject) != null or RIDGE.intersects_segment(eye, subject) != null
+
+
+func frame_mill(eye: Vector3, dt: float, reduced: bool) -> void:
+	var blocked := false
+	if eye.distance_squared_to(Vector3(4., 3., -4.)) < 900.:
+		for subject in sightlines:
+			if subject.w > 0. and mill_blocks(eye, Vector3(subject.x, subject.y, subject.z)):
+				blocked = true
+				break
+	var target := float(blocked)
+	if target == mill_cut:
+		return
+	mill_cut = target if reduced or dt == 0. else move_toward(mill_cut, target, dt * (6. if blocked else 3.5))
+	for material in mill_shell:
+		material.set_shader_parameter("mill_cut", smoothstep(0., 1., mill_cut))
 
 
 func set_lamps(power: float) -> void:
@@ -294,6 +322,7 @@ func track(state: Dictionary, actors: Dictionary, speaker := Vector4.ZERO) -> vo
 				var chest: float = actor.rig.position.y + 1.02 * actor.rig.scale.y
 				var radius := (1.26 if i == 0 else 1.09) * maxf(1., actor.rig.scale.y)
 				ray = Vector4(point.x, point.y + chest, point.z, radius)
+		sightlines[i] = ray
 		RenderingServer.global_shader_parameter_set(keys[i], ray)
 	var target = actors.get(state.get("target", ""))
 	var mark := speaker
@@ -301,4 +330,5 @@ func track(state: Dictionary, actors: Dictionary, speaker := Vector4.ZERO) -> vo
 		var point: Vector3 = target.position
 		var height := clampf(target.anchor_height * .46, .55, 1.84)
 		mark = Vector4(point.x, point.y + height, point.z, clampf(height * 1.23, 1.12, 2.18))
+	sightlines[3] = mark
 	RenderingServer.global_shader_parameter_set(&"field_mark", mark)

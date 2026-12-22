@@ -8,6 +8,7 @@ uniform float wet;
 uniform bool timber;
 uniform bool foliage;
 varying vec3 local;
+uniform float mill_cut = 0.;
 varying vec3 world;
 varying vec3 face;
 void vertex(){
@@ -19,6 +20,7 @@ void vertex(){
 	}
 }
 void fragment(){
+	if(mill_cut>0. && PROJECTION_MATRIX[3][3]<.5 && world.z< -1.48 && world.x>1.12 && world.y>mix(6.5,.55,mill_cut)) discard;
 	if(cuts_view(world,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec3 n = abs(face);
 	vec2 p = n.y>max(n.x,n.z) ? local.xz : vec2(n.x>n.z?local.z:local.x,local.y);
@@ -29,6 +31,16 @@ void fragment(){
 	float sheen = wet*smoothstep(0.38,0.72,patchiness*.85+detail*.15);
 	if(foliage){sheen *= 0.16;}
 	ALBEDO = COLOR.rgb*stain*(1.0-0.18*sheen);
+	if(mill_cut>0. && world.y<.01 && n.y>.99 && abs(world.x-4.)<2. && abs(world.z+4.)<1.7){
+		float row=(world.x-2.)*5.;
+		float board=floor(row);
+		float variation=fract(board*.618);
+		vec2 plank=vec2(row,(world.z+4.)*.58+variation);
+		vec2 edge=abs(fract(plank)-.5);
+		float seam=max(smoothstep(.445,.50,edge.x),smoothstep(.491,.50,edge.y));
+		float surround=smoothstep(0.,.36,min(2.-abs(world.x-4.),1.7-abs(world.z+4.)));
+		ALBEDO *= vec3(.74,.58,.45)*(.76+.32*variation)*(1.-.78*seam)*(.41+.59*surround);
+	}
 	ROUGHNESS = mix(0.86,0.26,sheen);
 	SPECULAR = 0.14 + 0.27*sheen;
 	if(dot(NORMAL, VIEW)<0.0) NORMAL=-NORMAL;
