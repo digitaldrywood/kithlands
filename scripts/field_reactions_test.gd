@@ -41,6 +41,10 @@ func _run() -> void:
 			_fail("Missing guardian face or lantern on " + kind)
 		for slope in [Vector2.ZERO, Vector2(.17, -.13), Vector2(-.16, .19)]:
 			_sequence(actor, parts, slope)
+		if kind == "tollkeeper":
+			for rate in [12, 30, 60, 120]:
+				for sign_x in [-1., 1.]:
+					_turning_strike(rate, sign_x)
 		_stride(actor)
 		for hz in [30, 60, 120]:
 			for direction in [-1., 1.]:
@@ -49,6 +53,57 @@ func _run() -> void:
 		actor.free()
 	print("Guardians attacking, recoiling and landing on 3 grades: ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _turning_strike(hz: int, side: float) -> void:
+	var actor := KIT.new()
+	root.add_child(actor)
+	actor.spawn({"kind": "tollkeeper", "id": "study", "x": 0., "z": 0.}, true)
+	actor.rotation = Vector3.ZERO
+	actor.set_process(false)
+	actor.phase = 0.
+	actor.facing_target = true
+	actor.aim = Vector3(side * 2., 0., -.7)
+	actor.gesture("hit")
+	actor.strike_at(Vector3(side * .6, 0., -1.85))
+	var drift := 0.
+	var last := {}
+	var samples := 0
+	var restart_speed := 0.
+	var recent := {}
+	var was_stopped := false
+	for tick in hz * 2:
+		var before := actor.rotation.y
+		actor._process(1. / hz)
+		var stopped := absf(angle_difference(before, actor.rotation.y)) < .00001
+		var support := 0
+		for s in [-1., 1.]:
+			for i in 3:
+				var name := "Stilt" + str(i) + ("L" if s < 0. else "R")
+				var leg: Node3D = actor._creature._guardian._joints[name]
+				var toe := leg.to_global(Vector3((.692 - .036 * i) * s, -.518, .391 - .446 * i))
+				if was_stopped and not stopped:
+					restart_speed = maxf(restart_speed, toe.distance_to(recent[name]) * hz)
+				recent[name] = toe
+				if toe.y > .0015:
+					last.erase(name)
+					continue
+				support += 1
+				if stopped and last.has(name):
+					drift = maxf(drift, toe.distance_to(last[name]))
+					samples += 1
+				last[name] = toe
+		if support < 3:
+			_fail("Toll Collector lost its supporting tripod")
+		was_stopped = stopped
+		if tick == hz * 2 - 1 and support != 6:
+			_fail("Toll Collector never finished stepping")
+	print("Stilt strike ", hz, " Hz direction ", side, " planted drift ", drift, " restart speed ", restart_speed)
+	if restart_speed <= 0. or restart_speed > 9.:
+		_fail("Toll Collector snapped back into a pivot")
+	if drift > .006 or samples < hz:
+		_fail("Toll Collector dragged a planted leg after turning")
+	actor.free()
 
 
 func _retarget(actor: Node3D, parts: Dictionary) -> void:

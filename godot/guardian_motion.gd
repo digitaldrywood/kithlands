@@ -2,6 +2,7 @@ extends RefCounted
 ## Four low sprawled legs carry Lockjaw. The collector has two alternating
 ## tripods and handles both claws independently while the lantern sways.
 const STANCE := .57
+const SETTLE_STEP := .16
 
 var _joints: Dictionary = {}
 var _time := 0.
@@ -13,6 +14,10 @@ var _lag := 0.
 var _offset := Vector3.ZERO
 var _heading := Vector3.BACK
 var _arc := 0.
+var _stopped := 2. * SETTLE_STEP
+var _landing := Vector2.ZERO
+var _weight := Vector2.ZERO
+var _lift := Vector2.ZERO
 
 
 func bind(body: Node3D) -> void:
@@ -28,6 +33,10 @@ func reset() -> void:
 	_speed = 0.
 	_heading = Vector3.BACK
 	_arc = 0.
+	_stopped = 2. * SETTLE_STEP
+	_landing = Vector2.ZERO
+	_weight = Vector2.ZERO
+	_lift = Vector2.ZERO
 
 
 func travel(actor, movement: Vector3, turn: float, dt: float) -> void:
@@ -45,6 +54,23 @@ func travel(actor, movement: Vector3, turn: float, dt: float) -> void:
 	_time = fposmod(_time + cycles, 1.)
 	var pivot := smoothstep(.1, 1.8, absf(rotation) / maxf(.001, dt))
 	_speed = lerpf(_speed, maxf(actor.motion, pivot), 1. - exp(-dt * 13.))
+	if not croc:
+		_settle_tripods(dt, cycles > .000001)
+
+
+func _settle_tripods(dt: float, moving: bool) -> void:
+	_stopped = 0. if moving else minf(2. * SETTLE_STEP, _stopped + dt)
+	for i in 2:
+		if moving:
+			_weight[i] = move_toward(_weight[i], _speed, 9. * dt)
+			_lift[i] = move_toward(_lift[i], 0., 1.4 * dt)
+			_landing[i] = _weight[i]
+		else:
+			var t := fposmod(_time + .5 * i, 1.)
+			var delay := SETTLE_STEP if t < .5 else 0.
+			var progress := clampf((_stopped - delay) / SETTLE_STEP, 0., 1.)
+			_weight[i] = _landing[i] * (1. - smoothstep(0., 1., progress))
+			_lift[i] = .075 * _landing[i] * sin(PI * progress)
 
 
 func advance(
@@ -96,8 +122,11 @@ func advance(
 func _plant(part: Node3D, rest: Vector3, offset: float, stride: float, croc: bool) -> void:
 	var t := fposmod(_time + offset, 1.)
 	var swing := clampf((t - STANCE) / (1. - STANCE), 0., 1.)
-	var step := (.5 + (smoothstep(0., 1., swing) - t) / STANCE) * stride * _speed
-	var lift := sin(swing * PI) ** 2 * .125 * _speed
+	var tripod := 0 if offset == 0. else 1
+	var weight := _speed if croc else _weight[tripod]
+	var settle_lift := 0. if croc else _lift[tripod] * (1. - sin(PI * swing))
+	var step := (.5 + (smoothstep(0., 1., swing) - t) / STANCE) * stride * weight
+	var lift := sin(swing * PI) ** 2 * .125 * weight + settle_lift
 	var turning := smoothstep(.02, .82, absf(_arc)) * _speed if croc else 0.
 	if turning > 0.:
 		rest = rest.lerp(Vector3(.323 * signf(rest.x), -.414, rest.z), turning)
