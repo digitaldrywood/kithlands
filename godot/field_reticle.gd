@@ -205,7 +205,7 @@ func _hud_obstacles(unit: float) -> Array[Rect2]:
 		var map: Rect2 = game.atlas.get_global_transform_with_canvas() * game.atlas.window
 		reserved.append(Rect2(map.position / unit, map.size / unit))
 	if hud.pack.is_visible_in_tree():
-		var start := Vector2(hud.bar_start - 10., hud.pack.position.y - 28.)
+		var start := Vector2(hud.bar_start - 10., hud.sheet.size.y - hud.bar_offset - 132.)
 		reserved.append(Rect2(start, Vector2(hud.pack.get_rect().end.x + 10., hud.sheet.size.y) - start))
 	return reserved
 
@@ -502,7 +502,7 @@ static func cast_marks(scene) -> Array[Dictionary]:
 			continue
 		var unit: float = overlay.sheet.scale.x
 		var point := view.unproject_position(at) / unit
-		var screen := Rect2(Vector2.ZERO, overlay.sheet.size).grow(-8.).grow_side(SIDE_BOTTOM, -108.)
+		var screen := Rect2(Vector2.ZERO, overlay.sheet.size).grow(-8.).grow_side(SIDE_BOTTOM, -108. - overlay.bar_offset)
 		if not screen.has_point(point):
 			continue
 		if reserved.is_empty():

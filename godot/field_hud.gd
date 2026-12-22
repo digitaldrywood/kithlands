@@ -139,6 +139,8 @@ var canvas: CanvasItem = sheet
 var panels := preload("res://field_panels.gd").new()
 var hotkeys: Array[Button] = []
 var bar_start := 0.0
+var bar_offset := 0.0
+var touch_width := 0.
 var members: Array[PARTY_FRAME] = []
 var nearby: Array[Button] = []
 var more_actions := Button.new()
@@ -359,7 +361,16 @@ func _ready() -> void:
 	joystick.gui_input.connect(_move_stick)
 	joystick.visibility_changed.connect(_release_stick)
 	get_window().focus_exited.connect(_release_stick)
-	get_viewport().size_changed.connect(_layout)
+	get_viewport().size_changed.connect(_resize)
+	_resize()
+
+
+func _resize() -> void:
+	touch_width = get_window().size.x
+	if OS.has_feature("web"):
+		touch_width = float(JavaScriptBridge.get_interface("window").innerWidth)
+	elif OS.has_feature("android"):
+		touch_width /= maxf(1., DisplayServer.screen_get_dpi() / 160.)
 	_layout()
 
 
@@ -968,6 +979,15 @@ func _layout() -> void:
 	var h := sheet.size.y
 	if info.is_empty():
 		return
+	var length := 0
+	for i in mini(hotkeys.size(), skills.size()):
+		if skills[i].get("learned", true):
+			length += 1
+	var phone := touch and h >= w * 1.65 and touch_width <= 540
+	var columns := mini(length + 1, 5) if phone else length + 1
+	var stacked_bar := columns < length + 1
+	var pitch := 100. if phone else minf(72, (w - (40 if portrait else 580)) / float(columns))
+	bar_offset = (150. if stacked_bar else 22.) if phone else 0.
 	var targeted_heal := false
 	if touch and info.party.size() > 1:
 		for skill in info.skills:
@@ -1041,7 +1061,7 @@ func _layout() -> void:
 	steps.refresh(self, Vector2(16, dy + 104))
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
-	joystick.position = Vector2(34, h - (322 if portrait else 201))
+	joystick.position = Vector2(34, h - bar_offset - (322 if portrait else 201))
 	route.context_button(self, dy + 104)
 	_layout_recipe(dy + 104)
 	var tx := (w - 344) * 0.5
@@ -1051,13 +1071,9 @@ func _layout() -> void:
 		tx = maxf(360 if targeted_heal else 314, tx)
 	FOCUS.layout(self, tx, 128 if portrait else 14)
 	# Preserve bindings as new abilities appear. Unlearned powers stay in the guide.
-	var length := 0
-	for i in mini(hotkeys.size(), skills.size()):
-		if skills[i].get("learned", true):
-			length += 1
-	var pitch := minf(72, (w - (40 if portrait else 580)) / float(length + 1))
-	bar_start = (w - pitch * (length + 1)) * 0.5
-	var x := bar_start
+	bar_start = (w - pitch * columns) * .5
+	var slot := 0
+	var top := h - 104 - bar_offset
 	for i in hotkeys.size():
 		var b := hotkeys[i]
 		if i >= skills.size() or not skills[i].get("learned", true):
@@ -1065,17 +1081,19 @@ func _layout() -> void:
 				hovered = -1
 			b.hide()
 			continue
-		_place(b, x, h - 104, pitch - 6, pitch - 6, "")
+		var x := bar_start + (slot % columns) * pitch
+		_place(b, x, top + (128. if slot >= columns else 0.), pitch - 6, pitch - 6, "")
 		b.accessibility_name = (
 			skills[i].name + "  [" + action_keys[i] + "] " + _requirement(skills[i])
 		)
-		x += pitch
-	_place(pack, x + 4, h - 104, pitch - 6, pitch - 6, "")
+		slot += 1
+	var bag_x := bar_start + (columns - 1) * pitch + 4
+	_place(pack, bag_x, top + (128. if stacked_bar else 0.), pitch - 6, pitch - 6, "")
 	var free := BAR.company_free(info)
 	pack.accessibility_name = "Bags  [B]"
 	if free >= 0:
 		pack.accessibility_name += "  %d free company gear slots" % free
-	_layout_actions(w, h - (226 if portrait else 18))
+	_layout_actions(w, h - bar_offset - (226 if portrait else 18))
 	_layout_loot()
 	sheet.queue_redraw()
 	overlay.queue_redraw()
@@ -1083,7 +1101,7 @@ func _layout() -> void:
 
 
 func _refresh_bar() -> void:
-	var layout := [sheet.size, bar_start, pack.get_rect(), high_contrast]
+	var layout := [sheet.size, bar_start, bar_offset, pack.get_rect(), high_contrast]
 	if layout != _rail_layout:
 		_rail_layout = layout
 		rail.queue_redraw()
@@ -1182,7 +1200,7 @@ func _layout_loot() -> void:
 	var x := (sheet.size.x - size.x) * .5
 	var bottom := sheet.size.y - 120.
 	if sheet.size.y > sheet.size.x * 1.25:
-		bottom = sheet.size.y - 304.
+		bottom = sheet.size.y - bar_offset - 304.
 	for button in nearby:
 		if button.visible and x + size.x > button.position.x - 10.:
 			bottom = minf(bottom, button.position.y - 10.)
@@ -1467,7 +1485,7 @@ func _cast_rect(title: String) -> Rect2:
 	var wanted := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x) + 76.
 	var width := clampf(wanted, 306., clampf(available, 306., 424.))
 	var x := size.x - width - 16. if narrow else floorf((size.x - width) * .5)
-	return Rect2(x, size.y - 155., width, 25.)
+	return Rect2(x, size.y - bar_offset - 155., width, 25.)
 
 
 func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:
@@ -1781,7 +1799,7 @@ func _reward_rect() -> Rect2:
 	var size := sheet.size
 	var extra := clampi(receipt_lines.size() - 2, 0, 2) * 19
 	if handoff_notice and foe and size.x < 940 and size.y > size.x * 1.25 and size.y >= 930.:
-		return Rect2(16, size.y - 418, 282, 76)
+		return Rect2(16, size.y - bar_offset - 418, 282, 76)
 	if touch or size.x < 940:
 		return Rect2(size.x - 300, 278 if size.y > size.x * 1.25 else 244, 282, 76 + extra)
 	var width := minf(314., size.x * .5 - 177.)

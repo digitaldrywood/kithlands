@@ -2443,7 +2443,7 @@ func _place_battle_captions(dt: float) -> void:
 			reserved.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
 		if hud.pack.is_visible_in_tree():
 			var left: float = maxf(0., hud.bar_start - 36.)
-			var top: float = hud.pack.position.y - 30.
+			var top: float = hud.sheet.size.y - hud.bar_offset - 134.
 			var size := Vector2(hud.pack.get_rect().end.x - left + 8., hud.sheet.size.y - top)
 			reserved.append(screen * Rect2(Vector2(left, top), size))
 		var marker := preload("res://field_reticle.gd").marker_rect(self)

@@ -337,6 +337,9 @@ try {
         : { width: 1280, height: 720 },
     headless: !process.argv.includes("--headed"),
     hasTouch: portrait,
+    ...(phone && process.argv.includes("--retina")
+      ? { deviceScaleFactor: 2 }
+      : {}),
     ...(engine === chromium && process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
@@ -548,6 +551,7 @@ try {
           (e) => e.actor === f.party[2].id && e.projectile === "leaf",
         ),
         skills: f.skills.map((s) => s.name),
+        commands: f.skills.map((s) => s.id),
         icons: f.skills.map((s) => s.icon),
         releases: (f.events ?? [])
           .filter((e) => e.kind === "signature")
@@ -820,8 +824,10 @@ try {
   )
     await waitFor((f) => f.active === "boss" && f.leader === (rescue ? 2 : 0));
   const useSkill = async (key) => {
-    if (phone) await page.touchscreen.tap(28 + 37 * (Number(key) - 1), 801);
-    else if (tall)
+    if (phone) {
+      const index = Number(key) - 1;
+      await page.touchscreen.tap(80 + 57 * (index % 5), index < 5 ? 727 : 799);
+    } else if (tall)
       await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
     else await page.keyboard.press(key);
   };
@@ -1457,9 +1463,19 @@ try {
       else if (portrait) await page.touchscreen.tap(43, 30 + index * 47);
       else await page.keyboard.press("F" + (index + 1));
       if (index !== 0 || key === "2") await waitFor((f) => f.leader === index);
+      const tapped =
+        phone && key === "1"
+          ? page.waitForRequest(
+              (r) =>
+                r.url().includes("/step?") &&
+                r.postDataJSON()?.action === opening.commands[0],
+              { timeout: 5000 },
+            )
+          : null;
       if (portrait && !tall)
         await page.touchscreen.tap(211 + 46 * (Number(key) - 1), 973);
       else await useSkill(key);
+      if (tapped) await tapped;
       await page.waitForTimeout(650);
       await shot("hybrids-" + key);
     }
@@ -1487,6 +1503,11 @@ try {
         await shot("sun-" + phase);
       }
       assert.deepEqual(errors, []);
+    }
+    if (phone) {
+      await page.touchscreen.tap(310, 799);
+      await page.waitForTimeout(460);
+      await shot("phone-bags");
     }
     console.log("PASS · Three signatures and party handoffs");
   } else if (reckoning && (defend || interrupt)) {

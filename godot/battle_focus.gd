@@ -585,6 +585,7 @@ static func clear_warning(rect: Rect2, width: float, obstacles: Array[Rect2], sp
 
 static func draw_notice(hud, warning: String = "") -> void:
 	var size: Vector2 = hud.sheet.size
+	size.y -= hud.bar_offset
 	var bottom := size.y - 162.
 	var width := minf(630., size.x - 52.)
 	# Reserve the strip below the target card for instructions. A foe

@@ -8,6 +8,39 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_touch_bar(hud) -> void:
+	var original: Array = hud.skills
+	var was_touch: bool = hud.touch
+	hud.touch = true
+	for count in range(1, 10):
+		hud.skills = original.duplicate(true)
+		for i in hud.skills.size():
+			hud.skills[i].learned = i < count
+		hud._layout()
+		var seen: Array[Rect2] = [hud.joystick.get_rect(), hud._cast_rect("Intercede")]
+		var buttons := 0
+		for button in hud.hotkeys + [hud.pack]:
+			if not button.visible:
+				continue
+			var bounds: Rect2 = button.get_rect()
+			var pixels: Vector2 = bounds.size * hud.sheet.scale * Vector2(root.size) / root.get_visible_rect().size
+			if pixels.x < 44. or pixels.y < 44. or not Rect2(Vector2.ZERO, hud.sheet.size).encloses(bounds):
+				push_error("Undersized or clipped touch button %s" % bounds)
+				failed = true
+			for occupied in seen:
+				if bounds.intersects(occupied):
+					push_error("Touch button collided with %s" % occupied)
+					failed = true
+			seen.append(bounds.grow_individual(0., 0., 0., 25.))
+			buttons += 1
+		if buttons != count + 1:
+			push_error("Missing learned ability or bag")
+			failed = true
+	hud.skills = original
+	hud.touch = was_touch
+	hud._layout()
+
+
 func _check_depth(game) -> void:
 	var level: int = game.shelf.settings.values.graphics
 	var orbit: float = game.orbit
@@ -174,6 +207,8 @@ func _run() -> void:
 		while game.link.in_flight:
 			await process_frame
 		if headless and not early:
+			if phone:
+				_check_touch_bar(game.hud)
 			_check_depth(game)
 			_check_boss_view(game)
 			_check_handoffs(game)

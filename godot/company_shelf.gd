@@ -364,7 +364,7 @@ func place_shortcut(button: Button, orders: bool) -> void:
 	button.scale = Vector2.ONE * (1.68 if tall else 1.0)
 	button.size = Vector2(158, 38)
 	if tall:
-		button.position = Vector2(294 if orders else 16, screen.y - 316)
+		button.position = Vector2(294 if orders else 16, screen.y - 316 - game.hud.bar_offset * game.hud.sheet.scale.y)
 	elif game.hud.touch:
 		button.size = Vector2(128, 43)
 		button.position = Vector2(148 if orders else 12, screen.y - 51)

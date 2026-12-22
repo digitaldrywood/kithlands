@@ -152,7 +152,7 @@ static func _start_tip(hud, r: Rect2, height: int, compact: bool, width := 448.)
 	var bottom := r.position.y - (64. if hud.info.cast else 32.)
 	if compact:
 		left = area.x - extent.x - 12.
-		bottom = area.y - 174.
+		bottom = area.y - hud.bar_offset - 174.
 	elif area.x < 940:
 		bottom -= 174 + hud.visible_actions() * 49
 	elif hud.touch and hud.joystick.visible:
@@ -327,7 +327,7 @@ static func _counter(hud, r: Rect2) -> void:
 
 
 static func rail(hud) -> void:
-	var rail: Rect2 = hud.pack.get_rect().expand(Vector2(hud.bar_start, hud.pack.position.y)).grow(
+	var rail: Rect2 = hud.pack.get_rect().expand(Vector2(hud.bar_start, hud.sheet.size.y - 104. - hud.bar_offset)).grow(
 		6
 	)
 	rail.end.y = hud.sheet.size.y + 6
@@ -373,7 +373,7 @@ static func slot(hud, i: int) -> void:
 	if hud.glow > 0 and i in hud.gains:
 		hud.canvas.draw_rect(r.grow(1), hud.GOLD, false, 2 + sin(hud.glow * 10))
 	var name: String = s.short_name if s.get("short_name", "") else s.name
-	var pt := 15
+	var pt := 18 if hud.bar_offset > 0 else 15
 	while (
 		pt > 10
 		and hud.font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > caption.size.x

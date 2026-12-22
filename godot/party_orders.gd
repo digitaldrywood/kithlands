@@ -71,6 +71,8 @@ func _process(delta: float) -> void:
 		cancel()
 		curtain.hide()
 	trigger.visible = allowed and not curtain.visible and pending.is_empty()
+	if trigger.visible and tall and not across:
+		trigger.position.y = game.shelf.trigger.position.y
 	game.hud.coach_party(delta, trigger.visible, curtain.visible)
 	if curtain.visible and allowed:
 		var key: String = (
