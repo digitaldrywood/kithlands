@@ -525,6 +525,9 @@ func TestCommissionBudget(t *testing.T) {
 	check("Next batch · 13 gold (11 supplies + 2 fee) · 6 short", true)
 	check("Sell Brook trout ×2 for 6 gold", true)
 	spot := f.place("millrace")
+	if !f.remoteQuestAction("use:"+spot.ID) || f.remoteQuestAction("use:crossing") {
+		t.Fatal("only the recommended fishing spot should require a manual approach")
+	}
 	f.warp(spot.point)
 	for range 2 {
 		f.Elapsed = max(f.Elapsed, f.Refill[spot.ID])
@@ -535,6 +538,9 @@ func TestCommissionBudget(t *testing.T) {
 	f.warp(f.place("market").point)
 	pulse(f, fieldCommand{Action: "sell:brook"})
 	check("3 short", false)
+	if f.remoteQuestAction("use:" + spot.ID) {
+		t.Fatal("kept the fishing instruction after catching enough")
+	}
 	pulse(f, fieldCommand{Action: "sell:brook"})
 	check("13 gold (11 supplies + 2 fee)", false)
 	pulse(f, fieldCommand{Action: "buy:mint"})

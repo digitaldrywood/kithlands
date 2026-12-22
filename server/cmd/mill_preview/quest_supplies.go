@@ -278,7 +278,7 @@ func (f *fieldSession) practiceRecipe(goal fieldRecipe) (fieldRecipe, bool) {
 }
 
 type craftFunding struct {
-	text, objective, destination, sale string
+	text, objective, destination, sale, fishingSpot string
 }
 
 type ingredientClaim struct {
@@ -500,7 +500,7 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 				objective = f.harvestHint(spot, fish.ID, missing)
 			}
 		}
-		return craftFunding{text: line + hint + sale.text, objective: objective, destination: landmark.ID}
+		return craftFunding{text: line + hint + sale.text, objective: objective, destination: landmark.ID, fishingSpot: spot.ID}
 	}
 	return craftFunding{text: line}
 }
@@ -544,6 +544,9 @@ func (f *fieldSession) fundingLead(row *journalEntry, budget craftFunding) field
 	dest := f.place(budget.destination)
 	if dest.Kind == "merchant" || f.homelandID() != "" || f.anchor().X > 400 {
 		return dest
+	}
+	if budget.fishingSpot != "" {
+		row.ManualSites = append(row.ManualSites, budget.fishingSpot)
 	}
 	row.NextSite = dest.ID
 	return fieldSite{}

@@ -1685,6 +1685,11 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 		}
 		if active && len(q.Chests) > 0 {
+			for _, id := range q.Chests {
+				if f.Refill[id] == 0 || f.Marks["inspect:"+id] > 0 {
+					row.ManualSites = append(row.ManualSites, id)
+				}
+			}
 			if site, choices, clue := f.chestChoices(q); site.ID != "" {
 				dest, row.RouteChoices, row.Discovery = site, choices, clue
 				row.Objective = "Check " + site.Name + " for the watch seal"

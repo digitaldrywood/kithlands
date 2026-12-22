@@ -22,6 +22,11 @@ func TestWatchChestRoutes(t *testing.T) {
 				if row.Action != "use:"+action || len(row.RouteChoices) != count || count > 0 && !strings.HasPrefix(row.Objective, "Check "+f.place(action).Name) {
 					t.Fatal(row.Action, row.RouteChoices)
 				}
+				for _, id := range []string{"abbey", "cache", "altar", "crown", "strongbox", "reliquary"} {
+					if slices.Contains(row.ManualSites, id) != (count > 0 && f.Refill[id] == 0) {
+						t.Fatal("wrong manual approach for", id, row.ManualSites)
+					}
+				}
 				return row.RouteChoices
 			}
 		}
