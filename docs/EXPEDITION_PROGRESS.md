@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Room for five classes
+
+In cdc0ca78, tall phones use two columns and reserve a centered row for a fifth choice. `node client/e2e/expedition-headwear.mjs 23220 --touch --phone-classes` opened [Brin’s fifth class](proofs/expedition-orders-wpDkUJ/phone-fifth.webp), triggered [its bow preview](proofs/expedition-orders-wpDkUJ/phone-preview.webp), selected [Alden’s Pine Hunter](proofs/expedition-orders-wpDkUJ/phone-selected.webp) and saved and restored the hero at 390×844 in Chrome emulation. Headless field_class_picker_test.gd checked three to five classes at 390×844 and 720×1152, then returned to the tablet layout. The ancestry details above the class choices remain small on phones.
+
+## December 22 · Keeping the shore audible
+
+Chrome originally went silent for 0.59–1.54 seconds on each forced arrival. Using a browser sample for the environmental loops kept the shore, wind and other ambient sounds playing. FFmpeg `silencedetect=n=-70dB:d=0.08` reported zero gaps in the nine-stop recording from `node client/e2e/expedition-travel.mjs 23216 1 --record-audio`. This measures the combined output. Music and gameplay sounds still rely on Godot updates. `node client/e2e/expedition-party.mjs 23217 --audio` isolated music, effects and ambience and verified silence under mute and sound on restore. Releasing each loop after the fade in 683665da raised Chrome’s backing store to 149,919,519 bytes after one tour. In b33a1a7c each of eight possible loops loads once on demand. On that playback path `node client/e2e/expedition-travel.mjs 23216 4 --audio --checkpoint` measured 96,909,191 bytes at each of four lap boundaries, with zero orphan nodes. The original stream-only recording used 45,469,291 bytes. These are Chrome backing stores, not total process memory. No changes to Mac playback.
+
 ## December 22 · Which profile is running
 
 In 65a81440 the [portrait cards](proofs/expedition-orders-wpDkUJ/portrait.webp) identify the active profile instead of showing [only Auto](proofs/expedition-orders-wpDkUJ/old.webp). [A pinned Boss profile](proofs/expedition-orders-wpDkUJ/portrait-pinned.webp) stays distinguishable from an automatic selection. [The full panel](proofs/expedition-orders-wpDkUJ/orders.webp) explains basic attacks and separates the leader’s handoff settings from whole-party orders. `node client/e2e/expedition-party.mjs 23220` passed preview, switching leaders, target override and save recovery. `godot --headless --path godot --script "$PWD/scripts/field_resume_test.gd" --quit-after 120` checked Basic attacks, Auto, pinned Boss, leader and downed labels.
