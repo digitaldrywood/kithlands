@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Following the tail beat
+
+Fenn’s arms used a walking clock while the fluke followed a separate swimming rhythm. In build 91e080de, the shoulders, elbows and hands follow the fluke. The free hand sweeps farther than a hand holding gear. [Inspect the four columns](proofs/expedition-strokes-oHzi91Wj/fenn.webp) for forward travel, right and left strafing, then reverse travel and rest. Captured with `node client/e2e/expedition-cloak.mjs 23099 --hero=fenn --stock --swim` in headless Chrome.
+
+At the same point in successive tail cycles, maximum hand drift fell from 0.431 to 0.020 rig units at 30 Hz, 0.430 to 0.015 at 60 Hz and 0.413 to 0.021 at 120 Hz. The check requires the free arm to keep moving. Ran `godot --headless --path godot --script "$PWD/scripts/field_swim_test.gd"` and the corresponding field_motion_test, field_outfit_motion_test and field_jump_test scripts. The four builds cleared 35,100 terrain samples and 160 jumps. All 38 outfits and nine origins passed their motion checks. Three HUD layout tests and the client build passed. The earlier `make test` through d444fe49 passed. A new run started at 91e080de.
+
 ## December 22 · Calling the night shift home
 
 After the Belfry Queen falls, take Brin to Miner Linn at the shaft. Ring the bell once and three miners emerge. Answer the last miner’s three taps to bring Linn’s brother home. Only then does Linn offer the two versions of the Miner’s Bell. The rescue unfolds in dialogue with bell cues. Each signal survives closing the game. Repeated input cannot skip the next signal or collect an extra reward.

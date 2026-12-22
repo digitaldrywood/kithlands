@@ -656,7 +656,7 @@ along with other established races.
 Each race must have distinctive:
 
 - [ ] Physical characteristics
-- [ ] Movement
+- [ ] Movement · [Fenn’s swim stroke](EXPEDITION_PROGRESS.md#december-22--following-the-tail-beat)
 - [ ] Posture
 - [ ] Cultural identity
 - [ ] Architecture · [A pearl and a kelp frond](EXPEDITION_PROGRESS.md#december-21--a-pearl-and-a-kelp-frond) · [Finding the return stones](EXPEDITION_PROGRESS.md#december-22--finding-the-return-stones)
