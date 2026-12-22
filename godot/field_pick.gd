@@ -10,20 +10,25 @@ static func wing_depth(actor, camera: Camera3D, mouse: Vector2) -> float:
 	var depth := INF
 	for side in ["WingL", "WingR"]:
 		var wing := actor.body.get_node_or_null(side) as MeshInstance3D
-		if not wing or not wing.is_visible_in_tree() or not (wing.layers & camera.cull_mask):
-			continue
-		var local := wing.global_transform.affine_inverse()
-		var start := local * origin
-		var ray := local.basis * direction
-		if wing.get_aabb().intersects_ray(start, ray) == null:
-			continue
-		var surface := wing.mesh.generate_triangle_mesh()
-		if not surface:
-			continue
-		var hit := surface.intersect_ray(start, ray)
-		if hit:
-			depth = minf(depth, -camera.to_local(wing.to_global(hit.position)).z)
+		depth = minf(depth, mesh_depth(wing, camera, origin, direction))
 	return depth
+
+
+static func mesh_depth(part: MeshInstance3D, camera: Camera3D, origin: Vector3, direction: Vector3) -> float:
+	if not is_instance_valid(part) or not part.mesh or not part.is_visible_in_tree() or not (part.layers & camera.cull_mask):
+		return INF
+	var local := part.global_transform.affine_inverse()
+	var start := local * origin
+	var ray := local.basis * direction
+	if part.get_aabb().intersects_ray(start, ray) == null:
+		return INF
+	var surface := part.mesh.generate_triangle_mesh()
+	if not surface:
+		return INF
+	var hit := surface.intersect_ray(start, ray)
+	if hit:
+		return -camera.to_local(part.to_global(hit.position)).z
+	return INF
 
 
 static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, touch: bool) -> String:

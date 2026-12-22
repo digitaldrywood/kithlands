@@ -7,7 +7,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { markProofCaptures } from "./expedition-cleanup.mjs";
 
-const death = process.env.FIELD_DEATH === "1";
+const partyStudy = process.env.FIELD_DEATH_PARTY === "1";
+const death = partyStudy || process.env.FIELD_DEATH === "1";
 const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
 const bridgeAngles = process.env.FIELD_BRIDGE_ANGLES === "1";
@@ -687,6 +688,28 @@ async function capture(dir) {
       if (!line.includes("PROFILE ")) return;
       evidence.push(line);
       console.log(line);
+      if (partyStudy && line.startsWith("PROFILE pickup ")) {
+        const { kind, id, x, y, margin } = JSON.parse(
+          line.slice("PROFILE pickup ".length),
+        );
+        if (kind === "wolf" && margin <= 0)
+          errors.push("Wolf click must clear the old loot marker");
+        shots.set(
+          kind + "pickup",
+          (async () => {
+            const rect = await page.locator("canvas#canvas").boundingBox();
+            const px = rect.x + x * rect.width;
+            const py = rect.y + y * rect.height;
+            await page.mouse.move(px, py);
+            await page.screenshot({ path: join(dir, kind + "pickup.png") });
+            await page.mouse.click(px, py, { button: "right" });
+            await page.evaluate((drop) => {
+              window.pickupClicked = drop;
+            }, id);
+          })().catch((error) => errors.push(error.message)),
+        );
+        return;
+      }
       const match = landscapeAudit
         ? line.match(
             /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)))(-(?:normal|baseline|repeat|sun|moon|weather)) (\{.*\})/,
@@ -695,7 +718,7 @@ async function capture(dir) {
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
           : death
             ? line.match(
-                /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
+                /PROFILE (bat|slime|wolf|goblin)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
                 /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
@@ -750,6 +773,7 @@ async function capture(dir) {
     await page.goto(
       origin +
         "/?benchmark=1" +
+        (partyStudy ? "&death_party=1" : "") +
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
         (patrolSites ? "&patrol_sites=1" : "") +
@@ -799,6 +823,24 @@ async function capture(dir) {
       timeout: patrolSites || landscapeAudit ? 600000 : death ? 300000 : 120000,
     });
     await Promise.all(shots.values());
+    if (partyStudy) {
+      for (const [actor, kind] of [
+        ["wood_wolf", "wolf"],
+        ["archer", "goblin"],
+      ]) {
+        const held = evidence.find((line) =>
+          line.startsWith("PROFILE held " + actor + " "),
+        );
+        if (
+          !shots.has(kind + "pickup") ||
+          !held ||
+          !evidence.includes(
+            held.replace("PROFILE held ", "PROFILE collected "),
+          )
+        )
+          errors.push("Missing linked pickup for " + actor);
+      }
+    }
     if (climate) {
       checkClimate(views, fronts);
     } else if (farPlanes) {
@@ -967,7 +1009,9 @@ async function capture(dir) {
           : patrolSites
             ? 27
             : death
-              ? 18
+              ? partyStudy
+                ? 20
+                : 18
               : garden
                 ? 8
                 : (bridgeAngles ? 78 : bridgeJump ? 26 : orbit ? 12 : 4) +

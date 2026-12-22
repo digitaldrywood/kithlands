@@ -4,6 +4,7 @@ extends SceneTree
 const Actor := preload("res://field_actor.gd")
 const Lights := preload("res://loot_lights.gd")
 var failures := 0
+var camera := Camera3D.new()
 
 
 func _initialize() -> void:
@@ -17,6 +18,10 @@ func _check(ok: bool, label: String) -> void:
 
 
 func _run() -> void:
+	root.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 6.
+	camera.rotation.x = -PI / 2.
 	for kind in Actor.HEIGHTS:
 		_trial(kind)
 	print("Loot rests, release, respawn and fallback • ", Actor.HEIGHTS.size(), " families • ", failures, " failures")
@@ -43,6 +48,8 @@ func _trial(kind: String) -> void:
 		info.loot_id = pile.id
 		actor.update(info, false, 1., null)
 		actor._process(.15)
+		lights.refresh(packet, ground, actors)
+		_probe(actor, lights, pile.id, kind + " falling")
 		actor._process(.99)
 		var pose := actor.rig.transform
 		lights.refresh(packet, ground, actors)
@@ -64,6 +71,11 @@ func _trial(kind: String) -> void:
 		var torso: AABB = actor.body.global_transform * actor.body.get_aabb()
 		_check(marker.global_position.y + marker.scale.y * .5 >= torso.end.y, kind + " buried sparks")
 		_check(_gold(actor), kind + " missing glow")
+		var tip := _probe(actor, lights, pile.id, kind + " resting")
+		_check(tip != Vector2.INF, kind + " missing resting probe")
+		actor.rig.hide()
+		_check(lights.pick(camera, tip, false).is_empty(), kind + " hidden body")
+		actor.rig.show()
 		info.erase("loot_id")
 		if not revive:
 			packet.loot = []
@@ -77,6 +89,8 @@ func _trial(kind: String) -> void:
 		lights.refresh(packet, ground, actors)
 		_check(actor.visible and not _gold(actor) and actor._creature._fall == 0., kind + " stale glow")
 		_check(lights._drops[pile.id].mesh == lights._mesh, kind + " no pouch after respawn")
+		if tip != Vector2.INF:
+			_check(lights.pick(camera, tip, false).is_empty(), kind + " stale body")
 		pile.id = "second"
 	info.hp = 0
 	actor.update(info, false, 1., null)
@@ -84,6 +98,28 @@ func _trial(kind: String) -> void:
 	_check(not actor.visible, kind + " delayed auto-loot")
 	lights.free()
 	actor.free()
+
+
+func _probe(actor: Actor, lights: Lights, id: String, label: String) -> Vector2:
+	var center := actor.shadow.global_position
+	camera.position = center + Vector3.UP * 8.
+	var farthest := .70 * lights._drops[id].scale.x
+	var tip := Vector2.INF
+	for node in actor.rig.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		if not part.is_visible_in_tree() or not part.mesh:
+			continue
+		var faces := part.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var point := part.to_global((faces[i] + faces[i + 1] + faces[i + 2]) / 3.)
+			var distance := Vector2(point.x - center.x, point.z - center.z).length()
+			if distance > farthest:
+				farthest = distance
+				tip = camera.unproject_position(point)
+	if tip != Vector2.INF:
+		for touch in [false, true]:
+			_check(lights.pick(camera, tip, touch) == id, label + " missed extremity")
+	return tip
 
 
 func _gold(actor: Node3D) -> bool:

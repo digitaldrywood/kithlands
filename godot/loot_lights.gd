@@ -4,6 +4,16 @@ class Marker extends MeshInstance3D:
 	var lift := 0.
 	var priority := 0
 	var badge: Sprite3D
+	var rig: Node3D
+	var parts: Array[Node] = []
+
+	func follow(body: Node3D) -> void:
+		if not body:
+			rig = null
+			parts.clear()
+		elif body != rig:
+			rig = body
+			parts = body.find_children("*", "MeshInstance3D", true, false)
 
 	func center() -> Vector3:
 		return global_position + Vector3.UP * .22 * scale.x
@@ -71,6 +81,7 @@ func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
 			# bodies on grades. The server still owns the pickup coordinates.
 			var actor = linked[id]
 			var breadth := clampf(actor.shadow.basis.x.length(), 1., 2.)
+			marker.follow(actor.rig)
 			marker.mesh = _glints
 			marker.scale = Vector3.ONE * breadth
 			marker.lift = actor.loot_lift
@@ -78,6 +89,7 @@ func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
 		else:
 			var at := Vector3(drop.x, 0., drop.z)
 			at.y = ground.call(at)
+			marker.follow(null)
 			marker.mesh = _mesh
 			marker.scale = Vector3.ONE
 			marker.lift = 0.
@@ -121,7 +133,23 @@ func pick(camera: Camera3D, mouse: Vector2, touch: bool, current := "") -> Strin
 		if gap <= best + 0.5:
 			tied.append(id)
 	if tied.is_empty():
-		return ""
+		if _drops.is_empty():
+			return ""
+		var origin := camera.project_ray_origin(mouse)
+		var direction := camera.project_ray_normal(mouse)
+		var closest := ""
+		for id in _drops:
+			var marker := _drops[id]
+			if not marker.is_visible_in_tree():
+				continue
+			for part in marker.parts:
+				if not is_instance_valid(part):
+					continue
+				var depth := preload("res://field_pick.gd").mesh_depth(part, camera, origin, direction)
+				if depth >= camera.near and depth <= camera.far and depth < best:
+					closest = id
+					best = depth
+		return closest
 	if current in tied:
 		return tied[(tied.find(current) + 1) % tied.size()]
 	var preferred := tied[0]

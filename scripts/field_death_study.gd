@@ -7,6 +7,7 @@ var target := ""
 var captured := false
 var elapsed := 0.
 var next_order := 0.
+var party_study := false
 
 
 func _ready() -> void:
@@ -18,6 +19,7 @@ func _ready() -> void:
 func _tour() -> void:
 	if OS.has_feature("web"):
 		var query := str(JavaScriptBridge.get_interface("window").location.search)
+		party_study = "death_party=1" in query.trim_prefix("?").split("&")
 		if query in ["?flame_fall=1", "?fitted_fall=1"]:
 			await _hero_replay(query == "?fitted_fall=1")
 			return
@@ -25,7 +27,13 @@ func _tour() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(1.5).timeout
 	game.link.snapshot.connect(_observe)
-	for id in ["mill_bat", "reedling"]:
+	if party_study:
+		if game.state.party.size() != 3 or game.state.level != 6:
+			_fail("Expected a fresh level-six TestPartyFixture trio")
+			return
+		game.order("loot-auto:on")
+	var encounters := ["wood_wolf", "archer"] if party_study else ["mill_bat", "reedling"]
+	for id in encounters:
 		target = id
 		captured = false
 		elapsed = 0.
@@ -277,6 +285,9 @@ func _observe(data: Dictionary) -> void:
 			_fail("Missing visible loot marker: " + id)
 			return
 		print("PROFILE held ", id, " ", loot_id)
+	if party_study and not await _right_click(actor, loot_id):
+		_fail("Failed browser pickup " + id)
+		return
 	game.camera.transform = view
 	game.hud.visible = old_hud
 	get_tree().paused = false
@@ -285,9 +296,46 @@ func _observe(data: Dictionary) -> void:
 	captured = true
 
 
+func _right_click(actor: Node3D, id: String) -> bool:
+	if not game.state.get("auto_loot", false):
+		return false
+	var wolf: bool = actor.kind == "wolf"
+	var part := "Snout" if wolf else "Cowl"
+	var head: Node3D = actor._creature._parts[part]
+	var aim := head.to_global(Vector3(0., .03, .60) if wolf else Vector3(0., .24, 0.))
+	var marker = game.drops._drops[id]
+	var center: Vector3 = marker.center()
+	var side := Vector3.UP.cross(aim - center).normalized()
+	var camera: Camera3D = game.camera
+	camera.global_position = center + side * 2.2 + Vector3.UP * 3.9
+	camera.look_at(center)
+	await RenderingServer.frame_post_draw
+	var pixel := camera.unproject_position(aim).round()
+	if not camera.is_position_in_frustum(aim) or not head.is_visible_in_tree():
+		return false
+	var low := camera.unproject_position(center - Vector3.UP * marker.lift)
+	var high := camera.unproject_position(center + Vector3.UP * .85 * marker.scale.x)
+	var edge := camera.unproject_position(center + camera.global_basis.x * .64 * marker.scale.x)
+	var gap := pixel.distance_to(Geometry2D.get_closest_point_to_segment(pixel, low, high))
+	var margin := gap - maxf(22., edge.distance_to(camera.unproject_position(center)))
+	var fraction := pixel / get_viewport().get_visible_rect().size
+	game.set_process(false)
+	get_tree().paused = false
+	var browser = JavaScriptBridge.get_interface("window")
+	print("PROFILE pickup ", JSON.stringify({
+		"id": id, "kind": actor.kind, "part": part, "x": fraction.x, "y": fraction.y, "margin": margin
+	}))
+	var deadline := Time.get_ticks_msec() + 10000
+	while browser.pickupClicked != id and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	await get_tree().process_frame
+	game.set_process(true)
+	return browser.pickupClicked == id
+
+
 func _collect(actor: Node3D, id: String) -> void:
 	var next_approach := 0
-	var sent := false
+	var sent := party_study
 	var deadline := Time.get_ticks_msec() + 20000
 	while Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
