@@ -54,6 +54,10 @@ func _run() -> void:
 			for rate in [12, 30, 60, 120]:
 				for sign_x in [-1., 1.]:
 					_turning_strike(rate, sign_x)
+		else:
+			for rate in [12, 30, 60, 120]:
+				for side in [-1., 0., 1.]:
+					_bite(rate, side)
 		_stride(actor)
 		for hz in [30, 60, 120]:
 			for direction in [-1., 1.]:
@@ -62,6 +66,47 @@ func _run() -> void:
 		actor.free()
 	print("Guardians attacking, recoiling and landing on 3 grades: ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _bite_gap(jaw: Node3D) -> float:
+	var upper := Vector3(.304 - 8. * .0123, .491 - .046 * sin(8. * .38), 1.428)
+	var lower := upper + Vector3(-.029, -.104, .033)
+	var tip := lower + Vector3.UP * .074 - Vector3(0., .413, .657)
+	return upper.y - .515 - .068 - (jaw.transform * tip).y
+
+
+func _bite(hz: int, side: float) -> void:
+	var actor := KIT.new()
+	root.add_child(actor)
+	actor.spawn({"kind": "sun_lockjaw", "model": "lockjaw", "id": "sun_lockjaw", "x": 0., "z": 0.}, true)
+	actor.set_process(false)
+	actor.rotation = Vector3.ZERO
+	actor.phase = 0.
+	actor.facing_target = true
+	actor.aim = Vector3(side * 2., 0., -.7)
+	var jaw: Node3D = actor._creature._guardian._joints.Jaw
+	var gaps: Array[float] = []
+	actor.melee_contact.connect(func(_edge): gaps.append(_bite_gap(jaw)))
+	actor.gesture("hit")
+	actor.strike_at(Vector3(side * .6, 0., -1.85 if side != 0. else 1.85))
+	var widest := 0.
+	for tick in hz:
+		actor._process(1. / hz)
+		if gaps.is_empty():
+			widest = maxf(widest, _bite_gap(jaw))
+	print("Lockjaw bite ", hz, " Hz direction ", side, " windup ", widest, " contact ", gaps)
+	if gaps.size() != 1 or absf(gaps[0]) > .015 or widest < .12:
+		_fail("Lockjaw did not close its jaws at melee contact")
+	if _bite_gap(jaw) < .02:
+		_fail("Lockjaw did not release the bite")
+	gaps.clear()
+	actor.gesture("hit")
+	actor.strike_at(actor.basis.z * 2., null, true)
+	for tick in hz:
+		actor._process(1. / hz)
+	if gaps.size() != 1 or gaps[0] < .05:
+		_fail("Lockjaw bit down during the ground cast")
+	actor.free()
 
 
 func _curved_strike() -> void:

@@ -92,7 +92,10 @@ func advance(
 	var bob := .021 * sin(_time * TAU * 2.) * _speed
 	if lunge:
 		bob += .044 * open - .016 * hit - .024 * _sting
-		_croc(actor.body, phase, gait, hit, open, effort)
+		var bite := 0.
+		if actor._melee_lunge:
+			bite = smoothstep(.24, .54, actor.attack) * (1. - smoothstep(actor.LUNGE_PEAK, .87, actor.attack))
+		_croc(actor.body, phase, gait, hit, open, effort, bite)
 	else:
 		bob += .031 * sin(phase * 2.) + .055 * open - .036 * hit - .123 * _sting
 		_crab(actor.body, phase, gait, hit, open, effort)
@@ -181,7 +184,9 @@ func _depth(rest: Vector3, down: Vector3) -> float:
 	return depth
 
 
-func _croc(body: Node3D, t: float, gait: float, hit: float, open: float, effort: float) -> void:
+func _croc(
+	body: Node3D, t: float, gait: float, hit: float, open: float, effort: float, bite: float
+) -> void:
 	body.rotation = Vector3(
 		-.048 * open + .024 * hit,
 		.126 * gait - .072 * hit + .089 * _sting,
@@ -205,9 +210,10 @@ func _croc(body: Node3D, t: float, gait: float, hit: float, open: float, effort:
 	_joints.Snout.rotation.y = (
 		-.226 * gait + .146 * sin(t * 1.48) * (1. - _speed) + .182 * hit - .52 * _sting
 	)
-	_joints.Jaw.rotation.x = (
+	var gape := (
 		.084 + .039 * breath + .117 * _speed + (.56 + .18 * effort) * open + .26 * _lag
 	)
+	_joints.Jaw.rotation.x = lerpf(gape, .05, bite)
 	var flare := .093 * sin(t * 2.46) + .391 * effort + .194 * open + .72 * _sting - .29 * _lag
 	_joints.CrestL.rotation.z = flare
 	_joints.CrestR.rotation.z = -flare
