@@ -10,7 +10,75 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_hare(hz: int, startled: bool, resting := false) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("alden", Vector2.ZERO, "Hare")
+	var a: Dictionary = den.trails.back()
+	a.home = Vector3.ZERO
+	a.alert = 1.61 if startled else 0.
+	var pads := {}
+	for side in ["L", "R"]:
+		for end in ["Front", "Back"]:
+			var key: String = "Hare" + end + side
+			var leg: MeshInstance3D = a.body.get_node(key)
+			var toes := PackedVector3Array()
+			for vertex in leg.mesh.get_faces():
+				if vertex.y < leg.get_aabb().position.y + .05:
+					toes.append(vertex)
+			pads[key] = toes
+	var planted := {}
+	var drift := 0.
+	var height := 0.
+	var clearance := 1.
+	var reach := 0.
+	var hops := 0
+	var airborne := false
+	var reversed := false
+	var turned := false
+	for tick in range(hz * 6):
+		var dt := 1. / hz
+		den._hare_hop(a, dt, tick * dt, resting)
+		var flying: bool = a.rise > .00001
+		if flying:
+			planted.clear()
+			height = maxf(height, a.rise)
+			if not reversed and a.gait >= PI:
+				a.goal = -1.
+				reversed = true
+			if a.hop.from == a.hop.to:
+				turned = true
+		elif airborne:
+			hops += 1
+		airborne = flying
+		for side in ["L", "R"]:
+			for end in ["Front", "Back"]:
+				var key: String = "Hare" + end + side
+				var leg: MeshInstance3D = a.body.get_node(key)
+				var sole := leg.to_global(Vector3(0., leg.get_aabb().position.y, .092 if end == "Front" else .115))
+				for toe in pads[key]:
+					clearance = minf(clearance, leg.to_global(toe).y)
+				if flying:
+					if end == "Front" and a.gait > PI:
+						reach = maxf(reach, a.root.to_local(sole).z)
+					continue
+				if planted.has(key):
+					drift = maxf(drift, sole.distance_to(planted[key]))
+				else:
+					planted[key] = sole
+		if a.wait > 0.:
+			break
+	print("Hare ", hz, " Hz, resting ", resting, ", startled ", startled, ", drift ", drift, ", height ", height, ", clearance ", clearance, ", reach ", reach)
+	if drift > .002 or height < (.1 if resting else .13) or clearance < -.004 or reach < (.25 if resting else .26) or not turned or hops < 3 or a.u != -1. or airborne:
+		failed = true
+	den.free()
+
+
 func _run() -> void:
+	for hz in [30, 60, 120]:
+		_check_hare(hz, false, true)
+		_check_hare(hz, false)
+		_check_hare(hz, true)
 	var den := TRAIL.new()
 	root.add_child(den)
 	den.populate("vale", Vector2.ZERO, "Fox")

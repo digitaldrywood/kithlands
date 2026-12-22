@@ -95,9 +95,12 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 			animal.alert = 1.61
 			animal.wait = 0.
 			resting = false
-		if animal.wait <= 0. and is_equal_approx(animal.u, animal.goal):
+		if animal.wait <= 0. and not animal.get("hop") and is_equal_approx(animal.u, animal.goal):
 			animal.goal = -animal.goal
-		var speed := 1.03 if animal.species == "Hare" else .73
+		if animal.species == "Hare":
+			_hare_hop(animal, dt, t, resting)
+			continue
+		var speed := .73
 		if animal.alert > 0.:
 			speed *= 1.8
 		elif resting:
@@ -125,7 +128,7 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		if elevation.is_valid():
 			root.position.y += elevation.call(root.position)
 		# A complete step covers a fixed path distance, even at a sprint.
-		var stride_length: float = {"Hare": .64, "Crab": .41, "Fox": FOX_STRIDE, "Newt": .39}[
+		var stride_length: float = {"Crab": .41, "Fox": FOX_STRIDE, "Newt": .39}[
 			animal.species
 		]
 		var path := Vector3((u - old) * animal.span, 0., .36 * (sin(u * PI) - sin(old * PI)))
@@ -138,6 +141,52 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		_pose(animal, t, stride > .00001, dt)
 		if animal.body.has_node("FieldMark"):
 			_markings.display(animal, t, report.get("present", false))
+
+
+func _hare_hop(a: Dictionary, dt: float, t: float, resting: bool) -> void:
+	var root: Node3D = a.root
+	if not a.has("yaw"):
+		a.yaw = atan2(a.span, 1.13 * cos(a.u * PI)) + (PI if a.goal < 0. else 0.)
+	var hop: Dictionary = a.get("hop", {})
+	if hop.is_empty() and a.wait <= 0.:
+		var urgent: bool = a.alert > 0.
+		var stride := .9 if urgent else (.44 if resting else .64)
+		var duration := .47 if urgent else (.78 if resting else .62)
+		var remaining: float = absf(a.goal - a.u) * a.span
+		var count := maxi(1, roundi(remaining / stride))
+		var landing := lerpf(a.u, a.goal, 1. / count)
+		var yaw := atan2(a.span, 1.13 * cos(a.u * PI)) + (PI if a.goal < 0. else 0.)
+		var facing: float = a.yaw
+		var turn := absf(angle_difference(facing, yaw)) > 1.7
+		if turn:
+			landing = a.u
+			duration = .35
+		var end_yaw := atan2(a.span, 1.13 * cos(landing * PI)) + (PI if a.goal < 0. else 0.)
+		var air := .22 if turn else (.36 if urgent else (.29 if resting else .34))
+		hop = {"from": a.u, "to": landing, "start": facing, "end": end_yaw,
+			"elapsed": 0., "duration": duration, "air": air}
+		a.hop = hop
+		a.extension = minf(1., (air / .34) ** 2)
+	if not hop.is_empty():
+		hop.elapsed = minf(hop.duration, hop.elapsed + dt)
+		var contact: float = (hop.duration - hop.air) * .5
+		var phase := clampf((hop.elapsed - contact) / hop.air, 0., 1.)
+		var travel := lerpf(phase, smoothstep(0., 1., phase), .08)
+		a.u = lerpf(hop.from, hop.to, travel)
+		a.yaw = lerp_angle(hop.start, hop.end, smoothstep(0., 1., phase))
+		a.gait = TAU * phase
+		a.rise = 4.905 * hop.air * hop.air * phase * (1. - phase)
+		var plant := minf(hop.elapsed, hop.duration - hop.elapsed) / contact
+		a.compress = .032 * sin(PI * minf(1., plant))
+		if hop.elapsed >= hop.duration:
+			a.hop = {}
+			if is_equal_approx(a.u, a.goal):
+				a.wait = (1.48 if a.alert > 0. else 2.55) + sin(t)
+	root.rotation = Vector3(0., a.yaw, 0.)
+	root.position = a.home + Vector3(a.u * a.span, 0., .36 * sin(a.u * PI))
+	if elevation.is_valid():
+		root.position.y += elevation.call(root.position)
+	_pose(a, t, not hop.is_empty(), dt)
 
 
 func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
@@ -180,25 +229,26 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 				_pad(body, "Front", side, phase, pace, digging, t)
 				_pad(body, "Hind", side, fposmod(phase + .5, 1.), pace, digging, t)
 		"Hare":
-			# Hind feet push first and fold underneath before the forefeet catch.
-			var leap := maxf(0., stride)
-			var gather := maxf(0., -stride)
-			body.position.y = .22 + leap * .217 - gather * .024
-			body.rotation.x = -.43 * recovery * leap + .06 * gather
+			var phase: float = a.gait / TAU if moving else 0.
+			var extension: float = a.get("extension", 1.)
+			var leap := sin(phase * PI) * extension
+			var compress: float = a.get("compress", 0.)
+			body.position.y = .22 + a.get("rise", 0.) - compress
+			body.rotation.x = -.18 * sin(phase * TAU) * extension
 			var head: Node3D = body.get_node("HareHead")
-			head.rotation.x = (
-				.11 if moving else .67 * smoothstep(-.32, .66, twitch) + .051 * sin(t * 21.)
-			)
-			head.rotation.y = .24 * sin(t * 1.3) if not moving else 0.
+			var nibble := .67 * smoothstep(-.32, .66, twitch) + .051 * sin(t * 21.)
+			head.rotation.x = lerpf(nibble, .11 - body.rotation.x * .48, pace)
+			head.rotation.y = .24 * sin(t * 1.3) * (1. - pace)
 			for side in SIDES:
-				body.get_node("HareFront" + side).rotation.x = (
-					leap * (recovery - .14) + .14 * gather
-				)
-				body.get_node("HareBack" + side).rotation.x = leap * (recovery + .35) - .27 * gather
+				var front: Node3D = body.get_node("HareFront" + side)
+				var back: Node3D = body.get_node("HareBack" + side)
+				front.position.y = -.008 + compress
+				back.position.y = .028 + compress
+				front.rotation.x = leap * (.57 - 1.16 * smoothstep(.24, .76, phase))
+				back.rotation.x = leap * (.93 - 1.42 * smoothstep(.34, .82, phase))
 				var ear: Node3D = head.get_node("Ear" + side)
 				ear.rotation.x = (
-					-.81 * leap
-					- .18 * recovery
+					-.75 * leap + .12 * sin(phase * TAU)
 					- .23 * maxf(0., sin(t * 6. + (1.3 if side == "L" else 0.))) ** 5
 				)
 		"Crab":
