@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Work and rewards across the campaign
+
+The [quest audit](proofs/expedition-rewards-wV4RRPuL/README.md) covers 87 XP entries, all nine starter journeys, nine keepsake returns and 14 summoned hunts. It draws on the two earlier fresh grand campaigns, direct playthroughs of all 18 guide routes and 18 errand reward paths, the four Far Roads journeys, Sunwash and the Ninth Lock tests. Local opt-in, the required work, return trips, fixed levels and compensation are recorded by family. The checks use Go actions and saved fixtures. They do not establish how easy each puzzle feels to a human or how quickly a player can earn gold.
+
+In 37f5364e, TestFreshGuardianOutcomes reproduced two level differences on seed 42 and then passed all [18 route results](proofs/expedition-rewards-wV4RRPuL/founders.csv). TestGuardianReplayTraining, TestGuardianUnaidedReward, all 38 founder and class combinations, and 36 council journeys also passed. In 87f5b4c5 and b5a3371b, TestHuntCatalogue checked the corpse purse before and after loot and TestNamedHuntWatchCredit verified one patrol credit at three sites. In 3bb99107, TestHomelandQuestPair, TestMemoryBranches and TestRollCallHistoricalGold passed, including the older 32-gold payment after reload. In 9913a360, TestFieldCampaign, TestFieldCampaignRelaxed and TestSecondLantern checked [37 actual payments](proofs/expedition-rewards-wV4RRPuL/turn-ins.csv) against offers, receipts, account changes and equipment slots.
+
+The 3bb99107 preview served the full and compressed package correctly. The 154 MiB local Mac build passed codesign --verify --deep --strict, comparison of 206 JSON files, and three headless first-quest reloads. The saved game on 19728 stayed on its previous build.
+
 ## December 22 · Replay the two vault bosses
 
 In 77f7b563 the original seed can be repeated without editing the test. From server, KITHLANDS_CAMPAIGN_PRESSURE=1 go test ./cmd/mill_preview -timeout 30m -run '^TestCampaignBossChoices$/^19073$' -count=1 -v passed [eight boss replays](proofs/expedition-homelands-WpsPdFI6/choices.csv). Active and delayed play defeated both bosses without a down. Against the hound, delaying decisions lowered minimum health from 59% to 44%, skipping counters cost one down, and relying on basic attacks and companions led to a wipe. This measures scripted choices from matched saves. Human timing still needs a play session.

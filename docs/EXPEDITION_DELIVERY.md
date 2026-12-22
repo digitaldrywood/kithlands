@@ -1,12 +1,18 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build e80346e2. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build 3bb99107. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23211/Kithlands.app) to try the same e80346e2 build. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 153 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
+[Open the local Apple silicon app](../client/tmp/expedition-23213/Kithlands.app) to try the same 3bb99107 build. Alden Cleave, Fenn Song and Rook Oath passed first-quest save reloads headlessly. Build 41468d6c passed first-quest save reloads for one class from each of the nine origins. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-21--checking-founder-classes-on-mac) for coverage by build. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- With Vara or Sol, either guardian choice now brings a fresh hero home at 62 XP. Rescue still offers mastery for solving the puzzle unaided. Combat offers loot and can use rested XP. [Compare all nine starts](proofs/expedition-rewards-wV4RRPuL/README.md#first-journeys).
+
+- In Splitstone Pass, help Nell recover the cart and finish a route with Surveyor Pell. The two jobs now cover the 24 XP needed for level two. Finish the Queen and answer Linn’s two signals for Brin’s 48-gold finale. Rook and Vara each earn 44 gold for their Vesper chapter.
+
+- Call Crown of Sleet at the apothecary and head to West Stair. Click the corpse to collect 35 gold and the Ice crown. [See the other hunt rewards](proofs/expedition-rewards-wV4RRPuL/README.md#summons).
 
 - Zoom out and lower the camera in Rook, Mira, Kest or Vara’s homeland. [Look across town](proofs/expedition-homelands-WpsPdFI6/angle-180.webp) to see the far buildings and hills. The latest build is on the right.
 
