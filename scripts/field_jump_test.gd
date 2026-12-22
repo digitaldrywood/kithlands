@@ -261,6 +261,13 @@ func _run() -> void:
 		push_error("Missing field origins")
 		quit(1)
 		return
+	if OS.get_cmdline_user_args().is_empty() or "--air-strike" in OS.get_cmdline_user_args():
+		for story in data.stories:
+			for hz in [30, 60, 120]:
+				_air_strike(story, hz)
+		if "--air-strike" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--foot-bridge" in OS.get_cmdline_user_args():
 		for story in data.stories:
 			for hz in [30, 60, 120]:
@@ -2763,6 +2770,36 @@ func _running(profile: Dictionary, rate: int, variable := false) -> void:
 	check(contacts == 12 and worst < .009, label + " running landing gap " + str(worst))
 	print("%s running gap %.5f" % [label, worst])
 	runner.free()
+
+
+func _air_strike(story: Dictionary, hz: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+	var dt := 1. / hz
+	var label := "%s at %d Hz" % [story.id, hz]
+	for tick in ceili(.25 * hz):
+		actor._process(dt)
+	check(actor.jump(story.jump, false), label + " failed to jump")
+	for tick in roundi(story.jump.duration * (JUMP.TAKEOFF + JUMP.TOUCHDOWN) * .5 * hz):
+		actor._process(dt)
+	var poses := {}
+	for joint in ["Traveler", "GloveR", "GloveL"]:
+		var index: int = actor.bones.find_bone(joint)
+		check(index >= 0, label + " missing " + joint)
+		poses[joint] = actor.bones.get_bone_pose_rotation(index)
+	actor.gesture("attack")
+	actor._process(dt)
+	check(actor.jumping and actor.attack > 0., label + " interrupted the jump or strike")
+	for joint in poses:
+		var current: Quaternion = actor.bones.get_bone_pose_rotation(actor.bones.find_bone(joint))
+		var speed := rad_to_deg(current.angle_to(poses[joint])) * hz
+		check(speed < (460. if joint == "Traveler" else 900.), "%s snapped %s at %.1f degrees/s" % [label, joint, speed])
+	for tick in hz:
+		actor._process(dt)
+	check(not actor.jumping and actor.attack == 0., label + " failed to recover")
+	actor.free()
 
 
 func _interruptions(actor: ACTOR, profile: Dictionary) -> void:

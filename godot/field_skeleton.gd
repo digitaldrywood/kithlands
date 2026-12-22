@@ -1430,9 +1430,8 @@ func animate(
 	# Release the swimming combat stance as the body rolls onto its side.
 	# A twisted spine can otherwise balance the entire torso on one fin.
 	var angles := Vector3(lean, twist, roll)
-	var balance_arms := leap != null and swing_clock <= 0. and charge < .01 and support.weight < .01
+	var balance := 0.
 	if riding:
-		balance_arms = false
 		angles = rider_balance
 		angles.x += .14 + (.43 * leap.tuck + .85 * leap.compression if leap else 0.)
 		offset = Vector3.ZERO
@@ -1442,8 +1441,8 @@ func animate(
 		goal_r = stirrup_ankle
 		goal_l = Vector3(-goal_r.x, goal_r.y, goal_r.z)
 	elif leap:
-		if balance_arms:
-			angles += leap.torso
+		balance = (1. - maxf(attack, charge)) * (1. - support.weight)
+		angles += leap.torso * balance
 		if not _swimmer:
 			offset.y -= leap.compression * (.65 if robed else 1.)
 			goal_l = leap.ankle(_legs[0], -1., goal_l, robed)
@@ -1605,11 +1604,12 @@ func animate(
 			arm = lerpf(arm, -.72 + 1.12 * reach, slip)
 			elbow = lerpf(elbow, -1.04 + .52 * reach, slip)
 			spread = lerpf(spread, .24 + .55 * reach, slip)
-		if balance_arms:
+		if balance > 0.:
 			var airborne := leap.arm(sign_side, carrying and lead)
-			arm = lerpf(arm + 2. * leap.compression, airborne.x, leap.tuck)
-			elbow = lerpf(elbow, airborne.y, leap.tuck)
-			spread = lerpf(spread, airborne.z, leap.tuck)
+			var tuck := leap.tuck * balance
+			arm = lerpf(arm + 2. * leap.compression * balance, airborne.x, tuck)
+			elbow = lerpf(elbow, airborne.y, tuck)
+			spread = lerpf(spread, airborne.z, tuck)
 		var job_arm := job.lead if lead else job.free
 		arm = lerpf(arm, job_arm.x, _work)
 		elbow = lerpf(elbow, job_arm.y, _work)

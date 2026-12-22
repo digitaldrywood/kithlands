@@ -208,13 +208,15 @@ func _tour() -> void:
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
 	var brake_turn := false
 	var strike_turn := false
+	var air_strike := false
 	var rear_draw := false
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		brake_turn = "brake_turn=1" in flags
-		strike_turn = brake_turn or "strike_turn=1" in flags
+		air_strike = "air_strike=1" in flags
+		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
 		benchmark = strike_turn or "benchmark=1" in flags
 		air = "air=1" in flags
@@ -272,7 +274,7 @@ func _tour() -> void:
 		await _brake_turn()
 		return
 	if strike_turn:
-		await _strike_turn(rear_draw)
+		await _strike_turn(rear_draw, air_strike)
 		return
 	if benchmark and garden:
 		await _garden()
@@ -476,7 +478,7 @@ func _brake_turn() -> void:
 			index += 1
 
 
-func _strike_turn(rear_draw: bool) -> void:
+func _strike_turn(rear_draw: bool, air_strike: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -487,6 +489,13 @@ func _strike_turn(rear_draw: bool) -> void:
 	actor.aim = actor.position + actor.basis.z * 2.
 	for tick in 24:
 		actor._process(1. / 24.)
+	if air_strike:
+		var jump: Dictionary = game.world.jumps[game.state.party[int(game.state.leader)].hero_id]
+		if not actor.jump(jump, false):
+			push_error("Strike study requires a standing hero")
+			return
+		for tick in roundi(jump.duration * .485 * 60.):
+			actor._process(1. / 60.)
 	var mark := StrikeMark.new()
 	game.add_child(mark)
 	var bow: bool = actor.bones.volley.active
@@ -506,7 +515,7 @@ func _strike_turn(rear_draw: bool) -> void:
 		actor.gesture("attack")
 		actor.melee_recipient = mark
 	actor.aim = mark.position
-	var focus: Vector3 = actor.position + Vector3.UP * .96
+	var focus: Vector3 = actor.position + Vector3.UP * (1.48 if air_strike else .96)
 	if bow and not rear_draw:
 		focus += Vector3(.0, .38, .65)
 	game.camera.position = focus + (Vector3(3.2, .48, -.2) if bow and not rear_draw else Vector3(3.8, 2.35, 1.8))
@@ -515,7 +524,7 @@ func _strike_turn(rear_draw: bool) -> void:
 		if frame:
 			if flights and flights[0].is_valid():
 				flights[0].custom_step(1. / 24.)
-			actor._process(1. / 24.)
+			actor._process(1. / 60. if air_strike and frame <= 3 else 1. / 24.)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var label := "strike%d" % frame
