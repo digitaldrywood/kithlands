@@ -554,7 +554,7 @@ async function capture(dir) {
       await page.addInitScript((data) => {
         window.climateFronts = JSON.stringify(data);
       }, fronts);
-    if (paired || landscapeAudit)
+    if (paired || landscapeAudit || bridgeJump)
       await page.addInitScript(() => {
         window.benchmarkCaptured = "";
       });
@@ -687,6 +687,7 @@ async function capture(dir) {
       if (!match) return;
       const key = match[1] + (match[2] || "");
       const tracked =
+        bridgeJump ||
         !!stagedFrames ||
         landscapeAudit ||
         (paired &&
@@ -850,12 +851,41 @@ async function capture(dir) {
       }
     }
     if (bridgeJump) {
+      const { mounts } = JSON.parse(
+        await readFile(
+          new URL("../../shared/field_economy.json", import.meta.url),
+          "utf8",
+        ),
+      );
+      const rider =
+        process.env.KITHLANDS_RIDER || views.get("kest-climb00")?.hero;
+      const expectedMount = footBridge ? "" : mounts[rider]?.model;
       for (const direction of ["climb", "descend"]) {
         for (let i = 0; i < 13; i++) {
           const key = "kest-" + direction + String(i).padStart(2, "0");
+          const angles = new Set();
           for (const suffix of bridgeAngles ? ["", "-rear", "-play"] : [""]) {
-            if (!shots.has(key + suffix))
+            const sample = views.get(key + suffix);
+            if (!shots.has(key + suffix) || sample?.frame !== i * 9)
               errors.push("Missing bridge jump " + key + suffix);
+            else if (
+              !mounts[rider] ||
+              sample.hero !== rider ||
+              sample.mount !== expectedMount
+            )
+              errors.push("Wrong rider or mount at " + key + suffix);
+            else if (
+              !Array.isArray(sample.camera) ||
+              sample.camera.length !== 17 ||
+              !sample.camera.every(Number.isFinite) ||
+              !sample.rider ||
+              Boolean(sample.saddle) === footBridge
+            )
+              errors.push("Missing bridge pose at " + key + suffix);
+            else angles.add(JSON.stringify(sample.camera.slice(3, 15)));
+          }
+          if (angles.size !== (bridgeAngles ? 3 : 1)) {
+            errors.push("Missing distinct camera angles for " + key);
           }
         }
       }

@@ -350,7 +350,12 @@ func _tour() -> void:
 					member.x = zone.x + offset + 1.2 * int(member.id)
 					member.z = zone.z + offset
 		if riding:
-			snapshot.mount = {"model": "bay", "riding": true}
+			var offer: Dictionary = game.state.get("mount", {})
+			if offer.get("hero") != snapshot.party[int(snapshot.leader)].hero_id or not offer.get("model"):
+				push_error("Missing bridge rider's mount offer")
+				_failed = true
+				break
+			snapshot.mount = {"model": offer.model, "riding": true}
 		game.receive(snapshot)
 		while game.region._active_land != place:
 			await get_tree().process_frame
@@ -699,28 +704,36 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 					game.weather.track(game.state, game.actors)
 				if frame < 0:
 					continue
+				if frame % 9 != 0:
+					await RenderingServer.frame_post_draw
+					continue
 				var play: Transform3D = game.camera.transform
 				var aim: Vector3 = actor.position + Vector3.UP * (1.15 if _foot_bridge else 1.65)
 				game.camera.position = aim + Vector3(0., 1., 5. if _foot_bridge else 7.3)
 				game.camera.look_at(aim)
 				await RenderingServer.frame_post_draw
-				if frame % 9 == 0:
-					var key := "kest-%s%02d" % [label, frame / 9]
-					var sample := {"frame": frame, "rider": actor.rig.global_position}
-					if actor.mount:
-						sample.saddle = actor.mount._saddle.global_position
-					_capture_motion(key, sample)
-					if _bridge_angles:
-						await get_tree().create_timer(.25).timeout
-						game.camera.position = aim - travel * 7.6 + Vector3.UP * 1.5
-						game.camera.look_at(aim)
-						await RenderingServer.frame_post_draw
-						_capture_motion(key + "-rear", sample)
-						await get_tree().create_timer(.25).timeout
-						game.camera.transform = play
-						await RenderingServer.frame_post_draw
-						_capture_motion(key + "-play", sample)
-						await get_tree().create_timer(.25).timeout
+				var key := "kest-%s%02d" % [label, frame / 9]
+				var sample := {"frame": frame, "rider": actor.rig.global_position, "hero": lead.hero_id, "mount": actor._mount_model}
+				if actor.mount:
+					sample.saddle = actor.mount._saddle.global_position
+				sample.camera = _benchmark_camera()
+				_capture_motion(key, sample)
+				if OS.has_feature("web"):
+					await _wait_for_capture(key)
+				if _bridge_angles:
+					game.camera.position = aim - travel * 7.6 + Vector3.UP * 1.5
+					game.camera.look_at(aim)
+					await RenderingServer.frame_post_draw
+					sample.camera = _benchmark_camera()
+					_capture_motion(key + "-rear", sample)
+					if OS.has_feature("web"):
+						await _wait_for_capture(key + "-rear")
+					game.camera.transform = play
+					await RenderingServer.frame_post_draw
+					sample.camera = _benchmark_camera()
+					_capture_motion(key + "-play", sample)
+					if OS.has_feature("web"):
+						await _wait_for_capture(key + "-play")
 			if OS.has_feature("web"):
 				await get_tree().create_timer(.6).timeout
 		return
