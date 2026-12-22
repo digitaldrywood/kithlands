@@ -65,7 +65,12 @@ func _run() -> void:
 			giant.free()
 		var grain := false
 		var shell := false
+		var heated := false
 		for skin in plain:
+			heated = heated or skin.get_shader_parameter("kiln_back")
+			if skin.get_shader_parameter("shell"):
+				_check(skin.get_shader_parameter("swell") == preload("res://surfaces/swell.png"), "missing current")
+				_check(skin.get_shader_parameter("geology") == preload("res://surfaces/geology.png"), "missing caustics")
 			shell = shell or skin.get_shader_parameter("shell")
 			if skin.get_shader_parameter("newt"):
 				grain = true
@@ -73,6 +78,7 @@ func _run() -> void:
 					skin.get_shader_parameter("texture_field") == preload("res://surfaces/hide.png"),
 					kind + " skin grain"
 				)
+		_check(heated == (kind == "kiln_newt"), kind + " dorsal seams")
 		_check(grain == (kind == "kiln_newt"), kind + " newt skin")
 		_check(shell == (kind == "reef_mantis"), kind + " shell")
 		if shell:

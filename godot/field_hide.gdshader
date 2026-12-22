@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
+#include "res://refracted_light.gdshaderinc"
+uniform bool kiln_back;
 uniform bool towering;
 uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool pelt;
@@ -62,6 +64,25 @@ float party_cover(vec3 eye, vec3 ray, vec4 member) {
 	member.w = min(.74, member.w * .59);
 	member.y += .24;
 	return sight_cone(eye, ray, member);
+}
+
+float seam_distance(vec3 at, vec3 a, vec3 b){
+	vec3 ab = b - a;
+	vec3 delta = at - a;
+	vec3 nearest = delta - ab * clamp(dot(delta, ab) / dot(ab, ab), 0., 1.);
+	return dot(nearest, nearest);
+}
+
+float seam_heat(vec3 at, float z){
+	float h = .574 - .31 * z * z + .105 * z;
+	float width = .306 - .32 * z * z;
+	vec3 a = vec3(.074, h, z - .08);
+	vec3 b = vec3(.122, h + .008, z - .018);
+	vec3 c = vec3(width * .765, h - .064, z + .023);
+	vec3 d = vec3(width * .902, h - .139, z + .045);
+	float radius2 = min(seam_distance(at, a, b), min(seam_distance(at, b, c), seam_distance(at, c, d)));
+	float heat = max(0., 1. - radius2 * 185.);
+	return heat * heat * (.86 + .14 * sin(TIME * 3.6 - z * 12.));
 }
 
 void fragment(){
@@ -157,6 +178,19 @@ void fragment(){
 		ALBEDO = mix(ALBEDO,dye, (.43+.48*raised)*smoothstep(.01,.15,value));
 		METALLIC = min(1.,METALLIC+.22*raised);
 		EMISSION += marking*raised*.081;
+	}
+	if (shell) {
+		vec3 surface = (INV_VIEW_MATRIX * vec4(VERTEX, 1.)).xyz;
+		float skyward = (mat3(INV_VIEW_MATRIX) * NORMAL).y;
+		float shimmer = refracted_light(surface, vec2(.012, -.008) * TIME) * smoothstep(-.23, .68, skyward);
+		ALBEDO *= vec3(.86, .96, 1.) + vec3(.5, 1.32, 1.23) * shimmer;
+		EMISSION += vec3(.06, .24, .25) * shimmer * (.3 + ALBEDO);
+	}
+	if (kiln_back) {
+		vec3 at = vec3(abs(p.x), p.y + .365, p.z);
+		float z = clamp(floor((p.z + .4685) / .137), 0., 4.) * .137 - .451;
+		float reflected = max(seam_heat(at, z), seam_heat(at, z + .137));
+		EMISSION += vec3(.55, .091, .012) * reflected * occlusion;
 	}
 	if (coal_center.z > 0.) {
 		float heat = 1. - smoothstep(.11, .34, distance(p, coal_center));

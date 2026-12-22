@@ -182,7 +182,8 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 		var shell := kind == "reef_mantis" and not str(mesh.name).begins_with("Lens")
 		var stained := shell and mesh.has_meta("fever_dye")
 		var ember := kind == "kiln_newt" and mesh.name == &"Chin" and mesh.has_node("StolenCoal")
-		var key := [kind, source, livery, wing, bell, shell, towering, stained, ember]
+		var kiln_back := kind == "kiln_newt" and mesh.name == &"Beast"
+		var key := [kind, source, livery, wing, bell, shell, towering, stained, ember, kiln_back]
 		if not cache.has(key):
 			var finish := ShaderMaterial.new()
 			finish.shader = DETAIL
@@ -205,6 +206,10 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 			var hide := kind == "kiln_newt" and source.resource_name == "Storm pelt"
 			finish.set_shader_parameter("newt", hide)
 			finish.set_shader_parameter("shell", shell)
+			finish.set_shader_parameter("kiln_back", kiln_back)
+			if shell:
+				finish.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
+				finish.set_shader_parameter("swell", load("res://surfaces/swell.png"))
 			finish.set_shader_parameter("stained", stained)
 			if ember:
 				finish.set_shader_parameter("coal_center", mesh.get_node("StolenCoal").position)
