@@ -31,6 +31,7 @@ const lensPass = process.env.FIELD_LENS_PASS === "1";
 const schoolShadows = process.env.FIELD_SCHOOL_SHADOWS === "1";
 const schoolViews = ["fenn-casting", "fenn-unshadowed"];
 const shoal = process.env.FIELD_SHOAL === "1";
+const roost = process.env.FIELD_ROOST === "1";
 const flight = process.env.FIELD_FLIGHT === "1";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
 const coalViews = ["rook-coals2", "rook-coals3"];
@@ -446,7 +447,7 @@ async function capture(dir) {
       : { width: 1280, height: 720 },
     hasTouch: tablet,
     deviceScaleFactor: 1,
-    headless: landscapeAudit || !process.argv.includes("--headed"),
+    headless: roost || landscapeAudit || !process.argv.includes("--headed"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
@@ -661,11 +662,12 @@ async function capture(dir) {
                 /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-bend|-coals[23]|-graft|-prints\d+|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
       const tracked =
+        roost ||
         landscapeAudit ||
         (paired &&
           (arrivals.includes(key) ||
@@ -734,6 +736,7 @@ async function capture(dir) {
         (lensPass ? "&lens_pass=1" : "") +
         (schoolShadows ? "&school_shadows=1" : "") +
         (shoal ? "&shoal=1" : "") +
+        (roost ? "&roost=1" : "") +
         (flight ? "&flight=1" : "") +
         (ashTrail ? "&ash_trail=1" : "") +
         (square ? "&square=1" : "") +
@@ -757,6 +760,14 @@ async function capture(dir) {
       checkClimate(views, fronts);
     } else if (farPlanes) {
       checkFarPlanes(views);
+    } else if (roost) {
+      for (const action of ["landing", "takeoff"]) {
+        const crossing = action === "landing" ? 31 : 12;
+        for (const tick of [0, crossing - 1, crossing, crossing + 1, 43]) {
+          const key = "alden-" + action + String(tick).padStart(2, "0");
+          if (views.get(key)?.tick !== tick) errors.push("Missing " + key);
+        }
+      }
     } else if (paired) {
       for (const key of [
         ...arrivals,
@@ -843,10 +854,12 @@ async function capture(dir) {
     if (
       !finish.text().includes("finished") ||
       shots.size !==
-        (landscapeAudit
-          ? climate
-            ? Object.keys(fronts).length * 3
-            : 42
+        (roost || landscapeAudit
+          ? roost
+            ? 22
+            : climate
+              ? Object.keys(fronts).length * 3
+              : 42
           : patrolSites
             ? 27
             : death

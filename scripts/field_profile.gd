@@ -189,6 +189,7 @@ func _tour() -> void:
 	var school_shadows := OS.get_environment("FIELD_SCHOOL_SHADOWS") == "1"
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
+	var roost := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
 	var square := OS.get_environment("FIELD_SQUARE") == "1"
@@ -235,6 +236,7 @@ func _tour() -> void:
 		school_shadows = "school_shadows=1" in flags
 		shoal = "shoal=1" in flags
 		lens_pass = "lens_pass=1" in flags
+		roost = "roost=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
 		square = "square=1" in flags
@@ -320,6 +322,8 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
+	if roost:
+		route = ["alden"]
 	for place in route:
 		var start := Time.get_ticks_msec()
 		var snapshot: Dictionary = game.state.duplicate(true)
@@ -344,7 +348,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if far_planes:
+		if roost:
+			await _roost_study()
+		elif far_planes:
 			await _far_plane_study(place, snapshot)
 		elif not climate_fronts.is_empty():
 			await _climate_study(place, snapshot, climate_fronts[place])
@@ -1224,6 +1230,43 @@ func _lens_pass(landmark: Vector3) -> void:
 			await _wait_for_capture(label)
 	specimen.free()
 	camera.transform = original
+
+
+func _roost_study() -> void:
+	var wildlife = game.region.residents._wildlife
+	var flock := {}
+	for group in wildlife._flocks:
+		if group.origin == "alden":
+			flock = group
+			break
+	if flock.is_empty():
+		push_error("Missing Alden swifts")
+		_failed = true
+		return
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var bird: Node3D = flock.animals[0].body
+	var camera: Camera3D = game.camera
+	var center: Vector3 = flock.root.global_position
+	camera.fov = 17.
+	for departing in [false, true]:
+		var start: float = (1.16 if departing else .84) - flock.seed
+		var action := "takeoff" if departing else "landing"
+		var point := center if departing else center + Vector3.RIGHT * 5.
+		flock.lift = -1. if departing else 0.
+		for tick in 44:
+			camera.global_position = center + Vector3.UP * 12.
+			wildlife.follow(point, start + tick / 60., {"weather": "Rain"}, 0. if tick == 0 else 1. / 60.)
+			var crossing := 12 if departing else 31
+			if tick % 6 != 0 and abs(tick - crossing) > 1 and tick != 43:
+				continue
+			camera.global_position = bird.global_position + Vector3(.3, 3.6, 1.2)
+			_focus_study(bird.global_position)
+			await RenderingServer.frame_post_draw
+			var label := "alden-%s%02d" % [action, tick]
+			_capture_motion(label, {"tick": tick, "yaw": bird.rotation.y, "lift": flock.lift})
+			await _wait_for_capture(label)
 
 
 func _flight_study(place: String, landmark: Vector3, shoal := false) -> void:

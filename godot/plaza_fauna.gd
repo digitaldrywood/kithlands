@@ -54,7 +54,7 @@ func populate(id: String, center: Vector2, tint: Color = Color.WHITE) -> void:
 		body.scale = (
 			Vector3.ONE * (1.0 - i * .048) * (1.1 if swift or fish else .93 if local else .61)
 		)
-		wings.append({"body": body, "limbs": limbs, "rear": rear})
+		wings.append({"body": body, "limbs": limbs, "rear": rear, "roost_turn": 0.})
 	_flocks.append(
 		{
 			"origin": id,
@@ -83,7 +83,9 @@ static func lens_clearance(offset: Vector3) -> float:
 	return near * rise * smoothstep(-2.45, -1.15, offset.y)
 
 
-func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
+func follow(
+	point: Vector3, clock: float, report: Dictionary = {}, delta := get_process_delta_time()
+) -> void:
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
 	for flock in _flocks:
 		var root: Node3D = flock.root
@@ -101,7 +103,7 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		var lift: float = move_toward(
 			flock.lift,
 			-1. if roost and not spooked else 1. if spooked else 0.,
-			get_process_delta_time() * 1.4
+			delta * 1.4
 		)
 		flock.lift = lift
 		for i: int in flock.animals.size():
@@ -170,13 +172,19 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 				if rise > 0.:
 					body.global_position += camera.global_basis.y * rise
 			var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
-			body.rotation.y = atan2(tangent.x, tangent.y)
-			if lift < 0.:
-				body.rotation.y = lerp_angle(
-					body.rotation.y,
-					.6 * sin(i * 4.) + .11 * sin(t * 1.5),
-					smoothstep(.44, 1., -lift)
-				)
+			var heading := atan2(tangent.x, tangent.y)
+			if lift >= 0.:
+				animal.roost_turn = 0.
+				body.rotation.y = heading
+			else:
+				var perch := .6 * sin(i * 4.) + .11 * sin(t * 1.5)
+				if lift == -1.:
+					animal.roost_turn = 0.
+					body.rotation.y = perch
+				else:
+					var turn: float = animal.roost_turn
+					animal.roost_turn = turn + angle_difference(turn, perch - heading)
+					body.rotation.y = heading + smoothstep(0., 1., -lift) * animal.roost_turn
 			body.rotation.x = -.19 * cos(bob)
 			var lateral := 0.
 			var speed := 0.

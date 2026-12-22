@@ -1254,6 +1254,28 @@ func _paired_wings(id: String, animal: Dictionary) -> void:
 		check(error < .001, id + " asymmetric wing %.5f" % error)
 
 
+func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
+	var wildlife := residents._wildlife
+	var bird: Node3D = group.animals[0].body
+	var dt := 1. / hz
+	var start := 1.16 if departing else .84
+	var point := Vector3(5., 0., 0.)
+	var rain := {"weather": "Rain"}
+	group.lift = -1. if departing else 0.
+	wildlife.follow(point, start, rain, 0.)
+	if departing:
+		point = group.root.position
+	var peak := 0.
+	for tick in hz:
+		var before := bird.rotation.y
+		wildlife.follow(point, start + (tick + 1) * dt, rain, dt)
+		peak = maxf(peak, absf(angle_difference(before, bird.rotation.y)))
+	var action := "takeoff" if departing else "landing"
+	print("Swift %s %d Hz peak yaw step %.2f degrees" % [action, hz, rad_to_deg(peak)])
+	check(peak < 10. * dt, "Swift snapped around on " + action)
+	check(group.lift > 0. if departing else group.lift == -1., "Incomplete swift " + action)
+
+
 func _flight(id: String) -> void:
 	var wildlife := residents._wildlife
 	wildlife.populate(id, Vector2.ZERO)
@@ -1359,6 +1381,10 @@ func _flight(id: String) -> void:
 		if range_m > 2.6:
 			check(shift.is_zero_approx(), id + " changed distant flight")
 	camera.free()
+	if id == "alden":
+		for hz in [12, 30, 60, 120]:
+			_roost_turn(group, hz, false)
+			_roost_turn(group, hz, true)
 	if not group.fish:
 		# Start at rest, off the player's path, under a full night sky.
 		group.lift = -1.
