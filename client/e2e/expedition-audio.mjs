@@ -7,10 +7,11 @@ export async function meter(page) {
     AudioNode.prototype.connect = function (target, ...args) {
       const result = connect.call(this, target, ...args);
       if (target === this.context.destination) {
-        const tap = this.context.createAnalyser();
-        tap.fftSize = 4096;
-        connect.call(this, tap);
-        window.gameMeter = tap;
+        if (window.gameMeter?.context !== this.context) {
+          window.gameMeter = this.context.createAnalyser();
+          window.gameMeter.fftSize = 4096;
+        }
+        connect.call(this, window.gameMeter);
       }
       return result;
     };

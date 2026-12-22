@@ -98,7 +98,9 @@ func setup(weather: Node3D) -> void:
 		var layer := AudioStreamPlayer.new()
 		add_child(layer)
 		layer.bus = &"Ambience"
-		layer.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+		layer.playback_type = (
+			AudioServer.PLAYBACK_TYPE_SAMPLE if OS.has_feature("web") else AudioServer.PLAYBACK_TYPE_STREAM
+		)
 		layer.volume_db = -70
 		players[name_id] = layer
 
@@ -177,7 +179,6 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 		if fades.has(key):
 			fades[key].kill()
 		if audible and not layer.playing:
-			# Keep each loop once visited. The creator has no ambience.
 			if not layer.stream:
 				var stream: AudioStreamOggVorbis = load("res://audio/" + key + ".ogg")
 				stream.loop = true
@@ -191,6 +192,8 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 		fade.tween_property(layer, "volume_linear", db_to_linear(level) if audible else 0.0, 1.6)
 		if not audible:
 			fade.tween_callback(layer.stop)
+			if layer.playback_type == AudioServer.PLAYBACK_TYPE_SAMPLE:
+				fade.tween_callback(layer.set_stream.bind(null))
 
 
 # Keep the hero's silhouette clear in fog as the camera pulls back.
