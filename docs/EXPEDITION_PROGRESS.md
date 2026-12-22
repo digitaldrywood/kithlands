@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Hearthvale timber braces
+
+Build 6043e4f8 fixes 28 side braces that crossed through the walls of the inn, bazaar, smithy, lodge, apothecary, barn and cabin. Inspected the [previous and corrected frames](proofs/expedition-timbers-PEtdo8It/frame.webp) in the mount purchase and turning sequence. The upper view shows a short timber protruding from plaster. The lower view shows the diagonal running from the center post to the eaves.
+
+Ran Blender in background with `--python-expr 'import runpy;runpy.run_path("art/region.py")["kit"]()'` in separate output directories. The baseline matched the original GLB byte for byte. Compared positions across 44 meshes. Exactly 96 vertices per affected building changed. Verified all brace ends meet the sill and eaves, with no new vertices. The first incremental export reused old scenery, so it was discarded. Ran `FIELD_PORT=23119 bash scripts/expedition.command build`, checked the region archive against its hash and imported scene, then ran `node client/e2e/expedition-mount.mjs 23119 --pivot --close --profile --small-turn --reverse`. The new region archive is 12,678,280 bytes. The signed 153 MiB Mac app matched 206 shared files and passed headless first-quest save reload checks on Fenn Song and Rook Oath. The exported PCK and web packs passed field_scene_test.gd with 46 scenes and 1,626 surfaces. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1` and `npm run build` passed.
+
 ## December 22 · Looking into the turn
 
 In b5a13d65 a stationary mount turns its head into the step. The neck follows and the rider twists in the saddle. Compare [previous](proofs/expedition-neck-UcrSnH2s/turn-a.webp) and [revised](proofs/expedition-neck-UcrSnH2s/turn-b.webp) turns. Inspected both browser runs of `node client/e2e/expedition-mount.mjs 23115 --pivot --close --profile --small-turn --reverse` and baseline 23113. The frames are sampled during play and differ slightly in timing.
