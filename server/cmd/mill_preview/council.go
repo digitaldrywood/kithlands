@@ -84,9 +84,12 @@ func (f *fieldSession) reminderCard(d storyDef, speaker string) *councilCard {
 	if d.preparing(&f.expedition) {
 		clue = d.Chronicle.Accord.Trial.Task
 	} else if goal, active := f.vowTarget(d); active {
-		clue = f.vow(d).Question
-		if f.Marks["evidence:"+d.ID] > 0 {
+		route := f.vow(d)
+		clue = route.Question
+		if n := f.Marks["evidence:"+d.ID]; f.Marks["repair:"+d.ID] > 0 {
 			clue = frame.Story.Description
+		} else if n > 0 && n <= len(route.Stops) {
+			clue = route.Stops[n-1].Note
 		}
 		to := f.place(d.stepID(goal.Site))
 		if !f.near(to) {

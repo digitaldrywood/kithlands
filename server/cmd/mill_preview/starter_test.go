@@ -178,6 +178,10 @@ func TestPledgeReminderAfterReload(t *testing.T) {
 					f.questItem("evidence:"+d.ID, evidence)
 					f.questItem("repair:"+d.ID, repair)
 					f = reloadOrders(t, f)
+					story := f.currentStoryCard()
+					if story.Objective != target.Action || (repair == 0 && !strings.Contains(story.Description, route.Question)) {
+						t.Fatal("journal lost pledge question or objective", story.Description, story.Objective)
+					}
 					site := f.reminderSite(d)
 					if target.Site == 0 {
 						if site != "" {

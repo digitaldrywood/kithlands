@@ -552,6 +552,7 @@ func (f *fieldSession) storyCheckpoint(id string) *storyCheckpoint {
 		checkpoint.Story = f.vow(d).Title
 		checkpoint.Objective = target.Action
 		checkpoint.Progress = f.vowProgress(d)
+		checkpoint.Recap = f.vowBrief(d, checkpoint.Recap)
 	}
 	if reminder := f.trialReminder(d); reminder != "" {
 		checkpoint.Recap = reminder + "\n" + checkpoint.Recap

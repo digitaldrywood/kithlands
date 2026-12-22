@@ -962,10 +962,13 @@ static func story_notice(entry: Dictionary, message: String) -> String:
 	if clue.is_empty() or not entry.description.begins_with(clue):
 		return message
 	var receipt := message.trim_suffix("  •  " + entry.objective)
-	var suffix := " • " + clue
-	if not receipt.ends_with(" mastery" + suffix):
-		return message
-	return receipt.trim_suffix(suffix) + "   ·   " + entry.objective
+	var suffix := "  •  " + clue
+	if not receipt.ends_with(suffix):
+		suffix = " • " + clue
+		if not receipt.ends_with(" mastery" + suffix) and not receipt.ends_with(" XP" + suffix):
+			return message
+	var reward := receipt.trim_suffix(suffix)
+	return reward if receipt == message else reward + "   ·   " + entry.objective
 
 
 static func story_task(entry: Dictionary, lines: PackedStringArray) -> void:

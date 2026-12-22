@@ -174,6 +174,9 @@ func TestGuardianAgreements(t *testing.T) {
 				t.Fatal("unresolved rescue", v.Message, f.Marks[settled])
 			}
 			gain := f.Progress.XP - xp
+			if strings.Contains(v.Message, v.Story.Objective) {
+				t.Fatal("rescue showed hidden directions", v.Message)
+			}
 			if gain != preview || !strings.HasPrefix(v.Message, fmt.Sprintf("+%d XP", gain)) || !strings.Contains(v.Message, a.Result) {
 				t.Fatal("missing rescue reward", gain, v.Message)
 			}
@@ -340,6 +343,7 @@ func TestGuardianUnaidedReward(t *testing.T) {
 		t.Run(d.ID, func(t *testing.T) {
 			f := fresh(t)
 			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			f.questItem("vow:"+d.ID, 1)
 			f.Chapters[d.ID] = sentinel
 			f.warp(f.place(d.stepID(fieldwork)).point)
 			use(t, f, d.stepID(fieldwork))
@@ -380,6 +384,10 @@ func TestGuardianUnaidedReward(t *testing.T) {
 				act(string(key))
 			}
 			after := f.Masteries[d.ID]
+			route := d.Chronicle.Vows[0]
+			if !strings.Contains(v.Message, route.Stops[0].Action) || !strings.Contains(v.Message, d.Chronicle.Accord.Result) || !strings.Contains(v.Story.Description, route.Question) {
+				t.Fatal("lost rescue outcome or first pledge objective", v.Message, v.Story.Description)
+			}
 			if f.Chapters[d.ID] != restoration || after.Training-before.Training != base || after.XP-before.XP != base+extra {
 				t.Fatalf("promised %s, gained %d training and %d mastery", aid.Payout, after.Training-before.Training, after.XP-before.XP)
 			}

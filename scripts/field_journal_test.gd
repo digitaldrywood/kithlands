@@ -406,6 +406,12 @@ func _check_tracking() -> void:
 	var report := {"description": clue + " Mastered the pump.", "objective": "Defeat the blight", "notes": [{"text": clue}]}
 	var receipt := "The pump • +3 mastery • " + clue
 	assert(Journal.story_notice(report, receipt + "  •  Defeat the blight") == "The pump • +3 mastery   ·   Defeat the blight")
+	assert(Journal.story_notice(report, receipt) == "The pump • +3 mastery")
+	var victory := "Guardian defeated • +13 XP • Loot the body"
+	var follow: String = "  •  " + report.objective
+	assert(Journal.story_notice(report, victory + "  •  " + clue + follow) == victory + "   ·   " + report.objective)
+	assert(Journal.story_notice(report, "+13 XP • " + clue + follow) == "+13 XP   ·   " + report.objective)
+	assert(Journal.story_notice(report, "+13 XP • " + clue) == "+13 XP")
 	assert(Journal.story_notice(report, "Bag full") == "Bag full")
 	assert(Journal.story_notice(report, receipt + "  •  Patrol returning") == receipt + "  •  Patrol returning")
 	var chapter := PackedStringArray()
