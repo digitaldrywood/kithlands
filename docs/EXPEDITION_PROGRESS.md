@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Picking up a drop
+
+Build 979bf8da adds [a short reach and lift](proofs/expedition-pickup-biTM5hHD/reach.webp) when the server awards loot. The pose can be interrupted by walking, attacking or jumping. It stays off during combat and reduced motion. [Click and manual pickup](proofs/expedition-pickup-biTM5hHD/receipt.webp) kept the other drop intact. I inspected Chrome runs with `node client/e2e/expedition-loot.mjs 23063 --click-loot --pickup-motion` and `--click --cycle --inspect`. Both tested reloads. Both preview encodings matched the build. The Mac app passed local signature and 206 data comparisons and headless Fenn Song and Rook Oath first-quest save reloads.
+
+In server, `go test ./cmd/mill_preview -run '^Test(PickupMotion|Loot.*|InspectLootDuringTravel)$'` passed. Headless field_inspection_test.gd checked grip and release at 30, 60 and 120 Hz across all nine heroes. The ten enemy families passed field_loot_pose_test.gd. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1`, `npm run build` and `npx prettier --check e2e/expedition-loot.mjs` passed.
+
+The wider field_jump_test.gd run failed on dock contact, gait and post-landing reversal checks. A separate copy of 7a010ceb reproduced the three reversal failures with --yaw-landings and the bay dock failure in isolation. Keep the movement gate open.
+
 ## December 22 · Walking around the vials
 
 Build 21c3489f gives the two tables, ember jar, crystal outcrop, planter and reed shrine solid footprints. The opening clue stays accessible from all four faces. The first run revealed a [camera problem beside the bottles](proofs/expedition-clearance-sBSozZhx/table.webp). In the upper frame the table disappeared beside Fenn. The lower frame uses a narrower camera mask for tables and retains the full display.
