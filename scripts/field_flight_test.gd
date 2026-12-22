@@ -37,7 +37,7 @@ func _run() -> void:
 			var arc: Vector3 = delta * t + Vector3.UP * 4. * .26 * t * (1. - t)
 			check(pose.is_finite() and is_equal_approx(pose.basis.determinant(), 1.), "Invalid shaft basis")
 			check(tip.distance_to(arc) < .0001, "Shaft left flight path")
-	for kind in ["arrow", "stone", "mend"]:
+	for kind in ["arrow", "stone", "thief", "mend"]:
 		for quiet in [true, false]:
 			for mode in ["move", "warp", "disappear"]:
 				_case(kind, quiet, mode)
@@ -109,14 +109,40 @@ func _case(kind: String, quiet: bool, mode: String) -> void:
 	var arrival := func(): contacts.append(actor.position)
 	var healing := kind == "mend"
 	var origin := Vector3.UP
-	feedback.spell(origin, actor.position + origin, Color.WHITE, healing, false, arrival, actor,
-		"" if healing else kind, not healing, quiet)
+	var label := "%s quiet=%s %s" % [kind, quiet, mode]
+	var held: MeshInstance3D
+	var released := Basis.IDENTITY
+	if kind == "thief":
+		var hand := Node3D.new()
+		feedback.add_child(hand)
+		hand.rotation = Vector3(.67, -.3, .18)
+		hand.scale = Vector3.ONE * 1.34
+		held = MeshInstance3D.new()
+		hand.add_child(held)
+		held.mesh = BoxMesh.new()
+		held.set_surface_override_material(0, StandardMaterial3D.new())
+		held.global_position = origin
+		held.hide()
+		released = held.global_basis
+	var projectile := "stone" if held else "" if healing else kind
+	var tween := feedback.spell(origin, actor.position + origin, Color.WHITE, healing, false,
+		arrival, actor, projectile, not healing, quiet, false, held)
 	var stream: MeshInstance3D = feedback.get_child(-1)
 	var paint: ShaderMaterial = stream.material_override
-	var tween: Tween = get_processed_tweens().back()
 	tween.pause()
+	var stone := stream.get_node_or_null("ThrownStone") as MeshInstance3D
+	if held:
+		check(stream.name == "Shot_stone" and stone != null, "Missing thrown mesh " + label)
+		if stone:
+			check(stone.mesh == held.mesh and stone.get_active_material(0) == held.get_active_material(0), "Stone changed appearance " + label)
+			check(stone.global_transform.is_equal_approx(held.global_transform), "Stone jumped on release " + label)
+		held.get_parent().free()
+	else:
+		check(stone == null, "Unexpected stone " + label)
 	tween.custom_step(.04)
-	var label := "%s quiet=%s %s" % [kind, quiet, mode]
+	if stone:
+		check(stone.global_basis.is_equal_approx(released) == quiet, "Stone spin " + label)
+		check(stone.global_basis.get_scale().is_equal_approx(released.get_scale()), "Stone size " + label)
 	check(contacts.is_empty(), "Premature contact " + label)
 	if healing:
 		check(is_equal_approx(paint.get_shader_parameter("lift"), .08 if quiet else .82), "Arc " + label)
@@ -141,8 +167,16 @@ func _case(kind: String, quiet: bool, mode: String) -> void:
 		tween.custom_step(.01)
 		if contacts or not stream.visible:
 			break
+		if stone and mode == "move":
+			var progress: float = paint.get_shader_parameter("age") * 1.36
+			var lift: float = paint.get_shader_parameter("lift")
+			var arc := origin + actor.position * progress + Vector3.UP * 4. * lift * progress * (1. - progress)
+			check(stone.is_visible_in_tree() and stone.global_position.distance_to(arc) < .0001, "Stone left moving arc " + label)
 	if mode == "move":
 		check(contacts == [actor.position], "Contact count " + label)
+		if stone:
+			check(not stone.visible, "Stone lingered after impact " + label)
+			check(stone.global_position.distance_to(origin + actor.position) < .0001, "Stone missed receiver " + label)
 		if kind == "arrow":
 			var landed := stream.get_child(0) as MeshInstance3D
 			check(not landed.visible, "Shaft lingered after impact " + label)
@@ -157,6 +191,8 @@ func _case(kind: String, quiet: bool, mode: String) -> void:
 		check(contacts.size() == 1, "Double contact " + label)
 	else:
 		check(not stream.visible and contacts.is_empty(), "Stale target " + label)
+		if stone:
+			check(not stone.is_visible_in_tree(), "Stone followed stale target " + label)
 		tween.custom_step(1.)
 		check(contacts.is_empty(), "Delayed stale contact " + label)
 	if is_instance_valid(actor):

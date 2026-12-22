@@ -900,7 +900,8 @@ func ricochet(origin: Vector3, hit: Dictionary, body: Node3D, actors: Dictionary
 func spell(
 	origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false,
 	arrival := Callable(), follow: Node3D = null,
-	projectile := "", hostile := false, quiet := false, bounced := false
+	projectile := "", hostile := false, quiet := false, bounced := false,
+	stone: MeshInstance3D = null
 ) -> Tween:
 	_prepare_trail()
 	var paint := ShaderMaterial.new()
@@ -933,14 +934,29 @@ func spell(
 	stream.custom_aabb = AABB(Vector3.ZERO, target - origin).abs().grow(3. if follow else 1.35)
 	add_child(stream)
 	stream.position = origin
-	var arrow: MeshInstance3D
-	if projectile == "arrow":
-		arrow = MeshInstance3D.new()
-		arrow.mesh = VOLLEY.shaft()
-		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		arrow.transform = VOLLEY.flight(target - origin, lift, 0.)
-		arrow.visible = not bounced
-		stream.add_child(arrow)
+	var model: MeshInstance3D
+	var rock := projectile == "stone" and is_instance_valid(stone) and stone.mesh != null
+	var orientation := Basis.IDENTITY
+	if projectile == "arrow" or rock:
+		model = MeshInstance3D.new()
+		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if rock:
+			model.name = "ThrownStone"
+			model.mesh = stone.mesh
+			model.material_override = stone.material_override
+			for surface in stone.get_surface_override_material_count():
+				var finish := stone.get_surface_override_material(surface)
+				if finish and finish.has_meta("plain_hide"):
+					finish = finish.get_meta("plain_hide")
+				model.set_surface_override_material(surface, finish)
+			orientation = stream.global_basis.inverse() * stone.global_basis
+			model.basis = orientation
+			paint.set_shader_parameter("solid_stone", true)
+		else:
+			model.mesh = VOLLEY.shaft()
+			model.transform = VOLLEY.flight(target - origin, lift, 0.)
+		model.visible = not bounced
+		stream.add_child(model)
 	var motion := stream.create_tween()
 	var duration := .14 if melee else .32
 	if projectile:
@@ -965,18 +981,26 @@ func spell(
 				return
 			travel += body.position - start
 			paint.set_shader_parameter("travel", travel)
-		if arrow:
+		if model:
 			var progress := minf(t * 1.36, 1.)
-			arrow.transform = VOLLEY.flight(travel, lift, progress)
-			arrow.visible = progress < 1. and (not bounced or travel.length() * progress > .33)
+			if rock:
+				model.position = travel * progress + Vector3.UP * (4. * lift * progress * (1. - progress))
+				if not quiet:
+					var axis := Vector3.UP.cross(travel).normalized()
+					if axis.is_zero_approx():
+						axis = Vector3.RIGHT
+					model.basis = Basis(axis, progress * duration * 15.) * orientation
+			else:
+				model.transform = VOLLEY.flight(travel, lift, progress)
+			model.visible = progress < 1. and (not bounced or travel.length() * progress > .33)
 	if arrival.is_valid():
 		# Stop steering exactly when the shader's head reaches the target.
 		# Only opacity and tail length change after this point.
 		const CONTACT := 1. / 1.36
 		motion.tween_method(advance, 0., CONTACT, duration * CONTACT)
 		motion.tween_callback(func():
-			if arrow:
-				arrow.hide()
+			if model:
+				model.hide()
 			if stream.visible and arrival.is_valid():
 				arrival.call()
 		)

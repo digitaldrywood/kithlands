@@ -10,6 +10,7 @@ uniform float lift;
 uniform int shape; // 0 spark, 1 arrow, 2 stone, 3 fluid, 4 leaf, 5 sun
 uniform bool hostile;
 uniform bool quiet;
+uniform bool solid_stone;
 varying vec2 local;
 varying vec2 key_light;
 
@@ -23,7 +24,7 @@ void vertex() {
 	vec2 side = vec2(-forward.y, forward.x);
 	vec2 sun = vec2(-.48, .88);
 	key_light = vec2(-dot(forward, sun), dot(side, sun));
-	float extent = shape == 1 ? length(tangent) : length(heading);
+	float extent = (shape == 1 || solid_stone) ? length(tangent) : length(heading);
 	float t = clamp(head - span / max(extent, .1), 0., 1.);
 	vec3 p = travel * t;
 	p.y += 4. * lift * t * (1. - t);
@@ -43,7 +44,10 @@ void fragment() {
 	float d = r - .114;
 	float glint = exp(-42. * length(p - .048 * key_light));
 	vec3 body = hue * (1.5 - 5. * r) + vec3(.91) * exp(-r * r * 165.);
-	if (shape == 1) {
+	if (solid_stone) {
+		d = length(vec2((x - .15) * .58, y)) - .052;
+		body = hue;
+	} else if (shape == 1) {
 		float flare = length(vec2((x - .082) * .63, y));
 		d = flare - .017;
 		body = mix(hue, vec3(1.), exp(-flare * 30.));
@@ -95,7 +99,7 @@ void fragment() {
 	vec3 ink = mix(hue, outline, rim);
 	ink = mix(ink, body, core);
 	float alpha = max(rim, (.59 * halo + .75 * streak) * (quiet ? .33 : 1.));
-	if (shape == 1) {
+	if (shape == 1 || solid_stone) {
 		ink = body;
 		float wake = smoothstep(0., .42, min(age * 1.36, 1.) * length(travel) - x);
 		alpha = (.85 * halo + .68 * streak * wake) * (quiet ? .34 : .81);

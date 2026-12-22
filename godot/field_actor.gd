@@ -528,6 +528,10 @@ func _site_position(site: Dictionary) -> Vector3:
 
 # A plate healer can take point and switch back to contact attacks.
 # The server identifies each ranged action, even before the new pose starts.
+func throwing_stone() -> MeshInstance3D:
+	return _creature._stone if _creature and kind == "goblin" else null
+
+
 func casts(event: String, projectile: String) -> bool:
 	return attire.relics.caster or (attire.casting and (event == "mend" or projectile != ""))
 

@@ -47,8 +47,10 @@ const forage = process.env.FIELD_FORAGE === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
 const wolfFit = process.env.FIELD_WOLF_FIT === "1";
 const goblinFit = process.env.FIELD_GOBLIN_FIT === "1";
-const stagedFrames =
-  wolfFit || goblinFit
+const stoneFlight = process.env.FIELD_STONE_FLIGHT === "1";
+const stagedFrames = stoneFlight
+  ? 17
+  : wolfFit || goblinFit
     ? 16
     : escapePath
       ? 35
@@ -807,7 +809,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-(?:wolf|goblin)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -889,6 +891,7 @@ async function capture(dir) {
         (schoolShadows ? "&school_shadows=1" : "") +
         (shoal ? "&shoal=1" : "") +
         (roost ? "&roost=1" : "") +
+        (stoneFlight ? "&stone_flight=1" : "") +
         (goblinFit ? "&goblin_fit=1" : "") +
         (wolfFit ? "&wolf_fit=1" : "") +
         (escapePath ? "&escape_path=1" : "") +
@@ -941,6 +944,24 @@ async function capture(dir) {
       checkClimate(views, fronts);
     } else if (farPlanes) {
       checkFarPlanes(views);
+    } else if (stoneFlight) {
+      for (let step = 0; step <= 8; step++) {
+        for (const aspect of step === 8 ? ["wide"] : ["near", "wide"]) {
+          const key = "rook-throw" + aspect + step;
+          const shot = views.get(key);
+          if (
+            !shot ||
+            shot.step !== step ||
+            !shot.same ||
+            shot.held ||
+            shot.visible !== step < 8 ||
+            (step === 0 && !shot.aligned) ||
+            Math.abs(shot.progress - step / 8) > 0.01 ||
+            (step === 8 && shot.gap > 0.001)
+          )
+            errors.push("Incorrect stone flight " + key);
+        }
+      }
     } else if (wolfFit || goblinFit) {
       const prefix = goblinFit ? "rook-goblin" : "fenn-wolf";
       for (const tick of [8, 16, 24, 32, 40, 48, 56, 60]) {

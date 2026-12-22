@@ -2157,7 +2157,8 @@ func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> v
 	else:
 		feedback.spell(
 			point, at, color, hit.amount < 0, false, arrival, target,
-			style, source.hostile, shelf.settings.values.motion > 0
+			style, source.hostile, shelf.settings.values.motion > 0, false,
+			source.throwing_stone() if style == "stone" else null
 		)
 
 

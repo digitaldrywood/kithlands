@@ -286,6 +286,7 @@ func _tour() -> void:
 	var escape_path := false
 	var wolf_fit := false
 	var goblin_fit := false
+	var stone_flight := false
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
@@ -370,6 +371,7 @@ func _tour() -> void:
 		escape_path = "escape_path=1" in flags
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
+		stone_flight = "stone_flight=1" in flags
 		cross_slope = "cross_slope=1" in flags
 		flight = "flight=1" in flags
 		ash_trail = "ash_trail=1" in flags
@@ -479,8 +481,8 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if wolf_fit or goblin_fit:
-		route = ["rook" if goblin_fit else "fenn"]
+	if wolf_fit or goblin_fit or stone_flight:
+		route = ["rook" if goblin_fit or stone_flight else "fenn"]
 	elif escape_path:
 		route = ["fenn", "alden"]
 	elif forage:
@@ -518,7 +520,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if wolf_fit or goblin_fit:
+		if stone_flight:
+			await _stone_flight(snapshot)
+		elif wolf_fit or goblin_fit:
 			await _limb_fit(snapshot, goblin_fit)
 		elif escape_path:
 			await _escape_study(place)
@@ -931,6 +935,77 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 				nearest = distance
 				center = p
 	return center if nearest <= 2. else Vector3.INF
+
+
+func _stone_flight(snapshot: Dictionary) -> void:
+	_at_rail(snapshot, true)
+	await get_tree().create_timer(.5).timeout
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var actor = _wildlife(snapshot, true)
+	var id = snapshot.party[int(snapshot.leader)].id
+	var hero = game.actors[id]
+	hero.show()
+	hero.set_process(false)
+	actor.rotation.y = 0.
+	var start: Vector3 = actor.position + Vector3.BACK * 4.6
+	hero.position = start
+	hero.rotation.y = PI
+	var camera: Camera3D = game.camera
+	var center: Vector3 = actor.position.lerp(start, .5) + Vector3.UP
+	camera.fov = 35.
+	camera.global_position = center + Vector3(5.5, 1., .5)
+	_focus_study(center)
+	var flights: Array[Tween] = []
+	actor.spell_release.connect(func(point: Vector3, color: Color):
+		var hit := {"actor": actor.actor_id, "kind": "hit", "amount": 1, "target": id, "projectile": "stone"}
+		game._launch(point, color, hit, actor, hero)
+		var flight: Tween = get_tree().get_processed_tweens().back()
+		flight.pause()
+		flights.append(flight)
+	, CONNECT_ONE_SHOT)
+	actor.gesture("hit", "stone")
+	actor.spell_recipient = hero
+	for tick in 60:
+		actor._process(1. / 60.)
+		if flights:
+			break
+	var stream = game.feedback.get_node_or_null("Shot_stone")
+	if not stream or flights.is_empty() or not stream.has_node("ThrownStone"):
+		push_error("Missing Copper Thief release")
+		_failed = true
+		return
+	var stone: MeshInstance3D = stream.get_node("ThrownStone")
+	var palm: MeshInstance3D = actor.throwing_stone()
+	var release := palm.global_transform
+	var travel: Vector3 = stream.material_override.get_shader_parameter("travel")
+	var duration := clampf(travel.length() * .056, .25, .46) / 1.36
+	for step in 9:
+		if step:
+			hero.position = start + Vector3.RIGHT * (.075 * step)
+			actor._process(duration / 8.)
+			flights[0].custom_step(duration / 8. + (.001 if step == 8 else 0.))
+		var aim: Vector3 = hero.position + Vector3.UP * hero.anchor_height * .55
+		for detail in [false, true]:
+			if detail and step == 8:
+				continue
+			if detail:
+				camera.global_position = stone.global_position + Vector3(1.1, .21, .32)
+				_focus_study(stone.global_position)
+			else:
+				camera.global_position = center + Vector3(5.5, 1., .5)
+				_focus_study(center)
+			await RenderingServer.frame_post_draw
+			var key := "rook-throw%s%d" % ["near" if detail else "wide", step]
+			_capture_motion(key, {
+				"step": step, "visible": stone.is_visible_in_tree(), "held": palm.visible,
+				"same": stone.mesh == palm.mesh, "gap": stone.global_position.distance_to(aim),
+				"aligned": stone.global_transform.is_equal_approx(release),
+				"progress": stream.material_override.get_shader_parameter("age") * 1.36
+			})
+			await _wait_for_capture(key)
+	actor.free()
 
 
 func _limb_fit(snapshot: Dictionary, goblin: bool) -> void:
