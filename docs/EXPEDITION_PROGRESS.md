@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 22 · Interface and camera review
+
+I reviewed the interface against section 11 using the original keyboard, mouse and touch requirements. On 5dcef3ec, `node client/e2e/expedition-work-camera.mjs 23248 --controls` tested both mouse buttons, capture and release, steering, keyboard movement, interrupting a drag, seven menu shortcuts and the map with the HUD hidden. Rook reached the orchard and solved Coals in the Bloom. I inspected the field, menu, map and trial views alongside the earlier [close zoom test](proofs/expedition-portraits-Bu5COM1Y/camera.webp) and [all starter outfits](proofs/expedition-portraits-Bu5COM1Y/choices.webp).
+
+On cbfdc8e3, `node client/e2e/expedition-party-battle.mjs 23250 --chain --last-chance --phone` verified [switching to Rook and escaping with one HP](proofs/expedition-crests-YMQY0iWB/escape.webp). The larger health and mana values leave the warning, predicted damage, healing and boss profile visible. `node client/e2e/expedition-turn.mjs 23250 --analog --hero=fenn` checked [movement, orbit and pinch zoom](proofs/expedition-crests-YMQY0iWB/orbit.webp), releasing one finger and taking over from auto-run. The headless field_resume_test.gd passed with full and shortened health labels. The creator and controls review used Chrome touch emulation. Secondary text and the minimap remain compact on narrow screens. Physical tablet performance and continuous Metal rendering are separate outstanding checks.
+
+## December 22 · Coral and basalt silhouettes
+
+The first full view of the [dispensary](proofs/expedition-crests-YMQY0iWB/fenn-dispensary-crown.webp) revealed shelves stacked like steps. In [the same view on cbfdc8e3](proofs/expedition-crests-YMQY0iWB/fans.webp) 27 fans meet the limestone where the mesh intersects each branch. The low and high columns use 2,252 and 2,576 triangles respectively, down from 3,014 each. The headless field_botany_test.gd checked attachment, winding and bounds. The new [glasshouse](proofs/expedition-crests-YMQY0iWB/fenn-glasshouse-crown.webp) and [kiln](proofs/expedition-crests-YMQY0iWB/rook-kiln-crown.webp) cameras include their finials and roof vents.
+
+[The edge of the kelp](proofs/expedition-crests-YMQY0iWB/fenn-glasshouse-entry.webp), [returning ribs](proofs/expedition-crests-YMQY0iWB/fenn-coast05.webp) and [chipped basalt](proofs/expedition-crests-YMQY0iWB/rook-coast03.webp) compare a008f97e above with 5dcef3ec below. The tallest basalt still extends beyond the close study. I inspected both [Glasshouse Hollow](proofs/expedition-crests-YMQY0iWB/fenn.webp) and [Ashfall Orchard](proofs/expedition-crests-YMQY0iWB/rook.webp) at 1280×720 and repeated the review [underwater](proofs/expedition-crests-YMQY0iWB/fenn-clean.webp) and [beside the kiln](proofs/expedition-crests-YMQY0iWB/rook-clean.webp) without the HUD.
+
+Both 5dcef3ec and cbfdc8e3 passed the [browser route](EXPEDITION_ART.md#match-glasshouse-hollow-and-ashfall-orchard-across-renderers) with FIELD_CROWNS, FIELD_GLASS, FIELD_DOORWAYS and FIELD_COAST_MOTION enabled. All 49 existing camera views and all 435 motion samples matched a008f97e exactly. I checked the three new Crown selections in headless Chrome. These remain browser comparisons. Matched native Metal views still require a visible window.
+
 ## December 22 · Editing a hero and reversing the camera
 
 On 09e15f4a I inspected [all 38 starting outfits](proofs/expedition-portraits-Bu5COM1Y/choices.webp) in roster order, followed by [editing, Reset and Undo](proofs/expedition-portraits-Bu5COM1Y/appearance.webp) at 390×844. `node client/e2e/expedition-headwear.mjs 23245 --paths --touch --phone-classes` verified Rowan’s Pine Hunter loadout, level, headwear and appearance through creation, save selection and reload. The headless field_class_picker_test.gd verified button bounds and minimum sizes on two phone layouts. Physical touch testing remains open.
