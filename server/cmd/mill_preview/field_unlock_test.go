@@ -88,13 +88,25 @@ func TestFieldHighLevelSoloStillBasic(t *testing.T) {
 		}
 		v := f.frame(false)
 		n := 0
+		missing := 0
 		for _, s := range v.Skills {
+			if s.Owner >= len(v.Party) {
+				missing++
+				if !s.SoloLocked || !s.Locked || s.Reason != "Finish this solo story to rejoin your party." {
+					t.Fatal("misleading solo guidance", h.ID, s.ID, s.Reason)
+				}
+			} else if s.SoloLocked {
+				t.Fatal("active hero treated as absent", h.ID, s.ID)
+			}
 			if s.Learned && s.AOE {
 				t.Fatal("area effect in solo", h.ID, s.ID)
 			}
 			if s.Basic && s.Learned {
 				n++
 			}
+		}
+		if missing == 0 {
+			t.Fatal("no absent role to verify", h.ID)
 		}
 		if n != 1 {
 			t.Fatal("expected one basic skill", h.ID, n)

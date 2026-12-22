@@ -1605,6 +1605,25 @@ for (const [hero, skill] of subjects) {
               process.argv.includes("--narrow-trial") ? 175 : 235,
             );
       await shot("start");
+      if (process.argv.includes("--solo-powers")) {
+        assert.equal(first.party.length, 1);
+        const missing = first.skills.filter(
+          (s) => s.owner >= first.party.length,
+        );
+        assert(
+          missing.length &&
+            missing.every(
+              (s) => s.solo_locked && !s.reason.includes("Recruit"),
+            ),
+        );
+        await page.keyboard.press("c");
+        await page.waitForTimeout(500);
+        await page.mouse.click(297, 185);
+        await shot("solo-powers");
+        await page.mouse.click(310, 448);
+        await shot("solo-role");
+        await page.keyboard.press("Escape");
+      }
       if (phoneOffer) {
         const before = await position();
         assert(["fenn", "rook"].includes(hero));

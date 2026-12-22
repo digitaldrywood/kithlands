@@ -32,6 +32,15 @@ func _initialize() -> void:
 	assert(lines[3].contains(skill.description))
 	skill.learned = false
 	assert(Guide.binding(skill, slots, "5Q").is_empty())
+	var absent := skill.duplicate()
+	absent.owner = 2
+	absent.role = "Healer"
+	assert("Roster" in Guide.source(absent, info))
+	absent.solo_locked = true
+	absent.reason = "Finish this solo story to rejoin your party."
+	lines.clear()
+	Guide.detail(absent, info, lines)
+	assert("Healer" in lines[0] and "Roster" not in lines[0] and absent.reason in lines[2])
 	var boon := {"seconds": 4, "source": "Kitchen", "description": "Food"}
 	lines.clear()
 	Guide.detail(boon, info, lines)

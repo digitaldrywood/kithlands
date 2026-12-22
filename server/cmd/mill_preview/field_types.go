@@ -110,6 +110,7 @@ type potionPreview struct {
 type fieldSkill struct {
 	Potion *potionPreview `json:"potion,omitempty"`
 
+	SoloLocked         bool    `json:"solo_locked,omitempty"`
 	Forecast           string  `json:"forecast,omitempty"`
 	Counter            bool    `json:"counter,omitempty"`
 	Approach           string  `json:"approach,omitempty"`

@@ -21,6 +21,8 @@ static func source(s: Dictionary, info: Dictionary) -> String:
 	if s.owner >= 0 and s.owner < info.party.size():
 		var m: Dictionary = info.party[int(s.owner)]
 		return "%s    ·    %s    ·    %s" % [m.name, m.get("class_name", m.role), m.role]
+	if s.get("solo_locked"):
+		return "%s    ·    Party power" % s.role
 	return "%s needed    ·    Choose a class in Roster" % s.role
 
 

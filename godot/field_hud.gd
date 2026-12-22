@@ -606,14 +606,8 @@ func _interact(i: int) -> void:
 
 func _requirement(s: Dictionary) -> String:
 	if s.owner >= info.party.size() and s.get("role", ""):
-		if (
-			info.get("story")
-			and info.story.id
-			and not info.get("contract_id", "")
-			and not info.get("visiting", "")
-			and not _frontier_active()
-		):
-			return "%s role unavailable in this solo story." % s.role
+		if s.get("solo_locked"):
+			return s.reason
 		if s.get("reason", ""):
 			return s.reason + ("   ·   Roster" if touch else "   ·   R   Roster")
 	if s.get("reason", ""):

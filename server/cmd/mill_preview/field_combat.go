@@ -217,7 +217,10 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 			s.Recovering = true
 		}
 	}
+	s.SoloLocked = f.Home != nil && s.Owner >= f.Progress.Size
 	switch {
+	case s.SoloLocked:
+		s.Reason = "Finish this solo story to rejoin your party."
 	case s.Owner >= f.Progress.Size:
 		s.Reason = "Recruit a " + s.Role + " hero."
 	case s.Unlock > f.activeLevel():
