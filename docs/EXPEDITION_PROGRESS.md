@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Holding a moving blade
+
+The [strike close-ups](proofs/expedition-grip-FwwYsxHN/hilt.webp) show Alden, Kest and Fenn in rows at frames 0, 6, 8 and 11. In 39b96cb0 the right palm rotates around the grip, with a weighted transition to the fixed forearm. Gloves and rings follow the hand. The weapon still drives impact position. During the 60 Hz swing, the largest angle between the palm’s grip axis and the handle fell from 88.4° to 8.8° across 20 melee combinations. This measures alignment, not clearance at each fingertip.
+
+`nice -n19 godot --headless --path godot --script "$PWD/scripts/field_limb_test.gd"` passed for all 38 builds. I ran the same command with field_outfit_motion_test.gd --quit-after 600 -- --rigs to check skin weights, stowing, gear anchors and the grip pivot with starter and fitted equipment. The field_volley_test.gd, field_support_test.gd and field_landing_test.gd checks passed. I inspected Chrome captures from `node client/e2e/expedition-turn.mjs 23334 --strike-turn --hero=alden --grip-study` and the equivalent Kest and Fenn runs with --frost-strike. Both Frostblade impact points landed within 0.07 mm of the blade. The close-ups use the profile camera. Native playback remains open.
+
+The regular export passed `node client/e2e/expedition-return.mjs 23335 rook --timing` and the Fenn run. I checked the initial and reloaded views, then confirmed the direct and versioned packages served on port 22114 match the local export byte for byte.
+
 ## December 22 · New growth on the reef
 
 [Compare the atoll before and after](proofs/expedition-fans-KUlRaKsY/atoll.webp). At 62256ce3 the two sea fans branch between their ribs. Their growth coordinates keep the peach light on the tips and off the limestone. The 18 blue polyps have folded rims and recessed centers. `nice -n19 python3 -B scripts/rebuild_field_art.py --only region_origins` produced a changed Atoll. Across the Blender rebuilds I compared the mesh attributes and index buffers for 295 meshes. The other 294 were unchanged. `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_botany_test.gd"` passed, including the mouths, growth coordinates and material isolation. The result has 3,080 triangles against 3,084 before and a 3,100 limit. Fenn’s pack grew by 14,125 bytes. Other region packs were unchanged.
