@@ -2,6 +2,8 @@
 
 ## December 22 · Closing the Ashfall vent
 
+The [browser preview](http://127.0.0.1:22114/) now serves e8eebe67. Both the direct index.pck and the versioned pack named by the served HTML matched the tested export byte for byte. Port 19728 continues to use its existing server and save.
+
 In e8eebe67 a single closed pool replaces six separate crystals inside the basalt ring. [Inspect the hole from three angles before and after](proofs/expedition-vent-ChiNoi7d/melt.webp). The top row is b7d4228c. The new pool covers the center and extends under the stones. Blender 4.2.2 rebuilt 295 meshes. Only Caldera changed in the index and vertex data. It grew from 632 to 752 triangles within the existing 800-triangle budget. The Rook landscape pack grew from 1,209,670 to 1,215,625 bytes. The headless field_botany_test.gd failed against the old geometry and passed on the new model, including 73 coverage samples and the closed mesh check.
 
 I compared [Glasshouse Hollow](proofs/expedition-vent-ChiNoi7d/hollow.webp) and [Ashfall Orchard](proofs/expedition-vent-ChiNoi7d/orchard.webp) with and without the HUD, plus the [reef, basalt columns and vent](proofs/expedition-vent-ChiNoi7d/banks.webp). The 49 shared Chrome still cameras and 435 motion samples matched exactly. The revised run includes three additional roof views. FIELD_CROWNS=1 FIELD_GLASS=1 FIELD_DOORWAYS=1 FIELD_COAST_MOTION=1 FIELD_PAIR_REVISION=$(git rev-parse e8eebe67) node client/e2e/expedition-benchmark.mjs --verify-route client/tmp/expedition-benchmark-92GHYq/report.json passed for all 52 browser views. The corresponding Metal run is outstanding.
@@ -187,6 +189,8 @@ On 273a6575, all 16 timed vault counters passed with victory required against bo
 `node client/e2e/expedition-headwear.mjs 23227 --touch --phone-classes` passed in Chrome at 390×844 on a008f97e. Checked [class selection](proofs/expedition-ridges-YOUgQ3tH/phone-selected.webp), [field shortcuts](proofs/expedition-ridges-YOUgQ3tH/phone-field.webp), [party orders](proofs/expedition-ridges-YOUgQ3tH/phone-orders.webp) and a [saved Pine Hunter](proofs/expedition-ridges-YOUgQ3tH/saved.webp). The slot labels are clearer, but the recap and footer remain soft. Refreshing text on visibility changes in cc024acd changed zero pixels in the two Saves captures and was removed. The runtime matches the tested build. Physical touch remains open.
 
 ## December 22 · Every founder on Apple silicon
+
+The e8eebe67 runtime at 16c486ca passed all 38 packaged headless creation, homeland arrival, first quest and save reload checks. I used FIELD_PORT=23298 FIELD_TEMP_APP=1 GOMAXPROCS=1 bash scripts/expedition.command app. All 206 bundled JSON files matched shared/ byte for byte. The 154 MiB app passed codesign --verify --deep --strict. Native Metal rendering remains unverified.
 
 I built the 673c02d3 runtime at documentation revision c79be5f5 with FIELD_PORT=23292 FIELD_TEMP_APP=1 GOMAXPROCS=1 bash scripts/expedition.command app. All 38 origin and class pairs passed creation, arrival, first quest and private save reload using the packaged headless launcher. All 206 shared JSON files matched byte for byte. The 155 MiB app passed codesign --verify --deep --strict. These checks do not cover Metal rendering, window input or notarization.
 
