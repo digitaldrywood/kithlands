@@ -2743,6 +2743,7 @@ func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
 
 func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := false) -> void:
 	var field := _raised_bridge(variable)
+	var loaded_knee := Vector2(180., 180.)
 	check(field.sample(Vector3(-200., 0., 0.)) > .11, "Missing raised bridge deck")
 	var dt := 1. / rate
 	var worst := 0.
@@ -2789,6 +2790,13 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := fal
 								continue
 							var sole: Vector3 = leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
 							var inside := sole.x > -201.85 and sole.x < -193.15 and absf(sole.z) < 1.35
+							if leg.fore and arc and (arc.flight - 1.) * arc.airtime <= .15:
+								var joint: Vector3 = leg.shin.global_position
+								var upper: Vector3 = leg.hip.global_position - joint
+								var lower: Vector3 = leg.foot.global_position - joint
+								var heading := int(direction < 0.)
+								var angle := rad_to_deg(upper.angle_to(lower))
+								loaded_knee[heading] = minf(loaded_knee[heading], angle)
 							var deck_height: float = .12 if inside else field.sample(sole)
 							gap = maxf(gap, absf(sole.y - field.height(sole) - deck_height))
 							if planted.has(leg):
@@ -2821,10 +2829,14 @@ func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := fal
 				check(touched.size() == 4 and heights.size() >= 10 and (stop or crossed) and not actor.jumping, model + " incomplete bridge flight")
 				actor.free()
 	var label := "%s %d Hz bridge acceleration error moving %.3f braking %.3f" % [model, rate, worst, braking]
+	label += " loaded knee +X %.2f -X %.2f degrees" % [loaded_knee.x, loaded_knee.y]
 	label += " bank %.3f %.3f saddle %.3f %.3f rad/s" % [bank_rate.x, bank_rate.y, saddle_rate.x, saddle_rate.y]
 	label += " slide %.4f m/s gap %.2f mm variable=%s" % [slide, gap * 1000., variable]
 	label += " reins %.2f stirrup %.2f seat %.2f mm" % [fit.x * 1000., fit.y * 1000., fit.z * 1000.]
 	print(label)
+	var minimum := Vector2(100., 110.) if model == "bay" else Vector2(73., 79.)
+	for heading in 2:
+		check(loaded_knee[heading] > minimum[heading] and loaded_knee[heading] < 180., label)
 	check(fit.x < .002 and fit.y < .002 and fit.z < .002, label)
 	check(worst < 1. and braking < 12., label)
 	check(maxf(bank_rate.x, bank_rate.y) < .5 and maxf(saddle_rate.x, saddle_rate.y) < 1.55, label)
