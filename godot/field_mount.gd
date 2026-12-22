@@ -167,6 +167,9 @@ var _turn_recovery := 0.
 var _redirecting := 0.
 var _bend := 0.
 var _bank := 0.
+var _pivot_look := 0.
+var _pivot_neck := 0.
+var _pivot_rider := 0.
 var _pivot := -1.
 var _pivot_strength := 0.
 var _pair := false
@@ -856,8 +859,12 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_pace = lerpf(_pace, smoothstep(1.5, 6.2, speed), 1. - exp(-dt * 6.))
 	var flex: float = .36 * _gait.rise * sin(beat + _gait.phase - .48) * bounce
 	var turn_lean := _bend * gait
+	var lead := clampf(turn * .085, -.23, .23) if _pivot >= 0. else 0.
+	_pivot_look = lerpf(_pivot_look, lead, 1. - exp(-dt * 18.))
+	_pivot_neck = lerpf(_pivot_neck, _pivot_look, 1. - exp(-dt * 13.))
+	_pivot_rider = lerpf(_pivot_rider, _pivot_neck, 1. - exp(-dt * 10.))
 	_rider_lean = move_toward(_rider_lean, .124 * _pace * _direction.z, (.7 if leap else 1.4) * dt)
-	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, -.32 * turn_lean, -.22 * _bank)
+	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, .32 * (_pivot_rider - turn_lean), -.22 * _bank)
 	var audible := not leap and speed > .2 and distance <= .95
 	var individual := _walk > 0. or _gait_change > 0.
 	for i in _legs.size():
@@ -876,11 +883,11 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			hoof_position = leg.contact
 			hoofbeat.emit(false)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
-	_crest.rotation.y = -.78 * turn_lean
+	_crest.rotation.y = .67 * _pivot_neck - .78 * turn_lean
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + (leap.neck_pitch if leap else 0.)
 	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait + (leap.head_pitch if leap else 0.)
 	_glance = lerpf(_glance, glance, 1. - exp(-dt * 5.))
-	_poll.rotation.y = _glance - .48 * turn_lean + .061 * sin(_time * 1.04) * (1. - _weight)
+	_poll.rotation.y = _glance + .48 * _pivot_look - .48 * turn_lean + .061 * sin(_time * 1.04) * (1. - _weight)
 	_ears[0].rotation.z = .26 * pow(maxf(.0, sin(_time * 2.82)), 12.)
 	_ears[1].rotation.z = -.35 * pow(maxf(.0, sin(_time * 1.71)), 16.)
 	if _wings:

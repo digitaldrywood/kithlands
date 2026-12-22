@@ -547,6 +547,9 @@ func _run() -> void:
 				_pivot(entry.model, rate, surface, false)
 				_pivot(entry.model, rate, surface, true)
 	if "--pivot-only" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			for rate in [30, 60, 120]:
+				_pivot_contact(card, economy.mounts[card.id].model, rate)
 		quit(int(failed))
 		return
 	var profiles := {}
@@ -839,6 +842,28 @@ func _short_pivot(model: String, rate: int) -> void:
 	mount.free()
 
 
+func _pivot_contact(card: Dictionary, model: String, rate: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.set_mount(model)
+	var dt := 1. / rate
+	var fit := Vector3.ZERO
+	var peak := 0.
+	for side in [0., 1., -1., 0.]:
+		for tick in rate:
+			actor.manual_heading = actor.basis.z.rotated(Vector3.UP, side * .6)
+			actor._process(dt)
+			peak = maxf(peak, absf(actor.mount._crest.rotation.y))
+			var grip := _rider_grip(actor, model)
+			fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
+	var label := "%s %d Hz pivot neck %.3f rein stirrup seat %s" % [model, rate, peak, fit]
+	print(label)
+	check(peak > .09 and fit.x < .002 and fit.y < .002 and fit.z < .002, label)
+	actor.free()
+
+
 func _pivot(model: String, rate: int, surface: String, reversal: bool) -> void:
 	var mount := preload("res://field_mount.gd").new()
 	root.add_child(mount)
@@ -881,6 +906,14 @@ func _pivot(model: String, rate: int, surface: String, reversal: bool) -> void:
 				angle += direction * (2.6 if reversal else 2.4) * dt
 				mount.basis = tilt * Basis(Vector3.UP, angle)
 			mount.advance(dt, Vector3.ZERO)
+			if frame == int(rate * .10):
+				var head := mount._poll.rotation.y - .061 * sin(mount._time * 1.04)
+				var neck := mount._crest.rotation.y
+				check(direction * head > .05 and direction * neck > 0., model + " head faced away from pivot")
+				check(absf(head) > absf(neck) * .8 and absf(neck) > absf(mount.rider_balance.y) * 2., model + " pivot timing")
+			if frame == int(rate * .24) or frame == int(rate * .65):
+				check(direction * mount._crest.rotation.y > .075, model + " neck did not follow pivot")
+				check(direction * mount.rider_balance.y > .025, model + " rider did not turn with mount")
 			var down := 0
 			var feet := []
 			for leg in mount._legs:
@@ -902,6 +935,7 @@ func _pivot(model: String, rate: int, surface: String, reversal: bool) -> void:
 				previous[leg] = sole
 			support = mini(support, down)
 		check(lift.size() == 4, model + " missed pivot steps")
+		check(absf(mount._crest.rotation.y) < .002 and absf(mount.rider_balance.y) < .002, model + " pivot did not settle")
 		for leg in mount._legs:
 			check(leg.contact.distance_to(leg.rest + soles[leg]) < .002, model + " pivot still active")
 	var label := "%s %d Hz grade %s pivot drift %.4f m/s, gap %.3f m, peak %.2f m/s, support %d" % [model, rate, surface + ("-reverse" if reversal else ""), drift, gap, peak, support]
