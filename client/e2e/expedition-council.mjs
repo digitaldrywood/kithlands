@@ -1799,6 +1799,25 @@ async function run() {
     await shot("handoff");
     await press("Escape");
   }
+  if (process.argv.includes("--speaker-step")) {
+    const before = await frame((f) => f.party?.length);
+    const visitor = before.party[before.leader];
+    await shot("before");
+    assert.equal((await open()).hero_id, hero);
+    await shot("step");
+    await page.waitForTimeout(2000);
+    await shot("beside");
+    await press("Escape");
+    await shot("return");
+    await page.waitForTimeout(2000);
+    await shot("home");
+    const after = await frame((f) => !f.council);
+    assert.equal(after.party[after.leader].x, visitor.x);
+    assert.equal(after.party[after.leader].z, visitor.z);
+    assert.deepEqual(errors, []);
+    console.log("PASS speaker step", hero);
+    return;
+  }
   if (process.argv.includes("--speaker-orbit")) {
     const initial = await frame((f) => f.party?.length);
     const visitor = initial.party[initial.leader];

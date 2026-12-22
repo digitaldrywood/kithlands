@@ -800,9 +800,44 @@ func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Di
 		leg.place(local.z - leg.shin.position.z, lift, 0., bank, pivot, local.x - leg.thigh.position.x, 1.)
 
 
+func _step_aside(entry: Dictionary, dt: float) -> bool:
+	var move: Dictionary = entry.sidestep
+	var end: float = move.steps if entry.has("speaking") else 0.
+	if move.phase == end:
+		if end == 0.:
+			entry.erase("sidestep")
+		return false
+	if entry.has("pivot"):
+		return false
+	var rig: Node3D = entry.rig
+	move.phase = move_toward(move.phase, end, minf(dt, .1) / .38)
+	var next: Vector3 = move.origin + move.travel * (move.phase / move.steps)
+	next.y = rig.global_position.y
+	rig.global_position = next
+	return true
+
+
+func _step_aside_feet(entry: Dictionary) -> void:
+	_release_stance(entry)
+	var bank := _prepare_legs(entry)
+	var move: Dictionary = entry.sidestep
+	var stride: Vector3 = entry.rig.global_basis.inverse() * move.travel / move.steps
+	var phase := fmod(float(move.phase), 1.)
+	var bend := sin(PI * phase) ** 2
+	entry.body.position.y = -entry.contact.compression - .049 * bend
+	for leg: CourierLeg in entry.legs:
+		var delay := .5 if (leg.thigh.position.x < 0.) != (stride.x < 0.) else 0.
+		var swing := clampf((phase - delay - .05) / .4, 0., 1.)
+		var delta := stride * (smoothstep(0., 1., swing) - phase)
+		var lift := sin(PI * swing) ** 2
+		leg.place(delta.z, .069 * lift, 0., bank, 0., delta.x, 1. - lift)
+	entry.turn_angle = 0.
+
+
 func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	var rig: Node3D = entry.rig
 	var body: Node3D = entry.body
+	var stepping := entry.has("sidestep") and _step_aside(entry, dt)
 	var diff: Vector3 = point - rig.position
 	var distance := diff.length_squared()
 	var speaking: bool = entry.get("speaking", false)
@@ -832,7 +867,7 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	var yaw := atan2(diff.x, diff.z) if distance < 66. or speaking else .46 * sin(.57 * t)
 	var offset := angle_difference(rig.rotation.y, yaw) if diff.x * diff.x + diff.z * diff.z > .06 else 0.
 	var grounded := not body.has_node("Tail")
-	if grounded:
+	if grounded and not stepping:
 		_pivot(entry, offset, dt)
 		if entry.has("pivot"):
 			offset = angle_difference(rig.rotation.y, yaw)
@@ -868,6 +903,9 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 			entry.reply_time = since
 	if not grounded:
 		_swim_turn(entry, entry.rate, dt)
+		return
+	if stepping:
+		_step_aside_feet(entry)
 		return
 	var arriving := not entry.has("stance") and not entry.has("turn_angle")
 	if elevation.is_valid() and (arriving or entry.has("pivot")):

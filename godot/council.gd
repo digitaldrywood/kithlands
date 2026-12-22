@@ -34,7 +34,6 @@ var inactive := _style(INK, Color("3c4851"))
 var chosen := _style(RUST, GOLD)
 var replies: Array[Button] = []
 var speaker: Dictionary = {}
-var speaker_origin := Vector3.INF
 var right_page := false
 var card: Dictionary = {}
 var hero: Dictionary = {}
@@ -149,7 +148,7 @@ func refresh(data: Dictionary) -> void:
 
 
 func separate_speaker(visitor: Vector3, across: Vector3) -> void:
-	if not visible or speaker_origin.is_finite() or not is_instance_valid(speaker.get("rig")):
+	if not visible or speaker.has("sidestep") or not is_instance_valid(speaker.get("rig")):
 		return
 	if speaker.has("guide") or speaker.has("duty"):
 		return
@@ -160,20 +159,21 @@ func separate_speaker(visitor: Vector3, across: Vector3) -> void:
 	var side := across.slide(Vector3.UP).normalized()
 	if side.is_zero_approx():
 		return
-	speaker_origin = rig.global_position
+	var origin := rig.global_position
 	var offset := side * (-1.55 if gap.dot(side) < 0. else 1.55)
 	var obstacles: Array = speaker.get("obstacles", [])
 	for turn: float in [0., PI, .55, -.55, PI + .55, PI - .55]:
-		var spot := speaker_origin + offset.rotated(Vector3.UP, turn) - gap
+		var travel := offset.rotated(Vector3.UP, turn) - gap
+		var spot := origin + travel
 		var blocked := false
 		for area: Rect2 in obstacles:
-			if area.has_point(Vector2(spot.x, spot.z)):
+			var wall := AABB(Vector3(area.position.x, origin.y - 1., area.position.y), Vector3(area.size.x, 2., area.size.y))
+			if wall.has_point(spot) or (not wall.has_point(origin) and wall.intersects_segment(origin, spot) != null):
 				blocked = true
 				break
 		if not blocked:
-			rig.global_position = spot
+			speaker.sidestep = {"origin": origin, "travel": travel, "steps": ceilf(travel.length() / .4), "phase": 0.}
 			return
-	rig.global_position = speaker_origin + offset - gap
 
 
 func show_dialogue(target := "", residents: Array = [], still := false) -> void:
@@ -625,9 +625,6 @@ func handle_escape() -> void:
 					ordered.emit("reply:" + reply.id)
 					break
 		sheet.face.texture = null
-		if speaker_origin.is_finite() and is_instance_valid(speaker.get("rig")):
-			speaker.rig.global_position = speaker_origin
-		speaker_origin = Vector3.INF
 		speaker.erase("speaking")
 		speaker.erase("listener")
 		speaker = {}
