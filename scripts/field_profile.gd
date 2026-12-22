@@ -564,6 +564,7 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool) -> void:
 	game.add_child(mark)
 	var bow: bool = actor.bones.volley.active
 	var flights: Array[Tween] = []
+	var blade := {}
 	if bow:
 		mark.global_position = actor.global_position + Vector3.BACK * 5. + Vector3.UP * .65
 		actor.spell_release.connect(func(point: Vector3, color: Color):
@@ -576,6 +577,21 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool) -> void:
 		actor.spell_recipient = mark
 	else:
 		mark.global_position = actor.global_position + Vector3.FORWARD * 1.6
+		if actor.bones.career == "Frostblade":
+			actor.melee_contact.connect(func(point: Vector3):
+				var hand: MeshInstance3D = actor.attire.relics.hand
+				var wrist: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.WristR)
+				var model: Transform3D = actor.bones.global_transform * wrist * hand.transform
+				var gap := INF
+				for vertex in hand.mesh.get_faces():
+					gap = minf(gap, point.distance_to(model * vertex))
+				blade.gap = gap
+				blade.offset = point.distance_to(model * (Vector3.UP * hand.get_aabb().end.y))
+				var target := mark.position + Vector3.UP * mark.anchor_height * .57
+				var glint: Tween = game.feedback.spell(point, target, Color("ffe282"), false, true)
+				glint.pause()
+				flights.append(glint)
+			, CONNECT_ONE_SHOT)
 		actor.gesture("attack")
 		actor.melee_recipient = mark
 	actor.aim = mark.position
@@ -595,7 +611,10 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool) -> void:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var label := "strike%d" % frame
-		_capture_motion(label, {"yaw": actor.rotation.y, "attack": actor.attack, "fired": not flights.is_empty()})
+		var sample := {"yaw": actor.rotation.y, "attack": actor.attack, "fired": not flights.is_empty()}
+		if blade:
+			sample.merge(blade)
+		_capture_motion(label, sample)
 		await _wait_for_capture(label)
 
 

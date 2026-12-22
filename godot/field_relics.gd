@@ -118,6 +118,21 @@ func setup(body: Node3D) -> void:
 	charm.hide()
 
 
+func striking_edge() -> Vector3:
+	var mesh := hand.mesh
+	if not mesh:
+		return Vector3.ZERO
+	if not mesh.has_meta(&"_striking_edge"):
+		var edge := Vector3(0., -INF, 0.)
+		for i in mesh.get_surface_count():
+			var vertices: PackedVector3Array = mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			for point in vertices:
+				if point.y > edge.y or (point.y == edge.y and point.length_squared() < edge.length_squared()):
+					edge = point
+		mesh.set_meta(&"_striking_edge", edge if edge.is_finite() else Vector3.ZERO)
+	return mesh.get_meta(&"_striking_edge")
+
+
 func fit(equipped: Dictionary, role: String) -> void:
 	var prop: String = equipped.get("prop", "")
 	if equipped.has("main_hand"):

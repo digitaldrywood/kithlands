@@ -1096,7 +1096,7 @@ func _process(dt: float) -> void:
 		# skeleton_updated. Read the wrist directly for the impact flash.
 		var hand: MeshInstance3D = attire.relics.hand
 		var wrist: Transform3D = bones.get_bone_global_pose(bones.find_bone("WristR"))
-		var tip := hand.transform * (Vector3.UP * hand.get_aabb().end.y)
+		var tip: Vector3 = hand.transform * attire.relics.striking_edge()
 		melee_recipient = null
 		melee_contact.emit(bones.to_global(wrist * tip))
 	if _loss > 0.:

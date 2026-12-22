@@ -187,7 +187,17 @@ func _rear_strike(actor: ACTOR, label: String, angle: float, sidestep := false) 
 	var target := Node3D.new()
 	root.add_child(target)
 	var contacts: Array[Vector3] = []
-	var record := func(_tip: Vector3): contacts.append(actor.global_basis.z)
+	var hand: MeshInstance3D = actor.attire.relics.hand
+	var edge: Vector3 = actor.attire.relics.striking_edge()
+	var gap := INF
+	for vertex in hand.mesh.get_faces():
+		gap = minf(gap, edge.distance_to(vertex))
+	_check(gap < .001, label + " impact is off the weapon by " + str(gap))
+	_check(absf(edge.y - hand.get_aabb().end.y) < .001, label + " impact is below the tip")
+	var record := func(point: Vector3):
+		contacts.append(actor.global_basis.z)
+		var expected := _point(actor, "WristR", hand.transform * edge)
+		_check(point.distance_to(expected) < .001, label + " impact missed the moving weapon")
 	actor.melee_contact.connect(record)
 	var worst := 0.
 	var slide := 0.
@@ -208,8 +218,6 @@ func _rear_strike(actor: ACTOR, label: String, angle: float, sidestep := false) 
 		actor.gesture("attack")
 		actor.melee_recipient = target
 		var bones = actor.bones
-		var hand: MeshInstance3D = actor.attire.relics.hand
-		var edge := Vector3.UP * hand.get_aabb().end.y
 		var tip := _point(actor, "WristR", hand.transform * edge)
 		var initial := forward
 		var plant := Vector3.INF

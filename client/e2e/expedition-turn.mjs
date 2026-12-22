@@ -85,6 +85,11 @@ const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
 const roster = process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
+const frostStrike = process.argv.includes("--frost-strike");
+if (frostStrike) {
+  assert(process.argv.includes("--strike-turn"));
+  assert(["fenn", "vara", "kest"].includes(founder));
+}
 const wristStudy = process.argv.includes("--draw-wrist");
 if (wristStudy) {
   assert(process.argv.includes("--strike-turn"));
@@ -330,7 +335,10 @@ for (const [hero, skill] of subjects) {
           ? "story:visit:" + hero + ":aid_" + hero + "_0"
           : returning
             ? ""
-            : "create:" + hero + ":" + (wristStudy ? "chain" : skill),
+            : "create:" +
+              hero +
+              ":" +
+              (wristStudy ? "chain" : frostStrike ? "frost" : skill),
     );
     if (!fromCamp) assert.equal(first.story.id, hero);
     if (visitParty && !fromCamp) {
@@ -426,6 +434,13 @@ for (const [hero, skill] of subjects) {
             "Lost footing at " + tick,
           );
         assert(Math.abs(poses.at(-1).yaw - Math.PI / 2) < 0.002);
+      } else if (frostStrike) {
+        const poses = frames.map((line) =>
+          JSON.parse(line.slice(line.indexOf("{"))),
+        );
+        const contact = poses.find(({ fired }) => fired);
+        assert(contact?.gap < 0.001, "Flash detached from blade");
+        if (hero === "kest") assert(contact.offset > 0.18);
       } else if (rearDraw) {
         const poses = frames.map((line) =>
           JSON.parse(line.slice(line.indexOf("{"))),
