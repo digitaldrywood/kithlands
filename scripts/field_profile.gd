@@ -1522,13 +1522,22 @@ func _square_study(place: String) -> void:
 	camera.look_at(focus)
 	var visitor := focus + Vector3.BACK * 5.
 	var report := {"watch": pair[0].custom.watch, "openings": [place], "place": place}
+	var crossing := focus + Vector3(-4.5, -1., -.55)
+	residents._person(place, crossing, 2, "Courier")
+	var courier: Dictionary = residents.locals.pop_back()
+	courier.stride = 0.
+	courier.rig.rotation.y = PI * .5
 	for frame in range(-60, 241):
 		var clock := (frame / 60. - absf(pair[0].home.z) * .17 / 1.54)
 		if place == "fenn" and frame == 120:
 			visitor = focus + Vector3.BACK * 1.2 - Vector3.UP
+		var target := crossing + Vector3.RIGHT * (frame + 60) / 30.
+		residents._pursue(courier, {}, target, visitor, clock, 1. / 60., true)
+		residents._ground(courier, visitor)
+		var crowd: Array[Rect2] = [residents.visitor_bounds(courier.rig.position)]
 		for worker in pair:
 			worker.rig.show()
-			residents._work_shift(worker, visitor, clock, 1. / 60., report)
+			residents._work_shift(worker, visitor, clock, 1. / 60., report, crowd)
 			residents._ground(worker, visitor)
 		if frame < 0:
 			continue
@@ -1536,6 +1545,7 @@ func _square_study(place: String) -> void:
 		if frame % 16 == 0:
 			var label := "%s-square%02d" % [place, frame / 16]
 			_capture_motion(label, {"frame": frame})
+	courier.rig.free()
 	if OS.has_feature("web"):
 		await get_tree().create_timer(.6).timeout
 	camera.transform = original

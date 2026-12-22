@@ -1119,6 +1119,55 @@ func _swimming_workers(hz: int) -> void:
 	residents.unload("fenn")
 
 
+func _work_interruption(id: String, circle: Dictionary, hz: int) -> void:
+	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
+	residents._person(id, Vector3.ZERO, 1, circle.roles[0])
+	var entry: Dictionary = residents.locals.back()
+	WARDROBE.Circle.join(entry, id, circle, -1.)
+	var watch: int = circle.hours.find_custom(func(hour): return hour.act == "measure")
+	var report := {"watch": watch, "place": id}
+	var prop: Node3D = entry.prop
+	var wrist: Node3D = entry.body.get_node("GloveL/WristL")
+	var other: Node3D = entry.body.get_node("GloveR/WristR")
+	var grip := prop.position
+	var label := "%s %d Hz" % [id, hz]
+	var clock := 83.
+	var before := 0.
+	var paused := 0.
+	var after := 0.
+	var peak := 0.
+	var held := true
+	for i in 14 * hz:
+		var dt := (.65 if i % 2 else 1.35) / hz
+		clock += dt
+		report.weather = "Rain" if i >= hz and i < 3 * hz else ""
+		var crowd: Array[Rect2] = []
+		var visitor := Vector3.BACK * 5.
+		if i >= 5 * hz and i < 8 * hz:
+			visitor = Vector3(.08 * sin(clock), 0., 0.)
+			crowd = [residents.visitor_bounds(visitor), Rect2(-1., -1.8, 2., 1.)]
+		var yaw := prop.rotation.y
+		var pitch := other.rotation.x
+		residents._work_shift(entry, visitor, clock, dt, report, crowd)
+		residents._ground(entry, visitor)
+		held = held and prop.get_parent() == wrist and prop.position.is_equal_approx(grip)
+		if i > 0:
+			peak = maxf(peak, maxf(absf(yaw - prop.rotation.y), absf(pitch - other.rotation.x)) / dt)
+		if i < 5 * hz:
+			before = maxf(before, absf(prop.rotation.y))
+		elif i >= 6 * hz and i < 8 * hz:
+			paused = maxf(paused, maxf(absf(prop.rotation.y), absf(other.rotation.x + .5)))
+		elif i >= 10 * hz:
+			after = maxf(after, absf(prop.rotation.y))
+	check(held, label + " dropped the tool")
+	check(before > .35 and after > .35 and not entry.has("aside"), label + " failed to resume")
+	check(paused < .005, label + " continued working away from the stall")
+	check(peak < 6., label + " sudden wrist or tool motion %.2f rad/s" % peak)
+	print(label, " wrist/tool peak %.2f rad/s, tool %.3f, resting drift %.3f, resumed %.3f" % [peak, before, paused, after])
+	residents.unload(id)
+	residents.elevation = Callable()
+
+
 func _square_visitors(id: String, hz: int, side: float) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
 	residents._person(id, Vector3.ZERO, 1, "Trader")
@@ -1591,6 +1640,15 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if OS.get_cmdline_user_args().is_empty() or "--work-interruption" in OS.get_cmdline_user_args():
+		var circles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
+		for id in ["rook", "fenn", "alden"]:
+			for hz in [30, 60, 120]:
+				_work_interruption(id, circles[id], hz)
+			await process_frame
+		if "--work-interruption" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--cross-slope" in OS.get_cmdline_user_args():
 		for id in ["brin", "kest", "sol", "rook"]:
 			for role in ["Trader", "Warden", "Courier"]:

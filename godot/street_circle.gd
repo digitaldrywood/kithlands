@@ -91,7 +91,8 @@ static func advance(
 	var weather: String = report.get("weather", "")
 	var haste := 1.12 if weather in ["Rain", "Ash", "Snow"] else 1.
 	var act: String = "pass" if festival else c.hours[watch].act
-	var period := t * 1.54 * haste + absf(a.home.z) * .17
+	a.weather_lead = float(a.get("weather_lead", 0.)) + dt * (haste - 1.)
+	var period := (t + float(a.weather_lead)) * 1.54 + absf(a.home.z) * .17
 	var rhythm := sin(period)
 	var work := .5 + rhythm * .5
 	var both := act == "haul"
@@ -110,6 +111,12 @@ static func advance(
 	var next := start.move_toward(goal, minf(start.distance_to(goal) * blend, 1.65 * dt))
 	rig.position.x = next.x
 	rig.position.z = next.y
+	var pause := float(a.get("work_pause", 0.))
+	var displaced := a.has("aside") or (pause > 0. and next.distance_to(goal) > .24)
+	a.work_pause = move_toward(pause, 1. if displaced else 0., dt * 2.25)
+	var activity := 1. - smoothstep(0., 1., a.work_pause)
+	reach *= activity
+	gesture *= activity
 	var shift := Vector3(rig.position.x - last, 0., rig.position.z - previous_z)
 	a.velocity = shift / maxf(dt, .0001)
 	a.path = a.get("path", 0.) + shift.length()
@@ -132,9 +139,9 @@ static func advance(
 	var wrist: Node3D = l.get_node("WristL")
 	var other: Node3D = r.get_node("WristR")
 	var item: Node3D = a.prop
-	head.rotation.y = .21 * sin(period * .65)
-	head.rotation.x += .1 * rhythm if speaking else .35 - .2 * reach
-	body.rotation.z = (.13 if both else .035) * rhythm * side
+	head.rotation.y = .21 * sin(period * .65) * activity
+	head.rotation.x += .1 * rhythm * activity if speaking else .35 * activity - .2 * reach
+	body.rotation.z = (.13 if both else .035) * rhythm * side * activity
 	var depth := .3 if speaking else 1. if both else .64 if trade else .58
 	l.rotation.x = -.27 - depth * reach
 	wrist.rotation.x = -.52 - reach * .43
@@ -144,7 +151,7 @@ static func advance(
 	other.rotation.x = -.5 - reach * (.79 if speaking else .42)
 	if festival:
 		# Take turns presenting the new pattern to the neighbours.
-		var present := smoothstep(.07, .9, orbit)
+		var present := smoothstep(.07, .9, orbit) * activity
 		head.rotation.x = lerpf(head.rotation.x, -.48, present)
 		head.rotation.y += side * present * .26
 		r.rotation.x -= present * 1.31
@@ -153,9 +160,9 @@ static func advance(
 		l.rotation.x -= present * .52
 		item.rotation.x += present * .52
 	if act == "measure":
-		other.rotation.x -= .33 + .28 * sin(period * 4.)
-		r.rotation.y = -.6
-		item.rotation.y = .38 * rhythm
+		other.rotation.x -= (.33 + .28 * sin(period * 4.)) * activity
+		r.rotation.y = -.6 * activity
+		item.rotation.y = .38 * rhythm * activity
 	else:
 		r.rotation.y = 0.
 		item.rotation.y = 0.
