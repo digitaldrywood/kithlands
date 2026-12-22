@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Clear boss targets
+
+The minimap covered Vesper’s name and took the tap. Build 71a1d8c8 reserves room for the current map size before laying out the target and room instructions. [Compare the failed tap, corrected preview and selection](proofs/expedition-compass-WXWUJHBS/den.webp). Ran `node client/e2e/expedition-party-battle.mjs 23081 --court --preview --tall` in the Den and repeated with `--belfry` and `--steward`. All three bosses selected without pursuit. Inspected both views in each room. Headless `scripts/field_ranged_camera.gd` checked portrait clearance at 85%, 100% and 120%, 192 cavern corners and 192 boss views.
+
+Build a4ac3439 fades the near wall as the camera crosses it. Compare [wide tablet](proofs/expedition-foreground-BYRPu0Yj/touch.webp), [portrait tablet](proofs/expedition-foreground-BYRPu0Yj/tall.webp) and [phone](proofs/expedition-foreground-BYRPu0Yj/phone.webp). Headless `scripts/field_heartwood_test.gd` passed. Repeated `node client/e2e/expedition-party-battle.mjs 23081 --chain --last-chance` with each of `--touch`, `--tall` and `--phone`. Rook escaped with 1 HP in all three browser emulations. Prettier, five client tests and the client build passed. The 153 MiB Mac app passed local signature verification and headless Fenn Song and Rook Oath quest reloads. Native visuals remain unverified.
+
 ## December 22 · Dodging with the touch stick
 
 Retested the Iron Steward handoff on build 2f55f17a in headless Chrome. The test now taps Rook, presses the center of the stick, drags forward and releases before the spell lands. It checks that Rook started inside, exited while the cast was live, stopped moving on release, kept 1 HP and left Bulwark ready. The initial wide-tablet test missed the stick, leaving Rook in place until he died. I adjusted its touch coordinates to match the visible control.
