@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Fenn turns and Brin comes home
+
+Build a8160fee is on the [saved preview](http://127.0.0.1:22114/). The served index.pck matched the tested export byte for byte. [Fenn’s tail bends into the fluke](proofs/expedition-footing-pBvNA2wi/fenn.webp) without the field lighting pass exposing a second rigid tail. The headless swim test covered 2,340 poses and eight jumps with at least 3.15 mm ground clearance. I checked the Chrome turns, sprint and stop. The saved homeland appeared after 10.35 seconds cold and 8.65 seconds on reload in one local run.
+
+The experimental delay in Vale construction coincided with a WebAssembly crash on Brin’s return. I removed that experiment. [The turn-in, pouch and receipt](proofs/expedition-footing-pBvNA2wi/brin.webp) passed in headless Chrome with node client/e2e/expedition-council.mjs 23282 brin --veteran. The test waits for the next playable camp response and checks the 10 gold receipt and removal of the pouch. Full make test is running separately.
+
 ## December 22 · Lockjaw settles after turning
 
 In 0bf58de9 the feet settle as the last few degrees of a turn ease out. In 54 simulated stops the largest slip fell from 381 mm to 19 mm. The recorded turn began its recovery at 434 ms. Sustained slow turns retained foot lift through 240 Hz. [Compare the previous and revised Chrome sequences](proofs/expedition-footing-pBvNA2wi/lockjaw.webp). The upper row is the previous build. Reeds obscure part of the rear foot, so the measurements come from the headless replay.

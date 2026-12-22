@@ -1,12 +1,14 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build c50af473. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build a8160fee. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
 [Open the local Apple silicon app](../client/tmp/expedition-23270/Kithlands.app) to try build e153625a. All 38 available race and class combinations passed hero creation, homeland arrival, first quest and save reload headlessly. The app has its own save slots. The 154 MiB bundle passed local signature verification. See [headless class and save checks](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) for coverage. Metal visuals and performance still need a windowed check. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to reproduce it.
 
 ## Try the latest changes
+
+- Watch [Fenn turn and straighten](proofs/expedition-footing-pBvNA2wi/fenn.webp) and [Lockjaw settle after a pivot](proofs/expedition-footing-pBvNA2wi/lockjaw.webp). During overlapping attacks the healer now accounts for which hit will consume a shield.
 
 - Choose Frostblade on Kest, Fenn and Vara. Compare [three blade profiles and shoulder fittings](proofs/expedition-contact-dEW69LnA/frost.webp). The upper row shows the earlier shared sword. The lower row shows the current build.
 
