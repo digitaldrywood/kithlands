@@ -246,7 +246,7 @@ void vertex(){
 // A tall copse close to the camera can hide the road on either side of
 // the narrow party sight cones. Drop only high foreground branches. Keep
 // the understorey, the far bank, buildings and shadow pass intact.
-bool foreground_growth(vec3 p,vec3 eye,mat3 view,vec2 pixel,mat4 projection){
+bool foreground_growth(vec3 p,vec3 eye,mat3 view,vec2 pixel,mat4 projection,float strength){
 	if(field_lead.w<=0. || projection[3][3]>.5) return false;
 	float high=p.y-field_lead.y;
 	if(high<=-.54) return false;
@@ -259,7 +259,7 @@ bool foreground_growth(vec3 p,vec3 eye,mat3 view,vec2 pixel,mat4 projection){
 	float amount=(1.-smoothstep(.61,.78,along))*smoothstep(-.54,.28,high);
 	vec2 projected=abs(leader.xy*vec2(projection[0][0],projection[1][1]));
 	amount*=1.-smoothstep(-leader.z,-1.18*leader.z,max(projected.x,projected.y));
-	return amount>fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
+	return amount*strength>fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
 }
 vec2 lava_flow(vec2 at, float clock){
 	vec2 stream=at*vec2(.26,.33);
@@ -296,9 +296,11 @@ vec3 nursery_light(vec3 pane, vec3 eye, float grain_value){
 void fragment(){
 	if(tabletop && cutting.w>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
-	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,mat3(VIEW_MATRIX),FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	float margin_foliage=kelp ? smoothstep(.21,.35,abs(SCREEN_UV.x-.5)) : 0.;
+	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,mat3(VIEW_MATRIX),FRAGCOORD.xy,PROJECTION_MATRIX,1.-margin_foliage)) discard;
 	vec2 clearance=vec2(1.44,6.25);
 	if(nursery) clearance=vec2(.64,1.96);
+	if(kelp) clearance=mix(clearance,vec2(.25,1.),margin_foliage);
 	bool upper=(framed && cutting.w>.22) || (spring && cutting.w>.41 && dot(cutting.xy,cutting.xy)<1.);
 	if(upper && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if(!tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
@@ -637,8 +639,9 @@ void fragment(){
 			ROUGHNESS=.81-.14*tips-.36*sheen;
 			SPECULAR=.22;
 			if(kelp && submerged){
-				vec4 face=texture(swell,cutting.wx*vec2(.38,1.24));
-				vec4 flank=texture(swell,cutting.wy*vec2(.38,1.24));
+				vec2 grain_scale=vec2(.78,2.7);
+				vec4 face=texture(swell,cutting.wx*grain_scale);
+				vec4 flank=texture(swell,cutting.wy*grain_scale);
 				vec4 fibres=mix(face,flank,cutting.z)-.5;
 				vec3 folds=vec3((face.g-.5)*(1.-cutting.z),.32*fibres.r,(flank.g-.5)*cutting.z);
 				vec3 relief=mat3(VIEW_MATRIX)*(mat3(MODEL_MATRIX)*folds)/max(.001,length(MODEL_MATRIX[0].xyz));
