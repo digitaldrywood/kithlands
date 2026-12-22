@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Calling the night shift home
+
+After the Belfry Queen falls, take Brin to Miner Linn at the shaft. Ring the bell once and three miners emerge. Answer the last miner’s three taps to bring Linn’s brother home. Only then does Linn offer the two versions of the Miner’s Bell. The rescue unfolds in dialogue with bell cues. Each signal survives closing the game. Repeated input cannot skip the next signal or collect an extra reward.
+
+Build 4b811c84 passed `node client/e2e/expedition-council.mjs 23097 brin --roll-call` in [landscape](proofs/expedition-roll-call-kHMO14sr/desktop.webp) and [portrait](proofs/expedition-roll-call-kHMO14sr/portrait.webp) with `--portrait`. Both runs used keyboard controls on a post-boss save. The tests checked the one-beat and three-beat events, reward choice and completion. Audio was not auditioned. `TestRollCallResume`, `TestMemoryBranches`, `TestMemoryLegacyBranchPriority`, `make validate-data balance-sim`, the client build and HUD layout tests passed. The signed local Mac build passed headless Fenn Song and Rook Oath save checks. The remaining quest audit stays open.
+
 ## December 22 · Potions during companion casts
 
 Build 69a452e2 lets an idle leader use a potion while a companion casts. The recipient gains health without starting another casting gesture. On [desktop](proofs/expedition-potion-jQPH6Omk/desktop.webp), keys 4 and 7 took Alden from 47 to 77 HP and Springwell finished at 89. On [touch](proofs/expedition-potion-jQPH6Omk/touch.webp), the last potion took Mira from 40 to 71 HP during her own Springwell, which then brought her to 82. Alden stayed in charge both times.
