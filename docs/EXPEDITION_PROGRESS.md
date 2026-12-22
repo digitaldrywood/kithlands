@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · From the council to the worksite
+
+In 25f583a6, [the tracked task at Alden’s net](proofs/expedition-work-pYY14h8A/net.webp) changes from Show on map to Start here when the server offers nearby work. Clicking starts the same timed task as F. The duration comes from the chapter rules. [Without a pledge](proofs/expedition-work-pYY14h8A/decision.webp), the tracker explains that the player will review the choice. Escape at that warning preserved both options and left the objective open.
+
+In d2a1e4a6, `node client/e2e/expedition-council.mjs 22929 $hero --keyboard --fieldwork --walk-work --click-work` starts from a council fixture and uses movement keys to reach each task. [Approaches](proofs/expedition-work-pYY14h8A/approach.webp) and [work in progress](proofs/expedition-work-pYY14h8A/lifting.webp) show Alden, Mira, Brin, Kest, Fenn, Rook, Vara, Sol and Oren. All nine reached step 7 after an explicit tracker click. Two first attempts stalled. Brin needed a sidestep around Ulla. Oren needed the boardwalk across the pools. The test uses world coordinates to steer, including that crossing. It does not send a travel command. Repeat Alden with --unpledged-work instead of --fieldwork for the warning.
+
+Headless field_journal_test.gd covered distance, a changed action during a press, trade requirements and work already underway. TestChapterWorkPrompts checked all nine council, fieldwork and restoration sites. TestFieldworkApproach, TestUnpledgedFieldwork, TestChronicleChoices, TestStoryFightPrompts and TestKeptPledgeHandoff passed. The browser checks covered fieldwork only. Prettier, eight Vitest checks and npm run build passed. All 30 downloadable packs matched the prior build. The full Go runs were serialized to limit CPU usage.
+
 ## December 21 · Nine second trials
 
 In 7dd88ce7, --second-trial covers the seven additional solutions and --review-council follows the next conversation. I ran `node client/e2e/expedition-turn.mjs 22922 --hero=$hero --opening --attack-range --first-victory --first-trial --second-trial --narrow-trial` for Alden, Mira, Brin, Kest, Fenn, Rook, Vara, Sol and Oren with the new shared stories. All nine cleared both fights, collected the first drop, solved both puzzles, earned five mastery at the second puzzle and reached the council objective. [Compare the nine clues before combat](proofs/expedition-patrol-KjtVl7og/second-journal.webp) and [the nine outcomes after the puzzle](proofs/expedition-patrol-KjtVl7og/turn-in-clue.webp) in that order. These are cropped 940 × 540 browser captures. The script sends movement destinations and uses keyboard controls for interactions. It does not establish unaided navigation or whether the difficulty feels right.
