@@ -563,6 +563,9 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 	if f.Target == e.ID {
 		f.Target = ""
 	}
+	if f.clearBellRetry(e.ID) {
+		return
+	}
 	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") {
 		f.Rescue.Secured[e.ID] = true
 		e.Respawn = 0

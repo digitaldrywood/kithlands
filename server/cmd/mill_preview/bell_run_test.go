@@ -160,12 +160,22 @@ func TestBellSentryWaitsForAnswer(t *testing.T) {
 				t.Fatal("missing warning before tuning", card.Response)
 			}
 			answer := f.reprise.Riddles[r.Riddle].Answer
-			pulse(f, fieldCommand{Action: "reply:" + card.Replies[(answer+1)%3].ID})
-			if r.Quiet || r.Tuned || f.foe(w.Watch) == nil {
-				t.Fatal("false note did not revive the sentry")
+			xp, wins, drops := f.Progress.XP, f.Progress.Wins, f.LootSerial
+			for attempt := range 2 {
+				pulse(f, fieldCommand{Action: "reply:" + card.Replies[(answer+1)%3].ID})
+				if attempt == 1 {
+					f = reloadOrders(t, f)
+					r = f.Replay
+				}
+				if r == nil || r.Quiet || r.Tuned || f.foe(w.Watch) == nil {
+					t.Fatal("false note did not revive the sentry")
+				}
+				defeat(w.Watch)
+				if f.Progress.XP != xp || f.Progress.Wins != wins || f.LootSerial != drops {
+					t.Fatalf("retry %d awarded %d XP, %d wins and %d drops", attempt+1, f.Progress.XP-xp, f.Progress.Wins-wins, f.LootSerial-drops)
+				}
+				card = open()
 			}
-			defeat(w.Watch)
-			card = open()
 			pulse(f, fieldCommand{Action: "reply:" + card.Replies[answer].ID})
 			if !r.Tuned {
 				t.Fatal("correct answer rejected", f.Progress.Message)

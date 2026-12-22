@@ -41,6 +41,7 @@ type bellRun struct {
 	Found                [2]bool
 	Tuned, Quiet, Ready  bool
 	TrackBonus           bool `json:",omitempty"`
+	RetrySentry          bool `json:",omitempty"`
 }
 
 func (f *fieldSession) checkBells() error {
@@ -336,6 +337,7 @@ func (f *fieldSession) bellReply(c *councilCard, action string) {
 		w := p.Routes[r.Route]
 		if i != p.Riddles[r.Riddle].Answer {
 			r.Quiet = false
+			r.RetrySentry = true
 			f.revivePatrol(w.Watch)
 			f.Progress.Message = "False note! Defeat the sentry and try again."
 		} else {
@@ -400,6 +402,18 @@ func (f *fieldSession) bellSite(s fieldSite) bool {
 		return false
 	}
 	f.events = append(f.events, fieldEvent{Kind: "council", Target: s.ID})
+	return true
+}
+
+func (f *fieldSession) clearBellRetry(id string) bool {
+	r := f.Replay
+	if r == nil || !r.RetrySentry || r.Tuned || id != f.reprise.Routes[r.Route].Watch {
+		return false
+	}
+	r.RetrySentry = false
+	f.bellKill(id)
+	f.Progress.Message = "Sentry defeated. Try the bell again."
+	f.dirty = true
 	return true
 }
 
