@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Reading the countdown on water and lava
+
+In 105b7c47 the moving circle has a dark border against foam and hot rock. Leave the fixed outer ring before the moving ring reaches it. The impact radius and timing still come from the server. Compare the old top row with the new bottom row at three stages in [Glasshouse Hollow](proofs/expedition-warning-baKjCvx7/glass.webp) and [Ashfall Orchard](proofs/expedition-warning-baKjCvx7/ash.webp).
+
+I inspected both WebGL comparisons. Run `node client/e2e/expedition-party-battle.mjs 22963 --surge --touch --windup` and repeat with `--vent` in place of `--surge --touch`. Both stationary heroes took damage. Replacing `--windup` with `--dodge` verified both escapes. All 30 pack hashes matched 22961. The field_rupture and field_heritage headless checks, eight client tests and npm run build passed. The signed local Mac build 22964 reloaded Fenn and Rook headlessly. Native Metal appearance still needs inspection.
+
 ## December 21 · Reading a chapter during a patrol
 
 In fed8ba3e a main story row shows the current task. The detail panel shows the step count and a gold segment for each completed step. The journal and tracker now share a patrol position when that enemy is offered for scouting or already selected. The normal landmark remains the fallback.
