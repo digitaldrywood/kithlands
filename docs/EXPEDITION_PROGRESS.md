@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Reef mantis melee reach
+
+In 500424cd a reef mantis adjusts its strike to its size and the distance to Fenn. The headless field_bank_test.gd --mantis-reach run passed all 27 approaches from three orientations at 30, 60 and 120 Hz across hatchlings, hunters and guardians. The largest gap to Fenn’s vertical axis was 0.082 m and straight-on toe drift stayed below 0.4 mm. The earlier strike missed that axis by as much as 0.390 m.
+
+[Turn, impact and recovery](proofs/expedition-hammer-TjAgCC4B/reach.webp) show frames 5, 9 and 18 from FIELD_GUARDIAN_LUNGE=mantis node client/e2e/expedition-benchmark.mjs 23305. Chrome captured 72 views including both recovery sequences. At the melee event a hammer vertex reached within 0.010 m of the axis. This measures alignment with the character centerline, not exact skin contact. Damage and attack timing are unchanged.
+
 ## December 22 · Glasshouse residents in motion
 
 The workers and courier now bend the last part of the tail with the fin. In the [worker](proofs/expedition-swimmers-vHaHwJJV/swimmers.webp) and [courier](proofs/expedition-swimmers-vHaHwJJV/courier.webp) comparisons the earlier Chrome frames are above the new ones. The bend is subtle at this distance. Both FIELD_SQUARE=shift runs finished in client/e2e/expedition-benchmark.mjs on ports 23296 and 23303. I saw no detached fins in the inspected frames.
