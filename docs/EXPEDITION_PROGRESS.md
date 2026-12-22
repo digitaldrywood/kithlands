@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Waiting for the whole party
+
+On codex/old-mill-3d at 9c657897, [Alden clears the first ring](proofs/expedition-party-vent-HXfANdDR/next-blast.jpg) in Ashfall Orchard. Pressing F3 switches to Mira. The HUD [names Alden](proofs/expedition-party-vent-HXfANdDR/companion.jpg) while he is in the newt’s next blast and [signals safety](proofs/expedition-party-vent-HXfANdDR/both-clear.jpg) when he leaves. A shielded ally still inside the current ring prevents an all-clear. A fallen ally does not. This applies to the selected cast.
+
+Ran `node client/e2e/expedition-party-battle.mjs 22880 --party-vent` and repeated with `--touch`. The [portrait tap](proofs/expedition-party-vent-HXfANdDR/touch-start.jpg) also [switched to Mira](proofs/expedition-party-vent-HXfANdDR/touch-end.jpg). The intervening name lasted 0.10 seconds on touch and was recorded in the frame data only. The keyboard run captured all three states. The initial fixture killed the newt immediately, so the revised test starts with basic attacks on cooldown. No live attack timers changed.
+
+The shielded ally case failed in field_notice_test.gd and the second blast warning failed in TestHabitatPartyWarning before the change. Both passed afterward along with the targeted opener, incoming attack, guard and exposure tests, make balance-sim, eight client checks, formatting and client build. Physical tablet and native Metal inspection remain open.
+
 ## December 21 · Reading the first attack
 
 On codex/old-mill-3d at c2db8a12, [Sol sidesteps the guardian](proofs/expedition-opener-FnCmXcRo/sol.webp) and [Alden steps clear of the dive](proofs/expedition-opener-FnCmXcRo/alden.webp). Both journals describe the movement the fights actually reward. [Fenn sees the result](proofs/expedition-opener-FnCmXcRo/impact.webp) where the [earlier version kept the warning](proofs/expedition-surge-qXdPQcvR/after.webp). The nymph and newt report damage, a fully absorbed impact or a chance to counterattack. The newt waits until its second blast resolves. A newer message, such as an interrupted Rally, takes precedence.
