@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Finding the first quest in portrait
+
+In fb53a8b6 the camera shares the opening view between the hero and the first tracked speaker or clue. [Compare Elin before and after](proofs/expedition-opening-5dvtgqhm/portrait.webp). Turning takes control and Home restores the view. [Alden turned and reset](proofs/expedition-opening-5dvtgqhm/orbit.webp) without moving, starting a path, opening dialogue or accepting the quest. The new framing uses the default lens with tracking and the HUD visible. Reduced motion keeps the existing centered view.
+
+I inspected [nine touch arrivals](proofs/expedition-opening-5dvtgqhm/founders.webp) and the same starts at 1087×843, 940×540 and back at 720×1152 with `node client/e2e/expedition-turn.mjs 22910 --roster --first-steps --touch`. The separate `--hero=alden --first-steps --touch --opening-orbit` run checked A and Home. Kest’s flattened bracken still blends into the dark ground. The headless travel camera, picking, signs and journal checks passed, as did eight client tests and the client build. The ad hoc Mac app passed signature verification, 206 shared file comparisons and headless first quest reloads for Fenn and Rook. Native rendered comparison remains open.
+
 ## December 21 · How close was the fight
 
 On codex/old-mill-3d, 0912f638 records attacker health when a hit lands, before a wipe resets the fight. The final row shows how much health the attacker had left. Earlier saves without health data omit the bar. A [Briar Wolf](proofs/expedition-defeat-Rw2sxN2Z/wolf.webp) had 44 HP left after a solo loss. A staged [Final toll](proofs/expedition-defeat-Rw2sxN2Z/boss.webp) hit three heroes with 246 of 1,972 HP left on the Queen. Both the recap and combat marker show 12%. Shared blasts suggest spreading out.
