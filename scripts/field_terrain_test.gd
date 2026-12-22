@@ -50,6 +50,20 @@ func _check_hearth(region: REGION, id: String, sites: Array) -> void:
 	elif not gate.material_override.get_shader_parameter("hearth") or region.materials.Craft.get_shader_parameter("hearth"):
 		push_error(id + " gate fade also affects quest props")
 		failed = true
+	if id in ["rook", "fenn"] and gate:
+		var center := Vector3(0., 1.202, .326)
+		var faces := gate.multimesh.mesh.get_faces()
+		for direction in [Vector3.BACK, Vector3(-.5, .7, 1.), Vector3(.5, .7, 1.)]:
+			var eye: Vector3 = center + direction * 4.
+			var distance := INF
+			for i in range(0, faces.size(), 3):
+				var hit = Geometry3D.segment_intersects_triangle(eye, center, faces[i], faces[i + 1], faces[i + 2])
+				if hit != null:
+					distance = minf(distance, eye.distance_to(hit))
+			var relief := eye.distance_to(center) - distance
+			if relief < .1 or relief > .21:
+				push_error("%s return stone missing or obscured from %s" % [id, direction])
+				failed = true
 	weather.free()
 
 

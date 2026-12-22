@@ -1215,6 +1215,58 @@ def wind_shrine():
             gem(p + up * (h + 0.056), 0.033, 0.077, "ffb053")
 
 
+def tide_beacon():
+    def point(i, t, side):
+        a = 0.29 + (tau / 2 - 0.58) * i / 52
+        flute = (1 - cos(i * tau / 4)) * 0.5
+        r = t * (0.955 + 0.045 * flute)
+        depth = 0.26 * sin(t * tau * 0.56) + 0.088 * flute * t
+        return V((cos(a) * (0.13 + r), 0.18 + 1.55 * r * sin(a), -0.54 - depth + side * 0.037))
+
+    courses = [0.05, 0.23, 0.46, 0.5, 0.68, 0.75, 0.89, 0.96, 1]
+    colors = ["74485a", "be7168", "fbcca2", "c98986", "f1b89e", "db9891", "ffdbb2", "b37172"]
+    for i in range(52):
+        for j, color in enumerate(colors):
+            a, b = courses[j : j + 2]
+            for side in [-1, 1]:
+                edge = [point(i, a, side), point(i, b, side), point(i + 1, b, side), point(i + 1, a, side)]
+                tint = color if i % 4 in (1, 2) else ("b27375" if j < 6 else "dfae99")
+                face(tint, *(edge if side == 1 else reversed(edge)))
+            if i in (0, 51):
+                k = 0 if i == 0 else 52
+                face("915565", point(k, a, -1), point(k, b, -1), point(k, b, 1), point(k, a, 1))
+        face(linen, point(i, 1, -1), point(i + 1, 1, -1), point(i + 1, 1, 1), point(i, 1, 1))
+        if i % 4 == 2:
+            oval(point(i, 0.92, 1), 0.054, 0.054, 0.051, pearl)
+    for height, radius, color in [(0, 0.61, "375054"), (0.13, 0.53, brass), (0.19, 0.44, "32706e")]:
+        post(0, height, -0.44, 0.15, radius, color, radius * 0.82)
+    for side in [-1, 1]:
+        shaft((0, 0.25, -0.46), (side * 0.42, 0.38, -0.31), 0.09, brass, 8, 0.05)
+    band(0, 1.202, -0.38, 0.454, brass, 0.037, True)
+
+
+def ember_beacon():
+    for height, radius, color in [(0, 0.89, "392932"), (0.12, 0.83, "975132"), (0.18, 0.78, iron)]:
+        post(0, height, -0.33, 0.125, radius, color, radius - 0.055)
+    for i in range(8):
+        p = radial(i * tau / 8) * 0.59
+        h = 1.27 - p.z + 0.065 * sin(3 * i)
+        p.z -= 0.33
+        for y, height, radius, tip, color in [
+            (0.24, 0.17, 0.205, 0.173, "65352a"),
+            (0.41, h - 0.59, 0.165, 0.139, "40323b"),
+            (h - 0.18, 0.05, 0.163, 0.165, brass),
+            (h - 0.13, 0.14, 0.155, 0.21, "6d3926"),
+            (h, 0.039, 0.217, 0.214, "d48538"),
+            (h + 0.039, 0.019, 0.165, 0.16, "ffaf38"),
+        ]:
+            post(p.x, y, p.z, height, radius, color, tip)
+        for j in range(3):
+            q = p + radial(j * tau / 3 + i) * 0.071
+            gem(q + up * (h + 0.086), 0.071, 0.108 + 0.032 * j, ["f24e1b", "ff9a24", "ffde78"][j])
+    band(0, 1.202, -0.414, 0.448, brass, 0.041, True)
+
+
 def roads():
     # Home beacons share a floating return stone, framed by local craftsmanship.
     for k, name in enumerate(
@@ -1224,10 +1276,7 @@ def roads():
             frame()
             wheel(0, 0.67, 0, 0.58)
         elif k == 1:
-            for i in range(6):
-                p = radial(i * tau / 6) * 0.53
-                post(p.x, 0, p.z, 1.06 - p.z, 0.158, iron, 0.11)
-                gem(p + up * (1.12 - p.z), 0.121, 0.196, "ff662e")
+            ember_beacon()
         elif k == 2:
             rose_gate()
         elif k == 3:
@@ -1247,11 +1296,7 @@ def roads():
         elif k == 4:
             eyrie_signal()
         elif k == 5:
-            for i in range(13):
-                a = i * 0.209 + 0.31
-                p = V((cos(a) * 1.04, 0.13 + 1.57 * sin(a), -0.17))
-                shaft((0, 0.07, 0), p, 0.09, "bf7080" if i % 2 else "ffb4a8", 7, 0.18)
-                oval(p, 0.169, 0.18, 0.172, linen)
+            tide_beacon()
         elif k == 6:
             for i in [-1, 1]:
                 for j in range(3):
