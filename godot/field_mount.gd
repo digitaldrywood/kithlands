@@ -179,6 +179,7 @@ class Leg:
 	const SWING_SPEED := 9.
 	const PIVOT_CLEARANCE := .18
 	const SOLE_FORWARD := .063
+	const FORE_INTERVAL := .046
 	var pivot_room: float
 	var pivot_lead_scale: float
 	var hip: Node3D
@@ -350,10 +351,12 @@ class Leg:
 			var touchdown := Jump.HIND_TOUCHDOWN + stagger
 			target.z *= limb_scale
 			var elapsed := (leap.flight - 1.) * leap.airtime
-			var split := smoothstep(.46, .84, leap.flight) * (1. - smoothstep(.0, .085, elapsed))
 			if fore and not leading:
-				target.z -= .16 * split
-				target.y += .09 * split
+				var split := smoothstep(.46, .84, leap.flight)
+				var swing := smoothstep(-.065, FORE_INTERVAL, elapsed)
+				var follow := minf(.20, mount._landing_speed * .03) * smoothstep(.55, .95, direction.z) * weight
+				target.z += lerpf(-.16, follow, swing) * split
+				target.y += .09 * split * (1. - smoothstep(-.016, FORE_INTERVAL, elapsed))
 			var liftoff := smoothstep(-.08, .15, leap.flight) if fore else smoothstep(.0, .23, leap.flight)
 			var recover := smoothstep(.76, 1., leap.flight) if fore else smoothstep(.65, 1. + .084 / leap.airtime, leap.flight)
 			target.z *= lerpf(liftoff * (1. - recover), 1., weight)

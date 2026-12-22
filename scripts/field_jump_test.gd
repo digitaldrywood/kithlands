@@ -1817,6 +1817,7 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 		var planted := {}
 		var front := INF
 		var rear := INF
+		var fore_contacts := {}
 		var hind_contacts := {}
 		var landings := []
 		arc.hoof_landed.connect(func(fore: bool, at: Vector3): landings.append([fore, at]))
@@ -1851,6 +1852,8 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 				if down:
 					if leg.fore:
 						front = minf(front, arc._elapsed)
+						if not fore_contacts.has(leg.leading):
+							fore_contacts[leg.leading] = [arc._elapsed, actor.to_local(sole).z - leg.rest.z]
 					else:
 						rear = minf(rear, arc._elapsed)
 						if not hind_contacts.has(leg.leading):
@@ -1875,6 +1878,14 @@ func _moving_landing(actor: ACTOR, profile: Dictionary, model: String, rate: int
 				var separation: float = feet[pair].distance_to(feet[pair + 2])
 				clearance = minf(clearance, separation)
 		if i == 0 and pace == 0. and steer_at == 0.:
+			check(fore_contacts.size() == 2, model + " missed a front foot landing")
+			if fore_contacts.size() == 2:
+				var lead: Array = fore_contacts[true]
+				var follow: Array = fore_contacts[false]
+				var contact := "%s %d Hz fore interval %.4f s reach %.3f then %.3f m to rear %.4f s" % [model, rate, follow[0] - lead[0], lead[1], follow[1], rear - follow[0]]
+				print(contact)
+				check(lead[0] < follow[0] and follow[0] < rear and absf(follow[0] - lead[0] - .046) <= dt, contact)
+				check(lead[1] > 0. and follow[1] > 0., contact)
 			var gap := float(hind_contacts.get(false, 0.)) - float(hind_contacts.get(true, 0.))
 			var timing := "%s %d Hz hind interval %.4f s" % [model, rate, gap]
 			print(timing)
