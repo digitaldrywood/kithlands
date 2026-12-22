@@ -54,6 +54,17 @@ func _run() -> void:
 	if all_outfits and outfits.size() != 38:
 		_fail("incomplete starter wardrobe")
 	print("Testing %d outfits" % outfits.size())
+	var deck_only := "--deck" in OS.get_cmdline_user_args()
+	if not out and (deck_only or not all_outfits):
+		for row in outfits:
+			if row.id in ["fenn", "rook"]:
+				await _route(row, Vector2.ZERO, .119)
+	if deck_only:
+		if not is_finite(minimum):
+			_fail("no deck contacts sampled")
+		print("Deck contact %.4f..%.4f m. Resting error %.4f m." % [minimum, maximum, resting])
+		quit(int(failed))
+		return
 	for slope in [Vector2(.17, -.05), Vector2(-.16, .19), Vector2.ZERO]:
 		for row in outfits:
 			if out and not takes.is_empty() and row.id + "-" + row.path not in takes:
@@ -69,7 +80,7 @@ func _run() -> void:
 	quit(int(failed))
 
 
-func _route(row: Dictionary, slope: Vector2) -> void:
+func _route(row: Dictionary, slope: Vector2, deck := 0.) -> void:
 	var id: String = row.id
 	var label := id + "-" + str(row.path) if all_outfits else id
 	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
@@ -80,15 +91,15 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 	hero.rotation = Vector3.ZERO
 	hero.bones._time = .0
 	hero.bones.footing = func(at: Vector3) -> float: return slope.dot(Vector2(at.x, at.z))
+	if deck > 0.:
+		var boards := PlaneMesh.new()
+		boards.size = Vector2(6., 6.)
+		hero.ground = preload("res://field_footing.gd").new()
+		hero.ground.place(boards, Transform3D(Basis.IDENTITY, Vector3.UP * deck), false)
+		hero.bones.footing = hero.shoe
 	row.hero_id = id
 	row.starter_armor = row.get("starter_armor", row.armor_type)
-	var kit := []
-	if equipped:
-		for slot in preload("field_outfit_motion_test.gd").SLOTS:
-			kit.append({
-				"equipped": true, "slot": slot, "role": row.role, "level": 10,
-				"rarity": "epic", "armor_type": row.starter_armor if slot != "neck" else "",
-			})
+	var kit := CAREERS.fitted(row) if equipped else []
 	hero.attire.refresh(kit, row.role, row.title, row)
 	var plane := Basis.IDENTITY
 	plane.x.y = slope.x
@@ -114,7 +125,7 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 		var still := frame in [29, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 138]
 		if out and frame in [37, 120, 124]:
 			still = true
-		if not still and (frame < 29 or (not all_outfits and id not in ["rook", "kest"])):
+		if not still and (frame < 29 or (not all_outfits and deck == 0. and id not in ["rook", "kest"])):
 			continue
 		for link in links:
 			link.on_skeleton_update()
@@ -123,7 +134,9 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			stage.get_texture().get_image().save_png(out.path_join("%s-%03d.png" % [label, frame]))
-		var gap := _gap(hero, vertices, slope)
+		var gap := _gap(hero, vertices, slope) - deck
+		if deck > 0. and gap < -.011:
+			_fail("%s crossed the deck at frame %d gap %.4f" % [label, frame, gap])
 		if all_outfits:
 			# Fenn hovers until the tail lands. Other starters must keep
 			# a contact point close to the bank for the whole transition.
@@ -161,11 +174,15 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 				_fail(label + " free arm did not settle across the chest")
 			if hero._drape._cape.get_shader_parameter("settled") != 1.:
 				_fail(label + " cloak did not land")
+			if deck > 0.:
+				var bank: Vector4 = hero._drape._cape.get_shader_parameter("bank_plane")
+				if absf(bank.w + deck) > .001:
+					_fail(label + " cloak passed through the deck")
 		if id == "fenn" and frame == 84:
 			# A single fluke touching the ground can mask a floating body.
 			var joint: Transform3D = hero.rig.transform * hero.bones.get_bone_global_pose(hero.bones._ids.WristR)
 			var palm := joint * Vector3(.2012, .061, -.0329)
-			var wrist_gap := palm.y - slope.dot(Vector2(palm.x, palm.z))
+			var wrist_gap := palm.y - slope.dot(Vector2(palm.x, palm.z)) - deck
 			if wrist_gap > .13:
 				_fail("%s balanced on a fin, wrist clearance %.4f" % [label, wrist_gap])
 		if id == "fenn" and frame in [56, 65, 84, 99]:
@@ -175,7 +192,7 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			var patch := hero.shadow.position
 			if Vector2(mid.x - patch.x, mid.z - patch.z).length() > .11:
 				_fail("Fenn curled away from the contact patch")
-			if absf(patch.y - .038 - slope.dot(Vector2(patch.x, patch.z))) > .001:
+			if absf(patch.y - .038 - deck - slope.dot(Vector2(patch.x, patch.z))) > .001:
 				_fail("Fenn shadow left the bank")
 		if frame == 138:
 			if hero._drape._cape.get_shader_parameter("settled") != 0.:
@@ -184,7 +201,7 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 				_fail(id + " did not rise")
 			if not hero.rig.basis.is_equal_approx(Basis.from_scale(hero._rest_scale)):
 				_fail(id + " changed scale or posture")
-			if not hero.shadow.position.is_equal_approx(Vector3.UP * .038):
+			if not hero.shadow.position.is_equal_approx(Vector3.UP * (.038 + deck)):
 				_fail(id + " displaced contact patch")
 	# Reverse a partial fall before it settles. No bank angle or scale
 	# may persist once control returns to the player.

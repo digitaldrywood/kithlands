@@ -980,7 +980,8 @@ func _process(dt: float) -> void:
 	var normal := Vector3.UP
 	# The deck skin can sit above the landscape used for the actor pivot.
 	# Always derive the height afresh, including on the first step off a span.
-	var deck := PATCH_HEIGHT + (float(ground.sample(position)) if ground else 0.)
+	var deck_height := float(ground.sample(position)) if ground else 0.
+	var deck := PATCH_HEIGHT + deck_height
 	shadow.position = Vector3.UP * deck
 	if _loss > 0.:
 		# The shadow holds the sampled terrain in actor space. Lay the rig on
@@ -1051,7 +1052,7 @@ func _process(dt: float) -> void:
 		width.x *= 1. - .52 * smoothstep(.44, .94, _loss)
 		bones.set_bone_pose_scale(mantle, width)
 		var up := (global_basis * normal).normalized()
-		var plane := Vector4(up.x, up.y, up.z, -up.dot(global_position))
+		var plane := Vector4(up.x, up.y, up.z, -up.dot(global_position + Vector3.UP * deck_height))
 		_drape.settle(plane, smoothstep(.64, 1., _loss))
 	_drape.advance(dt, motion, bones.running())
 	attire.draft = _drape.hem
@@ -1095,9 +1096,10 @@ func _process(dt: float) -> void:
 			var hand: Transform3D = bones.get_bone_global_pose(bones._ids.WristR)
 			for point in FIN_CONTACTS:
 				var limit := normal.dot(rig.basis * (hand * point)) / normal.y
-				rig.position.y = maxf(rig.position.y, -limit)
-			var cap := LANDING.shoulder(self, rig.basis.transposed() * normal)
-			rig.position.y = maxf(rig.position.y, -cap / normal.y)
+				rig.position.y = maxf(rig.position.y, deck_height - limit)
+			var axis := rig.basis.transposed() * normal
+			var support := minf(LANDING.shoulder(self, axis), LANDING.glove(self, axis, hand))
+			rig.position.y = maxf(rig.position.y, deck_height - support / normal.y)
 			# Follow the chest as the twisting tail folds behind it. The
 			# contact patch stays on the sampled bank throughout recovery.
 			var tail: Vector3 = bones.get_bone_global_pose(bones._ids.Tail).origin
@@ -1106,7 +1108,7 @@ func _process(dt: float) -> void:
 			var mark: Vector3 = shadow.basis.x * chest.x + shadow.basis.z * chest.z
 			shadow.position = Vector3.UP * deck + mark * smoothstep(.18, .63, _loss)
 		else:
-			rig.position.y = LANDING.height(self, normal)
+			rig.position.y = LANDING.height(self, normal, deck_height)
 
 	_project_contacts()
 

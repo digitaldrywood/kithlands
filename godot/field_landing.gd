@@ -108,7 +108,17 @@ static func shoulder(actor: Node3D, axis: Vector3) -> float:
 	return _support(axis, arm * plate.transform, _marks(plate.mesh, .10))
 
 
-static func height(actor: Node3D, normal: Vector3) -> float:
+static func glove(actor: Node3D, axis: Vector3, wrist: Transform3D) -> float:
+	if not actor.attire._worn.has("hands"):
+		return INF
+	var root: Node3D = actor.attire.relics.harness._root
+	var fitted := root.get_node("GloveR/WristR/FittedHands") as MeshInstance3D
+	if not fitted.mesh:
+		return INF
+	return _support(axis, wrist * fitted.transform, _marks(fitted.mesh, .03))
+
+
+static func height(actor: Node3D, normal: Vector3, deck_height: float) -> float:
 	var kind: String = actor.kind
 	var bones: Skeleton3D = actor.bones
 	var armor: String = actor.attire._armor
@@ -125,11 +135,7 @@ static func height(actor: Node3D, normal: Vector3) -> float:
 			low = minf(low, _support(axis, sole, TOES.get(kind, BOOT)))
 	var wrist := bones.get_bone_global_pose(bones._ids.WristR)
 	low = minf(low, _support(axis, wrist, PALMS.get(kind, HAND)))
-	if actor.attire._worn.has("hands"):
-		var root: Node3D = actor.attire.relics.harness._root
-		var glove := root.get_node("GloveR/WristR/FittedHands") as MeshInstance3D
-		if glove.mesh:
-			low = minf(low, _support(axis, wrist * glove.transform, _marks(glove.mesh, .03)))
+	low = minf(low, glove(actor, axis, wrist))
 	var arm := bones.get_bone_global_pose(bones._ids.GloveR)
 	var sleeve: MeshInstance3D = costume.pieces.Right
 	if sleeve.visible and sleeve.mesh and SLEEVES.has(armor):
@@ -148,4 +154,4 @@ static func height(actor: Node3D, normal: Vector3) -> float:
 			low = minf(low, _support(axis, torso * coat.transform, HEMS[cut]))
 		else:
 			low = minf(low, _support(axis, torso * coat.transform, _marks(coat.mesh, .10)))
-	return maxf(0., -low / normal.y) * smoothstep(.0, .08, actor._loss)
+	return maxf(0., deck_height - low / normal.y) * smoothstep(.0, .08, actor._loss)
