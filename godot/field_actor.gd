@@ -47,6 +47,8 @@ var kind: String
 var actor_id: String
 var _warning_title := ""
 var _warning_remaining := 0.
+var _ring_duration := 0.
+var _ring_remaining := 0.
 var hostile: bool
 var reduced_windup := false
 var ground: RefCounted
@@ -1145,6 +1147,16 @@ func _preview_pulse(info: Dictionary) -> void:
 	_pulse_preview.show()
 
 
+func update_ground_warning(age: float) -> void:
+	if not warning or not warning.visible:
+		return
+	var progress := clampf(1. - (_ring_remaining - age) / _ring_duration, 0., 1.)
+	warning.material_override.set_shader_parameter("charge", progress)
+	if _surge and _surge.visible:
+		_surge.material_override.set_shader_parameter("charge", progress)
+		_cast_light.light_energy = .46 + 1.24 * progress
+
+
 func telegraph(info: Dictionary) -> void:
 	if not visible or info.get("radius", 0.0) <= 0:
 		if warning:
@@ -1165,9 +1177,8 @@ func telegraph(info: Dictionary) -> void:
 		paint.shader = preload("res://danger.gdshader")
 		warning.material_override = paint
 	# Both the light and ring follow the server clock, even on a mid-cast join.
-	var duration := maxf(.001, info.get("duration", 0.))
-	var progress := clampf(1. - float(info.get("remaining", 0.)) / duration, 0., 1.)
-	warning.material_override.set_shader_parameter("charge", progress)
+	_ring_duration = maxf(.001, info.get("duration", 0.))
+	_ring_remaining = info.get("remaining", 0.)
 	var pattern := 5 if info.get("windup_cue") == "rockfall" else int(WARNING_PATTERNS.get(kind, 0))
 	warning.material_override.set_shader_parameter("pattern", pattern)
 	warning.material_override.set_shader_parameter("follow_up", info.get("follow_up", false))
@@ -1191,7 +1202,6 @@ func telegraph(info: Dictionary) -> void:
 			surf.shader = preload("res://surge.gdshader")
 			_surge.material_override = surf
 		_surge.material_override.set_shader_parameter("undertow", kind == "reef_mantis")
-		_surge.material_override.set_shader_parameter("charge", progress)
 		if not _cast_light:
 			_cast_light = OmniLight3D.new()
 			add_child(_cast_light)
@@ -1199,9 +1209,9 @@ func telegraph(info: Dictionary) -> void:
 			_cast_light.omni_range = 2.45
 			_cast_light.light_color = Color("ffb16b" if kind == "kiln_newt" else "72e6ff")
 			_cast_light.shadow_enabled = false
-		_cast_light.light_energy = .46 + 1.24 * progress
 		_cast_light.show()
 	warning.show()
+	update_ground_warning(0.)
 	warning.global_position = Vector3(info.aoe_x, 0.086, info.aoe_z)
 	warning.scale = Vector3(info.radius, 1, info.radius)
 	_preview_pulse(info)

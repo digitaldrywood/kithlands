@@ -94,7 +94,16 @@ func _run() -> void:
 	actor.telegraph({"aoe_x": 1., "aoe_z": 12., "radius": 2.5})
 	check(not actor._pulse_preview, "Allocated a pulse for a single hit")
 	var first := {"x": 4., "z": 12., "aoe_x": 1., "aoe_z": 12., "radius": 2.5, "pulse_radius": 2.05}
+	first.duration = 2.
+	first.remaining = 1.5
 	actor.telegraph(first)
+	for age in [0., .016, .033, .07, .07, 0., 1.6]:
+		actor.update_ground_warning(age)
+		var progress := minf(1., .25 + .5 * age)
+		for surface in [actor.warning, actor._surge]:
+			check(is_equal_approx(surface.material_override.get_shader_parameter("charge"), progress), "Ground cast drifted from timer")
+		check(is_equal_approx(actor._cast_light.light_energy, .46 + 1.24 * progress), "Cast light lost the ring")
+		check(actor.warning.visible and actor.warning.scale.x == 2.5, "Timer changed server danger area")
 	var preview: MeshInstance3D = actor._pulse_preview
 	check(preview.is_visible_in_tree(), "Missing second blast")
 	check(preview.global_position.is_equal_approx(Vector3(4., .083, 12.)), "Preview followed the target")
@@ -102,6 +111,8 @@ func _run() -> void:
 	check(preview.material_override.get_shader_parameter("first_ring") == Vector3(1., 12., 2.5), "Preview overlaps first blast")
 	check(preview.material_override.get_shader_parameter("shelf") == slope, "Preview missed slope")
 	actor.telegraph({"radius": 0.})
+	actor.update_ground_warning(.2)
+	check(not actor.warning.visible and not actor._cast_light.visible, "Timer revived an interrupted warning")
 	check(not preview.is_visible_in_tree(), "Interrupted cast retained a pulse")
 	actor.telegraph(first)
 	check(preview == actor._pulse_preview and preview.is_visible_in_tree(), "Failed to reuse preview")

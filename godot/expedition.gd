@@ -39,6 +39,7 @@ var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
 var enemy_names: Array[Label3D] = []
 var enemy_warnings: Array[Node3D] = []
+var ground_warnings: Array[Node3D] = []
 var wave_marks: Array[MeshInstance3D] = []
 var sign_index := Sign.Index.new()
 var sites: Dictionary = {}
@@ -1525,6 +1526,7 @@ func receive(data: Dictionary) -> void:
 			_retire(id)
 	enemy_names.clear()
 	enemy_warnings.clear()
+	ground_warnings.clear()
 	var rescue_focus: Variant = null
 	for ally in data.party:
 		if ally.get("aid", {}).get("state") == "casting":
@@ -1580,6 +1582,8 @@ func receive(data: Dictionary) -> void:
 			preload("res://signature_aura.gd").sync(
 				actors[entity.id], entity, shelf.settings.values.motion > 0
 			)
+			if hostile and entity.get("radius", 0.) > 0. and actors[entity.id].visible:
+				ground_warnings.append(actors[entity.id])
 			if hostile and selected and hud.visible:
 				# The target card already carries the name, health and spell timer.
 				actors[entity.id].badge.hide()
@@ -2466,6 +2470,12 @@ func _combat_ease(dt: float) -> float:
 
 
 func _place_battle_captions(dt: float) -> void:
+	var warning_age := 0.
+	if booted and dt > 0. and (ground_warnings or enemy_warnings):
+		warning_age = link.frame_age(state, hud.age, dt)
+	for caster in ground_warnings:
+		if is_instance_valid(caster):
+			caster.update_ground_warning(warning_age)
 	# Ordinary names yield to the party panel as the camera moves. Cast
 	# warnings and the selected target have their own presentation.
 	if booted and (envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
@@ -2485,7 +2495,6 @@ func _place_battle_captions(dt: float) -> void:
 			reserved.append(marker)
 		reserved.append_array(Sign.clearances(camera, state.party, actors))
 		if not enemy_warnings.is_empty():
-			var warning_age := link.frame_age(state, hud.age, dt) if dt > 0. else 0.
 			for warning in enemy_warnings:
 				if is_instance_valid(warning) and warning.update_warning(warning_age):
 					Sign.cast_caption(camera, warning.badge, reserved, hud.touch)
