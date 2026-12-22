@@ -130,7 +130,7 @@ try {
     if (crestHero) assert.equal(member.appearance, touch ? "000200" : "000100");
     if (draft) {
       assert.equal(member.name, "Rowan");
-      assert.equal(member.appearance, "010010");
+      assert.equal(member.appearance, phoneClasses ? "010011" : "010010");
       assert.equal(member.class_name, chosen.title);
       assert.equal(member.starter_armor, chosen.starter_armor);
       assert.equal(member.starter_prop, chosen.starter_prop);
@@ -640,6 +640,16 @@ try {
     await press(288, 586);
     chosen = roster[0].classes[1];
     await shot("phone-selected");
+    await press(82, 326);
+    await shot("phone-customize");
+    await press(358, 414);
+    await shot("phone-detail");
+    await press(320, 471);
+    await shot("phone-reset");
+    await press(195, 471);
+    await shot("phone-undo");
+    await press(82, 96);
+    await shot("phone-ready");
     assert.deepEqual(creations, []);
   }
   if (retryField)
@@ -734,7 +744,7 @@ try {
     if (draft) {
       assert.equal(cards[0].name, "Rowan");
       assert.equal(cards[0].career, chosen.title);
-      assert.equal(cards[0].appearance, "010010");
+      assert.equal(cards[0].appearance, phoneClasses ? "010011" : "010010");
       assert.equal(cards[0].headwear, styles.at(-1).id);
       assert.equal(cards[0].level, 1);
     }

@@ -1249,6 +1249,18 @@ func _fit_screen(screen: Vector2) -> void:
 	for i in tools.size():
 		tools[i].position = Vector2(edit_button.position.x + i * 114, 634)
 		tools[i].size = Vector2(104, 44)
+	if ancestry_space:
+		for i in adjustments.size():
+			var row := floori(i / 2.)
+			var side := i % 2
+			adjustments[i].size = Vector2(96, 108)
+			if row < 4:
+				adjustments[i].position = Vector2(20 + side * 236, 192 + row * 125)
+			else:
+				adjustments[i].position = Vector2(20 + (row - 4) * 410 + side * 294, 770)
+		for i in tools.size():
+			tools[i].position = Vector2(20 + i * 270, 893)
+			tools[i].size = Vector2(260, 104)
 	nickname.position = Vector2(card.get_center().x - 166, 571)
 	nickname.size = Vector2(332, 50)
 	for i in 2:
@@ -1300,7 +1312,9 @@ func _layout_gallery() -> void:
 	if ancestry_space:
 		browse_button.position = Vector2(162, 83)
 		browse_button.size = Vector2(190, 60)
-		if not editing:
+		if editing:
+			edit_button.size.y = 96
+		else:
 			edit_button.position.y = 586
 			edit_button.size.y = 92
 	edit_button.accessibility_name = "Back to races" if editing else "Customize appearance"
@@ -1497,7 +1511,8 @@ func _draw_screen() -> void:
 		var stats := _starting_stats(c)
 		_text(stats, 20, 733, 800, _fit_size(regular, stats, 800, 28), MILK)
 		panel.draw_style_box(column, Rect2(9, 757, 822, ancestry_space - 68))
-		_draw_phone_ancestry(h)
+		if not editing:
+			_draw_phone_ancestry(h)
 		side.position.y += ancestry_space
 	if tall_portrait and (exploring or not showing_career):
 		side.size.y = panel.size.y - side.position.y - 29
@@ -1549,8 +1564,22 @@ func _label_adjustments() -> void:
 func _draw_style() -> void:
 	for i in palette.size():
 		var row := adjustments[2 * i].position
-		_text(palette[i].label, row.x, row.y + 13, 332, 16, DIM)
-		_text(_trait_choice(i), row.x, row.y + 42, 332, 19, MILK, true)
+		if ancestry_space:
+			var left := adjustments[2 * i].get_rect().end.x + 4
+			var width := adjustments[2 * i + 1].position.x - left - 4
+			var feature: String = palette[i].label
+			var choice := _trait_choice(i)
+			_text(feature, left, row.y + 28, width, _fit_size(regular, feature, width, 25), DIM)
+			var size := _fit_size(bold, choice, width, 28)
+			if size < 23 and " " in choice:
+				var lines := choice.split(" ", false, 1)
+				for line in lines.size():
+					_text(lines[line], left, row.y + 62 + line * 30, width, _fit_size(bold, lines[line], width, 26), MILK, true)
+			else:
+				_text(choice, left, row.y + 76, width, size, MILK, true)
+		else:
+			_text(palette[i].label, row.x, row.y + 13, 332, 16, DIM)
+			_text(_trait_choice(i), row.x, row.y + 42, 332, 19, MILK, true)
 		for j in 2:
 			var rect := _plate(adjustments[i * 2 + j], false)
 			_chevron(rect, j == 1)
@@ -1562,9 +1591,9 @@ func _draw_style() -> void:
 		_text(
 			["Shuffle", "Undo", "Reset"][i],
 			box.position.x,
-			box.position.y + 29,
-			104,
-			17,
+			box.get_center().y + (10 if ancestry_space else 7),
+			box.size.x,
+			30 if ancestry_space else 17,
 			color,
 			true
 		)
@@ -1625,9 +1654,6 @@ func _draw_phone_ancestry(h: Dictionary) -> void:
 	panel.draw_string(display, Vector2(20, 794), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 800, 36, MILK)
 	_text("Passive   ·   " + h.passive.name, 20, 834, 800, 30, GOLD, true)
 	_text(h.passive.description, 20, 872, 800, _fit_size(regular, h.passive.description, 800, 29), DIM)
-	if editing:
-		_text("Level %d   ·   %s" % [h.lineage_level, h.lineage_skill], 20, 948, 800, 28, GOLD, true)
-		return
 	if heritage_button.visible:
 		var skill: Dictionary = h.lineage_preview
 		var box := _plate(heritage_button, heritage)

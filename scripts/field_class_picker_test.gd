@@ -161,6 +161,16 @@ func _check_phone_classes(gallery: Founding, count: int) -> void:
 			assert(extra == 336. and gallery.panel.position.y + 76. * scale >= 47.)
 			for option in gallery.roster[gallery.index].classes:
 				_check_phone_loadout(gallery, option)
+			gallery._toggle_style()
+			var editor := gallery.adjustments + gallery.tools + [gallery.edit_button]
+			for i in editor.size():
+				var rect: Rect2 = editor[i].get_rect()
+				assert(rect.size.x * scale >= min_touch and rect.size.y * scale >= min_touch)
+				assert(Rect2(Vector2.ZERO, gallery.panel.size).encloses(rect))
+				assert(not rect.intersects(gallery.card))
+				for j in i:
+					assert(not rect.intersects(editor[j].get_rect()))
+			gallery._toggle_style()
 			controls.append_array(gallery.heroes)
 			for control in gallery.turns + gallery.style_buttons + [gallery.zoom_button, gallery.armor_button]:
 				assert(control.size.x * scale >= min_touch and control.size.y * scale >= min_touch)
