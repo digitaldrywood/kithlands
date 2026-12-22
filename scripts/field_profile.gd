@@ -277,6 +277,7 @@ func _tour() -> void:
 	var pursuit := false
 	var braking := false
 	var standing_lunge := false
+	var goblin_turn := false
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
 	var school_shadows := OS.get_environment("FIELD_SCHOOL_SHADOWS") == "1"
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
@@ -364,6 +365,7 @@ func _tour() -> void:
 		bound = _foot_bridge or _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		pivot = "pivot=1" in flags
+		goblin_turn = "goblin_turn=1" in flags
 		school_shadows = "school_shadows=1" in flags
 		shoal = "shoal=1" in flags
 		lens_pass = "lens_pass=1" in flags
@@ -604,7 +606,7 @@ func _tour() -> void:
 			sky.fog_depth_begin = arrival_fog.x
 			sky.fog_depth_end = arrival_fog.y
 			if pivot:
-				await _pivot_study(place, game.actors[snapshot.party[int(snapshot.leader)].id])
+				await _pivot_study(place, game.actors[snapshot.party[int(snapshot.leader)].id], goblin_turn)
 			if flight:
 				await _flight_study(place, landmark)
 			if lens_pass and place == "fenn":
@@ -1897,7 +1899,7 @@ func _conversation_study(place: String) -> void:
 	camera.transform = original
 
 
-func _pivot_study(place: String, leader: Node3D) -> void:
+func _pivot_study(place: String, leader: Node3D, goblin_turn: bool) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
 	var actor := preload("res://field_actor.gd").new()
@@ -1905,6 +1907,8 @@ func _pivot_study(place: String, leader: Node3D) -> void:
 	leader.hide()
 	var point := leader.global_position
 	var kind := "reef_mantis" if place == "fenn" else "kiln_newt"
+	if goblin_turn:
+		kind = "goblin"
 	actor.spawn({"id": "pivot", "kind": kind, "x": point.x, "z": point.z}, true)
 	actor.set_process(false)
 	actor.position = point
@@ -1913,10 +1917,19 @@ func _pivot_study(place: String, leader: Node3D) -> void:
 	actor.goal = point + Vector3.BACK.rotated(Vector3.UP, -3.) * .3
 	camera.global_position = point + Vector3(1.65, 1.42, 2.35)
 	camera.look_at(point + Vector3(0., .55, -.15))
+	var samples := [0, 6, 12, 18, 24, 36, 60]
+	if goblin_turn:
+		actor.goal = point
+		actor._process(1. / 60.)
+		actor.facing_target = true
+		actor.aim = point + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(179. if place == "fenn" else -179.)) * 3.
+		camera.global_position = point + Vector3(1.18, .73, 3.1)
+		_focus_study(point + Vector3.UP * .79)
+		samples = [0, 3, 9, 15, 21, 27, 60]
 	for tick in 61:
 		if tick > 0:
 			actor._process(1. / 60.)
-		if tick in [0, 6, 12, 18, 24, 36, 60]:
+		if tick in samples:
 			await RenderingServer.frame_post_draw
 			var label := "%s-pivot%02d" % [place, tick]
 			_capture_motion(label, {"heading": actor.rotation.y})

@@ -39,6 +39,11 @@ var _tracking := false
 var _paw_heading := 0.
 const PIVOT_ARC := .88
 var _pivot := 0.
+var _boot_yaw := Vector2.ZERO
+var _boot_lift := Vector2.ZERO
+var _swing_boot := -1
+var _swing_time := 0.
+var _swing_height := 0.
 var _turn_rate := 0.
 var _paw_step := 0.
 var _braking := 0.
@@ -365,6 +370,8 @@ func advance(
 		step += arc_length * contact / reach * 2. * (1. - absf(_pivot)) * motion
 		step = maxf(step, absf(turn) * absf(_pivot) / PIVOT_ARC)
 		motion = maxf(motion, absf(_pivot))
+	elif kind == "goblin":
+		_turn_boots(turn, dt, motion, actor.attack > 0. or stagger > .05)
 	_cycle = fposmod(_cycle + step, 1.)
 	if _airborne:
 		# A wing or feeler trails a change in course by a fraction of a beat.
@@ -730,6 +737,38 @@ func _wolf_step(
 	_tracking = motion >= .04 or (_tracking and _braking > 0.)
 
 
+func _turn_boots(turn: float, dt: float, motion: float, braced: bool) -> void:
+	if dt <= 0.:
+		return
+	if braced or motion > .2 or absf(turn) > .6:
+		_boot_yaw = _boot_yaw.move_toward(Vector2.ZERO, dt * 8.)
+		_boot_lift = _boot_lift.move_toward(Vector2.ZERO, dt * .86)
+		_swing_boot = -1
+		return
+	if _swing_boot < 0 and _boot_yaw == Vector2.ZERO and absf(turn) < .35 * dt:
+		return
+	_boot_yaw -= Vector2.ONE * turn
+	if _swing_boot < 0:
+		if absf(turn) < .35 * dt and _boot_yaw.length() < .065:
+			_boot_yaw = _boot_yaw.move_toward(Vector2.ZERO, dt * 1.6)
+			return
+		_swing_boot = 0 if absf(_boot_yaw.x) > absf(_boot_yaw.y) else 1
+		if is_equal_approx(absf(_boot_yaw.x), absf(_boot_yaw.y)):
+			_swing_boot = 0 if turn > 0. else 1
+		_swing_time = 0.
+		_swing_height = .078 * smoothstep(0., .56, absf(_boot_yaw[_swing_boot]) + .09 * absf(turn) / dt)
+	var duration := .1
+	var prior := smoothstep(0., duration, _swing_time)
+	_swing_time = minf(duration, _swing_time + dt)
+	var weight := (smoothstep(0., duration, _swing_time) - prior) / maxf(.000001, 1. - prior)
+	var lead := clampf(turn / dt * (duration - _swing_time + .038), -.84, .84)
+	_boot_yaw[_swing_boot] = lerpf(_boot_yaw[_swing_boot], lead, weight)
+	_boot_lift[_swing_boot] = _swing_height * sin(PI * _swing_time / duration)
+	if _swing_time >= duration - .00001:
+		_boot_lift[_swing_boot] = 0.
+		_swing_boot = -1
+
+
 func _paw(
 	part: Node3D,
 	offset: float,
@@ -857,7 +896,11 @@ func _paw(
 func _boot(body: Node3D, hip: Node3D, shift: Vector3, roll: float) -> void:
 	var knee: Node3D = _knees[hip]
 	var shoe: Node3D = _boots[hip]
-	var goal := hip.position + knee.position + shoe.position + shift
+	var side := 0 if hip == _parts.ForeL else 1
+	var yaw := _boot_yaw[side]
+	var rest := hip.position + knee.position + shoe.position
+	var goal := (body.position + rest).rotated(Vector3.UP, yaw) - body.position + shift
+	goal.y += _boot_lift[side]
 	goal.y += _grade(body.position + goal)
 	var end := body.basis.inverse() * goal - hip.position
 	var axis := end.normalized()
@@ -874,6 +917,7 @@ func _boot(body: Node3D, hip: Node3D, shift: Vector3, roll: float) -> void:
 	shoe.quaternion = (
 		(body.quaternion * hip.quaternion * knee.quaternion).inverse()
 		* _tilt
+		* Quaternion(Vector3.UP, yaw)
 		* Quaternion(Vector3.RIGHT, roll)
 	)
 
@@ -905,6 +949,9 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_climb_goal = 0.
 	_fold_goal = 0.
 	stun_left = 0.
+	_boot_yaw = Vector2.ZERO
+	_boot_lift = Vector2.ZERO
+	_swing_boot = -1
 	_tracking = false
 	_braking = 0.
 	_recede = 0.
