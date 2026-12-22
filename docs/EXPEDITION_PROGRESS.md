@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 21 · Landing into a turn
+
+In 839732a3, a running mount picks its lead while the legs are folded. On a bend, the outside front foot lands before the inside front foot. The rear pair follows the same order. Changing direction after the legs reach forward keeps the chosen sequence through touchdown.
+
+The first headless run found 108 reversed pairs in 108 jumps. The final check measures the soles on the animated feet. All 162 jumps passed across nine mounts, left and right, continuous turns, turns in flight and reversals after the apex at 30, 60 and 120 Hz. Run `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 4000 -- --bend-jump`. Separate runs with `--canter-lead`, `--run-landings`, `--landing-stops`, `--yaw-landings`, `--steer-landings`, `--walk-landings`, `--contacts-only` and `--bridge-only` passed.
+
+I reviewed the earlier straight runs for the [drake, groveback, ram and nightfin](proofs/expedition-bend-plNHmRlz/four.webp) and [lynx, stag and moonclaw](proofs/expedition-bend-plNHmRlz/three.webp) at 690, 975 and 1060 ms after Space. The groveback’s shell hides most of the far feet. These profiles show body motion and extension. The sole tests establish the strike order.
+
+Parallel browser runs produced connection resets on the bay, lynx and stag, with interrupted music on some runs. The [initial right turn](proofs/expedition-bend-plNHmRlz/curve.webp) shows the old build above the new one at 850, 945 and 1000 ms. The routes and frame times differ. I reviewed the [individual lynx and stag reruns](proofs/expedition-bend-plNHmRlz/rerun.webp) on the new build. Both passed through reload and remount. I stopped four earlier Node processes after their assertions passed and Chrome exited because the browser's helpers held a pipe open. The mount check now prefers Playwright’s bundled Chromium on Mac. The warnings are still test failures.
+
+I reviewed [the bay turning right and left](proofs/expedition-bend-plNHmRlz/both.webp) at 790, 943 and 1050 ms. Both individual runs passed through dismount, save reload and remount without warnings. The final approach stayed clear of the well. The test checks the signed displacement on each turn and requires more than eight metres of travel. Run `node client/e2e/expedition-mount.mjs 22934 --motion-strip --close --profile --landing-run --bend-right` and repeat with `--bend-left`.
+
+The local Mac app passed signature verification and two headless save reloads. All 206 bundled JSON files matched, and the web export retained the same 30 downloadable packs. Both ordinary and compressed responses on port 22114 matched the new game package. The save server on port 19728 stayed on 340cef72. Native Metal footage is still outstanding.
+
 ## December 21 · Two front feet before the hind pair
 
 In 1fd2745b the second forefoot swings forward before the first one touches down. Its reach follows travel speed, with the most extension during a forward run. [The bay at normal speed and quarter speed](proofs/expedition-forefeet-qCN7FGkC/bay.mp4) shows the old jump on the left and the new one on the right. Both captures have 109 frames with no interval above 17 ms. The second foot previously came down 9–28 cm behind its neutral stance. It now arrives 7–37 cm ahead. In six of nine 30 Hz runs it used to strike in the same frame as the first hind foot. All [27 straight running cases](proofs/expedition-forefeet-qCN7FGkC/contact.csv) now separate the two front contacts and the first rear contact by 33–67 ms each.

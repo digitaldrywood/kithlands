@@ -3,6 +3,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import {
   copyFileSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   writeFileSync,
@@ -32,6 +33,16 @@ else
 const errors = [];
 const actions = [];
 const touch = process.argv.includes("--touch");
+const bend = process.argv.includes("--bend-right")
+  ? "d"
+  : process.argv.includes("--bend-left")
+    ? "a"
+    : null;
+if (bend)
+  assert(
+    process.argv.includes("--landing-run") &&
+      process.argv.includes("--motion-strip"),
+  );
 const sideJump = process.argv.includes("--side-jump");
 const indexPath = join(build, "game/hero_index.json");
 const packs = JSON.parse(readFileSync(indexPath, "utf8"));
@@ -46,7 +57,10 @@ const context = await chromium.launchPersistentContext(join(dir, "profile"), {
   hasTouch: touch,
   headless: true,
   ...(process.platform === "darwin"
-    ? { channel: "chrome", args: ["--use-angle=metal"] }
+    ? {
+        channel: existsSync(chromium.executablePath()) ? "chromium" : "chrome",
+        args: ["--use-angle=metal"],
+      }
     : {}),
 });
 let server, page;
@@ -165,8 +179,15 @@ async function captureJump(stopAfter = 0, strafe = false, steer = false) {
     if (stopAfter) await page.keyboard.down("w");
     await page.waitForTimeout(300);
     start = Date.now();
+    if (bend) await page.keyboard.down(bend);
     if (twist) await page.keyboard.down("d");
     await page.keyboard.press("Space");
+    if (bend) {
+      await page.waitForTimeout(Math.max(0, 530 - (Date.now() - start)));
+      await page.keyboard.up(bend);
+      const snapshot = await frame((s) => s.mount.riding);
+      pivot = snapshot.party[snapshot.leader];
+    }
     if (twist) {
       await page.waitForTimeout(Math.max(0, 1190 - (Date.now() - start)));
       await page.keyboard.up("d");
@@ -191,6 +212,7 @@ async function captureJump(stopAfter = 0, strafe = false, steer = false) {
   } finally {
     if (steer) await page.mouse.up({ button: "right" });
     if (strafe) await page.keyboard.up("e");
+    if (bend) await page.keyboard.up(bend);
     if (twist) await page.keyboard.up("d");
     if (stopAfter) await page.keyboard.up("w");
     await session.detach();
@@ -535,15 +557,21 @@ async function exerciseMount() {
     assert(moving ? travel > 1 : travel < 0.001);
     if (runThrough) {
       console.log("Running jump travel", travel.toFixed(2));
-      assert(travel > 8, "Mount stopped before the recovery stride");
+      const path = bend
+        ? Math.hypot(pivot.x - from.x, pivot.z - from.z) +
+          Math.hypot(at.x - pivot.x, at.z - pivot.z)
+        : travel;
+      assert(path > 8, "Mount stopped before the recovery stride");
     }
-    if (strafe || steer) {
+    if (strafe || steer || bend) {
       const distance = Math.hypot(pivot.x - from.x, pivot.z - from.z);
       const across =
         ((pivot.x - from.x) * (at.z - pivot.z) -
           (pivot.z - from.z) * (at.x - pivot.x)) /
         distance;
       assert(distance > 1 && Math.abs(across) > 0.5, "Missing lateral landing");
+      if (bend)
+        assert.equal(Math.sign(across), bend === "d" ? 1 : -1, "Wrong turn");
       console.log("Landing travel", distance.toFixed(2), across.toFixed(2));
     }
   }
