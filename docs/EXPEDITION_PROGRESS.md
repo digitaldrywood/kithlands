@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · A larger touch bar
+
+ecf25366 gives narrow portrait touch screens a second row once the learned skills and bag exceed five buttons. The full bar went from roughly 33 to 53 display pixels per button at 390 × 844. See the [double-density comparison and open bags](proofs/expedition-thumb-j3ARXCZQ/display.webp), [party handoffs](proofs/expedition-thumb-j3ARXCZQ/party.webp) and [tablet layout](proofs/expedition-thumb-j3ARXCZQ/tablet.webp). The first double-density run still used one row. Checking the outgoing command caught the missed tap even when the party used its own abilities.
+
+Ran node client/e2e/expedition-party-battle.mjs 23014 --hybrids with --phone, --phone --retina and --tall. The phone runs sent the Lockdown command and opened Bags. The tablet kept a single row. Headless scripts/field_ranged_camera.gd with TestHybridDrill, PARTY_PHONE=1 and REDUCED_HANDOFF=1 checked one to nine learned skills, 44-pixel minimum targets at this size, spacing, cast and joystick clearance, 192 chamber corners and 192 boss views. The headless journal test, 14 client tests, Prettier and the client build passed. All 30 archives matched. The PCK served on port 22114 matched the tested export. The Mac bundle passed signature verification, 206 JSON comparisons and headless Fenn and Rook first-quest reloads. Physical devices and native rendered views remain open.
+
 ## December 22 · Keeping the far wall visible
 
 e9e05607 fixes the missing cavern wall behind Scrip. The camera cut through the far side of the room at 42 metres on High and 36 metres on Performance. Measure the depth of the chamber along the viewing direction to keep the room visible, then restore the selected distance outside it. In the [390 × 844 comparison](proofs/expedition-cavern-vFXd69KO/compare.webp) the first pair shows Performance before and after. The second pair shows High. I also inspected [Kest, Brin, Alden and Kest again](proofs/expedition-cavern-vFXd69KO/party.webp) on both settings.
