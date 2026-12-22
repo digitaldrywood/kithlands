@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Stone flight on Apple silicon
+
+[Mac build cc34e408](../client/tmp/expedition-23353/Kithlands.app) includes the wolf leg, goblin arm and stone flight changes in the browser preview. The 154 MiB app passed codesign --verify --deep --strict. All 206 shared JSON files matched byte for byte. Running the packaged executable with --headless, --origin and --class for each of 38 distinct pairings passed creation, homeland arrival, the first quest and save reload. These tests use the dummy renderer. The new goblin turn in e46602d5 came after this build and the Metal comparison remains open.
+
 ## December 22 · From fist to impact
 
 A thrown stone now carries the hand model’s mesh, surface materials, release orientation and scale through the arc. It spins in flight unless reduced motion is on. The existing ribbon traces the path behind it. Its turn ends when it reaches the moving receiver. Other projectiles and the server’s combat timing are unchanged.
