@@ -87,10 +87,15 @@ static func advance(
 		a.pin.material_override.albedo_color = tint
 		a.pin.material_override.emission = tint
 	a.exchange = false
-	var festival := preload("res://guest_watch.gd").tend(a, report, t, watch)
+	var presenting := preload("res://guest_watch.gd").tend(a, report, t, watch)
 	var weather: String = report.get("weather", "")
 	var haste := 1.12 if weather in ["Rain", "Ash", "Snow"] else 1.
-	var act: String = "pass" if festival else c.hours[watch].act
+	var scheduled: String = "present" if presenting else c.hours[watch].act
+	var pause := float(a.get("work_pause", 0.))
+	if not a.has("work_act") or pause >= 1.:
+		a.work_act = scheduled
+	var festival: bool = a.work_act == "present"
+	var act: String = "pass" if festival else a.work_act
 	a.weather_lead = float(a.get("weather_lead", 0.)) + dt * (haste - 1.)
 	var period := (t + float(a.weather_lead)) * 1.54 + absf(a.home.z) * .17
 	var rhythm := sin(period)
@@ -111,9 +116,9 @@ static func advance(
 	var next := start.move_toward(goal, minf(start.distance_to(goal) * blend, 1.65 * dt))
 	rig.position.x = next.x
 	rig.position.z = next.y
-	var pause := float(a.get("work_pause", 0.))
 	var displaced := a.has("aside") or (pause > 0. and next.distance_to(goal) > .24)
-	a.work_pause = move_toward(pause, 1. if displaced else 0., dt * 2.25)
+	var changing: bool = a.work_act != scheduled
+	a.work_pause = move_toward(pause, 1. if displaced or changing else 0., dt * 2.25)
 	var activity := 1. - smoothstep(0., 1., a.work_pause)
 	reach *= activity
 	gesture *= activity

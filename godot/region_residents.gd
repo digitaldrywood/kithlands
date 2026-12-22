@@ -121,7 +121,7 @@ class CourierLeg extends Skeleton3D:
 		var lateral := (fixed.x - thigh.position.x) * hold
 		place(lerpf(offset, fixed.z - shin.position.z, hold), lift, pitch, bank, pivot, lateral, hold)
 
-	func place(offset: float, lift: float, pitch: float, bank: Basis, pivot := 0., side := 0., support := 0.) -> void:
+	func place(offset: float, lift: float, pitch: float, bank: Basis, pivot := 0., side := 0., support := 0., sole_travel := .022) -> void:
 		var body := thigh.get_parent() as Node3D
 		var foot := Basis(Vector3.UP, pivot)
 		var hip := foot.inverse() * (body.transform * thigh.position)
@@ -170,7 +170,7 @@ class CourierLeg extends Skeleton3D:
 		if support > 0.:
 			var sole := Vector3(0., shoe.get_aabb().position.y, 0.)
 			var goal := foot * Vector3(thigh.position.x + side, height + lift, offset + shin.position.z)
-			shift = (local.affine_inverse() * goal - correction * sole).limit_length(.022) * support
+			shift = (local.affine_inverse() * goal - correction * sole).limit_length(sole_travel) * support
 			correction.origin += shift
 		set_bone_pose_position(1, ankle + shift)
 
@@ -799,7 +799,7 @@ func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Di
 				leg.plant_yaw = rig.rotation.y
 				entry.swing = -1
 		var local := Basis(Vector3.UP, -pivot) * (rig.transform.affine_inverse() * at)
-		leg.place(local.z - leg.shin.position.z, lift, 0., bank, pivot, local.x - leg.thigh.position.x, 1.)
+		leg.place(local.z - leg.shin.position.z, lift, 0., bank, pivot, local.x - leg.thigh.position.x, 1., .042)
 
 
 func _step_aside(entry: Dictionary, dt: float) -> bool:

@@ -1206,6 +1206,54 @@ func _work_interruption(id: String, circle: Dictionary, slot: int, watch: int, h
 	residents.elevation = Callable()
 
 
+func _crowded_shift(id: String, circle: Dictionary, hz: int) -> void:
+	residents._person(id, Vector3.ZERO, 1, circle.roles[1])
+	var entry: Dictionary = residents.locals.back()
+	WARDROBE.Circle.join(entry, id, circle, 1.)
+	var first := 0
+	while first < circle.hours.size() and circle.hours[first].act != "measure":
+		first += 1
+	check(first < circle.hours.size(), id + " missing measuring shift")
+	if first == circle.hours.size():
+		residents.unload(id)
+		return
+	var report := {"watch": first, "place": id}
+	var arm: Node3D = entry.body.get_node("GloveR")
+	var wrist: Node3D = arm.get_node("WristR")
+	var tool: Node3D = entry.prop
+	var peak := 0.
+	var resumed := 0.
+	var paused := false
+	var clock := 0.
+	var changed := false
+	for i in 12 * hz:
+		var dt := (1.35 if i % 2 else .65) / hz
+		clock += dt
+		var crowd: Array[Rect2] = []
+		if clock >= .9 and clock < 2.:
+			crowd.append(residents.visitor_bounds(Vector3.ZERO))
+		var shifts := [1., 5., 7., 9.].bsearch(clock, false)
+		report.watch = (first + shifts) % circle.hours.size()
+		var previous := Vector3(arm.rotation.y, wrist.rotation.x, tool.rotation.y)
+		residents._work_shift(entry, Vector3.BACK * 4., clock, dt, report, crowd)
+		if i:
+			var current := Vector3(arm.rotation.y, wrist.rotation.x, tool.rotation.y)
+			var speed := (current - previous).abs() / dt
+			peak = maxf(peak, speed[speed.max_axis_index()])
+		if clock > 1.6 and clock < 2.:
+			paused = paused or (entry.has("aside") and absf(arm.rotation.y) < .001)
+		if clock > 3. and clock < 5.:
+			changed = changed or (absf(arm.rotation.y) < .001 and absf(wrist.rotation.x + .5) > .01)
+		if clock > 10.:
+			resumed = maxf(resumed, absf(tool.rotation.y))
+	var label := "%s crowded shift at %d Hz" % [id, hz]
+	check(changed, label + " missed next job after crowd cleared")
+	check(paused and resumed > .35, label + " did not pause and resume measuring")
+	check(peak < 6., label + " wrist or tool snapped %.2f rad/s" % peak)
+	print(label, " peak %.2f rad/s" % peak)
+	residents.unload(id)
+
+
 func _square_visitors(id: String, hz: int, side: float) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
 	residents._person(id, Vector3.ZERO, 1, "Trader")
@@ -1678,6 +1726,15 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if OS.get_cmdline_user_args().is_empty() or "--crowded-shift" in OS.get_cmdline_user_args():
+		var circles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
+		for id in GRADES.SHELVES:
+			for hz in [30, 120]:
+				_crowded_shift(id, circles[id], hz)
+			await process_frame
+		if "--crowded-shift" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--work-interruption" in OS.get_cmdline_user_args():
 		var circles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
 		for id in GRADES.SHELVES:
