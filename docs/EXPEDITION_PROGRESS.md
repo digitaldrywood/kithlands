@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 21 · Reading the first attack
+
+On codex/old-mill-3d at c2db8a12, [Sol sidesteps the guardian](proofs/expedition-opener-FnCmXcRo/sol.webp) and [Alden steps clear of the dive](proofs/expedition-opener-FnCmXcRo/alden.webp). Both journals describe the movement the fights actually reward. [Fenn sees the result](proofs/expedition-opener-FnCmXcRo/impact.webp) where the [earlier version kept the warning](proofs/expedition-surge-qXdPQcvR/after.webp). The nymph and newt report damage, a fully absorbed impact or a chance to counterattack. The newt waits until its second blast resolves. A newer message, such as an interrupted Rally, takes precedence.
+
+All four stay and move cases in TestHabitatDodge failed before the fix. The focused Go combat suite, TestHabitatImpactNotice, make validate-data, make balance-sim, 11 client checks and the client build passed. Inspected headless Chrome captures from `node client/e2e/expedition-turn.mjs 22878 --hero=sol --opening`, the same command for Alden and `--hero=fenn --opening --fight-prompt --surge-contact`. Fenn lost 4 HP at impact. This covers two opening journals and the two benchmark enemy families. Other quest lines still need review.
+
 ## December 21 · Returning to a patrol
 
 On codex/old-mill-3d at be019e3e, an instructor who moved 2.8 m while out of view [used to sprint](proofs/expedition-patrol-26QqQaF7/before.txt) when the player returned. The instructor now starts at the reported position, clears old foot placements and resumes the route. [All 27 returns](proofs/expedition-patrol-26QqQaF7/after.txt) began within 1 mm of the intended position. Peak speed fell from 17.47 to 2.52 m/s. The eight land models also passed heel and toe contact checks on the slope.
