@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Wolf shoulders under load
+
+I compared [the rigid leg](proofs/expedition-wolf-fit-Ztv0tAJh/rigid.webp) with [weighted shoulders and haunches](proofs/expedition-wolf-fit-Ztv0tAJh/fit.webp) at eight points in a walk, run and bite in Chrome. [The close view](proofs/expedition-wolf-fit-Ztv0tAJh/leg.webp) shows the old pose on the left and the new one on the right. The upper leg tucks beneath the coat while the paw keeps its original pose. The model still has a visible boundary at the haunch. The last shots overlap the low garden border, so they are useful for checking shoulders but unsuitable for judging toe contact.
+
+`FIELD_WOLF_FIT=1 node client/e2e/expedition-benchmark.mjs 23345` verified the cameras for the 16 frames on 26826a12. The control resets the bone poses while retaining the same mesh, camera and stride. `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" --quit-after 600` passed including four weighted limbs on both wolf sizes. `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_landing_test.gd" --quit-after 600` used deformed vertices on three slopes. Across ten families the largest floor gap was 14.4 mm during the landing and 3.8 mm at rest. Other enemy families and native playback remain open.
+
+The regular web build 24a83612 passed `node client/e2e/expedition-return.mjs 23346 rook --timing` and `node client/e2e/expedition-return.mjs 23346 fenn --timing`. I compared the pack on port 22114 byte for byte with the tested export. The app on disk remains on 9d3a972c.
+
 ## December 22 · Over the Glasshouse workshop
 
 The close view caught an actual collision. The turn crossed a sleeve on watches 0 and 3, clothing on watch 1 and a hand on watch 2. Commit 5acf6d52 lifts the shoal as it approaches the refuge work area. Pitch follows the slope of the new path. The other swimming routes keep their previous height.
