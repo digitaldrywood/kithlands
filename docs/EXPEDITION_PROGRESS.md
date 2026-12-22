@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Dawnsteel and knockdowns
+
+[The two starter swords](proofs/expedition-strikes-B4JQU0RB/blade.webp) now have separate silhouettes and guards. The Oathkeeper carries the winged Dawnsteel blade until a main hand item replaces it. The headless volley suite tested removal and restoration, and the browser tour of 5bc3dabd covered 38 combinations and save reload. [Brin and Rook falling and returning to their feet](proofs/expedition-strikes-B4JQU0RB/falls.webp) shows the Ember Mage test on level ground with the new boot and cuff contact and cloak correction. This is an isolated replay with controlled HP changes. The robe still holds a bell shape at rest. Equipped contact tests across three slopes found 10.9 mm peak rigid penetration and 5.0 mm worst resting error.
+
+## December 22 · Bites and wing beats
+
+[Lockjaw closing and releasing](proofs/expedition-strikes-B4JQU0RB/lockjaw.webp) shows browser frames 9, 11, 12 and 16 of the turn. Before c3730303, Lockjaw still had a wide gape when the melee signal fired. The headless reactions check measured 2.24 mm between the teeth at contact across straight and turning bites at 12, 30, 60 and 120 Hz. Ground casts retain the original pose. [Tide and Rime Bat markings](proofs/expedition-strikes-B4JQU0RB/bats.webp) follow the wing membranes through the upstroke and downstroke. The browser tours used FIELD_GUARDIAN_LUNGE=1 and FIELD_WILDLIFE=wings with client/e2e/expedition-benchmark.mjs. Each bat had 13 captured poses. The other six variants have headless coverage only.
+
 ## December 22 · Regional armor shapes
 
 Compare [before](proofs/expedition-mantles-RX4GuVEz/before257.webp) and [after](proofs/expedition-mantles-RX4GuVEz/guards257.webp) in the browser. The top row shows Alden, Brin, Mira and Oren as Mill Wardens. The bottom shows Alden, Brin, Rook and Sol as Oathkeepers. Alden keeps the original fittings for comparison. Build 52cf8d16 adds six shoulder meshes and three sets of overlapping waist plates. The 38 starter fittings and 64 replacement masks passed headlessly. The browser creator tour covered all 38 choices and restored the saved selection. The remaining 30 outfits retained their weapons, armor and exposed anatomy in the side-by-side creator review.

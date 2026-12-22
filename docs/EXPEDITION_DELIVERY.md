@@ -1,6 +1,6 @@
 # Play the December 22 expedition
 
-[Play the latest browser preview](http://127.0.0.1:22114/) on build 6d059758. Refresh an existing tab to load the update.
+[Play the latest browser preview](http://127.0.0.1:22114/) on build 5bc3dabd. Refresh an existing tab to load the update.
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
@@ -8,7 +8,7 @@
 
 ## Try the latest changes
 
-- Compare [regional shoulders and waist plates](proofs/expedition-mantles-RX4GuVEz/guards257.webp) in Choose Your Hero. Try Brin, Mira and Oren as Mill Wardens, then Brin, Rook and Sol as Oathkeepers. Watch each hero settle into a resting pose.
+- Compare [starter swords, shoulders and waist plates](proofs/expedition-strikes-B4JQU0RB/blade.webp) in Choose Your Hero. Try Brin, Mira and Oren as Mill Wardens, then Brin, Rook and Sol as Oathkeepers. Watch each hero settle into a resting pose.
 
 - In Choose Your Hero, compare [Mill Warden and Oathkeeper shields](proofs/expedition-bucklers-61HmLzkG/guards254.webp). Try Brin, Mira and Oren as Wardens, then Rook and Sol as Oathkeepers. Their starter shields carry the shapes of their homelands and leave the off-hand slot open for loot.
 
