@@ -1867,6 +1867,23 @@ for (const [hero, skill] of subjects) {
           );
           return response.json();
         };
+        const playSignal = async (goal, label) => {
+          await page.keyboard.press("2");
+          let frame = await waitForFrame((f) => f.trial?.manual);
+          for (let i = 0; i < goal.length; i++) {
+            const steps = (7 + Number(goal[i]) - frame.trial.needle) % 7;
+            for (let j = 0; j < steps; j++) {
+              const next = (frame.trial.needle + 1) % 7;
+              await page.keyboard.press("3");
+              frame = await waitForFrame((f) => f.trial?.needle === next);
+            }
+            await page.keyboard.press("1");
+            if (i + 1 < goal.length) {
+              frame = await waitForFrame((f) => f.trial?.count === i + 1);
+              if (i === 0) await shot(label);
+            }
+          }
+        };
         const walk = async ({ x, z }) => {
           const response = await fetch(base + "/step?slot=1", {
             method: "POST",
@@ -2006,21 +2023,7 @@ for (const [hero, skill] of subjects) {
               }
               assert(resumed);
             } else if (kind === "signal") {
-              await page.keyboard.press("2");
-              let frame = await waitForFrame((f) => f.trial?.manual);
-              for (let i = 0; i < goal.length; i++) {
-                const steps = (7 + Number(goal[i]) - frame.trial.needle) % 7;
-                for (let j = 0; j < steps; j++) {
-                  const next = (frame.trial.needle + 1) % 7;
-                  await page.keyboard.press("3");
-                  frame = await waitForFrame((f) => f.trial?.needle === next);
-                }
-                await page.keyboard.press("1");
-                if (i + 1 < goal.length) {
-                  frame = await waitForFrame((f) => f.trial?.count === i + 1);
-                  if (i === 0) await shot("caught");
-                }
-              }
+              await playSignal(goal, "caught");
             } else {
               assert.equal(kind, "gears");
               assert.equal(started.gear_board, start);
@@ -2057,6 +2060,16 @@ for (const [hero, skill] of subjects) {
             await shot("solved");
             console.log("Trial", site.id, start, goal, solved.story?.action);
             if (process.argv.includes("--second-trial")) {
+              const clue = solved.story.notes.at(-1).text;
+              assert(solved.story.description.startsWith(clue));
+              assert(solved.message.includes(clue));
+              await page.keyboard.press("j");
+              await shot("second-journal");
+              await page.keyboard.press("Escape");
+              assert.deepEqual(await position(), [
+                solved.party[0].x,
+                solved.party[0].z,
+              ]);
               const enemy = solved.story.action.slice(4);
               const post = first.world.sites.find((s) => s.id === enemy);
               assert(post);
@@ -2089,8 +2102,16 @@ for (const [hero, skill] of subjects) {
               );
               await shot("second-fight");
               const clear = await waitForFrame(
-                (f) => !f.combat && f.story?.action?.startsWith("use:"),
+                (f) =>
+                  !f.combat &&
+                  f.story?.action?.startsWith("use:") &&
+                  f.story.action !== solved.story.action,
               );
+              assert.equal(
+                clear.story.notes.at(-1).title,
+                solved.story.objective,
+              );
+              assert.equal(clear.loot.length, 1);
               assert(!clear.path?.length);
               await shot("second-victory");
               const lab = first.world.sites.find(
@@ -2102,17 +2123,31 @@ for (const [hero, skill] of subjects) {
                 (f) =>
                   !f.path?.length && f.nearby?.some((s) => s.id === lab.id),
               );
-              await shot("pour-site");
+              const pouring = hero === "fenn" || hero === "rook";
+              await shot(pouring ? "pour-site" : "second-site");
               await page.keyboard.press("f");
               const opened = await waitForFrame((f) => f.trial);
-              assert.equal(opened.trial.kind, "pour");
-              await shot("pour");
-              const pours = { fenn: "145", rook: "1454145" }[hero];
-              assert(pours);
-              for (let i = 0; i < pours.length; i++) {
-                await page.keyboard.press(pours[i]);
-                if (i + 1 < pours.length)
-                  await waitForFrame((f) => f.trial?.count === i + 1);
+              const puzzle = opened.trial;
+              assert.equal(puzzle.mastery, 5);
+              await shot(pouring ? "pour" : "second-trial");
+              if (puzzle.kind === "signal") {
+                await playSignal(puzzle.goal, "second-caught");
+              } else {
+                const moves = {
+                  fenn: "145",
+                  rook: "1454145",
+                  mira: "222344432222334143",
+                  oren: "3321122323334441221",
+                  brin: "1112234",
+                  vara: "3469",
+                  sol: "24678",
+                }[hero];
+                assert(moves);
+                for (let i = 0; i < moves.length; i++) {
+                  await page.keyboard.press(moves[i]);
+                  if (i + 1 < moves.length)
+                    await waitForFrame((f) => f.trial?.count === i + 1);
+                }
               }
               const result = await waitForFrame(
                 (f) =>
@@ -2122,9 +2157,50 @@ for (const [hero, skill] of subjects) {
               );
               assert(!result.path?.length);
               assert(result.message.includes(result.story.notes.at(-1).text));
-              assert(result.message.includes("mastery"));
+              assert(
+                result.message.includes("+" + puzzle.mastery + " mastery"),
+              );
               await shot("turn-in-clue");
               console.log("Return", result.story.action, result.message);
+              if (process.argv.includes("--review-council")) {
+                const host = first.world.sites.find(
+                  (s) => "use:" + s.id === result.story.action,
+                );
+                assert(host);
+                await walk({ x: host.x - 1.25, z: host.z + 1.1 });
+                await waitForFrame(
+                  (f) =>
+                    !f.path?.length && f.nearby?.some((s) => s.id === host.id),
+                );
+                await page.keyboard.press("f");
+                const meeting = await waitForFrame(
+                  (f) => f.council?.hero_id === hero,
+                );
+                const { name, clue, question } = meeting.council;
+                await shot("council");
+                await page.keyboard.press("Escape");
+                const left = await waitForFrame((f) => !f.council);
+                assert(!left.path?.length);
+                assert.equal(
+                  left.story.notes.length,
+                  result.story.notes.length + 1,
+                );
+                const entry = left.story.notes.at(-1);
+                assert(
+                  entry.text.includes(name + " · " + clue + "\n" + question),
+                );
+                await page.keyboard.press("j");
+                await shot("council-task");
+                if (process.argv.includes("--narrow-trial")) {
+                  await page.mouse.click(523, 216);
+                  await shot("council-history");
+                }
+                await page.keyboard.press("Escape");
+                const reviewed = await command("");
+                assert.equal(reviewed.story.action, left.story.action);
+                assert.deepEqual(reviewed.story.notes, left.story.notes);
+                assert(!reviewed.path?.length && !reviewed.council);
+              }
             }
           }
           console.log(
