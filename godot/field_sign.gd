@@ -378,6 +378,11 @@ func present(
 		return
 	pixel_size = minf(.007, world_height * .025 / font_size)
 	var mark := Rect2()
+	var portrait_offer: bool = (
+		touch and screen.size.y > screen.size.x and site.kind == "story"
+		and site.get("prop") != "npc" and errand.get("status") == "offer" and not objective.is_empty()
+	)
+	var offer_scale := clampf(screen.size.y / 1160., 1., 1.55) if portrait_offer else 1.
 	if errand:
 		if errand.get("review"):
 			caption = errand.review
@@ -385,12 +390,12 @@ func present(
 			caption = ("Tap to inspect " if touch else "Inspect ") + errand.speaker
 		else:
 			caption = ("Tap to talk to " if touch else "Talk to ") + errand.speaker
-		pixel_size = px * (22. if touch else 18.) / font_size
+		pixel_size = px * offer_scale * (22. if touch else 18.) / font_size
 		if errand.get("local") or errand.status in ["offer", "active", "ready"]:
 			if not quest_mark:
 				quest_mark = QuestMark.new()
 				add_child(quest_mark)
-			var radius := 24. if touch else 21.
+			var radius := 24. * offer_scale if touch else 21.
 			var center := point
 			if host_bounds.has_volume():
 				for i in 8:
@@ -404,8 +409,10 @@ func present(
 			if screen.encloses(mark) and _clear(mark, areas):
 				areas.append(mark)
 				quest_mark.global_position = camera.project_position(mark.get_center(), depth)
-				quest_mark.stamp(errand.status, px, touch, not objective.is_empty())
-				if depth >= 15. and not over:
+				quest_mark.stamp(errand.status, px * offer_scale, touch, not objective.is_empty())
+				if portrait_offer:
+					caption = site.name
+				elif depth >= 15. and not over:
 					caption = ""
 				elif errand.status == "active":
 					caption = errand.speaker + "  ·  In progress"
@@ -423,6 +430,8 @@ func present(
 	if errand:
 		if mark.has_area():
 			bounds.position.y = minf(bounds.position.y, mark.position.y - bounds.size.y - 4.)
+			if portrait_offer and bounds.size.x + 24. <= screen.size.x:
+				bounds.position.x = clampf(bounds.position.x, screen.position.x + 12., screen.end.x - bounds.size.x - 12.)
 		for area in areas:
 			if area.intersects(bounds):
 				if mark.has_area() and not point.is_equal_approx(anchor):

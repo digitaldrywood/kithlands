@@ -69,8 +69,11 @@ const visitParty =
   veteranGuide || fromCamp || process.argv.includes("--visit-party");
 const keepsake = process.argv.includes("--keepsake");
 const phoneMend = directedMend && process.argv.includes("--phone");
+const phoneOffer =
+  process.argv.includes("--opening") && process.argv.includes("--phone");
+const phone = phoneMend || phoneOffer;
 const upright =
-  phoneMend ||
+  phone ||
   ((belfryRecap ||
     targetTurn ||
     keepsake ||
@@ -346,8 +349,8 @@ for (const [hero, skill] of subjects) {
         touchRecovery ||
         tabletFight ||
         (firstSteps && process.argv.includes("--touch")),
-      ...(phoneMend ? { deviceScaleFactor: 2 } : {}),
-      viewport: phoneMend
+      ...(phone ? { deviceScaleFactor: 2 } : {}),
+      viewport: phone
         ? { width: 390, height: 844 }
         : tabletFight
           ? { width: 1024, height: 640 }
@@ -1602,6 +1605,15 @@ for (const [hero, skill] of subjects) {
               process.argv.includes("--narrow-trial") ? 175 : 235,
             );
       await shot("start");
+      if (phoneOffer) {
+        const before = await position();
+        assert(["fenn", "rook"].includes(hero));
+        await page.touchscreen.tap(332, hero === "fenn" ? 417 : 434);
+        await shot("distant-tap");
+        assert.deepEqual(await position(), before);
+        const prompt = await command("");
+        assert(!prompt.council && !prompt.path?.length && prompt.story.offer);
+      }
       const sideOffer = process.argv.includes("--side-offer");
       if (sideOffer) {
         const before = await position();
@@ -1728,19 +1740,40 @@ for (const [hero, skill] of subjects) {
         await shot("near");
         await page.mouse.click(680, 330, { button: "right" });
       } else {
-        const route = await fetch(base + "/step?slot=1", {
-          method: "POST",
-          body: JSON.stringify({ go: true, x: firstSite.x, z: firstSite.z }),
-        });
-        assert(route.ok);
-        await page.waitForResponse(async (r) => {
+        const atOffer = async (r) => {
           if (!r.url().includes("/step?") || !r.ok()) return false;
           const f = await r.json();
           return (
             !f.path?.length && f.nearby?.some((s) => s.id === firstSite.id)
           );
-        });
-        if (process.argv.includes("--vials")) {
+        };
+        if (phoneOffer) {
+          const touch = await context.newCDPSession(page);
+          await touch.send("Input.dispatchTouchEvent", {
+            type: "touchStart",
+            touchPoints: [{ x: 87, y: 682, id: 0 }],
+          });
+          try {
+            await page.waitForResponse(atOffer, { timeout: 6000 });
+          } finally {
+            await touch.send("Input.dispatchTouchEvent", {
+              type: "touchEnd",
+              touchPoints: [],
+            });
+            await touch.detach();
+          }
+        } else {
+          const route = await fetch(base + "/step?slot=1", {
+            method: "POST",
+            body: JSON.stringify({ go: true, x: firstSite.x, z: firstSite.z }),
+          });
+          assert(route.ok);
+          await page.waitForResponse(atOffer);
+        }
+        if (phoneOffer) {
+          await shot("close");
+          await page.touchscreen.tap(246, 676);
+        } else if (process.argv.includes("--vials")) {
           assert.equal(hero, "fenn");
           await shot("near");
           await page.mouse.click(604, 324, { button: "right" });
@@ -1768,7 +1801,8 @@ for (const [hero, skill] of subjects) {
         );
         assert.equal(page.viewportSize().width, 940);
         await page.mouse.click(120, 468);
-      } else await page.keyboard.press("Enter");
+      } else if (phoneOffer) await page.touchscreen.tap(130, 627);
+      else await page.keyboard.press("Enter");
       await shot("accepted");
       const accepted = await command("");
       const active = accepted.story;

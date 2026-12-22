@@ -121,6 +121,21 @@ func _run() -> void:
 		assert(occupied.size() == 1)
 		for corner in 8:
 			assert(occupied[0].end.y < camera.unproject_position(marker.host_bounds.get_endpoint(corner)).y)
+	var prior_size := root.size
+	root.size = Vector2i(780, 1688)
+	var edge_site := opening.duplicate()
+	edge_site.name = "Discarded vials"
+	var edge_offer := offer.duplicate()
+	edge_offer.speaker = edge_site.name
+	marker.present(camera, edge_site, "Inspect the discarded vials", true, [], Rect2(), edge_offer)
+	assert(marker.text == edge_site.name and marker.quest_mark.crest.visible)
+	assert(root.get_visible_rect().encloses(Sign.caption_bounds(camera, marker)))
+	var emblem := marker.quest_mark.crest
+	var width := emblem.pixel_size * emblem.texture.get_width()
+	var left := camera.unproject_position(emblem.global_position)
+	var right := camera.unproject_position(emblem.global_position + camera.global_basis.x * width)
+	assert(left.distance_to(right) > 64.)
+	root.size = prior_size
 	marker.host_bounds = AABB()
 	opening.prop = "npc"
 	offer.speaker = "Elin"

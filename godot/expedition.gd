@@ -1619,10 +1619,12 @@ func receive(data: Dictionary) -> void:
 		)
 	var tracked := preload("res://field_journal.gd").tracked(data)
 	var destination: String = tracked.get("action", "")
+	sign_index.follow(hero, self)
 	study_site = {}
 	opening_site = false
 	if (
-		data.get("first_steps") and tracked.get("offer") and destination.begins_with("use:")
+		(data.get("first_steps") or get_viewport().get_visible_rect().size.aspect() < 1.)
+		and tracked.get("offer") and destination.begins_with("use:")
 		and not data.combat and not data.get("hide_objective")
 	):
 		var opening_id := destination.substr(4)
@@ -1652,7 +1654,6 @@ func receive(data: Dictionary) -> void:
 		if head.has_area():
 			areas.append(head)
 	hud.objective_pointer = Rect2()
-	sign_index.follow(hero, self)
 	for id in markers:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]
