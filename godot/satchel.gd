@@ -1628,6 +1628,10 @@ func _update() -> void:
 			heading.add_theme_color_override("font_color", color)
 			illustration.texture = art
 			subtitle.text = Journal.heading(self, entry, caption) if page == "quests" else caption
+			if page == "quests" and entry.get("offer") and entry.get("local") and entry.id != route_id:
+				var tracked := Journal.tracked(state)
+				if tracked.get("name"):
+					notice.text = "Currently tracking   ·   " + tracked.name
 			_detail(entry)
 		index += 1
 	if selection.is_empty():

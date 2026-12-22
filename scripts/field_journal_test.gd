@@ -41,6 +41,7 @@ class Page:
 	var state := {}
 	var action := ""
 	var alternate := ""
+	var alternate_label := ""
 	var chapter := ""
 	var enabled := true
 	var page := "quests"
@@ -68,8 +69,9 @@ class Page:
 	func _chapter(id: String, _label: String) -> void:
 		chapter = id
 
-	func _alternate(id: String, _label: String) -> void:
+	func _alternate(id: String, label: String) -> void:
 		alternate = id
+		alternate_label = label
 
 	func _action(id: String, _label: String, available := true) -> void:
 		action = id
@@ -859,6 +861,26 @@ func _check_story_notes() -> void:
 	assert("Back to objective" in entries[0] and "Second" in entries[1] and "First" in entries[2])
 
 
+func _check_homeland_tracking() -> void:
+	var page := Page.new()
+	page.state = {"story": {"id": "fenn"}, "guidance": "@story", "detour": {"host": "detour_fenn_0", "speaker": "Inne"}}
+	var entry := {"id": "detour_fenn", "local": true, "offer": true, "action": "use:detour_fenn_0", "objective": "Dive raft", "description": "", "reward": "", "ready": false, "done": false}
+	for label in ["Track giver", "Stop tracking", "Track objective", "Track turn-in", "Pin quest"]:
+		page.state.pinned = entry.id if label == "Stop tracking" else ""
+		entry.offer = label in ["Track giver", "Stop tracking", "Pin quest"]
+		entry.ready = label == "Track turn-in"
+		entry.turn_in = "Inne" if entry.ready else ""
+		entry.label = "Return to Inne" if entry.ready else "Dive raft"
+		entry.local = label != "Pin quest"
+		var lines := PackedStringArray()
+		Journal.describe(page, entry, lines)
+		var text := "\n".join(lines)
+		assert(page.alternate_label == label)
+		assert(page.alternate == ("pin:auto" if page.state.pinned else "pin:detour_fenn"))
+		assert(text.contains("Vale pins") == (not entry.local))
+		assert(text.contains("Talk to Inne to accept.") == (entry.local and entry.offer))
+
+
 func _check_story_tracking() -> void:
 	var page := Page.new()
 	var story := {"id": "alden", "prologue": true, "action": "use:origin_alden_0"}
@@ -932,6 +954,7 @@ func _initialize() -> void:
 	_check_exit_actions()
 	_check_bell_actions()
 	_check_rescue_actions()
+	_check_homeland_tracking()
 	_check_story_tracking()
 	_check_story_notes()
 	var errand := {"id": "detour_alden", "region": "Quay", "done": false, "ready": true, "objective": "Kit", "description": "Three deliveries", "progress": "3 / 3", "action": ""}

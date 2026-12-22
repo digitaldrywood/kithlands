@@ -510,10 +510,22 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.done:
 		return
 	var pinned: bool = e.id == book.state.get("pinned", "")
-	if book._story() or book.state.get("frontier", {}).get("active"):
-		lines.append("Vale pins resume after this mission.")
 	var command: String = "pin:auto" if pinned else "pin:" + e.id
 	var caption := "Unpin" if pinned else "Pin quest"
+	if e.get("local") and book._story():
+		var detour = book.state.get("detour")
+		var giver: String = detour.get("speaker", "") if detour and detour.get("host") == e.id + "_0" else ""
+		if e.get("offer") and giver:
+			lines.append("[color=#f3ce87]Talk to %s to accept.[/color]" % giver)
+			caption = "Track giver"
+		elif e.get("ready") and e.get("turn_in"):
+			caption = "Track turn-in"
+		else:
+			caption = "Track objective"
+		if pinned:
+			caption = "Stop tracking"
+	elif book._story() or book.state.get("frontier", {}).get("active"):
+		lines.append("Vale pins resume after this mission.")
 	if e.get("expedition") and e.get("cancel"):
 		book._chapter(command, caption)
 	else:

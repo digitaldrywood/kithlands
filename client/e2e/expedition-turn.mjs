@@ -1571,8 +1571,26 @@ for (const [hero, skill] of subjects) {
           await shot("speaker-return");
         }
         const pin = "detour_" + hero;
-        const pinned = await command("pin:" + pin);
+        const trackGiver = process.argv.includes("--track-giver");
+        if (trackGiver) {
+          const before = await position();
+          await page.keyboard.press("j");
+          await page.waitForTimeout(450);
+          if (upright) await page.touchscreen.tap(240, 300);
+          else await page.mouse.click(350, 310);
+          await shot("local-offer");
+          if (upright) await page.touchscreen.tap(510, 1030);
+          else await page.mouse.click(945, 580);
+          await shot("local-tracked");
+          assert.deepEqual(await position(), before);
+          await page.keyboard.press("Escape");
+        }
+        const pinned = await command(trackGiver ? "" : "pin:" + pin);
         assert.equal(pinned.guidance, pin);
+        if (trackGiver) {
+          assert.equal(pinned.detour.status, "offer");
+          assert(!pinned.path?.length && !pinned.council);
+        }
         assert(!pinned.quest_hosts[firstSite.id]);
         const site = first.world.sites.find(
           (s) => "use:" + s.id === active.instructor,
