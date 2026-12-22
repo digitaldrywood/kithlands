@@ -23,9 +23,10 @@ def build():
     parser.add_argument("--exposures", action="store_true", help="Include FIELD_EXPOSURES light and weather views")
     paths = vars(parser.parse_args())
     metal = bool(paths["mac_before"] or paths["mac_after"])
-    split = bool(paths["web_before"])
-    if metal and not (paths["mac_before"] and paths["mac_after"] and split):
-        parser.error("Metal comparison requires --mac-before, --mac-after, --web-before and --web-after")
+    paired = bool(paths["mac_after"] and not paths["mac_before"] and not paths["web_before"])
+    split = paired or bool(paths["web_before"])
+    if metal and not paired and not (paths["mac_before"] and paths["mac_after"] and split):
+        parser.error("Supply both after captures for a renderer comparison or all four for before and after")
     coast = paths.pop("coast")
     views = {"fenn": [], "rook": []}
     if paths.pop("geology") or coast:
@@ -69,9 +70,15 @@ def build():
     page = Path(__file__).with_suffix(".html").read_text()
     page = "".join(
         line for line in page.splitlines(keepends=True)
-        if (metal or "data-metal" not in line) and (split or "data-split" not in line)
+        if ((metal and not paired) or "data-metal" not in line) and (split or "data-split" not in line)
     )
-    if not metal:
+    if paired:
+        page = page.replace("Terrain studies", "Metal and WebGL")
+        page = page.replace('id="before"', 'id="before" data-source="mac_after"')
+        page = page.replace("Before ↗", "Left · Mac Metal ↗").replace("After ↗", "Right · Browser WebGL ↗")
+        page = page.replace("Original terrain", "Mac Metal capture").replace("Revised terrain", "Browser WebGL capture")
+        page = page.replace("Percentage of original view", "Percentage of Mac Metal view")
+    elif not metal:
         title = "Browser comparison" if split else "Browser review only"
         page = page.replace("Terrain studies", title + " · Chrome WebGL")
     if not split:

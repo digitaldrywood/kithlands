@@ -96,7 +96,8 @@ async function showImages(){
  const suffix=moving?angle.value+frame.value.padStart(2,'0'):angle.value || (el('hud').checked?'':'-clean')
  const images=series.map(([phase,id])=>{
   const image=new Image()
-  image.src=(platform?.value || 'web')+'_'+phase+'-'+el('land').value+suffix+'.png'
+  const source=el(phase).dataset.source || (platform?.value || 'web')+'_'+phase
+  image.src=source+'-'+el('land').value+suffix+'.png'
   return {phase,id,image}
  })
  try{
