@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Keep the boss visible while inspecting
+
+41468d6c uses the bottom of the target and warning rows to place skill and party details on portrait touch screens. [Compare the previous Kest inspection, the new inspection and the held skill](proofs/expedition-target-EmiKFwaa/inspect.webp) at 390 × 844. The earlier inspection concealed the boss. The new one leaves health, attack range and the targeted hero visible. Lockdown stayed below the fight, and releasing it sent no action. The headless test also forced the tooltip into its upper position and checked clearance for quest credit and ally messages.
+
+Ran godot --headless --path godot --script with scripts/field_action_tip_test.gd, scripts/field_target_test.gd and scripts/field_loot_select_test.gd. Ran node client/e2e/expedition-party-battle.mjs 23022 --hybrids --phone --retina --inspect-skill and compared against 23021. Prettier, 14 Vitest cases, npm run build and all 30 archive comparisons passed. The full make test run that includes the reward recipient fix passed.
+
+Built the Apple silicon app with FIELD_TEMP_APP=1 FIELD_PORT=23023 bash scripts/expedition.command app. The 153 MiB package passed codesign --verify --deep --strict. All 206 shared JSON files matched. Launched the executable with --headless, --origin and --class for Alden cleave, Rook flame, Mira spring, Brin ward, Kest chain, Fenn barrier, Vara frost, Oren bloom and Sol leech. Each created the intended hero, reached home and reloaded the level-one kit and first quest. These checks do not exercise Metal rendering.
+
 ## December 22 · Shorter sidesteps in the saddle
 
 e614438e shortens the sideways walk and lifts the feet earlier in a fast sidestep. At 6.67 m/s, peak sideways displacement from a hoof’s resting position during steady travel fell from 0.586 m to 0.473 m. The largest downward correction of the hip joint fell from 0.219 m to 0.087 m. All 81 stride cases at 1.4674, 1.70 and 6.67 m/s passed. Steady walking kept at least two feet down. A second check drove all nine riders from 10 Hz movement samples at 30, 60 and 120 Hz. Rein, stirrup and seat errors remained under 2 mm.
@@ -16,7 +24,7 @@ The same world-space test failed 54 of 54 cases on the earlier script. The large
 
 d0ce11bc records the active leader when a gear reward has no named companion. The Night Watch test reproduced an empty wearer after earning gloves with Alden, switching to Brin and reloading. Both the permanent receipt and recent entry now retain Alden. Existing receipts with an unknown wearer stay unchanged. The preview uses the new server with the same web files as 66bdbb79.
 
-Ran go test . -run '^Test(WatchRewardAfterHandoff|WildHostConversationStaysPut|WildStories)$' -count=1 in server/cmd/mill_preview and make balance-sim. The full make test run is pending.
+Ran go test . -run '^Test(WatchRewardAfterHandoff|WildHostConversationStaysPut|WildStories)$' -count=1 in server/cmd/mill_preview and make balance-sim. The full make test run passed, including the 1,419-second mill_preview suite.
 
 ## December 22 · Healing from the party list
 
