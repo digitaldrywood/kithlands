@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Restarting a broken sequence
+
+On codex/old-mill-3d at f08cb9f5, a wrong buoy or mine control clears the sequence. The journal and quest giver name the first step and label the missed step separately. Asking for a hint keeps the feedback and places the next action in the hint line.
+
+I inspected [Inne’s restart](proofs/expedition-restart-HaCUSn/fenn-restart.webp), [hint](proofs/expedition-restart-HaCUSn/fenn-advice.webp) and [journal](proofs/expedition-restart-HaCUSn/fenn-journal.webp) on desktop and [Nell’s restart](proofs/expedition-restart-HaCUSn/brin-restart.webp), [hint](proofs/expedition-restart-HaCUSn/brin-advice.webp) and [journal](proofs/expedition-restart-HaCUSn/brin-journal.webp) in portrait. Ran `node client/e2e/expedition-council.mjs 22868 fenn --retry-sequence --keyboard` and `node client/e2e/expedition-council.mjs 22868 brin --retry-sequence --portrait`.
+
+In server/cmd/mill_preview, `go test . -run '^TestDetour(RetryClues|Mistakes|RequestedHint|SequenceRecord|Founders)$' -count=1` passed. All 14 wrong choices were checked through reload, asking for help and starting again. Ran `make balance-sim` and `cd client && npx prettier --check e2e/expedition-council.mjs`. A fresh `make test` is queued behind the earlier regression run. Mac build 22869 passed local signature verification, 206 JSON comparisons and headless quest and reload tests for Fenn/song and Rook/oath.
+
 ## December 21 · Turning past the window edge
 
 On codex/old-mill-3d at 19a06583, dragging the camera captures the mouse after the movement threshold. Left drag looks around while moving, right drag steers. Releasing the button, leaving the field or losing focus ends the drag. A browser that refuses pointer lock can still send captured pointer events outside the canvas until the physical screen edge. Native trackpad magnification over the minimap and its settings stays out of the world camera.
