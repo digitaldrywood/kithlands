@@ -46,6 +46,7 @@ const pasture = process.argv
   .find((arg) => arg.startsWith("--pasture="))
   ?.slice(10);
 const turnIns = process.argv.includes("--turn-ins");
+const firstSteps = process.argv.includes("--first-steps");
 const touchRecovery = process.argv.includes("--touch-recovery");
 const belfryRecap = process.argv.includes("--belfry-recap");
 const recoverySave =
@@ -332,13 +333,18 @@ for (const [hero, skill] of subjects) {
       });
       assert.equal((await prefs.json()).motion, motion);
     }
-    await command("guide:seen");
+    if (!firstSteps) await command("guide:seen");
     context = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
-      hasTouch: analog || upright || touchRecovery || tabletFight,
+      hasTouch:
+        analog ||
+        upright ||
+        touchRecovery ||
+        tabletFight ||
+        (firstSteps && process.argv.includes("--touch")),
       viewport: tabletFight
         ? { width: 1024, height: 640 }
-        : upright
+        : upright || firstSteps
           ? { width: 720, height: 1152 }
           : process.argv.includes("--narrow-trial")
             ? { width: 940, height: 540 }
@@ -446,6 +452,35 @@ for (const [hero, skill] of subjects) {
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     const arrival = await position();
+    if (firstSteps) {
+      assert(first.first_steps && first.story.offer);
+      await page.screenshot({ path: join(dir, "arrival.png") });
+      for (const [width, height] of [
+        [1087, 843],
+        [940, 540],
+        [720, 1152],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: join(dir, "start-" + width + ".png") });
+      }
+      if (process.argv.includes("--opening-orbit")) {
+        await page.keyboard.down("a");
+        await page.waitForTimeout(320);
+        await page.keyboard.up("a");
+        await page.waitForTimeout(1000);
+        await page.screenshot({ path: join(dir, "turned.png") });
+        await page.keyboard.press("Home");
+        await page.waitForTimeout(1000);
+        await page.screenshot({ path: join(dir, "reset.png") });
+      }
+      assert.deepEqual(await position(), arrival);
+      const still = await command("");
+      assert(still.story.offer && !still.path?.length && !still.council);
+      assert.equal(still.story.action, first.story.action);
+      assert.deepEqual(errors, []);
+      continue;
+    }
     if (liveFrames) {
       await page.waitForTimeout(1600);
       await page.screenshot({ path: join(dir, "start.png") });

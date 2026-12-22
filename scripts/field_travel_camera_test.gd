@@ -239,6 +239,14 @@ func _study_orbit(game) -> void:
 	for i in 60:
 		game._follow_party(1. / 60.)
 	_check(game.study_pull > .98, "Reset did not restore automatic framing")
+	game._reset_view()
+	game.opening_site = true
+	game.study_site = {"id": "speaker", "prop": "npc", "work_spot": hero.position + Vector3.RIGHT * 5.}
+	game._orbit_view(.5, 0.)
+	_check(game.manual_study_site == "speaker", "Opening speaker retained camera control after orbit")
+	game._reset_view()
+	_check(game.manual_study_site.is_empty(), "Reset did not release the manual camera override")
+	game.opening_site = false
 	game.study_site = {}
 
 

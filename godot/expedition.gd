@@ -84,6 +84,7 @@ var steady_span := 0.
 var work_pull := 0.0
 var work_angle := 0.
 var study_site: Dictionary = {}
+var opening_site := false
 var manual_study_site := ""
 var study_pull := 0.
 var study_bias := Vector3.ZERO
@@ -611,7 +612,7 @@ func _notification(what: int) -> void:
 
 
 func _orbit_view(yaw: float, pitch: float) -> void:
-	if study_site and lens < .63:
+	if study_site and (lens < .63 or opening_site):
 		manual_study_site = study_site.id
 	_turn_view(yaw, pitch)
 
@@ -1554,6 +1555,21 @@ func receive(data: Dictionary) -> void:
 			gather, job,
 			helping or (casting and data.cast != "" and gather == "")
 		)
+	var tracked := preload("res://field_journal.gd").tracked(data)
+	var destination: String = tracked.get("action", "")
+	study_site = {}
+	opening_site = false
+	if (
+		data.get("first_steps") and tracked.get("offer") and destination.begins_with("use:")
+		and not data.combat and not data.get("hide_objective")
+	):
+		var opening_id := destination.substr(4)
+		if (
+			opening_id in markers and opening_id in data.available and sites[opening_id].kind == "story"
+			and markers[opening_id].position.distance_to(hero) < 7.4
+		):
+			study_site = sites[opening_id]
+			opening_site = true
 	# A response can arrive after _process. Place the camera before drawing
 	# even the first frame or projecting labels for a distant saved party.
 	if arriving:
@@ -1561,8 +1577,6 @@ func receive(data: Dictionary) -> void:
 		if data.combat and data.get("focus", {}).get("elite", false):
 			_open_duel(actors.get(data.target))
 		_follow_party(0.)
-	var tracked := preload("res://field_journal.gd").tracked(data)
-	var destination: String = tracked.get("action", "")
 	var areas: Array[Rect2] = []
 	var head := Rect2()
 	if not data.combat:
@@ -1575,7 +1589,6 @@ func receive(data: Dictionary) -> void:
 		head = Sign.raised_head(camera, actors[data.party[int(data.leader)].id])
 		if head.has_area():
 			areas.append(head)
-	study_site = {}
 	hud.objective_pointer = Rect2()
 	sign_index.follow(hero, self)
 	for id in markers:
@@ -2061,7 +2074,7 @@ func _process(dt: float) -> void:
 			if is_finite(travel_bearing):
 				travel_bearing -= horizontal * dt * 2.4
 			else:
-				_turn_view(-horizontal * dt * 2.4, 0.)
+				_orbit_view(-horizontal * dt * 2.4, 0.)
 		link.axis += Vector2(
 			strafe,
 			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
@@ -2420,7 +2433,13 @@ func _follow_party(dt: float) -> void:
 				if not actor.bones.job.preserve_framing:
 					working = actor.bones.job.weight * near
 				traveling = actor.motion * near
-				if near > 0. and (working > 0. or (study_site and manual_study_site.is_empty())):
+				var framing := near
+				if opening_site and working <= 0.:
+					if study_site.prop == "npc":
+						framing = 0.
+					if atlas.options.objective and not hud.collapsed and is_equal_approx(lens, 1.) and not council.visible:
+						framing = 1. - smoothstep(.76, 1.05, get_viewport().get_visible_rect().size.aspect())
+				if framing > 0. and (working > 0. or (study_site and manual_study_site.is_empty())):
 					var job = actor.bones.job
 					if working > 0. and job.at_ground():
 						var hands := actor.position.lerp(job.focus, .44) + Vector3.UP * .69
@@ -2432,7 +2451,7 @@ func _follow_party(dt: float) -> void:
 					subject = at - actor.position
 					subject.y = 0.
 					var weight: float = job.weight if working > 0. else 1.
-					attention = near * weight * (1. - smoothstep(4.9, 7., subject.length()))
+					attention = framing * weight * (1. - smoothstep(4.9, 7., subject.length()))
 		center = (
 			center.lerp(actor.position, framing_ease if combat_leader else 1 - exp(-dt * (7. + 13. * near)))
 			if center.distance_to(actor.position) < 10
@@ -2502,7 +2521,7 @@ func _follow_party(dt: float) -> void:
 		study_pull = 0.
 		study_bias = Vector3.ZERO
 	else:
-		var ease := 1. - exp(-dt * 6.)
+		var ease := 1. if dt == 0. else 1. - exp(-dt * 6.)
 		study_pull = lerpf(study_pull, attention, ease)
 		study_bias = study_bias.lerp(subject.limit_length(5.) * (.5 * attention), ease)
 	var depth := absf(study_bias.dot(toward_eye))
