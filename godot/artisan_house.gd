@@ -85,6 +85,7 @@ func open_shop(
 			dyed.set_shader_parameter("dye", Color(colors[1]).darkened(.1))
 			piece.material_override = dyed
 	kit.free()
+	_tile_roof(id, materials.ExteriorRock)
 	flame = OmniLight3D.new()
 	add_child(flame)
 	flame.position = work.transform * Vector3(0, 2.28, 1.2)
@@ -97,6 +98,68 @@ func open_shop(
 	lamp.light_energy = 4.8
 	lamp.omni_range = 6.3
 	return center
+
+
+class Tilework extends "res://wild_carving.gd":
+	func cover(reef: bool) -> ArrayMesh:
+		var rise := 1.24 if reef else 2.26
+		var arch := 2.3 if reef else .77
+		var palette := (
+			["357a79", "35696c", "428987", "347679", "497f73"]
+			if reef else ["743f31", "854635", "964937", "613837", "713832"]
+		)
+		for side: float in [-1., 1.]:
+			var ridge := Y * (3.16 + rise)
+			for row in 8:
+				var t := (row + 1.) / 8.
+				var eave := Vector3(side * t * 4.67, 3.16 + rise * (1. - pow(t, arch)), 0.)
+				var slope := ridge.direction_to(eave)
+				var normal := Z.cross(slope) * side
+				var stagger := .3 if reef and row % 2 else 0.
+				for slot in range(14 + int(stagger > 0.)):
+					var start := slot * .6 - 4.2 - stagger
+					var left := maxf(-4.2, start) + .006
+					var right := minf(4.2, start + .6) - .006
+					var color: String = palette[rng.randi_range(0, palette.size() - 1)]
+					var crown := ridge + normal * .034
+					var lip := eave + normal * rng.randf_range(.101, .121)
+					var prior := Vector3.ZERO
+					var prior_end := Vector3.ZERO
+					for i in 5:
+						var u := i * .25
+						var z := Z * (lerpf(left, right, u) * side)
+						var curve := sin(PI * u)
+						var relief := .037 * curve if reef else .061 * (1. + sin(TAU * u))
+						var top := crown + z + normal * relief * .56
+						var tip := lip + z + normal * relief + slope * (.025 + .13 * curve if reef else .07)
+						if i:
+							quad(prior, prior_end, tip, top, color)
+							var tint := _paint[-1]
+							var shade := tint.darkened(.53 if reef else .69)
+							_paint[-4] = shade
+							_paint[-1] = shade
+							if not reef and i <= 2:
+								_paint[-3] = tint.lightened(.054)
+							var edge := normal * .029
+							var trim := "93bbaa" if reef else "b86537"
+							quad(prior_end, prior_end - edge, tip - edge, tip, trim)
+							quad(prior_end - edge, prior_end - edge * 3., tip - edge * 3., tip - edge, "193638" if reef else "321f25")
+						prior = top
+						prior_end = tip
+				ridge = eave
+		return finish()
+
+
+func _tile_roof(id: String, surface: Material) -> void:
+	if id not in ["fenn", "rook"]:
+		return
+	var tiles := MeshInstance3D.new()
+	tiles.name = "Tilework"
+	tiles.mesh = Tilework.new(id + "-tiles").cover(id == "fenn")
+	tiles.material_override = surface
+	tiles.transform = roof.transform.affine_inverse()
+	tiles.visibility_range_end = 32.
+	roof.add_child(tiles)
 
 
 func follow(point: Vector3) -> void:

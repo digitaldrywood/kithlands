@@ -1649,6 +1649,28 @@ for (const [hero, skill] of subjects) {
       if (process.argv.includes("--arrival-pair")) {
         await page.keyboard.press("h");
         await shot("start-clean");
+        if (process.argv.includes("--workshop-orbit")) {
+          assert(["fenn", "rook"].includes(hero));
+          const origin = await position();
+          const orbit = async (x, y) => {
+            await page.mouse.move(600, 380);
+            await page.mouse.down({ button: "middle" });
+            await page.mouse.move(600 + x, 380 + y, { steps: 9 });
+            await page.mouse.up({ button: "middle" });
+            await page.mouse.move(10, 25);
+          };
+          await orbit(hero === "fenn" ? 464 : -322, 2);
+          await page.mouse.wheel(0, -655);
+          await shot("facade");
+          await orbit(85, 40);
+          await shot("tiles");
+          await orbit(360, -48);
+          await shot("near");
+          assert.deepEqual(await position(), origin);
+          assert.deepEqual(errors, []);
+          console.log("PASS workshop orbit", hero);
+          continue;
+        }
         if (process.argv.includes("--school-orbit")) {
           const period = (2000 * Math.PI) / 0.39;
           const start = performance.now();

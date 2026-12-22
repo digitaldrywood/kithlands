@@ -695,12 +695,24 @@ func _run() -> void:
 		for house in [region._hall, region._workshop, region._heritage]:
 			var roof: MeshInstance3D = house._roof if house == region._heritage else house.roof
 			var walls: Dictionary = house._walls if house == region._heritage else house.walls
+			var tiles := roof.get_node_or_null("Tilework") as MeshInstance3D
+			var tiled: bool = house == region._workshop and id in ["fenn", "rook"]
+			_check(is_instance_valid(tiles) == tiled, id + " workshop tile placement")
+			if tiles:
+				_check(tiles.material_override == materials.ExteriorRock, id + " tile exposure")
+				_check(tiles.mesh.get_surface_count() == 1, id + " split roof batch")
+				var box := tiles.get_aabb()
+				_check(box.size.x > 9.3 and box.size.z > 8.3 and box.position.y > 3., id + " tile extent")
+				_check(tiles.mesh.surface_get_array_index_len(0) <= 6000 * 3, id + " tile budget")
+				_check((roof.transform * tiles.transform).is_equal_approx(Transform3D.IDENTITY), id + " tile alignment")
 			var normals: Dictionary = house.CUT
 			for side in normals:
 				var player: Vector3 = house.to_global(normals[side] * 10.)
 				camera.global_position = house.to_global(Vector3.UP * 2.)
 				house.follow(player)
 				_check(not house.inside and not roof.visible, id + " camera entered " + side)
+				if tiles:
+					_check(not tiles.is_visible_in_tree(), id + " detached roof tiles")
 				for other in walls:
 					_check(walls[other].visible == (other != side), id + " cutaway " + side)
 				camera.global_position = house.to_global(Vector3.UP * 9.)
