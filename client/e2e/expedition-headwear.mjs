@@ -359,6 +359,12 @@ try {
     await press(plus, 515);
     await press(160, 110);
     await press(touch ? 594 : 640, 598);
+    if (practice) {
+      await page.keyboard.type("RiverwatcherFox");
+      await press(touch ? 620 : 1040, touch ? 903 : 641);
+      await shot("name-too-long");
+      assert.deepEqual(creations, [], "Truncated a name and created the hero");
+    }
     // Click the next class immediately to exercise buffered Web keystrokes.
     await page.keyboard.type("Rowan");
     await page.keyboard.press("Enter");

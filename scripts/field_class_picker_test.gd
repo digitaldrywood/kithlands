@@ -443,6 +443,17 @@ func _check_paired_lessons(gallery: Founding) -> void:
 	gallery.alternate = 1
 	var hero: Dictionary = gallery.roster[gallery.index]
 	gallery._arrived(hero.id, true)
+	gallery._returned_at = -1000
+	gallery.nickname.insert_text_at_caret("RiverwatcherFox")
+	gallery.begin.pressed.emit()
+	assert(gallery.nickname.text == "RiverwatcherFox" and not gallery._valid)
+	assert(gallery.nickname.has_focus() and gallery.nickname.get_selected_text() == "RiverwatcherFox")
+	assert(commands.is_empty() and not gallery.begin.disabled)
+	for name in ["RiverwatcherOx", "Ash-Fall", ""]:
+		gallery.nickname.text = name
+		gallery._check_name(name)
+		assert(gallery._valid and gallery._name_hint.is_empty())
+	gallery.nickname.release_focus()
 	gallery.armor_button.pressed.emit()
 	assert(gallery.actor.attire.relics.inspect_hands)
 	gallery._practice()

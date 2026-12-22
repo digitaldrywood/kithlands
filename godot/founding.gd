@@ -1158,7 +1158,11 @@ func _enter() -> void:
 	if Time.get_ticks_msec() - _returned_at < 400:
 		return
 	_check_name(nickname.text)
-	if exploring or index < 0 or not actor or begin.disabled or not _valid:
+	if exploring or index < 0 or not actor or begin.disabled:
+		return
+	if not _valid:
+		nickname.grab_focus()
+		nickname.select_all()
 		return
 	var h: Dictionary = roster[index]
 	_set_entering(true)
@@ -1172,7 +1176,6 @@ func _build_name() -> void:
 	_format.compile("^[A-Za-z]+(-[A-Za-z]+)*$")
 	panel.add_child(nickname)
 	nickname.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nickname.max_length = 14
 	nickname.add_theme_font_size_override("font_size", 26)
 	nickname.add_theme_font_override("font", bold)
 	nickname.add_theme_color_override("font_color", MILK)
@@ -1187,8 +1190,11 @@ func _build_name() -> void:
 
 func _check_name(value: String) -> void:
 	var word := value.strip_edges()
-	_valid = word.is_empty() or (word.length() >= 2 and _format.search(word) != null)
+	_valid = word.is_empty() or (word.length() >= 2 and word.length() <= 14 and _format.search(word) != null)
 	_name_hint = "" if _valid else "Use 2–14 letters, with hyphens inside."
+	if word.length() > 14:
+		_name_hint = "Name too long. Use up to 14 characters."
+	nickname.accessibility_description = _name_hint if not _valid else nickname.tooltip_text
 	panel.queue_redraw()
 
 
