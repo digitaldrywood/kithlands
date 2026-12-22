@@ -55,6 +55,10 @@ func _run() -> void:
 	for h in roster:
 		h.starter_armor = h.get("starter_armor", h.armor_type)
 	var classes := CAREERS.classes(roster)
+	if "--rest" in OS.get_cmdline_user_args():
+		_check_rest(roster, classes)
+		quit(int(failed))
+		return
 	var jumps := {}
 	if "--terrain" in OS.get_cmdline_user_args():
 		var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
@@ -106,6 +110,46 @@ func _run() -> void:
 	_check(pin_gap < .024 and link_clearance > .004, "neck chain off coat")
 	_check(hair_clearance > .013 and hair_clearance < INF, "plait pierced collar")
 	quit(int(failed))
+
+
+func _check_rest(roster: Array, classes: Dictionary) -> void:
+	var bearings := {}
+	var count := 0
+	for hero in roster:
+		for path in hero.paths:
+			var a := ACTOR.new()
+			root.add_child(a)
+			a.spawn({"hero_id": hero.id, "id": "0", "x": 0., "z": 0., "hp": 100, "status": ""}, false)
+			a.set_process(false)
+			var card: Dictionary = classes[path]
+			a.attire.refresh([], card.role, card.title, card)
+			var bones = a.bones
+			bones.career = card.title
+			var label := "%s %s" % [hero.id, card.title]
+			for hz: int in [30, 60, 120]:
+				var dt := 1. / hz
+				for tick in hz:
+					bones.animate(dt, 0., 0., false, false, true)
+				bones._time = -dt
+				bones._transfer = 0.
+				if bones._swimmer:
+					bones._swimmer.cycle = TAU - dt * 2.9
+				bones.animate(dt, 0., 0., false, false, true)
+				var torso: Vector3 = bones.get_bone_pose_rotation(bones._ids.Traveler).get_euler()
+				var bearing: Vector3 = torso - bones._style.stance
+				_check(bearing.length() < .09, label + " excessive lean")
+				if not bearings.has(hero.id):
+					for other in bearings:
+						_check(bearing.distance_to(bearings[other]) > .018, label + " same posture as " + other)
+					bearings[hero.id] = bearing
+					print(hero.id, " rest offset ", bearing)
+				_check(bearing.distance_to(bearings[hero.id]) < .001, label + " inconsistent rest posture")
+				for tick in ceili(.25 * hz):
+					bones.animate(dt, 1., 0., false, false, true)
+				_check(is_zero_approx(bones._at_ease), label + " kept idle stance in motion")
+			a.free()
+			count += 1
+	_check(count == 38 and bearings.size() == 9, "incomplete starting poses")
 
 
 func _check_rig(a: ACTOR, label: String, swimmer: bool) -> void:

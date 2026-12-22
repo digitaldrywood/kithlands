@@ -195,7 +195,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	else:
 		bones = preload("res://field_skeleton.gd").new()
 		rig.add_child(bones)
-		bones.setup(rig)
+		bones.setup(rig, kind)
 		attire = preload("res://field_attire.gd").new()
 		rig.add_child(attire)
 		attire.setup(rig)

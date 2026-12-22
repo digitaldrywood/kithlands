@@ -9,6 +9,17 @@ const SETTLE_TIME := .68
 const BRAKE_STEPS := .324
 const MOTION_SPEED_SQUARED := .001
 const SIDES := ["L", "R"]
+const REST_POSE := {
+	"hero": Vector3.ZERO,
+	"rook": Vector3(-.048, .042, 0.),
+	"brin": Vector3(.045, -.031, -.013),
+	"mira": Vector3(-.032, -.059, .018),
+	"kest": Vector3(.036, .052, -.039),
+	"fenn": Vector3(-.023, .058, .013),
+	"vara": Vector3(-.016, .018, -.012),
+	"oren": Vector3(.021, -.042, .022),
+	"sol": Vector3(.07, .028, .016)
+}
 const JUMP := preload("res://field_jump.gd")
 var career := "":
 	set(value):
@@ -95,6 +106,8 @@ var _pivot_side := 1.
 var _pivot_angle := 0.
 var _deceleration := 0.
 var _heft := 0.
+var _rest_pose := Vector3.ZERO
+var _at_ease := 0.
 var _pivot_weight := 0.
 var _replant := false
 var _pivot_rate := 0.
@@ -344,10 +357,11 @@ func tempo() -> float:
 	return _style.cadence
 
 
-func setup(rig: Node3D) -> void:
+func setup(rig: Node3D, model := "hero") -> void:
 	if _rig:
 		return
 	_rig = rig
+	_rest_pose = REST_POSE.get(model, Vector3.ZERO)
 	_last = rig.global_position
 	# Broader rigs set their feet farther apart and absorb a deeper stop.
 	_heft = smoothstep(.89, 1.32, rig.scale.x)
@@ -1298,7 +1312,18 @@ func animate(
 	# shoulders cross the centerline on the way out while the grip settles.
 	var coil := _style.drive * _lift * (1. - charge)
 	var through := _style.drive * _settle_arm
+	var busy := (
+		riding or leap != null or engaged or gathering or steering or speaker.is_finite()
+		or _hurt > 0. or _evade_time > 0. or _greeting > 0. or delivering
+		or swing_clock > 0. or support.weight > 0. or motion > .05 or _pivot_step < 1.
+	)
+	_at_ease = move_toward(_at_ease, 0. if busy else 1., dt * (6. if busy else 2.))
+	var rest_weight := smoothstep(0., 1., _at_ease) * relaxed * (1. - portrait_weight)
+	var bearing := _rest_pose * rest_weight
+	if _swimmer:
+		bearing.z -= wave * .65 * rest_weight
 	var posture := _style.stance * poise + _style.effort * attack
+	posture += bearing
 	posture.y += (sweep * .36 - flourish * .21) * _style.arc
 	posture.x += flourish * (.037 if magic else .084)
 	posture.z -= _plant * _step_side * .039
@@ -1506,7 +1531,7 @@ func animate(
 				- sweep * .052
 				+ _bank * (1.28 - .63 * _move)
 			),
-			-roll * 0.5
+			-roll * 0.5 + bearing.z * .6
 		)
 	)
 	if riding:
