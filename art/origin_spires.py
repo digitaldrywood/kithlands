@@ -286,6 +286,53 @@ def dispensary_shell():
         gem(belly, 0.021, 0.027, gold, 6)
 
 
+def reef_door(dispensary):
+    arched((0, 0.111, 2.591), 0.632, 1.432, night, brass, True)
+    center = V((-0.158, 0.831, 2.658))
+    shaft(center, center + front * 0.022, 0.406, bronze, 24, 0.386)
+    center += front * 0.022
+    band(center + front * 0.004, 0.378, 0.019, gold, 24)
+    shaft(center, center + front * 0.009, 0.348, "183d43", 24)
+    center += front * 0.017
+    if dispensary:
+        heel = center - up * 0.201
+        for i in range(-4, 5):
+            angle = i * 0.193
+            direction = up * cos(angle) + right * sin(angle)
+            cross = right * cos(angle) - up * sin(angle)
+            tip = heel + direction * (0.492 - 0.007 * i * i)
+            ridge = tip + direction * 0.016 + front * 0.038
+            width = cross * (0.047 - 0.0007 * i * i)
+            face("c38364", heel, tip + width, ridge)
+            face("f4c997", heel, ridge, tip - width)
+        shaft(heel, heel + front * 0.034, 0.079, bronze, 12, 0.072)
+        shaft(heel + front * 0.034, heel + front * 0.066, 0.062, "eac495", 12, 0.048)
+        shaft(heel + front * 0.066, heel + front * 0.083, 0.048, "fae4c2", 12, 0.016)
+    else:
+        for i in range(-2, 3):
+            base = center - up * 0.264
+            tip = center + right * (i * 0.142) + up * (0.307 - i * i * 0.082)
+            belly = base.lerp(tip, 0.61) + right * (0.017 * i)
+            ridge = belly + front * 0.067
+            width = right * 0.056
+            for side, tint in [(-1, "409781"), (1, "96d4ac")]:
+                lip = belly + width * side
+                a, b = (base, tip) if side > 0 else (tip, base)
+                face(tint, a, lip, ridge)
+                face(tint, ridge, lip, b)
+            shaft(base, ridge, 0.009, gold, 4)
+            shaft(ridge, tip, 0.009, gold, 4)
+    mount = V((0.31, 0.871, 2.696))
+    shaft(mount, mount + front * 0.076, 0.056, bronze, 8, 0.039)
+    pivot = mount + front * 0.074 - up * 0.087
+    ring = [
+        pivot + right * (0.077 * cos(i * tau / 14)) + up * (0.088 * sin(i * tau / 14))
+        for i in range(14)
+    ]
+    for i, point in enumerate(ring):
+        shaft(ring[i - 1], point, 0.016, gold, 6)
+
+
 def reef(dispensary=False):
     # The clinic has a slate foundation and a central lantern chamber.
     if dispensary:
@@ -342,7 +389,7 @@ def reef(dispensary=False):
             )
         if i % 2:
             vine(d * 2.437 + up * 2.461, 1.024, colors=["6d8269", "4a7365", "436b77"])
-    arched((0, 0.111, 2.591), 0.632, 1.432, night, brass, True)
+    reef_door(dispensary)
     for side in (-1, 1):
         for i in range(9):
             a = i * pi / 8

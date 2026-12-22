@@ -90,6 +90,12 @@ to check the output. Use Blender in background mode with art/region_origins.py t
 Godot shares maps between the new materials and their parent surfaces.
 Check both renderers with the [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md).
 
+## Give a reef building a sign
+
+Open `reef_door` in `art/origin_spires.py`. The Glasshouse has five green blades with raised brass veins. The dispensary has nine ridges that spread out from a pearl. Both signs start on the same round bronze plate. Move one leaf tip or change a shell color, then rebuild with `python3 scripts/rebuild_field_art.py --only region_origins`. The script prints a temporary folder for inspection when the model changes.
+
+Keep the sign and handle inside the doorway clearance at 2.8 metres along local Z. Run `field_exterior_test.gd` with an expedition init frame after importing the model. Use the entry view to check the silhouette, then switch between the lit and unlit doorway views to check the relief. Both Fenn and the frontier use the Glasshouse model.
+
 ## Build a coal fire in Ashfall
 
 Start in `art/region_origins.py` with `coal_pan`. Each stand has six feet and a forged lip. The bed sits 0.409 metres above the ground. Each chunk of charcoal starts inside that bed so the pieces still touch when viewed from the side. `furnace_coal` builds a broken rim and a split in the top face. Change the local random seed to try another arrangement without shifting neighboring models.
