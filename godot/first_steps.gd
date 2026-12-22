@@ -36,6 +36,7 @@ var recruit_id := ""
 
 
 func _ready() -> void:
+	oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	hide()
 	size = Vector2(280, 136)
 	var plate := StyleBoxFlat.new()

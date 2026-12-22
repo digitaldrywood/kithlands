@@ -46,6 +46,8 @@ func _ready() -> void:
 	game = get_parent()
 	active = get_tree().get_meta("company_slot", 1)
 	layer = 82
+	for control in [page, trigger, settings]:
+		control.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	add_child(network)
 	network.timeout = 12
 	network.request_completed.connect(_received)
