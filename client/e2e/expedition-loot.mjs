@@ -27,6 +27,7 @@ const build = join(
 const dir = mkdtempSync(join(root, "client/tmp/loot-"));
 console.log(dir);
 const fitting = process.argv.includes("--fitting");
+const routed = process.argv.includes("--routed");
 const upgradeSlot = process.argv.includes("--upgrade-slot");
 const swap = process.argv.includes("--swap");
 const charm = process.argv.includes("--charm");
@@ -39,6 +40,7 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_LOOT_FIXTURE: save,
+    KITHLANDS_LOOT_ROUTE: routed ? "1" : "0",
     KITHLANDS_LOOT_SUPPLIES: supplies ? "1" : "0",
     KITHLANDS_LOOT_ARMOR: charm
       ? "charm"
@@ -46,7 +48,7 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
         ? "upgrade"
         : swap
           ? "swap"
-          : fitting || process.argv.includes("--armor")
+          : routed || fitting || process.argv.includes("--armor")
             ? "1"
             : "0",
     KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
@@ -66,7 +68,8 @@ const space = process.argv.includes("--bag-space");
 const touchSpace = space && process.argv.includes("--touch");
 const rebound = process.argv.includes("--rebound");
 const lootKey = rebound ? "1" : "y";
-const reviewGear = upgradeSlot || process.argv.includes("--review-gear");
+const reviewGear =
+  routed || upgradeSlot || process.argv.includes("--review-gear");
 const clickLoot =
   fitting || reviewGear || process.argv.includes("--click-loot");
 if (clickLoot) {
@@ -544,6 +547,10 @@ try {
     let featured;
     if (reviewGear) {
       assert.equal(one.last_loot_gear, wolf.items[0].id);
+      if (routed) {
+        const piece = one.inventory.find((i) => i.id === one.last_loot_gear);
+        assert.equal(piece.pack_id, "alden");
+      }
       featured = await openGear("view-pickup");
       if (upgradeSlot) {
         const worn = start.inventory.find(

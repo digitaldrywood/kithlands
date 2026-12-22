@@ -43,6 +43,20 @@ func last_piece(data: Dictionary) -> Dictionary:
 	return {}
 
 
+func receipt(data: Dictionary) -> Array:
+	var lines := last_loot.duplicate()
+	var piece := last_piece(data)
+	if piece.get("pack_id"):
+		for group in ["party", "roster"]:
+			if not data.get(group):
+				continue
+			for member in data[group]:
+				if member.get("hero_id", member.get("id", "")) == piece.pack_id:
+					lines.append("In %s’s bag" % member.name)
+					return lines
+	return lines
+
+
 # Opening a second homeland cache should point at that recipe, even if
 # a previous lesson appears earlier in the workshop catalogue.
 func _lessons(before: Dictionary, after: Dictionary) -> void:
@@ -78,8 +92,6 @@ func collect(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 		last_gear = after.get("last_loot_gear", "")
 		if last_piece(after):
 			recent.append(last_gear)
-		else:
-			last_gear = ""
 		last_loot = after.get("loot_receipt", after.get("last_loot", [])).duplicate()
 		latest_lesson = ""
 		new_lesson = false
@@ -109,8 +121,6 @@ func collect(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 	recent = ordered
 	if after.get("loot_receipt"):
 		last_gear = after.get("last_loot_gear", "")
-	if last_gear not in recent:
-		last_gear = ""
 	return gains
 
 

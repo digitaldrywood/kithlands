@@ -70,6 +70,9 @@ func TestLootFixture(t *testing.T) {
 				f.commerce("equip:" + worn.ID)
 			}
 		}
+		if os.Getenv("KITHLANDS_LOOT_ROUTE") == "1" {
+			f.commerce("bag:route:on")
+		}
 		items := []fieldItem{f.rollItem(base, 2)}
 		if os.Getenv("KITHLANDS_LOOT_SUPPLIES") == "1" {
 			items = []fieldItem{f.lootMaterial("mint", 2), f.lootMaterial("sage", 1), f.lootMaterial("fern", 1)}
@@ -516,6 +519,29 @@ func TestLootAutoFullBagsReload(t *testing.T) {
 	}
 	reload()
 	check(f)
+}
+
+func TestLootReceiptVaultReturn(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("inn").point)
+	for range f.freeSpaces(companyBag) {
+		f.rollGear("", 1)
+	}
+	piece := f.rollItem("weirguard_head", 1)
+	id := f.drop(lootPile{point: f.anchor(), Items: []fieldItem{piece}})
+	frame := f.step(fieldCommand{Action: "loot:" + id + ":all"}, f.last)
+	if frame.LastLootGear != piece.ID || f.Equipment[len(f.Equipment)-1].PackID != "alden" {
+		t.Fatal("expected full company bag to route the helm to Alden")
+	}
+	f.commerce("vault:deposit:" + piece.ID + ":alden")
+	f = reloadOrders(t, f)
+	if len(f.Vault) != 1 || f.frame(true).LastLootGear != piece.ID {
+		t.Fatal("lost the receipt while the helm was in the vault")
+	}
+	f.commerce("vault:withdraw:" + piece.ID + ":alden")
+	if len(f.Vault) != 0 || f.frame(true).LastLootGear != piece.ID || f.freeSpaces(companyBag) != 0 {
+		t.Fatal("lost the receipt or overfilled the company bag on withdrawal")
+	}
 }
 
 func TestLootReceiptIdentity(t *testing.T) {

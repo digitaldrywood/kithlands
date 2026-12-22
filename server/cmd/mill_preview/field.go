@@ -831,7 +831,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	if init {
 		frame.LastLoot = slices.Clone(f.LastLoot)
-		if len(frame.LastLoot) > 0 && f.LastLootGear != "" && slices.ContainsFunc(f.Equipment, func(item fieldItem) bool { return item.ID == f.LastLootGear }) {
+		isLast := func(item fieldItem) bool { return item.ID == f.LastLootGear }
+		if len(frame.LastLoot) > 0 && f.LastLootGear != "" && (slices.ContainsFunc(f.Equipment, isLast) || slices.ContainsFunc(f.Vault, isLast)) {
 			frame.LastLootGear = f.LastLootGear
 		}
 		frame.World = f.raw

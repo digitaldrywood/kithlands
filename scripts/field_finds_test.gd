@@ -372,6 +372,21 @@ func _run() -> void:
 	hud.reward_left = 0.
 	hud.review_loot()
 	check(hud.find_id.is_empty(), "missing gear redirected to namesake")
+	helm.pack_id = "brin"
+	saved.party[0].hero_id = "brin"
+	saved.inventory = [duplicate, helm]
+	hud.finds.collect({"inventory": [duplicate]}, {"inventory": saved.inventory})
+	hud.review_loot()
+	check(hud.find_id == helm.id and hud.receipt_lines[-1] == "In Brin’s bag", "missing withdrawn gear")
+	check(hud.finds.last_loot == ["Helm"], "bag label persisted on the raw receipt")
+	saved.inventory = [duplicate]
+	hud.finds.collect({}, saved)
+	check(hud.finds.last_piece(saved).is_empty(), "vaulted gear is not carried")
+	saved.inventory.append(helm)
+	hud.finds.collect({"inventory": [duplicate]}, {"inventory": saved.inventory})
+	check(hud.finds.last_piece(saved).id == helm.id, "lost vaulted gear on reload")
+	hud.finds.collect(saved, {"loot_receipt": ["+4 gold"], "inventory": saved.inventory})
+	check(hud.finds.last_piece(saved).is_empty(), "new receipt points at older gear")
 	hud.queue_free()
 	bag.queue_free()
 	await process_frame

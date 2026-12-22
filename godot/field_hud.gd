@@ -683,10 +683,11 @@ func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> vo
 func review_loot() -> void:
 	if finds.last_loot.is_empty():
 		return
-	if reward_left > 0. and not receipt_lines.is_empty():
+	if reward_left > 0. and not receipt_lines.is_empty() and not finds.last_gear:
 		reward_left = reward_duration
 	else:
-		_show_loot(finds.last_loot, finds.last_piece(info))
+		reward_left = 0.
+		_show_loot(finds.receipt(info), finds.last_piece(info))
 		reward_title = "Last loot"
 	_redraw()
 
@@ -778,7 +779,7 @@ func _gain(data: Dictionary) -> String:
 		var piece := finds.last_piece(data)
 		if piece:
 			feature = piece
-		entries.append_array(data.loot_receipt)
+		entries.append_array(finds.receipt(data))
 	elif live_receipt:
 		if names or completed:
 			reward_title = "Recent gains"
