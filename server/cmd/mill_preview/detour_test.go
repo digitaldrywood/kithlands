@@ -1804,6 +1804,22 @@ func TestDetourBakery(t *testing.T) {
 		if text := f.frame(false).Quests[0].Description; strings.Contains(text, "Cut") || strings.Contains(text, "Grind") || !strings.Contains(text, fmt.Sprintf("Bake bread ×%d", 3-delivered)) {
 			t.Fatal("asked for more grain after milling", text)
 		}
+		f.warp(station(3).point)
+		nearby := f.frame(false).Nearby
+		oven := slices.IndexFunc(nearby, func(o fieldOption) bool { return o.ID == station(3).ID })
+		if oven < 0 {
+			t.Fatal("missing oven")
+		}
+		preview := nearby[oven].Preview
+		if delivered == 0 {
+			for _, stop := range d.Detour.Stops[1:] {
+				if !strings.Contains(preview, stop.Name+" · "+f.material(stop.FirstBasket.Item).Name) {
+					t.Fatal("missing first basket choice", stop.Name, preview)
+				}
+			}
+		} else if preview != "" {
+			t.Fatal("offered another first basket bonus", preview)
+		}
 		work(3)
 		if !strings.Contains(f.Progress.Message, "Deliver to "+d.Detour.Stops[delivered+1].Name) || strings.Contains(f.Progress.Message, "another island") != (delivered < 2) {
 			t.Fatal("wrong delivery choice", f.Progress.Message)

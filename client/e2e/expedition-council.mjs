@@ -1355,12 +1355,52 @@ async function run() {
     if (keyboard) {
       await press("Escape");
       const bed = active.detour.destination;
-      const nearby = frame(
+      const { alden } = JSON.parse(
+        readFileSync(join(root, "shared/field_detours.json"), "utf8"),
+      );
+      const offset = active.party[active.leader].x + 1.1;
+      const walk = async ({ x, z }, arrival = 1.1) => {
+        const held = new Set();
+        try {
+          for (let step = 0; step < 200; step++) {
+            const state = await frame((f) => f.party?.length);
+            const at = state.party[state.leader];
+            const dx = x + offset - at.x;
+            const dz = z - at.z;
+            const gap = Math.hypot(dx, dz);
+            if (gap < arrival) return;
+            const a = Math.round((Math.atan2(dz, dx) - 0.361) / (Math.PI / 4));
+            const keys = ["e", "es", "s", "qs", "q", "qw", "w", "ew"][
+              (a + 8) % 8
+            ];
+            for (const key of held) {
+              if (!keys.includes(key)) {
+                await page.keyboard.up(key);
+                held.delete(key);
+              }
+            }
+            for (const key of keys) {
+              if (!held.has(key)) {
+                await page.keyboard.down(key);
+                held.add(key);
+              }
+            }
+          }
+          await shot("blocked");
+          assert.fail("Could not reach " + JSON.stringify({ x, z }));
+        } finally {
+          for (const key of held) await page.keyboard.up(key);
+        }
+      };
+      const wheat = alden.bakery.sites.find(
+        (_, i) => bed === "detour_alden_work_" + i,
+      );
+      assert.ok(wheat);
+      await walk(wheat);
+      await frame(
         (f) => !f.path?.length && f.nearby?.some((s) => s.id === bed),
       );
-      await page.mouse.click(455, 590);
       await shot("approach-bed");
-      await nearby;
       if (process.argv.includes("--interrupt")) {
         const started = frame((f) => f.gathering === bed);
         await press("f");
@@ -1396,47 +1436,20 @@ async function run() {
         }
       }
       if (process.argv.includes("--bread")) {
-        const { alden } = JSON.parse(
-          readFileSync(join(root, "shared/field_detours.json"), "utf8"),
-        );
-        const offset = active.party[active.leader].x + 1.1;
-        const walk = async ({ x, z }, arrival = 1.1) => {
-          const held = new Set();
-          try {
-            for (let step = 0; step < 200; step++) {
-              const state = await frame((f) => f.party?.length);
-              const at = state.party[state.leader];
-              const dx = x + offset - at.x;
-              const dz = z - at.z;
-              const gap = Math.hypot(dx, dz);
-              if (gap < arrival) return;
-              const a = Math.round(
-                (Math.atan2(dz, dx) - 0.361) / (Math.PI / 4),
-              );
-              const keys = ["e", "es", "s", "qs", "q", "qw", "w", "ew"][
-                (a + 8) % 8
-              ];
-              for (const key of held) {
-                if (!keys.includes(key)) {
-                  await page.keyboard.up(key);
-                  held.delete(key);
-                }
-              }
-              for (const key of keys) {
-                if (!held.has(key)) {
-                  await page.keyboard.down(key);
-                  held.add(key);
-                }
-              }
-            }
-            await shot("blocked");
-            assert.fail("Could not reach " + JSON.stringify({ x, z }));
-          } finally {
-            for (const key of held) await page.keyboard.up(key);
-          }
-        };
         const job = async (site, name) => {
           await walk(site);
+          if (name === "baking") {
+            const atOven = await frame((f) =>
+              f.nearby?.some((o) => o.id === f.detour?.destination),
+            );
+            const oven = atOven.nearby.find(
+              (o) => o.id === atOven.detour.destination,
+            );
+            assert.match(oven.preview, /First basket bonus/);
+            for (const stop of alden.stops.slice(1)) {
+              assert.ok(oven.preview.includes(stop.name));
+            }
+          }
           await shot(name + "-arrival");
           const started = frame((f) => f.gathering === f.detour.destination);
           await press("f");

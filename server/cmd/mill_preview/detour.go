@@ -603,7 +603,7 @@ func (f *fieldSession) detourBonus(d storyDef, t trailState) (string, string) {
 		if t.count > 0 || t.done {
 			return "", ""
 		}
-		options := []string{"First basket decides your extra reward"}
+		options := []string{"First basket bonus"}
 		for _, stop := range d.Detour.Stops[1:] {
 			options = append(options, stop.Name+" · "+f.material(stop.FirstBasket.Item).Name)
 		}
@@ -882,6 +882,14 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if p.Bakery != nil && !t.done {
 		if stop := f.firstBasket(d); stop != nil {
 			row.Description += "\n" + stop.FirstBasket.Line
+		} else if !t.load && t.count == 0 && t.status() == "active" {
+			oven := workID(d.ID, 3)
+			for i, nearby := range frame.Nearby {
+				if nearby.ID == oven {
+					_, frame.Nearby[i].Preview = f.detourBonus(d, t)
+					break
+				}
+			}
 		} else if gift := aim.FirstBasket; gift != nil && t.load && t.count == 0 {
 			row.Description = fmt.Sprintf("First delivery to %s earns %s.\n%s\n%s", aim.Name, f.material(gift.Item).Name, gift.Tip, row.Description)
 			for i, nearby := range frame.Nearby {
