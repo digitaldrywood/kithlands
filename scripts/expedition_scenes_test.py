@@ -7,7 +7,28 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import expedition_heroes as heroes
 import expedition_scenes as scenes
+
+
+class StartupPackTest(unittest.TestCase):
+    def test_startup_graph(self):
+        root = Path(__file__).resolve().parents[1]
+        packs = heroes.pack_sources(root / "shared/field_origins.json")
+        heroes.check_startup_preloads(root / "godot", packs)
+
+    def test_nested_deferred_texture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            game = Path(directory)
+            packs = {"region": ["surfaces/swell.png"]}
+            (game / "expedition.gd").write_text('const Actor = preload("res://actor.gd")')
+            (game / "actor.gd").write_text('extends "res://hide.gd"')
+            hide = game / "hide.gd"
+            hide.write_text('var wave = load("res://surfaces/swell.png")')
+            heroes.check_startup_preloads(game, packs)
+            hide.write_text('const WAVE = preload("res://surfaces/swell.png")')
+            with self.assertRaisesRegex(ValueError, "actor.gd -> hide.gd -> surfaces/swell.png"):
+                heroes.check_startup_preloads(game, packs)
 
 
 class NodeIdTest(unittest.TestCase):

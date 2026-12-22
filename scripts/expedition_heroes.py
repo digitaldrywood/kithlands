@@ -68,11 +68,32 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     return packs
 
 
+def check_startup_preloads(game: Path, packs: dict[str, list[str]]) -> None:
+    deferred = {path for paths in packs.values() for path in paths}
+    references = re.compile(r'''\b(?:preload\s*\(\s*|extends\s+)['"]res://([^'"]+)['"]''')
+    pending = [("expedition.gd",)]
+    seen = set()
+    while pending:
+        chain = pending.pop()
+        script = chain[-1]
+        if script in seen:
+            continue
+        seen.add(script)
+        source = (game / script).read_text()
+        for asset in references.findall(re.sub(r"(?m)^\s*#.*$", "", source)):
+            if asset in deferred:
+                route = " -> ".join((*chain, asset))
+                raise ValueError(f"Startup preloads a deferred asset: {route}")
+            if asset.endswith(".gd"):
+                pending.append((*chain, asset))
+
+
 def export(root: Path, origins: Path) -> None:
     game = root / "game"
     output = root / "web" / "packs"
     manifest = {}
     packs = pack_sources(origins)
+    check_startup_preloads(game, packs)
     for name, names in packs.items():
         body = bundle(game, names)
         digest = sha256(body).hexdigest()
