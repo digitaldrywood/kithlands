@@ -784,7 +784,8 @@ func _process(dt: float) -> void:
 			melee_contact.emit(Vector3.INF)
 			spell_release.emit(Vector3.INF, Color.WHITE)
 			mend_release.emit(Vector3.INF, Color.WHITE)
-		return
+		if hostile or _loss == float(down):
+			return
 	if hostile and down:
 		# The first collapse sample snapshots the current joint transforms.
 		if _deferred_pose:

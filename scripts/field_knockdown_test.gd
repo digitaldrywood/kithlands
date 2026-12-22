@@ -212,7 +212,40 @@ func _route(row: Dictionary, slope: Vector2, deck := 0.) -> void:
 			hero._process(1. / 30.)
 	if not hero.rig.transform.is_equal_approx(Transform3D(Basis.from_scale(hero._rest_scale), Vector3.ZERO)):
 		_fail(id + " interrupted collapse did not reset")
+	if deck > 0.:
+		_hidden_follower(hero, sample, vertices, deck)
 	hero.free()
+
+
+func _hidden_follower(hero: Node3D, sample: Dictionary, vertices: Dictionary, deck: float) -> void:
+	for hp in [0, 9]:
+		hero.update(sample, false, 24., null)
+		sample.hp = hp
+		hero.update(sample, false, 24., null)
+		for tick in 60:
+			hero._process(1. / 60.)
+		if hero.visible:
+			_fail(hero.kind + " lost distance culling")
+		hero.update(sample, false, 22., null)
+		hero._process(1. / 60.)
+		var state := float(hp == 0)
+		if not hero.visible or hero.bones.fallen != state or hero._loss != state:
+			_fail("%s replayed hidden transition at %d hp, loss %.4f" % [hero.kind, hp, hero._loss])
+		if hero._drape._cape.get_shader_parameter("settled") != state:
+			_fail(hero.kind + " stale cloak after returning to view")
+		if absf(hero.shadow.position.y - deck - ACTOR.PATCH_HEIGHT) > .001:
+			_fail(hero.kind + " stale deck shadow after returning to view")
+		if hp == 0:
+			for link in hero.bones.find_children("*", "BoneAttachment3D", true, false):
+				link.on_skeleton_update()
+			hero.bones._apply()
+			var gap := _gap(hero, vertices, Vector2.ZERO) - deck
+			if absf(gap) > .02 or hero.attire.relics.hand.visible:
+				_fail("%s reappeared off the deck, gap %.4f" % [hero.kind, gap])
+			for tick in 60:
+				hero._process(1. / 60.)
+		elif not hero.rig.transform.is_equal_approx(Transform3D(Basis.from_scale(hero._rest_scale), Vector3.ZERO)):
+			_fail(hero.kind + " remained prone after hidden revival")
 
 
 func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
