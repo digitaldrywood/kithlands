@@ -176,6 +176,25 @@ func _inspect(room: Control, card: Dictionary, piece: Dictionary) -> void:
 	var hat := head.get_node("FittedHead") as MeshInstance3D
 	var label: String = room.who + "/" + card.title
 	_check(hat.visible and hat.mesh != null, label + " missing headgear")
+	var portraits := preload("res://cameo.gd").new()
+	var member := {"hero_id": room.who, "headwear": "laurel"}
+	portraits.remember(member)
+	var original: String = portraits.current[room.who]
+	portraits.remember(member, null, a.attire.relics.harness.helmet)
+	var key: String = portraits.current[room.who]
+	_check(key != original, label + " portrait retained the cosmetic hat")
+	var rig := Node3D.new()
+	var cowl := Node3D.new()
+	cowl.name = "Cowl"
+	rig.add_child(cowl)
+	portraits._dress(rig, a.kind, member.headwear, key)
+	var fitted := cowl.get_child(0) as MeshInstance3D
+	_check(cowl.get_child_count() == 1 and fitted.mesh == hat.mesh, label + " portrait mesh mismatch")
+	_check(fitted.transform == hat.transform and fitted.material_override == hat.material_override, label + " portrait fit mismatch")
+	portraits.remember(member)
+	_check(portraits.current[room.who] == original, label + " cosmetic portrait not restored")
+	rig.free()
+	portraits.free()
 	var faces := hat.mesh.get_faces()
 	for side: float in [-1., 1.]:
 		var eye := Vector3(.047 * side, -.035, .082)
@@ -201,7 +220,7 @@ func _inspect(room: Control, card: Dictionary, piece: Dictionary) -> void:
 	room.closeup = false
 	room._frame()
 	for node in a.rig.find_children("*", "MeshInstance3D", true, false):
-		if node.is_visible_in_tree() and node.mesh:
+		if node.is_visible_in_tree() and node.layers != 0 and node.mesh:
 			_span(room, node, label)
 	count += 1
 
@@ -222,10 +241,25 @@ func _span(room: Control, node: MeshInstance3D, label: String) -> void:
 	var camera: Camera3D = room.camera
 	var pivot := camera.global_position - Vector3(0., 1.22, 7.)
 	var limit := 0.
+	var poses: Array[Transform3D] = []
+	if node.skin:
+		var skeleton := node.get_node(node.skeleton) as Skeleton3D
+		for i in node.skin.get_bind_count():
+			var pose := skeleton.get_bone_global_pose(node.skin.get_bind_bone(i))
+			poses.append(skeleton.global_transform * pose * node.skin.get_bind_pose(i))
 	for j in node.mesh.get_surface_count():
-		var pts: PackedVector3Array = (
-			node.global_transform * node.mesh.surface_get_arrays(j)[Mesh.ARRAY_VERTEX]
-		)
+		var arrays := node.mesh.surface_get_arrays(j)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var pts := node.global_transform * vertices
+		if not poses.is_empty() and arrays[Mesh.ARRAY_BONES] != null:
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			var width := indices.size() / vertices.size()
+			for i in vertices.size():
+				var point := Vector3.ZERO
+				for k in range(i * width, (i + 1) * width):
+					point += (poses[indices[k]] * vertices[i]) * weights[k]
+				pts[i] = point
 		for p in pts:
 			var r := Vector2(p.x - pivot.x, p.z - pivot.z).length()
 			var y := absf(pivot.y - p.y) * camera.basis.y.y + r * absf(camera.basis.y.z)

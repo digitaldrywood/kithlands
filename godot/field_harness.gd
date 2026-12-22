@@ -33,6 +33,7 @@ var _tilt := Basis.IDENTITY
 var _healer := false
 var _carried: Transform3D
 var _offering := false
+var helmet: MeshInstance3D
 var _head: MeshInstance3D
 var _wearer := ""
 var _coat: Vector3
@@ -56,11 +57,11 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 	var kind := root.get_parent().scene_file_path.get_file().get_basename()
 	_wearer = kind
 	var fit: Vector3 = HEAD.FIT.get(kind, HEAD.FIT.hero)
-	var brow := _mount(head, "head", Vector3(fit.y / .12, minf(1.29, fit.y / .12), fit.z / .12))
-	brow.position = Vector3.UP * (fit.x + (.019 if kind == "brin" else 0.))
+	helmet = _mount(head, "head", Vector3(fit.y / .12, minf(1.29, fit.y / .12), fit.z / .12))
+	helmet.position = Vector3.UP * (fit.x + (.019 if kind == "brin" else 0.))
 	if kind == "oren":
 		# The antler span is wider than the skull below it.
-		brow.scale *= Vector3(.84, .94, .86)
+		helmet.scale *= Vector3(.84, .94, .86)
 	# The chain rests on both the base fabric and the detachable yoke.
 	_mount(root, "body", _coat)
 	_mount(root, "neck", _coat)

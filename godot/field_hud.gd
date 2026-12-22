@@ -867,8 +867,6 @@ func _frontier_active() -> bool:
 
 
 func refresh(data: Dictionary) -> void:
-	for member in data.party:
-		cameos.remember(member)
 	var pickup := _gain(data)
 	if data.get("world") and data.world.get("sites"):
 		for site in data.world.sites:

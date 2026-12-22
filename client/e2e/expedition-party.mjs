@@ -26,7 +26,10 @@ const recruit = process.argv.includes("--recruit");
 const reserve = process.argv.includes("--reserve");
 const supplies = process.argv.includes("--bag-supplies");
 const tight = process.argv.includes("--tight");
-const workshop = tight || reserve || process.argv.includes("--workshop");
+const helmet = process.argv.includes("--helmet");
+const laurel = process.argv.includes("--laurel");
+const workshop =
+  tight || reserve || helmet || laurel || process.argv.includes("--workshop");
 const garden = process.argv.includes("--garden");
 const hintAudit = process.argv.includes("--hint-audit");
 const phoneProfiles = process.argv.includes("--phone-profiles");
@@ -61,6 +64,22 @@ if (workshop) {
   fixture.Progress.Crops = 7;
   fixture.Progress.Herbs = 5;
   fixture.Goods = { ...fixture.Goods, iron: 9 };
+  if (helmet || laurel) {
+    const hero = fixture.Lineup[0];
+    assert.equal(hero, "alden");
+    if (fixture.founder === hero) fixture.founder_headwear = "laurel";
+    else
+      fixture.styles = {
+        ...fixture.styles,
+        [hero]: { look: "", hat: "laurel" },
+      };
+    if (helmet) {
+      const item = fixture.Equipment[0];
+      assert.equal(item.slot, "head");
+      item.equipped = true;
+      item.owner_id = hero;
+    }
+  }
   if (reserve) {
     // Two compatible tanks, only one in the active party. Leave a single
     // loose helmet so we can see which pack won after a save and reload.
@@ -747,6 +766,18 @@ try {
     await shot("harvested");
     assert.deepEqual(errors, []);
     console.log("PASS · Apple planted, watered, saved, reloaded and harvested");
+  } else if (helmet || laurel) {
+    assert.equal(start.party[0].headwear, "laurel");
+    assert.equal(
+      start.inventory.some(
+        (i) => i.slot === "head" && i.owner_id === "alden" && i.equipped,
+      ),
+      helmet,
+    );
+    await page.waitForTimeout(750);
+    await shot(helmet ? "helmet" : "laurel");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Alden portrait", helmet ? "helmet" : "laurel");
   } else if (tight) {
     const { packs } = start.storage;
     assert.equal(packs.company.used, 2);

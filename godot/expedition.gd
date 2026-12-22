@@ -1637,6 +1637,7 @@ func receive(data: Dictionary) -> void:
 			data.inventory, data.party[i].role, data.party[i].class_name, data.party[i]
 		)
 		var player = actors[data.party[i].id]
+		hud.cameos.remember(data.party[i], null, player.attire.relics.harness.helmet)
 		player.watch_hazards(data.enemies)
 		var leading: bool = i == int(data.leader)
 		player.carry(errand.get("cargo", "") if leading and not data.combat else "", shelf.settings.values.motion > 0)

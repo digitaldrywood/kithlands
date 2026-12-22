@@ -15,6 +15,7 @@ const HEADS := {
 static var gallery := {}
 static var current := {}
 var work := {}
+var _helmets := {}
 var rendering := false
 # A separate studio belongs to the creator. Its disposable portraits
 # never replace a saved hero in the HUD or populate the permanent cache.
@@ -43,19 +44,20 @@ func preview(hero: String, code: String, hat: String) -> void:
 	set_process(true)
 
 
-func remember(member: Dictionary, button: Button = null) -> void:
+func remember(member: Dictionary, button: Button = null, helmet: MeshInstance3D = null) -> void:
 	var hero: String = member.get("hero_id", member.get("hero", ""))
 	var code: String = member.get("appearance", "")
 	var hat: String = member.get("headwear", "")
 	if not HEADS.has(hero):
 		return
-	if hat.is_empty() and code in ["", "000000"]:
+	var equipped := helmet != null and helmet.visible and helmet.mesh != null
+	if not equipped and hat.is_empty() and code in ["", "000000"]:
 		if button:
 			button.set_meta("cameo", "")
 		else:
 			current.erase(hero)
 		return
-	var key := hero + "/" + code + "/" + hat
+	var key := hero + "/" + code + "/" + ("@%d" % helmet.mesh.get_instance_id() if equipped else hat)
 	if button:
 		button.set_meta("cameo", key)
 		if gallery.has(key):
@@ -66,10 +68,24 @@ func remember(member: Dictionary, button: Button = null) -> void:
 		if gallery.has(key):
 			return
 	if not work.has(key):
+		if equipped:
+			_helmets[key] = {"mesh": helmet.mesh, "transform": helmet.transform, "paint": helmet.material_override}
 		work[key] = []
 	if button and not button in work[key]:
 		work[key].append(button)
 	set_process(true)
+
+
+func _dress(rig: Node3D, kind: String, style: String, key: String) -> void:
+	if not _helmets.has(key):
+		preload("res://headwear.gd").new().wear(rig, kind, style)
+		return
+	var snapshot: Dictionary = _helmets[key]
+	var fitted := MeshInstance3D.new()
+	fitted.mesh = snapshot.mesh
+	fitted.transform = snapshot.transform
+	fitted.material_override = snapshot.paint
+	rig.find_child("Cowl", true, false).add_child(fitted)
 
 
 func _process(_delta: float) -> void:
@@ -113,7 +129,8 @@ func _process(_delta: float) -> void:
 	var rig: Node3D = load("res://assets/%s.glb" % kind).instantiate()
 	stage.add_child(rig)
 	preload("res://lineage_style.gd").new().sculpt(rig, kind, parts[1])
-	preload("res://headwear.gd").new().wear(rig, kind, parts[2])
+	_dress(rig, kind, parts[2], key)
+	_helmets.erase(key)
 	rig.rotation.y = -.31 if hero != "kest" else -.55
 	camera.position = Vector3(0, info[0] * rig.scale.y, 4)
 	camera.size = info[1] * maxf(rig.scale.x, rig.scale.y) * 1.13
@@ -139,6 +156,11 @@ func _process(_delta: float) -> void:
 			drafts[hero] = portrait
 			draft_changed.emit()
 	else:
+		if gallery.size() >= 64:
+			for old in gallery.keys():
+				if not current.values().has(old):
+					gallery.erase(old)
+					break
 		gallery[key] = portrait
 	for button in work[key]:
 		if is_instance_valid(button) and button.get_meta("cameo", "") == key:
@@ -153,5 +175,6 @@ func _portrait_ready(_id: String, success: bool, key: String) -> void:
 	# Keep the original portrait on network failure. Reopening the
 	# company shelf can request the customized portrait again.
 	if not success:
+		_helmets.erase(key)
 		work.erase(key)
 	set_process(not work.is_empty())
