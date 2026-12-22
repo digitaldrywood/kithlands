@@ -387,21 +387,24 @@ func _opening(hud, site: Dictionary) -> void:
 	var first: bool = not hud.options.is_empty() and hud.options[0].id == opening_id
 	advanced = first or hud.options.any(func(option): return option.id == opening_id)
 	title.text = ("2 / 2    " if advanced else "1 / 2    ") + site.name
+	var landmark: String = site.get("landmark", "the speaker" if person else "the clue")
 	if not advanced:
 		var leader: Dictionary = hud.info.party[int(hud.info.leader)]
 		destination_offset = Vector3(site.x - leader.x, 0, site.z - leader.z)
-		var destination := "the speaker" if person else "the clue"
-		text.text = (
-			"Tap the ground or use the stick to reach " + destination + "."
-			if hud.touch
-			else _travel_input() + " to reach " + destination + "."
-		)
+		var travel := "Click or use WASD"
+		if hud.touch:
+			travel = "Tap or use the stick"
+		elif movement_mode == 1:
+			travel = "Click or use arrows"
+		elif movement_mode == 2:
+			travel = "Click the ground"
+		text.text = travel + " to reach\n" + landmark + "."
 		help.text = "Field guide" if hud.touch else "Field guide   /"
 		return
 	var action := "Tap" if hud.touch else "Click"
 	if first and not hud.touch:
 		action = "Press F or click"
-	text.text = action + (" the speaker to hear the offer." if person else " the clue to inspect it.")
+	text.text = action + (" the speaker\nto hear the offer." if person else " to inspect\n" + landmark + ".")
 	help.text = "Open journal" if hud.touch else "Open journal   J"
 
 

@@ -173,6 +173,27 @@ func _check_openings() -> void:
 	hud.options.clear()
 	steps.refresh(hud, Vector2.ZERO)
 	assert(not steps.advanced and "stick" in steps.text.text and steps.destination_offset == Vector3(4, 0, 2))
+	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_origins.json"))
+	for story in origins.stories:
+		var site: Dictionary = hud.sites.inn
+		site.name = story.opening.speaker
+		site.prop = story.steps[0][0]
+		site.landmark = story.opening.landmark
+		for mode in range(4):
+			steps.movement_mode = mode % 3
+			hud.touch = mode == 3
+			for nearby in [false, true]:
+				hud.options = [{"id": "inn"}] if nearby else []
+				steps.refresh(hud, Vector2.ZERO)
+				assert(steps.advanced == nearby)
+				if not nearby or site.prop != "npc":
+					assert(site.landmark in steps.text.text)
+				assert(("Press F" in steps.text.text) == (nearby and not hud.touch))
+				for line in steps.text.text.split("\n"):
+					assert(steps.text.get_theme_font("font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x <= steps.text.size.x, line)
+	hud.options.clear()
+	hud.touch = true
+	steps.movement_mode = 0
 	hud.info.first_steps = false
 	hud.info.can_swap = true
 	hud.info.recruit_guide = true

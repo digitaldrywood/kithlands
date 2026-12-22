@@ -42,6 +42,9 @@ func TestStarterInspection(t *testing.T) {
 				t.Fatal("origin must begin with an offer")
 			}
 			s := f.place(first)
+			if s.Landmark == "" || s.Landmark != story.Opening.Landmark || f.place(story.stepID(2)).Landmark != "" {
+				t.Fatal("opening landmark must identify only the first site", s)
+			}
 			f.warp(s.point)
 			f.reply("reply:opening:" + story.ID)
 			if f.Chapters[story.ID] != 0 || f.questHosts()[first] != "offer" {

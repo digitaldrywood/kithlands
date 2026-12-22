@@ -23,8 +23,8 @@ type jumpProfile struct {
 
 type storyDef struct {
 	Opening struct {
-		Speaker, Request string
-		Recaps           []string
+		Speaker, Request, Landmark string
+		Recaps                     []string
 	}
 	Jump                      jumpProfile
 	Technique                 regionalTechnique
@@ -128,11 +128,14 @@ func (f *fieldSession) initStories(dir string) error {
 		return err
 	}
 	// Build the same walkable floor and dressing anchors for both clients.
-	tile := func(id, story, name, prop string, p point, w, d float64) json.RawMessage {
-		item := map[string]any{"id": id, "name": name, "story": story, "x": p.X, "z": p.Z, "w": w, "d": d}
+	tile := func(id string, story storyDef, name, prop string, p point, w, d float64) json.RawMessage {
+		item := map[string]any{"id": id, "name": name, "story": story.ID, "x": p.X, "z": p.Z, "w": w, "d": d}
 		if prop != "" {
 			item["kind"] = "story"
 			item["prop"] = prop
+			if id == story.stepID(0) {
+				item["landmark"] = story.Opening.Landmark
+			}
 		}
 		buf, _ := json.Marshal(item)
 		return buf
@@ -174,7 +177,7 @@ func (f *fieldSession) initStories(dir string) error {
 		if seen[d.ID] || f.hero(d.ID).ID == "" || len(d.Steps) != 5 || len(d.Points) < 5 {
 			return fmt.Errorf("invalid origin %q", d.ID)
 		}
-		if d.Opening.Speaker == "" || d.Opening.Request == "" {
+		if d.Opening.Speaker == "" || d.Opening.Request == "" || d.Opening.Landmark == "" {
 			return fmt.Errorf("missing opening conversation for %q", d.ID)
 		}
 		if d.Jump.Style != d.ID || d.Jump.Height <= 0 || d.Jump.Duration <= 0 {
@@ -219,7 +222,7 @@ func (f *fieldSession) initStories(dir string) error {
 			case 4:
 				key = "summit"
 			}
-			areas = append(areas, tile(d.ID+"_"+key, d.ID, d.Name, "", center.add(p), 14, 14))
+			areas = append(areas, tile(d.ID+"_"+key, d, d.Name, "", center.add(p), 14, 14))
 		}
 		for j, road := range d.Roads {
 			if road[0] < 0 || road[1] < 0 || road[0] >= len(d.Points) || road[1] >= len(d.Points) {
@@ -232,7 +235,7 @@ func (f *fieldSession) initStories(dir string) error {
 			} else if a.Z != b.Z {
 				return fmt.Errorf("diagonal origin road %s", d.ID)
 			}
-			areas = append(areas, tile(fmt.Sprintf("%s_path_%d", d.ID, j), d.ID, d.Name, "", center.add(a.add(b).mul(.5)), width, depth))
+			areas = append(areas, tile(fmt.Sprintf("%s_path_%d", d.ID, j), d, d.Name, "", center.add(a.add(b).mul(.5)), width, depth))
 		}
 		lanes, err := d.crosscuts(center, cuts[d.ID])
 		if err != nil {
@@ -247,7 +250,7 @@ func (f *fieldSession) initStories(dir string) error {
 		cards = append(cards, card)
 		hearth := center.add(d.Points[0])
 		d.Start = hearth.add(point{-1, 0})
-		sites = append(sites, tile(d.stepID(-1), d.ID, "Return to camp", "gate", hearth.add(point{-5, 2}), 0, 0))
+		sites = append(sites, tile(d.stepID(-1), d, "Return to camp", "gate", hearth.add(point{-5, 2}), 0, 0))
 		// Legal agent centers leave the walls and the furnished alcoves
 		// outside the walkable floor. Only the doorway joins the square.
 		normal := d.Hall.point
@@ -266,8 +269,8 @@ func (f *fieldSession) initStories(dir string) error {
 		threshold := hearth.add(across.mul(d.Hall.Offset))
 		hall := threshold.add(normal.mul(11.5))
 		areas = append(areas,
-			tile(d.ID+"_door", d.ID, d.Hall.Name, "", threshold.add(normal.mul(8)), 2, 2),
-			tile(d.ID+"_hall", d.ID, d.Hall.Name, "", hall, w, depth),
+			tile(d.ID+"_door", d, d.Hall.Name, "", threshold.add(normal.mul(8)), 2, 2),
+			tile(d.ID+"_hall", d, d.Hall.Name, "", hall, w, depth),
 		)
 		resident := hall.add(normal.mul(1.25)).add(across.mul(d.Hall.HostOffset))
 		person, _ := json.Marshal(map[string]any{"id": d.stepID(-2), "name": d.Resident, "story": d.ID, "prop": "npc", "model": d.Model, "kind": "story", "x": resident.X, "z": resident.Z})
@@ -313,7 +316,7 @@ func (f *fieldSession) initStories(dir string) error {
 			if j == councilVisit {
 				name = d.Chronicle.Speaker
 			}
-			sites = append(sites, tile(d.stepID(j), d.ID, name, prop, p, 0, 0))
+			sites = append(sites, tile(d.stepID(j), d, name, prop, p, 0, 0))
 		}
 		f.storyDefs = append(f.storyDefs, d)
 	}
