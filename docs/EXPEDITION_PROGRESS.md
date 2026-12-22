@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Crownwater eyes and goblin turns
+
+[Inspect all 102 forms and the two turns](proofs/expedition-forms-ryl7uv__/README.md). In Chrome I reviewed 17 groups of six from the front, side, rear and a staged extension at e46602d5. This includes regional enemies, guardians, named outfits and boss phases. I found petals covering the Silt Bloom’s eyes and a band across the Watch Hound’s eyes. I raised the petals, shifted the brow ornament and regenerated the Crownwater library in Blender. Only those four meshes changed among 45. I ran all 68 frames again on 42668b38 and checked [both faces before and after](proofs/expedition-forms-ryl7uv__/brows.webp) and sheets 07 and 09. Boss phases can still be difficult to distinguish head-on, especially the Archivist. These fitted views do not test recognition at playing distance or complete attack sequences.
+
+The stationary goblin formerly dragged each boot about 59 cm on a near half turn. scripts/field_goblin_turn_test.gd measured under 18 mm per boot during intervals when that boot stayed within 10 mm of resting height. Tests ran in both directions at 30, 60 and 120 Hz with no simultaneous foot lift or root travel. I inspected seven frames each in Glasshouse and Ashfall with FIELD_GOBLIN_TURN=1. Native Metal playback remains open.
+
 ## December 22 · Stone flight on Apple silicon
 
 [Mac build cc34e408](../client/tmp/expedition-23353/Kithlands.app) includes the wolf leg, goblin arm and stone flight changes in the browser preview. The 154 MiB app passed codesign --verify --deep --strict. All 206 shared JSON files matched byte for byte. Running the packaged executable with --headless, --origin and --class for each of 38 distinct pairings passed creation, homeland arrival, the first quest and save reload. These tests use the dummy renderer. The new goblin turn in e46602d5 came after this build and the Metal comparison remains open.
