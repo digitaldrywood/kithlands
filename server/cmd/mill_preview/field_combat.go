@@ -846,7 +846,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 	}
 	for index, p := range spec.Phases {
-		if 100*float64(e.HP) <= p.Threshold*float64(e.MaxHP) {
+		keepDraining := e.Kind == "archivist" && e.Phase == index+1
+		if keepDraining || 100*float64(e.HP) <= p.Threshold*float64(e.MaxHP) {
 			phase = p
 			if e.Phase < index+1 {
 				e.Phase = index + 1

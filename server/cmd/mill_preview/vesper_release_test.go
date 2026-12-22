@@ -188,6 +188,33 @@ func TestArchivistRelease(t *testing.T) {
 	})
 }
 
+func TestArchivistDrainKeepsPhase(t *testing.T) {
+	for _, tc := range []releaseCase{{cast: "Memory drain", hp: 70}, {cast: "Undertow", hp: 30}} {
+		t.Run(tc.cast, func(t *testing.T) {
+			f, i := bossWindup(t, "archivist", tc)
+			e := &f.Foes[i]
+			stage, radius := e.Phase, e.Radius
+			for j := 1; j < len(f.Members); j++ {
+				f.Members[j].X = e.AOEX + e.Radius + 1
+			}
+			f.advanceFoe(i, e.Remaining)
+			if e.HP*100 <= tc.hp*e.MaxHP || e.Aftershock {
+				t.Fatalf("expected a single drain above %d%%, got %+v", tc.hp, e)
+			}
+			for tick := 0; tick < 150 && !liveBlast(e); tick++ {
+				f.advanceFoe(i, .05)
+			}
+			if !liveBlast(e) || e.Phase != stage || e.Cast != tc.cast || e.Radius != radius {
+				t.Fatalf("after healing, phase %d announced %q at radius %.2f, want phase %d %q at %.2f", e.Phase, e.Cast, e.Radius, stage, tc.cast, radius)
+			}
+			e.disengage()
+			if e.Phase != 1 {
+				t.Fatalf("disengage left phase %d", e.Phase)
+			}
+		})
+	}
+}
+
 func TestVesperRelease(t *testing.T) {
 	testBossRelease(t, "warden_hound", "briar", []releaseCase{
 		{"briar", "Briar circle", "briar", 100, 100},
