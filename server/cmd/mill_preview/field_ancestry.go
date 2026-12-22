@@ -21,6 +21,10 @@ type emberPool struct {
 	Next   float64
 }
 
+func (f *fieldSession) tideBurst(s ancestralSkill, owner int) int {
+	return s.Strength - s.Pulse*int(s.Seconds) + f.heroLevel(f.Lineup[owner])
+}
+
 func (f *fieldSession) ancestralAbility() ancestralSkill {
 	s := f.rules.Ancestry[f.Lineup[f.Leader]]
 	s.Owner = f.Leader
@@ -57,7 +61,6 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 	case "moonwell", "tide":
 		if s.ID == "tide" {
 			f.Tide = &tidePulse{Hero: f.Lineup[owner], Owner: owner, Ticks: int(s.Seconds), Next: 1}
-			s.Strength -= s.Pulse * f.Tide.Ticks
 			f.Shield = max(f.Shield, s.Seconds)
 		}
 		for i := range f.Progress.Size {
@@ -67,7 +70,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 			if s.ID == "moonwell" {
 				f.Mana[i] = min(100, f.Mana[i]+float64(s.Strength))
 			} else {
-				f.heal(owner, i, s.Strength+f.heroLevel(f.Lineup[owner]))
+				f.heal(owner, i, f.tideBurst(s, owner))
 			}
 		}
 	case "caldera":

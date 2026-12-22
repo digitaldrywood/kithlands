@@ -251,7 +251,7 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 		}
 		for i := range f.Foes {
 			e := &f.Foes[i]
-			if f.threatensParty(e) && !f.shieldCoversImpact(e) && f.guardCoversCast(skill, e) {
+			if f.guardNeeded(e, skill) && (e.Radius <= 0 || f.forecastGuard(e, f.guardDuration(skill.Owner), 0).survivors > 0) {
 				return true
 			}
 			if !custom || f.Shield > 0 || !f.inChallengeReach(e, skill.Owner) {

@@ -43,6 +43,8 @@ func TestBulwarkCoverage(t *testing.T) {
 		{"early trio ally only", 3, 3, "ally", false, false},
 		{"duo tank inside", 2, 2, "tank", true, true},
 		{"full protection", 3, 4, "ally", true, true},
+		{"no survivor", 3, 4, "fatal", false, false},
+		{"protect remaining ally", 3, 4, "mixed", false, true},
 		{"second caster marks tank", 2, 4, "second", false, true},
 		{"everyone escaped", 3, 4, "empty", false, false},
 		{"injury independent of cast", 2, 4, "injured", false, true},
@@ -71,6 +73,13 @@ func TestBulwarkCoverage(t *testing.T) {
 				t.Fatalf("unexpected setup: level %d, marks %b", f.level(), e.Marked)
 			}
 			switch tc.mark {
+			case "fatal", "mixed":
+				f.Progress.HP[striker] = 1
+				if tc.mark == "fatal" {
+					f.Members[healer] = f.Members[tank]
+				} else {
+					f.Members[healer] = f.Members[striker]
+				}
 			case "tank":
 				f.Members[tank] = f.Members[striker]
 			case "second":
@@ -95,6 +104,45 @@ func TestBulwarkCoverage(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestGuardHintSurvival(t *testing.T) {
+	f, e := profileParty(t)
+	f.Leader = tank
+	f.Cooldowns["interrupt"] = 4
+	f.markCast(e, "Sweep", 1.5, .5, f.Members[striker])
+	f.Members[tank].X += 1
+	f.Members[healer] = f.Members[tank]
+	check := func(want string) {
+		t.Helper()
+		frame := f.frame(false)
+		if !frame.Party[striker].ImpactLethal && f.Progress.HP[striker] == 1 {
+			t.Fatal("expected exposed striker")
+		}
+		var got string
+		for _, s := range frame.Skills {
+			if s.Counter {
+				got = s.ID
+			}
+		}
+		if got != want || f.Shield != 0 {
+			t.Fatalf("counter %q, want %q, shield %.2f", got, want, f.Shield)
+		}
+	}
+	f.Progress.HP[striker] = 1
+	check("")
+	delete(f.Cooldowns, "interrupt")
+	check("interrupt")
+	f.Cooldowns["interrupt"] = 4
+	damage := f.incomingDamage(e, striker, f.announcedPower(e), true, true)
+	f.Progress.HP[striker] = damage + 1
+	check("guard")
+	other := &f.Foes[1]
+	other.point, other.Chasing = e.point, true
+	f.markCast(other, "Burst", 1.5, .5, f.Members[striker])
+	check("")
+	other.Remaining = 2
+	check("guard")
 }
 
 func TestShieldThroughImpact(t *testing.T) {

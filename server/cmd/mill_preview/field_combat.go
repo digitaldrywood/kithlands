@@ -1521,11 +1521,20 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 			skills[i].Counter = true
 			return
 		case "guard":
-			if f.guardNeeded(e, s) {
+			if f.guardNeeded(e, s) && f.forecastGuard(e, f.guardDuration(s.Owner), 0).casualties == 0 {
 				fallback = i
 			}
 		case heritage.ID:
 			if fallback < 0 && f.heritageCounter(heritage, e, true) {
+				if s.ID == "bedrock" || s.ID == "tide" {
+					heal := 0
+					if s.ID == "tide" {
+						heal = f.tideBurst(heritage, f.Leader)
+					}
+					if f.forecastGuard(e, heritage.Seconds, heal).casualties > 0 {
+						continue
+					}
+				}
 				fallback = i
 			}
 		}

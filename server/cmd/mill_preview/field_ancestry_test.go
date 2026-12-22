@@ -37,6 +37,17 @@ func TestHeritageCounter(t *testing.T) {
 			}
 			switch s.ID {
 			case "bedrock", "tide":
+				before := f.Progress.HP
+				f.Progress.HP[f.Leader] = 1
+				if s.ID == "tide" {
+					check("tide")
+				} else {
+					check("")
+				}
+				if f.Progress.HP[f.Leader] != 1 || f.Shield != 0 || f.Tide != nil {
+					t.Fatal("preview applied a defensive skill")
+				}
+				f.Progress.HP = before
 				f.Shield = 3
 				check("")
 				f.Shield = 0

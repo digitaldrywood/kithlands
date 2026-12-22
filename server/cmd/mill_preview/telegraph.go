@@ -14,15 +14,42 @@ type impactDamage struct {
 }
 
 func (f *fieldSession) simultaneousDamage(j int, at float64) impactDamage {
-	return f.impactWindow(j, at-impactTolerance, at+impactTolerance, nil)
+	return f.impactWindow(j, at-impactTolerance, at+impactTolerance, nil, f.Shield)
 }
 
 func (f *fieldSession) survivesWarnings(j int, interrupted *foeState) bool {
-	hits := f.impactWindow(j, 0, math.Inf(1), interrupted)
+	hits := f.impactWindow(j, 0, math.Inf(1), interrupted, f.Shield)
 	return f.predictedDamage(j, hits.firstAt, hits) < f.Progress.HP[j]
 }
 
-func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeState) impactDamage {
+type guardForecast struct {
+	survivors, casualties int
+}
+
+func (f *fieldSession) forecastGuard(e *foeState, duration float64, tideHeal int) guardForecast {
+	var outcome guardForecast
+	for j := range f.Progress.Size {
+		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+			continue
+		}
+		hits := f.impactWindow(j, 0, e.Remaining+impactTolerance, nil, max(f.Shield, duration))
+		damage := f.predictedDamage(j, hits.firstAt, hits)
+		hp := f.Progress.HP[j]
+		if damage >= hp && tideHeal > 0 {
+			forecast := f.Progress
+			f.aid(&forecast, f.Leader, j, f.healingAmount(f.Leader, j, tideHeal))
+			hp = forecast.HP[j]
+		}
+		if damage >= hp {
+			outcome.casualties++
+		} else if j == tank || f.signatures() {
+			outcome.survivors++
+		}
+	}
+	return outcome
+}
+
+func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeState, shield float64) impactDamage {
 	var hits impactDamage
 	for k := range f.Foes {
 		e := &f.Foes[k]
@@ -32,7 +59,7 @@ func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeS
 		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 			continue
 		}
-		guarded := f.guarded(j) && f.shieldCoversImpact(e)
+		guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())
 		damage := f.incomingDamage(e, j, f.announcedPower(e), true, guarded)
 		if hits.total == 0 || e.Remaining < hits.firstAt-impactTolerance {
 			hits.first, hits.firstAt = damage, e.Remaining

@@ -193,6 +193,24 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   },
   stdio: "inherit",
 });
+const lastChance = process.argv.includes("--last-chance");
+if (lastChance) {
+  assert(chain);
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.Cooldowns.interrupt = 8;
+  state.Progress.HP[1] = 1;
+  state.Members[1].z += 3;
+  for (const id of ["mira", "rook"]) {
+    state.Profiles[id].boss.evade = false;
+    state.Profiles[id].boss.moves = [];
+  }
+  const captain = state.Foes.find((enemy) => enemy.id === "lock_captain");
+  captain.aoe_z -= 7;
+  const scribe = state.Foes.find((enemy) => enemy.id === "lock_scribe");
+  scribe.aoe_z = state.Members[1].z;
+  scribe.radius = 2;
+  writeFileSync(save, JSON.stringify(state));
+}
 const rescue = process.argv.includes("--rescue");
 const groupChain = rescue || process.argv.includes("--group-chain");
 if (groupChain) {
@@ -600,6 +618,16 @@ try {
     };
     if (chain) {
       const hero = f.party[0];
+      if (lastChance) {
+        entry.fatalHit = striker.impact_lethal;
+        entry.blot = f.enemies.find((e) => e.id === "lock_scribe")?.remaining;
+        entry.guarding = f.skills.some(
+          (s) => s.id === "guard" && s.remaining > 0,
+        );
+        entry.guardReady = f.skills.some(
+          (s) => s.id === "guard" && s.learned && !s.reason && !s.remaining,
+        );
+      }
       if (groupChain) {
         entry.exposed = f.incoming?.exposed_slots;
         if (rescue) {
@@ -971,6 +999,32 @@ try {
     assert.equal(commands[0].leader, 1);
     assert.deepEqual(errors, []);
     console.log("PASS · Fresh click required after a fall or revival");
+  } else if (lastChance) {
+    const opening = await waitFor((f) => f.fatalHit);
+    assert.equal(opening.leader, 0);
+    assert.equal(opening.hp[1], 1);
+    assert(opening.guardReady);
+    assert.equal(opening.counter, undefined);
+    await waitFor(() => recipes.frames >= 4);
+    await page.waitForTimeout(250);
+    await shot("last-chance");
+    assert(trace.at(-1).fatalHit);
+    if (tall) await page.touchscreen.tap(60, 130);
+    else await page.keyboard.press("F2");
+    await waitFor((f) => f.leader === 1);
+    await page.keyboard.down("w");
+    try {
+      await waitFor((f) => !f.fatalHit);
+    } finally {
+      await page.keyboard.up("w");
+    }
+    assert.equal(trace.at(-1).hp[1], 1);
+    await shot("clear");
+    const safe = await waitFor((f) => !f.blot);
+    assert.equal(safe.hp[1], 1);
+    assert(!trace.some((f) => f.guarding));
+    assert.deepEqual(errors, []);
+    console.log("PASS handoff and escape at 1 HP");
   } else if (rescue) {
     const opening = await waitFor((f) => f.totals?.[1] > 0);
     assert.equal(opening.leader, 2);
