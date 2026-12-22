@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Picking a fallen wolf
+
+In af39ca24, clicks outside the sparkles now test the visible body. Running `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_loot_pose_test.gd" --quit-after 300` reproduced 72 missed mouse and touch selections before the change and zero afterward across ten enemy families. Hiding the rig or respawning removes the old target. The same command with `field_loot_select_test.gd` and `field_pick_test.gd` passed overlapping piles and three camera angles.
+
+[Wolf and archer falls and pickups](proofs/expedition-pickup-VPw3iHjL/party.webp) show the level-six trio in Chrome. With a fresh TestPartyFixture save and FIELD_DEATH=1 export, `FIELD_DEATH_PARTY=1 node client/e2e/expedition-benchmark.mjs 23322` collected drop-2 from the wolf’s snout 100 pixels outside the prior target and drop-3 inside the archer’s marker. Both bodies held until pickup and cleared afterward. These views cover two encounters in Chrome. Native Metal motion still needs comparison.
+
+The regular export passed `node client/e2e/expedition-return.mjs 23325 rook --timing` and the equivalent Fenn run. I inspected cold-field.png and reload-field.png for each hero in return-rook-4xUkuE and return-fenn-fjfw44. Both the versioned and direct packages on port 22114 matched the local export byte for byte.
+
 ## December 22 · Paving the five landings
 
 The regular b8ff00f5 build on port 22114 passed node client/e2e/expedition-return.mjs 23321 rook --timing and the same check with fenn. I checked each cold arrival and reload, then compared both served pack URLs with the tested file byte for byte. Port 19728 still uses the original server and its own save.
