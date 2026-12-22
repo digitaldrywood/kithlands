@@ -128,6 +128,20 @@ void vertex(){
 		VERTEX.y=(VERTEX.y+.223)*height-.223;
 		NORMAL=normalize(vec3(NORMAL.x,NORMAL.y*spread/height,NORMAL.z));
 	}
+	if(nursery && COLOR.r>.79 && abs(VERTEX.z)>.2 && PROJECTION_MATRIX[3][3]<.5
+			&& field_lead.w+field_second.w+field_third.w>0.){
+		float row=round(VERTEX.x/.57);
+		float arch=3.96-.071*row*row;
+		float side=sign(VERTEX.z);
+		vec3 anchor=(MODEL_MATRIX*vec4(.57*row,arch,side*1.30,1.)).xyz;
+		anchor.y=clamp(CAMERA_POSITION_WORLD.y,MODEL_MATRIX[3].y,anchor.y);
+		float reveal=smoothstep(2.46,3.14,distance(CAMERA_POSITION_WORLD,anchor));
+		float drop=arch-VERTEX.y;
+		float arc=drop>.4 ? sqrt(max(0.,drop)/5.42) : (abs(VERTEX.z)+.867*drop)/4.6;
+		float t=round(arc*14.)/14.;
+		vec3 spine=vec3(row*.57,arch-5.42*t*t,side*t*(4.6+t*(-4.7+1.4*t)));
+		VERTEX=mix(spine,VERTEX,reveal);
+	}
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
@@ -282,7 +296,7 @@ void fragment(){
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,mat3(VIEW_MATRIX),FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 clearance=vec2(1.44,6.25);
-	if(nursery) clearance=COLOR.r>.79 ? vec2(6.25,10.24) : vec2(.64,1.96);
+	if(nursery) clearance=vec2(.64,1.96);
 	bool upper=(framed && cutting.w>.22) || (spring && cutting.w>.41 && dot(cutting.xy,cutting.xy)<1.);
 	if(upper && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if(!tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
