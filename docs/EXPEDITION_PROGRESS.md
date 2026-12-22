@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Checking bag space before pickup
+
+In 812b0f47 the number on Bags is the number of free company gear slots. Hover or hold to see the active heroes’ separate pack limits, filters and the current loot order. A short press opens Bags. Only the server decides whether a particular drop can go into a personal pack. Equipped items and stacks of gathered materials do not use these gear slots.
+
+I inspected [the original overlap](proofs/expedition-space-CAr3f6Vm/overlap.webp) with the loot prompt and [the first portrait layout](proofs/expedition-space-CAr3f6Vm/portrait-before.webp) covering guidance. The [desktop panel](proofs/expedition-space-CAr3f6Vm/desktop-info.webp) now sits above the nearby actions. Taking one item changed the badge from 12 to 11 and the company row from 0 / 12 to [1 / 12](proofs/expedition-space-CAr3f6Vm/desktop-after.webp). [Portrait](proofs/expedition-space-CAr3f6Vm/portrait.webp) uses a narrower panel. [Tapping after inspection](proofs/expedition-space-CAr3f6Vm/touch-open.webp) opened the item list.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_action_tip_test.gd" --quit-after 400`, `node client/e2e/expedition-loot.mjs 22946 --bag-space` and the same command with `--touch`. During the placement change I also inspected the potion in combat with `node client/e2e/expedition-party-battle.mjs 22944 --potion --desktop` and `--touch`. The previews matched [Alden’s 30 HP](proofs/expedition-space-CAr3f6Vm/desktop-potion.jpg) and [Mira’s 31 HP](proofs/expedition-space-CAr3f6Vm/touch-potion.jpg). The full `make test` from the council directions change passed. No server or shared data changed for this HUD update.
+
 ## December 21 · Finding a race by class
 
 In 7b51852b choose [Find by class](proofs/expedition-finder-N0tBvTjy/desktop-finder-anchor.webp) above the portraits. The twelve careers come from the roster. [Ironbound](proofs/expedition-finder-N0tBvTjy/desktop-matches-anchor.webp) has two eligible origins. [Oathkeeper](proofs/expedition-finder-N0tBvTjy/touch-matches-oath.webp) has four. Each match shows the passive and its effect. The other panel shows the starting weapon, reach and [skills by level for every class](proofs/expedition-finder-N0tBvTjy/progression.webp). Choose an eligible portrait or a row to try the combination. Only Begin adventure creates a hero.
