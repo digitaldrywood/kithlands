@@ -26,6 +26,8 @@ func _phone_tracker() -> void:
 		assert(hud.fold.get_rect().end.y < hud.route.position.y)
 		assert(hud.steps.visible and hud.steps.position.y > hud.route.get_rect().end.y)
 		assert(hud.steps.get_rect().size.y > hud.steps.size.y)
+		assert(hud.separate_tutorial and hud.steps.position.y >= hud.route.get_rect().end.y + 180.)
+		assert(hud.steps.get_rect().end.y <= hud.joystick.position.y - 15.)
 		assert(preload("res://field_reticle.gd").guide_rect(hud).end.x >= hud.route.get_rect().end.x)
 	hud.info.first_steps = false
 	hud.info.party.append_array([member, member])

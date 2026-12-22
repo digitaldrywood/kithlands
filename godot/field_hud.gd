@@ -172,6 +172,7 @@ var recipe_button := preload("res://field_hint_button.gd").new()
 var guide_bottom := 0.
 var guide_faces: Array[Rect2] = []
 var guide_offset := 0.
+var separate_tutorial := false
 var fold := preload("res://field_hint_button.gd").new()
 var party_tip := Button.new()
 var tip_leader := -1
@@ -970,6 +971,8 @@ func avoid_residents() -> void:
 		return
 	var home := Rect2(16., journal_button.position.y - guide_offset, route.tracker_width + 2., maxf(route.tap, guide_bottom - journal_button.position.y))
 	var limit := joystick.position.y - 8. if touch else sheet.size.y - 153.
+	if separate_tutorial:
+		limit = minf(limit, steps.position.y - 8.)
 	var shift := guide_clearance(home, guide_faces, limit, guide_offset)
 	if shift != guide_offset:
 		guide_bottom += shift - guide_offset
@@ -1001,6 +1004,12 @@ func _layout_tracker(y: float, phone_units: float, compact: bool) -> void:
 	if phone_units and steps.visible:
 		tutorial_scale = minf(route.tracker_width / steps.size.x, (joystick.position.y - next - 6.) / steps.size.y)
 	steps.scale = Vector2.ONE * maxf(1., tutorial_scale)
+	separate_tutorial = false
+	if phone_units and steps.visible and info.get("first_steps") and not steps.recruiting:
+		var dock := joystick.position.y - steps.get_rect().size.y - 16.
+		if dock >= next - guide_offset + 180. and dock >= next:
+			steps.position.y = dock
+			separate_tutorial = true
 	route.context_button(self, next)
 	_layout_recipe(next)
 
@@ -1749,7 +1758,8 @@ func _guide() -> void:
 			area.position.y += row
 	area.position.y = _tracker_end()
 	if steps.visible:
-		guide_bottom = steps.get_rect().end.y
+		if not separate_tutorial:
+			guide_bottom = steps.get_rect().end.y
 		return
 	if route.secondary and route.secondary.visible:
 		guide_bottom = route.secondary.get_rect().end.y
@@ -2039,6 +2049,8 @@ func _paint_overlay() -> void:
 	if info.is_empty():
 		return
 	canvas = overlay
+	if separate_tutorial and steps.visible:
+		overlay_areas.append(steps.get_rect())
 	if info.cast:
 		_cast(_cast_rect(info.cast), info, Color("947035") if info.get("gathering") else Color("346ab3"))
 	var warning: String = foe.get("cast_warning", "") if foe.get("remaining", 0.) > age else ""
