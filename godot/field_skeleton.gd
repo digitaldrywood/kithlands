@@ -1274,10 +1274,18 @@ func animate(
 		_scan = lerpf(_scan, glance, 1. - exp(-dt * 6.8))
 	_counter = lerpf(_counter, _bank, 1. - exp(-dt * (10. - 4. * mass)))
 	var beat := TAU * (_phase - _contact * 0.5)
+	var wave := 0.
+	if _swimmer:
+		var previous_half := floori(_swimmer.cycle / PI)
+		wave = _swimmer.beat(dt, _move, _run, _bank, fallen)
+		if not riding and _swimming_forward and fallen == 0. and not leap and previous_half != floori(_swimmer.cycle / PI):
+			footfall.emit(_rig.global_position, true)
+		if not riding:
+			beat = _swimmer.cycle
 	# Keep the gait on the legs. Approaching an enemy at a run must
 	# not steer the contact point with the current arm swing.
 	var lock := hit if not gathering else 0.
-	var longitudinal := 1. if riding or _swimmer else _direction.z
+	var longitudinal := 1. if riding else (0. if _swimmer else _direction.z)
 	var stride := sin(beat) * _move * longitudinal * (1. - lock)
 	var sway := cos(beat) * _move
 	var attack := 0.0 if gathering else hit
@@ -1376,10 +1384,6 @@ func animate(
 	var goal_l := Vector3.ZERO
 	var goal_r := Vector3.ZERO
 	if _swimmer:
-		var previous_half := floori(_swimmer.cycle / PI)
-		var wave: float = _swimmer.beat(dt, _move, _run, _bank, fallen)
-		if not riding and _swimming_forward and fallen == 0. and not leap and previous_half != floori(_swimmer.cycle / PI):
-			footfall.emit(_rig.global_position, true)
 		offset.y = job.hips.y * _work
 		offset.x += wave * .33
 		var forward := 1. if riding else maxf(0., _direction.z)
@@ -1582,8 +1586,13 @@ func animate(
 		else:
 			rotation -= _style.arc * sweep * .34
 		if _swimmer:
-			spread += (.19 + _move * (.29 + .14 * sin(_swimmer.cycle))) * (1. - attack * .77)
-			arm += .27 * cos(_swimmer.cycle) * _move * (1. - attack)
+			var stroke := beat - sign_side * .32
+			var effort := _move * (1. - attack) * (1. - _work)
+			var reach := effort * (.48 if lead and carrying else 1.)
+			spread += .19 * (1. - attack * .77) + .29 * effort + .19 * sin(stroke) * reach
+			arm += .32 * cos(stroke) * reach
+			elbow += (.17 - .19 * sin(stroke - .52)) * reach
+			rotation += .12 * cos(stroke - .36) * reach
 		# Arm swing trails the step and folds at the elbow on the return.
 		elbow += .14 * sign_side * sin(beat - .62) * _move * longitudinal * (1. - attack)
 		if magic and not lead:

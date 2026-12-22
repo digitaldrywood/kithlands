@@ -25,6 +25,7 @@ func _run() -> void:
 			profile = story.jump
 	for hz in [30, 60, 120]:
 		_direction_change(hz)
+		_strokes(hz)
 	if "--direction" in OS.get_cmdline_user_args():
 		quit(int(failures > 0))
 		return
@@ -50,6 +51,50 @@ func _run() -> void:
 		)
 	)
 	quit(1 if failures else 0)
+
+
+func _strokes(hz: int) -> void:
+	var actor := KIT.new()
+	root.add_child(actor)
+	actor.spawn({"hero_id": "fenn", "id": "0", "x": 0., "z": 0.}, false)
+	actor.set_process(false)
+	actor.rotation = Vector3.ZERO
+	var bones = actor.bones
+	var dt := 1. / hz
+	var worst := 0.
+	for direction: Vector3 in [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD]:
+		var last := [Vector3.ZERO, Vector3.ZERO]
+		var first := []
+		var reach := 0.
+		var strokes := 0
+		for tick in hz * 6:
+			var before: float = bones._swimmer.cycle
+			actor.position += direction * 4.2 * dt
+			bones.animate(dt, 1., 0., false, false, true)
+			var after: float = bones._swimmer.cycle
+			var crossing := tick > hz * 2 and after < before
+			if crossing:
+				strokes += 1
+			for i in 2:
+				var bone: int = bones._ids.WristL if i == 0 else bones._ids.WristR
+				var hand: Vector3 = bones.get_bone_global_pose(bone) * (Vector3.DOWN * .23)
+				if crossing:
+					var start: Vector3 = last[i].lerp(hand, (TAU - before) / (TAU - before + after))
+					if strokes == 1:
+						first.append(start)
+					else:
+						worst = maxf(worst, start.distance_to(first[i]))
+				if strokes and i == 0:
+					reach = maxf(reach, hand.distance_to(first[i]))
+				last[i] = hand
+		if strokes < 4 or reach < .1:
+			failures += 1
+			push_error("Incomplete arm stroke at %d Hz: %d beats, %.3f reach" % [hz, strokes, reach])
+	print("Swim hand drift at %d Hz: %.4f" % [hz, worst])
+	if worst > .04:
+		failures += 1
+		push_error("Hands fell out of step with the tail")
+	actor.free()
 
 
 func _direction_change(hz: int) -> void:
