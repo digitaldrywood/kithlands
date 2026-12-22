@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Two voices in the water
+
+In 8c4070dc, beating both verse guards before tuning adds half a second to the Queen’s opening attack. Daybreak peal takes 3 seconds and Last light takes 2.3. A single verse still gives 2.5 and 1.8 seconds respectively. Both orders and both routes passed after reloading. Accepting a contract used to suppress the campaign crew’s warning. I reproduced that on both routes and checked that only a tuned, unfinished fight replaces their help. All 13 tests in bell_run_test.go passed, along with make validate-data, make balance-sim, five client tests and the client build. In headless Chrome I inspected [the choir at Dawn](proofs/expedition-choir-mKw2h7RS/dawn.webp) from node client/e2e/expedition-council.mjs 23194 alden --choir --keyboard. The browser check covers the clue and rewards. Go tests measured the attack timings. After the shared Go cache failed, a private cache let the exported Mac launcher build finish. The local signature, 206 JSON comparisons and three headless first-quest reloads passed. Native visual review remains open.
+
 ## December 22 · The price of a false note
 
 Build b99568fd keeps the sentry fight on a wrong note without paying again. On the previous build the first retry on Dawn and Dusk each awarded one extra victory and one loot drop. The level 12 company received zero XP in that test. Ran `cd server && go test ./cmd/mill_preview -run '^TestBell.*$' -count=1`, including two wrong answers on both routes and a save reload before the second fight. `make balance-sim` passed. `node client/e2e/expedition-council.mjs 23190 alden --retry-bell --keyboard` loaded a Dawn rematch in headless Chrome, finished the sentry with no new loot and [returned to the puzzle](proofs/expedition-sentry-oSjEgT9B/dawn.webp).
