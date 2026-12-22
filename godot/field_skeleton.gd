@@ -390,9 +390,9 @@ func setup(rig: Node3D, model := "hero") -> void:
 			_register(boot, thigh.name)
 			_leg(thigh, boot, side)
 	if _swimmer:
-		_swimmer.bind(rig, root.get_node("Tail"))
 		_register(root.get_node("Tail"), "Traveler")
 		_register(root.get_node("Tail/Fluke"), "Tail")
+		_swimmer.bind(rig, root.get_node("Tail"), self)
 	reset_bone_poses()
 	# The stockier rigs broaden the entire body. Restore most of the
 	# sculpted skull proportions, including lids, beard and fitted gear.

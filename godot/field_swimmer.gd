@@ -15,10 +15,59 @@ var _trail := Vector2.ZERO
 var _rig: Node3D
 
 
-func bind(rig: Node3D, tail: Node3D) -> void:
+func bind(rig: Node3D, tail: MeshInstance3D, bones: Skeleton3D) -> void:
 	_rig = rig
 	_tail = tail.position
-	_fluke = tail.get_node("Fluke").position
+	var fin: Node3D = tail.get_node("Fluke")
+	_fluke = fin.position
+	var binding := Skin.new()
+	binding.add_bind(bones.find_bone("Tail"), Transform3D.IDENTITY)
+	binding.add_bind(bones.find_bone("Fluke"), fin.transform.affine_inverse())
+	var body := MeshInstance3D.new()
+	body.name = "ArticulatedTail"
+	body.mesh = _tail_mesh(tail.mesh)
+	for i in body.mesh.get_surface_count():
+		body.set_surface_override_material(i, tail.get_surface_override_material(i))
+	body.layers = tail.layers
+	body.skin = binding
+	body.skeleton = NodePath("..")
+	body.custom_aabb = AABB(Vector3(-1.2, -.5, -1.2), Vector3(2.4, 2.6, 2.4))
+	bones.add_child(body)
+	tail.layers = 0
+	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _tail_mesh(source: Mesh) -> ArrayMesh:
+	if source.has_meta(&"_weighted_tail"):
+		return source.get_meta(&"_weighted_tail")
+	var mesh := ArrayMesh.new()
+	for i in source.get_surface_count():
+		var arrays := source.surface_get_arrays(i)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var indices := PackedInt32Array()
+		var weights := PackedFloat32Array()
+		indices.resize(points.size() * 4)
+		weights.resize(points.size() * 4)
+		for j in points.size():
+			var p := points[j]
+			var bend := smoothstep(.27, -_fluke.z, -p.z)
+			indices[4 * j + 1] = 1
+			weights[4 * j] = 1. - bend
+			weights[4 * j + 1] = bend
+			if p.z < -.28:
+				var angle := atan2(p.x, _fluke.y - p.y)
+				var glint := pow(.5 + .5 * cos(12. * angle + 25. * p.z), 3.)
+				var fade := smoothstep(.28, .35, -p.z) * (1. - smoothstep(.43, .65, -p.z))
+				var c := colors[j]
+				colors[j] = c.lerp(Color(.12, .65, .78, c.a), (.1 + .45 * glint) * fade)
+		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_BONES] = indices
+		arrays[Mesh.ARRAY_WEIGHTS] = weights
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(i, source.surface_get_material(i))
+	source.set_meta(&"_weighted_tail", mesh)
+	return mesh
 
 
 func beat(dt: float, move: float, run: float, turn: float, fallen: float) -> float:

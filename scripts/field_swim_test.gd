@@ -23,6 +23,12 @@ func _run() -> void:
 	for story in JSON.parse_string(FileAccess.get_file_as_string(path)).stories:
 		if story.id == "fenn":
 			profile = story.jump
+	if "--tail" in OS.get_cmdline_user_args():
+		for slope in [Vector2.ZERO, Vector2(-.16, .19)]:
+			_route("000000", slope, 60)
+		print("Tail poses ", samples, ", jumps ", jump_count, ", clearance ", lowest, "..", highest)
+		quit(int(failures > 0 or samples != 2340 or jump_count != 8))
+		return
 	for hz in [30, 60, 120]:
 		_direction_change(hz)
 		_strokes(hz)
@@ -141,6 +147,55 @@ func _direction_change(hz: int) -> void:
 	actor.free()
 
 
+func _tail_parts(actor) -> Dictionary:
+	actor._field_detail()
+	var body: MeshInstance3D = actor.bones.get_node("ArticulatedTail")
+	var source := actor.rig.find_child("Tail", true, false) as MeshInstance3D
+	var fin: MeshInstance3D = source.get_node("Fluke")
+	var groups := {}
+	var tinted := 0
+	assert(body.skin.get_bind_bone(0) == actor.bones.find_bone("Tail"))
+	assert(body.skin.get_bind_bone(1) == actor.bones.find_bone("Fluke"))
+	assert(body.skin.get_bind_pose(1).is_equal_approx(fin.transform.affine_inverse()))
+	assert(not source.layers and body.get_layer_mask_value(preload("res://bridge_lights.gd").ACTOR_LAYER))
+	assert(fin.is_visible_in_tree())
+	for i in body.mesh.get_surface_count():
+		var array := body.mesh.surface_get_arrays(i)
+		var original := source.mesh.surface_get_arrays(i)
+		assert(body.get_active_material(i) == source.get_active_material(i))
+		for j in array[Mesh.ARRAY_VERTEX].size():
+			var point: Vector3 = array[Mesh.ARRAY_VERTEX][j]
+			var weight: float = array[Mesh.ARRAY_WEIGHTS][4 * j + 1]
+			assert(array[Mesh.ARRAY_BONES][4 * j] == 0 and array[Mesh.ARRAY_BONES][4 * j + 1] == 1)
+			assert(absf(array[Mesh.ARRAY_WEIGHTS][4 * j] + weight - 1.) < .0001)
+			assert(point.z < -.26 or weight == 0.)
+			assert(point.z > -.64 or weight == 1.)
+			if array[Mesh.ARRAY_COLOR][j] != original[Mesh.ARRAY_COLOR][j]:
+				assert(point.z < -.28 and point.z > -.65)
+				tinted += 1
+			if not groups.has(weight):
+				groups[weight] = PackedVector3Array()
+			groups[weight].append(point)
+	assert(groups.size() > 3 and tinted > 0)
+	var points := PackedVector3Array()
+	for i in fin.mesh.get_surface_count():
+		points.append_array(fin.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+	groups[1.].append_array(fin.transform * points)
+	return groups
+
+
+func _check_bounds(actor, groups: Dictionary) -> void:
+	var body: MeshInstance3D = actor.bones.get_node("ArticulatedTail")
+	var tail: Transform3D = actor.bones.get_bone_global_pose(body.skin.get_bind_bone(0))
+	var fin: Transform3D = actor.bones.get_bone_global_pose(body.skin.get_bind_bone(1)) * body.skin.get_bind_pose(1)
+	for weight: float in groups:
+		for point: Vector3 in groups[weight]:
+			if not body.custom_aabb.has_point((tail * point).lerp(fin * point, weight)):
+				failures += 1
+				push_error("Swimmer left the tail culling bounds")
+				return
+
+
 func _route(build: String, slope: Vector2, hz: int) -> void:
 	var actor := KIT.new()
 	root.add_child(actor)
@@ -150,13 +205,7 @@ func _route(build: String, slope: Vector2, hz: int) -> void:
 	actor.bones._time = 0.
 	actor.bones.footing = func(at: Vector3) -> float:
 		return slope.dot(Vector2(at.x - actor.global_position.x, at.z - actor.global_position.z))
-	var parts: Dictionary = {}
-	for label in ["Tail", "Fluke"]:
-		var node := actor.rig.find_child(label, true, false) as MeshInstance3D
-		var pts := PackedVector3Array()
-		for i in node.mesh.get_surface_count():
-			pts.append_array(node.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
-		parts[actor.bones.find_bone(label)] = pts
+	var parts := _tail_parts(actor)
 	for moving in [false, true]:
 		for reduced in [false, true]:
 			_jump(actor, parts, slope, hz, moving, reduced)
@@ -194,6 +243,8 @@ func _route(build: String, slope: Vector2, hz: int) -> void:
 			plane.z.y = slope.dot(Vector2(actor.basis.z.x, actor.basis.z.z))
 			actor.shadow.basis = plane
 			actor._process(1. / hz)
+			if frame % 30 == 0:
+				_check_bounds(actor, parts)
 			if state == "gather" and actor.bones.job.weight > .99:
 				reached = true
 			# Test every tick, including the transition into a reach.
@@ -253,12 +304,17 @@ func _jump(actor, parts: Dictionary, slope: Vector2, hz: int, moving: bool, redu
 func _clearance(actor: Node3D, parts: Dictionary, slope: Vector2) -> float:
 	var result := INF
 	var up := Vector3(-slope.x, 1., -slope.y)
-	for bone in parts:
-		var pose: Transform3D = actor.rig.global_transform * actor.bones.get_bone_global_pose(bone)
+	var body: MeshInstance3D = actor.bones.get_node("ArticulatedTail")
+	var tail: Transform3D = actor.bones.get_bone_global_pose(body.skin.get_bind_bone(0))
+	var fin: Transform3D = actor.bones.get_bone_global_pose(body.skin.get_bind_bone(1)) * body.skin.get_bind_pose(1)
+	var local: Vector3 = actor.rig.global_transform.basis.transposed() * up
+	var axis_a := tail.basis.transposed() * local
+	var axis_b := fin.basis.transposed() * local
+	for weight: float in parts:
 		# Project the plane into bone space once instead of allocating
 		# a transformed mesh for each sample.
-		var axis := pose.basis.transposed() * up
-		var offset := up.dot(pose.origin - actor.global_position)
-		for p: Vector3 in parts[bone]:
+		var axis := axis_a.lerp(axis_b, weight)
+		var offset := local.dot(tail.origin.lerp(fin.origin, weight)) + up.dot(actor.rig.global_position - actor.global_position)
+		for p: Vector3 in parts[weight]:
 			result = minf(result, offset + axis.dot(p))
 	return result

@@ -263,6 +263,8 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 func _field_detail() -> void:
 	var mobile := OS.has_feature("web") or OS.has_feature("mobile")
 	for piece: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		if piece.layers == 0:
+			continue
 		piece.set_layer_mask_value(preload("res://bridge_lights.gd").ACTOR_LAYER, true)
 		piece.lod_bias = .78 if mobile else .56
 		if (
