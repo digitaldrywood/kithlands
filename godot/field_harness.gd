@@ -225,7 +225,7 @@ func fit(
 		elif carried_on_back and section == "off_hand" and career == "Skald":
 			section = "revel_horn"
 		var rarity := maxi(0, tints.keys().find(item.rarity))
-		var profile := _wearer if anchor.part == "head" else ""
+		var profile := _wearer if section in ["head", "buckler"] else ""
 		var key := [
 			section,
 			profile,

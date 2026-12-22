@@ -12,6 +12,7 @@ var builds := 0
 var widest := {}
 var peak_prop_turn := 0.
 var offers := 0
+var shields := {}
 
 
 func _initialize() -> void:
@@ -121,6 +122,7 @@ func _run() -> void:
 	)
 	print("Maximum palm-to-prop distance in mm ", widest)
 	print("Offers ", offers, ", peak prop turn ", peak_prop_turn)
+	check(shields.size() == 8, "Starter shield designs missing")
 	check(offers == 48, "Missing healer releases")
 	check(peak_prop_turn < .55, "Off-hand spun during cast")
 	check(builds == 25, "Missing classes")
@@ -158,6 +160,10 @@ func _check_build(id: String, card: Dictionary) -> void:
 				check(off_hand.mesh != starter, build + " real shield not fitted")
 			else:
 				starter = off_hand.mesh
+				var geometry := starter.get_faces()
+				for other in shields:
+					check(shields[other] != geometry, build + " repeats " + other)
+				shields[build] = geometry
 				check(not a.attire._worn.details.has("off_hand"), build + " cosmetic counted as gear")
 		for grade in [-.16, .16]:
 			bones.footing = func(p: Vector3) -> float: return p.z * grade

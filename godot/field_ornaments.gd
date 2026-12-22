@@ -97,7 +97,7 @@ func build(
 		"revel_horn":
 			_revel_horn()
 		"buckler":
-			_buckler(item.role == "Healer")
+			_buckler(item.role == "Healer", profile)
 		"off_hand":
 			match item.get("form", item.role):
 				"Longbow":
@@ -543,20 +543,61 @@ func _fin(tip: bool) -> void:
 		_emblem(at + u * r * .94, .019 if tip else .032)
 
 
-func _buckler(sun: bool) -> void:
+func _rim(profile: String) -> PackedVector3Array:
+	var contour := PackedVector3Array()
+	for i in 24:
+		var angle := TAU * i / 24.
+		var p := Vector3(sin(angle), cos(angle), 0.)
+		match profile:
+			"brin":
+				p *= .98 / maxf(maxf(absf(p.x), absf(p.y)), (absf(p.x) + absf(p.y)) / 1.41)
+			"mira":
+				p.x *= .88 - .24 * absf(p.y)
+				p.y *= 1.12 + .16 * absf(p.y)
+			"oren":
+				p.x *= .94 + .15 * p.y
+				p.y *= 1.11
+				p *= 1. + .095 * cos(6. * angle)
+			"rook":
+				p *= 1.06 if i % 3 == 0 else .91
+				p.y *= 1.16
+			"sol":
+				p.x *= .97
+				p.y *= 1.18 if p.y > 0. else 1. / maxf(.77, absf(p.y))
+		contour.append(p)
+	return contour
+
+
+func _buckler(sun: bool, profile: String) -> void:
 	var bronze := Color("b58a54")
 	var iron := Color("52606b")
-	var edge := _section(Z * .013, X * .217, UP * .217)
-	var rear := _section(-Z * .012, X * .212, UP * .212)
-	var lip := _section(Z * .027, X * .201, UP * .201)
-	var board := _section(Z * .022, X * .185, UP * .185)
-	var hub := _section(Z * .052, X * .094, UP * .094)
-	var boss := _section(Z * .063, X * .082, UP * .082)
-	var cap := _section(Z * .105, X * .044, UP * .044)
+	var contour := _rim(profile)
+	var edge := PackedVector3Array()
+	var rear := PackedVector3Array()
+	var lip := PackedVector3Array()
+	var board := PackedVector3Array()
+	var hub := PackedVector3Array()
+	var boss := PackedVector3Array()
+	var cap := PackedVector3Array()
+	for p in contour:
+		var spoke := p.normalized()
+		edge.append(p * .217 + Z * .013)
+		rear.append(p * .212 - Z * .012)
+		lip.append(p * .201 + Z * .027)
+		board.append(p * .185 + Z * .022)
+		hub.append(spoke * .094 + Z * .052)
+		boss.append(spoke * .082 + Z * .063)
+		cap.append(spoke * .044 + Z * .105)
 	_join(edge, rear, iron, .32)
 	_join(lip, edge, bronze, .34)
 	_join(board, lip, iron, .29)
 	var paint := Color("482126") if sun else Color("18324a")
+	match profile:
+		"mira": paint = Color("186154")
+		"oren": paint = Color("533522")
+		"brin": paint = Color("432737") if sun else Color("293445")
+		"rook": paint = Color("85291b")
+		"sol": paint = Color("372146")
 	var boss_metal := bronze if sun else iron
 	for i in board.size():
 		var panel := paint.lightened(.07) if not sun and i in [0, 1, 9, 10] else paint
@@ -566,13 +607,28 @@ func _buckler(sun: bool) -> void:
 	for i in cap.size():
 		_triangle(cap[i], cap[i - 1], Z * .117, boss_metal, .31)
 		_triangle(rear[i - 1], rear[i], Z * .027, HIDE, .04)
-		if i % 2 == 0:
+		if i % 3 == 0:
 			var stud := lip[i] * .96
 			_gem(stud, X * .009, UP * .009, Z * .009, bronze, .35)
+		var direction := contour[i].normalized()
+		var across := Vector3(direction.y, -direction.x, 0.)
+		var base := hub[i] + Z * .002
+		var tip := board[i] + Z * .003
 		if sun and i % 2 == 0:
-			var point := board[i] * .94 + Z * .011
-			var wing := (board[i] - board[i - 1]) * .32
-			_triangle(hub[i] - wing, hub[i] + wing, point, bronze, .3)
+			var ridge := base.lerp(tip, .34) + Z * .014
+			var gilding := bronze.lightened(.25)
+			_triangle(base - across * .021, ridge, tip, gilding, .33)
+			_triangle(base + across * .021, tip, ridge, bronze, .32)
+			_triangle(base - across * .021, base + across * .021, ridge, bronze, .32)
+		elif not sun and profile in ["mira", "oren"] and i % 4 == 0:
+			var vein := (tip - base) * .5
+			var mid := base + vein
+			_gem(mid, across * .019, vein, Z * .012, Color("c3ba7c"), .21)
+		elif not sun and profile == "brin" and i % 3 == 0:
+			var mid := base.lerp(tip, .52)
+			_gem(mid, across * .029, (tip - base) * .47, Z * .014, bronze, .34)
+		elif not sun and profile == "hero" and i % 3 == 0:
+			_wand(base, board[(i + 1) % board.size()] + Z * .003, .007, bronze, .27)
 	_shield_back(false, .013)
 
 
