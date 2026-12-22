@@ -286,9 +286,9 @@ func (f *fieldSession) storyNotes(d storyDef, step int) []storyNote {
 		}
 		notes = append(notes, note)
 		if i == councilVisit {
+			notes[councilVisit].Text = d.Chronicle.Speaker + " · " + d.Chronicle.Clue + "\n" + d.Chronicle.Question + "\n\n" + note.Text
 			for branch, choice := range d.Chronicle.Choices {
 				if f.Marks["pledge:"+d.ID+":"+strconv.Itoa(branch)] > 0 {
-					notes[councilVisit].Text = d.Chronicle.Speaker + " · " + d.Chronicle.Clue + "\n" + d.Chronicle.Question + "\n\n" + note.Text
 					notes = append(notes, storyNote{choice[0], choice[1] + "\n\nReceived  ·  " + f.pledgeGift(choice)})
 					break
 				}

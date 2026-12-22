@@ -169,8 +169,17 @@ func TestStoryNotes(t *testing.T) {
 			for i := range d.Steps {
 				f.Chapters[d.ID] = i
 				notes := f.frame(false).Story.Notes
-				if len(notes) != i || i > 0 && notes[i-1].Text != d.Steps[i-1][2] {
+				if len(notes) != i {
 					t.Fatal("wrong chapter history", i, notes)
+				}
+				for step, note := range notes {
+					want := d.Steps[step][2]
+					if step == councilVisit {
+						want = d.Chronicle.Speaker + " · " + d.Chronicle.Clue + "\n" + d.Chronicle.Question + "\n\n" + want
+					}
+					if note.Text != want {
+						t.Fatal("wrong chapter note", i, step, note)
+					}
 				}
 			}
 			f.Chapters[d.ID] = restoration
@@ -450,6 +459,10 @@ func TestUnpledgedFieldwork(t *testing.T) {
 			if next := f.conversation(); next == nil || !next.Approach || f.Chapters[d.ID] != sentinel || f.count(d.Chronicle.Resource) != before+1 || f.vow(d) != nil {
 				t.Fatal("expected one harvest and the guardian choice", next)
 			}
+			notes := f.frame(false).Story.Notes
+			if len(notes) != sentinel || !strings.Contains(notes[councilVisit].Text, d.Chronicle.Question) {
+				t.Fatal("unpledged harvest lost the council question", notes)
+			}
 		})
 	}
 }
@@ -489,6 +502,9 @@ func TestChronicleChoices(t *testing.T) {
 				t.Fatal("closed pledge still active")
 			}
 			pending := f.frame(false).Story
+			if len(pending.Notes) != fieldwork || !strings.Contains(pending.Notes[councilVisit].Text, c.Clue+"\n"+c.Question) {
+				t.Fatal("missing undecided council question", pending.Notes)
+			}
 			prompt := fieldOption{ID: d.stepID(fieldwork)}
 			f.storyPrompt(&prompt)
 			if !strings.Contains(c.Response, d.Steps[fieldwork][1]) || !strings.Contains(pending.Description, "Return to "+c.Name) || !strings.Contains(prompt.Preview, "skips the pledge") {
