@@ -168,6 +168,7 @@ func _tour() -> void:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	print("PROFILE first_frame_ms ", Time.get_ticks_msec())
+	print("PROFILE revision ", ProjectSettings.get_setting("kithlands/benchmark_revision", "unknown"))
 	print("PROFILE renderer ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_current_rendering_method())
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout

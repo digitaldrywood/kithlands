@@ -161,10 +161,22 @@ function checkFarPlanes(views) {
   }
 }
 
-async function readViews(path, expected, platform, prefix) {
+async function readViews(path, expected, platform, prefix, pair) {
   const text = await readFile(path, "utf8");
   const report = text.trimStart().startsWith("{") ? JSON.parse(text) : null;
   const lines = report ? report.evidence : text.split(/\r?\n/);
+  if (pair || process.env.FIELD_PAIR_REVISION) {
+    const revisions = lines.filter((line) =>
+      line.startsWith("PROFILE revision "),
+    );
+    const revision = revisions[0]?.slice("PROFILE revision ".length).trim();
+    if (revisions.length !== 1 || !/^[a-f0-9]{40}$/.test(revision ?? ""))
+      throw Error("Expected one clean benchmark revision in " + path);
+    const expectedRevision = process.env.FIELD_PAIR_REVISION || pair?.revision;
+    if (expectedRevision && revision !== expectedRevision)
+      throw Error("Mismatched benchmark revision in " + path);
+    if (pair) pair.revision = revision;
+  }
   if (platform) {
     const native = platform === "mac";
     const driver = native ? "metal forward_plus" : "opengl3 gl_compatibility";
@@ -323,16 +335,20 @@ if (
     throw Error(
       "Expected browser report.json, Metal log and native PROFILE_OUT prefix",
     );
+  const pair = survey === "route" ? {} : null;
   const first = await readViews(
     process.argv[3],
     expected,
     strict ? "web" : null,
+    undefined,
+    pair,
   );
   const second = await readViews(
     process.argv[4],
     expected,
     strict ? "mac" : null,
     process.argv[5],
+    pair,
   );
   for (const [key, camera] of first) {
     const other = second.get(key);

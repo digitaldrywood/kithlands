@@ -73,6 +73,12 @@ if [[ "$mode" != app ]]; then (cd server && go build -o "$out/field" ./cmd/mill_
 python3 scripts/expedition_mesh.py "$out/game"
 if [[ -n "${FIELD_PROFILE:-}" ]]; then
   cp "scripts/field_$tour.gd" "$out/game/field_profile.gd"
+  if [[ "$tour" == profile ]] && revision=$(git rev-parse --verify HEAD 2>/dev/null); then
+    if [[ -n "$(git status --porcelain -- godot shared server scripts client/e2e)" ]]; then
+      revision="$revision-dirty"
+    fi
+    printf '\n[kithlands]\nbenchmark_revision="%s"\n' "$revision" >> "$out/game/project.godot"
+  fi
   sed -i '' '/func _ready() -> void:/a\
 	add_child(preload("res://field_profile.gd").new())
 ' "$out/game/expedition.gd"
