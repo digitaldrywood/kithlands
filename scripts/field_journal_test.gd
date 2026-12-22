@@ -636,6 +636,41 @@ func _check_bell_actions() -> void:
 	route.free()
 
 
+func _check_opening_view() -> void:
+	var hud := Tracker.new()
+	var route := preload("res://quest_route.gd").new()
+	var events := []
+	route.face_site.connect(func(id): events.append(id))
+	hud.tracked.offer = true
+	hud.sites.inn.merge({"kind": "story", "prop": "treasure", "name": "Vials"})
+	hud.info.quest_hosts = {"inn": "offer"}
+	route.refresh(hud, 10)
+	assert(route.order == "view:inn" and route.caption.contains("Look at clue"))
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["inn"])
+	hud.sites.inn.prop = "npc"
+	route.refresh(hud, 10)
+	assert(route.caption.contains("Face speaker"))
+	hud.info.nearby = [{"id": "inn"}]
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(route.order == "use:inn" and events == ["inn"])
+	hud.info.nearby = []
+	hud.info.target = "enemy"
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	hud.info.erase("target")
+	hud.sites.inn.x = 19
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	hud.sites.inn.x = 4
+	hud.info.hide_objective = true
+	route.refresh(hud, 10)
+	assert(not route.visible and not route.order)
+	route.free()
+
+
 func _check_patrol() -> void:
 	var hud := Tracker.new()
 	var route := preload("res://quest_route.gd").new()
@@ -1068,6 +1103,7 @@ func _initialize() -> void:
 	_check_exit_actions()
 	_check_bell_actions()
 	_check_rescue_actions()
+	_check_opening_view()
 	_check_patrol()
 	_check_story_work()
 	_check_homeland_tracking()

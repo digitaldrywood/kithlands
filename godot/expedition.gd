@@ -51,6 +51,7 @@ var zoom_velocity := 0.
 var orbit := 0.0
 var look_goal := Vector2.INF
 var look_enemy := ""
+var look_site := ""
 var look_leader := ""
 var look_aspect := 1.
 var hold_course := false
@@ -195,6 +196,7 @@ func _ready() -> void:
 		if _field_open() and state.get("scout_id") == id and not state.get("target"):
 			link.intent.target = "scout:" + id
 	)
+	hud.route.face_site.connect(_look_at_site)
 	hud.route.face_foe.connect(func(id):
 		if state.get("target") == id:
 			_look_at_enemy()
@@ -984,6 +986,23 @@ func _look_at_enemy() -> void:
 		lens = maxf(lens, .8)
 
 
+func _look_at_site(id: String) -> void:
+	if not _field_open() or looking or spirits.departed() or state.get("target") or not sites.has(id):
+		return
+	var site: Dictionary = sites[id]
+	var leader: String = state.party[int(state.leader)].id
+	var hero = actors.get(leader)
+	if not hero or hud.route.order != "view:" + id:
+		return
+	var back := Vector3(hero.position.x - site.x, 0., hero.position.z - site.z)
+	if back.length_squared() < .01:
+		return
+	look_enemy = ""
+	look_site = id
+	_begin_look(back, leader, get_viewport().get_visible_rect().size.aspect())
+	lens = maxf(lens, .8)
+
+
 func _frame_scout(leader: String, aspect: float) -> bool:
 	var enemy = actors.get(state.target)
 	var hero = actors.get(leader)
@@ -992,7 +1011,13 @@ func _frame_scout(leader: String, aspect: float) -> bool:
 	var back: Vector3 = (hero.position - enemy.position).slide(Vector3.UP)
 	if back.length_squared() < .01:
 		return false
+	look_site = ""
 	look_enemy = state.target
+	_begin_look(back, leader, aspect)
+	return true
+
+
+func _begin_look(back: Vector3, leader: String, aspect: float) -> void:
 	look_leader = leader
 	look_aspect = aspect
 	look_goal = scout_view(back, aspect)
@@ -1000,10 +1025,21 @@ func _frame_scout(leader: String, aspect: float) -> bool:
 		hold_course = true
 		if not is_finite(travel_bearing):
 			travel_bearing = atlas.bearing
-	return true
 
 
 func _advance_look(dt: float) -> void:
+	if look_site:
+		if (
+			not _field_open() or looking or spirits.departed() or state.get("target")
+			or not hud.route.visible or hud.route.order != "view:" + look_site
+			or state.party[int(state.leader)].id != look_leader
+		):
+			look_goal = Vector2.INF
+		else:
+			_ease_look(dt)
+		if not look_goal.is_finite():
+			look_site = ""
+		return
 	if look_enemy != "" and state.get("target") != look_enemy:
 		look_enemy = ""
 		look_goal = Vector2.INF
@@ -1018,6 +1054,10 @@ func _advance_look(dt: float) -> void:
 		if not _frame_scout(leader, aspect):
 			look_goal = Vector2.INF
 			return
+	_ease_look(dt)
+
+
+func _ease_look(dt: float) -> void:
 	if not look_goal.is_finite():
 		return
 	var delta := Vector2(angle_difference(orbit, look_goal.x), look_goal.y - tilt)
@@ -1039,6 +1079,7 @@ func _reset_view() -> void:
 
 
 func _turn_view(yaw: float, pitch: float) -> void:
+	look_site = ""
 	look_enemy = ""
 	look_goal = Vector2.INF
 	hold_course = false

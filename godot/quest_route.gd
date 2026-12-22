@@ -4,6 +4,7 @@ extends Button
 
 signal scout_foe(id: String)
 signal face_foe(id: String)
+signal face_site(id: String)
 
 const Journal := preload("res://field_journal.gd")
 const BADGE := preload("res://compass/quest.svg")
@@ -26,6 +27,9 @@ func _ready() -> void:
 
 func follow(hud) -> void:
 	if visible and order and pressed_order == order:
+		if order.begins_with("view:"):
+			face_site.emit(order.trim_prefix("view:"))
+			return
 		if order.begins_with("scout:"):
 			scout_foe.emit(order.trim_prefix("scout:"))
 			return
@@ -147,6 +151,15 @@ func refresh(hud, y: float) -> void:
 		caption = nearby.label + "  ›"
 		if site.kind == "dial" and quest.get("objective") == nearby.label and hud.info.get("lights") == 7:
 			caption = "Learn carving  ›" if quest.get("lessons") else "Interact here  ›"
+	elif (
+		quest.get("offer") and site.get("kind") == "story" and command == "use:" + destination
+		and nearby.is_empty() and not hud.info.get("target") and offset.length_squared() <= 144.
+		and hosts and hosts.get(destination) == "offer"
+	):
+		destination_delta = offset
+		order = "view:" + destination
+		var action := "Face speaker" if site.get("prop") == "npc" else "Look at clue"
+		caption = bearing(offset) + "   ·   " + action + "  ›"
 	else:
 		order = "map:" + destination
 		if nearby.is_empty() and site.get("kind") not in preload("res://wayfinder.gd").RESOURCE_KINDS:

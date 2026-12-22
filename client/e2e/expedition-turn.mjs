@@ -476,6 +476,11 @@ for (const [hero, skill] of subjects) {
         await page.waitForTimeout(1000);
         await page.screenshot({ path: join(dir, "reset.png") });
       }
+      if (process.argv.includes("--view-offer")) {
+        await page.touchscreen.tap(150, 252);
+        await page.waitForTimeout(1000);
+        await page.screenshot({ path: join(dir, "face-opening.png") });
+      }
       assert.deepEqual(await position(), arrival);
       const still = await command("");
       assert(still.story.offer && !still.path?.length && !still.council);
@@ -1564,7 +1569,26 @@ for (const [hero, skill] of subjects) {
       const firstSite = first.world.sites.find(
         (s) => "use:" + s.id === first.story.action,
       );
+      const pressTracker = () =>
+        upright
+          ? page.touchscreen.tap(150, 252)
+          : page.mouse.click(
+              120,
+              process.argv.includes("--narrow-trial") ? 175 : 235,
+            );
       await shot("start");
+      if (process.argv.includes("--view-offer")) {
+        const before = await position();
+        assert.equal(first.quest_hosts[firstSite.id], "offer");
+        await pressTracker();
+        await shot("look-at-offer");
+        const viewed = await command("");
+        assert.deepEqual(await position(), before);
+        assert(!viewed.council && !viewed.target && !viewed.path?.length);
+        assert(
+          viewed.story.offer && viewed.story.action === first.story.action,
+        );
+      }
       if (process.argv.includes("--vials")) {
         const from = await position();
         await page.mouse.click(962, 354, { button: "right" });
@@ -1988,13 +2012,6 @@ for (const [hero, skill] of subjects) {
         );
         assert(!ready.combat);
         const tracker = process.argv.includes("--patrol-tracker");
-        const pressTracker = () =>
-          upright
-            ? page.touchscreen.tap(150, 252)
-            : page.mouse.click(
-                120,
-                process.argv.includes("--narrow-trial") ? 175 : 235,
-              );
         if (tracker) {
           await shot("patrol");
           await pressTracker();
