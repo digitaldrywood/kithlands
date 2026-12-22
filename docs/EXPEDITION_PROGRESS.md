@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Tube sponges at the reef doors
+
+c8916086 replaces solid posts with two staggered rows of hollow sponges at the Glasshouse and dispensary. Compare the old view on the left with the new one on the right at the [approach](proofs/expedition-sponges-NpR5dvnJ/entry.webp), [threshold](proofs/expedition-sponges-NpR5dvnJ/threshold.webp) and [lanterns](proofs/expedition-sponges-NpR5dvnJ/lit.webp). The rims and cavities read best from above. Beside the lanterns most of the growth is outside the frame. Each building gained 1,736 triangles. Fenn gained 69,133 compressed bytes and the frontier gained 61,743. The other 28 packs were unchanged.
+
+Ran python3 scripts/rebuild_field_art.py --only region_origins twice and checked the repeated output against the accepted model. The headless field_exterior_test.gd checked 27 roofs. Archive checks covered 461 models and two guardian rigs. FIELD_DOORWAYS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 22994 and --verify-route covered 49 browser views and 435 camera samples. I inspected both [regions with and without the HUD](proofs/expedition-sponges-NpR5dvnJ/regions.webp) and the coast and vent sequences. Both updated downloads on port 22114 matched the production hashes. The local Mac app passed codesign --verify --deep --strict, all 206 JSON comparisons and headless first-quest reloads for Fenn Song and Rook Oath. Matching Metal views remain open.
+
 ## December 21 · Finding a choice after camp
 
 7a855d34 gives returning players nine seconds to read a pending decision, with separate controls to continue or mark the site. I compared [Ada and the fishing objective](proofs/expedition-return-map-iBvGOJoW/ada.webp) on a portrait touch viewport and [Seta and the Cinder Tollman](proofs/expedition-return-map-iBvGOJoW/seta.webp) with a desktop mouse. Each sequence shows the original card, revised card and map. The party stayed still, both objectives survived and the map kept unexplored terrain hidden. The original portrait tap missed the button. The corrected client/e2e/expedition-council.mjs --resume-chapter --map-decision checks on Alden --unpledged --portrait and Rook --approach --keyboard also reject opening the save shelf when closing the map.

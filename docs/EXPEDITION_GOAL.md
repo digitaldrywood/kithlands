@@ -510,7 +510,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] Floating organic particles
 - [x] Light shafts penetrating the water
 - [x] Atmospheric depth and underwater scattering
-- [x] Flowing aquatic vegetation
+- [x] Flowing aquatic vegetation [Tube sponges at the reef doors](EXPEDITION_PROGRESS.md#december-22--tube-sponges-at-the-reef-doors).
 - [x] Ancient submerged architecture · [Leaded glass over the reef doors](EXPEDITION_PROGRESS.md#december-20--leaded-glass-over-the-reef-doors)
 - [x] Glowing magical artifacts
 - [x] Detailed aquatic inhabitants and enemies
