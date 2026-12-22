@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · New growth on the reef
+
+[Compare the atoll before and after](proofs/expedition-fans-KUlRaKsY/atoll.webp). At 62256ce3 the two sea fans branch between their ribs. Their growth coordinates keep the peach light on the tips and off the limestone. The 18 blue polyps have folded rims and recessed centers. `nice -n19 python3 -B scripts/rebuild_field_art.py --only region_origins` produced a changed Atoll. Across the Blender rebuilds I compared the mesh attributes and index buffers for 295 meshes. The other 294 were unchanged. `nice -n19 godot --headless --path godot --script "$PWD/scripts/field_botany_test.gd"` passed, including the mouths, growth coordinates and material isolation. The result has 3,080 triangles against 3,084 before and a 3,100 limit. Fenn’s pack grew by 14,125 bytes. Other region packs were unchanged.
+
+I inspected [both arrivals with and without the HUD](proofs/expedition-fans-KUlRaKsY/arrival.webp). `FIELD_GLASS=1 FIELD_CROWNS=1 FIELD_DOORWAYS=1 FIELD_COAST_MOTION=1 node client/e2e/expedition-benchmark.mjs 23331` and `--verify-route` passed. All 52 views and 435 motion camera arrays matched b8ff00f5 in Chrome. The atoll drew 169 calls at 60 FPS, Glasshouse 352 at 60 and Ashfall 296 at 60 in this run. [The 16 sampled approach frames](proofs/expedition-fans-KUlRaKsY/sweep.webp) from `FIELD_REEF_SWEEP=1` show the foreground coral crossing the sightline. Continuous playback and the corresponding Metal route still need inspection. The browser reference is client/tmp/expedition-benchmark-J9Dmqa.
+
+The regular build passed `node client/e2e/expedition-return.mjs 23332 rook --timing` and the equivalent Fenn check. I inspected both arrivals and reloads. The direct package, versioned package and Fenn archive served at port 22114 matched the exported files byte for byte.
+
 ## December 22 · Mac pickup and footfall build
 
 The 154 MiB local Mac app at 7e0353d2 includes the visible corpse pickup and resident walking changes on port 22114. I used `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23328 FIELD_TEMP_APP=1 bash scripts/expedition.command app` and `codesign --verify --deep --strict client/tmp/expedition-23328/Kithlands.app`. All 206 packaged JSON files matched shared data. I ran `Contents/MacOS/Kithlands --headless --origin=HERO --class=PATH` for all 38 combinations in field_roster.json. All 38 passed creation, arrival, first quest and save reload. Native graphics and continuous motion still require Metal playback.
