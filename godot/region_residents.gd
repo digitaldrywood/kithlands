@@ -1150,14 +1150,13 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 		var wrist: Node3D = arm.get_node("WristR")
 		entry.departure = {
 			"elapsed": 0., "arm": arm.quaternion, "wrist": wrist.quaternion,
+			"palm": entry.hand.quaternion, "open": entry.hand.get_blend_shape_value(0),
+			"curl": entry.hand.get_blend_shape_value(1), "gaze": entry.eyes.get_blend_shape_value(1),
 			"lean": entry.body.rotation.z, "tilt": entry.body.get_node("Cowl").rotation.z,
 			"pitch": entry.body.get_node("Cowl").rotation.x,
 		}
 		entry.erase("attention")
 		entry.erase("inclination")
-		entry.hand.basis = Basis.IDENTITY
-		entry.hand.set_blend_shape_value(0, 0.)
-		entry.hand.set_blend_shape_value(1, 0.)
 		entry.stride = 0.
 	var at := Vector3(guide.x, rig.position.y, guide.z)
 	rig.visible = at.distance_squared_to(player) < 450.
@@ -1410,6 +1409,10 @@ func _lower_arm(entry: Dictionary, dt: float) -> void:
 	var wrist: Node3D = arm.get_node("WristR")
 	arm.quaternion = pose.arm.slerp(Quaternion(Vector3.RIGHT, arm.rotation.x), amount)
 	wrist.quaternion = pose.wrist.slerp(Quaternion(Vector3.RIGHT, wrist.rotation.x), amount)
+	entry.hand.quaternion = pose.palm.slerp(Quaternion.IDENTITY, amount)
+	entry.hand.set_blend_shape_value(0, pose.open * (1. - amount))
+	entry.hand.set_blend_shape_value(1, pose.curl * (1. - amount))
+	entry.eyes.set_blend_shape_value(1, pose.gaze * (1. - amount))
 	entry.body.rotation.z = pose.lean * (1. - amount)
 	var head: Node3D = entry.body.get_node("Cowl")
 	head.rotation.z = pose.tilt * (1. - amount)

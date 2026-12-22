@@ -416,14 +416,23 @@ func _departure(id: String, hz: int, wave: bool) -> void:
 	person.guide = "visitor"
 	residents.fellow._guide = {"visit": "visitor", "guide": {"x": .5, "z": .3}}
 	var dt := 1. / hz
+	var palm: MeshInstance3D = person.hand
+	var eyes: MeshInstance3D = person.eyes
 	var peak := 0.
+	var detail_peak := 0.
 	for frame in int(hz * .5):
+		var twist := palm.quaternion
+		var fingers := Vector3(palm.get_blend_shape_value(0), palm.get_blend_shape_value(1), eyes.get_blend_shape_value(1))
 		var before := arm.quaternion
 		var hand := wrist.quaternion
 		residents._escort(person, Vector3.ZERO, 1. + frame * dt, dt)
 		peak = maxf(peak, maxf(before.angle_to(arm.quaternion), hand.angle_to(wrist.quaternion)) * hz)
+		var next := Vector3(palm.get_blend_shape_value(0), palm.get_blend_shape_value(1), eyes.get_blend_shape_value(1))
+		detail_peak = maxf(detail_peak, maxf(twist.angle_to(palm.quaternion), fingers.distance_to(next)) * hz)
 	var label := "%s %d Hz wave %s peak %.2f" % [id, hz, wave, peak]
 	check(peak < 12., label + " abrupt departure")
+	check(detail_peak < 9., label + " abrupt palm or gaze %.2f" % detail_peak)
+	check(palm.basis.is_equal_approx(Basis.IDENTITY) and palm.get_blend_shape_value(0) + palm.get_blend_shape_value(1) + eyes.get_blend_shape_value(1) < .001, label + " retained palm or gaze")
 	check(absf(arm.rotation.z) + absf(arm.rotation.y) + absf(wrist.rotation.z) < .001, label + " retained gesture")
 	residents.fellow._guide = {}
 
@@ -520,7 +529,7 @@ func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 	residents.fellow._guide = {"visit": "visitor", "guide": {"x": .5, "z": .3}}
 	check(residents._escort(person, Vector3.ZERO, 5., dt), id + " guide did not leave")
 	check(not person.has("turn_angle"), id + " guide still turning")
-	check(person.hand.basis.is_equal_approx(Basis.IDENTITY) and person.hand.get_blend_shape_value(0) == 0., id + " guide still waving")
+	check(person.hand.get_blend_shape_value(0) > .9 and person.hand.get_blend_shape_value(0) < .96, id + " guide did not start relaxing fingers")
 	residents.fellow._guide = {}
 	check(not residents._escort(person, Vector3.ZERO, 5. + dt, dt), id + " did not resume greeting")
 	for leg in person.legs:
