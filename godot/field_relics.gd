@@ -133,6 +133,9 @@ func fit(equipped: Dictionary, role: String) -> void:
 	var model := prop
 	if not equipped.has("main_hand"):
 		match equipped.get("career", ""):
+			"Oathkeeper":
+				if prop == "Stonecut":
+					model = "Dawnsteel"
 			"Skald":
 				if prop == "Longbow":
 					model = "Songbow"

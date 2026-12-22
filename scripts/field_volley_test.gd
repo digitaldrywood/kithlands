@@ -219,7 +219,7 @@ func _swing(id: String, card: Dictionary) -> void:
 	var slip := 0.
 	var label: String = id + " " + card.title
 	var hunter: bool = card.starter_prop == "Longbow"
-	var model: String = {"Skald": "Songbow", "Ironbound": "Wardpick"}.get(card.title, card.starter_prop)
+	var model: String = {"Skald": "Songbow", "Ironbound": "Wardpick", "Oathkeeper": "Dawnsteel"}.get(card.title, card.starter_prop)
 	_check(hand.mesh != null and hand.mesh == relics.library.get(model), label + " starter model")
 	if model != card.starter_prop:
 		var kit := {"prop": card.starter_prop, "career": card.title, "main_hand": "rare"}

@@ -126,6 +126,53 @@ def stonecut():
     o.jewel(0, 0.2, -0.038, 0.032, "366c89")
 
 
+def dawnsteel():
+    o = Part("Dawnsteel", (0, 0, 0))
+    wound(o)
+    o.ball(brass, 0, -0.187, 0, 0.052, 0.052, 0.029)
+    for side in (-1, 1):
+        o.thread(
+            brass,
+            [(0, 0.20, 0), (0.094 * side, 0.218, 0), (0.17 * side, 0.18, 0)],
+            [0.046, 0.037, 0.013],
+            10,
+        )
+        for i in range(3):
+            x = 0.066 + i * 0.036
+            y = 0.223 - i * 0.013
+            o.thread(
+                gold if i != 1 else brass,
+                [
+                    (x * side, y - 0.028, 0),
+                    ((x + 0.030) * side, y + 0.043, 0),
+                    ((x + 0.034) * side, y + 0.136 - i * 0.024, 0),
+                ],
+                [0.021, 0.026, 0.002],
+                7,
+            )
+        for face in (-1, 1):
+            prev = None
+            for y, w, d in [
+                (0.19, 0.052, 0.027),
+                (0.321, 0.080, 0.026),
+                (0.375, 0.055, 0.024),
+                (0.72, 0.048, 0.019),
+                (0.835, 0.058, 0.016),
+                (1.065, 0.001, 0.001),
+            ]:
+                row = [
+                    (side * w * a, y, face * d * b)
+                    for a, b in [(0, 0.76), (0.17, 1), (0.29, 1), (0.75, 0.62), (1, 0)]
+                ]
+                if prev:
+                    for j, c in enumerate([brass, gold, silver, edge]):
+                        o.face(c, prev[j], prev[j + 1], row[j + 1], row[j])
+                prev = row
+        arc(o, gold, 0, 0.218, 0.039 * side, 0.073, 0.073, 0.009)
+        o.jewel(0, 0.218, 0.043 * side, 0.044, "ce753a")
+        o.jewel(0, -0.187, 0.022 * side, 0.027, "ce753a")
+
+
 def branches(crook):
     o = Part("Linden" if crook else "Starfall", (0, 0, 0))
     wound(o)
@@ -470,6 +517,7 @@ medallion("Springtide", "69d2be", 5)
 medallion("Smolder", "d85e35", 8)
 songbow()
 ward_pick()
+dawnsteel()
 for part in parts:
     part.build()
 bpy.ops.export_scene.gltf(
