@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Following a moving patrol
+
+In f8307b2a, the tracked patrol switches from [the starting location to the live enemy](proofs/expedition-patrol-tZrXM1nd/bearing.webp) when the server offers that enemy for scouting. Select enemy targets it. Face enemy turns the camera. Neither starts a walk or an attack. The tracker leaves trials and peaceful envoys alone.
+
+I inspected [Alden against the Sluice Bat](proofs/expedition-patrol-tZrXM1nd/mill.webp) with the mouse and [Fenn against the Tideglass Nymph](proofs/expedition-patrol-tZrXM1nd/reef.webp) with touch. Enter began the attack after the camera turn. I followed Rook and Mira through both patrols and puzzles. The [Bellows Newt](proofs/expedition-patrol-tZrXM1nd/orchard.webp) and [Living Blight](proofs/expedition-patrol-tZrXM1nd/garden.webp) were selectable after the first trial. Both heroes got loot and the council objective.
+
+Ran `node client/e2e/expedition-turn.mjs 22959 --hero=alden --opening --attack-range --narrow-trial --patrol-tracker`, adding --portrait for Fenn and --first-victory --first-trial --second-trial for Rook and Mira. Ran field_journal_test.gd headlessly, including stale presses, a friendly envoy, a defeated enemy and a trial. The five targeted Go tests passed, including TestEarlyStoryPatrol for the opening pair across nine campaigns. Prettier, eight client tests and the client build passed. The signed local Mac app passed first quest reloads for Fenn and Rook. Native visual comparison remains open. Mira’s run printed PASS and reached the council. The runner stalled on shutdown after its browser and server had exited. I stopped that runner and removed its temporary profile. The command exited nonzero.
+
 ## December 21 · Scouting beside the flax bed
 
 In eb50c937, selecting an enemy pauses the party lesson. When every additional action is routine, More opens the extra rows. The first action stays available with F or a tap. Clearing the target brings the rows back. During combat or when there is a second quest clue, travel prompt, trial, trade requirement or tracked objective, the full list remains visible.
