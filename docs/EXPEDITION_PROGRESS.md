@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · When a charm costs a heal
+
+Build 8af88d63 compares the effect of a complete gem and enchantment pair alongside ratings and set bonuses. A swap that raises power but removes healing now reads as a trade-off. An incomplete pair grants nothing, and identical effects cancel. The warning appears on hover and inside the item details.
+
+Ran `node client/e2e/expedition-loot.mjs 23073 --charm --inspect` in headless Chrome. Inspected the [loot list](proofs/expedition-charms-Pu4Akhj6/choice.webp), [desktop comparison](proofs/expedition-charms-Pu4Akhj6/desktop.webp) and [portrait comparison](proofs/expedition-charms-Pu4Akhj6/portrait.webp). The comparison survived collection, and the gear and gold survived a restart. This browser roll also loses armor and mana regeneration. A separate case in `godot --headless --path godot --quit-after 600 --script "$PWD/scripts/field_loot_window_test.gd"` isolates the loss of the heal with +3 power and no stat loss. It passed. Ten Go tests passed with `cd server && go test ./cmd/mill_preview -run 'Trinket|LootPreview|KeepsakeJournalComparison|Errand.*Reward' -count=1 -v`. The full suite is queued behind the prior run.
+
 ## December 22 · Shadows under the first clues
 
 Build d231aeca shades the four feet and underside of all twelve quest table models using their placement and rotation. The ember jar stands on an extra layer of paving. A terrain-only shadow passed numeric tests but disappeared in the browser. The final shadow shares the chalk circle mesh and fades inside the ring. The compressed browser pack grew by 2,035 bytes.

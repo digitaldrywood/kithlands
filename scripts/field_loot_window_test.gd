@@ -183,12 +183,24 @@ func _run() -> void:
 	_check(not window._study.visible and window._scroll.visible, "stale inspection after taking last item")
 	var spare: Dictionary = items[0].duplicate(true)
 	spare.loot_wearer = "Brin"
-	for option in [[{"armor": 1}, "Upgrade"], [{"loss": "Crag 2pc"}, "Downgrade"], [{}, "No stat change"]]:
+	const HEAL := "Ally heal up to 6 HP on dodge"
+	for option in [
+		[{"armor": 1}, "Upgrade"],
+		[{"loss": "Crag 2pc"}, "Downgrade"],
+		[{"gain": HEAL}, "Upgrade"],
+		[{"loss": HEAL, "power": 3}, "Trade-off"],
+		[{}, "No stat change"]
+	]:
 		spare.change = option[0]
 		pile.items = [spare]
 		window.refresh(data)
 		var row := window._rows.get_child(-1)
 		_check(row.get_node("Comparison").text == option[1] + " for Brin", "wrong verdict " + str(option))
 		_check("empty slot" in row.tooltip_text, "missing empty slot")
+		if option[0].get("loss") == HEAL:
+			_check("Lose   " + HEAL in row.tooltip_text, "missing lost heal on hover")
+			window._read(spare.id)
+			_check("Lose   " + HEAL in _facts(window), "missing lost heal on inspection")
+			window.back()
 	print("Loot panel layout and final row selection, failures ", errors)
 	quit(1 if errors else 0)
