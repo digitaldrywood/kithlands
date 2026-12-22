@@ -34,8 +34,11 @@ func _initialize() -> void:
 				return fail("Caldera needs a separate molten center surrounded by inward-facing rock")
 			if kind == "Scallop" and not _pearl(vertices, normals, colors, indices):
 				return fail("Check pearl closure, curvature and alignment with the seabed light")
-			if kind == "Basalt" and not _closed_mesh(vertices, normals, indices):
-				return fail("Check basalt edges, triangle area and face normals")
+			if kind == "Basalt":
+				if not _closed_mesh(vertices, normals, indices):
+					return fail("Check basalt edges, triangle area and face normals")
+				if not _basalt_shoulders(vertices, indices):
+					return fail("Basalt needs fractured shoulders inside the coastal clearance envelope")
 			triangles += indices.size() / 3
 		if triangles <= 0 or triangles > BUDGET[kind]:
 			return fail("%s has %d triangles" % [kind, triangles])
@@ -157,6 +160,23 @@ func _pearl(vertices: PackedVector3Array, normals: PackedVector3Array, colors: P
 			return false
 		surface.append(i)
 	return surface.size() % 3 == 0 and _closed_mesh(vertices, normals, surface)
+
+
+func _basalt_shoulders(vertices: PackedVector3Array, indices: PackedInt32Array) -> bool:
+	var bounds := AABB(vertices[0], Vector3.ZERO)
+	for vertex in vertices:
+		bounds = bounds.expand(vertex)
+	if not AABB(Vector3(-.92, -.71, -1.10), Vector3(2.41, 3.15, 2.48)).encloses(bounds):
+		return false
+	var chips := 0
+	for i in range(0, indices.size(), 3):
+		var a := vertices[indices[i]]
+		var b := vertices[indices[i + 1]]
+		var c := vertices[indices[i + 2]]
+		var face := (c - a).cross(b - a)
+		if face.length() > .002 and face.normalized().y > .10 and face.normalized().y < .45:
+			chips += 1
+	return chips >= 20
 
 
 func _closed_mesh(vertices: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array) -> bool:
