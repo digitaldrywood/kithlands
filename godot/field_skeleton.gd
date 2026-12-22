@@ -79,6 +79,13 @@ var _old_facing := 0.
 var _turning := false
 var draw_turn := 0.
 var draw_start := 0.
+var strike_turn := 0.
+var _strike_facing := 0.
+var _strike_prediction := 0.
+var _strike_start := 0.
+var _strike_time := 0.
+var _strike_step_phase := 0.
+var _strike_duration := 0.
 var _draw_landing := false
 var _pivot_landing := false
 var _pivot_height := .114
@@ -563,6 +570,23 @@ func _rotation(label: String, angles: Vector3) -> void:
 	set_bone_pose_rotation(_ids[label], Quaternion.from_euler(angles))
 
 
+func begin_strike_turn(yaw: float, arc: float) -> void:
+	if _swimmer or _move > .05 or _stopping < SETTLE_TIME:
+		return
+	strike_turn = arc
+	_strike_start = yaw
+	_strike_facing = yaw + arc
+	_strike_time = 0.
+	_strike_step_phase = 0.
+
+
+func aim_strike_step(facing: float, remaining: float) -> void:
+	if _strike_time == 0. or _strike_step_phase > 2.:
+		_strike_duration = _strike_time + remaining if _strike_time == 0. else minf(_strike_duration, _strike_time + remaining)
+	_strike_prediction = clampf(angle_difference(_strike_facing, facing), -.09, .09)
+	_strike_facing = facing
+
+
 func _pace(dt: float, motion: float) -> void:
 	var pose := _rig.global_transform
 	var change := pose.origin - _last
@@ -578,6 +602,19 @@ func _pace(dt: float, motion: float) -> void:
 	var delta := pose.basis.inverse() * change
 	var interval := maxf(dt, .001)
 	var advancing := (delta / interval).length_squared() > MOTION_SPEED_SQUARED
+	if strike_turn:
+		if advancing or riding or leap or fallen > 0. or swing_clock <= 0. or _strike_step_phase >= 3. or dt > .10:
+			strike_turn = 0.
+		else:
+			var next := floorf(_strike_step_phase) + 1.
+			var transfer := .73 if signf(strike_turn) == _step_side else .75
+			var fraction := .25 if next == 1. else (transfer if next == 2. else 1.)
+			var left := fraction * _strike_duration - _strike_time
+			var frames := maxf(2. if _strike_step_phase == next - 1. else 1., roundf(left / interval))
+			_strike_step_phase = lerpf(_strike_step_phase, next, 1. / frames)
+			_strike_time += dt
+			if _strike_time >= _strike_duration:
+				_strike_step_phase = 3.
 	if advancing or _swimmer or riding or leap or fallen > 0. or swing_clock <= 0. or not volley or not volley.active:
 		draw_turn = 0.
 	if draw_turn == 0.:
@@ -597,7 +634,7 @@ func _pace(dt: float, motion: float) -> void:
 	# Start the pivot on actual arrival. Waiting for the run blend to
 	# fade turns the supporting foot with the hips for several frames.
 	if (
-		not advancing and not _swimmer and draw_turn == 0.
+		not advancing and not _swimmer and draw_turn == 0. and strike_turn == 0.
 		and (_moved or engaged or steering or _pivot_step < 1. or _replant)
 		and not riding and (not leap or leap.flight <= 0. or leap.flight >= 1.)
 		and fallen == 0. and _work < .05 and _plant < .05 and not study
@@ -769,7 +806,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	p.x += side * (.034 * _work + lift * .041 * pace)
 	# The leading sole travels in an arc, contacts before peak effort, then
 	# keeps its world-space mark while the upper body completes its follow-through.
-	if side == _step_side:
+	if side == _step_side and not strike_turn:
 		p.y += sin(PI * _plant) * .054
 		p.z += _step_length * _plant
 		p.x += side * .034 * _plant
@@ -844,7 +881,9 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		p.x = side * maxf(.043, p.x * side)
 	# Keep the supporting heel on its old world mark while the leading
 	# foot turns, then release into the second swing without crossing knees.
-	if draw_turn != 0. and 1. - swing_clock < 1.32 * release_phase():
+	if strike_turn:
+		p = _strike_step(leg, side, p)
+	elif draw_turn != 0. and 1. - swing_clock < 1.32 * release_phase():
 		p = _draw_step(leg, side, p)
 	elif _pivot_step < 1. and _work < .05 and _plant < .05:
 		var old := _rig.to_local(leg.pivot)
@@ -921,9 +960,36 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	return p
 
 
-# Cutting stance short moves the next target from the front of the
-# stride to the back. Start at the previous world contact and accelerate
-# through the swing. Keep the speed cap until we catch the moving target.
+func _strike_step(leg: Dictionary, side: float, rest: Vector3) -> Vector3:
+	var first := side == signf(strike_turn)
+	var index := 0 if first else 1
+	if first and _strike_step_phase > 1.5:
+		index = 2
+	var swing := clampf(_strike_step_phase - index, 0., 1.)
+	var weight := lerpf(swing, smoothstep(0., 1., swing), .20 if first else .28)
+	var midpoint := .55 if side == _step_side else .53
+	var from := midpoint if index == 2 else 0.
+	var to := midpoint if index == 0 else 1.
+	var start := _strike_start + strike_turn * from
+	var end := _strike_start + strike_turn * to
+	if to == 1.:
+		end += angle_difference(end, _strike_facing)
+		if index == 1:
+			end += _strike_prediction * (1. - smoothstep(2., 2.7, _strike_step_phase))
+	var goal := rest
+	if side == _step_side and to == 1.:
+		goal += Vector3(side * .034, 0., _step_length)
+	leg.heading = lerpf(start, end, weight)
+	var origin := rest.rotated(Vector3.UP, start - _old_facing)
+	var destination := goal.rotated(Vector3.UP, end - _old_facing)
+	var point := origin.lerp(destination, weight)
+	var lift := sin(PI * swing)
+	if index == 1:
+		point += (destination - origin).cross(Vector3.UP).normalized() * signf(strike_turn) * .064 * lift
+	point.y += (.058 if first else .082) * lift
+	return point
+
+
 func _draw_step(leg: Dictionary, side: float, p: Vector3) -> Vector3:
 	var phase := (1. - swing_clock) / release_phase()
 	var first := signf(draw_turn) == side
@@ -960,6 +1026,9 @@ func _draw_step(leg: Dictionary, side: float, p: Vector3) -> Vector3:
 	return p
 
 
+# Cutting stance short moves the next target from the front of the
+# stride to the back. Start at the previous world contact and accelerate
+# through the swing. Keep the speed cap until we catch the moving target.
 func _redirect(leg: Dictionary, side: float, p: Vector3, dt: float) -> Vector3:
 	var from := _rig.to_local(leg.pivot)
 	from.y = leg.last_goal.y
@@ -991,7 +1060,7 @@ func _toe_roll(leg: Dictionary, index: int) -> float:
 
 func _yaw(leg: Dictionary, index: int) -> float:
 	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
-	if draw_turn != 0.:
+	if draw_turn != 0. or strike_turn:
 		outward += angle_difference(_old_facing, leg.heading)
 	elif _pivot_step < 1. and _work < .05 and _plant < .05:
 		outward += clampf(angle_difference(_old_facing, leg.heading), -.91, .91)
@@ -1282,6 +1351,8 @@ func animate(
 		var compression := .5 + .5 * cos(beat * 2. + .54)
 		offset.y -= .016 * _heft * compression * _move * balance
 		var swivel := sin(TAU * _pivot_step) * _pivot_side * _pivot_weight * balance * (1. - _move)
+		if strike_turn:
+			swivel = sin(PI * _strike_step_phase) * signf(strike_turn) * balance
 		var catch := sin(PI * minf(1., _stopping / .32)) * _deceleration * balance
 		var support_side := 1. if _landing_leg == 0 else -1.
 		var transfer := support_side * sin(TAU * minf(1., _stopping / .334)) * catch

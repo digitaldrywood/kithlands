@@ -546,6 +546,7 @@ func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
 				spell_release.emit(Vector3.INF, Color.WHITE)
 			bones.volley.target = Vector3.INF
 			bones.draw_turn = 0.
+			bones.strike_turn = 0.
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		_finish_strike()
 		_melee_lunge = false
@@ -869,7 +870,12 @@ func _process(dt: float) -> void:
 			rotation.y = rotate_toward(rotation.y, target, dt * turn_rate)
 		elif not hostile and attack > 0. and (is_instance_valid(melee_recipient) or is_instance_valid(spell_recipient)):
 			var plant_time: float = maxf(0., (attack - 1. + .7 * bones.release_phase()) / rate)
-			var turn_time := absf(angle_difference(rotation.y, facing)) / STRIKE_TURN_RATE
+			var arc := angle_difference(rotation.y, facing)
+			var turn_time := absf(arc) / STRIKE_TURN_RATE
+			if attack == 1. and _strike_delay == 0. and melee_recipient and not mount and not jumping and speed < .03 and turn_time >= .24:
+				bones.begin_strike_turn(rotation.y, arc)
+			if bones.strike_turn:
+				bones.aim_strike_step(facing, maxf(plant_time, turn_time) + .14 * bones.release_phase() / rate)
 			var delay := clampf(turn_time - plant_time, 0., minf(dt, .25 - _strike_delay))
 			_strike_delay += delay
 			attack_dt -= delay

@@ -181,7 +181,7 @@ func _staff_clearance(actor: Node3D, label: String) -> void:
 	_check(closest >= .32 and crown >= .24, label + " staff crossed the body")
 
 
-func _rear_strike(actor: ACTOR, label: String) -> void:
+func _rear_strike(actor: ACTOR, label: String, angle: float, sidestep := false) -> void:
 	if not actor.bones.has_melee_pose():
 		return
 	var target := Node3D.new()
@@ -193,13 +193,15 @@ func _rear_strike(actor: ACTOR, label: String) -> void:
 	var slide := 0.
 	var slowest := 0.
 	var first_step := 0.
+	var support_drift := 0.
+	var peak_speed := 0.
 	for hz in [24, 30, 60, 120]:
 		contacts.clear()
 		actor.facing_target = false
 		var dt := 1. / float(hz)
 		for tick in 12:
 			actor._process(dt)
-		var forward := -actor.global_basis.z.normalized()
+		var forward := actor.global_basis.z.normalized().rotated(Vector3.UP, angle) if angle != PI else -actor.global_basis.z.normalized()
 		target.global_position = actor.global_position + forward * 1.6
 		actor.facing_target = true
 		actor.aim = target.global_position
@@ -209,14 +211,31 @@ func _rear_strike(actor: ACTOR, label: String) -> void:
 		var hand: MeshInstance3D = actor.attire.relics.hand
 		var edge := Vector3.UP * hand.get_aabb().end.y
 		var tip := _point(actor, "WristR", hand.transform * edge)
+		var initial := forward
 		var plant := Vector3.INF
+		var previous_feet: Array[Vector3] = []
+		for leg in bones._legs:
+			previous_feet.append(bones.to_global(bones.get_bone_global_pose(leg.foot).origin))
 		for tick in hz:
+			if sidestep:
+				forward = initial.rotated(Vector3.UP, .32 * smoothstep(.06, .23, tick * dt))
+				target.global_position = actor.global_position + forward * 1.6
+				actor.aim = target.global_position
 			var yaw := actor.rotation.y
 			actor._process(dt)
 			var turn := absf(angle_difference(yaw, actor.rotation.y))
 			worst = maxf(worst, turn / dt)
 			if tick == 0:
 				first_step = maxf(first_step, tip.distance_to(_point(actor, "WristR", hand.transform * edge)))
+			if previous_feet and (contacts.is_empty() or tick * dt <= slowest + dt):
+				var support := INF
+				for i in previous_feet.size():
+					var ankle: Vector3 = bones.to_global(bones.get_bone_global_pose(bones._legs[i].foot).origin)
+					var travel := ankle.distance_to(previous_feet[i])
+					support = minf(support, travel)
+					peak_speed = maxf(peak_speed, travel / dt)
+					previous_feet[i] = ankle
+				support_drift = maxf(support_drift, support)
 			if bones._plant > .999 and bones._legs:
 				var leg = bones._legs[int(bones._step_side > 0.)]
 				var foot: Vector3 = bones.to_global(bones.get_bone_global_pose(leg.foot).origin)
@@ -227,6 +246,8 @@ func _rear_strike(actor: ACTOR, label: String) -> void:
 			if contacts.is_empty():
 				slowest = maxf(slowest, (tick + 1) * dt)
 		_check(contacts.size() == 1 and contacts[0].normalized().dot(forward) > .999, label + " missed rear contact at %d Hz" % hz)
+	print(label, " support ", support_drift, " m, peak ankle speed ", peak_speed)
+	_check(support_drift < .026 and peak_speed < 7., label + " lost support during windup")
 	print(label, " rear yaw ", worst, " rad/s, tip ", first_step, " m, plant ", slide, " m, windup ", slowest)
 	_check(worst <= 12.01 and first_step < .6 and slide < .026 and slowest < .36, label + " abrupt turn, foot slide or stalled contact")
 	actor.melee_contact.disconnect(record)
@@ -276,7 +297,9 @@ func _run() -> void:
 			_swing(actor, label)
 			_guard_turn(actor, label)
 			_staff_clearance(actor, label)
-			_rear_strike(actor, label)
+			for angle in [PI, -2.82, 2.82]:
+				_rear_strike(actor, label + " " + str(angle), angle)
+			_rear_strike(actor, label + " sidestep", -3.12, true)
 			actor.free()
 			count += 1
 	_check(largest_drift < .006, "swing drift exceeds 6 mm")
