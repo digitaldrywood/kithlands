@@ -1,5 +1,11 @@
 # The Old Mill visual benchmark
 
+## Review standing and moving jumps
+
+Run `node client/e2e/expedition-turn.mjs PORT --jump-study` on a browser profile export. To examine one case add `--hero=rook --motion=moving --aspect=side`. Each hero’s jumps.json records the phase, contact events, lift, travel and camera.
+
+When a visible Mac window is acceptable, run `FIELD_JUMP_STUDY=1 scripts/expedition.command mac --resolution 1280x720`. The launch uses a private server, a temporary save directory and nine disposable slots. Leave PROFILE_OUT unset to generate a unique capture prefix. Look for nine sampled founders and PROFILE finished, then review 432 PNGs in the printed location. Match each hero, jump type, camera and phase to the browser run. Headless validation checks events and camera data only and reports PROFILE headless samples validated.
+
 ## Match Glasshouse Hollow and Ashfall Orchard across renderers
 
 For native motion review add `FIELD_COAST_RECORD=1` to the Metal command with a fresh absolute `PROFILE_OUT` prefix and 1280×720 resolution. The recorder enables benchmark and coastal motion and writes 145 JPEGs per turn under `PREFIX-coast/`, capped at 192 MiB in total. Check the log for `PROFILE coast recording 435 frames` and `PROFILE finished`. Review `fenn-coast`, `rook-coast` and `rook-vent` in numerical order from 000 to 144. Use the separate timing windows to judge performance. Reading pixels and saving images can slow the recorded turns.

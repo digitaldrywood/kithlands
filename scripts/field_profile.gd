@@ -207,6 +207,17 @@ func _stage_region(snapshot: Dictionary, zone: Dictionary) -> void:
 
 
 func _tour() -> void:
+	if not OS.has_feature("web") and OS.get_environment("FIELD_JUMP_STUDY") == "1" and OS.has_environment("FIELD_JUMP_ROSTER"):
+		var passed := await _native_jumps()
+		game.feedback.silence()
+		for layer in game.climate.players.values():
+			layer.stop()
+		for frame in 10:
+			await get_tree().process_frame
+		var result := "PROFILE headless samples validated" if DisplayServer.get_name() == "headless" else "PROFILE finished"
+		print(result if passed else "PROFILE incomplete")
+		await game.shutdown(int(not passed))
+		return
 	while not game.booted:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -583,6 +594,51 @@ class StrikeMark extends Node3D:
 	var anchor_height := 2.36
 
 
+func _native_jumps() -> bool:
+	var roster = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("FIELD_JUMP_ROSTER")))
+	if not roster is Array or roster.size() != 9 or OS.get_environment("PROFILE_OUT").is_empty():
+		push_error("Expected nine founders and a capture prefix")
+		return false
+	game.link.set_process(false)
+	game.set_process(false)
+	print("PROFILE revision ", ProjectSettings.get_setting("kithlands/benchmark_revision", "unknown"))
+	print("PROFILE renderer ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_current_rendering_method())
+	var endpoint: String = game.link.endpoint.get_slice("?", 0)
+	var seen := {}
+	for founder in roster:
+		var hero: String = founder.id
+		if seen.has(hero) or game.link.in_flight:
+			push_error("Unexpected starter state for " + hero)
+			return false
+		seen[hero] = true
+		game.link.endpoint = endpoint + "?slot=%d" % seen.size()
+		game.link.initialized = false
+		game.link.intent = {"action": "create:%s:%s" % [hero, founder.trait]}
+		game.link._send(Vector2.ZERO)
+		var deadline := Time.get_ticks_msec() + 30000
+		while game.link.in_flight or not game.booted:
+			if Time.get_ticks_msec() >= deadline:
+				push_error("Missing native jump homeland for " + hero)
+				return false
+			await get_tree().process_frame
+		game.link.set_process(false)
+		var leader: Dictionary = game.state.party[int(game.state.leader)]
+		if leader.hero_id != hero or game.state.story.id != hero:
+			push_error("Wrong native jump founder for " + hero)
+			return false
+		game.curtain.hide()
+		game.center = game.actors[leader.id].position
+		game._follow_party(0.)
+		if game.region._active_land != hero:
+			push_error("Wrong terrain for " + hero)
+			return false
+		await _jump_study(["side", "rear", "play"], ["standing", "moving"])
+		if _failed:
+			return false
+		print("PROFILE sampled ", hero, " standing and moving")
+	return true
+
+
 func _jump_study(views: Array, modes: Array) -> void:
 	const JUMP := preload("res://field_jump.gd")
 	var lead: Dictionary = game.state.party[int(game.state.leader)].duplicate()
@@ -605,6 +661,7 @@ func _jump_study(views: Array, modes: Array) -> void:
 	actor.bones._phase = 0.
 	actor._stride.reset(actor.position)
 	for mode in ["standing", "moving"]:
+		var previous := -1.
 		var elapsed := -.6
 		var packet := elapsed
 		var events := []
@@ -631,6 +688,7 @@ func _jump_study(views: Array, modes: Array) -> void:
 				start = actor.position
 				if not actor.jump(profile, false):
 					push_error("Jump study refused for " + lead.hero_id)
+					_failed = true
 					return
 				actor.bones.leap.contact.connect(func(land: bool): events.append("touchdown" if land else "takeoff"))
 			if mode not in modes:
@@ -644,18 +702,36 @@ func _jump_study(views: Array, modes: Array) -> void:
 				"distance": actor.position.distance_to(start), "jumping": actor.jumping,
 				"lift": actor.bones.leap.lift if actor.jumping else 0.,
 			}
+			var expected := [phase] if phase in ["takeoff", "touchdown"] else []
+			if (
+				events != expected or actor.jumping != (phase != "planted")
+				or (phase == "apex" and absf(sample.lift - profile.height) >= .001)
+				or (phase in ["takeoff", "touchdown", "planted"] and absf(sample.lift) >= .001)
+				or (mode == "standing" and sample.distance >= .001)
+				or (mode == "moving" and sample.distance <= previous)
+			):
+				push_error("Invalid jump sample " + JSON.stringify(sample))
+				_failed = true
+				return
+			previous = sample.distance
 			for view in views:
 				game.camera.transform = play
 				if view != "play":
 					var axis := Vector3.BACK if view == "side" else Vector3.LEFT
 					game.camera.position = center + axis * radius + Vector3.UP * .35
 					game.camera.look_at(center)
-				await RenderingServer.frame_post_draw
-				await RenderingServer.frame_post_draw
+				var headless := DisplayServer.get_name() == "headless"
+				if not headless:
+					await RenderingServer.frame_post_draw
+					await RenderingServer.frame_post_draw
 				var label := "jump-%s-%s-%s-%s" % [lead.hero_id, mode, view, phase]
 				sample.camera = _benchmark_camera()
+				if headless:
+					print("PROFILE dry ", label, " ", JSON.stringify(sample))
+					continue
 				_capture_motion(label, sample)
-				await _wait_for_capture(label)
+				if OS.has_feature("web"):
+					await _wait_for_capture(label)
 				if _failed:
 					return
 			game.camera.transform = play

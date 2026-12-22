@@ -38,6 +38,25 @@ mkdir -p "$out/game"
 save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
 tour=profile
+jump_save_dir=""
+cleanup_jump_save() {
+  if [[ -n "$jump_save_dir" && "$jump_save_dir" == "$PWD/client/tmp/jump-save-"???????? ]]; then
+    rm -rf -- "$jump_save_dir"
+  fi
+}
+if [[ "$mode" == mac && "${FIELD_JUMP_STUDY:-}" == 1 ]]; then
+  if [[ "${FIELD_DEATH:-}" == 1 || -n "${FIELD_SCENARIO:-}" || -n "${FIELD_PROOF:-}" ]]; then
+    echo "The native jump study needs empty QA slots and its own profile." >&2
+    exit 2
+  fi
+  FIELD_PROFILE=1
+  export FIELD_JUMP_ROSTER="$PWD/shared/field_roster.json"
+  if [[ -z "${PROFILE_OUT:-}" ]]; then
+    PROFILE_OUT="$(mktemp -d "$PWD/client/tmp/field-jumps-XXXXXXXX")/native"
+    export PROFILE_OUT
+  fi
+  echo "Jump study capture prefix: $PROFILE_OUT"
+fi
 if [[ "${FIELD_DEATH:-}" == 1 ]]; then
   if [[ "$mode" == app ]]; then echo "Use mac or web for the death study." >&2; exit 2; fi
   FIELD_PROFILE=1
@@ -55,6 +74,10 @@ fi
 qa="${FIELD_PROFILE:-}${FIELD_PROOF:-}"
 if [[ "$mode" == app || "$mode" == build ]]; then
   save=""
+elif [[ "$mode" == mac && "${FIELD_JUMP_STUDY:-}" == 1 ]]; then
+  jump_save_dir=$(mktemp -d "$PWD/client/tmp/jump-save-XXXXXXXX")
+  trap cleanup_jump_save EXIT
+  save="$jump_save_dir/qa.json"
 elif [[ -n "$qa" ]]; then
   save=$(mktemp -d)/qa.json
   if [[ -n "${FIELD_SCENARIO:-}" ]]; then
@@ -139,7 +162,7 @@ if [[ "$mode" == app ]]; then
 fi
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.
-if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) ]]; then args+=(-create); fi
+if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) || -n "$jump_save_dir" ]]; then args+=(-create); fi
 if [[ "$mode" != mac ]]; then
   cp scripts/expedition.html "$out/game/expedition.html"
   if [[ "${FIELD_PACKS:-1}" == 1 ]]; then
@@ -186,7 +209,13 @@ if [[ -n "$qa" ]]; then args+=(-port 0); fi
 ready=$(mktemp)
 "$out/field" "${args[@]}" -report-port >"$ready" &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; rm -f "$ready"' EXIT
+cleanup_field() {
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  rm -f "$ready"
+  cleanup_jump_save
+}
+trap cleanup_field EXIT
 for ((i=0; i<600; i++)); do
   if [[ -s "$ready" ]]; then break; fi
   if ! kill -0 "$pid" 2>/dev/null; then echo "Expedition server exited before launch." >&2; exit 1; fi
