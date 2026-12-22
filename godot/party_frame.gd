@@ -438,8 +438,12 @@ static func mana_label(amount: int, cost: int) -> String:
 
 static func draw_mana(hud, bar: Rect2, member: Dictionary, cost: int, tooltip := false) -> void:
 	var amount := int(member.mana)
+	var size := 20 if not tooltip and bar.size.y >= 25. else 12
 	if cost <= 0:
-		hud._text(bar, "%d / %d" % [amount, member.max_mana], 12, Color.WHITE)
+		var text := "%d / %d" % [amount, member.max_mana]
+		if hud.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > bar.size.x:
+			text = str(amount)
+		hud._text(bar, text, size, Color.WHITE)
 		return
 	var unit := bar.size.x / maxf(member.max_mana, 1.)
 	var spent := Rect2(bar.position, bar.size)
@@ -452,7 +456,7 @@ static func draw_mana(hud, bar: Rect2, member: Dictionary, cost: int, tooltip :=
 	var label := mana_label(amount, cost)
 	if tooltip and not shortfall:
 		label += " mana"
-	hud._text(bar, label, 13 if tooltip else 12, Color.WHITE)
+	hud._text(bar, label, 13 if tooltip else size, Color.WHITE)
 
 
 static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
@@ -481,12 +485,16 @@ static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 		hud.canvas.draw_rect(label.grow(-1.), Color("490d09ae"))
 		hud._text(label, amount, 13, Color("ffedbf"))
 		bar.size.x -= width
-	hud._text(bar, health_label(hud.font, bar.size.x, member), 12, Color.WHITE)
+	var size := 20 if bar.size.y >= 25. else 12
+	var value := health_label(hud.font, bar.size.x, member, size)
+	while size > 12 and hud.font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > bar.size.x:
+		size -= 1
+	hud._text(bar, value, size, Color.WHITE)
 
 
-static func health_label(font: Font, width: float, member: Dictionary) -> String:
+static func health_label(font: Font, width: float, member: Dictionary, size := 12) -> String:
 	var health := "%d / %d" % [member.hp, member.max_hp]
-	if font.get_string_size(health, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x <= width:
+	if font.get_string_size(health, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= width:
 		return health
 	return str(int(member.hp))
 

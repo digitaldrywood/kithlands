@@ -168,6 +168,8 @@ func _initialize() -> void:
 	member.max_hp = 24
 	assert(Frame.health_label(ThemeDB.fallback_font, 114., member) == "6 / 24")
 	assert(Frame.health_label(ThemeDB.fallback_font, 18., member) == "6")
+	assert(Frame.health_label(ThemeDB.fallback_font, 114., member, 20) == "6 / 24")
+	assert(Frame.health_label(ThemeDB.fallback_font, 43., member, 20) == "6")
 	member.impact_damage = 4
 	member.impact = .75
 	assert(Frame.impact_segment(bar, member, .2) == Rect2(90.5, 41., 19., 15.))

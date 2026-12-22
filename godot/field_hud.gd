@@ -1522,8 +1522,10 @@ func _member(i: int) -> void:
 			GOLD
 		)
 		Frames.roundel(sheet, tip + Vector2(-28, 0), 3, accent)
-	_text(Rect2(x + 65, y + 1, 88, 23), m.name, 17, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-	FOCUS.condition(self, m, x, y, accent)
+	var phone := r.size.y >= 88.
+	var header_y := r.position.y + 3 if phone else y
+	_text(Rect2(x + 65, header_y + 1, 88, 23), m.name, 20 if phone else 17, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	FOCUS.condition(self, m, x, header_y, accent)
 	if m.get("aid"):
 		PARTY_FRAME.draw_recovery(self, Rect2(x + 65, y + 26, 114, 32), m.aid)
 		return
@@ -1534,11 +1536,10 @@ func _member(i: int) -> void:
 		spell = info
 	for resource in 2:
 		var life := resource == 0
+		var bar := Rect2(x + 65, header_y + 26 + resource * (28 if phone else 17), bar_width, 25 if phone else 15)
 		if not life and not spell.is_empty():
-			var track := Rect2(x + 65, y + 43, bar_width, 15)
-			PARTY_FRAME.draw_channel(self, track, m, spell)
+			PARTY_FRAME.draw_channel(self, bar, m, spell)
 			continue
-		var bar := Rect2(x + 65, y + 26 + resource * 17, bar_width, 15)
 		var amount: int = m.hp if life else m.mana
 		var limit: int = m.max_hp if life else m.max_mana
 		var health := Color("aa4637") if m.get("wound", 0.0) > 0.0 else Color("218554")
