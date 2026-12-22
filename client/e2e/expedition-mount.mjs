@@ -794,8 +794,15 @@ async function exerciseMount() {
     await page.mouse.up();
   }
   await shot("landed", 900);
-  const moved = await frame((f) => f.mount.riding);
+  const moved = await frame(() => true);
   const end = moved.party[moved.leader];
+  assert(
+    moved.mount.riding,
+    "Dismounted at " +
+      [end.x, end.z].join(", ") +
+      " after jump. " +
+      (moved.mount.ride_blocked || moved.message || ""),
+  );
   const distance = Math.hypot(end.x - start.x, end.z - start.z);
   assert(distance > 0.5, "Mounted hero did not move");
   if (process.argv.includes("--turn")) {

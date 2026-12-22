@@ -117,6 +117,8 @@ var rider_lift := 0.
 var hoof_position := Vector3.ZERO
 var _pace := 0.
 var _rider_lean := 0.
+var _rider_roll := 0.
+var _lateral_speed := 0.
 var _direction := Vector3.BACK
 var _spacing_scale := 1.
 var _clearance_parts: Array[MeshInstance3D] = []
@@ -877,7 +879,15 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_pivot_neck = lerpf(_pivot_neck, _pivot_look, 1. - exp(-dt * 13.))
 	_pivot_rider = lerpf(_pivot_rider, _pivot_neck, 1. - exp(-dt * 10.))
 	_rider_lean = move_toward(_rider_lean, .124 * _pace * _direction.z, (.7 if leap else 1.4) * dt)
-	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, .32 * (_pivot_rider - turn_lean), -.22 * _bank)
+	var sideways := clampf(travel.x / maxf(dt, .001), -7., 7.)
+	var shift_roll := 0.
+	if leap or distance >= .95:
+		_lateral_speed = sideways
+	else:
+		shift_roll = -.12 * atan(.34 * (sideways - _lateral_speed))
+		_lateral_speed = lerpf(_lateral_speed, sideways, 1. - exp(-dt * 10.))
+	_rider_roll = lerpf(_rider_roll, shift_roll, 1. - exp(-dt * 11.))
+	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, .32 * (_pivot_rider - turn_lean), _rider_roll - .22 * _bank)
 	var audible := not leap and speed > .2 and distance <= .95
 	var individual := _walk > 0. or _gait_change > 0.
 	for i in _legs.size():
