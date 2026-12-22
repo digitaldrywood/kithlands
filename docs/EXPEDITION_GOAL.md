@@ -544,7 +544,7 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] [Keep fallen leaves clear of kiln vents and break up the sand along reef paths](EXPEDITION_PROGRESS.md#december-18--orchard-paving-and-reef-sand)
 - [x] [Grow linked sea fans and taper the hot seams in basalt](EXPEDITION_PROGRESS.md#december-18--sea-fans-and-cooled-seams)
 - [x] [Inspect the nursery, basalt and vent camera arcs in Chrome](EXPEDITION_PROGRESS.md#december-19--pearl-layers-and-molten-vents) including 27 moving frames and the seven fixed views.
-- [ ] Compare the same seven geology views and continuous camera motion on native Metal. [Matching fog to the camera](EXPEDITION_PROGRESS.md#december-21--matching-fog-to-the-camera) · [Browser path checks](EXPEDITION_PROGRESS.md#december-21--checking-the-camera-paths) · Include the [nine matched building views](EXPEDITION_PROGRESS.md#december-20--glasshouse-doors-and-foundations) from Chrome. [Two Chrome runs](EXPEDITION_PROGRESS.md#december-20--matching-coastal-camera-positions) matched all 34 poses. [Matched browser arrivals and nursery](EXPEDITION_PROGRESS.md#december-20--glasshouse-rib-nursery) inspected. Measure the cost of reflected lava on Metal. [GPU timing is instrumented](EXPEDITION_PROGRESS.md#december-19--ashfall-gpu-timing), awaiting the native run.
+- [ ] Compare the same seven geology views and continuous camera motion on native Metal. [December 22 browser route](EXPEDITION_PROGRESS.md#december-22--two-regions-and-nine-weather-cycles) · [Matching fog to the camera](EXPEDITION_PROGRESS.md#december-21--matching-fog-to-the-camera) · [Browser path checks](EXPEDITION_PROGRESS.md#december-21--checking-the-camera-paths) · Include the [nine matched building views](EXPEDITION_PROGRESS.md#december-20--glasshouse-doors-and-foundations) from Chrome. [Two Chrome runs](EXPEDITION_PROGRESS.md#december-20--matching-coastal-camera-positions) matched all 34 poses. [Matched browser arrivals and nursery](EXPEDITION_PROGRESS.md#december-20--glasshouse-rib-nursery) inspected. Measure the cost of reflected lava on Metal. [GPU timing is instrumented](EXPEDITION_PROGRESS.md#december-19--ashfall-gpu-timing), awaiting the native run.
 - [x] Emissive cracks and cooling lava
 - [x] Dynamic illumination from lava
 - [x] Drifting embers and ash
@@ -860,6 +860,7 @@ starter region.
 Each region must feel like a distinct civilization with its own:
 
 - [ ] Geography
+- [x] [Check weather and ground material state for all 72 starter weather slots](EXPEDITION_PROGRESS.md#december-22--two-regions-and-nine-weather-cycles) in both headless rendering modes.
 - [ ] Climate · [Sun, rain and moonlight](proofs/expedition-horizon-QarEUsVA/skies.webp) compared at five Far Roads stops.
 - [ ] Lighting
 - [ ] Architecture · [Barley Narrows bakehouses](proofs/expedition-cargo-YCi6pUoo/ovens.webp) now open painted shutters over warm panes as each delivery arrives. Other settlements remain under review.
