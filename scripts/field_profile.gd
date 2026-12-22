@@ -1434,10 +1434,20 @@ func _travel(laps: int) -> void:
 	var baseline: Dictionary = game.state.duplicate(true)
 	var failed := false
 	var checkpoint := false
+	var recording := false
 	var browser
 	if OS.has_feature("web"):
 		browser = JavaScriptBridge.get_interface("window")
 		checkpoint = "checkpoint=1" in str(browser.location.search).trim_prefix("?").split("&")
+		recording = "recordAudio=1" in str(browser.location.search).trim_prefix("?").split("&")
+	if recording:
+		var ready_by := Time.get_ticks_msec() + 30000
+		while not browser.travelAudioReady:
+			if Time.get_ticks_msec() > ready_by:
+				push_error("Travel recorder did not start")
+				print("PROFILE incomplete")
+				return
+			await get_tree().process_frame
 	for lap in laps:
 		for zone in game.world.origins:
 			var start := Time.get_ticks_msec()
@@ -1447,6 +1457,8 @@ func _travel(laps: int) -> void:
 			for actor in packet.party:
 				actor.x = zone.x + 1.2 * int(actor.id)
 				actor.z = zone.z
+			if recording:
+				browser.recordArrival(zone.id)
 			game.receive(packet)
 			# Web can fetch both the homeland and its resident rig. Do not
 			# time the first loading overlay as the destination frame.
@@ -1458,6 +1470,16 @@ func _travel(laps: int) -> void:
 			var first := Time.get_ticks_msec() - start
 			for frame in 11:
 				await RenderingServer.frame_post_draw
+			if recording:
+				var until := Time.get_ticks_msec() + 17000
+				var next_observation := Time.get_ticks_msec()
+				while Time.get_ticks_msec() < until:
+					if Time.get_ticks_msec() >= next_observation:
+						game.feedback.observe(packet, game.climate.active, game.weather.current)
+						next_observation = Time.get_ticks_msec() + 250
+					await get_tree().process_frame
+				var score = game.feedback.score
+				browser.recordDeparture(game.climate.active, score.PARTS[score.LEADS[score.movement]], score.pack == null)
 			if game.region._active_land != zone.id:
 				push_error("Missed destination " + zone.id)
 				failed = true
