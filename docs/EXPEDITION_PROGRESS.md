@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Finding the first clue
+
+Build 8949f1ac names a feature you can spot in [each opening scene](proofs/expedition-landmarks-eEJ7d2C4/openings.webp). Look for the blue stain on Fenn’s table, the glowing rim of Rook’s jar or the fallen nest in Kest’s bracken. Walking into range changes the instruction to an interaction. The hint only mentions F when the opening site has priority.
+
+I inspected all nine touch arrivals in Chrome at 720×1152, 1087×843, 940×540 and back in portrait with `node client/e2e/expedition-turn.mjs 23056 --roster --first-steps --touch`. Every hero stayed in place with the offer pending, no path and no dialogue. The raw and compressed preview packs matched the export. The signed local Mac build passed headless first-quest and save reload checks for Fenn Song and Rook Oath. Native Metal visuals remain open.
+
+Passed `godot --headless --path godot --quit-after 150 --script "$PWD/scripts/field_journal_test.gd"` for all nine landmarks, four input configurations and both distances. In server, `go test ./cmd/mill_preview -run '^Test(StarterInspection|VeteranOpeningReward)$'` passed. Ran `make validate-data` and `make balance-sim` successfully. In client, `npm test -- src/scenes/battle_hud_layout.test.js src/scenes/worldTerrainVisibility.test.js --maxWorkers=1` and `npm run build` passed. The previous full suite through c5e9dd41 passed. A new `make test` started on 8949f1ac.
+
 ## December 22 · Reading the newt before it erupts
 
 In d3d30876 the Cinderling, Bellows Newt and Cinder Tollman spit toward a target, then crouch with a closed jaw and spread their gills before Cooling crust erupts around them. In the [matched Chrome views](proofs/expedition-newt-ggyWEqsi/casts.jpg) the old sequence is on top. Read left to right from Molten seed through the brace, upward heave and impact. In 5a323106 the ground ring, rising wave and local light use the same elapsed time as the HUD between server updates. Only the server determines the impact, affected area and stun.
