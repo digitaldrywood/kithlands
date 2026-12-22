@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Finding a routed drop
+
+Build ccac54b0 shows the bag carrying the featured piece of gear. In headless Chrome, expedition-loot.mjs 23161 --routed right-clicked a single Moss wolf and left the bat untouched. The [receipt](proofs/expedition-carrier-9rgza0Px/receipt.webp) showed 11 gold, Bracken mail of the Heron and Alden’s bag. View opened the [correct piece](proofs/expedition-carrier-9rgza0Px/view-pickup.webp). After reconnecting, [Last loot](proofs/expedition-carrier-9rgza0Px/review.webp) showed the same destination and opened the same item. A separate full-bag Go check follows a helm into the vault, through reload and back into a personal bag. Headless field_finds_test covers a duplicate name, text-only review while stored, withdrawal and a later gold receipt. Targeted loot and storage tests, formatting, five client tests and the client build passed. Mac checks covered local signing, 206 shared files and two headless startup and save reload paths. The browser test used automatic routing and the vault checks were headless.
+
 ## December 22 · Inspecting the sleeves
 
 Build 4714fd55 stows held items during single-hero armor inspection. Compare the [previous buckler overlap](proofs/expedition-pinch-bTTrAQfK/inspection.webp) with the [close-up and restored equipment](proofs/expedition-sleeves-jnYFnis2/inspect.webp). Both bracers and mail sleeves are visible, and the sword and buckler return at full zoom. The headless field_class_picker_test checks starting a lesson from inspection, returning from practice and restoring the full outfit. Headless Chrome expedition-headwear.mjs 23159 --touch passed portrait pinch, creation and save reload with emulated touch. The 154 MiB Mac build passed signature verification, 206 JSON comparisons and the Fenn Song and Rook Oath headless reload checks. Physical touch and native rendering remain open.
