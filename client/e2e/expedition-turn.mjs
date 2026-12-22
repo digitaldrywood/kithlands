@@ -1656,7 +1656,26 @@ for (const [hero, skill] of subjects) {
       await shot("details");
       const council = (await command("")).council;
       assert.equal(council?.replies[0].id, "opening:" + hero);
-      await page.keyboard.press("Enter");
+      if (process.argv.includes("--offer-click")) {
+        assert.equal(hero, "alden");
+        await page.keyboard.press("1");
+        await shot("after-number");
+        const waiting = await command("");
+        assert(waiting.story.offer, "Combat key accepted the quest");
+        assert.equal(waiting.council?.replies[0].id, "opening:" + hero);
+        await page.keyboard.press("Escape");
+        await shot("postponed");
+        const declined = await command("");
+        assert(declined.story.offer && !declined.council);
+        await page.keyboard.press("f");
+        await shot("reopened");
+        assert.equal(
+          (await command("")).council?.replies[0].id,
+          "opening:" + hero,
+        );
+        assert.equal(page.viewportSize().width, 940);
+        await page.mouse.click(120, 468);
+      } else await page.keyboard.press("Enter");
       await shot("accepted");
       const active = (await command("")).story;
       assert(!active.offer);

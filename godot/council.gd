@@ -584,7 +584,7 @@ func _input(event: InputEvent) -> void:
 			_choose(event.keycode - KEY_1)
 		elif sheet.picking and event.keycode in [KEY_1, KEY_2, KEY_3]:
 			sheet.pick_reward(event.keycode - KEY_1)
-		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_1]:
+		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] or (event.keycode == KEY_1 and card.errand.status != "offer"):
 			if sheet.accept.visible:
 				_submit_sheet()
 			elif event.keycode != KEY_1:

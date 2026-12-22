@@ -84,10 +84,17 @@ func _run() -> void:
 	council.show_dialogue()
 	var sheet := council.sheet
 	assert(sheet.visible and not council.scroll.visible and council.shade.color.a == 0)
+	var combat_key := InputEventKey.new()
+	combat_key.keycode = KEY_1
+	combat_key.pressed = true
+	council._input(combat_key)
+	assert(orders.is_empty() and sheet.visible and not sheet.accept.disabled)
 	for view in [Vector2(1087, 843), Vector2(390, 844), Vector2(844, 390)]:
 		sheet.layout(view, view.x < 1000)
 		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
 		assert(sheet.back.position.y > sheet.prize_y + 56)
+		assert(sheet.accept.text == ("Accept quest" if view.x < 1000 else "Accept quest  [Enter]"))
+		assert(sheet.back.text == ("Not now" if view.x < 1000 else "Not now  [Esc]"))
 	for view in [Vector2(720, 1280), Vector2(1280, 2276)]:
 		sheet.layout(view, true)
 		var bounds := Rect2(sheet.position, sheet.size * sheet.scale)

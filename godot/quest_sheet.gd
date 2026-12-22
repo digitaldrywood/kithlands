@@ -27,6 +27,7 @@ const MARKS := {"offer": "!", "active": "•", "ready": "?", "done": "✓"}
 var lead_buttons: Array[Button] = []
 var reward_buttons: Array[Button] = []
 var inspect_button: Button
+var offer_label := ""
 var picking := false
 var reward_index := -1
 var awaiting_reply := false
@@ -340,6 +341,7 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 	split = false
 	close.position = Vector2(WIDTH - 63, 24)
 	close.size = Vector2(42, 42)
+	offer_label = ""
 	reward_index = -1
 	picking = false
 	rules.clear()
@@ -500,6 +502,8 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		accept.position = Vector2(22, y)
 		accept.size = Vector2(246, 50)
 	clue = data.get("optional_loot", {})
+	if data.status == "offer" and accept.visible:
+		offer_label = accept.text
 	back.text = "Not now" if data.status == "offer" else "Farewell"
 	if not clue.is_empty():
 		back.text = "Map clue [M]"
@@ -546,6 +550,13 @@ func _columns(wide: bool, split_height: float) -> void:
 
 
 func layout(view: Vector2, touch: bool) -> void:
+	if offer_label:
+		var shortcut := offer_label + "  [Enter]"
+		var font := accept.get_theme_font("font")
+		var width := font.get_string_size(shortcut, HORIZONTAL_ALIGNMENT_LEFT, -1, accept.get_theme_font_size("font_size")).x
+		accept.text = offer_label if touch or width > 222 else shortcut
+		if clue.is_empty():
+			back.text = "Not now" if touch else "Not now  [Esc]"
 	var fit := page_fit(view, touch)
 	if column_heading:
 		var split_height := maxf(column_top + 98, stacked_height - column_start + 116)

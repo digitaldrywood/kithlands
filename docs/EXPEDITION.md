@@ -10,7 +10,7 @@ Select a nearby instructor’s **Train** caption or press L to open the Almanac 
 
 ## Taking and finishing quests
 
-Every origin starts with a level-one offer. Follow the gold ! and press F nearby or click the marked person or object. Alden talks to Warden Elin and Vara to the court informant. The others inspect a clue, such as Rook’s ember jar or Fenn’s discarded vials. Not now leaves the offer open. Accept quest reveals the first enemy’s location. The heirloom comes after the final chapter.
+Every origin starts with a level-one offer. Follow the gold ! and press F nearby or click the marked person or object. Alden talks to Warden Elin and Vara to the court informant. The others inspect a clue, such as Rook’s ember jar or Fenn’s discarded vials. Choose Not now or press Esc to leave the offer available. Click or tap Accept quest, or press Enter, to reveal the first enemy’s location. Number keys cannot accept an offer. The heirloom comes after the final chapter.
 
 At Kit’s bread quay in Alden, talk to Kit and accept The last bread boat. Stand by either wheat bed and click [Cut wheat](proofs/expedition-bakery-5tzCyDBf/web-wheat-before.webp) in the tracker, click the wheat or press F. When you’re farther away, the tracker opens the map. Each bed holds five sheaves. Cut three for one basket or nine across both beds for all three. The remaining stalks show how much is left. Grind each batch of three at the mill. Bake one basket at a time and take it to any unserved island. Return to Kit after the third delivery to choose your gear.
 
