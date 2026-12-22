@@ -11,7 +11,41 @@ func _check(ok: bool, label: String) -> void:
 			push_error(label)
 
 
+class Landing extends Node3D:
+	func distance_to_floor(point: Vector2, rooms: Array) -> float:
+		var gap := INF
+		for room in rooms:
+			var rect: Rect2 = room.rect
+			var edges := (point - rect.get_center()).abs() - rect.size * .5
+			gap = minf(gap, maxf(edges.x, edges.y))
+		return gap
+
+
+func _north_landing() -> void:
+	var region := Landing.new()
+	var rooms := [{"rect": Rect2(-2.5, -23., 5., 23.)}, {"rect": Rect2(-7., -30., 14., 14.)}]
+	for blocked in [false, true]:
+		if blocked:
+			rooms.append({"rect": Rect2(2.5, -16., 3., 3.)})
+		var court := Court.new("seeds-room_2")
+		court.fire = preload("res://wild_carving.gd").new("embers")
+		var stone_state := court.rng.state
+		var heat_state: int = court.fire.rng.state
+		court._north_landing(region, Vector2.ZERO, rooms, 23.)
+		_check(court.rng.state == stone_state and court.fire.rng.state == heat_state, "Lamp changed paving seed")
+		for mesh in [court, court.fire]:
+			var sides := {}
+			for p: Vector3 in mesh._points:
+				sides[signf(p.x)] = true
+				var gap := Vector2(absf(p.x) - 3.21, p.z + 14.88)
+				_check(gap.length() < .29 and p.y >= .779 and p.y <= 1.681, "Lamp misses bridge cap")
+				_check(region.distance_to_floor(Vector2(p.x, p.z), rooms) > .41, "Lamp blocks crossing")
+			_check(sides.has(-1.) and sides.has(1.) != blocked, "Wrong lamp count")
+	region.free()
+
+
 func _initialize() -> void:
+	_north_landing()
 	for scale: float in [.64, 1.]:
 		var wheel := Court.new("wheel")
 		wheel.fire = preload("res://wild_carving.gd").new("embers")

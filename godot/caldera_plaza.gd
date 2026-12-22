@@ -49,6 +49,8 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 				var world := place + Vector2(stem.x, stem.z)
 				if region.distance_to_floor(world, rooms) >= .67:
 					_lantern(stem)
+		elif not small and u.z < 0.:
+			_north_landing(region, place, rooms, lane.size.y)
 	_wheel(scale)
 	if not small:
 		_coal_bed()
@@ -385,9 +387,21 @@ func _grate(u: Vector3, v: Vector3, s: float) -> void:
 			fire.quad(base, mid - w * side, tip, mid + w * side, BRASS)
 
 
-func _lantern(at: Vector3) -> void:
+func _north_landing(region: Node3D, place: Vector2, rooms: Array, length: float) -> void:
+	var stone_state := rng.state
+	var heat_state: int = fire.rng.state
+	for side: float in [-1., 1.]:
+		var stem := Vector3(3.21 * side, 0., 8.12 - length)
+		var world := place + Vector2(stem.x, stem.z)
+		if region.distance_to_floor(world, rooms) >= .67:
+			_lantern(stem, true)
+	rng.state = stone_state
+	fire.rng.state = heat_state
+
+
+func _lantern(at: Vector3, low := false) -> void:
 	var foot := at + Y * .78
-	var cup := at + Y * 1.4
+	var cup := at + Y * (.95 if low else 1.4)
 	var rim := cup + Y * .24
 	var throat := cup + Y * .62
 	beam(foot, cup, .166, IRON, .115, 8)
