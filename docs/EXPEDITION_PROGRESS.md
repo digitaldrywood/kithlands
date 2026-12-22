@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Clicking a waiting guide
+
+In 78d08db4 a distant click on a paused escort uses the guide’s current position. The party stays put until the player moves. After escorting Bren 4.22 m and reloading at camp, the old post was 5 m away. [The click prompt and tracker both showed 7 m east](proofs/expedition-guide-click-fU9teorr/guide.webp). After walking over, F reopened the conversation and confirming resume moved Bren 0.41 m on his first step. The signed 153 MiB Mac app matched all 206 shared files and passed both Fenn Song and Rook Oath first-quest save reload checks headlessly.
+
+Ran `node client/e2e/expedition-turn.mjs 23125 --guide --escort --pause-guide --hero=alden --from-camp --guide-click`. Two new checks failed before the change and passed afterward in `godot --headless --path godot --script "$PWD/scripts/field_finds_test.gd" --quit-after 600`. The same command passed for field_journal_test.gd and atlas_test.gd. In client, `npx prettier --check e2e/expedition-turn.mjs`, `npm test -- src/scenes/battle_hud_layout.test.js --maxWorkers=1` and `npm run build` passed.
+
 ## December 22 · Skill range and casting time
 
 Build 18328cb2 separates basic attack reach from the range of each class power. For Alden a Pine Hunter can use Quickshot at 9 m while the bow’s basic attack has 8 m reach. At level four with a full party, Ricochet takes 1.1 seconds to cast. Heals without a distance check show casting time without a misleading zero range. Long descriptions receive more vertical space.
@@ -32,7 +38,7 @@ Passed `make validate-data`, `make balance-sim`, `cd server && go test ./cmd/mil
 
 Build 6e3a2649 explains why a missing role cannot join a solo story. The server supplies the restriction to the action bar and the Powers panel. Inspected [Mend in Rook’s story](proofs/expedition-supplies-xOJj35ld/solo-role.webp) with `node client/e2e/expedition-turn.mjs 23111 --hero=rook --opening --solo-powers`. Rook completed the opening quest for 12 XP and 10 gold.
 
-The earlier full suite failed TestReturningBondGates/brin because it skipped both new bell signals. Commit af5baf84 uses the same two replies and intervening save reloads as TestRollCallResume before checking the final dialogue and journal. Passed `cd server && go test ./cmd/mill_preview -run '^Test(ReturningBondGates|RollCallResume|FieldHighLevelSoloStillBasic)$' -count=1`, `godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_powers_test.gd"`, `make balance-sim` and, in client, `npx prettier --check e2e/expedition-turn.mjs`, `npm test -- src/scenes/battle_hud_layout.test.js --maxWorkers=1` and `npm run build`. The signed 153 MiB Mac bundle matched all 206 shared JSON files and passed headless first-quest save reloads for Fenn Song and Rook Oath. Full suite rerun pending.
+The earlier full suite failed TestReturningBondGates/brin because it skipped both new bell signals. Commit af5baf84 uses the same two replies and intervening save reloads as TestRollCallResume before checking the final dialogue and journal. Passed `cd server && go test ./cmd/mill_preview -run '^Test(ReturningBondGates|RollCallResume|FieldHighLevelSoloStillBasic)$' -count=1`, `godot --headless --quit-after 600 --path godot --script "$PWD/scripts/field_powers_test.gd"`, `make balance-sim` and, in client, `npx prettier --check e2e/expedition-turn.mjs`, `npm test -- src/scenes/battle_hud_layout.test.js --maxWorkers=1` and `npm run build`. The signed 153 MiB Mac bundle matched all 206 shared JSON files and passed headless first-quest save reloads for Fenn Song and Rook Oath. The full `make test` rerun passed through 6e3a2649, including TestReturningBondGates/brin.
 
 ## December 22 · Counting supplies before pickup
 
