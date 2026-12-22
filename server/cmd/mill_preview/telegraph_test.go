@@ -174,6 +174,37 @@ func TestImpactWithinStep(t *testing.T) {
 	}
 }
 
+func TestImpactSharedStepRescue(t *testing.T) {
+	f, first := startProfileFight(t, mixedParty(t))
+	second := &f.Foes[1]
+	second.point, second.Chasing, second.Level = first.point, true, 5
+	f.world.Patrols[1].point = second.point
+	f.Members[healer] = f.anchor().add(point{X: -2})
+	f.Members[striker] = f.Members[healer]
+	f.Progress.HP[striker] = 1
+	f.Attack[healer], f.Mana[healer] = 0, 10
+	p := f.profilePair(healer).Normal
+	p.Heal = 85
+	setProfile(t, f, healer, "normal", p)
+	f.markCast(first, f.combatSpec(first.fieldEnemy).Cast, combatStep+.04, 1, f.anchor())
+	f.markCast(second, f.combatSpec(second.fieldEnemy).Cast, combatStep+.02, 1, f.anchor())
+	f.Cooldowns["intercede:"+f.Lineup[tank]] = 2
+	light := f.incomingDamage(first, tank, f.announcedPower(first), true, false)
+	heavy := f.incomingDamage(second, tank, f.announcedPower(second), true, false)
+	lethal := f.intercedeDamage(light) + heavy
+	if lethal <= light+f.intercedeDamage(heavy) || lethal >= f.member(f.Progress, tank).MaxHP {
+		t.Fatal("expected protection order to matter", light, heavy, lethal)
+	}
+	f.Progress.HP[tank] = lethal
+	f.fight(combatStep)
+	before := f.Progress.HP
+	warning := f.frame(false).Party[tank]
+	f.fight(combatStep)
+	if warning.ImpactDamage != lethal || before[tank] <= lethal || before[striker] != 1 || f.Progress.HP[tank] != before[tank]-lethal {
+		t.Fatalf("expected a rescue before %d damage (%d then %d), warned %d, health after heal %v after impact %v", lethal, light, heavy, warning.ImpactDamage, before, f.Progress.HP)
+	}
+}
+
 func TestImpactGuardedChain(t *testing.T) {
 	f, first := profileParty(t)
 	second := &f.Foes[1]

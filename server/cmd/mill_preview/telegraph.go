@@ -14,7 +14,8 @@ type impactDamage struct {
 }
 
 func (f *fieldSession) simultaneousDamage(j int, at float64) impactDamage {
-	return f.impactWindow(j, at-impactTolerance, at+impactTolerance, nil, f.Shield)
+	deadline := max(combatStep, at)
+	return f.impactWindow(j, deadline-impactTolerance, deadline+impactTolerance, nil, f.Shield)
 }
 
 func (f *fieldSession) survivesWarnings(j int, interrupted *foeState) bool {
@@ -32,7 +33,7 @@ func (f *fieldSession) forecastGuard(e *foeState, duration float64, tideHeal int
 		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 			continue
 		}
-		hits := f.impactWindow(j, 0, e.Remaining+impactTolerance, nil, max(f.Shield, duration))
+		hits := f.impactWindow(j, 0, max(combatStep, e.Remaining)+impactTolerance, nil, max(f.Shield, duration))
 		damage := f.predictedDamage(j, hits.firstAt, hits)
 		hp := f.Progress.HP[j]
 		if damage >= hp && tideHeal > 0 {
@@ -53,7 +54,8 @@ func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeS
 	var hits impactDamage
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		if e == interrupted || !liveBlast(e) || e.Returning || e.Remaining < start || e.Remaining > end {
+		deadline := max(combatStep, e.Remaining)
+		if e == interrupted || !liveBlast(e) || e.Returning || deadline < start || deadline > end {
 			continue
 		}
 		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
@@ -61,8 +63,11 @@ func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeS
 		}
 		guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())
 		damage := f.incomingDamage(e, j, f.announcedPower(e), true, guarded)
-		if hits.total == 0 || e.Remaining < hits.firstAt-impactTolerance {
-			hits.first, hits.firstAt = damage, e.Remaining
+		if hits.total == 0 || deadline < max(combatStep, hits.firstAt)-impactTolerance {
+			hits.first = damage
+		}
+		if hits.total == 0 || e.Remaining < hits.firstAt {
+			hits.firstAt = e.Remaining
 		}
 		hits.total += damage
 	}
@@ -81,7 +86,8 @@ func (f *fieldSession) predictedDamage(j int, at float64, hits impactDamage) int
 }
 
 func (f *fieldSession) impactLoss(j int, at float64) int {
-	return f.predictedDamage(j, at, f.simultaneousDamage(j, at))
+	hits := f.simultaneousDamage(j, at)
+	return f.predictedDamage(j, hits.firstAt, hits)
 }
 
 func (f *fieldSession) lethalImpact(j int, at float64) bool {

@@ -552,7 +552,7 @@ func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactD
 		if deadline > 0 && e.Remaining <= deadline+impactTolerance {
 			continue
 		}
-		deadline = e.Remaining
+		deadline = max(combatStep, e.Remaining)
 		for j := range f.Progress.Size {
 			hits := &pending[j]
 			hp := f.Progress.HP[j]
@@ -564,7 +564,7 @@ func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactD
 				continue
 			}
 			if hits.total == 0 {
-				hits.first, hits.firstAt = next.first, deadline
+				hits.first, hits.firstAt = next.first, next.firstAt
 			}
 			hits.total += next.total
 			if hits.total >= hp && f.aidVisible(i, j) && canSave(e, j, *hits) {
