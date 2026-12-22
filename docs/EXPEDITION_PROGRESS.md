@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 21 · Finding the reef dispensary
+
+On codex/old-mill-3d at 35746d32, look for a [violet flask above the scalloped canopy](proofs/expedition-shell-guoCOok4/door.webp) at the summit of Glasshouse Hollow. The [ordinary glasshouse at the entrance](proofs/expedition-shell-guoCOok4/arrival.webp) retains its original dome. [Compare the two thresholds](proofs/expedition-shell-guoCOok4/threshold.webp). In the [first side view](proofs/expedition-shell-guoCOok4/clearance.webp) the flask lined up with the hero's head. Two braces now support it above the canopy. This is a visual landmark only.
+
+Blender 4.2.2 rebuilt art/region_origins.py in background mode. Only the Dispensary changed across 294 meshes, from 11,660 to 13,932 triangles. The compressed Fenn world archive grew from 1,341,427 to 1,360,637 bytes. Verified its SHA-256 against the pack served by port 22114. The location still uses one surface. Headless field_exterior_test.gd passed 27 roofs including entrance clearance and the flask profile. Field botany checks, six client tests, client build, local Mac signature, 206 JSON comparisons and Fenn and Rook headless reloads passed.
+
+Ran `FIELD_GLASS=1 FIELD_COAST_MOTION=1 FIELD_DOORWAYS=1 node client/e2e/expedition-benchmark.mjs 22899` in headless Chrome. The report in client/tmp/expedition-benchmark-tsfniS passed --verify-route with FIELD_DOORWAYS=1 for 49 views and 435 camera samples. The 13 building and 34 geology poses matched the previous browser route. All 19 building poses including character lighting matched the intermediate run. The entry, roof and threshold kept 51, 53 and 62 calls. Median entry frame time changed from 16.8 to 16.7 ms. The atoll measured 171 calls versus 170 on the shorter route. A matched native Metal run is still needed.
+
 ## December 21 · Counting the trees in Amber Court
 
 On codex/old-mill-3d at 2671d97c, turning Elm also lit Ash. The [tracker](proofs/expedition-trees-0A0TsBUg/lit.webp) and [journal](proofs/expedition-trees-0A0TsBUg/tree-journal.webp) now both show two of three. Turning a tree can extinguish its neighbors, so the count follows the lights. Opening the arch still controls the reward. A return trip still counts sap samples.
