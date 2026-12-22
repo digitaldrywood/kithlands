@@ -4,6 +4,7 @@ import (
 	"math"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestIcebreakerThreat(t *testing.T) {
@@ -247,6 +248,78 @@ func TestGuardianProfilePriority(t *testing.T) {
 			guard := mode == "guard" || mode == "far" || mode == "spent"
 			if (f.Shield > 0) != guard || (caster.Remaining == 0) != (mode == "interrupt") || f.Target != focus.ID {
 				t.Fatal("wrong defense", f.Shield, caster.Remaining, f.Cooldowns)
+			}
+		})
+	}
+}
+
+func TestGuardFirstHandoff(t *testing.T) {
+	f, caster := profileParty(t)
+	p := f.profilePair(tank).Normal
+	p.Moves = []string{"guard", "interrupt"}
+	setProfile(t, f, tank, "normal", p)
+	f.Members[healer] = f.anchor()
+	f.Progress.HP[healer] = 1
+	f.markCast(caster, "Strike", .09, 2, f.anchor())
+	f.last = time.Unix(100, 0)
+	next := healer
+	f.step(fieldCommand{Leader: &next}, f.last.Add(100*time.Millisecond))
+	if f.Leader != healer || f.Progress.HP[healer] != 1 || caster.Stun <= 0 || f.Cooldowns["interrupt"] <= 0 || f.Shield > 0 {
+		t.Fatal("handoff lost the last available counter", f.Leader, f.Progress.HP, caster.Stun, f.Cooldowns)
+	}
+}
+
+func TestGuardFirstDeadline(t *testing.T) {
+	for _, mode := range []string{"urgent", "other caster", "time to spare", "safe", "guard only", "spent", "far", "hold"} {
+		t.Run(mode, func(t *testing.T) {
+			f, caster := profileParty(t)
+			p := f.profilePair(tank).Normal
+			p.Moves = []string{"guard", "interrupt"}
+			if mode == "guard only" {
+				p.Moves = p.Moves[:1]
+			}
+			if mode == "hold" {
+				p.Cooldowns = "hold"
+			}
+			setProfile(t, f, tank, "normal", p)
+			f.handoff(healer)
+			f.Members[tank] = f.anchor()
+			f.Members[striker] = f.anchor().add(point{X: 5})
+			caster.point = f.anchor()
+			if mode != "safe" {
+				f.Progress.HP[healer] = 1
+			}
+			delay := .04
+			switch mode {
+			case "time to spare":
+				delay = 1
+			case "spent":
+				f.Cooldowns["interrupt"] = 2
+			case "far":
+				caster.X += 20
+			}
+			f.markCast(caster, "Strike", delay, 2, f.anchor())
+			focus := caster
+			if mode == "other caster" {
+				focus = &f.Foes[1]
+				focus.point, focus.Chasing = caster.point, true
+				f.Target = focus.ID
+				f.markCast(focus, "Burst", .03, 1, f.Members[striker])
+			}
+			f.assist(combatStep, focus)
+			if mode == "urgent" || mode == "other caster" {
+				if f.Target != focus.ID || focus != caster && !liveBlast(focus) {
+					t.Fatal("changed the selected target or stopped the harmless cast")
+				}
+				if liveBlast(caster) || caster.Stun <= 0 || f.Shield > 0 || f.Cooldowns["interrupt"] <= 0 {
+					t.Fatal("guard would leave the healer dead on the next step", f.Shield, caster.Remaining)
+				}
+				f.fight(combatStep)
+				if f.Progress.HP[healer] <= 0 || f.Leader != healer {
+					t.Fatal("lost healer after the handoff")
+				}
+			} else if !liveBlast(caster) || (f.Shield > 0) != (mode != "hold") {
+				t.Fatal("overrode guard priority or profile policy", f.Shield, caster.Remaining)
 			}
 		})
 	}

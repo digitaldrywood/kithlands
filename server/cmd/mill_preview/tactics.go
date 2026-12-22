@@ -348,6 +348,50 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill,
 	return focus
 }
 
+func (f *fieldSession) nextImpactLosses(shield float64, interrupted *foeState) int {
+	lost := 0
+	for j := range f.Progress.Size {
+		if hp := f.Progress.HP[j]; hp > 0 {
+			hits := f.impactWindow(j, 0, combatStep+impactTolerance, interrupted, shield)
+			if f.predictedDamage(j, hits.firstAt, hits) >= hp {
+				lost++
+			}
+		}
+	}
+	return lost
+}
+
+func (f *fieldSession) emergencyCounter(i int, later []tacticMove) (*foeState, fieldSkill) {
+	index := slices.IndexFunc(later, func(m tacticMove) bool { return m.Skill == "interrupt" })
+	if index < 0 || f.Cooldowns["interrupt"] > 0 {
+		return nil, fieldSkill{}
+	}
+	fewest := f.nextImpactLosses(max(f.Shield, f.guardDuration(i)), nil)
+	if fewest == 0 {
+		return nil, fieldSkill{}
+	}
+	ability := f.ability(f.tacticSkill("interrupt"))
+	var target *foeState
+	var counter fieldSkill
+	for k := range f.Foes {
+		e := &f.Foes[k]
+		if !liveBlast(e) || e.Returning || e.Remaining > combatStep+impactTolerance {
+			continue
+		}
+		skill := f.readinessAt(ability, e, true)
+		if skill.Owner != i || skill.Reason != "" || skill.Duration > 0 || float64(skill.Cost+later[index].Reserve) > f.Mana[i] {
+			continue
+		}
+		if lost := f.nextImpactLosses(f.Shield, e); lost < fewest {
+			target, counter, fewest = e, skill, lost
+			if lost == 0 {
+				break
+			}
+		}
+	}
+	return target, counter
+}
+
 // Candidates are restricted to active enemies by priorityTarget. Resolve
 // their actions independently without changing the player's target or cast.
 func (f *fieldSession) assist(dt float64, focus *foeState) {
@@ -385,7 +429,7 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 		}
 		profile, custom := f.activeProfile(i)
 		guardFirst := false
-		for _, m := range plan.Moves {
+		for n, m := range plan.Moves {
 			if m.Skill == "guard" {
 				guardFirst = true
 			}
@@ -410,6 +454,11 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			}
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
+			}
+			if m.Skill == "guard" {
+				if caster, counter := f.emergencyCounter(i, plan.Moves[n+1:]); caster != nil {
+					m.Skill, recipient, skill = counter.ID, caster, counter
+				}
 			}
 			if m.Skill == "mend" && skill.Duration > 0 && f.Mana[i] >= 7 {
 				threshold := 100
