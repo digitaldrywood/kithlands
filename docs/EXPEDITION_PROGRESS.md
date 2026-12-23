@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Shaded entrances and snow
+
+The compatibility shader now lifts the darker colours of exterior wood, stone, decks, glasshouses and kilns. A second adjustment brings out tracks and snow near shaded buildings in Vara’s homeland. Across 18 matched entrances the average absolute gap in median brightness fell from 29.8 to 20.5 after the exterior change and to 18.3 after the snow change on a 255-point scale. The 27 wider homeland views averaged 7.6. [Measurements](proofs/expedition-facades-egW0AiPq/exposure.csv) cover all 45 views.
+
+[Waterfront](proofs/expedition-facades-egW0AiPq/quay.webp), [uplands](proofs/expedition-facades-egW0AiPq/upland.webp) and [forest](proofs/expedition-facades-egW0AiPq/forest.webp) show Metal and Chrome in pairs at 28848ce7. Oren’s hall went from 33 to 47 in Chrome, close to Metal at 50. [Vara’s entrances](proofs/expedition-facades-egW0AiPq/ice.webp) compare the first Chrome pass, the additional snow correction and Metal. [Sun, moon and weather](proofs/expedition-facades-egW0AiPq/snow.webp) show Metal above Chrome at 52caaed6. The trails stay visible. The sunlit snow still runs bright in Chrome, with 3.1% of pixels at or above 250 compared with 0.2% on Metal. Mira’s grass is yellower and some building fronts remain darker.
+
+I ran field_region_climate_test.gd and field_grade_test.gd headless under gl_compatibility and forward_plus. The isolated FIELD_FOUNDATIONS=1 and FIELD_CLIMATE=1 runs used the embedded native renderer and headless Chrome. FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate matched the captured cameras for each mode with its corresponding flag and revision. The release export passed both live Lockjaw checks on 23493. The preview on 23403 matched the export byte for byte and the save matched its backup.
+
 ## December 22 · Lockjaw’s tail
 
 Lockjaw now holds the root of each tail section against the preceding joint while the tip sweeps outward. Each section bends across the first 42% of its length. The kiln newt retains its shorter 133 mm transition. The same joints follow a strike, fall and revival. This affects the creature mesh only.
