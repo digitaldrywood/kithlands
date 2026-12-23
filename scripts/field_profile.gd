@@ -17,7 +17,8 @@ var _track_weather := OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
 var _works := OS.get_environment("FIELD_CAVERNS") == "works"
-var _caverns := _works or OS.get_environment("FIELD_CAVERNS") == "1"
+var _wards := OS.get_environment("FIELD_CAVERNS") == "wards"
+var _caverns := _works or _wards or OS.get_environment("FIELD_CAVERNS") == "1"
 var _beyond := _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
@@ -593,7 +594,8 @@ func _tour() -> void:
 		_tracks = _track_weather or "tracks=1" in flags
 		_galleries = "galleries=1" in flags
 		_works = "caverns=works" in flags
-		_caverns = _works or "caverns=1" in flags
+		_wards = "caverns=wards" in flags
+		_caverns = _works or _wards or "caverns=1" in flags
 		_beyond = _galleries or _caverns or _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
@@ -2295,7 +2297,10 @@ func _works_views(place: String, active: String, anchor: Vector2) -> void:
 	var center := Vector3(anchor.x, 0., anchor.y)
 	var focus := Vector3(0., 1.88, -7.15)
 	var approach := Vector3(.15, .18, 1.)
-	if place == "nave":
+	if _wards:
+		focus = Vector3(-4.8, 2.14, -7.25)
+		approach = Vector3(.52, .19, .84)
+	elif place == "nave":
 		focus = Vector3(5.08, 4., -7.)
 		approach = Vector3(-.55, -.14, 1.)
 	elif place == "flood":
@@ -2355,13 +2360,22 @@ func _beyond_study() -> void:
 			chambers.clear()
 			for id in ["foyer", "nave", "loom", "pool", "flood", "seal", "dawn", "dusk", "toll", "choir"]:
 				chambers[id] = id
+		elif _wards:
+			chambers.clear()
+			for id in ["rootstep", "kiln", "elm", "ash", "yew", "amber_lock_pier", "amber_lock_sill"]:
+				chambers[id] = id
+			for ward in ["clinic", "foundry", "records"]:
+				var id := "amber_lock_" + str(ward)
+				chambers[id] = id
+				chambers[id + "_path"] = id + "_path"
 		for room in game.world.vault:
 			if chambers.has(room.id):
 				anchors[chambers[room.id]] = Vector2(room.x, room.z)
-		if anchors.size() != chambers.size():
-			push_error("Missing cavern in the world packet")
-			_failed = true
-			return
+		for id in chambers:
+			if not anchors.has(chambers[id]):
+				push_error("Missing cavern in the world packet: " + str(id))
+				_failed = true
+				return
 	elif _tracks:
 		anchors = {
 			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),
@@ -2405,7 +2419,7 @@ func _beyond_study() -> void:
 		if active.is_empty():
 			active = "vale"
 		game.camera.far = 42.
-		if _works:
+		if _works or _wards:
 			await _works_views(place, active, anchor)
 			continue
 		if _galleries:
