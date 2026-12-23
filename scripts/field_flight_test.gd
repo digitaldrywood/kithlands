@@ -45,6 +45,29 @@ func _run() -> void:
 			lamp_ready = lamp_ready or part.multimesh.mesh.material.shader == preload("res://amber_lamp.gdshader")
 	check(lamp_ready, "Kiln lamp missing from unlit instance warmup")
 	stage.free()
+	var rig := Node3D.new()
+	var plain := StandardMaterial3D.new()
+	plain.emission_enabled = true
+	var dyed := plain.duplicate() as StandardMaterial3D
+	dyed.vertex_color_use_as_albedo = true
+	var mail := StandardMaterial3D.new()
+	mail.vertex_color_use_as_albedo = true
+	preload("res://field_finish.gd").detail(mail, "ringmail")
+	for material in [plain, dyed, mail, mail]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = BoxMesh.new()
+		piece.material_override = material
+		rig.add_child(piece)
+	var room := SubViewport.new()
+	feedback._warm_party(room, {"0": {"hostile": false, "rig": rig}})
+	var masks := {}
+	for piece in room.get_children():
+		var material: Material = piece.material_override
+		masks[material] = masks.get(material, 0) | piece.layers
+	check(masks.get(plain) == 3 and masks.get(dyed) == 3 and masks.get(mail) == 3, "Missing lit and unlit equipment variants")
+	check(room.get_child_count() == 6, "Repeated equipment shader preparation")
+	room.free()
+	rig.free()
 	feedback.free()
 	for delta in [Vector3.UP, Vector3.DOWN, Vector3.ZERO, Vector3(.01, 3., .01), Vector3(3., -2., 1.)]:
 		for step in 21:

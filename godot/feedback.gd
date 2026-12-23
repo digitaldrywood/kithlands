@@ -941,18 +941,23 @@ func _warm_party(stage: SubViewport, actors: Dictionary) -> void:
 				var material := part.get_active_material(i)
 				var key: Variant
 				if material is StandardMaterial3D:
-					key = [material.normal_enabled, material.ao_enabled, material.emission_enabled]
+					key = [material.normal_enabled, material.ao_enabled, material.emission_enabled, material.vertex_color_use_as_albedo]
 				elif material is ShaderMaterial:
 					key = material.shader
 				if key == null or seen.has(key):
 					continue
 				seen[key] = true
-				var sample := MeshInstance3D.new()
-				sample.mesh = mesh
-				sample.layers = 2
-				sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				sample.material_override = material
-				stage.add_child(sample)
+				_warm_piece(stage, mesh, material, 2)
+				_warm_piece(stage, mesh, material, 1)
+
+
+func _warm_piece(stage: SubViewport, mesh: Mesh, material: Material, layer: int) -> void:
+	var sample := MeshInstance3D.new()
+	sample.mesh = mesh
+	sample.layers = layer
+	sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sample.material_override = material
+	stage.add_child(sample)
 
 
 static func flights(events: Array, actors: Dictionary) -> Array:
