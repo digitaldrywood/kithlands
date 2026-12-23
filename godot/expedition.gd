@@ -2705,8 +2705,9 @@ func _follow_party(dt: float) -> void:
 		var visitor_face: Vector3 = actor.bones.face_position() if actor.bones and not actor.down else Vector3.INF
 		for population in [region.residents, frontier.residents, wilderness.residents]:
 			population.visitor_face = visitor_face
+			population.visitor_right = camera.global_basis.x
 		if council.visible and council.speaker:
-			council.separate_speaker(actor.global_position, camera.global_basis.x)
+			council.separate_speaker(actor.global_position, camera.global_basis.x, visitors)
 		if council.speaker and visitor_face.is_finite() and is_instance_valid(council.speaker.get("eyes")):
 			council.speaker.listener = visitor_face
 			var eyes: MeshInstance3D = council.speaker.eyes

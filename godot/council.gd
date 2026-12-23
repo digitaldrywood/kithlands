@@ -152,33 +152,9 @@ func refresh(data: Dictionary) -> void:
 		_present()
 
 
-func separate_speaker(visitor: Vector3, across: Vector3) -> void:
-	if not visible or speaker.has("sidestep") or not is_instance_valid(speaker.get("rig")):
-		return
-	if speaker.has("guide") or speaker.has("duty"):
-		return
-	var rig: Node3D = speaker.rig
-	var gap := (rig.global_position - visitor).slide(Vector3.UP)
-	if gap.length_squared() >= .64:
-		return
-	var side := across.slide(Vector3.UP).normalized()
-	if side.is_zero_approx():
-		return
-	var origin := rig.global_position
-	var offset := side * (-1.55 if gap.dot(side) < 0. else 1.55)
-	var obstacles: Array = speaker.get("obstacles", [])
-	for turn: float in [0., PI, .55, -.55, PI + .55, PI - .55]:
-		var travel := offset.rotated(Vector3.UP, turn) - gap
-		var spot := origin + travel
-		var blocked := false
-		for area: Rect2 in obstacles:
-			var wall := AABB(Vector3(area.position.x, origin.y - 1., area.position.y), Vector3(area.size.x, 2., area.size.y))
-			if wall.has_point(spot) or (not wall.has_point(origin) and wall.intersects_segment(origin, spot) != null):
-				blocked = true
-				break
-		if not blocked:
-			speaker.sidestep = {"origin": origin, "travel": travel, "steps": ceilf(travel.length() / .4), "phase": 0.}
-			return
+func separate_speaker(visitor: Vector3, across: Vector3, visitors: Array[Rect2] = []) -> void:
+	if visible:
+		preload("res://region_residents.gd").separate_speaker(speaker, visitor, across, visitors)
 
 
 func show_dialogue(target := "", residents: Array = [], still := false) -> void:

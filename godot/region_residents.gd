@@ -30,6 +30,7 @@ const CUTS := {
 }
 var elevation: Callable
 var visitor_face := Vector3.INF
+var visitor_right := Vector3.RIGHT
 var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
 var _memorial: Flotilla
@@ -851,6 +852,15 @@ func _greet(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: Ar
 	if entry.home.distance_squared_to(point) < 17. and not entry.close:
 		entry.greeted = t
 		entry.close = true
+	if entry.close and entry.has("talk_site") and not entry.has("sidestep") and not entry.has("speaking"):
+		var at: Vector3 = entry.rig.global_position
+		for box in visitors:
+			if box.size != VISITOR_SIZE:
+				continue
+			var center := box.get_center()
+			if center.distance_squared_to(Vector2(at.x, at.z)) < .36:
+				separate_speaker(entry, Vector3(center.x, at.y, center.y), visitor_right, visitors)
+				break
 	_receive(entry, point, t, dt, visitors)
 	_ground(entry, point)
 
@@ -915,7 +925,38 @@ func _shift_feet(entry: Dictionary, dt: float) -> void:
 		leg.place(local.z - leg.shin.position.z, lift, 0., bank, pivot, local.x - leg.thigh.position.x, 1., .042)
 
 
-func _sidestep_blocked(at: Vector3, home: Vector3, visitors: Array[Rect2]) -> bool:
+static func separate_speaker(speaker: Dictionary, visitor: Vector3, across: Vector3, visitors: Array[Rect2] = []) -> void:
+	if speaker.has("sidestep") or not is_instance_valid(speaker.get("rig")):
+		return
+	if speaker.has("guide") or speaker.has("duty"):
+		return
+	var rig: Node3D = speaker.rig
+	var gap := (rig.global_position - visitor).slide(Vector3.UP)
+	if gap.length_squared() >= .64:
+		return
+	var side := across.slide(Vector3.UP).normalized()
+	if side.is_zero_approx():
+		return
+	var origin := rig.global_position
+	var offset := side * (-1.55 if gap.dot(side) < 0. else 1.55)
+	var obstacles: Array = speaker.get("obstacles", [])
+	for turn: float in [0., PI, .55, -.55, PI + .55, PI - .55, 1.1, -1.1, PI + 1.1, PI - 1.1]:
+		var travel := offset.rotated(Vector3.UP, turn) - gap
+		var spot := origin + travel
+		if _sidestep_blocked(origin, spot, visitors):
+			continue
+		var blocked := false
+		for area: Rect2 in obstacles:
+			var wall := AABB(Vector3(area.position.x, origin.y - 1., area.position.y), Vector3(area.size.x, 2., area.size.y))
+			if wall.has_point(spot) or (not wall.has_point(origin) and wall.intersects_segment(origin, spot) != null):
+				blocked = true
+				break
+		if not blocked:
+			speaker.sidestep = {"origin": origin, "travel": travel, "steps": ceilf(travel.length() / .4), "phase": 0.}
+			return
+
+
+static func _sidestep_blocked(at: Vector3, home: Vector3, visitors: Array[Rect2]) -> bool:
 	var start := Vector2(at.x, at.z)
 	var goal := Vector2(home.x, home.z)
 	for box in visitors:

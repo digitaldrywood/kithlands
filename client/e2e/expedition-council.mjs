@@ -2194,6 +2194,11 @@ async function run() {
     const before = await frame((f) => f.party?.length);
     const visitor = before.party[before.leader];
     await shot("before");
+    await page.waitForTimeout(1800);
+    await shot("greeting");
+    const waiting = await frame((f) => f.party?.length && !f.council);
+    assert.equal(waiting.party[waiting.leader].x, visitor.x);
+    assert.equal(waiting.party[waiting.leader].z, visitor.z);
     assert.equal((await open()).hero_id, hero);
     await shot("step");
     await page.waitForTimeout(2000);

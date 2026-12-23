@@ -466,6 +466,23 @@ func _run() -> void:
 	check(host_rig.global_position == initial_host, "moved a separate speaker")
 	people.speaker_clearance({["Coral", 0]: [Transform3D(Basis.IDENTITY, initial_host + Vector3.RIGHT * 1.55)]}, {"Coral": BoxMesh.new()})
 	var host: Dictionary = people.locals[0]
+	panel.handle_escape()
+	var crowd: Array[Rect2] = [people.visitor_bounds(initial_host), people.visitor_bounds(initial_host + Vector3.LEFT * 1.55)]
+	for frame in 140:
+		people._greet(host, initial_host, frame / 60., 1. / 60., crowd)
+	check(host_rig.global_position.distance_to(initial_host) > 1.4, "hidden host before dialogue")
+	check(absf(host_rig.global_position.z - initial_host.z) > .5, "host ignored crowd or coral")
+	var apart := host_rig.global_position
+	panel.refresh({"council":card})
+	panel.show_dialogue("host", people.locals)
+	panel.separate_speaker(initial_host, Vector3.FORWARD)
+	check(host_rig.global_position == apart, "host shifted again for conversation")
+	panel.handle_escape()
+	for frame in 140:
+		people._greet(host, initial_host + Vector3.RIGHT * 3., 3. + frame / 60., 1. / 60.)
+	check(host_rig.global_position.is_equal_approx(initial_host), "host did not return after greeting")
+	panel.refresh({"council":card})
+	panel.show_dialogue("host", people.locals)
 	var mount := preload("res://field_mount.gd").new()
 	root.add_child(mount)
 	check(mount.setup("bay"), "missing mounted visitor")
