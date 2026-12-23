@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Knuckle seams
+
+The stitching on Alden and Brin stood above the back of each hand. [Compare the old top row with the new lower row](proofs/expedition-knuckles-LGjQG4GP/seams.webp). In 2b8c3fd2 the four seams follow the changing width and curvature of each palm and taper into the glove. Only 72 distinct positions per wrist changed in a comparison of exported base mesh positions across the nine Blender models.
+
+[Metal poses](proofs/expedition-knuckles-LGjQG4GP/poses.webp) run from a relaxed hand through conversation, a return to the weapon and a wave. The rows are Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. Reproduce with field_emotes_test.gd -- --palms and a fresh STUDIO_OUT. [Chrome strikes](proofs/expedition-knuckles-LGjQG4GP/grip.webp) show frames 0, 6, 8 and 11 for Alden, Fenn and Kest. Use node client/e2e/expedition-turn.mjs PORT --strike-turn --grip-study --hero=alden on a profile export. Add --frost-strike with --hero=fenn or --hero=kest.
+
+Headless field_emotes, field_limb, field_inspection, field_civic, field_labor and field_outfit_motion with --rigs passed. They include 38 class paths, 162 conversations and 14,333 labor checks. The local Mac app passed creation, arrival and reload for all nine starters. The browser release passed Alden’s first steps, camera turn and cooking conversation with touch input.
+
 ## December 23 · Fighting at the chapel
 
 In Chrome the effects prepared at startup used a different fog mode from the chapel. The first warning circle forced a new WebGL program during the fight. At 96541e80 the private viewport uses the region’s fog once per mode and prepares the loot sparkle too. The initial pack grew by 80 bytes. The native renderer skips this step.
