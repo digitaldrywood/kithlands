@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Two visitors at a delivery stop
+
+A courier who had stepped aside for one visitor could stand directly inside a second visitor. The courier now checks the second visitor’s approach and available walking space before stepping around the corner. [Alden, Brin and Sol on Metal](proofs/expedition-couriers-YFjOmjWd/crossing.webp) show the approach, wait and return from left to right.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --courier-endpoints and repeat with --couriers. The 27 new two-visitor cases across nine bodies at 30, 60 and 120 Hz had at least 0.839 m between centers and no drift in the measured waiting interval. The test covers one blocked destination with room beside it. A crowd closing every exit remains outside this comparison.
+
 ## December 23 · Losing the leader during loot
 
 When the leader falls, the HUD names the fallen hero and the new leader. After 2.8 visible seconds the interrupted reward returns with the same reading time and inspection target. A press that began on the item before the handoff cannot open it afterwards. Voluntary swaps leave the loot timer alone.

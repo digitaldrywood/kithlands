@@ -1088,6 +1088,33 @@ func _courier_fraction(time: float, duration: float, ramp: float) -> float:
 	return 1. - fraction if time > duration * .5 else fraction
 
 
+func _courier_corner(origin: Vector2, refuge: Dictionary, visitors: Array[Rect2], facing: float, dt: float) -> Vector2:
+	var goal: Vector2 = refuge.goal
+	var stop := origin + goal
+	var nearest := INF
+	for box in visitors:
+		var delta := stop.clamp(box.position, box.end) - stop
+		if delta.dot(goal) >= 0.:
+			nearest = minf(nearest, delta.length())
+	var prior: float = refuge.get("approach", nearest)
+	refuge.approach = nearest
+	var closing := (prior - nearest) / maxf(dt, .0001) if is_finite(prior) and is_finite(nearest) else 0.
+	if nearest >= .48 and (nearest >= 2.1 or closing < .45):
+		return Vector2.ZERO
+	var gap := Circle._clearance(stop, visitors)
+	for side in [Vector2(-facing, 0.)] if goal.y else [Vector2.UP, Vector2.DOWN]:
+		var offset: Vector2 = side * .84
+		if _lane_width(stop, side) < .84 or _lane_width(origin, side) < .84:
+			continue
+		if _lane_width(origin + offset, goal.normalized()) < .84:
+			continue
+		if Circle._clearance(stop + offset * .5, visitors) < gap:
+			continue
+		if Circle._clearance(stop + offset, visitors) > maxf(.48, gap):
+			return offset
+	return Vector2.ZERO
+
+
 func _courier_clearance(entry: Dictionary, visitors: Array[Rect2], facing: float, dt: float) -> void:
 	var origin := Vector2(entry.home.x + 1.5 * facing, entry.home.z)
 	var gap := Circle._clearance(origin, visitors)
@@ -1116,8 +1143,19 @@ func _courier_clearance(entry: Dictionary, visitors: Array[Rect2], facing: float
 	var refuge: Dictionary = entry.refuge
 	var previous: Vector2 = refuge.offset
 	refuge.release = minf(refuge.release, maxf(.96, gap + .14))
-	refuge.time = move_toward(refuge.time, .92 if gap < refuge.release else 0., dt)
+	var hold: bool = gap < refuge.release
+	if hold and refuge.time >= .92 and not refuge.has("corner") and visitors.size() > 1:
+		var corner := _courier_corner(origin, refuge, visitors, facing, dt)
+		if corner != Vector2.ZERO:
+			refuge.corner = corner
+			refuge.turn = 0.
+	if refuge.has("corner") and refuge.turn < .92 and refuge.time == .92:
+		hold = true
+	refuge.time = move_toward(refuge.time, .92 if hold else 0., dt)
 	var next: Vector2 = refuge.goal * _courier_fraction(refuge.time, .92, .20)
+	if refuge.has("corner"):
+		refuge.turn = move_toward(refuge.turn, .92 if refuge.time > 0. else 0., dt)
+		next += refuge.corner * _courier_fraction(refuge.turn, .92, .20)
 	refuge.offset = next
 	entry.velocity = Vector3(next.x - previous.x, 0., next.y - previous.y) / maxf(dt, .0001)
 	if next == Vector2.ZERO and entry.get("swing", -1) < 0:

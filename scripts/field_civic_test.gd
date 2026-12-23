@@ -264,7 +264,7 @@ func _courier_paths(id: String) -> void:
 				_courier_yield(courier, id, hz, direction, offset)
 
 
-func _courier_endpoint(id: String, hz: int, side: float, out: String) -> void:
+func _courier_endpoint(id: String, hz: int, side: float, out: String, crowd := false) -> void:
 	var endpoint := Vector3(1.5 * side, 0., 0.)
 	if side < 0.:
 		residents._paths.assign([Rect2(-3., -1., 6., 1.4)])
@@ -282,35 +282,51 @@ func _courier_endpoint(id: String, hz: int, side: float, out: String) -> void:
 	var waiting := Vector3.INF
 	var drift := 0.
 	var visitor: Dictionary
+	var second: Dictionary
 	var capture := out != "" and hz == 60 and side > 0.
 	if capture:
 		residents._person("alden", endpoint, 0, "Trader")
 		visitor = residents.locals.back()
 		visitor.rig.rotation.y = PI
-	for frame in 7 * hz:
+		if crowd:
+			residents._person("rook", endpoint, 0, "Trader")
+			second = residents.locals.back()
+	for frame in (9 if crowd else 7) * hz:
 		var t := frame * dt
 		var at := endpoint + Vector3.BACK * 1.75 * (1. - smoothstep(0., 1., t) + smoothstep(3., 4., t))
 		var previous := rig.position
-		residents._courier(person, t, dt, 1, [residents.visitor_bounds(at)])
+		var visitors: Array[Rect2] = [residents.visitor_bounds(at)]
+		var late := endpoint + Vector3.FORWARD * (.84 + 2.56 * (1. - smoothstep(1.1, 2.6, t) + smoothstep(4., 5., t)))
+		if crowd:
+			visitors.append(residents.visitor_bounds(late))
+		residents._courier(person, t, dt, 1, visitors)
 		residents._ground(person, at)
 		var velocity := (rig.position - previous) / dt
 		speed = maxf(speed, velocity.length())
 		acceleration = maxf(acceleration, velocity.distance_to(last_velocity) / dt)
 		last_velocity = velocity
 		clearance = minf(clearance, at.distance_to(rig.position))
-		if t >= 1.5 and t < 3.:
+		if crowd:
+			clearance = minf(clearance, late.distance_to(rig.position))
+		if t >= (2.65 if crowd else 1.5) and t < 3.:
 			if not waiting.is_finite():
 				waiting = rig.position
 			drift = maxf(drift, waiting.distance_to(rig.position))
-		if capture and frame in [0, 30, 54, 90, 174, 222, 261, 330]:
+		if capture and frame in [0, 30, 54, 90, 126, 174, 222, 261, 330, 402]:
+			if crowd:
+				second.rig.position = late
+				POSE.pose(second.rig, t, false, 0., false)
+				residents._ground(second, rig.position)
 			visitor.rig.position = at
 			POSE.pose(visitor.rig, t, false, 0., false)
 			residents._ground(visitor, rig.position)
 			await process_frame
 			await RenderingServer.frame_post_draw
-			var path := out.path_join("%s-%03d.png" % [id, frame])
+			var path := out.path_join("%s-%03d.png" % [id + ("-crowd" if crowd else ""), frame])
 			check(residents.get_viewport().get_texture().get_image().save_png(path) == OK, path)
 	var label := "%s endpoint %d Hz side %.0f clearance %.3f speed %.3f acceleration %.3f drift %.4f" % [id, hz, side, clearance, speed, acceleration, drift]
+	if crowd:
+		label += " crowd"
 	print(label)
 	check(clearance > .66 and speed < 1.25 and acceleration < 10. and drift < .001, label)
 	if side < 0.:
@@ -319,6 +335,9 @@ func _courier_endpoint(id: String, hz: int, side: float, out: String) -> void:
 		residents._blocks.clear()
 	check(absf(rig.position.z) < .001 and side * rig.position.x < .4, label + " failed to return")
 	if capture:
+		if crowd:
+			residents.locals.pop_back()
+			second.rig.free()
 		residents.locals.pop_back()
 		visitor.rig.free()
 	residents.locals.pop_back()
@@ -2402,6 +2421,7 @@ func _run() -> void:
 			for hz in [30, 60, 120]:
 				for side in [-1., 1.]:
 					await _courier_endpoint(id, hz, side, out)
+				await _courier_endpoint(id, hz, 1., out, true)
 			await process_frame
 		if "--courier-endpoints" in OS.get_cmdline_user_args():
 			quit(int(failed))
