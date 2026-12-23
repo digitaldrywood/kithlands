@@ -1229,6 +1229,24 @@ func TestDazeOverlap(t *testing.T) {
 	}
 }
 
+func TestBulwarkTraining(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("brin")
+	f.swap("brin")
+	f.awardXP(5020)
+	for _, node := range []int{0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 5, 5, 5} {
+		trainNode(t, f, "brin", talentIndex(2, node))
+	}
+	track := f.Masteries["brin"]
+	track.Lessons[f.rules.Mastery.Trees.Classes["ward"].Slot] = 2
+	f.Masteries["brin"] = track
+	spell := f.trainedSkill(f.ability(f.tacticSkill("guard")))
+	f.resolveCast("guard", nil)
+	if !strings.Contains(spell.Description, "5.14s") || f.Shield != 5.14 {
+		t.Fatalf("shield %gs, description %q", f.Shield, spell.Description)
+	}
+}
+
 func TestDazeTraining(t *testing.T) {
 	f := fresh(t)
 	f.awardXP(5020)

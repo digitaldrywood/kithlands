@@ -760,7 +760,7 @@ func (f *fieldSession) talent(i int, kind string) float64 {
 }
 
 func (f *fieldSession) guardDuration(i int) float64 {
-	return 4 + f.talent(i, "guard")
+	return math.Round((4+f.talent(i, "guard"))*10000) / 10000
 }
 
 func (f *fieldSession) dazeDuration(i int, enraged bool) float64 {
