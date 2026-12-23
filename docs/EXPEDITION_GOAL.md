@@ -1305,7 +1305,7 @@ Measure performance instead of assuming improvements.
 
 Target:
 
-- [ ] 60 FPS on the native Mac at an appropriate quality setting
+- [x] 60 FPS on the native Mac at an appropriate quality setting · [Live Metal travel and combat](EXPEDITION_PROGRESS.md#december-23--live-metal-travel-and-combat) exceeded 60 FPS on average at 1280 × 720 Ultra in all nine starter areas and three party fights. A 1.69 s outlier during the first fight remains unexplained.
 - [ ] 30–60 FPS in supported browsers · [Crossing the square](EXPEDITION_PROGRESS.md#december-22--crossing-the-square) · [Live movement through the starter squares](EXPEDITION_PROGRESS.md#december-21--live-movement-through-the-starter-squares)
 - [ ] Playable performance on Android tablets · [API 36 emulator dodge and recovery](proofs/expedition-wounds-xnB84o82/android.webp) verified. Physical tablet performance remains open.
 - [x] [Compress browser game updates and compare two cold starts and reloads](EXPEDITION_PROGRESS.md#december-17--browser-game-state-compression) with tablet input and simulated network limits.
@@ -1317,7 +1317,7 @@ Target:
 
 Maintain:
 
-- [x] Native Apple Silicon Mac build · [All 38 first quests and reloads](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) · [Nine first quests and reloads](EXPEDITION_PROGRESS.md#december-21--reloading-the-first-quest-on-mac) · [Headless creation, entry and reload](EXPEDITION_PROGRESS.md#december-19--testing-the-packaged-mac-game-without-a-window)
+- [x] Native Apple Silicon Mac build · [Threaded Mac app and 38 launches](EXPEDITION_PROGRESS.md#december-23--live-metal-travel-and-combat) · [All 38 first quests and reloads](EXPEDITION_PROGRESS.md#december-22--every-founder-on-apple-silicon) · [Nine first quests and reloads](EXPEDITION_PROGRESS.md#december-21--reloading-the-first-quest-on-mac) · [Headless creation, entry and reload](EXPEDITION_PROGRESS.md#december-19--testing-the-packaged-mac-game-without-a-window)
 - [x] Browser-playable build
 - [x] Android-compatible build
 - [x] Stable browser preview address

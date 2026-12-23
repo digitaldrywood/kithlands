@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 23 · Live Metal travel and combat
+
+The Mac app at client/tmp/expedition-18768/Kithlands.app now runs a1c2597c. The Mac client moves HTTP requests onto a separate thread. Go still owns movement and the client keeps one request in flight. The browser uses its existing Fetch path and the preview on 23403 remains on 7ab5ec68.
+
+[Measurements](proofs/expedition-live-metal-aqyBXHNB/frames.csv) came from an M1 Max with the HUD visible, Forward+ on embedded Metal, 1280 × 720 at full scale and a 120 FPS cap. I used FIELD_STRIDE_STUDY=1 FIELD_LIVE_FRAMES=1 FIELD_PORT=23617 bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --disable-vsync --max-fps 120. The test starts nine new heroes on private slots, alternates S and W every 1.25 seconds, tracks authoritative positions and counts rendered frames for five seconds. It excludes loading and display presentation. I inspected the [nine starter views](proofs/expedition-live-metal-aqyBXHNB/travel.webp) in roster order.
+
+Run 614 used the initial test on ae9703ce before adding interval logging. The client received 21–29 snapshots. On 195793e7 run 615 stopped at Rook with 18 snapshots. Both heroes had 95th percentile update intervals above 300 ms. In a separate headless 60 FPS comparison against a local server, toggling the HTTPRequest thread off, on, on and off gave median intervals of 299.9, 99.5, 99.8 and 301.1 ms. These intervals measure how often game state arrives. They do not measure keypress latency.
+
+Run 617 with the fix averaged 60.9–89 FPS while app checks ran, receiving 49–53 snapshots per hero. Run 620 repeated the same staged game on fresh saves after the other tests finished. The nine Ultra runs averaged 71.0–103.7 FPS, with 95th percentile draw intervals of 12.31–16.01 ms and update intervals of 105–113 ms. All nine heroes moved more than five metres.
+
+For the [three fights](proofs/expedition-live-metal-aqyBXHNB/fight.webp) I used KITHLANDS_BATTLE_FIXTURE with go test . -run '^TestPartyBattleFixture$' -count=1 in server/cmd/mill_preview and launched the same staged game on a fresh copy each time. All frames in each 15-second window were in combat. Runs 619, 621 and 622 averaged 88.2, 93.6 and 105.8 FPS. The first had a single worst frame interval of 1,691 ms. I could not reproduce that stall on a repeat or with a fresh HOME. Their slowest frames took 60 and 96 ms. The average frame rate met the target. The first hitch still needs a cause.
+
+FIELD_PORT=23618 FIELD_TEMP_APP=1 bash scripts/expedition.command app produced a 155 MiB local ad hoc signed arm64 bundle. All 206 JSON files matched shared recursively. [All 38 combinations](proofs/expedition-live-metal-aqyBXHNB/launches.txt) passed --headless --origin=HERO --class=PATH through creation, arrival, first quest and reload. I moved that bundle into the empty app location documented in the README and repeated codesign --verify --deep --strict and the Alden cleave launch there. The headless field_sections_test.gd, field_save_queue_test.gd and field_loot_order_test.gd checks also passed.
+
 ## December 23 · Daylight on the doorstep
 
 [Entrances](proofs/expedition-day-shadows-6oWoU1VN/entrances.webp) show the hall then the house, with Metal on the left and Chrome on the right in each pair. The [outdoor comparison](proofs/expedition-day-shadows-6oWoU1VN/climate.webp) uses the same order for daylight, night and local weather. Rows show Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. I inspected both sheets. Vara’s door frame and wall bases are easier to read in the shade. Its window panes are still bluer in Chrome. Fenn’s hall remains darker around the lower reef and doorstep.

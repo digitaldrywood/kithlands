@@ -390,6 +390,7 @@ changing the spray width and see how the pattern changes at soil level.
   it. The [HUD](godot/field_hud.gd) draws the timer on its own layer so
   the party portraits can stay in place. We [compared the same frames](docs/proofs/expedition-hud-CGkprO4Y/README.md)
   to make sure the faster version still looked the same.
+- **Movement and frame rate** — Your Mac can draw a smooth animation while waiting too long to hear where a hero moved. The [game connection](godot/field_link.gd) lets a separate thread handle requests on Mac. To compare the two speeds, run `FIELD_STRIDE_STUDY=1 FIELD_LIVE_FRAMES=1 FIELD_PORT=23614 bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --disable-vsync --max-fps 120`. The [test](scripts/field_profile.gd) makes temporary characters and presses S and W in all nine homelands. Look for `fps` in each five-second run, then `snapshots` to see how many updates arrived from the server. The test uses a hidden render surface, so it measures drawing speed without opening a game window.
 - **Memory** — A browser gives each texture a number. When you leave a
   town, the game can reuse the numbers from textures it released. [Follow
   the same route through nine towns](docs/proofs/expedition-handles-3dv53SLp/README.md)
