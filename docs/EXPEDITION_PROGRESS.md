@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Ironbound bulwark
+
+[Shield fittings](proofs/expedition-bulwark-mdh6hD8c/shields.webp) show Fenn before and after, then Brin’s Stonebreaker shield. The second row shows carry, edge and back views. The Ironbound bulwark has a folded steel face with a raised spine, side panels, cross straps and an inset boss. The face follows the vertical axis of the blocking pose. It keeps the same handle and uses the equipped item’s tier, finish and socket. Starter equipment and saved item identities are unchanged.
+
+Run field_support_test.gd headless and use STUDIO_OUT with --shields on Metal. All 43 tank grip checks passed with a minimum 25.4 mm clearance and a maximum 2.4 mm of handle intrusion. The test switches the same kit from Ironbound to Stonebreaker and back at two tiers. The field_finish_test.gd run checked all 38 starting outfits. KITHLANDS_BULWARK=1 node client/e2e/expedition-party-battle.mjs PORT --hybrids --reduced gave Kest an equipped off-hand and exercised three signatures and party handoffs. In the [Chrome fight](proofs/expedition-bulwark-mdh6hD8c/battles.webp) the camera sees the shield from behind.
+
+## December 23 · Crossing a lamp during Falling Seals
+
+The bottom row of the [fight comparison](proofs/expedition-bulwark-mdh6hD8c/battles.webp) shows Chrome and WebKit. Run FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs PORT --seals --combat-frames --dodge with and without --webkit. Sampling only dyed metal and emissive gear eliminated compilation in WebKit. Chrome still compiled four programs, including hair, hems and a sleeve. In 93a628a4 the browser prepares each party material in and out of lamp range and distinguishes vertex color on standard materials.
+
+The [draw intervals](proofs/expedition-bulwark-mdh6hD8c/seals.csv) show zero compile or link calls during the final three runs. Chrome’s longest gap was 29.6 ms. WebKit still had one gap above 50 ms in each run. The remaining cause is unverified. Other tests ran on the same Mac.
+
 ## December 23 · Taking the saddle
 
 In ffa7a772 the rider’s contact shadow follows the height of the rising pelvis and fades as the mount becomes visible. The previous 215 ms gap and sudden hoof prints are visible in the upper row of [the Metal study](proofs/expedition-contact-aEyMV6Pa/arrival.webp). The lower row uses the same 60 Hz frames at ticks 0, 6, 12, 14, 19, 25 and 31. During dismount, the departing animal’s shadow follows its fade and the rider regains contact. Interrupting the ascent starts the descent at the current weight.

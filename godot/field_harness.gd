@@ -296,6 +296,8 @@ func fit(
 		var section: String = "gaiter" if robed and anchor.part == "feet" else anchor.part
 		if buckler and section == "off_hand":
 			section = "buckler"
+		elif section == "off_hand" and career == "Ironbound" and item.get("form") == "Craghammer":
+			section = "iron_bulwark"
 		elif carried_on_back and section == "off_hand" and career == "Skald":
 			section = "revel_horn"
 		var rarity := maxi(0, tints.keys().find(item.rarity))

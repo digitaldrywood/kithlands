@@ -217,6 +217,15 @@ func _check_build(id: String, card: Dictionary) -> void:
 			a.attire.refresh(kit, card.role, card.title, card)
 			var harness = a.attire.relics.harness
 			_guard_fit(harness._left, harness.hand_size(), build + " level " + str(level))
+			if card.title == "Ironbound":
+				var bulwark: Mesh = harness._left.mesh
+				var size := bulwark.get_aabb().size
+				check(size.x > size.y * 1.4, build + " lost the tall guard silhouette")
+				a.attire.refresh(kit, card.role, "Stonebreaker", card)
+				var disc: Mesh = harness._left.mesh
+				check(disc != bulwark and disc.get_faces() != bulwark.get_faces(), build + " reused Stonebreaker shield")
+				a.attire.refresh(kit, card.role, card.title, card)
+				check(harness._left.mesh == bulwark, build + " failed to restore bulwark")
 	var starter: Mesh = null
 	var buckler: bool = card.starter_prop == "Stonecut"
 	for kit in [[], [gear]]:

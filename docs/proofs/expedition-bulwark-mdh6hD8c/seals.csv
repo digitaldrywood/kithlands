@@ -1,0 +1,6 @@
+stage,browser,arrival_ms,frames,fps,p95_ms,max_ms,compile_link_calls
+dyed,webkit,11130,184,59.34,21,26,0
+dyed,chrome,12511,177,58.11,22,59.8,12
+party,webkit,11934.000000000002,171,56.55,24,89.0,0
+party,chrome,12306.599999964237,180,59.65,21.7,29.6,0
+repeat,webkit,11713.000000000002,181,57.54,23,88,0

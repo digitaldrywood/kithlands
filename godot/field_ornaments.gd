@@ -97,6 +97,8 @@ func build(
 			_fin(false)
 		"fluke":
 			_fin(true)
+		"iron_bulwark":
+			_bulwark()
 		"revel_horn":
 			_revel_horn()
 		"buckler":
@@ -786,6 +788,40 @@ func _plumes() -> void:
 					LINEN if j == 4 else dye
 				)
 	_emblem(-UP * .08 + Z * .03, .032)
+
+
+func _bulwark() -> void:
+	var width := .203 + .022 * tier
+	var height := .323 + .031 * tier
+	var ridge := .084
+	var iron := STEEL.lerp(dye, .32).darkened(.32)
+	var shape := [Vector2(0., 1.), Vector2(.72, 1.), Vector2(1., .8), Vector2(1., -.62), Vector2(.69, -.92), Vector2(0., -1.)]
+	for side: float in [-1., 1.]:
+		var across := UP * side * width - Z * ridge
+		var middle := Z * ridge
+		for i in range(1, shape.size()):
+			var a: Vector3 = middle + across * shape[i - 1].x + X * height * shape[i - 1].y
+			var b: Vector3 = middle + across * shape[i].x + X * height * shape[i].y
+			_triangle(a, b, middle, iron, .31)
+			_triangle(b - Z * .014, a - Z * .014, middle - Z * .014, DARK, .22)
+			_quad(b, a, a - Z * .014, b - Z * .014, STEEL, .25)
+			_wand(a, b, .014, trim)
+			if rank:
+				_wand(a.lerp(middle, .11) + Z * .004, b.lerp(middle, .11) + Z * .004, .004, STEEL)
+		for row: float in [-.51, .58]:
+			var base := middle + X * height * row + Z * .004
+			var tip := base + across - X * .048
+			var band := X * (.015 + .003 * tier)
+			_quad(base + band, tip + band, tip - band, base - band, DARK, .22)
+			_wand(base + band, tip + band, .005, STEEL)
+			for at: float in [.18, .78]:
+				_gem(base.lerp(tip, at) + Z * .004, UP * .01, X * .01, Z * .012, trim)
+		if tier:
+			var point := middle + across * .42 + Z * .007
+			_gem(point, across * .105, X * height * .29, Z * .015, dye, .28)
+	_wand(Z * ridge - X * height, Z * ridge + X * height, .016, STEEL)
+	_emblem(Z * .107, width * .36)
+	_guard_handle(width, ridge, ridge)
 
 
 func _disc(form: String) -> void:

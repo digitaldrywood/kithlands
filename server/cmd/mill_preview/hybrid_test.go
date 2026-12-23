@@ -233,6 +233,15 @@ func TestHybridDrill(t *testing.T) {
 	f := stewardParty(t)
 	f.Profiles = nil
 	equipMixedParty(t, f)
+	if os.Getenv("KITHLANDS_BULWARK") == "1" {
+		owner := f.Lineup[tank]
+		f.rollGear(f.classPiece(f.hero(owner), "off_hand").ID, 3)
+		shield := &f.Equipment[len(f.Equipment)-1]
+		shield.PackID, shield.OwnerID, shield.Equipped = "", owner, true
+		if f.fitted(*shield).Form != "Craghammer" {
+			t.Fatal("missing Ironbound bulwark")
+		}
+	}
 	f.Lock.Captains = f.Lineup
 	for i := range f.Progress.Size {
 		pair := f.profilePair(i)
