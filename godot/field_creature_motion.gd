@@ -16,6 +16,7 @@ var _fold := 0.
 var _climb_goal := 0.
 var _fold_goal := 0.
 var _recede := 0.
+var _effort := -1.
 var _cycle := 0.
 var _hop_time := 0.
 var _hop_height := 0.
@@ -410,7 +411,9 @@ func advance(
 		_close_eyes(maxf(blink * (1. - hit), .82 * smoothstep(.12, .78, flinch)))
 	var distance := displacement.length()
 	var elite: bool = not actor._livery.is_empty()
-	var effort: float = clampf((actor._battle_stage - 1) * .5, 0., 1.)
+	var target_effort := clampf((actor._battle_stage - 1) * .5, 0., 1.)
+	_effort = target_effort if _effort < 0. else move_toward(_effort, target_effort, dt * 2.5)
+	var effort := _effort
 	# Opening motion precedes full extension and relaxes on recovery.
 	_opening = lerpf(
 		_opening, 4. * hit * (1. - hit) if hit > _last_hit else 0., 1. - exp(-dt * 25.)
@@ -483,6 +486,7 @@ func advance(
 		_draft = lerpf(_draft, bank_target, 1. - exp(-dt * 7.))
 	if _native:
 		_native.travel(displacement, turn, dt)
+		_native.breath_offset += dt * (1. + .33 * motion) * effort
 	if _guardian:
 		_guardian.travel(actor, displacement, turn, dt)
 	# Movement, opening, heading and secondary motion advance even while
@@ -732,7 +736,8 @@ func advance(
 			# ring, ground mark and authoritative position stay fixed.
 			var crowded := 0.
 			if actor.facing_target and actor._rest_scale.y > 1.3:
-				crowded = 1. - smoothstep(1.25, 2.38, actor.position.distance_to(actor.aim))
+				var offset: Vector3 = actor.aim - actor.position
+				crowded = 1. - smoothstep(1.25, 2.38, Vector2(offset.x, offset.z).length())
 			_recede = lerpf(_recede, crowded, 1. - exp(-dt * 6.))
 			rig.position.z -= .19 * _opening + .64 * _recede * (1. - hit)
 			rig.position.y += .16 * _recede
@@ -1143,6 +1148,7 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_tracking = false
 	_braking = 0.
 	_recede = 0.
+	_effort = -1.
 	for node in _surfaces:
 		if is_instance_valid(node):
 			node.material_override = _surfaces[node]
@@ -1365,7 +1371,11 @@ func _crownwater(kit: Dictionary, t: float, hit: float, flinch: float, motion: f
 	for name: String in kit:
 		var limb: Node3D = kit[name]
 		var side := -1. if name.ends_with("L") else 1.
-		if name.begins_with("Siphon"):
+		if name == "Phase2" or name == "Phase3":
+			var target := .5 if name == "Phase2" else 1.
+			var unfurl := 1. - smoothstep(0., .5, absf(target - _effort))
+			limb.scale.y = lerpf(.04, 1., unfurl)
+		elif name.begins_with("Siphon"):
 			var reach := .21 * sin(t * 4.5 + side) + .67 * hit - .29 * _opening
 			limb.rotation = Vector3(
 				.1 * cos(t * 3.),

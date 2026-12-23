@@ -5,6 +5,7 @@ var joint := {}
 var mantis := false
 var strike_reach := .33
 var step := 0.
+var breath_offset := 0.
 var span := .77
 var bearing := Vector3.BACK
 var curvature := 0.
@@ -219,6 +220,7 @@ func bind(body: Node3D) -> void:
 
 
 func reset() -> void:
+	breath_offset = 0.
 	step = 0.
 	pivot = 0.
 	curvature = 0.
@@ -303,7 +305,7 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	var phase: float = actor.phase
 	var size: float = actor._rest_scale.y
 	var stride := motion * sin(step)
-	var breath := sin(phase * (3.2 + effort))
+	var breath := sin(phase * 3.2 + breath_offset)
 	var pulse := .012 * breath + .016 * absf(stride)
 	var base: Basis = actor.shadow.basis
 	var normal := Vector3(-base.x.y, 1., -base.z.y).normalized()

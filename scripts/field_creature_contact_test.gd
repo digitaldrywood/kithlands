@@ -33,6 +33,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().is_empty() or "--phases" in OS.get_cmdline_user_args():
+		for rate in [12, 30, 60, 120]:
+			_phase_changes(rate)
+		if failed or "--phases" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--slime-hop" in OS.get_cmdline_user_args():
 		for rate in [12, 30, 60, 120]:
 			for elite in [false, true]:
@@ -351,6 +357,48 @@ func _tail_flex(actor: ACTOR) -> void:
 		var base := bones.global_transform * bones.get_bone_global_pose(1)
 		_check(tip.is_equal_approx(segment.global_transform), "Tail tip slipped on " + segment.name)
 		_check(base.basis.is_equal_approx(segment.get_parent_node_3d().global_basis) and base.origin.is_equal_approx(segment.global_position), "Tail root separated on " + segment.name)
+
+
+func _phase_changes(rate: int) -> void:
+	var dt := 1. / rate
+	for kind in ["archivist", "reef_mantis", "kiln_newt"]:
+		var actor := ACTOR.new()
+		root.add_child(actor)
+		actor.set_process(false)
+		var identity := "cf_boss" if kind == "archivist" else "study"
+		actor.spawn({"id": identity, "kind": kind, "model": kind, "x": 0., "z": 0.}, true)
+		actor.phase = 100. * PI + PI / 8.
+		var pivot: Node3D = actor.rig.find_child("Orbit" if kind == "archivist" else "Crown", true, false)
+		actor._creature.advance(actor, Vector3.ZERO, dt, 0., 0.)
+		for stage in [2, 3, 1]:
+			actor._show_phase(stage)
+			for frame in rate:
+				var before := pivot.quaternion
+				actor.phase += dt
+				actor._creature.advance(actor, Vector3.ZERO, dt, 0., 0.)
+				if kind == "archivist" and stage > 1:
+					var pages: Node3D = actor.rig.get_meta("crownwater")["Phase%d" % stage]
+					_check(pages.visible and pages.scale.y > 0., "Inactive orbit marker")
+					if frame == 0:
+						_check(pages.scale.y < .5, "Orbit marker appeared fully extended")
+					if frame == rate - 1:
+						_check(is_equal_approx(pages.scale.y, 1.), "Orbit marker stayed folded")
+				var limit := 3.4 if kind == "archivist" else .23
+				_check(before.angle_to(pivot.quaternion) < limit * dt + .0008, kind + " phase snap at %d Hz" % rate)
+			if kind == "archivist":
+				var expected: float = actor.phase * .85 + (stage - 1) * .19 * sin(actor.phase * 4.)
+				_check(absf(angle_difference(expected, pivot.rotation.y)) < .001, "Orbit lost stage amplitude")
+		if kind == "archivist":
+			actor.facing_target = true
+			for height in [0., 3., -3.]:
+				actor.position.y = height
+				for gap in [1.25, 2.4]:
+					actor.aim = Vector3(.6, 0., .8) * gap
+					for frame in rate:
+						actor._creature.advance(actor, Vector3.ZERO, dt, 0., 0.)
+					var expected := -.64 if gap < 2. else 0.
+					_check(absf(actor.rig.position.z - expected) < .003, "Book clearance at height %s" % height)
+		actor.free()
 
 
 func _rig(kind: String, variant := "hunter") -> int:
