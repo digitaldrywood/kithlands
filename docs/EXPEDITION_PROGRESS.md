@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Nine market landmarks
+
+[Alden’s bakery](proofs/expedition-market-D51VBm0v/alden.webp) has a stitched canvas awning that clears its braces. [Brin’s hoist](proofs/expedition-market-D51VBm0v/brin.webp) has interlocking links, [Kest’s kite](proofs/expedition-market-D51VBm0v/kest.webp) has layered wing panels and [Mira’s trellis](proofs/expedition-market-D51VBm0v/mira.webp) carries folded leaves and hanging pink flowers. Compare the brass fins and eyes on [Oren’s fish lanterns](proofs/expedition-market-D51VBm0v/oren.webp).
+
+Each comparison shows Metal above Chrome, caa73d5f on the left and d0b9260e on the right. The same shader reads material tags on individual faces for [Fenn’s nacre canopy](proofs/expedition-market-D51VBm0v/fenn.webp), [Rook’s copper and clay vent](proofs/expedition-market-D51VBm0v/rook.webp), [Sol’s bronze lantern](proofs/expedition-market-D51VBm0v/sol.webp) and [Vara’s ice obelisk](proofs/expedition-market-D51VBm0v/vara.webp). Only the free fabric tips respond to wind.
+
+The [camera and performance samples](proofs/expedition-market-D51VBm0v/views.csv) come from a temporary field profile that visited each origin, froze gameplay, hid the HUD and set the sky to noon. Each view settled for 900 ms before a 450 ms sampling window. Camera and fog parameters matched exactly between revisions on each renderer. Fog limits differ between platforms. The animated scene had unchanged draw counts in 15 of 18 pairs. Alden changed by −4 on Metal and +4 in Chrome. Fenn changed by −8 in Chrome. These short samples do not establish sustained performance.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_settlement_test.gd" with --rendering-method forward_plus and gl_compatibility. Each market retained one mesh surface. The largest contains 2,824 triangles against a limit of 3,200. The test checks material assignments, the 21 loose fabric tips and both clear aisles. In both modes field_region_climate_test.gd passed 72 samples and field_exterior_test.gd checked 27 roofs with an expedition initialization frame.
+
+The Mac build passed hero creation, arrival, first quest and reload for nine founders. Run node client/e2e/expedition-trails.mjs 24328 brin --touch against the exported game for [Brin’s map, route, chest and loot receipt](proofs/expedition-market-D51VBm0v/touch.webp). Chrome used touch emulation. All 880 client tests passed and npm run build completed with a chunk size warning.
+
 ## December 23 · Passing a courier head-on
 
 [A visitor runs toward a courier](proofs/expedition-passing-7J2Sh9cB/lanes.webp) at 4.6 m/s. One side of the road is blocked. The courier slows down, steps into the clear lane, waits for room and returns to the delivery route. Rows show Alden, Brin, Mira, Kest, Oren, Rook, Fenn, Vara and Sol. The camera is fixed. A rider’s turning mount can occupy space without triggering an approach on its own.
