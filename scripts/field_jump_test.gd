@@ -2591,7 +2591,9 @@ func _directional(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> 
 		var travel: Vector3 = axis.normalized() * (3.4 if axis.z < 0 else 6.67) * dt
 		var previous := {}
 		var measured := {}
-		for tick in rate * 2:
+		for tick in rate * 3:
+			if tick >= rate * 2 and measured.size() == 4:
+				break
 			saddle.advance(dt, travel)
 			if tick < rate:
 				continue
