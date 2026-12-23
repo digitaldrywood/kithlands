@@ -249,9 +249,12 @@ func _pose(panel: Control, slot: String, suffix := "") -> void:
 	check(wearer.attire.relics.hand.visible != hide, panel.who + " " + slot + " wrong held item")
 	var palm := wearer.rig.find_child("WristR", true, false) as MeshInstance3D
 	var relax := palm.find_blend_shape_by_name("Relax")
-	check(relax >= 0, panel.who + " missing stowed grip")
-	if relax >= 0:
-		check(is_equal_approx(palm.get_blend_shape_value(relax), float(hide)), panel.who + " " + slot + " wrong grip")
+	var release := palm.find_blend_shape_by_name("Release")
+	check(relax >= 0 and release >= 0, panel.who + " missing stowed grip")
+	if relax >= 0 and release >= 0:
+		var spread := palm.get_blend_shape_value(release)
+		check((spread > .5 and spread < .9) if hide else is_zero_approx(spread), panel.who + " " + slot + " wrong finger extension")
+		check(is_equal_approx(palm.get_blend_shape_value(relax) + spread, float(hide)), panel.who + " " + slot + " wrong grip")
 	if slot in ["hands", "wrists"]:
 		var target: MeshInstance3D = panel._tracking
 		check(target and target.name.begins_with("Fitted") and target.is_visible_in_tree(), panel.who + " missing " + slot)

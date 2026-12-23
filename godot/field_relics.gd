@@ -53,6 +53,7 @@ var caster := false
 var inspect_hands := false
 var _palm: MeshInstance3D
 var _relax_shape := -1
+var _release_shape := -1
 var _relax_time := 0.
 var _swing := 0.0
 var _weight := 0.
@@ -112,6 +113,7 @@ func setup(body: Node3D) -> void:
 		source.free()
 	_palm = body.get_node("GloveR/WristR")
 	_relax_shape = _palm.find_blend_shape_by_name("Relax")
+	_release_shape = _palm.find_blend_shape_by_name("Release")
 	_palm.add_child(hand)
 	hand.name = "Gripped"
 	hand.position = Vector3(.024, -.323, .132)
@@ -180,13 +182,17 @@ func fit(equipped: Dictionary, role: String) -> void:
 
 
 func animate(
-	dt: float, phase: float, moving: float, hit: float, working: bool, flourish := 0., free_palm := false
+	dt: float, phase: float, moving: float, hit: float, working: bool, flourish := 0., free_palm := false, waving := false
 ) -> void:
 	harness.animate(working or inspect_hands)
 	var relax := free_palm if working else inspect_hands
 	if _relax_shape >= 0 and (relax or _relax_time > 0.):
-		_relax_time = minf(.18, _relax_time + dt) if relax else 0.
-		_palm.set_blend_shape_value(_relax_shape, smoothstep(0., .18, _relax_time))
+		var reach := .36 if waving else (.29 if inspect_hands and not working else .18)
+		_relax_time = move_toward(_relax_time, reach, dt) if relax else 0.
+		var spread := smoothstep(.18, .36, _relax_time) if _release_shape >= 0 else 0.
+		_palm.set_blend_shape_value(_relax_shape, smoothstep(0., .18, _relax_time) - spread)
+		if _release_shape >= 0:
+			_palm.set_blend_shape_value(_release_shape, spread)
 	if hand.mesh:
 		# Stow at work. The prop inherits the full arm and elbow animation.
 		hand.visible = not working and not inspect_hands

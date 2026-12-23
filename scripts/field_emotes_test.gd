@@ -138,8 +138,9 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 	var label: String = story.id + str(grade)
 	var palm := a.rig.find_child("WristR", true, false) as MeshInstance3D
 	var relax := palm.find_blend_shape_by_name("Relax")
-	check(relax >= 0, label + " missing palm pose")
-	if relax < 0:
+	var release := palm.find_blend_shape_by_name("Release")
+	check(relax >= 0 and release >= 0, label + " missing palm pose")
+	if relax < 0 or release < 0:
 		a.free()
 		return
 	_conversation(a, palm, relax, label)
@@ -171,11 +172,17 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 				gap += normal.dot(segment.origin)
 				low = minf(low, gap)
 				check(gap > -.003, label + " ground " + cmd + str(gap))
+			var spread := palm.get_blend_shape_value(release)
 			if a.social.action == "":
+				check(is_zero_approx(spread), label + " extended fingers after " + cmd)
 				check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " lost grip after " + cmd)
 				break
+			if t < .18 or cmd != "wave":
+				check(is_zero_approx(spread), label + " premature spread during " + cmd)
+			elif t >= .37:
+				check(is_equal_approx(spread, 1.), label + " curled wave")
 			if t >= .2:
-				check(is_equal_approx(palm.get_blend_shape_value(relax), float(cmd != "cheer")), label + " grip during " + cmd)
+				check(is_equal_approx(palm.get_blend_shape_value(relax) + spread, float(cmd != "cheer")), label + " grip during " + cmd)
 			check(not a.attire.relics.hand.visible or not a.attire.relics.hand.mesh, label + " weapon")
 		if cmd == "sit" and not b._swimmer:
 			var drop: float = initial_hip - b.get_bone_pose_position(b._ids.Traveler).y
@@ -198,7 +205,8 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 		check(a.emote("wave"), label + " before " + state)
 		for i in 8:
 			a._process(.033)
-		check(is_equal_approx(palm.get_blend_shape_value(relax), 1.), label + " fist before " + state)
+		var spread := palm.get_blend_shape_value(release)
+		check(spread > .25 and spread < .75 and is_equal_approx(palm.get_blend_shape_value(relax) + spread, 1.), label + " finger transition before " + state)
 		var previous = a.get(state)
 		match state:
 			"attack": a.attack = 1.
@@ -206,6 +214,7 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 			_: a.set(state, true)
 		a._process(.033)
 		check(a.social.action == "", label + " during " + state)
+		check(is_zero_approx(palm.get_blend_shape_value(release)), label + " extended fingers during " + state)
 		check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " late regrip during " + state)
 		a.set(state, previous)
 		for i in 30:

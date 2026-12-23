@@ -1150,7 +1150,7 @@ func _process(dt: float) -> void:
 		and not bones.delivering and not gathering and not _charge and not down
 		and attack <= 0. and _loss == 0. and social.action != "cheer"
 	)
-	attire.relics.animate(dt, phase, motion, hit, hands_free, bones.flourish, free_palm)
+	attire.relics.animate(dt, phase, motion, hit, hands_free, bones.flourish, free_palm, social.action == "wave")
 	if cargo:
 		cargo.visible = bones.delivering
 		if cargo.visible:
