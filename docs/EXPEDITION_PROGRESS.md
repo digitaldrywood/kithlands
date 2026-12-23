@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Which hit spends Intercede
+
+In d0ec706b the server resolves overlapping blasts by their remaining cast time. Exact ties keep encounter order. The HUD and companion logic also use that order for single-use protection. Previously a 20 damage attack due at 70 ms and a 6 damage attack due at 90 ms could kill a protected 21 HP tank in two 50 ms steps. Splitting the second step into two 25 ms steps left the same tank at 3 HP. The warning predicted 21 damage in both cases. Both schedules now predict and apply 18 damage. With mana to spare the healer saves the striker at 1 HP. A separate tie test still requires a tank rescue.
+
+I ran go test ./cmd/mill_preview -count=1 -run '^TestImpact(.*)$' from server. The split-step tests cover both orders and exact ties, with a separate triage check. The broader combat run found an older assertion in TestImpactSharedProtection that explicitly assumed encounter order at 20 and 40 ms. I updated that expectation, retained the equal-time case and restarted make test with the corrected test. The impact tests passed. The separate make balance-sim ran 4,000 legacy battles and does not exercise these real-time deadlines.
+
+I inspected [Kest, Brin, Alden and Kest again](proofs/expedition-shield-qJK06USY/handoff.webp) from node client/e2e/expedition-party-battle.mjs 23679 --hybrids. The browser trace confirmed Lockdown, Quickstep and Intercede together. The split-step reproduction is a server test. Browser play verifies handoff and protection, not exact millisecond timing. The preview reuses the 23674 render pack with a rebuilt server. Its pack and save matched after restart. FIELD_PORT=23680 FIELD_TEMP_APP=1 bash scripts/expedition.command app passed signature validation, 206 shared file comparisons, 38 starter and reload checks and a post-install Alden run.
+
 ## December 23 · Roots on slopes
 
 In 6d5df81a the terrain builder samples the ground under each clump after scattering. It fits a plane through twelve points around the base while keeping the vertical axis upright. At a sharp edge it tries two smaller sizes before leaving the rock bare. The [contact checks](proofs/expedition-verge-QtPdV0BY/contact.csv) show 711 of 7,112 original anchors missed by over a centimeter. Correcting just the center left 801 clumps with at least one base vertex over a centimeter above ground. In the final pass all 6,998 retained placements had zero measured lift on vertices below local Y of −0.015. The other 114 sites were too steep or uneven. The check covers this scatter pass only.
