@@ -9,6 +9,59 @@ uniform int school = 0;
 varying float strength;
 varying float spark;
 
+const int RECOVER = 4;
+const int SHELTER = 5;
+const int RETORT = 6;
+const int BULWARK = 7;
+const int CHORUS = 8;
+const int WELL = 9;
+const int BREACH = 10;
+const int ECHO = 11;
+
+vec3 talent_path(float t, float u, float side, float spin) {
+	float arc = sin(PI * u);
+	float lift = smoothstep(.02, .72, t);
+	float angle = spin;
+	float r = .74;
+	float y = .15;
+	float width = side * .105 * arc;
+	if (school == RECOVER) {
+		angle += u * .78 + lift * .56;
+		r += .14 * arc - .32 * lift;
+		y += u * (1.13 + .37 * lift) + width;
+	} else if (school == SHELTER) {
+		angle += (u - .5) * .98;
+		r += .13 * lift;
+		y += .16 + .75 * lift + .47 * arc + width;
+	} else if (school == RETORT) {
+		angle -= 1.5 * t + u * .95;
+		r += width + .17 * smoothstep(.62, 1., u);
+		y += .18 + .61 * (1. - u) + width;
+	} else if (school == BULWARK) {
+		angle += (u - .5) * .89;
+		r += .18 * lift;
+		y += .21 + .48 * abs(2. * u - 1.) + .41 * lift + side * .12;
+	} else if (school == CHORUS) {
+		angle += u * 1.76 - t * 1.89;
+		r += .23 * arc;
+		y += .52 * u + .25 * sin(u * TAU + spin * 3.) + .69 * t + width;
+	} else if (school == WELL) {
+		angle += .67 * u + side * .095 * arc;
+		r = .32 + .7 * u;
+		y += arc * (.71 + .45 * lift) + width;
+	} else if (school == BREACH) {
+		angle += .48 * u + side * .12 * arc;
+		r = .37 + (.34 + .52 * lift) * u;
+		y += .94 * u * u + width;
+	} else if (school == ECHO) {
+		float twin = mod(round(spin * 6. / TAU), 2.);
+		angle += 2.32 * u + (twin - .5) * 2.1 * t;
+		r += .18 * twin;
+		y += .24 + .39 * twin + .25 * sin(PI * u + TAU * t) + width;
+	}
+	return vec3(r * cos(angle), y, r * sin(angle));
+}
+
 void vertex() {
 	float t = still ? 0.43 : age;
 	float u = UV.x;
@@ -31,6 +84,8 @@ void vertex() {
 		if (still || subtle) {
 			strength = 0.0;
 		}
+	} else if (school >= RECOVER) {
+		at = talent_path(t, u, side, spin);
 	} else if (guarded) {
 		// Six tapered facets assemble around the cuirass, leaving the face clear.
 		float brace = smoothstep(0.0, 0.26, t);
@@ -85,7 +140,18 @@ void fragment() {
 	float y = abs(2.0 * UV.y - 1.0);
 	vec3 color;
 	float opacity;
-	if (spark > 0.5 && school == 2) {
+	if (school >= RECOVER) {
+		vec3 hue = school <= SHELTER ? vec3(.035, .91, .48) :
+			school <= BULWARK ? vec3(1., .5, .035) :
+			school <= WELL ? vec3(.065, .42, 1.) :
+			school == BREACH ? vec3(1., .135, .025) : vec3(.57, .085, 1.);
+		float d = spark > .5 ? abs(x * 2. - 1.) + y : y;
+		float line = exp(-d * d * 31.);
+		color = mix(hue, vec3(1., .99, .8), line * .78);
+		opacity = (.53 * (1. - smoothstep(.12, 1., d)) + .47 * line);
+		if (spark < .5) opacity *= smoothstep(0., .16, min(x, 1. - x));
+		if (still) opacity *= .68;
+	} else if (spark > 0.5 && school == 2) {
 		vec2 center = UV * 2.0 - 1.0;
 		float d = length(center);
 		float gloss = 1.0 - smoothstep(0.04, 0.38, length(center - vec2(0.27, 0.4)));

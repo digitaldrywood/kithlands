@@ -4,6 +4,7 @@ extends MeshInstance3D
 const ImpactMesh := preload("res://impact_mesh.gd")
 const PAINT := preload("res://support_bloom.gdshader")
 const SCHOOLS := {"Oathkeeper": 1, "Field Alchemist": 2, "Fen Druid": 3}
+const FINISHERS := {"recover": 4, "shelter": 5, "retort": 6, "bulwark": 7, "chorus": 8, "well": 9, "breach": 10, "echo": 11}
 static var shared: ArrayMesh
 var elapsed := 0.0
 var duration := 0.0
@@ -12,11 +13,12 @@ var paint := ShaderMaterial.new()
 
 static func land(target: Node3D, hit: Dictionary, quiet: bool, party: Array = []) -> void:
 	var guard: bool = hit.kind == "guard"
-	if not guard and (hit.kind != "mend" or hit.amount >= 0):
+	var finisher: int = FINISHERS.get(hit.get("finisher", ""), 0) if hit.kind == "technique" else 0
+	if not guard and not finisher and (hit.kind != "mend" or hit.amount >= 0):
 		return
 	if target.hostile:
 		return
-	var key := "GuardResponse" if guard else "MendResponse"
+	var key := "TalentResponse" if finisher else "GuardResponse" if guard else "MendResponse"
 	var bloom = target.get_node_or_null(key)
 	var passive: bool = hit.get("passive", false)
 	if not bloom:
@@ -26,8 +28,8 @@ static func land(target: Node3D, hit: Dictionary, quiet: bool, party: Array = []
 	elif passive and bloom.visible:
 		# Small recovery ticks should never interrupt a full cast.
 		return
-	var school := 0
-	if not guard and not passive:
+	var school := finisher
+	if not finisher and not guard and not passive:
 		for member in party:
 			if member.id == hit.get("actor", ""):
 				school = SCHOOLS.get(member.get("class_name", ""), 0)
@@ -47,7 +49,7 @@ func _ready() -> void:
 
 func start(guard: bool, quiet: bool, passive: bool, school: int) -> void:
 	elapsed = 0.
-	duration = .52 if passive else .94 if guard else .84
+	duration = .68 if school >= 4 else .52 if passive else .94 if guard else .84
 	paint.set_shader_parameter("school", school)
 	paint.set_shader_parameter("guarded", guard)
 	paint.set_shader_parameter("still", quiet)

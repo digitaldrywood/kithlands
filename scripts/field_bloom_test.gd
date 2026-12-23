@@ -70,6 +70,24 @@ func _run() -> void:
 	Bloom.land(hero, tick, true, party)
 	check(paint.get_shader_parameter("school") == 0, "passive recovery reused previous school")
 	check(heal.visible and heal.get("paint").get_shader_parameter("subtle"), "passive pulse")
+	var proc := {"kind": "technique", "actor": "0", "target": "0", "amount": 0}
+	Bloom.land(hero, proc, false)
+	proc.finisher = "unknown"
+	Bloom.land(hero, proc, false)
+	check(not hero.has_node("TalentResponse"), "ordinary technique triggered a final talent")
+	var previous: MeshInstance3D
+	for effect in Bloom.FINISHERS:
+		proc.finisher = effect
+		for quiet in [true, false]:
+			Bloom.land(hero, proc, quiet)
+			var active := hero.get_node("TalentResponse") as MeshInstance3D
+			check(not previous or active == previous, "extra talent allocation")
+			check(active.visible and active.mesh == heal.mesh and heal.visible, "replaced recovery")
+			check(active.material_override.get_shader_parameter("school") == Bloom.FINISHERS[effect], effect)
+			check(active.material_override.get_shader_parameter("still") == quiet, "motion " + effect)
+			active.call("_process", .69)
+			check(not active.visible and not active.is_processing(), "stale " + effect)
+			previous = active
 	hero.free()
 	await process_frame
 	print("Support bloom failures: ", failures)

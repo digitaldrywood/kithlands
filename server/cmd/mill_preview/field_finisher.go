@@ -84,7 +84,7 @@ func (f *fieldSession) triggerFinisher(id string, impacts []fieldEvent, target *
 			}
 			if skill.apply(f, i, target, profile) {
 				name := b.Classes[h.ClassID].tree[node].Name
-				f.events = append(f.events, fieldEvent{Actor: actor, Target: actor, Kind: "technique", Label: name})
+				f.events = append(f.events, fieldEvent{Actor: actor, Target: actor, Kind: "technique", Label: name, Finisher: skill.Effect})
 			}
 			return
 		}

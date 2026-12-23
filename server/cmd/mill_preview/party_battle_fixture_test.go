@@ -154,6 +154,51 @@ func TestImpactChainFixture(t *testing.T) {
 	}
 }
 
+func TestFinisherBattleFixture(t *testing.T) {
+	f := stewardParty(t)
+	f.awardXP(5020)
+	id := f.Lineup[striker]
+	slot := f.rules.Mastery.Trees.Classes[f.hero(id).Trait].Slot
+	track := f.Masteries[id]
+	for local, count := range []int{5, 3, 2, 5, 3, 5, 2, 5, 3, 0, 1, 1} {
+		for range count {
+			track.advanceTalent(slot, talentIndex(1, local))
+		}
+	}
+	track.Forks[slot] = true
+	f.Masteries[id] = track
+	if err := f.checkTraining(&f.expedition); err != nil {
+		t.Fatal(err)
+	}
+	f.Leader, f.Target = striker, "lock_captain"
+	f.Attack[striker] = 5
+	candidate := filepath.Join(t.TempDir(), "trained.json")
+	if err := f.save(candidate); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, candidate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(g, fieldCommand{Init: true})
+	cmd := fieldCommand{Action: "spark"}
+	for range 120 {
+		v := pulse(g, cmd)
+		cmd = fieldCommand{}
+		for _, e := range v.Events {
+			if e.Finisher == "echo" && e.Actor == "1" && e.Label != "" {
+				if path := os.Getenv("KITHLANDS_FINISHER_FIXTURE"); path != "" {
+					if err := os.Link(candidate, path); err != nil {
+						t.Fatal(err)
+					}
+				}
+				return
+			}
+		}
+	}
+	t.Fatal("no trained strike during the Steward fight")
+}
+
 func TestPartyBattleFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_BATTLE_FIXTURE")
 	f := stewardParty(t)

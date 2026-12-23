@@ -60,7 +60,9 @@ func TestTalentFinishers(t *testing.T) {
 					t.Fatal("triggered on miss")
 				}
 				f.resolveCast(skill, foe)
-				if !slices.ContainsFunc(f.events, func(ev fieldEvent) bool { return ev.Kind == "technique" && ev.Label == name }) {
+				if !slices.ContainsFunc(f.events, func(ev fieldEvent) bool {
+					return ev.Kind == "technique" && ev.Label == name && ev.Finisher == book.Finishers[hero.ClassID][tree].Effect && ev.Actor == ev.Target
+				}) {
 					t.Fatal("no activation", name, f.events)
 				}
 				f.Masteries[hero.ID] = base
