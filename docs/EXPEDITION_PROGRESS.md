@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Four healing spells
+
+[Metal](proofs/expedition-mends-rbm4bIkT/metal.webp) and [Chrome](proofs/expedition-mends-rbm4bIkT/chrome.webp) show the same recipient at the workshop. Read down for Springkeeper ribbons, Oathkeeper arches, Field Alchemist bubbles and Fen Druid leaves. Read across for the rise, crest, fade and reduced motion setting. The last column holds the shape still and fades the light. Player movement carries the effect with the recipient.
+
+These controlled comparisons supply caster metadata and sample a single shared mesh at fixed ages. The camera, field of view and viewport matched to within 0.000001 across all 16 pairs. To repeat, set FIELD_PROFILE=1 and use FIELD_MEND_STUDY=1 with PROFILE_OUT for native captures or ?mend_study=1 in a profile web build. Set window.benchmarkCaptured to an empty string before launch and update it to the label after each browser capture.
+
+On codex/old-mill-3d at ebd8bf6c, scripts/field_bloom_test.gd passed under forward_plus and gl_compatibility, including reuse across classes, guards and passive recovery. A passive tick cannot replace a visible cast. The recipient still uses one healing draw surface with 318 triangles.
+
+In the regular export, node client/e2e/expedition-turn.mjs 24097 --directed-mend passed with [desktop controls](proofs/expedition-mends-rbm4bIkT/desktop.webp) and with [--touch --phone](proofs/expedition-mends-rbm4bIkT/touch.webp). Mira spent mana, healed Rook from 20 to 25 and stayed in control. The cooldown blocked a second cast. The three nearby service buttons obscure part of Rook on the narrow screen. Keep this case for the portrait layout review.
+
 ## December 23 · Reading a second strike
 
 [Lantern Ruins on Metal and Chrome](proofs/expedition-spill-Kza2p3fd/spread.webp) shows the small bubble ring before impact and the larger pool after an unguarded hit. The upper row ends just before the second strike. The lower row ends at release. The outward arrows mark the second warning. The wave starts at the first strike’s radius while the outer edge stays fixed. Cross that edge to escape. Dodging or guarding the first hit prevents the spread entirely.
