@@ -1068,6 +1068,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
 	f.counterHint(frame.Skills)
 	for _, site := range f.world.Sites {
+		if site.Tone > 0 && f.Marks["visit:"+site.ID] > 0 {
+			frame.RungBells = append(frame.RungBells, site.ID)
+		}
 		if action, ok := f.siteAction(site); ok {
 			site = f.guideSite(site)
 			frame.Available = append(frame.Available, site.ID)

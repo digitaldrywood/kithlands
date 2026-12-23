@@ -1206,10 +1206,16 @@ func TestVaultAssembly(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if bells := g.frame(true).RungBells; len(bells) != 1 || bells[0] != "dawn" {
+			t.Fatal("wrong restored door lamps", bells)
+		}
 		if !bytes.Equal(f.raw, g.raw) || g.Marks["bells"] != 1 {
 			t.Fatal("changed layout on restore")
 		}
 		g.questSite(g.place("dusk"))
+		if bells := g.frame(false).RungBells; len(bells) != 2 || bells[0] == bells[1] {
+			t.Fatal("missing door lamp", bells)
+		}
 		g.questSite(g.place("vault_seal"))
 		if g.anchor().X < 285 {
 			t.Fatal("failed to open vault")
