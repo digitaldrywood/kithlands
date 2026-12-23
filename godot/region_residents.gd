@@ -1907,9 +1907,13 @@ func _gesture(entry: Dictionary, t: float, listen := 0., dt := 0.) -> void:
 	head.rotation.y = .14 * sin(1.3 * t)
 	var task := t - float(entry.get("pause", 0.))
 	var work := smoothstep(-.65, .65, sin(task * .76)) * (1. - wave) * (1. - listen)
-	if report.get("watch") == 3 and entry.role != "Warden":
-		work *= .19
-		head.rotation.x += .24 * (1. - wave) * (1. - listen)
+	if entry.role != "Warden":
+		var target := 1. if report.get("watch") == 3 else 0.
+		var duration := .76 + .1 * sin(entry.phase)
+		entry.rest = move_toward(entry.get("rest", target), target, dt / duration)
+		var rest := smoothstep(0., 1., entry.rest)
+		work *= lerpf(1., .19, rest)
+		head.rotation.x += .24 * rest * (1. - wave) * (1. - listen)
 	var left: Node3D = body.get_node("GloveL")
 	var fore: Node3D = left.get_node("WristL")
 	var item: Node3D = entry.prop

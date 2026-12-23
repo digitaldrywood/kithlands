@@ -2678,6 +2678,44 @@ func _river_gathering(hz: int) -> void:
 	boats.free()
 
 
+func _watch_gestures(id: String, role: String, out: String) -> void:
+	residents._person(id, Vector3.ZERO, 0, role)
+	var person: Dictionary = residents.locals.back()
+	var wrist: Node3D = person.body.get_node("GloveR/WristR")
+	var face: Node3D = person.body.get_node("Cowl")
+	for hz: int in [30, 60, 120]:
+		var dt := 1. / hz
+		var speed := 0.
+		var pitch := 0.
+		for watch: int in [3, 0]:
+			var previous := Vector3.ZERO
+			var angle := 0.
+			for tick in range(-1, hz + 1):
+				var t := 1.35 + tick * dt
+				residents.report.watch = (watch + 3) % 4 if tick < 0 else watch
+				POSE.pose(person.rig, t, false, 0., false)
+				residents._gesture(person, t, 0., dt)
+				var hand := wrist.to_global(WARDROBE.FOREARM)
+				if tick >= 0:
+					speed = maxf(speed, hand.distance_to(previous) * hz)
+					pitch = maxf(pitch, absf(face.rotation.x - angle) * hz)
+				previous = hand
+				angle = face.rotation.x
+				if out and hz == 60 and id == "alden" and role == "Courier" and tick in [-1, 0, 12, 24, 36, 60]:
+					await process_frame
+					await RenderingServer.frame_post_draw
+					var path := out.path_join("watch-%d-%02d.png" % [watch, tick + 1])
+					check(residents.get_viewport().get_texture().get_image().save_png(path) == OK, path)
+			var effort := 1. if watch != 3 or role == "Warden" else .19
+			check(is_equal_approx(person.eyes.get_blend_shape_value(1), .56 * effort), role + " wrong watch posture")
+		var label := "%s %s %d Hz watch hand %.4f m/s pitch %.4f rad/s" % [id, role, hz, speed, pitch]
+		print(label)
+		check(speed < 3. and pitch < 2., label)
+	residents.report.erase("watch")
+	residents.locals.pop_back()
+	person.rig.free()
+
+
 func _run() -> void:
 	for role in WARDROBE.CUTS:
 		var identities := {}
@@ -2690,6 +2728,17 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--watch-gestures" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		var out := OS.get_environment("STUDIO_OUT") if "--watch-gestures" in OS.get_cmdline_user_args() else ""
+		if out:
+			_courier_stage(out, Vector3(-2., 1.6, 4.), Vector3(0., 1.27, 0.))
+			residents.get_viewport().get_camera_3d().size = 1.53
+		for hero in preload("field_career_data.gd").roster():
+			for role in WARDROBE.CUTS:
+				await _watch_gestures(hero.id, role, out)
+		if "--watch-gestures" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--fittings" in OS.get_cmdline_user_args():
 		for hero in preload("field_career_data.gd").roster():
 			for role in WARDROBE.CUTS:
