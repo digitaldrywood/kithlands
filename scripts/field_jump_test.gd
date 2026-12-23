@@ -212,6 +212,49 @@ func _release_mounts(stories: Array, offers: Dictionary) -> void:
 		actor.free()
 
 
+func _saddle_jump(story: Dictionary, model: String, hz: int) -> void:
+	var party := RidingParty.new()
+	root.add_child(party)
+	party.process_mode = Node.PROCESS_MODE_DISABLED
+	var actor := ACTOR.new()
+	party.add_child(actor)
+	party.actors["0"] = actor
+	actor.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+	var dt := 1. / hz
+	actor._process(dt)
+	const Pending := preload("res://expedition.gd").SaddleJump
+	var request := Pending.new()
+	actor.set_mount(model, true)
+	check(not actor.jump(story.jump, false), model + " jumped during the rise")
+	for cancel in ["menu", "handoff", "down", "dismount", "leader"]:
+		check(request.buffer(actor), model + " failed to buffer")
+		party.hud.incoming_hero = "other" if cancel == "handoff" else ""
+		actor.down = cancel == "down"
+		if cancel == "dismount":
+			party.link.enqueue("mount:off")
+		if cancel == "leader":
+			party.state.party[0].id = "1"
+		check(not request.ready(party, cancel != "menu") and not request.pending, model + " kept jump after " + cancel)
+		party.hud.incoming_hero = ""
+		actor.down = false
+		party.link.orders.clear()
+		party.state.party[0].id = "0"
+	var launched: Array[bool] = []
+	for frame in 2 * hz:
+		if frame in [0, roundi(.24 * hz), roundi(.45 * hz)]:
+			check(request.buffer(actor), model + " lost space during mounting")
+		if request.pending and request.ready(party, true):
+			check(frame * dt <= .5 + dt + .0001, model + " delayed buffered jump")
+			check(not actor.mounting and actor.mount.presence == 1., model + " launched before seated")
+			check(actor.jump(story.jump, false), model + " refused buffered jump")
+			actor.bones.leap.contact.connect(func(landing: bool): launched.append(landing))
+		if actor.mounting:
+			check(request.pending != 0, model + " lost buffered jump before seating")
+		actor._process(dt)
+	check(launched == [false, true], model + " expected one jump " + str(launched))
+	party.free()
+
+
 func _mount_up(story: Dictionary, model: String, hz: int) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -427,6 +470,14 @@ func _run() -> void:
 				_airborne_knockdown(story, economy.mounts[story.id].model, hz)
 		if "--air-fall" in OS.get_cmdline_user_args():
 			print("Airborne knockdowns checked for ", data.stories.size(), " origins")
+			quit(int(failed))
+			return
+	if "--saddle-jump" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for story in data.stories:
+			for hz: int in [30, 60, 120]:
+				_saddle_jump(story, economy.mounts[story.id].model, hz)
+		if "--saddle-jump" in OS.get_cmdline_user_args():
+			print("Saddle jumps checked for ", data.stories.size(), " origins")
 			quit(int(failed))
 			return
 	if "--dismount" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():

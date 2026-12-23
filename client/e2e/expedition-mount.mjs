@@ -378,6 +378,40 @@ async function exerciseMount() {
   await shot("purchased");
   await choose();
   const mounted = await frame((f) => f.mount.riding);
+  if (process.argv.includes("--saddle-jump")) {
+    await page.waitForTimeout(1100);
+    await toggle();
+    await frame((f) => !f.mount.riding);
+    await page.waitForTimeout(800);
+    const rise = await recordMotion();
+    await toggle();
+    await frame((f) => f.mount.riding);
+    const start = Date.now();
+    await page.waitForTimeout(90);
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(1900);
+    await rise.session.detach();
+    const times = [];
+    for (const { time, data } of rise.frames) {
+      if (time < start) continue;
+      times.push(time - start);
+      const name = "saddle-" + String(time - start).padStart(4, "0") + ".jpg";
+      writeFileSync(join(dir, name), Buffer.from(data, "base64"));
+    }
+    assert(times[0] < 200 && times.at(-1) >= 1800);
+    assert((await frame(() => true)).mount.riding);
+    assert.deepEqual(actions, [
+      "mount:buy:" + hero,
+      "mount:ride:" + hero,
+      "mount:off",
+      "mount:ride:" + hero,
+    ]);
+    assert.deepEqual(errors, []);
+    console.log("Captured", model, "mount and jump", times.length, "frames");
+    return;
+  }
   if (process.argv.includes("--mount-strip")) {
     for (let i = 0; i < 7; i++)
       await page.screenshot({

@@ -77,6 +77,7 @@ var _pinch_lens := 1.
 var running_with_mouse := false
 var auto_run := false
 var _jump_after_switch := ""
+var _saddle_jump := SaddleJump.new()
 var looking := false
 var travel_bearing := INF
 var dueling := Vector3.ZERO
@@ -317,6 +318,7 @@ func _ready() -> void:
 	link.disconnected.connect(func():
 		trial.expect("")
 		_jump_after_switch = ""
+		_saddle_jump.pending = 0
 		hud.incoming_hero = ""
 		notice.text = "Reconnecting to the expedition…"
 	)
@@ -508,6 +510,7 @@ func _select_member(slot: int) -> void:
 	if slot < 0 or slot >= state.party.size() or state.party[slot].hp <= 0:
 		return
 	if slot != int(state.leader):
+		_saddle_jump.pending = 0
 		_stop_handoff_run()
 	if _jump_after_switch != state.party[slot].hero_id:
 		_jump_after_switch = ""
@@ -678,6 +681,7 @@ func _notification(what: int) -> void:
 		_end_look()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_jump_after_switch = ""
+		_saddle_jump.pending = 0
 		auto_run = false
 		_end_look()
 		travel_bearing = INF
@@ -1866,11 +1870,36 @@ func _mounted_landing(fore: bool, at: Vector3, actor: Node3D) -> void:
 	feedback.mounted_touchdown(fore, here, climate.active, actor._mount_model, reduced)
 
 
+class SaddleJump:
+	var pending := 0
+
+	func buffer(actor: Actor) -> bool:
+		pending = actor.mount.get_instance_id() if actor.mounting else 0
+		return pending != 0
+
+	func ready(game, field_open: bool) -> bool:
+		var actor: Actor = game.stable._leader()
+		if (
+			not actor or actor.down or not actor.visible or not actor.mount
+			or actor.mount.get_instance_id() != pending or not field_open
+			or game.hud.incoming_hero or game.spoils.visible or game.tactics.pending
+			or game.link.changing_mount() or game.stable.landing_actor
+		):
+			pending = 0
+			return false
+		if actor.mounting:
+			return false
+		pending = 0
+		return true
+
+
 func _jump_leader() -> bool:
 	var leader: Dictionary = state.party[int(state.leader)]
 	var actor = actors.get(leader.id)
-	if not actor or link.changing_mount() or stable.landing_actor:
+	if not actor or actor.down or not actor.visible or link.changing_mount() or stable.landing_actor:
 		return false
+	if _saddle_jump.buffer(actor):
+		return true
 	var profile: Dictionary = world.get("jumps", {}).get(leader.hero_id, {})
 	if not actor.jump(profile, shelf.settings.values.motion > 0):
 		return false
@@ -2242,6 +2271,8 @@ func _process(dt: float) -> void:
 	if mode != 2 and not shortcut:
 		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var field_open := _field_open()
+	if _saddle_jump.pending and _saddle_jump.ready(self, field_open):
+		_jump_leader()
 	hud.receipt_covered = not field_open
 	_field_pointer(dt, field_open)
 	if _look_window and _look_window.kithlandsLookState == -1:

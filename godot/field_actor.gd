@@ -105,6 +105,9 @@ var aim: Vector3
 var facing_target := false
 var anchor_height := 2.36
 var gathering := false
+var mounting: bool:
+	get:
+		return not _takeoff.is_empty()
 var jumping: bool:
 	get:
 		return bones != null and bones.leap != null
@@ -605,7 +608,7 @@ func cancel_emote() -> void:
 
 
 func jump(profile: Dictionary, reduced: bool) -> bool:
-	if not bones or jumping or not _seat_pose.is_empty() or down or _loss > 0. or not visible:
+	if not bones or jumping or mounting or not _seat_pose.is_empty() or down or _loss > 0. or not visible:
 		return false
 	if gathering or _charge or (bones.job._mode != "study_loot" and (bones.job.weight > 0. or bones.job._tail > 0.)):
 		return false
