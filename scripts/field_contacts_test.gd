@@ -74,6 +74,37 @@ func _check_hare(hz: int, startled: bool, resting := false) -> void:
 	den.free()
 
 
+func _hare_deck(hz: int, step: float, urgent: bool) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("alden", Vector2.ZERO, "Hare")
+	var a: Dictionary = den.trails.back()
+	var edge: float = a.span * (.5 if urgent else .25)
+	den.elevation = func(p: Vector3) -> float: return step if p.x >= edge else 0.
+	a.alert = 1.61 if urgent else 0.
+	var error := 0.
+	var tilt := 0.
+	var samples := 0
+	for tick in hz:
+		den._hare_hop(a, 1. / hz, float(tick) / hz, false)
+		var ground := step if a.root.position.x >= edge else 0.
+		if absf(a.root.position.y - ground) > .001:
+			failed = true
+		if a.hop.is_empty():
+			break
+		if a.rise <= .00001:
+			continue
+		var phase: float = a.gait / TAU
+		var expected := .22 + phase * step + 4.905 * float(a.hop.air) ** 2 * phase * (1. - phase)
+		error = maxf(error, absf(a.body.global_position.y - expected))
+		tilt = maxf(tilt, absf(a.body.global_basis.x.normalized().y))
+		samples += 1
+	print("Hare deck ", hz, " Hz, step ", step, ", urgent ", urgent, ", error ", error, ", roll ", tilt)
+	if samples < hz * .29 or error > .001 or tilt > .005 or absf(a.body.global_position.y - .22 - step) > .001:
+		failed = true
+	den.free()
+
+
 func _check_crab(hz: int, grade := 0.) -> void:
 	var den := TRAIL.new()
 	root.add_child(den)
@@ -314,6 +345,9 @@ func _run() -> void:
 		_check_hare(hz, false, true)
 		_check_hare(hz, false)
 		_check_hare(hz, true)
+		for step in [-.085, .085]:
+			_hare_deck(hz, step, false)
+			_hare_deck(hz, step, true)
 	var den := TRAIL.new()
 	root.add_child(den)
 	den.populate("vale", Vector2.ZERO, "Fox")

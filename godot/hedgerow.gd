@@ -10,6 +10,7 @@ const SIDES := ["L", "R"]
 var elevation: Callable
 var trails: Array[Dictionary] = []
 var _center_height := .0
+var _crouch := 0.
 var _crab_tips := {}
 var _den: Node3D
 var _markings := preload("res://field_markings.gd").new("almanac")
@@ -64,6 +65,7 @@ func populate(id: String, plaza: Vector2, species := "") -> void:
 			"seed": seed,
 			"span": radius,
 			"body": body,
+			"rest": body.transform,
 			"u": 0.,
 			"goal": 1.,
 			"wait": fmod(seed, 2.),
@@ -157,6 +159,12 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 			_markings.display(animal, t, report.get("present", false))
 
 
+func _hare_support(a: Dictionary, u: float, yaw: float) -> Transform3D:
+	var p: Vector3 = a.home + Vector3(u * a.span, 0., .36 * sin(u * PI))
+	p.y += elevation.call(p)
+	return Transform3D(_ground_basis(p, Basis(Vector3.UP, yaw).z, .172), p)
+
+
 func _hare_hop(a: Dictionary, dt: float, t: float, resting: bool) -> void:
 	var root: Node3D = a.root
 	if not a.has("yaw"):
@@ -179,6 +187,9 @@ func _hare_hop(a: Dictionary, dt: float, t: float, resting: bool) -> void:
 		var air := .22 if turn else (.36 if urgent else (.29 if resting else .34))
 		hop = {"from": a.u, "to": landing, "start": facing, "end": end_yaw,
 			"elapsed": 0., "duration": duration, "air": air}
+		if elevation.is_valid():
+			hop.takeoff = _hare_support(a, a.u, facing)
+			hop.landing = _hare_support(a, landing, end_yaw)
 		a.hop = hop
 		a.extension = minf(1., (air / .34) ** 2)
 	if not hop.is_empty():
@@ -200,7 +211,33 @@ func _hare_hop(a: Dictionary, dt: float, t: float, resting: bool) -> void:
 	root.position = a.home + Vector3(a.u * a.span, 0., .36 * sin(a.u * PI))
 	if elevation.is_valid():
 		root.position.y += elevation.call(root.position)
+	var body: Node3D = a.body
+	body.transform = a.rest
 	_pose(a, t, not hop.is_empty(), dt)
+	if hop.has("takeoff") and a.rise > 0.:
+		var phase: float = a.gait / TAU
+		var start: Transform3D = hop.takeoff
+		var end: Transform3D = hop.landing
+		var up := start.basis.y.slerp(end.basis.y, smoothstep(0., 1., phase))
+		var forward := Basis(Vector3.UP, a.yaw).z
+		forward.y = -forward.dot(up) / up.y
+		forward = forward.normalized()
+		var flight := Transform3D(Basis(up.cross(forward), up, forward), root.position)
+		flight.origin.y = lerpf(start.origin.y, end.origin.y, phase) + a.rise
+		body.position.y -= a.rise
+		body.transform = root.transform.affine_inverse() * flight * body.transform
+
+
+func _ground_basis(p: Vector3, z: Vector3, span: float) -> Basis:
+	var x := Vector3.UP.cross(z)
+	_center_height = elevation.call(p)
+	var front: float = elevation.call(p + z * span)
+	var rear: float = elevation.call(p - z * span)
+	_crouch = clampf(_center_height - (front + rear) * .5, 0., .035)
+	z.y = (front - rear) / (2. * span)
+	x.y = (elevation.call(p + x * .14) - elevation.call(p - x * .14)) / .28
+	var up := z.cross(x).normalized()
+	return Basis(up.cross(z).normalized(), up, z.normalized())
 
 
 func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
@@ -210,17 +247,8 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 	if elevation.is_valid():
 		var root: Node3D = a.root
 		var z := root.basis.z.slide(Vector3.UP).normalized()
-		var x := Vector3.UP.cross(z)
-		var p := root.position
-		_center_height = elevation.call(p)
-		var span := .286 if a.species == "Fox" else .172
-		var front: float = elevation.call(p + z * span)
-		var rear: float = elevation.call(p - z * span)
-		crouch = clampf(_center_height - (front + rear) * .5, 0., .035)
-		z.y = (front - rear) / (2. * span)
-		x.y = (elevation.call(p + x * .14) - elevation.call(p - x * .14)) / .28
-		var up := z.cross(x).normalized()
-		root.basis = Basis(up.cross(z).normalized(), up, z.normalized())
+		root.basis = _ground_basis(root.position, z, .286 if a.species == "Fox" else .172)
+		crouch = _crouch
 	var body: Node3D = a.body
 	var pace := move_toward(float(a.pace), 1. if moving else 0., dt * 8.)
 	a.pace = pace
