@@ -55,6 +55,25 @@ func _inspect(id: String, role: String) -> void:
 		else:
 			check(whiskers > 0, label + " original beard lost")
 	var hand: MeshInstance3D = person.hand
+	if id in ["rook", "fenn", "oren"]:
+		var code := WARDROBE._portrait(role, absi(("%s:%s:0:0" % [id, role]).hash()))
+		var tone: Color = preload("res://lineage_style.gd").SKIN[int(code[2])]
+		var targets := ["GloveL/WristL", "GloveR/WristR/Palm"]
+		if id == "oren":
+			targets.append_array(["ThighL/BootL", "ThighR/BootR"])
+		if id == "fenn":
+			targets.append("Tail")
+		for path in targets:
+			var part: MeshInstance3D = body.get_node(path)
+			var matched := false
+			for i in part.mesh.get_surface_count():
+				var mat := part.mesh.surface_get_material(i)
+				if mat.resource_name not in ["skin", "Obsidian"] and not (id == "oren" and mat.resource_name == "cloth"):
+					continue
+				var active := part.get_active_material(i) as StandardMaterial3D
+				matched = true
+				check(active and active.albedo_color.srgb_to_linear().is_equal_approx(tone), label + " changed " + mat.resource_name + " on " + path)
+			check(matched, label + " skin mismatch on " + path)
 	var source_hand: ArrayMesh = body.get_node("GloveL/WristL").mesh
 	check(hand.mesh == WARDROBE.FINISH.mirrored(source_hand), label + " duplicated grip")
 	check(hand.basis.determinant() > 0., label + " reversed hand lighting")
@@ -2448,6 +2467,15 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--fittings" in OS.get_cmdline_user_args():
+		for hero in preload("field_career_data.gd").roster():
+			for role in WARDROBE.CUTS:
+				_inspect(hero.id, role)
+			residents.unload(hero.id)
+			await process_frame
+		check(residents.locals.is_empty(), "Residents retained after fittings")
+		quit(int(failed))
+		return
 	if "--memorial" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for hz in [24, 60]:
 			_river_gathering(hz)

@@ -17,6 +17,10 @@ const TILES := {
 	"Kingfisher": TWILL,
 	"Stormblue": TWILL,
 }
+const BARK_PARTS := [
+	"WristL", "WristR", "Palm", "ThighL", "ThighR",
+	"BootL", "BootR", "ArticulatedBootL", "ArticulatedBootR"
+]
 static var _shared := {}
 
 
@@ -129,27 +133,33 @@ static func apply_tone(rig: Node3D, kind: String, code: String) -> void:
 		if not part.mesh or part.name in ["Cowl", "Throat", "Expression", "Mantle"]:
 			continue
 		var tail := kind == "fenn" and part.name in ["Tail", "ArticulatedTail", "Fluke"]
+		var bark := kind == "oren" and part.name in BARK_PARTS
+		var finishes := {}
 		for i in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(i) as StandardMaterial3D
 			if not source:
 				continue
-			if source.resource_name == surface:
-				var skin := _tinted(source, pigment)
-				part.set_meta(&"skin_finish", skin)
-				part.set_surface_override_material(i, skin)
+			if source.resource_name == surface or (bark and source.resource_name == "cloth"):
+				finishes[source] = _tinted(source, pigment)
 			elif tail and source.resource_name in ["Deep current", "Lagoon"]:
-				part.set_surface_override_material(i, _tinted(source, Color.WHITE.lerp(pigment, .72)))
+				finishes[source] = _tinted(source, Color.WHITE.lerp(pigment, .72))
+			else:
+				continue
+			part.set_surface_override_material(i, finishes[source])
+		if not finishes.is_empty():
+			part.set_meta(&"body_finishes", finishes)
 
 
 static func cover(node: MeshInstance3D) -> void:
 	if not node.mesh:
 		return
-	var skin: Material = node.get_meta(&"skin_finish") if node.has_meta(&"skin_finish") else null
+	var finishes: Dictionary = node.get_meta(&"body_finishes", {})
 	for i in node.mesh.get_surface_count():
 		var original := node.mesh.surface_get_material(i)
-		if original and original.resource_name in TILES:
-			var finish := skin if skin and original.resource_name in ["skin", "Obsidian"] else shared(original)
-			node.set_surface_override_material(i, finish)
+		if finishes.has(original):
+			node.set_surface_override_material(i, finishes[original])
+		elif original and original.resource_name in TILES:
+			node.set_surface_override_material(i, shared(original))
 
 
 static func layer(material: ShaderMaterial) -> void:

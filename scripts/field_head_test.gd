@@ -110,7 +110,8 @@ func _body_tones(hero: Dictionary, card: Dictionary) -> void:
 					continue
 				for i in part.mesh.get_surface_count():
 					var mat := part.mesh.surface_get_material(i) as StandardMaterial3D
-					if not mat or mat.resource_name not in ["skin", "Obsidian", "Deep current", "Lagoon"]:
+					var bark: bool = hero.id == "oren" and part.name in ["WristL", "WristR", "ArticulatedBootL", "ArticulatedBootR"]
+					if not mat or (mat.resource_name not in ["skin", "Obsidian", "Deep current", "Lagoon"] and not (bark and mat.resource_name == "cloth")):
 						continue
 					var active := part.get_active_material(i) as StandardMaterial3D
 					if not active:
@@ -126,7 +127,7 @@ func _body_tones(hero: Dictionary, card: Dictionary) -> void:
 					_check(color.is_equal_approx(active.albedo_color.srgb_to_linear()), label + " mismatched skin")
 					_check(mat.albedo_color == Color.WHITE, label + " changed the template")
 			if not kit:
-				var required := {"rook": ["WristL", "WristR"], "oren": ["ArticulatedBootR"], "fenn": ["ArticulatedTail", "WristL"]}
+				var required := {"rook": ["WristL", "WristR"], "oren": ["ArticulatedBootR", "WristL", "WristR"], "fenn": ["ArticulatedTail", "WristL"]}
 				if kit == null and hero.id == "rook":
 					_check(exposed.has("GloveL"), "Missing bare obsidian arm")
 				for key in required.get(hero.id, []):
