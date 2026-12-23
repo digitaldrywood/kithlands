@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Opening the archive
+
+In 0499c34f the Archivist’s first 60 Hz step from Flood pulse into Memory drain went from 11.67° to 1.72° at the crest of the orbit. [Metal frames 0, 1, 6 and 15](proofs/expedition-archive-RJrBaORa/pages.webp) show the books unfolding. [Sixteen Chrome views](proofs/expedition-archive-RJrBaORa/encounter.webp) show Flood pulse, Memory drain, Undertow and the return to Flood pulse. The visible warning and phase still follow the server immediately. The enlarged model now measures melee clearance horizontally. This last check uses synthetic heights of 0 and ±3 m. The Confluence encounter is on nearly level ground.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" -- --phases for the Archivist, reef mantis and kiln newt at 12, 30, 60 and 120 Hz. The latter two carry their breathing rhythm through stage changes. The complete contact suite and field_motion_test.gd -- --boss-first passed. FIELD_ARCHIVE_PHASES=1 node client/e2e/expedition-benchmark.mjs PORT exercised the browser profile build. On the release build, node client/e2e/expedition-party-battle.mjs 24603 --chain --rescue passed [Lifeline during Chain](proofs/expedition-archive-RJrBaORa/lifeline.webp). All nine headless Mac starts passed creation, arrival, first quest and reload.
+
 ## December 23 · Carrying a shield
 
 The [Metal pose study](proofs/expedition-guard-wIXDYMO7/carry.webp) shows Alden, Brin, Fenn, Kest and Sol. Each row moves from rest to off-hand inspection, facing a foe, raising the shield, holding the block and travelling. The loaded arm bends at the elbow and the forearm turns as the guard rises. The Mill Warden’s kite has a leather lining and its long axis now follows the blocking arm. Kest’s [equipment view and fight in Chrome](proofs/expedition-guard-wIXDYMO7/browser.webp) are from node client/e2e/expedition-party-battle.mjs 24601 --regalia --reduced. The equipment view shows the face of the shield. The battle camera is behind Kest.
