@@ -181,9 +181,56 @@ func _speaker_framing() -> void:
 	people.queue_free()
 
 
+func _blocked_sidestep() -> void:
+	var people := preload("res://region_residents.gd").new()
+	root.add_child(people)
+	people.populate("kest", [{"id":"host","kind":"story","prop":"npc","model":"Courier","x":2.,"z":0.}], [])
+	var host: Dictionary = people.locals[0]
+	var actor: Node3D = host.rig
+	actor.rotation.y = 0.
+	var origin := actor.position
+	var destination := origin + Vector3.RIGHT * 1.55
+	var listener := origin + Vector3.BACK * 2.
+	var blocked: Array[Rect2] = [people.visitor_bounds(origin), people.visitor_bounds(destination)]
+	var clear: Array[Rect2] = []
+	for hz: int in [30, 60, 120]:
+		var dt := 1. / hz
+		for phase: float in [.23, .49, .76]:
+			host.speaking = true
+			people.separate_speaker(host, origin, Vector3.RIGHT)
+			var halt := roundi((1. + phase) * .38 * hz)
+			var previous := {}
+			var peak := 0.
+			var parked := origin
+			for frame in hz * 4:
+				if frame == halt:
+					parked = actor.position
+				var waiting := frame >= halt and frame < halt + hz
+				people._greet(host, listener, dt * frame, dt, blocked if waiting else clear)
+				if waiting:
+					check(actor.position.is_equal_approx(parked), "Blocked host kept moving")
+				for key in ["heel_l", "heel_r"]:
+					var marker: Vector4 = host.contact.ink.get_shader_parameter(key)
+					var sole: Vector3 = host.contact.to_global(Vector3(marker.x, marker.z, marker.y))
+					peak = maxf(peak, sole.distance_to(previous.get(key, sole)) * hz)
+					previous[key] = sole
+					if frame == halt + hz - 1:
+						check(absf(marker.z) < .01, "Blocked speaker kept a foot raised")
+			var label := "Blocked speaker %d Hz phase %.2f heel speed %.4f m/s" % [hz, phase, peak]
+			print(label)
+			check(peak < 4., label)
+			check(actor.position.is_equal_approx(destination), "Blocked host did not resume")
+			host.erase("speaking")
+			for frame in hz * 3:
+				people._greet(host, listener, dt * frame, dt)
+			check(actor.position.is_equal_approx(origin) and not host.has("sidestep"), "Host did not return")
+	people.free()
+
+
 func _run() -> void:
 	root.add_child(panel)
 	_speaker_framing()
+	_blocked_sidestep()
 	check_offer_levels()
 	check_lead_sheet()
 	panel.ordered.connect(func(id): actions.append(id))

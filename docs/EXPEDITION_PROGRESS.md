@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · A visitor blocks a speaker
+
+[The Kest courier](proofs/expedition-wardrobe-cMLLTsCH/hold.webp) stops when two visitors block the next step. Rows one and two compare the old and new stops in Metal at 60 Hz. The last two rows compare the restarts. The free foot settles while the planted foot stays in place. The speaker resumes the interrupted step when the path clears.
+
+In scripts/field_dialogue_test.gd eight of nine interruptions failed before the change. All nine passed at 30, 60 and 120 Hz, with both heels down while waiting and the host back at home after the conversation. At 120 Hz and 49% of a step, peak heel speed fell from 23.66 to 3.82 m/s. The headless civic and picking suites passed. In Chrome, node client/e2e/expedition-council.mjs 24486 kest --keyboard --speaker-step and the same command with fenn checked ordinary greetings, dialogue and departure in [High Pines](proofs/expedition-wardrobe-cMLLTsCH/kest.webp) and [Glasshouse Hollow](proofs/expedition-wardrobe-cMLLTsCH/fenn.webp). The two-visitor obstruction is a controlled test.
+
 ## December 23 · Short steps in a tight turn
 
 [The bay at 0.36 m/s](proofs/expedition-steps-S46DVgWF/turn.webp) pairs the old and new motion at 12 points in the turn, left to right in embedded Metal. All nine mounts now shorten their walking steps at low speed. Across the nine at 60 Hz and 0.36 m/s, the largest planted foot speed fell from 3.7930 to 0.0006 m/s.

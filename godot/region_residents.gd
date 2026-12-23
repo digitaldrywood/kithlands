@@ -1004,9 +1004,19 @@ func _step_aside(entry: Dictionary, dt: float, visitors: Array[Rect2]) -> bool:
 		if end == 0.:
 			entry.erase("sidestep")
 		return false
-	if entry.has("pivot") or (hold and _sidestep_blocked(rig.global_position, move.origin + move.travel, visitors)):
+	if entry.has("pivot"):
 		return false
-	move.phase = move_toward(move.phase, end, minf(dt, .1) / .38)
+	var blocked := hold and _sidestep_blocked(rig.global_position, move.origin + move.travel, visitors)
+	var step := minf(dt, .1) / .38
+	if blocked or move.has("feet"):
+		if is_equal_approx(move.phase, roundf(move.phase)) or entry.contact.swim:
+			return false
+		var target: float = snappedf(move.phase, .5) if blocked else move.phase
+		move.feet = move_toward(move.get("feet", move.phase), target, step)
+		if not blocked and move.feet == move.phase:
+			move.erase("feet")
+		return true
+	move.phase = move_toward(move.phase, end, step)
 	var next: Vector3 = move.origin + move.travel * (move.phase / move.steps)
 	next.y = rig.global_position.y
 	rig.global_position = next
@@ -1019,11 +1029,12 @@ func _step_aside_feet(entry: Dictionary) -> void:
 	var move: Dictionary = entry.sidestep
 	var stride: Vector3 = entry.rig.global_basis.inverse() * move.travel / move.steps
 	var phase := fmod(float(move.phase), 1.)
-	var bend := sin(PI * phase) ** 2
+	var feet: float = move.get("feet", move.phase) - floorf(move.phase)
+	var bend := sin(PI * feet) ** 2
 	entry.body.position.y = -entry.contact.compression - .049 * bend
 	for leg: CourierLeg in entry.legs:
 		var delay := .5 if (leg.thigh.position.x < 0.) != (stride.x < 0.) else 0.
-		var swing := clampf((phase - delay - .05) / .4, 0., 1.)
+		var swing := clampf((feet - delay - .05) / .4, 0., 1.)
 		var delta := stride * (smoothstep(0., 1., swing) - phase)
 		var lift := sin(PI * swing) ** 2
 		leg.place(delta.z, .069 * lift, 0., bank, 0., delta.x, 1. - lift)
