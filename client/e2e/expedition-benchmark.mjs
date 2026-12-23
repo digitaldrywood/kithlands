@@ -780,6 +780,7 @@ async function capture(dir) {
   const shots = new Map();
   const traceBuffers = process.env.FIELD_BUFFERS === "1";
   const buffers = {};
+  const triangles = process.env.FIELD_TRIANGLES === "1" ? {} : null;
   const paired =
     !death && !garden && !patrolSites && !riderGrade && !bridgeJump;
   const views = new Map();
@@ -787,6 +788,35 @@ async function capture(dir) {
   let timing = {};
   try {
     const page = browser.pages()[0] || (await browser.newPage());
+    if (triangles) {
+      await page.addInitScript(() => {
+        let count = 0;
+        const api = WebGL2RenderingContext.prototype;
+        for (const method of [
+          "drawArrays",
+          "drawElements",
+          "drawArraysInstanced",
+          "drawElementsInstanced",
+        ]) {
+          const draw = api[method];
+          const index = method.startsWith("drawArrays") ? 2 : 1;
+          const instanced = method.endsWith("Instanced");
+          api[method] = function (...args) {
+            if (args[0] === this.TRIANGLES && this.canvas.id === "canvas") {
+              count +=
+                Math.floor(args[index] / 3) * (instanced ? args.at(-1) : 1);
+            }
+            return draw.apply(this, args);
+          };
+        }
+        function sample() {
+          if (count) window.submittedTriangles = count;
+          count = 0;
+          requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      });
+    }
     if (recordCoast) {
       const folder = join(dir, "coast");
       await mkdir(folder);
@@ -1062,6 +1092,14 @@ async function capture(dir) {
         page
           .screenshot({ path: join(dir, key + ".png") })
           .then(async () => {
+            if (triangles) {
+              const count = await page.evaluate(
+                () => window.submittedTriangles,
+              );
+              if (!Number.isSafeInteger(count) || count <= 0)
+                throw Error("Missing triangle sample for " + key);
+              triangles[key] = count;
+            }
             if (traceBuffers) {
               const snapshot = await page.evaluate(() => window.liveBuffers());
               if (!snapshot.total || snapshot.failures.length)
@@ -1611,6 +1649,7 @@ async function capture(dir) {
           errors,
           shots: [...shots.keys()],
           buffers: traceBuffers ? buffers : undefined,
+          triangles: triangles ?? undefined,
         },
         null,
         2,
