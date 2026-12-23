@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Party updates and label placement
+
+On a8674552, an unchanged party roster retains its read-only rows and nested class data across server updates. Equipment inventory still has independent mutable copies. Three runs of godot --headless --path godot --script "$PWD/scripts/field_section_cost.gd" -- "$FRAME" used the same disposable initial response with nine heroes and 216 recipes. The [replay](proofs/expedition-roster-dZCmUgma/replay.txt) discards the first 50 iterations and measures 500 per case. Median time to restore unchanged tables went from 70–74 to 4 microseconds. With a replaced recipe table the medians were 529–534 and 453–460 microseconds respectively. These numbers exclude network time, JSON parsing, UI and drawing. They do not explain the isolated combat stall.
+
+On bd77ba45, enemy names, cast warnings and instructor labels use their unshifted rectangle for layout. Only the final displacement is written when it changes. Clicks still resolve against the drawn position. The headless field_sections_test.gd, field_journal_test.gd, field_sign_test.gd and field_quest_hosts_test.gd passed, including ten repeated instructor placements and checks on thirteen quest hosts and nine merchants.
+
+I inspected the [handoff, recruitment and quest views](proofs/expedition-roster-dZCmUgma/party.webp). I ran node client/e2e/expedition-party.mjs 23633 --recruit with the roster change, then node client/e2e/expedition-party-battle.mjs 23636 --handoff-run and node client/e2e/expedition-turn.mjs 23636 --hero=fenn --opening --resident-reminder --speaker-map --track-giver --visit-giver with both changes. All passed. The pack served on port 23403 matched the 23636 export and the save matched its pre-restart copy. The installed Mac build is still on 50a8937f.
+
 ## December 23 · Wings around a dive
 
 Blot’s diving attack now draws four pale wings around the landing area. A dark edge separates the moving gold ring from bright ground. The attack still covers the same 2.35 metres and lands at the same time. The [matched views](proofs/expedition-dive-IS5vSuck/warning.webp) show the old circle on the left and the new warning on the right. Read down the rows for Metal, Chrome and Chrome with reduced motion. Compare within each row because these are separate fights.

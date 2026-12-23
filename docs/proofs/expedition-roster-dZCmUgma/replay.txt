@@ -1,0 +1,20 @@
+before
+Recipes 216, roster 9
+changed=false median_us=70 p95_us=74
+changed=true median_us=534 p95_us=734
+Recipes 216, roster 9
+changed=false median_us=74 p95_us=83
+changed=true median_us=534 p95_us=731
+Recipes 216, roster 9
+changed=false median_us=72 p95_us=79
+changed=true median_us=529 p95_us=746
+after
+Recipes 216, roster 9
+changed=false median_us=4 p95_us=4
+changed=true median_us=458 p95_us=625
+Recipes 216, roster 9
+changed=false median_us=4 p95_us=4
+changed=true median_us=453 p95_us=627
+Recipes 216, roster 9
+changed=false median_us=4 p95_us=4
+changed=true median_us=460 p95_us=632
