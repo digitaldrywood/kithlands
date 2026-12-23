@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Far Roads shallows
+
+The old flat water tile supplied a constant depth to the shader. Now the terrain heights at each corner of a triangle determine where ripples fade, the bed lightens and foam breaks. Dry tiles skip the water mesh. The molten channel retains its own surface. Compare [Brine](proofs/expedition-shore-2HZb9fNi/brine.webp) and [the Delta](proofs/expedition-shore-2HZb9fNi/delta.webp), with Metal above Chrome. Pillars still lack local reflections.
+
+At 30b5bd42, FIELD_TRACKS=1 node client/e2e/expedition-benchmark.mjs --compare-climate matched all 18 camera poses on the nine roads. Checked both distances and the lava channel. The headless tile normals, lifetime, passages, ground weather and region climate tests passed. The tile tests checked 630 seam samples, water depth coordinates, dry tiles and reuse of cached ground surfaces.
+
+## December 23 · Turning into the roost
+
+The first Alden swift flew backwards for 2.39 m during a 3.86 m approach in rain at 60 Hz. It faced along the orbit even as its body moved toward the ground. Compare the old and new [landing](proofs/expedition-shore-2HZb9fNi/landing.webp) and [takeoff](proofs/expedition-shore-2HZb9fNi/takeoff.webp) from top to bottom. In [Chrome at the court](proofs/expedition-shore-2HZb9fNi/court.webp) the top row shows landing and the bottom row shows takeoff at 30b5bd42.
+
+The field_civic_test.gd --flight run at 0c9ea4c5 measured zero backward travel on that landing and at most 4 mm on takeoff at 12, 30, 60 and 120 Hz. It follows all four birds for another second to check that they return to normal flight after turning through a full circle. The embedded Metal comparison frames remained identical after the angle correction. Other approach angles and close spacing between birds at the perch still need review.
+
 ## December 23 · Recognizing the trainers
 
 Pip wears a lamp cap and carries a smith’s hammer. Pella wears a head wrap and carries a shuttle. Compare their jackets and tools with a courier from three angles [across the native shift cycle](proofs/expedition-teachers-U07VFOby/shifts.webp). At night they carry lanterns and recover their tools at daybreak. In Chrome, [a mounted party passes the smithy](proofs/expedition-teachers-U07VFOby/smith.webp) and [Pella opens the cooking lesson near the oven](proofs/expedition-teachers-U07VFOby/oven.webp). These checks cover two trainers. Other residents still need review.
