@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Matching the weapon in hand
+
+Compare [Kest](proofs/expedition-portraits-COpSjAhe/kest.webp), [Brin](proofs/expedition-portraits-COpSjAhe/brin.webp) and [Alden](proofs/expedition-portraits-COpSjAhe/alden.webp) in the Chrome equipment window. The left view uses starter gear and the right shows fitted gear. Kest trades a pick for a maul and wears an Ironbound shield. Brin keeps the harp bow and Alden keeps the winged guard. Each icon represents the weapon family. The 3D view shows the individual item’s quality, finish and upgrades.
+
+Run node client/e2e/expedition-party-battle.mjs 24597 --starter-regalia --reduced and repeat with --regalia in place of --starter-regalia on an isolated build. Both runs released all three signatures and cycled the equipment panel through three owners. The second checked each weapon’s form and career plus Kest’s off-hand. The signed local Mac build passed all nine headless starts and reloads.
+
+The [30 portraits](../godot/portraits/regalia.webp) occupy 142,976 bytes on disk. The [studio exercise](../README.md#photograph-the-gear) uses a fixed frame rate to reproduce the same glow between runs. Two fresh renders with that setting matched byte for byte. The checked-in sheet was photographed with a variable frame rate. The headless gear test checked 30 distinct images at 36 pixels. Trade, bag comparison, loot window and volley tests passed. Server tests checked the fitted preview on loot, equipped items and quest rewards without modifying the original item.
+
 ## December 23 · Weapons after a class change
 
 The [hybrid weapons](proofs/expedition-regalia-jo7B9siD/hybrids.webp) show the Oathkeeper, Skald and Ironbound. The [caster weapons](proofs/expedition-regalia-jo7B9siD/staffs.webp) show Starfall, Linden and Briarhook. Each row starts with the previous epic item and continues with the new common, rare and epic items at levels 1, 4 and 8. These Metal studies isolate the equipped hand mesh and its fitted parts under fixed lighting. The choice of shape comes from the existing career and prop. The same item can change hands without altering its saved identity.
