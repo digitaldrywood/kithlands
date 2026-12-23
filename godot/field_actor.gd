@@ -1124,7 +1124,7 @@ func _process(dt: float) -> void:
 		bones.volley.target = spell_recipient.global_position + Vector3.UP * spell_recipient.anchor_height * .55
 	elif attack == 0.:
 		bones.volley.target = Vector3.INF
-	bones.bulwark = attire.relics.harness.bulwark
+	bones.tank_shield = attire.relics.harness.tank_shield
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if social.action != "":
 		if working or steering or listening or travel.length_squared() > .000001:

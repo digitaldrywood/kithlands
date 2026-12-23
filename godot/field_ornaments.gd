@@ -652,11 +652,18 @@ func _shield() -> void:
 		Vector2(-.207, -.09),
 		Vector2(-.233, .216)
 	]
+	if _braced:
+		for i in shape.size():
+			shape[i] = Vector2(shape[i].y, -shape[i].x)
 	var spread := Vector3(.88 + tier * .12, .91 + tier * .085, 1.)
 	for i in shape.size():
 		var a: Vector3 = Vector3(shape[i - 1].x, shape[i - 1].y, 0) * spread
 		var b: Vector3 = Vector3(shape[i].x, shape[i].y, 0) * spread
 		_triangle(a, b, Z * .086, dye.lightened(.06 if i % 2 else 0.), .24)
+		var rear := Z * .017
+		_triangle(b - rear, a - rear, Z * .069, HIDE.darkened(.16 if i % 2 else .08), .04)
+		_quad(b, a, a - rear, b - rear, STEEL, .22)
+		_wand(a - rear, b - rear, .008, HIDE, .04)
 		_wand(a, b, .018, trim)
 		if rank:
 			_wand(a * .895 + Z * .012, b * .895 + Z * .012, .006, LINEN)
@@ -670,7 +677,7 @@ func _shield() -> void:
 			_wand(a * .68 + Z * .038, Z * .09, .009, trim, .24, .021)
 	_emblem(Z * .113, .074)
 	if _braced:
-		_guard_handle(lerpf(shape[2].x, shape[1].x, inverse_lerp(shape[2].y, shape[1].y, 0.)) * spread.x, .086)
+		_guard_handle(shape[0].x * spread.x, .069, -.017)
 	else:
 		_shield_back()
 

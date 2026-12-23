@@ -28,7 +28,7 @@ var career := "":
 			job.career = value
 			_style = _stance_for(value)
 
-var bulwark := false
+var tank_shield := false
 var _board_load := 0.
 var delivering := false
 var cargo_phase := 0.
@@ -1415,7 +1415,7 @@ func animate(
 		speaker = Vector3.INF
 	_pace(dt, motion)
 	_work = smoothstep(0., 1., job.weight)
-	_board_load = move_toward(_board_load, float(bulwark and not riding), dt * 6.)
+	_board_load = move_toward(_board_load, float(tank_shield and not riding), dt * 6.)
 	_cargo_blend = move_toward(_cargo_blend, float(delivering), dt * 6.)
 	_step_action(magic)
 	support.advance(dt, (1. - hit) * (1. - _work) * (1. - fallen), career)
@@ -1868,7 +1868,7 @@ func animate(
 			spread = lerpf(spread, arm_pose.z, support.weight)
 			rotation = lerpf(rotation, support.swivel * (-.4 if lead else 1.), support.weight)
 			grip = lerpf(grip, support.grip * (-.35 if lead else 1.), support.weight)
-		if _attention > 0. and not riding and not delivering and support.weight == 0. and (lead or not bulwark):
+		if _attention > 0. and not riding and not delivering and support.weight == 0. and (lead or not tank_shield):
 			var ease := smoothstep(0., 1., _attention) * (1. - attack) * (1. - fallen)
 			arm = lerpf(arm, -.06 + .035 * breath, ease)
 			elbow = lerpf(elbow, -.26, ease)

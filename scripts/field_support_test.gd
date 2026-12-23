@@ -203,6 +203,9 @@ func _carry(id: String, card: Dictionary, hz: int) -> void:
 	hero.rotation.y = 0.
 	hero.attire.refresh(CAREERS.fitted(card), card.role, card.title, card)
 	var board: MeshInstance3D = hero.attire.relics.harness._left
+	if card.title in ["Mill Warden", "Ironbound"]:
+		var size := board.mesh.get_aabb().size
+		check(size.x > size.y * 1.3, card.title + " shield height crossed the forearm")
 	var bones: Skeleton3D = hero.bones
 	var wrist := bones.find_bone("WristL")
 	var lowest := 1.
@@ -230,18 +233,19 @@ func _carry(id: String, card: Dictionary, hz: int) -> void:
 			face = minf(face, basis.z.z)
 			peak = maxf(peak, previous.angle_to(basis.get_rotation_quaternion()))
 		previous = basis.get_rotation_quaternion()
-	var label := "%s %d Hz bulwark up %.3f face %.3f turn %.3f" % [id, hz, lowest, face, peak]
+	var label := "%s %s %d Hz shield up %.3f face %.3f turn %.3f" % [id, card.title, hz, lowest, face, peak]
 	print(label)
 	check(lowest > .65 and face > .45 and peak < .55, label)
 	hero.attire.refresh([], card.role, card.title, card)
 	for tick in hz:
 		hero._process(1. / hz)
-	check(not board.visible and bones._board_load == 0., label + " remained braced")
+	var starter: bool = card.starter_prop == "Stonecut"
+	check(board.visible == starter and bones._board_load == float(starter), label + " wrong starter carry")
 	hero.free()
 
 
 func _check_build(id: String, card: Dictionary) -> void:
-	if card.title == "Ironbound":
+	if card.role == "Tank":
 		for hz in [30, 60, 120]:
 			_carry(id, card, hz)
 	var a := ACTOR.new()

@@ -186,7 +186,7 @@ func regalia() -> void:
 
 func _tile(atlas: Image, cell: Vector2i, pieces: Array, key: String, off: bool) -> void:
 	var size := roundi(atlas.get_width() / 6.)
-	var rotation: float = -.69 if not off else {"anchor": 1.43, "Longbow": 2.85, "song": .35}.get(key, -.24)
+	var rotation: float = -.69 if not off else {"anchor": 1.43, "Stonecut": 1.33, "Longbow": 2.85, "song": .35}.get(key, -.24)
 	var mount := Node3D.new()
 	stage.add_child(mount)
 	mount.rotation = Vector3(.12, -.37 if off else -.17, rotation)
