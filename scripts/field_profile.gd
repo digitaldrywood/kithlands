@@ -1614,7 +1614,8 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			var bounds: Rect2 = room.rect
 			if bounds.size.x >= 10. and bounds.end.x > east.x:
 				east = Vector2(bounds.end.x - .25, bounds.get_center().y)
-		target = Vector3(east.x, game.region.footing.dressing.height(east) + 1.3, east.y)
+		target = Vector3(east.x, 1.3, east.y)
+		target.y += game.region.footing.height(target)
 		game.camera.global_position = target + Vector3(-8., 3.4, 2.)
 		_focus_study(target)
 	for view in ["sun", "moon", "weather"]:
