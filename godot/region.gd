@@ -477,7 +477,8 @@ func flush() -> void:
 
 
 func place(
-	kind: String, x: float, z: float, size: float, angle: float, h := 0.0, depth_scale := 1.
+	kind: String, x: float, z: float, size: float, angle: float, h := 0.0, depth_scale := 1.,
+	grade := Vector2.ZERO
 ) -> Transform3D:
 	# Cheap fixed meshes can share a broader cell at short view distances.
 	var large := _broad_scatter and kind in ["Starfish", "Slate", "Stone", "Kelp", "Embers"]
@@ -490,6 +491,9 @@ func place(
 	var t := Transform3D(Basis(Vector3.UP, angle).scaled(Vector3.ONE * size), Vector3(x, h, z))
 	if depth_scale != 1.:
 		t.basis.z *= depth_scale
+	if grade != Vector2.ZERO:
+		t.basis.x.y = grade.dot(Vector2(t.basis.x.x, t.basis.x.z))
+		t.basis.z.y = grade.dot(Vector2(t.basis.z.x, t.basis.z.z))
 	return footing.add(batches, key, library.get(kind), t, _building_land)
 
 

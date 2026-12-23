@@ -159,6 +159,8 @@ static func build(
 	data.resize(Mesh.ARRAY_MAX)
 	var points := PackedVector3Array()
 	var shore := PackedVector2Array()
+	var clusters := PackedVector4Array()
+	var runners := PackedVector4Array()
 	var verge := RandomNumberGenerator.new()
 	verge.seed = id.hash() + 71
 	var colors := PackedColorArray()
@@ -287,17 +289,19 @@ static func build(
 				var tuft_size := verge.randf_range(0.51, 1.08)
 				var heading := verge.randf() * TAU
 				var patch := p + Vector2.from_angle(heading) * .18
-				region.place(region.VERGE[id], patch.x, patch.y, tuft_size, heading, h)
+				clusters.append(Vector4(patch.x, patch.y, tuft_size, heading))
 				if id in ["mira", "alden", "oren", "kest"] and bank < -1.4:
 					# Low runners beneath the flowering stalks. Reuse the
 					# batched Tuft mesh and keep the lanes clear of tall grass.
 					var runner := p + Vector2.from_angle(heading + 1.74) * .38
-					region.place("Tuft", runner.x, runner.y, tuft_size * .68, heading + .83, h)
+					runners.append(Vector4(runner.x, runner.y, tuft_size * .68, heading + .83))
 				if verge.randf() < 0.63:
 					var tip := patch + Vector2.from_angle(heading) * 0.43
-					region.place(region.VERGE[id], tip.x, tip.y, tuft_size * 0.72, heading + 2.4, h)
+					clusters.append(Vector4(tip.x, tip.y, tuft_size * 0.72, heading + 2.4))
 			points.append(Vector3(p.x, h, p.y))
 			normals.append(Vector3.UP)
+	_place_verge(region, region.VERGE[id], clusters, focus, shore)
+	_place_verge(region, "Tuft", runners, focus, shore)
 	for row in range(1, 154):
 		var span_z := _outer(row - 76, 75) - _outer(row - 78, 75)
 		for col in range(1, N - 1):
@@ -334,6 +338,34 @@ static func build(
 		_surface(region, data, water_surface, lean, Layer.WATER)
 
 	return shore
+
+
+static func _place_verge(
+	region: Node3D, kind: String, plants: PackedVector4Array, focus: Vector2, shore: PackedVector2Array
+) -> void:
+	var ring := PackedVector2Array()
+	var radius := .68 if kind == "Tuft" else .49
+	for i in 12:
+		ring.append(Vector2.from_angle(TAU * i / 12.) * radius)
+	var samples := PackedFloat32Array()
+	samples.resize(ring.size())
+	for plant in plants:
+		var center := Vector2(plant.x, plant.y) - focus
+		var ground := height_at(center, shore)
+		var size := plant.z
+		for attempt in 3:
+			var grade := Vector2.ZERO
+			for i in ring.size():
+				samples[i] = (height_at(center + ring[i] * size, shore) - ground) / size
+				grade += samples[i] * ring[i]
+			grade = (grade * (2. / (ring.size() * radius * radius))).limit_length(.6)
+			var sink := 0.
+			for i in ring.size():
+				sink = maxf(sink, grade.dot(ring[i]) - samples[i])
+			if sink <= .08:
+				region.place(kind, plant.x, plant.y, size, plant.w, ground - size * sink, 1., grade)
+				break
+			size *= .68
 
 
 # Large one-piece strips still touch the camera frustum at their far

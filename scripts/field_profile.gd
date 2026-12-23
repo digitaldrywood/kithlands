@@ -15,6 +15,7 @@ var _sampling := false
 var _failed := false
 var _beyond := OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
+var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
 var _foundations := OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
@@ -565,6 +566,7 @@ func _tour() -> void:
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		_beyond = "beyond=1" in flags
+		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
 		garden = "garden=1" in flags
@@ -602,7 +604,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _beyond or _rails or _foundations or _banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
+	benchmark = benchmark or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -664,7 +666,7 @@ func _tour() -> void:
 		route = ["kest"]
 	if _banks:
 		route = ["alden", "rook", "oren", "sol"]
-	elif caches or patrol_sites or _rails or _foundations or not climate_fronts.is_empty():
+	elif caches or patrol_sites or _roots or _rails or _foundations or not climate_fronts.is_empty():
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
@@ -734,8 +736,8 @@ func _tour() -> void:
 			await _roost_study()
 		elif far_planes:
 			await _far_plane_study(place, snapshot)
-		elif _banks or _rails or _foundations or not climate_fronts.is_empty():
-			await _climate_study(place, snapshot, snapshot.sky.weather if _rails or _foundations or _banks else climate_fronts[place])
+		elif _banks or _roots or _rails or _foundations or not climate_fronts.is_empty():
+			await _climate_study(place, snapshot, snapshot.sky.weather if _roots or _rails or _foundations or _banks else climate_fronts[place])
 		elif riding:
 			await _rider_grade(snapshot, landmark, bound)
 		elif patrol_sites:
@@ -2159,6 +2161,8 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		game.camera.global_position = target + Vector3(-11., 2.65, 2.)
 		_focus_study(target)
 	var views := ["house", "hall"] if _foundations else ["sun", "moon", "weather"]
+	if _roots:
+		views = ["roots", "border"]
 	if _rails:
 		views = ["verge", "crossing"]
 	if _banks:
@@ -2169,7 +2173,25 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			_failed = true
 			return
 	for view in views:
-		if _rails:
+		if _roots:
+			const BORDER := {
+				"alden": Vector3(-279.2829, 0.772, 32.54043),
+				"rook": Vector3(-418.6454, 1.022, 15.50366),
+				"mira": Vector3(-477.0185, 0.392, -11.60972),
+				"brin": Vector3(-584.3901, 1.242, -12.99158),
+				"kest": Vector3(-686.6099, 1.108667, -51.00893),
+				"fenn": Vector3(-786.6082, 0.728667, -45.95327),
+				"vara": Vector3(-888.9153, 0.127714, 32.39591),
+				"oren": Vector3(-1011.163, 0.942, -60.58787),
+				"sol": Vector3(-1121.866, 1.262, -66.59511),
+			}
+			target = BORDER[place]
+			var side: Vector3 = (target - game.center).slide(Vector3.UP).normalized()
+			var eye := side * 2.6 + Vector3.UP * 1.22 if view == "roots" else side.rotated(Vector3.UP, 1.2) * 7. + Vector3.UP * 5.
+			game.camera.global_position = target + eye
+			_focus_study(target)
+			report.look = "sun"
+		elif _rails:
 			var chapter: Dictionary = game.region.prologues[place]
 			var grade = game.region.footing.grade(Vector3(chapter.center.x, 0., chapter.center.y))
 			var span: Vector2 = chapter.center + preload("res://homeland_vistas.gd").PASS[place]

@@ -33,6 +33,49 @@ class SurfaceHost extends Node3D:
 	var noise := NoiseTexture2D.new()
 
 
+func _check_roots(region: REGION, id: String, focus: Vector2, heights: PackedVector2Array) -> void:
+	var lifted := 0
+	var max_lift := 0.
+	var total := 0
+	var displaced := 0
+	var worst := 0.
+	var at := Vector3.ZERO
+	for key in region.batches:
+		if key[0] != REGION.VERGE[id] and key[0] != "Tuft":
+			continue
+		var mesh: Mesh = region.library[key[0]]
+		var bases := PackedVector3Array()
+		for surface in mesh.get_surface_count():
+			for vertex: Vector3 in mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				if vertex.y < -.015 and not bases.has(vertex):
+					bases.append(vertex)
+		if bases.is_empty():
+			push_error("Missing bases for " + key[0])
+			failed = true
+		for pose: Transform3D in region.batches[key]:
+			var lift := 0.
+			for base in bases:
+				var root_pos := pose * base
+				lift = maxf(lift, root_pos.y - LAND.height_at(Vector2(root_pos.x, root_pos.z) - focus, heights))
+			if lift > .01:
+				lifted += 1
+			max_lift = maxf(max_lift, lift)
+			var point := pose.origin
+			var ground := LAND.height_at(Vector2(point.x, point.z) - focus, heights)
+			var gap := maxf(point.y - ground, ground - point.y - .08 * pose.basis.y.y)
+			total += 1
+			if gap > .01:
+				displaced += 1
+			if gap > worst:
+				worst = gap
+				at = point
+	print("EDGE ", id, " ", lifted, " ", max_lift)
+	print("ROOTS ", id, " ", total, " ", displaced, " ", worst, " ", at)
+	if not total or worst > .0004 or max_lift > .01:
+		push_error(id + " verge placement missed the terrain")
+		failed = true
+
+
 func _check_hearth(region: REGION, id: String, sites: Array) -> void:
 	var gates := sites.filter(func(site): return site.get("story") == id and site.get("prop") == "gate")
 	if gates.size() != 1 or not region.library.has(id + "Hearth"):
@@ -139,10 +182,16 @@ func run() -> void:
 		region.materials = {"Craft": null, "Pool": null, "Lava": null, "Rock": null, "Firebrick": null}
 		region.materials[origin.id] = null
 		region.rng.seed = origin.id.hash()
+		var verge := preload("res://assets/verge.glb").instantiate()
+		for pack in [verge, scenery, kit, plants]:
+			for item in pack.find_children("*", "MeshInstance3D", true, false):
+				region.library[str(item.name)] = item.mesh
+		verge.free()
 		var chapter := {"rooms": rooms, "center": focus}
 		var water: bool = origin.id in ["alden", "oren", "sol", "rook"]
 		region.footing.configure(world, region.residents)
 		var heights := LAND.build(region, origin.id, chapter, water, region._floor_rows)
+		_check_roots(region, origin.id, focus, heights)
 		if origin.id == "rook":
 			_check_clinkers(kit.find_child("Embers", true, false).mesh, heights)
 		_check_bluffs(region, origin.id, chapter, heights)
@@ -191,9 +240,6 @@ func run() -> void:
 		_check_approach(region, origin.id, focus, heights)
 		_check_vista(region, origin.id, chapter)
 		_check_lanes(region, origin.id, chapter, kit)
-		for pack in [kit, plants, scenery]:
-			for piece: MeshInstance3D in pack.get_children():
-				region.library[str(piece.name)] = piece.mesh
 		for site in world.sites:
 			if site.id == "detour_" + origin.id + "_0":
 				_check_booth(region, origin.id, rooms, Vector2(site.x, site.z))
