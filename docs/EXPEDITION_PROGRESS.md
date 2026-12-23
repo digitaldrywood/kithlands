@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Portrait lighting
+
+[Faces](proofs/expedition-studio-hFSSkhTS/heads.webp) and [hands](proofs/expedition-studio-hFSSkhTS/hands.webp) show Metal, Chrome before and Chrome after, left to right. Compare Rook’s purple stone, Fenn’s fin stripes and Oren’s bark. The warmer fill brings the browser closer to the Mac while softer contrast keeps the bright scales distinct. This affects the portrait studio, including gear inspection and dialogue. Chrome still shows pale metal on several cuffs, particularly Rook’s.
+
+At a4bbef23 and c1ccbd07, FIELD_TONES=1 and expedition-benchmark.mjs --compare-tones captured two complexions in four views for each of three heroes. Across 24 pairs the average absolute RGB channel difference fell from [17.90](proofs/expedition-studio-hFSSkhTS/tones-before.csv) to [13.16](proofs/expedition-studio-hFSSkhTS/tones-after.csv) on a 0–255 scale. Sample every third pixel along both axes, keep pixels with a channel more than six values from the top-left background in both frames, then average each frame equally. Range measures the highest channel minus the lowest. Clip counts the percentage with any channel at least 253.
+
+FIELD_QUIVERS=1 covered 18 hand and wrist views across all nine heroes and seven quivers. The [earlier](proofs/expedition-studio-hFSSkhTS/gear-before.csv) and [later](proofs/expedition-studio-hFSSkhTS/gear-after.csv) samples use the same stride inside a 339 by 330 rectangle at (195, 120) without a background mask. Idle motion changes the pose, so use these for color trends only.
+
+[Creator and reload](proofs/expedition-studio-hFSSkhTS/creator.webp) shows Oren on desktop and Fenn with touch emulation. Ran node client/e2e/expedition-headwear.mjs 24308 --complexion=oren and the same command with --complexion=fenn --touch. All nine headless Mac founder runs passed creation, arrival, first quest and reload. The browser talent test passed training, cancellation, payment and reload with a fresh TestPartyFixture. An earlier test opened Mira while checking Alden. The test now rejects that input before launch.
+
 ## December 23 · Complexions beyond the face
 
 [Rook](proofs/expedition-tones-tVegfTcp/rook.webp) now carries the face tone onto exposed volcanic stone. [Fenn](proofs/expedition-tones-tVegfTcp/fenn.webp) has matching palms and a softer tint through the tail scales and fluke. [Oren’s first comparison](proofs/expedition-tones-tVegfTcp/oren-before.webp) showed very little change to the knuckles and roots. The original model assigns most bark to a cloth material. [Oren after the correction](proofs/expedition-tones-tVegfTcp/oren.webp) shows the same skin choice through the fingers and feet. These changes leave the luminous markings, armor and leaf colors alone.
