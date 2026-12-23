@@ -438,11 +438,22 @@ func _check_spans(region: Node3D, id: String, rooms: Array) -> void:
 	var worst := 0.
 	var at := Vector3.ZERO
 	var spans: Array[Transform3D] = []
+	var clearance := INF
+	var raised := 0
+	var blocked := 0
 	for key in region.batches:
 		if key[0].get_slice("@", 0) != TRADES.SPANS[id]:
 			continue
 		for pose: Transform3D in region.batches[key]:
 			spans.append(pose)
+			for v: Vector3 in region.library[key[0]].get_faces():
+				if v.y < .18:
+					continue
+				raised += 1
+				var q := pose * v
+				clearance = minf(clearance, absf(v.x) * pose.basis.x.length())
+				if region.distance_to_floor(Vector2(q.x, q.z), rooms) < .35:
+					blocked += 1
 			if id == "sol" and pose.basis.z.length() < .99:
 				var ring := Vector2.ZERO
 				var lamp := Vector2.ZERO
@@ -451,7 +462,7 @@ func _check_spans(region: Node3D, id: String, rooms: Array) -> void:
 					if absf(point.y - .021) < .0001:
 						ring = ring.max(radius)
 					if point.y > .78:
-						lamp = lamp.max(Vector2(absf(radius.x - 2.533), radius.y))
+						lamp = lamp.max(Vector2(absf(radius.x - 2.533 - float(region.library[TRADES.SPANS[id]].get_meta("rail_setback"))), radius.y))
 				if ring.x < .21 or absf(ring.x - ring.y) > .02 or (lamp.x > 0. and absf(lamp.x - lamp.y) > .01):
 					push_error("Distorted bridge ornaments %s %s" % [ring, lamp])
 					failed = true
@@ -461,6 +472,10 @@ func _check_spans(region: Node3D, id: String, rooms: Array) -> void:
 				if gap > worst:
 					worst = gap
 					at = p
+	print(id, " rail offset from center ", clearance, " blocked ", blocked, " / ", raised)
+	if blocked or not raised:
+		push_error(id + " missing rails or insufficient path clearance")
+		failed = true
 	if worst > .001:
 		push_error("%s bridge misses footing by %.4f at %s" % [id, worst, at])
 		failed = true
