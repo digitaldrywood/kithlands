@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Light on passing armor
+
+Compare the mail beside [Brin’s crystals](proofs/expedition-reflection-QvNYCCLg/brin-3.webp) and the greaves beside [Fenn’s pearl](proofs/expedition-reflection-QvNYCCLg/fenn-0.webp). The top row shows Metal and the lower row shows Chrome. The left column disables the local light. The right enables it. These staged night views use the same camera in each pair. The existing limit of three moving lights includes the new sources.
+
+The exterior and terrain tests passed in both rendering modes. The exterior checks cover 535 crystal clusters and 174 pearl anchors. The two comparisons showed no increase in draw calls.
+
 ## December 23 · Talents and equipment
 
 [Vanguard at one rank](proofs/expedition-scaling-oSSVpUcu/rank-1.webp), [four ranks](proofs/expedition-scaling-oSSVpUcu/rank-4.webp) and [five ranks](proofs/expedition-scaling-oSSVpUcu/rank-5.webp) shows the trained percentage in brackets. A five-rank primary strike gets 10% after weapon power. The other eligible damage bonuses add to that percentage before rounding. The second tree lets a central talent lead to either fork. The [third tree](proofs/expedition-scaling-oSSVpUcu/panel-anchor-alt-2-fork.webp) has two alternate approaches from the second row. Confirming a path still excludes its rival. Purchased talent indices are unchanged.

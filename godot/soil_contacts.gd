@@ -74,6 +74,7 @@ const POOLS := {
 # The pearl sits in the open lip of the shell, forward of the hinge.
 # This is the shell-local centre of the oval in art/region_origins.py.
 const PEARL := Vector3(0., .413, .25)
+const AZURITE_TIPS := Vector3(.0075, 1.5784, .1577)
 const NEUTRAL := 128. / 255.
 static var _shadows := {}
 static var _lights := {}
@@ -311,7 +312,17 @@ static func span_lights(batches: Dictionary, span: String, setback: float) -> Ar
 	return lamps
 
 
-static func _haze(lamps: Array[Transform3D], pearl: bool) -> MultiMeshInstance3D:
+static func _deposits(batches: Dictionary, kind: String) -> Array[Transform3D]:
+	var out: Array[Transform3D] = []
+	var bulb := PEARL if kind == "Scallop" else AZURITE_TIPS
+	for key in batches:
+		if key[0] == kind:
+			for pose: Transform3D in batches[key]:
+				out.append(pose.translated_local(bulb).scaled_local(Vector3.ONE * absf(POOLS[kind])))
+	return out
+
+
+static func _haze(lamps: Array[Transform3D], pearl: bool, stones: Array[Transform3D] = []) -> MultiMeshInstance3D:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * (2.55 if pearl else 1.78)
 	var mesh := MultiMesh.new()
@@ -324,7 +335,7 @@ static func _haze(lamps: Array[Transform3D], pearl: bool) -> MultiMeshInstance3D
 	glow.shader = preload("res://span_glow.gdshader")
 	glow.set_shader_parameter("pearl", pearl)
 	var haze := preload("res://bridge_lights.gd").new()
-	haze.configure(lamps, pearl)
+	haze.configure(lamps, pearl, stones)
 	haze.name = "BridgeLights"
 	haze.multimesh = mesh
 	haze.material_override = glow
@@ -335,14 +346,20 @@ static func _haze(lamps: Array[Transform3D], pearl: bool) -> MultiMeshInstance3D
 
 static func apply(region: Node3D, id: String, center: Vector2, batches: Dictionary) -> void:
 	var material: ShaderMaterial = region.materials[id]
-	if id in ["rook", "fenn", "sol"]:
+	if id == "brin":
+		region.bridge_lights = _haze([], true, _deposits(batches, "Azurite"))
+		region._scenery(region.bridge_lights)
+	elif id in ["rook", "fenn", "sol"]:
 		var pearl := id == "fenn"
 		var span: String = region.TRADES.SPANS[id]
 		var deck: Mesh = region.library.get(span)
 		var setback := float(deck.get_meta("rail_setback", 0.)) if deck else 0.
 		var lamps := span_lights(batches, span, setback)
 		if not lamps.is_empty():
-			region.bridge_lights = _haze(lamps, pearl)
+			var stones: Array[Transform3D] = []
+			if pearl:
+				stones = _deposits(batches, "Scallop")
+			region.bridge_lights = _haze(lamps, pearl, stones)
 			region.bridge_lights.add_doorways(batches)
 			region._scenery(region.bridge_lights)
 			# Keep these synthetic light anchors out of the mesh batcher.

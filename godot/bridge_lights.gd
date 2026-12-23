@@ -7,16 +7,36 @@ const REACH := 4.1
 var sources := PackedVector3Array()
 var lamps: Array[OmniLight3D] = []
 var door_normals := {}
+var deposits := {}
+var _nearby := {}
 var _desired: Array[int] = []
 var _assigned: Array[int] = []
 var _last := Vector3.INF
 var _power := 0.
 
 
-func configure(anchors: Array[Transform3D], pearl: bool) -> void:
+func _cell(point: Vector3) -> Vector2i:
+	return Vector2i(floori(point.x / REACH), floori(point.z / REACH))
+
+
+func _add_source(point: Vector3) -> void:
+	var cell := _cell(point)
+	for x in range(-1, 2):
+		for z in range(-1, 2):
+			var key := cell + Vector2i(x, z)
+			if not _nearby.has(key):
+				_nearby[key] = []
+			_nearby[key].append(sources.size())
+	sources.append(point)
+
+
+func configure(anchors: Array[Transform3D], pearl: bool, stones: Array[Transform3D] = []) -> void:
 	_power = 2.5 if pearl else 1.95
 	for anchor in anchors:
-		sources.append(anchor.origin)
+		_add_source(anchor.origin)
+	for stone in stones:
+		deposits[sources.size()] = clampf(stone.basis.x.length(), 1.6, 3.45)
+		_add_source(stone.origin)
 	for i in mini(LIMIT, sources.size()):
 		var lamp := OmniLight3D.new()
 		lamp.light_color = Color("6beaff" if pearl else "ff9845")
@@ -42,17 +62,18 @@ func add_doorways(batches: Dictionary) -> void:
 			for side: float in ([0.] if kind == "Kiln" else [-1., 1.]):
 				var bulb := Vector3(0., .96, 2.26) if kind == "Kiln" else Vector3(side * .998, 1.685, 2.39)
 				door_normals[sources.size()] = house.basis.z.normalized()
-				sources.append(house * bulb)
+				_add_source(house * bulb)
 
 
 func _nearest(at: Vector3) -> void:
 	_last = at
 	_desired.clear()
-	for i in sources.size():
+	for i: int in _nearby.get(_cell(at), []):
 		var d := at.distance_squared_to(sources[i])
 		if i in door_normals and (at - sources[i]).dot(door_normals[i]) <= -.12:
 			continue
-		if d >= REACH * REACH:
+		var radius: float = deposits.get(i, REACH)
+		if d >= radius * radius:
 			continue
 		var rank := 0
 		while rank < _desired.size() and at.distance_squared_to(sources[_desired[rank]]) <= d:
@@ -88,10 +109,14 @@ func follow(center: Vector3, indoors: bool, dt: float) -> void:
 					id = candidate
 					_assigned[i] = id
 					lamp.position = sources[id]
+					lamp.omni_range = deposits.get(id, REACH)
 					lamp.show()
 					break
 		if id >= 0:
-			var weight := 1. - smoothstep(2.3, REACH, at.distance_to(sources[id]))
+			var reach := lamp.omni_range
+			var weight := 1. - smoothstep(reach * .56, reach, at.distance_to(sources[id]))
+			if id in deposits:
+				weight *= .72
 			if id in door_normals:
 				weight *= smoothstep(-.12, .43, (at - sources[id]).dot(door_normals[id]))
 			lamp.light_energy = move_toward(lamp.light_energy, weight * _power, dt * _power * 6.)

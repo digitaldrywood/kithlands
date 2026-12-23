@@ -10,14 +10,20 @@ class StudyRegion extends REGION:
 	var reed_count := 0
 	var street_bulbs := PackedVector3Array()
 	var nests: Array[Transform3D] = []
+	var emitters := PackedVector3Array()
 
 	func flush() -> void:
 		if _building_land:
 			street_bulbs.clear()
 			nests.clear()
+			emitters.clear()
 			var decks: Array[Transform3D] = []
 			var reeds: Array[Transform3D] = []
 			for key in batches:
+				if (_active_land == "fenn" and key[0] == "Scallop") or (_active_land == "brin" and key[0] == "Azurite"):
+					var tip := Vector3(0., .413, .25) if key[0] == "Scallop" else Vector3(.0075, 1.5784, .1577)
+					for pose: Transform3D in batches[key]:
+						emitters.append(pose * tip)
 				if key[0] == "Roost":
 					nests.append_array(batches[key])
 				if key[0] in ["Beacon", "Spirit"]:
@@ -646,6 +652,15 @@ func _run() -> void:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
 		_check_village_lights(region, id)
+		if id in ["fenn", "brin"]:
+			var rig := region.bridge_lights
+			_check(rig != null and not region.emitters.is_empty(), id + " missing glow")
+			_check(rig.deposits.size() == region.emitters.size(), id + " wrong light count")
+			for index in rig.deposits:
+				_check(rig.sources[index] in region.emitters, id + " detached light")
+			if id == "brin":
+				_check_lamps(rig)
+			print(id, " actor light sources ", rig.deposits.size())
 		_check_bridge_cutaway(region, id)
 		_check_tables(region, id)
 		_check_opening_trace(region, id, frame)
@@ -1114,8 +1129,8 @@ func _check_village_lights(region: StudyRegion, id: String) -> void:
 
 
 func _check_lamps(rig: BRIDGE) -> void:
-	_check(rig.sources.size() == rig.multimesh.instance_count + rig.door_normals.size(), "Lamp source mismatch")
-	_check(not rig.door_normals.is_empty(), "Missing entrance lights")
+	_check(rig.sources.size() == rig.multimesh.instance_count + rig.door_normals.size() + rig.deposits.size(), "Lamp source mismatch")
+	_check(not rig.door_normals.is_empty() or rig.deposits.size() == rig.sources.size(), "Missing entrance lights")
 	for index in rig.door_normals:
 		var origin := rig.sources[index] - Vector3.UP * .9
 		var front: Vector3 = rig.door_normals[index]
@@ -1134,6 +1149,8 @@ func _check_lamps(rig: BRIDGE) -> void:
 			_check(not lamp.shadow_enabled and lamp.light_cull_mask == 1 << 18, "Lamp scope")
 			if lamp.visible:
 				_check(lamp.position in rig.sources and lamp.position not in seen, "Lamp drift")
+				var index := rig.sources.find(lamp.position)
+				_check(is_equal_approx(lamp.omni_range, rig.deposits.get(index, BRIDGE.REACH)), "Stale lamp radius")
 				seen.append(lamp.position)
 		_check(source in seen, "Nearest post missing")
 		rig.follow(at, true, .016)
