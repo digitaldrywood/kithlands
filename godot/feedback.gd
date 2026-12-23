@@ -161,6 +161,7 @@ var voices := 0
 var scenery_at := 0
 var variation := RandomNumberGenerator.new()
 var _closing := false
+var _warmed_fog_modes := {}
 var _trail_mesh: PlaneMesh
 var _trail_program: Shader
 
@@ -806,8 +807,9 @@ func _prepare_trail() -> void:
 # Render into a private target once, before the first fight. Retain the
 # same Shader resources used during play without creating actors or hits.
 func warm_combat(sky: Environment) -> void:
-	if not OS.has_feature("web"):
+	if not OS.has_feature("web") or _warmed_fog_modes.has(sky.fog_mode):
 		return
+	_warmed_fog_modes[sky.fog_mode] = true
 	_prepare_trail()
 	var stage := SubViewport.new()
 	stage.size = Vector2i(16, 16)
@@ -849,6 +851,7 @@ func warm_combat(sky: Environment) -> void:
 		SHOT,
 		preload("res://signature_aura.gdshader"),
 		preload("res://danger.gdshader"),
+		preload("res://loot_lights.gd").shared_shader(),
 		preload("res://vent_preview.gdshader"),
 		preload("res://rupture.gdshader"),
 		preload("res://acid_surge.gdshader"),

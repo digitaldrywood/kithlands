@@ -243,13 +243,17 @@ static func _stars() -> SurfaceTool:
 		for uv in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
 			sprites.set_uv(uv)
 			sprites.add_vertex(Vector3(uv.x, uv.y, i))
+	var glow := ShaderMaterial.new()
+	glow.shader = shared_shader()
+	sprites.set_material(glow)
+	return sprites
+
+
+static func shared_shader() -> Shader:
 	if not _program:
 		_program = Shader.new()
 		_program.code = GLOW
-	var glow := ShaderMaterial.new()
-	glow.shader = _program
-	sprites.set_material(glow)
-	return sprites
+	return _program
 
 
 const GLOW := """

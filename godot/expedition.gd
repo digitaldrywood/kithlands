@@ -181,7 +181,6 @@ func _ready() -> void:
 	climate.setup(weather)
 	add_child(feedback)
 	add_child(trail)
-	feedback.warm_combat(weather.sky)
 	add_child(powers)
 	add_child(path)
 	path.mesh = guide
@@ -1600,6 +1599,7 @@ func receive(data: Dictionary) -> void:
 		feedback.indoors,
 		data.get("sky", {})
 	)
+	feedback.warm_combat(weather.sky)
 	if world.has("almanac") and data.has("sky"):
 		almanac.refresh(data.sky, world.almanac)
 		region.residents.report = data.sky
