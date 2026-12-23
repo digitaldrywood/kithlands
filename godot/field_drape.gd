@@ -313,7 +313,12 @@ func advance(dt: float, movement: float, run := .5) -> void:
 	var side := _travel.x * speed
 	var drag := speed * (.12 + .88 * maxf(0., _travel.z))
 	var cloth := Vector3(clampf(turn * .14 - .62 * side, -1., 1.), nod, drag)
-	var hair := Vector3(clampf(toss * .12, -1., 1.), nod, speed)
+	var heading := _travel.rotated(Vector3.UP, _wearer.global_rotation.y - current.z)
+	var hair := Vector3(
+		clampf(toss * .12 - .74 * heading.x * speed, -1., 1.),
+		nod,
+		speed * (.12 + .88 * maxf(0., heading.z))
+	)
 	_air = _air.lerp(_breeze(), 1. - exp(-dt * 6.2))
 	var gust := Vector3(_air.x, .17 * absf(_air.x), maxf(0., -_air.z) * .56)
 	var breeze := gust * (1. - .49 * speed)
