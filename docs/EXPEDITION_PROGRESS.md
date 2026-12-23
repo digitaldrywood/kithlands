@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Counter results in practice
+
+Use 3 during the Pilot’s warning in Black Flood, then 5. Press F8 or tap Drill to see when you pressed Daze and whether the server reported a hit on that enemy. Retry and press 5 immediately during the next warning to compare the attempts. The time is the local cast clock at input. It does not measure how long a human saw the warning. A matching event in the action reply confirms the skill fired. The event has no cast identifier or manual attribution. Shield raised does not establish how much damage was prevented. An unchanged late message without a matching event stays unconfirmed.
+
+[Metal Daze](proofs/expedition-counter-gIkfcJhZ/metal-898.webp) · [Metal Bulwark](proofs/expedition-counter-gIkfcJhZ/metal-894.webp) · [Chrome keyboard](proofs/expedition-counter-gIkfcJhZ/chrome-899.webp) · [Chrome touch emulation](proofs/expedition-counter-gIkfcJhZ/chrome-901.webp)
+
+The native scripts/field_flood_capture.gd and scripts/field_clock_test.gd runs used embedded Metal with private drill saves. Both passed. The Aftershock overlap check with scripts/expedition_clock.sh also passed. Synthetic reply checks covered wrong actor or target, an earlier outstanding request, a late reply, queue saturation and disconnect. The first touch run tapped below the Drill button. After correcting the test coordinates, node client/e2e/expedition-flood.mjs with a staged package passed with --desktop and --touch, including the second hit and byte comparison of the original save. Headless field_sections_test.gd, field_save_queue_test.gd and field_loot_order_test.gd passed. Human timing remains open.
+
 ## December 23 · First steps after arrival
 
 An actor that moved immediately after spawning or relocating could start at full speed. The last movement interval from the previous location could also change the first step. In 60ca0c87 the first confirmed segment always eases in after a reset. At 60 Hz the first frame covered 2.34 cm for all nine heroes, down from 7.67 cm. They reached the same 46 cm endpoint at 100 ms and 92 cm at 200 ms. Subsequent continuous movement stays linear at this cadence.

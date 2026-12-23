@@ -155,7 +155,7 @@ actions without replacing a teammate's spell.
 
 In any boss drill, press **F8** or tap **Drill** to pause and [check the
 party](docs/proofs/expedition-reprise-0S1ChHaj/touch.webp). **Retry fight** restores the original
-encounter, including health, equipment, position and the boss timer. After a retry, compare the last highlighted counter you pressed in each attempt. The seconds show how much warning time remained when you pressed the skill. Watch the fight to see whether it landed.
+encounter, including health, equipment, position and the boss timer. Compare the latest counter with the previous attempt. The two times show how far the warning had progressed and how much time was left when you pressed the skill. **Hit confirmed** means Daze hit the selected enemy. **Shield raised** means Bulwark activated. Check your health to see how much damage got through. **Unconfirmed** means the reply did not include a matching result.
 **Resume** keeps your current attempt. Practice fights and their settings live
 in memory until you close the server. The normal **Play** and **Practice**
 shortcuts still save adventures.
