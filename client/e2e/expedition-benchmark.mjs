@@ -978,6 +978,7 @@ async function capture(dir) {
           if (
             !shot ||
             shot.stage !== frame.phase ||
+            !(shot.mark > 0) ||
             shot.mantle !== (frame.phase === 1 ? 0 : frame.phase) ||
             !shot.badge.includes(frame.cast) ||
             !Number.isFinite(shot.yaw)

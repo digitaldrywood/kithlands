@@ -53,6 +53,16 @@ varying vec3 pigment;
 varying vec2 flank;
 varying float variety;
 
+float target_cover(vec3 center, vec3 eye, vec4 subject, float size) {
+	vec3 ray = subject.xyz - eye;
+	float depth = dot(center - eye, ray) / max(.001, dot(ray, ray));
+	if (depth <= 0. || depth >= 1.) return 0.;
+	float gap = length(center - eye - depth * ray);
+	float width = subject.w * depth;
+	return (1. - smoothstep(.38 * size + .55 * width, .58 * size + .90 * width, gap))
+		* (1. - smoothstep(.95, 1., depth));
+}
+
 void vertex() {
 	float seed = INSTANCE_CUSTOM.r * 6.28318;
 	float phase = TIME * .39 + seed;
@@ -124,6 +134,9 @@ void vertex() {
 	VERTEX.xz = turn * VERTEX.xz + swim / size;
 	center.y += lift * climb.x;
 	lens_fade = 1. - smoothstep(1.32, 2.05, distance(center, eye) / size);
+	if (field_mark.w > 0. && PROJECTION_MATRIX[3][3] < .5) {
+		lens_fade = max(lens_fade, target_cover(center, eye, field_mark, size));
+	}
 	VERTEX.y += (bob + lift * climb.x) / size;
 	NORMAL.xz = turn * NORMAL.xz;
 	reef_position = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;

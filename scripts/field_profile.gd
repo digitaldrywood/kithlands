@@ -969,6 +969,12 @@ func _archive_phases(snapshot: Dictionary, frames: Array) -> void:
 		frame.z = point.z
 	foe.spawn(frames[0], true)
 	foe.phase = 0.
+	var tracked: Dictionary = game.actors.duplicate()
+	tracked[foe.actor_id] = foe
+	game.weather.track(snapshot.merged({"target": foe.actor_id}, true), tracked)
+	if game.weather.sightlines[3].w <= 0.:
+		_failed = true
+		push_error("Missing selected enemy sightline")
 	var orbit: Node3D = foe.rig.find_child("Orbit", true, false)
 	var camera: Camera3D = game.camera
 	camera.position = hero.position + Vector3(2., 4.3, 5.7)
@@ -992,9 +998,10 @@ func _archive_phases(snapshot: Dictionary, frames: Array) -> void:
 				push_error("Missing or cropped Archivist cast label")
 			await RenderingServer.frame_post_draw
 			var key := "fenn-archive%d" % (index * 4 + step)
-			_capture_motion(key, {"stage": foe._battle_stage, "mantle": mantle, "yaw": orbit.rotation.y, "badge": foe.badge.text})
+			_capture_motion(key, {"stage": foe._battle_stage, "mantle": mantle, "yaw": orbit.rotation.y, "badge": foe.badge.text, "mark": game.weather.sightlines[3].w})
 			await _wait_for_capture(key)
 	foe.free()
+	game.weather.track(game.state, game.actors)
 
 
 func _form_bounds(rig: Node3D) -> AABB:
