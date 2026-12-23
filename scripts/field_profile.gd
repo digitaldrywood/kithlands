@@ -996,6 +996,7 @@ func _stride_study(lead: Dictionary, career: String) -> void:
 	actor._stride.reset(actor.position)
 	var label: String = lead.hero_id if career.is_empty() else lead.hero_id + "-" + career
 	var restart := OS.get_environment("FIELD_STRIDE_RESTART") == "1"
+	var departure := OS.get_environment("FIELD_FIRST_STEP") == "1" and not restart
 	var turn := travel.rotated(Vector3.UP, -PI * .75)
 	var stop := travel.rotated(Vector3.UP, PI * .5)
 	var expected := travel * 3.772 + (turn * 1.38 if restart else Vector3.ZERO)
@@ -1003,6 +1004,10 @@ func _stride_study(lead: Dictionary, career: String) -> void:
 	if restart:
 		label += "-restart"
 		frames = [119, 125, 129, 133, 137, 141, 145, 149, 153, 157, 163, 169, 175, 181, 187, 216]
+	elif departure:
+		label += "-departure"
+		frames = [5, 6, 8, 11, 17, 180]
+		expected = travel * 4.692
 	elif not career.is_empty():
 		frames = [47, 73, 95, 107, 119, 131, 143, 180]
 	var low := INF
@@ -1012,7 +1017,10 @@ func _stride_study(lead: Dictionary, career: String) -> void:
 	var largest := 0.
 	for tick in range(frames.back() + 1):
 		if tick % 6 == 0:
-			if tick >= 30 and tick < 90:
+			if departure and tick >= 6 and tick < 18:
+				lead.x += travel.x * .46
+				lead.z += travel.z * .46
+			elif tick >= 30 and tick < 90:
 				lead.x += travel.x * .1012
 				lead.z += travel.z * .1012
 			elif tick >= 90 and tick < 126:
