@@ -78,7 +78,7 @@ const stagedFrames = neckRoster.length
         : wolfFit || goblinFit
           ? 16
           : escapePath
-            ? 35
+            ? 39
             : crossSlope || forage
               ? 9
               : roost
@@ -1166,6 +1166,11 @@ async function capture(dir) {
         )
       )
         errors.push("Missing crab reversal");
+      for (const tick of [120, 180, 240])
+        if (views.get("fenn-crab" + tick)?.u !== -1)
+          errors.push("Crab returned through the visitor at " + tick);
+      if (!(views.get("fenn-crab300")?.u > -0.8))
+        errors.push("Crab failed to resume after the visitor left");
     } else if (forage) {
       let previous = null;
       for (let i = 0; i < stagedFrames; ++i) {

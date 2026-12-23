@@ -1327,13 +1327,20 @@ func _escape_study(place: String) -> void:
 			continue
 		animal.merge({"u": -.25, "goal": 1., "wait": 0., "alert": 0., "gait": 0., "pace": 0.}, true)
 		animal.erase("yaw")
-		for tick in 49:
+		for tick in 301:
 			var visitor: Vector3 = animal.root.position + Vector3.RIGHT * (4. if tick < 24 else 1.)
+			if tick > 48:
+				visitor = animal.home + Vector3.BACK * (5. if tick > 240 else 0.)
+				visitor.y = animal.root.position.y
 			den._advance(visitor, tick / 60. - animal.seed, {}, 1. / 60.)
-			if tick % 6 != 0:
+			if tick % 6 != 0 or (tick > 48 and tick not in [120, 180, 240, 300]):
 				continue
 			var target: Vector3 = animal.root.global_position + Vector3.UP * .14
 			camera.global_position = target + Vector3(.18, .51, 1.55)
+			if tick > 48:
+				target.x = animal.home.x - .54
+				target.z = animal.home.z
+				camera.global_position = target + Vector3(.18, 1.3, 3.1)
 			_focus_study(target)
 			await RenderingServer.frame_post_draw
 			var key := "fenn-crab%03d" % tick
