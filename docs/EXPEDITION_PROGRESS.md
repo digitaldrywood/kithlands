@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Reef and forge conversations
+
+[Before and after the braid repair](proofs/expedition-eyelids-1XeUV9Ms/braids.webp) shows Fenn on Mac in the first two rows and Chrome in the next two. The inward faces turned the plaits into flat green strips. Light now falls across individual strands and beads.
+
+[Turning toward a visitor](proofs/expedition-eyelids-1XeUV9Ms/gaze.webp) follows Fenn and Rook on Mac, then Chrome. All 18 sampled blink states matched, with full closure at frame 20. Rook’s tunic still looks darker in Chrome. Kit’s keepsake handoff passed with standard and reduced motion on the release build.
+
 ## December 22 · Sleeves after a shoulder upgrade
 
 Changing shoulder gear removed the original elbow insert. The upgraded sleeve stayed straight during a bow draw. A new ring of vertices between the band and cuff lets the lower sleeve and edging follow the elbow while the upper cap stays rigid. Each arm takes its own wrist rotation, including the mirrored left sleeve. Removing the upgrade restores the original insert.
