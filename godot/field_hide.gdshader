@@ -100,7 +100,7 @@ void fragment(){
 	// the fibres with the plane so that they flow back along the flank.
 	vec3 w = pow(direction, vec3(4.));
 	w /= max(0.0001, dot(w,vec3(1.0)));
-	vec2 stretch = pelt ? vec2(2.7, 1.06) : vec2(1.68);
+	vec2 stretch = pelt ? vec2(1.92, 1.38) : vec2(1.68);
 	if (newt) stretch = vec2(1.48, 1.19);
 	vec4 side = texture(texture_field, p.yz*stretch);
 	vec4 top = texture(texture_field, p.xz*stretch);
@@ -109,13 +109,20 @@ void fragment(){
 	float value = dot(COLOR.rgb, vec3(.21,.72,.07));
 	vec3 hide = mix(vec3(value), COLOR.rgb, 0.81);
 	if (winter) hide = mix(hide, vec3(.76,.83,.94)*(.62+value*.56), smoothstep(.025,.13,value));
-	float variation = clamp(detail.a - 0.53,-0.29,0.33);
+	float variation = pelt ? detail.b - .768 : clamp(detail.a - 0.53,-0.29,0.33);
 	float occlusion = mix(0.83,1.,detail.b);
 	ALBEDO = hide * (0.88 + variation*(pelt ? 1.19:0.74))*occlusion;
 	ROUGHNESS = clamp(rough - variation*0.38,0.12,1.);
 	METALLIC = metal;
 	if (dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
-	float strength = pelt ? 0.46 : 0.19;
+	float strength = pelt ? 1.25 : .19;
+	AO = pelt ? detail.b : 1.;
+	RIM = pelt ? .13 * detail.b : 0.;
+	RIM_TINT = .76;
+	if (pelt) {
+		ROUGHNESS = detail.a;
+		SPECULAR = .28;
+	}
 	// Both patterns use mesh space, so the markings turn with the limb.
 	// Attenuate at gameplay distances before the small bands alias.
 	if (newt || shell) {

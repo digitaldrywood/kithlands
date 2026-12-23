@@ -79,7 +79,63 @@ func _wing_trim() -> void:
 		actor.free()
 
 
+func _coats(folder: String) -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(860, 540)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	stage.add_child(camera)
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("283041"))
+	for kind in ["wolf", "bat", "boss", "hare", "fox", "snowfox"]:
+		var rig: Node3D
+		if kind in ["hare", "fox", "snowfox"]:
+			var verge := preload("res://hedgerow.gd").new()
+			stage.add_child(verge)
+			verge.set_process(false)
+			verge.populate("vara" if kind == "snowfox" else "alden", Vector2.ZERO, "Hare" if kind == "hare" else "Fox")
+			rig = verge.trails[0].root
+			rig.show()
+			rig.transform = Transform3D.IDENTITY
+		else:
+			var actor := ACTOR.new()
+			stage.add_child(actor)
+			actor.spawn({"id": "one", "kind": kind, "x": 0., "z": 0.}, true)
+			actor.set_process(false)
+			actor.ring.hide()
+			actor.rotation.y = 0.
+			rig = actor.rig
+		var bounds := AABB()
+		var found := false
+		for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+			for i in part.mesh.get_surface_count():
+				var skin := part.get_active_material(i) as ShaderMaterial
+				if skin and skin.shader == HIDE and skin.get_shader_parameter("pelt"):
+					_check(skin.get_shader_parameter("texture_field") == preload("res://surfaces/pelt.png"), kind + " wrong coat texture")
+					var box := part.global_transform * part.get_aabb()
+					bounds = bounds.merge(box) if found else box
+					found = true
+		_check(found, kind + " missing fur")
+		if found:
+			camera.size = maxf(bounds.size.y, bounds.size.z * .64) * 1.31
+			camera.position = bounds.get_center() + (Vector3(.8, .6, 4.) if kind in ["bat", "boss"] else Vector3(4., 1., 2.))
+			camera.look_at(bounds.get_center())
+			for view in ["body", "detail"]:
+				await RenderingServer.frame_post_draw
+				var path := folder.path_join(kind + "-" + view + ".png")
+				_check(stage.get_texture().get_image().save_png(path) == OK, path)
+				camera.size *= .45
+		rig.get_parent().free()
+	stage.free()
+
+
 func _run() -> void:
+	if "--coats" in OS.get_cmdline_user_args():
+		await _coats(OS.get_environment("STUDIO_OUT"))
+		quit(int(failed))
+		return
 	_wing_trim()
 	for kind in ["wolf", "bat", "goblin", "slime", "kiln_newt", "reef_mantis", "archivist", "boss"]:
 		var info := {
@@ -118,10 +174,14 @@ func _run() -> void:
 			for skin in finishes:
 				_check(skin.get_shader_parameter("towering"), kind + " large sightline")
 			giant.free()
+		var fur := false
 		var grain := false
 		var shell := false
 		var heated := false
 		for skin in plain:
+			if skin.get_shader_parameter("pelt"):
+				fur = true
+				_check(skin.get_shader_parameter("texture_field") == preload("res://surfaces/pelt.png"), kind + " missing fur relief")
 			heated = heated or skin.get_shader_parameter("kiln_back")
 			if skin.get_shader_parameter("shell"):
 				_check(skin.get_shader_parameter("swell") == preload("res://surfaces/swell.png"), "missing current")
@@ -148,6 +208,7 @@ func _run() -> void:
 					else:
 						_check(eye.emission_enabled, side + " missing glint")
 				_check(checked > 0, side + " missing lens")
+		_check(fur == (kind in ["wolf", "bat", "boss"]), kind + " wrong pelt")
 		first.update(info, true, 1., null)
 		var lit := _skins(first)
 		_check(

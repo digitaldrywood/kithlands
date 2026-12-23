@@ -223,7 +223,7 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 			finish.set_shader_parameter("stained", stained)
 			if ember:
 				finish.set_shader_parameter("coal_center", mesh.get_node("StolenCoal").position)
-			var field := load("res://surfaces/oak.png" if fur else "res://surfaces/moraine.png")
+			var field := load("res://surfaces/pelt.png" if fur else "res://surfaces/moraine.png")
 			finish.set_shader_parameter("texture_field", GRAIN if hide else field)
 			finish.set_shader_parameter("rough", source.roughness)
 			finish.set_shader_parameter("metal", source.metallic)

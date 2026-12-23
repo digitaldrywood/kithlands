@@ -121,9 +121,35 @@ def links():
     bake("links", height, 0.68 - 0.25 * high, 0.44 + 0.55 * high, 0.48)
 
 
+def pelt():
+    rng = np.random.default_rng(7513)
+    size = 320
+    drift = gaussian_filter(rng.normal(size=(size, size)), 14, mode="wrap")
+    drift *= 3.8 / drift.std()
+    coat = np.zeros_like(drift)
+    for width, count, height in [(7, 290, 0.47), (2.4, 1450, 0.36), (1.05, 5100, 0.58)]:
+        layer = np.zeros_like(coat)
+        for x, y, length, turn in rng.uniform(
+            [0, 0, 13, -5], [size, size, 51, 5], (count, 4)
+        ):
+            rows = np.arange(int(y - length), int(y + length) + 1)[:, None]
+            t = (rows - y) / length
+            center = x + turn * np.sin(t * 2.6)
+            col = center.astype(int) + np.arange(-int(width) - 3, int(width) + 4)
+            col += np.rint(drift[rows % size, int(x)]).astype(int)
+            pixels = rows % size, col % size
+            distance = (col - center - drift[pixels]) / width
+            strand = np.maximum(0, 1 - t * t - distance * distance)
+            layer[pixels] = np.maximum(layer[pixels], strand ** 0.66 * rng.uniform(0.52, 1))
+        coat += height * layer
+    coat = gaussian_filter(coat, 0.31, mode="wrap")
+    bake("pelt", coat, 0.93 - 0.26 * coat, 0.56 + 0.43 * coat, 0.65)
+
+
 if __name__ == "__main__":
     twill()
     hide()
     steel()
     complexion()
     links()
+    pelt()

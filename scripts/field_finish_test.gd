@@ -140,6 +140,34 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_tiles() -> void:
+	var checked := {}
+	var maps := FINISH.TILES.values()
+	maps.append(preload("res://surfaces/pelt.png"))
+	for tile: Texture2D in maps:
+		if checked.has(tile):
+			continue
+		checked[tile] = true
+		var image := tile.get_image()
+		if not image or not image.has_mipmaps():
+			_fail("Missing mapped surface or mipmaps " + tile.resource_path)
+			continue
+		if image.is_compressed():
+			image.decompress()
+		var low := Vector4.ONE
+		var high := Vector4.ZERO
+		for y in range(0, image.get_height(), 5):
+			for x in range(0, image.get_width(), 5):
+				var pixel := image.get_pixel(x, y)
+				var value := Vector4(pixel.r, pixel.g, pixel.b, pixel.a)
+				low = low.min(value)
+				high = high.max(value)
+		var span := high - low
+		print(tile.resource_path, " channel spans ", span)
+		if span[span.min_axis_index()] < .01:
+			_fail("Lost packed normal, cavity or roughness data " + tile.resource_path)
+
+
 func _check(part: MeshInstance3D, coat := false) -> void:
 	for index in part.mesh.get_surface_count():
 		var source := part.mesh.surface_get_material(index) as StandardMaterial3D
@@ -153,7 +181,8 @@ func _check(part: MeshInstance3D, coat := false) -> void:
 			ok = mat.get_shader_parameter("relief") == tile
 		elif mat is StandardMaterial3D:
 			ok = (
-				mat.normal_enabled
+				mat.ao_enabled
+				and mat.normal_enabled
 				and mat.normal_texture == tile
 				and mat.ao_texture == tile
 				and mat.roughness_texture == tile
@@ -167,6 +196,13 @@ func _check(part: MeshInstance3D, coat := false) -> void:
 				ok = ok and mat.metallic > .55
 			elif kind in ["cloth", "leather", "skin"]:
 				ok = ok and is_zero_approx(mat.metallic)
+		var arrays := part.mesh.surface_get_arrays(index)
+		for channel in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TANGENT, Mesh.ARRAY_NORMAL]:
+			if arrays[channel] == null:
+				_fail("%s %s missing channel %d" % [part.name, kind, channel])
+		if mat is StandardMaterial3D and not mat.albedo_texture:
+			if not mat.vertex_color_use_as_albedo or arrays[Mesh.ARRAY_COLOR] == null:
+				_fail("%s %s missing albedo" % [part.name, kind])
 		if not ok:
 			failed = true
 			push_error("%s surface %d lost %s relief" % [part.name, index, kind])
@@ -261,6 +297,7 @@ func _check_neck(actor) -> void:
 
 
 func _run() -> void:
+	_check_tiles()
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
 	var kits := 0
