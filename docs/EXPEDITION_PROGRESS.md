@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Reading a class tree
+
+Press P to open the spellbook or N to open the talent branches. [Compare the twelve class trees and the controls](proofs/expedition-spellbook-k9k7nnmK/README.md). At c46a2d09 the server builds the requested party member’s map from the same rules that supply the action bar. At 799dabbb the UI previews the next unlock, talent milestones, council lessons and both specializations. Reading the map leaves the leader and build untouched.
+
+TestAbilityRoadmapCareers checked 38 class and race combinations. Selection, recruit and save tests covered roster changes, personal training and reopening saves. Embedded Metal rendered each level-one build from its own local server response. All 38 trees fit the desktop panel. The signed local Mac app passed character creation, arrival and reload for all nine homelands. Headless field_talents, field_powers and field_satchel_compare passed.
+
+Use node client/e2e/expedition-talents.mjs PORT SAVE --starter with a new Alden save, --progression with an untouched TestPartyFixture save, and no flag with that fixture for the spend and refund flow. Chrome checked desktop scrolling, rank details, technique previews, changing companions, touch selection at 840 × 1020, canceling a refund and relearning. The portrait run used touch emulation on Mac.
+
 ## December 23 · Knuckle seams
 
 The stitching on Alden and Brin stood above the back of each hand. [Compare the old top row with the new lower row](proofs/expedition-knuckles-LGjQG4GP/seams.webp). In 2b8c3fd2 the four seams follow the changing width and curvature of each palm and taper into the glove. Only 72 distinct positions per wrist changed in a comparison of exported base mesh positions across the nine Blender models.

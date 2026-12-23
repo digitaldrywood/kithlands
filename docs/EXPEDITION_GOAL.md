@@ -941,6 +941,8 @@ available later as encounter complexity increases.
 
 Develop meaningful talent choices, class specializations and progression.
 
+- [x] [Spellbook and class tree](proofs/expedition-spellbook-k9k7nnmK/README.md) for every playable class. Show each hero’s level unlocks, party requirements, ability replacements, personal training thresholds, council lessons and signature branches. Preview a technique before spending points. [Checks and controls](EXPEDITION_PROGRESS.md#december-23--reading-a-class-tree).
+
 Each starter campaign should introduce its race, culture, class mechanics
 and homeland before unlocking that character for the broader party.
 
