@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Reading the wick in portrait
+
+In 513b2150 the tracker clears the projected corners of an available guide bench. The [720 × 1152 touch sequence](proofs/expedition-tracker-1uP5pWxx/portrait.webp) shows the old overlap, then the same tap at 5 m, a second approach at 2.4 m and the pickup at 1.2 m. Headless Chrome on 23740 showed a direction and a request to approach at the first two distances. Neither sent a movement or use command. At 1.2 m, tapping the flame sent use:aid_sol_4 and the server changed retry to rush. The earlier expectation that every distance should start the crossing was incorrect. Quest interactions require walking into range.
+
+I ran godot --headless --path godot --script "$PWD/scripts/field_pick_test.gd" --quit-after 600 and repeated with field_travel_camera_test.gd --quit-after 4800 against a private mount save. The new checks cover all eight corners from three bearings and exclude inactive, indoor and behind-camera stations. The preview on 23403 matched the exported pack and retained an identical save. Physical tablet input and performance remain open.
+
 ## December 23 · Steering and supply benches
 
 On b053a0f5, hold the joystick and tap with another finger to use a field target. Swiping still orbits the camera. Empty ground leaves the stick in control. In headless Chrome, node client/e2e/expedition-turn.mjs 23717 --combat-click --tablet --stick-tap sent no attack on the previous build. The same run on 23723 sent exactly one engage:origin_rook_1 and no movement order during [Ash puff](proofs/expedition-steering-iCAPPaT1/attack.webp). Without --stick-tap, a single tap still moved Rook 2.98 m.
