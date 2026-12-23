@@ -34,11 +34,50 @@ func _run() -> void:
 		assert(box.position.x > 309. and box.end.x <= width - 12. and box.size.x >= 310.)
 		assert(box.position.y >= (220. if width < 940. else 96.))
 	_check_trees(court, data)
+	_check_workshops()
 	_check_caverns()
 	_check_vault_fire()
 	court.free()
 	print("Den clearance, tree geometry, lighting and reuse passed")
 	quit()
+
+
+func _check_workshops() -> void:
+	const Buried := preload("res://buried.gd")
+	var region := preload("res://region.gd").new()
+	root.add_child(region)
+	region.add_child(region.residents)
+	for key in ["Wood", "Rock", "Craft"]:
+		region.materials[key] = StandardMaterial3D.new()
+	var names := {"foyer": "SluiceGate", "loom": "CopperLoom", "nave": "RopeHoist"}
+	for id in names:
+		var room := {"id": id, "x": 230., "z": -22., "w": 14., "d": 14.}
+		var blocked := {"foyer": Vector2i(230, -30), "nave": Vector2i(235, -30), "loom": Vector2i(237, -22)}
+		var bays := {}
+		Buried.workshop(region, room, {blocked[id]: "passage"}, bays)
+		assert(bays.is_empty() and not region.has_node(names[id]))
+		var tiles := {}
+		for i in range(-2, 2):
+			if id != "foyer":
+				tiles[Vector2i(230 + i, -30)] = "passage"
+			if id != "loom":
+				tiles[Vector2i(237, -22 + i)] = "passage"
+		Buried.workshop(region, room, tiles, bays)
+		var model := region.get_node(names[id]) as MeshInstance3D
+		assert(model and model.mesh.get_surface_count() == 1)
+		assert(bays.size() == {"foyer": 4, "nave": 0, "loom": 6}[id])
+		for cell in bays:
+			assert(not tiles.has(cell))
+		var points := model.mesh.get_faces()
+		var inside := 0.
+		for point in points:
+			var offset: Vector3 = model.transform * point - Vector3(room.x, 0., room.z)
+			assert(offset.is_finite())
+			if offset.y < 2.7:
+				inside = maxf(inside, 7. - maxf(absf(offset.x), absf(offset.z)))
+		print(model.name, " triangles ", points.size() / 3, " floor intrusion ", inside)
+		assert(inside < .05 and points.size() < 30000)
+	region.free()
 
 
 func _check_caverns() -> void:

@@ -5,6 +5,16 @@ const KIT := preload("res://assets/buried.glb")
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
 
+static func workshop(region: Node, room: Dictionary, tiles: Dictionary, bays: Dictionary) -> void:
+	match room.id:
+		"nave":
+			preload("res://vault_ropes.gd").build(region, room, tiles)
+		"foyer":
+			preload("res://vault_sluice.gd").build(region, room, tiles, bays)
+		"loom":
+			preload("res://vault_loom.gd").build(region, room, tiles, bays)
+
+
 static func build(region: Node, pieces: Array) -> void:
 	var templates := KIT.instantiate()
 	for mesh in templates.find_children("*", "MeshInstance3D", true, false):
@@ -40,7 +50,9 @@ static func build(region: Node, pieces: Array) -> void:
 				if room.kind in ["cistern", "entrance", "forge"]:
 					detail = "Stopcock"
 				ledges[wall] = detail
+	var bays := {}
 	for room in pieces:
+		workshop(region, room, tiles, bays)
 		if room.kind == "vault" or room.id == "hound":
 			var wall := cavern(room, tiles)
 			region.add_child(wall)
@@ -65,8 +77,10 @@ static func build(region: Node, pieces: Array) -> void:
 			var p := Vector2(cell + step) + Vector2(.5, .5)
 			var high := step in [Vector2i.UP, Vector2i.RIGHT]
 			var yaw := atan2(-step.x, -step.y)
-			region.place(style + ("Wall" if high else "Coping"), p.x, p.y, 1, yaw)
-			if high and ledges.has(cell):
+			var wall: String = bays.get(cell + step, style + ("Wall" if high else "Coping"))
+			if not wall.is_empty():
+				region.place(wall, p.x, p.y, 1, yaw)
+			if high and ledges.has(cell) and not bays.has(cell + step):
 				region.place(ledges[cell], p.x - .5 * absf(step.y), p.y - .5 * absf(step.x), 1, yaw)
 			for i in [2, 4, 8]:
 				var out: Vector2i = cell + step * int(i)
