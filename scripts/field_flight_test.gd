@@ -36,6 +36,15 @@ func _run() -> void:
 		check(feedback._needs_warmup(mode, true), "Reef skipped after inland arrival")
 		check(not feedback._needs_warmup(mode, false), "Leaving reef forgot inland programs")
 		check(not feedback._needs_warmup(mode, true), "Second reef visit repeated warmup")
+	feedback._prepare_trail()
+	var stage := SubViewport.new()
+	feedback._warm_without_lamp(stage, false)
+	var lamp_ready := false
+	for part in stage.get_children():
+		if part is MultiMeshInstance3D and part.layers == 2 and part.multimesh.instance_count > 0:
+			lamp_ready = lamp_ready or part.multimesh.mesh.material.shader == preload("res://amber_lamp.gdshader")
+	check(lamp_ready, "Kiln lamp missing from unlit instance warmup")
+	stage.free()
 	feedback.free()
 	for delta in [Vector3.UP, Vector3.DOWN, Vector3.ZERO, Vector3(.01, 3., .01), Vector3(3., -2., 1.)]:
 		for step in 21:

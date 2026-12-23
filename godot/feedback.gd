@@ -859,6 +859,8 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool) -> void:
 		preload("res://support_bloom.gdshader"),
 		preload("res://cast_impact.gdshader"),
 		preload("res://selection.gdshader"),
+		preload("res://sole.gdshader"),
+		preload("res://predator_contact.gdshader"),
 	]:
 		var sample := MeshInstance3D.new()
 		var paint := ShaderMaterial.new()
@@ -906,6 +908,9 @@ func _warm_without_lamp(stage: SubViewport, reef: bool) -> void:
 		SHOT,
 		_trail_program,
 	]
+	var lamp := ShaderMaterial.new()
+	lamp.shader = preload("res://amber_lamp.gdshader")
+	_warm_instances(stage, lamp, 2)
 	if reef:
 		programs.append(preload("res://harvest_contact.gdshader"))
 		programs.append(preload("res://region.gdshader"))

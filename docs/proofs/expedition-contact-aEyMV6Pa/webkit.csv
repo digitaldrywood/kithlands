@@ -1,0 +1,9 @@
+build,encounter,frames,fps,p95_ms,max_ms,compile_link_calls
+before,vent,214,53.61,22,383.0,3
+before,wash,175,50.3,52,95.0,3
+before,seals,181,57.9,22,47,9
+before,rail,180,57.43,24,83,0
+before,swoop,174,58.19,23.0,91,0
+after,vent,203,51.4,27,105,0
+after,wash,181,56.85,24,27.0,0
+after,seals,176,57.25,23,87,6

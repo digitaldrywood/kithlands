@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Taking the saddle
+
+In ffa7a772 the rider’s contact shadow follows the height of the rising pelvis and fades as the mount becomes visible. The previous 215 ms gap and sudden hoof prints are visible in the upper row of [the Metal study](proofs/expedition-contact-aEyMV6Pa/arrival.webp). The lower row uses the same 60 Hz frames at ticks 0, 6, 12, 14, 19, 25 and 31. During dismount, the departing animal’s shadow follows its fade and the rider regains contact. Interrupting the ascent starts the descent at the current weight.
+
+Run scripts/field_jump_test.gd headless with --dismount, --mounted-classes and --air-fall separately. Nine origins completed the transition checks at 30, 60 and 120 Hz. The mounted class run exercised 38 combinations. In Chrome, node client/e2e/expedition-mount.mjs PORT --mount-strip --combat-dismount checked purchase, [mounting](proofs/expedition-contact-aEyMV6Pa/ride.webp) and [dismount on aggro](proofs/expedition-contact-aEyMV6Pa/leave.webp). Chrome captures at variable intervals.
+
+## December 23 · Dodging past the kiln
+
+WebKit spent 289 ms linking an instanced kiln lamp program during a 383 ms draw gap. Combat preparation now draws the instanced lamp outside the local light and both humanoid and animal contact patches inside it. Run FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs PORT --webkit --vent --combat-frames --dodge and substitute wash or seals. The flight and rupture tests passed headless.
+
+The [original encounters](proofs/expedition-contact-aEyMV6Pa/encounters.webp) show vent, wash, seals, rail and swoop. In [the repeat](proofs/expedition-contact-aEyMV6Pa/dodges.webp) vent and wash had no shader compilation during the attack. Their longest draw gaps fell to 105 and 27 ms. Seals still compiled two standard materials and its longest interval rose from 47 to 87 ms. The [measurements](proofs/expedition-contact-aEyMV6Pa/webkit.csv) cover one run each on a Mac with other tests running. These checks do not establish tablet performance.
+
 ## December 23 · Keeping earned bonuses
 
 The server saves nine rounding balances per hero and career. Four strikes of seven damage with a 2% talent total 29 even when the player reloads after every strike. Before the fix they totaled 28. Changing careers or benching a hero keeps that progress separate. Refunding a build clears its balances. Older saves start with zero remainders because previous builds never recorded them.
