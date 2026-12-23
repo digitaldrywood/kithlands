@@ -17,6 +17,7 @@ uniform bool channel_rock;
 uniform float channel_level;
 uniform bool orchard_ash;
 uniform bool crafted;
+uniform bool market;
 uniform bool tabletop;
 uniform bool hearth;
 uniform bool framed;
@@ -181,6 +182,13 @@ void vertex(){
 		cutting.zw=VERTEX.xz;
 	}
 	finish = crafted ? object_finish(COLOR.rgb) : CERAMIC;
+	if(market){
+		finish=int(round(UV.x));
+		if(finish==LINEN && UV.y>.5){
+			float gust=sin(TIME*3.1+position.x*2.3+position.z);
+			VERTEX+=vec3(.032*gust,.013*abs(gust),.046*gust)*wind_strength;
+		}
+	}
 	// The opaque coffer reserves half alpha for its stained planks.
 	if(crafted && abs(COLOR.a-.5)<.004){
 		finish=OAK;
@@ -249,7 +257,7 @@ void vertex(){
 		float phase=dot(position.xz,vec2(.56,.27))-TIME*1.13+VERTEX.y*.71;
 		vec3 flow=vec3(.21*sin(phase),-.018,.086*cos(phase*.79))*bend;
 		VERTEX+=transpose(mat3(MODEL_MATRIX))*flow;
-	} else if(foliage || finish == PETAL || leafy_bough(COLOR.a)){
+	} else if(foliage || (finish == PETAL && !market) || leafy_bough(COLOR.a)){
 		float sway=leafy_bough(COLOR.a) && UV.x>=1. ? UV.y*UV.y : 1.;
 		VERTEX+=plant_motion(mat3(MODEL_MATRIX),position,VERTEX.y,TIME,wind_strength,sway,canopy || thicket);
 	}
@@ -348,7 +356,7 @@ void fragment(){
 	if(!walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
-	bool exposed_stone=natural_rock || (thicket && !timber && abs(COLOR.a-.625)<.005);
+	bool exposed_stone=(natural_rock && (!market || finish==CERAMIC)) || (thicket && !timber && abs(COLOR.a-.625)<.005);
 	if(exposed_stone) p = position.xz + position.y * vec2(.47,.81);
 	if(crafted && finish==OAK && cutting.z>.99) p=cutting.yx*vec2(1.28,.57);
 	float stain = texture(grain,p*0.25).r;
@@ -615,15 +623,41 @@ void fragment(){
 		EMISSION=vec3(.89,.32,.048)*pane+vec3(.15,.21,.25)*edge*edge;
 		ROUGHNESS=.16+.1*stain;
 		SPECULAR=.56;
+	} else if(market && finish==GLASS_PANE){
+		float rim=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+		ALBEDO*=.55;
+		EMISSION=COLOR.rgb*(.29+.16*detail+.18*rim*rim)*(OUTPUT_IS_SRGB ? 1.42 : 1.);
+		ROUGHNESS=.21;
+		SPECULAR=.46;
+	} else if(market && finish==SKYLIGHT){
+		float rim=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+		float pearl=smoothstep(.13,.86,rim+.22*(detail-.5));
+		ALBEDO=mix(ALBEDO,vec3(.83,.58,.63),pearl*.32);
+		ROUGHNESS=.26+.13*stain-.08*sheen;
+		SPECULAR=.56;
+	} else if(market && finish==LINEN){
+		vec2 thread=p*vec2(125.,173.);
+		vec2 weave=cos(thread)*(1.-smoothstep(vec2(.4),vec2(3.),fwidth(thread)));
+		ALBEDO*=.88+.18*detail+.058*(weave.x+weave.y);
+		ROUGHNESS=.94-.22*sheen;
+		SPECULAR=.13;
 	} else if(framed && finish==LINEN){
 		ALBEDO*=.91+.16*detail;
 		ROUGHNESS=.91;
 		SPECULAR=.18;
-	} else if((crafted && finish!=OAK) || (framed && finish==ALLOY)){
+	} else if((crafted && finish!=OAK) || (framed && finish==ALLOY) || (market && (finish==ALLOY || finish==IRON || finish==VIAL || finish==PETAL))){
 		float grazing=1.-clamp(dot(NORMAL,VIEW),0.,1.);
 		float glint=grazing*grazing*grazing;
 		ROUGHNESS=.67+.14*detail;
-		if(finish==ALLOY){
+		if(market && (finish==IRON || finish==ALLOY)){
+			float oxide=smoothstep(.37,.76,stain*.56+detail*.44);
+			vec3 tarnish=finish==IRON ? vec3(.26,.082,.038) : vec3(.065,.24,.18);
+			ALBEDO=mix(ALBEDO,tarnish,oxide*.44);
+			METALLIC=.77-.39*oxide;
+			ROUGHNESS=.26+.31*oxide-.09*sheen;
+			SPECULAR=.46;
+			EMISSION+=ALBEDO*glint*.16;
+		}else if(finish==ALLOY){
 			METALLIC=.72;
 			ROUGHNESS=.27+.22*stain;
 			SPECULAR=.48;

@@ -64,7 +64,10 @@ func _vale_count(region: Region, kind: String) -> int:
 
 
 func _check_exterior_finish(materials: Dictionary) -> void:
-	for kind in ["ExteriorWood", "ExteriorRock", "ExteriorDeck", "Furnace", "Conservatory"]:
+	_check(materials.Market.get_shader_parameter("market") == true, "Market lost its surface tags")
+	_check(not materials.ExteriorRock.get_shader_parameter("market"), "Market tags applied to rock")
+	_check(materials.Market.get_meta("exterior", false), "Market missing outdoor weather")
+	for kind in ["ExteriorWood", "ExteriorRock", "ExteriorDeck", "Furnace", "Conservatory", "Market"]:
 		_check(materials[kind].get_shader_parameter("exterior_finish") == true, kind + " missing exterior finish")
 	for kind in [
 		"Wood", "Rock", "Deck", "CarpetWood", "CarpetRock", "Ground", "Reef",

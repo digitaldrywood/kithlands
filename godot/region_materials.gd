@@ -141,6 +141,11 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	weather.surfaces.append(span)
 	for finish in [materials.ExteriorWood, materials.ExteriorRock, materials.ExteriorDeck, glass, furnace]:
 		finish.set_shader_parameter("exterior_finish", true)
+	var market: ShaderMaterial = materials.ExteriorRock.duplicate(false)
+	market.set_meta("exterior", true)
+	market.set_shader_parameter("market", true)
+	weather.surfaces.append(market)
+	materials.Market = market
 	for kind in ["Wood", "Rock"]:
 		var crossing: ShaderMaterial = materials["Exterior" + kind].duplicate(false)
 		crossing.set_meta("exterior", true)

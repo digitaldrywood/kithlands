@@ -7,6 +7,38 @@ const BEAM := "603729"
 const BAND := "413440"
 
 
+enum Finish { STONE = 0, OAK = 1, ALLOY = 2, ICE = 3, PETAL = 4, LAMP = 6, LINEN = 7, NACRE = 8, IRON = 13 }
+
+
+func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: String) -> void:
+	var surface := Finish.STONE
+	match color:
+		BEAM, "6d5246", "63504a", "536244", "535638", "654632", "6a4935", "543928", "673d25", "634632":
+			surface = Finish.OAK
+		BRASS, "986530", "a98c50", "be9949", "bba88c", "876448":
+			surface = Finish.ALLOY
+		BAND, "394456", "4f5866":
+			surface = Finish.IRON
+		IVORY, "457b88", "68a9a3", "80bec2", "578895":
+			surface = Finish.NACRE
+		"7195b6", "6d7a9c", "accfdf", "aed5eb":
+			surface = Finish.ICE
+		"bf6535", "e5bf82", "b45b36", "d4a065", "8f3f30", "334c41":
+			surface = Finish.LINEN
+		"72f9ff", "ffac43", "79f5ff", "ffce77", "8bf8bf":
+			surface = Finish.LAMP
+		"48643d", "5a7538", "718345", "b76183", "dda1b6", "e7c1ca", "55653e", "92a462":
+			surface = Finish.PETAL
+	super.quad(a, b, c, d, color)
+	for i in range(_texcoords.size(), _points.size()):
+		_texcoords.append(Vector2(surface, 0.))
+
+
+func _fringe(a: Vector3, b: Vector3, tip: Vector3, tint: String) -> void:
+	quad(a, b, tip, a, tint)
+	_texcoords[-1].y = 1.
+
+
 static func build(region: Node3D, id: String, square: Vector2) -> void:
 	var work := new(id + "-market")
 	match id:
@@ -36,7 +68,7 @@ static func build(region: Node3D, id: String, square: Vector2) -> void:
 	model.name = id + "Market"
 	model.position = Vector3(square.x, 0., square.y)
 	model.mesh = work.finish()
-	model.material_override = region.materials.ExteriorRock
+	model.material_override = region.materials.Market
 	model.visibility_range_end = 30.
 	region._scenery(model)
 
@@ -203,31 +235,52 @@ func _derrick() -> void:
 	rope(top - X * 1.22 + Y * .19, top + X * 1.09 + Y * .21, .083, .029, BRASS)
 	for side: float in [-1., 1.]:
 		var a := top - X * 1.22 + Z * .172 * side
-		beam(a, a - Y * 1.16, .022, BRASS)
+		for i in 10:
+			var center := a - Y * (.065 + i * .114)
+			var axis := X if i % 2 else Z
+			var previous := center + Y * .075
+			for j in range(1, 9):
+				var angle := PI * j * .25
+				var point := center + axis * (.042 * sin(angle)) + Y * (.075 * cos(angle))
+				beam(previous, point, .014, BRASS, .014, 4)
+				previous = point
 		beam(a - Y * 1.14, a - Y * 1.48 + Z * .24 * side, .055, "876448")
 	for i in 3:
 		slab(top + X * 1.02 - Y * (.23 * i + .22), Vector3(.63, .21, .51), "4f5866")
 	beam(top + X * 1.02, top + X * 1.02 - Y * .81, .053, BRASS)
 
 
+func _awning(at: Vector3, stripe: float, depth: float) -> Vector3:
+	var fold := sin(PI * depth) * (.115 + .026 * sin(PI * stripe) ** 2)
+	return at + X * ((stripe - 5.5) * .243) + Y * (2.46 - .43 * depth - fold) + Z * (1.49 * depth)
+
+
 func _bakery() -> void:
 	var at := Vector3(4.08, 0., -5.65)
+	var hem := at + Y * 1.957 + Z * 1.49
 	for side: float in [-1., 1.]:
 		var post := at + X * 1.22 * side
-		_pillar(post, 2.43, .091, BEAM, BRASS)
-		beam(post + Y * 1.25, post + Y * 2.06 + Z * 1.21, .067, BEAM)
-	var hem := at + Y * 2.03 + Z * 1.49
-	beam(hem - X * 1.34, hem + X * 1.34, .065, BEAM)
-	# Woven canvas sags between the ridge pole and brass eyelets.
+		_pillar(post, 2.38, .091, BEAM, BRASS)
+		beam(post + Y * 1.25, hem + X * 1.22 * side, .057, BEAM)
+	beam(hem - X * 1.37, hem + X * 1.37, .065, BEAM)
+	beam(at + Y * 2.38 - X * 1.37, at + Y * 2.38 + X * 1.37, .064, BEAM)
 	for i in 11:
 		var tint := "bf6535" if i % 2 == 0 else "e5bf82"
-		var w := X * .243
-		var a := at + w * (i - 5.5) + Y * 2.46
-		var b := a - Y * .32 + Z * .66
-		var c := hem + w * (i - 5.5)
-		quad(a, a + w, b + w, b, tint)
-		quad(b, b + w, c + w, c, tint)
-		quad(c, c + w, c + w * .5 - Y * .23, c, tint)
+		for j in 8:
+			var near := j / 8.
+			var far := (j + 1) / 8.
+			for k in 2:
+				var x := i + k * .5
+				quad(_awning(at, x, near), _awning(at, x + .5, near), _awning(at, x + .5, far), _awning(at, x, far), tint)
+			if i > 0:
+				var a := _awning(at, i, near) + Y * .004
+				var b := _awning(at, i, far) + Y * .004
+				quad(a, a + X * .008, b + X * .008, b, "e5bf82")
+		var left := _awning(at, i, 1.)
+		var right := _awning(at, i + 1, 1.)
+		var tip := (left + right) * .5 - Y * .27 + Z * .087
+		_fringe(left, right, tip, tint)
+		beam(left + Z * .067 - Y * .046, left - Z * .022 - Y * .046, .023, BRASS, .023, 6)
 
 
 func _trellis() -> void:
@@ -242,23 +295,48 @@ func _trellis() -> void:
 	for i in 9:
 		var bar := p + X * ((i - 4) * .34) + Y * 2.25
 		slab(bar, Vector3(.108, .15, 1.76), "6a4935")
-		for j in 6:
-			var sprig := bar + Z * rng.randf_range(-.84, .83) + X * rng.randf_range(-.22, .22)
-			var leaf := sprig + Y * rng.randf_range(.06, .27)
-			beam(sprig, leaf, .159, ["48643d", "5a7538", "718345"][j % 3], .035, 5)
-		if i % 2 == 0:
-			var bloom := bar + Z * .69
-			var length := rng.randf_range(.42, .83)
-			for j in 5:
-				var bud := bloom - Y * length * j * .2
-				beam(
-					bud,
-					bud - Y * length * .24,
-					.148 - j * .019,
-					["b76183", "dda1b6", "e7c1ca"][j % 3],
-					.075,
-					5
-				)
+		for j in 7:
+			var sprig := bar + Z * (j - 3) * .25 + Y * .067
+			var stem := sprig + Y * rng.randf_range(.09, .21) + X * rng.randf_range(-.14, .14)
+			beam(sprig, stem, .014, "48643d", .008, 3)
+			for k in 3:
+				var radial := X.rotated(Y, TAU * k / 3. + j * 2.4 + i)
+				var tip := stem + radial * rng.randf_range(.19, .31) + Y * rng.randf_range(-.15, .09)
+				_folded_leaf(stem, tip, .086, ["48643d", "5a7538", "718345"][k])
+		var hook := bar + Z * (.74 if i % 2 == 0 else .42)
+		_raceme(hook, rng.randf_range(.52, .85) * (1. if i % 2 == 0 else .66))
+
+
+func _folded_leaf(stem: Vector3, tip: Vector3, width: float, tint: String) -> void:
+	var rim := (tip - stem).cross(Y).normalized() * width
+	var waist := stem.lerp(tip, .47)
+	var vein := waist + Y * width * .36
+	for side: float in [-1., 1.]:
+		var edge := waist + side * rim
+		quad(stem, edge, vein, stem, tint)
+		quad(vein, edge, tip, vein, tint)
+
+
+func _raceme(hook: Vector3, length: float) -> void:
+	var end := hook - Y * length + X * rng.randf_range(-.07, .07)
+	beam(hook, end, .014, "48643d", .006, 4)
+	for j in 18:
+		var u := float(j) / 18.
+		var bud := hook.lerp(end, .16 + u * .84)
+		var radial := Z.rotated(Y, 2.4 * j + rng.randf_range(-.29, .29))
+		var size := (.135 - .079 * u) * rng.randf_range(.84, 1.12)
+		var rim := radial.cross(Y) * size * .54
+		var lip := bud + (radial * .84 - Y * .27) * size
+		var tip := lip + (radial * .24 - Y * .59) * size
+		var left := lip - rim
+		var right := lip + rim
+		var curl := radial * size * .15
+		var tint := "dda1b6" if j % 3 else "e7c1ca"
+		quad(bud, left, right, bud, "b76183")
+		quad(left, tip - rim * .48 + curl, tip, lip, tint)
+		quad(lip, tip, tip + rim * .48 + curl, right, tint)
+		quad(bud, right, tip, bud, "dda1b6")
+		quad(bud, tip, left, bud, "b76183")
 
 
 func _windsock() -> void:
@@ -273,12 +351,21 @@ func _windsock() -> void:
 	for side: float in [-1., 1.]:
 		var wing := hub + X * 1.42 * side - Z * .47 + Y * .53
 		beam(wing, beak, .043, BEAM)
-		quad(wing, beak, hub, wing, "b45b36")
-		quad(wing, hub, tail, wing, "d4a065")
+		var shoulder := wing.lerp(hub, .55) + Y * .11
+		quad(wing, beak, shoulder, wing, "b45b36")
+		quad(shoulder, beak, hub, shoulder, "334c41")
+		quad(shoulder, hub, tail, shoulder, "d4a065")
+		for j in 6:
+			var start := wing.lerp(tail, j / 6.)
+			var end := wing.lerp(tail, (j + 1) / 6.)
+			var feather := shoulder.lerp((start + end) * .5, .58) + Y * .042
+			quad(shoulder, start, feather, shoulder, "e5bf82")
+			quad(shoulder, feather, end, shoulder, "d4a065")
+			quad(start, end, feather, start, "334c41" if j % 2 else "8f3f30")
 		for i in 5:
 			var a := wing.lerp(tail, i * .18)
 			var b := wing.lerp(tail, (i + 1) * .18)
-			quad(a, b, (a + b) * .5 - Z * .36 - Y * .19, a, "8f3f30" if i % 2 == 0 else "334c41")
+			_fringe(a, b, (a + b) * .5 - Z * .36 - Y * .19, "8f3f30" if i % 2 == 0 else "334c41")
 		rope(tail, p - Z * 1.36 + X * side * .73 + Y * 2.02, .15, .026, BRASS)
 
 
@@ -301,5 +388,21 @@ func _willow() -> void:
 			beam(bud, bud - Y * .17, .048, "92a462", .012)
 		beam(tip, tip - Y * .4, .017, BRASS)
 		var lamp := tip - Y * .41
-		beam(lamp, lamp - Y * .36, .132, "8bf8bf", .218, 8)
-		beam(lamp - Y * .36, lamp - Y * .47, .23, "be9949", .053, 8)
+		var belly := lamp - Y * .22
+		var nose := lamp - Y * .48
+		beam(lamp, belly, .081, "8bf8bf", .208, 12)
+		beam(belly, nose, .208, "8bf8bf", .075, 12)
+		beam(belly + Y * .019, belly - Y * .016, .218, "be9949", .216, 12)
+		beam(nose, nose + Y * .043, .087, BRASS, .109, 10)
+		for fin: float in [-1., 1.]:
+			var edge := belly + X * fin * .37
+			quad(belly + X * fin * .18, edge + Y * .16, edge - Y * .031, belly + X * fin * .125 - Y * .132, BRASS)
+			var eye := belly + X * fin * .082 - Y * .107
+			beam(eye, eye + Z * .15, .046, BRASS, .041, 8)
+			var lens := eye + Z * .15
+			for k in 8:
+				var a := X.rotated(Z, k * PI * .25)
+				var b := X.rotated(Z, (k + 1) * PI * .25)
+				quad(lens + a * .041, lens + b * .041, lens + b * .025, lens + a * .025, BRASS)
+				quad(lens + a * .025, lens + b * .025, lens + Z * .016, lens + a * .025, BAND)
+			quad(lamp - Y * .035, lamp + X * fin * .165 + Y * .144, lamp + Y * .087, lamp - Y * .035, "be9949")
