@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Shelter across nine homelands
+
+In 0248d096 rain stops at the roof for floors, rugs, workbenches and displays. The headless scripts/field_exterior_test.gd test caught 144 wet readings across 72 surfaces in 27 buildings before the change. All 144 stayed dry on 3893ceaf while exposed paving and wood responded to weather.
+
+3893ceaf tunes browser lighting for hall timber and indoor stone. FIELD_INTERIORS=1 with FIELD_LUMA=1 and expedition-benchmark.mjs --compare-climate matched 27 cameras and passed clipping and median luminance limits. Against the same final Metal frames, the [mean absolute median gap](proofs/expedition-shelter-lOS6fall/luminance.csv) fell from 26.7 to 6.6 on a 0–255 scale. The largest gap fell from 57 to 14. The earlier Chrome captures are development samples before the lighting lift.
+
+Inspected [Alden](proofs/expedition-shelter-lOS6fall/alden.webp), [Rook](proofs/expedition-shelter-lOS6fall/rook.webp), [Mira](proofs/expedition-shelter-lOS6fall/mira.webp), [Brin](proofs/expedition-shelter-lOS6fall/brin.webp), [Kest](proofs/expedition-shelter-lOS6fall/kest.webp), [Fenn](proofs/expedition-shelter-lOS6fall/fenn.webp), [Vara](proofs/expedition-shelter-lOS6fall/vara.webp), [Oren](proofs/expedition-shelter-lOS6fall/oren.webp), [Sol](proofs/expedition-shelter-lOS6fall/sol.webp). Each study shows one interior per homeland, with Metal above Chrome, in sun, moonlight and local weather. The floor inlays remain legible. Mira and Kest still have warmer workshop walls in Chrome. These fixed views leave moving tablet inspection open.
+
 ## December 23 · Waiting for the mixer
 
 In ab968acb the client stops the score, effects and ambient players together. It keeps weak references to their active playbacks so it can exit as soon as the mixer releases them. A 1.2 second wall-clock limit prevents a stuck device from hanging shutdown. Late snapshots no longer start a new score.
