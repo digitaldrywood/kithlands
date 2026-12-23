@@ -95,11 +95,13 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 		)
 		animal.wait -= dt * (.27 if resting else 1.)
 		animal.alert = maxf(0., animal.alert - dt)
-		if gap.length_squared() < 3.6 and animal.alert == 0.:
-			animal.goal = -1. if gap.x > 0 else 1.
-			animal.alert = 1.61
-			animal.wait = 0.
-			resting = false
+		if gap.length_squared() < 3.6:
+			var away := -1. if gap.x > 0. else 1.
+			if animal.alert == 0. or is_equal_approx(animal.u, animal.goal):
+				animal.goal = away
+				animal.alert = 1.61
+				animal.wait = .45 if is_equal_approx(animal.u, away) else 0.
+				resting = false
 		if animal.wait <= 0. and not animal.get("hop") and is_equal_approx(animal.u, animal.goal):
 			animal.goal = -animal.goal
 		if animal.species == "Hare":

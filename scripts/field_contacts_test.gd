@@ -188,6 +188,32 @@ func _fox_forage(hz: int) -> void:
 	den.free()
 
 
+func _check_escape(species: String, side: float, hz: int) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("alden", Vector2.ZERO, species)
+	var animal: Dictionary = den.trails.back()
+	animal.home = Vector3.ZERO
+	animal.u = side * .15
+	animal.root.position = Vector3.RIGHT * animal.u * animal.span
+	var dt := 1. / hz
+	var held := true
+	for tick in 6 * hz:
+		den._advance(Vector3.ZERO, tick * dt, {}, dt)
+		if tick > 3 * hz and (not is_equal_approx(animal.u, side) or animal.get("hop")):
+			held = false
+	var departed := false
+	for tick in 6 * hz:
+		den._advance(Vector3.BACK * 5., 6. + tick * dt, {}, dt)
+		if animal.u * side < .8:
+			departed = true
+			break
+	if not held or not departed:
+		push_error("%s blocked path at %s Hz, side %s, held %s, departed %s" % [species, hz, side, held, departed])
+		failed = true
+	den.free()
+
+
 func _run() -> void:
 	for hz in [24, 60, 120]:
 		_fox_forage(hz)
@@ -195,6 +221,9 @@ func _run() -> void:
 		quit(int(failed))
 		return
 	for hz in [30, 60, 120]:
+		for species in ["Crab", "Fox", "Newt", "Hare"]:
+			for side: float in [-1., 1.]:
+				_check_escape(species, side, hz)
 		_check_crab(hz)
 		_check_crab(hz, .18)
 		_check_crab(hz, -.18)
