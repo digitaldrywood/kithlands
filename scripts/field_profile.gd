@@ -1635,6 +1635,14 @@ func _ridge_sightline(label: String, deck: Vector3, road: Vector2) -> void:
 
 func _booth_walk(place: String, chapter: Dictionary) -> void:
 	var host: Dictionary = chapter.outposts[0]
+	var residents = game.region.residents
+	var speakers: Array = residents.locals.filter(func(entry): return entry.get("talk_site") == host.id)
+	if speakers.size() != 1:
+		_failed = true
+		push_error("Missing outpost host " + host.id)
+		return
+	var speaker: Node3D = speakers.front().rig
+	var original_face: Vector3 = residents.visitor_face
 	var stop := Vector2(host.x, host.z)
 	var trail := {}
 	var index := -1
@@ -1675,12 +1683,17 @@ func _booth_walk(place: String, chapter: Dictionary) -> void:
 		actor._process(1. / 60.)
 		if frame not in samples:
 			continue
+		residents.visitor_face = actor.bones.face_position()
+		residents.follow(actor.position)
 		game.weather.track(game.state, game.actors)
 		var focus: Vector3 = actor.position + Vector3.UP * .93 + forward * .65
-		game.camera.global_position = focus - forward * 5.5 + forward.cross(Vector3.UP) * 1.9 + Vector3.UP * 2.4
+		game.camera.global_position = focus - forward * 4.65 + forward.cross(Vector3.UP) * 3.25 + Vector3.UP * 2.4
 		_focus_study(focus)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
+		if not speaker.is_visible_in_tree() or not game.camera.is_position_in_frustum(speaker.global_position + Vector3.UP):
+			_failed = true
+			push_error("Hidden outpost host " + host.id)
 		var remaining := Vector2(actor.position.x, actor.position.z).distance_to(stop)
 		var label := "%s-booth%d" % [place, samples.find(frame)]
 		_capture_motion(label, {
@@ -1691,6 +1704,8 @@ func _booth_walk(place: String, chapter: Dictionary) -> void:
 	actor.transform = original
 	actor.goal = goal
 	actor._stride = stride
+	residents.visitor_face = original_face
+	residents.follow(original.origin)
 	actor.set_process(processing)
 	game.weather.track(game.state, game.actors)
 
