@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Point-blank arrows
+
+At one meter all seven longbow builds could send an arrow backwards through their hands. The animation had already carried its tip past the enemy before the projectile appeared. In 56e3817a the hit lands on the release frame if the arrow has reached the target along the horizontal firing line. The bow still sounds once. A ricochet continues from the struck enemy. Damage, attack speed, targeting and range stay on the existing server rules.
+
+I ran godot --headless --path godot --script "$PWD/scripts/field_volley_test.gd" --quit-after 1500 and repeated with field_flight_test.gd --quit-after 900. Across [210 launches](proofs/expedition-point-zOwp2Ele/arrows.csv) at 24, 60 and 120 Hz with both arc heights, 108 failed the original check and all 210 passed after the fix. For a tip past the target, error measures distance from the release event to the target. For an arrow still in flight it measures displacement at the nock. Every 0.75 m and 1 m case landed immediately. All 1.5 m and 2 m cases stayed in flight. The 1.25 m outcome varies with the rig and arc. The existing 5 m moving shots also passed. The chained test checks the first contact, the following two bounces and the single bow sound.
+
+I ran node client/e2e/expedition-turn.mjs 23712 --hero=kest --strike-turn --close-draw and repeated on 23716. The [original above and corrected below](proofs/expedition-point-zOwp2Ele/release.webp) show frames 6–10. The gray ball is a test target that grows on contact. In the new sequence contact occurs exactly once on frame 8, without launching a reversed shaft. All 13 pairs matched in yaw and attack time. The normal browser export passed node client/e2e/expedition-party-battle.mjs 23717 --ricochet --strafe --reduced and a second run with --ricochet --touch. I inspected [moving shots](proofs/expedition-point-zOwp2Ele/arrows-717.webp) and [portrait touch emulation](proofs/expedition-point-zOwp2Ele/touch719.webp). Both traces followed watch, archer, watch. The release pack and preview save matched after restart.
+
+FIELD_PORT=23718 FIELD_TEMP_APP=1 bash scripts/expedition.command app produced the 155 MiB local Mac build. I checked its signature, 206 shared files, all 38 hero and class starter runs through the first quest and reload, then reran Alden after installation. Those checks do not measure the arrow in a native combat scene.
+
 ## December 23 · Feet on both sides of a step
 
 Before 22031be0 a reef mantis or kiln newt crossing a deck followed the height under its body. A 104 mm step could leave the low feet in the air or bury the high ones. Each foot now samples its own support, including the newt’s rotating toe pad. The adjustment belongs to the current pose. Carrying it into a turn applied the same elevation twice. The standing check alone missed that problem.
