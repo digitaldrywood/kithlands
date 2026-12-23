@@ -334,7 +334,7 @@ func TestHybridApprentices(t *testing.T) {
 					t.Fatal(f.Attack, f.Haste)
 				}
 			case "oath":
-				if f.Progress.HP[0] <= 1 || f.absorbIntercede(0, 8) != 8-rank.Amount {
+				if f.Progress.HP[0] <= 1 || f.absorbIntercede(0, 8) != 5 {
 					t.Fatal(f.Progress.HP, f.Cooldowns)
 				}
 			}
@@ -512,5 +512,28 @@ func TestHybridBloomThreatCarry(t *testing.T) {
 	f.castMend(level, false)
 	if first.MaxHP-first.HP != 35 || add.MaxHP-add.HP != 36 {
 		t.Fatal("unexpected bloom sequence", first.MaxHP-first.HP, add.MaxHP-add.HP)
+	}
+}
+
+func TestHybridPledgeScaling(t *testing.T) {
+	f := marchingTrio(t)
+	equipMixedParty(t, f)
+	f.Progress.HP[tank] = 2
+	f.castMend(f.rules.ApprenticeLevel, false)
+	cards := f.boonCards()
+	if len(cards) != 1 || cards[0].Name != "Pledge" || cards[0].Description != "Reduces the next hit by 35%." {
+		t.Fatalf("unexpected Pledge card %+v", cards)
+	}
+	for _, tc := range []struct{ hit, want int }{{1, 1}, {8, 5}, {10, 6}, {20, 13}, {100, 65}, {500, 325}} {
+		hits := impactDamage{total: tc.hit + 20, first: tc.hit, firstAt: 1}
+		if got := f.predictedDamage(tank, hits.firstAt, hits); got != tc.want+20 {
+			t.Fatalf("Pledge forecast for %d then 20 was %d", tc.hit, got)
+		}
+		if got := f.intercedeDamage(tc.hit); got != tc.want {
+			t.Fatalf("Pledge reduced %d to %d, want %d", tc.hit, got, tc.want)
+		}
+	}
+	if f.absorbIntercede(tank, 100) != 65 || f.absorbIntercede(tank, 100) != 100 {
+		t.Fatal("Pledge should protect exactly one hit")
 	}
 }

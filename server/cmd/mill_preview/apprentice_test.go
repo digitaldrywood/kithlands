@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -16,6 +17,10 @@ func TestApprenticeLessons(t *testing.T) {
 			f.creationStep(fieldCommand{Action: "create:" + hero.ID + ":" + hero.Trait})
 			f.awardXP(f.rules.Levels[f.rules.ApprenticeLevel-1])
 			base := f.rules.Apprentice[hero.Trait]
+			if hero.Trait == "leech" {
+				power, _, _ := f.bonus(0)
+				f.Equipment = append(f.Equipment, fieldItem{OwnerID: hero.ID, Equipped: true, Power: 20 - (8 + f.power() + power)})
+			}
 			for choice := uint8(0); choice <= 2; choice++ {
 				track := f.Masteries[hero.ID]
 				track.Lessons[f.rules.Mastery.Trees.Classes[hero.Trait].Slot] = choice
@@ -45,9 +50,13 @@ func TestApprenticeLessons(t *testing.T) {
 						t.Fatal(choice, target.Bind, target.Stun)
 					}
 				} else {
-					want := base.Amount
+					if target.HP != 70 {
+						t.Fatal("expected a 20 damage strike", target.HP)
+					}
+					want := 5
 					if choice == 1 {
-						if !strings.Contains(description, "12%") || !strings.Contains(description, "4 health") {
+						want = 6
+						if !strings.Contains(description, "28%") {
 							t.Fatal(description)
 						}
 					}
@@ -58,6 +67,23 @@ func TestApprenticeLessons(t *testing.T) {
 			}
 		})
 	}
+}
+
+func apprenticeTarget(t *testing.T, f *fieldSession) *foeState {
+	t.Helper()
+	target := &f.Foes[0]
+	target.point = f.Members[0]
+	if f.hero(f.Lineup[0]).Trait != "chain" {
+		return target
+	}
+	for _, d := range []point{{6, 0}, {0, 6}, {-6, 0}, {0, -6}} {
+		if p := f.Members[0].add(d); f.mesh.clear(f.Members[0], p) {
+			target.point = p
+			return target
+		}
+	}
+	t.Fatal("could not place the Longshot target six metres away")
+	return nil
 }
 
 func TestApprentice(t *testing.T) {
@@ -85,17 +111,8 @@ func TestApprentice(t *testing.T) {
 			if action == "" {
 				t.Fatal("missing upgrade", hero.Trait, rank)
 			}
-			target := &f.Foes[0]
+			target := apprenticeTarget(t, f)
 			target.HP, target.MaxHP = 90, 200
-			target.point = f.Members[0]
-			if hero.Trait == "chain" {
-				for _, d := range []point{{6, 0}, {0, 6}, {-6, 0}, {0, -6}} {
-					if p := f.Members[0].add(d); f.mesh.clear(f.Members[0], p) {
-						target.point = p
-						break
-					}
-				}
-			}
 			if hero.Trait == "cleave" {
 				f.Shield = 1
 			}
@@ -106,7 +123,7 @@ func TestApprentice(t *testing.T) {
 			f.resolveCast(action, target)
 			switch hero.Trait {
 			case "cleave":
-				if 90-target.HP != 8+f.power()+power+rank.Amount {
+				if 90-target.HP != (140*(8+f.power()+power)+50)/100 {
 					t.Fatal(target.HP)
 				}
 			case "ward":
@@ -114,11 +131,15 @@ func TestApprentice(t *testing.T) {
 					t.Fatal(f.Shield)
 				}
 			case "leech":
-				if f.Progress.HP[0] != 1+rank.Amount {
+				if f.Progress.HP[0] != 1+(25*(90-target.HP)+50)/100 {
 					t.Fatal(f.Progress.HP)
 				}
 			case "chain", "flame":
-				if 90-target.HP != 14+2*f.level()+power+rank.Amount {
+				rate := 125
+				if hero.Trait == "flame" {
+					rate = 135
+				}
+				if 90-target.HP != (rate*(14+2*f.level()+power)+50)/100 {
 					t.Fatal(target.HP, target.point, f.Members[0])
 				}
 			case "frost":
@@ -126,7 +147,7 @@ func TestApprentice(t *testing.T) {
 					t.Fatal(target.Bind)
 				}
 			case "barrier":
-				if f.Mana[0] != 20+float64(rank.Amount) {
+				if f.Mana[0] != 25 || !strings.Contains(rank.Description, "5%") {
 					t.Fatal(f.Mana)
 				}
 			case "bloom":
@@ -134,8 +155,87 @@ func TestApprentice(t *testing.T) {
 					t.Fatal(f.Attack)
 				}
 			case "spring":
-				if f.Progress.HP[0] != 1+10+f.level()+rank.Amount+power/2+hero.Passive.Healing {
+				if f.Progress.HP[0] != 1+(150*(10+f.level()+power/2+hero.Passive.Healing)+50)/100 {
 					t.Fatal(f.Progress.HP)
+				}
+			}
+		})
+	}
+}
+
+func TestApprenticeScaling(t *testing.T) {
+	for _, tc := range []struct {
+		hero, class, action string
+		percent             int
+	}{
+		{"alden", "cleave", "slash", 40},
+		{"rook", "flame", "spark", 35},
+		{"kest", "chain", "spark", 25},
+		{"mira", "spring", "mend", 50},
+		{"sol", "leech", "slash", 25},
+	} {
+		t.Run(tc.class, func(t *testing.T) {
+			f := fresh(t)
+			f.creating = true
+			f.creationStep(fieldCommand{Action: "create:" + tc.hero + ":" + tc.class})
+			target := apprenticeTarget(t, f)
+			unarmed, _, _ := f.bonus(0)
+			for _, level := range []int{1, len(f.rules.Levels)} {
+				if level > 1 {
+					f.awardXP(f.rules.Levels[level-1])
+					f.Equipment = append(f.Equipment, fieldItem{OwnerID: tc.hero, Equipped: true, Power: 20})
+				}
+				if f.activeLevel() != level || f.signatures() {
+					t.Fatal("expected a solo hero at level", level)
+				}
+				power, _, _ := f.bonus(0)
+				if level > 1 && power <= unarmed {
+					t.Fatal("gear missing")
+				}
+				row := roadmapEntry(t, f.abilityRoadmap(tc.hero), "apprentice")
+				if row.Learned != (level > 1) || !strings.Contains(row.Detail, strconv.Itoa(tc.percent)+"%") {
+					t.Fatal(row)
+				}
+				f.Progress.HP[0], f.Shield = 1, 1
+				target.HP, target.MaxHP = 200, 500
+				f.resolveCast(tc.action, target)
+				base := 8 + f.power() + power
+				if tc.action == "spark" {
+					base = 14 + 2*level + power
+				}
+				got := 200 - target.HP
+				if tc.class == "spring" {
+					base = 10 + level + power/2 + f.hero(tc.hero).Passive.Healing
+					got = f.Progress.HP[0] - 1
+				}
+				want := base
+				if tc.class == "leech" {
+					if got != base {
+						t.Fatal("incorrect drain strike", got, base)
+					}
+					got, want = f.Progress.HP[0]-1, 0
+				}
+				if level > 1 {
+					want += (base*tc.percent + 50) / 100
+				}
+				if got != want {
+					t.Fatalf("level %d base %d got %d want %d", level, base, got, want)
+				}
+				if level > 1 && tc.action != "mend" && tc.class != "leech" {
+					f.Shield = 0
+					target.HP, target.MaxHP = 200, 400
+					target.point = f.Members[0].toward(target.point, 5.99)
+					f.resolveCast(tc.action, target)
+					if 200-target.HP != base {
+						t.Fatalf("ineligible strike dealt %d instead of %d", 200-target.HP, base)
+					}
+				}
+			}
+			if tc.class == "leech" {
+				f.Progress.HP[0], target.HP = 1, 8
+				f.resolveCast(tc.action, target)
+				if target.HP != 0 || f.Progress.HP[0] != 3 {
+					t.Fatalf("overkill restored %d health, want 2", f.Progress.HP[0]-1)
 				}
 			}
 		})

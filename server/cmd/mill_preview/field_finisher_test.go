@@ -110,7 +110,7 @@ func TestTalentFinisherRates(t *testing.T) {
 		}
 		f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: 30}
 		power, _, _ := f.bonus(striker)
-		base := f.sparkPower(striker, foe, f.heroLevel(f.Lineup[striker])) + power
+		base := f.sparkPower(striker, f.heroLevel(f.Lineup[striker])) + power
 		hp := foe.HP
 		for range 25 {
 			echo.apply(f, striker, foe, nil)

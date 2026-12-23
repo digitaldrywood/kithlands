@@ -108,7 +108,7 @@ func (k finisher) apply(f *fieldSession, actor int, target *foeState, profile *t
 		if target == nil || target.HP <= 0 {
 			return false
 		}
-		base := f.signatureBase(actor, target)
+		base := f.signatureBase(actor)
 		return f.specialtyStrike(actor, target, profile, finisherDamage, base, v, "") > 0
 	case "well", "breach":
 		changed := false

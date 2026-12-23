@@ -211,6 +211,7 @@ func _run() -> void:
 	_check_back(gallery)
 	var combat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_combat.json"))
 	for rank in combat.apprentice.values():
+		rank.description = rank.description.replace("#%", str(int(rank.get("percent", 0))) + "%")
 		var size := gallery._fit_size(gallery.regular, rank.description, 432, 16)
 		assert(gallery.regular.get_string_size(rank.description, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= 432, rank.description)
 	var holder := Control.new()
@@ -237,7 +238,7 @@ func _run() -> void:
 			"difficulty": "Easy", "playstyle": "Hold the front line",
 			"lesson": {"name": "Lesson", "description": "Preview an ability.", "cost": 8, "cooldown": 3.8,
 				"level": 4, "party": 3, "signature_description": "Protect the party.", "signature_cost": 12, "signature_cooldown": 7.,
-				"rank_name": "Pledge", "rank_level": 2, "rank_description": "Heal one ally. Reduce their next hit by up to 3 within 4 s."},
+				"rank_name": "Pledge", "rank_level": 2, "rank_description": combat.apprentice.oath.description},
 			"signature": "Signature", "starter_prop": "Equipment",
 			"description": "A sweeping strike keeps packs at bay."
 		})

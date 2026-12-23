@@ -477,7 +477,7 @@ func (f *fieldSession) safeStrikeTarget(i int, p tacticProfile, ability fieldSki
 	safe := func(e *foeState) bool {
 		preview := *e
 		f.applySparkControl(&preview, i, level)
-		if !f.threatSafe(i, p, &preview, f.sparkPower(i, e, level), "spark") {
+		if !f.threatSafe(i, p, &preview, f.sparkPower(i, level), "spark") {
 			return false
 		}
 		if chain {

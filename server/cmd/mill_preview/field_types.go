@@ -152,7 +152,7 @@ type fieldSkill struct {
 
 type apprenticeSkill struct {
 	Name, Description string
-	Amount            int
+	Percent           int
 	Seconds, Range    float64
 }
 

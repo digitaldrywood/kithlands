@@ -108,15 +108,15 @@
   "apprentice":{
     "anchor":{"name":"Heel lock","description":"Pin one foe in place for 1.2 s with a strike.","seconds":1.2},
     "song":{"name":"Upbeat","description":"Hit one foe and advance your next basic attack by 0.8 s.","seconds":0.8},
-    "oath":{"name":"Pledge","description":"Heal one ally. Reduce their next hit by up to 3 within 4 s.","amount":3,"seconds":4},
-    "cleave":{"name":"Riposte","description":"Strike one foe. Deal 6 more while Guard is active.","amount":6},
+    "oath":{"name":"Pledge","description":"Heal an ally. Reduce their next hit by #% for 4 s.","percent":35,"seconds":4},
+    "cleave":{"name":"Riposte","description":"Strike for #% more damage while Bulwark is active.","percent":40},
     "ward":{"name":"Stone knuckle","description":"Strike one foe. Block 75% of incoming damage for 0.8 s.","seconds":0.8},
-    "leech":{"name":"Dusk draw","description":"Cut one foe and regain up to 4 health from the damage.","amount":4},
+    "leech":{"name":"Dusk draw","description":"Regain #% of the damage dealt as health.","percent":25},
     "frost":{"name":"Rime cut","description":"Freeze one foe in place for 1.6 s. It can still attack.","seconds":1.6},
-    "chain":{"name":"Longshot","description":"Hit one foe. Deal 5 more at least 6 metres away.","amount":5,"range":6},
-    "flame":{"name":"Cinder","description":"Finish a wounded foe. Deal 7 more below half health.","amount":7},
-    "spring":{"name":"Deep mend","description":"Heal the most injured ally. Restore 6 more below half health.","amount":6},
-    "barrier":{"name":"Spark salve","description":"Heal one ally and restore 5 of their mana.","amount":5},
+    "chain":{"name":"Longshot","description":"Deal #% more damage from 6 metres or farther.","percent":25,"range":6},
+    "flame":{"name":"Cinder","description":"Deal #% more damage to foes below half health.","percent":35},
+    "spring":{"name":"Deep mend","description":"Heal one ally for #% more below half health.","percent":50},
+    "barrier":{"name":"Spark salve","description":"Heal an ally and restore #% of their maximum mana.","percent":5},
     "bloom":{"name":"Wild regrowth","description":"Heal one ally. Your next basic attack comes 0.7 s sooner.","seconds":0.7}
   },
   "basic_skills":{

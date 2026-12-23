@@ -818,7 +818,7 @@ func (f *fieldSession) strikeAmount(e *foeState, i, amount int, kind string, app
 }
 
 func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string, balance *talentFractions) int {
-	add := f.talent(i, kind)
+	add := f.talent(i, kind) + f.apprenticeDamage(i, e, kind)
 	if f.rules.Foes[e.Kind].Boss {
 		add += f.talent(i, "slayer")
 	}

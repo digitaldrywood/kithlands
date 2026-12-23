@@ -2,6 +2,8 @@ package main
 
 import (
 	"errors"
+	"strconv"
+	"strings"
 
 	"github.com/digitaldrywood/kithlands/internal/combat"
 )
@@ -14,6 +16,10 @@ type fieldGrowth struct {
 	Initiate     string `json:"initiate,omitempty"`
 	CurveVersion int
 	XPCredit     int
+}
+
+func (a apprenticeSkill) bonus(amount int) int {
+	return (amount*a.Percent + 50) / 100
 }
 
 func (f *fieldSession) checkLevels() error {
@@ -34,9 +40,14 @@ func (f *fieldSession) checkLevels() error {
 	}
 	for id := range careerCards(f.heroes) {
 		a := f.rules.Apprentice[id]
-		if a.Name == "" || a.Description == "" || a.Amount < 0 || a.Seconds < 0 || a.Range < 0 || a.Amount == 0 && a.Seconds == 0 {
+		if a.Name == "" || a.Description == "" || a.Percent < 0 || a.Percent > 100 || a.Seconds < 0 || a.Range < 0 || a.Percent == 0 && a.Seconds == 0 {
 			return errors.New("invalid apprentice skill for " + id)
 		}
+		if (a.Percent > 0) != strings.Contains(a.Description, "#%") || id == "oath" && (a.Percent == 0 || a.Seconds == 0) || id == "chain" && a.Range == 0 {
+			return errors.New("invalid apprentice bonus for " + id)
+		}
+		a.Description = strings.ReplaceAll(a.Description, "#%", strconv.Itoa(a.Percent)+"%")
+		f.rules.Apprentice[id] = a
 	}
 	levels := f.rules.Levels
 	if len(levels) < 10 || levels[0] != 0 {

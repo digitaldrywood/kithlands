@@ -25,7 +25,7 @@ func TestIcebreakerThreat(t *testing.T) {
 		}
 		p := f.profilePair(striker).Normal
 		p.Avoid, p.Threat = true, 99
-		_, plain := f.projectAttack(striker, e, f.sparkPower(striker, e, level), "spark")
+		_, plain := f.projectAttack(striker, e, f.sparkPower(striker, level), "spark")
 		e.Threat[tank] = 20
 		e.Threat[striker] = tankThreat + e.Threat[tank] - plain - 1
 		before := e.Threat
@@ -600,7 +600,7 @@ func TestInterruptRelicProjection(t *testing.T) {
 		level := f.heroLevel(f.Lineup[tc.actor])
 		base := 4 + level
 		if tc.actor == striker {
-			base = f.sparkPower(striker, e, level)
+			base = f.sparkPower(striker, level)
 		}
 		for hit := range 2 {
 			if (f.activeHuntRelic(e, tc.actor) != nil) != (hit == 0) {

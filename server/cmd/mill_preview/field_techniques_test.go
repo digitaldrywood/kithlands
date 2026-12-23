@@ -145,7 +145,7 @@ func TestWildfireThreat(t *testing.T) {
 				want := 0
 				if risk && j < 3 || !risk && (j == 3 || j == 4) {
 					power, _, _ := f.bonus(striker)
-					base := f.sparkPower(striker, &f.Foes[0], f.heroLevel("rook")) + power
+					base := f.sparkPower(striker, f.heroLevel("rook")) + power
 					want = int(math.Round(float64(base) * k.Power[r-1]))
 				}
 				if 900-e.HP != want {
@@ -271,7 +271,7 @@ func TestTechniqueSignatures(t *testing.T) {
 					want := map[string]int{"hunger": 1, "shatter": 1, "scatter": 2, "volley": 1, "prism": 3}[path.Effect]
 					power, _, _ := f.bonus(i)
 					level := f.heroLevel(h.ID)
-					base := f.sparkPower(i, &f.Foes[0], level) + power
+					base := f.sparkPower(i, level) + power
 					if i == tank {
 						base = f.eclipsePower() + power
 					} else if i == healer {
@@ -411,7 +411,7 @@ func TestTechniquePaidCastAndNoPhantomBounce(t *testing.T) {
 		if e.Kind == "link" {
 			links++
 			power, _, _ := f.bonus(striker)
-			base := f.sparkPower(striker, &f.Foes[0], f.heroLevel("kest")) + power
+			base := f.sparkPower(striker, f.heroLevel("kest")) + power
 			path, rank := f.activeTechnique(striker)
 			if e.Target != f.Target || e.Amount != int(math.Round(float64(base)*path.Power[rank-1])) {
 				t.Fatal("shot missed return target", e)

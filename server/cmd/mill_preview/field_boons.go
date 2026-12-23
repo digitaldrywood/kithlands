@@ -24,10 +24,17 @@ func (f *fieldSession) boonCards() []boonCard {
 		skill := f.rules.Ancestry[p.Hero]
 		cards = append(cards, boonCard{skill.ID, skill.Name, skill.Icon, f.hero(p.Hero).Name, fmt.Sprintf("Restores %d HP each second to living allies.", skill.Pulse), p.Ticks})
 	}
-	if name, prevent := f.protection(f.roleIndex(healer)); prevent > 0 {
+	if i := f.roleIndex(healer); f.classEffect(i).Prevent > 0 {
 		for _, id := range f.Lineup {
 			if left := f.Cooldowns["intercede:"+id]; left > 0 {
-				cards = append(cards, boonCard{"intercede", name, "ward", f.hero(id).Name, fmt.Sprintf("Reduces the next hit by up to %d damage.", prevent), int(math.Ceil(left))})
+				name := f.hero(f.Lineup[i]).Signature
+				description := fmt.Sprintf("Reduces the next hit by up to %d damage.", f.classEffect(i).Prevent)
+				if !f.signatures() {
+					a := f.rules.Apprentice["oath"]
+					name = a.Name
+					description = fmt.Sprintf("Reduces the next hit by %d%%.", a.Percent)
+				}
+				cards = append(cards, boonCard{"intercede", name, "ward", f.hero(id).Name, description, int(math.Ceil(left))})
 			}
 		}
 	}

@@ -115,19 +115,11 @@ func (f *fieldSession) absorbIntercede(j, amount int) int {
 }
 
 func (f *fieldSession) intercedeDamage(amount int) int {
-	_, prevent := f.protection(f.roleIndex(healer))
+	prevent := f.classEffect(f.roleIndex(healer)).Prevent
+	if prevent > 0 && !f.signatures() {
+		prevent = f.rules.Apprentice["oath"].bonus(amount)
+	}
 	return max(1, amount-prevent)
-}
-
-func (f *fieldSession) protection(i int) (string, int) {
-	if i < 0 || f.classEffect(i).Prevent == 0 {
-		return "", 0
-	}
-	if !f.signatures() {
-		a := f.rules.Apprentice["oath"]
-		return a.Name, a.Amount
-	}
-	return f.hero(f.Lineup[i]).Signature, f.classEffect(i).Prevent
 }
 
 func (f *fieldSession) lockdown(target *foeState) {

@@ -221,12 +221,12 @@ func (f *fieldSession) startTechnique(id string, target *foeState, automatic boo
 	}
 	cast := techniqueCast{technique: k, actor: i, firstEvent: len(f.events), value: k.Power[r-1], shield: f.Shield, target: target}
 	if k.percentage() && k.Effect != "bloodgift" {
-		cast.base = f.signatureBase(i, target)
+		cast.base = f.signatureBase(i)
 	}
 	return cast
 }
 
-func (f *fieldSession) signatureBase(actor int, target *foeState) int {
+func (f *fieldSession) signatureBase(actor int) int {
 	level := f.heroLevel(f.Lineup[actor])
 	if actor == healer {
 		return f.baseHealing(actor, f.mendAmounts(actor, level, true, false)[actor])
@@ -235,7 +235,7 @@ func (f *fieldSession) signatureBase(actor int, target *foeState) int {
 	if actor == tank {
 		return f.eclipsePower() + power
 	}
-	return f.sparkPower(actor, target, level) + power
+	return f.sparkPower(actor, level) + power
 }
 
 func (f *fieldSession) finishTechnique(k techniqueCast) {

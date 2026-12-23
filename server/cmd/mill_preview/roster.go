@@ -779,9 +779,7 @@ func (f *fieldSession) trainedRank(i int) apprenticeSkill {
 		rank.Seconds += n.Value
 		rank.Description = strings.Replace(rank.Description, fmt.Sprintf("%g s", base), fmt.Sprintf("%g s", rank.Seconds), 1)
 	case "siphon":
-		base := rank.Amount
-		rank.Amount += f.talentDelta(i, drainHealing, base, n.Value, false)
-		rank.Description = strings.Replace(rank.Description, fmt.Sprintf("%d health", base), fmt.Sprintf("%d health", rank.Amount), 1) + " " + n.Detail + "."
+		rank.Description = strings.Replace(rank.Description, fmt.Sprintf("%d%%", rank.Percent), fmt.Sprintf("%.4g%%", float64(rank.Percent)*(1+n.Value)), 1)
 	}
 	return rank
 }
@@ -800,7 +798,7 @@ func (f *fieldSession) mendAmounts(i, level int, group, automatic bool) (amounts
 func (f *fieldSession) singleMend(i, level, target int) int {
 	amount := 10 + level
 	if level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).Trait == "spring" && f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
-		amount += f.rules.Apprentice["spring"].Amount
+		amount += f.rules.Apprentice["spring"].bonus(f.baseHealing(i, amount))
 	}
 	return amount
 }
@@ -888,7 +886,7 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 				f.clearIntercede()
 				f.Cooldowns["intercede:"+f.Lineup[target]] = a.Seconds
 			case "barrier":
-				f.Mana[target] = min(100, f.Mana[target]+float64(a.Amount))
+				f.Mana[target] = min(100, f.Mana[target]+float64(a.bonus(100)))
 			case "bloom":
 				f.Attack[i] = max(0, f.Attack[i]-a.Seconds)
 			}
@@ -897,18 +895,36 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 	}
 }
 
-func (f *fieldSession) sparkPower(i int, target *foeState, level int) int {
-	trait := f.hero(f.Lineup[i]).Trait
-	if !f.signatures() {
-		amount := 14 + 2*level
-		if level >= f.rules.ApprenticeLevel {
-			a := f.rules.Apprentice[trait]
-			if trait == "flame" && target.HP*2 < target.MaxHP || f.hero(f.Lineup[i]).ClassID == "chain" && target.dist(f.Members[i]) >= a.Range {
-				amount += a.Amount
-			}
-		}
-		return amount
+func (f *fieldSession) apprenticeDamage(i int, target *foeState, kind string) float64 {
+	if kind != "slash" && kind != "spark" || f.signatures() || f.heroLevel(f.Lineup[i]) < f.rules.ApprenticeLevel {
+		return 0
 	}
+	class := f.hero(f.Lineup[i]).ClassID
+	rank := f.rules.Apprentice[class]
+	switch class {
+	case "cleave":
+		if kind != "slash" || !f.guarded(i) {
+			return 0
+		}
+	case "flame":
+		if kind != "spark" || target.HP*2 >= target.MaxHP {
+			return 0
+		}
+	case "chain":
+		if kind != "spark" || target.dist(f.Members[i]) < rank.Range {
+			return 0
+		}
+	default:
+		return 0
+	}
+	return float64(rank.Percent) / 100
+}
+
+func (f *fieldSession) sparkPower(i, level int) int {
+	if !f.signatures() {
+		return 14 + 2*level
+	}
+	trait := f.hero(f.Lineup[i]).Trait
 	switch trait {
 	case "chain":
 		return 19 + 3*level
@@ -971,7 +987,7 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 		}
 	}
 	before := target.HP
-	f.resolveHit(target, i, f.sparkPower(i, target, level), "spark", "", interrupt)
+	f.resolveHit(target, i, f.sparkPower(i, level), "spark", "", interrupt)
 	if f.hero(f.Lineup[i]).ClassID == "song" {
 		if signature {
 			if target.HP < before {
@@ -1009,20 +1025,18 @@ func (f *fieldSession) castSlash(target *foeState) {
 		trait := f.hero(f.Lineup[tank]).ClassID
 		a := f.trainedRank(tank)
 		trained := f.activeLevel() >= f.rules.ApprenticeLevel
-		if trained && trait == "cleave" && f.guarded(tank) {
-			amount += a.Amount
-		}
 		before := target.HP
 		f.hit(target, tank, amount, "slash")
 		if trained && before > target.HP {
 			switch trait {
 			case "leech":
-				base := f.rules.Apprentice[trait].Amount
-				drain := base
+				rate := float64(a.Percent) / 100
 				if lesson := f.lesson(f.Lineup[tank]); lesson.Kind == "siphon" {
-					drain += f.talentDelta(tank, drainHealing, base, lesson.Value, true)
+					rate *= 1 + lesson.Value
 				}
-				f.restoreHealth(tank, tank, min(before-target.HP, drain), true)
+				if drain := f.talentDelta(tank, drainHealing, before-target.HP, rate, true); drain > 0 {
+					f.restoreHealth(tank, tank, drain, true)
+				}
 			case "anchor":
 				target.Bind = max(target.Bind, a.Seconds)
 			case "ward":
