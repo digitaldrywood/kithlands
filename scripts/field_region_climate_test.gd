@@ -104,7 +104,78 @@ func _check_vale_ground(region: Region) -> void:
 	_check(region._vale_ground == soil and soil.get_parent() == region, "Vale ground recreated")
 
 
+func _wind_probe() -> void:
+	var view := SubViewport.new()
+	view.size = Vector2i(256, 256)
+	view.own_world_3d = true
+	view.transparent_bg = true
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(view)
+	var camera := Camera3D.new()
+	camera.position.z = 4.
+	view.add_child(camera)
+	var marker := MeshInstance3D.new()
+	marker.mesh = QuadMesh.new()
+	view.add_child(marker)
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+#include "res://field_wind.gdshaderinc"
+uniform float height;
+uniform float strength;
+uniform bool vertical;
+void vertex(){
+	mat3 model=mat3(MODEL_MATRIX);
+	vec3 motion=plant_motion(model,vec3(0.),height,.71,strength,1.,height>2.);
+	vec3 tip=model*motion/length(model[1]);
+	POSITION=vec4((UV-.5)*.06+vec2(tip.x,vertical?tip.y:tip.z)*6.,0.,1.);
+}
+void fragment(){
+	ALBEDO=vec3(1.);
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	marker.material_override = material
+	for strength in [1., 2.1]:
+		material.set_shader_parameter("strength", strength)
+		for height in [0., .6, 4.]:
+			material.set_shader_parameter("height", height)
+			var reference := Vector2.ZERO
+			for angle in [0., 2.4, -1.3, PI]:
+				var basis := Basis(Vector3.UP, angle)
+				if angle != 0.:
+					basis = basis.scaled(Vector3.ONE * .72)
+					basis.z *= 1.35
+					for axis in [0, 2]:
+						basis[axis].y = basis[axis].x * .18 - basis[axis].z * .12
+				marker.basis = basis
+				for vertical in [false, true]:
+					material.set_shader_parameter("vertical", vertical)
+					await RenderingServer.frame_post_draw
+					var bounds := view.get_texture().get_image().get_used_rect()
+					var tip := Vector2(bounds.get_center()) - Vector2(view.size) * .5
+					var label := "height %s angle %s wind %s tip %s" % [height, angle, strength, tip]
+					_check(bounds.size.x in [7, 8, 9], "Missing wind marker " + label)
+					if vertical or height == 0.:
+						_check(absf(tip.y) <= 1., "Vertical root or tip motion " + label)
+					if height == 0.:
+						_check(absf(tip.x) <= 1., "Moving root " + label)
+					elif not vertical:
+						if angle == 0.:
+							reference = tip
+							_check(tip.x > 16. * strength, "Missing gust " + label)
+						_check(reference.distance_to(tip) <= 1.5, "Wind rotated with mesh " + label)
+	view.free()
+	print("Wind probe failures ", failures)
+
+
 func _run() -> void:
+	if "--wind" in OS.get_cmdline_user_args():
+		await _wind_probe()
+		quit(int(failures > 0))
+		return
 	_check_depth_limits()
 	var weather := preload("res://atmosphere.gd").new()
 	var climate := Climate.new()

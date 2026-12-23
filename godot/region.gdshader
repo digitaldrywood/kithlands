@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
+#include "res://field_wind.gdshaderinc"
 #include "res://stream_bed.gdshaderinc"
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -243,11 +244,8 @@ void vertex(){
 		vec3 flow=vec3(.21*sin(phase),-.018,.086*cos(phase*.79))*bend;
 		VERTEX+=transpose(mat3(MODEL_MATRIX))*flow;
 	} else if(foliage || finish == PETAL || leafy_bough(COLOR.a)){
-		float gust=sin(TIME*1.5+position.z*1.7+position.x);
-		float flex=(canopy || thicket) ? 0. : smoothstep(0.04,0.54,VERTEX.y)*(1.0-smoothstep(0.9,1.6,VERTEX.y));
 		float sway=leafy_bough(COLOR.a) && UV.x>=1. ? UV.y*UV.y : 1.;
-		VERTEX.x += sway*smoothstep(1.0,4.0,VERTEX.y)*0.048*wind_strength*gust;
-		VERTEX.xz += wind_strength*flex*vec2(.042,.019)*(gust+.35*sin(TIME*3.8+position.x*3.));
+		VERTEX+=plant_motion(mat3(MODEL_MATRIX),position,VERTEX.y,TIME,wind_strength,sway,canopy || thicket);
 	}
 	if(pool){
 		VERTEX.y+=.021*sin(TIME*1.9+position.x*1.75+position.z)*smoothstep(.0,.31,-.244-UV.y);
@@ -629,8 +627,8 @@ void fragment(){
 		ROUGHNESS=.63-.31*tips;
 		SPECULAR=.33;
 	} else if(foliage || leafy_bough(COLOR.a)){
-		ALBEDO *= mix(vec3(.53,.58,.53),vec3(.90,.98,.86),smoothstep(0.,(canopy || thicket)?4.2:.38,position.y));
-		if(leafy_bough(COLOR.a) || (canopy && (cinder || position.y>.59))){
+		ALBEDO *= mix(vec3(.53,.58,.53),vec3(.90,.98,.86),smoothstep(0.,(canopy || thicket)?4.2:.38,cutting.w));
+		if(leafy_bough(COLOR.a) || (canopy && (cinder || cutting.w>.59))){
 			// The crown atlas is projected using the rest position, so its
 			// veins and notches travel with the vertex wind motion.
 			vec4 leaf=texture(canopy_or_bed,position.xz*.46+position.y*vec2(.31,.19));
@@ -667,7 +665,7 @@ void fragment(){
 				NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(leaf.r-.5,0.,leaf.g-.5,0.)).xyz*.32);
 				ROUGHNESS=clamp(.79-.23*leaf.b-.32*sheen,.29,.96);
 				EMISSION+=ALBEDO*(.09+.14*bevel+.16*gold);
-			}else if(leafy_bough(COLOR.a) || (!wood && position.y>1.23)){
+			}else if(leafy_bough(COLOR.a) || (!wood && cutting.w>1.23)){
 				if(leaf.a<.21)discard;
 				ALBEDO*=.73+.66*leaf.b;
 				NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(leaf.r-.5,0.,leaf.g-.5,0.)).xyz*.54);
@@ -689,7 +687,7 @@ void fragment(){
 		}
 		else if(!canopy){
 			// Lift backlit young growth and leave the soil contact dark.
-			float tips=smoothstep(.025,.4,position.y);
+			float tips=smoothstep(.025,.4,cutting.w);
 			ALBEDO*=mix(vec3(.75,.77,.71),vec3(1.04,1.,.84),tips);
 			ROUGHNESS=.81-.14*tips-.36*sheen;
 			SPECULAR=.22;
