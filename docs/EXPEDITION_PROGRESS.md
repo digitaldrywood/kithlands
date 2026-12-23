@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · Turning across a slope
+
+The browser preview on 23403 serves e1a9fb82. Its pack matched the release and the save matched the backup. The packaged Mac app still uses 32092340.
+
+The bank test had set elapsed time to a constant. I restored the clock and checked that each mount turned in flight, reached the incline and either braked or continued. I ran godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" with -- --bank-turn and -- --bridge-only. All nine mounts passed. [Bank measurements](proofs/expedition-bank-NX0Kz7vv/bank.csv) identify the runtime revision. Both runs used the corrected test clock. The 30, 60 and 120 Hz tests retain the original 0.1 rad/s ground limit. The additional alternating 10 and 23.33 ms test lands closer to the change of grade, so the body must tilt during the runout. Peak ground tilt speed there fell from 1.206 to 0.332 rad/s with a 0.35 limit. The mount now samples the incline along its actual gradient over 2.7 m. Separate feet still follow the local slope.
+
+FIELD_BANK_JUMP=1 drove the embedded Metal profile and headless Chrome benchmark. Compare [before](proofs/expedition-bank-NX0Kz7vv/before.webp) and [after](proofs/expedition-bank-NX0Kz7vv/after.webp) at frames 36, 54, 63 and 72. Each group shows the uphill pair then downhill pair, Metal above Chrome, first from the side, then behind and through the game camera. All 78 poses per revision matched across platforms within 1 mm for the rider and saddle. The revised bay measured up to 0.129 mm seat separation and 18.53 mm/s planted slip. The scripted route passes through the low fence at Kest. It drives the actor directly and bypasses Go navigation. Check that boundary with server movement before accepting clearance.
+
+The first steering check failed on final displacement after returning close to the start. The [player-controlled ride](proofs/expedition-bank-NX0Kz7vv/reversal.jpg) passed node client/e2e/expedition-mount.mjs 23574 --steer-jump with the new forward, reverse and direction checks. The two measured legs were 8.96 and 8.77 m in Alden.
+
 ## December 22 · Keeping a heal on time
 
 The preview on 23403 serves the Go changes through 1029e508 with the unchanged 2319f69f web pack. The downloaded pack and the player save matched their pre-switch copies. The standalone Mac app has not been repackaged for these changes.
