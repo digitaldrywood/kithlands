@@ -413,7 +413,9 @@ func _rotate(event: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if actor:
 		var heading := turn
-		if closeup and not stylist.visible and slot in ["ring_1", "ring_2"]:
+		if not stylist.visible and slot == "off_hand" and actor.attire.relics.harness.back_accessory():
+			heading += PI - .23 - (.55 if who == "fenn" else .19)
+		elif closeup and not stylist.visible and slot in ["ring_1", "ring_2"]:
 			# Show the bezel on the outside of the hand. Keep drag offsets.
 			heading -= .55 if who == "fenn" else .19
 			heading += 1.50 if slot == "ring_1" else -1.58

@@ -55,6 +55,7 @@ const schoolViews = ["fenn-casting", "fenn-unshadowed"];
 const shoal = process.env.FIELD_SHOAL === "1";
 const roost = process.env.FIELD_ROOST === "1";
 const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
+const quivers = process.env.FIELD_QUIVERS === "1";
 const trailFeet = process.env.FIELD_TRAIL_FEET === "1";
 const forage = process.env.FIELD_FORAGE === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
@@ -82,25 +83,27 @@ const enemyRoster =
     ? await (await import("./expedition-enemy-forms.mjs")).enemyForms()
     : [];
 const formViews = ["front", "side", "rear", "strike"];
-const stagedFrames = trailFeet
-  ? 60
-  : neckRoster.length
-    ? neckRoster.length * 4
-    : archiveFrames.length
-      ? archiveFrames.length * 4
-      : enemyRoster.length
-        ? Math.ceil(enemyRoster.length / 6) * formViews.length
-        : stoneFlight
-          ? 17
-          : wolfFit || goblinFit || newtFit || lockjawFit
-            ? 16
-            : escapePath
-              ? 39
-              : crossSlope || forage
-                ? 9
-                : roost
-                  ? 22
-                  : 0;
+const stagedFrames = quivers
+  ? 7
+  : trailFeet
+    ? 60
+    : neckRoster.length
+      ? neckRoster.length * 4
+      : archiveFrames.length
+        ? archiveFrames.length * 4
+        : enemyRoster.length
+          ? Math.ceil(enemyRoster.length / 6) * formViews.length
+          : stoneFlight
+            ? 17
+            : wolfFit || goblinFit || newtFit || lockjawFit
+              ? 16
+              : escapePath
+                ? 39
+                : crossSlope || forage
+                  ? 9
+                  : roost
+                    ? 22
+                    : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
 const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
@@ -1035,7 +1038,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin|reef_mantis|kiln_newt|lockjaw|archivist|tollkeeper|boss)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-quiver|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -1146,6 +1149,7 @@ async function capture(dir) {
         (lockjawFit ? "&lockjaw_fit=1" : "") +
         (wolfFit ? "&wolf_fit=1" : "") +
         (escapePath ? "&escape_path=1" : "") +
+        (quivers ? "&quivers=1" : "") +
         (trailFeet ? "&trail_feet=1" : "") +
         (forage ? "&forage=1" : "") +
         (crossSlope ? "&cross_slope=1" : "") +
@@ -1356,6 +1360,20 @@ async function capture(dir) {
           errors.push("Crab returned through the visitor at " + tick);
       if (!(views.get("fenn-crab300")?.u > -0.8))
         errors.push("Crab failed to resume after the visitor left");
+    } else if (quivers) {
+      for (const zone of [
+        "alden",
+        "mira",
+        "brin",
+        "kest",
+        "fenn",
+        "vara",
+        "oren",
+      ]) {
+        const pose = views.get(zone + "-quiver");
+        if (!pose?.tracked || !pose.back)
+          errors.push("Hidden accessory on " + zone);
+      }
     } else if (trailFeet) {
       for (const [zone, species] of Object.entries({
         alden: "Hare",

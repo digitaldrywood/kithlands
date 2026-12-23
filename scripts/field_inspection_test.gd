@@ -33,6 +33,8 @@ func _run() -> void:
 		"customization": JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_appearance.json"))),
 		"headwear": JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_headwear.json")))
 	})
+	var paths := preload("field_career_data.gd").classes(roster)
+	var quivers := "--quiver" in OS.get_cmdline_user_args()
 	for row in roster:
 		row.hero_id = row.id
 		row.starter_armor = row.get("starter_armor", row.armor_type)
@@ -42,6 +44,23 @@ func _run() -> void:
 		panel.actor.set_process(false)
 		panel.actor.attire.refresh([], row.role, row.title, row)
 		panel.closeup = true
+		if quivers:
+			for path in row.paths:
+				var card: Dictionary = paths[path].duplicate()
+				if card.starter_prop != "Longbow":
+					continue
+				card.hero_id = row.id
+				card.starter_armor = card.get("starter_armor", card.armor_type)
+				var item := {"slot": "off_hand", "form": "Longbow", "rarity": "rare", "role": card.role, "equipped": true}
+				panel.actor.attire.refresh([item], card.role, card.title, card)
+				await _pose(panel, "off_hand", "-" + path)
+				var pin: MeshInstance3D = panel.actor.attire.relics.harness._left
+				check(panel._tracking == pin and pin.is_visible_in_tree(), row.id + " accessory hidden")
+				check(cos(panel.actor.rotation.y) < -.5, row.id + " accessory behind wearer")
+				panel._point_at("hands")
+				panel._process(1.)
+				check(cos(panel.actor.rotation.y) > .5, row.id + " failed to turn back")
+			continue
 		panel._point_at("ring_1")
 		check(panel._tracking.name == &"WristL", row.id + " empty ring lost its hand")
 		var kit := []
@@ -158,7 +177,7 @@ func _mirror(panel: Control, row: Dictionary) -> void:
 	check(panel._tracking == null, row.id + " retained portrait")
 
 
-func _pose(panel: Control, slot: String) -> void:
+func _pose(panel: Control, slot: String, suffix := "") -> void:
 	panel._point_at(slot)
 	var wearer: Node3D = panel.actor
 	var hide := slot in ["ring_1", "ring_2", "hands", "wrists"]
@@ -187,7 +206,7 @@ func _pose(panel: Control, slot: String) -> void:
 		for i in 3:
 			await process_frame
 		await RenderingServer.frame_post_draw
-		var path := out.path_join(panel.who + "-" + slot + ".png")
+		var path := out.path_join(panel.who + "-" + slot + suffix + ".png")
 		check(panel.figures.get_texture().get_image().save_png(path) == OK, path)
 
 

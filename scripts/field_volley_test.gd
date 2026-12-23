@@ -276,9 +276,17 @@ func _swing(id: String, card: Dictionary) -> void:
 		var alternate := accessory.mesh
 		actor.attire.refresh([], card.role, "Frostblade", {"starter_armor": "Leather", "starter_prop": "Icebrand"})
 		_check(accessory.get_parent() == support and not accessory.visible, label + " reset off-hand")
+		actor.attire.refresh([], "Tank", "Mill Warden", {"starter_armor": "Mail", "starter_prop": "Stonecut"})
+		relics.harness.animate(true)
+		_check(not accessory.visible and accessory.get_parent() == support, label + " failed to stow shield")
+		relics.harness.animate(false)
+		_check(accessory.visible, label + " failed to restore shield")
 		actor.attire.refresh([item], card.role, card.title, kit)
 		_check(accessory.mesh != null and accessory.mesh != alternate, label + " horn and lure share a mesh")
 		_check(accessory.get_parent() == volley.quiver, label + " blocked drawing hand")
+		relics.harness.animate(true)
+		_check(accessory.is_visible_in_tree(), label + " lost quiver accessory while working")
+		relics.harness.animate(false)
 	var releases: Array[Vector3] = []
 	actor.spell_release.connect(func(at: Vector3, _tint: Color): releases.append(at))
 	var tests := [60, 24, 120] if hunter else [60]

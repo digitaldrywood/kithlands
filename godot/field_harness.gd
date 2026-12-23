@@ -342,8 +342,12 @@ func fit(
 		_rig.skeleton_updated.disconnect(_bend_cuffs)
 
 
+func back_accessory() -> bool:
+	return _left != null and _left.mesh != null and _left.get_parent() != _draw_hand
+
+
 func animate(working: bool) -> void:
-	_left.visible = _left.mesh != null and not working
+	_left.visible = _left.mesh != null and (not working or back_accessory())
 	if not _healer or not _rig or not _left.visible or not _rig.support.mending():
 		if _offering:
 			_left.transform = _carried

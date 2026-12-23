@@ -424,6 +424,7 @@ func _tour() -> void:
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var roost := false
+	var quivers := false
 	var trail_feet := false
 	var forage := false
 	var escape_path := false
@@ -535,6 +536,7 @@ func _tour() -> void:
 		shoal = "shoal=1" in flags
 		lens_pass = "lens_pass=1" in flags
 		roost = "roost=1" in flags
+		quivers = "quivers=1" in flags
 		trail_feet = "trail_feet=1" in flags
 		forage = "forage=1" in flags
 		escape_path = "escape_path=1" in flags
@@ -681,6 +683,8 @@ func _tour() -> void:
 		route = ["rook" if goblin_fit or newt_fit or stone_flight else "fenn"]
 	elif escape_path:
 		route = ["fenn", "alden"]
+	elif quivers:
+		route = ["alden"]
 	elif trail_feet:
 		route = ["alden", "rook", "fenn", "kest"]
 	elif forage:
@@ -733,6 +737,8 @@ func _tour() -> void:
 		elif escape_path:
 			await _escape_study(place)
 			game.set_process(true)
+		elif quivers:
+			await _quiver_study(snapshot)
 		elif trail_feet:
 			await _trail_study(place)
 			game.set_process(true)
@@ -1738,6 +1744,51 @@ func _escape_study(place: String) -> void:
 			_capture_motion(key, {"tick": tick, "u": animal.u, "gait": animal.gait})
 			await _wait_for_capture(key)
 		break
+
+
+func _quiver_study(snapshot: Dictionary) -> void:
+	game.set_process(false)
+	game.hud.hide()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := preload("res://equipment.gd").new()
+	layer.add_child(panel)
+	panel.set_process(false)
+	panel.position = Vector2(28., 54.)
+	panel.right.hide()
+	for row in snapshot.roster:
+		for card in row.classes:
+			if card.get("starter_prop") != "Longbow":
+				continue
+			var packs = game.landscapes.heroes
+			if not packs.ensure(row.id, Callable()):
+				while packs.requests.has(row.id):
+					await get_tree().process_frame
+				if packs.missing.has(row.id):
+					_failed = true
+					push_error("Missing inspection model " + row.id)
+					return
+			panel.who = row.id
+			panel.current = row
+			panel._spawn()
+			panel.actor.set_process(false)
+			var item := {"slot": "off_hand", "form": card.starter_prop, "rarity": "rare", "role": card.role, "equipped": true}
+			panel.actor.attire.refresh([item], card.role, card.title, card)
+			panel.closeup = true
+			panel._point_at("off_hand")
+			for tick in 60:
+				panel.actor._process(1. / 60.)
+				for link in panel.actor.bones._links:
+					link.on_skeleton_update()
+				panel.actor.bones._apply()
+				panel._process(1. / 60.)
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var key := "%s-quiver" % row.id
+			var pin: MeshInstance3D = panel.actor.attire.relics.harness._left
+			_capture_motion(key, {"back": cos(panel.actor.rotation.y) < -.5, "tracked": panel._tracking == pin and pin.is_visible_in_tree()})
+			await _wait_for_capture(key)
+	layer.queue_free()
 
 
 func _trail_study(place: String) -> void:
