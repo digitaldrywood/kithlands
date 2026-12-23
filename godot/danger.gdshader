@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 #include "res://rock_seam.gdshaderinc"
 
 uniform bool follow_up = false;
+uniform float spill_origin = 0.;
 uniform bool rebound = false;
 uniform int pattern = 0;
 uniform bool arrival = false;
@@ -20,8 +21,10 @@ void fragment() {
 	float aa = clamp(fwidth(d), .004, .035);
 	float edge = smoothstep(.87 - aa, .89 + aa, d);
 	float rim = 1. - smoothstep(.021 - aa * .5, .032 + aa * .5, abs(d - .937));
-	float wave = 1.0 - smoothstep(.012, .024 + aa, abs(d - charge * .94));
-	float rising = 1.0 - smoothstep(charge * .94 - aa, charge * .94 + aa, d);
+	bool spill = spill_origin > 0.;
+	float front = mix(spill_origin, .94, charge);
+	float wave = 1.0 - smoothstep(.012, .024 + aa, abs(d - front));
+	float rising = 1.0 - smoothstep(front - aa, front + aa, d);
 	vec3 fill = mix(vec3(.72, .009, .031), vec3(.99, .058, .014), rising);
 	// A dark keyline keeps the outer edge distinct on snow and hot lava.
 	vec3 ink = mix(fill, vec3(.085, .008, .023), edge);
@@ -59,7 +62,7 @@ void fragment() {
 		ink = mix(ink, mix(vec3(.043, .008, .046), plume, feather), border);
 		opacity = max(opacity, border);
 	}
-	if ((pattern == 1 || pattern == 2) && !follow_up && !rebound) {
+	if ((pattern == 1 || pattern == 2) && !follow_up && !rebound && !spill) {
 		vec2 p = abs(UV * 2. - 1.);
 		float x = max(max(p.x, p.y), (p.x + p.y) * .707107);
 		float y = min(min(p.x, p.y), abs(p.x - p.y) * .707107);
@@ -95,7 +98,7 @@ void fragment() {
 		ink = mix(ink, mix(vec3(1., .49, .12), vec3(1., .94, .67), charge), glyph);
 		opacity = max(opacity, border * .98);
 	}
-	if (follow_up) {
+	if (follow_up || spill) {
 		// Fold the disk into eight wedges. Each pair points out of the
 		// second hit. Keep the actual damage boundary and timing wave.
 		vec2 p = abs(UV * 2. - 1.);
@@ -105,13 +108,21 @@ void fragment() {
 		float stroke = max(abs(abs(tip) - .055) - .024, y - .135);
 		float border = 1. - smoothstep(.018 - aa, .018 + aa, stroke);
 		float glyph = 1. - smoothstep(-aa, aa, stroke);
-		light = vec3(1., .91, .62);
+		if (spill) {
+			float crest = abs(d - front);
+			float foam = 1. - smoothstep(.045, .068 + aa, crest);
+			ink = mix(ink, vec3(.19, .26, .018), rising * (1. - edge));
+			ink = mix(ink, vec3(.028, .031, .008), foam * (1. - edge));
+			opacity = max(opacity, foam);
+		} else {
+			light = vec3(1., .91, .62);
+		}
 		float rail = 1. - smoothstep(.008, .017 + aa, abs(d - .905));
 		float inset = 1. - smoothstep(.005, .019 + aa, abs(y - .209));
 		float notch = inset * smoothstep(.70, .87, d) * (1. - rim);
 		float cut = max(rail, notch);
 		ink = mix(ink, vec3(.102, .013, .018), .55 * (1. - rim));
-		ink = mix(ink, vec3(1., .41, .095), cut);
+		ink = mix(ink, spill ? vec3(.57, .82, .055) : vec3(1., .41, .095), cut);
 		opacity = max(opacity, max(.43 + .13 * rising, cut));
 		wave *= 1. - cut;
 		ink = mix(ink, vec3(.086, .002, .018), border);

@@ -983,6 +983,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					e.CastWarning = trap.Opener.Warning
 				case trap.FollowUp.Name:
 					e.CastWarning = trap.FollowUp.Warning
+					if e.WindupCue == "acid" && e.Radius > trap.Opener.Radius {
+						e.SpillOrigin = trap.Opener.Radius
+					}
 				}
 			}
 			for _, phase := range spec.Phases {

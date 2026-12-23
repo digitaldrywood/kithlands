@@ -77,7 +77,30 @@ func _check_den() -> void:
 	residents.free()
 
 
+func _check_acid_spill() -> void:
+	var actor := preload("res://field_actor.gd").new()
+	root.add_child(actor)
+	actor.spawn({"id": "ruin", "kind": "slime", "x": -49., "z": 39.}, true)
+	var cast := {"aoe_x": -47., "aoe_z": 39., "radius": 3.15, "duration": 1.8, "remaining": .9,
+		"windup_cue": "acid", "spill_origin_radius": 1.9}
+	actor.telegraph(cast)
+	var paint: ShaderMaterial = actor.warning.material_override
+	check(paint.shader.get_shader_uniform_list().any(func(info): return info.name == "spill_origin"), "Missing spill shader")
+	check(is_equal_approx(paint.get_shader_parameter("spill_origin"), 1.9 / 3.15), "Spill lost opener radius")
+	check(is_equal_approx(paint.get_shader_parameter("charge"), .5), "Spill restarted on join")
+	check(not paint.get_shader_parameter("follow_up"), "Spill became an echo")
+	actor.update_ground_warning(.45)
+	check(is_equal_approx(paint.get_shader_parameter("charge"), .75), "Spill clock drifted")
+	check(actor.warning.scale.is_equal_approx(Vector3(3.15, 1., 3.15)), "Spill changed danger radius")
+	cast.erase("spill_origin_radius")
+	cast.radius = 1.9
+	actor.telegraph(cast)
+	check(paint.get_shader_parameter("spill_origin") == 0., "Spill leaked into next bloom")
+	actor.free()
+
+
 func _run() -> void:
+	_check_acid_spill()
 	_check_den()
 	var ground := Ground.new()
 	var fire := Wave.new()

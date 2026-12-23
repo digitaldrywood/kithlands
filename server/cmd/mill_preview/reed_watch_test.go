@@ -176,7 +176,7 @@ func checkAcidSpread(t *testing.T, id, opener, spill string) {
 			f, i := patrolWindup(t, id)
 			e, trap := &f.Foes[i], f.world.Patrols[i].Trap
 			view := f.frame(false).Enemies[i]
-			if trap == nil || trap.Opener.Name != opener || e.Cast != trap.Opener.Name || view.CastWarning != trap.Opener.Warning || view.WindupCue != "acid" || view.ExposedSlots != 1 {
+			if trap == nil || trap.Opener.Name != opener || e.Cast != trap.Opener.Name || view.CastWarning != trap.Opener.Warning || view.WindupCue != "acid" || view.SpillOrigin != 0 || view.ExposedSlots != 1 {
 				t.Fatal("missing jelly warning", view.Cast, view.CastWarning, view.WindupCue)
 			}
 			hp, mark, radius := f.Progress.HP[tank], f.anchor(), e.Radius
@@ -197,7 +197,7 @@ func checkAcidSpread(t *testing.T, id, opener, spill string) {
 				return
 			}
 			view = f.frame(false).Enemies[i]
-			if hp <= f.Progress.HP[tank] || !liveBlast(e) || e.Cast != spill || view.CastWarning != trap.FollowUp.Warning || view.WindupCue != "acid" || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != mark {
+			if hp <= f.Progress.HP[tank] || !liveBlast(e) || e.Cast != spill || view.CastWarning != trap.FollowUp.Warning || view.WindupCue != "acid" || view.SpillOrigin != radius || view.FollowUp || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != mark {
 				t.Fatal("missing wider spill after exposure", e.Cast, view.CastWarning, e.Radius)
 			}
 			hp = f.Progress.HP[tank]
@@ -207,7 +207,7 @@ func checkAcidSpread(t *testing.T, id, opener, spill string) {
 				f.Members[tank].X += (radius + e.Radius) / 2
 			}
 			f.advanceFoe(i, e.Remaining+.01)
-			if liveBlast(e) || (hp > f.Progress.HP[tank]) != (response == "stay") {
+			if liveBlast(e) || f.frame(false).Enemies[i].SpillOrigin != 0 || (hp > f.Progress.HP[tank]) != (response == "stay") {
 				t.Fatal("spill repeated or missed its footprint", hp, f.Progress.HP)
 			}
 		})

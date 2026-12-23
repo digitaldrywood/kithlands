@@ -1335,6 +1335,8 @@ func telegraph(info: Dictionary) -> void:
 	_ring_remaining = info.get("remaining", 0.)
 	var pattern := 5 if info.get("windup_cue") == "rockfall" else int(WARNING_PATTERNS.get(kind, 0))
 	warning.material_override.set_shader_parameter("pattern", pattern)
+	var spill_origin: float = info.get("spill_origin_radius", 0.)
+	warning.material_override.set_shader_parameter("spill_origin", spill_origin / info.radius)
 	warning.material_override.set_shader_parameter("follow_up", info.get("follow_up", false))
 	warning.material_override.set_shader_parameter("rebound", info.has("rebound_target"))
 	if _surge:
