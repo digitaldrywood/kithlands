@@ -8,6 +8,7 @@ const SHADOW = preload("res://contact.gdshader")
 const FOREARM := Vector3(.036, -.323, .132)
 const GUIDE_CATCHUP_SPEED := 6.5
 const PASSING_LIMIT := 2.85
+const VISITOR_SIZE := Vector2(.5, .5)
 const COURIER_RAMP := .28
 const COURIER_BRAKE := .26
 const SIZE := {
@@ -782,7 +783,7 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 
 
 func visitor_bounds(at: Vector3) -> Rect2:
-	return Rect2(at.x - .25, at.z - .25, .5, .5)
+	return Rect2(Vector2(at.x, at.z) - VISITOR_SIZE * .5, VISITOR_SIZE)
 
 
 func _square_visitors(visitors: Array[Rect2], point: Vector3) -> Array[Rect2]:
@@ -871,7 +872,8 @@ func _shift_feet(entry: Dictionary, dt: float) -> void:
 	var bank := _prepare_legs(entry)
 	var legs: Array = entry.legs
 	var swing := int(entry.get("swing", -1))
-	var furthest := .104
+	var passing: bool = entry.has("refuge") and entry.refuge.has("stop")
+	var furthest := .035 if passing else .104
 	var next := -1
 	for i in 2:
 		var leg: CourierLeg = legs[i]
@@ -890,7 +892,7 @@ func _shift_feet(entry: Dictionary, dt: float) -> void:
 	var phase := 0.
 	if swing >= 0:
 		entry.step_time += dt
-		phase = minf(1., entry.step_time / .19)
+		phase = minf(1., entry.step_time / (.13 if passing else .19))
 	var arc := sin(phase * PI) ** 2
 	body.position.y = -.025 - .017 * arc - .18 * absf(bank.x.y) - .15 * absf(bank.z.y)
 	for i in 2:
@@ -1167,6 +1169,54 @@ func _courier_clearance(entry: Dictionary, visitors: Array[Rect2], facing: float
 		entry.erase("velocity")
 
 
+func _courier_pass(entry: Dictionary, visitors: Array[Rect2], facing: float, elapsed: float, dt: float) -> float:
+	var origin := Vector2(entry.rig.position.x, entry.home.z)
+	var nearest := INF
+	var across := 0.
+	for box in visitors:
+		if box.size != VISITOR_SIZE:
+			continue
+		var delta := box.get_center() - origin
+		if delta.x * facing <= 0. or absf(delta.y) > box.size.y * .5 + .35:
+			continue
+		var front := box.get_center().x * facing - box.size.x * .5
+		if front < nearest:
+			nearest = front
+			across = delta.y
+	var prior: float = entry.get("oncoming", nearest)
+	entry.oncoming = nearest
+	var speed := (prior - nearest) / maxf(dt, .0001) if is_finite(prior) and is_finite(nearest) else 0.
+	var closing := speed >= .6 and speed <= 10. and nearest - origin.x * facing <= .8 + speed * .52
+	if not entry.has("refuge"):
+		if not closing:
+			return INF
+		var stop := minf(maxf(2.999, elapsed), elapsed + .5 * COURIER_BRAKE * pow(entry.get("pace", 1.), 2))
+		var end := Vector2(entry.home.x + facing * (_courier_fraction(stop, 3., COURIER_RAMP) - .5) * 3., origin.y)
+		var side := Vector2.UP if across >= 0. else Vector2.DOWN
+		for lane in [side, -side]:
+			if _lane_width(origin, lane) < .84 or _lane_width(end, lane) < .84:
+				continue
+			var offset: Vector2 = lane * .84
+			if Circle._clearance(end + offset, visitors) < .42:
+				continue
+			entry.refuge = {"goal": offset, "offset": Vector2.ZERO, "time": 0., "stop": stop}
+			for leg in entry.get("legs", []):
+				leg.planted = Vector3.INF
+			break
+		if not entry.has("refuge"):
+			return INF
+	var refuge: Dictionary = entry.refuge
+	var previous: Vector2 = refuge.offset
+	var hold := closing or Circle._clearance(origin, visitors) < .96
+	refuge.time = move_toward(refuge.time, .62 if hold else 0., dt if hold else .60 * dt)
+	refuge.offset = refuge.goal * _courier_fraction(refuge.time, .62, .14)
+	entry.velocity = Vector3(0., 0., refuge.offset.y - previous.y) / maxf(dt, .0001)
+	if refuge.time == 0. and entry.get("swing", -1) < 0:
+		entry.erase("refuge")
+		entry.erase("velocity")
+	return refuge.stop
+
+
 func _courier_route(entry: Dictionary, visitors: Array[Rect2], dt: float) -> float:
 	var delta: float = dt * entry.cadence
 	var route: float = entry.get("route", entry.phase)
@@ -1176,11 +1226,13 @@ func _courier_route(entry: Dictionary, visitors: Array[Rect2], dt: float) -> flo
 	var nearest := INF
 	var bearing := 0.
 	if elapsed >= 3.:
+		entry.erase("oncoming")
 		_courier_clearance(entry, visitors, facing, dt)
 		if entry.has("refuge"):
 			stop = 5.499
 	else:
 		entry.erase("endpoint_gap")
+		stop = _courier_pass(entry, visitors, facing, elapsed, dt)
 		var traveled: float = (entry.rig.position.x - entry.home.x) * facing + 1.5
 		for visitor in visitors:
 			if absf(visitor.get_center().y - entry.home.z) >= .55 + visitor.size.y * .5:
@@ -1234,11 +1286,13 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors: Arra
 	var facing: float = -1.0 if returning else 1.0
 	# The walk phase is tied to horizontal displacement. At either end,
 	# face the shop and briefly check the dispatch bag before setting off.
+	var last_x := rig.position.x
 	rig.position.x = entry.home.x + facing * (stride - .5) * 3.0
 	rig.position.z = entry.home.z
 	if entry.has("refuge"):
 		rig.position.x += entry.refuge.offset.x
 		rig.position.z += entry.refuge.offset.y
+		entry.velocity.x = (rig.position.x - last_x) / maxf(elapsed, .0001)
 	var pivot := clampf(local_time - 3., 0., 1.) + clampf(local_time - 4.5, 0., 1.)
 	var sweep := smoothstep(0., 1., pivot) + smoothstep(1., 2., pivot)
 	rig.rotation.y = facing * PI * .5 * (1. + sweep)

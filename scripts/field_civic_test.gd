@@ -283,6 +283,88 @@ func _courier_paths(id: String) -> void:
 				_courier_yield(courier, id, hz, direction, offset)
 
 
+func _courier_stage(out: String, eye: Vector3, focus: Vector3) -> void:
+	DirAccess.make_dir_recursive_absolute(out)
+	var camera := Camera3D.new()
+	var stage := SubViewport.new()
+	stage.size = Vector2i(672, 480)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	residents.reparent(stage)
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 3.7
+	camera.position = eye
+	camera.look_at(focus)
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+
+
+func _courier_passing(id: String, hz: int, direction: float, out: String) -> void:
+	residents._paths.assign([Rect2(-4., -2., 8., 4.)])
+	residents._blocks.assign([Rect2(-4., -.95 if direction > 0. else .4, 8., .55)])
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	var person: Dictionary = residents.locals.back()
+	var rig: Node3D = person.rig
+	person.contact.bind(person.body)
+	person.route = 1.5 if direction > 0. else 7.
+	rig.rotation.y = direction * PI * .5
+	var dt := 1. / hz
+	var closest := INF
+	var speed := 0.
+	var blocked := 0.
+	var contact := 0.
+	var footprints := {}
+	var slide := 0.
+	var actor: Dictionary
+	if out and hz == 60 and direction > 0.:
+		residents._person("alden", Vector3.ZERO, 0, "Trader")
+		actor = residents.locals.back()
+		actor.rig.rotation.y = -PI * .5
+	for frame in 4 * hz:
+		var t := frame * dt
+		var visitor := Vector3(direction * (2.5 - 4.6 * t), 0., 0.)
+		var previous := rig.position
+		residents._courier(person, t, dt, 1, [residents.visitor_bounds(visitor)])
+		closest = minf(closest, rig.position.distance_to(visitor))
+		blocked = maxf(blocked, -direction * rig.position.z)
+		speed = maxf(speed, previous.distance_to(rig.position) / dt)
+		if id != "fenn" and absf(rig.position.z) > .01:
+			residents._ground(person, rig.position)
+			var sole := INF
+			var drift := INF
+			for part in ["heel_l", "heel_r", "toe_l", "toe_r"]:
+				var point: Vector4 = person.contact.ink.get_shader_parameter(part)
+				sole = minf(sole, absf(point.z))
+				var at: Vector3 = person.contact.to_global(Vector3(point.x, point.z - WARDROBE.Contact.HEIGHT, point.y))
+				if footprints.has(part) and absf(point.z) < .012:
+					drift = minf(drift, at.distance_to(footprints[part]) * hz)
+				footprints[part] = at
+			if is_finite(drift):
+				slide = maxf(slide, drift)
+			contact = maxf(contact, sole)
+		if actor and frame in [4, 15, 23, 30, 37, 45, 61, 85, 118, 158]:
+			actor.rig.position = visitor
+			POSE.pose(actor.rig, t, true, t * 16., false)
+			residents._ground(actor, rig.position)
+			residents._ground(person, visitor)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-pass-%03d.png" % [id, frame])
+			check(residents.get_viewport().get_texture().get_image().save_png(path) == OK, path)
+	if actor:
+		residents.locals.pop_back()
+		actor.rig.free()
+	var label := "%s passing %d Hz direction %.0f gap %.3f speed %.3f contact %.4f slide %.3f" % [id, hz, direction, closest, speed, contact, slide]
+	print(label)
+	check(closest > .60 and blocked < .001 and speed < 1.90 and contact < .012 and slide < .08, label)
+	check(direction * rig.position.x > 1.49 and absf(rig.position.z) < .001, label + " failed to return")
+	residents._paths.clear()
+	residents._blocks.clear()
+	residents.locals.pop_back()
+	rig.free()
+
+
 func _courier_endpoint(id: String, hz: int, side: float, out: String, crowd := false) -> void:
 	var endpoint := Vector3(1.5 * side, 0., 0.)
 	if side < 0.:
@@ -2488,6 +2570,17 @@ func _run() -> void:
 		await _training_tools()
 		quit(int(failed))
 		return
+	if "--courier-passing" in OS.get_cmdline_user_args() or "--couriers" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		var out := OS.get_environment("STUDIO_OUT") if "--courier-passing" in OS.get_cmdline_user_args() else ""
+		if out:
+			_courier_stage(out, Vector3(3.1, 5., 5.), Vector3(.2, .84, .36))
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			for hz in [30, 60, 120]:
+				for direction in [-1., 1.]:
+					await _courier_passing(id, hz, direction, out)
+		if "--courier-passing" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--couriers" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			_courier_paths(id)
@@ -2505,20 +2598,7 @@ func _run() -> void:
 	if "--courier-endpoints" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		var out := OS.get_environment("STUDIO_OUT") if "--courier-endpoints" in OS.get_cmdline_user_args() else ""
 		if out:
-			DirAccess.make_dir_recursive_absolute(out)
-			var camera := Camera3D.new()
-			var stage := SubViewport.new()
-			stage.size = Vector2i(672, 480)
-			stage.own_world_3d = true
-			stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-			root.add_child(stage)
-			residents.reparent(stage)
-			stage.add_child(camera)
-			camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-			camera.size = 3.7
-			camera.position = Vector3(6., 4.7, 2.)
-			camera.look_at(Vector3(1.5, .86, .22))
-			preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+			_courier_stage(out, Vector3(6., 4.7, 2.), Vector3(1.5, .86, .22))
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [30, 60, 120]:
 				for side in [-1., 1.]:
