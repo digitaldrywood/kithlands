@@ -2266,7 +2266,7 @@ func _works_views(place: String, active: String, anchor: Vector2) -> void:
 		focus = Vector3(4.55, 5.32, -7.55)
 		approach = Vector3(-.33, .16, 1.)
 	elif place != "foyer":
-		var heights := {"pool": 5.4, "seal": 2.22, "loom": 2.25, "dawn": 2.7, "dusk": 2.7, "toll": 2.14, "choir": 2.74}
+		var heights := {"pool": 2.4, "seal": 2.22, "loom": 2.25, "dawn": 2.7, "dusk": 2.7, "toll": 2.14, "choir": 2.74}
 		focus = Vector3(7.45, heights[place], 0.)
 		approach = Vector3(-1., .35, .55) if place == "loom" else Vector3(-1., .16, .19)
 	var views := {

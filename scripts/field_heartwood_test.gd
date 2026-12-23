@@ -69,9 +69,12 @@ func _check_workshops() -> void:
 		Buried.workshop(region, room, tiles, bays)
 		var model := region.get_node(names[id]) as MeshInstance3D
 		assert(model and model.mesh.get_surface_count() == 1)
-		assert(bays.size() == {"foyer": 4, "loom": 6, "seal": 6, "choir": 6, "toll": 6}.get(id, 0))
+		assert(bays.size() == {"foyer": 4, "loom": 6, "pool": 6, "seal": 6, "choir": 6, "toll": 6}.get(id, 0))
 		for cell in bays:
 			assert(not tiles.has(cell))
+		if id == "pool":
+			var extent := model.transform * model.mesh.get_aabb()
+			assert(extent.position.y < .5 and extent.end.y < 4.)
 		var points := model.mesh.get_faces()
 		var inside := 0.
 		for point in points:

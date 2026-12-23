@@ -9,7 +9,7 @@ const IRON := "39414b"
 const BASALT := "34373f"
 
 
-static func build(region: Node, room: Dictionary, tiles: Dictionary) -> void:
+static func build(region: Node, room: Dictionary, tiles: Dictionary, bays: Dictionary) -> void:
 	var pool: bool = room.id == "pool"
 	var edge := Vector2i(room.x + room.w * .5, room.z) if pool else Vector2i(room.x, room.z - room.d * .5)
 	for i in range(-3, 3) if pool else range(3, 7):
@@ -19,10 +19,12 @@ static func build(region: Node, room: Dictionary, tiles: Dictionary) -> void:
 	var stone := new(room.id)
 	var model := MeshInstance3D.new()
 	if pool:
+		for i in range(-3, 3):
+			bays[edge + Vector2i(0, i)] = "FloodCoping"
 		stone._cloister()
 		model.name = "CloisterArcade"
 		model.rotation.y = -PI * .5
-		model.position = Vector3(edge.x + .55, 0., edge.y)
+		model.position = Vector3(edge.x + .55, -3., edge.y)
 	else:
 		stone._intake()
 		model.name = "UndertowIntake"
@@ -86,6 +88,17 @@ func _intake() -> void:
 
 
 func _cloister() -> void:
+	slab(Vector3(0., 3.53, -.05), Vector3(6., .9, .89), BASALT)
+	for i in 12:
+		var block := Vector3((i - 5.5) * .5, 3.62, .28)
+		slab(block, Vector3(.49, .61, .36), LIMESTONE[i % 5])
+		_spill(block + Vector3(0., .31, .189), .42, .52)
+	for i in 3:
+		var outlet := Vector3((i - 1.) * 1.66, 4.13, -.33)
+		beam(outlet, outlet + Y * 1.19, .132, VERDIGRIS, .112, 9)
+		for height: float in [.49, .95]:
+			var band := outlet + Y * height
+			beam(band, band + Y * .061, .155, BRONZE, .155, 9)
 	slab(Vector3(0., 4.04, -.01), Vector3(5.92, .22, .94), "4f6163")
 	for i in 4:
 		var p := Vector3((i - 1.5) * 1.66, 4.13, -.094)
@@ -116,7 +129,6 @@ func _cloister() -> void:
 			for j in 4:
 				crag(bowl + Vector3(-.26 + j * .147, .271, .016), Vector3(.139, rng.randf_range(.14, .38), .128), LIMESTONE, 6)
 		var outlet := bowl + Vector3(0., 1.146, -.38)
-		beam(outlet - Y, outlet, .101, VERDIGRIS, .091, 9)
 		beam(outlet, outlet + Z * .36, .103, VERDIGRIS, .088, 9)
 		beam(outlet + Z * .3, outlet + Z * .391, .12, BRONZE, .119, 9)
 		beam(outlet + Z * .39, outlet + Z * .401, .083, "193134", .08)

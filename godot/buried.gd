@@ -10,7 +10,7 @@ static func workshop(region: Node, room: Dictionary, tiles: Dictionary, bays: Di
 		"seal":
 			preload("res://vault_door.gd").build(region, room, tiles, bays)
 		"flood", "pool":
-			preload("res://vault_cistern.gd").build(region, room, tiles)
+			preload("res://vault_cistern.gd").build(region, room, tiles, bays)
 		"toll", "choir":
 			preload("res://vault_trades.gd").build(region, room, tiles, bays)
 		"dawn", "dusk":
