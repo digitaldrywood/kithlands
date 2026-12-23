@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Chapel guardian after frontline strikes
+
+Chrome completed Night of the Lanterns through the bell and the new return objective with [desktop controls](proofs/expedition-guardian-Zo2IVucD/desktop.webp) and a [touch viewport](proofs/expedition-guardian-Zo2IVucD/touch.webp). Run node client/e2e/expedition-turn.mjs PORT --combat-frames on a regular export and repeat with --tablet. The desktop run preceded the final shield offset adjustment. The touch run included the adjustment. The Mac build passed its signature check, nine starter and reload checks, and a further headless run after installation.
+
+[Draw intervals](proofs/expedition-guardian-Zo2IVucD/frames.csv) averaged 46.9 FPS at 1280 × 720 and 45.9 FPS at 1024 × 640. Each fight had two intervals longer than 33.34 ms and no shader compilation calls. Both runs used a Mac with other tests running. These short measurements do not establish physical tablet performance.
+
 ## December 23 · Closing a hand around a shield
 
 [Brin’s buckler](proofs/expedition-shield-thmlihJ9/brin.webp) shows the original carry, revised carry, original guard and revised guard from three angles. The new grip runs through the channel inside the curled fingers. Short angled supports seat the handle on the board. [Six fits](proofs/expedition-shield-thmlihJ9/shield-fit.webp) cover Brin’s buckler, kite and round shield, Sol’s disc, Oren’s kite and Fenn’s round shield. The Oathkeeper keeps a separate grip for casting.
