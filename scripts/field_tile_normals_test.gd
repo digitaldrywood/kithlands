@@ -7,7 +7,58 @@ func _initialize() -> void:
 	call_deferred("run")
 
 
+func _tracks(land: Node3D, family: int, centers: Array) -> bool:
+	root.add_child(land)
+	var key := "frontier" if family == 1 else "wilderness"
+	land.setup({key: {"x": 0, "z": 0, "w": 200, "d": 1200}, "areas": []}, null)
+	if land._ground_family() != family:
+		return false
+	var samples := 0
+	var transitions := 0
+	var last := -1.
+	var edge := {}
+	var size := LAND.TILE
+	for z in range(centers.front() - size, centers.back() + size, size):
+		var nearby: Array[Rect2] = [Rect2(-5., -200., 10., 800.), Rect2(6., z - 8., 16., 16.), Rect2(6., z + 12., 16., 16.)]
+		var mesh: ArrayMesh = land._terrain_mesh(Vector2(0., z), nearby)
+		var arrays := mesh.surface_get_arrays(0)
+		var tracks: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var districts: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		if tracks.size() != (size + 1) ** 2 or tracks.size() != districts.size():
+			return false
+		for j in size + 1:
+			var start := j * (size + 1)
+			var district := districts[start].x
+			if district < last or district - last > .18 and last >= 0.:
+				return false
+			if z + j in centers and not is_equal_approx(district, centers.find(z + j)):
+				return false
+			if district > last:
+				transitions += 1
+			last = district
+			if tracks[start] != Vector2.ZERO or tracks[start + 1].x != 1. or districts[start].y != 1.:
+				return false
+			for i in size + 1:
+				var index := start + i
+				var pair := [tracks[index], districts[index]]
+				if j == 0 and edge.has(i):
+					if pair != edge[i]:
+						return false
+					samples += 1
+				if j == size:
+					edge[i] = pair
+		if districts[14].y != 0. or tracks[14].x != 0. or tracks[10 * (size + 1) + 6].y <= 0.:
+			return false
+	print(key, " matched track and shore seams ", samples, ", blend steps ", transitions)
+	land.free()
+	return samples > 0 and transitions > centers.size()
+
+
 func run() -> void:
+	if not _tracks(preload("res://frontier.gd").new(), 1, [-120, -40, 40, 120]) or not _tracks(LAND.new(), 2, [160, 240, 320, 400, 480]):
+		push_error("Invalid streamed ground attributes")
+		quit(1)
+		return
 	var land := LAND.new()
 	root.add_child(land)
 	land.setup({"wilderness": {"x": 0, "z": 381, "w": 218, "d": 530}, "areas": []}, null)
