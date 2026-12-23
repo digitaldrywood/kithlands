@@ -45,6 +45,7 @@ func _run() -> void:
 	for kind in KINDS:
 		await _route(kind)
 	await _route("wolf", "", true)
+	await _route("goblin", "", true)
 	var args := OS.get_cmdline_user_args()
 	if args.size() and args[0] != "--timing":
 		var roads: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
@@ -138,6 +139,7 @@ func _route(kind: String, livery := "", braking := false) -> void:
 		a.shadow.basis = Basis(Vector3(1., .14, 0.), Vector3.UP, Vector3(0., -.09, 1.))
 	var eligible := kind in ["bat", "slime", "goblin", "wolf", "reef_mantis", "kiln_newt"]
 	camera.rotation.y = 0.
+	var reentry := 20 if braking and kind == "goblin" else 30
 	for frame in 146:
 		if frame % 6 == 0:
 			if not braking or frame < 18 or frame >= 42:
@@ -150,9 +152,9 @@ func _route(kind: String, livery := "", braking := false) -> void:
 		reference.badge.show()
 		# Sweep the camera near a creature behind the eye. Its center is
 		# outside, but the padded volume still intersects the near plane.
-		if frame == 30:
+		if frame == reentry:
 			camera.position = actor.position + Vector3.UP - Vector3.BACK
-		if frame == 36:
+		if frame == reentry + 6:
 			camera.position = Vector3.ZERO
 		if frame == 78:
 			actor.attack = 1.
@@ -178,9 +180,9 @@ func _route(kind: String, livery := "", braking := false) -> void:
 			_check(before.is_equal_approx(paw.transform), "Offscreen paw updated its mesh")
 		_check(actor.position.is_equal_approx(reference.position), kind + " lost position")
 		_check(actor.phase == reference.phase, kind + " lost clock")
-		if frame in [24, 125]:
+		if frame in [reentry - 6, 125]:
 			_check(actor._deferred_pose == eligible, kind + " incorrect defer")
-		if frame in [30, 48, 49, 66, 78, 132, 140]:
+		if frame in [reentry, 48, 49, 66, 78, 132, 140]:
 			_check(not actor._deferred_pose, kind + " missed action")
 			var parts := actor.rig.find_children("*", "MeshInstance3D", true, false)
 			var targets := reference.rig.find_children("*", "MeshInstance3D", true, false)

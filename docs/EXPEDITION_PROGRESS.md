@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Goblins coming to a stop
+
+The [Metal comparison](proofs/expedition-stops-EZd8a462/steps.webp) shows the old and revised stop in the first two rows, then the old and revised punch. The higher boot lands first, followed by a settling step. In scripts/field_goblin_turn_test.gd the largest accumulated slide during a normal stop fell from 22.1 cm to 2.7 cm. On an immediate punch it fell from 6.6 cm to 3.4 cm. The test covers two body sizes, 60 approaches, 60 quick restarts and ten turns.
+
+An enemy defeated while off camera could start its fall from a standing pose. The [six families](proofs/expedition-stops-EZd8a462/deaths.webp) show the original, corrected and always-visible poses in successive rows. The patrol test checks the transforms when the camera returns. Run godot --headless --path godot --script "$PWD/scripts/field_patrol_test.gd" -- "$PWD/shared/field_wilderness.json" for 1,764 mesh comparisons. These are native checks.
+
 ## December 23 · Crossing a terrain edge
 
 [Embedded Metal views](proofs/expedition-seams-wx2pfZtQ/seams.webp) show Confluence and Sootscar before the change in the first two rows and after in the last two. Each row follows the party from 20 cm before the boundary to 20 cm past it, then a metre past. Near a crossing, the renderer keeps the existing tiles for reversals within 75 cm of the last load. Re-entering the region still loads immediately.

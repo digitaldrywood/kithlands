@@ -39,6 +39,11 @@ var _tracking := false
 var _paw_heading := 0.
 const PIVOT_ARC := .88
 var _pivot := 0.
+var _footfalls: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO]
+var _restart_pose: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO]
+var _restart_time := .08
+var _first_boot := 0
+var _second_step := .122
 var _boot_yaw := Vector2.ZERO
 var _boot_lift := Vector2.ZERO
 var _swing_boot := -1
@@ -377,6 +382,20 @@ func advance(
 		motion = maxf(motion, absf(_pivot))
 	elif kind == "goblin":
 		var warp := absf(turn) > maxf(.6, dt * actor.PATROL_TURN_RATE.goblin + .00001)
+		if distance > .0001:
+			if _braking > 0.:
+				for side in 2:
+					_restart_pose[side] = _settle_boot(side)
+				_restart_time = 0.
+			_restart_time = minf(.08, _restart_time + dt)
+			_braking = 0.
+		else:
+			if _braking == 0.:
+				_first_boot = 1 if _footfalls[1].y > _footfalls[0].y else 0
+				_second_step = .122
+			if actor.attack > 0. and _braking < _second_step:
+				_second_step = maxf(_second_step, _braking + actor.attack / actor.ENEMY_ATTACK_RATE)
+			_braking += dt
 		_turn_boots(turn, dt, motion, actor.attack > 0. or stagger > .05 or warp)
 	_cycle = fposmod(_cycle + step, 1.)
 	if _airborne:
@@ -391,6 +410,9 @@ func advance(
 	# Movement, opening, heading and secondary motion advance even while
 	# the camera looks away. Re-entry uses this frame's exact pose.
 	if defer_pose:
+		if kind == "goblin" and _braking == 0.:
+			_paw(_parts.ForeL, 0., reach, contact, 0., motion, .44, true)
+			_paw(_parts.ForeR, .5, reach, contact, 0., motion, .44, true)
 		if kind == "wolf" and not _pads.is_empty():
 			_frame = actor.transform.scaled_local(actor._rest_scale)
 			_lunge_lift = 0.
@@ -779,6 +801,21 @@ func _wolf_step(
 	_tracking = motion >= .04 or (_tracking and _braking > 0.)
 
 
+func _settle_boot(side: int) -> Vector4:
+	if _braking >= _second_step + .13:
+		return Vector4.ZERO
+	var start := _footfalls[side]
+	if side != _first_boot:
+		var landing := 1. - smoothstep(0., .05, _braking)
+		start.y *= landing
+		start.w *= landing
+	var u := clampf((_braking - (0. if side == _first_boot else _second_step)) / .13, 0., 1.)
+	var pose := start * (1. - smoothstep(.1, .9, u))
+	var length := Vector2(start.x, start.z).length()
+	pose.y += maxf(0., .065 * smoothstep(.005, .10, length) - start.y * .5) * sin(PI * u)
+	return pose
+
+
 func _turn_boots(turn: float, dt: float, motion: float, braced: bool) -> void:
 	if dt <= 0.:
 		return
@@ -839,25 +876,36 @@ func _paw(
 	var back := mark != null and mark.direction < 0.
 	var hold := _plant < 0. and (_rushing or _finishing_rush)
 	var brace := _plant * (1. if back or not pad or hold else .29)
-	if pad:
-		lift += .06 * sin(PI * _lunge_lift) if not back else 0.
-	elif part == _parts.ForeL:
-		lift += .068 * sin(PI * clampf(_plant / .19, 0., 1.))
-		brace *= .16
-	else:
-		# Let the rear boot roll onto its toe as the heel lifts.
-		lift += .094 * maxf(0., _plant / .19)
 	var stride := _travel * travel
+	if not mark:
+		var roll := .39 * sin(TAU * swing) * motion * sin(PI * swing)
+		var side := 0 if part == _parts.ForeL else 1
+		var pose := Vector4(stride.x, lift, stride.z, roll)
+		if _braking > 0.:
+			pose = _settle_boot(side)
+		else:
+			if _restart_time < .08:
+				pose = _restart_pose[side].lerp(pose, smoothstep(0., .08, _restart_time))
+			_footfalls[side] = pose
+		if defer_pose:
+			return
+		var boot_shift := Vector3(pose.x, pose.y - rise, pose.z - _plant)
+		var push := clampf(_plant / .19, 0., 1.)
+		if side == (_first_boot if _braking > 0. and _braking < _second_step else 0):
+			boot_shift.y = maxf(boot_shift.y, .068 * sin(PI * push) - rise)
+			boot_shift.z += .84 * _plant
+		else:
+			var heel := .35 * push
+			var toe := Vector3(0., -.115, .216)
+			boot_shift += toe - toe.rotated(Vector3.RIGHT, heel)
+			pose.w += heel
+		_boot(part.get_parent() as Node3D, part, boot_shift, pose.w)
+		return
+	lift += .06 * sin(PI * _lunge_lift) if not back else 0.
 	if pad and _pivot != 0.:
 		var arc := Vector3.UP.cross(part.position + anchor) * signf(_pivot)
 		stride = stride.lerp(arc * (travel * contact * PIVOT_ARC / reach), absf(_pivot))
 	var shift := Vector3(stride.x, -rise + lift, stride.z - brace)
-	if not mark:
-		var roll := .39 * sin(TAU * swing) * motion * sin(PI * swing)
-		if part == _parts.ForeR:
-			roll += .35 * clampf(_plant / .19, 0., 1.)
-		_boot(part.get_parent() as Node3D, part, shift, roll)
-		return
 	var yaw := 0.
 	var curl := lerpf(.66, .18, absf(_pivot)) * sin(TAU * swing) * motion * sin(PI * swing)
 	if pad:
@@ -1004,6 +1052,9 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_climb_goal = 0.
 	_fold_goal = 0.
 	stun_left = 0.
+	_restart_time = .08
+	_second_step = .122
+	_footfalls.fill(Vector4.ZERO)
 	_boot_yaw = Vector2.ZERO
 	_boot_lift = Vector2.ZERO
 	_swing_boot = -1
