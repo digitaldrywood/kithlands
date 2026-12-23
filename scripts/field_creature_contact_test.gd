@@ -33,6 +33,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().is_empty() or "--slime-hop" in OS.get_cmdline_user_args():
+		for rate in [12, 30, 60, 120]:
+			for elite in [false, true]:
+				_slime_stop(rate, elite)
+		if failed or "--slime-hop" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	var count := 0
 	for kind in ACTOR.HEIGHTS:
 		_check(RIG_TIPS.has(kind), "Missing enemy rig contract for " + kind)
@@ -104,6 +111,44 @@ func _check(ok: bool, message: String) -> void:
 	if not ok and not failed:
 		push_error(message)
 		failed = true
+
+
+func _slime_stop(rate: int, elite: bool) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "hop", "kind": "slime", "x": 0., "z": 0.}, true)
+	actor._livery = "kiln" if elite else ""
+	actor.phase = 0.
+	var dt := 1. / rate
+	var last := 0.
+	var velocity := 0.
+	var peak := 0.
+	var touch := 0.
+	var compression := 1.
+	for tick in rate:
+		var moving := tick * dt < .06
+		actor.motion = 1. if moving else actor.motion * exp(-11. * dt)
+		actor.phase += dt
+		actor._creature.advance(actor, Vector3.BACK * dt * 2.6 if moving else Vector3.ZERO, dt, 0., 0.)
+		var y := actor.rig.position.y
+		var speed := (y - last) / dt
+		_check(absf(speed) < 3.3, "Slime hop snapped")
+		if y > 0. and last > 0.:
+			_check(absf((speed - velocity) / dt + 18.) < .05, "Slime lost momentum on stop")
+		if last > 0. and y == 0.:
+			touch = (tick + 1) * dt
+		if touch > 0.:
+			compression = minf(compression, actor.rig.scale.y)
+			_check(y == 0., "Slime relaunched at rest")
+		peak = maxf(y, peak)
+		last = y
+		velocity = speed
+	_check(absf(peak - (.19 if elite else .29)) < .025, "Wrong slime clearance")
+	_check(touch > .25 and touch < .45 and compression < .965, "Slime skipped landing compression")
+	_check(actor.shadow.material_override.get_shader_parameter("strength") == 1., "Slime shadow stayed airborne")
+	print("Slime %d Hz elite %s peak %.3f m landing %.3f s compression %.3f" % [rate, elite, peak, touch, compression])
+	actor.free()
 
 
 func _wolf_weights(actor: ACTOR) -> void:

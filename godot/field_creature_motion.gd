@@ -15,6 +15,9 @@ var _climb_goal := 0.
 var _fold_goal := 0.
 var _recede := 0.
 var _cycle := 0.
+var _hop_time := 0.
+var _hop_height := 0.
+var _hop_duration := 0.
 var _running := 0.
 var _fall := 0.
 var _start := Transform3D.IDENTITY
@@ -323,6 +326,28 @@ func prepare_dive(info: Dictionary, reduced: bool) -> void:
 	_fold_goal = smoothstep(.55, .92, progress) * weight
 
 
+func _slime_hop(distance: float, dt: float, elite: bool) -> Vector2:
+	const LAND := .165
+	const GRAVITY := 18.
+	if _hop_height > 0.:
+		_hop_time += dt
+		if _hop_time >= _hop_duration + LAND:
+			_hop_time -= _hop_duration + LAND
+			_hop_height = 0.
+	else:
+		_hop_time = dt
+	if _hop_height == 0.:
+		var speed := distance / maxf(.001, dt)
+		if speed < .12 or stun_left > 0.:
+			return Vector2.ZERO
+		_hop_height = (.19 if elite else .29) * smoothstep(0., 2.8, speed)
+		_hop_duration = sqrt(8. * _hop_height / GRAVITY)
+	var t := minf(1., _hop_time / _hop_duration)
+	var landing := clampf((_hop_time - _hop_duration) / LAND, 0., 1.)
+	var compression := smoothstep(0., .35, landing) * (1. - smoothstep(.35, 1., landing))
+	return Vector2(4. * t * (1. - t), compression) * _hop_height
+
+
 func advance(
 	actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch: float, defer_pose := false, turn := 0.
 ) -> void:
@@ -398,6 +423,7 @@ func advance(
 			_braking += dt
 		_turn_boots(turn, dt, motion, actor.attack > 0. or stagger > .05 or warp)
 	_cycle = fposmod(_cycle + step, 1.)
+	var hop := _slime_hop(distance, dt, elite) if kind == "slime" else Vector2.ZERO
 	if _airborne:
 		# A wing or feeler trails a change in course by a fraction of a beat.
 		var lean := clampf(turn / maxf(.001, dt * 9.), -1., 1.)
@@ -485,9 +511,10 @@ func advance(
 		"slime":
 			# One compress-launch-land cycle per push. The fronds lag the
 			# body and both mouthparts spread before the forward snap.
-			var bounce := maxf(0., sin(angle)) * motion
-			var landing := pow(maxf(0., -sin(angle + .64)), 4.) * motion
-			rig.position.y = bounce * (.19 if elite else .29)
+			var bounce := hop.x / .29
+			var landing := hop.y / .29
+			gait = bounce - landing
+			rig.position.y = hop.x
 			var stretch := (
 				1.
 				+ sin(phase * 4.) * .062
@@ -1041,6 +1068,7 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 func revive(rig: Node3D, size: Vector3) -> void:
 	_sag = 0.
+	_hop_height = 0.
 	_spell = Vector2.ZERO
 	_spell_goal = Vector2.ZERO
 	_vent = Vector2.ZERO
