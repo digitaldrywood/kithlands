@@ -1629,13 +1629,17 @@ func receive(data: Dictionary) -> void:
 		if ally.get("aid", {}).get("state") == "casting":
 			rescue_focus = point(ally)
 			break
+	var contract: String = data.get("contract_id", "")
 	for group in [data.party, nearby.values()]:
 		for entity in group:
 			var hostile: bool = entity.has("kind")
 			var dist := point(entity).distance_to(hero)
 			var style: String = entity.get("appearance", "") + "/" + entity.get("headwear", "")
+			var contracted := hostile and not contract.is_empty() and str(entity.id).begins_with("origin_" + contract + "_")
 			if hostile:
 				style += "/" + entity.get("variant", "")
+				if contracted:
+					style += "/contract"
 			if (
 				actors.has(entity.id)
 				and (
@@ -1648,7 +1652,7 @@ func receive(data: Dictionary) -> void:
 				var actor := Actor.new()
 				add_child(actor)
 				actor.ground = region.footing
-				actor.spawn(entity, hostile)
+				actor.spawn(entity, hostile, contracted)
 				actor.badge.layers = Sign.HUD_MASK
 				actor.ring.layers = Sign.HUD_MASK
 				if not hostile:

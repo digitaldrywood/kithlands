@@ -383,10 +383,13 @@ func _check_guardians() -> void:
 			var foe := Actor.new()
 			root.add_child(foe)
 			foe.set_process(false)
-			var info := {"id": contract.id, "kind": stage.kind, "variant": "guardian", "livery": stage.livery, "x": 0., "z": 0.}
+			var info := {"id": "origin_%s_1" % contract.id, "kind": stage.kind, "variant": "guardian", "livery": stage.livery, "x": 0., "z": 0.}
 			if models.has(contract.id):
 				info.model = models[contract.id]
-			foe.spawn(info, true)
+			foe.spawn(info, true, true)
+			check(not foe.rig.find_child("origin-*", true, false), "contract wore starter gear " + stage.elite)
+			if not info.has("model"):
+				check(foe.rig.find_child("E" + stage.livery + "_*", true, false) != null, "missing elite gear " + stage.elite)
 			var size := foe._rest_scale
 			check(size.y > 1.2 and foe.anchor_height > Actor.HEIGHTS[foe.kind], "guardian silhouette " + stage.elite)
 			var rest := foe.body.position

@@ -112,6 +112,7 @@ var _livery := ""
 var kiln_shell: MeshInstance3D
 var _marked := false
 var _identity := ""
+var _starter := false
 var _battle_stage := 1
 var _pending_heading := Vector3.ZERO
 var _conversation_side := 0.
@@ -157,10 +158,11 @@ static func model(info: Dictionary) -> String:
 	return "hero" if id == "alden" else id
 
 
-func spawn(info: Dictionary, enemy: bool) -> void:
+func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 	hostile = enemy
 	kind = model(info)
 	actor_id = info.id
+	_starter = not contracted and actor_id.begins_with("origin_")
 	anchor_height = HEIGHTS.get(kind, 2.36)
 	var path := "res://assets/%s.glb" % kind
 	if (
@@ -301,8 +303,7 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 	_battle_stage = 1
 	var guardian := kind in ["lockjaw", "tollkeeper"]
 	var rescue := actor_id.begins_with("cf_")
-	var starter := actor_id.begins_with("origin_")
-	var style := actor_id if rescue or starter or actor_id in HIDE_KIT.SENTINELS else identity
+	var style := actor_id if rescue or _starter or actor_id in HIDE_KIT.SENTINELS else identity
 	# Native crests are built into the articulated head. Avoid mounting
 	# the legacy kind's attachments or tinting natural shell markings.
 	if kind in NATIVE_FAUNA:
@@ -313,7 +314,7 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 		kiln_shell = rig.find_child("E*_Beast_Kiln", true, false) as MeshInstance3D
 		var fronds := rig.find_child("Fronds", true, false) as Node3D
 		if fronds:
-			fronds.visible = not regional and not kiln_shell and not (starter and rig.find_child("origin-*_Beast_*", true, false))
+			fronds.visible = not regional and not kiln_shell and not (_starter and rig.find_child("origin-*_Beast_*", true, false))
 	if hostile:
 		anchor_height = HEIGHTS[kind] * rig.scale.y
 		if kiln_shell:
