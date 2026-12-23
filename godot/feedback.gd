@@ -806,7 +806,7 @@ func _prepare_trail() -> void:
 # Compatibility compiles spatial programs at their first visible draw.
 # Render into a private target once, before the first fight. Retain the
 # same Shader resources used during play without creating actors or hits.
-func warm_combat(sky: Environment) -> void:
+func warm_combat(sky: Environment, actors: Dictionary) -> void:
 	if not OS.has_feature("web") or _warmed_fog_modes.has(sky.fog_mode):
 		return
 	_warmed_fog_modes[sky.fog_mode] = true
@@ -837,6 +837,7 @@ func warm_combat(sky: Environment) -> void:
 	var light := OmniLight3D.new()
 	stage.add_child(light)
 	light.position = Vector3.UP
+	light.light_cull_mask = 1
 	var sun := DirectionalLight3D.new()
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.shadow_enabled = true
@@ -876,7 +877,35 @@ func warm_combat(sky: Environment) -> void:
 		if shader != release:
 			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		stage.add_child(sample)
+	_warm_party(stage, actors)
 	RenderingServer.frame_post_draw.connect(stage.queue_free, CONNECT_ONE_SHOT)
+
+
+func _warm_party(stage: SubViewport, actors: Dictionary) -> void:
+	var mesh := BoxMesh.new()
+	var seen := {}
+	for actor in actors.values():
+		if actor.hostile or not actor.rig:
+			continue
+		for part: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
+			if not part.mesh:
+				continue
+			for i in part.mesh.get_surface_count():
+				var material := part.get_active_material(i)
+				var key: Variant
+				if material is StandardMaterial3D:
+					key = [material.normal_enabled, material.ao_enabled, material.emission_enabled]
+				elif material is ShaderMaterial:
+					key = material.shader
+				if key == null or seen.has(key):
+					continue
+				seen[key] = true
+				var sample := MeshInstance3D.new()
+				sample.mesh = mesh
+				sample.layers = 2
+				sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				sample.material_override = material
+				stage.add_child(sample)
 
 
 static func flights(events: Array, actors: Dictionary) -> Array:

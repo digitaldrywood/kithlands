@@ -1746,6 +1746,7 @@ for (const [hero, skill] of subjects) {
       if (combatFrames) {
         await page.evaluate(() => {
           window.sceneFrames.length = 0;
+          window.preCombatShaderCalls = window.shaderCalls.length;
           window.shaderCalls.length = 0;
         });
       } else {
@@ -1770,22 +1771,26 @@ for (const [hero, skill] of subjects) {
         );
       });
       if (combatFrames) {
-        const { stamps, shaderCalls } = await page.evaluate(() => ({
-          stamps: window.sceneFrames,
-          shaderCalls: window.shaderCalls.map(({ source, ...call }) => ({
-            depthFog: source?.includes("#define USE_DEPTH_FOG"),
-            ...call,
-            uniforms: source
-              ? [...new Set(source.match(/\bm_[a-zA-Z0-9_]+/g))]
-              : undefined,
-          })),
-        }));
+        const { stamps, shaderCalls, preCombatShaderCalls } =
+          await page.evaluate(() => ({
+            stamps: window.sceneFrames,
+            preCombatShaderCalls: window.preCombatShaderCalls,
+            shaderCalls: window.shaderCalls.map(({ source, ...call }) => ({
+              depthFog: source?.includes("#define USE_DEPTH_FOG"),
+              omniDisabled: source?.includes("#define DISABLE_LIGHT_OMNI"),
+              ...call,
+              uniforms: source
+                ? [...new Set(source.match(/\bm_[a-zA-Z0-9_]+/g))]
+                : undefined,
+            })),
+          }));
         const stats = {
           hero,
           target: boss.target,
           viewport: page.viewportSize(),
           arrivalMs,
           combatSnapshots,
+          preCombatShaderCalls,
           shaderCalls: shaderCalls.length,
           ...frameStats(stamps),
         };
