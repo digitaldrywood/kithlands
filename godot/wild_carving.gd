@@ -11,6 +11,7 @@ var _normals := PackedVector3Array()
 var _paint := PackedColorArray()
 var _indices := PackedInt32Array()
 var _colors := {}
+var _texcoords := PackedVector2Array()
 
 
 func _init(key: String) -> void:
@@ -24,6 +25,8 @@ func finish() -> ArrayMesh:
 	data[Mesh.ARRAY_NORMAL] = _normals
 	data[Mesh.ARRAY_COLOR] = _paint
 	data[Mesh.ARRAY_INDEX] = _indices
+	if not _texcoords.is_empty():
+		data[Mesh.ARRAY_TEX_UV] = _texcoords
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 	return mesh

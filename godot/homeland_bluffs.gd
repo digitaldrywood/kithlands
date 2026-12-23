@@ -185,22 +185,51 @@ func _ridge(tall: bool) -> void:
 		var h := 5.79 if j == 0 and tall else 3.84
 		var tip := base + Vector3(.78, h, .16)
 		beam(base, tip, .26, "574130", .075)
-		for i in 7:
-			var whorl := base.lerp(tip, .4 + i * .091)
-			var radius := 1.41 - i * .14
+		var phase := rng.randf_range(0., TAU)
+		for i in 8:
+			var tier := i / 7.
+			var whorl := base.lerp(tip, .32 + tier * .655)
+			var radius := lerpf(1.32, .36, tier) * minf(1., h / 4.5)
 			for k in 5:
-				var axis := X.rotated(Y, k * 1.256 + i * .51)
-				var b := whorl + axis * radius + X * .34 + Y * rng.randf_range(-.3, .07)
-				var crown := whorl + Y * .67
-				var green: String = ["294032", "355039", "47603d", "627a45"][i / 2]
-				quad(
-					crown,
-					b + axis.cross(Y) * radius * .48,
-					b - Y * .14,
-					b - axis.cross(Y) * radius * .48,
-					green
-				)
-				quad(b + Y * .25, whorl, b + axis.cross(Y) * .28, b - Y * .16, green)
+				var angle := phase + k * TAU / 5. + i * 2.4 + rng.randf_range(-.22, .22)
+				var axis := X.rotated(Y, angle)
+				var length := radius * rng.randf_range(.74, 1.14)
+				var root := whorl + Y * rng.randf_range(-.09, .09)
+				var reach := axis * length + X * .18 * radius
+				var bend := Y * length * (tier * .42 - rng.randf_range(.13, .42))
+				var green: String = ["284436", "345635", "496842", "6a844a"][i / 2]
+				_spray(root, reach, bend, green)
+
+
+func _spray(root: Vector3, reach: Vector3, bend: Vector3, green: String) -> void:
+	var lateral := reach.cross(Y).normalized()
+	var width := reach.length() * rng.randf_range(.42, .56)
+	_texcoords.resize(_points.size())
+	for side in [-1., 1.]:
+		var across: Vector3 = lateral * side * width - Y * width * rng.randf_range(.38, .85)
+		var previous := root
+		var edge := root + across * .33
+		var start := 0.
+		for end: float in [.39, .76, 1.]:
+			var stem := root + reach * end + bend * end + Y * width * end * end * end * .58
+			var fringe := stem + across * (1. - .94 * end * end)
+			var mid := 1.5
+			var outer: float = mid + side * .5
+			var a := Vector2(mid, start)
+			var b := Vector2(mid, end)
+			var c := Vector2(outer, end)
+			var d := Vector2(outer, start)
+			if side > 0:
+				quad(previous, stem, fringe, edge, green)
+				_texcoords.append_array(PackedVector2Array([a, b, c, d]))
+			else:
+				quad(previous, edge, fringe, stem, green)
+				_texcoords.append_array(PackedVector2Array([a, d, c, b]))
+			for i in range(_paint.size() - 4, _paint.size()):
+				_paint[i].a = .25
+			previous = stem
+			edge = fringe
+			start = end
 
 
 func _crown(p: Vector3, w: float, palette: Array) -> void:

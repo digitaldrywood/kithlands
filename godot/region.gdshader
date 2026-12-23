@@ -241,7 +241,8 @@ void vertex(){
 	} else if(foliage || finish == PETAL || leafy_bough(COLOR.a)){
 		float gust=sin(TIME*1.5+position.z*1.7+position.x);
 		float flex=(canopy || thicket) ? 0. : smoothstep(0.04,0.54,VERTEX.y)*(1.0-smoothstep(0.9,1.6,VERTEX.y));
-		VERTEX.x += smoothstep(1.0,4.0,VERTEX.y)*0.048*wind_strength*gust;
+		float sway=leafy_bough(COLOR.a) && UV.x>=1. ? UV.y*UV.y : 1.;
+		VERTEX.x += sway*smoothstep(1.0,4.0,VERTEX.y)*0.048*wind_strength*gust;
 		VERTEX.xz += wind_strength*flex*vec2(.042,.019)*(gust+.35*sin(TIME*3.8+position.x*3.));
 	}
 	if(pool){
@@ -625,7 +626,18 @@ void fragment(){
 			// veins and notches travel with the vertex wind motion.
 			vec4 leaf=texture(canopy_or_bed,position.xz*.46+position.y*vec2(.31,.19));
 			bool wood=COLOR.r>COLOR.g*1.24 && COLOR.b<COLOR.g*.81 && COLOR.r<.19;
-			if(cinder && UV.x>.001){
+			if(leafy_bough(COLOR.a) && UV.x>=1.){
+				float across=abs(UV.x-1.5)*2.;
+				float shoot=(UV.y-.18*across)*8. + .15*leaf.g;
+				float taper=1.-abs(fract(shoot)-.5)*2.;
+				float close=1.-smoothstep(.24,.83,fwidth(shoot));
+				float fringe=.73+close*(.56*taper-.32+.22*(leaf.b-.5));
+				if(across>fringe)discard;
+				float lit=.76+.39*leaf.b+.24*taper*close+.17*UV.y;
+				ALBEDO*=lit;
+				EMISSION+=ALBEDO*(.085+.09*across);
+				ROUGHNESS=.78-.22*sheen;
+			}else if(cinder && UV.x>.001){
 				float side=UV.x*2.-1.;
 				float midrib=abs(side);
 				float spread=min(UV.y/.43,(1.-UV.y)/.57);

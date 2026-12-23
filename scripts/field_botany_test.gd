@@ -97,13 +97,30 @@ func _initialize() -> void:
 			return fail("Reef surfaces need weather without canopy fading on " + kind)
 	if not materials.Thicket.get_shader_parameter("thicket"):
 		return fail("Lost thicket fading")
-	for id in ["alden", "mira", "oren", "brin"]:
+	for id in ["alden", "mira", "oren", "brin", "kest"]:
 		for variant in ["low", "high"]:
 			var key: String = id + "-" + variant
 			var bluff := preload("res://homeland_bluffs.gd").new(key)
 			var arrays := bluff.carve(id, variant == "high").surface_get_arrays(0)
 			var paint: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			if id == "kest":
+				if not arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+					return fail("Missing needle coordinates on " + key)
+				var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+				var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+				var starts := 0
+				var ends := 0
+				for i in paint.size():
+					if not uv[i].is_finite() or normals[i].length() < .95:
+						return fail("Invalid pine geometry on " + key)
+					if uv[i].x > 0.:
+						if absf(paint[i].a - .25) > .005:
+							return fail("Needle texture on pine wood or granite")
+						starts += int(uv[i].y == 0.)
+						ends += int(uv[i].y == 1.)
+				if starts < 60 or starts != ends or indices.size() > 1500 * 3:
+					return fail("Broken or oversized pine sprays on " + key)
 			var leaves := 0
 			for i in range(0, indices.size(), 3):
 				var tag := paint[indices[i]].a
