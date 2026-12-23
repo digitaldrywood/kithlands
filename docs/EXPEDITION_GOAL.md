@@ -873,7 +873,7 @@ Each region must feel like a distinct civilization with its own:
 - [x] History
 - [x] Customs · [Both choices and exchanges across the nine homelands](EXPEDITION_PROGRESS.md#december-22--what-the-towns-trade)
 - [x] NPCs
-- [ ] Enemies · [Clues on the hatchlings](EXPEDITION_PROGRESS.md#december-21--clues-on-the-hatchlings) · [Eight Far Roads patrol forms on Mac and Chrome](EXPEDITION_PROGRESS.md#december-15--far-roads-patrols). Wider review remains open.
+- [ ] Enemies · [All 27 starter encounters](EXPEDITION_PROGRESS.md#december-23--starter-enemy-silhouettes) · [Clues on the hatchlings](EXPEDITION_PROGRESS.md#december-21--clues-on-the-hatchlings) · [Eight Far Roads patrol forms on Mac and Chrome](EXPEDITION_PROGRESS.md#december-15--far-roads-patrols). Wider review remains open.
 - [x] Music and environmental sound · [Nine homeland plazas](EXPEDITION_PROGRESS.md#december-23--nine-homeland-plazas) · [Keeping the shore audible](EXPEDITION_PROGRESS.md#december-22--keeping-the-shore-audible) · [Listening across nine arrivals](EXPEDITION_PROGRESS.md#december-22--listening-across-nine-arrivals) · [Nine daytime sequences](EXPEDITION_PROGRESS.md#december-19--nine-daytime-scores) reuse the synchronized recordings.
 - [x] Quest themes
 - [x] [Regional crafting specializations](proofs/expedition-techniques/README.md)

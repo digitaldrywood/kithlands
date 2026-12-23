@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Starter enemy silhouettes
+
+Compare the [front](proofs/expedition-enemies-d1yahkaI/front.webp), [flank](proofs/expedition-enemies-d1yahkaI/side.webp), [back](proofs/expedition-enemies-d1yahkaI/rear.webp) and [attack](proofs/expedition-enemies-d1yahkaI/strike.webp) in Metal on the left and Chrome on the right. Skip the first three Far Roads enemies. Each following trio shows one homeland's first patrol, second patrol and guardian. Alden starts with a length of rope caught on a bat's wing and ends with Siltbell under a bronze bell. Look behind Kest's poacher for eggs and behind Sol's scavenger for a copper still. Brin's wolf carries crystal spines, while Vara's hound wears red and brass barding.
+
+At 7e6076b0 the Blender library grew by 584,140 bytes before packaging. Seventeen new designs attach to existing animated joints. The visual test now uses live story IDs, includes all 27 encounters and checks all nine return hunts. FIELD_ENEMY_FORMS=1 in the browser benchmark and FIELD_ENEMY_ROSTER pointing at serialized enemyForms() in the native benchmark produced 129 forms in four poses per renderer. All 516 records on each platform matched model, attachment presence and positive bounds. The 17 new forms also matched exported attachment counts. Inspected the homeland sheets on both platforms. The ropes and wing markings are subtler in Chrome. The return hunts still share silhouettes and the studio poses do not prove readability in crowded fights.
+
+Contracts borrow the same patrol IDs. At 58b79fc8 the renderer separates active contracts from starter patrols, including when the model stays the same. The headless field_motion_test.gd checks that contract elites retain their own kit at these sites through the normal spawn path.
+
 ## December 23 · Nine homeland plazas
 
 Each starter settlement has a different pair of building models in godot/region.gd. Compare the [doors and halls](proofs/expedition-daylight-bbIWqL81/paired-550.webp), [regional weather](#december-22--nine-starter-climates) and [town decisions, merchants and trades](proofs/expedition-rewards-wV4RRPuL/towns.md). The workshop views show Metal above Chrome, with the entrance and chimney sides next to each other. Each wildlife pair shows the animal undisturbed, scattering, at the top of its escape and three seconds after the visitor leaves in rain. Fenn’s fish resume swimming.
