@@ -1318,8 +1318,15 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Casting.Remaining > 0 {
 		f.Casting.Remaining -= dt
-		if f.Casting.Remaining <= 0 {
+		if f.Casting.Remaining <= impactTolerance {
 			f.finishCast()
+		}
+	}
+	var ordered [enemyID]bool
+	for i, cast := range f.Support {
+		if cast.Manual && cast.Remaining > 0 {
+			ordered[i] = true
+			f.advanceSupport(i, dt)
 		}
 	}
 	previousLeader := f.Leader
@@ -1345,7 +1352,7 @@ func (f *fieldSession) fight(dt float64) {
 		target = closest
 	}
 	f.decisions = [3]string{}
-	f.assist(dt, target)
+	f.assistAfterOrders(dt, target, ordered)
 	if previousLeader != f.Leader {
 		f.transferCast(f.Leader)
 	}

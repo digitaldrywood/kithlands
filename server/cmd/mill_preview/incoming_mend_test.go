@@ -488,3 +488,47 @@ func TestDirectedMendPreview(t *testing.T) {
 		t.Fatal("blocked preview", hint, f.Progress.Message)
 	}
 }
+
+func TestOrderedMendDeadline(t *testing.T) {
+	for _, mode := range []string{"direct", "handoff", "parallel", "late", "automatic"} {
+		t.Run(mode, func(t *testing.T) {
+			f, e := profileParty(t)
+			f.Progress.HP[tank] = 1
+			f.markCast(e, "Sweep", combatStep, 1, f.Members[tank])
+			if mode == "parallel" {
+				f.cast("spark")
+			}
+			f.castFor("mend", f.Lineup[tank])
+			if mode == "handoff" || mode == "late" || mode == "automatic" {
+				f.handoff(striker)
+			}
+			if mode == "direct" {
+				f.Casting.Remaining = combatStep
+			} else {
+				if f.Support[healer].ID != "mend" || !f.Support[healer].Manual {
+					t.Fatal("missing paid order", f.Support, f.Progress.Message)
+				}
+				f.Support[healer].Remaining = combatStep
+				if mode == "late" {
+					f.Support[healer].Remaining += .01
+				}
+				if mode == "automatic" {
+					f.Support[healer].Manual = false
+				}
+			}
+			gain := f.incomingMend()[tank]
+			hit := f.impactLoss(tank, combatStep)
+			if hit < 1 || gain < hit {
+				t.Fatal("expected rescue opportunity", gain, hit)
+			}
+			want := 1 + gain - hit
+			if mode == "late" || mode == "automatic" {
+				want = 0
+			}
+			f.fight(combatStep)
+			if got := f.Progress.HP[tank]; got != want {
+				t.Fatalf("tank HP %d, want %d", got, want)
+			}
+		})
+	}
+}

@@ -392,30 +392,42 @@ func (f *fieldSession) emergencyCounter(i int, later []tacticMove) (*foeState, f
 	return target, counter
 }
 
+func (f *fieldSession) advanceSupport(i int, dt float64) {
+	queued := &f.Support[i]
+	if i >= f.Progress.Size || f.Progress.HP[i] <= 0 || queued.Owner != f.Lineup[i] {
+		*queued = supportCast{}
+		return
+	}
+	queued.Remaining -= dt
+	if queued.Remaining > impactTolerance {
+		return
+	}
+	e := f.foe(queued.Target)
+	if e != nil && (e.Chasing || queued.Manual) || f.tacticSkill(queued.ID).Range == 0 {
+		patient, _ := strings.CutPrefix(queued.Target, "ally:")
+		f.resolveOrderedCast(queued.ID, e, !queued.Manual, patient)
+	}
+	*queued = supportCast{}
+}
+
 // Candidates are restricted to active enemies by priorityTarget. Resolve
 // their actions independently without changing the player's target or cast.
 func (f *fieldSession) assist(dt float64, focus *foeState) {
+	f.assistAfterOrders(dt, focus, [enemyID]bool{})
+}
+
+func (f *fieldSession) assistAfterOrders(dt float64, focus *foeState, ordered [enemyID]bool) {
 	for i := range enemyID {
 		queued := &f.Support[i]
 		if i >= f.Progress.Size || f.Progress.HP[i] <= 0 {
 			*queued = supportCast{}
 			continue
 		}
+		if ordered[i] {
+			continue
+		}
 		if queued.Remaining > 0 {
-			queued.Remaining -= dt
-			if queued.Owner != f.Lineup[i] {
-				*queued = supportCast{}
-				continue
-			}
-			if queued.Remaining <= 0 {
-				e := f.foe(queued.Target)
-				// A manual opener is allowed to start combat after a handoff.
-				if e != nil && (e.Chasing || queued.Manual) || f.tacticSkill(queued.ID).Range == 0 {
-					patient, _ := strings.CutPrefix(queued.Target, "ally:")
-					f.resolveOrderedCast(queued.ID, e, !queued.Manual, patient)
-				}
-				*queued = supportCast{}
-			}
+			f.advanceSupport(i, dt)
 			continue
 		}
 		// A paid cast belongs to the hero, even across a change of leader or plan.
