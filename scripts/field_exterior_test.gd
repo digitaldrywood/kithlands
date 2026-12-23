@@ -1063,6 +1063,16 @@ func _check_layers(ground: RefCounted, roster: Array) -> void:
 	var fill := BRIDGE.portrait_light()
 	_check(fill.light_cull_mask == 1 << (LAYER - 1), "Portrait light spills onto terrain")
 	_check(not fill.visible and fill.light_volumetric_fog_energy == 0., "Portrait light follows camera into fog")
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	for bounce in [0., 1.48, 2.12]:
+		for close in [1., .5, .1, 0.]:
+			BRIDGE.expose_portrait(fill, close, bounce)
+			var base := maxf(bounce, close * 1.38)
+			_check(is_equal_approx(fill.light_energy * fill.light_specular, base * .25), "Portrait highlights changed")
+			if compatibility and close > .1:
+				_check(fill.light_energy > base and fill.light_energy <= base * 1.801, "Missing or excessive portrait fill")
+			else:
+				_check(is_equal_approx(fill.light_energy, base), "Changed wide or native lighting")
 	var subjects := [{"id": "enemy", "kind": "goblin"}]
 	_check(roster.size() == 9, "Missing playable lighting rigs")
 	for founder in roster:

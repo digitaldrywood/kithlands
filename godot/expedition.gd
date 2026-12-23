@@ -98,7 +98,8 @@ var study_pull := 0.
 var study_bias := Vector3.ZERO
 var travel_pull := 0.0
 var riding_pull := 0.
-var portrait_fill := preload("res://bridge_lights.gd").portrait_light()
+const BridgeLights := preload("res://bridge_lights.gd")
+var portrait_fill := BridgeLights.portrait_light()
 var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
@@ -3056,7 +3057,7 @@ func _follow_party(dt: float) -> void:
 			tint = tint.lerp(reflected, weight)
 		portrait_fill.light_color = tint
 		portrait_fill.position = center + offset
-		portrait_fill.light_energy = maxf(bounce, close * 1.38)
+		BridgeLights.expose_portrait(portrait_fill, close, bounce)
 	if OS.has_feature("android") and booted and get_viewport().disable_3d:
 		get_viewport().disable_3d = false
 		# A first shader compile may outlast the request timeout. Let this

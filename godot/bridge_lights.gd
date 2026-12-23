@@ -28,6 +28,15 @@ static func portrait_light() -> OmniLight3D:
 	return fill
 
 
+static func expose_portrait(fill: OmniLight3D, close: float, bounce: float) -> void:
+	var energy := maxf(bounce, close * 1.38)
+	var lift := 1.
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		lift += .8 * smoothstep(.1, 1., close)
+	fill.light_energy = energy * lift
+	fill.light_specular = .25 / lift
+
+
 func _cell(point: Vector3) -> Vector2i:
 	return Vector2i(floori(point.x / REACH), floori(point.z / REACH))
 

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Armor in sun and moonlight
+
+[Sunlight](proofs/expedition-wardrobe-cMLLTsCH/sunI.webp) and [moonlight](proofs/expedition-wardrobe-cMLLTsCH/moonI.webp) show each starter in three views, Metal, previous Chrome and revised Chrome. The controlled scene uses a 600 by 600 viewport, the homeland sky and fog, a 35 degree camera and the close portrait light. The background isolates each outfit from nearby lamps and buildings. [Mean gray values](proofs/expedition-wardrobe-cMLLTsCH/final.csv) use a 96 by 160 crop starting at pixel 252, 243 on the original frames. The mean absolute difference from Metal fell from 21.66 to 6.37 out of 255. Sixteen of eighteen views came closer. Alden’s mail remains brighter than Metal by 8.17 in sunlight and 5.65 in moonlight. Excluding ringmail from the color adjustment reduced the excess from 17.27 and 14.50.
+
+The Web export adjusts vertex color on eight materials. python3 -B scripts/expedition_scenes_test.py passed eight tests, including comparisons against all nine models, the wardrobe and class mantles. The staged RGB changes preserve alpha, geometry, animation data and the source files. The close compatibility light increases diffuse illumination while holding the product of energy and specular strength steady. The headless field_exterior_test.gd passed in gl_compatibility and forward_plus, including wide views, reef and orchard bounce and 38 starter outfits. The Brotli core increased by 12,646 bytes to 21,084,408 bytes.
+
+[Desktop](proofs/expedition-wardrobe-cMLLTsCH/outfits.webp) and [touch layout](proofs/expedition-wardrobe-cMLLTsCH/touch.webp) compare Alden in mail, leather, cloth and plate from node client/e2e/expedition-headwear.mjs 24489 --outfits and the same run with --touch. The touch view is emulated in Chrome. Physical Android performance remains open.
+
 ## December 23 · A visitor blocks a speaker
 
 [The Kest courier](proofs/expedition-wardrobe-cMLLTsCH/hold.webp) stops when two visitors block the next step. Rows one and two compare the old and new stops in Metal at 60 Hz. The last two rows compare the restarts. The free foot settles while the planted foot stays in place. The speaker resumes the interrupted step when the path clears.

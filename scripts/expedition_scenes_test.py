@@ -31,6 +31,42 @@ class StartupPackTest(unittest.TestCase):
                 result[start:end] = source[start:end]
         self.assertEqual(result, source)
 
+    def test_portrait_grade_only_changes_selected_rgb(self):
+        assets = Path(__file__).resolve().parents[1] / "godot/assets"
+        self.assertNotIn("ringmail", meshes.PORTRAIT_MATERIALS)
+        for name in meshes.portrait_meshes():
+            with self.subTest(name=name):
+                source = (assets / f"{name}.glb").read_bytes()
+                result = bytearray(meshes.grade_portrait(source))
+                self.assertTrue(result != source, f"{name} stayed ungraded")
+                visited = set()
+                count = struct.unpack_from("<I", source, 12)[0]
+                doc = json.loads(source[20 : 20 + count])
+                for mesh in doc["meshes"]:
+                    for part in mesh["primitives"]:
+                        if doc["materials"][part["material"]]["name"] not in meshes.PORTRAIT_MATERIALS:
+                            continue
+                        if "COLOR_0" not in part["attributes"]:
+                            continue
+                        index = part["attributes"]["COLOR_0"]
+                        if index in visited:
+                            continue
+                        visited.add(index)
+                        attr = doc["accessors"][index]
+                        self.assertEqual(attr["componentType"], 5123)
+                        view = doc["bufferViews"][attr["bufferView"]]
+                        stride = view.get("byteStride", 8 if attr["type"] == "VEC4" else 6)
+                        start = 28 + count + view.get("byteOffset", 0) + attr.get("byteOffset", 0)
+                        for i in range(attr["count"]):
+                            offset = start + stride * i
+                            before = struct.unpack_from("<3H", source, offset)
+                            after = struct.unpack_from("<3H", result, offset)
+                            for old, new in zip(before, after):
+                                if new < old or new - old > 7000 or (not old and new):
+                                    self.fail(f"{name} unexpected color change {old} to {new}")
+                            result[offset : offset + 6] = source[offset : offset + 6]
+                self.assertTrue(result == source, f"{name} changed outside the RGB channels")
+
     def test_startup_graph(self):
         root = Path(__file__).resolve().parents[1]
         packs = heroes.pack_sources(root / "shared/field_origins.json")

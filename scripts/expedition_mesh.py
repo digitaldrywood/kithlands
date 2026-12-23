@@ -63,7 +63,32 @@ def trim(source: bytes) -> bytes:
     return head + meta + struct.pack("<I4s", len(data), tag) + data
 
 
+PORTRAIT_MATERIALS = {
+    "skin", "steel", "cloth", "leather", "Kingfisher", "Stormblue", "Obsidian", "locks"
+}
+
+
+def portrait_meshes():
+    origins = Path(__file__).resolve().parents[1] / "shared/field_origins.json"
+    stories = json.loads(origins.read_text())["stories"]
+    return ["hero", "wardrobe", "career_mantles", *(story["id"] for story in stories[1:])]
+
+
 def grade_civic_cloth(source: bytes) -> bytes:
+    def selected(doc, node, prim):
+        return node["name"].endswith(("Jacket", "Sleeve", "Wrap", "Coat", "Hat", "Breeches"))
+
+    return grade_colors(source, selected, 0.74)
+
+
+def grade_portrait(source: bytes) -> bytes:
+    def selected(doc, node, prim):
+        return doc["materials"][prim["material"]]["name"] in PORTRAIT_MATERIALS
+
+    return grade_colors(source, selected, 0.76)
+
+
+def grade_colors(source: bytes, selected, exponent: float) -> bytes:
     magic, version, size, count, tag = struct.unpack_from("<4sIII4s", source)
     assert (magic, version, size, tag) == (b"glTF", 2, len(source), b"JSON")
     doc = json.loads(source[20 : 20 + count])
@@ -73,22 +98,29 @@ def grade_civic_cloth(source: bytes) -> bytes:
     colors = {
         prim["attributes"]["COLOR_0"]
         for node in doc["nodes"]
-        if node["name"].endswith(("Jacket", "Sleeve", "Wrap", "Coat", "Hat", "Breeches"))
+        if "mesh" in node
         for prim in doc["meshes"][node["mesh"]]["primitives"]
-        if "COLOR_0" in prim["attributes"]
+        if "COLOR_0" in prim["attributes"] and selected(doc, node, prim)
     }
     for index in colors:
         attr = doc["accessors"][index]
         view = doc["bufferViews"][attr["bufferView"]]
-        assert attr["type"] in ("VEC3", "VEC4") and attr["componentType"] == 5126
+        assert attr["type"] in ("VEC3", "VEC4") and attr["componentType"] in (5123, 5126)
         assert view["buffer"] == 0 and "sparse" not in attr
-        stride = view.get("byteStride", 12 if attr["type"] == "VEC3" else 16)
+        packed = attr["componentType"] == 5123
+        assert not packed or attr.get("normalized")
+        fmt = "<3H" if packed else "<3f"
+        width = 2 if packed else 4
+        stride = view.get("byteStride", width * (3 if attr["type"] == "VEC3" else 4))
         start = 28 + count + view.get("byteOffset", 0) + attr.get("byteOffset", 0)
         for i in range(attr["count"]):
             offset = start + stride * i
-            rgb = struct.unpack_from("<3f", source, offset)
-            graded = [max(0.0, c) ** 0.74 for c in rgb]
-            struct.pack_into("<3f", result, offset, *graded)
+            rgb = struct.unpack_from(fmt, source, offset)
+            if packed:
+                graded = [round(65535 * (c / 65535) ** exponent) for c in rgb]
+            else:
+                graded = [max(0.0, c) ** exponent for c in rgb]
+            struct.pack_into(fmt, result, offset, *graded)
     return bytes(result)
 
 
@@ -161,6 +193,9 @@ if __name__ == "__main__":
     if sys.argv[2:] in (["web"], ["build"]):
         civic = path.with_name("civic.glb")
         civic.write_bytes(grade_civic_cloth(civic.read_bytes()))
+        for name in portrait_meshes():
+            mesh = path.with_name(f"{name}.glb")
+            mesh.write_bytes(grade_portrait(mesh.read_bytes()))
     source = path.read_bytes()
     result = trim(source)
     print(f"Expedition mill {len(source):,} → {len(result):,} bytes")
