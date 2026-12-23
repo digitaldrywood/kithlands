@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · Turning with a target
+
+With 1450e5cc you can turn or move away from a selected enemy without clearing the target. Release the controls and your hero faces the enemy again. Attacks, channels, mending and rescues keep their aim. Ran godot --headless --path godot --script "$PWD/scripts/field_stride_test.gd" with and without -- --target-turn, plus field_support_test.gd. The new case failed before the change and passed at 30, 60 and 120 Hz.
+
+Guides now pivot before stepping toward someone behind them. The 54 start and resume cases in field_civic_test.gd -- --departure passed after 7dc54741. On 3e167919, the lateral reach calculation ends at the ankle. In --escort, Alden’s peak corner slip at 120 Hz dropped from 0.426 to 0.087 m/s. All 27 routes passed, along with --instructor-crossing.
+
+I ran FIELD_STRIDE_STUDY=1 FIELD_PORT=23389 PROFILE_OUT="$d/native" bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60. The [gameplay views](proofs/expedition-strides-rmpSPLRE/party.webp) show the nine founders at frame 107. Each sheet reads left to right across two rows from the side, then two from behind. Each founder walked, ran, turned a quarter circle and stopped after 3.772 m. The long robes hide part of Rook’s and Mira’s footwork. These are scripted travel poses without an enemy selected. They do not verify live combat steering.
+
+[Alden](proofs/expedition-strides-rmpSPLRE/alden.webp) · [Rook](proofs/expedition-strides-rmpSPLRE/rook.webp) · [Mira](proofs/expedition-strides-rmpSPLRE/mira.webp) · [Brin](proofs/expedition-strides-rmpSPLRE/brin.webp) · [Kest](proofs/expedition-strides-rmpSPLRE/kest.webp) · [Fenn](proofs/expedition-strides-rmpSPLRE/fenn.webp) · [Vara](proofs/expedition-strides-rmpSPLRE/vara.webp) · [Oren](proofs/expedition-strides-rmpSPLRE/oren.webp) · [Sol](proofs/expedition-strides-rmpSPLRE/sol.webp)
+
 ## December 22 · The reed landing and the road home
 
 [Oren’s landing](proofs/expedition-lantern-qLjqLnkB/landing.webp) now has tied posts at opposite corners, a basket and captive reeds. The oak surface shows dark board edges and fasteners. Metal is above Chrome, with noon, night and rain from left to right. On b8110ae2 the embedded Mac profile on 23383 and browser profile on 23384 passed --compare-climate for all 27 views. I checked the landing and the bridges near Alden. The bright line of fasteners still looks regular at close range.
