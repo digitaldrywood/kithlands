@@ -22,38 +22,55 @@ const GROUNDS := [
 	preload("res://gallery/oren.webp")
 ]
 const GLYPHS := {
-	"guard":"guard", "block":"bedrock", "heavy":"ward", "threat":"anchor",
-	"cost":"moonwell", "veil":"barrier", "shielded":"oath", "freeze":"rime",
-	"tempo":"gale", "cooldown":"song", "siphon":"leech", "wound":"slash",
-	"rescue":"rally", "restore":"mend", "far":"chain", "close":"rush",
-	"ambush":"roots", "bloom":"bloom", "spark":"spark", "cast":"tide",
-	"stun":"interrupt", "control":"frost", "brace":"quake", "fury":"caldera"
-}
-const CORE := {
-	"Tank": ["guard", "bedrock", "slash", "interrupt"],
-	"DPS": ["gale", "rush", "slash", "leech"],
-	"Healer": ["mend", "rally", "moonwell", "tide"],
+	"guard": ICONS.guard,
+	"block": ICONS.ward,
+	"heavy": preload("res://icons/impact.svg"),
+	"threat": preload("res://icons/eye.svg"),
+	"cost": ICONS.moonwell,
+	"veil": ICONS.barrier,
+	"shielded": ICONS.oath,
+	"freeze": ICONS.rime,
+	"tempo": ICONS.gale,
+	"cooldown": preload("res://icons/hourglass.svg"),
+	"siphon": ICONS.leech,
+	"wound": preload("res://icons/blood.svg"),
+	"rescue": ICONS.rally,
+	"restore": ICONS.mend,
+	"far": preload("res://icons/bow.svg"),
+	"close": preload("res://icons/dagger.svg"),
+	"ambush": preload("res://icons/eye.svg"),
+	"bloom": ICONS.bloom,
+	"spark": ICONS.spark,
+	"cast": ICONS.tide,
+	"stun": ICONS.interrupt,
+	"control": ICONS.roots,
+	"brace": ICONS.bedrock,
+	"fury": ICONS.caldera,
+	"attack": preload("res://icons/swords.svg"),
+	"resolve": preload("res://icons/resolve.svg"),
+	"slayer": preload("res://icons/slayer.svg"),
+	"slash": ICONS.slash,
+	"rush": ICONS.rush,
+	"interrupt": ICONS.quake,
 }
 const SPECIALTY := {
-	"oath": ["guard", "oath", "ward", "barrier"],
-	"song": ["song", "interrupt", "rally", "moonwell"],
-	"anchor": ["anchor", "quake", "chain", "ward"],
-	"cleave": ["rush", "quake", "slash", "rally"],
-	"flame": ["spark", "caldera", "caldera", "spark"],
-	"spring": ["bloom", "gale", "tide", "bloom"],
-	"ward": ["ward", "barrier", "guard", "quake"],
-	"chain": ["chain", "roots", "anchor", "chain"],
-	"barrier": ["barrier", "ward", "guard", "potion"],
-	"frost": ["frost", "rime", "quake", "frost"],
-	"bloom": ["roots", "bloom", "roots", "bloom"],
-	"leech": ["moonwell", "leech", "mend", "leech"]
+	"oath": ["ward", "barrier"],
+	"song": ["rally", "moonwell"],
+	"anchor": ["chain", "ward"],
+	"cleave": ["slash", "rally"],
+	"flame": ["caldera", "spark"],
+	"spring": ["tide", "bloom"],
+	"ward": ["guard", "quake"],
+	"chain": ["anchor", "chain"],
+	"barrier": ["guard", "potion"],
+	"frost": ["quake", "frost"],
+	"bloom": ["roots", "bloom"],
+	"leech": ["mend", "leech"]
 }
 var current := ""
 var selected := 0
 var data: Dictionary
-var role := "Tank"
 var career := "cleave"
-var sigils: Array[Texture2D] = []
 var guide := Label.new()
 var totals := [0, 0, 0]
 var options: Array[Button] = []
@@ -341,7 +358,7 @@ func _branches() -> void:
 	var factor := minf(crop.x / bounds.size.x, crop.y / bounds.size.y)
 	var extent := bounds.size * factor
 	paths.draw_texture_rect_region(image, bounds, Rect2((crop - extent) * .5, extent))
-	paths.draw_rect(bounds, Color("090a13c1"))
+	paths.draw_rect(bounds, Color("090a13ce"))
 	paths.draw_rect(bounds, BRONZE, false, 1.)
 	for slot in 12:
 		var index := _index(active_tree, slot)
@@ -369,30 +386,10 @@ func _branches() -> void:
 			_caption(paths, "OR", Vector2(x, y + 10.), 56., 15, GOLD, true)
 
 
-func _sigils() -> void:
-	sigils.resize(data.choices.size())
-	for tree_id in 3:
-		var used := []
-		for slot in 12:
-			var i := _index(tree_id, slot)
-			var kind: String = data.choices[i].get("kind", "")
-			var glyph: String = GLYPHS.get(kind, kind)
-			if i < 6:
-				glyph = CORE[role][i] if i < 4 else SPECIALTY[career][i - 4]
-			if not ICONS.has(glyph) or glyph in used:
-				var keys := ICONS.keys()
-				var start := (tree_id * 7 + slot * 3) % keys.size()
-				for step in keys.size():
-					var candidate: String = keys[(start + step) % keys.size()]
-					if candidate not in used and candidate not in ["potion", "retreat", "bag"]:
-						glyph = candidate
-						break
-			used.append(glyph)
-			sigils[i] = ICONS[glyph]
-
-
 func _art(i: int, compare: bool) -> Texture2D:
-	return ICONS[SPECIALTY[career][i + 2]] if compare else sigils[i]
+	if compare:
+		return ICONS[SPECIALTY[career][i]]
+	return GLYPHS.get(data.choices[i].get("kind", ""), ICONS.guard)
 
 
 func _tile(c: Control, center: Vector2, edge: float, image: Texture2D, tint: Color, chosen: bool, muted: bool) -> void:
@@ -403,7 +400,7 @@ func _tile(c: Control, center: Vector2, edge: float, image: Texture2D, tint: Col
 	c.draw_rect(rect.grow(5.), DARK)
 	c.draw_rect(rect.grow(4.), tint, false, 1.5)
 	c.draw_rect(rect.grow(2.), BRONZE.darkened(.35), false, 2.)
-	c.draw_texture_rect(image, rect, false, Color("978d88") if muted else Color.WHITE)
+	c.draw_texture_rect(image, rect, false, Color("aaa39b") if muted else Color.WHITE)
 	c.draw_rect(rect, tint.lightened(.23), false, 1.)
 	for dx in [-1., 1.]:
 		for dy in [-1., 1.]:
@@ -441,11 +438,17 @@ func _node(b: Button, i: int, compare: bool) -> void:
 		var width := center.x - edge * .5 - 27. if left else b.size.x - center.x - edge * .5 - 27.
 		var x := center.x - edge * .5 - 19. - width * .5 if left else center.x + edge * .5 + 19. + width * .5
 		var label := Rect2(x - width * .5, center.y - 19., width, 36.)
-		var ink := GOLD if highlight else PAPER if available else Color("dbd6cb")
-		b.draw_rect(label, Color("472911ec") if highlight else Color("0c0d13de"))
+		var ink := GOLD if highlight else PAPER if available else Color("efe9df")
 		if highlight:
+			b.draw_rect(label, Color("472911ec"))
 			b.draw_rect(label, GOLD, false, 1.)
-		_caption(b, entry.name, label.get_center(), width - 6., 18, ink)
+		var font := b.get_theme_default_font()
+		var words := String(entry.name).split(" ", false, 1)
+		if words.size() == 2 and font.get_string_size(entry.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x > width - 6.:
+			for line in 2:
+				_caption(b, words[line], label.get_center() + Vector2(0., line * 18. - 9.), width - 6., 17, ink)
+		else:
+			_caption(b, entry.name, label.get_center(), width - 6., 19, ink)
 	_tile(b, center, edge, _art(i, compare), GOLD if highlight else tint if available else BRONZE, chosen, not available and not highlight)
 	var y := center.y + edge * .5
 	if compare:
@@ -564,14 +567,10 @@ func refresh(hero: Dictionary) -> void:
 		remembered[active_tree] = selected
 		advanced = false
 		scroll_vertical = 0
-	role = hero.get("role", "Tank")
-	if not CORE.has(role):
-		role = "Tank"
 	career = path if SPECIALTY.has(path) else "cleave"
 	current = key
 	data = update.duplicate(true)
 	if not data.is_empty():
-		_sigils()
 		totals.fill(0)
 		for i in data.choices.size():
 			totals[_tree(i)] += int(data.choices[i].rank)
@@ -632,6 +631,8 @@ func _explain(entry: Dictionary) -> void:
 	description.text = entry.detail
 	if entry.learned and entry.get("next_detail"):
 		description.text += "\nNext rank   " + entry.next_detail
+	if entry.get("requirement"):
+		description.text += "\n" + entry.requirement
 	var branch := _tree(selected)
 	var name: String = data.trees[branch]
 	if not confirming and entry.get("warning") and entry.has("action"):
@@ -642,23 +643,22 @@ func _explain(entry: Dictionary) -> void:
 		guide.text = entry.reason
 		guide.add_theme_color_override("font_color", WARNING)
 		return
-	if entry.rank == entry.max_rank:
-		guide.text = "Active in combat. No hotkey needed."
-	elif not entry.get("action"):
-		guide.text = entry.get("reason", "")
+	if entry.rank < entry.max_rank and not entry.get("action"):
+		var reason: String = entry.get("reason", "").trim_suffix(".")
 		if entry.get("required_points", 0) > totals[branch] and entry.get("requires") and not entry.requires.any(func(i): return data.choices[int(i)].learned):
-			guide.text += " and %d points in %s." % [entry.required_points, name]
+			reason += " and %d points in %s" % [entry.required_points, name]
+		guide.text = reason + "." if reason else ""
 		if not data.available and data.next:
 			guide.text += " Earn %d XP with this hero for another point." % (data.next - data.xp)
-		elif not data.at_camp and not guide.text.contains("camp"):
-			guide.text += " Train at camp."
-	else:
-		guide.text = "Applies automatically."
-	if not data.spent and not data.available and data.next:
-		guide.text += " Gain XP from quests and combat."
-	elif data.available and not data.at_camp:
-		guide.text += " Stand near a rest or recruitment site outside combat."
-	elif totals[branch] < 30 and not guide.text.begins_with("Requires"):
+			if not data.spent:
+				guide.text += " Gain XP from quests and combat."
+		elif not data.at_camp:
+			if reason.contains("camp"):
+				guide.text = ""
+			guide.text = (guide.text + " Train at a rest or recruitment site outside combat.").strip_edges()
+		return
+	guide.text = "No hotkey needed."
+	if totals[branch] < 30:
 		guide.text += " Next row at %d points in %s." % [(floori(totals[branch] / 5.) + 1) * 5, name]
 
 

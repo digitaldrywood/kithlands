@@ -358,6 +358,41 @@ func TestAbilityRoadmapSave(t *testing.T) {
 	}
 }
 
+func TestTalentSignatureRequirements(t *testing.T) {
+	for _, hero := range trainingCareers(fresh(t)) {
+		t.Run(hero.ClassID, func(t *testing.T) {
+			f := marchingTrio(t)
+			for _, h := range f.heroes {
+				f.unlock(h.ID)
+			}
+			f.changeClass(hero.ID + ":" + hero.ClassID)
+			f.swap(hero.ID)
+			check := func(active bool) {
+				t.Helper()
+				if f.signatures() != active || f.hero(hero.ID).ClassID != hero.ClassID {
+					t.Fatal("unexpected party or class")
+				}
+				for _, c := range f.talentFrame(hero.ID).Choices {
+					want := ""
+					if !active && strings.HasPrefix(c.Detail, hero.Signature+" ") {
+						want = "Takes effect at party level 4 with 3 heroes."
+					}
+					if c.Requirement != want {
+						t.Errorf("%s: %q got %q, want %q", c.Name, c.Detail, c.Requirement, want)
+					}
+				}
+			}
+			check(false)
+			f.awardXP(3000)
+			check(true)
+			if !f.beginSolo(hero.ID) {
+				t.Fatal("could not leave party")
+			}
+			check(false)
+		})
+	}
+}
+
 func TestTalentTreeCareers(t *testing.T) {
 	for _, hero := range trainingCareers(fresh(t)) {
 		t.Run(hero.ClassID, func(t *testing.T) {

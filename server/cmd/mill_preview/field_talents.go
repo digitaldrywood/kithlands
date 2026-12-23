@@ -191,6 +191,7 @@ type talentView struct {
 	Reset           string             `json:"reset,omitempty"`
 }
 type talentChoice struct {
+	Requirement    string `json:"requirement,omitempty"`
 	Warning        string `json:"warning,omitempty"`
 	Excludes       []int  `json:"excludes,omitempty"`
 	Tree           int    `json:"tree"`
@@ -405,6 +406,7 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	if v.AtCamp && mask != 0 && f.Gold >= v.ResetCost {
 		v.Reset = fmt.Sprintf("%sreset:%d:%d", base, t.ResetCount, v.ResetCost)
 	}
+	signatures := f.signatures()
 	for i, n := range class.tree {
 		pos := talentPositions[i]
 		rank := t.talentRank(slot, i)
@@ -412,6 +414,12 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 		c := talentChoice{
 			Name: n.Name, Detail: class.details[i][max(1, rank)], Kind: n.Kind, Requires: pos.requires,
 			Learned: rank > 0, Rank: rank, MaxRank: limit, Tree: pos.tree, Tier: pos.tier, RequiredPoints: pos.tier * 5,
+		}
+		if !signatures {
+			switch n.Kind {
+			case "veil", "brace", "freeze", "siphon", "bloom":
+				c.Requirement = fmt.Sprintf("Takes effect at party level %d with %d heroes.", f.rules.SignatureLevel, enemyID)
+			}
 		}
 		if rank < limit {
 			c.NextDetail = class.details[i][rank+1]

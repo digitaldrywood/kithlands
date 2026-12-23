@@ -73,6 +73,9 @@ func _run() -> void:
 		choice.max_rank = 5
 		choice.requires = []
 	book.choices[1].requires = [0]
+	book.choices[0].kind = "cooldown"
+	book.choices[1].kind = "slayer"
+	book.choices[6].kind = "slayer"
 	for i in 2:
 		book.techniques.append({
 			"name": "Fork %d" % i, "detail": "Distinct benefit %d" % i,
@@ -85,6 +88,9 @@ func _run() -> void:
 		view.refresh(hero.duplicate(true))
 		for frame in 5:
 			await process_frame
+		assert(view._art(0, false).resource_path.ends_with("/hourglass.svg"))
+		assert(view._art(1, false).resource_path.ends_with("/slayer.svg"))
+		assert(view._art(6, false) == view._art(1, false))
 		assert(view.narrow == (size_px.x < 740.))
 		assert(not view.progress.get_rect().intersects(view.swap.get_rect()))
 		assert(not view.milestone.get_rect().intersects(view.swap.get_rect()))
@@ -112,6 +118,27 @@ func _run() -> void:
 		assert(view.active_tree == 0 and view.selected == 1 and not view.learn.disabled)
 		view.tabs[1].pressed.emit()
 		assert(view.active_tree == 1 and view.selected == 3 and view.learn.disabled)
+		var alone := hero.duplicate(true)
+		var training: Dictionary = alone.talents
+		training.at_camp = false
+		var choice: Dictionary = training.choices[3]
+		choice.requirement = "Takes effect at party level 4 with 3 heroes."
+		choice.reason = "Requires Clear mind"
+		choice.requires = [2]
+		view.refresh(alone)
+		assert(view.guide.text == "Requires Clear mind. Train at a rest or recruitment site outside combat.")
+		assert(view.description.text.contains(choice.requirement))
+		choice.reason = "Visit camp to train."
+		view.refresh(alone)
+		assert(view.guide.text == "Train at a rest or recruitment site outside combat.")
+		choice.learned = true
+		choice.rank = choice.max_rank
+		choice.reason = "Max rank"
+		view.refresh(alone)
+		assert(view.description.text.contains(choice.requirement) and not view.guide.text.contains("Active"))
+		assert(view.learn.disabled and not view.guide.text.contains("Train at"))
+		view.refresh(hero.duplicate(true))
+		assert(not view.description.text.contains(choice.requirement))
 		view.swap.pressed.emit()
 		assert(view.advanced and view.learn.disabled and view.milestone.text.contains("359 XP"))
 		assert(view.techniques.is_visible_in_tree() and not view.paths.is_visible_in_tree())
