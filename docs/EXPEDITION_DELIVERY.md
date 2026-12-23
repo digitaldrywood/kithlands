@@ -10,7 +10,7 @@ Look for the [shell road meeting the spiral](proofs/expedition-landings-PnFgj1zC
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23382/Kithlands.app) to play build 0166a8bf. It includes Vara’s dial, Brin’s track, Kest’s lantern and the animal movement fixes. The app has separate saves. All 38 race and class combinations passed [headless creation, arrival, first quest and reload](EXPEDITION_PROGRESS.md#december-22--returning-to-the-quarry). The 155 MiB app is signed for local play. See [Mac build and test instructions](EXPEDITION.md#local-mac-application).
+[Open the local Apple silicon app](../client/tmp/expedition-23544/Kithlands.app) to play build 32092340. It has separate saves. All 38 race and class combinations passed [headless creation, arrival, first quest and reload](EXPEDITION_PROGRESS.md#december-22--returning-to-the-stable-and-the-shore). The 155 MiB app is signed for local play. See [Mac build and test instructions](EXPEDITION.md#local-mac-application).
 
 ## Your first quest
 
@@ -24,6 +24,10 @@ Look for the [shell road meeting the spiral](proofs/expedition-landings-PnFgj1zC
 [Starter areas](#starter-areas) · [Quest leads and crafting](#quest-leads-and-crafting) · [Party controls](EXPEDITION_PARTY_PLAY.md) · [Android setup](EXPEDITION_ANDROID.md)
 
 ## Try the latest changes
+
+In Choose Your Hero, select Armor and drag the model sideways. Watch the [empty hand](proofs/expedition-palms-35XnXTxn/creator.jpg) open, then use Preview Strike to see the weapon return. In the equipment panel, inspect an empty ring slot to see the [finger positions](proofs/expedition-palms-35XnXTxn/inspection.webp) up close.
+
+Try a [mounted turn](proofs/expedition-bridge-turn-7vak9KTi/turns.webp) across the start of an incline. Compare the [nine stable previews](proofs/expedition-bridge-turn-7vak9KTi/stable.webp), then check the [waterfront](proofs/expedition-daylight-bbIWqL81/paired-548.webp) or compare [daylight and moonlight across all nine homelands](EXPEDITION_PROGRESS.md#december-22--daylight-across-nine-homelands).
 
 - In either new build, look down into the [molten vent at Ashfall](proofs/expedition-vent-ChiNoi7d/melt.webp). The old surface is above the revised pool.
 

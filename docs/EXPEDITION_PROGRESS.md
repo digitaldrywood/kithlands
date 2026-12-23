@@ -1,5 +1,29 @@
 # Expedition production ledger
 
+## December 22 · Returning to the stable and the shore
+
+The local browser preview and Apple silicon app use 32092340. I ran node client/e2e/expedition-headwear.mjs 23543 --touch on a new save, tested both motion settings in node client/e2e/expedition-turn.mjs 23543 --keepsake --speaker-left and compared the [creator from the front and side](proofs/expedition-palms-35XnXTxn/creator.jpg) on the previous and new releases. Compare the lowered glove at the right of the image. The previous release is above. The pack served at port 23403 matched the build and the save matched its pre-switch backup.
+
+FIELD_PORT=23544 FIELD_TEMP_APP=1 bash scripts/expedition.command app produced a 155 MiB local application. codesign --verify --deep --strict passed and all 206 packaged JSON files matched shared data. The launcher passed --headless --origin=HERO --class=PATH for all 38 supported pairings, including character creation, homeland arrival, first quest and save reload. The packaged tests use the dummy renderer. The separate native images below use the embedded Metal renderer.
+
+## December 22 · Daylight across nine homelands
+
+The seven homelands outside the reef and orchard now have their own color curves for Metal and Chrome. Vara’s snow rolls off near white and Alden’s shaded boards come up in brightness. In a first pass the ice fields lost contrast at night. I pulled the shadow colors back in Vara, Mira and Sol. The grade tests exercise a round trip through every homeland, the vault, court and delta, with all three color channels increasing throughout each curve.
+
+Compare [sunlight](proofs/expedition-daylight-bbIWqL81/sun.webp), [night](proofs/expedition-daylight-bbIWqL81/moon.webp) and [regional weather](proofs/expedition-daylight-bbIWqL81/weather.webp) on build 32092340. Each sheet shows Metal above Chrome. The three rows in each half are Alden, Brin and Fenn, Kest, Mira and Oren, then Rook, Sol and Vara. On the [exposure sheet](proofs/expedition-daylight-bbIWqL81/exposure.csv), the average absolute difference in median brightness on a 255-point scale fell from 11.9 to 4.6 in daylight, 5.3 to 3.9 in moonlight and 6.1 to 3.8 in local weather. The previous climate views are from 5dca77bd. A median cannot distinguish light bleeding through a roof from a well-lit trail.
+
+[Doors and halls](proofs/expedition-daylight-bbIWqL81/paired-550.webp) shows the hall on the left and house on the right, Metal then Chrome in each pair. The earlier building values come from the [facade comparison](proofs/expedition-facades-egW0AiPq/exposure.csv). The mean gap at houses fell from 20.3 to 16.1 and at halls from 16.2 to 12.6. The gap at Vara’s hall remains 36 points. The windows and shaded ground are dimmer in Chrome. Mira’s hall improved from 36 to 27. The wider snowfield in Vara is within five points, so raising the brightness of the whole zone would cost snow detail.
+
+[Water and lava edges](proofs/expedition-daylight-bbIWqL81/paired-548.webp) shows Alden, Oren, Rook and Sol from top to bottom, with a close pair and a wider pair on each row. The camera starts at the intersection of the terrain height and liquid level in the live mesh. Alden’s grass and Oren’s lanterns frame the water. Rook’s reflected glow is weaker in Chrome and Sol’s water looks greener. These views cover the four starter regions with exposed water or lava surfaces. The Far Roads still need a separate review.
+
+I ran field_region_climate_test.gd and field_grade_test.gd under both headless renderers. The climate tests checked 72 samples per renderer. The embedded Metal profile and headless Chrome profile used FIELD_CLIMATE_FRONTS and FIELD_CLIMATE for 27 views, FIELD_BANKS for eight and FIELD_FOUNDATIONS for 18. FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate with the corresponding mode, report, Metal log and capture prefix verified all 53 camera pairs from the same clean revision. The earlier uncommitted trial did not qualify.
+
+## December 22 · Opening the empty hand
+
+[Inspecting an empty ring slot](proofs/expedition-palms-35XnXTxn/inspection.webp) compares the old right hand with the new pose for Alden, Rook, Brin, Mira, Fenn, Vara, Sol, Kest and Oren. Each pair starts with the hand wrapped around an invisible handle. In the new view the fingers ease apart over 180 ms. Fenn’s webbing moves with them. A small turn separates the fingers from the flasks on the shoulder. Practice closes the hand as the weapon returns.
+
+Blender 4.2.2 rebuilt forge_heroes and forge_kin. The set of right wrist positions in each base mesh matched 5dca77bd. Fenn’s webbing has 28 more vertex entries in the export with the same triangle count. The embedded Metal close-ups used the equipment panel’s empty ring_2 view. The headless field_inspection_test.gd and field_class_picker_test.gd runs checked hand poses, the first 50 ms of release, full relaxation and the return to a visible weapon.
+
 ## December 22 · Coats in daylight
 
 [The bay at the bridge](proofs/expedition-bridge-turn-7vak9KTi/coat.webp) shows Metal, the earlier Chrome build and the updated Chrome build from top to bottom. The browser now lifts the base color before adding the pattern of the hair. In the first uphill view the flank averaged RGB 147, 69, 44 on Metal. Chrome moved from 87, 51, 36 to 126, 62, 41. This samples one 24 by 20 pixel patch at 357, 333 in the 960 by 540 version of climb03. Chrome still has darker shadows across the scene.
