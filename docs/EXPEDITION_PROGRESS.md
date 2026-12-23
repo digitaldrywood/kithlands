@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 23 · Recognizing the trainers
+
+Pip wears a lamp cap and carries a smith’s hammer. Pella wears a head wrap and carries a shuttle. Compare their jackets and tools with a courier from three angles [across the native shift cycle](proofs/expedition-teachers-U07VFOby/shifts.webp). At night they carry lanterns and recover their tools at daybreak. In Chrome, [a mounted party passes the smithy](proofs/expedition-teachers-U07VFOby/smith.webp) and [Pella opens the cooking lesson near the oven](proofs/expedition-teachers-U07VFOby/oven.webp). These checks cover two trainers. Other residents still need review.
+
 ## December 23 · Resume a paid hunt
 
 From R → Homelands, choose the hero marked [Hunting](proofs/expedition-rare-XiULnpwX/958.webp) or [Trophy](proofs/expedition-rare-XiULnpwX/957.webp). [Portrait layout](proofs/expedition-rare-XiULnpwX/portrait.webp) keeps the local quest available beside the hunt. Chrome mouse input on isolated saves confirmed the correct pin after travel for Miller’s Ghost and The False Oath. [Arrival](proofs/expedition-rare-XiULnpwX/arrival.webp) now names the trophy and explains manual pickup. The desktop and portrait Godot harness used 18 real camp frames across nine homelands at each size. The portrait check used a Mac viewport.
