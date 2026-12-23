@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Talents and equipment
+
+[Vanguard at one rank](proofs/expedition-scaling-oSSVpUcu/rank-1.webp), [four ranks](proofs/expedition-scaling-oSSVpUcu/rank-4.webp) and [five ranks](proofs/expedition-scaling-oSSVpUcu/rank-5.webp) shows the trained percentage in brackets. A five-rank primary strike gets 10% after weapon power. The other eligible damage bonuses add to that percentage before rounding. The second tree lets a central talent lead to either fork. The [third tree](proofs/expedition-scaling-oSSVpUcu/panel-anchor-alt-2-fork.webp) has two alternate approaches from the second row. Confirming a path still excludes its rival. Purchased talent indices are unchanged.
+
+The server tracks fractional damage, healing, mitigation, mana savings, drains, techniques and keystones separately. Previews read the balance without spending it. The fractional remainder is temporary and can be lost on a reload, party slot change, class change or reset. Damage taken stays at least one. Cooldowns and effect durations still use seconds. The party level cap stays at 15.
+
+[Class ceilings](proofs/expedition-scaling-oSSVpUcu/limits.csv) maximize each column independently over legal 51-point builds with one lesson. A single build cannot necessarily reach every maximum. Conditional damage assumes compatible combat conditions occur together. These figures exclude separate technique and keystone procs and grandfathered builds. Run go test ./cmd/mill_preview -run '^TestTalentBudget' -v -count=1 from server. TestTalentScalingWithGear and TestTalentFractionalRanks compare previews, equipped power, 10, 100 and 500 base damage and 100 small actions.
+
+Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent with a fresh TestPartyFixture save. Chrome bought five ranks and verified reload. The default and --fork flows passed separately. Offscreen Metal checked 2,688 selections and 2,008 percentage rows across the 12 classes at 1087×843 and 430×760. Compare [desktop](proofs/expedition-scaling-oSSVpUcu/panel-cleave-1-slot0.webp), [portrait](proofs/expedition-scaling-oSSVpUcu/slim-cleave-1-slot0.webp) and [a locked branch](proofs/expedition-scaling-oSSVpUcu/slim-anchor-alt-2-fork.webp). The headless local Mac app passed all nine starts and reloads.
+
 ## December 23 · Splitstone mist
 
 At [the quarry gate](proofs/expedition-quarry-xUOeF9hv/gate.webp), low mist drifts around the two crystal clusters on the left. Metal is above Chrome, with clear noon on the left and the same camera in mist on the right. Rails, the mine cart and the crossing remain visible. The [angle study](proofs/expedition-quarry-xUOeF9hv/motion.webp) compares reduced motion, High, High after 1.1 seconds and Performance in each row. Reduced motion and Performance suppress the local banks. Walking under shelter hides the banks immediately, including when the game clock stays on the same minute.
