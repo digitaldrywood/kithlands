@@ -2,6 +2,10 @@ extends RefCounted
 ## Outlying villages and occupation-specific way stations. Each district
 ## shares its homeland's streamed kit and the main settlement's render batches.
 
+const BOOTH_ANGLE := {
+	"alden": 75., "rook": 180., "mira": 0., "brin": -150., "kest": -16.,
+	"fenn": 8., "vara": 157., "oren": 32., "sol": 109.
+}
 const Apparatus := preload("res://homeland_apparatus.gd")
 const Roost := preload("res://survey_roost.gd")
 var roost: Roost
@@ -110,6 +114,18 @@ func auxiliary(key: String) -> bool:
 	)
 
 
+func _booth(region: Node3D, id: String, p: Vector2) -> MeshInstance3D:
+	var angle := deg_to_rad(BOOTH_ANGLE[id])
+	var outward := Vector2.UP.rotated(angle)
+	var stand := p + outward * 3.4
+	var booth: MeshInstance3D = region.prop(id + "Booth", stand.x, stand.y)
+	booth.rotation.y = -angle
+	booth.material_override = region.materials.Craft
+	var light := stand - outward * .91
+	region.lamp(light.x, light.y, Color(region.BIOMES[id][2]), 2.62, 1.67)
+	return booth
+
+
 func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector2]) -> void:
 	roost = null
 	lights.clear()
@@ -160,10 +176,7 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 		var p := Vector2(site.x, site.z)
 		var n := int(site.index)
 		if n == 0:
-			var booth: MeshInstance3D = region.prop(id + "Booth", p.x + .52, p.y - 2.7)
-			booth.rotation.y = -.24
-			booth.material_override = region.materials.Craft
-			region.lamp(p.x, p.y - 1.86, Color(region.BIOMES[id][2]), 2.62, 1.67)
+			_booth(region, id, p)
 		else:
 			var control := Apparatus.new()
 			control.site_id = site.id

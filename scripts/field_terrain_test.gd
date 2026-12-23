@@ -193,6 +193,9 @@ func run() -> void:
 		for pack in [kit, plants, scenery]:
 			for piece: MeshInstance3D in pack.get_children():
 				region.library[str(piece.name)] = piece.mesh
+		for site in world.sites:
+			if site.id == "detour_" + origin.id + "_0":
+				_check_booth(region, origin.id, rooms, Vector2(site.x, site.z))
 		chapter.hollows = world.sites.filter(
 			func(site): return site.get("story") == origin.id and site.has("hollow")
 		)
@@ -484,6 +487,29 @@ func _check_spans(region: Node3D, id: String, rooms: Array) -> void:
 		if absf(last - extent) > .001:
 			push_error("%s %s incomplete approach" % [id, room.key])
 			failed = true
+
+
+func _check_booth(region: REGION, id: String, rooms: Array, host: Vector2) -> void:
+	var booth := region._outposts._booth(region, id, host)
+	var bounds := booth.get_aabb()
+	var footprint := Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
+	var previous := Vector2.INF
+	var clearance := INF
+	for room in rooms:
+		if not room.key.begins_with("trail_"):
+			continue
+		var center: Vector2 = room.rect.get_center()
+		if center.distance_squared_to(previous) <= 28.:
+			for step in 21:
+				var sample := previous.lerp(center, step / 20.)
+				var local := booth.to_local(Vector3(sample.x, 0., sample.y))
+				var point := Vector2(local.x, local.z)
+				clearance = minf(clearance, point.distance_to(point.clamp(footprint.position, footprint.end)))
+		previous = center
+	print(id, " booth ", footprint, " trail clearance ", clearance)
+	if not is_finite(clearance) or clearance < .85:
+		push_error(id + " booth obstructs the trail")
+		failed = true
 
 
 func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) -> void:
