@@ -194,7 +194,56 @@ func _run() -> void:
 	quit(1 if failed else 0)
 
 
+func _carry(id: String, card: Dictionary, hz: int) -> void:
+	var hero := ACTOR.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	var info := {"hero_id": id, "id": "0", "hp": 100, "status": "", "x": 0., "z": 0.}
+	hero.spawn(info, false)
+	hero.rotation.y = 0.
+	hero.attire.refresh(CAREERS.fitted(card), card.role, card.title, card)
+	var board: MeshInstance3D = hero.attire.relics.harness._left
+	var bones: Skeleton3D = hero.bones
+	var wrist := bones.find_bone("WristL")
+	var lowest := 1.
+	var face := 1.
+	var peak := 0.
+	var previous := Quaternion.IDENTITY
+	for tick in 5 * hz:
+		if tick == hz:
+			bones.study = preload("res://gear_study.gd").new()
+			bones.study.slot = "off_hand"
+		if tick == 2 * hz:
+			bones.study = null
+		if tick >= 2 * hz and tick < 3 * hz and tick % (hz / 10) == 0:
+			info.z += .32
+			hero.update(info, true, 0., null, true)
+		if tick == 3 * hz:
+			hero.aim = hero.position + Vector3.BACK * 7.
+			hero.facing_target = true
+		if tick == 4 * hz:
+			hero.gesture("guard")
+		hero._process(1. / hz)
+		var basis := (bones.get_bone_global_pose(wrist).basis * board.basis).orthonormalized()
+		if tick > hz / 2:
+			lowest = minf(lowest, basis.x.y)
+			face = minf(face, basis.z.z)
+			peak = maxf(peak, previous.angle_to(basis.get_rotation_quaternion()))
+		previous = basis.get_rotation_quaternion()
+	var label := "%s %d Hz bulwark up %.3f face %.3f turn %.3f" % [id, hz, lowest, face, peak]
+	print(label)
+	check(lowest > .65 and face > .45 and peak < .55, label)
+	hero.attire.refresh([], card.role, card.title, card)
+	for tick in hz:
+		hero._process(1. / hz)
+	check(not board.visible and bones._board_load == 0., label + " remained braced")
+	hero.free()
+
+
 func _check_build(id: String, card: Dictionary) -> void:
+	if card.title == "Ironbound":
+		for hz in [30, 60, 120]:
+			_carry(id, card, hz)
 	var a := ACTOR.new()
 	root.add_child(a)
 	a.set_process(false)
@@ -442,7 +491,44 @@ func _guard_fit(shield: MeshInstance3D, scale: float, build: String) -> void:
 	worst_intrusion = maxf(worst_intrusion, radius - nearest)
 	check(gap > .023 and gap < .07, build + " wrong board clearance " + str(gap))
 	check(absf(nearest - radius) < .0035, build + " poor palm contact " + str(nearest - radius))
+	check(_clear_brackets(faces, hand, grip), build + " bracket crosses glove")
+	if "Ironbound" in build:
+		_check_fold(shield.mesh.get_faces(), build)
 	guard_fits += 1
+
+
+func _clear_brackets(faces: PackedVector3Array, hand: PackedVector3Array, grip: Vector3) -> bool:
+	var surface := TriangleMesh.new()
+	surface.create_from_faces(faces)
+	for i in range(0, hand.size(), 3):
+		for edge in 3:
+			var hit := surface.intersect_segment(hand[i + edge], hand[i + (edge + 1) % 3])
+			if hit and (hit.position - grip).slide(Vector3.BACK).length() > .018:
+				return false
+	return true
+
+
+func _check_fold(faces: PackedVector3Array, build: String) -> void:
+	var surface := TriangleMesh.new()
+	surface.create_from_faces(faces)
+	for side: float in [-1., 1.]:
+		var sample := Vector3(.112 * side, .05, 0.)
+		var front := surface.intersect_segment(sample + Vector3.BACK * .12, sample)
+		check(not front.is_empty(), build + " missing shield face")
+		if front.is_empty():
+			continue
+		var slope: float = (.084 - front.position.z) / sample.y
+		var contact := 0
+		for p in faces:
+			if absf(p.x - sample.x) > .033 or absf(p.y) > .033 or absf(p.y) < .019:
+				continue
+			var gap := .07 - absf(p.y) * slope - p.z
+			if gap < -.0001:
+				check(false, build + " bracket pierces shield")
+				return
+			if gap < .0001:
+				contact += 1
+		check(contact > 0, build + " unsupported bracket")
 
 
 func _grip(item: MeshInstance3D, title: String) -> void:

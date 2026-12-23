@@ -821,7 +821,7 @@ func _bulwark() -> void:
 			_gem(point, across * .105, X * height * .29, Z * .015, dye, .28)
 	_wand(Z * ridge - X * height, Z * ridge + X * height, .016, STEEL)
 	_emblem(Z * .107, width * .36)
-	_guard_handle(width, ridge, ridge)
+	_guard_handle(width, ridge - .014, ridge - .014, ridge / width)
 
 
 func _disc(form: String) -> void:
@@ -851,24 +851,38 @@ func _disc(form: String) -> void:
 		_shield_back(frost)
 
 
-func _guard_handle(radius: float, peak: float, rim := 0.) -> void:
+func _guard_handle(radius: float, peak: float, rim := 0., fold := 0.) -> void:
 	var wrist := Basis.from_euler(SHIELD_TILT).inverse()
 	var center := wrist * -GUARD_OFFSET
 	var axis := wrist * Z
 	var slope := (peak - rim) / radius
-	_wand(center - axis * .096, center + axis * .096, .009, HIDE, .04)
+	_wand(center - axis * .119, center + axis * .096, .009, HIDE, .04)
 	for side: float in [-1., 1.]:
 		var along := axis * side
-		var end := center + along * .096
+		var end := center + along * (.119 if side < 0. else .096)
 		var normal := Vector3(side * slope, 0., 1.).normalized()
 		var seat := Vector3(side * .112, 0., peak - .112 * slope)
 		var foot := seat - normal * .018
-		var across := UP.cross(foot - end).normalized()
+		var elbow := end - wrist * X * .086 if side < 0. else foot
+		var across := UP.cross(elbow - end).normalized()
 		var ear := _section(end, UP * .017, across * .012)
+		if side < 0.:
+			var joint := _section(elbow, UP * .017, X * .012)
+			_join(ear, joint, STEEL.darkened(.33), .29)
+			ear = joint
 		var base := _section(foot, UP * .025, UP.cross(normal) * .014)
 		_join(ear, base, STEEL.darkened(.33), .29)
-		_wand(center + along * .077, end + along * .007, .016, trim, .26)
-		_wand(seat + normal * .001, foot, .032, trim, .26)
+		_wand(end - along * .019, end + along * .007, .016, trim, .26)
+		if fold:
+			var rim_points := _section(seat, UP * .032, X * .032)
+			for i in rim_points.size():
+				rim_points[i].z -= absf(rim_points[i].y) * fold
+			var plate := _section(foot, UP * .032, X * .032)
+			_join(rim_points, plate, trim, .26)
+			for i in plate.size():
+				_triangle(foot, plate[i], plate[i - 1], trim, .26)
+		else:
+			_wand(seat + normal * .001, foot, .032, trim, .26)
 		_gem(end + along * .007, wrist * X * .01, wrist * UP * .01, along * .005, STEEL, .32)
 
 

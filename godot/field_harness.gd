@@ -32,6 +32,7 @@ var _rig: Skeleton3D
 var _loop := Vector3.ZERO
 var _tilt := Basis.IDENTITY
 var _healer := false
+var bulwark := false
 var _carried: Transform3D
 var _offering := false
 var helmet: MeshInstance3D
@@ -218,6 +219,7 @@ func fit(
 	items: Dictionary, armor: String, role: String, tints: Dictionary, accent: Color, starter := "",
 	quiver: MeshInstance3D = null, career := ""
 ) -> void:
+	bulwark = career == "Ironbound" and items.get("off_hand", {}).get("form") == "Craghammer"
 	var buckler := starter == "Stonecut" and not items.has("off_hand")
 	if buckler:
 		items = items.duplicate()
@@ -296,7 +298,7 @@ func fit(
 		var section: String = "gaiter" if robed and anchor.part == "feet" else anchor.part
 		if buckler and section == "off_hand":
 			section = "buckler"
-		elif section == "off_hand" and career == "Ironbound" and item.get("form") == "Craghammer":
+		elif section == "off_hand" and bulwark:
 			section = "iron_bulwark"
 		elif carried_on_back and section == "off_hand" and career == "Skald":
 			section = "revel_horn"

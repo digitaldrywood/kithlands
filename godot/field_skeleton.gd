@@ -28,6 +28,8 @@ var career := "":
 			job.career = value
 			_style = _stance_for(value)
 
+var bulwark := false
+var _board_load := 0.
 var delivering := false
 var cargo_phase := 0.
 var _cargo_blend := 0.
@@ -1413,6 +1415,7 @@ func animate(
 		speaker = Vector3.INF
 	_pace(dt, motion)
 	_work = smoothstep(0., 1., job.weight)
+	_board_load = move_toward(_board_load, float(bulwark and not riding), dt * 6.)
 	_cargo_blend = move_toward(_cargo_blend, float(delivering), dt * 6.)
 	_step_action(magic)
 	support.advance(dt, (1. - hit) * (1. - _work) * (1. - fallen), career)
@@ -1848,6 +1851,16 @@ func animate(
 			spread = lerpf(spread, offer.z, lift_sun)
 			rotation = lerpf(rotation, .07 if lead else -.17, lift_sun)
 			grip = lerpf(grip, .07, lift_sun)
+		var twist_grip := 0.
+		if not lead and _board_load > 0. and not riding:
+			var hold := smoothstep(0., 1., _board_load) * (1. - _work) * (1. - fallen) * (1. - slip)
+			var lift_board := .26 * alert + .1 * attack + (.14 * leap.tuck if leap else 0.)
+			arm = lerpf(arm, .19 - lift_board - .12 * stride + .02 * breath, hold)
+			elbow = lerpf(elbow, -1.56 - lift_board * .62 + .08 * stride, hold)
+			spread = lerpf(spread, .36 - .18 * alert + .04 * _move, hold)
+			rotation = lerpf(rotation, .26 + .13 * alert + .065 * stride, hold)
+			grip = lerpf(grip, .4 + .06 * shift, hold)
+			twist_grip = -1.06 * hold
 		if support.weight > 0.:
 			var arm_pose := support.lead if lead else support.free
 			arm = lerpf(arm, arm_pose.x, support.weight)
@@ -1855,7 +1868,7 @@ func animate(
 			spread = lerpf(spread, arm_pose.z, support.weight)
 			rotation = lerpf(rotation, support.swivel * (-.4 if lead else 1.), support.weight)
 			grip = lerpf(grip, support.grip * (-.35 if lead else 1.), support.weight)
-		if _attention > 0. and not riding and not delivering and support.weight == 0.:
+		if _attention > 0. and not riding and not delivering and support.weight == 0. and (lead or not bulwark):
 			var ease := smoothstep(0., 1., _attention) * (1. - attack) * (1. - fallen)
 			arm = lerpf(arm, -.06 + .035 * breath, ease)
 			elbow = lerpf(elbow, -.26, ease)
@@ -1880,9 +1893,9 @@ func animate(
 			grip = lerpf(grip, -.11, load)
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		var wrist := Vector3(elbow, sign_side * attack * .21, grip)
-		if not lead and support.weight > 0.:
+		if not lead and (support.weight > 0. or twist_grip != 0.):
 			# Turn around the bent forearm, keeping the wrist over its grip.
-			var axis := Basis(Vector3.UP, support.pronation * support.weight)
+			var axis := Basis(Vector3.UP, lerpf(twist_grip, support.pronation, support.weight))
 			wrist = (Basis.from_euler(wrist) * axis).get_euler()
 		_rotation("Wrist" + side, wrist)
 	if study:
