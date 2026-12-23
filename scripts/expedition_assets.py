@@ -20,7 +20,7 @@ HOMES = "alden brin fenn kest mira oren rook sol vara"
 # Enumerate expected names deliberately. A new download needs its own review.
 GROUPS = [
     ("gallery", "webp", "godot/expedition_tour.gd", HOMES),
-    ("portraits", "webp", "art/creature_studies.gd", "patrols quarry"),
+    ("portraits", "webp", "art/creature_studies.gd", "homelands patrols quarry"),
     (
         "portraits",
         "png",
