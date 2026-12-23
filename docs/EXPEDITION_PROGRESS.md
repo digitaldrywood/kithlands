@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Complexions beyond the face
+
+[Rook](proofs/expedition-tones-tVegfTcp/rook.webp) now carries the face tone onto exposed volcanic stone. [Fenn](proofs/expedition-tones-tVegfTcp/fenn.webp) has matching palms and a softer tint through the tail scales and fluke. [Oren’s first comparison](proofs/expedition-tones-tVegfTcp/oren-before.webp) showed very little change to the knuckles and roots. The original model assigns most bark to a cloth material. [Oren after the correction](proofs/expedition-tones-tVegfTcp/oren.webp) shows the same skin choice through the fingers and feet. These changes leave the luminous markings, armor and leaf colors alone.
+
+Read each row left to right for Metal natural and deep, then Chrome natural and deep. The rows show the whole character, face, hands and lower body. At 590df6d9, FIELD_TONES=1 and expedition-benchmark.mjs --compare-tones matched 24 camera pairs. Chrome renders cooler overall. The field_head_test.gd runs covered five tones on nine founders, equipment changes and 38 head fittings. field_civic_test.gd --fittings checked 54 residents and 162 conversations. Both passed under forward_plus and gl_compatibility.
+
+[Creation and resume](proofs/expedition-tones-tVegfTcp/resume.webp) show a fresh level one character in each homeland after reloading. Ran node client/e2e/expedition-headwear.mjs 24302 with --complexion=rook, --complexion=fenn --touch and --complexion=oren. Each confirmed the saved complexion and chosen headwear on first entry and after reload. Fenn used emulated touch input in Chromium. The signed local Mac build passed creation, first quest and resume for all nine founders.
+
 ## December 23 · Far Roads landings
 
 [Earlier return stops](proofs/expedition-landings-363K1iR0/before.webp) had detached boards and a banner across the boat. [Brine](proofs/expedition-landings-363K1iR0/brine.webp) joins the existing walk. [Rowan](proofs/expedition-landings-363K1iR0/rowan.webp), [Clinker](proofs/expedition-landings-363K1iR0/clinker.webp) and [Rime](proofs/expedition-landings-363K1iR0/rime.webp) have new boarding decks with different cargo. The boats rest on timber runners on land. Transport remains instant. Chrome still renders the boards lighter than Metal.

@@ -106,6 +106,11 @@ try {
     heritage ||
     process.argv.includes("--draft");
   const crestHero = crests && !draft ? (touch ? "rook" : "fenn") : null;
+  const complexion = process.argv
+    .find((arg) => arg.startsWith("--complexion="))
+    ?.split("=")[1];
+  if (complexion)
+    assert(!draft && !faces && ["rook", "oren", "fenn"].includes(complexion));
   const creations = [];
   if (finder || practice || compare || heritage || phoneClasses) {
     page.on("request", (r) => {
@@ -121,12 +126,14 @@ try {
       async (r) =>
         r.ok() &&
         r.url().includes("/step?") &&
-        (await r.json()).party?.[0]?.hero_id === (crestHero ?? "alden"),
+        (await r.json()).party?.[0]?.hero_id ===
+          (complexion ?? crestHero ?? "alden"),
       { timeout: 60000 },
     );
     const member = (await reply.json()).party[0];
     assert.equal(member.level, 1);
     assert.equal(member.headwear, styles.at(-1).id);
+    if (complexion) assert.equal(member.appearance, "003000");
     if (crestHero) assert.equal(member.appearance, touch ? "000200" : "000100");
     if (draft) {
       assert.equal(member.name, "Rowan");
@@ -341,7 +348,29 @@ try {
     } else await press(101, 196);
     await page.waitForTimeout(650);
   }
+  if (complexion) {
+    const roster = JSON.parse(
+      readFileSync(join(root, "shared/field_roster.json"), "utf8"),
+    );
+    const index = roster.findIndex(({ id }) => id === complexion);
+    assert(index >= 0);
+    const pack = JSON.parse(
+      readFileSync(join(build, "game/hero_index.json"), "utf8"),
+    )[complexion];
+    const ready = page.waitForResponse(
+      (r) => r.ok() && r.url().endsWith("/packs/" + pack.hash + ".zip"),
+    );
+    await press(
+      (touch ? 74 : 101) + 112 * (index % 3),
+      196 + 111 * Math.floor(index / 3),
+    );
+    await ready;
+    await shot("natural", 800);
+  }
   await press(160, 603);
+  if (complexion) {
+    for (let i = 0; i < 3; i++) await press(touch ? 329 : 356, 353);
+  }
   if (crestHero) {
     await press(touch ? 329 : 356, 434);
     if (touch) await press(329, 434);
