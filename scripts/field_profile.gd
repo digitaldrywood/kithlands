@@ -431,7 +431,8 @@ func _tour() -> void:
 	var forage := false
 	var escape_path := false
 	var wolf_fit := false
-	var goblin_fit := false
+	var goblin_fit := OS.get_environment("FIELD_GOBLIN_FIT") in ["1", "knees"]
+	var knee_fit := OS.get_environment("FIELD_GOBLIN_FIT") == "knees"
 	var lockjaw_fit := OS.get_environment("FIELD_LOCKJAW_FIT") == "1"
 	var newt_fit := OS.get_environment("FIELD_NEWT_FIT") == "1"
 	var stone_flight := false
@@ -540,6 +541,7 @@ func _tour() -> void:
 		escape_path = "escape_path=1" in flags
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
+		knee_fit = goblin_fit and "knee_fit=1" in flags
 		newt_fit = "newt_fit=1" in flags
 		lockjaw_fit = "lockjaw_fit=1" in flags
 		stone_flight = "stone_flight=1" in flags
@@ -606,7 +608,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
+	benchmark = benchmark or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -726,7 +728,7 @@ func _tour() -> void:
 		elif stone_flight:
 			await _stone_flight(snapshot)
 		elif wolf_fit or goblin_fit or newt_fit or lockjaw_fit:
-			await _limb_fit(snapshot, goblin_fit, newt_fit, lockjaw_fit)
+			await _limb_fit(snapshot, goblin_fit, newt_fit, lockjaw_fit, knee_fit)
 		elif escape_path:
 			await _escape_study(place)
 			game.set_process(true)
@@ -1582,7 +1584,7 @@ func _stone_flight(snapshot: Dictionary) -> void:
 	actor.free()
 
 
-func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool) -> void:
+func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, knees: bool) -> void:
 	_at_rail(snapshot, true)
 	await get_tree().create_timer(.5).timeout
 	game.set_process(false)
@@ -1591,7 +1593,7 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool) ->
 	var actor = _wildlife(snapshot, not newt, false, lockjaw)
 	var camera: Camera3D = game.camera
 	camera.fov = 31. if goblin else 35.
-	actor.motion = 0. if goblin else 1.
+	actor.motion = 0. if goblin and not knees else 1.
 	var prefix := "rook-newt" if newt else ("rook-goblin" if goblin else "fenn-wolf")
 	if lockjaw:
 		prefix = "fenn-lockjaw"
@@ -1603,7 +1605,7 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool) ->
 			delta = Vector3.ZERO
 			actor.motion = 0.
 			actor._creature._vent_goal = Vector2.RIGHT if tick < 40 else Vector2.UP if tick < 49 else Vector2.ZERO
-		if goblin:
+		if goblin and not knees:
 			actor.throwing = tick < 40
 			actor.attack = maxf(0., 1. - tick / 40.)
 			actor._creature.advance(actor, Vector3.ZERO, dt, maxf(0., sin((tick - 40) * PI / 20.)) if tick >= 40 else 0., 0.)
@@ -1617,7 +1619,10 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool) ->
 			continue
 		var target: Vector3 = actor.position + Vector3.UP * .69 * actor._rest_scale.y
 		camera.global_position = target + actor.basis * Vector3(-3.15, .33, .24) * actor._rest_scale.y
-		if goblin:
+		if knees:
+			target = actor._creature._parts.ForeR.get_node("KneeR").global_position
+			camera.global_position = target + actor.basis * Vector3(1.32, .14, .41) * actor._rest_scale.y
+		elif goblin:
 			target = actor._creature._parts.ElbowR.global_position
 			camera.global_position = target + actor.basis * Vector3(1.52, .18, .38) * actor._rest_scale.y
 		if newt:
@@ -1635,11 +1640,11 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool) ->
 						bend.flex()
 					else:
 						bend.bones.reset_bone_poses()
-			for arm in actor._creature._arms:
-				if fitted:
-					arm.flex()
+			for bend in actor._creature._bends:
+				if fitted or bend.pivot.name.begins_with("Knee") != knees:
+					bend.flex()
 				else:
-					arm.bones.reset_bone_poses()
+					bend.bones.reset_bone_poses()
 			for mark in actor._creature._tracks:
 				if fitted:
 					mark.flex()

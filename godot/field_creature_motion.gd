@@ -34,7 +34,7 @@ var _opening := 0.
 var _last_hit := 0.
 var _pads := {}
 var _tracks: Array[PawTrack] = []
-var _arms: Array[ArmBend] = []
+var _bends: Array[LimbBend] = []
 var _tracking := false
 var _paw_heading := 0.
 const PIVOT_ARC := .88
@@ -62,12 +62,12 @@ var _footprint: FOOTPRINT
 
 
 class LimbSkin:
-	static func fit(source: Mesh, elbow := Vector3.ZERO) -> ArrayMesh:
+	static func fit(source: Mesh, pivot := Vector3.ZERO, knee := false) -> ArrayMesh:
 		if source.has_meta(&"_weighted_limb"):
 			var cached: ArrayMesh = source.get_meta(&"_weighted_limb").get_ref()
 			if cached:
 				return cached
-		var arm := elbow != Vector3.ZERO
+		var hinged := pivot != Vector3.ZERO
 		var mesh := ArrayMesh.new()
 		for surface in source.get_surface_count():
 			var data := source.surface_get_arrays(surface)
@@ -79,12 +79,14 @@ class LimbSkin:
 			weights.resize(points.size() * 4)
 			for index in points.size():
 				var hold := smoothstep(-.14, .13, points[index].y)
-				if arm:
+				if knee:
+					hold = smoothstep(-.095, .055, pivot.y - points[index].y)
+				elif hinged:
 					var color: Color = colors[index]
 					var skin := color.g > maxf(color.r, color.b)
-					var local := points[index] - elbow
+					var local := points[index] - pivot
 					hold = smoothstep(-.11, .055, (local.z - local.y) * .707107) if skin else 0.
-				joints[index * 4 + 1] = 1 if arm else 2
+				joints[index * 4 + 1] = 1 if hinged else 2
 				weights[index * 4] = 1. - hold
 				weights[index * 4 + 1] = hold
 			data[Mesh.ARRAY_BONES] = joints
@@ -94,22 +96,22 @@ class LimbSkin:
 		source.set_meta(&"_weighted_limb", weakref(mesh))
 		return mesh
 
-class ArmBend:
+class LimbBend:
 	var pivot: Node3D
 	var bones := Skeleton3D.new()
 
-	func _init(arm: MeshInstance3D, elbow: Node3D) -> void:
-		pivot = elbow
-		bones.name = "Sleeve"
-		arm.add_child(bones)
-		bones.add_bone("Arm")
-		bones.add_bone("Elbow")
+	func _init(limb: MeshInstance3D, joint: Node3D, knee := false) -> void:
+		pivot = joint
+		bones.name = "Breeches" if knee else "Sleeve"
+		limb.add_child(bones)
+		bones.add_bone("Thigh" if knee else "Arm")
+		bones.add_bone("Knee" if knee else "Elbow")
 		bones.set_bone_parent(1, 0)
-		bones.set_bone_rest(1, elbow.transform)
+		bones.set_bone_rest(1, joint.transform)
 		bones.reset_bone_poses()
-		arm.mesh = LimbSkin.fit(arm.mesh, elbow.position)
-		arm.skin = bones.create_skin_from_rest_transforms()
-		arm.skeleton = arm.get_path_to(bones)
+		limb.mesh = LimbSkin.fit(limb.mesh, joint.position, knee)
+		limb.skin = bones.create_skin_from_rest_transforms()
+		limb.skeleton = limb.get_path_to(bones)
 
 	func flex() -> void:
 		bones.set_bone_pose_rotation(1, pivot.quaternion)
@@ -210,13 +212,14 @@ func bind(body: Node3D) -> void:
 				var hip: Node3D = _parts["Fore" + side]
 				var knee := hip.get_node("Knee" + side) as Node3D
 				_knees[hip] = knee
+				_bends.append(LimbBend.new(hip, knee, true))
 				_boots[hip] = knee.get_node("Boot" + side)
 			for pivot in ["Cowl", "HandL", "HandR"]:
 				for part in _parts[pivot].get_children():
 					if part.name in [&"Chin", &"ElbowL", &"ElbowR"]:
 						_parts[str(part.name)] = part
 			for side in ["L", "R"]:
-				_arms.append(ArmBend.new(_parts["Hand" + side], _parts["Elbow" + side]))
+				_bends.append(LimbBend.new(_parts["Hand" + side], _parts["Elbow" + side]))
 			_stone = _parts.ElbowR.get_node("ThrowStone")
 			_stone.hide()
 		if _parts.has("Snout"):
@@ -602,14 +605,14 @@ func advance(
 					_parts.HandL.rotation.x -= .31 * stagger
 					_parts.HandR.rotation.x -= .24 * stagger
 					_parts.ElbowL.rotation.x -= .19 * stagger
-				for arm in _arms:
-					arm.flex()
 				_parts.Chin.rotation.x = (
 					.062 + .045 * sin(phase * 3.4) + .34 * _opening + .12 * flinch
 				)
 				body.quaternion = Quaternion.IDENTITY.slerp(_tilt, .55) * body.quaternion
 				_paw(_parts.ForeL, 0., reach, contact, rise, motion, .44)
 				_paw(_parts.ForeR, .5, reach, contact, rise, motion, .44)
+				for bend in _bends:
+					bend.flex()
 		"archivist":
 			# Draw up over the book, pitch forward, then trail the arms.
 			rig.position.y = .265 + .112 * sin(phase * 2) - hit * .115 + flinch * .23
@@ -972,8 +975,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	for joint in _loosened:
 		joint.transform = _loosened[joint]
 	_loosened.clear()
-	for arm in _arms:
-		arm.flex()
+	for bend in _bends:
+		bend.flex()
 	for mark in _tracks:
 		mark.flex()
 	_opening = 0.
@@ -1068,8 +1071,8 @@ func fall(actor: Node3D, dt: float) -> bool:
 			_slump(_parts.HandR, Vector3(.01, 0., .89), trail)
 			_slump(_parts.ElbowL, Vector3(-.38, 0, 0), impact)
 			_slump(_parts.ElbowR, Vector3(-.17, 0, 0), trail)
-			for arm in _arms:
-				arm.flex()
+			for bend in _bends:
+				bend.flex()
 			_slump(_parts.Cowl, Vector3(-.16, .31, 0.), trail)
 		"slime":
 			# Flow out on contact. The crown sinks after the rim, then

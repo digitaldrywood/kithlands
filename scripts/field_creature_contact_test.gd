@@ -138,6 +138,29 @@ func _wolf_flex(actor: ACTOR) -> void:
 
 func _goblin_weights(actor: ACTOR) -> void:
 	for side in ["L", "R"]:
+		var thigh: MeshInstance3D = actor.body.get_node("Fore" + side)
+		var knee: Node3D = thigh.get_node("Knee" + side)
+		var leg := thigh.get_node_or_null(thigh.skeleton) as Skeleton3D
+		_check(leg != null and thigh.skin != null, "Missing goblin knee skin " + side)
+		if failed:
+			return
+		_check(leg.get_bone_rest(1).origin.is_equal_approx(knee.position), "Offset knee pivot")
+		var blended_rows := {}
+		for surface in thigh.mesh.get_surface_count():
+			var data := thigh.mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+			var indices: PackedInt32Array = data[Mesh.ARRAY_BONES]
+			for j in points.size():
+				var slot := j * 4
+				var bend := weights[slot + 1]
+				_check(absf(weights[slot] + bend - 1.) < .0001, "Unbalanced knee weights")
+				if points[j].y > -.06:
+					_check(bend == 0., "Knee pulled the waistband")
+				elif bend > .001 and bend < .999:
+					_check(indices[slot] == 0 and indices[slot + 1] == 1, "Wrong knee binding")
+					blended_rows[roundi(points[j].y * 1000.)] = true
+		_check(blended_rows.size() >= 3, "Abrupt knee blend " + side)
 		var arm: MeshInstance3D = actor.body.get_node("Hand" + side)
 		var elbow: Node3D = arm.get_node("Elbow" + side)
 		var bones := arm.get_node_or_null(arm.skeleton) as Skeleton3D
@@ -171,6 +194,10 @@ func _goblin_weights(actor: ACTOR) -> void:
 
 func _goblin_flex(actor: ACTOR) -> void:
 	for side in ["L", "R"]:
+		var thigh: MeshInstance3D = actor.body.get_node("Fore" + side)
+		var knee: Node3D = thigh.get_node("Knee" + side)
+		var leg: Skeleton3D = thigh.get_node(thigh.skeleton)
+		_check(leg.get_bone_global_pose(1).is_equal_approx(knee.transform), "Goblin knee detached " + side)
 		var arm: MeshInstance3D = actor.body.get_node("Hand" + side)
 		var elbow: Node3D = arm.get_node("Elbow" + side)
 		var bones: Skeleton3D = arm.get_node(arm.skeleton)
