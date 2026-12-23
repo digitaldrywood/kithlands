@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Beyond the chapel lamp
+
+When ranged companions moved out of the lamp’s reach, Chrome compiled six more programs. Comparing their shader definitions to programs loaded before combat isolated DISABLE_LIGHT_OMNI. In f1ac825e the existing 16 × 16 offscreen viewport samples party materials outside its lamp layer once per fog mode. It uses equipped materials and has no effect on the live lights. The native renderer skips this preparation.
+
+Run node client/e2e/expedition-turn.mjs PORT --combat-frames and repeat with --tablet. In [six private runs](proofs/expedition-lamp-esxF0hk5/fight.csv) of [the chapel encounter](proofs/expedition-lamp-esxF0hk5/bell.webp), compile and link calls during the fight fell from 18 to zero. The two desktop pairs had longest frame intervals of 140.7 and 130.6 ms before the change, 55.5 and 42.1 ms after. At 1024 × 640 the longest interval fell from 105 to 41.7 ms. Average throughput was similar. These are draw submissions in Chromium on Mac, including a touch viewport. There is no physical tablet measurement here.
+
+Before combat the calls rose from 756 to 780 where measured. The initial pack gained 912 bytes. Arrival times varied from 12.37 to 12.82 seconds, with the largest paired increase at 72 ms. That small sample does not establish an exact startup penalty. Both headless field_arrival and field_cast_impact tests, 880 client tests, Prettier and Vite passed.
+
 ## December 23 · Keeping the thumb extended
 
 [Brin’s intermediate pose](proofs/expedition-thumbs-SSdY1QtX/brin.webp) shows how the thumb used to shorten during release. In cf8d800c the middle shape follows the angle between each pair of joint directions and the mean length of that segment. The old pose is on the left in [all nine pairs](proofs/expedition-thumbs-SSdY1QtX/relax.webp) and [Alden’s wave](proofs/expedition-thumbs-SSdY1QtX/wave.webp). These are Metal studio views. Some finger roots still show small patches of contrasting material.
