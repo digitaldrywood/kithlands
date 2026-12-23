@@ -150,8 +150,95 @@ class Tilework extends "res://wild_carving.gd":
 		return finish()
 
 
+class Shingles extends "res://wild_carving.gd":
+	const PITCH := {"Copper": Vector2(1.61, 1.), "Jade": Vector2(1.24, 2.3), "Ash": Vector2(2.26, .77)}
+	const COURSES := {
+		"alden": {
+			"count": 14, "relief": [.07, .012, .008, .012, .07], "overhang": [.03, .045, .048, .045, .03],
+			"colors": ["895039", "a26143", "935335", "7d493c"], "rim": "c28b5a",
+		},
+		"kest": {
+			"count": 17, "relief": [.0, .024, .032, .018, .0], "overhang": [.095, .075, .015, .075, .095],
+			"colors": ["694537", "845537", "654237", "774735"], "rim": "ad8050",
+		},
+		"sol": {
+			"count": 13, "relief": [.0, .084, .112, .084, .0], "overhang": [.02, .067, .085, .067, .02],
+			"colors": ["a45038", "874938", "995039", "b06542"], "rim": "ce8e5a",
+		},
+		"brin": {
+			"count": 11, "relief": [.0, .025, .028, .025, .0], "overhang": [.0, .066, .066, .066, .0],
+			"colors": ["374863", "475673", "344057", "465468"], "rim": "8492a4",
+		},
+		"vara": {
+			"count": 14, "relief": [.0, .036, .087, .036, .0], "overhang": [.0, .085, .17, .085, .0],
+			"colors": ["49557d", "596384", "45516d", "5f7097"], "rim": "adcada",
+		},
+		"mira": {
+			"count": 12, "relief": [.0, .034, .079, .034, .0], "overhang": [.0, .14, .189, .14, .0],
+			"colors": ["3b7255", "508157", "356547", "597e50"], "rim": "acc57a",
+		},
+		"oren": {
+			"count": 16, "relief": [.0, .064, .018, .064, .0], "overhang": [.0, .052, .045, .052, .0],
+			"colors": ["615f37", "786f42", "665f3a", "827344"], "rim": "b7a263",
+		},
+	}
+
+	func cover(base: Mesh, style: String, id: String) -> ArrayMesh:
+		var data := base.surface_get_arrays(0)
+		data[Mesh.ARRAY_TANGENT] = null
+		_points = data[Mesh.ARRAY_VERTEX]
+		_normals = data[Mesh.ARRAY_NORMAL]
+		_paint = data[Mesh.ARRAY_COLOR]
+		_indices = data[Mesh.ARRAY_INDEX]
+		var far_indices := _indices.duplicate()
+		var pitch: Vector2 = PITCH[style]
+		var course: Dictionary = COURSES[id]
+		var count: int = course.count
+		var width := 8.4 / count
+		for side: float in [-1., 1.]:
+			var ridge := Y * (3.16 + pitch.x)
+			for row in 8:
+				var t := (row + 1.) / 8.
+				var eave := Vector3(side * t * 4.67, 3.16 + pitch.x * (1. - pow(t, pitch.y)), 0.)
+				var slope := ridge.direction_to(eave)
+				var normal := Z.cross(slope) * side
+				var shift := row % 2 if id not in ["alden", "sol", "oren"] else 0
+				for slot in range(count + shift):
+					var start := (slot - shift * .5) * width - 4.2
+					var left := maxf(-4.2, start) + .008
+					var right := minf(4.2, start + width) - .008
+					var tint: String = course.colors[rng.randi_range(0, course.colors.size() - 1)]
+					var lip := eave + normal * rng.randf_range(.104, .121)
+					var prior := Vector3.ZERO
+					var prior_end := Vector3.ZERO
+					for i in 5:
+						var z := Z * (lerpf(left, right, i * .25) * side)
+						var height: float = course.relief[i]
+						var top := ridge + z + normal * (.034 + height * .48)
+						var tip := lip + z + normal * height + slope * float(course.overhang[i])
+						if i:
+							quad(prior, prior_end, tip, top, tint)
+							_paint[-4] = _paint[-4].darkened(.54)
+							_paint[-1] = _paint[-1].darkened(.54)
+							var edge := normal * .084
+							quad(prior_end, prior_end - edge, tip - edge, tip, course.rim)
+							_paint[-3] = _paint[-3].darkened(.87)
+							_paint[-2] = _paint[-2].darkened(.87)
+						prior = top
+						prior_end = tip
+				ridge = eave
+		var mesh := ArrayMesh.new()
+		data[Mesh.ARRAY_VERTEX] = _points
+		data[Mesh.ARRAY_NORMAL] = _normals
+		data[Mesh.ARRAY_COLOR] = _paint
+		data[Mesh.ARRAY_INDEX] = _indices
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data, [], {.038: far_indices})
+		return mesh
+
+
 func _tile_roof(id: String, surface: Material) -> void:
-	if id not in ["fenn", "rook"]:
+	if id in Shingles.COURSES:
+		roof.mesh = Shingles.new(id + "-shingles").cover(roof.mesh, TEXTILES[id][0], id)
 		return
 	var tiles := MeshInstance3D.new()
 	tiles.name = "Tilework"

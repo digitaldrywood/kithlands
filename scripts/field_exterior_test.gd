@@ -508,6 +508,32 @@ func _check_net(region: REGION, net: String, hz: int) -> void:
 	_check(pose.pull == 0., label + " did not settle")
 
 
+func _check_shingles(id: String, roof: MeshInstance3D, original: Node, shapes: Dictionary) -> void:
+	var base: ArrayMesh = original.get_node(str(roof.name)).mesh
+	var offset := base.surface_get_array_len(0)
+	var indices: int = roof.mesh.surface_get_array_index_len(0)
+	_check(roof.mesh.get_surface_count() == 1, id + " split shingle batch")
+	_check(indices > base.surface_get_array_index_len(0) and indices <= 6000 * 3, id + " shingle budget")
+	_check(roof.transform.is_equal_approx(Transform3D.IDENTITY), id + " shingle frame")
+	var data := roof.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX].slice(offset)
+	if points.is_empty():
+		_check(false, id + " missing shingles")
+		return
+	var bounds := AABB(points[0], Vector3.ZERO)
+	var peak: float = {"Copper": 4.77, "Jade": 4.4, "Ash": 5.42}[roof.name]
+	for point in points:
+		bounds = bounds.expand(point)
+	_check(bounds.size.x > 9.3 and bounds.size.z > 8.3 and bounds.position.y > 3., id + " shingle extent")
+	_check(absf(points[0].y - peak) < .08 and bounds.end.y < peak + .21, id + " ridge alignment")
+	var profile := PackedVector2Array()
+	for i in range(0, 32, 8):
+		var across: Vector3 = points[i + 2] - points[i + 1]
+		profile.append(Vector2(across.x, across.y))
+	_check(not shapes.has(profile), id + " repeated edge profile")
+	shapes[profile] = id
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -559,6 +585,8 @@ func _run() -> void:
 	_check(kiln.get_shader_parameter("lithic") == materials.Paving.get_shader_parameter("lithic"), "duplicated stone map")
 	_check(not materials.ExteriorPaving.get_shader_parameter("kiln"), "finish leaked to paving")
 	var packet := {"day": 1, "minute": 732, "change": 840, "look": ""}
+	var original := preload("res://assets/artisan.glb").instantiate()
+	var shapes := {}
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
@@ -809,6 +837,8 @@ func _run() -> void:
 			var tiles := roof.get_node_or_null("Tilework") as MeshInstance3D
 			var tiled: bool = house == region._workshop and id in ["fenn", "rook"]
 			_check(is_instance_valid(tiles) == tiled, id + " workshop tile placement")
+			if house == region._workshop and not tiled:
+				_check_shingles(id, roof, original, shapes)
 			if tiles:
 				_check(tiles.material_override == materials.ExteriorRock, id + " tile exposure")
 				_check(tiles.mesh.get_surface_count() == 1, id + " split roof batch")
@@ -893,6 +923,8 @@ func _run() -> void:
 				id + " spill between districts"
 			)
 		_check(id == "fenn" or expected != Vector4.ZERO, id + " front had no effect")
+	original.free()
+	_check(shapes.size() == 7, "Missing a regional shingle profile")
 	packet.look = "sun"
 	weather.observe(sky.surfaces, "vara", "Fair", packet)
 	_check(materials.ExteriorRock.get_shader_parameter("deposits") == Vector4.ZERO, "Sun override")
