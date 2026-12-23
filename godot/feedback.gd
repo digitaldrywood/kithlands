@@ -1017,6 +1017,7 @@ func spell(
 	_prepare_trail()
 	var paint := ShaderMaterial.new()
 	paint.shader = SHOT if projectile else _trail_program
+	var tracer := bounced and projectile == "arrow" and not quiet
 	var lift := 0.82 if healing else .04 if melee else 0.22
 	if projectile:
 		if not bounced and arrival.is_valid():
@@ -1024,6 +1025,9 @@ func spell(
 		var shot: Array = SHOTS.get(projectile, [tint, 0, .28])
 		tint = shot[0]
 		lift = VOLLEY.QUIET_LIFT if quiet else shot[2]
+		if tracer:
+			lift = clampf(origin.distance_to(target) * .18, .26, .75)
+			paint.set_shader_parameter("ricochet", true)
 		paint.set_shader_parameter("shape", shot[1])
 		paint.set_shader_parameter("hostile", hostile)
 	elif quiet:
@@ -1114,7 +1118,7 @@ func spell(
 			if stream.visible and arrival.is_valid():
 				arrival.call()
 		)
-		motion.tween_method(age, CONTACT, 1., duration * (1. - CONTACT))
+		motion.tween_method(age, CONTACT, 1., .32 if tracer else duration * (1. - CONTACT))
 	else:
 		motion.tween_method(advance, .47 if melee else 0., 1., duration)
 	motion.tween_callback(stream.queue_free)

@@ -11,12 +11,14 @@ uniform int shape; // 0 spark, 1 arrow, 2 stone, 3 fluid, 4 leaf, 5 sun
 uniform bool hostile;
 uniform bool quiet;
 uniform bool solid_stone;
+uniform bool ricochet;
 varying vec2 local;
 varying vec2 key_light;
 
 void vertex() {
 	float head = min(age * 1.36, 1.0);
-	float span = (1.0 - UV.x) * (quiet ? 1.30 : 2.39) - .15;
+	float reach = ricochet ? 5.65 : (quiet ? 1.30 : 2.39);
+	float span = (1.0 - UV.x) * reach - .15;
 	vec3 tangent = travel + vec3(0., 4. * lift * (1. - 2. * head), 0.);
 	vec2 heading = (mat3(VIEW_MATRIX) * tangent).xy;
 	float width = (UV.y * 2. - 1.) * .40;
@@ -29,6 +31,9 @@ void vertex() {
 	vec3 p = travel * t;
 	p.y += 4. * lift * t * (1. - t);
 	float profile = shape == 1 ? clamp(length(heading) / max(extent, .1), .23, 1.) : 1.;
+	if (ricochet) {
+		profile = max(profile, .82);
+	}
 	VERTEX = p + mat3(INV_VIEW_MATRIX) * vec3(side * width * profile, 0.);
 	local = vec2(span, width);
 }
@@ -38,7 +43,7 @@ void fragment() {
 	float y = abs(local.y);
 	float a = clamp(fwidth(local.y) * .6, .008, .045);
 	float fade = smoothstep(.0, .065, age) * (1. - smoothstep(.74, 1., age));
-	float tail = max(0., 1. - x / (quiet ? 1.15 : 2.24));
+	float tail = max(0., 1. - x / (ricochet ? 5.5 : (quiet ? 1.15 : 2.24)));
 	vec2 p = local - vec2(.17, 0.);
 	float r = length(p);
 	float d = r - .114;
@@ -103,6 +108,15 @@ void fragment() {
 		ink = body;
 		float wake = smoothstep(0., .42, min(age * 1.36, 1.) * length(travel) - x);
 		alpha = (.85 * halo + .68 * streak * wake) * (quiet ? .34 : .81);
+	}
+	if (ricochet) {
+		float line = 1. - smoothstep(.019 - a, .032 + a, y);
+		float light = exp(-y * 11.);
+		float tip = exp(-12. * length(vec2(x * .42, y)));
+		float taper = smoothstep(.0, .28, tail);
+		ink = mix(vec3(.04, .53, .43), vec3(.63, 1., .88), line);
+		ink = mix(ink, vec3(1., .82, .34), tip);
+		alpha = max(alpha, (line * .86 + light * .46 + tip) * taper);
 	}
 	ALBEDO = ink;
 	ALPHA = min(alpha, 1.) * fade * smoothstep(0.,.10,tail) * smoothstep(-.15,0.,x);

@@ -120,6 +120,9 @@ func _chain(quiet: bool, mode: String) -> void:
 		check(stream.position.is_equal_approx(start), "wrong release point " + id)
 		var motion: Tween = get_processed_tweens().back()
 		motion.pause()
+		var paint := stream.material_override as ShaderMaterial
+		var tracer := not quiet and not hits.is_empty()
+		check((paint.get_shader_parameter("ricochet") == true) == tracer, "wrong trail " + id)
 		var before := hits.size()
 		motion.custom_step(.04)
 		check(before == hits.size(), "early impact")
@@ -129,7 +132,13 @@ func _chain(quiet: bool, mode: String) -> void:
 			bodies.b = Mark.new()
 			feedback.add_child(bodies.b)
 		bodies[id].position.z += 10. if mode == "warp" else .3
+		if tracer:
+			motion.custom_step(.29)
+			var age: float = paint.get_shader_parameter("age")
+			check(hits.size() == before + 1 and not shaft.visible, "delayed ricochet impact " + id)
+			check(age > .74 and age < 1. and not stream.is_queued_for_deletion(), "lost ricochet trail " + id)
 		motion.custom_step(.6)
+		check(stream.is_queued_for_deletion(), "lingering shot " + id)
 		if mode in ["warp", "replace"]:
 			check(hits.size() == (0 if mode == "warp" else 1) and feedback.get_child_count() <= 6, "retired chain continued")
 			break
