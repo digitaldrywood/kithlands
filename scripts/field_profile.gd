@@ -3260,12 +3260,15 @@ func _at_rail(snapshot: Dictionary, wildlife: bool) -> void:
 	var start := Vector3(lead.x, 0., lead.z)
 	var nearest := INF
 	var destination := start
+	var span: String = preload("res://homeland_trades.gd").SPANS[snapshot.story.id]
+	var deck: Mesh = game.region.library[span]
+	var setback := float(deck.get_meta("rail_setback"))
+	var width := (5.124 if span == "NacreSpan" else 5.668) + 2. * setback
 	for i in lights.instance_count:
 		var at := lights.get_instance_transform(i).origin
 		for j in range(i + 1, lights.instance_count):
 			var other := lights.get_instance_transform(j).origin
 			var delta := other - at
-			var width := 5.124 if snapshot.story.id == "fenn" else 5.668
 			if absf(Vector2(delta.x, delta.z).length() - width) > .01:
 				continue
 			var d := start.distance_squared_to(at)
