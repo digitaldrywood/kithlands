@@ -139,15 +139,20 @@ const works = process.env.FIELD_CAVERNS === "works";
 const caverns = works || process.env.FIELD_CAVERNS === "1";
 const beyond =
   galleries || caverns || tracks || process.env.FIELD_BEYOND === "1";
-const pairedClimate = roots || rails || banks || foundations || beyond;
+const slopes = process.env.FIELD_SLOPES === "1";
+const pairedClimate =
+  slopes || roots || rails || banks || foundations || beyond;
 const interiors = process.env.FIELD_INTERIORS === "1";
 const climate = pairedClimate || interiors || process.env.FIELD_CLIMATE === "1";
-if ([roots, rails, banks, foundations, beyond].filter(Boolean).length > 1)
+if (
+  [slopes, roots, rails, banks, foundations, beyond].filter(Boolean).length > 1
+)
   throw Error(
-    "Run FIELD_ROOTS, FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
+    "Run FIELD_SLOPES, FIELD_ROOTS, FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
   );
-const climateViews =
-  trackWeather || caverns || galleries
+const climateViews = slopes
+  ? ["sun", "skyline", "moon", "weather"]
+  : trackWeather || caverns || galleries
     ? ["wide", "near", caverns || galleries ? "wall" : "weather"]
     : roots
       ? ["roots", "border"]
@@ -1200,6 +1205,7 @@ async function capture(dir) {
         (shopRoofs ? "&shop_roofs=1" : "") +
         (interiors ? "&interiors=1" : "") +
         (banks ? "&banks=1" : "") +
+        (slopes ? "&slopes=1" : "") +
         (roots ? "&roots=1" : "") +
         (rails ? "&rails=1" : "") +
         (beyond ? "&beyond=1" : "") +

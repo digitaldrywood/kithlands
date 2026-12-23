@@ -26,6 +26,7 @@ var _interiors := OS.get_environment("FIELD_INTERIORS") == "1"
 var _shop_roofs := OS.get_environment("FIELD_SHOP_ROOFS") == "1"
 var _foundations := _shop_roofs or OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
+var _slopes := OS.get_environment("FIELD_SLOPES") == "1"
 var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
 var _coast_motion := false
 var _coast_recording: CoastRecording
@@ -507,6 +508,7 @@ func _tour() -> void:
 			_interiors = "interiors=1" in flags
 			_shop_roofs = "shop_roofs=1" in flags
 			_foundations = _shop_roofs or "foundations=1" in flags
+			_slopes = "slopes=1" in flags
 			_ridges = "ridges=1" in flags
 			_booths = "booth_walk=1" in flags
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
@@ -2406,6 +2408,31 @@ func _beyond_study() -> void:
 			await _capture_climate(place, "weather", active)
 
 
+func _slope_camera(place: String, view: String) -> Vector3:
+	var chapter: Dictionary = game.region.prologues[place]
+	var grade = game.region.footing.grade(Vector3(chapter.center.x, 0., chapter.center.y))
+	var bank: Vector2 = chapter.center
+	for room in chapter.rooms:
+		var bounds: Rect2 = room.rect
+		if bounds.size.x >= 10. and bounds.end.x > bank.x:
+			bank = Vector2(bounds.end.x, bounds.get_center().y)
+	var target := Vector3(bank.x - .55, grade.height(bank) + .52, bank.y)
+	var arm := Vector3(-4.4, 8.25, 11.65).rotated(Vector3.UP, -1.04)
+	if view == "skyline":
+		target += Vector3(6., 3.3, 0.)
+		arm = Vector3(-8., .51, 1.4)
+	elif view in ["moon", "weather"]:
+		var deck: Vector2 = chapter.center + preload("res://homeland_vistas.gd").PASS[place]
+		var road: Vector2 = grade.gradient.normalized()
+		var side := road.orthogonal()
+		var eye := side * 4.35 - road * 3.6
+		target = Vector3(deck.x, grade.height(deck) + .8, deck.y)
+		arm = Vector3(eye.x, 2.17, eye.y)
+	game.camera.global_position = target + arm
+	_focus_study(target)
+	return target
+
+
 func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 	const Graphics := preload("res://graphics_profile.gd")
 	var original: Dictionary = game.shelf.settings.values.duplicate()
@@ -2461,6 +2488,8 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		game.camera.global_position = target + Vector3(-11., 2.65, 2.)
 		_focus_study(target)
 	var views := ["house", "hall"] if _foundations else ["sun", "moon", "weather"]
+	if _slopes:
+		views = ["sun", "skyline", "moon", "weather"]
 	if _roots:
 		views = ["roots", "border"]
 	if _rails:
@@ -2473,7 +2502,10 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			_failed = true
 			return
 	for view in views:
-		if _roots:
+		if _slopes:
+			target = _slope_camera(place, view)
+			report.look = "auto" if view == "weather" else "moon" if view == "moon" else "sun"
+		elif _roots:
 			const BORDER := {
 				"alden": Vector3(-279.2829, 0.772, 32.54043),
 				"rook": Vector3(-418.6454, 1.022, 15.50366),
