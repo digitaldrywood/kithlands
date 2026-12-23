@@ -116,11 +116,12 @@ uniform vec3 travel;
 uniform vec3 hue : source_color;
 uniform float lift;
 uniform bool contact;
+uniform bool siphon;
 uniform bool quiet;
 varying float fade;
 void vertex() {
 	float head = min(age * 1.36, 1.0);
-	float t = (contact || quiet) ? UV.x : max(0.0, head - (1.0 - UV.x) * 0.37 * (1.0 - age));
+	float t = (contact || quiet) ? UV.x : max(0.0, head - (1.0 - UV.x) * (siphon ? .68 : .37) * (1.0 - age));
 	vec3 along = travel * t;
 	along.y += lift * 4.0 * t * (1.0 - t);
 	vec3 dir = mat3(VIEW_MATRIX) * (travel + vec3(0.0, 4.0 * lift * (1.0 - 2.0 * t), 0.0));
@@ -136,7 +137,11 @@ void fragment() {
 	float core = exp(-ridge*ridge*92.0);
 	float glow = exp(-y*y*5.0);
 	float flare = quiet ? 0.0 : exp(-pow(abs((x-0.82)*10.0),2.0)-y*y*9.0);
-	ALBEDO = hue * (core + 0.55 * glow + flare) + vec3(0.86) * (flare + 0.32*core);
+	vec3 light = hue;
+	if (siphon && !quiet) {
+		light = mix(hue, vec3(.10, 1., .53), smoothstep(.23, .76, age + .2 * (x - 1.)));
+	}
+	ALBEDO = light * (core + 0.55 * glow + flare) + vec3(0.86) * (flare + 0.32*core);
 	ALPHA = fade * (quiet ? .42 * sin(3.14159 * x) : x * smoothstep(0.0,0.19,1.0-x));
 }
 """
@@ -965,7 +970,16 @@ static func flights(events: Array, actors: Dictionary) -> Array:
 		return events
 	var ordered := []
 	var tails := {}
+	var strikes := {}
 	for hit in events:
+		if hit.get("kind") == "slash" and hit.amount > 0:
+			strikes[hit.actor] = ordered.size()
+		elif hit.get("drained_from") and hit.get("passive") and hit.actor == hit.target and strikes.has(hit.actor):
+			var index: int = strikes[hit.actor]
+			if ordered[index].target == hit.drained_from and is_instance_valid(actors.get(hit.drained_from)):
+				ordered[index] = ordered[index].merged({"siphon": hit})
+				strikes.erase(hit.actor)
+				continue
 		if hit.get("projectile") != "arrow":
 			ordered.append(hit)
 			continue
@@ -1008,11 +1022,20 @@ func _release_sound(projectile: String, origin: Vector3) -> void:
 		play_effect(release[0], Vector2(origin.x, origin.z), -2. if projectile == "arrow" else -5., release[1])
 
 
+func siphon(victim: Node3D, caster: Node3D, arrival: Callable, quiet: bool) -> void:
+	var origin: Vector3 = victim.position + Vector3.UP * victim.anchor_height * .58
+	var end: Vector3 = caster.position + Vector3.UP * caster.anchor_height * .56
+	if not victim.visible or not caster.visible or origin.distance_squared_to(end) < .04:
+		arrival.call()
+		return
+	spell(origin, end, Color("ff4772"), true, false, arrival, caster, "", false, quiet, false, null, true)
+
+
 func spell(
 	origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false,
 	arrival := Callable(), follow: Node3D = null,
 	projectile := "", hostile := false, quiet := false, bounced := false,
-	stone: MeshInstance3D = null
+	stone: MeshInstance3D = null, siphoning := false
 ) -> Tween:
 	_prepare_trail()
 	var paint := ShaderMaterial.new()
@@ -1030,6 +1053,9 @@ func spell(
 			paint.set_shader_parameter("ricochet", true)
 		paint.set_shader_parameter("shape", shot[1])
 		paint.set_shader_parameter("hostile", hostile)
+	elif siphoning:
+		paint.set_shader_parameter("siphon", true)
+		lift = .08 if quiet else .55
 	elif quiet:
 		lift = .08
 	paint.set_shader_parameter("quiet", quiet)
@@ -1076,6 +1102,9 @@ func spell(
 	if projectile:
 		stream.name = "Shot_" + projectile
 		duration = .19 if quiet else clampf(origin.distance_to(target) * .056, .25, .46)
+	elif siphoning:
+		stream.name = "LifeReturn"
+		duration = .16 if quiet else .4
 	elif arrival.is_valid():
 		duration = clampf(origin.distance_to(target) * .032, .14, .29)
 	# The server has already resolved this cast. Follow the rendered

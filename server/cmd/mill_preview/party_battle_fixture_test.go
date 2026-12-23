@@ -433,3 +433,48 @@ func TestNinthLockDefenders(t *testing.T) {
 		t.Fatal("wheel reached beyond the platform")
 	}
 }
+
+func TestDuskDrawDrill(t *testing.T) {
+	f := fresh(t)
+	f.creating = true
+	f.creationStep(fieldCommand{Action: "create:sol:leech"})
+	f.awardXP(f.rules.Levels[f.rules.ApprenticeLevel-1])
+	f.journalAction("guide:seen")
+	e := &f.Foes[0]
+	f.warp(e.add(point{X: -1.75}))
+	f.Progress.HP[tank] = 12
+	e.HP, e.Timer, e.Chasing, e.Threat[tank] = 8, 10, true, 100
+	f.Target, f.Attack[tank] = e.ID, 10
+	path := filepath.Join(t.TempDir(), "dusk.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(g, fieldCommand{Init: true})
+	for range 15 {
+		pulse(g, fieldCommand{})
+	}
+	if g.Target != e.ID || g.foe(e.ID) == nil || g.foe(e.ID).HP != 8 || g.Progress.HP[tank] != 12 {
+		t.Fatal("lost setup", e.ID, g.Target, g.Progress.HP, g.Foes[0], g.Progress.Message)
+	}
+	frame := pulse(g, fieldCommand{Action: "slash"})
+	drains := 0
+	for _, hit := range frame.Events {
+		if hit.DrainedFrom == e.ID && hit.Amount == -2 && hit.Actor == "0" && hit.Target == "0" && hit.Passive {
+			drains++
+		}
+	}
+	if drains != 1 || g.Progress.HP[tank] != 14 || g.foe(e.ID) != nil {
+		t.Fatal("missing drain", frame.Events, g.Progress.HP, g.Progress.Message)
+	}
+	if dest := os.Getenv("KITHLANDS_DUSK_FIXTURE"); dest != "" {
+		if err := f.save(dest); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

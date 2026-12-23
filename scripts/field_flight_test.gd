@@ -84,9 +84,51 @@ func _run() -> void:
 	for quiet in [true, false]:
 		for mode in ["move", "warp", "replace", "return", "close"]:
 			_chain(quiet, mode)
+		for mode in ["move", "warp", "close", "disappear"]:
+			_siphon(quiet, mode)
 	await process_frame
 	print("Flight failures ", failures)
 	quit(int(failures > 0))
+
+
+func _siphon(quiet: bool, mode: String) -> void:
+	var feedback := Feedback.new()
+	root.add_child(feedback)
+	var caster := Mark.new()
+	var victim := Mark.new()
+	feedback.add_child(caster)
+	feedback.add_child(victim)
+	caster.position.x = 0. if mode == "close" else 2.
+	var strike := {"actor": "0", "target": "wolf", "kind": "slash", "amount": 16}
+	var heal := {"actor": "0", "target": "0", "kind": "mend", "amount": -4, "passive": true, "drained_from": "wolf"}
+	var other := {"actor": "1", "target": "1", "kind": "mend", "amount": -1}
+	var actors := {"0": caster, "wolf": victim}
+	var ordered := Feedback.flights([strike, other, heal], actors)
+	check(ordered.size() == 2 and ordered[0].get("siphon") == heal and ordered[1] == other, "misordered drain")
+	check(not strike.has("siphon") and Feedback.flights([strike, heal], {}).size() == 2, "lost detached heal")
+	var contacts := []
+	feedback.siphon(victim, caster, func(): contacts.append(true), quiet)
+	if mode == "close":
+		check(contacts.size() == 1 and feedback.get_child_count() == 2, "overlapping drain")
+	else:
+		var stream: MeshInstance3D = feedback.get_child(-1)
+		var motion: Tween = get_processed_tweens().back()
+		motion.pause()
+		var paint := stream.material_override as ShaderMaterial
+		check(paint.get_shader_parameter("siphon") and paint.get_shader_parameter("quiet") == quiet, "drain style")
+		motion.custom_step(.05)
+		check(contacts.is_empty(), "early drain")
+		if mode == "disappear":
+			caster.free()
+		else:
+			caster.position.z = 4. if mode == "warp" else .25
+		motion.custom_step(.26)
+		check(contacts.size() == (1 if mode == "move" else 0), "drain arrival " + mode)
+		if mode == "move":
+			check(is_equal_approx(paint.get_shader_parameter("travel").z, .25), "drain missed caster")
+		motion.custom_step(.5)
+		check(stream.is_queued_for_deletion(), "lingering drain")
+	feedback.free()
 
 
 func _chain(quiet: bool, mode: String) -> void:

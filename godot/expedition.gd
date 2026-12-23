@@ -2244,6 +2244,9 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 			launched
 		)
 	impacts.impact(self, hit, target, tint)
+	if hit.has("siphon") and is_instance_valid(source) and actors.get(hit.actor) == source:
+		var arrival := _land.bind(Vector3.INF, hit.siphon, source, source, true)
+		feedback.siphon(target, source, arrival, shelf.settings.values.motion > 0)
 
 
 func _process(dt: float) -> void:

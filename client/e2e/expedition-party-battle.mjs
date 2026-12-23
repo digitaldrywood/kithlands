@@ -111,6 +111,7 @@ if (flank) {
   assert.equal(groundSpell?.label, "rockfall");
   assert(!process.argv.includes("--dodge"), "Keep the tank still for --flank");
 }
+const dusk = process.argv.includes("--dusk");
 const relay = process.argv.includes("--relay");
 const ricochet = relay || process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
@@ -138,9 +139,16 @@ if (briar)
 const detour = process.argv.includes("--detour");
 const reckoning = process.argv.includes("--reckoning");
 assert(
-  [melee, lane, hybrids, court, detour, reckoning, ...groundSpells].filter(
-    Boolean,
-  ).length <= 1,
+  [
+    melee,
+    lane,
+    hybrids,
+    court,
+    detour,
+    reckoning,
+    dusk,
+    ...groundSpells,
+  ].filter(Boolean).length <= 1,
   "Choose one encounter fixture",
 );
 const guardianKind = process.env.FIELD_RECKONING_BOSS || "wake_lord";
@@ -192,6 +200,9 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
+const fallback = dusk
+  ? ["TestDuskDrawDrill", "KITHLANDS_DUSK_FIXTURE"]
+  : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
 const [fixture, destination] = reckoning
   ? ["TestReckoningDrillSave", "FIELD_RECKONING_SAVE"]
   : detour
@@ -211,10 +222,7 @@ const [fixture, destination] = reckoning
               ? ["TestMeleeFixture", "KITHLANDS_MELEE_FIXTURE"]
               : chain
                 ? ["TestImpactChainFixture", "KITHLANDS_CHAIN_FIXTURE"]
-                : (groundSpell?.fixture ?? [
-                    "TestPartyBattleFixture",
-                    "KITHLANDS_BATTLE_FIXTURE",
-                  ]);
+                : (groundSpell?.fixture ?? fallback);
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
@@ -366,7 +374,7 @@ try {
   );
   const settings = {};
   if (
-    (groundSpell || hybrids || ricochet || reckoning || diveStudy) &&
+    (groundSpell || hybrids || ricochet || reckoning || diveStudy || dusk) &&
     process.argv.includes("--reduced")
   )
     settings.motion = 1;
@@ -535,6 +543,15 @@ try {
           followUp: caster.follow_up ?? false,
         },
         waves: (f.events ?? []).filter((e) => e.kind === "rupture"),
+      });
+      return;
+    }
+    if (dusk && f?.party?.[0]) {
+      trace.push({
+        hero: f.party[0].hero_id,
+        hp: f.party[0].hp,
+        target: f.target,
+        events: f.events ?? [],
       });
       return;
     }
@@ -922,6 +939,7 @@ try {
     });
   if (
     !melee &&
+    !dusk &&
     !groundSpell &&
     !lane &&
     !hybrids &&
@@ -1650,6 +1668,36 @@ try {
       await page.screenshot({ path: join(dir, "after.jpg"), quality: 88 });
     }
     console.log("PASS", warning.cast, wave);
+  } else if (dusk) {
+    const ready = await waitFor((f) => trace.length >= 4 && f.target);
+    assert.equal(ready.hero, "sol");
+    assert.equal(ready.hp, 12);
+    await page.keyboard.press("z");
+    await shot("ready");
+    await useSkill("1");
+    const impact = await waitFor((f) =>
+      f.events.some((e) => e.kind === "slash"),
+    );
+    const strike = impact.events.find((e) => e.kind === "slash");
+    const drains = impact.events.filter((e) => e.drained_from);
+    assert.equal(strike.target, ready.target);
+    assert.equal(strike.amount, 8);
+    assert.equal(drains.length, 1);
+    const [heal] = drains;
+    assert.equal(heal.drained_from, strike.target);
+    assert.equal(heal.target, strike.actor);
+    assert.equal(heal.kind, "mend");
+    assert.equal(heal.amount, -2);
+    assert.equal(impact.hp, ready.hp - heal.amount);
+    const start = Date.now();
+    const timings = [];
+    for (let i = 0; i < 14; i++) {
+      timings.push(Date.now() - start);
+      await shot("dusk-" + i);
+      await page.waitForTimeout(24);
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS Dusk Draw", heal, timings);
   } else if (ricochet) {
     await waitFor((f) => f.leader === 1);
     if (process.argv.includes("--draw")) {
