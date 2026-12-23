@@ -29,6 +29,14 @@ func check(ok: bool, message: String) -> void:
 
 
 func _run() -> void:
+	var feedback := Feedback.new()
+	for mode in [Environment.FOG_MODE_EXPONENTIAL, Environment.FOG_MODE_DEPTH]:
+		check(feedback._needs_warmup(mode, false), "First arrival skipped warmup")
+		check(not feedback._needs_warmup(mode, false), "Repeated region warmup")
+		check(feedback._needs_warmup(mode, true), "Reef skipped after inland arrival")
+		check(not feedback._needs_warmup(mode, false), "Leaving reef forgot inland programs")
+		check(not feedback._needs_warmup(mode, true), "Second reef visit repeated warmup")
+	feedback.free()
 	for delta in [Vector3.UP, Vector3.DOWN, Vector3.ZERO, Vector3(.01, 3., .01), Vector3(3., -2., 1.)]:
 		for step in 21:
 			var t := step / 20.

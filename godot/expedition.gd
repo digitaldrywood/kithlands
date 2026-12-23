@@ -1723,7 +1723,7 @@ func receive(data: Dictionary) -> void:
 			gather, job,
 			helping or (casting and data.cast != "" and gather == "")
 		)
-	feedback.warm_combat(weather.sky, actors)
+	feedback.warm_combat(weather.sky, actors, climate.active == "fenn")
 	var tracked := preload("res://field_journal.gd").tracked(data)
 	var destination: String = tracked.get("action", "")
 	sign_index.follow(hero, self)

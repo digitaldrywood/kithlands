@@ -806,10 +806,9 @@ func _prepare_trail() -> void:
 # Compatibility compiles spatial programs at their first visible draw.
 # Render into a private target once, before the first fight. Retain the
 # same Shader resources used during play without creating actors or hits.
-func warm_combat(sky: Environment, actors: Dictionary) -> void:
-	if not OS.has_feature("web") or _warmed_fog_modes.has(sky.fog_mode):
+func warm_combat(sky: Environment, actors: Dictionary, reef: bool) -> void:
+	if not OS.has_feature("web") or not _needs_warmup(sky.fog_mode, reef):
 		return
-	_warmed_fog_modes[sky.fog_mode] = true
 	_prepare_trail()
 	var stage := SubViewport.new()
 	stage.size = Vector2i(16, 16)
@@ -819,16 +818,9 @@ func warm_combat(sky: Environment, actors: Dictionary) -> void:
 	var camera := Camera3D.new()
 	stage.add_child(camera)
 	camera.environment = sky
-	var marks := MultiMeshInstance3D.new()
 	var surface := StandardMaterial3D.new()
 	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	marks.multimesh = MultiMesh.new()
-	marks.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	marks.multimesh.mesh = BoxMesh.new()
-	marks.multimesh.mesh.material = surface
-	marks.multimesh.instance_count = 1
-	marks.multimesh.set_instance_transform(0, Transform3D.IDENTITY)
-	stage.add_child(marks)
+	_warm_instances(stage, surface, 1)
 	var footsteps := preload("res://field_trail.gd").new()
 	stage.add_child(footsteps)
 	footsteps.mark(Vector3.FORWARD * 2., "rook", 1.)
@@ -856,6 +848,8 @@ func warm_combat(sky: Environment, actors: Dictionary) -> void:
 		preload("res://vent_preview.gdshader"),
 		preload("res://rupture.gdshader"),
 		preload("res://acid_surge.gdshader"),
+		preload("res://surge.gdshader"),
+		preload("res://levy.gdshader"),
 		preload("res://pounce.gdshader"),
 		preload("res://rockfall.gdshader"),
 		preload("res://undertow.gdshader"),
@@ -870,15 +864,63 @@ func warm_combat(sky: Environment, actors: Dictionary) -> void:
 		var paint := ShaderMaterial.new()
 		paint.shader = shader
 		const Wave := preload("res://rupture.gd")
-		sample.mesh = Wave.breaker() if shader in [Wave.SURFACE, Wave.CURRENT, Wave.ACID] else _trail_mesh
+		sample.mesh = Wave.breaker() if shader in [Wave.SURFACE, Wave.CURRENT, Wave.ACID, Wave.LEVY] else _trail_mesh
 		if shader == Wave.TOLL.PROGRAM:
 			sample.mesh = Wave.TOLL.bell()
 		sample.material_override = paint
 		if shader != release:
 			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		stage.add_child(sample)
+	_warm_without_lamp(stage, reef)
 	_warm_party(stage, actors)
 	RenderingServer.frame_post_draw.connect(stage.queue_free, CONNECT_ONE_SHOT)
+
+
+func _needs_warmup(mode: int, reef: bool) -> bool:
+	if _warmed_fog_modes.has(mode) and (not reef or _warmed_fog_modes[mode]):
+		return false
+	_warmed_fog_modes[mode] = reef
+	return true
+
+
+func _warm_instances(stage: SubViewport, material: Material, layer: int) -> void:
+	var sample := MultiMeshInstance3D.new()
+	sample.layers = layer
+	sample.multimesh = MultiMesh.new()
+	sample.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	sample.multimesh.mesh = BoxMesh.new()
+	sample.multimesh.mesh.material = material
+	sample.multimesh.instance_count = 1
+	sample.multimesh.set_instance_transform(0, Transform3D.IDENTITY)
+	stage.add_child(sample)
+
+
+func _warm_without_lamp(stage: SubViewport, reef: bool) -> void:
+	var programs: Array[Shader] = [
+		preload("res://selection.gdshader"),
+		preload("res://cast_impact.gdshader"),
+		preload("res://predator_contact.gdshader"),
+		preload("res://sole.gdshader"),
+		preload("res://field_hide.gdshader"),
+		preload("res://field_weave.gd").shared_shader(),
+		SHOT,
+		_trail_program,
+	]
+	if reef:
+		programs.append(preload("res://harvest_contact.gdshader"))
+		programs.append(preload("res://region.gdshader"))
+		var fish := ShaderMaterial.new()
+		fish.shader = preload("res://reef_current.gdshader")
+		_warm_instances(stage, fish, 2)
+	for shader in programs:
+		var sample := MeshInstance3D.new()
+		var paint := ShaderMaterial.new()
+		paint.shader = shader
+		sample.layers = 2
+		sample.mesh = _trail_mesh
+		sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sample.material_override = paint
+		stage.add_child(sample)
 
 
 func _warm_party(stage: SubViewport, actors: Dictionary) -> void:

@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · When the cast light fades
+
+The first Glassback wave in Chrome stalled for 206 ms. The eight programs compiled at that point matched existing programs with one difference in their defines. They lacked the local light that had just faded. The Cinder Tallman had a 236 ms gap. The Web export now draws relevant effects and contact shadows outside the lamp’s mask during preparation. It includes the school of fish and reef surfaces on the first reef arrival even after an inland visit with the same fog. The headless field_flight and field_rupture suites passed. The cache test covers both fog modes and return visits.
+
+The [baseline](proofs/expedition-guardian-WSWserSC/before.webp) and [repeat](proofs/expedition-guardian-WSWserSC/repeat.webp) show surge, vent, rail, wash, seals and swoop in reading order. Run node client/e2e/expedition-party-battle.mjs PORT --surge --combat-frames and substitute each flag. The [draw intervals](proofs/expedition-guardian-WSWserSC/frames.csv) count animation intervals with a draw to the game canvas between dismissal of the loading panel and the end of the attack test. The script captures each image after measurement. Runs used private saves on a Mac. Some runs overlapped other tests. The browser compiler and OS caches were left intact.
+
+In the CSV, 1498 is the original export, 1501 adds the first set of samples and 1502 prepares reef materials based on the area. The [next three Chrome runs](proofs/expedition-guardian-WSWserSC/final.webp) on 1503 include the weapon trail. They recorded zero compile and link calls during the attack. On 1502, node client/e2e/expedition-turn.mjs PORT --combat-frames --tablet completed [the bell and return](proofs/expedition-guardian-WSWserSC/chapel.webp). The chapel battle averaged 47.8 FPS over 10.62 seconds in a 1024 by 640 Chrome window.
+
+The initial WebKit run reached combat with a music timeout. A separate [WebKit run](proofs/expedition-guardian-WSWserSC/webkit.webp) loaded eight music layers and completed the attack. The timed repeat on 1503 recorded 194 ms at the wave and six compile and link calls across the creature skin and combat effect. The follow-up export prepares both materials outside the lamp’s mask.
+
+[Release checks on 1507](proofs/expedition-guardian-WSWserSC/release.webp) show the wave on WebKit and Chrome followed by vent and rail on Chrome. All four recorded zero combat compile and link calls. The longest wave interval measured 56 ms in WebKit and 59.7 ms in Chrome. The vent peaked at 57.8 ms. The core Brotli package grew by 1,186 bytes. These are short desktop samples. They leave cold WebKit music loading and sustained physical tablet performance open.
+
 ## December 23 · Reading a cast in motion
 
 The [Metal caption study](proofs/expedition-casts-J4CuuD8U/casts.webp) shows three hits before and after a cast appears and after the camera shifts. The lower two rows use portrait framing. Damage labels move vertically first. A warning takes priority when every position is occupied. The combat_text, field_reticle and field_sign headless tests passed. The collision test covers two sizes of text, three distances and six camera angles per viewport.
