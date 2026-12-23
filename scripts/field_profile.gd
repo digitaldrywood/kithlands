@@ -2298,8 +2298,21 @@ func _works_views(place: String, active: String, anchor: Vector2) -> void:
 	var focus := Vector3(0., 1.88, -7.15)
 	var approach := Vector3(.15, .18, 1.)
 	if _wards:
-		focus = Vector3(-4.8, 2.14, -7.25)
-		approach = Vector3(.52, .19, .84)
+		if place == "amber_lock_pier":
+			focus = Vector3(-.2, 1.1, -.85)
+			approach = Vector3(-.79, .48, .39)
+		elif place == "amber_lock_sill":
+			focus = Vector3(6.48, 1.73, 0.)
+			approach = Vector3(-.89, .22, .4)
+		elif place.begins_with("amber_lock_"):
+			focus = Vector3(-3.82, 1.39, -5.77)
+			approach = Vector3(.34, .26, .9)
+		else:
+			var objectives := {"rootstep": "amber_exit", "kiln": "amber_arch"}
+			var site: Dictionary = game.sites[objectives.get(place, place + "_key")]
+			focus = Vector3(site.x, 1., site.z) - center
+			approach = Vector3(-focus.x, 0., -focus.z).normalized().rotated(Vector3.UP, .34)
+			approach.y = .45
 	elif place == "nave":
 		focus = Vector3(5.08, 4., -7.)
 		approach = Vector3(-.55, -.14, 1.)
@@ -2311,7 +2324,7 @@ func _works_views(place: String, active: String, anchor: Vector2) -> void:
 		focus = Vector3(7.45, heights[place], 0.)
 		approach = Vector3(-1., .35, .55) if place == "loom" else Vector3(-1., .16, .19)
 	var views := {
-		"wide": [Vector3(-5., 6., 6.), focus * .42],
+		"wide": [Vector3(-5., 6., 6.), (Vector3(-4.8, 2.14, -7.25) if _wards else focus) * .42],
 		"near": [focus + approach * 4., focus],
 		"wall": [focus + approach * 7., focus],
 	}

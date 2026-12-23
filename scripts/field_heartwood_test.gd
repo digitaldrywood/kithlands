@@ -51,6 +51,18 @@ func _check_workshops() -> void:
 	region.add_child(region.residents)
 	for key in ["Wood", "Rock", "Craft"]:
 		region.materials[key] = StandardMaterial3D.new()
+	var kit := Buried.KIT.instantiate()
+	var signs := preload("res://ninth_lock.gd").SIGNS
+	assert(signs.size() == 3)
+	for key in signs:
+		var mesh: Mesh = kit.get_node(signs[key]).mesh
+		var bounds := mesh.get_aabb()
+		assert(bounds.size.x > 1.9 and bounds.size.x < 2.4)
+		assert(bounds.position.y * .82 + 1.39 > .4)
+		assert(bounds.end.y * .82 + 1.39 > 2.7)
+		assert(mesh.get_surface_count() == 1)
+		print(signs[key], " triangles ", mesh.get_faces().size() / 3)
+	kit.free()
 	var names := {
 		"foyer": "SluiceGate", "loom": "CopperLoom", "nave": "RopeHoist",
 		"pool": "CloisterArcade", "flood": "UndertowIntake", "seal": "SilentDoor",

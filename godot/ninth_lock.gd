@@ -1,6 +1,7 @@
 extends Node3D
 ## The manifest, hoists and returned boats share the buried stone kit. The
 ## server supplies every moving target and resets the clutch if a hero slips.
+const SIGNS := {"clinic": "LockRemedy", "foundry": "LockHoist", "records": "LockLedger"}
 const SEA := Color("5adff5")
 const LANTERN := Color("ffc16a")
 var sites: Array[Dictionary] = []
@@ -74,9 +75,10 @@ func furnish(region: Node) -> void:
 				region.place("Bell", x, z - .64, .84, 0)
 		region.lamp(x, z + .36, SEA if key in ["clinic", "lift", "exit"] else LANTERN, 3.4, 2.74)
 		if key not in ["lift", "exit", "dock"]:
+			var sign_mesh: String = SIGNS.get(key.trim_suffix("_cross"), "LockWheel")
 			for side in [-1, 1]:
 				region.place("LockGate", x + side * 3.82, z - 6.04, 1, 0)
-				region.place("LockWheel", x + side * 3.82, z - 5.77, .82, 0, 1.39)
+				region.place(sign_mesh, x + side * 3.82, z - 5.77, .82, 0, 1.39)
 				region.place("Cache", x + side * 4.51, z - 4.74, .72, side * .27)
 	beacon = region.prop("Ember", center.x, center.z)
 	beacon.material_override = null

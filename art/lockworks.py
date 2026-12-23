@@ -131,8 +131,61 @@ def gantry():
     bake("LockGate")
 
 
+def ward_frames():
+    for ward, tint, facets in [
+        ("Hoist", "852e1c", 8),
+        ("Remedy", "07505c", 14),
+        ("Ledger", "412249", 6),
+    ]:
+        for side in [-1, 1]:
+            shaft((side * 0.41, 0.69, 0), (side * 0.41, 1.64, -0.27), 0.04, iron)
+            for h in (0.96, 1.1, 1.24):
+                shaft((side * 0.41, h, -0.14), (side * 0.41, h + 0.08, -0.15), 0.07, brass)
+        for depth, radius, color in [
+            (-0.09, 1.02, iron),
+            (-0.045, 0.978, brass),
+            (0.0, 0.924, bright),
+            (0.03, 0.883, tint),
+        ]:
+            shaft((0, 0, depth), (0, 0, depth + 0.048), radius, color, facets)
+        for i in range(facets):
+            t = (i + 0.5) * tau / facets
+            gem((0.777 * cos(t), 0.777 * sin(t), 0.08), 0.03, 0.043, bright, 4)
+        if ward == "Hoist":
+            for i in range(8):
+                a = i * tau / 8
+                box((cos(a), sin(a), -0.055), (0.25, 0.24, 0.18), brass, 0, a)
+            shaft((0, 0.38, 0.08), (0, 0.38, 0.19), 0.273, iron, 12)
+            shaft((0, 0.38, 0.19), (0, 0.38, 0.25), 0.189, bright, 12)
+            shaft((0, 0.38, 0.25), (0, 0.38, 0.29), 0.08, iron, 8)
+            hook = [(0, 0.18), (0, 0.0), (0.215, -0.14), (0.24, -0.35), (0.1, -0.51),
+                    (-0.13, -0.51), (-0.285, -0.34), (-0.32, -0.1)]
+            for i, ((x, y), (u, v)) in enumerate(zip(hook, hook[1:])):
+                shaft((x, y, 0.16), (u, v, 0.16), 0.088, ivory, 7, 0.012 if i == 6 else 0.088)
+                gem((x, y, 0.16), 0.09, 0.09, ivory)
+        elif ward == "Remedy":
+            gem((0, -0.16, 0.145), 0.43, 0.51, "40dbc3", 10)
+            shaft((0, -0.13, 0.14), (0, 0.18, 0.14), 0.435, "b1ffdb", 10, 0.153)
+            shaft((0, 0.16, 0.14), (0, 0.47, 0.14), 0.14, ivory)
+            shaft((0, 0.42, 0.14), (0, 0.51, 0.14), 0.207, bright)
+            shaft((0, 0.51, 0.14), (0, 0.61, 0.14), 0.119, plank)
+            for side in [-1, 1]:
+                for x, y, angle in [(0.52, 0.18, 0.83), (0.37, 0.34, 1.28)]:
+                    box((side * x, y, 0.136), (0.28, 0.1, 0.09), "87cb65", 0, side * angle)
+        else:
+            for side in [-1, 1]:
+                box((side * 0.31, -0.06, 0.125), (0.65, 0.79, 0.1), brass, 0, side * 0.18)
+                box((side * 0.29, -0.01, 0.21), (0.56, 0.69, 0.095), ivory, 0, side * 0.18)
+                for line in range(4):
+                    box((side * 0.29, 0.182 - line * 0.123, 0.265), (0.38, 0.037, 0.024), iron, 0, side * 0.18)
+            box((0, -0.055, 0.267), (0.066, 0.75, 0.065), brass)
+            box((-0.125, -0.394, 0.27), (0.094, 0.36, 0.04), "ae2933")
+        bake("Lock" + ward)
+
+
 def build():
     wheel()
     desk()
     launch()
     gantry()
+    ward_frames()
