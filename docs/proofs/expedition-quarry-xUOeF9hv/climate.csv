@@ -1,0 +1,28 @@
+view,front,hour,metal draws,web draws,metal median,web median,max camera delta
+alden-climate-sun,Fair,12,251,255,111,105,0.0
+alden-climate-moon,Fair,22,265,269,37,40,0.0
+alden-climate-weather,Storm,12,252,256,108,111,0.0
+rook-climate-sun,Fair,12,196,199,76,68,0.0
+rook-climate-moon,Fair,22,202,205,47,44,0.0
+rook-climate-weather,Ash,12,196,200,86,80,0.0
+mira-climate-sun,Fair,12,226,231,167,168,0.0
+mira-climate-moon,Fair,22,237,242,61,63,0.0
+mira-climate-weather,Rain,12,226,231,142,149,0.0
+brin-climate-sun,Fair,12,187,190,103,104,0.0
+brin-climate-moon,Fair,22,202,205,43,47,0.0
+brin-climate-weather,Mist,12,188,191,108,112,0.0
+kest-climate-sun,Fair,12,203,207,89,89,0.0
+kest-climate-moon,Fair,22,273,277,23,27,0.0
+kest-climate-weather,Storm,12,204,208,75,79,0.0
+fenn-climate-sun,Clear tide,12,258,261,115,105,0.0
+fenn-climate-moon,Clear tide,22,270,273,82,78,0.0
+fenn-climate-weather,Swell,12,258,262,116,116,0.0
+vara-climate-sun,Fair,12,150,154,193,198,0.0
+vara-climate-moon,Fair,22,173,177,92,95,0.0
+vara-climate-weather,Snow,12,150,154,183,182,0.0
+oren-climate-sun,Fair,12,196,200,74,81,0.0
+oren-climate-moon,Fair,22,208,210,36,44,0.0
+oren-climate-weather,Storm,12,196,200,103,103,0.0
+sol-climate-sun,Fair,12,186,190,133,132,0.0
+sol-climate-moon,Fair,22,261,265,58,63,0.0
+sol-climate-weather,Rain,12,186,191,128,134,0.0

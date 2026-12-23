@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Splitstone mist
+
+At [the quarry gate](proofs/expedition-quarry-xUOeF9hv/gate.webp), low mist drifts around the two crystal clusters on the left. Metal is above Chrome, with clear noon on the left and the same camera in mist on the right. Rails, the mine cart and the crossing remain visible. The [angle study](proofs/expedition-quarry-xUOeF9hv/motion.webp) compares reduced motion, High, High after 1.1 seconds and Performance in each row. Reduced motion and Performance suppress the local banks. Walking under shelter hides the banks immediately, including when the game clock stays on the same minute.
+
+The [27 camera pairs](proofs/expedition-quarry-xUOeF9hv/climate.csv) on 0297a981 passed expedition-benchmark.mjs --verify-native-climate and --compare-climate. At Splitstone, draw calls rose from 187 to 188 on Metal and 190 to 191 in Chrome. The field_reef_fog_test.gd checks cover leaving the region and changes to weather, shelter and display settings. These are two animated slices per cluster. They do not simulate light scattering through a volume.
+
 ## December 23 · A face behind the reply
 
 Kit now lifts his brows and the corners of his mouth as he nods. The [same frame before and after](proofs/expedition-relief-dAPoWPrN/kit.webp) isolates the change, with the portrait on the left and the speaker on the right. [Native Metal](proofs/expedition-relief-dAPoWPrN/metal.webp) shows the approach, peak and release for Alden, Kest and Oren residents. The offscreen comparison uses their detour roles and coordinates, a fixed camera and a 60 Hz clock. [Chrome at the quay](proofs/expedition-relief-dAPoWPrN/browser.webp) and [portrait touch emulation](proofs/expedition-relief-dAPoWPrN/portrait.webp) show the actual handoff. At this size the nod is easier to see than the mouth, especially with a beard.
