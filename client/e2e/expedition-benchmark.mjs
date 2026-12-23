@@ -18,8 +18,12 @@ const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
 const bridgeAngles = process.env.FIELD_BRIDGE_ANGLES === "1";
 const footBridge = process.env.FIELD_FOOT_BRIDGE === "1";
+const bridgeTurn = process.env.FIELD_BRIDGE_TURN === "1";
 const bridgeJump =
-  footBridge || bridgeAngles || process.env.FIELD_BRIDGE_JUMP === "1";
+  bridgeTurn ||
+  footBridge ||
+  bridgeAngles ||
+  process.env.FIELD_BRIDGE_JUMP === "1";
 const riderGrade = process.env.FIELD_RIDER_GRADE === "1";
 const localLunge = process.env.FIELD_LOCAL_LUNGE === "1";
 const braking = process.env.FIELD_PREDATOR_STOP === "1";
@@ -1095,6 +1099,7 @@ async function capture(dir) {
         (shift ? "&square=shift" : square ? "&square=1" : "") +
         (riderGrade ? "&rider_grade=1" : "") +
         (bridgeJump ? "&bridge_jump=1" : "") +
+        (bridgeTurn ? "&bridge_turn=1" : "") +
         (footBridge ? "&foot_bridge=1" : "") +
         (bridgeAngles ? "&bridge_angles=1" : "") +
         (orbit ? "&orbit=1" : "") +

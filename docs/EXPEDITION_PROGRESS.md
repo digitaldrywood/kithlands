@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Mounted turns on uneven frames
+
+The outside hoof snapped forward when a short frame followed a long one. The stride limit reacted to the instantaneous turn rate even as the legs steered along a smoothed curve. Both now use the same curve. On the bay the old cap changed by about 11 cm in 6.25 ms.
+
+[Planted and swinging feet](proofs/expedition-bridge-turn-7vak9KTi/contacts.txt) covers nine mounts, both directions, two speeds and 30, 60 and 120 Hz. Frame intervals alternate between half, 1.75 and .75 times the usual interval while positions arrive at 10 Hz. Each mount turns on a flat road and across the start of its homeland slope. The peak swing was 11.505 m/s, the largest planted slide was .0186 m/s and opposite feet stayed at least .19 m apart. Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --uneven-turns.
+
+[At the bridge](proofs/expedition-bridge-turn-7vak9KTi/turns.webp) shows the bay turning uphill and downhill in Metal, then the same two passes in Chrome. FIELD_BRIDGE_TURN=1 drives both the embedded Mac profile and client/e2e/expedition-benchmark.mjs on a profile build. The 26 samples agreed on rider and saddle positions, with seat separation below .14 mm. The coat looks darker in Chrome. The normal and reduced motion release checks also covered Kit’s offer, tracking, journal and return. The full headless field_jump_test.gd run passed after correcting the old 4.5 cm minimum that excluded reduced motion. The test now checks the 10 cm and 4.4 cm landing depths within half a millimetre and verifies the order of the takeoff and touchdown events separately.
+
 ## December 22 · Dye on town clothing
 
 [The reef and forge speakers](proofs/expedition-dyes-BU8Ng46L/cloth.webp) appear on Metal, then in Chrome before and after the export change. The folded front of the forge jacket was nearly black in Chrome. A difference remained when I disabled lighting on the cloth. Full conversion of the vertex colors into sRGB went too far on both characters. The web export now lifts the darker fabric dyes with a 0.74 power curve. The source GLB, native imports, footwear and carried tools stay unchanged.

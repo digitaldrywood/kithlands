@@ -825,7 +825,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		stride *= 1. - .14 * smoothstep(2.5, 5., absf(turn))
 	if _walk > 0.:
 		var stance := lerpf(.29, .61, _walk)
-		var curve := maxf(absf(_curvature), minf(2.4, absf(turn)) / maxf(.5, speed))
+		var curve := absf(_curvature)
 		stride = minf(stride, (.54 + .26 * _walk) / maxf(.1, curve * stance))
 	_landing_speed = speed
 	_weight = lerpf(_weight, smoothstep(.06, .68, speed), 1. - exp(-dt * 18.))

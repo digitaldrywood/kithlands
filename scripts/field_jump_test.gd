@@ -547,7 +547,8 @@ func _run() -> void:
 			return
 	var running_landings := "--run-landings" in OS.get_cmdline_user_args()
 	var walking_landings := "--walk-landings" in OS.get_cmdline_user_args()
-	var walking_turns := "--walk-turns" in OS.get_cmdline_user_args()
+	var uneven_turns := "--uneven-turns" in OS.get_cmdline_user_args()
+	var walking_turns := uneven_turns or "--walk-turns" in OS.get_cmdline_user_args()
 	var steering := "--steer-landings" in OS.get_cmdline_user_args()
 	var stop_on_contact := "--landing-stops" in OS.get_cmdline_user_args()
 	var all := OS.get_cmdline_user_args().is_empty()
@@ -570,7 +571,9 @@ func _run() -> void:
 					_landing_stop(rider, profile, model, rate, soles)
 				if walking_turns or all:
 					for speed in [1.4674, 2.5]:
-						_bend_contact(rider, model, rate, soles, speed)
+						_bend_contact(rider, model, rate, soles, speed, uneven_turns)
+						if uneven_turns or all:
+							_bend_contact(rider, model, rate, soles, speed, true, card.id)
 				if running_landings or all:
 					_moving_landing(rider, profile, model, rate, soles)
 				if walking_landings or all:
@@ -1454,7 +1457,9 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 			for wing in saddle._wings:
 				check(absf(wing.rotation.y) < .001, "Drake wing stayed open after landing")
 		check(earlier and staggered, model + " missed front leg extension or landing order")
-		check(events == [false, true] and lowest < -.045, model + " missing impact absorption")
+		var depth := .044 if reduced else .10
+		check(events == [false, true], model + " incorrect takeoff or touchdown events")
+		check(absf(lowest + depth) < .0005, "%s expected %.3f m compression, measured %.5f" % [model, depth, -lowest])
 		check(absf(gravity - 9.81 * (.44 if reduced else 1.)) < .01, model + " incorrect acceleration")
 		var expected: float = profile.height * (.44 if reduced else 1.)
 		check(absf(peak - expected) < .02, model + " wrong clearance")
@@ -2392,7 +2397,7 @@ func _braking(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void
 	check(slide < .08 and peak < 9. and settled < .002 and supports > 3 * rate, label)
 
 
-func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, speed := 6.67) -> void:
+func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, speed := 6.67, uneven := false, homeland := "") -> void:
 	var dt := 1. / rate
 	var saddle = actor.mount
 	var start := actor.transform
@@ -2400,16 +2405,37 @@ func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, sp
 	var span := INF
 	var swing := 0.
 	var support := 4
+	var fit := Vector3.ZERO
+	var floor_error := 0.
+	var toe_error := 0.
+	var field = actor.ground
+	var origin := actor.position
+	var road := Vector2.ZERO
+	var highest_sole := 0.
+	if homeland:
+		var grade := preload("res://homeland_grade.gd").new(homeland, Vector2(-210., 0.))
+		var surface := preload("res://field_footing.gd").new()
+		surface.grades.append(grade)
+		actor.ground = surface
+		saddle.ground = surface
+		road = grade.gradient.normalized()
+		var approach: Vector2 = grade.center + road * (grade.offset / grade.gradient.length() - speed * 1.05)
+		origin = Vector3(approach.x, grade.height(approach), approach.y)
 	for sign_turn in [-1., 1.]:
 		var last := {}
 		var previous := {}
 		var measured := {}
 		actor.rotation.y = sign_turn * (PI - 1.9)
+		if homeland:
+			actor.position = origin
+			actor.rotation.y = atan2(road.x, road.y)
 		var bearing := actor.rotation.y
 		if speed < 6.67:
 			actor.goal = actor.position
 			actor._stride.reset(actor.position)
 		for tick in rate * (4 if speed < 6.67 else 2):
+			if uneven:
+				dt = [.5, 1.75, .75][tick % 3] / rate
 			var yaw: float = sign_turn * 2.4 * dt
 			if speed < 6.67:
 				if tick >= rate and tick < 3 * rate:
@@ -2426,6 +2452,9 @@ func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, sp
 				saddle.advance(dt, travel)
 			if tick < rate / 2:
 				continue
+			if uneven:
+				var grip := _rider_grip(actor, model)
+				fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
 			var feet := []
 			var down := 0
 			for leg in saddle._legs:
@@ -2439,6 +2468,10 @@ func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, sp
 					continue
 				down += 1
 				var toe: Vector3 = sole + leg.foot.global_basis.z * .075
+				if homeland:
+					highest_sole = maxf(highest_sole, sole.y)
+					floor_error = maxf(floor_error, absf(sole.y - actor.ground.height(sole)))
+					toe_error = maxf(toe_error, absf(toe.y - actor.ground.height(toe)))
 				if previous.has(leg):
 					peak = maxf(peak, sole.distance_to(previous[leg].center) / dt)
 					peak = maxf(peak, toe.distance_to(previous[leg].toe) / dt)
@@ -2449,7 +2482,19 @@ func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, sp
 				span = minf(span, feet[i].distance_to(feet[i + 2]))
 		check(measured.size() == 4, model + " missing turn contacts")
 	actor.transform = start
+	if homeland:
+		actor.ground = field
+		saddle.ground = field
+		actor.shadow.basis = Basis.IDENTITY
+		actor.ring.basis = Basis.IDENTITY
+		saddle.basis = Basis.IDENTITY
 	var label := "%s %d Hz %.2f m/s turn slide %.4f m/s, clearance %.3f m, swing %.3f m/s" % [model, rate, speed, peak, span, swing]
+	if uneven:
+		label += " rider contact " + str(fit)
+		check(fit[fit.max_axis_index()] < .002, label)
+	if homeland:
+		label += " %s floor %.5f toe %.5f" % [homeland, floor_error, toe_error]
+		check(highest_sole > .04 and floor_error < .002 and toe_error < .008, label)
 	print(label)
 	check(peak < .08 and span > .14, label)
 	if speed < 6.67:

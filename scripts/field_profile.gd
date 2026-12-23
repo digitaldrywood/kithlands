@@ -17,6 +17,7 @@ var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
 var _coast_motion := false
 var _coast_recording: CoastRecording
 var _bridge_angles := false
+var _bridge_turn := false
 var _foot_bridge := false
 
 
@@ -312,7 +313,8 @@ func _tour() -> void:
 	var air := OS.get_environment("FIELD_AIR") == "1"
 	_bridge_angles = OS.get_environment("FIELD_BRIDGE_ANGLES") == "1"
 	_foot_bridge = OS.get_environment("FIELD_FOOT_BRIDGE") == "1"
-	var bound := _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
+	_bridge_turn = OS.get_environment("FIELD_BRIDGE_TURN") == "1"
+	var bound := _bridge_turn or _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
 	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var guardian_stride := false
 	var guardian_contact := false
@@ -428,7 +430,8 @@ func _tour() -> void:
 		air = "air=1" in flags
 		_bridge_angles = "bridge_angles=1" in flags
 		_foot_bridge = "foot_bridge=1" in flags
-		bound = _foot_bridge or _bridge_angles or "bridge_jump=1" in flags
+		_bridge_turn = "bridge_turn=1" in flags
+		bound = _bridge_turn or _foot_bridge or _bridge_angles or "bridge_jump=1" in flags
 		riding = "rider_grade=1" in flags or bound
 		pivot = "pivot=1" in flags
 		goblin_turn = "goblin_turn=1" in flags
@@ -601,7 +604,9 @@ func _tour() -> void:
 				push_error("Missing bridge rider's mount offer")
 				_failed = true
 				break
-			snapshot.mount = {"model": offer.model, "riding": true}
+			snapshot.mount = offer.duplicate(true)
+			snapshot.mount.owned = true
+			snapshot.mount.riding = true
 		game.receive(snapshot)
 		while game.region._active_land != place:
 			await get_tree().process_frame
@@ -1640,7 +1645,7 @@ func _trader_study(snapshot: Dictionary, landmark: Vector3) -> void:
 		await _wait_for_capture(label)
 
 
-func _bridge_contact(actor, planted: Dictionary, peaks: Vector3) -> Vector3:
+func _bridge_contact(actor, planted: Dictionary, peaks: Vector3, dt: float) -> Vector3:
 	var bones: Skeleton3D = actor.bones
 	var swimming: bool = actor.bones._legs.is_empty()
 	var joint := bones.find_bone("Tail" if swimming else "Traveler")
@@ -1657,7 +1662,7 @@ func _bridge_contact(actor, planted: Dictionary, peaks: Vector3) -> Vector3:
 			continue
 		var sole: Vector3 = leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
 		if planted.has(leg):
-			peaks.y = maxf(peaks.y, sole.distance_to(planted[leg]))
+			peaks.y = maxf(peaks.y, sole.distance_to(planted[leg]) / (60. * dt))
 			peaks.z += 1.
 		planted[leg] = sole
 	return peaks
@@ -1686,6 +1691,8 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 			actor.set_mount("")
 		var step := .46 if _foot_bridge else .667
 		var start := 4.6 * (1. + .48 * float(game.world.jumps[lead.hero_id].duration)) if _foot_bridge else 10.67
+		if _bridge_turn:
+			start = 2.6
 		for direction in [1., -1.]:
 			var label := "climb" if direction > 0. else "descend"
 			var planted := {}
@@ -1696,15 +1703,25 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 			actor.position = Vector3(edge, 0., center.z) - travel * start
 			actor.goal = actor.position
 			actor._stride.reset(actor.position)
-			for frame in range(-60, 109):
-				if frame % 6 == 0:
+			var bearing: float = actor.rotation.y
+			for frame in range(-120 if _bridge_turn else -60, 109):
+				var dt := 1. / 60.
+				if _bridge_turn:
+					dt = [.5, 1.75, .75][posmod(frame, 3)] / 120.
+					if frame >= 0:
+						bearing += direction * (2.4 if frame < 54 else -2.4) * dt
+					actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, bearing)
+					if frame % 12 == 0:
+						actor._stride.sample()
+						actor.goal += actor.manual_heading * .25
+				elif frame % 6 == 0:
 					actor._stride.sample()
 					actor.goal += travel * step
-				if frame == 0 and not actor.jump(game.world.jumps[lead.hero_id], false):
+				if frame == 0 and not _bridge_turn and not actor.jump(game.world.jumps[lead.hero_id], false):
 					_failed = true
 					push_error("Bridge jump refused")
 					return
-				actor._process(1. / 60.)
+				actor._process(dt)
 				if _bridge_angles:
 					game._follow_party(1. / 60.)
 				else:
@@ -1712,7 +1729,7 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 				if frame < 0:
 					continue
 				if actor.mount:
-					peaks = _bridge_contact(actor, planted, peaks)
+					peaks = _bridge_contact(actor, planted, peaks, dt)
 				if frame % 9 != 0:
 					await RenderingServer.frame_post_draw
 					continue
