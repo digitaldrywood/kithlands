@@ -115,7 +115,8 @@ const dusk = process.argv.includes("--dusk");
 const relay = process.argv.includes("--relay");
 const ricochet = relay || process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
-const hybrids = process.argv.includes("--hybrids");
+const regalia = process.argv.includes("--regalia");
+const hybrids = regalia || process.argv.includes("--hybrids");
 const heritageCounter = process.argv.includes("--heritage-counter");
 const court = heritageCounter || process.argv.includes("--court");
 const preview = process.argv.includes("--preview");
@@ -188,6 +189,7 @@ if (
     "Use --tall with --lockjaw, --chain, --lane, --hybrids, --cycle, --reckoning or --court for portrait targeting",
   );
 const portrait = tall || process.argv.includes("--touch");
+if (regalia) assert(!portrait, "Use desktop controls with --regalia");
 if (
   engine === webkit &&
   portrait &&
@@ -228,6 +230,7 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   env: {
     ...process.env,
     [destination]: save,
+    ...(regalia && { KITHLANDS_REGALIA: "1", KITHLANDS_BULWARK: "1" }),
     KITHLANDS_GUARDIAN_RUSH: groundSpell?.hero ?? "",
     KITHLANDS_PREVIEW_TARGET: preview ? previewTarget : "",
     KITHLANDS_COURT_HERITAGE: heritageCounter ? "1" : "",
@@ -635,6 +638,17 @@ try {
         gold: f.gold,
         receipt: f.loot_receipt,
       }),
+      ...(regalia &&
+        f.inventory && {
+          fittings: f.inventory
+            .filter((item) => item.equipped && item.regalia)
+            .map(({ owner_id, slot, form, regalia }) => [
+              owner_id,
+              slot,
+              form,
+              regalia,
+            ]),
+        }),
       ...(hybrids && {
         sun: (f.events ?? []).some(
           (e) => e.actor === f.party[2].id && e.projectile === "leaf",
@@ -1891,6 +1905,38 @@ try {
       await page.touchscreen.tap(310, 799);
       await page.waitForTimeout(460);
       await shot("phone-bags");
+    }
+    if (regalia) {
+      const fittings = trace.find((f) => f.fittings)?.fittings;
+      assert(fittings, "Missing inventory snapshot");
+      const expected = [
+        ["kest", "main_hand", "Craghammer", "anchor"],
+        ["kest", "off_hand", "Craghammer", "anchor"],
+        ["brin", "main_hand", "Longbow", "song"],
+        ["alden", "main_hand", "Stonecut", "oath"],
+      ];
+      for (const [owner, slot, form, career] of expected) {
+        assert.deepEqual(
+          fittings.find(([id, key]) => id === owner && key === slot),
+          [owner, slot, form, career],
+        );
+      }
+      for (const [index, owner] of opening.party.entries()) {
+        const selected = page.waitForRequest(
+          (r) =>
+            r.url().includes("/step?") && r.postDataJSON()?.fitting === owner,
+          { timeout: 6000 },
+        );
+        if (index === 0) await page.keyboard.press("i");
+        else await page.mouse.click(577, 172);
+        await selected;
+        await page.mouse.click(670, 240);
+        await page.mouse.move(20, 350);
+        await page.waitForTimeout(650);
+        await shot("regalia-" + owner);
+      }
+      assert.deepEqual(errors, []);
+      console.log("PASS · Equipped weapons and Ironbound shield", fittings);
     }
     console.log("PASS · Three signatures and party handoffs");
   } else if (reckoning && (defend || interrupt)) {

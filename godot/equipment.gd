@@ -995,11 +995,9 @@ func _draw_slots() -> void:
 		box.add_theme_stylebox_override(
 			"normal", _border(STUDY if key == slot else Color("111e2a"), edge)
 		)
-		if key in ["body", "main_hand"]:
-			var icon_key: String = entry.get("form", entry.get("armor_type", base))
-			box.get_child(0).texture = HUD.RELICS.WORN.get(icon_key, emblem(key))
-		elif key == "charm":
-			box.get_child(0).texture = HUD.RELICS.gear_icon(entry, emblem(key))
+		if key in ["body", "main_hand", "off_hand", "charm"]:
+			var fallback := HUD.RELICS.WORN.get(base, emblem(key)) as Texture2D
+			box.get_child(0).texture = HUD.RELICS.gear_icon(entry, fallback)
 		box.get_child(0).modulate = Color.WHITE if entry or base else Color("9dbbccb4")
 		box.get_child(2).text = rank.capitalize() if rank else base if base else "Empty"
 		box.get_child(2).add_theme_color_override("font_color", tint)

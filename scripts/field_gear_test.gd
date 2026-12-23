@@ -102,6 +102,33 @@ func test_supplies(materials: Array) -> void:
 	print(distinct.size(), " distinct material icons at bag size")
 
 
+func test_portraits() -> void:
+	var relics := preload("res://field_relics.gd")
+	var careers := preload("field_career_data.gd")
+	var cards := careers.classes(careers.roster())
+	var atlas := relics.FITTED.get_image()
+	var sizes := {}
+	for id in cards:
+		var card: Dictionary = cards[id]
+		for slot in ["main_hand", "off_hand"]:
+			var item := {"slot": slot, "form": card.starter_prop}
+			if id in relics.REGALIA:
+				item.regalia = id
+			var label: String = card.title + " " + slot
+			var icon := relics.gear_icon(item, null) as AtlasTexture
+			check(icon != null and icon == relics.gear_icon(item, null), label + " missing or uncached")
+			if not icon:
+				continue
+			var region := atlas.get_region(Rect2i(icon.region))
+			region.resize(36, 36, Image.INTERPOLATE_LANCZOS)
+			var pixels := hash(region.get_data())
+			check(not region.is_invisible() and not sizes.has(pixels), label + " repeated portrait")
+			sizes[pixels] = label
+	check(sizes.size() == 2 * relics.REGALIA.size(), "missing hand portraits")
+	check(relics.gear_icon({"slot": "off_hand"}, relics.SUPPLIES) == relics.SUPPLIES, "unassigned hand fallback")
+	print(sizes.size(), " distinct weapon and off-hand portraits at bag size")
+
+
 func test_regalia(grades: int) -> void:
 	var careers := preload("field_career_data.gd")
 	var cards := careers.classes(careers.roster())
@@ -121,6 +148,7 @@ func test_regalia(grades: int) -> void:
 func _initialize() -> void:
 	var root: String = get_script().resource_path.get_base_dir().get_base_dir()
 	test_keepsakes(root)
+	test_portraits()
 	var path := root.path_join("shared/field_economy.json")
 	var library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	test_supplies(library.materials)

@@ -23,6 +23,13 @@ const SUPPLY_ORDER := [
 	"filings", "silver", "iron", "amber", "crystal", "potion",
 ]
 static var _supplies := {}
+const FITTED := preload("res://portraits/regalia.webp")
+const REGALIA := [
+	"Stonecut", "Starfall", "Linden", "Craghammer", "Longbow", "Tideflask",
+	"Icebrand", "Briarhook", "Nightfall", "oath", "song", "anchor"
+]
+const SIGNATURES := {"Oathkeeper": "oath", "Skald": "song", "Ironbound": "anchor"}
+static var _fittings := {}
 const MEDALS := {"Tank": "Sunrise", "DPS": "Smolder", "Healer": "Springtide"}
 
 const WORN := {
@@ -78,6 +85,23 @@ static func supply_icon(id: String, fallback: Texture2D) -> Texture2D:
 	return _supplies.get(id, fallback)
 
 
+static func fitted_icon(slot: String, form: String, signature: String, fallback: Texture2D) -> Texture2D:
+	var key := signature if signature in SIGNATURES.values() else form
+	var index := REGALIA.find(key)
+	if index < 0:
+		return fallback
+	if slot == "off_hand":
+		index += REGALIA.size()
+	if not _fittings.has(index):
+		var size := FITTED.get_width() / 6.
+		var icon := AtlasTexture.new()
+		icon.atlas = FITTED
+		icon.region = Rect2(index % 6 * size, floori(index / 6.) * size, size, size)
+		icon.filter_clip = true
+		_fittings[index] = icon
+	return _fittings[index]
+
+
 static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
 	if not item.get("slot"):
 		return supply_icon(item.get("id", ""), fallback)
@@ -85,8 +109,12 @@ static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
 	match item.get("slot", ""):
 		"body":
 			key = item.get("armor_type", "")
-		"main_hand":
-			key = item.get("form", IN_HAND.get(item.get("role", ""), ""))
+		"main_hand", "off_hand":
+			key = item.get("form", "")
+			if key or item.get("regalia"):
+				return fitted_icon(item.slot, key, item.get("regalia", ""), fallback)
+			if item.slot == "main_hand":
+				key = IN_HAND.get(item.get("role", ""), "")
 		"charm":
 			if KEEPSAKES.has(item.get("icon", "")):
 				return KEEPSAKES[item.icon]

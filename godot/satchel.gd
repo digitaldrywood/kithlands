@@ -1887,10 +1887,11 @@ func _art(e: Dictionary) -> Texture2D:
 		var fallback := ART.get(e.get("icon", ""), ART.gem) as Texture2D
 		if page == "craft" and not e.get("reserved") and notebook.gear.has(e.get("output")):
 			var piece: Dictionary = notebook.gear[e.output]
-			if piece.slot == "main_hand":
+			if piece.slot in ["main_hand", "off_hand"]:
 				for member in _array("party"):
 					if member.role == piece.role:
-						return HUD.RELICS.WORN.get(member.get("starter_prop", ""), fallback)
+						var signature: String = HUD.RELICS.SIGNATURES.get(member.get("class_name", ""), "")
+						return HUD.RELICS.fitted_icon(piece.slot, member.get("starter_prop", ""), signature, fallback)
 				return fallback
 			if piece.slot in ["body", "charm"]:
 				return HUD.RELICS.gear_icon(piece, fallback)
@@ -1898,6 +1899,8 @@ func _art(e: Dictionary) -> Texture2D:
 		if e.get("patron_slot"):
 			return equipment.emblem(e.patron_slot)
 		return HUD.RELICS.supply_icon(e.get("output", e.get("id", "")), fallback)
+	if e.get("slot", "") == "off_hand":
+		return HUD.RELICS.gear_icon(e, equipment.emblem(e.slot))
 	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
 		return equipment.emblem(e.slot)
 	return HUD.RELICS.gear_icon(e, ART.get(e.get("icon", ""), ART.bag))

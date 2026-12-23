@@ -51,6 +51,9 @@ func shoot() -> void:
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://cameo.gdshader")
 	framing.material = paint
+	if OS.has_environment("STUDIO_REGALIA"):
+		await regalia()
+		return
 	var study := OS.get_environment("STUDIO_FACES") == "1"
 	for hero in HEADS:
 		var filename: String = "hero" if hero == "alden" else hero
@@ -139,3 +142,66 @@ func photo(label: String, height: float, extent: float, hue: String) -> void:
 	if result != OK:
 		push_error(path)
 		quit(1)
+
+
+func regalia() -> void:
+	var order := preload("res://field_relics.gd").REGALIA
+	var careers := preload("../scripts/field_career_data.gd")
+	var cards := careers.classes(careers.roster())
+	var size := 128
+	var atlas := Image.create_empty(6 * size, 4 * size, false, Image.FORMAT_RGBA8)
+	var model: Node3D = load("res://assets/hero.glb").instantiate()
+	stage.add_child(model)
+	model.position.x = -6.
+	var gear := preload("res://field_attire.gd").new()
+	model.add_child(gear)
+	gear.setup(model)
+	var seen := {}
+	for id in cards:
+		var card: Dictionary = cards[id]
+		var form: String = card.starter_prop
+		var key: String = id if id in order else form
+		var index := order.find(key)
+		assert(index >= 0 and not seen.has(index))
+		seen[index] = true
+		var kit := {"starter_armor": card.armor_type, "starter_prop": form}
+		var loadout := []
+		for slot in ["main_hand", "off_hand"]:
+			loadout.append({"slot": slot, "role": card.role, "form": form, "level": 6, "rarity": "rare", "equipped": true})
+		gear.refresh(loadout, card.role, card.title, kit)
+		var hand: MeshInstance3D = gear.relics.hand
+		for off in 2:
+			var mount := Node3D.new()
+			stage.add_child(mount)
+			var rotation: float = -.69 if not off else {"anchor": 1.43, "Longbow": 2.85, "song": .35}.get(key, -.24)
+			mount.rotation = Vector3(.12, -.37 if off else -.17, rotation)
+			var bounds := AABB()
+			var vertices := PackedVector3Array()
+			var pieces := [gear.relics.harness._left] if off else [hand, hand.get_node("FittedMainHand")]
+			for source: MeshInstance3D in pieces:
+				var prop := MeshInstance3D.new()
+				prop.mesh = source.mesh
+				prop.material_override = source.material_override
+				mount.add_child(prop)
+				for surface in prop.mesh.get_surface_count():
+					for vertex: Vector3 in prop.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+						var point := mount.basis * vertex
+						bounds = AABB(point, Vector3.ZERO) if vertices.is_empty() else bounds.expand(point)
+						vertices.append(point)
+			mount.position = -bounds.get_center()
+			var radius := 0.
+			for v in vertices:
+				var pos := v + mount.position
+				radius = maxf(radius, Vector2(pos.x, pos.y).length())
+			lens.size = radius * 2.26
+			lens.position = Vector3(0., 0., 4.)
+			framing.material.set_shader_parameter("hue", Color("26415a"))
+			for frame in 3:
+				await RenderingServer.frame_post_draw
+			var tile := compositor.get_texture().get_image()
+			tile.resize(size, size, Image.INTERPOLATE_LANCZOS)
+			var cell := Vector2i(index % 6, floori(index / 6.) + off * 2)
+			atlas.blit_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()), cell * size)
+			mount.free()
+	assert(seen.size() == order.size())
+	quit(int(atlas.save_webp(out.path_join("regalia.webp"), true, .9) != OK))

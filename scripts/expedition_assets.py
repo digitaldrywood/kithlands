@@ -21,6 +21,7 @@ HOMES = "alden brin fenn kest mira oren rook sol vara"
 GROUPS = [
     ("gallery", "webp", "godot/expedition_tour.gd", HOMES),
     ("gallery", "webp", None, "talents talent_icons"),
+    ("portraits", "webp", "art/studio.gd", "regalia"),
     ("portraits", "webp", "art/creature_studies.gd", "homelands patrols quarry"),
     (
         "portraits",

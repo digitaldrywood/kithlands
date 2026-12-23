@@ -439,4 +439,11 @@ func _recipe_preview(bag: Satchel) -> void:
 	check("Alden" not in bag.lore.text and bag._source() == recipes, "no stale wearer after switching")
 	state.party = [{"role": "DPS", "starter_prop": "Longbow"}]
 	bag.notebook.gear["test"] = {"slot": "main_hand", "role": "DPS"}
-	check(bag._art({"output": "test"}) == bag.HUD.RELICS.WORN.Longbow, "class-specific recipe icon")
+	var bow := bag._art({"output": "test"})
+	check(bow == bag.HUD.RELICS.gear_icon({"slot": "main_hand", "form": "Longbow"}, null), "class-specific recipe icon")
+	state.party[0].class_name = "Skald"
+	var harp := bag._art({"output": "test"})
+	check(harp != bow and harp != null, "Skald bow")
+	bag.notebook.gear.test.slot = "off_hand"
+	var horn := bag._art({"output": "test"})
+	check(horn == bag.HUD.RELICS.gear_icon({"slot": "off_hand", "form": "Longbow", "regalia": "song"}, null) and horn != harp, "Skald horn")
