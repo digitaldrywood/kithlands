@@ -374,6 +374,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	flush()
 
 
+func _bank_heat(_transforms: Array) -> PackedFloat32Array:
+	return PackedFloat32Array()
+
+
 func flush() -> void:
 	var verge_kinds := VERGE.values()
 	var bank_kinds := TRADES.BANKS.values()
@@ -387,9 +391,13 @@ func flush() -> void:
 		var vault_lamp := kind in ["VaultFire", "VaultWisp"]
 		mm.mesh = library["Ember" if vault_lamp else ("KilnTorch" if kiln_torch else kind)]
 		var house := kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]
+		var heat := _bank_heat(transforms) if kind in ["Basalt", "Slate"] else PackedFloat32Array()
+		mm.use_custom_data = not heat.is_empty()
 		mm.instance_count = transforms.size()
 		for i in transforms.size():
 			mm.set_instance_transform(i, transforms[i])
+			if mm.use_custom_data:
+				mm.set_instance_custom_data(i, Color(heat[i], 0., 0.))
 		instance.multimesh = mm
 		instance.material_override = (
 			materials.Plant
@@ -439,6 +447,8 @@ func flush() -> void:
 			instance.material_override = materials.Tabletop if kind in TABLES else materials.Craft
 		elif _building_land and _active_land == "rook" and kind in ["Ember", "Coal"]:
 			_outposts.kindle_batch(instance, transforms, kind == "Coal")
+		elif not heat.is_empty():
+			instance.material_override = materials["Bank" + kind]
 		elif kind == "Basalt" and _active_land == "rook":
 			instance.material_override = materials.HotBasalt
 		elif kind in ["Kelp", "Cinder", "Spring", "Basalt"]:

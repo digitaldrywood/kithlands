@@ -61,6 +61,7 @@ var _initialized := false
 class TerrainTile:
 	var ground := ArrayMesh.new()
 	var pool: ArrayMesh
+	var heat := PackedFloat32Array()
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
@@ -96,6 +97,14 @@ func _terrain_kit() -> void:
 	_load_kit("frontier")
 	_terrain_materials(_weather)
 	materials.Ground.set_shader_parameter("streamed_ground", _ground_family())
+	materials.Ground.set_shader_parameter("channel_level", WATER_LEVEL)
+	for kind in ["Basalt", "Slate"]:
+		var stone: ShaderMaterial = materials.Basalt if kind == "Basalt" else materials.Rock
+		var bank: ShaderMaterial = stone.duplicate(false)
+		bank.set_shader_parameter("channel_rock", true)
+		bank.set_shader_parameter("channel_level", WATER_LEVEL)
+		materials["Bank" + kind] = bank
+		_weather.surfaces.append(bank)
 
 
 func _ground_family() -> int:
@@ -330,6 +339,24 @@ func _floor_zones(_corner: Vector2, _points: PackedVector3Array, _districts: Pac
 	pass
 
 
+func _bank_heat(transforms: Array) -> PackedFloat32Array:
+	var heat := PackedFloat32Array()
+	for i in transforms.size():
+		var origin: Vector3 = transforms[i].origin
+		var point := Vector2(origin.x, origin.z)
+		var corner := (point / TILE).floor() * TILE
+		var tile: TerrainTile = _terrain_cache.get(corner)
+		if not tile or tile.heat.is_empty():
+			continue
+		var local := point - corner
+		var index := roundi(local.y) * (TILE + 1) + roundi(local.x)
+		if tile.heat[index] > 0.:
+			if heat.is_empty():
+				heat.resize(transforms.size())
+			heat[i] = tile.heat[index]
+	return heat
+
+
 func _terrain_mesh(corner: Vector2, nearby: Array[Rect2], band: int) -> TerrainTile:
 	var points := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -375,13 +402,24 @@ func _terrain_mesh(corner: Vector2, nearby: Array[Rect2], band: int) -> TerrainT
 			var light := clampf(0.92 + wave * 0.21 - shore * 0.48, 0.39, 1.26)
 			points.append(Vector3(p.x, height, p.y))
 			colors.append(Color(color.r * light, color.g * light, color.b * light))
+	var tile := TerrainTile.new()
+	if band == 2:
+		tile.heat.resize(points.size())
 	for j in TILE + 1:
+		var molten := band == 2 and _district(corner.y + j - .5) == 2 and _district(corner.y + j + .5) == 2
 		for i in TILE + 1:
 			var n := (j + 1) * (TILE + 3) + i + 1
 			var dx := heights[n - 1] - heights[n + 1]
 			var dz := heights[n - TILE - 3] - heights[n + TILE + 3]
 			normals.append(Vector3(dx, 2., dz).normalized())
+			if molten:
+				var lowest := minf(heights[n], minf(heights[n - 1], heights[n + 1]))
+				lowest = minf(lowest, minf(heights[n - TILE - 3], heights[n + TILE + 3]))
+				tile.heat[j * (TILE + 1) + i] = smoothstep(0., .26, WATER_LEVEL - lowest)
 	_floor_zones(corner, points, districts, colors)
+	for i in tile.heat.size():
+		tile.heat[i] *= 1. + minf(0., districts[i].y)
+		colors[i].a = 1. - tile.heat[i]
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
@@ -390,7 +428,6 @@ func _terrain_mesh(corner: Vector2, nearby: Array[Rect2], band: int) -> TerrainT
 	arrays[Mesh.ARRAY_TEX_UV] = tracks
 	arrays[Mesh.ARRAY_TEX_UV2] = districts
 	arrays[Mesh.ARRAY_INDEX] = _tile_indices
-	var tile := TerrainTile.new()
 	tile.ground.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	if band == 2 or tile.ground.get_aabb().position.y > WATER_LEVEL + LAND.SHORE_MARGIN:
 		return tile

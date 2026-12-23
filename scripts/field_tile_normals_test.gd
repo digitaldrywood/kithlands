@@ -46,6 +46,8 @@ func _tracks(land: Node3D, family: int, centers: Array) -> bool:
 	if land._ground_family() != family:
 		return false
 	var samples := 0
+	var hot_edges := 0
+	var dry_edges := 0
 	var transitions := 0
 	var last := -1.
 	var edge := {}
@@ -59,6 +61,10 @@ func _tracks(land: Node3D, family: int, centers: Array) -> bool:
 			return false
 		var arrays := tile.ground.surface_get_arrays(0)
 		var tracks: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		if (band == 2) != (tile.heat.size() == tracks.size()):
+			return false
+		land._terrain_cache[Vector2(0., z)] = tile
 		var districts: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
 		if tracks.size() != (size + 1) ** 2 or tracks.size() != districts.size():
 			return false
@@ -76,7 +82,25 @@ func _tracks(land: Node3D, family: int, centers: Array) -> bool:
 				return false
 			for i in size + 1:
 				var index := start + i
-				var pair := [tracks[index], districts[index], arrays[Mesh.ARRAY_VERTEX][index].y]
+				var height: float = arrays[Mesh.ARRAY_VERTEX][index].y
+				var warmth := 1. - colors[index].a
+				var pair := [tracks[index], districts[index], height, warmth]
+				if band != 2 and warmth > 0.:
+					return false
+				if band == 2 and i > 0 and i < size and j > 0 and j < size:
+					var lowest := height
+					for offset in [-1, 1, -size - 1, size + 1]:
+						lowest = minf(lowest, arrays[Mesh.ARRAY_VERTEX][index + offset].y)
+					if lowest >= LAND.WATER_LEVEL:
+						dry_edges += 1
+						if warmth > 0.:
+							return false
+					elif height >= LAND.WATER_LEVEL and lowest < LAND.WATER_LEVEL - .26:
+						hot_edges += 1
+						var rock := Transform3D(Basis.IDENTITY, Vector3(i, -.28, z + j))
+						var heat: PackedFloat32Array = land._bank_heat([rock, Transform3D(Basis.IDENTITY, Vector3(0., 0., z + j))])
+						if warmth < .99 or heat.size() != 2 or heat[0] < .99 or heat[1] > 0.:
+							return false
 				if j == 0 and edge.has(i):
 					if pair != edge[i]:
 						return false
@@ -85,9 +109,10 @@ func _tracks(land: Node3D, family: int, centers: Array) -> bool:
 					edge[i] = pair
 		if districts[14].y != 0. or tracks[14].x != 0. or tracks[10 * (size + 1) + 6].y <= 0.:
 			return false
+	print(key, " molten edges ", hot_edges, ", dry ", dry_edges)
 	print(key, " matched track and shore seams ", samples, ", blend steps ", transitions)
 	land.free()
-	return samples > 0 and transitions > centers.size()
+	return samples > 0 and transitions > centers.size() and hot_edges > 0 and dry_edges > 0
 
 
 func run() -> void:

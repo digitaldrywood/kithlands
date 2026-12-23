@@ -13,6 +13,8 @@ uniform bool spring;
 uniform bool basalt;
 uniform bool caldera;
 uniform bool lava_bounce;
+uniform bool channel_rock;
+uniform float channel_level;
 uniform bool orchard_ash;
 uniform bool crafted;
 uniform bool tabletop;
@@ -161,6 +163,7 @@ void vertex(){
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
 	cutting = vec4(0.,0.,0.,VERTEX.y);
+	if(channel_rock) cutting.x=INSTANCE_CUSTOM.r;
 	if(caldera){
 		vec3 offset=mat3(MODEL_MATRIX)*VERTEX;
 		cutting.xy=offset.xz/max(.001,length(MODEL_MATRIX[0].xyz));
@@ -353,7 +356,11 @@ void fragment(){
 	// Keep broad weathering independent from the grain of each substrate.
 	float grit = .5 + (detail-.5)*.46;
 	float variation = clamp(.81+.22*stain+.16*detail,.84,1.16);
+	float molten_bank=channel_rock ? cutting.x : (streamed_ground!=0 ? 1.-COLOR.a : 0.);
+	float rise_above_channel=max(0.,position.y-channel_level);
+	float bank_warmth=molten_bank*(1.-smoothstep(.18,1.21,rise_above_channel));
 	float damp=deposits.w>0. ? mix(deposits.w,1.,deposits.x) : max(wet,deposits.x);
+	damp*=1.-bank_warmth;
 	float sheen=damp*smoothstep(0.38,0.72,stain*0.85+grit*0.15)*((foliage || leafy_bough(COLOR.a)) ? 0.17:1.0);
 	ALBEDO = COLOR.rgb*variation*(1.0-0.22*sheen);
 	ROUGHNESS=mix(0.9,0.26,sheen);
@@ -802,7 +809,7 @@ void fragment(){
 			float district_crust=(salt+.64*frost+.35*tide)*smoothstep(.61,.82,detail*.27+relief.a*.35+grains*.38);
 			ALBEDO=mix(ALBEDO,vec3(.66,.71,.73)*grains,district_crust*district_shoulder*.62);
 			ALBEDO*=mix(1.,.58+.28*rock.b+.15*district_chips.b,shelter);
-			float film=max(district_margin*.86,damp*groove);
+			float film=max(district_margin*.86*(1.-molten_bank),damp*groove);
 			ALBEDO*=1.-.27*film;
 			ROUGHNESS=mix(ROUGHNESS,rock.a,ledge*(1.-sheen));
 			ROUGHNESS=mix(ROUGHNESS,district_chips.a,grit_mask*.46*(1.-sheen));
@@ -1132,7 +1139,7 @@ void fragment(){
 		float exposure=smoothstep(.28,.91,skyward);
 		float fleck=.57*stain+.43*detail;
 		float hold=exposure*(deck || dressed ? .48 : 1.);
-		float film=deposits.x*mix(.13,1.,exposure)*(.56+.44*fleck);
+		float film=deposits.x*(1.-bank_warmth)*mix(.13,1.,exposure)*(.56+.44*fleck);
 		ALBEDO*=1.-film*(deck || timber ? .36 : .23);
 		ROUGHNESS=mix(ROUGHNESS,.21,film*.69);
 		SPECULAR=mix(SPECULAR,.47,film*.72);
@@ -1419,6 +1426,15 @@ void fragment(){
 		float spill=(1.-smoothstep(.045,.52,distance_sq))/(1.+18.*distance_sq);
 		float shade=1.-.85*smoothstep(.08,.26,abs(lamp.y)-.46*length(lamp.xz));
 		EMISSION+=vec3(.18,.86,.76)*(.08+ALBEDO)*spill*shade;
+	}
+	if(bank_warmth>0.){
+		float crust=1.-smoothstep(.04,.32,rise_above_channel+.13*(stain-.5)+.09*(detail-.5));
+		float facet=clamp(.64-.55*skyward,.11,1.);
+		float heat=.69+.23*detail+.08*sin(TIME*1.7+position.x*.42+position.z*.66);
+		vec3 bounce=vec3(.60,.105,.012)*bank_warmth*heat*(facet+.32*crust);
+		ALBEDO*=1.-.53*crust*bank_warmth;
+		ROUGHNESS=mix(ROUGHNESS,.86,crust*bank_warmth);
+		EMISSION+=OUTPUT_IS_SRGB ? mix(bounce,sqrt(bounce),.58) : bounce;
 	}
 	if(submerged && !ground && !pool){
 		float exposure=smoothstep(-.23,.68,skyward);
