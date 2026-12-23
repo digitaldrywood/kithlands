@@ -63,6 +63,35 @@ def trim(source: bytes) -> bytes:
     return head + meta + struct.pack("<I4s", len(data), tag) + data
 
 
+def grade_civic_cloth(source: bytes) -> bytes:
+    magic, version, size, count, tag = struct.unpack_from("<4sIII4s", source)
+    assert (magic, version, size, tag) == (b"glTF", 2, len(source), b"JSON")
+    doc = json.loads(source[20 : 20 + count])
+    length, tag = struct.unpack_from("<I4s", source, 20 + count)
+    assert tag == b"BIN\x00" and length == size - count - 28
+    result = bytearray(source)
+    colors = {
+        prim["attributes"]["COLOR_0"]
+        for node in doc["nodes"]
+        if node["name"].endswith(("Jacket", "Sleeve", "Wrap", "Coat", "Hat", "Breeches"))
+        for prim in doc["meshes"][node["mesh"]]["primitives"]
+        if "COLOR_0" in prim["attributes"]
+    }
+    for index in colors:
+        attr = doc["accessors"][index]
+        view = doc["bufferViews"][attr["bufferView"]]
+        assert attr["type"] in ("VEC3", "VEC4") and attr["componentType"] == 5126
+        assert view["buffer"] == 0 and "sparse" not in attr
+        stride = view.get("byteStride", 12 if attr["type"] == "VEC3" else 16)
+        start = 28 + count + view.get("byteOffset", 0) + attr.get("byteOffset", 0)
+        for i in range(attr["count"]):
+            offset = start + stride * i
+            rgb = struct.unpack_from("<3f", source, offset)
+            graded = [max(0.0, c) ** 0.74 for c in rgb]
+            struct.pack_into("<3f", result, offset, *graded)
+    return bytes(result)
+
+
 def embedded(doc, data):
     """Yield only Blender texture bytes stored inside this GLB."""
     prefix = "Handworked "
@@ -129,6 +158,9 @@ if __name__ == "__main__":
         "expedition-"
     ):
         raise SystemExit("Expected a disposable expedition export directory")
+    if sys.argv[2:] in (["web"], ["build"]):
+        civic = path.with_name("civic.glb")
+        civic.write_bytes(grade_civic_cloth(civic.read_bytes()))
     source = path.read_bytes()
     result = trim(source)
     print(f"Expedition mill {len(source):,} → {len(result):,} bytes")

@@ -1,5 +1,6 @@
 """Checks for the optional, lossless export step."""
 
+import json
 import random
 import struct
 import tempfile
@@ -8,10 +9,28 @@ from pathlib import Path
 from unittest.mock import patch
 
 import expedition_heroes as heroes
+import expedition_mesh as meshes
 import expedition_scenes as scenes
 
 
 class StartupPackTest(unittest.TestCase):
+    def test_civic_cloth_keeps_geometry_and_tools(self):
+        source = (Path(__file__).resolve().parents[1] / "godot/assets/civic.glb").read_bytes()
+        result = bytearray(meshes.grade_civic_cloth(source))
+        count = struct.unpack_from("<I", source, 12)[0]
+        doc = json.loads(source[20 : 20 + count])
+        for node in doc["nodes"]:
+            if node["name"].endswith(("Work", "Shoe")):
+                continue
+            for part in doc["meshes"][node["mesh"]]["primitives"]:
+                attr = doc["accessors"][part["attributes"]["COLOR_0"]]
+                view = doc["bufferViews"][attr["bufferView"]]
+                start = 28 + count + view.get("byteOffset", 0)
+                end = start + view["byteLength"]
+                self.assertNotEqual(result[start:end], source[start:end], node["name"])
+                result[start:end] = source[start:end]
+        self.assertEqual(result, source)
+
     def test_startup_graph(self):
         root = Path(__file__).resolve().parents[1]
         packs = heroes.pack_sources(root / "shared/field_origins.json")

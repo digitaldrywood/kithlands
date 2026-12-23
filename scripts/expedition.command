@@ -98,7 +98,7 @@ fi
 rsync -a --delete --exclude=.godot/ godot/ "$out/game/"
 sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill/Kithlands • Expedition/' "$out/game/project.godot"
 if [[ "$mode" != app ]]; then (cd server && go build -o "$out/field" ./cmd/mill_preview); fi
-python3 scripts/expedition_mesh.py "$out/game"
+python3 scripts/expedition_mesh.py "$out/game" "$mode"
 if [[ -n "${FIELD_PROFILE:-}" ]]; then
   cp "scripts/field_$tour.gd" "$out/game/field_profile.gd"
   if revision=$(git rev-parse --verify HEAD 2>/dev/null); then
