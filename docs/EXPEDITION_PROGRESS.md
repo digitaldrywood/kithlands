@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Wildlife on a slope and in flight
+
+[Crossing a curved rise](proofs/expedition-hills-a43e9ti8/slope.webp) shows the same Metal camera angles before and after 36da5aa9. The newt now sets the pad height from the ground under each foot. The fox bends lower as its front and rear paws straddle a crest. In scripts/field_contacts_test.gd at 60 Hz the worst uphill errors fell from 48.0 to 7.5 mm for the newt and from 12.8 to 5.0 mm for the fox. The hare and crab were already within 4 mm. All four species landed within 9 mm on both curved grades at 30, 60 and 120 Hz. These are controlled ramps with 85 mm of rise or fall and an 8% cross slope.
+
+In 43065277, flyers turn toward their path and approach the roost at staggered heights. The upper pair of rows in each Metal sheet compares earlier and revised landings, the lower pair compares takeoff. Each camera follows the first body at six points. The close crops can cut off wings and other animals. Running scripts/field_civic_test.gd with --flight tests all bodies across 24 starting phases, two directions and four frame rates. The earlier Delta takeoff accumulated 3.19 m of reverse movement in one trial. The maximum across all nine flocks now rounds to 5 mm. The minimum center separation was 72 mm, which leaves wingtip overlap unmeasured.
+
+[Rook](proofs/expedition-hills-a43e9ti8/rook.webp) · [Oren](proofs/expedition-hills-a43e9ti8/oren.webp) · [Brin](proofs/expedition-hills-a43e9ti8/brin.webp) · [Alden](proofs/expedition-hills-a43e9ti8/alden.webp) · [Kest](proofs/expedition-hills-a43e9ti8/kest.webp) · [Sol](proofs/expedition-hills-a43e9ti8/sol.webp) · [Mira](proofs/expedition-hills-a43e9ti8/mira.webp) · [Vara](proofs/expedition-hills-a43e9ti8/vara.webp) · [Delta](proofs/expedition-hills-a43e9ti8/delta.webp)
+
+## December 23 · Pausing work to greet a visitor
+
+[The miner and the weaver](proofs/expedition-hills-a43e9ti8/trades.webp) show work, greeting, speech, resumption and rest on Metal. Each pair shows the earlier pose above the revised one. Look at the crystal and the spool in the lowered hand. The full headless scripts/field_civic_test.gd run passed after the change. The two tools stayed within 0.001 radians during the wave and idle checks at 30, 60 and 120 Hz across nine sets of fittings. These studio views isolate the tools and crop the feet.
+
 ## December 23 · Four healing spells
 
 [Metal](proofs/expedition-mends-rbm4bIkT/metal.webp) and [Chrome](proofs/expedition-mends-rbm4bIkT/chrome.webp) show the same recipient at the workshop. Read down for Springkeeper ribbons, Oathkeeper arches, Field Alchemist bubbles and Fen Druid leaves. Read across for the rise, crest, fade and reduced motion setting. The last column holds the shape still and fades the light. Player movement carries the effect with the recipient.
