@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 23 · Four trails at ground level
+
+In 4e46a9cd the hare, newt and crab use the paving and terrain height already used by the fox. Running godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" reproduced a 48–49 mm gap on bare ground and 36–39 mm of penetration on an 85 mm platform before the fix. With the same pause and run, peak planted mesh errors on each surface were 1.0 mm for the fox, 2.0 mm for the newt, 2.1 mm for the hare and 3.1 mm for the crab, rounded to tenths. The crab test measures each of four paired leg meshes. It does not isolate the two tips on each mesh.
+
+FIELD_TRAIL_FEET=1 node client/e2e/expedition-benchmark.mjs sampled five ticks from three angles per animal in Chrome. All 60 camera positions, trail distances and ticks matched. The upper row shows c0a14cab and the lower row shows 4e46a9cd. The close views crop parts of the hare’s ears and newt’s tail. The wider camera follows the animal at play distance. Uneven paving edges still need separate testing.
+
+The hare clears the road and settles onto the paving in [side view](proofs/expedition-trails-0FwB0ouq/alden-side.webp), [rear view](proofs/expedition-trails-0FwB0ouq/alden-rear.webp), [wide view](proofs/expedition-trails-0FwB0ouq/alden-play.webp).
+
+The newt stays low through the first alternating steps in [side view](proofs/expedition-trails-0FwB0ouq/rook-side.webp), [rear view](proofs/expedition-trails-0FwB0ouq/rook-rear.webp), [wide view](proofs/expedition-trails-0FwB0ouq/rook-play.webp).
+
+The crab plants its pointed legs while moving sideways in [side view](proofs/expedition-trails-0FwB0ouq/fenn-side.webp), [rear view](proofs/expedition-trails-0FwB0ouq/fenn-rear.webp), [wide view](proofs/expedition-trails-0FwB0ouq/fenn-play.webp).
+
+The fox keeps the lower stance from the previous fix in [side view](proofs/expedition-trails-0FwB0ouq/kest-side.webp), [rear view](proofs/expedition-trails-0FwB0ouq/kest-rear.webp), [wide view](proofs/expedition-trails-0FwB0ouq/kest-play.webp).
+
 ## December 23 · Fox paw contact
 
 The old slope test moved the fox directly to the terrain height. Running Kest’s actual trail revealed a 46 mm gap above soil and 39 mm penetration into an 85 mm deck, measured at the pad reference. In 68370611 the fox follows the same surface as nearby residents. The other animal origins are unchanged.
