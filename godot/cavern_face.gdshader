@@ -41,7 +41,11 @@ void fragment(){
 	color += mineral * (seam * (.18 + .54*split.r) + .018 + wet * (.14 + .48*strata.a));
 	color = mix(color,haze,smoothstep(3.,10.,rock.y)*.86);
 	color *= .42 + .58*smoothstep(-2.,2.,rock.y);
-	EMISSION = OUTPUT_IS_SRGB ? sqrt(color) : color;
+	EMISSION = color;
+	if (OUTPUT_IS_SRGB) {
+		float vein = smoothstep(.045, .23, max(color.r, max(color.g, color.b)));
+		EMISSION = sqrt(color) * mix(.53, 1., vein);
+	}
 	vec3 pigment = mix(stone * 3.4, mineral, seam * .46);
 	pigment *= (.38 + ledge) * (1. - .71*fissure);
 	ALBEDO = OUTPUT_IS_SRGB ? sqrt(pigment) : pigment;
