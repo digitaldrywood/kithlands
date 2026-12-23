@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Daylight on the doorstep
+
+[Entrances](proofs/expedition-day-shadows-6oWoU1VN/entrances.webp) show the hall then the house, with Metal on the left and Chrome on the right in each pair. The [outdoor comparison](proofs/expedition-day-shadows-6oWoU1VN/climate.webp) uses the same order for daylight, night and local weather. Rows show Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. I inspected both sheets. Vara’s door frame and wall bases are easier to read in the shade. Its window panes are still bluer in Chrome. Fenn’s hall remains darker around the lower reef and doorstep.
+
+[Exposure measurements](proofs/expedition-day-shadows-6oWoU1VN/exposure.csv) compare the [previous study](proofs/expedition-daylight-bbIWqL81/exposure.csv) with 20968d63 and a19bd917. The average absolute difference in median brightness across the 18 entrances fell from 14.33 to 12.00 to 9.50 on an eight-bit scale. The largest remaining difference was 21 at Fenn’s hall. Vara’s hall went from 36 to 16, its house from 29 to 7. The 27 wider views averaged 4.07 before and after. Weather, particles and passersby can move between captures.
+
+The compatibility renderer now adjusts the brightness of light coming from exterior windows and softens daytime shadows outdoors in Mira, Fenn, Rook, Sol and Vara. Shelter restores the region’s usual shadows. I ran field_region_climate_test.gd and field_grade_test.gd via godot --headless --path godot --script with both forward_plus and gl_compatibility. Both passed all 72 weather samples and the grade checks. For each revision I used FIELD_FOUNDATIONS=1 on embedded Metal and headless Chrome, then FIELD_CLIMATE_FRONTS on Metal and FIELD_CLIMATE=1 on Chrome. FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate with each survey flag, browser report, native log and image prefix matched 45 camera poses per revision.
+
+The comparison in 7ab5ec68 now checks median brightness alongside clipped pixels. I chose limits of 25 levels for close entrances and 15 for open starter views, allowing for moving objects. It rejected the first pass at Mira’s hall with a gap of 26 and accepted the revised 13. These limits are regression checks. They do not establish visual parity in motion or in later areas.
+
+I refreshed port 23403 with 7ab5ec68 and verified the served pack and the unchanged preview save against their local copies. I inspected the captures from node client/e2e/expedition-headwear.mjs 23612 --touch and node client/e2e/expedition-turn.mjs 23612 --keepsake --speaker-left with and without --reduced. Equipment, reload and dialogue checks passed. The packaged Mac app is still on 32092340.
+
 ## December 23 · Knees and boots on a turn
 
 On 3656cd26 the knee bends toward the planted boot as the body turns. The thigh and shin carry their armor with them. The swinging knee turns inward less as it lifts. A boot that lands too early takes another short step to finish the turn.
