@@ -61,6 +61,9 @@ func _run() -> void:
 				panel._process(1.)
 				check(cos(panel.actor.rotation.y) > .5, row.id + " failed to turn back")
 			continue
+		for empty in ["hands", "wrists"]:
+			panel._point_at(empty)
+			check(panel._tracking.name == &"WristL", row.id + " missing empty " + empty)
 		panel._point_at("ring_1")
 		check(panel._tracking.name == &"WristL", row.id + " empty ring lost its hand")
 		var kit := []
@@ -199,6 +202,18 @@ func _pose(panel: Control, slot: String, suffix := "") -> void:
 	check(relax >= 0, panel.who + " missing stowed grip")
 	if relax >= 0:
 		check(is_equal_approx(palm.get_blend_shape_value(relax), float(hide)), panel.who + " " + slot + " wrong grip")
+	if slot in ["hands", "wrists"]:
+		var target: MeshInstance3D = panel._tracking
+		check(target and target.name.begins_with("Fitted") and target.is_visible_in_tree(), panel.who + " missing " + slot)
+		if target:
+			var viewport := Rect2(Vector2.ZERO, Vector2(panel.figures.size))
+			var center: Vector2 = panel.camera.unproject_position(panel._study_center())
+			check(center.distance_to(viewport.get_center()) < viewport.size.y * .08, panel.who + " off-center " + slot)
+			check(panel.camera.size <= .55 * wearer.rig.scale.y, panel.who + " distant " + slot)
+			for vertex in target.mesh.get_faces():
+				if not viewport.has_point(panel.camera.unproject_position(target.to_global(vertex))):
+					check(false, panel.who + " clipped " + slot)
+					break
 	if slot.begins_with("ring"):
 		check(panel._tracking.name.begins_with("Fitted"), panel.who + " lost fitted " + slot)
 		check(before.angle_to(bones.get_bone_pose_rotation(point)) > .06, panel.who + " stiff wrist")

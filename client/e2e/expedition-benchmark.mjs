@@ -84,7 +84,7 @@ const enemyRoster =
     : [];
 const formViews = ["front", "side", "rear", "strike"];
 const stagedFrames = quivers
-  ? 7
+  ? 25
   : trailFeet
     ? 60
     : neckRoster.length
@@ -1068,7 +1068,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin|reef_mantis|kiln_newt|lockjaw|archivist|tollkeeper|boss)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-quiver|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -1399,6 +1399,23 @@ async function capture(dir) {
       if (!(views.get("fenn-crab300")?.u > -0.8))
         errors.push("Crab failed to resume after the visitor left");
     } else if (quivers) {
+      for (const zone of [
+        "alden",
+        "rook",
+        "mira",
+        "brin",
+        "kest",
+        "fenn",
+        "vara",
+        "oren",
+        "sol",
+      ]) {
+        for (const slot of ["hands", "wrists"]) {
+          const pose = views.get(zone + "-" + slot);
+          if (!pose?.tracked || !(pose.span > 0 && pose.span <= 0.55))
+            errors.push("Unframed " + slot + " on " + zone);
+        }
+      }
       for (const zone of [
         "alden",
         "mira",

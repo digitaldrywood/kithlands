@@ -48,8 +48,8 @@ const STUDY_VIEW := {
 	"waist": Vector2(.89, 1.0),
 	"charm": Vector2(.64, .95),
 	"feet": Vector2(.84, .285),
-	"hands": Vector2(1.46, 1.02),
-	"wrists": Vector2(1.52, 1.15),
+	"hands": Vector2(.44, 1.02),
+	"wrists": Vector2(.53, 1.15),
 	"ring_1": Vector2(.24, .99),
 	"ring_2": Vector2(.24, .99),
 	"main_hand": Vector2(2.05, 1.12),
@@ -415,6 +415,9 @@ func _process(dt: float) -> void:
 		var heading := turn
 		if not stylist.visible and slot == "off_hand" and actor.attire.relics.harness.back_accessory():
 			heading += PI - .23 - (.55 if who == "fenn" else .19)
+		elif closeup and not stylist.visible and slot in ["hands", "wrists"]:
+			heading -= .55 if who == "fenn" else .19
+			heading += 1.24
 		elif closeup and not stylist.visible and slot in ["ring_1", "ring_2"]:
 			# Show the bezel on the outside of the hand. Keep drag offsets.
 			heading -= .55 if who == "fenn" else .19
@@ -437,6 +440,8 @@ func _study_center() -> Vector3:
 	# With no ring or off-hand equipped, frame the open palm rather
 	# than the belt behind it. A fitted item has its own mesh centre.
 	if _tracking.name in [&"WristL", &"WristR"]:
+		if slot == "wrists":
+			return _tracking.to_global(Vector3(0., -.14, .04))
 		var palm := Vector3(-.027 if _tracking.name == &"WristL" else .027, -.317, .129)
 		return _tracking.to_global(palm)
 	return STAGE.inspection_center(_tracking, actor.kind)
@@ -488,7 +493,7 @@ func _frame() -> void:
 			_tracking = actor.attire.relics.charm
 			if _tracking.mesh and HUD.RELICS.KEEPSAKES.has(_tracking.mesh.resource_name):
 				camera.size = .48 * actor.rig.scale.y
-		elif slot in ["ring_1", "ring_2", "off_hand"]:
+		elif slot in ["hands", "wrists", "ring_1", "ring_2", "off_hand"]:
 			for pin in actor.attire.relics.harness._anchors:
 				if pin.slot == slot and pin.node.mesh:
 					_tracking = pin.node

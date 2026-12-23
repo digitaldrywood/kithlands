@@ -1757,38 +1757,52 @@ func _quiver_study(snapshot: Dictionary) -> void:
 	panel.position = Vector2(28., 54.)
 	panel.right.hide()
 	for row in snapshot.roster:
+		var packs = game.landscapes.heroes
+		if not packs.ensure(row.id, Callable()):
+			while packs.requests.has(row.id):
+				await get_tree().process_frame
+			if packs.missing.has(row.id):
+				_failed = true
+				push_error("Missing inspection model " + row.id)
+				return
+		panel.who = row.id
+		panel.current = row
+		panel._spawn()
+		panel.actor.set_process(false)
+		panel.closeup = true
+		var kit := []
+		for slot in ["hands", "wrists"]:
+			kit.append({"id": "study_" + slot, "slot": slot, "rarity": "epic", "equipped": true, "role": row.role, "armor_type": row.get("starter_armor", row.armor_type), "level": 9})
+		panel.actor.attire.refresh(kit, row.role, row.title, row)
+		for slot in ["hands", "wrists"]:
+			await _inspect_slot(panel, slot)
+			var key := "%s-%s" % [row.id, slot]
+			var target: MeshInstance3D = panel._tracking
+			_capture_motion(key, {"tracked": target != null and target.name.begins_with("Fitted") and target.is_visible_in_tree(), "span": panel.camera.size / panel.actor.rig.scale.y})
+			await _wait_for_capture(key)
 		for card in row.classes:
 			if card.get("starter_prop") != "Longbow":
 				continue
-			var packs = game.landscapes.heroes
-			if not packs.ensure(row.id, Callable()):
-				while packs.requests.has(row.id):
-					await get_tree().process_frame
-				if packs.missing.has(row.id):
-					_failed = true
-					push_error("Missing inspection model " + row.id)
-					return
-			panel.who = row.id
-			panel.current = row
-			panel._spawn()
-			panel.actor.set_process(false)
 			var item := {"slot": "off_hand", "form": card.starter_prop, "rarity": "rare", "role": card.role, "equipped": true}
 			panel.actor.attire.refresh([item], card.role, card.title, card)
-			panel.closeup = true
-			panel._point_at("off_hand")
-			for tick in 60:
-				panel.actor._process(1. / 60.)
-				for link in panel.actor.bones._links:
-					link.on_skeleton_update()
-				panel.actor.bones._apply()
-				panel._process(1. / 60.)
-			await get_tree().process_frame
-			await RenderingServer.frame_post_draw
+			await _inspect_slot(panel, "off_hand")
 			var key := "%s-quiver" % row.id
 			var pin: MeshInstance3D = panel.actor.attire.relics.harness._left
 			_capture_motion(key, {"back": cos(panel.actor.rotation.y) < -.5, "tracked": panel._tracking == pin and pin.is_visible_in_tree()})
 			await _wait_for_capture(key)
 	layer.queue_free()
+
+
+func _inspect_slot(panel: Control, slot: String) -> void:
+	panel._point_at(slot)
+	for tick in 60:
+		panel.actor._process(1. / 60.)
+		for link in panel.actor.bones._links:
+			link.on_skeleton_update()
+		panel.actor.bones._apply()
+		panel._process(1. / 60.)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
 
 
 func _trail_study(place: String) -> void:
