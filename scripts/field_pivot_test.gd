@@ -2,7 +2,7 @@ extends SceneTree
 ## Run headless for numerical checks or supply STUDIO_OUT with a display
 ## to see the walk, run, stop and support exchange on a turn.
 const ACTOR := preload("res://field_actor.gd")
-const VIEWS := [54, 102, 120, 125, 130, 135, 146, 174, 182, 186, 190, 195, 203, 216]
+const VIEWS := [54, 102, 120, 125, 130, 135, 146, 174, 182, 185, 186, 190, 195, 203, 216, 250, 255, 260, 265]
 var out := OS.get_environment("STUDIO_OUT")
 var take := OS.get_environment("STUDIO_TAKE")
 var redirect := OS.get_environment("STUDIO_REDIRECT")
@@ -57,7 +57,8 @@ func _run() -> void:
 			continue
 		for hz in [30, 60]:
 			if not redirect:
-				await _route(row, hz)
+				await _route(row, hz, 1.)
+				await _route(row, hz, -1.)
 				_departures(row, hz)
 			await _redirect(row, hz)
 	quit(int(failed))
@@ -76,7 +77,7 @@ func _spawn(row: Dictionary, sample: Dictionary) -> ACTOR:
 	return hero
 
 
-func _route(row: Dictionary, hz: int) -> void:
+func _route(row: Dictionary, hz: int, direction: float) -> void:
 	var id: String = row.id
 	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
 	var hero := _spawn(row, sample)
@@ -84,6 +85,11 @@ func _route(row: Dictionary, hz: int) -> void:
 	var lost := 0.
 	var sweep := 0.
 	var foot_yaw := 0.
+	var peak_shin := 0.
+	var peak_bend := 0.
+	var peak_at := 0
+	var minimum_gap := INF
+	var sample_count := 0
 	var previous := {}
 	var rate := 60 / hz
 	var dt := 1. / hz
@@ -93,7 +99,7 @@ func _route(row: Dictionary, hz: int) -> void:
 				sample.z += .15 if frame < 66 else .46
 			var aim = null
 			if frame >= 180:
-				aim = Vector3(sample.x + (3. if frame < 246 else -3.), .0, sample.z)
+				aim = Vector3(sample.x + direction * (3. if frame < 246 else -3.), .0, sample.z)
 			hero.update(sample, false, 0., aim)
 			hero.badge.hide()
 		hero._process(dt)
@@ -102,13 +108,33 @@ func _route(row: Dictionary, hz: int) -> void:
 		if frame in [240, 318]:
 			check(hero.bones._pivot_step == 1., id + " continued to shuffle at rest")
 			var angle := PI * .5 if frame == 240 else -PI * .5
-			check(absf(angle_difference(hero.rotation.y, angle)) < .01, id + " failed to turn")
+			check(absf(angle_difference(hero.rotation.y, angle * direction)) < .01, id + " failed to turn")
 		if frame >= 120:
 			var planted := false
+			if frame >= 180 and skeleton._legs.size() == 2:
+				var left := skeleton.get_bone_global_pose(skeleton._legs[0].shin).origin
+				var right := skeleton.get_bone_global_pose(skeleton._legs[1].shin).origin
+				minimum_gap = minf(minimum_gap, right.x - left.x)
 			for leg in hero.bones._legs:
 				var p: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(leg.foot)
 				var clearance: float = leg.last_goal.y - .114
 				var on_floor := clearance < .006
+				if frame >= 180 and on_floor:
+					var hip := skeleton.get_bone_global_pose(leg.thigh).origin
+					var knee := skeleton.get_bone_global_pose(leg.shin).origin
+					var shoe := skeleton.get_bone_global_pose(leg.foot)
+					var axis := hip.direction_to(shoe.origin)
+					var bend := (knee - hip).slide(axis)
+					if bend.length() > .04:
+						sample_count += 1
+						var shin := skeleton.get_bone_global_pose(leg.shin)
+						var normal := knee.direction_to(shoe.origin)
+						var twist := shin.basis.z.slide(normal).angle_to(shoe.basis.z.slide(normal))
+						peak_shin = maxf(peak_shin, rad_to_deg(twist))
+						var deviation := rad_to_deg(bend.angle_to(shoe.basis.z.slide(axis)))
+						if deviation > peak_bend:
+							peak_at = frame
+							peak_bend = deviation
 				planted = planted or on_floor
 				if on_floor and previous.has(leg.foot):
 					var prior: Transform3D = previous[leg.foot]
@@ -125,7 +151,7 @@ func _route(row: Dictionary, hz: int) -> void:
 				lost += dt
 		var still := take.is_empty() and frame in VIEWS and id in ["alden", "brin", "kest", "sol"]
 		var sequence := take == id and frame >= 94 and frame < 300 and frame % 2 == 0
-		if out and hz == 60 and (still or sequence):
+		if out and direction > 0. and hz == 60 and (still or sequence):
 			var center := hero.position + Vector3.UP * .98 * hero.rig.scale.y
 			camera.size = 2.53 * hero.rig.scale.y
 			camera.position = center + Vector3(4.3, 1.34, 3.8)
@@ -136,6 +162,11 @@ func _route(row: Dictionary, hz: int) -> void:
 			var path := out.path_join("%s-%03d.png" % [id, frame])
 			check(stage.get_texture().get_image().save_png(path) == OK, path)
 	if not hero.bones._legs.is_empty():
+		print(id, " ", hz, " bend deg ", peak_bend, " frame ", peak_at, " gap ", minimum_gap, " samples ", sample_count, " shin ", peak_shin, " direction ", direction)
+		check(sample_count >= hz, id + " missing planted bend samples")
+		check(peak_shin < 26., id + " shin twisted away from planted boot")
+		check(peak_bend < 18., id + " knee twisted away from planted boot")
+		check(is_finite(minimum_gap) and minimum_gap > .10, id + " knees crossed on turn")
 		check(lost == 0., id + " two boots in flight during a planted step")
 		check(sweep < .006, id + " sliding ankle on pivot")
 		check(foot_yaw < .10, id + " spinning heel on pivot")

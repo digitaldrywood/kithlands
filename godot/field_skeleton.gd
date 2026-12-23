@@ -656,6 +656,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"fixed": false,
 			"anchor": Vector3.ZERO,
 			"heading": 0.,
+			"knee_turn": 0.,
 			"pivot": Vector3.ZERO,
 			"grade": Vector2.ZERO,
 			"uneven": 0.,
@@ -1029,7 +1030,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 			old = p
 			leg.heading = _old_facing
 		if (opening and _pivot_step > .5) or (not opening and pivot_phase <= .0):
-			if opening and old.distance_squared_to(p) > .000035:
+			if opening and old.distance_squared_to(p) > .000016:
 				_replant = true
 			if _pivot_landing:
 				p.y = .114
@@ -1268,7 +1269,7 @@ func _riding_foot(index: int) -> Quaternion:
 	return Quaternion.from_euler(Vector3(-.1, -.11 if index == 0 else .11, 0.))
 
 
-func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> void:
+func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int, dt: float) -> void:
 	var hip := base * get_bone_pose_position(leg.thigh)
 	var chain := goal - hip
 	var a: float = leg.upper.length()
@@ -1276,16 +1277,30 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	var length := clampf(chain.length(), absf(a - b) + 0.001, a + b - 0.0001)
 	var axis := chain.normalized()
 	var spread := .79 if wide_saddle else .55
-	var pole := Vector3((-1. if index == 0 else 1.) * (spread if riding else .092 + _work * .33), 0., 1.)
+	var side := -1. if index == 0 else 1.
+	var pole := Vector3(side * (spread if riding else .092 + _work * .33), 0., 1.)
+	var outward := _yaw(leg, index)
+	if riding or leap or _pivot_landing:
+		leg.knee_turn = 0.
+	elif _pivot_step < 1. and _work < .05 and _plant < .05 and not strike_turn and draw_turn == 0.:
+		var steering := outward - side * (.11 - .063 * _move)
+		var inward := .68 - .24 * smoothstep(.12, .20, goal.y)
+		leg.knee_turn = side * clampf(side * steering * .78, -inward, .68)
+	else:
+		leg.knee_turn = move_toward(leg.knee_turn, 0., dt * 8.)
+	if leg.knee_turn != 0.:
+		pole = pole.rotated(Vector3.UP, leg.knee_turn)
 	var bend := (pole - axis * axis.dot(pole)).normalized()
 	var offset := (a * a - b * b + length * length) / (2 * length)
 	var upper := axis * offset + bend * sqrt(maxf(0.0, a * a - offset * offset))
 	var lower := axis * length - upper
 	var thigh := Quaternion(leg.upper.normalized(), upper.normalized())
 	var calf := Quaternion(leg.lower.normalized(), lower.normalized())
+	if leg.knee_turn != 0.:
+		thigh *= Quaternion(-leg.upper.normalized(), leg.knee_turn * .6)
+		calf *= Quaternion(-leg.lower.normalized(), leg.knee_turn)
 	# Toe-off precedes the swing, then the heel leads the landing. A small
 	# outward turn comes from the ankle while the planted heel stays fixed.
-	var outward := _yaw(leg, index)
 	var pitch: float = leg.roll + leg.grade.x
 	if leap and not riding:
 		pitch = lerpf(pitch, .46, leap.tuck)
@@ -1630,8 +1645,8 @@ func animate(
 			)
 			if excess > 0:
 				base.origin.y -= minf(excess, 0.16)
-		_anchor(_legs[0], goal_l, base, 0)
-		_anchor(_legs[1], goal_r, base, 1)
+		_anchor(_legs[0], goal_l, base, 0, dt)
+		_anchor(_legs[1], goal_r, base, 1, dt)
 	set_bone_pose_position(_ids.Traveler, base.origin)
 	set_bone_pose_rotation(_ids.Traveler, basis_pose.get_rotation_quaternion())
 	_rotation(
