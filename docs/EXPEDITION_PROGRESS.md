@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Returning hunters
+
+All nine return hunts now have geometry that distinguishes them from the three story enemies in each homeland. Compare [front](proofs/expedition-returns-HVyIdJrP/front.webp), [side](proofs/expedition-returns-HVyIdJrP/side.webp), [back](proofs/expedition-returns-HVyIdJrP/rear.webp) and [strike](proofs/expedition-returns-HVyIdJrP/strike.webp). Metal is on the left and Chrome on the right. The first six are Miller’s Ghost, Glassjaw, Graftblight, Chainbreaker, the Egg Taker and Pearlbreaker. The last three are the Sealed Witness, Bog Lantern and the False Oath. Look for the mantle stretching with the bat wings, the lower tusks following the jaw and the spiral lance turning with the mantis hammer.
+
+At de552b94 the 129 forms matched the expected models, positive dimensions and attachment presence across 516 poses on each platform. All 26 new homeland kits matched their exported attachment counts. The headless field_motion_test.gd sweeps 30 attack frames and checks for at least 0.15 units between each visible kit and its label anchor. The repeated Blender menagerie build was byte identical. The region archive grew by 94,343 bytes from 58b79fc8.
+
+[Target plaques](proofs/expedition-returns-HVyIdJrP/compressed.webp) use portraits rendered from the same rigs for 27 starter encounters and nine return hunts. Compare the [first import](proofs/expedition-returns-HVyIdJrP/targets.webp) with the compressed version. Changing the import reduced the texture from 444 to 151 KiB and the Brotli core package from 13,193,271 to 12,895,218 bytes. Contract patrols sharing IDs still use the family portrait. See the [rebuild instructions](EXPEDITION_ASSETS.md#rebuild-homeland-target-portraits).
+
+[Browser fights](proofs/expedition-returns-HVyIdJrP/battles.webp) show the incoming warning and the stun after a dodge. The expedition-party-battle.mjs runs used --dodge with --wash on 8e0130a9 and --seals, --rail and --swoop on 8d9e974a. Checked the portrait and overhead marker against each guardian. The nine rare encounters were inspected on the studio stage and target plate, not through nine complete paid hunt runs. The signed local Mac build at 8e0130a9 passed character creation, first quest and save reload for the first class in each homeland. The live preview served the verified core and region files and the preview save matched the pre-update copy.
+
 ## December 23 · Starter enemy silhouettes
 
 Compare the [front](proofs/expedition-enemies-d1yahkaI/front.webp), [flank](proofs/expedition-enemies-d1yahkaI/side.webp), [back](proofs/expedition-enemies-d1yahkaI/rear.webp) and [attack](proofs/expedition-enemies-d1yahkaI/strike.webp) in Metal on the left and Chrome on the right. Skip the first three Far Roads enemies. Each following trio shows one homeland's first patrol, second patrol and guardian. Alden starts with a length of rope caught on a bat's wing and ends with Siltbell under a bronze bell. Look behind Kest's poacher for eggs and behind Sol's scavenger for a copper still. Brin's wolf carries crystal spines, while Vara's hound wears red and brass barding.
