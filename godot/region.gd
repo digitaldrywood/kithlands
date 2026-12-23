@@ -1695,6 +1695,13 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 		for i in range(-1, 2):
 			for j in range(-2, 3):
 				place("Planks", plaza.x + i * 2.0, plaza.y + j * 1.33, 1, 0, -0.102)
+		if plaza.is_equal_approx(_floor_focus):
+			var landing := MeshInstance3D.new()
+			landing.mesh = preload("res://tide_remains.gd").new("mooring").landing()
+			landing.position = Vector3(plaza.x, 0., plaza.y)
+			landing.position.y = footing.height(landing.position)
+			landing.material_override = materials.Craft
+			_scenery(landing)
 	if id == "vara" and plaza.is_equal_approx(_floor_focus):
 		return
 	if id in ["sol", "vara", "brin", "alden"]:

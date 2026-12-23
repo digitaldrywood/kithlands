@@ -235,6 +235,28 @@ func _basket(p: Vector3) -> void:
 	arch(p + Y * .297, .31, .045, .047, ["996033", "c58d46"], 10)
 
 
+func landing() -> ArrayMesh:
+	for end: float in [-1., 1.]:
+		var corner := Vector3(2.75, .017, 3.08) * end
+		var bollard := corner - Z * (end * .86)
+		for foot: Vector3 in [corner, bollard]:
+			var high := .73 if foot == corner else .43
+			var cap := foot + Y * high
+			beam(foot - Y * .24, cap, .128, "67432e", .104, 9)
+			beam(cap, cap + Y * .023, .102, "c49862", .108, 9)
+			beam(cap - Y * .16, cap - Y * .07, .122, "36595a", .122, 9)
+			for wrap in 3:
+				var knot := foot + Y * (.122 + .042 * wrap)
+				beam(knot, knot + Y * .039, .145, "d8ae6e" if wrap == 1 else "b37c44", .143, 9)
+		rope(corner + Y * .47, bollard + Y * .23, .152, .028, "d7a864")
+		var tray := corner - X * (end * .62) - Z * (end * .21)
+		if end < 0.:
+			_basket(tray)
+		else:
+			_reeds(tray)
+	return finish()
+
+
 func _lintel(p: Vector3, tall: bool) -> void:
 	slab(p + Y * .048, Vector3(.79, .13, .61), "495363", .14)
 	slab(p + Y * .142, Vector3(.69, .087, .54), "b2a491", .14)

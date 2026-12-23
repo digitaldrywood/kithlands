@@ -519,6 +519,23 @@ void fragment(){
 		AO=board.b;
 		ROUGHNESS=clamp(.96-.46*board.a-.41*sheen,.23,.95);
 		SPECULAR=.27;
+		if(top){
+			float end_grain=abs(cutting.z);
+			float across=cutting.w/.19;
+			float center=abs(fract(across+.5)-.5);
+			float bevel=smoothstep(.27,.46,center);
+			float split=smoothstep(.62,.97,end_grain+.14*(detail-.5));
+			float wear=fract(floor(across+.5)*.618+cutting.x);
+			ALBEDO*=mix(vec3(.71,.63,.52),vec3(1.35,1.25,1.04),wear);
+			ALBEDO*=1.-.37*bevel-.28*split;
+			float pitch=length(vec2(end_grain-.86,center*.19));
+			float pixel=clamp(.48*length(fwidth(cutting.zw)),.002,.061);
+			float stud=1.-smoothstep(.026-pixel,.026+pixel,pitch);
+			float rust=1.-smoothstep(.035,.082,pitch+.03*(stain-.5));
+			ALBEDO=mix(ALBEDO*(1.-rust*.53),vec3(.29,.18,.086),stud);
+			ROUGHNESS=mix(ROUGHNESS,.35,stud);
+			SPECULAR+=.28*stud;
+		}
 	} else if(framed && finish==LIME){
 		// Limewash pools over the aggregate. Wetting and dirt rise
 		// unevenly from the stone footing rather than darkening the gable.
