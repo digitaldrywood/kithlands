@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Escort footing
+
+[Metal at 60 Hz](proofs/expedition-escort-footing-MQA9jvhA/pivot.webp) shows a 170° turn in the pursuit test, frames 65 through 96. [Chrome](proofs/expedition-escort-footing-MQA9jvhA/web.webp) shows the route in the Vale and Glasshouse Hollow. The guide used to turn at most 90° before running again. Guides can now turn up to 144° before accelerating. Walking guides alternate their feet twice during that pivot.
+
+[189 reversals](proofs/expedition-escort-footing-MQA9jvhA/turns.txt) cover nine guides at 30, 60 and 120 Hz. Full reversals use five different report intervals. Turns of 170° to the left and right use 100 ms reports. The largest total sideways displacement relative to the guide’s heading fell from 1.362 m to 0.208 m. Final position error was at most 3.9 mm. Headless field_civic_test.gd passed with --escort, --departure and --instructors. Played node client/e2e/expedition-turn.mjs 24230 --guide --escort --reverse on the regular browser export.
+
 ## December 23 · Lamplight on mounts and residents
 
 [Metal lamp comparison](proofs/expedition-lamplight-jpNEikT5/lamps.webp). Left is ambient only. Right adds a bridge lamp at the same exposure. A bay and a Rook trader stand under an amber lamp above, a nightfin and a Fenn trader under reef light below. Both now receive the same local lights and night fill as the rider.

@@ -1569,8 +1569,9 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	if escorting and not entry.has("reversal") and step.dot(rig.basis.z) < 0. and change.length_squared() > .01:
 		var angle := angle_difference(facing, atan2(change.x, change.z))
 		if absf(angle) > PI * .5:
-			entry.reversal = angle
-			entry.erase("pivot")
+			entry.start_yaw = facing
+			entry.reversal = clampf(angle, -PI * .8, PI * .8)
+			entry.pivot = 0.
 			entry.erase("settle")
 	if entry.has("reversal"):
 		velocity = Vector3.ZERO
@@ -1612,12 +1613,9 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 		yaw = atan2(turn.x, turn.z) if at.distance_squared_to(player) < 20. else PI
 	var offset := angle_difference(rig.rotation.y, yaw)
 	if entry.has("reversal"):
-		_pivot(entry, entry.reversal, dt, .72, .36)
+		entry.pivot = minf(1., entry.pivot + dt / .36)
 		yaw = entry.start_yaw + entry.reversal
-		if entry.pivot >= 1.:
-			entry.erase("reversal")
-			if swimmer:
-				entry.erase("pivot")
+		rig.rotation.y = entry.start_yaw + entry.reversal * entry.pivot
 	elif swimmer or moving:
 		rig.rotation.y += clampf(offset, -3.8 * dt, 3.8 * dt)
 		entry.erase("pivot")
@@ -1634,9 +1632,16 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	elif entry.has("pivot"):
 		for leg in entry.get("legs", []):
 			leg.planted = Vector3.INF
-		_pivot_feet(entry)
+		if entry.has("reversal"):
+			var sweep: float = 2. * entry.pivot
+			_place_steps(entry, 0., 0., sweep, sweep, signf(entry.reversal), entry.reversal * .5)
+		else:
+			_pivot_feet(entry)
 	else:
 		_place_steps(entry, entry.stride + 2., weight, 0., 0., 1., 0., weight, .64 if escorting else .41, step_length)
+	if entry.has("reversal") and entry.pivot >= 1.:
+		entry.erase("reversal")
+		entry.erase("pivot")
 	var check := (1. - weight) * smoothstep(-.6, .9, sin(t * 1.5))
 	var head: Node3D = entry.body.get_node("Cowl")
 	head.rotation.y = 0.
