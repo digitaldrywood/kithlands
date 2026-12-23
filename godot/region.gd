@@ -401,7 +401,7 @@ func flush() -> void:
 				instance.material_override = materials.LitSpan
 			elif kind.begins_with(span):
 				instance.material_override = (
-					materials.ExteriorWood if span in TIMBER else materials.ExteriorRock
+					materials.SpanWood if span in TIMBER else materials.SpanRock
 				)
 			elif _active_land == "fenn" and kind in ["Glasshouse", "Dispensary"]:
 				instance.material_override = materials.Conservatory

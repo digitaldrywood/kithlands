@@ -129,10 +129,17 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	# that texture onto nearby buildings sharing ExteriorRock.
 	var span: ShaderMaterial = materials.ExteriorRock.duplicate(false)
 	span.set_meta("exterior", true)
+	span.set_shader_parameter("bridge_span", true)
 	span.set_shader_parameter("scatter", kiln.get_shader_parameter("scatter"))
 	weather.surfaces.append(span)
 	for finish in [materials.ExteriorWood, materials.ExteriorRock, materials.ExteriorDeck, glass, furnace]:
 		finish.set_shader_parameter("exterior_finish", true)
+	for kind in ["Wood", "Rock"]:
+		var crossing: ShaderMaterial = materials["Exterior" + kind].duplicate(false)
+		crossing.set_meta("exterior", true)
+		crossing.set_shader_parameter("bridge_span", true)
+		weather.surfaces.append(crossing)
+		materials["Span" + kind] = crossing
 	materials.LitSpan = span
 
 

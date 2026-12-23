@@ -23,6 +23,7 @@ uniform vec3 house_center;
 uniform bool dressed;
 uniform bool kiln;
 uniform float orchard_coals = 1.;
+uniform bool bridge_span;
 uniform bool wagon_span;
 uniform float vent_radius;
 uniform bool deck;
@@ -310,7 +311,8 @@ void fragment(){
 	if(kelp) clearance=mix(clearance,vec2(.25,1.),margin_foliage);
 	bool upper=(framed && cutting.w>.22) || (spring && cutting.w>.41 && dot(cutting.xy,cutting.xy)<1.);
 	if(upper && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
-	if(!tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
+	bool walking_surface=bridge_span && cutting.w<=.14;
+	if(!walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
 	bool exposed_stone=natural_rock || (thicket && !timber && abs(COLOR.a-.625)<.005);

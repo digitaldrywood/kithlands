@@ -15,6 +15,24 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _check_bridge_cutaway(region: REGION, id: String) -> void:
+	var span: String = REGION.TRADES.SPANS[id]
+	var meshes := [region.library[span]]
+	for key: String in region.land_keys:
+		if key.begins_with(span + "@"):
+			meshes.append(region.library[key])
+	var segments := 0
+	for batch in region._landscape_root.find_children("*", "MultiMeshInstance3D", true, false):
+		var instances: MultiMesh = batch.multimesh
+		if not instances or instances.mesh not in meshes:
+			continue
+		var material: ShaderMaterial = batch.material_override
+		_check(material.get_shader_parameter("bridge_span") == true, id + " unprotected deck")
+		_check(material.has_meta("exterior"), id + " sheltered bridge")
+		segments += instances.instance_count
+	_check(segments > 0, id + " missing bridge segments")
+
+
 func _check_opening_trace(region: REGION, id: String, frame: Dictionary) -> void:
 	if id not in ["rook", "fenn"]:
 		_check(region._trace_light == null, id + " inherited clue light")
@@ -489,6 +507,7 @@ func _run() -> void:
 			"Duplicated texture"
 		)
 		_check(not base.has_meta("exterior"), "Protected surface exposed for " + kind)
+		_check(not exposed.get_shader_parameter("bridge_span"), "Bridge cutaway on " + kind)
 	var glass: ShaderMaterial = materials.Conservatory
 	_check(glass.get_shader_parameter("conservatory") == true, "Missing conservatory finish")
 	_check(glass.has_meta("exterior") and glass.get_shader_parameter("natural_rock"), "Missing stone foundation")
@@ -511,6 +530,7 @@ func _run() -> void:
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
+		_check_bridge_cutaway(region, id)
 		_check_tables(region, id)
 		_check_opening_trace(region, id, frame)
 		_check(region.has_fieldwork_motion("origin_" + id + "_6"), id + " missing fieldwork motion")
