@@ -21,7 +21,8 @@ var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
 var _interiors := OS.get_environment("FIELD_INTERIORS") == "1"
-var _foundations := OS.get_environment("FIELD_FOUNDATIONS") == "1"
+var _shop_roofs := OS.get_environment("FIELD_SHOP_ROOFS") == "1"
+var _foundations := _shop_roofs or OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
 var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
 var _coast_motion := false
@@ -496,7 +497,8 @@ func _tour() -> void:
 		far_planes = "far_planes=1" in flags
 		if "climate=1" in flags:
 			_interiors = "interiors=1" in flags
-			_foundations = "foundations=1" in flags
+			_shop_roofs = "shop_roofs=1" in flags
+			_foundations = _shop_roofs or "foundations=1" in flags
 			_ridges = "ridges=1" in flags
 			_booths = "booth_walk=1" in flags
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
@@ -1707,12 +1709,12 @@ func _escape_study(place: String, court_flight := false) -> void:
 			var original := camera.global_transform
 			var fov := camera.fov
 			camera.fov = 19. if group.bird else 13.
-			for tick in 152:
+			for tick in 241:
 				camera.global_position = center + Vector3.UP * 12.
 				var visitor := center if tick > 0 and tick <= 60 else center + Vector3.RIGHT * 5.
 				var report := {"weather": "Rain"} if tick > 60 else {}
 				wildlife.follow(visitor, tick / 60. - group.seed, report, 1. / 60.)
-				if tick not in [0, 10, 60, 151]:
+				if tick not in [0, 10, 60, 240]:
 					continue
 				camera.global_position = subject.global_position + Vector3(1.2, 1.9, 2.1)
 				_focus_study(subject.global_position)
@@ -2416,6 +2418,13 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		elif _banks:
 			var eye := Vector3(2.6, 4.5, 6.2) if view == "bank" else Vector3(-5.5, 10., 9.)
 			game.camera.global_position = target + eye
+			_focus_study(target)
+			report.look = "sun"
+		elif _shop_roofs:
+			var shop: Node3D = game.region._workshop
+			target = shop.to_global(Vector3(0., 3.6, 0.))
+			var eye := Vector3(-5.8, 9., 8.) if view == "house" else Vector3(8., 6.9, -4.)
+			game.camera.global_position = shop.to_global(eye)
 			_focus_study(target)
 			report.look = "sun"
 		elif _foundations:

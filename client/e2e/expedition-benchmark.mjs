@@ -84,27 +84,29 @@ const enemyRoster =
     ? await (await import("./expedition-enemy-forms.mjs")).enemyForms()
     : [];
 const formViews = ["front", "side", "rear", "strike"];
-const stagedFrames = courtFlight ? 36 : quivers
-  ? 25
-  : trailFeet
-    ? 60
-    : neckRoster.length
-      ? neckRoster.length * 4
-      : archiveFrames.length
-        ? archiveFrames.length * 4
-        : enemyRoster.length
-          ? Math.ceil(enemyRoster.length / 6) * formViews.length
-          : stoneFlight
-            ? 17
-            : wolfFit || goblinFit || newtFit || lockjawFit
-              ? 16
-              : escapePath
-                ? 39
-                : crossSlope || forage
-                  ? 9
-                  : roost
-                    ? 22
-                    : 0;
+const stagedFrames = courtFlight
+  ? 36
+  : quivers
+    ? 25
+    : trailFeet
+      ? 60
+      : neckRoster.length
+        ? neckRoster.length * 4
+        : archiveFrames.length
+          ? archiveFrames.length * 4
+          : enemyRoster.length
+            ? Math.ceil(enemyRoster.length / 6) * formViews.length
+            : stoneFlight
+              ? 17
+              : wolfFit || goblinFit || newtFit || lockjawFit
+                ? 16
+                : escapePath
+                  ? 39
+                  : crossSlope || forage
+                    ? 9
+                    : roost
+                      ? 22
+                      : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
 const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
@@ -125,7 +127,8 @@ const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const farPlanes = process.env.FIELD_FAR_PLANES === "1";
-const foundations = process.env.FIELD_FOUNDATIONS === "1";
+const shopRoofs = process.env.FIELD_SHOP_ROOFS === "1";
+const foundations = shopRoofs || process.env.FIELD_FOUNDATIONS === "1";
 const roots = process.env.FIELD_ROOTS === "1";
 const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
@@ -140,19 +143,20 @@ if ([roots, rails, banks, foundations, beyond].filter(Boolean).length > 1)
   throw Error(
     "Run FIELD_ROOTS, FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
   );
-const climateViews = trackWeather || caverns
-  ? ["wide", "near", caverns ? "wall" : "weather"]
-  : roots
-    ? ["roots", "border"]
-    : rails
-      ? ["verge", "crossing"]
-      : beyond
-        ? ["wide", "near"]
-        : banks
-          ? ["bank", "basin"]
-          : foundations
-            ? ["house", "hall"]
-            : ["sun", "moon", "weather"];
+const climateViews =
+  trackWeather || caverns
+    ? ["wide", "near", caverns ? "wall" : "weather"]
+    : roots
+      ? ["roots", "border"]
+      : rails
+        ? ["verge", "crossing"]
+        : beyond
+          ? ["wide", "near"]
+          : banks
+            ? ["bank", "basin"]
+            : foundations
+              ? ["house", "hall"]
+              : ["sun", "moon", "weather"];
 if (
   pairedClimate &&
   (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
@@ -330,7 +334,11 @@ function checkClimate(views, fronts) {
       if (!sample) throw Error("Missing climate view " + key);
       const pose = JSON.stringify(checkView(key, sample, sample.layered));
       baseline ??= pose;
-      const district = caverns ? (place === "hound" ? "court" : "vault") : place;
+      const district = caverns
+        ? place === "hound"
+          ? "court"
+          : "vault"
+        : place;
       const clear = place === "fenn" ? "Clear tide" : "Fair";
       if (
         (pairedClimate
@@ -1172,6 +1180,7 @@ async function capture(dir) {
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
         (foundations ? "&foundations=1" : "") +
+        (shopRoofs ? "&shop_roofs=1" : "") +
         (interiors ? "&interiors=1" : "") +
         (banks ? "&banks=1" : "") +
         (roots ? "&roots=1" : "") +
@@ -1388,13 +1397,27 @@ async function capture(dir) {
           errors.push("Unmatched " + prefix + " pose " + tick);
       }
     } else if (courtFlight) {
-      for (const place of ["alden", "rook", "mira", "brin", "kest", "fenn", "vara", "oren", "sol"]) {
-        for (const tick of [0, 10, 60, 151]) {
+      for (const place of [
+        "alden",
+        "rook",
+        "mira",
+        "brin",
+        "kest",
+        "fenn",
+        "vara",
+        "oren",
+        "sol",
+      ]) {
+        for (const tick of [0, 10, 60, 240]) {
           const key = place + "-flight" + String(tick).padStart(3, "0");
           const sample = views.get(key);
-          if (sample?.tick !== tick || !Number.isFinite(sample.pitch) ||
-              (tick === 60 && sample.lift < 0.95) ||
-              (tick === 151 && Math.abs(sample.lift - (place === "fenn" ? 0 : -1)) > 0.01))
+          if (
+            sample?.tick !== tick ||
+            !Number.isFinite(sample.pitch) ||
+            (tick === 60 && sample.lift < 0.95) ||
+            (tick === 240 &&
+              Math.abs(sample.lift - (place === "fenn" ? 0 : -1)) > 0.01)
+          )
             errors.push("Incorrect plaza pose " + key);
         }
       }
