@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Roots on slopes
+
+In 6d5df81a the terrain builder samples the ground under each clump after scattering. It fits a plane through twelve points around the base while keeping the vertical axis upright. At a sharp edge it tries two smaller sizes before leaving the rock bare. The [contact checks](proofs/expedition-verge-QtPdV0BY/contact.csv) show 711 of 7,112 original anchors missed by over a centimeter. Correcting just the center left 801 clumps with at least one base vertex over a centimeter above ground. In the final pass all 6,998 retained placements had zero measured lift on vertices below local Y of −0.015. The other 114 sites were too steep or uneven. The check covers this scatter pass only.
+
+I ran godot --headless --rendering-method gl_compatibility --path godot --script "$PWD/scripts/field_terrain_test.gd" --quit-after 1500 -- "$FRAME" against the same starting frame for all three runs. The final test also passed 291,741 floor and slope positions, 41,676 paving faces and 26 bridge openings. FIELD_ROOTS=1 with FIELD_PROFILE=1 bash scripts/expedition.command mac and node client/e2e/expedition-benchmark.mjs produced [close views](proofs/expedition-verge-QtPdV0BY/roots.webp) and [wide views](proofs/expedition-verge-QtPdV0BY/border.webp). All 18 camera poses matched the baseline and passed --compare-climate. I inspected the original Metal, revised Metal and revised Chrome columns in roster order from Alden to Sol. Rook’s rock pile no longer hangs over lava and Sol’s cliff edge is clear. The wide Oren and Vara shots are partly obscured. Mira has flowers crossing a turquoise path inlay and the browser renders the stems darker.
+
+I built the release with FIELD_PORT=23674 bash scripts/expedition.command build, ran node client/e2e/expedition-turn.mjs 23674 --hero=oren --gait --hud --play-view and checked the run, moving and reverse frames. The preview served the same pack and the save was byte-identical after restart. FIELD_PORT=23675 FIELD_TEMP_APP=1 bash scripts/expedition.command app produced a 155 MiB Mac app. The signature, 206 shared files, all 38 starter and reload runs, and Alden’s smoke test after installation passed.
+
 ## December 23 · Braking into a rear shot
 
 In 9d77d21d a bow turn steers the knee toward the boot. When the lead foot starts behind the body, it can point toward the shot without moving its landing point across the other leg. A short acceleration and deceleration on that step reduces peak speed. The planted leg retains its toe roll through the weight transfer. The starting point accounts for the different width and depth of each rig.
