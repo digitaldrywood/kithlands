@@ -1795,9 +1795,11 @@ func _paired_wings(id: String, animal: Dictionary) -> void:
 
 func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
 	var wildlife := residents._wildlife
-	var bird: Node3D = group.animals[0].body
+	var body_node: Node3D = group.animals[0].body
 	var dt := 1. / hz
 	var start := 1.16 if departing else .84
+	if group.moth:
+		start = 5.1 if departing else 4.
 	var point := Vector3(5., 0., 0.)
 	var rain := {"weather": "Rain"}
 	group.lift = -1. if departing else 0.
@@ -1813,36 +1815,38 @@ func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
 		camera = Camera3D.new()
 		root.add_child(camera)
 		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		camera.size = 1.18
+		camera.size = .52 if group.moth else 1.18
 		camera.make_current()
 	var action := "takeoff" if departing else "landing"
+	if group.moth:
+		action = group.origin + "-" + action
 	for tick in hz:
-		var before := bird.rotation.y
-		var last := bird.position
+		var before := body_node.rotation.y
+		var last := body_node.position
 		wildlife.follow(point, start + (tick + 1) * dt, rain, dt)
-		peak = maxf(peak, absf(angle_difference(before, bird.rotation.y)))
-		var step := bird.position - last
+		peak = maxf(peak, absf(angle_difference(before, body_node.rotation.y)))
+		var step := body_node.position - last
 		step.y = 0.
 		distance += step.length()
-		var mid := lerp_angle(before, bird.rotation.y, .5)
+		var mid := lerp_angle(before, body_node.rotation.y, .5)
 		reverse += maxf(0., -step.dot(Vector3(sin(mid), 0., cos(mid))))
 		if camera and tick in [5, 12, 18, 25, 32, 38]:
-			camera.global_position = bird.global_position + Vector3(1., 4., 3.)
-			camera.look_at(bird.global_position)
+			camera.global_position = body_node.global_position + Vector3(1., 4., 3.)
+			camera.look_at(body_node.global_position)
 			await RenderingServer.frame_post_draw
 			var path := out.path_join("%s-%02d.png" % [action, tick])
 			check(root.get_texture().get_image().save_png(path) == OK, path)
 	if camera:
 		camera.free()
-	print("Swift %s %d Hz peak yaw step %.2f degrees, reversed %.3f of %.3f m" % [action, hz, rad_to_deg(peak), reverse, distance])
-	check(reverse < .1, "Swift flew backwards on " + action)
+	print("Flight %s %d Hz peak yaw step %.2f degrees, reversed %.3f of %.3f m" % [action, hz, rad_to_deg(peak), reverse, distance])
+	check(reverse < .1, "Flight flew backwards on " + action)
 	if departing:
 		for tick in hz:
 			wildlife.follow(point, start + 1. + (tick + 1) * dt, rain, dt)
 		for animal in group.animals:
-			check(animal.roost_turn == 0., "Swift never resumed circling")
-	check(peak < 10. * dt, "Swift snapped around on " + action)
-	check(group.lift > 0. if departing else group.lift == -1., "Incomplete swift " + action)
+			check(animal.roost_turn == 0., "Flight never resumed circling")
+	check(peak < 10. * dt, "Flight snapped around on " + action)
+	check(group.lift > 0. if departing else group.lift == -1., "Incomplete flight " + action)
 
 
 func _escape_path(group: Dictionary, hz: int) -> void:
@@ -1986,7 +1990,7 @@ func _flight(id: String) -> void:
 		if range_m > 2.6:
 			check(shift.is_zero_approx(), id + " changed distant flight")
 	camera.free()
-	if id == "alden":
+	if id == "alden" or group.moth:
 		for hz in [12, 30, 60, 120]:
 			await _roost_turn(group, hz, false)
 			await _roost_turn(group, hz, true)

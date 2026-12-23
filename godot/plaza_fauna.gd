@@ -191,7 +191,8 @@ func follow(
 					nest.y += elevation.call(root.position + nest)
 				body.position = body.position.lerp(nest, smoothstep(0., 1., -lift))
 			var path := body.position - last
-			if flock.bird:
+			var steer: bool = flock.bird or flock.moth
+			if steer:
 				animal.course = body.position
 			if camera and lift > -.84:
 				var offset := camera.global_basis.transposed() * (body.global_position - camera.global_position)
@@ -200,7 +201,7 @@ func follow(
 					body.global_position += camera.global_basis.y * rise
 			var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
 			var heading := atan2(tangent.x, tangent.y)
-			var docking: bool = flock.bird and (lift < 0. or previous_lift < 0. or animal.roost_turn != 0.) and delta > 0.
+			var docking: bool = steer and (lift < 0. or previous_lift < 0. or animal.roost_turn != 0.) and delta > 0.
 			if docking:
 				if lift == -1.:
 					heading = .6 * sin(i * 4.) + .11 * sin(t * 1.5)
