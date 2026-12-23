@@ -95,10 +95,9 @@ func _terrain_kit() -> void:
 			library[str(item.name)] = item.mesh
 		templates.free()
 	_load_kit("frontier")
-	_terrain_materials(_weather)
+	var exposed := _terrain_materials(_weather, _outdoor_kinds())
 	materials.Ground.set_shader_parameter("streamed_ground", _ground_family())
 	materials.Ground.set_shader_parameter("channel_level", WATER_LEVEL)
-	var exposed := _facades.values()
 	for base in ["Rock", "Wood"]:
 		var finish: ShaderMaterial = materials[base].duplicate(false)
 		_weather.surfaces.append(finish)
@@ -116,6 +115,10 @@ func _terrain_kit() -> void:
 		_weather.surfaces.append(bank)
 		exposed.append(bank)
 	materials.Ground.set_meta("exposed", exposed)
+
+
+func _outdoor_kinds() -> Array:
+	return ["Planks", "Flag0", "Flag1", "Flag2"]
 
 
 func _ground_family() -> int:
@@ -770,7 +773,7 @@ func _landmark(site: Dictionary) -> void:
 					var board := prop("Planks", x + i * 2.04, z + j * 0.68)
 					board.position.y = -0.076
 					board.scale = Vector3.ONE * 1.02
-					board.material_override = materials.Wood
+					board.material_override = _outdoor_floors.Planks
 					if abs(i) <= 1:
 						board.reparent(marker.fixed, false)
 			for i in [-1, 1]:

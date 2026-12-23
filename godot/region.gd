@@ -181,9 +181,10 @@ var _vale_ground: Node3D
 var _vale_scenery: Dictionary
 var _watch_gate := Vector3.INF
 var _facades := {}
+var _outdoor_floors := {}
 
 
-func _terrain_materials(weather: Node3D) -> void:
+func _terrain_materials(weather: Node3D, floors: Array) -> Array:
 	SURFACES.create(materials, weather)
 	_facades.clear()
 	for kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]:
@@ -193,7 +194,15 @@ func _terrain_materials(weather: Node3D) -> void:
 		facade.set_shader_parameter("house_center", bounds.get_center())
 		_facades[kind] = facade
 		weather.surfaces.append(facade)
-
+	_outdoor_floors.clear()
+	for kind in floors:
+		var base: ShaderMaterial = materials.Deck if kind == "Planks" else materials[kind]
+		var floor_finish: ShaderMaterial = base.duplicate(false)
+		if kind == "Planks":
+			floor_finish.set_shader_parameter("exterior_finish", true)
+		_outdoor_floors[kind] = floor_finish
+		weather.surfaces.append(floor_finish)
+	return _facades.values() + _outdoor_floors.values()
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
@@ -220,7 +229,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			var plant: ArrayMesh = library[note.plate].duplicate()
 			plant.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, timber.surface_get_arrays(0))
 			library[note.plate] = plant
-	_terrain_materials(weather)
+	var exposed := _terrain_materials(weather, ["Paving"])
 	for id in FLOOR:
 		var paving: ShaderMaterial = (
 			(materials.Reef if id == "fenn" else materials.Ground).duplicate()
@@ -234,7 +243,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		materials[id] = paving
 	weather.set_look(weather.current)
 	materials.Ground.set_shader_parameter("vale", true)
-	materials.Ground.set_meta("exposed", _facades.values())
+	materials.Ground.set_meta("exposed", exposed)
 	for zone in world.areas:
 		if zone.get("wild", false):
 			continue
@@ -439,6 +448,8 @@ func flush() -> void:
 			instance.material_override = materials.get(kind, materials.Rock)
 		elif vault_lamp:
 			_outposts.light_vault(instance, transforms, kind == "VaultWisp")
+		elif not _building_land and kind in _outdoor_floors:
+			instance.material_override = _outdoor_floors[kind]
 		elif kind == "Planks":
 			instance.material_override = (
 				materials.ExteriorDeck if _building_land else materials.Deck

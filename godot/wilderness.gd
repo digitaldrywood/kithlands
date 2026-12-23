@@ -36,6 +36,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	_growth.frequency = 0.078
 
 
+func _outdoor_kinds() -> Array:
+	return ["Planks"]
+
+
 func _ground_family() -> int:
 	return 2
 

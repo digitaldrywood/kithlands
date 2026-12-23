@@ -283,6 +283,22 @@ func _check_facades(facades: Array[ShaderMaterial], ground: ShaderMaterial, labe
 		_check(facade.get_shader_parameter("deposits") == _terrain_layer(ground), label + " deposits")
 
 
+func _check_floors(region: Region, kinds: Array) -> void:
+	var layer := _terrain_layer(region.materials.Ground)
+	for kind in kinds:
+		var base: ShaderMaterial = region.materials.Deck if kind == "Planks" else region.materials[kind]
+		_check(base.get_shader_parameter("deposits") in [null, Vector4.ZERO], kind + " leaked deposits into sheltered surfaces")
+		var count := 0
+		for batch in region.get_children():
+			if not batch is MultiMeshInstance3D or batch.multimesh.mesh != region.library[kind]:
+				continue
+			var finish: ShaderMaterial = batch.material_override
+			_check(finish != base and _terrain_layer(finish) == layer, kind + " missed outdoor deposits")
+			_check(finish.get_shader_parameter("deck" if kind == "Planks" else "dressed"), kind + " lost finish")
+			count += batch.multimesh.instance_count
+		_check(count > 0, kind + " missing outdoor batch")
+
+
 func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary) -> void:
 	var packet := {"minute": 690, "change": 840, "look": "auto", "weather": "Rain", "place": "vale"}
 	climate.update(Vector3.ZERO, "", true, false, packet)
@@ -290,6 +306,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	var vale: ShaderMaterial = region.materials.Ground
 	var village := _facades(region, climate.environment)
 	_check_facades(village, vale, "Vale rain")
+	_check_floors(region, ["Paving"])
 	_check(is_equal_approx(_terrain_layer(vale).x, 30. / 36.), "Vale road stayed dry")
 	var roads := preload("res://wilderness.gd").new()
 	var crossing := preload("res://frontier.gd").new()
@@ -301,6 +318,9 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	_check(_terrain_layer(vale) == Vector4.ZERO, "Vale deposits carried onto the Far Roads")
 	roads.setup({"wilderness": {"x": 0, "z": 381, "w": 218, "d": 530}, "areas": []}, climate.environment)
 	roads._terrain_kit()
+	roads._station({"id": "brine_back", "kind": "wild", "prop": "Skiff", "x": -7., "z": 166., "resource": ""})
+	roads.flush()
+	_check_floors(region, ["Paving"])
 	var ground: ShaderMaterial = roads.materials.Ground
 	var outposts := _facades(roads, climate.environment)
 	climate.update(at, "", true, false, packet)
@@ -316,6 +336,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 			var layer := _terrain_layer(ground)
 			var label: String = district + " " + packet.weather
 			_check_facades(outposts, ground, label)
+			_check_floors(roads, ["Planks"])
 			_check(climate.district == district, label + " wrong district")
 			_check_ridge(climate, district, label)
 			_check((layer.x > 0) == (packet.weather in ["Rain", "Storm"]), label + " rain")
@@ -337,12 +358,30 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	packet.weather = "Storm"
 	crossing.setup({"frontier": {"x": 480, "z": 0, "w": 160, "d": 320}, "areas": []}, climate.environment)
 	crossing._terrain_kit()
+	for z in [-40., 120.]:
+		crossing._route({"x": 480., "z": z, "w": 50., "d": 10.})
+	crossing._landmark({"id": "camp", "prop": "camp", "x": 480., "z": 40.})
+	crossing._landmark({"id": "cf13", "prop": "bridge", "x": 720., "z": 120.})
+	crossing.flush()
+	var restored := 0
+	var permanent := 0
+	for board in crossing.find_children("*", "MeshInstance3D", true, false):
+		if board.mesh != crossing.library.Planks:
+			continue
+		_check(board.material_override == crossing._outdoor_floors.Planks, "Bridge board missed deck finish")
+		if board.get_parent() == crossing._markers.cf13.fixed:
+			restored += 1
+		else:
+			permanent += 1
+	_check(restored == 6 and permanent == 8, "Chain bridge board count changed")
 	var channel: ShaderMaterial = crossing.materials.Ground
 	var islands := _facades(crossing, climate.environment)
 	for z in [-40., 40., 120., -120.]:
 		climate.update(Vector3(480, 0, z), "", true, false, packet)
 		_check_facades(outposts, ground, "Left Rime")
 		_check_facades(islands, channel, "Confluence")
+		_check_floors(roads, ["Planks"])
+		_check_floors(crossing, ["Planks", "Flag0", "Flag1", "Flag2"])
 		_check(_terrain_layer(ground) == Vector4.ZERO, "Far Roads retained active snow")
 		_check(_terrain_layer(channel).x == (0. if z == -120. else 1.), "Confluence storm at " + str(z))
 		_check(channel.get_shader_parameter("submerged") == (z == -120.), "Confluence tide at " + str(z))
