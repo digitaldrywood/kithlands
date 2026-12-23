@@ -170,9 +170,18 @@ func _run() -> void:
 		daylight[weather.sun.rotation_degrees] = true
 		skies[weather.sky.fog_light_color] = true
 		var sun := weather.sun.light_energy
+		var noon_fill := weather.sky.ambient_light_energy
 		noon.look = "moon"
 		climate.update(Vector3.ZERO, id, true, false, noon)
 		_check(weather.sun.light_energy < sun, id + " missing night transition")
+		var ratio := weather.sky.ambient_light_energy / noon_fill
+		if id == "kest" and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			_check(ratio > .90 and ratio < 1., "Forest shade should keep detail after dusk")
+		else:
+			_check(ratio > .74 and ratio < .78, id + " unexpected ambient light at night")
+		noon.look = "sun"
+		climate.update(Vector3.ZERO, id, true, false, noon)
+		_check(is_equal_approx(weather.sky.ambient_light_energy, noon_fill), id + " retained night lighting")
 	var count: int = origins.stories.size()
 	_check(count >= 9 and skies.size() == count and daylight.size() == count, "Missing distinct daylight or horizon")
 	_check(samples == count * 8, "Missed regional weather samples")
