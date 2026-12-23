@@ -578,7 +578,7 @@ func _run() -> void:
 					_contact_stop(rider, profile, model, rate, soles)
 					_landing_stop(rider, profile, model, rate, soles)
 				if walking_turns or all:
-					for speed in [1.4674, 2.5]:
+					for speed in [.36, .72, 1.4674, 2.5]:
 						_bend_contact(rider, model, rate, soles, speed, uneven_turns)
 						if uneven_turns or all:
 							_bend_contact(rider, model, rate, soles, speed, true, card.id)

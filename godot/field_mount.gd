@@ -331,7 +331,7 @@ class Leg:
 		yaw = clampf(angle_difference(mount._bearing, heading), -swivel, swivel)
 		twist = yaw - lead
 		local.y = target.y
-		var max_reach := .55 if landing or first_stance else .32 + .16 * walk
+		var max_reach := .55 if landing or first_stance else .32 + .23 * walk
 		var span := Vector2(local.x - rest.x, local.z - rest.z)
 		var crossing := signf(rest.x) * local.x < 0. and absf(mount._direction.x) > .2
 		var wide := sidestepping and absf(span.x) > SIDE_REACH
@@ -362,7 +362,8 @@ class Leg:
 		var flex := sin(PI * recovery)
 		var return_phase := smoothstep(0., 1., recovery)
 		var ramp := recovery * (1. - recovery)
-		return_phase += 2. * backing_weight * ramp * ramp * (1. - 2. * recovery)
+		var flatten := maxf(backing_weight, corner * (1. - walk) * 3.)
+		return_phase += 2. * flatten * ramp * ramp * (1. - 2. * recovery)
 		var reach := stride * (stance * .5 - step + return_phase)
 		var curl := flex * flex * (.33 if fore else .25) * limb_scale * (1. - .59 * walk)
 		curl = lerpf(curl, flex * flex * (.095 + .058 * (1. - walk)) * limb_scale, backing_weight)
@@ -861,8 +862,12 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		var stance := lerpf(.29, .61, _walk)
 		var curve := absf(_curvature)
 		stride = minf(stride, (.54 + .26 * _walk) / maxf(.1, curve * stance))
+		if speed > .06 and _walk == 1.:
+			var cycle_time := lerpf(.9, .49, smoothstep(.0, 1.25, curve))
+			var creep := 1. - smoothstep(.75, 1.40, speed)
+			stride = lerpf(stride, minf(stride, speed * cycle_time), creep)
 	_landing_speed = speed
-	_weight = lerpf(_weight, smoothstep(.06, .68, speed), 1. - exp(-dt * 18.))
+	_weight = lerpf(_weight, smoothstep(.06, .31, speed), 1. - exp(-dt * 18.))
 	var progress := minf(distance, .95) / stride
 	var previous := _cycle
 	_cycle = fposmod(_cycle + progress, 1.)

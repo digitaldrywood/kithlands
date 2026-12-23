@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Short steps in a tight turn
+
+[The bay at 0.36 m/s](proofs/expedition-steps-S46DVgWF/turn.webp) pairs the old and new motion at 12 points in the turn, left to right in embedded Metal. All nine mounts now shorten their walking steps at low speed. Across the nine at 60 Hz and 0.36 m/s, the largest planted foot speed fell from 3.7930 to 0.0006 m/s.
+
+I added 0.36 and 0.72 m/s before the faster turns. This also exposed two failures later in the stride sequence. At 120 Hz Nightfin reached the correction limit at 1.47 m/s. Giving the foot the same reach as the first stance reduced slide from 0.2070 to 0.0008 m/s. Groveback’s peak swing on the Oren slope at 2.5 m/s fell from 12.168 to 11.651 m/s with the revised timing. The original limits held across 108 steady and 216 variable turn cases. Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- with each of --walk-turns, --uneven-turns, --walk-only, --first-stance, --brake-turn and --walk-landings.
+
+[Oren in Chrome](proofs/expedition-steps-S46DVgWF/walk.webp) shows the walking approach, both turns, the return to straight travel and a jump. KITHLANDS_RIDER=oren node client/e2e/expedition-mount.mjs 24482 --turn --canter-lead --walk --walk-turns passed with 8.89 m of travel on the disposable company. All nine Mac app origin checks passed creation, arrival, first quest and reload.
+
 ## December 23 · Keeping the original talent art
 
 [All 51 points earned](proofs/expedition-sheets-LxcEv2Nj/earned.webp) compares the old and new headers above the same rank 1/5 selection. The Chrome --fork run spent 16 points, kept 35 available and confirmed the choice after reload. The panel test checks the point and technique limits separately at five sizes.
