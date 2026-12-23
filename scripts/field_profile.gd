@@ -331,6 +331,14 @@ func _dive_study() -> void:
 			var age: float = paint.get_shader_parameter("charge")
 			if age < .42 or age > .68:
 				continue
+			game.link.set_process(false)
+			while game.link.in_flight and Time.get_ticks_msec() < deadline:
+				await get_tree().process_frame
+			if game.link.in_flight or not actor.warning.visible:
+				push_error("Dive ended before capture")
+				_failed = true
+				return
+			age = paint.get_shader_parameter("charge")
 			var pattern: int = paint.get_shader_parameter("pattern")
 			if pattern != 6:
 				push_error("Missing wing warning")
@@ -341,6 +349,11 @@ func _dive_study() -> void:
 				paint.set_shader_parameter("pattern", variant)
 				await RenderingServer.frame_post_draw
 				await RenderingServer.frame_post_draw
+				if paint.get_shader_parameter("pattern") != variant:
+					push_error("Dive changed during capture")
+					_failed = true
+					get_tree().paused = false
+					return
 				var label := "dive-" + str(variant)
 				_capture_motion(label, {"charge": age, "radius": actor.warning.scale.x, "camera": _benchmark_camera()})
 				if OS.has_feature("web"):

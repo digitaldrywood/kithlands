@@ -958,11 +958,39 @@ try {
       const pose = diveFrames.get(name);
       assert(pose.charge >= 0.42 && pose.charge <= 0.68 && pose.radius > 0);
       assert.deepEqual(pose, diveFrames.get("dive-0"));
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
       await page.screenshot({ path: join(dir, name + ".png") });
       await page.evaluate((label) => {
         window.benchmarkCaptured = label;
       }, name);
     }
+    const difference = execFileSync(
+      "magick",
+      [
+        join(dir, "dive-0.png"),
+        join(dir, "dive-6.png"),
+        "-compose",
+        "difference",
+        "-composite",
+        "-grayscale",
+        "Rec709Luma",
+        "-threshold",
+        "18%",
+        "-format",
+        "%[fx:mean]",
+        "info:",
+      ],
+      { encoding: "utf8" },
+    );
+    assert(
+      Number(difference) > 0.004,
+      "Missing visible warning change " + difference,
+    );
     console.log("PASS matched dive", JSON.stringify(diveFrames.get("dive-6")));
   } else if (process.argv.includes("--handoff-run")) {
     await waitFor(() => recipes.frames >= 4);
