@@ -1,5 +1,27 @@
 # Expedition production ledger
 
+## December 23 · Nine homeland plazas
+
+Each starter settlement has a different pair of building models in godot/region.gd. Compare the [doors and halls](proofs/expedition-daylight-bbIWqL81/paired-550.webp), [regional weather](#december-22--nine-starter-climates) and [town decisions, merchants and trades](proofs/expedition-rewards-wV4RRPuL/towns.md). The workshop views show Metal above Chrome, with the entrance and chimney sides next to each other. Each wildlife pair shows the animal undisturbed, scattering, at the top of its escape and three seconds after the visitor leaves in rain. Fenn’s fish resume swimming.
+
+| Founder | Building models | Workshop roof | Plant or fungus | Plaza wildlife | Ambient layer and local cue |
+|---|---|---|---|---|---|
+| Alden | Weirhouse and Watch | [copper](proofs/expedition-plazas-9W1y8Bg0/alden-roof.webp) | [clover](proofs/expedition-verge-VQA6dqWM/alden.webp) | [swift](proofs/expedition-plazas-9W1y8Bg0/alden,brin,fenn.webp) | river and warbler |
+| Brin | Foundry and Lift | [slate](proofs/expedition-plazas-9W1y8Bg0/brin-roof.webp) | [fungi](proofs/expedition-plazas-9W1y8Bg0/brin-fungi.webp) | [beetle](proofs/expedition-plazas-9W1y8Bg0/alden,brin,fenn.webp) | cavern and forge |
+| Fenn | Glasshouse and Dispensary | [shell](proofs/expedition-plazas-9W1y8Bg0/fenn-roof.webp) | [kelp](proofs/expedition-verge-VQA6dqWM/fenn.webp) | [pennantfish](proofs/expedition-plazas-9W1y8Bg0/alden,brin,fenn.webp) | reef and bubbles |
+| Kest | Ranger and Eyrie | [notched](proofs/expedition-plazas-9W1y8Bg0/kest-roof.webp) | [fir](proofs/expedition-verge-VQA6dqWM/kest.webp) | [kite](proofs/expedition-plazas-9W1y8Bg0/kest,mira,oren.webp) | grove and hawk |
+| Mira | Bower and Springhouse | [leaf](proofs/expedition-plazas-9W1y8Bg0/mira-roof.webp) | [rosewood](proofs/expedition-verge-VQA6dqWM/mira.webp) | [moth](proofs/expedition-plazas-9W1y8Bg0/kest,mira,oren.webp) | grove and spring |
+| Oren | Nesthouse and Heartwood | [corrugated](proofs/expedition-plazas-9W1y8Bg0/oren-roof.webp) | [reeds](proofs/expedition-verge-VQA6dqWM/oren.webp) | [dragonfly](proofs/expedition-plazas-9W1y8Bg0/kest,mira,oren.webp) | grove and frog |
+| Rook | Kiln and MotherTree | [clay](proofs/expedition-plazas-9W1y8Bg0/rook-roof.webp) | [emberfruit](proofs/expedition-verge-VQA6dqWM/rook.webp) | [bee](proofs/expedition-plazas-9W1y8Bg0/rook,sol,vara.webp) | caldera and embers |
+| Sol | Sanctuary and Belltower | [ribbed](proofs/expedition-plazas-9W1y8Bg0/sol-roof.webp) | [rushes](proofs/expedition-verge-VQA6dqWM/sol.webp) | [tern](proofs/expedition-plazas-9W1y8Bg0/rook,sol,vara.webp) | caldera and chime |
+| Vara | IceCourt and Clocktower | [pointed](proofs/expedition-plazas-9W1y8Bg0/vara-roof.webp) | [silverleaf](proofs/expedition-verge-VQA6dqWM/vara.webp) | [moth](proofs/expedition-plazas-9W1y8Bg0/rook,sol,vara.webp) | cavern and ice |
+
+In 0a437364 seven workshop roofs gained physical shingles with distinct profiles. They reuse the original surface and switch back to its original indices at distance. Fenn and Rook keep their shell and clay work. Both headless modes passed scripts/field_exterior_test.gd on all 27 roofs, interior visibility and transitions. FIELD_SHOP_ROOFS=1 and FIELD_ROOTS=1 with client/e2e/expedition-benchmark.mjs --compare-climate matched 18 roof and 18 ground cameras on f2f53ebe. The shelf fungi in 076b6472 grow on Brin’s pyrite. The mesh grew by 13,080 bytes. The headless field_terrain_test.gd run checked 291,741 floor and slope positions, 41,676 paving faces and 26 bridge openings.
+
+Mira and Vara’s moths gained six legs and follow their escape path. Maximum heading error at 60 Hz fell from 59.27° to 4.76°. Early captures ended before the birds landed. Extending the check to three seconds after departure showed the moths still descending. In 73f0132a they start settling when the residual climb falls below a millimetre. Run godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --flight for 30, 60 and 120 Hz checks. FIELD_COURT_FLIGHT=1 on b6289177 passed all 36 shots on Metal and Chrome with identical sample ticks, lift and pitch. The first Chrome view includes the HUD. The close views are diagnostic and some animals overlap scenery in projection.
+
+The headless field_audio_test.gd run verified nine different arrangements of six daytime movements, playback of the local environment layer and nine distinct nonempty cue recordings. See [the nine arrival recording check](#december-22--keeping-the-shore-audible). The regions share five environmental loops and common night and shelter arrangements. The review covers distinctive starter settings. The wider review of visual consistency, enemies and movement remains open.
+
 ## December 23 · Counter results in practice
 
 Use 3 during the Pilot’s warning in Black Flood, then 5. Press F8 or tap Drill to see when you pressed Daze and whether the server reported a hit on that enemy. Retry and press 5 immediately during the next warning to compare the attempts. The time is the local cast clock at input. It does not measure how long a human saw the warning. A matching event in the action reply confirms the skill fired. The event has no cast identifier or manual attribution. Shield raised does not establish how much damage was prevented. An unchanged late message without a matching event stays unconfirmed.
@@ -66,7 +88,7 @@ Run godot --headless --path godot --script "$PWD/scripts/field_inspection_test.g
 
 In f67d87fc, grass, flowers and crowns bend along the wind seen on hanging cloth even when a plant is rotated or sits on a slope. The GPU probe in scripts/field_region_climate_test.gd -- --wind reproduced 24 failures on Metal before the change. Metal and OpenGL both passed after the change. The headless climate check covered 72 cases. In a156e473, curved leaves carry a central rib that fades with distance. Rebuilding with python3 -B scripts/rebuild_field_art.py --only verge reproduced the asset. The mesh grew by 114,540 bytes before compression. The terrain check covered 291,741 positions.
 
-Two views per homeland show Metal before and after the leaf change, then Chrome before and after both changes. The Metal baseline already includes the wind fix. I checked all nine comparisons. Kest’s leaves have clearer edges and Alden’s clover stands out under the trees. The rock and ice views have little affected vegetation. .
+Two views per homeland show Metal before and after the leaf change, then Chrome before and after both changes. The Metal baseline already includes the wind fix. I checked all nine comparisons. Kest’s leaves have clearer edges and Alden’s clover stands out under the trees. The rock and ice views have little affected vegetation. See the [nine comparisons](#december-23--nine-homeland-plazas).
 
 FIELD_TRIANGLES=1 FIELD_ROOTS=1 node client/e2e/expedition-benchmark.mjs measured [submitted triangles](proofs/expedition-verge-VQA6dqWM/triangles.csv) on Chrome with identical cameras before and after the leaf change. Across 18 sampled frames the total rose from 6,612,976 to 6,736,408 (+1.87%). The largest increase was 8.67% on Kest’s border. The counter includes WebGL triangle draws across passes on the game canvas. These fixed views do not measure frame rate or physical tablet performance.
 
