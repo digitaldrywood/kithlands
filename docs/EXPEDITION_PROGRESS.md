@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Stone and sightlines
+
+The [Kest pine study](proofs/expedition-pines-AlpIEnYR/pines.webp) at 1f860610 shows the new tapered branches in sun, moonlight and weather. The square patches on the granite led to a second pass at 0ecc7465. Each rock now has a slanted top, uneven ledges and continuous color across its faces. Compare the earlier Metal view, revised Metal view and revised Chrome view from left to right in [Alden, Rook and Mira](proofs/expedition-pines-AlpIEnYR/alden-hills.webp), [Brin, Kest and Fenn](proofs/expedition-pines-AlpIEnYR/brin-hills.webp) and [Vara, Oren and Sol](proofs/expedition-pines-AlpIEnYR/vara-hills.webp). The brightest differences remain in the blossom trees and sunlit snow.
+
+I checked both ends of each crossing with the camera fixed. The first and third columns show the bridge alone. The second and fourth show the leader standing at the joint. [Mira’s lamp](proofs/expedition-pines-AlpIEnYR/alden.webp) clears the body, though a leaf remains on the right. [The three central crossings](proofs/expedition-pines-AlpIEnYR/brin.webp) leave the leader visible. [Vara’s ice pillars](proofs/expedition-pines-AlpIEnYR/vara.webp) still partially obscure the lower body at the crest. These are controlled Metal views.
+
+I ran field_botany_test.gd, field_terrain_test.gd with a private field frame, and atlas_test.gd using godot --headless --path godot --script. The slope fixture omits houses and vent exclusions. It found exposed bases on 1,493 of 2,199 placements before 579fc233 and none afterward. The latest run also checked 291,741 terrain positions. I ran FIELD_RIDGES=1 with the embedded native profile and the Chrome climate benchmark, then node client/e2e/expedition-benchmark.mjs --compare-climate with FIELD_LUMA=1 and the corresponding FIELD_PAIR_REVISION. All 27 camera poses matched at each revision.
+
 ## December 22 · Bridges and eastern ridges
 
 The [Cloudbreak map](proofs/expedition-uplands-BJaauVtY/cloudbreak.webp) shows the old bends above and the new route below. Check the gold lines on either side of Starfall Hospice. Of 386 bends, 36 missed the clearance test and 27 left walkable land. All now pass. I opened M in headless Chrome on 23410 and 23423 using the same private surveyed fixture at (−7, 400). The local atlas test also checked corner contacts, shared edges, clipping and fog.
