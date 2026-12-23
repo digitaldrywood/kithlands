@@ -263,9 +263,14 @@ func (f *fieldSession) fitted(item fieldItem) fieldItem {
 	return f.fittedFor(item, f.hero(id))
 }
 
-// Careers sharing a prop can give it their own names without changing its model.
-func (f *fieldSession) regalia(h fieldHero) struct{ Main, Off string } {
+type fieldRegalia struct {
+	Main, Off string
+	ClassID   string `json:"-"`
+}
+
+func (f *fieldSession) regalia(h fieldHero) fieldRegalia {
 	if form, ok := f.economy.Regalia["class:"+h.ClassID]; ok {
+		form.ClassID = h.ClassID
 		return form
 	}
 	return f.economy.Regalia[h.StarterProp]
@@ -277,6 +282,7 @@ func (f *fieldSession) fittedFor(item fieldItem, h fieldHero) fieldItem {
 	}
 	item.Form = h.StarterProp
 	form := f.regalia(h)
+	item.Regalia = form.ClassID
 	item.Name = form.Main
 	if item.Slot == "off_hand" {
 		item.Name = form.Off

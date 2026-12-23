@@ -30,8 +30,20 @@ func TestHybridLoadouts(t *testing.T) {
 			}
 			for slot, name := range map[string]string{"main_hand": names.Main, "off_hand": names.Off} {
 				g := f.fitted(f.classPiece(h, slot))
-				if g.Form != tc.prop || g.Name != name {
+				if g.Form != tc.prop || g.Regalia != tc.path || g.Name != name {
 					t.Fatalf("wrong %s appearance: %+v", slot, g)
+				}
+			}
+			for quest, slot := range f.economy.Drops.QuestSlots {
+				row := journalEntry{ID: quest, Level: 1}
+				f.previewQuestGear(&row, 1)
+				art := f.questPiece(quest, "").rewardArt()
+				want := ""
+				if slot == "main_hand" || slot == "off_hand" {
+					want = tc.path
+				}
+				if row.Prize == nil || row.Prize.Regalia != want || art.Regalia != want {
+					t.Fatalf("wrong %s icon for %s: %+v %+v", slot, tc.path, row.Prize, art)
 				}
 			}
 			for _, slot := range f.economy.GearSlots {

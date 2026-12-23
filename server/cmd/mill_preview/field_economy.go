@@ -24,6 +24,7 @@ type fieldItem struct {
 	QuestSale *guildLot `json:"quest_sale,omitempty"`
 	PriceTip  string    `json:"price_tip,omitempty"`
 	Form      string    `json:"form,omitempty"`
+	Regalia   string    `json:"regalia,omitempty"`
 	*GearDetails
 	TemplateID  string `json:"template_id,omitempty"`
 	Locked      bool   `json:"locked,omitempty"`
@@ -227,7 +228,7 @@ type economyRules struct {
 	Husbandry            husbandryBook
 	Drops                dropRules
 	Exchange             exchangeRules
-	Regalia              map[string]struct{ Main, Off string }
+	Regalia              map[string]fieldRegalia
 	Specialties          map[string]tradeSpecialty
 	Artificer            string
 	GearSlots            []gearSlot `json:"gear_slots"`

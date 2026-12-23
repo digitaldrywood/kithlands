@@ -577,7 +577,12 @@ func TestLootClassPreview(t *testing.T) {
 			item := f.rollItem("", 1)
 			f.drop(lootPile{point: f.anchor(), Items: []fieldItem{item}})
 			shown := f.frame(false).Loot[0].Items[0]
-			if shown.Form != f.hero(lineage.ID).StarterProp || f.Drops[0].Items[0] != item {
+			h := f.hero(lineage.ID)
+			want := ""
+			if _, ok := f.economy.Regalia["class:"+h.ClassID]; ok {
+				want = h.ClassID
+			}
+			if shown.Form != h.StarterProp || shown.Regalia != want || f.Drops[0].Items[0] != item {
 				t.Fatal("wrong preview or mutated template", career, shown)
 			}
 			f.takeLoot(f.Drops[0].ID + ":all")
@@ -588,7 +593,7 @@ func TestLootClassPreview(t *testing.T) {
 			for _, got := range f.frame(false).Inventory {
 				if got.ID == shown.ID {
 					found = true
-					if got.Name != shown.Name || got.Form != shown.Form || got.Power != shown.Power || got.Armor != shown.Armor {
+					if got.Name != shown.Name || got.Form != shown.Form || got.Regalia != shown.Regalia || got.Power != shown.Power || got.Armor != shown.Armor {
 						t.Fatal(career, shown, got)
 					}
 				}

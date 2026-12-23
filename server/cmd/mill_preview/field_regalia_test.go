@@ -23,7 +23,7 @@ func TestClassRegalia(t *testing.T) {
 			if fitted.Form != hero.StarterProp || fitted.OwnerID != h.ID || fitted.Name != name || !strings.Contains(name, m.Affix) || fitted.Power != m.Power {
 				t.Fatalf("%s %s: %+v", h.ID, path, fitted)
 			}
-			if f.Equipment[0].Form != "" {
+			if f.Equipment[0].Form != "" || f.Equipment[0].Regalia != "" {
 				t.Fatal("presentation persisted")
 			}
 		}

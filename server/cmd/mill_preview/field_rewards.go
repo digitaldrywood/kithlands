@@ -130,11 +130,12 @@ type rewardArt struct {
 	Slot      string `json:"slot,omitempty"`
 	ArmorType string `json:"armor_type,omitempty"`
 	Form      string `json:"form,omitempty"`
+	Regalia   string `json:"regalia,omitempty"`
 	Role      string `json:"role,omitempty"`
 }
 
 func (g fieldItem) rewardArt() rewardArt {
-	return rewardArt{Slot: g.Slot, ArmorType: g.ArmorType, Form: g.Form, Role: g.Role}
+	return rewardArt{Slot: g.Slot, ArmorType: g.ArmorType, Form: g.Form, Regalia: g.Regalia, Role: g.Role}
 }
 
 type errandChoice struct {
@@ -244,6 +245,7 @@ type journalPrize struct {
 	Slot        string            `json:"slot"`
 	ArmorType   string            `json:"armor_type,omitempty"`
 	Form        string            `json:"form,omitempty"`
+	Regalia     string            `json:"regalia,omitempty"`
 	Role        string            `json:"role"`
 }
 
@@ -294,7 +296,7 @@ func (f *fieldSession) previewQuestGear(row *journalEntry, quality int) {
 	row.Prize = &journalPrize{
 		Name: piece.Name, Wearer: f.hero(id).Name, Minimum: f.wearTier(row.Level).Minimum,
 		Rarity: f.economy.Rarities[quality], Icon: piece.Icon, Slot: piece.Slot,
-		ArmorType: piece.ArmorType, Form: piece.Form, Role: piece.Role,
+		ArmorType: piece.ArmorType, Form: piece.Form, Regalia: piece.Regalia, Role: piece.Role,
 	}
 }
 
