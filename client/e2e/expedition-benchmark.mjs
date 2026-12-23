@@ -1346,6 +1346,7 @@ async function capture(dir) {
               row.key !== form.key ||
               row.model !== (form.model ?? form.kind) ||
               row.attachments > 0 !== form.regalia ||
+              (form.attachments && row.attachments !== form.attachments) ||
               ![row.width, row.height].every((n) => Number.isFinite(n) && n > 0)
             )
               errors.push(

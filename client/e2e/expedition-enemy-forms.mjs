@@ -11,6 +11,7 @@ async function field(name) {
 
 async function outfits() {
   const phases = new Map();
+  const attachments = new Map();
   for (const library of [
     "menagerie",
     "sovereigns",
@@ -24,11 +25,13 @@ async function outfits() {
     for (const { name, mesh } of nodes) {
       if (mesh == null) continue;
       const [id, , style] = name.split(library === "menagerie" ? "_" : "__");
+      if (id.startsWith("origin-"))
+        attachments.set(id, (attachments.get(id) ?? 0) + 1);
       const phase = Number(/^Phase(\d+)/.exec(style)?.[1] ?? 1);
       phases.set(id, Math.max(phases.get(id) ?? 1, phase));
     }
   }
-  return phases;
+  return { phases, attachments };
 }
 
 export async function archiveEncounter() {
@@ -46,7 +49,7 @@ export async function archiveEncounter() {
 }
 
 export async function enemyForms() {
-  const kits = await outfits();
+  const { phases: kits, attachments } = await outfits();
   const forms = [];
   const used = new Set();
   function add(id, kind, { model, livery, variant } = {}, kit = null) {
@@ -56,6 +59,7 @@ export async function enemyForms() {
     for (let phase = 1; phase <= count; phase++) {
       const key = count > 1 ? `${id}_p${phase}` : id;
       const form = { key, id, kind, phase, regalia: Boolean(kit) };
+      if (attachments.has(kit)) form.attachments = attachments.get(kit);
       if (model) form.model = model;
       if (livery) form.livery = livery;
       if (variant) form.variant = variant;
@@ -78,17 +82,6 @@ export async function enemyForms() {
   const sunwash = await field("sunwash");
   add("sun_lockjaw", "sun_lockjaw", sunwash.foes.sun_lockjaw);
   const chronicles = await field("chronicles");
-  for (const { id, habitat, steps } of (await field("origins")).stories) {
-    if (!habitat) continue;
-    for (const { step, variant } of habitat.encounters) {
-      const kind = steps[step]?.[0] ?? chronicles[id].foe;
-      add(`${habitat.model}_${variant}`, kind, {
-        model: habitat.model,
-        variant,
-      });
-    }
-  }
-
   const world = await field("world");
   const patrols = [...world.patrols, ...wilderness.patrols];
   const patrolKind = (id) => patrols.find((p) => p.id === id).kind;
@@ -134,9 +127,37 @@ export async function enemyForms() {
       add(grounds[0], kind, { livery, variant: "regional" }, "E" + livery);
     }
   }
-  for (const [id, { foe, livery }] of Object.entries(chronicles)) {
-    if (kits.has("E" + livery))
-      add(`chronicle_${id}`, foe, { livery }, "E" + livery);
+  const { homelands } = await field("hunts");
+  const { stories } = await field("origins");
+  for (const { id, habitat, steps, openers } of stories) {
+    const { foe, livery } = chronicles[id];
+    const encounters =
+      habitat?.encounters ??
+      Object.keys(openers)
+        .map(Number)
+        .map((step) => ({ step }));
+    for (const { step, variant } of encounters) {
+      const key = `origin_${id}_${step}`;
+      const kind = steps[step]?.[0] ?? foe;
+      const coat = steps[step] ? {} : { livery };
+      if (habitat) {
+        add(key, kind, { ...coat, model: habitat.model, variant });
+      } else {
+        const kit = key.replaceAll("_", "-");
+        add(key, kind, coat, kits.has(kit) ? kit : "E" + coat.livery);
+      }
+    }
+  }
+  for (const { id, habitat } of stories) {
+    const { kind, livery } = homelands[id];
+    const kit = "E" + livery;
+    const model = habitat ? { model: habitat.model, variant: "guardian" } : {};
+    add(
+      `rare_${id}`,
+      kind,
+      { livery, ...model },
+      !habitat && kits.has(kit) ? kit : null,
+    );
   }
   const missing = [...kits.keys()].filter((id) => !used.has(id));
   if (missing.length)

@@ -13,6 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nocturnes import Piece, V, X, Y, Z, blend, emit, parts
 from reliquary import NECK, band, finish, fit_cowl, studs
+from starter_hounds import hounds
+from starter_marsh import marsh
+from starter_raiders import raiders
 
 data = Path(__file__).resolve().parents[1] / "shared/field_contracts.json"
 livery = {
@@ -1099,6 +1102,13 @@ def walking_kiln():
     flue(0.176, -0.032, 0.124, 0.404, 0.316)
 
 
+
+def homeland_joint(actor_id, bone, style):
+    if actor_id.startswith("chronicle_"):
+        actor_id = f"origin_{actor_id.removeprefix('chronicle_')}_7"
+    return Piece(f"{actor_id.replace('_', '-')}_{bone}_{style}", (0, 0, 0))
+
+
 duchess()
 collectors()
 blooms()
@@ -1123,4 +1133,7 @@ wild_marks()
 road_coats()
 aurik()
 walking_kiln()
+hounds(homeland_joint, taper, horn)
+marsh(homeland_joint, taper, horn, frond)
+raiders(homeland_joint, taper, horn)
 emit("menagerie")

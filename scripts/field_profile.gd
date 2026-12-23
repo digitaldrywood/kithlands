@@ -442,6 +442,12 @@ func _tour() -> void:
 	var archive_frames: Array = []
 	var necks: Array = []
 	var forms: Array = []
+	if not OS.has_feature("web") and OS.has_environment("FIELD_ENEMY_ROSTER"):
+		forms = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("FIELD_ENEMY_ROSTER")))
+		if forms.is_empty():
+			push_error("Missing enemy forms")
+			await game.shutdown(1)
+			return
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
 	var ash_trail := OS.get_environment("FIELD_ASH_TRAIL") == "1"
@@ -1533,7 +1539,8 @@ func _enemy_forms(forms: Array) -> void:
 			await RenderingServer.frame_post_draw
 			var key := "rook-forms%s%02d" % [view, start / 6]
 			_capture_motion(key, {"subjects": records})
-			await _wait_for_capture(key)
+			if OS.has_feature("web"):
+				await _wait_for_capture(key)
 		for foe in subjects:
 			foe.get_parent().free()
 	stage.free()
