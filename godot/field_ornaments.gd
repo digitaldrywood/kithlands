@@ -5,7 +5,9 @@ const BOOK_TILT := Vector3(.26, -.24, .26)
 const BOOK_OFFSET := Vector3(-.049, .012, .081)
 const SHIELD_TILT := Vector3(.22, -.63, .04)
 const SHIELD_OFFSET := Vector3(-.098, .043, .15)
+const GUARD_OFFSET := Vector3(-.078, -.014, .093)
 
+var _braced := false
 var _links := PackedVector3Array()
 
 
@@ -26,6 +28,7 @@ func build(
 	section: String, item: Dictionary, rarity: int, tint: Color, accent: Color, profile := ""
 ) -> ArrayMesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_braced = item.get("role", "") == "Tank"
 	quality = rarity
 	tier = level_tier(item)
 	var material: String = item.get("armor_type", "")
@@ -630,7 +633,10 @@ func _buckler(sun: bool, profile: String) -> void:
 			_gem(mid, across * .029, (tip - base) * .47, Z * .014, bronze, .34)
 		elif not sun and profile == "hero" and i % 3 == 0:
 			_wand(base, board[(i + 1) % board.size()] + Z * .003, .007, bronze, .27)
-	_shield_back(false, .013)
+	if _braced:
+		_guard_handle(contour[6].x * .212, .027, -.012)
+	else:
+		_shield_back(false, .013)
 
 
 func _shield() -> void:
@@ -644,8 +650,8 @@ func _shield() -> void:
 		Vector2(-.207, -.09),
 		Vector2(-.233, .216)
 	]
+	var spread := Vector3(.88 + tier * .12, .91 + tier * .085, 1.)
 	for i in shape.size():
-		var spread := Vector3(.88 + tier * .12, .91 + tier * .085, 1.)
 		var a: Vector3 = Vector3(shape[i - 1].x, shape[i - 1].y, 0) * spread
 		var b: Vector3 = Vector3(shape[i].x, shape[i].y, 0) * spread
 		_triangle(a, b, Z * .086, dye.lightened(.06 if i % 2 else 0.), .24)
@@ -661,7 +667,10 @@ func _shield() -> void:
 		else:
 			_wand(a * .68 + Z * .038, Z * .09, .009, trim, .24, .021)
 	_emblem(Z * .113, .074)
-	_shield_back()
+	if _braced:
+		_guard_handle(lerpf(shape[2].x, shape[1].x, inverse_lerp(shape[2].y, shape[1].y, 0.)) * spread.x, .086)
+	else:
+		_shield_back()
 
 
 func _grimoire() -> void:
@@ -800,7 +809,31 @@ func _disc(form: String) -> void:
 		if eclipse:
 			_wand(a * .173 + Z * .053, b * .173 + Z * .053, .013, trim)
 	_emblem(Z * .097, radius * .31)
-	_shield_back(frost)
+	if _braced:
+		_guard_handle(radius, .084)
+	else:
+		_shield_back(frost)
+
+
+func _guard_handle(radius: float, peak: float, rim := 0.) -> void:
+	var wrist := Basis.from_euler(SHIELD_TILT).inverse()
+	var center := wrist * -GUARD_OFFSET
+	var axis := wrist * Z
+	var slope := (peak - rim) / radius
+	_wand(center - axis * .096, center + axis * .096, .009, HIDE, .04)
+	for side: float in [-1., 1.]:
+		var along := axis * side
+		var end := center + along * .096
+		var normal := Vector3(side * slope, 0., 1.).normalized()
+		var seat := Vector3(side * .112, 0., peak - .112 * slope)
+		var foot := seat - normal * .018
+		var across := UP.cross(foot - end).normalized()
+		var ear := _section(end, UP * .017, across * .012)
+		var base := _section(foot, UP * .025, UP.cross(normal) * .014)
+		_join(ear, base, STEEL.darkened(.33), .29)
+		_wand(center + along * .077, end + along * .007, .016, trim, .26)
+		_wand(seat + normal * .001, foot, .032, trim, .26)
+		_gem(end + along * .007, wrist * X * .01, wrist * UP * .01, along * .005, STEEL, .32)
 
 
 func _shield_back(small := false, depth := .061) -> void:

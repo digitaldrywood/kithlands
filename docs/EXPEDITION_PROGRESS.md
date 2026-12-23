@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Closing a hand around a shield
+
+[Brin’s buckler](proofs/expedition-shield-thmlihJ9/brin.webp) shows the original carry, revised carry, original guard and revised guard from three angles. The new grip runs through the channel inside the curled fingers. Short angled supports seat the handle on the board. [Six fits](proofs/expedition-shield-thmlihJ9/shield-fit.webp) cover Brin’s buckler, kite and round shield, Sol’s disc, Oren’s kite and Fenn’s round shield. The Oathkeeper keeps a separate grip for casting.
+
+The headless field_support test checked 43 tank fits, 25 support builds and 48 releases. The shield board stayed at least 25.4 mm from the glove, with up to 2.4 mm overlap between the glove and the center handle. Use --shields and a fresh STUDIO_OUT directory to capture the Metal views. The field_gear and field_outfit_motion --rigs checks covered 2,098 models and 38 starting outfits.
+
 ## December 23 · A clear view through Splitstone
 
 The foreground boulder left [a bright triangle at Alden’s feet](proofs/expedition-slate-yOV6cmnD/brin-3.webp) when the camera hid the rock above the ground. Each slate boulder now fades as a whole when it blocks a party member or target. Adjacent faces share pigment and most of their normal direction. [Three other approaches](proofs/expedition-slate-yOV6cmnD/slate.webp) show the earlier Metal render on the left and the revised view on the right. The four pairs used 265, 262, 239 and 268 draw calls respectively before and after.

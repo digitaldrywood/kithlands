@@ -13,6 +13,9 @@ var widest := {}
 var peak_prop_turn := 0.
 var offers := 0
 var shields := {}
+var minimum_gap := INF
+var worst_intrusion := 0.
+var guard_fits := 0
 
 
 func _initialize() -> void:
@@ -101,7 +104,64 @@ func _lesson(id: String, card: Dictionary) -> void:
 	actor.free()
 
 
+func _shield_views(out: String, classes: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(out)
+	var stage := SubViewport.new()
+	stage.size = Vector2i(640, 480)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("293648"))
+	for key in ["starter", "cleave", "ward", "leech", "oren", "anchor"]:
+		var race: String = {"leech": "sol", "anchor": "fenn", "oren": "oren"}.get(key, "brin")
+		var card: Dictionary = classes["cleave" if key in ["starter", "oren"] else key].duplicate()
+		card.starter_armor = card.get("starter_armor", card.armor_type)
+		var hero := ACTOR.new()
+		stage.add_child(hero)
+		hero.set_process(false)
+		hero.spawn({"id": "0", "hero_id": race, "x": 0., "z": 0.}, false)
+		hero.aim = Vector3.BACK
+		hero.facing_target = true
+		var kit := [] if key == "starter" else CAREERS.fitted(card)
+		hero.attire.refresh(kit, card.role, card.title, card)
+		for frame in 60:
+			hero._process(STEP)
+		for pose in ["carry", "guard"]:
+			if pose == "guard":
+				hero.gesture("guard")
+				for frame in 15:
+					hero._process(STEP)
+			await process_frame
+			var shield: MeshInstance3D = hero.attire.relics.harness._left
+			var wrist := shield.get_parent() as MeshInstance3D
+			var grip := wrist.to_global(Vector3(-.024, -.323, .132))
+			for view in ["front", "edge", "rear"]:
+				var axis := Vector3(.4, .13, 1.)
+				if view == "edge":
+					axis = shield.global_basis * Vector3(-1., -.38, -.22)
+				elif view == "rear":
+					axis = shield.global_basis * Vector3(-.38, -.6, -1.)
+				camera.size = .81 if view == "front" else .43
+				camera.near = .05 if view == "front" else 1.23
+				camera.global_position = grip + axis.normalized() * 1.4
+				camera.look_at(grip)
+				await process_frame
+				await RenderingServer.frame_post_draw
+				var path := out.path_join("%s-%s-%s.png" % [key, pose, view])
+				check(stage.get_texture().get_image().save_png(path) == OK, path)
+		hero.free()
+	stage.free()
+
+
 func _run() -> void:
+	var out := OS.get_environment("STUDIO_OUT")
+	if out and "--shields" in OS.get_cmdline_user_args():
+		await _shield_views(out, CAREERS.classes(CAREERS.roster()))
+		quit(int(failed))
+		return
 	_check_patient()
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
@@ -121,7 +181,9 @@ func _run() -> void:
 		)
 	)
 	print("Maximum palm-to-prop distance in mm ", widest)
+	print("Tank grips %d, minimum board clearance %.4f m, peak grip intrusion %.4f m" % [guard_fits, minimum_gap, worst_intrusion])
 	print("Offers ", offers, ", peak prop turn ", peak_prop_turn)
+	check(guard_fits == 43, "Tank shield coverage incomplete")
 	check(shields.size() == 8, "Starter shield designs missing")
 	check(offers == 48, "Missing healer releases")
 	check(peak_prop_turn < .55, "Off-hand spun during cast")
@@ -147,7 +209,15 @@ func _check_build(id: String, card: Dictionary) -> void:
 	var gear := {
 		"equipped": true, "role": card.role, "slot": "off_hand", "rarity": "rare", "level": 9
 	}
-	var starter: Mesh
+	if guarding:
+		for level in [1, 4]:
+			var kit := CAREERS.fitted(card)
+			for piece in kit:
+				piece.level = level
+			a.attire.refresh(kit, card.role, card.title, card)
+			var harness = a.attire.relics.harness
+			_guard_fit(harness._left, harness.hand_size(), build + " level " + str(level))
+	var starter: Mesh = null
 	var buckler: bool = card.starter_prop == "Stonecut"
 	for kit in [[], [gear]]:
 		a.attire.refresh(kit, card.role, card.title, card)
@@ -155,6 +225,8 @@ func _check_build(id: String, card: Dictionary) -> void:
 		if kit or buckler:
 			check(off_hand.visible and off_hand.mesh != null, build + " missing off-hand")
 			_grip(off_hand, card.title)
+			if guarding:
+				_guard_fit(off_hand, a.attire.relics.harness.hand_size(), build)
 		if buckler:
 			if kit:
 				check(off_hand.mesh != starter, build + " real shield not fitted")
@@ -215,6 +287,7 @@ func _check_build(id: String, card: Dictionary) -> void:
 					if guarding and (kit or buckler):
 						var shield: MeshInstance3D = a.attire.relics.harness._left
 						check(shield.visible, build + " missing shield")
+						check(shield.transform.is_equal_approx(carried), build + " slipped at brace")
 						var normal := shield.global_basis.z.normalized()
 						min_block = minf(min_block, normal.dot(a.global_basis.z))
 			check(sparks.size() == (0 if guarding else 1), build + " healing release count")
@@ -315,6 +388,52 @@ func _check_turn(a: Node3D, build: String, recipient: Node3D, releases: Array[Ve
 		else:
 			check(releases.is_empty() and contacts.size() == 1, build + " melee fallback")
 		check(a.spell_recipient == null and a.melee_recipient == null and a.basis.z.x > .98, build + " did not recover focus")
+
+
+func _guard_fit(shield: MeshInstance3D, scale: float, build: String) -> void:
+	var wrist := shield.get_parent() as MeshInstance3D
+	var center := Vector3(-.024, -.323, .132)
+	var faces := shield.transform * shield.mesh.get_faces()
+	var centers: Array[Vector3] = []
+	var radius := 0.
+	for reach: float in [-.07, .07]:
+		var point := center + Vector3.BACK * reach
+		var ring := Vector3.ZERO
+		for direction: Vector3 in [Vector3.UP, Vector3.RIGHT]:
+			var ends: Array[Vector3] = []
+			for side: float in [-1., 1.]:
+				var end: Vector3 = point + direction * side * .021
+				for i in range(0, faces.size(), 3):
+					var hit = Geometry3D.segment_intersects_triangle(point, end, faces[i], faces[i + 1], faces[i + 2])
+					if hit != null:
+						ends.append(hit)
+						break
+			if ends.size() != 2:
+				check(false, build + " missing handle inside fist")
+				return
+			ring += ends[0].lerp(ends[1], .5) * .5
+			radius = maxf(radius, ends[0].distance_to(ends[1]) * .5)
+		centers.append(ring)
+	var axis := centers[0].direction_to(centers[1])
+	var grip := centers[0].lerp(centers[1], .5)
+	check(axis.dot(Vector3.BACK) > .999 and grip.distance_to(center) < .006, build + " handle crosses knuckles")
+	check(radius > .007 and radius < .011, build + " wrong handle radius " + str(radius))
+	var hand := wrist.mesh.get_faces()
+	var nearest := INF
+	var gap := INF
+	for child in wrist.get_children():
+		if child is MeshInstance3D and child != shield and child.visible and child.mesh:
+			hand.append_array(child.transform * child.mesh.get_faces())
+	for vertex in hand:
+		var local := vertex - grip
+		if absf(local.z) < .04 * scale:
+			nearest = minf(nearest, local.slide(axis).length())
+		gap = minf(gap, (shield.position - vertex).dot(shield.basis.z))
+	minimum_gap = minf(minimum_gap, gap)
+	worst_intrusion = maxf(worst_intrusion, radius - nearest)
+	check(gap > .023 and gap < .07, build + " wrong board clearance " + str(gap))
+	check(absf(nearest - radius) < .0035, build + " poor palm contact " + str(nearest - radius))
+	guard_fits += 1
 
 
 func _grip(item: MeshInstance3D, title: String) -> void:

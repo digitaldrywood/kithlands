@@ -257,7 +257,10 @@ func fit(
 	_left.position = GRIP
 	_left.rotation = Vector3(.4, .0, -.2)
 	if role == "Tank" or items.get("off_hand", {}).get("form", "") == "Stonecut":
-		_left.position += SMITH.SHIELD_OFFSET
+		if role == "Tank":
+			_left.position += SMITH.GUARD_OFFSET + Vector3.RIGHT * (.024 * (hand_size() - 1.))
+		else:
+			_left.position += SMITH.SHIELD_OFFSET
 		_left.rotation = SMITH.SHIELD_TILT
 	_healer = role == "Healer"
 	var book: bool = (
