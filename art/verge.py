@@ -10,35 +10,52 @@ from region import V, radial, up, shaft, gem, u, pick, face, bake, reset, export
 reset()
 
 
+class Blade(tuple):
+    def __new__(cls, vertices):
+        colors = super().__new__(cls, (v[1] for v in vertices))
+        colors.uv = [(2.5 + v[2] * 0.5, 1 - v[3]) for v in vertices]
+        return colors
+
+
+def blade(*vertices):
+    face(Blade(vertices), *(v[0] for v in vertices))
+
+
+def understory(name):
+    bake(name, face_uv=lambda colors, points: getattr(colors, "uv", None))
+
+
 def rosette(p, n, extent, width, height, colors, serrate=False):
-    """Fold every leaf along a brighter rib, stagger by the golden angle."""
     a = u(0, tau)
     for i in range(n):
         a += 2.4
         along, across = radial(a), radial(a + tau / 4)
         length = u(0.61, 1.29) * extent
         tall = height * u(0.68, 1.2)
-        tail = p
         light = pick(colors[1:])
-        for j, t in enumerate([0.36, 0.71, 1.0]):
-            mid = p + along * length * t + up * tall * (1.38 * t - 0.61 * t * t)
-            if j == 2:
-                face(light, tail, left, mid)
-                face(colors[1], tail, mid, right)
+        curl = sin(i * 3.7 + a)
+        rib = (p - up * 0.014, colors[0], 0, 0)
+        for j, t in enumerate([0.28, 0.57, 0.81, 1.0]):
+            reach = length * t * (0.8 + 0.2 * t)
+            lift = tall * (1.5 * t - (0.74 + 0.19 * curl) * t * t)
+            mid = p + along * reach + up * lift + across * (0.28 * curl * width * t * t)
+            spine = (mid, colors[-1] if j >= 1 else colors[1], 0, t)
+            if j == 3:
+                blade(rib, left, spine)
+                blade(rib, spine, right)
                 continue
-            span = width * (0.81 if j else 1)
-            edge = mid - up * span * 0.34
-            l, r = edge - across * span, edge + across * span
+            span = width * (0.66, 1.0, 0.48 if serrate else 0.64)[j]
+            edge = mid - up * span * 0.39
+            twist = up * span * curl * (t - 0.28)
+            l = (edge - across * span - twist, light, -1, t)
+            r = (edge + across * span + twist, colors[1], 1, t)
             if j:
-                if serrate:
-                    l += across * 0.016
-                    r -= across * 0.016
-                face(light, tail, left, l, mid)
-                face(colors[1], tail, mid, r, right)
+                blade(rib, left, l, spine)
+                blade(rib, spine, r, right)
             else:
-                face(colors[0], tail, l, mid)
-                face(colors[0], tail, mid, r)
-            tail, left, right = mid, l, r
+                blade(rib, l, spine)
+                blade(rib, spine, r)
+            rib, left, right = spine, l, r
 
 
 def grass(colors, length):
@@ -49,13 +66,11 @@ def grass(colors, length):
         h = u(0.095, length)
         bend = radial(a) * h * u(0.23, 0.9)
         middle = p + up * h * 0.69 + bend * 0.31
-        face(colors[0], p - base, p + base, middle + base * 0.63, middle - base * 0.63)
-        face(
-            pick(colors[1:]),
-            middle - base * 0.63,
-            middle + base * 0.63,
-            p + up * h + bend,
-        )
+        lower = colors[0]
+        upper = colors[1]
+        tip = pick(colors[1:])
+        face((lower, lower, upper, upper), p - base, p + base, middle + base * 0.63, middle - base * 0.63)
+        face((upper, upper, tip), middle - base * 0.63, middle + base * 0.63, p + up * h + bend)
 
 
 def blossom(p, hue):
@@ -90,7 +105,7 @@ for i in range(3):
     rosette(radial(i * 2.4) * 0.28, 7, 0.19, 0.042, 0.24, green)
 for i in range(4):
     blossom(radial(i * 2.4) * 0.3, "e6d8a2")
-bake("Clover")
+understory("Clover")
 
 grass(["19221a", "485f28", "829135"], 0.36)
 for i in range(4):
@@ -103,14 +118,14 @@ for i in range(4):
         ["163019", "3a5b24", "697d27", "809e42"],
         True,
     )
-bake("Briar")
+understory("Briar")
 
 grass(["383714", "758734", "c0aa38"], 0.31)
 for i in range(3):
     rosette(radial(i * 2.4) * 0.22, 7, 0.24, 0.039, 0.25, green)
 for i in range(9):
     blossom(radial(i * 2.4) * u(0.13, 0.39), pick(["f1b4c2", "f1d1aa", "9f5790"]))
-bake("Campion")
+understory("Campion")
 
 grass(["234044", "428575", "5ea580", "b2a66e"], 0.39)
 for i in range(3):
@@ -122,7 +137,7 @@ for i in range(3):
         0.53,
         ["342738", "962e47", "e16053", "ea9f73"],
     )
-bake("Anemone")
+understory("Anemone")
 
 shelf(["312327", "4e3837", "8a4842", "76372c"], 0.18)
 for i in range(7):
@@ -148,7 +163,7 @@ for i in range(3):
         0.37,
         ["263840", "437679", "a5cbd0", "cadce5"],
     )
-bake("Rime")
+understory("Rime")
 
 # The floodplain is submerged beyond the path. Root plates project from
 # alluvial islets. Their skirts reach below the water even at minimum scale.
@@ -169,5 +184,5 @@ for j, a in enumerate(bank):
         rosette(a * 0.85, 7, 0.23, 0.047, 0.32, green)
     else:
         gem(a * 1.19 - up * 0.046, 0.214, 0.17, pick(["5d5245", "474238"]), 5)
-bake("Hummock")
+understory("Hummock")
 export("verge")

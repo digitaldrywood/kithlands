@@ -691,6 +691,21 @@ void fragment(){
 			ALBEDO*=mix(vec3(.75,.77,.71),vec3(1.04,1.,.84),tips);
 			ROUGHNESS=.81-.14*tips-.36*sheen;
 			SPECULAR=.22;
+			if(UV.x>=2. && UV.x<=3. && !kelp){
+				float blade=abs(UV.x-2.5)*2.;
+				float branch=UV.y-.19*blade-.045*blade*blade;
+				float pixel=max(fwidth(blade),fwidth(UV.y));
+				float resolve=1.-smoothstep(.08,.36,pixel);
+				float spine=1.-smoothstep(.015,.075+pixel,blade);
+				float vein=abs(fract(branch*8.+.5)-.5);
+				float ribs=1.-smoothstep(.025,.14+pixel,vein);
+				float margin=smoothstep(.74,1.,blade);
+				float tissue=resolve*(.28*spine+.14*ribs+.17*margin);
+				ALBEDO*=1.+tissue;
+				ROUGHNESS-=.09*resolve*(1.-margin);
+				AO=.78+.22*tips;
+				EMISSION+=ALBEDO*(.07+.13*margin)*tips;
+			}
 			if(kelp && submerged){
 				vec2 grain_scale=vec2(.78,2.7);
 				vec4 face=texture(swell,cutting.wx*grain_scale);
@@ -1331,7 +1346,9 @@ void fragment(){
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.
 	if(OUTPUT_IS_SRGB){
 		float lift = habitat == 5 ? .57 : .31;
-		if(indoor_finish){
+		if(foliage && !kelp && !canopy){
+			lift=mix(.81,.43,smoothstep(.012,.20,max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b))));
+		}else if(indoor_finish){
 			lift=timber ? (hall_finish ? .61 : .95) : .67;
 		}else if(exterior_finish){
 			float peak=max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b));

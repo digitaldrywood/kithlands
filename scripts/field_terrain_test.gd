@@ -142,6 +142,22 @@ func _check_siding(region: REGION, sites: Array) -> void:
 					failed = true
 
 
+func _check_blades() -> void:
+	var kit := preload("res://assets/verge.glb").instantiate()
+	for kind in ["Briar", "Clover", "Campion", "Anemone", "Rime", "Hummock"]:
+		var plant: MeshInstance3D = kit.get_node(kind)
+		var arrays := plant.mesh.surface_get_arrays(0)
+		var coords: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var veins := {}
+		for uv in coords:
+			if uv.x >= 1.99:
+				veins[roundi(uv.y * 100.)] = true
+		if veins.size() < 5:
+			push_error(kind + " missing leaf rib coordinates")
+			failed = true
+	kit.free()
+
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -164,6 +180,7 @@ func run() -> void:
 	_check_story_contacts()
 	_check_pearl_and_basalt()
 	_check_thresholds()
+	_check_blades()
 	var kit: Node = load(REGION.ORIGINS).instantiate()
 	_check_foundations(kit)
 	var plants := preload("res://assets/specimens.glb").instantiate()
