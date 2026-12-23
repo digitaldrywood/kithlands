@@ -28,6 +28,7 @@ class TailBend:
 			if cached:
 				return cached
 		var mesh := ArrayMesh.new()
+		var reach := maxf(.133, -.42 * source.get_aabb().position.z)
 		for surface in source.get_surface_count():
 			var data := source.surface_get_arrays(surface)
 			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -36,7 +37,7 @@ class TailBend:
 			joints.resize(points.size() * 4)
 			weights.resize(points.size() * 4)
 			for index in points.size():
-				var hold := smoothstep(-.133, .047, points[index].z)
+				var hold := smoothstep(-reach, .047, points[index].z)
 				joints[index * 4 + 1] = 1
 				weights[index * 4] = 1. - hold
 				weights[index * 4 + 1] = hold

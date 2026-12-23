@@ -1,9 +1,11 @@
 extends RefCounted
 ## Four low sprawled legs carry Lockjaw. The collector has two alternating
 ## tripods and handles both claws independently while the lantern sways.
+const TailBend = preload("res://home_predator_motion.gd").TailBend
 const STANCE := .57
 const SETTLE_STEP := .16
 
+var tail: Array[TailBend] = []
 var _joints: Dictionary = {}
 var _time := 0.
 var _speed := 0.
@@ -25,6 +27,9 @@ var _lift := Vector2.ZERO
 func bind(body: Node3D) -> void:
 	for node in body.find_children("*", "MeshInstance3D", true, false):
 		_joints[str(node.name)] = node
+	if _joints.has("Scull0"):
+		for i in 3:
+			tail.append(TailBend.new(_joints["Scull%d" % i]))
 
 
 func reset() -> void:
@@ -41,6 +46,8 @@ func reset() -> void:
 	_landing = Vector2.ZERO
 	_weight = Vector2.ZERO
 	_lift = Vector2.ZERO
+	for bend in tail:
+		bend.flex()
 
 
 func travel(actor, movement: Vector3, turn: float, dt: float) -> void:
@@ -227,16 +234,17 @@ func _croc(
 	)
 	var breath := sin(t * 2.2)
 	var sweep := .123 + .25 * _speed
-	for i in 3:
-		var tail: Node3D = _joints["Scull" + str(i)]
-		tail.rotation.y = (
+	for i in tail.size():
+		var bend := tail[i]
+		bend.segment.rotation.y = (
 			sweep * sin(t * 2.72 - .74 * i)
 			- .147 * gait
 			+ (.19 + .087 * i) * hit
 			- .51 * _lag
 			+ .23 * _sting
 		)
-		tail.rotation.x = .013 * breath + .043 * hit + .061 * _lag + .068 * _speed
+		bend.segment.rotation.x = .013 * breath + .043 * hit + .061 * _lag + .068 * _speed
+		bend.flex()
 	_joints.Snout.rotation.x = (
 		.048 * breath + .099 * hit - .334 * open - .41 * _sting - .077 * _speed
 	)
@@ -292,13 +300,14 @@ func fall(croc: bool, buckle: float, trail: float, slump: Callable) -> void:
 	if croc:
 		slump.call(_joints.Jaw, Vector3(.073, 0., 0.), trail)
 		slump.call(_joints.Snout, Vector3(.17, -.65, -.42), trail)
-		for i in 3:
+		for i in tail.size():
 			var wave := smoothstep(.12 * i, 1., trail)
 			slump.call(
-				_joints["Scull" + str(i)],
+				tail[i].segment,
 				Vector3(.043, .14 + .1 * i + .25 * sin(PI * wave), 0.),
 				wave
 			)
+			tail[i].flex()
 	else:
 		slump.call(_joints.Escrow, Vector3(-.15, .14, .47 + .38 * sin(PI * trail)), trail)
 	for s in [-1., 1.]:

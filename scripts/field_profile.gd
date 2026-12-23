@@ -335,6 +335,7 @@ func _tour() -> void:
 	var escape_path := false
 	var wolf_fit := false
 	var goblin_fit := false
+	var lockjaw_fit := OS.get_environment("FIELD_LOCKJAW_FIT") == "1"
 	var newt_fit := OS.get_environment("FIELD_NEWT_FIT") == "1"
 	var stone_flight := false
 	var archive_frames: Array = []
@@ -435,6 +436,7 @@ func _tour() -> void:
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
 		newt_fit = "newt_fit=1" in flags
+		lockjaw_fit = "lockjaw_fit=1" in flags
 		stone_flight = "stone_flight=1" in flags
 		if "neck_fit=1" in flags:
 			necks = JSON.parse_string(JavaScriptBridge.get_interface("window").neckRoster)
@@ -496,7 +498,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _foundations or banks or caches or patrol_sites or bounce or newt_fit
+	benchmark = benchmark or _foundations or banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -521,7 +523,7 @@ func _tour() -> void:
 		if not OS.has_feature("web"):
 			await game.shutdown(int(_failed))
 		return
-	if benchmark and (exhibit == "pack" or not forms.is_empty() or not archive_frames.is_empty()) and OS.has_feature("web"):
+	if benchmark and (lockjaw_fit or exhibit == "pack" or not forms.is_empty() or not archive_frames.is_empty()) and OS.has_feature("web"):
 		for land in ["frontier", "sunwash"]:
 			if not await _guardian_pack(land):
 				push_error("Missing guardian archive " + land)
@@ -563,7 +565,7 @@ func _tour() -> void:
 		route = ["fenn"]
 	elif forms or necks:
 		route = ["rook"]
-	elif wolf_fit or goblin_fit or newt_fit or stone_flight:
+	elif wolf_fit or goblin_fit or newt_fit or lockjaw_fit or stone_flight:
 		route = ["rook" if goblin_fit or newt_fit or stone_flight else "fenn"]
 	elif escape_path:
 		route = ["fenn", "alden"]
@@ -610,8 +612,8 @@ func _tour() -> void:
 			await _enemy_forms(forms)
 		elif stone_flight:
 			await _stone_flight(snapshot)
-		elif wolf_fit or goblin_fit or newt_fit:
-			await _limb_fit(snapshot, goblin_fit, newt_fit)
+		elif wolf_fit or goblin_fit or newt_fit or lockjaw_fit:
+			await _limb_fit(snapshot, goblin_fit, newt_fit, lockjaw_fit)
 		elif escape_path:
 			await _escape_study(place)
 			game.set_process(true)
@@ -1347,17 +1349,19 @@ func _stone_flight(snapshot: Dictionary) -> void:
 	actor.free()
 
 
-func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool) -> void:
+func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool) -> void:
 	_at_rail(snapshot, true)
 	await get_tree().create_timer(.5).timeout
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
-	var actor = _wildlife(snapshot, not newt)
+	var actor = _wildlife(snapshot, not newt, false, lockjaw)
 	var camera: Camera3D = game.camera
 	camera.fov = 31. if goblin else 35.
 	actor.motion = 0. if goblin else 1.
 	var prefix := "rook-newt" if newt else ("rook-goblin" if goblin else "fenn-wolf")
+	if lockjaw:
+		prefix = "fenn-lockjaw"
 	var dt := 1. / 60.
 	for tick in 61:
 		var delta := Vector3.BACK * (1.55 if tick < 27 else 3.8) * dt
@@ -1386,10 +1390,14 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool) -> void:
 		if newt:
 			target = actor._creature._native.joint.Wake1.global_position
 			camera.global_position = target + actor.basis * Vector3(-1.66, 1.22, -.91) * actor._rest_scale.y
+		if lockjaw:
+			target = actor._creature._guardian._joints.Scull1.global_position
+			camera.global_position = target + actor.basis * Vector3(-1.8, 1.95, -.58) * actor._rest_scale.y
 		_focus_study(target)
 		for fitted in [false, true]:
-			if newt:
-				for bend in actor._creature._native.tail:
+			if newt or lockjaw:
+				var rig = actor._creature._guardian if lockjaw else actor._creature._native
+				for bend in rig.tail:
 					if fitted:
 						bend.flex()
 					else:
@@ -1404,7 +1412,7 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool) -> void:
 					mark.flex()
 				else:
 					mark.shoulder.reset_bone_poses()
-			if newt and tick == 8 and not fitted and not OS.has_feature("web"):
+			if (newt or lockjaw) and tick == 8 and not fitted and not OS.has_feature("web"):
 				for frame in 3:
 					await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
@@ -2899,14 +2907,17 @@ func _at_rail(snapshot: Dictionary, wildlife: bool) -> void:
 
 # Place the actual regional rig in the same lighting as the hero test.
 # Keep this isolated from selection, combat, drops and the server save.
-func _wildlife(snapshot: Dictionary, footing := false, wings := false) -> Node3D:
+func _wildlife(snapshot: Dictionary, footing := false, wings := false, lockjaw := false) -> Node3D:
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	game.actors[lead.id].hide()
 	var visitor := preload("res://field_actor.gd").new()
 	game.add_child(visitor)
 	visitor.ground = game.region.footing
 	var model := "reef_mantis" if snapshot.story.id == "fenn" else "kiln_newt"
-	if wings:
+	if lockjaw:
+		model = "lockjaw"
+		visitor.spawn({"id": "visitor", "kind": "sun_lockjaw", "model": model, "x": lead.x, "z": lead.z}, true)
+	elif wings:
 		model = "bat"
 		var tide: bool = snapshot.story.id == "fenn"
 		visitor.spawn({
