@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Fox paw contact
+
+The old slope test moved the fox directly to the terrain height. Running Kest’s actual trail revealed a 46 mm gap above soil and 39 mm penetration into an 85 mm deck, measured at the pad reference. In 68370611 the fox follows the same surface as nearby residents. The other animal origins are unchanged.
+
+With 28b2e276, godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" checks the lowest vertex on every planted paw through a pause and a run. All four paws entered stance at speed on both surfaces. Peak mesh error was 1.01 mm or less. The uphill test still measured 0.36 mm pad error and 2.27 mm drift.
+
+FIELD_FORAGE=1 node client/e2e/expedition-benchmark.mjs captured nine matching ticks per build. Inspected [digging](proofs/expedition-fox-7Xv6PUHm/frame-0.webp), [lifting the head](proofs/expedition-fox-7Xv6PUHm/frame-3.webp) and [pushing off](proofs/expedition-fox-7Xv6PUHm/frame-6.webp). Earlier frames are above the corrected ones. The planted feet sit lower while the lifted forepaw still clears the soil. The raised deck is covered by the mesh test only.
+
 ## December 23 · Shelter across nine homelands
 
 In 0248d096 rain stops at the roof for floors, rugs, workbenches and displays. The headless scripts/field_exterior_test.gd test caught 144 wet readings across 72 surfaces in 27 buildings before the change. All 144 stayed dry on 3893ceaf while exposed paving and wood responded to weather.
