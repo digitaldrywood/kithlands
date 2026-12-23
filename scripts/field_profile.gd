@@ -494,7 +494,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or banks or caches or patrol_sites or bounce
+	benchmark = benchmark or banks or caches or patrol_sites or bounce or newt_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -1402,6 +1402,9 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool) -> void:
 					mark.flex()
 				else:
 					mark.shoulder.reset_bone_poses()
+			if newt and tick == 8 and not fitted and not OS.has_feature("web"):
+				for frame in 3:
+					await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			var key := "%s%s%02d" % [prefix, "fit" if fitted else "rigid", tick]
 			var sample := {"tick": tick, "camera": _benchmark_camera(), "fitted": fitted}
