@@ -1,6 +1,7 @@
 extends RefCounted
 ## Use the distance field of every room, landing and road together. Cluster
 ## large shapes off the walking surface and replace the high-detail fringe.
+const FOUNDATION_HEIGHT := .14
 const PROFILE := preload("res://homeland_bluffs.gd")
 const LAND := preload("res://homeland_terrain.gd")
 
@@ -136,14 +137,44 @@ static func build(
 		preload("res://homeland_borders.gd").new(id).dress(region, id, chapter, shore)
 	if id == "fenn":
 		preload("res://reef_current.gd").new("fenn").release(region, chapter)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = id.hash() + 9823
 	var meshes: Array[Mesh] = [
 		PROFILE.new(id + "-low").carve(id, false), PROFILE.new(id + "-high").carve(id, true)
 	]
 	var vents := vent_clearance(region.batches) if id == "rook" else PackedVector3Array()
 	if not vents.is_empty():
 		temper_orchard(region.batches, vents, chapter.center, shore)
+	var batches := placements(region, id, chapter, shore, houses, vents, meshes)
+	for key: Vector3i in batches:
+		var cluster := MultiMeshInstance3D.new()
+		cluster.name = "Profile"
+		var pieces: Array = batches[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = meshes[key.y]
+		mm.instance_count = pieces.size()
+		for i in pieces.size():
+			mm.set_instance_transform(i, pieces[i])
+		cluster.multimesh = mm
+		cluster.material_override = region.materials.Shelf if id == "fenn" else region.materials.Thicket
+		cluster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cluster.visibility_range_end = 57.
+		cluster.visibility_range_end_margin = 4.
+		region._scenery(cluster)
+
+
+static func placements(
+	region: Node3D, id: String, chapter: Dictionary, shore: PackedVector2Array,
+	houses: Array[Vector2], vents: PackedVector3Array, meshes: Array[Mesh]
+) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = id.hash() + 9823
+	var foundations: Array[PackedVector3Array] = []
+	for mesh in meshes:
+		var unique := {}
+		for vertex: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if vertex.y < FOUNDATION_HEIGHT:
+				unique[vertex] = true
+		foundations.append(PackedVector3Array(unique.keys()))
 	var batches := {}
 	for ix in range(-9, 10):
 		for iz in range(-14, 15):
@@ -176,22 +207,11 @@ static func build(
 			var key := Vector3i(floori(local.x / 17.), int(high), floori(local.y / 17.))
 			var pivot := Vector3(p.x, base - .15 * scale, p.y)
 			var axes := Basis(Vector3.UP, offset).scaled(Vector3(1., rise, 1.) * scale)
+			for foot in foundations[key.y]:
+				var edge := axes * foot
+				var floor_y := LAND.height_at(local + Vector2(edge.x, edge.z), shore)
+				pivot.y = minf(pivot.y, floor_y - edge.y - .03)
 			if not batches.has(key):
 				batches[key] = []
 			batches[key].append(Transform3D(axes, pivot))
-	for key: Vector3i in batches:
-		var cluster := MultiMeshInstance3D.new()
-		cluster.name = "Profile"
-		var pieces: Array = batches[key]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = meshes[key.y]
-		mm.instance_count = pieces.size()
-		for i in pieces.size():
-			mm.set_instance_transform(i, pieces[i])
-		cluster.multimesh = mm
-		cluster.material_override = region.materials.Shelf if id == "fenn" else region.materials.Thicket
-		cluster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		cluster.visibility_range_end = 57.
-		cluster.visibility_range_end_margin = 4.
-		region._scenery(cluster)
+	return batches

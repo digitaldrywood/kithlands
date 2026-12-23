@@ -3,6 +3,7 @@ extends SceneTree
 ## Pass a path to an init frame via -- "$frame". Use a disposable field process:
 ## curl -s -d '{"init":true}' "http://127.0.0.1:$FIELD_PORT/step" > "$frame"
 ## godot --headless --path godot --script "$PWD/scripts/field_terrain_test.gd" -- "$frame"
+const SHELVES := preload("res://homeland_shelves.gd")
 const LAND := preload("res://homeland_terrain.gd")
 const VISTAS := preload("res://homeland_vistas.gd")
 const REGION := preload("res://region.gd")
@@ -143,6 +144,7 @@ func run() -> void:
 		var heights := LAND.build(region, origin.id, chapter, water, region._floor_rows)
 		if origin.id == "rook":
 			_check_clinkers(kit.find_child("Embers", true, false).mesh, heights)
+		_check_bluffs(region, origin.id, chapter, heights)
 		_check_blocks(region, origin.id, focus, rooms)
 		_check_contacts(origin.id, focus, region.batches)
 		var parts := region.find_children("*", "MeshInstance3D", false, false)
@@ -892,3 +894,39 @@ func _check_tiles(id: String, surface: Array, water: bool) -> void:
 	if total != surface[Mesh.ARRAY_INDEX].size():
 		push_error("Incomplete Performance terrain for " + id)
 		failed = true
+
+
+func _check_bluffs(
+	region: REGION, id: String, chapter: Dictionary, heights: PackedVector2Array
+) -> void:
+	var meshes: Array[Mesh] = []
+	var foundations: Array[Dictionary] = []
+	for suffix in ["-low", "-high"]:
+		var mesh := SHELVES.PROFILE.new(id + suffix).carve(id, suffix == "-high")
+		var feet := {}
+		for vertex: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if vertex.y < .14:
+				feet[vertex] = true
+		if feet.is_empty():
+			push_error(id + suffix + " missing bluff foundation")
+			failed = true
+		foundations.append(feet)
+		meshes.append(mesh)
+	var batches := SHELVES.placements(region, id, chapter, heights, [], PackedVector3Array(), meshes)
+	var worst := 0.
+	var count := 0
+	var buried := 0
+	for key: Vector3i in batches:
+		for pose: Transform3D in batches[key]:
+			var center: Vector2 = Vector2(pose.origin.x, pose.origin.z) - chapter.center
+			if (pose * meshes[key.y].get_aabb().end).y < LAND.height_at(center, heights):
+				buried += 1
+			for foot: Vector3 in foundations[key.y]:
+				var p := pose * foot
+				var floor_y := LAND.height_at(Vector2(p.x, p.z) - chapter.center, heights)
+				worst = maxf(worst, p.y - floor_y)
+			count += 1
+	if count == 0 or worst > .001 or buried > 0:
+		push_error("%s bluffs %d, largest gap %.3f, buried %d" % [id, count, worst, buried])
+		failed = true
+	print(id, " bluff foundations checked ", count)
