@@ -8,7 +8,9 @@ These controlled comparisons supply caster metadata and sample a single shared m
 
 On codex/old-mill-3d at ebd8bf6c, scripts/field_bloom_test.gd passed under forward_plus and gl_compatibility, including reuse across classes, guards and passive recovery. A passive tick cannot replace a visible cast. The recipient still uses one healing draw surface with 318 triangles.
 
-In the regular export, node client/e2e/expedition-turn.mjs 24097 --directed-mend passed with [desktop controls](proofs/expedition-mends-rbm4bIkT/desktop.webp) and with [--touch --phone](proofs/expedition-mends-rbm4bIkT/touch.webp). Mira spent mana, healed Rook from 20 to 25 and stayed in control. The cooldown blocked a second cast. The three nearby service buttons obscure part of Rook on the narrow screen. Keep this case for the portrait layout review.
+In the regular export, node client/e2e/expedition-turn.mjs 24097 --directed-mend passed with [desktop controls](proofs/expedition-mends-rbm4bIkT/desktop.webp) and with [--touch --phone](proofs/expedition-mends-rbm4bIkT/touch.webp). Mira spent mana, healed Rook from 20 to 25 and stayed in control. The cooldown blocked a second cast. The three nearby service buttons obscured part of Rook on the narrow screen.
+
+[Before, after, open and closed at 390 × 844](proofs/expedition-mends-rbm4bIkT/actions.webp). In 314e8d45 the rest button stays put while More +2 reveals Plant Flax and Manage party. Two taps at (342, 603) toggled the list without sending a second action to the server. The headless scripts/party_lesson_test.gd also checks changing the primary site, tracked actions and touch target spacing at 390, 430 and 540 pixels.
 
 ## December 23 · Reading a second strike
 
