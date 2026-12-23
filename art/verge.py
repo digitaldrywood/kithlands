@@ -84,7 +84,27 @@ def blossom(p, hue):
     gem(p + up * 0.012, 0.026, 0.019, "e9a32b", 5)
 
 
-def shelf(colors, height):
+def bracket(anchor, outward, radius, phase):
+    radius = min(radius, (0.485 - V((anchor.x, 0, anchor.z)).length) / 1.085)
+    side = outward.cross(up)
+    underside = anchor - up * radius * 0.21
+    for i in range(7):
+        angle = (i / 6 - 0.5) * 2.72
+        flare = 1 + 0.085 * sin(phase + i * 2.7)
+        ray = (outward * cos(angle) + side * sin(angle)) * radius * flare
+        lip = anchor + ray + up * radius * (0.13 * cos(angle) + 0.04 * sin(phase + i))
+        ridge = anchor + ray * 0.72 + up * radius * (0.17 + 0.06 * cos(angle))
+        if i:
+            face(("66371f", "c57d39", "c57d39"), anchor, ridge, previous_ridge)
+            face(("b05d26", "b05d26", "ffe8ac", "ffe8ac"), previous_ridge, ridge, lip, previous_lip)
+            face(("734829", "d4a669", "d4a669"), underside, previous_lip, lip)
+        else:
+            face("a56231", anchor, ridge, lip, underside)
+        previous_lip, previous_ridge = lip, ridge
+    face("a56231", underside, lip, ridge, anchor)
+
+
+def shelf(colors, height, fungus=False):
     for k in range(7):
         p = radial(u(0, tau)) * u(0.04, 0.42)
         top = p + radial(u(0, tau)) * u(0.01, 0.06) + up * u(0.06, height)
@@ -97,6 +117,13 @@ def shelf(colors, height):
                 pick(colors[:2]), p + a - up * 0.12, p + b - up * 0.12, top + b, top + a
             )
             face(pick(colors[2:]), top + a, top + b, sail)
+        if fungus and top.y > 0.145:
+            outward = V((top.x, 0, top.z)).normalized()
+            base = p - up * 0.12
+            bracket(base.lerp(top, 0.87) + outward * w * 0.38, outward, 0.088 + w * 0.49, k)
+            if p.length > 0.31:
+                flank = (outward + outward.cross(up) * 0.82).normalized()
+                bracket(base.lerp(top, 0.68) + flank * w * 0.38, flank, 0.094, k + 2)
 
 
 green = ["233521", "55642b", "87923a", "a1a344"]
@@ -144,7 +171,7 @@ for i in range(7):
     gem(radial(i * 2.4) * 0.36 + up * 0.044, 0.055, 0.113, "ff7927", 5)
 bake("Scoria")
 
-shelf(["24222b", "403a48", "585965", "776473"], 0.23)
+shelf(["24222b", "403a48", "585965", "776473"], 0.23, fungus=True)
 for i in range(4):
     gem(radial(i * 2.4) * 0.28 + up * 0.093, 0.049, u(0.13, 0.27), "6895b6", 5)
 bake("Pyrite")
