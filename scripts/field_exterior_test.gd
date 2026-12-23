@@ -743,14 +743,18 @@ func _run() -> void:
 				_check(lamp.mesh == region.library.KilnTorch and lamp.material_override == posts.kiln_bowl, "Wrong orchard worksite basket")
 			else:
 				_check((lamp.material_override == posts.bowl) == warm, id + " wrong lamp base")
-			if warm:
-				_check(lamp.get_child_count() == 1 and lamp.get_child(0).mesh == posts.flame, id + " missing fire")
-				_check(lamp.get_child(0).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, id + " solid flame shadow")
-		if warm:
-			posts.refresh({"complete": true}, true)
-			_check(posts.fire.get_shader_parameter("still") and posts.lights[0].visible, id + " still fire")
-			posts.refresh({}, false)
-			_check(not posts.fire.get_shader_parameter("still") and not posts.lights[0].visible, id + " stale fire")
+			_check(lamp.get_child_count() == 2 and lamp.get_child(0).mesh == (posts.flame if warm else posts.wisp), id + " missing fire")
+			_check(lamp.get_child(0).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, id + " solid flame shadow")
+			var glow := lamp.get_child(1) as OmniLight3D
+			_check(glow and glow.distance_fade_enabled and is_equal_approx(glow.position.y, 1.96) and (glow.light_color.r > glow.light_color.b) == warm, id + " misplaced quest light")
+		var flame: ShaderMaterial = posts.fire if warm else posts.wisp.material
+		posts.refresh({"complete": true}, true)
+		_check(flame.get_shader_parameter("still") and posts.lights[0].visible, id + " still fire")
+		posts.refresh({"lit": 1}, false)
+		for i in posts.lights.size():
+			_check(posts.lights[i].visible == (i == 1), id + " incorrect worksite light")
+		posts.refresh({}, false)
+		_check(not flame.get_shader_parameter("still") and not posts.lights[0].visible, id + " stale fire")
 		if id == "fenn":
 			var school := region.refuge_school
 			region.residents.follow(school.faces[0].global_position, false, [])

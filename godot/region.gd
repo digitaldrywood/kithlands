@@ -411,8 +411,8 @@ func flush() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		var kiln_torch := _building_land and _active_land == "rook" and kind == "Ember"
-		var vault_lamp := kind in ["VaultFire", "VaultWisp"]
-		mm.mesh = library["Ember" if vault_lamp else ("KilnTorch" if kiln_torch else kind)]
+		var fire_bowl := kind in ["VaultFire", "VaultWisp"] or (not _building_land and kind in ["Ember", "Spirit"])
+		mm.mesh = library["Ember" if fire_bowl else ("KilnTorch" if kiln_torch else kind)]
 		var heat := _bank_heat(transforms) if kind in ["Basalt", "Slate"] else PackedFloat32Array()
 		mm.use_custom_data = not heat.is_empty()
 		mm.use_colors = mm.use_custom_data
@@ -449,8 +449,9 @@ func flush() -> void:
 			instance.material_override = _facades[kind]
 		elif kind in ["FloodSetts", "FloodTrim", "ResinSetts", "ResinTrim"]:
 			instance.material_override = materials.get(kind, materials.Rock)
-		elif vault_lamp:
-			_outposts.light_vault(instance, transforms, kind == "VaultWisp")
+		elif fire_bowl:
+			_outposts.light_bowls(instance, transforms, kind in ["VaultWisp", "Spirit"])
+			_outposts.still_flames(still_apparatus)
 		elif not _building_land and kind in _outdoor_floors:
 			instance.material_override = _outdoor_floors[kind]
 		elif kind == "Planks":

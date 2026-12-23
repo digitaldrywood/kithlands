@@ -302,6 +302,22 @@ func _check_floors(region: Region, kinds: Array) -> void:
 		_check(count > 0, kind + " missing outdoor batch")
 
 
+func _check_lamp_sources(area: Region, expected: int) -> void:
+	var count := 0
+	for key in area.batches:
+		if key[0] not in ["Spirit", "Ember", "Beacon"]:
+			continue
+		for pose: Transform3D in area.batches[key]:
+			var source := pose * Vector3(0., 2.12 if key[0] == "Beacon" else 1.96, 0.)
+			var matches := 0
+			for node in area.get_children():
+				if node is Light3D and node.position.is_equal_approx(source) and node.distance_fade_enabled:
+					matches += 1
+			_check(matches == 1, "Missing or duplicated light at " + str(source))
+			count += 1
+	_check(count == expected, "Unexpected lamp count " + str(count))
+
+
 func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary) -> void:
 	var packet := {"minute": 690, "change": 840, "look": "auto", "weather": "Rain", "place": "vale"}
 	climate.update(Vector3.ZERO, "", true, false, packet)
@@ -352,7 +368,15 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 					_check(hull.position.y > .1 and hull.intersects(frame.transform * mesh.get_aabb()), site.id + " missing cradle support")
 		_check(boarding and decks == 4 and boats == 1, site.id + " incomplete landing")
 	_check(cargo.size() == 4, "Expected four different ferry loads")
+	var delta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_sunwash.json"))
+	for site in map.sites + delta.sites:
+		if site.get("kind") == "rest":
+			site.resource = ""
+			roads._station(site)
+	_check_lamp_sources(roads, 5)
+	roads.still_apparatus = true
 	roads.flush()
+	_check(roads._outposts.fire.get_shader_parameter("still"), "Animated campfire on arrival")
 	_check_floors(region, ["Paving"])
 	var ground: ShaderMaterial = roads.materials.Ground
 	var outposts := _facades(roads, climate.environment)
@@ -405,6 +429,9 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 			_check(length >= 1.94 and length < 2.1, "Planks leave a gap in the causeway")
 			lengths[int(vertical)] += 1
 	_check(lengths == [25, 25], "Missing causeway planks")
+	for z in [-120., 40.]:
+		crossing._route({"x": 480., "z": z, "w": 50., "d": 10.})
+	_check_lamp_sources(crossing, 40)
 	crossing._landmark({"id": "camp", "prop": "camp", "x": 480., "z": 40.})
 	crossing._landmark({"id": "cf13", "prop": "bridge", "x": 720., "z": 120.})
 	crossing.flush()

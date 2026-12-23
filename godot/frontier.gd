@@ -165,6 +165,7 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	_outposts.still_flames(still_apparatus)
 	var repaired: Array = _progress.get("repaired", [])
 	var rescued: Array = _progress.get("rescued", [])
 	var target: String = _progress.get("next_site", "")
@@ -825,10 +826,12 @@ func _route(way: Dictionary) -> void:
 		for sign_side in [-1, 1]:
 			var post := p + side * float(sign_side) * 4.91
 			var light: String = ["Spirit", "Beacon", "Ember", "Spirit"][band]
-			place(light, post.x, post.y, 0.95, yaw)
+			var pose := place(light, post.x, post.y, 0.95, yaw)
 			place("Flag1", post.x, post.y, 1, 0, 0.011)
-			if sign_side == 1:
-				lamp(post.x, post.y, Color(LIGHTS[band]), 2.34)
+			var source := pose * Vector3(0., 2.12 if light == "Beacon" else 1.96, 0.)
+			var glow := _place_lamp(source, Color(LIGHTS[band]), 2.34, true)
+			glow.distance_fade_begin = 13.
+			glow.distance_fade_length = 5.
 		if absi(t) == 19:
 			place(SYMBOLS[band], p.x, p.y, 0.51, 0, 0.012)
 	for i in range(-12, 13):

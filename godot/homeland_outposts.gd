@@ -60,7 +60,7 @@ func kindle_batch(lamps: MultiMeshInstance3D, posts: Array, pan: bool) -> void:
 	_plumes(lamps, posts, flame, pan)
 
 
-func light_vault(lamps: MultiMeshInstance3D, posts: Array, cold: bool) -> void:
+func _prepare_bowls(cold: bool) -> void:
 	_prepare_fire()
 	if cold and not wisp:
 		wisp = flame.duplicate()
@@ -68,6 +68,10 @@ func light_vault(lamps: MultiMeshInstance3D, posts: Array, cold: bool) -> void:
 		wisp.material.set_shader_parameter("spirit", true)
 		spirit_bowl = bowl.duplicate()
 		spirit_bowl.set_shader_parameter("spirit", true)
+
+
+func light_bowls(lamps: MultiMeshInstance3D, posts: Array, cold: bool) -> void:
+	_prepare_bowls(cold)
 	lamps.material_override = spirit_bowl if cold else bowl
 	_plumes(lamps, posts, wisp if cold else flame, false)
 
@@ -95,19 +99,29 @@ func _plumes(lamps: MultiMeshInstance3D, posts: Array, mesh: QuadMesh, pan: bool
 	lamps.add_child(plumes)
 
 
-func _kindle(light: MeshInstance3D, kiln: bool) -> void:
+func _kindle(light: MeshInstance3D, kiln: bool, cold: bool) -> void:
 	if kiln:
 		_prepare_kiln()
 	else:
-		_prepare_fire()
-	light.material_override = kiln_bowl if kiln else bowl
+		_prepare_bowls(cold)
+	light.material_override = kiln_bowl if kiln else spirit_bowl if cold else bowl
 	var plume := MeshInstance3D.new()
-	plume.mesh = flame
+	plume.mesh = wisp if cold else flame
 	plume.transform = flame_pose(Transform3D.IDENTITY)
 	plume.extra_cull_margin = .95
 	plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	plume.visibility_range_end = light.visibility_range_end
 	light.add_child(plume)
+	var glow := OmniLight3D.new()
+	glow.position.y = 1.96
+	glow.light_color = Color("65dfff" if cold else "ff963c")
+	glow.light_energy = 2.15
+	glow.omni_range = 3.36
+	glow.light_bake_mode = Light3D.BAKE_DISABLED
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = 13.
+	glow.distance_fade_length = 5.
+	light.add_child(glow)
 
 
 func chapter(story: Dictionary) -> Dictionary:
@@ -213,12 +227,10 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 		if n > 0 and id in ["vara", "brin", "sol", "kest", "mira", "oren"]:
 			continue
 		var warm := id in ["rook", "kest", "alden"]
-		var lamp := "Ember" if warm else "Spirit"
 		var light: MeshInstance3D = region.prop(
-			"KilnTorch" if id == "rook" else lamp, p.x + 1.44, p.y - .45
+			"KilnTorch" if id == "rook" else "Ember", p.x + 1.44, p.y - .45
 		)
-		if warm:
-			_kindle(light, id == "rook")
+		_kindle(light, id == "rook", not warm)
 		light.scale = Vector3.ONE * .73
 		light.visible = false
 		lights.append(light)

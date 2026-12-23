@@ -223,14 +223,15 @@ func _station(site: Dictionary) -> void:
 		_landing(site, band)
 	elif site.kind == "rest":
 		place("Kettle", site.x, site.z - 1.6, 1, 0)
-		place("Ember", site.x, site.z - 1, 0.82, 0)
+		var bowl := place("Ember", site.x, site.z - 1, 0.82, 0)
+		_place_lamp(bowl * Vector3(0., 1.96, 0.), Color("ff963c"), 2.83)
 		place("Bushel", site.x + 1.13, site.z - 1.2, 0.91, 0.23)
 	else:
 		place(site.prop, site.x, site.z - 1.27, 1.26, 0)
 		for sign_x in [-1, 1]:
 			place("Column", site.x + 1.84 * sign_x, site.z - 1.18, 0.73, 0)
 		place(SYMBOLS[band], site.x, site.z, 0.64, 0, 0.018)
-	if not site.resource and site.kind != "secret":
+	if not site.resource and site.kind not in ["secret", "rest"]:
 		var energy := 1.33 if site.prop.begins_with("Road") else 2.83
 		lamp(site.x, site.z - 0.64, Color(LIGHTS[band]), energy)
 
@@ -263,6 +264,7 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	_outposts.still_flames(still_apparatus)
 	evidence.sync(_progress.get("quests", []))
 	_refresh_harvest(_progress)
 
