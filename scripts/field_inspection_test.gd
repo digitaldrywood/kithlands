@@ -180,6 +180,31 @@ func _mirror(panel: Control, row: Dictionary) -> void:
 	check(panel._tracking == null, row.id + " retained portrait")
 
 
+func _advance(panel: Control) -> void:
+	var wearer: Node3D = panel.actor
+	wearer._process(1. / 60.)
+	for link in wearer.bones._links:
+		link.on_skeleton_update()
+	wearer.bones._apply()
+	panel._process(1. / 60.)
+
+
+func _check_rotation(panel: Control, target: MeshInstance3D, viewport: Rect2) -> void:
+	var initial: float = panel.turn
+	var vertices := target.mesh.get_faces()
+	var samples := 24 if "--turns" in OS.get_cmdline_user_args() else 1
+	for angle in samples:
+		if angle > 0:
+			panel.turn = initial + TAU * angle / samples
+			for tick in 12:
+				_advance(panel)
+		for vertex in vertices:
+			if not viewport.has_point(panel.camera.unproject_position(target.to_global(vertex))):
+				check(false, "%s clipped %s at step %d" % [panel.who, panel.slot, angle])
+				break
+	panel.turn = initial
+
+
 func _pose(panel: Control, slot: String, suffix := "") -> void:
 	panel._point_at(slot)
 	var wearer: Node3D = panel.actor
@@ -189,11 +214,7 @@ func _pose(panel: Control, slot: String, suffix := "") -> void:
 	var bones: Skeleton3D = wearer.bones
 	var point := bones.find_bone(node)
 	for tick in 75:
-		wearer._process(1. / 60.)
-		for link in wearer.bones._links:
-			link.on_skeleton_update()
-		wearer.bones._apply()
-		panel._process(1. / 60.)
+		_advance(panel)
 		if tick == 23:
 			before = bones.get_bone_pose_rotation(point)
 	check(wearer.attire.relics.hand.visible != hide, panel.who + " " + slot + " wrong held item")
@@ -210,10 +231,7 @@ func _pose(panel: Control, slot: String, suffix := "") -> void:
 			var center: Vector2 = panel.camera.unproject_position(panel._study_center())
 			check(center.distance_to(viewport.get_center()) < viewport.size.y * .08, panel.who + " off-center " + slot)
 			check(panel.camera.size <= .55 * wearer.rig.scale.y, panel.who + " distant " + slot)
-			for vertex in target.mesh.get_faces():
-				if not viewport.has_point(panel.camera.unproject_position(target.to_global(vertex))):
-					check(false, panel.who + " clipped " + slot)
-					break
+			_check_rotation(panel, target, viewport)
 	if slot.begins_with("ring"):
 		check(panel._tracking.name.begins_with("Fitted"), panel.who + " lost fitted " + slot)
 		check(before.angle_to(bones.get_bone_pose_rotation(point)) > .06, panel.who + " stiff wrist")
