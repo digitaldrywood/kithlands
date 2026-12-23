@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Nine mount coats
+
+[All nine mounts on Metal](proofs/expedition-coats-sGq66arh/studio.webp) and [close views of the ram, drake, boar and bay](proofs/expedition-coats-sGq66arh/detail.webp) show the new surface detail. Five coats use pelt, the ram uses curls and the drake uses overlapping feathers. Groveback and Nightfin retain their hide. Separate saddles, tack and emissive surfaces keep their own finishes.
+
+[Brin’s ram](proofs/expedition-coats-sGq66arh/brin.webp) and [Kest’s drake](proofs/expedition-coats-sGq66arh/kest.webp) in Chrome show the shop preview and first ride. Each passed purchase, travel, jump, dismount, cold reload and remount with KITHLANDS_RIDER=brin or kest and node client/e2e/expedition-mount.mjs 24278. The signed local Mac build passed creation, arrival, first quest and reload for all nine founders.
+
+The startup pack fell from 14,021,204 to 13,656,428 bytes. Moving the existing pelt texture to the outdoor region increased that pack by 365,385 bytes. The ram pack grew by 181,793 bytes and the drake by 161,718 bytes. Each test fetched only its own mount. Verified with python3 -B scripts/expedition_assets.py, python3 -B scripts/expedition_scenes_test.py and scripts/field_mount_coat_test.gd under embedded Metal.
+
 ## December 23 · Biting across a ramp
 
 Compare [the previous stance](proofs/expedition-hillside-sALvFF3o/grade1258.webp) and [the revised shoulder drop](proofs/expedition-hillside-sALvFF3o/grade1270.webp) at the foot, middle and crest of Kest’s ramp. The three rows show the small, regional and guardian wolves on an isolated Metal surface with the game’s grade and footing. [The ramp test](proofs/expedition-hillside-sALvFF3o/ramps.csv) covers 594 bites at nine positions in both directions. All nine grades ran at 60 Hz, plus Kest at 30 and 120 Hz. Across those runs the rear paws drifted less than 1 mm and the horizontal distance from the lower jaw to the hero’s center stayed below 38 cm at 1.78 m spacing. On Kest the original downhill maximum was 61 cm and rear paw drift uphill reached 17.5 cm. The running check also measures ankle clearance across grade transitions.
