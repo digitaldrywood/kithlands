@@ -75,7 +75,7 @@ const PEOPLE := {
 }
 const GARDEN := preload("res://garden_plot.gd")
 # ground, road, light, home, destination, canopy, understory, settlement ornament
-const LANDMARK_ROOMS := {"mira": "refuge", "sol": "room_1"}
+const LANDMARK_ROOMS := {"mira": "room_2", "sol": "room_1"}
 const BIOMES := {
 	"alden": ["456538", "95693f", "ffab50", "Weirhouse", "Watch", "Alder", "Fern", "Beacon"],
 	"rook": ["302634", "65403b", "ff6424", "Kiln", "MotherTree", "Cinder", "Basalt", "Ember"],
