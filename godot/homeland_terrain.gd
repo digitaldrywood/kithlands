@@ -115,6 +115,39 @@ static func _row_blocks(focus: Vector2, row: int, patches: Array[Patch]) -> Arra
 	return blocks
 
 
+static func _relief(id: String, p: Vector2, wave: float) -> float:
+	var fold := sin(p.x * .19 + p.y * .28)
+	var cross := cos(p.y * .31 - p.x * .09)
+	var ridge := .61 + .19 * fold + .16 * cross
+	match id:
+		"alden":
+			var levee := sin(p.y * .18 + .76 * fold)
+			return .53 + .24 * levee + .14 * cross + .035 * wave
+		"rook":
+			var vent := smoothstep(.46, .88, ridge + .04 * wave)
+			return .24 + .68 * vent + .08 * wave
+		"mira":
+			var step := ridge * 4.
+			return .23 * (floorf(step) + smoothstep(.3, .74, step - floorf(step))) + .045 * wave
+		"brin":
+			var seam := sin(p.x * .34 - p.y * .13 + .35 * cross)
+			return .23 + .48 * smoothstep(-.45, .18, seam) + .17 * fold + .055 * wave
+		"kest":
+			return .34 + .47 * (1. - absf(fold)) + .19 * cross + .08 * wave
+		"fenn":
+			var reef := smoothstep(.48, .96, ridge)
+			return .27 + .74 * reef + .075 * wave
+		"vara":
+			var crest := 1. - absf(cross * .79 + fold * .21)
+			return .25 + .71 * crest * crest + .11 * fold + .06 * wave
+		"oren":
+			var channel := cos(p.x * .13 + .8 * cross)
+			return .26 + .36 * channel * channel + .11 * fold + .036 * wave
+		"sol":
+			return .24 + .38 * smoothstep(.34, .54, ridge) + .32 * smoothstep(.68, .84, ridge) + .03 * wave
+	return ridge + wave * .11
+
+
 static func build(
 	region: Node3D, id: String, chapter: Dictionary, water: bool, floor_rows: Array = []
 ) -> PackedVector2Array:
@@ -227,10 +260,7 @@ static func build(
 			if bank > 8.:
 				# Grade only the distant wilderness. Every lane, room and
 				# building keeps the same server-authoritative level floor.
-				var ridge := (
-					.61 + .19 * sin(p.x * .19 + p.y * .28) + .16 * cos(p.y * .31 - p.x * .09)
-				)
-				h += upland * smoothstep(8., RIDGE_LIMIT, bank) * (ridge + wave * .11)
+				h += upland * smoothstep(8., RIDGE_LIMIT, bank) * _relief(id, p - focus, wave)
 			var mix := clampf(2.24 - path + wave * 0.51 + region.rng.randf_range(-0.42, 0.42), 0, 1)
 			var tint := soil.lerp(road, mix)
 			var value := clampf(
