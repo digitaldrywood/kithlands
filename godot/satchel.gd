@@ -25,6 +25,7 @@ const Difficulty := preload("res://difficulty.gd")
 const Journal := preload("res://field_journal.gd")
 
 var garden := preload("res://garden_guide.gd").new()
+var grimoire := preload("res://grimoire.gd").new()
 var book := preload("res://spellbook.gd").new()
 var book_button := Button.new()
 var reading_book := false
@@ -241,13 +242,19 @@ func _ready() -> void:
 		l.add_theme_color_override("font_outline_color", Color("0c1018"))
 	for control in [panorama, illustration, heading, subtitle, lore, action, secondary, chapter, compare]:
 		details.add_child(control)
-	details.add_child(book)
+	shade.add_child(grimoire)
+	grimoire.hide()
+	grimoire.choose.connect(_select)
+	grimoire.leave.connect(func(): _filter(0, selection))
+	grimoire.dismiss.connect(close_all)
+	grimoire.flip.connect(_toggle_book)
+	grimoire.content.add_child(book)
 	book.inspect_technique.connect(_inspect_technique)
 	details.add_child(book_button)
 	_button(book_button, "Spellbook   P", _toggle_book)
 	book_button.focus_mode = Control.FOCUS_ALL
 	book_button.add_theme_font_size_override("font_size", 15)
-	details.add_child(training)
+	grimoire.content.add_child(training)
 	training.ordered.connect(ordered.emit)
 	details.add_child(garden)
 	garden.setup(self)
@@ -959,6 +966,7 @@ func _layout() -> void:
 	if not visible:
 		return
 	var viewport := get_viewport().get_visible_rect().size
+	grimoire.fit(viewport)
 	var tall := viewport.y > viewport.x * (1.10 if page in ["party", "equipment", "craft"] else 1.22)
 	frame.scale = Vector2.ONE * (1.82 if tall else 1.0)
 	if tall and page in ["party", "craft"]:
@@ -1093,6 +1101,7 @@ func show_page(id: String, destination := "") -> void:
 	var powers := id == "powers"
 	var spellbook := id == "spellbook"
 	var talents := id == "talents"
+	var studying := selection if visible and page == "party" and category == 2 else ""
 	if powers or spellbook or talents:
 		id = "party"
 	picker.refresh({}, state)
@@ -1135,7 +1144,7 @@ func show_page(id: String, destination := "") -> void:
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
 	var visit: bool = page == "roster" and state.get("visiting", "") != ""
 	if spellbook or talents:
-		_filter(2, "", spellbook)
+		_filter(2, studying, spellbook)
 	elif compact_bag and not bag_selection.is_empty():
 		_filter(bag_filter, bag_selection)
 		_focus_gear(bag_selection)
@@ -1578,6 +1587,8 @@ func _select(key: String) -> void:
 func _update() -> void:
 	if state.is_empty():
 		return
+	grimoire.visible = page == "party" and category == 2
+	frame.visible = not grimoire.visible
 	mailbox.visible = page == "shop" and state.get("storage", {}).get("mailbox", false)
 	coins.text = ("%dg" if compact_bag and state.gold >= 1000 else "%d gold") % state.gold
 	tracking.text = "Tracking off" if state.get("hide_objective") else "Tracking on"
@@ -2363,6 +2374,7 @@ func _detail(e: Dictionary) -> void:
 			if category == 3:
 				Difficulty.describe(self, e, lines)
 			elif category == 2:
+				grimoire.refresh(items, selection, reading_book)
 				if reading_book:
 					book.refresh(_hero(e.hero_id), state.skills, action_keys)
 				else:

@@ -12,7 +12,7 @@ Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1cal
 Each hero has four or five choices. You start at level one, earn a new move at
 level two and learn your group specialty at level four with three heroes.
 
-Press **P** for the spellbook or choose **Party → Spellbook**. Select a hero, then open **Class tree** to preview both branches of the signature ability. **By level** lists the next unlock and its party requirements. **Training** shows personal XP milestones. **Lessons** shows the two council choices. Press **N** to spend talent points at camp. [Compare all twelve class trees](docs/proofs/expedition-spellbook-k9k7nnmK/README.md).
+Press **P** for the [spellbook](docs/proofs/expedition-grimoire-1JScPbhp/spells.webp). Pick a hero portrait and select a spell to see its effect, cost, cooldown and unlock requirements. **Class tree** follows the signature ability through upgrades and two possible techniques. **Training** shows XP milestones and **Lessons** shows council choices. Press **N** for [talents](docs/proofs/expedition-grimoire-1JScPbhp/talents.webp). Preview a node before spending points at camp. Refunds require confirmation. [Compare all twelve classes](docs/proofs/expedition-spellbook-k9k7nnmK/README.md).
 
 To see ranged attacks, launch **Range drill.command** and stand still.
 Alden and the Copper Thief start 5.4 metres apart. Press **F8** or tap

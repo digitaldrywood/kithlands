@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · The new spellbook
+
+[Spells](proofs/expedition-grimoire-1JScPbhp/spells.webp) and [talents](proofs/expedition-grimoire-1JScPbhp/talents.webp) share a portrait picker. Select a spell on the left to inspect it on the right. Gold lines connect talents to their prerequisites. [Class progression, training and lessons](proofs/expedition-grimoire-1JScPbhp/pages.webp) include a level-one preview. On [portrait screens](proofs/expedition-grimoire-1JScPbhp/touch.webp) details move below the selection. [Mac views](proofs/expedition-grimoire-1JScPbhp/mac.webp) include the technique comparison.
+
+Ran client/e2e/expedition-talents.mjs against the web export with a starter save (--starter), a trio (--progression) and the trio spending and refunding points. Checked persistence after reload. The headless Godot suites for talents, action_keys, bag_navigation, finds and powers passed.
+
 ## December 23 · Backing a mount
 
 [Walk and run on Metal, then Chrome](proofs/expedition-backing-j3c3yuCb/steps.webp). Alden backs his bay across the bridge. The hooves plant in diagonal pairs, and the rider stays lower over the saddle. FIELD_REIN_BACK=1 and ?rein_back=1 replay two speeds using the rider’s usual movement and footing.

@@ -1,55 +1,123 @@
-extends VBoxContainer
+extends Control
 
 signal inspect_technique(index: int)
 
 const HUD := preload("res://field_hud.gd")
 const GUIDE := preload("res://power_guide.gd")
-const GOLD := Color("f3ce87")
-const LIGHT := Color("eee5d0")
-const GREEN := Color("99e4bf")
-const MUTED := Color("afc3d0")
+const FRAME := preload("res://grimoire.gd")
+const FOLIO := preload("res://folio.gd")
+const GOLD := Color("ffdf9a")
+const PAPER := Color("eed7a2")
+const INK := Color("322016")
+const BROWN := Color("6a4020")
+const RED := Color("872b17")
+const GREEN := Color("1a583f")
+const FALLBACK := {"passive":"roots", "duet":"chain", "link":"song", "technique":"oath", "lesson":"pearl_return", "talent":"gem"}
+const LABELS := {"basic":"Basic attack", "apprentice":"Class attack", "signature":"Signature", "ability":"Class skill", "rhythm":"Follow-through", "duet":"Party combo", "link":"Party combo", "talent":"Training", "lesson":"Council lesson", "technique":"Technique"}
 var tabs := HBoxContainer.new()
 var prompt := Label.new()
 var scroll := ScrollContainer.new()
-var path := VBoxContainer.new()
+var path := Control.new()
+var inspector := ScrollContainer.new()
+var notes := VBoxContainer.new()
 var entries: Array = []
 var techniques: Array = []
 var subject := ""
 var track := 0
 var expanded := -1
-var open_card: Button
 var bindings := {}
 var training := 0
+var compact := false
+var pages: Array[Rect2] = []
+var visible_indices: Array[int] = []
+var ink := NoiseTexture2D.new()
+var paper := GradientTexture2D.new()
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	offset_left = 16
-	offset_right = -16
-	offset_top = 102
-	offset_bottom = -12
+	var grain := FastNoiseLite.new()
+	grain.frequency = .015
+	grain.fractal_octaves = 6
+	ink.noise = grain
+	ink.width = 512
+	ink.height = 384
+	ink.changed.connect(queue_redraw)
+	paper.gradient = Gradient.new()
+	paper.gradient.colors = PackedColorArray([Color("b7884e"), Color("e9ca8e"), Color("fff1c6"), Color("f3ddad"), Color("bb905c")])
+	paper.gradient.offsets = PackedFloat32Array([0., .04, .32, .91, 1.])
 	add_child(tabs)
-	for title in ["By level", "Class tree", "Training", "Lessons"]:
+	for title in ["Spells", "Class tree", "Training", "Lessons"]:
 		var tab := Button.new()
-		tab.text = title
-		tab.add_theme_font_size_override("font_size", 15)
-		tab.custom_minimum_size.y = 40
+		FRAME.button(tab, title)
+		tab.custom_minimum_size.y = 41
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		tab.add_theme_stylebox_override("hover", _style(Color("29434b"), GOLD))
 		tab.pressed.connect(_open.bind(tabs.get_child_count()))
 		tabs.add_child(tab)
 	add_child(prompt)
-	prompt.add_theme_color_override("font_color", GOLD)
-	prompt.add_theme_font_size_override("font_size", 15)
-	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(scroll)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.follow_focus = true
+	prompt.add_theme_color_override("font_color", INK)
+	prompt.add_theme_font_size_override("font_size", 16)
+	prompt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for pane in [scroll, inspector]:
+		add_child(pane)
+		pane.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		pane.follow_focus = true
 	scroll.add_child(path)
 	path.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	path.add_theme_constant_override("separation", 0)
+	path.draw.connect(_connections)
+	path.resized.connect(_arrange)
+	inspector.add_child(notes)
+	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	notes.add_theme_constant_override("separation", 7)
+	resized.connect(_layout)
+	_layout()
+
+
+func _layout() -> void:
+	compact = size.x < 695
+	tabs.position = Vector2(0, 0)
+	tabs.size = Vector2(size.x, 42)
+	var page := Rect2(0, 51, size.x, maxf(180., size.y - 51.))
+	if compact:
+		var split := floorf(page.size.y * .55)
+		pages = [Rect2(page.position, Vector2(size.x, split - 3)), Rect2(0, 54 + split, size.x, page.size.y - split - 3)]
+	else:
+		var mid := floorf(size.x * .54)
+		pages = [Rect2(0, 51, mid - 2, page.size.y), Rect2(mid + 2, 51, size.x - mid - 2, page.size.y)]
+	prompt.position = pages[0].position + Vector2(14, 10)
+	prompt.size = Vector2(pages[0].size.x - 28, 29)
+	scroll.position = pages[0].position + Vector2(19, 47)
+	scroll.size = pages[0].size - Vector2(38, 64)
+	inspector.position = pages[1].position + Vector2(29, 23)
+	inspector.size = pages[1].size - Vector2(58, 46)
+	_arrange()
+	queue_redraw()
+
+
+func _draw() -> void:
+	for i in pages.size():
+		var page := pages[i]
+		draw_style_box(FRAME.plate(Color("492714"), Color("e1b974"), 6), page)
+		var area := page.grow(-4.)
+		draw_texture_rect(paper, area, false)
+		draw_texture_rect(ink, area, false, Color(1., .77, .42, .22))
+		draw_rect(area.grow(-5.), Color("865521aa"), false, 1.)
+		for x in [area.position.x + 5, area.end.x - 5]:
+			for y in [area.position.y + 5, area.end.y - 5]:
+				var a := Vector2(x, y)
+				var u := Vector2.RIGHT * signf(area.get_center().x - x)
+				var v := Vector2.DOWN * signf(area.get_center().y - y)
+				draw_polyline(PackedVector2Array([a + u * 24, a + u * 9 + v * 4, a + v * 9 + u * 4, a + v * 24]), BROWN, 1.4, true)
+				draw_circle(a + (u + v) * 3., 2., BROWN, true, -1, true)
+		if i == 0:
+			draw_line(page.position + Vector2(20, 41), Vector2(page.end.x - 20, page.position.y + 41), Color("956137aa"), 1.)
+	if not compact and pages:
+		var x := pages[0].end.x + 2.
+		for i in 14:
+			var y := 66. + (pages[0].size.y - 30.) * i / 13.
+			draw_line(Vector2(x - 7, y), Vector2(x + 7, y + 2), Color("492d18"), 4., true)
+			draw_line(Vector2(x - 7, y - 1), Vector2(x + 7, y + 1), Color("e0b26e"), 1., true)
 
 
 func _open(index: int) -> void:
@@ -83,85 +151,6 @@ func refresh(hero: Dictionary, skills: Array, keys: String) -> void:
 		_render()
 
 
-func _style(fill: Color, edge: Color) -> StyleBoxFlat:
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = fill
-	plate.border_color = edge
-	plate.set_border_width_all(1)
-	plate.set_corner_radius_all(5)
-	return plate
-
-
-func _render() -> void:
-	open_card = null
-	for row in path.get_children():
-		path.remove_child(row)
-		row.queue_free()
-	for i in tabs.get_child_count():
-		var button := tabs.get_child(i)
-		button.add_theme_stylebox_override("normal", _style(Color("19444a"), GOLD) if i == track else _style(Color("182a38"), Color("40505a")))
-		button.add_theme_color_override("font_color", GOLD if i == track else LIGHT)
-	prompt.text = "Loading abilities…" if entries.is_empty() else "Tap an ability to inspect it."
-	if entries.is_empty():
-		return
-	if track == 1:
-		prompt.text = "Select a technique to see its effect and requirements."
-	elif track == 2:
-		prompt.text = "%d training XP   ·   Spend points in Talents" % training
-	elif track == 3:
-		prompt.text = "Class lessons   ·   Choose one at your homeland council"
-	var next := -1
-	for i in entries.size():
-		var e: Dictionary = entries[i]
-		if track == 1:
-			if e.kind in ["basic", "apprentice", "signature"]:
-				_row(e, i, e.get("next", false))
-			continue
-		var group := 3 if e.kind == "lesson" else 2 if e.kind in ["talent", "technique"] else 0
-		if group != track:
-			continue
-		if e.get("next", false) or track == 2 and next < 0 and not e.learned:
-			next = i
-			if track == 0:
-				prompt.text = "Next    " + e.name + "    ·    " + _gate(e)
-		_row(e, i, next == i)
-	if track == 1 and techniques.size() == 2:
-		_fork()
-	elif track == 0 and next < 0:
-		prompt.text = "No further level unlocks in this party"
-
-
-func _fork() -> void:
-	var joint := Control.new()
-	joint.custom_minimum_size.y = 14
-	path.add_child(joint)
-	joint.draw.connect(func():
-		var line := Color("ad894e")
-		var left := joint.size.x * .25
-		var right := joint.size.x * .75
-		joint.draw_line(Vector2(17, 0), Vector2(17, 5), line, 2.)
-		joint.draw_line(Vector2(17, 5), Vector2(right, 5), line, 2.)
-		for x in [left, right]:
-			joint.draw_line(Vector2(x, 5), Vector2(x, 14), line, 2.)
-	)
-	var pair := HBoxContainer.new()
-	path.add_child(pair)
-	for i in techniques.size():
-		var option: Dictionary = techniques[i]
-		var button := Button.new()
-		button.text = option.name
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size.y = 46
-		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.add_theme_font_size_override("font_size", 15)
-		button.add_theme_color_override("font_color", GREEN if option.learned else GOLD)
-		button.add_theme_stylebox_override("normal", _style(Color("193536") if option.learned else Color("1a2935"), GREEN if option.learned else Color("ad894e")))
-		button.tooltip_text = option.detail
-		button.pressed.connect(inspect_technique.emit.bind(i))
-		pair.add_child(button)
-
-
 func _gate(e: Dictionary) -> String:
 	var parts := PackedStringArray()
 	if e.get("level", 0) > 0:
@@ -173,115 +162,239 @@ func _gate(e: Dictionary) -> String:
 	return "  ·  ".join(parts)
 
 
-func _text(parent: Control, value: String, color: Color, points: int) -> Label:
+func _art(e: Dictionary) -> Texture2D:
+	var key: String = e.get("icon", FALLBACK.get(e.kind, "gem"))
+	return HUD.ICONS.get(key, HUD.ART.get(key, HUD.ART.gem))
+
+
+func _status(e: Dictionary) -> String:
+	if not e.learned:
+		return "Available" if e.kind == "lesson" and not e.get("requirement") else "Locked"
+	if e.kind == "lesson":
+		return "Chosen"
+	if e.kind in ["talent", "technique"]:
+		return "Earned"
+	if e.kind in ["basic", "apprentice"] and entries.any(func(a): return a.get("replaces") == e.name and a.learned):
+		return "Upgraded"
+	var key: String = bindings.get(e.name, "")
+	return "Key " + key if key else "Learned"
+
+
+func _render() -> void:
+	for row in path.get_children():
+		path.remove_child(row)
+		row.queue_free()
+	visible_indices.clear()
+	for i in tabs.get_child_count():
+		var b := tabs.get_child(i)
+		b.add_theme_stylebox_override("normal", FRAME.plate(Color("702016"), GOLD) if i == track else FRAME.plate(Color("211a14"), FRAME.BRASS))
+		b.add_theme_color_override("font_color", GOLD if i == track else Color("dcc7a1"))
+	prompt.text = "Loading abilities…" if entries.is_empty() else ["All abilities", "Class progression", "%d training XP" % training, "Choose one at your homeland council"][track]
+	var upcoming := -1
+	for i in entries.size():
+		var e: Dictionary = entries[i]
+		var group := 3 if e.kind == "lesson" else 2 if e.kind in ["talent", "technique"] else 0
+		if track == 1:
+			if e.kind not in ["basic", "apprentice", "signature"]:
+				continue
+		elif group != track:
+			continue
+		if e.get("next", false) or track == 2 and upcoming < 0 and not e.learned:
+			upcoming = i
+			if track == 0:
+				prompt.text = "Next   ·   %s   ·   %s" % [e.name, _gate(e)]
+		visible_indices.append(i)
+		var button := Button.new()
+		button.flat = true
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.accessibility_name = e.name + " " + _gate(e) + " " + _status(e)
+		button.accessibility_description = e.detail
+		button.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+		button.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+		button.add_theme_stylebox_override("focus", FRAME.plate(Color.TRANSPARENT, BROWN))
+		path.add_child(button)
+		button.pressed.connect(_inspect.bind(i))
+		button.focus_entered.connect(_focus_entry.bind(i))
+		button.draw.connect(_draw_entry.bind(button, i))
+		button.mouse_entered.connect(button.queue_redraw)
+		button.mouse_exited.connect(button.queue_redraw)
+	if track == 1:
+		for i in techniques.size():
+			var b := Button.new()
+			FRAME.button(b, techniques[i].name)
+			b.add_theme_font_size_override("font_size", 15)
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.tooltip_text = techniques[i].detail
+			b.pressed.connect(inspect_technique.emit.bind(i))
+			path.add_child(b)
+	if expanded not in visible_indices:
+		expanded = visible_indices.front() if visible_indices else -1
+		if track < 2:
+			for i in visible_indices:
+				if entries[i].learned and _status(entries[i]) != "Upgraded":
+					expanded = i
+					if entries[i].kind in ["basic", "apprentice", "signature"]:
+						break
+		elif upcoming >= 0:
+			expanded = upcoming
+	_arrange()
+	_inspect(expanded)
+
+
+func _arrange() -> void:
+	var w := path.size.x
+	var twocol := w >= 425 and track != 1 and track != 3
+	var step := 69. if twocol else 63.
+	var n := visible_indices.size()
+	var h := 0.
+	for i in n:
+		var b := path.get_child(i) as Button
+		if track == 1:
+			h = i * 83.
+			b.position = Vector2(w * .14, h)
+			b.size = Vector2(w * .72, 63)
+		else:
+			h = floorf(i / 2.) * step if twocol else i * step
+			var col := floorf(w * .5) if twocol else w
+			b.position = Vector2((i % 2) * col if twocol else 0., h)
+			b.size = Vector2(maxf(1., col - 3.), step - 3.)
+	h = h + step if n else 0.
+	if track == 1:
+		h += 26.
+		for i in techniques.size():
+			var option := path.get_child(n + i) as Button
+			option.position = Vector2(i * w * .5 + 3., h)
+			option.size = Vector2(maxf(1., w * .5 - 6.), 51.)
+		h += 55.
+	path.custom_minimum_size.y = h
+	path.queue_redraw()
+
+
+func _connections() -> void:
+	if track != 1 or visible_indices.is_empty():
+		return
+	var w := path.size.x
+	var bottom := (visible_indices.size() - 1) * 83. + 63.
+	for i in visible_indices.size() - 1:
+		var p := Vector2(w * .5, i * 83. + 63.)
+		path.draw_line(p, p + Vector2.DOWN * 20., BROWN, 3., true)
+		path.draw_circle(p + Vector2.DOWN * 10., 4., BROWN, true, -1, true)
+	if techniques.size() == 2:
+		var mid := bottom + 13.
+		path.draw_line(Vector2(w * .5, bottom), Vector2(w * .5, mid), BROWN, 2.)
+		path.draw_line(Vector2(w * .25, mid), Vector2(w * .75, mid), BROWN, 2.)
+		for f in [.25, .75]:
+			path.draw_line(Vector2(w * f, mid), Vector2(w * f, bottom + 26.), BROWN, 2.)
+
+
+func _draw_entry(b: Button, index: int) -> void:
+	var e: Dictionary = entries[index]
+	var chosen := expanded == index
+	var rect := Rect2(Vector2.ZERO, b.size)
+	var color := GREEN if e.learned else RED
+	if track == 1 or chosen or b.is_hovered():
+		b.draw_style_box(FRAME.plate(Color("813f1c34") if chosen else Color("fff4cc60"), RED if chosen else Color("9f7849"), 4), rect.grow(-1.))
+	else:
+		b.draw_line(Vector2(3, b.size.y - 1), b.size - Vector2(4, 1), Color("69431838"))
+	var center := b.size.y * .5
+	var icon := Rect2(9, center - 22., 44., 44.)
+	b.draw_style_box(FRAME.plate(Color("231615"), GOLD if chosen else BROWN), icon.grow(3.))
+	b.draw_texture_rect(_art(e), icon, false, Color.WHITE if e.learned else Color("a1a0a0"))
+	var rank := ["basic", "apprentice", "signature"].find(e.kind) + 1
+	if rank:
+		for i in rank:
+			var mark := Vector2(icon.get_center().x + (i - .5 * (rank - 1)) * 10., icon.end.y)
+			var corners := PackedVector2Array([mark + Vector2.UP * 5, mark + Vector2.RIGHT * 5, mark + Vector2.DOWN * 5, mark + Vector2.LEFT * 5, mark + Vector2.UP * 5])
+			b.draw_colored_polygon(corners.slice(0, 4), GOLD if e.learned else Color("ab9376"))
+			b.draw_polyline(corners, INK, 1.5, true)
+	if not e.learned:
+		var p := icon.end - Vector2(4, 4)
+		b.draw_arc(p + Vector2.UP * 3., 4., PI, TAU, 14, INK, 3., true)
+		b.draw_rect(Rect2(p - Vector2(7, 3), Vector2(14, 11)), INK)
+		b.draw_rect(Rect2(p - Vector2(6, 2), Vector2(12, 9)), GOLD)
+		b.draw_circle(p + Vector2.DOWN * 2., 1.6, INK)
+	var font := get_theme_default_font()
+	var width := b.size.x - 70.
+	var fs := 17
+	while fs > 13 and font.get_string_size(e.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width:
+		fs -= 1
+	b.draw_string(font, Vector2(64, center - 2), e.name, HORIZONTAL_ALIGNMENT_LEFT, width, fs, INK)
+	var hint := _gate(e)
+	if e.kind == "lesson":
+		hint = "Council"
+	var status := _status(e)
+	if hint and font.get_string_size(hint + "  ·  " + status, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x <= width:
+		hint += "  ·  " + status
+	b.draw_string(font, Vector2(64, center + 19), hint if hint else status, HORIZONTAL_ALIGNMENT_LEFT, width, 14, color)
+
+
+func _note(value: String, color: Color, px: int, heading := false) -> void:
+	if not value:
+		return
 	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_font_size_override("font_size", points)
 	label.add_theme_color_override("font_color", color)
-	parent.add_child(label)
-	return label
+	label.add_theme_font_size_override("font_size", px)
+	if heading:
+		FOLIO.heading(label)
+	notes.add_child(label)
 
 
-func _row(e: Dictionary, index: int, next: bool) -> void:
-	var row := HBoxContainer.new()
-	path.add_child(row)
-	var tint := GREEN if e.learned else GOLD if next else MUTED
-	var rail := Control.new()
-	rail.custom_minimum_size.x = 36
-	row.add_child(rail)
-	var first := row.get_index() == 0
-	rail.draw.connect(func():
-		var center := Vector2(17, 33)
-		var top := center if first else Vector2(17, 0)
-		var bottom := center if row.get_index() == path.get_child_count() - 1 else Vector2(17, rail.size.y)
-		rail.draw_line(top, bottom, Color("50636a"), 2.)
-		rail.draw_circle(center, 8., tint)
-		rail.draw_circle(center, 6., Color("11202a"))
-		if e.learned or next:
-			rail.draw_circle(center, 4., tint)
+func _focus_entry(index: int) -> void:
+	if get_viewport().gui_get_focus_owner() and Input.is_key_pressed(KEY_TAB):
+		_inspect(index)
+
+
+func _inspect(index: int) -> void:
+	expanded = index
+	for button in path.get_children():
+		button.queue_redraw()
+	for child in notes.get_children():
+		notes.remove_child(child)
+		child.queue_free()
+	inspector.scroll_vertical = 0
+	if index < 0:
+		return
+	var e: Dictionary = entries[index]
+	var crest := Control.new()
+	crest.custom_minimum_size.y = 78. if compact else 111.
+	crest.draw.connect(func():
+		var center := crest.size * .5
+		var r := center.y - 7.
+		for k in [r, r - 4., r - 11.]:
+			crest.draw_arc(center, k, 0., TAU, 72, Color("905e2f"), 1.5, true)
+		for side in [-1., 1.]:
+			var u: Vector2 = Vector2.RIGHT * side
+			crest.draw_line(center + u * r, center + u * (center.x - 6.), BROWN, 1., true)
+			for j in 3:
+				var p := center + u * (r + 8 + j * 10)
+				crest.draw_circle(p, 4. - j, BROWN, true, -1, true)
+		var rect := Rect2(center - Vector2.ONE * r * .71, Vector2.ONE * r * 1.42)
+		crest.draw_style_box(FRAME.plate(INK, BROWN, 6), rect.grow(4.))
+		crest.draw_texture_rect(_art(e), rect, false)
 	)
-	var gap := MarginContainer.new()
-	gap.add_theme_constant_override("margin_bottom", 6)
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(gap)
-	var card := Button.new()
-	if index == expanded:
-		open_card = card
-	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.accessibility_name = e.name + " " + _gate(e)
-	card.accessibility_description = e.detail
-	card.add_theme_stylebox_override("normal", _style(Color("173338") if e.learned else Color("152533"), GOLD if next or expanded == index else Color("344957")))
-	card.add_theme_stylebox_override("hover", _style(Color("213e49"), GOLD))
-	gap.add_child(card)
-	var body := HBoxContainer.new()
-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 9)
-	body.add_theme_constant_override("separation", 10)
-	card.add_child(body)
-	var icon := TextureRect.new()
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(42, 42)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var fallback := {"passive": "roots", "duet": "chain", "link": "song", "technique": "oath", "lesson": "pearl_return"}
-	var key: String = e.get("icon", fallback.get(e.kind, ""))
-	icon.texture = HUD.ICONS.get(key, HUD.ART.get(key, HUD.ART.gem))
-	body.add_child(icon)
-	var text := VBoxContainer.new()
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_constant_override("separation", 1)
-	body.add_child(text)
-	var title := _text(text, e.name, LIGHT, 17)
-	var gate := _gate(e)
-	var status := "Learned" if e.learned else "Locked"
-	if e.learned and e.kind in ["basic", "apprentice"] and entries.any(func(item): return item.get("replaces") == e.name and item.learned):
-		status = "Upgraded"
-	if e.kind == "talent":
-		status = "Earned" if e.learned else "Locked"
-	if e.kind == "lesson":
-		status = "Chosen" if e.learned else "Class lesson"
-	if e.kind in ["passive", "racial", "signature", "duet", "link", "rhythm"]:
-		status = e.kind.capitalize() + "   ·   " + status
-	var shortcut: String = bindings.get(e.name, "") if e.learned else ""
-	if shortcut:
-		status = ("Signature   ·   " if e.kind == "signature" else "Racial   ·   " if e.kind == "racial" else "") + "Key " + shortcut
-	_text(text, (gate + "   ·   " if gate else "") + status, tint, 14)
-	var detail := VBoxContainer.new()
-	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.add_child(detail)
-	var lines := PackedStringArray()
-	if e.get("replaces"):
-		lines.append("Replaces " + e.replaces)
-	if e.detail:
-		lines.append(e.detail)
-	if e.get("requirement"):
-		lines.append(e.requirement)
-	_text(detail, "\n".join(lines), LIGHT, 15)
+	notes.add_child(crest)
+	_note(e.name, RED, 23 if compact else 27, true)
+	_note("%s    ·    %s" % [LABELS.get(e.kind, e.kind.capitalize()), _status(e)], GREEN if e.learned else RED, 16)
 	var stats := {"cost": 0, "cooldown": 0, "duration": 0}
 	stats.merge(e, true)
-	var costs := GUIDE.costs(stats)
-	if costs:
-		_text(detail, "   ·   ".join(costs), GOLD, 14)
-	detail.visible = expanded == index
-	var arrow := _text(body, "−" if detail.visible else "+", tint, 20)
-	arrow.autowrap_mode = TextServer.AUTOWRAP_OFF
-	arrow.size_flags_horizontal = Control.SIZE_SHRINK_END
-	arrow.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var resize := func(): card.custom_minimum_size.y = maxf(64., body.get_combined_minimum_size().y + 18.)
-	body.minimum_size_changed.connect(resize)
-	resize.call()
-	card.pressed.connect(func():
-		if not detail.visible and open_card:
-			open_card.pressed.emit()
-		open_card = null if detail.visible else card
-		expanded = -1 if detail.visible else index
-		detail.visible = not detail.visible
-		arrow.text = "−" if detail.visible else "+"
-		title.add_theme_color_override("font_color", GOLD if detail.visible else LIGHT)
-		if detail.visible:
-			scroll.ensure_control_visible.call_deferred(card)
+	_note("    ·    ".join(GUIDE.costs(stats)), BROWN, 16)
+	var rule := Control.new()
+	rule.custom_minimum_size.y = 10
+	rule.draw.connect(func():
+		var center := rule.size * .5
+		for side in [-1., 1.]:
+			var u: Vector2 = Vector2.RIGHT * side
+			rule.draw_line(center + u * 9., center + u * center.x * .82, Color("ac7135"), 1., true)
+		rule.draw_circle(center, 4., RED, true, -1, true)
 	)
+	notes.add_child(rule)
+	_note(e.detail, INK, 18)
+	if e.get("replaces"):
+		_note("Replaces " + e.replaces, BROWN, 16)
+	if e.get("requirement"):
+		_note(e.requirement, RED, 16)
+	elif _gate(e):
+		_note(_gate(e), BROWN if e.learned else RED, 16)

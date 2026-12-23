@@ -84,11 +84,13 @@ try {
   // Unchanged roster sections are omitted, including between a click and
   // its next poll. Retain responses by tag so a stale frame cannot pass.
   const rosters = new Map();
+  const leaders = new Set();
   const isStep = (response) =>
     response.ok() && response.url().includes("/step?");
   page.on("response", async (response) => {
     if (!isStep(response)) return;
     const frame = await response.json().catch(() => null);
+    if (Number.isInteger(frame?.leader)) leaders.add(frame.leader);
     if (frame?.roster) rosters.set(frame.section_tags[2], frame.roster);
   });
   async function roster(test) {
@@ -179,48 +181,47 @@ try {
     await checkBook("");
     await page.keyboard.press("p");
     await checkBook("alden", "book-alden");
-    await choose(864, 367);
+    await choose(521, 256);
     await checkBook("alden", "book-detail");
-    await choose(864, 367);
-    await page.mouse.move(880, 344);
+    await page.mouse.move(360, 344);
     await page.mouse.wheel(0, 750);
     await shot("book-later");
-    const desktop = "440x265+650+320";
-    changed("book-alden", "book-later", desktop);
-    await choose(1048, 199);
+    const desktop = "445x405+695+216";
+    changed("book-detail", "book-later", "486x384+156+237");
+    await choose(886, 61);
     await checkBook("", "book-talents");
-    await choose(1048, 199);
+    await choose(733, 61);
     await checkBook("alden", "book-back");
     changed("book-talents", "book-back", desktop);
-    await choose(924, 282);
+    await choose(769, 137);
     await checkBook("alden", "book-training");
-    await choose(1036, 282);
+    await choose(1027, 137);
     await checkBook("alden", "book-lessons");
-    await choose(809, 282);
+    await choose(512, 137);
     await checkBook("alden", "book-class");
     changed("book-training", "book-class", desktop);
     changed("book-alden", "book-detail", desktop);
-    await choose(969, 583);
+    await choose(530, 524);
     await checkBook("", "book-technique");
-    await choose(1048, 199);
+    await choose(733, 61);
     await checkBook("alden");
     if (starter) {
-      await choose(809, 282);
+      await choose(512, 137);
       await checkBook("alden", "starter-tree");
-      await choose(864, 434);
+      await choose(403, 344);
       await checkBook("alden", "starter-upgrade");
       changed("starter-tree", "starter-upgrade", desktop);
       assert.equal(read(save).Progress.XP, 0);
     } else {
-      await choose(354, 325);
+      await choose(216, 61);
       await checkBook("rook", "book-rook");
       changed("book-back", "book-rook", desktop);
       await page.setViewportSize({ width: 840, height: 1020 });
       await shot("portrait-rook");
-      await choose(260, 390, true);
+      await choose(274, 59, true);
       await checkBook("mira", "portrait-mira");
-      changed("portrait-rook", "portrait-mira", "700x295+70+630");
-      await choose(780, 51, true);
+      changed("portrait-rook", "portrait-mira", "528x265+155+675");
+      await choose(699, 53, true);
       await checkBook("");
       await page.keyboard.press("n");
       await checkBook("", "portrait-talents");
@@ -228,7 +229,7 @@ try {
       await talents();
       await page.keyboard.press("p");
       await checkBook("alden", "portrait-alden");
-      changed("portrait-talents", "portrait-alden", "700x295+70+630");
+      changed("portrait-talents", "portrait-alden", "528x265+155+675");
       for (const id of fixture.Lineup) {
         assert.deepEqual(
           read(save).Masteries[id].Builds,
@@ -236,6 +237,8 @@ try {
         );
       }
     }
+    assert.deepEqual([...leaders], [0]);
+    assert.equal((await talents()).spent, start.spent);
     assert.deepEqual(errors, []);
     console.log("Progression map checks passed");
   } else {
@@ -244,42 +247,42 @@ try {
     await talents();
     await choose(384, 183);
     await shot("open");
-    await choose(990, 440);
+    await choose(669, 495);
     await shot("requires");
     for (const [i, [x, y]] of [
-      [749, 336],
-      [990, 336],
-      [749, 389],
-      [990, 389],
+      [235, 308],
+      [235, 495],
+      [452, 308],
+      [452, 495],
     ].entries()) {
       await choose(x, y);
-      await choose(754, 568);
+      await choose(966, 575);
       const updated = await talents((t) => t.choices[i].learned);
       assert.equal(updated.available, 3 - i);
       console.log(updated.choices[i].name, updated.spent);
     }
-    await choose(1023, 290);
+    await choose(674, 149);
     await shot("compare");
-    await choose(869, 466);
-    await choose(754, 562);
+    await choose(614, 423);
+    await choose(966, 575);
     const picked = await talents((t) => t.techniques[1].learned);
     assert(!picked.techniques[0].learned);
     await shot("chosen");
     await page.setViewportSize({ width: 840, height: 1020 });
     await shot("portrait");
-    await choose(604, 859, true);
+    await choose(420, 936, true);
     await shot("confirm");
-    await choose(236, 859, true);
+    await choose(420, 876, true);
     assert((await talents()).techniques[1].learned);
     await shot("cancel");
-    await choose(604, 859, true);
-    await choose(604, 859, true);
+    await choose(420, 936, true);
+    await choose(420, 936, true);
     const cleared = await talents((t) => t.available === 4);
     assert(!cleared.techniques.some((t) => t.learned));
     await shot("reset");
-    await choose(708, 577, true);
-    await choose(231, 733, true);
-    await choose(236, 864, true);
+    await choose(615, 205, true);
+    await choose(620, 335, true);
+    await choose(420, 876, true);
     await talents((t) => t.choices[4].learned);
     await shot("changed");
     const saved = await enter();

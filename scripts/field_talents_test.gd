@@ -35,10 +35,27 @@ func _run() -> void:
 			"learned": false, "reason": "Still training."
 		})
 	var hero := {"id": "qa", "trait": "test", "talents": book}
-	for size_px in [Vector2(494, 463), Vector2(741, 482)]:
+	for size_px in [Vector2(948, 490), Vector2(430, 640), Vector2(494, 463), Vector2(741, 482), Vector2(332, 463)]:
 		host.size = size_px
 		commands.clear()
 		view.refresh(hero.duplicate(true))
+		for frame in 5:
+			await process_frame
+		assert(view.narrow == (size_px.x < 740.))
+		assert(not view.progress.get_rect().intersects(view.swap.get_rect()))
+		assert(not view.milestone.get_rect().intersects(view.swap.get_rect()))
+		assert(not view.paths.get_rect().intersects(view.inspect.get_rect()))
+		assert(view.description.get_rect().end.y < view.learn.position.y)
+		assert(view.learn.size.y >= 44 and view.refund.size.y >= 44)
+		for branch in 3:
+			var top := view.options[branch * 2]
+			var bottom := view.options[branch * 2 + 1]
+			assert(top.position.x == bottom.position.x and top.get_rect().end.y < bottom.position.y)
+			assert(top.find_valid_focus_neighbor(SIDE_BOTTOM) == bottom)
+			assert(top.focus_mode == Control.FOCUS_ALL and bottom.focus_mode == Control.FOCUS_ALL)
+		if size_px == Vector2(948, 490):
+			assert(view.get_v_scroll_bar().max_value <= view.size.y)
+			assert(view.learn.get_global_rect().get_center() == Vector2(774, 389))
 		assert(view.selected == 1 and view.milestone.text.contains("55 XP"))
 		assert(view.options[1].tooltip_text.is_empty())
 		assert(view.options[1].accessibility_description == book.choices[1].detail)
@@ -91,7 +108,15 @@ func _run() -> void:
 		assert(not view.xp.visible and preview.text == "Chosen" and view.learn.disabled)
 		for frame in 5:
 			await process_frame
-		assert(view.get_v_scroll_bar().max_value <= view.size.y)
+		assert(not view.techniques.get_rect().intersects(view.inspect.get_rect()))
+		assert(not view.milestone.get_rect().intersects(view.swap.get_rect()))
+		assert(view.description.get_rect().end.y < view.learn.position.y)
+		if size_px.y >= 480:
+			assert(view.get_v_scroll_bar().max_value <= view.size.y)
+		else:
+			view.ensure_control_visible(view.refund)
+			await process_frame
+			assert(view.refund.get_global_rect().end.y <= view.get_global_rect().end.y)
 		view.swap.pressed.emit()
 		hero.id += "b"
 	view.hide()
@@ -106,18 +131,23 @@ func _run() -> void:
 	]
 	book.roadmap = moves
 	var bar := [moves[0]]
-	for width in [494, 741, 332]:
+	for width in [948, 494, 741, 332]:
 		host.size = Vector2(width, 463)
 		map.refresh(hero, bar, "5")
 		await process_frame
 		assert(map.path.get_child_count() == 2 and map.prompt.text.contains("Counter"))
 		assert(map.bindings.Strike == "5")
-		var card := map.path.get_child(1).get_child(1).get_child(0) as Button
+		var card := map.path.get_child(1) as Button
 		var compact := card.size.y
 		card.pressed.emit()
 		for frame in 5:
 			await process_frame
-		assert(card.size.y > compact and map.expanded == 1)
+		assert(card.size.y == compact and map.expanded == 1)
+		assert(map.notes.get_children().any(func(c): return c is Label and c.text == "Requires a shield."))
+		assert(not map.inspector.get_rect().intersects(map.scroll.get_rect()))
+		assert(map.scroll.get_rect().end.x <= map.size.x)
+		assert(map.inspector.get_rect().end.y <= map.size.y)
+		assert(card.get_rect().end.x <= map.path.size.x)
 		map.refresh(hero.duplicate(true), bar, "5")
 		assert(is_instance_valid(card) and map.expanded == 1)
 		map.tabs.get_child(1).pressed.emit()
