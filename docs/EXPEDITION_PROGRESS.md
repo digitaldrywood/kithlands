@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 23 · Opening the right hand
+
+[All nine heroes on Metal](proofs/expedition-shrines-zwM3AzAf/fingers.webp) show the previous curled fingers above the extended pose. [Glove inspections](proofs/expedition-shrines-zwM3AzAf/gloves.webp) stop partway between a resting hand and the full spread. Each pose uses the same skin or webbing as the grip. The added right-hand shape costs 439,756 bytes across the nine source models. The elbow still drives the wrist.
+
+The emote test exercised 27 hero and slope combinations. The equipment, founding, bow, outfit and mounted conversation tests passed at 553714ba. The inspection run also captured eight slots per hero. No physical tablet was used.
+
+## December 23 · The ribbon on the elm
+
+[Elm, ash and yew](proofs/expedition-shrines-zwM3AzAf/shrines.webp) show the dormant trees on Metal and Chrome followed by the lit trees. The blue ribbon follows the lower trunk below the first fork, where the carving says it was tied. Earlier benchmark packets omitted the Court field that loads these trees and the roots in [the den](proofs/expedition-shrines-zwM3AzAf/den.webp). Those bare plinths were a test error. The updated checks require the shrine and both lamp states. The comparison matched 39 ward views at 553714ba and nine boss views at a4f86e34.
+
+## December 23 · Sixteen islands
+
+[Island approaches](proofs/expedition-shrines-zwM3AzAf/wide.webp) and [landmarks](proofs/expedition-shrines-zwM3AzAf/near.webp) show all sixteen centers in route order, Metal above Chrome. FIELD_CONFLUENCE=1 also checks both sides of [three district crossings](proofs/expedition-shrines-zwM3AzAf/boundary.webp). All 38 camera poses matched at 553714ba. The two samples around each boundary are two meters apart. Shadows change direction abruptly, especially between the grove and the ember district. Similar plaza layouts repeat across the islands. These views use a starter party without rescue or repair progress.
+
 ## December 23 · Light and routes below ground
 
 [The belfry, hound and lock](proofs/expedition-lock-CYXDQKBx/chambers.webp) show Metal before and after fb7c9e86 followed by Chrome before and after. Nearby lamps now light the uneven cavern face. The change is subtle around fixed lamps. Moving a test lamp up and down the rock on Metal changed the illuminated patch while leaving the opposite patch stable.
