@@ -2,6 +2,8 @@ extends Node3D
 # The server supplies the walkable rectangles and exact landmarks.
 # Foliage and small stones are deterministic, renderer-only dressing.
 const SURFACES := preload("res://region_materials.gd")
+const SHELL_LAMP_MASK := 1 << 16
+const MARKET := preload("res://settlement_architecture.gd")
 const CELL := 13.0
 const TABLES := preload("res://soil_contacts.gd").TABLES
 const WOOD_JITTER := .8
@@ -464,6 +466,10 @@ func flush() -> void:
 				if _building_land and kind in ["Flag2", "Paving"]
 				else materials[kind]
 			)
+		elif kind == "StreetLamp":
+			instance.material_override = materials.Market
+			if _active_land == "fenn":
+				instance.layers = SHELL_LAMP_MASK
 		elif kind.ends_with("Hearth"):
 			instance.material_override = materials.Hearth
 		elif "Trace" in kind:
@@ -741,6 +747,7 @@ func _stream_homeland(point: Vector3) -> void:
 		_season = -1
 		bridge_lights = null
 		_village_lamps.clear()
+		library.erase("StreetLamp")
 		_street_power = 1.
 		silkmoths = null
 		refuge_school = null
@@ -1442,6 +1449,7 @@ func distance_to_floor(p: Vector2, rooms: Array) -> float:
 
 
 func landscape(id: String, chapter: Dictionary) -> void:
+	library.StreetLamp = MARKET.street_lamp(id)
 	var styles: Array = BIOMES[id]
 	var focus: Vector2 = chapter.center
 	var rooms: Array = chapter.rooms
@@ -1630,7 +1638,7 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 	var rect: Rect2 = room.rect
 	var plaza := rect.get_center()
 	if room.key == "refuge":
-		for light in preload("res://settlement_architecture.gd").build(self, id, plaza):
+		for light in MARKET.build(self, id, plaza):
 			_village_lamps[light] = light.light_energy
 	var village: bool = room.key in ["refuge", "summit"]
 	if village:
@@ -1761,10 +1769,12 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 		place(deco, x, z, 0.87, side * 0.13)
 		if village:
 			var spirit := id in ["sol", "vara", "oren", "fenn"]
-			var pose := place("Spirit" if spirit else "Beacon", x + side * .76, z + .87, .91, 0)
-			var bulb := pose * (Vector3.UP * (1.96 if spirit else 2.125))
+			var pose := place("StreetLamp", x + side * .76, z + .87, .91, 0)
+			var bulb := pose * (Vector3.UP * MARKET.bulb_height(id))
 			var glass := Color("48f2f7" if spirit else "ffb449")
 			var street := _place_lamp(bulb, glass.lerp(Color(styles[2]), .78), 3., true)
+			if id == "fenn":
+				street.light_cull_mask &= ~SHELL_LAMP_MASK
 			_village_lamps[street] = street.light_energy
 		elif id == "kest" and plaza.is_equal_approx(_floor_focus) and side < 0:
 			var post := Vector2(x + 1.42, z + .96)

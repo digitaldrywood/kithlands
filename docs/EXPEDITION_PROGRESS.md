@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Street lamps and night watch
+
+Each settlement now builds one street lamp mesh and places four copies beside the market and summit. The light follows the center of the glass. Fenn’s shell excludes its own street light to keep the nacre visible. The exterior checks measure all 36 light positions in both rendering modes. The settlement checks cover the ground anchor, normals, glass coordinates and a ceiling of 1,200 triangles per design.
+
+The [day](proofs/expedition-posts-0CmwvmeB/sun.webp) and [night](proofs/expedition-posts-0CmwvmeB/moon.webp) studies pair Metal on the left with Chrome on the right for Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. These are close views using temporary cameras and controlled native fog. The browser study uses the rail capture route with noon and night at the same pose instead of two daytime rail angles.
+
+The [courier study](proofs/expedition-posts-0CmwvmeB/watch.webp) compares the old and revised transitions at nightfall in the first two rows and dawn in the last two. Residents ease into the watch pose over 0.66 to 0.86 seconds. Wardens stay alert. The field_civic_test.gd --watch-gestures sweep covers six roles across nine lineages at 30, 60 and 120 Hz. Peak hand speed fell from 79.08 to 2.04 m/s and peak head pitch speed from 48.29 to 0.88 rad/s. All 162 cases passed.
+
 ## December 23 · Music after a slow arrival
 
 An uncached music request now waits for two rendered frames before starting its 30 second timer. Archive reads use the same 512 KiB blocks as the browser shell. The opening loop continues until the full arrangement starts. Retries run from the player update even when no new field snapshot arrives. Request, transfer, checksum, file and decode failures report different causes.

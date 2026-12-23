@@ -452,3 +452,131 @@ func _willow() -> void:
 				quad(lens + a * .041, lens + b * .041, lens + b * .025, lens + a * .025, BRASS)
 				quad(lens + a * .025, lens + b * .025, lens + Z * .016, lens + a * .025, BAND)
 			quad(lamp - Y * .035, lamp + X * fin * .165 + Y * .144, lamp + Y * .087, lamp - Y * .035, "be9949")
+
+
+static func bulb_height(id: String) -> float:
+	return 1.96 if id in ["fenn", "oren", "sol", "vara"] else 2.125
+
+
+static func street_lamp(id: String) -> ArrayMesh:
+	var work := new(id + "-lamp")
+	var height := bulb_height(id)
+	work._lantern(id, Y * height)
+	for i in work._points.size():
+		if work._texcoords[i].x == Finish.LAMP:
+			work._texcoords[i].y = 1. + work._points[i].y - height
+	return work.finish()
+
+
+func _lantern(id: String, p: Vector3) -> void:
+	var base := p - Y * .31
+	var shaft := BEAM
+	var trim := BRASS
+	var radius := .109
+	match id:
+		"brin", "rook":
+			shaft = BAND
+			radius = .165
+		"vara", "sol":
+			shaft = "6d7a9c" if id == "vara" else "bda28a"
+			radius = .214
+		"oren", "mira":
+			shaft = "536244"
+			trim = "bba88c"
+		"fenn":
+			shaft = "457b88"
+			trim = IVORY
+			radius = .16
+	beam(-Y * .065, Y * .16, radius * 1.81, BAND, radius * 1.63, 8)
+	beam(Y * .15, Y * .34, radius * 1.64, shaft, radius, 8)
+	beam(Y * .31, base, radius, shaft, radius * .74, 8)
+	for at: Vector3 in [Y * .16, Y * .34, base - Y * .18]:
+		beam(at, at + Y * .044, radius * (1.68 if at.y < .3 else 1.12), trim, -1., 8)
+	beam(base - Y * .12, base + Y * .062, radius * .88, shaft, .256, 8)
+	beam(base + Y * .057, base + Y * .096, .267, trim, -1., 8)
+	match id:
+		"alden", "kest":
+			beam(p - Y * .22, p + Y * .22, .196, "ffce77", .23, 8)
+			for i in 8:
+				var d := X.rotated(Y, TAU * i / 8.)
+				beam(p + d * .196 - Y * .22, p + d * .23 + Y * .22, .018, BAND, .024, 4)
+			beam(p + Y * .204, p + Y * .261, .331, trim, .335, 8)
+			beam(p + Y * .26, p + Y * .49, .34, "986530" if id == "alden" else BAND, .054, 8)
+			beam(p + Y * .46, p + Y * .62, .068, trim, .009, 6)
+			for side: float in [-1., 1.]:
+				var root := p - Y * .36 + X * .132 * side
+				if id == "kest":
+					for j in 5:
+						var tip := root + side * X * (.33 + .045 * j) + Y * (.025 + .104 * j)
+						var keel := root.lerp(tip, .54) + Z * .038
+						var edge := (tip - root).normalized().cross(Z) * .052
+						for face: float in [-1., 1.]:
+							var lip := keel + edge * face - Z * .044
+							quad(root, lip, tip, keel, "be9949" if face == side else "986530")
+						beam(root, tip, .027, trim, .006, 4)
+				else:
+					var bow := root + side * X * .23 + Y * .24
+					beam(root, bow, .032, BAND)
+					beam(bow, p + Y * .22 + X * side * .31, .026, BAND)
+					for j in 4:
+						var seed := bow + Y * j * .071
+						beam(seed, seed + X * .066 * side + Y * .097, .038, trim, .011, 5)
+		"brin", "vara":
+			beam(p - Y * .25, p + Y * .045, .121, "72f9ff", .23, 6)
+			beam(p + Y * .045, p + Y * .45, .23, "79f5ff", .008, 6)
+			for i in 4:
+				var arm := X.rotated(Y, TAU * i / 4.)
+				var heel := base + arm * .197
+				var elbow := p + arm * .39
+				if id == "brin":
+					beam(heel, elbow, .062, BAND, .074, 5)
+					beam(elbow, p + Y * .56, .074, BAND, .044, 5)
+					beam(elbow, elbow + arm * .088, .081, trim, .049, 6)
+				else:
+					beam(heel, elbow, .069, "7195b6", .096, 5)
+					beam(elbow, elbow + Y * (.41 if i % 2 else .6) + arm * .085, .096, "aed5eb", .006, 5)
+					beam(elbow, elbow - Y * .31, .066, "accfdf", .006, 5)
+			if id == "brin":
+				beam(p + Y * .51, p + Y * .61, .102, trim, .079, 6)
+		"mira", "oren", "fenn":
+			var hue := "ffce77" if id == "mira" else ("72f9ff" if id == "fenn" else "8bf8bf")
+			beam(p - Y * .23, p + Y * .04, .083, hue, .215, 10)
+			beam(p + Y * .04, p + Y * .35, .215, hue, .02, 10)
+			for i in 8:
+				var d := X.rotated(Y, TAU * i / 8.)
+				var tip := p + d * .49 + Y * (.06 if i % 2 else .23)
+				var stem := base + d * .129
+				if id == "mira":
+					_folded_leaf(stem, tip, .175, "dda1b6" if i % 2 else "b76183")
+					_folded_leaf(stem, p + d * .55 - Y * .18, .146, "718345")
+				elif id == "oren":
+					var fork := p + d * .34
+					beam(stem, fork, .058, shaft, .035, 6)
+					beam(fork, p + Y * .38 + d * .067, .036, trim, .013, 5)
+					_folded_leaf(fork, tip + d * .07 - Y * .25, .125, "5a7538")
+				else:
+					var end := tip + Y * (.11 - .38 * d.z)
+					_folded_leaf(stem, end, .181, "68a9a3" if i % 2 else IVORY)
+					beam(stem, end, .027, IVORY, .012, 4)
+		"rook", "sol":
+			if id == "rook":
+				beam(p - Y * .23, p, .143, "ffac43", .242, 10)
+				beam(p, p + Y * .26, .242, "ffce77", .062, 10)
+				for i in 8:
+					var d := X.rotated(Y, TAU * i / 8.)
+					var lip := p + d * .343 + Y * .16
+					beam(base + d * .162, lip, .049, BAND, .031, 5)
+					beam(lip, p + d * .14 + Y * .36, .036, "986530", .018, 5)
+				beam(p + Y * .34, p + Y * .49, .25, BAND, .18, 8)
+				beam(p + Y * .47, p + Y * .54, .202, trim, .215, 8)
+			else:
+				for j in 8:
+					var a := PI * (j + .04) / 8.08
+					var b := PI * (j + 1.04) / 8.08
+					beam(p - Y * .25 * cos(a), p - Y * .25 * cos(b), .25 * sin(a), "ffce77", .25 * sin(b), 12)
+				beam(p - Y * .016, p + Y * .016, .265, trim, -1., 12)
+				for i in 16:
+					var d := X.rotated(Z, TAU * i / 16.)
+					var rim := p + d * .4
+					beam(rim, p + X.rotated(Z, TAU * (i + 1) / 16.) * .4, .037, trim, -1., 5)
+					beam(rim, rim + d * (.111 if i % 2 else .224), .054, trim, .003, 4)

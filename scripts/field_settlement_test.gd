@@ -71,6 +71,22 @@ func _inspect(town: Plaza) -> bool:
 	}
 	var peak := 0
 	for id in ["fenn", "rook", "alden", "mira", "brin", "kest", "oren", "sol", "vara"]:
+		var lamp := Market.street_lamp(id)
+		var bulb := Vector3.UP * Market.bulb_height(id)
+		var buffers := lamp.surface_get_arrays(0)
+		var points: PackedVector3Array = buffers[Mesh.ARRAY_VERTEX]
+		var finishes: PackedVector2Array = buffers[Mesh.ARRAY_TEX_UV]
+		var lower := INF
+		var upper := -INF
+		for i in points.size():
+			assert(buffers[Mesh.ARRAY_NORMAL][i].is_normalized(), id)
+			if finishes[i].x == F.LAMP:
+				assert(is_equal_approx(finishes[i].y, 1. + points[i].y - bulb.y), id)
+				lower = minf(lower, points[i].y)
+				upper = maxf(upper, points[i].y)
+		assert(lower < bulb.y and upper > bulb.y, id)
+		assert(lamp.get_aabb().position.y < 0 and lamp.get_aabb().end.y < 3., id)
+		assert(buffers[Mesh.ARRAY_INDEX].size() <= 3600, id)
 		Market.build(town, id, center)
 		assert(town.get_child_count() == 1, id)
 		var model: MeshInstance3D = town.get_child(0)

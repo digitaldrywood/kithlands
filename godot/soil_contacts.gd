@@ -50,6 +50,7 @@ const RADIUS := {
 	"Column": 1.12,
 	"Spirit": .89,
 	"Beacon": .76,
+	"StreetLamp": .84,
 	"Banner": .66,
 	"Candles": .85,
 	"Votive": 1.1,

@@ -26,10 +26,10 @@ class StudyRegion extends REGION:
 						emitters.append(pose * tip)
 				if key[0] == "Roost":
 					nests.append_array(batches[key])
-				if key[0] in ["Beacon", "Spirit"]:
+				if key[0] == "StreetLamp":
 					for pose: Transform3D in batches[key]:
 						if is_equal_approx(pose.basis.y.length(), .91):
-							street_bulbs.append(pose * (Vector3.UP * (2.125 if key[0] == "Beacon" else 1.96)))
+							street_bulbs.append(pose * (Vector3.UP * MARKET.bulb_height(_active_land)))
 				if key[0] == "Reeds":
 					reeds.append_array(batches[key])
 				elif key[0].get_slice("@", 0) == TRADES.SPANS[_active_land]:
@@ -1136,6 +1136,8 @@ func _check_village_lights(region: StudyRegion, id: String) -> void:
 	for bulb in region.street_bulbs:
 		var gap := INF
 		for lamp: Light3D in lamps:
+			if lamp.position.is_equal_approx(bulb):
+				_check(bool(lamp.light_cull_mask & region.SHELL_LAMP_MASK) == (id != "fenn"), id + " shell light mask")
 			gap = minf(gap, lamp.position.distance_to(bulb))
 		max_offset = maxf(max_offset, gap)
 	var fixtures := market.find_children("*", "OmniLight3D", false, false)

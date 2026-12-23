@@ -648,6 +648,11 @@ void fragment(){
 		float rim=1.-clamp(dot(NORMAL,VIEW),0.,1.);
 		ALBEDO*=.55;
 		EMISSION=COLOR.rgb*(.29+.16*detail+.18*rim*rim)*(OUTPUT_IS_SRGB ? 1.42 : 1.);
+		if(UV.y>.5){
+			float wick=1.-smoothstep(.015,.245,abs(UV.y-1.));
+			float halo=wick*(1.-rim*rim);
+			EMISSION+=mix(COLOR.rgb,sqrt(COLOR.rgb),.4)*(.21+halo*(OUTPUT_IS_SRGB ? .64 : 1.32));
+		}
 		ROUGHNESS=.21;
 		SPECULAR=.46;
 	} else if(market && finish==SKYLIGHT){
