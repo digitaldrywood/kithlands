@@ -147,6 +147,8 @@ var _swimming_forward := false
 var _swimmer: RefCounted
 var _moved := false
 var _eyes: MeshInstance3D
+var _throat: Skin
+var _build_scale := Vector3.ONE
 var _hand: MeshInstance3D
 var _blink_due := 0.
 var _gaze := 0.
@@ -452,6 +454,12 @@ func _apply() -> void:
 		var link := _links[i]
 		var parent := get_bone_parent(link.bone_idx)
 		var t := link.transform
+		if _throat and link.bone_idx == _ids.Cowl:
+			var pose := t.basis
+			t.basis = pose.scaled_local(_build_scale).scaled(Vector3.ONE / _build_scale)
+			var correction := Transform3D(pose.inverse() * t.basis, Vector3.ZERO)
+			if not correction.is_equal_approx(_throat.get_bind_pose(0)):
+				_throat.set_bind_pose(0, correction)
 		if parent >= 0:
 			t = get_bone_global_pose(parent).affine_inverse() * t
 		_parts[i].transform = t
@@ -559,6 +567,9 @@ func fit_neck(head: MeshInstance3D, source: Mesh) -> void:
 	neck.name = "Throat"
 	neck.mesh = pair[1]
 	neck.skin = binding
+	_build_scale = _rig.scale
+	if not _build_scale.is_equal_approx(Vector3.ONE * _build_scale.y):
+		_throat = binding
 	neck.skeleton = NodePath("..")
 	neck.custom_aabb = AABB(attachment.origin - Vector3.ONE * .36, Vector3.ONE * .72)
 	add_child(neck)

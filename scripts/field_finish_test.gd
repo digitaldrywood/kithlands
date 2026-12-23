@@ -296,17 +296,44 @@ func _check_neck(actor) -> void:
 		_fail("Broken neck binding on " + actor.kind)
 
 
+func _check_head_turn(actor: Node3D) -> void:
+	actor.set_process(false)
+	actor.set_headwear("laurel")
+	var head := actor.rig.find_child("Cowl", true, false) as MeshInstance3D
+	var neck := actor.bones.get_node("Throat") as MeshInstance3D
+	var bones: Skeleton3D = actor.bones
+	var chest := bones.find_bone("Traveler")
+	var skull := bones.find_bone("Cowl")
+	var shapes := {}
+	for step in [0., .5, 1., -.5, -1., 0.]:
+		bones.set_bone_pose_rotation(chest, Quaternion.from_euler(Vector3(-.24, .13, -.08) * step))
+		bones.set_bone_pose_rotation(skull, Quaternion.from_euler(Vector3(.27, .68, .15) * step))
+		await process_frame
+		var mount := bones.global_transform * bones.get_bone_global_pose(skull) * neck.skin.get_bind_pose(0)
+		if not head.global_transform.is_equal_approx(mount):
+			_fail(actor.kind + " detached from weighted throat")
+		for piece: Node3D in [head, head.get_node("Headwear"), head.get_node_or_null("Expression")]:
+			if not piece:
+				continue
+			var metric := piece.global_basis.transposed() * piece.global_basis
+			if not shapes.has(piece):
+				shapes[piece] = metric
+			elif not metric.is_equal_approx(shapes[piece]):
+				_fail(actor.kind + " deformed " + piece.name + " while turning")
+
+
 func _run() -> void:
 	_check_tiles()
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
 	var kits := 0
 	for hero in roster:
-		for appearance in ["000000", "210420", "333210"]:
+		for appearance in ["000000", "100000", "210420", "333210"]:
 			var sample := ACTOR.new()
 			root.add_child(sample)
 			sample.spawn({"hero_id": hero.id, "id": "trial", "appearance": appearance, "x": 0., "z": 0.}, false)
 			_check_neck(sample)
+			await _check_head_turn(sample)
 			sample.free()
 		var actor := ACTOR.new()
 		root.add_child(actor)
