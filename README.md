@@ -415,6 +415,14 @@ godot --headless --path godot --import
 godot --headless --path godot --script "$PWD/scripts/field_panels_test.gd"
 ```
 
+Try making a wild animal react to the player. [Watch the crab](docs/proofs/expedition-lantern-qLjqLnkB/crab.jpg) scuttle left, wait and head back. In [hedgerow.gd](godot/hedgerow.gd), look for `away` inside `_advance`. The animal chooses an end of its path based on which side the visitor is on. What would happen if the visitor stood in the middle for six seconds? [The movement test](scripts/field_contacts_test.gd) tries that with four animals. Run it after the import above.
+
+```sh
+godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" --quit-after 600
+```
+
+For a lighting exercise, compare the middle column of [Kest’s clearing](docs/proofs/expedition-lantern-qLjqLnkB/kest.webp). Can you spot the trap in the dark? Find `origin_kest_3` in [region.gd](godot/region.gd). The post and light share a position. Move the post one step sideways by changing the first number in `Vector2(x + 1.05, z - .64)`, rebuild and see where the light falls.
+
 The project also uses Git for change history, Godot shaders for light and
 water, GLB files for 3D models, and Node.js with Playwright for browser
 checks. The [visual production guide](skills/kithlands-visual-production/SKILL.md)
