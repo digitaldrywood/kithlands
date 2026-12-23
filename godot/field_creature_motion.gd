@@ -51,6 +51,8 @@ var _paw_inverse := Transform3D.IDENTITY
 var _knees := {}
 var _boots := {}
 var _plant := 0.
+var _bite_adjustment := Vector2.ZERO
+var _lunge_lift := 0.
 var _slope := Vector3.ZERO
 var _tilt := Quaternion.IDENTITY
 var _footing: RefCounted
@@ -391,6 +393,8 @@ func advance(
 	if defer_pose:
 		if kind == "wolf" and not _pads.is_empty():
 			_frame = actor.transform.scaled_local(actor._rest_scale)
+			_lunge_lift = 0.
+			_bite_adjustment = Vector2.ZERO
 			_plant = -.094 * _opening
 			_wolf_step(actor, dt, distance, motion, reach, contact, 0., true)
 		return
@@ -566,6 +570,7 @@ func advance(
 					- .09 * hit
 				)
 				body.quaternion = _tilt * body.quaternion
+				_bite_height(actor, hit, size, dt)
 				_wolf_step(actor, dt, distance, motion, reach, contact, rise, false)
 			else:
 				var glance := sin(phase * 1.97) * .22 + .07 * sin(phase * 4.)
@@ -717,6 +722,33 @@ func _grade(point: Vector3) -> float:
 	return (_footing.resident_height(at) - _frame.origin.y) / _frame.basis.y.length()
 
 
+func _bite_height(actor: Node3D, hit: float, size: float, dt: float) -> void:
+	_lunge_lift = clampf(_plant / .28, 0., 1.)
+	if hit <= 0. or not actor._melee_lunge:
+		_bite_adjustment = Vector2.ZERO
+		return
+	var target: Node3D = actor.melee_recipient
+	var head: Node3D = _parts.Snout
+	if is_instance_valid(target) and target.is_visible_in_tree() and "anchor_height" in target:
+		var offset := actor.to_local(target.global_position)
+		if offset.length_squared() <= 3.5 * 3.5:
+			var jaw: Node3D = _parts.Jaw
+			var tip := actor.to_local(jaw.to_global(Vector3(0., 0., .29)))
+			var pivot := actor.to_local(head.global_position)
+			var arm := Vector2(tip.z - pivot.z, tip.y - pivot.y)
+			var height: float = offset.y + target.anchor_height * .41
+			var angle := asin(clampf((height - pivot.y) / maxf(.01, arm.length()), -.9, .9))
+			var pitch := clampf(arm.angle() - angle, -.78, .46)
+			var depth := pivot.z + arm.rotated(-pitch).x
+			var travel := clampf(Vector2(offset.x, offset.z).length() - .24 - depth, -.16, .155 * size)
+			_bite_adjustment = _bite_adjustment.lerp(Vector2(pitch, travel), 1. - exp(-dt * 28.))
+	var weight := smoothstep(0., .96, hit)
+	head.rotation.x += _bite_adjustment.x * weight
+	var push := _bite_adjustment.y * weight
+	actor.rig.position.z += push
+	_plant += push / size
+
+
 func _wolf_step(
 	actor: Node3D, dt: float, distance: float, motion: float,
 	reach: float, contact: float, rise: float, defer_pose: bool
@@ -802,7 +834,7 @@ func _paw(
 	var hold := _plant < 0. and (_rushing or _finishing_rush)
 	var brace := _plant * (1. if back or not pad or hold else .29)
 	if pad:
-		lift += .06 * sin(PI * clampf(_plant / .28, 0., 1.)) if not back else 0.
+		lift += .06 * sin(PI * _lunge_lift) if not back else 0.
 	elif part == _parts.ForeL:
 		lift += .068 * sin(PI * clampf(_plant / .19, 0., 1.))
 		brace *= .16

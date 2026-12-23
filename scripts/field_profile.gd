@@ -1771,6 +1771,50 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, kn
 			if OS.has_feature("web"):
 				await _wait_for_capture(key)
 	actor.free()
+	if not (goblin or newt or lockjaw):
+		await _bite_study(snapshot)
+
+
+func _bite_study(snapshot: Dictionary) -> void:
+	var wolf = _wildlife(snapshot, true)
+	var hero = game.actors[snapshot.party[int(snapshot.leader)].id]
+	var camera: Camera3D = game.camera
+	hero.show()
+	hero.set_process(false)
+	hero.ring.hide()
+	hero.badge.hide()
+	hero.position = wolf.position + wolf.basis.z * 1.73
+	hero.goal = hero.position
+	hero.rotation.y = wolf.rotation.y + PI
+	for i in 60:
+		hero._process(1. / 60.)
+		wolf._process(1. / 60.)
+	var center: Vector3 = wolf.position.lerp(hero.position, .43) + Vector3.UP * .94
+	camera.global_position = center + wolf.basis * Vector3(-4.92, .56, .39)
+	_focus_study(center)
+	var contacts := []
+	wolf.melee_contact.connect(func(_edge): contacts.append(true))
+	wolf.gesture("hit")
+	wolf.strike_at(hero.position, hero)
+	var captured := false
+	for tick in 46:
+		wolf._process(1. / 60.)
+		var key := ""
+		if tick == 1:
+			key = "fenn-bite0"
+		elif not captured and not contacts.is_empty():
+			captured = true
+			key = "fenn-bite1"
+		elif tick == 45:
+			key = "fenn-bite2"
+		if key.is_empty():
+			continue
+		await RenderingServer.frame_post_draw
+		_capture_motion(key, {"tick": tick, "contacts": contacts.size(), "camera": _benchmark_camera()})
+		if OS.has_feature("web"):
+			await _wait_for_capture(key)
+	hero.set_process(true)
+	wolf.free()
 
 
 func _escape_study(place: String, court_flight := false) -> void:

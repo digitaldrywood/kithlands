@@ -99,7 +99,9 @@ const stagedFrames = courtFlight
             : stoneFlight
               ? 17
               : wolfFit || goblinFit || newtFit || lockjawFit
-                ? 16
+                ? wolfFit
+                  ? 19
+                  : 16
                 : escapePath
                   ? 39
                   : crossSlope || forage
@@ -1193,7 +1195,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin|reef_mantis|kiln_newt|lockjaw|archivist|tollkeeper|boss)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-bite\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -1461,6 +1463,16 @@ async function capture(dir) {
         }
       }
     } else if (wolfFit || goblinFit || newtFit || lockjawFit) {
+      if (wolfFit) {
+        const frames = [0, 1, 2].map((i) => views.get("fenn-bite" + i));
+        if (
+          frames[0]?.contacts !== 0 ||
+          frames[1]?.contacts !== 1 ||
+          frames[2]?.contacts !== 1 ||
+          !(frames[0].tick < frames[1].tick && frames[1].tick < frames[2].tick)
+        )
+          errors.push("Expected one wolf bite between windup and recovery");
+      }
       const prefix = lockjawFit
         ? "fenn-lockjaw"
         : newtFit

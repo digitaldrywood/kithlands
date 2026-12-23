@@ -76,6 +76,7 @@ func _run() -> void:
 		for size in [1., 1.52, 1.66]:
 			for side in [-1., 1.]:
 				_crossing_bite(rate, size, side)
+			_bite_height(rate, size)
 			_stun(rate, size)
 			_track(rate, size)
 			_track(rate, size, true)
@@ -875,6 +876,55 @@ func _bite(rate: int, size: float, side: float, moving: bool) -> void:
 	var label := "bite %d Hz scale %.2f side %d moving %s" % [rate, size, side, moving]
 	print("%s lateral %s" % [label, offsets])
 	_check(offsets.size() == 1 and offsets[0] < .025 * size, label + " jaw missed mark")
+	wolf.free()
+
+
+func _bite_height(rate: int, size: float) -> void:
+	var wolf := ACTOR.new()
+	var hero := ACTOR.new()
+	root.add_child(wolf)
+	root.add_child(hero)
+	wolf.set_process(false)
+	hero.set_process(false)
+	var record := {"id": "slope", "kind": "wolf", "x": 0., "z": 0.}
+	if size == 1.66:
+		record.variant = "guardian"
+	elif size > 1.:
+		record.model = "wolf"
+	wolf.spawn(record, true)
+	hero.spawn({"hero_id": "alden", "id": "0", "x": 0., "z": 1.78}, false)
+	var dt := 1. / rate
+	var heights := []
+	var drift := 0.
+	var lift := 0.
+	var lowest := 0.
+	for dy in [-.36, 0., .36]:
+		wolf.rotation.y = 0.
+		hero.position = Vector3(0., dy, 1.78)
+		for i in rate:
+			wolf._process(dt)
+		var feet := _feet(wolf)
+		wolf.gesture("hit")
+		wolf.strike_at(hero.position, hero)
+		wolf.melee_contact.connect(func(_edge):
+			var jaw: Node3D = wolf._creature._parts.Jaw
+			heights.append(jaw.to_global(Vector3(0., 0., .29)).y)
+		, CONNECT_ONE_SHOT)
+		for i in rate:
+			hero.position.x += dt * .3
+			wolf._process(dt)
+			var points := _feet(wolf)
+			for j in [1, 3]:
+				drift = maxf(drift, feet[j].distance_to(points[j]))
+				lift = maxf(lift, points[j].y)
+			for point in points:
+				lowest = minf(lowest, point.y)
+		_check(wolf._creature._bite_adjustment == Vector2.ZERO, "Bite adjustment remained after recovery")
+	print("bite-height ", rate, " ", size, " ", heights, " drift ", drift, " lift ", lift, " lowest ", lowest)
+	_check(heights.size() == 3 and heights[0] < heights[1] and heights[1] < heights[2], "Bite missed the grade")
+	_check(heights.size() == 3 and heights[2] - heights[0] > .45 and absf(heights[1] - .97) < .06, "Bite height did not track the hero")
+	_check(drift < .04 and lift < .001 and lowest > -.001, "Wolf lost its footing during a bite")
+	hero.free()
 	wolf.free()
 
 

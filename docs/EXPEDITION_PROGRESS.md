@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Wolf bite height
+
+In [the original Metal views](proofs/expedition-bite-height-Y7hvd4eV/before.webp), the jaw stayed at the same height even when Alden stood 36 cm higher or lower. The [revised views](proofs/expedition-bite-height-Y7hvd4eV/after.webp) show bounded neck rotation and forward reach. Each row compares the same wolf size with the target below, level and above. A large wolf reaching downhill can still stop short of the torso. The adjustment preserves the original hit window and does not move the collision body.
+
+[Headless measurements](proofs/expedition-bite-height-Y7hvd4eV/contact.csv) cover a hero moving sideways at 0.3 m/s on three different elevations, three sizes and 30, 60 and 120 Hz. Rear paw lift stayed below 0.1 mm and horizontal drift below 4 cm. The test uses a level support plane under the wolf and varies the target elevation. In [Chrome at the Fenn crossing](proofs/expedition-bite-height-Y7hvd4eV/browser.webp), the contact count progressed from zero to one and stayed at one through recovery. Captured with FIELD_PROFILE=1 and FIELD_WOLF_FIT=1 node client/e2e/expedition-benchmark.mjs 24253. Godot headless field_creature_contact_test.gd, field_contacts_test.gd and field_reactions_test.gd passed. The Mac app passed creation and save reload for all nine founders.
+
 ## December 23 · Keystone paths
 
 [At the fork](proofs/expedition-keystone-VlHwBSWe/fork.webp), Alden can take Wet stone or Oarsman. Either opens Last plank at 25 points. [Last stand](proofs/expedition-keystone-VlHwBSWe/keystone.webp) then costs the 31st point and adds healing to the signature attack. Earlier builds retain their ranks until reset. TestTalentTreeCareers covers both routes in all 36 trees. TestTalentFinishers checks all 36 keystones across eight triggered effects.
