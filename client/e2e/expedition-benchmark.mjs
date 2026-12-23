@@ -979,6 +979,7 @@ async function capture(dir) {
         (partyStudy ? "&death_party=1" : "") +
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
+        (climate && process.env.FIELD_RIDGES === "1" ? "&ridges=1" : "") +
         (patrolSites ? "&patrol_sites=1" : "") +
         (air ? "&air=1" : "") +
         (conversation ? "&conversation=1" : "") +

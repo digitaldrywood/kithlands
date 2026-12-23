@@ -11,6 +11,7 @@ var _timed_viewport := RID()
 var _fighting := 0
 var _sampling := false
 var _failed := false
+var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
 var _coast_motion := false
 var _coast_recording: CoastRecording
 var _bridge_angles := false
@@ -345,6 +346,7 @@ func _tour() -> void:
 			return
 		far_planes = "far_planes=1" in flags
 		if "climate=1" in flags:
+			_ridges = "ridges=1" in flags
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
 		brake_turn = "brake_turn=1" in flags
 		jump_study = "jump_study=1" in flags
@@ -1603,10 +1605,22 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 	game.hud.hide()
 	game.sky.hide()
 	Graphics.apply(game, settings)
+	var camera_pose: Transform3D = game.camera.global_transform
+	var target: Vector3 = game.center + Vector3.UP * .93
+	if _ridges:
+		var chapter: Dictionary = game.region.prologues[place]
+		var east: Vector2 = chapter.center
+		for room in chapter.rooms:
+			var bounds: Rect2 = room.rect
+			if bounds.size.x >= 10. and bounds.end.x > east.x:
+				east = Vector2(bounds.end.x - .25, bounds.get_center().y)
+		target = Vector3(east.x, game.region.footing.dressing.height(east) + 1.3, east.y)
+		game.camera.global_position = target + Vector3(-8., 3.4, 2.)
+		_focus_study(target)
 	for view in ["sun", "moon", "weather"]:
 		report.look = "auto" if view == "weather" else view
 		game.climate.update(game.center, place, true, false, report)
-		game.climate.camera_depth(game.camera.global_position.distance_to(game.center + Vector3.UP * .93), game.camera.far)
+		game.climate.camera_depth(game.camera.global_position.distance_to(target), game.camera.far)
 		await get_tree().create_timer(.8).timeout
 		await RenderingServer.frame_post_draw
 		var key: String = "%s-climate-%s" % [place, view]
@@ -1624,6 +1638,7 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		})
 		if OS.has_feature("web"):
 			await _wait_for_capture(key)
+	game.camera.global_transform = camera_pose
 	Graphics.apply(game, original)
 	game.climate.update(game.center, place, true, false, snapshot.sky)
 	game.hud.show()
