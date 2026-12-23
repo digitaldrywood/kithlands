@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Passing an escort
+
+[The Vale](proofs/expedition-guide-qODgvpH5/alden.webp) and [Glasshouse Hollow](proofs/expedition-guide-qODgvpH5/fenn.webp) show the guide yielding as the player reverses. Chrome passed node client/e2e/expedition-turn.mjs 24288 --guide --escort with both --reverse and --bend. The guide accounts for the party and mount footprints without moving the server’s quest destination.
+
+[54 blocked-lane crossings](proofs/expedition-guide-qODgvpH5/crossings.txt) cover both directions of avoidance on a grade with all nine guides at 30, 60 and 120 Hz. The hero reverses immediately or waits 0.8 seconds. The minimum distance from the guide’s center to the player footprint was 0.537 m. Each guide stayed clear of the obstruction, settled and returned within 5 mm of the paused quest position. These are controlled headless measurements. The Chrome route checks cover ordinary in-game turns.
+
+Godot headless scripts/field_civic_test.gd passed with --escort, --instructors, --instructor-crossing and --departure. TestVisitGuideEscort, TestVisitGuideClaim, TestPausedGuideLocation and TestGuideReunion passed in server/cmd/mill_preview.
+
 ## December 23 · Exposed paving and timber
 
 [Vale market](proofs/expedition-paving-FFZt8OxG/vale.webp), [Chain Bridge](proofs/expedition-paving-FFZt8OxG/brin.webp) and [Clinker landing](proofs/expedition-paving-FFZt8OxG/clinker.webp) show rain or ash reaching exposed paving and boards. Each comparison shows Metal above Chrome, clear skies on the left and local weather on the right. Sheltered floors retain their own materials.
