@@ -6,9 +6,10 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { chromium } from "@playwright/test";
+import { chromium, webkit } from "@playwright/test";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 
+const engine = process.argv.includes("--webkit") ? webkit : chromium;
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
@@ -204,7 +205,7 @@ async function run() {
   ]);
   assert(Number(bound) > 0);
   const base = "http://127.0.0.1:" + bound;
-  context = await chromium.launchPersistentContext(join(dir, "profile"), {
+  context = await engine.launchPersistentContext(join(dir, "profile"), {
     viewport: phone
       ? { width: 390, height: 844 }
       : portrait
@@ -212,7 +213,7 @@ async function run() {
         : { width: 1280, height: 720 },
     hasTouch: !keyboard,
     headless: true,
-    ...(process.platform === "darwin"
+    ...(engine === chromium && process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
   });
