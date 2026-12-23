@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Crossing a terrain edge
+
+[Embedded Metal views](proofs/expedition-seams-wx2pfZtQ/seams.webp) show Confluence and Sootscar before the change in the first two rows and after in the last two. Each row follows the party from 20 cm before the boundary to 20 cm past it, then a metre past. Near a crossing, the renderer keeps the existing tiles for reversals within 75 cm of the last load. Re-entering the region still loads immediately.
+
+For 48 measured reversals between ±20 cm after four warmups, the median headless time inside follow fell from 1.67 to 0.20 ms at (480, −120) and 2.21 to 0.57 ms at (27.5, 320). The old ring changed 48 times at each seam and the new one stayed in place. Crossing by ±1.5 m still shifted the ring on all 48 samples. These timings include scene updates and exclude GPU rendering. The tile lifetime test checks repeated reversals, all 25 terrain cells on a full crossing, region departure and re-entry under Forward+ and Compatibility.
+
 ## December 23 · Ten doorways
 
 The first five [Confluence sites](proofs/expedition-portals-E4ij8G6y/confluence.webp) and the [remaining three plus Sootscar and Cloudbreak](proofs/expedition-portals-E4ij8G6y/roads.webp) show pairs before and after the change in daylight, wet night and simulated snowfall. Each kiln lights the ground in front of the door. The two glasshouse lamps cast cool light on the threshold. The 30 embedded Metal pairs had the same draw counts before and after. The region climate, tile lifetime and exterior tests passed under Forward+ and GL Compatibility in headless mode. Browser appearance at those cameras remains unchecked.

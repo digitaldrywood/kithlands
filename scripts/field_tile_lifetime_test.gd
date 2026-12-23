@@ -31,9 +31,11 @@ func _run() -> void:
 		land.setup(frame.world, sky)
 	_check_edges()
 	await _visit(frontier, Vector3(480, 0, -120))
+	await _check_seam(frontier, Vector3(480., 0., -120.))
 	_check_thresholds(frontier, 4)
 	await _check_archive(frontier)
 	await _visit(roads, Vector3(0, 0, 271))
+	await _check_seam(roads, Vector3(27.5, 0., 320.))
 	_check_thresholds(roads, 1)
 	roads.follow(Vector3(0, 0, 419))
 	if roads._sunwash:
@@ -349,6 +351,39 @@ func _check_edges() -> void:
 			push_error("Lost spill or contact at tile edge " + str([cell, cool, warm, base]))
 			failed = true
 	tile.free()
+
+
+func _check_seam(land, edge: Vector3) -> void:
+	var side := Vector3.BACK * .2
+	land.follow(edge - side)
+	var before: Vector2i = land._stream_center
+	var rim: Dictionary = land._outskirts.duplicate()
+	for tick in 12:
+		land.follow(edge + (side if tick % 2 == 0 else -side))
+		if land._stream_center != before or land._outskirts != rim:
+			push_error("Short reversals rebuilt terrain at " + str(edge))
+			failed = true
+			break
+	land.follow(edge + Vector3.BACK)
+	var next := before + Vector2i.DOWN
+	for x in range(-2, 3):
+		for z in range(-2, 3):
+			var cell := next + Vector2i(x, z)
+			var full: bool = land._tiles.has(cell)
+			if full == land._outskirts.has(cell) or (not full and maxi(absi(x), absi(z)) < 2):
+				push_error("Incomplete terrain after crossing " + str(cell))
+				failed = true
+	if land._stream_center != next:
+		push_error("Terrain did not advance beyond " + str(edge))
+		failed = true
+	land.follow(Vector3.ZERO)
+	await process_frame
+	land.follow(edge - side)
+	if land._stream_center != before or not _check_rim(land):
+		push_error("Terrain did not resume after re-entry at " + str(edge))
+		failed = true
+	land.follow(Vector3.ZERO)
+	await process_frame
 
 
 func _visit(land, point: Vector3) -> void:

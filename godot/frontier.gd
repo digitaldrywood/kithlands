@@ -48,6 +48,7 @@ var _tiles: Dictionary = {}
 var _thresholds := {}
 var _outskirts: Dictionary = {}
 var _stream_center := Vector2i.ZERO
+var _stream_origin := Vector2.ZERO
 var _tile_indices := PackedInt32Array()
 var _terrain_cache: Dictionary[Vector2, TerrainTile] = {}
 var _progress: Dictionary = {}
@@ -326,8 +327,9 @@ func _district(z: float) -> int:
 
 func _stream(p: Vector2) -> void:
 	var key := Vector2i((p / TILE).floor())
-	if key == _stream_center and not _tiles.is_empty():
+	if not _tiles.is_empty() and (key == _stream_center or p.distance_squared_to(_stream_origin) < .75 * .75):
 		return
+	_stream_origin = p
 	_stream_center = key
 	# Load the nearby cells before they can enter the camera frustum.
 	for x in range(key.x - 2, key.x + 3):
