@@ -206,6 +206,7 @@ func _hare_hop(a: Dictionary, dt: float, t: float, resting: bool) -> void:
 func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 	# Small animals follow a local plane spanning both pairs of feet.
 	# Keep the heading horizontal in plan view and avoid shearing the limbs.
+	var crouch := 0.
 	if elevation.is_valid():
 		var root: Node3D = a.root
 		var z := root.basis.z.slide(Vector3.UP).normalized()
@@ -213,7 +214,10 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 		var p := root.position
 		_center_height = elevation.call(p)
 		var span := .286 if a.species == "Fox" else .172
-		z.y = (elevation.call(p + z * span) - elevation.call(p - z * span)) / (2. * span)
+		var front: float = elevation.call(p + z * span)
+		var rear: float = elevation.call(p - z * span)
+		crouch = clampf(_center_height - (front + rear) * .5, 0., .035)
+		z.y = (front - rear) / (2. * span)
 		x.y = (elevation.call(p + x * .14) - elevation.call(p - x * .14)) / .28
 		var up := z.cross(x).normalized()
 		root.basis = Basis(up.cross(z).normalized(), up, z.normalized())
@@ -228,7 +232,7 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 			a.forage = move_toward(float(a.get("forage", 0.)), float(resting), dt * (4. if resting else 6.))
 			var attention := smoothstep(0., 1., float(a.forage))
 			var digging := smoothstep(.14, .71, twitch) * attention
-			body.position.y = .396 - .017 * absf(stride) - .036 * digging
+			body.position.y = .396 - .017 * absf(stride) - .036 * digging - crouch
 			body.rotation.x = .03 * stride + .22 * digging
 			var muzzle: Node3D = body.get_node("FoxHead")
 			muzzle.rotation.x = .79 * digging + .07 * sin(t * 12.) - .19 * minf(1., a.alert) * (1. - attention)
@@ -347,6 +351,9 @@ func _newt_step(a: Dictionary, joint: String, phase: float, moving: bool, dt: fl
 		state.lift = move_toward(state.lift, 0., dt * .48)
 	elif phase <= .5:
 		state.lift = 0.
+	if elevation.is_valid():
+		var sole_point := sole * Vector3(.034 * signf(rest.x), -.024, .067)
+		target.y = a.home.y + elevation.call(target + sole_point) - sole_point.y
 	target.y += state.lift
 	var offset: Vector3 = a.body.transform.affine_inverse() * (base.affine_inverse() * target) - upper.position
 	_fold_leg(upper, shin, pad.position, offset)

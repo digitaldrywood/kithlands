@@ -235,7 +235,7 @@ func _trail_stance(animal: Dictionary, key: String) -> bool:
 	return fposmod(phase, 1.) <= (.41 if animal.species == "Fox" else .5)
 
 
-func _trail_ground(place: String, species: String, deck: float) -> void:
+func _trail_ground(place: String, species: String, deck: float, slope := 0., hz := 60) -> void:
 	var field := preload("res://field_footing.gd").new()
 	var residents := preload("res://region_residents.gd").new()
 	root.add_child(residents)
@@ -247,6 +247,8 @@ func _trail_ground(place: String, species: String, deck: float) -> void:
 		var paving := PlaneMesh.new()
 		paving.size = Vector2(5., 5.)
 		field.place(paving, Transform3D(Basis.IDENTITY, Vector3(0., deck, 2.77)), true)
+	if slope:
+		den.elevation = func(at: Vector3): return slope * smoothstep(.18, .78, at.x) + (at.z - 2.77) * .08
 	animal.wait = .25
 	animal.alert = 1.
 	var peak := 0.
@@ -262,19 +264,21 @@ func _trail_ground(place: String, species: String, deck: float) -> void:
 		for suffix: String in (["0", "1", "2", "3"] if species == "Crab" else ["L", "R"]):
 			var paw: MeshInstance3D = animal.body.find_child(prefix + suffix, true, false)
 			soles[paw] = paw.mesh.get_faces()
-	for frame in 60:
-		den._advance(Vector3.ZERO, frame / 60., {}, 1. / 60.)
+	for frame in hz:
+		den._advance(Vector3.ZERO, float(frame) / hz, {}, 1. / hz)
 		for paw: MeshInstance3D in soles:
 			if not _trail_stance(animal, paw.name):
 				continue
 			var bottom := INF
 			for vertex: Vector3 in soles[paw]:
-				bottom = minf(bottom, (paw.global_transform * vertex).y)
-			peak = maxf(peak, absf(bottom - deck))
+				var at := paw.global_transform * vertex
+				var height: float = den.elevation.call(at) if slope else deck
+				bottom = minf(bottom, at.y - height)
+			peak = maxf(peak, absf(bottom))
 			if animal.pace == 1. and animal.u > 0.:
 				planted[paw] = true
-	print(species, " ground ", deck, " planted error ", peak, " moving feet ", planted.size())
-	if peak > .005 or planted.size() != soles.size():
+	print(species, " Hz ", hz, " ground ", deck, " slope ", slope, " planted error ", peak, " moving feet ", planted.size())
+	if peak > (.005 if not slope else .01) or planted.size() != soles.size():
 		failed = true
 	residents.free()
 
@@ -285,6 +289,12 @@ func _run() -> void:
 		_trail_ground("rook", "Newt", deck)
 		_trail_ground("alden", "Hare", deck)
 		_trail_ground("fenn", "Crab", deck)
+	for hz in [30, 60, 120]:
+		for slope in [-.085, .085]:
+			_trail_ground("kest", "Fox", 0., slope, hz)
+			_trail_ground("rook", "Newt", 0., slope, hz)
+			_trail_ground("alden", "Hare", 0., slope, hz)
+			_trail_ground("fenn", "Crab", 0., slope, hz)
 	for hz in [24, 60, 120]:
 		_fox_forage(hz)
 	if "--fox-forage" in OS.get_cmdline_user_args():
