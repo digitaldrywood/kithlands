@@ -118,20 +118,24 @@ const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const farPlanes = process.env.FIELD_FAR_PLANES === "1";
 const foundations = process.env.FIELD_FOUNDATIONS === "1";
 const banks = process.env.FIELD_BANKS === "1";
-const climate = banks || foundations || process.env.FIELD_CLIMATE === "1";
-if (banks && foundations)
-  throw Error("Run FIELD_BANKS separately from FIELD_FOUNDATIONS");
-const climateViews = banks
-  ? ["bank", "basin"]
-  : foundations
-    ? ["house", "hall"]
-    : ["sun", "moon", "weather"];
+const beyond = process.env.FIELD_BEYOND === "1";
+const pairedClimate = banks || foundations || beyond;
+const climate = pairedClimate || process.env.FIELD_CLIMATE === "1";
+if ([banks, foundations, beyond].filter(Boolean).length > 1)
+  throw Error("Run FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately");
+const climateViews = beyond
+  ? ["wide", "near"]
+  : banks
+    ? ["bank", "basin"]
+    : foundations
+      ? ["house", "hall"]
+      : ["sun", "moon", "weather"];
 if (
-  (foundations || banks) &&
+  pairedClimate &&
   (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
 )
   throw Error(
-    "Run foundation and bank studies separately from ridge and booth captures",
+    "Run paired climate studies separately from ridge and booth captures",
   );
 const booths =
   process.env.FIELD_BOOTH_WALK === "1" &&
@@ -181,6 +185,17 @@ function checkView(key, sample, requireFog = true) {
 }
 
 async function climateFronts() {
+  if (beyond)
+    return {
+      vale: "Fair",
+      delta: "Fair",
+      brine: "Fair",
+      rowan: "Fair",
+      clinker: "Fair",
+      rime: "Fair",
+      vault: "",
+      court: "",
+    };
   const data = async (name) =>
     JSON.parse(
       await readFile(
@@ -265,7 +280,7 @@ function checkClimate(views, fronts) {
       baseline ??= pose;
       const clear = place === "fenn" ? "Clear tide" : "Fair";
       if (
-        (foundations || banks
+        (pairedClimate
           ? view !== climateViews[0] && pose === baseline
           : pose !== baseline) ||
         sample.layered !== (sample.camera.length === 17) ||
@@ -274,9 +289,12 @@ function checkClimate(views, fronts) {
         !Number.isFinite(sample.curve) ||
         (sample.layered ? sample.curve <= 0 : sample.curve !== 0) ||
         sample.active !== place ||
-        sample.front !== (view === "weather" ? front : clear) ||
+        (sample.front !== (view === "weather" ? front : clear) &&
+          !(beyond && front === "" && sample.front === "")) ||
         sample.hour !== (view === "moon" ? 22 : 12) ||
-        sample.far !== 42 ||
+        (beyond
+          ? !Number.isFinite(sample.far) || sample.far < 36 || sample.far > 140
+          : sample.far !== 42) ||
         !(sample.calls > 0) ||
         !(sample.sun > 0)
       )
@@ -993,7 +1011,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather|house|hall|bank|basin)|[012]) (\{.*\})/,
+            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather|house|hall|bank|basin|wide|near)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
@@ -1066,6 +1084,7 @@ async function capture(dir) {
         (climate ? "&climate=1" : "") +
         (foundations ? "&foundations=1" : "") +
         (banks ? "&banks=1" : "") +
+        (beyond ? "&beyond=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"
           : "") +

@@ -11,6 +11,7 @@ var _timed_viewport := RID()
 var _fighting := 0
 var _sampling := false
 var _failed := false
+var _beyond := OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _foundations := OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
@@ -471,6 +472,7 @@ func _tour() -> void:
 		geology = "geology=1" in flags or sweep or bounce or _coast_motion
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
+		_beyond = "beyond=1" in flags
 		_banks = "banks=1" in flags
 		garden = "garden=1" in flags
 		patrol_sites = "patrol_sites=1" in flags
@@ -507,7 +509,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _foundations or _banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
+	benchmark = benchmark or _beyond or _foundations or _banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -526,8 +528,11 @@ func _tour() -> void:
 	if strike_turn:
 		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study)
 		return
-	if benchmark and garden:
-		await _garden()
+	if benchmark and (garden or _beyond):
+		if _beyond:
+			await _beyond_study()
+		else:
+			await _garden()
 		print("PROFILE incomplete" if _failed else "PROFILE finished")
 		if not OS.has_feature("web"):
 			await game.shutdown(int(_failed))
@@ -1895,6 +1900,75 @@ func _booth_walk(place: String, chapter: Dictionary) -> void:
 	game.weather.track(game.state, game.actors)
 
 
+func _capture_climate(place: String, view: String, active: String) -> void:
+	var key: String = "%s-climate-%s" % [place, view]
+	var sky: Environment = game.climate.environment.sky
+	var layered := sky.fog_mode == Environment.FOG_MODE_DEPTH
+	var camera := _benchmark_camera()
+	if not layered:
+		camera.resize(15)
+	_capture_motion(key, {
+		"camera": camera, "far": game.camera.far,
+		"layered": layered, "density": sky.fog_density, "curve": sky.fog_depth_curve if layered else 0., "front": game.climate.daylight.key[2],
+		"sun": game.weather.sun.light_energy, "hour": game.climate.daylight.key[1],
+		"hud": game.hud.visible or game.sky.visible, "active": active,
+		"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+	})
+	if OS.has_feature("web"):
+		await _wait_for_capture(key)
+
+
+func _beyond_study() -> void:
+	const Graphics := preload("res://graphics_profile.gd")
+	var anchors := {
+		"vale": Vector2(-6, -.45), "brine": Vector2(5, 164), "rowan": Vector2(-23, 246),
+		"clinker": Vector2(15, 321), "rime": Vector2(-6, 397), "delta": Vector2(6, 486),
+		"vault": Vector2(208, 0), "court": Vector2(350, 22),
+	}
+	var baseline: Dictionary = game.state.duplicate(true)
+	var settings: Dictionary = game.shelf.settings.values.duplicate()
+	settings.graphics = Graphics.Level.HIGH
+	Graphics.apply(game, settings)
+	for place in anchors:
+		var anchor: Vector2 = anchors[place]
+		var packet := baseline.duplicate(true)
+		_stage_region(packet, {"id": "", "name": ""})
+		packet.erase("contract_id")
+		packet.sky.place = "vale" if place in ["vault", "court"] else place
+		packet.sky.look = "sun"
+		packet.sky.minute = 720
+		packet.sky.weather = "Fair"
+		for member in packet.party:
+			member.x = anchor.x + 1.2 * (int(member.id) - int(packet.leader))
+			member.z = anchor.y
+		game.set_process(true)
+		game.receive(packet)
+		var deadline := Time.get_ticks_msec() + 60000
+		while game.landscapes.pending or Vector2(game.center.x, game.center.z).distance_to(anchor) > .3:
+			if Time.get_ticks_msec() > deadline:
+				push_error("No arrival in " + place + " at " + str(game.center))
+				_failed = true
+				return
+			await get_tree().process_frame
+		game.link.set_process(false)
+		game.curtain.hide()
+		await get_tree().create_timer(.7).timeout
+		game.set_process(false)
+		game.hud.hide()
+		game.sky.hide()
+		var active: String = game.climate.district if game.climate.district else game.climate.active
+		if active.is_empty():
+			active = "vale"
+		var target: Vector3 = game.center + Vector3.UP * .93
+		for view in ["wide", "near"]:
+			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
+			game.camera.global_position = target + eye
+			_focus_study(target)
+			await get_tree().create_timer(.8).timeout
+			await RenderingServer.frame_post_draw
+			await _capture_climate(place, view, active)
+
+
 func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 	const Graphics := preload("res://graphics_profile.gd")
 	var original: Dictionary = game.shelf.settings.values.duplicate()
@@ -1970,21 +2044,7 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		game.climate.camera_depth(game.camera.global_position.distance_to(target), game.camera.far)
 		await get_tree().create_timer(.8).timeout
 		await RenderingServer.frame_post_draw
-		var key: String = "%s-climate-%s" % [place, view]
-		var sky: Environment = game.climate.environment.sky
-		var layered := sky.fog_mode == Environment.FOG_MODE_DEPTH
-		var camera := _benchmark_camera()
-		if not layered:
-			camera.resize(15)
-		_capture_motion(key, {
-			"camera": camera, "far": game.camera.far,
-			"layered": layered, "density": sky.fog_density, "curve": sky.fog_depth_curve if layered else 0., "front": game.climate.daylight.key[2],
-			"sun": game.weather.sun.light_energy, "hour": game.climate.daylight.key[1],
-			"hud": game.hud.visible or game.sky.visible, "active": game.region._active_land,
-			"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-		})
-		if OS.has_feature("web"):
-			await _wait_for_capture(key)
+		await _capture_climate(place, view, game.region._active_land)
 	if _ridges and _booths:
 		report.look = "sun"
 		game.climate.update(game.center, place, true, false, report)
