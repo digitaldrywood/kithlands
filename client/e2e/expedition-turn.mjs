@@ -637,11 +637,13 @@ for (const [hero, skill] of subjects) {
           frames.push(message.text());
       });
       const rearDraw = process.argv.includes("--rear-draw");
+      const closeDraw = process.argv.includes("--close-draw");
       await page.goto(
         base +
           "/?" +
           prefix +
           "_turn=1" +
+          (closeDraw ? "&close_draw=1" : "") +
           (rearDraw ? "&rear_draw=1" : wristStudy ? "&wrist_study=1" : "") +
           (gripStudy ? "&grip_study=1" : "") +
           (cuff ? "&cuff=" + cuff : "") +
@@ -683,6 +685,14 @@ for (const [hero, skill] of subjects) {
           assert(Math.abs(contact.hit_height - expected) < 0.2);
         }
         if (hero === "kest") assert(contact.offset > 0.18);
+      } else if (closeDraw) {
+        const poses = frames.map((line) =>
+          JSON.parse(line.slice(line.indexOf("{"))),
+        );
+        const release = poses.findIndex((pose) => pose.released);
+        assert(release > 0);
+        assert(poses.every((pose) => !pose.fired));
+        assert(poses.slice(release).every((pose) => pose.contacts === 1));
       } else if (rearDraw) {
         const poses = frames.map((line) =>
           JSON.parse(line.slice(line.indexOf("{"))),

@@ -42,7 +42,7 @@ func _run() -> void:
 			for mode in ["move", "warp", "disappear"]:
 				_case(kind, quiet, mode)
 	for quiet in [true, false]:
-		for mode in ["move", "warp", "replace", "return"]:
+		for mode in ["move", "warp", "replace", "return", "close"]:
 			_chain(quiet, mode)
 	await process_frame
 	print("Flight failures ", failures)
@@ -71,9 +71,11 @@ func _chain(quiet: bool, mode: String) -> void:
 	check(shots.size() == 2 and shots[1] == events[1] and not events[0].has("next_arrow"), "shot grouping")
 	var hits := []
 	var contact := func(hit: Dictionary, _body: Node3D): hits.append(hit.target)
-	feedback.ricochet(Vector3.UP, shots[0], bodies.a, bodies, contact, quiet)
-	var start := Vector3.UP
-	for id in ["a", "b", end]:
+	var start: Vector3 = bodies.a.position + Vector3.UP * 1.1 if mode == "close" else Vector3.UP
+	feedback.ricochet(start, shots[0], bodies.a, bodies, contact, quiet)
+	if mode == "close":
+		check(hits == ["a"] and feedback.get_child_count() == 5, "point-blank shot should only launch the bounce")
+	for id in ["b", end] if mode == "close" else ["a", "b", end]:
 		var stream: MeshInstance3D = feedback.get_child(-1)
 		check(stream.position.is_equal_approx(start), "wrong release point " + id)
 		var motion: Tween = get_processed_tweens().back()

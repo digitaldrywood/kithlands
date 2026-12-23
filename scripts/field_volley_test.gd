@@ -44,6 +44,9 @@ func _run() -> void:
 					_stationary_draw(hero.id, paths[path], hz, 3.12, true)
 					_stationary_draw(hero.id, paths[path], hz, -3.12, true)
 					_stationary_draw(hero.id, paths[path], hz, PI - .0005, false, true)
+					for quiet in [false, true]:
+						for distance in [.75, 1., 1.25, 1.5, 2.]:
+							_moving_draw(hero.id, paths[path], hz, Vector3.ZERO, quiet, distance)
 					for travel in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
 						for quiet in [false, true]:
 							_moving_draw(hero.id, paths[path], hz, travel, quiet)
@@ -141,7 +144,7 @@ func _stationary_draw(id: String, card: Dictionary, hz: int, bearing: float, bra
 	mark.free()
 
 
-func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet: bool) -> void:
+func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet: bool, distance := 5.) -> void:
 	var actor := ACTOR.new()
 	var target := Mark.new()
 	root.add_child(actor)
@@ -170,7 +173,7 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet:
 			actor.update(sample, true, 0., null, true)
 		actor.manual_heading = Vector3.FORWARD
 		if frame == 0:
-			target.position = actor.position + Vector3.BACK * 5. + Vector3.UP * travel.x * .65
+			target.position = actor.position + Vector3.BACK * distance + Vector3.UP * travel.x * .65
 			actor.gesture("spark", "arrow")
 			actor.spell_recipient = target
 		if frame >= 0:
@@ -192,10 +195,19 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet:
 				link.on_skeleton_update()
 			actor.bones._apply()
 			var axis: Vector3 = -volley._arrow.global_basis.x
-			error = rad_to_deg(axis.angle_to(-flight.basis.x))
-			nock_error = volley._arrow.global_position.distance_to(releases[0] + flight.origin)
+			var tip: Vector3 = volley._arrow.global_position + axis.normalized() * volley.LENGTH
+			var passed := (point - tip).dot((point - actor.position).slide(Vector3.UP)) <= 0.
+			if passed:
+				error = 0.
+				nock_error = releases[0].distance_to(point)
+			else:
+				error = rad_to_deg(axis.angle_to(-flight.basis.x))
+				nock_error = volley._arrow.global_position.distance_to(releases[0] + flight.origin)
+			if travel.is_zero_approx():
+				print("RANGE ", id, " ", hz, " ", distance, " ", quiet, " ", passed, " ", nock_error)
+				_check((distance > 1. or passed) and (distance < 2. or not passed), id + " unexpected contact")
 		seen = seen or volley._arrow.visible
-	var label: String = "%s %s %d %s quiet=%s" % [id, card.title, hz, travel, quiet]
+	var label: String = "%s %s %d %s quiet=%s range=%s" % [id, card.title, hz, travel, quiet, distance]
 	print("Moving draw %s speed %.3f miss %.3f nock %.4f" % [label, peak, error, nock_error])
 	print("Rear shot %s start %.3f aim %.5f" % [label, launch_speed, aim_error])
 	_check(launch_speed <= 8. and aim_error < .002, label + " abrupt turn or missed bearing")

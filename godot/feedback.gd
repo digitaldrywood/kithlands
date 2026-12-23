@@ -892,9 +892,17 @@ func ricochet(origin: Vector3, hit: Dictionary, body: Node3D, actors: Dictionary
 			if is_instance_valid(target) and actors.get(next.target) == target:
 				ricochet(body.position + height, next, target, actors, land, quiet)
 	if origin.distance_squared_to(at) < .04:
+		if not hit.has("bounce_from"):
+			_release_sound("arrow", origin)
 		arrival.call()
 	else:
 		spell(origin, at, Color.WHITE, false, false, arrival, body, "arrow", false, quiet, hit.has("bounce_from"))
+
+
+func _release_sound(projectile: String, origin: Vector3) -> void:
+	if listener and SHOT_RELEASE.has(projectile) and _travel_audible():
+		var release: Array = SHOT_RELEASE[projectile]
+		play_effect(release[0], Vector2(origin.x, origin.z), -2. if projectile == "arrow" else -5., release[1])
 
 
 func spell(
@@ -908,9 +916,8 @@ func spell(
 	paint.shader = SHOT if projectile else _trail_program
 	var lift := 0.82 if healing else .04 if melee else 0.22
 	if projectile:
-		if not bounced and listener and arrival.is_valid() and SHOT_RELEASE.has(projectile) and _travel_audible():
-			var release: Array = SHOT_RELEASE[projectile]
-			play_effect(release[0], Vector2(origin.x, origin.z), -2. if projectile == "arrow" else -5., release[1])
+		if not bounced and arrival.is_valid():
+			_release_sound(projectile, origin)
 		var shot: Array = SHOTS.get(projectile, [tint, 0, .28])
 		tint = shot[0]
 		lift = VOLLEY.QUIET_LIFT if quiet else shot[2]

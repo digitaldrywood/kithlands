@@ -476,6 +476,7 @@ func _tour() -> void:
 	var strike_turn := false
 	var air_strike := false
 	var rear_draw := false
+	var close_draw := false
 	var wrist_study := false
 	var cuff_study := ""
 	var grip_study := false
@@ -509,6 +510,7 @@ func _tour() -> void:
 		air_strike = "air_strike=1" in flags
 		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
+		close_draw = "close_draw=1" in flags
 		wrist_study = "wrist_study=1" in flags
 		for mode in ["rigid", "flex"]:
 			if "cuff=" + mode in flags:
@@ -621,7 +623,7 @@ func _tour() -> void:
 		await _brake_turn()
 		return
 	if strike_turn:
-		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study)
+		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study, close_draw)
 		return
 	if benchmark and (garden or _beyond):
 		if _beyond:
@@ -1185,7 +1187,7 @@ func _brake_turn() -> void:
 			index += 1
 
 
-func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float, cuff_study: String) -> void:
+func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float, cuff_study: String, close_draw: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -1214,6 +1216,8 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 			actor._process(1. / 60.)
 	var mark := StrikeMark.new()
 	game.add_child(mark)
+	if close_draw:
+		strike_height = mark.anchor_height
 	if strike_height > 0.:
 		mark.anchor_height = strike_height
 		var point := MeshInstance3D.new()
@@ -1227,9 +1231,19 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 	var flights: Array[Tween] = []
 	var blade := {}
 	if bow:
-		mark.global_position = actor.global_position + Vector3.BACK * 5. + Vector3.UP * .65
+		var offset := Vector3.BACK if close_draw else Vector3.BACK * 5. + Vector3.UP * .65
+		mark.global_position = actor.global_position + offset
 		actor.spell_release.connect(func(point: Vector3, color: Color):
-			game.feedback.spell(point, mark.position + Vector3.UP * mark.anchor_height * .55, color, false, false, Callable(), mark, "arrow")
+			if close_draw:
+				blade.released = true
+				var landed := func(_hit, _body):
+					blade.contacts = blade.get("contacts", 0) + 1
+					mark.get_child(0).scale = Vector3.ONE * 1.8
+				game.feedback.ricochet(point, {"target": "mark"}, mark, {"mark": mark}, landed, false)
+				if blade.has("contacts"):
+					return
+			else:
+				game.feedback.spell(point, mark.position + Vector3.UP * mark.anchor_height * .55, color, false, false, Callable(), mark, "arrow")
 			var motion: Tween = get_tree().get_processed_tweens().back()
 			motion.pause()
 			flights.append(motion)

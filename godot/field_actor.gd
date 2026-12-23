@@ -1144,8 +1144,14 @@ func _process(dt: float) -> void:
 		if bones.support.released:
 			mend_release.emit(weave.origin, weave.tone)
 		if contact:
+			var release: Vector3 = weave.origin
+			if bones.volley.active and bones.volley.target.is_finite():
+				var target: Vector3 = bones.volley.target
+				var shot_line := (target - global_position).slide(Vector3.UP)
+				if (target - release).dot(shot_line) <= 0.:
+					release = target
 			spell_recipient = null
-			spell_release.emit(weave.origin, weave.tone)
+			spell_release.emit(release, weave.tone)
 	elif weave:
 		weave.clear()
 	if contact and bones.has_melee_pose() and not bones.sun_cast:
