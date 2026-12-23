@@ -108,8 +108,18 @@ func _terrain_kit() -> void:
 	for finish in [materials.Conservatory, materials.Furnace]:
 		finish.remove_meta("exterior")
 		exposed.append(finish)
+	var inlay: ShaderMaterial = materials.Sun.duplicate(false)
+	inlay.set_shader_parameter("exterior_finish", true)
+	_weather.surfaces.append(inlay)
+	exposed.append(inlay)
+	for motif in SYMBOLS:
+		_outdoor_floors[motif] = inlay
 	for base in ["Rock", "Wood"]:
 		var finish: ShaderMaterial = materials[base].duplicate(false)
+		finish.set_shader_parameter("exterior_finish", true)
+		if base == "Rock":
+			_facades.Column = finish
+			_facades.Arcade = finish
 		_weather.surfaces.append(finish)
 		exposed.append(finish)
 		for styles in HOUSES.values():
@@ -817,6 +827,8 @@ func _landmark(site: Dictionary) -> void:
 		"gate":
 			marker.damaged = prop("Arch", x, z - 3.23)
 			marker.fixed = prop("Arcade", x, z - 3.23)
+			marker.damaged.material_override = _facades.Arch
+			marker.fixed.material_override = _facades.Arcade
 			for i in [-1, 1]:
 				place("Column", x + 2.73 * i, z - 2.71, 1.19, 0)
 			lamp(x, z - 2, Color(LIGHTS[band]), 3.15)

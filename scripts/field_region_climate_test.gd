@@ -447,7 +447,14 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	_check_lamp_sources(crossing, 40)
 	crossing._landmark({"id": "camp", "prop": "camp", "x": 480., "z": 40.})
 	crossing._landmark({"id": "cf13", "prop": "bridge", "x": 720., "z": 120.})
+	crossing._landmark({"id": "cf15", "prop": "gate", "x": 560., "z": 120.})
+	for motif in crossing.SYMBOLS:
+		crossing.place(motif, 560., 120., 1., 0.)
 	crossing.flush()
+	var gate: Dictionary = crossing._markers.cf15
+	for arch in [gate.damaged, gate.fixed]:
+		_check(arch.material_override == crossing._facades.Column, "Gate and supports use different finishes")
+		_check(arch.material_override.get_shader_parameter("exterior_finish"), "Gate missed exterior lighting")
 	var restored := 0
 	var permanent := 0
 	for board in crossing.find_children("*", "MeshInstance3D", true, false):
@@ -461,6 +468,17 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	_check(restored == 6 and permanent == 8, "Chain bridge board count changed")
 	var channel: ShaderMaterial = crossing.materials.Ground
 	var islands := _facades(crossing, climate.environment)
+	islands.append(gate.fixed.material_override)
+	for motif in crossing.SYMBOLS:
+		var finish: ShaderMaterial = crossing._outdoor_floors[motif]
+		_check(finish.get_shader_parameter("exterior_finish") and finish.get_shader_parameter("dressed"), motif + " needs exposed cut stone")
+		var count := 0
+		for batch in crossing.get_children():
+			if batch is MultiMeshInstance3D and batch.multimesh.mesh == crossing.library[motif]:
+				_check(batch.material_override == finish, motif + " wrong inlay material")
+				count += batch.multimesh.instance_count
+		_check(count > 0, motif + " missing landmark")
+		islands.append(finish)
 	for z in [-40., 40., 120., -120.]:
 		climate.update(Vector3(480, 0, z), "", true, false, packet)
 		_check_facades(outposts, ground, "Left Rime")
