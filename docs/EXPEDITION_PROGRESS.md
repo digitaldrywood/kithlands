@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Enemy eyes in motion
+
+6d840ce7 adds [moving lids](proofs/expedition-eyelids-SF4SbqMf/lids.webp) to bats, goblins and wolves. They flinch on impact, [keep their eyes shut after falling](proofs/expedition-eyelids-SF4SbqMf/loot.webp) and open them on revival. The three models grew by 144,484 bytes in total. The close views use Metal. [Combat at playing distance](proofs/expedition-eyelids-SF4SbqMf/battle.webp) shows the Quarry Howler and Hushwing in Chrome and the False Witness in WebKit. At this distance the eyes are too small to judge directly.
+
+The field_creature_contact_test.gd headless run covered ordinary creatures and guardians at 12, 30, 60 and 120 Hz. All nine Mac starter checks passed. The full Go suite passed after the combat timing changes. The local web build on 19728 and four idle previews updated with six saves unchanged. The connected session on 23410 stayed on its previous build.
+
 ## December 23 · A speaking portrait
 
 In 17f5df25 a short greeting and a shorter acknowledgment play once. The resident and the portrait share the same mouth movement. Kest’s mandible rotates and Oren’s carved lips part. The [nine pairs on Metal](proofs/expedition-speech-SFsUyyFM/hosts.webp) show each speaker settled, then at 0.22 seconds. [Close views](proofs/expedition-speech-SFsUyyFM/greeting.webp) show the lip seam and bill. Brin’s beard obscures part of the movement. The animation follows a timed gesture, without recorded dialogue. Reduced motion keeps the face still.
