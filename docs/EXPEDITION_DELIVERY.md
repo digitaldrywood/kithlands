@@ -8,7 +8,9 @@
 
 Look for the [shell road meeting the spiral](proofs/expedition-landings-PnFgj1zC/spiral.webp) and [lamps on the north bridge](proofs/expedition-landings-PnFgj1zC/crossing.webp). Try /wave while stationary, or press ? and open [Gestures](proofs/expedition-gestures-tp9dyyx2/tablet.webp). In Glasshouse Hollow, watch the [courier’s tail](proofs/expedition-swimmers-vHaHwJJV/courier.webp) and the [reef mantis strike](proofs/expedition-hammer-TjAgCC4B/reach.webp).
 
-[Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
+[Continue your saved game](http://127.0.0.1:19728/) on the development Mac. The campaign, [practice build](http://127.0.0.1:23409/) and Mac app each use separate saves. Press F8 to save and switch adventures.
+
+At camp, press N and choose a hero portrait. Each hero has three talent trees. Hover over an icon to see the next rank and follow the arrows to its prerequisites. On a touchscreen, tap to inspect and choose Train rank to spend a point. For a Mill Warden, open Reprisal and look at [Vanguard](proofs/expedition-scaling-oSSVpUcu/rank-5.webp). Each rank adds 2% to primary strike damage after weapon power. [Compare the four tank strikes](proofs/expedition-frontline-ycVUp12h/chrome.webp).
 
 [Open the local Apple silicon app](../client/tmp/expedition-18768/Kithlands.app) on the build Mac. It uses separate saves. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to make your own local copy.
 
