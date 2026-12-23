@@ -428,8 +428,42 @@ func _rig(kind: String, variant := "hunter") -> int:
 			flex.call(actor)
 		actor._creature.revive(actor.rig, actor._rest_scale)
 		flex.call(actor)
+	if kind in ["bat", "wolf", "goblin"]:
+		_eyelids(actor, label)
 	actor.free()
 	return anchors.size()
+
+
+func _eyelids(actor: ACTOR, label: String) -> void:
+	var gait = actor._creature
+	var eyes: MeshInstance3D = gait._eyes
+	_check(is_instance_valid(eyes), label + "missing eyelid mesh")
+	if not eyes:
+		return
+	var movement := Vector2.ZERO
+	for surface in eyes.mesh.get_surface_count():
+		var rest: PackedVector3Array = eyes.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var shut: PackedVector3Array = eyes.mesh.surface_get_blend_shape_arrays(surface)[0][Mesh.ARRAY_VERTEX]
+		for i in rest.size():
+			var side := int(rest[i].x > 0.)
+			movement[side] = maxf(movement[side], rest[i].y - shut[i].y)
+	_check(minf(movement.x, movement.y) > .022, label + "incomplete blink")
+	actor.motion = 0.
+	for hz in [12, 30, 60, 120]:
+		var peak := 0.
+		for frame in hz:
+			actor.phase = 3.4 + float(frame) / hz
+			gait.advance(actor, Vector3.ZERO, 1. / hz, 0., 0.)
+			peak = maxf(peak, eyes.get_blend_shape_value(0))
+		_check(peak >= .95 and eyes.get_blend_shape_value(0) == 0., label + "blink at " + str(hz))
+	gait.advance(actor, Vector3.ZERO, .016, 0., 1.)
+	_check(eyes.get_blend_shape_value(0) > .75, label + "no recoil")
+	actor.loot_id = "sample"
+	for tick in 60:
+		gait.fall(actor, 1. / 60.)
+	_check(eyes.get_blend_shape_value(0) == 1., label + "eyes open on defeat")
+	gait.revive(actor.rig, actor._rest_scale)
+	_check(eyes.get_blend_shape_value(0) == 0., label + "eyes shut on revival")
 
 
 func _enemy_lunge(kind: String, hz: int, side: float) -> void:

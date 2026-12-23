@@ -72,6 +72,7 @@ class Piece:
         self.faces = []
         self.slots = []
         self.fibre_normals = {}
+        self.blink = {}
         parts.append(self)
 
     def vert(self, p, c):
@@ -110,6 +111,11 @@ class Piece:
         self.obj = bpy.data.objects.new(self.name, mesh)
         bpy.context.collection.objects.link(self.obj)
         self.obj.location = xyz(self.pivot)
+        if self.blink:
+            self.obj.shape_key_add(name="Basis", from_mix=False)
+            shut = self.obj.shape_key_add(name="Blink", from_mix=False)
+            for index, shift in self.blink.items():
+                shut.data[index].co += shift
         if self.parent:
             self.obj.parent = self.parent.obj
             self.obj.location = xyz(self.pivot - self.parent.pivot)
@@ -277,7 +283,30 @@ def eyes(part, origin, s, k, species="wolf"):
                 + normal * (0.026 * bow - 0.002)
             )
             roll.append((loc, k * (0.005 + 0.006 * bow), k * (0.008 + 0.009 * bow)))
-        part.sweep(roll, lid if sign > 0 else blend(lid, ink, 0.38), 6)
+        start = len(part.vertices)
+        shade = rgb(lid) if sign > 0 else blend(lid, ink, 0.38)
+        part.sweep(roll, shade, 6)
+        prior = None
+        for j in range(11):
+            u = j / 5 - 1
+            bow = (1 - u * u) ** 0.8
+            offset = -0.006 + sign * (0.008 - aperture)
+            slide = Y * offset + normal * 0.005
+            for index in range(start + 6 * j, start + 6 * (j + 1)):
+                part.blink[index] = V(xyz(slide * k * bow))
+            row = []
+            for t, depth, light in [(0, -0.019, 0.64), (0.5, 0.001, 1.06), (1, 0, 0.83)]:
+                rim = roll[j][0]
+                fixed = Y * (sign * 0.012 * (1 - t)) + normal * depth
+                vertex = part.vert(rim + k * fixed, shade * light)
+                row.append(vertex)
+                part.blink[vertex] = V(xyz(slide * (k * bow * t)))
+            if prior:
+                for band in range(2):
+                    quad = (prior[band], row[band], row[band + 1], prior[band + 1])
+                    part.face(0, *(quad if s * sign < 0 else reversed(quad)))
+            prior = row
+    iris_start = len(part.vertices)
     # A ring stack runs from the skull outwards to the dome of the eye.
     rings = [
         (-0.025, half, aperture, ink),
@@ -310,6 +339,13 @@ def eyes(part, origin, s, k, species="wolf"):
         6,
         2,
     )
+    for index in range(iris_start, len(part.vertices)):
+        x, back, y = part.vertices[index]
+        relative = V((x, y, -back)) + part.pivot - p
+        height = relative.y - slope * relative.dot(along)
+        depth = max(0, relative.dot(normal) - 0.006 * k)
+        shift = Y * (-height * 0.96 - 0.006 * k) - normal * (depth * 0.9)
+        part.blink[index] = V(xyz(shift))
 
 
 def wolf():

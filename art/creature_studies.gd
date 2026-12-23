@@ -84,6 +84,11 @@ func run() -> void:
 		actor.phase = 1.03
 		actor.shadow.basis.z.y = grade
 		actor.ring.basis.z.y = grade
+		if OS.get_environment("STUDIO_EYES") == "1":
+			if actor._creature._eyes:
+				await _eyelids(actor, out)
+			actor.free()
+			continue
 		var poses := ["idle", "run", "hit", "field", "brace", "recoil", "fall", "landed", "release"]
 		if OS.get_environment("STUDIO_LOOT") == "1":
 			poses = ["idle", "fall", "loot"]
@@ -157,7 +162,7 @@ func run() -> void:
 			)
 			assert(status == OK)
 		actor.free()
-	if filter.is_empty() and OS.get_environment("STUDIO_LOOT") != "1":
+	if filter.is_empty() and OS.get_environment("STUDIO_LOOT") != "1" and OS.get_environment("STUDIO_EYES") != "1":
 		await wildlife(out)
 	quit()
 
@@ -377,3 +382,23 @@ func targets(out: String) -> void:
 	var file := "homelands.webp" if homelands else ("patrols.webp" if regional else "quarry.webp")
 	var err := atlas.save_webp(out.path_join(file), true, .94)
 	assert(err == OK)
+
+func _eyelids(actor: ACTOR, out: String) -> void:
+	var rig = actor._creature
+	rig.advance(actor, Vector3.ZERO, .016, 0., 0.)
+	var center: Vector3 = {
+		"wolf": Vector3(0., .143, .413),
+		"goblin": Vector3(0., .274, .27),
+		"bat": Vector3(0., 1.199, .227),
+	}[actor.kind]
+	var point: Vector3 = rig._eyes.to_global(center)
+	lens.size = .42 if actor.kind == "bat" else .68
+	lens.position = point + Vector3(1.6, .44, 4.)
+	lens.look_at(point)
+	for tick in 3:
+		rig._close_eyes(.5 * tick)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var path := out.path_join("%s-eyes-%d.png" % [actor.kind, tick])
+		var result := stage.get_texture().get_image().save_png(path)
+		assert(result == OK)

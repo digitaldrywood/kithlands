@@ -8,6 +8,8 @@ var _stone: MeshInstance3D
 var _guardian: RefCounted
 var _native: RefCounted
 var _airborne := false
+var _eyes: MeshInstance3D
+var _lid := 0.
 var _draft := 0.
 var _climb := 0.
 var _fold := 0.
@@ -245,6 +247,9 @@ func bind(body: Node3D) -> void:
 		for node in body.get_children():
 			if node is Node3D:
 				_parts[str(node.name)] = node
+		var face := _parts.get("Cowl", _parts.get("Snout", body)) as MeshInstance3D
+		if face and face.find_blend_shape_by_name("Blink") == 0:
+			_eyes = face
 		_airborne = _parts.has("WingL") or _parts.has("Orbit")
 		if _parts.has("Mask") and _parts.has("LegL0"):
 			_native = preload("res://home_predator_motion.gd").new()
@@ -385,6 +390,12 @@ func _slime_hop(distance: float, dt: float, elite: bool) -> Vector2:
 	return Vector2(4. * t * (1. - t), compression) * _hop_height
 
 
+func _close_eyes(weight: float) -> void:
+	if _eyes and _lid != weight:
+		_lid = weight
+		_eyes.set_blend_shape_value(0, weight)
+
+
 func advance(
 	actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch: float, defer_pose := false, turn := 0.
 ) -> void:
@@ -393,6 +404,10 @@ func advance(
 	var motion: float = actor.motion
 	var phase: float = actor.phase
 	var kind: String = actor.kind
+	if _eyes and not defer_pose:
+		var beat := fposmod(phase + .71, 4.37)
+		var blink := preload("res://pose.gd").blink(beat, dt * (1. + .33 * motion))
+		_close_eyes(maxf(blink * (1. - hit), .82 * smoothstep(.12, .78, flinch)))
 	var distance := displacement.length()
 	var elite: bool = not actor._livery.is_empty()
 	var effort: float = clampf((actor._battle_stage - 1) * .5, 0., 1.)
@@ -1151,6 +1166,7 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	if _guardian:
 		_guardian.reset()
 	_fall = 0.
+	_close_eyes(0.)
 	rig.transform = Transform3D(Basis.from_scale(size), Vector3.ZERO)
 
 
@@ -1166,6 +1182,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 		return false
 	var duration := 1.12 if actor.kind in ["boss", "archivist"] else .86
 	_fall = minf(.70 if holding else 1., _fall + dt / duration)
+	_close_eyes(maxf(_lid, smoothstep(.025, .26, _fall)))
 	var impact := smoothstep(.06, .57, _fall)
 	var settle := smoothstep(.70, 1., _fall)
 	# The landing pose is still once the dissolve begins.
