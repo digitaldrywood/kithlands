@@ -430,6 +430,7 @@ func _tour() -> void:
 	var quivers := false
 	var trail_feet := false
 	var forage := false
+	var court_flight := OS.get_environment("FIELD_COURT_FLIGHT") == "1"
 	var escape_path := false
 	var wolf_fit := false
 	var goblin_fit := OS.get_environment("FIELD_GOBLIN_FIT") in ["1", "knees"]
@@ -542,6 +543,7 @@ func _tour() -> void:
 		quivers = "quivers=1" in flags
 		trail_feet = "trail_feet=1" in flags
 		forage = "forage=1" in flags
+		court_flight = "court_flight=1" in flags
 		escape_path = "escape_path=1" in flags
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
@@ -615,7 +617,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -677,7 +679,7 @@ func _tour() -> void:
 		route = ["kest"]
 	if _banks:
 		route = ["alden", "rook", "oren", "sol"]
-	elif caches or patrol_sites or _roots or _rails or _foundations or not climate_fronts.is_empty():
+	elif court_flight or caches or patrol_sites or _roots or _rails or _foundations or not climate_fronts.is_empty():
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
@@ -740,8 +742,8 @@ func _tour() -> void:
 			await _stone_flight(snapshot)
 		elif wolf_fit or goblin_fit or newt_fit or lockjaw_fit:
 			await _limb_fit(snapshot, goblin_fit, newt_fit, lockjaw_fit, knee_fit)
-		elif escape_path:
-			await _escape_study(place)
+		elif court_flight or escape_path:
+			await _escape_study(place, court_flight)
 			game.set_process(true)
 		elif quivers:
 			await _quiver_study(snapshot)
@@ -1688,7 +1690,7 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, kn
 	actor.free()
 
 
-func _escape_study(place: String) -> void:
+func _escape_study(place: String, court_flight := false) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -1701,6 +1703,27 @@ func _escape_study(place: String) -> void:
 		var center: Vector3 = group.root.global_position
 		group.lift = 0.
 		group.rise_speed = 0.
+		if court_flight:
+			var original := camera.global_transform
+			var fov := camera.fov
+			camera.fov = 19. if group.bird else 13.
+			for tick in 152:
+				camera.global_position = center + Vector3.UP * 12.
+				var visitor := center if tick > 0 and tick <= 60 else center + Vector3.RIGHT * 5.
+				var report := {"weather": "Rain"} if tick > 60 else {}
+				wildlife.follow(visitor, tick / 60. - group.seed, report, 1. / 60.)
+				if tick not in [0, 10, 60, 151]:
+					continue
+				camera.global_position = subject.global_position + Vector3(1.2, 1.9, 2.1)
+				_focus_study(subject.global_position)
+				await RenderingServer.frame_post_draw
+				var key := "%s-flight%03d" % [place, tick]
+				_capture_motion(key, {"tick": tick, "lift": group.lift, "pitch": subject.rotation.x})
+				if OS.has_feature("web"):
+					await _wait_for_capture(key)
+			camera.global_transform = original
+			camera.fov = fov
+			return
 		camera.fov = 28.
 		for tick in 121:
 			camera.global_position = center + Vector3.UP * 12.

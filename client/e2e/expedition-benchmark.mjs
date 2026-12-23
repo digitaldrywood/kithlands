@@ -58,6 +58,7 @@ const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
 const quivers = process.env.FIELD_QUIVERS === "1";
 const trailFeet = process.env.FIELD_TRAIL_FEET === "1";
 const forage = process.env.FIELD_FORAGE === "1";
+const courtFlight = process.env.FIELD_COURT_FLIGHT === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
 const lockjawFit = process.env.FIELD_LOCKJAW_FIT === "1";
 const newtFit = process.env.FIELD_NEWT_FIT === "1";
@@ -83,7 +84,7 @@ const enemyRoster =
     ? await (await import("./expedition-enemy-forms.mjs")).enemyForms()
     : [];
 const formViews = ["front", "side", "rear", "strike"];
-const stagedFrames = quivers
+const stagedFrames = courtFlight ? 36 : quivers
   ? 25
   : trailFeet
     ? 60
@@ -1221,6 +1222,7 @@ async function capture(dir) {
         (newtFit ? "&newt_fit=1" : "") +
         (lockjawFit ? "&lockjaw_fit=1" : "") +
         (wolfFit ? "&wolf_fit=1" : "") +
+        (courtFlight ? "&court_flight=1" : "") +
         (escapePath ? "&escape_path=1" : "") +
         (quivers ? "&quivers=1" : "") +
         (trailFeet ? "&trail_feet=1" : "") +
@@ -1384,6 +1386,17 @@ async function capture(dir) {
           JSON.stringify(rigid.camera) !== JSON.stringify(fitted.camera)
         )
           errors.push("Unmatched " + prefix + " pose " + tick);
+      }
+    } else if (courtFlight) {
+      for (const place of ["alden", "rook", "mira", "brin", "kest", "fenn", "vara", "oren", "sol"]) {
+        for (const tick of [0, 10, 60, 151]) {
+          const key = place + "-flight" + String(tick).padStart(3, "0");
+          const sample = views.get(key);
+          if (sample?.tick !== tick || !Number.isFinite(sample.pitch) ||
+              (tick === 60 && sample.lift < 0.95) ||
+              (tick === 151 && Math.abs(sample.lift - (place === "fenn" ? 0 : -1)) > 0.01))
+            errors.push("Incorrect plaza pose " + key);
+        }
       }
     } else if (escapePath) {
       for (const place of ["alden", "fenn"]) {
