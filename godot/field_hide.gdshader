@@ -202,9 +202,11 @@ void fragment(){
 		float pulse = .80 + .20 * sin(TIME * 3.0);
 		// Widen the band as the silhouette shrinks at field zoom.
 		float wide = smoothstep(5.2, 11.4, -VERTEX.z);
-		float edge = 1.0 - smoothstep(.04, .58 + .22 * wide, grazing);
+		float band = OUTPUT_IS_SRGB ? .58 : .37;
+		float edge = 1.0 - smoothstep(.04, mix(band, .80, wide), grazing);
 		vec3 gold = OUTPUT_IS_SRGB ? vec3(.65,.34,.075) : vec3(1.02,.40,.055);
-		EMISSION += gold * (.085 + .065 * wide + (.84 + .34 * wide) * edge) * pulse;
+		float fill = OUTPUT_IS_SRGB ? .085 : .012;
+		EMISSION += gold * (mix(fill, .15, wide) + (.84 + .34 * wide) * edge) * pulse;
 	}
 	if(focused){
 		// Warm reflected light on grazing facets. At portrait distance
