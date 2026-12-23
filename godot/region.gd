@@ -1674,6 +1674,10 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 				0
 			)
 			lamp(x, z + 0.49, Color(styles[2]), 3, 1.75)
+		elif id == "kest" and plaza.is_equal_approx(_floor_focus) and side < 0:
+			var post := Vector2(x + 1.42, z + .96)
+			place("Beacon", post.x, post.y, .7, 0.)
+			lamp(post.x, post.y, Color(styles[2]), 3.6, 1.49)
 	for k in 105:
 		var p := plaza + Vector2(rng.randf_range(-6.84, 6.84), rng.randf_range(-6.84, 6.84))
 		if absf(p.x - plaza.x) < 2.73 or absf(p.y - plaza.y) < 2.73:
