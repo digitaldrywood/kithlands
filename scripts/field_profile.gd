@@ -2430,8 +2430,7 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 					push_error("Missing open water in " + place)
 					_failed = true
 					return
-				var direction := (basin - target).normalized()
-				eye = direction * 5.5 + Vector3.UP * 2.8
+				eye = Vector3(0., 3.6, 5.3).rotated(Vector3.UP, 3. * PI / 4.)
 				target = basin
 			game.camera.global_position = target + eye
 			_focus_study(target)
