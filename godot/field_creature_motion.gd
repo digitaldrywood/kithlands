@@ -371,7 +371,8 @@ func advance(
 		step = maxf(step, absf(turn) * absf(_pivot) / PIVOT_ARC)
 		motion = maxf(motion, absf(_pivot))
 	elif kind == "goblin":
-		_turn_boots(turn, dt, motion, actor.attack > 0. or stagger > .05)
+		var warp := absf(turn) > maxf(.6, dt * actor.PATROL_TURN_RATE.goblin + .00001)
+		_turn_boots(turn, dt, motion, actor.attack > 0. or stagger > .05 or warp)
 	_cycle = fposmod(_cycle + step, 1.)
 	if _airborne:
 		# A wing or feeler trails a change in course by a fraction of a beat.
@@ -740,13 +741,19 @@ func _wolf_step(
 func _turn_boots(turn: float, dt: float, motion: float, braced: bool) -> void:
 	if dt <= 0.:
 		return
-	if braced or motion > .2 or absf(turn) > .6:
+	if braced or motion > .2:
 		_boot_yaw = _boot_yaw.move_toward(Vector2.ZERO, dt * 8.)
 		_boot_lift = _boot_lift.move_toward(Vector2.ZERO, dt * .86)
 		_swing_boot = -1
 		return
 	if _swing_boot < 0 and _boot_yaw == Vector2.ZERO and absf(turn) < .35 * dt:
 		return
+	var steps := clampi(ceili(dt * 60.), 1, 12)
+	for i in steps:
+		_pivot_boot(turn / steps, dt / steps)
+
+
+func _pivot_boot(turn: float, dt: float) -> void:
 	_boot_yaw -= Vector2.ONE * turn
 	if _swing_boot < 0:
 		if absf(turn) < .35 * dt and _boot_yaw.length() < .065:

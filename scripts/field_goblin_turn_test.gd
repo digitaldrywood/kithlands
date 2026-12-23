@@ -15,7 +15,7 @@ func check(ok: bool, issue: String) -> void:
 
 
 func _run() -> void:
-	for hz in [30, 60, 120]:
+	for hz in [12, 15, 30, 60, 120]:
 		for side in [-1., 1.]:
 			_turn(hz, side)
 	quit(int(failed))
