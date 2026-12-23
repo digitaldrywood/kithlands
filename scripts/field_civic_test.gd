@@ -403,6 +403,31 @@ func _swimmer_turn(hz: int, direction: float) -> void:
 	check(speed < 3.6 and acceleration < 16. and sweep > .2 and trail > .1, label)
 
 
+func _behind_guide(id: String, hz: int, resume: bool) -> void:
+	residents._person(id, Vector3.ZERO, 0, "Trader")
+	var person: Dictionary = residents.locals.back()
+	person.contact.bind(person.body)
+	person.guide = "visitor"
+	var rig: Node3D = person.rig
+	rig.rotation.y = 0.
+	if resume:
+		person.stride = 0.
+		person.resting_guide = true
+		person.velocity = Vector3.ZERO
+	residents.fellow._guide = {"visit": "visitor", "guide": {"x": 0., "z": -.485}}
+	var dt := 1. / hz
+	var slip := 0.
+	for frame in 2 * hz:
+		var front := rig.basis.z
+		var start := rig.position
+		residents._escort(person, Vector3.ZERO, 1. + frame * dt, dt)
+		slip = maxf(slip, (start - rig.position).dot(front))
+	var label := "%s %d Hz resume %s" % [id, hz, resume]
+	check(slip < .001, label + " guide stepped backward %.4f" % slip)
+	check(absf(rig.position.z + .485) < .001, label + " guide failed to depart")
+	residents.fellow._guide = {}
+
+
 func _departure(id: String, hz: int, wave: bool) -> void:
 	residents._person(id, Vector3.ZERO, 0, "Trader")
 	var person: Dictionary = residents.locals.back()
@@ -2047,6 +2072,9 @@ func _run() -> void:
 		return
 	if "--departure" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			for hz in [10, 30, 60]:
+				for resume in [false, true]:
+					_behind_guide(id, hz, resume)
 			for hz in [30, 60, 120]:
 				for wave in [false, true]:
 					_departure(id, hz, wave)

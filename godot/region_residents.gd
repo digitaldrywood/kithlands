@@ -1401,7 +1401,7 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 		var max_glide := 5.8
 		step = step.limit_length(max_glide * dt)
 		velocity = velocity.limit_length(max_glide)
-	if escorting and entry.has("velocity") and not entry.has("reversal") and step.dot(rig.basis.z) < 0. and change.length_squared() > .01:
+	if escorting and not entry.has("reversal") and step.dot(rig.basis.z) < 0. and change.length_squared() > .01:
 		var angle := angle_difference(facing, atan2(change.x, change.z))
 		if absf(angle) > PI * .5:
 			entry.reversal = angle
