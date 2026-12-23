@@ -159,6 +159,10 @@ func _sync() -> void:
 		var marker: Dictionary = _markers[id]
 		if id == target:
 			_focus.position = marker.position + Vector3.UP * 0.046
+		if marker.has("shard"):
+			var revealed: bool = id == target and _progress.get("active", false) and _progress.get("aftermath", false)
+			marker.shard.visible = revealed
+			marker.shelf.visible = revealed
 		if marker.has("damaged"):
 			marker.damaged.visible = not repaired.has(id)
 		if marker.has("fixed"):
@@ -253,6 +257,17 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 			continue
 		globe.rotation = Vector3(t * 0.48, t * 0.81, 0.51)
 		globe.position.y = 1.95 + sin(t * 2.1) * 0.14
+
+
+func pick_shard(camera: Camera3D, mouse: Vector2, touch: bool) -> String:
+	var id: String = _progress.get("next_site", "")
+	var marker: Dictionary = _markers.get(id, {})
+	if not marker.has("shard") or not marker.shard.is_visible_in_tree():
+		return ""
+	var shard: MeshInstance3D = marker.shard
+	var shelf: MeshInstance3D = marker.shelf
+	var bounds := (shard.global_transform * shard.get_aabb()).merge(shelf.global_transform * shelf.get_aabb())
+	return id if preload("res://field_pick.gd").story_object(camera, mouse, bounds, touch) else ""
 
 
 func pick_bell(camera: Camera3D, mouse: Vector2, touch: bool) -> String:
@@ -615,6 +630,64 @@ func _rescue_cage(p: Vector3) -> Node3D:
 	return cage
 
 
+func _broken_shelf(marker: Dictionary, at: Vector3) -> void:
+	const Carving := preload("res://wild_carving.gd")
+	var wood := Carving.new("archive driftwood")
+	for i in 4:
+		var x := -.77 + i * .29
+		var height := [.93, .68, .54, .5][i] as float
+		wood.slab(Vector3(x, height * .5, -.27), Vector3(.278, height, .068), "503128")
+		wood.beam(Vector3(x - .07, height, -.27), Vector3(x + .02, height + .13, -.27), .05, "996038", .003, 4)
+	for side: float in [-1., 1.]:
+		var x := .84 * side
+		var height := .98 if side < 0. else .49
+		wood.slab(Vector3(x, height * .5, 0.), Vector3(.11, height, .61), "482722")
+		for y: float in [.07, .42]:
+			wood.slab(Vector3(x, y, .0), Vector3(.137, .06, .64), "a76a35")
+			wood.beam(Vector3(x, y, .32), Vector3(x, y, .34), .022, "e4be6b")
+	wood.slab(Vector3(0., .11, 0.), Vector3(1.62, .075, .55), "764832")
+	wood.slab(Vector3(.04, .512, .0), Vector3(1.66, .08, .57), "895034")
+	wood.slab(Vector3(.04, .51, .292), Vector3(1.68, .043, .021), "c1894a")
+	wood.slab(Vector3(.98, .246, -.03), Vector3(.75, .073, .52), "6a3928", .16, -.64)
+	for i in 9:
+		var x := -.68 + .148 * i
+		var height := wood.rng.randf_range(.22, .31)
+		var color: String = ["6c2231", "28495e", "1c5959", "a64f2a"][i % 4]
+		wood.slab(Vector3(x, .15 + height * .5, .064), Vector3(.132, height, .41), color)
+		for y: float in [.19, height + .1]:
+			wood.slab(Vector3(x, y, .274), Vector3(.125, .022, .018), "e5b965")
+	var shelf := MeshInstance3D.new()
+	shelf.mesh = wood.finish()
+	shelf.material_override = materials.Wood
+	shelf.position = at
+	shelf.rotation.y = -.23
+	shelf.visibility_range_end = 30.
+	_scenery(shelf)
+	marker.shelf = shelf
+	var glass := Carving.new("reefglass")
+	glass.crag(Vector3.ZERO, Vector3(.197, .62, .148), ["034839", "0fbe87", "19e09e", "aeffda"], 5, .09)
+	var shard := MeshInstance3D.new()
+	shard.mesh = glass.finish()
+	var polish := StandardMaterial3D.new()
+	polish.vertex_color_use_as_albedo = true
+	polish.roughness = .12
+	polish.metallic = .23
+	polish.emission_enabled = true
+	polish.emission = Color("058551")
+	polish.emission_energy_multiplier = 1.6
+	shard.material_override = polish
+	shard.position = at + Vector3(.11, .578, .02)
+	shard.visibility_range_end = 30.
+	_scenery(shard)
+	marker.shard = shard
+	var light := OmniLight3D.new()
+	light.light_color = Color("4bffbc")
+	light.light_energy = 1.35
+	light.omni_range = 2.35
+	light.position = Vector3(0., .33, .27)
+	shard.add_child(light)
+
+
 func _landmark(site: Dictionary) -> void:
 	var x: float = site.x
 	var z: float = site.z
@@ -712,6 +785,7 @@ func _landmark(site: Dictionary) -> void:
 			place("Banner", x - 2, z - 2.12, 1, 0)
 			place("Skiff" if site.prop == "crossing" else "Bushel", x + 1.09, z - 2.69, 1, 0.31)
 		"boss":
+			_broken_shelf(marker, center + Vector3(.78, 0., -1.24))
 			scatter.append(Rect2(x - 7, z - 7, 14, 14))
 			for i in 8:
 				var d := Vector2.from_angle(TAU * i / 8)

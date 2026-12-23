@@ -213,7 +213,7 @@ func TestTideChapters(t *testing.T) {
 			if i > 0 {
 				var v fieldFrame
 				f.frontierFrame(&v)
-				if v.Frontier.Description != f.voyageStep(i-1).Text {
+				if v.Frontier.Aftermath || v.Frontier.Description != f.voyageStep(i-1).Text {
 					t.Fatal("lost previous discovery", clears, i)
 				}
 			}
@@ -227,7 +227,7 @@ func TestTideChapters(t *testing.T) {
 				}
 				var v fieldFrame
 				f.frontierFrame(&v)
-				if v.Frontier.Description != s.Aftermath || v.Frontier.Objective != s.FollowUp {
+				if !v.Frontier.Aftermath || v.Frontier.Description != s.Aftermath || v.Frontier.Objective != s.FollowUp {
 					t.Fatal("stale battle advice", clears, i, v.Frontier)
 				}
 			}

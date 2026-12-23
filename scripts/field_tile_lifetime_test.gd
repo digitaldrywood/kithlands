@@ -30,6 +30,7 @@ func _run() -> void:
 		root.add_child(land)
 		land.setup(frame.world, sky)
 	await _visit(frontier, Vector3(480, 0, -120))
+	await _check_archive(frontier)
 	await _visit(roads, Vector3(0, 0, 271))
 	roads.follow(Vector3(0, 0, 419))
 	if roads._sunwash:
@@ -55,6 +56,90 @@ func _run() -> void:
 	roads.free()
 	sky.free()
 	quit(int(failed))
+
+
+func _archive_bounds(prop: MeshInstance3D) -> AABB:
+	var bounds := AABB()
+	var first := true
+	for surface in prop.mesh.get_surface_count():
+		var vertices: PackedVector3Array = prop.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for vertex in vertices:
+			var point := prop.to_global(vertex)
+			if not point.is_finite():
+				push_error("Nonfinite archive vertex in " + prop.name)
+				failed = true
+				return AABB()
+			if first:
+				bounds.position = point
+				first = false
+			else:
+				bounds = bounds.expand(point)
+	if not bounds.has_volume():
+		push_error("Empty archive prop " + prop.name)
+		failed = true
+	return bounds
+
+
+func _check_archive(frontier: Node3D) -> void:
+	var archive: Dictionary = frontier._markers.get("cf16", {})
+	if not archive.get("shelf") is MeshInstance3D or not archive.get("shard") is MeshInstance3D:
+		push_error("Missing Archivist shelf or shard")
+		failed = true
+		return
+	var shelf: MeshInstance3D = archive.shelf
+	var shard: MeshInstance3D = archive.shard
+	var lamps := shard.find_children("*", "OmniLight3D", true, false)
+	if lamps.size() != 1 or lamps[0].light_energy <= 0. or lamps[0].omni_range <= 0.:
+		push_error("Missing or duplicated archive light")
+		failed = true
+		return
+	frontier.follow(archive.position)
+	var wood := _archive_bounds(shelf)
+	var glass := _archive_bounds(shard)
+	if wood.end.y >= 1.2 or glass.position.y < .55 or glass.position.y > .62:
+		push_error("Archive height mismatch %s %s" % [wood, glass])
+		failed = true
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.position = glass.get_center() + Vector3(1., 2., 4.)
+	camera.look_at(glass.get_center())
+	var cursor := camera.unproject_position(glass.get_center())
+	var count := frontier.find_children("*", "", true, false).size()
+	var ready := {"active": true, "next_site": "cf16", "aftermath": true}
+	var stages := [
+		{"active": true, "next_site": "cf16"}, ready, ready,
+		{"active": true, "next_site": "cf17", "aftermath": true}, ready,
+		{"active": false, "next_site": "cf16", "aftermath": true}, ready, {}, ready
+	]
+	for stage in stages:
+		frontier.refresh({"frontier": stage})
+		var shown: bool = stage == ready
+		for node: Node3D in [shelf, shard, lamps[0]]:
+			if node.is_visible_in_tree() != shown:
+				push_error("Archive visibility %s during %s" % [node.name, stage])
+				failed = true
+		for touch in [false, true]:
+			if frontier.pick_shard(camera, cursor, touch) != ("cf16" if shown else ""):
+				push_error("Archive hit target during " + str(stage))
+				failed = true
+	frontier.follow(Vector3.ZERO)
+	await process_frame
+	if shard.is_visible_in_tree() or frontier.pick_shard(camera, cursor, false) != "":
+		push_error("Archive shard remained available outside the Confluence")
+		failed = true
+	frontier.follow(archive.position)
+	await process_frame
+	if not shelf.is_visible_in_tree() or not lamps[0].is_visible_in_tree() or frontier.pick_shard(camera, cursor, false) != "cf16":
+		push_error("Archive presentation lost on return")
+		failed = true
+	if frontier.find_children("*", "", true, false).size() != count or archive.shelf != shelf or archive.shard != shard:
+		push_error("Recreated archive props on return")
+		failed = true
+	frontier.refresh({})
+	frontier.follow(Vector3.ZERO)
+	await process_frame
+	camera.free()
+	print("Archive shelf top ", wood.end.y, " shard base ", glass.position.y)
 
 
 func _check_bank_colors(land, point: Vector3) -> void:

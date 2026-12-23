@@ -62,6 +62,7 @@ type rescueView struct {
 	Escort         string    `json:"escort"`
 	Checkpoint     string    `json:"checkpoint"`
 	NextSite       string    `json:"next_site"`
+	Aftermath      bool      `json:"aftermath,omitempty"`
 	Work           string    `json:"work,omitempty"`
 	Name           string    `json:"name"`
 	Description    string    `json:"description"`
@@ -588,6 +589,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		f.returnCard(&r)
 	}
 	if s.Aftermath != "" && f.Rescue.Secured[s.Patrol] {
+		r.Aftermath = r.Active
 		r.Description = s.Aftermath
 	}
 	switch {

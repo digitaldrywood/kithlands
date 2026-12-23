@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -303,6 +304,52 @@ func TestFieldArchiveWard(t *testing.T) {
 			t.Fatal("full health drain", event)
 		}
 	}
+}
+
+func TestFieldArchiveAftermath(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.Wins, f.Progress.Battles, f.Progress.BossWins = 1, 1, 1
+	f.questItem("kill:boss", 1)
+	f.Rescue = rescueState{Index: 15, Active: true, Secured: map[string]bool{}}
+	f.deployFrontier()
+	s := f.frontierStage()
+	f.warp(f.place(s.ID).point)
+	for _, id := range s.Wardens {
+		f.hit(f.foe(id), 0, 5000, "attack")
+	}
+	check := func(site string, visible bool) {
+		t.Helper()
+		r := f.frame(false).Frontier
+		if r.NextSite != site || r.Aftermath != visible || visible && (r.Description != s.Aftermath || r.Objective != s.FollowUp) {
+			t.Fatalf("expected site %q with aftermath %t, got %+v", site, visible, r)
+		}
+	}
+	check("cf16", false)
+	f.hit(f.foe(s.Patrol), 0, 5000, "attack")
+	check("cf16", true)
+	f = reloadOrders(t, f)
+	check("cf16", true)
+	if fixture := os.Getenv("KITHLANDS_REEFGLASS_FIXTURE"); fixture != "" {
+		path := filepath.Join(t.TempDir(), "reefglass.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Link(path, fixture); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.frontierAction("frontier:leave")
+	check("", false)
+	f = reloadOrders(t, f)
+	f.frontierAction("frontier:go")
+	check("cf16", true)
+	f.warp(f.place(s.ID).point)
+	pulse(f, fieldCommand{Action: "use:" + s.ID})
+	check("cf17", false)
+	f = reloadOrders(t, f)
+	check("cf17", false)
 }
 
 func TestFieldConfluenceResumeEveryStation(t *testing.T) {
