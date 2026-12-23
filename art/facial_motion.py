@@ -84,6 +84,9 @@ def fingers(hand, side, size, palm, glove, seam, claw=None, *, web_rng=None):
         (0.023, -0.236, 0.103, 0.031, 0.033),
     ]
 
+    def edge_lift(lateral, j):
+        return 0.014 * max(0, -lateral) ** 2 * max(0, 1 - j / 5)
+
     def sculpt(point, angle, j):
         x, y, z = point
         inner = max(0, -side * sin(angle))
@@ -93,8 +96,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None, *, web_rng=None):
         cup = exp(-((lateral - 0.04) / 0.32) ** 2 - ((j - 3.6) / 1.6) ** 2)
         relief = 0.016 * thumb + 0.012 * heel - 0.008 * cup
         # The outside edge sweeps up towards the shorter little finger.
-        rise = max(0, -lateral) ** 2 * max(0, 1 - j / 5)
-        return x - side * size * inner * relief, y + size * 0.014 * rise, z
+        return x - side * size * inner * relief, y + size * edge_lift(lateral, j), z
 
     first = mark(hand)
     hand.loft(
@@ -132,16 +134,16 @@ def fingers(hand, side, size, palm, glove, seam, claw=None, *, web_rng=None):
             r,
             8
         )
-        hand.thread(
-            seam,
-            [
-                pos(0.052, -0.271, z - 0.009),
-                pos(0.068 - 0.002 * abs(i - 1), -0.304 + shift, z),
-                pos(0.064, -0.331 + shift, z),
-            ],
-            [0.0017, 0.0041, 0.0017],
-            6,
-        )
+        ridge = []
+        for j, inset in [(6, 0.004), (4, 0.001), (3, 0.004)]:
+            x, y, center, width, depth = rows[j]
+            lateral = (z - rows[4][2]) / rows[4][4]
+            if j == 6:
+                lateral *= 0.8
+            reach = width * (1 - lateral * lateral) ** 0.5
+            lift = edge_lift(lateral, j)
+            ridge.append(pos(x + reach - inset, y + lift, center + lateral * depth))
+        hand.thread(seam, ridge, [size * r for r in (0.0017, 0.0032, 0.0017)], 6)
 
         def path(opened, shift=shift, z=z, i=i, extent=extent):
             # Integrate physical lengths instead of stretching the fingertips.
