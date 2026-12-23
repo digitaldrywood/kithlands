@@ -2070,16 +2070,20 @@ func _bank_target(place: String) -> Vector3:
 	const Terrain := preload("res://homeland_terrain.gd")
 	var center: Vector2 = game.region.prologues[place].center
 	var aim := center + Vector2(8.9 if place == "rook" else -7.8, -6.2)
-	var liquid: Shader = preload("res://caldera.gdshader") if place == "rook" else game.region.materials.Pool.shader
 	var best := INF
 	var target := Vector3.INF
 	for tile in game.region._landscape_root.get_children():
 		if not tile is MeshInstance3D or not tile.is_visible_in_tree():
 			continue
-		if not tile.material_override is ShaderMaterial or tile.material_override.shader != liquid:
+		if place == "rook":
+			if not tile.material_override is ShaderMaterial or tile.material_override.shader != preload("res://caldera.gdshader"):
+				continue
+		elif tile.material_override != game.region.materials.Pool:
 			continue
 		var data: Array = tile.mesh.surface_get_arrays(0)
 		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		if not data[Mesh.ARRAY_TEX_UV] is PackedVector2Array or not data[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			continue
 		var shore: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
 		var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
 		for i in range(0, indices.size(), 3):
