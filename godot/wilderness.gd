@@ -342,7 +342,7 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 					size *= lerpf(0.51, 0.79, smoothstep(1, 8, bank))
 				place(tree, p.x, p.y, size, angle, y - 0.15)
 			elif absf(bank) < 1.14:
-				place("Stone" if band < 2 else "Slate", p.x, p.y, size * 0.78, angle, -0.28)
+				_rim_rock(p, band, size * .78, angle, -.28)
 			elif bank < -1 and rng.randf() < 0.16 + density * 0.23:
 				var detail: String = DETAILS[band][rng.randi() % 5]
 				if _approach_clearance(p) >= APPROACH_HALF_WIDTH:

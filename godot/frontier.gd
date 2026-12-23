@@ -432,10 +432,9 @@ func _bank_heat(transforms: Array) -> PackedFloat32Array:
 			continue
 		var local := point - corner
 		var index := roundi(local.y) * (TILE + 1) + roundi(local.x)
-		if tile.heat[index] > 0.:
-			if heat.is_empty():
-				heat.resize(transforms.size())
-			heat[i] = tile.heat[index]
+		if heat.is_empty():
+			heat.resize(transforms.size())
+		heat[i] = tile.heat[index]
 	return heat
 
 
@@ -557,6 +556,13 @@ func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> 
 	root.add_child(water)
 
 
+func _rim_rock(p: Vector2, band: int, size: float, angle: float, base: float) -> void:
+	var seam := sin(p.x * .71 + p.y * .62) * cos(p.y * .41 - p.x * .23)
+	var crest := smoothstep(-.48, .63, seam)
+	var depth := lerpf(.24, .0, crest)
+	place("Slate" if band > 1 else "Stone", p.x, p.y, size, angle, base - depth * size)
+
+
 func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 	for i in 14:
 		for j in 14:
@@ -591,7 +597,7 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 					scale_factor *= 1.31
 				place(kind, p.x, p.y, scale_factor, angle, y)
 			elif nearest > -0.76:
-				place("Slate" if band > 1 else "Stone", p.x, p.y, scale_factor * 0.74, angle, -0.31)
+				_rim_rock(p, band, scale_factor * .74, angle, -.31)
 			elif path > 2.11 and roll > 0.39:
 				var kind: String = DETAILS[band][rng.randi() % 5]
 				if _approach_clearance(p) < APPROACH_HALF_WIDTH:

@@ -1487,6 +1487,10 @@ void fragment(){
 		float shade=1.-.85*smoothstep(.08,.26,abs(lamp.y)-.46*length(lamp.xz));
 		EMISSION+=vec3(.18,.86,.76)*(.08+ALBEDO)*spill*shade;
 	}
+	if(channel_rock && boulder){
+		float oxide=smoothstep(.32,.72,.66*stain+.34*detail);
+		ALBEDO*=mix(vec3(.18,.14,.17),vec3(.42,.25,.22),oxide);
+	}
 	if(bank_warmth>0.){
 		float crust=1.-smoothstep(.04,.32,rise_above_channel+.13*(stain-.5)+.09*(detail-.5));
 		float facet=clamp(.64-.55*skyward,.11,1.);
