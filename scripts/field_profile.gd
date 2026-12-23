@@ -15,8 +15,9 @@ var _sampling := false
 var _failed := false
 var _track_weather := OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
+var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
 var _caverns := OS.get_environment("FIELD_CAVERNS") == "1"
-var _beyond := _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
+var _beyond := _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
@@ -585,8 +586,9 @@ func _tour() -> void:
 		exposures = "exposures=1" in flags
 		_track_weather = "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
+		_galleries = "galleries=1" in flags
 		_caverns = "caverns=1" in flags
-		_beyond = _caverns or _tracks or "beyond=1" in flags
+		_beyond = _galleries or _caverns or _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
@@ -2234,6 +2236,21 @@ func _capture_climate(place: String, view: String, active: String) -> void:
 		await _wait_for_capture(key)
 
 
+func _gallery_views(place: String, active: String, pose: Transform3D, chest: Vector3) -> void:
+	var aim := chest + Vector3.UP * .82
+	var views := {
+		"wide": [pose * Vector3(24., 2.76, 1.9), aim],
+		"near": [aim + pose.basis * Vector3(-2.53, 1.62, 3.89), aim],
+		"wall": [pose * Vector3(1.2, 1.9, 0.), pose * Vector3(21., 1.77, 0.)]
+	}
+	for view in views:
+		game.camera.global_position = views[view][0]
+		_focus_study(views[view][1])
+		await get_tree().create_timer(.75).timeout
+		await RenderingServer.frame_post_draw
+		await _capture_climate(place, view, active)
+
+
 func _beyond_study() -> void:
 	const Graphics := preload("res://graphics_profile.gd")
 	var anchors := {
@@ -2241,7 +2258,27 @@ func _beyond_study() -> void:
 		"clinker": Vector2(15, 321), "rime": Vector2(-6, 397), "delta": Vector2(6, 486),
 		"vault": Vector2(208, 0), "court": Vector2(350, 22),
 	}
-	if _caverns:
+	var galleries := {}
+	if _galleries:
+		anchors.clear()
+		var districts := {"cave": "rowan", "mine": "clinker", "vault": "rime"}
+		for area in game.world.areas:
+			if not area.id.ends_with("_adit"):
+				continue
+			var kind: String = area.id.get_slice("_", 0)
+			var district: String = districts[kind]
+			var pose := preload("res://wild_passages.gd").gallery_pose(area)
+			var id := kind + "_hoard"
+			var site: Dictionary = game.sites[id]
+			var chest := Vector3(site.x, 0., site.z)
+			var start := chest + pose.basis * Vector3(1.4, 0., 1.67)
+			anchors[district] = Vector2(start.x, start.z)
+			galleries[district] = {"id": id, "pose": pose, "chest": chest}
+		if anchors.size() != districts.size():
+			push_error("Incomplete gallery routes")
+			_failed = true
+			return
+	elif _caverns:
 		anchors.clear()
 		var chambers := {"hound": "hound", "belfry": "belfry", "amber_lock_boss": "lock"}
 		for room in game.world.vault:
@@ -2266,6 +2303,8 @@ func _beyond_study() -> void:
 		var packet := baseline.duplicate(true)
 		_stage_region(packet, {"id": "", "name": ""})
 		packet.erase("contract_id")
+		if _galleries:
+			packet.available = [galleries[place].id]
 		packet.sky.place = "vale" if _caverns or place in ["vault", "court"] or anchor.x > 400. else place
 		packet.sky.look = "sun"
 		packet.sky.minute = 720
@@ -2292,6 +2331,14 @@ func _beyond_study() -> void:
 		if active.is_empty():
 			active = "vale"
 		game.camera.far = 42.
+		if _galleries:
+			var room: Dictionary = galleries[place]
+			if not game.wilderness.harvest[room.id].is_visible_in_tree():
+				push_error("Missing gallery chest in " + place)
+				_failed = true
+				return
+			await _gallery_views(place, active, room.pose, room.chest)
+			continue
 		var target := Vector3(anchor.x, game.center.y + .93, anchor.y)
 		for view in ["wide", "near"]:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
