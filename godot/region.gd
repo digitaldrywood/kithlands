@@ -1272,6 +1272,9 @@ func story_site(site: Dictionary) -> void:
 		"npc":
 			prologues[site.story].residents.append(site)
 		"trail":
+			if site.id == "origin_kest_3":
+				place("Beacon", x - 1.6, z - 1.6, .7, 0.)
+				lamp(x - 1.6, z - 1.6, color, 3.5, 1.49)
 			if story_patrols.has(site.id):
 				var remains := patrol_remains(site, story_patrols[site.id], footing.dressing)
 				if remains:
@@ -1287,6 +1290,12 @@ func story_site(site: Dictionary) -> void:
 					offset = 0.
 				var pose := place(evidence, x, z + offset, 1, -.18)
 				story_bounds[site.id] = pose * (library[evidence] as Mesh).get_aabb()
+				if evidence == "brinTrace2":
+					var siding := MeshInstance3D.new()
+					siding.mesh = preload("res://mine_fittings.gd").new("siding").siding()
+					siding.transform = pose
+					siding.material_override = materials.Craft
+					_scenery(siding)
 				if evidence.ends_with("Trace6"):
 					for suffix in SAMPLE_ACTIONS:
 						if library.has(evidence + suffix):

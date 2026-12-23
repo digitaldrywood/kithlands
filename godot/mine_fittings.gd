@@ -21,6 +21,37 @@ func compose() -> ArrayMesh:
 	return finish()
 
 
+func siding() -> ArrayMesh:
+	slab(Vector3.ZERO, Vector3(5.16, .052, 1.51), "322a2c")
+	for end: float in [-1., 1.]:
+		for i in 3:
+			var tie := X * (end * (1.44 + .48 * i))
+			slab(tie + Y * .028, Vector3(.19, .095, 1.36), OAK[i])
+			for side: float in [-1., 1.]:
+				slab(tie + Z * (side * .586) + Y * .082, Vector3(.072, .03, .072), RIM)
+		for side: float in [-1., 1.]:
+			var rail := X * (end * 1.815) + Z * (side * .438)
+			slab(rail + Y * .103, Vector3(1.37, .09, .095), IRON)
+			slab(rail + Y * .156, Vector3(1.37, .032, .126), "8999a1")
+			slab(rail + X * (end * .589) + Y * .108, Vector3(.142, .12, .24), BRASS)
+		for i in 5:
+			var plank := X * ((i - 2) * 1.02) + Z * (end * .91)
+			slab(plank, Vector3(1., .092, .3), OAK[(i + 1) % 3])
+			for side: float in [-1., 1.]:
+				slab(plank + X * (side * .42) + Y * .051, Vector3(.068, .024, .21), IRON)
+		slab(Z * (end * 1.078), Vector3(5.16, .118, .046), RIM)
+	var anchor := Z * 1.36
+	slab(anchor, Vector3(.85, .095, .59), IRON)
+	for side: float in [-1., 1.]:
+		slab(anchor + X * (side * .348) + Y * .065, Vector3(.068, .054, .45), RIM)
+	for i in 16:
+		var a := X.rotated(Y, i * TAU / 16.)
+		var b := X.rotated(Y, (i + 1) * TAU / 16.)
+		beam(anchor + a * .234 + Y * .098, anchor + b * .234 + Y * .098, .044, BRASS)
+	slab(Z * 1.112 + Y * .091, Vector3(.134, .156, .149), "8d512e")
+	return finish()
+
+
 func _wagon(p: Vector3) -> void:
 	for end: float in [-1., 1.]:
 		var axle := p + Z * (end * .35) + Y * .294
