@@ -867,6 +867,66 @@ func _measure_transfer(person: Dictionary, peaks: Array, label: String) -> void:
 	check(absf(body.rotation.z + body.get_node("Cowl").rotation.z) < .01, label + " tilted head")
 
 
+func _escort_passing(id: String, hz: int, wait: float) -> void:
+	residents.elevation = func(at: Vector3) -> float: return .09 * at.x - .06 * at.z
+	residents._person(id, Vector3.ZERO, 1, "Trader")
+	var person: Dictionary = residents.locals.back()
+	person.guide = "route"
+	var rig: Node3D = person.rig
+	var patch: WARDROBE.Contact = person.contact
+	patch.bind(person.body)
+	var target := {"x": 0., "z": 0.}
+	residents.fellow._guide = {"visit": person.guide, "guide": target}
+	var gap := INF
+	var speed := 0.
+	var settled := 0.
+	var support := 0.
+	var dt := 1. / hz
+	var hero := Vector3.BACK * 1.24
+	var open_side := 1. if wait > 0. else -1.
+	residents._paths.assign([Rect2(-3., -5., 6., 21.)])
+	residents._blocks.assign([Rect2(-3. if open_side > 0. else .2, -5., 2.8, 21.)])
+	var blocked := false
+	for frame in 8 * hz:
+		var t := frame * dt
+		hero.z = 1.24 + 4.6 * (minf(2., t) - clampf(t - 2. - wait, 0., 2.))
+		hero.y = residents.elevation.call(hero)
+		if frame % (hz / 10) == 0:
+			var delta: float = hero.z - target.z
+			target.z += signf(delta) * clampf(absf(delta) - 1.24, 0., .485)
+		var previous := rig.position
+		var visitor := residents.visitor_bounds(hero)
+		residents._escort(person, hero, t, dt, [visitor])
+		residents._ground(person, hero)
+		var at := Vector2(rig.position.x, rig.position.z)
+		blocked = blocked or residents._blocks[0].has_point(at)
+		gap = minf(gap, at.distance_to(at.clamp(visitor.position, visitor.end)))
+		speed = maxf(speed, previous.distance_to(rig.position) * hz)
+		if id != "fenn":
+			var grounded := INF
+			for side in ["l", "r"]:
+				var heel: Vector4 = patch.ink.get_shader_parameter("heel_" + side)
+				var toe: Vector4 = patch.ink.get_shader_parameter("toe_" + side)
+				grounded = minf(grounded, maxf(absf(heel.z), absf(toe.z)))
+			support = maxf(support, grounded)
+		if t >= 6.5:
+			settled += previous.distance_to(rig.position)
+	var label := "passing %s %d Hz wait %.1f gap %.3f speed %.3f settled %.3f support %.3f" % [id, hz, wait, gap, speed, settled, support]
+	print(label)
+	check(gap > .3 and speed < 8. and settled < .01 and support < .022 and not blocked, label)
+	residents.fellow.refresh({"fellow": {"visit": person.guide, "guide": target, "paused": true, "active": false}}, false)
+	for frame in 2 * hz:
+		var before := rig.position
+		residents._escort(person, hero, 8. + frame * dt, dt, [residents.visitor_bounds(hero)])
+		speed = maxf(speed, before.distance_to(rig.position) * hz)
+	check(Vector2(rig.position.x, rig.position.z).distance_to(Vector2(target.x, target.z)) < .005 and person.get("resting_guide", false) and speed < 8., label + " missed the pause")
+	residents._paths.clear()
+	residents._blocks.clear()
+	residents.fellow._paused = false
+	residents.fellow._guide = {}
+	residents.elevation = Callable()
+
+
 func _escort_route(id: String, hz: int) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .09 * at.x - .06 * at.z
 	residents._person(id, Vector3.ZERO, 1, "Trader")
@@ -2518,6 +2578,8 @@ func _run() -> void:
 			for hz in [30, 60, 120]:
 				_escort_reversals(id, hz)
 				_escort_route(id, hz)
+				for wait in [0., .8]:
+					_escort_passing(id, hz, wait)
 		quit(int(failed))
 		return
 	if "--instructor-crossing" in OS.get_cmdline_user_args():
@@ -2617,6 +2679,8 @@ func _run() -> void:
 		for hz in [30, 60, 120]:
 			_escort_reversals(id, hz)
 			_escort_route(id, hz)
+			for wait in [0., .8]:
+				_escort_passing(id, hz, wait)
 			_instructor_route(id, hz)
 			_instructor_return(id, hz)
 		_courier_paths(id)

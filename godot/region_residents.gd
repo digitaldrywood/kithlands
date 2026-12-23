@@ -816,7 +816,7 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			_ground(entry, point)
 			continue
 		if entry.has("guide"):
-			if _escort(entry, point, clock, clampf(get_process_delta_time(), .0001, .1)):
+			if _escort(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), visitors):
 				_ground(entry, point)
 				continue
 			entry.talk_site = entry.guide
@@ -1351,7 +1351,7 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			leg.place(offset, lift, pitch, bank, 0., 0., contact)
 
 
-func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
+func _escort(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> bool:
 	var guide: Dictionary = fellow.escort(entry.guide)
 	if fellow.waiting(entry.guide):
 		entry.talk_site = entry.guide
@@ -1381,7 +1381,11 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 	var departing := entry.erase("resting_guide")
 	if not guide or not entry.has("stride") or departing:
 		_release_stance(entry)
-		for key in ["turn_angle", "pivot", "start_yaw", "reversal", "last_report", "report_age", "velocity", "rate", "stride", "settle", "destination", "departure"]:
+		for key in [
+			"turn_angle", "pivot", "start_yaw", "reversal", "last_report", "report_age",
+			"velocity", "rate", "stride", "settle", "destination", "departure",
+			"round_center", "round_direction", "round_offset", "round_idle", "lane_origin", "lane_width"
+		]:
 			entry.erase(key)
 		for leg in entry.get("legs", []):
 			leg.thigh.rotation = Vector3.ZERO
@@ -1407,6 +1411,8 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float) -> bool:
 	var at := Vector3(guide.x, rig.position.y, guide.z)
 	rig.visible = at.distance_squared_to(player) < 450.
 	if rig.visible:
+		if not entry.has("talk_site") and not fellow.completed(entry.guide) and (visitors or entry.has("round_offset")):
+			at += _passing_offset(entry, at, visitors, dt).limit_length(1.1)
 		_pursue(entry, guide, at, player, t, dt, true)
 	return true
 
@@ -1465,6 +1471,7 @@ func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt:
 	var left_cost := 0.
 	var right_cost := 0.
 	var blocked := false
+	var hold_distance := 1.4 if entry.has("guide") else .55
 	for box in visitors:
 		var relative := box.get_center() - center
 		var distance := absf(relative.dot(forward)) - .5 * box.size.dot(forward.abs())
@@ -1472,7 +1479,7 @@ func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt:
 			continue
 		var side := relative.dot(right)
 		var width := .5 * box.size.dot(right.abs()) + .55
-		if absf(side) < width and (entry.round_idle <= .3 or distance < .55):
+		if absf(side) < width and (entry.round_idle <= .3 or distance < hold_distance):
 			blocked = true
 		var weight := 1. - smoothstep(.85, 4.4 if relative.dot(forward) > 0. else 3.65, distance)
 		if side + width > 0. and side - width < PASSING_LIMIT:
@@ -1531,7 +1538,7 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	var velocity: Vector3 = entry.get("velocity", Vector3.ZERO)
 	var relocated := (not escorting and not rig.visible) or change.length_squared() >= 9.
 	if escorting:
-		var reported_position := Vector2(at.x, at.z)
+		var reported_position := Vector2(guide.x, guide.z) if guide else Vector2(at.x, at.z)
 		var age := minf(1., float(entry.get("report_age", 0.)) + dt)
 		if entry.has("last_report"):
 			var displacement := reported_position.distance_to(entry.last_report)
