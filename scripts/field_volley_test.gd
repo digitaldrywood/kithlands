@@ -41,10 +41,9 @@ func _run() -> void:
 				for hz in [24, 60, 120]:
 					for bearing in [-3.12, -1.5, .85, 3.12]:
 						_stationary_draw(hero.id, paths[path], hz, bearing)
-					if hero.id == "kest":
-						_stationary_draw(hero.id, paths[path], hz, 3.12, true)
-						_stationary_draw(hero.id, paths[path], hz, -3.12, true)
-						_stationary_draw(hero.id, paths[path], hz, PI - .0005, false, true)
+					_stationary_draw(hero.id, paths[path], hz, 3.12, true)
+					_stationary_draw(hero.id, paths[path], hz, -3.12, true)
+					_stationary_draw(hero.id, paths[path], hz, PI - .0005, false, true)
 					for travel in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
 						for quiet in [false, true]:
 							_moving_draw(hero.id, paths[path], hz, travel, quiet)
@@ -85,6 +84,8 @@ func _stationary_draw(id: String, card: Dictionary, hz: int, bearing: float, bra
 	var peak_speed := 0.
 	var separation := INF
 	var mismatch := false
+	var bend_peak := 0.
+	var twist_peak := 0.
 	for tick in hz:
 		if crossing and tick == 1:
 			mark.position.x -= .05
@@ -101,6 +102,15 @@ func _stationary_draw(id: String, card: Dictionary, hz: int, bearing: float, bra
 				last.erase(leg.foot)
 				continue
 			support = true
+			var hip := rig.get_bone_global_pose(leg.thigh).origin
+			var shin := rig.get_bone_global_pose(leg.shin)
+			var foot := rig.get_bone_global_pose(leg.foot)
+			var axis := hip.direction_to(foot.origin)
+			var bend := (shin.origin - hip).slide(axis)
+			if bend.length() > .04:
+				var normal := shin.origin.direction_to(foot.origin)
+				twist_peak = maxf(twist_peak, rad_to_deg(shin.basis.z.slide(normal).angle_to(foot.basis.z.slide(normal))))
+				bend_peak = maxf(bend_peak, rad_to_deg(bend.angle_to(foot.basis.z.slide(axis))))
 			if last.has(leg.foot):
 				slide = maxf(slide, sole.origin.distance_to(last[leg.foot]))
 				planted += 1
@@ -120,6 +130,9 @@ func _stationary_draw(id: String, card: Dictionary, hz: int, bearing: float, bra
 			label += " braking"
 		elif crossing:
 			label += " crossing"
+		print("DEVIATION ", bend_peak, " ", twist_peak, " ", label)
+		_check(bend_peak < 18., label + " knee twisted away from planted boot")
+		_check(twist_peak < 26., label + " shin twisted away from planted boot")
 		print("Bow stance %s slide %.4f airborne %d lifts %d speed %.3f" % [label, slide, airborne, lifted.size(), peak_speed])
 		_check(not mismatch and airborne == 0, label + " transfer failed")
 		_check(separation > .10, label + " feet too close %.4f" % separation)

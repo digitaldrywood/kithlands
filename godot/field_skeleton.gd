@@ -657,6 +657,8 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"anchor": Vector3.ZERO,
 			"heading": 0.,
 			"knee_turn": 0.,
+			"landing_roll": 0.,
+			"rocker": 0.,
 			"pivot": Vector3.ZERO,
 			"grade": Vector2.ZERO,
 			"uneven": 0.,
@@ -890,6 +892,7 @@ func _settle(velocity: Vector3, dt: float) -> void:
 		_landing_leg = 0 if _legs[0].last_goal.y > _legs[1].last_goal.y else 1
 		for leg in _legs:
 			leg.landing = leg.last_goal
+			leg.landing_roll = leg.rocker
 			leg.fixed = false
 			leg.release = Vector3.ZERO
 	if _stopping < BRAKE_STEPS and _pivot_step < 1.:
@@ -1064,6 +1067,11 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		var heel := (1. - smoothstep(.0, .24, t / support)) + smoothstep(.77, 1., swing)
 		var toe := smoothstep(.73, 1., t / support) * (1. - smoothstep(.0, .24, swing))
 		rocker = (toe * (.145 + .035 * _run) - heel * (.09 - .056 * _run)) * weight * _direction.z
+	elif _draw_landing and draw_turn != 0. and side != signf(draw_turn):
+		var transfer := .29 if absf(draw_turn) > 1.6 else .50
+		var phase := (1. - swing_clock) / release_phase()
+		rocker = leg.landing_roll * (1. - smoothstep(transfer, transfer + .16, phase))
+	leg.rocker = rocker
 	if leap and _flight and not riding:
 		var reach_ground := leap.reach_ground(t)
 		p.y = lerpf(p.y, .114, reach_ground)
@@ -1149,19 +1157,29 @@ func _draw_step(leg: Dictionary, side: float, p: Vector3) -> Vector3:
 			from = to
 			to = 1.
 	var step := clampf((phase - start) / (end - start), 0., 1.)
-	var bearing := draw_start + draw_turn * lerpf(from, to, smoothstep(0., 1., step))
+	var progress := smoothstep(0., 1., step)
+	if trailing:
+		const RAMP := .16
+		var elapsed := minf(step, 1. - step)
+		var travel := elapsed * elapsed / (2. * RAMP) if elapsed < RAMP else elapsed - .5 * RAMP
+		progress = travel / (1. - RAMP)
+		if step > .5:
+			progress = 1. - progress
+	var bearing := draw_start + draw_turn * lerpf(from, to, progress)
 	var correction := angle_difference(draw_start + draw_turn * smoothstep(0., 1., phase), _old_facing)
 	leg.heading = bearing + correction * smoothstep(.58, 1., phase)
 	p = p.rotated(Vector3.UP, leg.heading - _old_facing)
 	if _draw_landing and from == 0.:
-		var plant: Vector3 = leg.landing.rotated(Vector3.UP, draw_start - _old_facing)
+		var size := _rig.global_basis.get_scale()
+		var plant: Vector3 = (leg.landing * size).rotated(Vector3.UP, draw_start - _old_facing) / size
 		var destination := p.rotated(Vector3.UP, draw_start + draw_turn * to - leg.heading)
-		p = plant.lerp(destination, smoothstep(0., 1., step))
+		p = plant.lerp(destination, progress)
 		p.y = lerpf(leg.landing.y, .114, smoothstep(0., .065, _stopping))
 	var lift := sin(PI * step) * smoothstep(.0, 1.5, absf(draw_turn))
 	if trailing and first:
 		var stride := smoothstep(0., .29, phase) * (1. - smoothstep(.66, 1., phase))
-		p += Vector3.RIGHT.rotated(Vector3.UP, draw_start + .25 * draw_turn - _old_facing) * side * .075 * stride
+		leg.heading += draw_turn * (.46 - .18) * stride
+		p += Vector3.RIGHT.rotated(Vector3.UP, draw_start + .25 * draw_turn - _old_facing) * side * .05 * stride
 	p.x += side * (.071 if trailing and not first else .032) * lift
 	p.y += (.045 if _draw_landing and from == 0. and first else .084) * lift
 	return p
@@ -1282,7 +1300,7 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int, dt: 
 	var outward := _yaw(leg, index)
 	if riding or leap or _pivot_landing:
 		leg.knee_turn = 0.
-	elif _pivot_step < 1. and _work < .05 and _plant < .05 and not strike_turn and draw_turn == 0.:
+	elif (_pivot_step < 1. or draw_turn != 0.) and _work < .05 and _plant < .05 and not strike_turn:
 		var steering := outward - side * (.11 - .063 * _move)
 		var inward := .68 - .24 * smoothstep(.12, .20, goal.y)
 		leg.knee_turn = side * clampf(side * steering * .78, -inward, .68)
