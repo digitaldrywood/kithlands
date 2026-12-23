@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Goblin knees
+
+In b57d20e8 the lower three rows of each trouser leg bend with the knee. The waist stays on the hip. The same joint pose drives the cloth during a step, a fall and recovery. The boot solver and the encounter rules are unchanged.
+
+The [Chrome](proofs/expedition-knees-Q5eZEfvb/chrome.webp) and [Mac Metal](proofs/expedition-knees-Q5eZEfvb/metal.webp) sequences alternate rigid and weighted rows at eight poses. Look at the exposed green strip above the knee pad in the first column. The fabric follows the knee as the boot comes forward. Each pair uses the same camera within its renderer. I ran FIELD_GOBLIN_FIT=knees node client/e2e/expedition-benchmark.mjs with the isolated server for 23748 and the same setting with FIELD_BENCHMARK=1 on embedded Metal for 23749. FIELD_GOBLIN_TURN=12 and FIELD_GOBLIN_TURN=1 captured [turns at 12 and 60 Hz](proofs/expedition-knees-Q5eZEfvb/pivots.webp) in the reef and orchard.
+
+I ran godot --headless --path godot --script "$PWD/scripts/field_goblin_turn_test.gd" --quit-after 1500 and repeated with field_creature_contact_test.gd before and after the changes. Both logs matched byte for byte across builds. New assertions check the knee pivots, the fixed upper rings, three rows of normalized weights and joint alignment. Both directions completed the 179 degree turn at 12, 15, 30, 60 and 120 Hz. The release browser pack passed node client/e2e/expedition-party-battle.mjs 23756 --ricochet --strafe --reduced. The preview on 23403 matched that pack and kept an identical save. The 155 MiB local Mac app passed the ad hoc signature check, all 206 shared files, 38 starter and reload cases and a post-install Alden run.
+
+### Audio shutdown follow-up
+
+Two embedded Metal runs that included the initial 15 second scene finished the captures but failed shutdown checks. The verbose run identified 38 objects including the synchronized score and 18 music resources. A repeat of the longer sequence and a dedicated knee capture both exited cleanly under scripts/expedition_qa.awk. Keep the intermittent shutdown warning open. The separate audio test tried to change the weather without setting up the camera and reef shelf. In 3a58d004 it now initializes the atmosphere and releases its camera. godot --headless --path godot --script "$PWD/scripts/field_audio_test.gd" --quit-after 4800 passed with bus routing, mute and voice cleanup checks.
+
 ## December 23 · Reading the wick in portrait
 
 In 513b2150 the tracker clears the projected corners of an available guide bench. The [720 × 1152 touch sequence](proofs/expedition-tracker-1uP5pWxx/portrait.webp) shows the old overlap, then the same tap at 5 m, a second approach at 2.4 m and the pickup at 1.2 m. Headless Chrome on 23740 showed a direction and a request to approach at the first two distances. Neither sent a movement or use command. At 1.2 m, tapping the flame sent use:aid_sol_4 and the server changed retry to rush. The earlier expectation that every distance should start the crossing was incorrect. Quest interactions require walking into range.
