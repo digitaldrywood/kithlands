@@ -193,7 +193,8 @@ func update(
 		look = {"moon": 2, "rain": 0, "sun": 1}.get(report.look, look)
 	var place: String = report.get("place", "")
 	var road := place if place == "delta" or ROAD_LIGHT.has(place) else ""
-	var changed: bool = not initialized or road != district or zone != active or look != environment.current
+	var added := ground_weather.register_surfaces(environment.surfaces)
+	var changed: bool = added or not initialized or road != district or zone != active or look != environment.current
 	if changed:
 		initialized = true
 		district = road
@@ -214,7 +215,9 @@ func update(
 	# local conversion of ordinary rain to mist or a clear tide.
 	var front: String = daylight.key[2] if report else ""
 	if report:
-		ground_weather.observe(environment.surfaces, zone, front, report)
+		var shared := "roads" if road else "confluence" if pos.x > 400. else ""
+		var terrain := road if road else zone if zone else "vale"
+		ground_weather.observe(environment.surfaces, terrain, front, report, shared)
 	preload("res://field_drape.gd").climate(get_viewport(), zone, front, sheltered)
 	_soundscape(pos, zone, sheltered, front)
 

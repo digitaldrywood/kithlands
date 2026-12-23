@@ -171,6 +171,69 @@ void fragment(){
 	print("Wind probe failures ", failures)
 
 
+func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary) -> void:
+	var packet := {"minute": 690, "change": 840, "look": "auto", "weather": "Rain", "place": "vale"}
+	climate.update(Vector3.ZERO, "", true, false, packet)
+	var vale: ShaderMaterial = region.materials.Ground
+	_check(is_equal_approx(_terrain_layer(vale).x, 30. / 36.), "Vale road stayed dry")
+	var roads := preload("res://wilderness.gd").new()
+	var crossing := preload("res://frontier.gd").new()
+	root.add_child(roads)
+	root.add_child(crossing)
+	var at := Vector3(0, 0, 160)
+	packet.place = "brine"
+	climate.update(at, "", true, false, packet)
+	_check(_terrain_layer(vale) == Vector4.ZERO, "Vale deposits carried onto the Far Roads")
+	roads.setup({"wilderness": {"x": 0, "z": 381, "w": 218, "d": 530}, "areas": []}, climate.environment)
+	roads._terrain_kit()
+	var ground: ShaderMaterial = roads.materials.Ground
+	climate.update(at, "", true, false, packet)
+	_check(_terrain_layer(ground).x > .8 and ground.get_shader_parameter("wet") == 1., "Late arrival lost the current rain")
+	for district in ["brine", "rowan", "clinker", "rime", "delta"]:
+		packet.place = district
+		var fronts: Array = book.places[district].weather
+		for slot in fronts.size():
+			packet.minute = slot * 180 + 30
+			packet.change = slot * 180 + 120
+			packet.weather = fronts[slot]
+			climate.update(at, "", true, false, packet)
+			var layer := _terrain_layer(ground)
+			var label: String = district + " " + packet.weather
+			_check(climate.district == district, label + " wrong district")
+			_check((layer.x > 0) == (packet.weather in ["Rain", "Storm"]), label + " rain")
+			_check((layer.y > 0) == (packet.weather == "Snow"), label + " snow")
+			_check((layer.z > 0) == (packet.weather == "Ash"), label + " ash")
+	_check(_terrain_layer(region.materials.ExteriorWood) == Vector4.ZERO, "Road weather reached the homeland roof")
+	packet.merge({"minute": 690, "change": 840, "place": "rime", "weather": "Snow"}, true)
+	climate.update(at, "", true, false, packet)
+	var snow := _terrain_layer(ground)
+	packet.place = "clinker"
+	packet.weather = "Ash"
+	climate.update(at, "", true, false, packet)
+	_check(_terrain_layer(ground).z > 0. and _terrain_layer(ground).y == 0., "Snow crossed into Clinker")
+	packet.place = "rime"
+	packet.weather = "Snow"
+	climate.update(at, "", true, false, packet)
+	_check(snow.y > 0. and _terrain_layer(ground) == snow, "Same-minute return lost Rime snow")
+	packet.place = "vale"
+	packet.weather = "Storm"
+	crossing.setup({"frontier": {"x": 480, "z": 0, "w": 160, "d": 320}, "areas": []}, climate.environment)
+	crossing._terrain_kit()
+	var channel: ShaderMaterial = crossing.materials.Ground
+	for z in [-40., 40., 120., -120.]:
+		climate.update(Vector3(480, 0, z), "", true, false, packet)
+		_check(_terrain_layer(ground) == Vector4.ZERO, "Far Roads retained active snow")
+		_check(_terrain_layer(channel).x == (0. if z == -120. else 1.), "Confluence storm at " + str(z))
+		_check(channel.get_shader_parameter("submerged") == (z == -120.), "Confluence tide at " + str(z))
+	roads.free()
+	crossing.free()
+	print("Checked Vale, 40 Far Roads fronts and four Confluence districts")
+
+
+func _terrain_layer(surface: ShaderMaterial) -> Vector4:
+	return surface.get_shader_parameter("deposits")
+
+
 func _run() -> void:
 	if "--wind" in OS.get_cmdline_user_args():
 		await _wind_probe()
@@ -277,6 +340,7 @@ func _run() -> void:
 	var count: int = origins.stories.size()
 	_check(count >= 9 and skies.size() == count and daylight.size() == count, "Missing distinct daylight or horizon")
 	_check(samples == count * 8, "Missed regional weather samples")
+	_check_streamed_weather(climate, region, book)
 	climate.free()
 	weather.free()
 	print(RenderingServer.get_current_rendering_method(), " climate regions ", count, ", samples ", samples, ", failures ", failures)

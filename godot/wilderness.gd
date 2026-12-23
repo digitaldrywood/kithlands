@@ -36,6 +36,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	_growth.frequency = 0.078
 
 
+func _ground_family() -> int:
+	return 2
+
+
 func _district(z: float) -> int:
 	return 4 if z >= 460. else clampi(floori((z - 120.) / 80.), 0, 3)
 

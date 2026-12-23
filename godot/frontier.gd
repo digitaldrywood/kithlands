@@ -89,6 +89,11 @@ func _terrain_kit() -> void:
 		templates.free()
 	_load_kit("frontier")
 	_terrain_materials(_weather)
+	materials.Ground.set_shader_parameter("streamed_ground", _ground_family())
+
+
+func _ground_family() -> int:
+	return 1
 
 
 func _initialize_land() -> void:
@@ -318,6 +323,8 @@ func _blend(z: float) -> float:
 func _terrain_mesh(corner: Vector2, nearby: Array[Rect2]) -> ArrayMesh:
 	var points := PackedVector3Array()
 	var colors := PackedColorArray()
+	var tracks := PackedVector2Array()
+	var districts := PackedVector2Array()
 	var normals := PackedVector3Array()
 	if _tile_indices.is_empty():
 		for j in range(1, TILE + 1):
@@ -338,11 +345,13 @@ func _terrain_mesh(corner: Vector2, nearby: Array[Rect2]) -> ArrayMesh:
 			var p := corner + Vector2(i, j)
 			var bank := 100.0
 			var lane := 100.0
+			var plaza := 100.0
 			for area in nearby:
 				var offset := (p - area.get_center()).abs()
 				var edge := offset - area.size * 0.5
 				bank = minf(bank, maxf(edge.x, edge.y))
 				if area.size.x == area.size.y:
+					plaza = minf(plaza, maxf(edge.x, edge.y))
 					lane = minf(lane, offset.length() * 0.37)
 				elif area.size.x > area.size.y:
 					lane = minf(lane, maxf(edge.x, offset.y))
@@ -354,6 +363,8 @@ func _terrain_mesh(corner: Vector2, nearby: Array[Rect2]) -> ArrayMesh:
 			heights.append(height)
 			if i < 0 or i > TILE or j < 0 or j > TILE:
 				continue
+			tracks.append(Vector2(minf(lane, 4.), shore))
+			districts.append(Vector2(a + weight, smoothstep(-1., 2., plaza)))
 			var trail := smoothstep(3.21, 0.43, lane + wave * 0.62)
 			var color := soil.lerp(road, trail)
 			var light := clampf(0.92 + wave * 0.21 - shore * 0.48, 0.39, 1.26)
@@ -370,6 +381,8 @@ func _terrain_mesh(corner: Vector2, nearby: Array[Rect2]) -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = tracks
+	arrays[Mesh.ARRAY_TEX_UV2] = districts
 	arrays[Mesh.ARRAY_INDEX] = _tile_indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -383,7 +396,7 @@ func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> 
 		_terrain_cache[corner] = _terrain_mesh(corner, nearby)
 	var earth := MeshInstance3D.new()
 	earth.mesh = _terrain_cache[corner]
-	earth.material_override = materials.Reef if band == 0 else materials.Ground
+	earth.material_override = materials.Ground
 	earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(earth)
 	var water := MeshInstance3D.new()

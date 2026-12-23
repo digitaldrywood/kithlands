@@ -128,7 +128,8 @@ const foundations = process.env.FIELD_FOUNDATIONS === "1";
 const roots = process.env.FIELD_ROOTS === "1";
 const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
-const tracks = process.env.FIELD_TRACKS === "1";
+const trackWeather = process.env.FIELD_TRACK_WEATHER === "1";
+const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
 const beyond = tracks || process.env.FIELD_BEYOND === "1";
 const pairedClimate = roots || rails || banks || foundations || beyond;
 const interiors = process.env.FIELD_INTERIORS === "1";
@@ -137,17 +138,19 @@ if ([roots, rails, banks, foundations, beyond].filter(Boolean).length > 1)
   throw Error(
     "Run FIELD_ROOTS, FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
   );
-const climateViews = roots
-  ? ["roots", "border"]
-  : rails
-    ? ["verge", "crossing"]
-    : beyond
-      ? ["wide", "near"]
-      : banks
-        ? ["bank", "basin"]
-        : foundations
-          ? ["house", "hall"]
-          : ["sun", "moon", "weather"];
+const climateViews = trackWeather
+  ? ["wide", "near", "weather"]
+  : roots
+    ? ["roots", "border"]
+    : rails
+      ? ["verge", "crossing"]
+      : beyond
+        ? ["wide", "near"]
+        : banks
+          ? ["bank", "basin"]
+          : foundations
+            ? ["house", "hall"]
+            : ["sun", "moon", "weather"];
 if (
   pairedClimate &&
   (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
@@ -203,6 +206,18 @@ function checkView(key, sample, requireFog = true) {
 }
 
 async function climateFronts() {
+  if (trackWeather)
+    return {
+      brine: "Storm",
+      rowan: "Rain",
+      clinker: "Ash",
+      rime: "Snow",
+      delta: "Storm",
+      fenn: "Swell",
+      oren: "Storm",
+      rook: "Storm",
+      brin: "Storm",
+    };
   if (tracks)
     return {
       brine: "Fair",
@@ -323,7 +338,8 @@ function checkClimate(views, fronts) {
         !Number.isFinite(sample.curve) ||
         (sample.layered ? sample.curve <= 0 : sample.curve !== 0) ||
         sample.active !== place ||
-        sample.front !== (view === "weather" || beyond ? front : clear) ||
+        sample.front !==
+          (view === "weather" || (beyond && !trackWeather) ? front : clear) ||
         sample.hour !== (view === "moon" ? 22 : 12) ||
         sample.far !== 42 ||
         !(sample.calls > 0) ||
@@ -1158,6 +1174,7 @@ async function capture(dir) {
         (rails ? "&rails=1" : "") +
         (beyond ? "&beyond=1" : "") +
         (tracks ? "&tracks=1" : "") +
+        (trackWeather ? "&track_weather=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"
           : "") +

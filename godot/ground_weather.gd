@@ -3,6 +3,8 @@ extends Node
 ## clock, never the player's wall clock or the frame count. No save fields.
 var _layers := {}
 var _terrain := {}
+var _indexed := 0
+var _active_zone := ""
 var _exteriors: Array[ShaderMaterial] = []
 var _active: ShaderMaterial
 var _current := Vector4.ZERO
@@ -40,20 +42,46 @@ static func advance(layer: Vector3, front: String, minutes: float) -> Vector3:
 	return Vector3(wet, snow, ash)
 
 
-func observe(surfaces: Array, zone: String, front: String, report: Dictionary) -> void:
-	if _terrain.is_empty():
-		for surface in surfaces:
-			if surface.has_meta("homeland"):
-				_terrain[surface.get_meta("homeland")] = surface
-			elif surface.has_meta("exterior"):
-				_exteriors.append(surface)
-	var surface: ShaderMaterial = _terrain.get(zone)
-	if not surface or zone == "fenn" or report.get("place", zone) != zone:
-		if _active:
+func register_surfaces(surfaces: Array) -> bool:
+	if _indexed == surfaces.size():
+		return false
+	for index in range(_indexed, surfaces.size()):
+		var material: ShaderMaterial = surfaces[index]
+		if material.has_meta("homeland"):
+			_terrain[material.get_meta("homeland")] = material
+		elif material.has_meta("exterior"):
+			_exteriors.append(material)
+		elif material.get_shader_parameter("ground"):
+			if material.get_shader_parameter("vale"):
+				_terrain["vale"] = material
+			match material.get_shader_parameter("streamed_ground"):
+				1:
+					_terrain["confluence"] = material
+				2:
+					_terrain["roads"] = material
+	_indexed = surfaces.size()
+	return true
+
+
+func observe(surfaces: Array, zone: String, front: String, report: Dictionary, shared := "") -> void:
+	register_surfaces(surfaces)
+	var surface: ShaderMaterial = _terrain.get(shared if shared else zone)
+	var place := "vale" if shared == "confluence" else zone
+	if zone == "fenn" or report.get("place", place) != place:
+		surface = null
+	if _active and _active != surface:
+		if _active.has_meta("homeland"):
 			_write_exteriors(Vector4.ZERO)
+		else:
+			_active.set_shader_parameter("deposits", Vector4.ZERO)
+	if not surface:
 		_active = null
+		_active_zone = ""
 		set_process(false)
 		return
+	if shared == "confluence":
+		zone = shared + "_" + zone
+	var switched := surface != _active or zone != _active_zone
 	var clock := int(report.get("day", 1)) * 1440 + int(report.minute)
 	var state: Dictionary = _layers.get(zone, {})
 	var automatic: bool = report.get("look", "") in ["", "auto"]
@@ -71,7 +99,7 @@ func observe(surfaces: Array, zone: String, front: String, report: Dictionary) -
 		gap == 0
 		and state.get("front") == front
 		and state.get("automatic") == automatic
-		and surface == _active
+		and not switched
 	):
 		return
 	if automatic and state.get("automatic", true):
@@ -91,7 +119,8 @@ func observe(surfaces: Array, zone: String, front: String, report: Dictionary) -
 	var goal := Vector4(
 		layer.x, layer.y, layer.z, .22 if automatic and front in ["Rain", "Storm"] else 0.
 	)
-	if surface != _active or not automatic or gap > 1:
+	if switched or not automatic or gap > 1:
+		_active_zone = zone
 		_active = surface
 		_target = goal
 		_write(goal)
@@ -121,7 +150,8 @@ func _process(delta: float) -> void:
 func _write(value: Vector4) -> void:
 	_current = value
 	_active.set_shader_parameter("deposits", value)
-	_write_exteriors(value)
+	if _active.has_meta("homeland"):
+		_write_exteriors(value)
 
 
 func _write_exteriors(value: Vector4) -> void:

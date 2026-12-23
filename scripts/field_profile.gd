@@ -13,7 +13,8 @@ var _frame_start := 0
 var _draw_start := 0
 var _sampling := false
 var _failed := false
-var _tracks := OS.get_environment("FIELD_TRACKS") == "1"
+var _track_weather := OS.get_environment("FIELD_TRACK_WEATHER") == "1"
+var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _beyond := _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
@@ -571,7 +572,8 @@ func _tour() -> void:
 		geology = "geology=1" in flags or sweep or bounce or _coast_motion
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
-		_tracks = "tracks=1" in flags
+		_track_weather = "track_weather=1" in flags
+		_tracks = _track_weather or "tracks=1" in flags
 		_beyond = _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
@@ -2246,6 +2248,16 @@ func _beyond_study() -> void:
 			await get_tree().create_timer(.8).timeout
 			await RenderingServer.frame_post_draw
 			await _capture_climate(place, view, active)
+		if _track_weather:
+			var report: Dictionary = packet.sky.duplicate()
+			report.look = "auto"
+			report.day = int(report.get("day", 1)) + 1
+			report.change = 840
+			report.weather = {"fenn": "Swell", "clinker": "Ash", "rime": "Snow", "rowan": "Rain"}.get(place, "Storm")
+			game.climate.update(game.center, "", true, false, report)
+			await get_tree().create_timer(1.2).timeout
+			await RenderingServer.frame_post_draw
+			await _capture_climate(place, "weather", active)
 
 
 func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:

@@ -61,6 +61,7 @@ uniform bool entrance;
 uniform bool hall_carpet;
 uniform bool hall_finish;
 uniform bool ground;
+uniform int streamed_ground = 0;
 uniform bool vale;
 uniform vec2 toll;
 uniform bool pool;
@@ -434,13 +435,15 @@ void fragment(){
 		ALBEDO+=cooled*vec3(.055,.017,.015);
 		ROUGHNESS=0.8;
 	}
-	if(reef && habitat==0){
+	float tide=streamed_ground==1 ? 1.-smoothstep(.0,1.,UV2.x) : 0.;
+	if((reef || tide>0.) && habitat==0){
 		vec2 uv=position.xz*vec2(0.28,0.36);
 		float a=texture(grain,uv+TIME*vec2(0.038,0.051)+detail*0.11).r;
 		float b=texture(grain,uv*0.71-TIME*vec2(0.027,0.043)).r;
 		float foam=1.0-smoothstep(0.0,0.058,abs(a+b-1.01));
-		EMISSION=vec3(0.032,0.14,0.159)*foam;
-		ROUGHNESS=0.76;
+		float depth=reef ? 1. : tide*(.36+.64*smoothstep(.0,.38,UV.y));
+		EMISSION=vec3(0.032,0.14,0.159)*foam*depth;
+		ROUGHNESS=mix(ROUGHNESS,.76,depth);
 	}
 	// Signed face orientation before the two-sided lighting fix and detail
 	// normals. Undersides of eaves must stay bare.
@@ -725,6 +728,47 @@ void fragment(){
 		// the upland gravel on it obscures the sand and costs two taps.
 		vec4 relief=texture(moraine,p*.32);
 		float cover=0.;
+		if(streamed_ground!=0){
+			float grove=max(0.,1.-abs(UV2.x-1.));
+			float district_basalt=max(0.,1.-abs(UV2.x-2.));
+			float frost=max(0.,1.-abs(UV2.x-3.));
+			float brine=streamed_ground==2 ? max(0.,1.-UV2.x) : 0.;
+			float salt=max(0.,UV2.x-3.);
+			float soil=smoothstep(.54,.92,skyward);
+			vec4 district_chips=texture(lithic,p*1.27+.045*stain);
+			vec4 grass=texture(scatter,position.xz*.49+.033*stain);
+			float noise_edge=1.45*(stain-.5)+.68*(detail-.5)+.97*(grass.a-.55);
+			float district_edge=UV.x+noise_edge;
+			float district_shoulder=smoothstep(1.21,2.95,district_edge);
+			float trail=(1.-smoothstep(1.24,2.37,district_edge))*soil;
+			float district_margin=smoothstep(.01,.41,UV.y)*(1.-smoothstep(.16,.86,position.y));
+			float ledge=clamp(1.-soil+district_shoulder*(district_basalt+.68*frost),0.,1.);
+			cover=district_shoulder*soil*(grove+.86*brine)*(1.-district_margin);
+			vec4 rock=texture(cleft,p*.26+.036*detail);
+			relief=mix(relief,rock,ledge*.82);
+			float grit_mask=(1.-cover)*(.32+.45*district_shoulder+.22*district_margin);
+			relief.rg+=(district_chips.rg-.5)*grit_mask;
+			relief.b*=mix(1.,district_chips.b,grit_mask);
+			relief=mix(relief,vec4(grass.rg,.78+.22*grass.a,.26+.48*grass.b),cover);
+			float rut=abs(UV.x-.77+.16*(stain-.5)+.064*(district_chips.b-.6));
+			float district_width=min(.13,.58*fwidth(UV.x));
+			float wheel=UV2.y*trail*smoothstep(.24,.58,stain+.28*(detail-.5));
+			float groove=wheel*(1.-smoothstep(.035,.142+district_width,rut));
+			float district_lip=wheel*(1.-smoothstep(.018,.084+district_width,abs(rut-.17)));
+			float grains=.51+.49*district_chips.b;
+			float worn=trail*(.44+.56*detail);
+			ALBEDO*=mix(vec3(1.),vec3(.54,.78,.42)+grass.a*vec3(.56,.43,.29),cover);
+			ALBEDO*=1.+.23*district_lip-.39*groove+.12*worn-.14*district_margin;
+			ALBEDO*=1.+(district_chips.a-.5)*(.42*grit_mask+.18*district_basalt);
+			float district_crust=(salt+.64*frost+.35*tide)*smoothstep(.61,.82,detail*.27+relief.a*.35+grains*.38);
+			ALBEDO=mix(ALBEDO,vec3(.66,.71,.73)*grains,district_crust*district_shoulder*.62);
+			float film=max(district_margin*.86,damp*groove);
+			ALBEDO*=1.-.27*film;
+			ROUGHNESS=mix(ROUGHNESS,rock.a,ledge*(1.-sheen));
+			ROUGHNESS=mix(ROUGHNESS,district_chips.a,grit_mask*.46*(1.-sheen));
+			ROUGHNESS=mix(ROUGHNESS,.15,film);
+			SPECULAR=mix(SPECULAR,.55,film);
+		}
 		if(vale){
 			vec4 blade=texture(scatter,position.xz*.28+.018*stain);
 			vec4 gravel=texture(lithic,position.xz*1.17+.045*stain);
