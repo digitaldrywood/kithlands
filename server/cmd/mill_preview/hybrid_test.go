@@ -233,6 +233,16 @@ func TestHybridDrill(t *testing.T) {
 	f := stewardParty(t)
 	f.Profiles = nil
 	equipMixedParty(t, f)
+	if os.Getenv("KITHLANDS_REGALIA") == "1" {
+		for _, owner := range f.Lineup {
+			f.rollGear(f.classPiece(f.hero(owner), "main_hand").ID, 3)
+			weapon := &f.Equipment[len(f.Equipment)-1]
+			weapon.PackID, weapon.OwnerID, weapon.Equipped = "", owner, true
+			if f.fitted(*weapon).Name == "" || f.fitted(*weapon).Form != f.hero(owner).StarterProp {
+				t.Fatalf("missing weapon for %s", owner)
+			}
+		}
+	}
 	if os.Getenv("KITHLANDS_BULWARK") == "1" {
 		owner := f.Lineup[tank]
 		f.rollGear(f.classPiece(f.hero(owner), "off_hand").ID, 3)

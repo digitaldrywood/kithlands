@@ -302,6 +302,8 @@ func fit(
 			section = "revel_horn"
 		var rarity := maxi(0, tints.keys().find(item.rarity))
 		var profile := _wearer if section in ["head", "buckler"] else ""
+		if section == "main_hand" and career in ["Oathkeeper", "Skald", "Ironbound"]:
+			profile = career
 		var key := [
 			section,
 			profile,

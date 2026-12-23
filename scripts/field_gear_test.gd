@@ -13,8 +13,8 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 
-func geometry(part: String, item: Dictionary, grade: int) -> int:
-	var model := Smith.new().build(part, item, grade, Color.WHITE, Color.GRAY)
+func geometry(part: String, item: Dictionary, grade: int, career := "") -> int:
+	var model := Smith.new().build(part, item, grade, Color.WHITE, Color.GRAY, career)
 	if not model or model.get_surface_count() != 1:
 		check(false, item.id + " invalid surface count")
 		return 0
@@ -102,12 +102,29 @@ func test_supplies(materials: Array) -> void:
 	print(distinct.size(), " distinct material icons at bag size")
 
 
+func test_regalia(grades: int) -> void:
+	var careers := preload("field_career_data.gd")
+	var cards := careers.classes(careers.roster())
+	for level in [1, 4, 8]:
+		for grade in grades:
+			var shapes := {}
+			for card in cards.values():
+				var form: String = card.starter_prop
+				if form not in ["Linden", "Starfall", "Briarhook", "Craghammer", "Stonecut", "Longbow"]:
+					continue
+				var row := {"id": card.title, "form": form, "level": level, "role": card.role}
+				var shape := geometry("main_hand", row, grade, card.title)
+				check(not shapes.has(shape), "%s and %s share fittings at %d/%d" % [card.title, shapes.get(shape, ""), level, grade])
+				shapes[shape] = card.title
+
+
 func _initialize() -> void:
 	var root: String = get_script().resource_path.get_base_dir().get_base_dir()
 	test_keepsakes(root)
 	var path := root.path_join("shared/field_economy.json")
 	var library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	test_supplies(library.materials)
+	test_regalia(library.rarities.size())
 	var rows: Array = library.equipment
 	check(not rows.is_empty(), "empty equipment table")
 	for row in rows:

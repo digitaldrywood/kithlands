@@ -32,7 +32,7 @@ func _run() -> void:
 		for path in hero.paths:
 			if grip_only and paths[path].starter_prop != "Longbow":
 				continue
-			_swing(hero.id, paths[path])
+			_swing(hero.id, paths[path], paths)
 			builds += 1
 			if paths[path].starter_prop == "Longbow":
 				archers += 1
@@ -219,7 +219,7 @@ func _moving_draw(id: String, card: Dictionary, hz: int, travel: Vector3, quiet:
 	target.free()
 
 
-func _swing(id: String, card: Dictionary) -> void:
+func _swing(id: String, card: Dictionary, paths: Dictionary) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
 	actor.spawn({"hero_id": id, "id": "0", "x": 0., "z": 0.}, false)
@@ -249,12 +249,26 @@ func _swing(id: String, card: Dictionary) -> void:
 		model = {"kest": "RookTalon", "fenn": "ReefGlass", "vara": "RimeQuill"}[id]
 	_check(hand.mesh != null and hand.mesh == relics.library.get(model), label + " starter model")
 	if model != card.starter_prop:
-		var kit := {"prop": card.starter_prop, "career": card.title, "main_hand": "rare"}
-		relics.fit(kit, card.role)
-		_check(hand.mesh == relics.library[card.starter_prop], label + " weapon replacement")
-		kit.erase("main_hand")
-		relics.fit(kit, card.role)
-		_check(hand.mesh == relics.library[model], label + " starter restored")
+		var kit := {"starter_armor": card.get("starter_armor", card.armor_type), "starter_prop": card.starter_prop}
+		var item := {"slot": "main_hand", "form": card.starter_prop, "rarity": "rare", "role": card.role, "equipped": true}
+		var decoration := hand.get_node("FittedMainHand") as MeshInstance3D
+		var fitted: String = model if card.title in ["Skald", "Oathkeeper"] else card.starter_prop
+		actor.attire.refresh([item], card.role, card.title, kit)
+		_check(hand.mesh == relics.library[fitted] and decoration.visible, label + " equipped model")
+		var alternate: String = {"Skald": "chain", "Oathkeeper": "cleave", "Ironbound": "ward"}.get(card.title, "")
+		if alternate:
+			var profile := decoration.mesh.get_aabb()
+			var other: Dictionary = paths[alternate]
+			var starter := {"starter_armor": other.get("starter_armor", other.armor_type), "starter_prop": other.starter_prop}
+			var borrowed := item.duplicate()
+			borrowed.role = other.role
+			actor.attire.refresh([borrowed], other.role, other.title, starter)
+			_check(hand.mesh == relics.library[card.starter_prop], label + " career swap")
+			_check(decoration.mesh.get_aabb() != profile, label + " shared weapon trim")
+			actor.attire.refresh([item], card.role, card.title, kit)
+			_check(hand.mesh == relics.library[fitted] and decoration.mesh.get_aabb() == profile, label + " equipped model after swap")
+		actor.attire.refresh([], card.role, card.title, kit)
+		_check(hand.mesh == relics.library[model] and not decoration.visible, label + " starter restored")
 	_check(volley.active == hunter, label + " equipped arc")
 	_check(is_instance_valid(volley.quiver) == hunter, label + " bow equipment")
 	if hunter:

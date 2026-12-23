@@ -155,20 +155,19 @@ func fit(equipped: Dictionary, role: String) -> void:
 	_prop = prop
 	volley.fit(hand, charm.get_parent(), prop == "Longbow")
 	var model := prop
-	if not equipped.has("main_hand"):
-		match equipped.get("career", ""):
-			"Frostblade":
-				if prop == "Icebrand":
-					model = {"kest": "RookTalon", "fenn": "ReefGlass", "vara": "RimeQuill"}.get(_origin, prop)
-			"Oathkeeper":
-				if prop == "Stonecut":
-					model = "Dawnsteel"
-			"Skald":
-				if prop == "Longbow":
-					model = "Songbow"
-			"Ironbound":
-				if prop == "Craghammer":
-					model = "Wardpick"
+	match equipped.get("career", ""):
+		"Frostblade":
+			if prop == "Icebrand" and not equipped.has("main_hand"):
+				model = {"kest": "RookTalon", "fenn": "ReefGlass", "vara": "RimeQuill"}.get(_origin, prop)
+		"Oathkeeper":
+			if prop == "Stonecut":
+				model = "Dawnsteel"
+		"Skald":
+			if prop == "Longbow":
+				model = "Songbow"
+		"Ironbound":
+			if prop == "Craghammer" and not equipped.has("main_hand"):
+				model = "Wardpick"
 	hand.mesh = library.get(model)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
 	hand.visible = hand.mesh != null and not inspect_hands
