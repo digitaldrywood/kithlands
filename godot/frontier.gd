@@ -45,6 +45,7 @@ var _weather: Node3D
 var _boundary: Rect2
 var _areas: Array[Rect2] = []
 var _tiles: Dictionary = {}
+var _thresholds := {}
 var _outskirts: Dictionary = {}
 var _stream_center := Vector2i.ZERO
 var _tile_indices := PackedInt32Array()
@@ -100,6 +101,11 @@ func _terrain_kit() -> void:
 	materials.Ground.set_shader_parameter("streamed_ground", _ground_family())
 	materials.Ground.set_shader_parameter("canopy_or_bed", null)
 	materials.Ground.set_shader_parameter("channel_level", WATER_LEVEL)
+	_facades.Glasshouse = materials.Conservatory
+	_facades.Kiln = materials.Furnace
+	for finish in [materials.Conservatory, materials.Furnace]:
+		finish.remove_meta("exterior")
+		exposed.append(finish)
 	for base in ["Rock", "Wood"]:
 		var finish: ShaderMaterial = materials[base].duplicate(false)
 		_weather.surfaces.append(finish)
@@ -127,6 +133,18 @@ func _ground_family() -> int:
 	return 1
 
 
+func _light_house(kind: String, house: Transform3D) -> bool:
+	if kind not in ["Glasshouse", "Kiln"]:
+		return false
+	_thresholds.get_or_add([kind], []).append(house)
+	var kiln := kind == "Kiln"
+	var tint := Color("ff9845") if kiln else Color("6beaff")
+	for bulb in BRIDGE_LIGHTS.doorway_bulbs(kind):
+		var glow := _place_lamp(house * bulb, tint, 2.3 if kiln else 1.25, true)
+		glow.set_param(Light3D.PARAM_RANGE, 3.7)
+	return true
+
+
 func _initialize_land() -> void:
 	_terrain_kit()
 	rng.seed = 1489
@@ -145,9 +163,10 @@ func _initialize_land() -> void:
 		)
 		var home: String = homes[index]
 		var scale_factor := 0.765 if home in ["Lodge", "Inn", "Apothecary", "Foundry"] else 0.88
-		place(home, p.x, p.y, scale_factor, 0)
+		var house := place(home, p.x, p.y, scale_factor, 0)
 		place("Banner" if band != 2 else "Ember", p.x - 1.94, p.y + 2.24, 0.82, 0)
-		lamp(p.x, p.y + 2.46, Color(LIGHTS[band]), 3.2)
+		if not _light_house(home, house):
+			lamp(p.x, p.y + 2.46, Color(LIGHTS[band]), 3.2)
 		scatter.append(_rectangle(block).grow(0.42))
 	for site in _world.sites:
 		if site.kind == "frontier":
@@ -335,7 +354,7 @@ func _stream(p: Vector2) -> void:
 		if (cell - key).length_squared() >= 13:
 			_tiles[cell].queue_free()
 			_tiles.erase(cell)
-	CONTACTS.cover_road(materials.Ground, _tiles, key, TILE)
+	CONTACTS.cover_road(materials.Ground, _tiles, key, TILE, _thresholds)
 	if _ground_family() == 1:
 		for uniform in ["canopy_or_bed", "bed_area", "ground_spill"]:
 			materials.Pool.set_shader_parameter(uniform, materials.Ground.get_shader_parameter(uniform))

@@ -53,14 +53,19 @@ func configure(anchors: Array[Transform3D], pearl: bool, stones: Array[Transform
 		_assigned.append(-1)
 
 
+static func doorway_bulbs(kind: String) -> Array[Vector3]:
+	if kind == "Kiln":
+		return [Vector3(0., .96, 2.26)]
+	return [Vector3(-.998, 1.685, 2.39), Vector3(.998, 1.685, 2.39)]
+
+
 func add_doorways(batches: Dictionary) -> void:
 	for key in batches:
 		var kind: String = key[0]
 		if kind not in ["Glasshouse", "Dispensary", "Kiln"]:
 			continue
 		for house: Transform3D in batches[key]:
-			for side: float in ([0.] if kind == "Kiln" else [-1., 1.]):
-				var bulb := Vector3(0., .96, 2.26) if kind == "Kiln" else Vector3(side * .998, 1.685, 2.39)
+			for bulb in doorway_bulbs(kind):
 				door_normals[sources.size()] = house.basis.z.normalized()
 				_add_source(house * bulb)
 

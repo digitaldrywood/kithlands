@@ -277,6 +277,10 @@ func _facades(region: Region, weather: Node3D) -> Array[ShaderMaterial]:
 			else:
 				_check(result.back() == facade, kind + " repeated its material in a second cell")
 			batch.free()
+	if region.materials.Ground.get_shader_parameter("streamed_ground") in [1, 2]:
+		for finish in [region.materials.Conservatory, region.materials.Furnace]:
+			_check(finish in weather.surfaces and not finish.has_meta("exterior"), "Streamed facade received homeland weather")
+			result.append(finish)
 	return result
 
 

@@ -202,7 +202,8 @@ static func _workbenches(bed: Image, center: Vector2, batches: Dictionary) -> vo
 					bed.set_pixel(x, y, pixel)
 
 
-static func _thresholds(bed: Image, center: Vector2, batches: Dictionary) -> bool:
+static func _thresholds(bed: Image, center: Vector2, batches: Dictionary, density := DENSITY) -> bool:
+	var size := bed.get_size()
 	var lit := false
 	for key in batches:
 		var kind: String = key[0]
@@ -211,13 +212,13 @@ static func _thresholds(bed: Image, center: Vector2, batches: Dictionary) -> boo
 		var kiln := kind == "Kiln"
 		var wall := 2.04 if kiln else (2.55 if kind == "Glasshouse" else 2.33)
 		for house: Transform3D in batches[key]:
-			var origin := (Vector2(house.origin.x, house.origin.z) - center) * DENSITY + Vector2(SIZE) * .5
-			var scale := house.basis.x.length() * DENSITY
+			var origin := (Vector2(house.origin.x, house.origin.z) - center) * density + Vector2(size) * .5
+			var scale := house.basis.x.length() * density
 			var radius := ceili(scale * 5.6)
 			var inverse := house.basis.inverse()
-			for y in range(maxi(1, floori(origin.y) - radius), mini(SIZE.y - 1, ceili(origin.y) + radius)):
-				for x in range(maxi(1, floori(origin.x) - radius), mini(SIZE.x - 1, ceili(origin.x) + radius)):
-					var local := inverse * Vector3(x + .5 - origin.x, 0., y + .5 - origin.y) / DENSITY
+			for y in range(maxi(1, floori(origin.y) - radius), mini(size.y - 1, ceili(origin.y) + radius)):
+				for x in range(maxi(1, floori(origin.x) - radius), mini(size.x - 1, ceili(origin.x) + radius)):
+					var local := inverse * Vector3(x + .5 - origin.x, 0., y + .5 - origin.y) / density
 					var r := local.length()
 					if r > 5.6 or r < wall - .42:
 						continue
@@ -229,7 +230,7 @@ static func _thresholds(bed: Image, center: Vector2, batches: Dictionary) -> boo
 						if depth > -.18:
 							var u := local.x / (1. + .53 * maxf(depth, 0.))
 							var fan := 1. - smoothstep(.59, .88, absf(u))
-							var bars := smoothstep(.01, .085, absf(wrapf(u + .093, 0., .186) - .093))
+							var bars := .5 if density < DENSITY else smoothstep(.01, .085, absf(wrapf(u + .093, 0., .186) - .093))
 							var fire := fan * (.44 + .56 * bars) * (1. - smoothstep(0., 3.05, depth))
 							pixel.g = maxf(pixel.g, NEUTRAL + .46 * fire)
 					else:
@@ -252,7 +253,9 @@ static func road_patch(center: Vector2, span: int, batches: Dictionary) -> Image
 	return patch
 
 
-static func cover_road(material: ShaderMaterial, tiles: Dictionary, center: Vector2i, span: int) -> Image:
+static func cover_road(
+	material: ShaderMaterial, tiles: Dictionary, center: Vector2i, span: int, houses := {}
+) -> Image:
 	var side := (span * 7 + ROAD_MARGIN * 2) * ROAD_DENSITY
 	var bed := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
 	bed.fill(Color(1., NEUTRAL, 0.))
@@ -262,6 +265,8 @@ static func cover_road(material: ShaderMaterial, tiles: Dictionary, center: Vect
 		var patch: Image = tiles[cell].get_meta("road_patch")
 		var offset := (cell - center + Vector2i(3, 3)) * span * ROAD_DENSITY
 		bed.blend_rect(patch, Rect2i(Vector2i.ZERO, patch.get_size()), offset)
+	var point := (Vector2(center) + Vector2.ONE * .5) * span
+	_thresholds(bed, point, houses, ROAD_DENSITY)
 	bed.convert(Image.FORMAT_RG8)
 	bed.generate_mipmaps()
 	var field: ImageTexture = material.get_shader_parameter("canopy_or_bed")
@@ -270,7 +275,6 @@ static func cover_road(material: ShaderMaterial, tiles: Dictionary, center: Vect
 	else:
 		material.set_shader_parameter("canopy_or_bed", ImageTexture.create_from_image(bed))
 		material.set_shader_parameter("ground_spill", true)
-	var point := (Vector2(center) + Vector2.ONE * .5) * span
 	var uv := float(ROAD_DENSITY) / side
 	material.set_shader_parameter("bed_area", Vector4(point.x, point.y, uv, uv))
 	return bed

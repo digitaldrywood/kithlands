@@ -31,8 +31,10 @@ func _run() -> void:
 		land.setup(frame.world, sky)
 	_check_edges()
 	await _visit(frontier, Vector3(480, 0, -120))
+	_check_thresholds(frontier, 4)
 	await _check_archive(frontier)
 	await _visit(roads, Vector3(0, 0, 271))
+	_check_thresholds(roads, 1)
 	roads.follow(Vector3(0, 0, 419))
 	if roads._sunwash:
 		push_error("Delta loaded before its first visible tile")
@@ -273,6 +275,53 @@ func _check_rim(land) -> bool:
 		if cached.pool and tile.get_child(1).mesh != cached.pool:
 			return false
 	return true
+
+
+func _check_thresholds(land, expected: int) -> void:
+	const Contacts := preload("res://soil_contacts.gd")
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://region.gdshader")
+	var lights: Array = land.find_children("*", "Light3D", false, false)
+	for kind in ["Glasshouse", "Kiln"]:
+		var count := 0
+		var kiln: bool = kind == "Kiln"
+		var finish: ShaderMaterial = land.materials.Furnace if kiln else land.materials.Conservatory
+		for batch in land.get_children():
+			if not batch is MultiMeshInstance3D or batch.multimesh.mesh != land.library[kind]:
+				continue
+			if batch.material_override != finish or not finish.get_shader_parameter("furnace" if kiln else "conservatory"):
+				push_error(kind + " missing facade")
+				failed = true
+			count += batch.multimesh.instance_count
+		var houses: Array = land._thresholds.get([kind], [])
+		if houses.size() != count:
+			push_error(kind + " missing threshold transforms")
+			failed = true
+		for house: Transform3D in houses:
+			var center := Vector2(house.origin.x, house.origin.z)
+			var cell := Vector2i((center / land.TILE).floor())
+			var bed := Contacts.cover_road(material, {}, cell, land.TILE, land._thresholds)
+			var area: Vector4 = material.get_shader_parameter("bed_area")
+			var wall := house * Vector3(2.04 if kiln else 2.55, 0., 0.)
+			if _contact_pixel(bed, area, wall).r > .7:
+				push_error("Missing wall contact at " + str(wall))
+				failed = true
+			for side: float in ([0.] if kiln else [-1., 1.]):
+				var lamp := house * (Vector3(0., .96, 2.26) if kiln else Vector3(side * .998, 1.685, 2.39))
+				var point := house * Vector3(side * .998, 0., 2.61)
+				var spill := _contact_pixel(bed, area, point).g
+				var lit := lights.any(func(light): return light.position.is_equal_approx(lamp))
+				if not lit or (spill < .59 if kiln else spill > .39):
+					push_error(kind + " missing threshold light at " + str(lamp))
+					failed = true
+		if count != expected:
+			push_error("Unexpected %s count %d, expected %d" % [kind, count, expected])
+			failed = true
+
+
+func _contact_pixel(bed: Image, area: Vector4, point: Vector3) -> Color:
+	var uv := Vector2(point.x - area.x, point.z - area.y) * area.z + Vector2.ONE * .5
+	return bed.get_pixelv(Vector2i(uv * Vector2(bed.get_size())))
 
 
 func _check_edges() -> void:

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 23 · Ten doorways
+
+The first five [Confluence sites](proofs/expedition-portals-E4ij8G6y/confluence.webp) and the [remaining three plus Sootscar and Cloudbreak](proofs/expedition-portals-E4ij8G6y/roads.webp) show pairs before and after the change in daylight, wet night and simulated snowfall. Each kiln lights the ground in front of the door. The two glasshouse lamps cast cool light on the threshold. The 30 embedded Metal pairs had the same draw counts before and after. The region climate, tile lifetime and exterior tests passed under Forward+ and GL Compatibility in headless mode. Browser appearance at those cameras remains unchecked.
+
 ## December 23 · Drowned wax
 
 The Ninth Lock slime carries [spent candles and two keyhole seals](proofs/expedition-wax-weePE9Dq/closeups.webp). The [four views](proofs/expedition-wax-weePE9Dq/wax.webp) show embedded Metal at left and Chrome at right. The menagerie grew by 81,308 bytes. The gallery now expects every ordinary Ninth Lock foe even when its accessory mesh is missing. FIELD_ENEMY_FORMS=1 exercised four views of 130 forms in Chrome. The paired check covered the six Ninth Lock enemies. The motion test also caught a nameplate too near the Keel runner. Clearance now measures 0.182 m in that test.

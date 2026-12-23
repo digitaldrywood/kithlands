@@ -156,10 +156,11 @@ func _initialize_land() -> void:
 			evidence.workshop(self, block)
 			scatter.append(_rectangle(block).grow(.4))
 			continue
-		place(block.house, block.x, block.z, 0.81, block.yaw)
+		var house := place(block.house, block.x, block.z, 0.81, block.yaw)
 		var side := 1 if block.yaw == 0 else -1
 		place("Banner", block.x + 2.33, block.z + side * 2.3, 0.98, 0.16)
-		lamp(block.x, block.z + side * 2.8, Color(LIGHTS[_district(block.z)]), 3.6)
+		if not _light_house(block.house, house):
+			lamp(block.x, block.z + side * 2.8, Color(LIGHTS[_district(block.z)]), 3.6)
 		scatter.append(_rectangle(block).grow(0.9))
 	for site in _world.sites:
 		if site.get("wild") and not site.get("delta"):
