@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · The Archivist’s broken shelf
+
+At a1863051 the Archivist leaves green reefglass on a broken bookshelf until the party gathers it. [Metal](proofs/expedition-tide-iHqCx65x/pickup.webp) shows the shelf and then the compass objective. [Chrome with a mouse](proofs/expedition-tide-iHqCx65x/reef1147.webp) and [portrait touch emulation](proofs/expedition-tide-iHqCx65x/reef1148.webp) show the pickup and a server restart. The gold remains separate. A party can leave and return for the glass without fighting the Archivist again.
+
+TestFieldArchiveAftermath saves a private game after the wardens and the Archivist fall. With KITHLANDS_REEFGLASS_FIXTURE set to a fresh file path, use the resulting save as FIELD_SCENARIO with FIELD_PROOF and FIELD_REEFGLASS=1 for the native tour. On a browser build use node client/e2e/expedition-loot.mjs 24146 --reefglass with and without --touch. The browser test creates its own save. The tile lifetime check covers stepping away and back, active and inactive stages, repeated updates, geometry and hit targets.
+
+## December 23 · Crossing into the grove
+
+Compare [the previous boundaries](proofs/expedition-shrines-zwM3AzAf/boundary.webp) with [three crossings at 527323f6](proofs/expedition-tide-iHqCx65x/blend.webp). The first three rows are Metal and the last three are Chrome. Each pair is two meters apart. Sun direction, intensity, ambient light, shadow strength and reflected light on the hero now blend over the central 32 meters. The reef shelf, depth fog mode, particles and color grade still change by district.
+
+FIELD_CONFLUENCE=1 matched 38 cameras using --compare-climate. The headless field_region_climate_test.gd run checked 984 steps on each of Forward+ and Compatibility, in both directions at noon, in moonlight and in night rain and storms. It also checked returning from a homeland and switching between crossings with the same current district.
+
 ## December 23 · Opening the right hand
 
 [All nine heroes on Metal](proofs/expedition-shrines-zwM3AzAf/fingers.webp) show the previous curled fingers above the extended pose. [Glove inspections](proofs/expedition-shrines-zwM3AzAf/gloves.webp) stop partway between a resting hand and the full spread. Each pose uses the same skin or webbing as the grip. The added right-hand shape costs 439,756 bytes across the nine source models. The elbow still drives the wrist.
