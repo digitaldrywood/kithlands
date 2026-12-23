@@ -1592,6 +1592,29 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 		await _window("kest-" + view, 800)
 
 
+func _ridge_sightline(label: String, deck: Vector3, road: Vector2) -> void:
+	var lead: Dictionary = game.state.party[int(game.state.leader)]
+	var actor = game.actors[lead.id]
+	var original: Transform3D = actor.transform
+	var processing: bool = actor.is_processing()
+	actor.set_process(false)
+	actor.position = Vector3(deck.x, actor._surface_height(deck), deck.z)
+	actor.rotation.y = atan2(road.x, road.y)
+	game.weather.track(game.state, game.actors)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var ray: Vector4 = game.weather.sightlines[0]
+	var chest := Vector3(ray.x, ray.y, ray.z)
+	if ray.w <= 0. or not Vector2(ray.x, ray.z).is_equal_approx(Vector2(deck.x, deck.z)) or not game.camera.is_position_in_frustum(chest):
+		_failed = true
+		push_error("Missing bridge sightline for " + label)
+	else:
+		_capture_motion(label + "-lead", {"camera": _benchmark_camera(), "sightline": [ray.x, ray.y, ray.z, ray.w]})
+	actor.transform = original
+	actor.set_process(processing)
+	game.weather.track(game.state, game.actors)
+
+
 func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 	const Graphics := preload("res://graphics_profile.gd")
 	var original: Dictionary = game.shelf.settings.values.duplicate()
@@ -1629,7 +1652,9 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 				_focus_study(deck)
 				await RenderingServer.frame_post_draw
 				await RenderingServer.frame_post_draw
-				_capture_motion(place + ("-foot" if edge < 0 else "-crest"), {"camera": _benchmark_camera()})
+				var label := place + ("-foot" if edge < 0 else "-crest")
+				_capture_motion(label, {"camera": _benchmark_camera()})
+				await _ridge_sightline(label, deck, road * -edge)
 		target = Vector3(east.x + 6., 4.1, east.y)
 		target.y += game.region.footing.height(target)
 		game.camera.global_position = target + Vector3(-11., 2.65, 2.)
