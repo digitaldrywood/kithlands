@@ -115,7 +115,8 @@ const dusk = process.argv.includes("--dusk");
 const relay = process.argv.includes("--relay");
 const ricochet = relay || process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
-const regalia = process.argv.includes("--regalia");
+const starters = process.argv.includes("--starter-regalia");
+const regalia = starters || process.argv.includes("--regalia");
 const hybrids = regalia || process.argv.includes("--hybrids");
 const heritageCounter = process.argv.includes("--heritage-counter");
 const court = heritageCounter || process.argv.includes("--court");
@@ -230,7 +231,8 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   env: {
     ...process.env,
     [destination]: save,
-    ...(regalia && { KITHLANDS_REGALIA: "1", KITHLANDS_BULWARK: "1" }),
+    ...(regalia &&
+      !starters && { KITHLANDS_REGALIA: "1", KITHLANDS_BULWARK: "1" }),
     KITHLANDS_GUARDIAN_RUSH: groundSpell?.hero ?? "",
     KITHLANDS_PREVIEW_TARGET: preview ? previewTarget : "",
     KITHLANDS_COURT_HERITAGE: heritageCounter ? "1" : "",
@@ -1915,7 +1917,8 @@ try {
         ["brin", "main_hand", "Longbow", "song"],
         ["alden", "main_hand", "Stonecut", "oath"],
       ];
-      for (const [owner, slot, form, career] of expected) {
+      if (starters) assert.deepEqual(fittings, []);
+      for (const [owner, slot, form, career] of starters ? [] : expected) {
         assert.deepEqual(
           fittings.find(([id, key]) => id === owner && key === slot),
           [owner, slot, form, career],
@@ -1936,7 +1939,7 @@ try {
         await shot("regalia-" + owner);
       }
       assert.deepEqual(errors, []);
-      console.log("PASS · Equipped weapons and Ironbound shield", fittings);
+      console.log("PASS · Equipment portraits", { starters, fittings });
     }
     console.log("PASS · Three signatures and party handoffs");
   } else if (reckoning && (defend || interrupt)) {

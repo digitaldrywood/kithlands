@@ -64,6 +64,20 @@ folder](docs/proofs/expedition-sunrise-ZcLCBZSr/README.md#reproduce). Open the e
 Blender to inspect the result. In the game, `godot/field_costume.gd` puts
 the same mesh on both shoulders and hides it when you equip new gear.
 
+### Photograph the gear
+
+Find the Skald’s horn in the [equipment portraits](godot/portraits/regalia.webp). The first two rows show equipped weapons, the next two show off-hand items, and the last row shows six starter weapons. [Godot’s studio](art/studio.gd) equips a model, turns each item toward a camera and packs the pictures into one image. [The equipment panel](godot/equipment.gd) uses the same weapon choice as the 3D character.
+
+After importing the project, run this from the repository root on a Mac to make a fresh copy without opening a game window. A fixed frame rate keeps the glow on the crystals at the same point in its cycle between runs.
+
+```sh
+out="$(mktemp -d)"
+STUDIO_REGALIA=1 STUDIO_OUT="$out" godot --fixed-fps 60 --embedded --debug --display-driver embedded --audio-driver Dummy --rendering-driver metal --path godot --rendering-method forward_plus --resolution 1280x720 --script "$PWD/art/studio.gd" --quit-after 150
+printf '%s\n' "$out/regalia.webp"
+```
+
+Compare the horn with the model in [field_ornaments.gd](godot/field_ornaments.gd). Change the brass color in `_revel_horn` and repeat the command. Which cell changed?
+
 ## Build and play the 3D game
 
 Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to

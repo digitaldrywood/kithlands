@@ -28,6 +28,7 @@ const REGALIA := [
 	"Stonecut", "Starfall", "Linden", "Craghammer", "Longbow", "Tideflask",
 	"Icebrand", "Briarhook", "Nightfall", "oath", "song", "anchor"
 ]
+const STARTERS := ["RookTalon", "ReefGlass", "RimeQuill", "Dawnsteel", "Songbow", "Wardpick"]
 const SIGNATURES := {"Oathkeeper": "oath", "Skald": "song", "Ironbound": "anchor"}
 static var _fittings := {}
 const MEDALS := {"Tank": "Sunrise", "DPS": "Smolder", "Healer": "Springtide"}
@@ -85,13 +86,42 @@ static func supply_icon(id: String, fallback: Texture2D) -> Texture2D:
 	return _supplies.get(id, fallback)
 
 
+static func weapon_model(prop: String, career: String, origin: String, starter: bool) -> String:
+	var model := prop
+	match career:
+		"Frostblade":
+			if prop == "Icebrand" and starter:
+				model = {"kest": "RookTalon", "fenn": "ReefGlass", "vara": "RimeQuill"}.get(origin, prop)
+		"Oathkeeper":
+			if prop == "Stonecut":
+				model = "Dawnsteel"
+		"Skald":
+			if prop == "Longbow":
+				model = "Songbow"
+		"Ironbound":
+			if prop == "Craghammer" and starter:
+				model = "Wardpick"
+	return model
+
+
+static func starter_icon(model: String, fallback: Texture2D) -> Texture2D:
+	var index := STARTERS.find(model)
+	if index < 0:
+		return WORN.get(model, fallback)
+	return _portrait(REGALIA.size() * 2 + index)
+
+
 static func fitted_icon(slot: String, form: String, signature: String, fallback: Texture2D) -> Texture2D:
-	var key := signature if signature in SIGNATURES.values() else form
+	var key := signature if signature and signature in REGALIA else form
 	var index := REGALIA.find(key)
 	if index < 0:
 		return fallback
 	if slot == "off_hand":
 		index += REGALIA.size()
+	return _portrait(index)
+
+
+static func _portrait(index: int) -> Texture2D:
 	if not _fittings.has(index):
 		var size := FITTED.get_width() / 6.
 		var icon := AtlasTexture.new()
@@ -182,20 +212,7 @@ func fit(equipped: Dictionary, role: String) -> void:
 		)
 	_prop = prop
 	volley.fit(hand, charm.get_parent(), prop == "Longbow")
-	var model := prop
-	match equipped.get("career", ""):
-		"Frostblade":
-			if prop == "Icebrand" and not equipped.has("main_hand"):
-				model = {"kest": "RookTalon", "fenn": "ReefGlass", "vara": "RimeQuill"}.get(_origin, prop)
-		"Oathkeeper":
-			if prop == "Stonecut":
-				model = "Dawnsteel"
-		"Skald":
-			if prop == "Longbow":
-				model = "Songbow"
-		"Ironbound":
-			if prop == "Craghammer" and not equipped.has("main_hand"):
-				model = "Wardpick"
+	var model := weapon_model(prop, equipped.get("career", ""), _origin, not equipped.has("main_hand"))
 	hand.mesh = library.get(model)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
 	hand.visible = hand.mesh != null and not inspect_hands

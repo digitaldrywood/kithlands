@@ -126,6 +126,14 @@ func test_portraits() -> void:
 			sizes[pixels] = label
 	check(sizes.size() == 2 * relics.REGALIA.size(), "missing hand portraits")
 	check(relics.gear_icon({"slot": "off_hand"}, relics.SUPPLIES) == relics.SUPPLIES, "unassigned hand fallback")
+	for model in relics.STARTERS:
+		var icon := relics.starter_icon(model, null) as AtlasTexture
+		check(icon != null and icon == relics.starter_icon(model, null), model + " missing starter")
+		var region := atlas.get_region(Rect2i(icon.region))
+		region.resize(36, 36, Image.INTERPOLATE_LANCZOS)
+		var pixels := hash(region.get_data())
+		check(not region.is_invisible() and not sizes.has(pixels), model + " duplicate starter")
+		sizes[pixels] = model
 	print(sizes.size(), " distinct weapon and off-hand portraits at bag size")
 
 

@@ -982,13 +982,17 @@ func _show_gear() -> void:
 	member_next.disabled = member_prev.disabled
 
 
+func _starter_model(key: String) -> String:
+	if key == "main_hand":
+		return HUD.RELICS.weapon_model(current.starter_prop, current.class_name, current.hero_id, true)
+	return current.starter_armor if key == "body" else ""
+
+
 func _draw_slots() -> void:
 	for key in plates:
 		var box: Button = plates[key]
 		var entry: Dictionary = worn.get(key, {})
-		var base: String = {"body": current.starter_armor, "main_hand": current.starter_prop}.get(
-			key, ""
-		)
+		var base := _starter_model(key)
 		var rank: String = entry.get("rarity", "")
 		var tint := Color(HUD.RARITY.get(rank, "eadcb8" if base else "879aa8"))
 		var edge := OCHRE if key == slot else tint.darkened(.3) if entry else Color("364652")
@@ -996,7 +1000,7 @@ func _draw_slots() -> void:
 			"normal", _border(STUDY if key == slot else Color("111e2a"), edge)
 		)
 		if key in ["body", "main_hand", "off_hand", "charm"]:
-			var fallback := HUD.RELICS.WORN.get(base, emblem(key)) as Texture2D
+			var fallback := HUD.RELICS.starter_icon(base, emblem(key))
 			box.get_child(0).texture = HUD.RELICS.gear_icon(entry, fallback)
 		box.get_child(0).modulate = Color.WHITE if entry or base else Color("9dbbccb4")
 		box.get_child(2).text = rank.capitalize() if rank else base if base else "Empty"
@@ -1069,9 +1073,8 @@ func _detail() -> void:
 		b.visible = not hint.is_empty()
 		b.tooltip_text = hint + "\n" + inspected.get(verb + "_blocked", "")
 	if empty:
-		var starter: String = (
-			{"body": current.starter_armor, "main_hand": current.starter_prop}.get(slot, "")
-		)
+		var starter := _starter_model(slot)
+		art.texture = HUD.RELICS.starter_icon(starter, emblem(slot))
 		name_label.text = starter + "  ·  Starter" if starter else "Empty slot"
 		subtitle.text = current.class_name + "   ·   " + current.role
 		if starter:
