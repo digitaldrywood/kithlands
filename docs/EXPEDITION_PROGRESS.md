@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Fur on six creatures
+
+At dc5437b0 the wolf, bat, fox, moth, hare and snow fox use a shared 320-pixel tile of overlapping strands in place of oak grain. [Compare the studio views](proofs/expedition-pelt-Kzjn1TPK/coats.webp) in that order. Each original row sits above its replacement. The tile packs two normal channels, cavity and roughness in 231,648 bytes. Baking twice produced identical files and preserved the other five maps. The headless field_highlight_test.gd at 759b4d66 checks each fur surface and the winter coloring. Use --coats with STUDIO_OUT set to an empty directory for twelve native captures. The field_finish_test.gd check covered all 38 starter outfits.
+
+[Metal on the left and Chrome on the right](proofs/expedition-pelt-Kzjn1TPK/field.webp) show three inspected pairs from the enemy roster. The 129 variant IDs agreed across all 88 frames per renderer using FIELD_ENEMY_ROSTER on Mac and FIELD_ENEMY_FORMS=1 in expedition-benchmark.mjs. Chrome still shades the bats more darkly. These staged poses do not establish parity in motion or in every region.
+
 ## December 23 · The Archivist’s broken shelf
 
 At a1863051 the Archivist leaves green reefglass on a broken bookshelf until the party gathers it. [Metal](proofs/expedition-tide-iHqCx65x/pickup.webp) shows the shelf and then the compass objective. [Chrome with a mouse](proofs/expedition-tide-iHqCx65x/reef1147.webp) and [portrait touch emulation](proofs/expedition-tide-iHqCx65x/reef1148.webp) show the pickup and a server restart. The gold remains separate. A party can leave and return for the glass without fighting the Archivist again.
