@@ -713,6 +713,7 @@ async function exerciseMount() {
   }
   const road = await frame((f) => f.mount.riding);
   const start = road.party[road.leader];
+  let turnPoint = start;
   await page.mouse.down();
   const stride = process.argv.includes("--stride");
   if (stride) {
@@ -772,7 +773,7 @@ async function exerciseMount() {
         });
     } else if (process.argv.includes("--steer-jump")) {
       const apex = await frame((f) => f.mount.riding);
-      const pivot = apex.party[apex.leader];
+      turnPoint = apex.party[apex.leader];
       await page.keyboard.up("w");
       await page.keyboard.down("s");
       try {
@@ -782,9 +783,19 @@ async function exerciseMount() {
         const reversed = await frame((f) => f.mount.riding);
         const at = reversed.party[reversed.leader];
         const dot =
-          (pivot.x - start.x) * (at.x - pivot.x) +
-          (pivot.z - start.z) * (at.z - pivot.z);
+          (turnPoint.x - start.x) * (at.x - turnPoint.x) +
+          (turnPoint.z - start.z) * (at.z - turnPoint.z);
+        const forward = Math.hypot(
+          turnPoint.x - start.x,
+          turnPoint.z - start.z,
+        );
+        const back = Math.hypot(at.x - turnPoint.x, at.z - turnPoint.z);
+        assert(
+          forward > 0.5 && back > 0.5,
+          "Missing travel before or after turn",
+        );
         assert(dot < 0, "Mount did not reverse after jump");
+        console.log("Forward and reverse travel", forward, back);
       } finally {
         await page.keyboard.up("s");
       }
@@ -803,7 +814,9 @@ async function exerciseMount() {
       " after jump. " +
       (moved.mount.ride_blocked || moved.message || ""),
   );
-  const distance = Math.hypot(end.x - start.x, end.z - start.z);
+  const distance =
+    Math.hypot(turnPoint.x - start.x, turnPoint.z - start.z) +
+    Math.hypot(end.x - turnPoint.x, end.z - turnPoint.z);
   assert(distance > 0.5, "Mounted hero did not move");
   if (process.argv.includes("--turn")) {
     await page.keyboard.down("w");
