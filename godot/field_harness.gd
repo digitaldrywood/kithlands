@@ -9,6 +9,7 @@ const ONE := Vector3.ONE
 const HAND_SIZE := {
 	"mira": .85, "vara": .86, "brin": 1.03, "sol": 1.06, "kest": .9, "fenn": .84, "oren": 1.2,
 }
+const FOREARM := Vector3(.068, -.932, .36)
 const PALM := Vector3(.036, -.323, .132)
 const GRIP := Vector3(-.024, -.323, .132)
 const LIMIT := 192
@@ -97,6 +98,10 @@ func align_grip(weapon: MeshInstance3D, melee: bool) -> void:
 		piece.transform = correction * _fingers[piece]
 
 
+func hand_size() -> float:
+	return HAND_SIZE.get(_wearer, 1.)
+
+
 func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) -> void:
 	_root = root
 	for n in _root.get_parent().get_children():
@@ -142,13 +147,16 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 			_bind_grip(wrist, hand.position)
 		_lining.append(wrist)
 		_wrists[wrist] = wrist.mesh
-		var size: float = HAND_SIZE.get(kind, 1.)
+		var size := hand_size()
 		for slot in ["hands", "ring_1" if side == "L" else "ring_2"]:
 			var piece := _mount(wrist, slot, flip * size)
 			piece.position = PALM * flip * (1. - size)
 			if side == "R":
 				_fingers[piece] = piece.transform
-		_mount(wrist, "wrists", flip)
+		var bracer := _mount(wrist, "wrists", flip)
+		var frame := Basis(Quaternion(Vector3.UP, FOREARM.normalized()))
+		var radial := frame * Basis.from_scale(Vector3(size, 1., size)) * frame.transposed()
+		bracer.basis = bracer.basis * radial
 		if side == "L":
 			_draw_hand = wrist
 			_left = _mount(wrist, "off_hand")

@@ -429,7 +429,7 @@ func _tour() -> void:
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var roost := false
-	var quivers := false
+	var quivers := OS.get_environment("FIELD_QUIVERS") == "1"
 	var trail_feet := false
 	var forage := false
 	var court_flight := OS.get_environment("FIELD_COURT_FLIGHT") == "1"
@@ -627,7 +627,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -1827,7 +1827,8 @@ func _quiver_study(snapshot: Dictionary) -> void:
 			var key := "%s-%s" % [row.id, slot]
 			var target: MeshInstance3D = panel._tracking
 			_capture_motion(key, {"tracked": target != null and target.name.begins_with("Fitted") and target.is_visible_in_tree(), "span": panel.camera.size / panel.actor.rig.scale.y})
-			await _wait_for_capture(key)
+			if OS.has_feature("web"):
+				await _wait_for_capture(key)
 		for card in row.classes:
 			if card.get("starter_prop") != "Longbow":
 				continue
@@ -1837,7 +1838,8 @@ func _quiver_study(snapshot: Dictionary) -> void:
 			var key := "%s-quiver" % row.id
 			var pin: MeshInstance3D = panel.actor.attire.relics.harness._left
 			_capture_motion(key, {"back": cos(panel.actor.rotation.y) < -.5, "tracked": panel._tracking == pin and pin.is_visible_in_tree()})
-			await _wait_for_capture(key)
+			if OS.has_feature("web"):
+				await _wait_for_capture(key)
 	layer.queue_free()
 
 

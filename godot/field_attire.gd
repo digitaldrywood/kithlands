@@ -187,7 +187,6 @@ var _anchors: Dictionary = {}
 var _worn: Dictionary = {}
 var _body: Node3D
 var _slim := false
-var _strong := false
 var _title := ""
 var _crest: MeshInstance3D
 var _costume := preload("res://field_costume.gd").new()
@@ -215,7 +214,6 @@ func setup(rig: Node3D) -> void:
 	_paint.shader = _enchant_shader
 	FINISH.layer(_paint)
 	_slim = _body.has_node("Tail")
-	_strong = absf(_body.get_node("GloveL").position.x) > 0.286
 	for side in ["L", "R"]:
 		var arm: Node3D = _body.get_node("Glove" + side)
 		_anchors[side] = _mount(arm.get_node("Wrist" + side), "Cuff")
@@ -399,9 +397,9 @@ func _band(start: Vector3, end: Vector3, r: float, tip: float, color: Color, glo
 
 
 func _cuff(side: float, fabric: String) -> void:
-	var d := Vector3(side * 0.068, -0.932, 0.36).normalized()
+	var d := relics.harness.FOREARM.normalized() * Vector3(side, 1., 1.)
 	var p := d * 0.165
-	var w := 0.081 if _slim else 0.117 if _strong else 0.102
+	var w := .095 * relics.harness.hand_size()
 	if fabric == "Cloth":
 		# Bias-cut cloth wraps, each folded edge catches a narrow highlight.
 		var turns := 4 + _grade

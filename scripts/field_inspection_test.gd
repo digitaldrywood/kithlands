@@ -74,6 +74,7 @@ func _run() -> void:
 				"upgrade": 3, "gem": "test",
 			})
 		panel.actor.attire.refresh(kit, row.role, row.title, row)
+		_check_bracers(panel.actor.attire, row.id)
 		for slot in ["ring_1", "ring_2", "hands", "wrists", "feet", "off_hand", "main_hand", "head"]:
 			await _pose(panel, slot)
 		panel.actor.bones.study = null
@@ -83,6 +84,30 @@ func _run() -> void:
 		print("Checked ", row.id, " inspections and object poses")
 	panel.free()
 	quit(int(failed))
+
+
+func _check_bracers(attire: Node3D, hero: String) -> void:
+	for side in ["L", "R"]:
+		var cuff: MeshInstance3D = attire._anchors[side]
+		var wrist := cuff.get_parent() as MeshInstance3D
+		var trim := wrist.get_node("FittedWrists") as MeshInstance3D
+		var sign_x := -1. if side == "L" else 1.
+		var axis := Vector3(.068 * sign_x, -.932, .36).normalized()
+		var size: float = attire.relics.harness.HAND_SIZE.get(hero, 1.)
+		var label: String = hero + " " + side
+		var radius := 0.
+		for vertex in cuff.mesh.get_faces():
+			var point: Vector3 = cuff.transform * vertex
+			if axis.dot(point) > .26:
+				radius = maxf(radius, point.slide(axis).length())
+		check(radius > .076 * size and radius < .096 * size, label + " wrist radius %f" % radius)
+		for vertex in trim.mesh.get_faces():
+			var placed: Vector3 = trim.transform * vertex
+			var source: Vector3 = vertex * Vector3(sign_x, 1., 1.)
+			var expected := source.project(axis) + source.slide(axis) * size
+			if placed.distance_to(expected) > .0001:
+				check(false, label + " ornament separated from bracer")
+				break
 
 
 func _gestures(panel: Tailor) -> void:
