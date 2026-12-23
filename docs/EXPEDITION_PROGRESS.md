@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Vara’s winter dial
+
+The [first row in the comparison](proofs/expedition-dial-zCOWaaS0/court.webp) still has a square vault floor. I had placed the dial in the northeast court. On 1eef1617 the 24 sectors now meet under the [sealed papers and open book](proofs/expedition-dial-zCOWaaS0/papers.webp) at the homeland center. FIELD_CLIMATE=1 node client/e2e/expedition-benchmark.mjs 23372 passed for all nine regions. I inspected Vara in sun, moonlight and snow. The headless field_terrain_test.gd run checked for the 24 rim vertices at the plaza, 41,676 paving faces and 291,741 terrain positions. Other courts retain their original paving.
+
+The browser preview on port 22114 serves the release export from 619f17ee. It matched the local index.pck byte for byte. I ran node client/e2e/expedition-return.mjs 23373 vara --timing and repeated with rook and fenn. The harness reads each founder’s starter class from the shared roster. [Cold resume and reload](proofs/expedition-dial-zCOWaaS0/resume.webp) passed for all three. Vara took 9.41 and 7.09 seconds, Rook took 9.67 and 8.25 and Fenn took 9.61 and 8.06. The Mac application predates the dial.
+
 ## December 22 · Standing and running jumps on Metal
 
 I ran FIELD_JUMP_STUDY=1 on the M1 Max at 1280×720 with --embedded --debug --display-driver embedded --audio-driver Dummy and a 60 FPS cap. The first pass showed [a worker covering Alden at the apex](proofs/expedition-jumps-uB0Ivvhq/worker.webp). The recorder changed the camera without checking the new line of sight. On 122261a2 each view and the restored play camera use the same bystander visibility check as the game. All 432 sample records matched the previous run, including camera, lift, timing, contacts and travel. The fix affected visibility only.

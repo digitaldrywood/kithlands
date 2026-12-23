@@ -869,7 +869,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Wildlife · [The bridge and the pine fox](EXPEDITION_PROGRESS.md#december-22--the-bridge-and-the-pine-fox) · [Landing without reversing](EXPEDITION_PROGRESS.md#december-22--landing-without-reversing) · [Swimming across sightlines](EXPEDITION_PROGRESS.md#december-21--swimming-across-sightlines) · [Glasshouse plaza fish](EXPEDITION_PROGRESS.md#december-20--fish-at-the-glasshouse-plaza) · [Close camera flight paths](EXPEDITION_PROGRESS.md#december-19--keeping-wildlife-out-of-the-lens) checked in all nine starter zones headlessly and two in Chrome. [Wing lighting in flight and at rest](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [Kest and Sol’s nesting sites](proofs/expedition-roost-PxrtIqRe/stations.webp), [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
 - [x] Resources
 - [x] Economy · [What the towns trade](EXPEDITION_PROGRESS.md#december-22--what-the-towns-trade) ·  [Protect workshop supplies](EXPEDITION_PROGRESS.md#december-20--workshop-quest-supplies). [Check full commission costs](EXPEDITION_PROGRESS.md#december-19--pricing-a-whole-commission) before accepting. · [Local offers](EXPEDITION_PROGRESS.md#december-19--merchant-offers-and-commissions) match sale proceeds in nine homelands.
-- [ ] Settlements
+- [ ] Settlements · [Vara’s winter dial](EXPEDITION_PROGRESS.md#december-22--varas-winter-dial)
 - [x] History
 - [x] Customs · [Both choices and exchanges across the nine homelands](EXPEDITION_PROGRESS.md#december-22--what-the-towns-trade)
 - [x] NPCs
