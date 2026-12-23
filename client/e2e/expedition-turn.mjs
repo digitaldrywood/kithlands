@@ -24,9 +24,10 @@ const inputLag = process.argv.includes("--input-lag");
 const liveFrames = inputLag || process.argv.includes("--live-frames");
 const steerTarget = process.argv.includes("--steer-target");
 const combatClick = steerTarget || process.argv.includes("--combat-click");
+const combatFrames = process.argv.includes("--combat-frames");
+const wildGuardian = combatFrames || process.argv.includes("--wild-guardian");
 const tabletFight =
-  (combatClick || process.argv.includes("--wild-guardian")) &&
-  process.argv.includes("--tablet");
+  (combatClick || wildGuardian) && process.argv.includes("--tablet");
 if (steerTarget) assert(!tabletFight, "Steering requires desktop mouse input");
 const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
@@ -37,8 +38,16 @@ const boat = process.argv.find((arg) => arg.startsWith("--boat="))?.slice(7);
 const exitSite = process.argv
   .find((arg) => arg.startsWith("--exit="))
   ?.slice(7);
-const guardian =
-  !!exitSite || !!boat || process.argv.includes("--wild-guardian");
+const guardian = !!exitSite || !!boat || wildGuardian;
+if (combatFrames) {
+  assert(
+    !liveFrames &&
+      !combatClick &&
+      !exitSite &&
+      !boat &&
+      !process.argv.includes("--orders-heal"),
+  );
+}
 const bellLedger = process.argv.includes("--bell-ledger");
 const keepsakeCamp = process.argv.includes("--keepsake-camp");
 const directedMend = process.argv.includes("--directed-mend");
@@ -144,6 +153,24 @@ const subjects = liveFrames
               ["alden", "cleave"],
               ["fenn", "barrier"],
             ];
+function frameStats(stamps) {
+  assert(stamps.length > 1, "No WebGL frame intervals recorded");
+  const intervals = stamps
+    .slice(1)
+    .map((t, i) => t - stamps[i])
+    .sort((a, b) => a - b);
+  const elapsed = stamps.at(-1) - stamps[0];
+  return {
+    frames: stamps.length,
+    elapsed,
+    fps: (1000 * intervals.length) / elapsed,
+    p95_ms: intervals[Math.floor(0.95 * intervals.length)],
+    slowest_ms: intervals.at(-1),
+    over_33_ms: intervals.filter((dt) => dt > 33.34).length,
+    over_50_ms: intervals.filter((dt) => dt > 50).length,
+  };
+}
+
 assert(subjects.length);
 for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
@@ -721,9 +748,33 @@ for (const [hero, skill] of subjects) {
       }
       continue;
     }
-    if (liveFrames) {
-      await page.addInitScript(() => {
+    if (liveFrames || combatFrames) {
+      await page.addInitScript((trackShaders) => {
         const api = WebGL2RenderingContext.prototype;
+        if (trackShaders) {
+          window.shaderCalls = [];
+          const sources = new WeakMap();
+          const upload = api.shaderSource;
+          api.shaderSource = function (shader, source) {
+            sources.set(shader, source);
+            return upload.apply(this, arguments);
+          };
+          for (const method of ["compileShader", "linkProgram"]) {
+            const original = api[method];
+            api[method] = function () {
+              const start = performance.now();
+              const result = original.apply(this, arguments);
+              if (this.canvas.id === "canvas")
+                window.shaderCalls.push({
+                  method,
+                  start,
+                  duration: performance.now() - start,
+                  source: sources.get(arguments[0]),
+                });
+              return result;
+            };
+          }
+        }
         let drawn = false;
         window.sceneFrames = [];
         for (const method of [
@@ -744,7 +795,7 @@ for (const [hero, skill] of subjects) {
           requestAnimationFrame(sample);
         }
         requestAnimationFrame(sample);
-      });
+      }, combatFrames);
     }
     await page.goto(base + "/");
     await page
@@ -909,22 +960,13 @@ for (const [hero, skill] of subjects) {
       const stamps = await page.evaluate(() => window.sceneFrames);
       page.off("response", track);
       await page.screenshot({ path: join(dir, "finish.png") });
-      const intervals = stamps
-        .slice(1)
-        .map((t, i) => t - stamps[i])
-        .sort((a, b) => a - b);
-      const elapsed = stamps.at(-1) - stamps[0];
       const distance = Math.max(
         ...path.map(([x, z]) => Math.hypot(x - arrival[0], z - arrival[1])),
       );
       const stats = {
         hero,
         latencies,
-        frames: stamps.length,
-        elapsed,
-        fps: (1000 * intervals.length) / elapsed,
-        p95_ms: intervals[Math.floor(0.95 * intervals.length)],
-        slowest_ms: intervals.at(-1),
+        ...frameStats(stamps),
         snapshots: path.length,
         distance,
       };
@@ -934,7 +976,7 @@ for (const [hero, skill] of subjects) {
         JSON.stringify({ stats, stamps, path }),
       );
       assert.deepEqual(errors, []);
-      assert(elapsed > 4400 && path.length > 20 && distance > 1);
+      assert(stats.elapsed > 4400 && path.length > 20 && distance > 1);
       continue;
     }
     if (combatClick) {
@@ -1673,7 +1715,14 @@ for (const [hero, skill] of subjects) {
         console.log("PASS heal and transfer");
         continue;
       }
-      await page.screenshot({ path: join(dir, "guardian.png") });
+      if (combatFrames) {
+        await page.evaluate(() => {
+          window.sceneFrames.length = 0;
+          window.shaderCalls.length = 0;
+        });
+      } else {
+        await page.screenshot({ path: join(dir, "guardian.png") });
+      }
       console.log("Guardian", boss.focus?.quest, boss.nearby);
       assert(boss.available.includes("brine_3"));
       assert(!boss.nearby?.some((o) => o.id === "brine_3"));
@@ -1682,13 +1731,42 @@ for (const [hero, skill] of subjects) {
         count: 0,
         goal: 1,
       });
-      await watch(
-        (f) =>
+      let combatSnapshots = 0;
+      await watch((f) => {
+        if (f.combat) combatSnapshots++;
+        return (
           !f.combat &&
           f.nearby?.some(
             (o) => o.id === "brine_3" && o.label === "Ring the chapel bell",
-          ),
-      );
+          )
+        );
+      });
+      if (combatFrames) {
+        const { stamps, shaderCalls } = await page.evaluate(() => ({
+          stamps: window.sceneFrames,
+          shaderCalls: window.shaderCalls.map(({ source, ...call }) => ({
+            depthFog: source?.includes("#define USE_DEPTH_FOG"),
+            ...call,
+            uniforms: source
+              ? [...new Set(source.match(/\bm_[a-zA-Z0-9_]+/g))]
+              : undefined,
+          })),
+        }));
+        const stats = {
+          hero,
+          target: boss.target,
+          viewport: page.viewportSize(),
+          combatSnapshots,
+          shaderCalls: shaderCalls.length,
+          ...frameStats(stamps),
+        };
+        console.log(stats);
+        writeFileSync(
+          join(dir, "combat.json"),
+          JSON.stringify({ stats, stamps, shaderCalls }),
+        );
+        assert(combatSnapshots > 1, "Expected sustained combat");
+      }
       await page.waitForTimeout(500);
       await page.screenshot({ path: join(dir, "bell.png") });
       await page.keyboard.press("f");
