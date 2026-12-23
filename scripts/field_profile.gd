@@ -424,6 +424,7 @@ func _tour() -> void:
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var roost := false
+	var trail_feet := false
 	var forage := false
 	var escape_path := false
 	var wolf_fit := false
@@ -534,6 +535,7 @@ func _tour() -> void:
 		shoal = "shoal=1" in flags
 		lens_pass = "lens_pass=1" in flags
 		roost = "roost=1" in flags
+		trail_feet = "trail_feet=1" in flags
 		forage = "forage=1" in flags
 		escape_path = "escape_path=1" in flags
 		wolf_fit = "wolf_fit=1" in flags
@@ -679,6 +681,8 @@ func _tour() -> void:
 		route = ["rook" if goblin_fit or newt_fit or stone_flight else "fenn"]
 	elif escape_path:
 		route = ["fenn", "alden"]
+	elif trail_feet:
+		route = ["alden", "rook", "fenn", "kest"]
 	elif forage:
 		route = ["kest"]
 	elif cross_slope:
@@ -728,6 +732,9 @@ func _tour() -> void:
 			await _limb_fit(snapshot, goblin_fit, newt_fit, lockjaw_fit, knee_fit)
 		elif escape_path:
 			await _escape_study(place)
+			game.set_process(true)
+		elif trail_feet:
+			await _trail_study(place)
 			game.set_process(true)
 		elif forage:
 			await _forage_study()
@@ -1731,6 +1738,42 @@ func _escape_study(place: String) -> void:
 			_capture_motion(key, {"tick": tick, "u": animal.u, "gait": animal.gait})
 			await _wait_for_capture(key)
 		break
+
+
+func _trail_study(place: String) -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var den = game.region.residents._critters
+	var camera: Camera3D = game.camera
+	var fov := camera.fov
+	for animal: Dictionary in den.trails:
+		if animal.id != place:
+			continue
+		animal.merge({"u": 0., "goal": 1., "wait": 0., "alert": 1., "gait": 0., "pace": 0.}, true)
+		for key in ["yaw", "hop", "ForeL", "ForeR", "RearL", "RearR"]:
+			animal.erase(key)
+		for tick in 25:
+			den._advance(animal.home + Vector3.LEFT * 4., tick / 60. - animal.seed, {}, 1. / 60.)
+			if tick % 6 != 0:
+				continue
+			var target: Vector3 = animal.root.global_position
+			target.y = game.region.residents.elevation.call(target) + (.32 if place == "kest" else .19)
+			var heading := Basis(Vector3.UP, animal.yaw)
+			var scale := 1.4 if place == "kest" else 1.
+			for view in ["side", "rear", "play"]:
+				var offset := Vector3(1.8, .39, -.22) if view == "side" else Vector3(.32, .6, -1.86)
+				camera.fov = fov if view == "play" else 30.
+				camera.global_position = target + (Vector3(3., 3.8, 4.) if view == "play" else heading * offset * scale)
+				_focus_study(target)
+				await RenderingServer.frame_post_draw
+				var key := "%s-trail%s%02d" % [place, view, tick]
+				_capture_motion(key, {"tick": tick, "species": animal.species, "u": animal.u, "camera": camera.global_position})
+				await _wait_for_capture(key)
+		camera.fov = fov
+		return
+	push_error("Missing trail in " + place)
+	_failed = true
 
 
 func _forage_study() -> void:
