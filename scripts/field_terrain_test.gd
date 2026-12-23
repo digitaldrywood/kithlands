@@ -64,7 +64,38 @@ func _check_hearth(region: REGION, id: String, sites: Array) -> void:
 			if relief < .1 or relief > .21:
 				push_error("%s return stone missing or obscured from %s" % [id, direction])
 				failed = true
+	if id == "brin":
+		_check_siding(region, sites)
 	weather.free()
+
+
+func _check_siding(region: REGION, sites: Array) -> void:
+	var trolley := sites.filter(func(site): return site.id == "origin_brin_2")
+	if trolley.size() != 1 or not region.library.has("brinTrace2"):
+		push_error("Missing chain trolley")
+		failed = true
+		return
+	var index := region.get_child_count()
+	region.story_site(trolley[0])
+	var siding := region.get_child(index) as MeshInstance3D
+	var cart: Mesh = region.library.brinTrace2
+	if not siding or not region.story_bounds.origin_brin_2.is_equal_approx(siding.transform * cart.get_aabb()):
+		push_error("Siding must line up with the cart and leave its selection bounds intact")
+		failed = true
+		return
+	for end: float in [-1., 1.]:
+		for side: float in [-1., 1.]:
+			for outside: bool in [false, true]:
+				var faces := (siding.mesh if outside else cart).get_faces()
+				var eye := Vector3(end * (1.134 if outside else 1.126), 1., side * .438)
+				var top := -INF
+				for i in range(0, faces.size(), 3):
+					var hit = Geometry3D.ray_intersects_triangle(eye, Vector3.DOWN, faces[i], faces[i + 1], faces[i + 2])
+					if hit != null:
+						top = maxf(top, hit.y)
+				if absf(top - .172) > .002:
+					push_error("Broken trolley rail at %s, height %s" % [eye, top])
+					failed = true
 
 
 func run() -> void:
