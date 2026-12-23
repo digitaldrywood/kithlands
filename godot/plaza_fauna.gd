@@ -189,25 +189,30 @@ func follow(
 				)
 				if elevation.is_valid():
 					nest.y += elevation.call(root.position + nest)
-				body.position = body.position.lerp(nest, smoothstep(0., 1., -lift))
+				var berth: float = float(i) / (flock.animals.size() - 1) - .5
+				var approach := -lift + berth * (-.61 if flock.moth else .61) * sin(-lift * PI)
+				var land := smoothstep(0., 1., -lift)
+				var height := lerpf(body.position.y, nest.y, smoothstep(0., 1., approach))
+				body.position = body.position.lerp(nest, land)
+				body.position.y = height
+				if flock.local:
+					body.position.y += .5 * (.5 - berth) * sin(land * PI)
 			var path := body.position - last
-			var steer: bool = flock.bird or flock.moth
-			if steer:
-				animal.course = body.position
-			if camera and lift > -.84:
-				var offset := camera.global_basis.transposed() * (body.global_position - camera.global_position)
-				var rise := lens_clearance(offset) * smoothstep(-.84, 0., lift)
-				if rise > 0.:
-					body.global_position += camera.global_basis.y * rise
 			var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
 			var heading := atan2(tangent.x, tangent.y)
-			var docking: bool = steer and (lift < 0. or previous_lift < 0. or animal.roost_turn != 0.) and delta > 0.
+			var docking: bool = (lift < 0. or previous_lift < 0. or animal.roost_turn != 0.) and delta > 0.
 			if docking:
 				if lift == -1.:
 					heading = .6 * sin(i * 4.) + .11 * sin(t * 1.5)
 				elif lift < 0. and path.length_squared() > .00000001:
 					heading = atan2(path.x, path.z)
-				body.rotation.y = rotate_toward(body.rotation.y, heading, 9.6 * delta)
+				var previous := body.rotation.y
+				body.rotation.y = rotate_toward(previous, heading, 9.6 * delta)
+				if lift > -1.:
+					var mid := lerp_angle(previous, body.rotation.y, .5)
+					var forward := Vector3(sin(mid), 0., cos(mid))
+					body.position -= forward * minf(0., path.dot(forward))
+					path = body.position - last
 				animal.roost_turn = 0. if absf(angle_difference(body.rotation.y, heading)) < .00001 else 1.
 			elif lift >= 0.:
 				animal.roost_turn = 0.
@@ -221,6 +226,12 @@ func follow(
 					var turn: float = animal.roost_turn
 					animal.roost_turn = turn + angle_difference(turn, perch - heading)
 					body.rotation.y = heading + smoothstep(0., 1., -lift) * animal.roost_turn
+			animal.course = body.position
+			if camera and lift > -.84:
+				var offset := camera.global_basis.transposed() * (body.global_position - camera.global_position)
+				var rise := lens_clearance(offset) * smoothstep(-.84, 0., lift)
+				if rise > 0.:
+					body.global_position += camera.global_basis.y * rise
 			body.rotation.x = -.19 * cos(bob)
 			var lateral := 0.
 			var speed := 0.

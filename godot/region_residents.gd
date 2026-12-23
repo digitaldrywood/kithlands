@@ -991,7 +991,7 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 	var look := lerpf(entry.get("look", 0.), target, 1. - exp(-dt * 10.))
 	entry.look = look
 	Pose.pose(rig, t, false, 0., false)
-	_gesture(entry, t, listen)
+	_gesture(entry, t, listen, dt)
 	var focus := maxf(listen, 1. - smoothstep(17., 66., distance))
 	body.rotation.y += look * .36 * focus
 	var head: Node3D = body.get_node("Cowl")
@@ -1665,7 +1665,7 @@ func _shift(entry: Dictionary, t: float, watch: int, check: float, dt: float) ->
 	head.rotation.x += .48 * ledger - .26 * check * lamp + .18 * stow
 
 
-func _gesture(entry: Dictionary, t: float, listen := 0.) -> void:
+func _gesture(entry: Dictionary, t: float, listen := 0., dt := 0.) -> void:
 	var body: Node3D = entry.body
 	var head: Node3D = body.get_node("Cowl")
 	var arm: Node3D = body.get_node("GloveR")
@@ -1699,12 +1699,12 @@ func _gesture(entry: Dictionary, t: float, listen := 0.) -> void:
 		"Miner":
 			# Roll a loose crystal and inspect its facets against the light.
 			fore.rotation.x -= .20 * work
-			item.rotation.y = turn * .64
+			item.rotation.y = turn * .64 * work
 			arm.rotation.x = -.36 * work
 			wrist.rotation.x -= work * (1.05 + .29 * turn)
 		"Weaver":
 			# Turn a spool while measuring out the next length.
-			item.rotation.y = task * 2.4
+			item.rotation.y = wrapf(item.rotation.y + work * 2.4 * minf(dt, .1), -PI, PI)
 			arm.rotation.x = -.34 * work
 			arm.rotation.y -= turn * .42 * work
 			wrist.rotation.x -= work * (.97 + .23 * turn)

@@ -159,17 +159,32 @@ func _conversation(person: Dictionary, label: String, hz: int) -> void:
 	var error := 0.
 	var resumed := 0.
 	var speed := 0.
+	var rotating: bool = person.role in ["Weaver", "Miner"]
+	var peak_turn := 0.
 	rig.rotation.y = 0.
+	person.pause = 0.
 	person.greeted = .5
+	if rotating:
+		for start in [1.25, 5.75]:
+			var rest := 0.
+			var motion := 0.
+			for frame in hz / 2:
+				residents._receive(person, Vector3.BACK * 2., start + frame * dt, dt)
+				if not frame:
+					rest = tool.rotation.y
+				motion = maxf(motion, absf(angle_difference(rest, tool.rotation.y)))
+			check(motion < .001, "%s tool turned %.3f at rest %.2f" % [label, motion, start])
 	for frame in 4 * hz:
 		var t := frame * dt
 		var yaw := .48 * sin(t * 2.5) if t >= 1. else 0.
 		var visitor := Vector3(sin(yaw), 0., cos(yaw)) * 2.
 		person.speaking = t >= .75 and t < 3.
 		var before := wrist.rotation.x
+		var yaw_before := tool.rotation.y
 		residents._receive(person, visitor, t, dt)
 		if frame:
 			speed = maxf(speed, absf(before - wrist.rotation.x) * hz)
+			peak_turn = maxf(peak_turn, absf(angle_difference(yaw_before, tool.rotation.y)) * hz)
 		if t >= 1.5 and t < 3.:
 			if frame == hz * 3 / 2:
 				pause = tool.rotation.y
@@ -187,8 +202,8 @@ func _conversation(person: Dictionary, label: String, hz: int) -> void:
 		if t > 3.5:
 			resumed = maxf(resumed, absf(angle_difference(pause, tool.rotation.y)))
 	check(error < .14 and drift < .001 and speed < 8., "%s %d Hz gaze %.3f drift %.4f wrist %.2f" % [label, hz, error, drift, speed])
-	if person.role == "Weaver":
-		check(spin < .001 and resumed > .9, "%s spool paused %.4f resumed %.3f" % [label, spin, resumed])
+	if rotating:
+		check(peak_turn < 4. and spin < .001 and resumed > (.9 if person.role == "Weaver" else .3), "%s tool peak %.3f paused %.4f resumed %.3f" % [label, peak_turn, spin, resumed])
 	person.erase("speaking")
 
 
@@ -1793,13 +1808,14 @@ func _paired_wings(id: String, animal: Dictionary) -> void:
 		check(error < .001, id + " asymmetric wing %.5f" % error)
 
 
-func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
+func _roost_turn(group: Dictionary, hz: int, departing: bool, phase: float) -> Vector3:
 	var wildlife := residents._wildlife
 	var body_node: Node3D = group.animals[0].body
 	var dt := 1. / hz
 	var start := 1.16 if departing else .84
 	if group.moth:
 		start = 5.1 if departing else 4.
+	start += phase
 	var point := Vector3(5., 0., 0.)
 	var rain := {"weather": "Rain"}
 	group.lift = -1. if departing else 0.
@@ -1807,29 +1823,34 @@ func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
 	if departing:
 		point = group.root.position
 	var peak := 0.
-	var reverse := 0.
-	var distance := 0.
+	var least := INF
+	var fastest := 0.
+	var reverse := PackedFloat32Array()
+	reverse.resize(group.animals.size())
 	var out := OS.get_environment("STUDIO_OUT")
 	var camera: Camera3D
-	if out and hz == 60:
+	if out and hz == 60 and phase == 0.:
 		camera = Camera3D.new()
 		root.add_child(camera)
 		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		camera.size = .52 if group.moth else 1.18
+		camera.size = 1.18 if group.bird else .52
 		camera.make_current()
 	var action := "takeoff" if departing else "landing"
-	if group.moth:
+	if group.origin != "alden":
 		action = group.origin + "-" + action
 	for tick in hz:
-		var before := body_node.rotation.y
-		var last := body_node.position
+		var before: Array = group.animals.map(func(a): return a.body.rotation.y)
+		var last: Array = group.animals.map(func(a): return a.body.position)
 		wildlife.follow(point, start + (tick + 1) * dt, rain, dt)
-		peak = maxf(peak, absf(angle_difference(before, body_node.rotation.y)))
-		var step := body_node.position - last
-		step.y = 0.
-		distance += step.length()
-		var mid := lerp_angle(before, body_node.rotation.y, .5)
-		reverse += maxf(0., -step.dot(Vector3(sin(mid), 0., cos(mid))))
+		for i in group.animals.size():
+			var body: Node3D = group.animals[i].body
+			peak = maxf(peak, absf(angle_difference(before[i], body.rotation.y)))
+			var step: Vector3 = body.position - last[i]
+			fastest = maxf(fastest, step.length() / dt)
+			var mid := lerp_angle(before[i], body.rotation.y, .5)
+			reverse[i] += maxf(0., -step.dot(Vector3(sin(mid), 0., cos(mid))))
+			for j in i:
+				least = minf(least, body.position.distance_to(group.animals[j].body.position))
 		if camera and tick in [5, 12, 18, 25, 32, 38]:
 			camera.global_position = body_node.global_position + Vector3(1., 4., 3.)
 			camera.look_at(body_node.global_position)
@@ -1838,15 +1859,21 @@ func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
 			check(root.get_texture().get_image().save_png(path) == OK, path)
 	if camera:
 		camera.free()
-	print("Flight %s %d Hz peak yaw step %.2f degrees, reversed %.3f of %.3f m" % [action, hz, rad_to_deg(peak), reverse, distance])
-	check(reverse < .1, "Flight flew backwards on " + action)
+	var worst := 0.
+	for travel in reverse:
+		worst = maxf(worst, travel)
+	var trial := "%s %d Hz start %.2f" % [action, hz, start]
+	check(worst < .01, "Flight flew backwards on %s by %.3f m" % [trial, worst])
+	check(least > (.2 if group.bird or group.local else .06), "Flight crowded on %s at %.3f m" % [trial, least])
+	check(fastest < 14., "Flight jumped on %s at %.2f m/s" % [trial, fastest])
 	if departing:
 		for tick in hz:
 			wildlife.follow(point, start + 1. + (tick + 1) * dt, rain, dt)
 		for animal in group.animals:
 			check(animal.roost_turn == 0., "Flight never resumed circling")
 	check(peak < 10. * dt, "Flight snapped around on " + action)
-	check(group.lift > 0. if departing else group.lift == -1., "Incomplete flight " + action)
+	check(group.lift > 0. if departing else group.lift == -1., "Incomplete flight " + trial)
+	return Vector3(worst, least, fastest)
 
 
 func _escape_path(group: Dictionary, hz: int) -> void:
@@ -1990,11 +2017,18 @@ func _flight(id: String) -> void:
 		if range_m > 2.6:
 			check(shift.is_zero_approx(), id + " changed distant flight")
 	camera.free()
-	if id == "alden" or group.moth:
-		for hz in [12, 30, 60, 120]:
-			await _roost_turn(group, hz, false)
-			await _roost_turn(group, hz, true)
 	if not group.fish:
+		var worst := 0.
+		var closest := INF
+		var fastest := 0.
+		for hz in [12, 30, 60, 120]:
+			for sample in 24:
+				for departing in [false, true]:
+					var result := await _roost_turn(group, hz, departing, sample * .5)
+					worst = maxf(worst, result.x)
+					closest = minf(closest, result.y)
+					fastest = maxf(fastest, result.z)
+		print("Flight %s reversed %.3f m, closest %.3f m, peak %.2f m/s" % [id, worst, closest, fastest])
 		# Start at rest, off the player's path, under a full night sky.
 		group.lift = -1.
 		wildlife.follow(Vector3(5, 0, 0), 4., {"watch": 3})
