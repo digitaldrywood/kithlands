@@ -1614,9 +1614,25 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			var bounds: Rect2 = room.rect
 			if bounds.size.x >= 10. and bounds.end.x > east.x:
 				east = Vector2(bounds.end.x - .25, bounds.get_center().y)
-		target = Vector3(east.x, 1.3, east.y)
+		if not OS.has_feature("web"):
+			var grade = game.region.footing.grade(Vector3(chapter.center.x, 0., chapter.center.y))
+			var span: Vector2 = chapter.center + preload("res://homeland_vistas.gd").PASS[place]
+			var road: Vector2 = grade.gradient.normalized()
+			var side := road.orthogonal()
+			report.look = "sun"
+			game.climate.update(game.center, place, true, false, report)
+			for edge in [-1, 1]:
+				var joint: Vector2 = span + road * edge * grade.rise / (2. * grade.gradient.length())
+				var deck := Vector3(joint.x, grade.height(joint) + .28, joint.y)
+				var eye: Vector2 = side * 4.9 - road * edge * 3.1
+				game.camera.global_position = deck + Vector3(eye.x, 2.75, eye.y)
+				_focus_study(deck)
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+				_capture_motion(place + ("-foot" if edge < 0 else "-crest"), {"camera": _benchmark_camera()})
+		target = Vector3(east.x + 6., 4.1, east.y)
 		target.y += game.region.footing.height(target)
-		game.camera.global_position = target + Vector3(-8., 3.4, 2.)
+		game.camera.global_position = target + Vector3(-11., 2.65, 2.)
 		_focus_study(target)
 	for view in ["sun", "moon", "weather"]:
 		report.look = "auto" if view == "weather" else view
