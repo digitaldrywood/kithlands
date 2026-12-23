@@ -602,7 +602,7 @@ Develop a reusable rendering and shader library covering:
 - [x] Animated caustics
 - [x] Wind-responsive vegetation
 - [x] Environmental particles
-- [ ] Cinematic tone mapping and color grading · [Shaded entrances and snow](EXPEDITION_PROGRESS.md#december-22--shaded-entrances-and-snow) · [Reading the trail after sunset](EXPEDITION_PROGRESS.md#december-22--reading-the-trail-after-sunset) · [Reef and kiln grades, reflections and weather comparisons](proofs/expedition-grade-9dE5o5Hk/README.md) inspected on Mac and Chrome. Other regions remain open.
+- [ ] Cinematic tone mapping and color grading · [Dye on town clothing](EXPEDITION_PROGRESS.md#december-22--dye-on-town-clothing) · [Shaded entrances and snow](EXPEDITION_PROGRESS.md#december-22--shaded-entrances-and-snow) · [Reading the trail after sunset](EXPEDITION_PROGRESS.md#december-22--reading-the-trail-after-sunset) · [Reef and kiln grades, reflections and weather comparisons](proofs/expedition-grade-9dE5o5Hk/README.md) inspected on Mac and Chrome. Other regions remain open.
 - [x] Day and night transitions
 - [x] Region-specific weather
 - [x] Rain, snow, fog, ash and storms

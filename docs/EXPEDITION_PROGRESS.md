@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Dye on town clothing
+
+[The reef and forge speakers](proofs/expedition-dyes-BU8Ng46L/cloth.webp) appear on Metal, then in Chrome before and after the export change. The folded front of the forge jacket was nearly black in Chrome. A difference remained when I disabled lighting on the cloth. Full conversion of the vertex colors into sRGB went too far on both characters. The web export now lifts the darker fabric dyes with a 0.74 power curve. The source GLB, native imports, footwear and carried tools stay unchanged.
+
+For frames 00 and 80 I compared the 360 × 112 area starting at (460, 454) in the 1280 × 720 conversations. The average absolute channel difference from Metal over both forge views fell from 46.2 to 16.3 on an eight-bit scale. The reef difference rose from 17.4 to 20.5 in the first pose and fell from 21.0 to 14.4 in the second. The camera, face and scenery are unchanged. The reef shoulder still appears brighter from the first angle.
+
+I ran `python3 -B scripts/expedition_scenes_test.py` and `FIELD_CONVERSATION=1 node client/e2e/expedition-benchmark.mjs 23512`. All seven export tests passed. The native comparison used embedded Metal. I discarded a separate embedded OpenGL run because it produced only 64 × 64 frames.
+
 ## December 22 · Restarting through a bend
 
 The party member runs down the crossing, brakes, turns 135 degrees, takes off diagonally after 200 ms and turns again as the second run ends. Each pair of rows shows sixteen frames of one founder. I checked [Alden, Rook and Mira](proofs/expedition-restarts-AYRpzkmQ/alden.webp), [Brin, Kest and Fenn](proofs/expedition-restarts-AYRpzkmQ/brin.webp) and [Vara, Oren and Sol](proofs/expedition-restarts-AYRpzkmQ/vara.webp). The quivers and shields follow the turn. Fenn’s fin trails the change in direction and settles below the robe. All nine reached the diagonal endpoint within 2 mm and faced the requested heading at rest.
