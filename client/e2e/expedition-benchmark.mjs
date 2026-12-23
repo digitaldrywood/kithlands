@@ -1,5 +1,6 @@
 // Use FIELD_PROFILE=1 or FIELD_DEATH=1 with scripts/expedition.command web.
 // For the death study set FIELD_DEATH=1 on this capture as well.
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -168,6 +169,43 @@ async function climateFronts() {
   }
   if (Object.keys(fronts).length < 9) throw Error("Missing starter climates");
   return fronts;
+}
+
+function climateLuma(file) {
+  const pixels = execFileSync("magick", [
+    file,
+    "-resize",
+    "417x235!",
+    "-grayscale",
+    "Rec709Luma",
+    "-depth",
+    "8",
+    "gray:-",
+  ]);
+  if (pixels.length !== 417 * 235) throw Error("Invalid luma plane " + file);
+  pixels.sort();
+  const percent = (predicate) =>
+    (100 * pixels.filter(predicate).length) / pixels.length;
+  return {
+    median: pixels[Math.floor(pixels.length / 2)],
+    dark: percent((y) => y <= 5),
+    bright: percent((y) => y >= 250),
+  };
+}
+
+function compareExposure(keys, report, prefix) {
+  const failures = [];
+  for (const key of keys) {
+    const web = climateLuma(join(dirname(report), key + ".png"));
+    const metal = climateLuma(prefix + "-" + key + ".png");
+    console.log(JSON.stringify({ key, web, metal }));
+    if (web.dark > metal.dark + 8 || web.bright > metal.bright + 5)
+      failures.push(key);
+  }
+  if (failures.length)
+    throw Error(
+      "Check browser shadow or highlight loss in " + failures.join(", "),
+    );
 }
 
 function climateKeys(fronts) {
@@ -511,6 +549,8 @@ if (
       throw Error("Mismatched camera for " + key);
   }
   console.log("Matched", expected.length, survey, "camera poses");
+  if (fronts && process.env.FIELD_LUMA === "1")
+    compareExposure(expected, process.argv[3], process.argv[5]);
   if (survey === "route")
     console.log("Matched", first.size - expected.length, "camera path samples");
   process.exit(0);
