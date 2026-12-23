@@ -241,8 +241,9 @@ func _gesture_study() -> void:
 
 
 func _tour() -> void:
-	if not OS.has_feature("web") and OS.get_environment("FIELD_JUMP_STUDY") == "1" and OS.has_environment("FIELD_JUMP_ROSTER"):
-		var passed := await _native_jumps()
+	var strides := OS.get_environment("FIELD_STRIDE_STUDY") == "1"
+	if not OS.has_feature("web") and (strides or OS.get_environment("FIELD_JUMP_STUDY") == "1") and OS.has_environment("FIELD_JUMP_ROSTER"):
+		var passed := await _native_motion(strides)
 		game.feedback.silence()
 		for layer in game.climate.players.values():
 			layer.stop()
@@ -689,7 +690,7 @@ class StrikeMark extends Node3D:
 	var anchor_height := 2.36
 
 
-func _native_jumps() -> bool:
+func _native_motion(strides: bool) -> bool:
 	var roster = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("FIELD_JUMP_ROSTER")))
 	if not roster is Array or roster.size() != 9 or OS.get_environment("PROFILE_OUT").is_empty():
 		push_error("Expected nine founders and a capture prefix")
@@ -713,13 +714,13 @@ func _native_jumps() -> bool:
 		var deadline := Time.get_ticks_msec() + 30000
 		while game.link.in_flight or not game.booted:
 			if Time.get_ticks_msec() >= deadline:
-				push_error("Missing native jump homeland for " + hero)
+				push_error("Missing native homeland for " + hero)
 				return false
 			await get_tree().process_frame
 		game.link.set_process(false)
 		var leader: Dictionary = game.state.party[int(game.state.leader)]
 		if leader.hero_id != hero or game.state.story.id != hero:
-			push_error("Wrong native jump founder for " + hero)
+			push_error("Wrong native founder for " + hero)
 			return false
 		game.curtain.hide()
 		game.center = game.actors[leader.id].position
@@ -727,11 +728,67 @@ func _native_jumps() -> bool:
 		if game.region._active_land != hero:
 			push_error("Wrong terrain for " + hero)
 			return false
-		await _jump_study(["side", "rear", "play"], ["standing", "moving"])
+		if strides:
+			await _stride_study(leader.duplicate())
+		else:
+			await _jump_study(["side", "rear", "play"], ["standing", "moving"])
 		if _failed:
 			return false
-		print("PROFILE sampled ", hero, " standing and moving")
+		print("PROFILE sampled ", hero, " travel" if strides else " standing and moving")
 	return true
+
+
+func _stride_study(lead: Dictionary) -> void:
+	var actor = game.actors[lead.id]
+	game.hud.hide()
+	game.sky.hide()
+	actor.set_process(false)
+	actor.rotation.y = PI * .5
+	actor.facing_target = false
+	actor._pending_heading = Vector3.ZERO
+	actor._stride.reset(actor.position)
+	var start: Vector3 = actor.position
+	var prior_yaw: float = actor.rotation.y
+	var largest := 0.
+	for tick in 181:
+		if tick % 6 == 0:
+			if tick >= 30 and tick < 90:
+				lead.x += .1012
+			elif tick >= 90 and tick < 126:
+				lead.x += .46
+			actor.update(lead, true, 0., null, true)
+		actor.manual_heading = Vector3.RIGHT if tick < 126 else Vector3.BACK
+		actor._process(1. / 60.)
+		game._follow_party(1. / 60.)
+		var yaw: float = actor.rotation.y
+		largest = maxf(largest, absf(angle_difference(prior_yaw, yaw)))
+		prior_yaw = yaw
+		if tick not in [29, 35, 47, 59, 73, 89, 95, 101, 107, 113, 119, 125, 131, 137, 143, 180]:
+			continue
+		var play: Transform3D = game.camera.transform
+		var center: Vector3 = actor.position + Vector3.UP * actor.anchor_height * .5
+		var radius: float = (actor.anchor_height + .68) / (2. * tan(deg_to_rad(game.camera.fov * .5)))
+		var sample := {"tick": tick, "yaw": yaw, "largest": largest, "motion": actor.motion,
+			"distance": actor.position.x - start.x, "phase": actor.bones._phase}
+		for view in ["side", "rear", "play"]:
+			game.camera.transform = play
+			if view != "play":
+				var axis := Vector3.BACK if view == "side" else Vector3.LEFT
+				game.camera.position = center + axis * radius + Vector3.UP * .32
+				game.camera.look_at(center)
+			game._clear_travel_view()
+			if DisplayServer.get_name() == "headless":
+				continue
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			sample.camera = _benchmark_camera()
+			_capture_motion("stride-%s-%s-%03d" % [lead.hero_id, view, tick], sample)
+		game.camera.transform = play
+		game._clear_travel_view()
+	print("PROFILE travel ", lead.hero_id, " ", JSON.stringify({"distance": actor.position.x - start.x, "motion": actor.motion, "yaw": actor.rotation.y, "largest": largest}))
+	if absf(actor.position.x - start.x - 3.772) > .002 or actor.motion > .01 or largest > .21 or absf(angle_difference(actor.rotation.y, 0.)) > .01:
+		_failed = true
+		push_error("Invalid stride or turn for " + lead.hero_id)
 
 
 func _jump_study(views: Array, modes: Array) -> void:

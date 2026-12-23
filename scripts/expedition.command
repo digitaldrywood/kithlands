@@ -44,9 +44,11 @@ cleanup_jump_save() {
     rm -rf -- "$jump_save_dir"
   fi
 }
-if [[ "$mode" == mac && "${FIELD_JUMP_STUDY:-}" == 1 ]]; then
+motion_study=0
+if [[ "${FIELD_JUMP_STUDY:-}" == 1 || "${FIELD_STRIDE_STUDY:-}" == 1 ]]; then motion_study=1; fi
+if [[ "$mode" == mac && "$motion_study" == 1 ]]; then
   if [[ "${FIELD_DEATH:-}" == 1 || -n "${FIELD_SCENARIO:-}" || -n "${FIELD_PROOF:-}" ]]; then
-    echo "The native jump study needs empty QA slots and its own profile." >&2
+    echo "The native motion study needs empty QA slots and its own profile." >&2
     exit 2
   fi
   FIELD_PROFILE=1
@@ -55,7 +57,7 @@ if [[ "$mode" == mac && "${FIELD_JUMP_STUDY:-}" == 1 ]]; then
     PROFILE_OUT="$(mktemp -d "$PWD/client/tmp/field-jumps-XXXXXXXX")/native"
     export PROFILE_OUT
   fi
-  echo "Jump study capture prefix: $PROFILE_OUT"
+  echo "Motion study capture prefix: $PROFILE_OUT"
 fi
 if [[ "${FIELD_DEATH:-}" == 1 ]]; then
   if [[ "$mode" == app ]]; then echo "Use mac or web for the death study." >&2; exit 2; fi
@@ -74,7 +76,7 @@ fi
 qa="${FIELD_PROFILE:-}${FIELD_PROOF:-}"
 if [[ "$mode" == app || "$mode" == build ]]; then
   save=""
-elif [[ "$mode" == mac && "${FIELD_JUMP_STUDY:-}" == 1 ]]; then
+elif [[ "$mode" == mac && "$motion_study" == 1 ]]; then
   jump_save_dir=$(mktemp -d "$PWD/client/tmp/jump-save-XXXXXXXX")
   trap cleanup_jump_save EXIT
   save="$jump_save_dir/qa.json"
