@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Where walls meet the ground
+
+The nine homelands now bake shadows under 15 additional building types. The sampler follows low mesh edges and keeps gaps between tree roots and stilt supports. The kiln, glasshouse and dispensary retain their own light and contact masks. The first run revealed that the trail and gallery left no room at two summits. The Springhouse now occupies a western garden plot in Mira’s homeland and the Belltower stands beside the water in Sol’s. Both replace ordinary buildings, keeping roads and saves intact.
+
+[Waterfront](proofs/expedition-foundations-DoGPpfTW/quay.webp) shows Alden, Fenn and Sol. [Uplands](proofs/expedition-foundations-DoGPpfTW/upland.webp) shows Rook, Brin and Vara. [Forest](proofs/expedition-foundations-DoGPpfTW/forest.webp) shows Mira, Kest and Oren. Each row pairs Mac and Chrome for the house, then Mac and Chrome for the landmark. The 18 views match in position and orientation. Chrome still shows lower median brightness in 18 views. Oren’s hall measures 33 on Chrome and 50 on Mac. The dark roots and doorway need a closer lighting pass.
+
+I inspected all 36 frames at 07cfbda9 using FIELD_FOUNDATIONS=1 with the embedded Metal profile and headless Chrome. FIELD_LUMA=1 FIELD_FOUNDATIONS=1 node client/e2e/expedition-benchmark.mjs --compare-climate with the browser report, Metal log and native frame prefix matched all 18 poses. Headless field_terrain_test.gd covers rotated foundations and passed alongside atlas_test.gd and field_water_test.gd. Both Lockjaw viewport tests passed on export 23484. I compared the served index.pck to the export and the preview save to its backup after switching port 23403.
+
 ## December 22 · Seeing Silt surge
 
 [Lockjaw before and after on a phone layout](proofs/expedition-lockjaw-1xapw2br/phone.webp) shows why a projection check alone missed a disappearing boss. During Silt surge the portrait camera could look past the fog and the end of the rendered world. The HUD kept showing the attack while the ground and fighters vanished. In ba09dfde, the scene extends at least 16 metres beyond camera focus. Underwater fog also leaves room for a pulled-back party. The lower row shows the same fight after the fix. [Tablet layout](proofs/expedition-lockjaw-1xapw2br/tablet.webp) keeps both ranged companions in view. The tank still overlaps the snout at this bearing.
