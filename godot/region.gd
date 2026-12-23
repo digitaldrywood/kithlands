@@ -1273,7 +1273,7 @@ func story_site(site: Dictionary) -> void:
 			prologues[site.story].residents.append(site)
 		"trail":
 			if site.id == "origin_kest_3":
-				var post := Vector2(x + 1.05, z - 1.55)
+				var post := Vector2(x + 1.05, z - .64)
 				place("Beacon", post.x, post.y, .7, 0.)
 				lamp(post.x, post.y, color, 4.6, 1.49)
 			if story_patrols.has(site.id):
