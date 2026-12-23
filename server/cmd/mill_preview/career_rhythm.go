@@ -34,17 +34,21 @@ func (f *fieldSession) rhythmKey(i int) string {
 	id := f.Lineup[i]
 	return "follow:" + id + ":" + f.hero(id).ClassID
 }
+func (r rhythmRule) description(window float64) string {
+	detail := strings.ReplaceAll(r.Detail, "#", fmt.Sprint(r.Value))
+	if r.Distance > 0 {
+		detail = strings.ReplaceAll(detail, "@", fmt.Sprint(r.Distance))
+	}
+	return fmt.Sprintf("Once within %.0fs of this skill in combat, %s", window, detail)
+}
+
 func (f *fieldSession) rhythmHint(s *fieldSkill) {
 	if !s.Upgraded || s.Owner >= f.Progress.Size {
 		return
 	}
 	b := f.rules.Rhythms
 	r := b.Paths[f.hero(f.Lineup[s.Owner]).ClassID]
-	detail := strings.ReplaceAll(r.Detail, "#", fmt.Sprint(r.Value))
-	if r.Distance > 0 {
-		detail = strings.ReplaceAll(detail, "@", fmt.Sprint(r.Distance))
-	}
-	info := fmt.Sprintf("%s · Once within %.0fs of this skill in combat, %s", r.Name, b.Window, detail)
+	info := r.Name + " · " + r.description(b.Window)
 	if f.heroLevel(f.Lineup[s.Owner]) < b.Level {
 		s.NextRank = fmt.Sprintf("Lv %d · %s", b.Level, info)
 		return

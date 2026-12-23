@@ -521,6 +521,16 @@ func (f *fieldSession) chartPosition(frame *fieldFrame, acknowledged int) {
 
 func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	defer f.chartPosition(&result, c.SurveyRev)
+	if c.Roadmap != "" {
+		defer func() {
+			for _, hero := range result.Roster {
+				if hero.ID == c.Roadmap && hero.Talents != nil && !result.Creating {
+					hero.Talents.Roadmap = f.abilityRoadmap(hero.ID)
+					break
+				}
+			}
+		}()
+	}
 	if c.ReadStory != "" {
 		defer func() {
 			for i, hero := range result.Roster {

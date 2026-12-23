@@ -732,6 +732,10 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		s.Owner = i
 		hero = f.hero(f.Lineup[i])
 	}
+	return f.rankAbility(s, hero, i, f.activeLevel(), f.signatures())
+}
+
+func (f *fieldSession) rankAbility(s fieldSkill, hero fieldHero, i, level int, signature bool) fieldSkill {
 	if basic, ok := f.openingSkill(s.ID, hero.Trait); ok {
 		s.Name = hero.Signature
 		if mod, ok := f.rules.Traits[hero.Trait]; ok {
@@ -740,11 +744,11 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		s.Description = f.signatureDescription(hero.ClassID, hero.Trait, hero.Description, s.Description)
 		s.UpgradeName, s.UpgradeDescription = s.Name, s.Description
 		s.UpgradeLevel, s.UpgradeParty = f.rules.SignatureLevel, enemyID
-		s.Upgraded = f.signatures() && i >= 0
+		s.Upgraded = signature && i >= 0
 		if !s.Upgraded {
 			s.Basic = true
 			s.Name, s.Description, s.Icon = basic.Name, basic.Description, basic.Icon
-			if i >= 0 && f.activeLevel() >= f.rules.ApprenticeLevel {
+			if i >= 0 && level >= f.rules.ApprenticeLevel {
 				rank := f.trainedRank(i)
 				s.Name, s.Description = rank.Name, rank.Description
 			} else if i >= 0 {

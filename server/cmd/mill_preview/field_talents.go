@@ -29,16 +29,17 @@ type talentBook struct {
 	Classes    map[string]talentClass
 }
 type talentView struct {
-	TechniqueRank int            `json:"technique_rank"`
-	TechniqueNext int            `json:"technique_next"`
-	Techniques    []talentChoice `json:"techniques"`
-	Lesson        string         `json:"lesson,omitempty"`
-	XP            int            `json:"xp"`
-	Next          int            `json:"next"`
-	Available     int            `json:"available"`
-	Spent         int            `json:"spent"`
-	Choices       []talentChoice `json:"choices"`
-	Reset         string         `json:"reset,omitempty"`
+	Roadmap       []abilityMilestone `json:"roadmap,omitempty"`
+	TechniqueRank int                `json:"technique_rank"`
+	TechniqueNext int                `json:"technique_next"`
+	Techniques    []talentChoice     `json:"techniques"`
+	Lesson        string             `json:"lesson,omitempty"`
+	XP            int                `json:"xp"`
+	Next          int                `json:"next"`
+	Available     int                `json:"available"`
+	Spent         int                `json:"spent"`
+	Choices       []talentChoice     `json:"choices"`
+	Reset         string             `json:"reset,omitempty"`
 }
 type talentChoice struct {
 	Preview string `json:"preview,omitempty"`
@@ -250,6 +251,17 @@ func (f *fieldSession) guardDuration(i int) float64 {
 }
 
 func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
+	s = f.trainedValues(s)
+	switch s.ID {
+	case "mend", "slash", "spark":
+		if k, rank := f.activeTechnique(s.Owner); rank > 0 {
+			s.Description += " " + k.Name + " · " + k.detail(rank)
+		}
+	}
+	return s
+}
+
+func (f *fieldSession) trainedValues(s fieldSkill) fieldSkill {
 	i := s.Owner
 	if s.ID == "guard" {
 		s.Description = fmt.Sprintf("Hold nearby foes’ attention and block 75%% of damage for %gs. Protect everyone at level 4 with three heroes.", f.guardDuration(i))
@@ -262,9 +274,6 @@ func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
 		s.Cooldown = max(.8, s.Cooldown-f.talent(i, "cooldown"))
 		s.Cost = max(1, s.Cost-int(f.talent(i, "cost")))
 		s.Duration = max(0, s.Duration-f.talent(i, "cast"))
-		if k, rank := f.activeTechnique(i); rank > 0 {
-			s.Description += " " + k.Name + " · " + k.detail(rank)
-		}
 	}
 	return s
 }
