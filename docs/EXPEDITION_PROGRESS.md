@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Branch choices
+
+Press N at camp. The [first tree](proofs/expedition-branches-kbmMAsmu/open.webp), [second tree](proofs/expedition-branches-kbmMAsmu/second-tree.webp) and [third tree](proofs/expedition-branches-kbmMAsmu/third-tree.webp) share the same 51 points. Read the [prerequisites](proofs/expedition-branches-kbmMAsmu/requires.webp), [spend seven points](proofs/expedition-branches-kbmMAsmu/rank-7.webp), then follow one chain to the [fork](proofs/expedition-branches-kbmMAsmu/fork.webp). The server enforces the [three blocked choices](proofs/expedition-branches-kbmMAsmu/chosen-branch.webp) after confirmation and preserves previous six-choice and 36-rank saves. Reset prices are unchanged.
+
+The [Classic manual](https://us.media.blizzard.com/manuals/wow/wow-classic-manual-enUS.pdf#page=91) and a [warrior screen](https://us.forums.blizzard.com/en/wow/t/warrior-talents-bugged/977376) informed the tabs, rank counters and hover behavior. The landscapes and icons are original ImageGen artwork packed into two WebP atlases. Each specialization uses 18 different icons. The second tab mirrors the first layout and the third uses the first layout. Party level and individual training XP remain separate.
+
+On a build-only export, run node client/e2e/expedition-talents.mjs PORT FIXTURE with a fresh TestPartyFixture file and repeat with --fork. Chrome verified seven purchases, a technique, reset cancellation and payment, [portrait selection](proofs/expedition-branches-kbmMAsmu/portrait-third-tree.webp), touch training and reload. The fork test spends 15 points, moves across the rival choice, confirms the intended selection and checks the saved build. Native Metal checks covered 36 specializations at 1087×843 and [430×760](proofs/expedition-branches-kbmMAsmu/slim-anchor-1-fork.webp), including a [31/20 allocation](proofs/expedition-branches-kbmMAsmu/fortress-cleave-0-fork.webp) at full training. Physical tablet behavior remains unverified.
+
 ## December 23 · Beyond the chapel lamp
 
 When ranged companions moved out of the lamp’s reach, Chrome compiled six more programs. Comparing their shader definitions to programs loaded before combat isolated DISABLE_LIGHT_OMNI. In f1ac825e the existing 16 × 16 offscreen viewport samples party materials outside its lamp layer once per fog mode. It uses equipped materials and has no effect on the live lights. The native renderer skips this preparation.
