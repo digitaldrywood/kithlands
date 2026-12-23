@@ -2,13 +2,15 @@
 
 ## December 23 · A fox turns to flee
 
-The [original and revised turns](proofs/expedition-portraits-xTFK5MO5/compare.webp) and [revised foot placements](proofs/expedition-portraits-xTFK5MO5/finish.webp) use the same grid and camera in embedded Metal. The shared fox rig now plants each paw through the turn. Run godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" -- --fox-turn to exercise both directions at 30, 60 and 120 Hz on level ground and 15% grades uphill and downhill. Across 18 trials, maximum planted slide fell from 39.6 cm to 0.84 mm, peak paw speed from 9.13 to 6.85 m/s and maximum turn speed from 14 to 4.5 radians per second. Every trial reached the far end of the route within 1.75 seconds. The trial uses the Kest fox in a controlled scene. Field recordings in all four habitats remain open.
+The [original and revised turns](proofs/expedition-portraits-xTFK5MO5/compare.webp) and [revised foot placements](proofs/expedition-portraits-xTFK5MO5/finish.webp) use the same grid and camera in embedded Metal. The shared fox rig now plants each paw through the turn. Run godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" -- --fox-turn to exercise both directions at 30, 60 and 120 Hz on level ground and 15% grades uphill and downhill. Across 18 trials, maximum planted slide fell from 39.6 cm to 0.84 mm, peak paw speed from 9.13 to 6.85 m/s and maximum turn speed from 14 to 4.5 radians per second. Every trial reached the far end of the route within 1.75 seconds. The trial uses the Kest fox in a controlled scene. [Six frames per turn](proofs/expedition-portraits-xTFK5MO5/foxes.webp) show the Vale, High Pines, Veiled Court and Cloudbreak in order, each with Metal above Chrome. The poses agree across renderers. The red coats still look darker in Chrome.
 
 ## December 23 · Walking up to a landmark
 
 [Saltwind and the reef](proofs/expedition-portraits-xTFK5MO5/reef-views.webp) and [the remaining sites](proofs/expedition-portraits-xTFK5MO5/roads-views.webp) show front, right and left approaches in Metal. Each pair shows the previous and revised view. The prop bounds and sightline checks in scripts/field_tile_lifetime_test.gd flagged 16 conflicts before the revision. Both headless renderers passed after moving the banners, frost clusters, prism and watchtowers clear of entrances.
 
 [Saltwind at shoulder height](proofs/expedition-portraits-xTFK5MO5/ferry.webp) shows why the original revision needed another pass. Moving the prism out of the entrance put its rotating rings across the hero’s feet. The third view shows the same actor and camera with the prism west of the pad. The position used for ferry interaction is unchanged.
+
+[Ten entrances in moonlight, daylight and weather](proofs/expedition-portraits-xTFK5MO5/towns.webp) pair Metal on the left with Chrome on the right. All 30 high preset camera poses matched in FIELD_ROAD_DOORS. The largest mean absolute pane brightness difference was 32.87 at the western kiln in moonlight, within the existing limit of 36.
 
 ## December 23 · Light on a turning hero
 
