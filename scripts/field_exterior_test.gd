@@ -1055,10 +1055,16 @@ func _check_village_lights(region: StudyRegion, id: String) -> void:
 	var land := region._landscape_root
 	var market: MeshInstance3D = land.get_node(id + "Market")
 	var max_offset := 0.
-	var lamps := land.find_children("*", "OmniLight3D", false, false)
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	var lamps := land.find_children("*", "SpotLight3D" if compatibility else "OmniLight3D", false, false)
+	if compatibility:
+		_check(lamps.size() == 4, id + " street light budget")
+		for hood: SpotLight3D in lamps:
+			_check((-hood.global_basis.z).is_equal_approx(Vector3.DOWN), id + " lamp direction")
+			_check(hood.spot_angle >= 70. and not hood.shadow_enabled, id + " narrow street beam")
 	for bulb in region.street_bulbs:
 		var gap := INF
-		for lamp: OmniLight3D in lamps:
+		for lamp: Light3D in lamps:
 			gap = minf(gap, lamp.position.distance_to(bulb))
 		max_offset = maxf(max_offset, gap)
 	var fixtures := market.find_children("*", "OmniLight3D", false, false)

@@ -132,7 +132,7 @@ var materials: Dictionary = {}
 var batches: Dictionary = {}
 const BRIDGE_LIGHTS := preload("res://bridge_lights.gd")
 var bridge_lights: BRIDGE_LIGHTS
-var _village_lamps: Dictionary[OmniLight3D, float] = {}
+var _village_lamps: Dictionary[Light3D, float] = {}
 var _street_power := 1.
 const REEF := preload("res://reef_current.gd")
 const SILK := preload("res://ash_silk.gd")
@@ -1063,12 +1063,20 @@ func lamp(x: float, z: float, tint: Color, energy: float = 1.4, height: float = 
 	_place_lamp(at, tint, energy)
 
 
-func _place_lamp(at: Vector3, tint: Color, energy: float) -> OmniLight3D:
-	var glow := OmniLight3D.new()
+func _place_lamp(at: Vector3, tint: Color, energy: float, street := false) -> Light3D:
+	var glow: Light3D
+	if street and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		var hood := SpotLight3D.new()
+		hood.rotation.x = -PI * .5
+		hood.spot_angle = 82.
+		hood.spot_angle_attenuation = .55
+		glow = hood
+	else:
+		glow = OmniLight3D.new()
 	glow.light_color = tint
 	glow.light_energy = energy
-	glow.omni_range = 5.7
-	glow.omni_attenuation = 1.35
+	glow.set_param(Light3D.PARAM_RANGE, 5.7)
+	glow.set_param(Light3D.PARAM_ATTENUATION, .9 if glow is SpotLight3D else 1.35)
 	glow.position = at
 	glow.distance_fade_enabled = true
 	glow.distance_fade_begin = 22
@@ -1750,7 +1758,7 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 			var pose := place("Spirit" if spirit else "Beacon", x + side * .76, z + .87, .91, 0)
 			var bulb := pose * (Vector3.UP * (1.96 if spirit else 2.125))
 			var glass := Color("48f2f7" if spirit else "ffb449")
-			var street := _place_lamp(bulb, glass.lerp(Color(styles[2]), .78), 3.)
+			var street := _place_lamp(bulb, glass.lerp(Color(styles[2]), .78), 3., true)
 			_village_lamps[street] = street.light_energy
 		elif id == "kest" and plaza.is_equal_approx(_floor_focus) and side < 0:
 			var post := Vector2(x + 1.42, z + .96)
