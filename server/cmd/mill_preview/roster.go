@@ -1016,6 +1016,12 @@ func (f *fieldSession) eclipsePower() int {
 	return 10 + f.power()
 }
 
+func (f *fieldSession) drainHealth(target *foeState, damage int, rate float64) {
+	if drain := f.talentDelta(tank, drainHealing, damage, rate, true); drain > 0 {
+		f.restoreHealth(tank, tank, drain, true, target.ID)
+	}
+}
+
 func (f *fieldSession) castSlash(target *foeState) {
 	if target == nil {
 		return
@@ -1034,9 +1040,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 				if lesson := f.lesson(f.Lineup[tank]); lesson.Kind == "siphon" {
 					rate *= 1 + lesson.Value
 				}
-				if drain := f.talentDelta(tank, drainHealing, before-target.HP, rate, true); drain > 0 {
-					f.restoreHealth(tank, tank, drain, true)
-				}
+				f.drainHealth(target, before-target.HP, rate)
 			case "anchor":
 				target.Bind = max(target.Bind, a.Seconds)
 			case "ward":
@@ -1054,10 +1058,9 @@ func (f *fieldSession) castSlash(target *foeState) {
 		}
 		f.hit(target, tank, 8+f.power(), "slash")
 	case "leech":
-		amount := target.HP
+		before := target.HP
 		f.hit(target, tank, f.eclipsePower(), "slash")
-		drain := (amount - target.HP) / 3
-		f.restoreHealth(tank, tank, drain+f.talentDelta(tank, drainHealing, drain, f.talent(tank, "siphon"), true), true)
+		f.drainHealth(target, before-target.HP, (1+f.talent(tank, "siphon"))/3)
 	default:
 		for j := range f.Foes {
 			e := &f.Foes[j]

@@ -419,7 +419,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		if i := f.injured(f.Progress); i >= 0 {
 			hp := f.Progress.HP[i]
 			f.Progress.Potions--
-			f.restoreHealth(i, i, f.data.ConsumableByID(f.Potion).Value, true)
+			f.restoreHealth(i, i, f.data.ConsumableByID(f.Potion).Value, true, "")
 			if !automatic {
 				supply := fmt.Sprintf("%d left", f.Progress.Potions)
 				if f.Progress.Potions == 0 {
@@ -645,18 +645,18 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 }
 
 func (f *fieldSession) heal(source, target, amount int) {
-	f.restoreHealth(source, target, amount, false)
+	f.restoreHealth(source, target, amount, false, "")
 }
 
 // Recovery and life drain still show the healing amount. They don't
 // represent a second action by the actor.
-func (f *fieldSession) restoreHealth(source, target, amount int, passive bool) {
+func (f *fieldSession) restoreHealth(source, target, amount int, passive bool, drainedFrom string) {
 	if f.Progress.HP[target] <= 0 {
 		return
 	}
 	event := f.aid(&f.Progress, source, target, f.healValue(source, target, amount, nil))
 	if event.Amount != 0 {
-		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive})
+		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive, DrainedFrom: drainedFrom})
 	}
 }
 
@@ -1467,7 +1467,7 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Recovery > 4 {
 		for i := range f.Progress.Size {
-			f.restoreHealth(i, i, 2, true)
+			f.restoreHealth(i, i, 2, true, "")
 		}
 		f.Recovery = 3
 	}

@@ -241,3 +241,97 @@ func TestApprenticeScaling(t *testing.T) {
 		})
 	}
 }
+
+func TestLifeDrainEvents(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		signature bool
+		overkill  int
+	}{{"Dusk draw", false, 3}, {"Eclipse", true, 4}} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			if tc.signature {
+				f.unlock("rook")
+				f.unlock("mira")
+				f.unlock("sol")
+				f.swap("sol")
+				f.awardXP(f.rules.Levels[f.rules.SignatureLevel-1])
+			} else {
+				f.creating = true
+				f.creationStep(fieldCommand{Action: "create:sol:leech"})
+				f.awardXP(f.rules.Levels[f.rules.ApprenticeLevel-1])
+			}
+			if f.Lineup[tank] != "sol" || f.signatures() != tc.signature {
+				t.Fatal(f.Lineup, f.signatures())
+			}
+			target := apprenticeTarget(t, f)
+			target.HP, target.MaxHP = 500, 500
+			check := func(want int) {
+				t.Helper()
+				before := f.Progress.HP[tank]
+				f.events = nil
+				f.resolveCast("slash", target)
+				if got := f.Progress.HP[tank] - before; got != want {
+					t.Fatalf("restored %d health, want %d", got, want)
+				}
+				found := 0
+				for _, e := range f.events {
+					if e.Kind != "mend" && e.DrainedFrom == "" {
+						continue
+					}
+					if !e.Passive || e.Kind != "mend" || e.DrainedFrom != target.ID || e.Actor != "0" || e.Target != "0" || e.Amount != -want {
+						t.Fatal(e)
+					}
+					found++
+				}
+				if found != min(1, want) {
+					t.Fatal("unexpected drain count", f.events)
+				}
+			}
+			maxHP := f.member(f.Progress, tank).MaxHP
+			f.Progress.HP[tank] = maxHP
+			check(0)
+			f.Progress.HP[tank]--
+			check(1)
+			f.Progress.HP[tank] = 1
+			target.Returning = true
+			hp := target.HP
+			check(0)
+			if !target.Returning || target.HP != hp {
+				t.Fatal("drained a returning foe")
+			}
+			target.Returning = false
+			target.HP = 12
+			check(tc.overkill)
+			if target.HP != 0 || target.Chasing || target.Status != "Defeated" {
+				t.Fatal("drain disturbed defeat", target.HP, target.Status)
+			}
+		})
+	}
+}
+
+func TestEclipseFractions(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("sol")
+	f.swap("sol")
+	f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])
+	if f.Lineup[tank] != "sol" || !f.signatures() {
+		t.Fatal(f.Lineup, f.signatures())
+	}
+	f.Progress.HP[tank] = 1
+	foe := *apprenticeTarget(t, f)
+	foe.HP = 1
+	for i := 1; i <= 12; i++ {
+		target := foe
+		f.events = nil
+		f.resolveCast("slash", &target)
+		if target.HP != 0 || f.Progress.HP[tank] != 1+(i+1)/3 {
+			t.Fatalf("strike %d, damage %d, total drain %d", i, 1-target.HP, f.Progress.HP[tank]-1)
+		}
+		for _, event := range f.events {
+			if event.DrainedFrom != "" && (i%3 != 2 || event.Amount != -1) {
+				t.Fatalf("strike %d, unexpected healing %+v", i, event)
+			}
+		}
+	}
+}
