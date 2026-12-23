@@ -405,6 +405,66 @@ def guardians():
             )
 
 
+def drowned_wax():
+    foes = json.loads(data.with_name("field_ninth_lock.json").read_text())["foes"]
+    color = foes["lock_ink"]["livery"]
+    wax = Piece(f"E{color}_Beast_Seal", (0, 0, 0))
+    for x, z, top, radius in (
+        (-0.402, -0.063, 0.712, 0.144),
+        (-0.324, -0.292, 0.591, 0.117),
+        (0.419, -0.157, 0.681, 0.132),
+        (0.493, 0.046, 0.506, 0.096),
+        (0.119, -0.442, 0.612, 0.123),
+    ):
+        base = V((x, top, z))
+        taper(
+            wax,
+            [
+                (base * 0.81 - Y * 0.34, radius * 1.5, radius * 1.3),
+                (base - Y * 0.15, radius, radius),
+                (base - Y * 0.032, radius * 1.05, radius),
+                (base, radius * 0.84, radius * 0.87),
+            ],
+            "8f461e",
+            "fff0ab",
+            0,
+            12,
+        )
+        wax.oval("a46029", base, radius * 0.57, 0.007, radius * 0.57, 10)
+        tip = base + V((x * 0.057, 0.049, -0.008))
+        wax.line("332322", base, tip, 0.012, 0.009)
+        wax.line("492e22", tip, tip + V((x * 0.041, 0.005, 0.008)), 0.009, 0.006)
+        for j in range(5):
+            angle = tau * j / 5 + z
+            out = X * cos(angle) + Z * sin(angle)
+            start = base + out * radius * 0.78
+            end = start + out * radius * 0.21 - Y * (0.142 + 0.08 * sin(j * 4 + x * 7))
+            taper(
+                wax,
+                [
+                    (end - Y * 0.026, 0.007, 0.007),
+                    (end, 0.033, 0.031),
+                    (end.lerp(start, 0.46) + out * 0.018, 0.024, 0.022),
+                    (start - Y * 0.027, 0.047, 0.046),
+                    (start, 0.028, 0.021),
+                ],
+                "d99238",
+                "fff4b9",
+                0,
+                6,
+            )
+    for side in (-1, 1):
+        center = V((side * 0.43, 0.362, 0.276))
+        normal = V((side * 0.51, 0.12, 0.85)).normalized()
+        wax.line("7a2220", center - normal * 0.089, center, 0.119, 0.149, 12)
+        wax.line("cf3922", center, center + normal * 0.028, 0.149, 0.14, 12, 1)
+        face = center + normal * 0.04
+        wax.line("821c1d", center, face, 0.12, 0.105, 12)
+        bow = face + Y * 0.029
+        wax.line(gold, bow, bow + normal * 0.013, 0.04, 0.041, 9, 1)
+        wax.line(gold, face - Y * 0.07, face + Y * 0.024, 0.033, 0.012, 7, 1)
+
+
 def wild_marks():
     """Nine coats keyed by the same shared data used by field_hide.gd."""
 
@@ -1217,4 +1277,5 @@ rare_coast()
 rare_hounds(homeland_joint, taper, horn)
 rare_marsh(homeland_joint, taper, horn, frond)
 rare_raiders(homeland_joint, taper, horn)
+drowned_wax()
 emit("menagerie")

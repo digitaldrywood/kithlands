@@ -105,7 +105,7 @@ export async function enemyForms() {
   const lock = await field("ninth_lock");
   add("lock_captain", "lock_steward", lock.foes.lock_steward, "lock_captain");
   for (const [kind, spec] of Object.entries(lock.foes)) {
-    if (kits.has("E" + spec.livery)) add(kind, kind, spec, "E" + spec.livery);
+    if (kind !== "lock_steward") add(kind, kind, spec, "E" + spec.livery);
   }
 
   for (const { id, stages } of await field("contracts")) {

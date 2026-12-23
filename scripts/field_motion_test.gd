@@ -123,7 +123,7 @@ func run() -> void:
 		check(not HideKit.variants.has("Ed6e7f4"), "rescue loaded coats")
 	_check_coats()
 	_check_quarries()
-	_check_homeland_rigs()
+	_check_regalia_clearance()
 	_check_guardians()
 	var job = actor.bones.job
 	var site := {"kind": "gather", "x": 1.8, "z": 0.}
@@ -369,7 +369,7 @@ func _check_quarries() -> void:
 		foe.free()
 
 
-func _check_homeland_rigs() -> void:
+func _check_regalia_clearance() -> void:
 	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
 	var stories = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_origins.json")))
 	var chronicles = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_chronicles.json")))
@@ -390,6 +390,11 @@ func _check_homeland_rigs() -> void:
 					info.livery = chronicles[story.id].livery
 				_check_headroom(info)
 		_check_headroom(rare)
+	var lock = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_ninth_lock.json")))
+	for kind in lock.foes:
+		if kind != "lock_steward":
+			var enemy: Dictionary = lock.foes[kind]
+			_check_headroom({"id": kind, "kind": kind, "model": enemy.model, "livery": enemy.livery})
 
 
 func _check_headroom(info: Dictionary) -> void:
@@ -398,7 +403,7 @@ func _check_headroom(info: Dictionary) -> void:
 	foe.set_process(false)
 	foe.spawn(info.merged({"x": 0., "z": 0.}), true)
 	var gear := foe.rig.find_children("*", "MeshInstance3D", true, false).filter(func(mesh): return mesh.has_meta("regalia") and mesh.visible)
-	check(not gear.is_empty(), "missing homeland gear " + info.id)
+	check(not gear.is_empty(), "missing gear " + info.id)
 	var top := 0.
 	for i in 30:
 		foe.phase += 1. / 60.

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 23 · Drowned wax
+
+The Ninth Lock slime carries [spent candles and two keyhole seals](proofs/expedition-wax-weePE9Dq/closeups.webp). The [four views](proofs/expedition-wax-weePE9Dq/wax.webp) show embedded Metal at left and Chrome at right. The menagerie grew by 81,308 bytes. The gallery now expects every ordinary Ninth Lock foe even when its accessory mesh is missing. FIELD_ENEMY_FORMS=1 exercised four views of 130 forms in Chrome. The paired check covered the six Ninth Lock enemies. The motion test also caught a nameplate too near the Keel runner. Clearance now measures 0.182 m in that test.
+
 ## December 23 · Recognizing a final talent in combat
 
 The [Steward fight](proofs/expedition-signals-8Kvv56KO/steward.webp) shows Rook triggering Inferno with Wildfire. [Three moments](proofs/expedition-signals-8Kvv56KO/echo.webp) show the cast, two violet trails and the scene after they clear. A second test through the real command path also received exactly one Echo. The effect identifies the caster. The recipient still gets its own damage or healing feedback.

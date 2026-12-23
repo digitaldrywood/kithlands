@@ -347,6 +347,7 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 				"rare_fenn": .19,
 				"rowan_boss": .64,
 				"warden_hound": .25,
+				"lock_biter": .07,
 				"wake_singer": .47,
 				"wake_forger": .15,
 				"wake_lord": .43,
