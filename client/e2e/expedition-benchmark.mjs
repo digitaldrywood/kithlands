@@ -1091,7 +1091,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather|house|hall|bank|basin|wide|near|roots|border|verge|crossing)|[012]) (\{.*\})/,
+            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
