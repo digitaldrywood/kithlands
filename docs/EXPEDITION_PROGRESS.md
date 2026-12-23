@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Steering and supply benches
+
+On b053a0f5, hold the joystick and tap with another finger to use a field target. Swiping still orbits the camera. Empty ground leaves the stick in control. In headless Chrome, node client/e2e/expedition-turn.mjs 23717 --combat-click --tablet --stick-tap sent no attack on the previous build. The same run on 23723 sent exactly one engage:origin_rook_1 and no movement order during [Ash puff](proofs/expedition-steering-iCAPPaT1/attack.webp). Without --stick-tap, a single tap still moved Rook 2.98 m.
+
+I ran godot --headless --path godot --script "$PWD/scripts/field_pick_test.gd" --quit-after 600 and field_travel_camera_test.gd --quit-after 4800 against a private TestMountFixture after buying Alden’s mount. The travel test checks a canceled touch and a tap with four pixels of jitter over Bram while steering. The old drag test expected a fixed tilt even at close zoom. Both builds hit the minimum camera elevation instead. The updated test checks the expected yaw and the lower tilt limit at the current elevation. Both suites passed.
+
+I used isolated saves with a missed timed run in each homeland. On embedded Mac Metal, the party walked toward the guide from 5 m. The game identified the correct supply at 5, 3.6, 2.4 and 1.2 m in each run. Clicking at 1.2 m restarted all nine timers. The strips show 5, 2.4 and 1.2 m followed by the restart. See [Sol, Alden and Rook](proofs/expedition-steering-iCAPPaT1/bench1.webp), [Mira, Kest and Fenn](proofs/expedition-steering-iCAPPaT1/bench2.webp) and [Oren, Brin and Vara](proofs/expedition-steering-iCAPPaT1/bench3.webp). Brin and Vara stalled near enemies on the first approach and those timed-out test processes reported resources in use on exit. The successful reruns used saves with the nearby wolf and hound defeated. Vara’s roof cutaway keeps the party visible but fills much of the foreground.
+
+In [720 × 1152 Chrome touch emulation](proofs/expedition-steering-iCAPPaT1/wick.webp), the tracker covers part of Sol’s bench from 5 m. Taps from 5 and 2.4 m did not restart the timer. At 1.2 m a tap on the wick sent use:aid_sol_4 and started the crossing. Physical tablet movement and touch checks remain open.
+
+GOMAXPROCS=1 nice -n19 make test passed with the melee impact ordering change. The mill_preview package took 1786.140 seconds. The preview on 23403 served the new pack byte for byte and the save matched the pre-restart copy. The local ad hoc Mac build passed signature verification, all 206 shared files and 38 hero creation, arrival, first quest and reload checks.
+
 ## December 23 · Point-blank arrows
 
 At one meter all seven longbow builds could send an arrow backwards through their hands. The animation had already carried its tip past the enemy before the projectile appeared. In 56e3817a the hit lands on the release frame if the arrow has reached the target along the horizontal firing line. The bow still sounds once. A ricochet continues from the struck enemy. Damage, attack speed, targeting and range stay on the existing server rules.
