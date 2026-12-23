@@ -7,6 +7,7 @@ var target := ""
 var captured := false
 var elapsed := 0.
 var next_order := 0.
+var quarry := OS.get_environment("FIELD_DEATH_TARGET")
 var party_study := OS.get_environment("FIELD_DEATH_PARTY") == "1"
 
 
@@ -21,13 +22,20 @@ func _tour() -> void:
 	print("PROFILE renderer ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_current_rendering_method())
 	if OS.has_feature("web"):
 		var query := str(JavaScriptBridge.get_interface("window").location.search)
+		quarry = ""
+		for flag in query.trim_prefix("?").split("&"):
+			if flag.begins_with("death_target="):
+				quarry = flag.trim_prefix("death_target=")
 		party_study = "death_party=1" in query.trim_prefix("?").split("&")
 		if query in ["?flame_fall=1", "?fitted_fall=1"]:
 			await _hero_replay(query == "?fitted_fall=1")
 			return
 	while not game.booted:
 		await get_tree().process_frame
-	await get_tree().create_timer(1.5).timeout
+	if quarry.is_empty():
+		await get_tree().create_timer(1.5).timeout
+	else:
+		party_study = true
 	game.link.snapshot.connect(_observe)
 	if party_study:
 		if game.state.party.size() != 3 or game.state.level != 6:
@@ -35,6 +43,8 @@ func _tour() -> void:
 			return
 		game.order("loot-auto:on")
 	var encounters := ["wood_wolf", "archer"] if party_study else ["mill_bat", "reedling"]
+	if not quarry.is_empty():
+		encounters = [quarry]
 	for id in encounters:
 		target = id
 		captured = false
@@ -251,8 +261,9 @@ func _observe(data: Dictionary) -> void:
 	var old_hud: bool = game.hud.visible
 	await _shot(actor.kind + "field", actor)
 	game.hud.hide()
-	var center := actor.position + Vector3(0., .51, 0.)
-	game.camera.position = center + Vector3(1.45, 1.81, 3.21)
+	var framing := maxf(1., actor.anchor_height / 1.8) if not quarry.is_empty() else 1.
+	var center := actor.position + Vector3.UP * .51 * framing
+	game.camera.position = center + Vector3(1.45, 1.81, 3.21) * framing
 	game.camera.look_at(center)
 	var prior := 0
 	for step in [0, 22, 39, 51, 62, 72, 84, 100]:
@@ -305,17 +316,59 @@ func _right_click(actor: Node3D, id: String) -> bool:
 	if not game.state.get("auto_loot", false):
 		return false
 	var wolf: bool = actor.kind == "wolf"
-	var part := "Snout" if wolf else "Cowl"
-	var head: Node3D = actor._creature._parts[part]
-	var aim := head.to_global(Vector3(0., .03, .60) if wolf else Vector3(0., .24, 0.))
 	var marker = game.drops._drops[id]
 	var center: Vector3 = marker.center()
+	var head: Node3D
+	var aim := center
+	if quarry.is_empty():
+		head = actor._creature._parts["Snout" if wolf else "Cowl"]
+		aim = head.to_global(Vector3(0., .03, .60) if wolf else Vector3(0., .24, 0.))
+	else:
+		var farthest := 0.
+		for node in actor.rig.find_children("*", "MeshInstance3D", true, false):
+			var mesh := node as MeshInstance3D
+			if not mesh.is_visible_in_tree() or not mesh.mesh:
+				continue
+			var faces := mesh.mesh.get_faces()
+			for i in range(0, faces.size(), 3):
+				var point := mesh.to_global((faces[i] + faces[i + 1] + faces[i + 2]) / 3.)
+				var distance := Vector2(point.x - center.x, point.z - center.z).length()
+				if distance > farthest:
+					farthest = distance
+					head = mesh
+					aim = point
+		if not head:
+			return false
+	var part := str(head.name)
 	var side := Vector3.UP.cross(aim - center).normalized()
 	var camera: Camera3D = game.camera
-	camera.global_position = center + side * 2.2 + Vector3.UP * 3.9
+	camera.global_position = center + (side * 2.2 + Vector3.UP * 3.9) * maxf(1., aim.distance_to(center) / 1.45)
 	camera.look_at(center)
 	await RenderingServer.frame_post_draw
-	var pixel := camera.unproject_position(aim).round()
+	var pixel := camera.unproject_position(aim)
+	if not quarry.is_empty():
+		var extremity := head as MeshInstance3D
+		var middle := camera.unproject_position(extremity.to_global(extremity.get_aabb().get_center()))
+		var inside := false
+		for step in range(2, 33, 2):
+			var candidate := pixel.move_toward(middle, step).round()
+			inside = true
+			for offset in [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				var probe: Vector2 = candidate + offset * 2.
+				var depth := preload("res://field_pick.gd").mesh_depth(extremity, camera, camera.project_ray_origin(probe), camera.project_ray_normal(probe))
+				if not is_finite(depth):
+					inside = false
+					break
+			if inside:
+				pixel = candidate
+				break
+		if not inside:
+			push_error("No stable click on " + part)
+			return false
+	pixel = pixel.round()
+	if game._pick_field(pixel, "").get("pile", "") != id:
+		push_error("Missed " + part + " on " + actor.kind)
+		return false
 	if not camera.is_position_in_frustum(aim) or not head.is_visible_in_tree():
 		return false
 	var low := camera.unproject_position(center - Vector3.UP * marker.lift)

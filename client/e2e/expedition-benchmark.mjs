@@ -8,7 +8,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { markProofCaptures } from "./expedition-cleanup.mjs";
 
-const partyStudy = process.env.FIELD_DEATH_PARTY === "1";
+const quarry = process.env.FIELD_DEATH_TARGET || "";
+const family = process.env.FIELD_DEATH_KIND || "";
+if (quarry && (!/^[a-z0-9_]+$/.test(quarry) || !/^[a-z_]+$/.test(family)))
+  throw Error("Expected a target ID and enemy family");
+const partyStudy = !!quarry || process.env.FIELD_DEATH_PARTY === "1";
 const death = partyStudy || process.env.FIELD_DEATH === "1";
 const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
@@ -976,7 +980,7 @@ async function capture(dir) {
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
           : death
             ? line.match(
-                /PROFILE (bat|slime|wolf|goblin)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
+                /PROFILE (bat|slime|wolf|goblin|reef_mantis|kiln_newt|lockjaw|archivist|tollkeeper|boss)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
                 /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
@@ -1038,6 +1042,7 @@ async function capture(dir) {
         "/?benchmark=1" +
         (process.env.FIELD_PLAZA_CENTER === "1" ? "&plaza_center=1" : "") +
         (partyStudy ? "&death_party=1" : "") +
+        (quarry ? "&death_target=" + quarry : "") +
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
         (foundations ? "&foundations=1" : "") +
@@ -1111,10 +1116,13 @@ async function capture(dir) {
     await Promise.all(shots.values());
     if (recordCoast) await checkRecording(evidence, join(dir, "coast"));
     if (partyStudy) {
-      for (const [actor, kind] of [
-        ["wood_wolf", "wolf"],
-        ["archer", "goblin"],
-      ]) {
+      const expected = quarry
+        ? [[quarry, family]]
+        : [
+            ["wood_wolf", "wolf"],
+            ["archer", "goblin"],
+          ];
+      for (const [actor, kind] of expected) {
         const held = evidence.find((line) =>
           line.startsWith("PROFILE held " + actor + " "),
         );
@@ -1451,7 +1459,9 @@ async function capture(dir) {
             ? 27
             : death
               ? partyStudy
-                ? 20
+                ? quarry
+                  ? 10
+                  : 20
                 : 18
               : garden
                 ? 8

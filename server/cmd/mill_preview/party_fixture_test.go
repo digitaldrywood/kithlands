@@ -1,8 +1,11 @@
 package main
 
 import (
+	"cmp"
+	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -28,6 +31,13 @@ func TestPartyFixture(t *testing.T) {
 		}
 	})
 	candidate := filepath.Join(work, "party.json")
+	if kind := os.Getenv("KITHLANDS_FALL_FIXTURE"); kind != "" {
+		writeFallFixture(t, candidate, kind)
+		if err := os.Link(candidate, path); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
 	if os.Getenv("KITHLANDS_RECRUIT_FIXTURE") == "brin" {
 		f := fresh(t)
 		d := f.story("brin")
@@ -191,4 +201,122 @@ func TestPartyFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Log("Wrote level-six party fixture", path)
+}
+
+func prepareFall(t *testing.T, f *fieldSession, kind string) string {
+	t.Helper()
+	var id string
+	switch kind {
+	case "reef_mantis", "kiln_newt":
+		hero := "fenn"
+		if kind == "kiln_newt" {
+			hero = "rook"
+		}
+		d := f.story(hero)
+		id = d.stepID(d.Habitat.Encounters[0].Step)
+	case "boss":
+		id = "vault_belfry"
+	case "lockjaw":
+		f.questItem(deltaStart, 1)
+		f.questItem(deltaFlow, 1)
+		id = f.wild.Delta.Tale.Guardian
+	case "tollkeeper":
+		f.questItem(readings, len(f.wild.Crossing.Shrines))
+		for _, bell := range f.song() {
+			f.visitCrossing(bell.Note)
+		}
+		id = f.wild.Crossing.Guardian
+	case "archivist":
+		id = "cf_boss"
+		f.Rescue = rescueState{Index: slices.IndexFunc(f.rescue.Stages, func(s frontierStep) bool { return s.Patrol == id }), Active: true, Secured: map[string]bool{}}
+		for _, ward := range f.frontierStage().Wardens {
+			f.Rescue.Secured[ward] = true
+		}
+		f.deployFrontier()
+	default:
+		t.Fatal("unknown fall model", kind)
+	}
+	e := f.foe(id)
+	if e == nil {
+		t.Fatal("missing live enemy", id)
+	}
+	e.Pause = 60
+	e.HP = 1
+	for i := range 16 {
+		theta := float64(i) * math.Pi / 8
+		start := e.add(point{math.Cos(theta), math.Sin(theta)}.mul(max(9, e.Aggro+2)))
+		if !f.mesh.clear(e.point, start) {
+			continue
+		}
+		f.warp(start)
+		for j := range f.Foes {
+			other := &f.Foes[j]
+			if other.ID != id && other.dist(e.point) < 32 && other.HP > 0 {
+				other.HP = 0
+				other.Respawn = 120
+			}
+		}
+		return id
+	}
+	t.Fatal("no clear approach", id, e.point, e.Aggro)
+	return ""
+}
+
+func writeFallFixture(t *testing.T, path, kind string) {
+	t.Helper()
+	crew := marchingTrio(t)
+	crew.awardXP(crew.rules.Levels[5])
+	crew.rest(&crew.Progress)
+	id := prepareFall(t, crew, kind)
+	if err := crew.save(path); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	f, err := game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := pulse(f, fieldCommand{Init: true})
+	if v.Creating || v.Level != 6 || len(v.Party) != 3 || v.Leader != tank {
+		t.Fatal("invalid fall party", kind, v.Message)
+	}
+	for range 25 {
+		pulse(f, fieldCommand{})
+	}
+	v = pulse(f, fieldCommand{Action: "loot-auto:on"})
+	if e := f.foe(id); v.Combat || len(f.Drops) != 0 || e == nil || e.HP != 1 {
+		t.Fatal("premature pull", id, v.Message)
+	}
+	pulse(f, fieldCommand{Action: "engage:" + id})
+	waitFor(t, f, func() bool { return len(f.Drops) > 0 })
+	for range 15 {
+		v = pulse(f, fieldCommand{})
+	}
+	i := slices.IndexFunc(v.Enemies, func(e fieldEnemy) bool { return e.ID == id })
+	if i < 0 {
+		t.Fatal("missing corpse", id)
+	}
+	enemy := v.Enemies[i]
+	if model := cmp.Or(enemy.Model, enemy.Kind); model != kind || enemy.HP != 0 {
+		t.Fatal("wrong fall model or state", id, model, enemy.HP)
+	}
+	if enemy.LootID == "" || len(f.Drops) != 1 || f.Drops[0].ID != enemy.LootID {
+		t.Fatal("missing loot", id, v.Message)
+	}
+	pile := f.Drops[0]
+	pulse(f, fieldCommand{Action: "approach-loot:" + pile.ID})
+	waitFor(t, f, func() bool { return f.canLootFrom(f.anchor(), pile.point) })
+	v = pulse(f, fieldCommand{Action: "loot:" + pile.ID + ":all"})
+	if len(f.Drops) != 0 || slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool { return e.LootID == pile.ID }) {
+		t.Fatal("failed to collect", id, v.Message)
+	}
+}
+
+func TestPartyFallEncounters(t *testing.T) {
+	for _, kind := range []string{"reef_mantis", "kiln_newt", "boss", "tollkeeper", "archivist", "lockjaw"} {
+		t.Run(kind, func(t *testing.T) {
+			writeFallFixture(t, filepath.Join(t.TempDir(), "company.json"), kind)
+		})
+	}
 }
