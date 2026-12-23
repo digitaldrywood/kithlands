@@ -90,6 +90,51 @@ func _check_crown(kind: String, cut: int) -> void:
 	rig.free()
 
 
+func _body_tones(hero: Dictionary, card: Dictionary) -> void:
+	const Actor := preload("res://field_actor.gd")
+	const Style := preload("res://lineage_style.gd")
+	var actors := []
+	for tone in Style.SKIN.size():
+		var actor := Actor.new()
+		root.add_child(actor)
+		actor.spawn({"id": "0", "hero_id": hero.id, "hp": 100, "x": 0., "z": 0., "status": "", "appearance": "00%d000" % tone}, false)
+		actors.append(actor)
+	for kit in [null, [], CAREERS.fitted(card), []]:
+		for tone in actors.size():
+			var actor: Actor = actors[tone]
+			if kit != null:
+				actor.attire.refresh(kit, card.role, card.title, card)
+			var exposed := {}
+			for part: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
+				if not part.mesh or not part.layers:
+					continue
+				for i in part.mesh.get_surface_count():
+					var mat := part.mesh.surface_get_material(i) as StandardMaterial3D
+					if not mat or mat.resource_name not in ["skin", "Obsidian", "Deep current", "Lagoon"]:
+						continue
+					var active := part.get_active_material(i) as StandardMaterial3D
+					if not active:
+						continue
+					var label := "%s %d %s" % [hero.id, tone, part.name]
+					var color := mat.albedo_color.srgb_to_linear()
+					if mat.resource_name in ["Deep current", "Lagoon"]:
+						if part.name in ["Tail", "ArticulatedTail", "Fluke"]:
+							color *= Color.WHITE.lerp(Style.SKIN[tone], .72)
+					elif part.name not in ["Cowl", "Throat", "Expression", "Mantle"] and hero.id in ["rook", "fenn", "oren"]:
+						exposed[part.name] = true
+						color *= Style.SKIN[tone]
+					_check(color.is_equal_approx(active.albedo_color.srgb_to_linear()), label + " mismatched skin")
+					_check(mat.albedo_color == Color.WHITE, label + " changed the template")
+			if not kit:
+				var required := {"rook": ["WristL", "WristR"], "oren": ["ArticulatedBootR"], "fenn": ["ArticulatedTail", "WristL"]}
+				if kit == null and hero.id == "rook":
+					_check(exposed.has("GloveL"), "Missing bare obsidian arm")
+				for key in required.get(hero.id, []):
+					_check(exposed.has(key), hero.id + " missing " + key)
+	for actor in actors:
+		actor.free()
+
+
 func _run() -> void:
 	for kind in ["rook", "fenn"]:
 		for cut in [1, 2, 3]:
@@ -110,6 +155,9 @@ func _run() -> void:
 	var room := ROOM.new()
 	root.add_child(room)
 	for hero in roster:
+		var first: Dictionary = classes[hero.paths[0]].duplicate()
+		first.starter_armor = first.get("starter_armor", first.armor_type)
+		_body_tones(hero, first)
 		room.who = hero.id
 		room.slot = "head"
 		room.current = hero

@@ -110,13 +110,46 @@ static func shared(source: Material) -> Material:
 	return _shared[source]
 
 
+static func _tinted(source: StandardMaterial3D, pigment: Color) -> StandardMaterial3D:
+	var base := shared(source) as StandardMaterial3D
+	var key := [base, pigment]
+	if not _shared.has(key):
+		var tinted := base.duplicate() as StandardMaterial3D
+		tinted.albedo_color = (base.albedo_color.srgb_to_linear() * pigment).linear_to_srgb()
+		_shared[key] = tinted
+	return _shared[key]
+
+
+static func apply_tone(rig: Node3D, kind: String, code: String) -> void:
+	if kind not in ["rook", "oren", "fenn"] or code.length() != 6 or code[2] == "0":
+		return
+	var pigment: Color = preload("res://lineage_style.gd").SKIN[int(code[2])]
+	var surface := "Obsidian" if kind == "rook" else "skin"
+	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		if not part.mesh or part.name in ["Cowl", "Throat", "Expression", "Mantle"]:
+			continue
+		var tail := kind == "fenn" and part.name in ["Tail", "ArticulatedTail", "Fluke"]
+		for i in part.mesh.get_surface_count():
+			var source := part.mesh.surface_get_material(i) as StandardMaterial3D
+			if not source:
+				continue
+			if source.resource_name == surface:
+				var skin := _tinted(source, pigment)
+				part.set_meta(&"skin_finish", skin)
+				part.set_surface_override_material(i, skin)
+			elif tail and source.resource_name in ["Deep current", "Lagoon"]:
+				part.set_surface_override_material(i, _tinted(source, Color.WHITE.lerp(pigment, .72)))
+
+
 static func cover(node: MeshInstance3D) -> void:
 	if not node.mesh:
 		return
+	var skin: Material = node.get_meta(&"skin_finish") if node.has_meta(&"skin_finish") else null
 	for i in node.mesh.get_surface_count():
 		var original := node.mesh.surface_get_material(i)
 		if original and original.resource_name in TILES:
-			node.set_surface_override_material(i, shared(original))
+			var finish := skin if skin and original.resource_name in ["skin", "Obsidian"] else shared(original)
+			node.set_surface_override_material(i, finish)
 
 
 static func layer(material: ShaderMaterial) -> void:

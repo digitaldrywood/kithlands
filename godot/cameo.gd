@@ -153,6 +153,7 @@ func _process(_delta: float) -> void:
 	stage.add_child(rig)
 	preload("res://lineage_style.gd").new().sculpt(rig, kind, parts[1])
 	var helmet := _dress(rig, kind, parts[2], key)
+	preload("res://field_finish.gd").apply_tone(rig, kind, parts[1])
 	_helmets.erase(key)
 	_frame(camera, rig, hero, helmet)
 	var frame := SubViewport.new()

@@ -212,6 +212,7 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		bones.fit_neck(head, source)
 		_drape = preload("res://field_drape.gd").new()
 		_drape.bind(rig, kind, attire._paint)
+		preload("res://field_finish.gd").apply_tone(rig, kind, info.get("appearance", ""))
 		set_headwear(info.get("headwear", ""))
 	_rest_scale = rig.scale
 	body = rig.find_child("Flitter" if kind == "bat" else "Beast", true, false)

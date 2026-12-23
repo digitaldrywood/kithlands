@@ -500,6 +500,7 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	if body.has_node("Tail"):
 		contact.swim = Swim.new()
 		contact.swim.fit(body.get_node("Tail"))
+	FINISH.apply_tone(rig, file, portrait)
 	for piece: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
 		if piece.layers:
 			piece.set_layer_mask_value(preload("res://bridge_lights.gd").ACTOR_LAYER, true)
