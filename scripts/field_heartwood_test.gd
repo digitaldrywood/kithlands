@@ -50,8 +50,10 @@ func _check_caverns() -> void:
 		for i in range(-2, 2):
 			var opening := Vector2(center) + Vector2(axis) * 7.5 + Vector2(across) * (i + .5)
 			tiles[Vector2i(opening.floor())] = "passage"
-		var room := {"x": center.x, "z": center.y, "w": 14, "d": 14, "id": "hound" if axis.y else "belfry"}
+		var chamber := "hound" if axis.y else ("belfry" if axis.x > 0 else "amber_lock_boss")
+		var room := {"x": center.x, "z": center.y, "w": 14, "d": 14, "id": chamber}
 		var wall := Buried.cavern(room, tiles)
+		assert(wall.material_override.get_shader_parameter("resin") == (chamber == "hound"))
 		var surface := wall.mesh.surface_get_arrays(0)
 		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		var planes: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV2]
