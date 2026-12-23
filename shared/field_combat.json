@@ -153,10 +153,10 @@
   },
   "traits":{
     "ward":{"power":3,"interval":1.0,"icon":"ward","seconds":1.6,"description":"Slam a target and guard the party for # seconds."},
-    "leech":{"icon":"leech","description":"Drain one third of the damage dealt as health."},
+    "leech":{"icon":"leech","description":"Drain one third of the damage dealt as health.","bonus":"Restore #% more health from this drain."},
     "chain":{"icon":"chain","description":"A ricochet hits a second engaged foe within five metres."},
     "frost":{"icon":"frost","seconds":1.8,"elite_scale":0.4,"description":"Interrupt a cast and freeze the target for # seconds, or @ seconds against elites."},
-    "barrier":{"icon":"barrier","description":"Heal and guard for 2.8s. Profiles shield before incoming blasts.","aid":{"reason":"Veil before impact","window":2.8}},
+    "barrier":{"icon":"barrier","description":"Heal and guard for #s. Profiles shield before incoming blasts.","aid":{"reason":"Veil before impact","window":2.8}},
     "bloom":{"icon":"bloom","description":"Heal and hit nearby foes. Profiles spend spare mana on packs and elites.","aid":{"reason":"Bloom on safe targets","radius":7,"targets":2}}
   },
   "foes":{

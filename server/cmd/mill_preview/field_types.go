@@ -187,12 +187,12 @@ type fieldRules struct {
 		Warning, Clear string
 	}
 	Traits map[string]struct {
-		Aid               aidRule
-		Icon, Description string
-		Seconds           float64
-		EliteScale        float64 `json:"elite_scale"`
-		Power             int
-		Interval          float64
+		Aid                      aidRule
+		Icon, Description, Bonus string
+		Seconds                  float64
+		EliteScale               float64 `json:"elite_scale"`
+		Power                    int
+		Interval                 float64
 	}
 	Spawn  point
 	Skills []fieldSkill

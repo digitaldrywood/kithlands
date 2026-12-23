@@ -629,6 +629,44 @@ func TestTalentHealthAndBossEffects(t *testing.T) {
 	}
 }
 
+func TestTalentSignatureBonuses(t *testing.T) {
+	for _, tc := range []struct {
+		class, action, base, trained string
+		lesson                       uint8
+	}{
+		{"barrier", "mend", "2.8s", "3.4s", 2},
+		{"leech", "slash", "one third", "12% more", 1},
+	} {
+		t.Run(tc.class, func(t *testing.T) {
+			f := fresh(t)
+			for _, h := range f.heroes {
+				if h.Trait != tc.class {
+					continue
+				}
+				f.creating = true
+				f.creationStep(fieldCommand{Action: "create:" + h.ID + ":" + tc.class})
+				hero := f.hero(h.ID)
+				track := f.Masteries[h.ID]
+				track.Lessons[f.rules.Mastery.Trees.Classes[h.Trait].Slot] = tc.lesson
+				f.Masteries[h.ID] = track
+				preview := f.signatureDescription(tc.class, tc.class, "", "", -1)
+				if !strings.Contains(preview, tc.base) || strings.Contains(preview, tc.trained) {
+					t.Fatal(preview)
+				}
+				s := f.tacticSkill(tc.action)
+				for _, signature := range []bool{false, true} {
+					spell := f.rankAbility(s, hero, 0, f.rules.SignatureLevel, signature)
+					if !strings.Contains(spell.UpgradeDescription, tc.trained) || signature && spell.Description != spell.UpgradeDescription {
+						t.Fatal(spell.Description, spell.UpgradeDescription)
+					}
+				}
+				return
+			}
+			t.Fatal("missing starter")
+		})
+	}
+}
+
 func TestTalentUptime(t *testing.T) {
 	for _, hero := range trainingCareers(fresh(t)) {
 		switch hero.ClassID {

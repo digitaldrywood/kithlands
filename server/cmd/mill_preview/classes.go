@@ -428,6 +428,12 @@ func (f *fieldSession) signatureDescription(id, trait, description, fallback str
 	}
 	if mod, ok := f.rules.Traits[trait]; ok {
 		switch trait {
+		case "barrier":
+			return strings.ReplaceAll(mod.Description, "#", fmt.Sprintf("%.3g", f.veilDuration(i)))
+		case "leech":
+			if rate := f.talent(i, "siphon"); rate > 0 {
+				return mod.Description + " " + strings.ReplaceAll(mod.Bonus, "#", fmt.Sprintf("%.4g", rate*100))
+			}
 		case "frost":
 			return strings.NewReplacer("#", fmt.Sprintf("%.3g", f.freezeDuration(i, false)), "@", fmt.Sprintf("%.3g", f.freezeDuration(i, true))).Replace(mod.Description)
 		case "ward":
