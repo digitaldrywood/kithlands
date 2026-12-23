@@ -11,6 +11,7 @@ var _timed_viewport := RID()
 var _fighting := 0
 var _sampling := false
 var _failed := false
+var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _foundations := OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
 var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
@@ -369,7 +370,6 @@ func _tour() -> void:
 	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep or bounce or _coast_motion
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
-	var banks := OS.get_environment("FIELD_BANKS") == "1"
 	var garden := OS.get_environment("FIELD_GARDEN") == "1"
 	var patrol_sites := OS.get_environment("FIELD_PATROL_SITES") == "1"
 	var caches := OS.get_environment("FIELD_HOLLOW") == "all"
@@ -471,7 +471,7 @@ func _tour() -> void:
 		geology = "geology=1" in flags or sweep or bounce or _coast_motion
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
-		banks = "banks=1" in flags
+		_banks = "banks=1" in flags
 		garden = "garden=1" in flags
 		patrol_sites = "patrol_sites=1" in flags
 		caches = "hollow=all" in flags
@@ -499,7 +499,7 @@ func _tour() -> void:
 			for flag in flags:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
-	elif OS.has_environment("FIELD_CLIMATE_FRONTS"):
+	elif not _banks and OS.has_environment("FIELD_CLIMATE_FRONTS"):
 		var fronts = JSON.parse_string(OS.get_environment("FIELD_CLIMATE_FRONTS"))
 		if not fronts is Dictionary or game.world.origins.any(func(zone): return not fronts.get(zone.id)):
 			push_error("Missing regional weather for the native climate study")
@@ -507,7 +507,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _foundations or banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
+	benchmark = benchmark or _foundations or _banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -564,9 +564,9 @@ func _tour() -> void:
 		route.append_array(["alden", "kest", "sol"])
 	if riding:
 		route = ["kest"]
-	if banks:
+	if _banks:
 		route = ["alden", "rook", "oren", "sol"]
-	if caches or patrol_sites or _foundations or not climate_fronts.is_empty():
+	elif caches or patrol_sites or _foundations or not climate_fronts.is_empty():
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
@@ -636,16 +636,14 @@ func _tour() -> void:
 			await _roost_study()
 		elif far_planes:
 			await _far_plane_study(place, snapshot)
-		elif _foundations or not climate_fronts.is_empty():
-			await _climate_study(place, snapshot, snapshot.sky.weather if _foundations else climate_fronts[place])
+		elif _banks or _foundations or not climate_fronts.is_empty():
+			await _climate_study(place, snapshot, snapshot.sky.weather if _foundations or _banks else climate_fronts[place])
 		elif riding:
 			await _rider_grade(snapshot, landmark, bound)
 		elif patrol_sites:
 			await _patrol_sites(place)
 		elif caches:
 			await _cache_study(snapshot, place)
-		elif banks:
-			await _bank_study(place, landmark)
 		elif benchmark and flight and place in ["alden", "kest", "sol"]:
 			game.set_process(false)
 			game.hud.hide()
@@ -1942,8 +1940,20 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		game.camera.global_position = target + Vector3(-11., 2.65, 2.)
 		_focus_study(target)
 	var views := ["house", "hall"] if _foundations else ["sun", "moon", "weather"]
+	if _banks:
+		views = ["bank", "basin"]
+		target = _bank_target(place)
+		if not target.is_finite():
+			push_error("Missing shoreline in " + place)
+			_failed = true
+			return
 	for view in views:
-		if _foundations:
+		if _banks:
+			var eye := Vector3(2.6, 4.5, 6.2) if view == "bank" else Vector3(-5.5, 10., 9.)
+			game.camera.global_position = target + eye
+			_focus_study(target)
+			report.look = "sun"
+		elif _foundations:
 			var kind: String = game.region.BIOMES[place][3 if view == "house" else 4]
 			var building := _nearest_instance(kind, game.center)
 			if not building.is_finite():
@@ -2056,21 +2066,34 @@ func _patrol_sites(place: String) -> void:
 	game.set_process(true)
 
 
-# Compare the playable plaza and its nearest exposed water or lava bank.
-func _bank_study(place: String, landmark: Vector3) -> void:
-	await _window(place + "0", 800)
-	game.set_process(false)
-	game.sky.hide()
-	game.hud.hide()
-	var shore := Vector3(8.9, .05, -6.2) if place == "rook" else Vector3(-7.8, .18, -6.2)
-	var target := landmark + shore
-	game.camera.position = target + Vector3(2.6, 4.5, 6.2)
-	game.camera.look_at(target)
-	await get_tree().create_timer(.35).timeout
-	await _window(place + "1", 800)
-	game.set_process(true)
-	game.sky.show()
-	game.hud.show()
+func _bank_target(place: String) -> Vector3:
+	const Terrain := preload("res://homeland_terrain.gd")
+	var center: Vector2 = game.region.prologues[place].center
+	var aim := center + Vector2(8.9 if place == "rook" else -7.8, -6.2)
+	var liquid: Shader = preload("res://caldera.gdshader") if place == "rook" else game.region.materials.Pool.shader
+	var best := INF
+	var target := Vector3.INF
+	for tile in game.region._landscape_root.get_children():
+		if not tile is MeshInstance3D or not tile.is_visible_in_tree():
+			continue
+		if not tile.material_override is ShaderMaterial or tile.material_override.shader != liquid:
+			continue
+		var data: Array = tile.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var shore: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+		var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+		for i in range(0, indices.size(), 3):
+			for side in 3:
+				var a := indices[i + side]
+				var b := indices[i + (side + 1) % 3]
+				if shore[a].y > Terrain.LEVEL or shore[b].y <= Terrain.LEVEL:
+					continue
+				var point: Vector3 = tile.to_global(points[a].lerp(points[b], inverse_lerp(shore[a].y, shore[b].y, Terrain.LEVEL)))
+				var distance := aim.distance_squared_to(Vector2(point.x, point.z))
+				if distance < best:
+					best = distance
+					target = point
+	return target
 
 
 # Hold the same view through two time overrides, then stress the regional

@@ -117,15 +117,22 @@ const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const farPlanes = process.env.FIELD_FAR_PLANES === "1";
 const foundations = process.env.FIELD_FOUNDATIONS === "1";
-const climate = foundations || process.env.FIELD_CLIMATE === "1";
-const climateViews = foundations
-  ? ["house", "hall"]
-  : ["sun", "moon", "weather"];
+const banks = process.env.FIELD_BANKS === "1";
+const climate = banks || foundations || process.env.FIELD_CLIMATE === "1";
+if (banks && foundations)
+  throw Error("Run FIELD_BANKS separately from FIELD_FOUNDATIONS");
+const climateViews = banks
+  ? ["bank", "basin"]
+  : foundations
+    ? ["house", "hall"]
+    : ["sun", "moon", "weather"];
 if (
-  foundations &&
+  (foundations || banks) &&
   (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
 )
-  throw Error("Run FIELD_FOUNDATIONS separately from ridge and booth captures");
+  throw Error(
+    "Run foundation and bank studies separately from ridge and booth captures",
+  );
 const booths =
   process.env.FIELD_BOOTH_WALK === "1" &&
   (climate ||
@@ -192,6 +199,14 @@ async function climateFronts() {
     if (!fronts[id]) throw Error("Missing regional weather for " + id);
   }
   if (Object.keys(fronts).length < 9) throw Error("Missing starter climates");
+  if (banks) {
+    const shores = {};
+    for (const id of ["alden", "rook", "oren", "sol"]) {
+      if (!fronts[id]) throw Error("Missing bank region " + id);
+      shores[id] = fronts[id];
+    }
+    return shores;
+  }
   return fronts;
 }
 
@@ -250,8 +265,8 @@ function checkClimate(views, fronts) {
       baseline ??= pose;
       const clear = place === "fenn" ? "Clear tide" : "Fair";
       if (
-        (foundations
-          ? view === "hall" && pose === baseline
+        (foundations || banks
+          ? view !== climateViews[0] && pose === baseline
           : pose !== baseline) ||
         sample.layered !== (sample.camera.length === 17) ||
         !Number.isFinite(sample.density) ||
@@ -978,7 +993,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather|house|hall)|[012]) (\{.*\})/,
+            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather|house|hall|bank|basin)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
@@ -1050,6 +1065,7 @@ async function capture(dir) {
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
         (foundations ? "&foundations=1" : "") +
+        (banks ? "&banks=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"
           : "") +
