@@ -40,8 +40,25 @@ func _studs(kind: String, face: int) -> void:
 	rig.free()
 
 
+func _plait_faces(kind: String) -> void:
+	var rig: Node3D = load("res://assets/" + kind + ".glb").instantiate()
+	STYLE.new().sculpt(rig, kind, "000302")
+	var strand := rig.find_child("Tresses", true, false) as MeshInstance3D
+	var data := strand.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var inverted := 0
+	for i in range(0, points.size(), 3):
+		var face := (points[i + 2] - points[i]).cross(points[i + 1] - points[i])
+		if face.dot(normals[i] + normals[i + 1] + normals[i + 2]) <= 0.:
+			inverted += 1
+	_check(inverted == 0, "%s has %d inward braid and bead faces" % [kind, inverted])
+	rig.free()
+
+
 func _run() -> void:
 	for kind in STYLE.FIT:
+		_plait_faces(kind)
 		for face in 4:
 			_studs(kind, face)
 	await _check_clasp()

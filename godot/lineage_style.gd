@@ -142,7 +142,9 @@ func _bead(center: Vector3, size: Vector3, col: Color) -> void:
 		var a := j * TAU / 8.
 		var b := (j + 1) * TAU / 8.
 		for sign_y in [-1., 1.]:
-			for n in [Vector3(sin(a), 0, cos(a)), Vector3(sin(b), 0, cos(b)), Vector3.UP * sign_y]:
+			var start := b if sign_y > 0. else a
+			var end := a if sign_y > 0. else b
+			for n in [Vector3(sin(start), 0, cos(start)), Vector3(sin(end), 0, cos(end)), Vector3.UP * sign_y]:
 				details.set_normal(n)
 				details.add_vertex(center + size * n)
 
@@ -340,7 +342,14 @@ func _plait(fit: Vector3, x: float, hue: Color, kind: String) -> void:
 				)
 			if i > 0:
 				for j in 6:
-					for corner: int in [0, 1, 2, 2, 1, 3]:
+					var next := (j + 1) % 6
+					var delta := path[i] - path[i - 1]
+					var diagonal := previous[next] - delta - ring[j]
+					var upper := (previous[next] - previous[j]).cross(diagonal)
+					var lower := (ring[next] - ring[j]).cross(diagonal)
+					var first := [0, 2, 1] if upper.dot(previous[j] + previous[next] + ring[j]) < 0. else [0, 1, 2]
+					var second := [2, 3, 1] if lower.dot(ring[j] + ring[next] + previous[next]) < 0. else [2, 1, 3]
+					for corner: int in first + second:
 						var k := (j + corner % 2) % 6
 						var dir := previous[k] if corner < 2 else ring[k]
 						var shade := .73 + .14 * cos(k * TAU / 6.) + .09 * strand
