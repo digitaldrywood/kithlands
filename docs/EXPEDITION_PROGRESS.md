@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · The memorial at Kingfisher Bridge
+
+[Read the six frames from left to right](proofs/expedition-memorial-R7wHXMiZ/bridge.webp). At 37d67792 the first guest on the right follows the nearest flame with his eyes and bows. The other three follow as their wicks catch. Afterward they watch the moving boats. Returning to a lit memorial skips the bow. The isolated Metal stage shows the pose changes without the bridge railing. The full quest scene still needs a browser review.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --memorial for uneven steps at 24 and 60 Hz. The test checks both boots, head motion, staggered starts, settling, dismissal and reentry. For the six frames set STUDIO_OUT to an empty directory and replace --headless with --embedded --debug --display-driver embedded --audio-driver Dummy on Mac. The server test go test ./cmd/mill_preview -run '^TestHomecomingCeremony$' -count=1 passed from server.
+
 ## December 23 · Foothills and bridge lanterns
 
 [Above the mill](proofs/expedition-slopes-xm922Euy/sky.webp), read down from the original silhouette to the first lighting pass and the revised one. The middle version stretched shadows into straight stripes. In 9af86f6b the light breaks across the slope and the far valley fades into haze. At ground level the foothills now rise closer to the road. A [comparison of mesh heights](proofs/expedition-slopes-xm922Euy/terrain.csv) with b02cec54 found 33,282 changed vertices. All 88,981 samples within 3.25 metres of a dry route or 7.5 metres of a wet route stayed at their original height.
