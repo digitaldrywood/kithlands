@@ -8,6 +8,7 @@ uniform float relief;
 uniform vec3 sheen : source_color;
 uniform float dapple;
 uniform bool fibres;
+uniform vec2 finish_mean;
 varying vec3 p;
 varying vec3 weights;
 
@@ -23,7 +24,6 @@ void fragment() {
 	if (fibres) {
 		coat.y += .26 * p.z + .039 * sin(11. * p.z + 4. * p.y) + .006 * sin(36. * p.z - 27. * p.y);
 		coat.x += .033 * sin(13. * p.z + 9. * p.x) + .13 * p.y;
-		coat *= vec3(1.63, 1.63, 3.65);
 	}
 	vec4 flank = texture(grain, coat.yz * density);
 	vec4 back = texture(grain, coat.xz * density);
@@ -38,7 +38,7 @@ void fragment() {
 	float edge = 1. - clamp(dot(n, VIEW), 0., 1.);
 	float facing = dot(normalize(frame[2]), VIEW);
 	float softness = smoothstep(.012, .038, length(fwidth(p)));
-	float fur = detail.a - .57;
+	float fur = detail.b - finish_mean.x;
 	float pigment = smoothstep(.008, .14, max(COLOR.r, max(COLOR.g, COLOR.b)));
 	float grain_strength = mix(.32, 1., pigment);
 	float dapples = 0.;
@@ -47,10 +47,11 @@ void fragment() {
 		float wave = sin(spots.y + 1.3 * sin(spots.z + spots.x)) + sin(spots.z * 1.46 + spots.x + 1.8 * sin(spots.y * .67));
 		dapples = smoothstep(1.18, 1.84, wave + fur * .94) * dapple * (1. - softness);
 	}
-	float value = 1. + ((fibres ? .94 : 1.25) * fur + dapples - .64 * (1. - detail.b)) * grain_strength;
+	float value = 1. + (1.55 * fur + dapples) * grain_strength;
 	vec3 dye = OUTPUT_IS_SRGB ? pow(max(COLOR.rgb, vec3(0.)), vec3(.70)) : COLOR.rgb;
 	ALBEDO = dye * value;
-	ROUGHNESS = clamp(1. - gloss - .32 * fur, .24, .96);
+	ROUGHNESS = clamp(1. - gloss + detail.a - finish_mean.y, .24, .96);
+	AO = detail.b;
 	SPECULAR = .35 + .36 * gloss;
 	NORMAL = normalize(n + (bend - n * dot(bend, n)) * relief * grain_strength);
 	float nap = edge * edge * (.32 + .68 * facing * facing);

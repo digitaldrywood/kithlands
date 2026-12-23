@@ -146,6 +146,65 @@ def pelt():
     bake("pelt", coat, 0.93 - 0.26 * coat, 0.56 + 0.43 * coat, 0.65)
 
 
+def fleece():
+    rng = np.random.default_rng(41608)
+    size = 224
+    y, x = np.mgrid[:size, :size] / size
+    wool = np.zeros_like(x)
+    for span, level in [(10, 0.72), (21, 0.28)]:
+        offsets = rng.uniform(-0.36, 0.36, (span, span, 2))
+        turns = rng.uniform(-np.pi, np.pi, (span, span))
+        spin = rng.choice([-1, 1], (span, span))
+        curl = np.zeros_like(x)
+        u, v = [
+            (axis + 0.06 * gaussian_filter(rng.normal(size=x.shape), 3, mode="wrap"))
+            * span
+            for axis in (x, y)
+        ]
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                a = np.floor(u).astype(int) + i
+                b = np.floor(v).astype(int) + j
+                cell = b % span, a % span
+                dx, dy = offsets[cell].transpose(2, 0, 1)
+                du, dv = u - a - 0.5 - dx, v - b - 0.5 - dy
+                r = np.hypot(du, dv)
+                angle = turns[cell] + spin[cell] * np.arctan2(dv, du)
+                crimp = np.cos(26 * r + angle + 0.45 * np.sin(3 * angle))
+                lock = np.exp(-2.9 * r**2) * (0.76 + 0.24 * crimp)
+                curl = np.maximum(curl, lock)
+        wool += level * curl
+    fuzz = gaussian_filter(rng.normal(size=x.shape), 0.58, mode="wrap")
+    pile = wool + 0.1 * fuzz
+    bake("fleece", pile, 0.96 - 0.14 * pile, 0.57 + 0.49 * pile, 1.32)
+
+
+def plumage():
+    rng = np.random.default_rng(63210)
+    size = 224
+    y, x = np.mgrid[:size, :size] / size
+    offsets = rng.uniform(-0.09, 0.09, (6, 8, 2))
+    warp = gaussian_filter(rng.normal(size=x.shape), 6, mode="wrap")
+    warp *= 0.065 / warp.std()
+    surface = np.zeros_like(x)
+    for row in range(-2, 7):
+        u = x * 8 + (row % 2) * 0.5 + warp
+        column = np.floor(u).astype(int)
+        shift, length = offsets[row % 6, column % 8].transpose(2, 0, 1)
+        v = y * 6 - row + length
+        axis = u - column - 0.5 - shift * np.cos(2.7 * v)
+        width = np.abs(axis) * (1 + length)
+        shaft = np.exp(-520 * axis**2)
+        barbs = np.sin(2 * np.pi * (11 * (v + 0.71 * width) + 1.7 * axis**2))
+        tip = v - 2.2 * width**1.65 - 0.021 * barbs
+        vane = 0.56 - 0.51 * width + 0.17 * shaft + 0.053 * barbs
+        feather = vane + 0.15 * np.exp(-7 * tip.clip(min=0))
+        shadow = 0.43 * np.exp(13 * tip.clip(max=0))
+        surface = np.where(tip >= 0, feather, surface - shadow)
+    relief = gaussian_filter(surface, 0.53, mode="wrap")
+    bake("plumage", relief, 0.78 - 0.46 * relief, 0.55 + 0.65 * relief, 0.82)
+
+
 if __name__ == "__main__":
     twill()
     hide()
@@ -153,3 +212,5 @@ if __name__ == "__main__":
     complexion()
     links()
     pelt()
+    fleece()
+    plumage()

@@ -35,7 +35,7 @@ GROUPS = [
         "apiary apple barrow blossom crossing crystal fern iron jetty marsh millrace mint moss redcap silver well",
     ),
     ("surfaces", "png", "art/weathered_stone.py", "cleft"),
-    ("surfaces", "png", "art/finish_maps.py", "forged hide links pores twill"),
+    ("surfaces", "png", "art/finish_maps.py", "fleece forged hide links pelt plumage pores twill"),
     ("surfaces", "png", "art/strandline.py", "strandline"),
     ("surfaces", "png", "art/geology.py", "geology"),
     ("surfaces", "png", "art/mill_reflections.gd", "millrace"),

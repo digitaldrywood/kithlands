@@ -4,14 +4,21 @@ signal hoofbeat(pair: bool)
 
 const Jump := preload("res://field_jump.gd")
 
+const FINISH_MEANS := {
+	"pelt": Vector2(.768, .80),
+	"hide": Vector2(.93, .57),
+	"fleece": Vector2(.801, .894),
+	"plumage": Vector2(.853, .565),
+}
+
 const COATS := {
-	"Burnished bay": ["oak", Vector2(1.6, .49), .40, .54, "8a5234", .13],
-	"Cragborn fleece": ["moraine", Vector2(1.48, 1.48), .12, 1.14, "827569", 0.],
-	"Cinder bristles": ["oak", Vector2(1.14, .32), .26, .92, "8f3516", 0.],
-	"Fallow stag": ["oak", Vector2(1.47, .43), .29, .54, "835835", .45],
-	"Winter pelt": ["oak", Vector2(1.26, .51), .24, .66, "638598", -.44],
-	"Ash hide": ["oak", Vector2(1.64, .57), .35, .67, "695091", -.24],
-	"Kingfisher plumage": ["oak", Vector2(.76, .23), .39, .75, "278486", 0.],
+	"Burnished bay": ["pelt", Vector2(2.5, 2.), .40, .54, "8a5234", .13],
+	"Cragborn fleece": ["fleece", Vector2(1.5, 1.5), .12, 1.14, "827569", 0.],
+	"Cinder bristles": ["pelt", Vector2(1.5, 1.1), .26, .92, "8f3516", 0.],
+	"Fallow stag": ["pelt", Vector2(2.1, 1.8), .29, .54, "835835", .45],
+	"Winter pelt": ["pelt", Vector2(1.65, 1.3), .24, .66, "638598", -.44],
+	"Ash hide": ["pelt", Vector2(2.45, 1.9), .35, .67, "695091", -.24],
+	"Kingfisher plumage": ["plumage", Vector2(1.15, .95), .39, .75, "278486", 0.],
 	"Abyssal velvet": ["hide", Vector2(1.12, .82), .62, .59, "196788", 0.],
 	"Moss agate": ["hide", Vector2(.54, .54), .31, 1.26, "467653", 0.],
 }
@@ -24,7 +31,8 @@ static func _coat(surface: String) -> ShaderMaterial:
 		var finish := ShaderMaterial.new()
 		finish.shader = preload("res://mount_coat.gdshader")
 		finish.set_shader_parameter("grain", load("res://surfaces/%s.png" % recipe[0]))
-		finish.set_shader_parameter("fibres", recipe[0] == "oak")
+		finish.set_shader_parameter("fibres", recipe[0] == "pelt")
+		finish.set_shader_parameter("finish_mean", FINISH_MEANS[recipe[0]])
 		finish.set_shader_parameter("density", recipe[1])
 		finish.set_shader_parameter("gloss", recipe[2])
 		finish.set_shader_parameter("relief", recipe[3])

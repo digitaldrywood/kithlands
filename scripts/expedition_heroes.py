@@ -17,7 +17,7 @@ FIELD = [
         "reef_mantis", "sentinels", "slime", "sovereigns", "wolf",
         "buried", "region_vault", "verge", "crop", "plot",
     )),
-    *(f"surfaces/{name}.png" for name in ("oak", "cleft", "moraine", "millrace", "swell")),
+    *(f"surfaces/{name}.png" for name in ("pelt", "oak", "cleft", "moraine", "millrace", "swell")),
     *(f"audio/{name}.ogg" for name in (
         "river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night",
     )),
@@ -64,6 +64,8 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     for offer in mounts.values():
         model = "mount_" + offer["model"]
         packs[model] = [f"assets/{model}.glb"]
+    packs["mount_ram"].append("surfaces/fleece.png")
+    packs["mount_drake"].append("surfaces/plumage.png")
     packs["region"] = FIELD
     return packs
 
