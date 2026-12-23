@@ -3036,9 +3036,9 @@ func _follow_party(dt: float) -> void:
 		climate.camera_depth(focus_depth, camera.far)
 	# Reuse the portrait light for diffuse reef and lava bounce. Keep
 	# the source near shoulder height as the camera pitches overhead.
-	var reef: bool = climate.active == "fenn"
-	var orchard: bool = climate.active == "rook"
-	var bounce := 2.12 if reef else 1.48 if orchard else 0.
+	var reef := climate.influence("fenn")
+	var orchard := climate.influence("rook")
+	var bounce := 2.12 * reef + 1.48 * orchard
 	portrait_fill.visible = booted and (close > .1 or bounce > 0.)
 	if portrait_fill.visible:
 		var side := camera.global_basis.x
@@ -3046,11 +3046,12 @@ func _follow_party(dt: float) -> void:
 		var offset := front * 1.35 - side * .62 + Vector3.UP * 1.72
 		var tint := Color("dfecff")
 		if bounce > 0.:
-			var reflected := Color("ffd4af") if orchard else Color("cef1fa")
-			var level := 1.36 if orchard else 1.83
+			var reflected := Color("ffd4af") if orchard > 0. else Color("cef1fa")
+			var level := 1.36 if orchard > 0. else 1.83
+			var weight := (reef + orchard) * (1. - close)
 			var source := Vector3(front.x, 0., front.z).normalized() * 1.12
-			offset = (source + side * .68 + Vector3.UP * level).lerp(offset, close)
-			tint = reflected.lerp(tint, close)
+			offset = offset.lerp(source + side * .68 + Vector3.UP * level, weight)
+			tint = tint.lerp(reflected, weight)
 		portrait_fill.light_color = tint
 		portrait_fill.position = center + offset
 		portrait_fill.light_energy = maxf(bounce, close * 1.38)

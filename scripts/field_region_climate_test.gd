@@ -182,6 +182,80 @@ func _check_ridge(climate: Climate, place: String, label: String) -> void:
 	_check(tint.is_equal_approx(Climate.RIDGE_TINT.get(place, Vector3.ONE)), label + " ridge tint")
 
 
+func _lighting_at(climate: Climate, packet: Dictionary, at: Vector3, id := "") -> Dictionary:
+	climate.update(at, id, true, false, packet)
+	var sun: DirectionalLight3D = climate.environment.sun
+	var sky: Environment = climate.environment.sky
+	var light := sun.light_color
+	var fill := sky.ambient_light_color
+	return {
+		"rotation": sun.rotation_degrees,
+		"sun": Vector3(light.r, light.g, light.b),
+		"ambient": Vector3(fill.r, fill.g, fill.b),
+		"energy": Vector3(sun.light_energy, sky.ambient_light_energy, sun.shadow_opacity)
+	}
+
+
+func _check_crossings(climate: Climate) -> void:
+	var districts := ["fenn", "oren", "rook", "brin"]
+	var crossings := [Vector3(720., 0., -80.), Vector3(480., 0., 0.), Vector3(720., 0., 80.)]
+	for scene in ["sun", "moon", "Rain", "Storm"]:
+		var live: bool = scene in ["Rain", "Storm"]
+		var packet := {
+			"minute": 720 if scene == "sun" else 1320,
+			"look": "auto" if live else scene,
+			"weather": scene if live else "Fair",
+			"place": "vale"
+		}
+		var reference := {}
+		for id in districts:
+			reference[id] = _lighting_at(climate, packet, Vector3.ZERO, id)
+			for hero in ["fenn", "rook"]:
+				_check(is_equal_approx(climate.influence(hero), float(hero == id)), id + " homeland light")
+		var arrival := {}
+		for index in crossings.size():
+			var center: Vector3 = crossings[index]
+			var start: Dictionary = reference[districts[index]]
+			var finish: Dictionary = reference[districts[index + 1]]
+			var forward := {}
+			for direction: float in [1., -1.]:
+				var previous: Dictionary = start if direction > 0. else finish
+				for step in range(-20, 21):
+					var offset := step * direction
+					var at := center + Vector3.BACK * offset
+					var sample := _lighting_at(climate, packet, at)
+					var label := "%s %s %s " % [scene, at, direction]
+					_check(climate.active == districts[index + int(offset >= 0.)], label + "wrong district")
+					if offset == 0.:
+						for hero in ["fenn", "rook"]:
+							var influence := .5 if hero in [districts[index], districts[index + 1]] else 0.
+							_check(is_equal_approx(climate.influence(hero), influence), label + hero + " light")
+					if direction > 0.:
+						forward[offset] = sample
+					for key in sample:
+						var span: float = start[key].distance_to(finish[key])
+						var delta: float = previous[key].distance_to(sample[key])
+						_check(delta <= span * .15 + .0001, label + "abrupt " + key)
+						_check(sample[key].is_equal_approx(forward[offset][key]), label + "direction-dependent " + key)
+						if absf(offset) == 20.:
+							var edge: Dictionary = start if offset < 0. else finish
+							_check(sample[key].is_equal_approx(edge[key]), label + "endpoint changed " + key)
+					previous = sample
+			if index > 0:
+				_lighting_at(climate, packet, center + Vector3.FORWARD)
+				var returned := _lighting_at(climate, packet, crossings[index - 1] + Vector3.BACK)
+				for key in returned:
+					_check(returned[key].is_equal_approx(arrival[key]), "Retained opposite neighbor " + key)
+			arrival = forward[1.]
+			var mid := _lighting_at(climate, packet, center)
+			var home := _lighting_at(climate, packet, Vector3.ZERO, districts[index + 1])
+			var back := _lighting_at(climate, packet, center)
+			for key in mid:
+				_check(home[key].is_equal_approx(finish[key]), "Crossing leaked into homeland " + key)
+				_check(back[key].is_equal_approx(mid[key]), "Teleport changed crossing " + key)
+	print("Checked three Confluence crossings in both directions at noon, moonlight and two live night fronts")
+
+
 func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary) -> void:
 	var packet := {"minute": 690, "change": 840, "look": "auto", "weather": "Rain", "place": "vale"}
 	climate.update(Vector3.ZERO, "", true, false, packet)
@@ -350,6 +424,7 @@ func _run() -> void:
 	var count: int = origins.stories.size()
 	_check(count >= 9 and skies.size() == count and daylight.size() == count, "Missing distinct daylight or horizon")
 	_check(samples == count * 8, "Missed regional weather samples")
+	_check_crossings(climate)
 	_check_streamed_weather(climate, region, book)
 	climate.free()
 	weather.free()

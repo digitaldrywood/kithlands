@@ -7,6 +7,10 @@ const COMPATIBILITY_DAY_SHADOWS := {
 	"sol": .86,
 	"vara": .66
 }
+const ISLANDS := ["fenn", "oren", "rook", "brin"]
+var neighbor := ""
+var neighbor_weight := 0.
+
 const PALETTES := {
 	"delta": ["ffda90", "a5cfe8", "c29569", "ffe2a6", 1.04, .002, "river"],
 	"alden": ["ffdba8", "abc5d0", "698693", "ffc65d", 1.25, 0.004, "river"],
@@ -190,14 +194,35 @@ func setup(weather: Node3D) -> void:
 		players[name_id] = layer
 
 
+func influence(zone: String) -> float:
+	if active == zone:
+		return 1. - neighbor_weight
+	return neighbor_weight if neighbor == zone else 0.
+
+
+func _shadow(zone: String, daylight_fill: bool) -> float:
+	var opacity := .68 if zone == "fenn" else 1.
+	return COMPATIBILITY_DAY_SHADOWS.get(zone, opacity) if daylight_fill else opacity
+
+
 func update(
 	pos: Vector3, id: String, _muted: bool, sheltered := false, report: Dictionary = {}
 ) -> void:
 	var zone := "vault" if pos.x > 150 else id
 	if pos.x > 310:
 		zone = "court"
-	if pos.x > 400:
-		zone = ["fenn", "oren", "rook", "brin"][clampi(floori((pos.z + 160) / 80), 0, 3)]
+	var previous_weight := neighbor_weight
+	var previous_neighbor := neighbor
+	neighbor = ""
+	neighbor_weight = 0.
+	if pos.x > 400 and report.get("place") != "delta":
+		var band := clampi(floori((pos.z + 160.) / 80.), 0, ISLANDS.size() - 1)
+		zone = ISLANDS[band]
+		var offset := pos.z - (band * 80. - 120.)
+		var other := band + (1 if offset > 0. else -1)
+		if absf(offset) > 24. and other >= 0 and other < ISLANDS.size():
+			neighbor = ISLANDS[other]
+			neighbor_weight = smoothstep(24., 56., absf(offset))
 	if report.get("place") == "delta":
 		zone = "delta"
 	var look: int = environment.current
@@ -217,13 +242,13 @@ func update(
 		environment.current = look
 		active = zone
 		change()
-	if changed or sheltered != indoors:
-		var opacity := .68 if zone == "fenn" else 1.
-		if look == 1 and not sheltered and road.is_empty() and RenderingServer.get_current_rendering_method() == "gl_compatibility":
-			opacity = COMPATIBILITY_DAY_SHADOWS.get(zone, opacity)
-		environment.sun.shadow_opacity = opacity
+	if changed or sheltered != indoors or previous_weight != neighbor_weight or previous_neighbor != neighbor:
+		var fill := look == 1 and not sheltered and road.is_empty() and RenderingServer.get_current_rendering_method() == "gl_compatibility"
+		environment.sun.shadow_opacity = lerpf(_shadow(zone, fill), _shadow(neighbor, fill), neighbor_weight)
 	if report:
-		daylight.render(environment, zone, ROAD_LIGHT.get(district, PALETTES.get(zone, [])), pos, report, sheltered)
+		var palette: Array = ROAD_LIGHT.get(district, PALETTES.get(zone, []))
+		daylight.render(environment, zone, palette, pos, report, sheltered,
+				neighbor, PALETTES.get(neighbor, []), neighbor_weight)
 	if open_horizon:
 		environment.sky.fog_density = 1.
 	# Match the visible front, including explicit look overrides and the

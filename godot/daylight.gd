@@ -116,7 +116,8 @@ func reef_fog(sky: Environment, swell: bool) -> void:
 
 
 func render(
-	env, zone: String, palette: Array, at: Vector3, report: Dictionary, sheltered: bool
+	env, zone: String, palette: Array, at: Vector3, report: Dictionary, sheltered: bool,
+	neighbor := "", adjacent: Array = [], weight := 0.
 ) -> void:
 	var front: String = report.weather
 	var hour: float = float(report.minute) / 60.
@@ -130,6 +131,7 @@ func render(
 		"moon":
 			hour = 22.
 			front = "Fair"
+	var incoming := front
 	if zone == "fenn" and front not in ["Swell", "Clear tide"]:
 		front = "Clear tide"
 	if zone in ["brin", "rook"] and front == "Rain":
@@ -138,9 +140,10 @@ func render(
 		front = ""
 	visible = not sheltered and not front.is_empty()
 	position = at + Vector3.UP * (-.96 if front in ["Ash", "Swell"] else 5.4)
-	var current := [zone, hour, front]
+	var current := [zone, hour, front, neighbor, weight, incoming]
 	if key == current:
 		return
+	var weather_changed: bool = key.is_empty() or key[0] != zone or key[1] != hour or key[2] != front
 	key = current
 	_precipitation(front)
 	moonlight.hide()
@@ -151,27 +154,41 @@ func render(
 	if front in ["Rain", "Storm"]:
 		color.a = lerpf(.67, .32, night) if front == "Storm" else lerpf(.56, .36, night)
 	var twilight := 4. * night * (1. - night)
-	var overcast := front in ["Rain", "Storm", "Snow", "Mist", "Ash", "Swell"]
-	var dim := .54 if front == "Storm" else .35 if overcast else 0.
 	var base := palette if not palette.is_empty() else VALLEY
-	var glow := Color(base[0]).lerp(Color("ff9856"), twilight * .74).lerp(Color("98b4ff"), night)
-	var ambient := Color(base[1]).lerp(Color("859fe0"), night)
-	var fog := Color(base[2]).lerp(Color("de8872"), twilight * .56).lerp(Color("2d4171"), night)
+	var sunlight := Color(base[0])
+	var sky := Color(base[1])
+	var mist := Color(base[2])
+	var power := float(base[4])
+	var shaft: Vector2 = LIGHT.get(zone, Vector2.ZERO)
+	var reef := float(zone == "fenn")
+	if weight > 0.:
+		sunlight = sunlight.lerp(Color(adjacent[0]), weight)
+		sky = sky.lerp(Color(adjacent[1]), weight)
+		mist = mist.lerp(Color(adjacent[2]), weight)
+		power = lerpf(power, adjacent[4], weight)
+		shaft = shaft.lerp(LIGHT[neighbor], weight)
+		reef = lerpf(reef, float(neighbor == "fenn"), weight)
+	var exposed := 1. - reef if incoming not in ["Swell", "Clear tide"] else 1.
+	var overcast := incoming in ["Rain", "Storm", "Snow", "Mist", "Ash", "Swell"]
+	var cloud := .54 if incoming == "Storm" else .35 if overcast else 0.
+	var dim := cloud * exposed
+	var glow := sunlight.lerp(Color("ff9856"), twilight * .74).lerp(Color("98b4ff"), night)
+	var ambient := sky.lerp(Color("859fe0"), night)
+	var fog := mist.lerp(Color("de8872"), twilight * .56).lerp(Color("2d4171"), night)
 	var haze := Color("b2c2d0").lerp(Color("485882"), night)
-	var zenith := Color(base[1]).darkened(.32).lerp(Color("101c38"), night)
-	if zone == "fenn":
-		glow = Color(base[0]).lerp(Color("7da2ff"), night * .67)
-		fog = Color(base[2]).darkened(night * .5)
+	var zenith := sky.darkened(.32).lerp(Color("101c38"), night)
+	if reef > 0.:
+		glow = glow.lerp(sunlight.lerp(Color("7da2ff"), night * .67), reef)
+		fog = fog.lerp(mist.darkened(night * .5), reef)
 	env.sun.light_color = glow.lerp(haze, dim)
-	env.sun.light_energy = lerpf(float(base[4]), .71, night) * (1. - dim)
-	if front in ["Mist", "Rain", "Storm"] and night > 0.:
-		env.sun.light_energy += night * (.49 + dim * .53)
+	env.sun.light_energy = lerpf(power, .71, night) * (1. - dim)
+	if incoming in ["Mist", "Rain", "Storm"] and night > 0. and exposed > 0.:
+		env.sun.light_energy += night * (.49 + cloud * .53) * exposed
 		moonlight.position = at - position + Vector3(2.1, 5., 2.2)
-		moonlight.light_energy = night * (3.4 + dim)
-		actor_fill.light_energy = night * 4.1
+		moonlight.light_energy = night * (3.4 + cloud) * exposed
+		actor_fill.light_energy = night * 4.1 * exposed
 		moonlight.show()
 	var arc := (hour - 12.) * TAU / 24.
-	var shaft: Vector2 = LIGHT.get(zone, Vector2.ZERO)
 	env.sun.rotation_degrees = Vector3(
 		-39. - shaft.x - 18. * cos(arc), -24. + shaft.y + 47. * sin(arc), 0.
 	)
@@ -190,9 +207,12 @@ func render(
 	env.horizon(env.sky.fog_light_color, zenith.lerp(haze, dim), glow)
 	env.backdrop.set_shader_parameter("starlight", night * maxf(0., 1. - dim * 2.5))
 	env.mist.visible = zone == "" and front in ["Mist", "Rain", "Storm"]
-	env.set_lamps(.72 + night * 3. + dim * 3.)
+	if not weather_changed:
+		return
+	var local_dim := 0. if front == "Clear tide" else cloud
+	env.set_lamps(.72 + night * 3. + local_dim * 3.)
 	var wind := 2.1 if front == "Storm" else 1.45 if front in ["Rain", "Swell"] else 1.
 	for surface in env.surfaces:
 		surface.set_shader_parameter("wind_strength", wind)
 		if not surface.get_shader_parameter("indoor_finish"):
-			surface.set_shader_parameter("wet", 1. if front in ["Rain", "Storm"] else .13 + .32 * night + dim)
+			surface.set_shader_parameter("wet", 1. if front in ["Rain", "Storm"] else .13 + .32 * night + local_dim)
