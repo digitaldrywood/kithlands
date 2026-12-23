@@ -651,14 +651,15 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool) {
 	if f.Progress.HP[target] <= 0 {
 		return
 	}
-	event := f.aid(&f.Progress, source, target, f.healValue(source, target, amount, true))
+	event := f.aid(&f.Progress, source, target, f.healValue(source, target, amount, &f.talentFractions[source]))
 	if event.Amount != 0 {
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive})
 	}
 }
 
 func (f *fieldSession) healingAmount(source, target, amount int) int {
-	return f.healValue(source, target, amount, false)
+	balance := f.talentFractions[source]
+	return f.healValue(source, target, amount, &balance)
 }
 
 func (f *fieldSession) baseHealing(source, amount int) int {
@@ -670,10 +671,10 @@ func (f *fieldSession) baseHealing(source, amount int) int {
 	return amount
 }
 
-func (f *fieldSession) healValue(source, target, amount int, apply bool) int {
+func (f *fieldSession) healValue(source, target, amount int, balance *talentFractions) int {
 	amount = f.baseHealing(source, amount)
 	if amount > 2 && source == f.roleIndex(healer) {
-		return f.healingImpact(source, target, amount, apply)
+		return f.healingImpact(source, target, amount, balance)
 	}
 	return amount
 }
@@ -1172,10 +1173,11 @@ func normalAbsorb(armor int) int {
 }
 
 func (f *fieldSession) incomingDamage(e *foeState, victim, power int, heavy, guarded bool) int {
-	return f.hitValue(e, victim, power, heavy, guarded, false)
+	balance := f.talentFractions[victim]
+	return f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, guarded, &balance)
 }
 
-func (f *fieldSession) hitValue(e *foeState, victim, power int, heavy, guarded, apply bool) int {
+func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guarded bool, balance *talentFractions) int {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
@@ -1194,11 +1196,11 @@ func (f *fieldSession) hitValue(e *foeState, victim, power int, heavy, guarded, 
 	if guarded {
 		amount = max(1, amount/4)
 	}
-	return f.mitigate(victim, amount, heavy, guarded, apply)
+	return f.mitigate(victim, hp, amount, heavy, guarded, balance)
 }
 
 func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast string, depth float64) bool {
-	amount := f.hitValue(e, victim, power, heavy, f.guarded(victim), true)
+	amount := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), &f.talentFractions[victim])
 	amount = f.absorbIntercede(victim, amount)
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount

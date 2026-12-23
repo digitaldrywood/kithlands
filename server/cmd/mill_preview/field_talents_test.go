@@ -48,7 +48,7 @@ func TestTalentBranches(t *testing.T) {
 		t.Fatal("stale purchase")
 	}
 	trainNode(t, f, "alden", 1)
-	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, 100, true, f.guarded(0), true) != 99 {
+	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, f.Progress.HP[0], 100, true, f.guarded(0), &f.talentFractions[0]) != 99 {
 		t.Fatal("overspent or no mitigation")
 	}
 	f.cast("guard")
@@ -171,7 +171,7 @@ func TestTalentRoles(t *testing.T) {
 		t.Fatal("challenge failed to pull attention")
 	}
 	f.Progress.HP[0] = 1
-	if f.healingImpact(2, 0, 100, true) != 103 {
+	if f.healingImpact(2, 0, 100, &f.talentFractions[2]) != 103 {
 		t.Fatal("rescue bonus")
 	}
 	for _, s := range f.frame(false).Skills {
@@ -616,11 +616,11 @@ func TestTalentHealthAndBossEffects(t *testing.T) {
 	foe.Kind, foe.HP, foe.MaxHP = "goblin", 20, 20
 	hp := f.member(f.Progress, 0).MaxHP
 	f.Progress.HP[0] = (hp + 1) / 2
-	if f.attackImpact(foe, 0, 100, "attack") != 100 || f.mitigate(0, 100, false, false, true) != 100 {
+	if f.attackImpact(foe, 0, 100, "attack") != 100 || f.mitigate(0, f.Progress.HP[0], 100, false, false, &f.talentFractions[0]) != 100 {
 		t.Fatal("health effects active above threshold")
 	}
 	f.Progress.HP[0]--
-	if f.attackImpact(foe, 0, 100, "attack") != 102 || f.mitigate(0, 100, false, false, true) != 96 || f.mitigate(0, 1, false, false, true) != 1 {
+	if f.attackImpact(foe, 0, 100, "attack") != 102 || f.mitigate(0, f.Progress.HP[0], 100, false, false, &f.talentFractions[0]) != 96 || f.mitigate(0, f.Progress.HP[0], 1, false, false, &f.talentFractions[0]) != 1 {
 		t.Fatal("low health bonuses")
 	}
 	foe.Kind = "warden_hound"
@@ -912,13 +912,14 @@ func TestTalentFractionalRanks(t *testing.T) {
 	for range 100 {
 		before := f.talentFractions
 		prediction := f.strikeAmount(foe, tank, 7, "slash", false)
-		restore := f.healingImpact(healer, tank, 7, false)
-		reduced := f.mitigate(tank, 7, true, false, false)
+		preview := before
+		restore := f.healingImpact(healer, tank, 7, &preview[healer])
+		reduced := f.mitigate(tank, f.Progress.HP[tank], 7, true, false, &preview[tank])
 		s := f.trainedValues(fieldSkill{ID: "mend", Owner: healer, Cost: 7})
 		if f.talentFractions != before {
 			t.Fatal("a forecast spent a fractional bonus")
 		}
-		if prediction != f.attackImpact(foe, tank, 7, "slash") || restore != f.healingImpact(healer, tank, 7, true) || reduced != f.mitigate(tank, 7, true, false, true) {
+		if prediction != f.attackImpact(foe, tank, 7, "slash") || restore != f.healingImpact(healer, tank, 7, &f.talentFractions[healer]) || reduced != f.mitigate(tank, f.Progress.HP[tank], 7, true, false, &f.talentFractions[tank]) {
 			t.Fatal("impact disagrees with preview")
 		}
 		f.startCooldown(s)
@@ -962,5 +963,78 @@ func TestTalentAlternatePaths(t *testing.T) {
 		if err := f.checkTraining(&f.expedition); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+func TestTalentGroupForecast(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(5020)
+	trainNode(t, f, "mira", 0)
+	f.Progress.HP = [enemyID]int{1, 1, 1}
+	before := f.talentFractions
+	gain := f.projectMend(healer, false, "")
+	if gain != f.projectMend(healer, false, "") || before != f.talentFractions {
+		t.Fatal("preview consumed a healing fraction")
+	}
+	f.castMend(f.heroLevel(f.Lineup[healer]), false)
+	for i, amount := range gain {
+		if amount == 0 || f.Progress.HP[i] != 1+amount {
+			t.Fatalf("group forecast %v from one HP, landed HP %v", gain, f.Progress.HP)
+		}
+	}
+}
+
+func TestTalentBlastForecast(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(5020)
+	trainNode(t, f, "alden", 1)
+	first, second := &f.Foes[1], &f.Foes[0]
+	for i, e := range []*foeState{first, second} {
+		e.Chasing = true
+		f.markCast(e, "Sweep", .5+float64(i), 2, f.anchor())
+	}
+	base := f.incomingDamage(first, tank, f.announcedPower(first), true, false)
+	f.talentDelta(tank, guardReduction, 49-base, .01, true)
+	before, hp := f.talentFractions, f.Progress.HP[tank]
+	m := f.frame(false).Party[tank]
+	hits := f.impactWindow(tank, 0, 2, nil, 0)
+	if before != f.talentFractions {
+		t.Fatal("preview consumed a guard fraction")
+	}
+	f.applyHit(first, tank, f.announcedPower(first), true, first.Cast, 0)
+	if m.ImpactDamage != hp-f.Progress.HP[tank] {
+		t.Fatal("incorrect initial warning", m.ImpactDamage, hp-f.Progress.HP[tank])
+	}
+	f.applyHit(second, tank, f.announcedPower(second), true, second.Cast, 0)
+	if loss := hp - f.Progress.HP[tank]; loss != m.ImpactTotal || loss != hits.total {
+		t.Fatalf("forecast %d, tactics %d, landed %d", m.ImpactTotal, hits.total, loss)
+	}
+}
+
+func TestTalentResolveForecast(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(5020)
+	class := f.rules.Mastery.Trees.Classes[f.hero("alden").ClassID]
+	class.tree = slices.Clone(class.tree)
+	f.rules.Mastery.Trees.Classes[f.hero("alden").ClassID] = class
+	class.tree[0].Kind = "resolve"
+	class.tree[0].Value = float64(f.rules.Mastery.Trees.Ranks[f.rules.Mastery.Trees.positions[0].local]) * .04
+	trainNode(t, f, "alden", 0)
+	hp := (f.member(f.Progress, tank).MaxHP + 1) / 2
+	f.Progress.HP[tank] = hp
+	first, second := &f.Foes[1], &f.Foes[0]
+	second.Level = 8
+	for i, e := range []*foeState{first, second} {
+		e.Chasing = true
+		f.markCast(e, "Sweep", .5+float64(i), 2, f.anchor())
+	}
+	m := f.frame(false).Party[tank]
+	unreduced := f.incomingDamage(second, tank, f.announcedPower(second), true, false)
+	f.applyHit(first, tank, f.announcedPower(first), true, first.Cast, 0)
+	f.applyHit(second, tank, f.announcedPower(second), true, second.Cast, 0)
+	if f.Progress.HP[tank] <= 0 || m.ImpactTotal-m.ImpactDamage >= unreduced || hp-f.Progress.HP[tank] != m.ImpactTotal {
+		t.Fatalf("from %d HP, forecast %d then %d before resolve, total %d, remaining %d", hp, m.ImpactDamage, unreduced, m.ImpactTotal, f.Progress.HP[tank])
 	}
 }

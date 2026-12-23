@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -548,19 +547,11 @@ func (f *fieldSession) triageBelow(i, threshold int) int {
 }
 
 func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactDamage) bool) int {
-	var warnings []*foeState
-	for k := range f.Foes {
-		e := &f.Foes[k]
-		if liveBlast(e) && !e.Returning {
-			warnings = append(warnings, e)
-		}
-	}
-	slices.SortStableFunc(warnings, func(a, b *foeState) int {
-		return cmp.Compare(a.Remaining, b.Remaining)
-	})
+	warnings := f.orderedBlasts()
+	var sequence [enemyID]impactSequence
 	var pending [3]impactDamage
 	var deadline float64
-	for _, e := range warnings {
+	for index, e := range warnings {
 		if deadline > 0 && e.Remaining <= deadline+impactTolerance {
 			continue
 		}
@@ -571,7 +562,7 @@ func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactD
 			if f.predictedDamage(j, hits.firstAt, *hits) >= hp {
 				continue
 			}
-			next := f.simultaneousDamage(j, deadline)
+			next := sequence[j].window(f, j, warnings[index:], deadline-impactTolerance, deadline+impactTolerance, nil, f.Shield)
 			if next.total == 0 {
 				continue
 			}

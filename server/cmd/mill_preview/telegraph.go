@@ -1,6 +1,10 @@
 package main
 
-import "math"
+import (
+	"cmp"
+	"math"
+	"slices"
+)
 
 // Keep visual danger prompts consistent with damage even at wall edges.
 func (f *fieldSession) insideImpact(i int, center point, radius float64) bool {
@@ -51,19 +55,56 @@ func (f *fieldSession) forecastGuard(e *foeState, duration float64, tideHeal int
 }
 
 func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeState, shield float64) impactDamage {
-	var hits impactDamage
+	var sequence impactSequence
+	return sequence.window(f, j, f.orderedBlasts(), start, end, interrupted, shield)
+}
+
+func (f *fieldSession) orderedBlasts() []*foeState {
+	var warnings []*foeState
 	for k := range f.Foes {
 		e := &f.Foes[k]
-		deadline := max(combatStep, e.Remaining)
-		if e == interrupted || !liveBlast(e) || e.Returning || deadline < start || deadline > end {
-			continue
+		if liveBlast(e) && !e.Returning {
+			warnings = append(warnings, e)
 		}
-		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+	}
+	slices.SortStableFunc(warnings, func(a, b *foeState) int {
+		return cmp.Compare(a.Remaining, b.Remaining)
+	})
+	return warnings
+}
+
+type impactSequence struct {
+	balance talentFractions
+	loss    int
+}
+
+func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, guarded bool) int {
+	if seq.loss == 0 {
+		seq.balance = f.talentFractions[j]
+	}
+	hp := f.Progress.HP[j] - seq.loss
+	damage := f.hitValue(e, j, hp, f.announcedPower(e), true, guarded, &seq.balance)
+	if seq.loss == 0 && coversImpact(f.Cooldowns["intercede:"+f.Lineup[j]], e.Remaining) {
+		seq.loss = f.intercedeDamage(damage)
+	} else {
+		seq.loss += damage
+	}
+	return damage
+}
+
+func (seq *impactSequence) window(f *fieldSession, j int, warnings []*foeState, start, end float64, interrupted *foeState, shield float64) impactDamage {
+	var hits impactDamage
+	for _, e := range warnings {
+		deadline := max(combatStep, e.Remaining)
+		if deadline > end {
+			break
+		}
+		if e == interrupted || deadline < start || !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 			continue
 		}
 		guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())
-		damage := f.incomingDamage(e, j, f.announcedPower(e), true, guarded)
-		if hits.total == 0 || e.Remaining < hits.firstAt {
+		damage := seq.add(f, j, e, guarded)
+		if hits.total == 0 {
 			hits.first = damage
 			hits.firstAt = e.Remaining
 		}
@@ -107,34 +148,25 @@ func (next impactNotice) precedes(current impactNotice, slot int, selected bool)
 }
 
 func (f *fieldSession) forecast(frame *fieldFrame) {
-	var imminent [len(f.Members)]impactDamage
-	var totals [len(f.Members)]int
-	for i := range f.Foes {
-		e := &f.Foes[i]
-		if !liveBlast(e) || e.Returning {
-			continue
-		}
+
+	var sequence [len(f.Members)]impactSequence
+	for _, e := range f.orderedBlasts() {
 		deadline := max(combatStep, e.Remaining)
 		for j := range frame.Party {
 			if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 				continue
 			}
 			guarded := f.guarded(j) && f.shieldCoversImpact(e)
-			damage := f.incomingDamage(e, j, f.announcedPower(e), true, guarded)
-			totals[j] += damage
-			m, next := &frame.Party[j], &imminent[j]
-			if next.total == 0 || deadline < next.firstAt-impactTolerance {
-				*next = impactDamage{firstAt: deadline}
-				m.ImpactGuarded = guarded
-			}
-			if deadline <= next.firstAt+impactTolerance {
-				next.total += damage
-				m.ImpactGuarded = m.ImpactGuarded && guarded
-			}
-			if m.Impact == 0 || e.Remaining < m.Impact {
-				next.first = damage
+			sequence[j].add(f, j, e, guarded)
+			m := &frame.Party[j]
+			if m.Impact == 0 {
 				m.Impact = e.Remaining
 				m.ImpactDuration = e.Duration
+				m.ImpactGuarded = guarded
+			}
+			if deadline <= max(combatStep, m.Impact)+impactTolerance {
+				m.ImpactDamage = sequence[j].loss
+				m.ImpactGuarded = m.ImpactGuarded && guarded
 			}
 		}
 	}
@@ -143,11 +175,10 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 		if m.Impact == 0 {
 			continue
 		}
-		next, total := imminent[j], totals[j]
-		m.ImpactDamage = f.predictedDamage(j, m.Impact, next)
+		total := sequence[j].loss
 		m.ImpactLethal = m.ImpactDamage >= f.Progress.HP[j]
-		if total > next.total {
-			m.ImpactTotal = m.ImpactDamage + total - next.total
+		if total > m.ImpactDamage {
+			m.ImpactTotal = total
 			m.ChainLethal = !m.ImpactLethal && m.ImpactTotal >= f.Progress.HP[j]
 		}
 		if j == f.Leader && (!m.ImpactGuarded || m.ImpactLethal || m.ChainLethal) {

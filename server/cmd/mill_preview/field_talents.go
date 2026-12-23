@@ -294,19 +294,26 @@ func (f *fieldSession) talentDelta(i int, channel talentChannel, amount int, rat
 	if amount <= 0 || rate <= 0 || i < 0 || i >= f.Progress.Size {
 		return 0
 	}
+	if apply {
+		return f.scaleTalent(i, channel, amount, rate, &f.talentFractions[i])
+	}
+	balance := f.talentFractions[i]
+	return f.scaleTalent(i, channel, amount, rate, &balance)
+}
+
+func (f *fieldSession) scaleTalent(i int, channel talentChannel, amount int, rate float64, balance *talentFractions) int {
+	if rate <= 0 || amount <= 0 {
+		return 0
+	}
 	const scale = 10000
 	id := f.Lineup[i]
 	class := f.ClassChoices[id]
-	balance := f.talentFractions[i]
 	if balance.hero != id || balance.class != class {
-		balance = talentFractions{hero: id, class: class}
+		*balance = talentFractions{hero: id, class: class}
 	}
 	value := amount*int(math.Round(rate*scale)) + balance.carry[channel]
 	delta := (value + scale/2) / scale
-	if apply {
-		balance.carry[channel] = value - delta*scale
-		f.talentFractions[i] = balance
-	}
+	balance.carry[channel] = value - delta*scale
 	return delta
 }
 
@@ -816,20 +823,20 @@ func (f *fieldSession) damageThreat(i, amount int) float64 {
 	}
 	return threat
 }
-func (f *fieldSession) healingImpact(i, target, amount int, apply bool) int {
+func (f *fieldSession) healingImpact(i, target, amount int, balance *talentFractions) int {
 	rate := f.talent(i, "restore")
 	if f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
 		rate += f.talent(i, "rescue")
 	}
-	return amount + f.talentDelta(i, spellHealing, amount, rate, apply)
+	return amount + f.scaleTalent(i, spellHealing, amount, rate, balance)
 }
 
-func (f *fieldSession) mitigate(victim, amount int, heavy, guarded, apply bool) int {
+func (f *fieldSession) mitigate(victim, hp, amount int, heavy, guarded bool, balance *talentFractions) int {
 	if amount <= 1 {
 		return 1
 	}
 	var rate float64
-	if resolve := f.talent(victim, "resolve"); resolve > 0 && f.Progress.HP[victim]*2 < f.member(f.Progress, victim).MaxHP {
+	if resolve := f.talent(victim, "resolve"); resolve > 0 && hp*2 < f.member(f.Progress, victim).MaxHP {
 		rate += resolve
 	}
 	if heavy {
@@ -838,7 +845,7 @@ func (f *fieldSession) mitigate(victim, amount int, heavy, guarded, apply bool) 
 	if guarded {
 		rate += f.talent(victim, "block")
 	}
-	return max(1, amount-f.talentDelta(victim, guardReduction, amount, rate, apply))
+	return max(1, amount-f.scaleTalent(victim, guardReduction, amount, rate, balance))
 }
 
 func (f *fieldSession) inChallengeReach(e *foeState, i int) bool {
