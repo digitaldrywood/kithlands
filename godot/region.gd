@@ -12,6 +12,7 @@ const VAULT := preload("res://assets/region_vault.glb")
 const LAND := preload("res://homeland_terrain.gd")
 const EARTH := "res://assets/region_ground.glb"
 const VALE_APPROACH := 230.
+const VALE_SCENERY := 190.
 const FOREST := ["Alder", "Maple", "Fir", "Fir"]
 const CANOPY := ["Alder", "Maple", "Silverleaf", "Rosewood", "Cinder", "Fir"]
 const VERGE := {
@@ -174,6 +175,7 @@ var _broad_scatter := false
 var _ferries := {}
 var _toll_site := Vector3.INF
 var _vale_ground: Node3D
+var _vale_scenery: Dictionary
 var _watch_gate := Vector3.INF
 
 
@@ -363,11 +365,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 				_apiary.build(materials.Wood)
 		else:
 			place(kind, site.x, site.z - 0.46, 1, 0)
-	rng.seed = 507
-	woods()
-	_roadside(world.areas)
-	_riverbed(world.sites)
-	settlements()
+	_vale_scenery = {"areas": world.areas, "sites": world.sites}
 	if world.has("vault"):
 		dungeon(world.vault)
 	flush()
@@ -743,6 +741,14 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 			mesh.material_override = materials.Ground
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_stream_homeland(point)
+	if not _vale_scenery.is_empty() and absf(point.x) <= VALE_SCENERY:
+		rng.seed = 507
+		woods()
+		_roadside(_vale_scenery.areas)
+		_riverbed(_vale_scenery.sites)
+		settlements()
+		flush()
+		_vale_scenery.clear()
 	# Load once on the approach. The other homelands do not pay the
 	# geometry cost of the Vale crossing during initial scene assembly.
 	if _toll_site.is_finite() and point.distance_squared_to(_toll_site) < 54. * 54.:

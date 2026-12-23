@@ -55,11 +55,20 @@ func _check_depth_limits() -> void:
 		_check(inside > 60. and outside == base, "cavern bounds changed")
 
 
+func _vale_count(region: Region, kind: String) -> int:
+	var count := 0
+	for child in region.get_children():
+		if child is MultiMeshInstance3D and child.multimesh.mesh == region.library[kind]:
+			count += child.multimesh.instance_count
+	return count
+
+
 func _check_vale_ground(region: Region) -> void:
 	for index in 9:
 		region.follow(Vector3(-300. - 100. * index, 0., 0.))
 	_check(not ResourceLoader.has_cached(Region.EARTH), "Vale terrain preloaded in homelands")
 	_check(not region._vale_ground, "Vale ground instantiated outside view")
+	_check(_vale_count(region, "Wheat") == 0, "Vale crops loaded before approach")
 	var start := Time.get_ticks_usec()
 	region.follow(Vector3(-225., 0., 0.))
 	var soil := region._vale_ground
@@ -72,8 +81,16 @@ func _check_vale_ground(region: Region) -> void:
 		_check(tile.material_override == region.materials.Ground, "Vale ground lost weather")
 		_check(tile.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Ground shadow changed")
 	print("Vale approach took ", Time.get_ticks_usec() - start, " us")
+	_check(_vale_count(region, "Wheat") == 0, "Vale scenery loaded with the distant terrain")
+	start = Time.get_ticks_usec()
+	region.follow(Vector3(-185., 0., 0.))
+	print("Vale scenery took ", Time.get_ticks_usec() - start, " us")
+	_check(_vale_count(region, "Wheat") == 72, "Vale crops missing on approach")
+	_check(_vale_count(region, "Paving") == 70, "Vale market paving missing")
+	_check(region.footing.sample(Vector3(-33., 0., .67)) > 0., "Vale paving lacks footing")
 	region.follow(Vector3(-300., 0., 0.))
 	region.follow(Vector3.ZERO)
+	_check(_vale_count(region, "Wheat") == 72, "Vale crops duplicated on return")
 	_check(region._vale_ground == soil and soil.get_parent() == region, "Vale ground recreated")
 
 
@@ -87,7 +104,9 @@ func _run() -> void:
 	weather.add_child(camera)
 	weather.add_child(region)
 	weather.setup(region, camera)
+	var started := Time.get_ticks_usec()
 	region.setup({"areas": [], "blocks": [], "sites": []}, weather)
+	print("Region setup took ", Time.get_ticks_usec() - started, " us")
 	_check_vale_ground(region)
 	root.add_child(climate)
 	climate.environment = weather
