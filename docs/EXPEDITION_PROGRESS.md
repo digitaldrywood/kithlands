@@ -1,10 +1,20 @@
 # Expedition production ledger
 
+## December 22 · Vault targeting and reflected light
+
+Compare the [Belfry Queen](proofs/expedition-vaultview-CEiAFEGI/belfry.webp), [Iron Steward](proofs/expedition-vaultview-CEiAFEGI/steward.webp) and [Vesper](proofs/expedition-vaultview-CEiAFEGI/hound.webp). Each pair shows the preview and selection on Metal above Chrome. I also checked [portrait selection in Chrome](proofs/expedition-vaultview-CEiAFEGI/portrait.webp). The Steward starts partly hidden by the bridge arch. Selecting him gives a clear shot down the bridge. The mobile check uses End to turn the camera.
+
+The three native runs used d68740c7 with the profile edits saved in 66f01325. I used TestCourtFixture with KITHLANDS_PREVIEW_TARGET set to vault_belfry, lock_captain and vault_hound in turn, then the embedded Metal launcher with FIELD_PROFILE=1, FIELD_SCENARIO pointing at the fixture copy and FIELD_VAULT_PREVIEW set to the corresponding target. Tab selected each boss and the party stayed still outside combat. After settling, the picking code at the projected torso returned the same target at (407, 160), (430, 178) and (589, 235). This checks hit detection without sending a second click.
+
+The first comparison showed dimmer paving on Chrome. In d354aae0 the compatibility renderer bakes warm and cool light and shadows from lamp bases and columns into the existing ground shader. The 47-room test layout used 3,659,238 bytes for the two maps with mipmaps across 1,442 paving tiles. No external texture is needed. Headless field_heartwood_test.gd and field_exterior_test.gd passed, including checks of both light colors and contact under the stands.
+
+I ran node client/e2e/expedition-party-battle.mjs with --court --preview and either --steward or --belfry on 23466 and 23468. Chrome selected each boss without pursuit. Compare the older image above the new one for [the Queen](proofs/expedition-vaultview-CEiAFEGI/belfry-light.webp) and [the Steward](proofs/expedition-vaultview-CEiAFEGI/steward-light.webp). In the original 1280 × 720 frames the mean RGB of the Queen’s right-side paving at 90x39+915+365 changed from (23, 49, 71) to (27, 63, 84). At 80x25+1070+575 the Steward’s paving changed from (57, 44, 50) to (89, 63, 57). Chrome still has darker shadows than Metal. The preview on 23403 matched the 23468 package and its save was unchanged.
+
 ## December 22 · Fire beneath the vaults
 
 In 10fba401 the blue lamps in the [Inverted Belfry](proofs/expedition-vaultfire-X3y5nfJG/belfry.webp) and the warm lamps on the approach to the [Ninth Lock](proofs/expedition-vaultfire-X3y5nfJG/steward.webp) burn above coals. Compare the older crystal spikes above with the new flames below. The lights follow the bowl height at each scale. One batch of flame quads accompanies each batch of stands, using the existing swell texture. Reduced motion freezes both colors.
 
-I inspected [three frames of the two lamps on Metal](proofs/expedition-vaultfire-X3y5nfJG/metal.webp) in isolation. The embedded Metal and headless field_heartwood_test.gd runs checked four blue stands and two warm ones. Metal also checked the instance transforms. Headless field_exterior_test.gd passed across 27 roofs and the district transitions. I ran node client/e2e/expedition-party-battle.mjs with --court --preview and either --belfry or --steward on 23464 and 23466. Each Chrome preview matched its selected target without pursuit. The two native boss approaches remain unchecked. The package served on 23403 matched 23466 and the preview save stayed byte-identical.
+I inspected [three frames of the two lamps on Metal](proofs/expedition-vaultfire-X3y5nfJG/metal.webp) in isolation. The embedded Metal and headless field_heartwood_test.gd runs checked four blue stands and two warm ones. Metal also checked the instance transforms. Headless field_exterior_test.gd passed across 27 roofs and the district transitions. I ran node client/e2e/expedition-party-battle.mjs with --court --preview and either --belfry or --steward on 23464 and 23466. Each Chrome preview matched its selected target without pursuit. The next comparison covers both native approaches. The package served on 23403 matched 23466 and the preview save stayed byte-identical.
 
 ## December 22 · Loot on a slope
 
