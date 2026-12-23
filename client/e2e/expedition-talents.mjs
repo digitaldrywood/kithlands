@@ -29,6 +29,7 @@ if (starter) {
   assert.equal(fixture.Progress.XP, 0);
 } else {
   assert.deepEqual(fixture.Lineup, ["alden", "rook", "mira"]);
+  assert.equal(fixture.Leader, 0, "Use a party fixture led by Alden");
   assert(fixture.Masteries.alden.Builds.every((mask) => !mask));
 }
 const progression = starter || process.argv.includes("--progression");
