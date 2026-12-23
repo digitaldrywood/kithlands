@@ -318,7 +318,37 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	_check(_terrain_layer(vale) == Vector4.ZERO, "Vale deposits carried onto the Far Roads")
 	roads.setup({"wilderness": {"x": 0, "z": 381, "w": 218, "d": 530}, "areas": []}, climate.environment)
 	roads._terrain_kit()
-	roads._station({"id": "brine_back", "kind": "wild", "prop": "Skiff", "x": -7., "z": 166., "resource": ""})
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_wilderness.json"))
+	var cargo := {}
+	for site in map.sites:
+		if not site.get("wild") or site.get("prop") != "Skiff":
+			continue
+		site.resource = ""
+		roads._station(site)
+		var frame: MeshInstance3D = roads.get_node(site.id + "_cradle")
+		var mesh := frame.mesh
+		var origin := Vector3(site.x, 0., site.z)
+		_check(frame.has_node("GroundContact"), site.id + " missing runner shadows")
+		_check(mesh.get_aabb().end.x < -.7, site.id + " blocked the interaction point")
+		cargo[hash(mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])] = true
+		var decks := 0
+		var boarding := false
+		var boats := 0
+		for key in roads.batches:
+			for pose: Transform3D in roads.batches[key]:
+				if pose.origin.distance_to(origin) > 5.:
+					continue
+				if key[0] == "Planks":
+					decks += 1
+					if pose.origin.distance_to(origin) < 1.:
+						var deck: AABB = pose * roads.library.Planks.get_aabb()
+						boarding = deck.has_point(origin)
+				if key[0] == "Skiff":
+					boats += 1
+					var hull: AABB = pose * roads.library.Skiff.get_aabb()
+					_check(hull.position.y > .1 and hull.intersects(frame.transform * mesh.get_aabb()), site.id + " missing cradle support")
+		_check(boarding and decks == 4 and boats == 1, site.id + " incomplete landing")
+	_check(cargo.size() == 4, "Expected four different ferry loads")
 	roads.flush()
 	_check_floors(region, ["Paving"])
 	var ground: ShaderMaterial = roads.materials.Ground

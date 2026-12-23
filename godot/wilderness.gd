@@ -220,9 +220,7 @@ func _station(site: Dictionary) -> void:
 		for sign_x in [-1, 1]:
 			place("Spirit", site.x + 1.78 * sign_x, site.z - 1, 1, 0)
 	elif site.prop == "Skiff":
-		place("Skiff", site.x - 3.1, site.z - 1.7, 1, PI * .5, -.11)
-		place("Planks", site.x, site.z - 0.42, 1, 0, -0.08)
-		place("Banner", site.x - 2.2, site.z + .55, 0.84, 0.11)
+		_landing(site, band)
 	elif site.kind == "rest":
 		place("Kettle", site.x, site.z - 1.6, 1, 0)
 		place("Ember", site.x, site.z - 1, 0.82, 0)
@@ -235,6 +233,27 @@ func _station(site: Dictionary) -> void:
 	if not site.resource and site.kind != "secret":
 		var energy := 1.33 if site.prop.begins_with("Road") else 2.83
 		lamp(site.x, site.z - 0.64, Color(LIGHTS[band]), energy)
+
+
+func _landing(site: Dictionary, band: int) -> void:
+	const Cradle := preload("res://skiff_cradle.gd")
+	var origin := Vector3(site.x, 0., site.z)
+	scatter.append(Rect2(site.x - 4.86, site.z - 3.89, 6.21, 4.64))
+	var boat := origin + Cradle.BOAT
+	place("Skiff", boat.x, boat.z, 1., PI * .5, boat.y)
+	place("Planks", site.x + .2, site.z + .15, .94, 0., -.087)
+	for i in 3:
+		place("Planks", site.x - 1.65, site.z + .15 - i * 1.25, .94, 0., -.087)
+	place("Banner", site.x - 1.57, site.z - 3.2, .84, .11)
+	var frame := MeshInstance3D.new()
+	frame.name = site.id + "_cradle"
+	frame.mesh = Cradle.new(site.id).build(band)
+	frame.material_override = materials.Craft
+	frame.position = origin + Vector3.UP * footing.height(origin)
+	frame.visibility_range_end = 38.
+	frame.visibility_range_end_margin = 4.
+	preload("res://harvest_contact.gd").attach(frame)
+	_scenery(frame)
 
 
 func refresh(data: Dictionary) -> void:
