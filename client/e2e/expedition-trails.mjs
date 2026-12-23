@@ -1,7 +1,7 @@
 // Run with FIELD_PORT and optional --touch or --lesson. Exercise a map walk and a
 // separate trip to the hidden chest, with no position overrides.
 import { chromium } from "@playwright/test";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -27,6 +27,30 @@ const dir = mkdtempSync(join(root, "client/tmp", hero + "-trail-"));
 console.log(dir);
 const ferry = process.argv.find((arg) => arg.startsWith("--ferry="))?.slice(8);
 const save = join(dir, "passage.json");
+const gallery = process.argv
+  .find((arg) => arg.startsWith("--gallery="))
+  ?.slice(10);
+if (gallery) {
+  assert(["cave", "mine", "vault"].includes(gallery) && !touch && !ferry);
+  execFileSync(
+    "go",
+    [
+      "test",
+      "./cmd/mill_preview",
+      "-run",
+      "^TestFarRoadsExitFixture$",
+      "-count=1",
+    ],
+    {
+      cwd: join(root, "server"),
+      env: {
+        ...process.env,
+        KITHLANDS_EXIT_FIXTURE: save,
+        KITHLANDS_EXIT_SITE: gallery + "_inscription",
+      },
+    },
+  );
+}
 if (ferry) {
   assert(["closed", "stitched", "hunt", "open"].includes(ferry));
   assert(
@@ -46,7 +70,7 @@ const server = spawn(
     "-report-port",
     "-field",
     "-create",
-    ...(ferry ? ["-save", save] : []),
+    ...(ferry || gallery ? ["-save", save] : []),
     "-shared",
     join(root, "shared"),
     "-web",
@@ -69,10 +93,10 @@ async function run() {
     return response.json();
   };
   const first = await step({
-    ...(ferry ? {} : { action: "create:" + hero + ":" + skill }),
+    ...(ferry || gallery ? {} : { action: "create:" + hero + ":" + skill }),
     init: true,
   });
-  if (!ferry) assert.equal(first.story.id, hero);
+  if (!ferry && !gallery) assert.equal(first.story.id, hero);
   await step({ action: "guide:seen" });
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     headless: true,
@@ -110,6 +134,38 @@ async function run() {
     else await page.keyboard.press("m");
     await shot(name);
   };
+  if (gallery) {
+    const inscription = gallery + "_inscription";
+    const id = gallery + "_hoard";
+    const chest = first.world.sites.find((s) => s.id === id);
+    assert(chest && !first.available.includes(id));
+    await page.goto(base + "/");
+    await page
+      .locator("#arrival")
+      .waitFor({ state: "detached", timeout: 90000 });
+    await frame((f) => f.nearby?.[0]?.id === inscription);
+    await shot("inscription");
+    const unlocked = frame((f) => f.available.includes(id));
+    await page.keyboard.press("f");
+    await unlocked;
+    await shot("directions");
+    await step({ go: true, x: chest.x, z: chest.z });
+    await frame(
+      (f) => f.path?.length && Math.abs(f.party[f.leader].x - chest.x) < 8,
+    );
+    await shot("bend");
+    await frame((f) => !f.path?.length && f.nearby?.[0]?.id === id);
+    await shot("hoard");
+    const opened = frame(
+      (f) => !f.available.includes(id) && f.loot_receipt?.length === 2,
+    );
+    await page.keyboard.press("f");
+    const received = await opened;
+    await shot("receipt");
+    assert.deepEqual(errors, []);
+    console.log("PASS", gallery, received.loot_receipt);
+    return;
+  }
   if (ferry) {
     const open = ferry === "open";
     if (open) assert(first.open_ferries.includes("weir_boat"));
