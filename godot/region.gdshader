@@ -6,6 +6,7 @@ render_mode cull_disabled;
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
+uniform bool boulder;
 uniform bool nursery;
 uniform bool conservatory;
 uniform bool furnace;
@@ -75,6 +76,17 @@ uniform bool reef;
 uniform bool submerged;
 varying vec3 position;
 varying vec3 axis;
+float boulder_cover(vec3 eye, vec3 center, float scale, vec4 subject){
+	if(subject.w<=0.) return 0.;
+	vec3 ray=subject.xyz-eye;
+	vec3 offset=center-eye;
+	float depth=dot(offset,ray)/max(.001,dot(ray,ray));
+	float along=clamp(depth,0.,1.);
+	vec3 radius=vec3(.87,.46,.87)*scale+subject.w*(.30+.39*along);
+	float gap=length((offset-ray*along)/radius);
+	return 1.-smoothstep(.96,1.04,gap);
+}
+
 float house_cover(vec3 eye, vec3 center, vec3 span, vec4 subject){
 	if(subject.w<=0.) return 0.;
 	vec2 arm=eye.xz-subject.xz;
@@ -165,6 +177,15 @@ void vertex(){
 	// Vary the cut of each batch instance and each pigmented paver.
 	cutting = vec4(0.,0.,0.,VERTEX.y);
 	if(channel_rock) cutting.x=INSTANCE_CUSTOM.r;
+	if(boulder && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
+		vec3 eye=CAMERA_POSITION_WORLD;
+		vec3 center=MODEL_MATRIX[3].xyz+MODEL_MATRIX[1].xyz*.37;
+		float scale=length(MODEL_MATRIX[0].xyz);
+		float cover=boulder_cover(eye,center,scale,field_lead);
+		cover=max(cover,boulder_cover(eye,center,scale,field_second));
+		cover=max(cover,boulder_cover(eye,center,scale,field_third));
+		cutting.z=max(cover,boulder_cover(eye,center,scale,field_mark));
+	}
 	if(caldera){
 		vec3 offset=mat3(MODEL_MATRIX)*VERTEX;
 		cutting.xy=offset.xz/max(.001,length(MODEL_MATRIX[0].xyz));
@@ -340,7 +361,7 @@ float pier_shadow(vec2 water, vec3 incident, vec2 tilt){
 
 void fragment(){
 	if(tabletop && cutting.w>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
-	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
+	if((boulder || colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	float margin_foliage=kelp ? smoothstep(.21,.35,abs(SCREEN_UV.x-.5)) : 0.;
 	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,mat3(VIEW_MATRIX),FRAGCOORD.xy,PROJECTION_MATRIX,1.-margin_foliage)) discard;
 	vec2 clearance=vec2(1.44,6.25);
@@ -353,7 +374,7 @@ void fragment(){
 		if(view_coverage(position,CAMERA_POSITION_WORLD,PROJECTION_MATRIX,vec2(4.,13.),2.55)>.39) discard;
 	}
 	bool walking_surface=bridge_span && cutting.w<=.14;
-	if(!walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
+	if(!boulder && !walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
 	bool exposed_stone=(natural_rock && (!market || finish==CERAMIC)) || (thicket && !timber && abs(COLOR.a-.625)<.005);

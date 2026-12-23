@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · A clear view through Splitstone
+
+The foreground boulder left [a bright triangle at Alden’s feet](proofs/expedition-slate-yOV6cmnD/brin-3.webp) when the camera hid the rock above the ground. Each slate boulder now fades as a whole when it blocks a party member or target. Adjacent faces share pigment and most of their normal direction. [Three other approaches](proofs/expedition-slate-yOV6cmnD/slate.webp) show the earlier Metal render on the left and the revised view on the right. The four pairs used 265, 262, 239 and 268 draw calls respectively before and after.
+
+The headless field_exterior and field_terrain checks passed under Forward+ and Compatibility across nine homelands. The exterior check examines repeated vertices and verifies the material on the quarry batches.
+
 ## December 23 · Four frontline strikes
 
 [Metal](proofs/expedition-frontline-ycVUp12h/metal.webp) and [Chrome](proofs/expedition-frontline-ycVUp12h/chrome.webp) show the Mill Warden’s blade trail, Stonebreaker’s flying chips, Dusk Knight’s inward spiral and Ironbound’s crossed links. Columns show the effect at 24%, 48% and 72% of its lifetime, followed by reduced motion. Each study applies a controlled hit to the same bat at the market. Camera, age and style matched in all 16 pairs.

@@ -13,6 +13,30 @@ const COURSE := {
 }
 
 
+static func weathered_slate(mesh: Mesh) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var pigments: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var joined := {}
+	var blended := {}
+	var counts := {}
+	for i in points.size():
+		counts[points[i]] = counts.get(points[i], 0) + 1
+		joined[points[i]] = joined.get(points[i], Vector3.ZERO) + normals[i]
+		blended[points[i]] = blended.get(points[i], Color(0., 0., 0., 0.)) + pigments[i]
+	for i in points.size():
+		var average: Vector3 = joined[points[i]].normalized()
+		normals[i] = normals[i].lerp(average, .91).normalized()
+		var pigment: Color = blended[points[i]]
+		pigments[i] = pigment / float(counts[points[i]])
+	arrays[Mesh.ARRAY_COLOR] = pigments
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var stone := ArrayMesh.new()
+	stone.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return stone
+
+
 static func create(materials: Dictionary, weather: Node3D) -> void:
 	for kind in (
 		[
@@ -64,7 +88,7 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	# Reuse the existing surface maps and sightline masks. A whole
 	# instanced bed or orchard only needs one material per growth form.
 	var variants := {
-		"Tabletop": "Craft", "Hearth": "Craft", "Nursery": "Rock", "Colony": "Shelf", "Atoll": "Shelf", "Kelp": "Plant", "Cinder": "Crown", "Spring": "Rock", "Basalt": "Rock", "Caldera": "Rock"
+		"Tabletop": "Craft", "Hearth": "Craft", "Nursery": "Rock", "Boulder": "Rock", "Colony": "Shelf", "Atoll": "Shelf", "Kelp": "Plant", "Cinder": "Crown", "Spring": "Rock", "Basalt": "Rock", "Caldera": "Rock"
 	}
 	for key in variants:
 		var surface: ShaderMaterial = materials[variants[key]].duplicate(false)

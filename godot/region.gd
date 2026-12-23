@@ -231,6 +231,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			var plant: ArrayMesh = library[note.plate].duplicate()
 			plant.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, timber.surface_get_arrays(0))
 			library[note.plate] = plant
+	library.Slate = SURFACES.weathered_slate(library.Slate)
 	var exposed := _terrain_materials(weather, ["Paving"])
 	for id in FLOOR:
 		var paving: ShaderMaterial = (
@@ -472,6 +473,8 @@ func flush() -> void:
 			instance.material_override = materials["Bank" + kind]
 		elif kind == "Basalt" and _active_land == "rook":
 			instance.material_override = materials.HotBasalt
+		elif kind == "Slate" and _building_land:
+			instance.material_override = materials.Boulder
 		elif kind in ["Kelp", "Cinder", "Spring", "Basalt"]:
 			instance.material_override = materials[kind]
 		elif kind in CANOPY:

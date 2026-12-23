@@ -60,6 +60,28 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
+func _check_slate(region: StudyRegion) -> void:
+	var stone: Mesh = region.library.Slate
+	var arrays := stone.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var welded := {}
+	for i in points.size():
+		_check(normals[i].is_normalized(), "Invalid slate normal")
+		if points[i] in welded:
+			_check(normals[i].dot(normals[welded[points[i]]]) > .97, "Hard slate seam")
+			_check(colors[i] == colors[welded[points[i]]], "Split slate pigment")
+		welded[points[i]] = i
+	_check(welded.size() < points.size(), "Missing slate joins")
+	var groups := 0
+	for batch in region._landscape_root.find_children("*", "MultiMeshInstance3D", true, false):
+		if batch.multimesh and batch.multimesh.mesh == stone:
+			groups += 1
+			_check(batch.material_override.get_shader_parameter("boulder") == true, "Sliced slate")
+	_check(groups > 0, "Missing Brin boulders")
+
+
 func _check_bridge_cutaway(region: StudyRegion, id: String) -> void:
 	var span: String = REGION.TRADES.SPANS[id]
 	var meshes := [region.library[span]]
@@ -661,6 +683,8 @@ func _run() -> void:
 			if id == "brin":
 				_check_lamps(rig)
 			print(id, " actor light sources ", rig.deposits.size())
+		if id == "brin":
+			_check_slate(region)
 		_check_bridge_cutaway(region, id)
 		_check_tables(region, id)
 		_check_opening_trace(region, id, frame)
