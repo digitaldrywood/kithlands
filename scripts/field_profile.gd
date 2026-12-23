@@ -2294,6 +2294,7 @@ func _gallery_views(place: String, active: String, pose: Transform3D, chest: Vec
 
 
 func _works_views(place: String, active: String, anchor: Vector2) -> void:
+	var tree := preload("res://amber_court.gd").TREES.find(place + "_key")
 	var center := Vector3(anchor.x, 0., anchor.y)
 	var focus := Vector3(0., 1.88, -7.15)
 	var approach := Vector3(.15, .18, 1.)
@@ -2313,6 +2314,13 @@ func _works_views(place: String, active: String, anchor: Vector2) -> void:
 			focus = Vector3(site.x, 1., site.z) - center
 			approach = Vector3(-focus.x, 0., -focus.z).normalized().rotated(Vector3.UP, .34)
 			approach.y = .45
+			if tree >= 0:
+				if not game.region.orchard.shrines.has(tree) or not game.region.orchard.shrines[tree].is_visible_in_tree():
+					push_error("Missing shrine in " + place)
+					_failed = true
+					return
+				focus += Vector3(0., .78, -.76)
+				approach = Vector3(.23, .21, 1.)
 	elif place == "nave":
 		focus = Vector3(5.08, 4., -7.)
 		approach = Vector3(-.55, -.14, 1.)
@@ -2329,6 +2337,14 @@ func _works_views(place: String, active: String, anchor: Vector2) -> void:
 		"wall": [focus + approach * 7., focus],
 	}
 	for key in views:
+		if tree >= 0:
+			var state: Dictionary = game.state.duplicate(true)
+			state.lights = (1 << tree) if key == "wall" else 0
+			game.region.orchard.refresh(state)
+			if game.region.orchard.lamps[tree].is_visible_in_tree() != (key == "wall"):
+				push_error("Wrong shrine lamp in " + place)
+				_failed = true
+				return
 		if place == "seal":
 			var rings := {"wide": [], "near": ["dawn"], "wall": ["dawn", "dusk"]}
 			game.region.show_bells(rings[key])
@@ -2404,6 +2420,9 @@ func _beyond_study() -> void:
 		var packet := baseline.duplicate(true)
 		_stage_region(packet, {"id": "", "name": ""})
 		packet.erase("contract_id")
+		if _caverns and anchor.x > 310.:
+			packet.court = place
+			packet.lights = 0
 		if _galleries:
 			packet.available = [galleries[place].id]
 		packet.sky.place = "vale" if _caverns or place in ["vault", "court"] or anchor.x > 400. else place
@@ -2432,6 +2451,10 @@ func _beyond_study() -> void:
 		if active.is_empty():
 			active = "vale"
 		game.camera.far = 42.
+		if place == "hound" and not game.region.orchard.roots:
+			push_error("Missing roots in the Heartwood Den")
+			_failed = true
+			return
 		if _works or _wards:
 			await _works_views(place, active, anchor)
 			continue

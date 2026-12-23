@@ -68,6 +68,7 @@ func shrine(tree: String) -> MeshInstance3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(tree)
 	var sprays: Array[Vector3] = []
+	var wrap := PackedVector3Array()
 	for side: float in [-1., 1.]:
 		var curve := trunk(tree, side)
 		var foot := curve[0]
@@ -80,7 +81,10 @@ func shrine(tree: String) -> MeshInstance3D:
 		var start := curve[1]
 		var bend := curve[2]
 		var top := curve[3]
-		_limb(wood, Basis.IDENTITY, foot, start, bend, top, .29, rng)
+		if tree == "elm_key" and side < 0.:
+			_limb(wood, Basis.IDENTITY, foot, start, bend, top, .29, rng, wrap)
+		else:
+			_limb(wood, Basis.IDENTITY, foot, start, bend, top, .29, rng)
 		for i in 7:
 			var t := .36 + i * .085
 			var joint := foot.bezier_interpolate(start, bend, top, t)
@@ -109,7 +113,7 @@ func shrine(tree: String) -> MeshInstance3D:
 			sprays.append(end)
 	var node := _finish(wood)
 	if tree != "ash_key":
-		_crown(node.mesh, sprays, tree == "yew_key", rng)
+		_crown(node.mesh, sprays, tree == "yew_key", rng, wrap)
 	var paint := node.mesh.surface_get_material(0) as ShaderMaterial
 	paint.set_shader_parameter("tint", {
 		"elm_key": Vector3(1.15, 1.02, .81),
@@ -119,7 +123,7 @@ func shrine(tree: String) -> MeshInstance3D:
 	return node
 
 
-func _crown(mesh: ArrayMesh, sprays: Array[Vector3], yew: bool, rng: RandomNumberGenerator) -> void:
+func _crown(mesh: ArrayMesh, sprays: Array[Vector3], yew: bool, rng: RandomNumberGenerator, wrap: PackedVector3Array) -> void:
 	var leaves := SurfaceTool.new()
 	leaves.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var pigment := StandardMaterial3D.new()
@@ -150,7 +154,47 @@ func _crown(mesh: ArrayMesh, sprays: Array[Vector3], yew: bool, rng: RandomNumbe
 				for vertex: Vector3 in face:
 					leaves.set_color(color.darkened(.35) if vertex == start else color)
 					leaves.add_vertex(vertex)
+	if not wrap.is_empty():
+		_ribbon(leaves, wrap)
 	leaves.commit(mesh)
+
+
+func _pleat(cloth: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	var seams := [0., .09, .5, .91, 1.]
+	for i in 4:
+		var left: float = seams[i]
+		var right: float = seams[i + 1]
+		var p := a.lerp(b, left)
+		var q := a.lerp(b, right)
+		var r := c.lerp(d, left)
+		var s := c.lerp(d, right)
+		cloth.set_color(Color("f2d188") if i in [0, 3] else Color("046193" if i == 1 else "088ca9"))
+		for face in [[p, q, r], [q, s, r]]:
+			var edge: Vector3 = face[1] - face[0]
+			cloth.set_normal(edge.cross(face[2] - face[0]).normalized())
+			for vertex: Vector3 in face:
+				cloth.add_vertex(vertex)
+
+
+func _ribbon(cloth: SurfaceTool, wrap: PackedVector3Array) -> void:
+	var knot := Vector3(0., 0., -INF)
+	for i in SIDES:
+		var j := i + SIDES + 1
+		_pleat(cloth, wrap[i], wrap[j], wrap[i + 1], wrap[j + 1])
+		var point := wrap[i].lerp(wrap[j], .5)
+		if point.z > knot.z:
+			knot = point
+	for side: float in [-1., 1.]:
+		var a := knot + Vector3(-.055, .072, 0.)
+		var b := knot + Vector3(.055, .072, 0.)
+		for i in range(1, 17):
+			var t := i / 16.
+			var fall := .94 if side < 0. else .64
+			var center := knot + Vector3(side * (.26 * t + .07 * sin(PI * t)), -fall * t, .19 * sin(t * 2.) + .039 * sin(12. * t))
+			var half_width := Vector3(.077, .018 * side, .047 * sin(8. * t)) * (.64 + .36 * t)
+			_pleat(cloth, a, b, center - half_width, center + half_width)
+			a = center - half_width
+			b = center + half_width
 
 
 func _finish(wood: SurfaceTool) -> MeshInstance3D:
@@ -165,7 +209,7 @@ func _finish(wood: SurfaceTool) -> MeshInstance3D:
 
 
 func _limb(surface: SurfaceTool, turn: Basis, a: Vector3, b: Vector3,
-		c: Vector3, d: Vector3, girth: float, rng: RandomNumberGenerator) -> void:
+		c: Vector3, d: Vector3, girth: float, rng: RandomNumberGenerator, wrap: Variant = null) -> void:
 	var phase := rng.randf() * TAU
 	var base := _vertices
 	_vertices += (STEPS + 1) * (SIDES + 1)
@@ -193,6 +237,8 @@ func _limb(surface: SurfaceTool, turn: Basis, a: Vector3, b: Vector3,
 			surface.set_tangent(Plane(turn * tangent.cross(normal), 1.))
 			surface.set_uv(Vector2(u, length * .59 + phase))
 			surface.set_uv2(Vector2(girth, rib))
+			if wrap != null and (j == 6 or j == 7):
+				wrap.append(center + (radius + .029) * normal)
 			surface.add_vertex(turn * (center + radius * normal))
 			if j and i:
 				var n := base + j * (SIDES + 1) + i
