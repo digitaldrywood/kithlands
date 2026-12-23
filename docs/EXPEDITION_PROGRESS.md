@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Seeing Silt surge
+
+[Lockjaw before and after on a phone layout](proofs/expedition-lockjaw-1xapw2br/phone.webp) shows why a projection check alone missed a disappearing boss. During Silt surge the portrait camera could look past the fog and the end of the rendered world. The HUD kept showing the attack while the ground and fighters vanished. In ba09dfde, the scene extends at least 16 metres beyond camera focus. Underwater fog also leaves room for a pulled-back party. The lower row shows the same fight after the fix. [Tablet layout](proofs/expedition-lockjaw-1xapw2br/tablet.webp) keeps both ranged companions in view. The tank still overlaps the snout at this bearing.
+
+I ran node client/e2e/expedition-party-battle.mjs 23478 --lockjaw with --phone --reduced and with --touch. The three characters held their target through the cast in both Chrome runs. These are simulated viewports. The fixture uses TestLockjawDrill in an isolated save. Headless field_reef_fog_test.gd passed. The six headless field_ranged_camera.gd -- --tails runs now check the near and far planes alongside screen coordinates. All 1,152 settled views passed.
+
 ## December 22 · Portrait combat framing
 
 The camera reserved one metre beyond each fighter. Both the kiln newt and Lockjaw can extend much farther behind their target rings. In 50bd0a7d the camera allows space for the tail at the creature’s actual scale and shifts the frame toward the creature. The offset tapers away as the viewport widens. The saved zoom and compass bearing stay unchanged.
