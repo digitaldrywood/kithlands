@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Wind on the verge
+
+In f67d87fc, grass, flowers and crowns bend along the wind seen on hanging cloth even when a plant is rotated or sits on a slope. The GPU probe in scripts/field_region_climate_test.gd -- --wind reproduced 24 failures on Metal before the change. Metal and OpenGL both passed after the change. The headless climate check covered 72 cases. In a156e473, curved leaves carry a central rib that fades with distance. Rebuilding with python3 -B scripts/rebuild_field_art.py --only verge reproduced the asset. The mesh grew by 114,540 bytes before compression. The terrain check covered 291,741 positions.
+
+Two views per homeland show Metal before and after the leaf change, then Chrome before and after both changes. The Metal baseline already includes the wind fix. I checked all nine comparisons. Kest’s leaves have clearer edges and Alden’s clover stands out under the trees. The rock and ice views have little affected vegetation. .
+
+FIELD_TRIANGLES=1 FIELD_ROOTS=1 node client/e2e/expedition-benchmark.mjs measured [submitted triangles](proofs/expedition-verge-VQA6dqWM/triangles.csv) on Chrome with identical cameras before and after the leaf change. Across 18 sampled frames the total rose from 6,612,976 to 6,736,408 (+1.87%). The largest increase was 8.67% on Kest’s border. The counter includes WebGL triangle draws across passes on the game canvas. These fixed views do not measure frame rate or physical tablet performance.
+
 ## December 23 · Quiver accessories
 
 Selecting an equipped Pine Hunter lure or Skald horn turns the model toward its back. Selecting hands brings the front back into view. The quiver accessory now stays on the back when the hands are occupied. A wrist shield still stows. In a1a0549c the inspection angle follows the actual attachment so it also responds to an equipment change in the same slot.
