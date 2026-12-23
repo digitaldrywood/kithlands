@@ -451,6 +451,9 @@ func update(
 		loot_id = next
 		if not down:
 			loot_lift = 0.
+		elif not was_down and _deferred_pose:
+			_creature.advance(self, Vector3.ZERO, 0., 0., 0.)
+			_deferred_pose = false
 	if not visible or goal.distance_to(position) > 4.8 or (hostile and was_down != down):
 		position = goal
 		_stride.reset(goal)
@@ -856,10 +859,6 @@ func _process(dt: float) -> void:
 		if hostile or _loss == float(down):
 			return
 	if hostile and down:
-		# The first collapse sample snapshots the current joint transforms.
-		if _deferred_pose:
-			_creature.advance(self, Vector3.ZERO, 0., 0., 0.)
-			_deferred_pose = false
 		if _creature.fall(self, dt):
 			_falling = false
 			hide()
