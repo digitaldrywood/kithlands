@@ -2716,6 +2716,75 @@ func _watch_gestures(id: String, role: String, out: String) -> void:
 	person.rig.free()
 
 
+func _speaker_swim(hz: int, direction: float, out: String) -> void:
+	residents._person("fenn", Vector3.ZERO, 0, "Trader")
+	var host: Dictionary = residents.locals.back()
+	residents._person("fenn", Vector3.ZERO, 0, "Trader")
+	var reference: Dictionary = residents.locals.back()
+	var rig: Node3D = host.rig
+	var body: Node3D = host.body
+	var tail: Node3D = body.get_node("Tail")
+	var fin: Node3D = tail.get_node("Fluke")
+	var destination := Vector3.RIGHT * direction * 1.55
+	var blocked: Array[Rect2] = [residents.visitor_bounds(Vector3.ZERO), residents.visitor_bounds(destination)]
+	var clear: Array[Rect2] = []
+	reference.rig.hide()
+	var idle_tail: Node3D = reference.body.get_node("Tail")
+	var idle_fin: Node3D = idle_tail.get_node("Fluke")
+	var pause := hz >> 1
+	var dt := 1. / hz
+	var parked := Vector3.ZERO
+	var peak := 0.
+	var previous := 0.
+	var heading := 0.
+	var returning := 0.
+	var trail := 0.
+	var follow := 0.
+	for tick in range(-hz, hz * 6):
+		var t := 1. + tick * dt
+		if tick == 0:
+			host.speaking = true
+			reference.speaking = true
+			WARDROBE.separate_speaker(host, Vector3.ZERO, Vector3.RIGHT * direction)
+		if tick == hz * 3:
+			check(rig.position.is_equal_approx(destination), "Swimmer missed speaker mark")
+			host.erase("speaking")
+			reference.erase("speaking")
+		var waiting := tick >= pause and tick < pause * 3
+		if tick == pause:
+			parked = rig.position
+		residents._greet(host, rig.position + Vector3.BACK * 2., t, dt, blocked if waiting else clear)
+		residents._greet(reference, Vector3.BACK * 2., t, dt)
+		var bank: float = (reference.body.rotation.z - body.rotation.z) * direction
+		var sweep := (tail.rotation.y - idle_tail.rotation.y) * direction
+		var drag := (fin.rotation.y - idle_fin.rotation.y) * direction
+		if waiting:
+			check(rig.position.is_equal_approx(parked), "Blocked swimmer drifted")
+		if tick == pause * 3 - 1 or tick == hz * 6 - 1:
+			check(absf(bank) + absf(sweep) + absf(drag) < .015, "Swimmer kept leaning after stopping")
+		peak = maxf(peak, absf(bank - previous) * hz)
+		previous = bank
+		if tick < hz * 3:
+			heading = maxf(heading, bank)
+			trail = maxf(trail, sweep)
+			follow = maxf(follow, drag)
+		else:
+			returning = maxf(returning, -bank)
+		if out and hz == 60 and direction > 0. and tick in [0, 22, 80, 145, 205, 310]:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("swim-%03d.png" % tick)
+			check(residents.get_viewport().get_texture().get_image().save_png(path) == OK, path)
+	var label := "Fenn %d Hz side %d bank %.4f return %.4f speed %.4f tail %.4f fin %.4f" % [hz, direction, heading, returning, peak, trail, follow]
+	print(label)
+	check(heading > .075 and returning > .075 and peak < 1.6 and trail > .13 and follow > .09, label)
+	check(rig.position.is_zero_approx() and not host.has("sidestep"), "Swimmer missed return")
+	residents.locals.pop_back()
+	reference.rig.free()
+	residents.locals.pop_back()
+	rig.free()
+
+
 func _run() -> void:
 	for role in WARDROBE.CUTS:
 		var identities := {}
@@ -2728,6 +2797,17 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--speaker-swim" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		var out := OS.get_environment("STUDIO_OUT") if "--speaker-swim" in OS.get_cmdline_user_args() else ""
+		if out:
+			_courier_stage(out, Vector3(3.05, 2.4, 4.), Vector3(.78, 1., 0.))
+			residents.get_viewport().get_camera_3d().size = 2.55
+		for hz: int in [30, 60, 120]:
+			for side: float in [-1., 1.]:
+				await _speaker_swim(hz, side, out)
+		if "--speaker-swim" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--watch-gestures" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		var out := OS.get_environment("STUDIO_OUT") if "--watch-gestures" in OS.get_cmdline_user_args() else ""
 		if out:

@@ -1017,7 +1017,10 @@ func _step_aside(entry: Dictionary, dt: float, visitors: Array[Rect2]) -> bool:
 			move.erase("feet")
 		return true
 	move.phase = move_toward(move.phase, end, step)
-	var next: Vector3 = move.origin + move.travel * (move.phase / move.steps)
+	var fraction: float = move.phase / move.steps
+	if entry.contact.swim:
+		fraction = _courier_fraction(move.phase, move.steps, .45)
+	var next: Vector3 = move.origin + move.travel * fraction
 	next.y = rig.global_position.y
 	rig.global_position = next
 	return true
@@ -1044,6 +1047,7 @@ func _step_aside_feet(entry: Dictionary) -> void:
 func _receive(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> void:
 	var rig: Node3D = entry.rig
 	var body: Node3D = entry.body
+	var start := rig.position
 	var stepping := entry.has("sidestep") and _step_aside(entry, dt, visitors)
 	var diff: Vector3 = point - rig.position
 	var distance := diff.length_squared()
@@ -1112,6 +1116,9 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: 
 			entry.reply_time = since
 	if not grounded:
 		_swim_turn(entry, entry.rate, dt)
+		if stepping or entry.has("drift"):
+			var travel := rig.basis.orthonormalized().transposed() * (rig.position - start)
+			_swim_aside(entry, travel / maxf(.0001, dt), dt)
 		return
 	if stepping:
 		_step_aside_feet(entry)
@@ -1158,6 +1165,32 @@ func _pivot_feet(entry: Dictionary) -> void:
 	_place_steps(entry, 0., 0., pivot, smoothstep(0., 1., pivot), signf(entry.turn_angle), entry.turn_angle)
 	if pivot >= 1.:
 		entry.erase("pivot")
+
+
+func _swim_aside(entry: Dictionary, velocity: Vector3, dt: float) -> void:
+	var body: Node3D = entry.body
+	var tail: Node3D = body.get_node("Tail")
+	var fin: Node3D = tail.get_node("Fluke")
+	var head: Node3D = body.get_node("Cowl")
+	var target := Vector2(velocity.x, velocity.z).limit_length(1.)
+	var drift: Vector2 = entry.get("drift", Vector2.ZERO)
+	drift = drift.lerp(target, 1. - exp(-11. * dt))
+	var drag := lerpf(entry.get("drag", 0.), drift.x, 1. - exp(-9. * dt))
+	var wake := lerpf(entry.get("wake", 0.), drag, 1. - exp(-7. * dt))
+	if target.is_zero_approx() and drift.length_squared() + drag * drag + wake * wake < .00001:
+		entry.erase("drift")
+		entry.erase("drag")
+		entry.erase("wake")
+		return
+	entry.drift = drift
+	entry.drag = drag
+	entry.wake = wake
+	body.rotation.z -= .12 * drift.x
+	body.rotation.x += .135 * drift.y
+	head.rotation.z += .09 * drift.x
+	head.rotation.x -= .09 * drift.y
+	tail.rotation.y += .31 * drag
+	fin.rotation.y += .24 * wake
 
 
 func _swim_turn(entry: Dictionary, rate: float, dt: float) -> void:
