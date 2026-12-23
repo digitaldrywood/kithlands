@@ -533,6 +533,50 @@ func sidestep(id: String, hz: int, speed: float) -> void:
 	hero.free()
 
 
+func target_turn(hz: int) -> void:
+	var hero := Actor.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	var sample := {"hero_id": "alden", "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
+	hero.spawn(sample, false)
+	var focus := Vector3.LEFT * 3.
+	var dt := 1. / hz
+	for frame in hz:
+		if frame % (hz / 10) == 0:
+			sample.x += .46
+			hero.update(sample, true, 0., focus, true)
+		hero.manual_heading = Vector3.RIGHT
+		hero._process(dt)
+	var label := "%d Hz " % hz
+	check(hero.basis.z.x > .99, label + "target overrode steering")
+	check(hero.facing_target and hero.aim == focus, label + "steering dropped the target")
+	for frame in hz:
+		hero._process(dt)
+	check(hero.basis.z.x < -.99, label + "did not face target on release")
+	for mode in ["follower", "channel", "attack", "mend", "rescue"]:
+		if mode == "rescue":
+			hero.update(sample, true, 0., Vector3.RIGHT * 8., false, focus)
+		else:
+			hero.update(sample, mode != "follower", 0., focus)
+		hero.channel("", {}, mode == "channel")
+		if mode == "attack":
+			hero.gesture("strike")
+		if mode == "mend":
+			hero.gesture("mend")
+		for frame in hz / 5:
+			hero.manual_heading = Vector3.RIGHT
+			hero._process(dt)
+			check(hero.basis.z.x < -.99, label + "steering interrupted " + mode)
+		for frame in hz:
+			hero._process(dt)
+	hero.update(sample, true, 0., focus)
+	for frame in hz:
+		hero.manual_heading = Vector3.RIGHT
+		hero._process(dt)
+	check(hero.basis.z.x > .99, label + "could not turn in place after rescue")
+	hero.free()
+
+
 func manual_stop(id: String, hz: int) -> void:
 	var hero := Actor.new()
 	root.add_child(hero)
@@ -644,6 +688,11 @@ func brake_turn(id: String, rate: int, side: float, delay: int, packets: int, an
 
 
 func run() -> void:
+	for hz in [30, 60, 120]:
+		target_turn(hz)
+	if "--target-turn" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	if "--brake-turn" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
 			for rate in [30, 60, 120]:

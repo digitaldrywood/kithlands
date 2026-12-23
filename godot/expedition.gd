@@ -1660,9 +1660,9 @@ func receive(data: Dictionary) -> void:
 					focus = hero
 			else:
 				focus = Actor.party_focus(entity, nearby, enemy_focus if data.combat else null, data.party)
-				if selected and rescue_focus != null:
-					focus = rescue_focus
-			actors[entity.id].update(entity, selected, dist, focus, selected and not hostile and link.sent_movement)
+			actors[entity.id].update(
+				entity, selected, dist, focus, selected and not hostile and link.sent_movement, rescue_focus
+			)
 			if not hostile:
 				actors[entity.id].facade_stowed = not data.combat and Actor.facade_stow(
 					point(entity), region._hall, region._workshop

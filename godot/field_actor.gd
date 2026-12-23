@@ -116,6 +116,7 @@ var _pending_heading := Vector3.ZERO
 var _conversation_side := 0.
 var manual_heading := Vector3.ZERO
 var _manual_segment := false
+var _steerable_target := false
 var _stride := preload("res://field_stride.gd").new()
 var _creature: RefCounted
 var _observed := false
@@ -398,7 +399,14 @@ func _finish_strike() -> void:
 		melee_contact.emit(Vector3.INF)
 
 
-func update(info: Dictionary, selected: bool, dist: float, focus: Variant, direct := false) -> void:
+func update(
+	info: Dictionary, selected: bool, dist: float, focus: Variant,
+	direct := false, rescue_focus: Variant = null
+) -> void:
+	var controlled := selected and not hostile
+	_steerable_target = controlled and rescue_focus == null
+	if controlled and rescue_focus != null:
+		focus = rescue_focus
 	_stride.sample()
 	_previous_goal = goal
 	goal = _position(info)
@@ -842,6 +850,9 @@ func _process(dt: float) -> void:
 	var steering := manual_heading != Vector3.ZERO
 	if not facing_target and (_manual_segment or steering):
 		direction = manual_heading
+	elif steering and _steerable_target and attack <= 0. and not _charge and not gathering:
+		if not bones.support.mending() and not bones.support.waiting():
+			direction = manual_heading
 	manual_heading = Vector3.ZERO
 	if not hostile:
 		var covered := is_instance_valid(_work_menu) and _work_menu.visible
