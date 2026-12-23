@@ -226,18 +226,33 @@ func _fox_ground(deck: float) -> void:
 		var paving := PlaneMesh.new()
 		paving.size = Vector2(5., 5.)
 		field.place(paving, Transform3D(Basis.IDENTITY, Vector3(0., deck, 2.77)), true)
-	fox.wait = 1.
+	fox.wait = .25
 	fox.alert = 1.
 	var peak := 0.
-	for frame in 30:
+	var planted := {}
+	var soles := {}
+	for side in ["L", "R"]:
+		for end in ["Front", "Hind"]:
+			var paw: MeshInstance3D = fox.body.find_child(end + "Paw" + side, true, false)
+			soles[paw] = paw.mesh.get_faces()
+	for frame in 60:
 		den._advance(Vector3.ZERO, frame / 60., {}, 1. / 60.)
-		for side in ["L", "R"]:
-			for end in ["Front", "Hind"]:
-				var paw: Node3D = fox.body.find_child(end + "Paw" + side, true, false)
-				var pad := paw.global_position - paw.global_basis.y * .058
-				peak = maxf(peak, absf(pad.y - deck))
-	print("Fox ground ", deck, " planted error ", peak)
-	if peak > .005:
+		for paw: MeshInstance3D in soles:
+			var phase: float = fox.gait / TAU
+			if paw.name.ends_with("L"):
+				phase += .5
+			if paw.name.begins_with("Hind"):
+				phase += .5
+			if fox.pace > 0. and fposmod(phase, 1.) > .41:
+				continue
+			var bottom := INF
+			for vertex: Vector3 in soles[paw]:
+				bottom = minf(bottom, (paw.global_transform * vertex).y)
+			peak = maxf(peak, absf(bottom - deck))
+			if fox.pace == 1.:
+				planted[paw] = true
+	print("Fox ground ", deck, " planted error ", peak, " moving paws ", planted.size())
+	if peak > .005 or planted.size() != 4:
 		failed = true
 	residents.free()
 
