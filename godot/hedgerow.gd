@@ -8,7 +8,6 @@ const FOX_STRIDE := .81
 const NEWT_STRIDE := .25
 const SIDES := ["L", "R"]
 var elevation: Callable
-var deck_elevation: Callable
 var trails: Array[Dictionary] = []
 var _center_height := .0
 var _den: Node3D
@@ -51,7 +50,7 @@ func populate(id: String, plaza: Vector2, species := "") -> void:
 	shadow.material_override = _shadow
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(shadow)
-	var home := Vector3(plaza.x, 0. if species == "Fox" else .046, plaza.y + 2.77)
+	var home := Vector3(plaza.x, 0., plaza.y + 2.77)
 	root.position = home
 	root.visible = false
 	var radius := 1.21 if species == "Hare" else 1.09
@@ -76,10 +75,6 @@ func populate(id: String, plaza: Vector2, species := "") -> void:
 
 func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 	_advance(point, clock, report, minf(.09, get_process_delta_time()))
-
-
-func _footing(species: String) -> Callable:
-	return deck_elevation if species == "Fox" and deck_elevation.is_valid() else elevation
 
 
 func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> void:
@@ -141,16 +136,15 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 		if moving and is_equal_approx(u, animal.goal):
 			animal.wait = (1.48 if active else 2.55) + sin(t)
 		root.position = animal.home + Vector3(u * animal.span, 0., .36 * sin(u * PI))
-		var footing := _footing(animal.species)
-		if footing.is_valid():
-			root.position.y += footing.call(root.position)
+		if elevation.is_valid():
+			root.position.y += elevation.call(root.position)
 		# A complete step covers a fixed path distance, even at a sprint.
 		var stride_length: float = {"Crab": CRAB_STRIDE, "Fox": FOX_STRIDE, "Newt": NEWT_STRIDE}[
 			animal.species
 		]
 		var path := Vector3((u - old) * animal.span, 0., .36 * (sin(u * PI) - sin(old * PI)))
-		if moving and footing.is_valid():
-			path.y = root.position.y - animal.home.y - footing.call(root.position - path)
+		if moving and elevation.is_valid():
+			path.y = root.position.y - animal.home.y - elevation.call(root.position - path)
 		var stride := path.x if animal.species == "Crab" else path.length()
 		if animal.species == "Fox":
 			stride = maxf(stride, pivot * .22)
@@ -211,16 +205,15 @@ func _hare_hop(a: Dictionary, dt: float, t: float, resting: bool) -> void:
 func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 	# Small animals follow a local plane spanning both pairs of feet.
 	# Keep the heading horizontal in plan view and avoid shearing the limbs.
-	var footing := _footing(a.species)
-	if footing.is_valid():
+	if elevation.is_valid():
 		var root: Node3D = a.root
 		var z := root.basis.z.slide(Vector3.UP).normalized()
 		var x := Vector3.UP.cross(z)
 		var p := root.position
-		_center_height = footing.call(p)
+		_center_height = elevation.call(p)
 		var span := .286 if a.species == "Fox" else .172
-		z.y = (footing.call(p + z * span) - footing.call(p - z * span)) / (2. * span)
-		x.y = (footing.call(p + x * .14) - footing.call(p - x * .14)) / .28
+		z.y = (elevation.call(p + z * span) - elevation.call(p - z * span)) / (2. * span)
+		x.y = (elevation.call(p + x * .14) - elevation.call(p - x * .14)) / .28
 		var up := z.cross(x).normalized()
 		root.basis = Basis(up.cross(z).normalized(), up, z.normalized())
 	var body: Node3D = a.body
@@ -380,11 +373,10 @@ func _pad(
 	var target := Vector3(upper.position.x, .058, upper.position.z + reach)
 	# At the edge of a deck a front paw may already be climbing while
 	# its diagonal partner is still planted on the level approach.
-	var footing := _footing("Fox")
-	if footing.is_valid():
+	if elevation.is_valid():
 		var base := body.get_parent() as Node3D
 		var pad := base.transform * Vector3(target.x, 0., target.z)
-		var ground: float = footing.call(pad)
+		var ground: float = elevation.call(pad)
 		target.y += ground - _center_height - (pad.y - base.position.y)
 	var offset := body.transform.affine_inverse() * target - upper.position
 	offset.y += lift

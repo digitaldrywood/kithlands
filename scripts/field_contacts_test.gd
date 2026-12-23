@@ -214,52 +214,73 @@ func _check_escape(species: String, side: float, hz: int) -> void:
 	den.free()
 
 
-func _fox_ground(deck: float) -> void:
+func _trail_stance(animal: Dictionary, key: String) -> bool:
+	if animal.species == "Hare":
+		return animal.get("rise", 0.) <= .00001
+	if animal.pace == 0.:
+		return true
+	var phase: float = animal.gait / TAU
+	if animal.species == "Crab":
+		if key in ["CrabL0", "CrabR1"]:
+			phase += .5
+	else:
+		if key.ends_with("L"):
+			phase += .5
+		if "Hind" in key or "Rear" in key:
+			phase += .5
+	return fposmod(phase, 1.) <= (.41 if animal.species == "Fox" else .5)
+
+
+func _trail_ground(place: String, species: String, deck: float) -> void:
 	var field := preload("res://field_footing.gd").new()
 	var residents := preload("res://region_residents.gd").new()
 	root.add_child(residents)
 	field.configure({}, residents)
 	var den := residents._critters
-	den.populate("kest", Vector2.ZERO, "Fox")
-	var fox: Dictionary = den.trails.back()
+	den.populate(place, Vector2.ZERO, species)
+	var animal: Dictionary = den.trails.back()
 	if deck > 0.:
 		var paving := PlaneMesh.new()
 		paving.size = Vector2(5., 5.)
 		field.place(paving, Transform3D(Basis.IDENTITY, Vector3(0., deck, 2.77)), true)
-	fox.wait = .25
-	fox.alert = 1.
+	animal.wait = .25
+	animal.alert = 1.
 	var peak := 0.
 	var planted := {}
 	var soles := {}
-	for side in ["L", "R"]:
-		for end in ["Front", "Hind"]:
-			var paw: MeshInstance3D = fox.body.find_child(end + "Paw" + side, true, false)
+	var parts := {
+		"Fox": ["FrontPaw", "HindPaw"],
+		"Hare": ["HareFront", "HareBack"],
+		"Newt": ["NewtPadFore", "NewtPadRear"],
+		"Crab": ["CrabL", "CrabR"]
+	}
+	for prefix: String in parts[species]:
+		for suffix: String in (["0", "1"] if species == "Crab" else ["L", "R"]):
+			var paw: MeshInstance3D = animal.body.find_child(prefix + suffix, true, false)
 			soles[paw] = paw.mesh.get_faces()
 	for frame in 60:
 		den._advance(Vector3.ZERO, frame / 60., {}, 1. / 60.)
 		for paw: MeshInstance3D in soles:
-			var phase: float = fox.gait / TAU
-			if paw.name.ends_with("L"):
-				phase += .5
-			if paw.name.begins_with("Hind"):
-				phase += .5
-			if fox.pace > 0. and fposmod(phase, 1.) > .41:
+			if not _trail_stance(animal, paw.name):
 				continue
 			var bottom := INF
 			for vertex: Vector3 in soles[paw]:
 				bottom = minf(bottom, (paw.global_transform * vertex).y)
 			peak = maxf(peak, absf(bottom - deck))
-			if fox.pace == 1.:
+			if animal.pace == 1. and animal.u > 0.:
 				planted[paw] = true
-	print("Fox ground ", deck, " planted error ", peak, " moving paws ", planted.size())
+	print(species, " ground ", deck, " planted error ", peak, " moving feet ", planted.size())
 	if peak > .005 or planted.size() != 4:
 		failed = true
 	residents.free()
 
 
 func _run() -> void:
-	_fox_ground(0.)
-	_fox_ground(.085)
+	for deck in [0., .085]:
+		_trail_ground("kest", "Fox", deck)
+		_trail_ground("rook", "Newt", deck)
+		_trail_ground("alden", "Hare", deck)
+		_trail_ground("fenn", "Crab", deck)
 	for hz in [24, 60, 120]:
 		_fox_forage(hz)
 	if "--fox-forage" in OS.get_cmdline_user_args():

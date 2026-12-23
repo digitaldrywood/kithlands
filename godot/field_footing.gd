@@ -135,8 +135,7 @@ func configure(world: Dictionary, residents: Node3D) -> void:
 		grades.append(preload("res://homeland_grade.gd").new(land.id, Vector2(land.x, land.z)))
 	residents.elevation = resident_height
 	residents._wildlife.elevation = height
-	residents._critters.elevation = height
-	residents._critters.deck_elevation = resident_height
+	residents._critters.elevation = resident_height
 	residents.fellow.elevation = height
 
 
