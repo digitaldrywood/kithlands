@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · A speaking portrait
+
+In 17f5df25 a short greeting and a shorter acknowledgment play once. The resident and the portrait share the same mouth movement. Kest’s mandible rotates and Oren’s carved lips part. The [nine pairs on Metal](proofs/expedition-speech-SFsUyyFM/hosts.webp) show each speaker settled, then at 0.22 seconds. [Close views](proofs/expedition-speech-SFsUyyFM/greeting.webp) show the lip seam and bill. Brin’s beard obscures part of the movement. The animation follows a timed gesture, without recorded dialogue. Reduced motion keeps the face still.
+
+The headless field_quest_hosts_test.gd run with the shared directory checked 13 quest hosts and nine merchants at 30, 60 and 120 Hz. It checks that closing a conversation immediately resets the speaker. The embedded Metal version captured portraits in the second argument directory. The check_expressions.gd suite checked 36 customized heads and field_head_test.gd checked 38 fittings. Blender reproduced all nine GLBs with python3 -B scripts/rebuild_field_art.py --only forge_heroes --only forge_kin. The models added 436,496 bytes. Compared with build 24553 the optional browser packs grew 143,274 bytes in total and the Brotli startup pack shrank 14,630 bytes.
+
+The [WebKit conversation](proofs/expedition-speech-SFsUyyFM/alden.webp) used node client/e2e/expedition-council.mjs 24557 alden --keyboard --speaker-step --webkit. [Chrome at both benchmarks](proofs/expedition-speech-SFsUyyFM/benchmarks.webp) used the same command without --webkit for fenn and rook. [Kest and Oren](proofs/expedition-speech-SFsUyyFM/wood.webp) passed the same check.
+
 ## December 23 · Wolf stride and swimming speakers
 
 The [Metal comparison](proofs/expedition-haunch-0PR4h77R/wolf.webp) shows the earlier wolf above the new rig at rest, running and biting. The [nine stride frames](proofs/expedition-haunch-0PR4h77R/stride.webp) are 48 ms apart. The thigh, shin and hock keep their lengths as the ankle travels. The full headless field_creature_contact_test.gd suite checked 238 attachments and measured 40.6 degrees of hock motion in the hunter and guardian samples. [Rail charge](proofs/expedition-haunch-0PR4h77R/rail.webp) shows the encounter before, during and after the dodge in Chrome above WebKit. Run node client/e2e/expedition-party-battle.mjs 24553 --rail --dodge with and without --webkit against the matching build.
