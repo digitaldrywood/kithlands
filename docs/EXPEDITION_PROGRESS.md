@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Reading a talent before spending
+
+[Iron watch](proofs/expedition-sigils-Q0SaTHpy/1087x843-cleave-0.webp) and Watch line share a shield because both extend guard. [Ebb and flow](proofs/expedition-sigils-Q0SaTHpy/1087x843-bloom-1.webp) uses an hourglass for cooldown reduction. In 71edfe16, all 30 effects have a fixed icon, including nine new vector drawings. The previous fallback picked unrelated art for 141 of 432 entries. Long names wrap. The server supplies the party requirement for 21 talents, including [Diamond veil](proofs/expedition-sigils-Q0SaTHpy/430x760-barrier-2.webp) and [Granite wall](proofs/expedition-sigils-Q0SaTHpy/1087x843-ward-2.webp).
+
+In 16c94c86 the shared Spellbook, Talents and Party header refreshes text at the fitted scale. [Undercurrent at 430 × 760](proofs/expedition-sigils-Q0SaTHpy/430x760-spring-1.webp) shows the longest tab with two digits. Offscreen Metal checks at that size and 1087 × 843 exercised 432 talents and 24 techniques at levels 6 and 15, totaling 1,824 selections. The fixtures are synthetic builds. These checks measure overlap and scrolling, not physical tablet usability.
+
+The isolated browser test ran node client/e2e/expedition-talents.mjs 24372 with a private party fixture. It checked [opening](proofs/expedition-sigils-Q0SaTHpy/open.webp), [seven points spent](proofs/expedition-sigils-Q0SaTHpy/rank-7.webp), technique selection, reset cancellation and payment, [touch navigation](proofs/expedition-sigils-Q0SaTHpy/portrait-third-tree.webp), [retraining](proofs/expedition-sigils-Q0SaTHpy/changed.webp) and reload. Targeted Go talent and roadmap tests, headless field_talents_test.gd and field_bag_navigation_test.gd, the 880 client tests, Vite build and all nine Mac creation and reload checks passed.
+
 ## December 23 · One talent tree at a time
 
 The previous [36-icon view](proofs/expedition-keystone-VlHwBSWe/fork.webp) identified a talent by name only after selection or hover. In a1ddf1ed, [Fortress](proofs/expedition-talents-8udXET46/fork.webp), [Reprisal](proofs/expedition-talents-8udXET46/tab2.webp) and [Torrent](proofs/expedition-talents-8udXET46/tab3.webp) each use the full tree panel. Selecting a tab restores its last inspected talent. The [warrior](https://www.buffed.de/World-of-Warcraft-Spiel-42971/Guides/Krieger-Endgame-Guide-Talente-Werte-Spielweise-Tank-Furor-1338791/) and [sorceress](https://www.buffed.de/Diablo-2-Resurrected-Spiel-73212/Guides/zauberin-meteor-frost-sphaere-meteorb-1379676/) references informed the separation of ranks, branch totals and prerequisite arrows. Kithlands uses its own art.
