@@ -844,14 +844,14 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			_courier(entry, t, get_process_delta_time(), watch, visitors)
 			_ground(entry, point)
 			continue
-		_greet(entry, point, t, get_process_delta_time())
+		_greet(entry, point, t, get_process_delta_time(), visitors)
 
 
-func _greet(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
+func _greet(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> void:
 	if entry.home.distance_squared_to(point) < 17. and not entry.close:
 		entry.greeted = t
 		entry.close = true
-	_receive(entry, point, t, dt)
+	_receive(entry, point, t, dt, visitors)
 	_ground(entry, point)
 
 
@@ -915,16 +915,32 @@ func _shift_feet(entry: Dictionary, dt: float) -> void:
 		leg.place(local.z - leg.shin.position.z, lift, 0., bank, pivot, local.x - leg.thigh.position.x, 1., .042)
 
 
-func _step_aside(entry: Dictionary, dt: float) -> bool:
+func _sidestep_blocked(at: Vector3, home: Vector3, visitors: Array[Rect2]) -> bool:
+	var start := Vector2(at.x, at.z)
+	var goal := Vector2(home.x, home.z)
+	for box in visitors:
+		var area := box.grow(.38)
+		if area.has_point(goal):
+			return true
+		if area.has_point(start) and (start - box.get_center()).dot(goal - start) >= 0.:
+			continue
+		var wall := AABB(Vector3(area.position.x, -1., area.position.y), Vector3(area.size.x, 2., area.size.y))
+		if wall.intersects_segment(Vector3(at.x, 0., at.z), Vector3(home.x, 0., home.z)) != null:
+			return true
+	return false
+
+
+func _step_aside(entry: Dictionary, dt: float, visitors: Array[Rect2]) -> bool:
 	var move: Dictionary = entry.sidestep
-	var end: float = move.steps if entry.has("speaking") else 0.
+	var rig: Node3D = entry.rig
+	var hold := entry.has("speaking") or _sidestep_blocked(rig.global_position, move.origin, visitors)
+	var end: float = move.steps if hold else 0.
 	if move.phase == end:
 		if end == 0.:
 			entry.erase("sidestep")
 		return false
-	if entry.has("pivot"):
+	if entry.has("pivot") or (hold and _sidestep_blocked(rig.global_position, move.origin + move.travel, visitors)):
 		return false
-	var rig: Node3D = entry.rig
 	move.phase = move_toward(move.phase, end, minf(dt, .1) / .38)
 	var next: Vector3 = move.origin + move.travel * (move.phase / move.steps)
 	next.y = rig.global_position.y
@@ -949,10 +965,10 @@ func _step_aside_feet(entry: Dictionary) -> void:
 	entry.turn_angle = 0.
 
 
-func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
+func _receive(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> void:
 	var rig: Node3D = entry.rig
 	var body: Node3D = entry.body
-	var stepping := entry.has("sidestep") and _step_aside(entry, dt)
+	var stepping := entry.has("sidestep") and _step_aside(entry, dt, visitors)
 	var diff: Vector3 = point - rig.position
 	var distance := diff.length_squared()
 	var speaking: bool = entry.get("speaking", false)

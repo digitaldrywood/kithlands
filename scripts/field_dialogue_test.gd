@@ -466,6 +466,11 @@ func _run() -> void:
 	check(host_rig.global_position == initial_host, "moved a separate speaker")
 	people.speaker_clearance({["Coral", 0]: [Transform3D(Basis.IDENTITY, initial_host + Vector3.RIGHT * 1.55)]}, {"Coral": BoxMesh.new()})
 	var host: Dictionary = people.locals[0]
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	check(mount.setup("bay"), "missing mounted visitor")
+	mount.position = initial_host + Vector3(-.78, 0., -1.)
+	mount.advance(1. / 60., Vector3.ZERO)
 	for hz: int in [30, 60, 120]:
 		var dt := 1. / hz
 		for interrupted in [false, true]:
@@ -501,14 +506,56 @@ func _run() -> void:
 				check(slip < .12 and minf(lifts.x, lifts.y) > .025, "speaker foot contact")
 				panel.handle_escape()
 			check(host_rig.global_position == last, "speaker teleported on dismissal")
+			var visitors: Array[Rect2] = [people.visitor_bounds(initial_host)]
+			var nearest := last.distance_to(initial_host)
 			for frame in hz * 2:
-				people._receive(host, initial_host, 2. + frame * dt, dt)
+				people._greet(host, initial_host, 2. + frame * dt, dt, visitors)
+				peak = maxf(peak, last.distance_to(host_rig.global_position) * hz)
+				last = host_rig.global_position
+				nearest = minf(nearest, last.distance_to(initial_host))
+			check(nearest > (.30 if interrupted else 1.4), "speaker walked into visitor")
+			check(last.distance_to(initial_host) > 1.4 and last.distance_to(initial_host) < 1.6, "speaker waiting out of reach")
+			var waiting := last
+			if not interrupted:
+				panel.refresh({"council":card})
+				panel.show_dialogue("host", people.locals)
+				panel.separate_speaker(initial_host, Vector3.FORWARD)
+				check(panel.visible and host.has("speaking"), "waiting speaker unavailable")
+				for frame in hz:
+					people._greet(host, initial_host, 4. + frame * dt, dt, visitors)
+				check(host_rig.global_position.is_equal_approx(waiting), "speaker moved on renewed conversation")
+				panel.handle_escape()
+			var away := initial_host + Vector3.RIGHT * 2.
+			visitors.assign([people.visitor_bounds(away), people.visitor_bounds(initial_host + Vector3.LEFT * .78)])
+			for frame in hz:
+				people._greet(host, away, 5. + frame * dt, dt, visitors)
+			check(host_rig.global_position.is_equal_approx(waiting), "speaker passed through companion")
+			visitors.assign([people.visitor_bounds(away), people.visitor_bounds(mount.position)])
+			mount.append_footprint(visitors)
+			for frame in hz:
+				people._greet(host, away, 6. + frame * dt, dt, visitors)
+			check(host_rig.global_position.is_equal_approx(waiting), "speaker passed through mount")
+			visitors.assign([people.visitor_bounds(away)])
+			for frame in roundi(.76 * hz):
+				people._greet(host, away, 7. + frame * dt, dt, visitors)
+				peak = maxf(peak, last.distance_to(host_rig.global_position) * hz)
+				last = host_rig.global_position
+			var between := last
+			check(between.distance_to(waiting) > .7 and between.distance_to(initial_host) > .7, "speaker did not start returning")
+			visitors.assign([people.visitor_bounds(initial_host), people.visitor_bounds(waiting)])
+			for frame in hz:
+				people._greet(host, initial_host, 8. + frame * dt, dt, visitors)
+			check(host_rig.global_position.is_equal_approx(between), "trapped speaker backed into companion")
+			visitors.assign([people.visitor_bounds(away)])
+			for frame in hz * 2:
+				people._greet(host, away, 9. + frame * dt, dt, visitors)
 				peak = maxf(peak, last.distance_to(host_rig.global_position) * hz)
 				last = host_rig.global_position
 			check(peak < 2.6, "speaker speed %.2f at %d Hz" % [peak, hz])
 			check(last.is_equal_approx(initial_host) and not host.has("sidestep"), "speaker displaced after dismissal")
 			panel.refresh({"council":card})
 			panel.show_dialogue("host", people.locals)
+	mount.free()
 	host.obstacles = [Rect2(-5., -5., 10., 10.)]
 	panel.separate_speaker(initial_host, Vector3.RIGHT)
 	for frame in 100:
