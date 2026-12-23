@@ -239,7 +239,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Explain Manual and Auto](EXPEDITION_PROGRESS.md#december-17--companion-skills) and verify the player can automate one companion independently.
 - [x] [Keep automatic orders through recruitment](EXPEDITION_PROGRESS.md#december-17--auto-orders-after-recruitment), reserve swaps and class changes while honoring saved manual and custom orders.
 - [x] Compare [defensive skill timing across all nine homeland hunts](EXPEDITION_PROGRESS.md#december-17--countering-homeland-rares) with matched level-five and level-six parties.
-- [x] [Resume paid hunts and recover unclaimed trophies](EXPEDITION_PROGRESS.md#december-17--returning-for-a-trophy) without paying again, revealing terrain or collecting remotely.
+- [x] [Resume paid hunts and recover unclaimed trophies](EXPEDITION_PROGRESS.md#december-17--returning-for-a-trophy) without paying again, revealing terrain or collecting remotely. [Resume from Homelands](EXPEDITION_PROGRESS.md#december-23--resume-a-paid-hunt) after saving at the bench or before looting.
 - [x] [Warn before all 18 timed guide runs](EXPEDITION_PROGRESS.md#december-17--grain-or-iron) and give each missed deadline a recovery action tied to its story. Test restarting each route and inspect the grain route in Chrome.
 - [x] [Restart all 18 timed routes from their workbenches](EXPEDITION_PROGRESS.md#december-18--guide-workbenches) using mouse and simulated touch. Keep guides clear of the pickup and retry messages clear of the countdown.
 - [x] [Preserve movement and unrelated interactions when a delivery expires](EXPEDITION_PROGRESS.md#december-18--missed-deliveries). Clear only the stale delivery order.

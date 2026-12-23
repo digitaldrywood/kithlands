@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Resume a paid hunt
+
+From R → Homelands, choose the hero marked [Hunting](proofs/expedition-rare-XiULnpwX/958.webp) or [Trophy](proofs/expedition-rare-XiULnpwX/957.webp). [Portrait layout](proofs/expedition-rare-XiULnpwX/portrait.webp) keeps the local quest available beside the hunt. Chrome mouse input on isolated saves confirmed the correct pin after travel for Miller’s Ghost and The False Oath. [Arrival](proofs/expedition-rare-XiULnpwX/arrival.webp) now names the trophy and explains manual pickup. The desktop and portrait Godot harness used 18 real camp frames across nine homelands at each size. The portrait check used a Mac viewport.
+
+TestResumeHomelandHuntFromCamp begins with a recruited level 6 party and one set of lure ingredients. Each homeland run visits the bench, spends the lure, reloads at the workshop, leaves for camp, reloads, resumes the pinned hunt and fights through the normal commands. It repeats the departure and reload after the kill, walks to the trophy marker and saves again after manual loot. All nine passed at 63fb225e. This covers the return trip, not earning the original supplies. KITHLANDS_HUNT_MATRIX=1 also passed all 54 strategy comparisons. At level 5 the lowest party health in each trial ranged from 59 to 81 percent with counters and 5 to 44 percent without them. No party member fell in either set. Automated combat cannot establish player reaction times.
+
 ## December 23 · Returning hunters
 
 All nine return hunts now have geometry that distinguishes them from the three story enemies in each homeland. Compare [front](proofs/expedition-returns-HVyIdJrP/front.webp), [side](proofs/expedition-returns-HVyIdJrP/side.webp), [back](proofs/expedition-returns-HVyIdJrP/rear.webp) and [strike](proofs/expedition-returns-HVyIdJrP/strike.webp). Metal is on the left and Chrome on the right. The first six are Miller’s Ghost, Glassjaw, Graftblight, Chainbreaker, the Egg Taker and Pearlbreaker. The last three are the Sealed Witness, Bog Lantern and the False Oath. Look for the mantle stretching with the bat wings, the lower tusks following the jaw and the spiral lance turning with the mantis hammer.

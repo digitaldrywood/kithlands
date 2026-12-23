@@ -219,6 +219,12 @@ Open **J** during the escort and select **Pause quest** to work on something els
 
 To build a route, compare the two lists of stops in [field_fellowships.json](shared/field_fellowships.json). Each stop identifies a place and the work to do there. A repair can list two `sources` at separate locations. The route’s `extra` value adds supplies to the final reward. [Go](server/cmd/mill_preview/fellowship.go) checks the task and remembers your progress. [Godot](godot/field_fellow.gd) draws the guide and timing cues. [The route tests](server/cmd/mill_preview/fellowship_test.go) play both choices for every guide.
 
+### Return for a rare hunt
+
+Finish a hero’s story, then press R at camp or an inn and open Homelands. Select the homeland to see its level 5 quarry, workshop, lure ingredients and trophy. Visit with your party, walk to the workshop and choose Call quarry. The workshop takes the ingredients once.
+
+If you leave, look for Hunting or Trophy on the hero’s card in Homelands. Choose Return & track hunt or Return & track trophy. The party arrives in town with the objective pinned. Follow the marker on foot and click the remains to loot them. If a local guide also has work, Return & track quest follows the guide instead.
+
 ### Finish a town project with your party
 
 Return to a completed homeland with your tank, damage dealer and healer. Press **R** and select **Homelands** to see which jobs your party can do. Select **Track** beside a job to put it on the compass. Press **M** to check the map. You still have to walk or ride there.
