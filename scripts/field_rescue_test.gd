@@ -34,6 +34,7 @@ func _run() -> void:
 			rescued.append(pair[0])
 			_leg(pair[0], pair[1], pair[2], rescued, hz)
 		_return(rescued, hz)
+		_crossing(hz)
 	land.free()
 	sky.free()
 	quit(1 if failed else 0)
@@ -104,12 +105,59 @@ func _return(rescued: Array, hz: int) -> void:
 	data.pilot.x -= 5.
 	land.refresh({"frontier": data})
 	var start: Vector3 = pilot.rig.position
-	for frame in 2 * hz:
-		land.residents._rescue(pilot, start, float(frame) / hz, 1. / hz)
+	var parked := land.residents.visitor_bounds(start.lerp(pilot.rescue_target, .5))
+	var gap := INF
+	for frame in 3 * hz:
+		land.residents._rescue(pilot, start, float(frame) / hz, 1. / hz, [parked])
+		var pos := Vector2(pilot.rig.position.x, pilot.rig.position.z)
+		gap = minf(gap, pos.distance_to(pos.clamp(parked.position, parked.end)))
 		if frame == 0:
 			check(start.distance_to(pilot.rig.position) < .25, "Pilot snapped on departure")
+	print("pilot %d Hz passing gap %.3f" % [hz, gap])
+	check(gap > .3, "Pilot crossed the party")
 	check(not pilot.has("talk_site") and pilot.rig.position.distance_to(pilot.rescue_target) < .002, "Pilot missed the bell route")
 	data.erase("pilot")
 	land.refresh({"frontier": data})
 	land.residents.follow(start)
 	check(not pilot.rig.visible, "Pilot remained visible after the voyage")
+
+
+func _crossing(hz: int) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	root.add_child(mount)
+	check(mount.setup("bay"), "missing crossing mount")
+	mount.rotation.y = .4
+	var dt := 1. / hz
+	for uid in land.LANDINGS:
+		var actor: Dictionary = land._markers[uid].actor
+		var rig: Node3D = actor.rig
+		var home: Vector3 = actor.home
+		var direction := Vector3.RIGHT if uid == "cf03" else Vector3.LEFT
+		var start := home - direction * 12.
+		mount.position = start + direction * 6.
+		rig.hide()
+		var gap := INF
+		var peak := 0.
+		for frame in 7 * hz:
+			var before := rig.position
+			actor.rescue_target = start + direction * minf(12., floorf(10. * frame * dt) * .52)
+			var visitors: Array[Rect2] = [land.residents.visitor_bounds(mount.position)]
+			mount.advance(dt, Vector3.ZERO)
+			mount.append_footprint(visitors)
+			if frame < 4 * hz:
+				visitors.append(land.residents.visitor_bounds(home))
+			land.residents._rescue(actor, home, frame * dt, dt, visitors)
+			land.residents._ground(actor, home)
+			if frame > 0:
+				peak = maxf(peak, before.distance_to(rig.position) * hz)
+			for box in visitors:
+				var at := Vector2(rig.position.x, rig.position.z)
+				gap = minf(gap, at.distance_to(at.clamp(box.position, box.end)))
+		var label := "%s %d Hz passing gap %.3f speed %.3f" % [uid, hz, gap, peak]
+		print(label)
+		check(gap > .3 and peak < 8., label)
+		check(rig.position.distance_to(home) < .002, label + " missed landing")
+		rig.hide()
+		land.residents.follow(home, false, [land.residents.visitor_bounds(home)])
+		check(rig.visible and rig.position.distance_to(home) > .66, label + " reloaded inside the party")
+	mount.free()

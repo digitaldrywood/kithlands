@@ -842,7 +842,7 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			_ground(entry, point)
 			continue
 		if entry.has("rescue_target"):
-			_rescue(entry, point, clock, clampf(get_process_delta_time(), .0001, .1))
+			_rescue(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), visitors)
 			_ground(entry, point)
 			continue
 		if entry.has("guide"):
@@ -1579,22 +1579,31 @@ func _depart(entry: Dictionary) -> void:
 	entry.stride = 0.
 
 
-func _rescue(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
+func _rescue(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> void:
 	var rig: Node3D = entry.rig
 	var at: Vector3 = entry.rescue_target
 	if not at.is_finite() or at.distance_squared_to(player) >= 450.:
 		rig.hide()
 		return
 	at.y = rig.position.y
-	if not rig.visible or not entry.has("stride"):
+	var nearby := rig.position.distance_squared_to(at) < 100.
+	var appearing := not rig.visible or (not entry.has("stride") and not nearby)
+	if appearing or not entry.has("stride"):
 		reset_escort(entry)
 		_depart(entry)
-		if not rig.visible or rig.position.distance_squared_to(at) > 100.:
-			rig.position = at
 		rig.show()
-	if at.distance_squared_to(rig.position) < 100.:
-		entry.last_report = Vector2(at.x, at.z)
-	_pursue(entry, {}, at, player, t, dt, true)
+	var report_at := Vector2(at.x, at.z)
+	if not appearing and nearby:
+		entry.last_report = report_at
+	if visitors or entry.has("round_offset"):
+		if not appearing and nearby:
+			var previous: Vector2 = entry.get("round_center", Vector2(rig.position.x, rig.position.z))
+			var center := previous if entry.has("reversal") else previous.move_toward(report_at, GUIDE_CATCHUP_SPEED * dt)
+			at = Vector3(center.x, at.y, center.y)
+		at += _passing_offset(entry, at, visitors, dt, appearing)
+	if appearing:
+		rig.position = at
+	_pursue(entry, {"x": report_at.x, "z": report_at.y}, at, player, t, dt, true)
 
 
 func _escort(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> bool:
@@ -1668,7 +1677,7 @@ func _passing_width(center: Vector2, side: Vector2, forward: Vector2) -> float:
 	return width
 
 
-func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt: float) -> Vector3:
+func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt: float, appearing := false) -> Vector3:
 	var center := Vector2(at.x, at.z)
 	var travel: Vector2 = center - entry.get("round_center", center)
 	entry.round_center = center
@@ -1680,12 +1689,17 @@ func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt:
 		entry.round_idle = 0.
 	else:
 		entry.round_idle = entry.get("round_idle", 0.) + dt
+	var rescue := entry.has("rescue_target")
+	var clearance := .72 if rescue else .55
 	if not entry.has("round_direction"):
-		return Vector3.ZERO
+		if not rescue or Circle._clearance(center, visitors) >= clearance:
+			return Vector3.ZERO
+		entry.round_direction = Vector2.RIGHT
+		entry.round_idle = 1.
 	var forward: Vector2 = entry.round_direction
 	var right := forward.orthogonal()
 	var current: Vector2 = entry.get("round_offset", Vector2.ZERO)
-	if entry.round_idle > .3 and current.length_squared() < .00001:
+	if entry.round_idle > .3 and current.length_squared() < .00001 and not rescue:
 		entry.erase("round_direction")
 		entry.erase("round_offset")
 		return Vector3.ZERO
@@ -1694,17 +1708,18 @@ func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt:
 	var left_cost := 0.
 	var right_cost := 0.
 	var blocked := false
-	var hold_distance := 1.4 if entry.has("guide") else .55
+	var hold_distance := 1.4 if entry.has("guide") else clearance
 	for box in visitors:
 		var relative := box.get_center() - center
 		var distance := absf(relative.dot(forward)) - .5 * box.size.dot(forward.abs())
 		if distance >= 5.8:
 			continue
 		var side := relative.dot(right)
-		var width := .5 * box.size.dot(right.abs()) + .55
+		var width := .5 * box.size.dot(right.abs()) + clearance
 		if absf(side) < width and (entry.round_idle <= .3 or distance < hold_distance):
 			blocked = true
-		var weight := 1. - smoothstep(.85, 4.4 if relative.dot(forward) > 0. else 3.65, distance)
+		var ahead := relative.dot(forward) > 0.
+		var weight := 1. - smoothstep(1.4 if rescue else .85, 5.6 if rescue and ahead else 4.4 if ahead else 3.65, distance)
 		if side + width > 0. and side - width < PASSING_LIMIT:
 			right_cost = maxf(right_cost, side + width)
 			right_gap = maxf(right_gap, (side + width) * weight)
@@ -1716,7 +1731,7 @@ func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt:
 		entry.lane_width = Vector2(_passing_width(center, -right, forward), _passing_width(center, right, forward))
 	var lane: Vector2 = entry.get("lane_width", Vector2.ONE * PASSING_LIMIT)
 	var target := Vector2.ZERO
-	if blocked and entry.round_idle > .3:
+	if blocked and entry.round_idle > .3 and not rescue:
 		target = current
 	elif blocked:
 		var lateral := current.dot(right)
@@ -1724,7 +1739,10 @@ func _passing_offset(entry: Dictionary, at: Vector3, visitors: Array[Rect2], dt:
 		if absf(lateral) <= .1 and (right_cost > lane.y or left_cost > lane.x):
 			pass_right = lane.y - right_cost > lane.x - left_cost
 		target = right * clampf(right_gap if pass_right else -left_gap, -lane.x, lane.y)
-	current += ((target - current) * (1. - exp(-dt * 8.))).limit_length(dt * 2.75)
+	if appearing:
+		current = target
+	else:
+		current += ((target - current) * (1. - exp(-dt * 8.))).limit_length(dt * 2.75)
 	if not _paths.is_empty() and current.length_squared() > .00001:
 		current = current.limit_length(_lane_width(center, current.normalized()))
 	entry.round_offset = current
