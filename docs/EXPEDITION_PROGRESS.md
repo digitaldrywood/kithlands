@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Streetlights in the browser
+
+[Brin’s paving](proofs/expedition-lanterns-MYpBxlHp/brin-market.webp) barely changed when we switched off the lamp in the original build. The ground mesh overlapped 47 local lights. Even lamps beyond their fade distance could affect the result. [Godot’s Compatibility renderer](https://docs.godotengine.org/en/stable/tutorials/3d/lights_and_shadows.html) has separate limits for omnidirectional lights and spotlights. Four broad downward beams now light the streets in Compatibility. Metal retains omnidirectional streetlights.
+
+[Measured brightness](proofs/expedition-lanterns-MYpBxlHp/lighting.csv) uses mean Rec. 709 luma from 0 to 255. In the 132 × 78 patch at (863,596) in Brin’s 1280 × 720 view, switching off the lamp now changes 62.73 to 32.87. Metal measured 79.90 with the lamp on. The other three samples cover 133 × 85 at (672,599), 180 × 86 at (865,492) and 65 × 70 at (796,283). Before is Metal. Chrome before, tiles and spot toggled lights within fade distance. The probe isolated the original lamp by hiding distant lights too. Soft uses the final 0.9 distance attenuation. Splitting the ground into tiles alone left the patch at 32.91 with all lamps enabled.
+
+[All nine views](proofs/expedition-lanterns-MYpBxlHp/views.csv) matched camera and fog on the route starting in Brin. Left is 23162458 and right uses the region script in 9fd77997. Draw calls held steady in eight views and fell by two in Mira. [Alden’s street](proofs/expedition-lanterns-MYpBxlHp/alden-market.webp) and [Vara’s stonework](proofs/expedition-lanterns-MYpBxlHp/vara-market.webp) pick up more light. [Kest’s kite and eggs](proofs/expedition-lanterns-MYpBxlHp/kest-market.webp) get less light above the beam. The measurements cover still views at midnight.
+
+The [Fathom Quarry playthrough](proofs/expedition-lanterns-MYpBxlHp/quarry.webp) followed the map, reached the chest with no gold awarded, opened it once and showed the two-page receipt. Ran node client/e2e/expedition-trails.mjs 24346 brin against the clean export. Headless field_settlement_test.gd, field_region_climate_test.gd and field_exterior_test.gd passed in forward_plus and gl_compatibility, along with 880 client tests, the Vite build and nine founder creation and reload checks in the signed local Mac app.
+
 ## December 23 · Market nights
 
 [Oren’s fish lanterns](proofs/expedition-night-UYT6msJh/oren.webp), [Vara’s rune](proofs/expedition-night-UYT6msJh/vara.webp) and [Rook’s fire](proofs/expedition-night-UYT6msJh/rook.webp) now light their stalls. [All 36 street lamps](proofs/expedition-night-UYT6msJh/fixtures.csv) moved 85–87 cm to match their fittings. The lights fade out on entry to any of the 27 buildings. Contact shading follows 18 supports and leaves the aisles clear.
