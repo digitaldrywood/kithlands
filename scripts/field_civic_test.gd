@@ -1836,6 +1836,11 @@ func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
 		camera.free()
 	print("Swift %s %d Hz peak yaw step %.2f degrees, reversed %.3f of %.3f m" % [action, hz, rad_to_deg(peak), reverse, distance])
 	check(reverse < .1, "Swift flew backwards on " + action)
+	if departing:
+		for tick in hz:
+			wildlife.follow(point, start + 1. + (tick + 1) * dt, rain, dt)
+		for animal in group.animals:
+			check(animal.roost_turn == 0., "Swift never resumed circling")
 	check(peak < 10. * dt, "Swift snapped around on " + action)
 	check(group.lift > 0. if departing else group.lift == -1., "Incomplete swift " + action)
 

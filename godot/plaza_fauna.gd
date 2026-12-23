@@ -207,7 +207,7 @@ func follow(
 				elif lift < 0. and path.length_squared() > .00000001:
 					heading = atan2(path.x, path.z)
 				body.rotation.y = rotate_toward(body.rotation.y, heading, 9.6 * delta)
-				animal.roost_turn = 0. if is_equal_approx(body.rotation.y, heading) else 1.
+				animal.roost_turn = 0. if absf(angle_difference(body.rotation.y, heading)) < .00001 else 1.
 			elif lift >= 0.:
 				animal.roost_turn = 0.
 				body.rotation.y = heading
