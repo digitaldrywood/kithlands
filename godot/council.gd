@@ -153,8 +153,8 @@ func refresh(data: Dictionary) -> void:
 
 
 func separate_speaker(visitor: Vector3, across: Vector3, visitors: Array[Rect2] = []) -> void:
-	if visible:
-		preload("res://region_residents.gd").separate_speaker(speaker, visitor, across, visitors)
+	if visible and not speaker.has("sidestep"):
+		load("res://region_residents.gd").separate_speaker(speaker, visitor, across, visitors)
 
 
 func show_dialogue(target := "", residents: Array = [], still := false) -> void:
