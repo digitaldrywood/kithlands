@@ -1273,8 +1273,9 @@ func story_site(site: Dictionary) -> void:
 			prologues[site.story].residents.append(site)
 		"trail":
 			if site.id == "origin_kest_3":
-				place("Beacon", x - 1.6, z - 1.6, .7, 0.)
-				lamp(x - 1.6, z - 1.6, color, 3.5, 1.49)
+				var post := Vector2(x + 1.05, z - 1.55)
+				place("Beacon", post.x, post.y, .7, 0.)
+				lamp(post.x, post.y, color, 4.6, 1.49)
 			if story_patrols.has(site.id):
 				var remains := patrol_remains(site, story_patrols[site.id], footing.dressing)
 				if remains:
