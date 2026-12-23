@@ -1,5 +1,6 @@
 // Run after a build-only export. This server receives a new, disposable save.
 // The browser drives every tick and handoff. No fixture API runs in the game.
+import { frameStats, recordDraws } from "./expedition-frames.mjs";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
@@ -149,6 +150,8 @@ const guardian =
 if (reckoning)
   assert(guardian?.release, "Choose a Reckoning boss with a ground release");
 const diveStudy = process.argv.includes("--dive-study");
+const combatFrames = process.argv.includes("--combat-frames");
+if (combatFrames) assert(groundSpell, "Select a ground spell for timing");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const phone = process.argv.includes("--phone");
 const lastChance = process.argv.includes("--last-chance");
@@ -387,6 +390,7 @@ try {
       : {}),
   });
   page = await browser.newPage();
+  if (combatFrames) await recordDraws(page, true);
   // Diagnostics only. Observe existing link-status queries without forcing
   // a driver sync. The markers refer to Godot Compatibility uniform names.
   if (measureShaders) {
@@ -806,6 +810,7 @@ try {
     throw Error("Missing " + condition);
   }
   async function shot(name) {
+    if (combatFrames) return;
     await page.screenshot({ path: join(dir, name + ".jpg"), quality: 88 });
   }
   async function lead(index) {
@@ -884,6 +889,12 @@ try {
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
+  if (combatFrames)
+    await page.evaluate(() => {
+      window.sceneFrames.length = 0;
+      window.arrivalMs = performance.now();
+      window.shaderCalls.length = 0;
+    });
   if (measureShaders)
     await page.evaluate(() => {
       window.combatProbe.arrival = performance.now();
@@ -1582,6 +1593,20 @@ try {
       assert(draws.ground > 0);
       assert.equal(draws.trail, 0);
       assert.equal(draws.projectile, 0);
+    }
+    if (combatFrames) {
+      const { stamps, calls, arrivalMs } = await page.evaluate(() => ({
+        stamps: window.sceneFrames,
+        calls: window.shaderCalls,
+        arrivalMs: window.arrivalMs,
+      }));
+      const stats = frameStats(stamps);
+      console.log("Draws", JSON.stringify({ ...stats, calls: calls.length }));
+      writeFileSync(
+        join(dir, "frames.json"),
+        JSON.stringify({ stats, stamps, calls, arrivalMs }),
+      );
+      await page.screenshot({ path: join(dir, "after.jpg"), quality: 88 });
     }
     console.log("PASS", warning.cast, wave);
   } else if (ricochet) {
