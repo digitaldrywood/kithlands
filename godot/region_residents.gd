@@ -1225,13 +1225,19 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			head.rotation.z = -lean
 	var clearance := absf(bank.x.y) * .18 + absf(bank.z.y) * unit * .5 * spread * spread
 	var crouch := .062 if step_length > 1. else .029
+	var drop := .15
+	if courier:
+		var leg: CourierLeg = entry.legs[0]
+		clearance += leg.thigh.position.y + leg.shin.position.y - leg.reach - CourierLeg.SOLE_HEIGHT
+		crouch = .036
+		drop = .185
 	if entry.has("round_offset"):
 		crouch += .034 * smoothstep(0., .3, entry.round_offset.length())
 	if entry.has("settle"):
 		var support := 1. - smoothstep(.12, .24, entry.settle)
 		weight = maxf(weight, support)
 		spread = maxf(absf(spread), .90 * absf(sin(PI * steps)) * support)
-	body.position.y = -(crouch * weight + entry.contact.compression + .15 * unit * unit * spread * spread + clearance + .022 * bend * bend)
+	body.position.y = -(crouch * weight + entry.contact.compression + drop * unit * unit * spread * spread + clearance + .022 * bend * bend)
 	for i in 2:
 		var leg: CourierLeg = entry.legs[i]
 		if turn_angle != 0. or (pivot > 0. and pivot < 2.):

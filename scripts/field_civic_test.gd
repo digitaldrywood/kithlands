@@ -234,6 +234,8 @@ func _courier_paths(id: String) -> void:
 	residents._person(id, Vector3.ZERO, 2, "Courier")
 	var courier: Dictionary = residents.locals.back()
 	courier.contact.bind(courier.body)
+	for hz in [30, 60, 120]:
+		_courier_route(courier, id, hz)
 	if id == "alden":
 		for model in preload("res://field_mount.gd").GAITS:
 			for direction in [-1., 1.]:
@@ -2157,6 +2159,11 @@ func _run() -> void:
 	if "--couriers" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			_courier_paths(id)
+			if id != "fenn":
+				for hz in [30, 60, 120]:
+					for grade in [Vector2.ZERO, Vector2(.14, -.08), Vector2(-.14, .08)]:
+						_turns(id, hz, grade, false)
+						_turns(id, hz, grade, true)
 			if id in ["alden", "fenn"]:
 				_inspect(id, "Courier")
 			residents.unload(id)
