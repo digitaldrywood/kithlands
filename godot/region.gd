@@ -393,10 +393,12 @@ func flush() -> void:
 		var house := kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]
 		var heat := _bank_heat(transforms) if kind in ["Basalt", "Slate"] else PackedFloat32Array()
 		mm.use_custom_data = not heat.is_empty()
+		mm.use_colors = mm.use_custom_data
 		mm.instance_count = transforms.size()
 		for i in transforms.size():
 			mm.set_instance_transform(i, transforms[i])
 			if mm.use_custom_data:
+				mm.set_instance_color(i, Color.WHITE)
 				mm.set_instance_custom_data(i, Color(heat[i], 0., 0.))
 		instance.multimesh = mm
 		instance.material_override = (
