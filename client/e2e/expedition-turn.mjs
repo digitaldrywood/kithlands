@@ -674,6 +674,11 @@ for (const [hero, skill] of subjects) {
         );
         const contact = poses.find(({ fired }) => fired);
         assert(contact?.gap < 0.001, "Flash detached from blade");
+        if (strikeHeight) {
+          const expected = (strikeHeight === "low" ? 1.12 : 3.36) * 0.57;
+          assert(Math.abs(contact.target_height - expected) < 0.001);
+          assert(Math.abs(contact.hit_height - expected) < 0.2);
+        }
         if (hero === "kest") assert(contact.offset > 0.18);
       } else if (rearDraw) {
         const poses = frames.map((line) =>

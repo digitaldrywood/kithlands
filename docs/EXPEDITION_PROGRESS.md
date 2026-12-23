@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Aiming a blade
+
+At 7d0a69b3 the six melee classes raise or lower the swing to match the target. Compare frames 5, 7, 8 and 10 for [Kest](proofs/expedition-pines-AlpIEnYR/kest.webp) and [Fenn](proofs/expedition-pines-AlpIEnYR/fenn.webp). In each pair the white marker moves from 0.638 m to 1.915 m. Kest’s impact rose from 0.643 m to 1.768 m and Fenn’s from 0.741 m to 1.995 m. All four contacts fired on frame 8. The largest vertical error during the turn was 14.7 cm. This measures height at a fixed distance. A moving opponent can still be out of reach horizontally.
+
+I ran nice -n19 godot --headless --path godot --script "$PWD/scripts/field_limb_test.gd" --quit-after 600 across 38 kits. Twenty melee combinations faced two target heights at 24, 60 and 120 Hz with a maximum vertical error of 12.85 cm when already facing the target. The volley, support, landing and outfit motion tests also passed. I inspected Chrome runs of node client/e2e/expedition-turn.mjs 23438 --strike-turn --hero=kest --frost-strike --strike-height=low and the high variant, then repeated both with Fenn and an automated 20 cm tolerance.
+
+The regular build passed node client/e2e/expedition-return.mjs 23439 kest --timing and the equivalent Mira run. Initial field reveal took 9.95 and 9.87 seconds respectively. Reload took 7.55 and 7.74 seconds during concurrent testing. I checked the four arrival frames, compared the package served by port 23403 with the export and confirmed the save matched its backup after the switch.
+
 ## December 22 · Stone and sightlines
 
 The [Kest pine study](proofs/expedition-pines-AlpIEnYR/pines.webp) at 1f860610 shows the new tapered branches in sun, moonlight and weather. The square patches on the granite led to a second pass at 0ecc7465. Each rock now has a slanted top, uneven ledges and continuous color across its faces. Compare the earlier Metal view, revised Metal view and revised Chrome view from left to right in [Alden, Rook and Mira](proofs/expedition-pines-AlpIEnYR/alden-hills.webp), [Brin, Kest and Fenn](proofs/expedition-pines-AlpIEnYR/brin-hills.webp) and [Vara, Oren and Sol](proofs/expedition-pines-AlpIEnYR/vara-hills.webp). The brightest differences remain in the blossom trees and sunlit snow.
