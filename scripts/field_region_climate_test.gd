@@ -63,6 +63,16 @@ func _vale_count(region: Region, kind: String) -> int:
 	return count
 
 
+func _check_exterior_finish(materials: Dictionary) -> void:
+	for kind in ["ExteriorWood", "ExteriorRock", "ExteriorDeck", "Furnace", "Conservatory"]:
+		_check(materials[kind].get_shader_parameter("exterior_finish") == true, kind + " missing exterior finish")
+	for kind in [
+		"Wood", "Rock", "Deck", "CarpetWood", "CarpetRock", "Ground", "Reef",
+		"Paving", "ExteriorPaving", "ExteriorFlag2", "KilnPaving", "NurseryPaving", "Firebrick", "LitSpan"
+	]:
+		_check(not materials[kind].get_shader_parameter("exterior_finish"), kind + " inherited exterior finish")
+
+
 func _check_vale_ground(region: Region) -> void:
 	for index in 9:
 		region.follow(Vector3(-300. - 100. * index, 0., 0.))
@@ -107,6 +117,7 @@ func _run() -> void:
 	var started := Time.get_ticks_usec()
 	region.setup({"areas": [], "blocks": [], "sites": []}, weather)
 	print("Region setup took ", Time.get_ticks_usec() - started, " us")
+	_check_exterior_finish(region.materials)
 	_check_vale_ground(region)
 	root.add_child(climate)
 	climate.environment = weather
@@ -125,6 +136,7 @@ func _run() -> void:
 			continue
 		_check(material not in terrain.values(), id + " shares a mutable weather surface")
 		terrain[id] = material
+		_check(not material.get_shader_parameter("exterior_finish"), id + " terrain inherited exterior finish")
 		_check(material.get_meta("homeland") == id and material in weather.surfaces, id + " detached paving")
 		_check(material.get_shader_parameter("ground") and material.get_shader_parameter("habitat") > 0, id + " missing terrain")
 		for texture in ["geology", "lithic", "cleft", "moraine", "scatter", "grain"]:
