@@ -76,20 +76,73 @@ const PEARL := Vector3(0., .413, .25)
 const NEUTRAL := 128. / 255.
 static var _shadows := {}
 static var _lights := {}
+static var _foundations := {}
+static var _wall_brushes := {}
 
 
-static func bake(center: Vector2, batches: Dictionary) -> Image:
+static func bake(center: Vector2, batches: Dictionary, houses: Dictionary = {}) -> Image:
 	var bed := Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
 	bed.fill(Color(1., NEUTRAL, 0.))
 	# Draw light first so the existing contact stamps shade both the ground
 	# and its reflected light. Each channel uses the same bilinear lookup.
 	var lit := _stamp(bed, center, batches, POOLS, true)
 	lit = _thresholds(bed, center, batches) or lit
+	_walls(bed, center, batches, houses)
 	_workbenches(bed, center, batches)
 	_stamp(bed, center, batches, RADIUS, false)
 	bed.convert(Image.FORMAT_RG8 if lit else Image.FORMAT_R8)
 	bed.generate_mipmaps()
 	return bed
+
+
+static func _foundation(kind: String, mesh: Mesh) -> PackedVector3Array:
+	if _foundations.has(kind):
+		return _foundations[kind]
+	var feet := {}
+	for surface in mesh.get_surface_count():
+		var vertices: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for vertex in vertices:
+			if vertex.y <= .18:
+				var point := Vector2(vertex.x, vertex.z)
+				feet[Vector2i((point * 3.).round())] = point
+	var samples := PackedVector3Array()
+	if kind in ["Eyrie", "Heartwood", "Nesthouse", "MotherTree"]:
+		for point: Vector2 in feet.values():
+			samples.append(Vector3(point.x, 0., point.y))
+	else:
+		var hull := Geometry2D.convex_hull(PackedVector2Array(feet.values()))
+		var offset := 0.
+		for i in range(1, hull.size()):
+			var a := hull[i - 1]
+			var b := hull[i]
+			var length := a.distance_to(b)
+			while offset < length:
+				var point := a.lerp(b, offset / length)
+				samples.append(Vector3(point.x, 0., point.y))
+				offset += .33
+			offset -= length
+	_foundations[kind] = samples
+	return samples
+
+
+static func _walls(bed: Image, center: Vector2, batches: Dictionary, houses: Dictionary) -> void:
+	for key in batches:
+		var kind: String = key[0]
+		if not houses.has(kind) or kind in ["Kiln", "Glasshouse", "Dispensary"]:
+			continue
+		var samples := _foundation(kind, houses[kind])
+		for pose: Transform3D in batches[key]:
+			var radius := roundi(pose.basis.x.length() * DENSITY * .86)
+			var side := Vector2i.ONE * (radius * 2 + 1)
+			if not _wall_brushes.has(radius):
+				_wall_brushes[radius] = _brush(radius, false, false, .43)
+			var brush: Image = _wall_brushes[radius]
+			for point in samples:
+				var world := pose * point
+				var at := (Vector2(world.x, world.z) - center) * DENSITY + Vector2(SIZE) * .5
+				var pos := Vector2i(at.floor()) - Vector2i.ONE * radius
+				if pos.x > 0 and pos.y > 0 and pos.x + side.x < SIZE.x and pos.y + side.y < SIZE.y:
+					bed.blend_rect(brush, Rect2i(Vector2i.ZERO, side), pos)
 
 
 static func _workbenches(bed: Image, center: Vector2, batches: Dictionary) -> void:
@@ -192,7 +245,7 @@ static func _stamp(
 	return stamped
 
 
-static func _brush(radius: int, light: bool, cool: bool) -> Image:
+static func _brush(radius: int, light: bool, cool: bool, opacity := .95) -> Image:
 	var span := radius * 2 + 1
 	var stamp := Image.create_empty(span, span, false, Image.FORMAT_RGBA8)
 	for y in span:
@@ -205,7 +258,7 @@ static func _brush(radius: int, light: bool, cool: bool) -> Image:
 			else:
 				var strength := 1. - smoothstep(.1, 1., d)
 				stamp.set_pixel(
-					x, y, Color(0., NEUTRAL, 0., strength * minf(.95, .26 + radius * .105))
+					x, y, Color(0., NEUTRAL, 0., strength * minf(opacity, .26 + radius * .105))
 				)
 	return stamp
 
@@ -265,7 +318,10 @@ static func apply(region: Node3D, id: String, center: Vector2, batches: Dictiona
 			# Keep these synthetic light anchors out of the mesh batcher.
 			batches = batches.duplicate()
 			batches[["NacreLamp" if pearl else "KilnLamp", 0]] = lamps
-	bind_map(material, center, bake(center, batches))
+	var houses := {}
+	for kind in region.BIOMES[id].slice(3, 5):
+		houses[kind] = region.library[kind]
+	bind_map(material, center, bake(center, batches, houses))
 
 
 static func vault_map(bounds: Rect2, batches: Dictionary) -> Image:

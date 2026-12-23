@@ -11,6 +11,7 @@ var _timed_viewport := RID()
 var _fighting := 0
 var _sampling := false
 var _failed := false
+var _foundations := OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
 var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
 var _coast_motion := false
@@ -392,6 +393,7 @@ func _tour() -> void:
 			return
 		far_planes = "far_planes=1" in flags
 		if "climate=1" in flags:
+			_foundations = "foundations=1" in flags
 			_ridges = "ridges=1" in flags
 			_booths = "booth_walk=1" in flags
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
@@ -494,7 +496,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or banks or caches or patrol_sites or bounce or newt_fit
+	benchmark = benchmark or _foundations or banks or caches or patrol_sites or bounce or newt_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -553,7 +555,7 @@ func _tour() -> void:
 		route = ["kest"]
 	if banks:
 		route = ["alden", "rook", "oren", "sol"]
-	if caches or patrol_sites or not climate_fronts.is_empty():
+	if caches or patrol_sites or _foundations or not climate_fronts.is_empty():
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
@@ -621,8 +623,8 @@ func _tour() -> void:
 			await _roost_study()
 		elif far_planes:
 			await _far_plane_study(place, snapshot)
-		elif not climate_fronts.is_empty():
-			await _climate_study(place, snapshot, climate_fronts[place])
+		elif _foundations or not climate_fronts.is_empty():
+			await _climate_study(place, snapshot, snapshot.sky.weather if _foundations else climate_fronts[place])
 		elif riding:
 			await _rider_grade(snapshot, landmark, bound)
 		elif patrol_sites:
@@ -1838,8 +1840,21 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		target.y += game.region.footing.height(target)
 		game.camera.global_position = target + Vector3(-11., 2.65, 2.)
 		_focus_study(target)
-	for view in ["sun", "moon", "weather"]:
-		report.look = "auto" if view == "weather" else view
+	var views := ["house", "hall"] if _foundations else ["sun", "moon", "weather"]
+	for view in views:
+		if _foundations:
+			var kind: String = game.region.BIOMES[place][3 if view == "house" else 4]
+			var building := _nearest_instance(kind, game.center)
+			if not building.is_finite():
+				push_error("Missing foundation for " + kind)
+				_failed = true
+				break
+			target = building * Vector3(0., .43, 2.18)
+			game.camera.global_position = building * Vector3(-2.35, 3.08, 6.81)
+			_focus_study(target)
+			report.look = "sun"
+		else:
+			report.look = "auto" if view == "weather" else view
 		game.climate.update(game.center, place, true, false, report)
 		game.climate.camera_depth(game.camera.global_position.distance_to(target), game.camera.far)
 		await get_tree().create_timer(.8).timeout

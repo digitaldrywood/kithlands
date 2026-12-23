@@ -106,7 +106,16 @@ const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const farPlanes = process.env.FIELD_FAR_PLANES === "1";
-const climate = process.env.FIELD_CLIMATE === "1";
+const foundations = process.env.FIELD_FOUNDATIONS === "1";
+const climate = foundations || process.env.FIELD_CLIMATE === "1";
+const climateViews = foundations
+  ? ["house", "hall"]
+  : ["sun", "moon", "weather"];
+if (
+  foundations &&
+  (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
+)
+  throw Error("Run FIELD_FOUNDATIONS separately from ridge and booth captures");
 const booths =
   process.env.FIELD_BOOTH_WALK === "1" &&
   (climate ||
@@ -215,7 +224,7 @@ function compareExposure(keys, report, prefix) {
 
 function climateKeys(fronts) {
   return Object.keys(fronts).flatMap((place) => [
-    ...["sun", "moon", "weather"].map((view) => place + "-climate-" + view),
+    ...climateViews.map((view) => place + "-climate-" + view),
     ...(booths ? [0, 1, 2].map((i) => place + "-booth" + i) : []),
   ]);
 }
@@ -223,14 +232,16 @@ function climateKeys(fronts) {
 function checkClimate(views, fronts) {
   for (const [place, front] of Object.entries(fronts)) {
     let baseline;
-    for (const view of ["sun", "moon", "weather"]) {
+    for (const view of climateViews) {
       const key = place + "-climate-" + view;
       const sample = views.get(key);
       const pose = JSON.stringify(checkView(key, sample, sample.layered));
       baseline ??= pose;
       const clear = place === "fenn" ? "Clear tide" : "Fair";
       if (
-        pose !== baseline ||
+        (foundations
+          ? view === "hall" && pose === baseline
+          : pose !== baseline) ||
         sample.layered !== (sample.camera.length === 17) ||
         !Number.isFinite(sample.density) ||
         sample.density <= 0 ||
@@ -956,7 +967,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather)|[012]) (\{.*\})/,
+            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather|house|hall)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
@@ -1021,6 +1032,7 @@ async function capture(dir) {
         (partyStudy ? "&death_party=1" : "") +
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
+        (foundations ? "&foundations=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"
           : "") +
