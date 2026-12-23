@@ -431,6 +431,14 @@ func _tour() -> void:
 			for flag in flags:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
+	elif OS.has_environment("FIELD_CLIMATE_FRONTS"):
+		var fronts = JSON.parse_string(OS.get_environment("FIELD_CLIMATE_FRONTS"))
+		if not fronts is Dictionary or game.world.origins.any(func(zone): return not fronts.get(zone.id)):
+			push_error("Missing regional weather for the native climate study")
+			await game.shutdown(1)
+			return
+		climate_fronts = fronts
+		benchmark = true
 	benchmark = benchmark or banks or caches or patrol_sites or bounce
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
@@ -1544,7 +1552,8 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			"hud": game.hud.visible or game.sky.visible, "active": game.region._active_land,
 			"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		})
-		await _wait_for_capture(key)
+		if OS.has_feature("web"):
+			await _wait_for_capture(key)
 	Graphics.apply(game, original)
 	game.climate.update(game.center, place, true, false, snapshot.sky)
 	game.hud.show()

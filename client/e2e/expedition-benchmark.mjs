@@ -266,7 +266,7 @@ async function checkRecording(lines, folder) {
   console.log("Verified", digests.size, "coast frames,", bytes, "bytes");
 }
 
-async function readViews(path, expected, platform, prefix, pair) {
+async function readViews(path, expected, platform, prefix, pair, fronts) {
   const text = await readFile(path, "utf8");
   const report = text.trimStart().startsWith("{") ? JSON.parse(text) : null;
   const lines = report ? report.evidence : text.split(/\r?\n/);
@@ -301,6 +301,7 @@ async function readViews(path, expected, platform, prefix, pair) {
       throw Error("Expected a " + driver + " capture in " + path);
   }
   const views = new Map();
+  const samples = fronts && new Map();
   if (
     report?.errors.length ||
     lines.filter((line) => line.trim() === "PROFILE finished").length !== 1 ||
@@ -317,8 +318,11 @@ async function readViews(path, expected, platform, prefix, pair) {
     if (!match || !expected.includes(match[1])) continue;
     const [, key, json] = match;
     if (views.has(key)) throw Error("Duplicate pose " + key);
-    views.set(key, checkView(key, JSON.parse(json), Boolean(platform)));
+    const sample = JSON.parse(json);
+    views.set(key, checkView(key, sample, Boolean(platform)));
+    samples?.set(key, sample);
   }
+  if (fronts) checkClimate(samples, fronts);
   for (const key of expected) {
     if (!views.has(key) || (report && !report.shots.includes(key)))
       throw Error("Missing " + key + " in " + path);
@@ -411,6 +415,20 @@ async function readViews(path, expected, platform, prefix, pair) {
 }
 
 const route = [...arrivals, ...buildingViews, ...geologyViews, ...arcViews];
+if (process.argv[2] === "--climate-fronts") {
+  console.log(JSON.stringify(await climateFronts()));
+  process.exit(0);
+}
+if (process.argv[2] === "--verify-native-climate") {
+  const fronts = await climateFronts();
+  const keys = Object.keys(fronts).flatMap((place) =>
+    ["sun", "moon", "weather"].map((view) => place + "-climate-" + view),
+  );
+  const [, , , path, prefix] = process.argv;
+  await readViews(path, keys, "mac", prefix, null, fronts);
+  console.log("Verified", keys.length, "native climate views");
+  process.exit(0);
+}
 if (process.argv[2] === "--verify-route") {
   await readViews(process.argv[3], route, "web");
   console.log(
