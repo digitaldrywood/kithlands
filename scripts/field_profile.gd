@@ -242,6 +242,43 @@ func _gesture_study() -> void:
 		})
 
 
+func _vault_preview(id: String) -> bool:
+	if game.state.get("scout_id") != id or not game.actors.has(id) or game.state.get("target"):
+		return false
+	var leader: Node3D = game.actors[game.state.party[int(game.state.leader)].id]
+	var start := leader.position
+	if id == "lock_captain":
+		game._orbit_view(524. * .006, -47. * .004)
+	await get_tree().create_timer(.45).timeout
+	await RenderingServer.frame_post_draw
+	_save_capture(id + "-preview")
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_TAB
+		key.physical_keycode = KEY_TAB
+		key.pressed = pressed
+		get_viewport().push_input(key, true)
+	var deadline := Time.get_ticks_msec() + 5000
+	while game.state.get("target") != id:
+		if Time.get_ticks_msec() > deadline:
+			return false
+		await get_tree().process_frame
+	var settle := Time.get_ticks_msec() + 1200
+	while Time.get_ticks_msec() < settle:
+		await get_tree().process_frame
+		var focus: Dictionary = game.state.get("focus", {})
+		if game.state.get("target") != id or game.state.combat or focus.get("closing") or not focus.get("scouting") or not leader.position.is_equal_approx(start):
+			return false
+	await RenderingServer.frame_post_draw
+	_save_capture(id + "-selected")
+	var actor = game.actors[id]
+	var point: Vector3 = actor.position + Vector3.UP * actor.anchor_height * .58
+	var pixel: Vector2 = game.camera.unproject_position(point)
+	var hit: Dictionary = game._pick_field(pixel, "")
+	print("PROFILE scout ", id, " ", pixel, " ", hit)
+	return not _failed and actor.visible and game.camera.is_position_in_frustum(point) and hit.get("target") == id
+
+
 func _tour() -> void:
 	var strides := OS.get_environment("FIELD_STRIDE_STUDY") == "1"
 	if not OS.has_feature("web") and (strides or OS.get_environment("FIELD_JUMP_STUDY") == "1") and OS.has_environment("FIELD_JUMP_ROSTER"):
@@ -263,6 +300,12 @@ func _tour() -> void:
 	print("PROFILE renderer ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_current_rendering_method())
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
+	var preview := OS.get_environment("FIELD_VAULT_PREVIEW")
+	if not OS.has_feature("web") and not preview.is_empty():
+		var selected := await _vault_preview(preview)
+		print("PROFILE finished" if selected else "PROFILE incomplete")
+		await game.shutdown(int(not selected))
+		return
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var plaza_center := OS.get_environment("FIELD_PLAZA_CENTER") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
