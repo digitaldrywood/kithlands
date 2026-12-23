@@ -801,6 +801,9 @@ for (const [hero, skill] of subjects) {
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
+    const arrivalMs = combatFrames
+      ? await page.evaluate(() => performance.now())
+      : 0;
     const arrival = await position();
     if (process.argv.includes("--pitch-reversal")) {
       const sample = async (label, delay = 300) => {
@@ -1756,6 +1759,7 @@ for (const [hero, skill] of subjects) {
           hero,
           target: boss.target,
           viewport: page.viewportSize(),
+          arrivalMs,
           combatSnapshots,
           shaderCalls: shaderCalls.length,
           ...frameStats(stamps),
