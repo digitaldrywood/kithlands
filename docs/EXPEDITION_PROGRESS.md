@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Returning to the quarry
+
+[Brin and Kest in Chrome](proofs/expedition-lantern-qLjqLnkB/arrivals.jpg) resumed the right homeland after a cold start and reload on the ordinary dfc14141 export. Ran node client/e2e/expedition-return.mjs 23379 brin --timing and repeated with kest. Brin reached play in 10.06 s and 7.55 s. Kest took 9.59 s and 7.40 s. Port 22114 served a byte-identical pack and the preview save matched the backup. The original adventure on port 19728 retained its separate 340cef72 export.
+
+Built [the local Apple silicon app](../client/tmp/expedition-23382/Kithlands.app) on 0166a8bf with nice -n19 env GOMAXPROCS=1 FIELD_PORT=23382 FIELD_TEMP_APP=1 bash scripts/expedition.command app. The 155 MiB app passed codesign --verify --deep --strict. All 206 shared JSON files matched byte for byte. The launcher ran --headless --origin=<id> --class=<path> for all 38 distinct pairs in shared/field_roster.json with isolated profiles. Each checked creation, homeland arrival, first quest and save reload. This app includes the wildlife fix and predates Oren’s moorings. I used the embedded Metal renderer for visual checks and kept the packaged app headless.
+
 ## December 22 · A visitor on the path
 
 I reproduced the reversal at both ends of a blocked path with a hare, fox, crab and newt at 30, 60 and 120 updates per second. In all 24 cases the animal returned through the visitor after the alarm expired. On 12786050 the animal stays alert at the safe end while the visitor remains in the middle. A visitor approaching from beyond the endpoint can still drive it away. With godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" --quit-after 600, all 24 cases passed the hold and departure checks alongside the foot contact tests.
