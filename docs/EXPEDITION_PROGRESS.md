@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Eight legs on the tide flats
+
+In 302a159b the tidepool crab has eight jointed legs. Four pairs of legs used to stretch sideways in unison. Each leg now reaches its own contact point on the ground, bending at a raised joint while the shell turns. Its timing still follows the distance traveled. The Blender asset grew by 9,904 bytes and adds 12 independently moving meshes per visible crab. The newt and crab share the joint calculation. Run python3 -B scripts/rebuild_field_art.py --only hedgerow for the matching Blender rebuild and godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" to check contact. At 30, 60 and 120 Hz, across level ground and both 18% grades, maximum measured drift during the reversal was below 0.16 mm. The eight planted tips were within 2.2 mm of bare ground and raised paving in the contact test.
+
+The [Metal slope comparison](proofs/expedition-crab-bxOoYsGe/slope.webp) uses a controlled 18% incline. The [Chrome reversal](proofs/expedition-crab-bxOoYsGe/reversal.webp) shows Fenn’s trail before and after the change. Read each in groups of two rows, with the older version first. In the [side](proofs/expedition-crab-bxOoYsGe/side.webp), [rear](proofs/expedition-crab-bxOoYsGe/rear.webp) and [play camera](proofs/expedition-crab-bxOoYsGe/play.webp) comparisons, the upper row is b3299c15 and the lower row is 302a159b. The moving joints are easiest to see from the rear. FIELD_TRAIL_FEET=1 and FIELD_ESCAPE_PATH=1 runs of node client/e2e/expedition-benchmark.mjs on both builds matched the 60 trail camera and movement samples and 13 crab reversal and rest samples. These views do not measure performance on a tablet.
+
 ## December 23 · Gloves and bracers in motion
 
 The [Mac renderer comparison](proofs/expedition-bracers-MhNDkFWi/renderer.webp) shows the same seven bow users in the equipment panel. The former project default, Apple OpenGL, stretched triangles across five of those views. The lower row uses the new macOS project default in a4d0e357, Forward+ on Metal, matching the packaged launcher. Explicitly forcing OpenGL can still reproduce the artifact. The browser reported opengl3 gl_compatibility and showed no stretched triangles in these views.
