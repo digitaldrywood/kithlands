@@ -1008,7 +1008,12 @@ async function capture(dir) {
                 throw Error("Invalid buffer sample for " + key);
               buffers[key] = snapshot;
             }
-            if (tracked || key.includes("-stride") || key.includes("-flap")) {
+            if (
+              tracked ||
+              key.includes("-stride") ||
+              key.includes("-flap") ||
+              key.includes("-speaker")
+            ) {
               await page.evaluate((label) => {
                 window.benchmarkCaptured = label;
               }, key);

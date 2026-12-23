@@ -2004,6 +2004,52 @@ func _yield_glance(id: String, hz: int, facing: float) -> void:
 	residents.unload(id)
 
 
+func _blinks(id: String) -> void:
+	residents._person(id, Vector3.ZERO, 0, "Trader")
+	var person: Dictionary = residents.locals.back()
+	var eyes: MeshInstance3D = person.eyes
+	var portrait := preload("res://speaker_portrait.gd").new()
+	root.add_child(portrait)
+	portrait.present(person, false)
+	var hero := preload("res://field_actor.gd").new()
+	root.add_child(hero)
+	hero.set_process(false)
+	hero.spawn({"hero_id": id, "id": "0", "x": 0., "z": 0.}, false)
+	for hz: int in [10, 15, 30, 60]:
+		var dt := 1. / hz
+		var label := "%s at %d Hz" % [id, hz]
+		var peak := Vector3.ZERO
+		var lids := Vector3.ZERO
+		hero.bones._blink_due = .14
+		portrait.elapsed = 3.6 + portrait.phase * .18 - .44 - .14
+		portrait.next_frame = 0.
+		portrait._pose()
+		for frame in ceili(.55 * hz):
+			var clock: float = 4. + person.phase * .16 - person.phase - .14 + (frame + 1) * dt
+			residents._glance(person, Vector3(1., 0., 2.), clock, 1.)
+			hero.bones._express(dt, 0., 0., false, 0.)
+			portrait._process(dt)
+			var faces := [eyes, hero.bones._eyes, portrait.eyes]
+			for index in faces.size():
+				var face: MeshInstance3D = faces[index]
+				lids[index] = face.get_blend_shape_value(0)
+				var gaze := face.get_blend_shape_value(2) + face.get_blend_shape_value(3)
+				check(lids[index] + gaze <= 1.001, label + " gaze through a closed lid")
+			peak = peak.max(lids)
+		check(peak.is_equal_approx(Vector3.ONE), label + " missed blink " + str(peak))
+		check(lids.is_zero_approx(), label + " missed reopening")
+	var head: Node3D = person.body.get_node("Cowl")
+	head.rotation.y = .55
+	residents.visitor_face = eyes.to_global(eyes.get_aabb().get_center() + Vector3.BACK * 2.)
+	residents._glance(person, Vector3(1., 0., 2.), 1., 1.)
+	check(eyes.get_blend_shape_value(2) + eyes.get_blend_shape_value(3) < .01, id + " kept looking past visitor")
+	residents.visitor_face = Vector3.INF
+	portrait.clear()
+	portrait.free()
+	hero.free()
+	residents.unload(id)
+
+
 func _run() -> void:
 	for role in WARDROBE.CUTS:
 		var identities := {}
@@ -2016,6 +2062,12 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--blinks" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			_blinks(id)
+		if "--blinks" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--arrivals" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [24, 60, 120]:

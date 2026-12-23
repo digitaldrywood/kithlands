@@ -697,17 +697,19 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 	var target := point - rig.position
 	var t: float = clock + entry.phase
 	var beat := fmod(t, 4. + entry.phase * .16)
-	var shut := smoothstep(.0, .075, beat) * (1. - smoothstep(.086, .214, beat))
+	var shut := Pose.blink(beat, clock - float(entry.get("last_glance", clock)))
+	entry.last_glance = clock
 	var focus := 0.
-	if entry.has("listener"):
+	var near := target.length_squared() < 23. and target.length_squared() > .03
+	if entry.has("listener") or (near and visitor_face.is_finite() and not entry.get("yielding", false)):
 		var face: MeshInstance3D = entry.eyes
-		var sight: Vector3 = entry.listener - face.to_global(face.get_aabb().get_center())
+		var sight: Vector3 = entry.get("listener", visitor_face) - face.to_global(face.get_aabb().get_center())
 		var local := face.global_basis.inverse() * sight
 		if local.z > .05:
 			focus = clampf(local.normalized().x * 2., -.88, .88)
 	elif entry.get("yielding", false):
 		focus = clampf(2. * (entry.look_target - entry.look_yaw), -.88, .88)
-	elif target.length_squared() < 23. and target.length_squared() > .03:
+	elif near:
 		var forward := rig.global_basis.z.normalized()
 		var turn := target.normalized()
 		if turn.dot(forward) > -.17:
@@ -753,6 +755,7 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 				Pose.pose(rig, watch, false, 0., false)
 				var face: Node3D = entry.body.get_node("Cowl")
 				face.rotation = Vector3(.24 + .05 * sin(watch), .28 * sin(watch * .58), 0)
+				_glance(entry, point, clock, blend)
 				_ground(entry, point)
 			continue
 		if rig.visible:

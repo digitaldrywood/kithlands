@@ -2,6 +2,12 @@ extends RefCounted
 
 
 # Animate pivot meshes inside the imported scene, leaving the root free for navigation.
+static func blink(beat: float, interval: float) -> float:
+	if interval <= .205 and beat > .1 and beat - interval < .075:
+		return 1.
+	return smoothstep(0., .075, beat) * (1. - smoothstep(.1, .205, beat))
+
+
 static func reply_nod(since: float, phase: float) -> float:
 	var beat := since * (1. + .08 * sin(phase))
 	var dip := smoothstep(.025, .244, beat) * (1. - smoothstep(.27, .59, beat))

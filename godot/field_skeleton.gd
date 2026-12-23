@@ -1872,14 +1872,10 @@ func _listen(dt: float, torso: Basis) -> void:
 func _express(dt: float, attack: float, flinch: float, magic: bool, breath: float) -> void:
 	if not _eyes:
 		return
-	var previous := _blink_due
 	_blink_due -= dt
+	var shut := preload("res://pose.gd").blink(-_blink_due, dt)
 	if _blink_due < -.205:
 		_blink_due = 3.4 + sin(_time * 1.913) * 1.07
-	var shut := smoothstep(0., .068, -_blink_due) * (1. - smoothstep(.082, .205, -_blink_due))
-	# A slow frame can straddle the entire closed part of a blink.
-	if previous > -.068 and _blink_due < -.082 and dt <= .205:
-		shut = 1.
 	var blink := maxf(fallen, maxf(shut, flinch * .82))
 	_focus = lerpf(_focus, clampf(attack + .68 * flinch + .21 * _move, 0., 1.), 1. - exp(-dt * 15.))
 	_eyes.set_blend_shape_value(0, blink)

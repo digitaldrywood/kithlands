@@ -2364,10 +2364,12 @@ func _conversation_study(place: String) -> void:
 	residents._ground(host, visitor)
 	var center := eyes.to_global(eyes.get_aabb().get_center())
 	host.speaking = true
+	var blink_cycle: float = 4. + host.phase * .16
+	var blink_start: float = 2. * blink_cycle - host.phase - .25
 	for frame in range(-40, 81):
 		var clock := 6. + frame / 60.
 		host.listener = Vector3(visitor.x, center.y + (1.22 if frame >= 0 and frame < 40 else -.58), visitor.z)
-		residents._glance(host, visitor, clock, 1. - exp(-5. / 60.))
+		residents._glance(host, visitor, blink_start + frame / 60., 1. - exp(-5. / 60.))
 		residents._receive(host, visitor, clock, 1. / 60.)
 		if frame == -12:
 			center = eyes.to_global(eyes.get_aabb().get_center())
@@ -2375,7 +2377,14 @@ func _conversation_study(place: String) -> void:
 			camera.look_at(center - Vector3.UP * .08)
 		await RenderingServer.frame_post_draw
 		if frame >= 0 and frame % 10 == 0:
-			_capture_motion(place + "-speaker%02d" % frame, {"frame": frame, "site": host.talk_site})
+			var key := place + "-speaker%02d" % frame
+			var shut := eyes.get_blend_shape_value(0)
+			if not is_equal_approx(shut, 1. if frame == 20 else 0.):
+				push_error("Unexpected eyelid position at " + key)
+				_failed = true
+			_capture_motion(key, {"frame": frame, "site": host.talk_site, "blink": shut})
+			if OS.has_feature("web"):
+				await _wait_for_capture(key)
 	host.erase("listener")
 	host.erase("speaking")
 	if OS.has_feature("web"):

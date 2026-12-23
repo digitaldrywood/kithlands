@@ -7,6 +7,7 @@ var head: MeshInstance3D
 var eyes: MeshInstance3D
 var elapsed := 0.
 var next_frame := 0.
+var last_pose := 0.
 var answered := -1.
 var subject: Dictionary = {}
 var phase := 0.
@@ -45,6 +46,7 @@ func present(resident: Dictionary, still: bool) -> void:
 	answered = -1.
 	elapsed = 0.
 	next_frame = 0.
+	last_pose = 0.
 	_pose()
 	var expression := eyes.mesh.get_aabb()
 	camera.size = maxf(.45, maxf(expression.size.x * 2., expression.size.y * 2.2))
@@ -71,7 +73,8 @@ func acknowledge() -> void:
 
 func _pose() -> void:
 	var beat := fmod(elapsed + .44, 3.6 + phase * .18)
-	var blink := smoothstep(.0, .09, beat) * (1. - smoothstep(.1, .23, beat))
+	var blink := Pose.blink(beat, elapsed - last_pose)
+	last_pose = elapsed
 	var glance := smoothstep(.9, 1.23, beat) * (1. - smoothstep(1.6, 1.9, beat))
 	var nod := .11 * smoothstep(.18, .42, elapsed) * (1. - smoothstep(.43, .8, elapsed))
 	var since := elapsed - answered
