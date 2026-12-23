@@ -1844,6 +1844,10 @@ func _escape_path(group: Dictionary, hz: int) -> void:
 	print("%s escape %d Hz heading error %.2f degrees" % [group.origin, hz, rad_to_deg(error)])
 	check(height > .95 and group.lift < .005, "Incomplete escape and return")
 	check(error < .10 + 5. * dt and peak < 31. * dt, "Body does not follow escape arc")
+	if not group.fish:
+		for tick in 4 * hz:
+			wildlife.follow(center if tick < hz else far, tick * dt, {"weather": "Rain"}, dt)
+		check(group.lift == -1., "%s still landing at %d Hz" % [group.origin, hz])
 
 
 func _flight(id: String) -> void:

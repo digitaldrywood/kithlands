@@ -108,7 +108,7 @@ func follow(
 			-1. if roost and not spooked else 1. if spooked else 0.,
 			delta * 1.4
 		)
-		if (flock.bird or flock.fish or flock.moth) and flock.lift >= 0. and (spooked or flock.lift > .0001):
+		if (flock.bird or flock.fish or flock.moth) and flock.lift >= 0. and (spooked or flock.lift > (.001 if roost else .0001)):
 			var target := 1. if spooked else 0.
 			var offset: float = flock.lift - target
 			var damping := 5. if flock.moth else 6.5
