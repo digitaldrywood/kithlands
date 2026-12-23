@@ -131,5 +131,5 @@ func (f *fieldSession) incomingNectar(i int, automatic bool) int {
 			hits++
 		}
 	}
-	return k.nectarAmount(hits)
+	return k.nectarAmount(f, hits, false)
 }

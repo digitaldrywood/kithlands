@@ -690,7 +690,12 @@ func _explain(entry: Dictionary) -> void:
 			description.text = entry.detail + "\n" + description.text
 		return
 	description.text = entry.detail
-	if entry.learned and entry.get("next_detail"):
+	if entry.get("rank_values"):
+		var ranks := PackedStringArray(entry.rank_values)
+		if entry.rank > 0:
+			ranks[int(entry.rank) - 1] = "[" + ranks[int(entry.rank) - 1] + "]"
+		description.text += "\nRanks   " + "  ›  ".join(ranks)
+	elif entry.learned and entry.get("next_detail"):
 		description.text += "\nNext rank   " + entry.next_detail
 	if entry.get("requirement"):
 		description.text += "\n" + entry.requirement

@@ -109,7 +109,8 @@ type potionPreview struct {
 }
 
 type fieldSkill struct {
-	Potion *potionPreview `json:"potion,omitempty"`
+	baseCost int
+	Potion   *potionPreview `json:"potion,omitempty"`
 
 	SoloLocked         bool    `json:"solo_locked,omitempty"`
 	Forecast           string  `json:"forecast,omitempty"`
@@ -489,6 +490,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	talentFractions   [enemyID]talentFractions
 	restoredMessage   string
 	explored          map[mapCell]bool
 	vale              []fieldRect

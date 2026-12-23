@@ -144,7 +144,9 @@ func TestWildfireThreat(t *testing.T) {
 				risk := scenario == "manual" || scenario == "risk"
 				want := 0
 				if risk && j < 3 || !risk && (j == 3 || j == 4) {
-					want = int(k.Power[r-1])
+					power, _, _ := f.bonus(striker)
+					base := f.sparkPower(striker, &f.Foes[0], f.heroLevel("rook")) + power
+					want = int(math.Round(float64(base) * k.Power[r-1]))
 				}
 				if 900-e.HP != want {
 					t.Fatalf("enemy %d lost %d HP, want %d", j, 900-e.HP, want)
@@ -263,12 +265,22 @@ func TestTechniqueSignatures(t *testing.T) {
 					assert(f.Foes[0].Bind, 0)
 					assert(f.Foes[1].Bind, v)
 				case "bloodgift":
-					assert(float64(f.Progress.HP[1]+f.Progress.HP[2]), 2+v)
+					capacity := max(f.member(f.Progress, striker).MaxHP, f.member(f.Progress, healer).MaxHP)
+					assert(float64(f.Progress.HP[1]+f.Progress.HP[2]), 2+math.Round(float64(capacity)*v))
 				case "hunger", "shatter", "scatter", "volley", "prism":
 					want := map[string]int{"hunger": 1, "shatter": 1, "scatter": 2, "volley": 1, "prism": 3}[path.Effect]
+					power, _, _ := f.bonus(i)
+					level := f.heroLevel(h.ID)
+					base := f.sparkPower(i, &f.Foes[0], level) + power
+					if i == tank {
+						base = f.eclipsePower() + power
+					} else if i == healer {
+						base = f.baseHealing(i, f.mendAmounts(i, level, true, false)[i])
+					}
+					amount := int(math.Round(float64(base) * v))
 					count := 0
 					for _, event := range f.events {
-						if event.Kind == "link" && event.Amount == int(v) {
+						if event.Kind == "link" && event.Amount == amount {
 							count++
 						}
 					}
@@ -290,7 +302,9 @@ func TestTechniqueSignatures(t *testing.T) {
 						assert(e.Bind, v)
 					}
 				case "nectar":
-					if !slices.ContainsFunc(f.events, func(e fieldEvent) bool { return e.Kind == "mend" && e.Amount == -3*int(v) }) {
+					base := f.baseHealing(i, f.mendAmounts(i, f.heroLevel(h.ID), true, false)[i])
+					amount := int(math.Round(3 * float64(base) * v))
+					if !slices.ContainsFunc(f.events, func(e fieldEvent) bool { return e.Kind == "mend" && e.Amount == -amount }) {
 						t.Fatal("missing heal", f.events)
 					}
 				default:
@@ -348,7 +362,10 @@ func TestTechniquePaidCastAndNoPhantomBounce(t *testing.T) {
 	for _, e := range f.events {
 		if e.Kind == "link" {
 			links++
-			if e.Target != f.Target || e.Amount != 11 {
+			power, _, _ := f.bonus(striker)
+			base := f.sparkPower(striker, &f.Foes[0], f.heroLevel("kest")) + power
+			path, rank := f.activeTechnique(striker)
+			if e.Target != f.Target || e.Amount != int(math.Round(float64(base)*path.Power[rank-1])) {
 				t.Fatal("shot missed return target", e)
 			}
 		}
@@ -396,12 +413,90 @@ func TestTechniqueBloodBondFallback(t *testing.T) {
 	f := marchingTrio(t)
 	f.rest(&f.Progress)
 	f.Mana = [3]float64{10, 70, 45}
-	bond := techniqueCast{technique: technique{Effect: "bloodgift"}, actor: tank, value: 8}
+	bond := techniqueCast{technique: technique{Effect: "bloodgift"}, actor: tank, value: .08}
 	if !bond.apply(f, 1, "") || f.Mana != [3]float64{10, 70, 49} {
 		t.Fatal("did not direct spare mana to companion", f.Mana)
 	}
-	f.Progress.HP[striker] -= 3
-	if !bond.apply(f, 1, "") || f.Mana[healer] != 49 || f.Progress.HP[striker] != f.member(f.Progress, striker).MaxHP {
+	capacity := f.member(f.Progress, striker).MaxHP
+	f.Progress.HP[striker] = 1
+	if !bond.apply(f, 1, "") || f.Mana[healer] != 49 || f.Progress.HP[striker] != 1+int(math.Round(.08*float64(capacity))) {
 		t.Fatal("did not prioritize healing")
+	}
+}
+
+func TestTechniquePercentPreview(t *testing.T) {
+	f := marchingTrio(t)
+	b := f.rules.Mastery.Trees
+	for _, paths := range b.Techniques.Paths {
+		for _, k := range paths {
+			if !k.percentage() {
+				continue
+			}
+			for rank, power := range k.Power {
+				if !strings.Contains(k.detail(rank+1), specialtyNumber(power, true)+"%") {
+					t.Fatalf("wrong percentage in %s rank %d: %s", k.Name, rank+1, k.detail(rank+1))
+				}
+			}
+		}
+	}
+	hunger := b.Techniques.Paths["leech"][1]
+	if !strings.Contains(hunger.detail(2), "22.5%") {
+		t.Fatal(hunger.detail(2))
+	}
+	choice := &b.Techniques.Paths["leech"][1]
+	saved := *choice
+	defer func() { *choice = saved }()
+	for _, mutate := range []func(){
+		func() { choice.Detail = "Gain # HP" },
+		func() { choice.Unit = "damage" },
+		func() { choice.Power = []float64{.1, .2, 3} },
+	} {
+		mutate()
+		if b.checkTechniques(f.heroes[:]) == nil {
+			t.Fatal("bad percentage technique accepted", *choice)
+		}
+		*choice = saved
+	}
+}
+
+func TestTechniqueFractionalSplash(t *testing.T) {
+	f := marchingTrio(t)
+	f.warp(point{})
+	f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+	f.Foes = f.Foes[:3]
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		e.point = point{X: 1, Z: float64(i)}
+		e.HP, e.MaxHP, e.Chasing, e.Returning = 900, 900, true, false
+	}
+	scatter := techniqueCast{technique: technique{Effect: "scatter"}, actor: striker, target: &f.Foes[0], base: 13, value: .1}
+	var deny tacticProfile
+	scatter.profile = &deny
+	before := f.talentFractions
+	if scatter.apply(f, 1, "") || f.talentFractions != before {
+		t.Fatal("rejected attack advanced a fractional bonus")
+	}
+	scatter.profile = nil
+	for range 10 {
+		if !scatter.apply(f, 1, "") || f.Foes[1].HP != f.Foes[2].HP {
+			t.Fatal("same splash awarded different amounts", f.events)
+		}
+	}
+	if f.Foes[1].HP != 887 || f.Foes[0].HP != 900 {
+		t.Fatal("splash did not carry exactly once per cast", f.events)
+	}
+	nectar := techniqueCast{technique: technique{Effect: "nectar"}, actor: healer, value: .04, base: 13}
+	before = f.talentFractions
+	for range 5 {
+		if nectar.nectarAmount(f, 6, false) != 2 || f.talentFractions != before {
+			t.Fatal("Nectar forecast consumed a fraction or exceeded three foes")
+		}
+	}
+	total := 0
+	for range 25 {
+		total += nectar.nectarAmount(f, 3, true)
+	}
+	if total != 39 {
+		t.Fatal("fractional nectar drift", total)
 	}
 }

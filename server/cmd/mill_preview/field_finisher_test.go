@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -71,5 +72,55 @@ func TestTalentFinishers(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestTalentFinisherRates(t *testing.T) {
+	f := marchingTrio(t)
+	f.warp(point{})
+	f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+	book := f.rules.Mastery.Trees.Finishers
+	recovery, shelter, echo := book["cleave"][0], book["ward"][2], book["flame"][1]
+	if !strings.Contains(recovery.Detail, "5%") || !strings.Contains(shelter.Detail, "5%") || !strings.Contains(echo.Detail, "12%") {
+		t.Fatal("keystone tooltips", recovery, shelter, echo)
+	}
+	foe := &f.Foes[0]
+	foe.point = point{X: 1}
+	foe.HP, foe.MaxHP, foe.Chasing, foe.Returning = 9999, 9999, true, false
+	for _, xp := range []int{510, 3000} {
+		f.awardXP(xp)
+		f.rest(&f.Progress)
+		for i, bonus := range []finisher{recovery, shelter} {
+			capacity := f.member(f.Progress, i).MaxHP
+			total := 0
+			for range 20 {
+				f.Progress.HP[i] = 1
+				bonus.apply(f, tank, foe, nil)
+				total += f.Progress.HP[i] - 1
+			}
+			if total != capacity {
+				t.Fatalf("%s restored %d over twenty casts, expected %d", bonus.Effect, total, capacity)
+			}
+		}
+		before := f.talentFractions
+		if echo.apply(f, striker, foe, &tacticProfile{}) || before != f.talentFractions {
+			t.Fatal("denied echo changed the next hit")
+		}
+		f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: 30}
+		power, _, _ := f.bonus(striker)
+		base := f.sparkPower(striker, foe, f.heroLevel(f.Lineup[striker])) + power
+		hp := foe.HP
+		for range 25 {
+			echo.apply(f, striker, foe, nil)
+		}
+		expected := 0
+		for n := 1; n <= 25; n++ {
+			strike := math.Round(float64(n*base)*.12) - math.Round(float64((n-1)*base)*.12)
+			expected += f.damageAfterWeakness(int(strike))
+		}
+		if hp-foe.HP != expected {
+			t.Fatal("echo scaled damage twice", hp-foe.HP, expected)
+		}
+		f.Afterlife = nil
 	}
 }

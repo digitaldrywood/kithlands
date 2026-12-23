@@ -37,11 +37,13 @@ func (b *talentBook) loadFinishers(dir string) error {
 			default:
 				return fmt.Errorf("unknown final talent effect %s", skill.Effect)
 			}
-			if seen[skill.Effect] || skill.Value <= 0 || skill.Value > 100 || strings.Count(skill.Detail, "#") != 1 {
+			percentage := skill.Effect == "recover" || skill.Effect == "shelter" || skill.Effect == "echo"
+			if seen[skill.Effect] || skill.Value <= 0 || skill.Value > 100 || strings.Count(skill.Detail, "#") != 1 ||
+				percentage != strings.Contains(skill.Detail, "#%") || percentage && skill.Value > 1 {
 				return fmt.Errorf("invalid final talent in %s tree %d", id, i)
 			}
 			seen[skill.Effect] = true
-			list[i].Detail = strings.ReplaceAll(skill.Detail, "#", strconv.FormatFloat(skill.Value, 'f', -1, 64))
+			list[i].Detail = strings.ReplaceAll(skill.Detail, "#", specialtyNumber(skill.Value, percentage))
 		}
 	}
 	return nil
@@ -93,22 +95,21 @@ func (k finisher) apply(f *fieldSession, actor int, target *foeState, profile *t
 	v := k.Value
 	switch k.Effect {
 	case "recover":
-		return f.techniqueHeal(actor, actor, int(v))
+		return f.giftHealth(actor, actor, finisherHealing, v)
 	case "retort":
 		return f.techniqueRecharge("interrupt", v)
 	case "shelter":
-		return f.shareHealth(actor, int(v))
+		return f.giftHealth(actor, f.woundedCompanion(actor), finisherHealing, v)
 	case "chorus":
 		return f.refillLowest(actor, v)
 	case "bulwark":
 		return f.techniqueRecharge("guard", v)
 	case "echo":
-		if target == nil || target.HP <= 0 || !f.allowFollowUp(actor, profile, target, int(v)) {
+		if target == nil || target.HP <= 0 {
 			return false
 		}
-		before := target.HP
-		f.hit(target, actor, int(v), "link")
-		return target.HP < before
+		base := f.signatureBase(actor, target)
+		return f.specialtyStrike(actor, target, profile, finisherDamage, base, v, "") > 0
 	case "well", "breach":
 		changed := false
 		for i := range f.Progress.Size {

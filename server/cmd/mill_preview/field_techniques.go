@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -38,9 +39,13 @@ func (b talentBook) checkTechniques(heroes []fieldHero) error {
 				return fmt.Errorf("invalid technique %s", k.Name)
 			}
 			seen[k.Effect] = true
+			percentage := k.percentage()
+			if percentage != strings.Contains(k.Detail, "#%") || percentage != strings.HasPrefix(k.Unit, "%") {
+				return fmt.Errorf("invalid units for %s", k.Name)
+			}
 			previous := 0.0
 			for _, v := range k.Power {
-				if v <= previous || v > 100 {
+				if v <= previous || v > 100 || percentage && v > 1 {
 					return fmt.Errorf("invalid rank for %s", k.Name)
 				}
 				previous = v
@@ -75,9 +80,25 @@ func (b techniqueBook) rank(xp int) int {
 	return len(b.Steps)
 }
 
-func (k technique) detail(rank int) string {
-	return strings.ReplaceAll(k.Detail, "#", strconv.FormatFloat(k.Power[max(rank, 1)-1], 'f', -1, 64))
+func (k technique) percentage() bool {
+	switch k.Effect {
+	case "hunger", "shatter", "prism", "scatter", "volley", "bloodgift", "nectar":
+		return true
+	}
+	return false
 }
+
+func specialtyNumber(v float64, percentage bool) string {
+	if percentage {
+		v = math.Round(v*10000) / 100
+	}
+	return strconv.FormatFloat(v, 'f', -1, 64)
+}
+
+func (k technique) detail(rank int) string {
+	return strings.ReplaceAll(k.Detail, "#", specialtyNumber(k.Power[max(rank, 1)-1], k.percentage()))
+}
+
 func (b techniqueBook) offer(v *talentView, h fieldHero, base string, mask uint8, ready bool) {
 	rank := b.rank(v.XP)
 	v.TechniqueRank = rank
@@ -87,7 +108,11 @@ func (b techniqueBook) offer(v *talentView, h fieldHero, base string, mask uint8
 	for i, k := range b.Paths[h.ClassID] {
 		entry := talentChoice{Name: k.Name, Kind: k.Effect, Requires: []int{}, Detail: k.detail(rank), Learned: mask&(1<<(i+6)) != 0}
 		if rank > 0 && rank < len(b.Steps) {
-			entry.Preview = fmt.Sprintf("%g %s", k.Power[rank], k.Unit)
+			entry.Preview = specialtyNumber(k.Power[rank], k.percentage())
+			if !k.percentage() {
+				entry.Preview += " "
+			}
+			entry.Preview += k.Unit
 		}
 		switch {
 		case entry.Learned:
@@ -131,6 +156,7 @@ type techniqueCast struct {
 	profile *tacticProfile
 	technique
 	actor, firstEvent int
+	base              int
 	value             float64
 	shield            float64
 	target            *foeState
@@ -193,7 +219,23 @@ func (f *fieldSession) startTechnique(id string, target *foeState, automatic boo
 			return techniqueCast{}
 		}
 	}
-	return techniqueCast{technique: k, actor: i, firstEvent: len(f.events), value: k.Power[r-1], shield: f.Shield, target: target}
+	cast := techniqueCast{technique: k, actor: i, firstEvent: len(f.events), value: k.Power[r-1], shield: f.Shield, target: target}
+	if k.percentage() && k.Effect != "bloodgift" {
+		cast.base = f.signatureBase(i, target)
+	}
+	return cast
+}
+
+func (f *fieldSession) signatureBase(actor int, target *foeState) int {
+	level := f.heroLevel(f.Lineup[actor])
+	if actor == healer {
+		return f.baseHealing(actor, f.mendAmounts(actor, level, true, false)[actor])
+	}
+	power, _, _ := f.bonus(actor)
+	if actor == tank {
+		return f.eclipsePower() + power
+	}
+	return f.sparkPower(actor, target, level) + power
 }
 
 func (f *fieldSession) finishTechnique(k techniqueCast) {
@@ -219,8 +261,25 @@ func (f *fieldSession) finishTechnique(k techniqueCast) {
 	}
 }
 
-func (k techniqueCast) nectarAmount(hits int) int {
-	return min(hits, 3) * int(k.value)
+func (k techniqueCast) nectarAmount(f *fieldSession, hits int, apply bool) int {
+	return f.talentDelta(k.actor, techniqueHealing, k.base*min(hits, 3), k.value, apply)
+}
+
+func (f *fieldSession) specialtyStrike(actor int, target *foeState, profile *tacticProfile, channel talentChannel, base int, rate float64, from string) int {
+	if target.HP <= 0 || target.Returning || f.wardedPatrol(target) {
+		return 0
+	}
+	amount := f.talentDelta(actor, channel, base, rate, false)
+	if !f.allowFollowUp(actor, profile, target, amount) {
+		return 0
+	}
+	f.talentDelta(actor, channel, base, rate, true)
+	if amount == 0 {
+		return 0
+	}
+	before := target.HP
+	f.hitFrom(target, actor, amount, "link", from)
+	return before - target.HP
 }
 
 func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
@@ -276,17 +335,16 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		f.Shield = max(f.Shield, min(6, k.shield+v))
 		return f.Shield > before
 	case "bloodgift":
-		return f.shareHealth(k.actor, int(v)) || f.refillLowest(k.actor, v/2)
+		if ally := f.woundedCompanion(k.actor); ally >= 0 {
+			return f.giftHealth(k.actor, ally, techniqueHealing, v)
+		}
+		return f.refillLowest(k.actor, 100*v/2)
 	case "hunger", "shatter":
-		if k.target.HP <= 0 || !f.allowFollowUp(k.actor, k.profile, k.target, int(v)) {
-			return false
-		}
-		before := k.target.HP
-		f.hit(k.target, k.actor, int(v), "link")
+		drain := f.specialtyStrike(k.actor, k.target, k.profile, techniqueDamage, k.base, v, "")
 		if k.Effect == "hunger" {
-			f.techniqueHeal(k.actor, k.actor, before-k.target.HP)
+			f.techniqueHeal(k.actor, k.actor, drain)
 		}
-		return k.target.HP < before
+		return drain > 0
 	case "execute":
 		return f.techniqueRecharge("spark", v)
 	case "snare", "pin":
@@ -305,8 +363,9 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		return f.refillLowest(-1, v)
 	case "nectar":
 		added := false
+		amount := k.nectarAmount(f, hits, true)
 		for i := range f.Progress.Size {
-			if f.techniqueHeal(k.actor, i, k.nectarAmount(hits)) {
+			if f.techniqueHeal(k.actor, i, amount) {
 				added = true
 			}
 		}
@@ -339,6 +398,7 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 		return false
 	}
 	changed := 0
+	amount := f.talentDelta(k.actor, techniqueDamage, k.base, k.value, false)
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if !e.Chasing || e.Returning || e.HP <= 0 || e.dist(center) > radius || !f.mesh.clear(center, e.point) {
@@ -356,24 +416,24 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 			}
 			e.Bind = k.value
 		} else {
-			if !f.allowFollowUp(k.actor, k.profile, e, int(k.value)) {
+			if f.wardedPatrol(e) || !f.allowFollowUp(k.actor, k.profile, e, amount) {
 				continue
 			}
-			hp := e.HP
-			f.hitFrom(e, k.actor, int(k.value), "link", bounceFrom)
-			if hp == e.HP {
-				continue
+			if changed == 0 {
+				f.talentDelta(k.actor, techniqueDamage, k.base, k.value, true)
+				if amount == 0 {
+					return false
+				}
 			}
+			f.hitFrom(e, k.actor, amount, "link", bounceFrom)
 		}
 		changed++
 		if changed >= limit {
 			break
 		}
 	}
-	if changed == 0 && k.Effect == "volley" && k.target.HP > 0 && f.allowFollowUp(k.actor, k.profile, k.target, int(k.value)) {
-		before := k.target.HP
-		f.hitFrom(k.target, k.actor, int(k.value), "link", bounceFrom)
-		return k.target.HP < before
+	if changed == 0 && k.Effect == "volley" {
+		return f.specialtyStrike(k.actor, k.target, k.profile, techniqueDamage, k.base, k.value, bounceFrom) > 0
 	}
 	return changed > 0
 }
@@ -386,7 +446,7 @@ func (f *fieldSession) techniqueRecharge(id string, amount float64) bool {
 	return true
 }
 
-func (f *fieldSession) shareHealth(source, amount int) bool {
+func (f *fieldSession) woundedCompanion(source int) int {
 	target, deficit := -1, 0
 	for i := range f.Progress.Size {
 		missing := f.member(f.Progress, i).MaxHP - f.Progress.HP[i]
@@ -394,7 +454,18 @@ func (f *fieldSession) shareHealth(source, amount int) bool {
 			target, deficit = i, missing
 		}
 	}
-	return target >= 0 && f.techniqueHeal(source, target, amount)
+	return target
+}
+
+func (f *fieldSession) giftHealth(source, target int, channel talentChannel, rate float64) bool {
+	if target < 0 || f.Progress.HP[target] <= 0 || !f.aidVisible(source, target) {
+		return false
+	}
+	capacity := f.member(f.Progress, target).MaxHP
+	if f.Progress.HP[target] >= capacity {
+		return false
+	}
+	return f.techniqueHeal(source, target, f.talentDelta(source, channel, capacity, rate, true))
 }
 
 // A technique bonus has already been scaled by its rank. Avoid multiplying

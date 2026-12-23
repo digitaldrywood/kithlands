@@ -47,8 +47,7 @@ func TestApprenticeLessons(t *testing.T) {
 				} else {
 					want := base.Amount
 					if choice == 1 {
-						want += 2
-						if !strings.Contains(description, "6 health") {
+						if !strings.Contains(description, "12%") || !strings.Contains(description, "4 health") {
 							t.Fatal(description)
 						}
 					}

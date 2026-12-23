@@ -411,13 +411,12 @@ func (f *fieldSession) projectAttack(i int, e *foeState, base int, kind string) 
 	if kind == "link" {
 		return f.damageAfterWeakness(base), f.damageThreat(i, base)
 	}
-	sample := *e
 	power, _, _ := f.bonus(i)
 	if relic := f.activeHuntRelic(e, i); relic != nil {
 		power += relic.Power
 	}
-	damage := f.attackImpact(&sample, i, base+power, kind)
-	return f.damageAfterWeakness(damage), sample.Threat[i] - e.Threat[i]
+	damage := f.strikeAmount(e, i, base+power, kind, false)
+	return f.damageAfterWeakness(damage), f.damageThreat(i, damage)
 }
 
 type basicStrike struct {

@@ -164,7 +164,29 @@ try {
     );
   };
   const start = await enter();
-  if (fork) {
+  if (process.argv.includes("--percent")) {
+    await page.keyboard.press("n");
+    await shot("initial");
+    await choose(412, 654);
+    await page.mouse.move(598, 199);
+    await shot("vanguard");
+    const ranks = ["2%", "4%", "6%", "8%", "10%"];
+    assert.deepEqual(start.choices[2].rank_values, ranks);
+    for (let rank = 1; rank <= ranks.length; rank++) {
+      await choose(598, 199);
+      const view = await talents((t) => t.choices[2].rank === rank);
+      const node = view.choices[2];
+      assert(node.detail.includes(ranks[rank - 1]));
+      assert.equal(view.spent, rank);
+      if (rank < ranks.length) assert(node.next_detail.includes(ranks[rank]));
+      await shot("vanguard-" + rank);
+    }
+    const saved = await enter();
+    assert.equal(saved.choices[2].rank, 5);
+    assert(saved.choices[2].detail.includes("10%"));
+    assert.deepEqual(errors, []);
+    console.log("Percentage ranks and reload passed");
+  } else if (fork) {
     assert.equal(start.available, 51);
     await page.keyboard.press("n");
     await shot("unspent");

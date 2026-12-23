@@ -780,8 +780,8 @@ func (f *fieldSession) trainedRank(i int) apprenticeSkill {
 		rank.Description = strings.Replace(rank.Description, fmt.Sprintf("%g s", base), fmt.Sprintf("%g s", rank.Seconds), 1)
 	case "siphon":
 		base := rank.Amount
-		rank.Amount += int(n.Value)
-		rank.Description = strings.Replace(rank.Description, fmt.Sprintf("%d health", base), fmt.Sprintf("%d health", rank.Amount), 1)
+		rank.Amount += f.talentDelta(i, drainHealing, base, n.Value, false)
+		rank.Description = strings.Replace(rank.Description, fmt.Sprintf("%d health", base), fmt.Sprintf("%d health", rank.Amount), 1) + " " + n.Detail + "."
 	}
 	return rank
 }
@@ -998,6 +998,10 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 		}
 	}
 }
+func (f *fieldSession) eclipsePower() int {
+	return 10 + f.power()
+}
+
 func (f *fieldSession) castSlash(target *foeState) {
 	if target == nil {
 		return
@@ -1015,7 +1019,12 @@ func (f *fieldSession) castSlash(target *foeState) {
 		if trained && before > target.HP {
 			switch trait {
 			case "leech":
-				f.restoreHealth(tank, tank, min(before-target.HP, a.Amount), true)
+				base := f.rules.Apprentice[trait].Amount
+				drain := base
+				if lesson := f.lesson(f.Lineup[tank]); lesson.Kind == "siphon" {
+					drain += f.talentDelta(tank, drainHealing, base, lesson.Value, true)
+				}
+				f.restoreHealth(tank, tank, min(before-target.HP, drain), true)
 			case "anchor":
 				target.Bind = max(target.Bind, a.Seconds)
 			case "ward":
@@ -1034,8 +1043,9 @@ func (f *fieldSession) castSlash(target *foeState) {
 		f.hit(target, tank, 8+f.power(), "slash")
 	case "leech":
 		amount := target.HP
-		f.hit(target, tank, 10+f.power(), "slash")
-		f.restoreHealth(tank, tank, (amount-target.HP)/3+int(f.talent(tank, "siphon")), true)
+		f.hit(target, tank, f.eclipsePower(), "slash")
+		drain := (amount - target.HP) / 3
+		f.restoreHealth(tank, tank, drain+f.talentDelta(tank, drainHealing, drain, f.talent(tank, "siphon"), true), true)
 	default:
 		for j := range f.Foes {
 			e := &f.Foes[j]

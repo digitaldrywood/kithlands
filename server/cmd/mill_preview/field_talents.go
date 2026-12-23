@@ -45,57 +45,69 @@ func talentIndex(tree, local int) int {
 	return legacyTalentCount + tree*(treeSize-legacyTreeSize) + local - legacyTreeSize
 }
 
-var talentRows = [...][4]int{
-	{0, 1, 2, 12},
-	{3, 4, -1, 13},
-	{5, -1, 6, 14},
-	{-1, 7, 15, -1},
-	{8, 16, -1, 9},
-	{-1, 10, 17, -1},
-	{-1, finisherLocal, -1, -1},
+type talentLayout struct {
+	Rows  [][]int
+	Links [][]int
 }
 
-var talentPositions = func() [talentCount]talentPosition {
-	var positions [talentCount]talentPosition
-	parents := map[int][]int{
-		3: {0}, 5: {3}, 7: {5}, 8: {7}, 10: {8},
-		13: {12}, 14: {13}, 15: {14}, 9: {15}, 17: {9},
-		4: {1}, 6: {2}, finisherLocal: {10, 17},
+func (b *talentBook) linkTrees() error {
+	if len(b.Layouts) != 3 {
+		return fmt.Errorf("expected three talent layouts")
 	}
-	for tree := range 3 {
+	b.positions = make([]talentPosition, talentCount)
+	for tree, layout := range b.Layouts {
+		if len(layout.Rows) != 7 {
+			return fmt.Errorf("invalid tier count in tree %d", tree)
+		}
 		left := []int{talentIndex(tree, 7), talentIndex(tree, 8), talentIndex(tree, 10)}
 		right := []int{talentIndex(tree, 15), talentIndex(tree, 9), talentIndex(tree, 17)}
-		for tier, row := range talentRows {
+		var seen [treeSize]bool
+		for tier, row := range layout.Rows {
+			if len(row) != 4 {
+				return fmt.Errorf("invalid columns in tree %d tier %d", tree, tier)
+			}
 			for column, local := range row {
-				if local < 0 {
+				if local == -1 {
 					continue
 				}
+				if local < 0 || local >= treeSize || seen[local] {
+					return fmt.Errorf("invalid or duplicate talent %d in tree %d", local, tree)
+				}
+				seen[local] = true
 				pos := talentPosition{tree: tree, tier: tier, column: column, local: local, requires: []int{}, excludes: []int{}}
-				if tree == 1 {
-					pos.column = 3 - column
-				}
-				for _, parent := range parents[local] {
-					pos.requires = append(pos.requires, talentIndex(tree, parent))
-					pos.requiredRank = 2
-				}
-				if local == finisherLocal {
-					pos.requiredRank = 1
-				}
 				index := talentIndex(tree, local)
 				if slices.Contains(left, index) {
 					pos.excludes = right
 				} else if slices.Contains(right, index) {
 					pos.excludes = left
 				}
-				positions[index] = pos
+				b.positions[index] = pos
 			}
 		}
+		if slices.Contains(seen[:], false) {
+			return fmt.Errorf("missing talent in tree %d", tree)
+		}
+		for _, link := range layout.Links {
+			if len(link) != 2 || link[0] < 0 || link[0] >= treeSize || link[1] < 0 || link[1] >= treeSize {
+				return fmt.Errorf("invalid talent link %v in tree %d", link, tree)
+			}
+			parent := talentIndex(tree, link[0])
+			child := &b.positions[talentIndex(tree, link[1])]
+			child.requiredRank = 2
+			if child.local == finisherLocal {
+				child.requiredRank = 1
+			}
+			if b.positions[parent].tier >= child.tier || b.Ranks[link[0]] < child.requiredRank ||
+				len(child.requires) >= 2 || slices.Contains(child.requires, parent) || slices.Contains(child.excludes, parent) {
+				return fmt.Errorf("unusable talent link %v in tree %d", link, tree)
+			}
+			child.requires = append(child.requires, parent)
+		}
 	}
-	return positions
-}()
+	return nil
+}
 
-func (t *masteryTrack) buildPosition(slot, index int) talentPosition {
-	p := talentPositions[index]
+func (t *masteryTrack) buildPosition(slot int, p talentPosition) talentPosition {
 	if p.local != 17 {
 		return p
 	}
@@ -226,7 +238,7 @@ func (b talentBook) validBuild(t *masteryTrack, slot int) bool {
 	spent := 0
 	for tree := range 3 {
 		branch := 0
-		for tier, row := range talentRows {
+		for tier, row := range b.Layouts[tree].Rows {
 			previous := branch
 			for _, local := range row {
 				if local < 0 {
@@ -244,7 +256,7 @@ func (b talentBook) validBuild(t *masteryTrack, slot int) bool {
 				if rank < prior {
 					return false
 				}
-				pos := t.buildPosition(slot, i)
+				pos := t.buildPosition(slot, b.positions[i])
 				if rank > 0 && prior == 0 && (previous < tier*5 || !pos.unlocked(t, slot) || pos.rival(t, slot) >= 0) {
 					return false
 				}
@@ -257,19 +269,62 @@ func (b talentBook) validBuild(t *masteryTrack, slot int) bool {
 	return spent <= b.points(t.Training) && (selected == 0 || selected != techniqueMask && spent >= techniquePoints && t.Training >= b.Techniques.Steps[0])
 }
 
-func (n talentNode) power(rank, limit int) float64 {
-	value := n.Value * float64(rank) / float64(limit)
-	switch n.Kind {
-	case "guard", "stun", "tempo", "cooldown", "veil", "freeze", "brace", "cast", "threat":
-		return math.Round(value*10000) / 10000
-	default:
-		return math.Round(value)
+type talentChannel int
+
+const (
+	strikeDamage talentChannel = iota
+	spellHealing
+	guardReduction
+	drainHealing
+	manaSavings
+	techniqueDamage
+	techniqueHealing
+	finisherDamage
+	finisherHealing
+	talentChannels
+)
+
+type talentFractions struct {
+	hero  string
+	class string
+	carry [talentChannels]int
+}
+
+func (f *fieldSession) talentDelta(i int, channel talentChannel, amount int, rate float64, apply bool) int {
+	if amount <= 0 || rate <= 0 || i < 0 || i >= f.Progress.Size {
+		return 0
 	}
+	const scale = 10000
+	id := f.Lineup[i]
+	class := f.ClassChoices[id]
+	balance := f.talentFractions[i]
+	if balance.hero != id || balance.class != class {
+		balance = talentFractions{hero: id, class: class}
+	}
+	value := amount*int(math.Round(rate*scale)) + balance.carry[channel]
+	delta := (value + scale/2) / scale
+	if apply {
+		balance.carry[channel] = value - delta*scale
+		f.talentFractions[i] = balance
+	}
+	return delta
+}
+
+func (n talentNode) percentage() bool {
+	switch n.Kind {
+	case "guard", "stun", "cooldown", "veil", "freeze", "brace", "cast":
+		return false
+	}
+	return true
+}
+
+func (n talentNode) power(rank, limit int) float64 {
+	return math.Round(n.Value*float64(rank)*10000/float64(limit)) / 10000
 }
 
 func (n talentNode) detail(rank, limit int) string {
 	value := n.power(rank, limit)
-	if strings.Contains(n.Detail, "#%") {
+	if n.percentage() {
 		value *= 100
 	}
 	return strings.ReplaceAll(n.Detail, "#", strconv.FormatFloat(math.Round(value*10000)/10000, 'f', -1, 64))
@@ -281,14 +336,17 @@ type talentBranch struct {
 }
 
 type talentClass struct {
-	Branches []talentBranch
-	tree     []talentNode
-	details  [][]string
-	Slot     int
-	Melee    bool
-	Nodes    []talentNode
+	Branches   []talentBranch
+	tree       []talentNode
+	details    [][]string
+	rankValues [][]string
+	Slot       int
+	Melee      bool
+	Nodes      []talentNode
 }
 type talentBook struct {
+	Layouts    []talentLayout
+	positions  []talentPosition
 	Finishers  map[string][]finisher
 	ResetFees  []int `json:"reset_fees"`
 	DecayDays  int   `json:"decay_days"`
@@ -321,25 +379,26 @@ type talentView struct {
 	Reset           string             `json:"reset,omitempty"`
 }
 type talentChoice struct {
-	Requirement    string `json:"requirement,omitempty"`
-	Warning        string `json:"warning,omitempty"`
-	Excludes       []int  `json:"excludes"`
-	Column         int    `json:"column"`
-	RequiredRank   int    `json:"required_rank"`
-	Tree           int    `json:"tree"`
-	Tier           int    `json:"tier"`
-	RequiredPoints int    `json:"required_points"`
-	Rank           int    `json:"rank"`
-	MaxRank        int    `json:"max_rank"`
-	NextDetail     string `json:"next_detail,omitempty"`
-	Requires       []int  `json:"requires"`
-	Kind           string `json:"kind"`
-	Preview        string `json:"preview,omitempty"`
-	Name           string `json:"name"`
-	Detail         string `json:"detail"`
-	Learned        bool   `json:"learned"`
-	Action         string `json:"action,omitempty"`
-	Reason         string `json:"reason,omitempty"`
+	RankValues     []string `json:"rank_values,omitempty"`
+	Requirement    string   `json:"requirement,omitempty"`
+	Warning        string   `json:"warning,omitempty"`
+	Excludes       []int    `json:"excludes"`
+	Column         int      `json:"column"`
+	RequiredRank   int      `json:"required_rank"`
+	Tree           int      `json:"tree"`
+	Tier           int      `json:"tier"`
+	RequiredPoints int      `json:"required_points"`
+	Rank           int      `json:"rank"`
+	MaxRank        int      `json:"max_rank"`
+	NextDetail     string   `json:"next_detail,omitempty"`
+	Requires       []int    `json:"requires"`
+	Kind           string   `json:"kind"`
+	Preview        string   `json:"preview,omitempty"`
+	Name           string   `json:"name"`
+	Detail         string   `json:"detail"`
+	Learned        bool     `json:"learned"`
+	Action         string   `json:"action,omitempty"`
+	Reason         string   `json:"reason,omitempty"`
 }
 
 func (f *fieldSession) initTalents(dir string) error {
@@ -366,6 +425,9 @@ func (f *fieldSession) initTalents(dir string) error {
 		if limit < 1 || limit > 5 {
 			return fmt.Errorf("invalid talent rank %d", limit)
 		}
+	}
+	if err := b.linkTrees(); err != nil {
+		return err
 	}
 	if len(b.Steps) != 51 {
 		return fmt.Errorf("invalid training curve")
@@ -407,9 +469,10 @@ func (f *fieldSession) initTalents(dir string) error {
 			}
 		}
 		c.details = make([][]string, len(c.tree))
+		c.rankValues = make([][]string, len(c.tree))
 		for i, n := range c.tree {
-			limit := b.Ranks[talentPositions[i].local]
-			if strings.Count(n.Detail, "#") != 1 {
+			limit := b.Ranks[b.positions[i].local]
+			if strings.Count(n.Detail, "#") != 1 || strings.Contains(n.Detail, "#%") != n.percentage() {
 				return fmt.Errorf("missing talent value in %s", n.Name)
 			}
 			c.details[i] = make([]string, limit+1)
@@ -418,11 +481,14 @@ func (f *fieldSession) initTalents(dir string) error {
 					return fmt.Errorf("no gain from %s rank %d", n.Name, rank)
 				}
 				c.details[i][rank] = n.detail(rank, limit)
+				if n.percentage() && limit > 1 {
+					c.rankValues[i] = append(c.rankValues[i], strconv.FormatFloat(math.Round(n.power(rank, limit)*10000)/100, 'f', -1, 64)+"%")
+				}
 			}
 		}
 		b.Classes[id] = c
 		for _, n := range slices.Concat(c.tree, b.Lessons[id]) {
-			if n.Value <= 0 || n.Name == "" || n.Detail == "" {
+			if n.Value <= 0 || n.Name == "" || n.Detail == "" || n.percentage() && (n.Value >= 1 || !strings.Contains(n.Detail, "%")) {
 				return fmt.Errorf("invalid talent %s", n.Name)
 			}
 			switch n.Kind {
@@ -526,7 +592,7 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	if n := f.lesson(id); n.Name != "" {
 		v.Lesson = n.Name + " · " + n.Detail
 	}
-	for i, pos := range talentPositions {
+	for i, pos := range b.positions {
 		rank := t.talentRank(slot, i)
 		v.TreeSpent[pos.tree] += rank
 		v.Spent += rank
@@ -544,11 +610,11 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	}
 	signatures := f.signatures()
 	for i, n := range class.tree {
-		pos := t.buildPosition(slot, i)
+		pos := t.buildPosition(slot, b.positions[i])
 		rank := t.talentRank(slot, i)
 		limit := b.Ranks[pos.local]
 		c := talentChoice{
-			Name: n.Name, Detail: class.details[i][max(1, rank)], Kind: n.Kind, Requires: pos.requires,
+			Name: n.Name, RankValues: class.rankValues[i], Detail: class.details[i][max(1, rank)], Kind: n.Kind, Requires: pos.requires,
 			Column: pos.column, RequiredRank: pos.requiredRank, Excludes: pos.excludes,
 			Learned: rank > 0, Rank: rank, MaxRank: limit, Tree: pos.tree, Tier: pos.tier, RequiredPoints: pos.tier * 5,
 		}
@@ -571,10 +637,11 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 		case rank >= limit:
 			c.Reason = "Max rank"
 		case rank == 0 && !pos.unlocked(&t, slot):
-			c.Reason = "Requires " + class.tree[c.Requires[0]].Name
+			c.Reason = "Requires "
 			if c.RequiredRank > 1 {
-				c.Reason += fmt.Sprintf(" rank %d", c.RequiredRank)
+				c.Reason += fmt.Sprintf("rank %d in ", c.RequiredRank)
 			}
+			c.Reason += class.tree[c.Requires[0]].Name
 			if len(c.Requires) > 1 {
 				c.Reason += " or " + class.tree[c.Requires[1]].Name
 			}
@@ -614,6 +681,11 @@ func (f *fieldSession) chooseTalent(id, action string) {
 		t.Builds[slot] = 0
 		t.Ranks[slot] = ""
 		t.LegacyRanks[slot] = ""
+		for i, balance := range f.talentFractions {
+			if balance.hero == id {
+				f.talentFractions[i] = talentFractions{}
+			}
+		}
 		f.Progress.Message = fmt.Sprintf("%s • Talent points refunded for %d gold", h.Name, v.ResetCost)
 	} else {
 		matches := func(c talentChoice) bool { return c.Action == key }
@@ -662,7 +734,7 @@ func (f *fieldSession) talent(i int, kind string) float64 {
 	for j, n := range b.Classes[h.ClassID].tree {
 		if n.Kind == kind {
 			if rank := t.talentRank(slot, j); rank > 0 {
-				total += n.power(rank, b.Ranks[talentPositions[j].local])
+				total += n.power(rank, b.Ranks[b.positions[j].local])
 			}
 		}
 	}
@@ -695,12 +767,21 @@ func (f *fieldSession) trainedValues(s fieldSkill) fieldSkill {
 	switch s.ID {
 	case "mend", "slash", "spark":
 		s.Cooldown = max(.8, s.Cooldown-f.talent(i, "cooldown"))
-		s.Cost = max(1, s.Cost-int(f.talent(i, "cost")))
+		if rate := f.talent(i, "cost"); rate > 0 && s.Cost > 0 {
+			s.baseCost = s.Cost
+			s.Cost = max(1, s.Cost-f.talentDelta(i, manaSavings, s.Cost, rate, false))
+		}
 		s.Duration = max(0, s.Duration-f.talent(i, "cast"))
 	}
 	return s
 }
 func (f *fieldSession) attackImpact(e *foeState, i, amount int, kind string) int {
+	amount = f.strikeAmount(e, i, amount, kind, true)
+	e.Threat[i] += f.damageThreat(i, amount)
+	return amount
+}
+
+func (f *fieldSession) strikeAmount(e *foeState, i, amount int, kind string, apply bool) int {
 	add := f.talent(i, kind)
 	if f.rules.Foes[e.Kind].Boss {
 		add += f.talent(i, "slayer")
@@ -725,9 +806,7 @@ func (f *fieldSession) attackImpact(e *foeState, i, amount int, kind string) int
 	} else {
 		add += f.talent(i, "close")
 	}
-	amount += int(add)
-	e.Threat[i] += f.damageThreat(i, amount)
-	return amount
+	return amount + f.talentDelta(i, strikeDamage, amount, add, apply)
 }
 
 func (f *fieldSession) damageThreat(i, amount int) float64 {
@@ -737,25 +816,31 @@ func (f *fieldSession) damageThreat(i, amount int) float64 {
 	}
 	return threat
 }
-func (f *fieldSession) healingImpact(i, target, amount int) int {
-	amount += int(f.talent(i, "restore"))
+func (f *fieldSession) healingImpact(i, target, amount int, apply bool) int {
+	rate := f.talent(i, "restore")
 	if f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
-		amount += int(f.talent(i, "rescue"))
+		rate += f.talent(i, "rescue")
 	}
-	return amount
+	return amount + f.talentDelta(i, spellHealing, amount, rate, apply)
 }
-func (f *fieldSession) mitigate(victim, amount int, heavy, guarded bool) int {
+
+func (f *fieldSession) mitigate(victim, amount int, heavy, guarded, apply bool) int {
+	if amount <= 1 {
+		return 1
+	}
+	var rate float64
 	if resolve := f.talent(victim, "resolve"); resolve > 0 && f.Progress.HP[victim]*2 < f.member(f.Progress, victim).MaxHP {
-		amount -= int(resolve)
+		rate += resolve
 	}
 	if heavy {
-		amount -= int(f.talent(victim, "heavy"))
+		rate += f.talent(victim, "heavy")
 	}
 	if guarded {
-		amount -= int(f.talent(victim, "block"))
+		rate += f.talent(victim, "block")
 	}
-	return max(1, amount)
+	return max(1, amount-f.talentDelta(victim, guardReduction, amount, rate, apply))
 }
+
 func (f *fieldSession) inChallengeReach(e *foeState, i int) bool {
 	return e.Chasing && e.dist(f.Members[i]) <= 8
 }

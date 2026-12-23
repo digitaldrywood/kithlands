@@ -48,7 +48,7 @@ func TestTalentBranches(t *testing.T) {
 		t.Fatal("stale purchase")
 	}
 	trainNode(t, f, "alden", 1)
-	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, 10, true, f.guarded(0)) != 9 {
+	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, 100, true, f.guarded(0), true) != 99 {
 		t.Fatal("overspent or no mitigation")
 	}
 	f.cast("guard")
@@ -121,13 +121,10 @@ func TestTalentLinkedRanks(t *testing.T) {
 	trainNode(t, f, id, next)
 	v := f.talentFrame(id)
 	for tree := range 3 {
-		for tier, row := range talentRows {
+		for tier, row := range book.Layouts[tree].Rows {
 			for column, local := range row {
 				if local < 0 {
 					continue
-				}
-				if tree == 1 {
-					column = 3 - column
 				}
 				node := v.Choices[talentIndex(tree, local)]
 				if node.Tree != tree || node.Tier != tier || node.Column != column || node.Excludes == nil || node.Requires == nil {
@@ -162,7 +159,8 @@ func TestTalentRoles(t *testing.T) {
 	if !f.mesh.clear(f.Members[striker], e.point) {
 		t.Fatal("no clear five-metre shot for Rook")
 	}
-	if damage := f.attackImpact(e, striker, 40, "spark"); damage != 41 {
+	e.HP = e.MaxHP
+	if damage := f.attackImpact(e, striker, 100, "spark"); damage != 101 {
 		t.Fatal("ranged damage", damage)
 	}
 	if f.threatTarget(e, 0) != striker {
@@ -173,13 +171,13 @@ func TestTalentRoles(t *testing.T) {
 		t.Fatal("challenge failed to pull attention")
 	}
 	f.Progress.HP[0] = 1
-	if f.healingImpact(2, 0, 10) != 13 {
+	if f.healingImpact(2, 0, 100, true) != 103 {
 		t.Fatal("rescue bonus")
 	}
 	for _, s := range f.frame(false).Skills {
 		switch s.ID {
 		case "mend":
-			if s.Cost != 22 || s.Cooldown != 7.5 {
+			if s.baseCost != 23 || s.Cost != 22 || s.Cooldown != 7.5 {
 				t.Fatal("wrong trained heal", s)
 			}
 		case "spark":
@@ -611,22 +609,22 @@ func TestTalentHealthAndBossEffects(t *testing.T) {
 	class.tree = slices.Clone(class.tree)
 	f.rules.Mastery.Trees.Classes[f.hero("alden").ClassID] = class
 	for n, kind := range []string{"fury", "slayer", "resolve"} {
-		class.tree[n].Kind, class.tree[n].Value = kind, float64((n+2)*f.rules.Mastery.Trees.Ranks[talentPositions[n].local])
+		class.tree[n].Kind, class.tree[n].Value = kind, float64((n+2)*f.rules.Mastery.Trees.Ranks[f.rules.Mastery.Trees.positions[n].local])/100
 		trainNode(t, f, "alden", n)
 	}
 	foe := &foeState{}
 	foe.Kind, foe.HP, foe.MaxHP = "goblin", 20, 20
 	hp := f.member(f.Progress, 0).MaxHP
 	f.Progress.HP[0] = (hp + 1) / 2
-	if f.attackImpact(foe, 0, 10, "attack") != 10 || f.mitigate(0, 10, false, false) != 10 {
+	if f.attackImpact(foe, 0, 100, "attack") != 100 || f.mitigate(0, 100, false, false, true) != 100 {
 		t.Fatal("health effects active above threshold")
 	}
 	f.Progress.HP[0]--
-	if f.attackImpact(foe, 0, 10, "attack") != 12 || f.mitigate(0, 10, false, false) != 6 || f.mitigate(0, 3, false, false) != 1 {
+	if f.attackImpact(foe, 0, 100, "attack") != 102 || f.mitigate(0, 100, false, false, true) != 96 || f.mitigate(0, 1, false, false, true) != 1 {
 		t.Fatal("low health bonuses")
 	}
 	foe.Kind = "warden_hound"
-	if f.attackImpact(foe, 0, 10, "attack") != 15 {
+	if f.attackImpact(foe, 0, 100, "attack") != 105 {
 		t.Fatal("named boss did not trigger slayer")
 	}
 }
@@ -718,7 +716,7 @@ func TestTalentUptime(t *testing.T) {
 			default:
 				s := f.rankAbility(f.tacticSkill("mend"), f.hero(hero.ID), member, f.level(), false)
 				trained := f.trainedValues(s)
-				if trained.Cost < 1 || float64(s.Cost-trained.Cost) != f.talent(member, "cost") {
+				if trained.Cost < 1 || s.Cost-trained.Cost != int(math.Round(float64(s.Cost)*f.talent(member, "cost"))) {
 					t.Fatalf("mana reduction %v clipped to %d", f.talent(member, "cost"), s.Cost-trained.Cost)
 				}
 				t.Logf("opening heal %d mana after reductions", trained.Cost)
@@ -861,5 +859,108 @@ func TestTalentLegacyFork(t *testing.T) {
 	pulse(g, fieldCommand{Action: v.Reset})
 	if g.Masteries[id].LegacyRanks[slot] != "" || !g.Masteries[id].Forks[slot] || g.talentFrame(id).Spent != 0 || g.Gold != 0 {
 		t.Fatal("reset did not enforce current paths")
+	}
+}
+
+func TestTalentScalingWithGear(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(5020)
+	for range 5 {
+		trainNode(t, f, "alden", 2)
+	}
+	node := f.talentFrame("alden").Choices[2]
+	if !slices.Equal(node.RankValues, []string{"2%", "4%", "6%", "8%", "10%"}) || !strings.Contains(node.Detail, "10%") {
+		t.Fatalf("Vanguard ranks disagree with effect: %+v", node)
+	}
+	foe := &foeState{}
+	foe.HP, foe.MaxHP = 100000, 100000
+	for _, base := range []int{10, 100, 500} {
+		if damage := f.attackImpact(foe, tank, base, "slash"); damage != base+base/10 {
+			t.Fatalf("10%% strike on %d dealt %d", base, damage)
+		}
+	}
+	oldPower, _, _ := f.bonus(tank)
+	f.Equipment = append(f.Equipment, fieldItem{OwnerID: "alden", Equipped: true, Power: 50})
+	power, _, _ := f.bonus(tank)
+	if power <= oldPower {
+		t.Fatal("test weapon did not add power")
+	}
+	before := f.talentFractions
+	damage, threat := f.projectAttack(tank, foe, 10, "slash")
+	if f.talentFractions != before || damage != int(math.Round(float64(10+power)*1.1)) || threat != f.damageThreat(tank, damage) {
+		t.Fatal("preview consumed carry or ignored gear", damage, power, threat)
+	}
+	start := foe.HP
+	f.hit(foe, tank, 10, "slash")
+	if start-foe.HP != damage {
+		t.Fatalf("forecast %d hit %d", damage, start-foe.HP)
+	}
+}
+
+func TestTalentFractionalRanks(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(5020)
+	trainNode(t, f, "alden", 1)
+	trainNode(t, f, "alden", 2)
+	trainNode(t, f, "mira", 0)
+	trainNode(t, f, "mira", 2)
+	foe := &foeState{}
+	foe.HP, foe.MaxHP = 10000, 10000
+	attack, heal, received, mana := 0, 0, 0, 0
+	for range 100 {
+		before := f.talentFractions
+		prediction := f.strikeAmount(foe, tank, 7, "slash", false)
+		restore := f.healingImpact(healer, tank, 7, false)
+		reduced := f.mitigate(tank, 7, true, false, false)
+		s := f.trainedValues(fieldSkill{ID: "mend", Owner: healer, Cost: 7})
+		if f.talentFractions != before {
+			t.Fatal("a forecast spent a fractional bonus")
+		}
+		if prediction != f.attackImpact(foe, tank, 7, "slash") || restore != f.healingImpact(healer, tank, 7, true) || reduced != f.mitigate(tank, 7, true, false, true) {
+			t.Fatal("impact disagrees with preview")
+		}
+		f.startCooldown(s)
+		mana += s.Cost
+		attack += prediction
+		heal += restore
+		received += reduced
+	}
+	if attack != 714 || heal != 707 || received != 693 || mana != 679 {
+		t.Fatal(attack, heal, received, mana)
+	}
+}
+
+func TestTalentAlternatePaths(t *testing.T) {
+	for _, tree := range []int{1, 2} {
+		f := fresh(t)
+		f.awardXP(5020)
+		train := func(local, count int) {
+			for range count {
+				trainNode(t, f, "alden", talentIndex(tree, local))
+			}
+		}
+		train(0, 5)
+		train(1, 3)
+		if tree == 1 {
+			train(2, 2)
+		} else {
+			train(4, 2)
+			train(5, 1)
+		}
+		train(6, 2)
+		train(12, 3)
+		view := f.talentFrame("alden")
+		if view.Choices[talentIndex(tree, 7)].Action == "" || (view.Choices[talentIndex(tree, 15)].Action != "") != (tree == 1) {
+			t.Fatal("alternate prerequisites ignored", tree)
+		}
+		train(7, 1)
+		if f.talentFrame("alden").Choices[talentIndex(tree, 15)].Action != "" {
+			t.Fatal("exclusive path available after branch purchase")
+		}
+		if err := f.checkTraining(&f.expedition); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

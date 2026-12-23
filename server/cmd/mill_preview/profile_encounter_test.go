@@ -20,7 +20,7 @@ func TestIcebreakerThreat(t *testing.T) {
 		f.Masteries["vara"] = track
 		f, e := startProfileFight(t, f)
 		level := f.heroLevel("vara")
-		if f.signatures() != signature || level < f.rules.ApprenticeLevel || f.talent(striker, "control") <= 1 {
+		if f.signatures() != signature || level < f.rules.ApprenticeLevel || f.talent(striker, "control") != .06 {
 			t.Fatal("missing Frostblade training", level, signature)
 		}
 		p := f.profilePair(striker).Normal
