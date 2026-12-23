@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Loot on a slope
+
+All ten moving enemy families could fall at x = 0.167 m on a ramp after the server reported the kill at x = 3 m. The 2.83 m difference exceeded the 2.5 m pickup radius. In d6460e52 each enemy starts its collapse at the server location with the ground height sampled there. The headless field_loot_pose_test.gd passed all ten at y = 0.7 m, including separate checks for partial looting, release and respawn. The field_creature_contact_test.gd suite passed.
+
+Compare the [wolf](proofs/expedition-partyfalls-RvQ7X4Lo/wolf.webp) and [archer](proofs/expedition-partyfalls-RvQ7X4Lo/goblin.webp). The upper two rows show Metal and the lower two show Chrome. Each starts with the party view, then shows the start of the fall, 39%, 62%, the held pose and the pickup view. The shield partly covers the wolf in the side view and Chrome renders deeper shadows. The snout was 100 pixels outside the central pickup area in both runs. The archer’s hood was inside it.
+
+I used independent copies of TestPartyFixture with FIELD_DEATH=1, FIELD_DEATH_PARTY=1 and FIELD_SCENARIO on the embedded Mac run, then FIELD_DEATH=1 for the browser export and FIELD_DEATH_PARTY=1 node client/e2e/expedition-benchmark.mjs 23463. Both runs captured 20 frames at 1280×720. Right-clicking collected drop-2 and drop-3 and cleared both bodies. The sloped kill was a separate regression test. The regular release passed node client/e2e/expedition-return.mjs 23464 alden --timing. The preview on 23403 served the same package and retained its save byte for byte.
+
 ## December 22 · Turning to greet a rider
 
 A host facing away from an approaching rider needs two planted steps to turn. In 48 of 54 rear approaches at 6.67 m/s, hosts still faced more than 0.2 radians away at 1.1 m. The 54 approaches on foot at 4.6 m/s passed. Stationary speakers now begin turning at 12 m, leaving the wave and eye contact at their original distances. I ran godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --arrivals with camera smoothing. All 108 cases passed across nine ancestries, both directions, both speeds and 24, 60 and 120 Hz. The largest final error was 0.021 radians.
