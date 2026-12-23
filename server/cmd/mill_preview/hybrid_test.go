@@ -399,6 +399,15 @@ func TestRangedExchange(t *testing.T) {
 }
 
 func TestRicochetDrill(t *testing.T) {
+	ricochetDrill(t, false)
+}
+
+func TestRicochetRelay(t *testing.T) {
+	ricochetDrill(t, true)
+}
+
+func ricochetDrill(t *testing.T, relay bool) {
+	t.Helper()
 	f := marchingTrio(t)
 	f.unlock("kest")
 	f.swap("kest")
@@ -408,10 +417,22 @@ func TestRicochetDrill(t *testing.T) {
 	f.rest(&f.Progress)
 	first := f.foe("watch")
 	f.Leader, f.Target = striker, first.ID
-	f.warp(first.add(point{X: 5.4}))
 	second := f.foe("archer")
 	second.point = first.add(point{Z: 3})
-	for _, e := range []*foeState{first, second} {
+	last := first
+	foes := []*foeState{first, second}
+	if relay {
+		last = f.foe("briar")
+		first.point = point{X: 50, Z: 4}
+		second.point = point{X: 47, Z: 5}
+		last.point = point{X: 45, Z: 7}
+		foes = append(foes, last)
+	}
+	f.warp(first.add(point{X: 5.4}))
+	for _, e := range foes {
+		if relay {
+			e.Bind = 12
+		}
 		e.Chasing, e.Timer = true, 12
 		e.Threat[tank] = 400
 	}
@@ -453,8 +474,8 @@ func TestRicochetDrill(t *testing.T) {
 		}
 		v = pulse(g, fieldCommand{})
 	}
-	if len(hits) != 3 || hits[0] != first.ID || hits[1] != second.ID || hits[2] != first.ID {
-		t.Fatal("expected Third flight to return to the first thrower", hits)
+	if len(hits) != 3 || hits[0] != first.ID || hits[1] != second.ID || hits[2] != last.ID {
+		t.Fatalf("expected Third flight to end on %s, got %v", last.ID, hits)
 	}
 	if dest != "" {
 		if err := os.Link(file, dest); err != nil {

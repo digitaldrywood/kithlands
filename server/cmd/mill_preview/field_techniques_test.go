@@ -315,7 +315,8 @@ func TestTechniqueSignatures(t *testing.T) {
 	}
 }
 
-func TestTechniquePaidCastAndNoPhantomBounce(t *testing.T) {
+func ricochetParty(t *testing.T) *fieldSession {
+	t.Helper()
 	f := marchingTrio(t)
 	f.unlock("kest")
 	f.swap("kest")
@@ -332,6 +333,53 @@ func TestTechniquePaidCastAndNoPhantomBounce(t *testing.T) {
 		e.Chasing = j < 2
 	}
 	f.Target = f.Foes[0].ID
+	return f
+}
+
+func TestThirdFlightTrajectory(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		third     point
+		obstacles []fieldRect
+		lethal    bool
+		want      int
+	}{
+		{name: "five metres from second", third: point{X: 5, Z: 9}, want: 2},
+		{name: "lethal second", third: point{X: 5, Z: 8}, lethal: true, want: 2},
+		{name: "too far from second", third: point{X: 5, Z: -4}, want: 0},
+		{name: "wall after second", third: point{X: 8}, obstacles: []fieldRect{{point: point{X: 6.5, Z: 2}, W: .6, D: .6}}, want: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := ricochetParty(t)
+			f.mesh = makeMesh([]fieldRect{{W: 24, D: 24}}, tc.obstacles)
+			first, second, third := &f.Foes[0], &f.Foes[1], &f.Foes[2]
+			second.point = point{X: 5, Z: 4}
+			third.point, third.Chasing = tc.third, true
+			if tc.lethal {
+				second.HP = 1
+			}
+			f.resolveCast("spark", first)
+			if (second.HP == 0) != tc.lethal {
+				t.Fatal("unexpected second impact", second.HP)
+			}
+			count := 0
+			for _, ev := range f.events {
+				if ev.Kind == "link" {
+					count++
+					if ev.BounceFrom != second.ID || ev.Target != f.Foes[tc.want].ID {
+						t.Fatalf("third arrow from %s hit %s, want %s", ev.BounceFrom, ev.Target, f.Foes[tc.want].ID)
+					}
+				}
+			}
+			if count != 1 {
+				t.Fatal("expected one third arrow", f.events)
+			}
+		})
+	}
+}
+
+func TestTechniquePaidCastAndNoPhantomBounce(t *testing.T) {
+	f := ricochetParty(t)
 	s := f.readiness(f.ability(f.tacticSkill("spark")))
 	f.cast("spark")
 	if f.Mana[striker] != 100-float64(s.Cost) || f.Cooldowns["spark"] != s.Cooldown {

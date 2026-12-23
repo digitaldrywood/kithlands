@@ -111,7 +111,8 @@ if (flank) {
   assert.equal(groundSpell?.label, "rockfall");
   assert(!process.argv.includes("--dodge"), "Keep the tank still for --flank");
 }
-const ricochet = process.argv.includes("--ricochet");
+const relay = process.argv.includes("--relay");
+const ricochet = relay || process.argv.includes("--ricochet");
 const lane = ricochet || process.argv.includes("--lane");
 const hybrids = process.argv.includes("--hybrids");
 const heritageCounter = process.argv.includes("--heritage-counter");
@@ -200,7 +201,10 @@ const [fixture, destination] = reckoning
       : hybrids
         ? ["TestHybridDrill", "KITHLANDS_HYBRID_FIXTURE"]
         : ricochet
-          ? ["TestRicochetDrill", "KITHLANDS_RICOCHET_FIXTURE"]
+          ? [
+              relay ? "TestRicochetRelay" : "TestRicochetDrill",
+              "KITHLANDS_RICOCHET_FIXTURE",
+            ]
           : lane
             ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
             : melee
@@ -1672,7 +1676,7 @@ try {
     assert.deepEqual(event.flight, [
       ["1", "watch"],
       ["watch", "archer"],
-      ["archer", "watch"],
+      ["archer", relay ? "briar" : "watch"],
     ]);
     for (let i = 0; i < 17; i++) {
       await shot("bounce-" + i);

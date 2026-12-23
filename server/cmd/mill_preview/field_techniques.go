@@ -387,8 +387,16 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 		if hits < 2 {
 			return false
 		}
-		center, radius, limit = k.target.point, 5, 1
-		bounceFrom = second
+		for i := range f.Foes {
+			if f.Foes[i].ID == second {
+				center, bounceFrom = f.Foes[i].point, second
+				break
+			}
+		}
+		if bounceFrom == "" {
+			return false
+		}
+		radius, limit = 5, 1
 	case "prism":
 		radius, limit = 8, 3
 	case "roots":
