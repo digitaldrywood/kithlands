@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Kiln newt tail
+
+The four rigid sections of the kiln newt’s tail now bend where they meet. Each root follows the preceding joint while the outer part keeps its rotation and the original contact point. In the [run and windup](proofs/expedition-tail-oO57oFwD/run.webp) and [release and recovery](proofs/expedition-tail-oO57oFwD/vent.webp) the first two rows show Metal and the last two show Chrome. Each pair shows rigid joints above the weighted version. The change is subtle at rest. Look under the first two raised spines as the newt lifts its tail.
+
+The first native comparison lost the tail in the first frame and used a different bridge. I discarded it and reran with 0f3e2739, which lets the Mac draw three frames before capture and uses the same starting offset as the Chrome benchmark. Both render the same gameplay code from ac75a26e. FIELD_NEWT_FIT=1 with the embedded Metal profile and FIELD_NEWT_FIT=1 node client/e2e/expedition-benchmark.mjs 23470 produced identical camera arrays for all 16 views.
+
+The headless field_bank_test.gd, field_creature_contact_test.gd and field_loot_pose_test.gd suites passed. The lowest measured newt vertex stayed 9 mm above each of three planes. The rig tests exercise all four joints on hatchlings, hunters and guardians through movement, impact, collapse and revival. In the [regular build](proofs/expedition-tail-oO57oFwD/play.webp), node client/e2e/expedition-party-battle.mjs 23471 --vent --windup and --vent --touch --reduced --dodge passed. The touch view crops part of the tail on the right. The package served on 23403 matched the tested build and the save remained byte-identical.
+
 ## December 22 · Vault targeting and reflected light
 
 Compare the [Belfry Queen](proofs/expedition-vaultview-CEiAFEGI/belfry.webp), [Iron Steward](proofs/expedition-vaultview-CEiAFEGI/steward.webp) and [Vesper](proofs/expedition-vaultview-CEiAFEGI/hound.webp). Each pair shows the preview and selection on Metal above Chrome. I also checked [portrait selection in Chrome](proofs/expedition-vaultview-CEiAFEGI/portrait.webp). The Steward starts partly hidden by the bridge arch. Selecting him gives a clear shot down the bridge. The mobile check uses End to turn the camera.
