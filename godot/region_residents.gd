@@ -322,8 +322,7 @@ func configure(world: Dictionary) -> void:
 			var square := Vector2(site.x, site.z)
 			_critters.populate("", square, habitats.vale.model)
 			_circle("vale", square)
-			_person("alden", Vector3(site.x - 2., .022, site.z + 1.08), 2, "Courier", true)
-			_instructor("vale")
+			_instructor("vale", Vector3(site.x - 2., .022, site.z + 1.08))
 			break
 
 
@@ -395,8 +394,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 		var plaza := rect.get_center()
 		if room.key == "refuge":
 			_circle(id, plaza)
-			_person(id, Vector3(plaza.x, .022, plaza.y), 2, "Courier")
-			_instructor(id)
+			_instructor(id, Vector3(plaza.x, .022, plaza.y))
 		# Follow a short east-west path in front of the houses, outside navigation.
 		for edge in [] if room.key == "refuge" else [-1, 1]:
 			var lane := plaza + Vector2(edge * 4.79, rect.size.y / 2 + 0.79)
@@ -442,7 +440,7 @@ func townsfolk(role: String, at: Vector3, talk_site := "") -> void:
 		_critters.populate("", Vector2(at.x, at.z), "Newt" if role == "Miner" else "Hare")
 
 
-func _person(id: String, at: Vector3, variant: int, role: String, valley := false) -> void:
+func _person(id: String, at: Vector3, variant: int, role: String, valley := false, outfit := "") -> void:
 	var file := "hero" if id == "alden" else id
 	# Instantiation keeps the meshes but drops the scene reference. Keep one
 	# shared template alive as long as any resident of this ancestry is here.
@@ -460,7 +458,7 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	var look := absi(seed_key.hash())
 	var portrait := _portrait(style, look)
 	preload("res://lineage_style.gd").new().sculpt(rig, file, portrait)
-	var carried := _clothe(body, style, file, look)
+	var carried := _clothe(body, style, file, look, outfit)
 	var contact := Contact.new()
 	if body.has_node("Tail"):
 		contact.swim = Swim.new()
@@ -571,27 +569,28 @@ func _piece(parent: Node3D, key: String, left := false) -> MeshInstance3D:
 
 # Preserve the imported joints for the pose driver while replacing military
 # clothing with a work garment. Leave room for fins, horns and living crowns.
-func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> MeshInstance3D:
+func _clothe(body: MeshInstance3D, role: String, file: String, look: int, outfit := "") -> MeshInstance3D:
 	body.mesh = null
 	body.get_node("Mantle").hide()
 	var shoulder: Vector3 = body.get_node("GloveR").position
 	var width := clampf(shoulder.x / .26, .81, 1.32)
 	var height := shoulder.y / 1.483
-	var jacket := _piece(body, role + "Jacket")
+	var wardrobe := role if outfit.is_empty() else outfit
+	var jacket := _piece(body, wardrobe + "Jacket")
 	jacket.scale = Vector3(width, height, sqrt(width))
 	if file == "fenn" and role != "Courier":
 		jacket.scale.y *= .74
 		jacket.position.y = height * .39
 	var wrap := _piece(body, file + "Wrap")
 	wrap.transform = jacket.transform
-	if file != "fenn" and role in ["Trader", "Courier", "Warden"] and (look >> 14) % 2:
+	if outfit.is_empty() and file != "fenn" and role in ["Trader", "Courier", "Warden"] and (look >> 14) % 2:
 		_piece(body, "TownCoat").transform = jacket.transform
 	var head: MeshInstance3D = body.get_node("Cowl")
 	FINISH.cover(head)
-	var bare := role in ["Trader", "Courier", "Weaver", "Hermit"] and (look >> 19) % 3 == 1
+	var bare := outfit.is_empty() and role in ["Trader", "Courier", "Weaver", "Hermit"] and (look >> 19) % 3 == 1
 	if not bare and file not in ["rook", "kest", "oren", "sol", "fenn"]:
-		var hat_key := role + "Hat"
-		if role in ["Trader", "Courier", "Weaver", "Warden"]:
+		var hat_key: String = {"Pip": "MinerHat", "Pella": "WeaverHat"}.get(outfit, role + "Hat")
+		if outfit.is_empty() and role in ["Trader", "Courier", "Weaver", "Warden"]:
 			match (look >> 17) % 4:
 				1:
 					hat_key = "ReedHat"
@@ -627,7 +626,7 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> Mes
 		sleeve.scale = Vector3(sqrt(width), height, sqrt(width))
 	var wrist: MeshInstance3D = body.get_node("GloveL/WristL")
 	var wares := role == "Trader" and (look >> 13) % 2 == 1
-	var carried := _piece(wrist, "ProduceWork" if wares else role + "Work")
+	var carried := _piece(wrist, "ProduceWork" if wares else wardrobe + "Work")
 	carried.position = Vector3(-.036, -.323, .132)
 	if role in ["Warden", "Courier"]:
 		var light := OmniLight3D.new()
@@ -661,8 +660,12 @@ func _footwear(body: Node3D, side: String, width: float, role: String) -> void:
 	shoe.material_override = _work_hide
 
 
-func _instructor(place: String) -> void:
+func _instructor(place: String, at: Vector3) -> void:
+	var valley := place == "vale"
+	var outfit: String = {"vale": "Pip", "alden": "Pella"}.get(place, "")
+	_person("alden" if valley else place, at, 2, "Courier", valley, outfit)
 	var entry: Dictionary = locals.back()
+	entry.day_tool = entry.prop.mesh
 	entry.duty = place
 	entry.stride = 0.
 	var tag := Label3D.new()
@@ -1605,7 +1608,7 @@ func _shift(entry: Dictionary, t: float, watch: int, check: float, dt: float) ->
 	var stow := 1. - lamp - scroll
 	var night := phase >= .5
 	if light.visible != night:
-		carried.mesh = _mesh_cache.WardenWork if night else _mesh_cache.CourierWork
+		carried.mesh = _mesh_cache.WardenWork if night else entry.get("day_tool", _mesh_cache.CourierWork)
 		light.visible = night
 	light.light_energy = lamp * (1.54 + sin(t * 8.) * .14 + check * .81)
 	var arm: Node3D = body.get_node("GloveL")

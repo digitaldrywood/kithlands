@@ -316,9 +316,9 @@ def courier_sleeve(o):
         o.thread(copper, seam, 0.005, 4)
 
 
-def coat(role):
-    outer, trim, sash = dye[role]
-    o = Part(role + "Jacket", (0, 0, 0))
+def coat(role, trainer="", palette=None):
+    outer, trim, sash = palette or dye[role]
+    o = Part((trainer or role) + "Jacket", (0, 0, 0))
     artisan = role in ("Weaver", "Miner")
     length = {
         "Courier": 0.799,
@@ -329,11 +329,16 @@ def coat(role):
         "Warden": 0.61,
     }[role]
 
+    if trainer == "Pella":
+        length = 0.665
+
     def folds(p, a, j):
         x, y, z = p
         r = max(0, 1 - j / 5)
         f = 1 + r * (0.051 * cos(a * 10 + 0.41 * j) + 0.023 * sin(6 * a - 0.35 * j))
         f += 0.011 * sin(5 * a + 2 * j) if j < 8 else 0
+        if trainer == "Pella":
+            y += r * (0.078 * sin(a) - 0.033 * cos(5 * a))
         return (
             x * f,
             y + r * (0.018 * cos(7 * a) - 0.051 * (1 - cos(a)) + 0.017 * sin(a * 3)),
@@ -384,7 +389,7 @@ def coat(role):
                 (1.15, 0.193, 0.159),
                 (0.952, 0.209, 0.189),
                 (0.787, 0.247, 0.191),
-                (0.594, 0.279, 0.219),
+                (0.673 if trainer else 0.594, 0.279, 0.219),
             ]
         ):
             row = [
@@ -442,7 +447,7 @@ def coat(role):
             y = 1.086 + j * 0.045
             o.thread(trim, [(-0.051, y, 0.176), (0.043, y + 0.018, 0.176)], 0.005, 5)
             o.ball(gold, 0.045, y + 0.018, 0.179, 0.009, 0.009, 0.008, 7)
-        if role == "Courier":
+        if role == "Courier" and not trainer:
             rucksack(o)
     o.loft(
         [hide, sash, hide],
@@ -459,6 +464,100 @@ def coat(role):
             o.thread(
                 trim, [(x, 1.026, 0.159), (x + 0.04 * s, 0.924, 0.22)], [0.003, 0.013]
             )
+    return o
+
+
+def trainers():
+    pip = coat("Miner", "Pip", (pine, "e1a652", "982f25"))
+    for side in (-1, 1):
+        pip.thread(
+            hide,
+            [(side * 0.16, 1.44, -0.084), (-side * 0.136, 0.978, -0.156)],
+            0.024,
+        )
+    for i in range(3):
+        y = 1.057 + i * 0.111
+        pip.thread(
+            ("95492f", "bc6837", "cb8952")[i],
+            [(-0.19, y, -0.198), (0, y + 0.011, -0.224), (0.19, y, -0.198)],
+            0.066,
+            9,
+        )
+        for side in (-1, 1):
+            pip.thread(
+                ink,
+                [(side * 0.095, y, -0.217), (side * 0.134, y, -0.212)],
+                0.072,
+                9,
+            )
+    for side in (-1, 1):
+        pip.thread(
+            hide,
+            [(side * 0.05, 1.216, 0.202), (side * 0.008, 1.158, 0.205)],
+            0.011,
+        )
+        pip.ball(gold, side * 0.055, 1.222, 0.20, 0.016, 0.016, 0.008, 6)
+    hammer = Part("PipWork", (0, 0, 0))
+    hammer.thread(russet, [(0, -0.114, 0), (0, 0.186, 0)], [0.03, 0.022], 9)
+    hammer.thread(hide, [(0, -0.089, 0), (0, 0.062, 0)], 0.034, 10)
+    hammer.trim(brass, 0, 0.074, 0, 0.028, 0.028, 0.009, 10)
+    hammer.thread(
+        "41404a",
+        [(0, 0.146, z) for z in (-0.079, -0.024, 0.043, 0.075, 0.099)],
+        [0.021, 0.053, 0.053, 0.039, 0.046],
+        8,
+    )
+    hammer.thread("b2bcbe", [(0, 0.146, 0.098), (0, 0.146, 0.117)], 0.047, 8)
+    box(hammer, (0, 0.148, 0), (0.054, 0.019, 0.015), brass)
+
+    lagoon, flax, madder = "155867", "ffe4a6", "bc492e"
+    pella = coat("Courier", "Pella", (lagoon, flax, madder))
+    for front in (-1, 1):
+        rows = []
+        for j, (y, d, w) in enumerate(
+            [(1.427, 0.154, 0.214), (1.29, 0.197, 0.194), (1.138, 0.172, 0.154),
+             (1.098, 0.174, 0.143), (1.072, 0.177, 0.137)]
+        ):
+            row = []
+            for i in range(-7, 8):
+                t = i / 7
+                point = (
+                    w * t,
+                    y + abs(t) * 0.094 * (j / 4),
+                    front * (d - 0.063 * t * t + 0.004 * cos(4 * i)),
+                )
+                row.append(point)
+                if rows and i > -7:
+                    tint = (flax, "369694", madder, flax)[j - 1]
+                    if j == 2 and i % 3 == 0:
+                        tint = lagoon
+                    pella.face(tint, rows[-1][i + 6], row[-2], point, rows[-1][i + 7])
+            rows.append(row)
+        for x, y, z in rows[-1][::2]:
+            pella.thread(flax, [(x, y, z), (x * 1.14, y - 0.057, z * 1.18)], [0.009, 0.004], 5)
+    box(pella, (0, 0.999, -0.184), (0.144, 0.016, 0.051), hide)
+    for i, tint in enumerate((madder, flax, "52b9ae")):
+        x = 0.095 * (i - 1)
+        pella.thread(
+            hide, [(x, 0.81, -0.217), (x, 1.014, -0.217)], 0.019, 7
+        )
+        pella.thread(
+            tint, [(x, 0.834, -0.217), (x, 0.978, -0.217)], 0.045, 10
+        )
+    shuttle = Part("PellaWork", (0, 0, 0))
+    shuttle.thread(flax, [(0, -0.081, 0), (0, 0.085, 0)], 0.029, 10)
+    for side in (-1, 1):
+        shuttle.thread(
+            "984427",
+            [(0, y, side * z) for y, z in (
+                (-0.132, 0), (-0.084, 0.046), (0.083, 0.046),
+                (0.147, 0.031), (0.183, 0)
+            )],
+            [0.005, 0.013, 0.013, 0.014, 0.005],
+            7,
+        )
+    for y in (-0.068, 0.064, 0.079):
+        shuttle.trim(madder, 0, y, 0, 0.021, 0.058, 0.006, 12)
 
 
 def sleeve(role):
@@ -761,6 +860,7 @@ for role in dye:
     sleeve(role)
     headgear(role)
     work(role)
+trainers()
 additional_pieces()
 for part in parts:
     part.build()

@@ -1066,8 +1066,7 @@ func _instructor_crossing(model: String, hz: int, direction: float) -> void:
 	check(mount.setup(model), model + " missing mount")
 	mount.position.z = .6 * direction
 	mount.rotation.y = .4
-	residents._person("alden", Vector3(-6. * direction, 0., 0.), 2, "Courier")
-	residents._instructor("alden")
+	residents._instructor("alden", Vector3(-6. * direction, 0., 0.))
 	var entry: Dictionary = residents.locals.back()
 	var rig: Node3D = entry.rig
 	rig.rotation.y = PI * .5 * direction
@@ -1129,8 +1128,7 @@ func _instructor_crossing(model: String, hz: int, direction: float) -> void:
 
 
 func _instructor_return(id: String, hz: int) -> void:
-	residents._person(id, Vector3.ZERO, 2, "Courier")
-	residents._instructor(id)
+	residents._instructor(id, Vector3.ZERO)
 	var entry: Dictionary = residents.locals.back()
 	var rig: Node3D = entry.rig
 	rig.rotation.y = PI * .5
@@ -1174,8 +1172,7 @@ func _instructor_return(id: String, hz: int) -> void:
 func _instructor_route(id: String, hz: int) -> void:
 	var grade := Vector2(.1, -.06)
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
-	residents._person(id, Vector3.ZERO, 2, "Courier")
-	residents._instructor(id)
+	residents._instructor(id, Vector3.ZERO)
 	var entry: Dictionary = residents.locals.back()
 	var rig: Node3D = entry.rig
 	var patch: WARDROBE.Contact = entry.contact
@@ -2148,6 +2145,49 @@ func _blinks(id: String) -> void:
 	residents.unload(id)
 
 
+func _training_tools() -> void:
+	var out := OS.get_environment("STUDIO_OUT")
+	var stage := SubViewport.new()
+	stage.size = Vector2i(1080, 720)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	residents.reparent(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 2.55
+	camera.position = Vector3(0., 1.58, 5.)
+	camera.look_at(Vector3(0., .96, 0.))
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+	residents._instructor("vale", Vector3(-8., .022, .63))
+	residents._person("alden", Vector3(-279.79, .022, 7.79), 2, "Courier")
+	residents._instructor("alden", Vector3(-325., .022, 0.))
+	for i in 3:
+		var entry: Dictionary = residents.locals[i]
+		var style: String = ["Pip", "Courier", "Pella"][i]
+		var item: MeshInstance3D = entry.prop
+		check(item.mesh == residents._mesh_cache[style + "Work"], style + " tool")
+		check(entry.body.get_children().any(func(node): return node is MeshInstance3D and node.mesh == residents._mesh_cache[style + "Jacket"]), style + " jacket")
+		entry.rig.position = Vector3((i - 1) * 1.16, 0., 0.)
+	for watch in [1, 2, 3, 0]:
+		for frame in 66:
+			for entry in residents.locals:
+				POSE.traveler_pose(entry.rig, frame / 60., .3, 0.)
+				residents._shift(entry, frame / 60., watch, .55, 1. / 60.)
+		for entry in residents.locals:
+			var expected: Mesh = residents._mesh_cache.WardenWork if watch >= 2 else entry.get("day_tool", residents._mesh_cache.CourierWork)
+			check(entry.prop.mesh == expected, "lost work tool at shift change")
+		if out and watch != 3:
+			for view in ["front", "side", "rear"]:
+				for entry in residents.locals:
+					entry.rig.rotation.y = {"front": -.23, "side": PI * .48, "rear": PI}[view]
+				await RenderingServer.frame_post_draw
+				var path := out.path_join("tools-%d-%s.png" % [watch, view])
+				check(stage.get_texture().get_image().save_png(path) == OK, "capture " + path)
+	print("Checked trainer views and shift tools")
+
+
 func _run() -> void:
 	for role in WARDROBE.CUTS:
 		var identities := {}
@@ -2160,6 +2200,10 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--training-tools" in OS.get_cmdline_user_args():
+		await _training_tools()
+		quit(int(failed))
+		return
 	if "--couriers" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			_courier_paths(id)
