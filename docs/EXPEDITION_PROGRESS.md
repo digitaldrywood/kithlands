@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Standing and running jumps on Metal
+
+I ran FIELD_JUMP_STUDY=1 on the M1 Max at 1280×720 with --embedded --debug --display-driver embedded --audio-driver Dummy and a 60 FPS cap. The first pass showed [a worker covering Alden at the apex](proofs/expedition-jumps-uB0Ivvhq/worker.webp). The recorder changed the camera without checking the new line of sight. On 122261a2 each view and the restored play camera use the same bystander visibility check as the game. All 432 sample records matched the previous run, including camera, lift, timing, contacts and travel. The fix affected visibility only.
+
+I inspected [Alden](proofs/expedition-jumps-uB0Ivvhq/alden.webp), [Rook](proofs/expedition-jumps-uB0Ivvhq/rook.webp), [Mira](proofs/expedition-jumps-uB0Ivvhq/mira.webp), [Brin](proofs/expedition-jumps-uB0Ivvhq/brin.webp), [Kest](proofs/expedition-jumps-uB0Ivvhq/kest.webp), [Fenn](proofs/expedition-jumps-uB0Ivvhq/fenn.webp), [Vara](proofs/expedition-jumps-uB0Ivvhq/vara.webp), [Oren](proofs/expedition-jumps-uB0Ivvhq/oren.webp), [Sol](proofs/expedition-jumps-uB0Ivvhq/sol.webp). Each sheet reads from preparation to the planted pose, first standing and then moving, in side, rear and play views. Apex lift ranges from Brin’s 0.58 m to Kest’s 1.24 m. Fenn’s fins pass behind the counter from the side and Rook’s nearer brazier crosses the boots in the moving study. The higher play view keeps both jumps readable. This review covers sampled poses alongside the earlier Chrome study. Continuous playback, including mount and rider motion, remains a separate check.
+
 ## December 22 · The plazas on Apple silicon
 
 [The 155 MiB local app](../client/tmp/expedition-23365/Kithlands.app) contains the two benchmark regions, neck fitting and Archivist phase changes from 6c8aa9f3. It predates Vara’s winter dial. I built it with `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23365 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. The bundle passed `codesign --verify --deep --strict`. All 206 shared JSON files matched. Each of the 38 distinct founder and class pairs passed headless hero creation, homeland arrival, first quest and save reload. The matched Metal views used the Godot editor binary with the embedded display. I did not open the packaged app in a foreground window.
