@@ -2202,9 +2202,15 @@ func _beyond_study() -> void:
 		"vault": Vector2(208, 0), "court": Vector2(350, 22),
 	}
 	if _caverns:
-		anchors = {
-			"hound": Vector2(350, -44), "belfry": Vector2(296, 0), "lock": Vector2(246, -106),
-		}
+		anchors.clear()
+		var chambers := {"hound": "hound", "belfry": "belfry", "amber_lock_boss": "lock"}
+		for room in game.world.vault:
+			if chambers.has(room.id):
+				anchors[chambers[room.id]] = Vector2(room.x, room.z)
+		if anchors.size() != chambers.size():
+			push_error("Missing cavern in the world packet")
+			_failed = true
+			return
 	elif _tracks:
 		anchors = {
 			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),
@@ -2254,6 +2260,12 @@ func _beyond_study() -> void:
 			await get_tree().create_timer(.8).timeout
 			await RenderingServer.frame_post_draw
 			await _capture_climate(place, view, active)
+		if _caverns:
+			game.camera.global_position = target + Vector3(-2., 3.1, 1.)
+			_focus_study(target + Vector3(-4., 3.4, -10.))
+			await get_tree().create_timer(.8).timeout
+			await RenderingServer.frame_post_draw
+			await _capture_climate(place, "wall", active)
 		if _track_weather:
 			var report: Dictionary = packet.sky.duplicate()
 			report.look = "auto"

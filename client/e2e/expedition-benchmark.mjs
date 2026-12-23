@@ -139,8 +139,8 @@ if ([roots, rails, banks, foundations, beyond].filter(Boolean).length > 1)
   throw Error(
     "Run FIELD_ROOTS, FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
   );
-const climateViews = trackWeather
-  ? ["wide", "near", "weather"]
+const climateViews = trackWeather || caverns
+  ? ["wide", "near", caverns ? "wall" : "weather"]
   : roots
     ? ["roots", "border"]
     : rails
@@ -329,6 +329,7 @@ function checkClimate(views, fronts) {
       if (!sample) throw Error("Missing climate view " + key);
       const pose = JSON.stringify(checkView(key, sample, sample.layered));
       baseline ??= pose;
+      const district = caverns ? (place === "hound" ? "court" : "vault") : place;
       const clear = place === "fenn" ? "Clear tide" : "Fair";
       if (
         (pairedClimate
@@ -339,7 +340,7 @@ function checkClimate(views, fronts) {
         sample.density <= 0 ||
         !Number.isFinite(sample.curve) ||
         (sample.layered ? sample.curve <= 0 : sample.curve !== 0) ||
-        sample.active !== place ||
+        sample.active !== district ||
         sample.front !==
           (view === "weather" || (beyond && !trackWeather) ? front : clear) ||
         sample.hour !== (view === "moon" ? 22 : 12) ||
