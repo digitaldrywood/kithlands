@@ -3,13 +3,14 @@ extends MeshInstance3D
 ## instance of each shape per recipient, including overlapping party heals.
 const ImpactMesh := preload("res://impact_mesh.gd")
 const PAINT := preload("res://support_bloom.gdshader")
+const SCHOOLS := {"Oathkeeper": 1, "Field Alchemist": 2, "Fen Druid": 3}
 static var shared: ArrayMesh
 var elapsed := 0.0
 var duration := 0.0
 var paint := ShaderMaterial.new()
 
 
-static func land(target: Node3D, hit: Dictionary, quiet: bool) -> void:
+static func land(target: Node3D, hit: Dictionary, quiet: bool, party: Array = []) -> void:
 	var guard: bool = hit.kind == "guard"
 	if not guard and (hit.kind != "mend" or hit.amount >= 0):
 		return
@@ -25,7 +26,13 @@ static func land(target: Node3D, hit: Dictionary, quiet: bool) -> void:
 	elif passive and bloom.visible:
 		# Small recovery ticks should never interrupt a full cast.
 		return
-	bloom.start(guard, quiet, passive)
+	var school := 0
+	if not guard and not passive:
+		for member in party:
+			if member.id == hit.get("actor", ""):
+				school = SCHOOLS.get(member.get("class_name", ""), 0)
+				break
+	bloom.start(guard, quiet, passive, school)
 
 
 func _ready() -> void:
@@ -38,9 +45,10 @@ func _ready() -> void:
 	material_override = paint
 
 
-func start(guard: bool, quiet: bool, passive: bool) -> void:
+func start(guard: bool, quiet: bool, passive: bool, school: int) -> void:
 	elapsed = 0.
 	duration = .52 if passive else .94 if guard else .84
+	paint.set_shader_parameter("school", school)
 	paint.set_shader_parameter("guarded", guard)
 	paint.set_shader_parameter("still", quiet)
 	paint.set_shader_parameter("subtle", passive)

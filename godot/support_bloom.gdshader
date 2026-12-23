@@ -5,6 +5,7 @@ uniform float age;
 uniform bool guarded;
 uniform bool still;
 uniform bool subtle;
+uniform int school = 0;
 varying float strength;
 varying float spark;
 
@@ -24,8 +25,8 @@ void vertex() {
 		float radius = 0.62 + 0.34 * fract(8.31 * p) + 0.14 * s;
 		float angle = spin + s * (guarded ? -0.25 : 1.0);
 		at = vec3(radius * cos(angle), 0.16 + s * (1.1 + seed), radius * sin(angle));
-		float size = (0.035 + seed * 0.07) * sin(PI * s);
-		vec3 offset = vec3(side, (2.0 * u - 1.0) * 1.8, 0.0) * size;
+		float size = (school == 2 ? 0.063 + seed * 0.09 : 0.035 + seed * 0.07) * sin(PI * s);
+		vec3 offset = vec3(side, (2.0 * u - 1.0) * (school == 2 ? 1.0 : 1.8), 0.0) * size;
 		at += transpose(mat3(MODELVIEW_MATRIX)) * offset;
 		if (still || subtle) {
 			strength = 0.0;
@@ -39,6 +40,26 @@ void vertex() {
 		vec2 rim = vec2(cos(angle), sin(angle));
 		vec2 panel_edge = rim * radius + vec2(-rim.y, rim.x) * side * (0.03 + 0.38 * spread);
 		at = vec3(panel_edge.x, 0.13 + u * (0.68 + 0.71 * brace), panel_edge.y);
+	} else if (school == 1) {
+		float rise = smoothstep(0.0, 0.48, t);
+		float arch = 1.0 - abs(2.0 * u - 1.0);
+		float angle = spin + (u - 0.5) * 0.92;
+		float radius = 0.67 + rise * 0.15;
+		float height = 0.13 + rise * (0.61 + 0.67 * sqrt(arch)) + t * 0.27;
+		at = vec3(radius * cos(angle), height + side * 0.155, radius * sin(angle));
+	} else if (school == 2) {
+		float lane = mod(round(p * 6.0), 2.0);
+		float angle = spin + (u + t * 1.85) * (lane == 0.0 ? 1.0 : -1.0) * 1.91;
+		float radius = 0.73 + 0.14 * sin(PI * u + t * 4.0);
+		float height = 0.08 + (0.85 + lane * 0.9) * t + 0.23 * u;
+		at = vec3(radius * cos(angle), height + side * 0.12, radius * sin(angle));
+	} else if (school == 3) {
+		float open_leaf = smoothstep(0.0, 0.62, t);
+		float curl = sin(PI * u);
+		float radius = 0.38 + u * open_leaf * 0.59 + 0.22 * curl;
+		float angle = spin + u * 0.55 + side * 0.35 * curl;
+		float height = 0.08 + u * (0.52 + open_leaf * 1.13) + 0.13 * curl;
+		at = vec3(radius * cos(angle), height, radius * sin(angle));
 	} else {
 		// Stagger the two whorls of three petals. The bright tip reaches the
 		// shoulder while the fading tail still marks the recipient's feet.
@@ -64,7 +85,13 @@ void fragment() {
 	float y = abs(2.0 * UV.y - 1.0);
 	vec3 color;
 	float opacity;
-	if (spark > 0.5) {
+	if (spark > 0.5 && school == 2) {
+		vec2 center = UV * 2.0 - 1.0;
+		float d = length(center);
+		float gloss = 1.0 - smoothstep(0.04, 0.38, length(center - vec2(0.27, 0.4)));
+		color = mix(vec3(0.03, 0.94, 0.93), vec3(0.89, 1.0, 1.0), gloss);
+		opacity = (0.22 + d * 0.67 + gloss) * (1.0 - smoothstep(0.69, 0.99, d));
+	} else if (spark > 0.5) {
 		float d = abs(2.0 * x - 1.0) + y;
 		color = vec3(1.0, 0.92, 0.53);
 		opacity = 1.0 - smoothstep(0.13, 0.95, d);
@@ -75,6 +102,19 @@ void fragment() {
 		float sheen = exp(-abs(x - 0.5 + 0.28 * y) * 20.0);
 		color = mix(vec3(0.10, 0.51, 1.0), vec3(1.0, 0.72, 0.22), rim);
 		opacity = 0.11 + 0.30 * bevel + 0.47 * rim + 0.24 * sheen;
+	} else if (school == 1) {
+		float line = 1.0 - smoothstep(0.10, 0.35, y);
+		color = mix(vec3(1.0, 0.51, 0.04), vec3(1.0, 1.0, 0.61), line);
+		opacity = (0.57 * (1.0 - y) + 0.56 * line) * smoothstep(0.0, 0.15, min(x, 1.0 - x));
+	} else if (school == 2) {
+		float bead = length(vec2(fract(x * 4.0) * 2.0 - 1.0, y * 1.32));
+		color = mix(vec3(0.01, 0.87, 0.74), vec3(0.75, 1.0, 1.0), 1.0 - smoothstep(0.0, 0.62, bead));
+		opacity = (0.27 * (1.0 - y) + 0.8 * (1.0 - smoothstep(0.28, 0.85, bead))) * smoothstep(0.0, 0.42, x);
+	} else if (school == 3) {
+		float vein = 1.0 - smoothstep(0.025, 0.15, y);
+		float edge = smoothstep(0.74, 0.98, y);
+		color = mix(vec3(0.035, 0.77, 0.06), vec3(0.81, 1.0, 0.24), max(vein, edge * x));
+		opacity = (0.28 + vein * 0.61 + edge * 0.41) * smoothstep(0.0, 0.34, x);
 	} else {
 		float core = exp(-y * y * 22.0);
 		float veil = exp(-y * y * 3.0);
