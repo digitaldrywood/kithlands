@@ -18,6 +18,7 @@ const splitGuide = ["guide", "story"].find((s) =>
   process.argv.includes("--opening-" + s),
 );
 const bells = process.argv.includes("--bells");
+const vaultDoor = process.argv.includes("--vault-door");
 const choir = process.argv.includes("--choir");
 const retryBell = process.argv.includes("--retry-bell");
 const ledger = process.argv.includes("--ledger");
@@ -103,13 +104,15 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
-    KITHLANDS_COUNCIL_BELLS: choir
-      ? "choir"
-      : retryBell
-        ? "retry"
-        : bells
-          ? "1"
-          : "",
+    KITHLANDS_COUNCIL_BELLS: vaultDoor
+      ? "seal"
+      : choir
+        ? "choir"
+        : retryBell
+          ? "retry"
+          : bells
+            ? "1"
+            : "",
     KITHLANDS_COUNCIL_SPLIT_GUIDE: splitGuide ? "1" : "",
     KITHLANDS_COUNCIL_CROSSING: crossing ?? "",
     KITHLANDS_COUNCIL_ROUTE: mapRoute ?? "",
@@ -278,7 +281,20 @@ async function run() {
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
-  await frame((f) => f.party?.length, 60000);
+  const arrival = await frame((f) => f.party?.length, 60000);
+  if (vaultDoor) {
+    assert.deepEqual([...arrival.rung_bells].sort(), ["dawn", "dusk"]);
+    assert(arrival.party[0].x < 285);
+    await shot("silent-door");
+    const crossing = frame((f) => f.party?.[0]?.x > 285);
+    await press("f");
+    const entered = await crossing;
+    assert.deepEqual(entered.rung_bells, arrival.rung_bells);
+    await shot("belfry");
+    assert.deepEqual(errors, []);
+    console.log("PASS restored both bell lights and entered the belfry");
+    return;
+  }
   if (splitGuide) {
     assert.equal(hero, "rook");
     await press("r");
@@ -322,11 +338,13 @@ async function run() {
     return;
   }
   if (bells) {
+    assert.deepEqual(arrival.rung_bells, ["dusk"]);
     const ready = frame((f) =>
       f.quests?.some((q) => q.id === "bells" && q.ready),
     );
     await press("f");
     const state = await ready;
+    assert.deepEqual([...state.rung_bells].sort(), ["dawn", "dusk"]);
     const quest = state.quests.find((q) => q.id === "bells");
     assert.equal(quest.action, "use:vault_exit");
     assert.match(quest.description, /scouts see us/);

@@ -812,7 +812,7 @@ func TestCouncilFixture(t *testing.T) {
 			e.HP = 1
 			f.warp(e.point)
 		}
-	} else if os.Getenv("KITHLANDS_COUNCIL_BELLS") == "1" {
+	} else if mode == "1" || mode == "seal" {
 		f.questItem("done:mine", 1)
 		f.warp(f.place("shaft").point)
 		if !f.questAction("quest:accept:bells") {
@@ -821,7 +821,12 @@ func TestCouncilFixture(t *testing.T) {
 		f.questSite(f.place("gateway"))
 		f.questSite(f.place("dusk"))
 		f.journalAction("pin:bells")
-		visitTree(f.place("dawn").point)
+		if mode == "seal" {
+			f.questSite(f.place("dawn"))
+			visitTree(f.place("vault_seal").point)
+		} else {
+			visitTree(f.place("dawn").point)
+		}
 	} else if first := os.Getenv("KITHLANDS_COUNCIL_CROSSING"); first != "" {
 		f.warp(f.place("warden").point)
 		if !f.questAction("quest:accept:letter") {
