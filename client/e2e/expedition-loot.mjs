@@ -34,15 +34,19 @@ const charm = process.argv.includes("--charm");
 const camp = process.argv.includes("--camp");
 const battle = process.argv.includes("--battle");
 const supplies = process.argv.includes("--supplies");
+const engineer = process.argv.includes("--engineer");
 const reefglass = process.argv.includes("--reefglass");
 const save = join(dir, "fixture.json");
-const fixture = reefglass ? "TestFieldArchiveAftermath" : "TestLootFixture";
+const [fixture, fixtureKey] = engineer
+  ? ["TestFieldEngineerFixture", "KITHLANDS_ENGINEER_FIXTURE"]
+  : reefglass
+    ? ["TestFieldArchiveAftermath", "KITHLANDS_REEFGLASS_FIXTURE"]
+    : ["TestLootFixture", "KITHLANDS_LOOT_FIXTURE"];
 execFileSync("go", ["test", ".", "-run", "^" + fixture + "$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
     ...process.env,
-    [reefglass ? "KITHLANDS_REEFGLASS_FIXTURE" : "KITHLANDS_LOOT_FIXTURE"]:
-      save,
+    [fixtureKey]: save,
     KITHLANDS_LOOT_ROUTE: routed ? "1" : "0",
     KITHLANDS_LOOT_SUPPLIES: supplies ? "1" : "0",
     KITHLANDS_LOOT_ARMOR: charm
@@ -128,11 +132,12 @@ try {
     portrait = { width: 840, height: 1020 };
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: landscape,
-    hasTouch: reefglass
-      ? process.argv.includes("--touch")
-      : space
-        ? touchSpace
-        : !rebound,
+    hasTouch:
+      reefglass || engineer
+        ? process.argv.includes("--touch")
+        : space
+          ? touchSpace
+          : !rebound,
     headless: true,
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -245,9 +250,70 @@ try {
   }
 
   const start = await enter();
-  if (!reefglass) assert.equal(start.auto_loot, clickLoot);
+  if (!reefglass && !engineer) assert.equal(start.auto_loot, clickLoot);
   const walking = supplies || process.argv.includes("--walking");
-  if (reefglass) {
+  if (engineer) {
+    assert.equal(start.frontier.next_site, "cf07");
+    assert.deepEqual(start.frontier.rescued, ["cf03"]);
+    function checkCrew({ frontier }, stage) {
+      assert.equal(frontier.stage, stage);
+      assert.deepEqual(frontier.rescued, ["cf03", "cf07"]);
+      assert.equal(!!frontier.crew, stage === 8);
+      assert.equal(frontier.escort, stage === 8 ? "Cragborn engineers" : "");
+    }
+    await shot("cage");
+    await Promise.all([
+      frame((f) => f.gathering === "cf07"),
+      page.keyboard.press("f"),
+    ]);
+    await shot("raising");
+    const joined = await frame((f) => f.frontier?.next_site === "cf08");
+    checkCrew(joined, 8);
+    assert(joined.frontier.crew.range < 3);
+    await shot("freed");
+    await page.mouse.move(750, 400);
+    await page.mouse.down({ button: "right" });
+    await page.mouse.move(690, 400);
+    await page.mouse.up({ button: "right" });
+    await page.keyboard.down("q");
+    try {
+      for (const x of [555, 520, 488, 481.7]) {
+        const along = await frame((f) => f.party[0].x < x, 25000);
+        checkCrew(along, 8);
+        assert(along.frontier.crew.range < 3);
+        assert(Math.abs(along.party[0].z + 40) < 1);
+        if (x === 481.7) break;
+        await page.screenshot({ path: join(dir, "road-" + x + ".png") });
+      }
+    } finally {
+      await page.keyboard.up("q");
+    }
+    const arrived = await frame((f) => f.frontier?.crew?.range <= 2.31);
+    checkCrew(arrived, 8);
+    const crew = arrived.frontier.crew;
+    const distance = Math.hypot(crew.x - 480, crew.z + 40);
+    console.log("Arrival", arrived.party[0].x, arrived.party[0].z, distance);
+    assert(distance > 3 && distance <= 5);
+    await shot("halt");
+    const [safe] = await Promise.all([
+      frame((f) => f.frontier?.next_site === "cf09"),
+      page.keyboard.press("f"),
+    ]);
+    checkCrew(safe, 9);
+    const begin = performance.now();
+    for (const ms of [0, 200, 400, 650, 1000, 1500, 2000]) {
+      await page.waitForTimeout(Math.max(0, begin + ms - performance.now()));
+      await page.screenshot({ path: join(dir, "arrival-" + ms + ".png") });
+    }
+    const restored = await restart();
+    assert.equal(restored.frontier.next_site, "cf09");
+    checkCrew(restored, 9);
+    await shot("restored");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Engineer reached Caravan halt and stayed rescued on reload.",
+    );
+  } else if (reefglass) {
     assert.equal(start.frontier.next_site, "cf16");
     assert.equal(start.frontier.aftermath, true);
     const touch = process.argv.includes("--touch");

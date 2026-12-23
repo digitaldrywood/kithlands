@@ -841,6 +841,10 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			_round(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), visitors)
 			_ground(entry, point)
 			continue
+		if entry.has("rescue_target"):
+			_rescue(entry, point, clock, clampf(get_process_delta_time(), .0001, .1))
+			_ground(entry, point)
+			continue
 		if entry.has("guide"):
 			if _escort(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), visitors):
 				_ground(entry, point)
@@ -1544,6 +1548,55 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			leg.place(offset, lift, pitch, bank, 0., 0., contact)
 
 
+func reset_escort(entry: Dictionary) -> void:
+	_release_stance(entry)
+	for key in [
+		"turn_angle", "pivot", "start_yaw", "reversal", "brake", "launch", "last_report", "report_age",
+		"velocity", "rate", "stride", "settle", "destination", "departure",
+		"round_center", "round_direction", "round_offset", "round_idle", "lane_origin", "lane_width"
+	]:
+		entry.erase(key)
+	for leg in entry.get("legs", []):
+		leg.thigh.rotation = Vector3.ZERO
+		leg.planted = Vector3.INF
+		leg.reset_bone_poses()
+		leg.correction = Transform3D.IDENTITY
+	entry.body.position.x = 0.
+
+
+func _depart(entry: Dictionary) -> void:
+	var arm: Node3D = entry.body.get_node("GloveR")
+	var wrist: Node3D = arm.get_node("WristR")
+	entry.departure = {
+		"elapsed": 0., "arm": arm.quaternion, "wrist": wrist.quaternion,
+		"palm": entry.hand.quaternion, "open": entry.hand.get_blend_shape_value(0),
+		"curl": entry.hand.get_blend_shape_value(1), "gaze": entry.eyes.get_blend_shape_value(1),
+		"lean": entry.body.rotation.z, "tilt": entry.body.get_node("Cowl").rotation.z,
+		"pitch": entry.body.get_node("Cowl").rotation.x,
+	}
+	entry.erase("attention")
+	entry.erase("inclination")
+	entry.stride = 0.
+
+
+func _rescue(entry: Dictionary, player: Vector3, t: float, dt: float) -> void:
+	var rig: Node3D = entry.rig
+	var at: Vector3 = entry.rescue_target
+	if not at.is_finite() or at.distance_squared_to(player) >= 450.:
+		rig.hide()
+		return
+	at.y = rig.position.y
+	if not rig.visible or not entry.has("stride"):
+		reset_escort(entry)
+		_depart(entry)
+		if not rig.visible or rig.position.distance_squared_to(at) > 100.:
+			rig.position = at
+		rig.show()
+	if at.distance_squared_to(rig.position) < 100.:
+		entry.last_report = Vector2(at.x, at.z)
+	_pursue(entry, {}, at, player, t, dt, true)
+
+
 func _escort(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> bool:
 	var guide: Dictionary = fellow.escort(entry.guide)
 	if fellow.waiting(entry.guide):
@@ -1573,34 +1626,11 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: 
 			return true
 	var departing := entry.erase("resting_guide")
 	if not guide or not entry.has("stride") or departing:
-		_release_stance(entry)
-		for key in [
-			"turn_angle", "pivot", "start_yaw", "reversal", "brake", "launch", "last_report", "report_age",
-			"velocity", "rate", "stride", "settle", "destination", "departure",
-			"round_center", "round_direction", "round_offset", "round_idle", "lane_origin", "lane_width"
-		]:
-			entry.erase(key)
-		for leg in entry.get("legs", []):
-			leg.thigh.rotation = Vector3.ZERO
-			leg.planted = Vector3.INF
-			leg.reset_bone_poses()
-			leg.correction = Transform3D.IDENTITY
+		reset_escort(entry)
 		if not guide:
-			entry.body.position.x = 0.
 			rig.position = entry.home
 			return false
-		var arm: Node3D = entry.body.get_node("GloveR")
-		var wrist: Node3D = arm.get_node("WristR")
-		entry.departure = {
-			"elapsed": 0., "arm": arm.quaternion, "wrist": wrist.quaternion,
-			"palm": entry.hand.quaternion, "open": entry.hand.get_blend_shape_value(0),
-			"curl": entry.hand.get_blend_shape_value(1), "gaze": entry.eyes.get_blend_shape_value(1),
-			"lean": entry.body.rotation.z, "tilt": entry.body.get_node("Cowl").rotation.z,
-			"pitch": entry.body.get_node("Cowl").rotation.x,
-		}
-		entry.erase("attention")
-		entry.erase("inclination")
-		entry.stride = 0.
+		_depart(entry)
 	var at := Vector3(guide.x, rig.position.y, guide.z)
 	rig.visible = at.distance_squared_to(player) < 450.
 	if rig.visible:

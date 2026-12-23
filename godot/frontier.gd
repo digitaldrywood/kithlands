@@ -40,7 +40,7 @@ const CREWS := {
 	"cf14": "rook",
 	"cf17": "vara"
 }
-const POSE = preload("res://pose.gd")
+const LANDINGS := {"cf03": "cf04", "cf07": "cf08", "cf11": "cf14"}
 var _world: Dictionary
 var _weather: Node3D
 var _boundary: Rect2
@@ -237,6 +237,48 @@ func _sync() -> void:
 		if marker.has("lights"):
 			for i in 3:
 				marker.lights[i].visible = rescued.size() > i
+	_sync_crew(rescued, repaired)
+
+
+func _sync_crew(rescued: Array, repaired: Array) -> void:
+	for uid in LANDINGS:
+		var landing: String = LANDINGS[uid]
+		if not _markers.has(uid) or not _markers.has(landing):
+			continue
+		var crew: Dictionary = _markers[uid]
+		var actor: Dictionary = crew.actor
+		var arrived := "cf15" in repaired or int(_progress.get("stage", 0)) > landing.trim_prefix("cf").to_int()
+		if uid in rescued and arrived:
+			actor.home = _markers[landing].position + Vector3(2.2, 0., 1.9)
+			actor.rescue_target = actor.home
+		elif rescued and uid == rescued.back() and _progress.get("crew"):
+			var route: Dictionary = _progress.crew
+			actor.rescue_target = Vector3(route.x, 0., route.z)
+		elif actor.erase("rescue_target"):
+			residents.reset_escort(actor)
+			actor.home = crew.home
+			actor.rig.position = crew.home
+	var pilot = _progress.get("pilot")
+	if not pilot:
+		if _pilot:
+			_pilot.erase("talk_site")
+			_pilot.rescue_target = Vector3.INF
+			_pilot.rig.hide()
+		return
+	var at := Vector3(pilot.x, 0., pilot.z)
+	if _pilot.is_empty():
+		residents.townsfolk("Trader", at)
+		_pilot = residents.locals.back()
+		_pilot.prop.hide()
+	if _progress.get("bell"):
+		_pilot.erase("talk_site")
+		_pilot.rescue_target = at
+	else:
+		if _pilot.erase("rescue_target"):
+			residents.reset_escort(_pilot)
+			_pilot.rig.position = at
+		_pilot.home = at
+		_pilot.talk_site = _progress.next_site
 
 
 # Only terrain and incidental dressing belong to the streaming ring.
@@ -264,63 +306,9 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
-	var saved: Array = _progress.get("rescued", [])
-	var escort: String = (
-		str(saved.back())
-		if not saved.is_empty() and not _progress.get("escort", "").is_empty()
-		else ""
-	)
-	var walking: Node3D
-	var facing := 0.0
-	for uid in ["cf03", "cf07", "cf11"]:
-		if not _markers.has(uid):
-			continue
-		var crew: Dictionary = _markers[uid]
-		var actor: Dictionary = crew.actor
-		if uid == escort:
-			var route: Dictionary = _progress.get("crew", {})
-			var dest := Vector3(route.get("x", point.x), point.y, route.get("z", point.z))
-			var leader: Node3D = actor.rig
-			if leader.position.distance_squared_to(dest) > 64:
-				leader.position = dest
-			if leader.position.distance_squared_to(dest) > 0.024:
-				walking = leader
-				facing = atan2(dest.x - leader.position.x, dest.z - leader.position.z)
-			leader.position = leader.position.lerp(dest, 1 - exp(-get_process_delta_time() * 5.9))
-			actor.home = leader.position
-		else:
-			actor.home = crew.home
-			actor.rig.position = crew.home
-	var pilot = _progress.get("pilot")
-	if pilot:
-		var at := Vector3(pilot.x, 0, pilot.z)
-		if _pilot.is_empty():
-			residents.townsfolk("Trader", _markers["cf02"].position)
-			_pilot = residents.locals.back()
-			_pilot.prop.hide()
-			_pilot.rig.hide()
-		if _progress.get("bell"):
-			_pilot.erase("talk_site")
-		else:
-			_pilot.talk_site = _progress.next_site
-		var rig: Node3D = _pilot.rig
-		if not rig.visible or rig.position.distance_squared_to(at) > 64:
-			rig.position = at
-		if rig.position.distance_squared_to(at) > .024:
-			walking = rig
-			facing = atan2(at.x - rig.position.x, at.z - rig.position.z)
-		rig.position = rig.position.lerp(at, 1. - exp(-get_process_delta_time() * 5.9))
-		_pilot.home = rig.position
 	residents.follow(point, false, visitors)
-	if not pilot and not _pilot.is_empty():
-		_pilot.rig.hide()
 	_stream(p)
 	var t := Time.get_ticks_msec() * 0.001
-	if walking:
-		walking.rotation.y = lerp_angle(
-			walking.rotation.y, facing, 1 - exp(-get_process_delta_time() * 13.0)
-		)
-		POSE.pose(walking, t, true, 0.0, false)
 	_focus.scale = Vector3.ONE * (1.0 + sin(t * 3.2) * 0.08)
 	for globe in _globes:
 		if globe.position.distance_squared_to(point) > 600:

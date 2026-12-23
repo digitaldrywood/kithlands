@@ -306,6 +306,32 @@ func TestFieldArchiveWard(t *testing.T) {
 	}
 }
 
+func TestFieldEngineerFixture(t *testing.T) {
+	fixture := os.Getenv("KITHLANDS_ENGINEER_FIXTURE")
+	if fixture == "" {
+		t.Skip("browser escort fixture")
+	}
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.Wins, f.Progress.Battles, f.Progress.BossWins = 1, 1, 1
+	f.questItem("kill:boss", 1)
+	f.awardXP(f.rules.Levels[9])
+	f.Rescue = rescueState{Index: 6, Active: true, Secured: map[string]bool{}}
+	for _, stage := range f.rescue.Stages[:8] {
+		f.Rescue.Secured[stage.Patrol] = true
+	}
+	f.deployFrontier()
+	f.warp(f.place("cf07").point)
+	path := filepath.Join(t.TempDir(), "engineer.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Link(path, fixture); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestFieldArchiveAftermath(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

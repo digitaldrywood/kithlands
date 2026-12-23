@@ -1,0 +1,112 @@
+extends SceneTree
+
+class TestSky extends Node3D:
+	var noise := NoiseTexture2D.new()
+	var surfaces: Array[ShaderMaterial] = []
+	var current := 0
+
+
+var land := preload("res://frontier.gd").new()
+var failed := false
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		failed = true
+
+
+func _run() -> void:
+	var sky := TestSky.new()
+	root.add_child(sky)
+	root.add_child(land)
+	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_frontier.json"))
+	land.setup(world, sky)
+	land._initialize_land()
+	for hz in [30, 60, 120]:
+		land.refresh({})
+		var rescued := []
+		for pair in [["cf03", "cf04"], ["cf07", "cf08"], ["cf11", "cf14"]]:
+			rescued.append(pair[0])
+			_leg(pair[0], pair[1], rescued, hz)
+		_return(rescued, hz)
+	land.free()
+	sky.free()
+	quit(1 if failed else 0)
+
+
+func _leg(uid: String, landing: String, rescued: Array, hz: int) -> void:
+	var actor: Dictionary = land._markers[uid].actor
+	var rig: Node3D = actor.rig
+	var target: Vector3 = land._markers[landing].position
+	var heading := (target - Vector3(land._markers[uid].position)).normalized()
+	var stage := landing.trim_prefix("cf").to_int()
+	var dt := 1. / hz
+	var label := "%s %d Hz" % [uid, hz]
+	if uid == "cf11":
+		for waiting in [12, 13]:
+			land.refresh({"frontier": {"stage": waiting, "rescued": rescued}})
+			check(not actor.has("rescue_target") and rig.position == land._markers[uid].home, "Scouts left before bridge repair")
+	var peak := 0.
+	var slid := 0.
+	var feet := {}
+	var visitor := target + Vector3.UP * 1.8
+	for frame in hz * 6:
+		var t := frame * dt
+		var before := rig.position
+		if frame < hz:
+			var at := target - heading * (4.8 + 5.2 * (1. - t))
+			land.refresh({"frontier": {"stage": stage, "rescued": rescued, "crew": {"x": at.x, "z": at.z}}})
+		elif frame == hz:
+			land.refresh({"frontier": {"stage": stage + 1, "rescued": rescued}})
+		land.residents._rescue(actor, visitor, t, dt)
+		land.residents._ground(actor, visitor)
+		if frame > 0:
+			peak = maxf(peak, before.distance_to(rig.position) * hz)
+		if t >= 5.:
+			check(not actor.has("pivot"), label + " still turning")
+			for leg in actor.get("legs", []):
+				var sole: Vector3 = leg.shoe.global_transform * leg.correction * (Vector3.UP * leg.shoe.get_aabb().position.y)
+				if not feet.has(leg):
+					feet[leg] = sole
+				slid = maxf(slid, sole.distance_to(feet[leg]))
+	print("%s peak %.3f m/s, settled slip %.5f m" % [label, peak, slid])
+	check(peak > 4. and peak < 7., label + " skipped a step")
+	check(actor.contact.swim != null or feet.size() == 2, label + " missing foot placement")
+	check(slid < .01, label + " feet sliding after arrival")
+	check(actor.home.distance_to(target) < 4. and rig.position.distance_to(actor.home) < .002, label + " failed to settle")
+	check(rig.visible and absf(rig.position.y) < .001, label + " jumped with player or vanished")
+
+
+func _return(rescued: Array, hz: int) -> void:
+	land.refresh({})
+	land.refresh({"frontier": {"stage": 1, "done": true, "rescued": rescued, "repaired": ["cf15"]}})
+	for uid in land.LANDINGS:
+		var actor: Dictionary = land._markers[uid].actor
+		var target: Vector3 = land._markers[land.LANDINGS[uid]].position
+		land.residents.follow(target)
+		check(actor.rig.visible and actor.rig.position.distance_to(target) < 4., uid + " missing after postgame reload")
+	var data := {"stage": 15, "next_site": "cf02", "rescued": rescued, "repaired": ["cf15"], "pilot": {"x": 561.75, "z": -119.72}}
+	land.refresh({"frontier": data})
+	var pilot: Dictionary = land._pilot
+	land.residents.follow(pilot.rig.position)
+	check(pilot.talk_site == "cf02", "Missing pilot interaction")
+	data.bell = true
+	data.next_site = "cf01"
+	data.stage = 16
+	data.pilot.x -= 5.
+	land.refresh({"frontier": data})
+	var start: Vector3 = pilot.rig.position
+	for frame in 2 * hz:
+		land.residents._rescue(pilot, start, float(frame) / hz, 1. / hz)
+		if frame == 0:
+			check(start.distance_to(pilot.rig.position) < .25, "Pilot snapped on departure")
+	check(not pilot.has("talk_site") and pilot.rig.position.distance_to(pilot.rescue_target) < .002, "Pilot missed the bell route")
+	data.erase("pilot")
+	land.refresh({"frontier": data})
+	land.residents.follow(start)
+	check(not pilot.rig.visible, "Pilot remained visible after the voyage")
