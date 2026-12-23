@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Roads and dungeon lighting
+
+The local browser preview now serves 2319f69f. The downloaded pack matched the release and the save matched its backup. I checked the Kit quest flow with standard and reduced motion and the touch equipment test with reload on isolated saves. The previously packaged Mac app remains at 32092340.
+
+Compare [before](proofs/expedition-roads-BAexGhNH/before.webp) at 88017572 and [after](proofs/expedition-roads-BAexGhNH/after.webp) at 2319f69f. Each row shows a close pair and a wide pair, Metal then Chrome. The rows cover Brine, Clinker, Amber Court, Delta, Rime, Rowan, the Vale and the Vault. Look at the blue cloak against the Vault floor, snow by the Rime stalls and the shaded path at the Vale market. The [mean absolute difference in median brightness](proofs/expedition-roads-BAexGhNH/exposure.csv) across 16 pairs fell from 42.25 to 5.94 on a 255 point scale. The Vale wide view still differs by 11 points and Chrome casts stronger shadows in Brine.
+
+FIELD_BEYOND=1 runs the profile in scripts/expedition.command mac and client/e2e/expedition-benchmark.mjs on an isolated save. FIELD_BEYOND=1 FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate matched all 16 poses on each revision at 1280×720 with a 42 m far plane and the HUD hidden. The first attempt used different fog limits and was discarded. These views cover noon and the two interior lighting setups. The headless field_grade_test.gd checked travel between 17 grades and a neutral fallback on both rendering methods. The field_region_climate_test.gd starter tests passed 72 samples per method.
+
 ## December 22 · Returning to the stable and the shore
 
 The local browser preview and Apple silicon app use 32092340. I ran node client/e2e/expedition-headwear.mjs 23543 --touch on a new save, tested both motion settings in node client/e2e/expedition-turn.mjs 23543 --keepsake --speaker-left and compared the [creator from the front and side](proofs/expedition-palms-35XnXTxn/creator.jpg) on the previous and new releases. Compare the lowered glove at the right of the image. The previous release is above. The pack served at port 23403 matched the build and the save matched its pre-switch backup.

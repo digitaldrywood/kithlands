@@ -602,7 +602,7 @@ Develop a reusable rendering and shader library covering:
 - [x] Animated caustics
 - [x] Wind-responsive vegetation
 - [x] Environmental particles
-- [ ] Cinematic tone mapping and color grading · [Daylight across nine homelands](EXPEDITION_PROGRESS.md#december-22--daylight-across-nine-homelands) · [Dye on town clothing](EXPEDITION_PROGRESS.md#december-22--dye-on-town-clothing) · [Shaded entrances and snow](EXPEDITION_PROGRESS.md#december-22--shaded-entrances-and-snow) · [Reading the trail after sunset](EXPEDITION_PROGRESS.md#december-22--reading-the-trail-after-sunset) · [Reef and kiln grades, reflections and weather comparisons](proofs/expedition-grade-9dE5o5Hk/README.md) inspected on Mac and Chrome. The Vale, Far Roads and dungeon interiors still need matched grading.
+- [x] Cinematic tone mapping and color grading · [Roads and dungeon lighting](EXPEDITION_PROGRESS.md#december-22--roads-and-dungeon-lighting) · [Daylight across nine homelands](EXPEDITION_PROGRESS.md#december-22--daylight-across-nine-homelands) · [Dye on town clothing](EXPEDITION_PROGRESS.md#december-22--dye-on-town-clothing) · [Shaded entrances and snow](EXPEDITION_PROGRESS.md#december-22--shaded-entrances-and-snow) · [Reading the trail after sunset](EXPEDITION_PROGRESS.md#december-22--reading-the-trail-after-sunset) · [Reef and kiln grades, reflections and weather comparisons](proofs/expedition-grade-9dE5o5Hk/README.md) inspected on Mac and Chrome.
 - [x] Day and night transitions
 - [x] Region-specific weather
 - [x] Rain, snow, fog, ash and storms
