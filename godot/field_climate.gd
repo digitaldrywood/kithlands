@@ -56,6 +56,38 @@ var indoors := false
 # These curves apply after tone mapping, before canvas layers. Compatibility
 # lacks the Forward+ ACES shoulder, so give its darker middle tones more room.
 const GRADES := {
+	"vale": [
+		["020405", "181c1d", "3e4241", "7e817c", "cecdc5", "fffef9"],
+		["030607", "282d2d", "676d68", "adae9f", "e3dfd3", "fffefa"]
+	],
+	"brine": [
+		["030506", "191d1d", "3d4142", "7b8081", "c9cdcb", "fcfefd"],
+		["040708", "272d2f", "626969", "aeb6b5", "e0e5e1", "fdfffe"]
+	],
+	"rowan": [
+		["030505", "191c1c", "3e4140", "7f807b", "cecfc6", "fffefa"],
+		["040606", "272e2c", "646c65", "b7b9a9", "e3e2d7", "fffefa"]
+	],
+	"clinker": [
+		["030306", "1b1b20", "414043", "827e7c", "d0ccc7", "fffdfa"],
+		["050508", "2a2a32", "666467", "b4aca4", "e4dcd4", "fffcf8"]
+	],
+	"rime": [
+		["030508", "191b20", "3d4046", "7f8084", "c8cbd2", "f6f9ff"],
+		["030509", "272b31", "636771", "afb5bd", "dadddf", "f8fbff"]
+	],
+	"delta": [
+		["030405", "191b1d", "3f4141", "81807b", "d3cfc7", "fffef9"],
+		["040607", "262c2f", "646969", "adaea1", "e2ded0", "fffef9"]
+	],
+	"vault": [
+		["020408", "181d24", "3e434a", "7e8287", "ccd1d7", "fbfdff"],
+		["02050a", "232931", "59616a", "989da4", "d5dbe2", "fbfdff"]
+	],
+	"court": [
+		["040306", "1c191e", "424043", "837f7c", "d5cdc6", "fffcf7"],
+		["060508", "27242a", "605b5c", "afa499", "e5dace", "fffcf8"]
+	],
 	"alden": [
 		["020306", "171b1f", "3e4142", "80817f", "d1cfc9", "fffefa"],
 		["030508", "191e21", "454b4c", "94948e", "dbd8cd", "fffefa"]
@@ -99,21 +131,24 @@ var _curves: Dictionary[String, GradientTexture1D] = {}
 func _grade(sky: Environment) -> void:
 	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	sky.adjustment_saturation = .81
-	if active not in GRADES:
+	var place := district if district else active
+	if place.is_empty():
+		place = "vale"
+	if place not in GRADES:
 		sky.adjustment_color_correction = null
 		return
-	if not _curves.has(active):
+	if not _curves.has(place):
 		var curve := Gradient.new()
 		var colors := PackedColorArray()
-		for color in GRADES[active][int(compatibility)]:
+		for color in GRADES[place][int(compatibility)]:
 			colors.append(Color(color))
 		curve.colors = colors
 		curve.offsets = PackedFloat32Array([0., .10, .25, .5, .81, 1.])
 		var texture := GradientTexture1D.new()
 		texture.width = 256
 		texture.gradient = curve
-		_curves[active] = texture
-	sky.adjustment_color_correction = _curves[active]
+		_curves[place] = texture
+	sky.adjustment_color_correction = _curves[place]
 	if compatibility:
 		sky.adjustment_saturation = .74 if active == "rook" else .77
 
