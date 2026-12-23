@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Keeping the thumb extended
+
+[Brin’s intermediate pose](proofs/expedition-thumbs-SSdY1QtX/brin.webp) shows how the thumb used to shorten during release. In cf8d800c the middle shape follows the angle between each pair of joint directions and the mean length of that segment. The old pose is on the left in [all nine pairs](proofs/expedition-thumbs-SSdY1QtX/relax.webp) and [Alden’s wave](proofs/expedition-thumbs-SSdY1QtX/wave.webp). These are Metal studio views. Some finger roots still show small patches of contrasting material.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_thumb_test.gd" to check both wrists on each imported character at five grip weights. The worst deviation in centerline length fell from 19.74% to 5.31%. Alden’s half-open thumb measures 55.57 mm instead of 44.66 mm. The check depends on the authored ring layout. The base positions, triangle indices and fully open position offsets matched in all 18 exported wrists. A second python3 -B scripts/rebuild_field_art.py --only forge_heroes --only forge_kin produced nine identical GLBs.
+
+The FIELD_QUIVERS=1 Chrome profile checked [nine glove close-ups](proofs/expedition-thumbs-SSdY1QtX/hands.webp), nine bracers and seven quivers. Headless field_inspection, field_outfit_motion with --rigs, field_limb, field_emotes, field_class_picker and all nine Mac creation and reload runs passed. The release browser build also passed Alden’s first steps, touch camera and cooking trainer checks.
+
 ## December 23 · Reading a talent before spending
 
 [Iron watch](proofs/expedition-sigils-Q0SaTHpy/1087x843-cleave-0.webp) and Watch line share a shield because both extend guard. [Ebb and flow](proofs/expedition-sigils-Q0SaTHpy/1087x843-bloom-1.webp) uses an hourglass for cooldown reduction. In 71edfe16, all 30 effects have a fixed icon, including nine new vector drawings. The previous fallback picked unrelated art for 141 of 432 entries. Long names wrap. The server supplies the party requirement for 21 talents, including [Diamond veil](proofs/expedition-sigils-Q0SaTHpy/430x760-barrier-2.webp) and [Granite wall](proofs/expedition-sigils-Q0SaTHpy/1087x843-ward-2.webp).
