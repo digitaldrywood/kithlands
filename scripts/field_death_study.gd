@@ -7,7 +7,7 @@ var target := ""
 var captured := false
 var elapsed := 0.
 var next_order := 0.
-var party_study := false
+var party_study := OS.get_environment("FIELD_DEATH_PARTY") == "1"
 
 
 func _ready() -> void:
@@ -17,6 +17,8 @@ func _ready() -> void:
 
 
 func _tour() -> void:
+	print("PROFILE revision ", ProjectSettings.get_setting("kithlands/benchmark_revision", "unknown"))
+	print("PROFILE renderer ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_current_rendering_method())
 	if OS.has_feature("web"):
 		var query := str(JavaScriptBridge.get_interface("window").location.search)
 		party_study = "death_party=1" in query.trim_prefix("?").split("&")
@@ -255,7 +257,10 @@ func _observe(data: Dictionary) -> void:
 	var prior := 0
 	for step in [0, 22, 39, 51, 62, 72, 84, 100]:
 		if step > 0:
-			actor._process(.86 * .01 * (step - prior))
+			var span: float = .86 * .01 * (step - prior)
+			var ticks := ceili(span * 60.)
+			for tick in ticks:
+				actor._process(span / ticks)
 		game._refresh_loot(data)
 		prior = step
 		if step < 100 and not actor.visible:
@@ -286,7 +291,7 @@ func _observe(data: Dictionary) -> void:
 			return
 		print("PROFILE held ", id, " ", loot_id)
 	if party_study and not await _right_click(actor, loot_id):
-		_fail("Failed browser pickup " + id)
+		_fail("Failed corpse pickup " + id)
 		return
 	game.camera.transform = view
 	game.hud.visible = old_hud
@@ -321,10 +326,27 @@ func _right_click(actor: Node3D, id: String) -> bool:
 	var fraction := pixel / get_viewport().get_visible_rect().size
 	game.set_process(false)
 	get_tree().paused = false
-	var browser = JavaScriptBridge.get_interface("window")
 	print("PROFILE pickup ", JSON.stringify({
 		"id": id, "kind": actor.kind, "part": part, "x": fraction.x, "y": fraction.y, "margin": margin
 	}))
+	if not OS.has_feature("web"):
+		var image := get_viewport().get_texture().get_image()
+		var saved := image.save_png(OS.get_environment("PROFILE_OUT") + "-" + actor.kind + "pickup.png")
+		if saved != OK or (wolf and margin <= 0.):
+			game.set_process(true)
+			return false
+		for pressed in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.position = pixel
+			click.global_position = pixel
+			click.button_index = MOUSE_BUTTON_RIGHT
+			click.button_mask = MOUSE_BUTTON_MASK_RIGHT if pressed else 0
+			click.pressed = pressed
+			get_viewport().push_input(click, true)
+		await get_tree().process_frame
+		game.set_process(true)
+		return true
+	var browser = JavaScriptBridge.get_interface("window")
 	var deadline := Time.get_ticks_msec() + 10000
 	while browser.pickupClicked != id and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame

@@ -38,10 +38,10 @@ mkdir -p "$out/game"
 save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
 tour=profile
-jump_save_dir=""
-cleanup_jump_save() {
-  if [[ -n "$jump_save_dir" && "$jump_save_dir" == "$PWD/client/tmp/jump-save-"???????? ]]; then
-    rm -rf -- "$jump_save_dir"
+qa_save_dir=""
+cleanup_qa_save() {
+  if [[ -n "$qa_save_dir" && "$qa_save_dir" == "$PWD/client/tmp/qa-save-"???????? ]]; then
+    rm -rf -- "$qa_save_dir"
   fi
 }
 motion_study=0
@@ -76,10 +76,13 @@ fi
 qa="${FIELD_PROFILE:-}${FIELD_PROOF:-}"
 if [[ "$mode" == app || "$mode" == build ]]; then
   save=""
-elif [[ "$mode" == mac && "$motion_study" == 1 ]]; then
-  jump_save_dir=$(mktemp -d "$PWD/client/tmp/jump-save-XXXXXXXX")
-  trap cleanup_jump_save EXIT
-  save="$jump_save_dir/qa.json"
+elif [[ "$mode" == mac && -n "$qa" ]]; then
+  qa_save_dir=$(mktemp -d "$PWD/client/tmp/qa-save-XXXXXXXX")
+  trap cleanup_qa_save EXIT
+  save="$qa_save_dir/qa.json"
+  if [[ -n "${FIELD_SCENARIO:-}" ]]; then
+    cp "$FIELD_SCENARIO" "$save"
+  fi
 elif [[ -n "$qa" ]]; then
   save=$(mktemp -d)/qa.json
   if [[ -n "${FIELD_SCENARIO:-}" ]]; then
@@ -98,7 +101,7 @@ if [[ "$mode" != app ]]; then (cd server && go build -o "$out/field" ./cmd/mill_
 python3 scripts/expedition_mesh.py "$out/game"
 if [[ -n "${FIELD_PROFILE:-}" ]]; then
   cp "scripts/field_$tour.gd" "$out/game/field_profile.gd"
-  if [[ "$tour" == profile ]] && revision=$(git rev-parse --verify HEAD 2>/dev/null); then
+  if revision=$(git rev-parse --verify HEAD 2>/dev/null); then
     if [[ -n "$(git status --porcelain -- godot shared server scripts client/e2e)" ]]; then
       revision="$revision-dirty"
     fi
@@ -164,7 +167,7 @@ if [[ "$mode" == app ]]; then
 fi
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.
-if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) || -n "$jump_save_dir" ]]; then args+=(-create); fi
+if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) || ( "$mode" == mac && "$motion_study" == 1 ) ]]; then args+=(-create); fi
 if [[ "$mode" != mac ]]; then
   cp scripts/expedition.html "$out/game/expedition.html"
   if [[ "${FIELD_PACKS:-1}" == 1 ]]; then
@@ -215,7 +218,7 @@ cleanup_field() {
   kill "$pid" 2>/dev/null || true
   wait "$pid" 2>/dev/null || true
   rm -f "$ready"
-  cleanup_jump_save
+  cleanup_qa_save
 }
 trap cleanup_field EXIT
 for ((i=0; i<600; i++)); do
