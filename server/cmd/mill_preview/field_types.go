@@ -188,6 +188,8 @@ type fieldRules struct {
 	Traits map[string]struct {
 		Aid               aidRule
 		Icon, Description string
+		Seconds           float64
+		EliteScale        float64 `json:"elite_scale"`
 		Power             int
 		Interval          float64
 	}

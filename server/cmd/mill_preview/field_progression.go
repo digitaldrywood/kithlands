@@ -25,6 +25,10 @@ func (f *fieldSession) checkLevels() error {
 			return errors.New("invalid tide pulses")
 		}
 	}
+	frost := f.rules.Traits["frost"]
+	if frost.Seconds <= 0 || frost.EliteScale <= 0 || frost.EliteScale >= 1 || f.rules.Traits["ward"].Seconds <= 0 {
+		return errors.New("invalid freeze or guard duration")
+	}
 	if f.rules.ApprenticeLevel < 2 || f.rules.ApprenticeLevel >= f.rules.SignatureLevel {
 		return errors.New("invalid apprentice level")
 	}

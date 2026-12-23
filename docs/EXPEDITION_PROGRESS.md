@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 23 · Ranked control
+
+[Brin and Vara in the spellbook](proofs/expedition-control-zX1oQx41/skills.webp) show the durations from their trained builds. TestTalentUptime checks Brin’s 1.9 seconds of guard against a 2.7 second cooldown. Vara freezes an ordinary target for 2.8 seconds and an elite for 1.12 seconds against a 3.8 second cooldown. The test covers three boss phases and preserves a longer stun already on the target. Both Salve builds still spend one mana after stacking their discounts. Cast time talents now say when the full party unlocks the cast.
+
 ## December 23 · Ranked talents
 
 [All twelve classes at level one on Metal](proofs/expedition-talent-ranks-2O6DlgRi/classes.webp). Each class has three named paths of twelve talents each. Each row costs five more points in the same tree to reach. At 30 points, the final talent still needs its marked prerequisite. Spending all 41 points in a tree leaves ten available elsewhere. Current training awards 51 points across the existing 15-level campaign. The first four thresholds stay at 24, 65, 132 and 350 personal XP. Characters with existing builds retain their selections at rank one, so the initial effect can be lower. Refunds also clear the selected technique for that build.

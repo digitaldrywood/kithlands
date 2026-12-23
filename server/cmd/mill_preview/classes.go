@@ -392,7 +392,7 @@ func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classC
 					skillRange = reach
 				}
 				out[i].Lesson = &firstLesson{
-					SignatureDescription: f.signatureDescription(c.ID, c.Trait, c.Description, s.Description),
+					SignatureDescription: f.signatureDescription(c.ID, c.Trait, c.Description, s.Description, -1),
 					SignatureCost:        s.Cost, SignatureCooldown: s.Cooldown,
 					Weapon: f.regalia(fieldHero{ClassID: c.ID, StarterProp: c.StarterProp}).Main,
 					MaxHP:  member.MaxHP, Power: member.WeaponPower + power, Armor: member.ArmorAbsorb + armor,
@@ -409,11 +409,30 @@ func (f *fieldSession) lessons(cards []classCard, passive fieldPassive) []classC
 	return out
 }
 
-func (f *fieldSession) signatureDescription(id, trait, description, fallback string) string {
+func (f *fieldSession) freezeDuration(i int, elite bool) float64 {
+	rule := f.rules.Traits["frost"]
+	duration := rule.Seconds + f.talent(i, "freeze")
+	if elite {
+		duration *= rule.EliteScale
+	}
+	return duration
+}
+
+func (f *fieldSession) graniteDuration(i int) float64 {
+	return f.rules.Traits["ward"].Seconds + f.talent(i, "brace")
+}
+
+func (f *fieldSession) signatureDescription(id, trait, description, fallback string, i int) string {
 	if id != trait {
 		return description
 	}
 	if mod, ok := f.rules.Traits[trait]; ok {
+		switch trait {
+		case "frost":
+			return strings.NewReplacer("#", fmt.Sprintf("%.3g", f.freezeDuration(i, false)), "@", fmt.Sprintf("%.3g", f.freezeDuration(i, true))).Replace(mod.Description)
+		case "ward":
+			return strings.ReplaceAll(mod.Description, "#", fmt.Sprintf("%.3g", f.graniteDuration(i)))
+		}
 		return mod.Description
 	}
 	return fallback

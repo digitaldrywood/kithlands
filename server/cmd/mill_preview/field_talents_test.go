@@ -514,3 +514,91 @@ func TestTalentHealthAndBossEffects(t *testing.T) {
 		t.Fatal("named boss did not trigger slayer")
 	}
 }
+
+func TestTalentUptime(t *testing.T) {
+	for _, hero := range trainingCareers(fresh(t)) {
+		switch hero.ClassID {
+		case "ward", "frost", "oath", "barrier":
+		default:
+			continue
+		}
+		t.Run(hero.ClassID, func(t *testing.T) {
+			f := marchingTrio(t)
+			for _, h := range f.heroes {
+				f.unlock(h.ID)
+			}
+			f.changeClass(hero.ID + ":" + hero.ClassID)
+			f.swap(hero.ID)
+			book := f.rules.Mastery.Trees
+			f.awardXP(book.Steps[len(book.Steps)-1])
+			slot := book.Classes[hero.ClassID].Slot
+			member := f.roleIndex(f.roleOrder(hero.Role))
+			track := f.Masteries[hero.ID]
+			track.Lessons[slot] = 1
+			f.Masteries[hero.ID] = track
+			buy := func(tree int, ranks ...int) {
+				t.Helper()
+				for local, count := range ranks {
+					for range count {
+						trainNode(t, f, hero.ID, talentIndex(tree, local))
+					}
+				}
+			}
+			switch hero.ClassID {
+			case "frost":
+				buy(0, 5, 3, 2, 5, 3, 2, 0, 0, 0, 5)
+				buy(2, 5, 3, 2, 5, 3, 2, 0, 0, 3)
+			case "ward":
+				buy(2, 5, 3, 2, 5, 3, 2, 2, 5, 3, 0, 1, 1)
+				buy(0, 5, 3, 2, 5, 3, 1)
+			default:
+				buy(0, 5, 3, 2, 5, 3, 2, 2)
+				buy(1, 5)
+			}
+			if err := f.checkTraining(&f.expedition); err != nil {
+				t.Fatal(err)
+			}
+			if !f.signatures() || f.Lineup[member] != hero.ID {
+				t.Fatal("missing trained hero in full party")
+			}
+			target := &foeState{}
+			target.Kind, target.HP, target.MaxHP = "goblin", 1000, 1000
+			switch hero.ClassID {
+			case "frost":
+				spell := f.trainedSkill(f.ability(f.tacticSkill("spark")))
+				f.applySparkControl(target, member, f.level())
+				normal := target.Stun
+				if normal < 2.7 || spell.Cooldown-normal < .9 || !strings.Contains(spell.Description, "2.8 seconds, or 1.12 seconds") {
+					t.Fatalf("freeze %.2fs recharge %.2fs", normal, spell.Cooldown)
+				}
+				target.Kind = "warden_hound"
+				for _, phase := range []int{1, 2, 3} {
+					target.Phase, target.Stun = phase, 0
+					if !f.applySparkControl(target, member, f.level()) || target.Stun <= 0 || spell.Cooldown-target.Stun < 2.5 {
+						t.Fatalf("boss phase %d freeze %.2fs recharge %.2fs", phase, target.Stun, spell.Cooldown)
+					}
+				}
+				t.Logf("freeze %.2fs elite %.2fs recharge %.2fs", normal, target.Stun, spell.Cooldown)
+				target.Stun = 2
+				f.applySparkControl(target, member, f.level())
+				if target.Stun != 2 {
+					t.Fatal("shortened an existing stun")
+				}
+			case "ward":
+				spell := f.trainedSkill(f.ability(f.tacticSkill("slash")))
+				f.castSlash(target)
+				if f.Shield <= 1.6 || spell.Cooldown-f.Shield < .5 || !strings.Contains(spell.Description, "1.9 seconds") {
+					t.Fatalf("shield %.2fs recharge %.2fs", f.Shield, spell.Cooldown)
+				}
+				t.Logf("shield %.2fs recharge %.2fs", f.Shield, spell.Cooldown)
+			default:
+				s := f.rankAbility(f.tacticSkill("mend"), f.hero(hero.ID), member, f.level(), false)
+				trained := f.trainedValues(s)
+				if trained.Cost < 1 || float64(s.Cost-trained.Cost) != f.talent(member, "cost") {
+					t.Fatalf("mana reduction %v clipped to %d", f.talent(member, "cost"), s.Cost-trained.Cost)
+				}
+				t.Logf("opening heal %d mana after reductions", trained.Cost)
+			}
+		})
+	}
+}

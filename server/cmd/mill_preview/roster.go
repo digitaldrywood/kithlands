@@ -741,7 +741,7 @@ func (f *fieldSession) rankAbility(s fieldSkill, hero fieldHero, i, level int, s
 		if mod, ok := f.rules.Traits[hero.Trait]; ok {
 			s.Icon = mod.Icon
 		}
-		s.Description = f.signatureDescription(hero.ClassID, hero.Trait, hero.Description, s.Description)
+		s.Description = f.signatureDescription(hero.ClassID, hero.Trait, hero.Description, s.Description, i)
 		s.UpgradeName, s.UpgradeDescription = s.Name, s.Description
 		s.UpgradeLevel, s.UpgradeParty = f.rules.SignatureLevel, enemyID
 		s.Upgraded = signature && i >= 0
@@ -942,7 +942,7 @@ func (f *fieldSession) applySparkControl(target *foeState, i, level int) bool {
 		return false
 	}
 	if f.signatures() {
-		target.Stun = 1.8 + f.talent(i, "freeze")
+		target.Stun = max(target.Stun, f.freezeDuration(i, f.elite(target)))
 		return true
 	}
 	if level >= f.rules.ApprenticeLevel {
@@ -1029,7 +1029,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 		if f.hero(f.Lineup[tank]).ClassID == "anchor" {
 			f.lockdown(target)
 		} else {
-			f.Shield = max(f.Shield, 1.6+f.talent(tank, "brace"))
+			f.Shield = max(f.Shield, f.graniteDuration(tank))
 		}
 		f.hit(target, tank, 8+f.power(), "slash")
 	case "leech":
