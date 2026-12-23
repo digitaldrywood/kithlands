@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Weather on buildings
+
+[Vale](proofs/expedition-facades-SPV3ty61/vale.webp), [Rowan](proofs/expedition-facades-SPV3ty61/rowan.webp), [Oren](proofs/expedition-facades-SPV3ty61/oren.webp), [Rime](proofs/expedition-facades-SPV3ty61/rime.webp), [Clinker](proofs/expedition-facades-SPV3ty61/clinker.webp). Each pair shows noon and a local weather front, with Metal above Chrome. The inn roof and awning in Rime collect snow. Seven framed building types now share a registered material per mesh in each terrain kit. Storms reach the visible plaster and timber. Deposits follow the current district and clear on departure.
+
+FIELD_FACADES=1 and ?facades=1 on the profiling builds produced these pairs. The headless field_region_climate test failed 742 assertions before the fix and passed afterwards, including repeated mesh batches, building dimensions, rain, ash, snow and island transitions.
+
 ## December 23 · A Skald’s chord
 
 [Metal above, Chrome below](proofs/expedition-chord-yYZezHDn/chord.webp). Each pair compares the Pine Hunter’s green streaks with the Skald’s three staggered turquoise rings. The columns show rise, crest, fade and reduced motion. Reduced motion holds the arcs in place and omits the sparks. The effect reuses the impact mesh. Basic shots cannot replace an active chord.

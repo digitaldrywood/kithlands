@@ -73,7 +73,7 @@ func observe(surfaces: Array, zone: String, front: String, report: Dictionary, s
 		if _active.has_meta("homeland"):
 			_write_exteriors(Vector4.ZERO)
 		else:
-			_active.set_shader_parameter("deposits", Vector4.ZERO)
+			_write(Vector4.ZERO)
 	if not surface:
 		_active = null
 		_active_zone = ""
@@ -152,6 +152,9 @@ func _write(value: Vector4) -> void:
 	_active.set_shader_parameter("deposits", value)
 	if _active.has_meta("homeland"):
 		_write_exteriors(value)
+	elif _active.has_meta("exposed"):
+		for material in _active.get_meta("exposed"):
+			material.set_shader_parameter("deposits", value)
 
 
 func _write_exteriors(value: Vector4) -> void:

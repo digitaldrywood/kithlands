@@ -98,6 +98,15 @@ func _terrain_kit() -> void:
 	_terrain_materials(_weather)
 	materials.Ground.set_shader_parameter("streamed_ground", _ground_family())
 	materials.Ground.set_shader_parameter("channel_level", WATER_LEVEL)
+	var exposed := _facades.values()
+	for base in ["Rock", "Wood"]:
+		var finish: ShaderMaterial = materials[base].duplicate(false)
+		_weather.surfaces.append(finish)
+		exposed.append(finish)
+		for styles in HOUSES.values():
+			for kind in styles:
+				if not _facades.has(kind) and (kind in TIMBER) == (base == "Wood"):
+					_facades[kind] = finish
 	for kind in ["Basalt", "Slate"]:
 		var stone: ShaderMaterial = materials.Basalt if kind == "Basalt" else materials.Rock
 		var bank: ShaderMaterial = stone.duplicate(false)
@@ -105,6 +114,8 @@ func _terrain_kit() -> void:
 		bank.set_shader_parameter("channel_level", WATER_LEVEL)
 		materials["Bank" + kind] = bank
 		_weather.surfaces.append(bank)
+		exposed.append(bank)
+	materials.Ground.set_meta("exposed", exposed)
 
 
 func _ground_family() -> int:

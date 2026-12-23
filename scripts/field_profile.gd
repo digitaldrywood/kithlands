@@ -13,7 +13,8 @@ var _frame_start := 0
 var _draw_start := 0
 var _sampling := false
 var _failed := false
-var _track_weather := OS.get_environment("FIELD_TRACK_WEATHER") == "1"
+var _facades := OS.get_environment("FIELD_FACADES") == "1"
+var _track_weather := _facades or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _confluence := OS.get_environment("FIELD_CONFLUENCE") == "1"
 var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
@@ -593,7 +594,8 @@ func _tour() -> void:
 		geology = "geology=1" in flags or sweep or bounce or _coast_motion
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
-		_track_weather = "track_weather=1" in flags
+		_facades = "facades=1" in flags
+		_track_weather = _facades or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_confluence = "confluence=1" in flags
 		_galleries = "galleries=1" in flags
@@ -2389,8 +2391,20 @@ func _beyond_study() -> void:
 		"clinker": Vector2(15, 321), "rime": Vector2(-6, 397), "delta": Vector2(6, 486),
 		"vault": Vector2(208, 0), "court": Vector2(350, 22),
 	}
+	var fronts := {
+		"vale": Vector3(-25.7, 1.72, 7.3),
+		"rowan": Vector3(-12., 1.4, 231.),
+		"oren": Vector3(567.75, 1.34, -47.75),
+		"rime": Vector3(7., 1.65, 409.),
+		"clinker": Vector3(10., 1.84, 311.),
+	}
 	var galleries := {}
-	if _galleries:
+	if _facades:
+		anchors.clear()
+		for id in fronts:
+			var front: Vector3 = fronts[id]
+			anchors[id] = Vector2(front.x, front.z + (-5. if id in ["vale", "rime"] else 5.))
+	elif _galleries:
 		anchors.clear()
 		var districts := {"cave": "rowan", "mine": "clinker", "vault": "rime"}
 		for area in game.world.areas:
@@ -2511,7 +2525,10 @@ func _beyond_study() -> void:
 			continue
 		var target := Vector3(anchor.x, game.center.y + .93, anchor.y)
 		var angles := ["wide", "near"]
-		if _confluence:
+		if _facades:
+			target = fronts[place]
+			angles = ["near"]
+		elif _confluence:
 			if not game.frontier.is_visible_in_tree() or game.frontier._tiles.is_empty():
 				push_error("Missing Confluence terrain at " + place)
 				_failed = true
@@ -2527,7 +2544,10 @@ func _beyond_study() -> void:
 				target.z -= 1.4
 		for view in angles:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
-			if _confluence:
+			if _facades:
+				var facing := signf(anchor.y - target.z)
+				eye = Vector3(-3.4, 5.7, 8.6 * facing)
+			elif _confluence:
 				if place.begins_with("causeway"):
 					eye = Vector3(1.8, 3.6, -6.)
 				else:

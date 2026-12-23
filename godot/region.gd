@@ -180,10 +180,20 @@ var _toll_site := Vector3.INF
 var _vale_ground: Node3D
 var _vale_scenery: Dictionary
 var _watch_gate := Vector3.INF
+var _facades := {}
 
 
 func _terrain_materials(weather: Node3D) -> void:
 	SURFACES.create(materials, weather)
+	_facades.clear()
+	for kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]:
+		var facade: ShaderMaterial = materials.Vernacular.duplicate(false)
+		var bounds: AABB = library[kind].get_aabb()
+		facade.set_shader_parameter("house_size", bounds.size)
+		facade.set_shader_parameter("house_center", bounds.get_center())
+		_facades[kind] = facade
+		weather.surfaces.append(facade)
+
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
@@ -224,6 +234,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		materials[id] = paving
 	weather.set_look(weather.current)
 	materials.Ground.set_shader_parameter("vale", true)
+	materials.Ground.set_meta("exposed", _facades.values())
 	for zone in world.areas:
 		if zone.get("wild", false):
 			continue
@@ -390,7 +401,6 @@ func flush() -> void:
 		var kiln_torch := _building_land and _active_land == "rook" and kind == "Ember"
 		var vault_lamp := kind in ["VaultFire", "VaultWisp"]
 		mm.mesh = library["Ember" if vault_lamp else ("KilnTorch" if kiln_torch else kind)]
-		var house := kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]
 		var heat := _bank_heat(transforms) if kind in ["Basalt", "Slate"] else PackedFloat32Array()
 		mm.use_custom_data = not heat.is_empty()
 		mm.use_colors = mm.use_custom_data
@@ -423,12 +433,8 @@ func flush() -> void:
 				instance.material_override = SURFACES.expose(materials, instance.material_override)
 		instance.visibility_range_end = 56.0 if kind == "SunArch" else 38.0
 		instance.visibility_range_end_margin = 4
-		if house:
-			var facade: ShaderMaterial = materials.Vernacular.duplicate()
-			var bounds := mm.mesh.get_aabb()
-			facade.set_shader_parameter("house_size", bounds.size)
-			facade.set_shader_parameter("house_center", bounds.get_center())
-			instance.material_override = facade
+		if kind in _facades:
+			instance.material_override = _facades[kind]
 		elif kind in ["FloodSetts", "FloodTrim", "ResinSetts", "ResinTrim"]:
 			instance.material_override = materials.get(kind, materials.Rock)
 		elif vault_lamp:
