@@ -48,6 +48,29 @@ static func height_at(offset: Vector2, shore: PackedVector2Array) -> float:
 	return low * (1. - d.y) + shore[i + N].y * (d.y - d.x) + high * d.x
 
 
+static func clinker_bases(mesh: Mesh) -> PackedVector2Array:
+	var bases := PackedVector2Array()
+	for vertex: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if vertex.y < -.017:
+			bases.append(Vector2(vertex.x, vertex.z))
+	return bases
+
+
+static func clinker_height(
+	offset: Vector2, shore: PackedVector2Array, bases: PackedVector2Array, size: float, yaw: float
+) -> float:
+	var low := INF
+	var high := -INF
+	var pose := Transform2D(-yaw, offset).scaled_local(Vector2.ONE * size)
+	for base in bases:
+		var y := height_at(pose * base, shore)
+		low = minf(low, y)
+		high = maxf(high, y)
+		if high - low > .026 * size:
+			return INF
+	return low + .013 * size
+
+
 static func floor_distance(p: Vector2, focus: Vector2, rows: Array) -> float:
 	var local := p - focus
 	if absf(local.x) > 44. or absf(local.y) > 75.:

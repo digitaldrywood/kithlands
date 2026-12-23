@@ -1390,6 +1390,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	const Shelves := preload("res://homeland_shelves.gd")
 	if id != "rook":
 		Shelves.build(self, id, chapter, shore, building)
+	var clinkers := LAND.clinker_bases(library.Embers) if id == "rook" else PackedVector2Array()
 	for i in range(-21, 22):
 		for j in _outposts.rows:
 			var p := (
@@ -1420,7 +1421,11 @@ func landscape(id: String, chapter: Dictionary) -> void:
 						. get(id, "Litter")
 					)
 					if floor_y >= -.044:
-						place(litter, p.x, p.y, k, a, floor_y + .018)
+						var seat := floor_y + .018
+						if litter == "Embers":
+							seat = LAND.clinker_height(p - focus, shore, clinkers, k, a)
+						if is_finite(seat):
+							place(litter, p.x, p.y, k, a, seat)
 				continue
 			var blocked := false
 			for other in building:

@@ -110,6 +110,8 @@ func run() -> void:
 		var water: bool = origin.id in ["alden", "oren", "sol", "rook"]
 		region.footing.configure(world, region.residents)
 		var heights := LAND.build(region, origin.id, chapter, water, region._floor_rows)
+		if origin.id == "rook":
+			_check_clinkers(kit.find_child("Embers", true, false).mesh, heights)
 		_check_blocks(region, origin.id, focus, rooms)
 		_check_contacts(origin.id, focus, region.batches)
 		var parts := region.find_children("*", "MeshInstance3D", false, false)
@@ -674,6 +676,34 @@ func _check_contacts(id: String, center: Vector2, batches: Dictionary) -> void:
 		push_error("No verge contacts checked for " + id)
 		failed = true
 	print("%s ground contacts checked: %d (%d bytes)" % [id, hits, bed.get_data_size()])
+
+
+func _check_clinkers(mesh: Mesh, shore: PackedVector2Array) -> void:
+	var bases := LAND.clinker_bases(mesh)
+	var placed := 0
+	var rejected := 0
+	var floating := 0
+	for i in 1800:
+		var p := Vector2(sin(i * 1.12) * 24., cos(i * 1.37) * 39.)
+		if LAND.height_at(p, shore) < -.044:
+			continue
+		var size := lerpf(.74, 1.32, float(i % 11) / 10.)
+		var angle := i * 2.41
+		var y := LAND.clinker_height(p, shore, bases, size, angle)
+		if not is_finite(y):
+			rejected += 1
+			continue
+		placed += 1
+		var transform := Basis(Vector3.UP, angle).scaled(Vector3.ONE * size)
+		for base in bases:
+			var v := transform * Vector3(base.x, -.018, base.y)
+			var depth := LAND.height_at(p + Vector2(v.x, v.z), shore) - (y + v.y)
+			if depth < 0. or depth > .032 * size:
+				floating += 1
+	print("Clinker support ", placed, " seated, ", rejected, " steep, ", floating, " bad contacts")
+	if bases.size() < 54 or placed == 0 or rejected == 0 or floating > 0:
+		push_error("Clinkers must sit on solid ground across the full cluster")
+		failed = true
 
 
 func _check_shore_extremes() -> void:
