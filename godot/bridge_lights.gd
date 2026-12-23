@@ -2,6 +2,7 @@ extends MultiMeshInstance3D
 ## Fixed glows share one batch. A few nearby fittings also light moving
 ## characters. Keep the light origins on the posts as the camera pans.
 const ACTOR_LAYER := 19
+const ACTOR_MASK := 1 << (ACTOR_LAYER - 1)
 const LIMIT := 3
 const REACH := 4.1
 var sources := PackedVector3Array()
@@ -13,6 +14,18 @@ var _desired: Array[int] = []
 var _assigned: Array[int] = []
 var _last := Vector3.INF
 var _power := 0.
+
+
+static func portrait_light() -> OmniLight3D:
+	var fill := OmniLight3D.new()
+	fill.light_cull_mask = ACTOR_MASK
+	fill.light_bake_mode = Light3D.BAKE_DISABLED
+	fill.light_volumetric_fog_energy = 0.
+	fill.omni_range = 3.25
+	fill.light_color = Color("dfecff")
+	fill.light_specular = .25
+	fill.hide()
+	return fill
 
 
 func _cell(point: Vector3) -> Vector2i:
@@ -40,7 +53,7 @@ func configure(anchors: Array[Transform3D], pearl: bool, stones: Array[Transform
 	for i in mini(LIMIT, sources.size()):
 		var lamp := OmniLight3D.new()
 		lamp.light_color = Color("6beaff" if pearl else "ff9845")
-		lamp.light_cull_mask = 1 << (ACTOR_LAYER - 1)
+		lamp.light_cull_mask = ACTOR_MASK
 		lamp.light_bake_mode = Light3D.BAKE_DISABLED
 		lamp.light_volumetric_fog_energy = 0.
 		lamp.light_specular = .62

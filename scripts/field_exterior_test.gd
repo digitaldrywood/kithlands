@@ -636,7 +636,7 @@ func _run() -> void:
 	region.residents.configure(world)
 	_check_ferries(region)
 	_check_pasture(region)
-	_check_layers(region.footing)
+	_check_layers(region.footing, frame.roster)
 	var materials := region.materials
 	for kind in ["Rock", "Wood", "Deck", "Flag2", "Paving"]:
 		var exposed: ShaderMaterial = materials["Exterior" + kind]
@@ -1058,21 +1058,35 @@ func _run() -> void:
 	quit(int(failed))
 
 
-func _check_layers(ground: RefCounted) -> void:
+func _check_layers(ground: RefCounted, roster: Array) -> void:
 	const LAYER := preload("res://bridge_lights.gd").ACTOR_LAYER
-	for info in [{"id": "hero", "hero_id": "alden"}, {"id": "enemy", "kind": "goblin"}]:
+	var fill := BRIDGE.portrait_light()
+	_check(fill.light_cull_mask == 1 << (LAYER - 1), "Portrait light spills onto terrain")
+	_check(not fill.visible and fill.light_volumetric_fog_energy == 0., "Portrait light follows camera into fog")
+	var subjects := [{"id": "enemy", "kind": "goblin"}]
+	_check(roster.size() == 9, "Missing playable lighting rigs")
+	for founder in roster:
+		for path in founder.classes:
+			subjects.append({"id": "hero", "hero_id": founder.id, "path": path})
+	for info in subjects:
 		var actor := preload("res://field_actor.gd").new()
 		actor.ground = ground
 		root.add_child(actor)
 		info.merge({"x": 0., "z": 0.})
 		actor.spawn(info, info.has("kind"))
+		if info.has("path"):
+			actor.attire.refresh([], info.path.role, info.path.title, info.path)
 		var meshes := actor.rig.find_children("*", "MeshInstance3D", true, false)
 		_check(not meshes.is_empty(), "Missing actor")
 		for piece in meshes:
-			_check(piece.get_layer_mask_value(LAYER), "Unlit mesh " + str(piece.name))
+			if info.get("hero_id") == "fenn" and piece.name == "Tail":
+				_check(piece.layers == 0, "Duplicate swimmer tail under portrait light")
+			else:
+				_check((piece.layers & fill.light_cull_mask) != 0, "Unlit mesh " + str(piece.name))
 		for marker in [actor.shadow, actor.ring, actor.badge]:
 			_check(not marker.get_layer_mask_value(LAYER), "Marker receives lamp light")
 		actor.free()
+	fill.free()
 	const Mount := preload("res://field_mount.gd")
 	for model in Mount.GAITS:
 		var steed := Mount.new()

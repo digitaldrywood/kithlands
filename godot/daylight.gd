@@ -32,7 +32,7 @@ func _ready() -> void:
 	moonlight.hide()
 	add_child(moonlight)
 	actor_fill = OmniLight3D.new()
-	actor_fill.light_cull_mask = 1 << (preload("res://bridge_lights.gd").ACTOR_LAYER - 1)
+	actor_fill.light_cull_mask = preload("res://bridge_lights.gd").ACTOR_MASK
 	actor_fill.light_color = Color("ffe1c4")
 	actor_fill.light_specular = .62
 	actor_fill.light_bake_mode = Light3D.BAKE_DISABLED

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Light on a turning hero
+
+The portrait light rotated with the camera and lit the paving and worktable. [Metal](proofs/expedition-portraits-xTFK5MO5/native.webp) and [Chrome](proofs/expedition-portraits-xTFK5MO5/images.webp) compare the light disabled, unrestricted and limited to actors at two angles each in Saltwind and Sootscar. These are controlled dim scenes with a fixed sun and low ambient light. The browser study uses the same local scene in a standalone WebGL export. The images predate the final ferry prop adjustment.
+
+On the first Saltwind angle, average brightness in a 280 × 80 foreground crop went from 123 to 174 to 123 on Metal and 83 to 135 to 83 in Chrome. The hero crop held at 65 on Metal and 27 in Chrome when the lamp was restricted. The controlled low light scene is still darker in Chrome. The exterior test checks the actor mask across 38 starting outfits, nine merchant models, the goblin and all mounts. Both headless renderers passed.
+
 ## December 23 · Light behind the glass
 
 [Thirty paired views](proofs/expedition-seams-wx2pfZtQ/skies.webp) at d24a61c5 show Metal then Chrome for moonlight, midday and local weather. The [glasshouses](proofs/expedition-seams-wx2pfZtQ/glass.webp) and [kilns](proofs/expedition-seams-wx2pfZtQ/kiln.webp) show Metal, Chrome at 172f60cc and Chrome after correcting the emissive midtones. All ten sites use the in-game lighting and weather. The camera offsets follow the earlier staged comparison.

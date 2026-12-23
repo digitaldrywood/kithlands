@@ -98,7 +98,7 @@ var study_pull := 0.
 var study_bias := Vector3.ZERO
 var travel_pull := 0.0
 var riding_pull := 0.
-var portrait_fill := OmniLight3D.new()
+var portrait_fill := preload("res://bridge_lights.gd").portrait_light()
 var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
@@ -148,10 +148,6 @@ func _ready() -> void:
 		get_window().close_requested.connect(shutdown, CONNECT_ONE_SHOT)
 	camera.fov = 37
 	# A soft bounce brings the eyes out of shade at portrait distance.
-	portrait_fill.omni_range = 3.25
-	portrait_fill.light_color = Color("dfecff")
-	portrait_fill.light_specular = .25
-	portrait_fill.hide()
 	add_child(portrait_fill)
 	if OS.has_feature("android"):
 		get_tree().quit_on_go_back = false
