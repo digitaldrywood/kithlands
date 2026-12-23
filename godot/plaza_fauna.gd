@@ -103,6 +103,7 @@ func follow(
 			not flock.fish
 			and (report.get("watch", 1) == 3 or report.get("weather") in ["Rain", "Snow", "Ash"])
 		)
+		var previous_lift: float = flock.lift
 		var lift: float = move_toward(
 			flock.lift,
 			-1. if roost and not spooked else 1. if spooked else 0.,
@@ -157,6 +158,8 @@ func follow(
 				rx = 3.15
 				rz = 1.62
 				bob = 1.68 * t + .34 * i
+			var last: Vector3 = animal.get("course", body.position)
+			var prior_pitch := body.rotation.x
 			body.position = Vector3(
 				rx * sin(phase), .31 * sin(bob) + .16 * cos(t * 1.5), rz * cos(phase)
 			)
@@ -187,6 +190,9 @@ func follow(
 				if elevation.is_valid():
 					nest.y += elevation.call(root.position + nest)
 				body.position = body.position.lerp(nest, smoothstep(0., 1., -lift))
+			var path := body.position - last
+			if flock.bird:
+				animal.course = body.position
 			if camera and lift > -.84:
 				var offset := camera.global_basis.transposed() * (body.global_position - camera.global_position)
 				var rise := lens_clearance(offset) * smoothstep(-.84, 0., lift)
@@ -194,7 +200,15 @@ func follow(
 					body.global_position += camera.global_basis.y * rise
 			var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
 			var heading := atan2(tangent.x, tangent.y)
-			if lift >= 0.:
+			var docking: bool = flock.bird and (lift < 0. or previous_lift < 0. or animal.roost_turn != 0.) and delta > 0.
+			if docking:
+				if lift == -1.:
+					heading = .6 * sin(i * 4.) + .11 * sin(t * 1.5)
+				elif lift < 0. and path.length_squared() > .00000001:
+					heading = atan2(path.x, path.z)
+				body.rotation.y = rotate_toward(body.rotation.y, heading, 9.6 * delta)
+				animal.roost_turn = 0. if is_equal_approx(body.rotation.y, heading) else 1.
+			elif lift >= 0.:
 				animal.roost_turn = 0.
 				body.rotation.y = heading
 			else:
@@ -216,6 +230,10 @@ func follow(
 				if flock.bird or flock.moth:
 					var climb := .31 * 2.4 * cos(bob) - .16 * 1.5 * sin(t * 1.5)
 					body.rotation.x = -atan2(climb + .92 * flock.rise_speed, speed)
+			if docking:
+				var slope := atan2(-path.y, Vector2(path.x, path.z).length())
+				var pitch := clampf(slope, -.65, .42) * (1. - smoothstep(.55, .98, -lift))
+				body.rotation.x = rotate_toward(prior_pitch, pitch, 5. * delta)
 			if flock.local:
 				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift), lateral)
 			elif flock.fish:
@@ -232,6 +250,8 @@ func follow(
 					bank = -atan(lateral / 9.81) + .085 * cos(t * 1.36)
 				body.rotation.z = bank * (1. + minf(0., lift))
 				var glide := smoothstep(-.16, .34, sin(t * 2.81)) if flock.bird else 0.0
+				if flock.bird:
+					glide *= 1. - smoothstep(0., .22, -lift)
 				var rhythm := t * (22. if flock.bird else 38.) + i * 1.27 + .41 * sin(t * 2.13)
 				var beat := sin(rhythm)
 				var angle := lerpf(.16 + .81 * beat if flock.bird else .63 + .94 * beat, .12, glide)

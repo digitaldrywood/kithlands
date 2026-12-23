@@ -1805,12 +1805,37 @@ func _roost_turn(group: Dictionary, hz: int, departing: bool) -> void:
 	if departing:
 		point = group.root.position
 	var peak := 0.
+	var reverse := 0.
+	var distance := 0.
+	var out := OS.get_environment("STUDIO_OUT")
+	var camera: Camera3D
+	if out and hz == 60:
+		camera = Camera3D.new()
+		root.add_child(camera)
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = 1.18
+		camera.make_current()
+	var action := "takeoff" if departing else "landing"
 	for tick in hz:
 		var before := bird.rotation.y
+		var last := bird.position
 		wildlife.follow(point, start + (tick + 1) * dt, rain, dt)
 		peak = maxf(peak, absf(angle_difference(before, bird.rotation.y)))
-	var action := "takeoff" if departing else "landing"
-	print("Swift %s %d Hz peak yaw step %.2f degrees" % [action, hz, rad_to_deg(peak)])
+		var step := bird.position - last
+		step.y = 0.
+		distance += step.length()
+		var mid := lerp_angle(before, bird.rotation.y, .5)
+		reverse += maxf(0., -step.dot(Vector3(sin(mid), 0., cos(mid))))
+		if camera and tick in [5, 12, 18, 25, 32, 38]:
+			camera.global_position = bird.global_position + Vector3(1., 4., 3.)
+			camera.look_at(bird.global_position)
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-%02d.png" % [action, tick])
+			check(root.get_texture().get_image().save_png(path) == OK, path)
+	if camera:
+		camera.free()
+	print("Swift %s %d Hz peak yaw step %.2f degrees, reversed %.3f of %.3f m" % [action, hz, rad_to_deg(peak), reverse, distance])
+	check(reverse < .1, "Swift flew backwards on " + action)
 	check(peak < 10. * dt, "Swift snapped around on " + action)
 	check(group.lift > 0. if departing else group.lift == -1., "Incomplete swift " + action)
 
@@ -1958,8 +1983,8 @@ func _flight(id: String) -> void:
 	camera.free()
 	if id == "alden":
 		for hz in [12, 30, 60, 120]:
-			_roost_turn(group, hz, false)
-			_roost_turn(group, hz, true)
+			await _roost_turn(group, hz, false)
+			await _roost_turn(group, hz, true)
 	if not group.fish:
 		# Start at rest, off the player's path, under a full night sky.
 		group.lift = -1.
@@ -2338,8 +2363,12 @@ func _run() -> void:
 		quit(1 if failed else 0)
 		return
 	if "--flight" in OS.get_cmdline_user_args():
+		if OS.get_environment("STUDIO_OUT"):
+			var light := DirectionalLight3D.new()
+			root.add_child(light)
+			light.rotation.x = -1.
 		for id in ["fenn", "rook", "oren", "brin", "alden", "mira", "vara", "kest", "sol", "delta"]:
-			_flight(id)
+			await _flight(id)
 		await process_frame
 		quit(1 if failed else 0)
 		return
@@ -2419,7 +2448,7 @@ func _run() -> void:
 			_instructor_route(id, hz)
 			_instructor_return(id, hz)
 		_courier_paths(id)
-		_flight(id)
+		await _flight(id)
 		if id == "fenn":
 			for hz in [30, 60, 120]:
 				for direction in [-1., 1.]:
@@ -2438,7 +2467,7 @@ func _run() -> void:
 			_inspect(id, role)
 		residents.unload(id)
 		await process_frame
-	_flight("delta")
+	await _flight("delta")
 	check(residents.locals.is_empty(), "residents retained after departure")
 	if not failed:
 		print(
