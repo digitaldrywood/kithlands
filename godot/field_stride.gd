@@ -14,7 +14,7 @@ var _since_packet := 0.
 var _period := .1
 var _duration := 0.
 var _previous_period := .1
-var _first := true
+var _ease := 1.
 var _interval := 0.
 var _previous := Vector2.ZERO
 var _gaps: Array[float] = []
@@ -27,7 +27,7 @@ func reset(at: Vector3) -> void:
 	_duration = 0.
 	_elapsed = 0.
 	_since_packet = 0.
-	_first = true
+	_ease = 1.
 	_interval = 0.
 	_previous = Vector2.ZERO
 	_history.clear()
@@ -51,9 +51,11 @@ func sample() -> void:
 func advance(at: Vector3, target: Vector3, dt: float) -> Vector3:
 	_since_packet += dt
 	if target != _end:
-		_first = _duration == 0. or _elapsed > _duration * 1.65
+		var starting := _duration == 0. or _elapsed > _duration * 1.65
 		_elapsed = 0.
-		_duration = _span(at, target)
+		_duration = _span(at, target, starting)
+		if not starting:
+			_duration += minf(.024, _duration * .2) * _ease
 		_origin = at
 		_end = target
 	_elapsed += dt
@@ -61,20 +63,20 @@ func advance(at: Vector3, target: Vector3, dt: float) -> Vector3:
 		return target
 	var u := _elapsed / _duration
 	# Match the incoming speed at the end of the first step.
-	if _first:
-		u = u * u * (2. - u)
+	u = lerpf(u, u * u * (2. - u), _ease)
 	return _origin.lerp(target, u)
 
 
 # Estimate speed over a short straight stretch. A shorter response interval
 # need not mean a faster hero. Keep a little confirmed distance in reserve
 # so that a late response doesn't turn a run into repeated stop poses.
-func _span(at: Vector3, target: Vector3) -> float:
+func _span(at: Vector3, target: Vector3, starting: bool) -> float:
 	var step := Vector2(target.x - _end.x, target.z - _end.z)
 	var distance := step.length()
 	var alignment := step.normalized().dot(_previous.normalized())
 	_previous = step
-	if _first or _interval < .001 or _interval > MAX_INTERVAL or distance < .001:
+	_ease = 1. if starting else smoothstep(.35, 1., -alignment)
+	if starting or _interval < .001 or _interval > MAX_INTERVAL or distance < .001:
 		_history.clear()
 		_gaps.clear()
 		return _period

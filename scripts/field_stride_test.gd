@@ -496,6 +496,8 @@ func sidestep(id: String, hz: int, speed: float) -> void:
 	var drift := 0.
 	var anchors := {}
 	var spacing := INF
+	var push_off := 0.
+	var peak := 0.
 	for tick in 6 * hz:
 		var forward := tick < 5 * hz / 2
 		hero.manual_heading = Vector3.RIGHT
@@ -503,7 +505,12 @@ func sidestep(id: String, hz: int, speed: float) -> void:
 			if tick < 5 * hz:
 				sample.z += speed * (.1 if forward else -.1)
 			hero.update(sample, true, 0., null, true)
+		var start := hero.position.z
 		hero._process(1. / hz)
+		var lateral := (start - hero.position.z) * hz
+		if tick == 5 * hz / 2:
+			push_off = lateral / speed
+		peak = maxf(peak, lateral / speed)
 		var support := false
 		var steady := tick >= hz and tick < 5 * hz and (forward or tick >= 7 * hz / 2)
 		var width := 0.
@@ -526,7 +533,9 @@ func sidestep(id: String, hz: int, speed: float) -> void:
 		air = air + 1 if steady and not support else 0
 		longest = maxi(longest, air)
 	var label := "%s %d Hz strafe %.1f air %.3f support %s drift %.4f spacing %.3f" % [id, hz, speed, float(longest) / hz, contacts, drift, spacing]
+	label += " push %.3f peak %.3f" % [push_off, peak]
 	print(label)
+	check(push_off > 0. and push_off < .52 and peak < 1.17, label + " abrupt reversal")
 	check(longest <= ceili((.018 if speed < 2. else .135) * hz), label)
 	check(contacts.min() > hz * (.95 if speed < 2. else .46), label)
 	check(drift < .003 and spacing > .08 and hero.position == hero.goal, label)
