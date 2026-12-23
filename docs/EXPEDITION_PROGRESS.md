@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · A visitor on the path
+
+I reproduced the reversal at both ends of a blocked path with a hare, fox, crab and newt at 30, 60 and 120 updates per second. In all 24 cases the animal returned through the visitor after the alarm expired. On 12786050 the animal stays alert at the safe end while the visitor remains in the middle. A visitor approaching from beyond the endpoint can still drive it away. With godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" --quit-after 600, all 24 cases passed the hold and departure checks alongside the foot contact tests.
+
+On b8fd76b9 I ran FIELD_ESCAPE_PATH=1 node client/e2e/expedition-benchmark.mjs 23381. [The crab](proofs/expedition-lantern-qLjqLnkB/crab.jpg) turned away and held the left edge at ticks 120, 180 and 240. At tick 300 it had moved 72 cm back along the path after the simulated visitor left. This extends the old 48 tick check past the 1.61 second alarm. The trial supplies the visitor position directly.
+
 ## December 22 · The siding and the snare
 
 [Brin’s chain trolley](proofs/expedition-lantern-qLjqLnkB/brin.webp) has steel rails, timber ties and the brass ring named in the quest. [Kest’s Egg Poacher](proofs/expedition-lantern-qLjqLnkB/kest.webp) patrols beside a lantern. The first post was too far from the snare. Moving it to the end of the trap made the teeth stand out. The poacher’s chest still reads darker on Chrome at night. Each crop shows original Chrome, revised Chrome and Metal from top to bottom. The columns show noon, night and local weather.
