@@ -373,6 +373,15 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 		if site.get("kind") == "rest":
 			site.resource = ""
 			roads._station(site)
+	var cookware: Array[AABB] = []
+	for key in roads.batches:
+		if key[0] in ["Kettle", "Ember", "Bushel"]:
+			for pose: Transform3D in roads.batches[key]:
+				var bounds: AABB = pose * roads.library[key[0]].get_aabb()
+				for prior in cookware:
+					_check(not bounds.intersects(prior), "Camp equipment overlaps " + str(bounds))
+				cookware.append(bounds)
+	_check(cookware.size() == 15, "Missing camp equipment")
 	_check_lamp_sources(roads, 5)
 	roads.still_apparatus = true
 	roads.flush()
