@@ -91,7 +91,7 @@ func _check_scouting(hud: HUD, duration: float) -> void:
 	hud.ordered.connect(func(action): actions.append(action))
 	hud.interact_first()
 	assert(actions == ["use:plot"])
-	hud.expanded_foe = "bat"
+	hud.expanded_actions = "bat"
 	hud._layout_actions(672., 850.)
 	assert(hud.visible_actions() == 3 and hud.nearby[2].visible)
 	hud.foe = {"id": "wolf"}
@@ -112,6 +112,19 @@ func _check_scouting(hud: HUD, duration: float) -> void:
 	hud.foe.clear()
 	hud._layout_actions(672., 850.)
 	assert(hud.visible_actions() == 3 and not hud.more_actions.visible)
+	var previous_touch := hud.touch
+	hud.touch = true
+	hud.prompt_scale = 688. / 390.
+	hud._layout_actions(688., 850.)
+	assert(hud.visible_actions() == 1 and hud.more_actions.accessibility_name == "More +2")
+	hud.expanded_actions = hud._action_context()
+	hud._layout_actions(688., 850.)
+	assert(hud.visible_actions() == 3 and hud.more_actions.accessibility_name == "Hide")
+	hud.options[0].id = "camp"
+	hud._layout_actions(688., 850.)
+	assert(hud.visible_actions() == 1 and not hud.expanded_actions)
+	hud.touch = previous_touch
+	hud.tracked = {"next_site": "mint"}
 	for width in [390., 430., 540.]:
 		hud.prompt_scale = 688. / width
 		hud._layout_actions(688., 850.)
@@ -123,6 +136,7 @@ func _check_scouting(hud: HUD, duration: float) -> void:
 				assert(bounds.end.y < hud.nearby[i - 1].position.y)
 		assert(absf(850. - hud.prompt_height - hud.nearby[2].position.y) < 1.)
 	hud.prompt_scale = 1.
+	hud.tracked.clear()
 
 
 func _check_handoff(hud: HUD) -> void:

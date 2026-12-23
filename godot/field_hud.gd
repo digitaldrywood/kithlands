@@ -147,7 +147,7 @@ var prompt_height := 0.
 var members: Array[PARTY_FRAME] = []
 var nearby: Array[Button] = []
 var more_actions := Button.new()
-var expanded_foe := ""
+var expanded_actions := ""
 var loot_button: Button
 var target := Button.new()
 var caster_button := Button.new()
@@ -1201,8 +1201,16 @@ func _refresh_bar() -> void:
 			slots[i].queue_redraw()
 
 
+func _action_context() -> String:
+	if foe:
+		return foe.id
+	if touch and prompt_scale > 1. and options.size() >= 3:
+		return "nearby:" + str(options[0].id)
+	return ""
+
+
 func _can_fold_actions() -> bool:
-	if foe.is_empty() or info.combat or options.size() < 2 or approach_id or arrival_id or gather_focus.site_id:
+	if not _action_context() or info.combat or options.size() < 2 or approach_id or arrival_id or gather_focus.site_id:
 		return false
 	for i in range(1, options.size()):
 		var option: Dictionary = options[i]
@@ -1222,22 +1230,22 @@ func _can_fold_actions() -> bool:
 
 
 func _toggle_actions() -> void:
-	expanded_foe = "" if expanded_foe else foe.get("id", "")
+	expanded_actions = "" if expanded_actions else _action_context()
 	_layout()
 
 
 func visible_actions() -> int:
-	return 1 if more_actions.visible and not expanded_foe else options.size()
+	return 1 if more_actions.visible and not expanded_actions else options.size()
 
 
 func _layout_actions(w: float, base: float) -> void:
 	var bottom := base
 	var compact := _can_fold_actions()
-	if not compact or expanded_foe != foe.get("id", ""):
-		expanded_foe = ""
+	if not compact or expanded_actions != _action_context():
+		expanded_actions = ""
 	for i in nearby.size():
 		var button := nearby[i]
-		if i >= options.size() or (i > 0 and compact and not expanded_foe):
+		if i >= options.size() or (i > 0 and compact and not expanded_actions):
 			button.hide()
 			continue
 		button.set_meta("site_id", options[i].id)
@@ -1251,10 +1259,10 @@ func _layout_actions(w: float, base: float) -> void:
 			var line_width := 180 if touch else 145
 			if label.contains("\n") or font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > line_width:
 				compact = false
-				expanded_foe = ""
+				expanded_actions = ""
 			else:
 				width = 189
-				var toggle := "Hide" if expanded_foe else "More +%d" % (options.size() - 1)
+				var toggle := "Hide" if expanded_actions else "More +%d" % (options.size() - 1)
 				_place(more_actions, w - 18 - 72 * prompt_scale, base, 72 * prompt_scale, height, "")
 				more_actions.accessibility_name = toggle
 		_place(button, w - 18 - 265 * prompt_scale, base, width * prompt_scale, height, "")
