@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · A light beside the west roost
+
+On c49f8abf the [west roost lantern](proofs/expedition-strides-rmpSPLRE/kest-trail.webp) lights the post and the trail between Kest and the eggs. Metal is above Chrome. Read across for sun, moon and rain. The Chrome path still looks darker at night. The headless field_region_climate_test.gd and field_exterior_test.gd passed. I ran FIELD_CLIMATE=1 node client/e2e/expedition-benchmark.mjs 23401 with a private preview and repeated the embedded Metal climate run on 23402. FIELD_PAIR_REVISION=$(git rev-parse c49f8abf) node client/e2e/expedition-benchmark.mjs --compare-climate "$b/report.json" "$d/metal.log" "$d/native" matched all 27 cameras.
+
+On the ordinary browser export, node client/e2e/expedition-return.mjs 23403 alden --timing and the same command with kest passed [cold load and reload](proofs/expedition-strides-rmpSPLRE/return.jpg). I ran node client/e2e/expedition-turn.mjs 23403 --guide --escort --pause-guide --hero=alden --from-camp --guide-click. [Bren crossed the square and waited](proofs/expedition-strides-rmpSPLRE/escort.webp). After clicking and resuming, the first step was 0.116 m. The full headless field_civic_test.gd passed after isolating flight camera tests from the preceding descent in 1ca463ed. The flight check covers ten flocks.
+
 ## December 22 · Turning with a target
 
 With 1450e5cc you can turn or move away from a selected enemy without clearing the target. Release the controls and your hero faces the enemy again. Attacks, channels, mending and rescues keep their aim. Ran godot --headless --path godot --script "$PWD/scripts/field_stride_test.gd" with and without -- --target-turn, plus field_support_test.gd. The new case failed before the change and passed at 30, 60 and 120 Hz.
