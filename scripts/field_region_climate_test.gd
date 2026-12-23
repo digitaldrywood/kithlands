@@ -322,6 +322,28 @@ func _check_lamp_sources(area: Region, expected: int) -> void:
 	_check(count == expected, "Unexpected lamp count " + str(count))
 
 
+func _check_restored_lamps(crossing: Node3D) -> void:
+	crossing._focus = Node3D.new()
+	crossing.add_child(crossing._focus)
+	crossing.show()
+	var repairs := ["cf02", "cf12", "cf13"]
+	var rescues := ["cf03", "cf07", "cf11"]
+	for count in [0, 1, 2, 3, 0]:
+		crossing.refresh({"frontier": {"rescued": rescues.slice(0, count), "repaired": repairs.slice(0, count)}})
+		for i in 3:
+			var beacon: Node3D = crossing._markers.cf01.lights[i]
+			var fixed: Node3D = crossing._markers[repairs[i]].fixed
+			for post in [beacon, fixed]:
+				var lights: Array = post.find_children("*", "Light3D", true, false)
+				_check(lights.size() == 1, "Expected one light per restored fixture")
+				for light: Light3D in lights:
+					var height := 2.12 if post == beacon else 1.96
+					_check(light.position.is_equal_approx(Vector3.UP * height), "Light displaced from restored fixture")
+					_check(light.is_visible_in_tree() == (i < count), "Lighting disagrees with expedition progress")
+					_check(light.distance_fade_enabled and light.light_energy > 0., "Invalid lamp falloff")
+	crossing.hide()
+
+
 func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary) -> void:
 	var packet := {"minute": 690, "change": 840, "look": "auto", "weather": "Rain", "place": "vale"}
 	climate.update(Vector3.ZERO, "", true, false, packet)
@@ -444,10 +466,12 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	_check(lengths == [25, 25], "Missing causeway planks")
 	for z in [-120., 40.]:
 		crossing._route({"x": 480., "z": z, "w": 50., "d": 10.})
-	_check_lamp_sources(crossing, 40)
-	crossing._landmark({"id": "camp", "prop": "camp", "x": 480., "z": 40.})
-	crossing._landmark({"id": "cf13", "prop": "bridge", "x": 720., "z": 120.})
-	crossing._landmark({"id": "cf15", "prop": "gate", "x": 560., "z": 120.})
+	var islands_map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_frontier.json"))
+	for site in islands_map.sites:
+		if site.prop in ["camp", "station", "watch", "signal", "forge", "bridge", "gate", "rescue"]:
+			crossing._landmark(site)
+	_check_lamp_sources(crossing, 49)
+	_check_restored_lamps(crossing)
 	for motif in crossing.SYMBOLS:
 		crossing.place(motif, 560., 120., 1., 0.)
 	crossing.flush()

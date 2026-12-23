@@ -444,8 +444,28 @@ func _check_seam(land, edge: Vector3) -> void:
 	await process_frame
 
 
+func _check_boulders(land) -> void:
+	for kind in ["Slate", "Stone"]:
+		var arrays: Array = land.library[kind].surface_get_arrays(0)
+		var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var first := {}
+		for i in positions.size():
+			var j: int = first.get_or_add(positions[i], i)
+			if normals[i].dot(normals[j]) < .97 or colors[i] != colors[j]:
+				push_error("Split rock seam on " + kind)
+				failed = true
+				break
+	for finish in [land.materials.Boulder, land.materials.BankSlate]:
+		if not finish.get_shader_parameter("boulder") or not finish.get_shader_parameter("exterior_finish") or finish not in land.materials.Ground.get_meta("exposed"):
+			push_error("Missing bank weather or sightline cutaway")
+			failed = true
+
+
 func _visit(land, point: Vector3) -> void:
 	land.follow(point)
+	_check_boulders(land)
 	var old: Array = land._tiles.values()
 	var surface: Mesh = old[0].get_child(0).mesh
 	var rim: Array = land._outskirts.values()

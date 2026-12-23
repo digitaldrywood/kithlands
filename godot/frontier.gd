@@ -127,8 +127,10 @@ func _terrain_kit() -> void:
 			for kind in styles:
 				if not _facades.has(kind) and (kind in TIMBER) == (base == "Wood"):
 					_facades[kind] = finish
+	materials.Boulder.set_shader_parameter("exterior_finish", true)
+	exposed.append(materials.Boulder)
 	for kind in ["Basalt", "Slate"]:
-		var stone: ShaderMaterial = materials.Basalt if kind == "Basalt" else materials.Rock
+		var stone: ShaderMaterial = materials.Basalt if kind == "Basalt" else materials.Boulder
 		var bank: ShaderMaterial = stone.duplicate(false)
 		bank.set_shader_parameter("channel_rock", true)
 		bank.set_shader_parameter("channel_level", WATER_LEVEL)
@@ -755,6 +757,14 @@ func _broken_shelf(marker: Dictionary, at: Vector3) -> void:
 	shard.add_child(light)
 
 
+func _restored_lamp(kind: String, x: float, z: float, tint: Color) -> MeshInstance3D:
+	var post := prop(kind, x, z)
+	var beacon := kind == "Beacon"
+	var glow := _place_lamp(Vector3.UP * (2.12 if beacon else 1.96), tint, 1.15 if beacon else 3.15, true)
+	glow.reparent(post, false)
+	return post
+
+
 func _landmark(site: Dictionary) -> void:
 	var x: float = site.x
 	var z: float = site.z
@@ -800,19 +810,19 @@ func _landmark(site: Dictionary) -> void:
 			for j in 3:
 				var bx := x + (j - 1) * 1.17
 				place("Flag2", bx, z - 2.62, 1, 0, 0.014)
-				marker.lights.append(prop("Beacon", bx, z - 2.62))
+				marker.lights.append(_restored_lamp("Beacon", bx, z - 2.62, Color("ffab55")))
 		"rescue":
 			marker.cage = _rescue_cage(marker.home)
 			for dx in [-1.94, 1.94]:
-				place("Spirit", x + side + dx, z - 2.36, 0.84, 0)
-				lamp(x + side + dx, z - 2.36, Color(LIGHTS[band]), 2.8)
+				var bowl := place("Spirit", x + side + dx, z - 2.36, 0.84, 0)
+				_place_lamp(bowl * Vector3(0., 1.96, 0.), Color(LIGHTS[band]), 2.8, true)
 		"station", "watch":
 			place(
 				"Spring" if site.prop == "station" else "Banner", x + side + 0.23, z - 2.54, 1.05, 0
 			)
-			place("Beacon", x + side + 1.64, z - 3.51, 0.94, 0)
+			var beacon := place("Beacon", x + side + 1.64, z - 3.51, 0.94, 0)
 			place("Elixirs", x + (2.39 if side >= 0 else -2.39), z - 1.24, 1, 0)
-			lamp(x, z, Color(LIGHTS[band]), 3.1)
+			_place_lamp(beacon * Vector3(0., 2.12, 0.), Color(LIGHTS[band]), 3.1, true)
 		"gate":
 			marker.damaged = prop("Arch", x, z - 3.23)
 			marker.fixed = prop("Arcade", x, z - 3.23)
@@ -835,17 +845,14 @@ func _landmark(site: Dictionary) -> void:
 			for i in [-1, 1]:
 				place("Watch", x + 3.48 * i, z - 4.66, .5, 0)
 			marker.damaged = prop("Cache", x + side, z - 2.37)
-			prop("Spirit", x + side, z - 2.37).reparent(marker.fixed, false)
-			lamp(x, z, Color(LIGHTS[band]), 3.15)
+			_restored_lamp("Spirit", x + side, z - 2.37, Color(LIGHTS[band])).reparent(marker.fixed, false)
 		"forge":
 			place("Anvil", x + 2.16, z - 1.98, 1, 0.5)
-			marker.fixed = prop("Ember", x, z - 2.37)
+			marker.fixed = _restored_lamp("Ember", x, z - 2.37, Color(LIGHTS[band]))
 			marker.damaged = prop("Ore", x, z - 2.37)
-			lamp(x, z, Color(LIGHTS[band]), 3.15)
 		"signal":
 			_horn(Vector3(x + side, 0, z - 2.37))
-			marker.fixed = prop("Spirit", x + side - 1.87, z - 2.37)
-			lamp(x + side, z - 2.37, Color(LIGHTS[band]), 3.15)
+			marker.fixed = _restored_lamp("Spirit", x + side - 1.87, z - 2.37, Color(LIGHTS[band]))
 		"salvage":
 			place("Cache", x + side, z - 2.42, 1.34, 0)
 			place("Ore", x + side + 1.62, z - 2.46, 0.9, 0)
