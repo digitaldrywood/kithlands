@@ -158,6 +158,26 @@ func _check_blades() -> void:
 	kit.free()
 
 
+func _check_foothills(id: String) -> void:
+	for wet: bool in [true, false]:
+		var toe := 7.5 if wet else 3.25
+		var raised := false
+		for n in range(-12, 13):
+			var point := Vector2(n * 1.8, n * 3.1)
+			var wave := sin(n)
+			var summit := LAND._relief(id, point, wave)
+			var edge := LAND._foothill(id, point, wave, toe, 1., wet)
+			var crest := LAND._foothill(id, point, wave, LAND.RIDGE_LIMIT, 1., wet)
+			var shoulder := LAND._foothill(id, point, wave, 10., 1., wet)
+			raised = raised or shoulder > smoothstep(8., LAND.RIDGE_LIMIT, 10.) * summit + .01
+			if edge != 0. or not is_equal_approx(crest, summit):
+				push_error("Road edge or outer ridge changed for " + id)
+				failed = true
+		if not raised:
+			push_error("No foothills on the approach to " + id)
+			failed = true
+
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -186,6 +206,7 @@ func run() -> void:
 	var plants := preload("res://assets/specimens.glb").instantiate()
 	var scenery := REGION.KIT.instantiate()
 	for origin in world.origins:
+		_check_foothills(origin.id)
 		var region := REGION.new()
 		region.add_child(region.residents)
 		root.add_child(region)

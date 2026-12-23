@@ -148,6 +148,27 @@ static func _relief(id: String, p: Vector2, wave: float) -> float:
 	return ridge + wave * .11
 
 
+static func _foothill(id: String, p: Vector2, wave: float, bank: float, scale: float, wet: bool) -> float:
+	var toe := 7.5 if wet else 3.25
+	if bank <= toe:
+		return 0.
+	var profile := _relief(id, p, wave)
+	var high := smoothstep(8., RIDGE_LIMIT, bank)
+	var sweep := p.x * .24 + p.y * .11 + .46 * sin(p.y * .32)
+	var channel := absf(sin(sweep + .22 * wave))
+	var spur := smoothstep(.13, .85, channel)
+	var shoulder := smoothstep(toe, toe + 8., bank) * (1. - smoothstep(12., RIDGE_LIMIT, bank))
+	var ridge := profile * (.16 + .24 * spur) * shoulder
+	if wet:
+		ridge *= .48
+	elif id == "fenn":
+		ridge *= .64
+	elif id == "mira" or id == "brin":
+		var step := ridge * 15.
+		ridge = (floorf(step) + smoothstep(.2, .78, step - floorf(step))) / 15.
+	return scale * (high * profile + ridge)
+
+
 static func build(
 	region: Node3D, id: String, chapter: Dictionary, water: bool, floor_rows: Array = []
 ) -> PackedVector2Array:
@@ -259,10 +280,7 @@ static func build(
 					h += coast * floorf(1.68 + drift + wave * .84) * .59
 				elif id == "kest":
 					h += coast * (.92 + drift * .64 - wave * .93)
-			if bank > 8.:
-				# Grade only the distant wilderness. Every lane, room and
-				# building keeps the same server-authoritative level floor.
-				h += upland * smoothstep(8., RIDGE_LIMIT, bank) * _relief(id, p - focus, wave)
+			h += _foothill(id, p - focus, wave, bank, upland, water)
 			var mix := clampf(2.24 - path + wave * 0.51 + region.rng.randf_range(-0.42, 0.42), 0, 1)
 			var tint := soil.lerp(road, mix)
 			var value := clampf(
