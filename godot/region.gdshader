@@ -328,6 +328,9 @@ void fragment(){
 	SPECULAR=0.15+0.23*sheen;
 	if (COLOR.r>0.98 && COLOR.g>0.35) EMISSION=vec3(1.0,0.46,0.07)*0.9;
 	else if(COLOR.g>0.75 && COLOR.b>0.67) EMISSION=vec3(0.04,0.62,0.67)*0.74;
+	if(OUTPUT_IS_SRGB && exterior_finish){
+		EMISSION=sqrt(max(EMISSION,vec3(0.)));
+	}
 	if(pool){
 		// Two sets of waves meet on the same bank as the dry ground.
 		vec4 roll=texture(swell,position.xz*.17+vec2(.021,-.043)*TIME);

@@ -193,6 +193,10 @@ func update(
 		environment.current = look
 		active = zone
 		change()
+	if zone == "vara" and look == 1 and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		var opacity := 1. if sheltered else .72
+		if not is_equal_approx(environment.sun.shadow_opacity, opacity):
+			environment.sun.shadow_opacity = opacity
 	if report:
 		daylight.render(environment, zone, ROAD_LIGHT.get(district, PALETTES.get(zone, [])), pos, report, sheltered)
 	if open_horizon:
