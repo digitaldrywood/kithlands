@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · An Undertow that survives a drain
+
+The live Crownwater kit used to drop its floating pages at phase three without replacing them. The art review also counted phases from the asset alone. It now checks the encounter data for the Crownwater boss and fails on the old kit. Blender adds open books during Memory drain and a rotating spiral for Undertow. [See the three stages and the reset](proofs/expedition-archive-a5KzEHGW/casts.webp), [all 16 samples](proofs/expedition-archive-a5KzEHGW/sequence.webp) or [the lower row of the model sheet](proofs/expedition-archive-a5KzEHGW/shapes.webp). The fixed close camera revealed that a warning could disappear above the viewport even though the caster stood in full view. Cast labels now stay on screen when that happens. Offscreen casters and normal signs retain their previous behavior.
+
+The server could also heal the boss above a threshold and select a weaker cast even as its phase stayed advanced. TestArchivistDrainKeepsPhase reproduced both reversions. With 9c68190f the next cast after a drain keeps the active phase and radius until disengagement. GOMAXPROCS=1 go test ./cmd/mill_preview -run 'Archivist|Crownwater|FieldConfluence' -count=1 passed in server, including the rescue replay from every station. The separate make balance-sim smoke test passed. The headless field_motion_test.gd and field_sign_test.gd passed, including the exclusive 1 → 2 → 3 → 1 switch, desktop and touch labels and the offscreen check.
+
+I inspected the d47e82eb Chrome profile with FIELD_ARCHIVE_PHASES=1, using Crownwater models and the real cast caption layout in a staged Glasshouse setting. Fish cross the subject in some frames. This verifies the visual transition separately from the server replay. It does not show the live arena or native Metal. FIELD_ENEMY_FORMS=1 also passed 72 sheets for 103 forms.
+
 ## December 22 · Crownwater on Apple silicon
 
 [Mac build d5882204](../client/tmp/expedition-23358/Kithlands.app) adds the goblin turns, raised Silt Bloom petals and Watch Hound brow. All 38 unique --origin and --class pairs passed the packaged headless creation, arrival, first quest and save reload checks. The 154 MiB app passed codesign --verify --deep --strict, and all 206 shared JSON files matched. It predates the Archivist fixes. Metal rendering and motion still require a windowed review.
