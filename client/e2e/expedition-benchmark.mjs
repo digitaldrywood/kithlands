@@ -106,6 +106,7 @@ const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const farPlanes = process.env.FIELD_FAR_PLANES === "1";
 const climate = process.env.FIELD_CLIMATE === "1";
+const booths = climate && process.env.FIELD_BOOTH_WALK === "1";
 const landscapeAudit = climate || farPlanes;
 if (climate && farPlanes)
   throw Error("Run FIELD_CLIMATE and FIELD_FAR_PLANES separately");
@@ -914,7 +915,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)))(-(?:normal|baseline|repeat|sun|moon|weather)) (\{.*\})/,
+            /PROFILE ([a-z]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|moon|weather)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
@@ -979,7 +980,10 @@ async function capture(dir) {
         (partyStudy ? "&death_party=1" : "") +
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
-        (climate && process.env.FIELD_RIDGES === "1" ? "&ridges=1" : "") +
+        (climate && (booths || process.env.FIELD_RIDGES === "1")
+          ? "&ridges=1"
+          : "") +
+        (booths ? "&booth_walk=1" : "") +
         (patrolSites ? "&patrol_sites=1" : "") +
         (air ? "&air=1" : "") +
         (conversation ? "&conversation=1" : "") +
@@ -1062,6 +1066,21 @@ async function capture(dir) {
     }
     if (climate) {
       checkClimate(views, fronts);
+      if (booths) {
+        for (const place of Object.keys(fronts)) {
+          let previous = Infinity;
+          for (const frame of [0, 1, 2]) {
+            const sample = views.get(place + "-booth" + frame);
+            if (
+              sample?.host !== "detour_" + place + "_0" ||
+              !(sample.distance < previous && sample.distance > 0.8)
+            )
+              throw Error("Invalid approach to " + place);
+            previous = sample.distance;
+          }
+          if (previous > 1.5) throw Error("Stopped short of " + place);
+        }
+      }
     } else if (farPlanes) {
       checkFarPlanes(views);
     } else if (neckRoster.length) {
@@ -1371,7 +1390,7 @@ async function capture(dir) {
           ? stagedFrames
             ? stagedFrames
             : climate
-              ? Object.keys(fronts).length * 3
+              ? Object.keys(fronts).length * (booths ? 6 : 3)
               : 42
           : patrolSites
             ? 27

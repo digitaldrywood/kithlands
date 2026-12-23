@@ -11,6 +11,7 @@ var _timed_viewport := RID()
 var _fighting := 0
 var _sampling := false
 var _failed := false
+var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
 var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
 var _coast_motion := false
 var _coast_recording: CoastRecording
@@ -348,6 +349,7 @@ func _tour() -> void:
 		far_planes = "far_planes=1" in flags
 		if "climate=1" in flags:
 			_ridges = "ridges=1" in flags
+			_booths = "booth_walk=1" in flags
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
 		brake_turn = "brake_turn=1" in flags
 		jump_study = "jump_study=1" in flags
@@ -1631,6 +1633,68 @@ func _ridge_sightline(label: String, deck: Vector3, road: Vector2) -> void:
 	game.weather.track(game.state, game.actors)
 
 
+func _booth_walk(place: String, chapter: Dictionary) -> void:
+	var host: Dictionary = chapter.outposts[0]
+	var stop := Vector2(host.x, host.z)
+	var trail := {}
+	var index := -1
+	for room in chapter.rooms:
+		if room.key.begins_with("trail_") and room.key.trim_prefix("trail_").is_valid_int():
+			var number := int(room.key.trim_prefix("trail_"))
+			var point: Vector2 = room.rect.get_center()
+			trail[number] = point
+			if point.is_equal_approx(stop):
+				index = number
+	if not trail.has(index - 1):
+		_failed = true
+		push_error("Missing approach to " + host.id)
+		return
+	var start: Vector2 = trail[index - 1]
+	var distance := start.distance_to(stop) - 1.1
+	var heading := start.direction_to(stop)
+	var forward := Vector3(heading.x, 0., heading.y)
+	var lead: Dictionary = game.state.party[int(game.state.leader)]
+	var actor = game.actors[lead.id]
+	var original: Transform3D = actor.transform
+	var goal: Vector3 = actor.goal
+	var processing: bool = actor.is_processing()
+	var stride = actor._stride
+	actor.set_process(false)
+	actor.rotation.y = atan2(heading.x, heading.y)
+	actor.position = Vector3(start.x, 0., start.y)
+	actor.position.y = actor._surface_height(actor.position)
+	actor.goal = actor.position
+	actor._stride = preload("res://field_stride.gd").new()
+	actor._stride.reset(actor.position)
+	var steps := maxi(1, roundi(distance / .46))
+	var samples := [2, steps * 3 - 1, steps * 6 - 1]
+	for frame in steps * 6:
+		if frame % 6 == 0:
+			actor._stride.sample()
+			actor.goal += forward * (distance / steps)
+		actor._process(1. / 60.)
+		if frame not in samples:
+			continue
+		game.weather.track(game.state, game.actors)
+		var focus: Vector3 = actor.position + Vector3.UP * .93 + forward * .65
+		game.camera.global_position = focus - forward * 5.5 + forward.cross(Vector3.UP) * 1.9 + Vector3.UP * 2.4
+		_focus_study(focus)
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var remaining := Vector2(actor.position.x, actor.position.z).distance_to(stop)
+		var label := "%s-booth%d" % [place, samples.find(frame)]
+		_capture_motion(label, {
+			"camera": _benchmark_camera(), "host": host.id, "distance": remaining, "motion": actor.motion,
+		})
+		if OS.has_feature("web"):
+			await _wait_for_capture(label)
+	actor.transform = original
+	actor.goal = goal
+	actor._stride = stride
+	actor.set_process(processing)
+	game.weather.track(game.state, game.actors)
+
+
 func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 	const Graphics := preload("res://graphics_profile.gd")
 	var original: Dictionary = game.shelf.settings.values.duplicate()
@@ -1696,6 +1760,10 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		})
 		if OS.has_feature("web"):
 			await _wait_for_capture(key)
+	if _ridges and _booths:
+		report.look = "sun"
+		game.climate.update(game.center, place, true, false, report)
+		await _booth_walk(place, game.region.prologues[place])
 	game.camera.global_transform = camera_pose
 	Graphics.apply(game, original)
 	game.climate.update(game.center, place, true, false, snapshot.sky)
