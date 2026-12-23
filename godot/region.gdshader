@@ -1521,6 +1521,10 @@ void fragment(){
 			float value = max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b));
 			lift = mix(.72, .31, smoothstep(.04, .58, value));
 		}
+		if((conservatory && (finish==GLASS_PANE || finish==SKYLIGHT || finish==FANLIGHT)) || (furnace && finish==EMBER)){
+			vec3 radiance=max(EMISSION,vec3(0.));
+			EMISSION+=max(sqrt(radiance)-radiance,vec3(0.));
+		}
 		if(lava_bounce || caldera){
 			lift=.72;
 			vec3 reflected=sqrt(max(EMISSION,vec3(0.)));
