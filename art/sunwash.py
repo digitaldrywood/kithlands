@@ -200,6 +200,38 @@ def tower():
     bake("SunTower")
 
 
+def arch_footing(x):
+    corners = [
+        (-1, -0.86), (-1, 0.86), (-0.86, 1), (0.86, 1),
+        (1, 0.86), (1, -0.86), (0.86, -1), (-0.86, -1),
+    ]
+    stain = [0.02, -0.015, -0.04, 0.035, 0.025, -0.01, 0.015, 0.045]
+    if x < 0:
+        stain.reverse()
+    courses = [
+        (-1.26, 0.62, 0.65, "453f37"),
+        (-0.67, 0.62, 0.65, "675848"),
+        (-0.61, 0.56, 0.59, "82715c"),
+        (-0.61, 0.48, 0.51, "484441"),
+        (-0.42, 0.48, 0.51, "5a5444"),
+        (-0.28, 0.48, 0.51, "67684b"),
+        (-0.21, 0.48, 0.51, "ad8862"),
+        (-0.095, 0.48, 0.51, "997758"),
+    ]
+    rings = []
+    for y, width, depth, tint in courses:
+        points = [
+            (x + a * width, y + (wear if -0.43 < y < -0.2 else 0), b * depth)
+            for (a, b), wear in zip(corners, stain, strict=True)
+        ]
+        rings.append((points, tint))
+    face(rings[0][1], *reversed(rings[0][0]))
+    for (lo, bottom), (hi, top) in pairwise(rings):
+        colors = (bottom, bottom, top, top)
+        for i in range(len(corners)):
+            face(colors, lo[i - 1], lo[i], hi[i], hi[i - 1])
+
+
 def arcade():
     for x in [-2.4, 2.4]:
         for i in range(9):
@@ -212,6 +244,8 @@ def arcade():
     for z in [-0.55, 0.55]:
         box((0, 6.09, z), (5.64, 0.34, 0.18), glaze)
         box((0, 6.31, z), (5.66, 0.12, 0.29), ivory)
+    for x in [-2.4, 2.4]:
+        arch_footing(x)
     bake("SunArch")
 
 

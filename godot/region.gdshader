@@ -65,6 +65,7 @@ uniform int streamed_ground = 0;
 uniform bool vale;
 uniform vec2 toll;
 uniform bool pool;
+uniform bool pier_field;
 uniform bool lava;
 uniform bool reef;
 uniform bool submerged;
@@ -302,6 +303,29 @@ vec3 nursery_light(vec3 pane, vec3 eye, float grain_value){
 	glow=mix(glow,vec3(.01,.083,.088),frond*.89);
 	return mix(glow,vec3(.025,.075,.09),rib*.87);
 }
+float pier_shadow(vec2 water, vec3 incident, vec2 tilt){
+	vec3 ray=reflect(incident, normalize(vec3(tilt.x*.39,1.,tilt.y*.39)));
+	float reach=max(.001,length(ray.xz));
+	vec2 direction=ray.xz/reach;
+	vec2 start=water-bed_area.xy;
+	float shade=0.;
+	for(int i=0;i<4;i++){
+		vec2 cell=floor(start+direction*(float(i)*1.55))+.5;
+		vec4 post=textureLod(canopy_or_bed,clamp(cell,vec2(.5),bed_area.zw-.5)/bed_area.zw,0.);
+		if(post.a>0.){
+			vec2 delta=cell-start+4.*(post.rg-.5);
+			float along=dot(delta,direction);
+			float across=abs(dot(delta,vec2(-direction.y,direction.x)));
+			float height=max(0.,along-post.b)*max(.04,ray.y)/reach;
+			float blur=.06+.052*max(0.,along);
+			float body=1.-smoothstep(post.b-blur,post.b+blur,across);
+			body*=smoothstep(-post.b,0.,along)*(1.-smoothstep(4.,5.35,along));
+			shade=max(shade,body*(1.-smoothstep(post.a*8.-.19,post.a*8.+.19,height)));
+		}
+	}
+	return shade;
+}
+
 void fragment(){
 	if(tabletop && cutting.w>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
@@ -402,6 +426,14 @@ void fragment(){
 		EMISSION=(1.-foam)*open_sky*(vec3(.135,.235,.29)*fresnel+bed*vec3(.033,.125,.14));
 		ROUGHNESS=mix(.115+shoal*.14,.78,foam);
 		SPECULAR=.15+.46*open_sky;
+		if(pier_field){
+			float pier=pier_shadow(position.xz,incident,tilt);
+			float weight=pier*(1.-foam)*(.87-.37*facing);
+			vec3 stone=mix(vec3(.028,.048,.053),vec3(.25,.174,.086),.22+.54*roll.b);
+			ALBEDO=mix(ALBEDO,stone,weight);
+			EMISSION*=1.-weight;
+			SPECULAR=mix(SPECULAR,.14,weight);
+		}
 		if(local_bank){
 			// Keep reflected colours in the lighting path so they track
 			// sunlight and moonlight, including in Compatibility.

@@ -272,12 +272,38 @@ func _hulk() -> void:
 		quad(p, p + d, p + d + X * .249, p + X * .259, "cfb896" if i % 3 else "89392e")
 
 
+static func pier(index: int) -> Vector3:
+	return Vector3(index * 3.06 - 4.59, 1.14 if index == 3 else 2.74, 0.)
+
+
+func _tidal_footing(p: Vector3) -> void:
+	slab(p - Y * .78, Vector3(1.33, .73, 1.33), "413f39")
+	for row in 3:
+		var width := 1.24 - row * .11
+		var y := -.305 + row * .211
+		var offset := rng.randf_range(-.1, .1)
+		var turn := PI * .5 if row == 1 else 0.
+		for side in [-1., 1.]:
+			var span: float = width * .5 - side * offset
+			var center: Vector3 = p + Y * y + X.rotated(Y, turn) * (offset + side * span * .5)
+			var stone: String = ["47564a", "75684d", "9c8669"][row]
+			slab(center, Vector3(span - .014, .203, width), stone, turn + rng.randf_range(-.012, .012))
+	for edge in 4:
+		var yaw := edge * PI * .5
+		var face := Z.rotated(Y, yaw)
+		var along := X.rotated(Y, yaw)
+		for j in 6:
+			var rise := rng.randf_range(.034, .136)
+			var center := p + face * .567 + along * (j - 2.5) * .18 + Y * (-.21 + rise * .38)
+			slab(center, Vector3(.184, rise, .038), MOSS[rng.randi_range(0, 2)], yaw, rng.randf_range(-.18, .18))
+
+
 func _arcade(ice: bool) -> void:
 	var palette := ICE if ice else LIMESTONE
 	for i in 4:
-		var x := i * 3.06 - 4.59
-		var h := 1.14 if i == 3 else 2.74
-		var p := X * x
+		var top := pier(i)
+		var h := top.y
+		var p := X * top.x
 		beam(p - Y * 1.27, p + Y * h, .476, palette[1], .33, 12)
 		for y in [.34, h - .24, h]:
 			slab(p + Y * float(y), Vector3(1.07, .23, 1.07), palette[3])
@@ -303,6 +329,9 @@ func _arcade(ice: bool) -> void:
 			rng.randf(),
 			rng.randf_range(-.5, .46)
 		)
+	if not ice:
+		for i in 4:
+			_tidal_footing(X * pier(i).x)
 
 
 func _hollow() -> void:

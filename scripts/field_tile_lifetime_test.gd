@@ -39,6 +39,7 @@ func _run() -> void:
 	if not roads._sunwash:
 		push_error("Delta gateway missing on the meltwater road")
 		failed = true
+	_check_reflections(roads)
 	for z in range(440, 601, roads.TILE):
 		roads.follow(Vector3(0, 0, z))
 		await process_frame
@@ -49,6 +50,35 @@ func _run() -> void:
 	roads.free()
 	sky.free()
 	quit(int(failed))
+
+
+func _check_reflections(roads: Node3D) -> void:
+	var pool: ShaderMaterial = roads.materials.Pool
+	var area: Vector4 = pool.get_shader_parameter("bed_area")
+	var texture: Texture2D = pool.get_shader_parameter("canopy_or_bed")
+	var field := texture.get_image()
+	var origin := Vector2(area.x, area.y)
+	var positions := PackedVector2Array()
+	var chapel: Vector2 = roads._passages.ANCHORS.chapel
+	for i in 4:
+		positions.append(chapel + Vector2(3.06 * (i - 1.5), 0.))
+	for item in roads._world.sunwash.decor:
+		if item[0] == "SunArch":
+			var pose := Transform3D(Basis(Vector3.UP, item[4]), Vector3(item[1], item[5], item[2]))
+			for x in [-2.4, 2.4]:
+				var pillar: Vector3 = pose * Vector3(x * item[3], 0., 0.)
+				positions.append(Vector2(pillar.x, pillar.z))
+	for center in positions:
+		var cell := Vector2i(center - origin)
+		var pixel := field.get_pixelv(cell)
+		var decoded := origin + Vector2(cell) + Vector2(.5, .5) + 4. * Vector2(pixel.r - .5, pixel.g - .5)
+		if decoded.distance_to(center) > .025 or pixel.a * 8. < 1.4 or pixel.b < .4:
+			push_error("Water column missed the footing at " + str(center))
+			failed = true
+	if positions.size() <= 4 or field.get_pixel(0, 0).a > 0. or not pool.get_shader_parameter("pier_field"):
+		push_error("Incomplete pier map")
+		failed = true
+	print("Verified ", positions.size(), " reflected supports in ", field.get_data_size(), " bytes")
 
 
 func _check_rim(land) -> bool:

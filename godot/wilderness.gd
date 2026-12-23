@@ -64,8 +64,49 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 	return _passages.basin(p, bank, -0.022 + lerpf(-shore * 0.86, stone, inlet))
 
 
+func _water_piers() -> PackedVector4Array:
+	var piers := PackedVector4Array()
+	for i in 4:
+		var post := preload("res://wild_relics.gd").pier(i)
+		var center: Vector2 = _passages.ANCHORS.chapel + Vector2(post.x, post.z)
+		piers.append(Vector4(center.x, center.y, .53, post.y - WATER_LEVEL))
+	for item in _world.get("sunwash", {}).get("decor", []):
+		if item[0] != "SunArch":
+			continue
+		for side in [-2.4, 2.4]:
+			var center := Vector2(item[1], item[2]) + Vector2(side * item[3], 0.).rotated(-item[4])
+			piers.append(Vector4(center.x, center.y, .49 * item[3], item[5] + 3.05 * item[3] - WATER_LEVEL))
+	return piers
+
+
+func _bind_piers() -> void:
+	var piers := _water_piers()
+	var bounds := Rect2(Vector2(piers[0].x, piers[0].y), Vector2.ZERO)
+	for pier in piers:
+		bounds = bounds.expand(Vector2(pier.x, pier.y))
+	var origin := bounds.position.floor() - Vector2.ONE * 4.
+	var extent := Vector2i(bounds.end.ceil() - origin) + Vector2i(4, 4)
+	var field := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGBA8)
+	for pier in piers:
+		var center := Vector2(pier.x, pier.y) - origin
+		var cell := Vector2i(center)
+		for y in range(cell.y - 2, cell.y + 3):
+			for x in range(cell.x - 2, cell.x + 3):
+				var offset := center - Vector2(x + .5, y + .5)
+				if offset.length_squared() > 3.61:
+					continue
+				var old := field.get_pixel(x, y)
+				if old.a > 0. and Vector2(old.r - .5, old.g - .5).length_squared() * 16. <= offset.length_squared():
+					continue
+				field.set_pixel(x, y, Color(.5 + offset.x * .25, .5 + offset.y * .25, pier.z, pier.w * .125))
+	materials.Pool.set_shader_parameter("bed_area", Vector4(origin.x, origin.y, extent.x, extent.y))
+	materials.Pool.set_shader_parameter("canopy_or_bed", ImageTexture.create_from_image(field))
+	materials.Pool.set_shader_parameter("pier_field", true)
+
+
 func _initialize_land() -> void:
 	_terrain_kit()
+	_bind_piers()
 	for item in _world.wilderness.decor + _world.get("crossing", {}).get("decor", []):
 		if item[0] == "LanternWindow":
 			evidence.window(self, item)
