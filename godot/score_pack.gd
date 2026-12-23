@@ -6,6 +6,8 @@ var pending := false
 var retry_at := 0
 var attempts := 0
 var started := 0
+var archive: ZIPReader
+var layers := {}
 
 
 func _ready() -> void:
@@ -17,13 +19,16 @@ func _ready() -> void:
 
 
 func fetch() -> void:
+	if archive:
+		_decode_next()
+		return
 	if pending or Time.get_ticks_msec() < retry_at:
 		return
 	pending = true
 	if attempts == 0:
 		var path := _path()
 		if FileAccess.file_exists(path) and FileAccess.get_sha256(path) == entry.hash:
-			if _load_layers().is_empty():
+			if _open_archive():
 				return
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -45,7 +50,9 @@ func _received(result: int, status: int, _headers: PackedStringArray, body: Pack
 		return
 	var digest := HashingContext.new()
 	digest.start(HashingContext.HASH_SHA256)
-	digest.update(body)
+	for offset in range(0, body.size(), download_chunk_size):
+		digest.update(body.slice(offset, offset + download_chunk_size))
+		await get_tree().process_frame
 	if digest.finish().hex_encode() != entry.hash:
 		_retry("checksum mismatch")
 		return
@@ -58,9 +65,8 @@ func _received(result: int, status: int, _headers: PackedStringArray, body: Pack
 	if not stored:
 		_retry("cache write failed")
 		return
-	var problem := _load_layers()
-	if not problem.is_empty():
-		_retry(problem)
+	if not _open_archive():
+		_retry("cannot open archive")
 
 
 func _retry(problem: String) -> void:
@@ -71,19 +77,28 @@ func _retry(problem: String) -> void:
 		push_warning("Music pack unavailable (%s). Continuing the opening theme." % problem)
 
 
-func _load_layers() -> String:
-	var path := _path()
+func _open_archive() -> bool:
 	var zip := ZIPReader.new()
-	if zip.open(path) != OK:
-		return "cannot open archive"
-	var parts := {}
-	for name_id in get_parent().PARTS.slice(1):
-		var part := AudioStreamOggVorbis.load_from_buffer(zip.read_file(name_id + ".ogg"))
+	if zip.open(_path()) != OK:
+		return false
+	archive = zip
+	return true
+
+
+func _decode_next() -> void:
+	var index := layers.size() + 1
+	if index < get_parent().PARTS.size():
+		var name_id: String = get_parent().PARTS[index]
+		var part := AudioStreamOggVorbis.load_from_buffer(archive.read_file(name_id + ".ogg"))
 		if not part:
-			zip.close()
-			return "cannot decode " + name_id
-		parts[name_id] = part
-	zip.close()
-	get_parent().start_score(parts)
+			archive.close()
+			archive = null
+			layers.clear()
+			_retry("cannot decode " + name_id)
+			return
+		layers[name_id] = part
+		return
+	archive.close()
+	archive = null
+	get_parent().start_score(layers)
 	queue_free()
-	return ""

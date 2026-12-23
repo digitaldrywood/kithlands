@@ -1,0 +1,9 @@
+version,delay_ms,response_after_arrival_ms,peak_ms_in_next_half_second,peak_ms_overall,frames,fps
+before,0,-472,,89,175,56.7
+before,1050,583,53,91,175,57.1
+before,2200,1712,55,90,176,57.5
+after,0,-495,,108.0,179,57.2
+after,1050,570,29,103,179,57.5
+after,2200,1706,34,34,178,57.8
+before,1550,1077,66,93,172,54.6
+after,1550,1083,50,50,174,55.4

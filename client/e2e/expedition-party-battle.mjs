@@ -152,6 +152,12 @@ if (reckoning)
 const diveStudy = process.argv.includes("--dive-study");
 const combatFrames = process.argv.includes("--combat-frames");
 if (combatFrames) assert(groundSpell, "Select a ground spell for timing");
+const scoreDelay = Number(process.env.FIELD_SCORE_DELAY_MS ?? 0);
+if (process.env.FIELD_SCORE_DELAY_MS !== undefined)
+  assert(
+    combatFrames && Number.isInteger(scoreDelay) && scoreDelay > 0,
+    "Use a positive score delay with --combat-frames",
+  );
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const phone = process.argv.includes("--phone");
 const lastChance = process.argv.includes("--last-chance");
@@ -391,6 +397,17 @@ try {
   });
   page = await browser.newPage();
   if (combatFrames) await recordDraws(page, true);
+  let scoreURL;
+  if (scoreDelay) {
+    const { score } = JSON.parse(
+      readFileSync(join(build, "game/world_index.json"), "utf8"),
+    );
+    scoreURL = "http://127.0.0.1:" + bound + "/packs/" + score.hash + ".zip";
+    await page.route(scoreURL, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, scoreDelay));
+      await route.continue();
+    });
+  }
   // Diagnostics only. Observe existing link-status queries without forcing
   // a driver sync. The markers refer to Godot Compatibility uniform names.
   if (measureShaders) {
@@ -1601,10 +1618,30 @@ try {
         arrivalMs: window.arrivalMs,
       }));
       const stats = frameStats(stamps);
+      let scoreWindow;
+      if (scoreDelay) {
+        const end = await page.evaluate(
+          (url) => performance.getEntriesByName(url)[0]?.responseEnd,
+          scoreURL,
+        );
+        assert(
+          end > arrivalMs && end + 500 <= stamps.at(-1),
+          "Score must arrive during combat with 500 ms of draws remaining",
+        );
+        const start = stamps.findLastIndex((t) => t <= end);
+        assert(start >= 0, "No draw before score transfer finished");
+        const stop = stamps.findIndex((t) => t >= end + 500);
+        scoreWindow = {
+          delay: scoreDelay,
+          responseMs: end - arrivalMs,
+          ...frameStats(stamps.slice(start, stop + 1)),
+        };
+        console.log("Score window", JSON.stringify(scoreWindow));
+      }
       console.log("Draws", JSON.stringify({ ...stats, calls: calls.length }));
       writeFileSync(
         join(dir, "frames.json"),
-        JSON.stringify({ stats, stamps, calls, arrivalMs }),
+        JSON.stringify({ stats, stamps, calls, arrivalMs, scoreWindow }),
       );
       await page.screenshot({ path: join(dir, "after.jpg"), quality: 88 });
     }
@@ -2912,7 +2949,12 @@ try {
   console.log("Recipe tables", JSON.stringify(recipes));
   writeFileSync(join(dir, "events.json"), JSON.stringify(trace, null, 2));
   try {
-    if (page && (process.argv.includes("--handoff-race") || process.argv.includes("--fallen-receipt")))
+    if (
+      page &&
+      (scoreDelay ||
+        process.argv.includes("--handoff-race") ||
+        process.argv.includes("--fallen-receipt"))
+    )
       await page.unrouteAll({ behavior: "wait" });
     await closeProofBrowser(browser, dir);
   } finally {

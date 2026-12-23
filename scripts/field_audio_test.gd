@@ -5,6 +5,55 @@ const Feedback := preload("res://feedback.gd")
 var failed := false
 
 
+class MusicCache:
+	extends "res://score_pack.gd"
+	var path: String
+
+	func _path() -> String:
+		return path
+
+
+class Concert:
+	extends Node
+	const PARTS := preload("res://field_score.gd").PARTS
+	var received := {}
+
+	func start_score(parts: Dictionary) -> void:
+		received = parts
+
+
+func _check_music_cache() -> void:
+	var file := FileAccess.create_temp(FileAccess.READ_WRITE, "concert", "zip")
+	if not file:
+		check(false, "Could not create test archive")
+		return
+	var path := file.get_path_absolute()
+	var zip := ZIPPacker.new()
+	if zip.open(path) != OK:
+		check(false, "Could not open test archive")
+		return
+	for part in Concert.PARTS.slice(1):
+		zip.start_file(part + ".ogg")
+		zip.write_file(FileAccess.get_file_as_bytes("res://audio/" + part + ".ogg"))
+		zip.close_file()
+	zip.close()
+	var concert := Concert.new()
+	root.add_child(concert)
+	var score := MusicCache.new()
+	score.path = path
+	score.entry = {"bytes": file.get_length(), "hash": FileAccess.get_sha256(path)}
+	concert.add_child(score)
+	score.fetch()
+	check(score.archive != null and score.layers.is_empty(), "Cache decoded on lookup")
+	for i in range(1, Concert.PARTS.size()):
+		score.fetch()
+		check(score.layers.size() == i and score.layers.has(Concert.PARTS[i]), "Expected one layer per update")
+		check(concert.received.is_empty(), "Incomplete score replaced the opening theme")
+	score.fetch()
+	check(concert.received.size() == Concert.PARTS.size() - 1 and score.archive == null, "Failed score handoff")
+	concert.free()
+
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -40,6 +89,7 @@ func check_shutdown(fx: Feedback, snapshot: Dictionary) -> void:
 
 
 func run() -> void:
+	_check_music_cache()
 	for id in ["Music", "Ambience", "Effects"]:
 		var index := AudioServer.get_bus_index(id)
 		check(index > 0 and is_zero_approx(AudioServer.get_bus_volume_db(index)), id)

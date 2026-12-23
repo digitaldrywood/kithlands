@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 23 · Landing after a stop
+
+In 3f049375 a slime’s speed at takeoff sets the height and duration of its hop. Braking no longer stops the vertical motion. [The Metal frames](proofs/expedition-hop-Jsm55yVH/slime.webp) show the old and new motion at ticks 3, 5, 9, 15, 22, 27 and 38. The slime moves at 2.6 m/s through tick 3. At 60 Hz the first rise fell from 14.6 cm to 5.1 cm. [The trajectory](proofs/expedition-hop-Jsm55yVH/hop.csv) shows the ordinary slime landing at 367 ms and compressing to 83.5% of its height.
+
+The headless field_creature_contact_test.gd suite and its --slime-hop mode checked normal and elite motion at 12, 30, 60 and 120 Hz. In Chrome, node client/e2e/expedition-party-battle.mjs PORT --acid --dodge checked the [Moss jelly encounter](proofs/expedition-hop-Jsm55yVH/acid.webp) through the attack warning, dodge, splash and recovery.
+
+## December 23 · Music during a dodge
+
+The browser verifies a new score archive in 512 KiB chunks, then loads one layer per update on both new and cached arrivals. The opening theme continues until all seven additional layers are ready. The audio test builds a disposable archive and checks the layer count each update. Run field_audio_test.gd without a frame cutoff and again with --shutdown. A 1,600 frame cutoff interrupted the first run before mixer cleanup. The unrestricted run and shutdown check passed.
+
+Run FIELD_SCORE_DELAY_MS=1550 node client/e2e/expedition-party-battle.mjs PORT --seals --webkit --dodge --combat-frames. The test measures the 500 ms after the score response, including the draw intervals crossing its boundaries. The [recorded timings](proofs/expedition-hop-Jsm55yVH/music.csv) include earlier diagnostic runs using per-frame callbacks at three additional delays. Negative arrival times indicate the response arrived before the loading screen cleared. At 1,550 ms delay the longest draw interval in that window fell from 66 to 50 ms. These are individual runs on a Mac with other tests active. An earlier 85 ms gap occurred even with the music response held until after the fight, so this change addresses only the delay after the transfer.
+
+The [first two rows](proofs/expedition-hop-Jsm55yVH/audio.webp) show Chrome and WebKit opening Fenn and reloading after expedition-return.mjs PORT fenn --score-retry. Both recovered eight layers after an intentionally corrupted transfer and reloaded from cache with two requests total. The last row compares the delayed WebKit dodge before and after.
+
 ## December 23 · Ironbound bulwark
 
 [Shield fittings](proofs/expedition-bulwark-mdh6hD8c/shields.webp) show Fenn before and after, then Brin’s Stonebreaker shield. The second row shows carry, edge and back views. The Ironbound bulwark has a folded steel face with a raised spine, side panels, cross straps and an inset boss. The face follows the vertical axis of the blocking pose. It keeps the same handle and uses the equipped item’s tier, finish and socket. Starter equipment and saved item identities are unchanged.
