@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Jumping from the saddle
+
+In the [Chrome remount comparison](proofs/expedition-flight-1jBNObnL/remount.webp), the top two rows show Kest taking off before the drake finishes appearing. The bottom two show 163a7d9f. Pressing Space twice during the rise produces one jump after seating. [Alden’s bay](proofs/expedition-flight-1jBNObnL/bay.webp) shows the same sequence. Run client/e2e/expedition-mount.mjs with --saddle-jump and KITHLANDS_RIDER set to kest or alden. These captures use F4 after purchase and dismount to separate the motion from the first load.
+
+The headless field_jump_test.gd run with --saddle-jump covered nine origins at 30, 60 and 120 Hz. It checked one takeoff and landing, cancellation on dismount, downing, hero change or opening a menu, and a maximum one-frame delay after seating. The --mounted-classes run covered 38 combinations. The --dismount, --switch-in-air and --air-fall checks passed too.
+
+## December 23 · Following the second arrow
+
+In e6857eff Third Flight checks five metres and line of sight from the second enemy, even when that hit kills it. TestThirdFlightTrajectory covers a hit at the distance limit, a lethal second hit, a wall and an enemy eight metres from the second hit. In [the browser fights](proofs/expedition-flight-1jBNObnL/routes.webp), the server events confirmed watch → archer → briar in Chrome and watch → archer → watch in WebKit. Run client/e2e/expedition-party-battle.mjs with --relay and separately with --ricochet --webkit. The arrows cross too quickly to identify all three hits from stills alone.
+
+The web and Mac exports each reported nine UV errors before 3dc3a073. The bat, goblin and wolf use vertex colors and have no UVs or tangent-space maps. Skipping tangent generation on those three assets removed the errors. [Metal close views](proofs/expedition-flight-1jBNObnL/import.webp) show all three faces after reimport. The 238 joint checks and the separate wardrobe tangent checks passed.
+
 ## December 23 · Enemy eyes in motion
 
 6d840ce7 adds [moving lids](proofs/expedition-eyelids-SF4SbqMf/lids.webp) to bats, goblins and wolves. They flinch on impact, [keep their eyes shut after falling](proofs/expedition-eyelids-SF4SbqMf/loot.webp) and open them on revival. The three models grew by 144,484 bytes in total. The close views use Metal. [Combat at playing distance](proofs/expedition-eyelids-SF4SbqMf/battle.webp) shows the Quarry Howler and Hushwing in Chrome and the False Witness in WebKit. At this distance the eyes are too small to judge directly.
