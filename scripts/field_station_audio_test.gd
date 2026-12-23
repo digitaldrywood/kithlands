@@ -14,6 +14,13 @@ func check(ok: bool, issue: String) -> void:
 		push_error(issue)
 
 
+func wait_for_voices(fx: Feedback, label: String) -> void:
+	var deadline := Time.get_ticks_msec() + 2500
+	while fx.voices > 0 and Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(fx.voices == 0, label + " cleanup")
+
+
 func _run() -> void:
 	var fx := Feedback.new()
 	root.add_child(fx)
@@ -57,8 +64,7 @@ func _run() -> void:
 	fx.last_play.clear()
 	fx.signal_station("fenn", 1, 0)
 	check(fx.get_child(-1).stream == fx.sounds.tide, "reset cue")
-	await create_timer(1.95).timeout
-	check(fx.voices == 0, "bell cleanup")
+	await wait_for_voices(fx, "bell")
 	fx.signal_station("rook", 2, 7)
 	check(fx.voices == 4, "vent harmony")
 	for i in 3:
@@ -67,8 +73,7 @@ func _run() -> void:
 		check(absf(pipe.pitch_scale * 146.83 - [146.83, 174.61, 220.][i]) < .1, "vent pitch")
 	fx.signal_station("rook", 1, 0)
 	check(fx.get_child(-1).stream == fx.sounds.detent, "vent close")
-	await create_timer(1.5).timeout
-	check(fx.voices == 0, "vent cleanup")
+	await wait_for_voices(fx, "vent")
 	fx.listener = AudioListener3D.new()
 	fx.add_child(fx.listener)
 	fx.listener.make_current()
@@ -93,8 +98,7 @@ func _run() -> void:
 	fx.last_play.clear()
 	fx.signal_station("brin", 3, 7, station)
 	check(fx.get_child(-1).stream == fx.sounds.rings, "lunchbox caught")
-	await create_timer(1.6).timeout
-	check(fx.voices == 0, "apparatus cleanup")
-	fx.silence()
+	await wait_for_voices(fx, "apparatus")
+	await fx.drain([])
 	fx.free()
 	quit(1 if failed else 0)

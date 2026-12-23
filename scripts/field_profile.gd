@@ -369,11 +369,6 @@ func _tour() -> void:
 	var strides := OS.get_environment("FIELD_STRIDE_STUDY") == "1"
 	if not OS.has_feature("web") and (strides or OS.get_environment("FIELD_JUMP_STUDY") == "1") and OS.has_environment("FIELD_JUMP_ROSTER"):
 		var passed := await _native_motion(strides)
-		game.feedback.silence()
-		for layer in game.climate.players.values():
-			layer.stop()
-		for frame in 10:
-			await get_tree().process_frame
 		var result := "PROFILE headless samples validated" if DisplayServer.get_name() == "headless" else "PROFILE finished"
 		print(result if passed else "PROFILE incomplete")
 		await game.shutdown(int(not passed))

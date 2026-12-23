@@ -15,6 +15,30 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 
+func check_shutdown(fx: Feedback, snapshot: Dictionary) -> void:
+	var ready := Time.get_ticks_msec() + 250
+	while Time.get_ticks_msec() < ready:
+		await process_frame
+	var layer := AudioStreamPlayer.new()
+	root.add_child(layer)
+	layer.stream = load("res://audio/sfx/chime.wav")
+	layer.play()
+	fx.play_effect("owl", Vector2.ZERO)
+	await process_frame
+	await physics_frame
+	var music: WeakRef = weakref(fx.score.get_stream_playback())
+	var ambience: WeakRef = weakref(layer.get_stream_playback())
+	check(music.get_ref() != null and ambience.get_ref() != null, "No playback to drain")
+	var start := Time.get_ticks_msec()
+	await fx.drain([layer])
+	check(music.get_ref() == null and ambience.get_ref() == null, "Playback survived shutdown")
+	check(not layer.playing and not fx.score.playing and fx.voices == 0, "Active voice after drain")
+	fx.observe(snapshot, "alden", 0)
+	check(not fx.score.playing, "Late snapshot restarted music")
+	print("Audio drain elapsed ms ", Time.get_ticks_msec() - start)
+	quit(int(failed))
+
+
 func run() -> void:
 	for id in ["Music", "Ambience", "Effects"]:
 		var index := AudioServer.get_bus_index(id)
@@ -30,6 +54,9 @@ func run() -> void:
 	}
 	check(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter, "missing output limiter")
 	fx.observe(snapshot, "alden", 0)
+	if "--shutdown" in OS.get_cmdline_user_args():
+		await check_shutdown(fx, snapshot)
+		return
 	var duo := snapshot.duplicate(true)
 	duo.party.append({"id": "1", "class_name": "Frostblade", "x": 1, "z": 0})
 	var swing := {"actor": "1", "kind": "slash", "amount": 1}
@@ -335,7 +362,6 @@ func run() -> void:
 	check(longest < 1.9, "wave overlaps the aftershock")
 	await create_timer(longest + .55).timeout
 	check(fx.voices == 0, "wave cleanup")
-	climate.queue_free()
 	camera.queue_free()
 	sky.queue_free()
 	# Close during both a spatial ambience cue and a non-spatial UI sound.
@@ -344,7 +370,8 @@ func run() -> void:
 	fx.play_effect("owl")
 	await create_timer(.12).timeout
 	check(fx.voices == 2, "both exit cues still playing")
-	fx.silence()
+	await fx.drain(climate.players.values())
+	climate.queue_free()
 	check(not fx.score.playing, "score stopped")
 	fx.play_effect("notice")
 	check(fx.voices == 0, "ignore late cue after shutdown")

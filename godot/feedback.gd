@@ -200,6 +200,8 @@ func _focus_sound(previous: int) -> void:
 
 
 func observe(data: Dictionary, zone: String, weather: int) -> void:
+	if _closing:
+		return
 	if not score:
 		score = Score.new()
 		add_child(score)
@@ -453,6 +455,23 @@ func silence() -> void:
 			if player != score:
 				player.queue_free()
 	voices = 0
+
+
+func drain(ambience: Array) -> void:
+	var pending: Array[WeakRef] = []
+	for player in get_children() + ambience:
+		if player is AudioStreamPlayer or player is AudioStreamPlayer3D:
+			if player.has_stream_playback():
+				pending.append(weakref(player.get_stream_playback()))
+	silence()
+	for layer in ambience:
+		layer.stop()
+	var deadline := Time.get_ticks_msec() + 1200
+	while pending.any(func(voice: WeakRef): return voice.get_ref() != null):
+		if Time.get_ticks_msec() >= deadline:
+			push_warning("Audio playback still held after shutdown timeout")
+			return
+		await get_tree().process_frame
 
 
 func mill_paddle(at: Vector2) -> void:

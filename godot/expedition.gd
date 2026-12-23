@@ -348,10 +348,7 @@ func shutdown(code := 0) -> void:
 	link.set_process(false)
 	if link.snapshot.is_connected(receive):
 		link.snapshot.disconnect(receive)
-	feedback.silence()
-	for layer in climate.players.values():
-		layer.stop()
-	await get_tree().create_timer(.35, true, false, true).timeout
+	await feedback.drain(climate.players.values())
 	get_tree().quit(code)
 
 
