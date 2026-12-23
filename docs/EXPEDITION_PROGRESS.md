@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · First steps after arrival
+
+An actor that moved immediately after spawning or relocating could start at full speed. The last movement interval from the previous location could also change the first step. In 60ca0c87 the first confirmed segment always eases in after a reset. At 60 Hz the first frame covered 2.34 cm for all nine heroes, down from 7.67 cm. They reached the same 46 cm endpoint at 100 ms and 92 cm at 200 ms. Subsequent continuous movement stays linear at this cadence.
+
+[Alden](proofs/expedition-departure-Nvg2QKny/alden.webp) · [Rook](proofs/expedition-departure-Nvg2QKny/rook.webp) · [Mira](proofs/expedition-departure-Nvg2QKny/mira.webp) · [Brin](proofs/expedition-departure-Nvg2QKny/brin.webp) · [Kest](proofs/expedition-departure-Nvg2QKny/kest.webp) · [Fenn](proofs/expedition-departure-Nvg2QKny/fenn.webp) · [Vara](proofs/expedition-departure-Nvg2QKny/vara.webp) · [Oren](proofs/expedition-departure-Nvg2QKny/oren.webp) · [Sol](proofs/expedition-departure-Nvg2QKny/sol.webp)
+
+Each pair of rows shows 2debec43 above 60ca0c87. The cameras follow from the side, behind and at playing distance. Columns show rest and the first, third, sixth and twelfth frames of travel. The change is subtle in the overhead view. The side view shows the shorter initial reach. For embedded Metal use FIELD_STRIDE_STUDY=1 FIELD_FIRST_STEP=1 FIELD_PROFILE=1 with scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --max-fps 60 and an unused FIELD_PORT and PROFILE_OUT.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_cadence_test.gd" to exercise 24 reset cases and 420 ongoing timing cases. Fifteen reset cases failed before the change and all 444 passed after. The full scripts/field_stride_test.gd suite and its separate -- --brake-turn run also passed, including 432 braking cases. The comparison covers movement after a reset, leaving other kinds of movement to their own reviews.
+
 ## December 23 · Cavern walls in three arenas
 
 The previous cavern walls used the underwater highlight mask for glowing lines on dry rock. In acaeece9 cracks recess into the stone and mineral deposits follow a second set of fractures. An uphill height sample shades the edges. The water reflection mask fades out above the pool. This costs one additional geology lookup per visible wall fragment. The backdrop still uses a fixed light direction.
