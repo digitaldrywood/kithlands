@@ -5,7 +5,9 @@ uniform vec3 relief = vec3(1.,0.,0.);
 uniform bool cavern = false;
 uniform bool submerged = false;
 uniform bool kiln = false;
-uniform vec3 ash_light = vec3(.45, .77, .45);
+uniform vec3 ridge_light = vec3(.45, .77, .45);
+uniform vec3 ridge_tint = vec3(1.);
+uniform float snowline = 1.;
 uniform bool highlands = false;
 uniform vec3 horizon : source_color;
 uniform vec3 zenith : source_color;
@@ -57,7 +59,7 @@ void sky(){
 		float fall = clamp(13. * (rib - flank) + .85 * (talus - .5), -1.6, 1.6);
 		vec2 face = side * fall - bearing * .56;
 		vec3 normal = normalize(vec3(face.x, .36 + .44 * rib, face.y));
-		float sun = max(0., dot(normal, ash_light));
+		float sun = max(0., dot(normal, ridge_light));
 		float shadow = smoothstep(.16, .69, rib + .23 * (talus - .5));
 		vec3 basalt = mountain * (.56 + .46 * shadow);
 		basalt += haze * (.095 + .18 * shadow) * sun * sun;
@@ -68,6 +70,29 @@ void sky(){
 		float shelf = 1. - smoothstep(-.11, -.02, y);
 		far_rock = mix(far_rock, mountain, shelf);
 		near_rock = mix(near_rock, mountain * .67, shelf);
+	} else if (!submerged && !cavern && !kiln && y > -.048 && y < max(distant, near_line) + .003) {
+		vec2 lateral = vec2(-bearing.y, bearing.x);
+		vec2 cut = bearing * (1.81 + y * .29) + lateral * (.43 * y + .035 * n);
+		float fold = textureLod(grain, cut, 1.).r;
+		float offset = textureLod(grain, cut + lateral * .012, 1.).r;
+		float slope = clamp(10. * (fold - offset) + .55 * (fine - .5), -1.45, 1.45);
+		vec2 face = lateral * slope - bearing * .61;
+		vec3 normal = normalize(vec3(face.x, .33 + .53 * fold, face.y));
+		float light = max(0., dot(normal, ridge_light));
+		float shadow = smoothstep(.14, .79, fold + .24 * (fine - .5));
+		vec3 rock = mountain * ridge_tint * (.51 + .53 * shadow);
+		rock += haze * (.08 + .17 * shadow) * light * light;
+		if (snowline < 1.) {
+			float drift = .065 * (fine - .5) + .047 * (shadow - .5);
+			float snow = smoothstep(snowline - .015, snowline + .015, y + drift);
+			snow *= smoothstep(.28, .68, normal.y);
+			vec3 ice = horizon * vec3(.92, 1.02, 1.18) + haze * (.17 + .41 * light) * length(ridge_light);
+			rock = mix(rock, ice, snow);
+		}
+		float valley = 1. - smoothstep(-.028, .129, y + .033 * (cloud - .5));
+		float blend = smoothstep(-.048, .018, y);
+		far_rock = mix(mountain, mix(rock, horizon, .23 + .45 * valley), blend);
+		near_rock = mix(near_rock, mix(rock * .69, horizon, .28 * valley), blend);
 	}
 	air=mix(far_rock,air,smoothstep(distant-.002,distant+.002,y));
 	air=mix(near_rock,air,smoothstep(near_line-.002,near_line+.002,y));

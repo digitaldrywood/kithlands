@@ -175,8 +175,7 @@ func render(
 	env.sun.rotation_degrees = Vector3(
 		-39. - shaft.x - 18. * cos(arc), -24. + shaft.y + 47. * sin(arc), 0.
 	)
-	if zone == "rook":
-		env.backdrop.set_shader_parameter("ash_light", env.sun.transform.basis.z * (1. - dim) * (1. - .72 * night))
+	env.backdrop.set_shader_parameter("ridge_light", env.sun.transform.basis.z * (1. - dim) * (1. - .72 * night))
 	env.sky.ambient_light_color = ambient.lerp(haze, dim)
 	var fill := lerpf(.74, .56, night)
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":

@@ -171,9 +171,21 @@ void fragment(){
 	print("Wind probe failures ", failures)
 
 
+func _check_ridge(climate: Climate, place: String, label: String) -> void:
+	var weather = climate.environment
+	var incoming: Vector3 = weather.backdrop.get_shader_parameter("ridge_light")
+	_check(incoming.normalized().dot(weather.sun.transform.basis.z) > .999, label + " detached ridge light")
+	_check(incoming.length() <= 1.001 and incoming.length() > .1, label + " invalid ridge intensity")
+	var line: float = weather.backdrop.get_shader_parameter("snowline")
+	_check(is_equal_approx(line, .083 if place == "vara" else .137 if place == "rime" else 1.), label + " crest snow")
+	var tint: Vector3 = weather.backdrop.get_shader_parameter("ridge_tint")
+	_check(tint.is_equal_approx(Climate.RIDGE_TINT.get(place, Vector3.ONE)), label + " ridge tint")
+
+
 func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary) -> void:
 	var packet := {"minute": 690, "change": 840, "look": "auto", "weather": "Rain", "place": "vale"}
 	climate.update(Vector3.ZERO, "", true, false, packet)
+	_check_ridge(climate, "", "Vale")
 	var vale: ShaderMaterial = region.materials.Ground
 	_check(is_equal_approx(_terrain_layer(vale).x, 30. / 36.), "Vale road stayed dry")
 	var roads := preload("res://wilderness.gd").new()
@@ -200,6 +212,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 			var layer := _terrain_layer(ground)
 			var label: String = district + " " + packet.weather
 			_check(climate.district == district, label + " wrong district")
+			_check_ridge(climate, district, label)
 			_check((layer.x > 0) == (packet.weather in ["Rain", "Storm"]), label + " rain")
 			_check((layer.y > 0) == (packet.weather == "Snow"), label + " snow")
 			_check((layer.z > 0) == (packet.weather == "Ash"), label + " ash")
@@ -295,10 +308,7 @@ func _run() -> void:
 				climate.update(Vector3.ZERO, id, true, false, report)
 				_check(is_equal_approx(weather.sun.shadow_opacity, opacity), label + "leaving shelter")
 			_check(weather.shelf.visible == (id == "fenn"), label + "reef shelf")
-			if id == "rook":
-				var incoming: Vector3 = weather.backdrop.get_shader_parameter("ash_light")
-				_check(incoming.normalized().dot(weather.sun.transform.basis.z) > .999, label + "detached ridge light")
-				_check(incoming.length() <= 1.001 and incoming.length() > .1, label + "invalid ridge intensity")
+			_check_ridge(climate, id, label)
 			_check(weather.backdrop.get_shader_parameter("kiln") == (id == "rook"), label + "kiln sky")
 			_check(material.get_shader_parameter("submerged") == (id == "fenn"), label + "underwater lighting")
 			_check(climate.daylight.emitting == (front in ["Storm", "Rain", "Ash", "Swell", "Snow"]), label + "precipitation")

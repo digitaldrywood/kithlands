@@ -37,6 +37,21 @@ const SKYLINE := {
 	"oren": Vector3(1.06, 1.74, .32),
 	"sol": Vector3(.58, 0., .3),
 }
+const RIDGE_TINT := {
+	"brine": Vector3(.87, 1., 1.06),
+	"rowan": Vector3(.79, 1., .81),
+	"clinker": Vector3(1.19, .83, .74),
+	"rime": Vector3(.75, .92, 1.12),
+	"delta": Vector3(1.12, .93, .81),
+	"alden": Vector3(.93, 1., .9),
+	"mira": Vector3(.88, .98, .81),
+	"brin": Vector3(.81, .93, 1.13),
+	"kest": Vector3(.77, .95, .84),
+	"vara": Vector3(.82, .93, 1.12),
+	"oren": Vector3(.74, 1., .94),
+	"sol": Vector3(1.15, .98, .84),
+}
+const SNOWLINE := {"vara": .083, "rime": .137}
 var ground_weather := preload("res://ground_weather.gd").new()
 var daylight := preload("res://daylight.gd").new()
 var players: Dictionary = {}
@@ -314,7 +329,10 @@ func change() -> void:
 			surface.set_shader_parameter("submerged", active == "fenn")
 	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
 	environment.backdrop.set_shader_parameter("kiln", active == "rook")
-	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(district if not district.is_empty() else active, Vector3.RIGHT))
+	var skyline := district if not district.is_empty() else active
+	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(skyline, Vector3.RIGHT))
+	environment.backdrop.set_shader_parameter("ridge_tint", RIDGE_TINT.get(skyline, Vector3.ONE))
+	environment.backdrop.set_shader_parameter("snowline", SNOWLINE.get(skyline, 1.))
 	var flecks: CPUParticles3D = environment.motes
 	flecks.gravity = Vector3(0.035, 0.12, 0)
 	flecks.amount = 110
