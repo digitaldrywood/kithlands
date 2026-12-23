@@ -401,6 +401,17 @@ func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) ->
 	if not chapter.rooms.any(func(r): return r.key.begins_with("cut_")):
 		return
 	_check_paving(region, id, "Crosscuts")
+	if id == "vara":
+		var lane := region.get_node("Crosscuts") as MeshInstance3D
+		var vertices := lane.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		var hours := {}
+		for v in vertices:
+			var offset := Vector2(v.x, v.z) - Vector2(chapter.center)
+			if absf(offset.length() - 2.32) < .001:
+				hours[floori(fposmod(offset.angle(), TAU) * 24. / TAU)] = true
+		if hours.size() != 24:
+			push_error("Missing winter dial at the center of the Veiled Court")
+			failed = true
 	if id in ["fenn", "rook"]:
 		_check_landing_rims(region, id, chapter.rooms)
 	if id == "fenn":

@@ -69,9 +69,7 @@ func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector
 	if id == "vara":
 		_layer = 0.
 		_seams.clear()
-		for room in chapter.rooms:
-			if room.key == "room_2":
-				_winter_dial(room.rect.get_center())
+		_winter_dial(chapter.center)
 	var road := MeshInstance3D.new()
 	road.name = "Crosscuts"
 	road.mesh = finish()
