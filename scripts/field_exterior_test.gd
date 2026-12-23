@@ -534,8 +534,52 @@ func _check_shingles(id: String, roof: MeshInstance3D, original: Node, shapes: D
 	shapes[profile] = id
 
 
+func _lamp_frames(out: String) -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(960, 540)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.position = Vector3(0., 1.5, 5.)
+	camera.look_at(Vector3.UP * 1.05)
+	camera.fov = 36.
+	camera.environment = Environment.new()
+	camera.environment.background_mode = Environment.BG_COLOR
+	camera.environment.background_color = Color("182034")
+	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	camera.environment.ambient_light_color = Color("8b97b7")
+	camera.environment.ambient_light_energy = .38
+	for pearl in [false, true]:
+		var residents := preload("res://region_residents.gd").new()
+		stage.add_child(residents)
+		residents._person("fenn" if pearl else "rook", Vector3(1., 0., 0.), 0, "Trader")
+		var steed := preload("res://field_mount.gd").new()
+		stage.add_child(steed)
+		steed.position.x = -.86
+		steed.rotation.y = .79
+		_check(steed.setup("nightfin" if pearl else "bay"), "Missing mount")
+		var lamps := BRIDGE.new()
+		stage.add_child(lamps)
+		lamps.configure([Transform3D(Basis.IDENTITY, Vector3(0., 1.8, 1.65))], pearl)
+		for enabled in [false, true]:
+			lamps.follow(Vector3.ZERO, not enabled, 1.)
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("lamp-%d-%d.png" % [int(pearl), int(enabled)])
+			_check(stage.get_texture().get_image().save_png(path) == OK, path)
+		residents.free()
+		steed.free()
+		lamps.free()
+	stage.free()
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
+	if "--lamps" in args and OS.get_environment("STUDIO_OUT"):
+		await _lamp_frames(OS.get_environment("STUDIO_OUT"))
+		quit(int(failed))
+		return
 	if args.is_empty():
 		push_error("Pass an expedition init frame")
 		quit(1)
@@ -975,6 +1019,29 @@ func _check_layers(ground: RefCounted) -> void:
 		for marker in [actor.shadow, actor.ring, actor.badge]:
 			_check(not marker.get_layer_mask_value(LAYER), "Marker receives lamp light")
 		actor.free()
+	const Mount := preload("res://field_mount.gd")
+	for model in Mount.GAITS:
+		var steed := Mount.new()
+		root.add_child(steed)
+		_check(steed.setup(model), model + " missing mount")
+		var patches := 0
+		for piece in steed.find_children("*", "MeshInstance3D", true, false):
+			var patch: bool = piece.material_override == steed._shade
+			patches += int(patch)
+			_check(piece.get_layer_mask_value(LAYER) != patch, model + " light on " + str(piece.name))
+		_check(patches == 1, model + " missing hoof shade")
+		steed.free()
+	var residents := preload("res://region_residents.gd").new()
+	root.add_child(residents)
+	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+		residents._person(id, Vector3.ZERO, 0, "Trader")
+		var person: Dictionary = residents.locals.back()
+		for piece in person.rig.find_children("*", "MeshInstance3D", true, false):
+			var lit: bool = piece != person.contact and piece.get_layer_mask_value(1)
+			_check(piece.get_layer_mask_value(LAYER) == lit, id + " resident light on " + str(piece.name))
+		if id == "fenn":
+			_check(person.body.get_node("Tail").layers == 0, "Duplicate tail under lamps")
+	residents.free()
 
 
 func _check_lamps(rig: BRIDGE) -> void:

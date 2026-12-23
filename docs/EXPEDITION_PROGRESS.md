@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Lamplight on mounts and residents
+
+[Metal lamp comparison](proofs/expedition-lamplight-jpNEikT5/lamps.webp). Left is ambient only. Right adds a bridge lamp at the same exposure. A bay and a Rook trader stand under an amber lamp above, a nightfin and a Fenn trader under reef light below. Both now receive the same local lights and night fill as the rider.
+
+The headless field_exterior_test.gd init-frame run checks every mount and one trader of each lineage, including the hidden tail and contact shadows. Reproduce the isolated portraits with a fresh STUDIO_OUT directory and field_exterior_test.gd -- --lamps on Metal.
+
 ## December 23 · The new spellbook
 
 [Spells](proofs/expedition-grimoire-1JScPbhp/spells.webp) and [talents](proofs/expedition-grimoire-1JScPbhp/talents.webp) share a portrait picker. Select a spell on the left to inspect it on the right. Gold lines connect talents to their prerequisites. [Class progression, training and lessons](proofs/expedition-grimoire-1JScPbhp/pages.webp) include a level-one preview. On [portrait screens](proofs/expedition-grimoire-1JScPbhp/touch.webp) details move below the selection. [Mac views](proofs/expedition-grimoire-1JScPbhp/mac.webp) include the technique comparison.

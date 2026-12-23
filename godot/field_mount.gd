@@ -524,6 +524,8 @@ func setup(model: String) -> bool:
 	var rig := asset.instantiate()
 	add_child(rig)
 	for item in rig.find_children("*", "MeshInstance3D", true, false):
+		if item.layers:
+			item.set_layer_mask_value(preload("res://bridge_lights.gd").ACTOR_LAYER, true)
 		var mesh: Mesh = item.mesh
 		for i in mesh.get_surface_count():
 			var material := mesh.surface_get_material(i) as StandardMaterial3D
