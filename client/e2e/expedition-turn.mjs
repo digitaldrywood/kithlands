@@ -95,6 +95,10 @@ if (frostStrike) {
   assert(process.argv.includes("--strike-turn"));
   assert(["fenn", "vara", "kest"].includes(founder));
 }
+const strikeHeight = process.argv
+  .find((arg) => arg.startsWith("--strike-height="))
+  ?.slice("--strike-height=".length);
+if (strikeHeight) assert(frostStrike && ["low", "high"].includes(strikeHeight));
 const gripStudy = process.argv.includes("--grip-study");
 if (gripStudy) assert(process.argv.includes("--strike-turn"));
 const wristStudy = process.argv.includes("--draw-wrist");
@@ -637,7 +641,8 @@ for (const [hero, skill] of subjects) {
           prefix +
           "_turn=1" +
           (rearDraw ? "&rear_draw=1" : wristStudy ? "&wrist_study=1" : "") +
-          (gripStudy ? "&grip_study=1" : ""),
+          (gripStudy ? "&grip_study=1" : "") +
+          (strikeHeight ? "&strike_" + strikeHeight + "=1" : ""),
       );
       for (let i = 0; i < (brake ? 21 : 13); i++) {
         const label = prefix + i;

@@ -82,6 +82,7 @@ var _strike_aim := Vector3.INF
 var spell_recipient: Node3D
 var _mend_targets: Array[Node3D] = []
 var melee_recipient: Node3D
+var _strike_pitch := 0.
 var _strike_delay := 0.
 var _melee_lunge := false
 var attack := 0.0
@@ -386,6 +387,7 @@ func strike_at(at: Vector3, recipient: Node3D = null, fixed_impact := false) -> 
 
 
 func _finish_strike() -> void:
+	_strike_pitch = 0.
 	_strike_delay = 0.
 	if throwing:
 		throwing = false
@@ -1128,6 +1130,11 @@ func _process(dt: float) -> void:
 			_hang_cargo()
 	if bones.salute_pitch > 0. and attire.relics.hand.mesh:
 		attire.relics.hand.rotation.x += bones.salute_pitch
+	if bones.has_melee_pose() and not bones.sun_cast and hit > 0.:
+		if is_instance_valid(melee_recipient) and "anchor_height" in melee_recipient:
+			var center: Vector3 = melee_recipient.global_position + Vector3.UP * melee_recipient.anchor_height * .57
+			_strike_pitch = bones.strike_pitch(bones.to_local(center))
+		bones.pitch_shoulder(_strike_pitch * hit)
 	attire.relics.harness.align_grip(attire.relics.hand, bones.has_melee_pose())
 	var casting: bool = bones.swing_clock > 0. and (attire.relics.caster or bones.sun_cast)
 	if casting or (bones.support.mending() and casts("mend", "")):

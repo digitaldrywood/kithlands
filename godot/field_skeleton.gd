@@ -162,6 +162,7 @@ class Stance:
 	var mass := .46
 	# Local weight transfer into a close strike, with the front foot planted.
 	var drive := 0.
+	var strike_reach := Vector2(1.54, 1.19)
 	var brace := Vector3(-.16, -.09, .07)
 	var cadence := 1.0
 	var stance := Vector3.ZERO
@@ -185,6 +186,7 @@ static func _stance_for(title: String) -> Stance:
 	match title:
 		"Mill Warden", "Oathkeeper":
 			pose.drive = .85
+			pose.strike_reach = Vector2(1.69, 1.15 if title == "Mill Warden" else 1.23)
 			pose.strike = Vector3(-1.48, .11, .13)
 			pose.timing = Vector3(.30, .055, .91)
 			pose.gather = Vector3(-.37, -.11, .33)
@@ -243,6 +245,7 @@ static func _stance_for(title: String) -> Stance:
 			pose.arc = .38
 		"Stonebreaker", "Ironbound":
 			pose.drive = 1.
+			pose.strike_reach = Vector2(1.36, 1.23)
 			pose.timing = Vector3(.41, .036, .97)
 			pose.gather = Vector3(-.85, -.05, .3)
 			pose.extend = Vector3(.32, .11, .21)
@@ -336,6 +339,19 @@ func effort(clock: float) -> float:
 
 func has_melee_pose() -> bool:
 	return _style.drive > 0.
+
+
+func strike_pitch(target: Vector3) -> float:
+	var pivot := get_bone_global_pose(_ids.GloveR).origin
+	var reach := _style.strike_reach - Vector2(0., pivot.y)
+	var angle := asin(clampf((target.y - pivot.y) / reach.length(), -.94, .94))
+	return clampf(reach.angle() - angle, -.8, .8)
+
+
+func pitch_shoulder(angle: float) -> void:
+	var axis := get_bone_global_pose(_ids.Traveler).basis.inverse() * Vector3.RIGHT
+	var pitch := Quaternion(axis.normalized(), angle)
+	set_bone_pose_rotation(_ids.GloveR, pitch * get_bone_pose_rotation(_ids.GloveR))
 
 
 func release_phase() -> float:

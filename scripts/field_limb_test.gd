@@ -293,6 +293,40 @@ func _rear_strike(actor: ACTOR, label: String, angle: float, sidestep := false) 
 	target.free()
 
 
+class StrikeTarget extends Node3D:
+	var anchor_height := 0.
+
+
+func _strike_height(actor: ACTOR, label: String) -> void:
+	if not actor.bones.has_melee_pose():
+		return
+	var target := StrikeTarget.new()
+	root.add_child(target)
+	target.global_position = actor.global_position + actor.global_basis.z.normalized() * 1.6
+	actor.facing_target = true
+	actor.aim = target.global_position
+	var worst := 0.
+	for hz in [24, 60, 120]:
+		var dt := 1. / float(hz)
+		for enemy in ["slime", "archivist"]:
+			target.anchor_height = ACTOR.HEIGHTS[enemy]
+			for tick in hz:
+				actor._process(dt)
+			actor.gesture("attack")
+			actor.melee_recipient = target
+			var contacts: Array[Vector3] = []
+			actor.melee_contact.connect(func(point: Vector3): contacts.append(point), CONNECT_ONE_SHOT)
+			for tick in hz:
+				actor._process(dt)
+			var expected := target.global_position.y + .57 * target.anchor_height
+			var error := absf(contacts[0].y - expected) if contacts.size() == 1 else INF
+			worst = maxf(worst, error)
+			_check(error < .2, label + " missed %s by %.3f m vertically at %d Hz" % [enemy, error, hz])
+	print(label, " maximum vertical strike error ", worst)
+	actor.facing_target = false
+	target.free()
+
+
 func _run() -> void:
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
@@ -314,6 +348,7 @@ func _run() -> void:
 			_swing(actor, label)
 			_guard_turn(actor, label)
 			_staff_clearance(actor, label)
+			_strike_height(actor, label)
 			for angle in [PI, -2.82, 2.82]:
 				_rear_strike(actor, label + " " + str(angle), angle)
 			_rear_strike(actor, label + " sidestep", -3.12, true)

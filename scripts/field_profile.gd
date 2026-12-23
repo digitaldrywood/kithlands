@@ -335,6 +335,7 @@ func _tour() -> void:
 	var rear_draw := false
 	var wrist_study := false
 	var grip_study := false
+	var strike_height := 0.
 	var far_planes := false
 	var climate_fronts := {}
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
@@ -364,6 +365,10 @@ func _tour() -> void:
 		rear_draw = "rear_draw=1" in flags
 		wrist_study = "wrist_study=1" in flags
 		grip_study = "grip_study=1" in flags
+		if "strike_low=1" in flags:
+			strike_height = 1.12
+		elif "strike_high=1" in flags:
+			strike_height = 3.36
 		benchmark = jump_study or strike_turn or "benchmark=1" in flags
 		plaza_center = "plaza_center=1" in flags
 		air = "air=1" in flags
@@ -459,7 +464,7 @@ func _tour() -> void:
 		await _brake_turn()
 		return
 	if strike_turn:
-		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study)
+		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height)
 		return
 	if benchmark and garden:
 		await _garden()
@@ -931,7 +936,7 @@ func _brake_turn() -> void:
 			index += 1
 
 
-func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool) -> void:
+func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -951,6 +956,15 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 			actor._process(1. / 60.)
 	var mark := StrikeMark.new()
 	game.add_child(mark)
+	if strike_height > 0.:
+		mark.anchor_height = strike_height
+		var point := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = .07
+		sphere.height = .14
+		point.mesh = sphere
+		point.position.y = strike_height * .57
+		mark.add_child(point)
 	var bow: bool = actor.bones.volley.active
 	var flights: Array[Tween] = []
 	var blade := {}
@@ -975,6 +989,8 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 				for vertex in hand.mesh.get_faces():
 					gap = minf(gap, point.distance_to(model * vertex))
 				blade.gap = gap
+				blade.hit_height = point.y - mark.global_position.y
+				blade.target_height = mark.anchor_height * .57
 				blade.offset = point.distance_to(model * (Vector3.UP * hand.get_aabb().end.y))
 				var target := mark.position + Vector3.UP * mark.anchor_height * .57
 				var glint: Tween = game.feedback.spell(point, target, Color("ffe282"), false, true)
