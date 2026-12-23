@@ -26,13 +26,21 @@ func _fitted_cuff(panel, title: String) -> ShaderMaterial:
 	var pivot: Vector3 = material.get_shader_parameter("elbow_pivot")
 	if not pivot.is_equal_approx(panel._wrist.position):
 		_fail("Fitted shoulder missed the elbow on " + title)
-	var colors: PackedColorArray = cuff.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
-	var flexible := 0
-	for color in colors:
-		if color.a < .5:
-			flexible += 1
-	if flexible == 0 or flexible == colors.size():
-		_fail("Shoulder needs separate cuff and cap on " + title)
+	var arrays := cuff.mesh.surface_get_arrays(0)
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var folds := {}
+	var rigid := false
+	for index in colors.size():
+		if colors[index].a >= .5:
+			rigid = true
+		else:
+			folds[snappedf(vertices[index].y, .001)] = true
+			if not normals[index].is_normalized():
+				_fail("Degenerate sleeve normal on " + title)
+	if folds.size() < 8 or not rigid:
+		_fail("Missing graduated cuff or rigid cap on " + title)
 	var rest: Quaternion = panel._wrist.quaternion
 	for angle in [.18, 1.24, 1.85]:
 		panel._wrist.quaternion = Quaternion(Vector3.RIGHT, angle)

@@ -497,19 +497,51 @@ func _mantlet() -> void:
 			_emblem(fall[0] + Z * .009, .027)
 
 
-func _shoulder() -> void:
-	# Fitted upper arms replace the baked pauldrons completely.
+func _sleeve() -> void:
 	var cuff := Vector3(.055, -.32, -.012)
 	var band := Vector3(.049, -.204, -.011)
-	var radius_cuff := (.112 + .008 * rank) if woven else .089
-	var hem := _section(cuff, X * radius_cuff, Z * radius_cuff)
-	var elbow := _section(band, X * .093, Z * .095)
-	var lining := Color(shell if woven else DARK, 0.)
-	var fold := _section(cuff.lerp(band, .48), X * lerpf(radius_cuff, .093, .48), Z * lerpf(radius_cuff, .095, .48))
-	_join(hem, fold, lining)
-	_join(fold, elbow, lining)
-	_join(elbow, _section(UP * .034, X * .112, Z * .115), shell if woven else DARK)
-	_join(hem, _section(cuff + UP * .017, X * radius_cuff, Z * radius_cuff), Color(trim, 0.), .21)
+	var opening := (.112 + .008 * rank) if woven else .089
+	var rows: Array[PackedVector3Array] = []
+	var distances := [0., .003, .012, .017, .021, .034, .051, .068, .084, .1, .116]
+	for height: float in distances:
+		var t := height / .116
+		var center := cuff.lerp(band, t)
+		var profile := smoothstep(0., 1., t)
+		var radius := lerpf(opening, .093, profile)
+		var roll := .004 * sin(PI * clampf(height / .017, 0., 1.))
+		var ring := PackedVector3Array()
+		for j in 18:
+			var a := TAU * j / 18.
+			var relief := roll
+			if woven:
+				relief += (.006 * cos(6. * a + t) + .004 * sin(t * TAU * 2. + sin(a))) * sin(PI * t)
+			elif not metallic:
+				relief += .0025 * sin(PI * t) * cos(3. * a + t * PI)
+			var r := radius + relief
+			ring.append(center + Vector3(r * sin(a), 0., (r + profile * .002) * cos(a)))
+		rows.append(ring)
+	var cloth := shell if woven else (shell.darkened(.26) if metallic else shell.darkened(.33))
+	for i in range(1, rows.size()):
+		var piping := i <= 3
+		var color := trim if piping else cloth
+		var gloss := .21 if piping else (.22 if surface_type == 3 else 0.)
+		tool.set_color(Color(color.srgb_to_linear(), 0.))
+		tool.set_uv2(Vector2(0 if piping else surface_type, rank))
+		for j in 18:
+			for corner: int in [0, 1, 3, 3, 2, 0]:
+				var row := i - 1 + (corner >> 1)
+				var col := (j + (corner & 1)) % 18
+				var point := rows[row][col]
+				var around := rows[row][(col + 1) % 18] - rows[row][col - 1]
+				var along := rows[mini(row + 1, rows.size() - 1)][col] - rows[maxi(0, row - 1)][col]
+				tool.set_normal(around.cross(along).normalized())
+				tool.set_uv(Vector2(gloss, point.y * 6.))
+				tool.add_vertex(point)
+	_join(rows.back(), _section(UP * .034, X * .112, Z * .115), shell if woven else DARK)
+
+
+func _shoulder() -> void:
+	_sleeve()
 	if not metallic:
 		_mantlet()
 		return
