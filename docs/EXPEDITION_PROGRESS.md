@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · A face behind the reply
+
+Kit now lifts his brows and the corners of his mouth as he nods. The [same frame before and after](proofs/expedition-relief-dAPoWPrN/kit.webp) isolates the change, with the portrait on the left and the speaker on the right. [Native Metal](proofs/expedition-relief-dAPoWPrN/metal.webp) shows the approach, peak and release for Alden, Kest and Oren residents. The offscreen comparison uses their detour roles and coordinates, a fixed camera and a 60 Hz clock. [Chrome at the quay](proofs/expedition-relief-dAPoWPrN/browser.webp) and [portrait touch emulation](proofs/expedition-relief-dAPoWPrN/portrait.webp) show the actual handoff. At this size the nod is easier to see than the mouth, especially with a beard.
+
+[The nine rigs](proofs/expedition-relief-dAPoWPrN/studio.webp) show rest and the full response in pairs. Kest raises the feather arch, Oren moves the bark brow and mouth, and Brin’s mustache covers much of the lip movement. python3 -B scripts/rebuild_field_art.py --only forge_heroes --only forge_kin reproduced the nine GLBs. They grew by 560,480 bytes combined. The existing four facial targets and base geometry stayed intact. art/check_expressions.gd checked 36 heads, including all 44 fixed rim edges on each of the 28 humanoid mouths.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_quest_hosts_test.gd" -- "$PWD/shared" for 13 quest hosts and nine merchants at 30, 60 and 120 Hz. The test checks the lift, return to rest, portrait timing and reduced motion. The civic glance and dialogue checks passed. Run node client/e2e/expedition-turn.mjs PORT --keepsake --speaker-front and repeat with --portrait in place of --speaker-front. Both checked the reward. The signed local Mac build passed headless arrival and reload for all nine origins.
+
 ## December 23 · Branch choices
 
 Press N at camp. The [first tree](proofs/expedition-branches-kbmMAsmu/open.webp), [second tree](proofs/expedition-branches-kbmMAsmu/second-tree.webp) and [third tree](proofs/expedition-branches-kbmMAsmu/third-tree.webp) share the same 51 points. Read the [prerequisites](proofs/expedition-branches-kbmMAsmu/requires.webp), [spend seven points](proofs/expedition-branches-kbmMAsmu/rank-7.webp), then follow one chain to the [fork](proofs/expedition-branches-kbmMAsmu/fork.webp). The server enforces the [three blocked choices](proofs/expedition-branches-kbmMAsmu/chosen-branch.webp) after confirmation and preserves previous six-choice and 36-rank saves. Reset prices are unchanged.
