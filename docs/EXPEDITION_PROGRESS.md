@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 23 · Cavern walls in three arenas
+
+The previous cavern walls used the underwater highlight mask for glowing lines on dry rock. In acaeece9 cracks recess into the stone and mineral deposits follow a second set of fractures. An uphill height sample shades the edges. The water reflection mask fades out above the pool. This costs one additional geology lookup per visible wall fragment. The backdrop still uses a fixed light direction.
+
+Metal is above Chrome, with 1067c2ab on the left and acaeece9 on the right. The largest change is above the masonry. During normal combat the floor and actors fill most of the frame. The foreground mechanism obscures part of the Last Counterweight wall.
+
+Belfry · [Wall](proofs/expedition-caverns-XPWh4WDI/belfry-wall.webp) · [Near](proofs/expedition-caverns-XPWh4WDI/belfry-near.webp) · [Wide](proofs/expedition-caverns-XPWh4WDI/belfry-wide.webp)
+
+Hound · [Wall](proofs/expedition-caverns-XPWh4WDI/hound-wall.webp) · [Near](proofs/expedition-caverns-XPWh4WDI/hound-near.webp) · [Wide](proofs/expedition-caverns-XPWh4WDI/hound-wide.webp)
+
+Last Counterweight · [Wall](proofs/expedition-caverns-XPWh4WDI/lock-wall.webp) · [Near](proofs/expedition-caverns-XPWh4WDI/lock-near.webp) · [Wide](proofs/expedition-caverns-XPWh4WDI/lock-wide.webp)
+
+Run godot --headless --path godot --script "$PWD/scripts/field_heartwood_test.gd" with --rendering-method forward_plus and gl_compatibility for the geometry and material checks. Use FIELD_CAVERNS=1 with the Metal and browser profile builds and node client/e2e/expedition-benchmark.mjs --compare-climate for all nine paired views. The camera arrays also matched before and after within each renderer. The first browser capture skipped the wall label. After correcting the capture filter in 8d847902 both builds were recaptured.
+
 ## December 23 · Roads across nine districts
 
 In 5787faec the streamed roads carry wheel marks across tile boundaries, with salt or frost at the edges and separate weather histories by district. Dry Brine no longer gets underwater light patterns. Each close comparison shows the previous noon view, the revised noon view and a simulated weather change. Wide comparisons show both noon views. Metal is above Chrome. The tracks stay visible in Delta rain and are faint in Rime snow. Rook loses background contrast in the storm. These views cover the roads, leaving dungeon interiors and other terrain to review.
