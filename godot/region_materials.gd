@@ -131,6 +131,8 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	span.set_meta("exterior", true)
 	span.set_shader_parameter("scatter", kiln.get_shader_parameter("scatter"))
 	weather.surfaces.append(span)
+	for finish in [materials.ExteriorWood, materials.ExteriorRock, materials.ExteriorDeck, glass, furnace]:
+		finish.set_shader_parameter("exterior_finish", true)
 	materials.LitSpan = span
 
 

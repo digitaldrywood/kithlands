@@ -17,6 +17,7 @@ uniform bool crafted;
 uniform bool tabletop;
 uniform bool hearth;
 uniform bool framed;
+uniform bool exterior_finish;
 uniform vec3 house_size;
 uniform vec3 house_center;
 uniform bool dressed;
@@ -1325,7 +1326,10 @@ void fragment(){
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.
 	if(OUTPUT_IS_SRGB){
 		float lift = habitat == 5 ? .57 : .31;
-		if(habitat > 0 && habitat != 2 && habitat != 5 && habitat != 6){
+		if(exterior_finish){
+			float peak=max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b));
+			lift=mix(.96,.48,smoothstep(.14,.72,peak));
+		}else if(habitat > 0 && habitat != 2 && habitat != 5 && habitat != 6){
 			float value = max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b));
 			lift = mix(.72, .31, smoothstep(.04, .58, value));
 		}
