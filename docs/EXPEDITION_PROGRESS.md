@@ -1,12 +1,18 @@
 # Expedition production ledger
 
+## December 23 · Carrying a shield
+
+The [Metal pose study](proofs/expedition-guard-wIXDYMO7/carry.webp) shows Alden, Brin, Fenn, Kest and Sol. Each row moves from rest to off-hand inspection, facing a foe, raising the shield, holding the block and travelling. The loaded arm bends at the elbow and the forearm turns as the guard rises. The Mill Warden’s kite has a leather lining and its long axis now follows the blocking arm. Kest’s [equipment view and fight in Chrome](proofs/expedition-guard-wIXDYMO7/browser.webp) are from node client/e2e/expedition-party-battle.mjs 24601 --regalia --reduced. The equipment view shows the face of the shield. The battle camera is behind Kest.
+
+The [grip views](proofs/expedition-guard-wIXDYMO7/brackets.webp) show the front, edge and inside of the Ironbound, Mill Warden, Dusk Knight and Stonebreaker shields. The bracket now bends around the glove and the bulwark mounts follow its inside fold. Run scripts/field_support_test.gd headless for 39 carry trials at 30, 60 and 120 Hz and 43 grip checks. There were no hand edge crossings outside the 18 mm grip zone. The smallest separation from the board was 25.4 mm. Use STUDIO_OUT and -- --shields on Metal for the close views. The outfit motion test passed all 38 builds and the gear test checked 2,260 models. STUDIO_OUTFITS=equipped with field_knockdown_test.gd passed all 38 combinations on two slopes and flat ground. The maximum resting contact error was 5 mm. The local signed Mac app passed all nine startup and reload checks.
+
 ## December 23 · Matching the weapon in hand
 
 Compare [Kest](proofs/expedition-portraits-COpSjAhe/kest.webp), [Brin](proofs/expedition-portraits-COpSjAhe/brin.webp) and [Alden](proofs/expedition-portraits-COpSjAhe/alden.webp) in the Chrome equipment window. The left view uses starter gear and the right shows fitted gear. Kest trades a pick for a maul and wears an Ironbound shield. Brin keeps the harp bow and Alden keeps the winged guard. Each icon represents the weapon family. The 3D view shows the individual item’s quality, finish and upgrades.
 
 Run node client/e2e/expedition-party-battle.mjs 24597 --starter-regalia --reduced and repeat with --regalia in place of --starter-regalia on an isolated build. Both runs released all three signatures and cycled the equipment panel through three owners. The second checked each weapon’s form and career plus Kest’s off-hand. The signed local Mac build passed all nine headless starts and reloads.
 
-The [30 portraits](../godot/portraits/regalia.webp) occupy 142,976 bytes on disk. The [studio exercise](../README.md#photograph-the-gear) uses a fixed frame rate to reproduce the same glow between runs. Two fresh renders with that setting matched byte for byte. The checked-in sheet was photographed with a variable frame rate. The headless gear test checked 30 distinct images at 36 pixels. Trade, bag comparison, loot window and volley tests passed. Server tests checked the fitted preview on loot, equipped items and quest rewards without modifying the original item.
+The [30 portraits](../godot/portraits/regalia.webp) occupy 142,922 bytes on disk. The [studio exercise](../README.md#photograph-the-gear) uses a fixed frame rate to reproduce the same glow between runs. A fresh render matched the updated shield sheet byte for byte. The headless gear test checked 30 distinct images at 36 pixels. Trade, bag comparison, loot window and volley tests passed. Server tests checked the fitted preview on loot, equipped items and quest rewards without modifying the original item.
 
 ## December 23 · Weapons after a class change
 
