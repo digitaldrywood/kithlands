@@ -54,6 +54,8 @@ func _test_rig(id: String, code: String) -> bool:
 		and eyes.find_blend_shape_by_name("GlanceLeft") == 2
 		and eyes.find_blend_shape_by_name("GlanceRight") == 3
 		and eyes.find_blend_shape_by_name("Relief") == 4
+		and eyes.find_blend_shape_by_name("Speak") == 5
+		and _test_speech(eyes.mesh, id)
 		and _test_relief(eyes.mesh, id)
 		and hand.find_blend_shape_by_name("Release") == 0
 		and hand.find_blend_shape_by_name("Relax") == 1
@@ -156,6 +158,28 @@ func _test_beard(id: String) -> bool:
 	return valid and dyed > 1000 and metal > 40
 
 
+func _test_speech(mesh: Mesh, id: String) -> bool:
+	var opening := Vector2.ZERO
+	var lowest_lid := INF
+	var highest_lip := -INF
+	for i in mesh.get_surface_count():
+		var rest: PackedVector3Array = mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+		var poses := mesh.surface_get_blend_shape_arrays(i)
+		var speech: PackedVector3Array = poses[5][Mesh.ARRAY_VERTEX]
+		var blink: PackedVector3Array = poses[0][Mesh.ARRAY_VERTEX]
+		for j in rest.size():
+			if rest[j].distance_to(blink[j]) > .0001:
+				lowest_lid = minf(lowest_lid, rest[j].y)
+			var shift := rest[j].distance_to(speech[j])
+			if shift < .00005:
+				continue
+			highest_lip = maxf(highest_lip, rest[j].y)
+			var side := int(rest[j].x > 0.)
+			opening[side] = maxf(opening[side], rest[j].y - speech[j].y)
+	var minimum := .012 if id == "kest" else .002
+	return lowest_lid > highest_lip and minf(opening.x, opening.y) > minimum and maxf(opening.x, opening.y) < .04
+
+
 func _test_relief(mesh: Mesh, id: String) -> bool:
 	var rise := Vector2.ZERO
 	for i in mesh.get_surface_count():
@@ -180,6 +204,7 @@ func _test_mouth(mesh: Mesh, hero: String, code: String) -> bool:
 	var lift := Vector2.ZERO
 	var drop := 0.
 	var positions := {}
+	var speech_motion := {}
 	var motion := {}
 	var edges := {}
 	for i in mesh.get_surface_count():
@@ -204,6 +229,7 @@ func _test_mouth(mesh: Mesh, hero: String, code: String) -> bool:
 				drop = maxf(drop, p.y - relief[index].y)
 				var shift := maxf(p.distance_to(focus[index]), p.distance_to(relief[index]))
 				motion[key] = maxf(motion.get(key, 0.), shift)
+				speech_motion[key] = maxf(speech_motion.get(key, 0.), p.distance_to(poses[5][Mesh.ARRAY_VERTEX][index]))
 				corners.append(key)
 			for k in 3:
 				var a := corners[k]
@@ -216,6 +242,7 @@ func _test_mouth(mesh: Mesh, hero: String, code: String) -> bool:
 		if edges[edge] == 1:
 			rim += 1
 			slip = maxf(slip, maxf(motion[edge.x], motion[edge.y]))
+			slip = maxf(slip, maxf(speech_motion[edge.x], speech_motion[edge.y]))
 	var travel := 0. if motion.is_empty() else float(motion.values().max())
 	var compression := rest_depth - pressed_depth
 	print("%s %s mouth edges %d drift %.3f mm travel %.3f mm compression %.3f mm lift %.3f/%.3f mm" % [

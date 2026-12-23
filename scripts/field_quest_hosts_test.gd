@@ -21,6 +21,7 @@ func check(ok: bool, issue: String) -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
+	var proof := args[1] if args.size() > 1 else ""
 	var valley: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_world.json")))
 	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_wilderness.json")))
 	root.add_child(camera)
@@ -90,7 +91,7 @@ func _run() -> void:
 		for person in people.locals:
 			check(person.has("talk_site"), "Missing body binding")
 			if person.has("talk_site"):
-				await _inspect(people, person, hosts[person.talk_site], args[1] if args.size() > 1 else "")
+				await _inspect(people, person, hosts[person.talk_site], proof)
 	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_origins.json")))
 	check(origins.stories.size() == 9, "Expected nine workshops")
 	for story in origins.stories:
@@ -99,13 +100,13 @@ func _run() -> void:
 		var counter: Dictionary = story.workshop.layout.counter
 		var vendor := {"kind": "merchant", "workshop": true, "model": "Trader", "id": "shop_" + story.id, "name": story.workshop.merchant, "x": counter.x, "z": counter.z}
 		shop.populate(story.id, [vendor], [])
-		await _inspect(shop, shop.locals[0], vendor, "")
+		await _inspect(shop, shop.locals[0], vendor, proof)
 		shop.free()
 	roads.free()
 	town.free()
 	portrait.free()
 	if not failed:
-		print("Thirteen quest hosts and nine merchants checked for body picks, cues, portrait and visibility")
+		print("Thirteen quest hosts and nine merchants checked for body picks, cues, speech, portrait and visibility")
 	quit(int(failed))
 
 
@@ -132,7 +133,22 @@ func _check_contents(roads: Node3D, sample: MeshInstance3D) -> void:
 	check(sample.get_child_count() == before, "Opening effects persisted")
 
 
-func _answer(people: Node3D, person: Dictionary, site_id: String) -> void:
+func _speech(person: Dictionary, label: String) -> float:
+	var mouth := portrait.eyes.get_blend_shape_value(5)
+	check(is_equal_approx(mouth, person.eyes.get_blend_shape_value(5)), label + " world and portrait speech differ")
+	check(is_equal_approx(mouth, float(person.get("speech", 0.))), label + " stale speech weight")
+	return mouth
+
+
+func _capture_speech(proof: String, name: String) -> void:
+	portrait.set_process(false)
+	await RenderingServer.frame_post_draw
+	var result := portrait.stage.get_texture().get_image().save_png(proof.path_join(name + ".png"))
+	check(result == OK, name + " portrait capture failed")
+	portrait.set_process(true)
+
+
+func _answer(people: Node3D, person: Dictionary, site_id: String, proof: String) -> void:
 	var rig: Node3D = person.rig
 	var head: Node3D = person.body.get_node("Cowl")
 	var visitor := rig.position + rig.basis.z * 2.
@@ -143,9 +159,24 @@ func _answer(people: Node3D, person: Dictionary, site_id: String) -> void:
 	if face.find_blend_shape_by_name("Relief") != 4 or portrait.eyes.find_blend_shape_by_name("Relief") != 4:
 		check(false, site_id + " missing reply expression")
 		return
+	if face.find_blend_shape_by_name("Speak") != 5 or portrait.eyes.find_blend_shape_by_name("Speak") != 5:
+		check(false, site_id + " missing Speak expression")
+		return
 	portrait.acknowledge()
+	check(is_zero_approx(_speech(person, site_id)), site_id + " still speaker moved")
 	check(is_zero_approx(portrait.eyes.get_blend_shape_value(4)), site_id + " still portrait reacted")
 	check(not person.has("reply_time"), site_id + " moved with reduced motion")
+	portrait.present(person, false)
+	portrait._process(.05)
+	check(is_zero_approx(_speech(person, site_id)), site_id + " spoke before greeting")
+	portrait._process(.17)
+	check(_speech(person, site_id) > .05, site_id + " silent greeting")
+	if proof:
+		await _capture_speech(proof, site_id + "-speaking")
+	portrait._process(2.28)
+	check(is_zero_approx(_speech(person, site_id)), site_id + " greeting stuck")
+	if proof:
+		await _capture_speech(proof, site_id + "-settled")
 	portrait.present(person, false)
 	for hz: int in [30, 60, 120]:
 		var dt := 1. / hz
@@ -154,6 +185,7 @@ func _answer(people: Node3D, person: Dictionary, site_id: String) -> void:
 			people._receive(person, visitor, i * dt, dt)
 		var level := head.rotation.x
 		portrait.acknowledge()
+		var speech_peak := 0.
 		var peak := 0.
 		var speed := 0.
 		for i in hz:
@@ -161,6 +193,10 @@ func _answer(people: Node3D, person: Dictionary, site_id: String) -> void:
 			var prior := face.get_blend_shape_value(4)
 			portrait._process(dt)
 			people._receive(person, visitor, i * dt, dt)
+			var weight := _speech(person, site_id)
+			speech_peak = maxf(speech_peak, weight)
+			if portrait.last_pose - portrait.answered >= .82:
+				check(is_zero_approx(weight), site_id + " reply speech stuck")
 			peak = maxf(peak, head.rotation.x - level)
 			speed = maxf(speed, absf(head.rotation.x - previous) / dt)
 			var lift := face.get_blend_shape_value(4)
@@ -170,8 +206,14 @@ func _answer(people: Node3D, person: Dictionary, site_id: String) -> void:
 			if i == int(.25 * hz):
 				check(portrait.head.rotation.x > .105 and head.rotation.x > level + .10, site_id + " portrait and speaker out of step")
 		check(is_zero_approx(face.get_blend_shape_value(4)) and is_zero_approx(portrait.eyes.get_blend_shape_value(4)), site_id + " expression stuck")
+		check(speech_peak > .05, site_id + " silent reply at %d Hz" % hz)
 		check(peak > .11 and peak < .24 and speed < 2., site_id + " nod peak %f speed %f" % [peak, speed])
 		check(absf(head.rotation.x - level) < .025 and not person.has("reply_time"), site_id + " nod stuck")
+	portrait.present(person, false)
+	portrait._process(.22)
+	check(_speech(person, site_id) > .05, site_id + " silent before dismissal")
+	portrait.clear()
+	check(is_zero_approx(face.get_blend_shape_value(5)) and is_zero_approx(float(person.get("speech", 0.))), site_id + " still speaking after dismissal")
 	person.erase("speaking")
 	person.erase("listener")
 	portrait.present(person, true)
@@ -183,7 +225,7 @@ func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: Strin
 	check(Vector2(feet.x, feet.z).distance_to(Vector2(site.x, site.z)) < 1.9, site.id + " outside interaction range")
 	people.follow(feet + Vector3.BACK * 2.)
 	portrait.present(person, true)
-	_answer(people, person, site.id)
+	await _answer(people, person, site.id, proof)
 	check(portrait.visible and portrait.head.mesh == person.body.get_node("Cowl").mesh, site.id + " portrait")
 	var tag := Sign.new()
 	root.add_child(tag)

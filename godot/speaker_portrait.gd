@@ -2,6 +2,14 @@ extends TextureRect
 
 const Pose := preload("res://pose.gd")
 const Studio := preload("res://hero_stage.gd")
+const GREETING := [
+	Vector3(.22, .14, .92), Vector3(.43, .12, .46), Vector3(.63, .15, .76),
+	Vector3(.97, .14, .58), Vector3(1.19, .16, .94), Vector3(1.39, .11, .37),
+	Vector3(1.76, .17, .72), Vector3(2.03, .16, .45)
+]
+const RESPONSE := [Vector3(.19, .15, .67), Vector3(.42, .16, .93), Vector3(.61, .12, .4)]
+var subject: Dictionary = {}
+var phase := 0.
 var stage: SubViewport
 var head: MeshInstance3D
 var eyes: MeshInstance3D
@@ -9,8 +17,7 @@ var elapsed := 0.
 var next_frame := 0.
 var last_pose := 0.
 var answered := -1.
-var subject: Dictionary = {}
-var phase := 0.
+var interrupted := 0.
 
 
 func _ready() -> void:
@@ -26,6 +33,10 @@ func present(resident: Dictionary, still: bool) -> void:
 	stage.own_world_3d = true
 	stage.transparent_bg = true
 	stage.size = Vector2i(336, 288)
+	if not OS.has_feature("web"):
+		stage.msaa_3d = Viewport.MSAA_4X
+	elif not DisplayServer.is_touchscreen_available():
+		stage.msaa_3d = Viewport.MSAA_2X
 	stage.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(stage)
 	var camera := Camera3D.new()
@@ -70,8 +81,31 @@ func _process(delta: float) -> void:
 
 func acknowledge() -> void:
 	if stage and is_processing():
+		interrupted = subject.get("speech", 0.)
 		answered = elapsed
 		subject.reply_time = 0.
+
+
+func _speak(weight: float) -> void:
+	var face := subject.get("eyes") as MeshInstance3D
+	if is_instance_valid(face) and face.get_blend_shape_count() > 5:
+		face.set_blend_shape_value(5, weight)
+	if is_instance_valid(eyes) and eyes.get_blend_shape_count() > 5:
+		eyes.set_blend_shape_value(5, weight)
+	if weight > 0.:
+		subject.speech = weight
+	else:
+		subject.erase("speech")
+
+
+func _phrase(t: float, reply: bool) -> float:
+	var amount := interrupted * (1. - smoothstep(0., .14, t)) if reply else 0.
+	var beat := t * (1. + .065 * sin(phase))
+	for vowel: Vector3 in RESPONSE if reply else GREETING:
+		var distance := absf(beat - vowel.x)
+		if distance < vowel.y:
+			amount = maxf(amount, vowel.z * (1. - smoothstep(0., vowel.y, distance)))
+	return amount
 
 
 func _pose() -> void:
@@ -99,9 +133,11 @@ func _pose() -> void:
 	eyes.set_blend_shape_value(2, maxf(0., -gaze))
 	eyes.set_blend_shape_value(3, maxf(0., gaze))
 	Pose.reply_expression(eyes, since if answered >= 0. else 0., phase)
+	_speak(_phrase(since if answered >= 0. else elapsed, answered >= 0.))
 
 
 func clear() -> void:
+	_speak(0.)
 	subject = {}
 	set_process(false)
 	hide()

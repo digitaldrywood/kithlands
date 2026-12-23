@@ -1517,6 +1517,7 @@ def beak(h, point):
     # Falcon maxilla curves down over a separate ochre lower mandible.
     # A continuous keratin surface, shaded from the dark hook to the
     # amber cere. Shared normals keep the beak from reading as metal bands.
+    jaw_start = motion.mark(h)
     h.loft(
         "644127",
         [
@@ -1529,6 +1530,7 @@ def beak(h, point):
         18,
     )
     base = motion.mark(h)
+    mandible = range(jaw_start, base)
     h.loft(
         "c3843a",
         [
@@ -1715,6 +1717,18 @@ def beak(h, point):
             (i * 0.102, y + 0.252, 0.044),
             0.019,
             gold if not i else k.trim,
+        )
+    speech = motion.targets(h, "Speak")
+    hinge = V((0, -0.083, y + 0.073)) - h.pivot
+    angle = 0.34
+    for i in mandible:
+        _, back, height = h.vertices[i] - hinge
+        speech[i] = V(
+            (
+                0,
+                back * (cos(angle) - 1) - height * sin(angle),
+                height * (cos(angle) - 1) + back * sin(angle),
+            )
         )
 
 
@@ -1992,11 +2006,13 @@ def grove(h, point):
             5,
         )
     lips = motion.mark(h)
+    speech = motion.targets(h, "Speak")
     for dye, height, depth, radius in [
         ("72402b", 0.005, 0.15, 0.006),
         ("45271c", -0.007, 0.145, 0.009),
         ("281815", 0, 0.155, 0.0027),
     ]:
+        first = motion.mark(h)
         h.sweep(
             dye,
             [
@@ -2006,6 +2022,16 @@ def grove(h, point):
             [0.0007, radius, radius, radius, 0.0007],
             7,
         )
+        for i in range(first, motion.mark(h)):
+            x, _, z = h.vertices[i] + h.pivot
+            u = x / 0.044
+            weight = max(0, 1 - u * u)
+            if height == 0:
+                seam = z - y - 0.061 - 0.006 * u**2 - 0.002 * u
+                rise = 3.55 * seam - 0.0065
+            else:
+                rise = 0.003 if height > 0 else -0.016
+            speech[i] = V((-x * 0.12, 0.001 if height <= 0 else 0, rise)) * weight
     motion.press(h, lips, y + 0.061)
     kin_detail.heartwood(h, start)
     h.jewel(0, y + 0.228, 0.159, 0.026, k.gem)

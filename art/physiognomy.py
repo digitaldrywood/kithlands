@@ -506,6 +506,10 @@ def mouth(h, point, kind):
     seam = []
     offsets = {}
     smiles = {}
+    speech = motion.targets(h, "Speak")
+    vowels = {}
+    inside = []
+    opening = (0, -0.00225, -0.00395, 0.0013, 0.00083, 0)
     for i in range(23):
         t = i / 11 - 1
         x = t * width
@@ -540,6 +544,10 @@ def mouth(h, point, kind):
             target = point(x + x * 0.071 * weight, height + curl, depth)
             dx, dy_world, dz_world = motion.V(target) - motion.V(p)
             smiles[p] = motion.V((dx, -dz_world, dy_world))
+            travel = opening[len(row) - 1] * weight * volume
+            target = point(x - x * 0.045 * weight, height + travel, depth)
+            dx, dy_world, dz_world = motion.V(target) - motion.V(p)
+            vowels[p] = motion.V((dx, -dz_world, dy_world))
         if i:
             for j in range(5):
                 # Likewise each corner of the mouth is one shared point.
@@ -553,9 +561,23 @@ def mouth(h, point, kind):
                 for p in points:
                     focus[h.lookup[p, tint]] = offsets[p]
                     relief[h.lookup[p, tint]] = smiles[p]
+                    speech[h.lookup[p, tint]] = vowels[p]
+                if j == 2:
+                    inside.append(h.faces[-1])
         last = row
         center = point(x, y, 0.00018 + 0.00408 * volume) if volume else row[3]
-        seam.append((center, offsets[row[3]], smiles[row[3]]))
+        seam.append((center, offsets[row[3]], smiles[row[3]], vowels[row[3]]))
+    lining = {}
+    for face in inside:
+        for j, source in enumerate(face):
+            if source not in lining:
+                index = motion.mark(h)
+                lining[source] = index
+                h.vertices.append(h.vertices[source].copy())
+                h.colors.append((0.068, 0.026, 0.046, 1.0))
+                for pose in (speech, relief, focus):
+                    pose[index] = pose[source]
+            face[j] = lining[source]
     first = motion.mark(h)
     path = [sample[0] for sample in seam]
     h.thread(
@@ -563,7 +585,9 @@ def mouth(h, point, kind):
     )
     for i in range(first, motion.mark(h)):
         x = h.vertices[i].x + h.pivot.x
-        _, focus[i], relief[i] = min(seam, key=lambda sample: abs(sample[0][0] - x))
+        _, focus[i], relief[i], speech[i] = min(
+            seam, key=lambda sample: abs(sample[0][0] - x)
+        )
 
 
 def neck(h, skin, y, dx=1.0, dz=1.0):
