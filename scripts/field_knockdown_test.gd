@@ -68,7 +68,7 @@ func _run() -> void:
 			kit.id = row.id
 			kit.path = path
 			outfits.append(kit)
-	if all_outfits and outfits.size() != 38:
+	if outfits.is_empty() or (all_outfits and outfits.size() != 38):
 		_fail("incomplete starter wardrobe")
 	if "--kest-hem" in OS.get_cmdline_user_args():
 		for row in outfits:
@@ -98,6 +98,8 @@ func _run() -> void:
 			await _route(row, slope)
 		if out:
 			break
+	if not is_finite(minimum):
+		_fail("No outfit contacts sampled")
 	print("Sampled contact %.4f..%.4f m. Resting error %.4f m." % [minimum, maximum, resting])
 	if equipped:
 		print("Lowest unmodified cloak vertex %.4f m" % draped)
@@ -378,6 +380,33 @@ func _check_hem(hero: Node3D, label: String, vertices: Dictionary, slope: Vector
 			_fail(label + " robe moved its planted edge through the bank")
 
 
+func _blended_gap(part: MeshInstance3D, vertices: Dictionary, normal: Vector3) -> float:
+	var bones := part.get_parent() as Skeleton3D
+	var skin := part.skin
+	var first := bones.global_transform * bones.get_bone_global_pose(skin.get_bind_bone(0)) * skin.get_bind_pose(0)
+	var second := bones.global_transform * bones.get_bone_global_pose(skin.get_bind_bone(1)) * skin.get_bind_pose(1)
+	if not vertices.has(part.mesh):
+		var surfaces := []
+		for i in part.mesh.get_surface_count():
+			var data := part.mesh.surface_get_arrays(i)
+			var joints: PackedInt32Array = data[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+			for j in range(0, joints.size(), 4):
+				if joints[j] != 0 or joints[j + 1] != 1 or absf(weights[j] + weights[j + 1] - 1.) > .0001:
+					_fail("Unexpected two-bone weights on " + part.name)
+					break
+			surfaces.append([data[Mesh.ARRAY_VERTEX], weights])
+		vertices[part.mesh] = surfaces
+	var low := INF
+	for surface in vertices[part.mesh]:
+		var points: PackedVector3Array = surface[0]
+		var weights: PackedFloat32Array = surface[1]
+		for i in points.size():
+			var point := (second * points[i]).lerp(first * points[i], weights[4 * i])
+			low = minf(low, normal.dot(point))
+	return low
+
+
 func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 	var normal := Vector3(-slope.x, 1., -slope.y)
 	var low := INF
@@ -397,7 +426,10 @@ func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 		for point in foot * vertices[mesh]:
 			low = minf(low, normal.dot(point))
 	for part in hero.rig.find_children("*", "MeshInstance3D", true, false):
-		if not part.mesh or not part.is_visible_in_tree():
+		if not part.mesh or not part.layers or not part.is_visible_in_tree():
+			continue
+		if part.name in ["Throat", "ArticulatedTail"]:
+			low = minf(low, _blended_gap(part, vertices, normal))
 			continue
 		# Skip secondary fabric and shader-only offsets, and measure the
 		# skin below the ankle separately using its actual bone transform.
