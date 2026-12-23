@@ -79,6 +79,14 @@ const groundSpells = [
     label: "rockfall",
   },
   {
+    fixture: ["TestSpillFixture", "KITHLANDS_SPILL_FIXTURE"],
+    kind: "slime",
+    actor: "ruin",
+    cast: "Caustic bloom",
+    label: "acid",
+    flag: "spill",
+  },
+  {
     fixture: ["TestAcidFixture", "KITHLANDS_ACID_FIXTURE"],
     kind: "slime",
     cast: "Acid surge",
@@ -471,6 +479,7 @@ try {
           party: f.party.map((member) => [member.x, member.z, member.hp]),
         }),
         ...(groundSpell.actor && {
+          spillOrigin: attacker?.spill_origin_radius,
           stunLeft: attacker?.stun_left ?? 0,
           status: attacker?.status,
           enemyHP: attacker?.hp,
@@ -1438,7 +1447,28 @@ try {
     for (const key of ["actor", "x", "z", "radius"])
       assert.equal(wave[key], warning[key]);
     let impact = released;
-    if (groundSpell.habitat?.pulse) {
+    if (groundSpell.flag === "spill" && !dodge) {
+      const spill = released.warning;
+      assert.equal(trace[0].spillOrigin, undefined);
+      assert.equal(released.spillOrigin, warning.radius);
+      assert.equal(spill.cast, "Acid spill");
+      assert.equal(spill.effect, "acid");
+      assert(spill.radius > warning.radius);
+      for (const key of ["actor", "x", "z"])
+        assert.equal(spill[key], warning[key]);
+      const middle = await waitFor(
+        (f) => !f.warning || f.warning.remaining <= spill.remaining * 0.55,
+      );
+      assert.equal(middle.spillOrigin, warning.radius);
+      await shot("spill");
+      impact = await waitFor((f) => f.waves.length || !f.warning);
+      assert.equal(impact.warning, null);
+      assert.equal(impact.spillOrigin, undefined);
+      assert.equal(impact.waves.length, 1);
+      assert.equal(impact.waves[0].label, "acid");
+      for (const key of ["actor", "x", "z", "radius"])
+        assert.equal(impact.waves[0][key], spill[key]);
+    } else if (groundSpell.habitat?.pulse) {
       const pulse = released.warning;
       assert.equal(released.stunLeft, 0);
       assert.equal(pulse.cast, groundSpell.habitat.pulse.name);
@@ -1520,7 +1550,7 @@ try {
       }
       assert.equal(
         trace.flatMap((f) => f.waves).length,
-        groundSpell.habitat?.pulse ? 2 : 1,
+        impact === released ? 1 : 2,
       );
     }
     assert.deepEqual(errors, []);

@@ -13,6 +13,12 @@ func TestAcidFixture(t *testing.T) {
 	releaseFixture(t, os.Getenv("KITHLANDS_ACID_FIXTURE"), "bank", "Acid surge", "acid")
 }
 
+func TestSpillFixture(t *testing.T) {
+	f, i := patrolWindup(t, "ruin")
+	f.journalAction("guide:seen")
+	checkSavedReleases(t, f, i, os.Getenv("KITHLANDS_SPILL_FIXTURE"), "acid", 2)
+}
+
 func TestRockfallFixture(t *testing.T) {
 	releaseFixture(t, os.Getenv("KITHLANDS_ROCKFALL_FIXTURE"), "slate", "Rockfall", "rockfall")
 }
@@ -41,6 +47,12 @@ func releaseFixture(t *testing.T, path, patrol, cast, label string) {
 	if e.Cast != cast || !liveBlast(e) {
 		t.Fatal("missing warning", e)
 	}
+	checkSavedReleases(t, f, i, path, label, 1)
+}
+
+func checkSavedReleases(t *testing.T, f *fieldSession, i int, path, label string, want int) {
+	t.Helper()
+	e := &f.Foes[i]
 	dir := t.TempDir()
 	if path != "" {
 		dir = filepath.Dir(path)
@@ -65,15 +77,19 @@ func releaseFixture(t *testing.T, path, patrol, cast, label string) {
 		t.Fatal("lost warning after reload", g.foe(e.ID))
 	}
 	releases := 0
-	for range 20 {
+	duration := e.Remaining
+	if trap := f.world.Patrols[i].Trap; trap != nil {
+		duration += trap.FollowUp.Windup
+	}
+	for range int(duration/fieldPulse.Seconds()) + 3 {
 		for _, ev := range pulse(g, fieldCommand{}).Events {
 			if ev.Actor == e.ID && ev.Kind == "rupture" && ev.Label == label {
 				releases++
 			}
 		}
 	}
-	if releases != 1 {
-		t.Fatalf("expected one %s after reload, got %d", cast, releases)
+	if releases != want {
+		t.Fatalf("expected %d %s releases after reload, got %d", want, e.Cast, releases)
 	}
 	if path != "" {
 		if err := os.Link(candidate, path); err != nil {
