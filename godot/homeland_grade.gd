@@ -34,6 +34,25 @@ func height(p: Vector2) -> float:
 	return clampf((p - center).dot(gradient) - offset, 0., rise)
 
 
+func span_edges(mid: Vector2, along: Vector2, count: int) -> PackedFloat32Array:
+	var half := count * 1.5
+	var joints := PackedFloat32Array([-half, half])
+	var slope := gradient.dot(along)
+	if not is_zero_approx(slope):
+		var start := offset - (mid - center).dot(gradient)
+		for boundary: float in [start / slope, (start + rise) / slope]:
+			if absf(boundary) < half - .001:
+				joints.append(boundary)
+		joints.sort()
+	var edges := PackedFloat32Array([-half])
+	for i in range(1, joints.size()):
+		var length := joints[i] - joints[i - 1]
+		var sections := ceili((length - .001) / 3.)
+		for step in range(1, sections + 1):
+			edges.append(joints[i - 1] + length * step / sections)
+	return edges
+
+
 func surface(t: Transform3D, kind: String) -> Transform3D:
 	var q := Vector2(t.origin.x, t.origin.z)
 	t.origin.y += height(q)

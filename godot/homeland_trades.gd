@@ -72,11 +72,12 @@ static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void
 	var length := maxf(rect.size.x, rect.size.y)
 	# Roads overlap each square by seven metres. Terminate railings at the junction.
 	var count := maxi(1, ceili((length - 14.0) / 3.0))
-	for i in count:
-		var p := mid + along * (i + 0.5 - count * 0.5) * 3.0
+	var edges: PackedFloat32Array = region.footing.dressing.span_edges(mid, along, count)
+	for i in range(1, edges.size()):
+		var p := mid + along * ((edges[i] + edges[i - 1]) * .5)
 		var name_id := _opening(region, id, _aperture(p, cross, rooms))
 		if name_id != "":
-			region.place(name_id, p.x, p.y, 1, yaw)
+			region.place(name_id, p.x, p.y, 1, yaw, 0., (edges[i] - edges[i - 1]) / 3.)
 	region.lamp(mid.x + cross.x * 2.6, mid.y + cross.y * 2.6, Color(region.BIOMES[id][2]), 2.3)
 	for i in ceili((length - 11) * 1.54):
 		for side in [-1, 1]:

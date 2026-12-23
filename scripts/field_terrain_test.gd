@@ -428,6 +428,50 @@ func _check_shell_joint(region: Node3D, rooms: Array) -> void:
 		failed = true
 
 
+func _check_spans(region: Node3D, id: String, rooms: Array) -> void:
+	var worst := 0.
+	var at := Vector3.ZERO
+	var spans: Array[Transform3D] = []
+	for key in region.batches:
+		if key[0].get_slice("@", 0) != TRADES.SPANS[id]:
+			continue
+		for pose: Transform3D in region.batches[key]:
+			spans.append(pose)
+			for step in range(-24, 25):
+				var p := pose * Vector3(0., 0., step / 16.)
+				var gap := absf(p.y - region.footing.height(p))
+				if gap > worst:
+					worst = gap
+					at = p
+	if worst > .001:
+		push_error("%s bridge misses footing by %.4f at %s" % [id, worst, at])
+		failed = true
+	for room in rooms:
+		if not room.key.begins_with("path_"):
+			continue
+		var rect: Rect2 = room.rect
+		var along := Vector2.RIGHT if rect.size.x > rect.size.y else Vector2.DOWN
+		var extent := 1.5 * ceili((maxf(rect.size.x, rect.size.y) - 14.) / 3.)
+		var edges: Array[Vector2] = []
+		for pose in spans:
+			var center := Vector2(pose.origin.x, pose.origin.z)
+			if not rect.has_point(center):
+				continue
+			var half := Vector2(pose.basis.z.x, pose.basis.z.z).length() * 1.5
+			var middle := (center - rect.get_center()).dot(along)
+			edges.append(Vector2(middle - half, middle + half))
+		edges.sort()
+		var last := -extent
+		for edge in edges:
+			if absf(edge.x - last) > .001:
+				push_error("%s %s disconnected span at %.3f" % [id, room.key, last])
+				failed = true
+			last = edge.y
+		if absf(last - extent) > .001:
+			push_error("%s %s incomplete approach" % [id, room.key])
+			failed = true
+
+
 func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) -> void:
 	if not chapter.rooms.any(func(r): return r.key.begins_with("cut_")):
 		return
@@ -454,6 +498,7 @@ func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) ->
 			_check_trace(region, id, room, chapter.rooms)
 		if room.key.begins_with("path_"):
 			TRADES.byway(region, id, room.rect, chapter.rooms)
+	_check_spans(region, id, chapter.rooms)
 	for variant: String in region.land_keys:
 		if not variant.begins_with(key + "@"):
 			continue
