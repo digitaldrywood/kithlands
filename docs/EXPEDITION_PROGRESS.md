@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Fitted sleeve folds
+
+In b2d4806f the fitted sleeve curves through eleven cross sections with a raised edge. Woven sleeves gather into folds, leather flexes over the elbow and mail uses its linked surface. The shoulder cap stays rigid.
+
+Chrome expedition-turn.mjs --hero=alden --strike-turn --cuff=flex captured [raising the bow](proofs/expedition-fittings-r6kWLJAJ/sleeve0.webp), [drawing](proofs/expedition-fittings-r6kWLJAJ/sleeve4.webp), [aim and release](proofs/expedition-fittings-r6kWLJAJ/sleeve8.webp) and [follow through](proofs/expedition-fittings-r6kWLJAJ/release.webp). Earlier frames are above. The rounded leather elbow and piping follow the wrist as the arrow leaves on frame 11. The fixed upper arm still shows some facets. The headless field_finish_test.gd checked graduated cuffs, normals and elbow rotations through 38 starter outfits. The field_gear_test.gd run covered 2,098 models. Only the leather draw has a matched visual comparison here.
+
 ## December 23 · Four trails at ground level
 
 In 4e46a9cd the hare, newt and crab use the paving and terrain height already used by the fox. Running godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" reproduced a 48–49 mm gap on bare ground and 36–39 mm of penetration on an 85 mm platform before the fix. With the same pause and run, peak planted mesh errors on each surface were 1.0 mm for the fox, 2.0 mm for the newt, 2.1 mm for the hare and 3.1 mm for the crab, rounded to tenths. The crab test measures each of four paired leg meshes. It does not isolate the two tips on each mesh.
