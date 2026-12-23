@@ -8,6 +8,8 @@ The server could also heal the boss above a threshold and select a weaker cast e
 
 I inspected the d47e82eb Chrome profile with FIELD_ARCHIVE_PHASES=1, using Crownwater models and the real cast caption layout in a staged Glasshouse setting. Fish cross the subject in some frames. This verifies the visual transition separately from the server replay. It does not show the live arena or native Metal. FIELD_ENEMY_FORMS=1 also passed 72 sheets for 103 forms.
 
+The normal browser export of f34028cc includes these fixes. Both Rook and Fenn passed expedition-return.mjs --timing for cold entry and reload. I inspected all four arrival views and verified that the preview delivered the tested pack byte for byte.
+
 ## December 22 · Crownwater on Apple silicon
 
 [Mac build d5882204](../client/tmp/expedition-23358/Kithlands.app) adds the goblin turns, raised Silt Bloom petals and Watch Hound brow. All 38 unique --origin and --class pairs passed the packaged headless creation, arrival, first quest and save reload checks. The 154 MiB app passed codesign --verify --deep --strict, and all 206 shared JSON files matched. It predates the Archivist fixes. Metal rendering and motion still require a windowed review.
