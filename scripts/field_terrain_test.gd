@@ -437,6 +437,18 @@ func _check_spans(region: Node3D, id: String, rooms: Array) -> void:
 			continue
 		for pose: Transform3D in region.batches[key]:
 			spans.append(pose)
+			if id == "sol" and pose.basis.z.length() < .99:
+				var ring := Vector2.ZERO
+				var lamp := Vector2.ZERO
+				for point: Vector3 in region.library[key[0]].get_faces():
+					var radius := Vector2(absf(point.x), absf(point.z * pose.basis.z.length()))
+					if absf(point.y - .021) < .0001:
+						ring = ring.max(radius)
+					if point.y > .78:
+						lamp = lamp.max(Vector2(absf(radius.x - 2.533), radius.y))
+				if ring.x < .21 or absf(ring.x - ring.y) > .02 or (lamp.x > 0. and absf(lamp.x - lamp.y) > .01):
+					push_error("Distorted bridge ornaments %s %s" % [ring, lamp])
+					failed = true
 			for step in range(-24, 25):
 				var p := pose * Vector3(0., 0., step / 16.)
 				var gap := absf(p.y - region.footing.height(p))

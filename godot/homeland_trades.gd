@@ -75,9 +75,10 @@ static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void
 	var edges: PackedFloat32Array = region.footing.dressing.span_edges(mid, along, count)
 	for i in range(1, edges.size()):
 		var p := mid + along * ((edges[i] + edges[i - 1]) * .5)
-		var name_id := _opening(region, id, _aperture(p, cross, rooms))
+		var depth := (edges[i] - edges[i - 1]) / 3.
+		var name_id := _opening(region, id, _aperture(p, cross, rooms), depth)
 		if name_id != "":
-			region.place(name_id, p.x, p.y, 1, yaw, 0., (edges[i] - edges[i - 1]) / 3.)
+			region.place(name_id, p.x, p.y, 1, yaw, 0., depth)
 	region.lamp(mid.x + cross.x * 2.6, mid.y + cross.y * 2.6, Color(region.BIOMES[id][2]), 2.3)
 	for i in ceili((length - 11) * 1.54):
 		for side in [-1, 1]:
@@ -119,15 +120,18 @@ static func _aperture(p: Vector2, cross: Vector2, rooms: Array) -> int:
 	return sides
 
 
-static func _opening(region: Node3D, id: String, sides: int) -> String:
+static func _opening(region: Node3D, id: String, sides: int, depth := 1.) -> String:
 	var base: String = SPANS[id]
-	if sides == 0:
+	var short_pilgrim := id == "sol" and depth < .999
+	if sides == 0 and not short_pilgrim:
 		return base
 	var variant := base + "@" + str(sides)
+	if short_pilgrim:
+		variant += "@%d" % roundi(depth * 3000.)
 	if region.library.has(variant):
 		return variant
 	# Keep the baked wearing surface and omit raised triangles on the
-	# approaching side. At most three deck variants per active homeland.
+	# approaching side.
 	var mesh: Mesh = region.library[base]
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -145,6 +149,15 @@ static func _opening(region: Node3D, id: String, sides: int) -> String:
 		kept.append(indices[i + 2])
 	if kept.is_empty():
 		return ""
+	if short_pilgrim:
+		for i in vertices.size():
+			var point := vertices[i]
+			if absf(point.y - .021) < .0001:
+				point.x *= depth
+			elif point.y > .78:
+				point.z /= depth
+			vertices[i] = point
+		arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_INDEX] = kept
 	var opened := ArrayMesh.new()
 	opened.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
