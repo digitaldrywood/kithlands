@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Returning stolen health
+
+Sol’s [finishing strike](proofs/expedition-siphon-o79ujib9/contact.webp) deals 8 damage and recovers 2 HP. The three rows show Chrome, WebKit and reduced motion in Chrome. Run node client/e2e/expedition-party-battle.mjs 24579 --dusk with an isolated build. Add --webkit or --reduced to switch views. The [offscreen Metal study](proofs/expedition-siphon-o79ujib9/studio.webp) shows the same feedback.siphon effect between two stationary field actors at 20%, 40%, 60% and 80% of its duration. In reduced motion the arc becomes a low line.
+
+The server applies damage and healing immediately. The renderer pairs the passive heal with the strike, releases the trail on contact and displays the healing number at arrival. TestDuskDrawDrill checks a saved encounter. TestLifeDrainEvents checks Dusk Draw and Eclipse at full health, with one missing health, against a returning foe and on a finishing blow. TestEclipseFractions gets four health from twelve one-health kills. Run godot --headless --path godot --script "$PWD/scripts/field_flight_test.gd" for movement, teleportation, removal, overlapping targets and both motion settings.
+
 ## December 23 · Apprentice scaling
 
 At level 2, [Riposte](proofs/expedition-apprentice-q4Dom5kP/riposte.webp) adds 40% while guarded. Cinder adds 35% below half health. Longshot adds 25% at six metres or farther. These bonuses apply after weapon power and add to eligible damage talents. The party’s threat estimate uses the same calculation. Deep Mend adds 50% of the base heal including equipment and ancestry below half health. Dusk Draw restores 25% of health actually removed, or 28% with Red Tide. Pledge reduces one hit by 35% within four seconds and Spark Salve restores 5% of maximum mana. Signature moves keep their own effects.
