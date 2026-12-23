@@ -106,7 +106,10 @@ const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const farPlanes = process.env.FIELD_FAR_PLANES === "1";
 const climate = process.env.FIELD_CLIMATE === "1";
-const booths = climate && process.env.FIELD_BOOTH_WALK === "1";
+const booths =
+  process.env.FIELD_BOOTH_WALK === "1" &&
+  (climate ||
+    ["--compare-climate", "--verify-native-climate"].includes(process.argv[2]));
 const landscapeAudit = climate || farPlanes;
 if (climate && farPlanes)
   throw Error("Run FIELD_CLIMATE and FIELD_FAR_PLANES separately");
@@ -210,9 +213,10 @@ function compareExposure(keys, report, prefix) {
 }
 
 function climateKeys(fronts) {
-  return Object.keys(fronts).flatMap((place) =>
-    ["sun", "moon", "weather"].map((view) => place + "-climate-" + view),
-  );
+  return Object.keys(fronts).flatMap((place) => [
+    ...["sun", "moon", "weather"].map((view) => place + "-climate-" + view),
+    ...(booths ? [0, 1, 2].map((i) => place + "-booth" + i) : []),
+  ]);
 }
 
 function checkClimate(views, fronts) {
@@ -239,6 +243,38 @@ function checkClimate(views, fronts) {
         !(sample.sun > 0)
       )
         throw Error("Unmatched climate view " + key);
+    }
+  }
+  if (booths) {
+    for (const place of Object.keys(fronts)) {
+      const sun = views.get(place + "-climate-sun");
+      let previous = Infinity;
+      for (const frame of [0, 1, 2]) {
+        const key = place + "-booth" + frame;
+        const sample = views.get(key);
+        const camera = checkView(key, sample, sun.layered);
+        if (
+          sample.layered !== sun.layered ||
+          camera.length !== sun.camera.length ||
+          sample.far !== sun.far ||
+          sample.density !== sun.density ||
+          sample.curve !== sun.curve
+        )
+          throw Error("Unmatched booth fog at " + key);
+        if (
+          sample.host !== "detour_" + place + "_0" ||
+          !(sample.distance < previous && sample.distance > 0.8)
+        )
+          throw Error("Invalid approach to " + place);
+        if (
+          !Number.isFinite(sample.facing_error) ||
+          sample.facing_error < 0 ||
+          (frame === 2 && sample.facing_error >= 0.72)
+        )
+          throw Error("Invalid host facing at " + key);
+        previous = sample.distance;
+      }
+      if (previous > 1.5) throw Error("Stopped short of " + place);
     }
   }
 }
@@ -551,7 +587,11 @@ if (
   }
   console.log("Matched", expected.length, survey, "camera poses");
   if (fronts && process.env.FIELD_LUMA === "1")
-    compareExposure(expected, process.argv[3], process.argv[5]);
+    compareExposure(
+      expected.filter((key) => key.includes("-climate-")),
+      process.argv[3],
+      process.argv[5],
+    );
   if (survey === "route")
     console.log("Matched", first.size - expected.length, "camera path samples");
   process.exit(0);
@@ -1066,38 +1106,6 @@ async function capture(dir) {
     }
     if (climate) {
       checkClimate(views, fronts);
-      if (booths) {
-        for (const place of Object.keys(fronts)) {
-          const sun = views.get(place + "-climate-sun");
-          let previous = Infinity;
-          for (const frame of [0, 1, 2]) {
-            const key = place + "-booth" + frame;
-            const sample = views.get(key);
-            const camera = checkView(key, sample, sun.layered);
-            if (
-              sample.layered !== sun.layered ||
-              camera.length !== sun.camera.length ||
-              sample.far !== sun.far ||
-              sample.density !== sun.density ||
-              sample.curve !== sun.curve
-            )
-              throw Error("Unmatched booth fog at " + key);
-            if (
-              sample.host !== "detour_" + place + "_0" ||
-              !(sample.distance < previous && sample.distance > 0.8)
-            )
-              throw Error("Invalid approach to " + place);
-            if (
-              !Number.isFinite(sample.facing_error) ||
-              sample.facing_error < 0 ||
-              (frame === 2 && sample.facing_error >= 0.72)
-            )
-              throw Error("Invalid host facing at " + key);
-            previous = sample.distance;
-          }
-          if (previous > 1.5) throw Error("Stopped short of " + place);
-        }
-      }
     } else if (farPlanes) {
       checkFarPlanes(views);
     } else if (neckRoster.length) {
@@ -1407,7 +1415,7 @@ async function capture(dir) {
           ? stagedFrames
             ? stagedFrames
             : climate
-              ? Object.keys(fronts).length * (booths ? 6 : 3)
+              ? climateKeys(fronts).length
               : 42
           : patrolSites
             ? 27
