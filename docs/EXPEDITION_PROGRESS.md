@@ -1,5 +1,21 @@
 # Expedition production ledger
 
+## December 23 · Reading the workshop skyline
+
+One square chimney appeared in every homeland, including the underwater workshop. The nine new Blender fixtures use 370–784 triangles apiece. The upper pair in each sheet shows the earlier and revised Metal views. The middle pair makes the same comparison in Chrome. The bottom pair shows the other side of the new roof on Mac and in Chrome. The circle cut out of the center of the Fenn view is the camera’s sightline clearance around the player.
+
+[Alden’s paired cowls](proofs/expedition-rooftops-qrfni7hR/alden.webp) · [Rook’s forge](proofs/expedition-rooftops-qrfni7hR/rook.webp) · [Mira’s blossom](proofs/expedition-rooftops-qrfni7hR/mira.webp) · [Brin’s copper pipes](proofs/expedition-rooftops-qrfni7hR/brin.webp) · [Fenn’s shell fan](proofs/expedition-rooftops-qrfni7hR/fenn.webp) · [Kest’s hawk](proofs/expedition-rooftops-qrfni7hR/kest.webp) · [Vara’s moon dial](proofs/expedition-rooftops-qrfni7hR/vara.webp) · [Sol’s bells](proofs/expedition-rooftops-qrfni7hR/sol.webp) · [Oren’s heartwood](proofs/expedition-rooftops-qrfni7hR/oren.webp).
+
+Rebuild with blender -b --factory-startup --python-exit-code 1 -P art/artisan.py. Two Blender 4.2.2 exports were byte-identical. Only the three roof meshes changed among the original 22 meshes. Both headless rendering modes passed field_exterior_test.gd on 27 roofs, including hiding and restoring each fixture. FIELD_SHOP_ROOFS=1 with expedition-benchmark.mjs --compare-climate matched 18 views on d923077e and 18 on e6eb32e0.
+
+## December 23 · Hands during conversation
+
+The upper row shows the former grip. The lower row shows the same actor in e6eb32e0. Read across from the start of a conversation to the fingers opening, the settled pose, the weapon returning and a wave. The last column uses a wider front camera. The fingers retain some curl when waving.
+
+[Alden](proofs/expedition-palms-e1pIsCfe/alden.webp) · [Rook](proofs/expedition-palms-e1pIsCfe/rook.webp) · [Mira](proofs/expedition-palms-e1pIsCfe/mira.webp) · [Brin](proofs/expedition-palms-e1pIsCfe/brin.webp) · [Fenn](proofs/expedition-palms-e1pIsCfe/fenn.webp) · [Kest](proofs/expedition-palms-e1pIsCfe/kest.webp) · [Vara](proofs/expedition-palms-e1pIsCfe/vara.webp) · [Sol](proofs/expedition-palms-e1pIsCfe/sol.webp) · [Oren](proofs/expedition-palms-e1pIsCfe/oren.webp).
+
+The earlier gesture code called the leg solver with a missing argument, so both captures include the repaired call. The seated test now checks actual hip displacement. Run field_emotes_test.gd headless to check 27 combinations or pass -- --palms with STUDIO_OUT on embedded Metal to see the hand sequence. The field inspection, motion and 108 conversation checks passed. In Chrome, expedition-turn.mjs with --gestures --hero=alden checked [keyboard commands](proofs/expedition-palms-e1pIsCfe/action1086.webp). Adding --touch --portrait --reduced with --hero=fenn checked [reduced motion and the touch picker](proofs/expedition-palms-e1pIsCfe/action1089.webp). Another resident partly hides Fenn’s arm from behind. The other seven founders still need a fresh full-scene gesture review.
+
 ## December 23 · Mounted landings on Metal
 
 [Uphill](proofs/expedition-bank-LO8x6x1u/climb.webp) and [downhill](proofs/expedition-bank-LO8x6x1u/descend.webp) show the bay horse on Kest’s bridge. Read the side, rear and play cameras in pairs of rows. In each pair the upper row uses field_jump.gd from 01ba5b19 and the lower row uses d923077e. Both used the same d923077e profile export with FIELD_BRIDGE_ANGLES=1 FIELD_BENCHMARK=1 on embedded Metal. All [78 cameras and sample ticks](proofs/expedition-bank-LO8x6x1u/contacts.csv) matched. At the middle frame, the body compresses less and the forelegs still reach the road. The difference is hard to see overhead. The near rail hides the feet intermittently at playing distance. I saw no sudden saddle separation or rider clipping in the close samples. The maximum seat error increased from 0.138 to 0.139 mm and planted hoof movement stayed at 0.183 mm.
