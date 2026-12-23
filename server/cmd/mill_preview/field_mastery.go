@@ -7,14 +7,18 @@ import (
 )
 
 type masteryTrack struct {
-	Rested   int64 `json:"rested_units,omitempty"`
-	Lessons  [9]uint8
-	Trained  bool
-	Training int
-	Builds   [9]uint8
-	Ranks    [9]string `json:"talent_ranks,omitzero"`
-	XP       int
-	Path     string
+	ResetTier  int     `json:"reset_tier,omitempty"`
+	ResetAt    int64   `json:"reset_at,omitempty"`
+	ResetCount int64   `json:"reset_count,omitempty"`
+	Forks      [9]bool `json:"talent_forks,omitzero"`
+	Rested     int64   `json:"rested_units,omitempty"`
+	Lessons    [9]uint8
+	Trained    bool
+	Training   int
+	Builds     [9]uint8
+	Ranks      [9]string `json:"talent_ranks,omitzero"`
+	XP         int
+	Path       string
 }
 type masteryRules struct {
 	Mentoring   mentorRules

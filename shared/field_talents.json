@@ -1,4 +1,6 @@
 {
+  "reset_fees": [1,5,10,15,20,25,30,35,40,45,50],
+  "decay_days": 30,
   "lessons": {
     "oath": [{"name":"Devotion","detail":"Healing costs 2 less mana","kind":"cost","value":2},{"name":"Vow","detail":"Extend Intercede protection by 0.6s","kind":"veil","value":0.6}],
     "song": [{"name":"Echo","detail":"+2 damage from 4 metres away","kind":"far","value":2},{"name":"Prelude","detail":"+4 damage to full-health foes","kind":"ambush","value":4}],

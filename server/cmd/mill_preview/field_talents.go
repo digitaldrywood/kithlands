@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type talentNode struct {
@@ -51,7 +52,9 @@ var talentPositions = func() [talentCount]talentPosition {
 			switch local {
 			case 1, 11:
 				pos.requires = []int{talentIndex(tree, local-1)}
-			case 4, 7, 10:
+			case 10:
+				pos.requires = []int{talentIndex(tree, 8), talentIndex(tree, 9)}
+			case 4, 7, 8, 9:
 				pos.requires = []int{talentIndex(tree, local-2)}
 			}
 			positions[talentIndex(tree, local)] = pos
@@ -109,10 +112,12 @@ func (b talentBook) validBuild(t *masteryTrack, slot int) bool {
 			if pos.tier*5 > branch {
 				return false
 			}
-			for _, parent := range pos.requires {
-				if t.talentRank(slot, parent) == 0 {
-					return false
-				}
+			if t.Forks[slot] && local == 9 && t.talentRank(slot, talentIndex(tree, 8)) > 0 {
+				return false
+			}
+			legacyFork := !t.Forks[slot] && (local == 8 || local == 9)
+			if !legacyFork && len(pos.requires) > 0 && !slices.ContainsFunc(pos.requires, func(parent int) bool { return t.talentRank(slot, parent) > 0 }) {
+				return false
 			}
 			branch += rank
 		}
@@ -154,6 +159,9 @@ type talentClass struct {
 	Nodes    []talentNode
 }
 type talentBook struct {
+	Finishers  map[string][]finisher
+	ResetFees  []int `json:"reset_fees"`
+	DecayDays  int   `json:"decay_days"`
 	Ranks      []int
 	Techniques techniqueBook
 	Lessons    map[string][]talentNode
@@ -162,6 +170,9 @@ type talentBook struct {
 	Classes    map[string]talentClass
 }
 type talentView struct {
+	ResetCost       int                `json:"reset_cost"`
+	NextResetCost   int                `json:"next_reset_cost"`
+	Gold            int                `json:"gold"`
 	TreeSpent       [3]int             `json:"tree_spent"`
 	Trees           []string           `json:"trees"`
 	AtCamp          bool               `json:"at_camp"`
@@ -180,6 +191,8 @@ type talentView struct {
 	Reset           string             `json:"reset,omitempty"`
 }
 type talentChoice struct {
+	Warning        string `json:"warning,omitempty"`
+	Excludes       []int  `json:"excludes,omitempty"`
 	Tree           int    `json:"tree"`
 	Tier           int    `json:"tier"`
 	RequiredPoints int    `json:"required_points"`
@@ -204,6 +217,14 @@ func (f *fieldSession) initTalents(dir string) error {
 	b := &f.rules.Mastery.Trees
 	if err = json.Unmarshal(raw, b); err != nil {
 		return err
+	}
+	if len(b.ResetFees) < 3 || b.DecayDays < 1 || b.DecayDays > 365 || b.ResetFees[0] < 1 {
+		return fmt.Errorf("invalid talent reset fees")
+	}
+	for i, price := range b.ResetFees[1:] {
+		if price <= b.ResetFees[i] {
+			return fmt.Errorf("invalid talent reset tier %d", i+1)
+		}
 	}
 	if len(b.Ranks) != treeSize {
 		return fmt.Errorf("invalid talent ranks")
@@ -274,6 +295,14 @@ func (f *fieldSession) initTalents(dir string) error {
 			}
 		}
 	}
+	if err := b.loadFinishers(dir); err != nil {
+		return err
+	}
+	for id, c := range b.Classes {
+		for tree, skill := range b.Finishers[id] {
+			c.details[talentIndex(tree, 11)][1] += " " + skill.Detail
+		}
+	}
 	return b.checkTechniques(f.heroes[:])
 }
 func (b talentBook) points(xp int) int {
@@ -296,6 +325,9 @@ func (f *fieldSession) checkTraining(s *expedition) error {
 	b := f.rules.Mastery.Trees
 	for id, t := range s.Masteries {
 		h := f.hero(id)
+		if t.ResetTier < 0 || t.ResetTier >= len(b.ResetFees) || t.ResetCount < int64(t.ResetTier) || t.ResetAt < 0 || (t.ResetTier == 0) != (t.ResetCount == 0) || (t.ResetTier == 0) != (t.ResetAt == 0) {
+			return fmt.Errorf("invalid talent reset history for %s", id)
+		}
 		// Before talent books, mastery was the only per-hero record.
 		// Credit that portion without granting bench heroes the whole campaign.
 		if !t.Trained {
@@ -319,6 +351,21 @@ func (f *fieldSession) checkTraining(s *expedition) error {
 	return nil
 }
 
+func (f *fieldSession) resetTime() int64 {
+	if f.last.IsZero() {
+		return time.Now().Unix()
+	}
+	return max(1, f.last.Unix())
+}
+
+func (b talentBook) resetTier(t masteryTrack, now int64) int {
+	if t.ResetTier <= 2 {
+		return t.ResetTier
+	}
+	months := max(int64(0), now-t.ResetAt) / int64(b.DecayDays*86400)
+	return t.ResetTier - int(min(months, int64(t.ResetTier-2)))
+}
+
 func (f *fieldSession) talentFrame(id string) *talentView {
 	b := f.rules.Mastery.Trees
 	h := f.hero(id)
@@ -327,7 +374,9 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	mask := t.Builds[slot]
 	points := b.points(t.Training)
 	class := b.Classes[h.ClassID]
+	tier := b.resetTier(t, f.resetTime())
 	v := &talentView{
+		Gold: f.Gold, ResetCost: b.ResetFees[tier], NextResetCost: b.ResetFees[min(tier+1, len(b.ResetFees)-1)],
 		XP:        t.Training,
 		MaxPoints: len(b.Steps), TechniquePoints: techniquePoints,
 		AtCamp:  f.unlocked(id) && f.canSwap(),
@@ -353,8 +402,8 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	if t.Ranks[slot] != "" {
 		base += t.Ranks[slot] + ":"
 	}
-	if v.AtCamp && mask != 0 {
-		v.Reset = base + "reset"
+	if v.AtCamp && mask != 0 && f.Gold >= v.ResetCost {
+		v.Reset = fmt.Sprintf("%sreset:%d:%d", base, t.ResetCount, v.ResetCost)
 	}
 	for i, n := range class.tree {
 		pos := talentPositions[i]
@@ -367,10 +416,26 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 		if rank < limit {
 			c.NextDetail = class.details[i][rank+1]
 		}
+		blocked := ""
+		if pos.local == 8 || pos.local == 9 {
+			other := talentIndex(pos.tree, 17-pos.local)
+			c.Excludes = []int{other}
+			if rank == 0 {
+				if t.talentRank(slot, other) > 0 {
+					blocked = "Locked by " + class.tree[other].Name + ". Reset to switch."
+				} else {
+					c.Warning = "Choosing this locks " + class.tree[other].Name + " until reset."
+				}
+			}
+		}
 		switch {
+		case blocked != "":
+			c.Reason = blocked
 		case rank >= limit:
 			c.Reason = "Max rank"
-		case len(c.Requires) > 0 && !v.Choices[c.Requires[0]].Learned:
+		case rank == 0 && len(c.Requires) == 2 && !v.Choices[c.Requires[0]].Learned && !v.Choices[c.Requires[1]].Learned:
+			c.Reason = "Requires " + class.tree[c.Requires[0]].Name + " or " + class.tree[c.Requires[1]].Name
+		case rank == 0 && len(c.Requires) == 1 && !v.Choices[c.Requires[0]].Learned:
 			c.Reason = "Requires " + v.Choices[c.Requires[0]].Name
 		case v.TreeSpent[c.Tree] < c.RequiredPoints:
 			c.Reason = fmt.Sprintf("Requires %d points in %s.", c.RequiredPoints, v.Trees[c.Tree])
@@ -398,12 +463,22 @@ func (f *fieldSession) chooseTalent(id, action string) {
 	t := f.Masteries[id]
 	key := "mastery:" + id + ":talent:" + action
 	if key == v.Reset {
+		b := f.rules.Mastery.Trees
+		now := f.resetTime()
+		t.ResetTier = min(b.resetTier(t, now)+1, len(b.ResetFees)-1)
+		t.ResetCount++
+		t.ResetAt = now
+		f.Gold -= v.ResetCost
+		t.Forks[slot] = true
 		t.Builds[slot] = 0
 		t.Ranks[slot] = ""
-		f.Progress.Message = h.Name + " • Talent points refunded"
+		f.Progress.Message = fmt.Sprintf("%s • Talent points refunded for %d gold", h.Name, v.ResetCost)
 	} else {
 		matches := func(c talentChoice) bool { return c.Action == key }
 		if i := slices.IndexFunc(v.Choices, matches); i >= 0 {
+			if t.Builds[slot] == 0 {
+				t.Forks[slot] = true
+			}
 			t.advanceTalent(slot, i)
 			f.Progress.Message = fmt.Sprintf("%s learned %s · Rank %d", h.Name, v.Choices[i].Name, v.Choices[i].Rank+1)
 		} else if i := slices.IndexFunc(v.Techniques, matches); i >= 0 {

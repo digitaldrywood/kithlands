@@ -13,6 +13,7 @@ const IVORY := Color("fff3c4")
 const GREEN := Color("83efcc")
 const BRONZE := Color("a77540")
 const DARK := Color("120f0d")
+const WARNING := Color("ffad88")
 const FADED := Color("c4b9aa")
 const TINT := [Color("87cbff"), Color("ffad73"), Color("9be0ab")]
 const GROUNDS := [
@@ -107,6 +108,12 @@ func _ready() -> void:
 	swap = _button(body, _switch)
 	for i in 36:
 		options.append(_choice(paths, i, false))
+	for tree_id in 3:
+		for slot in range(0, 10, 2):
+			var left := options[_index(tree_id, slot)]
+			var right := options[_index(tree_id, slot + 1)]
+			left.focus_neighbor_right = left.get_path_to(right)
+			right.focus_neighbor_left = right.get_path_to(left)
 	for i in 2:
 		forks.append(_choice(techniques, i, true))
 	inspect.add_child(guide)
@@ -228,11 +235,15 @@ func _layout() -> void:
 	for tree_id in 3:
 		for slot in 12:
 			var index := _index(tree_id, slot)
-			var left := tree_id * band
-			var col := band * (.25 if slot % 2 == 0 else .75) if slot < 10 else band * .5
 			var tier := floori(slot / 2.) if slot < 10 else slot - 5
-			var width := minf(band * .5 - 2., 70.)
-			_box(options[index], left + col - width * .5, 104. + row * tier, width, row - 1.)
+			var col := (tree_id + .5) * band
+			var width := minf(band - 6., 70.)
+			if slot < 10:
+				var spread := band * (.33 - .033 * tier)
+				spread = clampf(spread, 24., band * .5 - 24.)
+				col += spread if slot % 2 else -spread
+				width = minf(width, minf(band - spread * 2., spread * 2.) - 3.)
+			_box(options[index], col - width * .5, 104. + row * tier, width, row - 1.)
 	if advanced:
 		end = 342. if narrow else 456.
 	if advanced:
@@ -320,21 +331,32 @@ func _branches() -> void:
 			for requirement in node.get("requires", []):
 				var begin := options[int(requirement)].get_rect().get_center()
 				var direction := (finish - begin).normalized()
-				var tint := GREEN if data.choices[int(requirement)].learned else GOLD if index == selected else FADED
+				var tint := GREEN if data.choices[int(requirement)].learned else GOLD if index == selected or selected == int(requirement) else FADED
+				if _excluded(node) or _excluded(data.choices[int(requirement)]):
+					tint = WARNING.darkened(.55)
 				_line(paths, begin, finish, tint)
-				var point := finish - direction * (19. if narrow else 23.)
+				var distance := (_edge(options[index]) * .5 + 5.) / maxf(absf(direction.x), absf(direction.y))
+				var point := finish - direction * distance
 				var stem := point - direction * 7.
 				var wing := direction.orthogonal() * 5.
 				paths.draw_colored_polygon([point, stem + wing, stem - wing], tint)
+		var fork := options[_index(i, 8)].get_rect().get_center()
+		var gap := x - fork.x - _edge(options[_index(i, 8)]) * .5 - 6.
+		if gap >= 11.:
+			_caption(paths, "or", Vector2(x, fork.y), gap * 2., 14, GOLD, true)
+		else:
+			_jewel(paths, Vector2(x, fork.y), 4., GOLD)
 		if w > 142.:
-			for tier in range(1, 5):
+			for tier in range(1, 4):
 				var y := options[_index(i, tier * 2)].get_rect().get_center().y
 				var ink := GOLD if totals[i] >= tier * 5 else FADED
 				_caption(paths, "%d pt" % (tier * 5), Vector2(x, y), w * .28, 13, ink)
+		if w > 176.:
+			_caption(paths, "20 pt", Vector2(x, fork.y - 17.), gap * 2., 12, GOLD if totals[i] >= 20 else FADED)
 		for tier in [5, 6]:
 			var end := options[_index(i, tier + 5)].get_rect().get_center()
-			if w > 142.:
-				_caption(paths, "%d pt" % (tier * 5), end - Vector2(w * .32, 0.), w * .30, 13, GOLD if totals[i] >= tier * 5 else FADED)
+			if w > 142. and (tier == 5 or w > 187.):
+				_caption(paths, "%d pt" % (tier * 5), end - Vector2(w * .36, 0.), w * .24, 13, GOLD if totals[i] >= tier * 5 else FADED)
 
 
 func _sigils() -> void:
@@ -382,6 +404,17 @@ func _tile(c: Control, center: Vector2, edge: float, image: Texture2D, tint: Col
 		_jewel(c, center + Vector2.UP * (edge * .5 + 3.), 6., Color("77f4eb"))
 
 
+func _excluded(entry: Dictionary) -> bool:
+	for index in entry.get("excludes", []):
+		if data.choices[int(index)].learned and not entry.learned:
+			return true
+	return false
+
+
+func _edge(b: Button) -> float:
+	return minf(b.size.x - 14., b.size.y - 21.)
+
+
 func _node(b: Button, i: int, compare: bool) -> void:
 	if data.is_empty() or advanced != compare:
 		return
@@ -392,13 +425,24 @@ func _node(b: Button, i: int, compare: bool) -> void:
 	var tint := GREEN if entry.learned else GOLD if ready else FADED
 	var highlight := chosen or b.is_hovered() or b.has_focus()
 	var center := Vector2(roundf(b.size.x * .5), 63. if compare else floorf(b.size.y * .5))
-	var edge := 90. if compare else minf(b.size.x - 14., b.size.y - 21.)
+	var edge := 90. if compare else _edge(b)
+	if not compare and i == _index(_tree(i), 11):
+		var color: Color = TINT[_tree(i)]
+		for side in [-1., 1.]:
+			var origin: Vector2 = center + Vector2.RIGHT * side * (edge * .5 + 5.)
+			for j in range(-1, 2):
+				var start: Vector2 = origin + Vector2.DOWN * j * 5.
+				_line(b, start, start + Vector2(side * (14. - 4. * j), -6.), color)
+		tint = GREEN if entry.learned else color
 	_tile(b, center, edge, _art(i, compare), GOLD if highlight else tint if available else BRONZE, chosen, not available and not highlight)
 	var y := center.y + edge * .5
 	if compare:
 		_caption(b, entry.name, Vector2(center.x, y + 19.), b.size.x - 5., 19, GOLD if chosen else PAPER, true)
 	else:
-		if ready:
+		if _excluded(entry):
+			var diagonal := Vector2(1., -1.) * edge * .5
+			_line(b, center - diagonal, center + diagonal, WARNING)
+		elif ready:
 			_jewel(b, center + Vector2(-edge * .5, -edge * .5), 6., GREEN)
 		var badge := Rect2(center.x + edge * .5 - 18., y - 10., 30., 17.)
 		b.draw_rect(badge, DARK)
@@ -421,14 +465,19 @@ func _details() -> void:
 	_tile(inspect, icon, 48. if narrow else 78., _art(selected, advanced), GOLD, false, false)
 	var title := Vector2(x + 36., 36.) if narrow else Vector2(x, 137.)
 	var width := inspect.size.x - (126. if narrow else 40.)
-	_caption(inspect, entry.name, title, width, 22, GOLD, true)
+	_caption(inspect, "Reset talents?" if confirming else entry.name, title, width, 22, GOLD, true)
 	var state := "Learned" if entry.learned else "Ready" if entry.has("action") else "Locked"
 	var rank := "Rank %d" % int(data.get("technique_rank", 0)) if advanced else "Passive   ·   Rank %d/%d" % [entry.rank, entry.max_rank]
+	if not advanced and selected == _index(_tree(selected), 11):
+		rank = "Keystone"
 	if not advanced and entry.has("action"):
 		state = "Ready"
 	if advanced and not data.get("technique_rank", 0):
 		rank = "Unranked"
-	_caption(inspect, rank + "   ·   " + state, title + Vector2(0., 24.), width, 15, GREEN if entry.learned or entry.has("action") else FADED)
+	if confirming:
+		_caption(inspect, "%d gold available" % data.gold, title + Vector2(0., 24.), width, 15, GREEN)
+	else:
+		_caption(inspect, rank + "   ·   " + state, title + Vector2(0., 24.), width, 15, GREEN if entry.learned or entry.has("action") else FADED)
 	var y := 80. if narrow else 178.
 	_line(inspect, Vector2(24., y), Vector2(inspect.size.x - 24., y), BRONZE)
 	_jewel(inspect, Vector2(x, y), 5., GOLD)
@@ -475,6 +524,8 @@ func _refund() -> void:
 	if camp:
 		show_camp.emit(camp.id)
 		return
+	if refund.disabled:
+		return
 	var send := confirming
 	confirming = not confirming
 	_paint()
@@ -499,7 +550,7 @@ func refresh(hero: Dictionary) -> void:
 		role = "Tank"
 	career = path if SPECIALTY.has(path) else "cleave"
 	current = key
-	data = update
+	data = update.duplicate(true)
 	if not data.is_empty():
 		_sigils()
 		totals.fill(0)
@@ -543,6 +594,7 @@ func _paint() -> void:
 
 func _explain(entry: Dictionary) -> void:
 	guide.visible = not advanced
+	guide.add_theme_color_override("font_color", GOLD)
 	if advanced:
 		description.text = entry.get("reason", "No talent point needed.")
 		if not narrow:
@@ -553,11 +605,19 @@ func _explain(entry: Dictionary) -> void:
 		description.text += "\nNext rank   " + entry.next_detail
 	var branch := _tree(selected)
 	var name: String = data.trees[branch]
+	if not confirming and entry.get("warning") and entry.has("action"):
+		guide.text = entry.warning
+		guide.add_theme_color_override("font_color", WARNING)
+		return
+	if _excluded(entry):
+		guide.text = entry.reason
+		guide.add_theme_color_override("font_color", WARNING)
+		return
 	if entry.rank == entry.max_rank:
 		guide.text = "Active in combat. No hotkey needed."
 	elif not entry.get("action"):
 		guide.text = entry.get("reason", "")
-		if entry.get("required_points", 0) > totals[branch] and entry.get("requires", []).any(func(i): return not data.choices[int(i)].learned):
+		if entry.get("required_points", 0) > totals[branch] and entry.get("requires") and not entry.requires.any(func(i): return data.choices[int(i)].learned):
 			guide.text += " and %d points in %s." % [entry.required_points, name]
 		if not data.available and data.next:
 			guide.text += " Earn %d XP with this hero for another point." % (data.next - data.xp)
@@ -593,15 +653,23 @@ func _commands(entry: Dictionary) -> void:
 	primary.add_theme_stylebox_override("hover", _panel(Color("a32d1e"), GOLD))
 	secondary.add_theme_stylebox_override("normal", _panel(Color("301f16"), BRONZE))
 	secondary.add_theme_stylebox_override("hover", _panel(Color("613622"), GOLD))
-	refund.disabled = not data.get("reset") and camp.is_empty()
-	refund.text = "Confirm refund" if confirming else "Refund points"
+	var fee := int(data.get("reset_cost", 0))
+	var balance := int(data.get("gold", 0))
+	refund.disabled = camp.is_empty() and (not data.get("reset") or fee <= 0 or balance < fee or not data.has("next_reset_cost"))
+	refund.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	refund.text = "Reset talents"
 	if camp:
 		refund.text = "Map   ·   " + camp.name
-	refund.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	if confirming:
+	elif confirming:
 		learn.text = "Cancel"
-		guide.hide()
-		description.text = "Clear talents and technique for this build only?"
+		refund.text = "Pay %d gold to reset" % fee
+		description.text = "Return all points and clear the technique for this build only?"
+		guide.show()
+		guide.text = "Next reset for this hero   ·   %d gold" % data.next_reset_cost
+	elif fee > 0:
+		refund.text = "Reset talents   ·   %d gold" % fee
+		if data.get("at_camp") and data.get("spent") and balance < fee:
+			refund.text = "Reset needs %d gold   ·   Have %d" % [fee, balance]
 
 
 func _progress() -> void:
@@ -645,5 +713,7 @@ func _choice_state(b: Button, entry: Dictionary, chosen: bool) -> void:
 			b.tooltip_text += "\nNext rank   " + entry.next_detail
 		if entry.get("reason"):
 			b.tooltip_text += "\n" + entry.reason
+		if entry.get("warning"):
+			b.tooltip_text += "\n" + entry.warning
 	b.refresh_hint()
 	b.queue_redraw()

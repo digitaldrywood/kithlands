@@ -465,7 +465,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		}
 	}
 	f.startRhythm(id, first)
+	impacts := f.events[first:]
 	f.finishTechnique(technique)
+	f.triggerFinisher(id, impacts, target, technique.profile)
 	if f.Progress.Size == 2 {
 		f.resolveDuet(id, target, before, first, automatic)
 	} else {

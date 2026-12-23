@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func trainNode(t *testing.T, f *fieldSession, id string, node int) {
@@ -24,6 +25,7 @@ func trainNode(t *testing.T, f *fieldSession, id string, node int) {
 
 func TestTalentBranches(t *testing.T) {
 	f := fresh(t)
+	f.Gold = 1
 	if f.talentFrame("alden").Available != 0 {
 		t.Fatal("points before training")
 	}
@@ -371,13 +373,24 @@ func TestTalentTreeCareers(t *testing.T) {
 				t.Fatal("wrong class")
 			}
 			i := f.roleIndex(f.roleOrder(hero.Role))
-			for tree := range 3 {
+			f.Gold = 500
+			for route := range 6 {
+				tree := route % 3
+				locked := 8 + route/3
 				v := f.talentFrame(hero.ID)
 				if !v.AtCamp || v.MaxPoints != 51 || v.Available != 51 || len(v.Trees) != 3 || v.Trees[tree] == "" {
 					t.Fatal("expected three trees at camp")
 				}
 				for local, limit := range book.Ranks {
 					n := talentIndex(tree, local)
+					if local == locked {
+						continue
+					}
+					if local == 8 || local == 9 {
+						if v.Choices[n].Warning == "" || v.Choices[talentIndex(tree, locked)].Action == "" {
+							t.Fatal("missing fork")
+						}
+					}
 					spec := book.Classes[hero.ClassID].tree[n]
 					base := f.talent(i, spec.Kind)
 					for rank := 1; rank <= limit; rank++ {
@@ -396,6 +409,9 @@ func TestTalentTreeCareers(t *testing.T) {
 						}
 					}
 				}
+				if other := v.Choices[talentIndex(tree, locked)]; other.Action != "" || !strings.Contains(other.Reason, "Locked by") || !v.Choices[talentIndex(tree, 11)].Learned {
+					t.Fatal("invalid fork", other)
+				}
 				if v.TreeSpent[tree] != v.Spent || v.Techniques[0].Action == "" || v.Techniques[0].Learned {
 					t.Fatal("wrong specialization")
 				}
@@ -410,6 +426,7 @@ func TestTalentTreeCareers(t *testing.T) {
 
 func TestTalentSaveWithSpecialty(t *testing.T) {
 	f := marchingTrio(t)
+	f.Gold = 1
 	id := f.Lineup[0]
 	book := f.rules.Mastery.Trees
 	f.awardXP(book.Steps[len(book.Steps)-1])
@@ -546,8 +563,8 @@ func TestTalentUptime(t *testing.T) {
 			}
 			switch hero.ClassID {
 			case "frost":
-				buy(0, 5, 3, 2, 5, 3, 2, 0, 0, 0, 5)
-				buy(2, 5, 3, 2, 5, 3, 2, 0, 0, 3)
+				buy(0, 5, 3, 2, 5, 3, 1, 0, 1, 0, 5)
+				buy(2, 5, 3, 2, 5, 3, 1, 1, 0, 3)
 			case "ward":
 				buy(2, 5, 3, 2, 5, 3, 2, 2, 5, 3, 0, 1, 1)
 				buy(0, 5, 3, 2, 5, 3, 1)
@@ -600,5 +617,89 @@ func TestTalentUptime(t *testing.T) {
 				t.Logf("opening heal %d mana after reductions", trained.Cost)
 			}
 		})
+	}
+}
+
+func TestTalentResetFees(t *testing.T) {
+	f := marchingTrio(t)
+	f.last = time.Unix(1800000000, 0)
+	f.awardXP(65)
+	id := f.Lineup[0]
+	f.Gold = 500
+	first := ""
+	for i, cost := range []int{1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 50} {
+		trainNode(t, f, id, 0)
+		v := f.talentFrame(id)
+		if v.ResetCost != cost || v.Reset == "" || v.Gold != f.Gold {
+			t.Fatalf("tier %d price %d balance %d", i, v.ResetCost, v.Gold)
+		}
+		if i == 0 {
+			first = v.Reset
+		}
+		if i > 0 {
+			pulse(f, fieldCommand{Action: first})
+		}
+		f.Gold = cost - 1
+		pulse(f, fieldCommand{Action: v.Reset})
+		if f.talentFrame(id).Reset != "" || f.talentFrame(id).Spent != 1 || f.Gold != cost-1 {
+			t.Fatal("unaffordable or stale reset")
+		}
+		f.Gold = v.Gold
+		pulse(f, fieldCommand{Action: v.Reset})
+		pulse(f, fieldCommand{Action: v.Reset})
+		if f.Gold != v.Gold-cost || f.talentFrame(id).Spent != 0 || f.talentFrame(id).ResetCost != v.NextResetCost || f.talentFrame(f.Lineup[1]).ResetCost != 1 {
+			t.Fatal("wrong debit or fee carried to another hero")
+		}
+	}
+	trainNode(t, f, id, 0)
+	path := filepath.Join(t.TempDir(), "fees.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct{ days, cost int }{{-1, 50}, {29, 50}, {30, 45}, {60, 40}, {480, 10}} {
+		g.last = f.last.Add(time.Duration(test.days) * 24 * time.Hour)
+		if v := g.talentFrame(id); v.ResetCost != test.cost || v.Gold != f.Gold {
+			t.Fatalf("day %d price %d", test.days, v.ResetCost)
+		}
+	}
+}
+
+func TestTalentLegacyFork(t *testing.T) {
+	f := marchingTrio(t)
+	f.Gold = 1
+	id := f.Lineup[0]
+	book := f.rules.Mastery.Trees
+	f.awardXP(book.Steps[len(book.Steps)-1])
+	slot := book.Classes[f.hero(id).Trait].Slot
+	track := f.Masteries[id]
+	for local, count := range []int{5, 3, 2, 5, 3, 2, 0, 0, 3, 5, 2, 1} {
+		for range count {
+			track.advanceTalent(slot, talentIndex(0, local))
+		}
+	}
+	f.Masteries[id] = track
+	path := filepath.Join(t.TempDir(), "legacy.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := g.talentFrame(id)
+	if v.Spent != 31 || !v.Choices[15].Learned || !v.Choices[12].Learned || !v.Choices[13].Learned {
+		t.Fatal("lost legacy ranks")
+	}
+	track.Forks[slot] = true
+	if book.validBuild(&track, slot) {
+		t.Fatal("allowed new build to take both paths")
+	}
+	pulse(g, fieldCommand{Action: v.Reset})
+	if !g.Masteries[id].Forks[slot] || g.talentFrame(id).Spent != 0 || g.Gold != 0 {
+		t.Fatal("reset did not enforce current paths")
 	}
 }

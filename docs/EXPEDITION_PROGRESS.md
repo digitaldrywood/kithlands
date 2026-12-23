@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Keystone paths
+
+[At the fork](proofs/expedition-keystone-VlHwBSWe/fork.webp), Alden can take Wet stone or Oarsman. Either opens Last plank at 25 points. [Last stand](proofs/expedition-keystone-VlHwBSWe/keystone.webp) then costs the 31st point and adds healing to the signature attack. Earlier builds retain their ranks until reset. TestTalentTreeCareers covers both routes in all 36 trees. TestTalentFinishers checks all 36 keystones across eight triggered effects.
+
+[Reset and retrain in Chrome](proofs/expedition-keystone-VlHwBSWe/reset.webp) shows the first payment and the next fee with too little gold. The browser test uses an isolated five-gold fixture and checks cancel, payment, retraining and reload. TestTalentResetFees covers the cap, elapsed days, stale requests, insufficient funds and independent hero prices.
+
 ## December 23 · Ranked control
 
 [Brin and Vara in the spellbook](proofs/expedition-control-zX1oQx41/skills.webp) show the durations from their trained builds. TestTalentUptime checks Brin’s 1.9 seconds of guard against a 2.7 second cooldown. Vara freezes an ordinary target for 2.8 seconds and an elite for 1.12 seconds against a 3.8 second cooldown. The test covers three boss phases and preserves a longer stun already on the target. Both Salve builds still spend one mana after stacking their discounts. Cast time talents now say when the full party unlocks the cast.

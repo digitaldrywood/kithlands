@@ -1208,6 +1208,7 @@ Improve:
 - [x] [Target frames](proofs/expedition-targets/README.md)
 - [x] Inventory · [Bag totals before pickup](EXPEDITION_PROGRESS.md#december-21--bag-totals-before-pickup) · [Recognizing supplies](EXPEDITION_PROGRESS.md#december-21--recognizing-supplies) · [Reserve packing at camp](proofs/expedition-reserve-HKIuxk/README.md), [per-hero filters](proofs/expedition-filters-0Gs1y6/README.md), [Stacks, sorting, pack routing and protected overflow](proofs/expedition-packs-osfp7i/README.md) and [sort order across reloads](proofs/expedition-satchel-T8ll4E/README.md) verified.
 - [x] Equipment inspection
+- [x] [Exclusive paths, signature effects and reset fees](EXPEDITION_PROGRESS.md#december-23--keystone-paths)
 - [x] [Three seven-row trees per class and a shared Party window](EXPEDITION_PROGRESS.md#december-23--ranked-talents) · [Earlier talent selection](proofs/expedition-talents/README.md)
 - [x] [Spellbook](proofs/expedition-powers/README.md) · [Solo powers and returning companions](EXPEDITION_PROGRESS.md#december-22--solo-powers-and-returning-companions)
 - [x] [Quest journal](proofs/expedition-journal/README.md)

@@ -1,0 +1,62 @@
+{
+  "cleave": [
+    {"effect": "recover", "detail": "Signature: Recover # HP.", "value": 5},
+    {"effect": "retort", "detail": "Signature: Ready interrupt #s sooner.", "value": 1},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
+  ],
+  "anchor": [
+    {"effect": "recover", "detail": "Signature: Recover # HP.", "value": 5},
+    {"effect": "retort", "detail": "Signature: Ready interrupt #s sooner.", "value": 1},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
+  ],
+  "ward": [
+    {"effect": "recover", "detail": "Signature: Recover # HP.", "value": 5},
+    {"effect": "retort", "detail": "Signature: Ready interrupt #s sooner.", "value": 1},
+    {"effect": "shelter", "detail": "Signature: Heal a wounded ally for #.", "value": 5}
+  ],
+  "leech": [
+    {"effect": "recover", "detail": "Signature: Recover # HP.", "value": 5},
+    {"effect": "retort", "detail": "Signature: Ready interrupt #s sooner.", "value": 1},
+    {"effect": "shelter", "detail": "Signature: Heal a wounded ally for #.", "value": 5}
+  ],
+  "song": [
+    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "echo", "detail": "Signature: Strike again for # damage.", "value": 9},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
+  ],
+  "flame": [
+    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "echo", "detail": "Signature: Strike again for # damage.", "value": 9},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
+  ],
+  "chain": [
+    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "echo", "detail": "Signature: Strike again for # damage.", "value": 9},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
+  ],
+  "frost": [
+    {"effect": "recover", "detail": "Signature: Recover # HP.", "value": 5},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3},
+    {"effect": "echo", "detail": "Signature: Strike again for # damage.", "value": 9}
+  ],
+  "barrier": [
+    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "well", "detail": "Signature: Give each ally # mana.", "value": 3},
+    {"effect": "bulwark", "detail": "Signature: Ready Bulwark #s sooner.", "value": 1}
+  ],
+  "bloom": [
+    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "well", "detail": "Signature: Give each ally # mana.", "value": 3},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
+  ],
+  "oath": [
+    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "bulwark", "detail": "Signature: Ready Bulwark #s sooner.", "value": 1},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
+  ],
+  "spring": [
+    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "well", "detail": "Signature: Give each ally # mana.", "value": 3},
+    {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
+  ]
+}

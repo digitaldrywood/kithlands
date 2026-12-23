@@ -35,6 +35,7 @@ const progression = starter || process.argv.includes("--progression");
 if (!progression) {
   const rules = read(join(root, "shared/field_talents.json"));
   const threshold = rules.techniques.steps[0];
+  fixture.Gold = 5;
   fixture.Masteries.alden.Training = threshold;
   fixture.Progress.XP = Math.max(fixture.Progress.XP, threshold);
 }
@@ -301,27 +302,45 @@ try {
     await choose(966, 575);
     const picked = await talents((t) => t.techniques[1].learned);
     assert(!picked.techniques[0].learned);
+    assert(picked.reset);
+    assert.equal(picked.gold, fixture.Gold);
+    assert.equal(picked.reset_cost, 1);
+    assert.equal(picked.next_reset_cost, 5);
     await shot("chosen");
     await page.setViewportSize({ width: 840, height: 1020 });
     await shot("portrait");
     await choose(420, 936, true);
     await shot("confirm");
     await choose(420, 876, true);
-    assert((await talents()).techniques[1].learned);
+    const cancelled = await talents();
+    assert(cancelled.techniques[1].learned);
+    assert.equal(cancelled.gold, picked.gold);
+    assert.equal(cancelled.reset_cost, picked.reset_cost);
     await shot("cancel");
     await choose(420, 936, true);
     await choose(420, 936, true);
     const cleared = await talents((t) => t.available === start.available);
     assert(!cleared.techniques.some((t) => t.learned));
+    assert.equal(cleared.gold, picked.gold - picked.reset_cost);
+    assert.equal(cleared.reset_cost, picked.next_reset_cost);
+    assert(!cleared.reset);
     await shot("reset");
     await choose(615, 205, true);
     await choose(570, 309, true);
     await choose(420, 876, true);
     await talents((t) => t.choices[4].learned);
     await choose(420, 876, true);
-    await talents((t) => t.choices[4].rank === 2);
+    const retrained = await talents((t) => t.choices[4].rank === 2);
+    assert(retrained.gold < retrained.reset_cost && !retrained.reset);
+    await choose(420, 936, true);
+    await choose(420, 936, true);
     await shot("changed");
     const saved = await enter();
+    assert.equal(saved.gold, cleared.gold);
+    assert.equal(read(save).Gold, cleared.gold);
+    assert.equal(saved.reset_cost, picked.next_reset_cost);
+    assert.equal(saved.next_reset_cost, 10);
+    assert(!saved.reset);
     assert(
       saved.choices[4].rank === 2 &&
         saved.available === start.available - 2 &&

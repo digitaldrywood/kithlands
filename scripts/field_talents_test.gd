@@ -18,6 +18,7 @@ func _run() -> void:
 	var book := {
 		"available": 1, "spent": 1, "xp": 91, "next": 146, "technique_rank": 0,
 		"technique_next": 450, "reset": "refund-token",
+		"reset_cost": 5, "next_reset_cost": 10, "gold": 12,
 		"choices": [
 			{"name": "First", "learned": true, "detail": "First effect"},
 			{"name": "Second", "learned": false, "detail": "Upgrade", "action": "upgrade-token"},
@@ -102,7 +103,13 @@ func _run() -> void:
 		assert(preview.text.contains("5 seconds") and preview.text.contains("Rank 2"))
 		view.learn.pressed.emit()
 		assert(commands[-1] == "offer-token")
+		assert(view.refund.text.contains("5 gold"))
 		view.refund.pressed.emit()
+		assert(view.confirming and view.learn.text == "Cancel")
+		assert(view.refund.text.contains("Pay 5 gold") and view.guide.text.contains("10 gold"))
+		for frame in 3:
+			await process_frame
+		assert(view.guide.get_rect().end.y < view.learn.position.y)
 		view.learn.pressed.emit()
 		assert(not view.confirming and commands.size() == 2)
 		view.refund.pressed.emit()
@@ -111,7 +118,22 @@ func _run() -> void:
 		assert(not view.confirming and commands.size() == 2)
 		view.refund.pressed.emit()
 		view.refund.pressed.emit()
-		assert(commands[-1] == "refund-token")
+		assert(commands[-1] == "refund-token" and commands.size() == 3)
+		view.refund.pressed.emit()
+		var changed := earned.duplicate(true)
+		changed.talents.reset_cost = 10
+		changed.talents.next_reset_cost = 15
+		changed.talents.reset = "new-token"
+		view.refresh(changed)
+		assert(not view.confirming and view.refund.text.contains("10 gold"))
+		view.refund.pressed.emit()
+		assert(view.confirming and commands.size() == 3)
+		changed.talents.gold = 7
+		changed.talents.erase("reset")
+		view.refresh(changed)
+		assert(not view.confirming and view.refund.disabled and view.refund.text.contains("Have 7"))
+		view.refund.pressed.emit()
+		assert(not view.confirming and commands.size() == 3)
 		offer.technique_next = 0
 		offer.techniques[1].erase("preview")
 		offer.techniques[1].erase("action")

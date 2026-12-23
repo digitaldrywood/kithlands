@@ -17,6 +17,7 @@ func trainCore(t *testing.T, f *fieldSession, id string) {
 
 func TestTechniqueEligibility(t *testing.T) {
 	f := marchingTrio(t)
+	f.Gold = 1
 	id := f.Lineup[0]
 	f.awardXP(509)
 	trainCore(t, f, id)
