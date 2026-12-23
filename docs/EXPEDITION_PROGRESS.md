@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · Keeping a heal on time
+
+The preview on 23403 serves the Go changes through 1029e508 with the unchanged 2319f69f web pack. The downloaded pack and the player save matched their pre-switch copies. The standalone Mac app has not been repackaged for these changes.
+
+TestOrderedMendDeadline exposed two deaths before f08ae8aa. Switching leaders or ordering a second cast moved a paid heal behind the enemy hit on the same tick. Both paths now leave the tank at 20 HP, matching direct control. A late order and an automatic cast still lose the tie. TestBacklinePressedAtWarning reproduced two ranged companions stuck at 1.41 m beside Rockfall. With 1029e508 each clears 4.5 m within 40 movement steps while staying in range and out of the marked area.
+
+In server/cmd/mill_preview, go test -count=1 -run '^Test(Ordered|Incoming|Tactics|Profile|Impact|Support|BasicHeal|Ward|Oath|Counter|Handoff|Automatic|Combat)' -json . passed 288 tests including subtests. The separate positioning run used go test -count=1 -run '^Test(Backline|CombatPosition|TacticsWarning|FiringLane|MobileFiringLane)' . and passed. The general make balance-sim ran 4,000 battles. The targeted expedition tests above exercise the live timing and positioning rules.
+
+I ran node client/e2e/expedition-party-battle.mjs 23563 with --incoming and then --lane in headless Chrome. The [cast](proofs/expedition-handoff-wZjTIBxn/casting.jpg) showed one pending heal [after switching](proofs/expedition-handoff-wZjTIBxn/support.jpg) and cleared [after landing](proofs/expedition-handoff-wZjTIBxn/healed.jpg). [Arrow](proofs/expedition-handoff-wZjTIBxn/arrow.jpg) and [stone](proofs/expedition-handoff-wZjTIBxn/stone.jpg) crossed the lane at 5.4 m. These browser tests cover ordinary combat. Only the Go tests force the exact deadline and blocked retreat cases.
+
 ## December 22 · Roads and dungeon lighting
 
 The local browser preview now serves 2319f69f. The downloaded pack matched the release and the save matched its backup. I checked the Kit quest flow with standard and reduced motion and the touch equipment test with reload on isolated saves. The previously packaged Mac app remains at 32092340.
