@@ -112,7 +112,7 @@ var _livery := ""
 var kiln_shell: MeshInstance3D
 var _marked := false
 var _identity := ""
-var _starter := false
+var _homeland_foe := false
 var _battle_stage := 1
 var _pending_heading := Vector3.ZERO
 var _conversation_side := 0.
@@ -162,7 +162,7 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 	hostile = enemy
 	kind = model(info)
 	actor_id = info.id
-	_starter = not contracted and actor_id.begins_with("origin_")
+	_homeland_foe = not contracted and HIDE_KIT.homeland(actor_id)
 	anchor_height = HEIGHTS.get(kind, 2.36)
 	var path := "res://assets/%s.glb" % kind
 	if (
@@ -303,18 +303,18 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 	_battle_stage = 1
 	var guardian := kind in ["lockjaw", "tollkeeper"]
 	var rescue := actor_id.begins_with("cf_")
-	var style := actor_id if rescue or _starter or actor_id in HIDE_KIT.SENTINELS else identity
+	var style := actor_id if rescue or _homeland_foe or actor_id in HIDE_KIT.SENTINELS else identity
 	# Native crests are built into the articulated head. Avoid mounting
 	# the legacy kind's attachments or tinting natural shell markings.
 	if kind in NATIVE_FAUNA:
-		HIDE_KIT.apply(rig, kind, "")
+		HIDE_KIT.apply(rig, kind, "", actor_id if actor_id.begins_with("rare_") else "")
 	else:
 		HIDE_KIT.apply(rig, kind, "" if guardian else _livery, style)
 	if kind == "slime":
 		kiln_shell = rig.find_child("E*_Beast_Kiln", true, false) as MeshInstance3D
 		var fronds := rig.find_child("Fronds", true, false) as Node3D
 		if fronds:
-			fronds.visible = not regional and not kiln_shell and not (_starter and rig.find_child("origin-*_Beast_*", true, false))
+			fronds.visible = not regional and not kiln_shell and not _homeland_foe
 	if hostile:
 		anchor_height = HEIGHTS[kind] * rig.scale.y
 		if kiln_shell:
@@ -322,6 +322,27 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 		# Keep cast labels above added antlers, pipes and forge chimneys.
 		var extra: float = (
 			{
+				"origin_alden_1": .06,
+				"origin_alden_3": .4,
+				"origin_alden_7": .59,
+				"origin_mira_1": .08,
+				"origin_mira_3": .49,
+				"origin_brin_3": .12,
+				"origin_brin_7": .24,
+				"origin_kest_7": .18,
+				"origin_vara_7": .04,
+				"origin_oren_1": .56,
+				"origin_oren_3": .44,
+				"origin_sol_1": .27,
+				"origin_sol_7": .08,
+				"rare_alden": .23,
+				"rare_brin": .21,
+				"rare_mira": .43,
+				"rare_oren": .64,
+				"rare_sol": .44,
+				"rare_kest": .22,
+				"rare_vara": .38,
+				"rare_fenn": .19,
 				"rowan_boss": .64,
 				"warden_hound": .25,
 				"wake_singer": .47,

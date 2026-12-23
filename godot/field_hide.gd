@@ -32,6 +32,10 @@ static var _coats_loaded := false
 static var _ember: ArrayMesh
 
 
+static func homeland(identity: String) -> bool:
+	return identity.begins_with("origin_") or identity.begins_with("rare_")
+
+
 static func hatchling(rig: Node3D, kind: String) -> void:
 	if kind == "reef_mantis":
 		rig.find_child("HammerR", true, false).set_meta("fever_dye", true)
@@ -119,10 +123,10 @@ static func mark(rig: Node3D, selected: bool, loot := false) -> void:
 # only the requested meshes, even when an actor is already mid-stride.
 static func _dress(rig: Node3D, kind: String, livery: String, identity: String) -> void:
 	var rescue := identity.begins_with("cf_")
-	var starter := identity.begins_with("origin_")
+	var local_foe := homeland(identity)
 	if (
 		not rescue
-		and not starter
+		and not local_foe
 		and livery.is_empty()
 		and identity not in ["boss", "archivist"]
 		and identity not in SENTINELS
@@ -134,14 +138,14 @@ static func _dress(rig: Node3D, kind: String, livery: String, identity: String) 
 		if not variants.has("cf_left"):
 			var path := "res://homelands/crownwater.scn"
 			_index(load(path if FileAccess.file_exists(path) else "res://assets/crownwater.glb"), "__")
-	elif starter:
+	elif local_foe:
 		identity = identity.replace("_", "-")
 	elif identity in SENTINELS:
 		if not variants.has(identity):
 			_index(load("res://assets/sentinels.glb"), "__")
 	elif identity not in ["", "wolf", "bat", "slime", "goblin"] and not variants.has("boss"):
 		_index(load("res://assets/sovereigns.glb"), "__")
-	if not _coats_loaded and (starter or (not variants.has(identity) and not livery.is_empty())):
+	if not _coats_loaded and (local_foe or (not variants.has(identity) and not livery.is_empty())):
 		_index(load("res://assets/menagerie.glb"), "_")
 		_coats_loaded = true
 	var appendages := {}

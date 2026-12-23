@@ -123,6 +123,7 @@ func run() -> void:
 		check(not HideKit.variants.has("Ed6e7f4"), "rescue loaded coats")
 	_check_coats()
 	_check_quarries()
+	_check_homeland_rigs()
 	_check_guardians()
 	var job = actor.bones.job
 	var site := {"kind": "gather", "x": 1.8, "z": 0.}
@@ -366,6 +367,46 @@ func _check_quarries() -> void:
 			if kind == "slime":
 				check(foe.kiln_shell == null and foe.rig.find_child("Fronds", true, false).visible, "missing patrol fronds")
 		foe.free()
+
+
+func _check_homeland_rigs() -> void:
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
+	var stories = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_origins.json")))
+	var chronicles = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_chronicles.json")))
+	var hunts = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_hunts.json")))
+	for story in stories.stories:
+		var hunt: Dictionary = hunts.homelands[story.id]
+		var rare := {"id": "rare_" + story.id, "kind": hunt.kind, "livery": hunt.livery}
+		if story.has("habitat"):
+			rare.model = story.habitat.model
+			rare.variant = "guardian"
+		else:
+			for step in story.openers:
+				var info := {"id": "origin_%s_%s" % [story.id, step]}
+				if int(step) < story.steps.size():
+					info.kind = story.steps[int(step)][0]
+				else:
+					info.kind = chronicles[story.id].foe
+					info.livery = chronicles[story.id].livery
+				_check_headroom(info)
+		_check_headroom(rare)
+
+
+func _check_headroom(info: Dictionary) -> void:
+	var foe := Actor.new()
+	root.add_child(foe)
+	foe.set_process(false)
+	foe.spawn(info.merged({"x": 0., "z": 0.}), true)
+	var gear := foe.rig.find_children("*", "MeshInstance3D", true, false).filter(func(mesh): return mesh.has_meta("regalia") and mesh.visible)
+	check(not gear.is_empty(), "missing homeland gear " + info.id)
+	var top := 0.
+	for i in 30:
+		foe.phase += 1. / 60.
+		foe._creature.advance(foe, Vector3.ZERO, 1. / 60., sin(PI * i / 30.), 0.)
+		for piece in gear:
+			top = maxf(top, (piece.global_transform * piece.get_aabb()).end.y)
+	check(foe.badge.position.y >= top + .15, "label overlaps " + info.id)
+	foe.free()
 
 
 func _check_guardians() -> void:

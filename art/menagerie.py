@@ -13,9 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nocturnes import Piece, V, X, Y, Z, blend, emit, parts
 from reliquary import NECK, band, finish, fit_cowl, studs
-from starter_hounds import hounds
-from starter_marsh import marsh
-from starter_raiders import raiders
+from starter_hounds import hounds, rare_hounds
+from starter_marsh import marsh, rare_marsh
+from starter_raiders import raiders, rare_raiders
 
 data = Path(__file__).resolve().parents[1] / "shared/field_contracts.json"
 livery = {
@@ -1102,6 +1102,83 @@ def walking_kiln():
     flue(0.176, -0.032, 0.124, 0.404, 0.316)
 
 
+def rare_coast():
+    jaw = homeland_joint("rare_rook", "Chin", "Still")
+    crest = homeland_joint("rare_rook", "Crown", "Still")
+    foam = homeland_joint("rare_fenn", "Crown", "Still")
+    lance = homeland_joint("rare_fenn", "HammerR", "Still")
+    for side in (-1, 1):
+        for i in range(3):
+            root = V((side * (0.23 - i * 0.046), -0.049, 0.32 + i * 0.05))
+            reach = V((side * 0.16, 0.24, 0.18)) * (1 - i * 0.27)
+            jaw.sweep(
+                [
+                    (root, 0.076, 0.061),
+                    (root + reach * 0.41 - Y * 0.036, 0.065, 0.055),
+                    (root + reach * 0.8, 0.036, 0.029),
+                    (root + reach + Y * 0.053, 0.002, 0.002),
+                ],
+                lambda j, a, _: blend(
+                    ["372538", "156172", "24cabc", "d5fff9"][j],
+                    "ccffff",
+                    0.26 * cos(3 * a),
+                ),
+                6,
+                1,
+            )
+            base = V((side * (0.046 + i * 0.071), -0.003, 0.061 - i * 0.036))
+            shard = V((side * (0.081 + i * 0.105), 0.49 - i * 0.097, -0.16))
+            taper(
+                crest,
+                [
+                    (base, 0.069, 0.063),
+                    (base + shard * 0.65, 0.081, 0.055),
+                    (base + shard, 0.006, 0.006),
+                ],
+                "19374b",
+                "8bfff0",
+                1,
+                5,
+            )
+        for i in range(4):
+            base = V((side * (0.035 + i * 0.048), 0.025, -0.02))
+            stem = V((side * (0.044 + i * 0.1), 0.414 - i * 0.074, -0.122))
+            tip = base + stem
+            taper(
+                foam,
+                [
+                    (base, 0.052, 0.046),
+                    (base + stem * 0.7, 0.046, 0.041),
+                    (tip, 0.025, 0.025),
+                ],
+                "176180",
+                "d28ad9",
+                1,
+                7,
+            )
+            r = 0.078 - i * 0.008
+            foam.oval("ffe7ed", tip, r, r, r, 8, 1)
+            foam.oval("baffff", tip + V((0, 0.42, 0.82)) * r, 0.021, 0.021, 0.017, 6, 2)
+    base = V((-0.01, 0.31, 0.253))
+    axis = V((0.125, 0.435, 0.382))
+    lance.sweep(
+        [
+            (base + axis * t, r, r)
+            for t, r in [(0, 0.136), (0.31, 0.125), (0.62, 0.074), (1, 0.004)]
+        ],
+        lambda j, a, _: blend("6759a9", "fff4d5", 0.25 * j + 0.24 * cos(4 * a)),
+        10,
+        1,
+    )
+    rim = axis.cross(X).normalized()
+    spiral = []
+    for i in range(32):
+        t = i / 36
+        radius = 0.15 * (1 - t)
+        point = base + axis * t + (X * cos(18 * t) + rim * sin(18 * t)) * radius
+        spiral.append((point, 0.024 - t * 0.016, 0.024 - t * 0.016))
+    lance.sweep(spiral, "acffed", 5, 1)
+
 
 def homeland_joint(actor_id, bone, style):
     if actor_id.startswith("chronicle_"):
@@ -1136,4 +1213,8 @@ walking_kiln()
 hounds(homeland_joint, taper, horn)
 marsh(homeland_joint, taper, horn, frond)
 raiders(homeland_joint, taper, horn)
+rare_coast()
+rare_hounds(homeland_joint, taper, horn)
+rare_marsh(homeland_joint, taper, horn, frond)
+rare_raiders(homeland_joint, taper, horn)
 emit("menagerie")

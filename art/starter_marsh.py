@@ -134,3 +134,81 @@ def marsh(joint, taper, horn, frond):
             "644c31",
             "e9bc6d",
         )
+
+
+def rare_marsh(joint, taper, horn, frond):
+    shroud = joint("rare_alden", "Flitter", "Still")
+    for sign, side in [(-1, "WingL"), (1, "WingR")]:
+        fabric = joint("rare_alden", side, "Still")
+        for i, (x, y, z) in enumerate(
+            [(0.246, 0.804, -0.281), (0.55, 0.853, -0.357), (0.834, 1.002, -0.344)]
+        ):
+            foot = V((sign * (x - 0.087), y - 1.09, z))
+            wrist = V((sign * 0.411, 0.351, 0.161))
+            sweep = V((sign * (0.06 + i * 0.092), -0.18 - i * 0.043, -0.36))
+            taper(
+                fabric,
+                [
+                    (wrist, 0.019, 0.017),
+                    (wrist.lerp(foot, 0.68) + Z * 0.087, 0.115, 0.033),
+                    (foot, 0.123, 0.035),
+                    (foot + sweep * 0.7, 0.064, 0.015),
+                    (foot + sweep, 0.012, 0.008),
+                ],
+                "62849a",
+                "f8efdb",
+                n=6,
+            )
+            for j in (-1, 1):
+                start = foot + X * (0.071 * j)
+                fabric.line("d4e8d9", start, start + sweep * (0.58 + j * 0.21), 0.019, 0.003, 4)
+        for i in range(5):
+            shroud.lock(
+                (sign * 0.085, 1.088, 0.093 - i * 0.038),
+                (sign * (0.14 + 0.023 * i), -0.39 - i * 0.061, -0.08 * i),
+                Z + X * sign,
+                0.102,
+                "eee6ce",
+                "6893a7",
+            )
+
+    graft = joint("rare_mira", "Beast", "Still")
+    trunk = V((0.04, 0.573, -0.08))
+    fork = V((-0.063, 0.87, -0.092))
+    horn(graft, [(trunk, 0.225), (fork, 0.123), (fork + Y * 0.092, 0.103)], "342939", "ba865f", 9)
+    for sign in (-1, 1):
+        elbow = fork + V((0.39 * sign, 0.047, -0.028))
+        bud = elbow + V((sign * 0.12, 0.119, 0.093))
+        horn(graft, [(fork, 0.1), (elbow, 0.064), (bud, 0.044)], "533139", "8d6140")
+        for i in range(5):
+            a = i * tau / 5
+            reach = (X * cos(a) + Z * sin(a)) * 0.157 + Y * 0.077
+            frond(graft, bud, reach, Y, 0.079, "8d2948", "ffd8c3")
+        graft.oval("ffc378", bud + Y * 0.043, 0.063, 0.068, 0.056, 7)
+        for i in range(3):
+            start = V((sign * 0.257, 0.55, 0.146 - 0.185 * i))
+            bend = start + V((sign * (0.352 + i * 0.035), 0.11 - i * 0.071, 0.067))
+            hook = bend + V((sign * 0.131, -0.272, 0.018))
+            tip = hook + V((-sign * 0.081, -0.161, 0.071))
+            horn(graft, [(start, 0.083), (bend, 0.061), (hook, 0.041), (tip, 0.004)], "593537", "e8a28b")
+            graft.line("e9b6a3", bend, bend + X * sign * 0.161 + Y * 0.12, 0.038, 0.002, 5)
+
+    lantern = joint("rare_oren", "Beast", "Still")
+    hook = V((0.067, 1.114, 0.296))
+    horn(
+        lantern,
+        [(trunk, 0.141), ((-0.186, 0.94, -0.144), 0.069), ((-0.112, 1.16, 0.077), 0.052), (hook, 0.034)],
+        "13504f",
+        "b4be62",
+        8,
+    )
+    pod = hook - Y * 0.17
+    lantern.oval("ffd94a", pod, 0.124, 0.163, 0.12, 11, 2)
+    for i in range(7):
+        a = tau * i / 7
+        radial = X * cos(a) + Z * sin(a)
+        rib = pod + radial * 0.141
+        horn(lantern, [(hook, 0.031), (rib, 0.016), (pod - Y * 0.175, 0.021)], "395642", "887b2a", 5)
+        reach = radial * 0.417 + Y * (0.113 + 0.113 * cos(4 * a))
+        if radial.z < 0.63:
+            frond(lantern, trunk + radial * 0.214, reach, Y, 0.109, "123f44", "8db471")

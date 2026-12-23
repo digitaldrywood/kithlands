@@ -148,3 +148,83 @@ def raiders(joint, taper, horn):
             2,
             7,
         )
+
+
+def rare_raiders(joint, taper, horn):
+    taker = joint("rare_kest", "Cowl", "Still")
+    taper(
+        taker,
+        [
+            ((0, 0.33, -0.015), 0.253, 0.266),
+            ((0, 0.448, -0.028), 0.219, 0.237),
+            ((0, 0.503, -0.035), 0.168, 0.169),
+            ((0, 0.536, -0.04), 0.052, 0.056),
+        ],
+        "1b3044",
+        "478694",
+        n=14,
+    )
+    horn(
+        taker,
+        [
+            ((0, 0.407, 0.168), 0.106),
+            ((0, 0.393, 0.298), 0.085),
+            ((0, 0.354, 0.385), 0.046),
+            ((0, 0.259, 0.415), 0.006),
+        ],
+        "ad5924",
+        "ffda86",
+        8,
+    )
+    for s in (-1, 1):
+        for i, color in enumerate(("fff3cc", "99e4d3", "4bb4ae", "347187", "274166")):
+            root = V((s * 0.166, 0.389 - i * 0.019, 0.06 - i * 0.037))
+            plume = V((s * (0.403 + 0.032 * i), 0.404 - i * 0.119, -0.181))
+            taker.lock(root, plume, Z, 0.089, color, "112337")
+            taker.line("d5b17e", root, root + plume * 0.83 + Z * 0.044, 0.012, 0.003)
+        taker.lock(
+            (s * 0.038, 0.367, 0.244),
+            (s * 0.278, 0.091, -0.094),
+            Z,
+            0.082,
+            "ffdb80",
+            "743e23",
+        )
+    taker.oval("a7efd2", (0, 0.516, 0.148), 0.079, 0.115, 0.075, 9, 1)
+    band(taker, "ba8046", (0, 0.475, 0.148), 0.076, 0.073, 0.015, n=12)
+
+    oath = joint("rare_sol", "Cowl", "Still")
+    sun = V((0, 0.469, -0.266))
+    band(oath, "b66025", sun, 0.36, 0.36, 0.039, 1, 24, True)
+    band(oath, "ffcc66", sun, 0.32, 0.32, 0.013, 2, 24, True)
+    for i in range(-5, 6):
+        a = tau * i / 16
+        radial = X * sin(a) + Y * cos(a)
+        root = sun + radial * 0.358
+        reach = radial * (0.242 if i % 2 == 0 else 0.139)
+        oath.lock(root, reach, Z, 0.064, "ffb53d", "85311c")
+        oath.line(
+            "fff3ab",
+            root + Z * 0.035,
+            root + reach * 0.71 + Z * 0.039,
+            0.013,
+            0.003,
+            5,
+            2,
+        )
+    for s in (-1, 1):
+        oath.line(
+            "b66025",
+            (s * 0.166, 0.353, 0),
+            sun + X * s * 0.333 - Y * 0.138,
+            0.036,
+            n=7,
+            m=1,
+        )
+        oath.lock(
+            (0, 0.381, 0.248), (s * 0.252, -0.08, -0.156), Z, 0.087, "aa341b", "442435"
+        )
+    seal = V((0, 0.401, 0.232))
+    oath.line("29172a", seal - Z * 0.083, seal, 0.123, n=12, m=1)
+    band(oath, "ffe695", seal, 0.113, 0.113, 0.017, 2, 16, True)
+    oath.lock(seal + Y * 0.069, -Y * 0.143, Z, 0.041, "ffb454", "942b19")

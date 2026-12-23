@@ -25,7 +25,7 @@ async function outfits() {
     for (const { name, mesh } of nodes) {
       if (mesh == null) continue;
       const [id, , style] = name.split(library === "menagerie" ? "_" : "__");
-      if (id.startsWith("origin-"))
+      if (id.startsWith("origin-") || id.startsWith("rare-"))
         attachments.set(id, (attachments.get(id) ?? 0) + 1);
       const phase = Number(/^Phase(\d+)/.exec(style)?.[1] ?? 1);
       phases.set(id, Math.max(phases.get(id) ?? 1, phase));
@@ -150,14 +150,9 @@ export async function enemyForms() {
   }
   for (const { id, habitat } of stories) {
     const { kind, livery } = homelands[id];
-    const kit = "E" + livery;
+    const kit = "rare-" + id;
     const model = habitat ? { model: habitat.model, variant: "guardian" } : {};
-    add(
-      `rare_${id}`,
-      kind,
-      { livery, ...model },
-      !habitat && kits.has(kit) ? kit : null,
-    );
+    add(`rare_${id}`, kind, { livery, ...model }, kit);
   }
   const missing = [...kits.keys()].filter((id) => !used.has(id));
   if (missing.length)

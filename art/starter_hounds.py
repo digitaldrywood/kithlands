@@ -87,3 +87,53 @@ def hounds(joint, taper, horn):
         bell.line("53383a", (side * 0.21, 0.01, 0.23), (0, -0.206, 0.328), 0.034)
     bell.sweep([((0, y, 0.328), r, r) for y, r in ((-0.379, 0.11), (-0.35, 0.107), (-0.296, 0.075), (-0.234, 0.069), (-0.196, 0.026))], brass, 10)
     bell.oval("69442e", (0, -0.387, 0.328), 0.039, 0.041, 0.039, 7)
+
+
+def rare_hounds(joint, taper, horn):
+    hoist = joint("rare_brin", "Beast", "Still")
+    iron, brass = "484452", "df9a48"
+    for side in (-1, 1):
+        pin = V((side * 0.32, 0.32, 0.31))
+        hoist.line(iron, pin - X * side * 0.21, pin, 0.163, 0.135, 8)
+        hoist.line(brass, pin, pin + X * side * 0.078, 0.119, 0.11, 8)
+        hoist.line(iron, pin + X * side * 0.07, pin + X * side * 0.102, 0.068, n=6)
+        lift = V((side * 0.34, 0.81, -0.48))
+        across = lift.cross(Z).normalized()
+        for i, width in enumerate((across, lift.cross(across))):
+            center = pin + lift * (0.136 + i * 0.296)
+            link = [
+                center + width * (0.12 * sin(j * pi / 5)) + lift * (0.218 * cos(j * pi / 5))
+                for j in range(1 if i else 0, 10 if i else 11)
+            ]
+            hoist.sweep([(p, 0.047, 0.047) for p in link], iron if i else brass, 6)
+            if i:
+                for end, neighbor in ((link[0], link[1]), (link[-1], link[-2])):
+                    hoist.line("f8c384", end, end + (end - neighbor) * 0.31, 0.049, 0.037, 6)
+        for i in range(3):
+            hoist.lock(pin - Y * (0.085 * i), (side * 0.12, -0.24, -0.25), X * side, 0.109, "903f23", "392928")
+
+    diadem = joint("rare_vara", "Snout", "Still")
+    frost = joint("rare_vara", "Beast", "Still")
+    for i in range(-2, 3):
+        span = abs(i)
+        base = V((0.083 * i, 0.268 - 0.03 * span, 0.286))
+        height = (0.545, 0.343, 0.428)[span]
+        blade = V((i * 0.153, height, -0.17))
+        taper(
+            diadem,
+            [
+                (base, 0.069, 0.057),
+                (base + blade * 0.25, 0.087, 0.049),
+                (base + blade * 0.65, 0.063, 0.035),
+                (base + blade, 0.003, 0.005),
+            ],
+            "4465af", "edffff", n=4,
+        )
+    diadem.line("d3bb86", (0, 0.315, 0.285), (0, 0.315, 0.363), 0.108, 0.092, 8)
+    diadem.line("992e50", (0, 0.315, 0.362), (0, 0.315, 0.388), 0.075, 0.063, 8)
+    for side in (-1, 1):
+        for i in range(4):
+            start = V((side * 0.215, 0.342 - i * 0.023, 0.35 - i * 0.139))
+            corner = start + V((side * 0.208, 0.083, -0.143))
+            tip = corner + V((side * 0.045, -0.44 + i * 0.066, -0.184))
+            horn(frost, [(start, 0.094), (corner, 0.107), (tip, 0.004)], "657ab8", "e4ffff", 5)
