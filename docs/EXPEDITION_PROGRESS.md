@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · The plazas on Apple silicon
+
+[The 155 MiB local app](../client/tmp/expedition-23365/Kithlands.app) contains the two benchmark regions, neck fitting and Archivist phase changes from 6c8aa9f3. It predates Vara’s winter dial. I built it with `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23365 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. The bundle passed `codesign --verify --deep --strict`. All 206 shared JSON files matched. Each of the 38 distinct founder and class pairs passed headless hero creation, homeland arrival, first quest and save reload. The matched Metal views used the Godot editor binary with the embedded display. I did not open the packaged app in a foreground window.
+
 ## December 22 · The two original plaza views
 
 The original study put Alden in the middle of each plaza. The regular camera test now stands three metres away on both axes so a passing patrol and the flowers remain visible. FIELD_PLAZA_CENTER=1 restores the first position for comparison without moving a player or altering a save. I inspected all sixteen 1280×720 originals. [Use the divider on the capture Mac](../client/tmp/field-comparison-8b0wcagl/index.html). In the four smaller comparisons below, December 12 is on the left and 6c8aa9f3 is on the right. Metal is above Chrome.
