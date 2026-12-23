@@ -1546,8 +1546,14 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		await get_tree().create_timer(.8).timeout
 		await RenderingServer.frame_post_draw
 		var key: String = "%s-climate-%s" % [place, view]
+		var sky: Environment = game.climate.environment.sky
+		var layered := sky.fog_mode == Environment.FOG_MODE_DEPTH
+		var camera := _benchmark_camera()
+		if not layered:
+			camera.resize(15)
 		_capture_motion(key, {
-			"camera": _benchmark_camera(), "far": game.camera.far, "front": game.climate.daylight.key[2],
+			"camera": camera, "far": game.camera.far,
+			"layered": layered, "density": sky.fog_density, "curve": sky.fog_depth_curve if layered else 0., "front": game.climate.daylight.key[2],
 			"sun": game.weather.sun.light_energy, "hour": game.climate.daylight.key[1],
 			"hud": game.hud.visible or game.sky.visible, "active": game.region._active_land,
 			"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),

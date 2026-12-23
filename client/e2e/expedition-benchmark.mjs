@@ -170,17 +170,28 @@ async function climateFronts() {
   return fronts;
 }
 
+function climateKeys(fronts) {
+  return Object.keys(fronts).flatMap((place) =>
+    ["sun", "moon", "weather"].map((view) => place + "-climate-" + view),
+  );
+}
+
 function checkClimate(views, fronts) {
   for (const [place, front] of Object.entries(fronts)) {
     let baseline;
     for (const view of ["sun", "moon", "weather"]) {
       const key = place + "-climate-" + view;
       const sample = views.get(key);
-      const pose = JSON.stringify(checkView(key, sample));
+      const pose = JSON.stringify(checkView(key, sample, sample.layered));
       baseline ??= pose;
       const clear = place === "fenn" ? "Clear tide" : "Fair";
       if (
         pose !== baseline ||
+        sample.layered !== (sample.camera.length === 17) ||
+        !Number.isFinite(sample.density) ||
+        sample.density <= 0 ||
+        !Number.isFinite(sample.curve) ||
+        (sample.layered ? sample.curve <= 0 : sample.curve !== 0) ||
         sample.active !== place ||
         sample.front !== (view === "weather" ? front : clear) ||
         sample.hour !== (view === "moon" ? 22 : 12) ||
@@ -319,7 +330,12 @@ async function readViews(path, expected, platform, prefix, pair, fronts) {
     const [, key, json] = match;
     if (views.has(key)) throw Error("Duplicate pose " + key);
     const sample = JSON.parse(json);
-    views.set(key, checkView(key, sample, Boolean(platform)));
+    const pose = checkView(
+      key,
+      sample,
+      fronts ? sample.layered : Boolean(platform),
+    );
+    views.set(key, fronts ? [...pose, sample.density, sample.curve] : pose);
     samples?.set(key, sample);
   }
   if (fronts) checkClimate(samples, fronts);
@@ -421,9 +437,7 @@ if (process.argv[2] === "--climate-fronts") {
 }
 if (process.argv[2] === "--verify-native-climate") {
   const fronts = await climateFronts();
-  const keys = Object.keys(fronts).flatMap((place) =>
-    ["sun", "moon", "weather"].map((view) => place + "-climate-" + view),
-  );
+  const keys = climateKeys(fronts);
   const [, , , path, prefix] = process.argv;
   await readViews(path, keys, "mac", prefix, null, fronts);
   console.log("Verified", keys.length, "native climate views");
@@ -442,6 +456,7 @@ if (process.argv[2] === "--verify-route") {
 }
 if (
   [
+    "--compare-climate",
     "--compare-route",
     "--compare-arrivals",
     "--compare-geology",
@@ -450,8 +465,10 @@ if (
   ].includes(process.argv[2])
 ) {
   const survey = process.argv[2].slice("--compare-".length);
-  const expected =
-    survey === "route"
+  const fronts = survey === "climate" ? await climateFronts() : null;
+  const expected = fronts
+    ? climateKeys(fronts)
+    : survey === "route"
       ? route
       : survey === "arrivals"
         ? arrivals
@@ -460,18 +477,19 @@ if (
           : survey === "lens"
             ? [...arrivals, ...lensViews]
             : [...arrivals, ...geologyViews, ...arcViews];
-  const strict = survey === "arrivals" || survey === "route";
+  const strict = Boolean(fronts) || survey === "arrivals" || survey === "route";
   if (strict && !process.argv[5])
     throw Error(
       "Expected browser report.json, Metal log and native PROFILE_OUT prefix",
     );
-  const pair = survey === "route" ? {} : null;
+  const pair = fronts || survey === "route" ? {} : null;
   const first = await readViews(
     process.argv[3],
     expected,
     strict ? "web" : null,
     undefined,
     pair,
+    fronts,
   );
   const second = await readViews(
     process.argv[4],
@@ -479,6 +497,7 @@ if (
     strict ? "mac" : null,
     process.argv[5],
     pair,
+    fronts,
   );
   for (const [key, camera] of first) {
     const other = second.get(key);
