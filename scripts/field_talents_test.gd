@@ -9,6 +9,41 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_tree(view: PanelView, book: Dictionary, branch: int) -> void:
+	assert(view.tabs.size() == book.trees.size())
+	var tab: Button = view.tabs[branch]
+	assert(tab.is_visible_in_tree() and not tab.disabled)
+	assert(tab.text.contains(book.trees[branch]))
+	assert(tab.text.contains("(%d)" % (1 if branch == 0 else 0)))
+	tab.pressed.emit()
+	await process_frame
+	assert(view.active_tree == branch and view._tree(view.selected) == branch)
+	assert(view.paths.is_visible_in_tree() and not view.techniques.is_visible_in_tree())
+	var bounds := view.paths.get_global_rect()
+	for other: Button in view.tabs:
+		assert(other.is_visible_in_tree() and bounds.encloses(other.get_global_rect()))
+		assert(other == tab or not tab.get_global_rect().intersects(other.get_global_rect()))
+	var active: Array[Button] = []
+	for slot in 12:
+		var index := view._index(branch, slot)
+		var button := view.options[index]
+		var choice: Dictionary = book.choices[index]
+		assert(button.is_visible_in_tree() and button.focus_mode == Control.FOCUS_ALL)
+		assert(button.accessibility_name.contains(choice.name))
+		assert(button.accessibility_name.contains("%d of %d" % [choice.rank, choice.max_rank]))
+		var rect := button.get_global_rect()
+		assert(rect.has_area() and bounds.encloses(rect))
+		for header: Button in view.tabs:
+			assert(not rect.intersects(header.get_global_rect()))
+		for sibling in active:
+			assert(not rect.intersects(sibling.get_global_rect()))
+		active.append(button)
+	for button in view.options:
+		assert(button.is_visible_in_tree() == active.has(button))
+	assert(active[0].get_rect().end.x < active[1].position.x and active[0].position.y == active[1].position.y)
+	assert(active[0].find_valid_focus_neighbor(SIDE_RIGHT) == active[1])
+
+
 func _run() -> void:
 	var host := Control.new()
 	root.add_child(host)
@@ -56,32 +91,32 @@ func _run() -> void:
 		assert(not view.paths.get_rect().intersects(view.inspect.get_rect()))
 		assert(view.description.get_rect().end.y < view.learn.position.y)
 		assert(view.learn.size.y >= 44 and view.refund.size.y >= 44)
-		for branch in 3:
-			var top := view.options[branch * 2]
-			var bottom := view.options[branch * 2 + 1]
-			assert(top.get_rect().end.x < bottom.position.x and top.position.y == bottom.position.y)
-			assert(top.find_valid_focus_neighbor(SIDE_RIGHT) == bottom)
-			for slot in 12:
-				var b := view.options[view._index(branch, slot)]
-				assert(view.paths.get_rect().encloses(b.get_rect()))
-				for other in view.options:
-					assert(b == other or not b.get_rect().intersects(other.get_rect()))
-			assert(top.focus_mode == Control.FOCUS_ALL and bottom.focus_mode == Control.FOCUS_ALL)
+		assert(view.active_tree == 0 and view.options[1].is_visible_in_tree())
 		if size_px == Vector2(948, 490):
 			assert(view.get_v_scroll_bar().max_value <= view.size.y)
 			assert(view.learn.get_global_rect().get_center() == Vector2(782, 389))
 		assert(view.selected == 1 and view.milestone.text.contains("55 XP"))
 		assert(view.options[1].tooltip_text.is_empty())
 		assert(view.options[1].accessibility_description == book.choices[1].detail)
-		assert(view.options[3].tooltip_text.contains(book.choices[3].detail))
+		assert(view.options[0].tooltip_text.contains(book.choices[0].detail))
 		view.learn.pressed.emit()
+		assert(commands == PackedStringArray(["upgrade-token"]))
+		for branch in [0, 2, 1]:
+			await _check_tree(view, book, branch)
 		assert(commands == PackedStringArray(["upgrade-token"]))
 		view.options[3].pressed.emit()
 		assert(view.options[3].tooltip_text.is_empty())
-		assert(view.options[1].tooltip_text.contains(book.choices[1].detail))
+		assert(view.options[2].tooltip_text.contains(book.choices[2].detail))
 		assert(view.learn.disabled and view.guide.text.contains("Requires another"))
+		view.tabs[0].pressed.emit()
+		assert(view.active_tree == 0 and view.selected == 1 and not view.learn.disabled)
+		view.tabs[1].pressed.emit()
+		assert(view.active_tree == 1 and view.selected == 3 and view.learn.disabled)
 		view.swap.pressed.emit()
 		assert(view.advanced and view.learn.disabled and view.milestone.text.contains("359 XP"))
+		assert(view.techniques.is_visible_in_tree() and not view.paths.is_visible_in_tree())
+		for tab: Button in view.tabs:
+			assert(not tab.is_visible_in_tree())
 		for index in 2:
 			var card := view.forks[index]
 			var effect := card.get_node("Card/Effect") as Label
@@ -153,6 +188,7 @@ func _run() -> void:
 			await process_frame
 			assert(view.refund.get_global_rect().end.y <= view.get_global_rect().end.y)
 		view.swap.pressed.emit()
+		assert(view.active_tree == 1 and view.selected == 3 and view.options[3].is_visible_in_tree())
 		hero.id += "b"
 	view.hide()
 	var map := preload("res://spellbook.gd").new()

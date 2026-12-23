@@ -135,6 +135,33 @@ try {
       .waitFor({ state: "detached", timeout: 120000 });
     return talents();
   }
+  const changed = (before, after, crop) => {
+    const fraction = execFileSync(
+      "magick",
+      [
+        join(dir, before + ".png"),
+        join(dir, after + ".png"),
+        "-crop",
+        crop,
+        "+repage",
+        "-compose",
+        "difference",
+        "-composite",
+        "-grayscale",
+        "Rec709Luma",
+        "-threshold",
+        "18%",
+        "-format",
+        "%[fx:mean]",
+        "info:",
+      ],
+      { encoding: "utf8" },
+    );
+    assert(
+      Number(fraction) > 0.005,
+      "No visible change from " + before + " to " + after,
+    );
+  };
   const start = await enter();
   if (progression) {
     const checkBook = async (id, name) => {
@@ -156,33 +183,6 @@ try {
         assert(map.every((item) => item.name && item.detail));
       }
       if (name) await shot(name);
-    };
-    const changed = (before, after, crop) => {
-      const fraction = execFileSync(
-        "magick",
-        [
-          join(dir, before + ".png"),
-          join(dir, after + ".png"),
-          "-crop",
-          crop,
-          "+repage",
-          "-compose",
-          "difference",
-          "-composite",
-          "-grayscale",
-          "Rec709Luma",
-          "-threshold",
-          "18%",
-          "-format",
-          "%[fx:mean]",
-          "info:",
-        ],
-        { encoding: "utf8" },
-      );
-      assert(
-        Number(fraction) > 0.005,
-        "No visible change from " + before + " to " + after,
-      );
     };
     assert.equal(start.xp, fixture.Masteries.alden?.Training ?? 0);
     await checkBook("");
@@ -275,7 +275,15 @@ try {
     await shot("party");
     await choose(884, 642);
     await shot("open");
-    await choose(238, 649);
+    const tree = "616x420+150+260";
+    await choose(459, 207);
+    await shot("second-tree");
+    changed("open", "second-tree", tree);
+    await choose(681, 207);
+    await shot("third-tree");
+    changed("second-tree", "third-tree", tree);
+    await choose(237, 207);
+    await choose(459, 652);
     await shot("requires");
     assert.equal((await talents()).spent, 0);
     for (let spent = 1; spent <= 7; spent++) {
@@ -284,7 +292,7 @@ try {
       const node = before.choices[index];
       assert(node.action && node.next_detail);
       if (spent < 6) assert(!before.choices[6].action);
-      await choose(182, spent <= 5 ? 259 : 324);
+      await choose(293, spent <= 5 ? 270 : 334);
       await choose(966, 575);
       const updated = await talents((t) => t.spent === spent);
       assert.equal(updated.choices[index].rank, node.rank + 1);
@@ -327,14 +335,18 @@ try {
     assert(!cleared.reset);
     await shot("reset");
     await choose(615, 205, true);
-    await choose(570, 309, true);
-    await choose(420, 876, true);
+    await shot("portrait-tree");
+    await choose(618, 266, true);
+    await shot("portrait-third-tree");
+    changed("portrait-tree", "portrait-third-tree", "550x330+139+298");
+    await choose(271, 322, true);
+    await choose(276, 936, true);
     await talents((t) => t.choices[4].learned);
-    await choose(420, 876, true);
+    await choose(276, 936, true);
     const retrained = await talents((t) => t.choices[4].rank === 2);
     assert(retrained.gold < retrained.reset_cost && !retrained.reset);
-    await choose(420, 936, true);
-    await choose(420, 936, true);
+    await choose(568, 936, true);
+    await choose(568, 936, true);
     await shot("changed");
     const saved = await enter();
     assert.equal(saved.gold, cleared.gold);

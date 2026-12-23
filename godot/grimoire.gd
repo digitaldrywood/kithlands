@@ -115,7 +115,13 @@ func _place(c: Control, x: float, y: float, w: float, h: float) -> void:
 func fit(view: Vector2) -> void:
 	compact = view.y > view.x * 1.07
 	size = Vector2(590, 918) if compact else Vector2(992, 646)
-	scale = Vector2.ONE * minf(1.68 if compact else 1.1, minf((view.x - 20.) / size.x, (view.y - 20.) / size.y))
+	var limit := 1.68 if compact else 1.25
+	if compact and view.y > view.x * 1.5:
+		size.y = 1040.
+		limit = 2.14
+	elif not compact:
+		size.y += clampf((view.y - 20.) / 1.25 - size.y, 0., 106.)
+	scale = Vector2.ONE * minf(limit, minf((view.x - 20.) / size.x, (view.y - 20.) / size.y))
 	position = ((view - size * scale) * .5).round()
 	var w := size.x
 	for i in 3:

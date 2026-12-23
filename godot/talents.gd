@@ -64,6 +64,9 @@ var refund: Button
 var confirming := false
 var advanced := false
 var swap: Button
+var active_tree := 0
+var remembered := [0, 2, 4]
+var tabs: Array[Button] = []
 var paths := Control.new()
 var techniques := Control.new()
 var milestone := Label.new()
@@ -109,6 +112,8 @@ func _ready() -> void:
 	for i in 36:
 		options.append(_choice(paths, i, false))
 	for tree_id in 3:
+		var tab := _button(paths, _open_tree.bind(tree_id))
+		tabs.append(tab)
 		for slot in range(0, 10, 2):
 			var left := options[_index(tree_id, slot)]
 			var right := options[_index(tree_id, slot + 1)]
@@ -117,11 +122,11 @@ func _ready() -> void:
 	for i in 2:
 		forks.append(_choice(techniques, i, true))
 	inspect.add_child(guide)
-	_label(guide, 14)
+	_label(guide, 16)
 	guide.add_theme_color_override("font_color", GOLD)
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inspect.add_child(description)
-	_label(description, 16)
+	_label(description, 18)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.add_theme_constant_override("line_spacing", 4)
 	learn = _button(inspect, _learn)
@@ -229,21 +234,19 @@ func _layout() -> void:
 	swap.add_theme_font_size_override("font_size", 14 if toggle < 154. else 16)
 	_box(summary, 8., 68., tree - 16., 42.)
 	var band := tree / 3.
-	var end := 437. if narrow else maxf(470., size.y)
+	var end := clampf(size.y - 275., 460., 540.) if narrow else maxf(490., size.y)
 	_box(paths, 0., 0., tree, end)
-	var row := (end - 106.) / 7.
+	var row := (end - 114.) / 7.
 	for tree_id in 3:
+		var tab := tabs[tree_id]
+		_box(tab, band * tree_id + 3., 65., band - 6., 43.)
 		for slot in 12:
 			var index := _index(tree_id, slot)
 			var tier := floori(slot / 2.) if slot < 10 else slot - 5
-			var col := (tree_id + .5) * band
-			var width := minf(band - 6., 70.)
-			if slot < 10:
-				var spread := band * (.33 - .033 * tier)
-				spread = clampf(spread, 24., band * .5 - 24.)
-				col += spread if slot % 2 else -spread
-				width = minf(width, minf(band - spread * 2., spread * 2.) - 3.)
-			_box(options[index], col - width * .5, 104. + row * tier, width, row - 1.)
+			var half := tree * .5
+			var width := half - 36. if slot < 10 else tree - 16.
+			var left := 6. if slot % 2 == 0 else half + 30.
+			_box(options[index], left if slot < 10 else 8., 114. + row * tier, width, row - 2.)
 	if advanced:
 		end = 342. if narrow else 456.
 	if advanced:
@@ -258,17 +261,23 @@ func _layout() -> void:
 			b.size.y = end - top
 	var right := w if narrow else w - tree
 	var start := end + 6. if narrow else 0.
-	var detail_top := 90. if narrow else 192.
+	var detail_top := 86. if narrow else 185.
 	_box(description, 24., detail_top, right - 48., 0.)
 	var baseline := detail_top + description.get_combined_minimum_size().y + 8.
 	_box(guide, 24., baseline, right - 48., 0.)
-	var min_height := baseline + (guide.get_combined_minimum_size().y if guide.visible else 0.) + 132.
+	var paired := narrow and not advanced and right >= 495.
+	var min_height := baseline + (guide.get_combined_minimum_size().y if guide.visible else 0.) + (78. if paired else 132.)
 	var height := maxf(min_height, size.y - start)
 	if not narrow:
 		height = maxf(height, end)
 	_box(inspect, 0. if narrow else tree, start, right, height)
-	_box(learn, 22., height - 124., right - 44., 46.)
-	_box(refund, 22., height - 70., right - 44., 46.)
+	if paired:
+		var half := floorf(right * .5)
+		_box(learn, 16., height - 70., half - 22., 46.)
+		_box(refund, half + 6., height - 70., half - 22., 46.)
+	else:
+		_box(learn, 22., height - 124., right - 44., 46.)
+		_box(refund, 22., height - 70., right - 44., 46.)
 	body.custom_minimum_size.y = start + height
 	paths.queue_redraw()
 	inspect.queue_redraw()
@@ -306,57 +315,58 @@ func _tree(index: int) -> int:
 	return floori(index / 2.) if index < 6 else floori((index - 6) / 10.)
 
 
+func _open_tree(i: int) -> void:
+	if advanced or data.is_empty():
+		return
+	scroll_vertical = 0
+	_select(remembered[i])
+
+
+func _pin(i: int) -> Vector2:
+	var b := options[i]
+	var slot := i - active_tree * 2 if i < 6 else (i - 6) % 10 + 2
+	var mid := paths.size.x * .5
+	var spread := paths.size.x * (.188 - .018 * floori(slot / 2.))
+	var x := mid if slot >= 10 else mid + spread * (-1. if slot % 2 == 0 else 1.)
+	return Vector2(roundf(x), floorf(b.get_rect().get_center().y))
+
+
 func _branches() -> void:
 	if data.is_empty() or advanced:
 		return
-	var w := paths.size.x / 3.
-	for i in 3:
-		var x := (i + .5) * w
-		var bounds := Rect2(w * i + 3., 68., w - 6., paths.size.y - 70.)
-		var image: Texture2D = GROUNDS[i]
-		var crop := image.get_size()
-		crop.x = minf(crop.x, crop.y * bounds.size.x / bounds.size.y)
-		paths.draw_texture_rect_region(image, bounds, Rect2((image.get_size() - crop) * .5, crop))
-		paths.draw_rect(bounds, Color("090811a9"))
-		paths.draw_rect(Rect2(bounds.position, Vector2(bounds.size.x, 33)), Color("0f0e10ed"))
-		var color: Color = TINT[i]
-		paths.draw_rect(bounds, GOLD if _tree(selected) == i else color.darkened(.52), false, 1.5)
-		var title: String = data.trees[i]
-		_caption(paths, title, Vector2(x - 13., 85.), w - 45., 17, color, true)
-		_caption(paths, str(totals[i]), Vector2(bounds.end.x - 17., 85.), 28., 16, GOLD)
-		for slot in 12:
-			var index := _index(i, slot)
-			var node: Dictionary = data.choices[index]
-			var finish := options[index].get_rect().get_center()
-			for requirement in node.get("requires", []):
-				var begin := options[int(requirement)].get_rect().get_center()
-				var direction := (finish - begin).normalized()
-				var tint := GREEN if data.choices[int(requirement)].learned else GOLD if index == selected or selected == int(requirement) else FADED
-				if _excluded(node) or _excluded(data.choices[int(requirement)]):
-					tint = WARNING.darkened(.55)
-				_line(paths, begin, finish, tint)
-				var distance := (_edge(options[index]) * .5 + 5.) / maxf(absf(direction.x), absf(direction.y))
-				var point := finish - direction * distance
-				var stem := point - direction * 7.
-				var wing := direction.orthogonal() * 5.
-				paths.draw_colored_polygon([point, stem + wing, stem - wing], tint)
-		var fork := options[_index(i, 8)].get_rect().get_center()
-		var gap := x - fork.x - _edge(options[_index(i, 8)]) * .5 - 6.
-		if gap >= 11.:
-			_caption(paths, "or", Vector2(x, fork.y), gap * 2., 14, GOLD, true)
-		else:
-			_jewel(paths, Vector2(x, fork.y), 4., GOLD)
-		if w > 142.:
-			for tier in range(1, 4):
-				var y := options[_index(i, tier * 2)].get_rect().get_center().y
-				var ink := GOLD if totals[i] >= tier * 5 else FADED
-				_caption(paths, "%d pt" % (tier * 5), Vector2(x, y), w * .28, 13, ink)
-		if w > 176.:
-			_caption(paths, "20 pt", Vector2(x, fork.y - 17.), gap * 2., 12, GOLD if totals[i] >= 20 else FADED)
-		for tier in [5, 6]:
-			var end := options[_index(i, tier + 5)].get_rect().get_center()
-			if w > 142. and (tier == 5 or w > 187.):
-				_caption(paths, "%d pt" % (tier * 5), end - Vector2(w * .36, 0.), w * .24, 13, GOLD if totals[i] >= tier * 5 else FADED)
+	var w := paths.size.x
+	var bounds := Rect2(3., 109., w - 6., paths.size.y - 111.)
+	var image: Texture2D = GROUNDS[active_tree]
+	var crop := image.get_size()
+	var factor := minf(crop.x / bounds.size.x, crop.y / bounds.size.y)
+	var extent := bounds.size * factor
+	paths.draw_texture_rect_region(image, bounds, Rect2((crop - extent) * .5, extent))
+	paths.draw_rect(bounds, Color("090a13c1"))
+	paths.draw_rect(bounds, BRONZE, false, 1.)
+	for slot in 12:
+		var index := _index(active_tree, slot)
+		var node: Dictionary = data.choices[index]
+		var finish := _pin(index)
+		for requirement in node.get("requires", []):
+			var parent := int(requirement)
+			var begin := _pin(parent)
+			var direction := (finish - begin).normalized()
+			var tint := GREEN if data.choices[parent].learned else GOLD if index == selected or selected == parent else FADED
+			if _excluded(node) or _excluded(data.choices[parent]):
+				tint = WARNING.darkened(.55)
+			_line(paths, begin, finish, tint)
+			var distance := (_edge(options[index]) * .5 + 4.) / maxf(absf(direction.x), absf(direction.y))
+			var point := finish - direction * distance
+			var stem := point - direction * 9.
+			var wing := direction.orthogonal() * 6.
+			paths.draw_colored_polygon([point, stem + wing, stem - wing], tint)
+	for tier in range(1, 7):
+		var y := _pin(_index(active_tree, tier * 2 if tier < 5 else tier + 5)).y
+		var x := w * .5 if tier < 5 else w * .5 - 85.
+		var color := GOLD if totals[active_tree] >= tier * 5 else FADED
+		_caption(paths, "%d pts" % (tier * 5), Vector2(x, y - 9. if tier == 4 else y), 64., 16, color)
+		if tier == 4:
+			_caption(paths, "OR", Vector2(x, y + 10.), 56., 15, GOLD, true)
 
 
 func _sigils() -> void:
@@ -412,7 +422,7 @@ func _excluded(entry: Dictionary) -> bool:
 
 
 func _edge(b: Button) -> float:
-	return minf(b.size.x - 14., b.size.y - 21.)
+	return minf(49., b.size.y - 21.)
 
 
 func _node(b: Button, i: int, compare: bool) -> void:
@@ -424,16 +434,18 @@ func _node(b: Button, i: int, compare: bool) -> void:
 	var available: bool = entry.learned or ready
 	var tint := GREEN if entry.learned else GOLD if ready else FADED
 	var highlight := chosen or b.is_hovered() or b.has_focus()
-	var center := Vector2(roundf(b.size.x * .5), 63. if compare else floorf(b.size.y * .5))
+	var center := Vector2(roundf(b.size.x * .5), 63.) if compare else _pin(i) - b.position
 	var edge := 90. if compare else _edge(b)
-	if not compare and i == _index(_tree(i), 11):
-		var color: Color = TINT[_tree(i)]
-		for side in [-1., 1.]:
-			var origin: Vector2 = center + Vector2.RIGHT * side * (edge * .5 + 5.)
-			for j in range(-1, 2):
-				var start: Vector2 = origin + Vector2.DOWN * j * 5.
-				_line(b, start, start + Vector2(side * (14. - 4. * j), -6.), color)
-		tint = GREEN if entry.learned else color
+	if not compare:
+		var left := _pin(i).x < floorf(paths.size.x * .5)
+		var width := center.x - edge * .5 - 27. if left else b.size.x - center.x - edge * .5 - 27.
+		var x := center.x - edge * .5 - 19. - width * .5 if left else center.x + edge * .5 + 19. + width * .5
+		var label := Rect2(x - width * .5, center.y - 19., width, 36.)
+		var ink := GOLD if highlight else PAPER if available else Color("dbd6cb")
+		b.draw_rect(label, Color("472911ec") if highlight else Color("0c0d13de"))
+		if highlight:
+			b.draw_rect(label, GOLD, false, 1.)
+		_caption(b, entry.name, label.get_center(), width - 6., 18, ink)
 	_tile(b, center, edge, _art(i, compare), GOLD if highlight else tint if available else BRONZE, chosen, not available and not highlight)
 	var y := center.y + edge * .5
 	if compare:
@@ -444,10 +456,11 @@ func _node(b: Button, i: int, compare: bool) -> void:
 			_line(b, center - diagonal, center + diagonal, WARNING)
 		elif ready:
 			_jewel(b, center + Vector2(-edge * .5, -edge * .5), 6., GREEN)
-		var badge := Rect2(center.x + edge * .5 - 18., y - 10., 30., 17.)
+		var badge_side := -1. if _pin(i).x < floorf(paths.size.x * .5) else 1.
+		var badge := Rect2(center.x + badge_side * (edge * .5 - 2.) - 20., y - 14., 40., 21.)
 		b.draw_rect(badge, DARK)
 		b.draw_rect(badge, tint if available else BRONZE, false, 1.)
-		_caption(b, "%d/%d" % [entry.rank, entry.max_rank], badge.get_center(), 29., 12, tint)
+		_caption(b, "%d/%d" % [entry.rank, entry.max_rank], badge.get_center(), 39., 16, tint)
 
 
 func _details() -> void:
@@ -484,6 +497,9 @@ func _details() -> void:
 
 
 func _select(i: int) -> void:
+	if not advanced:
+		active_tree = _tree(i)
+		remembered[active_tree] = i
 	selected = i
 	confirming = false
 	_paint()
@@ -499,7 +515,7 @@ func inspect_technique(index: int) -> void:
 func _switch() -> void:
 	advanced = not advanced
 	scroll_vertical = 0
-	_select(_initial(data.techniques if advanced else data.choices))
+	_select(_initial(data.techniques) if advanced else remembered[active_tree])
 
 
 func _initial(entries: Array) -> int:
@@ -543,6 +559,9 @@ func refresh(hero: Dictionary) -> void:
 	camp = nearby
 	if key != current or data.is_empty():
 		selected = _initial(update.get("choices", []))
+		active_tree = _tree(selected)
+		remembered = [0, 2, 4]
+		remembered[active_tree] = selected
 		advanced = false
 		scroll_vertical = 0
 	role = hero.get("role", "Tank")
@@ -569,6 +588,16 @@ func _paint() -> void:
 	advanced = advanced and not special.is_empty()
 	swap.visible = not special.is_empty()
 	paths.visible = not advanced
+	if not advanced:
+		active_tree = _tree(selected)
+		for i in 3:
+			var tab := tabs[i]
+			var active := i == active_tree
+			tab.text = "%s  (%d)" % [data.trees[i], totals[i]]
+			tab.add_theme_color_override("font_color", GOLD if active else PAPER)
+			tab.add_theme_stylebox_override("normal", _panel(Color("58331c") if active else Color("171518"), GOLD if active else BRONZE))
+			for slot in 12:
+				options[_index(i, slot)].visible = active
 	techniques.visible = advanced
 	summary.visible = advanced
 	var trained := special.find_custom(func(e: Dictionary): return e.learned)
@@ -624,7 +653,7 @@ func _explain(entry: Dictionary) -> void:
 		elif not data.at_camp and not guide.text.contains("camp"):
 			guide.text += " Train at camp."
 	else:
-		guide.text = "Train here for 1 point. The bonus applies automatically."
+		guide.text = "Applies automatically."
 	if not data.spent and not data.available and data.next:
 		guide.text += " Gain XP from quests and combat."
 	elif data.available and not data.at_camp:
@@ -669,7 +698,7 @@ func _commands(entry: Dictionary) -> void:
 	elif fee > 0:
 		refund.text = "Reset talents   ·   %d gold" % fee
 		if data.get("at_camp") and data.get("spent") and balance < fee:
-			refund.text = "Reset needs %d gold   ·   Have %d" % [fee, balance]
+			refund.text = "Need %d gold   ·   Have %d" % [fee, balance]
 
 
 func _progress() -> void:
