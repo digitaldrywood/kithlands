@@ -134,7 +134,7 @@ class CourierLeg extends Skeleton3D:
 		var pivot := angle_difference(rig.rotation.y, plant_yaw) * hold
 		var fixed := Basis(Vector3.UP, -pivot) * (rig.transform.affine_inverse() * planted)
 		var lateral := (fixed.x - thigh.position.x) * hold
-		place(lerpf(offset, fixed.z - shin.position.z, hold), lift, pitch, bank, pivot, lateral, hold)
+		place(lerpf(offset, fixed.z - shin.position.z, hold), lift, pitch, bank, pivot, lateral, hold, .022 + .012 * absf(sin(pivot)))
 
 	func place(offset: float, lift: float, pitch: float, bank: Basis, pivot := 0., side := 0., support := 0., sole_travel := .022) -> void:
 		var body := thigh.get_parent() as Node3D
@@ -162,8 +162,8 @@ class CourierLeg extends Skeleton3D:
 				height = maxf(height, level - slope * z)
 		var down := hip.y - SOLE_HEIGHT * sqrt(1. + slope * slope) - lift - height
 		pitch -= atan(slope)
-		var roll := atan2(lateral, down + SOLE_HEIGHT)
-		down = (down + SOLE_HEIGHT) / cos(roll) - SOLE_HEIGHT
+		var roll := atan2(lateral, down)
+		down = Vector2(lateral, down).length()
 		var forward := offset + shin.position.z - hip.z
 		var d := sqrt(down * down + forward * forward)
 		var direction := atan2(forward, down)
