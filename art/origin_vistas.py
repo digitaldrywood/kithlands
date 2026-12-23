@@ -25,6 +25,7 @@ from origin_masons import (
     right,
     smooth,
     tiles,
+    tone,
     verdigris,
     vine,
 )
@@ -443,6 +444,47 @@ def nursery_pearl(p, drop):
         loft(rings, brass)
 
 
+def nursery_frond(p, length, width, color):
+    normal = width.cross(length).normalized()
+    previous = None
+    for i in range(7):
+        t = i / 6
+        bow = sin(pi * t)
+        center = p + length * t + normal * (width.length * bow * (0.9 - t))
+        edge = (width + normal * (width.length * (t - 0.5))) * (0.025 + bow**0.73)
+        row = (center - edge, center + normal * edge.length * 0.31, center + edge)
+        shades = tuple(tone(color, factor * (0.46 + 0.57 * t)) for factor in (0.88, 1.25, 0.78))
+        if previous:
+            for k in range(2):
+                face(
+                    (colors[k], shades[k], shades[k + 1], colors[k + 1]),
+                    previous[k], row[k], row[k + 1], previous[k + 1],
+                )
+        previous, colors = row, shades
+
+
+def reef_cup(p, phase):
+    profile = (
+        (-2.0, 0.35, "153241"), (-0.12, 0.31, "234653"), (0.14, 0.21, "386e74"),
+        (0.33, 0.17, "458489"), (0.44, 0.21, "70b9a8"), (0.47, 0.22, "a6dfbc"),
+        (0.46, 0.17, "8ed8bf"), (0.39, 0.14, "245366"), (0.23, 0.09, "101e31"),
+    )
+    previous = None
+    for height, radius, tint in profile:
+        rim = max(0, height) / 0.47
+        center = p + up * height + radial(phase) * (0.085 * rim)
+        row = []
+        for k in range(14):
+            a = -tau * k / 14
+            wave = sin(3 * a + phase) + 0.4 * cos(5 * a)
+            row.append(center + radial(a) * radius * (1 + 0.09 * wave) + up * (0.026 * rim * wave))
+        if previous:
+            for k in range(len(row)):
+                face((color, color, tint, tint), previous[k - 1], previous[k], row[k], row[k - 1])
+        previous, color = row, tint
+    face(color, *previous)
+
+
 def whale():
     """Rib nursery. Each hanging pearl anchors a separate strand of kelp."""
     for j in range(-4, 5):
@@ -452,16 +494,17 @@ def whale():
             whale_rib(p, front * s)
         drop = 0.95 + 0.77 * cos(j * 1.74)
         if j % 2 == 0:
-            vine(p, drop, drift=0.33)
+            vine(p, drop, drift=0.33, colors=[verdigris, "65aa86", "78c497", "37786d", "5baa97"], frond=nursery_frond)
         nursery_pearl(p, drop)
     for i in range(11):
         p = radial(i * 2.41) * 1.76
-        rod(p - up * 2, p + up * 0.48, 0.352, verdigris, 0.16)
+        reef_cup(p, i * 2.41)
         for j in range(4):
-            blade(
-                p,
-                up * (0.83 + 0.47 * sin(j + i)) + radial(j) * 0.45,
-                radial(j + pi / 2) * 0.16,
+            angle = j * pi / 2 + i * 2.41
+            nursery_frond(
+                p + radial(angle) * 0.16,
+                up * (0.83 + 0.47 * sin(j + i)) + radial(angle) * 0.45,
+                radial(angle + pi / 2) * 0.16,
                 pick([azure, turquoise, verdigris]),
             )
 

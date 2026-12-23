@@ -83,7 +83,7 @@ def medallion(p, r, c, spokes=8, normal=front):
             band(center + d * (r * 0.61), r * 0.222, 0.025, night, 8, normal)
 
 
-def vine(p, length, flower=None, drift=0, colors=leaf):
+def vine(p, length, flower=None, drift=0, colors=leaf, frond=None):
     p = V(p)
     steps = max(3, int(length * 7))
     for i in range(steps):
@@ -94,6 +94,9 @@ def vine(p, length, flower=None, drift=0, colors=leaf):
             w = v.cross(front) * 0.47
             mid = q + v * 0.337 + front * 0.038
             c = pick(colors)
+            if frond:
+                frond(q, v, w, c)
+                continue
             face(c, q, mid - w, q + v)
             face(tone(c, 1.29), q, q + v, mid + w)
         if flower and i % 3 == 0:
