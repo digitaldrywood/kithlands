@@ -425,7 +425,7 @@ func update(
 		loot_id = next
 		if not down:
 			loot_lift = 0.
-	if not visible or goal.distance_to(position) > 4.8 or (was_down and hostile and not down):
+	if not visible or goal.distance_to(position) > 4.8 or (hostile and was_down != down):
 		position = goal
 		_stride.reset(goal)
 		_pending_heading = Vector3.ZERO

@@ -23,9 +23,34 @@ func _run() -> void:
 	camera.size = 6.
 	camera.rotation.x = -PI / 2.
 	for kind in Actor.HEIGHTS:
+		_moving_drop(kind)
 		_trial(kind)
 	print("Loot rests, release, respawn and fallback • ", Actor.HEIGHTS.size(), " families • ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _moving_drop(kind: String) -> void:
+	var grid := preload("res://field_footing.gd").new()
+	for x in range(-20, 45):
+		for z in range(-16, 17):
+			grid._land[Vector2i(x, z)] = .4 + .0125 * x
+	var actor := Actor.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.ground = grid
+	var info := {"id": "runner", "kind": kind, "x": 0., "z": 0., "hp": 3, "name": kind, "level": 1, "cast": ""}
+	actor.spawn(info, true)
+	actor.update(info, true, 4., null)
+	info.x = 1.
+	actor.update(info, true, 3., null)
+	actor._process(1. / 60.)
+	info.x = 3.
+	info.hp = 0
+	info.loot_id = "hill"
+	actor.update(info, false, 1., null)
+	actor._process(.99)
+	_check(actor.visible and actor.position.is_equal_approx(Vector3(3., .7, 0.)), kind + " dropped at " + str(actor.position))
+	actor.free()
 
 
 func _trial(kind: String) -> void:
