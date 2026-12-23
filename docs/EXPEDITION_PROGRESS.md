@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Coats in daylight
+
+[The bay at the bridge](proofs/expedition-bridge-turn-7vak9KTi/coat.webp) shows Metal, the earlier Chrome build and the updated Chrome build from top to bottom. The browser now lifts the base color before adding the pattern of the hair. In the first uphill view the flank averaged RGB 147, 69, 44 on Metal. Chrome moved from 87, 51, 36 to 126, 62, 41. This samples one 24 by 20 pixel patch at 357, 333 in the 960 by 540 version of climb03. Chrome still has darker shadows across the scene.
+
+[Nine stable previews](proofs/expedition-bridge-turn-7vak9KTi/stable.webp) show rest, run, jump and return to rest in the release browser build. All nine passed KITHLANDS_RIDER set to the founder ID with node client/e2e/expedition-mount.mjs 23521 --preview-only. The lynx’s cheeks and boots of white fur are very bright in the stable. The ram retains the curls in its fleece and the boar’s bristles remain distinct from the seams of fire. The full Go suite passed with make test. Both modes of node client/e2e/expedition-turn.mjs 23521 --keepsake --speaker-left passed, including --reduced.
+
 ## December 22 · Mounted turns on uneven frames
 
 The outside hoof snapped forward when a short frame followed a long one. The stride limit reacted to the instantaneous turn rate even as the legs steered along a smoothed curve. Both now use the same curve. On the bay the old cap changed by about 11 cm in 6.25 ms.

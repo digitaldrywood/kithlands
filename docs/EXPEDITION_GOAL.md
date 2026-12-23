@@ -390,7 +390,7 @@ Choose work by its effect on play. Fix lost progress, blockers and confusing out
 - [x] [Warn when moving into attack range may draw another patrol](EXPEDITION_PROGRESS.md#december-19--before-a-linked-pull)
 - [x] [Remember a conversation while updating the next lead](EXPEDITION_PROGRESS.md#december-19--linns-original-clue)
 - [x] [Refresh open comparisons as items change](EXPEDITION_PROGRESS.md#december-19--live-inventory-comparisons)
-- [x] [Distinguish fleece, bristles, hide and plumage in the stable](EXPEDITION_PROGRESS.md#december-19--the-nine-stable-coats)
+- [x] [Distinguish fleece, bristles, hide and plumage in the stable](EXPEDITION_PROGRESS.md#december-19--the-nine-stable-coats) · [Coats in daylight](EXPEDITION_PROGRESS.md#december-22--coats-in-daylight)
 - [x] [Let mounted riders support their weight in the stirrups](EXPEDITION_PROGRESS.md#december-18--riding-through-the-stride)
 - [x] [Keep the healing preview clear of the leader](EXPEDITION_PROGRESS.md#december-18--reading-a-skill-during-combat)
 - [x] [Show dodge behavior in Party Orders](EXPEDITION_PROGRESS.md#december-18--when-companions-dodge)

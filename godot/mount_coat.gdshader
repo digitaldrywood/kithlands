@@ -48,7 +48,8 @@ void fragment() {
 		dapples = smoothstep(1.18, 1.84, wave + fur * .94) * dapple * (1. - softness);
 	}
 	float value = 1. + ((fibres ? .94 : 1.25) * fur + dapples - .64 * (1. - detail.b)) * grain_strength;
-	ALBEDO = COLOR.rgb * value;
+	vec3 dye = OUTPUT_IS_SRGB ? pow(max(COLOR.rgb, vec3(0.)), vec3(.70)) : COLOR.rgb;
+	ALBEDO = dye * value;
 	ROUGHNESS = clamp(1. - gloss - .32 * fur, .24, .96);
 	SPECULAR = .35 + .36 * gloss;
 	NORMAL = normalize(n + (bend - n * dot(bend, n)) * relief * grain_strength);
