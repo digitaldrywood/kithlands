@@ -15,7 +15,8 @@ var _sampling := false
 var _failed := false
 var _track_weather := OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
-var _beyond := _tracks or OS.get_environment("FIELD_BEYOND") == "1"
+var _caverns := OS.get_environment("FIELD_CAVERNS") == "1"
+var _beyond := _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
@@ -574,7 +575,8 @@ func _tour() -> void:
 		exposures = "exposures=1" in flags
 		_track_weather = "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
-		_beyond = _tracks or "beyond=1" in flags
+		_caverns = "caverns=1" in flags
+		_beyond = _caverns or _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
@@ -2199,7 +2201,11 @@ func _beyond_study() -> void:
 		"clinker": Vector2(15, 321), "rime": Vector2(-6, 397), "delta": Vector2(6, 486),
 		"vault": Vector2(208, 0), "court": Vector2(350, 22),
 	}
-	if _tracks:
+	if _caverns:
+		anchors = {
+			"hound": Vector2(350, -44), "belfry": Vector2(296, 0), "lock": Vector2(246, -106),
+		}
+	elif _tracks:
 		anchors = {
 			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),
 			"rime": Vector2(34, 400), "delta": Vector2(28, 482), "fenn": Vector2(520, -120),
@@ -2214,7 +2220,7 @@ func _beyond_study() -> void:
 		var packet := baseline.duplicate(true)
 		_stage_region(packet, {"id": "", "name": ""})
 		packet.erase("contract_id")
-		packet.sky.place = "vale" if place in ["vault", "court"] or anchor.x > 400. else place
+		packet.sky.place = "vale" if _caverns or place in ["vault", "court"] or anchor.x > 400. else place
 		packet.sky.look = "sun"
 		packet.sky.minute = 720
 		packet.sky.weather = "Fair"
