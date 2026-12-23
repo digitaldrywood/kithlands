@@ -13,6 +13,7 @@ var _sampling := false
 var _failed := false
 var _beyond := OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
+var _rails := OS.get_environment("FIELD_RAILS") == "1"
 var _foundations := OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
 var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
@@ -476,6 +477,7 @@ func _tour() -> void:
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		_beyond = "beyond=1" in flags
+		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
 		garden = "garden=1" in flags
 		patrol_sites = "patrol_sites=1" in flags
@@ -512,7 +514,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _beyond or _foundations or _banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
+	benchmark = benchmark or _beyond or _rails or _foundations or _banks or caches or patrol_sites or bounce or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -574,7 +576,7 @@ func _tour() -> void:
 		route = ["kest"]
 	if _banks:
 		route = ["alden", "rook", "oren", "sol"]
-	elif caches or patrol_sites or _foundations or not climate_fronts.is_empty():
+	elif caches or patrol_sites or _rails or _foundations or not climate_fronts.is_empty():
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
@@ -644,8 +646,8 @@ func _tour() -> void:
 			await _roost_study()
 		elif far_planes:
 			await _far_plane_study(place, snapshot)
-		elif _banks or _foundations or not climate_fronts.is_empty():
-			await _climate_study(place, snapshot, snapshot.sky.weather if _foundations or _banks else climate_fronts[place])
+		elif _banks or _rails or _foundations or not climate_fronts.is_empty():
+			await _climate_study(place, snapshot, snapshot.sky.weather if _rails or _foundations or _banks else climate_fronts[place])
 		elif riding:
 			await _rider_grade(snapshot, landmark, bound)
 		elif patrol_sites:
@@ -2029,6 +2031,8 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		game.camera.global_position = target + Vector3(-11., 2.65, 2.)
 		_focus_study(target)
 	var views := ["house", "hall"] if _foundations else ["sun", "moon", "weather"]
+	if _rails:
+		views = ["verge", "crossing"]
 	if _banks:
 		views = ["bank", "basin"]
 		target = _bank_target(place)
@@ -2037,7 +2041,26 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			_failed = true
 			return
 	for view in views:
-		if _banks:
+		if _rails:
+			var chapter: Dictionary = game.region.prologues[place]
+			var grade = game.region.footing.grade(Vector3(chapter.center.x, 0., chapter.center.y))
+			var span: Vector2 = chapter.center + preload("res://homeland_vistas.gd").PASS[place]
+			var road: Vector2 = grade.gradient.normalized()
+			var side := road.orthogonal()
+			var edge := span + side * 2.49
+			var lead = game.actors[game.state.party[int(game.state.leader)].id]
+			lead.set_process(false)
+			lead.position = Vector3(edge.x, 0., edge.y)
+			lead.position.y = lead._surface_height(lead.position)
+			lead.rotation.y = atan2(road.x, road.y)
+			game.weather.track(game.state, game.actors)
+			var focus := edge if view == "verge" else span
+			var eye := road * -3.8 - side * 2.8 if view == "verge" else road * -8. + side * 4.
+			target = Vector3(focus.x, grade.height(focus) + .85, focus.y)
+			game.camera.global_position = target + Vector3(eye.x, 1.4 if view == "verge" else 6., eye.y)
+			_focus_study(target)
+			report.look = "sun"
+		elif _banks:
 			var eye := Vector3(2.6, 4.5, 6.2) if view == "bank" else Vector3(-5.5, 10., 9.)
 			game.camera.global_position = target + eye
 			_focus_study(target)
@@ -2060,6 +2083,8 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		await get_tree().create_timer(.8).timeout
 		await RenderingServer.frame_post_draw
 		await _capture_climate(place, view, game.region._active_land)
+	if _rails:
+		game.actors[game.state.party[int(game.state.leader)].id].set_process(true)
 	if _ridges and _booths:
 		report.look = "sun"
 		game.climate.update(game.center, place, true, false, report)

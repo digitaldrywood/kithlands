@@ -118,19 +118,24 @@ const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const farPlanes = process.env.FIELD_FAR_PLANES === "1";
 const foundations = process.env.FIELD_FOUNDATIONS === "1";
+const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
 const beyond = process.env.FIELD_BEYOND === "1";
-const pairedClimate = banks || foundations || beyond;
+const pairedClimate = rails || banks || foundations || beyond;
 const climate = pairedClimate || process.env.FIELD_CLIMATE === "1";
-if ([banks, foundations, beyond].filter(Boolean).length > 1)
-  throw Error("Run FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately");
-const climateViews = beyond
-  ? ["wide", "near"]
-  : banks
-    ? ["bank", "basin"]
-    : foundations
-      ? ["house", "hall"]
-      : ["sun", "moon", "weather"];
+if ([rails, banks, foundations, beyond].filter(Boolean).length > 1)
+  throw Error(
+    "Run FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
+  );
+const climateViews = rails
+  ? ["verge", "crossing"]
+  : beyond
+    ? ["wide", "near"]
+    : banks
+      ? ["bank", "basin"]
+      : foundations
+        ? ["house", "hall"]
+        : ["sun", "moon", "weather"];
 if (
   pairedClimate &&
   (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
@@ -1082,6 +1087,7 @@ async function capture(dir) {
         (climate ? "&climate=1" : "") +
         (foundations ? "&foundations=1" : "") +
         (banks ? "&banks=1" : "") +
+        (rails ? "&rails=1" : "") +
         (beyond ? "&beyond=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"
