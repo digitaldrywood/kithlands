@@ -1959,7 +1959,8 @@ func _beyond_study() -> void:
 		var active: String = game.climate.district if game.climate.district else game.climate.active
 		if active.is_empty():
 			active = "vale"
-		var target: Vector3 = game.center + Vector3.UP * .93
+		game.camera.far = 42.
+		var target := Vector3(anchor.x, game.center.y + .93, anchor.y)
 		for view in ["wide", "near"]:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
 			game.camera.global_position = target + eye

@@ -289,12 +289,9 @@ function checkClimate(views, fronts) {
         !Number.isFinite(sample.curve) ||
         (sample.layered ? sample.curve <= 0 : sample.curve !== 0) ||
         sample.active !== place ||
-        (sample.front !== (view === "weather" ? front : clear) &&
-          !(beyond && front === "" && sample.front === "")) ||
+        sample.front !== (view === "weather" || beyond ? front : clear) ||
         sample.hour !== (view === "moon" ? 22 : 12) ||
-        (beyond
-          ? !Number.isFinite(sample.far) || sample.far < 36 || sample.far > 140
-          : sample.far !== 42) ||
+        sample.far !== 42 ||
         !(sample.calls > 0) ||
         !(sample.sun > 0)
       )
