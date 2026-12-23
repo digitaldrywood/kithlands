@@ -83,6 +83,23 @@ if (workshop) {
   if (reserve) {
     // Two compatible tanks, only one in the active party. Leave a single
     // loose helmet so we can see which pack won after a save and reload.
+    const world = JSON.parse(
+      readFileSync(join(root, "shared", "field_world.json"), "utf8"),
+    );
+    const storage = JSON.parse(
+      readFileSync(join(root, "shared", "field_storage.json"), "utf8"),
+    );
+    const vault = world.sites.find((site) =>
+      storage.vault_sites.includes(site.id),
+    );
+    assert(vault);
+    const leader = fixture.Members[fixture.Leader];
+    const dx = vault.x - leader.x;
+    const dz = vault.z - leader.z;
+    for (const member of fixture.Members) {
+      member.x += dx;
+      member.z += dz;
+    }
     fixture.Unlocked.brin = true;
     fixture.pack_filters = { brin: "armor" };
     fixture.Equipment = fixture.Equipment.slice(0, 1);
@@ -807,6 +824,13 @@ try {
     assert.deepEqual(errors, []);
     console.log("PASS · Alden took the helmet, Brin took the boots");
   } else if (reserve) {
+    async function closePacksAndEquipment() {
+      await page.keyboard.press("Escape");
+      await snapshot();
+      await page.keyboard.press("Escape");
+      await snapshot();
+    }
+    assert(start.storage.accessible, "Start at a kingdom vault");
     const packs = start.storage.packs;
     assert.equal(packs.company.used, 1);
     assert.equal(packs.alden.filter, "any");
@@ -822,7 +846,7 @@ try {
     assert.equal(packed.storage.packs.alden.used, 0);
     assert.equal(packed.storage.packs.company.used, 0);
     await shot("reserved");
-    await page.keyboard.press("Escape");
+    await closePacksAndEquipment();
     const restored = await reloadAdventure();
     assert.equal(restored.storage.packs.brin.used, 1);
     assert.equal(restored.storage.packs.alden.used, 0);
@@ -831,12 +855,12 @@ try {
     await page.keyboard.press("i");
     await shot("reloaded");
     await click(677, 610);
+    await click(937, 260);
     await click(935, 210);
     await shot("picker");
     const selected = snapshot((f) => f.storage?.fitting === "brin");
     await page.mouse.click(912, 362);
     await selected;
-    await click(937, 260);
     await shot("recovered");
     await click(1154, 322);
     const stored = await snapshot((f) => f.storage?.count === 1);
@@ -853,10 +877,12 @@ try {
     await shot("returned");
     // Carry that same helmet beyond the camp boundary. Reserve gear
     // should no longer be a candidate, even with a matching filter.
-    await page.keyboard.press("Escape");
+    await closePacksAndEquipment();
     await page.keyboard.down("e");
     try {
-      await snapshot((f) => f.storage && !f.storage.accessible && !f.combat);
+      await snapshot(
+        (f) => f.storage && !f.storage.accessible && !f.can_swap && !f.combat,
+      );
     } finally {
       await page.keyboard.up("e");
     }

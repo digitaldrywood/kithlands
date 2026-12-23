@@ -8,6 +8,8 @@ On bd77ba45, enemy names, cast warnings and instructor labels use their unshifte
 
 I inspected the [handoff, recruitment and quest views](proofs/expedition-roster-dZCmUgma/party.webp). I ran node client/e2e/expedition-party.mjs 23633 --recruit with the roster change, then node client/e2e/expedition-party-battle.mjs 23636 --handoff-run and node client/e2e/expedition-turn.mjs 23636 --hero=fenn --opening --resident-reminder --speaker-map --track-giver --visit-giver with both changes. All passed. The pack served on port 23403 matched the 23636 export and the save matched its pre-restart copy. The installed Mac build is still on 50a8937f.
 
+I also ran node client/e2e/expedition-party.mjs 23636 --reserve. The [helmet transfer](proofs/expedition-roster-dZCmUgma/gear.webp) starts at a kingdom vault. Brin’s armor filter claimed the helmet while he was in reserve. The test closed both bag and equipment panels, reloaded the adventure, recovered the helmet from Brin, stored it in the vault and withdrew it to the company bag. Outside vault range the party could still swap members. After walking beyond the swap boundary as well, auto-pack sent the same helmet to Alden. The changes are confined to the test fixture and interactions.
+
 ## December 23 · Wings around a dive
 
 Blot’s diving attack now draws four pale wings around the landing area. A dark edge separates the moving gold ring from bright ground. The attack still covers the same 2.35 metres and lands at the same time. The [matched views](proofs/expedition-dive-IS5vSuck/warning.webp) show the old circle on the left and the new warning on the right. Read down the rows for Metal, Chrome and Chrome with reduced motion. Compare within each row because these are separate fights.
