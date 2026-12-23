@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Reflections under the arches
+
+Sunwash’s arches now have chamfered stone foundations down to 1.26 m below grade. The Brine chapel already reached the channel floor, so it gained three masonry courses and a moss band around the tide line. The Sunwash Blender rebuild reproduced the same file and added 13,512 bytes. Compare [the roads on Metal and Chrome](proofs/expedition-piers-t3YTEE7g/roads.webp) at f60e54e4. FIELD_TRACKS=1 matched 18 near and wide camera poses.
+
+[Across the channel](proofs/expedition-piers-t3YTEE7g/pillars.webp), the left column shows the water with the reflection disabled, the right with it enabled. The low camera in field_tile_lifetime_test.gd uses STUDIO_OUT for these embedded Metal views. The water shader approximates the stone shafts with wave-distorted silhouettes. It omits the upper arch, hanging lamps and moving characters. The 218,424-byte field encodes 44 supports. The test checked every pillar center against the placed arch, including quarter turns, within 2.5 cm.
+
+The first basin camera hit a stone in Sol. At 30fd6a48, FIELD_BANKS=1 matched eight camera poses. Compare [Alden’s mill channel, Oren’s landing, Sol’s ruins and Rook’s molten channel](proofs/expedition-piers-t3YTEE7g/basins.webp), Metal above Chrome. The three water homelands use their own bank and tree contact maps. Rook retains lava. The headless tests for water, tile normals, tile lifetime, passages, ground weather and regional climate passed. The full make test run passed, with mill_preview taking 1464.135 seconds. All nine native starter checks passed on the ad hoc Mac build. The live browser pack matched its export and the preview save matched its backup.
+
 ## December 23 · Far Roads shallows
 
 The old flat water tile supplied a constant depth to the shader. Now the terrain heights at each corner of a triangle determine where ripples fade, the bed lightens and foam breaks. Dry tiles skip the water mesh. The molten channel retains its own surface. Compare [Brine](proofs/expedition-shore-2HZb9fNi/brine.webp) and [the Delta](proofs/expedition-shore-2HZb9fNi/delta.webp), with Metal above Chrome. Pillars still lack local reflections.
