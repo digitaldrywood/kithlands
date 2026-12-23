@@ -960,9 +960,7 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 		return
 	}
 	signature := f.signatures()
-	if f.applySparkControl(target, i, level) {
-		f.stopCast(target)
-	}
+	interrupt := f.applySparkControl(target, i, level)
 	// Select the plan before a lethal primary hit can end Boss mode.
 	// The original target is paid for, but a bounce can find a new add
 	// during the cast. Check the actual second target at impact.
@@ -973,7 +971,7 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 		}
 	}
 	before := target.HP
-	f.hit(target, i, f.sparkPower(i, target, level), "spark")
+	f.resolveHit(target, i, f.sparkPower(i, target, level), "spark", "", interrupt)
 	if f.hero(f.Lineup[i]).ClassID == "song" {
 		if signature {
 			if target.HP < before {

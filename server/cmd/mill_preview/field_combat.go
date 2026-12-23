@@ -447,16 +447,16 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		f.castSlash(target)
 	case "interrupt":
 		if target != nil {
-			target.Stun = 2 + f.talent(tank, "stun")
+			duration := 2 + f.talent(tank, "stun")
 			if target.Phase > 1 {
-				target.Stun = .8
+				duration = .8
 			}
-			f.stopCast(target)
+			target.Stun = max(target.Stun, duration)
 			target.Timer = 1.5
 			if target.Level >= 3 && f.elite(target) {
 				target.Timer = 0
 			}
-			f.hit(target, tank, 4+level, id)
+			f.resolveHit(target, tank, 4+level, id, "", true)
 		}
 	case "rush":
 		if target != nil {
@@ -528,6 +528,10 @@ func (f *fieldSession) damageAfterWeakness(amount int) int {
 }
 
 func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom string) {
+	f.resolveHit(e, actor, amount, kind, bounceFrom, false)
+}
+
+func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFrom string, interrupt bool) {
 	if e.HP <= 0 || e.Returning {
 		return
 	}
@@ -543,6 +547,9 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 	} else {
 		power, _, _ := f.bonus(actor)
 		amount = f.attackImpact(e, actor, amount+power+f.huntImpact(e, actor), kind)
+	}
+	if interrupt {
+		f.stopCast(e)
 	}
 	amount = min(e.HP, f.damageAfterWeakness(amount))
 	e.HP -= amount
@@ -1406,7 +1413,12 @@ func (f *fieldSession) fight(dt float64) {
 		_, _, regen, haste, _ := f.memberBonuses(i)
 		f.Mana[i] = min(100, f.Mana[i]+dt*float64(4+regen))
 		speed := f.attackSpeed(i, haste, f.Haste > 0)
-		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
+		carry := 0.
+		if f.Attack[i] > 0 {
+			remaining := f.Attack[i] - dt*speed
+			f.Attack[i] = max(0, remaining)
+			carry = max(0, -remaining)
+		}
 		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.channeling(i) || (i == f.Leader && f.rallying) {
 			continue
 		}
@@ -1420,7 +1432,7 @@ func (f *fieldSession) fight(dt float64) {
 				level := f.heroLevel(f.Lineup[i])
 				f.decisions[i] = "Healing"
 				f.heal(i, ally, basicHealAmount(level))
-				f.Attack[i] = 3.2
+				f.Attack[i] = 3.2 - carry
 				f.Mana[i] -= 7
 				if f.Progress.Size == 1 {
 					f.Cooldowns["solo-mend"] = f.Attack[i] + 1
@@ -1452,6 +1464,7 @@ func (f *fieldSession) fight(dt float64) {
 			f.hit(target, i, f.healerStrike(i), "attack")
 			f.Attack[i] = healerAttackInterval
 		}
+		f.Attack[i] = max(0, f.Attack[i]-carry)
 		if target.HP < hp {
 			f.releaseRhythm(i, target, -1)
 		}

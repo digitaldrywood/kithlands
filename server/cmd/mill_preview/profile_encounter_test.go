@@ -584,3 +584,34 @@ func TestProfileOpeningCast(t *testing.T) {
 		t.Fatal("lost manual opening cast on takeover", before, e.HP, e.Chasing, g.events)
 	}
 }
+
+func TestInterruptRelicProjection(t *testing.T) {
+	for _, tc := range []struct {
+		actor        int
+		skill, relic string
+	}{{tank, "interrupt", "mint_bell"}, {striker, "spark", "frostglass"}} {
+		f := fresh(t)
+		f.unlock("vara")
+		f.unlock("mira")
+		_, e := startProfileFight(t, f)
+		f.questItem("relics", 1)
+		f.Equipment = append(f.Equipment, fieldItem{Slot: "charm", OwnerID: f.Lineup[tc.actor], Equipped: true, Relic: tc.relic})
+		e.Remaining = 1
+		level := f.heroLevel(f.Lineup[tc.actor])
+		base := 4 + level
+		if tc.actor == striker {
+			base = f.sparkPower(striker, e, level)
+		}
+		for hit := range 2 {
+			if (f.activeHuntRelic(e, tc.actor) != nil) != (hit == 0) {
+				t.Fatalf("%s incorrect activation at hit %d", tc.relic, hit)
+			}
+			damage, threat := f.projectAttack(tc.actor, e, base, tc.skill)
+			hp, prior := e.HP, e.Threat[tc.actor]
+			f.resolveCast(tc.skill, e)
+			if e.Remaining != 0 || hp-e.HP != damage || math.Abs(e.Threat[tc.actor]-prior-threat) > 1e-8 {
+				t.Errorf("%s hit %d dealt %d with %.2f threat, expected %d and %.2f", tc.relic, hit, hp-e.HP, e.Threat[tc.actor]-prior, damage, threat)
+			}
+		}
+	}
+}

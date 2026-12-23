@@ -1178,3 +1178,53 @@ func TestTalentFractionChannels(t *testing.T) {
 		}
 	}
 }
+
+func TestTalentTempoCadence(t *testing.T) {
+	for _, interval := range []float64{healerAttackInterval, 3.2} {
+		f := marchingTrio(t)
+		f.awardXP(5020)
+		trainNode(t, f, "mira", 5)
+		_, e := startProfileFight(t, f)
+		f.transferLeadership(healer)
+		e.Timer, e.HP, e.MaxHP = 300, 100000, 100000
+		f.Attack = [3]float64{300, 300, 0}
+		_, _, _, haste, _ := f.memberBonuses(healer)
+		speed := f.attackSpeed(healer, haste, false)
+		if f.talent(healer, "tempo") <= 0 {
+			t.Fatal("missing speed rank")
+		}
+		actions := 0
+		for tick := 0; tick < 1500; tick++ {
+			if interval == 3.2 {
+				f.Progress.HP[tank] = 1
+			}
+			before := f.Attack[healer]
+			f.fight(combatStep)
+			if f.Attack[healer] > before {
+				ideal := float64(actions) * interval / speed
+				elapsed := float64(tick) * combatStep
+				if elapsed < ideal-1e-8 || elapsed > ideal+combatStep+1e-8 {
+					t.Fatalf("interval %g, speed %g, action %d at %.3fs, expected %.3fs", interval, speed, actions, elapsed, ideal)
+				}
+				actions++
+			}
+		}
+		if actions < 20 {
+			t.Fatalf("only %d actions", actions)
+		}
+	}
+}
+
+func TestDazeOverlap(t *testing.T) {
+	for _, tc := range []struct {
+		phase        int
+		freeze, want float64
+	}{{1, 2.8, 2.8}, {1, 0, 2}, {2, 1.12, 1.12}, {2, 0, .8}} {
+		f, e := profileParty(t)
+		e.Phase, e.Stun = tc.phase, tc.freeze
+		f.resolveCast("interrupt", e)
+		if e.Stun != tc.want {
+			t.Errorf("phase %d, freeze %g: got %g, want %g", tc.phase, tc.freeze, e.Stun, tc.want)
+		}
+	}
+}
