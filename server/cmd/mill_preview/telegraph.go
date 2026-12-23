@@ -80,7 +80,7 @@ type impactSequence struct {
 
 func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, guarded bool) int {
 	if seq.loss == 0 {
-		seq.balance = f.talentFractions[j]
+		seq.balance = f.talentBalance(j)
 	}
 	hp := f.Progress.HP[j] - seq.loss
 	damage := f.hitValue(e, j, hp, f.announcedPower(e), true, guarded, &seq.balance)

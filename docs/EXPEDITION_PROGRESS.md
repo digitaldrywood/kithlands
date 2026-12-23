@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Keeping earned bonuses
+
+The server saves nine rounding balances per hero and career. Four strikes of seven damage with a 2% talent total 29 even when the player reloads after every strike. Before the fix they totaled 28. Changing careers or benching a hero keeps that progress separate. Refunding a build clears its balances. Older saves start with zero remainders because previous builds never recorded them.
+
+A reserve with 99 mana used to return at 35/41 HP after gaining a level. Reserves now gain the same health per level as active heroes while keeping their injuries and mana. Prior missing health cannot be distinguished from an injury.
+
+Run go test ./cmd/mill_preview -run 'TestTalentFraction|TestFieldReserveLevelHealth' -count=1 from server. The checks include a mentored reserve with a seven HP wound, both signs of rounding across all three party members, invalid remainders, switching classes, refunding and reloading. TestSaveArchive resumed six local save copies and checked 19 quest levels. Chrome completed the five Vanguard purchases and reload in expedition-talents.mjs --percent.
+
 ## December 23 · Street lamps and night watch
 
 Each settlement now builds one street lamp mesh and places four copies beside the market and summit. The light follows the center of the glass. Fenn’s shell excludes its own street light to keep the nacre visible. The exterior checks measure all 36 light positions in both rendering modes. The settlement checks cover the ground anchor, normals, glass coordinates and a ceiling of 1,200 triangles per design.
@@ -180,7 +188,7 @@ TestTalentSignatureBonuses checks both the upcoming spell and the learned spell.
 
 [Vanguard at one rank](proofs/expedition-scaling-oSSVpUcu/rank-1.webp), [four ranks](proofs/expedition-scaling-oSSVpUcu/rank-4.webp) and [five ranks](proofs/expedition-scaling-oSSVpUcu/rank-5.webp) shows the trained percentage in brackets. A five-rank primary strike gets 10% after weapon power. The other eligible damage bonuses add to that percentage before rounding. The second tree lets a central talent lead to either fork. The [third tree](proofs/expedition-scaling-oSSVpUcu/panel-anchor-alt-2-fork.webp) has two alternate approaches from the second row. Confirming a path still excludes its rival. Purchased talent indices are unchanged.
 
-The server tracks fractional damage, healing, mitigation, mana savings, drains, techniques and keystones separately. Previews read the balance without spending it. The fractional remainder is temporary and can be lost on a reload, party slot change, class change or reset. Damage taken stays at least one. Cooldowns and effect durations still use seconds. The party level cap stays at 15.
+The server tracks fractional damage, healing, mitigation, mana savings, drains, techniques and keystones separately. Previews read the balance without spending it. The first implementation discarded remainders on reload. See [Keeping earned bonuses](#december-23--keeping-earned-bonuses) for the save fix. Damage taken stays at least one. Cooldowns and effect durations still use seconds. The party level cap stays at 15.
 
 Group healing previews carry the healer’s fraction from one ally to the next. Incoming attacks use the order in which warnings expire, including one use of Intercede and the health threshold for Resolve. The party and HUD calculate these outcomes without spending the live bonus. In TestTalentGroupForecast the second ally gets 48 healing and the other two get 47. In TestTalentBlastForecast two hits deal 21 damage together. TestTalentResolveForecast covers a first hit that drops the tank below half health.
 

@@ -472,8 +472,8 @@ func TestTechniqueFractionalSplash(t *testing.T) {
 	scatter := techniqueCast{technique: technique{Effect: "scatter"}, actor: striker, target: &f.Foes[0], base: 13, value: .1}
 	var deny tacticProfile
 	scatter.profile = &deny
-	before := f.talentFractions
-	if scatter.apply(f, 1, "") || f.talentFractions != before {
+	before := partyFractions(f)
+	if scatter.apply(f, 1, "") || partyFractions(f) != before {
 		t.Fatal("rejected attack advanced a fractional bonus")
 	}
 	scatter.profile = nil
@@ -486,9 +486,9 @@ func TestTechniqueFractionalSplash(t *testing.T) {
 		t.Fatal("splash did not carry exactly once per cast", f.events)
 	}
 	nectar := techniqueCast{technique: technique{Effect: "nectar"}, actor: healer, value: .04, base: 13}
-	before = f.talentFractions
+	before = partyFractions(f)
 	for range 5 {
-		if nectar.nectarAmount(f, 6, false) != 2 || f.talentFractions != before {
+		if nectar.nectarAmount(f, 6, false) != 2 || partyFractions(f) != before {
 			t.Fatal("Nectar forecast consumed a fraction or exceeded three foes")
 		}
 	}

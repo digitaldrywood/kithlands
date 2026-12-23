@@ -104,8 +104,8 @@ func TestTalentFinisherRates(t *testing.T) {
 				t.Fatalf("%s restored %d over twenty casts, expected %d", bonus.Effect, total, capacity)
 			}
 		}
-		before := f.talentFractions
-		if echo.apply(f, striker, foe, &tacticProfile{}) || before != f.talentFractions {
+		before := partyFractions(f)
+		if echo.apply(f, striker, foe, &tacticProfile{}) || before != partyFractions(f) {
 			t.Fatal("denied echo changed the next hit")
 		}
 		f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: 30}

@@ -651,14 +651,14 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool) {
 	if f.Progress.HP[target] <= 0 {
 		return
 	}
-	event := f.aid(&f.Progress, source, target, f.healValue(source, target, amount, &f.talentFractions[source]))
+	event := f.aid(&f.Progress, source, target, f.healValue(source, target, amount, nil))
 	if event.Amount != 0 {
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive})
 	}
 }
 
 func (f *fieldSession) healingAmount(source, target, amount int) int {
-	balance := f.talentFractions[source]
+	balance := f.talentBalance(source)
 	return f.healValue(source, target, amount, &balance)
 }
 
@@ -1173,7 +1173,7 @@ func normalAbsorb(armor int) int {
 }
 
 func (f *fieldSession) incomingDamage(e *foeState, victim, power int, heavy, guarded bool) int {
-	balance := f.talentFractions[victim]
+	balance := f.talentBalance(victim)
 	return f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, guarded, &balance)
 }
 
@@ -1200,7 +1200,7 @@ func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guard
 }
 
 func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast string, depth float64) bool {
-	amount := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), &f.talentFractions[victim])
+	amount := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), nil)
 	amount = f.absorbIntercede(victim, amount)
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount

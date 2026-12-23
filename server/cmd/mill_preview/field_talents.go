@@ -284,10 +284,14 @@ const (
 	talentChannels
 )
 
-type talentFractions struct {
-	hero  string
-	class string
-	carry [talentChannels]int
+const talentScale = 10000
+
+type talentFractions [talentChannels]int16
+
+func (f *fieldSession) talentBalance(i int) talentFractions {
+	id := f.Lineup[i]
+	slot := f.rules.Mastery.Trees.Classes[f.hero(id).Trait].Slot
+	return f.Masteries[id].Fractions[slot]
 }
 
 func (f *fieldSession) talentDelta(i int, channel talentChannel, amount int, rate float64, apply bool) int {
@@ -295,9 +299,9 @@ func (f *fieldSession) talentDelta(i int, channel talentChannel, amount int, rat
 		return 0
 	}
 	if apply {
-		return f.scaleTalent(i, channel, amount, rate, &f.talentFractions[i])
+		return f.scaleTalent(i, channel, amount, rate, nil)
 	}
-	balance := f.talentFractions[i]
+	balance := f.talentBalance(i)
 	return f.scaleTalent(i, channel, amount, rate, &balance)
 }
 
@@ -305,15 +309,21 @@ func (f *fieldSession) scaleTalent(i int, channel talentChannel, amount int, rat
 	if rate <= 0 || amount <= 0 {
 		return 0
 	}
-	const scale = 10000
-	id := f.Lineup[i]
-	class := f.ClassChoices[id]
-	if balance.hero != id || balance.class != class {
-		*balance = talentFractions{hero: id, class: class}
+	if balance != nil {
+		return balance.apply(channel, amount, rate)
 	}
-	value := amount*int(math.Round(rate*scale)) + balance.carry[channel]
-	delta := (value + scale/2) / scale
-	balance.carry[channel] = value - delta*scale
+	id := f.Lineup[i]
+	slot := f.rules.Mastery.Trees.Classes[f.hero(id).Trait].Slot
+	t := f.Masteries[id]
+	delta := t.Fractions[slot].apply(channel, amount, rate)
+	f.Masteries[id] = t
+	return delta
+}
+
+func (balance *talentFractions) apply(channel talentChannel, amount int, rate float64) int {
+	value := amount*int(math.Round(rate*talentScale)) + int(balance[channel])
+	delta := (value + talentScale/2) / talentScale
+	balance[channel] = int16(value - delta*talentScale)
 	return delta
 }
 
@@ -549,7 +559,12 @@ func (f *fieldSession) checkTraining(s *expedition) error {
 			return fmt.Errorf("invalid training for %s", id)
 		}
 		for slot, mask := range t.Builds {
-			if mask == 0 && t.Ranks[slot] == "" && t.LegacyRanks[slot] == "" {
+			for _, fraction := range t.Fractions[slot] {
+				if fraction < -talentScale/2 || fraction >= talentScale/2 {
+					return fmt.Errorf("invalid talent remainder for %s", id)
+				}
+			}
+			if mask == 0 && t.Ranks[slot] == "" && t.LegacyRanks[slot] == "" && t.Fractions[slot] == (talentFractions{}) {
 				continue
 			}
 			allowed := slices.ContainsFunc(h.Classes, func(c classCard) bool { return b.Classes[c.Trait].Slot == slot })
@@ -688,11 +703,7 @@ func (f *fieldSession) chooseTalent(id, action string) {
 		t.Builds[slot] = 0
 		t.Ranks[slot] = ""
 		t.LegacyRanks[slot] = ""
-		for i, balance := range f.talentFractions {
-			if balance.hero == id {
-				f.talentFractions[i] = talentFractions{}
-			}
-		}
+		t.Fractions[slot] = talentFractions{}
 		f.Progress.Message = fmt.Sprintf("%s • Talent points refunded for %d gold", h.Name, v.ResetCost)
 	} else {
 		matches := func(c talentChoice) bool { return c.Action == key }

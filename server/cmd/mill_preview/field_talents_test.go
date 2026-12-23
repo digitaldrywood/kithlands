@@ -48,7 +48,7 @@ func TestTalentBranches(t *testing.T) {
 		t.Fatal("stale purchase")
 	}
 	trainNode(t, f, "alden", 1)
-	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, f.Progress.HP[0], 100, true, f.guarded(0), &f.talentFractions[0]) != 99 {
+	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, f.Progress.HP[0], 100, true, f.guarded(0), nil) != 99 {
 		t.Fatal("overspent or no mitigation")
 	}
 	f.cast("guard")
@@ -171,7 +171,7 @@ func TestTalentRoles(t *testing.T) {
 		t.Fatal("challenge failed to pull attention")
 	}
 	f.Progress.HP[0] = 1
-	if f.healingImpact(2, 0, 100, &f.talentFractions[2]) != 103 {
+	if f.healingImpact(2, 0, 100, nil) != 103 {
 		t.Fatal("rescue bonus")
 	}
 	for _, s := range f.frame(false).Skills {
@@ -616,11 +616,11 @@ func TestTalentHealthAndBossEffects(t *testing.T) {
 	foe.Kind, foe.HP, foe.MaxHP = "goblin", 20, 20
 	hp := f.member(f.Progress, 0).MaxHP
 	f.Progress.HP[0] = (hp + 1) / 2
-	if f.attackImpact(foe, 0, 100, "attack") != 100 || f.mitigate(0, f.Progress.HP[0], 100, false, false, &f.talentFractions[0]) != 100 {
+	if f.attackImpact(foe, 0, 100, "attack") != 100 || f.mitigate(0, f.Progress.HP[0], 100, false, false, nil) != 100 {
 		t.Fatal("health effects active above threshold")
 	}
 	f.Progress.HP[0]--
-	if f.attackImpact(foe, 0, 100, "attack") != 102 || f.mitigate(0, f.Progress.HP[0], 100, false, false, &f.talentFractions[0]) != 96 || f.mitigate(0, f.Progress.HP[0], 1, false, false, &f.talentFractions[0]) != 1 {
+	if f.attackImpact(foe, 0, 100, "attack") != 102 || f.mitigate(0, f.Progress.HP[0], 100, false, false, nil) != 96 || f.mitigate(0, f.Progress.HP[0], 1, false, false, nil) != 1 {
 		t.Fatal("low health bonuses")
 	}
 	foe.Kind = "warden_hound"
@@ -923,9 +923,9 @@ func TestTalentScalingWithGear(t *testing.T) {
 	if power <= oldPower {
 		t.Fatal("test weapon did not add power")
 	}
-	before := f.talentFractions
+	before := partyFractions(f)
 	damage, threat := f.projectAttack(tank, foe, 10, "slash")
-	if f.talentFractions != before || damage != int(math.Round(float64(10+power)*1.1)) || threat != f.damageThreat(tank, damage) {
+	if partyFractions(f) != before || damage != int(math.Round(float64(10+power)*1.1)) || threat != f.damageThreat(tank, damage) {
 		t.Fatal("preview consumed carry or ignored gear", damage, power, threat)
 	}
 	start := foe.HP
@@ -948,16 +948,16 @@ func TestTalentFractionalRanks(t *testing.T) {
 	foe.HP, foe.MaxHP = 10000, 10000
 	attack, heal, received, mana := 0, 0, 0, 0
 	for range 100 {
-		before := f.talentFractions
+		before := partyFractions(f)
 		prediction := f.strikeAmount(foe, tank, 7, "slash", false)
 		preview := before
 		restore := f.healingImpact(healer, tank, 7, &preview[healer])
 		reduced := f.mitigate(tank, f.Progress.HP[tank], 7, true, false, &preview[tank])
 		s := f.trainedValues(fieldSkill{ID: "mend", Owner: healer, Cost: 7})
-		if f.talentFractions != before {
+		if partyFractions(f) != before {
 			t.Fatal("a forecast spent a fractional bonus")
 		}
-		if prediction != f.attackImpact(foe, tank, 7, "slash") || restore != f.healingImpact(healer, tank, 7, &f.talentFractions[healer]) || reduced != f.mitigate(tank, f.Progress.HP[tank], 7, true, false, &f.talentFractions[tank]) {
+		if prediction != f.attackImpact(foe, tank, 7, "slash") || restore != f.healingImpact(healer, tank, 7, nil) || reduced != f.mitigate(tank, f.Progress.HP[tank], 7, true, false, nil) {
 			t.Fatal("impact disagrees with preview")
 		}
 		f.startCooldown(s)
@@ -1011,9 +1011,9 @@ func TestTalentGroupForecast(t *testing.T) {
 	f.awardXP(5020)
 	trainNode(t, f, "mira", 0)
 	f.Progress.HP = [enemyID]int{1, 1, 1}
-	before := f.talentFractions
+	before := partyFractions(f)
 	gain := f.projectMend(healer, false, "")
-	if gain != f.projectMend(healer, false, "") || before != f.talentFractions {
+	if gain != f.projectMend(healer, false, "") || before != partyFractions(f) {
 		t.Fatal("preview consumed a healing fraction")
 	}
 	f.castMend(f.heroLevel(f.Lineup[healer]), false)
@@ -1035,10 +1035,10 @@ func TestTalentBlastForecast(t *testing.T) {
 	}
 	base := f.incomingDamage(first, tank, f.announcedPower(first), true, false)
 	f.talentDelta(tank, guardReduction, 49-base, .01, true)
-	before, hp := f.talentFractions, f.Progress.HP[tank]
+	before, hp := partyFractions(f), f.Progress.HP[tank]
 	m := f.frame(false).Party[tank]
 	hits := f.impactWindow(tank, 0, 2, nil, 0)
-	if before != f.talentFractions {
+	if before != partyFractions(f) {
 		t.Fatal("preview consumed a guard fraction")
 	}
 	f.applyHit(first, tank, f.announcedPower(first), true, first.Cast, 0)
@@ -1074,5 +1074,107 @@ func TestTalentResolveForecast(t *testing.T) {
 	f.applyHit(second, tank, f.announcedPower(second), true, second.Cast, 0)
 	if f.Progress.HP[tank] <= 0 || m.ImpactTotal-m.ImpactDamage >= unreduced || hp-f.Progress.HP[tank] != m.ImpactTotal {
 		t.Fatalf("from %d HP, forecast %d then %d before resolve, total %d, remaining %d", hp, m.ImpactDamage, unreduced, m.ImpactTotal, f.Progress.HP[tank])
+	}
+}
+
+func TestTalentFractionalReload(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(65)
+	trainNode(t, f, "alden", 2)
+	foe := &foeState{}
+	foe.HP, foe.MaxHP = 10000, 10000
+	path := filepath.Join(t.TempDir(), "fraction.json")
+	total := 0
+	for range 4 {
+		total += f.attackImpact(foe, tank, 7, "slash")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		g, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = g
+	}
+	if total != 29 {
+		t.Fatalf("four 7-damage hits with 2%% after reload dealt %d, want 29", total)
+	}
+}
+
+func partyFractions(f *fieldSession) (balances [enemyID]talentFractions) {
+	for i := range f.Progress.Size {
+		balances[i] = f.talentBalance(i)
+	}
+	return balances
+}
+
+func TestTalentFractionOwnership(t *testing.T) {
+	f := mentoringParty(t)
+	f.awardXP(65)
+	trainNode(t, f, "alden", 2)
+	foe := &foeState{}
+	foe.HP, foe.MaxHP = 10000, 10000
+	for range 3 {
+		f.attackImpact(foe, tank, 7, "slash")
+	}
+	f.swap("brin")
+	if f.Lineup[tank] != "brin" || f.talentBalance(tank) != (talentFractions{}) {
+		t.Fatal("replacement inherited the previous hero's damage")
+	}
+	f.swap("alden")
+	f.changeClass("alden:chain")
+	if f.hero("alden").Trait != "chain" || f.talentBalance(tank) != (talentFractions{}) {
+		t.Fatal("bonus crossed careers")
+	}
+	f.changeClass("alden:cleave")
+	if f.attackImpact(foe, tank, 7, "slash") != 8 {
+		t.Fatal("returning hero lost the next strike bonus")
+	}
+	f.Gold = 100
+	pulse(f, fieldCommand{Action: f.talentFrame("alden").Reset})
+	if f.talentBalance(tank) != (talentFractions{}) || f.talentFrame("alden").Spent != 0 {
+		t.Fatal("refund retained fractional progress")
+	}
+}
+
+func TestTalentFractionValidation(t *testing.T) {
+	f := fresh(t)
+	track := f.Masteries["alden"]
+	slot := f.rules.Mastery.Trees.Classes[f.hero("alden").Trait].Slot
+	for _, invalid := range []int16{-5001, 5000} {
+		track.Fractions[slot][strikeDamage] = invalid
+		f.Masteries["alden"] = track
+		if err := f.checkTraining(&f.expedition); err == nil {
+			t.Fatal("accepted out of range remainder", invalid)
+		}
+	}
+}
+
+func TestTalentFractionChannels(t *testing.T) {
+	f := mentoringParty(t)
+	f.awardXP(65)
+	for i := range f.Progress.Size {
+		for channel := range talentChannels {
+			f.talentDelta(i, channel, 1, float64(1+int(channel)+10*i)/32, true)
+		}
+	}
+	before := partyFractions(f)
+	path := filepath.Join(t.TempDir(), "channels.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after := partyFractions(g); after != before {
+		t.Fatalf("fractional balances changed on reload, got %v want %v", after, before)
+	}
+	for i := range g.Progress.Size {
+		for channel := range talentChannels {
+			if before[i][channel] == 0 {
+				t.Fatal("missing fractional balance", i, channel)
+			}
+		}
 	}
 }

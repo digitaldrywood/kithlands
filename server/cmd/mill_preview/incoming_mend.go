@@ -96,7 +96,7 @@ func (f *fieldSession) previewPotion(s *fieldSkill, party []fieldMember) {
 func (f *fieldSession) projectMend(i int, automatic bool, patient string) (gain [enemyID]int) {
 	level := f.heroLevel(f.Lineup[i])
 	projected := f.Progress
-	balance := f.talentFractions[i]
+	balance := f.talentBalance(i)
 	nectar := f.incomingNectar(i, automatic)
 	for target, amount := range f.mendAmountsFor(i, level, f.signatures(), automatic, patient) {
 		if amount == 0 || projected.HP[target] <= 0 {
