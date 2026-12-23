@@ -133,6 +133,14 @@ func _run() -> void:
 	for size_px in [Vector2(948, 490), Vector2(430, 640), Vector2(494, 463), Vector2(741, 482), Vector2(332, 463)]:
 		host.size = size_px
 		commands.clear()
+		var capped := hero.duplicate(true)
+		capped.talents.next = 0
+		capped.talents.available = capped.talents.max_points - capped.talents.spent
+		view.refresh(capped)
+		for frame in 5:
+			await process_frame
+		assert(view.milestone.text.begins_with("All 51 points earned"))
+		assert(not view.milestone.get_rect().intersects(view.swap.get_rect()))
 		view.refresh(hero.duplicate(true))
 		for frame in 5:
 			await process_frame
@@ -278,6 +286,7 @@ func _run() -> void:
 		offer.techniques[1].reason = "Active in a full party."
 		view.refresh(earned)
 		assert(not view.xp.visible and preview.text == "Chosen" and view.learn.disabled)
+		assert(view.milestone.text.begins_with("Max technique rank"))
 		for frame in 5:
 			await process_frame
 		assert(not view.techniques.get_rect().intersects(view.inspect.get_rect()))

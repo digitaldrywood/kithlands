@@ -788,12 +788,13 @@ func _progress() -> void:
 	if goal:
 		var reward := "next point" if core else "techniques"
 		if not core and rank:
-			reward = "rank %d" % (rank + 1) if advanced else "technique rank %d" % (rank + 1)
+			reward = "rank %d" % (rank + 1)
 		milestone.text = "%d XP to %s  ·  %d/%d" % [goal - data.xp, reward, data.xp, goal]
 		xp.max_value = goal
 		xp.value = data.xp
 	else:
-		milestone.text = "%d training XP   ·   Maximum rank" % data.xp
+		var earned := "All %d points earned" % data.max_points if core else "Max technique rank"
+		milestone.text = "%s  ·  %d training XP" % [earned, data.xp]
 
 
 func _choice_state(b: Button, entry: Dictionary, chosen: bool) -> void:
