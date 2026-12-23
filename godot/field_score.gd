@@ -76,13 +76,12 @@ func start_score(layers: Dictionary) -> void:
 		var fade := create_tween()
 		fade.tween_property(opening, "volume_linear", 0., 1.2)
 		fade.tween_callback(opening.queue_free)
+		fade.tween_callback(func(): print("Expedition music ready • ", PARTS.size(), " layers"))
 
 
 func follow(
 	data: Dictionary, _leader: Vector2, zone: String = "", weather: int = 0, sheltered := false
 ) -> void:
-	if pack:
-		pack.fetch()
 	if sheltered:
 		_route = HALL
 	elif weather == 2 and zone not in ["vault", "court"]:
@@ -109,6 +108,7 @@ func _process(delta: float) -> void:
 	var bed_rate := 55. if warning_time > 0. and volume_db > bed else 8.
 	volume_db = move_toward(volume_db, bed, delta * bed_rate)
 	if pack:
+		pack.fetch()
 		opening.volume_db = linear_to_db(.66) + volume_db
 		return
 	_elapsed += delta

@@ -8,13 +8,16 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { chromium } from "@playwright/test";
+import { chromium, webkit } from "@playwright/test";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const buildPort = Number(process.argv[2]);
 assert(Number.isInteger(buildPort) && buildPort > 1023 && buildPort < 65536);
 const build = join(root, "client/tmp/expedition-" + buildPort);
 const hero = process.argv[3] ?? "fenn";
+const music = process.argv.includes("--score-retry");
+const engine = process.argv.includes("--webkit") ? webkit : chromium;
+if (engine === webkit) assert(music, "Use --webkit with --score-retry");
 const tablet = process.argv.includes("--tablet");
 const network = tablet
   ? {
@@ -66,17 +69,17 @@ try {
     assert(result.ok);
     assert.equal((await result.json()).story.id, hero);
   }
-  context = await chromium.launchPersistentContext(join(dir, "profile"), {
+  context = await engine.launchPersistentContext(join(dir, "profile"), {
     headless: true,
     hasTouch: tablet,
     viewport: tablet
       ? { width: 1024, height: 640 }
       : { width: 1280, height: 720 },
-    ...(process.platform === "darwin"
+    ...(engine === chromium && process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
   });
-  const page = context.pages()[0];
+  const page = context.pages()[0] ?? (await context.newPage());
   const errors = [];
   const retry = process.argv.includes("--retry");
   // Routing disables Chromium's HTTP cache. Keep timing runs unmodified.
@@ -85,6 +88,19 @@ try {
   const worlds = JSON.parse(
     readFileSync(join(build, "game/world_index.json"), "utf8"),
   );
+  let musicRequests = 0;
+  if (music) {
+    assert(!timing && !retry, "Run --score-retry separately");
+    await page.route(base + "/packs/" + worlds.score.hash + ".zip", (route) => {
+      musicRequests++;
+      if (musicRequests === 1)
+        return route.fulfill({
+          status: 200,
+          body: Buffer.alloc(worlds.score.bytes),
+        });
+      return route.continue();
+    });
+  }
   const region = worlds[hero];
   const pack = base + "/packs/" + region.hash + ".zip";
   let requests = 0;
@@ -132,16 +148,16 @@ try {
     if (m.type() === "error") errors.push(m.text());
     if (m.text().includes("Landscape")) console.log(m.text());
   });
-  const cdp = await context.newCDPSession(page);
+  const cdp = music ? null : await context.newCDPSession(page);
   if (network) await cdp.send("Network.emulateNetworkConditions", network);
   let frames = [];
-  cdp.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
+  cdp?.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
     frames.push({ stamp: Math.round(metadata.timestamp * 1000), data });
     void cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
   });
   for (const run of ["cold", "reload"]) {
     frames = [];
-    if (!timing)
+    if (!timing && !music)
       await cdp.send("Page.startScreencast", {
         format: "jpeg",
         quality: 78,
@@ -156,6 +172,13 @@ try {
       await page.keyboard.press("F8");
       await (await menu).finished();
     }
+    const layers = music
+      ? page.waitForEvent("console", {
+          predicate: (m) =>
+            m.text().includes("Expedition music ready • 8 layers"),
+          timeout: 120000,
+        })
+      : null;
     const started = Date.now();
     const first = page.waitForResponse(
       (r) =>
@@ -182,6 +205,10 @@ try {
       await page.mouse.click(640, 390);
     }
     assert.equal((await (await resumed).json()).story.id, hero);
+    if (layers) {
+      console.log(run, (await layers).text(), musicRequests);
+      assert.equal(musicRequests, 2, "Expected one retry and a cached reload");
+    }
     await page.screenshot({ path: join(dir, run + "-field.png") });
     if (timing) {
       const reveal = await page.evaluate(() =>
@@ -283,6 +310,7 @@ try {
       );
       continue;
     }
+    if (music) continue;
     await cdp.send("Page.stopScreencast");
     assert(frames.length > 0);
     const timeline = frames.map(({ stamp, data }, i) => {
@@ -310,6 +338,16 @@ try {
     assert.equal(
       errors.shift(),
       `WARNING: Cannot mount landscape ${hero}, received ${digest}`,
+    );
+    assert.match(
+      errors.shift(),
+      /^\s*at: push_warning \(core\/variant\/variant_utility\.cpp:\d+\)$/,
+    );
+  }
+  if (music) {
+    assert.equal(
+      errors.shift(),
+      "WARNING: Music pack unavailable (checksum mismatch). Continuing the opening theme.",
     );
     assert.match(
       errors.shift(),
