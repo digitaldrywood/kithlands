@@ -40,6 +40,9 @@ func present(resident: Dictionary, still: bool) -> void:
 		figure.get_node("Glove" + side).rotation = Vector3.ZERO
 		figure.get_node("Glove" + side + "/Wrist" + side).rotation = Vector3.ZERO
 	head = figure.get_node("Cowl")
+	if resident.has("head_pose"):
+		head.scale = resident.head_scale
+		head.rotation = resident.head_pose
 	eyes = head.get_node("Expression")
 	subject = resident
 	phase = resident.phase

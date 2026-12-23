@@ -151,7 +151,17 @@ func _speaker_framing() -> void:
 	var host := panel.host
 	for id in ["alden", "fenn", "rook", "mira", "vara", "brin", "kest", "oren", "sol"]:
 		people._person(id, Vector3.ZERO, 1, "Trader")
-		host.present(people.locals.back(), false)
+		var entry: Dictionary = people.locals.back()
+		var head: Node3D = entry.eyes.get_parent()
+		var neutral := head.global_basis.transposed() * head.global_basis
+		var scale_before := head.scale
+		entry.speaking = true
+		for tick in 360:
+			entry.listener = Vector3(1.5 * sin(tick * .09), 2.7, 1.2)
+			people._greet(entry, Vector3(1, 0, 1), tick / 60., 1. / 60.)
+			check(neutral.is_equal_approx(head.global_basis.transposed() * head.global_basis), "%s face stretched while tracking a rider" % id)
+		host.present(entry, false)
+		check(host.head.scale.is_equal_approx(scale_before), "%s portrait inherited world scaling" % id)
 		var camera := host.stage.get_camera_3d()
 		var bounds := host.eyes.mesh.get_aabb()
 		var width := bounds.size.x / camera.size

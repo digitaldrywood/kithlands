@@ -523,6 +523,7 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 			"origin": "" if valley else id,
 			"prop": carried,
 			"eyes": body.get_node("Cowl/Expression"),
+			"head_scale": body.get_node("Cowl").scale,
 			"hand": body.get_node("GloveR/WristR/Palm"),
 			"rig": rig,
 			"home": at,
@@ -728,10 +729,25 @@ func _instructor(place: String, at: Vector3) -> void:
 	entry.nameplate = tag
 
 
+func _resume_head(entry: Dictionary) -> void:
+	if entry.has("head_pose"):
+		var head: Node3D = entry.eyes.get_parent()
+		head.scale = entry.head_scale
+		head.rotation = entry.head_pose
+		entry.erase("head_pose")
+
+
 func _ground(entry: Dictionary, point: Vector3) -> void:
 	var rig: Node3D = entry.rig
 	if not rig.visible:
 		return
+	var size := rig.scale
+	if not size.is_equal_approx(Vector3.ONE * size.y) and not entry.has("head_pose"):
+		var head: Node3D = entry.eyes.get_parent()
+		var chest: Basis = entry.body.basis
+		entry.head_pose = head.rotation
+		var facing := chest * head.basis
+		head.basis = chest.inverse() * facing.scaled_local(size).scaled(Vector3.ONE / size)
 	if elevation.is_valid() and not (entry.walking and entry.has("legs")):
 		rig.position.y = elevation.call(rig.position)
 	var contact: Contact = entry.contact
@@ -814,11 +830,13 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 		if entry.has("river"):
 			rig.visible = _memorial != null and rig.position.distance_squared_to(point) < 400.
 			if rig.visible:
+				_resume_head(entry)
 				_watch_boats(entry, point, clock, blend)
 				_ground(entry, point)
 			continue
 		if rig.visible:
 			_glance(entry, point, clock, blend)
+		_resume_head(entry)
 		if entry.has("duty"):
 			_round(entry, point, clock, clampf(get_process_delta_time(), .0001, .1), visitors)
 			_ground(entry, point)
@@ -854,6 +872,7 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 
 
 func _greet(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> void:
+	_resume_head(entry)
 	if entry.home.distance_squared_to(point) < 17. and not entry.close:
 		entry.greeted = t
 		entry.close = true
