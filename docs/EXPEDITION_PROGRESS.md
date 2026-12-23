@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Speed and interrupt bonuses
+
+In 38690337 Rapid tides at rank one increases Mira’s automatic action rate by 7%. TestTalentTempoCadence checks every interval across 75 seconds each of attacks and heals. Previously the third attack landed at 2.70 seconds against a target of 2.617 seconds. Timing now stays within one 50 ms combat step. Waiting without a target earns no extra swings.
+
+TestDazeOverlap preserves a longer freeze on ordinary and enraged enemies. TestInterruptRelicProjection checks the Counterweight and Frostglass Eye on two hits. Only the interrupt benefits from the relic. In ead8a218 TestHybridBloomThreatCarry checks that Oren anticipates 35 and 36 damage on two targets with a 7% bonus on 33 base damage.
+
+[Chrome and WebKit dodges](proofs/expedition-cadence-FE3NU8rM/seals.webp) show Falling seals. All nine Mac starter checks passed headlessly. In [36 veteran trials](proofs/expedition-cadence-FE3NU8rM/veteran.csv) on seed 7331 the normal and mobile parties each cleared all nine contracts. Both Tempest column variants wiped in Mira’s contract. The mobile trial changes specialization and positioning together.
+
 ## December 23 · Landing after a stop
 
 In 3f049375 a slime’s speed at takeoff sets the height and duration of its hop. Braking no longer stops the vertical motion. [The Metal frames](proofs/expedition-hop-Jsm55yVH/slime.webp) show the old and new motion at ticks 3, 5, 9, 15, 22, 27 and 38. The slime moves at 2.6 m/s through tick 3. At 60 Hz the first rise fell from 14.6 cm to 5.1 cm. [The trajectory](proofs/expedition-hop-Jsm55yVH/hop.csv) shows the ordinary slime landing at 367 ms and compressing to 83.5% of its height.
