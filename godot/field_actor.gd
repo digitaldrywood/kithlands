@@ -201,7 +201,10 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		rig.add_child(attire)
 		attire.setup(rig)
 		bones.volley = attire.relics.volley
+		var head := rig.find_child("Cowl", true, false) as MeshInstance3D
+		var source := head.mesh
 		preload("res://lineage_style.gd").new().sculpt(rig, kind, info.get("appearance", ""))
+		bones.fit_neck(head, source)
 		_drape = preload("res://field_drape.gd").new()
 		_drape.bind(rig, kind, attire._paint)
 		set_headwear(info.get("headwear", ""))

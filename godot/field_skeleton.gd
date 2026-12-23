@@ -442,6 +442,113 @@ func _apply() -> void:
 	job.line_after_pose(footing)
 
 
+static func _neck_layout(source: Mesh) -> Dictionary:
+	if source.has_meta(&"_neck_layout"):
+		return source.get_meta(&"_neck_layout")
+	for i in source.get_surface_count():
+		if source.surface_get_material(i).resource_name not in ["skin", "Obsidian"]:
+			continue
+		var arrays := source.surface_get_arrays(i)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var heights := PackedInt32Array()
+		var count := {}
+		for point in points:
+			var height := roundi(point.y * 10000.)
+			heights.append(height)
+			count[height] = count.get(height, 0) + 1
+		for start: int in count:
+			if count[start] < 28:
+				continue
+			var rows := {}
+			for offset in [0, 270, 480, 670, 880, 1130, 1380, 1650, 2050]:
+				if count.get(start + offset, 0) < 28:
+					break
+				rows[start + offset] = smoothstep(270., 1650., float(offset))
+			if rows.size() != 9:
+				continue
+			var keep := PackedInt32Array()
+			var throat := PackedInt32Array()
+			var lookup := {}
+			for j in range(0, indices.size(), 3):
+				var neck := heights[indices[j]] in rows and heights[indices[j+1]] in rows and heights[indices[j+2]] in rows
+				for k in range(j, j + 3):
+					var index := indices[k]
+					if neck:
+						if not lookup.has(index):
+							lookup[index] = lookup.size()
+						throat.append(lookup[index])
+					else:
+						keep.append(index)
+			if throat.size() != 1500:
+				continue
+			var weights := PackedFloat32Array()
+			var joints := PackedInt32Array()
+			for index in lookup:
+				var follow: float = rows[heights[index]]
+				weights.append_array(PackedFloat32Array([follow, 1. - follow, 0., 0.]))
+				joints.append_array(PackedInt32Array([0, 1, 0, 0]))
+			var layout := {"surface": i, "keep": keep, "throat": throat, "points": lookup.keys(), "weights": weights, "joints": joints}
+			source.set_meta(&"_neck_layout", layout)
+			return layout
+	return {}
+
+
+static func _split_neck(mesh: Mesh, layout: Dictionary) -> Array:
+	var head := ArrayMesh.new()
+	var neck := ArrayMesh.new()
+	for i in mesh.get_surface_count():
+		var surface := mesh.surface_get_arrays(i)
+		var mat := mesh.surface_get_material(i)
+		if i == layout.surface:
+			var patch := []
+			patch.resize(Mesh.ARRAY_MAX)
+			for slot in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_TANGENT]:
+				if surface[slot] == null:
+					continue
+				var compact = surface[slot].slice(0, 0)
+				for index in layout.points:
+					if slot == Mesh.ARRAY_TANGENT:
+						compact.append_array(surface[slot].slice(4 * index, 4 * index + 4))
+					else:
+						compact.append(surface[slot][index])
+				patch[slot] = compact
+			patch[Mesh.ARRAY_INDEX] = layout.throat
+			patch[Mesh.ARRAY_BONES] = layout.joints
+			patch[Mesh.ARRAY_WEIGHTS] = layout.weights
+			neck.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, patch)
+			neck.surface_set_material(0, mat)
+			surface[Mesh.ARRAY_INDEX] = layout.keep
+		head.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
+		head.surface_set_material(i, mat)
+	return [head, neck]
+
+
+func fit_neck(head: MeshInstance3D, source: Mesh) -> void:
+	var layout := _neck_layout(source)
+	if layout.is_empty():
+		return
+	var pair: Array = head.mesh.get_meta(&"_neck_pair", [])
+	if pair.is_empty():
+		pair = _split_neck(head.mesh, layout)
+		if source == head.mesh:
+			source.set_meta(&"_neck_pair", pair)
+	head.mesh = pair[0]
+	var attachment := get_bone_rest(_ids.Cowl)
+	attachment.basis = attachment.basis.scaled_local(get_bone_pose_scale(_ids.Cowl))
+	var binding := Skin.new()
+	binding.add_bind(_ids.Cowl, Transform3D.IDENTITY)
+	binding.add_bind(_ids.Traveler, attachment)
+	var neck := MeshInstance3D.new()
+	neck.name = "Throat"
+	neck.mesh = pair[1]
+	neck.skin = binding
+	neck.skeleton = NodePath("..")
+	neck.custom_aabb = AABB(attachment.origin - Vector3.ONE * .36, Vector3.ONE * .72)
+	add_child(neck)
+	preload("res://field_finish.gd").cover(neck)
+
+
 static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 	var source := boot.mesh
 	var stock := true

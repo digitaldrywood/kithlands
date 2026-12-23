@@ -289,6 +289,7 @@ func _tour() -> void:
 	var goblin_fit := false
 	var stone_flight := false
 	var archive_frames: Array = []
+	var necks: Array = []
 	var forms: Array = []
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
@@ -376,6 +377,8 @@ func _tour() -> void:
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
 		stone_flight = "stone_flight=1" in flags
+		if "neck_fit=1" in flags:
+			necks = JSON.parse_string(JavaScriptBridge.get_interface("window").neckRoster)
 		if "archive_phases=1" in flags:
 			archive_frames = JSON.parse_string(JavaScriptBridge.get_interface("window").archiveFrames)
 		if "enemy_forms=1" in flags:
@@ -491,7 +494,7 @@ func _tour() -> void:
 			route.append(zone.id)
 	if archive_frames:
 		route = ["fenn"]
-	elif forms:
+	elif forms or necks:
 		route = ["rook"]
 	elif wolf_fit or goblin_fit or stone_flight:
 		route = ["rook" if goblin_fit or stone_flight else "fenn"]
@@ -534,6 +537,8 @@ func _tour() -> void:
 		await get_tree().create_timer(.7).timeout
 		if archive_frames:
 			await _archive_phases(snapshot, archive_frames)
+		elif necks:
+			await _neck_fit(necks)
 		elif forms:
 			await _enemy_forms(forms)
 		elif stone_flight:
@@ -951,6 +956,56 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 				nearest = distance
 				center = p
 	return center if nearest <= 2. else Vector3.INF
+
+
+func _neck_fit(roster: Array) -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var camera: Camera3D = game.camera
+	camera.fov = 27.
+	var packs = game.landscapes.heroes
+	for i in roster.size():
+		var id: String = roster[i]
+		if not packs.ensure(id, Callable()):
+			while packs.requests.has(id):
+				await get_tree().process_frame
+			if packs.missing.has(id):
+				_failed = true
+				push_error("Missing founder " + id)
+				return
+		var actor := preload("res://field_actor.gd").new()
+		game.add_child(actor)
+		actor.set_process(false)
+		actor.spawn({"id": "model", "hero_id": id, "x": 0., "z": 0.}, false)
+		actor.position = Vector3.UP * 64.
+		actor.rotation.y = -.36
+		var rig: Skeleton3D = actor.bones
+		var neck := rig.get_node_or_null("Throat") as MeshInstance3D
+		if not neck:
+			_failed = true
+			push_error("Missing throat on " + id)
+			actor.free()
+			return
+		var fitted := neck.skin
+		var rigid := fitted.duplicate() as Skin
+		rigid.set_bind_bone(1, fitted.get_bind_bone(0))
+		rigid.set_bind_pose(1, Transform3D.IDENTITY)
+		var skull := fitted.get_bind_bone(0)
+		var focus := rig.to_global(rig.get_bone_global_pose(skull).origin) + Vector3.UP * .045
+		camera.global_position = focus + Vector3.BACK * 1.2
+		_focus_study(focus)
+		for pose in [0, 1]:
+			var side := -1. if pose == 0 else 1.
+			rig.set_bone_pose_rotation(skull, Quaternion.from_euler(Vector3(.32, .65, -.18) * side))
+			await get_tree().process_frame
+			for flex in [false, true]:
+				neck.skin = fitted if flex else rigid
+				await RenderingServer.frame_post_draw
+				var key := "rook-neck%02d" % (4 * i + pose * 2 + int(flex))
+				_capture_motion(key, {"hero": id, "angle": pose, "fitted": flex, "camera": _benchmark_camera()})
+				await _wait_for_capture(key)
+		actor.free()
 
 
 func _archive_phases(snapshot: Dictionary, frames: Array) -> void:

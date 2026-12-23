@@ -8,6 +8,9 @@ const FINISH := preload("res://field_finish.gd")
 var failed := false
 var counts := {}
 var hems := {}
+var worst_neck := 0.
+var rigid_neck := 0.
+var neck_count := 0
 
 
 func _elbows(actor, card: Dictionary) -> void:
@@ -151,17 +154,83 @@ func _check_stitches(label: String, mesh: Mesh) -> void:
 		_fail("%s has %d loose embroidery pieces" % [label, detached])
 
 
+func _check_neck(actor) -> void:
+	var neck: MeshInstance3D = actor.bones.get_node_or_null("Throat")
+	if not neck:
+		_fail("Missing weighted throat on " + actor.kind)
+		return
+	_check(neck)
+	var data := neck.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+	var joints: PackedInt32Array = data[Mesh.ARRAY_BONES]
+	var unique := {}
+	var anchored := 0
+	var blended := 0
+	var max_slide := 0.
+	var rigid_slide := 0.
+	var skull := neck.skin.get_bind_bone(0)
+	var chest := neck.skin.get_bind_bone(1)
+	var bones: Skeleton3D = actor.bones
+	var rest := bones.get_bone_pose_rotation(skull)
+	var start := bones.get_bone_global_pose(skull)
+	bones.set_bone_pose_rotation(skull, Quaternion.from_euler(Vector3(.32, .65, -.18)))
+	var turn := bones.get_bone_global_pose(skull)
+	var collar := bones.get_bone_global_pose(chest) * neck.skin.get_bind_pose(1)
+	for i in points.size():
+		var p := points[i]
+		var w := weights[4 * i]
+		if absf(w + weights[4 * i + 1] - 1.) > .0001 or joints[4*i] != 0 or joints[4*i+1] != 1:
+			_fail("Invalid throat weights on " + actor.kind)
+			break
+		if unique.has(p):
+			continue
+		unique[p] = w
+		if w < .001:
+			anchored += 1
+			max_slide = maxf(max_slide, (start * p).distance_to(collar * p))
+			rigid_slide = maxf(rigid_slide, (start * p).distance_to(turn * p))
+		elif w < .999:
+			blended += 1
+	bones.set_bone_pose_rotation(skull, rest)
+	var triangles: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+	var posed := PackedVector3Array()
+	for i in points.size():
+		posed.append((collar * points[i]).lerp(turn * points[i], weights[4 * i]))
+	for i in range(0, triangles.size(), 3):
+		var a := triangles[i]
+		var b := triangles[i+1]
+		var c := triangles[i+2]
+		var original := (points[b] - points[a]).cross(points[c] - points[a])
+		var bent := (posed[b] - posed[a]).cross(posed[c] - posed[a])
+		if bent.dot(original) <= 0. or bent.length() < .3 * original.length():
+			_fail("Inverted or collapsed neck triangle on " + actor.kind)
+			break
+	neck_count += 1
+	worst_neck = maxf(worst_neck, max_slide)
+	rigid_neck = maxf(rigid_neck, rigid_slide)
+	if unique.size() != 252 or anchored != 56 or blended != 140 or max_slide > .0001 or rigid_slide < .04:
+		_fail("Broken neck binding on " + actor.kind)
+
+
 func _run() -> void:
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
 	var kits := 0
 	for hero in roster:
+		for appearance in ["000000", "210420", "333210"]:
+			var sample := ACTOR.new()
+			root.add_child(sample)
+			sample.spawn({"hero_id": hero.id, "id": "trial", "appearance": appearance, "x": 0., "z": 0.}, false)
+			_check_neck(sample)
+			sample.free()
 		var actor := ACTOR.new()
 		root.add_child(actor)
 		actor.spawn(
 			{"hero_id": hero.id, "id": "test", "appearance": "121315", "x": 0., "z": 0.}, false
 		)
 		_check(actor.rig.find_child("Cowl", true, false))
+		_check_neck(actor)
 		for path in hero.paths:
 			var card: Dictionary = classes[path].duplicate()
 			card.hero_id = hero.id
@@ -180,6 +249,7 @@ func _run() -> void:
 		if not counts.has(kind):
 			failed = true
 			push_error("No finished surfaces tested for " + kind)
+	print("Checked %d necks, worst collar drift %.6f m vs %.6f m rigid" % [neck_count, worst_neck, rigid_neck])
 	print("Distinct robe, Skyrill, Frostblade and Oathkeeper meshes: ", hems.size())
 	print("Inspected %d starter outfits: %s" % [kits, counts])
 	quit(1 if failed else 0)
