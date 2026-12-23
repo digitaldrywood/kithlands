@@ -484,6 +484,7 @@ func _tour() -> void:
 	var hollow := caches or OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
+	var chord_study := OS.get_environment("FIELD_CHORD_STUDY") == "1"
 	var mend_study := OS.get_environment("FIELD_MEND_STUDY") == "1"
 	var brake_turn := false
 	var jump_study := false
@@ -515,6 +516,7 @@ func _tour() -> void:
 			_ridges = "ridges=1" in flags
 			_booths = "booth_walk=1" in flags
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
+		chord_study = "chord_study=1" in flags
 		mend_study = "mend_study=1" in flags
 		brake_turn = "brake_turn=1" in flags
 		jump_study = "jump_study=1" in flags
@@ -637,7 +639,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or mend_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or chord_study or mend_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -647,8 +649,8 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
-	if mend_study:
-		await _mend_study()
+	if mend_study or chord_study:
+		await _spell_study(chord_study)
 		return
 	if jump_study:
 		await _jump_study(jump_views, jump_modes)
@@ -1238,7 +1240,7 @@ func _brake_turn() -> void:
 			index += 1
 
 
-func _mend_study() -> void:
+func _spell_study(chord: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	var actor = game.actors[game.state.party[int(game.state.leader)].id]
@@ -1246,18 +1248,41 @@ func _mend_study() -> void:
 	var source := {"id": "2"}
 	var hit := {"actor": source.id, "kind": "mend", "amount": -14}
 	var roles := ["Springkeeper", "Oathkeeper", "Field Alchemist", "Fen Druid"]
+	var schools := [0, 1, 2, 3]
+	var prefix := "mend"
+	if chord:
+		var foe := preload("res://field_actor.gd").new()
+		game.add_child(foe)
+		foe.spawn(game.state.enemies[0], true)
+		foe.set_process(false)
+		foe.badge.hide()
+		foe.ring.hide()
+		foe.position = actor.position
+		actor.hide()
+		actor = foe
+		var center: Vector3 = actor.position + Vector3.UP * actor.anchor_height * .55
+		game.camera.position = center + Vector3(1.5, 3., 5.)
+		_focus_study(center)
+		roles = ["Pine Hunter", "Skald"]
+		schools = [2, 5]
+		hit.kind = "spark"
+		hit.amount = 25
+		prefix = "chord"
 	for index in roles.size():
 		source.class_name = roles[index]
 		for stage in ["rise", "crest", "fade", "still"]:
 			var age: float = {"rise": .24, "crest": .48, "fade": .72, "still": .32}[stage]
-			preload("res://support_bloom.gd").land(actor, hit, stage == "still", [source])
-			var effect = actor.get_node("MendResponse")
+			if chord:
+				preload("res://cast_impact.gd").land(actor, hit, [source], stage == "still")
+			else:
+				preload("res://support_bloom.gd").land(actor, hit, stage == "still", [source])
+			var effect = actor.get_node("CastImpact" if chord else "MendResponse")
 			effect.set_process(false)
 			effect._process(age * effect.duration)
 			await RenderingServer.frame_post_draw
-			var label := "mend-%d-%s" % [index, stage]
-			var school: int = effect.paint.get_shader_parameter("school")
-			if school != index:
+			var label := "%s-%d-%s" % [prefix, index, stage]
+			var school: int = effect.paint.get_shader_parameter("style" if chord else "school")
+			if school != schools[index]:
 				_failed = true
 			_capture_motion(label, {"school": school, "age": age, "camera": _benchmark_camera()})
 			if OS.has_feature("web"):

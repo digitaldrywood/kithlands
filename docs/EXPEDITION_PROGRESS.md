@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · A Skald’s chord
+
+[Metal above, Chrome below](proofs/expedition-chord-yYZezHDn/chord.webp). Each pair compares the Pine Hunter’s green streaks with the Skald’s three staggered turquoise rings. The columns show rise, crest, fade and reduced motion. Reduced motion holds the arcs in place and omits the sparks. The effect reuses the impact mesh. Basic shots cannot replace an active chord.
+
+The profile stages a bat at the starter market and applies a controlled hit to the same target for both classes. Run a FIELD_PROFILE=1 export with FIELD_CHORD_STUDY=1 and a fresh PROFILE_OUT prefix on Mac. On the browser profile use ?chord_study=1 and acknowledge each PROFILE chord frame by setting window.benchmarkCaptured to its label. The existing ?mend_study=1 check also completed all sixteen healing frames. Headless field_cast_impact and field_bloom cover priority, expiry, simultaneous hits and motion preferences.
+
 ## December 23 · Two visitors at a delivery stop
 
 A courier who had stepped aside for one visitor could stand directly inside a second visitor. The courier now checks the second visitor’s approach and available walking space before stepping around the corner. [Alden, Brin and Sol on Metal](proofs/expedition-couriers-YFjOmjWd/crossing.webp) show the approach, wait and return from left to right.

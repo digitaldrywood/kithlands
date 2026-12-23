@@ -68,6 +68,18 @@ func _run() -> void:
 	Impact.land(first, shot, party, false, incoming)
 	check(main.paint.get_shader_parameter("style") == 0, "basic erased a spell")
 	main.call("_process", 1.)
+	party[0].class_name = "Skald"
+	for quiet in [false, true]:
+		Impact.land(first, shot, party, false, incoming)
+		Impact.land(first, spark, party, quiet)
+		check(main.paint.get_shader_parameter("style") == Impact.CHORD, "chord failed to replace shot")
+		check(main.paint.get_shader_parameter("still") == quiet, "chord motion setting")
+		main.call("_process", .39)
+		Impact.land(first, shot, party, false, incoming)
+		check(main.visible and main.elapsed == .39, "shot interrupted chord")
+		check(main.mesh == bounce.mesh and first.get_child_count() == 1, "extra chord geometry")
+		main.call("_process", .20)
+		check(not main.visible and not main.is_processing(), "chord failed to expire")
 	for key in ["leaf", "sun", "acid", "tide", "stone"]:
 		first.hostile = key in ["leaf", "sun"]
 		shot.kind = "attack" if first.hostile else "hit"

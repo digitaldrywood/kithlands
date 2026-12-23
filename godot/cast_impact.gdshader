@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode blend_add, unshaded, depth_draw_never, shadows_disabled, cull_disabled, fog_disabled;
 
+const int CHORD = 5;
+
 uniform float age;
 uniform int style;
 uniform bool still;
@@ -19,7 +21,24 @@ void vertex() {
 	float width = 0.13 * sin(PI * u);
 	float rise = 0.0;
 	strength = 1.0 - smoothstep(0.25, 1.0, age);
-	if (style >= 3) {
+	if (style == CHORD) {
+		if (UV2.x > .5) {
+			radius = .26 + .68 * burst + .14 * (u - .5);
+			width = .045;
+			strength *= still ? 0. : smoothstep(.07, .19, t);
+		} else {
+			float strip = round(UV2.y * 9.);
+			float voice = floor(strip / 3.);
+			float phase = clamp((t - .056 * voice) * 1.38, 0., 1.);
+			float wave = 1. - pow(1. - phase, 3.);
+			angle = (mod(strip, 3.) + .5) * TAU / 3. + (u - .5) * 1.86 + .24 * voice;
+			radius = .19 + .76 * wave - .137 * voice;
+			radius += .028 * sin(u * TAU * 2. + voice + phase * PI);
+			radius += side * .074 * sin(PI * u);
+			width = 0.;
+			strength *= smoothstep(.0, .092, phase);
+		}
+	} else if (style == 3 || style == 4) {
 		// Compact flecks scatter back from the struck side. Keep the
 		// camera-relative fall independent of the recipient's facing.
 		vec2 from = (mat3(VIEW_MATRIX) * incoming).xy;
@@ -76,7 +95,9 @@ void fragment() {
 		opacity *= 0.6 + 0.4 * sin(UV.x * 32.0 - y * 6.0);
 	}
 	ALBEDO = mix(hue, style == 1 ? vec3(0.7, 1.0, 1.0) : vec3(1.0, 0.84, 0.24), core * 0.77);
-	if (style >= 3) {
+	if (style == CHORD) {
+		ALBEDO = mix(vec3(.08, .94, .93), vec3(1.5, 1.24, .49), UV2.x > .5 ? 1. : core * .6);
+	} else if (style == 3 || style == 4) {
 		ALBEDO = mix(contact_color, vec3(1., .98, .81), core * .58);
 		opacity *= style == 3 ? .96 : .82;
 	}

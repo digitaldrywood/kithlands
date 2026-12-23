@@ -3,7 +3,8 @@ extends MeshInstance3D
 ## impact, but a bounce onto another enemy gets its own independent clock.
 const ImpactMesh := preload("res://impact_mesh.gd")
 const PAINT := preload("res://cast_impact.gdshader")
-const STYLES := {"Ember Mage": 0, "Frostblade": 1, "Pine Hunter": 2, "Skald": 2}
+const CHORD := 5
+const STYLES := {"Ember Mage": 0, "Frostblade": 1, "Pine Hunter": 2, "Skald": CHORD}
 const Feedback := preload("res://feedback.gd")
 const LIFE := .58
 const CHIP := 3
@@ -42,7 +43,7 @@ static func land(
 	elif impact.visible:
 		# A basic attack should never erase a stronger spell's reaction.
 		var active: int = impact.paint.get_shader_parameter("style")
-		if style >= CHIP and active < CHIP:
+		if style in [CHIP, SPLASH] and active not in [CHIP, SPLASH]:
 			return
 		if hit.kind == "link" or (impact.elapsed < .12 and active == style):
 			return
