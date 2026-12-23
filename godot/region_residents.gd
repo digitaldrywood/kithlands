@@ -916,7 +916,7 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 		diff = face - rig.position
 		var local := rig.global_basis.inverse() * sight
 		pitch = clampf(-atan2(local.y, maxf(.6, Vector2(local.x, local.z).length())), -.65, .51)
-	var turn_range_squared := 144. if entry.has("talk_site") else 66.
+	var turn_range_squared := 144. if entry.has("talk_site") and not entry.has("guide") else 66.
 	var yaw := atan2(diff.x, diff.z) if distance < turn_range_squared or speaking else .46 * sin(.57 * t)
 	var offset := angle_difference(rig.rotation.y, yaw) if diff.x * diff.x + diff.z * diff.z > .06 else 0.
 	var grounded := not body.has_node("Tail")
