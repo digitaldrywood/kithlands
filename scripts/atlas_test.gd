@@ -658,6 +658,32 @@ func _check_spirit_chart() -> void:
 	chart.free()
 
 
+func _check_road_bends() -> void:
+	var box := Rect2(0, 0, 8, 8)
+	check(not ATLAS._road_join(box, Rect2(8, 8, 4, 4)).is_finite(), "Corner contact created a road")
+	check(ATLAS._road_join(box, Rect2(8, 2, 3, 4)) == Vector2(8, 4), "Lost a shared edge")
+	var areas: Array[Rect2] = []
+	var labels: Array[String] = []
+	for region in ["wilderness", "crossing", "sunwash"]:
+		var path := ProjectSettings.globalize_path("res://../shared/field_%s.json" % region)
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for area in data.areas:
+			var extent := Vector2(area.w, area.d)
+			areas.append(Rect2(Vector2(area.x, area.z) - extent * .5, extent))
+			labels.append(area.id)
+	var tested := 0
+	for i in areas.size():
+		for j in i:
+			var join := ATLAS._road_join(areas[i], areas[j])
+			if not join.is_finite():
+				continue
+			for k in [i, j]:
+				var bend := ATLAS._road_bend(areas[k], join, .26)
+				check(areas[k].grow(-.259).has_point(bend), "Road bend outside %s at %s" % [labels[k], bend])
+				tested += 1
+	check(tested > 0, "No Far Roads bends checked")
+
+
 func _check_map_clicks() -> void:
 	var chart := ATLAS.new()
 	root.add_child(chart)
@@ -732,6 +758,7 @@ func _run() -> void:
 		await _host_proof(out)
 	_check_region_levels()
 	_check_map_clicks()
+	_check_road_bends()
 	_check_spirit_chart()
 	_check_coach_payment()
 	_check_story_markers()

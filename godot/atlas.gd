@@ -697,35 +697,46 @@ func _roads() -> void:
 			continue
 		var extent := Vector2(area.w, area.d)
 		zones.append(Rect2(world_point(area) - extent / 2, extent))
+	var width := maxf(1.6, factor * .52)
+	var inset := map.grow(-maxf(2., width * .5))
 	for i in zones.size():
 		var a: Rect2 = zones[i]
 		for j in i:
 			var b: Rect2 = zones[j]
-			if not a.intersects(b, true):
+			var join := _road_join(a, b)
+			if not join.is_finite():
 				continue
-			var join := a.grow(0.02).intersection(b.grow(0.02)).get_center()
 			for zone: Rect2 in [a, b]:
 				var start := project(zone.get_center())
+				var mid := project(_road_bend(zone, join, width * .5 / factor))
 				var end := project(join)
-				var inset := map.grow(-maxf(2., factor * .3))
-				if nearby_chart:
-					var limits := preload("res://atlas_route.gd").clip(inset, false, start, end)
-					if limits.x >= limits.y:
-						continue
-					var clipped_start := start.lerp(end, limits.x)
-					end = start.lerp(end, limits.y)
-					start = clipped_start
-				elif not map.has_point(start) or not map.has_point(end):
-					continue
-				var mid := (start + end) / 2 + (start - end).orthogonal() * .09
-				if nearby_chart:
-					mid = mid.clamp(inset.position, inset.end)
-				draw_polyline(
-					PackedVector2Array([start, mid, end]),
-					Color("dbba79c0"),
-					maxf(1.6, factor * 0.52),
-					true
-				)
+				if inset.has_point(start) and inset.has_point(mid) and inset.has_point(end):
+					draw_polyline(PackedVector2Array([start, mid, end]), Color("dbba79c0"), width, true)
+				else:
+					_road_edge(start, mid, inset, width)
+					_road_edge(mid, end, inset, width)
+
+
+static func _road_join(a: Rect2, b: Rect2) -> Vector2:
+	var low := a.position.max(b.position)
+	var high := a.end.min(b.end)
+	if low.x > high.x or low.y > high.y or low == high:
+		return Vector2.INF
+	return (low + high) * .5
+
+
+static func _road_bend(zone: Rect2, join: Vector2, padding: float) -> Vector2:
+	var start := zone.get_center()
+	var mid := (start + join) * .5 + (start - join).orthogonal() * .09
+	var span := minf(zone.size.x, zone.size.y)
+	var lane := zone.grow(-clampf(padding, span * .22, span * .5))
+	return mid.clamp(lane.position, lane.end)
+
+
+func _road_edge(start: Vector2, end: Vector2, inset: Rect2, width: float) -> void:
+	var limits := preload("res://atlas_route.gd").clip(inset, false, start, end)
+	if limits.x < limits.y:
+		draw_line(start.lerp(end, limits.x), start.lerp(end, limits.y), Color("dbba79c0"), width, true)
 
 
 func _sketch() -> void:
