@@ -209,7 +209,7 @@ func camera_depth(distance: float, far_plane := 112.) -> void:
 	if active == "fenn":
 		# Leave room for the last coral beds, even with a short camera arm.
 		# At maximum zoom the shortest far plane is 36 m.
-		end = minf(end, 34.)
+		end = minf(end, minf(far_plane - 2., maxf(34., distance + 10.)))
 	if absf(sky.fog_depth_begin - start) > .025 or absf(sky.fog_depth_end - end) > .025:
 		sky.fog_depth_begin = start
 		sky.fog_depth_end = end

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -262,6 +263,46 @@ func TestSunwashOldLoot(t *testing.T) {
 	next.takeLoot(id + ":all")
 	if next.Gold != before+17 || len(next.Drops) != 0 {
 		t.Fatal("old loot was lost or paid twice")
+	}
+}
+
+func TestLockjawDrill(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(f.rules.Levels[7])
+	f.rest(&f.Progress)
+	f.FirstSteps = false
+	f.questItem(deltaStart, 1)
+	f.questItem(deltaFlow, 1)
+	f.Pinned = f.wild.Delta.Tale.ID
+	boss := f.foe(f.wild.Delta.Tale.Guardian)
+	f.warp(boss.point.add(point{X: 1.8, Z: 0.6}))
+	f.Target = boss.ID
+	boss.Chasing, boss.Threat[tank] = true, 400
+	boss.Hits, boss.Timer = 1, 2.2
+	settleParty(t, f)
+	file := filepath.Join(t.TempDir(), "lockjaw.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := pulse(g, fieldCommand{Init: true})
+	if v.Creating || !v.Combat || v.Target != boss.ID || g.Progress.Size != 3 {
+		t.Fatal("expected full party engaged with Lockjaw after reload")
+	}
+	e := g.foe(boss.ID)
+	waitFor(t, g, func() bool { return e.Remaining > 0 })
+	if e.Cast != f.rules.Foes[boss.ID].Cast {
+		t.Fatal("unexpected opening cast", e.Cast)
+	}
+	if path := os.Getenv("KITHLANDS_LOCKJAW_FIXTURE"); path != "" {
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 

@@ -3009,9 +3009,11 @@ func _follow_party(dt: float) -> void:
 			far_plane = graphics.cavern_depth(level, camera.global_transform, center, region.cavern_bounds)
 		else:
 			far_plane = graphics.homeland_depth(level, region._active_land, camera.global_transform)
+		var focus_depth := camera.position.distance_to(focus)
+		far_plane = maxf(far_plane, focus_depth + 16.)
 		if not is_equal_approx(camera.far, far_plane):
 			camera.far = far_plane
-		climate.camera_depth(camera.position.distance_to(focus), camera.far)
+		climate.camera_depth(focus_depth, camera.far)
 	# Reuse the portrait light for diffuse reef and lava bounce. Keep
 	# the source near shoulder height as the camera pitches overhead.
 	var reef: bool = climate.active == "fenn"

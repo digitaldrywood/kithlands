@@ -32,6 +32,12 @@ const guardianOpeners = [
 const rushFixture = ["TestTunnelRushFixture", "KITHLANDS_RUSH_FIXTURE"];
 const groundSpells = [
   {
+    fixture: ["TestLockjawDrill", "KITHLANDS_LOCKJAW_FIXTURE"],
+    kind: "sun_lockjaw",
+    actor: "sun_lockjaw",
+    label: "lockjaw",
+  },
+  {
     fixture: ["TestHabitatPartyWarning", "KITHLANDS_PARTY_VENT"],
     kind: "slime",
     label: "party-vent",
@@ -137,11 +143,13 @@ if (reckoning)
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const phone = process.argv.includes("--phone");
 const lastChance = process.argv.includes("--last-chance");
-if (phone && !hybrids && !lastChance)
-  throw Error("Use --phone with --hybrids or --chain --last-chance");
+const lockjaw = groundSpell?.label === "lockjaw";
+if (phone && !hybrids && !lastChance && !lockjaw)
+  throw Error("Use --phone with --lockjaw, --hybrids or --chain --last-chance");
 const tall = phone || process.argv.includes("--tall");
 if (
   tall &&
+  !lockjaw &&
   !lane &&
   !chain &&
   !hybrids &&
@@ -150,7 +158,7 @@ if (
   !process.argv.includes("--cycle")
 )
   throw Error(
-    "Use --tall with --chain, --lane, --hybrids, --cycle, --reckoning or --court for portrait targeting",
+    "Use --tall with --lockjaw, --chain, --lane, --hybrids, --cycle, --reckoning or --court for portrait targeting",
   );
 const portrait = tall || process.argv.includes("--touch");
 if (
@@ -305,7 +313,7 @@ const server = spawn(
   [
     "-field",
     "-create",
-    ...(replay || hybrids || lane ? ["-drill"] : []),
+    ...(replay || hybrids || lane || lockjaw ? ["-drill"] : []),
     "-shared",
     join(root, "shared"),
     "-save",
@@ -457,6 +465,10 @@ try {
       const caster = attacker?.remaining > 0 ? attacker : null;
       trace.push({
         received: Date.now(),
+        ...(lockjaw && {
+          target: f.target,
+          party: f.party.map((member) => [member.x, member.z, member.hp]),
+        }),
         ...(groundSpell.actor && {
           stunLeft: attacker?.stun_left ?? 0,
           status: attacker?.status,
@@ -1219,6 +1231,23 @@ try {
       "samples",
       samples.at(-1),
     );
+  } else if (lockjaw) {
+    const start = await waitFor((f) => f.warning);
+    assert.equal(start.target, groundSpell.actor);
+    assert.equal(start.party.length, 3);
+    assert.equal(start.warning.cast, "Silt surge");
+    assert(start.warning.radius > 0);
+    await shot("surge");
+    const peak = await waitFor((f) => !f.warning || f.warning.remaining < 0.65);
+    assert(peak.warning && peak.warning.remaining > 0);
+    await shot("peak");
+    const after = await waitFor((f) => !f.warning);
+    assert(after.party.every(([, , hp]) => hp > 0));
+    assert.equal(after.target, groundSpell.actor);
+    await page.waitForTimeout(180);
+    await shot("after");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Party held Lockjaw through Silt surge");
   } else if (groundSpell?.label === "party-vent") {
     const first = await openingWarning();
     assert(first.clear && first.pulseRisk && first.pulseRadius > 0);

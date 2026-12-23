@@ -51,6 +51,9 @@ func _study() -> void:
 			_check(weather.reef.get_shader_parameter("water") == sky.fog_light_color, "Shelf palette mismatch")
 			var old := .98 if front == "Swell" else .89
 			_check(absf(pow(.5, sky.fog_depth_curve) - old * pow(.5, 1.18)) < .005, "Midpoint changed")
+			for arm in [32., 42., 52.]:
+				climate.camera_depth(arm, arm + 16.)
+				_check(sky.fog_depth_end > arm + 5. and sky.fog_depth_end < arm + 16., "Reef party obscured on phone")
 			for arm in [4., 9., 15., 20.7]:
 				climate.camera_depth(arm)
 				_check(sky.fog_depth_begin < arm and sky.fog_depth_end > arm, "Hero outside haze interval")
