@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Light and routes below ground
+
+[The belfry, hound and lock](proofs/expedition-lock-CYXDQKBx/chambers.webp) show Metal before and after fb7c9e86 followed by Chrome before and after. Nearby lamps now light the uneven cavern face. The change is subtle around fixed lamps. Moving a test lamp up and down the rock on Metal changed the illuminated patch while leaving the opposite patch stable.
+
+[Clinic, foundry and records](proofs/expedition-lock-CYXDQKBx/gates.webp) show each approach on Metal and Chrome, then each destination in the same order. The flask, hoist hook and ledger in 72b1d1ca replace decorative wheels. The foundry clutch retains its working wheel.
+
+The climate comparison matched nine boss camera poses and thirty other vault poses at 398cbc65, then thirty-nine court and lock poses at 72b1d1ca. Use the same private save on both platforms for generated layouts. Camera matches establish framing. The overhead stone is still lighter on the browser renderer and the court key plinths still look alike.
+
 ## December 23 · Volcanic banks
 
 [Clinker, the Confluence, Brine and Rime](proofs/expedition-hills-a43e9ti8/banks.webp) show Metal above Chrome. Rock and soil next to molten channels receive a warm reflection and lose wet gloss. The first export darkened entire batches of stones in Chrome, including dry stones. In 03533b67, setting the instance color explicitly to white preserves the mesh pigment alongside the heat channel. The lighting is subtle in the Confluence, where the trees hide much of the bank.
