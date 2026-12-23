@@ -1291,6 +1291,11 @@ void fragment(){
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.
 	if(OUTPUT_IS_SRGB){
 		float lift = habitat == 5 ? .57 : .31;
+		if(lava_bounce || caldera){
+			lift=.72;
+			vec3 reflected=sqrt(max(EMISSION,vec3(0.)));
+			EMISSION+=.58*max(reflected-EMISSION,vec3(0.));
+		}
 		ALBEDO=mix(ALBEDO,sqrt(clamp(ALBEDO,vec3(0.),vec3(1.))),lift);
 		// Preserve the thin caustic ridges and cooling cracks in the
 		// compatibility path. Only the two ground materials author these masks.
