@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 22 · Crownwater on Apple silicon
+
+[Mac build d5882204](../client/tmp/expedition-23358/Kithlands.app) adds the goblin turns, raised Silt Bloom petals and Watch Hound brow. All 38 unique --origin and --class pairs passed the packaged headless creation, arrival, first quest and save reload checks. The 154 MiB app passed codesign --verify --deep --strict, and all 206 shared JSON files matched. It predates the Archivist fixes. Metal rendering and motion still require a windowed review.
+
 ## December 22 · Crownwater eyes and goblin turns
 
 [Inspect all 102 forms and the two turns](proofs/expedition-forms-ryl7uv__/README.md). In Chrome I reviewed 17 groups of six from the front, side, rear and a staged extension at e46602d5. This includes regional enemies, guardians, named outfits and boss phases. I found petals covering the Silt Bloom’s eyes and a band across the Watch Hound’s eyes. I raised the petals, shifted the brow ornament and regenerated the Crownwater library in Blender. Only those four meshes changed among 45. I ran all 68 frames again on 42668b38 and checked [both faces before and after](proofs/expedition-forms-ryl7uv__/brows.webp) and sheets 07 and 09. Boss phases can still be difficult to distinguish head-on, especially the Archivist. These fitted views do not test recognition at playing distance or complete attack sequences.
