@@ -18,6 +18,44 @@ var shelf: MeshInstance3D
 var reef := ShaderMaterial.new()
 var current := 0
 var mist := Node3D.new()
+var quarry_mist: MultiMeshInstance3D
+
+
+func quarry_banks(land: Node3D, batches: Dictionary) -> void:
+	var pockets := {}
+	for key in batches:
+		if key[0] != "Azurite":
+			continue
+		for crystal: Transform3D in batches[key]:
+			var point := crystal.origin
+			var cell := Vector2i(floori(point.x / 3.), floori(point.z / 3.))
+			if not pockets.has(cell) or crystal.basis.x.length_squared() > pockets[cell].basis.x.length_squared():
+				pockets[cell] = crystal
+	if pockets.is_empty():
+		return
+	var banks := MultiMesh.new()
+	banks.transform_format = MultiMesh.TRANSFORM_3D
+	banks.use_custom_data = true
+	banks.mesh = QuadMesh.new()
+	banks.instance_count = pockets.size() * 2
+	var i := 0
+	for crystal: Transform3D in pockets.values():
+		var scale_factor := clampf(.7 + .37 * crystal.basis.x.length(), .8, 1.25)
+		var anchor := Transform3D(Basis.IDENTITY, crystal.origin + Vector3.UP * .27 * scale_factor)
+		for slice in [-.32, .32]:
+			banks.set_instance_transform(i, anchor)
+			banks.set_instance_custom_data(i, Color(scale_factor, slice, 0., 0.))
+			i += 1
+	var vapor := ShaderMaterial.new()
+	vapor.shader = preload("res://quarry_mist.gdshader")
+	vapor.set_shader_parameter("grain", noise)
+	quarry_mist = MultiMeshInstance3D.new()
+	quarry_mist.multimesh = banks
+	quarry_mist.material_override = vapor
+	quarry_mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	quarry_mist.extra_cull_margin = 4.
+	quarry_mist.hide()
+	land.add_child(quarry_mist)
 
 
 func turn_wheel(wheel: Node3D, seconds: float, running := true) -> bool:

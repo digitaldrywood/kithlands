@@ -753,6 +753,8 @@ func _stream_homeland(point: Vector3) -> void:
 		_broad_scatter = preload("res://graphics_profile.gd").lean_surface(get_viewport())
 		landscape(next, prologues[next])
 		TRADES.clear_decks(self, next)
+		if next == "brin":
+			_sky.quarry_banks(_landscape_root, batches)
 		if next == "fenn":
 			const Shelves := preload("res://homeland_shelves.gd")
 			Shelves.clear_displays(batches, _pearl_displays)

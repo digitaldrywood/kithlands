@@ -140,6 +140,12 @@ func render(
 		front = ""
 	visible = not sheltered and not front.is_empty()
 	position = at + Vector3.UP * (-.96 if front in ["Ash", "Swell"] else 5.4)
+	if is_instance_valid(env.quarry_mist):
+		const Graphics := preload("res://graphics_profile.gd")
+		env.quarry_mist.visible = (
+			zone == "brin" and front == "Mist" and not sheltered
+			and env.get_viewport().get_meta(Graphics.SHIMMER, not OS.has_feature("mobile"))
+		)
 	var current := [zone, hour, front, neighbor, weight, incoming]
 	if key == current:
 		return
@@ -153,6 +159,8 @@ func render(
 	var night := 1. - smoothstep(3.4, 7.3, hour) + smoothstep(15.3, 20., hour)
 	if front in ["Rain", "Storm"]:
 		color.a = lerpf(.67, .32, night) if front == "Storm" else lerpf(.56, .36, night)
+	if zone == "brin" and is_instance_valid(env.quarry_mist):
+		env.quarry_mist.material_override.set_shader_parameter("daylight", 1. - night)
 	var twilight := 4. * night * (1. - night)
 	var base := palette if not palette.is_empty() else VALLEY
 	var sunlight := Color(base[0])

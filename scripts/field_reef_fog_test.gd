@@ -13,6 +13,47 @@ func _check(ok: bool, label: String) -> void:
 		failures += 1
 
 
+func _check_quarry(climate: Node, weather: Node) -> void:
+	var land := Node3D.new()
+	weather.add_child(land)
+	var crystal := Transform3D(Basis.IDENTITY, Vector3(1., .34, 1.))
+	var smaller := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * .5), Vector3(1.1, .2, 1.))
+	var far_bank := crystal.translated(Vector3(4., 0., 2.))
+	weather.quarry_banks(land, {["Azurite", 0, 0]: [smaller, crystal, far_bank], ["Slate", 1, 2]: [crystal.translated(Vector3.LEFT * 8.)]})
+	var vapor: MultiMeshInstance3D = weather.quarry_mist
+	_check(not vapor.visible and vapor.multimesh.instance_count == 4, "Crystal mist overlapped or leaked to slate")
+	if DisplayServer.get_name() != "headless":
+		for i in 4:
+			var anchor := vapor.multimesh.get_instance_transform(i).origin
+			var base := crystal.origin if i < 2 else far_bank.origin
+			_check(is_zero_approx(anchor.x - base.x) and is_zero_approx(anchor.z - base.z) and anchor.y > base.y, "Mist detached from crystal foot")
+	const Graphics := preload("res://graphics_profile.gd")
+	root.set_meta(Graphics.SHIMMER, true)
+	var report := {"minute": 720, "weather": "Mist", "look": "auto", "place": "brin"}
+	for sheltered in [false, true, false]:
+		climate.update(Vector3.ZERO, "brin", true, sheltered, report)
+		_check(vapor.visible != sheltered and not weather.mist.visible, "Mist did not follow the doorway")
+	root.set_meta(Graphics.SHIMMER, false)
+	climate.update(Vector3.ZERO, "brin", true, false, report)
+	_check(not vapor.visible, "Performance retained animated mist")
+	root.set_meta(Graphics.SHIMMER, true)
+	climate.update(Vector3.ZERO, "brin", true, false, report)
+	_check(vapor.visible, "High detail failed to restore mist")
+	report.minute = 1320
+	climate.update(Vector3.ZERO, "brin", true, false, report)
+	_check(vapor.material_override.get_shader_parameter("daylight") == 0., "Quarry mist retained full sunlight")
+	report.weather = "Fair"
+	climate.update(Vector3.ZERO, "brin", true, false, report)
+	_check(not vapor.visible, "Clear sky kept mineral mist")
+	report.look = "rain"
+	climate.update(Vector3.ZERO, "brin", true, false, report)
+	_check(vapor.visible, "Local rain override did not restore mist")
+	climate.update(Vector3.ZERO, "fenn", true, false, report)
+	_check(not vapor.visible, "Quarry mist leaked to reef")
+	root.remove_meta(Graphics.SHIMMER)
+	land.free()
+
+
 func _study() -> void:
 	var weather := preload("res://atmosphere.gd").new()
 	var climate := preload("res://field_climate.gd").new()
@@ -37,6 +78,7 @@ func _study() -> void:
 	var rim := weather.shelf.mesh as CylinderMesh
 	_check(rim.top_radius < 36. and rim.flip_faces, "Shelf outside Performance view")
 	var sky := weather.sky
+	_check_quarry(climate, weather)
 	for front in ["Clear tide", "Swell", "Clear tide"]:
 		for minute in [720, 1320]:
 			var report := {"minute": minute, "weather": front, "look": "auto", "place": "fenn"}
