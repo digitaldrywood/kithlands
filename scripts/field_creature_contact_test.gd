@@ -198,19 +198,30 @@ func _goblin_throw(actor: ACTOR) -> void:
 	_check(releases.size() == 1, "Expected one goblin stone release")
 
 
-func _newt_weights(actor: ACTOR) -> void:
-	for j in 4:
-		var segment: MeshInstance3D = actor._creature._native.joint["Wake%d" % j]
+func _tail_segments(actor: ACTOR) -> Array[MeshInstance3D]:
+	var parts: Array[MeshInstance3D] = []
+	if actor.kind == "lockjaw":
+		for j in 3:
+			parts.append(actor._creature._guardian._joints["Scull%d" % j])
+	else:
+		for j in 4:
+			parts.append(actor._creature._native.joint["Wake%d" % j])
+	return parts
+
+
+func _tail_weights(actor: ACTOR) -> void:
+	for segment in _tail_segments(actor):
 		var bones := segment.get_node_or_null(segment.skeleton) as Skeleton3D
-		_check(bones != null and segment.skin != null, "Missing newt tail skin on " + segment.name)
+		_check(bones != null and segment.skin != null, "Missing tail skin on " + segment.name)
 		if failed:
 			return
-		_check(bones.get_parent() == segment and bones.get_bone_count() == 2 and segment.skin.get_bind_count() == 2, "Wrong newt tail skeleton")
+		_check(bones.get_parent() == segment and bones.get_bone_count() == 2 and segment.skin.get_bind_count() == 2, "Wrong tail skeleton")
 		if failed:
 			return
 		for index in 2:
-			_check(segment.skin.get_bind_bone(index) == index and segment.skin.get_bind_pose(index).is_equal_approx(Transform3D.IDENTITY), "Wrong newt tail rest binding")
+			_check(segment.skin.get_bind_bone(index) == index and segment.skin.get_bind_pose(index).is_equal_approx(Transform3D.IDENTITY), "Wrong tail rest binding")
 		var regions := [0, 0, 0]
+		var reach := -.42 * segment.mesh.get_aabb().position.z if actor.kind == "lockjaw" else .133
 		for i in segment.mesh.get_surface_count():
 			var data := segment.mesh.surface_get_arrays(i)
 			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -222,10 +233,10 @@ func _newt_weights(actor: ACTOR) -> void:
 			for k in points.size():
 				var slot := k * 4
 				var hold := weights[slot + 1]
-				_check(indices[slot] == 0 and indices[slot + 1] == 1, "Wrong newt tail binding")
-				_check(absf(weights[slot] + hold - 1.) < .0001 and weights[slot + 2] == 0. and weights[slot + 3] == 0., "Unbalanced newt tail weights")
-				_check(absf(hold - smoothstep(-.133, .047, points[k].z)) < .0001, "Incorrect tail transition on " + segment.name)
-				if points[k].z <= -.133:
+				_check(indices[slot] == 0 and indices[slot + 1] == 1, "Wrong tail binding")
+				_check(absf(weights[slot] + hold - 1.) < .0001 and weights[slot + 2] == 0. and weights[slot + 3] == 0., "Unbalanced tail weights")
+				_check(absf(hold - smoothstep(-reach, .047, points[k].z)) < .0001, "Incorrect tail transition on " + segment.name)
+				if points[k].z <= -reach:
 					regions[0] += 1
 				elif points[k].z >= .047:
 					regions[2] += 1
@@ -234,14 +245,13 @@ func _newt_weights(actor: ACTOR) -> void:
 		_check(not regions.has(0), "Incomplete tail coverage on " + segment.name + str(regions))
 
 
-func _newt_flex(actor: ACTOR) -> void:
-	for j in 4:
-		var segment: MeshInstance3D = actor._creature._native.joint["Wake%d" % j]
+func _tail_flex(actor: ACTOR) -> void:
+	for segment in _tail_segments(actor):
 		var bones := segment.get_node(segment.skeleton) as Skeleton3D
 		var tip := bones.global_transform * bones.get_bone_global_pose(0)
 		var base := bones.global_transform * bones.get_bone_global_pose(1)
-		_check(tip.is_equal_approx(segment.global_transform), "Newt tail tip slipped on " + segment.name)
-		_check(base.basis.is_equal_approx(segment.get_parent_node_3d().global_basis) and base.origin.is_equal_approx(segment.global_position), "Newt tail root separated on " + segment.name)
+		_check(tip.is_equal_approx(segment.global_transform), "Tail tip slipped on " + segment.name)
+		_check(base.basis.is_equal_approx(segment.get_parent_node_3d().global_basis) and base.origin.is_equal_approx(segment.global_position), "Tail root separated on " + segment.name)
 
 
 func _rig(kind: String, variant := "hunter") -> int:
@@ -258,8 +268,8 @@ func _rig(kind: String, variant := "hunter") -> int:
 		_wolf_weights(actor)
 	elif kind == "goblin":
 		_goblin_weights(actor)
-	elif kind == "kiln_newt":
-		_newt_weights(actor)
+	elif kind in ["kiln_newt", "lockjaw"]:
+		_tail_weights(actor)
 	if failed:
 		actor.free()
 		return 0
@@ -279,7 +289,7 @@ func _rig(kind: String, variant := "hunter") -> int:
 	actor.phase = 0.
 	actor._process(1. / 60.)
 	actor.motion = 1.
-	var flex: Callable = {"wolf": _wolf_flex, "goblin": _goblin_flex, "kiln_newt": _newt_flex}.get(kind, Callable())
+	var flex: Callable = {"wolf": _wolf_flex, "goblin": _goblin_flex, "kiln_newt": _tail_flex, "lockjaw": _tail_flex}.get(kind, Callable())
 	var first_pose := {}
 	var moving := {}
 	for tick in 48:
