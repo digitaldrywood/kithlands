@@ -16,7 +16,8 @@ const partyStudy = !!quarry || process.env.FIELD_DEATH_PARTY === "1";
 const death = partyStudy || process.env.FIELD_DEATH === "1";
 const tour = death ? "death_study" : "profile";
 const air = process.env.FIELD_AIR === "1";
-const bridgeAngles = process.env.FIELD_BRIDGE_ANGLES === "1";
+const bankJump = process.env.FIELD_BANK_JUMP === "1";
+const bridgeAngles = bankJump || process.env.FIELD_BRIDGE_ANGLES === "1";
 const footBridge = process.env.FIELD_FOOT_BRIDGE === "1";
 const bridgeTurn = process.env.FIELD_BRIDGE_TURN === "1";
 const bridgeJump =
@@ -1132,6 +1133,7 @@ async function capture(dir) {
         (riderGrade ? "&rider_grade=1" : "") +
         (bridgeJump ? "&bridge_jump=1" : "") +
         (bridgeTurn ? "&bridge_turn=1" : "") +
+        (bankJump ? "&bank_jump=1" : "") +
         (footBridge ? "&foot_bridge=1" : "") +
         (bridgeAngles ? "&bridge_angles=1" : "") +
         (orbit ? "&orbit=1" : "") +

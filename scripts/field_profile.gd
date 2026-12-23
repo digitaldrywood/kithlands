@@ -19,6 +19,7 @@ var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
 var _coast_motion := false
 var _coast_recording: CoastRecording
 var _bridge_angles := false
+var _bank_jump := false
 var _bridge_turn := false
 var _foot_bridge := false
 
@@ -313,7 +314,8 @@ func _tour() -> void:
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var plaza_center := OS.get_environment("FIELD_PLAZA_CENTER") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
-	_bridge_angles = OS.get_environment("FIELD_BRIDGE_ANGLES") == "1"
+	_bank_jump = OS.get_environment("FIELD_BANK_JUMP") == "1"
+	_bridge_angles = _bank_jump or OS.get_environment("FIELD_BRIDGE_ANGLES") == "1"
 	_foot_bridge = OS.get_environment("FIELD_FOOT_BRIDGE") == "1"
 	_bridge_turn = OS.get_environment("FIELD_BRIDGE_TURN") == "1"
 	var bound := _bridge_turn or _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
@@ -429,7 +431,8 @@ func _tour() -> void:
 		benchmark = jump_study or strike_turn or "benchmark=1" in flags
 		plaza_center = "plaza_center=1" in flags
 		air = "air=1" in flags
-		_bridge_angles = "bridge_angles=1" in flags
+		_bank_jump = "bank_jump=1" in flags
+		_bridge_angles = _bank_jump or "bridge_angles=1" in flags
 		_foot_bridge = "foot_bridge=1" in flags
 		_bridge_turn = "bridge_turn=1" in flags
 		bound = _bridge_turn or _foot_bridge or _bridge_angles or "bridge_jump=1" in flags
@@ -1696,6 +1699,8 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 		var start := 4.6 * (1. + .48 * float(game.world.jumps[lead.hero_id].duration)) if _foot_bridge else 10.67
 		if _bridge_turn:
 			start = 2.6
+		elif _bank_jump:
+			start = 12.35
 		for direction in [1., -1.]:
 			var label := "climb" if direction > 0. else "descend"
 			var planted := {}
@@ -1709,7 +1714,15 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 			var bearing: float = actor.rotation.y
 			for frame in range(-120 if _bridge_turn else -60, 109):
 				var dt := 1. / 60.
-				if _bridge_turn:
+				if _bank_jump:
+					dt = (.6 if frame % 2 == 0 else 1.4) / 60.
+					var seconds := (frame - .4 * posmod(frame, 2)) / 60.
+					var turn := clampf(seconds - .35, 0., .85) * 1.7
+					actor.manual_heading = travel.rotated(Vector3.UP, -direction * turn)
+					if frame % 6 == 0:
+						actor._stride.sample()
+						actor.goal += actor.manual_heading * step
+				elif _bridge_turn:
 					dt = [.5, 1.75, .75][posmod(frame, 3)] / 120.
 					if frame >= 0:
 						bearing += direction * (2.4 if frame < 54 else -2.4) * dt
@@ -1726,7 +1739,7 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 					return
 				actor._process(dt)
 				if _bridge_angles:
-					game._follow_party(1. / 60.)
+					game._follow_party(dt)
 				else:
 					game.weather.track(game.state, game.actors)
 				if frame < 0:
@@ -1753,7 +1766,8 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 				if OS.has_feature("web"):
 					await _wait_for_capture(key)
 				if _bridge_angles:
-					game.camera.position = aim - travel * 7.6 + Vector3.UP * 1.5
+					var rear: Vector3 = actor.basis.z if _bank_jump else travel
+					game.camera.position = aim - rear * 7.6 + Vector3.UP * 1.5
 					game.camera.look_at(aim)
 					await RenderingServer.frame_post_draw
 					sample.camera = _benchmark_camera()
