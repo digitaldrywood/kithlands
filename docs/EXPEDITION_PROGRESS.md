@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · Crossing all nine homeland slopes
+
+I reviewed 304 Metal frames covering all 38 legal founder and class combinations. Each row shows two walking poses, acceleration, running, braking into a quarter turn and the settled stance. Read down each sheet in roster order from Alden through Sol. The fifth choice belongs to Brin and Fenn.
+
+The [first](proofs/expedition-crossings-YEvenfcN/path0.webp), [third](proofs/expedition-crossings-YEvenfcN/path2.webp) and [fifth](proofs/expedition-crossings-YEvenfcN/path4.webp) choices climb. The [second](proofs/expedition-crossings-YEvenfcN/path1.webp) and [fourth](proofs/expedition-crossings-YEvenfcN/path3.webp) descend. The route covers 3.772 m horizontally and changes elevation by 33–71 cm. The shoulders and weapons turn with the wearer. Fenn’s tail sweeps back during acceleration and curls under the body at rest. Robe hems hide parts of the stride, especially on Rook and Alden. The separate fitted boot and fin checks passed in both directions across all 76 trials.
+
+Run `FIELD_STRIDE_STUDY=1 FIELD_STRIDE_PATH=0 FIELD_PORT=23501 bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 960x540 --max-fps 60` with indices 0 through 4 and a fresh output prefix for each. The profile creates each outfit through the server in a private save, then scripts local motion on the crossing. Run `godot --headless --path godot --script "$PWD/scripts/field_outfit_motion_test.gd" -- --terrain` for the contact checks.
+
+[Turning toward the player at 12 Hz](proofs/expedition-crossings-YEvenfcN/goblin.webp) shows a goblin pivoting in both directions in Chrome. A legal turn could exceed the displacement limit for a single frame, clearing both foot plants. The new check accounts for elapsed time and divides the swing into shorter steps. In `scripts/field_goblin_turn_test.gd` the worst measured drift during stance at 12 Hz fell from 54.3 cm to 2.2 mm. Both directions passed at 12, 15, 30, 60 and 120 Hz. The browser study uses `FIELD_GOBLIN_TURN=12 node client/e2e/expedition-benchmark.mjs 23503` against a local profile build.
+
 ## December 22 · Reef and forge conversations
 
 [Before and after the braid repair](proofs/expedition-eyelids-1XeUV9Ms/braids.webp) shows Fenn on Mac in the first two rows and Chrome in the next two. The inward faces turned the plaits into flat green strips. Light now falls across individual strands and beads.
