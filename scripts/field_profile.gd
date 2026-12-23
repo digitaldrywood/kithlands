@@ -14,7 +14,8 @@ var _draw_start := 0
 var _sampling := false
 var _failed := false
 var _facades := OS.get_environment("FIELD_FACADES") == "1"
-var _paving := OS.get_environment("FIELD_PAVING") == "1"
+var _landings := OS.get_environment("FIELD_LANDINGS") == "1"
+var _paving := _landings or OS.get_environment("FIELD_PAVING") == "1"
 var _track_weather := _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _confluence := OS.get_environment("FIELD_CONFLUENCE") == "1"
@@ -600,7 +601,8 @@ func _tour() -> void:
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		_facades = "facades=1" in flags
-		_paving = "paving=1" in flags
+		_landings = "landings=1" in flags
+		_paving = _landings or "paving=1" in flags
 		_track_weather = _facades or _paving or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_confluence = "confluence=1" in flags
@@ -2492,7 +2494,12 @@ func _beyond_study() -> void:
 		"clinker": Vector3(10., 1.84, 311.),
 	}
 	var galleries := {}
-	if _paving:
+	if _landings:
+		fronts.clear()
+		for id in ["brine", "rowan", "clinker", "rime"]:
+			var site: Dictionary = game.sites[id + "_back"]
+			fronts[id] = Vector3(site.x - 1.9, .35, site.z - 1.1)
+	elif _paving:
 		fronts = {
 			"vale": Vector3(-34., .16, -.67),
 			"clinker": Vector3(12., .12, 325.58),
@@ -2504,7 +2511,10 @@ func _beyond_study() -> void:
 		anchors.clear()
 		for id in fronts:
 			var front: Vector3 = fronts[id]
-			anchors[id] = Vector2(front.x, front.z + (-5. if id in ["vale", "rime"] else 5.))
+			if _landings:
+				anchors[id] = Vector2(front.x + 3.9, front.z + 2.1)
+			else:
+				anchors[id] = Vector2(front.x, front.z + (-5. if id in ["vale", "rime"] else 5.))
 	elif _galleries:
 		anchors.clear()
 		var districts := {"cave": "rowan", "mine": "clinker", "vault": "rime"}
@@ -2647,7 +2657,9 @@ func _beyond_study() -> void:
 				target.z -= 1.4
 		for view in angles:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
-			if _paving:
+			if _landings:
+				eye = Vector3(5., 6.1, 8.4)
+			elif _paving:
 				eye = Vector3(-2.4, 2.8, 3.6) if place in ["brin", "oren", "vale"] else Vector3(1.6, 1.7, 2.1)
 			elif _facades:
 				var facing := signf(anchor.y - target.z)

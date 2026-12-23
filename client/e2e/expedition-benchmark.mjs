@@ -138,7 +138,8 @@ const foundations = shopRoofs || process.env.FIELD_FOUNDATIONS === "1";
 const roots = process.env.FIELD_ROOTS === "1";
 const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
-const paving = process.env.FIELD_PAVING === "1";
+const landings = process.env.FIELD_LANDINGS === "1";
+const paving = landings || process.env.FIELD_PAVING === "1";
 const trackWeather = paving || process.env.FIELD_TRACK_WEATHER === "1";
 const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
 const confluence = process.env.FIELD_CONFLUENCE === "1";
@@ -302,6 +303,8 @@ async function climateFronts() {
       choir: "",
     };
   if (caverns) return { hound: "", belfry: "", lock: "" };
+  if (landings)
+    return { brine: "Storm", rowan: "Rain", clinker: "Ash", rime: "Snow" };
   if (paving)
     return {
       vale: "Storm",
@@ -1292,7 +1295,7 @@ async function capture(dir) {
         (caverns ? "&caverns=" + process.env.FIELD_CAVERNS : "") +
         (confluence ? "&confluence=1" : "") +
         (galleries ? "&galleries=1" : "") +
-        (paving ? "&paving=1" : "") +
+        (landings ? "&landings=1" : paving ? "&paving=1" : "") +
         (trackWeather ? "&track_weather=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"
