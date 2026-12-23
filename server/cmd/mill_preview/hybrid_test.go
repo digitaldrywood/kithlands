@@ -462,3 +462,34 @@ func TestRicochetDrill(t *testing.T) {
 		}
 	}
 }
+
+func TestHybridBloomThreatCarry(t *testing.T) {
+	f, first := supportParty(t, "oren")
+	add := &f.Foes[1]
+	add.point, add.Chasing, add.Threat = first.point, true, first.Threat
+	add.HP, add.MaxHP = first.HP, first.MaxHP
+	track := f.Masteries["oren"]
+	track.Lessons[f.rules.Mastery.Trees.Classes["bloom"].Slot] = 1
+	f.Masteries["oren"] = track
+	f.Equipment = append(f.Equipment, fieldItem{OwnerID: "oren", Slot: "main_hand", Equipped: true, Power: 9})
+	level := f.heroLevel("oren")
+	power, _, _ := f.bonus(healer)
+	if base := bloomPower(level) + power; base != 33 || f.talent(healer, "bloom") != .07 {
+		t.Fatal("expected Root surge on a 33 damage bloom", base)
+	}
+	p := f.profilePair(healer).Normal
+	p.Avoid, p.Damage, p.Threat = true, true, 70
+	add.Threat[tank] = 50 - tankThreat
+	before := partyFractions(f)
+	if f.safeBloom(healer, p) || f.decisions[healer] != "Holding for threat" {
+		t.Error("ignored the second target's rounded bonus")
+	}
+	add.Threat[tank] += 2
+	if !f.safeBloom(healer, p) || partyFractions(f) != before {
+		t.Fatal("rechecking a safe bloom changed its damage")
+	}
+	f.castMend(level, false)
+	if first.MaxHP-first.HP != 35 || add.MaxHP-add.HP != 36 {
+		t.Fatal("unexpected bloom sequence", first.MaxHP-first.HP, add.MaxHP-add.HP)
+	}
+}

@@ -106,9 +106,10 @@ func (f *fieldSession) safeBloom(i int, p tacticProfile) bool {
 		return true
 	}
 	power := bloomPower(f.heroLevel(f.Lineup[i]))
+	balance := f.talentBalance(i)
 	for j := range f.Foes {
 		e := &f.Foes[j]
-		if f.bloomTarget(i, e) && !f.threatSafe(i, p, e, power, "bloom") {
+		if f.bloomTarget(i, e) && !f.threatSafeWithBalance(i, p, e, power, "bloom", &balance) {
 			return false
 		}
 	}

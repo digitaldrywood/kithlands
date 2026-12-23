@@ -354,6 +354,11 @@ func (f *fieldSession) threatPercent(i int, e *foeState, extra float64) int {
 // Project one attack on a copy. This includes equipment, threat talents,
 // opening bonuses and target state without drawing aggro or spending mana.
 func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int, kind string) bool {
+	balance := f.talentBalance(i)
+	return f.threatSafeWithBalance(i, p, e, base, kind, &balance)
+}
+
+func (f *fieldSession) threatSafeWithBalance(i int, p tacticProfile, e *foeState, base int, kind string, balance *talentFractions) bool {
 	front := f.frontliner()
 	if !p.Avoid || i == front {
 		return true
@@ -382,7 +387,7 @@ func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int,
 	if !companions {
 		return true
 	}
-	_, threat := f.projectAttack(i, e, base, kind)
+	_, threat := f.projectWithBalance(i, e, base, kind, balance)
 	if f.threatPercent(i, e, threat) > min(p.Threat, 99) {
 		f.decisions[i] = "Holding for threat"
 		return false
@@ -408,6 +413,11 @@ func (f *fieldSession) allowFollowUp(i int, profile *tacticProfile, e *foeState,
 }
 
 func (f *fieldSession) projectAttack(i int, e *foeState, base int, kind string) (int, float64) {
+	balance := f.talentBalance(i)
+	return f.projectWithBalance(i, e, base, kind, &balance)
+}
+
+func (f *fieldSession) projectWithBalance(i int, e *foeState, base int, kind string, balance *talentFractions) (int, float64) {
 	if kind == "link" {
 		return f.damageAfterWeakness(base), f.damageThreat(i, base)
 	}
@@ -415,7 +425,7 @@ func (f *fieldSession) projectAttack(i int, e *foeState, base int, kind string) 
 	if relic := f.activeHuntRelic(e, i); relic != nil {
 		power += relic.Power
 	}
-	damage := f.strikeAmount(e, i, base+power, kind, false)
+	damage := f.strikeWithBalance(e, i, base+power, kind, balance)
 	return f.damageAfterWeakness(damage), f.damageThreat(i, damage)
 }
 

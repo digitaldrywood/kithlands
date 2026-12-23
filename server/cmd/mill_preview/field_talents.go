@@ -800,6 +800,14 @@ func (f *fieldSession) attackImpact(e *foeState, i, amount int, kind string) int
 }
 
 func (f *fieldSession) strikeAmount(e *foeState, i, amount int, kind string, apply bool) int {
+	if apply {
+		return f.strikeWithBalance(e, i, amount, kind, nil)
+	}
+	balance := f.talentBalance(i)
+	return f.strikeWithBalance(e, i, amount, kind, &balance)
+}
+
+func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string, balance *talentFractions) int {
 	add := f.talent(i, kind)
 	if f.rules.Foes[e.Kind].Boss {
 		add += f.talent(i, "slayer")
@@ -824,7 +832,7 @@ func (f *fieldSession) strikeAmount(e *foeState, i, amount int, kind string, app
 	} else {
 		add += f.talent(i, "close")
 	}
-	return amount + f.talentDelta(i, strikeDamage, amount, add, apply)
+	return amount + f.scaleTalent(i, strikeDamage, amount, add, balance)
 }
 
 func (f *fieldSession) damageThreat(i, amount int) float64 {
