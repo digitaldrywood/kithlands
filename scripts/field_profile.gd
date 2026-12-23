@@ -13,7 +13,8 @@ var _frame_start := 0
 var _draw_start := 0
 var _sampling := false
 var _failed := false
-var _beyond := OS.get_environment("FIELD_BEYOND") == "1"
+var _tracks := OS.get_environment("FIELD_TRACKS") == "1"
+var _beyond := _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
@@ -570,7 +571,8 @@ func _tour() -> void:
 		geology = "geology=1" in flags or sweep or bounce or _coast_motion
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
-		_beyond = "beyond=1" in flags
+		_tracks = "tracks=1" in flags
+		_beyond = _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
@@ -2195,6 +2197,12 @@ func _beyond_study() -> void:
 		"clinker": Vector2(15, 321), "rime": Vector2(-6, 397), "delta": Vector2(6, 486),
 		"vault": Vector2(208, 0), "court": Vector2(350, 22),
 	}
+	if _tracks:
+		anchors = {
+			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),
+			"rime": Vector2(34, 400), "delta": Vector2(28, 482), "fenn": Vector2(520, -120),
+			"oren": Vector2(520, -40), "rook": Vector2(520, 40), "brin": Vector2(520, 120),
+		}
 	var baseline: Dictionary = game.state.duplicate(true)
 	var settings: Dictionary = game.shelf.settings.values.duplicate()
 	settings.graphics = Graphics.Level.HIGH
@@ -2204,7 +2212,7 @@ func _beyond_study() -> void:
 		var packet := baseline.duplicate(true)
 		_stage_region(packet, {"id": "", "name": ""})
 		packet.erase("contract_id")
-		packet.sky.place = "vale" if place in ["vault", "court"] else place
+		packet.sky.place = "vale" if place in ["vault", "court"] or anchor.x > 400. else place
 		packet.sky.look = "sun"
 		packet.sky.minute = 720
 		packet.sky.weather = "Fair"

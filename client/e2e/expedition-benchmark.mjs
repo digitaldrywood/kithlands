@@ -128,7 +128,8 @@ const foundations = process.env.FIELD_FOUNDATIONS === "1";
 const roots = process.env.FIELD_ROOTS === "1";
 const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
-const beyond = process.env.FIELD_BEYOND === "1";
+const tracks = process.env.FIELD_TRACKS === "1";
+const beyond = tracks || process.env.FIELD_BEYOND === "1";
 const pairedClimate = roots || rails || banks || foundations || beyond;
 const interiors = process.env.FIELD_INTERIORS === "1";
 const climate = pairedClimate || interiors || process.env.FIELD_CLIMATE === "1";
@@ -202,6 +203,18 @@ function checkView(key, sample, requireFog = true) {
 }
 
 async function climateFronts() {
+  if (tracks)
+    return {
+      brine: "Fair",
+      rowan: "Fair",
+      clinker: "Fair",
+      rime: "Fair",
+      delta: "Fair",
+      fenn: "Clear tide",
+      oren: "Fair",
+      rook: "Fair",
+      brin: "Fair",
+    };
   if (beyond)
     return {
       vale: "Fair",
@@ -1144,6 +1157,7 @@ async function capture(dir) {
         (roots ? "&roots=1" : "") +
         (rails ? "&rails=1" : "") +
         (beyond ? "&beyond=1" : "") +
+        (tracks ? "&tracks=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"
           : "") +
