@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Portrait combat framing
+
+The camera reserved one metre beyond each fighter. Both the kiln newt and Lockjaw can extend much farther behind their target rings. In 50bd0a7d the camera allows space for the tail at the creature’s actual scale and shifts the frame toward the creature. The offset tapers away as the viewport widens. The saved zoom and compass bearing stay unchanged.
+
+[Compare the same dodge](proofs/expedition-tailview-Ut3tCNyM/dodge.webp) in Chrome. The first row shows the previous reduced-motion view, the second shows the corrected view and the third shows normal motion. The columns follow the dodge, the second pulse and the stun. I ran node client/e2e/expedition-party-battle.mjs 23475 --vent with --touch --reduced --dodge, --touch --dodge and --windup. The live preview on 23403 matched the tested package and preserved its save.
+
+I used isolated TestHybridDrill copies with headless scripts/field_ranged_camera.gd -- --tails. PARTY_TOUCH=1, PARTY_PORTRAIT=1 and PARTY_PHONE=1 each ran with REDUCED_HANDOFF set to 0 and 1. The old build missed 525 horizontal margins. The updated camera kept the leader’s feet and head, enemy origin and tail tip inside all four margins across 1,152 settled views. The smallest margin was 3.07%. Both phone runs without --tails also checked the cavern corners, boss views and party handoffs. Lockjaw’s coverage here is geometric. The live dodge captures show the newt.
+
 ## December 22 · Kiln newt tail
 
 The four rigid sections of the kiln newt’s tail now bend where they meet. Each root follows the preceding joint while the outer part keeps its rotation and the original contact point. In the [run and windup](proofs/expedition-tail-oO57oFwD/run.webp) and [release and recovery](proofs/expedition-tail-oO57oFwD/vent.webp) the first two rows show Metal and the last two show Chrome. Each pair shows rigid joints above the weighted version. The change is subtle at rest. Look under the first two raised spines as the newt lifts its tail.
