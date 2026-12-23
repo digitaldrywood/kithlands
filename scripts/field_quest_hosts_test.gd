@@ -139,7 +139,12 @@ func _answer(people: Node3D, person: Dictionary, site_id: String) -> void:
 	person.speaking = true
 	person.attention = 1.
 	person.listener = visitor + Vector3.UP * head.global_position.y
+	var face: MeshInstance3D = person.eyes
+	if face.find_blend_shape_by_name("Relief") != 4 or portrait.eyes.find_blend_shape_by_name("Relief") != 4:
+		check(false, site_id + " missing reply expression")
+		return
 	portrait.acknowledge()
+	check(is_zero_approx(portrait.eyes.get_blend_shape_value(4)), site_id + " still portrait reacted")
 	check(not person.has("reply_time"), site_id + " moved with reduced motion")
 	portrait.present(person, false)
 	for hz: int in [30, 60, 120]:
@@ -153,12 +158,18 @@ func _answer(people: Node3D, person: Dictionary, site_id: String) -> void:
 		var speed := 0.
 		for i in hz:
 			var previous := head.rotation.x
+			var prior := face.get_blend_shape_value(4)
 			portrait._process(dt)
 			people._receive(person, visitor, i * dt, dt)
 			peak = maxf(peak, head.rotation.x - level)
 			speed = maxf(speed, absf(head.rotation.x - previous) / dt)
+			var lift := face.get_blend_shape_value(4)
+			check(absf(lift - prior) < 6.9 * dt, site_id + " abrupt expression")
+			if i == int(.35 * hz):
+				check(lift > .95 and portrait.eyes.get_blend_shape_value(4) > .88, site_id + " missing relief")
 			if i == int(.25 * hz):
 				check(portrait.head.rotation.x > .105 and head.rotation.x > level + .10, site_id + " portrait and speaker out of step")
+		check(is_zero_approx(face.get_blend_shape_value(4)) and is_zero_approx(portrait.eyes.get_blend_shape_value(4)), site_id + " expression stuck")
 		check(peak > .11 and peak < .24 and speed < 2., site_id + " nod peak %f speed %f" % [peak, speed])
 		check(absf(head.rotation.x - level) < .025 and not person.has("reply_time"), site_id + " nod stuck")
 	person.erase("speaking")

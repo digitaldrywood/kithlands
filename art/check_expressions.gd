@@ -35,7 +35,7 @@ func run() -> void:
 			quit(1)
 			return
 	print("Verified beards and clasps on Alden and Brin")
-	print("Verified blinks, gaze, brows, resting hands, gestures and grips on %d heads." % count)
+	print("Verified blinks, gaze, brows, relief, resting hands, gestures and grips on %d heads." % count)
 	quit()
 
 
@@ -53,6 +53,8 @@ func _test_rig(id: String, code: String) -> bool:
 		and eyes.find_blend_shape_by_name("Focus") == 1
 		and eyes.find_blend_shape_by_name("GlanceLeft") == 2
 		and eyes.find_blend_shape_by_name("GlanceRight") == 3
+		and eyes.find_blend_shape_by_name("Relief") == 4
+		and _test_relief(eyes.mesh, id)
 		and hand.find_blend_shape_by_name("Release") == 0
 		and hand.find_blend_shape_by_name("Relax") == 1
 	)
@@ -154,10 +156,29 @@ func _test_beard(id: String) -> bool:
 	return valid and dyed > 1000 and metal > 40
 
 
+func _test_relief(mesh: Mesh, id: String) -> bool:
+	var rise := Vector2.ZERO
+	for i in mesh.get_surface_count():
+		var rest: PackedVector3Array = mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+		var poses := mesh.surface_get_blend_shape_arrays(i)
+		var relief: PackedVector3Array = poses[4][Mesh.ARRAY_VERTEX]
+		var blink: PackedVector3Array = poses[0][Mesh.ARRAY_VERTEX]
+		for j in rest.size():
+			var delta := relief[j] - rest[j]
+			if rest[j].distance_to(blink[j]) > .0001 and delta.length() > .00005:
+				return false
+			var side := int(rest[j].x > 0.)
+			rise[side] = maxf(rise[side], delta.y)
+	var arch := .011 if id == "kest" else .0085 if id == "oren" else .006
+	return minf(rise.x, rise.y) > arch * .66 and maxf(rise.x, rise.y) < arch * 1.15
+
+
 func _test_mouth(mesh: Mesh, hero: String, code: String) -> bool:
 	var cutoff := mesh.get_aabb().position.y + .027
 	var rest_depth := -INF
 	var pressed_depth := -INF
+	var lift := Vector2.ZERO
+	var drop := 0.
 	var positions := {}
 	var motion := {}
 	var edges := {}
@@ -165,7 +186,9 @@ func _test_mouth(mesh: Mesh, hero: String, code: String) -> bool:
 		var surface := mesh.surface_get_arrays(i)
 		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
-		var focus: PackedVector3Array = mesh.surface_get_blend_shape_arrays(i)[1][Mesh.ARRAY_VERTEX]
+		var poses := mesh.surface_get_blend_shape_arrays(i)
+		var focus: PackedVector3Array = poses[1][Mesh.ARRAY_VERTEX]
+		var relief: PackedVector3Array = poses[4][Mesh.ARRAY_VERTEX]
 		for j in range(0, indices.size(), 3):
 			if vertices[indices[j]].y > cutoff:
 				continue
@@ -176,7 +199,11 @@ func _test_mouth(mesh: Mesh, hero: String, code: String) -> bool:
 				rest_depth = maxf(rest_depth, p.z)
 				pressed_depth = maxf(pressed_depth, focus[index].z)
 				var key: int = positions.get_or_add(p, positions.size())
-				motion[key] = maxf(motion.get(key, 0.), p.distance_to(focus[index]))
+				var side := int(p.x > 0.)
+				lift[side] = maxf(lift[side], relief[index].y - p.y)
+				drop = maxf(drop, p.y - relief[index].y)
+				var shift := maxf(p.distance_to(focus[index]), p.distance_to(relief[index]))
+				motion[key] = maxf(motion.get(key, 0.), shift)
 				corners.append(key)
 			for k in 3:
 				var a := corners[k]
@@ -191,12 +218,13 @@ func _test_mouth(mesh: Mesh, hero: String, code: String) -> bool:
 			slip = maxf(slip, maxf(motion[edge.x], motion[edge.y]))
 	var travel := 0. if motion.is_empty() else float(motion.values().max())
 	var compression := rest_depth - pressed_depth
-	print("%s %s mouth edges %d drift %.3f mm travel %.3f mm compression %.3f mm" % [
-		hero, code, rim, slip * 1000., travel * 1000., compression * 1000.
+	print("%s %s mouth edges %d drift %.3f mm travel %.3f mm compression %.3f mm lift %.3f/%.3f mm" % [
+		hero, code, rim, slip * 1000., travel * 1000., compression * 1000., lift.x * 1000., lift.y * 1000.
 	])
 	return (
 		rim == 44 and slip < .00005 and travel > .001 and travel < .003
 		and compression > .0002 and compression < .002
+		and minf(lift.x, lift.y) > .0008 and drop > .001
 	)
 
 

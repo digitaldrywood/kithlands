@@ -20,7 +20,9 @@ def targets(mesh, name):
     return mesh.motion.setdefault(name, {})
 
 
-def eyes(mesh, first, y, brow_start, brow_end, gaze, socket=None):
+def eyes(
+    mesh, first, y, brow_start, brow_end, gaze, socket=None, *, arch=0.006, span=0.081
+):
     blink = targets(mesh, "Blink")
     focus = targets(mesh, "Focus")
     pupil, end, travel = gaze
@@ -38,18 +40,24 @@ def eyes(mesh, first, y, brow_start, brow_end, gaze, socket=None):
         _, _, h = mesh.vertices[i]
         # Close towards the lower rim, withdrawing the pupil into its socket.
         blink[i] = V((0, 0.002, (cy - 0.0022 - h) * 0.94))
+    relief = targets(mesh, "Relief")
     for i in range(brow_start, brow_end):
         x, _, h = mesh.vertices[i]
         lift = min(1, abs(x) / 0.067)
         focus[i] = V((0, -0.0012, -0.009 + 0.011 * lift))
+        u = min(1, abs(x) / span)
+        rise = arch * (1 - u * u) ** 2 * (1 + 0.19 * x / span)
+        relief[i] = V((0, -0.14 * rise, rise))
 
 
 def press(mesh, first, y):
+    relief = targets(mesh, "Relief")
     focus = targets(mesh, "Focus")
     for i in range(first, mark(mesh)):
         x, _, z = mesh.vertices[i]
         h = z + mesh.pivot.z - y
         focus[i] = V((x * 0.036, -0.0008, -h * 0.24 - abs(x) * 0.067))
+        relief[i] = V((x * 0.031, 0, 0.0048 * (x / 0.044) ** 2))
 
 
 def fingers(hand, side, size, palm, glove, seam, claw=None, *, web_rng=None):

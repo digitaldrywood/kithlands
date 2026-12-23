@@ -489,6 +489,7 @@ def mouth(h, point, kind):
         "rook": ("312130", "b74c24"),
     }[kind]
     focus = motion.targets(h, "Focus")
+    relief = motion.targets(h, "Relief")
     width = 0.031 if kind in ("sol", "alden", "brin") else 0.0274
     width += {
         "alden": 0.001,
@@ -504,6 +505,7 @@ def mouth(h, point, kind):
     last = None
     seam = []
     offsets = {}
+    smiles = {}
     for i in range(23):
         t = i / 11 - 1
         x = t * width
@@ -531,6 +533,13 @@ def mouth(h, point, kind):
             )
             dx, dy_world, dz_world = motion.V(target) - motion.V(p)
             offsets[p] = motion.V((dx, -dz_world, dy_world))
+            smile = 1 - (1 - t * t) ** 4
+            curl = (0.0047 * smile * (1 + 0.06 * t) - 0.00148) * weight
+            if dy > 0:
+                curl *= (upper - dy) / upper
+            target = point(x + x * 0.071 * weight, height + curl, depth)
+            dx, dy_world, dz_world = motion.V(target) - motion.V(p)
+            smiles[p] = motion.V((dx, -dz_world, dy_world))
         if i:
             for j in range(5):
                 # Likewise each corner of the mouth is one shared point.
@@ -543,17 +552,18 @@ def mouth(h, point, kind):
                 h.face(tint, *points)
                 for p in points:
                     focus[h.lookup[p, tint]] = offsets[p]
+                    relief[h.lookup[p, tint]] = smiles[p]
         last = row
         center = point(x, y, 0.00018 + 0.00408 * volume) if volume else row[3]
-        seam.append((center, offsets[row[3]]))
+        seam.append((center, offsets[row[3]], smiles[row[3]]))
     first = motion.mark(h)
-    path = [point_on_lip for point_on_lip, _ in seam]
+    path = [sample[0] for sample in seam]
     h.thread(
         "37202a", path, [0.00019 + 0.00059 * sin(pi * i / 22) for i in range(23)], 5
     )
     for i in range(first, motion.mark(h)):
         x = h.vertices[i].x + h.pivot.x
-        focus[i] = min(seam, key=lambda sample: abs(sample[0][0] - x))[1]
+        _, focus[i], relief[i] = min(seam, key=lambda sample: abs(sample[0][0] - x))
 
 
 def neck(h, skin, y, dx=1.0, dz=1.0):

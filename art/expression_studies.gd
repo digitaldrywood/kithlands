@@ -67,7 +67,7 @@ func run() -> void:
 			model.free()
 			continue
 		var lids := OS.get_environment("STUDIO_LIDS") == "1"
-		var angles := ["front", "half", "shut", "look", "left", "focus"] if lids else ["front", "side", "hands", "cast"]
+		var angles := ["front", "half", "shut", "look", "left", "focus", "relief"] if lids else ["front", "side", "hands", "cast"]
 		for angle in angles:
 			if lids:
 				var eyes: MeshInstance3D = model.bones._eyes
@@ -75,6 +75,7 @@ func run() -> void:
 				eyes.set_blend_shape_value(1, float(angle == "focus"))
 				eyes.set_blend_shape_value(2, float(angle == "left"))
 				eyes.set_blend_shape_value(3, float(angle == "look"))
+				eyes.set_blend_shape_value(4, float(angle == "relief"))
 			model.rotation.y = -.28 if angle != "side" else -.99
 			var target := cowl.to_global(Vector3.UP * height)
 			camera.size = options[1] * maxf(model.rig.scale.x, model.rig.scale.y)

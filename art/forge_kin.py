@@ -1601,7 +1601,8 @@ def beak(h, point):
                 edge if not i else None,
             )
         motion.eyes(
-            h, eye, y + 0.128, brow_start, motion.mark(h), (pupil, iris_end, 0.0034), socket
+            h, eye, y + 0.128, brow_start, motion.mark(h), (pupil, iris_end, 0.0034), socket,
+            arch=0.011, span=0.121,
         )
         wild_lids(
             h, s, (0.056, y + 0.128, 0.104), 0.017, 0.014, "36432c", eye, brow_start
@@ -1847,7 +1848,8 @@ def grove(h, point):
                 2,
             )
         motion.eyes(
-            h, eye, y + 0.151, brow_start, motion.mark(h), (pupil, brow_start, 0.0046), socket
+            h, eye, y + 0.151, brow_start, motion.mark(h), (pupil, brow_start, 0.0046), socket,
+            arch=0.0085, span=0.103,
         )
         wild_lids(h, s, (0.053, y + 0.151, 0.157), 0.011, 0.011, bark, eye, brow_start)
         # The temple roots grow from two uneven forks at the ear.

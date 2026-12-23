@@ -15,6 +15,14 @@ static func reply_nod(since: float, phase: float) -> float:
 	return (.165 + .018 * cos(phase)) * dip - .017 * settle
 
 
+static func reply_expression(eyes: MeshInstance3D, since: float, phase: float) -> void:
+	if eyes.get_blend_shape_count() < 5:
+		return
+	var beat := since * (1. + .08 * sin(phase))
+	var lift := smoothstep(.045, .285, beat) * (1. - smoothstep(.41, .805, beat))
+	eyes.set_blend_shape_value(4, lift)
+
+
 static func pose(actor: Node3D, time: float, walking: bool, attack: float, bat: bool) -> void:
 	if bat:
 		var body := actor.find_child("Flitter", true, false) as Node3D

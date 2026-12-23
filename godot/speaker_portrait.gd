@@ -95,6 +95,7 @@ func _pose() -> void:
 	eyes.set_blend_shape_value(1, .46 * focus)
 	eyes.set_blend_shape_value(2, maxf(0., -gaze))
 	eyes.set_blend_shape_value(3, maxf(0., gaze))
+	Pose.reply_expression(eyes, since if answered >= 0. else 0., phase)
 
 
 func clear() -> void:
