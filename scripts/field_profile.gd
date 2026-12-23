@@ -2579,7 +2579,7 @@ func _beyond_study() -> void:
 		_stage_region(packet, {"id": "", "name": ""})
 		packet.erase("contract_id")
 		if _paving and place == "brin":
-			packet.frontier = {"repaired": ["cf13"]}
+			packet.frontier.repaired = ["cf13"]
 		if _caverns and anchor.x > 310.:
 			packet.court = place
 			packet.lights = 0
