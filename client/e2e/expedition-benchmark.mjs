@@ -70,6 +70,12 @@ const wolfFit = process.env.FIELD_WOLF_FIT === "1";
 const kneeFit = process.env.FIELD_GOBLIN_FIT === "knees";
 const goblinFit = kneeFit || process.env.FIELD_GOBLIN_FIT === "1";
 const stoneFlight = process.env.FIELD_STONE_FLIGHT === "1";
+const tones = process.env.FIELD_TONES === "1";
+const toneKeys = ["rook", "fenn", "oren"].flatMap((hero) =>
+  ["body", "head", "hands", "feet"].flatMap((slot) =>
+    ["000000", "003000"].map((code) => hero + "-tone-" + slot + "-" + code),
+  ),
+);
 const neckRoster =
   process.env.FIELD_NECK_FIT === "1"
     ? JSON.parse(
@@ -112,7 +118,9 @@ const stagedFrames = courtFlight
                     ? 9
                     : roost
                       ? 22
-                      : 0;
+                      : tones
+                        ? toneKeys.length
+                        : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
 const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
@@ -498,6 +506,12 @@ function checkClimate(views, fronts) {
   }
 }
 
+function checkTone(key, sample) {
+  const [hero, , , code] = key.split("-");
+  if (sample?.model !== hero || sample.style !== code + "/")
+    throw Error("Missing inspection appearance for " + key);
+}
+
 function checkFarPlanes(views) {
   for (const place of ["rook", "mira", "kest", "vara"]) {
     for (const level of ["performance", "high"]) {
@@ -627,12 +641,20 @@ async function readViews(path, expected, platform, prefix, pair, fronts) {
     const pose = checkView(
       key,
       sample,
-      fronts ? sample.layered : Boolean(platform),
+      fronts ? sample.layered : Boolean(platform) && expected !== toneKeys,
     );
+    if (expected === toneKeys) checkTone(key, sample);
     views.set(key, fronts ? [...pose, sample.density, sample.curve] : pose);
     samples?.set(key, sample);
   }
   if (fronts) checkClimate(samples, fronts);
+  if (expected === toneKeys) {
+    for (const key of toneKeys) {
+      const neutral = key.replace("003000", "000000");
+      if (JSON.stringify(views.get(key)) !== JSON.stringify(views.get(neutral)))
+        throw Error("Changed tone camera at " + key);
+    }
+  }
   for (const key of expected) {
     if (!views.has(key) || (report && !report.shots.includes(key)))
       throw Error("Missing " + key + " in " + path);
@@ -750,6 +772,7 @@ if (process.argv[2] === "--verify-route") {
 }
 if (
   [
+    "--compare-tones",
     "--compare-climate",
     "--compare-route",
     "--compare-arrivals",
@@ -770,13 +793,19 @@ if (
           ? [...arrivals, ...buildingViews, ...(ashTrail ? orchardViews : [])]
           : survey === "lens"
             ? [...arrivals, ...lensViews]
-            : [...arrivals, ...geologyViews, ...arcViews];
-  const strict = Boolean(fronts) || survey === "arrivals" || survey === "route";
+            : survey === "tones"
+              ? toneKeys
+              : [...arrivals, ...geologyViews, ...arcViews];
+  const strict =
+    survey === "tones" ||
+    Boolean(fronts) ||
+    survey === "arrivals" ||
+    survey === "route";
   if (strict && !process.argv[5])
     throw Error(
       "Expected browser report.json, Metal log and native PROFILE_OUT prefix",
     );
-  const pair = fronts || survey === "route" ? {} : null;
+  const pair = fronts || survey === "tones" || survey === "route" ? {} : null;
   const first = await readViews(
     process.argv[3],
     expected,
@@ -1213,7 +1242,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin|reef_mantis|kiln_newt|lockjaw|archivist|tollkeeper|boss)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-bite\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-tone-(?:body|head|hands|feet)-\d{6}|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-bite\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -1331,6 +1360,7 @@ async function capture(dir) {
         (schoolShadows ? "&school_shadows=1" : "") +
         (shoal ? "&shoal=1" : "") +
         (roost ? "&roost=1" : "") +
+        (tones ? "&tones=1" : "") +
         (neckRoster.length ? "&neck_fit=1" : "") +
         (archiveFrames.length ? "&archive_phases=1" : "") +
         (enemyRoster.length ? "&enemy_forms=1" : "") +
@@ -1398,6 +1428,8 @@ async function capture(dir) {
       checkClimate(views, fronts);
     } else if (farPlanes) {
       checkFarPlanes(views);
+    } else if (tones) {
+      for (const key of toneKeys) checkTone(key, views.get(key));
     } else if (neckRoster.length) {
       neckRoster.forEach((hero, index) => {
         for (let angle = 0; angle < 2; angle++) {

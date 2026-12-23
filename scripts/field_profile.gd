@@ -13,6 +13,7 @@ var _frame_start := 0
 var _draw_start := 0
 var _sampling := false
 var _failed := false
+var _tones := OS.get_environment("FIELD_TONES") == "1"
 var _facades := OS.get_environment("FIELD_FACADES") == "1"
 var _landings := OS.get_environment("FIELD_LANDINGS") == "1"
 var _paving := _landings or OS.get_environment("FIELD_PAVING") == "1"
@@ -600,6 +601,7 @@ func _tour() -> void:
 		geology = "geology=1" in flags or sweep or bounce or _coast_motion
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
+		_tones = "tones=1" in flags
 		_facades = "facades=1" in flags
 		_landings = "landings=1" in flags
 		_paving = _landings or "paving=1" in flags
@@ -650,7 +652,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _backing or chord_study or mend_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or _tones or _backing or chord_study or mend_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -672,8 +674,10 @@ func _tour() -> void:
 	if strike_turn:
 		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study, close_draw)
 		return
-	if benchmark and (garden or _beyond):
-		if _beyond:
+	if benchmark and (garden or _beyond or _tones):
+		if _tones:
+			await _tone_study()
+		elif _beyond:
 			await _beyond_study()
 		else:
 			await _garden()
@@ -1443,6 +1447,57 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 				nearest = distance
 				center = p
 	return center if nearest <= 2. else Vector3.INF
+
+
+func _tone_study() -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := preload("res://equipment.gd").new()
+	layer.add_child(panel)
+	panel.set_process(false)
+	panel.left.hide()
+	panel.right.hide()
+	panel.figures.size = Vector2i(1280, 720)
+	panel.figures.transparent_bg = false
+	panel.camera.environment.background_color = Color("233542")
+	var studio := TextureRect.new()
+	layer.add_child(studio)
+	studio.texture = panel.figures.get_texture()
+	var packs = game.landscapes.heroes
+	for id in ["rook", "fenn", "oren"]:
+		if not packs.ensure(id, Callable()):
+			while packs.requests.has(id):
+				await get_tree().process_frame
+			if packs.missing.has(id):
+				_failed = true
+				push_error("Missing inspection model " + id)
+				break
+		for code in ["000000", "003000"]:
+			panel.who = id
+			panel.current = {"appearance": code}
+			panel.closeup = false
+			panel.slot = "body"
+			panel._spawn()
+			panel.actor.set_process(false)
+			panel.actor.bones._time = 0.
+			panel.actor.bones._blink_due = 10.
+			panel.actor.bones._look_due = 10.
+			for slot in ["body", "head", "hands", "feet"]:
+				panel.closeup = slot != "body"
+				await _inspect_slot(panel, slot)
+				var camera := panel.camera
+				var pose := camera.get_camera_transform()
+				var values := [camera.size, panel.figures.size.x, panel.figures.size.y]
+				for axis in [pose.origin, pose.basis.x, pose.basis.y, pose.basis.z]:
+					values.append_array([axis.x, axis.y, axis.z])
+				var key := "%s-tone-%s-%s" % [id, slot, code]
+				_capture_motion(key, {"camera": values, "hud": false, "model": panel.actor.kind, "style": panel.worn_style})
+				if OS.has_feature("web"):
+					await _wait_for_capture(key)
+	layer.queue_free()
 
 
 func _neck_fit(roster: Array) -> void:
