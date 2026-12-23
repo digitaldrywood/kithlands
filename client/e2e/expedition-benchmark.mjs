@@ -898,6 +898,7 @@ async function capture(dir) {
     await page.goto(
       origin +
         "/?benchmark=1" +
+        (process.env.FIELD_PLAZA_CENTER === "1" ? "&plaza_center=1" : "") +
         (partyStudy ? "&death_party=1" : "") +
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +

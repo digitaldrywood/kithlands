@@ -261,6 +261,7 @@ func _tour() -> void:
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
+	var plaza_center := OS.get_environment("FIELD_PLAZA_CENTER") == "1"
 	var air := OS.get_environment("FIELD_AIR") == "1"
 	_bridge_angles = OS.get_environment("FIELD_BRIDGE_ANGLES") == "1"
 	_foot_bridge = OS.get_environment("FIELD_FOOT_BRIDGE") == "1"
@@ -361,6 +362,7 @@ func _tour() -> void:
 		wrist_study = "wrist_study=1" in flags
 		grip_study = "grip_study=1" in flags
 		benchmark = jump_study or strike_turn or "benchmark=1" in flags
+		plaza_center = "plaza_center=1" in flags
 		air = "air=1" in flags
 		_bridge_angles = "bridge_angles=1" in flags
 		_foot_bridge = "foot_bridge=1" in flags
@@ -516,7 +518,7 @@ func _tour() -> void:
 				# The square's center is a patrol waypoint in Fenn and a
 				# gathering node in Rook. Keep those visible in the study.
 				landmark = Vector3(zone.x, 0., zone.z)
-				var offset := -3. if benchmark and not (hollow or crossing or wildlife) else 0.
+				var offset := -3. if benchmark and not (plaza_center or hollow or crossing or wildlife) else 0.
 				for member in snapshot.party:
 					member.x = zone.x + offset + 1.2 * int(member.id)
 					member.z = zone.z + offset
