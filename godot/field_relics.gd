@@ -180,11 +180,12 @@ func fit(equipped: Dictionary, role: String) -> void:
 
 
 func animate(
-	dt: float, phase: float, moving: float, hit: float, working: bool, flourish := 0.
+	dt: float, phase: float, moving: float, hit: float, working: bool, flourish := 0., free_palm := false
 ) -> void:
 	harness.animate(working or inspect_hands)
-	if _relax_shape >= 0 and (inspect_hands or _relax_time > 0.):
-		_relax_time = minf(.18, _relax_time + dt) if inspect_hands and not working else 0.
+	var relax := free_palm if working else inspect_hands
+	if _relax_shape >= 0 and (relax or _relax_time > 0.):
+		_relax_time = minf(.18, _relax_time + dt) if relax else 0.
 		_palm.set_blend_shape_value(_relax_shape, smoothstep(0., .18, _relax_time))
 	if hand.mesh:
 		# Stow at work. The prop inherits the full arm and elbow animation.

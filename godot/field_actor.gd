@@ -1145,7 +1145,12 @@ func _process(dt: float) -> void:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
 	var hands_free := social.action != "" or working or listening or mount != null or _loss > stow or facade_stowed
-	attire.relics.animate(dt, phase, motion, hit, hands_free, bones.flourish)
+	var free_palm: bool = (
+		hands_free and not working and not mount and _seat_pose.is_empty()
+		and not bones.delivering and not gathering and not _charge and not down
+		and attack <= 0. and _loss == 0. and social.action != "cheer"
+	)
+	attire.relics.animate(dt, phase, motion, hit, hands_free, bones.flourish, free_palm)
 	if cargo:
 		cargo.visible = bones.delivering
 		if cargo.visible:

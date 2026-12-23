@@ -148,7 +148,7 @@ func _pose(actor, command: String, weight: float) -> void:
 			ankle.z += (.39 if i == 0 else .28) * weight
 			ankle.x += (-.09 if i == 0 else .09) * weight
 			ankle.y += _floor(actor, ankle) - _floor(actor, b.get_bone_global_pose(leg.foot).origin)
-		b._anchor(leg, ankle, pose, i)
+		b._anchor(leg, ankle, pose, i, 0.)
 	b.set_bone_pose(ids.Traveler, pose)
 
 

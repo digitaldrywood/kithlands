@@ -23,12 +23,86 @@ func _run() -> void:
 	var mounts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_economy.json")).mounts
 	var heroes := DATA.roster()
 	var cards := DATA.classes(heroes)
+	if "--palms" in OS.get_cmdline_user_args():
+		await _palms(heroes, cards)
+		quit(int(failed))
+		return
 	for story in stories:
 		var hero: Dictionary = heroes.filter(func(h): return h.id == story.id)[0]
 		for grade: Vector2 in [Vector2.ZERO, Vector2(.12, -.16), Vector2(-.12, .16)]:
 			_sample(story, mounts[story.id].model, cards[hero.paths[0]], grade)
 	print("Emote checks ", count, " minimum clearance ", low)
 	quit(int(failed or count != 27))
+
+
+func _palms(heroes: Array, cards: Dictionary) -> void:
+	var out := OS.get_environment("STUDIO_OUT")
+	if not DirAccess.dir_exists_absolute(out) or DisplayServer.get_name() == "headless":
+		check(false, "Use a fresh STUDIO_OUT directory and a rendering driver")
+		return
+	var stage := SubViewport.new()
+	stage.size = Vector2i(520, 520)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	stage.add_child(camera)
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+	for hero in heroes:
+		var a := ACTOR.new()
+		stage.add_child(a)
+		a.spawn({"id": "hero", "hero_id": hero.id, "x": 0., "z": 0.}, false)
+		a.set_process(false)
+		a.rotation = Vector3.ZERO
+		a.phase = 0.
+		var card: Dictionary = cards[hero.paths[0]]
+		card.starter_armor = card.get("starter_armor", card.armor_type)
+		a.attire.refresh([], card.role, card.title, card)
+		var hand := a.rig.find_child("WristR", true, false) as MeshInstance3D
+		for frame in 100:
+			a.bones.speaker = Vector3.BACK * 2. if frame >= 12 and frame < 53 else Vector3.INF
+			if frame == 64:
+				check(a.emote("wave"), hero.id + " could not wave")
+			a._process(1. / 60.)
+			if frame in [12, 17, 42, 62, 95]:
+				await RenderingServer.frame_post_draw
+				var focus := hand.to_global(Vector3(.03, -.335, .136))
+				camera.size = .33 * a.rig.scale.y
+				camera.position = focus + hand.global_basis.orthonormalized() * Vector3(1., -.42, 1.36)
+				camera.look_at(focus, hand.global_basis.y.normalized())
+				if frame == 95:
+					camera.size = .52 * a.rig.scale.y
+					camera.position = focus + Vector3(.35, .15, 2.)
+					camera.look_at(focus)
+				await RenderingServer.frame_post_draw
+				var path := out.path_join("%s-%02d.png" % [hero.id, frame])
+				check(stage.get_texture().get_image().save_png(path) == OK, path)
+		a.free()
+	stage.free()
+
+
+func _conversation(a: ACTOR, palm: MeshInstance3D, relax: int, label: String) -> void:
+	for i in 12:
+		a.bones.speaker = Vector3.BACK * 2.
+		a._process(1. / 60.)
+		if i == 4:
+			var curl := palm.get_blend_shape_value(relax)
+			check(curl > .2 and curl < .7, label + " abrupt release")
+	check(is_equal_approx(palm.get_blend_shape_value(relax), 1.), label + " clenched while listening")
+	a.bones.speaker = Vector3.INF
+	a._process(1. / 60.)
+	check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " failed to regrip")
+	a.facade_stowed = true
+	for i in 6:
+		a._process(.033)
+	check(is_equal_approx(palm.get_blend_shape_value(relax), 1.), label + " clenched near wall")
+	a.carry("alden", true)
+	a._process(.033)
+	check(a.cargo.visible and is_zero_approx(palm.get_blend_shape_value(relax)), label + " loose cargo")
+	a.carry("", true)
+	a.facade_stowed = false
+	a._process(.033)
 
 
 func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2) -> void:
@@ -62,9 +136,17 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 			contact[leg.foot] = points
 	var normal := Vector3(-grade.x, 1., -grade.y)
 	var label: String = story.id + str(grade)
+	var palm := a.rig.find_child("WristR", true, false) as MeshInstance3D
+	var relax := palm.find_blend_shape_by_name("Relax")
+	check(relax >= 0, label + " missing palm pose")
+	if relax < 0:
+		a.free()
+		return
+	_conversation(a, palm, relax, label)
 	check(not a.emote("bad"), label + " unknown")
 	for cmd: String in ["sit", "stand", "laugh", "wave", "bow", "cheer", "dance"]:
 		check(a.emote(cmd), label + " rejected " + cmd)
+		var initial_hip: float = b.get_bone_pose_position(b._ids.Traveler).y
 		var initial: Quaternion = b.get_bone_pose_rotation(b._ids.GloveR)
 		var turn := 0.
 		var t := 0.
@@ -90,8 +172,14 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 				low = minf(low, gap)
 				check(gap > -.003, label + " ground " + cmd + str(gap))
 			if a.social.action == "":
+				check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " lost grip after " + cmd)
 				break
+			if t >= .2:
+				check(is_equal_approx(palm.get_blend_shape_value(relax), float(cmd != "cheer")), label + " grip during " + cmd)
 			check(not a.attire.relics.hand.visible or not a.attire.relics.hand.mesh, label + " weapon")
+		if cmd == "sit" and not b._swimmer:
+			var drop: float = initial_hip - b.get_bone_pose_position(b._ids.Traveler).y
+			check(drop > .3, label + " sitting left the hips standing")
 		check(turn > .16, label + " no pose " + cmd)
 		check(a.social.action == ("sit" if cmd == "sit" else ""), label + " duration " + cmd)
 	check(a.emote("bow"), label + " bow interruption")
@@ -107,7 +195,10 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 	for i in 60:
 		a._process(.033)
 	for state: String in ["attack", "down", "manual_heading", "gathering"]:
-		check(a.emote("cheer"), label + " before " + state)
+		check(a.emote("wave"), label + " before " + state)
+		for i in 8:
+			a._process(.033)
+		check(is_equal_approx(palm.get_blend_shape_value(relax), 1.), label + " fist before " + state)
 		var previous = a.get(state)
 		match state:
 			"attack": a.attack = 1.
@@ -115,10 +206,15 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 			_: a.set(state, true)
 		a._process(.033)
 		check(a.social.action == "", label + " during " + state)
+		check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " late regrip during " + state)
 		a.set(state, previous)
 		for i in 30:
 			a._process(.033)
 	a.set_mount(model)
 	check(not a.emote("sit"), label + " mounted")
+	for i in 10:
+		b.speaker = Vector3.BACK * 2.
+		a._process(.033)
+	check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " loose reins")
 	a.free()
 	count += 1
