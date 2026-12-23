@@ -6,11 +6,31 @@ const FAMILIES := [
 	"lockjaw", "reef_mantis", "slime", "tollkeeper", "wolf"
 ]
 const ATLAS := preload("res://portraits/quarry.webp")
+const HOMELAND_ATLAS := preload("res://portraits/homelands.webp")
 const PATROL_ATLAS := preload("res://portraits/patrols.webp")
 const PATROLS := [
 	"brine_wolf", "brine_bat", "rowan_goblin", "rowan_wolf",
 	"clinker_slime", "clinker_goblin", "rime_bat", "rime_slime"
 ]
+
+
+const HOMELANDS := ["alden", "rook", "mira", "brin", "kest", "fenn", "vara", "oren", "sol"]
+
+
+static func homeland_slot(foe: Dictionary, contract := "") -> int:
+	var id: String = foe.get("id", "")
+	if not (id.begins_with("origin_") or id.begins_with("rare_")):
+		return -1
+	var region := id.get_slice("_", 1)
+	var row := HOMELANDS.find(region)
+	if row < 0:
+		return -1
+	if id == "rare_" + region:
+		return row * 4 + 3
+	if region == contract or not id.begins_with("origin_"):
+		return -1
+	var col := ["1", "3", "7"].find(id.get_slice("_", 2))
+	return row * 4 + col if col >= 0 else -1
 
 
 static func patrol_slot(foe: Dictionary) -> int:
@@ -31,7 +51,7 @@ static func target_color(info: Dictionary, level: int) -> Color:
 
 static func draw(hud, origin: Vector2, foe: Dictionary) -> void:
 	var center := origin + Vector2(34, 32)
-	if not medallion(hud.sheet, center, foe, hud.info.get("focus", {}).get("elite", false)):
+	if not medallion(hud.sheet, center, foe, hud.info.get("focus", {}).get("elite", false), hud.info.get("contract_id", "")):
 		hud._text(Rect2(center - Vector2.ONE * 20, Vector2.ONE * 40), "?", 22, Color("efb363"))
 	var level := Rect2(origin + Vector2(11, 51), Vector2(46, 22))
 	var tint := target_color(hud.info, foe.level)
@@ -39,9 +59,12 @@ static func draw(hud, origin: Vector2, foe: Dictionary) -> void:
 	hud._text(level, "Lv %d" % foe.level, 13, tint)
 
 
-static func medallion(sheet: CanvasItem, center: Vector2, foe: Dictionary, elite: bool) -> bool:
-	var slot := patrol_slot(foe)
-	var atlas := PATROL_ATLAS if slot >= 0 else ATLAS
+static func medallion(sheet: CanvasItem, center: Vector2, foe: Dictionary, elite: bool, contract := "") -> bool:
+	var slot := homeland_slot(foe, contract)
+	var atlas := HOMELAND_ATLAS
+	if slot < 0:
+		slot = patrol_slot(foe)
+		atlas = PATROL_ATLAS if slot >= 0 else ATLAS
 	if slot < 0:
 		slot = FAMILIES.find(foe.get("model", foe.kind))
 	var metal := Color("efb363")

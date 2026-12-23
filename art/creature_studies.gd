@@ -296,9 +296,22 @@ func targets(out: String) -> void:
 	}
 	assert(views.size() == SIZE.size())
 	var regional := OS.get_environment("STUDIO_TARGETS") == "regional"
+	var homelands := OS.get_environment("STUDIO_TARGETS") == "homelands"
 	var portraits := preload("res://quarry_portrait.gd")
 	var entries: Array[Dictionary] = []
-	if regional:
+	if homelands:
+		var roster: Array = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("FIELD_ENEMY_ROSTER")))
+		entries.resize(portraits.HOMELANDS.size() * 4)
+		for subject in roster:
+			var slot := portraits.homeland_slot(subject)
+			if slot >= 0:
+				assert(entries[slot].is_empty())
+				entries[slot] = subject
+		views.wolf = Vector3(58, 61, 70)
+		views.goblin = Vector3(68, 48, 96)
+		views.slime = Vector3(72, 65, 115)
+		views.bat = Vector3(75, 76, 51)
+	elif regional:
 		var path := ProjectSettings.globalize_path("res://../shared/field_wilderness.json")
 		var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 		views.wolf = Vector3(60, 61, 74)
@@ -317,11 +330,11 @@ func targets(out: String) -> void:
 	else:
 		for kind in portraits.FAMILIES:
 			entries.append({"kind": kind, "id": "study"})
-	var columns := 4 if regional else 5
-	var atlas := Image.create(columns * 96, 192, false, Image.FORMAT_RGBA8)
+	var columns := 4 if regional or homelands else 5
+	var atlas := Image.create(columns * 96, 96 * ceili(entries.size() / float(columns)), false, Image.FORMAT_RGBA8)
 	for slot in entries.size():
 		var info := entries[slot]
-		var kind: String = info.kind
+		var kind: String = info.get("model", info.kind)
 		info.merge({"x": 0., "z": 0., "hp": 1, "cast": "", "level": 1})
 		var actor := ACTOR.new()
 		stage.add_child(actor)
@@ -349,7 +362,9 @@ func targets(out: String) -> void:
 			for x in 96:
 				var c := icon.get_pixel(x, y)
 				var d := Vector2(x - 47.5, y - 47.5).length()
-				if kind == "bat":
+				if kind == "bat" and homelands:
+					c = c.lightened(.075)
+				elif kind == "bat":
 					c.r *= 1.55
 					c.g *= 1.45
 					c.b *= 1.65
@@ -359,6 +374,6 @@ func targets(out: String) -> void:
 		var cell := Vector2i(slot % columns, floori(slot / float(columns)))
 		atlas.blit_rect(icon, Rect2i(0, 0, 96, 96), cell * 96)
 		actor.free()
-	var file := "patrols.webp" if regional else "quarry.webp"
+	var file := "homelands.webp" if homelands else ("patrols.webp" if regional else "quarry.webp")
 	var err := atlas.save_webp(out.path_join(file), true, .94)
 	assert(err == OK)

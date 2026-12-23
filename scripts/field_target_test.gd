@@ -6,6 +6,7 @@ const ART := preload("res://quarry_portrait.gd")
 var hud := HUD.new()
 var names := {}
 var count := 0
+var targets: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -44,6 +45,22 @@ func run() -> void:
 		if story.has("habitat"):
 			record(story.habitat.model, field("chronicles")[story.id].guard)
 	assert(names.size() == ART.FAMILIES.size())
+	var hunts: Dictionary = field("hunts").homelands
+	assert(ART.HOMELAND_ATLAS.get_size() == Vector2(384, 96 * hunts.size()))
+	var slots := {}
+	for story in field("origins").stories:
+		var target: Dictionary = hunts[story.id].duplicate()
+		target.id = "rare_" + story.id
+		if story.has("habitat"):
+			target.model = story.habitat.model
+		for step in [1, 3, 7]:
+			var patrol := {"id": "origin_%s_%d" % [story.id, step]}
+			assert(ART.homeland_slot(patrol, story.id) == -1)
+			slots[ART.homeland_slot(patrol)] = true
+		slots[ART.homeland_slot(target)] = true
+		if OS.get_environment("STUDIO_TARGETS") == "hunts":
+			targets.append(target)
+	assert(not slots.has(-1) and slots.size() == 4 * hunts.size())
 	var stage := SubViewport.new()
 	stage.size = Vector2i(832, 640)
 	root.add_child(stage)
@@ -141,13 +158,16 @@ func _phone_targets() -> void:
 
 
 func plate() -> void:
-	for i in ART.FAMILIES.size():
+	for i in (ART.FAMILIES.size() if targets.is_empty() else targets.size()):
 		var model: String = ART.FAMILIES[i]
 		hud.foe = {
 			"kind": model, "name": names[model], "level": 12, "phase": 1 + i % 2,
 			"hp": 654, "max_hp": 1200, "status": "Attacking", "cast": ""
 		}
 		hud.info = {"party": [], "focus": {"distance": 2., "reach": 3., "clear": true, "closing": false}}
+		if not targets.is_empty():
+			var target := targets[i]
+			hud.foe.merge({"id": target.id, "kind": target.kind, "model": target.get("model", target.kind), "name": target.name, "level": target.level}, true)
 		if i % 3 == 0:
 			hud.info.focus.shot_reach = 5.75
 		if i in [2, 3]:

@@ -145,7 +145,7 @@ func _draw_preview(marks: Array[Dictionary]) -> void:
 		draw_string(hud.font, Vector2(55, 23), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Quarry.target_color(hud.info, foe.level))
 		draw_string(hud.font, Vector2(55, 46), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("fff2d9"))
 		draw_set_transform((area.position + Vector2(28, 31)) * unit, 0., Vector2.ONE * unit * .8)
-		Quarry.medallion(self, Vector2.ZERO, foe, false)
+		Quarry.medallion(self, Vector2.ZERO, foe, false, hud.info.get("contract_id", ""))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -607,7 +607,7 @@ func _draw_marker(area: Rect2) -> void:
 	draw_polyline(tip, INK, 5., true)
 	draw_colored_polygon(tip, GOLD)
 	draw_set_transform(area.position + Vector2(24, 27) * unit, 0., Vector2.ONE * unit * .8)
-	Quarry.medallion(self, Vector2.ZERO, foe, hud.info.get("focus", {}).get("elite", false))
+	Quarry.medallion(self, Vector2.ZERO, foe, hud.info.get("focus", {}).get("elite", false), hud.info.get("contract_id", ""))
 	draw_set_transform(Vector2.ZERO)
 
 
