@@ -91,6 +91,7 @@ static var _release_shader: Shader
 const PATCH := """
 shader_type spatial;
 render_mode blend_mix, unshaded, depth_draw_never, cull_disabled, world_vertex_coords;
+uniform float presence = 1.0;
 uniform float lift;
 uniform vec4 shelf;
 uniform float deck;
@@ -114,7 +115,7 @@ void fragment(){
 	vec2 at = p * vec2(1.78, 3.25);
 	float prints = print_at(at, hoof0) + print_at(at, hoof1)
 		+ print_at(at, hoof2) + print_at(at, hoof3);
-	ALPHA = .38 * (1.0 - smoothstep(.0, .225, r)) * (1.0 - .38 * lift) + .49 * min(1.,prints);
+	ALPHA = presence * (.38 * (1.0 - smoothstep(.0, .225, r)) * (1.0 - .38 * lift) + .49 * min(1.,prints));
 }
 """
 
@@ -620,7 +621,12 @@ var _arrival: ShaderMaterial
 var _finishes := {}
 
 
+var presence := 1.
+
+
 func reveal(amount: float) -> void:
+	presence = amount
+	_shade.set_shader_parameter(&"presence", amount)
 	if amount >= 1.:
 		for part in _finishes:
 			part.material_override = _finishes[part]
@@ -649,20 +655,25 @@ static func _veil() -> ShaderMaterial:
 	return veil
 
 
+static func fade_duration(reduced: bool) -> float:
+	return .12 if reduced else .24
+
+
 func release(reduced: bool) -> void:
 	var pose := global_transform
 	top_level = true
 	global_transform = pose
 	var veil := _veil()
 	for part in find_children("*", "MeshInstance3D", true, false):
-		if part.material_override == _shade:
-			part.hide()
-		else:
+		if part.material_override != _shade:
 			part.material_override = veil
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var duration := .12 if reduced else .24
+	var duration := fade_duration(reduced)
 	var fade := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	fade.tween_method(func(value: float): veil.set_shader_parameter(&"departure", value), _arrival.get_shader_parameter(&"departure") if _arrival else 0., 1., duration)
+	fade.tween_method(func(value: float):
+		veil.set_shader_parameter(&"departure", value)
+		_shade.set_shader_parameter(&"presence", 1. - value)
+	, 1. - presence, 1., duration)
 	if not reduced:
 		fade.tween_property(self, "global_position", pose.origin + .5 * duration * _departure_speed, duration)
 	fade.chain().tween_callback(queue_free)

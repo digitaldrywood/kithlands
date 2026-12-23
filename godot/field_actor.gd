@@ -44,6 +44,8 @@ var _seat_sampled := false
 var _takeoff: Array[Transform3D] = []
 var _launch := Transform3D.IDENTITY
 var _mount_time := 0.
+var _departing_weight := 0.
+var _fade_duration := .24
 var _departure := Transform3D.IDENTITY
 var _seat_pose: Array[Transform3D] = []
 var _drop_time := 0.
@@ -747,6 +749,8 @@ func _hang_cargo() -> void:
 
 
 func _leave_saddle() -> void:
+	_departing_weight = mount.presence
+	_fade_duration = mount.fade_duration(reduced_windup)
 	_departure = rig.transform
 	_drop_time = 0.
 	var fall := maxf(0., _departure.origin.y)
@@ -759,6 +763,7 @@ func _leave_saddle() -> void:
 
 func _land_rider(dt: float) -> void:
 	_drop_time += dt
+	_rider_shadow(1. - _departing_weight * pow(maxf(0., 1. - _drop_time / _fade_duration), 2.))
 	var cushion := .06
 	var contact := _drop_duration + cushion
 	var remaining := maxf(0., contact - _drop_time)
@@ -776,6 +781,7 @@ func _land_rider(dt: float) -> void:
 			bones.set_bone_pose(i, _seat_pose[i].interpolate_with(bones.get_bone_pose(i), unfold))
 	if progress >= 1.:
 		_seat_pose.clear()
+		_rider_shadow(1.)
 		rig.transform = rest
 
 
@@ -789,6 +795,7 @@ func _rise_to_saddle(dt: float) -> void:
 	for i in _takeoff.size():
 		bones.set_bone_pose(i, _takeoff[i].interpolate_with(bones.get_bone_pose(i), tuck))
 	mount.reveal(smoothstep(.43, .88, t))
+	_rider_shadow(1. - mount.presence)
 	if t >= 1.:
 		_takeoff.clear()
 
@@ -837,7 +844,15 @@ func set_mount(model: String, animate: bool = false) -> void:
 	_seat_height = .19 - .82 * _rest_scale.y if kind == "fenn" else .115 - bones._hip * _rest_scale.y
 	var tread: Vector3 = mount.TREADS.get(model, Vector3.ZERO) if mount else Vector3.ZERO
 	bones.fit_stirrup(tread, _rest_scale, _seat_height, .09 if kind == "kest" else .108)
-	shadow.visible = not bones.riding
+	if _seat_pose.is_empty():
+		_rider_shadow(1. - mount.presence if mount else 1.)
+	else:
+		shadow.visible = true
+
+
+func _rider_shadow(weight: float) -> void:
+	shadow.visible = weight > 0.
+	shadow.material_override.set_shader_parameter(&"presence", weight)
 
 
 func _process(dt: float) -> void:
@@ -845,6 +860,7 @@ func _process(dt: float) -> void:
 		cancel_emote()
 	if not _seat_pose.is_empty() and not visible:
 		_seat_pose.clear()
+		_rider_shadow(1.)
 		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
 	var previous_height := rig.position.y
 	if jumping:
@@ -1223,7 +1239,7 @@ func _project_contacts() -> void:
 	var mat := shadow.material_override as ShaderMaterial
 	mat.set_shader_parameter(&"standing", 1. - bones.fallen)
 	var lift: float = bones.leap.lift if jumping and not mount else 0.
-	if not _seat_pose.is_empty():
+	if not _seat_pose.is_empty() or not _takeoff.is_empty():
 		lift = maxf(0., rig.position.y)
 	if lift != _shadow_lift:
 		_shadow_lift = lift

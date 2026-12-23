@@ -232,10 +232,20 @@ func _mount_up(story: Dictionary, model: String, hz: int) -> void:
 		var peak := 0.
 		actor.set_mount(model, true)
 		check(not actor.mount.visible, label + " appeared before takeoff")
+		var sole := actor.shadow.material_override as ShaderMaterial
+		check(actor.shadow.visible and sole.get_shader_parameter(&"presence") == 1., label + " no first contact")
+		var last_weight := 0.
 		for i in int(hz * (.32 if interrupt else .6)):
 			if interrupt:
 				actor.goal.z += 6.4 * dt
 			actor._process(dt)
+			var weight: float = actor.mount._shade.get_shader_parameter(&"presence")
+			check(weight >= last_weight and weight - last_weight <= 6.7 * dt, label + " shadow snapped")
+			check(is_equal_approx(sole.get_shader_parameter(&"presence") + weight, 1.), label + " missing contact")
+			check(actor.shadow.visible == (weight < 1.) and actor.mount.visible == (weight > 0.), label + " visibility")
+			if weight < 1.:
+				check(is_equal_approx(actor._shadow_lift, maxf(0., actor.rig.position.y)), label + " detached shadow")
+			last_weight = weight
 			var point: Vector3 = actor.rig.transform * actor.bones.get_bone_global_pose(hand).origin
 			check(point.distance_to(wrist) < 12. * dt, label + " wrist snapped at " + str(i))
 			check(actor.rig.position.distance_to(previous) < 8. * dt, label + " pelvis snapped")
@@ -248,9 +258,15 @@ func _mount_up(story: Dictionary, model: String, hz: int) -> void:
 			check(actor.mount._finishes.is_empty(), label + " coat not restored")
 		actor.set_mount("")
 		check(actor._takeoff.is_empty() and actor.rig.position.is_equal_approx(previous), label + " release snapped")
+		var returning: float = sole.get_shader_parameter(&"presence")
+		check(is_equal_approx(returning + last_weight, 1.), label + " departure dropped contact")
 		for i in hz:
 			actor._process(dt)
+			var current: float = sole.get_shader_parameter(&"presence")
+			check(current >= returning and current - returning <= 8.34 * dt, label + " rider shadow snapped")
+			returning = current
 		check(actor.rig.position.is_zero_approx(), label + " failed to return to ground")
+		check(actor.shadow.visible and sole.get_shader_parameter(&"presence") == 1., label + " lost rider shadow")
 	actor.free()
 
 
