@@ -835,7 +835,7 @@ func _route(way: Dictionary) -> void:
 		var p := center + along * i * 1.96
 		var band := _district(p.y)
 		if band == 1:
-			place("Planks", p.x, p.y, 1, yaw, -0.089)
+			place("Planks", p.x, p.y, 1, PI * .5 - yaw, -0.089)
 		elif band == 3:
 			place("Flag1", p.x, p.y, 1, yaw, 0.001)
 			place("Flag0", p.x + along.x * 0.98, p.y + along.y * 0.98, 1, yaw, 0.001)

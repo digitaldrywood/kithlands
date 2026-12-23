@@ -360,6 +360,18 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	crossing._terrain_kit()
 	for z in [-40., 120.]:
 		crossing._route({"x": 480., "z": z, "w": 50., "d": 10.})
+	crossing._route({"x": 520., "z": -40., "w": 10., "d": 50.})
+	var lengths := [0, 0]
+	for key in crossing.batches:
+		if key[0] != "Planks":
+			continue
+		for tile: Transform3D in crossing.batches[key]:
+			var vertical := tile.origin.x > 510.
+			var bounds: AABB = tile * crossing.library.Planks.get_aabb()
+			var length := bounds.size.z if vertical else bounds.size.x
+			_check(length >= 1.94 and length < 2.1, "Planks leave a gap in the causeway")
+			lengths[int(vertical)] += 1
+	_check(lengths == [25, 25], "Missing causeway planks")
 	crossing._landmark({"id": "camp", "prop": "camp", "x": 480., "z": 40.})
 	crossing._landmark({"id": "cf13", "prop": "bridge", "x": 720., "z": 120.})
 	crossing.flush()
