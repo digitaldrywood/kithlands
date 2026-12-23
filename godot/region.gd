@@ -170,6 +170,7 @@ var _hall: Node3D
 var _workshop: Node3D
 var _sky: Node3D
 var _building_land := false
+var _terrain_rasters := LAND.RasterCache.new()
 var _floor_rows := []
 var _floor_rooms: Array
 var _floor_focus: Vector2

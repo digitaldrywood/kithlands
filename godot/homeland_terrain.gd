@@ -12,6 +12,35 @@ const SHORE_MARGIN := .065
 enum Layer { FULL, LAND, WATER }
 
 
+class Raster:
+	var inputs: PackedByteArray
+	var shore: PackedVector2Array
+	var colors: PackedColorArray
+	var clusters: PackedVector4Array
+	var runners: PackedVector4Array
+	var next_state: int
+
+	func bytes() -> int:
+		return inputs.size() + 8 + shore.size() * 8 + (colors.size() + clusters.size() + runners.size()) * 16
+
+
+class RasterCache:
+	const LIMIT := 4 * 1024 * 1024
+	var entries: Dictionary[String, Raster] = {}
+	var hits := 0
+
+	func bytes() -> int:
+		var total := 0
+		for raster: Raster in entries.values():
+			total += raster.bytes()
+		return total
+
+	func store(id: String, raster: Raster) -> void:
+		entries.erase(id)
+		if bytes() + raster.bytes() <= LIMIT:
+			entries[id] = raster
+
+
 class Patch:
 	var center: Vector2
 	var half: Vector2
@@ -203,17 +232,37 @@ static func build(
 	# Cull whole rows before rasterising the many small, angled trail segments.
 	# Upland silhouettes extend 25 m beyond the walkable bank.
 	var patches: Array[Patch] = []
+	var cache: RasterCache = region._terrain_rasters
+	var inputs := [focus, water, soil, road, region.rng.seed, region.rng.state]
 	var deck := id in ["alden", "brin", "oren", "rook", "sol", "vara"]
 	var extent := Vector2(6.1, 3.8) if id == "alden" else Vector2(3.12, 3.12)
 	for room in chapter.rooms:
 		room.trail = room.key.get_slice("_", 0) in ["trail", "cut", "landing"]
 		patches.append(Patch.new(room))
+		inputs.append(room.rect)
+		inputs.append(room.key)
+	var signature := var_to_bytes(inputs)
+	var saved: Raster = cache.entries.get(id)
+	var reuse := saved != null and saved.inputs == signature
+	if reuse:
+		cache.hits += 1
+		shore = saved.shore.duplicate()
+		colors = saved.colors
+		clusters = saved.clusters
+		runners = saved.runners
+		region.rng.state = saved.next_state
 	var blocks := []
 	for j in 155:
 		var z := _outer(j - 77, 75)
 		if j % BLOCK == 0:
 			blocks = _row_blocks(focus, j, patches)
 			floor_rows.append(blocks)
+		if reuse:
+			for col in N:
+				var height := shore[j * N + col].y
+				points.append(Vector3(focus.x + _outer(col - 46), height, focus.y + z))
+				normals.append(Vector3.UP)
+			continue
 		for i in N:
 			var nearby: Array[Patch] = blocks[floori(float(i) / BLOCK)]
 			var p := focus + Vector2(_outer(i - 46), z)
@@ -318,6 +367,15 @@ static func build(
 					clusters.append(Vector4(tip.x, tip.y, tuft_size * 0.72, heading + 2.4))
 			points.append(Vector3(p.x, h, p.y))
 			normals.append(Vector3.UP)
+	if not reuse:
+		var raster := Raster.new()
+		raster.inputs = signature
+		raster.shore = shore.duplicate()
+		raster.colors = colors
+		raster.clusters = clusters
+		raster.runners = runners
+		raster.next_state = region.rng.state
+		cache.store(id, raster)
 	_place_verge(region, region.VERGE[id], clusters, focus, shore)
 	_place_verge(region, "Tuft", runners, focus, shore)
 	for row in range(1, 154):

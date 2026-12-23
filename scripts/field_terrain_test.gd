@@ -178,6 +178,40 @@ func _check_foothills(id: String) -> void:
 			failed = true
 
 
+func _repeat_land(region: REGION, id: String, chapter: Dictionary, water: bool) -> PackedVector2Array:
+	var cache := region._terrain_rasters
+	var hits := cache.hits
+	var begin := Time.get_ticks_usec()
+	var first := LAND.build(region, id, chapter, water, region._floor_rows)
+	var cold := Time.get_ticks_usec() - begin
+	var expected := region.rng.state
+	var batches := region.batches.duplicate(true)
+	var surfaces := []
+	for part in region.find_children("*", "MeshInstance3D", false, false):
+		surfaces.append(part.mesh.surface_get_arrays(0))
+		part.free()
+	region._floor_rows.clear()
+	region.batches.clear()
+	region.rng.seed = id.hash()
+	begin = Time.get_ticks_usec()
+	var second := LAND.build(region, id, chapter, water, region._floor_rows)
+	var warm := Time.get_ticks_usec() - begin
+	var parts := region.find_children("*", "MeshInstance3D", false, false)
+	if (
+		cache.hits != hits + 1 or first != second or expected != region.rng.state
+		or batches != region.batches or parts.size() != surfaces.size()
+		or region._floor_rows.is_empty()
+	):
+		push_error("Terrain replay diverged in " + id)
+		failed = true
+	for i in mini(parts.size(), surfaces.size()):
+		if parts[i].mesh.surface_get_arrays(0) != surfaces[i]:
+			push_error("Terrain tile %d changed on return to %s" % [i, id])
+			failed = true
+	print("Terrain replay %s cold %d us warm %d us retained %d bytes" % [id, cold, warm, cache.bytes()])
+	return second
+
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -205,6 +239,7 @@ func run() -> void:
 	_check_foundations(kit)
 	var plants := preload("res://assets/specimens.glb").instantiate()
 	var scenery := REGION.KIT.instantiate()
+	var cache := LAND.RasterCache.new()
 	for origin in world.origins:
 		_check_foothills(origin.id)
 		var region := REGION.new()
@@ -228,7 +263,8 @@ func run() -> void:
 		var chapter := {"rooms": rooms, "center": focus}
 		var water: bool = origin.id in ["alden", "oren", "sol", "rook"]
 		region.footing.configure(world, region.residents)
-		var heights := LAND.build(region, origin.id, chapter, water, region._floor_rows)
+		region._terrain_rasters = cache
+		var heights := _repeat_land(region, origin.id, chapter, water)
 		_check_roots(region, origin.id, focus, heights)
 		if origin.id == "rook":
 			_check_clinkers(kit.find_child("Embers", true, false).mesh, heights)
@@ -344,11 +380,23 @@ func run() -> void:
 		)
 		_check_paving(region, origin.id, "Tracks")
 		_check_hearth(region, origin.id, world.sites)
+		if origin.id == "sol":
+			var hits := cache.hits
+			var changed := {"rooms": rooms.duplicate(true), "center": focus}
+			changed.rooms.append({"key": "hall", "rect": Rect2(focus + Vector2(29., 38.), Vector2(8., 8.))})
+			region.rng.seed = origin.id.hash()
+			var revised := LAND.build(region, origin.id, changed, water, [])
+			if hits != cache.hits or revised == heights:
+				push_error("Reused terrain after moving a building")
+				failed = true
 		region.free()
 		for contact_id in contact_ids:
 			if is_instance_id_valid(contact_id):
 				push_error(origin.id + " ground contact survived unload")
 				failed = true
+	if cache.entries.size() != world.origins.size() or cache.bytes() > LAND.RasterCache.LIMIT:
+		push_error("Terrain replay exceeded the homeland budget")
+		failed = true
 	kit.free()
 	plants.free()
 	scenery.free()
