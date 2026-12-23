@@ -1306,7 +1306,7 @@ Measure performance instead of assuming improvements.
 Target:
 
 - [x] 60 FPS on the native Mac at an appropriate quality setting · [Live Metal travel and combat](EXPEDITION_PROGRESS.md#december-23--live-metal-travel-and-combat) exceeded 60 FPS on average at 1280 × 720 Ultra in all nine starter areas and three party fights. A 1.69 s outlier during the first fight remains unexplained.
-- [ ] 30–60 FPS in supported browsers · [Crossing the square](EXPEDITION_PROGRESS.md#december-22--crossing-the-square) · [Live movement through the starter squares](EXPEDITION_PROGRESS.md#december-21--live-movement-through-the-starter-squares)
+- [ ] 30–60 FPS in supported browsers · [Fighting at the chapel](EXPEDITION_PROGRESS.md#december-23--fighting-at-the-chapel) · [Crossing the square](EXPEDITION_PROGRESS.md#december-22--crossing-the-square) · [Live movement through the starter squares](EXPEDITION_PROGRESS.md#december-21--live-movement-through-the-starter-squares)
 - [ ] Playable performance on Android tablets · [API 36 emulator dodge and recovery](proofs/expedition-wounds-xnB84o82/android.webp) verified. Physical tablet performance remains open.
 - [x] [Compress browser game updates and compare two cold starts and reloads](EXPEDITION_PROGRESS.md#december-17--browser-game-state-compression) with tablet input and simulated network limits.
 - [ ] Reasonable initial downloads · [Keeping downloaded models across updates](EXPEDITION_PROGRESS.md#december-21--keeping-downloaded-models-across-updates) · [17.33 MB compressed core including engine and JS, 12.42 MB shared field](proofs/expedition-amber-NYl0iNOC/README.md#when-the-field-opens). Physical mobile transfer and cold loading time still need measurement.

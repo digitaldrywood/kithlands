@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Fighting at the chapel
+
+In Chrome the effects prepared at startup used a different fog mode from the chapel. The first warning circle forced a new WebGL program during the fight. At 96541e80 the private viewport uses the region’s fog once per mode and prepares the loot sparkle too. The initial pack grew by 80 bytes. The native renderer skips this step.
+
+Run node client/e2e/expedition-turn.mjs PORT --combat-frames on a release build and repeat with --tablet. The probe counts animation intervals containing WebGL draws to the game canvas. It starts after the party engages the guardian and stops when the chapel bell becomes available. [Desktop and touch results](proofs/expedition-combat-hxJjZCyq/bell.webp) show the bell and the updated objective. [Frame intervals](proofs/expedition-combat-hxJjZCyq/frames.json) include five local runs under variable background load. Runs 1165 and 1166 overlapped a Mac build. Run 1173 repeated the desktop baseline alongside the web export.
+
+Compile and link calls fell from 57 to 18 in both layouts. On desktop the repeat baseline and updated run measured 46.6 and 49.3 FPS with 10 and 5 intervals over 33.34 ms. Arrival took 11.61 and 11.69 seconds. At 1024 × 640 the updated run measured 50.1 FPS with three intervals over 33.34 ms. The longest remaining gaps were 70.5 and 87.5 ms and coincided with apparel and standard material programs. These are draw submissions on a Mac. Physical tablet rendering and sustained combat elsewhere remain open.
+
 ## December 23 · Fur on six creatures
 
 At dc5437b0 the wolf, bat, fox, moth, hare and snow fox use a shared 320-pixel tile of overlapping strands in place of oak grain. [Compare the studio views](proofs/expedition-pelt-Kzjn1TPK/coats.webp) in that order. Each original row sits above its replacement. The tile packs two normal channels, cavity and roughness in 231,648 bytes. Baking twice produced identical files and preserved the other five maps. The headless field_highlight_test.gd at 759b4d66 checks each fur surface and the winter coloring. Use --coats with STUDIO_OUT set to an empty directory for twelve native captures. The field_finish_test.gd check covered all 38 starter outfits.
