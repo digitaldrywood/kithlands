@@ -38,6 +38,8 @@ func _run() -> void:
 	_check_caverns()
 	_check_vault_fire()
 	court.free()
+	if DisplayServer.get_name() != "headless":
+		await _wall_response()
 	print("Den clearance, tree geometry, lighting and reuse passed")
 	quit()
 
@@ -90,6 +92,47 @@ func _check_workshops() -> void:
 		for id in ["dawn", "dusk"]:
 			assert(region.door_lights[id].is_visible_in_tree() == (id in rung))
 	region.free()
+
+
+func _wall_response() -> void:
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.position = Vector3(0., 2.1, 0.)
+	camera.fov = 57.
+	var light := OmniLight3D.new()
+	root.add_child(light)
+	light.omni_attenuation = 1.35
+	light.omni_range = 5.7
+	light.light_energy = 5.
+	for room in ["belfry", "amber_lock_boss", "hound"]:
+		var wall := preload("res://buried.gd").cavern({"id": room, "w": 14, "d": 14, "x": 0, "z": 0}, {})
+		root.add_child(wall)
+		light.light_color = Color("ed7333" if room == "hound" else "48dafa")
+		var samples := []
+		for side in [0, -1, 1]:
+			light.visible = side != 0
+			light.position = Vector3(side * 5., 2.1, -6.69)
+			await RenderingServer.frame_post_draw
+			var image := root.get_texture().get_image()
+			var out := OS.get_environment("STUDIO_OUT")
+			if out:
+				assert(image.save_png(out.path_join("%s-%d.png" % [room, side])) == OK)
+			var halves := []
+			var width := image.get_width() >> 1
+			for x in [0, width]:
+				var half := image.get_region(Rect2i(x, 0, width, image.get_height()))
+				half.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+				halves.append(half.get_pixel(0, 0))
+			samples.append(halves)
+		for index in 2:
+			var lit: Color = samples[index + 1][index] - samples[0][index]
+			var far: Color = samples[2 - index][index] - samples[0][index]
+			print(room, " wall response ", lit, " opposite ", far)
+			assert(lit.get_luminance() > .002 + far.get_luminance())
+			assert(lit.r > lit.b if room == "hound" else lit.b > lit.r)
+		wall.free()
+	light.free()
+	camera.free()
 
 
 func _check_caverns() -> void:

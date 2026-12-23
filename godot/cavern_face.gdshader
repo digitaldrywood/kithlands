@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_back;
+render_mode ambient_light_disabled, cull_back;
 #include "res://sightline.gdshaderinc"
 uniform sampler2D geology : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool resin;
@@ -41,5 +41,22 @@ void fragment(){
 	color += mineral * (seam * (.18 + .54*split.r) + .018 + wet * (.14 + .48*strata.a));
 	color = mix(color,haze,smoothstep(3.,10.,rock.y)*.86);
 	color *= .42 + .58*smoothstep(-2.,2.,rock.y);
-	ALBEDO = OUTPUT_IS_SRGB ? sqrt(color) : color;
+	EMISSION = OUTPUT_IS_SRGB ? sqrt(color) : color;
+	vec3 pigment = mix(stone * 3.4, mineral, seam * .46);
+	pigment *= (.38 + ledge) * (1. - .71*fissure);
+	ALBEDO = OUTPUT_IS_SRGB ? sqrt(pigment) : pigment;
+	ROUGHNESS = mix(.89, .37, wet);
+	vec3 slope = vec3(-axis.y, .0, axis.x) * (split.g - .5) * .38;
+	slope.y = relief * 1.15;
+	NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * slope);
+}
+
+void light(){
+	if (!LIGHT_IS_DIRECTIONAL) {
+		float facing = max(0., dot(NORMAL, LIGHT));
+		vec3 irradiance = LIGHT_COLOR * ATTENUATION * facing / PI;
+		DIFFUSE_LIGHT += irradiance;
+		float sheen = pow(max(0., dot(NORMAL, normalize(LIGHT + VIEW))), 18.);
+		SPECULAR_LIGHT += irradiance * sheen * (1. - ROUGHNESS) * .42;
+	}
 }
