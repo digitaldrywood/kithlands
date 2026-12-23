@@ -41,7 +41,7 @@ func TestTalentFinishers(t *testing.T) {
 					t.Fatal("invalid path", tree)
 				}
 				f.Masteries[hero.ID] = track
-				node := talentIndex(tree, treeSize-1)
+				node := talentIndex(tree, finisherLocal)
 				name := book.Classes[hero.ClassID].tree[node].Name
 				choice := f.talentFrame(hero.ID).Choices[node]
 				if !choice.Learned || !strings.Contains(choice.Detail, book.Finishers[hero.ClassID][tree].Detail) {

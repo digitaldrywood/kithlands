@@ -314,8 +314,8 @@ try {
     await page.keyboard.press("c");
     await snapshot();
     await click(886, 61);
-    await hover("talent", 405, 259);
-    await hover("talent-locked", 461, 584);
+    await hover("talent", 217, 199);
+    await hover("talent-locked", 217, 264);
     await close();
     await page.keyboard.press("b");
     await snapshot();

@@ -20,48 +20,109 @@ type talentNode struct {
 }
 
 const (
-	techniquePoints       = 4
-	techniqueMask   uint8 = 3 << 6
-	treeSize              = 12
-	talentCount           = 3 * treeSize
+	techniquePoints         = 4
+	techniqueMask     uint8 = 3 << 6
+	legacyTreeSize          = 12
+	legacyTalentCount       = 3 * legacyTreeSize
+	finisherLocal           = 11
+	treeSize                = 18
+	talentCount             = 3 * treeSize
 )
 
 type talentPosition struct {
-	tree     int
-	tier     int
-	local    int
-	requires []int
+	tree, tier, column, local int
+	requires, excludes        []int
+	requiredRank              int
 }
 
 func talentIndex(tree, local int) int {
 	if local < 2 {
 		return tree*2 + local
 	}
-	return 6 + tree*(treeSize-2) + local - 2
+	if local < legacyTreeSize {
+		return 6 + tree*(legacyTreeSize-2) + local - 2
+	}
+	return legacyTalentCount + tree*(treeSize-legacyTreeSize) + local - legacyTreeSize
+}
+
+var talentRows = [...][4]int{
+	{0, 1, 2, 12},
+	{3, 4, -1, 13},
+	{5, -1, 6, 14},
+	{-1, 7, 15, -1},
+	{8, 16, -1, 9},
+	{-1, 10, 17, -1},
+	{-1, finisherLocal, -1, -1},
 }
 
 var talentPositions = func() [talentCount]talentPosition {
 	var positions [talentCount]talentPosition
+	parents := map[int][]int{
+		3: {0}, 5: {3}, 7: {5}, 8: {7}, 10: {8},
+		13: {12}, 14: {13}, 15: {14}, 9: {15}, 17: {9},
+		4: {1}, 6: {2}, finisherLocal: {10, 17},
+	}
 	for tree := range 3 {
-		for local := range treeSize {
-			tier := local / 2
-			if local == 11 {
-				tier = 6
+		left := []int{talentIndex(tree, 7), talentIndex(tree, 8), talentIndex(tree, 10)}
+		right := []int{talentIndex(tree, 15), talentIndex(tree, 9), talentIndex(tree, 17)}
+		for tier, row := range talentRows {
+			for column, local := range row {
+				if local < 0 {
+					continue
+				}
+				pos := talentPosition{tree: tree, tier: tier, column: column, local: local, requires: []int{}, excludes: []int{}}
+				if tree == 1 {
+					pos.column = 3 - column
+				}
+				for _, parent := range parents[local] {
+					pos.requires = append(pos.requires, talentIndex(tree, parent))
+					pos.requiredRank = 2
+				}
+				if local == finisherLocal {
+					pos.requiredRank = 1
+				}
+				index := talentIndex(tree, local)
+				if slices.Contains(left, index) {
+					pos.excludes = right
+				} else if slices.Contains(right, index) {
+					pos.excludes = left
+				}
+				positions[index] = pos
 			}
-			pos := talentPosition{tree: tree, tier: tier, local: local, requires: []int{}}
-			switch local {
-			case 1, 11:
-				pos.requires = []int{talentIndex(tree, local-1)}
-			case 10:
-				pos.requires = []int{talentIndex(tree, 8), talentIndex(tree, 9)}
-			case 4, 7, 8, 9:
-				pos.requires = []int{talentIndex(tree, local-2)}
-			}
-			positions[talentIndex(tree, local)] = pos
 		}
 	}
 	return positions
 }()
+
+func (t *masteryTrack) buildPosition(slot, index int) talentPosition {
+	p := talentPositions[index]
+	if p.local != 17 {
+		return p
+	}
+	legacy := t.LegacyRanks[slot]
+	if len(t.Ranks[slot]) == legacyTalentCount {
+		legacy = t.Ranks[slot]
+	}
+	if len(legacy) == legacyTalentCount && legacy[talentIndex(p.tree, 9)] > '0' {
+		p.excludes = []int{talentIndex(p.tree, 10)}
+	}
+	return p
+}
+
+func (p talentPosition) unlocked(t *masteryTrack, slot int) bool {
+	return len(p.requires) == 0 || slices.ContainsFunc(p.requires, func(parent int) bool {
+		return t.talentRank(slot, parent) >= p.requiredRank
+	})
+}
+
+func (p talentPosition) rival(t *masteryTrack, slot int) int {
+	for _, index := range p.excludes {
+		if t.talentRank(slot, index) > 0 {
+			return index
+		}
+	}
+	return -1
+}
 
 func talentOffset(index int) int {
 	if index >= 6 {
@@ -71,7 +132,7 @@ func talentOffset(index int) int {
 }
 
 func (t *masteryTrack) talentRank(slot, index int) int {
-	if ranks := t.Ranks[slot]; len(ranks) == talentCount {
+	if ranks := t.Ranks[slot]; index < len(ranks) {
 		return int(ranks[index]) - '0'
 	}
 	if index < 6 && t.Builds[slot]&(1<<index) != 0 {
@@ -81,6 +142,9 @@ func (t *masteryTrack) talentRank(slot, index int) int {
 }
 
 func (t *masteryTrack) advanceTalent(slot, index int) {
+	if len(t.Ranks[slot]) == legacyTalentCount {
+		t.LegacyRanks[slot] = t.Ranks[slot]
+	}
 	var ranks [talentCount]byte
 	for j := range ranks {
 		ranks[j] = '0' + byte(t.talentRank(slot, j))
@@ -92,34 +156,100 @@ func (t *masteryTrack) advanceTalent(slot, index int) {
 	}
 }
 
+func (b talentBook) validLegacyRanks(ranks string, forks bool) bool {
+	if len(ranks) != legacyTalentCount {
+		return false
+	}
+	for tree := range 3 {
+		spent := 0
+		learned := func(local int) bool { return ranks[talentIndex(tree, local)] > '0' }
+		for local := range legacyTreeSize {
+			rank := int(ranks[talentIndex(tree, local)]) - '0'
+			if rank == 0 {
+				continue
+			}
+			tier := local / 2
+			if local == finisherLocal {
+				tier = 6
+			}
+			if rank < 0 || rank > b.Ranks[local] || spent < tier*5 {
+				return false
+			}
+			switch local {
+			case 1, finisherLocal:
+				if !learned(local - 1) {
+					return false
+				}
+			case 4, 7:
+				if !learned(local - 2) {
+					return false
+				}
+			case 8, 9:
+				if forks && (!learned(local-2) || learned(17-local)) {
+					return false
+				}
+			case 10:
+				if !learned(8) && !learned(9) {
+					return false
+				}
+			}
+			spent += rank
+		}
+	}
+	return true
+}
+
 func (b talentBook) validBuild(t *masteryTrack, slot int) bool {
-	if n := len(t.Ranks[slot]); n != 0 && n != talentCount {
+	legacy := t.LegacyRanks[slot]
+	switch len(t.Ranks[slot]) {
+	case 0:
+		if legacy != "" {
+			return false
+		}
+		for tree := range 3 {
+			if t.talentRank(slot, tree*2+1) > 0 && t.talentRank(slot, tree*2) == 0 {
+				return false
+			}
+		}
+	case legacyTalentCount:
+		if legacy != "" {
+			return false
+		}
+		legacy = t.Ranks[slot]
+	case talentCount:
+	default:
+		return false
+	}
+	if legacy != "" && !b.validLegacyRanks(legacy, t.Forks[slot]) {
 		return false
 	}
 	spent := 0
 	for tree := range 3 {
 		branch := 0
-		for local := range treeSize {
-			i := talentIndex(tree, local)
-			rank := t.talentRank(slot, i)
-			if rank < 0 || rank > b.Ranks[local] || (i < 6 && (rank > 0) != (t.Builds[slot]&(1<<i) != 0)) {
-				return false
+		for tier, row := range talentRows {
+			previous := branch
+			for _, local := range row {
+				if local < 0 {
+					continue
+				}
+				i := talentIndex(tree, local)
+				rank := t.talentRank(slot, i)
+				if rank < 0 || rank > b.Ranks[local] || (i < 6 && (rank > 0) != (t.Builds[slot]&(1<<i) != 0)) {
+					return false
+				}
+				prior := 0
+				if i < len(legacy) {
+					prior = int(legacy[i]) - '0'
+				}
+				if rank < prior {
+					return false
+				}
+				pos := t.buildPosition(slot, i)
+				if rank > 0 && prior == 0 && (previous < tier*5 || !pos.unlocked(t, slot) || pos.rival(t, slot) >= 0) {
+					return false
+				}
+				branch += rank
 			}
-			if rank == 0 {
-				continue
-			}
-			pos := talentPositions[i]
-			if pos.tier*5 > branch {
-				return false
-			}
-			if t.Forks[slot] && local == 9 && t.talentRank(slot, talentIndex(tree, 8)) > 0 {
-				return false
-			}
-			legacyFork := !t.Forks[slot] && (local == 8 || local == 9)
-			if !legacyFork && len(pos.requires) > 0 && !slices.ContainsFunc(pos.requires, func(parent int) bool { return t.talentRank(slot, parent) > 0 }) {
-				return false
-			}
-			branch += rank
 		}
 		spent += branch
 	}
@@ -193,7 +323,9 @@ type talentView struct {
 type talentChoice struct {
 	Requirement    string `json:"requirement,omitempty"`
 	Warning        string `json:"warning,omitempty"`
-	Excludes       []int  `json:"excludes,omitempty"`
+	Excludes       []int  `json:"excludes"`
+	Column         int    `json:"column"`
+	RequiredRank   int    `json:"required_rank"`
 	Tree           int    `json:"tree"`
 	Tier           int    `json:"tier"`
 	RequiredPoints int    `json:"required_points"`
@@ -261,14 +393,18 @@ func (f *fieldSession) initTalents(dir string) error {
 		if len(b.Lessons[id]) != 2 || len(c.Nodes) != 2 || len(c.Branches) != 3 || len(b.Roles[h.Role]) != 4 {
 			return fmt.Errorf("invalid talent tree %s", h.Title)
 		}
-		c.tree = slices.Concat(b.Roles[h.Role], c.Nodes)
+		c.tree = make([]talentNode, talentCount)
+		copy(c.tree, b.Roles[h.Role])
+		copy(c.tree[4:], c.Nodes)
 		names := map[string]bool{}
-		for _, branch := range c.Branches {
+		for tree, branch := range c.Branches {
 			if branch.Name == "" || names[branch.Name] || len(branch.Nodes) != treeSize-2 {
 				return fmt.Errorf("invalid branch %q for %s", branch.Name, h.Title)
 			}
 			names[branch.Name] = true
-			c.tree = append(c.tree, branch.Nodes...)
+			for i, node := range branch.Nodes {
+				c.tree[talentIndex(tree, i+2)] = node
+			}
 		}
 		c.details = make([][]string, len(c.tree))
 		for i, n := range c.tree {
@@ -301,7 +437,7 @@ func (f *fieldSession) initTalents(dir string) error {
 	}
 	for id, c := range b.Classes {
 		for tree, skill := range b.Finishers[id] {
-			c.details[talentIndex(tree, 11)][1] += " " + skill.Detail
+			c.details[talentIndex(tree, finisherLocal)][1] += " " + skill.Detail
 		}
 	}
 	return b.checkTechniques(f.heroes[:])
@@ -340,7 +476,7 @@ func (f *fieldSession) checkTraining(s *expedition) error {
 			return fmt.Errorf("invalid training for %s", id)
 		}
 		for slot, mask := range t.Builds {
-			if mask == 0 && t.Ranks[slot] == "" {
+			if mask == 0 && t.Ranks[slot] == "" && t.LegacyRanks[slot] == "" {
 				continue
 			}
 			allowed := slices.ContainsFunc(h.Classes, func(c classCard) bool { return b.Classes[c.Trait].Slot == slot })
@@ -403,16 +539,17 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	if t.Ranks[slot] != "" {
 		base += t.Ranks[slot] + ":"
 	}
-	if v.AtCamp && mask != 0 && f.Gold >= v.ResetCost {
+	if v.AtCamp && v.Spent > 0 && f.Gold >= v.ResetCost {
 		v.Reset = fmt.Sprintf("%sreset:%d:%d", base, t.ResetCount, v.ResetCost)
 	}
 	signatures := f.signatures()
 	for i, n := range class.tree {
-		pos := talentPositions[i]
+		pos := t.buildPosition(slot, i)
 		rank := t.talentRank(slot, i)
 		limit := b.Ranks[pos.local]
 		c := talentChoice{
 			Name: n.Name, Detail: class.details[i][max(1, rank)], Kind: n.Kind, Requires: pos.requires,
+			Column: pos.column, RequiredRank: pos.requiredRank, Excludes: pos.excludes,
 			Learned: rank > 0, Rank: rank, MaxRank: limit, Tree: pos.tree, Tier: pos.tier, RequiredPoints: pos.tier * 5,
 		}
 		if !signatures {
@@ -424,27 +561,23 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 		if rank < limit {
 			c.NextDetail = class.details[i][rank+1]
 		}
-		blocked := ""
-		if pos.local == 8 || pos.local == 9 {
-			other := talentIndex(pos.tree, 17-pos.local)
-			c.Excludes = []int{other}
-			if rank == 0 {
-				if t.talentRank(slot, other) > 0 {
-					blocked = "Locked by " + class.tree[other].Name + ". Reset to switch."
-				} else {
-					c.Warning = "Choosing this locks " + class.tree[other].Name + " until reset."
-				}
-			}
+		rival := pos.rival(&t, slot)
+		if rank == 0 && rival < 0 && (pos.local == 7 || pos.local == 15) {
+			c.Warning = "Choosing this locks the " + class.tree[pos.excludes[0]].Name + " path until reset."
 		}
 		switch {
-		case blocked != "":
-			c.Reason = blocked
+		case rank == 0 && rival >= 0:
+			c.Reason = "Locked by " + class.tree[rival].Name + ". Reset to switch."
 		case rank >= limit:
 			c.Reason = "Max rank"
-		case rank == 0 && len(c.Requires) == 2 && !v.Choices[c.Requires[0]].Learned && !v.Choices[c.Requires[1]].Learned:
-			c.Reason = "Requires " + class.tree[c.Requires[0]].Name + " or " + class.tree[c.Requires[1]].Name
-		case rank == 0 && len(c.Requires) == 1 && !v.Choices[c.Requires[0]].Learned:
-			c.Reason = "Requires " + v.Choices[c.Requires[0]].Name
+		case rank == 0 && !pos.unlocked(&t, slot):
+			c.Reason = "Requires " + class.tree[c.Requires[0]].Name
+			if c.RequiredRank > 1 {
+				c.Reason += fmt.Sprintf(" rank %d", c.RequiredRank)
+			}
+			if len(c.Requires) > 1 {
+				c.Reason += " or " + class.tree[c.Requires[1]].Name
+			}
 		case v.TreeSpent[c.Tree] < c.RequiredPoints:
 			c.Reason = fmt.Sprintf("Requires %d points in %s.", c.RequiredPoints, v.Trees[c.Tree])
 		case !v.AtCamp:
@@ -480,11 +613,12 @@ func (f *fieldSession) chooseTalent(id, action string) {
 		t.Forks[slot] = true
 		t.Builds[slot] = 0
 		t.Ranks[slot] = ""
+		t.LegacyRanks[slot] = ""
 		f.Progress.Message = fmt.Sprintf("%s • Talent points refunded for %d gold", h.Name, v.ResetCost)
 	} else {
 		matches := func(c talentChoice) bool { return c.Action == key }
 		if i := slices.IndexFunc(v.Choices, matches); i >= 0 {
-			if t.Builds[slot] == 0 {
+			if v.Spent == 0 {
 				t.Forks[slot] = true
 			}
 			t.advanceTalent(slot, i)
@@ -522,7 +656,7 @@ func (f *fieldSession) talent(i int, kind string) float64 {
 	b := f.rules.Mastery.Trees
 	slot := b.Classes[h.Trait].Slot
 	mask := t.Builds[slot]
-	if mask == 0 {
+	if mask == 0 && t.Ranks[slot] == "" {
 		return total
 	}
 	for j, n := range b.Classes[h.ClassID].tree {

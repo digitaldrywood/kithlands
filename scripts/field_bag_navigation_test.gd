@@ -332,10 +332,11 @@ func _check_party_pages() -> void:
 			"mana": 70, "max_mana": 100, "level": 4,
 		})
 		var choices := []
-		for i in 36:
+		for i in 54:
 			choices.append({
-				"name": "Talent %d" % i, "rank": 2 if i == 35 else 0, "max_rank": 5,
-				"learned": i == 35, "detail": "Benefit", "requires": []
+				"name": "Talent %d" % i, "rank": 2 if i == 52 else 0, "max_rank": 5,
+				"learned": i == 52, "detail": "Benefit", "requires": [],
+				"tier": floori((i % 18) / 4.), "column": i % 4
 			})
 		roster.append({"id": id, "role": members.back().role, "talents": {
 			"trees": ["First", "Second", "Third"], "xp": 190, "next": 220,
@@ -352,9 +353,9 @@ func _check_party_pages() -> void:
 	bag.grimoire.party.pressed.emit()
 	await process_frame
 	check(bag.company.is_visible_in_tree() and bag.shortcut.is_visible_in_tree(), "Party with stable")
-	check(bag.company.kit.get_parsed_text().contains("Talent 35   2/5"), "Party shows talent rank")
-	bag.company.kit.meta_clicked.emit("35")
-	check(bag.training.selected == 35 and bag.training.is_visible_in_tree(), "Inspect learned talent")
+	check(bag.company.kit.get_parsed_text().contains("Talent 52   2/5"), "Party shows talent rank")
+	bag.company.kit.meta_clicked.emit("52")
+	check(bag.training.selected == 52 and bag.training.is_visible_in_tree(), "Inspect learned talent")
 	for test in ["party", "talents", "spellbook", "party"]:
 		bag.show_page(test)
 		check(bag.current_page() == test and bag.selection == "party/1", "Keep selected hero on " + test)

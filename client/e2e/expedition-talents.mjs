@@ -32,10 +32,11 @@ if (starter) {
   assert.equal(fixture.Leader, 0, "Use a party fixture led by Alden");
   assert(fixture.Masteries.alden.Builds.every((mask) => !mask));
 }
+const fork = process.argv.includes("--fork");
 const progression = starter || process.argv.includes("--progression");
 if (!progression) {
   const rules = read(join(root, "shared/field_talents.json"));
-  const threshold = rules.techniques.steps[0];
+  const threshold = fork ? rules.steps.at(-1) : rules.techniques.steps[0];
   fixture.Gold = 5;
   fixture.Masteries.alden.Training = threshold;
   fixture.Progress.XP = Math.max(fixture.Progress.XP, threshold);
@@ -163,7 +164,32 @@ try {
     );
   };
   const start = await enter();
-  if (progression) {
+  if (fork) {
+    assert.equal(start.available, 51);
+    await page.keyboard.press("n");
+    await shot("unspent");
+    for (let spent = 1; spent <= 15; spent++) {
+      await choose(217, spent <= 5 ? 199 : spent <= 10 ? 264 : 329);
+      await talents((t) => t.spent === spent);
+    }
+    await choose(345, 394);
+    await page.mouse.move(471, 394, { steps: 8 });
+    await shot("fork");
+    assert.equal((await talents()).spent, 15);
+    await choose(926, 575);
+    const committed = await talents((t) => t.spent === 16);
+    const path = committed.choices.find((c) => c.tier === 3 && c.rank);
+    assert.equal(path.column, 1);
+    assert.equal(path.excludes.length, 3);
+    for (const index of path.excludes) {
+      assert(!committed.choices[index].action);
+      assert(committed.choices[index].reason.includes(path.name));
+    }
+    await shot("chosen-branch");
+    assert.deepEqual((await enter()).tree_spent, [16, 0, 0]);
+    assert.deepEqual(errors, []);
+    console.log("Branch confirmation and reload passed");
+  } else if (progression) {
     const checkBook = async (id, name) => {
       const members = await roster((heroes) =>
         id
@@ -205,7 +231,7 @@ try {
       assert(!start.at_camp);
       await choose(886, 61);
       await shot("away");
-      await choose(966, 634);
+      await choose(926, 634);
       await shot("directions");
       changed("away", "directions", desktop);
       assert.deepEqual(errors, []);
@@ -268,32 +294,37 @@ try {
     console.log("Progression map checks passed");
   } else {
     assert.equal(start.max_points, 51);
-    assert.equal(start.choices.length, 36);
+    assert.equal(start.choices.length, 54);
     assert.equal(start.trees.length, 3);
     assert(start.at_camp && start.available >= 7);
     await page.keyboard.press("c");
     await shot("party");
     await choose(884, 642);
     await shot("open");
-    const tree = "616x420+150+260";
-    await choose(459, 207);
+    const tree = "530x420+145+187";
+    const inspect = "380x375+736+175";
+    const first = [217, 199];
+    const second = [217, 264];
+    await choose(412, 654);
     await shot("second-tree");
     changed("open", "second-tree", tree);
-    await choose(681, 207);
+    await choose(603, 654);
     await shot("third-tree");
     changed("second-tree", "third-tree", tree);
-    await choose(237, 207);
-    await choose(459, 652);
+    await choose(221, 654);
+    await page.mouse.move(...second);
     await shot("requires");
+    await page.mouse.move(...first);
+    await shot("hover-ready");
+    changed("requires", "hover-ready", inspect);
     assert.equal((await talents()).spent, 0);
     for (let spent = 1; spent <= 7; spent++) {
-      const index = spent <= 5 ? 0 : 6;
+      const index = spent <= 5 ? 0 : 7;
       const before = await talents();
       const node = before.choices[index];
       assert(node.action && node.next_detail);
-      if (spent < 6) assert(!before.choices[6].action);
-      await choose(293, spent <= 5 ? 270 : 334);
-      await choose(966, 575);
+      if (spent < 6) assert(!before.choices[7].action);
+      await choose(...(spent <= 5 ? first : second));
       const updated = await talents((t) => t.spent === spent);
       assert.equal(updated.choices[index].rank, node.rank + 1);
       assert.equal(updated.choices[index].detail, node.next_detail);
@@ -305,10 +336,10 @@ try {
     await choose(1018, 61);
     await shot("trained-party");
     await choose(886, 61);
-    await choose(674, 149);
+    await choose(597, 139);
     await shot("compare");
-    await choose(614, 423);
-    await choose(966, 575);
+    await choose(555, 423);
+    await choose(926, 575);
     const picked = await talents((t) => t.techniques[1].learned);
     assert(!picked.techniques[0].learned);
     assert(picked.reset);
@@ -334,14 +365,18 @@ try {
     assert.equal(cleared.reset_cost, picked.next_reset_cost);
     assert(!cleared.reset);
     await shot("reset");
-    await choose(615, 205, true);
+    await choose(625, 197, true);
     await shot("portrait-tree");
-    await choose(618, 266, true);
+    await choose(618, 654, true);
     await shot("portrait-third-tree");
     changed("portrait-tree", "portrait-third-tree", "550x330+139+298");
-    await choose(271, 322, true);
+    await choose(217, 253, true);
+    await shot("portrait-inspect");
+    assert.equal((await talents()).spent, 0);
     await choose(276, 936, true);
-    await talents((t) => t.choices[4].learned);
+    const trained = await talents((t) => t.choices[4].learned);
+    assert.equal(trained.choices[4].rank, 1);
+    assert.deepEqual(trained.tree_spent, [0, 0, 1]);
     await choose(276, 936, true);
     const retrained = await talents((t) => t.choices[4].rank === 2);
     assert(retrained.gold < retrained.reset_cost && !retrained.reset);

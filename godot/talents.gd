@@ -16,43 +16,50 @@ const DARK := Color("120f0d")
 const WARNING := Color("ffad88")
 const FADED := Color("c4b9aa")
 const TINT := [Color("87cbff"), Color("ffad73"), Color("9be0ab")]
-const GROUNDS := [
-	preload("res://gallery/vara.webp"),
-	preload("res://gallery/rook.webp"),
-	preload("res://gallery/oren.webp")
-]
-const GLYPHS := {
-	"guard": ICONS.guard,
-	"block": ICONS.ward,
-	"heavy": preload("res://icons/impact.svg"),
-	"threat": preload("res://icons/eye.svg"),
-	"cost": ICONS.moonwell,
-	"veil": ICONS.barrier,
-	"shielded": ICONS.oath,
-	"freeze": ICONS.rime,
-	"tempo": ICONS.gale,
-	"cooldown": preload("res://icons/hourglass.svg"),
-	"siphon": ICONS.leech,
-	"wound": preload("res://icons/blood.svg"),
-	"rescue": ICONS.rally,
-	"restore": ICONS.mend,
-	"far": preload("res://icons/bow.svg"),
-	"close": preload("res://icons/dagger.svg"),
-	"ambush": preload("res://icons/eye.svg"),
-	"bloom": ICONS.bloom,
-	"spark": ICONS.spark,
-	"cast": ICONS.tide,
-	"stun": ICONS.interrupt,
-	"control": ICONS.roots,
-	"brace": ICONS.bedrock,
-	"fury": ICONS.caldera,
-	"attack": preload("res://icons/swords.svg"),
-	"resolve": preload("res://icons/resolve.svg"),
-	"slayer": preload("res://icons/slayer.svg"),
-	"slash": ICONS.slash,
-	"rush": ICONS.rush,
-	"interrupt": ICONS.quake,
+const MURALS := preload("res://gallery/talents.webp")
+const PALETTES := {
+	"cleave": [0, 1, 4], "ward": [2, 0, 1], "anchor": [4, 2, 0],
+	"oath": [0, 5, 2], "song": [5, 4, 0], "chain": [3, 0, 5],
+	"flame": [1, 0, 5], "spring": [3, 4, 2], "barrier": [3, 1, 4],
+	"frost": [2, 4, 5], "bloom": [3, 5, 4], "leech": [5, 1, 4]
 }
+const TREE_SIZE := 18
+var dormant := ShaderMaterial.new()
+const ART := preload("res://gallery/talent_icons.webp")
+const GLYPHS := {
+	"restore": [0, 25, 50, 64],
+	"rescue": [1, 26, 51, 65],
+	"tempo": [2, 27, 52],
+	"shielded": [3, 28, 53],
+	"ambush": [4, 29, 54],
+	"heavy": [5, 30, 55],
+	"control": [6, 31, 56],
+	"wound": [7, 32, 57],
+	"threat": [8, 33, 58],
+	"spark": [9, 34, 59],
+	"far": [10, 35, 60],
+	"guard": [11, 36, 61],
+	"slash": [12, 37, 62],
+	"brace": [13, 38, 63],
+	"resolve": [14, 39],
+	"cooldown": [15, 40],
+	"veil": [16, 41],
+	"cost": [17, 42],
+	"close": [18, 43],
+	"fury": [19, 44],
+	"slayer": [20, 45],
+	"block": [21, 46],
+	"interrupt": [22, 47],
+	"rush": [23, 48],
+	"freeze": [24, 49],
+	"bloom": [66, 71],
+	"siphon": [67, 72],
+	"cast": [68],
+	"attack": [69],
+	"stun": [70],
+}
+var portraits: Array[AtlasTexture] = []
+var sigils: Array[Texture2D] = []
 const SPECIALTY := {
 	"oath": ["ward", "barrier"],
 	"song": ["rally", "moonwell"],
@@ -93,6 +100,8 @@ var summary := Label.new()
 var body := Control.new()
 var inspect := Control.new()
 var narrow := false
+var touch_selection := false
+var pinned_choice := false
 var heading_face: Font
 var full_milestone := ""
 
@@ -126,16 +135,24 @@ func _ready() -> void:
 	xp.add_theme_stylebox_override("background", _panel(DARK, BRONZE))
 	xp.add_theme_stylebox_override("fill", _panel(Color("279e97"), GREEN))
 	swap = _button(body, _switch)
-	for i in 36:
+	dormant.shader = Shader.new()
+	dormant.shader.code = """
+shader_type canvas_item;
+void fragment() {
+	float light = dot(COLOR.rgb, vec3(.3, .59, .11));
+	COLOR.rgb = vec3(.91, .95, 1.) * light;
+}
+"""
+	for i in 75:
+		var portrait := AtlasTexture.new()
+		portrait.atlas = ART
+		portrait.region = Rect2((i % 5) * 112 + 3, floori(i / 5.) * 112 + 3, 106, 106)
+		portrait.filter_clip = true
+		portraits.append(portrait)
+	for i in TREE_SIZE * 3:
 		options.append(_choice(paths, i, false))
 	for tree_id in 3:
-		var tab := _button(paths, _open_tree.bind(tree_id))
-		tabs.append(tab)
-		for slot in range(0, 10, 2):
-			var left := options[_index(tree_id, slot)]
-			var right := options[_index(tree_id, slot + 1)]
-			left.focus_neighbor_right = left.get_path_to(right)
-			right.focus_neighbor_left = right.get_path_to(left)
+		tabs.append(_button(paths, _open_tree.bind(tree_id)))
 	for i in 2:
 		forks.append(_choice(techniques, i, true))
 	inspect.add_child(guide)
@@ -170,7 +187,13 @@ func _choice(row: Control, index: int, compare: bool) -> Button:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	b.pressed.connect(_select.bind(index))
+	if compare:
+		b.pressed.connect(_select.bind(index))
+	else:
+		b.gui_input.connect(_pointing_device)
+		b.mouse_entered.connect(_preview.bind(index, true))
+		b.focus_entered.connect(_preview.bind(index))
+		b.pressed.connect(_activate.bind(index))
 	b.draw.connect(_node.bind(b, index, compare))
 	if compare:
 		var copy := VBoxContainer.new()
@@ -232,7 +255,7 @@ func _layout() -> void:
 		return
 	var w := body.size.x
 	narrow = size.x < 740.
-	var tree := w if narrow else w - clampf(w * .35, 296., 332.)
+	var tree := w if narrow else minf(528., w - 300.)
 	var toggle := minf(166., tree * .42)
 	var space := tree - toggle - 36.
 	var font_size := 12 if space < 200. else 15 if space < 240. else 18
@@ -245,25 +268,35 @@ func _layout() -> void:
 			milestone.text = milestone.text.replace("training ", "").replace("technique ", "")
 
 	_box(progress, 13., 2., space, 25.)
-	_box(milestone, 13., 27., space, 20.)
-	_box(xp, 13., 52., space, 6.)
-	_box(swap, tree - toggle - 12., 10., toggle, 44.)
+	_box(milestone, 13., 23., space, 18.)
+	_box(xp, 13., 42., space, 3.)
+	_box(swap, tree - toggle - 10., 2., toggle, 41.)
 	swap.add_theme_font_size_override("font_size", 14 if toggle < 154. else 16)
 	_box(summary, 8., 68., tree - 16., 42.)
 	var band := tree / 3.
 	var end := clampf(size.y - 275., 460., 540.) if narrow else maxf(490., size.y)
 	_box(paths, 0., 0., tree, end)
-	var row := (end - 114.) / 7.
+	var row := (end - 104.) / 7.
+	var stride := (tree - 48.) / 4.
 	for tree_id in 3:
 		var tab := tabs[tree_id]
-		_box(tab, band * tree_id + 3., 65., band - 6., 43.)
-		for slot in 12:
+		_box(tab, band * tree_id + 2., end - 50., band - 4., 46.)
+		var rows := {}
+		for slot in TREE_SIZE:
 			var index := _index(tree_id, slot)
-			var tier := floori(slot / 2.) if slot < 10 else slot - 5
-			var half := tree * .5
-			var width := half - 36. if slot < 10 else tree - 16.
-			var left := 6. if slot % 2 == 0 else half + 30.
-			_box(options[index], left if slot < 10 else 8., 114. + row * tier, width, row - 2.)
+			var cell: Dictionary = data.choices[index]
+			if not rows.has(cell.tier):
+				rows[cell.tier] = []
+			rows[cell.tier].append(options[index])
+			var edge := minf(row - 2., stride - 3.)
+			_box(options[index], 24. + (cell.column + .5) * stride - edge * .5, 48. + (cell.tier + .5) * row - edge * .5, edge, edge)
+		for peers in rows.values():
+			peers.sort_custom(func(a, b): return a.position.x < b.position.x)
+			for j in range(1, peers.size()):
+				var a: Button = peers[j - 1]
+				var b: Button = peers[j]
+				a.focus_neighbor_right = a.get_path_to(b)
+				b.focus_neighbor_left = b.get_path_to(a)
 	if advanced:
 		end = 342. if narrow else 456.
 	if advanced:
@@ -325,10 +358,14 @@ func _caption(c: Control, text: String, center: Vector2, width: float, px: int, 
 
 
 func _index(tree_id: int, slot: int) -> int:
+	if slot >= 12:
+		return 36 + tree_id * 6 + slot - 12
 	return tree_id * 2 + slot if slot < 2 else 6 + tree_id * 10 + slot - 2
 
 
 func _tree(index: int) -> int:
+	if index >= 36:
+		return floori((index - 36) / 6.)
 	return floori(index / 2.) if index < 6 else floori((index - 6) / 10.)
 
 
@@ -340,56 +377,63 @@ func _open_tree(i: int) -> void:
 
 
 func _pin(i: int) -> Vector2:
-	var b := options[i]
-	var slot := i - active_tree * 2 if i < 6 else (i - 6) % 10 + 2
-	var mid := paths.size.x * .5
-	var spread := paths.size.x * (.188 - .018 * floori(slot / 2.))
-	var x := mid if slot >= 10 else mid + spread * (-1. if slot % 2 == 0 else 1.)
-	return Vector2(roundf(x), floorf(b.get_rect().get_center().y))
+	return options[i].get_rect().get_center().round()
 
 
 func _branches() -> void:
 	if data.is_empty() or advanced:
 		return
-	var w := paths.size.x
-	var bounds := Rect2(3., 109., w - 6., paths.size.y - 111.)
-	var image: Texture2D = GROUNDS[active_tree]
-	var crop := image.get_size()
-	var factor := minf(crop.x / bounds.size.x, crop.y / bounds.size.y)
-	var extent := bounds.size * factor
-	paths.draw_texture_rect_region(image, bounds, Rect2((crop - extent) * .5, extent))
-	paths.draw_rect(bounds, Color("090a13ce"))
-	paths.draw_rect(bounds, BRONZE, false, 1.)
-	for slot in 12:
+	var bounds := Rect2(4., 48., paths.size.x - 8., paths.size.y - 104.)
+	var mural: int = PALETTES[career][active_tree]
+	var origin := Vector2(mural % 3, floori(mural / 3.)) * 512.
+	paths.draw_texture_rect_region(MURALS, bounds, Rect2(origin + Vector2.ONE * 3., Vector2.ONE * 506.))
+	paths.draw_rect(bounds, Color("120c185e"))
+	paths.draw_rect(bounds, Color("15100d"), false, 6.)
+	paths.draw_rect(bounds.grow(2.), BRONZE, false, 1.)
+	for slot in TREE_SIZE:
 		var index := _index(active_tree, slot)
 		var node: Dictionary = data.choices[index]
-		var finish := _pin(index)
 		for requirement in node.get("requires", []):
 			var parent := int(requirement)
-			var begin := _pin(parent)
-			var direction := (finish - begin).normalized()
-			var tint := GREEN if data.choices[parent].learned else GOLD if index == selected or selected == parent else FADED
-			if _excluded(node) or _excluded(data.choices[parent]):
-				tint = WARNING.darkened(.55)
-			_line(paths, begin, finish, tint)
+			var from := _pin(parent)
+			var to := _pin(index)
+			var source: Dictionary = data.choices[parent]
+			var met: bool = source.rank >= node.get("required_rank", 1)
+			var tint := Color("ffca47") if met else Color("999592")
+			if _excluded(node) or _excluded(source):
+				tint = Color("683c37")
+			elif selected == index or selected == parent:
+				tint = GOLD if met else Color("e7e5df")
+			var direction := (to - from).normalized()
 			var distance := (_edge(options[index]) * .5 + 4.) / maxf(absf(direction.x), absf(direction.y))
-			var point := finish - direction * distance
-			var stem := point - direction * 9.
-			var wing := direction.orthogonal() * 6.
+			var start := from + direction * distance
+			var point := to - direction * distance
+			var stem := point - direction * 10.
+			var wing := direction.orthogonal() * 7.
+			paths.draw_line(start, stem, DARK, 9., true)
+			paths.draw_line(start, stem, tint.darkened(.36), 6., true)
+			paths.draw_line(start, stem, tint, 3., true)
+			paths.draw_colored_polygon([point + direction * 2., stem + wing * 1.38, stem - wing * 1.38], DARK)
 			paths.draw_colored_polygon([point, stem + wing, stem - wing], tint)
-	for tier in range(1, 7):
-		var y := _pin(_index(active_tree, tier * 2 if tier < 5 else tier + 5)).y
-		var x := w * .5 if tier < 5 else w * .5 - 85.
-		var color := GOLD if totals[active_tree] >= tier * 5 else FADED
-		_caption(paths, "%d pts" % (tier * 5), Vector2(x, y - 9. if tier == 4 else y), 64., 16, color)
-		if tier == 4:
-			_caption(paths, "OR", Vector2(x, y + 10.), 56., 15, GOLD, true)
 
 
 func _art(i: int, compare: bool) -> Texture2D:
 	if compare:
 		return ICONS[SPECIALTY[career][i]]
-	return GLYPHS.get(data.choices[i].get("kind", ""), ICONS.guard)
+	return sigils[i]
+
+
+func _illustrate() -> void:
+	sigils.resize(data.choices.size())
+	for tree_id in 3:
+		var used := {}
+		for slot in TREE_SIZE:
+			var i := _index(tree_id, slot)
+			var kind: String = data.choices[i].get("kind", "")
+			var options_for_effect: Array = GLYPHS.get(kind, [73, 74])
+			var count: int = used.get(kind, 0)
+			sigils[i] = portraits[options_for_effect[count % options_for_effect.size()]]
+			used[kind] = count + 1
 
 
 func _tile(c: Control, center: Vector2, edge: float, image: Texture2D, tint: Color, chosen: bool, muted: bool) -> void:
@@ -419,51 +463,64 @@ func _excluded(entry: Dictionary) -> bool:
 
 
 func _edge(b: Button) -> float:
-	return minf(49., b.size.y - 21.)
+	return minf(55., b.size.y - 19.)
 
 
 func _node(b: Button, i: int, compare: bool) -> void:
 	if data.is_empty() or advanced != compare:
 		return
 	var entry: Dictionary = data.techniques[i] if compare else data.choices[i]
-	var ready: bool = entry.has("action")
 	var chosen := selected == i
-	var available: bool = entry.learned or ready
-	var tint := GREEN if entry.learned else GOLD if ready else FADED
-	var highlight := chosen or b.is_hovered() or b.has_focus()
-	var center := Vector2(roundf(b.size.x * .5), 63.) if compare else _pin(i) - b.position
-	var edge := 90. if compare else _edge(b)
-	if not compare:
-		var left := _pin(i).x < floorf(paths.size.x * .5)
-		var width := center.x - edge * .5 - 27. if left else b.size.x - center.x - edge * .5 - 27.
-		var x := center.x - edge * .5 - 19. - width * .5 if left else center.x + edge * .5 + 19. + width * .5
-		var label := Rect2(x - width * .5, center.y - 19., width, 36.)
-		var ink := GOLD if highlight else PAPER if available else Color("efe9df")
-		if highlight:
-			b.draw_rect(label, Color("472911ec"))
-			b.draw_rect(label, GOLD, false, 1.)
-		var font := b.get_theme_default_font()
-		var words := String(entry.name).split(" ", false, 1)
-		if words.size() == 2 and font.get_string_size(entry.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x > width - 6.:
-			for line in 2:
-				_caption(b, words[line], label.get_center() + Vector2(0., line * 18. - 9.), width - 6., 17, ink)
-		else:
-			_caption(b, entry.name, label.get_center(), width - 6., 19, ink)
-	_tile(b, center, edge, _art(i, compare), GOLD if highlight else tint if available else BRONZE, chosen, not available and not highlight)
-	var y := center.y + edge * .5
 	if compare:
-		_caption(b, entry.name, Vector2(center.x, y + 19.), b.size.x - 5., 19, GOLD if chosen else PAPER, true)
-	else:
-		if _excluded(entry):
-			var diagonal := Vector2(1., -1.) * edge * .5
-			_line(b, center - diagonal, center + diagonal, WARNING)
-		elif ready:
-			_jewel(b, center + Vector2(-edge * .5, -edge * .5), 6., GREEN)
-		var badge_side := -1. if _pin(i).x < floorf(paths.size.x * .5) else 1.
-		var badge := Rect2(center.x + badge_side * (edge * .5 - 2.) - 20., y - 14., 40., 21.)
-		b.draw_rect(badge, DARK)
-		b.draw_rect(badge, tint if available else BRONZE, false, 1.)
-		_caption(b, "%d/%d" % [entry.rank, entry.max_rank], badge.get_center(), 39., 16, tint)
+		var center := Vector2(roundf(b.size.x * .5), 63.)
+		_tile(b, center, 90., _art(i, true), GOLD if chosen else BRONZE, chosen, not entry.learned and not entry.has("action"))
+		_caption(b, entry.name, center + Vector2(0., 64.), b.size.x - 5., 19, GOLD if chosen else PAPER, true)
+		return
+	var edge := _edge(b)
+	var center := _pin(i) - b.position
+	var face := Rect2(center - Vector2.ONE * edge * .5, Vector2.ONE * edge)
+	var ready := entry.has("action")
+	var maxed: bool = entry.rank == entry.max_rank
+	var tint := Color("ffdc64") if maxed else Color("66ff7f") if ready or entry.learned else Color("888483")
+	if chosen:
+		for ring in range(10, 4, -1):
+			b.draw_rect(face.grow(ring), Color("ffe39642"), false, 2.)
+	b.draw_style_box(_panel(Color("080707"), GOLD if chosen else Color("161313")), face.grow(5.))
+	b.draw_rect(face.grow(3.), tint.darkened(.55), false, 3.)
+	b.draw_rect(face.grow(2.), tint, false, 1.5)
+	b.draw_texture_rect(_art(i, false), face, false, Color.WHITE if ready or entry.learned else Color("b8b8b8"))
+	if _excluded(entry):
+		_line(b, face.position, face.end, WARNING)
+		_line(b, Vector2(face.end.x, face.position.y), Vector2(face.position.x, face.end.y), WARNING)
+	elif ready or entry.learned or chosen:
+		var badge := Rect2(face.end - Vector2(15., 12.), Vector2(36., 21.))
+		b.draw_style_box(_panel(Color("080906"), tint.darkened(.48)), badge)
+		_caption(b, "%d/%d" % [entry.rank, entry.max_rank], badge.get_center(), 34., 16, tint)
+
+
+func _pointing_device(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		touch_selection = true
+	elif event is InputEventMouseButton and event.pressed:
+		touch_selection = event.device == InputEvent.DEVICE_ID_EMULATION
+	elif event is InputEventKey:
+		touch_selection = false
+
+
+func _preview(i: int, hover := false) -> void:
+	if hover and pinned_choice:
+		return
+	if not confirming and not advanced and not data.is_empty() and not narrow and selected != i and _tree(i) == active_tree:
+		_select(i)
+
+
+func _activate(i: int) -> void:
+	if confirming:
+		return
+	_select(i)
+	pinned_choice = data.choices[i].has("action") and not data.choices[i].get("warning", "").is_empty()
+	if not narrow and not touch_selection and not pinned_choice:
+		_learn()
 
 
 func _details() -> void:
@@ -500,6 +557,7 @@ func _details() -> void:
 
 
 func _select(i: int) -> void:
+	pinned_choice = false
 	if not advanced:
 		active_tree = _tree(i)
 		remembered[active_tree] = i
@@ -560,6 +618,7 @@ func refresh(hero: Dictionary) -> void:
 	if key == current and update == data and camp == nearby:
 		return
 	camp = nearby
+	pinned_choice = false
 	if key != current or data.is_empty():
 		selected = _initial(update.get("choices", []))
 		active_tree = _tree(selected)
@@ -571,6 +630,7 @@ func refresh(hero: Dictionary) -> void:
 	current = key
 	data = update.duplicate(true)
 	if not data.is_empty():
+		_illustrate()
 		totals.fill(0)
 		for i in data.choices.size():
 			totals[_tree(i)] += int(data.choices[i].rank)
@@ -594,8 +654,9 @@ func _paint() -> void:
 			var active := i == active_tree
 			tab.text = "%s  (%d)" % [data.trees[i], totals[i]]
 			tab.add_theme_color_override("font_color", GOLD if active else PAPER)
-			tab.add_theme_stylebox_override("normal", _panel(Color("58331c") if active else Color("171518"), GOLD if active else BRONZE))
-			for slot in 12:
+			tab.add_theme_stylebox_override("normal", _panel(Color("50371e") if active else Color("191511"), GOLD if active else BRONZE))
+			tab.add_theme_font_size_override("font_size", 16 if size.x > 485. else 13)
+			for slot in TREE_SIZE:
 				options[_index(i, slot)].visible = active
 	techniques.visible = advanced
 	summary.visible = advanced
@@ -636,7 +697,7 @@ func _explain(entry: Dictionary) -> void:
 	var branch := _tree(selected)
 	var name: String = data.trees[branch]
 	if not confirming and entry.get("warning") and entry.has("action"):
-		guide.text = entry.warning
+		guide.text = entry.warning + " Use Train to confirm."
 		guide.add_theme_color_override("font_color", WARNING)
 		return
 	if _excluded(entry):
@@ -645,7 +706,7 @@ func _explain(entry: Dictionary) -> void:
 		return
 	if entry.rank < entry.max_rank and not entry.get("action"):
 		var reason: String = entry.get("reason", "").trim_suffix(".")
-		if entry.get("required_points", 0) > totals[branch] and entry.get("requires") and not entry.requires.any(func(i): return data.choices[int(i)].learned):
+		if entry.get("required_points", 0) > totals[branch] and entry.get("requires") and not entry.requires.any(func(i): return data.choices[int(i)].rank >= entry.get("required_rank", 1)):
 			reason += " and %d points in %s" % [entry.required_points, name]
 		guide.text = reason + "." if reason else ""
 		if not data.available and data.next:
@@ -657,7 +718,7 @@ func _explain(entry: Dictionary) -> void:
 				guide.text = ""
 			guide.text = (guide.text + " Train at a rest or recruitment site outside combat.").strip_edges()
 		return
-	guide.text = "No hotkey needed."
+	guide.text = "Fully trained." if entry.rank == entry.max_rank else "Use Train to spend a point." if narrow or touch_selection else "Click the icon to spend a point."
 	if totals[branch] < 30:
 		guide.text += " Next row at %d points in %s." % [(floori(totals[branch] / 5.) + 1) * 5, name]
 
@@ -736,13 +797,7 @@ func _choice_state(b: Button, entry: Dictionary, chosen: bool) -> void:
 	if not advanced:
 		b.accessibility_name += " %d of %d" % [entry.rank, entry.max_rank]
 	b.accessibility_description = entry.detail
-	b.tooltip_text = "" if advanced or chosen else "%s   ·   %d/%d\n%s" % [entry.name, entry.rank, entry.max_rank, entry.detail]
-	if b.tooltip_text:
-		if entry.learned and entry.get("next_detail"):
-			b.tooltip_text += "\nNext rank   " + entry.next_detail
-		if entry.get("reason"):
-			b.tooltip_text += "\n" + entry.reason
-		if entry.get("warning"):
-			b.tooltip_text += "\n" + entry.warning
+	b.tooltip_text = ""
+	b.material = dormant if not advanced and not entry.learned and not entry.has("action") and not _excluded(entry) and not chosen else null
 	b.refresh_hint()
 	b.queue_redraw()

@@ -72,7 +72,7 @@ func (f *fieldSession) triggerFinisher(id string, impacts []fieldEvent, target *
 	slot := b.Classes[h.Trait].Slot
 	actor := strconv.Itoa(i)
 	for tree, skill := range b.Finishers[h.ClassID] {
-		node := talentIndex(tree, treeSize-1)
+		node := talentIndex(tree, finisherLocal)
 		if track.talentRank(slot, node) == 0 {
 			continue
 		}

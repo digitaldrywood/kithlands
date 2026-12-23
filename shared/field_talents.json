@@ -69,7 +69,7 @@
     }
   },
   "steps":[24,65,132,350,403,457,510,558,605,652,700,745,790,835,880,925,978,1031,1084,1137,1190,1265,1340,1415,1490,1565,1640,1740,1840,1940,2040,2140,2240,2367,2493,2620,2747,2873,3000,3153,3307,3460,3613,3767,3920,4103,4287,4470,4653,4837,5020],
-  "ranks":[5,3,2,5,3,5,2,5,3,5,2,1],
+  "ranks":[5,3,2,5,3,5,2,5,3,5,2,1,5,3,3,2,3,1],
   "roles":{
     "Tank":[
       {"name":"Iron watch","detail":"Bulwark lasts #s longer.","kind":"guard","value":1},
@@ -105,7 +105,13 @@
         {"name":"Light bearer","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Seraph","detail":"Intercede protects for #s longer.","kind":"veil","value":1},
         {"name":"Open palm","detail":"Restore # more health per heal.","kind":"restore","value":2},
-        {"name":"Absolution","detail":"Heal allies below half health for # more.","kind":"rescue","value":9}
+        {"name":"Absolution","detail":"Heal allies below half health for # more.","kind":"rescue","value":9},
+        {"name":"Kind word","detail":"Heal allies below half health for # more.","kind":"rescue","value":5},
+        {"name":"Open door","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":3},
+        {"name":"Lay hands","detail":"Restore # more health per heal.","kind":"restore","value":3},
+        {"name":"Pilgrim","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
+        {"name":"Votive mail","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Mercy seat","detail":"Intercede protects for #s longer.","kind":"veil","value":0.6}
       ]},
       {"name":"Vigil","nodes":[
         {"name":"White mantle","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
@@ -117,7 +123,13 @@
         {"name":"Penitent","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
         {"name":"Bell guard","detail":"Deal # more damage while guarded.","kind":"shielded","value":5},
         {"name":"Acolyte","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.06},
-        {"name":"Unbroken vow","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":1}
+        {"name":"Unbroken vow","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":1},
+        {"name":"Vespers","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.05},
+        {"name":"Bronze bell","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Watchfire","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Censer","detail":"Deal # more damage while guarded.","kind":"shielded","value":2},
+        {"name":"Last candle","detail":"Heal allies below half health for # more.","kind":"rescue","value":6},
+        {"name":"Reliquary","detail":"Restore # more health per heal.","kind":"restore","value":3}
       ]},
       {"name":"Judgment","nodes":[
         {"name":"Holy steel","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
@@ -129,7 +141,13 @@
         {"name":"Templar","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.09},
         {"name":"Litany","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":5},
         {"name":"Honor","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
-        {"name":"Last rites","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7}
+        {"name":"Last rites","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7},
+        {"name":"Summons","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Writ of law","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Gavel","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Atone","detail":"Restore # more health per heal.","kind":"restore","value":2},
+        {"name":"Verdict","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":6},
+        {"name":"Penance","detail":"Heal allies below half health for # more.","kind":"rescue","value":7}
       ]}
     ]},
     "song":{"slot":4,"nodes":[
@@ -146,7 +164,13 @@
         {"name":"Sound wall","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
         {"name":"Duet","detail":"Deal # more damage while guarded.","kind":"shielded","value":5},
         {"name":"Hush","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":2},
-        {"name":"Double time","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.19}
+        {"name":"Double time","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.19},
+        {"name":"Whisper","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Minstrel","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":3},
+        {"name":"Songbook","detail":"Generate #% less threat when dealing damage.","kind":"threat","value":0.06},
+        {"name":"Resonance","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":2},
+        {"name":"Lament","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":6},
+        {"name":"Swan song","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":5}
       ]},
       {"name":"War chant","nodes":[
         {"name":"Strong beat","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":2},
@@ -158,7 +182,13 @@
         {"name":"Bold chorus","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":3},
         {"name":"Opening bar","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":10},
         {"name":"Folk hero","detail":"Deal # more damage while guarded.","kind":"shielded","value":2},
-        {"name":"Death knell","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":10}
+        {"name":"Death knell","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":10},
+        {"name":"War drum","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Rattle","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"March","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.06},
+        {"name":"War paint","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
+        {"name":"Shield song","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Drum corps","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":6}
       ]},
       {"name":"Fanfare","nodes":[
         {"name":"Horn bell","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
@@ -170,7 +200,13 @@
         {"name":"Thunderclap","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
         {"name":"High spirits","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.15},
         {"name":"Defiance","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":2},
-        {"name":"Giant’s bane","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7}
+        {"name":"Giant’s bane","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7},
+        {"name":"Overture","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.05},
+        {"name":"High brass","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":3},
+        {"name":"Rousing call","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":3},
+        {"name":"Cymbals","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":2},
+        {"name":"Last horn","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":6},
+        {"name":"Grand entry","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":8}
       ]}
     ]},
     "anchor":{"slot":3,"nodes":[
@@ -187,7 +223,13 @@
         {"name":"Joint pins","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Armory","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.15},
         {"name":"Wall spikes","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
-        {"name":"Last link","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":4}
+        {"name":"Last link","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":4},
+        {"name":"Parapet","detail":"Bulwark lasts #s longer.","kind":"guard","value":0.5},
+        {"name":"Sentry","detail":"Daze deals # more damage.","kind":"interrupt","value":6},
+        {"name":"Bolts","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Bolster","detail":"Block # more damage per hit while guarded.","kind":"block","value":2},
+        {"name":"Rivet plate","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Iron curtain","detail":"Deal # more damage while guarded.","kind":"shielded","value":5}
       ]},
       {"name":"Pursuit","nodes":[
         {"name":"Barbed hook","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
@@ -199,7 +241,13 @@
         {"name":"Chain swing","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.09},
         {"name":"Wrath","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":5},
         {"name":"Pursuer","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.2},
-        {"name":"Chain break","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":8}
+        {"name":"Chain break","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":8},
+        {"name":"Hook cast","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Windlass","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.06},
+        {"name":"Winch","detail":"Rush deals # more damage from level 5.","kind":"rush","value":6},
+        {"name":"Iron heel","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
+        {"name":"Keelhaul","detail":"Daze deals # more damage.","kind":"interrupt","value":6},
+        {"name":"Gaff","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":7}
       ]},
       {"name":"Locksmith","nodes":[
         {"name":"Turnkey","detail":"Your primary skill costs # less mana.","kind":"cost","value":2},
@@ -211,7 +259,13 @@
         {"name":"Iron gate","detail":"Bulwark lasts #s longer.","kind":"guard","value":0.54},
         {"name":"Battering ram","detail":"Rush deals # more damage from level 5.","kind":"rush","value":10},
         {"name":"Latch","detail":"Lockdown roots enemies for #s longer.","kind":"brace","value":0.28},
-        {"name":"Lock and key","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":8}
+        {"name":"Lock and key","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":8},
+        {"name":"Pick iron","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":5},
+        {"name":"Shackle key","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":3},
+        {"name":"Deadbolt","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Catch","detail":"Block # more damage per hit while guarded.","kind":"block","value":2},
+        {"name":"Trip latch","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Iron maze","detail":"Lockdown roots enemies for #s longer.","kind":"brace","value":0.35}
       ]}
     ]},
     "cleave":{"slot":0,"nodes":[
@@ -228,7 +282,13 @@
         {"name":"Wet stone","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Oarsman","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.15},
         {"name":"Last plank","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":2},
-        {"name":"Last stand","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":4}
+        {"name":"Last stand","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":4},
+        {"name":"Watchtower","detail":"Deal # more damage while guarded.","kind":"shielded","value":5},
+        {"name":"Mill dam","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Gate bar","detail":"Bulwark lasts #s longer.","kind":"guard","value":0.45},
+        {"name":"Oak brace","detail":"Block # more damage per hit while guarded.","kind":"block","value":2},
+        {"name":"Palisade","detail":"Daze deals # more damage.","kind":"interrupt","value":6},
+        {"name":"Redoubt","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":3}
       ]},
       {"name":"Reprisal","nodes":[
         {"name":"Crosscut","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
@@ -240,7 +300,13 @@
         {"name":"Wheel spin","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.09},
         {"name":"Thresher","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":5},
         {"name":"Oak handle","detail":"Your primary skill costs # less mana.","kind":"cost","value":2},
-        {"name":"Floodgate","detail":"Deal # more damage while guarded.","kind":"shielded","value":8}
+        {"name":"Floodgate","detail":"Deal # more damage while guarded.","kind":"shielded","value":8},
+        {"name":"Splinter axe","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":5},
+        {"name":"Backhand","detail":"Daze deals # more damage.","kind":"interrupt","value":6},
+        {"name":"Hewn edge","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":3},
+        {"name":"Hard grain","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
+        {"name":"Revenge","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Countercut","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":4}
       ]},
       {"name":"Torrent","nodes":[
         {"name":"Sluice","detail":"Your primary skill costs # less mana.","kind":"cost","value":2},
@@ -252,7 +318,13 @@
         {"name":"Surging tide","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Riptide","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":10},
         {"name":"Whirlpool","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":2},
-        {"name":"Giantfall","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":6}
+        {"name":"Giantfall","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":6},
+        {"name":"Head rush","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Millrace","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.06},
+        {"name":"Spray","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"White crest","detail":"Bulwark lasts #s longer.","kind":"guard","value":0.3},
+        {"name":"Sluice gate","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Flood tide","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":6}
       ]}
     ]},
     "flame":{"slot":1,"nodes":[
@@ -269,7 +341,13 @@
         {"name":"Ash cloud","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
         {"name":"Flame lash","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":5},
         {"name":"Firefly","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
-        {"name":"Firestorm","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.2}
+        {"name":"Firestorm","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.2},
+        {"name":"Cinder trail","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.05},
+        {"name":"Smokescreen","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":6},
+        {"name":"Black ash","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Firebreak","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
+        {"name":"Coal bed","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Phoenix","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":6}
       ]},
       {"name":"Combustion","nodes":[
         {"name":"Hot ash","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":2},
@@ -281,7 +359,13 @@
         {"name":"Flare","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.09},
         {"name":"Conflagrate","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":5},
         {"name":"Fireball","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.2},
-        {"name":"Inferno","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":10}
+        {"name":"Inferno","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":10},
+        {"name":"Flashpoint","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Burnout","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":6},
+        {"name":"Firebrand","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Firebrick","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
+        {"name":"Boiler","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.06},
+        {"name":"Backdraft","detail":"Deal # more damage while guarded.","kind":"shielded","value":5}
       ]},
       {"name":"Sunfire","nodes":[
         {"name":"Glass lens","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
@@ -293,7 +377,13 @@
         {"name":"Daystar","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":3},
         {"name":"High noon","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":10},
         {"name":"Radiance","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.2},
-        {"name":"Sunstrike","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7}
+        {"name":"Sunstrike","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7},
+        {"name":"Daybreak","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Sunbeam","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":3},
+        {"name":"Sunspot","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":3},
+        {"name":"Corona","detail":"Deal # more damage while guarded.","kind":"shielded","value":2},
+        {"name":"Scald","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Sundown","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":7}
       ]}
     ]},
     "spring":{"slot":2,"nodes":[
@@ -310,7 +400,13 @@
         {"name":"Open tap","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Ripple ward","detail":"Deal # more damage while guarded.","kind":"shielded","value":5},
         {"name":"Pure water","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
-        {"name":"Fountain","detail":"Restore # more health per heal.","kind":"restore","value":4}
+        {"name":"Fountain","detail":"Restore # more health per heal.","kind":"restore","value":4},
+        {"name":"First aid","detail":"Heal allies below half health for # more.","kind":"rescue","value":5},
+        {"name":"Clearwater","detail":"Restore # more health per heal.","kind":"restore","value":3},
+        {"name":"Rain barrel","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Dewdrop","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.04},
+        {"name":"Flood plain","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Safe harbor","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":3}
       ]},
       {"name":"Undercurrent","nodes":[
         {"name":"Tributary","detail":"Your primary heal costs # less mana.","kind":"cost","value":2},
@@ -322,7 +418,13 @@
         {"name":"Rain song","detail":"Cast Springwell #s faster with a full party from level 4.","kind":"cast","value":0.15},
         {"name":"Glass lake","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":5},
         {"name":"Cataract","detail":"Deal # more damage while guarded.","kind":"shielded","value":2},
-        {"name":"Cloudburst","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":1}
+        {"name":"Cloudburst","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":1},
+        {"name":"River reed","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.05},
+        {"name":"Cold plunge","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Still waters","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Salt cure","detail":"Restore # more health per heal.","kind":"restore","value":2},
+        {"name":"Tow line","detail":"Heal allies below half health for # more.","kind":"rescue","value":6},
+        {"name":"Undertide","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":6}
       ]},
       {"name":"Rapids","nodes":[
         {"name":"Headwater","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
@@ -334,7 +436,13 @@
         {"name":"Waterspout","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":6},
         {"name":"Rushing wind","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.15},
         {"name":"Rock garden","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
-        {"name":"Whitewater","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7}
+        {"name":"Whitewater","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7},
+        {"name":"River bend","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Tumble","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Geyser","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Foam bath","detail":"Restore # more health per heal.","kind":"restore","value":2},
+        {"name":"Waterfall","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":3},
+        {"name":"Lifeline","detail":"Heal allies below half health for # more.","kind":"rescue","value":7}
       ]}
     ]},
     "ward":{"slot":3,"nodes":[
@@ -351,7 +459,13 @@
         {"name":"Tremor","detail":"Daze stuns for #s longer unless the foe is enraged.","kind":"stun","value":0.36},
         {"name":"Crags","detail":"Granite fist shields the party for #s longer.","kind":"brace","value":0.1},
         {"name":"Iron peak","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
-        {"name":"High peak","detail":"Bulwark lasts #s longer.","kind":"guard","value":1.35}
+        {"name":"High peak","detail":"Bulwark lasts #s longer.","kind":"guard","value":1.35},
+        {"name":"High pass","detail":"Bulwark lasts #s longer.","kind":"guard","value":0.5},
+        {"name":"Talus","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Stone arch","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Peak wind","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.04},
+        {"name":"Fissure","detail":"Daze deals # more damage.","kind":"interrupt","value":6},
+        {"name":"Firm footing","detail":"Block # more damage per hit while guarded.","kind":"block","value":3}
       ]},
       {"name":"Quarry","nodes":[
         {"name":"Deep cut","detail":"Your primary skill costs # less mana.","kind":"cost","value":2},
@@ -363,7 +477,13 @@
         {"name":"Hammer arm","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.09},
         {"name":"Deep fault","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":5},
         {"name":"Whetstone","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.2},
-        {"name":"Landslide","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":8}
+        {"name":"Landslide","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":8},
+        {"name":"Powder keg","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Headlamp","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Stone saw","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":3},
+        {"name":"Pick handle","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
+        {"name":"Stone dust","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Vein strike","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":5}
       ]},
       {"name":"Rampart","nodes":[
         {"name":"Loadstone","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
@@ -375,7 +495,13 @@
         {"name":"Arrow slit","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
         {"name":"Portcullis","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":10},
         {"name":"Brickwork","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
-        {"name":"Citadel","detail":"Granite fist shields the party for #s longer.","kind":"brace","value":0.15}
+        {"name":"Citadel","detail":"Granite fist shields the party for #s longer.","kind":"brace","value":0.15},
+        {"name":"Wall walk","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.05},
+        {"name":"Watch post","detail":"Daze deals # more damage.","kind":"interrupt","value":6},
+        {"name":"Iron lintel","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Stone lip","detail":"Block # more damage per hit while guarded.","kind":"block","value":2},
+        {"name":"Embrasure","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Gatehouse","detail":"Bulwark lasts #s longer.","kind":"guard","value":0.6}
       ]}
     ]},
     "chain":{"slot":4,"nodes":[
@@ -392,7 +518,13 @@
         {"name":"Barbed shot","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
         {"name":"Tree cover","detail":"Deal # more damage while guarded.","kind":"shielded","value":5},
         {"name":"Vantage","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
-        {"name":"Arrow rain","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.2}
+        {"name":"Arrow rain","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.2},
+        {"name":"Downwind","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Hide blind","detail":"Generate #% less threat when dealing damage.","kind":"threat","value":0.06},
+        {"name":"Hide armor","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Quick knot","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.04},
+        {"name":"Tangled shot","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Briar den","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":3}
       ]},
       {"name":"Stalking","nodes":[
         {"name":"Broadhead","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":2},
@@ -404,7 +536,13 @@
         {"name":"Light shaft","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.09},
         {"name":"Big game","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":5},
         {"name":"Follow up","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.2},
-        {"name":"Heartseeker","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":9}
+        {"name":"Heartseeker","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":9},
+        {"name":"Pounce","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Bait","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Red spoor","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":6},
+        {"name":"Sinew","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":2},
+        {"name":"Wolf pace","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.06},
+        {"name":"Pack hunter","detail":"Deal # more damage while guarded.","kind":"shielded","value":5}
       ]},
       {"name":"Deadeye","nodes":[
         {"name":"Hawk eye","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
@@ -416,7 +554,13 @@
         {"name":"Yew bow","detail":"Basic shots and primary attacks deal # more damage per target.","kind":"spark","value":3},
         {"name":"Blind shot","detail":"Deal # more damage while guarded.","kind":"shielded","value":5},
         {"name":"Still aim","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
-        {"name":"Giant hunt","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7}
+        {"name":"Giant hunt","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7},
+        {"name":"Range card","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.05},
+        {"name":"Crosswind","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":3},
+        {"name":"Crow flight","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":6},
+        {"name":"Waxed cord","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
+        {"name":"Bullseye","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":3},
+        {"name":"Pinpoint","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":6}
       ]}
     ]},
     "barrier":{"slot":5,"nodes":[
@@ -433,7 +577,13 @@
         {"name":"Infusion","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Elixir","detail":"Glass veil protects for #s longer.","kind":"veil","value":1},
         {"name":"Clotting","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
-        {"name":"Antidote","detail":"Heal allies below half health for # more.","kind":"rescue","value":9}
+        {"name":"Antidote","detail":"Heal allies below half health for # more.","kind":"rescue","value":9},
+        {"name":"Bandage","detail":"Heal allies below half health for # more.","kind":"rescue","value":5},
+        {"name":"Tourniquet","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Balm","detail":"Restore # more health per heal.","kind":"restore","value":3},
+        {"name":"Moss wrap","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
+        {"name":"Quick mix","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.06},
+        {"name":"Phial","detail":"Glass veil protects for #s longer.","kind":"veil","value":0.6}
       ]},
       {"name":"Alchemy","nodes":[
         {"name":"Blue flame","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
@@ -445,7 +595,13 @@
         {"name":"Acid","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
         {"name":"Fortify","detail":"Deal # more damage while guarded.","kind":"shielded","value":5},
         {"name":"Essence","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
-        {"name":"Quicksilver","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":1}
+        {"name":"Quicksilver","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":1},
+        {"name":"Alembic","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.05},
+        {"name":"Quicklime","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Vitriol","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":6},
+        {"name":"Elixir salt","detail":"Restore # more health per heal.","kind":"restore","value":2},
+        {"name":"Snakewort","detail":"Heal allies below half health for # more.","kind":"rescue","value":6},
+        {"name":"Fulminate","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":6}
       ]},
       {"name":"Glasswork","nodes":[
         {"name":"Sun shard","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
@@ -457,7 +613,13 @@
         {"name":"Fast hands","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.09},
         {"name":"Shards","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":5},
         {"name":"Sun mirror","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":0.2},
-        {"name":"Diamond veil","detail":"Glass veil protects for #s longer.","kind":"veil","value":1.4}
+        {"name":"Diamond veil","detail":"Glass veil protects for #s longer.","kind":"veil","value":1.4},
+        {"name":"Glass spark","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Cut glass","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":3},
+        {"name":"Glaze","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Glass wool","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
+        {"name":"Fracture","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Crystal cup","detail":"Restore # more health per heal.","kind":"restore","value":3}
       ]}
     ]},
     "frost":{"slot":6,"melee":true,"nodes":[
@@ -474,7 +636,13 @@
         {"name":"Snow cloak","detail":"Generate #% less threat when dealing damage.","kind":"threat","value":0.09},
         {"name":"Snowbank","detail":"Cold snap freezes enemies for #s longer.","kind":"freeze","value":0.15},
         {"name":"Glass blade","detail":"Your primary attack deals # more damage.","kind":"spark","value":2},
-        {"name":"Cold steel","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":4}
+        {"name":"Cold steel","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":4},
+        {"name":"Fresh snow","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Hail guard","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Ice shell","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Hard frost","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
+        {"name":"Cold fury","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":3},
+        {"name":"Frost rune","detail":"Your primary attack deals # more damage.","kind":"spark","value":4}
       ]},
       {"name":"Winter hunt","nodes":[
         {"name":"Icicle","detail":"Your primary attack deals # more damage.","kind":"spark","value":2},
@@ -486,7 +654,13 @@
         {"name":"Thin air","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Ice rush","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.15},
         {"name":"Jagged edge","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
-        {"name":"Avalanche","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7}
+        {"name":"Avalanche","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":7},
+        {"name":"Snow hare","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.05},
+        {"name":"Wolf fang","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Blood snow","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":6},
+        {"name":"Seal fur","detail":"Take # less damage from heavy blows.","kind":"heavy","value":2},
+        {"name":"Cold trail","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"First frost","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":8}
       ]},
       {"name":"Glacier","nodes":[
         {"name":"Ice floe","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
@@ -498,7 +672,13 @@
         {"name":"Snowmelt","detail":"Cold snap freezes enemies for #s longer.","kind":"freeze","value":0.15},
         {"name":"Frost bite","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":10},
         {"name":"Deep drift","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
-        {"name":"Permafrost","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":9}
+        {"name":"Permafrost","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":9},
+        {"name":"Ice shelf","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":5},
+        {"name":"Glide","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.06},
+        {"name":"Serac","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":3},
+        {"name":"Snow cave","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
+        {"name":"Blue ice","detail":"Your primary attack deals # more damage.","kind":"spark","value":3},
+        {"name":"Calving","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":7}
       ]}
     ]},
     "bloom":{"slot":7,"nodes":[
@@ -515,7 +695,13 @@
         {"name":"Fresh bud","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Seed burst","detail":"Briar bloom deals # more damage per foe.","kind":"bloom","value":10},
         {"name":"Renewal","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
-        {"name":"Spring rain","detail":"Restore # more health per heal.","kind":"restore","value":4}
+        {"name":"Spring rain","detail":"Restore # more health per heal.","kind":"restore","value":4},
+        {"name":"Sprout","detail":"Heal allies below half health for # more.","kind":"rescue","value":5},
+        {"name":"Marigold","detail":"Restore # more health per heal.","kind":"restore","value":3},
+        {"name":"Petals","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.06},
+        {"name":"Taproot","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":2},
+        {"name":"Clover","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Seed pod","detail":"Briar bloom deals # more damage per foe.","kind":"bloom","value":7}
       ]},
       {"name":"Heartwood","nodes":[
         {"name":"Sap flow","detail":"Your primary heal costs # less mana.","kind":"cost","value":2},
@@ -527,7 +713,13 @@
         {"name":"Grafting","detail":"Restore # more health per heal.","kind":"restore","value":3},
         {"name":"Deep root","detail":"Heal allies below half health for # more.","kind":"rescue","value":10},
         {"name":"Creeper","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":2},
-        {"name":"Old growth","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":1}
+        {"name":"Old growth","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":1},
+        {"name":"Amber sap","detail":"Automatic attacks and healing are #% faster.","kind":"tempo","value":0.05},
+        {"name":"Age rings","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Mistletoe","detail":"Restore # more health per heal.","kind":"restore","value":3},
+        {"name":"Oak gall","detail":"Deal # more damage while guarded.","kind":"shielded","value":2},
+        {"name":"Resin","detail":"Heal allies below half health for # more.","kind":"rescue","value":6},
+        {"name":"Old oak","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":3}
       ]},
       {"name":"Briars","nodes":[
         {"name":"Sting","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":2},
@@ -539,7 +731,13 @@
         {"name":"Vine whip","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":3},
         {"name":"Strangler","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":5},
         {"name":"Bees","detail":"Your primary heal recharges #s sooner.","kind":"cooldown","value":0.2},
-        {"name":"Thorn crown","detail":"Briar bloom deals # more damage per foe.","kind":"bloom","value":10}
+        {"name":"Thorn crown","detail":"Briar bloom deals # more damage per foe.","kind":"bloom","value":10},
+        {"name":"Hawthorn","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Hook thorn","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":3},
+        {"name":"Bramble","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Rosehip","detail":"Restore # more health per heal.","kind":"restore","value":2},
+        {"name":"Nettle","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":6},
+        {"name":"Seed volley","detail":"Deal # more damage from 4 m or farther away.","kind":"far","value":4}
       ]}
     ]},
     "leech":{"slot":8,"nodes":[
@@ -556,7 +754,13 @@
         {"name":"Slow pulse","detail":"Your primary skill recharges #s sooner.","kind":"cooldown","value":0.3},
         {"name":"Night watch","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.15},
         {"name":"Moon chain","detail":"Daze stuns for #s longer unless the foe is enraged.","kind":"stun","value":0.24},
-        {"name":"Deathless","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":4}
+        {"name":"Deathless","detail":"Below half health, take # less damage per hit.","kind":"resolve","value":4},
+        {"name":"Sunset","detail":"Bulwark lasts #s longer.","kind":"guard","value":0.5},
+        {"name":"Black veil","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Crescent","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Dusk mail","detail":"Block # more damage per hit while guarded.","kind":"block","value":2},
+        {"name":"Grave chill","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Nightshade","detail":"Eclipse restores # more health on hit.","kind":"siphon","value":3}
       ]},
       {"name":"Bloodlust","nodes":[
         {"name":"Night blade","detail":"Deal # more damage from less than 4 m away.","kind":"close","value":2},
@@ -568,7 +772,13 @@
         {"name":"Frenzy","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.09},
         {"name":"Red mist","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":10},
         {"name":"Vampire","detail":"Eclipse restores # more health on hit.","kind":"siphon","value":2},
-        {"name":"Blood oath","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":8}
+        {"name":"Blood oath","detail":"Below half health, deal # more damage per hit.","kind":"fury","value":8},
+        {"name":"Thirst","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":5},
+        {"name":"Leaping bat","detail":"Rush deals # more damage from level 5.","kind":"rush","value":6},
+        {"name":"Red pulse","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.06},
+        {"name":"Deep bite","detail":"Eclipse restores # more health on hit.","kind":"siphon","value":2},
+        {"name":"Red talon","detail":"Your primary strike deals # more damage per target.","kind":"slash","value":3},
+        {"name":"Blood price","detail":"Deal # more damage per hit to bosses.","kind":"slayer","value":5}
       ]},
       {"name":"Moonfall","nodes":[
         {"name":"Moonrise","detail":"Your primary skill costs # less mana.","kind":"cost","value":2},
@@ -580,7 +790,13 @@
         {"name":"Long night","detail":"Bulwark lasts #s longer.","kind":"guard","value":0.54},
         {"name":"Pale horse","detail":"Deal # more damage to foes at or below one third health.","kind":"wound","value":10},
         {"name":"Dusk bell","detail":"Daze deals # more damage.","kind":"interrupt","value":4},
-        {"name":"Dark feast","detail":"Eclipse restores # more health on hit.","kind":"siphon","value":8}
+        {"name":"Dark feast","detail":"Eclipse restores # more health on hit.","kind":"siphon","value":8},
+        {"name":"New moon","detail":"Deal # more damage to foes at full health.","kind":"ambush","value":5},
+        {"name":"Pale light","detail":"Deal # more damage to stunned, rooted or casting foes.","kind":"control","value":3},
+        {"name":"Moonstone","detail":"Take # less damage from heavy blows.","kind":"heavy","value":3},
+        {"name":"Night wind","detail":"Automatic attacks are #% faster.","kind":"tempo","value":0.04},
+        {"name":"Half moon","detail":"Deal # more damage while guarded.","kind":"shielded","value":3},
+        {"name":"Totality","detail":"Daze deals # more damage.","kind":"interrupt","value":8}
       ]}
     ]}
   }

@@ -2,11 +2,47 @@ extends SceneTree
 ## Exercise the same talent panel at desktop and compact portrait dimensions.
 
 const PanelView := preload("res://talents.gd")
+const ROWS := [
+	[0, 1, 2, 12], [3, 4, -1, 13], [5, -1, 6, 14], [-1, 7, 15, -1],
+	[8, 16, -1, 9], [-1, 10, 17, -1], [-1, 11, -1, -1]
+]
+const PARENTS := {
+	3: [0], 5: [3], 7: [5], 8: [7], 10: [8], 13: [12], 14: [13],
+	15: [14], 9: [15], 17: [9], 4: [1], 6: [2], 11: [10, 17]
+}
+const RANKS := [5, 3, 2, 5, 3, 5, 2, 5, 3, 5, 2, 1, 5, 3, 3, 2, 3, 1]
 var commands := PackedStringArray()
 
 
 func _initialize() -> void:
 	call_deferred("_run")
+
+
+func _populate(view: PanelView, book: Dictionary) -> void:
+	book.choices.resize(54)
+	for branch in 3:
+		for tier in ROWS.size():
+			for col in 4:
+				var slot: int = ROWS[tier][col]
+				if slot < 0:
+					continue
+				var index := view._index(branch, slot)
+				var parents := []
+				for parent in PARENTS.get(slot, []):
+					parents.append(view._index(branch, parent))
+				var choice := {
+					"tree": branch, "tier": tier, "column": 3 - col if branch == 1 else col,
+					"rank": int(index == 0), "max_rank": RANKS[slot], "learned": index == 0,
+					"requires": parents, "required_rank": 0 if parents.is_empty() else 1 if slot == 11 else 2,
+					"required_points": tier * 5, "excludes": [],
+					"name": "Branch %d" % index, "detail": "Effect %d" % index,
+				}
+				if index == 1:
+					choice.action = "upgrade-token"
+				else:
+					choice.reason = "Requires another choice."
+				book.choices[index] = choice
+	assert(not book.choices.has(null))
 
 
 func _check_tree(view: PanelView, book: Dictionary, branch: int) -> void:
@@ -24,11 +60,13 @@ func _check_tree(view: PanelView, book: Dictionary, branch: int) -> void:
 		assert(other.is_visible_in_tree() and bounds.encloses(other.get_global_rect()))
 		assert(other == tab or not tab.get_global_rect().intersects(other.get_global_rect()))
 	var active: Array[Button] = []
-	for slot in 12:
+	for slot in 18:
 		var index := view._index(branch, slot)
 		var button := view.options[index]
 		var choice: Dictionary = book.choices[index]
 		assert(button.is_visible_in_tree() and button.focus_mode == Control.FOCUS_ALL)
+		assert(button.tooltip_text.is_empty())
+		assert(view._tree(index) == choice.tree and choice.tree == branch)
 		assert(button.accessibility_name.contains(choice.name))
 		assert(button.accessibility_name.contains("%d of %d" % [choice.rank, choice.max_rank]))
 		var rect := button.get_global_rect()
@@ -40,8 +78,26 @@ func _check_tree(view: PanelView, book: Dictionary, branch: int) -> void:
 		active.append(button)
 	for button in view.options:
 		assert(button.is_visible_in_tree() == active.has(button))
-	assert(active[0].get_rect().end.x < active[1].position.x and active[0].position.y == active[1].position.y)
-	assert(active[0].find_valid_focus_neighbor(SIDE_RIGHT) == active[1])
+	for tier in ROWS.size():
+		var previous: Button
+		var row: Array = ROWS[tier].duplicate()
+		if branch == 1:
+			row.reverse()
+		for slot in row:
+			if slot < 0:
+				continue
+			var button := active[slot]
+			var choice: Dictionary = book.choices[view._index(branch, slot)]
+			var first_row := active[ROWS[0][3 - choice.column if branch == 1 else choice.column]]
+			assert(is_equal_approx(first_row.position.x, button.position.x))
+			if previous:
+				assert(previous.get_rect().end.x <= button.position.x)
+				assert(previous.position.y == button.position.y)
+				assert(previous.find_valid_focus_neighbor(SIDE_RIGHT) == button)
+				assert(button.find_valid_focus_neighbor(SIDE_LEFT) == previous)
+			previous = button
+	assert(active[0].find_valid_focus_neighbor(SIDE_BOTTOM) == active[3])
+	assert(active[3].find_valid_focus_neighbor(SIDE_TOP) == active[0])
 
 
 func _run() -> void:
@@ -54,25 +110,10 @@ func _run() -> void:
 		"available": 1, "spent": 1, "xp": 91, "next": 146, "technique_rank": 0,
 		"technique_next": 450, "reset": "refund-token",
 		"reset_cost": 5, "next_reset_cost": 10, "gold": 12,
-		"choices": [
-			{"name": "First", "learned": true, "detail": "First effect"},
-			{"name": "Second", "learned": false, "detail": "Upgrade", "action": "upgrade-token"},
-		],
-		"techniques": []
+		"choices": [], "techniques": [],
+		"trees": ["Sentinel", "Duelist", "Vanguard"], "at_camp": true, "max_points": 51
 	}
-	for i in 34:
-		book.choices.append({
-			"name": "Branch %d" % i, "detail": "New path", "learned": false,
-			"reason": "Requires another choice."
-		})
-	book.trees = ["Sentinel", "Duelist", "Vanguard"]
-	book.at_camp = true
-	book.max_points = 51
-	for choice in book.choices:
-		choice.rank = int(choice.learned)
-		choice.max_rank = 5
-		choice.requires = []
-	book.choices[1].requires = [0]
+	_populate(view, book)
 	book.choices[0].kind = "cooldown"
 	book.choices[1].kind = "slayer"
 	book.choices[6].kind = "slayer"
@@ -88,9 +129,9 @@ func _run() -> void:
 		view.refresh(hero.duplicate(true))
 		for frame in 5:
 			await process_frame
-		assert(view._art(0, false).resource_path.ends_with("/hourglass.svg"))
-		assert(view._art(1, false).resource_path.ends_with("/slayer.svg"))
-		assert(view._art(6, false) == view._art(1, false))
+		assert(view._art(0, false) == view.portraits[PanelView.GLYPHS.cooldown[0]])
+		assert(view._art(1, false) == view.portraits[PanelView.GLYPHS.slayer[0]])
+		assert(view._art(6, false) == view.portraits[PanelView.GLYPHS.slayer[1]])
 		assert(view.narrow == (size_px.x < 740.))
 		assert(not view.progress.get_rect().intersects(view.swap.get_rect()))
 		assert(not view.milestone.get_rect().intersects(view.swap.get_rect()))
@@ -100,11 +141,39 @@ func _run() -> void:
 		assert(view.active_tree == 0 and view.options[1].is_visible_in_tree())
 		if size_px == Vector2(948, 490):
 			assert(view.get_v_scroll_bar().max_value <= view.size.y)
-			assert(view.learn.get_global_rect().get_center() == Vector2(782, 389))
+			assert(view.learn.get_global_rect().get_center() == Vector2(738, 389))
 		assert(view.selected == 1 and view.milestone.text.contains("55 XP"))
 		assert(view.options[1].tooltip_text.is_empty())
 		assert(view.options[1].accessibility_description == book.choices[1].detail)
-		assert(view.options[0].tooltip_text.contains(book.choices[0].detail))
+		if not view.narrow:
+			view.options[0].mouse_entered.emit()
+			assert(view.description.text.contains(book.choices[0].detail))
+			view.options[1].mouse_entered.emit()
+			assert(view.description.text.contains(book.choices[1].detail))
+			assert(commands.is_empty())
+		if not view.narrow:
+			var touch := InputEventScreenTouch.new()
+			touch.pressed = true
+			view.options[1].gui_input.emit(touch)
+			view.options[1].pressed.emit()
+			assert(commands.is_empty())
+			var mouse := InputEventMouseButton.new()
+			mouse.pressed = true
+			view.options[1].gui_input.emit(mouse)
+			view.options[1].pressed.emit()
+			assert(commands == PackedStringArray(["upgrade-token"]))
+			commands.clear()
+			view.data.choices[1].warning = "Locks the other path."
+			view.options[1].pressed.emit()
+			view.options[0].mouse_entered.emit()
+			assert(view.selected == 1 and commands.is_empty() and view.guide.text.contains("confirm"))
+			view.options[0].focus_entered.emit()
+			assert(view.selected == 0)
+			view.data.choices[1].erase("warning")
+			view.options[1].mouse_entered.emit()
+		else:
+			view.options[1].pressed.emit()
+			assert(commands.is_empty())
 		view.learn.pressed.emit()
 		assert(commands == PackedStringArray(["upgrade-token"]))
 		for branch in [0, 2, 1]:
@@ -112,7 +181,7 @@ func _run() -> void:
 		assert(commands == PackedStringArray(["upgrade-token"]))
 		view.options[3].pressed.emit()
 		assert(view.options[3].tooltip_text.is_empty())
-		assert(view.options[2].tooltip_text.contains(book.choices[2].detail))
+		assert(view.options[2].tooltip_text.is_empty())
 		assert(view.learn.disabled and view.guide.text.contains("Requires another"))
 		view.tabs[0].pressed.emit()
 		assert(view.active_tree == 0 and view.selected == 1 and not view.learn.disabled)
@@ -124,7 +193,6 @@ func _run() -> void:
 		var choice: Dictionary = training.choices[3]
 		choice.requirement = "Takes effect at party level 4 with 3 heroes."
 		choice.reason = "Requires Clear mind"
-		choice.requires = [2]
 		view.refresh(alone)
 		assert(view.guide.text == "Requires Clear mind. Train at a rest or recruitment site outside combat.")
 		assert(view.description.text.contains(choice.requirement))
