@@ -84,6 +84,11 @@ func open_shop(
 			dyed.shader.code = SILK
 			dyed.set_shader_parameter("dye", Color(colors[1]).darkened(.1))
 			piece.material_override = dyed
+	var vent := kit.get_node(id + "Vent") as MeshInstance3D
+	vent.owner = null
+	vent.reparent(roof, false)
+	vent.transform = roof.transform.affine_inverse() * vent.transform
+	vent.material_override = materials.ExteriorRock
 	kit.free()
 	_tile_roof(id, materials.ExteriorRock)
 	flame = OmniLight3D.new()

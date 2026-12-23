@@ -164,17 +164,214 @@ def roof(name, colors, rise, arch):
     beam((0, 3.16 + rise, -4.428), (0, 3.16 + rise, 4.428), 0.14, dark)
     for s in sides:
         gem((0, 3.16 + rise, s * 4.375), 0.189, 0.487, brass)
-    for i in range(8):
-        box((2.99, 3.478 + i * 0.325, -0.611), (0.839, 0.312, 0.841), pick(slate))
-    box((2.99, 6.05, -0.611), (1.048, 0.186, 1.078), dark)
     bake(name)
+    return [pick(slate) for _ in range(8)]
 
 
 facade()
 sign()
-roof("Copper", ["624238", "885539", "a46741"], 1.61, 1.0)
-roof("Jade", ["346760", "3d796f", "498277"], 1.24, 2.3)
-roof("Ash", slate, 2.26, 0.77)
+copper_stones = roof("Copper", ["624238", "885539", "a46741"], 1.61, 1.0)
+jade_stones = roof("Jade", ["346760", "3d796f", "498277"], 1.24, 2.3)
+ash_stones = roof("Ash", slate, 2.26, 0.77)
+
+
+flue = V((2.99, 4.46, -0.611))
+across = radial(0.94)
+front = across.cross(up)
+copper = "b2603d"
+patina = "458b83"
+
+
+def collar(stones, trim, radius):
+    ring = [radial(i * pi / 4) for i in range(8)]
+    lower = [flue + v * (radius + 0.09) - up * 1.09 for v in ring]
+    upper = [flue + v * radius for v in ring]
+    for i, tint in enumerate(stones):
+        face(tint, lower[i - 1], upper[i - 1], upper[i], lower[i])
+    shaft(flue - up * 0.144, flue - up * 0.065, radius + 0.073, trim, 8)
+    shaft(flue - up * 0.065, flue, radius + 0.046, dark, 8)
+
+
+def plume(start, end, span, color, edge):
+    center = start.lerp(end, 0.46)
+    keel = (end - start).cross(span).normalized() * span.length * 0.37
+    rim = [start, center + span, end, center - span]
+    for i in range(4):
+        face(color if i < 2 else edge, rim[i - 1], rim[i], center + keel)
+        face(edge if i < 2 else color, rim[i], rim[i - 1], center - keel)
+
+
+def mill_cowls():
+    collar(copper_stones, brass, 0.48)
+    for side in sides:
+        p = flue + across * (side * 0.25)
+        lip = p + up * (0.88 + side * 0.17)
+        shaft(p, lip, 0.21, "a24c2c", 10, 0.158)
+        for band in [p + up * 0.1, lip - up * 0.064]:
+            shaft(band, band + up * 0.06, 0.223, gold, 10)
+        shaft(lip, lip + up * 0.015, 0.152, dark, 10)
+        for i in range(3):
+            pin = lip + radial(i * 2 * pi / 3) * 0.187
+            beam(pin, pin + up * 0.16, 0.021, brass)
+        hood = lip + up * 0.15
+        shaft(hood, hood + up * 0.056, 0.313, patina, 10, 0.287)
+        shaft(hood + up * 0.056, hood + up * 0.31, 0.287, copper, 10, 0.047)
+        gem(hood + up * 0.319, 0.074, 0.121, gold)
+
+
+def blast_tower():
+    collar(ash_stones, copper, 0.61)
+    throat = flue + up * 0.74
+    shaft(flue, throat, 0.54, "422f36", 8, 0.362)
+    shaft(throat, throat + up * 0.47, 0.35, "f15a18", 8, 0.31)
+    for i in range(8):
+        spoke = radial(i * pi / 4)
+        top = throat + spoke * 0.427
+        shaft(flue + spoke * 0.535, top, 0.081, steel, 5, 0.055)
+        shaft(top, top + up * 0.81 + spoke * 0.102, 0.127, "2e2631", 5, 0.029)
+    for height in [0.658, 1.16]:
+        p = flue + up * height
+        shaft(p, p + up * 0.092, 0.566, "bd6035", 8)
+    shaft(flue + up * 1.24, flue + up * 1.266, 0.364, "ffbf56", 8)
+
+
+def blossom():
+    collar(jade_stones, patina, 0.388)
+    cup = flue + up * 0.43
+    shaft(flue, cup, 0.29, blue, 9, 0.145)
+    shaft(cup, cup + up * 0.22, 0.145, brass, 9, 0.34)
+    for i in range(9):
+        d = radial(i * 2 * pi / 9)
+        span = d.cross(up)
+        plume(cup, cup + d * 0.973 + up * 0.506, span * 0.207, "779b5d", blue)
+        plume(cup, cup + d * 0.737 + up * 0.958, span * 0.235, "fac2aa", "bb4865")
+        plume(cup, cup + d * 0.397 + up * 1.167, span * 0.153, pale, "f48591")
+    gem(cup + up * 0.755, 0.322, 0.464, warm, 9)
+
+
+def organ():
+    collar(ash_stones, brass, 0.563)
+    for index, height in enumerate([0.89, 1.56, 1.165]):
+        p = flue + across * ((index - 1) * 0.345)
+        rim = p + up * height
+        shaft(p, rim - up * 0.27, 0.137, copper, 8)
+        shaft(rim - up * 0.27, rim, 0.137, brass, 8, 0.223)
+        shaft(rim, rim + up * 0.051, 0.237, gold, 8)
+        shaft(rim + up * 0.051, rim + up * 0.057, 0.192, dark, 8)
+        shaft(p + up * 0.26, p + up * 0.38, 0.164, patina, 8)
+    beam(flue - across * 0.487 + up * 0.135, flue + across * 0.487 + up * 0.135, 0.102, brass)
+
+
+def wind_hawk():
+    collar(copper_stones, dark, 0.352)
+    perch = flue + up * 0.492
+    shaft(flue, perch, 0.24, oak[0], 8, 0.116)
+    beam(perch - across * 0.53, perch + across * 0.53, 0.088, brass)
+    chest = perch + up * 0.332
+    oval(chest, 0.253, 0.387, 0.261, "994924")
+    head = chest + up * 0.327 + front * 0.109
+    oval(head, 0.199, 0.208, 0.196, pale)
+    shaft(head + front * 0.132, head + front * 0.399 - up * 0.092, 0.112, gold, 6, 0.023)
+    for side in sides:
+        wing = across * side
+        gem(head + front * 0.098 + wing * 0.147, 0.048, 0.044, steel)
+        for i in range(6):
+            base = chest + wing * 0.116 + up * (0.184 - 0.054 * i)
+            tip = chest + wing * (1.035 - 0.076 * i) + up * (0.792 - 0.17 * i)
+            plume(base, tip, up * 0.142, "b77741", "643526")
+        plume(chest, chest + wing * 0.856 + up * 0.57, up * 0.146, gold, brass)
+
+
+def shell_fan():
+    collar(jade_stones, "86cbbd", 0.464)
+    hinge = flue + up * 0.106
+    shaft(flue, hinge + up * 0.211, 0.37, patina, 10, 0.22)
+    shaft(hinge + up * 0.192, hinge + up * 0.768, 0.146, "d58b78", 8, 0.106)
+    for side in sides:
+        prior = None
+        for i in range(17):
+            angle = (i - 8) * 0.107
+            crease = i % 2
+            ray = across * sin(angle) + up * cos(angle)
+            arc = [
+                hinge + ray * length + front * (depth * side)
+                for length, depth in [
+                    (0.095, 0.066),
+                    (0.713, 0.357 - 0.116 * crease),
+                    (1.24, 0.409 - 0.093 * crease),
+                    (1.46 - 0.116 * crease, 0.466 - 0.128 * crease),
+                ]
+            ]
+            if prior:
+                for j, tint in enumerate(["2a666a", "5ca8a6", "f5b99c"]):
+                    face(tint, prior[j], arc[j], arc[j + 1], prior[j + 1])
+            if not crease:
+                beam(arc[1], arc[2], 0.023, pale)
+            prior = arc
+    oval(hinge + up * 1.053, 0.315, 0.341, 0.317, "fbebd7")
+
+
+def moon_dial():
+    collar(ash_stones, steel, 0.422)
+    center = flue + up * 0.948
+    shaft(flue, flue + up * 0.398, 0.316, "5a5882", 8, 0.109)
+    for i in range(16):
+        a = i * pi / 8
+        b = a + pi / 8
+        ray = across * cos(a) + up * sin(a)
+        tip = center + ray * 0.643
+        beam(tip, center + (across * cos(b) + up * sin(b)) * 0.643, 0.049, brass)
+        if i % 2 == 0:
+            plume(tip, center + ray * 0.132, front * 0.078, pale, "6d9af3")
+            gem(tip, 0.069, 0.069, gold)
+    gem(center, 0.182, 0.238, "8cddff", 8)
+
+
+def heartwood():
+    collar(jade_stones, "795239", 0.396)
+    fork = flue + up * 0.482
+    shaft(flue, fork, 0.35, oak[1], 8, 0.207)
+    for i in range(5):
+        d = radial(i * 2 * pi / 5)
+        bend = fork + d * 0.526 + up * 0.312
+        tip = bend + up * (0.52 + 0.116 * sin(i * 2.4)) - d * 0.074
+        shaft(fork, bend, 0.166, "88563c", 6, 0.103)
+        shaft(bend, tip, 0.103, oak[3], 6, 0.056)
+        plume(bend, tip + d * 0.444, d.cross(up) * 0.179, "95bc5b", "385943")
+        plume(bend, tip + up * 0.161, d.cross(up) * 0.157, "cad270", "70934a")
+    gem(fork + up * 0.507, 0.366, 0.604, "eb9d37", 8)
+
+
+def sun_bells():
+    collar(copper_stones, brass, 0.446)
+    crown = flue + up * 1.12
+    shaft(flue, crown, 0.207, "a15037", 8, 0.08)
+    for sign in sides:
+        end = crown + across * (sign * 0.901)
+        beam(crown, end, 0.075, dark)
+        beam(crown - up * 0.409, crown + across * (sign * 0.495), 0.042, gold)
+        gem(end, 0.11, 0.131, brass)
+        cap = crown + across * (sign * 0.579) - up * 0.182
+        beam(cap, cap + up * 0.182, 0.037, dark)
+        shaft(cap, cap - up * 0.351, 0.109, brass, 10, 0.196)
+        shaft(cap - up * 0.351, cap - up * 0.453, 0.196, gold, 10, 0.298)
+        gem(cap - up * 0.506, 0.088, 0.109, steel)
+    gem(crown + up * 0.174, 0.24, 0.274, warm, 8)
+
+
+for name, fixture in [
+    ("alden", mill_cowls),
+    ("rook", blast_tower),
+    ("mira", blossom),
+    ("brin", organ),
+    ("kest", wind_hawk),
+    ("fenn", shell_fan),
+    ("vara", moon_dial),
+    ("oren", heartwood),
+    ("sol", sun_bells),
+]:
+    fixture()
+    bake(name + "Vent")
 
 
 def counter():

@@ -587,6 +587,7 @@ func _run() -> void:
 	var packet := {"day": 1, "minute": 732, "change": 840, "look": ""}
 	var original := preload("res://assets/artisan.glb").instantiate()
 	var shapes := {}
+	var vents_by_origin := {}
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
@@ -837,6 +838,19 @@ func _run() -> void:
 			var tiles := roof.get_node_or_null("Tilework") as MeshInstance3D
 			var tiled: bool = house == region._workshop and id in ["fenn", "rook"]
 			_check(is_instance_valid(tiles) == tiled, id + " workshop tile placement")
+			var vent := roof.get_node_or_null(id + "Vent") as MeshInstance3D
+			if house == region._workshop:
+				_check(vent != null and vent.material_override == materials.ExteriorRock, id + " missing exposed workshop fixture")
+				if vent:
+					var vent_box: AABB = roof.transform * vent.transform * vent.get_aabb()
+					_check(vent_box.position.y > 3. and vent_box.position.y < 3.95 and vent_box.end.y > 5.4 and vent_box.end.y < 6.6, id + " fixture height " + str(vent_box))
+					_check(vent_box.has_point(Vector3(2.99, 4.5, -.611)), id + " fixture missed flashing")
+					_check(vent.mesh.get_surface_count() == 1, id + " split fixture batch")
+					var triangles: int = vent.mesh.surface_get_array_index_len(0) / 3
+					_check(triangles > 0 and triangles <= 3000, id + " fixture triangles " + str(triangles))
+					_check(not vents_by_origin.has(vent_box.size), id + " repeated fixture profile")
+					vents_by_origin[vent_box.size] = id
+					print("Workshop ", id, " triangles ", triangles, " extent ", vent_box)
 			if house == region._workshop and not tiled:
 				_check_shingles(id, roof, original, shapes)
 			if tiles:
@@ -852,6 +866,8 @@ func _run() -> void:
 				camera.global_position = house.to_global(Vector3.UP * 2.)
 				house.follow(player)
 				_check(not house.inside and not roof.visible, id + " camera entered " + side)
+				if vent:
+					_check(not vent.is_visible_in_tree(), id + " detached vent")
 				if tiles:
 					_check(not tiles.is_visible_in_tree(), id + " detached roof tiles")
 				for other in walls:
@@ -859,6 +875,8 @@ func _run() -> void:
 				camera.global_position = house.to_global(Vector3.UP * 9.)
 				house.follow(player)
 				_check(roof.visible and walls[side].visible, id + " did not restore " + side)
+				if vent:
+					_check(vent.is_visible_in_tree(), id + " fixture stayed hidden")
 			var extent := Vector2(5.37, 4.37) if house == region._heritage else Vector2(4.13, 3.73)
 			for side in normals:
 				var outward: Vector3 = normals[side]
@@ -924,6 +942,7 @@ func _run() -> void:
 			)
 		_check(id == "fenn" or expected != Vector4.ZERO, id + " front had no effect")
 	original.free()
+	_check(vents_by_origin.size() == 9, "Missing regional workshop fixtures")
 	_check(shapes.size() == 7, "Missing a regional shingle profile")
 	packet.look = "sun"
 	weather.observe(sky.surfaces, "vara", "Fair", packet)
