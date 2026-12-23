@@ -148,7 +148,9 @@ const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
 const landings = process.env.FIELD_LANDINGS === "1";
 const paving = landings || process.env.FIELD_PAVING === "1";
-const trackWeather = paving || process.env.FIELD_TRACK_WEATHER === "1";
+const roadDoors = process.env.FIELD_ROAD_DOORS === "1";
+const trackWeather =
+  paving || roadDoors || process.env.FIELD_TRACK_WEATHER === "1";
 const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
 const confluence = process.env.FIELD_CONFLUENCE === "1";
 const galleries = process.env.FIELD_GALLERIES === "1";
@@ -174,23 +176,25 @@ if (
   throw Error(
     "Run FIELD_SLOPES, FIELD_ROOTS, FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
   );
-const climateViews = paving
-  ? ["near", "weather"]
-  : slopes
-    ? ["sun", "skyline", "moon", "weather"]
-    : trackWeather || caverns || galleries
-      ? ["wide", "near", caverns || galleries ? "wall" : "weather"]
-      : roots
-        ? ["roots", "border"]
-        : rails
-          ? ["verge", "crossing"]
-          : beyond
-            ? ["wide", "near"]
-            : banks
-              ? ["bank", "basin"]
-              : foundations
-                ? ["house", "hall"]
-                : ["sun", "moon", "weather"];
+const climateViews = roadDoors
+  ? ["near", "moon", "weather"]
+  : paving
+    ? ["near", "weather"]
+    : slopes
+      ? ["sun", "skyline", "moon", "weather"]
+      : trackWeather || caverns || galleries
+        ? ["wide", "near", caverns || galleries ? "wall" : "weather"]
+        : roots
+          ? ["roots", "border"]
+          : rails
+            ? ["verge", "crossing"]
+            : beyond
+              ? ["wide", "near"]
+              : banks
+                ? ["bank", "basin"]
+                : foundations
+                  ? ["house", "hall"]
+                  : ["sun", "moon", "weather"];
 if (
   pairedClimate &&
   (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
@@ -311,6 +315,19 @@ async function climateFronts() {
       choir: "",
     };
   if (caverns) return { hound: "", belfry: "", lock: "" };
+  if (roadDoors)
+    return {
+      fenn_glass_west: "Swell",
+      fenn_kiln_mid: "Swell",
+      fenn_kiln_east: "Swell",
+      fenn_glass_east: "Swell",
+      rook_kiln_west: "Storm",
+      rook_kiln_east: "Storm",
+      brin_glass_east: "Storm",
+      brin_glass_mid: "Storm",
+      clinker_kiln: "Ash",
+      rime_glass: "Snow",
+    };
   if (landings)
     return { brine: "Storm", rowan: "Rain", clinker: "Ash", rime: "Snow" };
   if (paving)
@@ -442,16 +459,18 @@ function checkClimate(views, fronts) {
       if (!sample) throw Error("Missing climate view " + key);
       const pose = JSON.stringify(checkView(key, sample, sample.layered));
       baseline ??= pose;
-      const district = confluence
-        ? islandClimates.get(place)[view]
-        : caverns
-          ? place === "hound" || (wards && !place.startsWith("amber_lock_"))
-            ? "court"
-            : "vault"
-          : place;
+      const district = roadDoors
+        ? place.split("_")[0]
+        : confluence
+          ? islandClimates.get(place)[view]
+          : caverns
+            ? place === "hound" || (wards && !place.startsWith("amber_lock_"))
+              ? "court"
+              : "vault"
+            : place;
       const clear = district === "fenn" ? "Clear tide" : "Fair";
       if (
-        (pairedClimate && !paving
+        (pairedClimate && !paving && !roadDoors
           ? view !== climateViews[0] && pose === baseline
           : pose !== baseline) ||
         sample.layered !== (sample.camera.length === 17) ||
@@ -1325,6 +1344,7 @@ async function capture(dir) {
         (confluence ? "&confluence=1" : "") +
         (galleries ? "&galleries=1" : "") +
         (landings ? "&landings=1" : paving ? "&paving=1" : "") +
+        (roadDoors ? "&road_doors=1" : "") +
         (trackWeather ? "&track_weather=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"

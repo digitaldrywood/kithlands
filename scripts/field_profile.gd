@@ -14,7 +14,8 @@ var _draw_start := 0
 var _sampling := false
 var _failed := false
 var _tones := OS.get_environment("FIELD_TONES") == "1"
-var _facades := OS.get_environment("FIELD_FACADES") == "1"
+var _road_doors := OS.get_environment("FIELD_ROAD_DOORS") == "1"
+var _facades := _road_doors or OS.get_environment("FIELD_FACADES") == "1"
 var _landings := OS.get_environment("FIELD_LANDINGS") == "1"
 var _paving := _landings or OS.get_environment("FIELD_PAVING") == "1"
 var _track_weather := _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
@@ -606,7 +607,8 @@ func _tour() -> void:
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		_tones = "tones=1" in flags
-		_facades = "facades=1" in flags
+		_road_doors = "road_doors=1" in flags
+		_facades = _road_doors or "facades=1" in flags
 		_landings = "landings=1" in flags
 		_paving = _landings or "paving=1" in flags
 		_track_weather = _facades or _paving or "track_weather=1" in flags
@@ -2571,7 +2573,20 @@ func _beyond_study() -> void:
 		"clinker": Vector3(10., 1.84, 311.),
 	}
 	var galleries := {}
-	if _landings:
+	if _road_doors:
+		fronts = {
+			"fenn_glass_west": Vector3(472.25, 2., -127.75),
+			"fenn_kiln_mid": Vector3(567.75, 2., -127.75),
+			"fenn_kiln_east": Vector3(712.25, 2., -127.75),
+			"fenn_glass_east": Vector3(727.75, 2., -127.75),
+			"rook_kiln_west": Vector3(472.25, 2., 32.25),
+			"rook_kiln_east": Vector3(727.75, 2., 32.25),
+			"brin_glass_east": Vector3(712.25, 2., 112.25),
+			"brin_glass_mid": Vector3(567.75, 2., 112.25),
+			"clinker_kiln": Vector3(28., 2., 311.),
+			"rime_glass": Vector3(6., 2., 391.),
+		}
+	elif _landings:
 		fronts.clear()
 		for id in ["brine", "rowan", "clinker", "rime"]:
 			var site: Dictionary = game.sites[id + "_back"]
@@ -2672,7 +2687,8 @@ func _beyond_study() -> void:
 			packet.lights = 0
 		if _galleries:
 			packet.available = [galleries[place].id]
-		packet.sky.place = "vale" if _caverns or place in ["vault", "court"] or anchor.x > 400. else place
+		var district := place.get_slice("_", 0) if _road_doors else place
+		packet.sky.place = "vale" if _caverns or place in ["vault", "court"] or anchor.x > 400. else district
 		packet.sky.look = "sun"
 		packet.sky.minute = 720
 		packet.sky.weather = "Fair"
@@ -2738,6 +2754,15 @@ func _beyond_study() -> void:
 				eye = Vector3(5., 6.1, 8.4)
 			elif _paving:
 				eye = Vector3(-2.4, 2.8, 3.6) if place in ["brin", "oren", "vale"] else Vector3(1.6, 1.7, 2.1)
+			elif _road_doors:
+				var land = game.frontier if anchor.x > 400. else game.wilderness
+				var kind := "Kiln" if "_kiln" in place else "Glasshouse"
+				var houses: Array = land._thresholds.get([kind], [])
+				if not houses.any(func(house: Transform3D): return Vector2(house.origin.x, house.origin.z).distance_to(Vector2(target.x, target.z)) < .1):
+					push_error("Missing " + kind + " at " + place)
+					_failed = true
+					return
+				eye = Vector3(-3.6 if place in ["fenn_glass_west", "brin_glass_east"] else 2.7, 1.65, 8.7)
 			elif _facades:
 				var facing := signf(anchor.y - target.z)
 				eye = Vector3(-3.4, 5.7, 8.6 * facing)
@@ -2757,12 +2782,19 @@ func _beyond_study() -> void:
 			await get_tree().create_timer(.8).timeout
 			await RenderingServer.frame_post_draw
 			await _capture_climate(place, "wall", active)
+		if _road_doors:
+			var moon: Dictionary = packet.sky.duplicate()
+			moon.look = "moon"
+			game.climate.update(game.center, "", true, false, moon)
+			await get_tree().create_timer(1.2).timeout
+			await RenderingServer.frame_post_draw
+			await _capture_climate(place, "moon", active)
 		if _track_weather:
 			var report: Dictionary = packet.sky.duplicate()
 			report.look = "auto"
 			report.day = int(report.get("day", 1)) + 1
 			report.change = 840
-			report.weather = {"fenn": "Swell", "clinker": "Ash", "rime": "Snow", "rowan": "Rain"}.get(place, "Storm")
+			report.weather = {"fenn": "Swell", "clinker": "Ash", "rime": "Snow", "rowan": "Rain"}.get(district, "Storm")
 			game.climate.update(game.center, "", true, false, report)
 			await get_tree().create_timer(1.2).timeout
 			await RenderingServer.frame_post_draw
