@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · The reed landing and the road home
+
+[Oren’s landing](proofs/expedition-lantern-qLjqLnkB/landing.webp) now has tied posts at opposite corners, a basket and captive reeds. The oak surface shows dark board edges and fasteners. Metal is above Chrome, with noon, night and rain from left to right. On b8110ae2 the embedded Mac profile on 23383 and browser profile on 23384 passed --compare-climate for all 27 views. I checked the landing and the bridges near Alden. The bright line of fasteners still looks regular at close range.
+
+On 0dd97dd9 the Vale terrain loads within 230 m of the center line and the trees, riverbanks and settlement within 190 m. A direct jump loads both together. Godot headless field_region_climate_test.gd measured 144 ms in the original setup and 110 ms after the change on a minimal world. The terrain took 32 ms, then scenery took 46 ms on approach. These are single samples. The test checked 72 wheat plants, 70 paving meshes, foot support and no duplicate crops on return. field_woods_test.gd matched seven seeds with the full scan. field_exterior_test.gd checked 27 roofs and field_garden_test.gd checked six crops at four plots through three stages. All passed.
+
+I ran node client/e2e/expedition-return.mjs 23385 brin --timing and repeated with kest and oren. [Cold start and reload](proofs/expedition-lantern-qLjqLnkB/three.jpg) took 10.08 and 7.57 seconds for Brin, 9.73 and 7.48 for Kest and 9.51 and 7.55 for Oren. Total browser startup did not measurably improve. I repeated node client/e2e/expedition-council.mjs 23385 brin --veteran twice because an older experiment had crashed on return. [Both visits](proofs/expedition-lantern-qLjqLnkB/home.jpg) reached camp, displayed the Quarry Howler pouch, awarded 10 gold and removed the pouch after pickup. The live preview now serves the ordinary 4d1d7bd2 export. I checked the compressed and ordinary responses against index.pck and compared the preview save to its backup. The Mac app remains on 0166a8bf.
+
 ## December 22 · Returning to the quarry
 
 [Brin and Kest in Chrome](proofs/expedition-lantern-qLjqLnkB/arrivals.jpg) resumed the right homeland after a cold start and reload on the ordinary dfc14141 export. Ran node client/e2e/expedition-return.mjs 23379 brin --timing and repeated with kest. Brin reached play in 10.06 s and 7.55 s. Kest took 9.59 s and 7.40 s. Port 22114 served a byte-identical pack and the preview save matched the backup. The original adventure on port 19728 retained its separate 340cef72 export.
