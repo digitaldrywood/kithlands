@@ -776,6 +776,9 @@ func _gain(data: Dictionary) -> String:
 	var names := PackedStringArray()
 	for drop in drops:
 		names.append("+%d %s" % [drop.count, drop.item.name])
+	if data.has("world"):
+		return ""
+	var training := GUIDE.training_gains(info, data, touch)
 	var rank := "Level %d" % data.level if gained_level(info, data) else ""
 	var learned := GUIDE.gains(info, data)
 	var live_receipt := reward_left > 0 and not receipt_lines.is_empty()
@@ -787,34 +790,40 @@ func _gain(data: Dictionary) -> String:
 		if piece:
 			feature = piece
 		entries.append_array(finds.receipt(data))
-	elif live_receipt:
-		if names or completed:
-			reward_title = "Recent gains"
+	if live_receipt or learned or training or (completed and (rank or entries)):
 		if completed:
 			entries.append("Complete   ·   " + completed.name)
-			if names.is_empty():
+			if names.is_empty() and not data.get("loot_receipt"):
 				entries.append(completed.reward.replace("\n", " · "))
-		entries.append_array(Array(names))
+		if not data.get("loot_receipt"):
+			entries.append_array(Array(names))
 		if finds.new_lesson and feature:
 			entries.append("Lesson   ·   " + ("Bags › Crafting" if touch else "K   Crafting"))
 	if learned:
 		gains = learned
 		glow = 3.0
-		var power: Dictionary = data.skills[learned[0]]
-		var title: String = (
-			power.name + (" +%d" % (learned.size() - 1) if learned.size() > 1 else "")
-		)
-		if entries or live_receipt:
-			entries.append("Lv %d   ·   New power   ·   %s" % [data.level, title])
-			_show_loot(entries, feature)
-		else:
-			_notice(ICONS.get(power.icon, SCROLL), "Lv %d   ·   New power" % data.level, title)
-		return ""
-	if entries or (rank and live_receipt):
+	var mixed := live_receipt or not entries.is_empty()
+	if entries or learned or training or (rank and live_receipt):
 		if rank:
 			entries.append(rank)
+		for slot in learned:
+			var power: Dictionary = data.skills[slot]
+			var label: String = power.name
+			if power.get("follow_through") and not info.skills[slot].get("follow_through"):
+				label = power.follow_through.get_slice(" · ", 0)
+			elif not touch and slot < action_keys.length():
+				label = "[%s] %s" % [action_keys[slot], label]
+			if GUIDE.owner_id(data, power):
+				label = data.party[int(power.owner)].name + " · " + label
+			entries.append(label)
+		entries.append_array(training)
 		_show_loot(entries, feature)
-		return names[0] if feature and not data.get("loot_receipt") and not completed else ""
+		if not mixed:
+			reward_title = ("Spellbook" if touch else "P   Spellbook") if learned else "Training"
+			reward_art = ICONS.get(data.skills[learned[0]].get("icon", ""), SCROLL) if learned else SCROLL
+		elif learned or training or completed or rank or (names and not data.get("loot_receipt")):
+			reward_title = "Recent gains"
+		return names[0] if names and not data.get("loot_receipt") and not completed else ""
 	if not live_receipt and data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
 		var former: Dictionary = data.party[int(info.leader)]

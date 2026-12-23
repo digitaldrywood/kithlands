@@ -334,6 +334,36 @@ func _run() -> void:
 	unlock.level = 3
 	hud._gain(unlock)
 	check(hud.receipt_lines[0] == "+6 gold" and hud.receipt_lines[-1] == "Level 3", "level erased loot")
+	hud.reward_left = 0.
+	hud.info = base.duplicate(true)
+	hud.info.quests = [{"id": "ford", "done": false}]
+	hud.info.party = [{"hero_id": "alden", "name": "Alden"}]
+	hud.info.skills = [{"owner": 0}, {"owner": 0}]
+	var track := {"xp": 4, "spent": 1, "available": 0, "technique_rank": 0}
+	hud.info.roster = [{"id": "alden", "name": "Alden", "talents": track}]
+	var promotion := hud.info.duplicate(true)
+	promotion.quests = turn_in.quests
+	promotion.level = 2
+	promotion.inventory[1].quantity = 4
+	promotion.skills = [
+		{"owner": 0, "name": "Guard", "learned": true},
+		{"owner": 0, "name": "Strike", "follow_through": "Reap · After a hit"}
+	]
+	promotion.roster[0].talents.xp = 5
+	promotion.roster[0].talents.available = 1
+	hud._gain(promotion)
+	var report := " ".join(hud.receipt_lines)
+	for detail in ["Ford", "+3 First", "Level 2", "Alden · [1] Guard", "Reap", "+1 talent point", "[N]"]:
+		check(detail in report, "missing " + detail + " from " + report)
+	check(hud.find_id == "stack", "promotion lost the item")
+	hud.reward_left = 0.
+	promotion.party[0].hero_id = "rook"
+	promotion.roster[0].talents.spent = 0
+	promotion.quests = []
+	promotion.level = 1
+	promotion.inventory = base.inventory
+	hud._gain(promotion)
+	check(hud.reward_left <= 0., "recruit or point refund replayed a gain")
 	coins.erase("loot_receipt")
 	coins.world = {}
 	hud._gain(coins)

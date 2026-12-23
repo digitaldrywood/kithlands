@@ -59,6 +59,19 @@ execFileSync("go", ["test", ".", "-run", "^" + fixture + "$", "-count=1"], {
   stdio: "inherit",
 });
 assert(existsSync(save), fixture + " did not produce a save");
+const levelUp = battle && process.argv.includes("--level-up");
+if (levelUp) {
+  const sample = JSON.parse(readFileSync(save, "utf8"));
+  sample.Progress.XP = 23;
+  for (const id of sample.Lineup) {
+    sample.Masteries[id] = {
+      ...sample.Masteries[id],
+      Training: sample.Progress.XP,
+      Trained: true,
+    };
+  }
+  writeFileSync(save, JSON.stringify(sample));
+}
 if (!camp && !battle && process.argv.includes("--long-name")) {
   // Stretch only the generated test item's suffix. This save is disposable.
   const sample = JSON.parse(readFileSync(save, "utf8"));
@@ -444,6 +457,14 @@ try {
     await shot("live-combat");
     const killed = await frame((f) => f.loot?.length > 0, 45000);
     assert(killed.xp > start.xp);
+    if (levelUp) {
+      assert.equal(start.level, 1);
+      assert.equal(killed.level, 2);
+      for (const index of [0, 2, 3]) {
+        assert.notEqual(killed.skills[index].name, start.skills[index].name);
+      }
+      assert(killed.skills[1].learned);
+    }
     assert.equal(killed.gold, start.gold);
     assert.match(killed.message, /Loot the body/);
     assert(!killed.message.includes("[Y]"));
@@ -454,6 +475,10 @@ try {
     // Let the bat reach its resting pose before tapping its near wing.
     await page.waitForTimeout(650);
     await shot("live-drop");
+    if (levelUp) {
+      await page.waitForTimeout(4300);
+      await shot("level-up-companions");
+    }
     let picked;
     if (clickLoot) {
       const waiting = await frame((f) => linked(f) === pile.id);

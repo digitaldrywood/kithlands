@@ -147,13 +147,46 @@ static func heritage(hero: Dictionary, lines: PackedStringArray) -> void:
 		)
 
 
+static func training_gains(old: Dictionary, data: Dictionary, touch: bool) -> Array[String]:
+	var lines: Array[String] = []
+	if data.has("world") or not old.get("roster") or not data.get("roster"):
+		return lines
+	var previous := {}
+	for hero in old.roster:
+		if hero.get("talents"):
+			previous[hero.id] = hero.talents
+	for hero in data.roster:
+		if not hero.get("talents") or not previous.has(hero.id):
+			continue
+		var before: Dictionary = previous[hero.id]
+		var now: Dictionary = hero.talents
+		if now.xp <= before.xp:
+			continue
+		var points := int(now.available + now.spent - before.available - before.spent)
+		var key := "" if touch else " [N]"
+		if points > 0:
+			lines.append("%s · +%d talent %s%s" % [hero.name, points, "point" if points == 1 else "points", key])
+		if now.technique_rank > before.technique_rank:
+			lines.append("%s · Technique rank %d%s" % [hero.name, now.technique_rank, key])
+	return lines
+
+
+static func owner_id(state: Dictionary, skill: Dictionary) -> String:
+	var slot := int(skill.get("owner", -1))
+	if slot < 0 or slot >= state.get("party", []).size():
+		return ""
+	return state.party[slot].get("hero_id", "")
+
+
 static func gains(old: Dictionary, data: Dictionary) -> Array[int]:
 	var gained: Array[int] = []
-	if old.get("story", {}).get("id", "") != data.get("story", {}).get("id", ""):
+	if data.has("world") or old.get("story", {}).get("id", "") != data.get("story", {}).get("id", ""):
 		return gained
 	for i in mini(old.skills.size(), data.skills.size()):
 		var before: Dictionary = old.skills[i]
 		var s: Dictionary = data.skills[i]
+		if owner_id(old, before) != owner_id(data, s):
+			continue
 		if (
 			(s.get("learned") and not before.get("learned"))
 			or (s.get("upgraded") and not before.get("upgraded"))

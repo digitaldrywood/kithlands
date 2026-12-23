@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Party unlocks
+
+[Both pages after a battle](proofs/expedition-unlocks-nWsVYjwU/party.webp) show Alden’s Riposte and Bulwark on the remapped Y and 0 keys, Rook’s Cinder and Mira’s Deep mend. Each hero earned a talent point. P opens the spellbook and N opens talents. Touch users see names without keyboard shortcuts.
+
+Run node client/e2e/expedition-loot.mjs PORT --battle --level-up --rebound against a browser export. The disposable party starts one XP below level two. Killing the mill bat awards the XP. Loot stays on the body until selected. The headless field_finds test also checks a quest turn-in with an item, two abilities and a talent point, plus a roster change and point refund.
+
 ## December 23 · Reading a class tree
 
 Press P to open the spellbook or N to open the talent branches. [Compare the twelve class trees and the controls](proofs/expedition-spellbook-k9k7nnmK/README.md). At c46a2d09 the server builds the requested party member’s map from the same rules that supply the action bar. At 799dabbb the UI previews the next unlock, talent milestones, council lessons and both specializations. Reading the map leaves the leader and build untouched.
