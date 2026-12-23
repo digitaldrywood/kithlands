@@ -39,6 +39,22 @@ func _initialize() -> void:
 		if faces.is_empty() or not _clear(faces, p, kind in PASSAGES.TUNNELS):
 			push_error(kind + " missing or obstructing a road")
 			failures += 1
+	var gallery_count := 0
+	for area in frame.world.areas:
+		if not area.id.ends_with("_adit"):
+			continue
+		var kind: String = area.id.get_slice("_", 0)
+		var pose := PASSAGES.gallery_pose(area)
+		var gallery: ArrayMesh = PASSAGES.GALLERY.new(kind).compose(kind)
+		var faces: PackedVector3Array = pose * gallery.get_faces()
+		if faces.is_empty() or faces.size() > 60000 or not _clear(faces, Vector2.ZERO, false, true):
+			push_error(kind + " gallery missing, too dense or obstructing a road")
+			failures += 1
+		gallery_count += 1
+		print(kind, " gallery triangles ", faces.size() / 3)
+	if gallery_count != PASSAGES.TUNNELS.size():
+		push_error("Missing galleries")
+		failures += 1
 	print(
 		(
 			"Far Roads %d features, %d triangles against %d lanes, %d us build, %d us max"
@@ -48,10 +64,10 @@ func _initialize() -> void:
 	quit(1 if failures else 0)
 
 
-func _clear(faces: PackedVector3Array, p: Vector2, tunnel: bool) -> bool:
+func _clear(faces: PackedVector3Array, p: Vector2, tunnel: bool, gallery := false) -> bool:
 	var nearby: Array[Rect2] = []
 	for area in _lanes:
-		if area.grow(14).has_point(p):
+		if gallery or area.grow(14).has_point(p):
 			nearby.append(area)
 	for i in range(0, faces.size(), 3):
 		var a := faces[i]
@@ -63,7 +79,7 @@ func _clear(faces: PackedVector3Array, p: Vector2, tunnel: bool) -> bool:
 			if minf(a.x, minf(b.x, c.x)) < 1. and maxf(a.x, maxf(b.x, c.x)) > -1.:
 				print("Low ceiling over the mounted centerline at ", p, " height ", low)
 				return false
-		if low > 2.51 or high < -.08:
+		if low > (3.4 if gallery else 2.51) or high < -.08:
 			continue
 		var box := Rect2(Vector2(a.x, a.z) + p, Vector2.ZERO)
 		box = box.expand(Vector2(b.x, b.z) + p).expand(Vector2(c.x, c.z) + p)

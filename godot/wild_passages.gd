@@ -1,6 +1,7 @@
 extends RefCounted
 ## XZ anchors for side features and the three walk-through smugglers' cuts.
 ## The approach uses the server's roads. No new walkable or collidable area.
+const GALLERY := preload("res://wild_galleries.gd")
 const FORMS := preload("res://wild_relics.gd")
 const FALLS := preload("res://wild_falls.gdshader")
 const ANCHORS := {
@@ -23,11 +24,28 @@ const TUNNELS := ["cave", "mine", "vault"]
 const BASINS := ["wreck", "chapel", "lock", "pool", "flue", "blue"]
 const RUNS := ["pool", "flue", "blue"]
 var _sites: Dictionary = {}
+var _galleries: Dictionary = {}
 var _valleys: Dictionary = {}
 var _cache: Dictionary = {}
 
 
-func prepare(scatter: Array) -> void:
+static func gallery_pose(area: Dictionary) -> Transform3D:
+	var side := signf(area.x)
+	return Transform3D(Basis.IDENTITY.scaled(Vector3(side, 1., side)), Vector3(area.x - side * area.w * .5, 0., area.z))
+
+
+func prepare(scatter: Array, areas: Array = []) -> void:
+	for area in areas:
+		var kind: String = area.id.get_slice("_", 0)
+		if kind not in TUNNELS or area.id not in [kind + "_adit", kind + "_gallery"]:
+			continue
+		var size := Vector2(area.w, area.d)
+		scatter.append(Rect2(Vector2(area.x, area.z) - size * .5, size).grow(2.5))
+		if area.id == kind + "_adit":
+			var pose := gallery_pose(area)
+			var middle := pose * Vector3(16., 0., -7.)
+			var tile := Vector2i((Vector2(middle.x, middle.z) / 20.).floor())
+			_galleries[tile] = {"kind": kind, "pose": pose}
 	for kind: String in ANCHORS:
 		var p: Vector2 = ANCHORS[kind]
 		var cell := Vector2i((p / 20.).floor())
@@ -65,8 +83,27 @@ func basin(p: Vector2, bank: float, ground: float) -> float:
 	return ground
 
 
+func _mount_gallery(region: Node3D, kind: String, pose: Transform3D) -> void:
+	var key := kind + "_gallery"
+	if not _cache.has(key):
+		_cache[key] = GALLERY.new(kind).compose(kind)
+	var gallery := MeshInstance3D.new()
+	gallery.name = key
+	gallery.mesh = _cache[key]
+	gallery.material_override = region.materials.Rock
+	gallery.transform = pose
+	region.add_child(gallery)
+	var hue := Color("ff933d" if kind == "mine" else "76dfff" if kind == "vault" else "ffd589")
+	for lantern in [Vector3(9., 2.1, -3.3), Vector3(16.5, 2.1, -5.), Vector3(24., 2.1, -18.4)]:
+		var glow: Vector3 = pose * lantern
+		region.lamp(glow.x, glow.z, hue, 3.8, glow.y)
+
+
 func mount(region: Node3D, corner: Vector2) -> void:
 	var cell := Vector2i((corner / 20.).floor())
+	if _galleries.has(cell):
+		var room: Dictionary = _galleries[cell]
+		_mount_gallery(region, room.kind, room.pose)
 	if not _sites.has(cell):
 		return
 	for kind: String in _sites[cell]:

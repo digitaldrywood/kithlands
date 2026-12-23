@@ -31,7 +31,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		_soil.append(Color(c).srgb_to_linear())
 	for c in TRACKS:
 		_roads.append(Color(c).srgb_to_linear())
-	_passages.prepare(scatter)
+	_passages.prepare(scatter, world.areas)
 	_growth.seed = 443
 	_growth.frequency = 0.078
 
@@ -141,6 +141,12 @@ func _station(site: Dictionary) -> void:
 	scatter.append(Rect2(p - Vector2(2, 2), Vector2(4, 4)))
 	if site.kind == "rest" and _world.has("almanac"):
 		residents.roadside(_world.almanac, site)
+	if site.id.ends_with("_inscription") and site.id.get_slice("_", 0) in _passages.TUNNELS:
+		place(site.prop, site.x, site.z, .69, .41, -.06)
+		if site.prop != "Rune":
+			place("Rune", site.x, site.z - .57, .52, 0., .02)
+		lamp(site.x, site.z, Color("ffcb77"), 1.72, 1.48)
+		return
 	if site.prop.begins_with("Road"):
 		evidence.mount(self, site)
 	elif site.prop == "npc":

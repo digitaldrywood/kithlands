@@ -15,9 +15,9 @@
     "d": 530,
     "charts": [
       {"id":"wild","name":"Candlefen","quest":"brine","anchor":"brine","x":0,"z":160,"w":169,"d":158,"south":200},
-      {"id":"wild","name":"Hartwood","quest":"rowan","anchor":"rowan","x":0,"z":240,"w":169,"d":158,"south":280},
-      {"id":"wild","name":"Sootscar","quest":"clinker","anchor":"clinker","x":0,"z":320,"w":169,"d":158,"south":360},
-      {"id":"wild","name":"Cloudbreak","quest":"rime","anchor":"rime","x":0,"z":400,"w":169,"d":158,"south":440},
+      {"id":"wild","name":"Hartwood","quest":"rowan","anchor":"rowan","x":0,"z":240,"w":203,"d":158,"south":280},
+      {"id":"wild","name":"Sootscar","quest":"clinker","anchor":"clinker","x":0,"z":320,"w":215,"d":158,"south":360},
+      {"id":"wild","name":"Cloudbreak","quest":"rime","anchor":"rime","x":0,"z":400,"w":215,"d":158,"south":440},
       {"id":"wild","name":"Sunwash Delta","quest":"sunwash","anchor":"sun_home","x":0,"z":538,"w":203,"d":203,"south":646}
     ],
     "decor": [
@@ -723,6 +723,28 @@
       "district": "grove"
     },
     {
+      "id": "cave_adit",
+      "name": "Moonrunner’s Cut",
+      "x": 78.5,
+      "z": 219,
+      "w": 25,
+      "d": 6,
+      "kind": "road",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "cave_gallery",
+      "name": "Rootbound Cellar",
+      "x": 90,
+      "z": 211.5,
+      "w": 14,
+      "d": 21,
+      "kind": "clearing",
+      "wild": true,
+      "district": "grove"
+    },
+    {
       "id": "clinker",
       "name": "Cinder Yard",
       "x": 19,
@@ -855,6 +877,28 @@
       "district": "ember"
     },
     {
+      "id": "mine_adit",
+      "name": "Fuseway",
+      "x": -78.5,
+      "z": 269,
+      "w": 25,
+      "d": 6,
+      "kind": "road",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "mine_gallery",
+      "name": "Old Powder Store",
+      "x": -90,
+      "z": 276.5,
+      "w": 14,
+      "d": 21,
+      "kind": "clearing",
+      "wild": true,
+      "district": "ember"
+    },
+    {
       "id": "rime",
       "name": "Starfall Hospice",
       "x": -3,
@@ -983,6 +1027,28 @@
       "w": 7,
       "d": 82,
       "kind": "road",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "vault_adit",
+      "name": "Ringer’s Walk",
+      "x": 84.5,
+      "z": 372,
+      "w": 25,
+      "d": 6,
+      "kind": "road",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "vault_gallery",
+      "name": "Archive of Lost Bells",
+      "x": 96,
+      "z": 364.5,
+      "w": 14,
+      "d": 21,
+      "kind": "clearing",
       "wild": true,
       "district": "archive"
     }
@@ -1371,6 +1437,25 @@
       "wild": true
     },
     {
+      "id": "cave_inscription",
+      "name": "Courier’s tally",
+      "x": 69,
+      "z": 220.7,
+      "kind": "wild",
+      "prop": "Rune",
+      "wild": true,
+      "hint": "The toll keeper counts carts, never roots. Carry the moonblossom east, then turn north. Our last bundle waits at the back of the cellar."
+    },
+    {
+      "id": "cave_hoard",
+      "name": "Moonrunner’s bundle",
+      "x": 90,
+      "z": 204,
+      "kind": "secret",
+      "prop": "Cache",
+      "wild": true
+    },
+    {
       "id": "rowan_0",
       "name": "Search the antler stones",
       "x": 61,
@@ -1513,6 +1598,25 @@
       "wild": true
     },
     {
+      "id": "mine_inscription",
+      "name": "Shift foreman’s warning",
+      "x": -69,
+      "z": 267.3,
+      "kind": "wild",
+      "prop": "Basalt",
+      "wild": true,
+      "hint": "Last blast shook the office apart. Take the west drift and turn south. We locked the crew’s silver at the far end of the powder store."
+    },
+    {
+      "id": "mine_hoard",
+      "name": "Blasting crew’s pay chest",
+      "x": -90,
+      "z": 284,
+      "kind": "secret",
+      "prop": "Cache",
+      "wild": true
+    },
+    {
       "id": "clinker_0",
       "name": "Inspect Flue No. 6",
       "x": -59,
@@ -1640,6 +1744,25 @@
       "name": "Snowshoe Cairn heirloom",
       "x": -81,
       "z": 372,
+      "kind": "secret",
+      "prop": "Cache",
+      "wild": true
+    },
+    {
+      "id": "vault_inscription",
+      "name": "Bell keeper’s epitaph",
+      "x": 75,
+      "z": 373.7,
+      "kind": "wild",
+      "prop": "Frost",
+      "wild": true,
+      "hint": "When the glacier took the tower, we saved its crystal chimes. Follow the east passage, then turn north into the archive. Seek the keeper’s reliquary."
+    },
+    {
+      "id": "vault_hoard",
+      "name": "Bell keeper’s reliquary",
+      "x": 96,
+      "z": 361,
       "kind": "secret",
       "prop": "Cache",
       "wild": true
@@ -2391,17 +2514,35 @@
       "quality": 2,
       "hint": "Moon Hollow lies north of the Orphan Oak in the west. Look beneath an autumn crown."
     },
+    "cave_hoard": {
+      "clue": "cave_inscription",
+      "item": "blossom",
+      "quality": 2,
+      "hint": "The toll keeper counts carts, never roots. Carry the moonblossom east, then turn north. Our last bundle waits at the back of the cellar."
+    },
     "clinker_cache": {
       "clue": "clinker_hint",
       "item": "amber",
       "quality": 3,
       "hint": "The Charcoal Pit south of Bellows Deep hides a miner’s strongbox."
     },
+    "mine_hoard": {
+      "clue": "mine_inscription",
+      "item": "silver",
+      "quality": 3,
+      "hint": "Last blast shook the office apart. Take the west drift and turn south. We locked the crew’s silver at the far end of the powder store."
+    },
     "rime_cache": {
       "clue": "rime_hint",
       "item": "crystal",
       "quality": 4,
       "hint": "Look north of the Blue Stair in the west. A pilgrim left a purse at Snowshoe Cairn."
+    },
+    "vault_hoard": {
+      "clue": "vault_inscription",
+      "item": "crystal",
+      "quality": 4,
+      "hint": "When the glacier took the tower, we saved its crystal chimes. Follow the east passage, then turn north into the archive. Seek the keeper’s reliquary."
     }
   },
   "resources": {

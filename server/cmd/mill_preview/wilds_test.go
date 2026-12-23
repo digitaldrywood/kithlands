@@ -96,7 +96,7 @@ func TestWildRoads(t *testing.T) {
 	for _, r := range f.wild.Regions {
 		grounds += len(r.Hunt.Patrols)
 	}
-	if count != grounds+54+len(f.wild.Regions)+len(f.wild.Delta.Sites)+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
+	if count != grounds+60+len(f.wild.Regions)+len(f.wild.Delta.Sites)+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
 		t.Fatal(count)
 	}
 	for _, p := range f.world.Patrols {
@@ -440,6 +440,67 @@ func TestWildStories(t *testing.T) {
 		if f.Gold != gold+r.Gold || f.Progress.XP != xp+reward || f.Serial != serial+1 {
 			t.Fatal("claimed twice")
 		}
+	}
+}
+
+func TestSmugglerGalleryRoundTrip(t *testing.T) {
+	for _, pass := range []struct {
+		kind  string
+		start point
+		level int
+	}{
+		{"cave", point{66, 209}, 4},
+		{"mine", point{-66, 279}, 6},
+		{"vault", point{72, 362}, 8},
+	} {
+		t.Run(pass.kind, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.warpInFormation(pass.start)
+			walk := func(goal point) {
+				t.Helper()
+				pulse(f, fieldCommand{Go: true, point: goal})
+				waitFor(t, f, func() bool { return len(f.path) == 0 })
+				if f.anchor().dist(goal) > .01 {
+					t.Fatalf("stopped at %v on the way to %v", f.anchor(), goal)
+				}
+			}
+			chest := f.place(pass.kind + "_hoard")
+			secret, ok := f.wild.Secrets[chest.ID]
+			if !ok || secret.Clue != pass.kind+"_inscription" || secret.Hint == "" {
+				t.Fatal("missing chamber or inscription", chest.ID)
+			}
+			clue := f.place(secret.Clue)
+			walk(clue.point)
+			if _, open := f.wildOption(chest); open || f.mesh.clear(clue.point, chest.point) {
+				t.Fatal("cache exposed before reading the clue or bypassed the gallery bend")
+			}
+			use(t, f, clue.ID)
+			if f.Progress.Message != secret.Hint {
+				t.Fatal("missing directions", f.Progress.Message)
+			}
+			f = reloadOrders(t, f)
+			if _, open := f.wildOption(chest); !open || !f.near(clue) {
+				t.Fatal("lost the clue or position on reload", f.anchor())
+			}
+			walk(chest.point)
+			gear, material := len(f.Equipment), f.count(secret.Item)
+			open := fieldCommand{Action: "use:" + chest.ID}
+			claim := pulse(f, open)
+			checkChestEvent(t, claim, chest, "0")
+			if len(claim.LootReceipt) != 2 || len(f.Equipment) != gear+1 || f.Equipment[gear].Level != pass.level || f.count(secret.Item) != material+2 {
+				t.Fatalf("expected level %d gear and two %s, got %v", pass.level, secret.Item, claim.LootReceipt)
+			}
+			f = reloadOrders(t, f)
+			if !f.near(chest) || f.Marks["cache:"+chest.ID] != 1 {
+				t.Fatal("lost the opened cache or position on reload", f.anchor())
+			}
+			repeat := pulse(f, open)
+			checkChestEvent(t, repeat, chest, "")
+			if len(repeat.LootReceipt) != 0 || len(f.Equipment) != gear+1 || f.count(secret.Item) != material+2 {
+				t.Fatal("gallery reward changed on reopening", repeat.LootReceipt)
+			}
+			walk(pass.start)
+		})
 	}
 }
 
