@@ -1814,7 +1814,8 @@ func _flight(id: String) -> void:
 		for hz in [30, 60, 120]:
 			_escape_path(group, hz)
 	group.lift = 1.
-	wildlife.follow(group.root.position, 2.)
+	group.rise_speed = 0.
+	wildlife.follow(group.root.position, 2., {}, 1. / 60.)
 	var natural := first.global_position
 	var camera := Camera3D.new()
 	root.add_child(camera)
@@ -1822,7 +1823,7 @@ func _flight(id: String) -> void:
 	camera.make_current()
 	for range_m in [.01, .45, 1., 1.5, 2., 3.]:
 		camera.global_position = natural + camera.global_basis.z * range_m
-		wildlife.follow(group.root.position, 2.)
+		wildlife.follow(group.root.position, 2., {}, 1. / 60.)
 		var shift := camera.global_basis.transposed() * (first.global_position - natural)
 		check(shift.y >= 0. and absf(shift.x) + absf(shift.z) < .001, id + " changed flight path sideways")
 		if range_m < .5:
@@ -2065,7 +2066,7 @@ func _run() -> void:
 		quit(1 if failed else 0)
 		return
 	if "--flight" in OS.get_cmdline_user_args():
-		for id in ["fenn", "rook", "oren", "brin", "alden", "mira", "vara", "kest", "sol"]:
+		for id in ["fenn", "rook", "oren", "brin", "alden", "mira", "vara", "kest", "sol", "delta"]:
 			_flight(id)
 		await process_frame
 		quit(1 if failed else 0)
