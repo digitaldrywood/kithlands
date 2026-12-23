@@ -1,5 +1,21 @@
 # Expedition production ledger
 
+## December 23 · Recognizing a final talent in combat
+
+The [Steward fight](proofs/expedition-signals-8Kvv56KO/steward.webp) shows Rook triggering Inferno with Wildfire. [Three moments](proofs/expedition-signals-8Kvv56KO/echo.webp) show the cast, two violet trails and the scene after they clear. A second test through the real command path also received exactly one Echo. The effect identifies the caster. The recipient still gets its own damage or healing feedback.
+
+To repeat, set KITHLANDS_FINISHER_FIXTURE to a new absolute file path, run go test ./cmd/mill_preview -run '^TestFinisherBattleFixture$' -count=1 in server, then node client/e2e/expedition-talents.mjs PORT FILE --finisher from the root against a build-only export. The test presses 3 after the encounter loads. TestTalentFinishers covers the server event across 36 tree endings. The [Metal](proofs/expedition-signals-8Kvv56KO/metal.webp) and [Chrome](proofs/expedition-signals-8Kvv56KO/chrome.webp) studies show recovery, shelter, interrupt recharge, guard recharge, single and group mana, attack acceleration and Echo. Columns show rise, crest, fade and reduced motion. These are controlled render samples using FIELD_FINISHER_STUDY=1 or ?finisher_study=1. Only Echo was tested through browser combat.
+
+## December 23 · Turning without stretching
+
+[Sol](proofs/expedition-signals-8Kvv56KO/sol.webp) and [all nine heroes](proofs/expedition-signals-8Kvv56KO/turns.webp) on embedded Metal show each original turn beside its correction. On the broad Sol rig a head axis changed length by 4.62% and the angle between the side and forward axes drifted by 5.36 degrees. The head now turns at its chosen proportions. The weighted throat follows the same transform at its upper edge. Headless and Metal runs of scripts/field_finish_test.gd checked 36 builds through six poses, including the return to neutral, plus 45 neck bindings and 38 outfit combinations. These checks cover player characters. Residents have a separate pose system.
+
+[Bows](proofs/expedition-signals-8Kvv56KO/bows.webp) and [casting grips](proofs/expedition-signals-8Kvv56KO/casting.webp) show the old and revised fingers on each handle. The largest bow and caster alignment error fell from about 63 degrees to 6.5 degrees. The --grips mode of scripts/field_limb_test.gd checked 228 combinations of class, equipment and frame rate.
+
+## December 23 · Confluence brightness
+
+The [Archive comparison](proofs/expedition-signals-8Kvv56KO/archive.webp) and [all districts](proofs/expedition-signals-8Kvv56KO/confluence.webp) show Metal and Chrome for each view. The [isolated tiles](proofs/expedition-signals-8Kvv56KO/snow.webp) show Metal, previous Chrome and revised Chrome. With FIELD_CONFLUENCE=1 the climate comparison matched all 38 camera poses at 68148fa6 and again at 98c0c661. The average absolute difference between the two full-frame median luma values (8-bit Rec. 709) across the four wide views per district fell from 21.75 to 2 in the [Archive](proofs/expedition-signals-8Kvv56KO/lighting.csv), from 26 to 3 on the reef, 35.75 to 3.25 in the grove and 13 to 3.75 in the [volcanic district](proofs/expedition-signals-8Kvv56KO/earth.csv). Close shots still differ, particularly in building shadow. The captures do not cover every weather condition.
+
 ## December 23 · Lamps and sloping banks
 
 [Clinker camp](proofs/expedition-banks-DKBFumy4/camp.webp) shows the previous Metal view, current Metal view and Chrome. Five camps now have fire above coals, an orange light at the flame and a separate cooking pot. Both sides of the crossings cast light. Completed objectives and worksite progress control each starter lamp and its local light together. The headless exterior and regional climate tests covered nine homelands, five camps and 40 crossing posts in both renderers. The heartwood, terrain and tile lifetime tests also passed.
