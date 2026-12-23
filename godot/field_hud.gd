@@ -218,6 +218,10 @@ var find_button := Button.new()
 var find_id := ""
 var pressed_find := ""
 var handoff_notice := false
+var rescue_left := 0.
+var fallen_name := ""
+var rescue_name := ""
+var rescue_art: Texture2D
 var reward_art: Texture2D
 var reward_title := ""
 var reward_detail := ""
@@ -744,7 +748,36 @@ static func gained_level(previous: Dictionary, current: Dictionary) -> bool:
 	return current.level > previous.get("company_level", previous.level)
 
 
+func _check_rescue(data: Dictionary) -> void:
+	if info.is_empty() or data.has("world") or data.get("story", {}).get("id") != info.get("story", {}).get("id"):
+		rescue_left = 0.
+		return
+	if data.leader == info.leader:
+		if rescue_left > 0. and (not data.get("party") or data.party[int(data.leader)].name != rescue_name):
+			rescue_left = 0.
+		return
+	rescue_left = 0.
+	if not data.get("party") or data.party.size() != info.get("party", []).size():
+		return
+	var old: Dictionary = info.party[int(info.leader)]
+	var former: Dictionary = data.party[int(info.leader)]
+	var next: Dictionary = data.party[int(data.leader)]
+	if old.get("hero_id") != former.get("hero_id") or former.get("hp", 1) > 0 or old.get("hp", 0) <= 0 or next.get("hp", 0) <= 0:
+		return
+	fallen_name = former.name
+	rescue_name = next.name
+	rescue_art = portrait(next.get("hero_id", ""), CRESTS[int(data.leader)])
+	rescue_left = 2.8
+	pressed_find = ""
+	find_button.hide()
+
+
+func showing_reward() -> bool:
+	return rescue_left > 0. or reward_left > 0.
+
+
 func _gain(data: Dictionary) -> String:
+	_check_rescue(data)
 	# Several nearby kills may pay out across successive server frames.
 	if info.is_empty() or data.has("world"):
 		reward_left = 0.
@@ -824,16 +857,15 @@ func _gain(data: Dictionary) -> String:
 		elif learned or training or completed or rank or (names and not data.get("loot_receipt")):
 			reward_title = "Recent gains"
 		return names[0] if names and not data.get("loot_receipt") and not completed else ""
-	if not live_receipt and data.leader != info.leader and data.party.size() == info.party.size():
+	if rescue_left <= 0. and not live_receipt and data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
 		var former: Dictionary = data.party[int(info.leader)]
-		var fallen: bool = former.hp <= 0 and info.party[int(info.leader)].hp > 0
 		var orders := PARTY_FRAME.resumed_orders(former)
 		var title := "%s leads  ·  %s" % [m.name, m.role]
 		_notice(
 			portrait(m.get("hero_id", ""), CRESTS[int(data.leader)]),
-			former.name + " fell" if fallen else title,
-			"You control " + m.name if fallen or not orders else orders
+			title,
+			"You control " + m.name if not orders else orders
 		)
 		handoff_notice = true
 	if feature:
@@ -1309,6 +1341,11 @@ func _redraw() -> void:
 
 
 func _advance_reward(delta: float) -> void:
+	if rescue_left > 0.:
+		if not receipt_covered and not bag_open and hovered < 0 and sheet.is_visible_in_tree():
+			rescue_left = maxf(0., rescue_left - delta)
+			overlay.queue_redraw()
+		return
 	if reward_left <= 0.:
 		return
 	if not receipt_lines.is_empty() and (receipt_covered or bag_open or hovered >= 0 or not sheet.is_visible_in_tree()):
@@ -1365,7 +1402,7 @@ func _process(delta: float) -> void:
 			overlay.queue_redraw()
 	_advance_skill_tip(delta)
 	_advance_reward(delta)
-	if reward_left > 0 and find_id:
+	if rescue_left <= 0. and reward_left > 0 and find_id:
 		find_button.position = _reward_rect().position + Vector2(4, 4)
 		find_button.size = Vector2(58, 66)
 		find_button.visible = _find_available()
@@ -1864,7 +1901,7 @@ func set_bag_open(value: bool) -> void:
 
 
 func _find_available() -> bool:
-	if bag_open or hovered >= 0 or info.get("combat", false) or finger != -1:
+	if rescue_left > 0. or bag_open or hovered >= 0 or info.get("combat", false) or finger != -1:
 		return false
 	# Only the icon is interactive. Never take a press from a field control.
 	var hit := find_button.get_rect()
@@ -1891,8 +1928,8 @@ func _open_find() -> void:
 func _reward_rect() -> Rect2:
 	# Never cover the action rail, interaction prompts, casts or the centre of the field.
 	var size := sheet.size
-	var extra := clampi(receipt_lines.size() - 2, 0, 2) * 19
-	if handoff_notice and foe and size.x < 940 and size.y > size.x * 1.25 and size.y >= 930.:
+	var extra := 0 if rescue_left > 0. else clampi(receipt_lines.size() - 2, 0, 2) * 19
+	if (handoff_notice or rescue_left > 0.) and foe and size.x < 940 and size.y > size.x * 1.25 and size.y >= 930.:
 		return Rect2(16, size.y - bar_offset - 418, 282, 76)
 	if touch or size.x < 940:
 		return Rect2(size.x - 300, 278 if size.y > size.x * 1.25 else 244, 282, 76 + extra)
@@ -1928,6 +1965,14 @@ func _receipt_heading(width: float) -> String:
 
 func _reward() -> void:
 	var r := _reward_rect()
+	if rescue_left > 0.:
+		_box(r, GOLD)
+		canvas.draw_texture_rect(rescue_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
+		var label := Rect2(r.position + Vector2(66, 12), Vector2(r.size.x - 74, 22))
+		_text(label, fallen_name + " fell", 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+		label.position.y += 25
+		_text(label, "You control " + rescue_name, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+		return
 	if not find_button.visible and receipt_lines.is_empty():
 		r.position.y += clampf((reward_left - 2.54) / 0.26, 0, 1) * 8
 	_box(r, reward_color)
@@ -2077,7 +2122,7 @@ func _paint_overlay() -> void:
 		FOCUS.draw_notice(self, warning)
 	if not bag_open and not info.get("combat") and not warning and not active_circle:
 		preload("res://amber_court.gd").guide(self, sheet.size.x)
-	if not bag_open and reward_left > 0 and hovered < 0:
+	if not bag_open and showing_reward() and hovered < 0:
 		_reward()
 	if inspected_slot >= 0 and not bag_open and not receipt_covered and hovered < 0:
 		PARTY_FRAME.draw_inspection(self, inspected_slot)

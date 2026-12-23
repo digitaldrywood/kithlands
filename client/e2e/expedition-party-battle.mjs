@@ -1045,6 +1045,28 @@ try {
     await page.keyboard.up("w");
     assert.deepEqual(errors, []);
     console.log("PASS · Handoff stops auto-run and preserves manual movement");
+  } else if (process.argv.includes("--fallen-receipt")) {
+    await waitFor(() => recipes.frames >= 4);
+    let updates = 0;
+    await page.route("**/step?*", async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      if (updates === 0) json.loot_receipt = ["+6 gold", "Bread ×2"];
+      if (updates >= 2) {
+        json.party[0].hp = 0;
+        json.leader = 1;
+      }
+      await route.fulfill({ response, json });
+      updates++;
+    });
+    await waitFor((f) => f.leader === 1);
+    await page.waitForTimeout(350);
+    await shot("control");
+    await page.waitForTimeout(2950);
+    await shot("resumed");
+    assert(updates >= 4);
+    assert.deepEqual(errors, []);
+    console.log("PASS · Injected a leader loss during a loot receipt");
   } else if (process.argv.includes("--handoff-race")) {
     let fallen = false;
     let delivered = 0;
@@ -2865,7 +2887,7 @@ try {
   console.log("Recipe tables", JSON.stringify(recipes));
   writeFileSync(join(dir, "events.json"), JSON.stringify(trace, null, 2));
   try {
-    if (page && process.argv.includes("--handoff-race"))
+    if (page && (process.argv.includes("--handoff-race") || process.argv.includes("--fallen-receipt")))
       await page.unrouteAll({ behavior: "wait" });
     await closeProofBrowser(browser, dir);
   } finally {

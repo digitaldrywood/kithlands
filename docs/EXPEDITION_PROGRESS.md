@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Losing the leader during loot
+
+When the leader falls, the HUD names the fallen hero and the new leader. After 2.8 visible seconds the interrupted reward returns with the same reading time and inspection target. A press that began on the item before the handoff cannot open it afterwards. Voluntary swaps leave the loot timer alone.
+
+[Desktop](proofs/expedition-handoff-vsK70kdI/party.webp) and [portrait touch emulation](proofs/expedition-handoff-vsK70kdI/partyt.webp) show the control notice and the resumed receipt. Run node client/e2e/expedition-party-battle.mjs PORT --fallen-receipt with and without --touch. Playwright injects the receipt, HP and leadership changes into a disposable boss fight to test presentation. The headless field_finds test checks time, item identity, covered notices and pointer cancellation.
+
 ## December 23 · Party unlocks
 
 [Both pages after a battle](proofs/expedition-unlocks-nWsVYjwU/party.webp) show Alden’s Riposte and Bulwark on the remapped Y and 0 keys, Rook’s Cinder and Mira’s Deep mend. Each hero earned a talent point. P opens the spellbook and N opens talents. Touch users see names without keyboard shortcuts.

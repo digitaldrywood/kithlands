@@ -348,7 +348,7 @@ static func draw_inspection(hud, slot: int) -> void:
 	var candidates := [Vector2(right, maxf(280., top) if portrait else 244.), Vector2(14, maxf(310., top))]
 	if not portrait:
 		candidates.append(Vector2(right, maxf(10., area.y - extent.y - 120.)))
-	if hud.reward_left > 0:
+	if hud.showing_reward():
 		hud.overlay_areas.append(hud._reward_rect())
 		candidates.insert(0, Vector2(right, maxf(top, hud._reward_rect().end.y + 10.)))
 	if portrait and area.y - extent.y >= 800:

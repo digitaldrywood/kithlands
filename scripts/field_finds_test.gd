@@ -187,6 +187,20 @@ func _run() -> void:
 	hud._gain(handoff)
 	check(hud.receipt_lines == PackedStringArray(["+6 gold", "First ×3", "+4 gold"]), "handoff erased loot")
 	check(hud.find_id == "stack" and is_equal_approx(hud.reward_left, 1.4), "handoff changed inspection or timer")
+	hud.info.party[0].hp = 4
+	handoff.party[0].hp = 0
+	handoff.party[1].hp = 10
+	hud.pressed_find = hud.find_id
+	hud._gain(handoff)
+	check(hud.rescue_left > 0. and hud.rescue_name == "Second" and hud.fallen_name == "First", "missing leader loss")
+	check(not hud.pressed_find and not hud._find_available(), "rescued during item press")
+	hud._advance_reward(5.)
+	check(hud.rescue_left > 0., "loss hidden by overlay")
+	hud.show()
+	hud._advance_reward(3.)
+	check(hud.rescue_left == 0. and is_equal_approx(hud.reward_left, 1.4), "lost reading time during rescue")
+	check(hud.find_id == "stack" and hud.receipt_lines.size() == 3, "lost item on rescue")
+	hud.hide()
 	hud.info = coins
 	coins = coins.duplicate(true)
 	coins.loot_receipt = ["Fourth", "Fifth"]
