@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Waiting for the mixer
+
+In ab968acb the client stops the score, effects and ambient players together. It keeps weak references to their active playbacks so it can exit as soon as the mixer releases them. A 1.2 second wall-clock limit prevents a stuck device from hanging shutdown. Late snapshots no longer start a new score.
+
+In three isolated runs with --headless --fixed-fps 60, the old 0.35 second game timer expired in under one millisecond of real time. The score was still alive on all three exits and each reported 16 music resources in use. After the change I ran godot --headless --fixed-fps 60 --path godot --script "$PWD/scripts/field_audio_test.gd" -- --shutdown twelve times with an active score and overlapping effects. All twelve released playback in 2–103 ms and passed scripts/expedition_qa.awk. This reproduces a timing failure, without establishing that it explains every earlier warning.
+
+The full field_audio_test.gd passed with --quit-after 4800. A bell check missed its fixed deadline once under build load. The station test now waits for the voice count to reach zero with a 2.5 second limit per group. Four consecutive headless field_station_audio_test.gd runs passed. Two hidden Mac Metal runs with FIELD_PIVOT=1 and the Dummy audio driver completed the opening 15 second sample and region transitions without a timeout or leaked playback warning. These checks do not exercise a real audio device.
+
 ## December 23 · Goblin knees
 
 In b57d20e8 the lower three rows of each trouser leg bend with the knee. The waist stays on the hip. The same joint pose drives the cloth during a step, a fall and recovery. The boot solver and the encounter rules are unchanged.
