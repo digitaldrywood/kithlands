@@ -875,6 +875,9 @@ func _check_pearl_and_basalt() -> void:
 		["NacreSpan@1", 0]: [shell],
 		["KilnSpan@2", 0]: [rocks],
 		["KilnSpan@3", 0]: [shell],
+		["PilgrimSpan@1@1500", 0]: [shell],
+		["PilgrimSpan@2", 0]: [rocks],
+		["PilgrimSpan@3", 0]: [shell],
 	}
 	var cool := SOIL.span_lights(spans, "NacreSpan", .69)
 	var warm := SOIL.span_lights(spans, "KilnSpan", .251)
@@ -885,6 +888,41 @@ func _check_pearl_and_basalt() -> void:
 	):
 		push_error("A lamp no longer follows its rail or blocks an opening")
 		failed = true
+	var solar := SOIL.span_lights(spans, "PilgrimSpan", .467)
+	if (
+		solar.size() != 2
+		or not solar[0].origin.is_equal_approx(Vector3(0., 1.086, -3.))
+		or not solar[1].origin.is_equal_approx(Vector3(7., 1.086, 0.))
+	):
+		push_error("Pilgrim lanterns lost their rail setback or blocked a crossing")
+		failed = true
+		return
+	var road := SOIL.bake(Vector2.ZERO, {["PilgrimLamp", 0]: solar})
+	var mid := SOIL.SIZE / 2
+	var step_z := Vector2i.DOWN * int(SOIL.DENSITY)
+	if (
+		road.get_pixelv(mid - step_z * 3).r > .5
+		or road.get_pixelv(mid - step_z * 2).g <= SOIL.NEUTRAL + .05
+		or road.get_pixelv(mid + step_z * 3).r < .99
+		or absf(road.get_pixelv(mid + step_z * 3).g - SOIL.NEUTRAL) > .01
+	):
+		push_error("Pilgrim lantern contact or warm spill missed its rail")
+		failed = true
+	var rig = SOIL._haze(solar, false)
+	var observer := Vector3(0., 0., -2.)
+	rig.follow(observer, false, .3)
+	var lamp: OmniLight3D = rig.lamps[0]
+	if (
+		rig.multimesh.instance_count != 2 or not lamp.visible
+		or lamp.light_energy <= 0. or lamp.light_color.r <= lamp.light_color.b
+	):
+		push_error("Pilgrim lanterns lost their halos or warm actor light")
+		failed = true
+	rig.follow(observer, true, .3)
+	if lamp.visible or lamp.light_energy > 0.:
+		push_error("Pilgrim light followed the player indoors")
+		failed = true
+	rig.free()
 	var bed := SOIL.bake(Vector2.ZERO, {["Scallop", 0]: [shell], ["Basalt", 0]: [rocks]})
 	var at := SOIL.SIZE / 2
 	var step := Vector2i.RIGHT * int(SOIL.DENSITY)

@@ -676,7 +676,9 @@ func _stream_homeland(point: Vector3) -> void:
 	if _active_land != "":
 		materials[_active_land].set_shader_parameter("canopy_or_bed", null)
 		materials.Pool.set_shader_parameter("canopy_or_bed", null)
-		materials.LitSpan.set_shader_parameter("canopy_or_bed", null)
+		for span in [materials.SpanRock, materials.LitSpan]:
+			span.set_shader_parameter("canopy_or_bed", null)
+			span.set_shader_parameter("ground_spill", false)
 		footing.unload()
 		residents.unload(_active_land)
 		for site in prologues[_active_land].hollows + prologues[_active_land].springs:
@@ -728,9 +730,10 @@ func _stream_homeland(point: Vector3) -> void:
 		for key in ["bed_area", "canopy_or_bed"]:
 			materials.Pool.set_shader_parameter(key, materials[next].get_shader_parameter(key))
 		materials.LitSpan.set_shader_parameter("wagon_span", next == "rook")
-		if next in ["fenn", "rook"]:
+		if next in ["fenn", "rook", "sol"]:
+			var crossing: ShaderMaterial = materials.SpanRock if next == "sol" else materials.LitSpan
 			for key in ["bed_area", "canopy_or_bed", "ground_spill"]:
-				materials.LitSpan.set_shader_parameter(key, materials[next].get_shader_parameter(key))
+				crossing.set_shader_parameter(key, materials[next].get_shader_parameter(key))
 		flush()
 		_broad_scatter = false
 		_building_land = false

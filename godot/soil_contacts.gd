@@ -58,6 +58,7 @@ const RADIUS := {
 	"Cache": 1.1,
 	"NacreLamp": .68,
 	"KilnLamp": .51,
+	"PilgrimLamp": .56,
 	"Embers": .54,
 	"Ember": .84
 }
@@ -68,7 +69,7 @@ const RADIUS := {
 const POOLS := {
 	"Votive": 3.4, "Embers": 1.46, "Glowcaps": -3.84, "Azurite": -3.12,
 	"Scallop": -2.65, "Basalt": 3.36,
-	"NacreLamp": -2.35, "KilnLamp": 1.85
+	"NacreLamp": -2.35, "KilnLamp": 1.85, "PilgrimLamp": 2.15
 }
 # The pearl sits in the open lip of the shell, forward of the hinge.
 # This is the shell-local centre of the oval in art/region_origins.py.
@@ -278,7 +279,9 @@ static func span_lights(batches: Dictionary, span: String, setback: float) -> Ar
 					continue
 				if span == "NacreSpan":
 					lamps.append(item.translated_local(Vector3(side * (2.562 + setback), .789, 0.)))
-				else:
+				elif span == "PilgrimSpan":
+					lamps.append(item.translated_local(Vector3(side * (2.533 + setback), 1.086, 0.)))
+				elif span == "KilnSpan":
 					for z: float in [-1.157, .738]:
 						lamps.append(item.translated_local(Vector3(side * (2.834 + setback), .823, z)))
 	return lamps
@@ -308,9 +311,9 @@ static func _haze(lamps: Array[Transform3D], pearl: bool) -> MultiMeshInstance3D
 
 static func apply(region: Node3D, id: String, center: Vector2, batches: Dictionary) -> void:
 	var material: ShaderMaterial = region.materials[id]
-	if id in ["rook", "fenn"]:
+	if id in ["rook", "fenn", "sol"]:
 		var pearl := id == "fenn"
-		var span := "NacreSpan" if pearl else "KilnSpan"
+		var span: String = region.TRADES.SPANS[id]
 		var deck: Mesh = region.library.get(span)
 		var setback := float(deck.get_meta("rail_setback", 0.)) if deck else 0.
 		var lamps := span_lights(batches, span, setback)
@@ -320,7 +323,7 @@ static func apply(region: Node3D, id: String, center: Vector2, batches: Dictiona
 			region._scenery(region.bridge_lights)
 			# Keep these synthetic light anchors out of the mesh batcher.
 			batches = batches.duplicate()
-			batches[["NacreLamp" if pearl else "KilnLamp", 0]] = lamps
+			batches[[span.trim_suffix("Span") + "Lamp", 0]] = lamps
 	var houses := {}
 	for kind in region.BIOMES[id].slice(3, 5):
 		houses[kind] = region.library[kind]
