@@ -154,9 +154,9 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 			if side == "R":
 				_fingers[piece] = piece.transform
 		var bracer := _mount(wrist, "wrists", flip)
-		var frame := Basis(Quaternion(Vector3.UP, FOREARM.normalized()))
-		var radial := frame * Basis.from_scale(Vector3(size, 1., size)) * frame.transposed()
-		bracer.basis = bracer.basis * radial
+		var along := -FOREARM.normalized()
+		var face := Vector3(1., 0., 1.).slide(along).normalized()
+		bracer.basis = bracer.basis * Basis(along.cross(face) * size, along, face * size)
 		if side == "L":
 			_draw_hand = wrist
 			_left = _mount(wrist, "off_hand")

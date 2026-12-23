@@ -101,13 +101,17 @@ func _check_bracers(attire: Node3D, hero: String) -> void:
 			if axis.dot(point) > .26:
 				radius = maxf(radius, point.slide(axis).length())
 		check(radius > .076 * size and radius < .096 * size, label + " wrist radius %f" % radius)
+		var nearest := INF
+		var peak := 0.
 		for vertex in trim.mesh.get_faces():
 			var placed: Vector3 = trim.transform * vertex
-			var source: Vector3 = vertex * Vector3(sign_x, 1., 1.)
-			var expected := source.project(axis) + source.slide(axis) * size
-			if placed.distance_to(expected) > .0001:
-				check(false, label + " ornament separated from bracer")
+			var height := placed.slide(axis).length() / size
+			nearest = minf(nearest, height)
+			peak = maxf(peak, height)
+			if absf(placed.dot(axis) + vertex.y) > .0001:
+				check(false, label + " skewed ornament")
 				break
+		check(nearest < .096 and peak > .114 and peak < .128, label + " unseated setting %f to %f" % [nearest, peak])
 
 
 func _gestures(panel: Tailor) -> void:

@@ -124,9 +124,10 @@ func build(
 			_emblem(Vector3(0, -.04, .06), .023)
 		"wrists":
 			for j in tier:
-				var p := Vector3(.069, -.093 - j * .078, .117 + j * .018)
-				_gem(p, X * .018, Vector3(.021, -.061, .019), Z * .014, trim)
-			_emblem(Vector3(.08, -.144, .123), .024)
+				var at := -.106 - j * .107
+				var p := Vector3(0., at, .107 - .014 * j)
+				_gem(p, X * .017, UP * .025, Z * .011, trim)
+			_emblem(Vector3(0., -.16, .108), .024)
 	if section != "cloak":
 		tool.index()
 	return tool.commit()
