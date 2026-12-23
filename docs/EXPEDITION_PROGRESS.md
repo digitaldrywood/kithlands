@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Backing a mount
+
+[Walk and run on Metal, then Chrome](proofs/expedition-backing-j3c3yuCb/steps.webp). Alden backs his bay across the bridge. The hooves plant in diagonal pairs, and the rider stays lower over the saddle. FIELD_REIN_BACK=1 and ?rein_back=1 replay two speeds using the rider’s usual movement and footing.
+
+Headless field_jump_test.gd --rein-back checks forward to reverse and back again on nine mounts, three rates and three speeds. Each steady reversal kept at least two hooves grounded. The largest saddle excursion fell from 164 mm to 53 mm. The landing checks included --run-landings, --walk-landings, --steer-landings, --landing-stops and --first-stance. The matched rendered sequence covers the bay.
+
 ## December 23 · Weather on buildings
 
 [Vale](proofs/expedition-facades-SPV3ty61/vale.webp), [Rowan](proofs/expedition-facades-SPV3ty61/rowan.webp), [Oren](proofs/expedition-facades-SPV3ty61/oren.webp), [Rime](proofs/expedition-facades-SPV3ty61/rime.webp), [Clinker](proofs/expedition-facades-SPV3ty61/clinker.webp). Each pair shows noon and a local weather front, with Metal above Chrome. The inn roof and awning in Rime collect snow. Seven framed building types now share a registered material per mesh in each terrain kit. Storms reach the visible plaster and timber. Deposits follow the current district and clear on departure.

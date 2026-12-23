@@ -36,6 +36,7 @@ var _coast_recording: CoastRecording
 var _bridge_angles := false
 var _bank_jump := false
 var _bridge_turn := false
+var _backing := false
 var _foot_bridge := false
 
 
@@ -415,7 +416,8 @@ func _tour() -> void:
 	_foot_bridge = OS.get_environment("FIELD_FOOT_BRIDGE") == "1"
 	_bridge_turn = OS.get_environment("FIELD_BRIDGE_TURN") == "1"
 	var bound := _bridge_turn or _foot_bridge or _bridge_angles or OS.get_environment("FIELD_BRIDGE_JUMP") == "1"
-	var riding := OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
+	_backing = OS.get_environment("FIELD_REIN_BACK") == "1"
+	var riding := _backing or OS.get_environment("FIELD_RIDER_GRADE") == "1" or bound
 	var guardian_stride := false
 	var guardian_contact := false
 	var newt_bite := false
@@ -551,7 +553,8 @@ func _tour() -> void:
 		_foot_bridge = "foot_bridge=1" in flags
 		_bridge_turn = "bridge_turn=1" in flags
 		bound = _bridge_turn or _foot_bridge or _bridge_angles or "bridge_jump=1" in flags
-		riding = "rider_grade=1" in flags or bound
+		_backing = "rein_back=1" in flags
+		riding = _backing or "rider_grade=1" in flags or bound
 		pivot = "pivot=1" in flags
 		goblin_turn = "goblin_turn=1" in flags
 		slow_goblin = goblin_turn and "slow_goblin=1" in flags
@@ -641,7 +644,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or chord_study or mend_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or _backing or chord_study or mend_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -2049,6 +2052,45 @@ func _bridge_contact(actor, planted: Dictionary, peaks: Vector3, dt: float) -> V
 	return peaks
 
 
+func _backward_pass(actor, center: Vector3) -> void:
+	actor.set_process(false)
+	var dt := 1. / 60.
+	var heading := Vector3.RIGHT
+	for speed in [1.4674, 6.67]:
+		actor.rotation.y = PI * .5
+		actor.position = center + heading * speed * .43
+		actor.position.y = actor._surface_height(actor.position)
+		actor.goal = actor.position
+		actor._stride.reset(actor.position)
+		var planted := {}
+		var peaks := Vector3.ZERO
+		var slow: bool = speed < 2.
+		var interval := 8 if slow else 3
+		for tick in 120 + 6 * interval:
+			if tick % 6 == 0:
+				actor._stride.sample()
+				actor.goal += heading * speed * (.1 if tick < 60 else -.1)
+			actor.manual_heading = heading
+			actor._process(dt)
+			if tick < 120:
+				continue
+			peaks = _bridge_contact(actor, planted, peaks, dt)
+			if (tick - 120) % interval != 0:
+				continue
+			game.weather.track(game.state, game.actors)
+			var aim: Vector3 = actor.position + Vector3.UP * 1.4
+			game.camera.position = aim + Vector3(-.92, .49, 6.2)
+			_focus_study(aim)
+			await RenderingServer.frame_post_draw
+			var label := "back-%s-%d" % ["walk" if slow else "run", (tick - 120) / interval]
+			var sample := {"camera": _benchmark_camera(), "speed": speed, "frame": tick, "seat_mm": peaks.x * 1000., "slip_mm": peaks.y * 1000., "mount": actor._mount_model, "backing": actor.mount._rein_back}
+			if actor.mount._rein_back < .99:
+				_failed = true
+			_capture_motion(label, sample)
+			if OS.has_feature("web"):
+				await _wait_for_capture(label)
+
+
 func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	var actor = game.actors[lead.id]
@@ -2066,6 +2108,9 @@ func _rider_grade(snapshot: Dictionary, landmark: Vector3, bound: bool) -> void:
 	game.hud.hide()
 	game.sky.hide()
 	actor._pending_heading = Vector3.ZERO
+	if _backing:
+		await _backward_pass(actor, center)
+		return
 	if bound:
 		actor.set_process(false)
 		if _foot_bridge:

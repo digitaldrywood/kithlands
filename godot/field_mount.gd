@@ -159,6 +159,7 @@ var _landing_speed := 0.
 var _braking := -1.
 var _braced_jump := false
 var _walk := 0.
+var _rein_back := 0.
 var _gait_change := 0.
 var _moving := false
 var _recovering := 0.
@@ -183,6 +184,7 @@ class Leg:
 	const SETTLE_STEP := .19
 	const REDIRECT_STEP := .115
 	const SWING_SPEED := 9.
+	const BACKSTEP_SPEED := 11.5
 	const SIDE_REACH := .41
 	const PIVOT_CLEARANCE := .18
 	const SOLE_FORWARD := .063
@@ -338,16 +340,24 @@ class Leg:
 		var walk: float = mount._walk
 		var offset := (.0 if leading else .5) + (.25 if fore else .0)
 		var strike := lerpf(mount._canter_strike(self, cycle), offset, walk)
+		var backing_weight: float = mount._rein_back
+		var diagonal := 0. if leading != fore else .5
+		strike = lerpf(strike, diagonal, backing_weight)
 		var step := fposmod(cycle - strike, 1.)
 		var corner := walk * smoothstep(.45, 1.45, absf(mount._curvature))
 		var lateral := absf(direction.x)
 		var sidestep := smoothstep(.6, 1., lateral) * (1. - walk)
 		var lateral_release := lerpf(.065, .10, smoothstep(.82, 1., limb_scale))
 		var stance := lerpf(.29, .61, walk) - .09 * corner - lateral_release * sidestep
+		stance = lerpf(stance, .515 + .055 * walk, backing_weight)
 		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
 		var flex := sin(PI * recovery)
-		var reach := stride * (stance * .5 - step + smoothstep(0., 1., recovery))
+		var return_phase := smoothstep(0., 1., recovery)
+		var ramp := recovery * (1. - recovery)
+		return_phase += 2. * backing_weight * ramp * ramp * (1. - 2. * recovery)
+		var reach := stride * (stance * .5 - step + return_phase)
 		var curl := flex * flex * (.33 if fore else .25) * limb_scale * (1. - .59 * walk)
+		curl = lerpf(curl, flex * flex * (.095 + .058 * (1. - walk)) * limb_scale, backing_weight)
 		var step_offset := direction * reach
 		var spread := lateral * maxf(0., .18 - absf(rest.x)) * walk
 		spread += lateral * clampf(.34 - absf(rest.x), 0., .13) * sin(PI * walk)
@@ -389,8 +399,11 @@ class Leg:
 			var blend := leap.blend
 			if fore and elapsed >= 0.:
 				var backing := smoothstep(.0, .7, reverse)
-				var release := lerpf(.10 - .035 * lateral, .155, backing)
+				var reach_time := (.59 * limb_scale - clampf(correction.z, 0., .25)) / maxf(.1, mount._landing_speed)
+				var release := lerpf(.10 - .035 * lateral, clampf(reach_time, .085, .155), backing)
 				var transfer := smoothstep(release, release + .15, elapsed)
+				if backing > 0. and not planted:
+					correction = correction.move_toward(Vector3.ZERO, backing * 4. * mount._step_time)
 				blend = lerpf(blend, 1., backing) * (1. - transfer)
 				goal.y += .32 * reverse * weight * transfer * (1. - transfer)
 			elif elapsed >= 0.:
@@ -411,6 +424,10 @@ class Leg:
 			contact = _settle(mount._braking, rest + sole)
 		else:
 			contact = _plant(mount, goal + sole, recovery, reach, leap != null and leap.flight >= 1.)
+			if backing_weight > 0. and contact.distance_to(last_contact) > BACKSTEP_SPEED * mount._step_time:
+				contact = last_contact.move_toward(contact, BACKSTEP_SPEED * mount._step_time)
+				contact.y = maxf(contact.y, .004)
+				planted = false
 			if mount._redirecting > 0. and not planted:
 				var destination := contact
 				contact = last_contact.move_toward(destination, SWING_SPEED * mount._step_time)
@@ -421,7 +438,7 @@ class Leg:
 				contact.y = maxf(height, contact.y)
 				yaw = move_toward(last_yaw, yaw, 8. * mount._step_time)
 				planted = false
-			toe = (1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y)
+			toe = (1.02 if fore else .68) * maxf(tuck, flex * flex * weight * (1. - .68 * backing_weight)) * smoothstep(0., .05, contact.y)
 		if not planted or leap:
 			first_stance = false
 		if mount._braced_jump:
@@ -796,6 +813,11 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_turn_steps(turn, dt, not leap and not _moving and _braking < 0. and movement < .01)
 	if speed > .06:
 		var target_walk := 1. - smoothstep(1.85, 2.95, speed)
+		var reverse := smoothstep(.48, .95, -travel.z / distance)
+		var backing := reverse if _weight < .01 else move_toward(_rein_back, reverse, dt * 3.5)
+		if not leap and backing != _rein_back and _weight >= .01:
+			_gait_change = .21
+		_rein_back = backing
 		if not leap and _weight >= .01 and absf(target_walk - _walk) > .01:
 			_gait_change = .21
 		_walk = target_walk if _weight < .01 else move_toward(_walk, target_walk, dt * 3.)
@@ -804,6 +826,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			_redirecting = .28
 		var lateral_start := smoothstep(0., .6, absf(travel.x) / distance)
 		_cycle = lerpf(.09 * (1. - lateral_start), .18, _walk)
+		_cycle = lerpf(_cycle, .31, _rein_back)
 		for leg in _legs:
 			leg.planted = true
 			leg.first_stance = true
@@ -818,6 +841,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var lateral := absf(_direction.x)
 	var last_spacing := _spacing_scale
 	_spacing_scale = 1. - .28 * lateral
+	stride = lerpf(stride, lerpf(1.34, 1.94, smoothstep(1.5, 6.2, speed)), _rein_back)
 	stride *= _gait.stride * (1. - (.35 + .17 * _walk) * lateral)
 	var outside_arc := absf(_curvature * _legs[1].rest.x) * (1. - _walk) * maxf(0., _direction.z)
 	stride /= 1. + minf(.14, outside_arc)
@@ -857,7 +881,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var gait := _weight * (1. - air)
 	var breath := .005 * sin(2.1 * _time) * (1. - gait)
 	var bounce := gait * (1. - .42 * lateral) * (1. - .74 * _walk)
-	var crest := cos(beat + _gait.phase)
+	bounce *= 1. - .72 * _rein_back
+	var crest := lerpf(cos(beat + _gait.phase), -cos(2. * beat), _rein_back)
 	var rise: float = bounce * (_gait.rise * crest - _gait.drop)
 	var support: float = minf(5.25 * _gait.rise, .30) * bounce * (1. - crest)
 	var response := lerpf(rider_lift, support, 1. - exp(-36. * dt))
@@ -889,7 +914,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_rider_roll = lerpf(_rider_roll, shift_roll, 1. - exp(-dt * 11.))
 	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, .32 * (_pivot_rider - turn_lean), _rider_roll - .22 * _bank)
 	var audible := not leap and speed > .2 and distance <= .95
-	var individual := _walk > 0. or _gait_change > 0.
+	var individual := _walk > 0. or _gait_change > 0. or _rein_back > 0.
+	var paired := _rein_back >= 1. and _gait_change <= 0.
 	for i in _legs.size():
 		var leg := _legs[i]
 		var raised := leg.contact.y > .0001
@@ -902,9 +928,9 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 					leap.hind_landed = true
 				var sole := Vector3(0., -leg.rest.y, leg.SOLE_FORWARD)
 				leap.hoof_landed.emit(leg.fore, leg.foot.to_global(sole))
-		if audible and individual and raised and leg.contact.y <= .0001:
+		if audible and individual and raised and leg.contact.y <= .0001 and (not paired or leg.fore):
 			hoof_position = leg.contact
-			hoofbeat.emit(false)
+			hoofbeat.emit(paired)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
 	_crest.rotation.y = .67 * _pivot_neck - .78 * turn_lean
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + (leap.neck_pitch if leap else 0.)

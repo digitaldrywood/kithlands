@@ -441,6 +441,13 @@ func _run() -> void:
 			print("Turning jumps checked for ", data.stories.size(), " origins")
 			quit(int(failed))
 			return
+	if "--rein-back" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for card in CAREERS.roster():
+			for rate in [30, 60, 120]:
+				_rein_back(card, economy.mounts[card.id].model, rate)
+		if "--rein-back" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--reverse" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for card in CAREERS.roster():
 			for rate in [30, 60, 120]:
@@ -577,6 +584,7 @@ func _run() -> void:
 							_bend_contact(rider, model, rate, soles, speed, true, card.id)
 				if running_landings or all:
 					_moving_landing(rider, profile, model, rate, soles)
+					_moving_landing(rider, profile, model, rate, soles, 6.67)
 				if walking_landings or all:
 					for speed in [.72, 1.4674, 2., 2.25, 2.5, 2.75, 2.9]:
 						_moving_landing(rider, profile, model, rate, soles, speed)
@@ -1665,6 +1673,76 @@ func _canter_lead(model: String, rate: int) -> void:
 	print(label)
 	check(peak < 21. and clearance > .14 and drift < .08, label)
 	mount.free()
+
+
+func _rein_back(card: Dictionary, model: String, rate: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.set_mount(model)
+	var mount = actor.mount
+	var dt := 1. / rate
+	var soles := {}
+	var beats := [0, 0]
+	mount.hoofbeat.connect(func(pair: bool): beats[int(pair)] += 1)
+	for leg in mount._legs:
+		soles[leg] = leg.contact - leg.rest
+	for speed in [1.4674, 3.4, 6.67]:
+		var support := 4
+		var unpaired := 0
+		var impacts := 0
+		var drift := 0.
+		var height := Vector2(INF, -INF)
+		var previous := {}
+		var fit := Vector3.ZERO
+		var pitch := 0.
+		var peak := 0.
+		var sounds := []
+		for tick in 4 * rate:
+			var backing := tick >= rate and tick < 3 * rate
+			if tick % (rate / 10) == 0:
+				actor._stride.sample()
+				actor.goal.z += (-speed if backing else speed) * .1
+			actor.manual_heading = Vector3.BACK
+			actor._process(dt)
+			var lean: float = actor.bones.get_bone_pose_rotation(actor.bones._ids.Traveler).get_euler().x
+			if tick > 0:
+				peak = maxf(peak, absf(lean - pitch) * rate)
+			pitch = lean
+			var grip := _rider_grip(actor, model)
+			fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
+			if tick < 2 * rate:
+				beats.fill(0)
+				continue
+			if not backing:
+				continue
+			if tick == 3 * rate - 1:
+				sounds = beats.duplicate()
+			height = _span(height, mount.seat.origin.y)
+			var mask := 0
+			for index in 4:
+				var leg = mount._legs[index]
+				if leg.contact.y > .0001:
+					previous.erase(leg)
+					continue
+				mask |= 1 << index
+				var sole: Vector3 = leg.foot.to_global(soles[leg])
+				if previous.has(leg):
+					drift = maxf(drift, previous[leg].distance_to(sole) * rate)
+				elif tick > 2 * rate:
+					impacts += 1
+				previous[leg] = sole
+			support = mini(support, previous.size())
+			if mask not in [6, 9, 15]:
+				unpaired += 1
+		var label := "%s %d Hz %.3f m/s backing support %d unpaired %d drift %.4f rise %.3f impacts %d sound %s pitch %.3f fit %s" % [model, rate, speed, support, unpaired, drift, height.y - height.x, impacts, sounds, peak, fit]
+		print(label)
+		check(support >= 2 and not unpaired and drift < .08, label + " diagonal support")
+		check(height.y - height.x < .065 and peak < 4., label + " saddle")
+		check(fit.x < .002 and fit.y < .002 and fit.z < .002, label + " rider contact")
+		check(impacts >= 2 and sounds[0] == 0 and absi(2 * sounds[1] - impacts) <= 2, label + " hoofbeats")
+	actor.free()
 
 
 func _rider_reversal(card: Dictionary, model: String, rate: int) -> void:
