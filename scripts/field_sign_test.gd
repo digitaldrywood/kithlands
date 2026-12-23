@@ -213,7 +213,7 @@ func _run() -> void:
 	assert(not Sign.caption_bounds(camera, instructor).intersects(Sign._head_bounds(camera, actor)))
 	actor.position.x = 3.
 	Sign.arrange_captions(camera, [instructor], actor)
-	assert(instructor.offset.is_zero_approx())
+	assert(instructor.offset.is_zero_approx() and not instructor.no_depth_test)
 	var host := {"cue": instructor}
 	assert(Sign.resident_hit([host], camera, cursor).get("page", "") == "circle")
 	host.exchange = true
@@ -222,9 +222,13 @@ func _run() -> void:
 	Sign.arrange_captions(camera, [instructor], actor, block)
 	var shifted := Sign.caption_bounds(camera, instructor)
 	assert(not shifted.intersects(block))
+	for frame in 10:
+		Sign.arrange_captions(camera, [instructor], actor, block)
+		assert(instructor.no_depth_test and Sign.caption_bounds(camera, instructor) == shifted)
+		assert(Sign.caption_bounds(camera, instructor, false).has_point(cursor))
 	assert(Sign.resident_hit([host], camera, shifted.get_center()).get("page") == "exchange")
 	Sign.arrange_captions(camera, [instructor], actor)
-	assert(instructor.offset.is_zero_approx())
+	assert(instructor.offset.is_zero_approx() and not instructor.no_depth_test)
 	var reserved: Array[Rect2] = [block]
 	Sign.instructor(instructor, camera, reserved)
 	var moved := Sign.caption_bounds(camera, instructor)

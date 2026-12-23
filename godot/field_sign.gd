@@ -70,7 +70,7 @@ func _icon(site: Dictionary) -> Texture2D:
 	return TRAVEL
 
 
-static func caption_bounds(camera: Camera3D, tag: Label3D) -> Rect2:
+static func caption_bounds(camera: Camera3D, tag: Label3D, shifted := true) -> Rect2:
 	var at := tag.global_position
 	if camera.is_position_behind(at):
 		return Rect2()
@@ -82,7 +82,8 @@ static func caption_bounds(camera: Camera3D, tag: Label3D) -> Rect2:
 	size += Vector2.ONE * tag.outline_size * 2
 	var scale := pixels * tag.pixel_size * tag.global_basis.y.length()
 	size *= scale
-	center += tag.offset * Vector2(1., -1.) * scale
+	if shifted:
+		center += tag.offset * Vector2(1., -1.) * scale
 	return Rect2(center - size * .5, size)
 
 
@@ -119,6 +120,12 @@ static func clearances(camera: Camera3D, party: Array, actors: Dictionary) -> Ar
 	return areas
 
 
+static func _place_caption(tag: Label3D, offset: Vector2) -> void:
+	if tag.offset != offset:
+		tag.offset = offset
+	tag.show()
+
+
 static func cast_caption(
 	camera: Camera3D, tag: Label3D, areas: Array[Rect2], touch: bool, caster: Node3D = null
 ) -> void:
@@ -140,8 +147,7 @@ static func cast_caption(
 	var pixels := anchor.distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
 	var scale := (16. if touch else 14.) / tag.font_size
 	tag.pixel_size = scale / maxf(.001, pixels * tag.global_basis.y.length())
-	tag.offset = Vector2.ZERO
-	var bounds := caption_bounds(camera, tag)
+	var bounds := caption_bounds(camera, tag, false)
 	var step := bounds.size + Vector2(4., 3.)
 	var origin := bounds.position
 	var columns := [0., -.25, .25, -.5, .5, -1., 1.] if tag.text.contains("\n") else [0., -1., 1.]
@@ -149,17 +155,15 @@ static func cast_caption(
 		for row in [0, -1, -2, -3, 1, 2]:
 			bounds.position = (origin + Vector2(side, row) * step).clamp(screen.position, screen.end - bounds.size)
 			if _clear(bounds, areas):
-				tag.offset = (bounds.position - origin) * Vector2(1., -1.) / scale
-				tag.show()
+				_place_caption(tag, (bounds.position - origin) * Vector2(1., -1.) / scale)
 				areas.append(bounds)
 				return
-	tag.show()
-	areas.append(caption_bounds(camera, tag))
+	_place_caption(tag, Vector2.ZERO)
+	areas.append(Rect2(origin, bounds.size))
 
 
 static func enemy_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2]) -> void:
-	tag.offset = Vector2.ZERO
-	var bounds := caption_bounds(camera, tag)
+	var bounds := caption_bounds(camera, tag, false)
 	var screen := camera.get_viewport().get_visible_rect().grow(-3.)
 	var row := bounds.size.y + 2.
 	var scale := tag.pixel_size * tag.global_basis.y.length()
@@ -175,11 +179,12 @@ static func enemy_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2]) -
 		if not screen.encloses(bounds):
 			break
 		if _clear(bounds, areas):
+			var offset := Vector2.ZERO
 			if bounds.position != origin:
 				var at := tag.global_position
 				var pixels := camera.unproject_position(at).distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
-				tag.offset = (bounds.position - origin) * Vector2(1., -1.) / maxf(.001, pixels * scale)
-			tag.show()
+				offset = (bounds.position - origin) * Vector2(1., -1.) / maxf(.001, pixels * scale)
+			_place_caption(tag, offset)
 			areas.append(bounds)
 			return
 		bounds.position.y -= row
@@ -217,8 +222,6 @@ static func arrange_captions(camera: Camera3D, tags: Array[Label3D], leader: Nod
 
 
 static func instructor(tag: Label3D, camera: Camera3D, areas: Array[Rect2] = []) -> void:
-	tag.offset = Vector2.ZERO
-	tag.no_depth_test = false
 	if not camera:
 		return
 	var depth := -camera.to_local(tag.global_position).z
@@ -230,12 +233,13 @@ static func instructor(tag: Label3D, camera: Camera3D, areas: Array[Rect2] = [])
 	var px := 2.0 * depth * tan(deg_to_rad(camera.fov * .5)) / screen.size.y
 	var scale_y := tag.global_basis.y.length()
 	tag.pixel_size = minf(.007, px * 18. / (tag.font_size * scale_y))
-	var bounds := caption_bounds(camera, tag)
+	var bounds := caption_bounds(camera, tag, false)
 	var limit := screen.grow(-7.)
-	tag.visible = limit.encloses(bounds)
-	if not tag.visible:
+	if not limit.encloses(bounds):
+		tag.hide()
 		return
 	var safe := bounds
+	var offset := Vector2.ZERO
 	if not _clear(bounds, areas):
 		var nearest := INF
 		for area in areas:
@@ -251,8 +255,11 @@ static func instructor(tag: Label3D, camera: Camera3D, areas: Array[Rect2] = [])
 					safe = candidate
 					nearest = distance
 		var shift := safe.get_center() - point
-		tag.offset = shift * Vector2(1., -1.) * px / (tag.pixel_size * scale_y)
-		tag.no_depth_test = not tag.offset.is_zero_approx()
+		offset = shift * Vector2(1., -1.) * px / (tag.pixel_size * scale_y)
+	var raised := not offset.is_zero_approx()
+	if tag.no_depth_test != raised:
+		tag.no_depth_test = raised
+	_place_caption(tag, offset)
 	areas.append(safe)
 
 
