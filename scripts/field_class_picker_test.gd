@@ -483,6 +483,7 @@ func _check_paired_lessons(gallery: Founding) -> void:
 	gallery.ordered.connect(func(order): commands.append(order))
 	gallery.alternate = 1
 	var hero: Dictionary = gallery.roster[gallery.index]
+	hero.classes[gallery.path].starter_prop = "Stonecut"
 	gallery._arrived(hero.id, true)
 	gallery._returned_at = -1000
 	gallery.nickname.insert_text_at_caret("RiverwatcherFox")
@@ -497,8 +498,19 @@ func _check_paired_lessons(gallery: Founding) -> void:
 	gallery.nickname.release_focus()
 	gallery.armor_button.pressed.emit()
 	assert(gallery.actor.attire.relics.inspect_hands)
+	var palm := gallery.actor.rig.find_child("WristR", true, false) as MeshInstance3D
+	var relax := palm.find_blend_shape_by_name("Relax")
+	assert(relax >= 0)
+	gallery.actor._process(.05)
+	assert(not gallery.actor.attire.relics.hand.visible)
+	assert(palm.get_blend_shape_value(relax) > 0. and palm.get_blend_shape_value(relax) < .5)
+	for tick in 3:
+		gallery.actor._process(.05)
+	assert(is_equal_approx(palm.get_blend_shape_value(relax), 1.))
 	gallery._practice()
 	assert(gallery.actor.practicing and not gallery.actor.attire.relics.inspect_hands)
+	gallery.actor._process(1. / 60.)
+	assert(gallery.actor.attire.relics.hand.visible and is_zero_approx(palm.get_blend_shape_value(relax)))
 	gallery._cancel_practice()
 	assert(gallery.actor.attire.relics.inspect_hands)
 	gallery._practice()

@@ -51,6 +51,9 @@ var volley := preload("res://field_volley.gd").new()
 var charm := MeshInstance3D.new()
 var caster := false
 var inspect_hands := false
+var _palm: MeshInstance3D
+var _relax_shape := -1
+var _relax_time := 0.
 var _swing := 0.0
 var _weight := 0.
 var _wrist := Vector3.ZERO
@@ -107,7 +110,9 @@ func setup(body: Node3D) -> void:
 				prop.mesh.surface_set_material(i, FINISH.shared(surface))
 			library[str(prop.name)] = prop.mesh
 		source.free()
-	body.get_node("GloveR/WristR").add_child(hand)
+	_palm = body.get_node("GloveR/WristR")
+	_relax_shape = _palm.find_blend_shape_by_name("Relax")
+	_palm.add_child(hand)
 	hand.name = "Gripped"
 	hand.position = Vector3(.024, -.323, .132)
 	body.add_child(charm)
@@ -164,7 +169,7 @@ func fit(equipped: Dictionary, role: String) -> void:
 					model = "Wardpick"
 	hand.mesh = library.get(model)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
-	hand.visible = hand.mesh != null
+	hand.visible = hand.mesh != null and not inspect_hands
 	var token: String = equipped.get("details", {}).get("charm", {}).get("icon", "")
 	var keepsake := KEEPSAKE_MESH.for_icon(token)
 	charm.mesh = keepsake
@@ -178,6 +183,9 @@ func animate(
 	dt: float, phase: float, moving: float, hit: float, working: bool, flourish := 0.
 ) -> void:
 	harness.animate(working or inspect_hands)
+	if _relax_shape >= 0 and (inspect_hands or _relax_time > 0.):
+		_relax_time = minf(.18, _relax_time + dt) if inspect_hands and not working else 0.
+		_palm.set_blend_shape_value(_relax_shape, smoothstep(0., .18, _relax_time))
 	if hand.mesh:
 		# Stow at work. The prop inherits the full arm and elbow animation.
 		hand.visible = not working and not inspect_hands

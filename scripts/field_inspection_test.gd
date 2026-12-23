@@ -52,7 +52,7 @@ func _run() -> void:
 				"upgrade": 3, "gem": "test",
 			})
 		panel.actor.attire.refresh(kit, row.role, row.title, row)
-		for slot in ["ring_1", "ring_2", "hands", "feet", "off_hand", "main_hand", "head"]:
+		for slot in ["ring_1", "ring_2", "hands", "wrists", "feet", "off_hand", "main_hand", "head"]:
 			await _pose(panel, slot)
 		panel.actor.bones.study = null
 		_survey(panel.actor, row.id)
@@ -161,7 +161,7 @@ func _mirror(panel: Control, row: Dictionary) -> void:
 func _pose(panel: Control, slot: String) -> void:
 	panel._point_at(slot)
 	var wearer: Node3D = panel.actor
-	var hide := slot in ["ring_1", "ring_2", "hands"]
+	var hide := slot in ["ring_1", "ring_2", "hands", "wrists"]
 	var before := Quaternion.IDENTITY
 	var node: String = "WristL" if slot == "ring_1" else "WristR"
 	var bones: Skeleton3D = wearer.bones
@@ -175,6 +175,11 @@ func _pose(panel: Control, slot: String) -> void:
 		if tick == 23:
 			before = bones.get_bone_pose_rotation(point)
 	check(wearer.attire.relics.hand.visible != hide, panel.who + " " + slot + " wrong held item")
+	var palm := wearer.rig.find_child("WristR", true, false) as MeshInstance3D
+	var relax := palm.find_blend_shape_by_name("Relax")
+	check(relax >= 0, panel.who + " missing stowed grip")
+	if relax >= 0:
+		check(is_equal_approx(palm.get_blend_shape_value(relax), float(hide)), panel.who + " " + slot + " wrong grip")
 	if slot.begins_with("ring"):
 		check(panel._tracking.name.begins_with("Fitted"), panel.who + " lost fitted " + slot)
 		check(before.angle_to(bones.get_bone_pose_rotation(point)) > .06, panel.who + " stiff wrist")

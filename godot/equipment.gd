@@ -417,6 +417,8 @@ func _process(dt: float) -> void:
 			# Show the bezel on the outside of the hand. Keep drag offsets.
 			heading -= .55 if who == "fenn" else .19
 			heading += 1.50 if slot == "ring_1" else -1.58
+			if who == "fenn" and is_instance_valid(_tracking) and _tracking.name == &"WristR":
+				heading += .30
 		actor.rotation.y = lerp_angle(actor.rotation.y, heading, 1 - exp(-17 * dt))
 		if is_instance_valid(_tracking) and _tracking.mesh and _tracking.visible:
 			# Keep a small moving accessory in frame as the player turns.

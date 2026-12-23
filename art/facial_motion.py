@@ -246,9 +246,10 @@ def _web(hand, side, size, color, upper, lower):
         light = 0.59 + (0.38 if i % 28 >= 21 else 0)
         hand.colors[idx] = (r * light, g * light, b * light, 1.0)
         if side < 0:
-            for key, pose in zip(("Release", "Relax"), poses[1:]):
-                delta = pose[i] - point
-                targets(hand, key)[idx] = V((delta.x, -delta.z, delta.y))
+            delta = poses[1][i] - point
+            targets(hand, "Release")[idx] = V((delta.x, -delta.z, delta.y))
+        delta = poses[2][i] - point
+        targets(hand, "Relax")[idx] = V((delta.x, -delta.z, delta.y))
 
 
 def _curve(hand, side, bent, free, radii, shade, claw, relaxed=None):
@@ -298,10 +299,10 @@ def _curve(hand, side, bent, free, radii, shade, claw, relaxed=None):
             for a, b in zip((last or []) + base, (prev_open if last else []) + opened):
                 delta = b - a
                 release[hand.lookup[tuple(a), color]] = V((delta.x, -delta.z, delta.y))
-            relax = targets(hand, "Relax")
-            for a, b in zip((last or []) + base, (prev_rest or []) + resting):
-                d = b - a
-                relax[hand.lookup[tuple(a), color]] = V((d.x, -d.z, d.y))
+        relax = targets(hand, "Relax")
+        for a, b in zip((last or []) + base, (prev_rest or []) + resting):
+            d = b - a
+            relax[hand.lookup[tuple(a), color]] = V((d.x, -d.z, d.y))
         prev_rest = resting
         last = base
         prev_open = opened
