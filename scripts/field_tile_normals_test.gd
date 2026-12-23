@@ -1,10 +1,42 @@
 extends SceneTree
 
 const LAND := preload("res://wilderness.gd")
+const FLOORS := preload("res://homeland_terrain.gd")
 
 
 func _initialize() -> void:
 	call_deferred("run")
+
+
+func _pool_matches(tile: LAND.TerrainTile, band: int) -> bool:
+	var floor_data := tile.ground.surface_get_arrays(0)
+	var bed: PackedVector3Array = floor_data[Mesh.ARRAY_VERTEX]
+	var triangles: PackedInt32Array = floor_data[Mesh.ARRAY_INDEX]
+	if band == 2 or tile.ground.get_aabb().position.y > LAND.WATER_LEVEL + FLOORS.SHORE_MARGIN:
+		return tile.pool == null
+	if not tile.pool:
+		return false
+	var pool := tile.pool.surface_get_arrays(0)
+	var points: PackedVector3Array = pool[Mesh.ARRAY_VERTEX]
+	var shore: PackedVector2Array = pool[Mesh.ARRAY_TEX_UV]
+	var kept: PackedInt32Array = pool[Mesh.ARRAY_INDEX]
+	if points.size() != bed.size() or shore.size() != bed.size():
+		return false
+	for i in points.size():
+		if points[i] != Vector3(bed[i].x, LAND.WATER_LEVEL, bed[i].z):
+			return false
+		if absf(FLOORS.LEVEL - shore[i].y - (LAND.WATER_LEVEL - bed[i].y)) > .00001:
+			return false
+	var cursor := 0
+	for i in range(0, triangles.size(), 3):
+		var lowest := minf(bed[triangles[i]].y, minf(bed[triangles[i + 1]].y, bed[triangles[i + 2]].y))
+		if lowest > LAND.WATER_LEVEL + FLOORS.SHORE_MARGIN:
+			continue
+		for j in 3:
+			if cursor >= kept.size() or triangles[i + j] != kept[cursor]:
+				return false
+			cursor += 1
+	return cursor == kept.size()
 
 
 func _tracks(land: Node3D, family: int, centers: Array) -> bool:
@@ -20,8 +52,12 @@ func _tracks(land: Node3D, family: int, centers: Array) -> bool:
 	var size := LAND.TILE
 	for z in range(centers.front() - size, centers.back() + size, size):
 		var nearby: Array[Rect2] = [Rect2(-5., -200., 10., 800.), Rect2(6., z - 8., 16., 16.), Rect2(6., z + 12., 16., 16.)]
-		var mesh: ArrayMesh = land._terrain_mesh(Vector2(0., z), nearby)
-		var arrays := mesh.surface_get_arrays(0)
+		var band: int = land._district(z + size / 2)
+		var tile: LAND.TerrainTile = land._terrain_mesh(Vector2(0., z), nearby, band)
+		if not _pool_matches(tile, band):
+			push_error("Invalid waterline at %s %d" % [key, z])
+			return false
+		var arrays := tile.ground.surface_get_arrays(0)
 		var tracks: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 		var districts: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
 		if tracks.size() != (size + 1) ** 2 or tracks.size() != districts.size():
@@ -40,7 +76,7 @@ func _tracks(land: Node3D, family: int, centers: Array) -> bool:
 				return false
 			for i in size + 1:
 				var index := start + i
-				var pair := [tracks[index], districts[index]]
+				var pair := [tracks[index], districts[index], arrays[Mesh.ARRAY_VERTEX][index].y]
 				if j == 0 and edge.has(i):
 					if pair != edge[i]:
 						return false

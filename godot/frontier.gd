@@ -4,6 +4,7 @@ extends "res://region.gd"
 const WorldPacks := preload("res://world_packs.gd")
 const TILE := WorldPacks.TERRAIN_TILE
 const TERRAIN_CACHE_LIMIT := 48
+const WATER_LEVEL := -.34
 const HOUSES := {
 	"reef": ["Glasshouse", "Lodge", "Stilthouse", "Kiln", "Watch"],
 	"grove": ["Bower", "Foundry", "Nesthouse", "Ranger", "Apothecary"],
@@ -46,7 +47,7 @@ var _tiles: Dictionary = {}
 var _outskirts: Dictionary = {}
 var _stream_center := Vector2i.ZERO
 var _tile_indices := PackedInt32Array()
-var _terrain_cache: Dictionary[Vector2, ArrayMesh] = {}
+var _terrain_cache: Dictionary[Vector2, TerrainTile] = {}
 var _progress: Dictionary = {}
 var _markers: Dictionary = {}
 var _globes: Array[Node3D] = []
@@ -55,6 +56,11 @@ var _roads: Array[Color] = []
 var _focus: Node3D
 var _pilot: Dictionary = {}
 var _initialized := false
+
+
+class TerrainTile:
+	var ground := ArrayMesh.new()
+	var pool: ArrayMesh
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
@@ -320,19 +326,14 @@ func _blend(z: float) -> float:
 	return clampf((z + 160) / 80 - 0.5, 0, 3)
 
 
-func _terrain_mesh(corner: Vector2, nearby: Array[Rect2]) -> ArrayMesh:
+func _terrain_mesh(corner: Vector2, nearby: Array[Rect2], band: int) -> TerrainTile:
 	var points := PackedVector3Array()
 	var colors := PackedColorArray()
 	var tracks := PackedVector2Array()
 	var districts := PackedVector2Array()
 	var normals := PackedVector3Array()
 	if _tile_indices.is_empty():
-		for j in range(1, TILE + 1):
-			for i in range(1, TILE + 1):
-				var n := j * (TILE + 1) + i
-				_tile_indices.append_array(
-					PackedInt32Array([n - TILE - 2, n - TILE - 1, n, n - TILE - 2, n, n - 1])
-				)
+		_tile_indices = LAND._grid(TILE, TILE)
 	var heights := PackedFloat32Array()
 	for j in range(-1, TILE + 2):
 		var blend := _blend(corner.y + j)
@@ -384,26 +385,50 @@ func _terrain_mesh(corner: Vector2, nearby: Array[Rect2]) -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV] = tracks
 	arrays[Mesh.ARRAY_TEX_UV2] = districts
 	arrays[Mesh.ARRAY_INDEX] = _tile_indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	var tile := TerrainTile.new()
+	tile.ground.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	if band == 2 or tile.ground.get_aabb().position.y > WATER_LEVEL + LAND.SHORE_MARGIN:
+		return tile
+	var shore_uv := PackedVector2Array()
+	shore_uv.resize(points.size())
+	for index in points.size():
+		shore_uv[index] = Vector2(0., LAND.LEVEL + points[index].y - WATER_LEVEL)
+		points[index].y = WATER_LEVEL
+	normals.fill(Vector3.UP)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = null
+	arrays[Mesh.ARRAY_TEX_UV] = shore_uv
+	arrays[Mesh.ARRAY_TEX_UV2] = null
+	arrays[Mesh.ARRAY_INDEX] = LAND._exposed(TILE, TILE, shore_uv, LAND.Layer.WATER)
+	tile.pool = ArrayMesh.new()
+	tile.pool.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return tile
 
 
 func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 	if not _terrain_cache.has(corner):
 		if _terrain_cache.size() >= TERRAIN_CACHE_LIMIT:
 			_terrain_cache.erase(_terrain_cache.keys()[0])
-		_terrain_cache[corner] = _terrain_mesh(corner, nearby)
+		_terrain_cache[corner] = _terrain_mesh(corner, nearby, band)
+	var tile := _terrain_cache[corner]
 	var earth := MeshInstance3D.new()
-	earth.mesh = _terrain_cache[corner]
+	earth.mesh = tile.ground
 	earth.material_override = materials.Ground
 	earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(earth)
+	if band != 2 and not tile.pool:
+		return
 	var water := MeshInstance3D.new()
-	water.mesh = PlaneMesh.new()
-	water.mesh.size = Vector2.ONE * TILE
-	water.material_override = materials.Lava if band == 2 else materials.Pool
-	water.position = Vector3(corner.x + TILE / 2, -0.34, corner.y + TILE / 2)
+	if band == 2:
+		water.mesh = PlaneMesh.new()
+		water.mesh.size = Vector2.ONE * TILE
+		water.material_override = materials.Lava
+		water.position = Vector3(corner.x + TILE / 2, WATER_LEVEL, corner.y + TILE / 2)
+	else:
+		water.mesh = tile.pool
+		water.material_override = materials.Pool
+		water.extra_cull_margin = .03
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(water)
 

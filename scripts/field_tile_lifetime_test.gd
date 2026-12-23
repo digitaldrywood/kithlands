@@ -51,12 +51,31 @@ func _run() -> void:
 	quit(int(failed))
 
 
+func _check_rim(land) -> bool:
+	if land._outskirts.size() != 16:
+		return false
+	for cell: Vector2i in land._outskirts:
+		var tile: Node3D = land._outskirts[cell]
+		var corner: Vector2 = Vector2(cell) * land.TILE
+		var cached = land._terrain_cache[corner]
+		var lava: bool = land._district(corner.y + land.TILE / 2) == 2
+		if tile.get_child_count() != (2 if lava or cached.pool else 1):
+			return false
+		if tile.get_child(0).mesh != cached.ground:
+			return false
+		if lava and not tile.get_child(1).mesh is PlaneMesh:
+			return false
+		if cached.pool and tile.get_child(1).mesh != cached.pool:
+			return false
+	return true
+
+
 func _visit(land, point: Vector3) -> void:
 	land.follow(point)
 	var old: Array = land._tiles.values()
 	var surface: Mesh = old[0].get_child(0).mesh
 	var rim: Array = land._outskirts.values()
-	if rim.size() != 16 or rim.any(func(tile): return tile.get_child_count() != 2):
+	if not _check_rim(land):
 		push_error("Missing distant ground or duplicate dressing at " + str(point))
 		failed = true
 	var count: int = land.find_children("*", "", true, false).size()
