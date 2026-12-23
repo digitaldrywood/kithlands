@@ -151,12 +151,13 @@ func _run() -> void:
 			_check(climate.active == id and climate.daylight.key[2] == front, label + "wrong weather")
 			_check(weather.sun.light_energy > 0 and weather.sky.fog_density > 0, label + "unlit or missing haze")
 			_check(weather.backdrop.get_shader_parameter("horizon") == weather.sky.fog_light_color, label + "sky seam")
-			var snowy_day := id == "vara" and weather.current == 1 and RenderingServer.get_current_rendering_method() == "gl_compatibility"
-			var opacity := .68 if id == "fenn" else (.72 if snowy_day else 1.)
+			var base := .68 if id == "fenn" else 1.
+			var day_fill: bool = weather.current == 1 and RenderingServer.get_current_rendering_method() == "gl_compatibility"
+			var opacity: float = Climate.COMPATIBILITY_DAY_SHADOWS.get(id, base) if day_fill else base
 			_check(is_equal_approx(weather.sun.shadow_opacity, opacity), label + "outdoor shadows")
-			if id == "vara":
+			if id in Climate.COMPATIBILITY_DAY_SHADOWS:
 				climate.update(Vector3.ZERO, id, true, true, report)
-				_check(is_equal_approx(weather.sun.shadow_opacity, 1.), label + "indoor shadows")
+				_check(is_equal_approx(weather.sun.shadow_opacity, base), label + "indoor shadows")
 				climate.update(Vector3.ZERO, id, true, false, report)
 				_check(is_equal_approx(weather.sun.shadow_opacity, opacity), label + "leaving shelter")
 			_check(weather.shelf.visible == (id == "fenn"), label + "reef shelf")

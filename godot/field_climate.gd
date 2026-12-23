@@ -1,5 +1,12 @@
 extends Node
 ## Sun, haze, particles and original stereo loops follow the current world.
+const COMPATIBILITY_DAY_SHADOWS := {
+	"mira": .78,
+	"fenn": .46,
+	"rook": .8,
+	"sol": .86,
+	"vara": .66
+}
 const PALETTES := {
 	"delta": ["ffda90", "a5cfe8", "c29569", "ffe2a6", 1.04, .002, "river"],
 	"alden": ["ffdba8", "abc5d0", "698693", "ffc65d", 1.25, 0.004, "river"],
@@ -186,17 +193,19 @@ func update(
 		look = {"moon": 2, "rain": 0, "sun": 1}.get(report.look, look)
 	var place: String = report.get("place", "")
 	var road := place if place == "delta" or ROAD_LIGHT.has(place) else ""
-	if not initialized or road != district or zone != active or look != environment.current:
+	var changed: bool = not initialized or road != district or zone != active or look != environment.current
+	if changed:
 		initialized = true
 		district = road
 		daylight.key.clear()
 		environment.current = look
 		active = zone
 		change()
-	if zone == "vara" and look == 1 and RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		var opacity := 1. if sheltered else .72
-		if not is_equal_approx(environment.sun.shadow_opacity, opacity):
-			environment.sun.shadow_opacity = opacity
+	if changed or sheltered != indoors:
+		var opacity := .68 if zone == "fenn" else 1.
+		if look == 1 and not sheltered and road.is_empty() and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			opacity = COMPATIBILITY_DAY_SHADOWS.get(zone, opacity)
+		environment.sun.shadow_opacity = opacity
 	if report:
 		daylight.render(environment, zone, ROAD_LIGHT.get(district, PALETTES.get(zone, [])), pos, report, sheltered)
 	if open_horizon:
@@ -296,7 +305,6 @@ func change() -> void:
 		daylight.reef_fog(sky, false)
 	elif layered:
 		sky.fog_depth_curve = 1.28
-	environment.sun.shadow_opacity = .68 if active == "fenn" else 1.
 	environment.shelf.visible = active == "fenn"
 	for surface in environment.surfaces:
 		if surface.shader == preload("res://region.gdshader"):
