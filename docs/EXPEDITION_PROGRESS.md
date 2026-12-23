@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Apprentice scaling
+
+At level 2, [Riposte](proofs/expedition-apprentice-q4Dom5kP/riposte.webp) adds 40% while guarded. Cinder adds 35% below half health. Longshot adds 25% at six metres or farther. These bonuses apply after weapon power and add to eligible damage talents. The party’s threat estimate uses the same calculation. Deep Mend adds 50% of the base heal including equipment and ancestry below half health. Dusk Draw restores 25% of health actually removed, or 28% with Red Tide. Pledge reduces one hit by 35% within four seconds and Spark Salve restores 5% of maximum mana. Signature moves keep their own effects.
+
+TestApprenticeScaling checks solo heroes at levels 1 and 15, equipped power, conditional strikes and an eight-health finishing hit. TestApprentice and TestHybridApprentices cover level 2. TestHybridPledgeScaling compares forecasts and hits. Run node client/e2e/expedition-talents.mjs 24577 FIXTURE --progression against an isolated build with a TestPartyFixture save. Chrome checked the displayed percentages for Alden, Rook and Mira, switched between party and spellbook and opened the portrait layout. The signed local Mac build passed headless creation and reload for nine origins.
+
 ## December 23 · Crew landings
 
 [Brin’s engineer](proofs/expedition-inlays-kom3YZ6V/engineer.webp) walks to the caravan halt with the crystals and stays there on reload. Frames show arrival at 0, 200, 400, 650 and 2000 ms, then reloading. Run node client/e2e/expedition-loot.mjs 24575 --engineer on an isolated build. The headless scripts/field_rescue_test.gd run covers all three rescue routes and the pilot at 30, 60 and 120 Hz. The diver carries a lantern and the scout carries dispatches. Their equipment was checked in the scene tree.

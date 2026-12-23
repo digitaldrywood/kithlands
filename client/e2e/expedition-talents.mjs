@@ -238,6 +238,9 @@ try {
     assert.deepEqual(errors, []);
     console.log("Branch confirmation and reload passed");
   } else if (progression) {
+    const ranks = Object.values(
+      read(join(root, "shared/field_combat.json")).apprentice,
+    );
     const checkBook = async (id, name) => {
       const members = await roster((heroes) =>
         id
@@ -255,6 +258,10 @@ try {
         assert(map.some((item) => item.learned));
         assert(map.some((item) => !item.learned && item.xp > start.xp));
         assert(map.every((item) => item.name && item.detail));
+        const skill = map.find((item) => item.kind === "apprentice");
+        const rank = ranks.find((entry) => entry.name === skill?.name);
+        assert(rank && !skill.detail.includes("#%"));
+        if (rank.percent) assert(skill.detail.includes(rank.percent + "%"));
       }
       if (name) await shot(name);
     };
@@ -262,7 +269,7 @@ try {
     await checkBook("");
     await page.keyboard.press("p");
     await checkBook("alden", "book-alden");
-    await choose(521, 256);
+    await choose(234, 402);
     await checkBook("alden", "book-detail");
     await page.mouse.move(360, 344);
     await page.mouse.wheel(0, 750);
