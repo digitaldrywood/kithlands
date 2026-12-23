@@ -7,6 +7,7 @@ varying vec3 point;
 uniform sampler2D forged : repeat_enable, filter_linear_mipmap;
 uniform bool kiln = false;
 uniform bool pan = false;
+uniform bool spirit = false;
 uniform bool coals = false;
 varying vec2 column;
 varying float height;
@@ -84,6 +85,10 @@ void fragment() {
 			reflected += vec3(.28,.056,.004) * lip * (.18 + edge) * (1. - guard * .44);
 		}
 		ALBEDO *= 1. - .82 * flame;
+	}
+	if (spirit) {
+		reflected = reflected.bgr * vec3(.6,1.,1.3) + vec3(.003,.16,.23) * smoothstep(1.16,1.68,height);
+		fire = mix(vec3(.002,.052,.17), vec3(.019,.87,1.56), tip) * facet;
 	}
 	EMISSION = mix(reflected, fire, flame);
 }

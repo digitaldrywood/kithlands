@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 
 varying vec3 point;
 uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
+uniform bool spirit = false;
 uniform bool still = false;
 varying flat float phase;
 varying flat float overhead;
@@ -44,6 +45,10 @@ void fragment() {
 	vec3 fire = mix(vec3(1.14,.147,.007), vec3(1.82,.58,.036), core);
 	fire += vec3(.26, .78, .37) * core * core;
 	if (cuts_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if (spirit) {
+		fire = mix(vec3(.015,.21,.9), vec3(.034,1.24,1.67), core);
+		fire += vec3(.65,.23,.19) * core * core;
+	}
 	ALBEDO = fire;
 	ALPHA = min(.98, body * (.57 + .43 * core) + glow * glow * .38);
 }

@@ -19,16 +19,20 @@ var bowl: ShaderMaterial
 var kiln_bowl: ShaderMaterial
 var coal_pan: ShaderMaterial
 var flame: QuadMesh
+var wisp: QuadMesh
+var spirit_bowl: ShaderMaterial
 
 
 func _prepare_fire() -> void:
 	if not fire:
 		fire = ShaderMaterial.new()
 		fire.shader = preload("res://outpost_fire.gdshader")
+		fire.set_shader_parameter("spirit", false)
 		fire.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
 		bowl = ShaderMaterial.new()
 		bowl.shader = preload("res://amber_lamp.gdshader")
 		bowl.set_shader_parameter("coals", true)
+		bowl.set_shader_parameter("spirit", false)
 		flame = QuadMesh.new()
 		flame.size = Vector2(1.38, 1.48)
 		flame.material = fire
@@ -53,9 +57,32 @@ func _prepare_kiln() -> void:
 func kindle_batch(lamps: MultiMeshInstance3D, posts: Array, pan: bool) -> void:
 	_prepare_kiln()
 	lamps.material_override = coal_pan if pan else kiln_bowl
+	_plumes(lamps, posts, flame, pan)
+
+
+func light_vault(lamps: MultiMeshInstance3D, posts: Array, cold: bool) -> void:
+	_prepare_fire()
+	if cold and not wisp:
+		wisp = flame.duplicate()
+		wisp.material = fire.duplicate()
+		wisp.material.set_shader_parameter("spirit", true)
+		spirit_bowl = bowl.duplicate()
+		spirit_bowl.set_shader_parameter("spirit", true)
+	lamps.material_override = spirit_bowl if cold else bowl
+	_plumes(lamps, posts, wisp if cold else flame, false)
+
+
+func still_flames(still: bool) -> void:
+	if fire and fire.get_shader_parameter("still") != still:
+		fire.set_shader_parameter("still", still)
+	if wisp and wisp.material.get_shader_parameter("still") != still:
+		wisp.material.set_shader_parameter("still", still)
+
+
+func _plumes(lamps: MultiMeshInstance3D, posts: Array, mesh: QuadMesh, pan: bool) -> void:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = flame
+	batch.mesh = mesh
 	batch.instance_count = posts.size()
 	for i in posts.size():
 		batch.set_instance_transform(i, flame_pose(posts[i], pan))
@@ -275,8 +302,7 @@ func refresh(state: Dictionary, still := false, gathering := "", party: Array = 
 	for n in apparatus.size():
 		apparatus[n].still = still
 		apparatus[n].engaged = bool(int(state.get("lit", 0)) & (1 << n))
-	if fire and fire.get_shader_parameter("still") != still:
-		fire.set_shader_parameter("still", still)
+	still_flames(still)
 	for i in lights.size():
 		lights[i].visible = (
 			state.get("complete", false)

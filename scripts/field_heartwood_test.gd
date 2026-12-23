@@ -35,6 +35,7 @@ func _run() -> void:
 		assert(box.position.y >= (220. if width < 940. else 96.))
 	_check_trees(court, data)
 	_check_caverns()
+	_check_vault_fire()
 	court.free()
 	print("Den clearance, tree geometry, lighting and reuse passed")
 	quit()
@@ -127,3 +128,47 @@ func _check_trees(court, data: Dictionary) -> void:
 			var bark: ShaderMaterial = trees[bit].mesh.surface_get_material(0)
 			assert((bark.get_shader_parameter("glow") > 0.) == active)
 			assert(court.lamps[bit].visible == active)
+
+
+func _check_vault_fire() -> void:
+	var region := preload("res://region.gd").new()
+	root.add_child(region)
+	region.add_child(region.residents)
+	region.materials.Rock = StandardMaterial3D.new()
+	var kit := region.VAULT.instantiate()
+	region.library.Ember = kit.find_child("Ember", true, false).mesh
+	kit.free()
+	region.chamber({"kind": "vault", "x": 16., "z": 16., "w": 14., "d": 14.})
+	region.arcade({"x": 16., "z": 29., "w": 4., "d": 12.})
+	for key in region.batches.keys():
+		if key[0] not in ["VaultFire", "VaultWisp"]:
+			region.batches.erase(key)
+	var batches := region.batches.values()
+	region.flush()
+	var sources := region.find_children("*", "OmniLight3D", false, false)
+	assert(sources.size() == 6)
+	var cold := 0
+	for stand in region.find_children("*", "MultiMeshInstance3D", false, false):
+		var plumes: MultiMesh = stand.get_child(0).multimesh
+		assert(plumes.instance_count == stand.multimesh.instance_count)
+		var mat: ShaderMaterial = plumes.mesh.material
+		for still in [true, false]:
+			region._outposts.still_flames(still)
+			assert(mat.get_shader_parameter("still") == still)
+		var posts: Array = batches.pop_front()
+		for i in plumes.instance_count:
+			var base: Transform3D = posts[i]
+			var fire := region._outposts.flame_pose(base).origin
+			assert(fire.is_equal_approx(base * (Vector3.UP * 1.68)))
+			if DisplayServer.get_name() != "headless":
+				assert(stand.multimesh.get_instance_transform(i).is_equal_approx(base))
+				assert(plumes.get_instance_transform(i).origin.is_equal_approx(fire))
+			var nearest := sources.filter(func(light): return light.position.distance_to(fire) < .25)
+			assert(nearest.size() == 1)
+			var blue: bool = nearest[0].light_color.b > nearest[0].light_color.r
+			assert(mat.get_shader_parameter("spirit") == blue)
+			assert(stand.material_override.get_shader_parameter("spirit") == blue)
+			cold += int(blue)
+			sources.erase(nearest[0])
+	assert(sources.is_empty() and cold == 4)
+	region.free()

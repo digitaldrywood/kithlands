@@ -381,7 +381,8 @@ func flush() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		var kiln_torch := _building_land and _active_land == "rook" and kind == "Ember"
-		mm.mesh = library["KilnTorch" if kiln_torch else kind]
+		var vault_lamp := kind in ["VaultFire", "VaultWisp"]
+		mm.mesh = library["Ember" if vault_lamp else ("KilnTorch" if kiln_torch else kind)]
 		var house := kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]
 		mm.instance_count = transforms.size()
 		for i in transforms.size():
@@ -415,6 +416,8 @@ func flush() -> void:
 			facade.set_shader_parameter("house_size", bounds.size)
 			facade.set_shader_parameter("house_center", bounds.get_center())
 			instance.material_override = facade
+		elif vault_lamp:
+			_outposts.light_vault(instance, transforms, kind == "VaultWisp")
 		elif kind == "Planks":
 			instance.material_override = (
 				materials.ExteriorDeck if _building_land else materials.Deck
@@ -970,6 +973,8 @@ func refresh(data: Dictionary) -> void:
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
 		_outposts.refresh(data.get("detour", {}), still_apparatus, data.get("gathering", ""), data.party)
+	else:
+		_outposts.still_flames(still_apparatus)
 	_refresh_harvest(data)
 	_garden.refresh(beds, library, materials, data)
 
@@ -1051,8 +1056,8 @@ func arcade(room: Dictionary) -> void:
 			place("Column", foot.x, foot.y, 1, yaw)
 	for side in [-1, 1]:
 		var flame := center + span * float(side) * 2.5
-		place("Ember", flame.x, flame.y, 1, 0, 0.89)
-		lamp(flame.x, flame.y, Color("ff8a36"), 4.4)
+		place("VaultFire", flame.x, flame.y, 1, 0, 0.89)
+		lamp(flame.x, flame.y, Color("ff8a36"), 4.4, 2.57)
 	place("Seal", center.x, center.y, 0.46, 0, 0.011)
 
 
@@ -1078,10 +1083,11 @@ func chamber(room: Dictionary) -> void:
 			var x: float = room.x + sx * (room.w / 2 - 2)
 			if sz < 0:
 				place("Indigo" if blue else "Wine", room.x + sx * 3.15, wall + 0.432, 1, 0)
-				place("Spirit" if blue else "Ember", x, wall + 0.56, 0.58, 0, 1.13)
-			else:
-				place("Spirit" if blue else "Ember", x, wall, 0.79, 0, 0.89)
-			lamp(x, wall - sz * 0.85, tint, 5)
+			var size := .58 if sz < 0 else .79
+			var base := 1.13 if sz < 0 else .89
+			var z := wall + .56 if sz < 0 else wall
+			place("VaultWisp" if blue else "VaultFire", x, z, size, 0, base)
+			lamp(x, z - sz * .24, tint, 5, base + size * 1.68)
 			if sz < 0:
 				place("Column", room.x + sx * (room.w / 2 + 0.49), wall, 1, 0)
 			var edge: float = room.x + sx * (room.w / 2 + 0.49)
