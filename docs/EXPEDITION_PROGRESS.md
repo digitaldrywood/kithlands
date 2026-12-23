@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Lamps and sloping banks
+
+[Clinker camp](proofs/expedition-banks-DKBFumy4/camp.webp) shows the previous Metal view, current Metal view and Chrome. Five camps now have fire above coals, an orange light at the flame and a separate cooking pot. Both sides of the crossings cast light. Completed objectives and worksite progress control each starter lamp and its local light together. The headless exterior and regional climate tests covered nine homelands, five camps and 40 crossing posts in both renderers. The heartwood, terrain and tile lifetime tests also passed.
+
+At f379669f the climate comparison matched [27 homeland views](proofs/expedition-banks-DKBFumy4/climate1423.webp), [16 destination views](proofs/expedition-banks-DKBFumy4/climate1421.webp) and [38 Confluence views](proofs/expedition-banks-DKBFumy4/climate1428.webp). Each pair shows Metal on the left and Chrome on the right. Matching camera positions still show some differences in snow brightness and shadow depth. The [Far Roads](proofs/expedition-banks-DKBFumy4/far-roads.webp) and [Confluence](proofs/expedition-banks-DKBFumy4/confluence.webp) Metal comparisons show the new ground shadows and reflected light on the right. One shared texture per active map uses 554,408 bytes with mipmaps. Each detailed tile retains a 36,864 byte patch.
+
+The paired Metal studies of [birds](proofs/expedition-banks-DKBFumy4/swifts.webp), [beetles](proofs/expedition-banks-DKBFumy4/beetles.webp) and [moths](proofs/expedition-banks-DKBFumy4/moths.webp) show earlier flight above and revised flight below. Run scripts/field_civic_test.gd with --flight and separately with --roost-grade --sweep. The 1,728 flat cases and 252 graded approaches passed at 30, 60 and 120 Hz. The step crosses the approach path. A step directly under one foot and close browser playback still need review.
+
 ## December 23 · Chapel guardian after frontline strikes
 
 Chrome completed Night of the Lanterns through the bell and the new return objective with [desktop controls](proofs/expedition-guardian-Zo2IVucD/desktop.webp) and a [touch viewport](proofs/expedition-guardian-Zo2IVucD/touch.webp). Run node client/e2e/expedition-turn.mjs PORT --combat-frames on a regular export and repeat with --tablet. The desktop run preceded the final shield offset adjustment. The touch run included the adjustment. The Mac build passed its signature check, nine starter and reload checks, and a further headless run after installation.
@@ -39,6 +47,8 @@ Compare the mail beside [Brin’s crystals](proofs/expedition-reflection-QvNYCCL
 The exterior and terrain tests passed in both rendering modes. The exterior checks cover 535 crystal clusters and 174 pearl anchors. The two comparisons showed no increase in draw calls.
 
 ## December 23 · Talents and equipment
+
+TestTalentSignatureBonuses checks both the upcoming spell and the learned spell. Glass veil changes from 2.8 to 3.4 seconds with its lesson. Red tide raises Eclipse healing by 12% of the drain. The character creation view keeps the untrained values.
 
 [Vanguard at one rank](proofs/expedition-scaling-oSSVpUcu/rank-1.webp), [four ranks](proofs/expedition-scaling-oSSVpUcu/rank-4.webp) and [five ranks](proofs/expedition-scaling-oSSVpUcu/rank-5.webp) shows the trained percentage in brackets. A five-rank primary strike gets 10% after weapon power. The other eligible damage bonuses add to that percentage before rounding. The second tree lets a central talent lead to either fork. The [third tree](proofs/expedition-scaling-oSSVpUcu/panel-anchor-alt-2-fork.webp) has two alternate approaches from the second row. Confirming a path still excludes its rival. Purchased talent indices are unchanged.
 
