@@ -128,18 +128,21 @@ static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void
 
 
 static func clear_decks(region: Node3D, id: String) -> void:
-	var reeds: Array = []
-	var decks: Array[AABB] = []
+	var vegetation: Array = []
+	var railings: Array[AABB] = []
+	var paving: Array[AABB] = []
 	for key in region.batches:
-		if key[0] == "Reeds":
-			reeds.append(key)
+		if key[0] == "Reeds" or key[0] == region.VERGE[id] or key[0] == "Tuft":
+			vegetation.append(key)
 		elif key[0].get_slice("@", 0) == SPANS[id]:
 			for span: Transform3D in region.batches[key]:
-				decks.append(span * AABB(Vector3(-2.9, .07, -1.5), Vector3(5.8, 2., 3.)))
-	if reeds.is_empty() or decks.is_empty():
+				railings.append(span * AABB(Vector3(-2.9, .07, -1.5), Vector3(5.8, 2., 3.)))
+				paving.append(span * AABB(Vector3(-2.3, -.03, -1.5), Vector3(4.6, .6, 3.)))
+	if paving.is_empty():
 		return
-	var stalks: AABB = region.library.Reeds.get_aabb()
-	for key in reeds:
+	for key in vegetation:
+		var stalks: AABB = region.library[key[0]].get_aabb()
+		var decks := railings if key[0] == "Reeds" else paving
 		var plants: Array = region.batches[key]
 		for index in range(plants.size() - 1, -1, -1):
 			var bounds: AABB = plants[index] * stalks

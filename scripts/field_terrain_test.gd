@@ -480,6 +480,35 @@ func _check_shell_joint(region: Node3D, rooms: Array) -> void:
 		failed = true
 
 
+func _check_byways(region: Node3D, id: String) -> void:
+	var paths: Array[AABB] = []
+	var original := 0
+	for key in region.batches:
+		if key[0] == REGION.VERGE[id] or key[0] == "Tuft":
+			original += region.batches[key].size()
+		if key[0].get_slice("@", 0) == TRADES.SPANS[id]:
+			for pose: Transform3D in region.batches[key]:
+				paths.append(pose * AABB(Vector3(-2.29, 0., -1.5), Vector3(4.58, .5, 3.)))
+	TRADES.clear_decks(region, id)
+	var retained := 0
+	var blocked := 0
+	for key in region.batches:
+		if key[0] != REGION.VERGE[id] and key[0] != "Tuft":
+			continue
+		var mesh: Mesh = region.library[key[0]]
+		for pose: Transform3D in region.batches[key]:
+			retained += 1
+			var bounds := pose * mesh.get_aabb()
+			for path in paths:
+				if path.intersects(bounds):
+					blocked += 1
+					break
+	print("BYWAY ", id, " ", paths.size(), " ", retained, " ", blocked)
+	if paths.is_empty() or retained == 0 or retained < original * .8 or blocked:
+		push_error(id + " missing road, missing border or obstructed paving")
+		failed = true
+
+
 func _check_spans(region: Node3D, id: String, rooms: Array) -> void:
 	var worst := 0.
 	var at := Vector3.ZERO
@@ -601,6 +630,7 @@ func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) ->
 		if room.key.begins_with("path_"):
 			TRADES.byway(region, id, room.rect, chapter.rooms)
 	_check_spans(region, id, chapter.rooms)
+	_check_byways(region, id)
 	for variant: String in region.land_keys:
 		if not variant.begins_with(key + "@"):
 			continue
