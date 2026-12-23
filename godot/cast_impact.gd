@@ -5,6 +5,8 @@ const ImpactMesh := preload("res://impact_mesh.gd")
 const PAINT := preload("res://cast_impact.gdshader")
 const CHORD := 5
 const STYLES := {"Ember Mage": 0, "Frostblade": 1, "Pine Hunter": 2, "Skald": CHORD}
+const CUT := 6
+const SLAMS := {"Mill Warden": CUT, "Stonebreaker": 7, "Dusk Knight": 8, "Ironbound": 9}
 const Feedback := preload("res://feedback.gd")
 const LIFE := .58
 const CHIP := 3
@@ -22,10 +24,11 @@ static func land(
 		return
 	var style := -1
 	var tint := Color.WHITE
-	if hit.kind in ["spark", "link"] and target.hostile:
+	if hit.kind in ["spark", "link", "slash"] and target.hostile:
+		var styles := SLAMS if hit.kind == "slash" else STYLES
 		for member in party:
 			if member.id == hit.actor:
-				style = STYLES.get(member.get("class_name", ""), -1)
+				style = styles.get(member.get("class_name", ""), -1)
 				break
 	elif (hit.kind == "attack" and target.hostile) or (hit.kind == "hit" and not target.hostile):
 		var shot: String = hit.get("projectile", "")
@@ -45,6 +48,8 @@ static func land(
 		var active: int = impact.paint.get_shader_parameter("style")
 		if style in [CHIP, SPLASH] and active not in [CHIP, SPLASH]:
 			return
+		if style >= CUT and active < CUT and active not in [CHIP, SPLASH] and impact.elapsed < .22:
+			return
 		if hit.kind == "link" or (impact.elapsed < .12 and active == style):
 			return
 	impact.position.y = target.anchor_height * .55
@@ -62,7 +67,7 @@ func _ready() -> void:
 
 
 func start(style: int, quiet: bool, tint: Color, incoming: Vector3) -> void:
-	duration = .29 if style == CHIP else .37 if style == SPLASH else LIFE
+	duration = .29 if style == CHIP else .37 if style == SPLASH else .46 if style >= CUT else LIFE
 	paint.set_shader_parameter("contact_color", tint)
 	paint.set_shader_parameter("incoming", incoming)
 	elapsed = 0.

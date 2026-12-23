@@ -80,6 +80,24 @@ func _run() -> void:
 		check(main.mesh == bounce.mesh and first.get_child_count() == 1, "extra chord geometry")
 		main.call("_process", .20)
 		check(not main.visible and not main.is_processing(), "chord failed to expire")
+	var slash := {"actor":"1", "kind":"slash", "amount":20}
+	Impact.land(first, spark, party, false)
+	Impact.land(first, slash, party, false)
+	check(main.paint.get_shader_parameter("style") == Impact.CHORD, "strike erased a fresh chord")
+	main.call("_process", 1.)
+	for job in Impact.SLAMS:
+		party[1].class_name = job
+		for quiet in [true, false]:
+			Impact.land(first, slash, party, quiet, incoming)
+			check(main.visible and main.paint.get_shader_parameter("style") == Impact.SLAMS[job], job)
+			check(main.paint.get_shader_parameter("still") == quiet, "motion " + job)
+			check(main.paint.get_shader_parameter("incoming") == incoming, "bearing " + job)
+			main.call("_process", .1)
+			Impact.land(first, shot, party, false)
+			Impact.land(first, slash, party, false)
+			check(main.elapsed == .1 and first.get_child_count() == 1, "overlap " + job)
+			main.call("_process", .37)
+			check(not main.visible and not main.is_processing(), "expiry " + job)
 	for key in ["leaf", "sun", "acid", "tide", "stone"]:
 		first.hostile = key in ["leaf", "sun"]
 		shot.kind = "attack" if first.hostile else "hit"

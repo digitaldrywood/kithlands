@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Four frontline strikes
+
+[Metal](proofs/expedition-frontline-ycVUp12h/metal.webp) and [Chrome](proofs/expedition-frontline-ycVUp12h/chrome.webp) show the Mill Warden’s blade trail, Stonebreaker’s flying chips, Dusk Knight’s inward spiral and Ironbound’s crossed links. Columns show the effect at 24%, 48% and 72% of its lifetime, followed by reduced motion. Each study applies a controlled hit to the same bat at the market. Camera, age and style matched in all 16 pairs.
+
+A hit confirmed by the server starts the reaction for 0.46 seconds. A basic shot cannot replace it. An incoming slash leaves a newly landed ranged spell visible for the first 0.22 seconds. The impact mesh is shared across enemies. Reduced motion holds the shape still, removes sparks and fades the remaining shape.
+
+For the native profile, set FIELD_PROFILE=1, FIELD_SLASH_STUDY=1 and a fresh PROFILE_OUT prefix. For the browser profile, use ?slash_study=1 and set window.benchmarkCaptured to each printed frame label after capture. Headless field_cast_impact, field_bloom, field_arrival, field_reticle, combat_text and field_audio passed. The audio test needs its full 4,800-frame allowance for cleanup.
+
 ## December 23 · A guide turning back
 
 [Metal at 120 Hz](proofs/expedition-pivot-Ynt5PtSg/transition.webp) shows a guide reversing after a 300 ms update interval. Compare the original first row to the revised second row at frames 155, 156, 157, 161 and 166. The trailing boot no longer jumps behind the guide. The next two rows compare frames 200, 201, 202, 205 and 209. The guide resumes walking from a centered stance and eases into the next stride over 90 ms.

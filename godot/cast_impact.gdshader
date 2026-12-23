@@ -2,6 +2,10 @@ shader_type spatial;
 render_mode blend_add, unshaded, depth_draw_never, shadows_disabled, cull_disabled, fog_disabled;
 
 const int CHORD = 5;
+const int CUT = 6;
+const int STONE = 7;
+const int DUSK = 8;
+const int IRON = 9;
 
 uniform float age;
 uniform int style;
@@ -9,6 +13,53 @@ uniform bool still;
 uniform vec3 contact_color : source_color;
 uniform vec3 incoming;
 varying float strength;
+
+vec2 strike(float bearing, vec2 layer, float t, float u, float side, float seed, float angle, float burst, inout float intensity) {
+	float sign_x = bearing > 0. ? -1. : 1.;
+	float strip = round(layer.y * 9.);
+	float edge = sin(PI * u);
+	float sweep = smoothstep(.0, .46, t);
+	vec2 point;
+	if (layer.x > .5) {
+		float spread = .25 + .62 * seed;
+		float travel = style == DUSK ? 1. - smoothstep(.04, .82, t) : burst;
+		vec2 axis = vec2(cos(angle), sin(angle));
+		point = axis * (.12 + spread * travel + .113 * (u - .5));
+		point += vec2(-axis.y, axis.x) * side * .027;
+		point.y += style == DUSK ? .08 * sin(t * PI) : t * (.47 - .89 * t);
+		intensity *= still ? 0. : smoothstep(.0, .13, t);
+	} else if (style == CUT) {
+		float x = (u - .5) * 1.52 + .37 * (sweep - .5);
+		float trail = strip * .019 * (.2 + edge);
+		float taper = strip == 0. ? .034 : .087;
+		point = vec2(x, .53 * x - .31 * x * x + .26 * sweep - trail + side * taper * edge);
+		intensity *= (strip == 0. ? 1. : .29 - strip * .03) * smoothstep(u * .19, .09 + u * .19, t);
+	} else if (style == STONE) {
+		float travel = (.3 + .48 * seed) * burst;
+		vec2 axis = vec2(cos(angle), sin(angle));
+		point = axis * (travel + (.19 + .24 * seed) * (u - .5));
+		point += vec2(-axis.y, axis.x) * side * (.036 + .056 * seed) * min(3. * u, 1.5 * (1. - u));
+		point.y += t * (.3 - .83 * t);
+	} else if (style == DUSK) {
+		float orbit = TAU * floor(strip / 3.) / 3. + t * 1.72 + u * 1.98;
+		float inset = mod(strip, 3.) * .044;
+		float reach = .82 - .54 * smoothstep(.03, .83, t) - inset;
+		point = vec2(cos(orbit), sin(orbit)) * (reach + edge * (side * .073 - .12));
+		intensity *= .85 - inset * 7.;
+	} else {
+		float strand = strip < 5. ? 1. : -1.;
+		float link = strip < 5. ? strip - 2. : strip - 6.5;
+		float theta = TAU * u;
+		vec2 axis = vec2(.8, .6 * strand);
+		float ring = 1. + side * .28;
+		float tilt = mod(strip, 2.) == 0. ? .054 : .094;
+		float gap = (1. - sweep) * .25 * strand;
+		point = axis * (link * .268 + .16 * cos(theta) * ring);
+		point += vec2(-axis.y, axis.x) * (gap + tilt * sin(theta) * ring);
+	}
+	point.x *= sign_x;
+	return point;
+}
 
 void vertex() {
 	float t = still ? 0.26 : age;
@@ -21,7 +72,10 @@ void vertex() {
 	float width = 0.13 * sin(PI * u);
 	float rise = 0.0;
 	strength = 1.0 - smoothstep(0.25, 1.0, age);
-	if (style == CHORD) {
+	vec2 ray;
+	if (style >= CUT) {
+		ray = strike((mat3(VIEW_MATRIX) * incoming).x, UV2, t, u, side, seed, angle, burst, strength);
+	} else if (style == CHORD) {
 		if (UV2.x > .5) {
 			radius = .26 + .68 * burst + .14 * (u - .5);
 			width = .045;
@@ -74,10 +128,12 @@ void vertex() {
 		angle -= u * 0.37;
 		width *= 0.78;
 	}
-	vec2 direction = vec2(cos(angle), sin(angle));
-	vec2 ray = direction * radius + vec2(-direction.y, direction.x) * side * width;
-	// Face the camera, staying above the floor and clear of the nameplate.
-	ray.y = 0.68 * ray.y + rise;
+	if (style < CUT) {
+		vec2 direction = vec2(cos(angle), sin(angle));
+		ray = direction * radius + vec2(-direction.y, direction.x) * side * width;
+		// Face the camera, staying above the floor and clear of the nameplate.
+		ray.y = 0.68 * ray.y + rise;
+	}
 	VERTEX = transpose(mat3(MODELVIEW_MATRIX)) * vec3(ray, 0.32);
 }
 
@@ -95,7 +151,16 @@ void fragment() {
 		opacity *= 0.6 + 0.4 * sin(UV.x * 32.0 - y * 6.0);
 	}
 	ALBEDO = mix(hue, style == 1 ? vec3(0.7, 1.0, 1.0) : vec3(1.0, 0.84, 0.24), core * 0.77);
-	if (style == CHORD) {
+	if (style >= CUT) {
+		vec3 metal = style == CUT ? vec3(.95, .36, .055) :
+			(style == STONE ? vec3(.99, .48, .1) :
+			(style == DUSK ? vec3(.52, .044, .92) : vec3(.17, .62, .95)));
+		vec3 glint = style == DUSK ? vec3(1.4, .52, .83) : vec3(1.25, 1.14, .79);
+		float sheen = style == IRON ? .32 + .52 * pow(abs(sin(TAU * UV.x + .5)), 6.) : .86;
+		if (style == CUT && UV2.y > .05) sheen = .15;
+		ALBEDO = mix(metal, glint, core * sheen);
+		if (style == STONE && UV2.x < .5) opacity = UV.y > .5 ? .84 : .34;
+	} else if (style == CHORD) {
 		ALBEDO = mix(vec3(.08, .94, .93), vec3(1.5, 1.24, .49), UV2.x > .5 ? 1. : core * .6);
 	} else if (style == 3 || style == 4) {
 		ALBEDO = mix(contact_color, vec3(1., .98, .81), core * .58);
