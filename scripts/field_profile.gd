@@ -1657,10 +1657,11 @@ func _booth_walk(place: String, chapter: Dictionary) -> void:
 		_failed = true
 		push_error("Missing approach to " + host.id)
 		return
-	var start: Vector2 = trail[index - 1]
-	var distance := start.distance_to(stop) - 1.1
-	var heading := start.direction_to(stop)
-	var forward := Vector3(heading.x, 0., heading.y)
+	var route := Curve2D.new()
+	for node in range(maxi(0, index - 4), index + 1):
+		route.add_point(trail[node])
+	var start := route.get_point_position(0)
+	var distance := route.get_baked_length() - 1.1
 	var lead: Dictionary = game.state.party[int(game.state.leader)]
 	var actor = game.actors[lead.id]
 	var original: Transform3D = actor.transform
@@ -1668,23 +1669,32 @@ func _booth_walk(place: String, chapter: Dictionary) -> void:
 	var processing: bool = actor.is_processing()
 	var stride = actor._stride
 	actor.set_process(false)
-	actor.rotation.y = atan2(heading.x, heading.y)
 	actor.position = Vector3(start.x, 0., start.y)
 	actor.position.y = actor._surface_height(actor.position)
 	actor.goal = actor.position
 	actor._stride = preload("res://field_stride.gd").new()
 	actor._stride.reset(actor.position)
 	var steps := maxi(1, roundi(distance / .46))
-	var samples := [2, steps * 3 - 1, steps * 6 - 1]
+	var samples := [steps * 6 - 22, steps * 6 - 13, steps * 6 - 1]
+	var observer: Vector3 = actor.position
+	var final_leg: Vector2 = stop - trail[index - 1]
+	var forward := Vector3(final_leg.x, 0., final_leg.y).normalized()
+	residents.follow(observer)
 	for frame in steps * 6:
 		if frame % 6 == 0:
 			actor._stride.sample()
-			actor.goal += forward * (distance / steps)
+			var target := route.sample_baked(distance * (frame / 6 + 1) / steps)
+			var next := Vector3(target.x, actor.goal.y, target.y)
+			if frame == 0:
+				var initial: Vector3 = next - actor.goal
+				actor.rotation.y = atan2(initial.x, initial.z)
+			actor.goal = next
 		actor._process(1. / 60.)
+		observer = observer.lerp(actor.position, 1. - exp(-7. / 60.))
+		residents.visitor_face = actor.bones.face_position()
+		residents._greet(speakers.front(), observer, frame / 60., 1. / 60.)
 		if frame not in samples:
 			continue
-		residents.visitor_face = actor.bones.face_position()
-		residents.follow(actor.position)
 		game.weather.track(game.state, game.actors)
 		var focus: Vector3 = actor.position + Vector3.UP * .93 + forward * .65
 		game.camera.global_position = focus - forward * 4.65 + forward.cross(Vector3.UP) * 3.25 + Vector3.UP * 2.4
@@ -1696,8 +1706,20 @@ func _booth_walk(place: String, chapter: Dictionary) -> void:
 			push_error("Hidden outpost host " + host.id)
 		var remaining := Vector2(actor.position.x, actor.position.z).distance_to(stop)
 		var label := "%s-booth%d" % [place, samples.find(frame)]
+		var toward: Vector3 = actor.global_position - speaker.global_position
+		var facing_error := absf(angle_difference(speaker.rotation.y, atan2(toward.x, toward.z)))
+		if not is_finite(facing_error) or (frame == samples.back() and facing_error >= .72):
+			_failed = true
+			push_error("Outpost host facing away at %s (%f radians)" % [label, facing_error])
+		var sky: Environment = game.climate.environment.sky
+		var layered := sky.fog_mode == Environment.FOG_MODE_DEPTH
+		var camera := _benchmark_camera()
+		if not layered:
+			camera.resize(15)
 		_capture_motion(label, {
-			"camera": _benchmark_camera(), "host": host.id, "distance": remaining, "motion": actor.motion,
+			"camera": camera, "far": game.camera.far, "hud": game.hud.visible or game.sky.visible,
+			"layered": layered, "density": sky.fog_density, "curve": sky.fog_depth_curve if layered else 0.,
+			"host": host.id, "distance": remaining, "motion": actor.motion, "facing_error": facing_error,
 		})
 		if OS.has_feature("web"):
 			await _wait_for_capture(label)

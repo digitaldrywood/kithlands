@@ -1068,14 +1068,31 @@ async function capture(dir) {
       checkClimate(views, fronts);
       if (booths) {
         for (const place of Object.keys(fronts)) {
+          const sun = views.get(place + "-climate-sun");
           let previous = Infinity;
           for (const frame of [0, 1, 2]) {
-            const sample = views.get(place + "-booth" + frame);
+            const key = place + "-booth" + frame;
+            const sample = views.get(key);
+            const camera = checkView(key, sample, sun.layered);
             if (
-              sample?.host !== "detour_" + place + "_0" ||
+              sample.layered !== sun.layered ||
+              camera.length !== sun.camera.length ||
+              sample.far !== sun.far ||
+              sample.density !== sun.density ||
+              sample.curve !== sun.curve
+            )
+              throw Error("Unmatched booth fog at " + key);
+            if (
+              sample.host !== "detour_" + place + "_0" ||
               !(sample.distance < previous && sample.distance > 0.8)
             )
               throw Error("Invalid approach to " + place);
+            if (
+              !Number.isFinite(sample.facing_error) ||
+              sample.facing_error < 0 ||
+              (frame === 2 && sample.facing_error >= 0.72)
+            )
+              throw Error("Invalid host facing at " + key);
             previous = sample.distance;
           }
           if (previous > 1.5) throw Error("Stopped short of " + place);
