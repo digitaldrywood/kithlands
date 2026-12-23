@@ -204,6 +204,12 @@ def fingers(hand, side, size, palm, glove, seam, claw=None, *, web_rng=None):
         pos(-0.021, -0.329, 0.207),
         pos(-0.02, -0.34, 0.211),
     ]
+    relaxed = thumb.copy()
+    for j in range(len(thumb), len(bent)):
+        grip = bent[j] - bent[j - 1]
+        reach = free[j] - free[j - 1]
+        direction = (grip.normalized() + reach.normalized()).normalized()
+        relaxed.append(relaxed[-1] + direction * ((grip.length + reach.length) * 0.5))
     _curve(
         hand,
         side,
@@ -212,6 +218,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None, *, web_rng=None):
         [size * k for k in [0.018, 0.020, 0.017, 0.015, 0.013, 0.004]],
         palm,
         claw,
+        relaxed,
     )
 
 
@@ -253,7 +260,7 @@ def _web(hand, side, size, color, upper, lower):
         targets(hand, "Relax")[idx] = V((delta.x, -delta.z, delta.y))
 
 
-def _curve(hand, side, bent, free, radii, shade, claw, relaxed=None):
+def _curve(hand, side, bent, free, radii, shade, claw, relaxed):
     # Offset cardinal midpoints through both poses so thumb opposition,
     # fingertip flexion and knuckles retain the same topology.
     def curved(path):
@@ -264,7 +271,7 @@ def _curve(hand, side, bent, free, radii, shade, claw, relaxed=None):
             out.extend((a, (a + b) * 0.5 + d * 0.064))
         return [*out, path[-1]]
 
-    rest = curved(relaxed or [a.lerp(b, 0.52) for a, b in zip(bent, free)])
+    rest = curved(relaxed)
     bent, free, radii = curved(bent), curved(free), curved(radii)
 
     def ring(path, j):
