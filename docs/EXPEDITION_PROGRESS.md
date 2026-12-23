@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Room at the rail
+
+The local browser preview on 23403 serves 5a20761d. The downloaded pack and save matched the release and backup. I checked touch equipment and reload with node client/e2e/expedition-headwear.mjs 23584 --touch, then Kit’s dialogue with node client/e2e/expedition-turn.mjs 23584 --keepsake --speaker-left in standard and reduced motion. The previous combat changes passed make test, including the full mill_preview suite.
+
+The bay in the earlier bank study follows a scripted trajectory outside legal movement after frame 07. Kest does not allow riding. On foot I tested both sides at five X positions from −692 through −684 with a temporary Go test overlay. Repeated movement at 100 ms intervals stopped at 2.30 m and a shorter final step reached 2.49 m. The navigation mesh accepted 2.50 m and rejected 2.51 m at each sample. The old ScoutTrail posts started at 2.535 m, barely beyond that center limit.
+
+[Clearance checks](proofs/expedition-rails-HKmLyUul/clearance.csv) from godot --headless --path godot --script scripts/field_terrain_test.gd with an isolated init frame measured the nearest raised rails at 2.90 m on all nine roads. The script samples indexed face vertices at least 18 cm above the deck. None of 261,076 samples came within 35 cm of a walking rectangle. Gaps at junctions keep the approaches open. Fenn and Rook now offset their lamp glows with the posts. These measurements do not establish clearance for every pose or weapon.
+
+I inspected [crossings and path edges](proofs/expedition-rails-HKmLyUul/crossings.webp) using FIELD_RAILS=1 on embedded Metal and headless Chrome. Each row shows the wide pair and the close pair with Metal first. The rows cover Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. All 18 camera poses matched in node client/e2e/expedition-benchmark.mjs --compare-climate. The hero is staged for the camera. Snow hides part of Vara’s path, and Oren’s reeds still reach the boots.
+
 ## December 22 · Turning across a slope
 
 The browser preview on 23403 serves e1a9fb82. Its pack matched the release and the save matched the backup. The packaged Mac app still uses 32092340.
