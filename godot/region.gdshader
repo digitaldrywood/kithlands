@@ -1421,7 +1421,7 @@ void fragment(){
 		// Outside of terrain, only span stonework shares this map.
 		// Fade above the walkway in local space so the pillar does not
 		// shadow its own lamp, including on a graded approach.
-		float floor_weight = habitat>0 ? 1. : 1.-smoothstep(.06,.56,cutting.w);
+		float floor_weight = (habitat>0 || streamed_ground!=0 || pool) ? 1. : 1.-smoothstep(.06,.56,cutting.w);
 		float contact = (1. - bed.r)*floor_weight;
 		ALBEDO *= 1. - .68*contact;
 		SPECULAR *= 1. - .56*contact;

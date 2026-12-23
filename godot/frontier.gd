@@ -1,6 +1,7 @@
 extends "res://region.gd"
 ## The Confluence shares the valley's Blender library and occlusion materials.
 ## Terrain and incidental dressing stream around the party in 20 metre tiles.
+const CONTACTS := preload("res://soil_contacts.gd")
 const WorldPacks := preload("res://world_packs.gd")
 const TILE := WorldPacks.TERRAIN_TILE
 const TERRAIN_CACHE_LIMIT := 48
@@ -97,6 +98,7 @@ func _terrain_kit() -> void:
 	_load_kit("frontier")
 	var exposed := _terrain_materials(_weather, _outdoor_kinds())
 	materials.Ground.set_shader_parameter("streamed_ground", _ground_family())
+	materials.Ground.set_shader_parameter("canopy_or_bed", null)
 	materials.Ground.set_shader_parameter("channel_level", WATER_LEVEL)
 	for base in ["Rock", "Wood"]:
 		var finish: ShaderMaterial = materials[base].duplicate(false)
@@ -200,6 +202,11 @@ func _show_region(p: Vector2) -> bool:
 		for tile: Node3D in _outskirts.values():
 			tile.queue_free()
 		_outskirts.clear()
+		materials.Ground.set_shader_parameter("canopy_or_bed", null)
+		materials.Ground.set_shader_parameter("ground_spill", false)
+		if _ground_family() == 1:
+			materials.Pool.set_shader_parameter("canopy_or_bed", null)
+			materials.Pool.set_shader_parameter("ground_spill", false)
 	return visible
 
 
@@ -328,6 +335,10 @@ func _stream(p: Vector2) -> void:
 		if (cell - key).length_squared() >= 13:
 			_tiles[cell].queue_free()
 			_tiles.erase(cell)
+	CONTACTS.cover_road(materials.Ground, _tiles, key, TILE)
+	if _ground_family() == 1:
+		for uniform in ["canopy_or_bed", "bed_area", "ground_spill"]:
+			materials.Pool.set_shader_parameter(uniform, materials.Ground.get_shader_parameter(uniform))
 
 
 func _landscape(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
@@ -350,6 +361,7 @@ func _tile(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
 	var start := get_child_count()
 	rng.seed = hash(cell)
 	_wilds(corner, band, nearby)
+	root.set_meta("road_patch", CONTACTS.road_patch(corner + Vector2.ONE * (TILE / 2.), TILE, batches))
 	flush()
 	# Own only this tile's batch instances. Fixed landmarks survive unloads.
 	while get_child_count() > start:

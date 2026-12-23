@@ -29,6 +29,7 @@ func _run() -> void:
 	for land in [frontier, roads]:
 		root.add_child(land)
 		land.setup(frame.world, sky)
+	_check_edges()
 	await _visit(frontier, Vector3(480, 0, -120))
 	await _check_archive(frontier)
 	await _visit(roads, Vector3(0, 0, 271))
@@ -274,6 +275,33 @@ func _check_rim(land) -> bool:
 	return true
 
 
+func _check_edges() -> void:
+	const Contacts := preload("res://soil_contacts.gd")
+	const Tile := preload("res://frontier.gd")
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://region.gdshader")
+	var tile := Node3D.new()
+	var at := Vector2i(-1, -1)
+	var center := Vector2.ONE * (-Tile.TILE * .5)
+	var batches := {
+		["Glowcaps", 0]: [Transform3D(Basis.IDENTITY, Vector3(-.1, 0., -5.))],
+		["Basalt", 0]: [Transform3D(Basis.IDENTITY, Vector3(-.1, 0., -15.))],
+		["Fir", 0]: [Transform3D(Basis.IDENTITY, Vector3(-.1, 0., -10.))]
+	}
+	tile.set_meta("road_patch", Contacts.road_patch(center, Tile.TILE, batches))
+	for cell in [at, at + Vector2i.RIGHT]:
+		var bed := Contacts.cover_road(material, {at: tile}, cell, Tile.TILE)
+		var area: Vector4 = material.get_shader_parameter("bed_area")
+		var anchor := Vector2i(Vector2(bed.get_size()) * .5 - Vector2(area.x, area.y) * Contacts.ROAD_DENSITY)
+		var cool := bed.get_pixelv(anchor + Vector2i(2, -5 * Contacts.ROAD_DENSITY))
+		var warm := bed.get_pixelv(anchor + Vector2i(2, -15 * Contacts.ROAD_DENSITY))
+		var base := bed.get_pixelv(anchor + Vector2i(0, -10 * Contacts.ROAD_DENSITY))
+		if cool.g >= .48 or warm.g <= .52 or base.r > .69:
+			push_error("Lost spill or contact at tile edge " + str([cell, cool, warm, base]))
+			failed = true
+	tile.free()
+
+
 func _visit(land, point: Vector3) -> void:
 	land.follow(point)
 	var old: Array = land._tiles.values()
@@ -307,12 +335,29 @@ func _visit(land, point: Vector3) -> void:
 	var east := key + Vector2i.RIGHT * 2
 	var outer: Node3D = land._outskirts[east]
 	var ground: Node3D = outer.get_child(0)
+	var soil: ShaderMaterial = land.materials.Ground
+	var atlas: ImageTexture = soil.get_shader_parameter("canopy_or_bed")
+	var map := atlas.get_image()
+	var pool: ShaderMaterial = land.materials.Pool
+	if not map.has_mipmaps() or map.get_format() != Image.FORMAT_RG8 or map.get_data_size() > 600000:
+		push_error("Unexpected contact texture budget")
+		failed = true
+	if (pool.get_shader_parameter("canopy_or_bed") == atlas) != (land._ground_family() == 1):
+		push_error("Wrong reflection map for streamed water")
+		failed = true
 	land.follow(point + Vector3.RIGHT * land.TILE)
+	if soil.get_shader_parameter("canopy_or_bed") != atlas or ground.material_override != soil:
+		push_error("Terrain promotion replaced weather material or texture")
+		failed = true
+	print("Shared contact texture bytes ", map.get_data_size())
 	if land._tiles.get(east) != outer or land._outskirts.has(east) or outer.get_child(0) != ground:
 		push_error("Distant ground was not reused at " + str(point))
 		failed = true
 	land.follow(Vector3.ZERO)
 	await process_frame
+	if soil.get_shader_parameter("canopy_or_bed") or pool.get_shader_parameter("canopy_or_bed") == atlas:
+		push_error("Retained tile contacts after departure")
+		failed = true
 	if is_instance_valid(outer) or is_instance_valid(ground):
 		push_error("Promoted ground survived departure")
 		failed = true

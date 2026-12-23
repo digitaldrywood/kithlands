@@ -3,6 +3,8 @@ extends RefCounted
 ## batches participate. Harvestables and the party can move or disappear.
 const SIZE := Vector2i(576, 960)
 const DENSITY := 6.
+const ROAD_DENSITY := 3
+const ROAD_MARGIN := 6
 const TABLES := [
 	"rookTrace8", "miraTrace8", "miraTrace9", "brinTrace8", "brinTrace9", "kestTrace8",
 	"fennTrace0", "fennTrace8", "varaTrace8", "orenTrace8", "solTrace0", "solTrace8"
@@ -11,6 +13,9 @@ const TABLES := [
 # are narrower than their branching crowns or overhanging lanterns.
 const RADIUS := {
 	"Fir": 1.44,
+	"DatePalm": 1.48,
+	"SunFan": .84,
+	"Rune": .87,
 	"Alder": 1.6,
 	# Oren root feet reach 1.42 m with a 0.41 m flare at authored scale.
 	"Elder": 1.84,
@@ -68,7 +73,7 @@ const RADIUS := {
 # for amber, negative for turquoise. Only use actually emissive fixed props.
 const POOLS := {
 	"Votive": 3.4, "Embers": 1.46, "Glowcaps": -3.84, "Azurite": -3.12,
-	"Scallop": -2.65, "Basalt": 3.36,
+	"Scallop": -2.65, "Basalt": 3.36, "Rune": -2.18,
 	"NacreLamp": -2.35, "KilnLamp": 1.85, "PilgrimLamp": 2.15
 }
 # The pearl sits in the open lip of the shell, forward of the hinge.
@@ -239,8 +244,40 @@ static func _thresholds(bed: Image, center: Vector2, batches: Dictionary) -> boo
 	return lit
 
 
+static func road_patch(center: Vector2, span: int, batches: Dictionary) -> Image:
+	var side := (span + ROAD_MARGIN * 2) * ROAD_DENSITY
+	var patch := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+	_stamp(patch, center, batches, POOLS, true, ROAD_DENSITY)
+	_stamp(patch, center, batches, RADIUS, false, ROAD_DENSITY)
+	return patch
+
+
+static func cover_road(material: ShaderMaterial, tiles: Dictionary, center: Vector2i, span: int) -> Image:
+	var side := (span * 7 + ROAD_MARGIN * 2) * ROAD_DENSITY
+	var bed := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+	bed.fill(Color(1., NEUTRAL, 0.))
+	var cells := tiles.keys()
+	cells.sort()
+	for cell: Vector2i in cells:
+		var patch: Image = tiles[cell].get_meta("road_patch")
+		var offset := (cell - center + Vector2i(3, 3)) * span * ROAD_DENSITY
+		bed.blend_rect(patch, Rect2i(Vector2i.ZERO, patch.get_size()), offset)
+	bed.convert(Image.FORMAT_RG8)
+	bed.generate_mipmaps()
+	var field: ImageTexture = material.get_shader_parameter("canopy_or_bed")
+	if field:
+		field.update(bed)
+	else:
+		material.set_shader_parameter("canopy_or_bed", ImageTexture.create_from_image(bed))
+		material.set_shader_parameter("ground_spill", true)
+	var point := (Vector2(center) + Vector2.ONE * .5) * span
+	var uv := float(ROAD_DENSITY) / side
+	material.set_shader_parameter("bed_area", Vector4(point.x, point.y, uv, uv))
+	return bed
+
+
 static func _stamp(
-	bed: Image, center: Vector2, batches: Dictionary, radii: Dictionary, light: bool
+	bed: Image, center: Vector2, batches: Dictionary, radii: Dictionary, light: bool, density := DENSITY
 ) -> bool:
 	var size := bed.get_size()
 	var brushes := _lights if light else _shadows
@@ -252,10 +289,10 @@ static func _stamp(
 		for item: Transform3D in batches[key]:
 			var source := item * PEARL if light and kind == "Scallop" else item.origin
 			var at := (
-				(Vector2(source.x, source.z) - center) * DENSITY + Vector2(size) * .5
+				(Vector2(source.x, source.z) - center) * density + Vector2(size) * .5
 			)
 			var radius := clampi(
-				roundi(absf(radii[kind]) * item.basis.x.length() * DENSITY), 2, 24 if light else 21
+				roundi(absf(radii[kind]) * item.basis.x.length() * density), 2, roundi((4. if light else 3.5) * density)
 			)
 			var pos := Vector2i(at.floor()) - Vector2i.ONE * radius
 			var side := Vector2i.ONE * (2 * radius + 1)
