@@ -123,7 +123,13 @@ func fit(view: Vector2) -> void:
 		size.y += clampf((view.y - 20.) / 1.25 - size.y, 0., 106.)
 	scale = Vector2.ONE * minf(limit, minf((view.x - 20.) / size.x, (view.y - 20.) / size.y))
 	position = ((view - size * scale) * .5).round()
+	for child in [nameplate, career, books, gifts, party, close]:
+		child.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_DISABLED
+		child.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	var w := size.x
+	for tab in [books, gifts, party]:
+		tab.add_theme_font_size_override("font_size", 19 if compact else 16)
+	career.add_theme_font_size_override("font_size", 18 if compact and roster.size() < 3 else 16 if compact else 15)
 	for i in 3:
 		_place(faces[i], 20. + 57. * i, 20., 55., 55.)
 	var start := 29. + maxf(1., roster.size()) * 57.
