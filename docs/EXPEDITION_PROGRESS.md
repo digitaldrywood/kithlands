@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Lockjaw’s tail
+
+Lockjaw now holds the root of each tail section against the preceding joint while the tip sweeps outward. Each section bends across the first 42% of its length. The kiln newt retains its shorter 133 mm transition. The same joints follow a strike, fall and revival. This affects the creature mesh only.
+
+[Walking](proofs/expedition-scull-NXqmMJml/walk.webp) and [striking](proofs/expedition-scull-NXqmMJml/strike.webp) show the same eight moments with the bones at rest and then with skin weighting active. The upper pair is Metal and the lower pair is Chrome. Look along the side of the tail as it curls. The inside edge folds more gently, though the joint boundaries are still visible. The final frames crop the tip at the strongest bend. These close views use Fenn’s reef lighting for comparison. The live fight is at the Sunwash gate.
+
+I inspected 16 matched camera poses at 945be647 using FIELD_LOCKJAW_FIT=1 in the embedded Mac profile and node client/e2e/expedition-benchmark.mjs 23488. The updated headless field_creature_contact_test.gd checks the rest bindings, vertex weights and moving joint alignment on both species. The field_bank_test.gd, field_reactions_test.gd, field_loot_pose_test.gd and field_motion_test.gd suites also passed.
+
 ## December 22 · Where walls meet the ground
 
 The nine homelands now bake shadows under 15 additional building types. The sampler follows low mesh edges and keeps gaps between tree roots and stilt supports. The kiln, glasshouse and dispensary retain their own light and contact masks. The first run revealed that the trail and gallery left no room at two summits. The Springhouse now occupies a western garden plot in Mira’s homeland and the Belltower stands beside the water in Sol’s. Both replace ordinary buildings, keeping roads and saves intact.
