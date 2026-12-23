@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Mounted landings on Metal
+
+[Uphill](proofs/expedition-bank-LO8x6x1u/climb.webp) and [downhill](proofs/expedition-bank-LO8x6x1u/descend.webp) show the bay horse on Kest’s bridge. Read the side, rear and play cameras in pairs of rows. In each pair the upper row uses field_jump.gd from 01ba5b19 and the lower row uses d923077e. Both used the same d923077e profile export with FIELD_BRIDGE_ANGLES=1 FIELD_BENCHMARK=1 on embedded Metal. All [78 cameras and sample ticks](proofs/expedition-bank-LO8x6x1u/contacts.csv) matched. At the middle frame, the body compresses less and the forelegs still reach the road. The difference is hard to see overhead. The near rail hides the feet intermittently at playing distance. I saw no sudden saddle separation or rider clipping in the close samples. The maximum seat error increased from 0.138 to 0.139 mm and planted hoof movement stayed at 0.183 mm.
+
+Compare the [headless Chrome sequence](proofs/expedition-bridge-Tpfrza93/horse.webp) and [nine landing pairs](proofs/expedition-bridge-Tpfrza93/landings.webp). The [turn measurements](proofs/expedition-bank-LO8x6x1u/turns.txt) use godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --bank-turn. On uneven frames across nine mounts, the largest gap from the deck was 0.029 mm and peak planted foot speed was 0.045 m/s on the ram. All four feet made contact on each run. The fastest ground rotation measured 0.3325 rad/s. This completes the three-angle comparison. The broader animal movement review still includes the stag and visibility behind Vara.
+
+## December 23 · Terrain reuse in travel
+
+At d923077e the same 30-lap test recorded a median 822.5 ms to the first rendered frame across [270 native arrivals](proofs/expedition-metal-TN4qRR8O/arrivals.csv), down from 876 ms. Background workloads varied between runs. [Resident memory](proofs/expedition-metal-TN4qRR8O/resident.csv) rose from a median 855.37 MiB in laps 6–10 to 864.45 MiB in laps 26–30. The texture monitor showed the same unexplained decrease as before. The [72 Chrome visits](proofs/expedition-metal-TN4qRR8O/browser.csv) took a median 639 ms after the first circuit with node client/e2e/expedition-travel.mjs "$port" 8 --rss. Both runs ended with zero orphans and no distant enemies. Memory growth and physical tablet performance remain open.
+
 ## December 23 · Time to respond
 
 Press F8 after a counter in combat practice. [Mac and Chrome](proofs/expedition-metal-1bMlGvyc/response.webp) show the elapsed time on the selected enemy’s cast separately from how long its warning was on screen before input. The bottom line compares this attempt with the previous one. A command sent before a matching frame is drawn has no measured warning time. Pausing stops accumulation. The value lives only in the practice session.
