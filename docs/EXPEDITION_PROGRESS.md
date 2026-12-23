@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Open movement and terrain findings
+
+A diagnostic replay of the stationary draws in field_volley_test.gd on 6f1fa3b7 sampled planted legs with last_goal.y at or below 0.12 and a knee bend over 0.04 metres. It used the projected knee and ankle axes from field_pivot_test.gd. Kest braking toward a target at −3.12 radians at 120 Hz reached 97.78° knee deviation and 92.74° shin-to-boot twist despite passing slide and speed checks. At 60 Hz the peaks were 97.75° and 92.67°. Check the planted leg while decelerating and during draw_turn in field_skeleton.gd, then compare all seven archer builds and inspect rear shots in motion. Fenn has no boots and needs a tail check instead.
+
+The [bridge review](proofs/expedition-rails-HKmLyUul/crossings.webp) flags possible vegetation or soil crossing the boards in Alden and Oren. Check deck clearance against the actual plant coordinates. In homeland_terrain.gd the verge plants share a grid sample even when their roots are offset.
+
 ## December 23 · Resident shadows on slopes
 
 At 12 metres the old distant shadow suddenly switched to an animated sole projection. A flat patch cut through inclined ground. In 6f1fa3b7 the distant patch follows the bank and the nearer projection blends from the same footprint to individual boots or fins between 12 and 9.5 metres. Only nearby residents need individual materials. I inspected [flat ground](proofs/expedition-footing-I353TXMZ/display-0.webp) and [a 22% slope](proofs/expedition-footing-I353TXMZ/display-22.webp). The top four rows show f7afd7f7 and the bottom four show the change. Each group samples 12.1, 11.9, 10.8 and 9.5 metres. The nine Wardens have fixed poses. The camera rolls with the bank to keep all nine in view.
