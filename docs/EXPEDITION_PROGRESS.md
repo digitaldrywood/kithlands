@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Light behind the glass
+
+[Thirty paired views](proofs/expedition-seams-wx2pfZtQ/skies.webp) at d24a61c5 show Metal then Chrome for moonlight, midday and local weather. The [glasshouses](proofs/expedition-seams-wx2pfZtQ/glass.webp) and [kilns](proofs/expedition-seams-wx2pfZtQ/kiln.webp) show Metal, Chrome at 172f60cc and Chrome after correcting the emissive midtones. All ten sites use the in-game lighting and weather. The camera offsets follow the earlier staged comparison.
+
+With FIELD_ROAD_DOORS=1, run the native and Chrome climate benchmarks at high quality, then use FIELD_ROAD_DOORS=1 FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT NATIVE_LOG PROFILE_OUT. The check samples fixed areas of the roof and kiln door on the 340 × 191 image. On a scale of 0–255, mean absolute luma error fell from 33.6 to 12.8 on glass and 44.7 to 26.3 on kiln windows. I set a regression limit of 36 per sample. It rejected 18 of 30 earlier pairs and accepted all 30 revised pairs. Daytime Cloudbreak glass got brighter than the reference, with error rising from 15.2 to 20.1. This comparison does not measure frame time or the whole scene’s color accuracy.
+
 ## December 23 · Goblins coming to a stop
 
 The [Metal comparison](proofs/expedition-stops-EZd8a462/steps.webp) shows the old and revised stop in the first two rows, then the old and revised punch. The higher boot lands first, followed by a settling step. In scripts/field_goblin_turn_test.gd the largest accumulated slide during a normal stop fell from 22.1 cm to 2.7 cm. On an immediate punch it fell from 6.6 cm to 3.4 cm. The test covers two body sizes, 60 approaches, 60 quick restarts and ten turns.
@@ -14,7 +20,7 @@ For 48 measured reversals between ±20 cm after four warmups, the median headles
 
 ## December 23 · Ten doorways
 
-The first five [Confluence sites](proofs/expedition-portals-E4ij8G6y/confluence.webp) and the [remaining three plus Sootscar and Cloudbreak](proofs/expedition-portals-E4ij8G6y/roads.webp) show pairs before and after the change in daylight, wet night and simulated snowfall. Each kiln lights the ground in front of the door. The two glasshouse lamps cast cool light on the threshold. The 30 embedded Metal pairs had the same draw counts before and after. The region climate, tile lifetime and exterior tests passed under Forward+ and GL Compatibility in headless mode. Browser appearance at those cameras remains unchecked.
+The first five [Confluence sites](proofs/expedition-portals-E4ij8G6y/confluence.webp) and the [remaining three plus Sootscar and Cloudbreak](proofs/expedition-portals-E4ij8G6y/roads.webp) show pairs before and after the change in daylight, wet night and simulated snowfall. Each kiln lights the ground in front of the door. The two glasshouse lamps cast cool light on the threshold. The 30 embedded Metal pairs had the same draw counts before and after. The region climate, tile lifetime and exterior tests passed under Forward+ and GL Compatibility in headless mode. The paired in-game views below cover the same sites with the regional forecasts.
 
 ## December 23 · Drowned wax
 

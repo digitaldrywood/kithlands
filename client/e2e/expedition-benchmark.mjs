@@ -424,14 +424,48 @@ function climateLuma(file) {
   };
 }
 
+function doorwayLuma(file, glass) {
+  const pixels = execFileSync("magick", [
+    file,
+    "-resize",
+    "340x191!",
+    "-crop",
+    glass ? "44x25+148+39" : "35x34+132+132",
+    "+repage",
+    "-grayscale",
+    "Rec709Luma",
+    "-depth",
+    "8",
+    "gray:-",
+  ]);
+  if (pixels.length !== (glass ? 44 * 25 : 35 * 34))
+    throw Error("Missing doorway sample in " + file);
+  return pixels;
+}
+
 function compareExposure(keys, report, prefix) {
   const failures = [];
   const starterViews =
     !pairedClimate && !booths && process.env.FIELD_RIDGES !== "1";
   const medianLimit = foundations ? 25 : starterViews ? 15 : Infinity;
   for (const key of keys) {
-    const web = climateLuma(join(dirname(report), key + ".png"));
-    const metal = climateLuma(prefix + "-" + key + ".png");
+    const browserFile = join(dirname(report), key + ".png");
+    const nativeFile = prefix + "-" + key + ".png";
+    const web = climateLuma(browserFile);
+    const metal = climateLuma(nativeFile);
+    if (roadDoors) {
+      const glass = key.includes("_glass");
+      const pane = doorwayLuma(browserFile, glass);
+      const reference = doorwayLuma(nativeFile, glass);
+      const error =
+        pane.reduce(
+          (sum, value, i) => sum + Math.abs(value - reference[i]),
+          0,
+        ) / pane.length;
+      console.log("Doorway luma", key, error.toFixed(2));
+      if (error > 36)
+        failures.push(key + " pane error " + error.toFixed(2) + " exceeds 36");
+    }
     console.log(JSON.stringify({ key, web, metal }));
     if (web.dark > metal.dark + 8 || web.bright > metal.bright + 5)
       failures.push(key + " clipping");
