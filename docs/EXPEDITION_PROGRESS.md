@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Reversing a sidestep
+
+[Mira’s hair](proofs/expedition-reversal-okbWFRqv/locks.webp) in an isolated Metal pose before and after the fix. Columns show motion along local positive X, negative X, forward and backward with the head held still. The loose ends now follow travel relative to the head. The nine-race field_drape_test.gd also checks opposing steps, backing up and stopping on Alden and Fenn.
+
+[Native reversal](proofs/expedition-reversal-okbWFRqv/native.webp) follows Mira at 60 Hz from three frames before the new direction to 21 frames after. [Chrome](proofs/expedition-reversal-okbWFRqv/browser.webp) shows the Q to E reversal with every second response delayed by 60 ms. Run node client/e2e/expedition-turn.mjs 24591 --hero=mira --switchback. The run checked 23 packets and a stationary endpoint.
+
+The headless field_stride_test.gd checks 48 reversals at two speeds across eight walking rigs at 30, 60 and 120 Hz. The first reversed frame covered about 40%, 22% and 11% of a full-speed frame respectively. The slowest walk now samples six seconds after warmup to include breathing. The original two-second window missed part of Brin’s motion even with the old interpolation. The head travel limits are unchanged.
+
+Bulwark’s trained duration now uses the same precision as Daze. TestBulwarkTraining checks 5.14 seconds on both the shield and the displayed description after Hold Fast and three ranks of Gate Tower. The talent and apprentice tests passed on the updated server, as did make balance-sim. The full make test run passed on the earlier snapshot before the duration fix.
+
 ## December 23 · Banks and beacon light
 
 [Clinker and the forge crossing](proofs/expedition-riverstone-VXMl6uUh/volcano.webp) show Chrome before, Chrome after and native Metal after. The rock batches now share joined normals and pigments across the valley, starter lands, Far Roads and Confluence. Volcanic banks retain warmth near the channel and use darker stone away from the lava. The height of exposed rocks varies along the shore.
