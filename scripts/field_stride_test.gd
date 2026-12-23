@@ -406,7 +406,8 @@ func opposition(id: String, hz: int, speed: float) -> void:
 	var suspended := 0
 	var high := -INF
 	var low := INF
-	for frame in 3 * hz:
+	var samples := hz * (6 if absf(speed) < 1.2 else 2)
+	for frame in hz + samples:
 		hero.manual_heading = Vector3.RIGHT
 		if frame % (hz / 10) == 0:
 			sample.x += speed * .1
@@ -471,12 +472,12 @@ func opposition(id: String, hz: int, speed: float) -> void:
 	print(roll_report)
 	check(strike > .01 and push > .03 and level > 0, roll_report)
 	var opposition_score := coupled / sqrt(maxf(1.e-10, shoulder_energy * hip_energy))
-	var swing := sqrt(hip_energy / (2. * hz))
+	var swing := sqrt(hip_energy / samples)
 	print("pelvis %s %d %.2f %.5f %.4f" % [id, hz, speed, swing, opposition_score])
 	check(swing > .003 and opposition_score < -.72 and lead > 0., id + " hips must follow the leading leg")
 	for i in 2:
-		var variation: Vector2 = squares[i] - sums[i] * sums[i] / (2. * hz)
-		var covariance: float = products[i] - sums[i].x * sums[i].y / (2. * hz)
+		var variation: Vector2 = squares[i] - sums[i] * sums[i] / samples
+		var covariance: float = products[i] - sums[i].x * sums[i].y / samples
 		var correlation := covariance / sqrt(maxf(1.e-9, variation.x * variation.y))
 		print("opposition %s %d %.2f %d %.4f" % [id, hz, speed, i, correlation])
 		check(correlation < -.85, id + " arm and boot moving together")
