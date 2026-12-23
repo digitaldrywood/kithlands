@@ -2628,9 +2628,11 @@ func _place_battle_captions(dt: float) -> void:
 			reserved.append(marker)
 		reserved.append_array(Sign.clearances(camera, state.party, actors))
 		if not enemy_warnings.is_empty():
+			var first_cast := reserved.size()
 			for warning in enemy_warnings:
 				if is_instance_valid(warning) and warning.update_warning(warning_age):
 					Sign.cast_caption(camera, warning.badge, reserved, hud.touch, warning)
+			impacts.clear_casts(self, reserved, first_cast)
 		if envoy.show_name:
 			envoy.caption(camera, reserved)
 		for tag in enemy_names:

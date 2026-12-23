@@ -97,7 +97,30 @@ func _reserve_badges(game, forbidden: Array[Rect2]) -> void:
 			forbidden.append(bounds.grow(10.))
 
 
-func _slot(point: Vector2, room: Vector2, game, unit: float, silhouettes: Array[Rect2] = []) -> Vector2:
+func clear_casts(game, reserved: Array[Rect2], first: int) -> void:
+	if active.is_empty() or first >= reserved.size():
+		return
+	var unit: float = game.hud.sheet.scale.x
+	for i in range(active.size() - 1, -1, -1):
+		var item := active[i]
+		var box: Rect2 = item.box
+		for j in range(first, reserved.size()):
+			if not box.intersects(reserved[j]):
+				continue
+			var point := Vector2(box.get_center().x, item.point.y)
+			var pos := _slot(point, box.size, game, unit, [], reserved)
+			if pos.is_finite():
+				item.box = Rect2(pos, box.size)
+			else:
+				active.remove_at(i)
+			queue_redraw()
+			break
+
+
+func _slot(
+	point: Vector2, room: Vector2, game, unit: float, silhouettes: Array[Rect2] = [],
+	reserved: Array[Rect2] = []
+) -> Vector2:
 	var hud = game.hud
 	var inset := 12 * unit
 	var low := 12 * unit
@@ -117,6 +140,7 @@ func _slot(point: Vector2, room: Vector2, game, unit: float, silhouettes: Array[
 		Rect2(canvas.x - 247 * unit, 0, 247 * unit, 231 * unit),
 		Rect2(focus.position * unit, focus.size * unit)
 	]
+	forbidden.append_array(reserved)
 	_reserve_badges(game, forbidden)
 	var marker := preload("res://field_reticle.gd").marker_rect(game)
 	if marker.has_area():
@@ -126,6 +150,13 @@ func _slot(point: Vector2, room: Vector2, game, unit: float, silhouettes: Array[
 	for item in active:
 		forbidden.append(item.box)
 	var fallback := Vector2.INF
+	if not reserved.is_empty():
+		for dy in [-1, -2, 1, 2]:
+			var pos := Vector2(x, y + dy * room.y)
+			if pos.y < low or pos.y > high:
+				continue
+			if not forbidden.any(func(block: Rect2): return block.intersects(Rect2(pos, room))):
+				return pos
 	for dy in [0, -1, 1, -2, 2, -3, 3, -4, 4]:
 		for dx in [0, -1, 1, -2, 2]:
 			var pos := Vector2(x, y) + Vector2(dx, dy) * room

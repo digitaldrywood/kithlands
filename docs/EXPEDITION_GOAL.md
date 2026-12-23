@@ -657,7 +657,7 @@ along with other established races.
 Each race must have distinctive:
 
 - [x] Physical characteristics · Compare [all 38 starting outfits](proofs/expedition-sunrise-ZcLCBZSr/creator.webp) and [nine close portraits](proofs/expedition-gaze-TsuN2Om5/front.webp). Brin’s compact build and Sol’s broad shoulders read at full length. The portraits distinguish Alden’s cropped beard, Mira’s long ears and braids, Vara’s cheek markings, Kest’s hooked bill, Oren’s bark, Rook’s basalt spires and Fenn’s cheek fins.
-- [ ] Movement · [Goblins coming to a stop](EXPEDITION_PROGRESS.md#december-23--goblins-coming-to-a-stop) · [Lockjaw’s aim and recovery](EXPEDITION_PROGRESS.md#december-23--biting-across-a-ramp) · [Reef mantis melee reach](EXPEDITION_PROGRESS.md#december-22--reef-mantis-melee-reach) · [Glasshouse residents in motion](EXPEDITION_PROGRESS.md#december-22--glasshouse-residents-in-motion) · [Fenn’s swim stroke](EXPEDITION_PROGRESS.md#december-22--following-the-tail-beat)
+- [ ] Movement · [Reading a cast in motion](EXPEDITION_PROGRESS.md#december-23--reading-a-cast-in-motion) · [Goblins coming to a stop](EXPEDITION_PROGRESS.md#december-23--goblins-coming-to-a-stop) · [Lockjaw’s aim and recovery](EXPEDITION_PROGRESS.md#december-23--biting-across-a-ramp) · [Reef mantis melee reach](EXPEDITION_PROGRESS.md#december-22--reef-mantis-melee-reach) · [Glasshouse residents in motion](EXPEDITION_PROGRESS.md#december-22--glasshouse-residents-in-motion) · [Fenn’s swim stroke](EXPEDITION_PROGRESS.md#december-22--following-the-tail-beat)
 - [x] Posture · [Nine resting poses](proofs/expedition-contact-dEW69LnA/poses.webp) and [release into movement](EXPEDITION_PROGRESS.md#december-22--frostblades-at-rest)
 - [x] Cultural identity · [Nine homeland customs](proofs/expedition-homes-iqw0sfvs/natives.jpg), [town decisions and exchanges](proofs/expedition-rewards-wV4RRPuL/towns.md)
 - [x] Architecture · [Nine homeland plazas](EXPEDITION_PROGRESS.md#december-23--nine-homeland-plazas) · [Shell and clay roofs](EXPEDITION_PROGRESS.md#december-22--shell-and-clay-roofs) · [A pearl and a kelp frond](EXPEDITION_PROGRESS.md#december-21--a-pearl-and-a-kelp-frond) · [Finding the return stones](EXPEDITION_PROGRESS.md#december-22--finding-the-return-stones)
@@ -981,7 +981,7 @@ Include:
 - [x] Damage over time
 - [x] Healing over time
 - [x] Area-of-effect attacks
-- [x] Telegraphs for dangerous abilities · [Health at risk during casts](EXPEDITION_PROGRESS.md#december-20--health-at-risk-during-casts)
+- [x] Telegraphs for dangerous abilities · [Reading a cast in motion](EXPEDITION_PROGRESS.md#december-23--reading-a-cast-in-motion) · [Health at risk during casts](EXPEDITION_PROGRESS.md#december-20--health-at-risk-during-casts)
 - [x] [Show the remaining stun time after an interrupt](EXPEDITION_PROGRESS.md#december-17--enemy-stun-countdown) and restore the targeting alert on recovery.
 - [x] Meaningful movement during combat
 - [x] Check [overlapping attacks with different deadlines](EXPEDITION_PROGRESS.md#december-17--staggered-attacks) at full movement speed and while casting.

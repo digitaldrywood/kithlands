@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Reading a cast in motion
+
+The [Metal caption study](proofs/expedition-casts-J4CuuD8U/casts.webp) shows three hits before and after a cast appears and after the camera shifts. The lower two rows use portrait framing. Damage labels move vertically first. A warning takes priority when every position is occupied. The combat_text, field_reticle and field_sign headless tests passed. The collision test covers two sizes of text, three distances and six camera angles per viewport.
+
+The [isolated WebGL comparison](proofs/expedition-casts-J4CuuD8U/tide.webp) shows Quicksilver Heart at the same charge before and after the change. Solvent keeps the acid bubbles. Glass tide and Decant now warn with wave rings. The field_rupture test checks the same actor through multiple phases. Chrome ran expedition-party-battle.mjs --surge --touch --windup for [Glassback](proofs/expedition-casts-J4CuuD8U/surge.webp) and --rail --windup for [Quarry Howler](proofs/expedition-casts-J4CuuD8U/howl.webp). Neither encounter exercises the entire Quicksilver Heart fight.
+
+The [wolf bite](proofs/expedition-casts-J4CuuD8U/bite.webp) and [rear paws](proofs/expedition-casts-J4CuuD8U/paws.webp) compare Metal frames 59, 60, 62, 65, 69 and 75 with braking at frame 60. The previous motion is above the revision. Peak rear paw drag on the standard wolf at 60 Hz fell from 5.60 to 0.026 m/s. The field_creature_contact test passed 36 new trials across three sizes, three frame rates and four stride positions.
+
 ## December 23 · Armor in sun and moonlight
 
 [Sunlight](proofs/expedition-wardrobe-cMLLTsCH/sunI.webp) and [moonlight](proofs/expedition-wardrobe-cMLLTsCH/moonI.webp) show each starter in three views, Metal, previous Chrome and revised Chrome. The controlled scene uses a 600 by 600 viewport, the homeland sky and fog, a 35 degree camera and the close portrait light. The background isolates each outfit from nearby lamps and buildings. [Mean gray values](proofs/expedition-wardrobe-cMLLTsCH/final.csv) use a 96 by 160 crop starting at pixel 252, 243 on the original frames. The mean absolute difference from Metal fell from 21.66 to 6.37 out of 255. Sixteen of eighteen views came closer. Alden’s mail remains brighter than Metal by 8.17 in sunlight and 5.65 in moonlight. Excluding ringmail from the color adjustment reduced the excess from 17.27 and 14.50.
