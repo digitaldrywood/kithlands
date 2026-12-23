@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Quiver accessories
+
+Selecting an equipped Pine Hunter lure or Skald horn turns the model toward its back. Selecting hands brings the front back into view. The quiver accessory now stays on the back when the hands are occupied. A wrist shield still stows. In a1a0549c the inspection angle follows the actual attachment so it also responds to an equipment change in the same slot.
+
+[Metal comparison](proofs/expedition-quivers-qdjyjfyf/metal.webp) uses scripts/field_inspection_test.gd -- --quiver with the earlier b2d4806f equipment panel above and the new panel below. [Chrome inspection](proofs/expedition-quivers-qdjyjfyf/chrome.webp) uses FIELD_QUIVERS=1 node client/e2e/expedition-benchmark.mjs with the same seven combinations. Both show the three feather lures and four brass horns. The first browser test attempted to display Mira before loading the model. The clean 29d51bca run fetched each required pack first and passed. The headless field_volley_test.gd -- --grip check reproduced seven disappearing accessories before the fix and passed with shield swaps afterward. The full volley, inspection, outfit motion and gear suites passed.
+
+The optional Mac OpenGL renderer still showed [stretched triangles](proofs/expedition-quivers-qdjyjfyf/gl-brin.webp) after switching heroes during the inspection test. Hiding Brin’s left wrist removed the artifact in that view. Other heroes also showed distortion near the lower body. Neither the shipped Mac Metal renderer nor Chrome reproduced it in these captures. Keep the alternate renderer issue open.
+
 ## December 23 · Fitted sleeve folds
 
 In b2d4806f the fitted sleeve curves through eleven cross sections with a raised edge. Woven sleeves gather into folds, leather flexes over the elbow and mail uses its linked surface. The shoulder cap stays rigid.

@@ -662,7 +662,7 @@ Each race must have distinctive:
 - [x] Cultural identity · [Nine homeland customs](proofs/expedition-homes-iqw0sfvs/natives.jpg), [town decisions and exchanges](proofs/expedition-rewards-wV4RRPuL/towns.md)
 - [ ] Architecture · [Shell and clay roofs](EXPEDITION_PROGRESS.md#december-22--shell-and-clay-roofs) · [A pearl and a kelp frond](EXPEDITION_PROGRESS.md#december-21--a-pearl-and-a-kelp-frond) · [Finding the return stones](EXPEDITION_PROGRESS.md#december-22--finding-the-return-stones)
 - [x] Clothing · [Tail, feather and winter cuts](proofs/expedition-contact-dEW69LnA/frost.webp), [kiln, foundry and highland robes](proofs/expedition-contact-dEW69LnA/poses.webp) and [regional guard fittings](proofs/expedition-strikes-B4JQU0RB/blade.webp)
-- [x] Equipment design · [Frostblade swords and shoulders](proofs/expedition-contact-dEW69LnA/frost.webp) for Kest, Fenn and Vara and [shields and shoulders](proofs/expedition-strikes-B4JQU0RB/blade.webp) for Alden, Brin, Mira, Oren, Rook and Sol. These cover a distinctive kit per race. Some classes still share weapons.
+- [x] Equipment design · [Quiver accessories and alternate renderer issue](EXPEDITION_PROGRESS.md#december-23--quiver-accessories) · [Frostblade swords and shoulders](proofs/expedition-contact-dEW69LnA/frost.webp) for Kest, Fenn and Vara and [shields and shoulders](proofs/expedition-strikes-B4JQU0RB/blade.webp) for Alden, Brin, Mira, Oren, Rook and Sol. These cover a distinctive kit per race. Some classes still share weapons.
 - [ ] Starting environment · [The drowned ledger](EXPEDITION_PROGRESS.md#december-22--the-drowned-ledger) · [Kest’s raided nest](EXPEDITION_PROGRESS.md#december-21--the-raided-nest)
 - [x] Racial traits
 - [x] Available classes
