@@ -17,6 +17,7 @@ var _beyond := OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
+var _interiors := OS.get_environment("FIELD_INTERIORS") == "1"
 var _foundations := OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
 var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
@@ -488,6 +489,7 @@ func _tour() -> void:
 			return
 		far_planes = "far_planes=1" in flags
 		if "climate=1" in flags:
+			_interiors = "interiors=1" in flags
 			_foundations = "foundations=1" in flags
 			_ridges = "ridges=1" in flags
 			_booths = "booth_walk=1" in flags
@@ -2145,6 +2147,16 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 	Graphics.apply(game, settings)
 	var camera_pose: Transform3D = game.camera.global_transform
 	var target: Vector3 = game.center + Vector3.UP * .93
+	if _interiors:
+		var room: Node3D = game.region._hall
+		if place in ["mira", "rook", "kest"]:
+			room = game.region._workshop
+		elif place in ["brin", "fenn", "oren"]:
+			room = game.region._heritage
+		target = room.to_global(Vector3(0., .56, -.52))
+		game.camera.global_position = room.to_global(Vector3(2.1, 4.9, 5.4))
+		_focus_study(target)
+		room.follow(room.global_position)
 	if _ridges:
 		var chapter: Dictionary = game.region.prologues[place]
 		var east: Vector2 = chapter.center
@@ -2242,7 +2254,7 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			report.look = "sun"
 		else:
 			report.look = "auto" if view == "weather" else view
-		game.climate.update(game.center, place, true, false, report)
+		game.climate.update(game.center, place, true, _interiors, report)
 		game.climate.camera_depth(game.camera.global_position.distance_to(target), game.camera.far)
 		await get_tree().create_timer(.8).timeout
 		await RenderingServer.frame_post_draw

@@ -29,13 +29,19 @@ func furnish(id: String, rooms: Array, library: Dictionary, materials: Dictionar
 		. instantiate()
 	)
 	var finish := "Rock" if id in ["rook", "brin", "fenn", "vara", "sol"] else "Wood"
-	var surface: Material = materials[finish]
+	var surface: Material = materials["Indoor" + finish]
 	for section: String in ["Floor", "Carpet", "Door", "Rear", "Left", "Right", "Roof"]:
 		var key := section if section == "Floor" else id + section
 		var mesh := kit.get_node(key) as MeshInstance3D
 		mesh.owner = null
 		mesh.reparent(self, false)
-		mesh.material_override = materials["Carpet" + finish] if section == "Carpet" else surface
+		match section:
+			"Floor":
+				mesh.material_override = surface
+			"Carpet":
+				mesh.material_override = materials["Carpet" + finish]
+			_:
+				mesh.material_override = materials[finish]
 		if section in CUT:
 			walls[section] = mesh
 		elif section == "Roof":

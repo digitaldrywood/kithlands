@@ -87,15 +87,18 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	materials.Caldera.set_shader_parameter("orchard_ash", true)
 	materials.HotBasalt = hot
 	weather.surfaces.append(hot)
-	# Interior floors, walls and furnishings use the originals. Share the
-	# shader and textures but keep deposits off the protected surfaces.
 	for kind in ["Wood", "Rock", "Deck", "Flag2", "Paving"]:
 		var exposed: ShaderMaterial = materials[kind].duplicate(false)
 		exposed.set_meta("exterior", true)
 		weather.surfaces.append(exposed)
 		materials["Exterior" + kind] = exposed
 	for kind in ["Wood", "Rock"]:
-		var carpet: ShaderMaterial = materials[kind].duplicate(false)
+		var sheltered: ShaderMaterial = materials[kind].duplicate(false)
+		sheltered.set_shader_parameter("indoor_finish", true)
+		sheltered.set_shader_parameter("wet", 0.)
+		weather.surfaces.append(sheltered)
+		materials["Indoor" + kind] = sheltered
+		var carpet: ShaderMaterial = sheltered.duplicate(false)
 		carpet.set_shader_parameter("hall_carpet", true)
 		weather.surfaces.append(carpet)
 		materials["Carpet" + kind] = carpet

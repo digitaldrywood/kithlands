@@ -244,7 +244,8 @@ func set_look(index: int) -> void:
 	sun.light_energy = [0.76, 1.64, 0.78][current]
 	set_lamps([4.1, 0.72, 3.5][current])
 	for surface in surfaces:
-		surface.set_shader_parameter("wet", [1.0, 0.13, 0.56][current])
+		if not surface.get_shader_parameter("indoor_finish"):
+			surface.set_shader_parameter("wet", [1.0, 0.13, 0.56][current])
 	water.set_shader_parameter("deep", Color(["07192d", "093037", "06173c"][current]))
 	water.set_shader_parameter("crest", Color(["387187", "44746b", "419bcb"][current]))
 	mist.visible = current != 1

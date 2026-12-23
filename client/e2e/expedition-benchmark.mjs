@@ -124,7 +124,8 @@ const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
 const beyond = process.env.FIELD_BEYOND === "1";
 const pairedClimate = roots || rails || banks || foundations || beyond;
-const climate = pairedClimate || process.env.FIELD_CLIMATE === "1";
+const interiors = process.env.FIELD_INTERIORS === "1";
+const climate = pairedClimate || interiors || process.env.FIELD_CLIMATE === "1";
 if ([roots, rails, banks, foundations, beyond].filter(Boolean).length > 1)
   throw Error(
     "Run FIELD_ROOTS, FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
@@ -1094,6 +1095,7 @@ async function capture(dir) {
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
         (foundations ? "&foundations=1" : "") +
+        (interiors ? "&interiors=1" : "") +
         (banks ? "&banks=1" : "") +
         (roots ? "&roots=1" : "") +
         (rails ? "&rails=1" : "") +

@@ -195,4 +195,5 @@ func render(
 	var wind := 2.1 if front == "Storm" else 1.45 if front in ["Rain", "Swell"] else 1.
 	for surface in env.surfaces:
 		surface.set_shader_parameter("wind_strength", wind)
-		surface.set_shader_parameter("wet", 1. if front in ["Rain", "Storm"] else .13 + .32 * night + dim)
+		if not surface.get_shader_parameter("indoor_finish"):
+			surface.set_shader_parameter("wet", 1. if front in ["Rain", "Storm"] else .13 + .32 * night + dim)

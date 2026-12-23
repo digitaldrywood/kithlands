@@ -49,7 +49,7 @@ func open_shop(
 	var station: String = chapter.bench.kind
 	var layout: Dictionary = chapter.bench.layout
 	var surface: Material = (
-		materials.Rock if id in ["brin", "rook", "sol", "vara", "fenn"] else materials.Wood
+		materials.IndoorRock if id in ["brin", "rook", "sol", "vara", "fenn"] else materials.IndoorWood
 	)
 	ACTIVITY.mount(self, library[id + "Inlay"], surface)
 	var counter := ACTIVITY.stall(self, layout.counter)
@@ -70,9 +70,9 @@ func open_shop(
 			piece.position = Vector3(.25, 0, 3.53)
 		else:
 			piece.reparent(self, false)
-		piece.material_override = (
-			materials.Rock if section in ["forge", "alchemy", "cook", "Ash"] else materials.Wood
-		)
+		var finish := "Rock" if section in ["forge", "alchemy", "cook", "Ash"] else "Wood"
+		var sheltered: bool = section in ["Planks", station, id + "Trade"]
+		piece.material_override = materials["Indoor" + finish] if sheltered else materials[finish]
 		if section in CUT:
 			walls[section] = piece
 		elif section == colors[0]:

@@ -38,16 +38,14 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 		load(path if FileAccess.file_exists(path) else "res://assets/heritage_houses.glb")
 		. instantiate()
 	)
-	var surface: Material = (
-		materials.Wood if id in ["alden", "kest", "oren", "mira"] else materials.Rock
-	)
+	var finish := "Wood" if id in ["alden", "kest", "oren", "mira"] else "Rock"
 	for section: String in [
 		"Deck", "Entry", "Gallery", "East", "West", "Canopy", "Mechanism", "Relics"
 	]:
 		var node := kit.get_node(id + section) as MeshInstance3D
 		node.owner = null
 		node.reparent(self, false)
-		node.material_override = surface
+		node.material_override = materials[finish] if section in CUT or section == "Canopy" else materials["Indoor" + finish]
 		if section in CUT:
 			_walls[section] = node
 		if section == "Canopy":

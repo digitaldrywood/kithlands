@@ -518,9 +518,10 @@ func _run() -> void:
 	var world: Dictionary = frame.world
 	var sky := preload("res://atmosphere.gd").new()
 	var weather := preload("res://ground_weather.gd").new()
+	var daylight := preload("res://daylight.gd").new()
 	var region := StudyRegion.new()
 	var camera := Camera3D.new()
-	for part in [sky, weather, region, camera]:
+	for part in [sky, weather, region, camera, daylight]:
 		root.add_child(part)
 	sky.setup(region, camera, true)
 	region.setup(world, sky)
@@ -786,6 +787,22 @@ func _run() -> void:
 		var expected := Vector4.ZERO if id == "fenn" else weather._current
 		_check(kiln.get_shader_parameter("deposits") == expected, id + " kiln weather")
 		_check(nursery.get_shader_parameter("deposits") == expected, id + " nursery weather")
+		var sheltered: Array[MeshInstance3D] = [
+			region._hall.get_node("Floor"), region._hall.get_node(id + "Carpet"),
+			region._workshop.get_node("Planks"), region._heritage.get_node(id + "Deck"),
+			region._heritage.get_node(id + "Relics"), region._heritage.get_node(id + "Mechanism"),
+		]
+		var station: String = region.prologues[id].bench.kind
+		sheltered.append(region._workshop.find_child(station, true, false))
+		sheltered.append(region._workshop.find_child(id + "Trade", true, false))
+		sky.set_look(0)
+		for item in sheltered:
+			_check(item.material_override.get_shader_parameter("wet") == 0., id + " wet preset " + str(item.name))
+		_check(materials.ExteriorPaving.get_shader_parameter("wet") == 1., id + " dry paving")
+		daylight.render(sky, id, [], Vector3.ZERO, {"minute": 720, "weather": "Storm", "look": ""}, true)
+		for item in sheltered:
+			_check(item.material_override.get_shader_parameter("wet") == 0., id + " wet in storm " + str(item.name))
+		_check(materials.ExteriorWood.get_shader_parameter("wet") == (.13 if id == "fenn" else 1.), id + " roof weather")
 		for house in [region._hall, region._workshop, region._heritage]:
 			var roof: MeshInstance3D = house._roof if house == region._heritage else house.roof
 			var walls: Dictionary = house._walls if house == region._heritage else house.walls
