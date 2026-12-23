@@ -2027,6 +2027,120 @@ func _paired_wings(id: String, animal: Dictionary) -> void:
 		check(error < .001, id + " asymmetric wing %.5f" % error)
 
 
+func _flight_bank(stage: SubViewport, grade: Vector2, edge: float, lip: float) -> Camera3D:
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("344659"))
+	for side: float in [-1., 1.]:
+		var ground := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(24., .30, 12.)
+		ground.mesh = box
+		var tint := StandardMaterial3D.new()
+		tint.albedo_color = Color("596b4b" if side > 0. else "a89570")
+		ground.material_override = tint
+		var z := edge + side * 6.
+		var height := grade.y * z + (lip if side < 0. else 0.)
+		ground.transform = Transform3D(Basis(Vector3(1., grade.x, 0.), Vector3.UP, Vector3(0., grade.y, 1.)), Vector3(0., height - .15, z))
+		stage.add_child(ground)
+	return camera
+
+
+func _roost_grade(id: String, grade: Vector2, lip: float, hz: int, out: String, start := 2.4) -> void:
+	var wildlife := residents._wildlife
+	var edge := -2.94 if id in ["brin", "rook", "oren"] else -1.43
+	wildlife.elevation = func(at: Vector3) -> float:
+		return at.x * grade.x + at.z * grade.y + (lip if at.z < edge else 0.)
+	wildlife.populate(id, Vector2.ZERO)
+	var group: Dictionary = wildlife._flocks.back()
+	var samples := {}
+	var subject: int = 0 if group.moth else group.animals.size() - 1
+	var stage: SubViewport
+	var camera: Camera3D
+	if out:
+		DirAccess.make_dir_recursive_absolute(out)
+		stage = SubViewport.new()
+		stage.size = Vector2i(480, 320)
+		stage.own_world_3d = true
+		stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(stage)
+		wildlife.reparent(stage)
+		camera = _flight_bank(stage, grade, edge, lip)
+		camera.size = 1.04 if group.bird else .55 if group.local else .58
+		for i in group.animals.size():
+			group.animals[i].body.visible = i == subject
+	for animal in group.animals:
+		var pieces: Array = animal.body.find_children("*", "MeshInstance3D", true, false)
+		pieces.append(animal.body)
+		var skin := {}
+		for part: MeshInstance3D in pieces:
+			skin[part] = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		samples[animal.body] = skin
+	var rain := {"weather": "Rain"}
+	var far := Vector3(5., 0., 0.)
+	var dt := 1. / hz
+	var low := INF
+	var rest := 0.
+	var speed := 0.
+	var acceleration := 0.
+	var worst := ""
+	var velocities := {}
+	var poses := {}
+	var turn := 0.
+	wildlife.follow(far, start, rain, 0.)
+	for frame in 2 * hz:
+		var point: Vector3 = far if frame < hz else group.root.position
+		wildlife.follow(point, start + (frame + 1) * dt, rain, dt)
+		if frame == hz - 1:
+			check(group.lift == -1., id + " failed to perch")
+		for i in group.animals.size():
+			var body: Node3D = group.animals[i].body
+			if camera and i == subject and (frame in [35, 40, 55, 67] or (group.bird and frame == 72)):
+				var focus := body.global_position
+				focus.y = grade.x * focus.x + grade.y * focus.z + camera.size * .29
+				camera.global_position = focus + Vector3(-10., 1.6, 4.4)
+				camera.look_at(focus)
+				await process_frame
+				await RenderingServer.frame_post_draw
+				var path := out.path_join("%s-%02d.png" % [id, frame])
+				check(stage.get_texture().get_image().save_png(path) == OK, path)
+			var minimum := INF
+			for piece: MeshInstance3D in samples[body]:
+				var vertices: PackedVector3Array = piece.global_transform * samples[body][piece]
+				for v in vertices:
+					minimum = minf(minimum, v.y - v.x * grade.x - v.z * grade.y - (lip if v.z < edge else 0.))
+			if minimum < low:
+				low = minimum
+				worst = "index %d frame %d at %s" % [i, frame, body.global_position]
+			if group.lift == -1.:
+				rest = maxf(rest, absf(minimum))
+			var y := body.global_position.y
+			if velocities.has(body):
+				var angle: float = body.quaternion.angle_to(poses[body])
+				turn = maxf(turn, angle * hz)
+				var value: Vector2 = velocities[body]
+				var vy := (y - value.x) * hz
+				if frame > 1:
+					acceleration = maxf(acceleration, absf(vy - value.y) * hz)
+				speed = maxf(speed, absf(vy))
+				velocities[body] = Vector2(y, vy)
+			else:
+				velocities[body] = Vector2(y, 0.)
+			poses[body] = body.quaternion
+	var label := "%s %d Hz step %.2f low %.4f rest %.4f vertical %.3f accel %.3f %s" % [id, hz, lip, low, rest, speed, acceleration, worst]
+	label += " turn %.2f start %.1f" % [turn, start]
+	print(label)
+	check(low >= -.001 and rest < .003, label + " missed terrain")
+	check(speed < 14. and acceleration < 155. and turn < 14., label + " snapped during transition")
+	check(group.lift > 0., label + " failed to launch")
+	if stage:
+		wildlife.reparent(residents)
+		stage.free()
+	wildlife.unload(id)
+	wildlife.elevation = Callable()
+
+
 func _roost_turn(group: Dictionary, hz: int, departing: bool, phase: float) -> Vector3:
 	var wildlife := residents._wildlife
 	var body_node: Node3D = group.animals[0].body
@@ -2264,6 +2378,8 @@ func _flight(id: String) -> void:
 		check(absf(low) < .012, id + " incorrect roost height %.4f" % low)
 	wildlife.unload(id)
 	check(wildlife._flocks.is_empty(), id + " flock persisted after departure")
+	if not group.fish:
+		await _roost_grade(id, Vector2(.11, -.21), .14, 60, "")
 
 
 func _crossings() -> void:
@@ -2737,6 +2853,20 @@ func _run() -> void:
 				_instructor_route(id, hz)
 				_instructor_return(id, hz)
 		quit(1 if failed else 0)
+		return
+	if "--roost-grade" in OS.get_cmdline_user_args():
+		for id in ["alden", "sol", "kest", "brin", "rook", "oren", "mira", "vara", "delta"]:
+			var out := OS.get_environment("STUDIO_OUT")
+			if "--sweep" in OS.get_cmdline_user_args():
+				for i in 24:
+					await _roost_grade(id, Vector2(.11, -.21), .14, 30, "", i * .5)
+				continue
+			await _roost_grade(id, Vector2(.11, -.21), .14, 60, out)
+			if not out:
+				await _roost_grade(id, Vector2(-.1, .19), -.12, 30, "", 5.4)
+				await _roost_grade(id, Vector2(.11, -.21), .14, 120, "", 4.9)
+				await _roost_grade(id, Vector2(.11, -.21), .14, 30, "", .4)
+		quit(int(failed))
 		return
 	if "--flight" in OS.get_cmdline_user_args():
 		if OS.get_environment("STUDIO_OUT"):

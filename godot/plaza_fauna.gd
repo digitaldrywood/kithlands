@@ -25,7 +25,13 @@ func populate(id: String, center: Vector2, tint: Color = Color.WHITE, workshop :
 		# Keep the flight corridor between the traders along the square.
 		group.position.x = center.x
 	if elevation.is_valid():
-		group.position.y += elevation.call(group.position)
+		var base: float = elevation.call(group.position)
+		if id == "brin":
+			for i in 8:
+				var angle := TAU * i / 8.
+				var edge := group.position + Vector3(1.6 * cos(angle), 0., sin(angle))
+				base = maxf(base, elevation.call(edge) - .20)
+		group.position.y += base
 	add_child(group)
 	var wings: Array = []
 	var key := id
@@ -120,6 +126,7 @@ func follow(
 		else:
 			flock.rise_speed = 0.
 		flock.lift = lift
+		var approach_weight := smoothstep(0., 1., -lift)
 		for i: int in flock.animals.size():
 			var animal: Dictionary = flock.animals[i]
 			var body: Node3D = animal.body
@@ -159,7 +166,7 @@ func follow(
 				rz = 1.62
 				bob = 1.68 * t + .34 * i
 			var last: Vector3 = animal.get("course", body.position)
-			var prior_pitch := body.rotation.x
+			var prior_pitch := body.rotation.x - float(animal.get("perch_pitch", 0.))
 			body.position = Vector3(
 				rx * sin(phase), .31 * sin(bob) + .16 * cos(t * 1.5), rz * cos(phase)
 			)
@@ -181,22 +188,30 @@ func follow(
 						body.position.y = -.75 + .24 * sin(phase * 2.) + .058 * sin(3.1 * t)
 			body.position.y += maxf(0., lift) * .92
 			if lift < 0.:
-				var feet := .098 if flock.bird else INSECTS.FEET if flock.local else .049 if flock.moth else .02
+				var feet := .094 if flock.bird else INSECTS.FEET if flock.local else .050 if flock.moth else .02
 				var nest := Vector3(
 					(i - 1.) * .82 if flock.local else -.8 + i * .37,
 					-root.position.y + feet * body.scale.y,
 					.47 + cos(i) * .24 if flock.local else 1.92 + sin(i) * .38
 				)
 				if elevation.is_valid():
-					nest.y += elevation.call(root.position + nest)
+					var perch := root.position + nest
+					if not animal.has("normal"):
+						var dx := Vector3.RIGHT * .13
+						var dz := Vector3.BACK * .13
+						animal.normal = Vector3(
+							elevation.call(perch - dx) - elevation.call(perch + dx),
+							.26,
+							elevation.call(perch - dz) - elevation.call(perch + dz)
+						).normalized()
+					nest.y += elevation.call(perch) + feet * body.scale.y * (1. / animal.normal.y - 1.)
 				var berth: float = float(i) / (flock.animals.size() - 1) - .5
-				var approach := -lift + berth * (-.61 if flock.moth else .61) * sin(-lift * PI)
-				var land := smoothstep(0., 1., -lift)
+				var stagger := -.46 if flock.moth else .39 if flock.bird else .42
+				var approach := -lift + berth * stagger * sin(-lift * PI)
 				var height := lerpf(body.position.y, nest.y, smoothstep(0., 1., approach))
-				body.position = body.position.lerp(nest, land)
-				body.position.y = height
-				if flock.local:
-					body.position.y += .5 * (.5 - berth) * sin(land * PI)
+				body.position = body.position.lerp(nest, approach_weight)
+				var arc := .29 + .5 * (.5 - berth) if flock.local else lerpf(.27, .91, approach_weight)
+				body.position.y = height + arc * sin(approach_weight * PI)
 			var path := body.position - last
 			var tangent := Vector2(rx * cos(phase), -rz * sin(phase))
 			var heading := atan2(tangent.x, tangent.y)
@@ -246,8 +261,14 @@ func follow(
 				var slope := atan2(-path.y, Vector2(path.x, path.z).length())
 				var pitch := clampf(slope, -.65, .42) * (1. - smoothstep(.55, .98, -lift))
 				body.rotation.x = rotate_toward(prior_pitch, pitch, 5. * delta)
+				animal.leveling = lift >= 0.
+			elif animal.get("leveling", false):
+				var cruising := body.rotation.x
+				if delta > 0.:
+					body.rotation.x = rotate_toward(prior_pitch, cruising, 7. * delta)
+				animal.leveling = delta > 0. and ((spooked and lift < .3) or not is_equal_approx(body.rotation.x, cruising))
 			if flock.local:
-				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift), lateral)
+				INSECTS.fly(animal, flock.origin, t, lift, approach_weight, lateral)
 			elif flock.fish:
 				var climb := current_rise + .19 * 1.68 * cos(bob) - .13 * 1.5 * sin(t * 1.5)
 				var beat := t * 9.4 + .84 * sin(.97 * t) + .36 * sin(2. * phase)
@@ -283,6 +304,14 @@ func follow(
 						tip.rotation.y = sign_x * lerpf(.21 * (1. - beat) * (1. - glide), .82, land)
 					else:
 						limb.rotation.x = .15 * cos(rhythm + .37) * (1. - land)
+
+			if approach_weight > 0. and animal.has("normal"):
+				var normal: Vector3 = animal.normal.rotated(Vector3.UP, -body.rotation.y)
+				animal.perch_pitch = atan2(normal.z, normal.y) * approach_weight
+				body.rotation.x += animal.perch_pitch
+				body.rotation.z -= asin(normal.x) * approach_weight
+			else:
+				animal.perch_pitch = 0.
 
 
 func unload(id: String) -> void:
