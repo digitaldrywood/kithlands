@@ -249,7 +249,17 @@ func run() -> void:
 	sky.setup(null, camera)
 	root.add_child(climate)
 	climate.setup(sky)
-	climate.active = "alden"
+	var calls := []
+	for zone in music.HOMELANDS:
+		climate.update(Vector3.ZERO, zone, false)
+		var bed: AudioStreamPlayer = climate.players[climate.sound]
+		check(bed.playing and bed.stream.get_length() > 0., zone + " silent environment")
+		var cue: String = Feedback.ACCENTS[zone]
+		var accent: AudioStreamWAV = load("res://audio/sfx/" + cue + ".wav")
+		check(not accent.data.is_empty() and accent.data not in calls, zone + " missing or repeated call")
+		calls.append(accent.data)
+		print("Arrival ", zone, " ", climate.sound, " ", cue)
+	check(calls.size() == 9, "Incomplete regional sound coverage")
 	climate.update(Vector3.ZERO, "alden", false, true)
 	music.reading = true
 	await create_timer(1.75).timeout
