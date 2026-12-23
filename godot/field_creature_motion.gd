@@ -786,7 +786,7 @@ func _wolf_step(
 	_paw_heading = actor.rotation.y
 	_paw_step = lerpf(7.4, 9.6, absf(_pivot)) * dt * actor._rest_scale.y
 	_paw_inverse = _frame.affine_inverse()
-	if distance > .0001 or absf(_pivot) > .04 or absf(_plant) > .001 or not _tracking:
+	if distance > .0001 or absf(_pivot) > .04 or (absf(_plant) > .001 and not actor._melee_lunge) or not _tracking:
 		_braking = 0.
 	else:
 		_braking += dt
@@ -901,7 +901,8 @@ func _paw(
 			pose.w += heel
 		_boot(part.get_parent() as Node3D, part, boot_shift, pose.w)
 		return
-	lift += .06 * sin(PI * _lunge_lift) if not back else 0.
+	var bite_lift := .06 * sin(PI * _lunge_lift) if not back else 0.
+	lift += bite_lift
 	if pad and _pivot != 0.:
 		var arc := Vector3.UP.cross(part.position + anchor) * signf(_pivot)
 		stride = stride.lerp(arc * (travel * contact * PIVOT_ARC / reach), absf(_pivot))
@@ -923,10 +924,11 @@ func _paw(
 		var u := clampf((_braking - (0. if early else .13)) / .14, 0., 1.)
 		var weight := 1. - smoothstep(.08, .92, u)
 		shift = remaining * weight
-		shift.y = -rise + mark.lift * weight + .083 * sin(PI * u) * smoothstep(0., .048, remaining.length())
+		shift.z -= brace
+		shift.y = -rise + bite_lift + mark.lift * weight + .083 * sin(PI * u) * smoothstep(0., .048, remaining.length())
 		curl = mark.curl * weight
 		yaw = mark.turn * weight
-		mark.last = _frame * (mark.base + shift)
+		mark.last = _frame * (mark.base + shift + Vector3.BACK * _plant)
 	elif pad and motion >= .04:
 		var side := mark.side
 		var inside := _turn_rate * side * mark.direction

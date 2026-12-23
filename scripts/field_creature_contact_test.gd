@@ -84,6 +84,7 @@ func _run() -> void:
 			_track(rate, size)
 			_track(rate, size, true)
 			_reverse(rate, size)
+			_braking_bite(rate, size)
 			_bite(rate, size, 0., false)
 			_bite(rate, size, 0., true)
 			for side in [-1., 1.]:
@@ -835,6 +836,56 @@ func _retarget(rate: int, size: float, side: float) -> void:
 	_check(wolf.basis.z.dot(next) > .99, label + " ignored next target")
 	_check(speed < 12. * size and drift < .05, label + " snapped during recovery")
 	wolf.free()
+
+
+func _braking_bite(rate: int, size: float) -> void:
+	var peak := 0.
+	var drag := 0.
+	var low := 0.
+	var dt := 1. / rate
+	for packets in [10, 11, 15, 21]:
+		var wolf := ACTOR.new()
+		root.add_child(wolf)
+		wolf.set_process(false)
+		var record := {"id": "charge", "kind": "wolf", "x": 0., "z": 0.}
+		if size == 1.66:
+			record.variant = "guardian"
+		elif size > 1.:
+			record.model = "wolf"
+		wolf.spawn(record, true)
+		wolf.rotation.y = 0.
+		var contact: int = packets * (rate / 10)
+		var previous := {}
+		var supports := 0
+		var extension := 0.
+		for tick in contact + rate:
+			if tick % (rate / 10) == 0:
+				wolf._stride.sample()
+				if tick < contact:
+					wolf.goal.z += .325
+				elif tick == contact:
+					wolf.gesture("hit")
+					wolf.strike_at(wolf.position + Vector3.BACK * 1.8)
+			wolf._process(dt)
+			if tick < contact - 1:
+				continue
+			extension = maxf(extension, wolf.rig.position.z)
+			for paw in wolf._creature._tracks:
+				var sole: Vector3 = paw.pad.to_global(Vector3(0., -.094, .075))
+				low = minf(low, sole.y)
+				if previous.has(paw):
+					var before: Vector3 = previous[paw]
+					var speed := before.distance_to(sole) * rate
+					peak = maxf(peak, speed)
+					if paw.direction < 0. and maxf(before.y, sole.y) < .002:
+						drag = maxf(drag, speed)
+						supports += 1
+				previous[paw] = sole
+		_check(extension > .25 * size and supports >= rate, "Bite lost extension or rear support")
+		wolf.free()
+	var label := "Braking bite %d Hz scale %.2f rear drag %.4f m/s peak %.3f m/s low %.5f" % [rate, size, drag, peak, low]
+	print(label)
+	_check(drag < .3 * size and peak < 8. * size and low > -.002, label)
 
 
 func _bite(rate: int, size: float, side: float, moving: bool) -> void:
