@@ -312,7 +312,8 @@ void fragment(){
 	if(!tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
-	if(natural_rock) p = position.xz + position.y * vec2(.47,.81);
+	bool exposed_stone=natural_rock || (thicket && !timber && abs(COLOR.a-.625)<.005);
+	if(exposed_stone) p = position.xz + position.y * vec2(.47,.81);
 	if(crafted && finish==OAK && cutting.z>.99) p=cutting.yx*vec2(1.28,.57);
 	float stain = texture(grain,p*0.25).r;
 	float detail = texture(grain,p*(timber ? vec2(1.46,0.19):vec2(0.96))+stain*0.06).r;
@@ -927,7 +928,7 @@ void fragment(){
 		EMISSION=nacre*pearl*(.09+.48*rim*rim+.18*shell)+bone*vec3(.04,.026,.014);
 		ROUGHNESS=mix(.46+.27*pores.a,.13+.11*shell,pearl);
 		SPECULAR=.32+.52*pearl;
-	} else if(natural_rock){
+	} else if(exposed_stone){
 		// Only natural rock needs three projections. Reconstruct each packed
 		// slope in world space before blending, so a ridge can turn a corner.
 		vec3 weights = n*n;

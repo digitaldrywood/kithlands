@@ -97,7 +97,7 @@ func _initialize() -> void:
 			return fail("Reef surfaces need weather without canopy fading on " + kind)
 	if not materials.Thicket.get_shader_parameter("thicket"):
 		return fail("Lost thicket fading")
-	for id in ["alden", "mira", "oren", "brin", "kest"]:
+	for id in ["alden", "mira", "oren", "brin", "kest", "vara", "sol"]:
 		for variant in ["low", "high"]:
 			var key: String = id + "-" + variant
 			var bluff := preload("res://homeland_bluffs.gd").new(key)
@@ -121,6 +121,15 @@ func _initialize() -> void:
 						ends += int(uv[i].y == 1.)
 				if starts < 60 or starts != ends or indices.size() > 1500 * 3:
 					return fail("Broken or oversized pine sprays on " + key)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var strata := {}
+			for v in vertices.size():
+				if absf(paint[v].a - .625) < .005:
+					if strata.has(vertices[v]) and strata[vertices[v]] != paint[v]:
+						return fail("Discontinuous rock tint on " + key)
+					strata[vertices[v]] = paint[v]
+			if id != "oren" and strata.size() < 20:
+				return fail("Missing weathered stone on " + key)
 			var leaves := 0
 			for i in range(0, indices.size(), 3):
 				var tag := paint[indices[i]].a
@@ -128,7 +137,7 @@ func _initialize() -> void:
 					return fail("Blended bark and leaf tags on " + key)
 				if absf(tag - .25) < .005:
 					leaves += 1
-			if (leaves > 0) != (id != "brin") or leaves * 3 == indices.size():
+			if (leaves > 0) != (id in ["alden", "oren", "kest", "mira"]) or leaves * 3 == indices.size():
 				return fail("Broken canopy coverage on " + key)
 	var masks := {"Atoll": "atoll", "Colony": "colony", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock", "Basalt": "natural_rock", "Caldera": "natural_rock"}
 	for kind in masks:
