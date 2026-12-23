@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Bracer fit
+
+The old cuffs inferred wrist size from shoulder span and the presence of a tail. In 9825b9be each cuff follows the width of the character’s hand while keeping the forearm length. The first close-ups showed that the setting still sat almost edge-on. In b3dd11f2 its face follows the curve of the arm. Compare the [Metal pairs](proofs/expedition-inlays-dSJh8Nug/metal.webp), initial fit on the left and revised setting on the right, with the [Chrome close-ups](proofs/expedition-inlays-dSJh8Nug/chrome.webp). Read across each row from Alden, Brin and Fenn to Kest, Mira and Oren, then Rook, Sol and Vara. The badge is still hard to see from Sol’s inspection angle.
+
+FIELD_QUIVERS=1 captures both renderers in the equipment panel with level 9 epic pieces. It covers nine pairs of gloves, nine bracers and seven quivers. The field_inspection_test.gd --turns run checks both arms and 432 camera positions. The field_gear_test.gd run built 2,098 models, and field_outfit_motion_test.gd exercised 38 outfits on a slope. These measurements do not cover every combination of gear in combat.
+
 ## December 23 · Moths in the rain
 
 On the sampled approach the lead moth faced away from its perch for 2.657 m of a 4.368 m landing at 60 Hz. In 8e645d8a the moth turns toward its actual path as it leaves the orbit. The same test measured no backward movement on landing and 11 mm on takeoff. At 12, 30, 60 and 120 Hz the worst takeoff result was 16 mm. The test measures the first moth in each flock and checks all four return to their orbit. Other starting angles and crowding near the perch remain open.
