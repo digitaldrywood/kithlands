@@ -3,9 +3,12 @@ extends RefCounted
 
 static func roster_row(book, row: Button, entry: Dictionary, category: int) -> void:
 	if category == 3:
+		var hunt: Dictionary = entry.get("hunt", {})
 		row.get_child(2).text = (
 			"Visiting"
 			if entry.id == book.state.get("visiting", "")
+			else "Trophy" if hunt.get("unclaimed")
+			else "Hunting" if hunt.get("active")
 			else "Quest" if entry.get("pending_errand") or entry.get("pending_guide")
 			else "New quest" if entry.get("guide_offer")
 			else "Open" if entry.get("visit_open") else "Finish story"
@@ -58,6 +61,17 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			book._action(pending.action, "Resume solo", book.state.get("can_swap", false))
 		lines.append("Finish %s’s story to open this homeland to your company." % e.name)
 		return
+	var hunt: Dictionary = e.get("hunt", {})
+	var pending_hunt: Dictionary = hunt.get("pending", {})
+	if pending_hunt:
+		var heading := "Unclaimed" if hunt.get("unclaimed") else "On the trail"
+		lines.append("[color=#f3ce87]%s   ·   Lv %d   %s[/color]" % [heading, hunt.level, hunt.name])
+		if hunt.get("unclaimed"):
+			lines.append("Follow the marker and loot the remains for %s." % hunt.trophy)
+		else:
+			lines.append(hunt.lead)
+			lines.append("Trophy   ·   " + hunt.trophy)
+		lines.append("")
 	var guide: Dictionary = e.get("pending_guide", e.get("guide_offer", {}))
 	if guide:
 		var phase := "New quest" if guide.get("offer") else ("Turn in" if guide.get("ready") else "Resume")
@@ -74,20 +88,27 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append(quest.objective)
 	elif not guide:
 		lines.append("Trade, train or pick up work. Return through the gate or this tab.")
-	lines.append("")
-	var hunt: Dictionary = e.get("hunt", {})
-	if hunt:
-		var heading := "On the trail" if hunt.get("active") else "Rare hunt"
-		if hunt.get("unclaimed"):
-			heading = "Unclaimed"
-		lines.append("[color=#f3ce87]%s   ·   Lv %d   %s[/color]" % [heading, hunt.level, hunt.name])
+	if hunt and not pending_hunt:
+		lines.append("")
+		lines.append("[color=#f3ce87]Rare hunt   ·   Lv %d   %s[/color]" % [hunt.level, hunt.name])
 		lines.append(hunt.lead)
 		lines.append("Trophy   ·   " + hunt.trophy)
-	if not book.state.get("can_swap", false):
+	var ready: bool = book.state.get("can_swap", false)
+	var visit: String = "story:visit:" + e.id
+	if not ready:
 		lines.append("Gather at camp or an inn to travel.")
-	book._action("story:visit:" + e.id, "Visit homeland", book.state.get("can_swap", false))
-	if guide and book.state.get("can_swap", false):
-		book._alternate(guide.action, "Travel & track")
+	if pending_hunt:
+		var label := "Return & track trophy" if hunt.get("unclaimed") else "Return & track hunt"
+		book._action(visit + ":" + pending_hunt.id, label, ready)
+		if ready:
+			if guide:
+				book._alternate(guide.action, "Return & track quest")
+			else:
+				book._alternate(visit, "Visit homeland")
+	else:
+		book._action(visit, "Visit homeland", ready)
+		if guide and ready:
+			book._alternate(guide.action, "Travel & track")
 
 
 static func project(state: Dictionary, lines: PackedStringArray) -> void:

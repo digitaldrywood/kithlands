@@ -666,6 +666,31 @@ func _test_reserve_actions() -> void:
 	assert(bag.action_id == "view_bond:water" and bag.secondary_id == "story:chapter:kest")
 	hero.erase("checkpoint")
 	assert(bag._roster_focus() == "rook")
+	var hunt := {"active": true, "pending": {"id": "rare_kest", "description": "Return to the fallen quarry."}, "level": 5, "name": "Quarry", "lead": "Eyrie", "trophy": "Plume"}
+	hero.hunt = hunt
+	hero.guide_offer = {"action": "story:visit:kest:aid_kest_0", "level": 1, "name": "Supply run", "objective": "Visit"}
+	for unclaimed in [false, true]:
+		hunt.unclaimed = unclaimed
+		hunt.active = not unclaimed
+		for ready in [false, true]:
+			bag.state.can_swap = ready
+			bag.show()
+			var lines := PackedStringArray()
+			Satchel.Roster.describe(bag, hero, lines)
+			assert(bag.action.disabled != ready)
+			assert(bag.action.text == ("Return & track trophy" if unclaimed else "Return & track hunt"))
+			assert(lines.has("Follow the marker and loot the remains for Plume.") == unclaimed)
+			if ready:
+				assert(bag.secondary_id == hero.guide_offer.action)
+				bag._perform(false)
+				assert(not bag.visible and commands.pop_back() == "story:visit:kest:rare_kest")
+	hero.erase("guide_offer")
+	Satchel.Roster.describe(bag, hero, PackedStringArray())
+	assert(bag.secondary_id == "story:visit:kest")
+	hunt.erase("pending")
+	hunt.unclaimed = false
+	Satchel.Roster.describe(bag, hero, PackedStringArray())
+	assert(bag.action_id == "story:visit:kest")
 	bag.queue_free()
 
 
