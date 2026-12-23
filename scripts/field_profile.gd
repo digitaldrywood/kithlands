@@ -2424,6 +2424,15 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			report.look = "sun"
 		elif _banks:
 			var eye := Vector3(2.6, 4.5, 6.2) if view == "bank" else Vector3(-5.5, 10., 9.)
+			if view == "basin" and place != "rook":
+				var basin := _bank_target(place, true)
+				if not basin.is_finite():
+					push_error("Missing open water in " + place)
+					_failed = true
+					return
+				var direction := (basin - target).normalized()
+				eye = direction * 5.5 + Vector3.UP * 2.8
+				target = basin
 			game.camera.global_position = target + eye
 			_focus_study(target)
 			report.look = "sun"
@@ -2535,10 +2544,12 @@ func _patrol_sites(place: String) -> void:
 	game.set_process(true)
 
 
-func _bank_target(place: String) -> Vector3:
+func _bank_target(place: String, deep := false) -> Vector3:
 	const Terrain := preload("res://homeland_terrain.gd")
 	var center: Vector2 = game.region.prologues[place].center
 	var aim := center + Vector2(8.9 if place == "rook" else -7.8, -6.2)
+	if deep:
+		aim.x -= 8.
 	var best := INF
 	var target := Vector3.INF
 	for tile in game.region._landscape_root.get_children():
@@ -2555,6 +2566,16 @@ func _bank_target(place: String) -> Vector3:
 			continue
 		var shore: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
 		var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+		if deep:
+			for index in indices:
+				if shore[index].y > Terrain.LEVEL - .35:
+					continue
+				var point: Vector3 = tile.to_global(points[index])
+				var distance := aim.distance_squared_to(Vector2(point.x, point.z))
+				if distance < best:
+					best = distance
+					target = point
+			continue
 		for i in range(0, indices.size(), 3):
 			for side in 3:
 				var a := indices[i + side]

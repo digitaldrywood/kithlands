@@ -40,6 +40,8 @@ func _run() -> void:
 		push_error("Delta gateway missing on the meltwater road")
 		failed = true
 	_check_reflections(roads)
+	if OS.has_environment("STUDIO_OUT"):
+		await _water_views(roads, OS.get_environment("STUDIO_OUT"))
 	for z in range(440, 601, roads.TILE):
 		roads.follow(Vector3(0, 0, z))
 		await process_frame
@@ -50,6 +52,31 @@ func _run() -> void:
 	roads.free()
 	sky.free()
 	quit(int(failed))
+
+
+func _water_views(roads: Node3D, out: String) -> void:
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.fov = 40.
+	camera.make_current()
+	var sun := DirectionalLight3D.new()
+	root.add_child(sun)
+	sun.rotation = Vector3(-.91, -.48, 0.)
+	for location in [Vector3(36., 0., 151.3), Vector3(23., 0., 476.)]:
+		var area := "brine" if location.z < 200. else "delta"
+		roads.follow(location)
+		camera.global_position = location + Vector3(-1.3, 1.87, -7.)
+		camera.look_at(location + Vector3(0., .14, 0.))
+		for reflected in [false, true]:
+			roads.materials.Pool.set_shader_parameter("pier_field", reflected)
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var file := out.path_join("%s-%d.png" % [area, int(reflected)])
+			if root.get_texture().get_image().save_png(file) != OK:
+				push_error("Capture failed " + file)
+				failed = true
+	sun.free()
+	camera.free()
 
 
 func _check_reflections(roads: Node3D) -> void:
