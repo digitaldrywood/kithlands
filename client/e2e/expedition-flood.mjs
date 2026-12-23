@@ -162,7 +162,7 @@ try {
   assert(!release.cast && release.bossHP < daze.bossHP);
   await page.waitForTimeout(210);
   await shot("hit");
-  if (touch) await page.touchscreen.tap(72, 985);
+  if (touch) await page.touchscreen.tap(84, 956);
   else await page.keyboard.press("F8");
   await page.waitForTimeout(400);
   await shot("retry");
@@ -184,7 +184,7 @@ try {
       ),
     "second Daze",
   );
-  if (touch) await page.touchscreen.tap(72, 985);
+  if (touch) await page.touchscreen.tap(84, 956);
   else await page.keyboard.press("F8");
   await page.waitForTimeout(400);
   await shot("comparison");

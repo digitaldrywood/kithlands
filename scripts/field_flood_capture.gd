@@ -96,5 +96,8 @@ func _run() -> void:
 		quit(1)
 		return
 	await _shot("comparison")
+	await process_frame
+	unload_current_scene()
+	await create_timer(.35).timeout
 	print("Black Flood passed, opening angle ", rad_to_deg(start), " degrees")
 	quit()
