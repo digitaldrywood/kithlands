@@ -138,7 +138,8 @@ const foundations = shopRoofs || process.env.FIELD_FOUNDATIONS === "1";
 const roots = process.env.FIELD_ROOTS === "1";
 const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
-const trackWeather = process.env.FIELD_TRACK_WEATHER === "1";
+const paving = process.env.FIELD_PAVING === "1";
+const trackWeather = paving || process.env.FIELD_TRACK_WEATHER === "1";
 const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
 const confluence = process.env.FIELD_CONFLUENCE === "1";
 const galleries = process.env.FIELD_GALLERIES === "1";
@@ -164,21 +165,23 @@ if (
   throw Error(
     "Run FIELD_SLOPES, FIELD_ROOTS, FIELD_RAILS, FIELD_BANKS, FIELD_FOUNDATIONS and FIELD_BEYOND separately",
   );
-const climateViews = slopes
-  ? ["sun", "skyline", "moon", "weather"]
-  : trackWeather || caverns || galleries
-    ? ["wide", "near", caverns || galleries ? "wall" : "weather"]
-    : roots
-      ? ["roots", "border"]
-      : rails
-        ? ["verge", "crossing"]
-        : beyond
-          ? ["wide", "near"]
-          : banks
-            ? ["bank", "basin"]
-            : foundations
-              ? ["house", "hall"]
-              : ["sun", "moon", "weather"];
+const climateViews = paving
+  ? ["near", "weather"]
+  : slopes
+    ? ["sun", "skyline", "moon", "weather"]
+    : trackWeather || caverns || galleries
+      ? ["wide", "near", caverns || galleries ? "wall" : "weather"]
+      : roots
+        ? ["roots", "border"]
+        : rails
+          ? ["verge", "crossing"]
+          : beyond
+            ? ["wide", "near"]
+            : banks
+              ? ["bank", "basin"]
+              : foundations
+                ? ["house", "hall"]
+                : ["sun", "moon", "weather"];
 if (
   pairedClimate &&
   (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
@@ -299,6 +302,14 @@ async function climateFronts() {
       choir: "",
     };
   if (caverns) return { hound: "", belfry: "", lock: "" };
+  if (paving)
+    return {
+      vale: "Storm",
+      clinker: "Ash",
+      rime: "Snow",
+      oren: "Storm",
+      brin: "Storm",
+    };
   if (trackWeather)
     return {
       brine: "Storm",
@@ -429,7 +440,7 @@ function checkClimate(views, fronts) {
           : place;
       const clear = district === "fenn" ? "Clear tide" : "Fair";
       if (
-        (pairedClimate
+        (pairedClimate && !paving
           ? view !== climateViews[0] && pose === baseline
           : pose !== baseline) ||
         sample.layered !== (sample.camera.length === 17) ||
@@ -1281,6 +1292,7 @@ async function capture(dir) {
         (caverns ? "&caverns=" + process.env.FIELD_CAVERNS : "") +
         (confluence ? "&confluence=1" : "") +
         (galleries ? "&galleries=1" : "") +
+        (paving ? "&paving=1" : "") +
         (trackWeather ? "&track_weather=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
           ? "&ridges=1"
