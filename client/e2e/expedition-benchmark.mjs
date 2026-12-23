@@ -255,17 +255,21 @@ function climateLuma(file) {
 
 function compareExposure(keys, report, prefix) {
   const failures = [];
+  const starterViews =
+    !pairedClimate && !booths && process.env.FIELD_RIDGES !== "1";
+  const medianLimit = foundations ? 25 : starterViews ? 15 : Infinity;
   for (const key of keys) {
     const web = climateLuma(join(dirname(report), key + ".png"));
     const metal = climateLuma(prefix + "-" + key + ".png");
     console.log(JSON.stringify({ key, web, metal }));
     if (web.dark > metal.dark + 8 || web.bright > metal.bright + 5)
-      failures.push(key);
+      failures.push(key + " clipping");
+    const gap = Math.abs(web.median - metal.median);
+    if (gap > medianLimit)
+      failures.push(key + " median gap " + gap + " exceeds " + medianLimit);
   }
   if (failures.length)
-    throw Error(
-      "Check browser shadow or highlight loss in " + failures.join(", "),
-    );
+    throw Error("Check browser exposure in " + failures.join(", "));
 }
 
 function climateKeys(fronts) {
