@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Weapons after a class change
+
+The [hybrid weapons](proofs/expedition-regalia-jo7B9siD/hybrids.webp) show the Oathkeeper, Skald and Ironbound. The [caster weapons](proofs/expedition-regalia-jo7B9siD/staffs.webp) show Starfall, Linden and Briarhook. Each row starts with the previous epic item and continues with the new common, rare and epic items at levels 1, 4 and 8. These Metal studies isolate the equipped hand mesh and its fitted parts under fixed lighting. The choice of shape comes from the existing career and prop. The same item can change hands without altering its saved identity.
+
+The headless field_gear_test.gd checked 2,260 meshes, including position hashes for the new fittings across three item tiers and six rarity grades. field_volley_test.gd exercised 38 race and class combinations, including an equip, class change, return and unequip for alternate models. field_support_test.gd checked 43 tank grips. The local Mac app passed nine headless starts and reloads.
+
+In the [Chrome fight](proofs/expedition-regalia-jo7B9siD/party.webp) Kest carries the maul and bulwark. The wide views show the party handoffs but give little detail on Brin’s bow and Alden’s sword. Run KITHLANDS_REGALIA=1 KITHLANDS_BULWARK=1 node client/e2e/expedition-party-battle.mjs 24593 --hybrids --reduced on an isolated build. All three signature releases passed. The inventory still uses the general prop icons.
+
 ## December 23 · Reversing a sidestep
 
 [Mira’s hair](proofs/expedition-reversal-okbWFRqv/locks.webp) in an isolated Metal pose before and after the fix. Columns show motion along local positive X, negative X, forward and backward with the head held still. The loose ends now follow travel relative to the head. The nine-race field_drape_test.gd also checks opposing steps, backing up and stopping on Alden and Fenn.
