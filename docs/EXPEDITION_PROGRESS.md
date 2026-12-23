@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Leaping over paving
+
+[Ten milliseconds at the edge](proofs/expedition-hare-mNUfaoQc/apex.webp) shows the same startled hare just before and after it crosses an 85 mm ledge. In the upper pair its body rises the entire height of the ledge in one step. In the lower pair its height changes by 2.36 mm. [The full jump](proofs/expedition-hare-mNUfaoQc/edge.webp) shows takeoff and landing from the same Metal camera. The body now follows an arc between the two surfaces. The shadow stays with the ground.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd". The [12 comparisons](proofs/expedition-hare-mNUfaoQc/crossings.csv) cover ordinary and startled hops up and down at 30, 60 and 120 Hz. The worst vertical error against the intended arc fell from 67 mm on 59002a6e to under 1 mm on ad16f646. The test checks the height of the ground anchor separately from the body. This covers a step halfway through a hop with flat ground on each side.
+
+FIELD_TRAIL_FEET=1 node client/e2e/expedition-benchmark.mjs captured 60 browser views across the hare, newt, crab and fox with no reported errors. [Alden’s trail in Chrome](proofs/expedition-hare-mNUfaoQc/trail.webp) shows the side, rear and play cameras on the ordinary path. The close cameras frame the paws and crop the tips of the ears. The ledge comparison above uses a controlled test scene.
+
 ## December 23 · Portrait lighting
 
 [Faces](proofs/expedition-studio-hFSSkhTS/heads.webp) and [hands](proofs/expedition-studio-hFSSkhTS/hands.webp) show Metal, Chrome before and Chrome after, left to right. Compare Rook’s purple stone, Fenn’s fin stripes and Oren’s bark. The warmer fill brings the browser closer to the Mac while softer contrast keeps the bright scales distinct. This affects the portrait studio, including gear inspection and dialogue. Chrome still shows pale metal on several cuffs, particularly Rook’s.
