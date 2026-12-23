@@ -822,6 +822,12 @@ func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Di
 	if body.has_node("Tail"):
 		_swim_turn(entry, angle_difference(facing, rig.rotation.y) / maxf(dt, .0001), dt)
 		return
+	_shift_feet(entry, dt)
+
+
+func _shift_feet(entry: Dictionary, dt: float) -> void:
+	var rig: Node3D = entry.rig
+	var body: Node3D = entry.body
 	var bank := _prepare_legs(entry)
 	var legs: Array = entry.legs
 	var swing := int(entry.get("swing", -1))
@@ -1034,14 +1040,65 @@ func _release_stance(entry: Dictionary) -> void:
 	entry.erase("stance")
 
 
-func _courier_route(entry: Dictionary, visitors: Array[Rect2], delta: float) -> float:
+func _courier_fraction(time: float, duration: float, ramp: float) -> float:
+	var edge := maxf(0., minf(time, duration - time))
+	var u := minf(edge / ramp, 1.)
+	var distance := maxf(0., edge - ramp) + ramp * u * u * u * (1. - .5 * u)
+	var fraction := distance / (duration - ramp)
+	return 1. - fraction if time > duration * .5 else fraction
+
+
+func _courier_clearance(entry: Dictionary, visitors: Array[Rect2], facing: float, dt: float) -> void:
+	var origin := Vector2(entry.home.x + 1.5 * facing, entry.home.z)
+	var gap := Circle._clearance(origin, visitors)
+	var prior: float = entry.get("endpoint_gap", gap)
+	entry.endpoint_gap = gap
+	var closing := (prior - gap) / maxf(dt, .0001) if is_finite(prior) and is_finite(gap) else 0.
+	if not entry.has("refuge"):
+		if gap >= .78 and (gap >= 1.44 or closing < .45):
+			return
+		var best := gap
+		var offset := Vector2.ZERO
+		for side in [Vector2.UP, Vector2.DOWN, Vector2(-facing, 0.)]:
+			if _lane_width(origin, side) < .84:
+				continue
+			var goal: Vector2 = side * .84
+			var middle := Circle._clearance(origin + goal * .5, visitors)
+			var distance := Circle._clearance(origin + goal, visitors)
+			if middle >= gap and distance > best:
+				best = distance
+				offset = goal
+		if offset == Vector2.ZERO:
+			return
+		entry.refuge = {"goal": offset, "offset": Vector2.ZERO, "time": 0., "release": maxf(.96, gap + .14)}
+		for leg in entry.get("legs", []):
+			leg.planted = Vector3.INF
+	var refuge: Dictionary = entry.refuge
+	var previous: Vector2 = refuge.offset
+	refuge.release = minf(refuge.release, maxf(.96, gap + .14))
+	refuge.time = move_toward(refuge.time, .92 if gap < refuge.release else 0., dt)
+	var next: Vector2 = refuge.goal * _courier_fraction(refuge.time, .92, .20)
+	refuge.offset = next
+	entry.velocity = Vector3(next.x - previous.x, 0., next.y - previous.y) / maxf(dt, .0001)
+	if next == Vector2.ZERO and entry.get("swing", -1) < 0:
+		entry.erase("refuge")
+		entry.erase("velocity")
+
+
+func _courier_route(entry: Dictionary, visitors: Array[Rect2], dt: float) -> float:
+	var delta: float = dt * entry.cadence
 	var route: float = entry.get("route", entry.phase)
 	var elapsed := fmod(route, 5.5)
 	var facing := 1. if route < 5.5 else -1.
 	var stop := INF
 	var nearest := INF
 	var bearing := 0.
-	if elapsed < 3.:
+	if elapsed >= 3.:
+		_courier_clearance(entry, visitors, facing, dt)
+		if entry.has("refuge"):
+			stop = 5.499
+	else:
+		entry.erase("endpoint_gap")
 		var traveled: float = (entry.rig.position.x - entry.home.x) * facing + 1.5
 		for visitor in visitors:
 			if absf(visitor.get_center().y - entry.home.z) >= .55 + visitor.size.y * .5:
@@ -1084,22 +1141,22 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors: Arra
 	var elapsed := minf(.1, dt)
 	cadence = move_toward(entry.get("cadence", cadence), cadence, 1.5 * elapsed)
 	entry.cadence = cadence
-	entry.route = _courier_route(entry, visitors, elapsed * cadence)
+	entry.route = _courier_route(entry, visitors, elapsed)
 	var cycle: float = entry.route
 	var returning := cycle >= 5.5
 	var local_time := fmod(cycle, 5.5)
 	var edge := maxf(0., minf(local_time, 3. - local_time))
 	var support := smoothstep(0., COURIER_RAMP, edge)
 	var weight := support * float(entry.pace)
-	var u := minf(edge / COURIER_RAMP, 1.)
-	var distance := maxf(0., edge - COURIER_RAMP) + COURIER_RAMP * u * u * u * (1. - .5 * u)
-	var stride := distance / (3. - COURIER_RAMP)
-	if local_time > 1.5:
-		stride = 1. - stride
+	var stride := _courier_fraction(local_time, 3., COURIER_RAMP)
 	var facing: float = -1.0 if returning else 1.0
 	# The walk phase is tied to horizontal displacement. At either end,
 	# face the shop and briefly check the dispatch bag before setting off.
 	rig.position.x = entry.home.x + facing * (stride - .5) * 3.0
+	rig.position.z = entry.home.z
+	if entry.has("refuge"):
+		rig.position.x += entry.refuge.offset.x
+		rig.position.z += entry.refuge.offset.y
 	var pivot := clampf(local_time - 3., 0., 1.) + clampf(local_time - 4.5, 0., 1.)
 	var sweep := smoothstep(0., 1., pivot) + smoothstep(1., 2., pivot)
 	rig.rotation.y = facing * PI * .5 * (1. + sweep)
@@ -1109,6 +1166,8 @@ func _courier(entry: Dictionary, t: float, dt: float, watch: int, visitors: Arra
 	if swimmer:
 		var arc := fmod(pivot, 1.)
 		_swim_turn(entry, facing * PI * 3. * arc * (1. - arc) * cadence, dt)
+	elif entry.has("refuge"):
+		_shift_feet(entry, elapsed)
 	else:
 		_place_steps(entry, stride * 6., support, pivot, sweep, facing)
 	var check := smoothstep(3.72, 4.16, local_time) * (1.0 - smoothstep(4.34, 4.78, local_time))

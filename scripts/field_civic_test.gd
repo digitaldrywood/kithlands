@@ -230,6 +230,84 @@ func _mounted_visitor(person: Dictionary, model: String, direction: float, fore:
 	mount.free()
 
 
+func _courier_paths(id: String) -> void:
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	var courier: Dictionary = residents.locals.back()
+	courier.contact.bind(courier.body)
+	if id == "alden":
+		for model in preload("res://field_mount.gd").GAITS:
+			for direction in [-1., 1.]:
+				for fore in [true, false]:
+					_mounted_visitor(courier, model, direction, fore)
+	for hz in [30, 60, 120]:
+		for direction in [-1., 1.]:
+			_courier_crossing(courier, id, hz, direction)
+			_courier_crossing(courier, id, hz, direction, true)
+			for offset in [-.42, 0., .63]:
+				_courier_yield(courier, id, hz, direction, offset)
+
+
+func _courier_endpoint(id: String, hz: int, side: float, out: String) -> void:
+	var endpoint := Vector3(1.5 * side, 0., 0.)
+	if side < 0.:
+		residents._paths.assign([Rect2(-3., -1., 6., 1.4)])
+		residents._blocks.assign([Rect2(-3., -.7, 6., .3)])
+	residents._person(id, Vector3.ZERO, 2, "Courier")
+	var person: Dictionary = residents.locals.back()
+	var rig: Node3D = person.rig
+	rig.position = endpoint
+	person.route = 3.25 if side > 0. else 8.75
+	var dt := 1. / hz
+	var clearance := INF
+	var speed := 0.
+	var acceleration := 0.
+	var last_velocity := Vector3.ZERO
+	var waiting := Vector3.INF
+	var drift := 0.
+	var visitor: Dictionary
+	var capture := out != "" and hz == 60 and side > 0.
+	if capture:
+		residents._person("alden", endpoint, 0, "Trader")
+		visitor = residents.locals.back()
+		visitor.rig.rotation.y = PI
+	for frame in 7 * hz:
+		var t := frame * dt
+		var at := endpoint + Vector3.BACK * 1.75 * (1. - smoothstep(0., 1., t) + smoothstep(3., 4., t))
+		var previous := rig.position
+		residents._courier(person, t, dt, 1, [residents.visitor_bounds(at)])
+		residents._ground(person, at)
+		var velocity := (rig.position - previous) / dt
+		speed = maxf(speed, velocity.length())
+		acceleration = maxf(acceleration, velocity.distance_to(last_velocity) / dt)
+		last_velocity = velocity
+		clearance = minf(clearance, at.distance_to(rig.position))
+		if t >= 1.5 and t < 3.:
+			if not waiting.is_finite():
+				waiting = rig.position
+			drift = maxf(drift, waiting.distance_to(rig.position))
+		if capture and frame in [0, 30, 54, 90, 174, 222, 261, 330]:
+			visitor.rig.position = at
+			POSE.pose(visitor.rig, t, false, 0., false)
+			residents._ground(visitor, rig.position)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-%03d.png" % [id, frame])
+			check(residents.get_viewport().get_texture().get_image().save_png(path) == OK, path)
+	var label := "%s endpoint %d Hz side %.0f clearance %.3f speed %.3f acceleration %.3f drift %.4f" % [id, hz, side, clearance, speed, acceleration, drift]
+	print(label)
+	check(clearance > .66 and speed < 1.25 and acceleration < 10. and drift < .001, label)
+	if side < 0.:
+		check(absf(waiting.z) < .001 and waiting.x > endpoint.x + .66, label + " stepped outside lane")
+		residents._paths.clear()
+		residents._blocks.clear()
+	check(absf(rig.position.z) < .001 and side * rig.position.x < .4, label + " failed to return")
+	if capture:
+		residents.locals.pop_back()
+		visitor.rig.free()
+	residents.locals.pop_back()
+	rig.free()
+
+
 func _courier_crossing(person: Dictionary, id: String, hz: int, direction: float, changes := false) -> void:
 	var rig: Node3D = person.rig
 	var dt := 1. / hz
@@ -2076,6 +2154,40 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--couriers" in OS.get_cmdline_user_args():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			_courier_paths(id)
+			if id in ["alden", "fenn"]:
+				_inspect(id, "Courier")
+			residents.unload(id)
+			await process_frame
+		quit(int(failed))
+		return
+	if "--courier-endpoints" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		var out := OS.get_environment("STUDIO_OUT") if "--courier-endpoints" in OS.get_cmdline_user_args() else ""
+		if out:
+			DirAccess.make_dir_recursive_absolute(out)
+			var camera := Camera3D.new()
+			var stage := SubViewport.new()
+			stage.size = Vector2i(672, 480)
+			stage.own_world_3d = true
+			stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			root.add_child(stage)
+			residents.reparent(stage)
+			stage.add_child(camera)
+			camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+			camera.size = 3.7
+			camera.position = Vector3(6., 4.7, 2.)
+			camera.look_at(Vector3(1.5, .86, .22))
+			preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			for hz in [30, 60, 120]:
+				for side in [-1., 1.]:
+					await _courier_endpoint(id, hz, side, out)
+			await process_frame
+		if "--courier-endpoints" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--blinks" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			_blinks(id)
@@ -2251,20 +2363,7 @@ func _run() -> void:
 			_escort_route(id, hz)
 			_instructor_route(id, hz)
 			_instructor_return(id, hz)
-		residents._person(id, Vector3.ZERO, 2, "Courier")
-		var courier: Dictionary = residents.locals.back()
-		courier.contact.bind(courier.body)
-		if id == "alden":
-			for model in preload("res://field_mount.gd").GAITS:
-				for direction in [-1., 1.]:
-					for fore in [true, false]:
-						_mounted_visitor(courier, model, direction, fore)
-		for hz in [30, 60, 120]:
-			for direction in [-1., 1.]:
-				_courier_crossing(courier, id, hz, direction)
-				_courier_crossing(courier, id, hz, direction, true)
-				for offset in [-.42, 0., .63]:
-					_courier_yield(courier, id, hz, direction, offset)
+		_courier_paths(id)
 		_flight(id)
 		if id == "fenn":
 			for hz in [30, 60, 120]:
