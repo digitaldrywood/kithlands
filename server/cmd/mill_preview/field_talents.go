@@ -763,6 +763,13 @@ func (f *fieldSession) guardDuration(i int) float64 {
 	return 4 + f.talent(i, "guard")
 }
 
+func (f *fieldSession) dazeDuration(i int, enraged bool) float64 {
+	if enraged {
+		return .8
+	}
+	return math.Round((2+f.talent(i, "stun"))*10000) / 10000
+}
+
 func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
 	s = f.trainedValues(s)
 	switch s.ID {
@@ -778,6 +785,9 @@ func (f *fieldSession) trainedValues(s fieldSkill) fieldSkill {
 	i := s.Owner
 	if s.ID == "guard" {
 		s.Description = fmt.Sprintf("Hold nearby foes’ attention and block 75%% of damage for %gs. Protect everyone at level 4 with three heroes.", f.guardDuration(i))
+	}
+	if s.ID == "interrupt" {
+		s.Description = fmt.Sprintf("Solo heroes and tanks stop a cast and stun for %gs, or %gs against enraged foes.", f.dazeDuration(i, false), f.dazeDuration(i, true))
 	}
 	if s.ID == "spark" && f.meleeDPS(i) {
 		s.Range = f.attackReach(i)

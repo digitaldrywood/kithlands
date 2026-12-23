@@ -447,11 +447,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		f.castSlash(target)
 	case "interrupt":
 		if target != nil {
-			duration := 2 + f.talent(tank, "stun")
-			if target.Phase > 1 {
-				duration = .8
-			}
-			target.Stun = max(target.Stun, duration)
+			target.Stun = max(target.Stun, f.dazeDuration(tank, target.Phase > 1))
 			target.Timer = 1.5
 			if target.Level >= 3 && f.elite(target) {
 				target.Timer = 0

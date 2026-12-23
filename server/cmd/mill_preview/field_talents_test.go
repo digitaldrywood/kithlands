@@ -1228,3 +1228,29 @@ func TestDazeOverlap(t *testing.T) {
 		}
 	}
 }
+
+func TestDazeTraining(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(5020)
+	for _, node := range []int{0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 6, 6} {
+		trainNode(t, f, "alden", talentIndex(0, node))
+	}
+	for _, row := range f.abilityRoadmap("alden") {
+		if row.ID != "interrupt" {
+			continue
+		}
+		if !strings.Contains(row.Detail, "2.24s, or 0.8s") {
+			t.Fatal(row.Detail)
+		}
+		for phase, want := range map[int]float64{1: 2.24, 2: .8} {
+			e := &foeState{}
+			e.Phase, e.HP, e.MaxHP = phase, 100, 100
+			f.resolveCast("interrupt", e)
+			if e.Stun != want {
+				t.Fatalf("phase %d got %g, want %g", phase, e.Stun, want)
+			}
+		}
+		return
+	}
+	t.Fatal("missing Daze")
+}
