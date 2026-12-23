@@ -135,7 +135,8 @@ const banks = process.env.FIELD_BANKS === "1";
 const trackWeather = process.env.FIELD_TRACK_WEATHER === "1";
 const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
 const galleries = process.env.FIELD_GALLERIES === "1";
-const caverns = process.env.FIELD_CAVERNS === "1";
+const works = process.env.FIELD_CAVERNS === "works";
+const caverns = works || process.env.FIELD_CAVERNS === "1";
 const beyond =
   galleries || caverns || tracks || process.env.FIELD_BEYOND === "1";
 const pairedClimate = roots || rails || banks || foundations || beyond;
@@ -215,6 +216,7 @@ function checkView(key, sample, requireFog = true) {
 
 async function climateFronts() {
   if (galleries) return { rowan: "Fair", clinker: "Fair", rime: "Fair" };
+  if (works) return { foyer: "", nave: "", loom: "" };
   if (caverns) return { hound: "", belfry: "", lock: "" };
   if (trackWeather)
     return {
@@ -1190,7 +1192,7 @@ async function capture(dir) {
         (rails ? "&rails=1" : "") +
         (beyond ? "&beyond=1" : "") +
         (tracks ? "&tracks=1" : "") +
-        (caverns ? "&caverns=1" : "") +
+        (works ? "&caverns=works" : caverns ? "&caverns=1" : "") +
         (galleries ? "&galleries=1" : "") +
         (trackWeather ? "&track_weather=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")

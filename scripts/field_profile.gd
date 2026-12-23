@@ -16,7 +16,8 @@ var _failed := false
 var _track_weather := OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
-var _caverns := OS.get_environment("FIELD_CAVERNS") == "1"
+var _works := OS.get_environment("FIELD_CAVERNS") == "works"
+var _caverns := _works or OS.get_environment("FIELD_CAVERNS") == "1"
 var _beyond := _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
@@ -587,7 +588,8 @@ func _tour() -> void:
 		_track_weather = "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_galleries = "galleries=1" in flags
-		_caverns = "caverns=1" in flags
+		_works = "caverns=works" in flags
+		_caverns = _works or "caverns=1" in flags
 		_beyond = _galleries or _caverns or _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
@@ -2253,6 +2255,29 @@ func _gallery_views(place: String, active: String, pose: Transform3D, chest: Vec
 		await _capture_climate(place, view, active)
 
 
+func _works_views(place: String, active: String, anchor: Vector2) -> void:
+	var center := Vector3(anchor.x, 0., anchor.y)
+	var focus := Vector3(0., 1.88, -7.15)
+	var approach := Vector3(.15, .18, 1.)
+	if place == "nave":
+		focus = Vector3(5.08, 4., -7.)
+		approach = Vector3(-.55, -.14, 1.)
+	elif place == "loom":
+		focus = Vector3(7.45, 2.25, 0.)
+		approach = Vector3(-1., .35, .55)
+	var views := {
+		"wide": [Vector3(-5., 6., 6.), focus * .42],
+		"near": [focus + approach * 4., focus],
+		"wall": [focus + approach * 7., focus],
+	}
+	for key in views:
+		game.camera.global_position = center + views[key][0]
+		_focus_study(center + views[key][1])
+		await get_tree().create_timer(.8).timeout
+		await RenderingServer.frame_post_draw
+		await _capture_climate(place, key, active)
+
+
 func _beyond_study() -> void:
 	const Graphics := preload("res://graphics_profile.gd")
 	var anchors := {
@@ -2283,6 +2308,8 @@ func _beyond_study() -> void:
 	elif _caverns:
 		anchors.clear()
 		var chambers := {"hound": "hound", "belfry": "belfry", "amber_lock_boss": "lock"}
+		if _works:
+			chambers = {"foyer": "foyer", "nave": "nave", "loom": "loom"}
 		for room in game.world.vault:
 			if chambers.has(room.id):
 				anchors[chambers[room.id]] = Vector2(room.x, room.z)
@@ -2333,6 +2360,9 @@ func _beyond_study() -> void:
 		if active.is_empty():
 			active = "vale"
 		game.camera.far = 42.
+		if _works:
+			await _works_views(place, active, anchor)
+			continue
 		if _galleries:
 			var room: Dictionary = galleries[place]
 			if not game.wilderness.harvest[room.id].is_visible_in_tree():
