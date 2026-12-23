@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Passing a courier head-on
+
+[A visitor runs toward a courier](proofs/expedition-passing-7J2Sh9cB/lanes.webp) at 4.6 m/s. One side of the road is blocked. The courier slows down, steps into the clear lane, waits for room and returns to the delivery route. Rows show Alden, Brin, Mira, Kest, Oren, Rook, Fenn, Vara and Sol. The camera is fixed. A rider’s turning mount can occupy space without triggering an approach on its own.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --courier-passing and repeat with --couriers and --courier-endpoints. To render the passing test on Mac, set STUDIO_OUT to an empty directory and replace --headless with --embedded --debug --display-driver embedded --audio-driver Dummy --rendering-method forward_plus --rendering-driver metal. The [54 head-on passes](proofs/expedition-passing-7J2Sh9cB/lanes.csv) at 27fbb81d covered both directions at 30, 60 and 120 Hz. Minimum center distance was 0.715 m. The maximum measured speed of the quietest ground contact during the sidestep fell from 3.951 m/s on the first attempt to 0.030 m/s after starting the step earlier. The contact columns do not apply to Fenn, who swims. These checks cover a single approaching visitor with one clear lane.
+
 ## December 23 · Leaping over paving
 
 [Ten milliseconds at the edge](proofs/expedition-hare-mNUfaoQc/apex.webp) shows the same startled hare just before and after it crosses an 85 mm ledge. In the upper pair its body rises the entire height of the ledge in one step. In the lower pair its height changes by 2.36 mm. [The full jump](proofs/expedition-hare-mNUfaoQc/edge.webp) shows takeoff and landing from the same Metal camera. The body now follows an arc between the two surfaces. The shadow stays with the ground.
