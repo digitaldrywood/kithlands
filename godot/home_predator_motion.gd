@@ -1,6 +1,6 @@
 extends RefCounted
 ## Local gait cycles are distance-based. The server supplies attack, knockback
-## and phase timing. Both animals stand on the plane sampled for their shadow.
+## and phase timing.
 var joint := {}
 var mantis := false
 var strike_reach := .33
@@ -147,7 +147,7 @@ class Limb:
 		carry *= remaining
 		lift_height = maxf(0., .067 - carry.y) * sin(PI * swing_time / duration)
 
-	func place(frame: Transform3D, cycle: float, span: float, motion: float, bearing: Vector3, curvature: float, halt: float, turning: bool) -> void:
+	func place(frame: Transform3D, cycle: float, span: float, motion: float, bearing: Vector3, curvature: float, halt: float, turning: bool, surface: RefCounted, plane: Transform3D) -> void:
 		var t := fposmod(cycle + offset, 1.)
 		var air := smoothstep(.56, 1., t)
 		var sweep := (.28 - t + air) * span
@@ -170,14 +170,23 @@ class Limb:
 			yaw *= 1. - smoothstep(0., 1., progress)
 			point = point.lerp(foot, smoothstep(0., 1., progress)) + Vector3.UP * height
 			lift = lerpf(lift, 0., progress) + swing * (1. - lift) * .7
-		var toe := point - frame * upper.position
+		var pitch := (lift_height + carry.y) * -2. if turning else lift * motion * -.19
+		var orientation := Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, pitch) if pad else Quaternion.IDENTITY
+		var adjustment := Vector3.ZERO
+		if surface:
+			var contact := Vector3(point.x, 0., point.z)
+			if pad:
+				contact += (orientation * Vector3(0., -.05, .10)).slide(Vector3.UP)
+			var at := plane * contact
+			adjustment = plane.basis.inverse() * Vector3.UP * (surface.resident_height(at) - at.y)
+		var toe := point + adjustment - frame * upper.position
 		# Limit horizontal reach during a lunge without raising the sole.
 		var span_sq := toe.x * toe.x + toe.z * toe.z
 		if span_sq + toe.y * toe.y > reach * reach:
 			var shrink := sqrt(maxf(.0, reach * reach - toe.y * toe.y) / maxf(.0001, span_sq))
 			toe.x *= shrink
 			toe.z *= shrink
-		planted = frame * upper.position + toe
+		planted = frame * upper.position + toe - adjustment
 		var distance := toe.length()
 		var axis := toe / distance
 		var along := (length * length + distance * distance - end.length_squared()) / (2. * distance)
@@ -189,8 +198,7 @@ class Limb:
 		upper.quaternion = frame.basis.get_rotation_quaternion().inverse() * hip
 		lower.quaternion = hip.inverse() * shin
 		if pad:
-			var pitch := (lift_height + carry.y) * -2. if turning else lift * motion * -.19
-			pad.quaternion = shin.inverse() * Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, pitch)
+			pad.quaternion = shin.inverse() * orientation
 
 
 func bind(body: Node3D) -> void:
@@ -319,8 +327,10 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 	base_pose.origin += translation
 	if stopped == 0.:
 		stride_weight = 1. if departure > 0. else motion
+	var surface: RefCounted = actor.ground if actor.position.x < -150. else null
+	var plane := actor.transform * Transform3D(Basis(grade).scaled(Vector3.ONE * size), Vector3.ZERO)
 	for limb in limbs:
-		limb.place(base_pose, step / TAU, span, stride_weight, bearing, curvature, stopped, pivoting)
+		limb.place(base_pose, step / TAU, span, stride_weight, bearing, curvature, stopped, pivoting, surface, plane)
 	if mantis and actor._melee_lunge:
 		opening *= 1. - smoothstep(.7, .96, hit)
 	var bite := hit

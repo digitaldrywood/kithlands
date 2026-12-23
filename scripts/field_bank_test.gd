@@ -10,6 +10,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for model in ACTOR.NATIVE_FAUNA:
+		for variant in ["hatchling", "hunter", "guardian"]:
+			for rate in [30, 60, 120]:
+				for side in [-1., 1.]:
+					_seam(model, variant, rate, side)
+	if "--seam" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for variant in ["hatchling", "hunter", "guardian"]:
 		for rate in [30, 60, 120]:
 			for side in [-1., 0., 1.]:
@@ -744,6 +752,49 @@ func _brake(model: String, variant: String, rate: int, at: float) -> void:
 		push_error("%s %s at %d Hz phase %.2f drift %.4f rest %.4f lift %.4f" % [model, variant, rate, at, drift, landed, lift])
 		failed = true
 	a.free()
+
+
+func _seam(model: String, variant: String, rate: int, side: float) -> void:
+	var grid := preload("res://field_footing.gd").new()
+	var center := Vector3(-210., 0., 0.)
+	for x in range(-24, 25):
+		for z in range(25):
+			grid._land[Vector2i(-210 * grid.SCALE + x, z)] = .104
+	var flat := _predator(model, variant)
+	var split := _predator(model, variant)
+	split.ground = grid
+	var worst := Vector3.ZERO
+	var dt := 1. / rate
+	if side < 0.:
+		split.rotation.y = PI
+		flat.rotation.y = PI
+	for tick in 2 + rate + (rate >> 1):
+		var stage := 0 if tick < 2 else (1 if tick < 2 + (rate >> 1) else 2)
+		var angle := side * dt * 1.38 if stage == 1 else 0.
+		var delta := Vector3.BACK * dt * 1.65 if stage == 2 else Vector3.ZERO
+		if tick < 2:
+			split.position = center - Vector3.BACK * float(tick) / grid.SCALE
+		for actor in [flat, split]:
+			actor.rotation.y += angle
+			actor.phase += dt
+			actor.position += actor.basis * delta * actor._rest_scale.y
+			if actor == split:
+				actor.position.y = grid.resident_height(actor.position)
+			if stage == 2:
+				actor.motion = lerpf(actor.motion, 1., 1. - exp(-dt * 17.))
+			actor._creature.advance(actor, delta, dt, 0., 0., false, angle)
+		_check_feet(split)
+		for i in split._creature._native.limbs.size():
+			var toe := _toe(split._creature._native.limbs[i])
+			var base := _toe(flat._creature._native.limbs[i])
+			var error := absf(toe.y - grid.resident_height(toe) - base.y)
+			worst[stage] = maxf(worst[stage], error)
+	print("SEAM ", model, " ", variant, " ", rate, " ", side, " standing/turn/pursuit ", worst)
+	if worst[worst.max_axis_index()] > .008:
+		push_error(model + " lost footing across a raised deck")
+		failed = true
+	flat.free()
+	split.free()
 
 
 func _deck(model: String) -> void:
