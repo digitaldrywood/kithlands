@@ -136,6 +136,7 @@ func configure(world: Dictionary, residents: Node3D) -> void:
 	residents.elevation = resident_height
 	residents._wildlife.elevation = height
 	residents._critters.elevation = height
+	residents._critters.deck_elevation = resident_height
 	residents.fellow.elevation = height
 
 

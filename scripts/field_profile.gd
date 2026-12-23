@@ -1748,7 +1748,7 @@ func _forage_study() -> void:
 		animal.gait = 0.
 		animal.erase("yaw")
 		var center: Vector3 = animal.home
-		center.y += game.region.residents.elevation.call(center)
+		center.y = .046 + game.region.residents.elevation.call(center)
 		var camera: Camera3D = game.camera
 		camera.global_position = center + Vector3(2.28, .86, -1.4)
 		camera.fov = 30.

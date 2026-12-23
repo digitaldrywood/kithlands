@@ -214,7 +214,37 @@ func _check_escape(species: String, side: float, hz: int) -> void:
 	den.free()
 
 
+func _fox_ground(deck: float) -> void:
+	var field := preload("res://field_footing.gd").new()
+	var residents := preload("res://region_residents.gd").new()
+	root.add_child(residents)
+	field.configure({}, residents)
+	var den := residents._critters
+	den.populate("kest", Vector2.ZERO, "Fox")
+	var fox: Dictionary = den.trails.back()
+	if deck > 0.:
+		var paving := PlaneMesh.new()
+		paving.size = Vector2(5., 5.)
+		field.place(paving, Transform3D(Basis.IDENTITY, Vector3(0., deck, 2.77)), true)
+	fox.wait = 1.
+	fox.alert = 1.
+	var peak := 0.
+	for frame in 30:
+		den._advance(Vector3.ZERO, frame / 60., {}, 1. / 60.)
+		for side in ["L", "R"]:
+			for end in ["Front", "Hind"]:
+				var paw: Node3D = fox.body.find_child(end + "Paw" + side, true, false)
+				var pad := paw.global_position - paw.global_basis.y * .058
+				peak = maxf(peak, absf(pad.y - deck))
+	print("Fox ground ", deck, " planted error ", peak)
+	if peak > .005:
+		failed = true
+	residents.free()
+
+
 func _run() -> void:
+	_fox_ground(0.)
+	_fox_ground(.085)
 	for hz in [24, 60, 120]:
 		_fox_forage(hz)
 	if "--fox-forage" in OS.get_cmdline_user_args():
