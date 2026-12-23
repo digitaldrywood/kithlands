@@ -2689,7 +2689,7 @@ func _follow_party(dt: float) -> void:
 			if center.distance_to(actor.position) < 10
 			else actor.position
 		)
-		region.residents.river_gathering(memorial.visible and state.get("river_crowd", false))
+		region.residents.river_gathering(memorial, state.get("river_crowd", false))
 		var visitors: Array[Rect2] = []
 		for member in state.party:
 			var ally = actors.get(member.id)

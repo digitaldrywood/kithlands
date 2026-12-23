@@ -2222,6 +2222,93 @@ func _training_tools() -> void:
 	print("Checked trainer views and shift tools")
 
 
+func _river_frames() -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(1200, 600)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 3.85
+	camera.position = Vector3(.3, 2.8, 10.)
+	camera.look_at(Vector3(0., .76, 2.32))
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+	var boats := preload("res://paper_boats.gd").new()
+	stage.add_child(boats)
+	residents.reparent(stage)
+	for frame in range(221):
+		boats.drift(5 if frame < 30 else 7, Vector3.ZERO, 1. / 60., frame >= 30)
+		residents.river_gathering(boats, true)
+		for entry in residents.locals:
+			residents._watch_boats(entry, Vector3.ZERO, frame / 60., .08)
+		if frame in [29, 65, 97, 127, 165, 220]:
+			await RenderingServer.frame_post_draw
+			var path := OS.get_environment("STUDIO_OUT").path_join("bridge-%03d.png" % frame)
+			check(stage.get_texture().get_image().save_png(path) == OK, path)
+
+
+func _river_gathering(hz: int) -> void:
+	var boats := preload("res://paper_boats.gd").new()
+	var guests := WARDROBE.new()
+	root.add_child(boats)
+	root.add_child(guests)
+	boats.drift(5, Vector3.ZERO, .01)
+	guests.river_gathering(boats, true)
+	check(guests.locals.size() == 4, "Expected both households and miners")
+	var feet: Dictionary = {}
+	var turns := PackedFloat32Array([0., 0., 0., 0.])
+	var peaks := PackedFloat32Array([0., 0., 0., 0.])
+	var elapsed := 0.
+	for frame in range(hz * 4):
+		var dt := (.67 if frame % 2 else 1.33) / hz
+		var lit := frame >= hz / 2
+		boats.drift(7 if lit else 5, Vector3.ZERO, dt, lit)
+		guests.river_gathering(boats, true)
+		elapsed += dt
+		for guest in guests.locals:
+			var slot: int = guest.river
+			var body: Node3D = guest.body
+			var face: Node3D = body.get_node("Cowl")
+			var prior := face.global_basis.z.normalized()
+			guests._watch_boats(guest, Vector3.ZERO, elapsed, 1. - exp(-dt * 5.))
+			if frame > 0:
+				check(prior.angle_to(face.global_basis.z.normalized()) < 2.6 * dt, "Abrupt memorial turn")
+			for side in ["L", "R"]:
+				var boot: Node3D = body.get_node("Thigh%s/Boot%s" % [side, side])
+				if frame == 0:
+					feet[boot] = boot.global_transform
+				check(boot.global_transform.is_equal_approx(feet[boot]), "Drifting memorial stance")
+			if not lit:
+				check(is_zero_approx(body.rotation.x), "Bowed before ignition")
+			if body.rotation.x > .02 and turns[slot] == 0.:
+				turns[slot] = elapsed
+			peaks[slot] = maxf(peaks[slot], body.rotation.x)
+			if boats.ceremony >= 3.:
+				var wick := boats.boats[slot].to_global(Vector3(0., .333, 0.))
+				var eyes: MeshInstance3D = guest.eyes
+				var target := wick - eyes.to_global(eyes.get_aabb().get_center())
+				check(face.global_basis.z.angle_to(target) < .18, "Lost the moving flame")
+				check(body.rotation.x < .08 and peaks[slot] > .14, "Memorial bow failed to settle")
+	for i in range(1, 4):
+		check(turns[i] - turns[i - 1] > .16, "Mourners moved in lockstep")
+	guests.river_gathering(boats, false)
+	guests.follow(Vector3.ZERO)
+	for guest in guests.locals:
+		check(not guest.rig.visible, "Guests stayed after turn-in")
+	boats.drift(0, Vector3.ZERO, .01)
+	for frame in range(2 * hz):
+		boats.drift(7, Vector3.ZERO, 1. / hz, true)
+		guests.river_gathering(boats, true)
+		guests.follow(Vector3.ZERO)
+		for guest in guests.locals:
+			check(guest.rig.visible and is_equal_approx(guest.body.rotation.x, .064), "Replayed ceremony on reload")
+	print("Kingfisher Bridge at %d Hz, bows began at %s" % [hz, turns])
+	guests.free()
+	boats.free()
+
+
 func _run() -> void:
 	for role in WARDROBE.CUTS:
 		var identities := {}
@@ -2234,6 +2321,14 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--memorial" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for hz in [24, 60]:
+			_river_gathering(hz)
+		if OS.get_environment("STUDIO_OUT") and "--memorial" in OS.get_cmdline_user_args():
+			await _river_frames()
+		if "--memorial" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--training-tools" in OS.get_cmdline_user_args():
 		await _training_tools()
 		quit(int(failed))

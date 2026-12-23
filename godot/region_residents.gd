@@ -1,6 +1,7 @@
 extends Node3D
 ## Local ambience only. Named residents use the exact authoritative site coordinates.
 ## Scene instances share the same ancestry geometry as party models.
+const Flotilla := preload("res://paper_boats.gd")
 const Circle := preload("res://street_circle.gd")
 const Pose = preload("res://pose.gd")
 const SHADOW = preload("res://contact.gdshader")
@@ -30,7 +31,8 @@ var elevation: Callable
 var visitor_face := Vector3.INF
 var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
-var _at_bridge := false
+var _memorial: Flotilla
+var _joined_late := false
 var _onlookers := false
 var captions: Array[Label3D] = []
 var report: Dictionary = {}
@@ -417,9 +419,14 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	return lanes
 
 
-func river_gathering(active: bool) -> void:
-	_at_bridge = active
-	if not active or _onlookers:
+func river_gathering(boats: Flotilla, invited: bool) -> void:
+	if not invited or not boats.visible or boats.boats.is_empty():
+		_memorial = null
+		return
+	if not _memorial or boats.ceremony == 0.:
+		_joined_late = boats.ceremony > 0.
+	_memorial = boats
+	if _onlookers:
 		return
 	_onlookers = true
 	var banks := [Vector3(2.95, 0, 1.86), Vector3(2.58, 0, 2.92), Vector3(-2.55, 0, 2.24), Vector3(-2.81, 0, 3.26)]
@@ -427,9 +434,39 @@ func river_gathering(active: bool) -> void:
 		_person("alden", banks[i], 0, ["Miner", "Trader", "Weaver", "Courier"][i], true)
 		var guest := locals.back() as Dictionary
 		guest.prop.hide()
-		guest.river = true
+		guest.river = i
+		guest.hips = guest.body.get_node("ThighL").position.lerp(guest.body.get_node("ThighR").position, .5)
 		guest.rig.rotation.y = atan2(-banks[i].x, 2.32 - banks[i].z)
 		guest.rig.scale *= [1.03, .9, .94, .85][i]
+
+
+func _watch_boats(entry: Dictionary, point: Vector3, clock: float, blend: float) -> void:
+	var rig: Node3D = entry.rig
+	var body: Node3D = entry.body
+	var head: Node3D = body.get_node("Cowl")
+	var watch: float = clock + entry.phase
+	Pose.pose(rig, watch, false, 0., false)
+	var boat: MeshInstance3D = _memorial.boats[mini(entry.river, _memorial.boats.size() - 1)]
+	var wick := boat.to_global(Vector3(0., .333, 0.))
+	var local := rig.to_local(wick) - Vector3.UP * 1.58
+	var yaw := atan2(local.x, local.z)
+	var pitch := clampf(-atan2(local.y, Vector2(local.x, local.z).length()), .28, .68)
+	var elapsed: float = (3. if _joined_late else _memorial.ceremony) - .24 * entry.river
+	var look := smoothstep(.08, .68, elapsed)
+	var lean := smoothstep(.24, 1.04, elapsed)
+	var bow := lean * (1. - smoothstep(1.17, 2.18, elapsed))
+	body.rotation = Vector3(.064 * lean + .094 * bow, .33 * lean * yaw, 0.)
+	var hips: Vector3 = entry.hips
+	body.position = hips - body.basis * hips
+	head.rotation = Vector3(
+		lerpf(.24 + .05 * sin(watch), pitch + .15 * bow, look) - body.rotation.x,
+		lerpf(.28 * sin(watch * .58), yaw, look) - body.rotation.y, 0.
+	)
+	_plant_stance(entry, body)
+	if elapsed > .04:
+		entry.listener = wick
+	_glance(entry, point, clock, blend)
+	entry.erase("listener")
 
 
 func townsfolk(role: String, at: Vector3, talk_site := "") -> void:
@@ -764,13 +801,9 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 	for entry in locals:
 		var rig: Node3D = entry.rig
 		if entry.has("river"):
-			rig.visible = _at_bridge and rig.position.distance_squared_to(point) < 400.
+			rig.visible = _memorial != null and rig.position.distance_squared_to(point) < 400.
 			if rig.visible:
-				var watch: float = clock + entry.phase
-				Pose.pose(rig, watch, false, 0., false)
-				var face: Node3D = entry.body.get_node("Cowl")
-				face.rotation = Vector3(.24 + .05 * sin(watch), .28 * sin(watch * .58), 0)
-				_glance(entry, point, clock, blend)
+				_watch_boats(entry, point, clock, blend)
 				_ground(entry, point)
 			continue
 		if rig.visible:
@@ -996,6 +1029,10 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 		_release_stance(entry)
 		_pivot_feet(entry)
 		return
+	_plant_stance(entry, body)
+
+
+func _plant_stance(entry: Dictionary, body: Node3D) -> void:
 	if not entry.has("stance"):
 		entry.stance = {}
 		for side in ["L", "R"]:
