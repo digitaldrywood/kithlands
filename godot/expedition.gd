@@ -779,8 +779,18 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventScreenDrag and event.index == orbit_finger:
 			_drag_view(event.position)
 		elif event is InputEventScreenTouch and event.index == orbit_finger and not event.pressed:
+			var tap: bool = (
+				not looking and not event.canceled
+				and event.position.distance_squared_to(view_start) < _drag_threshold_squared()
+			)
 			_end_look()
 			get_viewport().set_input_as_handled()
+			if tap and not spirits.departed() and not tactics.pending:
+				var hit := _pick_field(event.position, spoils.selection())
+				if not hit.is_empty():
+					_stop_loot_walk()
+					spoils.dismiss()
+					_apply_field_hit(hit, event.position, false, false)
 		return
 	if event is InputEventMouseMotion:
 		if running_with_mouse and not _return_mouse.is_finite() and not _look_window and not _touch_drag:
@@ -1223,13 +1233,22 @@ func handle_click(event: InputEventMouseButton) -> void:
 				navigate(Vector2(ground.x, ground.z))
 		return
 	var hit := _pick_field(mouse, prior)
+	if not hit.is_empty():
+		_apply_field_hit(hit, mouse, event.button_index == MOUSE_BUTTON_RIGHT, event.shift_pressed)
+		return
+	var point = ground_at(mouse)
+	if point != null:
+		navigate(Vector2(point.x, point.z))
+
+
+func _apply_field_hit(hit: Dictionary, mouse: Vector2, right_click: bool, shift: bool) -> void:
 	if hit.has("target"):
 		link.intent.target = hit.target
-		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == hit.target):
+		if right_click or (hud.touch and state.target == hit.target):
 			order("engage:" + hit.target)
 		return
 	if hit.has("pile"):
-		_choose_loot(hit.pile, event.shift_pressed)
+		_choose_loot(hit.pile, shift)
 		return
 	if hit.has("page"):
 		link.talk_to_resident(almanac.sky.place)
@@ -1245,10 +1264,6 @@ func handle_click(event: InputEventMouseButton) -> void:
 				hud.interact_option(option)
 				return
 		order("use:" + site)
-		return
-	var point = ground_at(mouse)
-	if point != null:
-		navigate(Vector2(point.x, point.z))
 
 
 func _pick_field(mouse: Vector2, prior: String) -> Dictionary:

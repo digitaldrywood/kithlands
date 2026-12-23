@@ -1002,6 +1002,34 @@ for (const [hero, skill] of subjects) {
       const aim = tabletFight ? [570, 302] : [705, 340];
       if (!tabletFight) await page.mouse.move(...aim);
       await page.screenshot({ path: join(dir, "windup.png") });
+      if (tabletFight && process.argv.includes("--stick-tap")) {
+        const input = await context.newCDPSession(page);
+        const stick = { x: 85, y: 536, id: 0 };
+        const send = (type, touchPoints) =>
+          input.send("Input.dispatchTouchEvent", { type, touchPoints });
+        const commands = [];
+        page.on("request", (r) => {
+          if (!r.url().includes("/step?") || !r.postData()) return;
+          const { action, go, target } = r.postDataJSON();
+          if (go || action || target) commands.push({ action, go, target });
+        });
+        for (const [x, y] of [aim, [638, 334]]) {
+          await send("touchStart", [stick]);
+          await send("touchStart", [stick, { x, y, id: 1 }]);
+          await page.waitForTimeout(80);
+          await send("touchEnd", []);
+          await page.waitForTimeout(250);
+          if (x === aim[0]) assert.deepEqual(commands, []);
+        }
+        await page.screenshot({ path: join(dir, "tapped.png") });
+        assert.equal(commands.length, 1);
+        assert.equal(commands[0].action, "engage:" + first.target);
+        assert.equal(commands[0].target, first.target);
+        assert(!commands[0].go);
+        assert.deepEqual(errors, []);
+        console.log("PASS stick tap", commands);
+        continue;
+      }
       const [request] = await Promise.all([
         page.waitForRequest(
           (r) => r.url().includes("/step?") && r.postDataJSON().go,

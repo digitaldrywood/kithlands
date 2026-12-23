@@ -259,6 +259,25 @@ func _market_clicks(game) -> void:
 		game._input(press)
 		_check(game.link.orders.has("use:market"), "Ordinary right click stopped interacting")
 		game.link.orders.clear()
+		var touch: bool = game.hud.touch
+		game.hud.touch = true
+		game.hud.finger = 0
+		game.hud.stick = Vector2.UP
+		for canceled in [true, false]:
+			var tap := InputEventScreenTouch.new()
+			tap.position = press.position
+			tap.index = 1
+			tap.pressed = true
+			game._unhandled_input(tap)
+			tap.pressed = false
+			tap.canceled = canceled
+			tap.position += Vector2(4, 2)
+			game._input(tap)
+			_check(game.hud.finger == 0 and game.hud.stick == Vector2.UP, "Touching Bram interrupted movement")
+			_check(game.link.orders == ([] if canceled else ["use:market"]), "Unexpected trader tap orders %s" % [game.link.orders])
+			game.link.orders.clear()
+		game.hud._release_stick()
+		game.hud.touch = touch
 		entry.body.visible = was_visible
 		camera.transform = original
 		return
@@ -519,7 +538,8 @@ func _touch_view(game) -> void:
 	press.position = drag.position
 	press.pressed = false
 	game._input(press)
-	_check(is_equal_approx(game.orbit, -1.212) and game.tilt == -.4, "Drag did not follow pointer")
+	var lower := maxf(-.4, .12 - game._orbit_elevation)
+	_check(is_equal_approx(game.orbit, -1.212) and is_equal_approx(game.tilt, lower), "Drag missed yaw -1.212 or pitch %s at %s, %s" % [lower, game.orbit, game.tilt])
 	_check(not game.looking and not game.link.intent.has("go"), "Orbit became a movement order")
 	game.hud.finger = 0
 	var second := InputEventScreenTouch.new()
