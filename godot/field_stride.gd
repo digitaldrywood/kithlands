@@ -12,7 +12,7 @@ var _origin := Vector3.ZERO
 var _elapsed := 0.
 var _since_packet := 0.
 var _period := .1
-var _duration := .1
+var _duration := 0.
 var _previous_period := .1
 var _first := true
 var _interval := 0.
@@ -24,6 +24,7 @@ var _history: Array[Vector2] = []
 func reset(at: Vector3) -> void:
 	_end = at
 	_origin = at
+	_duration = 0.
 	_elapsed = 0.
 	_since_packet = 0.
 	_first = true
@@ -50,7 +51,7 @@ func sample() -> void:
 func advance(at: Vector3, target: Vector3, dt: float) -> Vector3:
 	_since_packet += dt
 	if target != _end:
-		_first = _elapsed > _duration * 1.65
+		_first = _duration == 0. or _elapsed > _duration * 1.65
 		_elapsed = 0.
 		_duration = _span(at, target)
 		_origin = at

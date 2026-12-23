@@ -7,6 +7,9 @@ var failures := 0
 
 func _initialize() -> void:
 	for hz in [30, 60, 120]:
+		for prior in [0., .3]:
+			for idle in [0, 1, 2, 10]:
+				_departure(hz, prior, idle)
 		for speed in [.48, 2.2, 4.6, 5.65]:
 			for proportional in [false, true]:
 				for gaps in [[3], [9], [2, 4], [3, 4, 2, 3, 2, 4], [3, 3, 4, 3, 2, 3]]:
@@ -29,6 +32,38 @@ func _initialize() -> void:
 						_bends(hz, proportional, gaps, degrees, 5, steady)
 	print("Timing failures ", failures)
 	quit(int(failures > 0))
+
+
+func _departure(hz: int, prior: float, idle: int) -> void:
+	var stride := Stride.new()
+	var origin := Vector3(12., 0., -7.)
+	var step := Vector3(.46, 0., 0.)
+	var frames := hz / 10
+	if prior > 0.:
+		for packet in 2:
+			stride.advance(Vector3.ZERO, Vector3.ZERO, prior)
+			stride.sample()
+		stride.advance(Vector3.ZERO, step, 1. / hz)
+	stride.reset(origin)
+	for packet in idle:
+		stride.sample()
+		for tick in frames:
+			stride.advance(origin, origin, 1. / hz)
+	var at := origin
+	var worst := 0.
+	for packet in 2:
+		stride.sample()
+		var goal := origin + step * (packet + 1)
+		for tick in frames:
+			at = stride.advance(at, goal, 1. / hz)
+			var u := float(tick + 1) / frames
+			var progress := u * u * (2. - u) if packet == 0 else 1. + u
+			worst = maxf(worst, at.distance_to(origin + step * progress))
+	var label := "%d Hz prior %.1f idle %d error %.5f" % [hz, prior, idle, worst]
+	print("DEPARTURE ", label)
+	if worst > .00001:
+		push_error(label)
+		failures += 1
 
 
 func _bends(hz: int, proportional: bool, gaps: Array, degrees: int, steps: int, steady := false) -> void:
