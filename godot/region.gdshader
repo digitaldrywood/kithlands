@@ -1308,6 +1308,10 @@ void fragment(){
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.
 	if(OUTPUT_IS_SRGB){
 		float lift = habitat == 5 ? .57 : .31;
+		if(habitat > 0 && habitat != 2 && habitat != 5 && habitat != 6){
+			float value = max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b));
+			lift = mix(.72, .31, smoothstep(.04, .58, value));
+		}
 		if(lava_bounce || caldera){
 			lift=.72;
 			vec3 reflected=sqrt(max(EMISSION,vec3(0.)));

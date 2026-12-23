@@ -178,10 +178,10 @@ func render(
 	if zone == "rook":
 		env.backdrop.set_shader_parameter("ash_light", env.sun.transform.basis.z * (1. - dim) * (1. - .72 * night))
 	env.sky.ambient_light_color = ambient.lerp(haze, dim)
-	env.sky.ambient_light_energy = (
-		lerpf(.74, .56, night)
-		* (1.22 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.)
-	)
+	var fill := lerpf(.74, .56, night)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		fill *= lerpf(1.22, 1.52, night) if zone == "kest" else 1.22
+	env.sky.ambient_light_energy = fill
 	env.sky.fog_light_color = fog.lerp(haze, dim)
 	env.sky.fog_density = float(base[5]) + night * .002 + (.006 if front == "Mist" else dim * .009)
 	if zone == "fenn":
