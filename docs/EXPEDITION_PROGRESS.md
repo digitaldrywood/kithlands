@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Time to respond
+
+Press F8 after a counter in combat practice. [Mac and Chrome](proofs/expedition-metal-1bMlGvyc/response.webp) show the elapsed time on the selected enemy’s cast separately from how long its warning was on screen before input. The bottom line compares this attempt with the previous one. A command sent before a matching frame is drawn has no measured warning time. Pausing stops accumulation. The value lives only in the practice session.
+
+The [portrait touch check](proofs/expedition-metal-1bMlGvyc/touch.webp) and keyboard check used node client/e2e/expedition-flood.mjs "$pkg" with and without --touch. Both confirmed the counter twice and preserved the drill save. On embedded Metal, field_clock_test.gd checked hidden intervals, changes of target, repeated casts, queued replies and a pause. field_flood_capture.gd checked the retry with a delayed second input. The headless overlap test passed with scripts/expedition_clock.sh. These are automated inputs. No combat deadlines were changed.
+
+## December 23 · Returning to all nine homelands
+
+Before terrain reuse, FIELD_PROFILE=1 FIELD_TRAVEL_LAPS=30 on 9ae84717 completed [270 arrivals](proofs/expedition-metal-1bMlGvyc/arrivals.csv) on embedded Metal at 1280 × 720. There were no orphan nodes or enemies left out of range. [Process samples](proofs/expedition-metal-1bMlGvyc/resident.csv) taken with ps once a second show median resident memory of 846.77 MiB in laps 6–10 and 854.83 MiB in laps 26–30. At matching destinations, Godot static memory rose by at most 161,444 bytes. The texture monitor fell by exactly 19,333,120 bytes despite near-constant total GPU memory. This discrepancy and the upward process trend warrant further checks. Travel uses disconnected snapshots and does not prove stability in live play.
+
+In d923077e, [repeating the terrain build](proofs/expedition-metal-1bMlGvyc/terrain.csv) took a median of 33.71 ms compared with 99.00 ms on first visits in field_terrain_test.gd. The nine sets of retained inputs, heights, colors and plant positions used 3,286,156 bytes of a 4 MiB limit. Every mesh array, placement batch, height and final random state matched. Changing a building forced a fresh build. These timings cover only LAND.build.
+
 ## December 23 · The memorial at Kingfisher Bridge
 
 [Read the six frames from left to right](proofs/expedition-memorial-R7wHXMiZ/bridge.webp). At 37d67792 the first guest on the right follows the nearest flame with his eyes and bows. The other three follow as their wicks catch. Afterward they watch the moving boats. Returning to a lit memorial skips the bow. The isolated Metal stage shows the pose changes without the bridge railing. [Both banks in Chrome](proofs/expedition-memorial-R7wHXMiZ/banks.webp) shows the old scene above the new one. At 1087 × 843 the party stands behind the guest on the left and the railing hides part of the eddy. All four guests remain visible. Pressing F in a prepared homecoming save sent one use:river_lights action and changed five boats to seven lit boats. The full headless civic run also passed 54 fittings, 162 conversations, nine shifts and ten flocks.
