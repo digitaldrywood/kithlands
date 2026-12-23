@@ -9,13 +9,17 @@ class StudyRegion extends REGION:
 	var intrusions := 0
 	var reed_count := 0
 	var street_bulbs := PackedVector3Array()
+	var nests: Array[Transform3D] = []
 
 	func flush() -> void:
 		if _building_land:
 			street_bulbs.clear()
+			nests.clear()
 			var decks: Array[Transform3D] = []
 			var reeds: Array[Transform3D] = []
 			for key in batches:
+				if key[0] == "Roost":
+					nests.append_array(batches[key])
 				if key[0] in ["Beacon", "Spirit"]:
 					for pose: Transform3D in batches[key]:
 						if is_equal_approx(pose.basis.y.length(), .91):
@@ -1070,7 +1074,7 @@ func _check_village_lights(region: StudyRegion, id: String) -> void:
 	var fixtures := market.find_children("*", "OmniLight3D", false, false)
 	print(id, " market fixtures ", fixtures.size(), " posts ", region.street_bulbs.size(), " max offset ", max_offset)
 	_check(region.street_bulbs.size() == 4 and max_offset < .001, id + " unlit street post")
-	var expected := {"fenn": 1, "oren": 2, "rook": 1, "sol": 1, "vara": 1}
+	var expected := {"fenn": 1, "oren": 2, "rook": 1, "sol": 1, "vara": 1, "kest": 1}
 	_check(fixtures.size() == expected.get(id, 0), id + " market light count")
 	var data := market.mesh.surface_get_arrays(0)
 	var tags: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
@@ -1089,6 +1093,17 @@ func _check_village_lights(region: StudyRegion, id: String) -> void:
 		for light in region._village_lamps:
 			_check(light.visible and light.light_energy == region._village_lamps[light], id + " dark after exit")
 	for lamp: OmniLight3D in fixtures:
+		if id == "kest":
+			var closest := INF
+			var top := -INF
+			for pose in region.nests:
+				if pose.origin.distance_to(lamp.global_position) > 3.:
+					continue
+				for point: Vector3 in region.library.Roost.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					top = maxf(top, (pose * point).y)
+					closest = minf(closest, (pose * point).distance_to(lamp.global_position))
+			print("Roost clearance ", lamp.global_position.y - top, " nearest surface ", closest)
+			_check(lamp.global_position.y - top > .28 and closest < lamp.omni_range * .45, "Kest lantern misses nest")
 		var gap := INF
 		for index in tags.size():
 			if tags[index].x == preload("res://settlement_architecture.gd").Finish.LAMP:

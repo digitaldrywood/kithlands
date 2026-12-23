@@ -371,6 +371,24 @@ func _windsock() -> void:
 	# drying lines rather than crossing the first archery lane.
 	var p := Vector3(5.13, 0., -5.12)
 	_pillar(p, 3.34, .093, BEAM, BRASS)
+	var socket := p + Y * 2.91
+	var arm := socket + X * 1.12 - Z * .14
+	beam(socket, arm, .046, BEAM)
+	beam(socket - Y * .38, socket.lerp(arm, .53), .032, BRASS)
+	var cap := arm - Y * .17
+	var heart := cap - Y * .19
+	var foot := heart - Y * .17
+	beam(arm, cap, .017, BRASS)
+	beam(cap + Y * .063, cap, .041, BAND, .172, 8)
+	beam(cap, heart, .082, "ffce77", .127, 8)
+	beam(heart, foot, .127, "ffac43", .068, 8)
+	beam(foot, foot - Y * .063, .105, BRASS, .035, 8)
+	for k in 4:
+		var edge := X.rotated(Y, k * PI * .5)
+		beam(cap + edge * .143, heart + edge * .14, .013, BRASS, .013, 4)
+		beam(heart + edge * .14, foot + edge * .09, .013, BRASS, .013, 4)
+	var power := .19 if RenderingServer.get_current_rendering_method() == "forward_plus" else .65
+	_lamp(heart, "ffb461", power, 2.65)
 	var hub := p + Y * 3.12
 	var beak := hub + Z * .68
 	var tail := hub - Z * 1.16

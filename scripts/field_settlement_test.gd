@@ -64,7 +64,7 @@ func _inspect(town: Plaza) -> bool:
 		"alden": [F.OAK, F.ALLOY, F.LINEN],
 		"mira": [F.PETAL, F.OAK, F.ALLOY],
 		"brin": [F.OAK, F.ALLOY, F.IRON],
-		"kest": [F.LINEN, F.OAK, F.ALLOY],
+		"kest": [F.LINEN, F.OAK, F.ALLOY, F.LAMP],
 		"oren": [F.PETAL, F.OAK, F.LAMP, F.ALLOY],
 		"sol": [F.STONE, F.LAMP, F.ALLOY],
 		"vara": [F.ICE, F.LAMP, F.ALLOY],
