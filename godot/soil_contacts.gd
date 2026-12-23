@@ -265,7 +265,7 @@ static func _brush(radius: int, light: bool, cool: bool, opacity := .95) -> Imag
 
 # Offsets match the glass and brass collars in art/origin_habitats.py.
 # Each @ suffix is a bit mask of missing rails at a playable junction.
-static func span_lights(batches: Dictionary, span: String) -> Array[Transform3D]:
+static func span_lights(batches: Dictionary, span: String, setback: float) -> Array[Transform3D]:
 	var lamps: Array[Transform3D] = []
 	for key in batches:
 		var kind: String = key[0]
@@ -277,10 +277,10 @@ static func span_lights(batches: Dictionary, span: String) -> Array[Transform3D]
 				if missing & (1 if side < 0. else 2):
 					continue
 				if span == "NacreSpan":
-					lamps.append(item.translated_local(Vector3(side * 2.562, .789, 0.)))
+					lamps.append(item.translated_local(Vector3(side * (2.562 + setback), .789, 0.)))
 				else:
 					for z: float in [-1.157, .738]:
-						lamps.append(item.translated_local(Vector3(side * 2.834, .823, z)))
+						lamps.append(item.translated_local(Vector3(side * (2.834 + setback), .823, z)))
 	return lamps
 
 
@@ -310,7 +310,10 @@ static func apply(region: Node3D, id: String, center: Vector2, batches: Dictiona
 	var material: ShaderMaterial = region.materials[id]
 	if id in ["rook", "fenn"]:
 		var pearl := id == "fenn"
-		var lamps := span_lights(batches, "NacreSpan" if pearl else "KilnSpan")
+		var span := "NacreSpan" if pearl else "KilnSpan"
+		var deck: Mesh = region.library.get(span)
+		var setback := float(deck.get_meta("rail_setback", 0.)) if deck else 0.
+		var lamps := span_lights(batches, span, setback)
 		if not lamps.is_empty():
 			region.bridge_lights = _haze(lamps, pearl)
 			region.bridge_lights.add_doorways(batches)

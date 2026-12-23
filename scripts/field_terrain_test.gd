@@ -783,12 +783,12 @@ func _check_pearl_and_basalt() -> void:
 		["KilnSpan@2", 0]: [rocks],
 		["KilnSpan@3", 0]: [shell],
 	}
-	var cool := SOIL.span_lights(spans, "NacreSpan")
-	var warm := SOIL.span_lights(spans, "KilnSpan")
+	var cool := SOIL.span_lights(spans, "NacreSpan", .69)
+	var warm := SOIL.span_lights(spans, "KilnSpan", .251)
 	if (
 		cool.size() != 1 or warm.size() != 2
-		or not cool[0].origin.is_equal_approx(Vector3(0., .789, -2.562))
-		or not warm[0].origin.is_equal_approx(Vector3(7.166, .823, -1.157))
+		or not cool[0].origin.is_equal_approx(Vector3(0., .789, -3.252))
+		or not warm[0].origin.is_equal_approx(Vector3(6.915, .823, -1.157))
 	):
 		push_error("A lamp no longer follows its rail or blocks an opening")
 		failed = true
