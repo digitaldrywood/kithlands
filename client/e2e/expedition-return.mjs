@@ -24,11 +24,11 @@ const network = tablet
       uploadThroughput: 625000,
     }
   : null;
-const career = new Map([
-  ["fenn", "barrier"],
-  ["rook", "flame"],
-]).get(hero);
-assert(career, "Supply fenn or rook");
+const roster = JSON.parse(
+  readFileSync(join(root, "shared/field_roster.json"), "utf8"),
+);
+const career = roster.find((founder) => founder.id === hero)?.trait;
+assert(career, "Supply a playable founder from field_roster.json");
 const dir = mkdtempSync(join(root, "client/tmp/return-" + hero + "-"));
 console.log(dir);
 const server = spawn(
