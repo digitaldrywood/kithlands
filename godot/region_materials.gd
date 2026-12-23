@@ -98,7 +98,11 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		sheltered.set_shader_parameter("wet", 0.)
 		weather.surfaces.append(sheltered)
 		materials["Indoor" + kind] = sheltered
-		var carpet: ShaderMaterial = sheltered.duplicate(false)
+		var hall: ShaderMaterial = sheltered.duplicate(false)
+		hall.set_shader_parameter("hall_finish", true)
+		weather.surfaces.append(hall)
+		materials["Hall" + kind] = hall
+		var carpet: ShaderMaterial = hall.duplicate(false)
 		carpet.set_shader_parameter("hall_carpet", true)
 		weather.surfaces.append(carpet)
 		materials["Carpet" + kind] = carpet

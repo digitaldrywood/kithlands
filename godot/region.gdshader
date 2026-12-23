@@ -58,6 +58,7 @@ uniform bool foliage;
 uniform bool timber;
 uniform bool entrance;
 uniform bool hall_carpet;
+uniform bool hall_finish;
 uniform bool ground;
 uniform bool vale;
 uniform vec2 toll;
@@ -1333,7 +1334,7 @@ void fragment(){
 	if(OUTPUT_IS_SRGB){
 		float lift = habitat == 5 ? .57 : .31;
 		if(indoor_finish){
-			lift=timber ? .97 : .78;
+			lift=timber ? (hall_finish ? .61 : .95) : .67;
 		}else if(exterior_finish){
 			float peak=max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b));
 			lift=mix(.96,.48,smoothstep(.14,.72,peak));

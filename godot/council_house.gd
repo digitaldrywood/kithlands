@@ -29,7 +29,7 @@ func furnish(id: String, rooms: Array, library: Dictionary, materials: Dictionar
 		. instantiate()
 	)
 	var finish := "Rock" if id in ["rook", "brin", "fenn", "vara", "sol"] else "Wood"
-	var surface: Material = materials["Indoor" + finish]
+	var surface: Material = materials["Hall" + finish]
 	for section: String in ["Floor", "Carpet", "Door", "Rear", "Left", "Right", "Roof"]:
 		var key := section if section == "Floor" else id + section
 		var mesh := kit.get_node(key) as MeshInstance3D
