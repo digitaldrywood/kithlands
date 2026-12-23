@@ -140,7 +140,8 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 			threats = append(threats, other.point)
 		}
 	}
-	if len(warnings) > 0 && e.dist(at) < reach && f.mesh.clear(at, e.point) {
+	pressed := len(warnings) > 0 && e.dist(at) < 4.5
+	if len(warnings) > 0 && !pressed && e.dist(at) < reach && f.mesh.clear(at, e.point) {
 		warnings = nil
 	}
 	patient := -1
@@ -182,7 +183,8 @@ func (f *fieldSession) firingPosition(i int, e *fieldEnemy, wing point, threats 
 			return false
 		}
 		for _, warning := range warnings {
-			if p.dist(warning.point) <= warning.radius && f.mesh.clear(warning.point, p) {
+			crossing := pressed && guideClearance(at, p, warning.point) < min(warning.radius, at.dist(warning.point))
+			if (crossing || p.dist(warning.point) <= warning.radius) && f.mesh.clear(warning.point, p) {
 				if !haveBlocked {
 					blocked, haveBlocked = p, true
 				}

@@ -82,6 +82,30 @@ func TestBacklineBlockedByCast(t *testing.T) {
 	}
 }
 
+func TestBacklinePressedAtWarning(t *testing.T) {
+	for _, member := range []int{striker, healer} {
+		f := marchingTrio(t)
+		f.Formation = "wedge"
+		f.Progress.HP[3-member] = 0
+		e := positionParty(f, point{X: 1.5})
+		f.Members[member] = point{.5, 1}
+		f.markCast(e, "Rockfall", 2.4, 2.35, point{-2.4, 1})
+		step := f.moveSpeed(member) * .05
+		for range 40 {
+			at := f.Members[member]
+			next := f.mobileStep(member, member, point{Z: 1}, step, e, true)
+			if next.dist(at) > step+1e-6 || f.blastAt(next) != nil || !f.mesh.clear(at, next) {
+				t.Fatal("unsafe escape", member, at, next)
+			}
+			f.Members[member] = next
+			e.Remaining -= .05
+		}
+		if d := e.dist(f.Members[member]); d < 4.5 || d >= f.attackReach(member) {
+			t.Errorf("member %d stuck %.2fm from foe at %v", member, d, f.Members[member])
+		}
+	}
+}
+
 func TestCombatPositionRoles(t *testing.T) {
 	for _, shape := range []string{"wedge", "column", "spread"} {
 		t.Run(shape, func(t *testing.T) {
