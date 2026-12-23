@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Banks and beacon light
+
+[Clinker and the forge crossing](proofs/expedition-riverstone-VXMl6uUh/volcano.webp) show Chrome before, Chrome after and native Metal after. The rock batches now share joined normals and pigments across the valley, starter lands, Far Roads and Confluence. Volcanic banks retain warmth near the channel and use darker stone away from the lava. The height of exposed rocks varies along the shore.
+
+In [near](proofs/expedition-riverstone-VXMl6uUh/final-near.webp), [wide](proofs/expedition-riverstone-VXMl6uUh/final-wide.webp) and [island views](proofs/expedition-riverstone-VXMl6uUh/islands.webp), each Metal image is followed by Chrome. Run FIELD_LUMA=1 with FIELD_TRACKS=1 or FIELD_CONFLUENCE=1 and client/e2e/expedition-benchmark.mjs --compare-climate. Across the [matched poses](proofs/expedition-riverstone-VXMl6uUh/samples.csv), the mean absolute gap in median brightness went from 5.11 to 4.17 on the 18 road views and 3.42 to 3.50 on 38 island views between b3180c19 and a22e6ba2. The largest remaining gap was 11 at the engineer’s cage. The metric does not measure fine detail.
+
+The [night study](proofs/expedition-riverstone-VXMl6uUh/repair.webp) renders the camp, signal, forge and bridge under fixed dim ambient and directional light in an isolated Metal scene. The upper row shows all fixtures before rescue or repair. The lower row shows them restored. The lights now move and hide with their fixtures. The headless field_region_climate_test.gd cycles restored fixtures from zero to three and back. field_tile_lifetime_test.gd checks joins, sightline cutaways, weather exposure and tile release. field_tile_normals_test.gd and field_exterior_test.gd passed.
+
+## December 23 · Room for the rescue crew
+
+The [engineer approaching the caravan halt](proofs/expedition-riverstone-VXMl6uUh/arrival.webp) steers around the party before settling at the marker. The last frame shows reload. Run node client/e2e/expedition-loot.mjs 24589 --engineer against an isolated build. The headless field_rescue_test.gd checks a parked mount and ally, an occupied landing after reload and a pilot turning back. At 30, 60 and 120 Hz the smallest gap from a moving character’s center to a visitor footprint was 0.421 m. The gap measures ground positions only.
+
 ## December 23 · Returning stolen health
 
 Sol’s [finishing strike](proofs/expedition-siphon-o79ujib9/contact.webp) deals 8 damage and recovers 2 HP. The three rows show Chrome, WebKit and reduced motion in Chrome. Run node client/e2e/expedition-party-battle.mjs 24579 --dusk with an isolated build. Add --webkit or --reduced to switch views. The [offscreen Metal study](proofs/expedition-siphon-o79ujib9/studio.webp) shows the same feedback.siphon effect between two stationary field actors at 20%, 40%, 60% and 80% of its duration. In reduced motion the arc becomes a low line.
