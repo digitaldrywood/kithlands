@@ -326,6 +326,7 @@ func _tour() -> void:
 	var braking := false
 	var standing_lunge := false
 	var goblin_turn := false
+	var slow_goblin := false
 	var pivot := OS.get_environment("FIELD_PIVOT") == "1"
 	var school_shadows := OS.get_environment("FIELD_SCHOOL_SHADOWS") == "1"
 	var shoal := OS.get_environment("FIELD_SHOAL") == "1"
@@ -431,6 +432,7 @@ func _tour() -> void:
 		riding = "rider_grade=1" in flags or bound
 		pivot = "pivot=1" in flags
 		goblin_turn = "goblin_turn=1" in flags
+		slow_goblin = goblin_turn and "slow_goblin=1" in flags
 		school_shadows = "school_shadows=1" in flags
 		shoal = "shoal=1" in flags
 		lens_pass = "lens_pass=1" in flags
@@ -691,7 +693,7 @@ func _tour() -> void:
 			sky.fog_depth_begin = arrival_fog.x
 			sky.fog_depth_end = arrival_fog.y
 			if pivot:
-				await _pivot_study(place, game.actors[snapshot.party[int(snapshot.leader)].id], goblin_turn)
+				await _pivot_study(place, game.actors[snapshot.party[int(snapshot.leader)].id], goblin_turn, slow_goblin)
 			if flight:
 				await _flight_study(place, landmark)
 			if lens_pass and place == "fenn":
@@ -763,7 +765,13 @@ func _native_motion(strides: bool) -> bool:
 	print("PROFILE renderer ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_current_rendering_method())
 	var endpoint: String = game.link.endpoint.get_slice("?", 0)
 	var seen := {}
+	var outfit := -1
+	if strides and OS.has_environment("FIELD_STRIDE_PATH"):
+		outfit = OS.get_environment("FIELD_STRIDE_PATH").to_int()
 	for founder in roster:
+		if outfit >= founder.paths.size():
+			continue
+		var career: String = founder.paths[outfit] if outfit >= 0 else founder.trait
 		var hero: String = founder.id
 		if seen.has(hero) or game.link.in_flight:
 			push_error("Unexpected starter state for " + hero)
@@ -771,7 +779,7 @@ func _native_motion(strides: bool) -> bool:
 		seen[hero] = true
 		game.link.endpoint = endpoint + "?slot=%d" % seen.size()
 		game.link.initialized = false
-		game.link.intent = {"action": "create:%s:%s" % [hero, founder.trait]}
+		game.link.intent = {"action": "create:%s:%s" % [hero, career]}
 		game.link._send(Vector2.ZERO)
 		var deadline := Time.get_ticks_msec() + 30000
 		while game.link.in_flight or not game.booted:
@@ -791,37 +799,59 @@ func _native_motion(strides: bool) -> bool:
 			push_error("Wrong terrain for " + hero)
 			return false
 		if strides:
-			await _stride_study(leader.duplicate())
+			print("PROFILE outfit ", hero, " ", career, " ", leader.class_name, " ", leader.armor_type)
+			await _stride_study(leader.duplicate(), career if outfit >= 0 else "")
 		else:
 			await _jump_study(["side", "rear", "play"], ["standing", "moving"])
 		if _failed:
 			return false
 		print("PROFILE sampled ", hero, " travel" if strides else " standing and moving")
-	return true
+	return not seen.is_empty()
 
 
-func _stride_study(lead: Dictionary) -> void:
+func _stride_study(lead: Dictionary, career: String) -> void:
 	var actor = game.actors[lead.id]
 	game.hud.hide()
 	game.sky.hide()
 	actor.set_process(false)
-	actor.rotation.y = PI * .5
+	var travel := Vector3.RIGHT
 	actor.facing_target = false
 	actor._pending_heading = Vector3.ZERO
+	if not career.is_empty():
+		var bank = actor.ground.grade(actor.position)
+		var pass_center: Vector2 = bank.center + preload("res://homeland_vistas.gd").PASS[lead.hero_id]
+		var road: Vector2 = bank.gradient.normalized()
+		if OS.get_environment("FIELD_STRIDE_PATH").to_int() % 2:
+			road = -road
+		travel = Vector3(road.x, 0., road.y)
+		lead.x = pass_center.x - road.x * 1.886
+		lead.z = pass_center.y - road.y * 1.886
+		actor.position = actor._position(lead)
+		actor.goal = actor.position
+	var across := travel.rotated(Vector3.UP, -PI * .5)
+	actor.rotation.y = atan2(travel.x, travel.z)
 	actor._stride.reset(actor.position)
+	var label: String = lead.hero_id if career.is_empty() else lead.hero_id + "-" + career
+	var low := INF
+	var high := -INF
 	var start: Vector3 = actor.position
 	var prior_yaw: float = actor.rotation.y
 	var largest := 0.
 	for tick in 181:
 		if tick % 6 == 0:
 			if tick >= 30 and tick < 90:
-				lead.x += .1012
+				lead.x += travel.x * .1012
+				lead.z += travel.z * .1012
 			elif tick >= 90 and tick < 126:
-				lead.x += .46
+				lead.x += travel.x * .46
+				lead.z += travel.z * .46
 			actor.update(lead, true, 0., null, true)
-		actor.manual_heading = Vector3.RIGHT if tick < 126 else Vector3.BACK
+		actor.manual_heading = travel if tick < 126 else across
 		actor._process(1. / 60.)
 		game._follow_party(1. / 60.)
+		var level: float = actor.ground.resident_height(actor.position)
+		low = minf(low, level)
+		high = maxf(high, level)
 		var yaw: float = actor.rotation.y
 		largest = maxf(largest, absf(angle_difference(prior_yaw, yaw)))
 		prior_yaw = yaw
@@ -831,11 +861,13 @@ func _stride_study(lead: Dictionary) -> void:
 		var center: Vector3 = actor.position + Vector3.UP * actor.anchor_height * .5
 		var radius: float = (actor.anchor_height + .68) / (2. * tan(deg_to_rad(game.camera.fov * .5)))
 		var sample := {"tick": tick, "yaw": yaw, "largest": largest, "motion": actor.motion,
-			"distance": actor.position.x - start.x, "phase": actor.bones._phase}
-		for view in ["side", "rear", "play"]:
+			"distance": (actor.position - start).dot(travel), "phase": actor.bones._phase}
+		if not career.is_empty() and tick not in [47, 73, 95, 107, 119, 131, 143, 180]:
+			continue
+		for view in (["side", "rear", "play"] if career.is_empty() else ["side"]):
 			game.camera.transform = play
 			if view != "play":
-				var axis := Vector3.BACK if view == "side" else Vector3.LEFT
+				var axis := across if view == "side" else -travel
 				game.camera.position = center + axis * radius + Vector3.UP * .32
 				game.camera.look_at(center)
 			game._clear_travel_view()
@@ -844,11 +876,11 @@ func _stride_study(lead: Dictionary) -> void:
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			sample.camera = _benchmark_camera()
-			_capture_motion("stride-%s-%s-%03d" % [lead.hero_id, view, tick], sample)
+			_capture_motion("stride-%s-%s-%03d" % [label, view, tick], sample)
 		game.camera.transform = play
 		game._clear_travel_view()
-	print("PROFILE travel ", lead.hero_id, " ", JSON.stringify({"distance": actor.position.x - start.x, "motion": actor.motion, "yaw": actor.rotation.y, "largest": largest}))
-	if absf(actor.position.x - start.x - 3.772) > .002 or actor.motion > .01 or largest > .21 or absf(angle_difference(actor.rotation.y, 0.)) > .01:
+	print("PROFILE travel ", label, " ", JSON.stringify({"rise": high - low, "distance": (actor.position - start).dot(travel), "motion": actor.motion, "yaw": actor.rotation.y, "largest": largest}))
+	if (not career.is_empty() and high - low < .2) or absf((actor.position - start).dot(travel) - 3.772) > .002 or actor.motion > .01 or largest > .21 or absf(angle_difference(actor.rotation.y, atan2(across.x, across.z))) > .01:
 		_failed = true
 		push_error("Invalid stride or turn for " + lead.hero_id)
 
@@ -2392,7 +2424,7 @@ func _conversation_study(place: String) -> void:
 	camera.transform = original
 
 
-func _pivot_study(place: String, leader: Node3D, goblin_turn: bool) -> void:
+func _pivot_study(place: String, leader: Node3D, goblin_turn: bool, slow_goblin: bool) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
 	var actor := preload("res://field_actor.gd").new()
@@ -2419,13 +2451,16 @@ func _pivot_study(place: String, leader: Node3D, goblin_turn: bool) -> void:
 		camera.global_position = point + Vector3(1.18, .73, 3.1)
 		_focus_study(point + Vector3.UP * .79)
 		samples = [0, 3, 9, 15, 21, 27, 60]
-	for tick in 61:
+	var hz := 12 if slow_goblin else 60
+	if slow_goblin:
+		samples = [0, 1, 2, 3, 4, 5, 12]
+	for tick in hz + 1:
 		if tick > 0:
-			actor._process(1. / 60.)
+			actor._process(1. / hz)
 		if tick in samples:
 			await RenderingServer.frame_post_draw
 			var label := "%s-pivot%02d" % [place, tick]
-			_capture_motion(label, {"heading": actor.rotation.y})
+			_capture_motion(label, {"heading": actor.rotation.y, "hz": hz})
 			if OS.has_feature("web"):
 				var browser = JavaScriptBridge.get_interface("window")
 				var deadline := Time.get_ticks_msec() + 8000

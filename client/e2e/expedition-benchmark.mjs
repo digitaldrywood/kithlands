@@ -37,7 +37,8 @@ const guardianLunge =
 const guardianTurn = guardianLunge || process.env.FIELD_GUARDIAN_TURN === "1";
 const guardianStride =
   guardianTurn || process.env.FIELD_GUARDIAN_STRIDE === "1";
-const goblinTurn = process.env.FIELD_GOBLIN_TURN === "1";
+const slowGoblin = process.env.FIELD_GOBLIN_TURN === "12";
+const goblinTurn = slowGoblin || process.env.FIELD_GOBLIN_TURN === "1";
 const pivot = goblinTurn || process.env.FIELD_PIVOT === "1";
 const lensPass = process.env.FIELD_LENS_PASS === "1";
 const schoolShadows = process.env.FIELD_SCHOOL_SHADOWS === "1";
@@ -1068,6 +1069,7 @@ async function capture(dir) {
         (localLunge && !standingLunge ? "&local_lunge=1" : "") +
         (pivot ? "&pivot=1" : "") +
         (goblinTurn ? "&goblin_turn=1" : "") +
+        (slowGoblin ? "&slow_goblin=1" : "") +
         (lensPass ? "&lens_pass=1" : "") +
         (schoolShadows ? "&school_shadows=1" : "") +
         (shoal ? "&shoal=1" : "") +
