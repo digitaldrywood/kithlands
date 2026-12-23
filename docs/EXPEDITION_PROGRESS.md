@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Feet on both sides of a step
+
+Before 22031be0 a reef mantis or kiln newt crossing a deck followed the height under its body. A 104 mm step could leave the low feet in the air or bury the high ones. Each foot now samples its own support, including the newt’s rotating toe pad. The adjustment belongs to the current pose. Carrying it into a turn applied the same elevation twice. The standing check alone missed that problem.
+
+I ran godot --headless --rendering-method gl_compatibility --path godot --script "$PWD/scripts/field_bank_test.gd" --quit-after 1200 and godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" --quit-after 1500. Both passed. Use -- --seam on the first command to isolate the [36 comparisons](proofs/expedition-step-gMKKFope/footing.csv). Each compares toe clearance with the same motion on a flat surface. They cover both directions, both species, hatchlings, hunters and guardians at 30, 60 and 120 Hz. Worst deviation fell from 104 mm to 0.47 mm standing, below the reporting precision in turns and 3.285 mm in pursuit. These numbers measure changes in clearance, not absolute distance from the ground.
+
+I inspected [the original and revised poses on Metal](proofs/expedition-step-gMKKFope/deck.webp). Each pair shows a hunter with the body on the upper or lower side of a synthetic step. Watch the rear foot in the first and third rows and the front foot in the second and fourth. A separate standalone OpenGL compatibility render on the Mac produced large triangles around the newt tail on both versions. The desktop launcher selects Metal. I have not resolved that OpenGL issue.
+
+The initial browser benchmark missed the bridge because it assumed a fixed distance between lamps. I rejected the plaza shots. In 39252b4f the camera fixture reads the widened span’s rail setback. FIELD_NEWT_FIT=1 and FIELD_PROFILE=1 on native 23706 and browser 23707 matched all 16 camera matrices, ticks and fit states at Rook’s bridge. I inspected [eight fitted poses](proofs/expedition-step-gMKKFope/bridge.webp), each Metal frame followed by Chrome. The tail stayed intact from the run through the vent and recovery. This checks an actual bridge and does not recreate the synthetic 104 mm seam.
+
+The release browser test node client/e2e/expedition-turn.mjs 23702 --hero=rook --gait --hud --play-view passed. I checked the run, moving and reverse frames. The served pack and save matched the release and backup after the change. FIELD_PORT=23703 FIELD_TEMP_APP=1 bash scripts/expedition.command app produced a 155 MiB Mac build that passed signature verification, 206 shared files, all 38 starter and reload checks and the installed Alden run.
+
 ## December 23 · Clearing the garden walk
 
 The painted stones on Mira’s Garden Run were covered by vegetation. In 72148926 the final pass checks scattered tufts and regional ground cover against each transformed road section. Reeds keep the wider clearance around railings. The built-in planters remain. I inspected the [inlays from the edge and above](proofs/expedition-paving-Avpf9ASt/garden.webp) in Chrome before and after, then on Metal. The revised walk shows fallen petals between the stones and flowers on the other side of the curb.
