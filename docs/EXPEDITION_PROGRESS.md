@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Knees and boots on a turn
+
+On 3656cd26 the knee bends toward the planted boot as the body turns. The thigh and shin carry their armor with them. The swinging knee turns inward less as it lifts. A boot that lands too early takes another short step to finish the turn.
+
+[Mac close-ups](proofs/expedition-pivot-OkXwulCW/native.webp) pair the earlier pose above the corrected one for Alden, Brin, Kest and Sol at frames 185, 190, 255 and 260. I ran STUDIO_OUT with embedded Metal and inspected the joints and greaves. [Measurements](proofs/expedition-pivot-OkXwulCW/turns.csv) compare knee flexion direction with the boot projected perpendicular to the hip-to-ankle line. Worst deviation on the original route fell from 52.72° to 13.05°. The mirrored route has no earlier measurement. Together they covered 5,310 planted samples across eight rigs at 30 and 60 Hz. Minimum lateral knee spacing was 0.114 rig units. Fenn swims and has no paired boot test.
+
+I ran godot --headless --path godot --script "$PWD/scripts/field_pivot_test.gd" and the same command for field_stride_test.gd -- --brake-turn, field_limb_test.gd and field_outfit_motion_test.gd. All passed, including 432 braking cases. [Chrome](proofs/expedition-pivot-OkXwulCW/browser.webp) shows seven moments in Kest’s braking turn from the side, rear and play camera using node client/e2e/expedition-turn.mjs 23594 --hero=kest --brake-turn. One foot stayed down through the turn. This browser sequence checks the transition from running. The stationary reversal comparison is native only.
+
+The preview on port 23403 serves 3656cd26. I compared the downloaded game pack with the release and the save with its pre-restart backup. Both matched. I inspected the release captures from node client/e2e/expedition-headwear.mjs 23599 --touch and node client/e2e/expedition-turn.mjs 23599 --keepsake --speaker-left with and without --reduced. Touch equipment, reload and Kit’s dialogue passed. The packaged Mac app remains on 32092340.
+
 ## December 23 · Room at the rail
 
 The local browser preview on 23403 serves 5a20761d. The downloaded pack and save matched the release and backup. I checked touch equipment and reload with node client/e2e/expedition-headwear.mjs 23584 --touch, then Kit’s dialogue with node client/e2e/expedition-turn.mjs 23584 --keepsake --speaker-left in standard and reduced motion. The previous combat changes passed make test, including the full mill_preview suite.
