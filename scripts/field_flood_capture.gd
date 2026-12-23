@@ -73,6 +73,9 @@ func _run() -> void:
 		quit(1)
 		return
 	await _shot("timing")
+	var exposure: int = game.shelf.drill._last_ms
+	if DisplayServer.get_name() != "headless":
+		assert(exposure > 0)
 	var prior: String = game.shelf.drill.last_input
 	game.shelf.drill.retry.pressed.emit()
 	await scene_changed
@@ -86,6 +89,9 @@ func _run() -> void:
 		return
 	while not game.state.skills[4].get("counter", false):
 		await process_frame
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		await create_timer(.28).timeout
 	game.order("interrupt")
 	while not game.state.get("events", []).any(func(e): return e.kind == "interrupt" and e.target == target):
 		await process_frame
@@ -95,6 +101,9 @@ func _run() -> void:
 		push_error("Second counter overwrote the previous attempt")
 		quit(1)
 		return
+	if DisplayServer.get_name() != "headless":
+		assert(drill._prior_ms == exposure and drill._last_ms > 0)
+		assert(drill.exposure.text.contains("Previous"))
 	await _shot("comparison")
 	await process_frame
 	unload_current_scene()

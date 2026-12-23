@@ -6,6 +6,14 @@ var heading := Label.new()
 var timing := Label.new()
 var previous := Label.new()
 var last_input := ""
+var exposure := Label.new()
+var _seen_foe := ""
+var _seen_cast := ""
+var _seen_left := 0.
+var _visible_since := -1
+var _shown_ms := 0
+var _last_ms := -1
+var _prior_ms := -1
 var _link: Node
 var _pending := ""
 var _ahead := 0
@@ -36,6 +44,7 @@ func _label(label: Label, y: float, pt: int, text: String, color: String) -> voi
 
 func setup(shelf: Node) -> void:
 	_link = shelf.game.link
+	RenderingServer.frame_post_draw.connect(_presented.bind(shelf.game))
 	_link.action_reply.connect(_reply)
 	_link.disconnected.connect(_lost_reply)
 	size = Vector2(468, 398)
@@ -84,7 +93,10 @@ func setup(shelf: Node) -> void:
 		row.position.x = 20
 		row.size.x -= 40
 		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_label(Label.new(), 278, 15, "Practice leaves saved adventures untouched.", "e2d4b9")
+	_label(exposure, 278, 15, "Practice leaves saved adventures untouched.", "e2d4b9")
+	if get_tree().has_meta("previous_warning_ms"):
+		_prior_ms = get_tree().get_meta("previous_warning_ms")
+		get_tree().remove_meta("previous_warning_ms")
 	var controls := [resume, options, retry]
 	for i in 3:
 		var button: Button = controls[i]
@@ -103,6 +115,48 @@ func _layout() -> void:
 	var screen := get_viewport_rect().size
 	scale = Vector2.ONE * minf(2.35 if screen.y > screen.x else 1., minf(screen.x / 494., screen.y / 414.))
 	position = (screen - size * scale) * .5
+
+
+func _presented(game: Node) -> void:
+	var hud = game.hud
+	var visible_now: bool = (
+		not _link.menu_open and not game.curtain.visible and not hud.bag_open
+		and hud.sheet.is_visible_in_tree() and hud.target.is_visible_in_tree()
+		and hud.foe.get("remaining", 0.) > hud.age
+	)
+	_observe(hud.foe, visible_now, Time.get_ticks_msec())
+
+
+func _observe(foe: Dictionary, shown: bool, now: int) -> void:
+	var target: String = foe.get("id", "")
+	var cast: String = foe.get("cast", "")
+	var left: float = foe.get("remaining", 0.)
+	if target != _seen_foe or cast != _seen_cast or left > _seen_left:
+		_visible_since = -1
+		_shown_ms = 0
+		_seen_foe = target
+		_seen_cast = cast
+	_seen_left = left
+	if shown and cast:
+		if _visible_since < 0:
+			_visible_since = now
+	elif _visible_since >= 0:
+		_shown_ms += now - _visible_since
+		_visible_since = -1
+
+
+func _measure(foe: Dictionary, now: int) -> void:
+	_last_ms = -1
+	exposure.text = "No matching warning on screen"
+	if (
+		_visible_since < 0 or foe.get("id", "") != _seen_foe
+		or foe.get("cast", "") != _seen_cast or foe.get("remaining", 0.) > _seen_left
+	):
+		return
+	_last_ms = _shown_ms + now - _visible_since
+	exposure.text = "Warning before input   ·   %.2f s" % (_last_ms * .001)
+	if _prior_ms >= 0:
+		exposure.text += "   ·   Previous %.2f s" % (_prior_ms * .001)
 
 
 func record_input(id: String, hud: Node) -> void:
@@ -126,6 +180,7 @@ func record_input(id: String, hud: Node) -> void:
 		_target = hud.foe.get("id", "")
 		_message = hud.info.get("message", "")
 		_ahead = _link.orders.count(id) + int(_link.sent_action == id)
+		_measure(hud.foe, Time.get_ticks_msec())
 		_pending = id
 		if _link.orders_full():
 			_result("Queue full")
@@ -197,5 +252,6 @@ func refresh(frame: Dictionary) -> void:
 func _restart() -> void:
 	retry.disabled = true
 	get_tree().set_meta("previous_drill_input", last_input)
+	get_tree().set_meta("previous_warning_ms", _last_ms)
 	get_tree().set_meta("retry_drill", true)
 	get_tree().reload_current_scene()

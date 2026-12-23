@@ -15,6 +15,34 @@ func _capture(label: String) -> void:
 	assert(root.get_texture().get_image().save_png(path) == OK)
 
 
+func _check_exposure(drill) -> void:
+	var foe := {"id": "one", "cast": "Wildfire", "remaining": 2.3}
+	drill._measure(foe, 800)
+	assert(drill._last_ms == -1)
+	drill._observe(foe, true, 1000)
+	drill._observe(foe, true, 1100)
+	drill._observe(foe, false, 1250)
+	drill._observe(foe, false, 3300)
+	foe.remaining = 1.8
+	drill._observe(foe, true, 4300)
+	drill._measure(foe, 4500)
+	assert(drill._last_ms == 450)
+	foe.remaining = 2.3
+	drill._measure(foe, 4550)
+	assert(drill._last_ms == -1)
+	drill._observe(foe, true, 4600)
+	drill._measure(foe, 4660)
+	assert(drill._last_ms == 60)
+	foe.id = "two"
+	drill._measure(foe, 4670)
+	assert(drill._last_ms == -1)
+	drill._observe(foe, true, 4800)
+	foe.cast = "Aftershock"
+	drill._observe(foe, true, 4900)
+	drill._measure(foe, 5000)
+	assert(drill._last_ms == 100)
+
+
 func _run() -> void:
 	if (
 		not DirAccess.dir_exists_absolute(out)
@@ -76,6 +104,7 @@ func _run() -> void:
 	await process_frame
 	await _capture("result")
 	_check_feedback(game.shelf.drill, hud, link)
+	_check_exposure(game.shelf.drill)
 	await process_frame
 	unload_current_scene()
 	await create_timer(.35).timeout
