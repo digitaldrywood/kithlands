@@ -862,14 +862,14 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Geography
 - [x] [Check weather and ground material state for all 72 starter weather slots](EXPEDITION_PROGRESS.md#december-22--two-regions-and-nine-weather-cycles) in both headless rendering modes.
 - [x] Climate · [Nine starter climates](EXPEDITION_PROGRESS.md#december-22--nine-starter-climates) · [Sun, rain and moonlight](proofs/expedition-horizon-QarEUsVA/skies.webp) compared at five Far Roads stops.
-- [ ] Lighting
+- [ ] Lighting · [The siding and the snare](EXPEDITION_PROGRESS.md#december-22--the-siding-and-the-snare)
 - [ ] Architecture · [Barley Narrows bakehouses](proofs/expedition-cargo-YCi6pUoo/ovens.webp) now open painted shutters over warm panes as each delivery arrives. Other settlements remain under review.
 - [x] Show the three pollen clues on [Mothveil’s flowers](EXPEDITION_PROGRESS.md#december-17--mothveil-in-bloom) and keep harvested flowers distinct after reload.
 - [ ] Vegetation · [New growth on the reef](EXPEDITION_PROGRESS.md#december-22--new-growth-on-the-reef) · [Ashfall vent clearance](EXPEDITION_PROGRESS.md#december-21--ashfall-vent-clearance) · [Under the emberfruit trees](EXPEDITION_PROGRESS.md#december-21--under-the-emberfruit-trees) · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
 - [ ] Wildlife · [The bridge and the pine fox](EXPEDITION_PROGRESS.md#december-22--the-bridge-and-the-pine-fox) · [Landing without reversing](EXPEDITION_PROGRESS.md#december-22--landing-without-reversing) · [Swimming across sightlines](EXPEDITION_PROGRESS.md#december-21--swimming-across-sightlines) · [Glasshouse plaza fish](EXPEDITION_PROGRESS.md#december-20--fish-at-the-glasshouse-plaza) · [Close camera flight paths](EXPEDITION_PROGRESS.md#december-19--keeping-wildlife-out-of-the-lens) checked in all nine starter zones headlessly and two in Chrome. [Wing lighting in flight and at rest](EXPEDITION_PROGRESS.md#december-17--shoulder-plates-and-wings). [Kest and Sol’s nesting sites](proofs/expedition-roost-PxrtIqRe/stations.webp), [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
 - [x] Resources
 - [x] Economy · [What the towns trade](EXPEDITION_PROGRESS.md#december-22--what-the-towns-trade) ·  [Protect workshop supplies](EXPEDITION_PROGRESS.md#december-20--workshop-quest-supplies). [Check full commission costs](EXPEDITION_PROGRESS.md#december-19--pricing-a-whole-commission) before accepting. · [Local offers](EXPEDITION_PROGRESS.md#december-19--merchant-offers-and-commissions) match sale proceeds in nine homelands.
-- [ ] Settlements · [Vara’s winter dial](EXPEDITION_PROGRESS.md#december-22--varas-winter-dial)
+- [ ] Settlements · [The siding and the snare](EXPEDITION_PROGRESS.md#december-22--the-siding-and-the-snare) · [Vara’s winter dial](EXPEDITION_PROGRESS.md#december-22--varas-winter-dial)
 - [x] History
 - [x] Customs · [Both choices and exchanges across the nine homelands](EXPEDITION_PROGRESS.md#december-22--what-the-towns-trade)
 - [x] NPCs

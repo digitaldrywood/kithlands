@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · The siding and the snare
+
+[Brin’s chain trolley](proofs/expedition-lantern-qLjqLnkB/brin.webp) has steel rails, timber ties and the brass ring named in the quest. [Kest’s Egg Poacher](proofs/expedition-lantern-qLjqLnkB/kest.webp) patrols beside a lantern. The first post was too far from the snare. Moving it to the end of the trap made the teeth stand out. The poacher’s chest still reads darker on Chrome at night. Each crop shows original Chrome, revised Chrome and Metal from top to bottom. The columns show noon, night and local weather.
+
+On c2dd6a5e I inspected [Alden, Rook and Mira](proofs/expedition-lantern-qLjqLnkB/alden-pair.webp), [Brin, Kest and Fenn](proofs/expedition-lantern-qLjqLnkB/brin-pair.webp) and [Vara, Oren and Sol](proofs/expedition-lantern-qLjqLnkB/vara-pair.webp). Each group shows three rows of Metal followed by three rows of Chrome. Mira’s grass is brighter on Chrome. Oren’s dock still looks flat beside the luminous reeds. These views cover the center of each homeland.
+
+Ran FIELD_CLIMATE=1 node client/e2e/expedition-benchmark.mjs 23378 and FIELD_PROFILE=1 FIELD_PORT=23377 FIELD_CLIMATE_FRONTS="$(node client/e2e/expedition-benchmark.mjs --climate-fronts)" PROFILE_OUT="$d/native" bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60 with a private capture directory. Ran node client/e2e/expedition-benchmark.mjs --compare-climate "$b/report.json" "$d/metal.log" "$d/native" with FIELD_PAIR_REVISION set to the captured commit. Matched 27 poses, renderer revisions and active fog parameters. Exponential fog ignores depth values inherited from the previous map, so the recorder now reports its density and mode. Depth fog also checks both distances and the curve.
+
+Godot headless field_terrain_test.gd checked both sides of all four rail joints, the original cart selection bounds, 41,676 paving faces and 291,741 floor positions. The headless field_region_climate_test.gd passed 72 samples. npm test -- src/systems/renderMode.test.js src/data/worldLandmarks.test.js --maxWorkers=1 passed 15 tests. npm run build passed with the bundle size warning.
+
 ## December 22 · Vara’s winter dial
 
 The [first row in the comparison](proofs/expedition-dial-zCOWaaS0/court.webp) still has a square vault floor. I had placed the dial in the northeast court. On 1eef1617 the 24 sectors now meet under the [sealed papers and open book](proofs/expedition-dial-zCOWaaS0/papers.webp) at the homeland center. FIELD_CLIMATE=1 node client/e2e/expedition-benchmark.mjs 23372 passed for all nine regions. I inspected Vara in sun, moonlight and snow. The headless field_terrain_test.gd run checked for the 24 rim vertices at the plaza, 41,676 paving faces and 291,741 terrain positions. Other courts retain their original paving.
