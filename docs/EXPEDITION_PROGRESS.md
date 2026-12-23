@@ -1,5 +1,23 @@
 # Expedition production ledger
 
+## December 23 · Reading the Sunken Vault
+
+The entrance, central hall and ruined workshops now give the party landmarks in a dungeon whose branches change with the adventure. The [first three rooms](proofs/expedition-foundry-ljsWvD9J/works.webp) show the old walls, then the new Metal and Chrome views at 61a3a8a4. The original comparison came from the working copy of 7d0acb22 before the installations were connected. Each installation uses a single mesh surface. The wall openings come from the server’s floor plan. The tests in field_heartwood_test.gd cover blocked bays, simulated crossings, triangle counts and the reach of low detail over the floor. The hanging rope extends 38 mm past the wall.
+
+In each comparison below, Metal is above Chrome. Read from the party view to a close-up and then the whole wall at a9da147a. FIELD_CAVERNS=works runs the same route on both platforms. Use the same disposable save seed on both, then run expedition-benchmark.mjs --compare-climate with the browser report, Metal log and native image prefix.
+
+| Route | Landmarks |
+| --- | --- |
+| Main hall | [The Sluice](proofs/expedition-foundry-ljsWvD9J/foyer.webp), [Hall of Ropes](proofs/expedition-foundry-ljsWvD9J/nave.webp), [The Undertow](proofs/expedition-foundry-ljsWvD9J/flood.webp) |
+| Dawn | [The Copper Loom](proofs/expedition-foundry-ljsWvD9J/loom.webp) and [The First Watch](proofs/expedition-foundry-ljsWvD9J/dawn.webp) |
+| Dusk | [Flooded Cloister](proofs/expedition-foundry-ljsWvD9J/pool.webp) and [The Last Watch](proofs/expedition-foundry-ljsWvD9J/dusk.webp) |
+| Treasure | [The Tollhouse](proofs/expedition-foundry-ljsWvD9J/toll.webp) and [Choir Loft](proofs/expedition-foundry-ljsWvD9J/choir.webp) |
+| Belfry entrance | [The Silent Door](proofs/expedition-foundry-ljsWvD9J/seal.webp) with zero, one and both lamps lit in the staged views |
+
+The three bowls were almost entirely above the camera. In 8386ab6e I lowered the arcade three metres and ran the 30 matched views again. Compare the [original and revised cloister](proofs/expedition-foundry-ljsWvD9J/lowered.webp) from the floor. The tops of the taller hoists can still leave the frame when the camera is close.
+
+The [playable browser checks](proofs/expedition-foundry-ljsWvD9J/bells.webp) use two separate saves with the guards cleared. Run expedition-council.mjs with the build port and alden --bells --keyboard to ring the second bell and read the journal. With alden --vault-door --keyboard the server restores both lights and F at the crystal takes the party into the belfry. TestVaultAssembly covers a repeated bell, save and reload with one lamp lit, then entry after the second. The running game reads the existing visit marks. The queen was on her respawn timer during this door check.
+
 ## December 23 · Bracer fit
 
 The old cuffs inferred wrist size from shoulder span and the presence of a tail. In 9825b9be each cuff follows the width of the character’s hand while keeping the forearm length. The first close-ups showed that the setting still sat almost edge-on. In b3dd11f2 its face follows the curve of the arm. Compare the [Metal pairs](proofs/expedition-inlays-dSJh8Nug/metal.webp), initial fit on the left and revised setting on the right, with the [Chrome close-ups](proofs/expedition-inlays-dSJh8Nug/chrome.webp). Read across each row from Alden, Brin and Fenn to Kest, Mira and Oren, then Rook, Sol and Vara. The badge is still hard to see from Sol’s inspection angle.

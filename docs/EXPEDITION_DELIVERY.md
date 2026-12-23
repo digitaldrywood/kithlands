@@ -1,4 +1,4 @@
-# Play the December 22 expedition
+# Play the December 23 expedition
 
 [Compare the original plazas with today’s build](../client/tmp/field-comparison-8b0wcagl/index.html) or [play the same route on Metal and Chrome](../client/tmp/field-comparison-1mnws5hj/index.html). The repository includes before and after views of [Glasshouse Hollow](proofs/expedition-plazas-h7Yb4Qut/fenn-clean.webp) and [Ashfall Orchard](proofs/expedition-plazas-h7Yb4Qut/rook-clean.webp).
 
@@ -10,7 +10,7 @@ Look for the [shell road meeting the spiral](proofs/expedition-landings-PnFgj1zC
 
 [Continue your saved game](http://127.0.0.1:19728/) on build 340cef72. The preview, original game and Mac app each use separate saves. Press F8 to save and switch adventures.
 
-[Open the local Apple silicon app](../client/tmp/expedition-23544/Kithlands.app) to play build 32092340. It has separate saves. All 38 race and class combinations passed [headless creation, arrival, first quest and reload](EXPEDITION_PROGRESS.md#december-22--returning-to-the-stable-and-the-shore). The 155 MiB app is signed for local play. See [Mac build and test instructions](EXPEDITION.md#local-mac-application).
+[Open the local Apple silicon app](../client/tmp/expedition-18768/Kithlands.app) on the build Mac. It uses separate saves. See [Mac build and test instructions](EXPEDITION.md#local-mac-application) to make your own local copy.
 
 ## Your first quest
 
@@ -133,6 +133,12 @@ Press M or tap the minimap to unpin the speaker. Answering the question, switchi
 ## Pick up the story after a detour
 
 After accepting the first quest, press J and open your main story. Choose [Story help](EXPEDITION_PROGRESS.md#december-21--finding-the-story-speaker) to see the speaker on the map. Walk there and talk to Blower Pip in Glasshouse Hollow or Coalkin Ash in Ashfall Orchard. Choose [Where was I?](EXPEDITION_PROGRESS.md#december-21--asking-a-resident-for-a-reminder) or press R during the conversation. Farewell keeps your current objective pinned. Track main story changes the compass and leaves you where you are. If a guide is leading an expedition, the reminder leaves that trip active.
+
+## Read the Silent Door
+
+Take “A chord of brass” from Miner Linn and head into the Sunken Vault. The branches change between adventures. Watch for a loom strung with copper wire on the way to Dawn and a broken arcade above three basins on the way to Dusk. The sun and moon reliefs tell you which watch you’ve reached. Stand beside the freestanding bell and press F. Ringing the same bell twice still leaves the other half of the door dark.
+
+At the Silent Door, gold means Dawn and blue means Dusk. Both lights survive a save and reload. Approach the crystal on the floor and press F to enter the Inverted Belfry. The [two bells and the door](proofs/expedition-foundry-ljsWvD9J/bells.webp) show what to look for.
 
 ## Find the smugglers’ chambers
 
