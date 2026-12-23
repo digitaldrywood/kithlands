@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · Picking up loot from six more creatures
+
+[The shell finish on Mac](proofs/expedition-falls-g6TkNKXe/finish.webp) shows the old glow on the left and the smaller close-up rim on the right. The floating sparks and the distant band stay bright. The blue claw and red scales remain visible through the gold pulse. Metal still blooms more strongly over the centre than Chrome.
+
+I inspected the [reef mantis](proofs/expedition-falls-g6TkNKXe/reef_mantis.webp), [kiln newt](proofs/expedition-falls-g6TkNKXe/kiln_newt.webp), [Lockjaw](proofs/expedition-falls-g6TkNKXe/lockjaw.webp), [Archivist](proofs/expedition-falls-g6TkNKXe/archivist.webp), [Tollkeeper](proofs/expedition-falls-g6TkNKXe/tollkeeper.webp) and [Belfry Queen](proofs/expedition-falls-g6TkNKXe/boss.webp). Each sheet starts with two Metal rows followed by two Chrome rows. The first image shows the lethal hit from the party camera. Eight close views follow the fall through 860 ms. The last image shows the pickup camera.
+
+All six stayed visible with loot attached until a right-click on the body, 71–183 pixels outside the old marker. I checked that both renderers agreed on all 54 fall samples, including the slower Archivist and Queen, and that each server cleared the same drop ID after pickup. The side view crops part of Lockjaw’s tail and the Queen’s wings. The overhead pickup views include the extremities. Chrome ran before the Metal rim adjustment and uses the same original sRGB values.
+
+These were isolated level-six parties with nearby enemies cleared and the target at one hit point. They check the final hit and pickup only. Run `go test ./cmd/mill_preview -run '^TestPartyFallEncounters$' -count=1` from server. To export one case, set KITHLANDS_PARTY_FIXTURE to a fresh absolute path and KITHLANDS_FALL_FIXTURE to the model, then run TestPartyFixture with -count=1. Use separate copies of that save for FIELD_DEATH=1 on Mac and web. Set FIELD_DEATH_TARGET to the actor ID on both runs and FIELD_DEATH_KIND to the model for client/e2e/expedition-benchmark.mjs. The pairs are origin_fenn_1 and reef_mantis, origin_rook_1 and kiln_newt, sun_lockjaw and lockjaw, cf_boss and archivist, relay_keeper and tollkeeper, vault_belfry and boss.
+
 ## December 22 · Crossing all nine homeland slopes
 
 I reviewed 304 Metal frames covering all 38 legal founder and class combinations. Each row shows two walking poses, acceleration, running, braking into a quarter turn and the settled stance. Read down each sheet in roster order from Alden through Sol. The fifth choice belongs to Brin and Fenn.
