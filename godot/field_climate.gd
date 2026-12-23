@@ -56,6 +56,34 @@ var indoors := false
 # These curves apply after tone mapping, before canvas layers. Compatibility
 # lacks the Forward+ ACES shoulder, so give its darker middle tones more room.
 const GRADES := {
+	"alden": [
+		["020306", "171b1f", "3e4142", "80817f", "d1cfc9", "fffefa"],
+		["030508", "191e21", "454b4c", "94948e", "dbd8cd", "fffefa"]
+	],
+	"mira": [
+		["020506", "181d1c", "3d4240", "80817e", "d1d0c9", "fffefb"],
+		["030507", "171c1d", "404543", "999b93", "e0dfd6", "fffffa"]
+	],
+	"brin": [
+		["030407", "191a1f", "3e4044", "7f8083", "ccced3", "fcfdff"],
+		["030509", "17191e", "3f4247", "8b8e93", "d6d9de", "fafdff"]
+	],
+	"kest": [
+		["020406", "191c1c", "40413f", "82827e", "d3cfc8", "fffefb"],
+		["020406", "171a1b", "424443", "898b86", "d5d2cb", "fffefc"]
+	],
+	"vara": [
+		["030408", "191a20", "3e4046", "7f8084", "cdced2", "fcfdff"],
+		["030407", "171a1f", "3d4046", "898d94", "c3c8d2", "f2f7ff"]
+	],
+	"oren": [
+		["020506", "171c1e", "3c4243", "7c8281", "cbd2ce", "fbfffc"],
+		["020506", "13191b", "363f40", "7e8583", "cfd6d1", "fafffd"]
+	],
+	"sol": [
+		["040307", "1b191e", "423f43", "82807f", "d4cfc9", "fffdf8"],
+		["050409", "221f24", "514c4c", "98938c", "dfd8ce", "fffdf7"]
+	],
 	"fenn": [
 		["030509", "1c2025", "3e454a", "7e8286", "cdd2d6", "ffffff"],
 		["04060a", "20262c", "47545b", "8e989c", "d6e1e6", "ffffff"]

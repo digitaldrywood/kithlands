@@ -16,14 +16,17 @@ func _initialize() -> void:
 	var sky := Environment.new()
 	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	var saved := {}
-	for zone in ["fenn", "rook", "vault", "rook", "fenn", ""]:
+	var homes := ["alden", "rook", "mira", "brin", "kest", "fenn", "vara", "oren", "sol"]
+	var returning := homes.duplicate()
+	returning.reverse()
+	for zone in homes + ["vault", "court", "delta"] + returning + [""]:
 		climate.active = zone
 		sky.glow_enabled = not sky.glow_enabled
 		var glow := sky.glow_enabled
 		climate._grade(sky)
 		check(glow == sky.glow_enabled, "changed glow setting")
 		var texture := sky.adjustment_color_correction as GradientTexture1D
-		if zone not in ["rook", "fenn"]:
+		if zone not in homes:
 			check(not texture and is_equal_approx(sky.adjustment_saturation, .81), "grade leaked")
 			continue
 		check(texture != null, "missing " + zone)
@@ -38,7 +41,11 @@ func _initialize() -> void:
 			check(sample.r > previous.r and sample.g > previous.g and sample.b > previous.b, "reversed slope")
 			previous = sample
 		check((sky.adjustment_saturation < .8) == compatibility, "wrong renderer")
-	check(saved.get("rook") != saved.get("fenn"), "identical curves")
+	check(saved.size() == homes.size(), "missing homeland grades")
+	for zone in saved:
+		for other in saved:
+			if other != zone:
+				check(saved[zone].gradient.colors != saved[other].gradient.colors, zone + " duplicates " + other)
 	climate.daylight.free()
 	climate.ground_weather.free()
 	climate.free()
