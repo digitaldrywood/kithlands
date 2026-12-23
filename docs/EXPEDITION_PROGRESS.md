@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Exposed paving and timber
+
+[Vale market](proofs/expedition-paving-FFZt8OxG/vale.webp), [Chain Bridge](proofs/expedition-paving-FFZt8OxG/brin.webp) and [Clinker landing](proofs/expedition-paving-FFZt8OxG/clinker.webp) show rain or ash reaching exposed paving and boards. Each comparison shows Metal above Chrome, clear skies on the left and local weather on the right. Sheltered floors retain their own materials.
+
+[Oren before](proofs/expedition-paving-FFZt8OxG/oren-before.webp) and [after](proofs/expedition-paving-FFZt8OxG/oren.webp) show how rotating each section closes the gaps. All 50 horizontal and vertical test sections failed the span check before the correction and passed afterward. [Rime before](proofs/expedition-paving-FFZt8OxG/rime-before.webp) and [after](proofs/expedition-paving-FFZt8OxG/rime.webp) show the snow highlight correction. In Chrome, pixels at or above 250 luminance fell from 12.15% to 3.15% in clear weather and 11.47% to 1.06% in snow. Grass in Oren remains darker in Chrome. The isolated landing boards still need a visual connection to shore.
+
+At 49380f3b the FIELD_PAVING=1 profile passed --verify-native-climate and FIELD_LUMA=1 --compare-climate across ten matched poses. Godot headless field_region_climate_test.gd, field_ground_weather_test.gd and field_mount_coat_test.gd passed in forward_plus and gl_compatibility. The final export passed node client/e2e/expedition-talents.mjs 24282 with a disposable TestPartyFixture and Mac creation and reload for nine founders.
+
 ## December 23 · Nine mount coats
 
 [All nine mounts on Metal](proofs/expedition-coats-sGq66arh/studio.webp) and [close views of the ram, drake, boar and bay](proofs/expedition-coats-sGq66arh/detail.webp) show the new surface detail. Five coats use pelt, the ram uses curls and the drake uses overlapping feathers. Groveback and Nightfin retain their hide. Separate saddles, tack and emissive surfaces keep their own finishes.
