@@ -298,6 +298,70 @@ func TestTravelForRareHunts(t *testing.T) {
 	}
 }
 
+func TestResumeHomelandHuntFromCamp(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			runRareHunt(t, d, 6, "resume")
+		})
+	}
+}
+
+func (c *campaign) reloadHunt(home string) {
+	c.t.Helper()
+	c.f = reloadOrders(c.t, c.f)
+	c.v = c.f.frame(true)
+	if c.v.Visiting != home {
+		c.fail("saved hunt reopened in the wrong region")
+	}
+}
+
+func (c *campaign) resumeHunt(home string, h *homelandHunt, unclaimed bool) {
+	c.t.Helper()
+	c.reloadHunt(home)
+	for range 20 {
+		if c.v.Combat {
+			c.fight()
+		} else if c.f.Casting.Remaining > 0 {
+			c.turn("")
+		} else {
+			break
+		}
+	}
+	c.tick("story:leave")
+	c.reloadHunt("")
+	lead := c.f.huntPreview(home)
+	if lead.Pending == nil || lead.Pending.ID != h.ID || lead.Unclaimed != unclaimed || lead.Active == unclaimed {
+		c.fail("missing hunt on return to camp")
+	}
+	c.tick("story:visit:" + home + ":" + lead.Pending.ID)
+	if c.v.Pinned != h.ID || c.v.Visiting != home || c.f.count(h.Claim) != 0 {
+		c.fail("resumed hunt lost its pin or collected loot remotely")
+	}
+	if !unclaimed {
+		return
+	}
+	for _, row := range c.v.Quests {
+		if row.ID != h.ID || row.TrophySite == nil {
+			continue
+		}
+		if !strings.Contains(row.Description, h.Trophy.Name) || !strings.Contains(row.Description, h.Name) {
+			c.fail("trophy instructions missing quarry or item")
+		}
+		for range 160 {
+			if c.v.Combat {
+				c.fight()
+			} else if c.f.inReach(row.TrophySite.point) {
+				return
+			} else if len(c.f.path) == 0 {
+				c.input(fieldCommand{Go: true, point: row.TrophySite.point})
+			} else {
+				c.turn("")
+			}
+		}
+	}
+	c.fail("could not reach the tracked trophy")
+}
+
 func TestRareHuntPressure(t *testing.T) {
 	if os.Getenv("KITHLANDS_HUNT_MATRIX") != "1" {
 		t.Skip("set KITHLANDS_HUNT_MATRIX=1 to compare hunt tactics")
@@ -324,10 +388,17 @@ func runRareHunt(t *testing.T, d storyDef, level int, mode string) campaign {
 	f.rest(&f.Progress)
 	f.give(f.economy.Hunts.Ash.ID, 1)
 	f.give(d.Technique.Output, 1)
-	c := campaign{t: t, f: f, low: 100, ignoreCounters: mode == "exposed", relaxedParty: mode == "slow"}
+	c := campaign{t: t, f: f, low: 100, walkQuests: mode == "resume", ignoreCounters: mode == "exposed", relaxedParty: mode == "slow"}
 	c.turn("story:visit:" + d.ID)
 	c.visit("bench_" + d.ID)
 	c.turn("make:call_" + h.ID)
+	if mode == "resume" {
+		c.resumeHunt(d.ID, h, false)
+		f = c.f
+		if f.count(f.economy.Hunts.Ash.ID) != 0 || f.count(d.Technique.Output) != 0 {
+			c.fail("summoning ingredients returned after reload")
+		}
+	}
 	if f.Hunting[h.ID] == 0 {
 		c.fail("missing quarry")
 	}
@@ -352,7 +423,17 @@ func runRareHunt(t *testing.T, d storyDef, level int, mode string) campaign {
 			c.turn("")
 		}
 	}
+	if mode == "resume" {
+		c.resumeHunt(d.ID, h, true)
+	}
 	c.collectTrophy(h.Claim)
+	if mode == "resume" {
+		c.reloadHunt(d.ID)
+		f = c.f
+		if f.unclaimedTrophy(h.ID) {
+			c.fail("picked up trophy still on ground after reload")
+		}
+	}
 	if f.Hunting[h.ID] != 0 || f.count(h.Claim) != 1 || !slices.ContainsFunc(c.v.Enemies, func(e fieldEnemy) bool { return e.ID == h.ID && e.HP == 0 }) {
 		c.fail("missing trophy or death state")
 	}

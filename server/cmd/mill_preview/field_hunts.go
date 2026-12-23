@@ -161,7 +161,7 @@ func (f *fieldSession) huntEntry(h *huntTarget, region, ground string) journalEn
 		if p := f.trophyPile(h); p != nil {
 			q.Objective = "Loot " + h.Trophy.Name
 			q.Progress = "Defeated"
-			q.Description = "Return to the fallen " + h.Name + " and collect the trophy."
+			q.Description = "Follow the marker to where " + h.Name + " fell. Loot the remains for " + h.Trophy.Name + "."
 			q.trackPickup(p, h.Trophy.Name)
 		}
 	}
