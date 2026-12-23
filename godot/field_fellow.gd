@@ -170,14 +170,30 @@ static func follow_link(meta: Variant, bag) -> void:
 	bag.handle_escape()
 
 
+func station_screen_rect(camera: Camera3D, available: Variant) -> Rect2:
+	if not _station_available(camera, available):
+		return Rect2()
+	var bounds := _bench.global_transform * _bench.get_aabb()
+	var screen := Rect2(camera.unproject_position(bounds.get_center()), Vector2.ZERO)
+	for i in 8:
+		var corner := bounds.get_endpoint(i)
+		if camera.is_position_behind(corner):
+			return Rect2()
+		screen = screen.expand(camera.unproject_position(corner))
+	return screen
+
+
+func _station_available(camera: Camera3D, available: Variant) -> bool:
+	if not _bench.is_visible_in_tree() or not available or _guide.get("pickup", "") not in available:
+		return false
+	return camera.global_position.distance_to(_bench.global_position) < _bench.visibility_range_end
+
+
 func pick_station(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> String:
-	var id: String = _guide.get("pickup", "")
-	if not available or id not in available or not _bench.is_visible_in_tree():
-		return ""
-	if camera.global_position.distance_to(_bench.global_position) >= _bench.visibility_range_end:
+	if not _station_available(camera, available):
 		return ""
 	var bounds := _bench.global_transform * _bench.get_aabb()
-	return id if preload("res://field_pick.gd").story_object(camera, mouse, bounds, touch) else ""
+	return _guide.pickup if preload("res://field_pick.gd").story_object(camera, mouse, bounds, touch) else ""
 
 
 func _station(indoors: bool) -> void:

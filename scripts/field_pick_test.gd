@@ -65,13 +65,22 @@ func _test_station(camera: Camera3D) -> void:
 	for angle: float in [-.7, 0., 2.9]:
 		camera.position = Vector3(0., 3., 8.).rotated(Vector3.UP, angle)
 		camera.look_at(Vector3.ZERO)
+		var station := guide.station_screen_rect(camera, ["aid_pier"])
+		var bounds := guide._bench.global_transform * guide._bench.get_aabb()
+		for i in 8:
+			assert(station.grow(.01).has_point(camera.unproject_position(bounds.get_endpoint(i))))
+		assert(not guide.station_screen_rect(camera, ["aid_gate"]).has_area())
 		for touch in [false, true]:
 			var hit := camera.unproject_position(Vector3(.42, 1.25, 0.))
 			assert(guide.pick_station(camera, hit, ["aid_pier"], touch) == "aid_pier")
 			assert(guide.pick_station(camera, hit, ["aid_gate"], touch).is_empty())
 			var away := camera.unproject_position(camera.global_basis.x * 2.)
 			assert(guide.pick_station(camera, away, ["aid_pier"], touch).is_empty())
+	camera.look_at(camera.position + camera.position.normalized())
+	assert(not guide.station_screen_rect(camera, ["aid_pier"]).has_area())
+	camera.look_at(Vector3.ZERO)
 	guide._station(true)
+	assert(not guide.station_screen_rect(camera, ["aid_pier"]).has_area())
 	assert(guide.pick_station(camera, camera.unproject_position(Vector3.UP), ["aid_pier"], true).is_empty())
 	guide.free()
 

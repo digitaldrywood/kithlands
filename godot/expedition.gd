@@ -2373,6 +2373,10 @@ func _clear_travel_view() -> void:
 	for land in [region, frontier, wilderness]:
 		if land.visible:
 			_clear_bystanders(land.residents.locals, anchor, traveling)
+	if traveling and hud.visible and region.visible:
+		var station: Rect2 = region.residents.fellow.station_screen_rect(camera, state.available)
+		if station.has_area():
+			hud.guide_faces.append(hud.sheet.get_global_transform_with_canvas().affine_inverse() * station.grow(8.))
 	hud.avoid_residents()
 
 
