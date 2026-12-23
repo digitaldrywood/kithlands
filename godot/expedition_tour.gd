@@ -693,6 +693,24 @@ func _tour() -> void:
 		await shot("resumed")
 		await finish()
 		return
+	if OS.get_environment("FIELD_REEFGLASS"):
+		var ready := func(): return game.state.get("frontier", {}).get("aftermath", false) and not game.curtain.visible
+		if not await _await_snapshot(ready, "reefglass"):
+			return
+		await pause(.45)
+		await shot("reefglass")
+		var shard: MeshInstance3D = game.frontier._markers[game.state.frontier.next_site].shard
+		var click := InputEventMouseButton.new()
+		click.position = game.camera.unproject_position(shard.to_global(shard.get_aabb().get_center()))
+		click.button_index = MOUSE_BUTTON_RIGHT
+		click.pressed = true
+		game.handle_click(click)
+		if not await _await_snapshot(func(): return game.state.frontier.next_site == "cf17" and not shard.visible, "collected"):
+			return
+		await pause(.45)
+		await shot("collected")
+		await finish()
+		return
 	if OS.get_environment("FIELD_DEN"):
 		await key(KEY_TAB)
 		if not await _await_snapshot(func(): return game.state.target == "vault_hound", "den"):

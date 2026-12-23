@@ -34,12 +34,15 @@ const charm = process.argv.includes("--charm");
 const camp = process.argv.includes("--camp");
 const battle = process.argv.includes("--battle");
 const supplies = process.argv.includes("--supplies");
+const reefglass = process.argv.includes("--reefglass");
 const save = join(dir, "fixture.json");
-execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
+const fixture = reefglass ? "TestFieldArchiveAftermath" : "TestLootFixture";
+execFileSync("go", ["test", ".", "-run", "^" + fixture + "$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
     ...process.env,
-    KITHLANDS_LOOT_FIXTURE: save,
+    [reefglass ? "KITHLANDS_REEFGLASS_FIXTURE" : "KITHLANDS_LOOT_FIXTURE"]:
+      save,
     KITHLANDS_LOOT_ROUTE: routed ? "1" : "0",
     KITHLANDS_LOOT_SUPPLIES: supplies ? "1" : "0",
     KITHLANDS_LOOT_ARMOR: charm
@@ -55,7 +58,7 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   },
   stdio: "inherit",
 });
-assert(existsSync(save), "TestLootFixture did not produce a save");
+assert(existsSync(save), fixture + " did not produce a save");
 if (!camp && !battle && process.argv.includes("--long-name")) {
   // Stretch only the generated test item's suffix. This save is disposable.
   const sample = JSON.parse(readFileSync(save, "utf8"));
@@ -112,7 +115,11 @@ try {
     portrait = { width: 840, height: 1020 };
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: landscape,
-    hasTouch: space ? touchSpace : !rebound,
+    hasTouch: reefglass
+      ? process.argv.includes("--touch")
+      : space
+        ? touchSpace
+        : !rebound,
     headless: true,
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -225,9 +232,29 @@ try {
   }
 
   const start = await enter();
-  assert.equal(start.auto_loot, clickLoot);
+  if (!reefglass) assert.equal(start.auto_loot, clickLoot);
   const walking = supplies || process.argv.includes("--walking");
-  if (space) {
+  if (reefglass) {
+    assert.equal(start.frontier.next_site, "cf16");
+    assert.equal(start.frontier.aftermath, true);
+    const touch = process.argv.includes("--touch");
+    if (touch) await page.setViewportSize(portrait);
+    await shot("reefglass");
+    const [next] = await Promise.all([
+      frame((f) => f.frontier?.next_site === "cf17"),
+      touch
+        ? page.touchscreen.tap(490, 440)
+        : page.mouse.click(700, 310, { button: "right" }),
+    ]);
+    assert(!next.frontier.aftermath);
+    await shot("collected");
+    const restored = await restart();
+    assert.equal(restored.frontier.next_site, "cf17");
+    assert(!restored.frontier.aftermath);
+    await shot("restored");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Reefglass collection survived a restart.");
+  } else if (space) {
     const bag = start.storage.packs.company;
     const slots = start.skills
       .slice(0, 9)
