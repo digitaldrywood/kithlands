@@ -13,7 +13,7 @@ var signature: MeshInstance3D
 var weave: RefCounted
 
 const HIDE_KIT := preload("res://field_hide.gd")
-const WARNING_PATTERNS := {"slime": 1, "wolf": 2, "reef_mantis": 3, "kiln_newt": 4}
+const WARNING_PATTERNS := {"slime": 1, "wolf": 2, "reef_mantis": 3, "kiln_newt": 4, "bat": 6}
 const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
 const LANDING := preload("res://field_landing.gd")
 const FIN_CONTACTS := [

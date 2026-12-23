@@ -608,6 +608,12 @@ func _dive(rate: int, quiet: bool) -> void:
 		bat.update(record, true, 2., Vector3.BACK)
 		bat._process(1. / rate)
 		if tick == rate:
+			var paint: ShaderMaterial = bat.warning.material_override
+			_check(bat.warning.visible and paint.get_shader_parameter("pattern") == 6, "Dive warning")
+			_check(bat.warning.scale.x == record.radius and bat.warning.global_position.z == record.aoe_z, "Dive footprint")
+			_check(is_equal_approx(paint.get_shader_parameter("charge"), .5), "Dive midpoint")
+			bat.update_ground_warning(.25)
+			_check(is_equal_approx(paint.get_shader_parameter("charge"), .625), "Dive timer")
 			_check(absf(bat.rig.position.y - .04 - strength * .49) < .025, "Dive climb")
 			_check(bat.body.rotation.x < -.14 * strength, "Dive ascent pitch")
 		if tick == rate * 2 - 1:
@@ -623,7 +629,10 @@ func _dive(rate: int, quiet: bool) -> void:
 		bat._process(1. / rate)
 	_check(absf(bat.rig.position.y - .04 - strength * .49) < .001, "Mid-cast arrival")
 	record.stun_left = .8
+	record.radius = 0.
+	record.cast = ""
 	bat.update(record, true, 2., Vector3.BACK)
+	_check(not bat.warning.visible, "Interrupted dive left a warning")
 	for tick in rate:
 		bat._process(1. / rate)
 	_check(absf(bat.rig.position.y - .04) < .001, "Interrupted dive stayed aloft")

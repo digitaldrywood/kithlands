@@ -140,6 +140,7 @@ const guardian =
     .foes[guardianKind];
 if (reckoning)
   assert(guardian?.release, "Choose a Reckoning boss with a ground release");
+const diveStudy = process.argv.includes("--dive-study");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const phone = process.argv.includes("--phone");
 const lastChance = process.argv.includes("--last-chance");
@@ -344,7 +345,7 @@ try {
   );
   const settings = {};
   if (
-    (groundSpell || hybrids || ricochet || reckoning) &&
+    (groundSpell || hybrids || ricochet || reckoning || diveStudy) &&
     process.argv.includes("--reduced")
   )
     settings.motion = 1;
@@ -837,6 +838,18 @@ try {
         : reckoning
           ? "#aftershock"
           : "#drill";
+  const diveFrames = new Map();
+  if (diveStudy) {
+    assert.equal(fixture, "TestPartyBattleFixture");
+    fragment = "?dive_study=1";
+    await page.addInitScript(() => {
+      window.benchmarkCaptured = "";
+    });
+    page.on("console", (message) => {
+      const frame = message.text().match(/^PROFILE (dive-[06]) (.+)$/);
+      if (frame) diveFrames.set(frame[1], JSON.parse(frame[2]));
+    });
+  }
   await page.goto("http://127.0.0.1:" + bound + "/" + fragment);
   if (brief) {
     const enter = page.getByRole("button", { name: "Enter the fight" });
@@ -935,7 +948,23 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (process.argv.includes("--handoff-run")) {
+  if (diveStudy) {
+    for (const name of ["dive-0", "dive-6"]) {
+      const deadline = Date.now() + 24000;
+      while (!diveFrames.has(name) && !errors.length && Date.now() < deadline)
+        await page.waitForTimeout(50);
+      assert.deepEqual(errors, []);
+      assert(diveFrames.has(name), "Missing " + name);
+      const pose = diveFrames.get(name);
+      assert(pose.charge >= 0.42 && pose.charge <= 0.68 && pose.radius > 0);
+      assert.deepEqual(pose, diveFrames.get("dive-0"));
+      await page.screenshot({ path: join(dir, name + ".png") });
+      await page.evaluate((label) => {
+        window.benchmarkCaptured = label;
+      }, name);
+    }
+    console.log("PASS matched dive", JSON.stringify(diveFrames.get("dive-6")));
+  } else if (process.argv.includes("--handoff-run")) {
     await waitFor(() => recipes.frames >= 4);
     const step = (match) =>
       page.waitForRequest(

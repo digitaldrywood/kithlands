@@ -9,6 +9,8 @@ var _triangles: Array[int] = []
 var _gpu_times: Array[float] = []
 var _timed_viewport := RID()
 var _fighting := 0
+var _frame_start := 0
+var _draw_start := 0
 var _sampling := false
 var _failed := false
 var _beyond := OS.get_environment("FIELD_BEYOND") == "1"
@@ -27,6 +29,9 @@ var _foot_bridge := false
 
 func _ready() -> void:
 	game = get_parent()
+	if OS.get_environment("FIELD_TRACE_FRAMES") == "1":
+		get_tree().process_frame.connect(func(): _frame_start = Time.get_ticks_usec())
+		RenderingServer.frame_pre_draw.connect(func(): _draw_start = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(_sample)
 	call_deferred("_tour")
 
@@ -35,6 +40,16 @@ func _sample() -> void:
 	if not _sampling:
 		return
 	_stamps.append(Time.get_ticks_usec())
+	if _stamps.size() > 1 and _stamps[-1] - _stamps[-2] >= 50000 and _frame_start >= _stamps[-2] and _draw_start >= _frame_start:
+		print("PROFILE hitch ", JSON.stringify({
+			"elapsed_ms": (_stamps[-1] - _stamps.front()) * .001,
+			"between_ms": (_frame_start - _stamps[-2]) * .001,
+			"scene_ms": (_draw_start - _frame_start) * .001,
+			"draw_ms": (_stamps[-1] - _draw_start) * .001,
+			"combat": game.state.get("combat", false),
+			"warnings": game.ground_warnings.size(),
+			"events": game.state.events.map(func(hit): return hit.get("kind", "")) if game.state.get("events") else []
+		}))
 	if _timed_viewport.is_valid():
 		var elapsed := RenderingServer.viewport_get_measured_render_time_gpu(_timed_viewport)
 		if is_finite(elapsed) and elapsed > 0.:
@@ -305,6 +320,37 @@ func _vault_preview(id: String) -> bool:
 	return not _failed and actor.visible and game.camera.is_position_in_frustum(point) and hit.get("target") == id
 
 
+func _dive_study() -> void:
+	var deadline := Time.get_ticks_msec() + 18000
+	while Time.get_ticks_msec() < deadline:
+		await RenderingServer.frame_post_draw
+		for actor in game.ground_warnings:
+			if actor.kind != "bat" or not actor.warning.visible:
+				continue
+			var paint: ShaderMaterial = actor.warning.material_override
+			var age: float = paint.get_shader_parameter("charge")
+			if age < .42 or age > .68:
+				continue
+			var pattern: int = paint.get_shader_parameter("pattern")
+			if pattern != 6:
+				push_error("Missing wing warning")
+				_failed = true
+				return
+			get_tree().paused = true
+			for variant in [0, pattern]:
+				paint.set_shader_parameter("pattern", variant)
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+				var label := "dive-" + str(variant)
+				_capture_motion(label, {"charge": age, "radius": actor.warning.scale.x, "camera": _benchmark_camera()})
+				if OS.has_feature("web"):
+					await _wait_for_capture(label)
+			get_tree().paused = false
+			return
+	push_error("No flying enemy reached mid-cast")
+	_failed = true
+
+
 func _tour() -> void:
 	var strides := OS.get_environment("FIELD_STRIDE_STUDY") == "1"
 	if not OS.has_feature("web") and (strides or OS.get_environment("FIELD_JUMP_STUDY") == "1") and OS.has_environment("FIELD_JUMP_ROSTER"):
@@ -325,6 +371,15 @@ func _tour() -> void:
 	print("PROFILE revision ", ProjectSettings.get_setting("kithlands/benchmark_revision", "unknown"))
 	print("PROFILE renderer ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_current_rendering_method())
 	game.curtain.hide()
+	var dive := OS.get_environment("FIELD_DIVE_STUDY") == "1"
+	if OS.has_feature("web"):
+		dive = "dive_study=1" in str(JavaScriptBridge.get_interface("window").location.search).trim_prefix("?").split("&")
+	if dive:
+		await _dive_study()
+		print("PROFILE incomplete" if _failed else "PROFILE finished")
+		if not OS.has_feature("web"):
+			await game.shutdown(int(_failed))
+		return
 	await get_tree().create_timer(2.).timeout
 	var preview := OS.get_environment("FIELD_VAULT_PREVIEW")
 	if not OS.has_feature("web") and not preview.is_empty():

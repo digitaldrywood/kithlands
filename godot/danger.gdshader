@@ -34,7 +34,7 @@ void fragment() {
 		light = vec3(1., .92, .65);
 	}
 	float opacity = max(.17 + rising * .16 + charge * .06, max(.89 * edge, .71 * wave));
-	if ((pattern == 3 || pattern == 4) && !follow_up && !rebound && !arrival) {
+	if ((pattern == 3 || pattern == 4 || pattern == 6) && !follow_up && !rebound && !arrival) {
 		float distance_to_wave = abs(d - charge * .94);
 		float shadow = 1. - smoothstep(.045, .06 + aa, distance_to_wave);
 		float contrast = shadow * (1. - edge);
@@ -42,6 +42,22 @@ void fragment() {
 		ink = mix(ink, vec3(.036, .009, .024), contrast);
 		opacity = max(opacity, max(.38 + .19 * rising, contrast));
 		wave = 1. - smoothstep(.018 - .35 * aa, .024 + .55 * aa, distance_to_wave);
+	}
+	if (pattern == 6 && !follow_up && !rebound && !arrival) {
+		vec2 p = abs(UV * 2. - 1.);
+		float x = min(p.x, p.y) * 1.28;
+		float y = (max(p.x, p.y) - .73) * 1.24 + .73;
+		float crown = .78 + .28 * x - .78 * x * x;
+		float scallop = .62 + .08 * sin(19. * x);
+		float wing = max(max(y - crown, max(scallop, .48 + x) - y), x - .32);
+		float body = abs(y - .67) * .42 + x - .074;
+		float crest = min(wing, body);
+		float border = 1. - smoothstep(.031 - aa, .031 + aa, crest);
+		float feather = 1. - smoothstep(-aa, aa, crest);
+		light = vec3(1., .88, .58);
+		vec3 plume = mix(vec3(.38, .16, .58), vec3(.94, .81, 1.), smoothstep(.54, .86, y));
+		ink = mix(ink, mix(vec3(.043, .008, .046), plume, feather), border);
+		opacity = max(opacity, border);
 	}
 	if ((pattern == 1 || pattern == 2) && !follow_up && !rebound) {
 		vec2 p = abs(UV * 2. - 1.);
