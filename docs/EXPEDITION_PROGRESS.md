@@ -1,5 +1,27 @@
 # Expedition production ledger
 
+## December 23 · One talent tree at a time
+
+The previous [36-icon view](proofs/expedition-keystone-VlHwBSWe/fork.webp) identified a talent by name only after selection or hover. In a1ddf1ed, [Fortress](proofs/expedition-talents-8udXET46/fork.webp), [Reprisal](proofs/expedition-talents-8udXET46/tab2.webp) and [Torrent](proofs/expedition-talents-8udXET46/tab3.webp) each use the full tree panel. Selecting a tab restores its last inspected talent. The [warrior](https://www.buffed.de/World-of-Warcraft-Spiel-42971/Guides/Krieger-Endgame-Guide-Talente-Werte-Spielweise-Tank-Furor-1338791/) and [sorceress](https://www.buffed.de/Diablo-2-Resurrected-Spiel-73212/Guides/zauberin-meteor-frost-sphaere-meteorb-1379676/) references informed the separation of ranks, branch totals and prerequisite arrows. Kithlands uses its own art.
+
+At 1087 × 843 on Metal, Alden [locks out Oarsman](proofs/expedition-talents-8udXET46/excluded.webp), [opens Last plank](proofs/expedition-talents-8udXET46/merge.webp) and [learns Last stand](proofs/expedition-talents-8udXET46/learned.webp). The [phone](proofs/expedition-talents-8udXET46/phone.webp) and [tablet](proofs/expedition-talents-8udXET46/tablet.webp) use paired controls for training and resetting. The first portrait browser trial missed Train after longer text shifted the controls.
+
+On the clean export, node client/e2e/expedition-talents.mjs 24360 with a private party fixture checked [the initial tree](proofs/expedition-talents-8udXET46/open.webp), [seven points](proofs/expedition-talents-8udXET46/rank-7.webp), technique choice, refund cancellation, payment, [retraining on touch](proofs/expedition-talents-8udXET46/changed.webp) and reload. Godot headless field_talents_test.gd and field_bag_navigation_test.gd passed, as did the client’s 880 tests, Vite build, Prettier on both edited browser tests, and creation and reload for all nine founders on Mac.
+
+## December 23 · A clear path after dialogue
+
+[The courier and Alden](proofs/expedition-host-YQGWfmrZ/return.webp) are standing in the same spot in the second image of the top row. The lower row shows the courier holding 1.55 m of space until Alden moves. The four moments are dismissal, two seconds later, the visitor leaving and the courier back at the post. The offscreen Metal study uses a scripted visitor path and the actual dialogue and character rigs.
+
+In 5096b267 the speaker waits for party members and mounts on the way back. If another visitor blocks the retreat mid-step, the speaker waits between them. Before adding the second check, the speaker backed into the companion at all three frame rates. Headless field_dialogue_test.gd passed at 30, 60 and 120 Hz in gl_compatibility and forward_plus. It checks Escape, combat interruption, reopening the conversation, a mount across the path and both ends occupied.
+
+The [first Rook check](proofs/expedition-host-YQGWfmrZ/rook.webp) still hid the host before dialogue. In c0ee012f a standing host makes room on approach. Wider angles let the host pass between coral and a second visitor. In add661c3 dialogue loads the resident script on demand so civic models stay out of the startup pack. Compared [Ashfall Orchard](proofs/expedition-host-YQGWfmrZ/rook-approach.webp) and [Glasshouse Hollow](proofs/expedition-host-YQGWfmrZ/fenn-approach.webp) with node client/e2e/expedition-council.mjs 24360 rook --keyboard --speaker-step and repeated with fenn. Both kept the visitor in place. The full field_civic_test.gd, field_pick_test.gd and field_dialogue_test.gd passed headlessly.
+
+## December 23 · Kest’s roost
+
+[Midnight at the kite](proofs/expedition-kite-etethdEt/midnight.webp) and [the same view by day](proofs/expedition-kite-etethdEt/daylight.webp) show a hooded lantern suspended from a braced arm. Its center sits 36 cm above the tallest point of the nest and 53 cm from the nearest sampled surface. The [night detail](proofs/expedition-kite-etethdEt/midnightclose.webp) and [day detail](proofs/expedition-kite-etethdEt/daylightclose.webp) use a clear angle. The first close angle put the lamp directly between the camera and hero, which still hides it to preserve the player’s view. The eggs remain bright on Metal in daylight.
+
+[Camera and draw counts](proofs/expedition-kite-etethdEt/views.csv) compare bd6a665f at left with 5348ccad at right, Metal above Chrome. All eight comparisons matched camera and fog within each renderer and held draw counts steady. The midnight egg crop at (642,418), 173 × 90 pixels, rose from 112.9 to 133.2 mean Rec. 709 luma in Chrome and 193.8 to 196.3 on Metal. Headless field_settlement_test.gd, field_exterior_test.gd and field_region_climate_test.gd passed in both rendering modes.
+
 ## December 23 · Streetlights in the browser
 
 [Brin’s paving](proofs/expedition-lanterns-MYpBxlHp/brin-market.webp) barely changed when we switched off the lamp in the original build. The ground mesh overlapped 47 local lights. Even lamps beyond their fade distance could affect the result. [Godot’s Compatibility renderer](https://docs.godotengine.org/en/stable/tutorials/3d/lights_and_shadows.html) has separate limits for omnidirectional lights and spotlights. Four broad downward beams now light the streets in Compatibility. Metal retains omnidirectional streetlights.
