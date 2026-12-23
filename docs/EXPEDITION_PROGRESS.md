@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 22 · Turning to greet a rider
+
+A host facing away from an approaching rider needs two planted steps to turn. In 48 of 54 rear approaches at 6.67 m/s, hosts still faced more than 0.2 radians away at 1.1 m. The 54 approaches on foot at 4.6 m/s passed. Stationary speakers now begin turning at 12 m, leaving the wave and eye contact at their original distances. I ran godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --arrivals with camera smoothing. All 108 cases passed across nine ancestries, both directions, both speeds and 24, 60 and 120 Hz. The largest final error was 0.021 radians.
+
+The original outpost captures advanced residents only on three frames. The new study walks the last four trail segments, updates the speaker at 60 Hz and records three frames near the host. Compare Metal above Chrome for [Alden, Rook and Mira](proofs/expedition-greetings-vTBRhZ1T/alden.webp), [Brin, Kest and Fenn](proofs/expedition-greetings-vTBRhZ1T/brin.webp) and [Vara, Oren and Sol](proofs/expedition-greetings-vTBRhZ1T/vara.webp). The largest final torso angle on the curved approaches was 0.322 radians in Rook. These views show the last steps on foot. The mounted speeds were tested headlessly.
+
+I ran the embedded native profile and Chrome with FIELD_BOOTH_WALK=1 FIELD_RIDGES=1. FIELD_CLIMATE=1 FIELD_BOOTH_WALK=1 node client/e2e/expedition-benchmark.mjs --compare-climate with the browser report, Metal log and native image prefix matched 54 camera poses from 173326bb. The earlier differences in Alden, Brin, Oren and Sol were unused depth parameters in exponential fog mode. The comparator now includes the active fog parameters for each camera. I also inspected [Inne’s offer and search map](proofs/expedition-greetings-vTBRhZ1T/inne.webp) in the regular browser export.
+
+The initial change also affected paused escorts. Sixteen return checks exceeded 6 m/s. After excluding guides in 7c0dc4e9, the maximum return speed on foot was 5.134 m/s and the swimming maximum was 5.8 m/s. The full headless field_civic_test.gd suite passed with 54 fittings, 162 conversations, nine night shifts and ten flocks. field_dialogue_test.gd and field_quest_hosts_test.gd also passed.
+
+I ran node client/e2e/expedition-turn.mjs 23460 --guide --escort --pause-guide --hero=alden --from-camp --guide-click on the regular export. [Bren stayed where he stopped](proofs/expedition-greetings-vTBRhZ1T/guide.webp) after leaving and reloading. Clicking from outside conversation range gave a distance hint. Reapproaching and resuming moved him 0.21 m on the first step. The same script with 23460 --hero=vara --opening --resident-reminder --speaker-map --track-giver --visit-giver passed for Io. I verified the package on port 23403 and compared the save to the pre-switch backup.
+
 ## December 22 · Walking up to Io
 
 A ray from the camera to the hero’s ankle hit the reading desk on [Vara’s bridge](proofs/expedition-walkup-EnsSFMVt/crest.webp). The same booth offset put six out of nine footprints across a trail centerline. Each stand now faces its host from a gap between paths, with its light on the counter side. The minimum sampled clearance is 1.34 m in Fenn and 2.17 m in Vara. The first distance is rounded from 1.3397 m. The test samples straight segments between trail nodes. It does not check every curve or prop.
