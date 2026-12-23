@@ -205,7 +205,6 @@ func reveal() -> void:
 			browser.kithlandsReady()
 
 
-# Recipe rows and their nested requirements are read-only in every view.
 # Freeze the decoded tree once so the next snapshot can borrow it directly.
 func _freeze(value: Variant) -> void:
 	if value == null:
@@ -216,7 +215,6 @@ func _freeze(value: Variant) -> void:
 	value.make_read_only()
 
 
-# Inventory previews and roster views still receive independent mutable copies.
 func _complete(data: Dictionary) -> bool:
 	var tags = data.get("section_tags")
 	if tags == null:
@@ -232,7 +230,7 @@ func _complete(data: Dictionary) -> bool:
 		var tag = tags[i]
 		if not tag is String or tag.length() != 32 or not tag.is_valid_hex_number():
 			return false
-		var immutable := key == "recipes" or key == "loot"
+		var immutable := key != "inventory"
 		if data.has(key):
 			if data[key] != null and not data[key] is Array:
 				return false

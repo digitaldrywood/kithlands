@@ -17,6 +17,17 @@ func _initialize() -> void:
 	assert(next.recipes == null and next.roster == [])
 	assert(next.inventory[0].nested[0] == 2 and next.combat)
 	next.inventory.clear()
+	var joined := [a, a, "d".repeat(32)]
+	var recruited := {"section_tags": joined, "roster": [{"active": true, "classes": [{"rank": 1}]}]}
+	assert(link._complete(recruited))
+	var travelling := {"section_tags": joined}
+	assert(link._complete(travelling))
+	assert(is_same(travelling.roster, recruited.roster) and travelling.roster.is_read_only())
+	assert(travelling.roster[0].is_read_only() and travelling.roster[0].classes.is_read_only())
+	assert(travelling.roster[0].classes[0].is_read_only())
+	var dismissed := {"section_tags": tags, "roster": []}
+	assert(link._complete(dismissed))
+	assert(dismissed.roster.is_empty() and travelling.roster[0].active)
 	var changed := [a, "b".repeat(32), a]
 	var row := {"can_make": true, "needs": [{"amount": 2}]}
 	var update := {"section_tags": changed, "recipes": [row]}
