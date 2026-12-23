@@ -7,6 +7,7 @@ const Pose = preload("res://pose.gd")
 const SHADOW = preload("res://contact.gdshader")
 const FOREARM := Vector3(.036, -.323, .132)
 const GUIDE_CATCHUP_SPEED := 6.5
+const GUIDE_LAUNCH := .09
 const PASSING_LIMIT := 2.85
 const VISITOR_SIZE := Vector2(.5, .5)
 const COURIER_RAMP := .28
@@ -83,6 +84,8 @@ class CourierLeg extends Skeleton3D:
 	var ground: Callable
 	var planted := Vector3.INF
 	var plant_yaw := 0.
+	var stride_pose := Vector3.ZERO
+	var stride_turn := Vector2.ZERO
 
 	func fit(body: Node3D, side: String) -> void:
 		thigh = body.get_node("Thigh" + side)
@@ -141,6 +144,8 @@ class CourierLeg extends Skeleton3D:
 		place(lerpf(offset, fixed.z - shin.position.z, hold), lift, pitch, bank, pivot, lateral, hold, .022 + .012 * absf(sin(pivot)))
 
 	func place(offset: float, lift: float, pitch: float, bank: Basis, pivot := 0., side := 0., support := 0., sole_travel := .022) -> void:
+		stride_pose = Vector3(offset, lift, pitch)
+		stride_turn = Vector2(pivot, side)
 		var body := thigh.get_parent() as Node3D
 		var foot := Basis(Vector3.UP, pivot)
 		var hip := foot.inverse() * (body.transform * thigh.position)
@@ -1432,6 +1437,10 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 		weight = maxf(weight, support)
 		spread = maxf(absf(spread), .90 * absf(sin(PI * steps)) * support)
 	body.position.y = -(crouch * weight + entry.contact.compression + drop * unit * unit * spread * spread + clearance + .022 * bend * bend)
+	if entry.has("brake"):
+		var hold := 1. - smoothstep(0., 1., pivot)
+		body.position = body.position.lerp(entry.brake.hips, hold)
+		body.rotation = body.rotation.lerp(entry.brake.rotation, hold)
 	for i in 2:
 		var leg: CourierLeg = entry.legs[i]
 		if turn_angle != 0. or (pivot > 0. and pivot < 2.):
@@ -1444,7 +1453,15 @@ func _place_steps(entry: Dictionary, steps: float, weight: float, pivot: float, 
 			var support := smoothstep(.01, .10, Vector2(bank.x.y, bank.z.y).length()) if entry.has("turn_angle") else 0.
 			if courier or leg.ground.is_valid():
 				support = 1.
-			leg.place(0., .032 * lift * lift, 0., bank, (angle - sweep) * arc_angle, 0., support * (1. - lift * lift))
+			var stride := Vector3(0., .032 * lift * lift, 0.)
+			var turn := Vector2((angle - sweep) * arc_angle, 0.)
+			if entry.has("brake") and pivot < 1.:
+				var hold := 1. - smoothstep(0., 1., swing)
+				var foot: Vector3 = entry.brake.feet[i]
+				foot.y *= 1. - smoothstep(0., .25, pivot)
+				stride += foot * hold
+				turn += entry.brake.turns[i] * hold
+			leg.place(stride.x, stride.y, stride.z, bank, turn.x, turn.y, support * (1. - lift * lift))
 			continue
 		var center := 2. * floorf((steps - i + 1.) * .5) + i
 		var start := maxf(0., center - swing_span)
@@ -1495,7 +1512,7 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: 
 	if not guide or not entry.has("stride") or departing:
 		_release_stance(entry)
 		for key in [
-			"turn_angle", "pivot", "start_yaw", "reversal", "last_report", "report_age",
+			"turn_angle", "pivot", "start_yaw", "reversal", "brake", "launch", "last_report", "report_age",
 			"velocity", "rate", "stride", "settle", "destination", "departure",
 			"round_center", "round_direction", "round_offset", "round_idle", "lane_origin", "lane_width"
 		]:
@@ -1665,6 +1682,8 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 			leg.planted = Vector3.INF
 		entry.erase("settle")
 		entry.erase("reversal")
+		entry.erase("brake")
+		entry.erase("launch")
 		entry.erase("pivot")
 		entry.erase("turn_angle")
 		rig.position = at
@@ -1686,9 +1705,16 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 		var max_glide := 5.8
 		step = step.limit_length(max_glide * dt)
 		velocity = velocity.limit_length(max_glide)
-	if escorting and not entry.has("reversal") and step.dot(rig.basis.z) < 0. and change.length_squared() > .01:
+	var backing := step.dot(rig.basis.z) < 0. or velocity.dot(rig.basis.z) < 0.
+	if escorting and not entry.has("reversal") and backing and change.length_squared() > .01:
 		var angle := angle_difference(facing, atan2(change.x, change.z))
 		if absf(angle) > PI * .5:
+			if entry.has("legs"):
+				entry.brake = {
+					"hips": entry.body.position, "rotation": entry.body.rotation,
+					"feet": [entry.legs[0].stride_pose, entry.legs[1].stride_pose],
+					"turns": [entry.legs[0].stride_turn, entry.legs[1].stride_turn],
+				}
 			entry.start_yaw = facing
 			entry.reversal = clampf(angle, -PI * .8, PI * .8)
 			entry.pivot = 0.
@@ -1700,6 +1726,11 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	entry.velocity = velocity
 	var speed := velocity.length()
 	var weight := smoothstep(.03, 1.65, speed)
+	if entry.has("launch"):
+		entry.launch += dt
+		weight *= smoothstep(0., GUIDE_LAUNCH, entry.launch)
+		if entry.launch >= GUIDE_LAUNCH:
+			entry.erase("launch")
 	var step_length := 1.14 if escorting else (.5 if swimmer else .8)
 	var passing := smoothstep(0., .35, entry.get("round_offset", Vector2.ZERO).length())
 	if not swimmer and not escorting:
@@ -1760,6 +1791,10 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 	else:
 		_place_steps(entry, entry.stride + 2., weight, 0., 0., 1., 0., weight, .64 if escorting else .41, step_length)
 	if entry.has("reversal") and entry.pivot >= 1.:
+		if not swimmer:
+			entry.stride = 0. if entry.reversal > 0. else 1.
+			entry.launch = 0.
+			entry.erase("brake")
 		entry.erase("reversal")
 		entry.erase("pivot")
 	var check := (1. - weight) * smoothstep(-.6, .9, sin(t * 1.5))

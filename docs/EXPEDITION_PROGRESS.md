@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · A guide turning back
+
+[Metal at 120 Hz](proofs/expedition-pivot-Ynt5PtSg/transition.webp) shows a guide reversing after a 300 ms update interval. Compare the original first row to the revised second row at frames 155, 156, 157, 161 and 166. The trailing boot no longer jumps behind the guide. The next two rows compare frames 200, 201, 202, 205 and 209. The guide resumes walking from a centered stance and eases into the next stride over 90 ms.
+
+Headless field_civic_test.gd --escort passed 189 turns across nine guides at 30, 60 and 120 Hz. The 168 biped trials measured peak sole and knee speeds of 9.203 and 7.766 m/s relative to the moving guide. The --departure and --instructors tests also passed. Chrome ran expedition-turn.mjs 24410 --guide --escort --reverse in the [Vale](proofs/expedition-pivot-Ynt5PtSg/vale.webp) and Glasshouse Hollow. The browser run checks direction and settling. Use --escort-pivot with STUDIO_OUT on Metal to inspect the individual steps.
+
 ## December 23 · Light on passing armor
 
 Compare the mail beside [Brin’s crystals](proofs/expedition-reflection-QvNYCCLg/brin-3.webp) and the greaves beside [Fenn’s pearl](proofs/expedition-reflection-QvNYCCLg/fenn-0.webp). The top row shows Metal and the lower row shows Chrome. The left column disables the local light. The right enables it. These staged night views use the same camera in each pair. The existing limit of three moving lights includes the new sources.

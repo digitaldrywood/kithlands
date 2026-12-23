@@ -904,12 +904,12 @@ func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 
 func _escort_reversals(id: String, hz: int) -> void:
 	for interval in [1, 3, 5, 8, 10]:
-		_escort_reversal(id, hz, interval)
-	_escort_reversal(id, hz, 1, 170.)
-	_escort_reversal(id, hz, 1, -170.)
+		await _escort_reversal(id, hz, interval)
+	await _escort_reversal(id, hz, 1, 170.)
+	await _escort_reversal(id, hz, 1, -170.)
 
 
-func _escort_reversal(id: String, hz: int, interval: int, angle := 180.) -> void:
+func _escort_reversal(id: String, hz: int, interval: int, angle := 180., out := "") -> void:
 	residents._person(id, Vector3.ZERO, 1, "Trader")
 	var person: Dictionary = residents.locals.back()
 	person.guide = "route"
@@ -925,10 +925,15 @@ func _escort_reversal(id: String, hz: int, interval: int, angle := 180.) -> void
 	var rate := 0.
 	var dt := 1. / hz
 	var report_frames := int(hz / 10.)
+	var first_report := hz + interval * report_frames
+	var previous_joints := {}
+	var sole_speed := 0.
+	var knee_speed := 0.
+	var pivot_frame := -1
 	var frames := 4 * hz + (hz / 2 if interval > 5 else 0)
 	for frame in frames:
 		var t := frame * dt
-		if frame % report_frames == 0 and (frame <= hz or frame >= hz + interval * report_frames):
+		if frame % report_frames == 0 and (frame <= hz or frame >= first_report):
 			var point := (Vector3.BACK * minf(1., t) + direction * clampf(t - 1., 0., 2.)) * 4.85
 			target.x = point.x
 			target.z = point.z
@@ -937,6 +942,22 @@ func _escort_reversal(id: String, hz: int, interval: int, angle := 180.) -> void
 		var yaw := rig.rotation.y
 		residents._escort(person, at + Vector3.FORWARD, t, dt)
 		residents._ground(person, Vector3.ZERO)
+		if person.has("reversal"):
+			pivot_frame = frame
+		if frame >= first_report - 1 and (pivot_frame < 0 or frame <= pivot_frame + .15 * hz):
+			for leg: WARDROBE.CourierLeg in person.get("legs", []):
+				var sole := leg.shoe.global_transform * leg.correction * (Vector3.UP * leg.shoe.get_aabb().position.y) - rig.global_position
+				var knee := leg.shin.global_position - rig.global_position
+				if previous_joints.has(leg):
+					var prior: Array = previous_joints[leg]
+					sole_speed = maxf(sole_speed, sole.distance_to(prior[0]) * hz)
+					knee_speed = maxf(knee_speed, knee.distance_to(prior[1]) * hz)
+				previous_joints[leg] = [sole, knee]
+		if out and frame in [153, 155, 156, 157, 158, 161, 166, 199, 200, 201, 202, 205, 209, 213]:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-launch-%03d.png" % [id, frame])
+			check(residents.get_viewport().get_texture().get_image().save_png(path) == OK, path)
 		var step := rig.position - previous
 		reverse += maxf(0., -step.dot(rig.basis.z.normalized()))
 		sideways += absf(step.dot(rig.basis.x.normalized()))
@@ -945,8 +966,12 @@ func _escort_reversal(id: String, hz: int, interval: int, angle := 180.) -> void
 		lag = maxf(lag, at.distance_to(rig.position))
 	var final := rig.position.distance_to(Vector3(target.x, 0., target.z))
 	var label := "%s reversal %d° %d Hz %d ms backward %.3f m sideways %.3f m speed %.3f lag %.3f yaw %.3f final %.4f" % [id, angle, hz, interval * 100, reverse, sideways, speed, lag, rate, final]
+	label += " sole %.3f knee %.3f" % [sole_speed, knee_speed]
 	print(label)
 	check(reverse < .05 and sideways < .3 and speed < 6.5 and lag < 2.6 + (interval - 1) * .485 and rate < 7. and final < .005, label)
+	check(pivot_frame >= first_report, label + " missed pivot")
+	if id != "fenn":
+		check(previous_joints.size() == 2 and sole_speed < 10. and knee_speed < 8.5, label + " discontinuous stride")
 	target.x += 9.
 	residents._escort(person, Vector3.ZERO, frames * dt, dt)
 	check(absf(rig.position.x - target.x) < .001 and person.velocity == Vector3.ZERO, id + " missed a relocation")
@@ -2681,10 +2706,18 @@ func _run() -> void:
 		if "--swimming-workers" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if "--escort-pivot" in OS.get_cmdline_user_args():
+		var out := OS.get_environment("STUDIO_OUT")
+		if out:
+			_courier_stage(out, Vector3(4., 1.4, 6.8), Vector3(0., .50, 4.60))
+			residents.get_viewport().get_camera_3d().size = 1.28
+		await _escort_reversal("alden", 120, 3, 180., out)
+		quit(int(failed))
+		return
 	if "--escort" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [30, 60, 120]:
-				_escort_reversals(id, hz)
+				await _escort_reversals(id, hz)
 				_escort_route(id, hz)
 				for wait in [0., .8]:
 					_escort_passing(id, hz, wait)
@@ -2785,7 +2818,7 @@ func _run() -> void:
 		return
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for hz in [30, 60, 120]:
-			_escort_reversals(id, hz)
+			await _escort_reversals(id, hz)
 			_escort_route(id, hz)
 			for wait in [0., .8]:
 				_escort_passing(id, hz, wait)
