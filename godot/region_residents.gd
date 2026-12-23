@@ -788,12 +788,15 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 			_courier(entry, t, get_process_delta_time(), watch, visitors)
 			_ground(entry, point)
 			continue
-		# One greeting on approach. Leave a dead band to avoid repeated waves.
-		if distance < 17.0 and not entry.close:
-			entry.greeted = t
-			entry.close = true
-		_receive(entry, point, t, get_process_delta_time())
-		_ground(entry, point)
+		_greet(entry, point, t, get_process_delta_time())
+
+
+func _greet(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
+	if entry.home.distance_squared_to(point) < 17. and not entry.close:
+		entry.greeted = t
+		entry.close = true
+	_receive(entry, point, t, dt)
+	_ground(entry, point)
 
 
 func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Dictionary, visitors: Array[Rect2] = []) -> void:
@@ -913,7 +916,8 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float) -> void:
 		diff = face - rig.position
 		var local := rig.global_basis.inverse() * sight
 		pitch = clampf(-atan2(local.y, maxf(.6, Vector2(local.x, local.z).length())), -.65, .51)
-	var yaw := atan2(diff.x, diff.z) if distance < 66. or speaking else .46 * sin(.57 * t)
+	var turn_range_squared := 144. if entry.has("talk_site") else 66.
+	var yaw := atan2(diff.x, diff.z) if distance < turn_range_squared or speaking else .46 * sin(.57 * t)
 	var offset := angle_difference(rig.rotation.y, yaw) if diff.x * diff.x + diff.z * diff.z > .06 else 0.
 	var grounded := not body.has_node("Tail")
 	if grounded and not stepping:

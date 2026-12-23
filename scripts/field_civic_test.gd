@@ -599,6 +599,36 @@ func _cross_slope(id: String, role: String, hz: int) -> void:
 	residents.elevation = Callable()
 
 
+func _arrival(id: String, hz: int, speed: float, side: float) -> void:
+	residents._person(id, Vector3.ZERO, 1, "Trader")
+	var host: Dictionary = residents.locals.back()
+	host.talk_site = "detour_" + id + "_0"
+	var rig: Node3D = host.rig
+	var dt := 1. / hz
+	var peak := 0.
+	var bearing := 3.1 * side
+	var direction := Vector3(sin(bearing), 0., cos(bearing))
+	var frames := ceili(12.9 * hz / speed)
+	var center := direction * 14.
+	for frame in frames + 1:
+		var range_m := maxf(1.1, 14. - frame * dt * speed)
+		var visitor := direction * range_m
+		residents.visitor_face = visitor + Vector3.UP * (2.6 if speed > 5. else 1.7)
+		var before := rig.rotation.y
+		center = center.lerp(visitor, 1. - exp(-dt * 7.))
+		residents._greet(host, center, frame * dt, dt)
+		peak = maxf(peak, absf(angle_difference(before, rig.rotation.y)) * hz)
+		if range_m > 5.:
+			check(not host.has("glance") and not host.close, "Distant visitor triggered close greeting")
+	var error := absf(angle_difference(bearing, rig.rotation.y))
+	var label := "%s %d Hz %.2f m/s side %.0f error %.3f peak %.3f" % [id, hz, speed, side, error, peak]
+	print(label)
+	check(host.close and error < .2 and peak < 4., label)
+	residents.visitor_face = Vector3.INF
+	residents.locals.pop_back()
+	rig.free()
+
+
 func _visitor_turn(id: String, hz: int, grade: Vector2) -> void:
 	residents.elevation = func(at: Vector3) -> float: return grade.x * at.x + grade.y * at.z
 	var standing := 0.
@@ -1986,6 +2016,15 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--arrivals" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+			for hz in [24, 60, 120]:
+				for speed in [4.6, 6.67]:
+					for side in [-1., 1.]:
+						_arrival(id, hz, speed, side)
+		if "--arrivals" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--shoal-clearance" in OS.get_cmdline_user_args():
 		residents.circles = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
 		for watch in residents.circles.fenn.hours.size():
