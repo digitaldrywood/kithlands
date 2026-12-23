@@ -22,10 +22,12 @@ const build = join(root, "client/tmp", "expedition-" + port);
 
 const inputLag = process.argv.includes("--input-lag");
 const liveFrames = inputLag || process.argv.includes("--live-frames");
-const combatClick = process.argv.includes("--combat-click");
+const steerTarget = process.argv.includes("--steer-target");
+const combatClick = steerTarget || process.argv.includes("--combat-click");
 const tabletFight =
   (combatClick || process.argv.includes("--wild-guardian")) &&
   process.argv.includes("--tablet");
+if (steerTarget) assert(!tabletFight, "Steering requires desktop mouse input");
 const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
@@ -151,6 +153,13 @@ for (const [hero, skill] of subjects) {
         stdio: "inherit",
       },
     );
+    if (steerTarget) {
+      const fixture = JSON.parse(readFileSync(save, "utf8"));
+      const enemy = fixture.Foes.find((e) => e.id === fixture.Target);
+      enemy.duration = enemy.remaining = 30;
+      fixture.Attack[fixture.Leader] = 30;
+      writeFileSync(save, JSON.stringify(fixture));
+    }
   } else if (pasture) {
     assert(["dry", "waterline", "drovers", "levy"].includes(pasture));
     copyFileSync(
@@ -896,6 +905,66 @@ for (const [hero, skill] of subjects) {
     }
     if (combatClick) {
       assert(first.combat && first.target === "origin_rook_1");
+      if (steerTarget) {
+        const capture = async (name) => {
+          await page.waitForTimeout(850);
+          const state = await command("");
+          const enemy = state.enemies.find((e) => e.id === state.target);
+          assert(state.combat && state.target === first.target);
+          assert(enemy.remaining > 0 && enemy.hp === enemy.max_hp);
+          const player = state.party[state.leader];
+          assert.deepEqual([player.x, player.z], arrival);
+          const frame = await page.screenshot({
+            path: join(dir, name + ".png"),
+          });
+          const crystal = await page.evaluate(async (data) => {
+            const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+            const image = await createImageBitmap(
+              new Blob([bytes], { type: "image/png" }),
+            );
+            const ctx = new OffscreenCanvas(110, 70).getContext("2d");
+            ctx.drawImage(image, -510, -280);
+            image.close();
+            const pixels = ctx.getImageData(0, 0, 110, 70).data;
+            let sum = 0,
+              count = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+              const r = pixels[i],
+                g = pixels[i + 1],
+                b = pixels[i + 2];
+              if (b > 135 && b > g + 24 && r > g + 15) {
+                sum += (i / 4) % 110;
+                count++;
+              }
+            }
+            return { count, x: sum / count };
+          }, frame.toString("base64"));
+          console.log(name, "Rook staff crystal", crystal);
+          assert(crystal.count > 30, "Lost Rook's staff crystal");
+          return crystal.x;
+        };
+        await page.mouse.move(850, 350);
+        const aimed = await capture("target");
+        await page.mouse.down({ button: "right" });
+        let held;
+        try {
+          await page.mouse.move(858, 350);
+          held = await capture("steered");
+        } finally {
+          await page.mouse.up({ button: "right" });
+        }
+        const released = await capture("released");
+        assert(
+          aimed - held > 18,
+          "Hero stayed locked to enemy during manual turn",
+        );
+        assert(
+          Math.abs(aimed - released) < 10,
+          "Hero failed to face the target again",
+        );
+        assert.deepEqual(errors, []);
+        continue;
+      }
       const aim = tabletFight ? [570, 302] : [705, 340];
       if (!tabletFight) await page.mouse.move(...aim);
       await page.screenshot({ path: join(dir, "windup.png") });
