@@ -216,7 +216,10 @@ func run() -> void:
 		check(ResourceLoader.exists("res://audio/sfx/" + sound + ".wav"), sound)
 	var climate := preload("res://field_climate.gd").new()
 	var sky := preload("res://atmosphere.gd").new()
+	var camera := Camera3D.new()
 	root.add_child(sky)
+	root.add_child(camera)
+	sky.setup(null, camera)
 	root.add_child(climate)
 	climate.setup(sky)
 	climate.active = "alden"
@@ -333,9 +336,7 @@ func run() -> void:
 	await create_timer(longest + .55).timeout
 	check(fx.voices == 0, "wave cleanup")
 	climate.queue_free()
-	sky.motes.free()
-	sky.sun.free()
-	sky.mist.free()
+	camera.queue_free()
 	sky.queue_free()
 	# Close during both a spatial ambience cue and a non-spatial UI sound.
 	# Releasing only the score leaves an active WAV on the Dummy mixer.
