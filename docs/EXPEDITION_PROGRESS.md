@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Clearing the garden walk
+
+The painted stones on Mira’s Garden Run were covered by vegetation. In 72148926 the final pass checks scattered tufts and regional ground cover against each transformed road section. Reeds keep the wider clearance around railings. The built-in planters remain. I inspected the [inlays from the edge and above](proofs/expedition-paving-Avpf9ASt/garden.webp) in Chrome before and after, then on Metal. The revised walk shows fallen petals between the stones and flowers on the other side of the curb.
+
+I ran godot --headless --rendering-method gl_compatibility --path godot --script "$PWD/scripts/field_terrain_test.gd" --quit-after 1500 -- "$FRAME". The [315 road sections](proofs/expedition-paving-Avpf9ASt/clearance.csv) had 376 overlapping clump bounds before and zero after. The slightly larger removal margin cleared four more. Each homeland retained at least 80% of its original ground cover in the fixture. The 27 gatherable and cache contacts, 26 clues, paving, bridge openings and terrain tests passed. FIELD_ROOTS=1 with FIELD_PROFILE=1 on 23684 and 23685 gave 18 matching camera poses in --compare-climate. The Chrome baseline also matched all 18 poses. I inspected both distances across the nine regions. These angles do not show every road.
+
+I ran node client/e2e/expedition-turn.mjs 23686 --hero=mira --gait --hud --play-view and checked the run, moving and reverse frames. The preview pack matched the release and the save was byte-identical after restart. Build 23687 passed the Mac signature, all 206 shared files, 38 starter and reload checks and Alden’s post-install run. The broader combat rerun from server with go test ./cmd/mill_preview -count=1 -run 'Impact|Guard|Intercede|Forecast|Counter|Triage|Rescue' passed in 140.352 seconds.
+
 ## December 23 · Which hit spends Intercede
 
 In d0ec706b the server resolves overlapping blasts by their remaining cast time. Exact ties keep encounter order. The HUD and companion logic also use that order for single-use protection. Previously a 20 damage attack due at 70 ms and a 6 damage attack due at 90 ms could kill a protected 21 HP tank in two 50 ms steps. Splitting the second step into two 25 ms steps left the same tank at 3 HP. The warning predicted 21 damage in both cases. Both schedules now predict and apply 18 damage. With mana to spare the healer saves the striker at 1 HP. A separate tie test still requires a tank rescue.
