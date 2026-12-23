@@ -66,6 +66,7 @@ uniform bool vale;
 uniform vec2 toll;
 uniform bool pool;
 uniform bool pier_field;
+uniform int gallery = 0;
 uniform bool lava;
 uniform bool reef;
 uniform bool submerged;
@@ -336,6 +337,10 @@ void fragment(){
 	if(kelp) clearance=mix(clearance,vec2(.25,1.),margin_foliage);
 	bool upper=(framed && cutting.w>.22) || (spring && cutting.w>.41 && dot(cutting.xy,cutting.xy)<1.);
 	if(upper && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
+	if(gallery>0 && PROJECTION_MATRIX[3][3]<.5 && field_lead.w>0.){
+		if(gallery==2 && CAMERA_POSITION_WORLD.y>4.1 && distance(position.xz,field_lead.xz)<16.) discard;
+		if(view_coverage(position,CAMERA_POSITION_WORLD,PROJECTION_MATRIX,vec2(4.,13.),2.55)>.39) discard;
+	}
 	bool walking_surface=bridge_span && cutting.w<=.14;
 	if(!walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
@@ -761,6 +766,7 @@ void fragment(){
 		vec4 relief=texture(moraine,p*.32);
 		float cover=0.;
 		if(streamed_ground!=0){
+			float shelter=clamp(-UV2.y,0.,1.);
 			float grove=max(0.,1.-abs(UV2.x-1.));
 			float district_basalt=max(0.,1.-abs(UV2.x-2.));
 			float frost=max(0.,1.-abs(UV2.x-3.));
@@ -775,7 +781,8 @@ void fragment(){
 			float trail=(1.-smoothstep(1.24,2.37,district_edge))*soil;
 			float district_margin=smoothstep(.01,.41,UV.y)*(1.-smoothstep(.16,.86,position.y));
 			float ledge=clamp(1.-soil+district_shoulder*(district_basalt+.68*frost),0.,1.);
-			cover=district_shoulder*soil*(grove+.86*brine)*(1.-district_margin);
+			cover=district_shoulder*soil*(grove+.86*brine)*(1.-district_margin)*(1.-shelter);
+			ledge=max(ledge,shelter);
 			vec4 rock=texture(cleft,p*.26+.036*detail);
 			relief=mix(relief,rock,ledge*.82);
 			float grit_mask=(1.-cover)*(.32+.45*district_shoulder+.22*district_margin);
@@ -784,7 +791,7 @@ void fragment(){
 			relief=mix(relief,vec4(grass.rg,.78+.22*grass.a,.26+.48*grass.b),cover);
 			float rut=abs(UV.x-.77+.16*(stain-.5)+.064*(district_chips.b-.6));
 			float district_width=min(.13,.58*fwidth(UV.x));
-			float wheel=UV2.y*trail*smoothstep(.24,.58,stain+.28*(detail-.5));
+			float wheel=max(0.,UV2.y)*trail*smoothstep(.24,.58,stain+.28*(detail-.5));
 			float groove=wheel*(1.-smoothstep(.035,.142+district_width,rut));
 			float district_lip=wheel*(1.-smoothstep(.018,.084+district_width,abs(rut-.17)));
 			float grains=.51+.49*district_chips.b;
@@ -794,6 +801,7 @@ void fragment(){
 			ALBEDO*=1.+(district_chips.a-.5)*(.42*grit_mask+.18*district_basalt);
 			float district_crust=(salt+.64*frost+.35*tide)*smoothstep(.61,.82,detail*.27+relief.a*.35+grains*.38);
 			ALBEDO=mix(ALBEDO,vec3(.66,.71,.73)*grains,district_crust*district_shoulder*.62);
+			ALBEDO*=mix(1.,.58+.28*rock.b+.15*district_chips.b,shelter);
 			float film=max(district_margin*.86,damp*groove);
 			ALBEDO*=1.-.27*film;
 			ROUGHNESS=mix(ROUGHNESS,rock.a,ledge*(1.-sheen));

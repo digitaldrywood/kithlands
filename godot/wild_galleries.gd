@@ -34,6 +34,66 @@ func compose(kind: String) -> ArrayMesh:
 	return finish()
 
 
+func ceiling(kind: String) -> ArrayMesh:
+	var colors := GLACIER if kind == "vault" else ASH if kind == "mine" else ROOTS
+	var bed := {}
+	var crest := {}
+	var cells := {}
+	for z in range(-20, 5):
+		for x in range(15 if z < -5 else 4, 33):
+			var cell := Vector2i(x, z)
+			if _fissure(cell):
+				continue
+			cells[cell] = true
+			for corner in [cell, cell + Vector2i.RIGHT, cell + Vector2i.ONE, cell + Vector2i.DOWN]:
+				if bed.has(corner):
+					continue
+				var foot := _roof_sample(corner)
+				bed[corner] = foot
+				crest[corner] = foot + Y * rng.randf_range(1.26, 2.39)
+	for cell: Vector2i in cells:
+		var corners := [cell, cell + Vector2i.RIGHT, cell + Vector2i.ONE, cell + Vector2i.DOWN]
+		var tint := rng.randi_range(1, 2)
+		for i in [0, 2]:
+			var a: Vector2i = corners[i]
+			var b: Vector2i = corners[i + 1]
+			var c: Vector2i = corners[(i + 2) % 4]
+			quad(bed[c], bed[b], bed[a], bed[c], colors[tint])
+			quad(crest[a], crest[b], crest[c], crest[a], colors[tint + 2])
+		for i in 4:
+			var normal: Vector2i = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT][i]
+			if cells.has(cell + normal):
+				continue
+			var a: Vector2i = corners[i]
+			var b: Vector2i = corners[(i + 1) % 4]
+			quad(bed[a], bed[b], crest[b], crest[a], colors[3])
+	return finish()
+
+
+func _fissure(cell: Vector2i) -> bool:
+	return (
+		(cell.x == 7 and cell.y in [-2, -1, 0])
+		or (cell.x == 20 and cell.y in [-9, -8, -7, -6])
+		or (cell.x == 27 and cell.y in [-15, -14, -13])
+	)
+
+
+func _roof_sample(corner: Vector2i) -> Vector3:
+	var x := corner.x + rng.randf_range(-.18, .18)
+	var z := corner.y + rng.randf_range(-.18, .18)
+	for side in 2:
+		var edge := corner - Vector2i.RIGHT * side
+		if _fissure(edge) or _fissure(edge + Vector2i.UP):
+			var width := .18 if _fissure(edge) and _fissure(edge + Vector2i.UP) else .045
+			x = edge.x + .5 + sin(z * 1.82) * .132 + (2. * side - 1.) * width
+	var chamber := sqrt(maxf(0., 1. - pow((x - 24.) / 7.84, 2.)))
+	chamber *= 1. - smoothstep(1.18, 3.62, maxf(z, -15.6 - z))
+	var tunnel := sqrt(maxf(0., 1. - pow(z / 3.83, 2.)))
+	tunnel *= 1. - smoothstep(16., 21., x)
+	var vault := maxf(3.54 * chamber, 2.17 * tunnel)
+	return Vector3(x, 4.46 + vault + rng.randf_range(-.26, .33), z)
+
+
 func _wall(origin: Vector3, along: Vector3, out: Vector3, length: float, colors: Array) -> void:
 	var count := ceili(length * .82)
 	var previous := PackedVector3Array()

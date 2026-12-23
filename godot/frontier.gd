@@ -326,6 +326,10 @@ func _blend(z: float) -> float:
 	return clampf((z + 160) / 80 - 0.5, 0, 3)
 
 
+func _floor_zones(_corner: Vector2, _points: PackedVector3Array, _districts: PackedVector2Array, _colors: PackedColorArray) -> void:
+	pass
+
+
 func _terrain_mesh(corner: Vector2, nearby: Array[Rect2], band: int) -> TerrainTile:
 	var points := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -377,6 +381,7 @@ func _terrain_mesh(corner: Vector2, nearby: Array[Rect2], band: int) -> TerrainT
 			var dx := heights[n - 1] - heights[n + 1]
 			var dz := heights[n - TILE - 3] - heights[n + TILE + 3]
 			normals.append(Vector3(dx, 2., dz).normalized())
+	_floor_zones(corner, points, districts, colors)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points

@@ -25,6 +25,8 @@ const BASINS := ["wreck", "chapel", "lock", "pool", "flue", "blue"]
 const RUNS := ["pool", "flue", "blue"]
 var _sites: Dictionary = {}
 var _galleries: Dictionary = {}
+var _walls: ShaderMaterial
+var _roof: ShaderMaterial
 var _valleys: Dictionary = {}
 var _cache: Dictionary = {}
 
@@ -87,12 +89,23 @@ func _mount_gallery(region: Node3D, kind: String, pose: Transform3D) -> void:
 	var key := kind + "_gallery"
 	if not _cache.has(key):
 		_cache[key] = GALLERY.new(kind).compose(kind)
+		_cache[key + "_roof"] = GALLERY.new(kind).ceiling(kind)
+	if not _walls:
+		_walls = region.materials.Rock.duplicate()
+		_walls.set_shader_parameter("gallery", 1)
+		_roof = _walls.duplicate()
+		_roof.set_shader_parameter("gallery", 2)
 	var gallery := MeshInstance3D.new()
 	gallery.name = key
 	gallery.mesh = _cache[key]
-	gallery.material_override = region.materials.Rock
+	gallery.material_override = _walls
 	gallery.transform = pose
 	region.add_child(gallery)
+	var roof := MeshInstance3D.new()
+	roof.mesh = _cache[key + "_roof"]
+	roof.material_override = _roof
+	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	gallery.add_child(roof)
 	var hue := Color("ff933d" if kind == "mine" else "76dfff" if kind == "vault" else "ffd589")
 	for lantern in [Vector3(9., 2.1, -3.3), Vector3(16.5, 2.1, -5.), Vector3(24., 2.1, -18.4)]:
 		var glow: Vector3 = pose * lantern

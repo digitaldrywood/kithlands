@@ -46,12 +46,17 @@ func _initialize() -> void:
 		var kind: String = area.id.get_slice("_", 0)
 		var pose := PASSAGES.gallery_pose(area)
 		var gallery: ArrayMesh = PASSAGES.GALLERY.new(kind).compose(kind)
+		var roof: ArrayMesh = PASSAGES.GALLERY.new(kind).ceiling(kind)
 		var faces: PackedVector3Array = pose * gallery.get_faces()
-		if faces.is_empty() or faces.size() > 60000 or not _clear(faces, Vector2.ZERO, false, true):
+		var total_vertices := faces.size() + roof.get_faces().size()
+		if roof.get_aabb().position.y < 4. or roof.get_aabb().size.x < 28.:
+			push_error("Missing or low ceiling at " + kind)
+			failures += 1
+		if faces.is_empty() or total_vertices > 60000 or not _clear(faces, Vector2.ZERO, false, true):
 			push_error(kind + " gallery missing, too dense or obstructing a road")
 			failures += 1
 		gallery_count += 1
-		print(kind, " gallery triangles ", faces.size() / 3)
+		print(kind, " gallery triangles ", total_vertices / 3)
 	if gallery_count != PASSAGES.TUNNELS.size():
 		push_error("Missing galleries")
 		failures += 1

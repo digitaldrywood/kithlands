@@ -39,6 +39,7 @@ func _run() -> void:
 	if not roads._sunwash:
 		push_error("Delta gateway missing on the meltwater road")
 		failed = true
+	await _check_galleries(roads, frame.world.areas)
 	_check_reflections(roads)
 	if OS.has_environment("STUDIO_OUT"):
 		await _water_views(roads, OS.get_environment("STUDIO_OUT"))
@@ -52,6 +53,36 @@ func _run() -> void:
 	roads.free()
 	sky.free()
 	quit(int(failed))
+
+
+func _check_galleries(roads: Node3D, areas: Array) -> void:
+	for area in areas:
+		if not area.id.ends_with("_adit"):
+			continue
+		var pose: Transform3D = roads._passages.gallery_pose(area)
+		var key: String = area.id.replace("_adit", "_gallery")
+		for point in [Vector3(0., 0., 0.), Vector3(24., 0., 0.), Vector3(24., 0., -15.)]:
+			var at: Vector3 = pose * point
+			roads.follow(at)
+			await process_frame
+			var rooms := roads.find_children(key, "MeshInstance3D", true, false)
+			if rooms.size() != 1 or rooms[0].get_child_count() != 1:
+				push_error("Gallery or ceiling missing at " + str(at))
+				failed = true
+			if point.x == 0.:
+				continue
+			var cell := Vector2i((Vector2(at.x, at.z) / roads.TILE).floor())
+			var tile: MeshInstance3D = roads._tiles[cell].get_child(0)
+			var zones: PackedVector2Array = tile.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+			var index: int = posmod(roundi(at.x), roads.TILE) + posmod(roundi(at.z), roads.TILE) * (roads.TILE + 1)
+			if zones[index].y > -.95:
+				push_error("Missing floor at " + str(at))
+				failed = true
+		roads.follow(Vector3.ZERO)
+		await process_frame
+		if roads.find_child(key, true, false):
+			push_error("Retained gallery " + key)
+			failed = true
 
 
 func _water_views(roads: Node3D, out: String) -> void:

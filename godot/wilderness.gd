@@ -64,6 +64,24 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 	return _passages.basin(p, bank, -0.022 + lerpf(-shore * 0.86, stone, inlet))
 
 
+func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: PackedVector2Array, colors: PackedColorArray) -> void:
+	for room: Dictionary in _passages._galleries.values():
+		var pose: Transform3D = room.pose
+		var center := pose * Vector3(17., 0., -7.)
+		if not Rect2(corner, Vector2.ONE * TILE).grow(19.).has_point(Vector2(center.x, center.z)):
+			continue
+		var stone := Color({"cave": "625545", "mine": "513938", "vault": "7793ac"}[room.kind]).srgb_to_linear()
+		var local := pose.inverse()
+		for index in points.size():
+			var q := local * points[index]
+			var hall := minf(minf(q.x - 16., 32. - q.x), minf(q.z + 19., 4. - q.z))
+			var path := minf(minf(q.x - 2., 25. - q.x), 4. - absf(q.z))
+			var inside := smoothstep(-.5, 1., maxf(hall, path))
+			if inside > 0.:
+				colors[index] = colors[index].lerp(stone.darkened(.22 * absf(sin(q.x * .7 + q.z * .29))), inside)
+				districts[index].y = lerpf(districts[index].y, -1., inside)
+
+
 func _water_piers() -> PackedVector4Array:
 	var piers := PackedVector4Array()
 	for i in 4:
