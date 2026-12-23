@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Far Roads landings
+
+[Earlier return stops](proofs/expedition-landings-363K1iR0/before.webp) had detached boards and a banner across the boat. [Brine](proofs/expedition-landings-363K1iR0/brine.webp) joins the existing walk. [Rowan](proofs/expedition-landings-363K1iR0/rowan.webp), [Clinker](proofs/expedition-landings-363K1iR0/clinker.webp) and [Rime](proofs/expedition-landings-363K1iR0/rime.webp) have new boarding decks with different cargo. The boats rest on timber runners on land. Transport remains instant. Chrome still renders the boards lighter than Metal.
+
+At 2601a4c4 the FIELD_LANDINGS=1 profile passed --verify-native-climate and FIELD_LUMA=1 --compare-climate for eight matched camera pairs. Metal is above Chrome, clear weather on the left and precipitation on the right. Headless field_region_climate_test.gd passed in forward_plus and gl_compatibility. The startup pack grew by 4,296 bytes. All nine founders passed Mac creation and save reload.
+
+[Returning to the Vale](proofs/expedition-landings-363K1iR0/return.webp) shows boarding on the left and arrival on the right in Chrome. Ran node client/e2e/expedition-turn.mjs 24288 with --landing=brine_back, --landing=rowan_back, --landing=clinker_back and --landing=rime_back. Each test starts with the party at a stop, presses F and checks the requested crossing, arrival by the Vale ferry and the pinned brine_watch quest. TestWildRoads and TestFarRoadsDungeonWaypoints passed.
+
 ## December 23 · Passing an escort
 
 [The Vale](proofs/expedition-guide-qODgvpH5/alden.webp) and [Glasshouse Hollow](proofs/expedition-guide-qODgvpH5/fenn.webp) show the guide yielding as the player reverses. Chrome passed node client/e2e/expedition-turn.mjs 24288 --guide --escort with both --reverse and --bend. The guide accounts for the party and mount footprints without moving the server’s quest destination.

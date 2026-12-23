@@ -35,9 +35,11 @@ const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
 const targetTurn = process.argv.includes("--target-turn");
 const boat = process.argv.find((arg) => arg.startsWith("--boat="))?.slice(7);
-const exitSite = process.argv
-  .find((arg) => arg.startsWith("--exit="))
-  ?.slice(7);
+const landing = process.argv
+  .find((arg) => arg.startsWith("--landing="))
+  ?.slice(10);
+const exitSite =
+  landing || process.argv.find((arg) => arg.startsWith("--exit="))?.slice(7);
 const guardian = !!exitSite || !!boat || wildGuardian;
 if (combatFrames) {
   assert(
@@ -1639,6 +1641,29 @@ for (const [hero, skill] of subjects) {
             { timeout: 40000 },
           )
         ).json();
+      if (landing) {
+        const atDock = await watch((f) =>
+          f.nearby?.some((s) => s.id === landing),
+        );
+        assert.equal(atDock.guidance, "brine_watch");
+        await page.waitForTimeout(550);
+        await page.screenshot({ path: join(dir, "boarding.png") });
+        const crossing = page.waitForResponse(
+          (r) =>
+            r.url().includes("/step?") &&
+            r.request().postDataJSON()?.action === "use:" + landing,
+          { timeout: 7000 },
+        );
+        await page.keyboard.press("f");
+        const arrival = await (await crossing).json();
+        assert(arrival.nearby.some((s) => s.id === "roads"));
+        assert.equal(arrival.guidance, atDock.guidance);
+        await page.waitForTimeout(850);
+        await page.screenshot({ path: join(dir, "vale.png") });
+        assert.deepEqual(errors, []);
+        console.log("PASS", landing, arrival.guidance);
+        continue;
+      }
       if (exitSite) {
         const start = await watch((f) => !!f.guidance);
         const pinned = start.quests.find((q) => q.id === start.guidance);
