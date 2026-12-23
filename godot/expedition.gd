@@ -373,7 +373,7 @@ func _inspect_reward(id: String) -> void:
 func show_bag(page: String = "bag") -> void:
 	if atlas.expanded:
 		atlas.toggle()
-	if bag.visible and bag.page == page:
+	if bag.visible and (bag.page == page or bag.on_training_page(page)):
 		bag.handle_escape()
 	else:
 		bag.show_page(page)
@@ -2236,6 +2236,7 @@ func _process(dt: float) -> void:
 	var mode := int(shelf.settings.values.movement)
 	var turning := false
 	link.read_story = bag.archive_selection()
+	link.roadmap = bag.roadmap_selection()
 	link.fitting = bag.equipment.who if bag.equipment.is_visible_in_tree() else ""
 	link.axis = Vector2.ZERO
 	var shortcut := gestures.visible or not gesture_keys.is_empty() or Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT)

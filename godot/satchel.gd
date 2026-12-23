@@ -14,7 +14,7 @@ signal locate_clue(site: Dictionary)
 
 const MENU_KEYS := {
 	KEY_B: "bag", KEY_I: "equipment", KEY_K: "craft",
-	KEY_C: "party", KEY_R: "roster", KEY_J: "quests"
+	KEY_C: "party", KEY_P: "spellbook", KEY_N: "talents", KEY_R: "roster", KEY_J: "quests"
 }
 const Folio := preload("res://folio.gd")
 const FELLOW := preload("res://field_fellow.gd")
@@ -25,6 +25,9 @@ const Difficulty := preload("res://difficulty.gd")
 const Journal := preload("res://field_journal.gd")
 
 var garden := preload("res://garden_guide.gd").new()
+var book := preload("res://spellbook.gd").new()
+var book_button := Button.new()
+var reading_book := false
 var training := preload("res://talents.gd").new()
 const Equipment := preload("res://equipment.gd")
 var equipment := Equipment.new()
@@ -238,6 +241,12 @@ func _ready() -> void:
 		l.add_theme_color_override("font_outline_color", Color("0c1018"))
 	for control in [panorama, illustration, heading, subtitle, lore, action, secondary, chapter, compare]:
 		details.add_child(control)
+	details.add_child(book)
+	book.inspect_technique.connect(_inspect_technique)
+	details.add_child(book_button)
+	_button(book_button, "Spellbook   P", _toggle_book)
+	book_button.focus_mode = Control.FOCUS_ALL
+	book_button.add_theme_font_size_override("font_size", 15)
 	details.add_child(training)
 	training.ordered.connect(ordered.emit)
 	details.add_child(garden)
@@ -1010,7 +1019,8 @@ func _layout() -> void:
 	var dh := details.size.y
 	_place(panorama, 2, 2, dw - 4, 100)
 	_place(illustration, 20, 19, 74, 74)
-	_place(heading, 108, 9, dw - 122, 56)
+	_place(heading, 108, 9, dw - (268 if page == "party" and category in [0, 1, 2] else 122), 56)
+	_place(book_button, dw - 148, 15, 132, 42)
 	_place(subtitle, 108, 68, dw - 122, 26)
 	_place(lore, 22, 112, dw - 40, dh - 201)
 	_place_actions()
@@ -1081,7 +1091,9 @@ func show_page(id: String, destination := "") -> void:
 	if id == "quests" and state.get("first_steps"):
 		ordered.emit("guide:seen")
 	var powers := id == "powers"
-	if powers:
+	var spellbook := id == "spellbook"
+	var talents := id == "talents"
+	if powers or spellbook or talents:
 		id = "party"
 	picker.refresh({}, state)
 	if not PAGES.has(id):
@@ -1122,7 +1134,9 @@ func show_page(id: String, destination := "") -> void:
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
 	var visit: bool = page == "roster" and state.get("visiting", "") != ""
-	if compact_bag and not bag_selection.is_empty():
+	if spellbook or talents:
+		_filter(2, "", spellbook)
+	elif compact_bag and not bag_selection.is_empty():
 		_filter(bag_filter, bag_selection)
 		_focus_gear(bag_selection)
 	else:
@@ -1154,7 +1168,29 @@ func show_page(id: String, destination := "") -> void:
 		notebook.follow("back", self)
 
 
-func _filter(index: int, preferred := "") -> void:
+func on_training_page(id: String) -> bool:
+	return page == "party" and category == 2 and id == ("spellbook" if reading_book else "talents")
+
+
+func roadmap_selection() -> String:
+	if visible and on_training_page("spellbook"):
+		return items.get(selection, {}).get("hero_id", "")
+	return ""
+
+
+func _inspect_technique(index: int) -> void:
+	_filter(2, selection)
+	training.inspect_technique(index)
+
+
+func _toggle_book() -> void:
+	_filter(2, selection if category != 1 else "", not reading_book)
+
+
+func _filter(index: int, preferred := "", spellbook := false) -> void:
+	reading_book = spellbook
+	if spellbook:
+		book._open(0)
 	contract_review = ""
 	craft_search.release_focus()
 	craft_search.text = ""
@@ -1569,9 +1605,14 @@ func _update() -> void:
 	if page == "equipment":
 		equipment.refresh(state)
 		return
-	training.visible = page == "party" and category == 2
+	book_button.visible = page == "party" and category in [0, 1, 2]
+	book_button.text = "Talents   N" if reading_book else "Spellbook   P"
+	if not compact_bag:
+		heading.size.x = details.size.x - (268 if book_button.visible else 122)
+	book.visible = on_training_page("spellbook")
+	training.visible = on_training_page("talents")
 	garden.visible = page == "garden" and category >= 3
-	lore.visible = not training.visible and not garden.visible
+	lore.visible = not training.visible and not book.visible and not garden.visible
 	items.clear()
 	if page == "quests":
 		route_id = Journal.route_id(state)
@@ -2322,7 +2363,10 @@ func _detail(e: Dictionary) -> void:
 			if category == 3:
 				Difficulty.describe(self, e, lines)
 			elif category == 2:
-				training.refresh(_hero(e.hero_id))
+				if reading_book:
+					book.refresh(_hero(e.hero_id), state.skills, action_keys)
+				else:
+					training.refresh(_hero(e.hero_id))
 			elif category in [1, 4]:
 				GUIDE.detail(e, state, lines)
 			else:

@@ -158,6 +158,13 @@ func _select(i: int) -> void:
 	_paint()
 
 
+func inspect_technique(index: int) -> void:
+	if index >= 0 and index < data.get("techniques", []).size():
+		advanced = true
+		scroll_vertical = 0
+		_select(index)
+
+
 func _switch() -> void:
 	advanced = not advanced
 	scroll_vertical = 0

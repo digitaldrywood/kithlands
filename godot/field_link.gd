@@ -13,6 +13,7 @@ var pending_profile := {}
 var _sending_profile := false
 var fitting := ""
 var read_story := ""
+var roadmap := ""
 var axis := Vector2.ZERO
 var _sent_axis := Vector2.ZERO
 var sent_movement: bool:
@@ -141,6 +142,8 @@ func _send(direction: Vector2) -> void:
 		payload.fitting = fitting
 	if read_story:
 		payload.read_story = read_story
+	if roadmap:
+		payload.roadmap = roadmap
 	if not orders.is_empty():
 		payload.action = orders.pop_front()
 	sent_action = payload.get("action", "")

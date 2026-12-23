@@ -94,6 +94,39 @@ func _run() -> void:
 		assert(view.get_v_scroll_bar().max_value <= view.size.y)
 		view.swap.pressed.emit()
 		hero.id += "b"
+	view.hide()
+	var map := preload("res://spellbook.gd").new()
+	host.add_child(map)
+	var moves := [
+		{"kind": "basic", "name": "Strike", "level": 1, "learned": true, "detail": "Attack", "id": "first", "icon": "slash"},
+		{"kind": "ability", "name": "Counter", "level": 2, "learned": false, "detail": "Requires a shield.", "next": true},
+		{"kind": "talent", "name": "Point", "xp": 25, "learned": true, "detail": "Spend at camp."},
+		{"kind": "technique", "name": "Rank", "xp": 500, "learned": false, "detail": "Choose one."},
+		{"kind": "lesson", "name": "Study", "learned": false, "detail": "Solve a council."}
+	]
+	book.roadmap = moves
+	var bar := [moves[0]]
+	for width in [494, 741, 332]:
+		host.size = Vector2(width, 463)
+		map.refresh(hero, bar, "5")
+		await process_frame
+		assert(map.path.get_child_count() == 2 and map.prompt.text.contains("Counter"))
+		assert(map.bindings.Strike == "5")
+		var card := map.path.get_child(1).get_child(1).get_child(0) as Button
+		var compact := card.size.y
+		card.pressed.emit()
+		for frame in 5:
+			await process_frame
+		assert(card.size.y > compact and map.expanded == 1)
+		map.refresh(hero.duplicate(true), bar, "5")
+		assert(is_instance_valid(card) and map.expanded == 1)
+		map.tabs.get_child(1).pressed.emit()
+		assert(map.path.get_child_count() == 3)
+		map.tabs.get_child(2).pressed.emit()
+		assert(map.path.get_child_count() == 2 and map.prompt.text.contains("91"))
+		map.tabs.get_child(3).pressed.emit()
+		assert(map.path.get_child_count() == 1)
+		hero.id += "b"
 	host.queue_free()
 	print("Talent milestones, comparison, actions, refund and max rank passed.")
 	quit()

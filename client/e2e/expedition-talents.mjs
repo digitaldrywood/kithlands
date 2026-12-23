@@ -2,7 +2,7 @@
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,12 +18,21 @@ assert(
 const build = join(root, "client/tmp", "expedition-" + port);
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 const fixture = read(process.argv[3]);
-assert.deepEqual(fixture.Lineup, ["alden", "rook", "mira"]);
-assert(fixture.Masteries.alden.Builds.every((mask) => !mask));
-const rules = read(join(root, "shared/field_talents.json"));
-const threshold = rules.techniques.steps[0];
-fixture.Masteries.alden.Training = threshold;
-fixture.Progress.XP = Math.max(fixture.Progress.XP, threshold);
+const starter = process.argv.includes("--starter");
+if (starter) {
+  assert.deepEqual(fixture.Lineup, ["alden", "", ""]);
+  assert.equal(fixture.Progress.XP, 0);
+} else {
+  assert.deepEqual(fixture.Lineup, ["alden", "rook", "mira"]);
+  assert(fixture.Masteries.alden.Builds.every((mask) => !mask));
+}
+const progression = starter || process.argv.includes("--progression");
+if (!progression) {
+  const rules = read(join(root, "shared/field_talents.json"));
+  const threshold = rules.techniques.steps[0];
+  fixture.Masteries.alden.Training = threshold;
+  fixture.Progress.XP = Math.max(fixture.Progress.XP, threshold);
+}
 const dir = mkdtempSync(join(root, "client/tmp/talent-orders-"));
 console.log(dir);
 const save = join(dir, "test.json");
@@ -80,13 +89,9 @@ try {
   page.on("response", async (response) => {
     if (!isStep(response)) return;
     const frame = await response.json().catch(() => null);
-    if (frame?.roster)
-      rosters.set(
-        frame.section_tags[2],
-        frame.roster.find((h) => h.id === "alden").talents,
-      );
+    if (frame?.roster) rosters.set(frame.section_tags[2], frame.roster);
   });
-  async function talents(test = () => true) {
+  async function roster(test) {
     const result = await page.waitForResponse(
       async (response) => {
         if (!isStep(response)) return false;
@@ -97,6 +102,11 @@ try {
       { timeout: 20000 },
     );
     return rosters.get((await result.json()).section_tags[2]);
+  }
+  const alden = (members) =>
+    members.find((hero) => hero.id === "alden").talents;
+  async function talents(test = () => true) {
+    return alden(await roster((members) => test(alden(members))));
   }
   async function shot(name) {
     await talents();
@@ -117,57 +127,170 @@ try {
     return talents();
   }
   const start = await enter();
-  assert.equal(start.available, 4);
-  await page.keyboard.press("c");
-  await talents();
-  await choose(384, 183);
-  await shot("open");
-  await choose(990, 440);
-  await shot("requires");
-  for (const [i, [x, y]] of [
-    [749, 336],
-    [990, 336],
-    [749, 389],
-    [990, 389],
-  ].entries()) {
-    await choose(x, y);
-    await choose(754, 568);
-    const updated = await talents((t) => t.choices[i].learned);
-    assert.equal(updated.available, 3 - i);
-    console.log(updated.choices[i].name, updated.spent);
+  if (progression) {
+    const checkBook = async (id, name) => {
+      const members = await roster((heroes) =>
+        id
+          ? heroes.some(
+              (hero) => hero.id === id && hero.talents?.roadmap?.length,
+            )
+          : heroes.every((hero) => !hero.talents?.roadmap),
+      );
+      assert.deepEqual(
+        members.filter((h) => h.talents?.roadmap).map((h) => h.id),
+        id ? [id] : [],
+      );
+      if (id) {
+        const map = members.find((h) => h.id === id).talents.roadmap;
+        assert(map.some((item) => item.learned));
+        assert(map.some((item) => !item.learned && item.xp > start.xp));
+        assert(map.every((item) => item.name && item.detail));
+      }
+      if (name) await shot(name);
+    };
+    const changed = (before, after, crop) => {
+      const fraction = execFileSync(
+        "magick",
+        [
+          join(dir, before + ".png"),
+          join(dir, after + ".png"),
+          "-crop",
+          crop,
+          "+repage",
+          "-compose",
+          "difference",
+          "-composite",
+          "-grayscale",
+          "Rec709Luma",
+          "-threshold",
+          "18%",
+          "-format",
+          "%[fx:mean]",
+          "info:",
+        ],
+        { encoding: "utf8" },
+      );
+      assert(
+        Number(fraction) > 0.005,
+        "No visible change from " + before + " to " + after,
+      );
+    };
+    assert.equal(start.xp, fixture.Masteries.alden?.Training ?? 0);
+    await checkBook("");
+    await page.keyboard.press("p");
+    await checkBook("alden", "book-alden");
+    await choose(864, 367);
+    await checkBook("alden", "book-detail");
+    await choose(864, 367);
+    await page.mouse.move(880, 344);
+    await page.mouse.wheel(0, 750);
+    await shot("book-later");
+    const desktop = "440x265+650+320";
+    changed("book-alden", "book-later", desktop);
+    await choose(1048, 199);
+    await checkBook("", "book-talents");
+    await choose(1048, 199);
+    await checkBook("alden", "book-back");
+    changed("book-talents", "book-back", desktop);
+    await choose(924, 282);
+    await checkBook("alden", "book-training");
+    await choose(1036, 282);
+    await checkBook("alden", "book-lessons");
+    await choose(809, 282);
+    await checkBook("alden", "book-class");
+    changed("book-training", "book-class", desktop);
+    changed("book-alden", "book-detail", desktop);
+    await choose(969, 583);
+    await checkBook("", "book-technique");
+    await choose(1048, 199);
+    await checkBook("alden");
+    if (starter) {
+      await choose(809, 282);
+      await checkBook("alden", "starter-tree");
+      await choose(864, 434);
+      await checkBook("alden", "starter-upgrade");
+      changed("starter-tree", "starter-upgrade", desktop);
+      assert.equal(read(save).Progress.XP, 0);
+    } else {
+      await choose(354, 325);
+      await checkBook("rook", "book-rook");
+      changed("book-back", "book-rook", desktop);
+      await page.setViewportSize({ width: 840, height: 1020 });
+      await shot("portrait-rook");
+      await choose(260, 390, true);
+      await checkBook("mira", "portrait-mira");
+      changed("portrait-rook", "portrait-mira", "700x295+70+630");
+      await choose(780, 51, true);
+      await checkBook("");
+      await page.keyboard.press("n");
+      await checkBook("", "portrait-talents");
+      await page.keyboard.press("Escape");
+      await talents();
+      await page.keyboard.press("p");
+      await checkBook("alden", "portrait-alden");
+      changed("portrait-talents", "portrait-alden", "700x295+70+630");
+      for (const id of fixture.Lineup) {
+        assert.deepEqual(
+          read(save).Masteries[id].Builds,
+          fixture.Masteries[id].Builds,
+        );
+      }
+    }
+    assert.deepEqual(errors, []);
+    console.log("Progression map checks passed");
+  } else {
+    assert.equal(start.available, 4);
+    await page.keyboard.press("c");
+    await talents();
+    await choose(384, 183);
+    await shot("open");
+    await choose(990, 440);
+    await shot("requires");
+    for (const [i, [x, y]] of [
+      [749, 336],
+      [990, 336],
+      [749, 389],
+      [990, 389],
+    ].entries()) {
+      await choose(x, y);
+      await choose(754, 568);
+      const updated = await talents((t) => t.choices[i].learned);
+      assert.equal(updated.available, 3 - i);
+      console.log(updated.choices[i].name, updated.spent);
+    }
+    await choose(1023, 290);
+    await shot("compare");
+    await choose(869, 466);
+    await choose(754, 562);
+    const picked = await talents((t) => t.techniques[1].learned);
+    assert(!picked.techniques[0].learned);
+    await shot("chosen");
+    await page.setViewportSize({ width: 840, height: 1020 });
+    await shot("portrait");
+    await choose(604, 859, true);
+    await shot("confirm");
+    await choose(236, 859, true);
+    assert((await talents()).techniques[1].learned);
+    await shot("cancel");
+    await choose(604, 859, true);
+    await choose(604, 859, true);
+    const cleared = await talents((t) => t.available === 4);
+    assert(!cleared.techniques.some((t) => t.learned));
+    await shot("reset");
+    await choose(708, 577, true);
+    await choose(231, 733, true);
+    await choose(236, 864, true);
+    await talents((t) => t.choices[4].learned);
+    await shot("changed");
+    const saved = await enter();
+    assert(
+      saved.choices[4].learned &&
+        saved.available === 3 &&
+        !saved.techniques.some((t) => t.learned),
+    );
+    assert.deepEqual(errors, []);
+    console.log("Talent order checks passed");
   }
-  await choose(1023, 290);
-  await shot("compare");
-  await choose(869, 466);
-  await choose(754, 562);
-  const picked = await talents((t) => t.techniques[1].learned);
-  assert(!picked.techniques[0].learned);
-  await shot("chosen");
-  await page.setViewportSize({ width: 840, height: 1020 });
-  await shot("portrait");
-  await choose(604, 859, true);
-  await shot("confirm");
-  await choose(236, 859, true);
-  assert((await talents()).techniques[1].learned);
-  await shot("cancel");
-  await choose(604, 859, true);
-  await choose(604, 859, true);
-  const cleared = await talents((t) => t.available === 4);
-  assert(!cleared.techniques.some((t) => t.learned));
-  await shot("reset");
-  await choose(708, 577, true);
-  await choose(231, 733, true);
-  await choose(236, 864, true);
-  await talents((t) => t.choices[4].learned);
-  await shot("changed");
-  const saved = await enter();
-  assert(
-    saved.choices[4].learned &&
-      saved.available === 3 &&
-      !saved.techniques.some((t) => t.learned),
-  );
-  assert.deepEqual(errors, []);
-  console.log("Talent order checks passed");
 } catch (error) {
   await page?.screenshot({ path: join(dir, "failure.png") }).catch(() => {});
   throw error;

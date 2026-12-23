@@ -63,7 +63,7 @@ const NOTES := [
 		),
 		(
 			"Play each recruit’s story to unlock them. Choose a front-line defender,"
-			+ " damage dealer and healer. Review skills and talents on the Party page."
+			+ " damage dealer and healer. Press P for the spellbook or N for talents. Both are on the Party page."
 		)
 	],
 	[
