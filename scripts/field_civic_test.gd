@@ -1667,6 +1667,20 @@ func _contacts(person: Dictionary, id: String, label: String) -> void:
 		residents._ground(person, Vector3.ZERO)
 		var corner := patch.to_global(Vector3(.42, -patch.HEIGHT, -.36))
 		check(absf(corner.y - residents.elevation.call(corner)) < .001, label + " detached on bank")
+		var weight := 0.
+		for step in 53:
+			var distance := 12.1 - .1 * (26 - absi(26 - step))
+			residents._ground(person, rig.position + Vector3.RIGHT * distance)
+			var sample := patch.to_global(Vector3(.42, -patch.HEIGHT, -.36))
+			check(absf(sample.y - residents.elevation.call(sample)) < .001, label + " lost slope across detail change")
+			var visible_weight := 0.
+			if patch.mesh == residents._soles:
+				visible_weight = patch.ink.get_shader_parameter("standing")
+			check(absf(weight - visible_weight) < .061, label + " abrupt contact transition")
+			if step == 26:
+				check(visible_weight == 1., label + " missing close detail")
+			weight = visible_weight
+		check(patch.mesh == residents._halo, label + " missing distant halo")
 	residents.elevation = Callable()
 	rig.position = Vector3.ZERO
 	rig.rotation.y = 0.

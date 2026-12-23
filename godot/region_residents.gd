@@ -193,6 +193,9 @@ class CourierLeg extends Skeleton3D:
 class Contact:
 	extends MeshInstance3D
 	const HEIGHT := .047
+	const DETAIL_START := 9.5
+	const DETAIL_END := 12.
+	var detail := 1.
 	var ink: ShaderMaterial
 	var feet: Array[MeshInstance3D] = []
 	var tail: Node3D
@@ -214,6 +217,14 @@ class Contact:
 			for side in ["L", "R"]:
 				var boot: MeshInstance3D = body.get_node("Thigh" + side + "/Boot" + side)
 				feet.append(boot if boot.mesh else boot.get_node("StreetShoe"))
+
+	func blend(distance: float, halo_size: Vector2) -> void:
+		var weight := 1. - smoothstep(DETAIL_START, DETAIL_END, distance)
+		if weight == detail:
+			return
+		detail = weight
+		ink.set_shader_parameter(&"standing", detail)
+		ink.set_shader_parameter(&"body_radius", (halo_size * .5).lerp(Vector2(.675, .84), detail))
 
 	func slope(rig: Node3D, elevation: Callable) -> Basis:
 		var at := rig.position
@@ -675,18 +686,19 @@ func _ground(entry: Dictionary, point: Vector3) -> void:
 	var contact: Contact = entry.contact
 	if contact.swim:
 		contact.swim.set_bone_pose(1, contact.swim.fin.transform)
-	if rig.position.distance_squared_to(point) > 144.:
+	contact.basis = contact.slope(rig, elevation)
+	var distance := rig.position.distance_to(point)
+	if distance >= Contact.DETAIL_END:
 		if contact.mesh != _halo:
 			contact.mesh = _halo
 			contact.material_override = _shadow
-			contact.basis = Basis.IDENTITY
 		return
 	if not contact.ink:
 		contact.bind(entry.body)
 	if contact.mesh != _soles:
 		contact.mesh = _soles
 		contact.material_override = contact.ink
-	contact.basis = contact.slope(rig, elevation)
+	contact.blend(distance, _halo.size)
 	contact.project()
 
 
