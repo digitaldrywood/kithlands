@@ -1685,6 +1685,8 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 		for i in range(-1, 2):
 			for j in range(-2, 3):
 				place("Planks", plaza.x + i * 2.0, plaza.y + j * 1.33, 1, 0, -0.102)
+	if id == "vara" and room.key == "room_2":
+		return
 	if id in ["sol", "vara", "brin", "alden"]:
 		var kind: String = "Flag2" if id in ["sol", "vara", "brin"] else "Paving"
 		for i in range(-2, 3):

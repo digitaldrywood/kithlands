@@ -66,12 +66,44 @@ func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector
 			region, id, int(key), chapter.rooms, houses, stop
 		)
 		_verge(region, chapter.rooms, houses, path, stop)
+	if id == "vara":
+		_layer = 0.
+		_seams.clear()
+		for room in chapter.rooms:
+			if room.key == "room_2":
+				_winter_dial(room.rect.get_center())
 	var road := MeshInstance3D.new()
 	road.name = "Crosscuts"
 	road.mesh = finish()
 	road.material_override = region.materials.Firebrick if _firebrick else region.materials.Rock
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	region._scenery(road)
+
+
+func _winter_dial(p: Vector2) -> void:
+	var hours: int = LANDING_SIDES.vara
+	var step := TAU / hours
+	for i in hours:
+		var hand := Vector2.UP.rotated(i * step)
+		var a := hand.rotated(-step * .5)
+		var b := hand.rotated(step * .5)
+		var left := hand.rotated(-step * .474)
+		var right := hand.rotated(step * .474)
+		var outer := 2.84 if i % 6 == 0 else 2.67
+		_patch([p, p + a * 2.54, p + b * 2.54], "263c5d", .009)
+		_patch([p + left * .49, p + left * 2.28, p + right * 2.28, p + right * .49], _style[i % 2], .011)
+		_patch([p + a * 2.32, p + a * 2.4, p + b * 2.4, p + b * 2.32], "b58e56", .012)
+		_patch([p + left * 2.44, p + left * outer, p + right * outer, p + right * 2.44], _style[2], .012)
+		_patch([p + a * 1.66, p + a * 1.71, p + b * 1.71, p + b * 1.66], _style[3], .014)
+		if i % 6 == 0:
+			_leaf(p + hand * 1.41, hand, .82, .21, "203350", .016)
+			_leaf(p + hand * 1.41, hand, .71, .135, "f3cd79", .018)
+			_leaf(p + hand * 2.62, hand, .14, .085, "374c75", .016)
+		else:
+			_tile(p + hand * 2.07, hand, .14 if i % 2 else .19, .038, _style[2 if i % 2 else 3], .015)
+		if i % 3 == 0:
+			_leaf(p + hand * .29, hand, .25, .11, _style[3], .016)
+			_leaf(p + hand * .29, hand, .17, .053, _style[2], .018)
 
 
 func _trim_landings(p: Vector2, stops: Array) -> void:
