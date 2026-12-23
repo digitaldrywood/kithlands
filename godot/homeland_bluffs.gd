@@ -204,6 +204,7 @@ func _ridge(tall: bool) -> void:
 
 
 func _crown(p: Vector3, w: float, palette: Array) -> void:
+	var first := _paint.size()
 	var phase := rng.randf_range(0., TAU)
 	for j in 4:
 		var axis := X.rotated(Y, phase + j * 2.4)
@@ -225,9 +226,12 @@ func _crown(p: Vector3, w: float, palette: Array) -> void:
 			var spray := rim[k] - center
 			var tip := rim[k] + spray * .32 - Y * .14 * w
 			quad(center.lerp(shoulder[k], .74), rim[k - 1].lerp(rim[k], .68), tip, rim[k].lerp(rim[(k + 1) % 7], .24), palette[1 + shade])
+	for i in range(first, _paint.size()):
+		_paint[i].a = .25
 
 
 func _trail(p: Vector3, h: float, color: String) -> void:
+	var first := _paint.size()
 	var w := _radial() * .072
 	var a := p
 	for i in 5:
@@ -235,6 +239,8 @@ func _trail(p: Vector3, h: float, color: String) -> void:
 		quad(a - w, a + w, b + w * .82, b - w * .82, color)
 		a = b
 		w = w.rotated(Y, .65) * .84
+	for i in range(first, _paint.size()):
+		_paint[i].a = .25
 
 
 func _willow(tall: bool) -> void:

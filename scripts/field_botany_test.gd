@@ -97,6 +97,22 @@ func _initialize() -> void:
 			return fail("Reef surfaces need weather without canopy fading on " + kind)
 	if not materials.Thicket.get_shader_parameter("thicket"):
 		return fail("Lost thicket fading")
+	for id in ["alden", "mira", "oren", "brin"]:
+		for variant in ["low", "high"]:
+			var key: String = id + "-" + variant
+			var bluff := preload("res://homeland_bluffs.gd").new(key)
+			var arrays := bluff.carve(id, variant == "high").surface_get_arrays(0)
+			var paint: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var leaves := 0
+			for i in range(0, indices.size(), 3):
+				var tag := paint[indices[i]].a
+				if tag != paint[indices[i + 1]].a or tag != paint[indices[i + 2]].a:
+					return fail("Blended bark and leaf tags on " + key)
+				if absf(tag - .25) < .005:
+					leaves += 1
+			if (leaves > 0) != (id != "brin") or leaves * 3 == indices.size():
+				return fail("Broken canopy coverage on " + key)
 	var masks := {"Atoll": "atoll", "Colony": "colony", "Kelp": "foliage", "Cinder": "canopy", "Spring": "natural_rock", "Basalt": "natural_rock", "Caldera": "natural_rock"}
 	for kind in masks:
 		if not materials[kind].get_shader_parameter(masks[kind]) or materials[kind] not in weather.surfaces:

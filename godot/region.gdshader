@@ -92,6 +92,10 @@ float table_overlap(vec4 subject, mat4 model){
 	return 1.-smoothstep(.025,.18,max(gap.x,gap.y));
 }
 
+bool leafy_bough(float tag){
+	return thicket && !timber && abs(tag-.25)<.005;
+}
+
 void vertex(){
 	if(kiln && COLOR.a < .22){
 		float chapter = round(COLOR.a * 16.);
@@ -234,9 +238,9 @@ void vertex(){
 		float phase=dot(position.xz,vec2(.56,.27))-TIME*1.13+VERTEX.y*.71;
 		vec3 flow=vec3(.21*sin(phase),-.018,.086*cos(phase*.79))*bend;
 		VERTEX+=transpose(mat3(MODEL_MATRIX))*flow;
-	} else if(foliage || finish == PETAL){
+	} else if(foliage || finish == PETAL || leafy_bough(COLOR.a)){
 		float gust=sin(TIME*1.5+position.z*1.7+position.x);
-		float flex=canopy ? 0. : smoothstep(0.04,0.54,VERTEX.y)*(1.0-smoothstep(0.9,1.6,VERTEX.y));
+		float flex=(canopy || thicket) ? 0. : smoothstep(0.04,0.54,VERTEX.y)*(1.0-smoothstep(0.9,1.6,VERTEX.y));
 		VERTEX.x += smoothstep(1.0,4.0,VERTEX.y)*0.048*wind_strength*gust;
 		VERTEX.xz += wind_strength*flex*vec2(.042,.019)*(gust+.35*sin(TIME*3.8+position.x*3.));
 	}
@@ -315,7 +319,7 @@ void fragment(){
 	float grit = .5 + (detail-.5)*.46;
 	float variation = clamp(.81+.22*stain+.16*detail,.84,1.16);
 	float damp=deposits.w>0. ? mix(deposits.w,1.,deposits.x) : max(wet,deposits.x);
-	float sheen=damp*smoothstep(0.38,0.72,stain*0.85+grit*0.15)*(foliage ? 0.17:1.0);
+	float sheen=damp*smoothstep(0.38,0.72,stain*0.85+grit*0.15)*((foliage || leafy_bough(COLOR.a)) ? 0.17:1.0);
 	ALBEDO = COLOR.rgb*variation*(1.0-0.22*sheen);
 	ROUGHNESS=mix(0.9,0.26,sheen);
 	SPECULAR=0.15+0.23*sheen;
@@ -614,9 +618,9 @@ void fragment(){
 		ALBEDO*=mix(.76,1.14,pores.b);
 		ROUGHNESS=.63-.31*tips;
 		SPECULAR=.33;
-	} else if(foliage){
-		ALBEDO *= mix(vec3(.53,.58,.53),vec3(.90,.98,.86),smoothstep(0.,canopy?4.2:.38,position.y));
-		if(canopy && (cinder || position.y>.59)){
+	} else if(foliage || leafy_bough(COLOR.a)){
+		ALBEDO *= mix(vec3(.53,.58,.53),vec3(.90,.98,.86),smoothstep(0.,(canopy || thicket)?4.2:.38,position.y));
+		if(leafy_bough(COLOR.a) || (canopy && (cinder || position.y>.59))){
 			// The crown atlas is projected using the rest position, so its
 			// veins and notches travel with the vertex wind motion.
 			vec4 leaf=texture(canopy_or_bed,position.xz*.46+position.y*vec2(.31,.19));
@@ -642,7 +646,7 @@ void fragment(){
 				NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(leaf.r-.5,0.,leaf.g-.5,0.)).xyz*.32);
 				ROUGHNESS=clamp(.79-.23*leaf.b-.32*sheen,.29,.96);
 				EMISSION+=ALBEDO*(.09+.14*bevel+.16*gold);
-			}else if(!wood && position.y>1.23){
+			}else if(leafy_bough(COLOR.a) || (!wood && position.y>1.23)){
 				if(leaf.a<.21)discard;
 				ALBEDO*=.73+.66*leaf.b;
 				NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(leaf.r-.5,0.,leaf.g-.5,0.)).xyz*.54);
