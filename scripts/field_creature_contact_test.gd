@@ -198,6 +198,52 @@ func _goblin_throw(actor: ACTOR) -> void:
 	_check(releases.size() == 1, "Expected one goblin stone release")
 
 
+func _newt_weights(actor: ACTOR) -> void:
+	for j in 4:
+		var segment: MeshInstance3D = actor._creature._native.joint["Wake%d" % j]
+		var bones := segment.get_node_or_null(segment.skeleton) as Skeleton3D
+		_check(bones != null and segment.skin != null, "Missing newt tail skin on " + segment.name)
+		if failed:
+			return
+		_check(bones.get_parent() == segment and bones.get_bone_count() == 2 and segment.skin.get_bind_count() == 2, "Wrong newt tail skeleton")
+		if failed:
+			return
+		for index in 2:
+			_check(segment.skin.get_bind_bone(index) == index and segment.skin.get_bind_pose(index).is_equal_approx(Transform3D.IDENTITY), "Wrong newt tail rest binding")
+		var regions := [0, 0, 0]
+		for i in segment.mesh.get_surface_count():
+			var data := segment.mesh.surface_get_arrays(i)
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+			var indices: PackedInt32Array = data[Mesh.ARRAY_BONES]
+			_check(weights.size() == points.size() * 4 and indices.size() == weights.size(), "Missing tail influences")
+			if failed:
+				return
+			for k in points.size():
+				var slot := k * 4
+				var hold := weights[slot + 1]
+				_check(indices[slot] == 0 and indices[slot + 1] == 1, "Wrong newt tail binding")
+				_check(absf(weights[slot] + hold - 1.) < .0001 and weights[slot + 2] == 0. and weights[slot + 3] == 0., "Unbalanced newt tail weights")
+				_check(absf(hold - smoothstep(-.133, .047, points[k].z)) < .0001, "Incorrect tail transition on " + segment.name)
+				if points[k].z <= -.133:
+					regions[0] += 1
+				elif points[k].z >= .047:
+					regions[2] += 1
+				elif hold > .05 and hold < .95:
+					regions[1] += 1
+		_check(not regions.has(0), "Incomplete tail coverage on " + segment.name + str(regions))
+
+
+func _newt_flex(actor: ACTOR) -> void:
+	for j in 4:
+		var segment: MeshInstance3D = actor._creature._native.joint["Wake%d" % j]
+		var bones := segment.get_node(segment.skeleton) as Skeleton3D
+		var tip := bones.global_transform * bones.get_bone_global_pose(0)
+		var base := bones.global_transform * bones.get_bone_global_pose(1)
+		_check(tip.is_equal_approx(segment.global_transform), "Newt tail tip slipped on " + segment.name)
+		_check(base.basis.is_equal_approx(segment.get_parent_node_3d().global_basis) and base.origin.is_equal_approx(segment.global_position), "Newt tail root separated on " + segment.name)
+
+
 func _rig(kind: String, variant := "hunter") -> int:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -212,9 +258,11 @@ func _rig(kind: String, variant := "hunter") -> int:
 		_wolf_weights(actor)
 	elif kind == "goblin":
 		_goblin_weights(actor)
-		if failed:
-			actor.free()
-			return 0
+	elif kind == "kiln_newt":
+		_newt_weights(actor)
+	if failed:
+		actor.free()
+		return 0
 	var anchors := {}
 	for tip in RIG_TIPS[kind]:
 		for side in ["L", "R"] if "@" in tip else [""]:
@@ -231,6 +279,7 @@ func _rig(kind: String, variant := "hunter") -> int:
 	actor.phase = 0.
 	actor._process(1. / 60.)
 	actor.motion = 1.
+	var flex: Callable = {"wolf": _wolf_flex, "goblin": _goblin_flex, "kiln_newt": _newt_flex}.get(kind, Callable())
 	var first_pose := {}
 	var moving := {}
 	for tick in 48:
@@ -238,10 +287,8 @@ func _rig(kind: String, variant := "hunter") -> int:
 		var hit := maxf(0., sin((tick - 16) * PI / 16.))
 		var flinch := maxf(0., sin((tick - 32) * PI / 16.))
 		actor._creature.advance(actor, Vector3(0., 0., .075), .03, hit, flinch)
-		if kind == "wolf":
-			_wolf_flex(actor)
-		elif kind == "goblin":
-			_goblin_flex(actor)
+		if flex.is_valid():
+			flex.call(actor)
 		for part: MeshInstance3D in anchors:
 			var pose := part.global_transform
 			_check(pose.is_finite() and pose.basis.determinant() > .001, label + "collapsed " + part.name)
@@ -254,8 +301,7 @@ func _rig(kind: String, variant := "hunter") -> int:
 		_check(moving.has(part), label + "frozen " + part.name)
 	if kind == "goblin":
 		_goblin_throw(actor)
-	if kind in ["wolf", "goblin"]:
-		var flex := _wolf_flex if kind == "wolf" else _goblin_flex
+	if flex.is_valid():
 		for tick in 37:
 			actor._creature.fall(actor, 1. / 60.)
 			flex.call(actor)

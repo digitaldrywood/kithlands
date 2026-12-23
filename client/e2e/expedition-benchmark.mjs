@@ -47,6 +47,7 @@ const roost = process.env.FIELD_ROOST === "1";
 const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
 const forage = process.env.FIELD_FORAGE === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
+const newtFit = process.env.FIELD_NEWT_FIT === "1";
 const wolfFit = process.env.FIELD_WOLF_FIT === "1";
 const goblinFit = process.env.FIELD_GOBLIN_FIT === "1";
 const stoneFlight = process.env.FIELD_STONE_FLIGHT === "1";
@@ -76,7 +77,7 @@ const stagedFrames = neckRoster.length
       ? Math.ceil(enemyRoster.length / 6) * formViews.length
       : stoneFlight
         ? 17
-        : wolfFit || goblinFit
+        : wolfFit || goblinFit || newtFit
           ? 16
           : escapePath
             ? 39
@@ -964,7 +965,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -1057,6 +1058,7 @@ async function capture(dir) {
         (enemyRoster.length ? "&enemy_forms=1" : "") +
         (stoneFlight ? "&stone_flight=1" : "") +
         (goblinFit ? "&goblin_fit=1" : "") +
+        (newtFit ? "&newt_fit=1" : "") +
         (wolfFit ? "&wolf_fit=1" : "") +
         (escapePath ? "&escape_path=1" : "") +
         (forage ? "&forage=1" : "") +
@@ -1191,8 +1193,12 @@ async function capture(dir) {
             errors.push("Incorrect stone flight " + key);
         }
       }
-    } else if (wolfFit || goblinFit) {
-      const prefix = goblinFit ? "rook-goblin" : "fenn-wolf";
+    } else if (wolfFit || goblinFit || newtFit) {
+      const prefix = newtFit
+        ? "rook-newt"
+        : goblinFit
+          ? "rook-goblin"
+          : "fenn-wolf";
       for (const tick of [8, 16, 24, 32, 40, 48, 56, 60]) {
         const frame = String(tick).padStart(2, "0");
         const rigid = views.get(prefix + "rigid" + frame);

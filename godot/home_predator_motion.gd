@@ -15,6 +15,52 @@ var pivoting := false
 var departure := 0.
 var limbs: Array[Limb] = []
 var _feet := PackedVector4Array()
+var tail: Array[TailBend] = []
+
+
+class TailBend:
+	var segment: MeshInstance3D
+	var bones := Skeleton3D.new()
+
+	static func weighted(source: Mesh) -> ArrayMesh:
+		if source.has_meta(&"_tail_skin"):
+			var cached: ArrayMesh = source.get_meta(&"_tail_skin").get_ref()
+			if cached:
+				return cached
+		var mesh := ArrayMesh.new()
+		for surface in source.get_surface_count():
+			var data := source.surface_get_arrays(surface)
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var joints := PackedInt32Array()
+			var weights := PackedFloat32Array()
+			joints.resize(points.size() * 4)
+			weights.resize(points.size() * 4)
+			for index in points.size():
+				var hold := smoothstep(-.133, .047, points[index].z)
+				joints[index * 4 + 1] = 1
+				weights[index * 4] = 1. - hold
+				weights[index * 4 + 1] = hold
+			data[Mesh.ARRAY_BONES] = joints
+			data[Mesh.ARRAY_WEIGHTS] = weights
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+			mesh.surface_set_material(surface, source.surface_get_material(surface))
+		source.set_meta(&"_tail_skin", weakref(mesh))
+		return mesh
+
+	func _init(part: MeshInstance3D) -> void:
+		segment = part
+		bones.name = "TailFlex"
+		segment.add_child(bones)
+		bones.add_bone("Segment")
+		bones.add_bone("Root")
+		bones.set_bone_parent(1, 0)
+		bones.reset_bone_poses()
+		segment.mesh = weighted(segment.mesh)
+		segment.skin = bones.create_skin_from_rest_transforms()
+		segment.skeleton = segment.get_path_to(bones)
+
+	func flex() -> void:
+		bones.set_bone_pose_rotation(1, segment.quaternion.inverse())
 
 
 # Build straight from the two links in the imported rest pose. The toe
@@ -150,6 +196,9 @@ func bind(body: Node3D) -> void:
 	for node in body.find_children("*", "MeshInstance3D", true, false):
 		joint[str(node.name)] = node
 	mantis = joint.has("Fan")
+	if not mantis:
+		for j in 4:
+			tail.append(TailBend.new(joint["Wake%d" % j]))
 	_feet.resize(6)
 	span = .71 if mantis else .77
 	for side in ["L", "R"]:
@@ -171,6 +220,8 @@ func reset() -> void:
 	pivoting = false
 	for limb in limbs:
 		limb.reset_pivot()
+	for bend in tail:
+		bend.flex()
 
 
 func _adjusting(leg: Limb) -> bool:
@@ -290,12 +341,13 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 			var close := smoothstep(.24, .49, actor.attack) * (1. - smoothstep(actor.LUNGE_PEAK, .80, actor.attack))
 			gape = lerpf(gape, .036, close)
 		joint.Chin.rotation.x = gape
-		for j in 4:
-			joint["Wake%d" % j].rotation.x = (.36 - .045 * j) * (cast_pose.x + vent.x) + .047 * j * (cast_pose.y + vent.y)
-			joint["Wake%d" % j].rotation.y = (
+		for j in tail.size():
+			tail[j].segment.rotation.x = (.36 - .045 * j) * (cast_pose.x + vent.x) + .047 * j * (cast_pose.y + vent.y)
+			tail[j].segment.rotation.y = (
 				(.09 * sin(phase * 2.7 - j * .72) + .22 * motion * sin(step - .7 * j)) * (1. - .78 * stagger)
 				+ .08 * hit + (.16 - .035 * j) * stagger
 			)
+			tail[j].flex()
 	for side in ["L", "R"]:
 		var s := -1. if side == "L" else 1.
 		if mantis:
@@ -359,5 +411,6 @@ func fall(buckle: float, trail: float, slump: Callable) -> void:
 		slump.call(joint.Fan, Vector3(.39, -.18, 0.), trail)
 	else:
 		slump.call(joint.Chin, Vector3.ZERO, buckle)
-		for i in 4:
-			slump.call(joint["Wake%d" % i], Vector3(.075, .24, 0.), trail)
+		for bend in tail:
+			slump.call(bend.segment, Vector3(.075, .24, 0.), trail)
+			bend.flex()

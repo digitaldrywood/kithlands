@@ -334,6 +334,7 @@ func _tour() -> void:
 	var escape_path := false
 	var wolf_fit := false
 	var goblin_fit := false
+	var newt_fit := OS.get_environment("FIELD_NEWT_FIT") == "1"
 	var stone_flight := false
 	var archive_frames: Array = []
 	var necks: Array = []
@@ -431,6 +432,7 @@ func _tour() -> void:
 		escape_path = "escape_path=1" in flags
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
+		newt_fit = "newt_fit=1" in flags
 		stone_flight = "stone_flight=1" in flags
 		if "neck_fit=1" in flags:
 			necks = JSON.parse_string(JavaScriptBridge.get_interface("window").neckRoster)
@@ -559,8 +561,8 @@ func _tour() -> void:
 		route = ["fenn"]
 	elif forms or necks:
 		route = ["rook"]
-	elif wolf_fit or goblin_fit or stone_flight:
-		route = ["rook" if goblin_fit or stone_flight else "fenn"]
+	elif wolf_fit or goblin_fit or newt_fit or stone_flight:
+		route = ["rook" if goblin_fit or newt_fit or stone_flight else "fenn"]
 	elif escape_path:
 		route = ["fenn", "alden"]
 	elif forage:
@@ -606,8 +608,8 @@ func _tour() -> void:
 			await _enemy_forms(forms)
 		elif stone_flight:
 			await _stone_flight(snapshot)
-		elif wolf_fit or goblin_fit:
-			await _limb_fit(snapshot, goblin_fit)
+		elif wolf_fit or goblin_fit or newt_fit:
+			await _limb_fit(snapshot, goblin_fit, newt_fit)
 		elif escape_path:
 			await _escape_study(place)
 			game.set_process(true)
@@ -1343,21 +1345,25 @@ func _stone_flight(snapshot: Dictionary) -> void:
 	actor.free()
 
 
-func _limb_fit(snapshot: Dictionary, goblin: bool) -> void:
+func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool) -> void:
 	_at_rail(snapshot, true)
 	await get_tree().create_timer(.5).timeout
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
-	var actor = _wildlife(snapshot, true)
+	var actor = _wildlife(snapshot, not newt)
 	var camera: Camera3D = game.camera
 	camera.fov = 31. if goblin else 35.
 	actor.motion = 0. if goblin else 1.
-	var prefix := "rook-goblin" if goblin else "fenn-wolf"
+	var prefix := "rook-newt" if newt else ("rook-goblin" if goblin else "fenn-wolf")
 	var dt := 1. / 60.
 	for tick in 61:
 		var delta := Vector3.BACK * (1.55 if tick < 27 else 3.8) * dt
 		actor.phase += dt
+		if newt and tick >= 24:
+			delta = Vector3.ZERO
+			actor.motion = 0.
+			actor._creature._vent_goal = Vector2.RIGHT if tick < 40 else Vector2.UP if tick < 49 else Vector2.ZERO
 		if goblin:
 			actor.throwing = tick < 40
 			actor.attack = maxf(0., 1. - tick / 40.)
@@ -1375,8 +1381,17 @@ func _limb_fit(snapshot: Dictionary, goblin: bool) -> void:
 		if goblin:
 			target = actor._creature._parts.ElbowR.global_position
 			camera.global_position = target + actor.basis * Vector3(1.52, .18, .38) * actor._rest_scale.y
+		if newt:
+			target = actor._creature._native.joint.Wake1.global_position
+			camera.global_position = target + actor.basis * Vector3(-1.66, 1.22, -.91) * actor._rest_scale.y
 		_focus_study(target)
 		for fitted in [false, true]:
+			if newt:
+				for bend in actor._creature._native.tail:
+					if fitted:
+						bend.flex()
+					else:
+						bend.bones.reset_bone_poses()
 			for arm in actor._creature._arms:
 				if fitted:
 					arm.flex()
@@ -1393,7 +1408,8 @@ func _limb_fit(snapshot: Dictionary, goblin: bool) -> void:
 			if goblin:
 				sample.holding = actor._creature._stone.visible
 			_capture_motion(key, sample)
-			await _wait_for_capture(key)
+			if OS.has_feature("web"):
+				await _wait_for_capture(key)
 	actor.free()
 
 

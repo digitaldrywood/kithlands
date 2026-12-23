@@ -49,10 +49,7 @@ func _run() -> void:
 		var parts := {}
 		for node in a.rig.find_children("*", "MeshInstance3D", true, false):
 			if node.mesh and node.is_visible_in_tree():
-				var vertices := PackedVector3Array()
-				for j in node.mesh.get_surface_count():
-					vertices.append_array(node.mesh.surface_get_arrays(j)[Mesh.ARRAY_VERTEX])
-				parts[node] = vertices
+				parts[node] = _samples(node)
 		for slope in [Vector2.ZERO, Vector2(.17, -.13), Vector2(-.16, .19)]:
 			_sequence(a, parts, slope)
 		a.free()
@@ -124,15 +121,44 @@ func _sequence(a: Node3D, parts: Dictionary, slope: Vector2) -> void:
 	a._creature.revive(a.rig, a._rest_scale)
 
 
+func _samples(node: MeshInstance3D) -> Dictionary:
+	var points := PackedVector3Array()
+	var weights := PackedFloat32Array()
+	var tail := node.name.begins_with("Wake")
+	for i in node.mesh.get_surface_count():
+		var data := node.mesh.surface_get_arrays(i)
+		points.append_array(data[Mesh.ARRAY_VERTEX])
+		if tail and data[Mesh.ARRAY_WEIGHTS] != null:
+			weights.append_array(data[Mesh.ARRAY_WEIGHTS])
+	var bones := node.get_node_or_null(node.skeleton) as Skeleton3D if tail else null
+	if tail and (not bones or not node.skin or weights.size() != points.size() * 4):
+		push_error("Missing newt tail skin on " + node.name)
+		failed = true
+		bones = null
+	return {"points": points, "weights": weights, "bones": bones}
+
+
 func _height(parts: Dictionary, normal: Vector3) -> float:
 	var low := INF
 	for node in parts:
-		var pose: Transform3D = node.global_transform
-		var n := pose.basis.transposed() * normal
-		var depth := INF
-		for p: Vector3 in parts[node]:
-			depth = minf(depth, n.dot(p))
-		low = minf(low, depth + pose.origin.dot(normal))
+		var sample: Dictionary = parts[node]
+		var points: PackedVector3Array = sample.points
+		var bones: Skeleton3D = sample.bones
+		if bones:
+			var skin: Skin = node.skin
+			var segment := bones.global_transform * bones.get_bone_global_pose(skin.get_bind_bone(0)) * skin.get_bind_pose(0)
+			var parent := bones.global_transform * bones.get_bone_global_pose(skin.get_bind_bone(1)) * skin.get_bind_pose(1)
+			var weights: PackedFloat32Array = sample.weights
+			for i in points.size():
+				var p := (segment * points[i]).lerp(parent * points[i], weights[4 * i + 1])
+				low = minf(low, normal.dot(p))
+		else:
+			var pose: Transform3D = node.global_transform
+			var n := pose.basis.transposed() * normal
+			var depth := INF
+			for p in points:
+				depth = minf(depth, n.dot(p))
+			low = minf(low, depth + pose.origin.dot(normal))
 	return low
 
 
@@ -254,10 +280,7 @@ func _appendages(actor: ACTOR) -> Dictionary:
 	var names := ["HammerL", "HammerR", "Fan"] if actor.kind == "reef_mantis" else ["Wake0", "Wake1", "Wake2", "Wake3", "Chin"]
 	for key in names:
 		var node: MeshInstance3D = actor._creature._native.joint[key]
-		var vertices := PackedVector3Array()
-		for surface in node.mesh.get_surface_count():
-			vertices.append_array(node.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
-		parts[node] = vertices
+		parts[node] = _samples(node)
 	return parts
 
 
