@@ -63,10 +63,8 @@ func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeS
 		}
 		guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())
 		damage := f.incomingDamage(e, j, f.announcedPower(e), true, guarded)
-		if hits.total == 0 || deadline < max(combatStep, hits.firstAt)-impactTolerance {
-			hits.first = damage
-		}
 		if hits.total == 0 || e.Remaining < hits.firstAt {
+			hits.first = damage
 			hits.firstAt = e.Remaining
 		}
 		hits.total += damage
@@ -126,7 +124,7 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 			totals[j] += damage
 			m, next := &frame.Party[j], &imminent[j]
 			if next.total == 0 || deadline < next.firstAt-impactTolerance {
-				*next = impactDamage{first: damage, firstAt: deadline}
+				*next = impactDamage{firstAt: deadline}
 				m.ImpactGuarded = guarded
 			}
 			if deadline <= next.firstAt+impactTolerance {
@@ -134,6 +132,7 @@ func (f *fieldSession) forecast(frame *fieldFrame) {
 				m.ImpactGuarded = m.ImpactGuarded && guarded
 			}
 			if m.Impact == 0 || e.Remaining < m.Impact {
+				next.first = damage
 				m.Impact = e.Remaining
 				m.ImpactDuration = e.Duration
 			}

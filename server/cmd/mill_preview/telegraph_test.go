@@ -174,7 +174,8 @@ func TestImpactWithinStep(t *testing.T) {
 	}
 }
 
-func TestImpactSharedStepRescue(t *testing.T) {
+func pairedImpacts(t *testing.T, lightAt, heavyAt, mana float64) (*fieldSession, int, int) {
+	t.Helper()
 	f, first := startProfileFight(t, mixedParty(t))
 	second := &f.Foes[1]
 	second.point, second.Chasing, second.Level = first.point, true, 5
@@ -182,12 +183,12 @@ func TestImpactSharedStepRescue(t *testing.T) {
 	f.Members[healer] = f.anchor().add(point{X: -2})
 	f.Members[striker] = f.Members[healer]
 	f.Progress.HP[striker] = 1
-	f.Attack[healer], f.Mana[healer] = 0, 10
+	f.Attack[healer], f.Mana[healer] = 0, mana
 	p := f.profilePair(healer).Normal
 	p.Heal = 85
 	setProfile(t, f, healer, "normal", p)
-	f.markCast(first, f.combatSpec(first.fieldEnemy).Cast, combatStep+.04, 1, f.anchor())
-	f.markCast(second, f.combatSpec(second.fieldEnemy).Cast, combatStep+.02, 1, f.anchor())
+	f.markCast(first, f.combatSpec(first.fieldEnemy).Cast, lightAt, 1, f.anchor())
+	f.markCast(second, f.combatSpec(second.fieldEnemy).Cast, heavyAt, 1, f.anchor())
 	f.Cooldowns["intercede:"+f.Lineup[tank]] = 2
 	light := f.incomingDamage(first, tank, f.announcedPower(first), true, false)
 	heavy := f.incomingDamage(second, tank, f.announcedPower(second), true, false)
@@ -196,6 +197,50 @@ func TestImpactSharedStepRescue(t *testing.T) {
 		t.Fatal("expected protection order to matter", light, heavy, lethal)
 	}
 	f.Progress.HP[tank] = lethal
+	return f, light, heavy
+}
+
+func TestImpactSplitStepRescue(t *testing.T) {
+	for _, times := range [][2]float64{{.09, .07}, {.07, .09}, {.09, .09}} {
+		for _, step := range []float64{.05, .025} {
+			f, light, heavy := pairedImpacts(t, times[0], times[1], 0)
+			want := f.intercedeDamage(light) + heavy
+			if times[1] < times[0] {
+				want = light + f.intercedeDamage(heavy)
+			}
+			hp := f.Progress.HP[tank]
+			f.fight(combatStep)
+			warning := f.frame(false).Party[tank]
+			for elapsed := 0.; elapsed < combatStep; elapsed += step {
+				f.fight(step)
+			}
+			if warning.ImpactDamage != want || warning.ImpactLethal != (want >= hp) || f.Progress.HP[tank] != hp-want {
+				t.Errorf("light/heavy %v step %v expected %d damage from %d HP, warned %d and ended at %d HP", times, step, want, hp, warning.ImpactDamage, f.Progress.HP[tank])
+			}
+		}
+	}
+}
+
+func TestImpactSplitStepTriage(t *testing.T) {
+	for _, step := range []float64{.05, .025} {
+		f, light, heavy := pairedImpacts(t, .09, .07, 10)
+		want := f.Progress.HP[tank] - light - f.intercedeDamage(heavy)
+		f.fight(combatStep)
+		if f.Progress.HP[striker] <= 1 {
+			t.Fatal("healer overlooked the critical striker when the tank could survive")
+		}
+		for elapsed := 0.; elapsed < combatStep; elapsed += step {
+			f.fight(step)
+		}
+		if f.Progress.HP[tank] != want {
+			t.Errorf("step %v expected tank at %d HP, got %v", step, want, f.Progress.HP)
+		}
+	}
+}
+
+func TestImpactSharedStepRescue(t *testing.T) {
+	f, light, heavy := pairedImpacts(t, .09, .09, 10)
+	lethal := f.Progress.HP[tank]
 	f.fight(combatStep)
 	before := f.Progress.HP
 	warning := f.frame(false).Party[tank]
@@ -257,8 +302,9 @@ func TestImpactSharedProtection(t *testing.T) {
 		t.Fatal("staggered forecast counted protection twice", m.ImpactTotal, total)
 	}
 	first.Remaining, second.Remaining = .04, .02
-	if m := f.frame(false).Party[tank]; m.ImpactDamage != total || m.ImpactTotal != 0 || m.Impact != .02 || f.Cooldowns[key] != 2 {
-		t.Fatal("shield should absorb the first enemy processed on a shared step", m.ImpactDamage, total)
+	earlier := damage(first) + f.intercedeDamage(damage(second))
+	if m := f.frame(false).Party[tank]; m.ImpactDamage != earlier || m.ImpactTotal != 0 || m.Impact != .02 || f.Cooldowns[key] != 2 {
+		t.Fatal("shield should absorb the earlier impact on a shared step", m.ImpactDamage, earlier)
 	}
 	first.Remaining, second.Remaining = 1, 1+2*combatStep
 	f.Cooldowns[key] = first.Remaining + combatStep

@@ -1330,7 +1330,24 @@ func (f *fieldSession) fight(dt float64) {
 		}
 	}
 	previousLeader := f.Leader
+	var slots, order []int
 	for i := range f.Foes {
+		e := &f.Foes[i]
+		if liveBlast(e) && !e.Returning && e.Remaining <= dt+impactTolerance {
+			slots = append(slots, i)
+		}
+	}
+	if len(slots) > 1 {
+		order = slices.Clone(slots)
+		slices.SortStableFunc(order, func(a, b int) int {
+			return cmp.Compare(f.Foes[a].Remaining, f.Foes[b].Remaining)
+		})
+	}
+	for i := range f.Foes {
+		if len(order) > 0 && i == slots[0] {
+			i = order[0]
+			slots, order = slots[1:], order[1:]
+		}
 		f.advanceFoe(i, dt)
 		if f.departed() {
 			return
