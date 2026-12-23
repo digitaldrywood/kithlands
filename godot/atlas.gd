@@ -147,6 +147,20 @@ func layout() -> void:
 	queue_redraw()
 
 
+func training_site() -> Dictionary:
+	var best := INF
+	var camp := {}
+	for site in world.get("sites", []):
+		if site.get("kind") not in ["rest", "recruit"] or not _on_layer(site):
+			continue
+		var point := world_point(site)
+		var distance := center.distance_squared_to(point)
+		if distance < best and fog.known(point):
+			best = distance
+			camp = site
+	return camp
+
+
 func _map_site(site: Dictionary) -> Dictionary:
 	if _verse_guard(site) and tracked.get("label"):
 		var guard := site.duplicate()

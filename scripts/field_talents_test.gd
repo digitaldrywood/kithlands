@@ -24,11 +24,19 @@ func _run() -> void:
 		],
 		"techniques": []
 	}
-	for i in 4:
+	for i in 34:
 		book.choices.append({
 			"name": "Branch %d" % i, "detail": "New path", "learned": false,
 			"reason": "Requires another choice."
 		})
+	book.trees = ["Sentinel", "Duelist", "Vanguard"]
+	book.at_camp = true
+	book.max_points = 51
+	for choice in book.choices:
+		choice.rank = int(choice.learned)
+		choice.max_rank = 5
+		choice.requires = []
+	book.choices[1].requires = [0]
 	for i in 2:
 		book.techniques.append({
 			"name": "Fork %d" % i, "detail": "Distinct benefit %d" % i,
@@ -50,22 +58,27 @@ func _run() -> void:
 		for branch in 3:
 			var top := view.options[branch * 2]
 			var bottom := view.options[branch * 2 + 1]
-			assert(top.position.x == bottom.position.x and top.get_rect().end.y < bottom.position.y)
-			assert(top.find_valid_focus_neighbor(SIDE_BOTTOM) == bottom)
+			assert(top.get_rect().end.x < bottom.position.x and top.position.y == bottom.position.y)
+			assert(top.find_valid_focus_neighbor(SIDE_RIGHT) == bottom)
+			for slot in 12:
+				var b := view.options[view._index(branch, slot)]
+				assert(view.paths.get_rect().encloses(b.get_rect()))
+				for other in view.options:
+					assert(b == other or not b.get_rect().intersects(other.get_rect()))
 			assert(top.focus_mode == Control.FOCUS_ALL and bottom.focus_mode == Control.FOCUS_ALL)
 		if size_px == Vector2(948, 490):
 			assert(view.get_v_scroll_bar().max_value <= view.size.y)
-			assert(view.learn.get_global_rect().get_center() == Vector2(774, 389))
+			assert(view.learn.get_global_rect().get_center() == Vector2(782, 389))
 		assert(view.selected == 1 and view.milestone.text.contains("55 XP"))
 		assert(view.options[1].tooltip_text.is_empty())
 		assert(view.options[1].accessibility_description == book.choices[1].detail)
-		assert(view.options[3].tooltip_text == book.choices[3].detail)
+		assert(view.options[3].tooltip_text.contains(book.choices[3].detail))
 		view.learn.pressed.emit()
 		assert(commands == PackedStringArray(["upgrade-token"]))
 		view.options[3].pressed.emit()
 		assert(view.options[3].tooltip_text.is_empty())
-		assert(view.options[1].tooltip_text == book.choices[1].detail)
-		assert(view.learn.disabled and view.description.text.contains("Requires another"))
+		assert(view.options[1].tooltip_text.contains(book.choices[1].detail))
+		assert(view.learn.disabled and view.guide.text.contains("Requires another"))
 		view.swap.pressed.emit()
 		assert(view.advanced and view.learn.disabled and view.milestone.text.contains("359 XP"))
 		for index in 2:

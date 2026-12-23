@@ -2175,7 +2175,7 @@ for (const [hero, skill] of subjects) {
         );
         await page.keyboard.press("c");
         await page.waitForTimeout(500);
-        await page.mouse.click(297, 185);
+        await page.mouse.click(391, 138);
         await shot("solo-powers");
         await page.mouse.click(310, 448);
         await shot("solo-role");

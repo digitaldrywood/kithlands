@@ -501,6 +501,15 @@ func _check_service_map() -> void:
 		"leader": 0, "party": [{"x": -1., "z": 2.}], "survey_rev": 1,
 		"surveyed": [[-1, 0]], "hide_objective": true
 	})
+	var rest := {"id":"rest", "kind":"rest", "name":"Inn", "x":1., "z":2.}
+	var flag := {"id":"flag", "kind":"recruit", "name":"Banner", "x":-1., "z":2.}
+	chart.world.sites.append_array([rest, flag, {"id":"unseen", "kind":"rest", "x":36., "z":2.}])
+	check(chart.training_site() == flag, "Nearest training site")
+	flag.story = "far"
+	check(chart.training_site() == rest, "Training on current map")
+	chart.world.sites = [kitchen, quest, chart.world.sites.back()]
+	check(chart.training_site().is_empty(), "Training must respect fog")
+	chart.world.sites = [kitchen, quest]
 	chart.toggle(kitchen)
 	chart.story = {"id": "shore", "x": -12., "z": 19., "d": 260.}
 	chart.chart_switch = Rect2(chart.map.end + Vector2(5, -60), Vector2(90, 44))

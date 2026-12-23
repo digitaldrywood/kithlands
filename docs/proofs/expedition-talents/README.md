@@ -1,4 +1,6 @@
-# Party talents and techniques
+# Original party talents and techniques
+
+This records the earlier interface. See [ranked talents](../../EXPEDITION_PROGRESS.md#december-23--ranked-talents) for the current controls, point budget and class trees.
 
 Open **Party → Talents** at camp. Select a hero and a talent. The first
 available choice is selected when changing builds. The learn button names

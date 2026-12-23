@@ -3,8 +3,10 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"math"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -44,12 +46,12 @@ func TestTalentBranches(t *testing.T) {
 		t.Fatal("stale purchase")
 	}
 	trainNode(t, f, "alden", 1)
-	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, 10, true, f.guarded(0)) != 7 {
+	if f.talentFrame("alden").Choices[2].Action != "" || f.mitigate(0, 10, true, f.guarded(0)) != 9 {
 		t.Fatal("overspent or no mitigation")
 	}
 	f.cast("guard")
-	if f.Shield != 5 {
-		t.Fatal("missing extra guard second")
+	if f.Shield != 4.2 {
+		t.Fatal("missing guard rank")
 	}
 	path := filepath.Join(t.TempDir(), "talents.json")
 	if err := f.save(path); err != nil {
@@ -109,7 +111,7 @@ func TestTalentRoles(t *testing.T) {
 	if !f.mesh.clear(f.Members[striker], e.point) {
 		t.Fatal("no clear five-metre shot for Rook")
 	}
-	if damage := f.attackImpact(e, striker, 40, "spark"); damage != 42 {
+	if damage := f.attackImpact(e, striker, 40, "spark"); damage != 41 {
 		t.Fatal("ranged damage", damage)
 	}
 	if f.threatTarget(e, 0) != striker {
@@ -120,17 +122,17 @@ func TestTalentRoles(t *testing.T) {
 		t.Fatal("challenge failed to pull attention")
 	}
 	f.Progress.HP[0] = 1
-	if f.healingImpact(2, 0, 10) != 20 {
+	if f.healingImpact(2, 0, 10) != 13 {
 		t.Fatal("rescue bonus")
 	}
 	for _, s := range f.frame(false).Skills {
 		switch s.ID {
 		case "mend":
-			if s.Cost != 19 || s.Cooldown != 6.5 {
+			if s.Cost != 22 || s.Cooldown != 7.5 {
 				t.Fatal("wrong trained heal", s)
 			}
 		case "spark":
-			if s.Cooldown != 4 || s.Duration > .41 {
+			if s.Cooldown != 4.7 || math.Abs(s.Duration-.85) > .0001 {
 				t.Fatal("wrong trained spell", s)
 			}
 		}
@@ -142,7 +144,7 @@ func TestTalentClassRoster(t *testing.T) {
 	for _, h := range f.heroes {
 		f.unlock(h.ID)
 		v := f.talentFrame(h.ID)
-		if len(v.Choices) != 6 || v.Choices[4].Name == "" {
+		if len(v.Choices) != 36 || v.Choices[4].Name == "" {
 			t.Fatal("missing career talents", h.Title)
 		}
 	}
@@ -351,5 +353,164 @@ func TestAbilityRoadmapSave(t *testing.T) {
 	}
 	if !slices.Equal(rows, g.abilityRoadmap("mira")) {
 		t.Fatal("progression changed on reload")
+	}
+}
+
+func TestTalentTreeCareers(t *testing.T) {
+	for _, hero := range trainingCareers(fresh(t)) {
+		t.Run(hero.ClassID, func(t *testing.T) {
+			f := marchingTrio(t)
+			for _, h := range f.heroes {
+				f.unlock(h.ID)
+			}
+			f.changeClass(hero.ID + ":" + hero.ClassID)
+			f.swap(hero.ID)
+			book := f.rules.Mastery.Trees
+			f.awardXP(book.Steps[len(book.Steps)-1])
+			if f.hero(hero.ID).ClassID != hero.ClassID {
+				t.Fatal("wrong class")
+			}
+			i := f.roleIndex(f.roleOrder(hero.Role))
+			for tree := range 3 {
+				v := f.talentFrame(hero.ID)
+				if !v.AtCamp || v.MaxPoints != 51 || v.Available != 51 || len(v.Trees) != 3 || v.Trees[tree] == "" {
+					t.Fatal("expected three trees at camp")
+				}
+				for local, limit := range book.Ranks {
+					n := talentIndex(tree, local)
+					spec := book.Classes[hero.ClassID].tree[n]
+					base := f.talent(i, spec.Kind)
+					for rank := 1; rank <= limit; rank++ {
+						c := v.Choices[n]
+						if c.Tree != tree || c.Action == "" || c.MaxRank != limit || c.Rank != rank-1 || c.NextDetail == "" || strings.Contains(c.NextDetail, "#") {
+							t.Fatal("invalid preview", n, c)
+						}
+						f.chooseMastery(strings.TrimPrefix(c.Action, "mastery:"))
+						v = f.talentFrame(hero.ID)
+						changed := v.Choices[n]
+						if changed.Rank != rank || changed.Detail != c.NextDetail || rank > 1 && changed.Detail == c.Detail || (changed.Action == "") != (rank == limit) {
+							t.Fatal("invalid upgrade", n, c, changed)
+						}
+						if got := f.talent(i, spec.Kind) - base; math.Abs(got-spec.power(rank, limit)) > .00001 {
+							t.Fatal("incorrect combat bonus", n, c, got)
+						}
+					}
+				}
+				if v.TreeSpent[tree] != v.Spent || v.Techniques[0].Action == "" || v.Techniques[0].Learned {
+					t.Fatal("wrong specialization")
+				}
+				if err := f.checkTraining(&f.expedition); err != nil {
+					t.Fatal(err)
+				}
+				pulse(f, fieldCommand{Action: v.Reset})
+			}
+		})
+	}
+}
+
+func TestTalentSaveWithSpecialty(t *testing.T) {
+	f := marchingTrio(t)
+	id := f.Lineup[0]
+	book := f.rules.Mastery.Trees
+	f.awardXP(book.Steps[len(book.Steps)-1])
+	slot := book.Classes[f.hero(id).Trait].Slot
+	track := f.Masteries[id]
+	track.Builds[slot] = 0xb3
+	f.Masteries[id] = track
+	if err := f.checkTraining(&f.expedition); err != nil {
+		t.Fatal(err)
+	}
+	v := f.talentFrame(id)
+	if !v.Techniques[1].Learned || v.Spent != 4 || v.Choices[0].Rank != 1 || v.Choices[6].Action != "" {
+		t.Fatal("legacy migration failed")
+	}
+	trainNode(t, f, id, 0)
+	retry := f.talentFrame(id).Choices[0].Action
+	pulse(f, fieldCommand{Action: retry})
+	pulse(f, fieldCommand{Action: retry})
+	if f.talentFrame(id).Choices[0].Rank != 3 {
+		t.Fatal("stale rank action replayed")
+	}
+	for _, tree := range []int{2, 0} {
+		for local := range treeSize {
+			n := talentIndex(tree, local)
+			for {
+				v = f.talentFrame(id)
+				if v.Available == 0 || v.Choices[n].Action == "" {
+					break
+				}
+				trainNode(t, f, id, n)
+			}
+		}
+	}
+	track = f.Masteries[id]
+	if !book.validBuild(&track, slot) {
+		t.Fatal("invalid completed build")
+	}
+	track.Training = book.Steps[len(book.Steps)-1] - 1
+	if book.validBuild(&track, slot) {
+		t.Fatal("accepted overspend")
+	}
+	for _, bad := range []string{"1", strings.Repeat("9", 36), strings.Repeat("0", 36), "110011" + strings.Repeat("0", 29) + "1"} {
+		track = f.Masteries[id]
+		track.Ranks[slot] = bad
+		if book.validBuild(&track, slot) {
+			t.Fatal("accepted invalid ranks", bad)
+		}
+	}
+	file := filepath.Join(t.TempDir(), "talents.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v = g.talentFrame(id)
+	if !v.Choices[35].Learned || v.Spent != 51 || v.Available != 0 || v.Next != 0 || !v.Techniques[1].Learned || v.Choices[2].Action != "" {
+		t.Fatal("lost build")
+	}
+	if k, rank := g.activeTechnique(0); k.Name != v.Techniques[1].Name || rank != 3 {
+		t.Fatal("wrong technique after spending points", k, rank)
+	}
+	last := 0
+	for _, row := range g.abilityRoadmap(id) {
+		if row.Kind == "talent" || row.Kind == "technique" {
+			if row.XP < last || !row.Learned {
+				t.Fatal("wrong training order or rank", row)
+			}
+			last = row.XP
+		}
+	}
+	pulse(g, fieldCommand{Action: v.Reset})
+	if g.Masteries[id].Builds[slot] != 0 || g.Masteries[id].Ranks[slot] != "" || g.talentFrame(id).Available != 51 {
+		t.Fatal("incomplete refund")
+	}
+}
+
+func TestTalentHealthAndBossEffects(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(350)
+	class := f.rules.Mastery.Trees.Classes[f.hero("alden").ClassID]
+	class.tree = slices.Clone(class.tree)
+	f.rules.Mastery.Trees.Classes[f.hero("alden").ClassID] = class
+	for n, kind := range []string{"fury", "slayer", "resolve"} {
+		class.tree[n].Kind, class.tree[n].Value = kind, float64((n+2)*f.rules.Mastery.Trees.Ranks[talentPositions[n].local])
+		trainNode(t, f, "alden", n)
+	}
+	foe := &foeState{}
+	foe.Kind, foe.HP, foe.MaxHP = "goblin", 20, 20
+	hp := f.member(f.Progress, 0).MaxHP
+	f.Progress.HP[0] = (hp + 1) / 2
+	if f.attackImpact(foe, 0, 10, "attack") != 10 || f.mitigate(0, 10, false, false) != 10 {
+		t.Fatal("health effects active above threshold")
+	}
+	f.Progress.HP[0]--
+	if f.attackImpact(foe, 0, 10, "attack") != 12 || f.mitigate(0, 10, false, false) != 6 || f.mitigate(0, 3, false, false) != 1 {
+		t.Fatal("low health bonuses")
+	}
+	foe.Kind = "warden_hound"
+	if f.attackImpact(foe, 0, 10, "attack") != 15 {
+		t.Fatal("named boss did not trigger slayer")
 	}
 }

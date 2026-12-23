@@ -19,6 +19,11 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 const fixture = read(process.argv[3]);
 const starter = process.argv.includes("--starter");
+const directions = process.argv.includes("--directions");
+if (directions) {
+  assert(starter);
+  fixture.surveyed.push([-85, 0]);
+}
 if (starter) {
   assert.deepEqual(fixture.Lineup, ["alden", "", ""]);
   assert.equal(fixture.Progress.XP, 0);
@@ -190,51 +195,69 @@ try {
     changed("book-detail", "book-later", "486x384+156+237");
     await choose(886, 61);
     await checkBook("", "book-talents");
+    await choose(1018, 61);
+    await checkBook("", "party-tab");
+    changed("book-talents", "party-tab", desktop);
     await choose(733, 61);
-    await checkBook("alden", "book-back");
-    changed("book-talents", "book-back", desktop);
-    await choose(769, 137);
-    await checkBook("alden", "book-training");
-    await choose(1027, 137);
-    await checkBook("alden", "book-lessons");
-    await choose(512, 137);
-    await checkBook("alden", "book-class");
-    changed("book-training", "book-class", desktop);
-    changed("book-alden", "book-detail", desktop);
-    await choose(530, 524);
-    await checkBook("", "book-technique");
-    await choose(733, 61);
-    await checkBook("alden");
-    if (starter) {
-      await choose(512, 137);
-      await checkBook("alden", "starter-tree");
-      await choose(403, 344);
-      await checkBook("alden", "starter-upgrade");
-      changed("starter-tree", "starter-upgrade", desktop);
-      assert.equal(read(save).Progress.XP, 0);
+    if (directions) {
+      assert(!start.at_camp);
+      await choose(886, 61);
+      await shot("away");
+      await choose(966, 634);
+      await shot("directions");
+      changed("away", "directions", desktop);
+      assert.deepEqual(errors, []);
+      console.log("Training directions passed");
     } else {
-      await choose(216, 61);
-      await checkBook("rook", "book-rook");
-      changed("book-back", "book-rook", desktop);
-      await page.setViewportSize({ width: 840, height: 1020 });
-      await shot("portrait-rook");
-      await choose(274, 59, true);
-      await checkBook("mira", "portrait-mira");
-      changed("portrait-rook", "portrait-mira", "528x265+155+675");
-      await choose(699, 53, true);
-      await checkBook("");
-      await page.keyboard.press("n");
-      await checkBook("", "portrait-talents");
-      await page.keyboard.press("Escape");
-      await talents();
-      await page.keyboard.press("p");
-      await checkBook("alden", "portrait-alden");
-      changed("portrait-talents", "portrait-alden", "528x265+155+675");
-      for (const id of fixture.Lineup) {
-        assert.deepEqual(
-          read(save).Masteries[id].Builds,
-          fixture.Masteries[id].Builds,
-        );
+      await checkBook("alden", "book-back");
+      changed("book-talents", "book-back", desktop);
+      await choose(769, 137);
+      await checkBook("alden", "book-training");
+      await choose(1027, 137);
+      await checkBook("alden", "book-lessons");
+      await choose(512, 137);
+      await checkBook("alden", "book-class");
+      changed("book-training", "book-class", desktop);
+      changed("book-alden", "book-detail", desktop);
+      await choose(530, 524);
+      await checkBook("", "book-technique");
+      await choose(733, 61);
+      await checkBook("alden");
+      if (starter) {
+        await choose(512, 137);
+        await checkBook("alden", "starter-tree");
+        await choose(403, 344);
+        await checkBook("alden", "starter-upgrade");
+        changed("starter-tree", "starter-upgrade", desktop);
+        assert.equal(read(save).Progress.XP, 0);
+      } else {
+        await choose(216, 61);
+        await checkBook("rook", "book-rook");
+        await page.keyboard.press("c");
+        await checkBook("", "party-rook");
+        await page.keyboard.press("p");
+        await checkBook("rook", "return-rook");
+        changed("book-back", "book-rook", desktop);
+        await page.setViewportSize({ width: 840, height: 1020 });
+        await shot("portrait-rook");
+        await choose(274, 59, true);
+        await checkBook("mira", "portrait-mira");
+        changed("portrait-rook", "portrait-mira", "528x265+155+675");
+        await choose(699, 53, true);
+        await checkBook("");
+        await page.keyboard.press("n");
+        await checkBook("", "portrait-talents");
+        await page.keyboard.press("Escape");
+        await talents();
+        await page.keyboard.press("p");
+        await checkBook("alden", "portrait-alden");
+        changed("portrait-talents", "portrait-alden", "528x265+155+675");
+        for (const id of fixture.Lineup) {
+          assert.deepEqual(
+            read(save).Masteries[id].Builds,
+            fixture.Masteries[id].Builds,
+          );
+        }
       }
     }
     assert.deepEqual([...leaders], [0]);
@@ -242,25 +265,36 @@ try {
     assert.deepEqual(errors, []);
     console.log("Progression map checks passed");
   } else {
-    assert.equal(start.available, 4);
+    assert.equal(start.max_points, 51);
+    assert.equal(start.choices.length, 36);
+    assert.equal(start.trees.length, 3);
+    assert(start.at_camp && start.available >= 7);
     await page.keyboard.press("c");
-    await talents();
-    await choose(384, 183);
+    await shot("party");
+    await choose(884, 642);
     await shot("open");
-    await choose(669, 495);
+    await choose(238, 649);
     await shot("requires");
-    for (const [i, [x, y]] of [
-      [235, 308],
-      [235, 495],
-      [452, 308],
-      [452, 495],
-    ].entries()) {
-      await choose(x, y);
+    assert.equal((await talents()).spent, 0);
+    for (let spent = 1; spent <= 7; spent++) {
+      const index = spent <= 5 ? 0 : 6;
+      const before = await talents();
+      const node = before.choices[index];
+      assert(node.action && node.next_detail);
+      if (spent < 6) assert(!before.choices[6].action);
+      await choose(182, spent <= 5 ? 259 : 324);
       await choose(966, 575);
-      const updated = await talents((t) => t.choices[i].learned);
-      assert.equal(updated.available, 3 - i);
-      console.log(updated.choices[i].name, updated.spent);
+      const updated = await talents((t) => t.spent === spent);
+      assert.equal(updated.choices[index].rank, node.rank + 1);
+      assert.equal(updated.choices[index].detail, node.next_detail);
+      assert.equal(updated.available, start.available - spent);
+      assert.deepEqual(updated.tree_spent, [spent, 0, 0]);
+      if (spent === 2 || spent === 5 || spent === 7)
+        await shot("rank-" + spent);
     }
+    await choose(1018, 61);
+    await shot("trained-party");
+    await choose(886, 61);
     await choose(674, 149);
     await shot("compare");
     await choose(614, 423);
@@ -277,18 +311,20 @@ try {
     await shot("cancel");
     await choose(420, 936, true);
     await choose(420, 936, true);
-    const cleared = await talents((t) => t.available === 4);
+    const cleared = await talents((t) => t.available === start.available);
     assert(!cleared.techniques.some((t) => t.learned));
     await shot("reset");
     await choose(615, 205, true);
-    await choose(620, 335, true);
+    await choose(570, 309, true);
     await choose(420, 876, true);
     await talents((t) => t.choices[4].learned);
+    await choose(420, 876, true);
+    await talents((t) => t.choices[4].rank === 2);
     await shot("changed");
     const saved = await enter();
     assert(
-      saved.choices[4].learned &&
-        saved.available === 3 &&
+      saved.choices[4].rank === 2 &&
+        saved.available === start.available - 2 &&
         !saved.techniques.some((t) => t.learned),
     );
     assert.deepEqual(errors, []);

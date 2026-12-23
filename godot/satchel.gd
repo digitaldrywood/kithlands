@@ -27,7 +27,8 @@ const Journal := preload("res://field_journal.gd")
 var garden := preload("res://garden_guide.gd").new()
 var grimoire := preload("res://grimoire.gd").new()
 var book := preload("res://spellbook.gd").new()
-var book_button := Button.new()
+var company := preload("res://party_sheet.gd").new()
+var party_key := ""
 var reading_book := false
 var training := preload("res://talents.gd").new()
 const Equipment := preload("res://equipment.gd")
@@ -244,16 +245,14 @@ func _ready() -> void:
 		details.add_child(control)
 	shade.add_child(grimoire)
 	grimoire.hide()
-	grimoire.choose.connect(_select)
-	grimoire.leave.connect(func(): _filter(0, selection))
+	grimoire.choose.connect(_choose_member)
+	grimoire.open_page.connect(_open_grimoire)
 	grimoire.dismiss.connect(close_all)
-	grimoire.flip.connect(_toggle_book)
 	grimoire.content.add_child(book)
 	book.inspect_technique.connect(_inspect_technique)
-	details.add_child(book_button)
-	_button(book_button, "Spellbook   P", _toggle_book)
-	book_button.focus_mode = Control.FOCUS_ALL
-	book_button.add_theme_font_size_override("font_size", 15)
+	book.inspect_talents.connect(_open_grimoire.bind("talents"))
+	grimoire.content.add_child(company)
+	company.setup(self)
 	grimoire.content.add_child(training)
 	training.ordered.connect(ordered.emit)
 	details.add_child(garden)
@@ -908,6 +907,10 @@ func close_all() -> void:
 
 
 func handle_escape() -> void:
+	if company.menu.is_visible_in_tree():
+		company.menu.hide()
+		company.options.grab_focus()
+		return
 	if page == "equipment" and equipment.dismiss_panel():
 		return
 	if report.visible:
@@ -1027,14 +1030,15 @@ func _layout() -> void:
 	var dh := details.size.y
 	_place(panorama, 2, 2, dw - 4, 100)
 	_place(illustration, 20, 19, 74, 74)
-	_place(heading, 108, 9, dw - (268 if page == "party" and category in [0, 1, 2] else 122), 56)
-	_place(book_button, dw - 148, 15, 132, 42)
+	_place(heading, 108, 9, dw - 122, 56)
 	_place(subtitle, 108, 68, dw - 122, 26)
 	_place(lore, 22, 112, dw - 40, dh - 201)
 	_place_actions()
 	notice.add_theme_font_size_override("font_size", 17)
 	_place(notice, 20, h - 48, w - 40, 36)
 	_place(crafted_button, 20, h - 51, w - 40, 40)
+	if page == "party":
+		company.fit(self)
 	if page == "craft" and notebook.expanded:
 		notebook.reveal.call_deferred(self)
 	if page == "quests":
@@ -1101,7 +1105,8 @@ func show_page(id: String, destination := "") -> void:
 	var powers := id == "powers"
 	var spellbook := id == "spellbook"
 	var talents := id == "talents"
-	var studying := selection if visible and page == "party" and category == 2 else ""
+	if not visible or page != "party":
+		party_key = ""
 	if powers or spellbook or talents:
 		id = "party"
 	picker.refresh({}, state)
@@ -1122,6 +1127,7 @@ func show_page(id: String, destination := "") -> void:
 	crafted_id = ""
 	bag_guide.hide()
 	report.hide()
+	company.attach(self, id == "party")
 	page = id
 	list.columns = 3 if page == "roster" else 1
 	expanded_navigation = false
@@ -1144,7 +1150,9 @@ func show_page(id: String, destination := "") -> void:
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
 	var visit: bool = page == "roster" and state.get("visiting", "") != ""
 	if spellbook or talents:
-		_filter(2, studying, spellbook)
+		_filter(2, party_key, spellbook)
+	elif page == "party" and not powers:
+		_filter(0, party_key)
 	elif compact_bag and not bag_selection.is_empty():
 		_filter(bag_filter, bag_selection)
 		_focus_gear(bag_selection)
@@ -1177,12 +1185,14 @@ func show_page(id: String, destination := "") -> void:
 		notebook.follow("back", self)
 
 
-func on_training_page(id: String) -> bool:
-	return page == "party" and category == 2 and id == ("spellbook" if reading_book else "talents")
+func current_page() -> String:
+	if page == "party" and category == 2:
+		return "spellbook" if reading_book else "talents"
+	return page
 
 
 func roadmap_selection() -> String:
-	if visible and on_training_page("spellbook"):
+	if visible and current_page() == "spellbook":
 		return items.get(selection, {}).get("hero_id", "")
 	return ""
 
@@ -1192,8 +1202,18 @@ func _inspect_technique(index: int) -> void:
 	training.inspect_technique(index)
 
 
-func _toggle_book() -> void:
-	_filter(2, selection if category != 1 else "", not reading_book)
+func _choose_member(key: String) -> void:
+	if category in [0, 2]:
+		_select(key)
+	else:
+		_filter(0, key)
+
+
+func _open_grimoire(id: String) -> void:
+	if id == "party":
+		_filter(0, party_key)
+	elif id != current_page():
+		_filter(2, party_key, id == "spellbook")
 
 
 func _filter(index: int, preferred := "", spellbook := false) -> void:
@@ -1207,7 +1227,9 @@ func _filter(index: int, preferred := "", spellbook := false) -> void:
 	search_ingredient = ""
 	category = index
 	if page == "party":
-		filters.get_child(index).grab_focus()
+		company.menu.hide()
+		if index == 0 and preferred.is_empty():
+			preferred = party_key
 	notebook.history.clear()
 	notebook.expanded = ""
 	review_ids = ""
@@ -1587,7 +1609,7 @@ func _select(key: String) -> void:
 func _update() -> void:
 	if state.is_empty():
 		return
-	grimoire.visible = page == "party" and category == 2
+	grimoire.visible = page == "party"
 	frame.visible = not grimoire.visible
 	mailbox.visible = page == "shop" and state.get("storage", {}).get("mailbox", false)
 	coins.text = ("%dg" if compact_bag and state.gold >= 1000 else "%d gold") % state.gold
@@ -1616,12 +1638,9 @@ func _update() -> void:
 	if page == "equipment":
 		equipment.refresh(state)
 		return
-	book_button.visible = page == "party" and category in [0, 1, 2]
-	book_button.text = "Talents   N" if reading_book else "Spellbook   P"
-	if not compact_bag:
-		heading.size.x = details.size.x - (268 if book_button.visible else 122)
-	book.visible = on_training_page("spellbook")
-	training.visible = on_training_page("talents")
+	company.visible = page == "party" and category != 2
+	book.visible = current_page() == "spellbook"
+	training.visible = current_page() == "talents"
 	garden.visible = page == "garden" and category >= 3
 	lore.visible = not training.visible and not book.visible and not garden.visible
 	items.clear()
@@ -1650,6 +1669,16 @@ func _update() -> void:
 		if page == "quests" and category not in [Journal.Tab.DONE, Journal.Tab.GUIDE, Journal.Tab.TRAILS]:
 			selection = Journal.preferred(items, route_id, state.get("pinned", ""))
 			call_deferred("_reveal_selection")
+	if page == "party":
+		var members := {}
+		for member in _array("party"):
+			members["party/" + str(member.id)] = member
+		if category in [0, 2]:
+			party_key = selection
+		if not members.has(party_key):
+			party_key = "party/" + str(state.leader)
+		grimoire.refresh(members, party_key, current_page())
+		company.refresh(self)
 	for key in rows.keys():
 		if not items.has(key):
 			list.remove_child(rows[key])
@@ -1671,7 +1700,10 @@ func _update() -> void:
 		var row: Button = rows[key]
 		if row.get_index() != index:
 			list.move_child(row, index)
-		row.add_theme_stylebox_override("normal", highlight if key == selection else resting)
+		if page == "party":
+			company.decorate(row, key == selection)
+		else:
+			row.add_theme_stylebox_override("normal", highlight if key == selection else resting)
 		var art := _art(entry)
 		var caption := _subtitle(entry, task)
 		if page == "bag":
@@ -2374,7 +2406,6 @@ func _detail(e: Dictionary) -> void:
 			if category == 3:
 				Difficulty.describe(self, e, lines)
 			elif category == 2:
-				grimoire.refresh(items, selection, reading_book)
 				if reading_book:
 					book.refresh(_hero(e.hero_id), state.skills, action_keys)
 				else:

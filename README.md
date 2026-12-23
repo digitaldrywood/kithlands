@@ -12,7 +12,11 @@ Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1cal
 Each hero has four or five choices. You start at level one, earn a new move at
 level two and learn your group specialty at level four with three heroes.
 
-Press **P** for the [spellbook](docs/proofs/expedition-grimoire-1JScPbhp/spells.webp). Pick a hero portrait and select a spell to see its effect, cost, cooldown and unlock requirements. **Class tree** follows the signature ability through upgrades and two possible techniques. **Training** shows XP milestones and **Lessons** shows council choices. Press **N** for [talents](docs/proofs/expedition-grimoire-1JScPbhp/talents.webp). Preview a node before spending points at camp. Refunds require confirmation. [Compare all twelve classes](docs/proofs/expedition-spellbook-k9k7nnmK/README.md).
+Press **P** for the [spellbook](docs/proofs/expedition-grimoire-1JScPbhp/spells.webp). Pick a hero portrait and select a spell to see its effect, cost, cooldown and unlock requirements. **Class tree** follows the signature ability through upgrades and two possible techniques. **Training** shows XP milestones and **Lessons** shows council choices. [Compare all twelve classes](docs/proofs/expedition-spellbook-k9k7nnmK/README.md).
+
+Press **N** to open [three talent trees](docs/proofs/expedition-talent-ranks-2O6DlgRi/rank-2.webp). Fight or finish quests with that hero to earn the first point at 24 training XP. At camp, select a top-row talent, compare its next rank and press **Train rank**. Spend five points in one tree to open the next row. Arrows mark talents that require an earlier choice. At 30 points you can reach the bottom talent. The full budget is 51 points per hero at 5,020 training XP. You can split points across trees. **Refund points** resets the selected build and its technique after confirmation.
+
+Press **C** for [Party](docs/proofs/expedition-talent-ranks-2O6DlgRi/trained-party.webp). Each learned bonus works automatically when its conditions apply. Click its name to inspect the rank. The portrait selection stays with you across Party, Talents and Spells. Outside camp, use the [map button](docs/proofs/expedition-talent-ranks-2O6DlgRi/map.webp) to find the closest known rest or recruitment site on the current map.
 
 To see ranged attacks, launch **Range drill.command** and stand still.
 Alden and the Copper Thief start 5.4 metres apart. Press **F8** or tap

@@ -2,14 +2,9 @@ package main
 
 import (
 	"fmt"
-	"math/bits"
 	"strconv"
 	"strings"
 )
-
-// Each career already owns a byte in the save. The lower six bits remain
-// the original talent purchases. Only one upper bit can ever be selected.
-const coreMask uint8 = 0x3f
 
 type technique struct {
 	Name, Effect, Detail, Unit string
@@ -25,7 +20,7 @@ func (b talentBook) checkTechniques(heroes []fieldHero) error {
 	if len(book.Steps) != 3 || len(book.Paths) != len(b.Classes) {
 		return fmt.Errorf("invalid technique book")
 	}
-	last := b.Steps[len(b.Steps)-1]
+	last := b.Steps[techniquePoints-1]
 	for _, n := range book.Steps {
 		if n <= last {
 			return fmt.Errorf("invalid technique threshold %d", n)
@@ -71,15 +66,6 @@ func (b talentBook) checkTechniques(heroes []fieldHero) error {
 	return nil
 }
 
-func (b talentBook) validBuild(mask uint8, training int) bool {
-	core := mask & coreMask
-	spent := bits.OnesCount8(core)
-	if (core&0x2a)>>1 & ^core != 0 || spent > b.points(training) {
-		return false
-	}
-	return mask == core || mask>>6 != 3 && spent == len(b.Steps) && training >= b.Techniques.Steps[0]
-}
-
 func (b techniqueBook) rank(xp int) int {
 	for i, n := range b.Steps {
 		if xp < n {
@@ -99,19 +85,19 @@ func (b techniqueBook) offer(v *talentView, h fieldHero, base string, mask uint8
 		v.TechniqueNext = b.Steps[rank]
 	}
 	for i, k := range b.Paths[h.ClassID] {
-		entry := talentChoice{Name: k.Name, Detail: k.detail(rank), Learned: mask&(1<<(i+6)) != 0}
+		entry := talentChoice{Name: k.Name, Kind: k.Effect, Requires: []int{}, Detail: k.detail(rank), Learned: mask&(1<<(i+6)) != 0}
 		if rank > 0 && rank < len(b.Steps) {
 			entry.Preview = fmt.Sprintf("%g %s", k.Power[rank], k.Unit)
 		}
 		switch {
 		case entry.Learned:
 			entry.Reason = "Active with a full party."
-		case mask > coreMask:
+		case mask&techniqueMask != 0:
 			entry.Reason = "Refund this build to switch."
 		case rank == 0:
 			entry.Reason = fmt.Sprintf("Requires %d training XP.", b.Steps[0])
-		case v.Available > 0:
-			entry.Reason = "Spend all your talent points first."
+		case v.Spent < techniquePoints:
+			entry.Reason = fmt.Sprintf("Spend %d talent points first.", techniquePoints)
 		case !ready:
 			entry.Reason = "Visit camp to specialize."
 		default:
@@ -132,7 +118,7 @@ func (f *fieldSession) activeTechnique(i int) (technique, int) {
 	}
 	h := f.hero(id)
 	b := f.rules.Mastery.Trees
-	side := t.Builds[b.Classes[h.Trait].Slot] >> 6
+	side := t.Builds[b.Classes[h.Trait].Slot] & techniqueMask >> 6
 	if side == 1 || side == 2 {
 		return b.Techniques.Paths[h.ClassID][side-1], b.Techniques.rank(t.Training)
 	}

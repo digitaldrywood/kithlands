@@ -37,7 +37,7 @@ func TestTechniqueEligibility(t *testing.T) {
 	pulse(f, fieldCommand{Action: unlocked.Techniques[1].Action})
 	pulse(f, fieldCommand{Action: unlocked.Techniques[0].Action})
 	pulse(f, fieldCommand{Action: unlocked.Reset})
-	if v := f.talentFrame(id); !v.Techniques[1].Learned || v.Techniques[0].Learned || v.Available != 0 || v.Spent != 4 {
+	if v := f.talentFrame(id); !v.Techniques[1].Learned || v.Techniques[0].Learned || v.Available != f.rules.Mastery.Trees.points(v.XP)-4 || v.Spent != 4 {
 		t.Fatal("stale action changed build", v)
 	}
 	file := filepath.Join(t.TempDir(), "techniques.json")
@@ -68,7 +68,7 @@ func TestTechniqueEligibility(t *testing.T) {
 		t.Fatal("lost original specialty")
 	}
 	pulse(g, fieldCommand{Action: g.talentFrame(id).Reset})
-	if v := g.talentFrame(id); v.Available != 4 || v.Techniques[1].Learned {
+	if v := g.talentFrame(id); v.Available != g.rules.Mastery.Trees.points(v.XP) || v.Techniques[1].Learned {
 		t.Fatal("refund retained specialty", v)
 	}
 	track := g.Masteries[id]

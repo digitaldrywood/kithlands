@@ -1,6 +1,7 @@
 extends Control
 
 signal inspect_technique(index: int)
+signal inspect_talents
 
 const HUD := preload("res://field_hud.gd")
 const GUIDE := preload("res://power_guide.gd")
@@ -239,6 +240,13 @@ func _render() -> void:
 			expanded = upcoming
 	_arrange()
 	_inspect(expanded)
+	if track == 2 and expanded >= 0:
+		_reveal_training.call_deferred()
+
+
+func _reveal_training() -> void:
+	if track == 2 and expanded in visible_indices and is_visible_in_tree():
+		scroll.ensure_control_visible(path.get_child(visible_indices.find(expanded)))
 
 
 func _arrange() -> void:
@@ -398,3 +406,9 @@ func _inspect(index: int) -> void:
 		_note(e.requirement, RED, 16)
 	elif _gate(e):
 		_note(_gate(e), BROWN if e.learned else RED, 16)
+	if e.kind == "talent":
+		var open := Button.new()
+		FRAME.button(open, "View talent trees   N")
+		open.custom_minimum_size.y = 44
+		open.pressed.connect(inspect_talents.emit)
+		notes.add_child(open)

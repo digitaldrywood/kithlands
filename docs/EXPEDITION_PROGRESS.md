@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Ranked talents
+
+[All twelve classes at level one on Metal](proofs/expedition-talent-ranks-2O6DlgRi/classes.webp). Each class has three named paths of twelve talents each. Each row costs five more points in the same tree to reach. At 30 points, the final talent still needs its marked prerequisite. Spending all 41 points in a tree leaves ten available elsewhere. Current training awards 51 points across the existing 15-level campaign. The first four thresholds stay at 24, 65, 132 and 350 personal XP. Characters with existing builds retain their selections at rank one, so the initial effect can be lower. Refunds also clear the selected technique for that build.
+
+In Chrome, Alden [compares rank two with three](proofs/expedition-talent-ranks-2O6DlgRi/rank-2.webp), [opens the second row](proofs/expedition-talent-ranks-2O6DlgRi/rank-5.webp), and [reviews two active bonuses](proofs/expedition-talent-ranks-2O6DlgRi/trained-party.webp) in Party. The [portrait test](proofs/expedition-talent-ranks-2O6DlgRi/changed.webp) refunds, retrains a different path, and verifies rank two after reload. [Directions to a scouted training site](proofs/expedition-talent-ranks-2O6DlgRi/map.webp) leave the hero in place.
+
+Ran client/e2e/expedition-talents.mjs against isolated trio and starter saves with the default purchase path, --progression, --starter and --starter --directions. Godot headless checks covered field_talents, field_bag_navigation, atlas_test, field_action_keys and field_powers. The Mac app passed creation, quest and save reload with nine founders. TestTalentTreeCareers exercised 1,476 rank purchases. TestTalentSaveWithSpecialty covered legacy choices, rejected token replay, a full 51-point save and refund. Go vet, new-code lint, make validate-data and make balance-sim passed. The general battle simulator does not measure every expedition build.
+
 ## December 23 · Escort footing
 
 [Metal at 60 Hz](proofs/expedition-escort-footing-MQA9jvhA/pivot.webp) shows a 170° turn in the pursuit test, frames 65 through 96. [Chrome](proofs/expedition-escort-footing-MQA9jvhA/web.webp) shows the route in the Vale and Glasshouse Hollow. The guide used to turn at most 90° before running again. Guides can now turn up to 144° before accelerating. Walking guides alternate their feet twice during that pivot.

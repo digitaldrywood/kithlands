@@ -117,6 +117,7 @@ func _run() -> void:
 	_check_chapters()
 	await _check_journal_keys()
 	await _check_craft_keys()
+	await _check_party_pages()
 	check(commands.is_empty(), "Browsing must not submit actions")
 	bag.queue_free()
 	await process_frame
@@ -318,3 +319,53 @@ func _check_journal_keys() -> void:
 	check("/emotes" in bag.lore.get_parsed_text(), "Show gesture commands")
 	bag.secondary.pressed.emit()
 	check(openings == [false], "Close guide before opening gesture picker")
+
+
+func _check_party_pages() -> void:
+	bag.handle_escape()
+	var members := []
+	var roster := []
+	for id in ["alden", "mira"]:
+		members.append({
+			"id": str(members.size()), "hero_id": id, "name": id.capitalize(),
+			"role": "Tank" if id == "alden" else "Healer", "hp": 32, "max_hp": 35,
+			"mana": 70, "max_mana": 100, "level": 4,
+		})
+		var choices := []
+		for i in 36:
+			choices.append({
+				"name": "Talent %d" % i, "rank": 2 if i == 35 else 0, "max_rank": 5,
+				"learned": i == 35, "detail": "Benefit", "requires": []
+			})
+		roster.append({"id": id, "role": members.back().role, "talents": {
+			"trees": ["First", "Second", "Third"], "xp": 190, "next": 220,
+			"spent": 2, "available": 3, "max_points": 51, "choices": choices,
+			"techniques": [], "at_camp": true
+		}})
+	bag.refresh({
+		"gold": 6, "message": "", "inventory": [], "skills": [], "combat": false, "level": 4,
+		"leader": 0, "party": members, "roster": roster, "mount": {"model": "bay"}
+	})
+	bag.show_page("spellbook")
+	bag.grimoire.faces[1].pressed.emit()
+	var bounds := bag.grimoire.get_global_rect()
+	bag.grimoire.party.pressed.emit()
+	await process_frame
+	check(bag.company.is_visible_in_tree() and bag.shortcut.is_visible_in_tree(), "Party with stable")
+	check(bag.company.kit.get_parsed_text().contains("Talent 35   2/5"), "Party shows talent rank")
+	bag.company.kit.meta_clicked.emit("35")
+	check(bag.training.selected == 35 and bag.training.is_visible_in_tree(), "Inspect learned talent")
+	for test in ["party", "talents", "spellbook", "party"]:
+		bag.show_page(test)
+		check(bag.current_page() == test and bag.selection == "party/1", "Keep selected hero on " + test)
+		check(bag.grimoire.get_global_rect() == bounds and not bag.frame.visible, "Keep grimoire on " + test)
+	bag.company.sections[4].pressed.emit()
+	check(bag.details.is_visible_in_tree() and bag.scroll.is_visible_in_tree(), "Boons visible")
+	bag.grimoire.books.pressed.emit()
+	check(bag.selection == "party/1" and bag.book.visible, "Return to hero from boons")
+	bag.show_page("party")
+	bag.company.options.pressed.emit()
+	bag.handle_escape()
+	check(bag.visible and not bag.company.menu.visible, "Dismiss Party navigation")
+	bag.show_page("bag")
+	check(bag.scroll.get_parent() == bag.frame and bag.shortcut.get_parent() == bag.frame, "Restore bag controls")

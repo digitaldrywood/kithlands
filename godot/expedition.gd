@@ -306,6 +306,8 @@ func _ready() -> void:
 		if not atlas.expanded:
 			atlas.toggle(site)
 	)
+	bag.training.find_camp = atlas.training_site
+	bag.training.show_camp.connect(bag.locate_service.emit)
 	bag.locate_service.connect(func(id: String):
 		if sites.has(id) and not atlas.expanded:
 			atlas.toggle(sites[id])
@@ -373,7 +375,7 @@ func _inspect_reward(id: String) -> void:
 func show_bag(page: String = "bag") -> void:
 	if atlas.expanded:
 		atlas.toggle()
-	if bag.visible and (bag.page == page or bag.on_training_page(page)):
+	if bag.visible and bag.current_page() == page:
 		bag.handle_escape()
 	else:
 		bag.show_page(page)

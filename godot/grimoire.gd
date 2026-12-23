@@ -1,8 +1,7 @@
 extends Control
 
 signal choose(key: String)
-signal flip
-signal leave
+signal open_page(page: String)
 signal dismiss
 
 const FOLIO := preload("res://folio.gd")
@@ -23,7 +22,7 @@ var current := ""
 var compact := false
 var roster := []
 var keys := []
-var reading := false
+var current_page := ""
 
 
 static func plate(fill: Color, edge: Color, radius := 3) -> StyleBoxFlat:
@@ -81,19 +80,14 @@ func _ready() -> void:
 		add_child(b)
 	button(books, "Spellbook   P")
 	button(gifts, "Talents   N")
-	button(party, "Party")
+	button(party, "Party   C")
 	button(close, "×")
 	close.accessibility_name = "Close"
 	close.add_theme_font_size_override("font_size", 26)
 	close.add_theme_stylebox_override("normal", plate(Color("601c17"), BRASS, 18))
-	party.pressed.connect(leave.emit)
 	close.pressed.connect(dismiss.emit)
-	books.pressed.connect(func():
-		if not reading: flip.emit()
-	)
-	gifts.pressed.connect(func():
-		if reading: flip.emit()
-	)
+	for b in [books, gifts, party]:
+		b.pressed.connect(open_page.emit.bind(_page(b)))
 	add_child(content)
 
 
@@ -142,7 +136,11 @@ func fit(view: Vector2) -> void:
 	queue_redraw()
 
 
-func refresh(items: Dictionary, selection: String, show_book: bool) -> void:
+func _page(b: Button) -> String:
+	return "party" if b == party else "spellbook" if b == books else "talents"
+
+
+func refresh(items: Dictionary, selection: String, page: String) -> void:
 	if not items.has(selection):
 		return
 	var selected: Dictionary = items[selection]
@@ -166,10 +164,10 @@ func refresh(items: Dictionary, selection: String, show_book: bool) -> void:
 			face.accessibility_name = roster[i].name
 			face.tooltip_text = roster[i].name + "   ·   " + roster[i].get("class_name", "")
 			face.queue_redraw()
-	if reading != show_book or changed:
-		reading = show_book
-		for b in [books, gifts]:
-			var active: bool = (b == books) == reading
+	if current_page != page or changed:
+		current_page = page
+		for b in [books, gifts, party]:
+			var active := _page(b) == page
 			b.add_theme_stylebox_override("normal", plate(Color("76231b"), GOLD) if active else plate(Color("241c19"), BRASS))
 			b.add_theme_color_override("font_color", GOLD if active else Color("d5c4a6"))
 

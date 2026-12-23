@@ -12,6 +12,7 @@ type masteryTrack struct {
 	Trained  bool
 	Training int
 	Builds   [9]uint8
+	Ranks    [9]string `json:"talent_ranks,omitzero"`
 	XP       int
 	Path     string
 }

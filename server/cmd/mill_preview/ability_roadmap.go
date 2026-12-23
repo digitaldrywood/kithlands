@@ -175,20 +175,21 @@ func (f *fieldSession) addTrainingMilestones(rows []abilityMilestone, h fieldHer
 	book := f.rules.Mastery.Trees
 	track := f.Masteries[h.ID]
 	mask := track.Builds[book.Classes[h.Trait].Slot]
+	start := len(rows)
 	for i, xp := range book.Steps {
 		rows = append(rows, abilityMilestone{
 			Kind: "talent", Name: fmt.Sprintf("Talent point %d", i+1), XP: xp, Learned: track.Training >= xp,
-			Detail: "Spend one point at camp. Learn the first talent in a branch before its second.",
+			Detail: "Spend one point at camp. Follow the arrows to unlock talents. Learned bonuses apply automatically.",
 		})
 	}
 	paths := book.Techniques.Paths[h.ClassID]
 	for i, xp := range book.Techniques.Steps {
 		row := abilityMilestone{
 			Kind: "technique", Name: fmt.Sprintf("Technique rank %d", i+1), XP: xp,
-			Requirement: fmt.Sprintf("Spend all %d points and choose one at camp", len(book.Steps)),
+			Requirement: fmt.Sprintf("Spend %d points and choose one at camp", techniquePoints),
 			Detail:      fmt.Sprintf("%s · %s\n%s · %s", paths[0].Name, paths[0].detail(i+1), paths[1].Name, paths[1].detail(i+1)),
 		}
-		if side := int(mask >> 6); side > 0 && side <= len(paths) {
+		if side := int(mask & techniqueMask >> 6); side > 0 && side <= len(paths) {
 			k := paths[side-1]
 			row.Name = fmt.Sprintf("%s · Rank %d", k.Name, i+1)
 			row.Detail = k.detail(i + 1)
@@ -197,6 +198,7 @@ func (f *fieldSession) addTrainingMilestones(rows []abilityMilestone, h fieldHer
 		}
 		rows = append(rows, row)
 	}
+	slices.SortStableFunc(rows[start:], func(a, b abilityMilestone) int { return cmp.Compare(a.XP, b.XP) })
 	current := f.lesson(h.ID)
 	for _, lesson := range book.Lessons[h.ClassID] {
 		rows = append(rows, abilityMilestone{
