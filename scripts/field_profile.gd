@@ -63,21 +63,41 @@ func _focus_study(target: Vector3) -> void:
 	game.climate.camera_depth(camera.global_position.distance_to(target), camera.far)
 
 
-func _window(label: String, ms: int, expected_camera: Array = []) -> void:
+func _travel_key(code: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _window(label: String, ms: int, expected_camera: Array = [], walking := false) -> void:
 	_stamps.clear()
 	_gpu_times.clear()
 	_draws.clear()
 	_triangles.clear()
 	_fighting = 0
+	var held := KEY_NONE
+	var quarter_us := ms * 1000. / 4.
 	_sampling = true
 	var start := Time.get_ticks_msec()
 	# A fully occluded desktop window may stop presenting altogether.
 	# Count from the first actual draw and allow a brief foreground recovery.
 	while Time.get_ticks_msec() - start < ms + 12000:
 		await get_tree().process_frame
+		if walking and not _stamps.is_empty():
+			var phase := floori(float(_stamps.back() - _stamps.front()) / quarter_us)
+			var next := KEY_S if phase % 2 == 0 else KEY_W
+			if next != held and phase < 4:
+				if held != KEY_NONE:
+					_travel_key(held, false)
+				_travel_key(next, true)
+				held = next
 		if _stamps.size() > 1 and _stamps.back() - _stamps.front() >= ms * 1000:
 			break
 	_sampling = false
+	if held != KEY_NONE:
+		_travel_key(held, false)
 	if _stamps.size() < 2 or _stamps.back() - _stamps.front() < ms * 1000:
 		push_error("Insufficient rendered frames for " + label + ". Keep the window visible.")
 		_failed = true
@@ -811,7 +831,9 @@ func _native_motion(strides: bool) -> bool:
 		if game.region._active_land != hero:
 			push_error("Wrong terrain for " + hero)
 			return false
-		if strides:
+		if strides and OS.get_environment("FIELD_LIVE_FRAMES") == "1":
+			await _live_frames(hero)
+		elif strides:
 			print("PROFILE outfit ", hero, " ", career, " ", leader.class_name, " ", leader.armor_type)
 			await _stride_study(leader.duplicate(), career if outfit >= 0 else "")
 		else:
@@ -820,6 +842,44 @@ func _native_motion(strides: bool) -> bool:
 			return false
 		print("PROFILE sampled ", hero, " travel" if strides else " standing and moving")
 	return not seen.is_empty()
+
+
+func _live_frames(hero: String) -> void:
+	game.set_process(true)
+	game.link.set_process(true)
+	await get_tree().create_timer(1.6).timeout
+	var positions: Array[Vector2] = []
+	var updates: Array[int] = []
+	var record := func(data: Dictionary):
+		updates.append(Time.get_ticks_usec())
+		var lead: Dictionary = data.party[int(data.leader)]
+		positions.append(Vector2(lead.x, lead.z))
+	game.link.snapshot.connect(record)
+	await _window("live-" + hero, 5000, [], true)
+	game.link.snapshot.disconnect(record)
+	game.link.set_process(false)
+	game.set_process(false)
+	while game.link.in_flight:
+		await get_tree().process_frame
+	var distance := 0.
+	for point in positions:
+		distance = maxf(distance, positions[0].distance_to(point))
+	var gaps: Array[float] = []
+	for i in range(1, updates.size()):
+		gaps.append((updates[i] - updates[i - 1]) * .001)
+	gaps.sort()
+	var level: int = game.shelf.settings.values.graphics
+	var size := get_viewport().get_visible_rect().size
+	print("PROFILE movement ", hero, " ", JSON.stringify({
+		"snapshots": positions.size(), "distance": distance,
+		"threaded": game.link.use_threads,
+		"p95_update_ms": gaps[floori(.95 * gaps.size())] if gaps else 0.,
+		"quality": preload("res://graphics_profile.gd").LABELS[level],
+		"width": size.x, "height": size.y, "scale": get_viewport().scaling_3d_scale
+	}))
+	if positions.size() <= 20 or distance <= 1. or not game.hud.visible or game.region._active_land != hero:
+		push_error("Missing live movement for " + hero)
+		_failed = true
 
 
 func _stride_study(lead: Dictionary, career: String) -> void:
