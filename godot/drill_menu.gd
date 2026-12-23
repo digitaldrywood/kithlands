@@ -6,6 +6,14 @@ var heading := Label.new()
 var timing := Label.new()
 var previous := Label.new()
 var last_input := ""
+var _link: Node
+var _pending := ""
+var _ahead := 0
+var _owner := ""
+var _target := ""
+var _warning := ""
+var _reading := ""
+var _message := ""
 var distance := Label.new()
 var reach := Label.new()
 var names: Array[Label] = []
@@ -27,6 +35,9 @@ func _label(label: Label, y: float, pt: int, text: String, color: String) -> voi
 
 
 func setup(shelf: Node) -> void:
+	_link = shelf.game.link
+	_link.action_reply.connect(_reply)
+	_link.disconnected.connect(_lost_reply)
 	size = Vector2(468, 398)
 	Folio.decorate(self)
 	_label(Label.new(), 24, 15, "C O M B A T   P R A C T I C E", "efd095")
@@ -62,12 +73,13 @@ func setup(shelf: Node) -> void:
 	_label(distance, 122, 18, "", "b5eadc")
 	_label(reach, 152, 16, "", "fff1d6")
 	_label(timing, 183, 16, "Use a highlighted counter during a warning.", "e2d4b9")
-	_label(previous, 230, 16, "Retry restores the party and encounter.", "c1d0da")
+	_label(previous, 233, 16, "Retry restores the party and encounter.", "c1d0da")
 	if get_tree().has_meta("previous_drill_input"):
 		var prior: String = get_tree().get_meta("previous_drill_input")
 		get_tree().remove_meta("previous_drill_input")
 		previous.text = "Previous   ·   " + prior if prior else "No counter input last attempt"
 	for row in [timing, previous]:
+		row.add_theme_constant_override("line_spacing", -2)
 		row.clip_text = true
 		row.position.x = 20
 		row.size.x -= 40
@@ -94,23 +106,68 @@ func _layout() -> void:
 
 
 func record_input(id: String, hud: Node) -> void:
-	var remaining := float(hud.foe.get("remaining", 0.)) - float(hud.age)
-	if remaining <= 0.:
-		return
 	for skill in hud.skills:
-		if skill.id == id and skill.get("counter", false):
-			var clock := preload("res://field_action_bar.gd").countdown(remaining)
-			var duration := float(hud.foe.get("duration", 0.))
-			var warning := str(hud.foe.get("cast", ""))
-			last_input = "%s   ·   %s s left" % [skill.name, clock]
-			if duration > 0. and not warning.is_empty():
-				var elapsed := floorf(maxf(0., duration - remaining) * 10. + .00001) / 10.
-				last_input = "%s\n%s   ·   %.1f s in   ·   %s s left" % [
-					warning, skill.name, elapsed, clock
-				]
-			timing.text = "Latest   ·   " + last_input
-			timing.add_theme_color_override("font_color", Color("89ead5"))
+		if skill.id != id:
+			continue
+		var defensive := id in ["guard", "interrupt"] and float(hud.foe.get("remaining", 0.)) > 0.
+		if not skill.get("counter", false) and not defensive:
+			continue
+		if _pending == id and _target == hud.foe.get("id", ""):
 			return
+		var remaining := maxf(0., float(hud.foe.get("remaining", 0.)) - float(hud.age))
+		var clock := preload("res://field_action_bar.gd").countdown(remaining)
+		var duration := float(hud.foe.get("duration", 0.))
+		_warning = hud.foe.get("cast", "")
+		_reading = "%s   ·   %s s left" % [skill.name, clock]
+		if duration > 0. and _warning:
+			var elapsed := floorf(maxf(0., duration - remaining) * 10. + .00001) / 10.
+			_reading = "%s   ·   %.1f s in   ·   %s s left" % [skill.name, elapsed, clock]
+		_owner = str(int(skill.owner))
+		_target = hud.foe.get("id", "")
+		_message = hud.info.get("message", "")
+		_ahead = _link.orders.count(id) + int(_link.sent_action == id)
+		_pending = id
+		if _link.orders_full():
+			_result("Queue full")
+		else:
+			last_input = _warning + "\n" + _reading
+			timing.text = "Latest   ·   " + _warning + "   ·   Pending\n" + _reading
+			timing.add_theme_color_override("font_color", Color("efd095"))
+		return
+
+
+func _result(outcome: String, confirmed := false) -> void:
+	_pending = ""
+	last_input = _warning + "   ·   " + outcome + "\n" + _reading
+	timing.text = "Latest   ·   " + last_input
+	timing.add_theme_color_override("font_color", Color("89ead5" if confirmed else "ffbf8a"))
+
+
+func _lost_reply() -> void:
+	if _pending:
+		_result("Connection lost")
+
+
+func _reply(id: String, frame: Dictionary) -> void:
+	if id != _pending or not _pending:
+		return
+	if _ahead:
+		_ahead -= 1
+		return
+	for event in frame.events if frame.get("events") else []:
+		if event.kind != id or event.actor != _owner:
+			continue
+		if id == "interrupt":
+			if event.target != _target:
+				continue
+			_result("Hit confirmed", true)
+		elif id == "guard":
+			_result("Shield raised", true)
+		else:
+			_result("Activated", true)
+		return
+	var late: bool = frame.get("message", "") == "Too late to counter." and _message != "Too late to counter."
+	_result("Too late" if late else "Unconfirmed")
 
 
 func refresh(frame: Dictionary) -> void:

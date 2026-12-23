@@ -2,6 +2,7 @@ extends HTTPRequest
 ## One request in flight. One-shot inputs are consumed once, never replayed on timeout.
 signal snapshot(data: Dictionary)
 signal disconnected
+signal action_reply(id: String, data: Dictionary)
 const POLL_INTERVAL := .095
 const SECTIONS := ["inventory", "recipes", "roster", "loot"]
 var endpoint := ""
@@ -20,6 +21,7 @@ var sent_movement: bool:
 var delay := 0.0
 var in_flight := false
 var sending_mount := false
+var sent_action := ""
 var _sent_target := ""
 
 var menu_open := false
@@ -141,7 +143,8 @@ func _send(direction: Vector2) -> void:
 		payload.read_story = read_story
 	if not orders.is_empty():
 		payload.action = orders.pop_front()
-	sending_mount = payload.get("action", "").begins_with("mount:")
+	sent_action = payload.get("action", "")
+	sending_mount = sent_action.begins_with("mount:")
 	_resuming = payload.get("resume_menu", false) or payload.get("resume_drill", false)
 	payload.init = not initialized
 	if initialized and survey_revision:
@@ -191,6 +194,10 @@ func _decode(result: int, code: int, body: String) -> void:
 		_sending_profile = false
 	initialized = true
 	_resuming = false
+	if sent_action:
+		var action := sent_action
+		sent_action = ""
+		action_reply.emit(action, data)
 	snapshot.emit(data)
 
 
@@ -257,6 +264,7 @@ func retry(reason := "") -> void:
 	_tables.clear()
 	in_flight = false
 	initialized = false
+	sent_action = ""
 	orders.clear()
 	pending_profile = {}
 	_sending_profile = false

@@ -46,7 +46,7 @@ func _run() -> void:
 		push_error("Missing counter input timing")
 		quit(1)
 		return
-	var recorded: String = timing.text
+	assert(timing.text.contains("Pending"))
 	while not game.state.get("events", []).any(func(e): return e.kind == "interrupt" and e.target == target):
 		await process_frame
 	if game.state.get("caster", "") != game.state.party[1].hero_id or game.state.remaining <= 0.:
@@ -69,7 +69,7 @@ func _run() -> void:
 	await _shot("reset")
 	game.shelf._open()
 	await create_timer(.35).timeout
-	if timing.text != recorded or not timing.is_visible_in_tree():
+	if not timing.text.contains("Hit confirmed") or not timing.text.contains(expected + " s left") or not timing.is_visible_in_tree():
 		quit(1)
 		return
 	await _shot("timing")
@@ -91,7 +91,7 @@ func _run() -> void:
 		await process_frame
 	game.shelf._open()
 	await create_timer(.35).timeout
-	if not drill.last_input or not drill.previous.text.ends_with(prior):
+	if not drill.last_input.contains("Hit confirmed") or not drill.previous.text.ends_with(prior):
 		push_error("Second counter overwrote the previous attempt")
 		quit(1)
 		return

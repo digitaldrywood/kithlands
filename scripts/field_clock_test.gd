@@ -69,9 +69,35 @@ func _run() -> void:
 	for hero in game.state.party:
 		assert(hero.get("impact_guarded", false))
 	assert(hud.foe.remaining < warning)
+	assert(game.shelf.drill.last_input.contains("Shield raised"))
 	print("PASS: limit ", limit, ", frozen ", warning, ", next ", hud.foe.remaining)
 	await _capture("covered")
+	game.shelf._open()
+	await process_frame
+	await _capture("result")
+	_check_feedback(game.shelf.drill, hud, link)
 	await process_frame
 	unload_current_scene()
 	await create_timer(.35).timeout
 	quit()
+
+func _check_feedback(drill, hud, link) -> void:
+	var hit := {"kind": "interrupt", "actor": "0", "target": hud.foe.id}
+	link.sent_action = "interrupt"
+	drill.record_input("interrupt", hud)
+	link.sent_action = ""
+	link.action_reply.emit("interrupt", {"events": [hit]})
+	assert(drill.timing.text.contains("Pending"))
+	link.action_reply.emit("interrupt", {"events": [hit.merged({"target": "other"}, true), hit.merged({"actor": "1"}, true)]})
+	assert(drill.last_input.contains("Unconfirmed"))
+	drill.record_input("guard", hud)
+	link.action_reply.emit("guard", {"events": null, "message": "Too late to counter."})
+	assert(drill.last_input.contains("Too late"))
+	link.orders.assign(["spark", "guard", "mend"])
+	drill.record_input("interrupt", hud)
+	assert(drill.last_input.contains("Queue full"))
+	link.orders.clear()
+	drill.record_input("guard", hud)
+	drill._lost_reply()
+	assert(drill.last_input.contains("Connection lost"))
+	print("Practice reply checks passed")
