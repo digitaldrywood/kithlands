@@ -204,9 +204,27 @@ func _ridge(tall: bool) -> void:
 
 
 func _crown(p: Vector3, w: float, palette: Array) -> void:
+	var phase := rng.randf_range(0., TAU)
 	for j in 4:
-		var a := p + _radial() * w * .48 + Y * rng.randf_range(-.18, .18)
-		crag(a, Vector3(.74, .53, .74) * w, palette, 6, .54)
+		var axis := X.rotated(Y, phase + j * 2.4)
+		var center := p + (axis * .44 + Y * rng.randf_range(-.13, .26)) * w
+		var top := center + (Y * rng.randf_range(.45, .73) + axis * .14) * w
+		var bottom := center - Y * .21 * w
+		var rim := PackedVector3Array()
+		var shoulder := PackedVector3Array()
+		for k in 7:
+			var ray := axis.rotated(Y, TAU * k / 7.)
+			var reach := ray * rng.randf_range(.48, .77) * w
+			rim.append(center + reach + Y * rng.randf_range(-.19, .16) * w)
+			shoulder.append(center.lerp(top, .61) + reach * rng.randf_range(.53, .91))
+		for k in 7:
+			var shade := rng.randi_range(0, 1)
+			quad(bottom, rim[k - 1], rim[k], bottom, palette[0])
+			quad(rim[k - 1], shoulder[k - 1], shoulder[k], rim[k], palette[1 + shade])
+			quad(top, shoulder[k], shoulder[k - 1], top, palette[2 + shade])
+			var spray := rim[k] - center
+			var tip := rim[k] + spray * .32 - Y * .14 * w
+			quad(center.lerp(shoulder[k], .74), rim[k - 1].lerp(rim[k], .68), tip, rim[k].lerp(rim[(k + 1) % 7], .24), palette[1 + shade])
 
 
 func _trail(p: Vector3, h: float, color: String) -> void:
