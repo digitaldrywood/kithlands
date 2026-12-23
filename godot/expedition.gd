@@ -2753,6 +2753,7 @@ func _follow_party(dt: float) -> void:
 	var share := 0.
 	var line := Vector3.ZERO
 	var span_needed := 0.
+	var tail_bias := Vector3.ZERO
 	var boss_lift := 0.
 	var span_limit := 1.52
 	var party_bias := Vector3.ZERO
@@ -2839,6 +2840,16 @@ func _follow_party(dt: float) -> void:
 			var shoulder_room := maxf(0., height * .36 - 1.)
 			span_needed = maxf(span_needed + shoulder_room / (4.35 * aspect), vertical_fit)
 			span_limit += .16 * tall
+		if other.kind in ["kiln_newt", "lockjaw"]:
+			var reach: float = other._rest_scale.z * (1.56 if other.kind == "kiln_newt" else 2.1)
+			var narrow := 1. - smoothstep(.87, 1.35, screen_aspect)
+			var extension := maxf(0., reach - 1.) * narrow
+			var shift := extension * .5 * smoothstep(.3, 1.8, distance)
+			share = maxf(share, narrow * (1. - smoothstep(8., 11., distance)))
+			tail_bias = line.normalized() * shift * share
+			var margin := extension - shift + party_weight * shift
+			span_needed += margin / (4.35 * aspect)
+			span_limit += margin / (4.35 * aspect)
 		var horizontal_fit := aspect / screen_aspect
 		span_needed *= horizontal_fit
 		span_limit *= horizontal_fit
@@ -2876,6 +2887,7 @@ func _follow_party(dt: float) -> void:
 			bias = bias.lerp(line * .5 + Vector3.UP * .35, share)
 			bias.x = lerpf(bias.x, party_bias.x, party_weight)
 			bias.z = lerpf(bias.z, party_bias.z, party_weight)
+	bias += tail_bias
 	bias.y += boss_lift
 	dueling = dueling.lerp(bias, framing_ease if in_combat else 1 - exp(-dt * 5.0))
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)

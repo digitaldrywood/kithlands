@@ -109,6 +109,51 @@ func _check_depth(game) -> void:
 	game.center = original
 
 
+func _check_tail_room(game) -> void:
+	var leader = game.actors[game.state.party[int(game.state.leader)].id]
+	var screen := root.get_visible_rect().size
+	var target: String = game.state.target
+	var previous = game.actors[target]
+	var checks := 0
+	var misses := 0
+	var margin := 1.
+	for kind in ["kiln_newt", "lockjaw"]:
+		var foe := preload("res://field_actor.gd").new()
+		game.add_child(foe)
+		foe.set_process(false)
+		var info := {"kind": "sun_lockjaw", "model": kind, "id": target, "x": 0., "z": 0.}
+		if kind == "kiln_newt":
+			info.kind = "slime"
+			info.variant = "guardian"
+		foe.spawn(info, true)
+		game.actors[target] = foe
+		var tip := foe.body.find_child("Wake3" if kind == "kiln_newt" else "Scull2", true, false) as MeshInstance3D
+		var point := Vector3(0., 0., tip.mesh.get_aabb().position.z)
+		for gap in [2.1, 4., 5.7, 7.]:
+			foe.position = leader.position + Vector3.RIGHT * gap
+			foe.rotation.y = -PI * .5
+			for zoom in [.45, 1.]:
+				game.lens = zoom
+				for bearing in 12:
+					game.orbit = wrapf(PI / 6. * bearing, -PI, PI)
+					for frame in 20:
+						game._follow_party(.065)
+					for at in [tip.to_global(point), leader.position, foe.position, leader.position + Vector3.UP * 1.8]:
+						var uv: Vector2 = game.camera.unproject_position(at) / screen
+						var room := minf(minf(uv.x, 1. - uv.x), minf(uv.y, 1. - uv.y))
+						margin = minf(margin, room)
+						if room < .025 or game.camera.is_position_behind(at):
+							if misses < 3:
+								print("Clipped ", kind, " at ", gap, " zoom ", zoom, " bearing ", bearing, " uv ", uv)
+							misses += 1
+					checks += 1
+		game.actors[target] = previous
+		foe.free()
+	print("Tail framing ", checks, " views, ", misses, " missed projections, minimum margin ", margin)
+	if misses or checks != 192:
+		failed = true
+
+
 func _check_boss_view(game) -> void:
 	var tank = game.actors[game.state.party[0].id]
 	var boss = game.actors[game.state.target]
@@ -210,12 +255,15 @@ func _check_handoffs(game) -> void:
 
 func _run() -> void:
 	var phone := OS.get_environment("PARTY_PHONE") == "1"
-	var narrow := phone or OS.get_environment("PARTY_PORTRAIT") == "1"
+	var touch := OS.get_environment("PARTY_TOUCH") == "1"
+	var narrow := phone or touch or OS.get_environment("PARTY_PORTRAIT") == "1"
 	var headless := DisplayServer.get_name() == "headless"
 	if headless:
 		root.size = Vector2i(720, 1152) if narrow else Vector2i(768, 1024)
 		if phone:
 			root.size = Vector2i(390, 844)
+		elif touch:
+			root.size = Vector2i(840, 1020)
 	elif out.is_empty():
 		quit(1)
 		return
@@ -239,6 +287,12 @@ func _run() -> void:
 		game.link.set_process(false)
 		while game.link.in_flight:
 			await process_frame
+		if headless and "--tails" in OS.get_cmdline_user_args():
+			_check_tail_room(game)
+			unload_current_scene()
+			await create_timer(.35).timeout
+			quit(int(failed))
+			return
 		if headless and not early:
 			_check_compass(game)
 			if phone:
