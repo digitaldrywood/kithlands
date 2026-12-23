@@ -16,7 +16,7 @@ const DARK := Color("120f0d")
 const WARNING := Color("ffad88")
 const FADED := Color("c4b9aa")
 const TINT := [Color("87cbff"), Color("ffad73"), Color("9be0ab")]
-const MURALS := preload("res://gallery/talents.webp")
+var murals := _sheet("res://gallery/talents.webp")
 const PALETTES := {
 	"cleave": [0, 1, 4], "ward": [2, 0, 1], "anchor": [4, 2, 0],
 	"oath": [0, 5, 2], "song": [5, 4, 0], "chain": [3, 0, 5],
@@ -25,7 +25,6 @@ const PALETTES := {
 }
 const TREE_SIZE := 18
 var dormant := ShaderMaterial.new()
-const ART := preload("res://gallery/talent_icons.webp")
 const GLYPHS := {
 	"restore": [0, 25, 50, 64],
 	"rescue": [1, 26, 51, 65],
@@ -106,6 +105,15 @@ var heading_face: Font
 var full_milestone := ""
 
 
+static func _sheet(path: String) -> ImageTexture:
+	var image := Image.new()
+	var error := image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))
+	if error != OK:
+		push_error("Cannot read talent artwork %s (%s)" % [path, error_string(error)])
+		return null
+	return ImageTexture.create_from_image(image)
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -143,9 +151,10 @@ void fragment() {
 	COLOR.rgb = vec3(.91, .95, 1.) * light;
 }
 """
+	var art := _sheet("res://gallery/talent_icons.webp")
 	for i in 75:
 		var portrait := AtlasTexture.new()
-		portrait.atlas = ART
+		portrait.atlas = art
 		portrait.region = Rect2((i % 5) * 112 + 3, floori(i / 5.) * 112 + 3, 106, 106)
 		portrait.filter_clip = true
 		portraits.append(portrait)
@@ -386,7 +395,7 @@ func _branches() -> void:
 	var bounds := Rect2(4., 48., paths.size.x - 8., paths.size.y - 104.)
 	var mural: int = PALETTES[career][active_tree]
 	var origin := Vector2(mural % 3, floori(mural / 3.)) * 512.
-	paths.draw_texture_rect_region(MURALS, bounds, Rect2(origin + Vector2.ONE * 3., Vector2.ONE * 506.))
+	paths.draw_texture_rect_region(murals, bounds, Rect2(origin + Vector2.ONE * 3., Vector2.ONE * 506.))
 	paths.draw_rect(bounds, Color("120c185e"))
 	paths.draw_rect(bounds, Color("15100d"), false, 6.)
 	paths.draw_rect(bounds.grow(2.), BRONZE, false, 1.)

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Keeping the original talent art
+
+The importer expanded the two WebP sheets to 3,341,420 bytes. Both original files are now in the exported package, 781,248 bytes together. I compared the decoded RGBA buffers with the previous imported textures. Every pixel matched across 75 icons and six backgrounds. The panel shares one texture across the 75 icon regions.
+
+The Brotli transfer for the game package, engine and JavaScript fell from 23,613,128 to 21,068,886 bytes in the comparison builds. This excludes the later world and character packs. In Chrome I ran client/e2e/expedition-talents.mjs with the same disposable TestPartyFixture save on both builds, first with --progression and then without options. [Desktop](proofs/expedition-sheets-LxcEv2Nj/book-talents.webp), [fifth rank](proofs/expedition-sheets-LxcEv2Nj/rank-5.webp), [portrait tree](proofs/expedition-sheets-LxcEv2Nj/portrait-third-tree.webp) and [technique preview](proofs/expedition-sheets-LxcEv2Nj/portrait-talents.webp) show the previous build on the left and the revised export on the right. The reset, second training and party checks passed. The portrait view uses an 840 by 1020 browser viewport.
+
 ## December 23 · A fox turns to flee
 
 The [original and revised turns](proofs/expedition-portraits-xTFK5MO5/compare.webp) and [revised foot placements](proofs/expedition-portraits-xTFK5MO5/finish.webp) use the same grid and camera in embedded Metal. The shared fox rig now plants each paw through the turn. Run godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" -- --fox-turn to exercise both directions at 30, 60 and 120 Hz on level ground and 15% grades uphill and downhill. Across 18 trials, maximum planted slide fell from 39.6 cm to 0.84 mm, peak paw speed from 9.13 to 6.85 m/s and maximum turn speed from 14 to 4.5 radians per second. Every trial reached the far end of the route within 1.75 seconds. The trial uses the Kest fox in a controlled scene. [Six frames per turn](proofs/expedition-portraits-xTFK5MO5/foxes.webp) show the Vale, High Pines, Veiled Court and Cloudbreak in order, each with Metal above Chrome. The poses agree across renderers. The red coats still look darker in Chrome.
