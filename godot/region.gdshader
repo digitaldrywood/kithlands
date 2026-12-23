@@ -1329,7 +1329,10 @@ void fragment(){
 		if(exterior_finish){
 			float peak=max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b));
 			lift=mix(.96,.48,smoothstep(.14,.72,peak));
-		}else if(habitat > 0 && habitat != 2 && habitat != 5 && habitat != 6){
+		}else if(habitat==6){
+			float snow_value=dot(ALBEDO,vec3(.2126,.7152,.0722));
+			lift=mix(.91,.31,smoothstep(.24,.65,snow_value));
+		}else if(habitat > 0 && habitat != 2 && habitat != 5){
 			float value = max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b));
 			lift = mix(.72, .31, smoothstep(.04, .58, value));
 		}
