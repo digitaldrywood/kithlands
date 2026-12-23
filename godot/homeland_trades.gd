@@ -127,6 +127,30 @@ static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void
 				region.place(EDGES[id], p.x, p.y, 0.71, region.rng.randf() * TAU)
 
 
+static func clear_decks(region: Node3D, id: String) -> void:
+	var reeds: Array = []
+	var decks: Array[AABB] = []
+	for key in region.batches:
+		if key[0] == "Reeds":
+			reeds.append(key)
+		elif key[0].get_slice("@", 0) == SPANS[id]:
+			for span: Transform3D in region.batches[key]:
+				decks.append(span * AABB(Vector3(-2.9, .07, -1.5), Vector3(5.8, 2., 3.)))
+	if reeds.is_empty() or decks.is_empty():
+		return
+	var stalks: AABB = region.library.Reeds.get_aabb()
+	for key in reeds:
+		var plants: Array = region.batches[key]
+		for index in range(plants.size() - 1, -1, -1):
+			var bounds: AABB = plants[index] * stalks
+			for deck in decks:
+				if deck.intersects(bounds):
+					plants.remove_at(index)
+					break
+		if plants.is_empty():
+			region.batches.erase(key)
+
+
 static func _aperture(p: Vector2, cross: Vector2, rooms: Array, depth: float) -> int:
 	var sides := 0
 	var half := cross.abs() * .6 + cross.orthogonal().abs() * (1.65 * depth)

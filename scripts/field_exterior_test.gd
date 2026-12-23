@@ -5,6 +5,35 @@ const BRIDGE := preload("res://bridge_lights.gd")
 var failed := false
 
 
+class StudyRegion extends REGION:
+	var intrusions := 0
+	var reed_count := 0
+
+	func flush() -> void:
+		if _building_land:
+			var decks: Array[Transform3D] = []
+			var reeds: Array[Transform3D] = []
+			for key in batches:
+				if key[0] == "Reeds":
+					reeds.append_array(batches[key])
+				elif key[0].get_slice("@", 0) == TRADES.SPANS[_active_land]:
+					for pose: Transform3D in batches[key]:
+						decks.append(pose.affine_inverse())
+			reed_count = reeds.size()
+			intrusions = 0
+			for reed in reeds:
+				for deck in decks:
+					var local := deck * reed
+					if absf(local.origin.x) > 5. or absf(local.origin.z) > 4.:
+						continue
+					for vertex: Vector3 in library.Reeds.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+						var point := local * vertex
+						if point.y > .07 and absf(point.x) < 2.9 and absf(point.z) < 1.5:
+							intrusions += 1
+							break
+		super.flush()
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -15,7 +44,7 @@ func _check(ok: bool, message: String) -> void:
 		failed = true
 
 
-func _check_bridge_cutaway(region: REGION, id: String) -> void:
+func _check_bridge_cutaway(region: StudyRegion, id: String) -> void:
 	var span: String = REGION.TRADES.SPANS[id]
 	var meshes := [region.library[span]]
 	for key: String in region.land_keys:
@@ -30,6 +59,8 @@ func _check_bridge_cutaway(region: REGION, id: String) -> void:
 		_check(material.get_shader_parameter("bridge_span") == true, id + " unprotected deck")
 		_check(material.has_meta("exterior"), id + " sheltered bridge")
 		segments += instances.instance_count
+	print(id, " reeds ", region.reed_count, " crossing deck ", region.intrusions)
+	_check(region.intrusions == 0, id + " reeds protrude through bridge")
 	_check(segments > 0, id + " missing bridge segments")
 
 
@@ -487,7 +518,7 @@ func _run() -> void:
 	var world: Dictionary = frame.world
 	var sky := preload("res://atmosphere.gd").new()
 	var weather := preload("res://ground_weather.gd").new()
-	var region := REGION.new()
+	var region := StudyRegion.new()
 	var camera := Camera3D.new()
 	for part in [sky, weather, region, camera]:
 		root.add_child(part)
