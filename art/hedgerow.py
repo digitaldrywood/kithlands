@@ -279,31 +279,34 @@ def tidepool():
             red, (s * 0.089, 0.216, 0.119), (s * 0.097, 0.305, 0.176), 0.03, 0.028
         )
         eyes(body, (s * 0.095, 0.31, 0.176), 0.041, s)
-        for i in range(2):
-            legs = Piece("Crab" + k + str(i), (s * 0.16, 0.132, 0), body)
-            for j in range(i, 4, 2):
-                z = 0.103 - 0.081 * j
-                elbow = (s * (0.354 + 0.041 * sin(j)), 0.153, z * 1.88)
-                limb(
-                    legs,
-                    [
-                        ((s * 0.15, 0.143, z), 0.038),
-                        ((s * 0.257, 0.135, z * 1.48), 0.032),
-                        (elbow, 0.027),
-                    ],
-                    red,
-                )
-                legs.oval("ad4a36", elbow, 0.035, 0.035, 0.034, 9)
-                legs.oval("da9462", (s * 0.442, 0.067, z * 2.11), 0.019, 0.02, 0.019, 7)
-                limb(
-                    legs,
-                    [
-                        (elbow, 0.031),
-                        ((s * 0.442, 0.067, z * 2.11), 0.018),
-                        ((s * 0.444, 0.004, z * 2.43), 0.002),
-                    ],
-                    coral,
-                )
+        for j in range(4):
+            key = k + str(j)
+            z = 0.103 - 0.081 * j
+            socket = (s * 0.15, 0.143, z)
+            elbow = (s * (0.354 + 0.041 * sin(j)), 0.218, z * 1.88)
+            upper = Piece("Crab" + key, socket, body)
+            limb(
+                upper,
+                [
+                    (socket, 0.038),
+                    ((s * 0.257, 0.162, z * 1.48), 0.032),
+                    (elbow, 0.027),
+                ],
+                red,
+            )
+            upper.oval("ad4a36", elbow, 0.035, 0.035, 0.034, 9)
+            lower = Piece("CrabShin" + key, elbow, upper)
+            ankle = (s * 0.442, 0.077, z * 2.11)
+            lower.oval("da9462", ankle, 0.019, 0.02, 0.019, 7)
+            limb(
+                lower,
+                [
+                    (elbow, 0.031),
+                    (ankle, 0.018),
+                    ((s * 0.444, 0.003, z * 2.43), 0.002),
+                ],
+                coral,
+            )
         claw = Piece("Pinch" + k, (s * 0.19, 0.144, 0.1), body)
         claw.line(
             red, (s * 0.166, 0.147, 0.094), (s * 0.292, 0.193, 0.281), 0.045, 0.062

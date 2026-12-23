@@ -84,15 +84,16 @@ func _check_crab(hz: int, grade := 0.) -> void:
 	a.pace = 1.
 	a.wait = 0.
 	var toes := {}
-	for key in ["CrabL0", "CrabL1", "CrabR0", "CrabR1"]:
-		var leg: MeshInstance3D = a.body.get_node(key)
-		var tips := [Vector3.UP, Vector3.UP]
-		for vertex in leg.mesh.get_faces():
-			var index := int(vertex.z > 0.)
-			if vertex.y < tips[index].y:
-				tips[index] = vertex
-		toes[leg] = tips
+	for side in ["L", "R"]:
+		for i in 4:
+			var leg: MeshInstance3D = a.body.find_child("CrabShin" + side + str(i), true, false)
+			var tip := Vector3.UP
+			for vertex in leg.mesh.get_faces():
+				if vertex.y < tip.y:
+					tip = vertex
+			toes[leg] = tip
 	var drift := 0.
+	var gap := 0.
 	var planted := {}
 	var dt := 1. / hz
 	for direction in [1., -1.]:
@@ -102,21 +103,24 @@ func _check_crab(hz: int, grade := 0.) -> void:
 		for tick in range(hz >> 1):
 			den._advance(Vector3(5., 0., 0.), tick * dt, {}, dt)
 			for leg: MeshInstance3D in toes:
-				for tip: Vector3 in toes[leg]:
-					var toe := leg.to_global(tip)
-					var rise: float = a.root.to_local(toe).y - a.body.position.y - leg.position.y - tip.y
-					if rise > .00001:
-						planted.erase(tip)
-						if rise > .035:
-							lifted[tip] = true
-					elif planted.has(tip):
-						drift = maxf(drift, toe.distance_to(planted[tip]))
-						held[tip] = true
-					else:
-						planted[tip] = toe
-		if lifted.size() != 8 or held.size() != 8 or drift > .002:
+				var toe := leg.to_global(toes[leg])
+				var rise := toe.y - grade * toe.z - .002
+				for part: Node3D in [leg, leg.get_parent()]:
+					if not part.basis.is_equal_approx(part.basis.orthonormalized()):
+						failed = true
+				if not _trail_stance(a, leg.name):
+					planted.erase(leg)
+					if rise > .035:
+						lifted[leg] = true
+				elif planted.has(leg):
+					gap = maxf(gap, absf(rise))
+					drift = maxf(drift, toe.distance_to(planted[leg]))
+					held[leg] = true
+				else:
+					planted[leg] = toe
+		if lifted.size() != 8 or held.size() != 8 or drift > .002 or gap > .001:
 			failed = true
-	print("Crab ", hz, " Hz, grade ", grade, ", reversal drift ", drift)
+	print("Crab ", hz, " Hz, grade ", grade, ", reversal drift ", drift, ", height error ", gap)
 	den.free()
 
 
@@ -221,7 +225,7 @@ func _trail_stance(animal: Dictionary, key: String) -> bool:
 		return true
 	var phase: float = animal.gait / TAU
 	if animal.species == "Crab":
-		if key in ["CrabL0", "CrabR1"]:
+		if key in ["CrabShinL0", "CrabShinL2", "CrabShinR1", "CrabShinR3"]:
 			phase += .5
 	else:
 		if key.ends_with("L"):
@@ -252,10 +256,10 @@ func _trail_ground(place: String, species: String, deck: float) -> void:
 		"Fox": ["FrontPaw", "HindPaw"],
 		"Hare": ["HareFront", "HareBack"],
 		"Newt": ["NewtPadFore", "NewtPadRear"],
-		"Crab": ["CrabL", "CrabR"]
+		"Crab": ["CrabShinL", "CrabShinR"]
 	}
 	for prefix: String in parts[species]:
-		for suffix: String in (["0", "1"] if species == "Crab" else ["L", "R"]):
+		for suffix: String in (["0", "1", "2", "3"] if species == "Crab" else ["L", "R"]):
 			var paw: MeshInstance3D = animal.body.find_child(prefix + suffix, true, false)
 			soles[paw] = paw.mesh.get_faces()
 	for frame in 60:
@@ -270,7 +274,7 @@ func _trail_ground(place: String, species: String, deck: float) -> void:
 			if animal.pace == 1. and animal.u > 0.:
 				planted[paw] = true
 	print(species, " ground ", deck, " planted error ", peak, " moving feet ", planted.size())
-	if peak > .005 or planted.size() != 4:
+	if peak > .005 or planted.size() != soles.size():
 		failed = true
 	residents.free()
 

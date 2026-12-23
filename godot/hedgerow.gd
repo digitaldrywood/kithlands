@@ -10,6 +10,7 @@ const SIDES := ["L", "R"]
 var elevation: Callable
 var trails: Array[Dictionary] = []
 var _center_height := .0
+var _crab_tips := {}
 var _den: Node3D
 var _markings := preload("res://field_markings.gd").new("almanac")
 var _shadow := ShaderMaterial.new()
@@ -270,8 +271,8 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 			body.rotation.y = .051 * stride
 			for side in SIDES:
 				var sign_x := 1. if side == "L" else -1.
-				for i in 2:
-					var diagonal: bool = (i == 0) == (side == "L")
+				for i in 4:
+					var diagonal: bool = (i % 2 == 0) == (side == "L")
 					var phase := fposmod(a.gait / TAU + (.5 if diagonal else 0.), 1.)
 					_crab_step(a, body.get_node("Crab" + side + str(i)), phase, pace)
 				body.get_node("Pinch" + side).rotation.x = -.33 - .26 * sin(t * 2.4 + sign_x)
@@ -289,16 +290,23 @@ func _crab_step(a: Dictionary, leg: Node3D, phase: float, pace: float) -> void:
 	var swing := clampf(phase * 2. - 1., 0., 1.)
 	var reach := CRAB_STRIDE * pace * (.25 - phase + smoothstep(0., 1., swing))
 	var at: float = a.u + reach / a.span
-	var offset := Vector3(reach, .047 * sin(PI * swing) ** 2 * pace, .36 * (sin(at * PI) - sin(a.u * PI)))
+	var shin := leg.get_child(0) as MeshInstance3D
+	if not _crab_tips.has(shin.mesh):
+		var lowest := Vector3.UP
+		for point in shin.mesh.get_faces():
+			if point.y < lowest.y:
+				lowest = point
+		_crab_tips[shin.mesh] = lowest
+	var toe: Vector3 = _crab_tips[shin.mesh]
+	var rest: Vector3 = a.body.position + leg.position + shin.position + toe
+	rest.y = 0.
+	var base: Transform3D = a.root.transform
+	var contact := base * rest + Vector3(reach, 0., .36 * (sin(at * PI) - sin(a.u * PI)))
 	if elevation.is_valid():
-		var contact: Vector3 = a.root.position + Vector3(offset.x, 0., offset.z)
-		contact.y += elevation.call(contact) - _center_height
-		offset = a.root.basis.transposed() * (contact - a.root.position) + Vector3.UP * offset.y
-	var shell: Basis = a.body.basis
-	var tip := .284 * signf(leg.position.x)
-	var step := Basis.IDENTITY
-	step.x += (offset + leg.position - shell * leg.position) / tip
-	leg.basis = shell.inverse() * step
+		contact.y = a.home.y + elevation.call(contact)
+	contact.y += .002 + .047 * sin(PI * swing) ** 2 * pace
+	var offset: Vector3 = a.body.transform.affine_inverse() * (base.affine_inverse() * contact) - leg.position
+	_fold_leg(leg, shin, toe, offset)
 
 
 func _newt_step(a: Dictionary, joint: String, phase: float, moving: bool, dt: float) -> void:
@@ -341,17 +349,21 @@ func _newt_step(a: Dictionary, joint: String, phase: float, moving: bool, dt: fl
 		state.lift = 0.
 	target.y += state.lift
 	var offset: Vector3 = a.body.transform.affine_inverse() * (base.affine_inverse() * target) - upper.position
+	_fold_leg(upper, shin, pad.position, offset)
+	pad.basis = (base.basis * a.body.basis * upper.basis * shin.basis).inverse() * sole
+
+
+func _fold_leg(upper: Node3D, shin: Node3D, tip: Vector3, offset: Vector3) -> void:
 	var first := shin.position.length()
-	var second := pad.position.length()
-	var reach := clampf(offset.length(), .01, first + second - .0001)
+	var second := tip.length()
+	var reach := clampf(offset.length(), absf(first - second) + .0001, first + second - .0001)
 	var along := (first * first - second * second + reach * reach) / (2. * reach)
 	var axis := offset.normalized()
 	var bend := shin.position.slide(axis).normalized()
 	var elbow := axis * along + bend * sqrt(maxf(0., first * first - along * along))
 	upper.basis = Basis(Quaternion(shin.position.normalized(), elbow.normalized()))
 	var lower := upper.basis.inverse() * (axis * reach - elbow)
-	shin.basis = Basis(Quaternion(pad.position.normalized(), lower.normalized()))
-	pad.basis = (base.basis * a.body.basis * upper.basis * shin.basis).inverse() * sole
+	shin.basis = Basis(Quaternion(tip.normalized(), lower.normalized()))
 
 
 # The opposite fore and hind paw support the body together. Stance travel
