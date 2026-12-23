@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 22 · Sleeves after a shoulder upgrade
+
+Changing shoulder gear removed the original elbow insert. The upgraded sleeve stayed straight during a bow draw. A new ring of vertices between the band and cuff lets the lower sleeve and edging follow the elbow while the upper cap stays rigid. Each arm takes its own wrist rotation, including the mirrored left sleeve. Removing the upgrade restores the original insert.
+
+[Compare the Pine Hunter draw](proofs/expedition-sleeves-qlOOcqMw/draw.webp) with the fitted cuff held straight above and bending below. Watch the blue lining and gold edge at the elbow. The lower edge travels around the forearm as Alden pulls the string back. The bent sleeve still looks angular in close-up. Both passes stage a common shoulder item in the rendered pose without writing to the inventory.
+
+I ran node client/e2e/expedition-turn.mjs 23494 --hero=alden --strike-turn with --cuff=rigid and --cuff=flex. Both Chrome runs captured 13 frames and released the arrow on frame 11. The headless field_finish_test.gd exercised both arms at three angles through 38 outfit changes. The field_volley_test.gd and field_gear_test.gd checks also passed.
+
 ## December 22 · Shaded entrances and snow
 
 The compatibility shader now lifts the darker colours of exterior wood, stone, decks, glasshouses and kilns. A second adjustment brings out tracks and snow near shaded buildings in Vara’s homeland. Across 18 matched entrances the average absolute gap in median brightness fell from 29.8 to 20.5 after the exterior change and to 18.3 after the snow change on a 255-point scale. The 27 wider homeland views averaged 7.6. [Measurements](proofs/expedition-facades-egW0AiPq/exposure.csv) cover all 45 views.
