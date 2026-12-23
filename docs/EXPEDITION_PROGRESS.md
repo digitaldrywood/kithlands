@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Gloves and bracers in motion
+
+The [Mac renderer comparison](proofs/expedition-bracers-MhNDkFWi/renderer.webp) shows the same seven bow users in the equipment panel. The former project default, Apple OpenGL, stretched triangles across five of those views. The lower row uses the new macOS project default in a4d0e357, Forward+ on Metal, matching the packaged launcher. Explicitly forcing OpenGL can still reproduce the artifact. The browser reported opengl3 gl_compatibility and showed no stretched triangles in these views.
+
+In d3c79ea5, choosing [gloves](proofs/expedition-bracers-MhNDkFWi/hands.webp) or [bracers](proofs/expedition-bracers-MhNDkFWi/wrists.webp) while zoomed in now follows the fitted piece as the hero moves. Each pair shows the former torso framing on the left and the new view on the right. The fingers stay visible beyond the open knuckle guard. An empty slot follows the hand or forearm. The player can drag to turn the hero or zoom back out. The [Chrome comparison](proofs/expedition-bracers-MhNDkFWi/chrome.webp) shows nine gloves, nine bracers and seven bow accessories from the rendered equipment panel.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_inspection_test.gd" -- --turns to repeat the 432 framing checks added in 255f537c. Each of nine heroes wears two pieces seen from 24 angles. These checks project the fitted mesh vertices into the viewport and cannot detect another piece covering the target. I inspected the native default views using STUDIO_OUT with --embedded --debug --display-driver embedded --audio-driver Dummy instead of --headless, and the 25 browser views from FIELD_QUIVERS=1 node client/e2e/expedition-benchmark.mjs against a FIELD_PROFILE=1 build. The ordinary web build passed node client/e2e/expedition-party-battle.mjs 23830 --ricochet --strafe --reduced.
+
 ## December 23 · Wind on the verge
 
 In f67d87fc, grass, flowers and crowns bend along the wind seen on hanging cloth even when a plant is rotated or sits on a slope. The GPU probe in scripts/field_region_climate_test.gd -- --wind reproduced 24 failures on Metal before the change. Metal and OpenGL both passed after the change. The headless climate check covered 72 cases. In a156e473, curved leaves carry a central rib that fades with distance. Rebuilding with python3 -B scripts/rebuild_field_art.py --only verge reproduced the asset. The mesh grew by 114,540 bytes before compression. The terrain check covered 291,741 positions.
