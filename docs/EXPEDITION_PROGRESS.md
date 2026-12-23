@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Reading a ricochet
+
+In b842c996 the [second and third arcs](proofs/expedition-ricochet-j8XwWPW6/route.webp) leave a mint trail for 320 ms after contact. Chrome shows the route to the wolf above and WebKit the return to the first enemy below. Run node client/e2e/expedition-party-battle.mjs 24565 --relay or --ricochet --webkit. Adding --draw to --relay shows [Kest’s bow release](proofs/expedition-ricochet-j8XwWPW6/draw.webp).
+
+The [Metal study](proofs/expedition-ricochet-j8XwWPW6/studio.webp) compares the new trail against reduced motion on the lower row. It uses the field creatures and the same feedback.ricochet call with 50 ms steps in a separate scene. The headless scripts/field_flight_test.gd check steps through a return, three different targets, point-blank release, removal and teleportation. It checks the shaft disappears on contact and the trail fades without delaying the next impact.
+
 ## December 23 · Jumping from the saddle
 
 In the [Chrome remount comparison](proofs/expedition-flight-1jBNObnL/remount.webp), the top two rows show Kest taking off before the drake finishes appearing. The bottom two show 163a7d9f. Pressing Space twice during the rise produces one jump after seating. [Alden’s bay](proofs/expedition-flight-1jBNObnL/bay.webp) shows the same sequence. Run client/e2e/expedition-mount.mjs with --saddle-jump and KITHLANDS_RIDER set to kest or alden. These captures use F4 after purchase and dismount to separate the motion from the first load.
