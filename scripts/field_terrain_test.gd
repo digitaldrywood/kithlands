@@ -122,6 +122,7 @@ func run() -> void:
 	_check_pearl_and_basalt()
 	_check_thresholds()
 	var kit: Node = load(REGION.ORIGINS).instantiate()
+	_check_foundations(kit)
 	var plants := preload("res://assets/specimens.glb").instantiate()
 	var scenery := REGION.KIT.instantiate()
 	for origin in world.origins:
@@ -713,6 +714,28 @@ func _check_spill() -> void:
 	):
 		push_error("Lost signed light, central contact or unlit guard band")
 		failed = true
+
+
+func _check_foundations(kit: Node) -> void:
+	const SOIL := preload("res://soil_contacts.gd")
+	var pose := Transform3D(Basis(Vector3.UP, .86).scaled(Vector3.ONE * .84), Vector3(4., 0., -3.))
+	for biome in REGION.BIOMES.values():
+		for kind: String in biome.slice(3, 5):
+			if kind in ["Kiln", "Glasshouse", "Dispensary"]:
+				continue
+			var mesh: Mesh = kit.find_child(kind, true, false).mesh
+			var bed := SOIL.bake(Vector2.ZERO, {[kind, 0]: [pose]}, {kind: mesh})
+			var samples := SOIL._foundation(kind, mesh)
+			if samples.is_empty() or bed.get_format() != Image.FORMAT_R8:
+				push_error("Invalid foundation for " + kind)
+				failed = true
+			for foot in samples:
+				var world := pose * foot
+				var uv := Vector2(world.x, world.z) * SOIL.DENSITY + Vector2(SOIL.SIZE) * .5
+				if bed.get_pixelv(Vector2i(uv.floor())).r > .7:
+					push_error("Detached foundation for " + kind)
+					failed = true
+					break
 
 
 func _check_thresholds() -> void:

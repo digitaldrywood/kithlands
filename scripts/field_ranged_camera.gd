@@ -142,7 +142,8 @@ func _check_tail_room(game) -> void:
 						var uv: Vector2 = game.camera.unproject_position(at) / screen
 						var room := minf(minf(uv.x, 1. - uv.x), minf(uv.y, 1. - uv.y))
 						margin = minf(margin, room)
-						if room < .025 or game.camera.is_position_behind(at):
+						var depth: float = -(game.camera.global_transform.affine_inverse() * at).z
+						if room < .025 or depth <= game.camera.near or depth >= game.camera.far - 1.:
 							if misses < 3:
 								print("Clipped ", kind, " at ", gap, " zoom ", zoom, " bearing ", bearing, " uv ", uv)
 							misses += 1

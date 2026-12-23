@@ -75,6 +75,7 @@ const PEOPLE := {
 }
 const GARDEN := preload("res://garden_plot.gd")
 # ground, road, light, home, destination, canopy, understory, settlement ornament
+const LANDMARK_ROOMS := {"mira": "refuge", "sol": "room_1"}
 const BIOMES := {
 	"alden": ["456538", "95693f", "ffab50", "Weirhouse", "Watch", "Alder", "Fern", "Beacon"],
 	"rook": ["302634", "65403b", "ff6424", "Kiln", "MotherTree", "Cinder", "Basalt", "Ember"],
@@ -1571,7 +1572,7 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 				ok = false
 		if not ok:
 			continue
-		var main: bool = room.key == "summit" and built == 0
+		var main: bool = room.key == LANDMARK_ROOMS.get(id, "summit") and built == 0
 		var house: String = styles[4] if main else styles[3]
 		var scale_factor := 0.86 if i != 0 else 1.0
 		buildings.append(p)

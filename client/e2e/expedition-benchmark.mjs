@@ -235,6 +235,7 @@ function checkClimate(views, fronts) {
     for (const view of climateViews) {
       const key = place + "-climate-" + view;
       const sample = views.get(key);
+      if (!sample) throw Error("Missing climate view " + key);
       const pose = JSON.stringify(checkView(key, sample, sample.layered));
       baseline ??= pose;
       const clear = place === "fenn" ? "Clear tide" : "Fair";
