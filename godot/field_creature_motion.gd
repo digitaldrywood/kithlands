@@ -72,7 +72,7 @@ var _footprint: FOOTPRINT
 
 
 class LimbSkin:
-	static func fit(source: Mesh, pivot := Vector3.ZERO, knee := false) -> ArrayMesh:
+	static func fit(source: Mesh, pivot := Vector3.ZERO, knee := false, hind := false) -> ArrayMesh:
 		if source.has_meta(&"_weighted_limb"):
 			var cached: ArrayMesh = source.get_meta(&"_weighted_limb").get_ref()
 			if cached:
@@ -99,6 +99,15 @@ class LimbSkin:
 				joints[index * 4 + 1] = 1 if hinged else 2
 				weights[index * 4] = 1. - hold
 				weights[index * 4 + 1] = hold
+				if hind:
+					var shin := smoothstep(.123, .289, -points[index].y)
+					var heel := smoothstep(.371, .507, -points[index].y)
+					joints[index * 4] = 3
+					joints[index * 4 + 2] = 4
+					joints[index * 4 + 3] = 5
+					weights[index * 4] = (1. - hold) * (1. - shin)
+					weights[index * 4 + 2] = (1. - hold) * (shin - heel)
+					weights[index * 4 + 3] = heel
 			data[Mesh.ARRAY_BONES] = joints
 			data[Mesh.ARRAY_WEIGHTS] = weights
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
@@ -128,6 +137,8 @@ class LimbBend:
 
 
 class PawTrack:
+	const KNEE := Vector3(0., -.206, .113)
+	const HOCK := Vector3(0., -.439, -.138)
 	var shoulder: Skeleton3D
 	var joint: Node3D
 	var pad: Node3D
@@ -157,8 +168,13 @@ class PawTrack:
 		shoulder.add_bone("Torso")
 		shoulder.set_bone_parent(1, 0)
 		shoulder.set_bone_parent(2, 1)
+		var hind := limb.name.begins_with("Hind")
+		if hind:
+			for segment in ["Thigh", "Shin", "Hock"]:
+				var index := shoulder.add_bone(segment)
+				shoulder.set_bone_parent(index, 1)
 		shoulder.reset_bone_poses()
-		limb.mesh = LimbSkin.fit(limb.mesh)
+		limb.mesh = LimbSkin.fit(limb.mesh, Vector3.ZERO, false, hind)
 		limb.skin = shoulder.create_skin_from_rest_transforms()
 		limb.skeleton = limb.get_path_to(shoulder)
 
@@ -166,6 +182,27 @@ class PawTrack:
 		shoulder.set_bone_pose_scale(1, Vector3.ONE / joint.scale)
 		shoulder.set_bone_pose_rotation(2, joint.quaternion.inverse())
 		shoulder.set_bone_pose_position(2, joint.quaternion.inverse() * Vector3(-.066 * side, 0., 0.))
+
+		if direction < 0.:
+			_fold_hind()
+
+	func _segment(index: int, rest: Vector3, start: Vector3, end: Vector3, origin: Vector3) -> void:
+		var rotation := Quaternion(rest.normalized(), (end - start).normalized())
+		shoulder.set_bone_pose_rotation(index, rotation)
+		shoulder.set_bone_pose_position(index, start - rotation * origin)
+
+	func _fold_hind() -> void:
+		var ankle := anchor * joint.scale
+		var roll := (anchor.y - ankle.y) * 2.05
+		var hock := ankle + (HOCK - anchor).rotated(Vector3.RIGHT, roll)
+		var length := hock.length()
+		var axis := hock / length
+		var along := (KNEE.length_squared() - KNEE.distance_squared_to(HOCK) + length * length) / (2. * length)
+		var bend := sqrt(maxf(0., KNEE.length_squared() - along * along))
+		var knee := axis * along + axis.cross(Vector3.RIGHT) * bend
+		_segment(3, KNEE, Vector3.ZERO, knee, Vector3.ZERO)
+		_segment(4, HOCK - KNEE, knee, hock, KNEE)
+		_segment(5, anchor - HOCK, hock, ankle, HOCK)
 
 	func _init(part: Node3D, foot: Node3D, cycle: float) -> void:
 		joint = part
