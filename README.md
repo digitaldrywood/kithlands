@@ -74,6 +74,8 @@ bring the subject into view. **H** hides the interface for a portrait.
 Turn on reduced motion to keep the camera steady.
 [See the Last Bloom example](docs/proofs/expedition-frame-gypWeMLU/README.md).
 
+[Explore three hidden chambers](docs/EXPEDITION_DELIVERY.md#find-the-smugglers-chambers). To see how one works, look up `cave_inscription` and `cave_hoard` in [the Far Roads data](shared/field_wilderness.json). [Go](server/cmd/mill_preview/wilds.go) remembers which clues you read and which chests you opened. [Godot](godot/wild_galleries.gd) builds the rock walls, tree roots and lanterns. Try changing a lantern color, then walk through Moonrunner’s Cut to see the result.
+
 [Watch four workshops change after a hunt](docs/proofs/expedition-workshops-jfrqmDX8/README.md). To trace one change, search for `brine_watch` in [the world data](shared/field_wilderness.json). The net and Tavi’s hunt share that ID. [Go](server/cmd/mill_preview/wilds.go) tells the journal when the hunt is done. [Godot](godot/road_props.gd) uses the same answer to draw [a torn net or the first catch](godot/net_loft.gd). Try changing the color of the repaired thread and returning to Tavi.
 
 These steps use a Mac. Ask a grown-up to help with installing tools and

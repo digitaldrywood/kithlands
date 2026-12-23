@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Three hidden chambers
+
+Each Far Roads pass has a side passage with a bend that hides a store room. Read the inscription with F, follow its directions and open the chest with F. On build 26381cb6 the Chrome journeys began at the inscription with a party of three. The [Rootbound Cellar](proofs/expedition-galleries-5xOKWYt5/cave.webp), [Old Powder Store](proofs/expedition-galleries-5xOKWYt5/mine.webp) and [Archive of Lost Bells](proofs/expedition-galleries-5xOKWYt5/vault.webp) each yielded equipment and two materials. TestSmugglerGalleryRoundTrip checks travel, reload and one-time rewards. All nine Mac starter checks passed.
+
+The staged Metal and Chrome comparisons at af08e224 show the entrance, chamber and hoard in [Hartwood](proofs/expedition-galleries-5xOKWYt5/rowan.webp), [Sootscar](proofs/expedition-galleries-5xOKWYt5/clinker.webp) and [Cloudbreak](proofs/expedition-galleries-5xOKWYt5/rime.webp). The camera cutaway can leave a visible circle when the party stands behind a corner. The [roof views](proofs/expedition-galleries-5xOKWYt5/ceilings.webp) show the overhead cover. After rain appeared indoors, the shelter change added entry and exit checks to field_tile_lifetime_test.gd.
+
 ## December 23 · Reflections under the arches
 
 Sunwash’s arches now have chamfered stone foundations down to 1.26 m below grade. The Brine chapel already reached the channel floor, so it gained three masonry courses and a moss band around the tide line. The Sunwash Blender rebuild reproduced the same file and added 13,512 bytes. Compare [the roads on Metal and Chrome](proofs/expedition-piers-t3YTEE7g/roads.webp) at f60e54e4. FIELD_TRACKS=1 matched 18 near and wide camera poses.

@@ -134,6 +134,12 @@ Press M or tap the minimap to unpin the speaker. Answering the question, switchi
 
 After accepting the first quest, press J and open your main story. Choose [Story help](EXPEDITION_PROGRESS.md#december-21--finding-the-story-speaker) to see the speaker on the map. Walk there and talk to Blower Pip in Glasshouse Hollow or Coalkin Ash in Ashfall Orchard. Choose [Where was I?](EXPEDITION_PROGRESS.md#december-21--asking-a-resident-for-a-reminder) or press R during the conversation. Farewell keeps your current objective pinned. Track main story changes the compass and leaves you where you are. If a guide is leading an expedition, the reminder leaves that trip active.
 
+## Find the smugglers’ chambers
+
+On the Far Roads, leave the caravan road and look for the narrower passes along the edges of the map. Look for roots on the eastern road into Hartwood, timber supports on the western road toward Sootscar, and ice on the eastern road into Cloudbreak. At the side passage, stand beside the inscription and press F. Read it before searching the room. It reveals the chest and tells you which way to turn.
+
+The Rootbound Cellar holds level 4 equipment and moonblossom. The powder store holds level 6 equipment and silver. The Archive of Lost Bells holds level 8 equipment and crystal. Open each chest once. If you leave after reading the clue, you can return without starting over.
+
 ## Start Fenn’s investigation
 
 Right-click from a distance to see [which way to walk](proofs/expedition-reach-ybfezLsJ/b.webp). Walk up to the [table of discarded vials](proofs/expedition-overlook-ZMMKpTlb/arrival.webp) under the gold exclamation mark. Right-click a bottle or press F, then choose Accept quest. While the approach hint is visible, Escape cancels it and restores F for nearby interactions. You can inspect the bottles from either side. A path across the table now goes around it.
