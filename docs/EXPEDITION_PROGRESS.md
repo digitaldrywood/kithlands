@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Wolf stride and swimming speakers
+
+The [Metal comparison](proofs/expedition-haunch-0PR4h77R/wolf.webp) shows the earlier wolf above the new rig at rest, running and biting. The [nine stride frames](proofs/expedition-haunch-0PR4h77R/stride.webp) are 48 ms apart. The thigh, shin and hock keep their lengths as the ankle travels. The full headless field_creature_contact_test.gd suite checked 238 attachments and measured 40.6 degrees of hock motion in the hunter and guardian samples. [Rail charge](proofs/expedition-haunch-0PR4h77R/rail.webp) shows the encounter before, during and after the dodge in Chrome above WebKit. Run node client/e2e/expedition-party-battle.mjs 24553 --rail --dodge with and without --webkit against the matching build.
+
+[Fenn at 60 Hz on Metal](proofs/expedition-haunch-0PR4h77R/swim.webp) shows the original pose above the new counterbalanced turn. The host banks into travel, the tail follows and the fin trails the tail. Headless field_civic_test.gd --speaker-swim checked both directions at 30, 60 and 120 Hz, including an interruption and return to rest. In headless Chrome, node client/e2e/expedition-council.mjs 24553 fenn --keyboard --speaker-step and the rook equivalent checked that the visitor stayed put in [Glasshouse Hollow](proofs/expedition-haunch-0PR4h77R/fenn.webp) and [Ashfall Orchard](proofs/expedition-haunch-0PR4h77R/rook.webp).
+
 ## December 23 · Speed and interrupt bonuses
 
 In 38690337 Rapid tides at rank one increases Mira’s automatic action rate by 7%. TestTalentTempoCadence checks every interval across 75 seconds each of attacks and heals. Previously the third attack landed at 2.70 seconds against a target of 2.617 seconds. Timing now stays within one 50 ms combat step. Waiting without a target earns no extra swings.
