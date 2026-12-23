@@ -13,7 +13,11 @@ var signature: MeshInstance3D
 var weave: RefCounted
 
 const HIDE_KIT := preload("res://field_hide.gd")
-const WARNING_PATTERNS := {"slime": 1, "wolf": 2, "reef_mantis": 3, "kiln_newt": 4, "bat": 6}
+const DEFAULT_CUES := {"slime": "acid", "wolf": "howl", "reef_mantis": "surge", "kiln_newt": "vent", "bat": "dive"}
+const WARNING_PATTERNS := {
+	"acid": 1, "howl": 2, "surge": 3, "undertow": 3, "flood": 3,
+	"vent": 4, "vent_pulse": 4, "rockfall": 5, "dive": 6,
+}
 const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
 const LANDING := preload("res://field_landing.gd")
 const FIN_CONTACTS := [
@@ -1335,15 +1339,20 @@ func telegraph(info: Dictionary) -> void:
 	# Both the light and ring follow the server clock, even on a mid-cast join.
 	_ring_duration = maxf(.001, info.get("duration", 0.))
 	_ring_remaining = info.get("remaining", 0.)
-	var pattern := 5 if info.get("windup_cue") == "rockfall" else int(WARNING_PATTERNS.get(kind, 0))
+	var cue: String = info.get("windup_cue", "")
+	if cue.is_empty():
+		cue = DEFAULT_CUES.get(kind, "")
+	var pattern := int(WARNING_PATTERNS.get(cue, 0))
 	warning.material_override.set_shader_parameter("pattern", pattern)
 	var spill_origin: float = info.get("spill_origin_radius", 0.)
 	warning.material_override.set_shader_parameter("spill_origin", spill_origin / info.radius)
 	warning.material_override.set_shader_parameter("follow_up", info.get("follow_up", false))
 	warning.material_override.set_shader_parameter("rebound", info.has("rebound_target"))
+	var native_cast := (kind == "reef_mantis" and pattern == 3) or (kind == "kiln_newt" and pattern == 4)
 	if _surge:
-		_surge.visible = kind in NATIVE_FAUNA
-	if kind in NATIVE_FAUNA:
+		_surge.visible = native_cast
+		_cast_light.visible = native_cast
+	if native_cast:
 		if not _surge:
 			_surge = MeshInstance3D.new()
 			warning.add_child(_surge)

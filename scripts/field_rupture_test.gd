@@ -99,7 +99,24 @@ func _check_acid_spill() -> void:
 	actor.free()
 
 
+func _check_guardian_phases() -> void:
+	var actor := preload("res://field_actor.gd").new()
+	root.add_child(actor)
+	actor.spawn({"id": "quicksilver", "kind": "slime", "x": 0., "z": 0.}, true)
+	var cast := {"aoe_x": 0., "aoe_z": 1., "radius": 2.1, "duration": 2., "remaining": .8}
+	actor.telegraph(cast)
+	var paint: ShaderMaterial = actor.warning.material_override
+	check(paint.get_shader_parameter("pattern") == 1, "Lost slime fallback")
+	for phase in [["acid", 1], ["surge", 3], ["undertow", 3], ["briar", 0], ["acid", 1]]:
+		cast.windup_cue = phase[0]
+		actor.telegraph(cast)
+		check(paint.get_shader_parameter("pattern") == phase[1], "Wrong warning for " + phase[0])
+		check(is_equal_approx(paint.get_shader_parameter("charge"), .6), "Phase changed cast clock")
+	actor.free()
+
+
 func _run() -> void:
+	_check_guardian_phases()
 	_check_acid_spill()
 	_check_den()
 	var ground := Ground.new()
@@ -116,10 +133,13 @@ func _run() -> void:
 	actor.ground = ground
 	actor.telegraph({"aoe_x": 1., "aoe_z": 12., "radius": 2.5})
 	check(not actor._pulse_preview, "Allocated a pulse for a single hit")
+	actor.telegraph({"aoe_x": 1., "aoe_z": 12., "radius": 2.5, "windup_cue": "forge"})
+	check(not actor._surge.visible and not actor._cast_light.visible, "Forge inherited a vent")
 	var first := {"x": 4., "z": 12., "aoe_x": 1., "aoe_z": 12., "radius": 2.5, "pulse_radius": 2.05}
 	first.duration = 2.
 	first.remaining = 1.5
 	actor.telegraph(first)
+	check(actor._surge.visible and actor._cast_light.visible, "Lost vent after phase change")
 	for age in [0., .016, .033, .07, .07, 0., 1.6]:
 		actor.update_ground_warning(age)
 		var progress := minf(1., .25 + .5 * age)
