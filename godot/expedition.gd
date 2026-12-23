@@ -2608,7 +2608,7 @@ func _place_battle_captions(dt: float) -> void:
 		if not enemy_warnings.is_empty():
 			for warning in enemy_warnings:
 				if is_instance_valid(warning) and warning.update_warning(warning_age):
-					Sign.cast_caption(camera, warning.badge, reserved, hud.touch)
+					Sign.cast_caption(camera, warning.badge, reserved, hud.touch, warning)
 		if envoy.show_name:
 			envoy.caption(camera, reserved)
 		for tag in enemy_names:

@@ -179,6 +179,25 @@ func _run() -> void:
 		Sign.enemy_caption(camera, name_tag, [])
 		assert(not name_tag.visible)
 		name_tag.queue_free()
+	var warning := Label3D.new()
+	actor.add_child(warning)
+	warning.text = "The Undertow Archivist\nUndertow  ·  1.7s"
+	warning.font_size = 33
+	var viewport := root.get_visible_rect()
+	actor.global_position = camera.project_position(viewport.get_center(), 4.)
+	warning.global_position = camera.project_position(Vector2(viewport.get_center().x, -50.), 4.)
+	for touch in [false, true]:
+		Sign.cast_caption(camera, warning, [], touch, actor)
+		assert(warning.visible and viewport.encloses(Sign.caption_bounds(camera, warning)))
+		Sign.cast_caption(camera, warning, [], touch)
+		assert(not warning.visible)
+		warning.show()
+		actor.position.x += 30.
+		Sign.cast_caption(camera, warning, [], touch, actor)
+		assert(not warning.visible)
+		actor.position.x -= 30.
+	actor.position = Vector3.ZERO
+	warning.queue_free()
 	var instructor := Label3D.new()
 	root.add_child(instructor)
 	instructor.font_size = 32

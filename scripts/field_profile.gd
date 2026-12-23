@@ -984,6 +984,12 @@ func _archive_phases(snapshot: Dictionary, frames: Array) -> void:
 			for tick in 12:
 				foe._process(1. / 60.)
 			foe.update_warning((step + 1) * .2)
+			var sign = preload("res://field_sign.gd")
+			sign.cast_caption(camera, foe.badge, [], game.hud.touch, foe)
+			var caption: Rect2 = sign.caption_bounds(camera, foe.badge)
+			if not foe.badge.visible or not get_viewport().get_visible_rect().encloses(caption):
+				_failed = true
+				push_error("Missing or cropped Archivist cast label")
 			await RenderingServer.frame_post_draw
 			var key := "fenn-archive%d" % (index * 4 + step)
 			_capture_motion(key, {"stage": foe._battle_stage, "mantle": mantle, "yaw": orbit.rotation.y, "badge": foe.badge.text})

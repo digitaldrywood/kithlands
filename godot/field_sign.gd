@@ -119,7 +119,9 @@ static func clearances(camera: Camera3D, party: Array, actors: Dictionary) -> Ar
 	return areas
 
 
-static func cast_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2], touch: bool) -> void:
+static func cast_caption(
+	camera: Camera3D, tag: Label3D, areas: Array[Rect2], touch: bool, caster: Node3D = null
+) -> void:
 	var at := tag.global_position
 	if camera.is_position_behind(at):
 		tag.hide()
@@ -127,8 +129,14 @@ static func cast_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2], to
 	var anchor := camera.unproject_position(at)
 	var screen := camera.get_viewport().get_visible_rect().grow(-4.)
 	if not screen.grow(4.).has_point(anchor):
-		tag.hide()
-		return
+		var visible_body := (
+			caster != null and anchor.y < 0.
+			and not camera.is_position_behind(caster.global_position)
+			and screen.grow(4.).has_point(camera.unproject_position(caster.global_position))
+		)
+		if not visible_body:
+			tag.hide()
+			return
 	var pixels := anchor.distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
 	var scale := (16. if touch else 14.) / tag.font_size
 	tag.pixel_size = scale / maxf(.001, pixels * tag.global_basis.y.length())
