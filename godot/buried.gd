@@ -7,6 +7,14 @@ const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
 static func workshop(region: Node, room: Dictionary, tiles: Dictionary, bays: Dictionary) -> void:
 	match room.id:
+		"seal":
+			preload("res://vault_door.gd").build(region, room, tiles, bays)
+		"flood", "pool":
+			preload("res://vault_cistern.gd").build(region, room, tiles)
+		"toll", "choir":
+			preload("res://vault_trades.gd").build(region, room, tiles, bays)
+		"dawn", "dusk":
+			preload("res://vault_watches.gd").build(region, room, tiles)
 		"nave":
 			preload("res://vault_ropes.gd").build(region, room, tiles)
 		"foyer":

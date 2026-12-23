@@ -121,6 +121,7 @@ var _lids := {}
 var _unopened := {}
 var _chest_lights := {}
 var _vault_bells := {}
+var door_lights := {}
 var cavern_bounds: Array[AABB] = []
 var _hollow_lands := {}
 const LOOT_LIGHTS := preload("res://loot_lights.gd")
@@ -949,8 +950,14 @@ func ferry_hit(id: String, camera: Camera3D, mouse: Vector2) -> bool:
 	return _ferries.has(id) and _ferries[id].hit(camera, mouse)
 
 
+func show_bells(rung: Array) -> void:
+	for id in door_lights:
+		door_lights[id].visible = id in rung
+
+
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
+	show_bells(data.get("rung_bells", []))
 	if quarry_cart and data.get("quests") != null:
 		quarry_cart.refresh(data, still_apparatus)
 	if _pasture and data.get("quests") != null:

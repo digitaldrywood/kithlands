@@ -216,7 +216,19 @@ function checkView(key, sample, requireFog = true) {
 
 async function climateFronts() {
   if (galleries) return { rowan: "Fair", clinker: "Fair", rime: "Fair" };
-  if (works) return { foyer: "", nave: "", loom: "" };
+  if (works)
+    return {
+      foyer: "",
+      nave: "",
+      loom: "",
+      pool: "",
+      flood: "",
+      seal: "",
+      dawn: "",
+      dusk: "",
+      toll: "",
+      choir: "",
+    };
   if (caverns) return { hound: "", belfry: "", lock: "" };
   if (trackWeather)
     return {

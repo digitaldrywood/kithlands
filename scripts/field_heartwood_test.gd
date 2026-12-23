@@ -49,23 +49,27 @@ func _check_workshops() -> void:
 	region.add_child(region.residents)
 	for key in ["Wood", "Rock", "Craft"]:
 		region.materials[key] = StandardMaterial3D.new()
-	var names := {"foyer": "SluiceGate", "loom": "CopperLoom", "nave": "RopeHoist"}
+	var names := {
+		"foyer": "SluiceGate", "loom": "CopperLoom", "nave": "RopeHoist",
+		"pool": "CloisterArcade", "flood": "UndertowIntake", "seal": "SilentDoor",
+		"dawn": "DawnWatch", "dusk": "DuskWatch", "toll": "TollWindow", "choir": "ReedOrgan",
+	}
 	for id in names:
 		var room := {"id": id, "x": 230., "z": -22., "w": 14., "d": 14.}
-		var blocked := {"foyer": Vector2i(230, -30), "nave": Vector2i(235, -30), "loom": Vector2i(237, -22)}
+		var blocked := {"foyer": Vector2i(230, -30), "nave": Vector2i(235, -30), "flood": Vector2i(235, -30)}
 		var bays := {}
-		Buried.workshop(region, room, {blocked[id]: "passage"}, bays)
+		Buried.workshop(region, room, {blocked.get(id, Vector2i(237, -22)): "passage"}, bays)
 		assert(bays.is_empty() and not region.has_node(names[id]))
 		var tiles := {}
 		for i in range(-2, 2):
 			if id != "foyer":
 				tiles[Vector2i(230 + i, -30)] = "passage"
-			if id != "loom":
+			if id in ["foyer", "nave", "flood"]:
 				tiles[Vector2i(237, -22 + i)] = "passage"
 		Buried.workshop(region, room, tiles, bays)
 		var model := region.get_node(names[id]) as MeshInstance3D
 		assert(model and model.mesh.get_surface_count() == 1)
-		assert(bays.size() == {"foyer": 4, "nave": 0, "loom": 6}[id])
+		assert(bays.size() == {"foyer": 4, "loom": 6, "seal": 6, "choir": 6, "toll": 6}.get(id, 0))
 		for cell in bays:
 			assert(not tiles.has(cell))
 		var points := model.mesh.get_faces()
@@ -77,6 +81,11 @@ func _check_workshops() -> void:
 				inside = maxf(inside, 7. - maxf(absf(offset.x), absf(offset.z)))
 		print(model.name, " triangles ", points.size() / 3, " floor intrusion ", inside)
 		assert(inside < .05 and points.size() < 30000)
+	assert(region.door_lights.size() == 2)
+	for rung in [[], ["dawn"], ["dusk"], ["dawn", "dusk"], []]:
+		region.show_bells(rung)
+		for id in ["dawn", "dusk"]:
+			assert(region.door_lights[id].is_visible_in_tree() == (id in rung))
 	region.free()
 
 

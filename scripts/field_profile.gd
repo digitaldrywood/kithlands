@@ -2262,15 +2262,22 @@ func _works_views(place: String, active: String, anchor: Vector2) -> void:
 	if place == "nave":
 		focus = Vector3(5.08, 4., -7.)
 		approach = Vector3(-.55, -.14, 1.)
-	elif place == "loom":
-		focus = Vector3(7.45, 2.25, 0.)
-		approach = Vector3(-1., .35, .55)
+	elif place == "flood":
+		focus = Vector3(4.55, 5.32, -7.55)
+		approach = Vector3(-.33, .16, 1.)
+	elif place != "foyer":
+		var heights := {"pool": 5.4, "seal": 2.22, "loom": 2.25, "dawn": 2.7, "dusk": 2.7, "toll": 2.14, "choir": 2.74}
+		focus = Vector3(7.45, heights[place], 0.)
+		approach = Vector3(-1., .35, .55) if place == "loom" else Vector3(-1., .16, .19)
 	var views := {
 		"wide": [Vector3(-5., 6., 6.), focus * .42],
 		"near": [focus + approach * 4., focus],
 		"wall": [focus + approach * 7., focus],
 	}
 	for key in views:
+		if place == "seal":
+			var rings := {"wide": [], "near": ["dawn"], "wall": ["dawn", "dusk"]}
+			game.region.show_bells(rings[key])
 		game.camera.global_position = center + views[key][0]
 		_focus_study(center + views[key][1])
 		await get_tree().create_timer(.8).timeout
@@ -2309,7 +2316,9 @@ func _beyond_study() -> void:
 		anchors.clear()
 		var chambers := {"hound": "hound", "belfry": "belfry", "amber_lock_boss": "lock"}
 		if _works:
-			chambers = {"foyer": "foyer", "nave": "nave", "loom": "loom"}
+			chambers.clear()
+			for id in ["foyer", "nave", "loom", "pool", "flood", "seal", "dawn", "dusk", "toll", "choir"]:
+				chambers[id] = id
 		for room in game.world.vault:
 			if chambers.has(room.id):
 				anchors[chambers[room.id]] = Vector2(room.x, room.z)
