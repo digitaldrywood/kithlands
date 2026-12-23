@@ -30,16 +30,16 @@ func _run() -> void:
 	for hz in [30, 60, 120]:
 		land.refresh({})
 		var rescued := []
-		for pair in [["cf03", "cf04"], ["cf07", "cf08"], ["cf11", "cf14"]]:
+		for pair in [["cf03", "cf04", "Warden"], ["cf07", "cf08", "Miner"], ["cf11", "cf14", "Courier"]]:
 			rescued.append(pair[0])
-			_leg(pair[0], pair[1], rescued, hz)
+			_leg(pair[0], pair[1], pair[2], rescued, hz)
 		_return(rescued, hz)
 	land.free()
 	sky.free()
 	quit(1 if failed else 0)
 
 
-func _leg(uid: String, landing: String, rescued: Array, hz: int) -> void:
+func _leg(uid: String, landing: String, role: String, rescued: Array, hz: int) -> void:
 	var actor: Dictionary = land._markers[uid].actor
 	var rig: Node3D = actor.rig
 	var target: Vector3 = land._markers[landing].position
@@ -47,6 +47,7 @@ func _leg(uid: String, landing: String, rescued: Array, hz: int) -> void:
 	var stage := landing.trim_prefix("cf").to_int()
 	var dt := 1. / hz
 	var label := "%s %d Hz" % [uid, hz]
+	check(actor.role == role, label + " wearing the wrong uniform")
 	if uid == "cf11":
 		for waiting in [12, 13]:
 			land.refresh({"frontier": {"stage": waiting, "rescued": rescued}})
@@ -65,6 +66,8 @@ func _leg(uid: String, landing: String, rescued: Array, hz: int) -> void:
 			land.refresh({"frontier": {"stage": stage + 1, "rescued": rescued}})
 		land.residents._rescue(actor, visitor, t, dt)
 		land.residents._ground(actor, visitor)
+		if frame == hz / 2 or frame == hz * 5:
+			check(actor.prop.visible and actor.prop.mesh == land.residents._mesh_cache[role + "Work"], label + " missing crew equipment")
 		if frame > 0:
 			peak = maxf(peak, before.distance_to(rig.position) * hz)
 		if t >= 5.:

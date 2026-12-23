@@ -40,6 +40,7 @@ const CREWS := {
 	"cf14": "rook",
 	"cf17": "vara"
 }
+const CREW_ROLES := {"cf03": "Warden", "cf07": "Miner", "cf11": "Courier"}
 const LANDINGS := {"cf03": "cf04", "cf07": "cf08", "cf11": "cf14"}
 var _world: Dictionary
 var _weather: Node3D
@@ -779,7 +780,7 @@ func _landmark(site: Dictionary) -> void:
 			"id": site.id + "_-2",
 			"x": x + side if near else x - 2.26 if side >= 0 else x + 2.26,
 			"z": z - 2.02 if near else z - 1.76,
-			"model": "Trader"
+			"model": CREW_ROLES.get(site.id, "Trader")
 		}
 		residents.populate(CREWS[site.id], [person], [])
 		marker.actor = residents.locals.back()
