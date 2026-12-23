@@ -74,12 +74,12 @@ static func portrait_lights(figures: SubViewport, camera: Camera3D, background: 
 	# skin and losing dark cloth folds compared to the native linear pass.
 	var display_space := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	if display_space:
-		light_env.ambient_light_color = Color("bad7ff")
-		light_env.ambient_light_energy = 0.69
+		light_env.ambient_light_color = Color("d9e1ed")
+		light_env.ambient_light_energy = 0.90
 		light_env.adjustment_enabled = true
-		light_env.adjustment_saturation = .68
-		light_env.adjustment_contrast = .82
-		light_env.adjustment_brightness = 1.075
+		light_env.adjustment_saturation = .97
+		light_env.adjustment_contrast = .71
+		light_env.adjustment_brightness = 1.105
 	light_env.sky = _reflections()
 	light_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	camera.environment = light_env
@@ -88,8 +88,7 @@ static func portrait_lights(figures: SubViewport, camera: Camera3D, background: 
 		light.light_color = [Color("ffedda"), Color("b7dbff"), Color("ffb980")][i]
 		light.light_energy = [1.56, 1.19, 0.47][i]
 		if display_space and i == 0:
-			light.light_color = Color("eef5ff")
-			light.light_energy = 1.47
+			light.light_color = Color("fff0e6")
 		light.rotation_degrees = [Vector3(-28, -48, 0), Vector3(-22, 142, 0), Vector3(-9, 61, 0)][i]
 		# One short shadow frustum for brows, hair and the collar. Splits
 		# would waste the map on empty space behind this fixed turntable.
