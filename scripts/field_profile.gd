@@ -832,12 +832,22 @@ func _stride_study(lead: Dictionary, career: String) -> void:
 	actor.rotation.y = atan2(travel.x, travel.z)
 	actor._stride.reset(actor.position)
 	var label: String = lead.hero_id if career.is_empty() else lead.hero_id + "-" + career
+	var restart := OS.get_environment("FIELD_STRIDE_RESTART") == "1"
+	var turn := travel.rotated(Vector3.UP, -PI * .75)
+	var stop := travel.rotated(Vector3.UP, PI * .5)
+	var expected := travel * 3.772 + (turn * 1.38 if restart else Vector3.ZERO)
+	var frames := [29, 35, 47, 59, 73, 89, 95, 101, 107, 113, 119, 125, 131, 137, 143, 180]
+	if restart:
+		label += "-restart"
+		frames = [119, 125, 129, 133, 137, 141, 145, 149, 153, 157, 163, 169, 175, 181, 187, 216]
+	elif not career.is_empty():
+		frames = [47, 73, 95, 107, 119, 131, 143, 180]
 	var low := INF
 	var high := -INF
 	var start: Vector3 = actor.position
 	var prior_yaw: float = actor.rotation.y
 	var largest := 0.
-	for tick in 181:
+	for tick in range(frames.back() + 1):
 		if tick % 6 == 0:
 			if tick >= 30 and tick < 90:
 				lead.x += travel.x * .1012
@@ -845,8 +855,13 @@ func _stride_study(lead: Dictionary, career: String) -> void:
 			elif tick >= 90 and tick < 126:
 				lead.x += travel.x * .46
 				lead.z += travel.z * .46
+			elif restart and tick >= 138 and tick < 156:
+				lead.x += turn.x * .46
+				lead.z += turn.z * .46
 			actor.update(lead, true, 0., null, true)
 		actor.manual_heading = travel if tick < 126 else across
+		if restart and tick >= 126:
+			actor.manual_heading = turn if tick < 156 else stop
 		actor._process(1. / 60.)
 		game._follow_party(1. / 60.)
 		var level: float = actor.ground.resident_height(actor.position)
@@ -855,16 +870,14 @@ func _stride_study(lead: Dictionary, career: String) -> void:
 		var yaw: float = actor.rotation.y
 		largest = maxf(largest, absf(angle_difference(prior_yaw, yaw)))
 		prior_yaw = yaw
-		if tick not in [29, 35, 47, 59, 73, 89, 95, 101, 107, 113, 119, 125, 131, 137, 143, 180]:
+		if tick not in frames:
 			continue
 		var play: Transform3D = game.camera.transform
 		var center: Vector3 = actor.position + Vector3.UP * actor.anchor_height * .5
 		var radius: float = (actor.anchor_height + .68) / (2. * tan(deg_to_rad(game.camera.fov * .5)))
 		var sample := {"tick": tick, "yaw": yaw, "largest": largest, "motion": actor.motion,
 			"distance": (actor.position - start).dot(travel), "phase": actor.bones._phase}
-		if not career.is_empty() and tick not in [47, 73, 95, 107, 119, 131, 143, 180]:
-			continue
-		for view in (["side", "rear", "play"] if career.is_empty() else ["side"]):
+		for view in (["side", "rear", "play"] if career.is_empty() and not restart else ["side"]):
 			game.camera.transform = play
 			if view != "play":
 				var axis := across if view == "side" else -travel
@@ -880,7 +893,13 @@ func _stride_study(lead: Dictionary, career: String) -> void:
 		game.camera.transform = play
 		game._clear_travel_view()
 	print("PROFILE travel ", label, " ", JSON.stringify({"rise": high - low, "distance": (actor.position - start).dot(travel), "motion": actor.motion, "yaw": actor.rotation.y, "largest": largest}))
-	if (not career.is_empty() and high - low < .2) or absf((actor.position - start).dot(travel) - 3.772) > .002 or actor.motion > .01 or largest > .21 or absf(angle_difference(actor.rotation.y, atan2(across.x, across.z))) > .01:
+	var finish := stop if restart else across
+	var error: Vector3 = actor.position - start - expected
+	if (
+		(not career.is_empty() and high - low < .2)
+		or Vector2(error.x, error.z).length() > .002 or actor.motion > .01
+		or largest > .21 or absf(angle_difference(actor.rotation.y, atan2(finish.x, finish.z))) > .01
+	):
 		_failed = true
 		push_error("Invalid stride or turn for " + lead.hero_id)
 

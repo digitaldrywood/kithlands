@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Restarting through a bend
+
+The party member runs down the crossing, brakes, turns 135 degrees, takes off diagonally after 200 ms and turns again as the second run ends. Each pair of rows shows sixteen frames of one founder. I checked [Alden, Rook and Mira](proofs/expedition-restarts-AYRpzkmQ/alden.webp), [Brin, Kest and Fenn](proofs/expedition-restarts-AYRpzkmQ/brin.webp) and [Vara, Oren and Sol](proofs/expedition-restarts-AYRpzkmQ/vara.webp). The quivers and shields follow the turn. Fenn’s fin trails the change in direction and settles below the robe. All nine reached the diagonal endpoint within 2 mm and faced the requested heading at rest.
+
+I ran `FIELD_STRIDE_STUDY=1 FIELD_STRIDE_PATH=1 FIELD_STRIDE_RESTART=1 FIELD_PORT=23511 bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 960x540 --max-fps 60`. The separate `godot --headless --path godot --script "$PWD/scripts/field_stride_test.gd" -- --brake-turn` check passed 432 combinations of standing turns, approach speeds and input timing.
+
 ## December 22 · Picking up loot from six more creatures
 
 [The shell finish on Mac](proofs/expedition-falls-g6TkNKXe/finish.webp) shows the old glow on the left and the smaller close-up rim on the right. The floating sparks and the distant band stay bright. The blue claw and red scales remain visible through the gold pulse. Metal still blooms more strongly over the centre than Chrome.
