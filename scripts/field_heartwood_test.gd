@@ -143,6 +143,10 @@ func _check_vault_fire() -> void:
 	for key in region.batches.keys():
 		if key[0] not in ["VaultFire", "VaultWisp"]:
 			region.batches.erase(key)
+	const Contacts := preload("res://soil_contacts.gd")
+	var bounds := Rect2(9., 9., 14., 26.)
+	var map := Contacts.vault_map(bounds, region.batches)
+	assert(map.has_mipmaps() and map.get_format() == Image.FORMAT_RG8)
 	var batches := region.batches.values()
 	region.flush()
 	var sources := region.find_children("*", "OmniLight3D", false, false)
@@ -168,6 +172,10 @@ func _check_vault_fire() -> void:
 			var blue: bool = nearest[0].light_color.b > nearest[0].light_color.r
 			assert(mat.get_shader_parameter("spirit") == blue)
 			assert(stand.material_override.get_shader_parameter("spirit") == blue)
+			var pixel := Vector2(map.get_size()) * .5 + (Vector2(base.origin.x, base.origin.z) - bounds.get_center()) * Contacts.DENSITY
+			assert(map.get_pixelv(Vector2i(pixel)).r < .6)
+			var spill := map.get_pixelv(Vector2i(pixel) + Vector2i(5, 0)).g
+			assert(spill < .42 if blue else spill > .58)
 			cold += int(blue)
 			sources.erase(nearest[0])
 	assert(sources.is_empty() and cold == 4)

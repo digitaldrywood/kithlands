@@ -163,6 +163,7 @@ static func _thresholds(bed: Image, center: Vector2, batches: Dictionary) -> boo
 static func _stamp(
 	bed: Image, center: Vector2, batches: Dictionary, radii: Dictionary, light: bool
 ) -> bool:
+	var size := bed.get_size()
 	var brushes := _lights if light else _shadows
 	var stamped := false
 	for key in batches:
@@ -172,7 +173,7 @@ static func _stamp(
 		for item: Transform3D in batches[key]:
 			var source := item * PEARL if light and kind == "Scallop" else item.origin
 			var at := (
-				(Vector2(source.x, source.z) - center) * DENSITY + Vector2(SIZE) * .5
+				(Vector2(source.x, source.z) - center) * DENSITY + Vector2(size) * .5
 			)
 			var radius := clampi(
 				roundi(absf(radii[kind]) * item.basis.x.length() * DENSITY), 2, 24 if light else 21
@@ -181,7 +182,7 @@ static func _stamp(
 			var side := Vector2i.ONE * (2 * radius + 1)
 			# Keep an unmodified border even for the low-resolution horizon. No
 			# partial stamps that could smear along a clamped texture edge.
-			if pos.x <= 0 or pos.y <= 0 or pos.x + side.x >= SIZE.x or pos.y + side.y >= SIZE.y:
+			if pos.x <= 0 or pos.y <= 0 or pos.x + side.x >= size.x or pos.y + side.y >= size.y:
 				continue
 			var brush_key := -radius if radii[kind] < 0 else radius
 			if not brushes.has(brush_key):
@@ -264,8 +265,23 @@ static func apply(region: Node3D, id: String, center: Vector2, batches: Dictiona
 			# Keep these synthetic light anchors out of the mesh batcher.
 			batches = batches.duplicate()
 			batches[["NacreLamp" if pearl else "KilnLamp", 0]] = lamps
-	var map := bake(center, batches)
-	var uv := Vector2.ONE * DENSITY / Vector2(SIZE)
+	bind_map(material, center, bake(center, batches))
+
+
+static func vault_map(bounds: Rect2, batches: Dictionary) -> Image:
+	var size := Vector2i((bounds.grow(6.).size * DENSITY).ceil())
+	var bed := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	bed.fill(Color(1., NEUTRAL, 0.))
+	var center := bounds.get_center()
+	_stamp(bed, center, batches, {"VaultFire": 4.5, "VaultWisp": -4.5}, true)
+	_stamp(bed, center, batches, {"VaultFire": .83, "VaultWisp": .83, "Column": 1.12}, false)
+	bed.convert(Image.FORMAT_RG8)
+	bed.generate_mipmaps()
+	return bed
+
+
+static func bind_map(material: ShaderMaterial, center: Vector2, map: Image) -> void:
+	var uv := Vector2.ONE * DENSITY / Vector2(map.get_size())
 	material.set_shader_parameter("bed_area", Vector4(center.x, center.y, uv.x, uv.y))
 	material.set_shader_parameter("canopy_or_bed", ImageTexture.create_from_image(map))
 	material.set_shader_parameter("ground_spill", map.get_format() == Image.FORMAT_RG8)

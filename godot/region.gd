@@ -416,6 +416,8 @@ func flush() -> void:
 			facade.set_shader_parameter("house_size", bounds.size)
 			facade.set_shader_parameter("house_center", bounds.get_center())
 			instance.material_override = facade
+		elif kind in ["FloodSetts", "FloodTrim", "ResinSetts", "ResinTrim"]:
+			instance.material_override = materials.get(kind, materials.Rock)
 		elif vault_lamp:
 			_outposts.light_vault(instance, transforms, kind == "VaultWisp")
 		elif kind == "Planks":

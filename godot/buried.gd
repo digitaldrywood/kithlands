@@ -87,6 +87,13 @@ static func build(region: Node, pieces: Array) -> void:
 					region.place("Honeycomb", x, z, .58, rng.randf() * TAU, -1.49)
 	for key in bounds:
 		var rect: Rect2 = bounds[key]
+		if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			const Contacts := preload("res://soil_contacts.gd")
+			var floor_material: ShaderMaterial = region.materials.Rock.duplicate(false)
+			Contacts.bind_map(floor_material, rect.get_center(), Contacts.vault_map(rect, region.batches))
+			region.materials[key + "Setts"] = floor_material
+			region.materials[key + "Trim"] = floor_material
+			region._sky.surfaces.append(floor_material)
 		var bed := rect.grow(30)
 		if bounds.has("Flood") and bounds.has("Resin"):
 			var divide: float = (bounds.Flood.end.x + bounds.Resin.position.x) * .5
