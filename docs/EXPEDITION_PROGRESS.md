@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Walking up to a landmark
+
+[Saltwind and the reef](proofs/expedition-portraits-xTFK5MO5/reef-views.webp) and [the remaining sites](proofs/expedition-portraits-xTFK5MO5/roads-views.webp) show front, right and left approaches in Metal. Each pair shows the previous and revised view. The prop bounds and sightline checks in scripts/field_tile_lifetime_test.gd flagged 16 conflicts before the revision. Both headless renderers passed after moving the banners, frost clusters, prism and watchtowers clear of entrances.
+
+[Saltwind at shoulder height](proofs/expedition-portraits-xTFK5MO5/ferry.webp) shows why the original revision needed another pass. Moving the prism out of the entrance put its rotating rings across the hero’s feet. The third view shows the same actor and camera with the prism west of the pad. The position used for ferry interaction is unchanged.
+
 ## December 23 · Light on a turning hero
 
 The portrait light rotated with the camera and lit the paving and worktable. [Metal](proofs/expedition-portraits-xTFK5MO5/native.webp) and [Chrome](proofs/expedition-portraits-xTFK5MO5/images.webp) compare the light disabled, unrestricted and limited to actors at two angles each in Saltwind and Sootscar. These are controlled dim scenes with a fixed sun and low ambient light. The browser study uses the same local scene in a standalone WebGL export. The images predate the final ferry prop adjustment.

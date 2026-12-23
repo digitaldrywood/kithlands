@@ -6,6 +6,7 @@ const WorldPacks := preload("res://world_packs.gd")
 const TILE := WorldPacks.TERRAIN_TILE
 const TERRAIN_CACHE_LIMIT := 48
 const WATER_LEVEL := -.34
+const APPROACH_HALF_WIDTH := 1.45
 const HOUSES := {
 	"reef": ["Glasshouse", "Lodge", "Stilthouse", "Kiln", "Watch"],
 	"grove": ["Bower", "Foundry", "Nesthouse", "Ranger", "Apothecary"],
@@ -146,6 +147,20 @@ func _light_house(kind: String, house: Transform3D) -> bool:
 	return true
 
 
+func _door_banner(block: Dictionary, side: int) -> void:
+	place("Banner", block.x + side * (block.w * .5 - .14), block.z + 1.55, .66, side * .63)
+
+
+func _approach_clearance(p: Vector2) -> float:
+	var clearance := INF
+	for key in _thresholds:
+		for house: Transform3D in _thresholds[key]:
+			var delta := p - Vector2(house.origin.x, house.origin.z)
+			if delta.y > 1.8 and delta.y < 6.8:
+				clearance = minf(clearance, absf(delta.x))
+	return clearance
+
+
 func _initialize_land() -> void:
 	_terrain_kit()
 	rng.seed = 1489
@@ -165,7 +180,10 @@ func _initialize_land() -> void:
 		var home: String = homes[index]
 		var scale_factor := 0.765 if home in ["Lodge", "Inn", "Apothecary", "Foundry"] else 0.88
 		var house := place(home, p.x, p.y, scale_factor, 0)
-		place("Banner" if band != 2 else "Ember", p.x - 1.94, p.y + 2.24, 0.82, 0)
+		if home in ["Glasshouse", "Kiln"] and band != 2:
+			_door_banner(block, -1)
+		else:
+			place("Banner" if band != 2 else "Ember", p.x - 1.94, p.y + 2.24, 0.82, 0)
 		if not _light_house(home, house):
 			lamp(p.x, p.y + 2.46, Color(LIGHTS[band]), 3.2)
 		scatter.append(_rectangle(block).grow(0.42))
@@ -575,6 +593,8 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 				place("Slate" if band > 1 else "Stone", p.x, p.y, scale_factor * 0.74, angle, -0.31)
 			elif path > 2.11 and roll > 0.39:
 				var kind: String = DETAILS[band][rng.randi() % 5]
+				if _approach_clearance(p) < APPROACH_HALF_WIDTH:
+					continue
 				place(
 					kind,
 					p.x,
@@ -768,8 +788,9 @@ func _landmark(site: Dictionary) -> void:
 		marker.home = marker.actor.home
 	match site.prop:
 		"exit", "return", "archive":
-			place("Prism", x, z - 2.51, 1.14, 0)
-			_sphere(center + Vector3.FORWARD * 2.51)
+			var prism := center + (Vector3(-2.32, 0., .96) if site.prop == "exit" else Vector3.FORWARD * 2.51)
+			place("Prism", prism.x, prism.z, 1.14, 0)
+			_sphere(prism)
 			lamp(x, z, Color("70e7ff"), 4)
 		"camp":
 			if site.id == "cf01":
@@ -811,7 +832,7 @@ func _landmark(site: Dictionary) -> void:
 					if abs(i) <= 1:
 						board.reparent(marker.fixed, false)
 			for i in [-1, 1]:
-				place("Watch", x + 5.02 * i, z - 3.17, 0.66, 0)
+				place("Watch", x + 3.48 * i, z - 4.66, .5, 0)
 			marker.damaged = prop("Cache", x + side, z - 2.37)
 			prop("Spirit", x + side, z - 2.37).reparent(marker.fixed, false)
 			lamp(x, z, Color(LIGHTS[band]), 3.15)

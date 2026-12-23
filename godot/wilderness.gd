@@ -143,12 +143,6 @@ func _bind_piers() -> void:
 func _initialize_land() -> void:
 	_terrain_kit()
 	_bind_piers()
-	for item in _world.wilderness.decor + _world.get("crossing", {}).get("decor", []):
-		if item[0] == "LanternWindow":
-			evidence.window(self, item)
-		else:
-			place(item[0], item[1], item[2], item[3], item[4], item[5])
-		scatter.append(Rect2(item[1] - 0.64, item[2] - 0.64, 1.28, 1.28))
 	for block in _world.blocks:
 		if not block.get("wild") or block.get("delta"):
 			continue
@@ -158,10 +152,25 @@ func _initialize_land() -> void:
 			continue
 		var house := place(block.house, block.x, block.z, 0.81, block.yaw)
 		var side := 1 if block.yaw == 0 else -1
-		place("Banner", block.x + 2.33, block.z + side * 2.3, 0.98, 0.16)
+		if block.house in ["Glasshouse", "Kiln"]:
+			_door_banner(block, 1)
+		else:
+			place("Banner", block.x + 2.33, block.z + side * 2.3, 0.98, 0.16)
 		if not _light_house(block.house, house):
 			lamp(block.x, block.z + side * 2.8, Color(LIGHTS[_district(block.z)]), 3.6)
 		scatter.append(_rectangle(block).grow(0.9))
+	for item in _world.wilderness.decor + _world.get("crossing", {}).get("decor", []):
+		if item[0] == "LanternWindow":
+			evidence.window(self, item)
+		else:
+			var size: float = item[3]
+			if item[0] in ["Frost", "Basalt"]:
+				var gap := _approach_clearance(Vector2(item[1], item[2]))
+				if gap < APPROACH_HALF_WIDTH:
+					continue
+				size *= smoothstep(APPROACH_HALF_WIDTH, 4.6, gap)
+			place(item[0], item[1], item[2], size, item[4], item[5])
+		scatter.append(Rect2(item[1] - 0.64, item[2] - 0.64, 1.28, 1.28))
 	for site in _world.sites:
 		if site.get("wild") and not site.get("delta"):
 			_station(site)
@@ -335,4 +344,6 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 			elif absf(bank) < 1.14:
 				place("Stone" if band < 2 else "Slate", p.x, p.y, size * 0.78, angle, -0.28)
 			elif bank < -1 and rng.randf() < 0.16 + density * 0.23:
-				place(DETAILS[band][rng.randi() % 5], p.x, p.y, size * 0.42, angle)
+				var detail: String = DETAILS[band][rng.randi() % 5]
+				if _approach_clearance(p) >= APPROACH_HALF_WIDTH:
+					place(detail, p.x, p.y, size * 0.42, angle)

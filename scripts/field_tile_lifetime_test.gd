@@ -9,6 +9,24 @@ class TestSky extends Node3D:
 	var current := 0
 
 
+class TestFrontier extends "res://frontier.gd":
+	var fixed_props := {}
+
+	func flush() -> void:
+		if fixed_props.is_empty():
+			fixed_props = batches.duplicate()
+		super.flush()
+
+
+class TestRoads extends "res://wilderness.gd":
+	var fixed_props := {}
+
+	func flush() -> void:
+		if fixed_props.is_empty():
+			fixed_props = batches.duplicate()
+		super.flush()
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -24,8 +42,8 @@ func _run() -> void:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
 	var sky := TestSky.new()
 	root.add_child(sky)
-	var frontier := preload("res://frontier.gd").new()
-	var roads := preload("res://wilderness.gd").new()
+	var frontier := TestFrontier.new()
+	var roads := TestRoads.new()
 	for land in [frontier, roads]:
 		root.add_child(land)
 		land.setup(frame.world, sky)
@@ -33,6 +51,7 @@ func _run() -> void:
 	await _visit(frontier, Vector3(480, 0, -120))
 	await _check_seam(frontier, Vector3(480., 0., -120.))
 	_check_thresholds(frontier, 4)
+	_check_ferry_view(frontier)
 	await _check_archive(frontier)
 	await _visit(roads, Vector3(0, 0, 271))
 	await _check_seam(roads, Vector3(27.5, 0., 320.))
@@ -279,6 +298,44 @@ func _check_rim(land) -> bool:
 	return true
 
 
+func _check_ferry_view(frontier: Node3D) -> void:
+	var pad: Vector3 = frontier._markers.cf00.position
+	var feet := pad + Vector3(.9, 0., -2.4)
+	var eye := feet + Vector3(1., 2.75, 4.25)
+	for globe in frontier._globes:
+		var offset := Vector2(globe.position.x - pad.x, globe.position.z - pad.z)
+		if offset.length() > 4.:
+			continue
+		var pedestal := AABB(pad + Vector3(offset.x - .8, 0., offset.y - .8), Vector3(1.6, 2.9, 1.6))
+		if pedestal.intersects_segment(eye, feet) != null or pedestal.intersects_segment(eye, feet + Vector3.UP) != null:
+			push_error("Ferry rings obscure the player at Saltwind")
+			failed = true
+		return
+	push_error("Missing Saltwind ferry marker")
+	failed = true
+
+
+func _check_approach(land, origin: Vector3) -> void:
+	var lane := AABB(origin + Vector3(-1.45, .3, 2.15), Vector3(2.9, 1.7, 4.55))
+	var door := origin + Vector3(0., 1., 2.1)
+	for key in land.fixed_props:
+		var kind: String = key[0]
+		if kind not in ["Banner", "Frost", "Basalt", "Prism", "Watch"]:
+			continue
+		for pose: Transform3D in land.fixed_props[key]:
+			if pose.origin.distance_squared_to(origin) > 121.:
+				continue
+			var box: AABB = pose * land.library[kind].get_aabb()
+			if box.intersects(lane):
+				push_error(kind + " blocks the path to " + str(origin))
+				failed = true
+			for side in [-4.2, 0., 4.2]:
+				var eye := origin + Vector3(side, 3.05, 8.65)
+				if box.intersects_segment(eye, door) != null:
+					push_error(kind + " obscures the door at " + str(origin) + " from " + str(eye))
+					failed = true
+
+
 func _check_thresholds(land, expected: int) -> void:
 	const Contacts := preload("res://soil_contacts.gd")
 	var material := ShaderMaterial.new()
@@ -300,6 +357,7 @@ func _check_thresholds(land, expected: int) -> void:
 			push_error(kind + " missing threshold transforms")
 			failed = true
 		for house: Transform3D in houses:
+			_check_approach(land, house.origin)
 			var center := Vector2(house.origin.x, house.origin.z)
 			var cell := Vector2i((center / land.TILE).floor())
 			var bed := Contacts.cover_road(material, {}, cell, land.TILE, land._thresholds)
