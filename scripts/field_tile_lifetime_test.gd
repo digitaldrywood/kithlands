@@ -49,10 +49,38 @@ func _run() -> void:
 	if roads._terrain_cache.size() > roads.TERRAIN_CACHE_LIMIT:
 		push_error("Terrain cache exceeded its limit")
 		failed = true
+	_check_bank_colors(frontier, Vector3(520., 0., 40.))
+	_check_bank_colors(roads, Vector3(43., 0., 320.))
 	frontier.free()
 	roads.free()
 	sky.free()
 	quit(int(failed))
+
+
+func _check_bank_colors(land, point: Vector3) -> void:
+	land.follow(point)
+	var banks := 0
+	for tile in land._tiles.values():
+		for batch in tile.find_children("*", "MultiMeshInstance3D", true, false):
+			if batch.material_override not in [land.materials.BankSlate, land.materials.BankBasalt]:
+				continue
+			var mesh: MultiMesh = batch.multimesh
+			banks += 1
+			if not mesh.use_colors or not mesh.use_custom_data:
+				push_error("Missing bank color or heat channel")
+				failed = true
+				continue
+			if DisplayServer.get_name() == "headless":
+				continue
+			for i in mesh.instance_count:
+				if mesh.get_instance_color(i) != Color.WHITE:
+					push_error("Bank material lost its stone color")
+					failed = true
+					break
+	if not banks:
+		push_error("Missing molten banks at " + str(point))
+		failed = true
+	print("Volcanic bank batches ", banks, " at ", point)
 
 
 func _check_galleries(roads: Node3D, areas: Array) -> void:

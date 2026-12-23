@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Volcanic banks
+
+[Clinker, the Confluence, Brine and Rime](proofs/expedition-hills-a43e9ti8/banks.webp) show Metal above Chrome. Rock and soil next to molten channels receive a warm reflection and lose wet gloss. The first export darkened entire batches of stones in Chrome, including dry stones. In 03533b67, setting the instance color explicitly to white preserves the mesh pigment alongside the heat channel. The lighting is subtle in the Confluence, where the trees hide much of the bank.
+
+FIELD_TRACKS=1 with client/e2e/expedition-benchmark.mjs --compare-climate matched all 18 camera poses. scripts/field_tile_normals_test.gd passed 630 shared edges, 33 molten and 2,611 dry samples. scripts/field_tile_lifetime_test.gd checked both instance channels on 54 Confluence batches and 34 Clinker batches. The embedded Metal run also read back every color. The headless renderer lacks that readback.
+
 ## December 23 · Wildlife on a slope and in flight
 
 [Crossing a curved rise](proofs/expedition-hills-a43e9ti8/slope.webp) shows the same Metal camera angles before and after 36da5aa9. The newt now sets the pad height from the ground under each foot. The fox bends lower as its front and rear paws straddle a crest. In scripts/field_contacts_test.gd at 60 Hz the worst uphill errors fell from 48.0 to 7.5 mm for the newt and from 12.8 to 5.0 mm for the fox. The hare and crab were already within 4 mm. All four species landed within 9 mm on both curved grades at 30, 60 and 120 Hz. These are controlled ramps with 85 mm of rise or fall and an 8% cross slope.
