@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Market nights
+
+[Oren’s fish lanterns](proofs/expedition-night-UYT6msJh/oren.webp), [Vara’s rune](proofs/expedition-night-UYT6msJh/vara.webp) and [Rook’s fire](proofs/expedition-night-UYT6msJh/rook.webp) now light their stalls. [All 36 street lamps](proofs/expedition-night-UYT6msJh/fixtures.csv) moved 85–87 cm to match their fittings. The lights fade out on entry to any of the 27 buildings. Contact shading follows 18 supports and leaves the aisles clear.
+
+[Midnight camera and frame measurements](proofs/expedition-night-UYT6msJh/views.csv) compare 9e9cbcfe on the left with 2f4103f0 on the right, Metal above Chrome. The camera matched within each renderer. Chrome drew the same number of calls in all nine views, Metal added up to five. Concurrent builds make the short frame samples unsuitable for judging speed. [Brin’s paving](proofs/expedition-night-UYT6msJh/brin.webp) still looks darker in Chrome.
+
+Godot headless field_settlement_test.gd, field_region_climate_test.gd and field_exterior_test.gd passed in forward_plus and gl_compatibility. All nine Mac founders reached their first quest and reloaded. Chrome expedition-talents.mjs checked point spending, cancel, payment, retraining and reload on a private save. TestTalentTreeCareers, TestTalentFinishers and TestTalentResetFees passed along with 880 client tests and the Vite build.
+
 ## December 23 · Nine market landmarks
 
 [Alden’s bakery](proofs/expedition-market-D51VBm0v/alden.webp) has a stitched canvas awning that clears its braces. [Brin’s hoist](proofs/expedition-market-D51VBm0v/brin.webp) has interlocking links, [Kest’s kite](proofs/expedition-market-D51VBm0v/kest.webp) has layered wing panels and [Mira’s trellis](proofs/expedition-market-D51VBm0v/mira.webp) carries folded leaves and hanging pink flowers. Compare the brass fins and eyes on [Oren’s fish lanterns](proofs/expedition-market-D51VBm0v/oren.webp).
