@@ -1,6 +1,7 @@
 extends SceneTree
 ## Check the market geometry on the unmodified visitor path. One mesh and
 ## one material per active homeland, with a clear three-metre central cross.
+const Soil := preload("res://soil_contacts.gd")
 const Market := preload("res://settlement_architecture.gd")
 
 
@@ -17,6 +18,41 @@ func _initialize() -> void:
 	var ok := _inspect(town)
 	town.free()
 	quit(0 if ok else 1)
+
+
+func _contacts(id: String, model: MeshInstance3D, plaza: Vector2) -> bool:
+	var feet: Array = {
+		"fenn": [Vector2(3.83, -6.14), Vector2(2.50, -5.52), Vector2(5.16, -5.52)],
+		"rook": [Vector2(2.23, -5.38), Vector2(4.77, -5.38)],
+		"alden": [Vector2(2.86, -5.65), Vector2(5.30, -5.65)],
+		"mira": [Vector2(2.68, -4.86), Vector2(5.20, -4.86)],
+		"brin": [Vector2(5.12, -5.08)],
+		"kest": [Vector2(5.13, -5.12)],
+		"oren": [Vector2(-3.69, 3.85), Vector2(3.69, -3.85)],
+		"sol": [Vector2(-4.68, -6.32), Vector2(-2.54, -6.32), Vector2(2.75, -6.32), Vector2(4.89, -6.32)],
+		"vara": [Vector2(5.06, -5.16)],
+	}[id]
+	var center := plaza + Vector2(6.5, -8.25)
+	var bed := Soil.bake(center, {}, {}, model)
+	assert(bed.get_format() == Image.FORMAT_R8 and bed.has_mipmaps(), id)
+	var origin := (plaza - center) * Soil.DENSITY + Vector2(Soil.SIZE) * .5
+	for foot: Vector2 in feet:
+		var at := Vector2i((origin + foot * Soil.DENSITY).floor())
+		assert(bed.get_pixelv(at).r < .5, id + " missing support " + str(foot))
+		var edge := bed.get_pixelv(at + Vector2i.RIGHT * 2).r
+		assert(edge > bed.get_pixelv(at).r and edge < 1., id + " missing falloff")
+	for y in range(-48, 48):
+		for x in range(-48, 48):
+			var pixel := Vector2i(origin.floor()) + Vector2i(x, y)
+			if bed.get_pixelv(pixel).r == 1.:
+				continue
+			var point := (Vector2(pixel) + Vector2.ONE * .5 - origin) / Soil.DENSITY
+			var distance := INF
+			for foot: Vector2 in feet:
+				distance = minf(distance, point.distance_to(foot))
+			assert(minf(absf(point.x), absf(point.y)) >= 1.5, id + " shaded aisle")
+			assert(distance < (1.1 if id == "vara" else .72), id + " stray shade " + str(point))
+	return true
 
 
 func _inspect(town: Plaza) -> bool:
@@ -71,6 +107,8 @@ func _inspect(town: Plaza) -> bool:
 			assert(point.y <= .04 or minf(absf(point.x), absf(point.z)) >= 1.5, id)
 		for normal: Vector3 in geom[Mesh.ARRAY_NORMAL]:
 			assert(normal.is_normalized(), id)
+		if not _contacts(id, model, center):
+			return false
 		model.free()
 	print("9 streamed market meshes, peak ", peak, " triangles")
 	return true

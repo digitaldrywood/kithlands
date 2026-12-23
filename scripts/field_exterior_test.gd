@@ -8,12 +8,18 @@ var failed := false
 class StudyRegion extends REGION:
 	var intrusions := 0
 	var reed_count := 0
+	var street_bulbs := PackedVector3Array()
 
 	func flush() -> void:
 		if _building_land:
+			street_bulbs.clear()
 			var decks: Array[Transform3D] = []
 			var reeds: Array[Transform3D] = []
 			for key in batches:
+				if key[0] in ["Beacon", "Spirit"]:
+					for pose: Transform3D in batches[key]:
+						if is_equal_approx(pose.basis.y.length(), .91):
+							street_bulbs.append(pose * (Vector3.UP * (2.125 if key[0] == "Beacon" else 1.96)))
 				if key[0] == "Reeds":
 					reeds.append_array(batches[key])
 				elif key[0].get_slice("@", 0) == TRADES.SPANS[_active_land]:
@@ -635,6 +641,7 @@ func _run() -> void:
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
+		_check_village_lights(region, id)
 		_check_bridge_cutaway(region, id)
 		_check_tables(region, id)
 		_check_opening_trace(region, id, frame)
@@ -1042,6 +1049,47 @@ func _check_layers(ground: RefCounted) -> void:
 		if id == "fenn":
 			_check(person.body.get_node("Tail").layers == 0, "Duplicate tail under lamps")
 	residents.free()
+
+
+func _check_village_lights(region: StudyRegion, id: String) -> void:
+	var land := region._landscape_root
+	var market: MeshInstance3D = land.get_node(id + "Market")
+	var max_offset := 0.
+	var lamps := land.find_children("*", "OmniLight3D", false, false)
+	for bulb in region.street_bulbs:
+		var gap := INF
+		for lamp: OmniLight3D in lamps:
+			gap = minf(gap, lamp.position.distance_to(bulb))
+		max_offset = maxf(max_offset, gap)
+	var fixtures := market.find_children("*", "OmniLight3D", false, false)
+	print(id, " market fixtures ", fixtures.size(), " posts ", region.street_bulbs.size(), " max offset ", max_offset)
+	_check(region.street_bulbs.size() == 4 and max_offset < .001, id + " unlit street post")
+	var expected := {"fenn": 1, "oren": 2, "rook": 1, "sol": 1, "vara": 1}
+	_check(fixtures.size() == expected.get(id, 0), id + " market light count")
+	var data := market.mesh.surface_get_arrays(0)
+	var tags: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+	_check(region._village_lamps.size() == fixtures.size() + region.street_bulbs.size(), id + " stale lamps")
+	for house in [region._hall, region._workshop, region._heritage]:
+		house.follow(house.global_position)
+		_check(region.indoors(), id + " indoor light check outside")
+		region._shade_village(.05)
+		for light in region._village_lamps:
+			_check(light.visible and light.light_energy < region._village_lamps[light], id + " missing fade")
+		region._shade_village(.2)
+		for light in region._village_lamps:
+			_check(not light.visible and light.light_energy == 0., id + " indoor street spill")
+		house.follow(house.to_global(Vector3.RIGHT * 12.))
+		region._shade_village(.2)
+		for light in region._village_lamps:
+			_check(light.visible and light.light_energy == region._village_lamps[light], id + " dark after exit")
+	for lamp: OmniLight3D in fixtures:
+		var gap := INF
+		for index in tags.size():
+			if tags[index].x == preload("res://settlement_architecture.gd").Finish.LAMP:
+				gap = minf(gap, lamp.position.distance_to(data[Mesh.ARRAY_VERTEX][index]))
+		_check(gap < .31, id + " detached market light")
+		_check(lamp.light_energy > 0. and lamp.omni_range <= 4. and not lamp.shadow_enabled, id + " unsafe lamp range")
+		_check(lamp.distance_fade_enabled and lamp.distance_fade_begin + lamp.distance_fade_length <= market.visibility_range_end, id + " light survives market")
 
 
 func _check_lamps(rig: BRIDGE) -> void:

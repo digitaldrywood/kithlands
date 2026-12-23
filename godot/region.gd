@@ -132,6 +132,8 @@ var materials: Dictionary = {}
 var batches: Dictionary = {}
 const BRIDGE_LIGHTS := preload("res://bridge_lights.gd")
 var bridge_lights: BRIDGE_LIGHTS
+var _village_lamps: Dictionary[OmniLight3D, float] = {}
+var _street_power := 1.
 const REEF := preload("res://reef_current.gd")
 const SILK := preload("res://ash_silk.gd")
 var silkmoths: SILK
@@ -734,6 +736,8 @@ func _stream_homeland(point: Vector3) -> void:
 		renewal = null
 		_season = -1
 		bridge_lights = null
+		_village_lamps.clear()
+		_street_power = 1.
 		silkmoths = null
 		refuge_school = null
 		_landscape_root.queue_free()
@@ -781,6 +785,16 @@ func indoors() -> bool:
 	)
 
 
+func _shade_village(dt: float) -> void:
+	var target := 0. if indoors() else 1.
+	if target == _street_power:
+		return
+	_street_power = move_toward(_street_power, target, dt * 6.)
+	for light in _village_lamps:
+		light.light_energy = _village_lamps[light] * _street_power
+		light.visible = _street_power > 0.
+
+
 func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	if not _vale_ground and absf(point.x) <= VALE_APPROACH:
 		var terrain := load(EARTH) as PackedScene
@@ -817,6 +831,7 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 		if is_instance_valid(_workshop):
 			_workshop.follow(point)
 		_sky.motes.visible = not indoors()
+		_shade_village(get_process_delta_time())
 	if silkmoths:
 		silkmoths.follow(point, get_process_delta_time())
 	if bridge_lights:
@@ -1043,17 +1058,23 @@ func _refresh_harvest(data: Dictionary) -> void:
 
 
 func lamp(x: float, z: float, tint: Color, energy: float = 1.4, height: float = 2.06) -> void:
+	var at := Vector3(x, height, z)
+	at.y += footing.height(at)
+	_place_lamp(at, tint, energy)
+
+
+func _place_lamp(at: Vector3, tint: Color, energy: float) -> OmniLight3D:
 	var glow := OmniLight3D.new()
 	glow.light_color = tint
 	glow.light_energy = energy
 	glow.omni_range = 5.7
 	glow.omni_attenuation = 1.35
-	glow.position = Vector3(x, height, z)
-	glow.position.y += footing.height(glow.position)
+	glow.position = at
 	glow.distance_fade_enabled = true
 	glow.distance_fade_begin = 22
 	glow.distance_fade_length = 6
 	_scenery(glow)
+	return glow
 
 
 func settlements() -> void:
@@ -1595,7 +1616,8 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 	var rect: Rect2 = room.rect
 	var plaza := rect.get_center()
 	if room.key == "refuge":
-		preload("res://settlement_architecture.gd").build(self, id, plaza)
+		for light in preload("res://settlement_architecture.gd").build(self, id, plaza):
+			_village_lamps[light] = light.light_energy
 	var village: bool = room.key in ["refuge", "summit"]
 	if village:
 		place(id + "Court", plaza.x, plaza.y, 1, 0)
@@ -1724,14 +1746,12 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 		}[id]
 		place(deco, x, z, 0.87, side * 0.13)
 		if village:
-			place(
-				"Beacon" if id not in ["sol", "vara", "oren", "fenn"] else "Spirit",
-				x + side * 0.76,
-				z + 0.87,
-				0.91,
-				0
-			)
-			lamp(x, z + 0.49, Color(styles[2]), 3, 1.75)
+			var spirit := id in ["sol", "vara", "oren", "fenn"]
+			var pose := place("Spirit" if spirit else "Beacon", x + side * .76, z + .87, .91, 0)
+			var bulb := pose * (Vector3.UP * (1.96 if spirit else 2.125))
+			var glass := Color("48f2f7" if spirit else "ffb449")
+			var street := _place_lamp(bulb, glass.lerp(Color(styles[2]), .78), 3.)
+			_village_lamps[street] = street.light_energy
 		elif id == "kest" and plaza.is_equal_approx(_floor_focus) and side < 0:
 			var post := Vector2(x + 1.42, z + .96)
 			place("Beacon", post.x, post.y, .7, 0.)

@@ -7,6 +7,8 @@ const BEAM := "603729"
 const BAND := "413440"
 
 
+var _lamps: Array[OmniLight3D] = []
+
 enum Finish { STONE = 0, OAK = 1, ALLOY = 2, ICE = 3, PETAL = 4, LAMP = 6, LINEN = 7, NACRE = 8, IRON = 13 }
 
 
@@ -39,7 +41,7 @@ func _fringe(a: Vector3, b: Vector3, tip: Vector3, tint: String) -> void:
 	_texcoords[-1].y = 1.
 
 
-static func build(region: Node3D, id: String, square: Vector2) -> void:
+static func build(region: Node3D, id: String, square: Vector2) -> Array[OmniLight3D]:
 	var work := new(id + "-market")
 	match id:
 		"fenn":
@@ -61,7 +63,7 @@ static func build(region: Node3D, id: String, square: Vector2) -> void:
 		"oren":
 			work._willow()
 		_:
-			return
+			return []
 	# One static surface per streamed homeland. Use the regional cutaway
 	# shader so an orbit behind a canopy never hides the leader.
 	var model := MeshInstance3D.new()
@@ -70,7 +72,26 @@ static func build(region: Node3D, id: String, square: Vector2) -> void:
 	model.mesh = work.finish()
 	model.material_override = region.materials.Market
 	model.visibility_range_end = 30.
+	for light in work._lamps:
+		model.add_child(light)
 	region._scenery(model)
+	return work._lamps
+
+
+func _lamp(at: Vector3, tint: String, power: float, reach: float) -> void:
+	var light := OmniLight3D.new()
+	light.position = at
+	light.light_color = Color(tint)
+	light.light_energy = power
+	light.light_specular = .42
+	light.light_bake_mode = Light3D.BAKE_DISABLED
+	light.light_volumetric_fog_energy = 0.
+	light.omni_range = reach
+	light.omni_attenuation = 1.25
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 12.
+	light.distance_fade_length = 5.
+	_lamps.append(light)
 
 
 func _pillar(p: Vector3, height: float, r: float, color: String, trim: String) -> void:
@@ -107,6 +128,8 @@ func _apothecary() -> void:
 			if i % 6 == 0:
 				beam(lip, lip - Y * .26, .018, BRASS)
 				beam(lip - Y * .26, lip - Y * .45, .086, "72f9ff", .022)
+				if i == 12:
+					_lamp(lip - Y * .36, "72f9ff", 1.12, 3.)
 		edge = PackedVector3Array([crown, lip])
 	# Graduated chambers echo the shell in the sand. Keep the lip flush.
 	for i in 19:
@@ -151,6 +174,7 @@ func _drying_kiln() -> void:
 		var ring := lip + Y * (.76 + i * .42)
 		beam(ring, ring + Y * .11, .57, BRASS, .62, 12)
 	beam(lip + Y * .82, lip + Y * 1.19, .31, "ffac43", .25, 12)
+	_lamp(lip + Y, "ff8134", 1.85, 3.9)
 	beam(lip + Y * 1.29, lip + Y * 1.58, .62, "734335", .16, 12)
 	for i in 7:
 		var hang := base + X * (i - 3) * .4 + Z * 1.12
@@ -187,6 +211,8 @@ func _obelisk() -> void:
 	for i in 4:
 		var at := p + Y * (1.07 + i * .36) + Z * (.283 - .021 * i)
 		slab(at, Vector3(.14, .14, .034), "79f5ff", 0., PI / 4.)
+		if i == 1:
+			_lamp(at, "79eaff", 1.27, 2.85)
 
 
 func _cloister() -> void:
@@ -213,6 +239,7 @@ func _cloister() -> void:
 		if side > 0:
 			slab(rim + Y * 1.05, Vector3(.34, .52, .51), BRASS)
 			beam(rim + Y * 1.31, rim + Y * 1.67, .17, "ffce77", .044)
+			_lamp(rim + Y * 1.48, "ffb85a", 1.65, 3.95)
 	# A processional strip picks up the first westbound bridge.
 	for i in range(-6, -2):
 		for j in range(-1, 2):
@@ -389,6 +416,7 @@ func _willow() -> void:
 		beam(tip, tip - Y * .4, .017, BRASS)
 		var lamp := tip - Y * .41
 		var belly := lamp - Y * .22
+		_lamp(belly, "77fbbb", .95, 2.45)
 		var nose := lamp - Y * .48
 		beam(lamp, belly, .081, "8bf8bf", .208, 12)
 		beam(belly, nose, .208, "8bf8bf", .075, 12)

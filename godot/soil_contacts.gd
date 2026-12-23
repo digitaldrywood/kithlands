@@ -81,7 +81,9 @@ static var _foundations := {}
 static var _wall_brushes := {}
 
 
-static func bake(center: Vector2, batches: Dictionary, houses: Dictionary = {}) -> Image:
+static func bake(
+	center: Vector2, batches: Dictionary, houses: Dictionary = {}, market: MeshInstance3D = null
+) -> Image:
 	var bed := Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
 	bed.fill(Color(1., NEUTRAL, 0.))
 	# Draw light first so the existing contact stamps shade both the ground
@@ -90,10 +92,32 @@ static func bake(center: Vector2, batches: Dictionary, houses: Dictionary = {}) 
 	lit = _thresholds(bed, center, batches) or lit
 	_walls(bed, center, batches, houses)
 	_workbenches(bed, center, batches)
+	if market:
+		_market_supports(bed, center, market)
 	_stamp(bed, center, batches, RADIUS, false)
 	bed.convert(Image.FORMAT_RG8 if lit else Image.FORMAT_R8)
 	bed.generate_mipmaps()
 	return bed
+
+
+static func _market_supports(bed: Image, center: Vector2, market: MeshInstance3D) -> void:
+	var surface := market.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+	var caps := {}
+	for i in range(0, indices.size(), 3):
+		var hub := vertices[indices[i]]
+		if hub.y > .001:
+			continue
+		var a := vertices[indices[i + 1]]
+		var b := vertices[indices[i + 2]]
+		if a.y <= .001 and b.y <= .001:
+			caps[hub] = maxf(hub.distance_to(a), hub.distance_to(b))
+	var supports: Array[Transform3D] = []
+	for hub: Vector3 in caps:
+		var radius: float = caps[hub] + .46
+		supports.append(market.transform * Transform3D(Basis.from_scale(Vector3.ONE * radius), hub))
+	_stamp(bed, center, {["Support", 0]: supports}, {"Support": 1.}, false)
 
 
 static func _foundation(kind: String, mesh: Mesh) -> PackedVector3Array:
@@ -327,7 +351,8 @@ static func apply(region: Node3D, id: String, center: Vector2, batches: Dictiona
 	var houses := {}
 	for kind in region.BIOMES[id].slice(3, 5):
 		houses[kind] = region.library[kind]
-	bind_map(material, center, bake(center, batches, houses))
+	var market := region._landscape_root.get_node_or_null(id + "Market") as MeshInstance3D
+	bind_map(material, center, bake(center, batches, houses, market))
 
 
 static func vault_map(bounds: Rect2, batches: Dictionary) -> Image:
