@@ -23,7 +23,7 @@ func begin_intercept(hud, slot: int) -> void:
 
 
 func select_attacker(hud, slot: int) -> void:
-	if not intercept.is_visible_in_tree() or slot >= hud.info.party.size():
+	if intercept.disabled or not intercept.is_visible_in_tree() or slot >= hud.info.party.size():
 		return
 	var member: Dictionary = hud.info.party[slot]
 	if _defended == member.get("hero_id", member.id) and hud.attackers.get(member.id):
@@ -40,6 +40,10 @@ func draw_intercept(hud, member: Dictionary) -> void:
 	var box := intercept.get_rect()
 	var center := box.get_center()
 	var large := box.size.y >= 80.
+	if intercept.disabled:
+		hud._box(box, Color("bbab95"), Color("302b2b"), 5)
+		hud._text(box, "Far", 23 if large else 15, Color("efcfab"))
+		return
 	var radius := 26. if large else minf(box.size.y * 0.5 - 5, 15)
 	var fraction := impact_fraction(member, hud.age)
 	var gold := Color("fff1b2") if intercept.is_hovered() else Color("ffb380")
@@ -182,8 +186,9 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 	return status
 
 
-static func attackers(data: Dictionary) -> Dictionary:
+static func attackers(data: Dictionary, distant: Dictionary = {}) -> Dictionary:
 	var result := {}
+	distant.clear()
 	if data.party.size() < 2 or not data.get("enemies"):
 		return result
 	var spells := []
@@ -195,7 +200,8 @@ static func attackers(data: Dictionary) -> Dictionary:
 			continue
 		var victim: String = enemy.get("victim", "")
 		if victim:
-			result.get_or_add(victim, []).append(enemy.name)
+			var group := distant if enemy.get("outside_reach", false) else result
+			group.get_or_add(victim, []).append(enemy.name)
 	spells.sort_custom(func(a, b): return a.remaining > b.remaining)
 	for spell in spells:
 		for slot in data.party.size():
@@ -204,22 +210,35 @@ static func attackers(data: Dictionary) -> Dictionary:
 	return result
 
 
-static func warning(names: Array) -> String:
-	if names.is_empty():
-		return ""
-	var more := " +%d" % (names.size() - 2) if names.size() > 2 else ""
-	return "Targeted by " + ", ".join(names.slice(0, 2)) + more
+static func warning(names: Array, distant: Array = []) -> String:
+	var lines := PackedStringArray()
+	if names:
+		var more := " +%d" % (names.size() - 2) if names.size() > 2 else ""
+		lines.append("Targeted by " + ", ".join(names.slice(0, 2)) + more)
+	if distant:
+		var far := "Out of range   ·   " + str(distant[0])
+		if distant.size() > 1:
+			far += " +%d" % (distant.size() - 1)
+		lines.append(far)
+	return "\n".join(lines)
+
+
+func configure_intercept(hero: String, threats: Array, distant: Array) -> String:
+	intercept.disabled = threats.is_empty()
+	intercept.mouse_default_cursor_shape = Control.CURSOR_ARROW if intercept.disabled else Control.CURSOR_POINTING_HAND
+	var details := warning(threats, distant)
+	return details if intercept.disabled else "Target enemies attacking %s\n%s" % [hero, details]
 
 
 static func hint(
-	member: Dictionary, leading: bool, slot: int, touch: bool, party_size: int, names: Array = []
+	member: Dictionary, leading: bool, slot: int, touch: bool, party_size: int, names: Array = [], distant: Array = []
 ) -> String:
 	var title: String = member.name + "   ·   " + member.role
 	if member.has("max_hp"):
 		title += "   ·   %d/%d HP" % [member.hp, member.max_hp]
 	var lines := PackedStringArray([title])
-	if member.hp > 0 and names:
-		lines.append(warning(names))
+	if member.hp > 0 and (names or distant):
+		lines.append(warning(names, distant))
 	if member.hp > 0 and member.get("impact_damage", 0) > 0:
 		if member.get("impact_total", 0) > 0:
 			if member.get("chain_lethal", false):
@@ -286,7 +305,9 @@ func _same(hud, slot: int) -> bool:
 
 static func notice(data: Dictionary, slot: int) -> String:
 	var m: Dictionary = data.party[slot]
-	return hint(m, slot == data.leader, slot, true, data.party.size(), attackers(data).get(m.id, []))
+	var distant := {}
+	var near := attackers(data, distant)
+	return hint(m, slot == data.leader, slot, true, data.party.size(), near.get(m.id, []), distant.get(m.id, []))
 
 
 static func draw_inspection(hud, slot: int) -> void:

@@ -239,3 +239,20 @@ func TestCyclePartyAttackers(t *testing.T) {
 		t.Fatal("invalid pursuer", got)
 	}
 }
+
+func TestPostedAttackerRange(t *testing.T) {
+	f, e := profileParty(t)
+	f.Members[healer] = e.point
+	f.posts = map[string]point{f.Lineup[healer]: e.point}
+	e.Threat[healer] = 80
+	for _, distance := range []float64{engageRange + 1, engageRange} {
+		f.Members[tank] = point{X: e.X + distance, Z: e.Z}
+		enemy := f.frame(false).Enemies[0]
+		if enemy.Victim != "2" || enemy.OutsideReach != (distance > engageRange) || e.OutsideReach {
+			t.Fatalf("distance %g, victim %q, outside reach %v", distance, enemy.Victim, enemy.OutsideReach)
+		}
+		if selectable := f.nextAttacker("2") == e.ID; selectable == enemy.OutsideReach {
+			t.Fatalf("distance %g, selectable %v, outside reach %v", distance, selectable, enemy.OutsideReach)
+		}
+	}
+}

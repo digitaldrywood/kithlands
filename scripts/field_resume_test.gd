@@ -120,6 +120,23 @@ func _initialize() -> void:
 	threats = Frame.attackers(fight)
 	assert(threats["0"] == ["Queen · Peal", "Wolf", "Slime"])
 	assert(threats["1"] == ["Wisp · Burn", "Queen · Peal", "Bat"])
+	var distant := {}
+	fight.enemies = [{"victim": "0", "name": "Wolf", "hp": 9, "outside_reach": true}]
+	assert(Frame.attackers(fight, distant).is_empty() and distant == {"0": ["Wolf"]})
+	assert(Frame.notice(fight, 0).contains("Out of range   ·   Wolf"))
+	var panel := Frame.new()
+	assert(panel.configure_intercept(member.name, [], distant["0"]) == "Out of range   ·   Wolf")
+	assert(panel.intercept.disabled and panel.intercept.mouse_default_cursor_shape == Control.CURSOR_ARROW)
+	fight.enemies.append({"victim": "0", "name": "Bat", "hp": 8})
+	assert(Frame.attackers(fight, distant) == {"0": ["Bat"]})
+	assert(Frame.notice(fight, 0).contains("Targeted by Bat\nOut of range   ·   Wolf"))
+	assert(panel.configure_intercept(member.name, ["Bat"], distant["0"]).begins_with("Target enemies attacking"))
+	assert(not panel.intercept.disabled and panel.intercept.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND)
+	panel.intercept.free()
+	panel.mend.free()
+	panel.free()
+	fight.enemies[0].erase("outside_reach")
+	assert(Frame.attackers(fight, distant) == {"0": ["Wolf", "Bat"]} and distant.is_empty())
 	fight.enemies = null
 	assert(Frame.attackers(fight).is_empty())
 	assert(not Frame.hint(member, true, 0, false, 1).contains("handoff"))

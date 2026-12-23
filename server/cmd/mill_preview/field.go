@@ -901,6 +901,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Variant = "regional"
 		}
 		e.Victim = f.enemyVictim(e)
+		e.OutsideReach = e.Victim != "" && e.dist(f.anchor()) > engageRange
 		// Presentation only. Keep the saved Aftershock flag on foeState.
 		e.FollowUp = e.Aftershock && liveBlast(&e)
 		if e.FollowUp {

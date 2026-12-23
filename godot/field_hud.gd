@@ -233,6 +233,7 @@ var gold_left := 0.0
 var sites: Dictionary = {}
 var touch_tip_left := 0.0
 var attackers := {}
+var distant_attackers := {}
 var inspected_slot := -1
 var inspection_left := 0.
 var _portrait_hover := -1
@@ -884,7 +885,7 @@ func refresh(data: Dictionary) -> void:
 	var previous_foe := foe
 	var same_leader: bool = info.get("leader", -1) == data.leader
 	info = data
-	attackers = PARTY_FRAME.attackers(data)
+	attackers = PARTY_FRAME.attackers(data, distant_attackers)
 	tracked = preload("res://field_journal.gd").tracked(info)
 	foe = {}
 	scout = {}
@@ -1056,11 +1057,12 @@ func _layout() -> void:
 			continue
 		var m: Dictionary = info.party[i]
 		var threats: Array = attackers.get(m.id, [])
+		var distant: Array = distant_attackers.get(m.id, [])
 		var intercept := members[i].intercept
 		var stacked := targeted_heal and portrait and not phone
 		var row_y := i * row
-		if m.hp > 0 and threats:
-			var hint := "Target enemies attacking %s\n%s" % [m.name, PARTY_FRAME.warning(threats)]
+		if m.hp > 0 and (threats or distant):
+			var hint: String = members[i].configure_intercept(m.name, threats, distant)
 			var left := 312 if targeted_heal and not portrait else 266
 			if phone:
 				_place(intercept, 360 if targeted_heal else 268, row_y + 15, 88, 88, hint)
@@ -1086,7 +1088,7 @@ func _layout() -> void:
 		else:
 			heal.hide()
 		var hint := PARTY_FRAME.hint(
-			m, i == info.leader, i, touch, info.party.size(), attackers.get(m.id, [])
+			m, i == info.leader, i, touch, info.party.size(), threats, distant
 		)
 		if not touch and m.hp > 0 and info.party.size() > 1:
 			for skill in info.skills:
