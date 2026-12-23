@@ -427,6 +427,7 @@ func _run() -> void:
 		for story in data.stories:
 			for rate in [30, 60, 120]:
 				_bank_turn(story.jump, economy.mounts[story.id].model, rate)
+			_bank_turn(story.jump, economy.mounts[story.id].model, 60, true)
 		if "--bank-turn" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
@@ -2808,7 +2809,7 @@ func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, st
 	return samples
 
 
-func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
+func _bank_turn(profile: Dictionary, model: String, rate: int, variable := false) -> void:
 	var dt := 1. / rate
 	var fit := Vector3.ZERO
 	var peak := Vector2.ZERO
@@ -2818,18 +2819,23 @@ func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
 			var actor := ACTOR.new()
 			root.add_child(actor)
 			actor.set_process(false)
-			actor.ground = _raised_bridge(false)
+			actor.ground = _raised_bridge(variable)
 			var edge := -202. if sign_x > 0. else -193.
-			actor.spawn({"hero_id": profile.style, "id": "0", "x": edge - sign_x * 10.67, "z": 0.}, false)
+			actor.spawn({"hero_id": profile.style, "id": "0", "x": edge - sign_x * (12.35 if variable and not brake else 10.67), "z": 0.}, false)
 			actor.rotation.y = sign_x * PI * .5
 			actor.set_mount(model)
 			var prior := Vector3.ZERO
 			var flying := false
 			var planted := {}
 			var touched := {}
-			var launch := actor.basis.z
+			var launch := Vector3.ZERO
+			var landed := false
+			var seconds := -1.
 			for tick in range(-rate, 2 * rate):
-				var seconds := 1.
+				if variable:
+					dt = (.6 if tick % 2 == 0 else 1.4) / rate
+				if tick % (rate / 10) == 0:
+					seconds = float(tick) / rate
 				var heading := Vector3.BACK.rotated(Vector3.UP, sign_x * (PI * .5 - clampf(seconds - .35, 0., .85) * 1.7))
 				actor.manual_heading = heading
 				if tick % (rate / 10) == 0:
@@ -2837,8 +2843,10 @@ func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
 					if not brake or seconds < .6:
 						actor.goal += heading * .667
 				if tick == 0:
+					launch = actor.basis.z
 					check(actor.jump(profile, false), model + " refused bank jump")
 				actor._process(dt)
+				seconds += dt
 				if tick < 0:
 					continue
 				var grip := _rider_grip(actor, model)
@@ -2849,6 +2857,11 @@ func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
 					var airborne: bool = actor.jumping and actor.bones.leap.flight > 0. and actor.bones.leap.flight < 1.
 					flying = flying or airborne
 					if flying and not airborne:
+						if not landed:
+							landed = true
+							check(launch.angle_to(actor.basis.z) > .6, model + " missing turn in flight")
+							check(absf(up.x) > .05, model + " missed the slope")
+							check((actor.position.z < .5) == brake, model + " missed brake timing")
 						for leg in actor.mount._legs:
 							if leg.contact.y > .00001:
 								planted.erase(leg)
@@ -2863,13 +2876,13 @@ func _bank_turn(profile: Dictionary, model: String, rate: int) -> void:
 					var index := int(not airborne)
 					peak[index] = maxf(peak[index], speed)
 				prior = up
-			check(flying and not actor.jumping and touched.size() == 4, model + " incomplete bank jump")
+			check(landed and not actor.jumping and touched.size() == 4, model + " incomplete bank jump")
 			check(launch.angle_to(actor.basis.z) > 1., model + " incomplete turn")
 			actor.free()
 	var label := "%s %d Hz bank air/ground rad/s %s grip/boot/seat mm %s" % [model, rate, peak, fit * 1000.]
 	label += " gap m/slide m/s %s" % footing
-	print(label)
-	check(peak.x < .5 and peak.y < .1 and footing.x < .001 and footing.y < .08, label)
+	print(label, " variable ", variable)
+	check(peak.x < .5 and peak.y < (.35 if variable else .1) and footing.x < .001 and footing.y < .08, label)
 	check(fit.x < .002 and fit.y < .002 and fit.z < .002, label)
 
 

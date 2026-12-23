@@ -1388,15 +1388,24 @@ func _surface_axes(at: Vector3) -> Basis:
 	return t
 
 
+func _riding_normal(at: Vector3) -> Vector3:
+	var bank: RefCounted = ground.grade(at) if ground else null
+	if not bank:
+		return Vector3.UP
+	var point := Vector2(at.x, at.z)
+	var axis: Vector2 = bank.gradient.normalized()
+	var span := axis * 1.35
+	var slope: float = (bank.height(point + span) - bank.height(point - span)) / 2.7
+	return Vector3(-axis.x * slope, 1., -axis.y * slope).normalized()
+
+
 func _mount_up(travel: Vector3, dt: float) -> Vector3:
 	var leap = bones.leap
 	if not ground or not leap or leap.flight <= 0. or leap.flight >= 1. or dt <= 0.:
-		var up := shadow.basis.z.cross(shadow.basis.x).normalized()
-		_flight_up = basis * up
-		return up
+		_flight_up = _riding_normal(position)
+		return basis.transposed() * _flight_up
 	var remaining: float = (1. - leap.flight) * leap.airtime
-	var deck := _surface_axes(position + travel * (remaining / dt))
-	var landing := basis * deck.z.cross(deck.x).normalized()
+	var landing := _riding_normal(position + travel * (remaining / dt))
 	var before := smoothstep(0., 1., leap.flight - dt / leap.airtime)
 	var after := smoothstep(0., 1., leap.flight)
 	var weight := (after - before) / maxf(.000001, 1. - before)
