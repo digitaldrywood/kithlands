@@ -29,7 +29,7 @@ func model(id: String, material: Material, tint: Color) -> Array[Mesh]:
 		elif id == "fenn":
 			_fish(part)
 		elif part == 0:
-			_insect()
+			_insect(id)
 		else:
 			_wing(id, MOTHS.get(id, ["432c21", "a35129", tint.to_html(false), "f9e68b"]))
 		var mesh := finish()
@@ -248,7 +248,7 @@ func _fish(part: int):
 		)
 
 
-func _insect():
+func _insect(id := ""):
 	_loft(
 		[
 			Vector4(-.122, 0, .003, .004),
@@ -263,6 +263,14 @@ func _insect():
 		7
 	)
 	for s: float in [-1., 1.]:
+		if MOTHS.has(id):
+			var hue: String = MOTHS[id][0]
+			for i in 3:
+				var hip := Vector3(.011 * s, -.011, .031 - .023 * i)
+				var knee := hip + Vector3(.018 * s, -.009, .018 - .016 * i)
+				var toe := knee + Vector3(.01 * s, -.029, .011 - .017 * i)
+				beam(hip, knee, .0036, hue, .0026, 4)
+				beam(knee, toe, .0026, INK, .0017, 4)
 		var a := Vector3(.01 * s, .009, .062)
 		var b := Vector3(.032 * s, .047, .112)
 		var tip := Vector3(.074 * s, .057, .157)

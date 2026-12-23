@@ -66,6 +66,7 @@ func populate(id: String, center: Vector2, tint: Color = Color.WHITE, workshop :
 			"fish": fish,
 			"workshop": workshop,
 			"bird": swift,
+			"moth": SPECIES.MOTHS.has(id),
 			"seed": fmod(absf(center.x * .94 + center.y), TAU)
 		}
 	)
@@ -107,10 +108,10 @@ func follow(
 			-1. if roost and not spooked else 1. if spooked else 0.,
 			delta * 1.4
 		)
-		if (flock.bird or flock.fish) and flock.lift >= 0. and (spooked or flock.lift > .0001):
+		if (flock.bird or flock.fish or flock.moth) and flock.lift >= 0. and (spooked or flock.lift > .0001):
 			var target := 1. if spooked else 0.
 			var offset: float = flock.lift - target
-			var damping := 6.5
+			var damping := 5. if flock.moth else 6.5
 			var slope: float = flock.rise_speed + damping * offset
 			var decay := exp(-damping * delta)
 			lift = target + (offset + slope * delta) * decay
@@ -127,6 +128,8 @@ func follow(
 				+ .17 * sin(i * 3. + t * .97)
 			)
 			var rate := .57
+			if flock.moth:
+				rate = .41 + .17 * .97 * cos(i * 3. + t * .97)
 			if flock.bird:
 				rate = 1.08 + .17 * .97 * cos(i * 3. + t * .97)
 			elif flock.fish:
@@ -175,7 +178,7 @@ func follow(
 						body.position.y = -.75 + .24 * sin(phase * 2.) + .058 * sin(3.1 * t)
 			body.position.y += maxf(0., lift) * .92
 			if lift < 0.:
-				var feet := .098 if flock.bird else INSECTS.FEET if flock.local else .02
+				var feet := .098 if flock.bird else INSECTS.FEET if flock.local else .049 if flock.moth else .02
 				var nest := Vector3(
 					(i - 1.) * .82 if flock.local else -.8 + i * .37,
 					-root.position.y + feet * body.scale.y,
@@ -206,11 +209,11 @@ func follow(
 			body.rotation.x = -.19 * cos(bob)
 			var lateral := 0.
 			var speed := 0.
-			if flock.local or flock.bird or flock.fish:
+			if flock.local or flock.bird or flock.fish or flock.moth:
 				var length := tangent.length()
 				speed = rate * length
 				lateral = rx * rz * rate * rate / length
-				if flock.bird:
+				if flock.bird or flock.moth:
 					var climb := .31 * 2.4 * cos(bob) - .16 * 1.5 * sin(t * 1.5)
 					body.rotation.x = -atan2(climb + .92 * flock.rise_speed, speed)
 			if flock.local:
@@ -225,6 +228,8 @@ func follow(
 				animal.limbs[0].rotation.y = (.42 + .24 * drive) * sin(beat - .92)
 			else:
 				var bank := -atan(lateral / 9.81) if flock.bird else .32 + .26 * cos(t * 1.36)
+				if flock.moth:
+					bank = -atan(lateral / 9.81) + .085 * cos(t * 1.36)
 				body.rotation.z = bank * (1. + minf(0., lift))
 				var glide := smoothstep(-.16, .34, sin(t * 2.81)) if flock.bird else 0.0
 				var rhythm := t * (22. if flock.bird else 38.) + i * 1.27 + .41 * sin(t * 2.13)

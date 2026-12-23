@@ -1934,7 +1934,7 @@ func _flight(id: String) -> void:
 		check(first.global_position.y > 1., id + " did not flee")
 		wildlife.follow(Vector3(40., 0., 0.), 1.)
 		check(not group.root.visible, id + " distant insects still rendering")
-	if group.bird or group.fish:
+	if group.bird or group.fish or id in ["mira", "vara"]:
 		for hz in [30, 60, 120]:
 			_escape_path(group, hz)
 	group.lift = 1.
