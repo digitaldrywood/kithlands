@@ -85,9 +85,9 @@ func _bind_grip(wrist: MeshInstance3D, center: Vector3) -> void:
 	wrist.skeleton = wrist.get_path_to(_grip)
 
 
-func align_grip(weapon: MeshInstance3D, melee: bool) -> void:
+func align_grip(weapon: MeshInstance3D) -> void:
 	var rotation := Quaternion.IDENTITY
-	if melee and weapon.visible and weapon.mesh:
+	if weapon.visible and weapon.mesh:
 		var turn := Quaternion(Vector3.BACK, weapon.basis.y.normalized())
 		rotation = Quaternion.IDENTITY.slerp(turn, .90)
 	_grip.set_bone_pose_rotation(1, rotation)

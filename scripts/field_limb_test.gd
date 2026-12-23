@@ -70,7 +70,7 @@ func _swing(actor: Node3D, label: String) -> void:
 	actor.attack = 1.
 	for frame in 52:
 		actor._process(1. / 60.)
-		if bones.has_melee_pose() and weapon.visible:
+		if weapon.visible:
 			var palm := grip.get_bone_pose_rotation(1) * Vector3.BACK if grip else Vector3.BACK
 			deviation = maxf(deviation, palm.angle_to(weapon.basis.y))
 		peak = maxf(peak, bones._plant)
@@ -92,9 +92,8 @@ func _swing(actor: Node3D, label: String) -> void:
 				plant = a
 				support = b
 			samples += 1
-	if bones.has_melee_pose():
-		print(label, " maximum grip angle ", rad_to_deg(deviation))
-		_check(deviation < deg_to_rad(12.), label + " weapon slips across the fingers")
+	print(label, " maximum grip angle ", rad_to_deg(deviation))
+	_check(deviation < deg_to_rad(12.), label + " weapon slips across the fingers")
 	_check(held > 0, label + " missed held pose")
 	_check(peak > .99 and windup and rebound, label + " lost follow-through")
 	_check(reach > .14 and (not bones._legs or samples >= 5), label + " missing loaded pose")
@@ -327,9 +326,76 @@ func _strike_height(actor: ACTOR, label: String) -> void:
 	target.free()
 
 
+func _grip_views(roster: Array, classes: Dictionary, out: String) -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(480, 360)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = .34
+	if out:
+		DirAccess.make_dir_recursive_absolute(out)
+		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("283647"))
+	for hero in roster:
+		for path in hero.paths:
+			var card: Dictionary = classes[path].duplicate()
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			var actor := ACTOR.new()
+			stage.add_child(actor)
+			actor.spawn({"hero_id": hero.id, "id": "0", "x": 0., "z": 0.}, false)
+			actor.set_process(false)
+			var weapon: MeshInstance3D = actor.attire.relics.hand
+			var wrist := weapon.get_parent() as MeshInstance3D
+			var grip := wrist.get_node("Grip") as Skeleton3D
+			var label: String = "%s-%s" % [hero.id, path]
+			var sample := label in ["alden-chain", "mira-spring", "fenn-barrier", "rook-flame", "oren-bloom", "brin-song"]
+			for kit: Array in [[], CAREERS.fitted(card)]:
+				actor.attire.refresh(kit, card.role, card.title, card)
+				var outfit := "starter" if kit.is_empty() else "equipped"
+				for hz: int in [60, 30, 120]:
+					var worst := 0.
+					var rate := 0.
+					var previous := Quaternion.IDENTITY
+					var pivot := weapon.position
+					for frame in 2 * hz:
+						if frame == roundi(hz * 16. / 60.):
+							actor.attack = 1.
+						if frame >= 1.3 * hz and frame % roundi(hz * .1) == 0:
+							actor._stride.sample()
+							actor.goal.z += .46
+						actor._process(1. / hz)
+						var hand := grip.get_bone_pose_rotation(1)
+						worst = maxf(worst, rad_to_deg((hand * Vector3.BACK).angle_to(weapon.basis.y)))
+						if frame > 0:
+							rate = maxf(rate, previous.angle_to(hand) * hz)
+						previous = hand
+						if out and sample and kit.is_empty() and hz == 60 and frame in [14, 21, 28, 34, 41, 48]:
+							await process_frame
+							var at := weapon.global_position
+							camera.global_position = at + wrist.global_basis * Vector3(.8, -1., .52)
+							camera.look_at(at, wrist.global_basis.z)
+							await process_frame
+							await RenderingServer.frame_post_draw
+							var file := out.path_join("%s-%02d.png" % [label, frame])
+							_check(stage.get_texture().get_image().save_png(file) == OK, file)
+					var result := "%s %s %d Hz slip %.2f° rate %.2f rad/s" % [label, outfit, hz, worst, rate]
+					print(result)
+					_check(weapon.visible and weapon.position.is_equal_approx(pivot), result + " lost grip")
+					_check(worst < 12. and rate < 38., result + " slipped or snapped")
+			actor.free()
+	stage.free()
+
+
 func _run() -> void:
 	var roster := CAREERS.roster()
 	var classes := CAREERS.classes(roster)
+	if "--grips" in OS.get_cmdline_user_args():
+		await _grip_views(roster, classes, OS.get_environment("STUDIO_OUT"))
+		quit(int(failures > 0))
+		return
 	_braking()
 	var count := 0
 	for hero in roster:

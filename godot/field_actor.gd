@@ -1165,7 +1165,7 @@ func _process(dt: float) -> void:
 			var center: Vector3 = melee_recipient.global_position + Vector3.UP * melee_recipient.anchor_height * .57
 			_strike_pitch = bones.strike_pitch(bones.to_local(center))
 		bones.pitch_shoulder(_strike_pitch * hit)
-	attire.relics.harness.align_grip(attire.relics.hand, bones.has_melee_pose())
+	attire.relics.harness.align_grip(attire.relics.hand)
 	var casting: bool = bones.swing_clock > 0. and (attire.relics.caster or bones.sun_cast)
 	if casting or (bones.support.mending() and casts("mend", "")):
 		if not weave:
