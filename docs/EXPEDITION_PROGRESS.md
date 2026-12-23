@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · Wings around a dive
+
+Blot’s diving attack now draws four pale wings around the landing area. A dark edge separates the moving gold ring from bright ground. The attack still covers the same 2.35 metres and lands at the same time. The [matched views](proofs/expedition-dive-IS5vSuck/warning.webp) show the old circle on the left and the new warning on the right. Read down the rows for Metal, Chrome and Chrome with reduced motion. Compare within each row because these are separate fights.
+
+I inspected all three pairs. The first browser run showed wings on both sides even though the camera, charge and radius matched. The capture now stops new requests, drains the pending world update and checks that the shader kept the requested pattern. Playwright waits for two animation frames and checks for a visible difference. I ran FIELD_PROFILE=1 FIELD_DIVE_STUDY=1 FIELD_PORT=23624 bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60 with TestPartyBattleFixture and node client/e2e/expedition-party-battle.mjs 23629 --dive-study with and without --reduced. The runtime was 50a8937f. The browser run included the test changes committed as 3b0d0347.
+
+The [frame trace](proofs/expedition-dive-IS5vSuck/measurements.txt) recorded 1,290 combat frames in 15 seconds at 85.9 FPS. Only one frame exceeded 50 ms. Of its 84.21 ms, 79.82 ms passed during scene processing and 4.26 ms during drawing. This run did not reproduce the earlier 1.69-second stall. Its cause remains open.
+
+I verified the Mac app signature, all 38 starter paths and an Alden reload after installing the app in client/tmp/expedition-18768. I inspected the release captures from node client/e2e/expedition-headwear.mjs 23631 --touch and node client/e2e/expedition-turn.mjs 23631 --keepsake --speaker-left with and without --reduced. The browser preview on 23403 serves the new pack byte for byte. The save matched its backup after the restart.
+
 ## December 23 · Live Metal travel and combat
 
 The Mac app at client/tmp/expedition-18768/Kithlands.app now runs a1c2597c. The Mac client moves HTTP requests onto a separate thread. Go still owns movement and the client keeps one request in flight. The browser uses its existing Fetch path and the preview on 23403 remains on 7ab5ec68.
