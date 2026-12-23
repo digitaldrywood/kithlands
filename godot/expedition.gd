@@ -1590,7 +1590,7 @@ func receive(data: Dictionary) -> void:
 	wilderness.still_apparatus = region.still_apparatus
 	wilderness.refresh(data)
 	var hero := point(data.party[int(data.leader)])
-	feedback.indoors = region.has_method("indoors") and region.indoors()
+	feedback.indoors = (region.has_method("indoors") and region.indoors()) or wilderness.sheltered(hero)
 	climate.update(
 		hero,
 		data.get("contract_id", "") if data.get("contract_id", "") else data.story.id,

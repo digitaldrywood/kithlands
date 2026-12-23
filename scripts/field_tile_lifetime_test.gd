@@ -61,13 +61,16 @@ func _check_galleries(roads: Node3D, areas: Array) -> void:
 			continue
 		var pose: Transform3D = roads._passages.gallery_pose(area)
 		var key: String = area.id.replace("_adit", "_gallery")
-		for point in [Vector3(0., 0., 0.), Vector3(24., 0., 0.), Vector3(24., 0., -15.)]:
+		for point in [Vector3.ZERO, Vector3(9., 0., 0.), Vector3(24., 0., 0.), Vector3(24., 0., -15.), Vector3.ZERO]:
 			var at: Vector3 = pose * point
 			roads.follow(at)
 			await process_frame
 			var rooms := roads.find_children(key, "MeshInstance3D", true, false)
 			if rooms.size() != 1 or rooms[0].get_child_count() != 1:
 				push_error("Gallery or ceiling missing at " + str(at))
+				failed = true
+			if roads.sheltered(at) != (point.x > 0.):
+				push_error("Incorrect weather shelter at " + str(at))
 				failed = true
 			if point.x == 0.:
 				continue

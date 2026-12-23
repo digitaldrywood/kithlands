@@ -64,6 +64,22 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 	return _passages.basin(p, bank, -0.022 + lerpf(-shore * 0.86, stone, inlet))
 
 
+static func _gallery_margin(q: Vector3) -> float:
+	var hall := minf(minf(q.x - 16., 32. - q.x), minf(q.z + 19., 4. - q.z))
+	var path := minf(minf(q.x - 4., 25. - q.x), 4. - absf(q.z))
+	return maxf(hall, path)
+
+
+func sheltered(at: Vector3) -> bool:
+	if not _boundary.has_point(Vector2(at.x, at.z)):
+		return false
+	for room: Dictionary in _passages._galleries.values():
+		var pose: Transform3D = room.pose
+		if _gallery_margin(pose.inverse() * at) >= 0.:
+			return true
+	return false
+
+
 func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: PackedVector2Array, colors: PackedColorArray) -> void:
 	for room: Dictionary in _passages._galleries.values():
 		var pose: Transform3D = room.pose
@@ -74,9 +90,7 @@ func _floor_zones(corner: Vector2, points: PackedVector3Array, districts: Packed
 		var local := pose.inverse()
 		for index in points.size():
 			var q := local * points[index]
-			var hall := minf(minf(q.x - 16., 32. - q.x), minf(q.z + 19., 4. - q.z))
-			var path := minf(minf(q.x - 2., 25. - q.x), 4. - absf(q.z))
-			var inside := smoothstep(-.5, 1., maxf(hall, path))
+			var inside := smoothstep(-2., 1., _gallery_margin(q))
 			if inside > 0.:
 				colors[index] = colors[index].lerp(stone.darkened(.22 * absf(sin(q.x * .7 + q.z * .29))), inside)
 				districts[index].y = lerpf(districts[index].y, -1., inside)
