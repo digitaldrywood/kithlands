@@ -807,6 +807,7 @@ func _jump_study(views: Array, modes: Array) -> void:
 					var axis := Vector3.BACK if view == "side" else Vector3.LEFT
 					game.camera.position = center + axis * radius + Vector3.UP * .35
 					game.camera.look_at(center)
+				game._clear_travel_view()
 				var headless := DisplayServer.get_name() == "headless"
 				if not headless:
 					await RenderingServer.frame_post_draw
@@ -822,6 +823,7 @@ func _jump_study(views: Array, modes: Array) -> void:
 				if _failed:
 					return
 			game.camera.transform = play
+			game._clear_travel_view()
 		if modes == ["standing"]:
 			return
 
