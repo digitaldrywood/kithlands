@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 22 · Fire beneath the vaults
+
+In 10fba401 the blue lamps in the [Inverted Belfry](proofs/expedition-vaultfire-X3y5nfJG/belfry.webp) and the warm lamps on the approach to the [Ninth Lock](proofs/expedition-vaultfire-X3y5nfJG/steward.webp) burn above coals. Compare the older crystal spikes above with the new flames below. The lights follow the bowl height at each scale. One batch of flame quads accompanies each batch of stands, using the existing swell texture. Reduced motion freezes both colors.
+
+I inspected [three frames of the two lamps on Metal](proofs/expedition-vaultfire-X3y5nfJG/metal.webp) in isolation. The embedded Metal and headless field_heartwood_test.gd runs checked four blue stands and two warm ones. Metal also checked the instance transforms. Headless field_exterior_test.gd passed across 27 roofs and the district transitions. I ran node client/e2e/expedition-party-battle.mjs with --court --preview and either --belfry or --steward on 23464 and 23466. Each Chrome preview matched its selected target without pursuit. The two native boss approaches remain unchecked. The package served on 23403 matched 23466 and the preview save stayed byte-identical.
+
 ## December 22 · Loot on a slope
 
 All ten moving enemy families could fall at x = 0.167 m on a ramp after the server reported the kill at x = 3 m. The 2.83 m difference exceeded the 2.5 m pickup radius. In d6460e52 each enemy starts its collapse at the server location with the ground height sampled there. The headless field_loot_pose_test.gd passed all ten at y = 0.7 m, including separate checks for partial looting, release and respawn. The field_creature_contact_test.gd suite passed.
