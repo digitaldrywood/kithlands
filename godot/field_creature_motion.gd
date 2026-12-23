@@ -534,6 +534,10 @@ func advance(
 				)
 				body.rotation.x -= .094 * flinch
 				var crouch := .052 * coil + .057 * _brace
+				if lock_on > 0. and _footing:
+					var bank := _grade(Vector3.BACK * (1. - _plant)) - _grade(Vector3.FORWARD * (1. + _plant))
+					var compression := lerpf(.071, .138, smoothstep(-.08, .08, bank))
+					crouch += compression * lock_on * smoothstep(0., .16, absf(bank)) * smoothstep(.79, 1.4, size)
 				rig.position.y -= crouch * size
 				rise -= crouch
 				_parts.Brush.rotation.x = .15 * cos(phase * 3.7) + .17 * hind + .18 * hit
@@ -737,6 +741,8 @@ func _bite_height(actor: Node3D, hit: float, size: float, dt: float) -> void:
 			var pivot := actor.to_local(head.global_position)
 			var arm := Vector2(tip.z - pivot.z, tip.y - pivot.y)
 			var height: float = offset.y + target.anchor_height * .41
+			var fall := (pivot.y - height) / size
+			height += smoothstep(.40, .60, fall) * target.anchor_height * .093
 			var angle := asin(clampf((height - pivot.y) / maxf(.01, arm.length()), -.9, .9))
 			var pitch := clampf(arm.angle() - angle, -.78, .46)
 			var depth := pivot.z + arm.rotated(-pitch).x
@@ -919,7 +925,14 @@ func _paw(
 	if defer_pose:
 		return
 	var body := part.get_parent() as Node3D
-	shift.y += _grade(mark.base + shift)
+	var stance := Basis(_tilt) * Basis(Vector3.UP, yaw)
+	var support := mark.base + shift
+	var ground := _grade(support)
+	if _footing and motion < .75:
+		var sole := stance * Vector3(0., -.094, .075)
+		var toe := _grade(support + sole) - (sole.y + .094)
+		ground = lerpf(toe, ground, smoothstep(.05, .75, motion))
+	shift.y += ground
 	var goal := anchor + shift
 	var local := body.basis.inverse() * (goal + part.position) - part.position
 	# Only the long axis stretches. Preserve the fixed pad offset on Z.
@@ -928,7 +941,7 @@ func _paw(
 	part.quaternion = Quaternion((anchor * part.scale).normalized(), local.normalized())
 	if pad:
 		# Keep all four toes level through stance, then curl them off the ground.
-		var stance := Basis(_tilt) * Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, curl)
+		stance *= Basis(Vector3.RIGHT, curl)
 		pad.basis = (body.basis * part.basis).inverse() * stance
 
 

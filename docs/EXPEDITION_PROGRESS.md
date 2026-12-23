@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Biting across a ramp
+
+Compare [the previous stance](proofs/expedition-hillside-sALvFF3o/grade1258.webp) and [the revised shoulder drop](proofs/expedition-hillside-sALvFF3o/grade1270.webp) at the foot, middle and crest of Kest’s ramp. The three rows show the small, regional and guardian wolves on an isolated Metal surface with the game’s grade and footing. [The ramp test](proofs/expedition-hillside-sALvFF3o/ramps.csv) covers 594 bites at nine positions in both directions. All nine grades ran at 60 Hz, plus Kest at 30 and 120 Hz. Across those runs the rear paws drifted less than 1 mm and the horizontal distance from the lower jaw to the hero’s center stayed below 38 cm at 1.78 m spacing. On Kest the original downhill maximum was 61 cm and rear paw drift uphill reached 17.5 cm. The running check also measures ankle clearance across grade transitions.
+
+In Chrome, compare [Lockjaw at 1.52 scale](proofs/expedition-hillside-sALvFF3o/strike1264.webp) with [the shorter reach and recovery at 1.20](proofs/expedition-hillside-sALvFF3o/strike1270.webp). Both views include the aiming correction. At 1.85 m from Fenn the jaw used to pass through the hero’s body. The revised pose directs the torso and head toward the target and withdraws after impact. [Metal with Alden](proofs/expedition-hillside-sALvFF3o/jaw1270.webp) shows three idle phases. [108 strikes](proofs/expedition-hillside-sALvFF3o/lockjaw.csv) against stationary and circling heroes at 12, 30, 60 and 120 Hz measured a maximum horizontal distance of 1.37 cm from the tooth centerline. This checks the strike plane at a fixed range. Shorter distances can still overlap.
+
+Ran field_creature_contact_test.gd, field_contacts_test.gd and field_reactions_test.gd in headless Godot. FIELD_GUARDIAN_LUNGE=lockjaw node client/e2e/expedition-benchmark.mjs 24270 captured the browser frames using a FIELD_PROFILE=1 export.
+
 ## December 23 · Wolf bite height
 
 In [the original Metal views](proofs/expedition-bite-height-Y7hvd4eV/before.webp), the jaw stayed at the same height even when Alden stood 36 cm higher or lower. The [revised views](proofs/expedition-bite-height-Y7hvd4eV/after.webp) show bounded neck rotation and forward reach. Each row compares the same wolf size with the target below, level and above. A large wolf reaching downhill can still stop short of the torso. The adjustment preserves the original hit window and does not move the collision body.

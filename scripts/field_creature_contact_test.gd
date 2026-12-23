@@ -77,6 +77,9 @@ func _run() -> void:
 			for side in [-1., 1.]:
 				_crossing_bite(rate, size, side)
 			_bite_height(rate, size)
+			for land in preload("res://homeland_grade.gd").SHELVES:
+				if rate == 60 or land == "kest":
+					_grade_bite(rate, size, land)
 			_stun(rate, size)
 			_track(rate, size)
 			_track(rate, size, true)
@@ -89,7 +92,7 @@ func _run() -> void:
 				_bite(rate, size, side, true)
 	for kind in ["wolf", "goblin", "lockjaw", "tollkeeper", "bat", "boss", "archivist", "slime"]:
 		for size in [1., 1.52]:
-			_sequence(kind, size)
+			_sequence(kind, 1.2 if kind == "lockjaw" and size > 1. else size)
 			if failed:
 				quit(1)
 				return
@@ -924,6 +927,71 @@ func _bite_height(rate: int, size: float) -> void:
 	_check(heights.size() == 3 and heights[0] < heights[1] and heights[1] < heights[2], "Bite missed the grade")
 	_check(heights.size() == 3 and heights[2] - heights[0] > .45 and absf(heights[1] - .97) < .06, "Bite height did not track the hero")
 	_check(drift < .04 and lift < .001 and lowest > -.001, "Wolf lost its footing during a bite")
+	hero.free()
+	wolf.free()
+
+
+func _grade_bite(rate: int, size: float, land: String) -> void:
+	var grid := preload("res://field_footing.gd").new()
+	var bank := preload("res://homeland_grade.gd").new(land, Vector2(-210., 0.))
+	grid.grades.append(bank)
+	var wolf := ACTOR.new()
+	var hero := ACTOR.new()
+	for actor in [wolf, hero]:
+		root.add_child(actor)
+		actor.set_process(false)
+		actor.ground = grid
+	var record := {"id": "grade", "kind": "wolf", "x": -198., "z": 0.}
+	if size == 1.66:
+		record.variant = "guardian"
+	elif size > 1.:
+		record.model = "wolf"
+	wolf.spawn(record, true)
+	hero.spawn({"hero_id": "alden", "id": "0", "x": -200., "z": 0.}, false)
+	var dt := 1. / rate
+	var start := bank.offset / bank.gradient.length()
+	var end := start + bank.rise / bank.gradient.length()
+	var axis := Vector3(bank.gradient.x, 0., bank.gradient.y).normalized()
+	for side in [-1., 1.]:
+		var worst_gap := 0.
+		var rear := 0.
+		var front := 0.
+		var drift := 0.
+		var depth := 0.
+		var contact := []
+		for x in [start - .3, start, start + .3, start + 1., (start + end) * .5, end - 1., end - .3, end, end + .3]:
+			wolf.position = Vector3(bank.center.x, 0., bank.center.y) + axis * x
+			wolf.goal = wolf.position
+			wolf.rotation.y = atan2(axis.x * side, axis.z * side)
+			hero.position = wolf.position + wolf.basis.z * 1.78
+			hero.position.y = grid.resident_height(hero.position)
+			for i in rate / 2:
+				wolf._process(dt)
+			var feet := _feet(wolf)
+			wolf.gesture("hit")
+			wolf.strike_at(hero.position, hero)
+			wolf.melee_contact.connect(func(_edge):
+				var jaw: Node3D = wolf._creature._parts.Jaw
+				contact.append(jaw.to_global(Vector3(0., 0., .29)) - hero.position)
+			, CONNECT_ONE_SHOT)
+			for i in rate:
+				wolf._process(dt)
+				var points := _feet(wolf)
+				for j in 4:
+					var delta := points[j].y - grid.resident_height(points[j])
+					depth = maxf(depth, -delta)
+					if j % 2:
+						drift = maxf(drift, feet[j].distance_to(points[j]))
+						rear = maxf(rear, absf(delta))
+					else:
+						front = maxf(front, delta)
+		_check(contact.size() == 9, "Missed ramp contact")
+		for offset: Vector3 in contact:
+			worst_gap = maxf(worst_gap, Vector2(offset.x, offset.z).length())
+		print("grade-bite ", rate, " ", size, " ", side, " gap ", worst_gap, " rear ", rear, " drift ", drift, " depth ", depth, " front ", front, " ", land)
+		_check(worst_gap < .39, "Wolf too far from the hero at contact on " + land)
+		_check(rear < .003 and drift < .004 and depth < .003, "Wolf lost support on " + land)
+		_check(front > .04 and front < .11, "Missing or excessive forepaw lift on " + land)
 	hero.free()
 	wolf.free()
 

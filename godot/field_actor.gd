@@ -193,8 +193,9 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		elif info.get("variant") == "guardian":
 			rig.scale *= {"wolf": 1.66, "slime": 1.68, "bat": 1.33, "goblin": 1.34}.get(kind, 1.0)
 		elif info.has("model"):
-			rig.scale *= 1.52
-			anchor_height *= 1.52
+			var model_scale := 1.2 if kind == "lockjaw" else 1.52
+			rig.scale *= model_scale
+			anchor_height *= model_scale
 		_coat(info.get("livery", ""), info.kind, info.get("variant") == "regional")
 		_show_phase(info.get("phase", 1))
 	else:

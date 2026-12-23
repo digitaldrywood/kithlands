@@ -11,6 +11,7 @@ var _time := 0.
 var _speed := 0.
 var _lead := 1.
 var _pinch_distance := 0.
+var _bite_turn := Vector2.ZERO
 var _loaded := false
 var _sting := 0.
 var _lag := 0.
@@ -36,6 +37,7 @@ func reset() -> void:
 	_loaded = false
 	_lead = 1.
 	_pinch_distance = 0.
+	_bite_turn = Vector2.ZERO
 	_sting = 0.
 	_lag = 0.
 	_speed = 0.
@@ -109,9 +111,9 @@ func advance(
 	_lag = lerpf(_lag, flinch, 1. - exp(-dt * 14.))
 	var gait := sin(_time * TAU) * _speed
 	var bob := .021 * sin(_time * TAU * 2.) * _speed
+	var bite := 0.
 	if lunge:
 		bob += .044 * open - .016 * hit - .024 * _sting
-		var bite := 0.
 		if actor._melee_lunge:
 			bite = smoothstep(.24, .54, actor.attack) * (1. - smoothstep(actor.LUNGE_PEAK, .87, actor.attack))
 		_croc(actor.body, phase, gait, hit, open, effort, bite)
@@ -122,11 +124,15 @@ func advance(
 	var plane: Basis = actor.shadow.basis
 	var normal := Vector3(-plane.x.y, 1., -plane.z.y).normalized()
 	var tilt := Quaternion(Vector3.UP, normal)
-	var thrust := (.177 if lunge else .118) * hit - .085 * open - .157 * _sting
+	var thrust := (.195 if lunge else .118) * hit - .085 * open - .157 * _sting
+	if lunge:
+		thrust -= .055 * (1. - hit)
 	_offset = Vector3(.0, bob, thrust)
 	actor.rig.quaternion = tilt
 	actor.rig.position = tilt * (_offset * actor._rest_scale)
-	if not lunge and actor._melee_lunge and actor.attack > 0.:
+	if lunge:
+		_aim_bite(actor, bite)
+	elif actor._melee_lunge and actor.attack > 0.:
 		_pinch(actor)
 	for s in [-1., 1.]:
 		var side := "L" if s < 0. else "R"
@@ -141,6 +147,27 @@ func advance(
 				stem = "Stilt" + str(i)
 				rest = Vector3(s * (.692 - .036 * i), -.518, .391 - .446 * i)
 			_plant(actor, _joints[stem + side], rest, offset, stride, lunge)
+
+
+func _aim_bite(actor, weight: float) -> void:
+	if weight <= 0.:
+		_bite_turn = Vector2.ZERO
+		return
+	var body: Node3D = actor.body
+	var snout: Node3D = _joints.Snout
+	var tracking: bool = actor._strike_aim.is_finite()
+	var target := Vector3.ZERO
+	if tracking:
+		target = actor.basis.inverse() * (actor._strike_aim - actor.position)
+		_bite_turn.x = clampf(atan2(target.x, target.z), -.22, .22)
+	body.rotation.y = lerpf(body.rotation.y, _bite_turn.x, weight)
+	if tracking:
+		var frame: Transform3D = actor.rig.transform * body.transform
+		var origin := frame * snout.position
+		target.y = origin.y
+		var aim := frame.basis.inverse() * (target - origin)
+		_bite_turn.y = clampf(atan2(aim.x, aim.z), -.88, .88)
+	snout.rotation.y = lerpf(snout.rotation.y, _bite_turn.y, weight)
 
 
 func _pinch(actor) -> void:

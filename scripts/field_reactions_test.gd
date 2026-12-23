@@ -68,6 +68,7 @@ func _run() -> void:
 			for rate in [12, 30, 60, 120]:
 				for side in [-1., 0., 1.]:
 					_bite(rate, side)
+					_bite_aim(rate, side)
 		_stride(actor)
 		for hz in [30, 60, 120]:
 			for direction in [-1., 1.]:
@@ -219,6 +220,51 @@ func _lockjaw_braking(hz: int, direction: float) -> void:
 	print("Lockjaw braking ", hz, " Hz turn ", direction, " heel drift ", worst, " minimum step ", lowest_peak, " support ", support)
 	if worst > .05 or lowest_peak < .04 or support < 2:
 		_fail("Lockjaw dragged its heels or lost its support pair")
+	actor.free()
+
+
+func _bite_aim(hz: int, side: float) -> void:
+	var actor := KIT.new()
+	var hero := KIT.new()
+	root.add_child(actor)
+	root.add_child(hero)
+	actor.spawn({"kind": "sun_lockjaw", "model": "lockjaw", "id": "sun_lockjaw", "x": 0., "z": 0.}, true)
+	hero.spawn({"hero_id": "alden", "id": "0", "x": 0., "z": 1.85}, false)
+	actor.set_process(false)
+	hero.set_process(false)
+	var jaw: Node3D = actor._creature._guardian._joints.Jaw
+	var misses: Array[float] = []
+	var extension := 0.
+	var recovery := 0.
+	actor.melee_contact.connect(func(_edge):
+		var start := jaw.to_global(Vector3(0., .048, .236))
+		var end := jaw.to_global(Vector3(0., .048, .804))
+		var center := Vector2(hero.global_position.x, hero.global_position.z)
+		var contact := Geometry2D.get_closest_point_to_segment(center, Vector2(start.x, start.z), Vector2(end.x, end.z))
+		misses.append(center.distance_to(contact))
+	)
+	for speed in [-4.6, 0., 4.6]:
+		for phase in [.0, 1., 3.]:
+			actor.phase = phase
+			actor.rotation.y = side * 3.1
+			hero.position = Vector3.BACK * 1.85
+			actor.gesture("hit")
+			actor.strike_at(hero.position, hero)
+			for tick in hz:
+				hero.position = hero.position.rotated(Vector3.UP, speed / (1.85 * hz))
+				actor._process(1. / hz)
+				var tip := jaw.to_global(Vector3(0., .048, .804)) - actor.global_position
+				var reach := Vector2(tip.x, tip.z).length()
+				extension = maxf(extension, reach)
+				if tick == hz - 1:
+					recovery = maxf(recovery, reach)
+	print("Lockjaw reach ", hz, " Hz direction ", side, " maximum ", extension, " recovered ", recovery)
+	if extension > 2. or recovery > 1.72:
+		_fail("Lockjaw pushed through the hero or did not withdraw")
+	print("Lockjaw aim ", hz, " Hz direction ", side, " lateral ", misses.max())
+	if misses.size() != 9 or misses.max() > .025:
+		_fail("Lockjaw teeth missed the hero at contact")
+	hero.free()
 	actor.free()
 
 
