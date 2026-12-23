@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 23 · Crew landings
+
+[Brin’s engineer](proofs/expedition-inlays-kom3YZ6V/engineer.webp) walks to the caravan halt with the crystals and stays there on reload. Frames show arrival at 0, 200, 400, 650 and 2000 ms, then reloading. Run node client/e2e/expedition-loot.mjs 24575 --engineer on an isolated build. The headless scripts/field_rescue_test.gd run covers all three rescue routes and the pilot at 30, 60 and 120 Hz. The diver carries a lantern and the scout carries dispatches. Their equipment was checked in the scene tree.
+
+## December 23 · Trained Daze
+
+Alden’s Gate chain adds 0.12 seconds per rank. TestDazeTraining buys both ranks through Fortress, checks the spellbook and lands Daze on normal and enraged targets. The full stun now reads 2.24 seconds and the enraged stun remains 0.8. TestDazeOverlap checks that neither shortens a longer freeze. [Vanguard](proofs/expedition-scaling-oSSVpUcu/rank-5.webp) still adds 10% after gear. TestTalentScalingWithGear checks 11, 110 and 550 damage from strikes of 10, 100 and 500.
+
+## December 23 · Inlays and cave walls
+
+[Inlaid stone](proofs/expedition-inlays-kom3YZ6V/landmarks.webp) and [cavern walls](proofs/expedition-inlays-kom3YZ6V/caves.webp) show Metal, earlier Chrome and revised Chrome from top to bottom. The browser now uses the outdoor stone finish on inlays and gates. In caves it darkens the stone between luminous seams. Across [38 matched Confluence pairs](proofs/expedition-inlays-kom3YZ6V/paired.webp), Metal left and Chrome right, the mean absolute difference between the two [median brightness values](proofs/expedition-inlays-kom3YZ6V/medians.csv) fell from 8.58 to 4.79 in close views and 2.84 to 2.21 in wide views. The Archive entrance still reads 10 units brighter in Chrome. Browser torchlight still falls short of Metal.
+
+The three 750×300 wall samples at (22,15) measured 35.4, 35.0 and 38.6 in Chrome against 37.6, 35.4 and 41.8 on Metal. Run client/e2e/expedition-benchmark.mjs --compare-climate with FIELD_CONFLUENCE=1 or FIELD_CAVERNS=1 and FIELD_LUMA=1. The comparison covers 8c388477 through 9cbdffb9.
+
 ## December 23 · Reading a ricochet
 
 In b842c996 the [second and third arcs](proofs/expedition-ricochet-j8XwWPW6/route.webp) leave a mint trail for 320 ms after contact. Chrome shows the route to the wolf above and WebKit the return to the first enemy below. Run node client/e2e/expedition-party-battle.mjs 24565 --relay or --ricochet --webkit. Adding --draw to --relay shows [Kest’s bow release](proofs/expedition-ricochet-j8XwWPW6/draw.webp).
