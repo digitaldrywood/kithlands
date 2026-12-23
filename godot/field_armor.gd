@@ -504,9 +504,12 @@ func _shoulder() -> void:
 	var radius_cuff := (.112 + .008 * rank) if woven else .089
 	var hem := _section(cuff, X * radius_cuff, Z * radius_cuff)
 	var elbow := _section(band, X * .093, Z * .095)
-	_join(hem, elbow, shell if woven else DARK)
+	var lining := Color(shell if woven else DARK, 0.)
+	var fold := _section(cuff.lerp(band, .48), X * lerpf(radius_cuff, .093, .48), Z * lerpf(radius_cuff, .095, .48))
+	_join(hem, fold, lining)
+	_join(fold, elbow, lining)
 	_join(elbow, _section(UP * .034, X * .112, Z * .115), shell if woven else DARK)
-	_join(hem, _section(cuff + UP * .017, X * radius_cuff, Z * radius_cuff), trim, .21)
+	_join(hem, _section(cuff + UP * .017, X * radius_cuff, Z * radius_cuff), Color(trim, 0.), .21)
 	if not metallic:
 		_mantlet()
 		return

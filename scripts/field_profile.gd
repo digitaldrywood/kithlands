@@ -381,6 +381,7 @@ func _tour() -> void:
 	var air_strike := false
 	var rear_draw := false
 	var wrist_study := false
+	var cuff_study := ""
 	var grip_study := false
 	var strike_height := 0.
 	var far_planes := false
@@ -413,6 +414,9 @@ func _tour() -> void:
 		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
 		wrist_study = "wrist_study=1" in flags
+		for mode in ["rigid", "flex"]:
+			if "cuff=" + mode in flags:
+				cuff_study = mode
 		grip_study = "grip_study=1" in flags
 		if "strike_low=1" in flags:
 			strike_height = 1.12
@@ -515,7 +519,7 @@ func _tour() -> void:
 		await _brake_turn()
 		return
 	if strike_turn:
-		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height)
+		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study)
 		return
 	if benchmark and garden:
 		await _garden()
@@ -987,12 +991,21 @@ func _brake_turn() -> void:
 			index += 1
 
 
-func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float) -> void:
+func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float, cuff_study: String) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
 	var actor = game.actors[game.state.party[int(game.state.leader)].id]
 	actor.set_process(false)
+	var cuff: MeshInstance3D
+	if cuff_study:
+		var member: Dictionary = game.state.party[int(game.state.leader)]
+		var shoulders := {
+			"id": "trial_shoulders", "slot": "shoulders", "role": member.role,
+			"equipped": true, "rarity": "common", "armor_type": member.starter_armor,
+		}
+		actor.attire.refresh([shoulders], member.role, member.class_name, member)
+		cuff = actor.attire._body.get_node("GloveL/FittedShoulders")
 	actor.rotation.y = PI - .02 if rear_draw else 0.
 	actor.facing_target = true
 	actor.aim = actor.position + actor.basis.z * 2.
@@ -1071,9 +1084,21 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 			game.camera.global_position = grip + actor.global_basis * Vector3(.76, .13, .24)
 			game.camera.look_at(grip)
 		await RenderingServer.frame_post_draw
+		var flex := Vector4.ZERO
+		if cuff:
+			var pivot: Node3D = cuff.get_parent().get_node("WristL")
+			var finish := cuff.material_override as ShaderMaterial
+			flex = finish.get_shader_parameter("elbow_flex")
+			if cuff_study == "rigid":
+				finish.set_shader_parameter("elbow_flex", Vector4(0., 0., 0., 1.))
+			game.camera.global_position = pivot.global_position + actor.global_basis * Vector3(-.87, .17, -.18)
+			game.camera.look_at(pivot.global_position)
 		await RenderingServer.frame_post_draw
 		var label := "strike%d" % frame
 		var sample := {"yaw": actor.rotation.y, "attack": actor.attack, "fired": not flights.is_empty()}
+		if cuff:
+			sample.cuff = cuff_study if cuff.is_visible_in_tree() else ""
+			sample.rotation = [flex.x, flex.y, flex.z, flex.w]
 		if blade:
 			sample.merge(blade)
 		_capture_motion(label, sample)

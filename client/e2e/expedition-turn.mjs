@@ -101,7 +101,9 @@ const strikeHeight = process.argv
 if (strikeHeight) assert(frostStrike && ["low", "high"].includes(strikeHeight));
 const gripStudy = process.argv.includes("--grip-study");
 if (gripStudy) assert(process.argv.includes("--strike-turn"));
-const wristStudy = process.argv.includes("--draw-wrist");
+const cuff = process.argv.find((arg) => arg.startsWith("--cuff="))?.slice(7);
+if (cuff) assert(["rigid", "flex"].includes(cuff));
+const wristStudy = Boolean(cuff) || process.argv.includes("--draw-wrist");
 if (wristStudy) {
   assert(process.argv.includes("--strike-turn"));
   assert.equal(founder, "alden");
@@ -642,6 +644,7 @@ for (const [hero, skill] of subjects) {
           "_turn=1" +
           (rearDraw ? "&rear_draw=1" : wristStudy ? "&wrist_study=1" : "") +
           (gripStudy ? "&grip_study=1" : "") +
+          (cuff ? "&cuff=" + cuff : "") +
           (strikeHeight ? "&strike_" + strikeHeight + "=1" : ""),
       );
       for (let i = 0; i < (brake ? 21 : 13); i++) {
@@ -693,6 +696,17 @@ for (const [hero, skill] of subjects) {
         );
         assert(angles[8] < 0.002, "Archer fired before completing the turn");
       } else if (wristStudy) {
+        if (cuff) {
+          const poses = frames.map((line) =>
+            JSON.parse(line.slice(line.indexOf("{"))),
+          );
+          assert(poses.every((pose) => pose.cuff === cuff));
+          const bends = poses.map((pose) => pose.rotation[3]);
+          assert(
+            Math.max(...bends) - Math.min(...bends) > 0.05,
+            "Static sleeve during draw",
+          );
+        }
         assert(frames.at(-1).includes('"fired":true'), "Missing release");
       }
       continue;

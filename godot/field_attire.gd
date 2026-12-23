@@ -24,10 +24,14 @@ uniform sampler2D steel_tile : repeat_enable, filter_linear_mipmap;
 uniform sampler2D links_tile : repeat_enable, filter_linear_mipmap;
 uniform bool apron;
 uniform bool fitted_boot;
+uniform vec4 elbow_flex = vec4(0.,0.,0.,1.);
+uniform vec3 elbow_pivot;
+uniform vec3 sleeve_scale = vec3(0.);
 uniform mat3 knee_bend = mat3(1.0);
 """
 	+ preload("res://field_drape.gd").FOLDS
 	+ HEMS.LIFT
+	+ preload("res://field_gusset.gd").TURN
 	+ """
 void vertex(){
 	surface=VERTEX;
@@ -35,6 +39,12 @@ void vertex(){
 		float flex=.46*smoothstep(-.05,.045,VERTEX.y);
 		VERTEX=mix(VERTEX,knee_bend*VERTEX,flex);
 		NORMAL=normalize(mix(NORMAL,knee_bend*NORMAL,flex));
+	}
+	if(sleeve_scale.y > 0. && COLOR.a < .5){
+		float weight=.52*smoothstep(.204,.303,-VERTEX.y);
+		vec4 bend=normalize(mix(vec4(0.,0.,0.,1.),elbow_flex,weight));
+		VERTEX=(turn(VERTEX*sleeve_scale-elbow_pivot,bend)+elbow_pivot)/sleeve_scale;
+		NORMAL=normalize(turn(NORMAL/sleeve_scale,bend)*sleeve_scale);
 	}
 	if(apron) drape(VERTEX, NORMAL, MODEL_MATRIX);
 	if(UV.x<0.0){
@@ -274,8 +284,6 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 	var hem := _costume.hemline(title, armor, cut)
 	if armor != _armor or _bolt.is_empty() or cut != _costume.cut or hem != _costume.skirt:
 		_costume.dress(armor, _slim, cut, hem)
-	for patch in _gussets:
-		patch.dress(armor, equipment.has("shoulders"))
 	var depth: float = SMITH.CHEST.get(armor, .18)
 	var coat: Node3D = _costume.pieces.Coat
 	# The inset shield sits on the same side as the raised lapel seam.
@@ -289,6 +297,8 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 		equipment, armor, role, TINT, Color(INLAY.get(role, INLAY.Tank)), equipped.get("prop", ""),
 		relics.volley.quiver if relics.volley.active else null, title
 	)
+	for patch in _gussets:
+		patch.dress(armor, equipment.has("shoulders"))
 	var rarity: String = equipped.get("wrists", "")
 	_grade = maxi(0, TINT.keys().find(rarity))
 	var cuff: Dictionary = equipment.get("wrists", {})

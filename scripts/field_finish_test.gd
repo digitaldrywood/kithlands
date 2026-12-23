@@ -13,6 +13,41 @@ var rigid_neck := 0.
 var neck_count := 0
 
 
+func _fitted_cuff(panel, title: String) -> ShaderMaterial:
+	var arm: Node3D = panel.get_parent()
+	var cuff: MeshInstance3D = arm.get_node("FittedShoulders")
+	var material := cuff.material_override as ShaderMaterial
+	if not cuff.visible or not material:
+		_fail("Missing fitted shoulder on " + title)
+		return null
+	var fit: Vector3 = material.get_shader_parameter("sleeve_scale")
+	if not Basis.from_scale(fit).is_equal_approx(cuff.basis):
+		_fail("Incorrect sleeve handedness on " + title)
+	var pivot: Vector3 = material.get_shader_parameter("elbow_pivot")
+	if not pivot.is_equal_approx(panel._wrist.position):
+		_fail("Fitted shoulder missed the elbow on " + title)
+	var colors: PackedColorArray = cuff.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var flexible := 0
+	for color in colors:
+		if color.a < .5:
+			flexible += 1
+	if flexible == 0 or flexible == colors.size():
+		_fail("Shoulder needs separate cuff and cap on " + title)
+	var rest: Quaternion = panel._wrist.quaternion
+	for angle in [.18, 1.24, 1.85]:
+		panel._wrist.quaternion = Quaternion(Vector3.RIGHT, angle)
+		panel._bend()
+		var actual: Vector4 = material.get_shader_parameter("elbow_flex")
+		var target: Quaternion = panel._wrist.quaternion * panel._axis
+		if target.w < 0.:
+			target = -target
+		if not actual.is_equal_approx(Vector4(target.x, target.y, target.z, target.w)):
+			_fail("Cuff stopped following the wrist on " + title)
+	panel._wrist.quaternion = rest
+	panel._bend()
+	return material
+
+
 func _elbows(actor, card: Dictionary) -> void:
 	var panels: Array = actor.attire._gussets
 	var expected: bool = card.starter_armor in ["Leather", "Mail", "Plate"]
@@ -34,6 +69,10 @@ func _elbows(actor, card: Dictionary) -> void:
 	actor.attire.refresh([shoulders], card.role, card.title, card)
 	if panels[0].visible or panels[1].visible:
 		_fail("Double sleeves on " + card.title)
+	var left := _fitted_cuff(panels[0], card.title)
+	var right := _fitted_cuff(panels[1], card.title)
+	if left == right:
+		_fail("Coupled left and right cuffs on " + card.title)
 	actor.attire.refresh([], card.role, card.title, card)
 	for panel in panels:
 		if panel.visible != expected or panels[0]._sleeve.mesh != shape:

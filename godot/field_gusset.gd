@@ -4,15 +4,18 @@ extends MeshInstance3D
 ## The hand mesh, release morph and equipment sockets are untouched.
 
 const FINISH := preload("res://field_finish.gd")
+const TURN := """
+vec3 turn(vec3 p, vec4 q) {
+	return p + 2.0 * cross(q.xyz, cross(q.xyz,p) + q.w*p);
+}
+"""
 const WEAVE := """
 shader_type spatial;
 uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
 uniform vec4 flex = vec4(0.,0.,0.,1.);
 uniform vec3 tint;
 uniform vec3 bias_offset;
-vec3 turn(vec3 p, vec4 q) {
-	return p + 2.0 * cross(q.xyz, cross(q.xyz,p) + q.w*p);
-}
+""" + TURN + """
 void vertex(){
 	// Interpolate the shortest rotation about the common elbow pivot.
 	// Blending positions directly would collapse the tube on a tight bend.
@@ -49,6 +52,7 @@ var _wrist: MeshInstance3D
 var _sleeve: MeshInstance3D
 var _axis: Quaternion
 var _fabric := ShaderMaterial.new()
+var _fitted: ShaderMaterial
 
 
 func fit(sleeve: MeshInstance3D, rig: Skeleton3D, right: bool) -> void:
@@ -76,6 +80,12 @@ func fit(sleeve: MeshInstance3D, rig: Skeleton3D, right: bool) -> void:
 func dress(armor: String, fitted: bool) -> void:
 	# Tailored shoulders contain their own cuff and replace the whole sleeve.
 	visible = not fitted and armor in ["Leather", "Mail", "Plate"]
+	_fitted = null
+	if fitted:
+		var pin := get_parent().get_node("FittedShoulders") as MeshInstance3D
+		_fitted = pin.material_override
+		_fitted.set_shader_parameter("elbow_pivot", _wrist.position)
+		_bend()
 	if not visible:
 		return
 	if not _sleeve.mesh:
@@ -96,12 +106,16 @@ func dress(armor: String, fitted: bool) -> void:
 
 
 func _bend() -> void:
-	if not visible or not is_visible_in_tree():
+	if not _fitted and not is_visible_in_tree():
 		return
 	var q := _wrist.quaternion * _axis
 	if q.w < 0.:
 		q = -q
-	_fabric.set_shader_parameter("flex", Vector4(q.x, q.y, q.z, q.w))
+	var rotation := Vector4(q.x, q.y, q.z, q.w)
+	if _fitted:
+		_fitted.set_shader_parameter("elbow_flex", rotation)
+	else:
+		_fabric.set_shader_parameter("flex", rotation)
 
 
 static func _tailor(radius: float) -> ArrayMesh:

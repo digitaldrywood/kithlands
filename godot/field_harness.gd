@@ -319,7 +319,12 @@ func fit(
 				accent,
 				profile
 			)
-		if section == "feet" and pin.material_override == _paint:
+		if section == "shoulders" and pin.material_override == _paint:
+			var sleeve := _paint.duplicate() as ShaderMaterial
+			sleeve.set_shader_parameter("sleeve_scale", Vector3(pin.basis.x.x, pin.basis.y.y, pin.basis.z.z))
+			pin.material_override = sleeve
+			pin.extra_cull_margin = .11
+		elif section == "feet" and pin.material_override == _paint:
 			var boot := _paint.duplicate() as ShaderMaterial
 			boot.set_shader_parameter("fitted_boot", true)
 			pin.material_override = boot
