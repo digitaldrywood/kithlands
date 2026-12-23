@@ -1466,6 +1466,11 @@ void fragment(){
 			EMISSION+=.58*max(reflected-EMISSION,vec3(0.));
 		}
 		ALBEDO=mix(ALBEDO,sqrt(clamp(ALBEDO,vec3(0.),vec3(1.))),lift);
+		if(streamed_ground==2){
+			float rime=max(0.,1.-abs(UV2.x-3.));
+			float lightness=dot(ALBEDO,vec3(.2126,.7152,.0722));
+			ALBEDO*=1.-.105*rime*smoothstep(.34,.68,lightness);
+		}
 		// Preserve the thin caustic ridges and cooling cracks in the
 		// compatibility path. Only the two ground materials author these masks.
 		if (habitat == 2 || habitat == 5) {
