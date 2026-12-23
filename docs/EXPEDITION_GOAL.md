@@ -578,14 +578,14 @@ saturation or excessive glow as sufficient visual improvement.
 Develop a reusable rendering and shader library covering:
 
 - [x] Physically based materials
-- [ ] Albedo, normal, roughness and ambient occlusion maps · [Shell and basalt fragments](proofs/expedition-talus-X8pBf6Z4/README.md) use packed normals, cavity shading and coverage in both benchmarks. Other surfaces still need review.
+- [ ] Albedo, normal, roughness and ambient occlusion maps · [Roads across nine districts](EXPEDITION_PROGRESS.md#december-23--roads-across-nine-districts) · [Shell and basalt fragments](proofs/expedition-talus-X8pBf6Z4/README.md) use packed normals, cavity shading and coverage in both benchmarks. Other surfaces still need review.
 - [x] Procedural surface variation
 - [x] Terrain splat mapping and material blending
 - [x] Macro and micro texture detail
 - [x] Triplanar mapping where appropriate
 - [x] Height and slope-based material transitions
 - [x] Check [Vale roadside growth, wheel tracks and rain pools](EXPEDITION_PROGRESS.md#december-16--vale-wheel-tracks) on Metal and in Chrome. Verify distances survive terrain export.
-- [ ] Wetness, weathering, erosion and surface accumulation · [Sheltered surfaces in 27 buildings](EXPEDITION_PROGRESS.md#december-23--shelter-across-nine-homelands) · [Firing the orchard kilns](EXPEDITION_PROGRESS.md#december-21--firing-the-orchard-kilns) · [Ash on sheltered lava columns](EXPEDITION_PROGRESS.md#december-20--reading-basalt-in-shadow) checked at matched positions. [Shell grit and cool ash pockets](proofs/expedition-kiln-8nIMRtfA/README.md) inspected in both benchmarks. [Ashfall kiln](proofs/expedition-kiln-hHPq2mw9/README.md) checked on Metal and Chrome. Other regions remain open.
+- [ ] Wetness, weathering, erosion and surface accumulation · [Roads across nine districts](EXPEDITION_PROGRESS.md#december-23--roads-across-nine-districts) · [Sheltered surfaces in 27 buildings](EXPEDITION_PROGRESS.md#december-23--shelter-across-nine-homelands) · [Firing the orchard kilns](EXPEDITION_PROGRESS.md#december-21--firing-the-orchard-kilns) · [Ash on sheltered lava columns](EXPEDITION_PROGRESS.md#december-20--reading-basalt-in-shadow) checked at matched positions. [Shell grit and cool ash pockets](proofs/expedition-kiln-8nIMRtfA/README.md) inspected in both benchmarks. [Ashfall kiln](proofs/expedition-kiln-hHPq2mw9/README.md) checked on Metal and Chrome. Other regions remain open.
 - [x] Dynamic lighting
 - [x] Check the [washed-out Yew light](proofs/expedition-carvings-HB80jb6A/i-nearby.webp) and retain the distinct lit and dormant shapes across all three trees.
 - [ ] Selective bloom and emissive materials · [Fire beneath the vaults](EXPEDITION_PROGRESS.md#december-22--fire-beneath-the-vaults) · [Iron baskets in Ashfall](EXPEDITION_PROGRESS.md#december-21--iron-baskets-in-ashfall) · [Charcoal at the kiln](EXPEDITION_PROGRESS.md#december-21--charcoal-at-the-kiln) · [Fire at the orchard gates](EXPEDITION_PROGRESS.md#december-21--fire-at-the-orchard-gates) · [Coals at the bread stall](EXPEDITION_PROGRESS.md#december-21--coals-at-the-bread-stall) · [Amber Court torch detail](EXPEDITION_PROGRESS.md#december-20--amber-court-torch-detail) · [Depth-tested bridge halos](proofs/expedition-lights-g714VZux/README.md) verified in both benchmarks. Other sources need review.
