@@ -18,13 +18,16 @@ assert(
 const build = join(root, "client/tmp", "expedition-" + port);
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 const fixture = read(process.argv[3]);
+const finisher = process.argv.includes("--finisher");
 const starter = process.argv.includes("--starter");
 const directions = process.argv.includes("--directions");
 if (directions) {
   assert(starter);
   fixture.surveyed.push([-85, 0]);
 }
-if (starter) {
+if (finisher) {
+  assert.equal(fixture.Lineup[fixture.Leader], "rook");
+} else if (starter) {
   assert.deepEqual(fixture.Lineup, ["alden", "", ""]);
   assert.equal(fixture.Progress.XP, 0);
 } else {
@@ -34,7 +37,7 @@ if (starter) {
 }
 const fork = process.argv.includes("--fork");
 const progression = starter || process.argv.includes("--progression");
-if (!progression) {
+if (!progression && !finisher) {
   const rules = read(join(root, "shared/field_talents.json"));
   const threshold = fork ? rules.steps.at(-1) : rules.techniques.steps[0];
   fixture.Gold = 5;
@@ -134,7 +137,7 @@ try {
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 120000 });
-    return talents();
+    if (!finisher) return talents();
   }
   const changed = (before, after, crop) => {
     const fraction = execFileSync(
@@ -164,7 +167,30 @@ try {
     );
   };
   const start = await enter();
-  if (process.argv.includes("--percent")) {
+  if (finisher) {
+    const effects = [];
+    page.on("response", async (response) => {
+      if (!isStep(response)) return;
+      const frame = await response.json().catch(() => null);
+      for (const hit of frame?.events ?? []) {
+        if (hit.finisher) effects.push(hit);
+      }
+    });
+    await page.screenshot({ path: join(dir, "ready.png") });
+    await page.keyboard.press("3");
+    for (let i = 0; !effects.length && i < 160; i++)
+      await page.waitForTimeout(50);
+    assert.equal(effects[0]?.finisher, "echo");
+    assert.equal(effects[0].actor, "1");
+    assert.equal(effects[0].target, "1");
+    await page.waitForTimeout(235);
+    await page.screenshot({ path: join(dir, "echo.png") });
+    await page.waitForTimeout(740);
+    await page.screenshot({ path: join(dir, "after.png") });
+    assert.equal(effects.length, 1);
+    assert.deepEqual(errors, []);
+    console.log("Steward finisher passed");
+  } else if (process.argv.includes("--percent")) {
     await page.keyboard.press("n");
     await shot("initial");
     await choose(412, 654);
