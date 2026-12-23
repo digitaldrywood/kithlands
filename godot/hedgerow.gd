@@ -123,6 +123,8 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 			yaw = atan2(animal.span, 1.13 * cos(old * PI)) + (PI if animal.goal < 0. else 0.)
 		var facing: float = animal.get("yaw", yaw)
 		var turn_rate := 14. if animal.alert > 0. else 8.
+		if animal.species == "Fox":
+			turn_rate = 4.5 if animal.alert > 0. else 3.4
 		if animal.species == "Newt":
 			turn_rate = 3.8 if animal.alert > 0. else 2.8
 			speed *= .78
@@ -150,7 +152,13 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 			path.y = root.position.y - animal.home.y - elevation.call(root.position - path)
 		var stride := path.x if animal.species == "Crab" else path.length()
 		if animal.species == "Fox":
-			stride = maxf(stride, pivot * .22)
+			stride += pivot * .39
+			if stride > .0001:
+				if animal.pace == 0.:
+					animal.gait = TAU * .205
+				var blend := 1. if animal.pace == 0. else 1. - exp(-dt * 21.)
+				animal.arc = lerpf(animal.get("arc", 0.), angle_difference(facing, next) / stride, blend)
+				animal.run = animal.get("run", Vector3.ZERO).lerp(path / stride, blend)
 		elif animal.species == "Newt":
 			stride += pivot * .29
 		animal.gait = fposmod(animal.gait + stride * TAU / stride_length, TAU)
@@ -274,8 +282,8 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 					parity * (.06 + .4 * maxf(0., sin(t * 3.1 + parity)) ** 9)
 				)
 				var phase := fposmod(a.gait / TAU + (.5 if side == "L" else 0.), 1.)
-				_pad(body, "Front", side, phase, pace, digging, t)
-				_pad(body, "Hind", side, fposmod(phase + .5, 1.), pace, digging, t)
+				_pad(a, "Front", side, phase, pace, digging, t, moving)
+				_pad(a, "Hind", side, fposmod(phase + .5, 1.), pace, digging, t, moving)
 		"Hare":
 			var phase: float = a.gait / TAU if moving else 0.
 			var extension: float = a.get("extension", 1.)
@@ -388,13 +396,13 @@ func _newt_step(a: Dictionary, joint: String, phase: float, moving: bool, dt: fl
 	pad.basis = (base.basis * a.body.basis * upper.basis * shin.basis).inverse() * sole
 
 
-func _fold_leg(upper: Node3D, shin: Node3D, tip: Vector3, offset: Vector3) -> void:
+func _fold_leg(upper: Node3D, shin: Node3D, tip: Vector3, offset: Vector3, pole := Vector3.ZERO) -> void:
 	var first := shin.position.length()
 	var second := tip.length()
 	var reach := clampf(offset.length(), absf(first - second) + .0001, first + second - .0001)
 	var along := (first * first - second * second + reach * reach) / (2. * reach)
 	var axis := offset.normalized()
-	var bend := shin.position.slide(axis).normalized()
+	var bend := (shin.position if pole == Vector3.ZERO else pole).slide(axis).normalized()
 	var elbow := axis * along + bend * sqrt(maxf(0., first * first - along * along))
 	upper.basis = Basis(Quaternion(shin.position.normalized(), elbow.normalized()))
 	var lower := upper.basis.inverse() * (axis * reach - elbow)
@@ -405,42 +413,46 @@ func _fold_leg(upper: Node3D, shin: Node3D, tip: Vector3, offset: Vector3) -> vo
 # cancels translation along the trail. A folded shin carries the toes back
 # to the front, independent of the shoulder dip or the angle of the spine.
 func _pad(
-	body: Node3D, end: String, side: String, phase: float, pace: float, digging: float, t: float
+	a: Dictionary, end: String, side: String, phase: float, pace: float, digging: float, t: float, moving: bool
 ) -> void:
+	var body: Node3D = a.body
 	var upper := body.get_node("Fox" + end + side) as Node3D
 	var shin := upper.get_node(end + "Shin" + side) as Node3D
 	var paw := shin.get_node(end + "Paw" + side) as Node3D
 	var swing := clampf((phase - .41) / .59, 0., 1.)
-	var reach := FOX_STRIDE * pace * (.205 - phase + smoothstep(0., 1., swing))
-	var lift := sin(PI * swing) * .096 * pace
+	var reach := FOX_STRIDE * pace * (.205 - phase + (1. if swing > 0. else 0.))
+	var lift := sin(PI * swing) * .085 * pace
+	var base: Transform3D = a.root.transform
+	var rest := Vector3(upper.position.x, 0., upper.position.z)
+	var turn: float = a.get("arc", 0.) * reach
+	var step: Vector3 = a.get("run", base.basis.z) * reach
+	var center := base.origin + (base.basis * rest).rotated(Vector3.UP, turn) + step
+	var key := end + side
+	var heading := base.basis.rotated(Vector3.UP, turn)
+	if not a.has(key):
+		a[key] = {}
+	var state: Dictionary = a[key]
+	var raised := swing > 0. and pace > 0.
+	if state.is_empty() or (state.air and not raised):
+		state.anchor = center
+		state.heading = heading
+	state.air = raised
+	var weight := smoothstep(0., 1., swing)
+	var target: Vector3 = state.anchor.lerp(center, weight)
+	var sole: Basis = state.heading.slerp(heading, weight)
+	if not moving and swing > 0.:
+		target = (base * rest).lerp(target, pace)
+		sole = base.basis.slerp(sole, pace)
 	if end == "Front":
 		var scratch := t * 9. + (.0 if side == "L" else PI)
-		reach += digging * (.052 + .061 * cos(scratch))
+		target += base.basis.z * digging * (.052 + .061 * cos(scratch))
 		lift += digging * .054 * maxf(0., sin(scratch))
-	var target := Vector3(upper.position.x, .058, upper.position.z + reach)
-	# At the edge of a deck a front paw may already be climbing while
-	# its diagonal partner is still planted on the level approach.
 	if elevation.is_valid():
-		var base := body.get_parent() as Node3D
-		var pad := base.transform * Vector3(target.x, 0., target.z)
-		var ground: float = elevation.call(pad)
-		target.y += ground - _center_height - (pad.y - base.position.y)
-	var offset := body.transform.affine_inverse() * target - upper.position
-	offset.y += lift
-	var a := shin.position.length()
-	var b := paw.position.length()
-	var length := clampf(offset.length(), absf(a - b) + .001, a + b - .0001)
-	var axis := atan2(-offset.z, -offset.y)
-	var dir := 1. if end == "Front" else -1.
-	var near_angle := acos(clampf((a * a + length * length - b * b) / (2. * a * length), -1., 1.))
-	var far_angle := acos(clampf((b * b + length * length - a * a) / (2. * b * length), -1., 1.))
-	upper.rotation.x = axis + dir * near_angle - atan2(-shin.position.z, -shin.position.y)
-	shin.rotation.x = (
-		axis - dir * far_angle - atan2(-paw.position.z, -paw.position.y) - upper.rotation.x
-	)
-	paw.rotation.x = (
-		-body.rotation.x - upper.rotation.x - shin.rotation.x + .32 * sin(TAU * swing) * pace
-	)
+		target.y = elevation.call(target)
+	target += sole.y * .058 + Vector3.UP * lift
+	var offset: Vector3 = body.transform.affine_inverse() * (base.affine_inverse() * target) - upper.position
+	_fold_leg(upper, shin, paw.position, offset, Vector3.FORWARD if end == "Front" else Vector3.BACK)
+	paw.basis = (base.basis * body.basis * upper.basis * shin.basis).inverse() * sole * Basis(Vector3.RIGHT, .32 * sin(TAU * swing) * pace)
 
 
 func unload(id: String) -> void:

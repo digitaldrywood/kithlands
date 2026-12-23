@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 23 · A fox turns to flee
+
+The [original and revised turns](proofs/expedition-portraits-xTFK5MO5/compare.webp) and [revised foot placements](proofs/expedition-portraits-xTFK5MO5/finish.webp) use the same grid and camera in embedded Metal. The shared fox rig now plants each paw through the turn. Run godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" -- --fox-turn to exercise both directions at 30, 60 and 120 Hz on level ground and 15% grades uphill and downhill. Across 18 trials, maximum planted slide fell from 39.6 cm to 0.84 mm, peak paw speed from 9.13 to 6.85 m/s and maximum turn speed from 14 to 4.5 radians per second. Every trial reached the far end of the route within 1.75 seconds. The trial uses the Kest fox in a controlled scene. Field recordings in all four habitats remain open.
+
 ## December 23 · Walking up to a landmark
 
 [Saltwind and the reef](proofs/expedition-portraits-xTFK5MO5/reef-views.webp) and [the remaining sites](proofs/expedition-portraits-xTFK5MO5/roads-views.webp) show front, right and left approaches in Metal. Each pair shows the previous and revised view. The prop bounds and sightline checks in scripts/field_tile_lifetime_test.gd flagged 16 conflicts before the revision. Both headless renderers passed after moving the banners, frost clusters, prism and watchtowers clear of entrances.

@@ -314,7 +314,92 @@ func _trail_ground(place: String, species: String, deck: float, slope := 0., hz 
 	residents.free()
 
 
+func _fox_turn(hz: int, side: float, grade: float, out: String) -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(510, 338)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var den := TRAIL.new()
+	stage.add_child(den)
+	den.populate("kest", Vector2.ZERO, "Fox")
+	den.elevation = func(at: Vector3) -> float: return grade * at.z
+	var a: Dictionary = den.trails.back()
+	a.home = Vector3.ZERO
+	a.goal = side
+	a.wait = 2.
+	var dt := 1. / hz
+	var paws: Array[Node3D] = []
+	for end in ["Front", "Hind"]:
+		for tag in ["L", "R"]:
+			paws.append(a.body.find_child(end + "Paw" + tag, true, false))
+	for tick in hz:
+		den._advance(Vector3.RIGHT * 5., tick * dt - 1., {}, dt)
+	var camera: Camera3D
+	if out and side == 1. and hz == 60 and grade == 0.:
+		DirAccess.make_dir_recursive_absolute(out)
+		camera = Camera3D.new()
+		stage.add_child(camera)
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = 1.68
+		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("324352"))
+		camera.position = Vector3(1.7, 1.27, -.72)
+		camera.look_at(Vector3(0., .29, 0.))
+		for index in 13:
+			for dir in [0., PI * .5]:
+				var line := MeshInstance3D.new()
+				line.mesh = BoxMesh.new()
+				line.mesh.size = Vector3(.005, .005, 2.4)
+				line.rotation.y = dir
+				line.position = line.basis.x * (index - 6.) * .2
+				stage.add_child(line)
+	var drift := 0.
+	var mismatch := 0.
+	var velocity := 0.
+	var contacts := 0
+	var planted := {}
+	var previous := {}
+	var angular := 0.
+	for tick in roundi(hz * 1.75):
+		var prior: float = a.yaw
+		den._advance(Vector3.RIGHT * side, tick * dt, {}, dt)
+		angular = maxf(angular, absf(angle_difference(prior, a.yaw)) * hz)
+		for paw in paws:
+			var at := paw.global_position - paw.global_basis.y * .058
+			if previous.has(paw):
+				velocity = maxf(velocity, at.distance_to(previous[paw]) * hz)
+			previous[paw] = at
+			if not _trail_stance(a, paw.name):
+				planted.erase(paw)
+				continue
+			if not planted.has(paw):
+				contacts += 1
+				planted[paw] = at
+			drift = maxf(drift, at.distance_to(planted[paw]))
+			mismatch = maxf(mismatch, absf(at.y - grade * at.z))
+		if camera and tick in [0, 2, 4, 6, 8, 10, 12, 15, 18, 22, 26, 30, 34, 39]:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			if stage.get_texture().get_image().save_png(out.path_join("turn-%02d.png" % tick)) != OK:
+				failed = true
+	print("Scatter ", hz, " ", side, " ", grade, " drift ", drift, " height ", mismatch, " speed ", velocity, " turn ", angular, " contacts ", contacts, " goal ", a.u)
+	if drift > .002 or mismatch > .005 or velocity > 7.5 or angular > 5.:
+		push_error("Fox lost footing or snapped during escape at %d Hz on %.2f grade" % [hz, grade])
+		failed = true
+	if contacts < 12 or not is_equal_approx(a.u, -side):
+		push_error("Fox failed to step away from visitor")
+		failed = true
+	stage.free()
+
+
 func _run() -> void:
+	for hz in [30, 60, 120]:
+		for side in [-1., 1.]:
+			for grade in [0., .15, -.15]:
+				await _fox_turn(hz, side, grade, OS.get_environment("STUDIO_OUT"))
+	if "--fox-turn" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for deck in [0., .085]:
 		_trail_ground("kest", "Fox", deck)
 		_trail_ground("rook", "Newt", deck)
