@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Reading a second strike
+
+[Lantern Ruins on Metal and Chrome](proofs/expedition-spill-Kza2p3fd/spread.webp) shows the small bubble ring before impact and the larger pool after an unguarded hit. The upper row ends just before the second strike. The lower row ends at release. The outward arrows mark the second warning. The wave starts at the first strike’s radius while the outer edge stays fixed. Cross that edge to escape. Dodging or guarding the first hit prevents the spread entirely.
+
+[Party target controls](proofs/expedition-spill-Kza2p3fd/party.jpg) shows a distant attacker, a reachable attacker and a mixed pair in Chrome. I supplied those three threat combinations to the browser during the incoming heal scenario. In the actual server test, a posted healer retained the enemy’s attention while the leader moved between 27 and 26 metres. The enemy became selectable at 26 metres. The disabled Far button retains the attacker's name in the tooltip.
+
+On codex/old-mill-3d at 0059f323, run node client/e2e/expedition-party-battle.mjs 24093 --spill --windup against the exported build. TestLanternRuinsBloom and TestFloodedCloisterSplash cover four outcomes each. TestPostedAttackerRange checks the range boundary. The headless Godot scripts field_rupture_test.gd and field_resume_test.gd check warning reuse and party controls.
+
 ## December 23 · Reading the workshop skyline
 
 One square chimney appeared in every homeland, including the underwater workshop. The nine new Blender fixtures use 370–784 triangles apiece. The upper pair in each sheet shows the earlier and revised Metal views. The middle pair makes the same comparison in Chrome. The bottom pair shows the other side of the new roof on Mac and in Chrome. The circle cut out of the center of the Fenn view is the camera’s sightline clearance around the player.
