@@ -15,11 +15,12 @@ var _sampling := false
 var _failed := false
 var _track_weather := OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
+var _confluence := OS.get_environment("FIELD_CONFLUENCE") == "1"
 var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
 var _works := OS.get_environment("FIELD_CAVERNS") == "works"
 var _wards := OS.get_environment("FIELD_CAVERNS") == "wards"
 var _caverns := _works or _wards or OS.get_environment("FIELD_CAVERNS") == "1"
-var _beyond := _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
+var _beyond := _confluence or _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
@@ -592,11 +593,12 @@ func _tour() -> void:
 		exposures = "exposures=1" in flags
 		_track_weather = "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
+		_confluence = "confluence=1" in flags
 		_galleries = "galleries=1" in flags
 		_works = "caverns=works" in flags
 		_wards = "caverns=wards" in flags
 		_caverns = _works or _wards or "caverns=1" in flags
-		_beyond = _galleries or _caverns or _tracks or "beyond=1" in flags
+		_beyond = _confluence or _galleries or _caverns or _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
@@ -2405,6 +2407,21 @@ func _beyond_study() -> void:
 				push_error("Missing cavern in the world packet: " + str(id))
 				_failed = true
 				return
+	elif _confluence:
+		anchors.clear()
+		for area in game.world.areas:
+			if not area.get("frontier", false):
+				continue
+			var point := Vector2(area.x, area.z)
+			if area.id.begins_with("isle"):
+				anchors[area.id] = point
+			elif area.id.begins_with("causeway") and area.d > area.w:
+				anchors[area.id + "_approach"] = point - Vector2.DOWN
+				anchors[area.id] = point + Vector2.DOWN
+		if anchors.size() != 22:
+			push_error("Expected sixteen Confluence islands and three paired crossings")
+			_failed = true
+			return
 	elif _tracks:
 		anchors = {
 			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),
@@ -2415,8 +2432,9 @@ func _beyond_study() -> void:
 	var settings: Dictionary = game.shelf.settings.values.duplicate()
 	settings.graphics = Graphics.Level.HIGH
 	Graphics.apply(game, settings)
-	for place in anchors:
-		var anchor: Vector2 = anchors[place]
+	for stop in anchors:
+		var place: String = stop.trim_suffix("_approach")
+		var anchor: Vector2 = anchors[stop]
 		var packet := baseline.duplicate(true)
 		_stage_region(packet, {"id": "", "name": ""})
 		packet.erase("contract_id")
@@ -2467,8 +2485,28 @@ func _beyond_study() -> void:
 			await _gallery_views(place, active, room.pose, room.chest)
 			continue
 		var target := Vector3(anchor.x, game.center.y + .93, anchor.y)
-		for view in ["wide", "near"]:
+		var angles := ["wide", "near"]
+		if _confluence:
+			if not game.frontier.is_visible_in_tree() or game.frontier._tiles.is_empty():
+				push_error("Missing Confluence terrain at " + place)
+				_failed = true
+				return
+			if place.begins_with("causeway"):
+				angles = ["near" if place != stop else "wide"]
+			else:
+				var marker := "cf%02d" % int(place.trim_prefix("isle"))
+				if not game.frontier._markers.has(marker):
+					push_error("Missing landmark at " + place)
+					_failed = true
+					return
+				target.z -= 1.4
+		for view in angles:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
+			if _confluence:
+				if place.begins_with("causeway"):
+					eye = Vector3(1.8, 3.6, -6.)
+				else:
+					eye = Vector3(-7., 8., 13.) if view == "wide" else Vector3(1.5, 2.4, 7.5)
 			game.camera.global_position = target + eye
 			_focus_study(target)
 			await get_tree().create_timer(.8).timeout

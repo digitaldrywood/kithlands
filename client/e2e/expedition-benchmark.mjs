@@ -134,12 +134,19 @@ const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
 const trackWeather = process.env.FIELD_TRACK_WEATHER === "1";
 const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
+const confluence = process.env.FIELD_CONFLUENCE === "1";
 const galleries = process.env.FIELD_GALLERIES === "1";
 const works = process.env.FIELD_CAVERNS === "works";
 const wards = process.env.FIELD_CAVERNS === "wards";
 const caverns = works || wards || process.env.FIELD_CAVERNS === "1";
 const beyond =
-  galleries || caverns || tracks || process.env.FIELD_BEYOND === "1";
+  confluence ||
+  galleries ||
+  caverns ||
+  tracks ||
+  process.env.FIELD_BEYOND === "1";
+if (confluence && (galleries || caverns || tracks))
+  throw Error("Run FIELD_CONFLUENCE separately from other regional studies");
 const slopes = process.env.FIELD_SLOPES === "1";
 const pairedClimate =
   slopes || roots || rails || banks || foundations || beyond;
@@ -220,7 +227,41 @@ function checkView(key, sample, requireFog = true) {
   return camera;
 }
 
+const islandClimates = new Map();
 async function climateFronts() {
+  if (confluence) {
+    const { areas } = JSON.parse(
+      await readFile(
+        new URL("../../shared/field_frontier.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    const palettes = {
+      reef: "fenn",
+      grove: "oren",
+      ember: "rook",
+      archive: "brin",
+    };
+    const fronts = {};
+    for (const { id, district, x, z, w, d } of areas) {
+      const crossing = id.startsWith("causeway") && d > w;
+      if (!crossing && !id.startsWith("isle")) continue;
+      const from = crossing
+        ? areas.find(
+            (a) => a.id.startsWith("isle") && a.x === x && a.z === z - d / 2,
+          )
+        : null;
+      const wide = palettes[district];
+      const near = crossing ? palettes[from?.district] : wide;
+      if (!wide || !near || (crossing && near === wide))
+        throw Error("Missing Confluence district change at " + id);
+      islandClimates.set(id, { wide, near });
+      fronts[id] = wide === "fenn" ? "Clear tide" : "Fair";
+    }
+    if (Object.keys(fronts).length !== 19)
+      throw Error("Incomplete Confluence itinerary");
+    return fronts;
+  }
   if (galleries) return { rowan: "Fair", clinker: "Fair", rime: "Fair" };
   if (wards)
     return {
@@ -373,12 +414,14 @@ function checkClimate(views, fronts) {
       if (!sample) throw Error("Missing climate view " + key);
       const pose = JSON.stringify(checkView(key, sample, sample.layered));
       baseline ??= pose;
-      const district = caverns
-        ? place === "hound" || (wards && !place.startsWith("amber_lock_"))
-          ? "court"
-          : "vault"
-        : place;
-      const clear = place === "fenn" ? "Clear tide" : "Fair";
+      const district = confluence
+        ? islandClimates.get(place)[view]
+        : caverns
+          ? place === "hound" || (wards && !place.startsWith("amber_lock_"))
+            ? "court"
+            : "vault"
+          : place;
+      const clear = district === "fenn" ? "Clear tide" : "Fair";
       if (
         (pairedClimate
           ? view !== climateViews[0] && pose === baseline
@@ -390,7 +433,9 @@ function checkClimate(views, fronts) {
         (sample.layered ? sample.curve <= 0 : sample.curve !== 0) ||
         sample.active !== district ||
         sample.front !==
-          (view === "weather" || (beyond && !trackWeather) ? front : clear) ||
+          (view === "weather" || (beyond && !trackWeather && !confluence)
+            ? front
+            : clear) ||
         sample.hour !== (view === "moon" ? 22 : 12) ||
         sample.far !== 42 ||
         !(sample.calls > 0) ||
@@ -1139,7 +1184,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z_]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|skyline|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing)|[012]) (\{.*\})/,
+            /PROFILE ([a-z0-9_]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|skyline|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
@@ -1228,6 +1273,7 @@ async function capture(dir) {
         (beyond ? "&beyond=1" : "") +
         (tracks ? "&tracks=1" : "") +
         (caverns ? "&caverns=" + process.env.FIELD_CAVERNS : "") +
+        (confluence ? "&confluence=1" : "") +
         (galleries ? "&galleries=1" : "") +
         (trackWeather ? "&track_weather=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
