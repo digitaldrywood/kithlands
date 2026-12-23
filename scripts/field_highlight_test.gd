@@ -95,7 +95,8 @@ func _coats(folder: String) -> void:
 			var verge := preload("res://hedgerow.gd").new()
 			stage.add_child(verge)
 			verge.set_process(false)
-			verge.populate("vara" if kind == "snowfox" else "alden", Vector2.ZERO, "Hare" if kind == "hare" else "Fox")
+			var home: String = {"snowfox": "vara", "fox": "vale", "hare": "alden"}[kind]
+			verge.populate(home, Vector2.ZERO, "Hare" if kind == "hare" else "Fox")
 			rig = verge.trails[0].root
 			rig.show()
 			rig.transform = Transform3D.IDENTITY
@@ -112,13 +113,18 @@ func _coats(folder: String) -> void:
 		for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
 			for i in part.mesh.get_surface_count():
 				var skin := part.get_active_material(i) as ShaderMaterial
-				if skin and skin.shader == HIDE and skin.get_shader_parameter("pelt"):
+				var source := part.mesh.surface_get_material(i)
+				var fur := source != null and source.resource_name == "Storm pelt"
+				var bound := skin != null and skin.shader == HIDE and bool(skin.get_shader_parameter("pelt"))
+				_check(fur == bound, kind + " mismatched fur on " + str(part.name))
+				if bound:
+					_check(skin.get_shader_parameter("winter") == (kind == "snowfox"), kind + " winter coloring")
 					_check(skin.get_shader_parameter("texture_field") == preload("res://surfaces/pelt.png"), kind + " wrong coat texture")
 					var box := part.global_transform * part.get_aabb()
 					bounds = bounds.merge(box) if found else box
 					found = true
 		_check(found, kind + " missing fur")
-		if found:
+		if found and not folder.is_empty():
 			camera.size = maxf(bounds.size.y, bounds.size.z * .64) * 1.31
 			camera.position = bounds.get_center() + (Vector3(.8, .6, 4.) if kind in ["bat", "boss"] else Vector3(4., 1., 2.))
 			camera.look_at(bounds.get_center())
@@ -136,6 +142,7 @@ func _run() -> void:
 		await _coats(OS.get_environment("STUDIO_OUT"))
 		quit(int(failed))
 		return
+	await _coats("")
 	_wing_trim()
 	for kind in ["wolf", "bat", "goblin", "slime", "kiln_newt", "reef_mantis", "archivist", "boss"]:
 		var info := {
