@@ -2279,7 +2279,9 @@ for (const [hero, skill] of subjects) {
       }
       assert.equal(active.completion_reward, first.story.completion_reward);
       if (process.argv.includes("--resident-reminder")) {
-        assert.equal("use:" + active.reminder_site, active.instructor);
+        const speaker =
+          firstSite.prop === "npc" ? "use:" + firstSite.id : active.instructor;
+        assert.equal("use:" + active.reminder_site, speaker);
         if (process.argv.includes("--speaker-map")) {
           await page.keyboard.press("j");
           await shot("speaker-journal");
@@ -2350,7 +2352,9 @@ for (const [hero, skill] of subjects) {
           assert.equal(pinned.detour.status, "offer");
           assert(!pinned.path?.length && !pinned.council);
         }
-        assert(!pinned.quest_hosts[firstSite.id]);
+        if (firstSite.prop === "npc")
+          assert.equal(pinned.quest_hosts[firstSite.id], "active");
+        else assert(!pinned.quest_hosts[firstSite.id]);
         if (process.argv.includes("--visit-giver")) {
           assert(trackGiver);
           await shot("giver-route");
@@ -2404,7 +2408,7 @@ for (const [hero, skill] of subjects) {
           await shot("giver-offer");
           const speakerTitle = () =>
             page.screenshot({
-              clip: { x: 122, y: 32, width: 125, height: 20 },
+              clip: { x: 142, y: 82, width: 240, height: 28 },
             });
           const title = await speakerTitle();
           const offered = await command("");
@@ -2445,9 +2449,7 @@ for (const [hero, skill] of subjects) {
           console.log("PASS", hero, offered.council.name);
           continue;
         }
-        const site = first.world.sites.find(
-          (s) => "use:" + s.id === active.instructor,
-        );
+        const site = first.world.sites.find((s) => "use:" + s.id === speaker);
         assert.equal(pinned.quest_hosts[site.id], "active");
         const response = await fetch(base + "/step?slot=1", {
           method: "POST",

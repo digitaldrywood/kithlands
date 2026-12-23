@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 22 · Walking up to Io
+
+A ray from the camera to the hero’s ankle hit the reading desk on [Vara’s bridge](proofs/expedition-walkup-EnsSFMVt/crest.webp). The same booth offset put six out of nine footprints across a trail centerline. Each stand now faces its host from a gap between paths, with its light on the counter side. The minimum sampled clearance is 1.34 m in Fenn and 2.17 m in Vara. The first distance is rounded from 1.3397 m. The test samples straight segments between trail nodes. It does not check every curve or prop.
+
+I inspected the three approach frames per host in [Alden, Rook and Mira](proofs/expedition-walkup-EnsSFMVt/alden.webp), [Brin, Kest and Fenn](proofs/expedition-walkup-EnsSFMVt/brin.webp) and [Vara, Oren and Sol](proofs/expedition-walkup-EnsSFMVt/vara.webp). Each Metal row has the Chrome row directly below. At 27298cd3 the study updates nearby residents as the character advances. All 27 pairs agree on camera position, orientation, field of view, viewport and distance to the host. Each approach ends 1.10 m away. Fog depth settings differed between platforms in Alden, Brin, Oren and Sol. Hosts sometimes still face away during the short approach, particularly in Alden and Brin. The separate 27 climate pose checks passed.
+
+On the regular build, I [approached Io, opened the offer with F, declined it, clicked the tracker to reopen it, accepted and inspected the map](proofs/expedition-walkup-EnsSFMVt/io.webp). Acceptance kept the player in place. The test sends its own travel command. I corrected the test to distinguish an opening NPC from a clue object and to compare the visible speaker title. I ran node client/e2e/expedition-turn.mjs 23446 --hero=vara --opening --resident-reminder --speaker-map --track-giver --visit-giver. Port 23403 served the same package and the save matched its backup.
+
+I ran the headless field_terrain_test.gd with the private frame, atlas_test.gd and field_outpost_test.gd with shared/field_detours.json. The latter checked 27 mechanisms across eight lighting states. I used FIELD_BOOTH_WALK=1 FIELD_RIDGES=1 for both the embedded Mac profile and FIELD_CLIMATE=1 node client/e2e/expedition-benchmark.mjs 23448. Both browser scripts passed Prettier.
+
 ## December 22 · Aiming a blade
 
 At 7d0a69b3 the six melee classes raise or lower the swing to match the target. Compare frames 5, 7, 8 and 10 for [Kest](proofs/expedition-pines-AlpIEnYR/kest.webp) and [Fenn](proofs/expedition-pines-AlpIEnYR/fenn.webp). In each pair the white marker moves from 0.638 m to 1.915 m. Kest’s impact rose from 0.643 m to 1.768 m and Fenn’s from 0.741 m to 1.995 m. All four contacts fired on frame 8. The largest vertical error during the turn was 14.7 cm. This measures height at a fixed distance. A moving opponent can still be out of reach horizontally.
