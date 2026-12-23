@@ -100,3 +100,45 @@ func TestFieldMentoringStatus(t *testing.T) {
 		t.Fatal("mentoring shown on locked hero")
 	}
 }
+
+func TestFieldReserveLevelHealth(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		level, missing int
+	}{
+		{"shared", 2, 0},
+		{"mentored", 11, 7},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := mentoringParty(t)
+			f.Progress.HP[0] = f.member(f.Progress, 0).MaxHP - tc.missing
+			f.Mana[0] = 99
+			f.swap("brin")
+			if f.Lineup[0] != "brin" {
+				t.Fatal("failed to bench Alden")
+			}
+			xp := f.rules.Levels[tc.level-1]
+			if tc.level > 10 {
+				xp += f.rules.Levels[len(f.rules.Levels)-1]
+			}
+			f.awardXP(xp)
+			f.awardXP(1)
+			if got := f.heroLevel("alden"); got != tc.level {
+				t.Fatalf("reserve reached level %d, want %d", got, tc.level)
+			}
+			path := filepath.Join(t.TempDir(), "reserve.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			g.swap("alden")
+			want := g.member(g.Progress, 0).MaxHP - tc.missing
+			if g.Lineup[0] != "alden" || g.Progress.HP[0] != want || g.Mana[0] != 99 {
+				t.Fatalf("%s rejoined at %d HP, %g mana, want Alden at %d HP, 99 mana", g.Lineup[0], g.Progress.HP[0], g.Mana[0], want)
+			}
+		})
+	}
+}

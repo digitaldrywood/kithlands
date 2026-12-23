@@ -1527,6 +1527,10 @@ func (f *fieldSession) distributeXP(n, base, level int, kill bool) (int, int) {
 	if f.Home != nil {
 		homeLevels = f.heroLevels(f.Home.Lineup, f.Masteries)
 	}
+	reserveLevels := make(map[string]int, len(f.ReserveVitals))
+	for id := range f.ReserveVitals {
+		reserveLevels[id] = f.heroLevel(id)
+	}
 	// Spend each hero's own reserve. The shared track receives the largest
 	// bonus once, keeping personal training <= lifetime company XP.
 	best, earned, rested := 0, 0, 0
@@ -1553,6 +1557,13 @@ func (f *fieldSession) distributeXP(n, base, level int, kill bool) (int, int) {
 	s.XP += n + best
 	f.restedBonus += best
 	f.mentorReserves(n)
+	for id, previous := range reserveLevels {
+		vitals := f.ReserveVitals[id]
+		if gained := f.heroLevel(id) - previous; gained > 0 && vitals.HP > 0 {
+			vitals.HP += hpPerLevel * gained
+			f.ReserveVitals[id] = vitals
+		}
+	}
 	if f.Home != nil {
 		for i, hp := range f.Home.HP {
 			if hp > 0 {
