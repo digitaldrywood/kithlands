@@ -291,15 +291,19 @@ func _crownwater() -> void:
 			patrol.id + " missing flooded archive pieces"
 		)
 		var moving := {}
+		if patrol.id == "cf_boss":
+			var frame: Dictionary = patrol.merged({"hp": 100, "name": "Archivist", "cast": ""})
+			for stage in [1, 2, 3, 1]:
+				frame.phase = stage
+				foe.update(frame, true, 5., Vector3.ZERO)
+				var active := []
+				for piece in kit:
+					if piece.has_meta("stage") and piece.is_visible_in_tree():
+						active.append(piece.get_meta("stage"))
+				check(active == ([] if stage == 1 else [stage]), "Wrong Archivist phase %d" % stage)
 		for key in foe.rig.get_meta("crownwater", {}):
 			var joint: Node3D = foe.rig.get_meta("crownwater")[key]
-			if key == "Phase2":
-				check(not joint.visible, "pages visible before drain")
-				foe._show_phase(2)
-				check(joint.visible, "pages missing on drain")
-				foe._show_phase(1)
-				check(not joint.visible, "pages survived reset")
-			else:
+			if not key.begins_with("Phase"):
 				moving[joint] = joint.rotation
 		if patrol.id in ["cf_left", "cf_right", "cf_pat06", "cf_pat11", "cf_pat14"]:
 			check(not moving.is_empty(), patrol.id + " no articulated attachments")

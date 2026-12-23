@@ -472,18 +472,39 @@ def archive():
     # the spinning archive. Open fragments surface only in phase two.
     p = part("cf_boss", "Orbit", (0, 2.45, 0))
     pages = part("cf_boss", "Orbit", (0, 2.45, 0), "Phase2")
+    tide = part("cf_boss", "Orbit", (0, 2.45, 0), "Phase3")
     for i in range(5):
         d = spoke(tau * i / 5)
         q = Y * 2.46 + d * 1.267
         p.line(gold, q - Y * 0.163, q + Y * 0.09, 0.083, 0.087, 8, 1)
         p.oval(sea, q + Y * 0.105, 0.144, 0.163, 0.138, 9, 1)
         p.oval(glass, q + Y * 0.214, 0.098, 0.132, 0.095, 9, 2)
-        for j in range(4):
-            a = tau * (i + 0.12 + j * 0.21) / 5
+        for side in [-1, 1]:
+            a = tau * (i + 0.5) / 5
             v = spoke(a)
-            o = v * 1.24 + Y * (2.37 + sin(a * 3) * 0.144)
-            pages.lock(o, v * 0.39 + Y * 0.368, v, 0.126, straw, verdigris)
-            pages.line(gold, o, o + v * 0.31 + Y * 0.294, 0.016, 0.011, 6, 2)
+            tangent = spoke(a + pi / 2)
+            root = v * 1.24 + Y * 2.51
+            spine_tip = root + v * 0.36 + Y * 0.76
+            edge = tangent * side * 0.38
+            corners = [root, root + edge + Y * 0.12, spine_tip + edge + Y * 0.12, spine_tip]
+            pages.face(0, *[pages.vert(pt, shade) for pt, shade in zip(corners, [copper, gold, "fff3cd", straw])])
+            pages.line(gold, corners[1], corners[2], 0.026, 0.018, 6, 1)
+            pages.line(straw, corners[2], spine_tip, 0.021, 0.019, 6, 2)
+            for row in range(3):
+                start = root.lerp(spine_tip, 0.44 + 0.16 * row) + v * 0.012
+                span = edge + Y * 0.12
+                pages.line(sea, start + span * 0.17, start + span * (0.63 + 0.1 * row), 0.021, 0.016, 5)
+        curve = []
+        for j in range(10):
+            t = j / 9
+            axis = spoke(tau * i / 5 + 1.04 * t)
+            crest = axis * (1.27 + 0.76 * sin(pi * t)) + Y * (2.54 + 1.09 * t)
+            curve.append((crest, 0.17 * (1 - t * t) + 0.01, 0.085 * (1 - t) + 0.01))
+        tide.sweep(curve, lambda j, a, v: blend("472884", "93ffff", j / 9 + 0.16 * cos(a * 3)), 9, 1)
+        for j in range(1, len(curve)):
+            start, end = curve[j - 1][0], curve[j][0]
+            tide.line(glass, start + Y * curve[j - 1][1], end + Y * curve[j][1], 0.028, 0.023, 6, 2)
+        pearl(tide, curve[-1][0], 0.093)
 
 
 finish("Reefglass and bronze", "80f2db", 0.29, 0.54)

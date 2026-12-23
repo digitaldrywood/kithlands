@@ -321,6 +321,7 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 				"wake_forger": .15,
 				"wake_lord": .43,
 				"clinker_boss": .19,
+				"cf_boss": 1.5,
 				"cf_left": .83,
 				"cf_right": .39,
 				"cf_pat05": .21,

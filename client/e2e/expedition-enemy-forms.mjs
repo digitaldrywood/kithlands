@@ -31,6 +31,20 @@ async function outfits() {
   return phases;
 }
 
+export async function archiveEncounter() {
+  const { patrols } = await field("frontier");
+  const patrol = patrols.find((p) => p.id === "cf_boss");
+  const { name, hp, phases } = (await field("combat")).foes[patrol.kind];
+  return [...phases, phases[0]].map((phase) => ({
+    ...patrol,
+    name,
+    hp,
+    phase: phases.indexOf(phase) + 1,
+    cast: phase.name,
+    remaining: phase.windup,
+  }));
+}
+
 export async function enemyForms() {
   const kits = await outfits();
   const forms = [];
@@ -78,8 +92,12 @@ export async function enemyForms() {
   const world = await field("world");
   const patrols = [...world.patrols, ...wilderness.patrols];
   const patrolKind = (id) => patrols.find((p) => p.id === id).kind;
-  for (const { id, kind } of (await field("frontier")).patrols)
+  for (const { id, kind } of (await field("frontier")).patrols) {
+    const stages = combat.foes[kind]?.phases?.length ?? 1;
+    if (stages > 1 && kits.get(id) !== stages)
+      throw new Error(`${id} needs ${stages} visual phases for ${kind}`);
     add(id, kind, {}, id);
+  }
   const vault = await field("vault");
   add("drowned", vault.sentinel, {}, "drowned");
   const amber = await field("amber");

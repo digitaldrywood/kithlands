@@ -49,24 +49,30 @@ const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
 const wolfFit = process.env.FIELD_WOLF_FIT === "1";
 const goblinFit = process.env.FIELD_GOBLIN_FIT === "1";
 const stoneFlight = process.env.FIELD_STONE_FLIGHT === "1";
+const archiveFrames =
+  process.env.FIELD_ARCHIVE_PHASES === "1"
+    ? await (await import("./expedition-enemy-forms.mjs")).archiveEncounter()
+    : [];
 const enemyRoster =
   process.env.FIELD_ENEMY_FORMS === "1"
     ? await (await import("./expedition-enemy-forms.mjs")).enemyForms()
     : [];
 const formViews = ["front", "side", "rear", "strike"];
-const stagedFrames = enemyRoster.length
-  ? Math.ceil(enemyRoster.length / 6) * formViews.length
-  : stoneFlight
-    ? 17
-    : wolfFit || goblinFit
-      ? 16
-      : escapePath
-        ? 35
-        : crossSlope || forage
-          ? 9
-          : roost
-            ? 22
-            : 0;
+const stagedFrames = archiveFrames.length
+  ? archiveFrames.length * 4
+  : enemyRoster.length
+    ? Math.ceil(enemyRoster.length / 6) * formViews.length
+    : stoneFlight
+      ? 17
+      : wolfFit || goblinFit
+        ? 16
+        : escapePath
+          ? 35
+          : crossSlope || forage
+            ? 9
+            : roost
+              ? 22
+              : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
 const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
@@ -667,6 +673,10 @@ async function capture(dir) {
       await page.addInitScript((data) => {
         window.climateFronts = JSON.stringify(data);
       }, fronts);
+    if (archiveFrames.length)
+      await page.addInitScript((frames) => {
+        window.archiveFrames = JSON.stringify(frames);
+      }, archiveFrames);
     if (enemyRoster.length)
       await page.addInitScript((rows) => {
         window.enemyForms = JSON.stringify(rows);
@@ -821,7 +831,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin)(?:fit|rigid)\d+|-escape\d+|-crab\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -904,6 +914,7 @@ async function capture(dir) {
         (schoolShadows ? "&school_shadows=1" : "") +
         (shoal ? "&shoal=1" : "") +
         (roost ? "&roost=1" : "") +
+        (archiveFrames.length ? "&archive_phases=1" : "") +
         (enemyRoster.length ? "&enemy_forms=1" : "") +
         (stoneFlight ? "&stone_flight=1" : "") +
         (goblinFit ? "&goblin_fit=1" : "") +
@@ -958,6 +969,24 @@ async function capture(dir) {
       checkClimate(views, fronts);
     } else if (farPlanes) {
       checkFarPlanes(views);
+    } else if (archiveFrames.length) {
+      archiveFrames.forEach((frame, i) => {
+        const angles = new Set();
+        for (let step = 0; step < 4; step++) {
+          const key = "fenn-archive" + (4 * i + step);
+          const shot = views.get(key);
+          if (
+            !shot ||
+            shot.stage !== frame.phase ||
+            shot.mantle !== (frame.phase === 1 ? 0 : frame.phase) ||
+            !shot.badge.includes(frame.cast) ||
+            !Number.isFinite(shot.yaw)
+          )
+            errors.push("Wrong Archivist display " + key);
+          else angles.add(shot.yaw);
+        }
+        if (angles.size !== 4) errors.push("Frozen Archivist orbit " + i);
+      });
     } else if (enemyRoster.length) {
       for (const view of formViews) {
         for (let start = 0; start < enemyRoster.length; start += 6) {

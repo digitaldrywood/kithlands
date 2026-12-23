@@ -288,6 +288,7 @@ func _tour() -> void:
 	var wolf_fit := false
 	var goblin_fit := false
 	var stone_flight := false
+	var archive_frames: Array = []
 	var forms: Array = []
 	var cross_slope := false
 	var flight := OS.get_environment("FIELD_FLIGHT") == "1"
@@ -375,6 +376,8 @@ func _tour() -> void:
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
 		stone_flight = "stone_flight=1" in flags
+		if "archive_phases=1" in flags:
+			archive_frames = JSON.parse_string(JavaScriptBridge.get_interface("window").archiveFrames)
 		if "enemy_forms=1" in flags:
 			forms = JSON.parse_string(JavaScriptBridge.get_interface("window").enemyForms)
 		cross_slope = "cross_slope=1" in flags
@@ -448,7 +451,7 @@ func _tour() -> void:
 		if not OS.has_feature("web"):
 			await game.shutdown(int(_failed))
 		return
-	if benchmark and (exhibit == "pack" or not forms.is_empty()) and OS.has_feature("web"):
+	if benchmark and (exhibit == "pack" or not forms.is_empty() or not archive_frames.is_empty()) and OS.has_feature("web"):
 		for land in ["frontier", "sunwash"]:
 			if not await _guardian_pack(land):
 				push_error("Missing guardian archive " + land)
@@ -486,7 +489,9 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if forms:
+	if archive_frames:
+		route = ["fenn"]
+	elif forms:
 		route = ["rook"]
 	elif wolf_fit or goblin_fit or stone_flight:
 		route = ["rook" if goblin_fit or stone_flight else "fenn"]
@@ -527,7 +532,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if forms:
+		if archive_frames:
+			await _archive_phases(snapshot, archive_frames)
+		elif forms:
 			await _enemy_forms(forms)
 		elif stone_flight:
 			await _stone_flight(snapshot)
@@ -944,6 +951,44 @@ func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:
 				nearest = distance
 				center = p
 	return center if nearest <= 2. else Vector3.INF
+
+
+func _archive_phases(snapshot: Dictionary, frames: Array) -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var hero = game.actors[snapshot.party[int(snapshot.leader)].id]
+	hero.set_process(false)
+	var foe := preload("res://field_actor.gd").new()
+	game.add_child(foe)
+	foe.set_process(false)
+	foe.ground = game.region.footing
+	var point: Vector3 = hero.position + Vector3(.8, 0., -4.6)
+	for frame in frames:
+		frame.x = point.x
+		frame.z = point.z
+	foe.spawn(frames[0], true)
+	foe.phase = 0.
+	var orbit: Node3D = foe.rig.find_child("Orbit", true, false)
+	var camera: Camera3D = game.camera
+	camera.position = hero.position + Vector3(2., 4.3, 5.7)
+	_focus_study(hero.position.lerp(foe.position, .56) + Vector3.UP * 1.6)
+	for index in frames.size():
+		var frame: Dictionary = frames[index]
+		foe.update(frame, true, 4.7, hero.position)
+		var mantle := 0
+		for piece in foe.rig.find_children("*__Phase*", "MeshInstance3D", true, false):
+			if piece.is_visible_in_tree():
+				mantle += int(piece.get_meta("stage"))
+		for step in 4:
+			for tick in 12:
+				foe._process(1. / 60.)
+			foe.update_warning((step + 1) * .2)
+			await RenderingServer.frame_post_draw
+			var key := "fenn-archive%d" % (index * 4 + step)
+			_capture_motion(key, {"stage": foe._battle_stage, "mantle": mantle, "yaw": orbit.rotation.y, "badge": foe.badge.text})
+			await _wait_for_capture(key)
+	foe.free()
 
 
 func _form_bounds(rig: Node3D) -> AABB:
