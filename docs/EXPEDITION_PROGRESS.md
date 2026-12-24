@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Threat at spell impact
+
+Rook could start Wildfire with 45 projected threat against a tank score of 46. At impact the tank had only 42.11, even though neither character had moved. At c6cb5cae companions project the decay of existing threat over the trained cast time. Stuns pause decay. The tank’s fixed bonus and new damage retain their full value. Ricochet checks its next target independently. At 295bb63b Oren also checks every enemy before spending mana on an offensive Bloom. A needed heal still goes through if the damage is unsafe. New movement, hits or arrivals during casting can change the outcome.
+
+Run go test ./cmd/mill_preview -run 'TestHybrid|TestProfile|TestSupport|TestBloom|Threat|TestTactics' -count=1 from server. All 87 top-level tests passed. In the separate [desktop](proofs/expedition-cast-sMGGySaS/desktop.webp) and [touch](proofs/expedition-cast-sMGGySaS/portrait.webp) checks, Rook attacked the moth first and waited until Alden tagged Scrip to switch. Run node client/e2e/expedition-party-battle.mjs PORT --split-threat with and without --touch.
+
+## December 24 · Shaded horn
+
+[Metal above Chrome](proofs/expedition-cast-sMGGySaS/horn.webp) compares the same four poses as the [original study](proofs/expedition-newt-ODYUQH7U/eyes.webp). In FIELD_NEWT_FACE=1, all 16 camera transforms and eyelid weights matched within 0.001. At e0bcea9c the crown averaged 144.5 in Chrome against 148.2 in Metal, up from 103.1. The side spine moved from 179.5 to 200.0 against 194.0. The lower eye socket remains darker at 24.0 against 47.4. These are Rec. 709 weighted RGB values on a 0–255 scale, averaged over the first and fourth 320×180 tiles. Crown, spine and socket crops are 16×18 at (155,20), 22×10 at (243,69) and 10×10 at (210,102). The headless field_highlight_test.gd checks that the horn retains its own grain.
+
 ## December 24 · Survival between blasts
 
 At 9522b9dc the warning, guard, interrupt and rescue decisions recalculate Tempest overlap after each hit. TestTempestImpactAfterCompanionFalls puts Rook at 1 HP beside Alden at 56 HP. After Rook falls, Alden takes 46 damage in total and survives with 10 HP. The old warning predicted 57. The test checks both hits within one combat step and across separate steps, including the closing hit alone and the unspent mitigation balance. Run go test ./cmd/mill_preview -run '^TestTempestImpactAfterCompanionFalls$|^TestImpact' -count=1 from server.
