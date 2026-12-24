@@ -86,12 +86,23 @@ func _run() -> void:
 			roads._station(site)
 			hosts[site.id] = site
 	check(hosts.size() == 13, "Expected four Vale, four hunt, four story and one Sunwash host")
+	var markets := ["brine_trade", "rowan_trade", "clinker_trade", "rime_trade", "sun_trade"]
+	for site in wild.sites + delta.sites:
+		if site.kind != "merchant":
+			continue
+		roads._station(site)
+		hosts[site.id] = site
 	check(town.locals.size() + roads.residents.locals.size() == hosts.size(), "Missing resident")
 	for people in [town, roads.residents]:
 		for person in people.locals:
 			check(person.has("talk_site"), "Missing body binding")
 			if person.has("talk_site"):
-				await _inspect(people, person, hosts[person.talk_site], proof)
+				var site: Dictionary = hosts[person.talk_site]
+				if site.kind == "merchant":
+					check(person.role == "Trader" and person.origin == site.race, site.id + " wrong merchant model")
+					markets.erase(site.id)
+				await _inspect(people, person, site, proof)
+	check(markets.is_empty(), "Missing merchant bindings " + str(markets))
 	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_origins.json")))
 	check(origins.stories.size() == 9, "Expected nine workshops")
 	for story in origins.stories:
@@ -106,7 +117,7 @@ func _run() -> void:
 	town.free()
 	portrait.free()
 	if not failed:
-		print("Thirteen quest hosts and nine merchants checked for body picks, cues, speech, portrait and visibility")
+		print("Thirteen quest hosts and fourteen merchants checked for body picks, cues, speech, portrait and visibility")
 	quit(int(failed))
 
 

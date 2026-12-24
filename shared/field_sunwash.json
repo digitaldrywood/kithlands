@@ -5,8 +5,8 @@
       {"id":"sun_potter","model":"Trader","race":"brin","x":63,"z":479},
       {"id":"sun_roaster","model":"Trader","race":"alden","x":-2.8,"z":477.7},
       {"id":"sun_broker","model":"Weaver","race":"fenn","x":2.6,"z":477.8},
-      {"id":"sun_nurse","model":"Hermit","race":"mira","x":-74,"z":539.2},
-      {"id":"sun_diver","model":"Miner","race":"fenn","x":75,"z":532.1},
+      {"id":"sun_nurse","model":"Hermit","race":"mira","x":-75.9,"z":539.2},
+      {"id":"sun_diver","model":"Miner","race":"fenn","x":72.8,"z":532.1},
       {"id":"sun_geometer","model":"Warden","race":"rook","x":-7.9,"z":529.5},
       {"id":"sun_attendant","model":"Weaver","race":"sol","x":-48,"z":582.4},
       {"id":"sun_herbalist","model":"Trader","race":"oren","x":-55,"z":479.2}

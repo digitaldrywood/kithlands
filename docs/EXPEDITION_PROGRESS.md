@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Sunwash greetings
+
+At Dhow Anchorage the rope lift hid the diver’s face. In the garden a planter hid the nurse’s hands. Both residents moved clear of the props. The [same camera angle before and after](proofs/expedition-landing-gQIBkbJ7/clearance.webp) shows the difference. The [eight residents](proofs/expedition-landing-gQIBkbJ7/approach.webp) each have four Metal frames from approach through departure. The camera follows each resident, with an offscreen visitor moving from nine metres to two and back. The lift and quest targets stayed put.
+
+The [five regional merchants](proofs/expedition-landing-gQIBkbJ7/shops.webp) now run through the same picking, marker, speech and dismissal checks as the nine workshop vendors and thirteen quest hosts. Run godot --headless --path godot --script "$PWD/scripts/field_quest_hosts_test.gd" -- "$PWD/shared". Both headless and embedded Metal passed. make validate-data and make test passed with cached Go results. A fresh go test ./cmd/mill_preview -run 'TestSunwash|TestTalent' -count=1 passed from server.
+
 ## December 23 · Stopping halfway through a turn
 
 The local Mac app and port 19728 are on 52d1a250. The app passed all nine founder checks before installation and a fresh creation, quest and reload after installation. The browser export passed the Flood mark interruption, scene and archive checks. All six save files matched their backups. The existing session on 23410 stayed connected to its previous build.
