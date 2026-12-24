@@ -807,6 +807,8 @@ func _tour() -> void:
 		route = ["brin"]
 	elif roost:
 		route = ["alden"]
+	if all_arrivals and OS.get_environment("FIELD_REVERSE_ARRIVALS") == "1":
+		route.reverse()
 	for place in route:
 		var start := Time.get_ticks_msec()
 		var snapshot: Dictionary = game.state.duplicate(true)
