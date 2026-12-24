@@ -763,6 +763,13 @@ func _stream_homeland(point: Vector3) -> void:
 		_landscape_root = null
 		_sky.motes.visible = true
 	_active_land = next
+	var rock_light: Vector2 = {
+		"alden": Vector2(0., -.4),
+		"kest": Vector2(0., -.15),
+		"sol": Vector2(-.22, -.28),
+	}.get(next, Vector2.ZERO)
+	for rock in [materials.Boulder, materials.Boulder.next_pass]:
+		rock.set_shader_parameter("floor_lift", rock_light)
 	_load_kit(next)
 	if next != "":
 		_landscape_root = Node3D.new()

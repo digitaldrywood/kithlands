@@ -938,6 +938,8 @@ func _run() -> void:
 		_check(kiln.get_shader_parameter("deposits") == expected, id + " kiln weather")
 		for rock in [materials.Boulder, materials.Boulder.next_pass]:
 			_check(rock.get_shader_parameter("deposits") == expected, id + " outcrop weather")
+			var correction: Vector2 = rock.get_shader_parameter("floor_lift")
+			_check((correction.y < 0.) == (id in ["alden", "kest", "sol"]), id + " stale rock lighting")
 		_check(nursery.get_shader_parameter("deposits") == expected, id + " nursery weather")
 		var sheltered: Array[MeshInstance3D] = [
 			region._hall.get_node("Floor"), region._hall.get_node(id + "Carpet"),

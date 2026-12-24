@@ -3418,6 +3418,8 @@ func _outcrop_camera(place: String) -> Vector3:
 			var pose: Transform3D = batch.global_transform * batch.multimesh.get_instance_transform(index)
 			var center := pose * bounds.get_center()
 			var size := (pose * bounds).size.length()
+			if place == "rook" and center.distance_to(game.center) < 18.:
+				continue
 			var weight := size / (5. + center.distance_to(game.center))
 			if weight > score:
 				score = weight
