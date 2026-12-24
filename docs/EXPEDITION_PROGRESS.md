@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Releasing the reins
+
+In the [side view](proofs/expedition-pedestal-73SnRuck/profile.webp), compare the shield and the upright blade in the top row with the empty hands below. The blue line behind Alden is the edge of his cape. At 278e3bcb, equipment and parcels wait for the rider to settle. A strike, mend, guard or active cast can interrupt the descent. The [combat approach](proofs/expedition-pedestal-73SnRuck/battle.jpg) shows a mounted jump into a patrol and the fight that followed. The horse still fades under the rider. A physical step down remains unfinished.
+
+Run node client/e2e/expedition-mount.mjs PORT --standing-jump --close --profile --dismount-strip. Chrome exercised buying, riding, jumping, dismounting, reloading and mounting again on builds 25368 and 25370. The frames show the same stages captured on separate runs. An isolated diagnostic build recorded the weapon hidden for the first 26 render samples and visible on contact at 339 ms. The release also passed --mount-strip --combat-dismount and world_pack_test.gd. All nine desktop launch checks passed. The six local saves matched their backups.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 4800 -- --dismount. With gear equipped, the two idle and delivery cases failed on all nine origins at 30, 60 and 120 Hz before the fix. All 162 combinations passed with the change. Separate runs passed --ride-only, --saddle-jump, --air-strike, --mounted-classes and --air-fall.
+
 ## December 24 · Reaching the Supper Lift
 
 At f3c721cd the server reserves space for each pedestal, the rear mechanism and the shelves. Heroes stand on the accessible side. Clicking the object or its caption selects the same control. A floor click aimed at the handle from a clear approach stays inside the gallery. Previously, clicking Brin’s chain location routed the hero to a shelf. The earlier placement also allowed a hero to stand under the swinging pans.
