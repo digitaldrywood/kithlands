@@ -445,6 +445,7 @@ void fragment(){
 	if(OUTPUT_IS_SRGB && exterior_finish){
 		EMISSION=sqrt(max(EMISSION,vec3(0.)));
 	}
+#ifndef CAMERA_BLEND
 	if(pool){
 		// Two sets of waves meet on the same bank as the dry ground.
 		vec4 roll=texture(swell,position.xz*.17+vec2(.021,-.043)*TIME);
@@ -564,11 +565,13 @@ void fragment(){
 		EMISSION=vec3(0.032,0.14,0.159)*foam*depth;
 		ROUGHNESS=mix(ROUGHNESS,.76,depth);
 	}
+#endif
 	// Signed face orientation before the two-sided lighting fix and detail
 	// normals. Undersides of eaves must stay bare.
 	float skyward = dot(NORMAL,VIEW_MATRIX[1].xyz);
 	vec3 n = axis;
 	if(dot(NORMAL, VIEW)<0.0) NORMAL=-NORMAL;
+#ifndef CAMERA_BLEND
 	if(dressed){
 		// The natural outcrop's fault lines would run through the grout.
 		// Dressed stone has a much finer grain, unique to each slab.
@@ -790,7 +793,9 @@ void fragment(){
 		ALBEDO*=mix(.76,1.14,pores.b);
 		ROUGHNESS=.63-.31*tips;
 		SPECULAR=.33;
-	} else if(foliage || leafy_bough(COLOR.a)){
+	} else
+#endif
+	if(foliage || leafy_bough(COLOR.a)){
 		ALBEDO *= mix(vec3(.53,.58,.53),vec3(.90,.98,.86),smoothstep(0.,(canopy || thicket)?4.2:.38,cutting.w));
 		if(leafy_bough(COLOR.a) || (canopy && (cinder || cutting.w>.59))){
 			// The crown atlas is projected using the rest position, so its
@@ -884,7 +889,9 @@ void fragment(){
 			}
 			EMISSION+=ALBEDO*(.065+.117*tips);
 		}
-	} else if(!lava && !pool && habitat!=5 && (ground || habitat>0)){
+	}
+#ifndef CAMERA_BLEND
+	else if(!lava && !pool && habitat!=5 && (ground || habitat>0)){
 		// Submerged sand has its own bed and shell relief below. Stacking
 		// the upland gravel on it obscures the sand and costs two taps.
 		vec4 relief=texture(moraine,p*.32);
@@ -1157,7 +1164,9 @@ void fragment(){
 		EMISSION=nacre*pearl*(.09+.48*rim*rim+.18*shell)+bone*vec3(.04,.026,.014);
 		ROUGHNESS=mix(.46+.27*pores.a,.13+.11*shell,pearl);
 		SPECULAR=.32+.52*pearl;
-	} else if(exposed_stone){
+	}
+#endif
+	else if(exposed_stone){
 		// Only natural rock needs three projections. Reconstruct each packed
 		// slope in world space before blending, so a ridge can turn a corner.
 		vec3 weights = n*n;
@@ -1275,6 +1284,7 @@ void fragment(){
 			SPECULAR=mix(SPECULAR,.19,coat);
 		}
 	}
+#ifndef CAMERA_BLEND
 	if(habitat>0){
 		vec2 uv = position.xz*0.162;
 		vec4 field = texture(geology,uv);
@@ -1549,6 +1559,7 @@ void fragment(){
 		float shade=1.-.85*smoothstep(.08,.26,abs(lamp.y)-.46*length(lamp.xz));
 		EMISSION+=vec3(.18,.86,.76)*(.08+ALBEDO)*spill*shade;
 	}
+#endif
 	if(channel_rock && boulder){
 		float oxide=smoothstep(.32,.72,.66*stain+.34*detail);
 		ALBEDO*=mix(vec3(.18,.14,.17),vec3(.42,.25,.22),oxide);

@@ -106,6 +106,13 @@ func _initialize() -> void:
 			return fail("Missing isolated camera pass on " + kind)
 		if transition.shader == surface.shader or transition.shader != materials.Boulder.next_pass.shader:
 			return fail("Expected one shared blend shader for " + kind)
+		for uniform in [
+			"pool", "lava", "reef", "streamed_ground", "dressed", "deck", "framed", "market",
+			"crafted", "atoll", "colony", "ground", "habitat", "furnace", "conservatory", "nursery",
+			"wagon_span", "kiln", "ground_spill", "spring"
+		]:
+			if transition.get_shader_parameter(uniform):
+				return fail("Camera fade omits %s shading on %s" % [uniform, kind])
 		for uniform in ["canopy", "thicket", "boulder", "timber", "cinder", "canopy_or_bed", "geology"]:
 			if transition.get_shader_parameter(uniform) != surface.get_shader_parameter(uniform):
 				return fail("Mismatched camera pass on %s for %s" % [kind, uniform])
