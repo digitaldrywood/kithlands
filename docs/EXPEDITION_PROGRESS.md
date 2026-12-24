@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Seeing secondary attackers
+
+At 234cd98d [foreground leaves clear around the wolf](proofs/expedition-sightlines-rygkNYZp/leaves.webp). The effect covers up to two additional attackers within 18 metres, prioritizing casts. At 18cf9cc8 [the same road fight](proofs/expedition-sightlines-rygkNYZp/tracker.webp) shows the original view, foliage clearance alone and the smaller Journal button when the full tracker cannot fit. Wave instructions and tutorials keep priority. The Journal button itself can still cover a creature at the far left.
+
+Run node client/e2e/expedition-party-battle.mjs PORT --cinders with and without --spread. Both Chromium runs reached the archer and wolf after the first impact. The headless party_lesson_test.gd checks projection and guide clearance. Both renderers passed field_region_climate_test.gd. All nine Mac origins passed headless creation, arrival, quest and reload. Native camera angles and touch interaction remain unverified here.
+
 ## December 23 · Cinder Rain
 
 At 06d8a817 the Ember Mage’s Wildfire reaches its first victim before two embers fly from that spot. The server resolves the damage in the original update. [Rook’s cast, split and impacts](proofs/expedition-cinders-qJpW0u1z/fork.webp) show simultaneous branches. The [regular HUD](proofs/expedition-cinders-qJpW0u1z/hud.webp) can cover a secondary victim. The left enemy is partly hidden by leaves even in the rotated view. Secondary target visibility still needs work.
