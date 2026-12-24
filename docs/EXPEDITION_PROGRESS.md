@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Bright reef lamps
+
+At 1546d55b the compatibility renderer reduces green spill from strong lamps in Saltwind. The [two-second](proofs/expedition-reef-NbIAJTXG/reef2.webp) and [eight-second](proofs/expedition-reef-NbIAJTXG/reef8.webp) views show Metal on the left and Chrome on the right. Repeat the reef lamps study with FIELD_CONFLUENCE=1 and FIELD_TIDE_CLOCK=2 or 8. The comparison matched eight camera poses at [two](proofs/expedition-reef-NbIAJTXG/angles2.jsonl) and [eight](proofs/expedition-reef-NbIAJTXG/angles8.jsonl) seconds. Both renderer modes passed all 72 samples in field_region_climate_test.gd.
+
+[Sand and paving](proofs/expedition-reef-NbIAJTXG/sand.csv) use the same 400 × 225 crop method as the earlier reef lamps study. At two seconds, Chrome sand clipping fell from 14.6% to 11.3% near the bell and 5.7% to 2.2% near the rescue. Both other islands remained at zero. The rescue paving improved from 11.7% to 10.8% after rejecting a blue boost that raised it to 13.6%. Bell paving changed from 0.7% to 0.8%. Chrome still loses more detail than Metal on both bright sand patches.
+
+## December 23 · Thirty laps with terrain reuse
+
+At c4c92a61, FIELD_PROFILE=1 FIELD_TRAVEL_LAPS=30 FIELD_PORT=24719 bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 completed [270 arrivals](proofs/expedition-reef-NbIAJTXG/arrivals.csv) with no orphan nodes or stale enemies. [Resident memory](proofs/expedition-reef-NbIAJTXG/resident.csv) sampled with ps approximately once a second peaked at 898.02 MiB. The median rose from 889.19 MiB on laps 6–10 to 896.88 MiB on laps 26–30. The same windows in the [earlier trial](#december-23--returning-to-all-nine-homelands) measured 846.77 and 854.83 MiB. Repeat arrivals took a median 918 ms versus 872 ms before. Concurrent builds and changes to assets, actors and lighting prevent attributing the difference to terrain reuse.
+
+Across 216 comparisons to the preceding lap from lap seven onward, every destination reported identical buffer usage and exactly 966,656 fewer texture bytes per lap. The total GPU reading at Sol stepped up from 443.8 to 459.8 MiB on lap 18 and stayed there through lap 30. Static memory increased by at most 601,304 bytes from lap six to lap 30 at the same destination. The texture counter remains suspect. This run used disconnected state snapshots and leaves live-session memory stability open.
+
 ## December 23 · Opening talents on a slow connection
 
 The combined Brotli sizes of index.js, index.wasm and index.pck dropped from 21,245,574 bytes to 20,494,790. The browser starts with 49,574 bytes of small sheets. Opening Talents requests a separate 781,752-byte archive once. A first visit that opens Talents therefore transfers 30,968 more bytes overall, before headers. Returning players can reuse the artwork independently of game updates. Mac keeps the original sheets.

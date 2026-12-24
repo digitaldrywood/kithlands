@@ -1,0 +1,8 @@
+{"key":"isle1-climate-wide","web":{"median":152,"dark":0.040818409102505226,"bright":0.18062146027858564},"metal":{"median":156,"dark":0.02857288637175366,"bright":0.20511250574008877},"pixelError":11.735241593958875}
+{"key":"isle1-climate-near","web":{"median":140,"dark":0.08673911934282362,"bright":1.21026582988928},"metal":{"median":144,"dark":0.03673656819225471,"bright":0.994948721873565},"pixelError":14.055543650186234}
+{"key":"isle2-climate-wide","web":{"median":156,"dark":0.005102301137813153,"bright":0.02857288637175366},"metal":{"median":158,"dark":0.0020409204551252616,"bright":0.0765345170671973},"pixelError":9.786978927496301}
+{"key":"isle2-climate-near","web":{"median":149,"dark":0.009184142048063677,"bright":0.1826623807337109},"metal":{"median":148,"dark":0.010204602275626307,"bright":0.1030664829838257},"pixelError":10.707750395428338}
+{"key":"isle3-climate-wide","web":{"median":156,"dark":0.003061380682687892,"bright":0.062248073881320476},"metal":{"median":160,"dark":0,"bright":0.07755497729475994},"pixelError":10.578631562834838}
+{"key":"isle3-climate-near","web":{"median":149,"dark":0.007143221592938415,"bright":0.12653706821776622},"metal":{"median":153,"dark":0.004081840910250523,"bright":0.3020562273585387},"pixelError":13.17832542476657}
+{"key":"isle4-climate-wide","web":{"median":150,"dark":0.019388744323689984,"bright":0.02755242614419103},"metal":{"median":151,"dark":0.007143221592938415,"bright":0.03775702841981734},"pixelError":9.753518036634523}
+{"key":"isle4-climate-near","web":{"median":138,"dark":0.14694627276901884,"bright":0.01428644318587683},"metal":{"median":136,"dark":0.08061635797744783,"bright":0.06530945456400837},"pixelError":11.32629215776315}
