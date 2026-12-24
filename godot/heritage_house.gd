@@ -134,8 +134,9 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 	_light.omni_range = 9.14
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		match id:
-			"vara": _lamp_gain = 2.1
-			"mira", "sol": _lamp_gain = 1.36
+			"vara": _lamp_gain = 2.35
+			"mira": _lamp_gain = 1.72
+			"alden", "oren", "sol": _lamp_gain = 1.36
 	for i in 3:
 		var stone := MeshInstance3D.new()
 		add_child(stone)
