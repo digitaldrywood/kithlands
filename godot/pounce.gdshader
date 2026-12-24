@@ -43,7 +43,7 @@ void vertex() {
 
 void fragment() {
 	vec3 dark = wolf ? vec3(.18, .052, .014) : vec3(.086, .053, .21);
-	vec3 light = wolf ? vec3(1., .73, .34) : vec3(.72, .84, 1.);
+	vec3 light = wolf ? vec3(1.54, .86, .29) : vec3(.83, 1.09, 1.42);
 	float fade = 1. - smoothstep(.42, .98, age);
 	if (UV2.x > .5) {
 		vec2 p = UV * 2. - 1.;
@@ -62,25 +62,27 @@ void fragment() {
 		float streak;
 		float glint;
 		if (wolf) {
-			float scratch = local.x + .24 * z - .09 * z * z;
-			float lane = clamp(round(scratch / .21), -1., 1.);
-			float trail = abs(scratch - lane * .21);
-			float tip = .91 - .19 * abs(lane) - .08 * lane;
-			float taper = max(0., 1. - pow(abs(z) / tip, 2.));
-			taper *= 1. - smoothstep(-.74 + 1.5 * spread, -.46 + 1.5 * spread, z);
-			streak = (1. - smoothstep(.008, .068, trail)) * taper;
-			glint = (1. - smoothstep(.006, .027, abs(scratch - lane * .21 - .027))) * taper;
+			float scratch = local.x + .17 * z - .19 * z * z;
+			float spacing = .29 + .045 * z;
+			float lane = clamp(round(scratch / spacing), -1., 1.);
+			float trail = scratch - lane * spacing;
+			float tip = .94 - .11 * abs(lane) - .045 * lane;
+			float taper = max(0., 1. - pow(abs(z) / tip, 4.));
+			taper *= 1. - smoothstep(-.72 + 1.56 * spread, -.44 + 1.56 * spread, z);
+			float width = .011 + .061 * taper;
+			streak = (1. - smoothstep(width, width + .052, abs(trail))) * taper;
+			glint = (1. - smoothstep(.009, .045, abs(trail - .45 * width))) * taper;
 		} else {
 			float arc = z + .37 - 1.45 * x + .73 * x * x;
-			float span = smoothstep(.02, .25, x) * (1. - smoothstep(.69, .97, r));
+			float span = smoothstep(.02, .25, x) * (1. - smoothstep(.79, .98, r));
 			float gap = abs(arc - .18 * spread);
 			float echo = abs(arc + .08 * spread);
 			streak = span * (exp(-68. * gap * gap) + .44 * exp(-85. * echo * echo));
-			glint = span * (1. - smoothstep(.006, .044, min(gap, echo)));
+			glint = span * (1. - smoothstep(.01, .058, min(gap, echo)));
 		}
-		float wave = (1. - smoothstep(.005, .025, abs(pulse))) * (.32 + .34 * sin(UV.x * TAU * 7. + t));
-		ALBEDO = mix(dark, light, clamp(.42 * mist + .73 * glint + wave, 0., 1.));
-		ALPHA = fade * min(.94, .52 * mist + .85 * streak + .34 * glint + .31 * wave) * (1. - smoothstep(.93, 1., r));
+		float wave = (1. - smoothstep(.006, .036, abs(pulse))) * (.48 + .41 * sin(UV.x * TAU * 7. + t));
+		ALBEDO = mix(dark, light, clamp(.42 * mist + glint + wave, 0., 1.));
+		ALPHA = fade * min(.94, .63 * mist + .91 * streak + .58 * glint + .54 * wave) * (1. - smoothstep(.93, 1., r));
 	}
 	if (bounds.z > bounds.x && (any(lessThan(floor_pos, bounds.xy)) || any(greaterThan(floor_pos, bounds.zw)))) ALPHA = 0.;
 }
