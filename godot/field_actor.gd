@@ -611,13 +611,13 @@ func casts(event: String, projectile: String) -> bool:
 	return attire.relics.caster or (attire.casting and (event == "mend" or projectile != ""))
 
 
-func _can_emote() -> bool:
+func _can_emote(allow_travel := false) -> bool:
 	return (
 		bones and visible and not mount and _seat_pose.is_empty() and not down and _loss == 0.
 		and not jumping and not gathering and not _charge and attack == 0. and recoil == 0.
 		and not facing_target and not cargo and bones.job.weight == 0. and bones.job._tail == 0.
-		and bones.support.weight == 0. and motion < .1 and not bones.speaker.is_finite()
-		and Vector2(goal.x - position.x, goal.z - position.z).length_squared() < .0001
+		and bones.support.weight == 0. and not bones.speaker.is_finite()
+		and (allow_travel or (motion < .1 and Vector2(goal.x - position.x, goal.z - position.z).length_squared() < .0001))
 	)
 
 
@@ -626,7 +626,7 @@ func emote(command: String) -> bool:
 
 
 func cancel_emote() -> void:
-	if social.action != "":
+	if social.posing():
 		social.clear(self)
 
 
@@ -882,7 +882,7 @@ func _rider_shadow(weight: float) -> void:
 
 
 func _process(dt: float) -> void:
-	if social.action != "" and not _can_emote():
+	if social.posing() and not _can_emote(true):
 		cancel_emote()
 	if not _seat_pose.is_empty() and not visible:
 		_seat_pose.clear()
@@ -1149,10 +1149,12 @@ func _process(dt: float) -> void:
 		bones.volley.target = Vector3.INF
 	bones.tank_shield = attire.relics.harness.tank_shield
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
-	if social.action != "":
-		if working or steering or listening or travel.length_squared() > .000001:
+	if social.posing():
+		if working or listening:
 			cancel_emote()
-		else:
+		elif steering or travel.length_squared() > .000001 or motion >= .1:
+			social.leave_seat(self)
+		if social.posing():
 			social.advance(self, dt)
 	if mount:
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * _seat_height)
@@ -1193,7 +1195,7 @@ func _process(dt: float) -> void:
 	if kind == "fenn" and attire.relics.volley.active:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
-	var hands_free := social.action != "" or working or listening or mount != null or _loss > stow or facade_stowed
+	var hands_free := social.posing() or working or listening or mount != null or _loss > stow or facade_stowed
 	var free_palm: bool = (
 		hands_free and not working and not mount and _seat_pose.is_empty()
 		and not bones.delivering and not gathering and not _charge and not down

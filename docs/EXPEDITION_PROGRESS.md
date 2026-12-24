@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Rising into the first step
+
+Walking or steering out of a seated pose used to remove the entire hip and ankle offset in one frame. The command now ends immediately while the pose eases back into the walking animation. The hands remain free during the rise. Jump, combat, mount and knockdown can still take over. [Alden and Fenn](proofs/expedition-rising-x6b5kVyO/stride.webp) show the seated frame and frames 1, 6, 11, 16, 22 and 31 on Metal.
+
+The [nine native sequences](proofs/expedition-rising-x6b5kVyO/races.webp) and [Chrome views](proofs/expedition-rising-x6b5kVyO/browser.webp) show Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. Chrome shows sitting, movement and laughter. The browser check waits for the seat weight to fall between zero and one during W input, then reach zero. Captures can lag that first sample. Fenn used portrait touch emulation. Party handoffs passed with all three heroes. Physical tablet controls remain unverified.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_emotes_test.gd" for 27 founder and grade combinations with first steps at 30, 60 and 120 Hz. The test checks foot or fin clearance, cape and hem slope parameters, first hip and ankle displacement, immediate travel and interruption. This does not measure every moving fabric vertex. For the Metal study use a fresh STUDIO_OUT directory, embedded Metal and -- --rise. For Chrome run node client/e2e/expedition-turn.mjs PORT --gestures --hero=alden on a profile export, substituting the founder ID. Use --portrait --touch for Fenn and --from-camp for handoffs. The 880 client tests, production client build, Prettier check and all nine Mac startup checks passed. Port 19728 and four idle previews matched the ordinary game export and the six saves were unchanged.
+
 ## December 23 · Showing who received a talent bonus
 
 Rook casts Wildfire in the Steward fight. The Firestorm label stays over Rook while the blue ribbons surround Mira, the only hero whose mana the talent restored. See [Chrome](proofs/expedition-chorus-rw9LPZzK/web.webp) and [offscreen Mac](proofs/expedition-chorus-rw9LPZzK/metal.webp). The native run checked all three actors, the effect type and expiry. [Echo](proofs/expedition-chorus-rw9LPZzK/echo.webp) still shows one violet pulse around Rook.

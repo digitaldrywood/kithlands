@@ -23,8 +23,9 @@ func _run() -> void:
 	var mounts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_economy.json")).mounts
 	var heroes := DATA.roster()
 	var cards := DATA.classes(heroes)
-	if "--palms" in OS.get_cmdline_user_args():
-		await _palms(heroes, cards)
+	var rising := "--rise" in OS.get_cmdline_user_args()
+	if rising or "--palms" in OS.get_cmdline_user_args():
+		await _study(heroes, cards, rising)
 		quit(int(failed))
 		return
 	for story in stories:
@@ -35,7 +36,7 @@ func _run() -> void:
 	quit(int(failed or count != 27))
 
 
-func _palms(heroes: Array, cards: Dictionary) -> void:
+func _study(heroes: Array, cards: Dictionary, rising: bool) -> void:
 	var out := OS.get_environment("STUDIO_OUT")
 	if not DirAccess.dir_exists_absolute(out) or DisplayServer.get_name() == "headless":
 		check(false, "Use a fresh STUDIO_OUT directory and a rendering driver")
@@ -59,6 +60,10 @@ func _palms(heroes: Array, cards: Dictionary) -> void:
 		var card: Dictionary = cards[hero.paths[0]]
 		card.starter_armor = card.get("starter_armor", card.armor_type)
 		a.attire.refresh([], card.role, card.title, card)
+		if rising:
+			await _capture_rise(a, hero.id, camera, stage, out)
+			a.free()
+			continue
 		var hand := a.rig.find_child("WristR", true, false) as MeshInstance3D
 		for frame in 100:
 			a.bones.speaker = Vector3.BACK * 2. if frame >= 12 and frame < 53 else Vector3.INF
@@ -144,6 +149,11 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 		a.free()
 		return
 	_conversation(a, palm, relax, label)
+	a.rotation = Vector3.ZERO
+	var plane := Basis.IDENTITY
+	plane.x.y = grade.x
+	plane.z.y = grade.y
+	a.shadow.basis = plane
 	check(not a.emote("bad"), label + " unknown")
 	for cmd: String in ["sit", "stand", "laugh", "wave", "bow", "cheer", "dance"]:
 		check(a.emote(cmd), label + " rejected " + cmd)
@@ -184,6 +194,15 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 			if t >= .2:
 				check(is_equal_approx(palm.get_blend_shape_value(relax) + spread, float(cmd != "cheer")), label + " grip during " + cmd)
 			check(not a.attire.relics.hand.visible or not a.attire.relics.hand.mesh, label + " weapon")
+		if cmd == "sit":
+			var up := normal.normalized()
+			var bank := Vector4(up.x, up.y, up.z, 0.)
+			for surface in a.attire._hem._surfaces:
+				check(is_equal_approx(surface.get_shader_parameter("hem_contact"), 1.), label + " missing seated hem contact")
+				check(bank.is_equal_approx(surface.get_shader_parameter("hem_plane")), label + " hem on wrong slope")
+			if a._drape._cape:
+				check(is_equal_approx(a._drape._cape.get_shader_parameter("settled"), 1.), label + " missing seated cape contact")
+				check(bank.is_equal_approx(a._drape._cape.get_shader_parameter("bank_plane")), label + " cape on wrong slope")
 		if cmd == "sit" and not b._swimmer:
 			var drop: float = initial_hip - b.get_bone_pose_position(b._ids.Traveler).y
 			check(drop > .3, label + " sitting left the hips standing")
@@ -219,7 +238,25 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 		a.set(state, previous)
 		for i in 30:
 			a._process(.033)
-	a.set_mount(model)
+	for hz in [30, 60, 120]:
+		_rise(a, hz, label)
+	for interrupt in ["combat", "jump", "down", "mount"]:
+		check(a.emote("sit"), label + " sit before " + interrupt)
+		for frame in 30:
+			a._process(1. / 30.)
+		a.manual_heading = Vector3.RIGHT
+		a._process(1. / 30.)
+		check(a.social._settled and a.social.action == "", label + " missing rise before " + interrupt)
+		match interrupt:
+			"combat": a.attack = 1.
+			"jump": check(a.jump(story.jump, a.reduced_windup), label + " jump during rise")
+			"down": a.down = true
+			"mount": a.set_mount(model)
+		a._process(1. / 30.)
+		check(not a.social.posing() and not a.social._settled, label + " lingering rise during " + interrupt)
+		a.down = false
+		for frame in 60:
+			a._process(1. / 30.)
 	check(not a.emote("sit"), label + " mounted")
 	for i in 10:
 		b.speaker = Vector3.BACK * 2.
@@ -227,3 +264,55 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 	check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " loose reins")
 	a.free()
 	count += 1
+
+
+func _rise(actor, hz: int, label: String) -> void:
+	var b = actor.bones
+	var dt := 1. / hz
+	var start: Vector3 = actor.position
+	check(actor.emote("sit"), label + " sit before moving")
+	for frame in hz:
+		actor._process(dt)
+	var hip: Vector3 = b.get_bone_pose_position(b._ids.Traveler)
+	var feet := PackedVector3Array()
+	for leg in b._legs:
+		feet.append(b.get_bone_global_pose(leg.foot).origin)
+	actor.goal = start + Vector3.BACK * .18
+	if hz != 60:
+		actor.manual_heading = Vector3.BACK
+	actor._process(dt)
+	check(actor.social.action == "" and actor.social.posing(), label + " lost rise")
+	check(actor.position != start, label + " delayed travel")
+	check(hip.distance_to(b.get_bone_pose_position(b._ids.Traveler)) < 2. * dt, label + " first hip step at %d" % hz)
+	for i in feet.size():
+		var ankle: Vector3 = b.get_bone_global_pose(b._legs[i].foot).origin
+		check(feet[i].distance_to(ankle) < 3. * dt, label + " first ankle step at %d" % hz)
+	for frame in floori(.5 * hz):
+		actor._process(dt)
+	check(not actor.social.posing() and not actor.social._settled, label + " lingering seated pose")
+	actor.goal = start
+	for frame in hz:
+		actor._process(dt)
+
+
+func _capture_rise(actor: ACTOR, id: String, camera: Camera3D, stage: SubViewport, out: String) -> void:
+	for frame in 12:
+		actor._process(1. / 60.)
+	check(actor.emote("sit"), id + " sit")
+	for frame in 60:
+		actor._process(1. / 60.)
+	for frame in 32:
+		if frame > 0:
+			if frame % 6 == 1:
+				actor.goal += Vector3.BACK * .24
+			actor.manual_heading = Vector3.BACK
+			actor._process(1. / 60.)
+		if frame in [0, 1, 6, 11, 16, 22, 31]:
+			var focus := actor.position + Vector3.UP * actor.anchor_height * .53
+			camera.size = maxf(2.4, actor.anchor_height * 1.5)
+			camera.position = focus + Vector3(2.6, 1., 2.)
+			camera.look_at(focus)
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-%02d.png" % [id, frame])
+			check(stage.get_texture().get_image().save_png(path) == OK, path)

@@ -18,6 +18,17 @@ func start(command: String) -> bool:
 	return true
 
 
+func posing() -> bool:
+	return action != "" or _seat > 0.
+
+
+func leave_seat(actor) -> void:
+	if _seat > 0.:
+		action = ""
+	else:
+		clear(actor)
+
+
 func clear(actor) -> void:
 	if _settled:
 		_cloth(actor, 0.)
@@ -28,13 +39,14 @@ func clear(actor) -> void:
 func advance(actor, dt: float) -> void:
 	var tempo: float = TEMPO.get(actor.kind, 1.)
 	if _seat > 0. or action == "sit":
-		_seat = move_toward(_seat, float(action == "sit"), dt * tempo / .68)
+		var transition := .34 if action == "" else .68
+		_seat = move_toward(_seat, float(action == "sit"), dt * tempo / transition)
 		var sit := smoothstep(0., 1., _seat)
 		_cloth(actor, sit)
 		if sit > 0.:
 			_pose(actor, "sit", sit)
 			return
-	if action == "stand":
+	if action == "stand" or action == "":
 		clear(actor)
 		return
 	_time += dt * tempo

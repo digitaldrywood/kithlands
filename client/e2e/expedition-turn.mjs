@@ -528,8 +528,12 @@ for (const [hero, skill] of subjects) {
         await type("sit");
         await wait({ action: "sit", seat: 1 });
         await page.keyboard.down("w");
-        await wait({ action: "" });
-        await page.waitForTimeout(350);
+        await page.waitForFunction(() => {
+          const pose = JSON.parse(window.gestureSample);
+          return pose.action === "" && pose.seat > 0 && pose.seat < 1;
+        });
+        await shot("rising");
+        await wait({ action: "", seat: 0 });
         await page.keyboard.up("w");
         assert.notDeepEqual(await position(), before);
         assert.deepEqual(errors, []);

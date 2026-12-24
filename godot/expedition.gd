@@ -2354,8 +2354,6 @@ func _process(dt: float) -> void:
 	if manual and _field_open() and state.get("party"):
 		var controlled = actors.get(state.party[int(state.leader)].id)
 		if controlled:
-			if link.axis != Vector2.ZERO or turning:
-				controlled.cancel_emote()
 			controlled.manual_heading = Vector3.FORWARD.rotated(Vector3.UP, heading)
 	link.axis = link.axis.rotated(-heading).limit_length()
 	_follow_party(dt)
