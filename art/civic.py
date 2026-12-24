@@ -467,6 +467,80 @@ def coat(role, trainer="", palette=None):
     return o
 
 
+def guild_trainers():
+    styles = {
+        "rook": ("Miner", "372b3b", "fa9146", "992618"),
+        "brin": ("Miner", "254661", "f1c977", "186467"),
+        "mira": ("Courier", "283f34", "efd585", "a55749"),
+        "oren": ("Courier", "533045", "c4d679", "845035"),
+        "kest": ("Weaver", "724422", "efaa54", "99362f"),
+        "vara": ("Weaver", "374675", "d8ecf4", "599799"),
+        "fenn": ("Courier", "1a4758", "7ce1bf", "644269"),
+        "sol": ("Courier", "633d37", "ffbd69", "a33722"),
+    }
+    for origin, (cut, cloth, braid, accent) in styles.items():
+        name = origin + "Instructor"
+        jacket = coat(cut, name, (cloth, braid, accent))
+        tool = Part(name + "Work", (0, 0, 0))
+        tool.thread(hide, [(0, -.14, 0), (0, .145, 0)], .023, 9)
+        for y in (-.135, .104):
+            tool.trim(brass, 0, y, 0, .023, .023, .007, 9)
+        if cut == "Miner":
+            steel = "565462" if origin == "rook" else "8291a5"
+            box(tool, (0, .158, 0), (.052, .048, .064), steel)
+            for side in [-1, 1]:
+                if origin == "rook" or side < 0:
+                    box(tool, (0, .158, side * .093), (.059, .056, .028), brass)
+                    box(tool, (0, .158, side * .124), (.055, .053, .011), steel)
+                else:
+                    tool.thread(steel, [(0, .158, .06), (0, .14, .146), (0, .087, .224)], [.049, .03, .004], 8)
+            for i in range(3):
+                y = 1.02 + .097 * i
+                box(jacket, (0, y, -.192), (.163 - .018 * i, .048, .035), steel)
+                for side in (-1, 1):
+                    jacket.ball(braid, side * (.134 - .018 * i), y, -.226, .012, .012, .007, 6)
+        elif cut == "Weaver":
+            for y in (-.086, .106):
+                tool.thread(brass, [(0, y, 0), (0, y + .012, 0)], .065, 12)
+            tool.thread(accent, [(0, .024, 0), (0, .105, 0)], .05, 12)
+            for y in (.033, .065, .088):
+                tool.trim(braid, 0, y, 0, .05, .05, .004, 12)
+            for i, color in enumerate([cloth, braid, accent]):
+                x = (i - 1) * .112
+                low, high = .842 + i * .052, 1.361 + .047 * (i % 2)
+                jacket.thread(color, [(x, low, -.214), (x, high, -.202)], .059, 10)
+                jacket.thread(hide, [(x, high, -.202), (x, high + .036, -.202)], .019)
+            for y in (1.02, 1.225):
+                jacket.thread(hide, [(-.19, y, -.157), (-.145, y, -.266), (.145, y, -.266), (.19, y, -.157)], .019)
+        elif origin in ("mira", "oren"):
+            flower = "de6742" if origin == "mira" else "b5c9f2"
+            for i in range(7):
+                a = i * tau / 7
+                tip = (.085 * sin(a), .185 + .061 * cos(i * 4), .085 * cos(a))
+                tool.thread(sage, [(0, .03, 0), (tip[0], .128, tip[2]), tip], [.011, .023, .005])
+                tool.ball(flower, *tip, .026, .037, .026, 7)
+            jacket.loft([hide, copper, hide, copper, hide], [(0, y, -.22, r, r * .68) for y, r in [(.91, .102), (.945, .116), (1.024, .133), (1.047, .14), (1.214, .164), (1.244, .17)]], 16)
+            for i in range(13):
+                a = i * tau / 13
+                tip = (.202 * sin(a), 1.34 + .12 * cos(i * 5), -.24 + .119 * cos(a))
+                jacket.thread(pine if i % 2 else sage, [(0, 1.187, -.226), (tip[0] * .72, 1.29, tip[2]), tip], [.012, .041, .003])
+                if i % 3 == 0:
+                    jacket.ball(flower, *tip, .035, .046, .035, 7)
+        else:
+            net = "97c6be" if origin == "fenn" else "d7ab74"
+            for i in range(12):
+                a = i * tau / 12
+                edge = (.133 * cos(a), .161, .133 * sin(a))
+                end = (.133 * cos(a + tau / 12), .161, .133 * sin(a + tau / 12))
+                tool.thread(brass, [edge, end], .009)
+                tool.thread(net, [edge, (.079 * cos(a), .082, .079 * sin(a)), (0, .024, 0)], .004, 4)
+                x, y = .132 * cos(a), 1.16 + .132 * sin(a)
+                jacket.ball(accent if i % 3 else braid, x, y, -.215, .04, .04, .039, 8)
+                jacket.thread(net, [(x, y, -.214), (x * .74, .935, -.233), (0, .876, -.245)], .006, 4)
+        for side in (-1, 1):
+            jacket.thread(hide, [(side * .118, 1.476, -.084), (side * .102, 1.265, -.195), (side * .109, 1.008, -.19)], .016)
+
+
 def trainers():
     pip = coat("Miner", "Pip", (pine, "e1a652", "982f25"))
     for side in (-1, 1):
@@ -861,6 +935,7 @@ for role in dye:
     headgear(role)
     work(role)
 trainers()
+guild_trainers()
 additional_pieces()
 for part in parts:
     part.build()

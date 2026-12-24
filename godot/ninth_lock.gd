@@ -19,6 +19,15 @@ var destination := Vector3.ZERO
 var active := false
 
 
+static func staff(residents: Node, site: Dictionary) -> void:
+	match site.id:
+		"amber_lock_dock":
+			residents.townsfolk("Warden", Vector3(site.x - .41, 0, site.z - 1.57), site.id)
+			residents.locals.back().portrait_site = "amber_lock_lift"
+		"amber_lock_records":
+			residents.townsfolk("Clerk", Vector3(site.x + .47, 0, site.z - 1.73), site.id)
+
+
 func furnish(region: Node) -> void:
 	if sites.is_empty():
 		return
@@ -36,7 +45,7 @@ func furnish(region: Node) -> void:
 			"dock":
 				center = Vector3(x, 0, z)
 				region.place("Manifest", x, z - .67, 1, 0)
-				region.residents.townsfolk("Warden", Vector3(x - .41, 0, z - 1.57), site.id)
+				staff(region.residents, site)
 				for n in 3:
 					var boat: MeshInstance3D = region.prop("Lifeboat", x + 5.57, z + (n - 1) * 3.87)
 					boat.hide()
@@ -63,7 +72,7 @@ func furnish(region: Node) -> void:
 					region.place("Kettle", x + 3.06 * side, z - 2.3, 1, 0)
 			"records":
 				region.place("Manifest", x, z - .56, 1, .23)
-				region.residents.townsfolk("Trader", Vector3(x + .47, 0, z - 1.73))
+				staff(region.residents, site)
 				for side in [-1, 1]:
 					region.place("Cache", x + side * 2.55, z - 1.91, .8, .53)
 					region.place("Manifest", x + side * 3.21, z - 2.81, .92, side * .6)

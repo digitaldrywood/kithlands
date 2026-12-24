@@ -31,16 +31,16 @@ type lockWard struct {
 	Wave                                               []string
 }
 type lockPlan struct {
-	AidTargets                                                                              struct{ Hound, Scribe int } `json:"aid_targets"`
-	HoundPost                                                                               point                       `json:"hound_post"`
-	Homecoming                                                                              []questDef
-	Name, Intro, Request, Mission, Captain, Table, Exit, Final, Finale, Finish, Sill, After string
-	Gate, Base                                                                              fieldSite
-	Level, XP, Gold, Quality                                                                int
-	Wards                                                                                   []lockWard
-	Boats, Clues                                                                            []string
-	Allies                                                                                  map[string][][4]string
-	Foes                                                                                    map[string]foeSpec
+	AidTargets                                                                                     struct{ Hound, Scribe int } `json:"aid_targets"`
+	HoundPost                                                                                      point                       `json:"hound_post"`
+	Homecoming                                                                                     []questDef
+	Name, Intro, Request, Mission, Captain, Clerk, Table, Exit, Final, Finale, Finish, Sill, After string
+	Gate, Base                                                                                     fieldSite
+	Level, XP, Gold, Quality                                                                       int
+	Wards                                                                                          []lockWard
+	Boats, Clues                                                                                   []string
+	Allies                                                                                         map[string][][4]string
+	Foes                                                                                           map[string]foeSpec
 }
 type lockRun struct {
 	Leg         int
@@ -73,7 +73,7 @@ func (f *fieldSession) buildLock(dir string, floor func(vaultRoom, point, int, i
 	if err = json.Unmarshal(raw, p); err != nil {
 		return err
 	}
-	if len(p.Wards) != 3 || len(p.Boats) != 3 || len(p.Clues) != 3 || p.Name == "" || p.Request == "" || p.Mission == "" || p.Level <= 0 || p.XP < 0 || p.Gold < 0 || p.Base.X <= 150 || p.Base.X >= 310 || p.Base.Z > -115 {
+	if len(p.Wards) != 3 || len(p.Boats) != 3 || len(p.Clues) != 3 || p.Name == "" || p.Request == "" || p.Mission == "" || p.Captain == "" || p.Clerk == "" || p.Level <= 0 || p.XP < 0 || p.Gold < 0 || p.Base.X <= 150 || p.Base.X >= 310 || p.Base.Z > -115 {
 		return fmt.Errorf("invalid ninth lock")
 	}
 	if a := p.AidTargets; a.Hound <= 0 || a.Scribe <= a.Hound || a.Scribe > 15 {

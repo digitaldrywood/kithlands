@@ -6,6 +6,7 @@
   "mission": "Ride the lift to Senn’s chart. Send a different hero to lead each boat home, then defeat the Iron Steward and free the counterweight.",
   "sill": "The Sounding Bell",
   "captain": "Quaymaster Senn",
+  "clerk": "Hall of Ink clerk",
   "gate": {"x": 66, "z": -51, "name": "Ninth Lock lift"},
   "base": {"x": 246,"z": -150,"name": "Pilot House"},
   "aid_targets": {"hound": 2, "scribe": 5},

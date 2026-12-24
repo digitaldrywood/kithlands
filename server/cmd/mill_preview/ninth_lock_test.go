@@ -1010,7 +1010,7 @@ func TestNinthRollCallRecovery(t *testing.T) {
 		}
 		moth.HP = 0
 		card := f.lockCard()
-		if card == nil || len(card.Replies) != 3-j || card.Clue != f.rollCallNote() || row().Description != card.Clue+f.rescueLog() || strings.Contains(row().Description, f.court.Dock.Boats[answer]) || !strings.Contains(row().Objective, desk.Name) {
+		if card == nil || card.Name != f.court.Dock.Clerk || len(card.Replies) != 3-j || card.Clue != f.rollCallNote() || row().Description != card.Clue+f.rescueLog() || strings.Contains(row().Description, f.court.Dock.Boats[answer]) || !strings.Contains(row().Objective, desk.Name) {
 			t.Fatalf("clerk lost the rejected boats: %+v", card)
 		}
 	}

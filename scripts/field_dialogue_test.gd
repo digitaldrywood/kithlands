@@ -227,6 +227,35 @@ func _blocked_sidestep() -> void:
 	people.free()
 
 
+func _lock_speakers(card: Dictionary) -> void:
+	var people := preload("res://region_residents.gd").new()
+	root.add_child(people)
+	var lock := preload("res://ninth_lock.gd")
+	lock.staff(people, {"id":"amber_lock_dock", "x":246., "z":-150.})
+	lock.staff(people, {"id":"amber_lock_records", "x":202., "z":-150.})
+	var captain: Dictionary = people.locals.front()
+	var clerk: Dictionary = people.locals.back()
+	for still in [false, true]:
+		panel.refresh({"council":card})
+		panel.show_dialogue("amber_lock_lift", people.locals, still)
+		check(panel.host.visible and panel.host.head.mesh == captain.body.get_node("Cowl").mesh, "missing Senn at the lift")
+		check(panel.host.is_processing() != still, "remote portrait ignored motion preference")
+		if not still:
+			panel.host._process(.2)
+			panel.host.acknowledge()
+		check(panel.speaker.is_empty() and not captain.has("speaking") and not captain.has("speech") and not captain.has("reply_time"), "remote portrait disturbed dock resident")
+		panel.handle_escape()
+		for resident in [captain, clerk]:
+			var site := "amber_lock_dock" if resident == captain else "amber_lock_records"
+			panel.refresh({"council":card})
+			panel.show_dialogue(site, people.locals, still)
+			check(resident.get("talk_site") == site and resident.get("speaking", false), "missing speaker at " + site)
+			check(panel.host.visible and panel.host.head.mesh == resident.body.get_node("Cowl").mesh, "wrong portrait at " + site)
+			panel.handle_escape()
+			check(not resident.has("speaking") and not panel.host.stage, "unreleased portrait at " + site)
+	people.free()
+
+
 func _run() -> void:
 	root.add_child(panel)
 	_speaker_framing()
@@ -463,6 +492,7 @@ func _run() -> void:
 	card.response = "Pledges are optional."
 	card.solved = false
 	card.replies = [{"id":"detour:kest:accept", "label":"Accept quest"}]
+	_lock_speakers(card)
 	panel.refresh({"council":card})
 	for still in [false, true]:
 		people.locals[0].eyes.set_blend_shape_value(1, .9)

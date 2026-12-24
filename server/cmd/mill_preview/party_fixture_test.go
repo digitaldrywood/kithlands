@@ -31,6 +31,25 @@ func TestPartyFixture(t *testing.T) {
 		}
 	})
 	candidate := filepath.Join(work, "party.json")
+	if id := os.Getenv("KITHLANDS_TRAINER_FIXTURE"); id != "" {
+		f := fresh(t)
+		pulse(f, fieldCommand{Action: "story:" + id})
+		f.warp(f.almanac.Places[id].center)
+		f.skyAction(f.almanac.Watches[1].Name)
+		guide := f.skyReport().Instructor
+		if guide == nil || guide.Name != f.almanac.rounds.Towns[id].Guide {
+			t.Fatalf("missing trainer for %s", id)
+		}
+		approach := f.almanac.Places[id].center.add(point{X: -4.35, Z: 2.48})
+		f.warp(approach)
+		if err := f.save(candidate); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Link(candidate, path); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
 	if kind := os.Getenv("KITHLANDS_FALL_FIXTURE"); kind != "" {
 		writeFallFixture(t, candidate, kind)
 		if err := os.Link(candidate, path); err != nil {

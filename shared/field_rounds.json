@@ -31,7 +31,7 @@
    {"site":"bench","trade":"Weaving","item":"flax","tip":"Braid three fine strands around a feather. Slide the feather out to leave room for the cord to flex."},
    {"site":"hall","trade":"Tailoring","item":"flaxlinen","tip":"Match the flight pennants to the day’s wind. A torn corner means the cliff path is closed."},
    {"site":"cot","trade":"Herbalism","item":"blotter","tip":"Lay a fern by the window and an identical one in the rafters. Compare where the dew gathers first."}]},
-  "fenn":{"guide":"Tide Linn","shifts":[
+  "fenn":{"guide":"Tide Linn","home_offset":{"x":-3.34,"z":1.42},"shifts":[
    {"site":"shop","trade":"Fishing","item":"fly","tip":"Hold a shell to the sluice. If the note is rising, cast on the landward edge of the current."},
    {"site":"bench","trade":"Alchemy","item":"sage","tip":"Cool the brine in a shell cup. Draw the thin film across its rim before the first crystal forms."},
    {"site":"hall","trade":"Enchanting","item":"ironink","tip":"Write a tide mark on the glass below the old one. Check that their reflections meet at the same depth."},

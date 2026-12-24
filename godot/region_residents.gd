@@ -499,7 +499,10 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	rig.scale = SIZE.get(id, Vector3.ONE) * (0.91 if variant == 2 else 1.0)
 	var body := rig.find_child("Traveler", true, false) as MeshInstance3D
 	var style := role if CUTS.has(role) else "Warden"
-	if file == "hero" and style in ["Warden", "Courier", "Weaver"]:
+	if role == "Clerk":
+		style = "Weaver"
+		outfit = "Clerk"
+	if file == "hero" and role in ["Warden", "Courier", "Weaver", "Clerk"]:
 		_shave(body.get_node("Cowl"))
 	# Home positions are stable across visits, even if the resident goes on a walk.
 	var seed_key := "%s:%s:%d:%d" % [id, style, roundi(at.x * 10), roundi(at.z * 10)]
@@ -629,7 +632,7 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int, outfit
 	var shoulder: Vector3 = body.get_node("GloveR").position
 	var width := clampf(shoulder.x / .26, .81, 1.32)
 	var height := shoulder.y / 1.483
-	var wardrobe := role if outfit.is_empty() else outfit
+	var wardrobe := role if outfit.is_empty() or outfit == "Clerk" else outfit
 	var jacket := _piece(body, wardrobe + "Jacket")
 	jacket.scale = Vector3(width, height, sqrt(width))
 	if file == "fenn" and role != "Courier":
@@ -641,9 +644,11 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int, outfit
 		_piece(body, "TownCoat").transform = jacket.transform
 	var head: MeshInstance3D = body.get_node("Cowl")
 	FINISH.cover(head, file)
-	var bare := outfit.is_empty() and role in ["Trader", "Courier", "Weaver", "Hermit"] and (look >> 19) % 3 == 1
+	var bare := outfit in ["Clerk", "varaInstructor"]
+	if outfit.is_empty():
+		bare = role in ["Trader", "Courier", "Weaver", "Hermit"] and (look >> 19) % 3 == 1
 	if not bare and file not in ["rook", "kest", "oren", "sol", "fenn"]:
-		var hat_key: String = {"Pip": "MinerHat", "Pella": "WeaverHat"}.get(outfit, role + "Hat")
+		var hat_key: String = {"Pip": "MinerHat", "Pella": "WeaverHat", "brinInstructor": "MinerHat", "miraInstructor": "ReedHat"}.get(outfit, role + "Hat")
 		if outfit.is_empty() and role in ["Trader", "Courier", "Weaver", "Warden"]:
 			match (look >> 17) % 4:
 				1:
@@ -652,7 +657,7 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int, outfit
 					hat_key = "DrapedHat"
 		var hat := _piece(head, hat_key)
 		var fit: Vector3 = FIT[file]
-		hat.position.y = fit.x - .007
+		hat.position.y = fit.x + (.017 if outfit == "brinInstructor" else -.007)
 		hat.rotation.x = -.085
 		hat.scale = Vector3(fit.y / .12, 1., fit.z / .12)
 	for side in ["L", "R"]:
@@ -680,7 +685,8 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int, outfit
 		sleeve.scale = Vector3(sqrt(width), height, sqrt(width))
 	var wrist: MeshInstance3D = body.get_node("GloveL/WristL")
 	var wares := role == "Trader" and (look >> 13) % 2 == 1
-	var carried := _piece(wrist, "ProduceWork" if wares else wardrobe + "Work")
+	var tool := "ProduceWork" if wares else wardrobe + "Work"
+	var carried := _piece(wrist, "TraderWork" if outfit == "Clerk" else tool)
 	carried.position = Vector3(-.036, -.323, .132)
 	if role in ["Warden", "Courier"]:
 		var light := OmniLight3D.new()
@@ -716,7 +722,7 @@ func _footwear(body: Node3D, side: String, width: float, role: String) -> void:
 
 func _instructor(place: String, at: Vector3) -> void:
 	var valley := place == "vale"
-	var outfit: String = {"vale": "Pip", "alden": "Pella"}.get(place, "")
+	var outfit: String = {"vale": "Pip", "alden": "Pella"}.get(place, place + "Instructor")
 	_person("alden" if valley else place, at, 2, "Courier", valley, outfit)
 	var entry: Dictionary = locals.back()
 	entry.day_tool = entry.prop.mesh

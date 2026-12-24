@@ -380,7 +380,7 @@ func (f *fieldSession) lockCard() *councilCard {
 		}
 	case r.Phase == "land" && w.ID == "records" && f.near(f.place(lockPrefix+w.ID)) && !f.lockStanding("paper"):
 		c.HeroID = r.Captains[r.Leg]
-		c.Name = w.Name
+		c.Name = p.Clerk
 		c.Clue = p.Clues[uint64(f.Seed)/5%3]
 		c.Question = "Which boat carries the missing family?"
 		c.Reward = "One family aboard"

@@ -269,6 +269,22 @@ func _answer(people: Node3D, person: Dictionary, site_id: String, proof: String)
 	portrait.present(person, true)
 
 
+func _check_wardrobe(body: Node3D, site_id: String) -> void:
+	var figure := portrait.head.get_parent()
+	var originals := body.find_children("*", "MeshInstance3D", true, false)
+	var copies := figure.find_children("*", "MeshInstance3D", true, false)
+	check(originals.size() == copies.size(), site_id + " missing portrait pieces")
+	for index in mini(originals.size(), copies.size()):
+		var source: MeshInstance3D = originals[index]
+		var copy: MeshInstance3D = copies[index]
+		var label := site_id + " " + str(body.get_path_to(source))
+		check(source.mesh == copy.mesh and source.visible == copy.visible, label + " changed in dialogue")
+		if not source.mesh or source.mesh != copy.mesh:
+			continue
+		for surface in source.mesh.get_surface_count():
+			check(source.get_active_material(surface) == copy.get_active_material(surface), label + " changed material in dialogue")
+
+
 func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: String) -> void:
 	var rig: Node3D = person.rig
 	var feet := rig.global_position
@@ -277,6 +293,7 @@ func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: Strin
 	portrait.present(person, true)
 	await _answer(people, person, site.id, proof)
 	check(portrait.visible and portrait.head.mesh == person.body.get_node("Cowl").mesh, site.id + " portrait")
+	_check_wardrobe(person.body, site.id)
 	var tag := Sign.new()
 	root.add_child(tag)
 	tag.prepare(site)

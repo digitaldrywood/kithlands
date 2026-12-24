@@ -20,6 +20,9 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
+const trainer = process.argv
+  .find((arg) => arg.startsWith("--trainer="))
+  ?.slice(10);
 const instructor = process.argv.includes("--instructor");
 const mountedCrossing = instructor && process.argv.includes("--mounted");
 const recruit = process.argv.includes("--recruit");
@@ -38,6 +41,7 @@ execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_PARTY_FIXTURE: save,
+    KITHLANDS_TRAINER_FIXTURE: trainer ?? "",
     KITHLANDS_TRAINED_GUARD: process.argv.includes("--trained-guard")
       ? "1"
       : "0",
@@ -179,7 +183,7 @@ try {
         if (!response.url().includes("/step?") || !response.ok()) return false;
         const frame = await response.json();
         return (
-          (recruit || supplies
+          (trainer || recruit || supplies
             ? frame.party?.length > 0
             : frame.party?.length === 3) && ready(frame)
         );
@@ -202,6 +206,12 @@ try {
     // A previous adventure can still send a step during navigation. Wait
     // for the new document before listening for its first inventory frame.
     await page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" });
+    if (trainer) {
+      await page
+        .locator("#arrival")
+        .waitFor({ state: "detached", timeout: 120000 });
+      return snapshot((frame) => frame.sky?.instructor, 60000);
+    }
     const initial = supplies
       ? snapshot((f) => !!f.storage, 120000)
       : recruit
@@ -273,7 +283,27 @@ try {
       JSON.stringify({ Music: 37, action_0: 1, action_1: 0, map_party: 0 }),
     );
   }
-  if (hintAudit) {
+  if (trainer) {
+    assert.equal(start.sky.place, trainer);
+    assert(start.sky.instructor.can);
+    await page.waitForTimeout(900);
+    await shot("town");
+    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 130);
+    await page.waitForTimeout(1400);
+    await shot("trainer");
+    if (trainer === "fenn") {
+      await click(744, 280);
+      await page.waitForTimeout(600);
+      await shot("lesson");
+      const joining = snapshot((f) => f.sky?.instructor?.active);
+      await page.mouse.click(340, 513);
+      const joined = await joining;
+      assert.equal(joined.sky.instructor.name, start.sky.instructor.name);
+      assert.equal(joined.sky.instructor.trade, start.sky.instructor.trade);
+      await shot("joined");
+    }
+    assert.deepEqual(errors, []);
+  } else if (hintAudit) {
     const hover = async (name, x, y) => {
       await page.mouse.move(8, 8);
       await page.waitForTimeout(320);

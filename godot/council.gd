@@ -167,6 +167,9 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 				speaker.speaking = true
 				host.present(resident, still)
 				break
+			if resident.get("portrait_site") == target:
+				host.present({"body": resident.body, "phase": resident.phase}, still)
+				break
 	right_page = false
 	show()
 	_present()

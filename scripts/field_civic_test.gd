@@ -2713,7 +2713,7 @@ func _blinks(id: String) -> void:
 	residents.unload(id)
 
 
-func _training_tools() -> void:
+func _training_tools(places: Array, prefix: String) -> void:
 	var out := OS.get_environment("STUDIO_OUT")
 	var stage := SubViewport.new()
 	stage.size = Vector2i(1080, 720)
@@ -2728,12 +2728,14 @@ func _training_tools() -> void:
 	camera.position = Vector3(0., 1.58, 5.)
 	camera.look_at(Vector3(0., .96, 0.))
 	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
-	residents._instructor("vale", Vector3(-8., .022, .63))
-	residents._person("alden", Vector3(-279.79, .022, 7.79), 2, "Courier")
-	residents._instructor("alden", Vector3(-325., .022, 0.))
-	for i in 3:
-		var entry: Dictionary = residents.locals[i]
-		var style: String = ["Pip", "Courier", "Pella"][i]
+	for i in places.size():
+		var place: String = places[i]
+		var style: String = {"vale": "Pip", "alden": "Pella", "courier": "Courier"}.get(place, place + "Instructor")
+		if place == "courier":
+			residents._person("alden", Vector3(-279.79, .022, 7.79), 2, "Courier")
+		else:
+			residents._instructor(place, Vector3(-8., .022, .63) if place == "vale" else Vector3(-325., .022, 0.))
+		var entry: Dictionary = residents.locals.back()
 		var item: MeshInstance3D = entry.prop
 		check(item.mesh == residents._mesh_cache[style + "Work"], style + " tool")
 		check(entry.body.get_children().any(func(node): return node is MeshInstance3D and node.mesh == residents._mesh_cache[style + "Jacket"]), style + " jacket")
@@ -2751,9 +2753,14 @@ func _training_tools() -> void:
 				for entry in residents.locals:
 					entry.rig.rotation.y = {"front": -.23, "side": PI * .48, "rear": PI}[view]
 				await RenderingServer.frame_post_draw
-				var path := out.path_join("tools-%d-%s.png" % [watch, view])
+				var path := out.path_join("%s-%d-%s.png" % [prefix, watch, view])
 				check(stage.get_texture().get_image().save_png(path) == OK, "capture " + path)
-	print("Checked trainer views and shift tools")
+	for entry in residents.locals:
+		entry.rig.free()
+	residents.locals.clear()
+	residents.reparent(root)
+	stage.queue_free()
+	print("Checked trainer views and shift tools ", places)
 
 
 func _river_frames() -> void:
@@ -3034,7 +3041,10 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	if "--training-tools" in OS.get_cmdline_user_args():
-		await _training_tools()
+		await _training_tools(["vale", "courier", "alden"], "tools")
+		await _training_tools(["rook", "brin", "sol"], "forge")
+		await _training_tools(["mira", "oren", "fenn"], "garden")
+		await _training_tools(["kest", "vara", "courier"], "thread")
 		quit(int(failed))
 		return
 	if "--courier-passing" in OS.get_cmdline_user_args() or "--couriers" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
