@@ -1,5 +1,6 @@
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode ambient_light_disabled, specular_disabled, blend_mix, cull_disabled, depth_draw_never;
+uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 varying flat vec4 vent;
 varying flat vec2 across;
@@ -46,7 +47,15 @@ void fragment() {
 	// Fade the actual visible point, preserving smoke further down the bank.
 	float eye = length(VERTEX);
 	float visibility = smoothstep(2.4, 6., eye) * (1. - smoothstep(17., 25., eye));
+	float depth = texture(scene_depth, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	depth = depth * 2. - 1.;
+#endif
+	vec4 surface = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2. - 1., depth, 1.);
+	float separation = VERTEX.z - surface.z / max(surface.w, .0001);
 	float h = clamp(section.z, 0., 1.);
+	float fade = smoothstep(0., .24 + .32 * h, separation);
+	visibility *= OUTPUT_IS_SRGB ? sqrt(fade) : fade;
 	float x = dot(section.xy, across);
 	float soot = vent.z;
 	float t = TIME * (.039 + .015 * vent.y) + vent.x;
@@ -67,8 +76,17 @@ void fragment() {
 	vec3 sulfur = vec3(.76, .683, .475);
 	vec3 cinder = vec3(.034, .023, .036);
 	vec3 vapor = mix(sulfur, cinder, soot);
+	vec3 scatter = vapor * vec3(.54, .5, .43);
 	vapor += vec3(1.54, .39, .059) * coal * (.4 + rim);
 	vapor += vec3(.49, .23, .076) * rim;
-	ALBEDO = OUTPUT_IS_SRGB ? sqrt(vapor) : vapor;
+	vec3 sheltered = vapor - scatter;
+	EMISSION = OUTPUT_IS_SRGB ? sqrt(sheltered) : sheltered;
+	ALBEDO = OUTPUT_IS_SRGB ? sqrt(vapor) - sqrt(sheltered) : scatter;
 	ALPHA = visibility * falloff * cover * shell * (.66 + .083 * soot - .18 * vent.w);
+}
+
+void light() {
+	if (LIGHT_IS_DIRECTIONAL) {
+		DIFFUSE_LIGHT += vec3(ATTENUATION);
+	}
 }
