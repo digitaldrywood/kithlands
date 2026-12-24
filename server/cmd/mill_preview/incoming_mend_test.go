@@ -356,7 +356,8 @@ func TestIncomingMendStale(t *testing.T) {
 	check()
 }
 
-func TestIncomingMendNectar(t *testing.T) {
+func nectarParty(t *testing.T) (*fieldSession, *foeState) {
+	t.Helper()
 	f := marchingTrio(t)
 	f.unlock("oren")
 	f.swap("oren")
@@ -374,8 +375,43 @@ func TestIncomingMendNectar(t *testing.T) {
 	f.warp(e.point)
 	e.Chasing, e.HP, e.MaxHP = true, 1000, 1000
 	f.Target = e.ID
+	return f, e
+}
+
+func TestIncomingMendNectarThreat(t *testing.T) {
+	f, e := nectarParty(t)
+	f.clearWound(f.Lineup[tank])
+	p := f.profilePair(healer).Normal
+	p.Damage, p.Avoid, p.Threat = true, true, 70
+	setProfile(t, f, healer, "normal", p)
+	delay := f.readiness(f.ability(f.tacticSkill("mend"))).Duration
+	e.Threat[tank] = 31
+	if !f.safeBloom(healer, p) || f.safeBloomAfter(healer, p, delay) {
+		t.Fatal("expected the tank to lose its threat margin before impact")
+	}
+	f.Support[healer] = supportCast{Owner: f.Lineup[healer], ID: "mend", fieldCast: fieldCast{Remaining: delay}}
+	f.decisions[healer] = "Healing"
+	enemy := *e
+	auto := f.incomingMend()
+	manual := f.projectMendAfter(healer, false, "", delay)
+	if manual[tank] <= auto[tank] || *e != enemy || f.decisions[healer] != "Healing" {
+		t.Fatalf("manual %v, automatic %v, decision %q", manual, auto, f.decisions[healer])
+	}
+	checkMendLanding(t, f, func() {
+		for left := delay; left > impactTolerance; left -= combatStep {
+			e.decayThreat(combatStep)
+			f.advanceSupport(healer, combatStep)
+		}
+	})
+	if e.HP != enemy.HP {
+		t.Fatal("automatic Bloom exceeded its threat limit")
+	}
+}
+
+func TestIncomingMendNectar(t *testing.T) {
+	f, e := nectarParty(t)
 	f.cast("mend")
-	if f.incomingNectar(healer, false) <= 0 {
+	if f.incomingNectar(healer, false, f.Casting.Remaining) <= 0 {
 		t.Fatal("expected Nectar on an engaged target")
 	}
 	enemy := *e

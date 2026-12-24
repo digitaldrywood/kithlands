@@ -835,10 +835,10 @@ func (f *fieldSession) mendAmountsFor(i, level int, group, automatic bool, patie
 	return
 }
 
-func (f *fieldSession) bloomAllowed(i int, automatic bool) bool {
+func (f *fieldSession) bloomAllowed(i int, automatic bool, delay float64) bool {
 	if automatic {
 		if p, ok := f.activeProfile(i); ok {
-			return f.safeBloom(i, p)
+			return f.safeBloomAfter(i, p, delay)
 		}
 	}
 	return true
@@ -864,7 +864,7 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 				f.Shield = max(f.Shield, f.veilDuration(i))
 			}
 		case "bloom":
-			if f.bloomAllowed(i, automatic) {
+			if f.bloomAllowed(i, automatic, 0) {
 				for j := range f.Foes {
 					e := &f.Foes[j]
 					if f.bloomTarget(i, e) {

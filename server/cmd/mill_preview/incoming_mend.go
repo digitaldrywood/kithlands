@@ -94,9 +94,9 @@ func (f *fieldSession) previewPotion(s *fieldSkill, party []fieldMember) {
 	s.Forecast = recoveryForecast(party[i], projected.HP[i]-f.Progress.HP[i])
 }
 
-func (f *fieldSession) projectMendAfter(i int, automatic bool, patient string, delay float64) [enemyID]int {
+func (f *fieldSession) mendTimers(delay float64) map[string]float64 {
 	if delay <= 0 {
-		return f.projectMend(i, automatic, patient)
+		return nil
 	}
 	var timers map[string]float64
 	for _, id := range f.Lineup[:f.Progress.Size] {
@@ -109,18 +109,22 @@ func (f *fieldSession) projectMendAfter(i int, automatic bool, patient string, d
 			}
 		}
 	}
-	if timers == nil {
-		return f.projectMend(i, automatic, patient)
-	}
-	preview := *f
-	preview.Cooldowns = timers
-	return preview.projectMend(i, automatic, patient)
+	return timers
 }
 
-func (f *fieldSession) projectMend(i int, automatic bool, patient string) (gain [enemyID]int) {
+func (f *fieldSession) projectMend(i int, automatic bool, patient string) [enemyID]int {
+	return f.projectMendAfter(i, automatic, patient, 0)
+}
+
+func (f *fieldSession) projectMendAfter(i int, automatic bool, patient string, delay float64) (gain [enemyID]int) {
+	if timers := f.mendTimers(delay); timers != nil {
+		preview := *f
+		preview.Cooldowns = timers
+		f = &preview
+	}
 	level := f.heroLevel(f.Lineup[i])
 	amounts := f.mendAmountsFor(i, level, f.signatures(), automatic, patient)
-	projected := f.projectHealing(i, amounts, f.incomingNectar(i, automatic))
+	projected := f.projectHealing(i, amounts, f.incomingNectar(i, automatic, delay))
 	for target := range f.Progress.Size {
 		gain[target] = max(0, projected.HP[target]-f.Progress.HP[target])
 	}
@@ -147,7 +151,7 @@ func (f *fieldSession) projectHealing(i int, amounts [enemyID]int, nectar int) s
 	return projected
 }
 
-func (f *fieldSession) incomingNectar(i int, automatic bool) int {
+func (f *fieldSession) incomingNectar(i int, automatic bool, delay float64) int {
 	if f.hero(f.Lineup[i]).Trait != "bloom" {
 		return 0
 	}
@@ -157,7 +161,7 @@ func (f *fieldSession) incomingNectar(i int, automatic bool) int {
 	}
 	// Threat checks may write a companion decision. Keep that array local.
 	probe := *f
-	if !probe.bloomAllowed(i, automatic) {
+	if !probe.bloomAllowed(i, automatic, delay) {
 		return 0
 	}
 	hits := 0
