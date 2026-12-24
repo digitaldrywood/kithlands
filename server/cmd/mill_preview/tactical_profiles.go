@@ -477,11 +477,12 @@ func (f *fieldSession) safeStrikeTarget(i int, p tacticProfile, ability fieldSki
 	safe := func(e *foeState) bool {
 		preview := *e
 		f.applySparkControl(&preview, i, level)
-		if !f.threatSafe(i, p, &preview, f.sparkPower(i, level), "spark") {
+		balance := f.talentBalance(i)
+		if !f.threatSafeWithBalance(i, p, &preview, f.sparkPower(i, level), "spark", &balance) {
 			return false
 		}
 		if chain {
-			_, blocked := f.chainTarget(e, i, 15+level*2, &p)
+			_, blocked := f.chainTarget(e, i, 15+level*2, &p, balance)
 			return !blocked
 		}
 		return true

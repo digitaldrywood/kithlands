@@ -533,3 +533,78 @@ func TestProfileInterruptCoverage(t *testing.T) {
 		})
 	}
 }
+
+func TestProfileChainCarry(t *testing.T) {
+	for _, tc := range []struct {
+		name                 string
+		power, damage, limit int
+	}{
+		{"hold", 6, 34, 33},
+		{"release", 10, 37, 37},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			f.unlock("kest")
+			f.unlock("mira")
+			f, first := startProfileFight(t, f)
+			track := f.Masteries["kest"]
+			track.Lessons[f.rules.Mastery.Trees.Classes["chain"].Slot] = 2
+			f.Masteries["kest"] = track
+			level := f.heroLevel("kest")
+			if level != 5 || f.talent(striker, "ambush") != .08 || !f.signatures() {
+				t.Fatal("expected level five Fletching")
+			}
+			f.Equipment = append(f.Equipment, fieldItem{OwnerID: "kest", Slot: "main_hand", Equipped: true, Power: tc.power})
+			p := f.profilePair(striker).Normal
+			p.Cooldowns = "ready"
+			p.Avoid, p.Damage, p.Threat, p.Target = true, true, 70, "focus"
+			setProfile(t, f, striker, "normal", p)
+			first.Threat[tank] = 200
+			add := &f.Foes[1]
+			add.point, add.HP, add.MaxHP, add.Chasing = first.point, 400, 400, true
+			add.Threat[tank], add.Threat[striker] = 100-tankThreat, float64(70-tc.limit)
+			before := partyFractions(f)
+			skill := fieldSkill{ID: "spark"}
+			for range 2 {
+				got := f.safeStrikeTarget(striker, p, skill, first, first)
+				if (tc.damage > tc.limit && got != nil) || (tc.damage <= tc.limit && got != first) {
+					t.Errorf("approved=%v for %d damage at %d remaining threat", got != nil, tc.damage, tc.limit)
+				}
+			}
+			if before != partyFractions(f) {
+				t.Fatal("preview spent talent fractions")
+			}
+			mana := f.Mana[striker]
+			if tc.damage > tc.limit {
+				f.assist(.1, first)
+				if f.Support[striker].Remaining > 0 || f.Mana[striker] != mana || f.Cooldowns["spark"] > 0 {
+					t.Fatal("spent resources on an unsafe bounce")
+				}
+				third := &f.Foes[2]
+				third.point, third.HP, third.MaxHP, third.Chasing = first.point, 400, 400, true
+				third.Threat = add.Threat
+				if f.safeStrikeTarget(striker, p, skill, first, first) != nil {
+					t.Fatal("rejected target changed rounding for the next candidate")
+				}
+				third.Threat[tank] += 2
+				if f.safeStrikeTarget(striker, p, skill, first, first) != first {
+					t.Fatal("skipped safe alternate target")
+				}
+				third.Chasing = false
+				add.Threat[tank] += 2
+			}
+			if f.safeStrikeTarget(striker, p, skill, first, first) != first {
+				t.Fatal("did not resume after tank gained threat")
+			}
+			f.assist(.1, first)
+			cast := f.Support[striker]
+			if cast.ID != "spark" || cast.Target != first.ID || f.Mana[striker] >= mana {
+				t.Fatal("expected one paid shot", cast, f.decisions)
+			}
+			f.assist(cast.Remaining+.01, first)
+			if got := add.MaxHP - add.HP; got != tc.damage {
+				t.Fatalf("second hit dealt %d, want %d", got, tc.damage)
+			}
+		})
+	}
+}

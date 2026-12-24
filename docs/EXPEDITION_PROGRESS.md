@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Kest’s second target
+
+At level five, Fletching adds 8% against full-health enemies. With six weapon power, the first hit leaves a fraction that raises the second hit from 33 to 34. At a 70% threat ceiling with 33 remaining, Kest now waits without paying mana or starting the cooldown. With ten weapon power, rounding on the first arrow leaves the second at 37. Kest can take the shot with exactly 37 remaining. Each possible second target starts from the same remainder. Only the actual hits change the stored balance.
+
+Run go test ./cmd/mill_preview -run '^TestProfileChainCarry$' -count=3 from server. Both cases failed when roster.go, tactical_profiles.go and profile_target_test.go from d4ebcb68 were supplied through go test -overlay. Both passed after the change, including an alternate target and a second check after the tank gained threat. The wider profile and talent tests, go vet ./cmd/mill_preview and make balance-sim passed. The separate manual Chrome drill node client/e2e/expedition-party-battle.mjs 24773 --ricochet retained Kest’s route to the watch, archer and back.
+
 ## December 24 · Gathering illustrations on demand
 
 The combined Brotli sizes of index.js, index.wasm and index.pck fell from 20,502,040 to 19,810,585 bytes. The first illustrated recipe or trade loads a separate 705,996-byte archive. Opening those illustrations on a first visit costs 14,541 additional bytes overall before headers. Mac retains the same embedded images.
