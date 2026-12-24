@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Fog over the crossings
+
+At 1f13ce7d all four Confluence districts use depth fog. The camera blends the range, density and falloff over the 32 metres around each crossing. The homelands retain their own fog modes. Compare [Fenn to Oren](proofs/expedition-haze-SIBEGYdz/pass5.webp), [Oren to Rook](proofs/expedition-haze-SIBEGYdz/pass9.webp) and [Rook to Brin](proofs/expedition-haze-SIBEGYdz/pass13.webp). Each row is one approach, with Metal before and after followed by Chrome before and after. The largest median brightness difference between renderers across these six approaches was 7 on a 255 point scale. The horizon and particle effects still switch by district.
+
+Run scripts/field_region_climate_test.gd with --climate and --sight on forward_plus and gl_compatibility. The fog checks cross each boundary both ways at one metre intervals at noon, moonlight and in rain and storms. The headless field_reef_fog_test.gd passed. FIELD_CONFLUENCE=1 with client/e2e/expedition-benchmark.mjs --compare-climate matched 38 Metal and browser camera poses. Nine packaged Mac starts passed. The local game and four idle previews served the new pack with six unchanged saves.
+
+At b8ee0be2 the starter comparison matched 27 cameras across [sun](proofs/expedition-haze-SIBEGYdz/sun.webp), [moon](proofs/expedition-haze-SIBEGYdz/moon.webp) and [weather](proofs/expedition-haze-SIBEGYdz/weather.webp). Metal is on the left of each pair. Read across from Alden, Rook and Mira to Brin, Kest and Fenn, then Vara, Oren and Sol. The widest median brightness difference was 8. These staged visits use one traveller and do not cover each founder’s HUD.
+
 ## December 24 · Boots at a slope break
 
 At eb52584f a seated founder samples the new position of the toe, heel and edges when sliding the foot forward. [Sol at the foot of the ramp](proofs/expedition-sole-KyxLhgBa/sol-8.webp) and [at the crest](proofs/expedition-sole-KyxLhgBa/sol-17.webp) show the original movement above the corrected one. Each row starts as Sol stands, followed by frames 2 and 6 of the separate first step out of the seated pose. Across [72 setups](proofs/expedition-sole-KyxLhgBa/edges.csv), 51 had at least one boot more than 3 mm underground before the change and none did after. The deepest point went from 42.776 mm to 2.048 mm below the surface. The measurement covers the boot soles or Fenn’s fluke, not the full outfit.
@@ -24,9 +32,11 @@ Run both profiles with FIELD_LANDINGS=1 FIELD_DECK_WALK=1. Use the same flags wi
 
 ## December 24 · Intercede at level 50
 
-[Oathkeeper](proofs/expedition-tint-LhguD7eP/oath.webp) keeps Pledge at 35% until Intercede unlocks. Intercede now blocks half of one incoming hit, rounded to the nearest whole point, with an eight-point minimum and at least one damage taken. Against 100 damage Pledge prevents 35 and Intercede prevents 50. The old upgrade prevented only eight. At level 50 both the forecast and the actual shield leave 250 damage from 500. The next hit is unprotected.
+The live campaign ends at level 15 with 51 talent points. TestTalentVeteranPartyCasts compared 100 casts at that cap. Five ranks raised damage from 8,500 to 9,350 and healing from 4,700 to 4,935. The tests extend the XP table for levels 50 and 60 to check scaling beyond the available campaign.
 
-[Vanguard](proofs/expedition-tint-LhguD7eP/ranks.webp) adds 2% through 10% over five ranks. In ten strikes at rank five the level 10 total went from 250 to 275 and the level 50 total went from 650 to 715. Chrome kept a combined 15% across reload.
+[Oathkeeper](proofs/expedition-tint-LhguD7eP/oath.webp) keeps Pledge at 35% until Intercede unlocks. Intercede now blocks half of one incoming hit, rounded to the nearest whole point, with an eight-point minimum and at least one damage taken. Against 100 damage Pledge prevents 35 and Intercede prevents 50. The old upgrade prevented only eight. At simulated level 50 both the forecast and the actual shield leave 250 damage from 500. The next hit is unprotected.
+
+[Vanguard](proofs/expedition-tint-LhguD7eP/ranks.webp) adds 2% through 10% over five ranks. In ten strikes at rank five the level 10 total went from 250 to 275 and the playable level 15 total went from 300 to 330. At simulated level 50 it went from 650 to 715. Chrome kept a combined 15% across reload.
 
 From server run go test ./cmd/mill_preview -count=1 -run '^Test(Talent|Hybrid)' -v. For browser checks at f62e44dc run node client/e2e/expedition-headwear.mjs PORT --finder and node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --combined with a fresh TestPartyFixture save. [Taking over Alden](proofs/expedition-tint-LhguD7eP/hybrid.webp) during the Iron Steward fight passed with node client/e2e/expedition-party-battle.mjs PORT --hybrids. The party used Lockdown, Quickstep and Intercede together. All nine local Mac starts passed creation, arrival, the opening quest and save reload. The client passed 880 tests and npm run build. The shared data validator and the separate turn-based balance smoke test passed.
 
