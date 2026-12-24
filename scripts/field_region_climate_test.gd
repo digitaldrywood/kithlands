@@ -792,6 +792,9 @@ func _run() -> void:
 	weather.add_child(camera)
 	weather.add_child(region)
 	weather.setup(region, camera)
+	if DisplayServer.get_name() != "headless":
+		for frame in 2:
+			await RenderingServer.frame_post_draw
 	_check_threats(weather)
 	var started := Time.get_ticks_usec()
 	region.setup({"areas": [], "blocks": [], "sites": [], "vault": []}, weather)
