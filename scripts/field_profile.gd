@@ -4170,8 +4170,45 @@ func _square_routes(routes: Dictionary) -> void:
 			_failed = true
 			continue
 		await _market_crossing(place, residents, workers, travelers, path)
+		await _market_stand(place, travelers)
 	for actor in travelers:
 		actor.free()
+
+
+func _market_stand(place: String, travelers: Array) -> void:
+	var id := "origin_" + place + "_9"
+	var site: Dictionary = game.sites.get(id, {})
+	if not site.has("solid"):
+		return
+	var block: Dictionary = site.solid
+	var size := Vector2(block.w, block.d)
+	var footprint := Rect2(Vector2(block.x, block.z) - size * .5, size)
+	var bounds: AABB = game.region.story_bounds.get(id, AABB())
+	var art := Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
+	if not art.has_area() or not footprint.encloses(art):
+		print("Outside stand footprint ", place, " ", art, " ", footprint)
+		_failed = true
+	var focus := bounds.get_center()
+	var side := signf(site.z - block.z)
+	for actor in travelers:
+		actor.hide()
+	var leader = travelers.front()
+	leader.update({"x": site.x, "z": site.z + side * .32, "hp": 1}, true, 0., null)
+	leader.rotation.y = PI if side > 0. else 0.
+	leader._process(1. / 60.)
+	game.camera.global_position = focus + Vector3(3.6, 3.5, side * 5.2)
+	_focus_study(focus)
+	await RenderingServer.frame_post_draw
+	_save_capture(place + "-stand")
+	if game.region.renewal:
+		game.region.restore_site(3, 1)
+		await get_tree().create_timer(.95).timeout
+		var position: Vector3 = game.region.renewal.position
+		if Vector2(position.x - focus.x, position.z - focus.z).length() > .02:
+			print("Misaligned restored stand ", place, " ", position, " ", focus)
+			_failed = true
+		await RenderingServer.frame_post_draw
+		_save_capture(place + "-restored")
 
 
 func _market_crossing(place: String, residents, workers: Array, travelers: Array, path: Array) -> void:

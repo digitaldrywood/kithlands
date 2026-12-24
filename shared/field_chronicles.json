@@ -1,5 +1,6 @@
 {
  "alden":{
+  "homecomingStand":{"x":-2.35,"z":4.05,"w":2.6,"d":2},
   "title":"The mill below the water","speaker":"Lock tender Ada",
   "clue":"Nine cuts on the key? Nine millers went below. That rope was their only way to stop the wheel. We need to drain the lower mill.",
   "question":"We can open one channel before the river rises. Where should we send the water?",
@@ -19,6 +20,7 @@
   "steps":[["Find Seta beside the mother tree","“That coal needs a shell. Head west past the forge and chip amber from the cracked terrace.”"],["Chip amber from the terrace","Each seed is wrapped in a ribbon of shed skin. The old kiln newt we call the Tollman has been keeping them warm."],["Defeat the Cinder Tollman","The great newt retreats. In the basket under its tail a seed opens like an eye."],["Seal the living coal in amber","The seed rolls uphill toward the mother tree, melting a path in the ash."],["Set the nursery stone","Red blossoms open on both sides of the path."]]
  },
  "mira":{
+  "homecomingStand":{"x":-2.15,"z":3.7,"w":2.1,"d":1.7},
   "title":"The names in the well","speaker":"Rain reader Iris",
   "clue":"The fountain stopped whispering. Now children hear its names in their sleep. The oldest child has drawn us a map.",
   "question":"Where can we record the names so the fountain may rest?",
@@ -28,6 +30,7 @@
   "steps":[["Read Iris’s dream map","“Head west past the rows of flowerpots. A white flower marks where the first name sank.”"],["Gather the listening blossom","It sings in two voices. One is a child. The other comes from the far arch."],["Defeat the Echo of Briarwell","The echo leaves behind a single drop of ink."],["Brew the ink into clear water","Every name in the well rises to the surface. The last one is my own."],["Carry the names to the nursery","Tonight the children sleep without dreaming."]]
  },
  "brin":{
+  "homecomingStand":{"x":1.7,"z":-5.55,"w":2.1,"d":1.7},
   "title":"The fourth lunch box","speaker":"Cartwright Ulla",
   "clue":"Three children came home. Four lunch boxes came up the shaft. One has a fresh chalk tally under its lid.",
   "question":"When we find the missing worker, what shall we do with the shaft?",
@@ -46,6 +49,7 @@
   "steps":[["Check the torn coat with Yara","“The scouts camp west of here. Look for rusted fern beneath the north boughs.”"],["Trace the crushed fern","Fresh paw prints lead toward an overturned pack on the lower trail."],["Defeat the Thicket Runner","Inside the pack a scout’s whistle is wrapped in an old leather strap."],["Mend the whistle strap","Two short calls answer mine. A torn banner rises through the trees."],["Guide the scouts to the eyrie","The last scout carries a rescued fledgling home."]]
  },
  "fenn":{
+  "homecomingStand":{"x":-2.45,"z":2.3,"w":2.3,"d":1.3},
   "title":"A bottle in the tide","speaker":"Diver Kes",
   "clue":"The apprentice remembers a flash of green glass. A crate of matching bottles just washed into the reef.",
   "question":"How do we keep the wrong medicine out of the next shipment?",

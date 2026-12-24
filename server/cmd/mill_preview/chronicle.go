@@ -21,6 +21,7 @@ const (
 )
 
 type chronicle struct {
+	HomecomingStand                                               *fieldRect
 	FieldOffset                                                   *point
 	Accord                                                        *accordPlan
 	Vows                                                          []vowRoute
@@ -67,6 +68,13 @@ func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
 		if room < 0 || room >= len(d.Points) {
 			return fmt.Errorf("invalid route for %s", d.ID)
 		}
+	}
+	if stand := c.HomecomingStand; stand != nil {
+		if c.Route[homecoming-fieldwork] != 0 || !stand.validStand() || !(fieldRect{W: 13 - stand.W, D: 13 - stand.D}).inside(stand.point) {
+			return fmt.Errorf("invalid homecoming stand for %s", d.ID)
+		}
+	} else if c.Route[homecoming-fieldwork] == 0 {
+		return fmt.Errorf("missing arrival square stand for %s", d.ID)
 	}
 	d.Roads = append(d.Roads, c.Roads...)
 	d.Chronicle = c
@@ -126,10 +134,8 @@ func (d storyDef) location(i int) point {
 		if i == fieldwork && d.Chronicle.FieldOffset != nil {
 			return d.Points[room].add(*d.Chronicle.FieldOffset)
 		}
-		// In the arrival square, leave the opening task accessible even
-		// after the last delivery has been set up.
-		if i == homecoming && room == 0 {
-			return d.Points[room].add(point{2.7, -1.15})
+		if stand := d.Chronicle.HomecomingStand; i == homecoming && stand != nil {
+			return d.Points[room].add(stand.point).add(stand.approach())
 		}
 		return d.Points[room].add(offsets[i-fieldwork])
 	default:

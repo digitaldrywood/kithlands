@@ -21,10 +21,22 @@ type jumpProfile struct {
 	Duration float64 `json:"duration"`
 }
 
+func (r fieldRect) approach() point {
+	distance := r.D/2 + .05
+	if r.Z > 0 {
+		distance = -distance
+	}
+	return point{Z: distance}
+}
+
+func (r fieldRect) validStand() bool {
+	return r.W > 0 && r.D > 0 && r.W < 2*interactionReach && r.D < 2*interactionReach
+}
+
 type storyDef struct {
 	Opening struct {
 		Speaker, Request, Landmark string
-		Clearance                  *struct{ W, D float64 }
+		Clearance                  *fieldRect
 		Recaps                     []string
 	}
 	Jump                      jumpProfile
@@ -138,13 +150,17 @@ func (f *fieldSession) initStories(dir string) error {
 		if prop != "" {
 			item["kind"] = "story"
 			item["prop"] = prop
+			var size *fieldRect
 			if id == story.stepID(0) {
 				item["landmark"] = story.Opening.Landmark
-				if size := story.Opening.Clearance; size != nil {
-					block := fieldRect{p.add(point{0, -size.D/2 - .05}), size.W, size.D}
-					item["solid"] = block
-					blocks = append(blocks, block)
-				}
+				size = story.Opening.Clearance
+			} else if id == story.stepID(homecoming) {
+				size = story.Chronicle.HomecomingStand
+			}
+			if size != nil {
+				block := fieldRect{p.sub(size.approach()), size.W, size.D}
+				item["solid"] = block
+				blocks = append(blocks, block)
 			}
 		}
 		buf, _ := json.Marshal(item)
@@ -190,7 +206,7 @@ func (f *fieldSession) initStories(dir string) error {
 		if d.Opening.Speaker == "" || d.Opening.Request == "" || d.Opening.Landmark == "" {
 			return fmt.Errorf("missing opening conversation for %q", d.ID)
 		}
-		if size := d.Opening.Clearance; size != nil && (size.W <= 0 || size.D <= 0 || size.W >= 2*interactionReach || size.D >= 2*interactionReach || d.Steps[0][0] == "npc") {
+		if size := d.Opening.Clearance; size != nil && (!size.validStand() || d.Steps[0][0] == "npc") {
 			return fmt.Errorf("invalid opening clearance for %q", d.ID)
 		}
 		if d.Jump.Style != d.ID || d.Jump.Height <= 0 || d.Jump.Duration <= 0 {

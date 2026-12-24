@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Clear paths to homecoming stands
+
+The Brin counter really did intersect the crossing. In world coordinates the party leader walked at z = 22.40 and the table spanned 21.65 to 22.75. [Before, after and interaction side](proofs/expedition-stands-VYSKDDHa/market.webp) shows Brin, Mira, Alden and Fenn in order. The first column looks down on the old square. The next two show the revised route and the interaction point facing the prop. The work stations now occupy solid ground outside the main crossing. The correction also keeps [Fenn’s restored dispensary](proofs/expedition-stands-VYSKDDHa/reef.webp) attached to the shelf.
+
+TestHomecomingStandClearance checks the four arrival rooms, walking and mounted detours, access from four sides, the direct approach from spawn and a save reloaded inside each stand. TestHomecomingTracker checks a hand-in after reload for every origin. TestFormationAtSquareWorkers covers the 45 return routes. The first Brin move forced a companion within 55 cm of a worker in spread formation. Moving the table closer to the hoist cleared the 82 cm threshold. The embedded Mac market profile now checks the rendered base mesh against the server footprint. It caught the Alden cart’s handles protruding by 18 cm before centering the rotated mesh.
+
+[Chrome hand-ins](proofs/expedition-stands-VYSKDDHa/browser.webp) show the tracker and reopened dialogue after relocating the stands, before the final adjustment to the cart pivot. Run node client/e2e/expedition-council.mjs PORT HERO --homecoming with --keyboard for Brin and Alden, or with touch for Mira and Fenn. These tests use isolated saves. The touch cases simulate a tablet in Chrome.
+
 ## December 24 · How rank bonuses grow with equipment
 
 Across all 12 careers, TestTalentImpactAcrossCareers checks the output of 100 actions at base amounts of 7, 100 and 500 for each rank from zero to five. Tanks gain 2% primary damage per Vanguard rank. Damage dealers gain 2% per First blood rank against an unhurt target and lose that bonus as soon as the enemy takes damage. Gentle hands gives healers 1% more healing per rank. A single rank adds seven healing over 100 small heals of seven each, even though one heal cannot show a fraction.

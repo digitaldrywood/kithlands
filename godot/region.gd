@@ -1396,8 +1396,14 @@ func story_site(site: Dictionary) -> void:
 					x = site.work_spot.x
 					z = site.work_spot.z
 					offset = 0.
-				var pose := place(evidence, x, z + offset, 1, -.18)
-				story_bounds[site.id] = pose * (library[evidence] as Mesh).get_aabb()
+				const YAW := -.18
+				var bounds := (library[evidence] as Mesh).get_aabb()
+				if site.prop == "treasure" and site.has("solid"):
+					var pivot := bounds.get_center().rotated(Vector3.UP, YAW)
+					x -= pivot.x
+					z -= pivot.z
+				var pose := place(evidence, x, z + offset, 1, YAW)
+				story_bounds[site.id] = pose * bounds
 				if evidence == "brinTrace2":
 					var siding := MeshInstance3D.new()
 					siding.mesh = preload("res://mine_fittings.gd").new("siding").siding()
@@ -1416,9 +1422,7 @@ func story_site(site: Dictionary) -> void:
 				if evidence in ["rookTrace4", "fennTrace9"]:
 					renewal = MeshInstance3D.new()
 					renewal.name = "RestoredSite"
-					renewal.position = Vector3(x, 0., z - .66)
-					renewal.position.y = footing.height(renewal.position)
-					renewal.rotation.y = -.18
+					renewal.transform = pose
 					renewal.material_override = materials.Craft
 					renewal.visibility_range_end = 31.
 					renewal.hide()
