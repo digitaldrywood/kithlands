@@ -22,12 +22,13 @@ var _deck_walk := OS.get_environment("FIELD_DECK_WALK") == "1"
 var _track_weather := _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _tide_clock := int(OS.get_environment("FIELD_TIDE_CLOCK")) if OS.has_environment("FIELD_TIDE_CLOCK") else -1
+var _sigils := OS.get_environment("FIELD_SIGILS") == "1"
 var _confluence := OS.get_environment("FIELD_CONFLUENCE") == "1"
 var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
 var _works := OS.get_environment("FIELD_CAVERNS") == "works"
 var _wards := OS.get_environment("FIELD_CAVERNS") == "wards"
 var _caverns := _works or _wards or OS.get_environment("FIELD_CAVERNS") == "1"
-var _beyond := _confluence or _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
+var _beyond := _sigils or _confluence or _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
@@ -644,6 +645,7 @@ func _tour() -> void:
 		_deck_walk = "deck_walk=1" in flags
 		_track_weather = _facades or _paving or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
+		_sigils = "sigils=1" in flags
 		_confluence = "confluence=1" in flags
 		for flag in flags:
 			if flag.begins_with("tide_clock="):
@@ -652,7 +654,7 @@ func _tour() -> void:
 		_works = "caverns=works" in flags
 		_wards = "caverns=wards" in flags
 		_caverns = _works or _wards or "caverns=1" in flags
-		_beyond = _confluence or _galleries or _caverns or _tracks or "beyond=1" in flags
+		_beyond = _sigils or _confluence or _galleries or _caverns or _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
@@ -2901,6 +2903,41 @@ func _works_views(place: String, active: String, anchor: Vector2) -> void:
 		await _capture_climate(place, key, active)
 
 
+const SIGIL_SITES := {"isle13": ["choir", 2.1], "isle8": ["forge", 2.6], "isle2": ["keel", 2.5]}
+
+
+func _sigil_study(place: String, anchor: Vector2) -> void:
+	if not game.frontier.is_visible_in_tree() or game.frontier._tiles.is_empty():
+		push_error("Missing guardian island " + place)
+		_failed = true
+		return
+	var site: Array = SIGIL_SITES[place]
+	var center := Vector3(anchor.x, .38, anchor.y + 4.5)
+	var hit := {"label": site[0], "radius": site[1], "x": center.x, "z": center.z}
+	game.camera.fov = 39.
+	game.camera.global_position = center + Vector3(1.8, 4.1, 5.6)
+	_focus_study(center)
+	await get_tree().create_timer(.4).timeout
+	for step in 3:
+		var wave := preload("res://rupture.gd").new()
+		game.powers.add_child(wave)
+		var motion := wave.release(hit, game.region.footing, step == 2)
+		motion.pause()
+		var age := .21 if step == 0 else .42
+		motion.custom_step(.62 * age)
+		await RenderingServer.frame_post_draw
+		var paint: ShaderMaterial = wave.material_override
+		var label := "%s-release%d" % [site[0], step]
+		var sample := {"site": place, "age": paint.get_shader_parameter("age"), "reduced": paint.get_shader_parameter("reduced"), "sigil": paint.get_shader_parameter("sigil")}
+		if absf(float(sample.age) - age) > .001 or sample.reduced != (step == 2) or sample.sigil != SIGIL_SITES.keys().find(place):
+			_failed = true
+			push_error("Incorrect release " + label)
+		_capture_motion(label, sample)
+		await _wait_for_capture(label)
+		motion.kill()
+		wave.free()
+
+
 func _beyond_study() -> void:
 	const Graphics := preload("res://graphics_profile.gd")
 	var anchors := {
@@ -2994,6 +3031,15 @@ func _beyond_study() -> void:
 				push_error("Missing cavern in the world packet: " + str(id))
 				_failed = true
 				return
+	elif _sigils:
+		anchors.clear()
+		for area in game.world.areas:
+			if SIGIL_SITES.has(area.id):
+				anchors[area.id] = Vector2(area.x, area.z)
+		if anchors.size() != SIGIL_SITES.size():
+			push_error("Missing guardian release sites")
+			_failed = true
+			return
 	elif _confluence:
 		anchors.clear()
 		for area in game.world.areas:
@@ -3068,6 +3114,9 @@ func _beyond_study() -> void:
 			push_error("Missing roots in the Heartwood Den")
 			_failed = true
 			return
+		if _sigils:
+			await _sigil_study(place, anchor)
+			continue
 		if _works or _wards:
 			await _works_views(place, active, anchor)
 			continue

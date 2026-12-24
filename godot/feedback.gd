@@ -906,7 +906,9 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 		paint.shader = shader
 		const Wave := preload("res://rupture.gd")
 		sample.mesh = Wave.breaker() if shader in [Wave.SURFACE, Wave.CURRENT, Wave.ACID, Wave.LEVY] else _trail_mesh
-		if shader == Wave.TOLL.PROGRAM:
+		if shader in [Wave.RECKONING, Wave.ROCKFALL]:
+			sample.mesh = Wave.rubble()
+		elif shader == Wave.TOLL.PROGRAM:
 			sample.mesh = Wave.TOLL.bell()
 		sample.material_override = paint
 		if shader != release:

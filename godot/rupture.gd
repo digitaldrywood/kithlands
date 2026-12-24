@@ -94,7 +94,7 @@ static func rubble() -> ArrayMesh:
 	return _rubble
 
 
-func release(hit: Dictionary, ground, reduced: bool, enemies: Array = []) -> void:
+func release(hit: Dictionary, ground, reduced: bool, enemies: Array = []) -> Tween:
 	position = Vector3(hit.x, 0, hit.z)
 	scale = Vector3(hit.radius, 1, hit.radius)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -129,19 +129,20 @@ func release(hit: Dictionary, ground, reduced: bool, enemies: Array = []) -> voi
 		mesh = BRIAR.swarm() if hit.label == "briar_swarm" else BRIAR.collar()
 		paint.shader = BRIAR.PROGRAM
 		paint.set_shader_parameter("season", BRIAR.TYPES[hit.label])
-		for foe in enemies:
-			if foe.id == hit.get("actor", "") and foe.get("follow_up", false) and foe.remaining > 0.:
-				paint.set_shader_parameter("next_impact", Vector3(foe.aoe_x, foe.aoe_z, foe.radius))
-				break
 	elif SIGILS.has(hit.label):
-		mesh = _plane()
+		mesh = rubble()
 		paint.shader = RECKONING
 		paint.set_shader_parameter("sigil", SIGILS[hit.label])
 	else:
 		mesh = breaker()
 		paint.shader = SURFACE
 		paint.set_shader_parameter("sea", hit.label == "surge")
-	if paint.shader in [BRIAR.PROGRAM, TOLL.PROGRAM, ROCKFALL, POUNCE, LEVY] and ground.has_method("cast_bounds"):
+	if paint.shader in [BRIAR.PROGRAM, RECKONING]:
+		for foe in enemies:
+			if foe.id == hit.get("actor", "") and foe.get("follow_up", false) and foe.remaining > 0.:
+				paint.set_shader_parameter("next_impact", Vector3(foe.aoe_x, foe.aoe_z, foe.radius))
+				break
+	if paint.shader in [BRIAR.PROGRAM, TOLL.PROGRAM, ROCKFALL, POUNCE, LEVY, RECKONING] and ground.has_method("cast_bounds"):
 		paint.set_shader_parameter("bounds", ground.cast_bounds(position))
 	paint.set_shader_parameter("reduced", reduced)
 	var bank: RefCounted = ground.grade(position)
@@ -151,3 +152,4 @@ func release(hit: Dictionary, ground, reduced: bool, enemies: Array = []) -> voi
 	var fade := create_tween()
 	fade.tween_method(func(t: float): paint.set_shader_parameter("age", t), 0., 1., .62)
 	fade.tween_callback(queue_free)
+	return fade

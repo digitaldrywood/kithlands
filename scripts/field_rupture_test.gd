@@ -50,22 +50,24 @@ func _check_den() -> void:
 	var other := echo.duplicate()
 	other.id = "other"
 	other.aoe_x = 26.
-	for quiet in [false, true]:
-		var strike := Wave.new()
-		root.add_child(strike)
-		strike.release(fire_hit, floor_grid, quiet, [other, echo])
-		var overlap: Vector3 = strike.material_override.get_shader_parameter("next_impact")
-		check(overlap.is_equal_approx(Vector3(21., 32., 2.8)), "Wrong follow-up area")
-		var stale := echo.duplicate()
-		stale.remaining = 0.
-		var clean := Wave.new()
-		root.add_child(clean)
-		clean.release(fire_hit, floor_grid, quiet, [other, stale])
-		check(clean.material_override.get_shader_parameter("next_impact") != overlap, "Stale follow-up")
-		check(strike.mesh == clean.mesh, "Extra mesh for overlap")
-		clean.free()
-		strike.free()
-	for label in ["rockfall", "dive", "howl", "levy_seal", "levy_interest", "levy_debt"]:
+	for label in ["briar_fire", "forge", "choir", "keel"]:
+		fire_hit.label = label
+		for quiet in [false, true]:
+			var strike := Wave.new()
+			root.add_child(strike)
+			strike.release(fire_hit, floor_grid, quiet, [other, echo])
+			var overlap: Vector3 = strike.material_override.get_shader_parameter("next_impact")
+			check(overlap.is_equal_approx(Vector3(21., 32., 2.8)), "Wrong follow-up area")
+			var stale := echo.duplicate()
+			stale.remaining = 0.
+			var clean := Wave.new()
+			root.add_child(clean)
+			clean.release(fire_hit, floor_grid, quiet, [other, stale])
+			check(clean.material_override.get_shader_parameter("next_impact") != overlap, "Stale follow-up")
+			check(strike.mesh == clean.mesh, "Extra mesh for overlap")
+			clean.free()
+			strike.free()
+	for label in ["rockfall", "dive", "howl", "levy_seal", "levy_interest", "levy_debt", "forge", "choir", "keel"]:
 		var strike := Wave.new()
 		root.add_child(strike)
 		strike.rotation.y = PI / 3.
@@ -242,8 +244,9 @@ func _run() -> void:
 				check(release.mesh == original, "Extra breaker")
 				check(paint.get_shader_parameter("sea") == (label == "surge"), "Wrong release")
 			else:
-				check(release.mesh == Wave.sheet and release.mesh != original, "Spill into boss sigil")
-				check(release.mesh.get_faces().size() == 160 * 14 * 6, "Wrong boss sheet")
+				check(release.mesh == Wave.rubble() and paint.shader == Wave.RECKONING, label + " missing shared facets")
+				check(release.mesh.get_surface_count() == 1, label + " extra draw")
+				check(release.mesh.get_faces().size() == 160 * 14 * 6 + Wave.STONES * 24, label + " facet count")
 				check(paint.get_shader_parameter("sigil") == labels.find(label), "Wrong boss")
 			check(paint.get_shader_parameter("reduced") == quiet, "Motion mismatch")
 			check(paint.get_shader_parameter("shelf") == ground.bank.parameters(), "Slope mismatch")
