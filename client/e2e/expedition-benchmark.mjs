@@ -223,7 +223,15 @@ const climateViews = roadDoors
                 : foundations
                   ? ["house", "hall"]
                   : ["sun", "moon", "weather"];
-if (axles) climateViews.splice(0, climateViews.length, "rest", "turn", "moon");
+if (axles)
+  climateViews.splice(
+    0,
+    climateViews.length,
+    "rest",
+    "turn",
+    "moon",
+    "cutaway",
+  );
 if (deckStride)
   climateViews.splice(
     1,
@@ -711,7 +719,9 @@ function checkClimate(views, fronts) {
             : place;
       const clear = district === "fenn" ? "Clear tide" : "Fair";
       if (
-        ((pairedClimate && !paving && !roadDoors) || view.startsWith("step")
+        ((pairedClimate && !paving && !roadDoors) ||
+        view.startsWith("step") ||
+        (axles && view === "cutaway")
           ? view !== climateViews[0] && pose === baseline
           : pose !== baseline) ||
         sample.layered !== (sample.camera.length === 17) ||
@@ -1537,7 +1547,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z0-9_]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|rest|turn|skyline|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing|step\d+)|[012]) (\{.*\})/,
+            /PROFILE ([a-z0-9_]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|rest|turn|cutaway|skyline|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing|step\d+)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)

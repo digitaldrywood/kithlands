@@ -277,7 +277,7 @@ func _process(dt: float) -> void:
 		"rook", "fenn", "mira":
 			_axle.rotation.y = _phase * .91
 		"brin":
-			_axle.position.y = BEARING.y + .38 * sin(_phase * 1.32)
+			_axle.position.y = BEARING.y + .25 * sin(_phase * 1.32)
 		"kest":
 			_axle.rotation.z = .31 * sin(_phase * 2.2)
 		"oren", "sol":

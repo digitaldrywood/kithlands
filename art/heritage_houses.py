@@ -244,11 +244,11 @@ def wall(key, name, n, c, base, trim, glow):
             )
         medallion(center + n * 0.315 + up * 3.28, 0.42, c, 6)
     if name == "Gallery":
-        bearing(key, c, trim)
+        backboard(c, trim)
     bake(key + name)
 
 
-def bearing(key, c, trim):
+def backboard(c, trim):
     hub = V((0, 2.88, -2.97))
     back = hub - front * 1.01
     for i in range(-6, 7):
@@ -267,13 +267,32 @@ def bearing(key, c, trim):
             tip = post + up * h + front * 0.086
             shaft(tip, tip + front * 0.048, 0.072, trim, 8)
         box(back + up * (s * 0.93 - 0.128), (3.38, 0.08, 0.14), trim)
-    if key in ("mira", "fenn", "rook", "brin"):
-        box(hub - front * 0.54 + up * 0.956, (0.25, 0.14, 1.36), night)
-        shaft(hub, hub + up * 0.963, 0.06, bronze)
+
+
+def bearing(key, base, trim):
+    hub = V((0, 2.88, -2.97))
+    hanging = key in ("mira", "fenn", "rook", "brin")
+    height = 3.836 if hanging else hub.y
+    depth = -3.89 if hanging else -3.978
+    crown = V((0, height, depth))
+    box(crown, (3.55, 0.166, 0.142), tone(base, 1.18))
+    for s in sides:
+        foot = V((s * 1.62, 0, -3.852))
+        box(foot + up * (height / 2), (0.163, height, 0.192), base)
+        box(foot + up * 0.084, (0.35, 0.168, 0.59), night)
+        box(foot + up * 0.21, (0.238, 0.116, 0.292), trim)
+        shaft(foot + up * 0.74, foot + front * 0.245 + up * 0.15, 0.057, bronze, 6)
+        joint = crown + right * (1.62 * s)
+        shaft(joint - up * 0.53, joint - right * (0.52 * s), 0.069, trim, 6)
+        box(joint, (0.202, 0.23, 0.19), bronze)
+        shaft(joint - front * 0.114, joint + front * 0.114, 0.049, gold, 8)
+    if hanging:
+        box(hub - front * 0.45 + up * 0.956, (0.25, 0.14, 1.23), night)
+        shaft(hub + up * (0.41 if key == "brin" else 0), hub + up * 0.963, 0.066, bronze)
         shaft(hub + up * 0.83, hub + up * 0.92, 0.125, gold)
     else:
-        shaft(back, hub, 0.096, bronze)
-        shaft(back, back + front * 0.154, 0.23, trim, 12, 0.144)
+        shaft(crown, hub, 0.096, bronze)
+        shaft(crown, crown + front * 0.154, 0.23, trim, 12, 0.144)
 
 
 def roof(key, c, base, trim, glow):
@@ -431,7 +450,7 @@ def machine(key, c, base, trim, glow):
             shaft(p, p + up * 0.33, 0.052, gold)
         shaft(o, up * 0.62, 0.073, bronze)
     if key == "brin":
-        shaft(o, up * 0.56, 0.082, bronze)
+        shaft(o, up * 0.97, 0.059, gold)
     if key == "oren":
         shaft(-right + up * 0.65, right + up * 0.65, 0.08, trim)
         shaft(-up * 0.32, up * 0.65, 0.074, bronze)
@@ -505,6 +524,7 @@ def furniture(key, c, base, trim, glow):
     box((1.24, 1.28, 4.52), (0.67, 0.45, 0.08), trim)
     for y in (1.18, 1.28, 1.38):
         box((1.24, y, 4.565), (0.412, 0.039, 0.013), base)
+    bearing(key, base, trim)
     bake(key + "Relics")
 
 

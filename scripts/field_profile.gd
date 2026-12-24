@@ -3522,10 +3522,19 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			_failed = true
 			return
 	if _axles:
-		views = ["rest", "turn", "moon"]
+		views = ["rest", "turn", "moon", "cutaway"]
 	for view in views:
 		if _axles:
 			var room = game.region._heritage
+			if view == "cutaway":
+				target = room.to_global(Vector3(0., 2., -3.55))
+				game.camera.global_position = room.to_global(Vector3(3.82, 4.3, -9.78))
+				_focus_study(target)
+				room.follow(room.global_position)
+				room._hint.hide()
+				if room._walls.Gallery.visible or not room._axle.visible:
+					push_error("Missing cutaway at " + place)
+					_failed = true
 			room._phase = 0. if view == "rest" else .55
 			room._process(0.)
 			report.look = "moon" if view == "moon" else "sun"

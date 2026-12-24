@@ -642,6 +642,16 @@ func _check_bearing(room, sky, id: String) -> void:
 	_check(wall.material_override.get_shader_parameter("wet") == 0., id + " rain behind the axle")
 	room.follow(room.to_global(Vector3.BACK * 10.))
 	_check(wall.material_override == room._outer_wall, id + " gallery facade not restored")
+	var support: MeshInstance3D = room.get_node(id + "Relics")
+	var lumber: PackedVector3Array = support.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for side in [-1., 1.]:
+		var footing := false
+		var upright := false
+		for vertex in lumber:
+			if absf(vertex.x - side * 1.62) < .19 and absf(vertex.z + 3.85) < .32:
+				footing = footing or vertex.y < .05
+				upright = upright or vertex.y >= 2.87
+		_check(footing and upright, id + " missing freestanding bearing post")
 	var axle: MeshInstance3D = room._axle
 	var finish: ShaderMaterial = axle.material_override
 	_check(not sky.surfaces.has(finish) and not finish.get_shader_parameter("wet"), id + " exposed machinery")
@@ -660,6 +670,9 @@ func _check_bearing(room, sky, id: String) -> void:
 	for i in 64:
 		room._phase = TAU * i / 32.
 		room._process(0.)
+		if id == "brin":
+			var top: float = (axle.transform * axle.get_aabb()).end.y
+			_check(top >= 3.29 and top <= 3.92 and axle.position.y < 3.29, "Lift piston separated from its sleeve")
 		for vertex in points:
 			bounds = bounds.expand(axle.transform * vertex)
 	_check(bounds.position.z > -3.93 and bounds.position.y > 1.66, id + " axle clearance " + str(bounds))
@@ -980,7 +993,14 @@ func _run() -> void:
 		_check_bearing(region._heritage, sky, id)
 		var previous_camera := camera.global_transform
 		var room = region._heritage
+		camera.global_position = room.to_global(Vector3(3.82, 4.3, -9.78))
 		room.follow(room.global_position)
+		_check(
+			not room._walls.Gallery.visible
+			and room._axle.is_visible_in_tree()
+			and room.get_node(id + "Relics").is_visible_in_tree(),
+			id + " lost supports during cutaway"
+		)
 		camera.global_position = room.to_global(Vector3(0., 3., 0.))
 		for i in 3:
 			var console: Dictionary = region.prologues[id].consoles[i]
