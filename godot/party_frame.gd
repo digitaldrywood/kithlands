@@ -183,6 +183,9 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 	var reason: String = plan.get("reason", "")
 	if reason:
 		status += "\n" + reason
+	var channel: String = plan.get("channel", {}).get("cast", "")
+	if channel and channel != reason:
+		status += "\n" + channel
 	return status
 
 
@@ -461,6 +464,12 @@ static func mana_label(amount: int, cost: int) -> String:
 	return "%d → %d" % [amount, amount - cost]
 
 
+static func _fit_label(font: Font, label: String, width: float, size: int) -> int:
+	while size > 12 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8. > width:
+		size -= 1
+	return size
+
+
 static func draw_mana(hud, bar: Rect2, member: Dictionary, cost: int, tooltip := false) -> void:
 	var amount := int(member.mana)
 	var size := 20 if not tooltip and bar.size.y >= 25. else 12
@@ -481,7 +490,7 @@ static func draw_mana(hud, bar: Rect2, member: Dictionary, cost: int, tooltip :=
 	var label := mana_label(amount, cost)
 	if tooltip and not shortfall:
 		label += " mana"
-	hud._text(bar, label, 13 if tooltip else size, Color.WHITE)
+	hud._text(bar, label, _fit_label(hud.font, label, bar.size.x, 13 if tooltip else size), Color.WHITE)
 
 
 static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
@@ -502,19 +511,20 @@ static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 			)
 			x += 6.
 		hud.canvas.draw_rect(Rect2(loss.position, Vector2(1., loss.size.y)), Color("ffe2a5"))
-	bar.size.x -= draw_aid(hud, bar, member)
+	var support := draw_aid(hud, bar, member)
+	bar.size.x -= support
 	if loss.has_area() or later.has_area():
 		var amount := "−%d" % int(member.impact_damage if loss.has_area() else member.impact_total)
-		var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 10.
+		var pt := 15 if bar.size.y >= 25. and support == 0. else 13
+		var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 8.
 		var label := Rect2(bar.end.x - width, bar.position.y, width, bar.size.y)
-		hud.canvas.draw_rect(label.grow(-1.), Color("490d09ae") if loss.has_area() else Color("533009df"))
-		hud._text(label, amount, 13, Color("ffedbf"))
+		hud.canvas.draw_rect(label, Color("490d09d9") if loss.has_area() else Color("533009df"))
+		hud.canvas.draw_rect(Rect2(label.position, Vector2(1., label.size.y)), Color("e8ae7b"))
+		hud._text(label, amount, pt, Color("ffedbf"))
 		bar.size.x -= width
 	var size := 20 if bar.size.y >= 25. else 12
-	var value := health_label(hud.font, bar.size.x, member, size)
-	while size > 12 and hud.font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > bar.size.x:
-		size -= 1
-	hud._text(bar, value, size, Color.WHITE)
+	var value := health_label(hud.font, bar.size.x - 8., member, size)
+	hud._text(bar, value, _fit_label(hud.font, value, bar.size.x, size), Color.WHITE)
 
 
 static func health_label(font: Font, width: float, member: Dictionary, size := 12) -> String:
@@ -539,10 +549,11 @@ static func draw_aid(hud, bar: Rect2, member: Dictionary) -> float:
 			return 0.
 		var badge := Rect2(bar.end.x - 46., bar.position.y, 46., bar.size.y)
 		var mint := Color("c1ffda")
-		hud.canvas.draw_rect(badge, Color("041c254f"))
-		hud.canvas.draw_rect(Rect2(badge.position + Vector2(6, 3), Vector2(3, 9)), mint)
-		hud.canvas.draw_rect(Rect2(badge.position + Vector2(3, 6), Vector2(9, 3)), mint)
-		hud._text(badge.grow_side(SIDE_LEFT, -13.), timer, 12, mint)
+		hud.canvas.draw_rect(badge, Color("04271ebf"))
+		hud.canvas.draw_rect(Rect2(badge.position, Vector2(1., badge.size.y)), mint)
+		hud.canvas.draw_rect(Rect2(badge.position + Vector2(6, floorf(bar.size.y * .5) - 4), Vector2(3, 9)), mint)
+		hud.canvas.draw_rect(Rect2(badge.position + Vector2(3, floorf(bar.size.y * .5) - 1), Vector2(9, 3)), mint)
+		hud._text(badge.grow_side(SIDE_LEFT, -11.), timer, 12, mint)
 		return badge.size.x
 	hud.canvas.draw_rect(segment, Color("11625f"))
 	var x := segment.position.x - segment.size.y
@@ -559,7 +570,8 @@ static func draw_aid(hud, bar: Rect2, member: Dictionary) -> float:
 	var pt := 15 if hud.touch else 13
 	var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 10.
 	var label := Rect2(bar.end.x - width, bar.position.y, width, bar.size.y)
-	hud.canvas.draw_rect(label.grow_individual(-1., -1., -1., -1.), Color("031e277a"))
+	hud.canvas.draw_rect(label, Color("04271ebf"))
+	hud.canvas.draw_rect(Rect2(label.position, Vector2(1., label.size.y)), Color("b5ffdc"))
 	hud._text(label, amount, pt, Color("b5ffdc"))
 	return width
 
@@ -567,10 +579,13 @@ static func draw_aid(hud, bar: Rect2, member: Dictionary) -> float:
 # A cast may continue on Auto after a handoff. Keep the mana reserve
 # visible next to its progress, including on the previous leader.
 static func draw_channel(hud, bar: Rect2, member: Dictionary, spell: Dictionary) -> void:
-	var reserve := Rect2(bar.end.x - 31., bar.position.y, 31., bar.size.y)
+	var reserve := Rect2(bar.end.x - 33., bar.position.y, 33., bar.size.y)
 	bar.size.x -= reserve.size.x + 2.
 	hud._bar(bar, spell.duration - spell.remaining + hud.age, spell.duration, Color("915e24"))
-	hud._text(bar, spell.cast, 12, hud.LIGHT)
+	var label: String = spell.cast
+	if hud.font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 8. > bar.size.x:
+		label = "Cast %.1fs" % (ceilf(maxf(0., spell.remaining - hud.age) * 10.) / 10.)
+	hud._text(bar, label, _fit_label(hud.font, label, bar.size.x, 16 if bar.size.y >= 25. else 12), hud.LIGHT)
 	hud._bar(reserve, member.mana, member.max_mana, Color("2467ae"))
 	hud._text(reserve, str(int(member.mana)), 13, Color("dcf5ff"))
 

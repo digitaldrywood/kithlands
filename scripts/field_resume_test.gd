@@ -18,6 +18,7 @@ class SoloGame extends Node:
 
 
 class HealthDisplay:
+	const LIGHT := Color.WHITE
 	var font := ThemeDB.fallback_font
 	var touch := false
 	var age := 0.
@@ -27,14 +28,17 @@ class HealthDisplay:
 		get:
 			return self
 
-	func draw_rect(rect: Rect2, color: Color) -> void:
+	func _bar(rect: Rect2, _amount: float, _limit: float, fill: Color) -> void:
+		bands[fill] = rect
+
+	func draw_rect(rect: Rect2, color: Color, _filled := true, _width := -1.) -> void:
 		bands[color] = rect
 
 	func draw_line(_from: Vector2, _to: Vector2, _color: Color, _width: float) -> void:
 		pass
 
 	func _text(rect: Rect2, text: String, pt: int, _color: Color) -> void:
-		assert(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x <= rect.size.x)
+		assert(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 8. <= rect.size.x)
 		for other in labels.values():
 			assert(not rect.intersects(other))
 		labels[text] = rect
@@ -239,6 +243,28 @@ func _initialize() -> void:
 			Frame.draw_health(display, bar, forecast)
 			assert(not display.labels.has("−54") and not display.bands.has(Color("9a551b")))
 			display.age = 0.
+		for support in [{"incoming_heal": 112}, {"auto_heal_in": 2.45}]:
+			var forecast := {"hp": 107, "max_hp": 235, "impact_damage": 118, "impact": 1.2}
+			forecast.merge(support)
+			display.labels.clear()
+			var health_bar := Rect2(81., 41., 114., 25. if touch else 15.)
+			Frame.draw_health(display, health_bar, forecast)
+			assert(display.labels.has("107") and display.labels.has("−118"))
+			assert(display.labels.has("+112" if support.has("incoming_heal") else "2.5s"))
+			for label in display.labels.values():
+				assert(health_bar.encloses(label))
+		var mana_bar := Rect2(81., 58., 114., 25. if touch else 15.)
+		var caster := {"mana": 100, "max_mana": 100}
+		for title in ["Springwell", "Veil before impact", "Bloom on safe targets"]:
+			display.labels.clear()
+			Frame.draw_channel(display, mana_bar, caster, {"duration": 1.5, "remaining": .75, "cast": title})
+			assert(display.labels.has("100"))
+			assert(display.labels.has("Springwell" if title == "Springwell" else "Cast 0.8s"))
+		for mana in [0, 100]:
+			display.labels.clear()
+			caster.mana = mana
+			Frame.draw_mana(display, mana_bar, caster, 23)
+			assert(display.labels.has("Need 23 more" if mana == 0 else "100 → 77"))
 	member.impact_damage = 99
 	assert(Frame.impact_segment(bar, member, 0.).position == bar.position)
 	member.erase("incoming_heal")
@@ -246,6 +272,9 @@ func _initialize() -> void:
 	member.erase("impact")
 	plan.order_name = "Iron Steward"
 	plan.reason = "Waiting for tank"
+	plan.channel = {"cast": "Bloom on safe targets"}
+	assert(Frame.hint(member, false, 0, false, 3).contains(plan.channel.cast))
+	plan.erase("channel")
 	member.auto_heal_in = 1.75
 	assert(Frame.auto_heal_label(member, .5) == "1.3s")
 	assert(Frame.auto_heal_label(member, 2.) == "Now")
