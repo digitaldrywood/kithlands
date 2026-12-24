@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Healing through wounds
+
+At b53c7056 Gentle hands applies to the heal remaining after the wound. Previously a 5% bonus on an 11 HP heal gave either 11 or 12, which both rounded to 8 under a normal wound and 4 under a deep wound. Over 100 heals the totals rose from 800 to 840 and from 400 to 420. Ripple and Nectar also preserve the earned fraction. Each forecast leaves the next heal untouched.
+
+From server run go test ./cmd/mill_preview -count=1 -run 'Test.*(Wound|Talent|Resonance|Ripple|Nectar|Forecast|Mend|Healing|Heal|Recovery|Potion|Drain|Technique|Vesper|Blast)' -v. All 136 tests passed. Repeat with -run '^Test(FollowThroughHealingTalents|TalentWoundedHealing|CareerRippleWarnings)$' for the expanded Mira and Oren checks with both wounds and without either. The balance simulator and go vet ./cmd/mill_preview passed.
+
+Run node client/e2e/expedition-party-battle.mjs PORT --reckoning --evade. The [first hit](proofs/expedition-wound-ecm34SDS/crest.jpg) left Rook at 41 HP. He reached 54 HP with 3.42 seconds left on the 30% penalty. The party [escaped the aftershock](proofs/expedition-wound-ecm34SDS/evaded.jpg). This Chrome replay checks wound timing and the HUD. The server tests isolate the talent bonus.
+
 ## December 24 · Compiling fewer effects for camera fades
 
 At bbfd5649 the second pass for foreground trees, thickets and boulders omits water, floor and architectural shading. The [Chrome](proofs/expedition-fade-eIXLH31l/chrome.webp) and [Metal](proofs/expedition-fade-eIXLH31l/metal.webp) views show the old shader above the new one. Run node client/e2e/expedition-turn.mjs PORT --hero=vara --winter-grove for the road, branches and rock. The three counts of isolated bright or dark pixels were 1,689, 1,314 and 1,120 before and 1,605, 1,304 and 1,142 after. The Metal comparison swapped shader code in a loaded copy of the district with the same camera at each stop. It shows scenery without the player.
