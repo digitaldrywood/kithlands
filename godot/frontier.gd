@@ -114,7 +114,11 @@ func _terrain_kit() -> void:
 	inlay.set_shader_parameter("exterior_finish", true)
 	_weather.surfaces.append(inlay)
 	exposed.append(inlay)
-	for motif in SYMBOLS:
+	inlay.set_shader_parameter("waystone", true)
+	var paving := ["65979b", "98866b", "6c554c", "8290aa"]
+	for band in SYMBOLS.size():
+		var motif: String = SYMBOLS[band]
+		library[motif] = SURFACES.pave_inlay(library[motif], Color(paving[band]).srgb_to_linear())
 		_outdoor_floors[motif] = inlay
 	for base in ["Rock", "Wood"]:
 		var finish: ShaderMaterial = materials[base].duplicate(false)

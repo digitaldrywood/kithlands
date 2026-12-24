@@ -37,6 +37,60 @@ static func weathered_slate(mesh: Mesh) -> ArrayMesh:
 	return stone
 
 
+static func pave_inlay(mesh: Mesh, stone: Color) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for i in points.size():
+		points[i].y += .008
+	var courses := [Vector3(.01, .56, 6), Vector3(.69, 1.29, 12), Vector3(1.29, 2.04, 16), Vector3(2.25, 2.46, 24), Vector3(2.65, 3.04, 32)]
+	for row in courses.size():
+		var course: Vector3 = courses[row]
+		var count := int(course.z)
+		var subdivisions := floori(96. / count)
+		for block in count:
+			var angle := TAU * (block + .5 * (row % 2)) / count
+			var wear := sin(53.7 * block + 11.9 * row)
+			var shade := stone * (1. + .112 * wear)
+			shade.a = .5
+			for step in range(-1, subdivisions + 2):
+				var edge := step < 0 or step > subdivisions
+				var fraction := float(clampi(step, 0, subdivisions)) / subdivisions
+				var inward := 1. if step <= 0 else -1.
+				var start := points.size()
+				for band in 4:
+					var rim := band == 0 or band == 3
+					var radius := course.x if band < 2 else course.y
+					var bevel := minf(.029 + wear * .007, radius * .025)
+					var theta := angle + TAU * fraction / count
+					if step <= 0 or step >= subdivisions:
+						theta += inward * (minf(.004, bevel * .2) if edge else bevel) / radius
+					if not rim:
+						radius += bevel if band == 1 else -bevel
+					var direction := Vector3(cos(theta), 0., sin(theta))
+					var tilt := direction * (-.42 if band == 0 else .42) if rim else Vector3.ZERO
+					if edge:
+						tilt += Vector3(direction.z, 0., -direction.x) * inward * .38
+					points.append(direction * radius + Vector3.UP * (-.019 if rim or edge else -.003))
+					normals.append((Vector3.UP + tilt).normalized())
+					var tint := shade.darkened(.55) if rim or edge else shade
+					colors.append(tint)
+				if step >= 0:
+					for band in 3:
+						var k := start + band
+						indices.append_array(PackedInt32Array([k - 4, k - 3, k, k, k - 3, k + 1]))
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = null
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var paved := ArrayMesh.new()
+	paved.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return paved
+
+
 static func create(materials: Dictionary, weather: Node3D) -> void:
 	for kind in (
 		[

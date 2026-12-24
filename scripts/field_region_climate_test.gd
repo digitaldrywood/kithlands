@@ -337,6 +337,30 @@ func _check_lamp_sources(area: Region, expected: int) -> void:
 	_check(count == expected, "Unexpected lamp count " + str(count))
 
 
+func _check_inlay(mesh: Mesh, motif: String) -> void:
+	_check(mesh.get_surface_count() == 1, motif + " extra paving draw")
+	var a := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var pigment: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var area := 0.
+	var lowest := INF
+	for i in points.size():
+		if pigment[i].a > .8:
+			lowest = minf(lowest, points[i].y)
+	for i in range(0, index.size(), 3):
+		if pigment[index[i]].a > .8:
+			continue
+		var v := points[index[i]]
+		var edge := points[index[i+1]] - v
+		var triangle := edge.cross(points[index[i+2]] - v)
+		if triangle.y >= 0. or v.y >= lowest:
+			_check(false, motif + " inverted or raised paver at " + str(v))
+			return
+		area -= triangle.y * .5
+	_check(area > 20. and area < 26., motif + " paving area " + str(area))
+
+
 func _check_restored_lamps(crossing: Node3D) -> void:
 	crossing._focus = Node3D.new()
 	crossing.add_child(crossing._focus)
@@ -509,7 +533,9 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	var islands := _facades(crossing, climate.environment)
 	islands.append(gate.fixed.material_override)
 	for motif in crossing.SYMBOLS:
+		_check_inlay(crossing.library[motif], motif)
 		var finish: ShaderMaterial = crossing._outdoor_floors[motif]
+		_check(finish.get_shader_parameter("waystone"), motif + " missing metal finish")
 		_check(finish.get_shader_parameter("exterior_finish") and finish.get_shader_parameter("dressed"), motif + " needs exposed cut stone")
 		var count := 0
 		for batch in crossing.get_children():

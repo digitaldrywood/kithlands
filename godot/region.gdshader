@@ -27,6 +27,7 @@ uniform bool indoor_finish;
 uniform vec3 house_size;
 uniform vec3 house_center;
 uniform bool dressed;
+uniform bool waystone;
 uniform bool kiln;
 uniform float orchard_coals = 1.;
 uniform bool bridge_span;
@@ -552,6 +553,21 @@ void fragment(){
 		AO=stone.b;
 		ROUGHNESS=clamp(stone.a-.4*sheen,.21,.96);
 		SPECULAR=.36;
+		if(waystone){
+			float oxide=smoothstep(.44,.72,.36*stain+.48*detail+.48*(1.-stone.b));
+			if(COLOR.a>.8){
+				float brass=step(COLOR.b,COLOR.g)*step(COLOR.g,COLOR.r);
+				ALBEDO=mix(ALBEDO,vec3(.055,.145,.126),brass*oxide*.65);
+				METALLIC=brass*(.5-.27*oxide);
+				ROUGHNESS=mix(.31,.62,oxide);
+				SPECULAR=.46;
+			}else{
+				vec4 fissure=texture(cleft,p*.61+cutting.xy);
+				ALBEDO*=.64+.46*fissure.b;
+				AO*=fissure.b;
+				ROUGHNESS=mix(ROUGHNESS,fissure.a,.35);
+			}
+		}
 		if(kiln){
 			// Per-face finishes from caldera_plaza. The trim is hammered,
 			// the clay porous and the worn paving dark and slightly glossy.
