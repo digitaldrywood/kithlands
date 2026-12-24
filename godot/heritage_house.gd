@@ -72,6 +72,7 @@ var _walls := {}
 var _roof: MeshInstance3D
 var _axle: MeshInstance3D
 var _light: OmniLight3D
+var _lamp_gain := 1.
 var _nodes: Array[MeshInstance3D] = []
 var _labels: Array[Label3D] = []
 var _hint := Label.new()
@@ -127,6 +128,11 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 	_light.position = Vector3(0, 3.44, -1.47)
 	_light.light_color = tone.lerp(Color("ffdcaf"), .47)
 	_light.omni_range = 9.14
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		match id:
+			"mira", "vara": _lamp_gain = 2.1
+			"oren", "kest": _lamp_gain = 1.65
+			"sol", "alden", "brin": _lamp_gain = 1.36
 	for i in 3:
 		var stone := MeshInstance3D.new()
 		add_child(stone)
@@ -209,7 +215,7 @@ func follow(point: Vector3) -> void:
 		_hint.size = Vector2(size.x * .536, 48.)
 		_hint.add_theme_font_size_override("font_size", clampi(int(size.x * .013), 13, 18))
 	_light.visible = inside
-	_light.light_energy = 2.7 if _running else 1.9
+	_light.light_energy = (2.7 if _running else 1.9) * _lamp_gain
 	for label in _labels:
 		label.visible = (
 			inside and not _combat and not _running and label.position.distance_to(p) < 5.9

@@ -194,6 +194,8 @@ def wall(key, name, n, c, base, trim, glow):
                 beam_at(x, 1.85, 0, width - 0.01, 3.7, 0.31, tone(base, u(1.43, 1.78)))
             for sign in sides:
                 p = center + tangent * x + n * 0.183 * sign + up * 1.38
+                if key == "brin" and name == "Gallery" and i == 0 and sign == -1:
+                    continue
                 if i == 1 or (name != "Entry" and i == 0 and wide):
                     opening(key, p, n * sign, c, base, trim, glow)
                 elif key in organic:
