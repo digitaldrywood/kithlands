@@ -56,8 +56,55 @@ try {
       gl.deleteShader(next);
     }
     await Promise.resolve();
+    const programs = [];
+    const create = gl.createProgram.bind(gl);
+    gl.createProgram = () => {
+      const program = create();
+      programs.push(program);
+      return program;
+    };
+    const links = [];
+    for (const mode of [
+      "\n",
+      "\n#define USE_INSTANCING\n",
+      "#define MODE_RENDER_DEPTH\n",
+    ]) {
+      const handle = schedule.program(gl);
+      const stages = [
+        [
+          gl.VERTEX_SHADER,
+          "out highp vec4 tint; void main(){tint=gl_Position=vec4(1.0);}",
+        ],
+        [
+          gl.FRAGMENT_SHADER,
+          "precision highp float;\n#ifdef USE_INSTANCING\nin vec3 tint;\n#else\nin vec4 tint;\n#endif\nout vec4 color; void main(){color=vec4(tint.xyz,1.0);}",
+        ],
+      ].map(([type, body]) => {
+        const shader = schedule.source(
+          gl,
+          schedule.create(gl, type),
+          header + mode + body,
+        );
+        schedule.compile(gl, shader);
+        schedule.attach(gl, handle, shader);
+        return shader;
+      });
+      const program = schedule.link(gl, handle);
+      const attached = gl.getAttachedShaders(program);
+      links.push([
+        gl.getProgramParameter(program, gl.LINK_STATUS),
+        stages.every((shader) => attached.includes(shader)),
+        program === handle,
+      ]);
+      gl.deleteProgram(program);
+      for (const shader of stages) gl.deleteShader(shader);
+    }
+    await Promise.resolve();
     return [
       outputs,
+      links,
+      programs.length,
+      programs.filter((p) => gl.isProgram(p)).length,
       shaders.length,
       shaders.filter((s) => gl.isShader(s)).length,
       gl.getError(),
@@ -70,7 +117,14 @@ try {
       [true, false, true],
       [false, true, true],
     ],
+    [
+      [true, true, true],
+      [false, true, false],
+      [true, true, false],
+    ],
     6,
+    0,
+    18,
     0,
     0,
   ]);

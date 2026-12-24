@@ -90,3 +90,84 @@ test("replacing source or recompiling uses the original handle", () => {
   assert.equal(gl.calls.at(-1), shader);
   assert.equal(shader.code, "revised");
 });
+
+function renderer() {
+  const programs = new Set();
+  const links = [];
+  return {
+    ...context(),
+    programs,
+    links,
+    createProgram() {
+      const handle = { stages: [] };
+      programs.add(handle);
+      return handle;
+    },
+    attachShader(handle, shader) {
+      assert(this.live.has(shader));
+      handle.stages.push(shader);
+    },
+    linkProgram(handle) {
+      links.push(handle);
+      handle.failed = handle.stages.some((shader) => shader.error);
+    },
+    deleteProgram(handle) {
+      assert(programs.delete(handle));
+    },
+  };
+}
+
+function pair(gl, code) {
+  return [compile(gl, 1, code), compile(gl, 2, code)];
+}
+
+function attach(gl, stages) {
+  const handle = scheduler.program(gl);
+  for (const stage of stages) scheduler.attach(gl, handle, stage);
+  return handle;
+}
+
+test("links each exact stage pair once and preserves a failed variant", async () => {
+  const gl = renderer();
+  for (const code of [base, instanced, depth, both]) {
+    const stages = pair(gl, code);
+    const handle = scheduler.link(gl, attach(gl, stages));
+    assert.equal(gl.links.length, 4);
+    assert(gl.programs.has(handle));
+    assert.deepEqual(handle.stages, stages);
+    assert.equal(handle.failed, code === depth);
+  }
+  await Promise.resolve();
+  assert.equal(gl.programs.size, 4);
+});
+
+test("unused links expire and changed programs link normally", async () => {
+  for (const action of ["feedback", "source", "compile", "lost", "order", "skip"]) {
+    const gl = renderer();
+    scheduler.link(gl, attach(gl, pair(gl, base)));
+    const stages = pair(gl, instanced);
+    if (action === "order") stages.reverse();
+    if (action === "compile") scheduler.compile(gl, stages[0]);
+    if (action === "source") {
+      for (const stage of stages) scheduler.source(gl, stage, "changed");
+    }
+    if (action === "lost") gl.isContextLost = () => true;
+    if (action !== "skip") {
+      const handle = attach(gl, stages);
+      if (action === "feedback") scheduler.invalidate(handle);
+      assert.equal(scheduler.link(gl, handle), handle);
+      assert.equal(gl.links.at(-1), handle);
+    }
+    await Promise.resolve();
+    assert.equal(gl.programs.size, action === "skip" ? 1 : 2);
+  }
+});
+
+test("an expired shader batch cannot be linked later", async () => {
+  const gl = renderer();
+  const stages = pair(gl, base);
+  await Promise.resolve();
+  const handle = attach(gl, stages);
+  assert.equal(scheduler.link(gl, handle), handle);
+  assert.equal(gl.links.length, 1);
+});

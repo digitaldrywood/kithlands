@@ -43,6 +43,29 @@ def recycle(source: str) -> str:
     return source
 
 
+def batch_programs(source: str) -> str:
+    init = ("program.name=id;program.maxUniformLength=program.maxAttributeLength="
+            "program.maxUniformBlockNameLength=0;program.uniformIdCounter=1;")
+    replacements = (
+        ("var program=GLctx.createProgram();" + init,
+         "var program=fieldShaders.program(GLctx);" + init),
+        ("GLctx.attachShader(GL.programs[program],GL.shaders[shader])",
+         "fieldShaders.attach(GLctx,GL.programs[program],GL.shaders[shader])"),
+        ("GLctx.transformFeedbackVaryings(program,",
+         "fieldShaders.invalidate(program);GLctx.transformFeedbackVaryings(program,"),
+        ("program=GL.programs[program];GLctx.linkProgram(program);",
+         "var id=program,original=GL.programs[id];program=fieldShaders.link(GLctx,original);"
+         "if(original!==program){" + init + "GL.programs[id]=program;}"),
+    )
+    if any(x in source for x in (".bindAttribLocation(", ".detachShader(")):
+        raise ValueError("unrecognized program state")
+    if any(source.count(old) != 1 for old, _ in replacements):
+        raise ValueError("unrecognized program bindings")
+    for old, new in replacements:
+        source = source.replace(old, new)
+    return source
+
+
 def batch_shaders(source: str) -> str:
     schedule = Path(__file__).with_name("expedition_shaders.js").read_text()
     create = "GL.shaders[id]=GLctx.createShader(shaderType);"
@@ -69,7 +92,7 @@ if __name__ == "__main__":
         print(f"Using stock Godot allocator ({error})", file=sys.stderr)
     else:
         try:
-            result = batch_shaders(result)
+            result = batch_programs(batch_shaders(result))
         except ValueError as error:
             print(f"Using stock shader compilation ({error})", file=sys.stderr)
         else:

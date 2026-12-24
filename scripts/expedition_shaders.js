@@ -2,6 +2,9 @@ const fieldShaders = (() => {
   const fresh = new WeakMap();
   const candidates = new WeakMap();
   const compiled = new WeakSet();
+  const programs = new WeakMap();
+  const groups = new WeakMap();
+  const linked = new WeakMap();
   const contexts = new WeakMap();
   const prefix =
     "#version 300 es\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define BASE_PASS\n#define APPLY_TONEMAPPING\n";
@@ -16,6 +19,7 @@ const fieldShaders = (() => {
     if (batches.get(type) !== batch) return;
     batches.delete(type);
     for (const entry of batch) gl.deleteShader(entry.shader);
+    batch.length = 0;
   }
 
   function create(gl, type) {
@@ -25,6 +29,8 @@ const fieldShaders = (() => {
   }
 
   function source(gl, shader, code) {
+    groups.delete(shader);
+    linked.delete(shader);
     compiled.delete(shader);
     candidates.delete(shader);
     const type = fresh.get(shader);
@@ -52,6 +58,8 @@ const fieldShaders = (() => {
 
   function compile(gl, shader) {
     if (compiled.delete(shader)) return;
+    linked.delete(shader);
+    groups.delete(shader);
     gl.compileShader(shader);
     const candidate = candidates.get(shader);
     candidates.delete(shader);
@@ -71,10 +79,75 @@ const fieldShaders = (() => {
       batch.push({ shader: next, code: variant });
     }
     if (batch.length) {
+      groups.set(shader, batch);
       batches.set(type, batch);
       queueMicrotask(() => discard(gl, batches, type, batch));
     }
   }
 
-  return { create, source, compile };
+  function program(gl) {
+    const handle = gl.createProgram();
+    if (handle) programs.set(handle, []);
+    return handle;
+  }
+
+  function attach(gl, handle, shader) {
+    gl.attachShader(handle, shader);
+    programs.get(handle)?.push(shader);
+  }
+
+  function invalidate(handle) {
+    programs.delete(handle);
+  }
+
+  function link(gl, handle) {
+    const pair = programs.get(handle);
+    invalidate(handle);
+    if (pair?.length !== 2 || gl.isContextLost()) {
+      gl.linkProgram(handle);
+      return handle;
+    }
+    const [a, b] = pair;
+    const ready = linked.get(a);
+    if (ready && ready === linked.get(b) && ready.a === a && ready.b === b) {
+      ready.used = true;
+      linked.delete(a);
+      linked.delete(b);
+      gl.deleteProgram(handle);
+      return ready.program;
+    }
+    gl.linkProgram(handle);
+    const first = groups.get(a);
+    const second = groups.get(b);
+    if (
+      first?.length === variants.length &&
+      second?.length === variants.length &&
+      first !== second
+    ) {
+      groups.delete(a);
+      groups.delete(b);
+      for (let i = 0; i < first.length; i++) {
+        const program = gl.createProgram();
+        if (!program) break;
+        const left = first[i].shader;
+        const right = second[i].shader;
+        gl.attachShader(program, left);
+        gl.attachShader(program, right);
+        gl.linkProgram(program);
+        const entry = { a: left, b: right, program };
+        linked.set(left, entry);
+        linked.set(right, entry);
+        queueMicrotask(() => {
+          if (!entry.used) {
+            if (linked.get(left) === entry) linked.delete(left);
+            if (linked.get(right) === entry) linked.delete(right);
+            gl.deleteProgram(program);
+          }
+        });
+      }
+    }
+    return handle;
+  }
+
+  return { create, source, compile, program, attach, invalidate, link };
 })();
