@@ -546,6 +546,25 @@ func _check_net(region: REGION, net: String, hz: int) -> void:
 	_check(pose.pull == 0., label + " did not settle")
 
 
+func _check_storefront(id: String, cloth: MeshInstance3D) -> void:
+	var emblem := cloth.get_node_or_null("TradeSign") as MeshInstance3D
+	_check(emblem != null, id + " missing trade sign")
+	if not emblem:
+		return
+	var board := cloth.transform * emblem.transform * emblem.get_aabb()
+	_check(board.position.x > 2. and board.end.x < 4., id + " sign blocks door")
+	_check(board.position.z < 4. and board.end.z > 4.9, id + " sign bracket misses lintel")
+	_check(board.position.y > 1.4 and board.end.y < 2.65, id + " sign height")
+	_check(emblem.mesh.get_surface_count() == 1 and emblem.mesh.surface_get_array_index_len(0) <= 1500, id + " sign batch")
+	var box := cloth.transform * cloth.get_aabb()
+	_check(box.size.x >= 7.99 and box.position.y > 2.35 and box.end.y < 3.2, id + " canopy clearance")
+	_check(box.position.z < 3.95 and box.end.z > 4.83, id + " canopy extent")
+	_check(cloth.mesh.get_surface_count() == 1 and cloth.mesh.surface_get_array_index_len(0) <= 7200, id + " canopy batch")
+	var points: PackedVector3Array = cloth.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	_check(points[3].y < (points[0].y + points[6].y) * .5 - .08, id + " cloth lacks sag")
+	_check(points[49].y < points[9].y - .08, id + " cloth lacks shaped hem")
+
+
 func _check_shingles(id: String, roof: MeshInstance3D, original: Node, shapes: Dictionary) -> void:
 	var base: ArrayMesh = original.get_node(str(roof.name)).mesh
 	var offset := base.surface_get_array_len(0)
@@ -938,6 +957,7 @@ func _run() -> void:
 			_check(is_instance_valid(tiles) == tiled, id + " workshop tile placement")
 			var vent := roof.get_node_or_null(id + "Vent") as MeshInstance3D
 			if house == region._workshop:
+				_check_storefront(id, house.awning)
 				_check(vent != null and vent.material_override == materials.ExteriorRock, id + " missing exposed workshop fixture")
 				if vent:
 					var vent_box: AABB = roof.transform * vent.transform * vent.get_aabb()
@@ -965,6 +985,7 @@ func _run() -> void:
 				house.follow(player)
 				_check(not house.inside and not roof.visible, id + " camera entered " + side)
 				if vent:
+					_check(not house.awning.get_node("TradeSign").is_visible_in_tree(), id + " sign visible inside")
 					_check(not vent.is_visible_in_tree(), id + " detached vent")
 				if tiles:
 					_check(not tiles.is_visible_in_tree(), id + " detached roof tiles")
@@ -974,6 +995,7 @@ func _run() -> void:
 				house.follow(player)
 				_check(roof.visible and walls[side].visible, id + " did not restore " + side)
 				if vent:
+					_check(house.awning.get_node("TradeSign").is_visible_in_tree(), id + " sign stayed hidden")
 					_check(vent.is_visible_in_tree(), id + " fixture stayed hidden")
 			var extent := Vector2(5.37, 4.37) if house == region._heritage else Vector2(4.13, 3.73)
 			for side in normals:

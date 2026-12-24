@@ -141,7 +141,8 @@ const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const patrolSites = process.env.FIELD_PATROL_SITES === "1";
 const farPlanes = process.env.FIELD_FAR_PLANES === "1";
-const shopRoofs = process.env.FIELD_SHOP_ROOFS === "1";
+const shopFronts = process.env.FIELD_SHOP_FRONTS === "1";
+const shopRoofs = shopFronts || process.env.FIELD_SHOP_ROOFS === "1";
 const foundations = shopRoofs || process.env.FIELD_FOUNDATIONS === "1";
 const roots = process.env.FIELD_ROOTS === "1";
 const rails = process.env.FIELD_RAILS === "1";
@@ -1394,6 +1395,7 @@ async function capture(dir) {
         (climate ? "&climate=1" : "") +
         (foundations ? "&foundations=1" : "") +
         (shopRoofs ? "&shop_roofs=1" : "") +
+        (shopFronts ? "&shop_fronts=1" : "") +
         (interiors ? "&interiors=1" : "") +
         (banks ? "&banks=1" : "") +
         (slopes ? "&slopes=1" : "") +

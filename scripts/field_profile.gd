@@ -31,7 +31,8 @@ var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
 var _interiors := OS.get_environment("FIELD_INTERIORS") == "1"
-var _shop_roofs := OS.get_environment("FIELD_SHOP_ROOFS") == "1"
+var _shop_fronts := OS.get_environment("FIELD_SHOP_FRONTS") == "1"
+var _shop_roofs := _shop_fronts or OS.get_environment("FIELD_SHOP_ROOFS") == "1"
 var _foundations := _shop_roofs or OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
 var _slopes := OS.get_environment("FIELD_SLOPES") == "1"
@@ -521,7 +522,8 @@ func _tour() -> void:
 		far_planes = "far_planes=1" in flags
 		if "climate=1" in flags:
 			_interiors = "interiors=1" in flags
-			_shop_roofs = "shop_roofs=1" in flags
+			_shop_fronts = "shop_fronts=1" in flags
+			_shop_roofs = _shop_fronts or "shop_roofs=1" in flags
 			_foundations = _shop_roofs or "foundations=1" in flags
 			_slopes = "slopes=1" in flags
 			_ridges = "ridges=1" in flags
@@ -2961,6 +2963,9 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			var shop: Node3D = game.region._workshop
 			target = shop.to_global(Vector3(0., 3.6, 0.))
 			var eye := Vector3(-5.8, 9., 8.) if view == "house" else Vector3(8., 6.9, -4.)
+			if _shop_fronts:
+				target = shop.to_global(Vector3(.3, 2.25, 4.15) if view == "house" else Vector3(3.12, 2.12, 4.8))
+				eye = Vector3(-1.85, 2.25, 10.5) if view == "house" else Vector3(2.22, 2.53, 6.95)
 			game.camera.global_position = shop.to_global(eye)
 			_focus_study(target)
 			report.look = "sun"

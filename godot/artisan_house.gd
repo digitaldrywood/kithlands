@@ -24,12 +24,54 @@ void vertex() {
 }
 void fragment() {
 	if (cuts_view(world, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
-	ALBEDO = COLOR.rgb * dye.rgb;
+	float seam = min(UV.x, 1. - UV.x);
+	float stitch = (1. - smoothstep(.003, .024, seam)) * smoothstep(.2, .34, fract(UV.y * 32.));
+	float hem = smoothstep(1.64, 1.68, UV.y) - smoothstep(1.77, 1.8, UV.y);
+	vec3 fabric = mix(dye.rgb, vec3(.86,.69,.42), COLOR.r);
+	float weave = sin(UV.x * 208.) * sin(UV.y * 292.);
+	float fade = clamp(1. - max(fwidth(UV.x) * 56., fwidth(UV.y) * 82.), 0., 1.);
+	ALBEDO = mix(fabric, vec3(.92,.56,.16), max(hem, stitch) * .8) * COLOR.g * (1. + .075 * weave * fade);
 	ROUGHNESS = .89;
 }
 """
 var awning: MeshInstance3D
 var flame: OmniLight3D
+
+
+class Canopy extends "res://wild_carving.gd":
+	func drape(style: String) -> ArrayMesh:
+		var count := 12 if style == "Copper" else 10 if style == "Jade" else 16
+		for panel in count:
+			for col in 9:
+				var u := col / 8.
+				var x := 8. * (panel + u) / count - 4.
+				var fold := sin(u * PI)
+				var sag := .04 * cos(x * PI * .5)
+				var depth := .12 * fold
+				match style:
+					"Ash":
+						depth = .15 * (1. - absf(2. * u - 1.))
+					"Jade":
+						depth = .17 * sqrt(maxf(0., 1. - pow(2. * u - 1., 2.)))
+				for row in 10:
+					var t := minf(row / 6., 1.)
+					var drop := maxf(0., (row - 6.) / 3.)
+					var y := 3.12 - .31 * t - .115 * sin(t * PI) - t * (sag + .033 * fold)
+					var z := 3.83 + .96 * t
+					y -= drop * (.16 + depth)
+					z += drop * (.046 + .058 * fold) + .024 * sin(drop * PI)
+					var slope := -.31 - .115 * PI * cos(t * PI) - sag - .033 * fold
+					var n := Vector3(.033 * PI * cos(u * PI) * t, .96, -slope)
+					if row >= 6:
+						n = Vector3(-.21 * cos(u * PI), .22 if row > 6 else .72, 1.)
+					var k := _points.size()
+					_points.append(Vector3(x, y, z))
+					_normals.append(n.normalized())
+					_texcoords.append(Vector2(u, t + drop))
+					_paint.append(Color(.87 if panel % 2 else .015, .62 + .29 * fold + .08 * t, 0.))
+					if col and row:
+						_indices.append_array(PackedInt32Array([k-11, k-1, k, k-11, k, k-10]))
+		return finish()
 
 
 func open_shop(
@@ -79,11 +121,15 @@ func open_shop(
 			roof = piece
 		elif section == "Silk":
 			awning = piece
+			piece.transform = Transform3D.IDENTITY
+			piece.mesh = Canopy.new(id + "-canopy").drape(colors[0])
 			var dyed := ShaderMaterial.new()
 			dyed.shader = Shader.new()
 			dyed.shader.code = SILK
 			dyed.set_shader_parameter("dye", Color(colors[1]).darkened(.1))
 			piece.material_override = dyed
+	var emblem := preload("res://artisan_sign.gd").build(awning, station, id)
+	emblem.position = Vector3(3.12, 2.025, 4.88)
 	var vent := kit.get_node(id + "Vent") as MeshInstance3D
 	vent.owner = null
 	vent.reparent(roof, false)
