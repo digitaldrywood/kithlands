@@ -95,6 +95,17 @@ func _check_bracers(attire: Node3D, hero: String) -> void:
 		var axis := Vector3(.068 * sign_x, -.932, .36).normalized()
 		var size: float = attire.relics.harness.HAND_SIZE.get(hero, 1.)
 		var label: String = hero + " " + side
+		var arrays := cuff.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		check(indices.size() > vertices.size(), label + " lacks shared cuff vertices")
+		var smooth := 0
+		for i in vertices.size():
+			var radial := vertices[i].slide(axis).normalized()
+			if radial.dot(normals[i].slide(axis).normalized()) > .9999:
+				smooth += 1
+		check(smooth >= 48, label + " faceted wrist shading")
 		var radius := 0.
 		for vertex in cuff.mesh.get_faces():
 			var point: Vector3 = cuff.transform * vertex

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Rounded wrist guards
+
+On Alden, the highlight across [the old cuff](proofs/expedition-resources-X9wMAJIj/bracers.webp) broke at every flat face. The [Chrome](proofs/expedition-guards-dW7ZH2xy/chrome.webp) and [Metal](proofs/expedition-guards-dW7ZH2xy/metal.webp) close-ups now show continuous highlights across the curved plates. Leather straps have a turned edge and the metal bands have beveled rims. The same shading applies to the round parts of collar pins. The rigid ornaments and fingers still have visible angular edges.
+
+Run FIELD_QUIVERS=1 with the profile benchmark in Chrome and on Mac. Each grid shows Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. The headless field_inspection_test.gd checks that each cuff shares vertices and has radial normals. All 64 mounted cases in field_jump_test.gd -- --bracers passed, along with field_finish_test.gd, field_thumb_test.gd, field_limb_test.gd, field_outfit_motion_test.gd, 880 client tests and the client build.
+
 ## December 24 · Gathering after training
 
 At Kingfisher Camp, click River mint with no professions and learn Herbalism. [Gather mint](proofs/expedition-harvest-C6kL9B85/trained.webp) replaces Learn Herbalism while that plant is still available. Close Crafting and [F now targets mint](proofs/expedition-harvest-C6kL9B85/return-key.webp) ahead of the flax plot and rest stop. Either action [puts one mint in Bags](proofs/expedition-harvest-C6kL9B85/done.webp). Learning alone collects nothing. Reopen K and choose Trades to manage the profession.

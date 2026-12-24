@@ -310,6 +310,7 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 		if node.visible:
 			_begin()
 			_cuff(1.0 if side == "R" else -1.0, equipped.get("wrist_material", ""))
+			_art.index()
 			node.mesh = _art.commit()
 	_armor = equipped.get("armor", "")
 	_worn = equipped
@@ -388,12 +389,28 @@ func _band(start: Vector3, end: Vector3, r: float, tip: float, color: Color, glo
 		tangent = normal.cross(Vector3.UP)
 	tangent = tangent.normalized()
 	var bitangent := normal.cross(tangent)
-	for j in 12:
-		var t := j * TAU / 12
-		var a := tangent * cos(t) + bitangent * sin(t)
-		var b := tangent * cos(t + TAU / 12) + bitangent * sin(t + TAU / 12)
-		_face(start + a * r, start + b * r, end + b * tip, color, glow)
-		_face(start + a * r, end + b * tip, end + a * tip, color, glow)
+	var sides := 24 if r > .07 else 12
+	var slope := (r - tip) / start.distance_to(end)
+	_art.set_color(color.srgb_to_linear())
+	var a := tangent
+	for j in sides:
+		var t := (j + 1) * TAU / sides
+		var b := tangent if j + 1 == sides else tangent * cos(t) + bitangent * sin(t)
+		var na := (a + normal * slope).normalized()
+		var nb := (b + normal * slope).normalized()
+		_band_vertex(start + a * r, na, glow)
+		_band_vertex(start + b * r, nb, glow)
+		_band_vertex(end + b * tip, nb, glow)
+		_band_vertex(start + a * r, na, glow)
+		_band_vertex(end + b * tip, nb, glow)
+		_band_vertex(end + a * tip, na, glow)
+		a = b
+
+
+func _band_vertex(point: Vector3, normal: Vector3, glow: float) -> void:
+	_art.set_normal(normal)
+	_art.set_uv(Vector2(glow, point.y * 4))
+	_art.add_vertex(point)
 
 
 func _cuff(side: float, fabric: String) -> void:
@@ -432,7 +449,8 @@ func _cuff(side: float, fabric: String) -> void:
 			var u := float(i) / (loops - 1)
 			var edge := p + d * (.14 * u - .086)
 			var radius := w * (1.16 - u * .18)
-			_band(edge, edge + d * .026, radius, radius, _cloth.darkened(.16))
+			_band(edge, edge + d * .023, radius, radius, _cloth.darkened(.16))
+			_band(edge + d * .023, edge + d * .027, radius, radius - .005, _cloth.darkened(.32))
 			_band(edge, edge + d * .005, radius + .001, radius + .001, _gold, .2)
 			_gem(edge + Vector3.RIGHT * radius * side + d * .013, d * .012, .009, _gold, .21)
 		return
@@ -442,7 +460,9 @@ func _cuff(side: float, fabric: String) -> void:
 		var edge := p + d * (j * .20 / lames - 0.10)
 		var r := w * (1.16 - j * .29 / lames)
 		_band(edge, edge + d * (.20 / lames - .002), r, r * (1. - .22 / lames), _cloth, 0.13)
-		_band(edge - d * 0.005, edge + d * 0.006, r, r * 1.01, _gold, 0.24)
+		_band(edge - d * .005, edge - d * .002, r * .96, r * 1.015, _gold.darkened(.28), .12)
+		_band(edge - d * .002, edge + d * .003, r * 1.015, r * 1.015, _gold, .24)
+		_band(edge + d * .003, edge + d * .006, r * 1.015, r * .99, _gold.lightened(.12), .21)
 		_gem(edge + Vector3.BACK * r + d * 0.024, d * 0.012, 0.009, _gold, 0.17)
 	_band(p + d * 0.096, p + d * 0.108, w * 0.92, w * 0.83, _gold, 0.17)
 	var outer := p + Vector3.RIGHT * w * side
