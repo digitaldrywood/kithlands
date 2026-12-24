@@ -1,5 +1,6 @@
 // Inspect the actual browser compositor around a cold resume and a reload.
 // The save and persistent browser profile are private to this run.
+import { frameStats, recordDraws } from "./expedition-frames.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
@@ -83,7 +84,9 @@ try {
   const errors = [];
   const retry = process.argv.includes("--retry");
   // Routing disables Chromium's HTTP cache. Keep timing runs unmodified.
-  const timing = tablet || process.argv.includes("--timing");
+  const fieldFrames = process.argv.includes("--field-frames");
+  const timing = tablet || fieldFrames || process.argv.includes("--timing");
+  if (fieldFrames) await recordDraws(page, false);
   assert(!(timing && retry), "Use --retry separately from --timing");
   const worlds = JSON.parse(
     readFileSync(join(build, "game/world_index.json"), "utf8"),
@@ -243,10 +246,28 @@ try {
         .filter((r) => r.end <= reveal)
         .reduce((sum, r) => sum + r.transferred, 0);
       console.log(run, "bytes", totals, "by reveal", atReveal);
+      let draws;
+      if (fieldFrames) {
+        await page.evaluate(() => (window.sceneFrames.length = 0));
+        await page.waitForFunction(() => window.sceneFrames.length >= 181);
+        draws = frameStats(
+          await page.evaluate(() => window.sceneFrames.slice(0, 181)),
+        );
+        console.log(run, "draws", JSON.stringify(draws));
+      }
       writeFileSync(
         join(dir, run + ".json"),
         JSON.stringify(
-          { hero, network, reveal, handoff, atReveal, totals, resources },
+          {
+            hero,
+            network,
+            reveal,
+            handoff,
+            atReveal,
+            totals,
+            resources,
+            draws,
+          },
           null,
           2,
         ),
