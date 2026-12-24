@@ -145,15 +145,26 @@ void fragment() {
 			light = v < 1. ? rings + crack : spark + .48*trace(shard,.026)*step(h,head);
 			veil = v < 1. ? .33 : .55*pow(1.-h,4.);
 		} else {
-			tint = vec3(.01,.32,.36);
+			tint = OUTPUT_IS_SRGB ? vec3(.025,.17,.25) : vec3(.003,.046,.094);
 			glint = vec3(1.68,1.23,.47);
 			float ray = abs(fract(a*8./TAU+.5)-.5);
 			float point = v + 2.7*ray - .70 - .18*cos(a*4.);
 			float needle = trace(point,.014) + .55*trace(ray,.012)*step(point,0.);
-			float fold = .65 + .21*sin(4.*a - t*3.);
-			float sail = trace(h-fold,.014) + .5*trace(h-fold+.09,.01);
-			light = v < 1. ? needle + edge : sail*crest;
-			veil = v < 1. ? .21 + .22*step(point,0.) : (.11+.47*crest)*(1.-smoothstep(fold-.3,fold,h));
+			float eddy = sin(21.*a + 8.*h - 4.*t + 1.2*sin(11.*a - 9.*h));
+			float fold = .65 + .21*sin(4.*a - t*3.) + .035*eddy;
+			float lip = fold - h;
+			float spray = smoothstep(.18, .94, eddy) * trace(lip-.074,.033);
+			float foam = trace(lip,.018) + .43*trace(lip-.09,.009) + .48*spray;
+			float swell = smoothstep(.05,.78,crest);
+			if (v < 1.) {
+				light = needle + edge;
+				veil = .16 + .24*step(point,0.) + .42*smoothstep(.72,.94,v);
+			} else {
+				tint += vec3(.01,.20,.23) * (1.-smoothstep(.06,.38,lip)) * (.55+.45*eddy);
+				glint = vec3(.74,1.28,1.46);
+				light = foam * swell;
+				veil = (.21+.5*swell)*(1.-smoothstep(fold-.09,fold+.035,h));
+			}
 		}
 		ALBEDO = mix(tint, glint, clamp(light,0.,1.));
 		ALPHA = min(.96,veil+.78*light) * smoothstep(.025,.24,v)
