@@ -184,6 +184,36 @@ func TestCareerSoloMend(t *testing.T) {
 	}
 }
 
+func TestCareerSoloMendCadence(t *testing.T) {
+	for _, haste := range []float64{0, 3, 5} {
+		f := fresh(t)
+		f.changeClass("alden:spring")
+		f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])
+		trainNode(t, f, "alden", 5)
+		if f.talent(0, "tempo") <= 0 {
+			t.Fatal("missing tempo rank")
+		}
+		_, e := startProfileFight(t, f)
+		f.Attack[0], f.Haste = 0, haste
+		half := f.member(f.Progress, 0).MaxHP / 2
+		var turns string
+		for tick := 0; tick < 200 && len(turns) < 3; tick++ {
+			f.Progress.HP[0] = half
+			before := e.HP
+			f.fight(combatStep)
+			if f.Progress.HP[0] > half {
+				turns += "H"
+			}
+			if e.HP < before {
+				turns += "A"
+			}
+		}
+		if turns != "HAH" {
+			t.Errorf("haste %gs at half health, expected heal, attack, heal, got %s", haste, turns)
+		}
+	}
+}
+
 func TestCareerSoloMendDamageThreshold(t *testing.T) {
 	f := fresh(t)
 	f.changeClass("alden:spring")

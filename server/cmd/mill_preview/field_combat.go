@@ -1472,6 +1472,9 @@ func (f *fieldSession) fight(dt float64) {
 		case role == healer:
 			f.hit(target, i, f.healerStrike(i), "attack")
 			f.Attack[i] = healerAttackInterval
+			if f.Progress.Size == 1 && target.HP < hp {
+				delete(f.Cooldowns, "solo-mend")
+			}
 		}
 		f.Attack[i] = max(0, f.Attack[i]-carry)
 		if target.HP < hp {
