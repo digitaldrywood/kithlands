@@ -596,12 +596,28 @@ func TestProfileChainCarry(t *testing.T) {
 			if f.safeStrikeTarget(striker, p, skill, first, first) != first {
 				t.Fatal("did not resume after tank gained threat")
 			}
-			f.assist(.1, first)
+			hold := add.Threat
+			f.assist(combatStep, first)
+			if f.channeling(striker) || f.Mana[striker] != mana || f.Cooldowns["spark"] > 0 || f.decisions[striker] != "Holding for threat" {
+				t.Fatal("a bounce safe now would cross the cap before landing", f.decisions)
+			}
+			if add.Threat != hold || before != partyFractions(f) {
+				t.Fatal("threat forecast changed the target or consumed talent fractions")
+			}
+			add.Threat[tank] += 8
+			f.assist(combatStep, first)
 			cast := f.Support[striker]
 			if cast.ID != "spark" || cast.Target != first.ID || f.Mana[striker] >= mana {
 				t.Fatal("expected one paid shot", cast, f.decisions)
 			}
-			f.assist(cast.Remaining+.01, first)
+			for remaining := cast.Remaining; remaining > impactTolerance; remaining -= combatStep {
+				f.threatTarget(first, combatStep)
+				f.threatTarget(add, combatStep)
+				f.assist(combatStep, first)
+			}
+			if percent := f.threatPercent(striker, add, 0); percent > p.Threat {
+				t.Fatalf("bounce reached %d%% threat with a %d%% cap", percent, p.Threat)
+			}
 			if got := add.MaxHP - add.HP; got != tc.damage {
 				t.Fatalf("second hit dealt %d, want %d", got, tc.damage)
 			}

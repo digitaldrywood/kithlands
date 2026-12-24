@@ -963,11 +963,26 @@ func (f *fieldSession) threatCandidate(e *foeState, i int) bool {
 	return (intercept || e.Threat[i] > 0 && at.dist(e.point) <= pursuitRange) && f.mesh.clear(e.point, at)
 }
 
+func (e *foeState) decayThreat(dt float64) {
+	for i := range e.Threat {
+		e.Threat[i] *= max(0, 1-dt*.16)
+	}
+}
+
+func (e *foeState) forecastThreat(duration float64) {
+	stun := e.Stun
+	for remaining := duration; remaining > impactTolerance; remaining -= combatStep {
+		if stun > 0 {
+			stun -= combatStep
+			continue
+		}
+		e.decayThreat(combatStep)
+	}
+}
+
 func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
 	if dt > 0 {
-		for i := range f.Progress.Size {
-			e.Threat[i] *= max(0, 1-dt*.16)
-		}
+		e.decayThreat(dt)
 	}
 	return f.leadingThreat(e, f.Shield > 0)
 }

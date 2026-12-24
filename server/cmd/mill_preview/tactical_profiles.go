@@ -474,15 +474,17 @@ func (f *fieldSession) allowSkill(i int, p tacticProfile, m tacticMove, s fieldS
 func (f *fieldSession) safeStrikeTarget(i int, p tacticProfile, ability fieldSkill, preferred, focus *foeState) *foeState {
 	level := f.heroLevel(f.Lineup[i])
 	chain := f.signatures() && f.hero(f.Lineup[i]).ClassID == "chain"
+	duration := f.trainedValues(ability).Duration
 	safe := func(e *foeState) bool {
 		preview := *e
+		preview.forecastThreat(duration)
 		f.applySparkControl(&preview, i, level)
 		balance := f.talentBalance(i)
 		if !f.threatSafeWithBalance(i, p, &preview, f.sparkPower(i, level), "spark", &balance) {
 			return false
 		}
 		if chain {
-			_, blocked := f.chainTarget(e, i, 15+level*2, &p, balance)
+			_, blocked := f.chainTarget(e, i, 15+level*2, &p, balance, duration)
 			return !blocked
 		}
 		return true

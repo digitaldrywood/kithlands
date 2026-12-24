@@ -895,3 +895,57 @@ func TestProfileHealerDamageHandoff(t *testing.T) {
 		t.Fatal("saved an attack for disabled healing", f.decisions, f.Attack, e.Remaining)
 	}
 }
+
+func TestProfileWildfireThreatAtImpact(t *testing.T) {
+	for _, mode := range []string{"avoid", "safe", "stunned", "manual", "risk"} {
+		t.Run(mode, func(t *testing.T) {
+			f, e := profileParty(t)
+			p := f.profilePair(striker).Normal
+			p.Cooldowns, p.Avoid, p.Threat = "ready", mode != "risk", 99
+			setProfile(t, f, striker, "normal", p)
+			skill := f.readinessAt(f.ability(f.tacticSkill("spark")), e, true)
+			if skill.Reason != "" || skill.Duration <= 0 {
+				t.Fatal("expected a ready Wildfire cast", skill)
+			}
+			_, strike := f.projectAttack(striker, e, f.sparkPower(striker, f.heroLevel(f.Lineup[striker])), "spark")
+			e.Threat[tank] = strike + 1 - tankThreat
+			if mode == "safe" {
+				e.Threat[tank] += 8
+			} else if mode == "stunned" {
+				e.Stun = skill.Duration
+			}
+			instant := skill
+			instant.Duration = 0
+			if f.safeStrikeTarget(striker, p, instant, e, e) != e {
+				t.Fatal("instant damage should still be safe", e.Threat, strike)
+			}
+			mana, hp := f.Mana[striker], e.HP
+			if mode == "manual" {
+				f.cast("spark")
+			} else {
+				f.assist(combatStep, e)
+			}
+			if mode == "avoid" && !f.channeling(striker) {
+				if f.Mana[striker] != mana || f.Cooldowns["spark"] > 0 || f.decisions[striker] != "Holding for threat" {
+					t.Fatal("holding spent resources or gave no reason", f.Mana, f.Cooldowns, f.decisions)
+				}
+				return
+			}
+			if !f.channeling(striker) || f.Mana[striker] != mana-float64(skill.Cost) {
+				t.Fatal("expected one paid Wildfire", f.Mana, f.decisions)
+			}
+			for elapsed := 0.; elapsed+impactTolerance < skill.Duration; elapsed += combatStep {
+				f.fight(combatStep)
+			}
+			if e.HP >= hp || f.channeling(striker) {
+				t.Fatal("Wildfire did not land")
+			}
+			if mode == "avoid" {
+				t.Fatalf("unsafe Wildfire spent mana, resulting threat %v, victim %d", e.Threat, f.leadingThreat(e, false))
+			}
+			if (f.leadingThreat(e, false) == tank) != (mode == "safe" || mode == "stunned") {
+				t.Fatal("unexpected threat leader", e.Threat)
+			}
+		})
+	}
+}

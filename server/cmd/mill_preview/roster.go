@@ -935,17 +935,21 @@ func (f *fieldSession) sparkPower(i, level int) int {
 	}
 }
 
-func (f *fieldSession) chainTarget(target *foeState, actor, power int, profile *tacticProfile, balance talentFractions) (secondary *foeState, blocked bool) {
+func (f *fieldSession) chainTarget(target *foeState, actor, power int, profile *tacticProfile, balance talentFractions, delay float64) (secondary *foeState, blocked bool) {
 	decision := f.decisions[actor]
 	for j := range f.Foes {
 		e := &f.Foes[j]
 		if e == target || e.HP <= 0 || !e.Chasing || e.Returning || e.dist(target.point) > 5 || !f.mesh.clear(e.point, target.point) {
 			continue
 		}
-		candidate := balance
-		if profile != nil && !f.threatSafeWithBalance(actor, *profile, e, power, "spark", &candidate) {
-			blocked = true
-			continue
+		if profile != nil {
+			candidate := balance
+			preview := *e
+			preview.forecastThreat(delay)
+			if !f.threatSafeWithBalance(actor, *profile, &preview, power, "spark", &candidate) {
+				blocked = true
+				continue
+			}
 		}
 		f.decisions[actor] = decision
 		return e, false
@@ -1004,7 +1008,7 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 			return
 		}
 		power := 15 + level*2
-		if other, _ := f.chainTarget(target, i, power, profile, f.talentBalance(i)); other != nil {
+		if other, _ := f.chainTarget(target, i, power, profile, f.talentBalance(i), 0); other != nil {
 			from := ""
 			if target.HP < before {
 				from = target.ID
