@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Boarding deck contact
+
+At 60bed9d5 the landing test puts the walker on the boards at [Brine](proofs/expedition-deck-TXMVLKGY/brine.webp), [Rowan](proofs/expedition-deck-TXMVLKGY/rowan.webp), [Clinker](proofs/expedition-deck-TXMVLKGY/clinker.webp) and [Rime](proofs/expedition-deck-TXMVLKGY/rime.webp). Each pair shows Metal above Chrome, standing at left and partway through one step at right. The [32 local light samples](proofs/expedition-deck-TXMVLKGY/light.csv) are darker beside the boots than on nearby planks. The right reference in the weather view moved off the trailing boot onto open deck. These poses check visible contact. A full stride still needs motion review.
+
+Run both profiles with FIELD_LANDINGS=1 FIELD_DECK_WALK=1. Use the same flags with FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT METAL_LOG NATIVE_PREFIX. All eight camera pairs matched. The comparison checks for missing samples and reports a failure if neither boot casts a visible shadow. The separate headless field_stride_test.gd passed support, cadence, pivots, six falls and respawn.
+
 ## December 24 · Intercede at level 50
 
 [Oathkeeper](proofs/expedition-tint-LhguD7eP/oath.webp) keeps Pledge at 35% until Intercede unlocks. Intercede now blocks half of one incoming hit, rounded to the nearest whole point, with an eight-point minimum and at least one damage taken. Against 100 damage Pledge prevents 35 and Intercede prevents 50. The old upgrade prevented only eight. At level 50 both the forecast and the actual shield leave 250 damage from 500. The next hit is unprotected.

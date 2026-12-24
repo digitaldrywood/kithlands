@@ -478,15 +478,22 @@ function doorwayLuma(file, glass) {
 }
 
 function deckContact(key, browserFile, nativeFile) {
+  const pose = landings ? key.slice(key.indexOf("-") + 1) : key;
+  const flatDeck = [
+    [484, 506, 383, 496],
+    [714, 534, 871, 549],
+  ];
   const marks = {
+    "climate-near": flatDeck,
+    "climate-weather": [
+      [624, 474, 496, 470],
+      [890, 550, 588, 547],
+    ],
     "brin-climate-near": [
       [484, 496, 383, 486],
       [714, 524, 835, 536],
     ],
-    "oren-climate-near": [
-      [484, 506, 383, 496],
-      [714, 534, 871, 549],
-    ],
+    "oren-climate-near": flatDeck,
     "brin-climate-weather": [
       [624, 464, 496, 460],
       [890, 532, 748, 517],
@@ -495,7 +502,7 @@ function deckContact(key, browserFile, nativeFile) {
       [624, 474, 496, 470],
       [890, 542, 748, 527],
     ],
-  }[landings ? key.replace(/^[^-]+/, "oren") : key];
+  }[pose];
   if (!marks) return;
   const samples = (file) => {
     const pixels = execFileSync("magick", [
@@ -595,6 +602,13 @@ function compareExposure(keys, report, prefix) {
     const contact = deckWalk
       ? deckContact(key, browserFile, nativeFile)
       : undefined;
+    if (landings && deckWalk) {
+      if (!contact) throw Error("Missing boot samples for " + key);
+      for (const [renderer, pair] of Object.entries(contact)) {
+        if (pair.every((patch) => patch.shadow >= patch.deck))
+          failures.push(key + " missing both boot shadows in " + renderer);
+      }
+    }
     console.log(
       JSON.stringify({ key, web, metal, pixelError, floor, contact }),
     );
