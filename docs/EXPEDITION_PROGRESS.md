@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Robes in the saddle
+
+At 2a016e9e a rider’s robe trails the upward push, rises during the descent and drops as the mount absorbs the landing. The [Mac descent comparison](proofs/expedition-hems-Z12Q60Uj/descent.webp) shows Rook in starter cloth and Mira with an equipped apron. The upper pair used a fixed 24.5 cm gather throughout the jump. Below, the cloth has lifted another 6.8 cm before the hooves touch down. The [four moments in flight](proofs/expedition-hems-Z12Q60Uj/flight.webp) follow each rider from takeoff into recovery. These are garment controls in model space. The final silhouette also follows the legs and saddle.
+
+Set STUDIO_OUT to a fresh output directory and run scripts/field_drape_test.gd with -- --robe-study in embedded Godot. The headless drape suite checks both outfits for both heroes at 30 and 120 Hz, including reduced motion at 44% of the usual lift. It checks that the apron and lining move together and return to riding height. It does not measure every point of contact between tack and clothing.
+
+For the Chrome runs set KITHLANDS_RIDER to rook or mira and run node client/e2e/expedition-mount.mjs PORT --standing-jump --close --profile with a fresh fixture. [Rook](proofs/expedition-hems-Z12Q60Uj/rook.webp) and [Mira](proofs/expedition-hems-Z12Q60Uj/mira.webp) each bought a mount, jumped, dismounted, reloaded and remounted. The browser frames are wall-clock samples. They are not synchronized to the Mac close-ups.
+
 ## December 24 · Talent bonuses during resurrection weakness
 
 At e702f1a6 the party applies percentage bonuses to the damage a strike would deal after graveyard weakness. Previously, rounding the bonus before weakness could erase it. In TestTalentWeaknessScaling, Rook's 10% ambush talent now raises 100 weakened hits from 600 to 660, 1,000 to 1,100, 3,000 to 3,300 and 9,000 to 9,900. Before this change those totals were 600, 1,020, 3,270 and 9,820. Each projected hit and its threat matched combat without spending the next fractional bonus.
