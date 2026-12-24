@@ -156,6 +156,11 @@ func _initialize() -> void:
 		var args := OS.get_cmdline_user_args()
 		check_heroes(args[1] if args.size() > 1 else directory)
 	var originals: Node = load("res://assets/region_origins.glb").instantiate()
+	for source in ["region", "region_vault", "verge", "specimens"]:
+		var base: Node = load("res://assets/" + source + ".glb").instantiate()
+		for part in base.find_children("*", "MeshInstance3D", true, false):
+			check(not originals.has_node(NodePath(part.name)), source + " model shadowed by homeland " + str(part.name))
+		base.free()
 	var heritage: Node = load("res://assets/heritage_houses.glb").instantiate()
 	var halls: Node = load("res://assets/council_halls.glb").instantiate()
 	var delta: Node = load("res://assets/sunwash.glb").instantiate()

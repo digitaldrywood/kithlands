@@ -489,6 +489,13 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	packet.weather = "Storm"
 	crossing.setup({"frontier": {"x": 480, "z": 0, "w": 160, "d": 320}, "areas": []}, climate.environment)
 	crossing._terrain_kit()
+	var valley := Region.KIT.instantiate()
+	var lodge: Mesh = valley.get_node("Lodge").mesh
+	for landscape in [region, roads, crossing]:
+		_check(landscape.library.get("Lodge") == lodge, "Lost the timber lodge in " + landscape.get_script().resource_path)
+	var quarry_gate: String = preload("res://homeland_trades.gd").GATES.brin
+	_check(region.library.has(quarry_gate) and region.library[quarry_gate] != lodge, "Missing separate quarry entrance")
+	valley.free()
 	for z in [-40., 120.]:
 		crossing._route({"x": 480., "z": z, "w": 50., "d": 10.})
 	crossing._route({"x": 520., "z": -40., "w": 10., "d": 50.})

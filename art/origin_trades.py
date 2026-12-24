@@ -246,7 +246,7 @@ def quarry():
             t,
         )
     medallion((0, 3.437, 4.684), 0.704, gold, 8)
-    bake("Lodge")
+    bake("QuarryPortal")
 
     # Trestle and vacant stone seat, a place for the missing shift.
     for x in [-0.742, 0.742]:

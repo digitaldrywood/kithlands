@@ -6,7 +6,7 @@ const GATES := {
 	"alden": "Ropewalk",
 	"rook": "BlastPortal",
 	"mira": "RainPorch",
-	"brin": "Lodge",
+	"brin": "QuarryPortal",
 	"kest": "WingGate",
 	"fenn": "ConchPortal",
 	"vara": "Scriptorium",

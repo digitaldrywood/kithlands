@@ -11,7 +11,7 @@ const GROUPS := {
 	),
 	"brin":
 	(
-		"Foundry Council Azurite Lift Lodge AbsentSeat CopperSeam CopperRail "
+		"Foundry Council Azurite Lift QuarryPortal AbsentSeat CopperSeam CopperRail "
 		+ "brinHoist brinCage brinBrake brinLever"
 	),
 	"kest": "Ranger Roost Eyrie WingGate Mews Windfall ScoutTrail",
