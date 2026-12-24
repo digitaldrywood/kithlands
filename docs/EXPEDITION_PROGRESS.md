@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 23 · District paving
+
+caa0aba1 fits five courses of cut stone beneath the metal rings. The masonry shares one surface with the original symbol. The relief follows the existing weather and lamp treatment. 90cc3821 changes compatibility stone colors. Inspect [Tide](proofs/expedition-waystones-UshsLWkz/isle24631-1.webp), [Sun](proofs/expedition-waystones-UshsLWkz/isle24631-5.webp), [Forge](proofs/expedition-waystones-UshsLWkz/isle24631-9.webp) and [Crown](proofs/expedition-waystones-UshsLWkz/isle24631-13.webp). Each row shows Metal then Chrome up close, followed by both wide views. The [causeways](proofs/expedition-waystones-UshsLWkz/isle24631-causeway5.webp) and [roads](proofs/expedition-waystones-UshsLWkz/isle1851-delta.webp) check adjacent terrain. The road cameras do not cover every wilderness landmark.
+
+[Mean absolute pixel brightness differences](proofs/expedition-waystones-UshsLWkz/isles1850.csv) across 38 shots averaged 10.76 on the old dirt, 11.51 with the first stone and 10.98 with the compatibility palette. In four close forge views the average fell from 15.10 to 11.46. The close reef average was 15.75 compared with 13.94 on dirt. The reef bell and nearby sand still look brighter in Chrome. The new surfaces have visible seams and distinct materials, but cross-renderer lighting remains open.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_region_climate_test.gd" with --rendering-method forward_plus and gl_compatibility for the geometry, surface and climate checks. Run FIELD_LUMA=1 FIELD_CONFLUENCE=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT METAL_LOG NATIVE_PREFIX on matched profile captures. Repeat with FIELD_TRACKS=1 in place of FIELD_CONFLUENCE=1. Both revisions passed the camera checks for 38 island and crossing views and 18 road views. The signed local Mac package passed creation and reload for all nine starters.
+
+On the release build, node client/e2e/expedition-return.mjs 24633 fenn --field-frames measured 18.52 seconds to first view during a concurrent benchmark. Running alone took 11.58 seconds cold and 9.87 seconds cached. The next 180 WebGL intervals averaged 57.06 and 58.12 fps with no gaps over 33.34 ms. Six saves matched before and after deployment.
+
 ## December 23 · Hushwing and the mill bats
 
 [Metal close views](proofs/expedition-hushwing-cngLjkan/dive.webp) compare the original and 674cd15a from the front, then from the side. Columns show rest, ascent, the wing fold and recovery. The upper fangs stay on the skull. The chin, lower lip and tongue rotate together about a new hinge. The jaw relaxes on interruption and collapse. The bat model grew by 18,664 bytes. Set STUDIO_DIVE=1 STUDIO_MODELS=bat and STUDIO_OUT to a fresh directory when running art/creature_studies.gd on embedded Metal. python3 scripts/rebuild_field_art.py --only nocturnes reproduced both models byte for byte.
