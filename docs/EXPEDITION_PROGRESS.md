@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Reading a heal during an attack
+
+At a818c1e2 the party frame separates current health, the next hit and the next heal. The [comparison](proofs/expedition-triage-qMkE1G7g/forecasts.webp) shows desktop above portrait touch, previous on the left and revised on the right. Rook has 41 HP with 74 damage incoming. The green cross marks the time until automatic healing. The captures differ by about a tenth of a second. The outlines had no padding in some three-digit cases even when the text fit. The 114-pixel frame now reserves four pixels on each side. Long companion cast messages show time remaining in the bar and their full text on inspection. Mana warnings scale to fit.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_resume_test.gd" --quit-after 180 and repeat with field_action_tip_test.gd. Both passed, along with all 880 client tests and npm run build. Run node client/e2e/expedition-party-battle.mjs PORT --reckoning --evade and repeat with --tall. The separate --chain --break-chain --heal-deadline replay checked an interrupt during overlapping attacks. The three-digit layout and long titles were tested in Godot with constructed party data.
+
 ## December 24 · Bright sand at Saltwind
 
 The [two-second](proofs/expedition-reef-917TIQvv/reef2.webp) and [eight-second](proofs/expedition-reef-917TIQvv/reef8.webp) island views show Metal, Chrome at 078c3e55 and Chrome at 7d2375bc. The compatibility shader preserves more color in the brightest grains on Saltwind’s paths. The [first](proofs/expedition-reef-917TIQvv/sand2.webp) and [second](proofs/expedition-reef-917TIQvv/sand8.webp) close-ups show less yellow under the bell and less green beside the cage.
