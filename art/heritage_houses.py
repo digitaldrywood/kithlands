@@ -177,6 +177,7 @@ def wall(key, name, n, c, base, trim, glow):
         gap = 1.46 if name == "Entry" else 0
         w = beam - gap
         width = w / 3
+        beam_at(s * (gap + w / 2), 1.85, 0, w, 3.68, 0.22, tone(base, 0.76))
         for i in range(3):
             x = s * (gap + width * (i + 0.5))
             if key in ("brin", "sol", "rook", "vara"):
