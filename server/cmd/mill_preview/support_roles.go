@@ -83,7 +83,7 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 				elite = elite || f.elite(e)
 			}
 		}
-		if (elite || count >= r.Targets) && f.safeBloom(i, p) {
+		if (elite || count >= r.Targets) && f.safeBloomAfter(i, p, s.Duration) {
 			return r.Reason
 		}
 	}
@@ -99,6 +99,10 @@ func bloomPower(level int) int { return 10 + 2*level }
 // Recheck every affected enemy on impact. An add may have joined during
 // the cast. Visible allies still receive healing when damage is unsafe.
 func (f *fieldSession) safeBloom(i int, p tacticProfile) bool {
+	return f.safeBloomAfter(i, p, 0)
+}
+
+func (f *fieldSession) safeBloomAfter(i int, p tacticProfile, delay float64) bool {
 	if !p.Damage {
 		return false
 	}
@@ -109,7 +113,12 @@ func (f *fieldSession) safeBloom(i int, p tacticProfile) bool {
 	balance := f.talentBalance(i)
 	for j := range f.Foes {
 		e := &f.Foes[j]
-		if f.bloomTarget(i, e) && !f.threatSafeWithBalance(i, p, e, power, "bloom", &balance) {
+		if !f.bloomTarget(i, e) {
+			continue
+		}
+		preview := *e
+		preview.forecastThreat(delay)
+		if !f.threatSafeWithBalance(i, p, &preview, power, "bloom", &balance) {
 			return false
 		}
 	}

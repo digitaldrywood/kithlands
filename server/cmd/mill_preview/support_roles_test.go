@@ -174,7 +174,7 @@ func TestHybridBloom(t *testing.T) {
 }
 
 func TestHybridLimits(t *testing.T) {
-	for _, why := range []string{"reserve", "threshold", "hold", "single", "blast", "manual", "damage", "off", "trigger", "level", "unsafe", "impact", "heal"} {
+	for _, why := range []string{"reserve", "threshold", "hold", "single", "blast", "manual", "damage", "off", "trigger", "level", "unsafe", "fading", "impact", "heal"} {
 		t.Run(why, func(t *testing.T) {
 			f, e := supportParty(t, "oren")
 			add := &f.Foes[1]
@@ -204,6 +204,13 @@ func TestHybridLimits(t *testing.T) {
 				f.Progress.XP = 0
 			case "unsafe":
 				add.Threat[tank] = 0
+			case "fading":
+				p.Avoid, p.Threat = true, 70
+				_, threat := f.projectAttack(healer, add, bloomPower(f.heroLevel("oren")), "bloom")
+				add.Threat[tank] = threat*100/float64(p.Threat) + .5 - tankThreat
+				if !f.safeBloom(healer, p) {
+					t.Fatal("expected a safe instant bloom")
+				}
 			case "heal":
 				p.Damage = false
 				f.Progress.HP[tank] = 2
