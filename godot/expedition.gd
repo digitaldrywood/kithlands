@@ -2414,7 +2414,11 @@ func _clear_travel_view() -> void:
 		var station: Rect2 = region.residents.fellow.station_screen_rect(camera, state.available)
 		if station.has_area():
 			hud.guide_faces.append(hud.sheet.get_global_transform_with_canvas().affine_inverse() * station.grow(8.))
-	hud.avoid_residents()
+	if state.get("combat", false) and hud.visible and hud.journal_button.visible:
+		hud.reserve_enemy(camera, weather.sightlines[3])
+		for ray in weather.threats:
+			hud.reserve_enemy(camera, ray)
+	hud.position_guide()
 
 
 func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:

@@ -172,6 +172,7 @@ var recipe_button := preload("res://field_hint_button.gd").new()
 var guide_bottom := 0.
 var guide_faces: Array[Rect2] = []
 var guide_offset := 0.
+var guide_tucked := false
 var separate_tutorial := false
 var fold := preload("res://field_hint_button.gd").new()
 var party_tip := Button.new()
@@ -1006,15 +1007,37 @@ static func guide_clearance(home: Rect2, faces: Array[Rect2], limit: float, curr
 	return 0.
 
 
-func avoid_residents() -> void:
-	if info.is_empty() or (guide_faces.is_empty() and guide_offset == 0.):
+func reserve_enemy(camera: Camera3D, ray: Vector4) -> void:
+	if ray.w <= 0.:
+		return
+	var chest := Vector3(ray.x, ray.y, ray.z)
+	if camera.is_position_behind(chest):
+		return
+	var center := camera.unproject_position(chest)
+	var edge := camera.unproject_position(chest + camera.global_basis.y * ray.w)
+	var radius := clampf(center.distance_to(edge), 16., get_viewport().get_visible_rect().size.y * .18)
+	var bounds := Rect2(center, Vector2.ZERO).grow_individual(.72 * radius, radius, .72 * radius, radius)
+	var local := sheet.get_global_transform_with_canvas().affine_inverse() * bounds
+	if local.position.x < route.tracker_width + 28. and local.end.x > 0.:
+		guide_faces.append(local.grow(6.))
+
+
+func position_guide() -> void:
+	if info.is_empty() or (guide_faces.is_empty() and guide_offset == 0. and not guide_tucked):
 		return
 	var home := Rect2(16., journal_button.position.y - guide_offset, route.tracker_width + 2., maxf(route.tap, guide_bottom - journal_button.position.y))
 	var limit := joystick.position.y - 8. if touch else sheet.size.y - 153.
 	if separate_tutorial:
 		limit = minf(limit, steps.position.y - 8.)
 	var shift := guide_clearance(home, guide_faces, limit, guide_offset)
-	if shift != guide_offset:
+	var tuck := false
+	if info.combat and shift == 0. and not tracked.get("wave") and not steps.visible and not party_tip.visible:
+		for face in guide_faces:
+			if home.intersects(face.grow(12. if guide_tucked else 0.)):
+				tuck = true
+				break
+	if shift != guide_offset or tuck != guide_tucked:
+		guide_tucked = tuck
 		guide_bottom += shift - guide_offset
 		guide_offset = shift
 		_layout()
@@ -1026,8 +1049,6 @@ static func phone_shortcut(view: Vector2, width: float, offset: float, orders: b
 
 
 func _layout_tracker(y: float, phone_units: float, compact: bool) -> void:
-	if info.combat:
-		guide_offset = 0.
 	var dy := y + guide_offset
 	route.size_tracker(phone_units)
 	var side := route.tap
@@ -1052,6 +1073,9 @@ func _layout_tracker(y: float, phone_units: float, compact: bool) -> void:
 			separate_tutorial = true
 	route.context_button(self, next)
 	_layout_recipe(next)
+	if guide_tucked and info.combat:
+		journal_button.size.x = minf(title_width, route.point * 7.)
+		fold.hide()
 
 
 func _tracker_end() -> float:
@@ -1774,6 +1798,10 @@ func _wave_header(header: Rect2, wave: Dictionary) -> void:
 func _guide() -> void:
 	var area := journal_button.get_rect()
 	var header := area
+	if guide_tucked and info.combat:
+		_box(header, GOLD if journal_button.is_hovered() else BRASS)
+		_text(header, "Journal" if touch else "J  ·  Journal", route.point, GOLD)
+		return
 	guide_bottom = header.end.y
 	_box(header, GOLD if journal_button.is_hovered() else BRASS)
 	_box(fold.get_rect(), GOLD if fold.is_hovered() else BRASS)

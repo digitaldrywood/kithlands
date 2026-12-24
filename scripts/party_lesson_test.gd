@@ -24,6 +24,19 @@ func _test() -> void:
 	assert(HUD.guide_clearance(home, [merchant, second], 567., 0.) == HUD.guide_clearance(home, [second, merchant], 567., 0.))
 	var hud := HUD.new()
 	root.add_child(hud)
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	var left := camera.project_position(Vector2(100, 220), 10.)
+	var right := camera.project_position(Vector2(580, 220), 10.)
+	hud.reserve_enemy(camera, Vector4.ZERO)
+	hud.reserve_enemy(camera, Vector4(0, 0, 1, 1))
+	hud.reserve_enemy(camera, Vector4(right.x, right.y, right.z, 1))
+	assert(hud.guide_faces.is_empty())
+	hud.reserve_enemy(camera, Vector4(left.x, left.y, left.z, 1))
+	assert(hud.guide_faces.size() == 1)
+	assert(HUD.guide_clearance(home, hud.guide_faces, 567., 0.) > 0.)
+	hud.guide_faces.clear()
+	camera.free()
 	var member := {"tactic": {"switch": "preset"}}
 	hud.info = {"party": [member], "leader": 0, "can_swap": true, "combat": false}
 	hud.touch = true
