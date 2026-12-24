@@ -3223,23 +3223,41 @@ func _foot_bridge(profile: Dictionary, rate: int) -> void:
 	var field := _raised_bridge(rate == 60)
 	var dt := 1. / rate
 	var worst := Vector2.ZERO
+	var tilt := 0.
 	for edge in [-202., -193.]:
 		for direction in [-1., 1.]:
 			for stop in [false, true]:
-				var flat := _crossing(profile, rate, edge, direction, stop, preload("res://field_footing.gd").new())
-				var path := _crossing(profile, rate, edge, direction, stop, field)
+				var baseline := PackedVector3Array()
+				var soles := PackedVector3Array()
+				var flat := _crossing(profile, rate, edge, direction, stop, preload("res://field_footing.gd").new(), baseline)
+				var path := _crossing(profile, rate, edge, direction, stop, field, soles)
+				if profile.style != "fenn":
+					check(soles.size() == 2 * path.size(), "Missing airborne boots")
+				check(soles.size() == baseline.size(), "Mismatched boot samples")
+				for i in soles.size():
+					tilt = maxf(tilt, rad_to_deg(soles[i].angle_to(baseline[i])))
 				check(path.size() == flat.size(), "Mismatched samples")
 				for i in path.size():
 					path[i] -= flat[i]
 					if i >= 2:
 						var change := path[i] - 2. * path[i - 1] + path[i - 2]
 						worst[int(stop)] = maxf(worst[int(stop)], absf(change) / (dt * dt))
+	if rate == 60 and profile.style != "fenn":
+		var level := PackedVector3Array()
+		var angled := PackedVector3Array()
+		_crossing(profile, rate, -202., 1., false, preload("res://field_footing.gd").new(), level, .77)
+		_crossing(profile, rate, -202., 1., false, field, angled, .77)
+		check(angled.size() == level.size() and not angled.is_empty(), "Missing diagonal samples")
+		for i in angled.size():
+			tilt = maxf(tilt, rad_to_deg(angled[i].angle_to(level[i])))
 	var label := "%s %d Hz bridge excess acceleration %s" % [profile.style, rate, worst]
 	check(worst.x < .1 and worst.y < 12., label)
+	label += " airborne sole error %.5f degrees" % tilt
+	check(tilt < .01, label)
 	print(label)
 
 
-func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, stop: bool, field: RefCounted) -> Array[float]:
+func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, stop: bool, field: RefCounted, soles: PackedVector3Array, angle := 0.) -> Array[float]:
 	var dt := 1. / rate
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -3266,6 +3284,8 @@ func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, st
 				actor.goal.x += direction * .46
 		if tick == 0:
 			check(actor.jump(profile, false), "Jump refused at bridge")
+		if angle != 0.:
+			actor.manual_heading = Vector3.RIGHT.rotated(Vector3.UP, angle)
 		actor._process(dt)
 		var arc = actor.bones.leap
 		if tick >= 0:
@@ -3280,6 +3300,8 @@ func _crossing(profile: Dictionary, rate: int, edge: float, direction: float, st
 		var pose: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.Traveler)
 		var hip: Vector3 = actor.bones.to_global(pose * (Vector3.UP * actor.bones._hip))
 		samples.append(hip.y - arc.lift)
+		for leg in actor.bones._legs:
+			soles.append(actor.bones.get_bone_global_pose(leg.foot).basis.y)
 	if fins:
 		check(is_finite(lowest) and lowest >= -.001, "Fenn bridge clearance %.4f at %d Hz" % [lowest, rate])
 	check(samples.size() >= 4 and (crossed or stop), "Incomplete bridge crossing " + profile.style)

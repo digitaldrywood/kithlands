@@ -1671,6 +1671,8 @@ func animate(
 			var air := leap.clearance_weight()
 			goal_l.y -= air * _legs[0].floor
 			goal_r.y -= air * _legs[1].floor
+			_legs[0].grade *= 1. - air
+			_legs[1].grade *= 1. - air
 			offset.y -= air * _ground
 	# Compress the knees, slip a shoulder toward the exit, catch the weight
 	# and recover. Re-project each tick if the hero turns toward the attacker.
