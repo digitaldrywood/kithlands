@@ -53,4 +53,8 @@ void fragment() {
 	ALBEDO = tint*(.76+lace*.34)+vec3(.035,.108,.032)*midrib*blade.y;
 	ROUGHNESS = .37-.105*midrib+.063*vein;
 	EMISSION = vec3(.24,1.,.81)*light*(.84+.72*lace) + tint*rim*rim*.46;
+	if(OUTPUT_IS_SRGB){
+		ALBEDO = mix(ALBEDO,sqrt(ALBEDO),vec3(.50,.62,.69));
+		EMISSION = mix(EMISSION,sqrt(EMISSION),vec3(.47,.17,.42));
+	}
 }

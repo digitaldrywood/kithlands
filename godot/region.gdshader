@@ -1572,7 +1572,11 @@ void fragment(){
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.
 	if(OUTPUT_IS_SRGB){
 		float lift = habitat == 5 ? .57 : .31 + mix(floor_lift.x, floor_lift.y, deposits.x);
-		if(foliage && !kelp && !canopy){
+		if(kelp && submerged){
+			lift=.94;
+			vec3 reflected=sqrt(max(EMISSION,vec3(0.)));
+			EMISSION+=vec3(.59,.46,.69)*max(reflected-EMISSION,vec3(0.));
+		}else if(foliage && !kelp && !canopy){
 			lift=mix(.81,.43,smoothstep(.012,.20,max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b))));
 		}else if(indoor_finish){
 			lift=timber ? (hall_finish ? .61 : .95) : .67;
@@ -1599,7 +1603,7 @@ void fragment(){
 		if(lava_bounce || caldera){
 			lift=.72;
 			vec3 reflected=sqrt(max(EMISSION,vec3(0.)));
-			EMISSION+=.58*max(reflected-EMISSION,vec3(0.));
+			EMISSION+=vec3(.95,.62,.50)*max(reflected-EMISSION,vec3(0.));
 		}
 		ALBEDO=mix(ALBEDO,sqrt(clamp(ALBEDO,vec3(0.),vec3(1.))),lift);
 		if(streamed_ground==2){

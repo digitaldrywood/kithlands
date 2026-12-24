@@ -43,6 +43,9 @@ void fragment() {
 	fire += vec3(1.12, .52, .038) * smoothstep(.45, .96, charge);
 	fire += vec3(.42, .26, .155) * smoothstep(.9, 1., charge);
 	EMISSION = fire + vec3(.096,.007,.002) * depth;
+	if(OUTPUT_IS_SRGB){
+		EMISSION += vec3(.63,.43,.38)*max(sqrt(EMISSION)-EMISSION,vec3(0.));
+	}
 	ROUGHNESS = mix(.34, detail.a, skin_mask);
 	vec2 slope = (detail.rg - .5) * (.18 + .64 * skin_mask);
 	NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * vec3(slope.x, .0, slope.y));
