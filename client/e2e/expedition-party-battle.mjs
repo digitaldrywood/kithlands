@@ -244,6 +244,24 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   },
   stdio: "inherit",
 });
+const phaseArg = process.argv.find((arg) => arg.startsWith("--lockjaw-phase="));
+const lockjawPhase = phaseArg ? Number(phaseArg.split("=")[1]) : 1;
+if (phaseArg) assert(lockjaw, "Use --lockjaw-phase with --lockjaw");
+let surge;
+if (lockjaw) {
+  const { foes } = JSON.parse(
+    readFileSync(join(root, "shared/field_sunwash.json"), "utf8"),
+  );
+  surge = foes[groundSpell.kind].phases[lockjawPhase - 1];
+  assert(surge, "Choose a valid Lockjaw phase");
+  if (lockjawPhase > 1) {
+    const state = JSON.parse(readFileSync(save, "utf8"));
+    const boss = state.Foes.find((e) => e.id === groundSpell.actor);
+    boss.hp = Math.floor((boss.max_hp * surge.threshold) / 100);
+    assert(boss.hp > 0);
+    writeFileSync(save, JSON.stringify(state));
+  }
+}
 if (lastChance) {
   assert(chain);
   const state = JSON.parse(readFileSync(save, "utf8"));
@@ -518,6 +536,9 @@ try {
       trace.push({
         received: Date.now(),
         ...(lockjaw && {
+          interrupted: f.events?.some(
+            (e) => e.kind === "interrupt" && e.target === groundSpell.actor,
+          ),
           target: f.target,
           party: f.party.map((member) => [member.x, member.z, member.hp]),
         }),
@@ -537,6 +558,7 @@ try {
           caster &&
           Math.hypot(f.party[2].x - caster.x, f.party[2].z - caster.z),
         warning: caster && {
+          phase: caster.phase,
           actor: caster.id,
           cast: caster.cast,
           effect: caster.windup_cue,
@@ -1397,19 +1419,27 @@ try {
     const start = await waitFor((f) => f.warning);
     assert.equal(start.target, groundSpell.actor);
     assert.equal(start.party.length, 3);
-    assert.equal(start.warning.cast, "Silt surge");
-    assert(start.warning.radius > 0);
+    assert.equal(start.warning.phase, lockjawPhase);
+    assert.equal(start.warning.cast, surge.name);
+    assert.equal(start.warning.radius, surge.radius);
     await shot("surge");
     const peak = await waitFor((f) => !f.warning || f.warning.remaining < 0.65);
     assert(peak.warning && peak.warning.remaining > 0);
     await shot("peak");
+    if (lockjawPhase === 3) {
+      const echo = await waitFor((f) => !f.warning || f.warning.followUp);
+      assert(echo.warning?.followUp);
+      await shot("aftershock");
+      await useSkill("5");
+    }
     const after = await waitFor((f) => !f.warning);
+    if (lockjawPhase === 3) assert(after.interrupted);
     assert(after.party.every(([, , hp]) => hp > 0));
     assert.equal(after.target, groundSpell.actor);
     await page.waitForTimeout(180);
     await shot("after");
     assert.deepEqual(errors, []);
-    console.log("PASS · Party held Lockjaw through Silt surge");
+    console.log("PASS · Party held Lockjaw through " + surge.name);
   } else if (groundSpell?.label === "party-vent") {
     const first = await openingWarning();
     assert(first.clear && first.pulseRisk && first.pulseRadius > 0);
