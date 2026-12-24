@@ -1069,6 +1069,64 @@ func trainToVeteranLevel(f *fieldSession, level int) {
 	f.awardXP(f.rules.Levels[level-1])
 }
 
+func TestTalentClassCasts(t *testing.T) {
+	for _, hero := range trainingCareers(fresh(t)) {
+		t.Run(hero.ClassID, func(t *testing.T) {
+			for _, level := range []int{15, 50, 60} {
+				base := 0
+				for rank := 0; rank <= 5; rank++ {
+					f := marchingTrio(t)
+					for _, h := range f.heroes {
+						f.unlock(h.ID)
+					}
+					f.changeClass(hero.ID + ":" + hero.ClassID)
+					f.swap(hero.ID)
+					trainToVeteranLevel(f, level)
+					i := f.roleIndex(f.roleOrder(hero.Role))
+					if i < 0 || f.Lineup[i] != hero.ID || f.hero(hero.ID).ClassID != hero.ClassID || f.heroLevel(hero.ID) != level || !f.signatures() {
+						t.Fatalf("expected level %d %s with party skill", level, hero.ClassID)
+					}
+					node, perRank := talentIndex(1, 0), 2
+					if i == healer {
+						node, perRank = talentIndex(0, 0), 1
+					}
+					target := &f.Foes[0]
+					target.point = f.Members[i]
+					target.Level, target.MaxHP = level, 1000000
+					for range rank {
+						trainNode(t, f, hero.ID, node)
+					}
+					total := 0
+					for range 100 {
+						target.HP = target.MaxHP
+						switch i {
+						case tank:
+							f.castSlash(target)
+						case striker:
+							f.castSpark(target, level, false)
+						case healer:
+							f.Progress.HP[tank] = 1
+							f.castMend(level, false)
+							total += f.Progress.HP[tank] - 1
+							continue
+						}
+						total += target.MaxHP - target.HP
+					}
+					if rank == 0 {
+						base = total
+					}
+					if want := base * (100 + rank*perRank) / 100; total == 0 || total != want {
+						t.Fatalf("level %d rank %d on base %d got %d, expected %d", level, rank, base, total, want)
+					}
+					if rank == 5 {
+						t.Logf("level %d over 100 casts: %d to %d", level, base, total)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestTalentVeteranPartyCasts(t *testing.T) {
 	for _, level := range []int{10, 15, 50, 60} {
 		var baseDamage, baseHeal int
