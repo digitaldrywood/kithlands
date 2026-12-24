@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Canter steering
+
+At 30 Hz a rider turning at 12 radians per second rotates 0.4 radians each frame. That exceeded the old 0.35 cutoff for a sudden orientation change. The mounts now keep contact during normal steering and use shorter recovery steps on sharp turns. The limit still rejects a quarter turn in a single frame and a two-metre teleport.
+
+[Before](proofs/expedition-steering-bY7jIAPD/baseline.txt) at 7df06e7d every mount dropped four frames of grip at 30 Hz. [After](proofs/expedition-steering-bY7jIAPD/steering.txt), none did. Peak slip between consecutive grounded samples fell from 18.580 to 0.001 m/s across 27 simulations. Each uses the rider’s normal animation update at 30, 60 or 120 Hz and sends a new destination ten times a second. [Metal frames](proofs/expedition-steering-bY7jIAPD/turns.webp) show ticks 29, 31, 33, 37 and 43 at 30 Hz, ordered by founder from Alden to Vara. The first turn starts at tick 30. The studio camera follows the rider.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --canter-steering. For frames set STUDIO_OUT to an empty directory and replace --headless with --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720. The separate --canter-lead, --first-stance, --yaw-landings, --brake-turn and --uneven-turns checks passed.
+
 ## December 24 · Snowfield weaving
 
 [Isel in Chrome before and after](proofs/expedition-weaving-bl3zYMRI/isel.webp) shows her glacier linen, bound hem and narrow woven borders. An 18 × 16 sample of the chest at (895, 286) in the 1280 × 720 captures changed from uniform gray luminance 246.5 to a mean of 201.2 with a standard deviation of 15.0. [The Metal studio](proofs/expedition-weaving-bl3zYMRI/weavers.webp) shows Willow, Isel and a courier. Only Isel’s jacket gained geometry, adding 380 triangles.

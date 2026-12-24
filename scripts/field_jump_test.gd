@@ -636,6 +636,13 @@ func _run() -> void:
 	var steering := "--steer-landings" in OS.get_cmdline_user_args()
 	var stop_on_contact := "--landing-stops" in OS.get_cmdline_user_args()
 	var all := OS.get_cmdline_user_args().is_empty()
+	if all or "--canter-steering" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			for rate in [30, 60, 120]:
+				await _canter_steering(card, economy.mounts[card.id].model, rate)
+		if not all:
+			quit(int(failed))
+			return
 	if resume_contact or interrupted or running_landings or walking_landings or walking_turns or steering or stop_on_contact or all:
 		for card in CAREERS.roster():
 			var model: String = economy.mounts[card.id].model
@@ -1910,6 +1917,95 @@ func _rein_back(card: Dictionary, model: String, rate: int) -> void:
 		check(fit.x < .002 and fit.y < .002 and fit.z < .002, label + " rider contact")
 		check(impacts >= 2 and sounds[0] == 0 and absi(2 * sounds[1] - impacts) <= 2, label + " hoofbeats")
 	actor.free()
+
+
+func _canter_steering(card: Dictionary, model: String, rate: int) -> void:
+	var actor := ACTOR.new()
+	var folder := OS.get_environment("STUDIO_OUT") if rate == 30 else ""
+	var stage: SubViewport
+	var camera: Camera3D
+	if folder:
+		stage = SubViewport.new()
+		stage.size = Vector2i(720, 576)
+		stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		stage.own_world_3d = true
+		root.add_child(stage)
+		camera = Camera3D.new()
+		stage.add_child(camera)
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = 4.2
+		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("27313b"))
+		var floor_mesh := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(40., 40.)
+		floor_mesh.mesh = plane
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color("41464d")
+		floor_mesh.material_override = material
+		stage.add_child(floor_mesh)
+		for light in stage.find_children("*", "DirectionalLight3D", false, false):
+			light.shadow_enabled = true
+			break
+		stage.add_child(actor)
+	else:
+		root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	actor.set_mount(model)
+	actor._process(.016)
+	var saddle = actor.mount
+	var dt := 1. / rate
+	var missed := 0
+	var supports := 0
+	var peak := 0.
+	var slip := 0.
+	var previous := {}
+	var soles := {}
+	for leg in saddle._legs:
+		soles[leg] = leg.contact - leg.rest
+	for tick in rate * 3:
+		actor.manual_heading = Vector3.RIGHT if tick >= rate and tick < 2 * rate else Vector3.BACK
+		if tick % (rate / 10) == 0:
+			actor._stride.sample()
+			actor.goal += actor.manual_heading * .667
+		var prior := actor.rotation.y
+		actor._process(dt)
+		if folder and tick in [29, 31, 33, 37, 43]:
+			var center := actor.global_position + Vector3.UP * 1.25
+			camera.position = center + Vector3(4., 1., 3.)
+			camera.look_at(center)
+			await RenderingServer.frame_post_draw
+			var path := folder.path_join("%s-%d.png" % [card.id, tick])
+			check(stage.get_texture().get_image().save_png(path) == OK, path)
+		if tick < rate / 2:
+			continue
+		var yaw := absf(angle_difference(prior, actor.rotation.y)) / dt
+		peak = maxf(peak, yaw)
+		if yaw > 10. and not saddle._grip:
+			missed += 1
+		for leg in saddle._legs:
+			if absf(leg.contact.y) > .00001:
+				previous.erase(leg)
+				continue
+			var sole: Vector3 = leg.foot.to_global(soles[leg])
+			if tick >= rate and tick % rate < rate / 4 and leg.planted:
+				supports += 1
+			if previous.has(leg):
+				slip = maxf(slip, sole.distance_to(previous[leg]) / dt)
+			previous[leg] = sole
+	var note := "%s %d Hz canter steering %.3f rad/s missed %d supports %d slip %.3f m/s" % [model, rate, peak, missed, supports, slip]
+	print(note)
+	check(peak >= 11.99 and missed == 0 and supports > 0 and slip < .01, note)
+	saddle.rotation.y += PI * .5
+	saddle.position.z += .1
+	saddle.advance(dt, Vector3.BACK * .1)
+	check(not saddle._grip, note + " accepted angular warp")
+	saddle.position.z += 2.
+	saddle.advance(dt, Vector3.BACK * 2.)
+	check(not saddle._grip, note + " accepted position warp")
+	actor.free()
+	if stage:
+		stage.free()
 
 
 func _rider_reversal(card: Dictionary, model: String, rate: int) -> void:

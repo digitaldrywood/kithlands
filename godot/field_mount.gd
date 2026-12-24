@@ -833,12 +833,12 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var reversing := not leap and _moving and _direction.dot(travel) < -.35 * distance
 	var turning := _moving and _turn_recovery > 0. and absf(turn) > 2.5
 	_redirecting = (.28 + .35 * _walk) if reversing else maxf(0., _redirecting - dt)
-	if turning:
+	if turning or (_moving and not leap and absf(turn) > 5.):
 		_redirecting = maxf(.2, _redirecting)
 	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
 	_air_offset = _flight_offset(leap, dt)
 	var movement := global_position.distance_to(_previous_pose.origin)
-	_grip = (not leap or leap.flight >= 1.) and speed > .06 and movement > .0001 and movement < .95 and absf(turn * dt) < .35
+	_grip = (not leap or leap.flight >= 1.) and speed > .06 and movement > .0001 and movement < .95 and absf(turn * dt) < clampf(12.01 * dt, .35, .61)
 	var curve_limit := .5 + 3. * _walk
 	_curvature = lerpf(_curvature, clampf(turn / maxf(speed, .5), -curve_limit, curve_limit) if _grip else 0., 1. - exp(-dt * 14.))
 	_turn_steps(turn, dt, not leap and not _moving and _braking < 0. and movement < .01)
