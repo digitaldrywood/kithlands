@@ -635,7 +635,7 @@ func emote(command: String) -> bool:
 
 func cancel_emote() -> void:
 	if social.posing():
-		social.clear(self)
+		social.interrupt(self)
 
 
 func jump(profile: Dictionary, reduced: bool) -> bool:
@@ -1181,14 +1181,15 @@ func _process(dt: float) -> void:
 	elif attack == 0.:
 		bones.volley.target = Vector3.INF
 	bones.tank_shield = attire.relics.harness.tank_shield
+	if social.posing() and (working or listening):
+		cancel_emote()
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if social.posing():
-		if working or listening:
-			cancel_emote()
-		elif steering or travel.length_squared() > .000001 or motion >= .1:
+		if steering or travel.length_squared() > .000001 or motion >= .1:
 			social.leave_seat(self)
 		if social.posing():
 			social.advance(self, dt)
+	social.recover(self, dt)
 	if mount:
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * _seat_height)
 		mount.hold_reins(bones)

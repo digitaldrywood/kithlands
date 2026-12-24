@@ -6,6 +6,8 @@ var action := ""
 var _time := 0.
 var _seat := 0.
 var _settled := false
+var _departure: Array[Transform3D] = []
+var _elapsed := 0.
 
 
 func start(command: String) -> bool:
@@ -27,6 +29,29 @@ func leave_seat(actor) -> void:
 		action = ""
 	else:
 		clear(actor)
+
+
+func interrupt(actor) -> void:
+	if _seat > 0. and actor.visible and not actor.mount:
+		_departure.clear()
+		_elapsed = 0.
+		for i in actor.bones.get_bone_count():
+			_departure.append(actor.bones.get_bone_pose(i))
+	clear(actor)
+
+
+func recover(actor, dt: float) -> void:
+	if _departure.is_empty():
+		return
+	_elapsed += dt
+	var duration := .19 if actor.jumping else .26
+	if actor.mount or not actor.visible or _elapsed >= duration:
+		_departure.clear()
+		return
+	var weight := smoothstep(0., duration, _elapsed)
+	for i in _departure.size():
+		var target: Transform3D = actor.bones.get_bone_pose(i)
+		actor.bones.set_bone_pose(i, _departure[i].interpolate_with(target, weight))
 
 
 func clear(actor) -> void:

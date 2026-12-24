@@ -230,6 +230,8 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 			a._process(.033)
 	for hz in [30, 60, 120]:
 		_rise(a, hz, label)
+		for event in ["switch", "combat", "jump", "down"]:
+			_interrupt(a, hz, event, story.jump, label)
 	for interrupt in ["combat", "jump", "down", "mount"]:
 		check(a.emote("sit"), label + " sit before " + interrupt)
 		for frame in 30:
@@ -254,6 +256,39 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 	check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " loose reins")
 	a.free()
 	count += 1
+
+
+func _interrupt(a: ACTOR, hz: int, event: String, jump: Dictionary, label: String) -> void:
+	var dt := 1. / hz
+	var b = a.bones
+	var context := "%s %s at %d Hz" % [label, event, hz]
+	check(a.emote("sit"), context + " sit")
+	for frame in hz:
+		a._process(dt)
+	var joints := [b._ids.Traveler]
+	if b._swimmer:
+		joints.append(b._ids.Fluke)
+	for leg in b._legs:
+		joints.append(leg.foot)
+	var before := PackedVector3Array()
+	for joint in joints:
+		before.append(b.get_bone_global_pose(joint).origin)
+	match event:
+		"switch": a.cancel_emote()
+		"combat": a.attack = 1.
+		"jump": check(a.jump(jump, a.reduced_windup), context + " jump")
+		"down": a.down = true
+	a._process(dt)
+	check(not a.social.posing(), context + " still posing")
+	for i in joints.size():
+		var step := before[i].distance_to(b.get_bone_global_pose(joints[i]).origin)
+		check(step < 4. * dt, context + " first step %s %f" % [b.get_bone_name(joints[i]), step])
+	for frame in ceili(.32 * hz):
+		a._process(dt)
+	check(a.social._departure.is_empty(), context + " lingering recovery")
+	a.down = false
+	for frame in hz:
+		a._process(dt)
 
 
 func _rise(actor, hz: int, label: String) -> void:
@@ -291,8 +326,15 @@ func _capture_rise(actor: ACTOR, id: String, camera: Camera3D, stage: SubViewpor
 	check(actor.emote("sit"), id + " sit")
 	for frame in 60:
 		actor._process(1. / 60.)
+	var jumping := "--jump" in OS.get_cmdline_user_args()
+	if jumping:
+		var stories: Array = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_origins.json")).stories
+		var story: Dictionary = stories.filter(func(h): return h.id == id)[0]
+		check(actor.jump(story.jump, false), id + " seated jump")
 	for frame in 32:
-		if frame > 0:
+		if jumping and frame > 0:
+			actor._process(1. / 60.)
+		elif frame > 0:
 			if frame % 6 == 1:
 				actor.goal += Vector3.BACK * .24
 			actor.manual_heading = Vector3.BACK

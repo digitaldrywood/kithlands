@@ -534,6 +534,12 @@ for (const [hero, skill] of subjects) {
         await wait({ jump: false });
         await type("sit");
         await wait({ action: "sit", seat: 1 });
+        await page.keyboard.press("Space");
+        await wait({ action: "", seat: 0, jump: true });
+        await shot("seat-jump");
+        await wait({ jump: false });
+        await type("sit");
+        await wait({ action: "sit", seat: 1 });
         await page.keyboard.down("w");
         await page.waitForFunction(() => {
           const pose = JSON.parse(window.gestureSample);
