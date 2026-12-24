@@ -203,6 +203,13 @@ func _probe(actor: Actor, lights: Lights, id: String, label: String) -> Vector2:
 		if not part.is_visible_in_tree() or not part.mesh:
 			continue
 		var faces := part.mesh.get_faces()
+		if part.has_meta("flexible_wing"):
+			var lift := part.global_basis.x.normalized().y
+			for j in faces.size():
+				var vertex := faces[j]
+				var hinge := Vector3(.39 * signf(vertex.x), .35, vertex.z)
+				var angle := -lift * maxf(0., absf(vertex.x) - .39) * 1.37
+				faces[j] = hinge + (vertex - hinge).rotated(Vector3.BACK, angle)
 		for i in range(0, faces.size(), 3):
 			var point := part.to_global((faces[i] + faces[i + 1] + faces[i + 2]) / 3.)
 			var distance := Vector2(point.x - center.x, point.z - center.z).length()
