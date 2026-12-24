@@ -142,3 +142,36 @@ func TestFieldReserveLevelHealth(t *testing.T) {
 		})
 	}
 }
+
+func TestFieldMentoringTalentReturn(t *testing.T) {
+	f := mentoringParty(t)
+	f.swap("brin")
+	capXP := f.rules.Levels[len(f.rules.Levels)-1]
+	f.awardXP(capXP * 2)
+	f.swap("alden")
+	v := f.masteryView("alden").Talents
+	if f.Lineup[tank] != "alden" || f.heroLevel("alden") != 12 || v == nil || v.Available != 33 {
+		t.Fatalf("expected 33 points at the reserve ceiling, got %+v", v)
+	}
+	for range 5 {
+		trainNode(t, f, "alden", 2)
+	}
+	f.swap("brin")
+	f.awardXP(100)
+	path := filepath.Join(t.TempDir(), "talents.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.swap("alden")
+	v = g.masteryView("alden").Talents
+	if v == nil || v.Available != 28 || v.Spent != 5 || v.Choices[2].Rank != 5 {
+		t.Fatalf("reserve lost or duplicated talent points on rejoining, got %+v", v)
+	}
+	if hit := g.attackImpact(&g.Foes[0], tank, 100, "slash"); hit != 110 {
+		t.Fatalf("rejoined with %d damage, want 110", hit)
+	}
+}
