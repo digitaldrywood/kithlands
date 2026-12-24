@@ -1,6 +1,7 @@
 extends Node3D
 ## Cosmetic court animals. Patrol a short verge inside the plaza, stop to
 ## forage and scatter when the leader gets close. They never block a route.
+const Motion := preload("res://field_creature_motion.gd")
 const KIT := preload("res://assets/hedgerow.glb")
 const SHADOW := preload("res://contact.gdshader")
 const CRAB_STRIDE := .22
@@ -129,7 +130,11 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 			turn_rate = 3.8 if animal.alert > 0. else 2.8
 			speed *= .78
 		var next := rotate_toward(facing, yaw, dt * turn_rate)
-		var pivot := absf(angle_difference(facing, next))
+		var turn := angle_difference(facing, next)
+		var pivot := absf(turn)
+		if animal.species == "Fox" or animal.species == "Newt":
+			var lag := .12 if animal.species == "Fox" else .085
+			animal.tail = Motion.tail_turn(animal.get("tail", Vector2.ZERO), turn, dt, lag)
 		if animal.species != "Crab":
 			speed *= maxf(0., cos(yaw - next))
 		animal.yaw = next
@@ -157,7 +162,7 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 				if animal.pace == 0.:
 					animal.gait = TAU * .205
 				var blend := 1. if animal.pace == 0. else 1. - exp(-dt * 21.)
-				animal.arc = lerpf(animal.get("arc", 0.), angle_difference(facing, next) / stride, blend)
+				animal.arc = lerpf(animal.get("arc", 0.), turn / stride, blend)
 				animal.run = animal.get("run", Vector3.ZERO).lerp(path / stride, blend)
 		elif animal.species == "Newt":
 			stride += pivot * .29
@@ -262,6 +267,7 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 	a.pace = pace
 	var stride := sin(a.gait) * pace
 	var twitch := sin(t * 2.1)
+	var trail: Vector2 = a.get("tail", Vector2.ZERO)
 	match a.species:
 		"Fox":
 			var resting: bool = not moving and a.alert <= 0.
@@ -274,7 +280,7 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 			muzzle.rotation.x = .79 * digging + .07 * sin(t * 12.) - .19 * minf(1., a.alert) * (1. - attention)
 			muzzle.rotation.y = .34 * sin(t * 1.6) * attention
 			var tail: Node3D = body.get_node("Brush")
-			tail.rotation.y = .42 * sin(t * 3.4) + .13 * stride
+			tail.rotation.y = .42 * sin(t * 3.4) + .13 * stride + trail.y
 			tail.rotation.x = .18 + .21 * digging + .09 * sin(t * 2.7)
 			for side in SIDES:
 				var parity := 1. if side == "L" else -1.
@@ -319,7 +325,7 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 		"Newt":
 			body.rotation.y = .075 * stride
 			body.get_node("NewtHead").rotation.y = -.26 * stride + .16 * twitch
-			body.get_node("NewtTail").rotation.y = -.36 * stride + .28 * sin(t * 3.1)
+			body.get_node("NewtTail").rotation.y = -.36 * stride + .28 * sin(t * 3.1) + trail.y
 			for side in SIDES:
 				var phase := fposmod(a.gait / TAU + (.5 if side == "L" else 0.), 1.)
 				_newt_step(a, "Fore" + side, phase, moving, dt)

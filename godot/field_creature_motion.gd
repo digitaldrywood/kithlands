@@ -45,6 +45,7 @@ var _tracks: Array[PawTrack] = []
 var _bends: Array[LimbBend] = []
 var _tracking := false
 var _paw_heading := 0.
+var _brush := Vector2.ZERO
 const PIVOT_ARC := .88
 var _pivot := 0.
 var _footfalls: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO]
@@ -406,6 +407,13 @@ func _close_eyes(weight: float) -> void:
 		_eyes.set_blend_shape_value(0, weight)
 
 
+static func tail_turn(previous: Vector2, angle: float, dt: float, lag: float) -> Vector2:
+	var target := clampf(-angle * lag / maxf(.001, dt), -.38, .38)
+	var blend := 1. - exp(-2. * dt / lag)
+	var root := lerpf(previous.x, target, blend)
+	return Vector2(root, lerpf(previous.y, .5 * (previous.x + root), blend))
+
+
 func advance(
 	actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch: float, defer_pose := false, turn := 0.
 ) -> void:
@@ -454,6 +462,7 @@ func advance(
 		_climb = lerpf(_climb, _climb_goal, 1. - exp(-dt * 14.))
 		_fold = lerpf(_fold, _fold_goal, 1. - exp(-dt * 19.))
 	if kind == "wolf":
+		_brush = tail_turn(_brush, turn, dt, .095)
 		if _finishing_rush and actor.attack <= 0. and _brace < .001 and _opening < .001:
 			_finishing_rush = false
 		_brace = lerpf(_brace, _brace_goal, 1. - exp(-dt * (22. if _brace_goal < _brace else 12.)))
@@ -663,7 +672,7 @@ func advance(
 				rig.position.y -= crouch * size
 				rise -= crouch
 				_parts.Brush.rotation.x = .15 * cos(phase * 3.7) + .17 * hind + .18 * hit
-				_parts.Brush.rotation.y = .24 * sin(phase * 3.7) - hind * .21
+				_parts.Brush.rotation.y = .24 * sin(phase * 3.7) - hind * .21 + _brush.y
 				var glance := .18 * sin(phase * 1.9) * (1. - motion) - .11 * gait
 				_parts.Snout.rotation.y = glance * (1. - lock_on) * (1. - _brace)
 				_parts.Snout.rotation.x = (
@@ -1141,6 +1150,7 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
+	_brush = Vector2.ZERO
 	_open_glove(0.)
 	_sag = 0.
 	_hop_height = 0.

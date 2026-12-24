@@ -33,6 +33,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().is_empty() or "--tail-turn" in OS.get_cmdline_user_args():
+		for rate in [30, 60, 120]:
+			_wolf_tail(rate)
+		if failed or "--tail-turn" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--groups" in OS.get_cmdline_user_args():
 		for kind in ACTOR.HEIGHTS:
 			_group(kind)
@@ -683,6 +689,39 @@ func _heading(kind: String, rate: int, distance: float, angle: float, retarget :
 		actor._process(1. / rate)
 	_check(contacts.size() == 1 and contacts[0].dot(Vector3.RIGHT) > .99, label + " missed strike")
 	actor.free()
+
+
+func _wolf_tail(rate: int) -> void:
+	var wolves: Array[ACTOR] = []
+	for i in 3:
+		var actor := ACTOR.new()
+		root.add_child(actor)
+		actor.set_process(false)
+		actor.spawn({"id": "runner", "kind": "wolf", "x": 0., "z": 0.}, true)
+		wolves.append(actor)
+	var trace := PackedFloat64Array()
+	var dt := 1. / rate
+	var drift := 0.
+	for tick in rate * 2:
+		var turn := 3. * dt if tick < rate / 5 else -3. * dt if tick < 2 * rate / 5 else 0.
+		var hidden := tick >= rate / 5 and tick < rate / 3
+		for i in wolves.size():
+			var wolf := wolves[i]
+			var change := -turn if i == 0 else turn
+			wolf.rotation.y += change
+			wolf.phase = tick * dt
+			wolf._creature.advance(wolf, Vector3.ZERO, dt, 0., 0., hidden and i == 2, change)
+		var facing: float = wolves[1]._creature._parts.Brush.rotation.y
+		trace.append(angle_difference(wolves[0]._creature._parts.Brush.rotation.y, facing) * .5)
+		if not hidden:
+			drift = maxf(drift, absf(angle_difference(facing, wolves[2]._creature._parts.Brush.rotation.y)))
+	var lag := trace[rate / 5]
+	var reverse := trace[2 * rate / 5 - 1]
+	var label := "Wolf %d Hz tail %.3f reverse %.3f rest %.4f reentry %.4f" % [rate, lag, reverse, trace[-1], drift]
+	print(label)
+	_check(lag < -.10 and reverse > .10 and absf(trace[-1]) < .001 and drift < .001, label)
+	for wolf in wolves:
+		wolf.free()
 
 
 func _track(rate: int, size: float, bite := false) -> void:

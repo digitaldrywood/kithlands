@@ -392,7 +392,40 @@ func _fox_turn(hz: int, side: float, grade: float, out: String) -> void:
 	stage.free()
 
 
+func _tail_turn(species: String, hz: int) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	var tails: Array[Node3D] = []
+	for side: float in [-1., 1.]:
+		den.populate("kest", Vector2.ZERO, species)
+		var animal: Dictionary = den.trails.back()
+		animal.wait = 10.
+		animal.yaw = atan2(animal.span, 1.13) - side * 1.25
+		tails.append(animal.body.get_node("Brush" if species == "Fox" else "NewtTail"))
+	var dt := 1. / hz
+	var trace := PackedFloat64Array()
+	for tick in hz * 2:
+		for animal in den.trails:
+			animal.goal = -1. if tick >= hz / 5 and tick < 2 * hz / 5 else 1.
+		den._advance(Vector3.RIGHT * 5., tick * dt, {}, dt)
+		trace.append(angle_difference(tails[0].rotation.y, tails[1].rotation.y) * .5)
+	var lag := trace[hz / 5]
+	var reverse := trace[2 * hz / 5 - 1]
+	var label := "%s %d Hz tail %.3f reverse %.3f rest %.4f" % [species, hz, lag, reverse, trace[-1]]
+	print(label)
+	if lag > -.10 or reverse < .10 or absf(trace[-1]) > .001:
+		push_error(label)
+		failed = true
+	den.free()
+
+
 func _run() -> void:
+	for hz in [30, 60, 120]:
+		for species in ["Fox", "Newt"]:
+			_tail_turn(species, hz)
+	if "--tail-turn" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for hz in [30, 60, 120]:
 		for side in [-1., 1.]:
 			for grade in [0., .15, -.15]:
