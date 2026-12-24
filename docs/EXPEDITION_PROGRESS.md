@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Showing the upper canines
+
+At e7c4092d the wolf raises its lip and muzzle before the bite and relaxes them afterwards. The whiskers follow the cheek, the ears turn slightly towards a change of direction and both ears droop on defeat. The wolf keeps its original bite contact point. [The upper canines](proofs/expedition-snarl-dhh41wmY/teeth.webp) compare contact and recovery on Metal, original above and revised below.
+
+[Three moments in the bite](proofs/expedition-snarl-dhh41wmY/face.webp) show the original Metal capture, revised Metal capture and revised Chromium capture. [The wider fight](proofs/expedition-snarl-dhh41wmY/wide.webp) shows Metal over Chromium. These are staged camera views in the reef. The face camera hides the target to see the muzzle. [Timing](proofs/expedition-snarl-dhh41wmY/timing.csv) uses FIELD_WOLF_FIT=1 at 60 Hz. Contact occurs once on tick 6 and the lip relaxes by tick 45 in both new runs. The face is darker in the browser.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" for the 12, 30, 60 and 120 Hz expression checks. Running python3 scripts/rebuild_field_art.py --only nocturnes --only home_predators --only reliquary reproduced eight GLBs. The compressed wolf scene grew from 218,394 to 237,579 bytes. The Brotli core pack grew by 382 bytes. The release scene check loaded 47 browser and 53 Mac scenes.
+
 ## December 24 · Two guarded hits
 
 At 713aae5a the selected enemy’s warning uses the moment the party forecast first crosses zero HP. [Two guarded hits](proofs/expedition-fight-j3rhahkh/guard.webp) replays two server snapshots from TestGuardedClosingHit through Chromium. A 2 HP Sweep followed by a 3 HP Strike warns Alden at 5 HP and shows Guard at 6 HP. The test advances both ticks to check the actual outcome, and checks that a hit after a lethal opener does not count as a second death.
