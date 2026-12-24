@@ -454,7 +454,8 @@ func _tour() -> void:
 	var lens_pass := OS.get_environment("FIELD_LENS_PASS") == "1"
 	var roost := false
 	var quivers := OS.get_environment("FIELD_QUIVERS") == "1"
-	var trail_feet := false
+	var blocked_trail := OS.get_environment("FIELD_TRAIL_FEET") == "blocked"
+	var trail_feet := blocked_trail or OS.get_environment("FIELD_TRAIL_FEET") == "1"
 	var forage := false
 	var court_flight := OS.get_environment("FIELD_COURT_FLIGHT") == "1"
 	var escape_path := false
@@ -594,7 +595,8 @@ func _tour() -> void:
 		lens_pass = "lens_pass=1" in flags
 		roost = "roost=1" in flags
 		quivers = "quivers=1" in flags
-		trail_feet = "trail_feet=1" in flags
+		blocked_trail = "trail_feet=blocked" in flags
+		trail_feet = blocked_trail or "trail_feet=1" in flags
 		forage = "forage=1" in flags
 		court_flight = "court_flight=1" in flags
 		escape_path = "escape_path=1" in flags
@@ -831,7 +833,7 @@ func _tour() -> void:
 		elif quivers:
 			await _quiver_study(snapshot)
 		elif trail_feet:
-			await _trail_study(place)
+			await _trail_study(place, blocked_trail)
 			game.set_process(true)
 		elif forage:
 			await _forage_study()
@@ -2341,7 +2343,7 @@ func _inspect_slot(panel: Control, slot: String) -> void:
 	await RenderingServer.frame_post_draw
 
 
-func _trail_study(place: String) -> void:
+func _trail_study(place: String, blocked: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -2354,9 +2356,22 @@ func _trail_study(place: String) -> void:
 		animal.merge({"u": 0., "goal": 1., "wait": 0., "alert": 1., "gait": 0., "pace": 0.}, true)
 		for key in ["yaw", "hop", "ForeL", "ForeR", "RearL", "RearR"]:
 			animal.erase(key)
-		for tick in 25:
-			den._advance(animal.home + Vector3.LEFT * 4., tick / 60. - animal.seed, {}, 1. / 60.)
-			if tick % 6 != 0:
+		var hero = game.actors[game.state.party[int(game.state.leader)].id]
+		var original: Transform3D = hero.transform
+		var shown: bool = hero.visible
+		var playing: bool = hero.is_processing()
+		if blocked:
+			hero.set_process(false)
+		var samples := [0, 12, 30, 60, 165] if blocked else [0, 6, 12, 18, 24]
+		animal.root.position = animal.home
+		animal.alert = 0. if blocked else 1.
+		for tick in range(samples.back() + 1):
+			var visitor: Vector3 = animal.home + Vector3.LEFT * 4.
+			if blocked:
+				visitor = animal.home + (Vector3.LEFT if tick < 12 else Vector3(.94, 0., .15))
+				visitor.y = den.elevation.call(visitor)
+			den._advance(visitor, tick / 60. - animal.seed, {}, 1. / 60.)
+			if tick not in samples:
 				continue
 			var target: Vector3 = animal.root.global_position
 			target.y = game.region.residents.elevation.call(target) + (.32 if place == "kest" else .19)
@@ -2366,11 +2381,24 @@ func _trail_study(place: String) -> void:
 				var offset := Vector3(1.8, .39, -.22) if view == "side" else Vector3(.32, .6, -1.86)
 				camera.fov = fov if view == "play" else 30.
 				camera.global_position = target + (Vector3(3., 3.8, 4.) if view == "play" else heading * offset * scale)
+				if blocked:
+					hero.visible = view == "play"
+					if hero.visible:
+						hero.position = visitor
+						hero.rotation.y = PI * (.5 if tick < 12 else -.5)
+						target = animal.home + Vector3.UP * (visitor.y + .68)
+						camera.global_position = target + Vector3(0., 1.21, 3.58)
+					elif animal.species == "Hare":
+						camera.fov = 44.
 				_focus_study(target)
 				await RenderingServer.frame_post_draw
 				var key := "%s-trail%s%02d" % [place, view, tick]
 				_capture_motion(key, {"tick": tick, "species": animal.species, "u": animal.u, "camera": camera.global_position})
 				await _wait_for_capture(key)
+		if blocked:
+			hero.transform = original
+			hero.visible = shown
+			hero.set_process(playing)
 		camera.fov = fov
 		return
 	push_error("Missing trail in " + place)

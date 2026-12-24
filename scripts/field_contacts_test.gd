@@ -273,6 +273,29 @@ func _fox_forage(hz: int) -> void:
 	den.free()
 
 
+func _blocked_trail(species: String, side: float, hz: int, circling: bool) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("alden", Vector2.ZERO, species)
+	var animal: Dictionary = den.trails.back()
+	var dt := 1. / hz
+	var closest := INF
+	var incoming := Vector3(side * .94, 0., side * .15)
+	for tick in 3 * hz:
+		var blocked := tick >= roundi(.2 * hz)
+		var visitor := incoming if blocked else Vector3.LEFT * side
+		if circling:
+			var angle := PI * minf(1., tick * dt / .68)
+			visitor = Vector3(-1.48 * side * cos(angle), 0., 1.48 * sin(angle))
+		den._advance(animal.home + visitor, tick * dt, {}, dt)
+		if blocked:
+			closest = minf(closest, animal.root.position.distance_to(animal.home + visitor))
+	print(species, " ", hz, " Hz circle " if circling else " Hz approach ", side, " clearance ", closest, " end ", animal.u * side)
+	if closest < .3 or animal.u * side > -.75:
+		failed = true
+	den.free()
+
+
 func _check_escape(species: String, side: float, hz: int) -> void:
 	var den := TRAIL.new()
 	root.add_child(den)
@@ -470,6 +493,14 @@ func _tail_turn(species: String, hz: int) -> void:
 
 
 func _run() -> void:
+	for hz in [30, 60, 120]:
+		for species in ["Crab", "Fox", "Newt", "Hare"]:
+			for side: float in [-1., 1.]:
+				_blocked_trail(species, side, hz, false)
+				_blocked_trail(species, side, hz, true)
+	if "--blocked-trail" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for hz in [30, 60, 120]:
 		for species in ["Fox", "Newt"]:
 			_tail_turn(species, hz)

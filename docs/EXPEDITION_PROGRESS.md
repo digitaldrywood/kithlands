@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Crossing an escape route
+
+When the player moved ahead of a fleeing animal, the animal kept its original destination until the alert expired or it reached the end of its path. Hares, kiln newts, crabs and foxes now check for a blocked route while fleeing. Hares finish the current jump before turning, check again at takeoff and can jump over an uneven landing.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd". The [24 sudden crossings](proofs/expedition-verge-8glBM1QW/clearance.csv) place the visitor on the opposite side after 0.2 seconds. Before the change every animal passed within 8 cm of the visitor’s center. Afterward the closest approach was 39.5 cm. In [24 moving approaches](proofs/expedition-verge-8glBM1QW/circling.csv) the visitor runs a semicircle in 0.68 seconds. Rechecking before takeoff increased the closest approach of the 120 Hz hare from 27 cm to 77.6 cm. These distances measure centers. They cannot rule out contact between a tail or an ear and a boot.
+
+Run FIELD_TRAIL_FEET=blocked node client/e2e/expedition-benchmark.mjs 24849 and the embedded Mac profile with the same setting. [Metal](proofs/expedition-verge-8glBM1QW/metal-play.webp) and [Chrome](proofs/expedition-verge-8glBM1QW/chrome-play.webp) show the abrupt crossing in Alden, Rook, Fenn and Kest at frames 0, 12, 30, 60 and 165. The [side views](proofs/expedition-verge-8glBM1QW/metal-side.webp) turn with the animal for a closer look at foot placement.
+
 ## December 24 · Looking up from work
 
 Market workers briefly look at the approaching character’s face, then return their attention to their tools. The [before and after comparison](proofs/expedition-look-Ekf9eo7a/before.webp) shows the same rider approach in Alden, Fenn, Oren and Brin. The [nine homelands](proofs/expedition-look-Ekf9eo7a/homes.webp) and [six outlying settlements](proofs/expedition-look-Ekf9eo7a/frontier.webp) show the approach, turn, glance, release and return on Metal. The optional Mac OpenGL renderer still stretched triangles across some workers in the repeated model swap test.

@@ -60,7 +60,8 @@ const shoal = process.env.FIELD_SHOAL === "1";
 const roost = process.env.FIELD_ROOST === "1";
 const crossSlope = process.env.FIELD_CROSS_SLOPE === "1";
 const quivers = process.env.FIELD_QUIVERS === "1";
-const trailFeet = process.env.FIELD_TRAIL_FEET === "1";
+const blockedTrail = process.env.FIELD_TRAIL_FEET === "blocked";
+const trailFeet = blockedTrail || process.env.FIELD_TRAIL_FEET === "1";
 const forage = process.env.FIELD_FORAGE === "1";
 const courtFlight = process.env.FIELD_COURT_FLIGHT === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
@@ -1465,7 +1466,11 @@ async function capture(dir) {
         (courtFlight ? "&court_flight=1" : "") +
         (escapePath ? "&escape_path=1" : "") +
         (quivers ? "&quivers=1" : "") +
-        (trailFeet ? "&trail_feet=1" : "") +
+        (blockedTrail
+          ? "&trail_feet=blocked"
+          : trailFeet
+            ? "&trail_feet=1"
+            : "") +
         (forage ? "&forage=1" : "") +
         (crossSlope ? "&cross_slope=1" : "") +
         (flight ? "&flight=1" : "") +
@@ -1809,7 +1814,8 @@ async function capture(dir) {
         kest: "Fox",
       })) {
         let last = -1;
-        for (const tick of [0, 6, 12, 18, 24]) {
+        const ticks = blockedTrail ? [0, 12, 30, 60, 165] : [0, 6, 12, 18, 24];
+        for (const tick of ticks) {
           const poses = ["side", "rear", "play"].map((angle) =>
             views.get(zone + "-trail" + angle + String(tick).padStart(2, "0")),
           );
@@ -1825,6 +1831,10 @@ async function capture(dir) {
             errors.push("Missing trail pose " + zone + tick);
           if (tick === 24 && !(poses[0]?.u > last))
             errors.push("Stationary trail " + zone);
+          if (blockedTrail && tick === 12 && !(poses[0]?.u > 0))
+            errors.push("Missing approach " + zone);
+          if (tick === 165 && !(poses[0]?.u < -0.75))
+            errors.push("Animal ran into visitor " + zone);
           last = poses[0]?.u;
         }
       }

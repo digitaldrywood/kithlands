@@ -101,7 +101,9 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 		animal.alert = maxf(0., animal.alert - dt)
 		if gap.length_squared() < 3.6:
 			var away := -1. if gap.x > 0. else 1.
-			if animal.alert == 0. or is_equal_approx(animal.u, animal.goal):
+			var launching: bool = animal.species == "Hare" and not animal.get("hop") and animal.wait <= 0.
+			var blocked := gap.x * float(animal.goal) > (.08 if launching else .26)
+			if animal.alert == 0. or blocked or is_equal_approx(animal.u, animal.goal):
 				animal.goal = away
 				animal.alert = 1.61
 				animal.wait = .45 if is_equal_approx(animal.u, away) else 0.
@@ -186,6 +188,17 @@ func _hare_support(a: Dictionary, u: float, yaw: float) -> Transform3D:
 	return Transform3D(_ground_basis(p, Basis(Vector3.UP, yaw).z, .172), p)
 
 
+func _landing_roughness(a: Dictionary, u: float) -> float:
+	var p: Vector3 = a.home + Vector3(u * a.span, 0., .36 * sin(u * PI))
+	var center := float(elevation.call(p))
+	var error := 0.
+	for axis in [Vector3.RIGHT, Vector3.BACK]:
+		var offset: Vector3 = axis * .23
+		var midpoint := .5 * (float(elevation.call(p + offset)) + float(elevation.call(p - offset)))
+		error = maxf(error, absf(center - midpoint))
+	return error
+
+
 func _hare_hop(a: Dictionary, dt: float, t: float, resting: bool) -> void:
 	var root: Node3D = a.root
 	if not a.has("yaw"):
@@ -196,8 +209,14 @@ func _hare_hop(a: Dictionary, dt: float, t: float, resting: bool) -> void:
 		var stride := .9 if urgent else (.44 if resting else .64)
 		var duration := .47 if urgent else (.78 if resting else .62)
 		var remaining: float = absf(a.goal - a.u) * a.span
-		var count := maxi(1, roundi(remaining / stride))
+		var count := maxi(1, ceili(remaining / stride) if urgent else roundi(remaining / stride))
 		var landing := lerpf(a.u, a.goal, 1. / count)
+		if urgent and count > 1 and elevation.is_valid() and remaining / (count - 1) <= 1.25:
+			var roughness := _landing_roughness(a, landing)
+			if roughness > .007:
+				var farther := lerpf(a.u, a.goal, 1. / (count - 1))
+				if _landing_roughness(a, farther) < roughness:
+					landing = farther
 		var yaw := atan2(a.span, 1.13 * cos(a.u * PI)) + (PI if a.goal < 0. else 0.)
 		var facing: float = a.yaw
 		var turn := absf(angle_difference(facing, yaw)) > 1.7
