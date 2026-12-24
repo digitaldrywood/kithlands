@@ -1,5 +1,27 @@
 # Expedition production ledger
 
+## December 23 · The winch and the sluice
+
+At 08cf1eeb the [Sunken winch](proofs/expedition-salvage-aoSLgdmX/isle6.webp) winds a rope around a wooden drum above a mineral bucket. The [Slag sluice](proofs/expedition-salvage-aoSLgdmX/isle10.webp) drops glowing clinker down a grated chute. The upper rows show Metal and the lower rows show Chrome. Both leave the interaction pad open. The browser downloads the two meshes with the Confluence. Rebuild them with art/frontier_salvage.py. The tile test checks machine and chest bounds, standing height and contact shading.
+
+Both FIELD_CONFLUENCE=1 profiles ran on 08cf1eeb. Run node client/e2e/expedition-benchmark.mjs --compare-climate REPORT METAL_LOG NATIVE_PREFIX with FIELD_LUMA=1 and FIELD_CONFLUENCE=1. [All 38 cameras matched](proofs/expedition-salvage-aoSLgdmX/readings.csv). For the close views the mean absolute brightness differences were 9.76 and 12.24 levels. The wide views measured 7.67 and 10.52.
+
+At 050aa003 [the Vale stall](proofs/expedition-salvage-aoSLgdmX/stall.webp) uses oak, canvas and forged surface maps. Columns show the previous shader, dry materials and wet materials under the same lighting on Metal. The lamp stays emissive. field_water_test.gd checks changing weather, duplicate registrations and removal on both rendering paths.
+
+## December 23 · Room for regional hosts
+
+3864026d registers residents after assembling the regional sites. TestFormationAtRegionalHosts checks 46 hosts in three formations through arrival, a strafe and settling. Followers must keep at least 0.82 m away and stay within the movement and collision limits. The previous code allowed a companion to occupy a host’s exact spot. The spread trial at Perrin’s cart also caught a follower that could not settle. [The orchard approach](proofs/expedition-salvage-aoSLgdmX/orchard.webp) shows the earlier face lighting at top left, revised lighting at top right and the strafe below. At 08cf1eeb the tile test checks the 14 wilderness host positions and nearest fixed lights independently of carried lanterns.
+
+For the Metal study the actual residents start turned away from a visitor who approaches, waits and leaves. The five poses are sampled at frames 1, 27, 76, 125 and 195 of a 60 Hz simulation. Inspect [Brine](proofs/expedition-salvage-aoSLgdmX/brine.webp), [Rowan](proofs/expedition-salvage-aoSLgdmX/rowan.webp), [Clinker](proofs/expedition-salvage-aoSLgdmX/clinker.webp), [Rime](proofs/expedition-salvage-aoSLgdmX/rime.webp) and [Sunwash](proofs/expedition-salvage-aoSLgdmX/sun.webp). The initial fixed camera at Rime ran into a foreground bystander. From the opposite side [Neri was standing among candles](proofs/expedition-salvage-aoSLgdmX/neri.webp). 13fce94d shifts the crystal and its base together, draws the candles back against the colonnade and leaves the interaction coordinates alone. The last two frames of Neri’s row look from the second side.
+
+## December 23 · Rendering library coverage
+
+The seven remaining library checks have implementations and visual examples. The rollout review stays open in section 16. In particular, the [Clinker planks](proofs/expedition-paving-FFZt8OxG/clinker.webp) appear brighter in Chrome, and the [reef comparison](#december-23--reef-lamps) still shows differing highlights. Check upper ledge contacts, moving-object occlusion and shadowing through volumes across regions.
+
+The region shader reads packed normals, surface roughness and cavity shading on stone, timber and plants. Its weather layer uses slope, surface wear, deposits and puddles. [Rime snow](proofs/expedition-tracks-cJFhHMyM/rime.webp) also responds to footfalls. See region.gdshader lines 572–580, 653–682, 1241–1265 and 1390–1439. soil_contacts.gd bakes the fixed footprints. [Vara’s night market](proofs/expedition-night-UYT6msJh/vara.webp) and [Glasshouse lamps](proofs/expedition-seams-wx2pfZtQ/glass.webp) show fixtures, their spill and nearby shadows.
+
+graphics_profile.gd sets separate bloom thresholds for the two renderers. High Forward+ adds screen-space ambient occlusion. The reef integrates shaft density along the viewing ray. [Quarry haze](proofs/expedition-quarry-xUOeF9hv/gate.webp) uses depth slices in quarry_mist.gdshader. Performance mode omits bloom and local mist.
+
 ## December 23 · Facing a visitor
 
 At 48f41a46 residents turn before lifting their hand. They lower it when the visitor rides past, moves away or starts talking. A guide keeps the arm pose for the first walking step and clears the unfinished greeting. In [Metal](proofs/expedition-greeting-GxW3mwOC/turn.webp) the top row shows the old trader waving toward an empty street. The bottom row follows the same approach at 0.4, 1, 1.75 and 2.58 seconds. In [Chrome](proofs/expedition-greeting-GxW3mwOC/market.webp) Alden approaches on foot, mounts, opens trade with F, closes it and reopens it by right-clicking the seller.
