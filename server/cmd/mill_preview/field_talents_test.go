@@ -1038,18 +1038,65 @@ func TestTalentImpactAcrossCareers(t *testing.T) {
 	}
 }
 
+func trainToVeteranLevel(f *fieldSession, level int) {
+	f.rules.Levels = slices.Clone(f.rules.Levels)
+	for len(f.rules.Levels) < level {
+		last := f.rules.Levels[len(f.rules.Levels)-1]
+		f.rules.Levels = append(f.rules.Levels, last+1)
+	}
+	f.awardXP(f.rules.Levels[level-1])
+}
+
+func TestTalentVeteranPartyCasts(t *testing.T) {
+	for _, level := range []int{15, 50, 60} {
+		var baseDamage, baseHeal int
+		for rank := 0; rank <= 5; rank++ {
+			f := marchingTrio(t)
+			trainToVeteranLevel(f, level)
+			for _, id := range f.Lineup {
+				if got := f.heroLevel(id); got != level {
+					t.Fatalf("%s expected level %d, got %d", id, level, got)
+				}
+			}
+			for range rank {
+				trainNode(t, f, f.Lineup[striker], talentIndex(1, 0))
+				trainNode(t, f, f.Lineup[healer], talentIndex(0, 0))
+			}
+			target := &f.Foes[0]
+			target.point = f.Members[striker]
+			target.Level = level
+			target.HP, target.MaxHP = 1000000, 1000000
+			damage, healed := 0, 0
+			for range 100 {
+				target.HP = target.MaxHP
+				f.castSpark(target, level, false)
+				damage += target.MaxHP - target.HP
+				f.Progress.HP[tank] = 1
+				f.castMend(level, false)
+				healed += f.Progress.HP[tank] - 1
+			}
+
+			if rank == 0 {
+				baseDamage, baseHeal = damage, healed
+			}
+			t.Logf("level %d rank %d: 100 casts dealt %d and restored %d", level, rank, damage, healed)
+			if want := baseDamage * (100 + 2*rank) / 100; damage == 0 || damage != want {
+				t.Fatalf("expected %d damage, got %d", want, damage)
+			}
+			if want := baseHeal * (100 + rank) / 100; healed == 0 || healed != want {
+				t.Fatalf("expected %d healing, got %d", want, healed)
+			}
+		}
+	}
+}
+
 func TestTalentVeteranStrikes(t *testing.T) {
 	previous := 0
 	for _, level := range []int{15, 50, 60} {
 		strikes := func(ranks int) int {
 			t.Helper()
 			f := fresh(t)
-			f.rules.Levels = slices.Clone(f.rules.Levels)
-			for len(f.rules.Levels) < level {
-				last := f.rules.Levels[len(f.rules.Levels)-1]
-				f.rules.Levels = append(f.rules.Levels, last+1)
-			}
-			f.awardXP(f.rules.Levels[level-1])
+			trainToVeteranLevel(f, level)
 			if got := f.heroLevel("alden"); got != level {
 				t.Fatalf("expected level %d, got %d", level, got)
 			}
