@@ -170,7 +170,18 @@ const COMMON_EFFECTS := 1
 const REEF_EFFECTS := 2
 const BOSS_EFFECTS := 4
 const SNOW_EFFECTS := 8
+const SURGE_EFFECTS := 16
+const VENT_EFFECTS := 32
+const POUNCE_EFFECTS := 64
+const ACID_EFFECTS := 128
+const ROCK_EFFECTS := 256
+const ENCOUNTER_EFFECTS := SURGE_EFFECTS | VENT_EFFECTS | POUNCE_EFFECTS | ACID_EFFECTS | ROCK_EFFECTS
+const ENEMY_EFFECTS := {
+	"reef_mantis": SURGE_EFFECTS, "kiln_newt": SURGE_EFFECTS | VENT_EFFECTS,
+	"bat": POUNCE_EFFECTS, "wolf": POUNCE_EFFECTS, "slime": ACID_EFFECTS, "goblin": ROCK_EFFECTS
+}
 var _warmed_fog_modes := {}
+var _homeland_effects := {}
 var _trail_mesh: PlaneMesh
 var _trail_program: Shader
 
@@ -815,10 +826,11 @@ func _prepare_trail() -> void:
 # Compatibility compiles spatial programs at their first visible draw.
 # Render into a private target once, before the first fight. Retain the
 # same Shader resources used during play without creating actors or hits.
-func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool, snow: bool) -> void:
+func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool, snow: bool, nearby: Dictionary, snapshot: Dictionary) -> void:
 	if not OS.has_feature("web"):
 		return
-	var needed := _missing_effects(sky.fog_mode, reef, bosses, snow)
+	var local := 0 if bosses else _arrival_effects(snapshot.sky.place, snapshot.enemies)
+	var needed := _missing_effects(sky.fog_mode, reef, bosses, snow, nearby, local)
 	if not needed:
 		return
 	_prepare_trail()
@@ -864,18 +876,23 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 			preload("res://signature_aura.gdshader"),
 			preload("res://danger.gdshader"),
 			preload("res://loot_lights.gd").shared_shader(),
-			preload("res://vent_preview.gdshader"),
 			preload("res://rupture.gdshader"),
-			preload("res://acid_surge.gdshader"),
-			preload("res://surge.gdshader"),
-			preload("res://pounce.gdshader"),
-			preload("res://rockfall.gdshader"),
 			preload("res://support_bloom.gdshader"),
 			preload("res://cast_impact.gdshader"),
 			preload("res://selection.gdshader"),
 			preload("res://sole.gdshader"),
 			preload("res://predator_contact.gdshader"),
 		])
+	if needed & SURGE_EFFECTS:
+		programs.append(preload("res://surge.gdshader"))
+	if needed & VENT_EFFECTS:
+		programs.append(preload("res://vent_preview.gdshader"))
+	if needed & ACID_EFFECTS:
+		programs.append(preload("res://acid_surge.gdshader"))
+	if needed & POUNCE_EFFECTS:
+		programs.append(preload("res://pounce.gdshader"))
+	if needed & ROCK_EFFECTS:
+		programs.append(preload("res://rockfall.gdshader"))
 	if needed & BOSS_EFFECTS:
 		programs.append_array([
 			preload("res://levy.gdshader"),
@@ -902,15 +919,33 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 	RenderingServer.frame_post_draw.connect(stage.queue_free, CONNECT_ONE_SHOT)
 
 
-func _missing_effects(mode: int, reef: bool, bosses: bool, snow := false) -> int:
-	var required := COMMON_EFFECTS
+func _enemy_effects(foe: Dictionary) -> int:
+	return int(ENEMY_EFFECTS.get(foe.kind, 0)) | int(ENEMY_EFFECTS.get(foe.get("model", ""), 0))
+
+
+func _arrival_effects(place: String, enemies: Array) -> int:
+	if not _homeland_effects.has(place):
+		var prefix := "origin_" + place + "_"
+		var effects := 0
+		for foe in enemies:
+			if str(foe.id).begins_with(prefix):
+				effects |= _enemy_effects(foe)
+		_homeland_effects[place] = effects
+	return _homeland_effects[place]
+
+
+func _missing_effects(mode: int, reef: bool, bosses: bool, snow := false, nearby := {}, local := 0) -> int:
+	var ready: int = _warmed_fog_modes.get(mode, 0)
+	var required := COMMON_EFFECTS | local
 	if reef:
 		required |= REEF_EFFECTS
 	if bosses:
-		required |= BOSS_EFFECTS
+		required |= BOSS_EFFECTS | ENCOUNTER_EFFECTS
+	elif (ready & ENCOUNTER_EFFECTS) != ENCOUNTER_EFFECTS:
+		for id in nearby:
+			required |= _enemy_effects(nearby[id])
 	if snow:
 		required |= SNOW_EFFECTS
-	var ready: int = _warmed_fog_modes.get(mode, 0)
 	_warmed_fog_modes[mode] = ready | required
 	return required & ~ready
 

@@ -34,13 +34,29 @@ func _run() -> void:
 		check(feedback._missing_effects(mode, false, false) == Feedback.COMMON_EFFECTS, "Starter effects")
 		check(feedback._missing_effects(mode, false, false) == 0, "Repeated region warmup")
 		check(feedback._missing_effects(mode, true, false) == Feedback.REEF_EFFECTS, "Reef after inland arrival")
-		check(feedback._missing_effects(mode, true, true) == Feedback.BOSS_EFFECTS, "Reef contract effects")
+		var coast := {"a": {"kind": "slime", "model": "reef_mantis"}, "b": {"kind": "bat"}}
+		check(feedback._missing_effects(mode, true, false, false, coast) == (Feedback.SURGE_EFFECTS | Feedback.ACID_EFFECTS | Feedback.POUNCE_EFFECTS), "Reef and ordinary attacks")
+		check(feedback._missing_effects(mode, true, false, false, coast) == 0, "Repeating creature preparation")
+		var ash := {"c": {"kind": "wolf", "model": "kiln_newt"}}
+		check(feedback._missing_effects(mode, false, false, false, ash) == Feedback.VENT_EFFECTS, "Newt after reef")
+		check(feedback._missing_effects(mode, true, true) == (Feedback.BOSS_EFFECTS | Feedback.ROCK_EFFECTS), "Reef contract effects")
 		check(feedback._missing_effects(mode, false, true) == 0, "Leaving reef forgot boss programs")
 		check(feedback._missing_effects(mode, true, false) == 0, "Second reef visit repeated warmup")
 		check(feedback._missing_effects(mode, false, false, true) == Feedback.SNOW_EFFECTS, "First snow")
 		check(feedback._missing_effects(mode, false, true, true) == 0, "Repeated snow")
+	var patrols := [
+		{"id": "origin_alden_1", "kind": "bat"},
+		{"id": "origin_alden_3", "kind": "slime"},
+		{"id": "origin_rook_7", "kind": "goblin", "model": "kiln_newt"},
+	]
+	var home := feedback._arrival_effects("alden", patrols)
+	check(home == (Feedback.POUNCE_EFFECTS | Feedback.ACID_EFFECTS), "Unrelated enemies at arrival")
+	check(feedback._missing_effects(98, false, false, false, {}, home) == (Feedback.COMMON_EFFECTS | home), "Distant patrols")
+	check(feedback._missing_effects(98, false, false, false, {"bat": patrols[0]}) == 0, "First encounter compiled late")
+	var kiln := feedback._arrival_effects("rook", patrols)
+	check(kiln == (Feedback.ROCK_EFFECTS | Feedback.VENT_EFFECTS | Feedback.SURGE_EFFECTS), "Ashfall patrols")
 	var advanced := feedback._missing_effects(99, true, true)
-	check(advanced == Feedback.COMMON_EFFECTS | Feedback.REEF_EFFECTS | Feedback.BOSS_EFFECTS, "Resuming contract")
+	check(advanced == Feedback.COMMON_EFFECTS | Feedback.REEF_EFFECTS | Feedback.BOSS_EFFECTS | Feedback.ENCOUNTER_EFFECTS, "Resuming contract")
 	feedback._prepare_trail()
 	var stage := SubViewport.new()
 	feedback._warm_without_lamp(stage, false)

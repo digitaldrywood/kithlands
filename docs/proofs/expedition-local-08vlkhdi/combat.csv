@@ -1,0 +1,8 @@
+build,cast,frames,seconds,fps,p95_ms,slowest_ms,over_33_ms,over_50_ms,shader_calls
+original,wash,198,3.284,59.98,18.3,20.9,0,0,0
+regional,wash,197,3.267,59.99,18.4,21.4,0,0,0
+regional,surge,160,2.667,59.63,18.1,34.1,1,0,6
+regional,vent,238,3.949,60.01,18.1,19.1,0,0,0
+regional,seals,180,2.984,59.99,18.4,18.7,0,0,0
+regional,swoop,178,2.95,59.99,18.2,18.6,0,0,0
+regional,rail,184,3.048,60.04,18.3,20.8,0,0,0

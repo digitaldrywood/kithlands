@@ -1732,7 +1732,7 @@ func receive(data: Dictionary) -> void:
 	var homeland: bool = region.prologues.has(data.get("sky", {}).get("place", ""))
 	feedback.warm_combat(
 		weather.sky, actors, climate.active == "fenn",
-		not homeland or not contract.is_empty(), not _snow_zone().is_empty()
+		not homeland or not contract.is_empty(), not _snow_zone().is_empty(), nearby, data
 	)
 	var tracked := preload("res://field_journal.gd").tracked(data)
 	var destination: String = tracked.get("action", "")

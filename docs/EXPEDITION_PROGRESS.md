@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Preparing local attacks
+
+Chrome now prepares attacks from the current homeland’s patrols and nearby enemies, including the model-specific warnings for reef mantises and kiln newts. Entering a contract or leaving the starter regions prepares the remaining attack and boss programs. The first experiment used only nearby enemies. It skipped the distant patrols in Alden, so the final build includes them at arrival.
+
+The [first views](proofs/expedition-local-08vlkhdi/first.webp) show the original on the left and regional preparation on the right. Run node client/e2e/expedition-return.mjs 24855 HERO --graphics with alden, fenn and rook. The [18 arrival measurements](proofs/expedition-local-08vlkhdi/arrivals.csv) include the original, nearby and regional builds. The final version compiled 30, 20 and 10 fewer shaders respectively. First views took 11.19–11.87 seconds and reloads took 9.89–10.48 seconds. Each cell has one observation on one Mac with a concurrent Go test run. Loading time remains open.
+
+Run FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs 24855 --wash --combat-frames --dodge and repeat with --surge, --vent, --seals, --swoop and --rail in place of --wash. The [six dodges](proofs/expedition-local-08vlkhdi/combat.webp) averaged [59.63–60.04 FPS](proofs/expedition-local-08vlkhdi/combat.csv) over short samples. Breaking Wave still compiled four [identical shader sources](proofs/expedition-local-08vlkhdi/surge.csv) and linked two programs in both builds. Its slowest frame measured 31.2 ms before and 34.1 ms after. The other five revised samples had no shader calls. The headless field_flight_test.gd, field_rupture_test.gd and field_trail_test.gd passed.
+
 ## December 24 · Crossing an escape route
 
 When the player moved ahead of a fleeing animal, the animal kept its original destination until the alert expired or it reached the end of its path. Hares, kiln newts, crabs and foxes now check for a blocked route while fleeing. Hares finish the current jump before turning, check again at takeoff and can jump over an uneven landing.
