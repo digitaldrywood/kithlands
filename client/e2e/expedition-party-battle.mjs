@@ -1626,7 +1626,7 @@ try {
       }
       impact = await waitFor((f) => f.waves.length || !f.warning);
       assert.equal(impact.waves.length, 1);
-      assert.equal(impact.waves[0].label, groundSpell.label);
+      assert.equal(impact.waves[0].label, pulse.effect);
       for (const key of ["actor", "x", "z", "radius"])
         assert.equal(impact.waves[0][key], pulse[key]);
       if (catchPulse) {

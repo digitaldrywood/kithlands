@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform float age;
 uniform bool reduced;
+uniform bool crust;
 uniform vec4 shelf;
 uniform vec4 bounds;
 varying vec2 floor_pos;
@@ -28,6 +29,10 @@ void vertex() {
 		chip.xy = mat2(vec2(c, s), vec2(-s, c)) * chip.xy;
 		chip.xz = mat2(axis, vec2(-axis.y, axis.x)) * chip.xz;
 		float distance_out = .045 + .28 * seed + (.28 + .37 * roll) * life;
+		if (crust) {
+			chip *= vec3(1.35, .68, 1.35);
+			distance_out = .26 + .28 * seed + (.16 + .29 * roll) * life;
+		}
 		VERTEX = vec3(axis.x * distance_out, .065, axis.y * distance_out);
 		VERTEX.y += 4. * life * (1. - life) * (.25 + .73 * roll * roll);
 		VERTEX += chip / vec3(length(MODEL_MATRIX[0].xyz), 1., length(MODEL_MATRIX[2].xyz));
@@ -35,9 +40,16 @@ void vertex() {
 	} else {
 		float spread = 1. - pow(1. - t, 3.);
 		float radius = UV.y * (.26 + .72 * spread) * (.9 + .1 * ridge);
+		if (crust) {
+			radius = UV.y * (.92 + .06 * ridge);
+		}
 		VERTEX.xz = axis * radius;
 		float plume = smoothstep(.52, .88, UV.y) * (1. - smoothstep(.88, 1., UV.y));
 		VERTEX.y = .054 + plume * (reduced ? .01 : (.09 + .28 * ridge) * spread);
+		if (crust && !reduced) {
+			float lift = clamp((t - .15 * UV.y) * 1.75, 0., 1.);
+			VERTEX.y += plume * (.13 + .31 * ridge) * 4. * lift * (1. - lift);
+		}
 	}
 	floor_pos = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
 	VERTEX.y += clamp(dot(floor_pos, shelf.xy) + shelf.z, 0., shelf.w);
@@ -49,6 +61,11 @@ void fragment() {
 		vec3 normal = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 		float light = clamp(dot(normal, normalize(vec3(-.4, .83, .4))), 0., 1.);
 		ALBEDO = mix(vec3(.17, .114, .086), vec3(.96, .75, .52), light);
+		if (crust) {
+			float glow = (1. - smoothstep(.12, .83, life)) * (.25 + .75 * ridge);
+			ALBEDO = vec3(.06, .048, .064) + light * vec3(.3, .21, .16)
+				+ glow * vec3(1.9, .41, .025);
+		}
 		ALPHA = (1. - smoothstep(.76, 1., life)) * smoothstep(0., .07, life);
 	} else {
 		float a = TAU * UV.x;
@@ -62,6 +79,21 @@ void fragment() {
 		ALBEDO = mix(vec3(.13, .074, .037), vec3(.91, .67, .42), .26 + .6 * cloud + .1 * grit);
 		ALBEDO = mix(ALBEDO, vec3(.052, .031, .024), crack);
 		ALPHA = fade * min(.83, dust + .75 * crack + .28 * (1. - smoothstep(.1, .68, r)));
+		if (crust) {
+			float t = reduced ? .34 : age;
+			float line = abs(r - .77 + .057 * ridge + .014 * grit);
+			float joint = min(seam, line);
+			float width = clamp(fwidth(joint), .005, .023);
+			float hot = 1. - smoothstep(.005, .016 + width, joint);
+			float halo = 1. - smoothstep(.01, .11, joint);
+			float cooling = 1. - smoothstep(.12, .77, t + .21 * (1. - r));
+			float rim = smoothstep(.72, .86, r) * (1. - smoothstep(.86, .94, r));
+			vec3 basalt = vec3(.073, .048, .061) * (1. + .3 * grit + 1.6 * ridge * rim);
+			ALBEDO = basalt + (.31 + cooling) * (vec3(1., .12, .007) * halo
+				+ vec3(1.8, .93, .16) * hot + vec3(.68, .14, .018) * rim);
+			ALPHA = fade * smoothstep(.09, .36, r) * (1. - smoothstep(.89, 1., r))
+				* min(.96, .61 + .25 * halo + .23 * rim);
+		}
 	}
 	if (bounds.z > bounds.x && (any(lessThan(floor_pos, bounds.xy)) || any(greaterThan(floor_pos, bounds.zw)))) ALPHA = 0.;
 }

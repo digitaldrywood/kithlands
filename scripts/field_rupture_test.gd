@@ -196,7 +196,7 @@ func _run() -> void:
 		if not p.is_finite() or r > 1.001 or r < .4:
 			check(false, "Outside collar footprint " + str(p))
 			break
-	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "surge", "acid", "rockfall", "dive", "howl"]
+	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "vent_pulse", "surge", "acid", "rockfall", "dive", "howl"]
 	labels.append_array(Wave.TOLL.TYPES.keys())
 	labels.append_array(Wave.WAVES.keys())
 	labels.append_array(Wave.LEVIES.keys())
@@ -230,7 +230,8 @@ func _run() -> void:
 			elif label in ["dive", "howl"]:
 				check(release.mesh == original and paint.shader == Wave.POUNCE, "Missing " + label)
 				check(paint.get_shader_parameter("wolf") == (label == "howl"), "Wrong predator")
-			elif label == "rockfall":
+			elif label in ["rockfall", "vent_pulse"]:
+				check(paint.get_shader_parameter("crust") == (label == "vent_pulse"), "Wrong crust release")
 				check(release.mesh == Wave.rubble() and paint.shader == Wave.ROCKFALL, "Missing rockfall")
 				check(release.mesh.get_surface_count() == 1, "Extra rockfall draw")
 				check(release.mesh.get_faces().size() == 160 * 14 * 6 + Wave.STONES * 24, "Unexpected rockfall geometry")

@@ -38,8 +38,8 @@ func _run() -> void:
 		check(feedback._missing_effects(mode, true, false, false, coast) == (Feedback.SURGE_EFFECTS | Feedback.ACID_EFFECTS | Feedback.POUNCE_EFFECTS), "Reef and ordinary attacks")
 		check(feedback._missing_effects(mode, true, false, false, coast) == 0, "Repeating creature preparation")
 		var ash := {"c": {"kind": "wolf", "model": "kiln_newt"}}
-		check(feedback._missing_effects(mode, false, false, false, ash) == Feedback.VENT_EFFECTS, "Newt after reef")
-		check(feedback._missing_effects(mode, true, true) == (Feedback.BOSS_EFFECTS | Feedback.ROCK_EFFECTS), "Reef contract effects")
+		check(feedback._missing_effects(mode, false, false, false, ash) == (Feedback.VENT_EFFECTS | Feedback.ROCK_EFFECTS), "Newt after reef")
+		check(feedback._missing_effects(mode, true, true) == Feedback.BOSS_EFFECTS, "Reef contract effects")
 		check(feedback._missing_effects(mode, false, true) == 0, "Leaving reef forgot boss programs")
 		check(feedback._missing_effects(mode, true, false) == 0, "Second reef visit repeated warmup")
 		check(feedback._missing_effects(mode, false, false, true) == Feedback.SNOW_EFFECTS, "First snow")

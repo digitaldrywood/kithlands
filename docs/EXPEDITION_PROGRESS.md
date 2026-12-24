@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Cooling crust
+
+[Chrome in Ashfall Orchard](proofs/expedition-crust-6Q2BYxmI/orchard.webp) shows the old second blast, the new one and reduced motion. The opening Molten seed still erupts under the marked target. Cooling crust now breaks around the newt with a deeper crack and a low ridge of hot stone. Both use the warning’s center and radius. The second hit has its own vent_pulse event even when the party dodges. [Metal on a test slope](proofs/expedition-crust-6Q2BYxmI/metal.webp) shows the opener and the two pulse modes next to an overlapping test warning.
+
+Run node client/e2e/expedition-party-battle.mjs PORT --vent --windup and replace --windup with --dodge --reduced for the quiet version. With FIELD_SHADER_TIMING=1 and --combat-frames, standing still, dodging both with reduced motion and dodging only the opener using --dodge --touch --catch-pulse took 3.81, 3.87 and 3.87 seconds of sampling. Chrome recorded zero shader compile or link calls during these windows and 95th percentile frame intervals of 18.2, 18.3 and 18.4 ms. The portrait run used desktop touch emulation.
+
+The headless field_rupture_test.gd, field_flight_test.gd, field_audio_test.gd and field_audio_mix_test.gd checks passed. The pulse reuses the single rockfall surface. The in-memory effects mix peaked at 0.1721 on the opener and 0.1534 on the pulse. TestHabitatDodge checks both impacts on hits and misses.
+
 ## December 24 · Follow-up damage and threat
 
 At 12ee361e, follow-up hits use the attacker’s conditional damage talents. First blood at five ranks turns a 12 damage opening hit into 13, with the remaining 0.2 carried forward. Ten such hits against fresh targets deal 132 in total. Hits against wounded targets lose that bonus. Gear and relic power still apply only to the original attack.

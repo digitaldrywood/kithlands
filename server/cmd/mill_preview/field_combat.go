@@ -941,7 +941,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			release = spec.Phases[1].Release
 		}
 		if native != nil {
-			release = native.habitat.Motion
+			release = native.castCue(cast)
 		}
 		if release != "" {
 			f.events = append(f.events, fieldEvent{

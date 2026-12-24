@@ -177,7 +177,7 @@ const ACID_EFFECTS := 128
 const ROCK_EFFECTS := 256
 const ENCOUNTER_EFFECTS := SURGE_EFFECTS | VENT_EFFECTS | POUNCE_EFFECTS | ACID_EFFECTS | ROCK_EFFECTS
 const ENEMY_EFFECTS := {
-	"reef_mantis": SURGE_EFFECTS, "kiln_newt": SURGE_EFFECTS | VENT_EFFECTS,
+	"reef_mantis": SURGE_EFFECTS, "kiln_newt": SURGE_EFFECTS | VENT_EFFECTS | ROCK_EFFECTS,
 	"bat": POUNCE_EFFECTS, "wolf": POUNCE_EFFECTS, "slime": ACID_EFFECTS, "goblin": ROCK_EFFECTS
 }
 var _warmed_fog_modes := {}
@@ -622,7 +622,7 @@ func play_effect(
 	# Keep the retuned voice independent of the source sample's cooldown.
 	if fixed_pitch > 0.:
 		cooldown = "retuned:" + id
-	if id in ["shell_bell", "kiln_pipe", "mirror"]:
+	if id in ["shell_bell", "kiln_pipe", "mirror", "fracture"]:
 		cooldown += str(fixed_pitch)
 	var now := Time.get_ticks_msec()
 	var interval := 55 if id in ["hoof", "hooves", "pad", "pads"] else 110
@@ -714,6 +714,8 @@ func rupture(hit: Dictionary) -> void:
 			play_effect("wings", at, -3., .81)
 		"howl":
 			play_effect("bark", at, -3., .76)
+		"vent_pulse":
+			play_effect("fracture", at, -4., .68)
 		"rockfall":
 			play_effect("fracture", at, -4., .79)
 		"acid":

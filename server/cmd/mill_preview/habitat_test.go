@@ -180,7 +180,7 @@ func TestHabitatDodge(t *testing.T) {
 				if id == "fenn" && (e.point == start || e.point == mark) {
 					t.Fatal("surge was not gradual")
 				}
-				resolve := func(at point) {
+				resolve := func(at point, label string) {
 					t.Helper()
 					radius := e.Radius
 					first := len(f.events)
@@ -189,7 +189,7 @@ func TestHabitatDodge(t *testing.T) {
 					for _, event := range f.events[first:] {
 						if event.Kind == "rupture" {
 							count++
-							if event.Actor != e.ID || event.Label != f.story(id).Habitat.Motion || event.Radius != radius || (point{event.X, event.Z}) != at {
+							if event.Actor != e.ID || event.Label != label || event.Radius != radius || (point{event.X, event.Z}) != at {
 								t.Fatal("wrong impact", event)
 							}
 						}
@@ -198,7 +198,7 @@ func TestHabitatDodge(t *testing.T) {
 						t.Fatal("expected one ground impact", count)
 					}
 				}
-				resolve(mark)
+				resolve(mark, f.story(id).Habitat.Motion)
 				if evade != (hp == f.Progress.HP[0]) {
 					t.Fatal("missed opening impact", hp, f.Progress.HP)
 				}
@@ -210,7 +210,7 @@ func TestHabitatDodge(t *testing.T) {
 						f.Members[0] = start
 					}
 					hp = f.Progress.HP[0]
-					resolve(start)
+					resolve(start, "vent_pulse")
 					if evade != (hp == f.Progress.HP[0]) {
 						t.Fatal("wrong heat impact", hp, f.Progress.HP)
 					}

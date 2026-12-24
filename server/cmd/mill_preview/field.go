@@ -990,11 +990,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			spec := f.combatSpec(e.fieldEnemy)
 			e.WindupCue = spec.Release
 			if n := f.natives[e.ID]; n != nil && !f.Contract.owns(e.ID) {
-				e.WindupCue = n.habitat.Motion
+				e.WindupCue = n.castCue(e.Cast)
 				e.PulseRadius = f.pendingPulse(&e)
-				if n.habitat.Motion == "vent" && e.Cast == n.habitat.Pulse.Name {
-					e.WindupCue = "vent_pulse"
-				}
 			}
 			e.CastWarning, e.OpenerTravel, e.OpeningClear, e.PulseRisk = f.openingWarning(i, &e)
 			if trap := f.world.Patrols[i].Trap; trap != nil {

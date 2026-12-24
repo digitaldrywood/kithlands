@@ -29,6 +29,13 @@ type nativeEncounter struct {
 	habitat               *storyHabitat
 }
 
+func (n *nativeEncounter) castCue(cast string) string {
+	if n.habitat.Motion == "vent" && cast == n.habitat.Pulse.Name {
+		return "vent_pulse"
+	}
+	return n.habitat.Motion
+}
+
 func (f *fieldSession) installHabitat(d storyDef) error {
 	h := d.Habitat
 	if h == nil {
