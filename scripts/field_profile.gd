@@ -713,6 +713,12 @@ func _tour() -> void:
 	if strike_turn:
 		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study, close_draw, retarget)
 		return
+	var routes := OS.get_environment("KITHLANDS_SQUARE_ROUTES")
+	if benchmark and routes and not OS.has_feature("web"):
+		await _square_routes(JSON.parse_string(FileAccess.get_file_as_string(routes)))
+		print("PROFILE incomplete" if _failed else "PROFILE finished")
+		await game.shutdown(int(_failed))
+		return
 	if benchmark and (garden or _beyond or _tones):
 		if _tones:
 			await _tone_study()
@@ -4099,6 +4105,121 @@ func _kiln_sill_study() -> void:
 		return
 	_failed = true
 	push_error("Missing kiln crossing")
+
+
+func _square_routes(routes: Dictionary) -> void:
+	if routes.size() != 15:
+		push_error("Expected 15 market routes")
+		_failed = true
+		return
+	var baseline: Dictionary = game.state.duplicate(true)
+	var travelers := []
+	for id in ["alden", "kest", "fenn"]:
+		var actor := preload("res://field_actor.gd").new()
+		game.add_child(actor)
+		actor.set_process(false)
+		actor.ground = game.region.footing
+		actor.spawn({"id": str(travelers.size()), "hero_id": id, "x": 0., "z": 0.}, false)
+		actor.bones.footing = actor.shoe
+		for row in baseline.roster:
+			if row.id == id:
+				actor.attire.refresh([], row.role, row.title, row)
+		travelers.append(actor)
+	for place in routes:
+		var path: Array = routes[place].wedge
+		if path.size() != 149:
+			push_error("Expected a round trip through " + place)
+			_failed = true
+			return
+		var packet := baseline.duplicate(true)
+		var chapter := {"id": "", "name": ""}
+		for zone in game.world.origins:
+			if zone.id == place:
+				chapter = zone
+		_stage_region(packet, chapter)
+		packet.erase("contract_id")
+		packet.sky.place = place
+		packet.sky.look = "sun"
+		packet.sky.minute = 720
+		packet.sky.weather = "Fair"
+		var anchor := Vector2(path[0][0].x, path[0][0].z)
+		for member in packet.party:
+			member.x = anchor.x
+			member.z = anchor.y
+		game.set_process(true)
+		game.receive(packet)
+		var deadline := Time.get_ticks_msec() + 30000
+		while game.landscapes.pending or Vector2(game.center.x, game.center.z).distance_to(anchor) > .3:
+			if Time.get_ticks_msec() > deadline:
+				push_error("Missing market " + place)
+				_failed = true
+				return
+			await get_tree().process_frame
+		await get_tree().create_timer(.3).timeout
+		game.set_process(false)
+		game.curtain.hide()
+		game.hud.hide()
+		game.sky.hide()
+		for actor in game.actors.values():
+			if not actor.hostile:
+				actor.hide()
+		var residents = game.region.residents if chapter.id or place == "vale" else game.wilderness.residents
+		var workers: Array = residents.locals.filter(func(a): return a.get("square") == place)
+		if workers.size() != 2:
+			push_error("Missing workers in " + place)
+			_failed = true
+			continue
+		await _market_crossing(place, residents, workers, travelers, path)
+	for actor in travelers:
+		actor.free()
+
+
+func _market_crossing(place: String, residents, workers: Array, travelers: Array, path: Array) -> void:
+	var center: Vector3 = (workers[0].home + workers[1].home) * .5
+	if residents.elevation.is_valid():
+		center.y = residents.elevation.call(center)
+	var focus := center + Vector3(.15, .87, .48)
+	game.camera.global_position = focus + Vector3(0., 4.75, 6.25)
+	_focus_study(focus)
+	var nearest := INF
+	var gap := INF
+	var report := {"watch": 1, "place": place}
+	const DT := 1. / 60.
+	for actor in travelers:
+		actor.hide()
+	for tick in range(-30, path.size() * 3):
+		var visitors: Array[Rect2] = []
+		for index in travelers.size():
+			var actor = travelers[index]
+			if tick % 6 == 0:
+				var sample: Dictionary = path[maxi(0, tick / 3)][index]
+				actor.update({"x": sample.x, "z": sample.z, "hp": 1}, index == 0, 0., null)
+			actor._process(DT)
+			visitors.append(residents.visitor_bounds(actor.position))
+			for other in index:
+				gap = minf(gap, actor.position.distance_to(travelers[other].position))
+		var leader: Vector3 = travelers[0].position
+		residents.visitor_face = travelers[0].bones.face_position()
+		for worker in workers:
+			worker.rig.show()
+			var t := 60. + tick * DT
+			residents._glance(worker, leader, t, .08)
+			residents._resume_head(worker)
+			residents._work_shift(worker, leader, t, DT, report, visitors)
+			residents._ground(worker, leader)
+			for i in [1, 2]:
+				nearest = minf(nearest, worker.rig.position.distance_to(travelers[i].position))
+		if tick in [210, 432]:
+			for actor in travelers:
+				if actor.position.distance_to(actor.goal) > .03 or actor.motion > .05:
+					print("Unsettled ", place, " ", tick, " ", actor.position, " ", actor.goal, " ", actor.motion)
+					_failed = true
+		if tick in [0, 42, 63, 144, 252, 285, 370]:
+			await RenderingServer.frame_post_draw
+			_save_capture("%s-%03d" % [place, tick])
+	print("MARKET ", place, " worker ", nearest, " party ", gap)
+	if nearest < .82 or gap < .7:
+		_failed = true
 
 
 func _square_study(place: String, shift: bool) -> void:

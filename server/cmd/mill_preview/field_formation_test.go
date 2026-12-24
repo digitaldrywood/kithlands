@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"math"
+	"os"
 	"testing"
 )
 
@@ -305,6 +307,80 @@ func TestFormationAtRegionalHosts(t *testing.T) {
 					t.Fatal("party did not settle", f.Members)
 				}
 			})
+		}
+	}
+}
+
+func TestFormationAtSquareWorkers(t *testing.T) {
+	f := fresh(t)
+	f.unlock("kest")
+	f.unlock("fenn")
+	f.Foes = nil
+	if len(f.almanac.Circles) != 15 || f.Lineup != [3]string{"alden", "kest", "fenn"} {
+		t.Fatalf("got %d squares and lineup %v", len(f.almanac.Circles), f.Lineup)
+	}
+	const dt = .05
+	const crossing, settling = 24, 50
+	traces := make(map[string]map[string][][3]point)
+	for id, circle := range f.almanac.Circles {
+		center := f.almanac.Places[id].center.add(circle.point)
+		workers := [2]point{center.add(point{X: -.74}), center.add(point{X: .74})}
+		traces[id] = make(map[string][][3]point)
+		for _, shape := range []string{"wedge", "spread", "column"} {
+			t.Run(id+"/"+shape, func(t *testing.T) {
+				f.Formation = shape
+				f.Facing = point{X: 1}
+				start := center.add(point{X: -2.3, Z: 1.1})
+				end := start.add(point{X: crossing * dt * f.moveSpeed(f.Leader)})
+				if !f.mesh.clear(start, end) {
+					t.Fatal("blocked crossing", start, end)
+				}
+				f.warpInFormation(start)
+				walk := func(heading float64, destination point) [][3]point {
+					t.Helper()
+					f.direction = point{X: heading}
+					path := make([][3]point, 1, crossing+settling+1)
+					path[0] = f.Members
+					gaps := [2]float64{math.Inf(1), math.Inf(1)}
+					for tick := range crossing + settling {
+						if tick == crossing {
+							f.direction = point{}
+						}
+						before := f.Members
+						f.move(dt)
+						path = append(path, f.Members)
+						for i, at := range f.Members {
+							if at.dist(before[i]) > dt*f.moveSpeed(i)+.000001 || !f.mesh.clear(before[i], at) {
+								t.Fatalf("member %d illegal step %d from %v to %v", i, tick, before[i], at)
+							}
+							if i != f.Leader {
+								for j, worker := range workers {
+									gaps[j] = min(gaps[j], guideClearance(before[i], at, worker))
+								}
+							}
+						}
+					}
+					if gaps[0] < .82 || gaps[1] < .82 {
+						t.Errorf("companion clearance at %v heading %.0f was %.3f and %.3f", center, heading, gaps[0], gaps[1])
+					}
+					if f.anchor().dist(destination) > .1 || !f.restingFormation() || path[len(path)-5] != f.Members {
+						t.Errorf("party did not settle at %v: %v", destination, f.Members)
+					}
+					return path
+				}
+				outbound := walk(1, end)
+				inbound := walk(-1, start)
+				traces[id][shape] = append(outbound, inbound[1:]...)
+			})
+		}
+	}
+	if path := os.Getenv("KITHLANDS_SQUARE_ROUTES"); path != "" {
+		data, err := json.Marshal(traces)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0600); err != nil {
+			t.Fatal(err)
 		}
 	}
 }

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -106,6 +107,10 @@ func (f *fieldSession) initAlmanac(dir string) error {
 	}
 	if err = f.readCircles(dir); err != nil {
 		return err
+	}
+	for _, id := range slices.Sorted(maps.Keys(f.almanac.Circles)) {
+		center := a.Places[id].center.add(f.almanac.Circles[id].point)
+		f.residents = append(f.residents, center.add(point{X: -.74}), center.add(point{X: .74}))
 	}
 	if err = f.readTraditions(dir); err != nil {
 		return err

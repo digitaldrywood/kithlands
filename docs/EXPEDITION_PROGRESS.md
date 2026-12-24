@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Room for market workers
+
+Companions now steer around both work positions at each market. Previously a follower in a wedge passed within 16 cm of each station in both directions. A column missed the second station by only 63 cm on return. Those failures repeated in all 15 squares with the earlier almanac from 0acbf728. Wedge, column and spread now pass the 82 cm minimum on every segment and come to rest after both crossings. The leader remains free to approach a worker.
+
+The [homeland crossings](proofs/expedition-market-NptVICXa/home.webp) show Alden, Rook, Brin, Mira, Kest, Fenn, Vara, Oren and Sol in order, each with two local workers of that lineage. The [other markets](proofs/expedition-market-NptVICXa/roads.webp) show Vale with Alden workers, Brine with Oren, Rowan with Mira, Clinker with Brin, Rime with Sol and the delta with Fenn. Every row pairs a walking Alden with Kest and Fenn companions. Columns show entry, crossing, departure, stop, reversal, return and rest. See [Calling for help](#december-23--calling-for-help) for the nine crews and three captives at Confluence.
+
+Run KITHLANDS_SQUARE_ROUTES=/tmp/kithlands-routes.json go test ./cmd/mill_preview -run '^TestFormationAtSquareWorkers$' -count=1 from server with an unused output path. Supply the same path to the embedded Mac profile with FIELD_PROFILE=1 and FIELD_BENCHMARK=1. The profile replays every other server sample at 10 Hz against moving workers with 60 Hz animation. It checks the wedge at both stops. Closest rendered centers were 0.84 m from a worker in Rook and 0.73 m between party members. These measurements exclude loose fabric, tools and scenery. The Brin counter overlaps the party in projection. The separate headless Chrome run of node client/e2e/expedition-party-battle.mjs 24880 --lane checked combat practice. The headless field_rescue_test.gd run covered release and passing at 30, 60 and 120 Hz.
+
 ## December 24 · Bubbles during Breaking Wave
 
 The first dodge in Fenn used two programs that the browser had yet to prepare. Particles entered lantern light and footstep bubbles appeared outside it. Preparing both lighting variants in the reef removed four shader compilations and two links from every revised combat sample.
