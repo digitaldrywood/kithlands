@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Opening the throwing hand
+
+In d47f2331 the Copper Thief opens four fingers and a thumb just before releasing a stone. [Metal poses](proofs/expedition-grip-kpfYPFYi/release.webp) compare the old fist, the new grip and the wider view at the same five points in the throw. Run art/creature_studies.gd with STUDIO_THROW=1, STUDIO_MODELS=goblin and a new absolute STUDIO_OUT directory. Two Blender exports of reliquary.thief() matched byte for byte. The model grew from 486,852 to 495,688 bytes.
+
+[Chrome release and flight](proofs/expedition-grip-kpfYPFYi/flight.webp) show the same stone leaving the glove and reaching Rook. Run FIELD_STONE_FLIGHT=1 node client/e2e/expedition-benchmark.mjs PORT against an isolated FIELD_PROFILE export. All 17 frames passed. On the player build node client/e2e/expedition-party-battle.mjs PORT --lane --throw --contacts passed. Individual finger motion is difficult to see from the ordinary battle camera.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_contacts_test.gd" for releases at 12, 24, 30, 60 and 120 Hz. field_creature_contact_test.gd covers the grip during windup, release, recovery, interrupted throws, falls and revival. field_motion_test.gd, field_goblin_turn_test.gd, field_flight_test.gd and all nine Mac starter launches passed.
+
 ## December 23 · Seeing secondary attackers
 
 At 234cd98d [foreground leaves clear around the wolf](proofs/expedition-sightlines-rygkNYZp/leaves.webp). The effect covers up to two additional attackers within 18 metres, prioritizing casts. At 18cf9cc8 [the same road fight](proofs/expedition-sightlines-rygkNYZp/tracker.webp) shows the original view, foliage clearance alone and the smaller Journal button when the full tracker cannot fit. Wave instructions and tutorials keep priority. The Journal button itself can still cover a creature at the far left.
