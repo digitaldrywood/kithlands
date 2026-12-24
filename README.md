@@ -14,7 +14,7 @@ level two and learn your group specialty at level four with three heroes.
 
 Press **P** for the [spellbook](docs/proofs/expedition-grimoire-1JScPbhp/spells.webp). Pick a hero portrait and select a spell to see its effect, cost, cooldown and unlock requirements. **Class tree** follows the signature ability through upgrades and two possible techniques. **Training** shows XP milestones and **Lessons** shows council choices. [Compare all twelve classes](docs/proofs/expedition-spellbook-k9k7nnmK/README.md).
 
-Press **N** for [Talents](docs/proofs/expedition-branches-kbmMAsmu/open.webp). Each class has three tabs with 18 talents apiece. Earn your first point at 24 training XP from combat or quests. At camp, hover to inspect and click a green icon to buy one rank. On touchscreens, tap to inspect, then tap **Train rank**. A gold border means the talent is complete.
+Press **N** for [Talents](docs/proofs/expedition-branches-kbmMAsmu/open.webp). Each class has three tabs with 18 talents apiece. Earn your first point at 24 training XP from combat or quests. Each level from 2 through 15 gives you a point, with extra points between levels for a total of 51. At [level 5](docs/proofs/expedition-interrupt-5HmxQKVJ/five.webp), you have four points to spend. Vanguard’s strike bonus rises from 2% to 10% over five ranks. At full rank, a strike that normally deals 10 damage deals 11, and a strike worth 500 deals 550. At camp, hover to inspect and click a green icon to buy one rank. On touchscreens, tap to inspect, then tap **Train rank**. A gold border means the talent is complete.
 
 A [Vanguard rank](docs/proofs/expedition-scaling-oSSVpUcu/rank-4.webp) adds 2% to the primary strike. At five ranks a strike worth 100 damage deals 110, and one worth 500 deals 550. The brackets show your current rank. Qualifying damage bonuses add together and apply after weapon power. Healing scales after gear and racial bonuses. Damage reduction applies to the hit left after armor and active defenses. Fractional bonuses carry forward across eligible actions during play, so a small hit can still benefit over several swings. Durations use seconds.
 
@@ -63,6 +63,20 @@ between two points. Change their spacing and [run Blender in a scratch
 folder](docs/proofs/expedition-sunrise-ZcLCBZSr/README.md#reproduce). Open the exported `career_mantles.glb` in
 Blender to inspect the result. In the game, `godot/field_costume.gd` puts
 the same mesh on both shoulders and hides it when you equip new gear.
+
+### Make a wheel turn without losing the grain
+
+[Watch the rim between two spokes](docs/proofs/expedition-axle-6bM7JV7i/wheel.webp). The top row shows the old wheel. The surface pattern stays in the same spot while the spokes turn. The next two rows show the new wheel on Mac and in Chrome. The surface details travel with the brass.
+
+In [the Blender generator](art/heritage_houses.py), search for `def machine`. Each face gets a number in its first texture coordinate. The [Godot shader](godot/heritage_house.gd) reads that number to tell oak from brass, crystal, fabric, enamel and ice. It samples the grain using coordinates on the wheel. If you use the room’s coordinates instead, the wheel turns through a stationary pattern.
+
+Try changing Alden’s spoke count in a scratch copy. Change both the loop count and the divisor in its angle calculation so the spokes still fill a circle. From the repository root, export to an empty folder and import the resulting GLB in Blender. Select `aldenMechanism` and rotate it to check the spacing.
+
+```sh
+out="$(mktemp -d)"
+REGION_OUT="$out" /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P art/heritage_houses.py
+printf '%s\n' "$out/heritage_houses.glb"
+```
 
 ### Photograph the gear
 

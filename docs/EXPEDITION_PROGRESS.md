@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Turning the gallery wheels
+
+At c9007f28 the nine restored machines gained bearings, framed mounts and material coordinates that move with each part. Compare [Alden’s rim](proofs/expedition-axle-6bM7JV7i/wheel.webp) before the change, on Metal and in Chrome. Sampling the detail between spokes in two frames 0.55 seconds apart gave a correlation of 0.98 at fixed positions and 0.12 following the old rim. Following the new rim gave 0.77 on Metal and 0.76 in Chrome. This checks one moving surface.
+
+The left column shows an earlier development view from before the machines moved. The other columns match Metal and Chrome at fc4a731f. Compare [Alden through Mira](proofs/expedition-axle-6bM7JV7i/restone.webp) and [Oren through Vara](proofs/expedition-axle-6bM7JV7i/resttwo.webp), [their second](proofs/expedition-axle-6bM7JV7i/turnone.webp) [poses](proofs/expedition-axle-6bM7JV7i/turntwo.webp) and [both groups](proofs/expedition-axle-6bM7JV7i/moonone.webp) [at night](proofs/expedition-axle-6bM7JV7i/moontwo.webp). Brin’s wall crystals no longer poke through the scales. After a2ba083e, e70f7ac8 and fc4a731f, the [median brightness gap](proofs/expedition-axle-6bM7JV7i/exposure.csv) fell from 20.1 to 6.3 on average, with a maximum of 13 instead of 52. All 27 camera pairs passed the 15 limit. These controlled views leave player clearance during normal interaction to check separately.
+
+Run FIELD_PROFILE=1 FIELD_BENCHMARK=1 FIELD_AXLES=1 on the embedded Metal profile and FIELD_AXLES=1 node client/e2e/expedition-benchmark.mjs PORT in Chrome. Compare with FIELD_LUMA=1 FIELD_AXLES=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT LOG PREFIX. The headless field_exterior_test.gd sampled 64 positions per machine. From server, go test ./cmd/mill_preview -count=1 -run '^TestHeritageHouses$' -v passed all nine solves and reloads. From client, npm test -- --maxWorkers=2 passed 880 tests and npm run build passed. The release passed world_pack_test.gd, node client/e2e/expedition-loot.mjs 25362 --battle --click-loot and nine desktop checks.
+
 ## December 24 · A clear view of Fenn
 
 Compare Fenn in row three of the [previous build](proofs/expedition-interrupt-5HmxQKVJ/browser.webp) with the first row of [Fenn and Brin](proofs/expedition-portrait-tFhC5NyE/faces.webp) at a9de0b27. The camera now checks the animated face during gestures and jumps. The protected width narrows toward the lens. The renderer hides residents who block it until the camera clears them. The speaking character keeps the previous dialogue rules. The images show the seated pose, the first captured jump frame and the start of walking. They do not measure the height of a jump.
