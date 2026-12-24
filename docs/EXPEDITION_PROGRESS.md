@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Guard while stepping down
+
+At 4646653e a rider starts the new action from the current step. The descent keeps its vertical velocity, the robe keeps its current spread and the mount continues fading. Before that change, a strike 300 ms into Alden’s dismount reset the rig by 88 cm in one frame at 60 Hz. His first step now covers 1 cm. [Metal frames](proofs/expedition-step-dJyvYEH1/metal.webp) show Alden, Fenn and Vara before and after. Run the [studio scene](proofs/expedition-step-dJyvYEH1/step.gd) with STUDIO_OUT set to a fresh directory and godot --path godot --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 400x400 --rendering-method forward_plus --fixed-fps 60 --script "$PWD/docs/proofs/expedition-step-dJyvYEH1/step.gd".
+
+[First frame distances](proofs/expedition-step-dJyvYEH1/shift.csv) compare 135 interruptions across nine mounts at 30, 60 and 120 Hz. Strike and knockdown begin at 300 ms, casting at 100 ms, healing just after 430 ms and Guard at 700 ms. Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 4800 -- --interrupt-step and repeat with --dismount and --saddle-jump. The tests check position, shadow, immediate strike input and landing. They do not measure weapon contact.
+
+[Guard in Chrome](proofs/expedition-step-dJyvYEH1/guard.webp) shows Alden stepping down as the shield appears. In [an earlier run](proofs/expedition-step-dJyvYEH1/chrome.webp) Guard also worked, but recording the WebGL calls exposed a 183.7 ms stall when the effect compiled beyond the nearest lamp. At ac038e14 the loading screen prepares this variant. In [two fresh runs](proofs/expedition-step-dJyvYEH1/guard.csv) the worst frame intervals were 27.5 and 28.6 ms and neither compiled Guard during the action. The mount fade still compiled during the step. Run node client/e2e/expedition-mount.mjs 25428 --standing-jump --close --profile --step-guard to repeat. These samples cover a short window on this Mac.
+
+Headless field_flight_test.gd, field_emotes_test.gd and field_cast_impact_test.gd passed, as did 880 client tests, the client build, world packs and all nine starter saves in the Mac app. Port 19728 and the local app were updated. All six saves matched their backups.
+
 ## December 24 · Smoke above the rocks
 
 At 54266507 the mill walls and windows, camp brazier, font and bell inlay now clear for two additional attackers. [Moving markers](proofs/expedition-shade-VPEG20QO/markers.webp) show Metal and Compatibility before, then both after. The middle marker represents the selected foe. [Visibility checks](proofs/expedition-shade-VPEG20QO/sight.csv) caught ten failures per renderer before the change and none afterward. Run godot --path godot --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 320x320 --rendering-method forward_plus --script "$PWD/scripts/field_region_climate_test.gd" -- --sight with STUDIO_OUT set to an empty directory and repeat with gl_compatibility.
