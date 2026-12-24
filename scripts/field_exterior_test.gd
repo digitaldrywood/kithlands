@@ -1030,6 +1030,20 @@ func _run() -> void:
 			camera.set_cull_mask_value(HUD_LAYER, true)
 			room.follow(room.global_position)
 			_check(room._hint.visible and room._labels[i].visible, id + " puzzle HUD failed to return")
+		if "--inlays" in args:
+			sky.set_look(0)
+			var folder := OS.get_environment("STUDIO_OUT")
+			_check(not folder.is_empty(), "Set STUDIO_OUT for gallery views")
+			if folder:
+				camera.global_position = room.to_global(Vector3(0., 4.25, 3.74))
+				camera.look_at(room.to_global(Vector3(0., 0., -.36)))
+				camera.set_cull_mask_value(preload("res://field_sign.gd").HUD_LAYER, false)
+				room.follow(room.global_position)
+				for frame_index in 3:
+					await RenderingServer.frame_post_draw
+				var image := root.get_texture().get_image()
+				_check(image.save_png(folder.path_join(id + ".png")) == OK, id + " gallery capture")
+				camera.set_cull_mask_value(preload("res://field_sign.gd").HUD_LAYER, true)
 		camera.global_transform = previous_camera
 		room.follow(room.to_global(Vector3.BACK * 10.))
 		var sheltered: Array[MeshInstance3D] = [

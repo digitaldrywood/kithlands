@@ -51,8 +51,179 @@ organic = ("mira", "oren", "fenn")
 industrial = ("alden", "rook", "brin")
 
 
+def inlay(key, trim, glow):
+    def tile(color, *points, angle=0, level=0):
+        line = radial(angle)
+        across = radial(angle - tau / 4)
+        center = up * (0.038 + level * 0.003)
+        area = sum(
+            x * b - y * a for (x, y), (a, b) in zip(points, points[1:] + points[:1])
+        )
+        ring = points if area > 0 else reversed(points)
+        face(color, *(center + line * x + across * y for x, y in ring))
+
+    def gem_at(x, y, w, h, angle=0):
+        tile(trim, (x, y - h), (x - w, y), (x, y + h), angle=angle)
+        tile(glow, (x, y - h), (x + w, y), (x, y + h), angle=angle)
+
+    def waves(y, size):
+        for i in range(-3, 3):
+            x = i * size
+            height = y + (i % 2) * 0.11
+            end = 2 * y + 0.11 - height
+            tile(
+                glow,
+                (x, height),
+                (x + size, end),
+                (x + size, end - 0.09),
+                (x, height - 0.09),
+            )
+
+    def leaves(y, width):
+        for s in sides:
+            tip = (s * width, y + 0.65)
+            tile(trim, (s * 0.06, y), (s * 0.35, y + 0.5), tip)
+            tile(glow, (s * 0.06, y), (s * 0.7, y + 0.09), tip)
+
+    def fire(y, scale):
+        for s in sides:
+            points = [
+                (0, 0),
+                (0.51, 0.22),
+                (0.67, 0.65),
+                (0.46, 1.19),
+                (0.29, 0.85),
+                (0, 1.75),
+            ]
+            tile(
+                trim if s < 0 else glow,
+                *((s * x * scale, y + z * scale) for x, z in points)
+            )
+        tile(
+            "ffe8a1",
+            (-0.25 * scale, y + 0.42 * scale),
+            (0, y + 0.12 * scale),
+            (0.25 * scale, y + 0.42 * scale),
+            (0, y + scale),
+            level=1,
+        )
+
+    if key == "alden":
+        tile(trim, (-1.43, -0.22), (1.43, -0.22), (0.85, -0.65), (-0.83, -0.65))
+        tile(glow, (-0.14, 1.43), (-0.14, -0.12), (-1.29, -0.12))
+        tile(trim, (0, 1.19), (1.17, -0.12), (0, -0.12))
+        tile(glow, (0, 1.45), (0.7, 1.21), (0.21, 1.15))
+        waves(-0.93, 0.36)
+        waves(-1.24, 0.23)
+    elif key == "rook":
+        fire(-0.26, 1)
+        for s in sides:
+            tile(trim, (0, -0.38), (s * 1.32, -0.05), (s * 0.84, -0.81))
+            tile(glow, (s * 0.07, -0.5), (s * 0.72, -0.88), (s * 0.07, -1.48))
+            gem_at(s * 1.07, 0.53, 0.15, 0.34)
+    elif key == "mira":
+        gem_at(0, 0.61, 0.36, 0.88)
+        leaves(-0.29, 1.34)
+        for s in sides:
+            tile(glow, (s * 0.2, 0.12), (s * 0.81, 1.04), (s * 0.7, 0.43))
+        waves(-0.68, 0.42)
+        waves(-1.02, 0.34)
+        gem_at(0, -1.34, 0.22, 0.14)
+    elif key == "brin":
+        for i in range(12):
+            a = tau * i / 12
+            tile(
+                trim if i % 2 else glow,
+                (-0.21, 1.01),
+                (0.21, 1.01),
+                (0.17, 1.48),
+                (-0.17, 1.48),
+                angle=a,
+            )
+            tile(
+                trim,
+                (-0.22, 0.83),
+                (0.22, 0.83),
+                (0.29, 1.09),
+                (-0.29, 1.09),
+                angle=a,
+                level=1,
+            )
+        for i in range(4):
+            gem_at(0, 0.53, 0.18, 0.36, tau * i / 4)
+        gem_at(0, 0, 0.18, 0.18)
+    elif key == "kest":
+        gem_at(0, 0.52, 0.46, 0.94)
+        for s in sides:
+            for i in range(3):
+                y = 0.57 - i * 0.29
+                x = 1.31 - i * 0.21
+                tile(
+                    glow if i == 1 else trim,
+                    (s * 0.51, y),
+                    (s * x, y + 0.28),
+                    (s * (x - 0.18), y),
+                    (s * 0.43, y - 0.22),
+                )
+            tile(trim, (s * 0.08, -0.44), (s * 0.76, -1.17), (s * 0.22, -1.37))
+    elif key == "fenn":
+        for s in sides:
+            tile(
+                trim if s < 0 else glow,
+                (0, 1.28),
+                (s * 0.25, 1.28),
+                (s * 0.2, 0.74),
+                (s * 0.71, 0.23),
+                (s * 0.61, -0.34),
+                (s * 0.31, -0.55),
+                (0, -0.55),
+            )
+            gem_at(s * 1.05, 0.08, 0.18, 0.47)
+        tile(glow, (-0.36, 1.38), (0.36, 1.38), (0.36, 1.5), (-0.36, 1.5))
+        tile(
+            "29637d", (-0.55, 0.16), (0.52, -0.01), (0.27, -0.4), (-0.29, -0.4), level=1
+        )
+        waves(-0.83, 0.39)
+        waves(-1.16, 0.29)
+    elif key == "vara":
+        for i in range(6):
+            a = tau * i / 6
+            gem_at(0, 0.89, 0.14, 0.66, a)
+            for s in sides:
+                tile(
+                    trim,
+                    (s * 0.08, 0.81),
+                    (s * 0.45, 1.2),
+                    (s * 0.39, 0.91),
+                    (s * 0.11, 0.63),
+                    angle=a,
+                    level=1,
+                )
+        gem_at(0, 0, 0.25, 0.25)
+    elif key == "oren":
+        leaves(0.44, 1.03)
+        gem_at(0, -0.42, 0.52, 0.91)
+        for s in sides:
+            tile(
+                trim,
+                (s * 0.41, -1.32),
+                (s * 1.19, -0.81),
+                (s * 1.43, 0.22),
+                (s * 0.97, -0.42),
+            )
+            tile(glow, (s * 0.67, -0.27), (s * 1.17, 0.43), (s * 0.35, 0.23))
+    elif key == "sol":
+        fire(-0.26, 0.96)
+        tile(trim, (-1.35, -0.35), (1.35, -0.35), (0.48, -0.91), (-0.48, -0.91))
+        tile(glow, (-0.71, -1.31), (0.71, -1.31), (0.23, -1.01), (-0.23, -1.01))
+        for s in sides:
+            gem_at(s * 0.94, 0.28, 0.12, 0.31)
+            gem_at(s * 1.28, 0.19, 0.08, 0.2)
+    else:
+        raise ValueError(key)
+
+
 def deck(key, c, base, trim, glow):
-    # Boards or cut flagstones. Floor rosette has a distinct spoke count.
     wood = key in ("alden", "kest", "oren")
     for i in range(16):
         count = 2 if wood else 6 + i % 2
@@ -74,24 +245,13 @@ def deck(key, c, base, trim, glow):
         box((x * 1.19, 0.024, 2.86), (0.077, 0.006, 3.02), trim)
         box((x * 3.12, 0.025, 0.92), (3.33, 0.006, 0.09), trim)
     shaft((0, 0.021, 0), (0, 0.032, 0), 2.13, c, 40)
-    for r, color in [(2.15, trim), (1.94, night), (1.7, trim), (0.58, trim)]:
+    for r, color in [(2.15, trim), (1.94, night), (1.7, trim)]:
         for i in range(32):
             a = radial(i * tau / 32)
             b = radial((i + 1) * tau / 32)
             p = up * 0.04
             face(color, p + a * r, p + a * (r - 0.076), p + b * (r - 0.076), p + b * r)
-    petals = 5 + list(dyes).index(key)
-    for i in range(petals):
-        a = radial(i * tau / petals)
-        t = a.cross(up)
-        p = up * 0.038
-        for side in sides:
-            face(
-                trim if side < 0 else glow,
-                p + a * 0.6,
-                p + a * 1.12 + t * (1.1 * side / petals),
-                p + a * 1.65,
-            )
+    inlay(key, trim, glow)
     bake(key + "Deck")
 
 
