@@ -98,9 +98,11 @@ const upright =
     process.argv.includes("--portrait"));
 const returning =
   keepsake || occupied || process.argv.includes("--return-guide");
+const ankleFit = process.argv.includes("--ankle-fit");
 const jumpStudy = process.argv.includes("--jump-study");
 const gestures = process.argv.includes("--gestures");
-const roster = gestures || jumpStudy || process.argv.includes("--roster");
+const roster =
+  gestures || jumpStudy || ankleFit || process.argv.includes("--roster");
 const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
 const frostStrike = process.argv.includes("--frost-strike");
 if (frostStrike) {
@@ -143,7 +145,11 @@ const subjects = liveFrames
       ]
     : roster || founder
       ? JSON.parse(readFileSync(join(root, "shared/field_roster.json"), "utf8"))
-          .filter(({ id }) => !founder || id === founder)
+          .filter(({ id }) =>
+            founder
+              ? id === founder
+              : !ankleFit || ["sol", "vara", "rook", "mira"].includes(id),
+          )
           .map(({ id, trait }) => [id, trait])
       : returning
         ? [["brin"]]
@@ -157,6 +163,7 @@ const subjects = liveFrames
               ["fenn", "barrier"],
             ];
 assert(subjects.length);
+if (ankleFit) assert(founder !== "fenn", "Fenn wears a fluke");
 for (const [hero, skill] of subjects) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
@@ -641,10 +648,16 @@ for (const [hero, skill] of subjects) {
       console.log("PASS", hero, "jump study", samples.length, "frames");
       continue;
     }
-    const brake = process.argv.includes("--brake-turn");
+    const brake = ankleFit || process.argv.includes("--brake-turn");
     const gather = process.argv.includes("--gather-turn");
     if (brake || gather || process.argv.includes("--strike-turn")) {
-      const prefix = brake ? "brake" : gather ? "gather" : "strike";
+      const prefix = ankleFit
+        ? "ankle"
+        : brake
+          ? "brake"
+          : gather
+            ? "gather"
+            : "strike";
       await page.addInitScript(() => {
         window.benchmarkCaptured = "";
       });
@@ -668,7 +681,7 @@ for (const [hero, skill] of subjects) {
           (cuff ? "&cuff=" + cuff : "") +
           (strikeHeight ? "&strike_" + strikeHeight + "=1" : ""),
       );
-      for (let i = 0; i < (brake ? 21 : 13); i++) {
+      for (let i = 0; i < (ankleFit ? 4 : brake ? 21 : 13); i++) {
         const label = prefix + i;
         for (let j = 0; j < 650 && !frames[i] && !errors.length; j++)
           await page.waitForTimeout(150);
@@ -681,7 +694,22 @@ for (const [hero, skill] of subjects) {
         }, label);
       }
       assert.deepEqual(errors, []);
-      if (brake) {
+      if (ankleFit) {
+        const poses = frames.map((line) =>
+          JSON.parse(line.slice(line.indexOf("{"))),
+        );
+        assert.equal(poses.length, 4);
+        for (const i of [0, 2]) {
+          const { live, ...held } = poses[i];
+          assert.equal(live, false);
+          assert.equal(held.armor, first.party[0].starter_armor);
+          assert(held.width > 0 && held.camera.every(Number.isFinite));
+          assert.deepEqual(poses[i + 1], { ...held, live: true });
+        }
+        assert.equal(poses[0].tick, 29);
+        assert(poses[2].angle > poses[0].angle + 0.1, "Missing flexed ankle");
+        writeFileSync(join(dir, "ankles.json"), JSON.stringify(poses, null, 2));
+      } else if (brake) {
         const poses = frames.map((line) =>
           JSON.parse(line.slice(line.indexOf("{"))),
         );

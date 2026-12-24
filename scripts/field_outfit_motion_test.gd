@@ -14,6 +14,7 @@ var pin_gap := 0.
 var link_clearance := INF
 var hair_clearance := INF
 var swim_gap := Vector2(INF, -INF)
+var boot_widths := Vector2(INF, -INF)
 
 
 func _initialize() -> void:
@@ -83,6 +84,8 @@ func _run() -> void:
 			count += 1
 		if rigs_only:
 			print(hero.id, " ", hero.paths.size(), " classes, ", 9 if hero.id == "fenn" else 13, " bones per rig")
+	if rigs_only or jumps.is_empty():
+		_check(boot_widths.x < .99 and boot_widths.y > 1.01, "missing narrow or wide fitted boots")
 	if rigs_only or not jumps.is_empty():
 		_check(count == 38, "incomplete roster")
 		quit(int(failed))
@@ -257,6 +260,8 @@ func _check_rig(a: ACTOR, label: String, swimmer: bool) -> void:
 		_check(pose.is_finite() and absf(pose.basis.determinant()) > .00001, nameplate + " invalid pose")
 		if not joint.begins_with("Sole"):
 			var part := body if joint == "Traveler" else body.find_child(joint, true, false) as Node3D
+			if joint == "Cowl" and bones._throat:
+				pose = pose * bones._throat.get_bind_pose(0)
 			_check(part != null and part.global_transform.is_equal_approx(bones.global_transform * pose), nameplate + " detached mesh")
 			_check_binding(bones, "Bind" + joint, index, nameplate)
 		if joint.begins_with("Boot") or joint.begins_with("Sole"):
@@ -331,6 +336,7 @@ func _trial(id: String, card: Dictionary, profile := {}, reverse := false, rigs_
 			var label := "%s %s %s" % [id, card.title, "starter" if items.is_empty() else "fitted"]
 			_check(a.bones.career == card.title, label + " inactive class")
 			_check_rig(a, label, id == "fenn")
+		await _check_boot_fit(a, id, card)
 		a.free()
 		return
 	a.attire.refresh(kit, card.role, card.title, card)
@@ -409,28 +415,58 @@ func _trial(id: String, card: Dictionary, profile := {}, reverse := false, rigs_
 			else:
 				planted.erase(leg.foot)
 	_check(bones._swimmer != null or contacts >= 48, id + " missing support steps")
+	await _check_boot_fit(a, id, card)
+	a.free()
+
+
+func _check_boot_fit(a: ACTOR, id: String, card: Dictionary) -> void:
+	var bones: Skeleton3D = a.bones
 	var harness = a.attire.relics.harness
-	var flexible: bool = not bones._legs.is_empty() and card.starter_armor != "Cloth"
-	_check(harness._greaves.size() == (2 if flexible else 0), id + " incorrect cuff count")
-	if flexible:
-		for i in 2:
-			bones.set_bone_pose_rotation(bones._legs[i].shin, Quaternion(Vector3.RIGHT, .5 + i))
+	var label := "%s %s" % [id, card.title]
+	var robed: bool = card.starter_armor == "Cloth"
+	_check(harness._greaves.size() == bones._legs.size(), label + " incorrect shaft count")
+	for i in bones._legs.size():
+		var leg: Dictionary = bones._legs[i]
+		bones.set_bone_pose_rotation(leg.shin, Quaternion(Vector3.RIGHT, .5 + i))
+		var angle := Vector3(.46, .09, -.18) if i == 0 else Vector3(-.31, -.14, .22)
+		bones.set_bone_pose_rotation(leg.foot, Quaternion.from_euler(angle))
+	if not bones._legs.is_empty():
 		await process_frame
 		await process_frame
-		for pin in harness._greaves:
-			var slot: int = pin.get_parent().bone_idx
-			var fit := Basis.from_scale(pin.scale)
-			var applied: Basis = pin.material_override.get_shader_parameter("knee_bend")
-			var desired := Basis(bones.get_bone_pose_rotation(slot).inverse()) * fit
-			_check((fit * applied).is_equal_approx(desired), id + " incorrect cuff rotation")
+	for leg in bones._legs:
+		var side := bones.get_bone_name(leg.shin)
+		var pin := bones.get_node("Dress" + side + "/FittedFeet") as MeshInstance3D
+		var nameplate := label + " " + side
+		_check(pin.visible and pin in harness._greaves and not leg.shoe.visible, nameplate + " incorrect boot visibility")
+		var material := pin.material_override as ShaderMaterial
+		_check(material.get_shader_parameter("fitted_boot") == true, nameplate + " inactive shaft")
+		var fit := pin.basis
+		boot_widths.x = minf(boot_widths.x, pin.scale.x)
+		boot_widths.y = maxf(boot_widths.y, pin.scale.x)
+		var sole := bones.get_bone_pose(leg.foot)
+		var pivot: Variant = material.get_shader_parameter("ankle_pivot")
+		var ankle: Variant = material.get_shader_parameter("ankle_bend")
+		var knee: Variant = material.get_shader_parameter("knee_bend")
+		var normal_fit: Variant = material.get_shader_parameter("boot_scale_sq")
+		_check(normal_fit is Vector3 and normal_fit.is_equal_approx(pin.scale * pin.scale), nameplate + " incorrect normal scale")
+		_check(pivot is Vector3 and (pin.transform * pivot).is_equal_approx(sole.origin), nameplate + " misplaced ankle")
+		_check(ankle is Basis and (fit * ankle).is_equal_approx(sole.basis * fit), nameplate + " incorrect ankle rotation")
+		var desired := Basis.IDENTITY if robed else Basis(bones.get_bone_pose_rotation(leg.shin).inverse())
+		_check(knee is Basis and (fit * knee).is_equal_approx(desired * fit), nameplate + " incorrect cuff rotation")
+		if not robed:
 			var colors: PackedColorArray = pin.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 			var masked := 0
 			for color in colors:
 				masked += int(color.a < .5)
-			_check(masked > 0 and masked < colors.size(), id + " missing cuff mask")
+			_check(masked > 0 and masked < colors.size(), nameplate + " missing cuff mask")
 	a.attire.refresh([], card.role, card.title, card)
-	_check(not bones.skeleton_updated.is_connected(harness._bend_cuffs), id + " stale cuff update")
-	a.free()
+	_check(harness._greaves.is_empty(), label + " retained fitted shafts")
+	_check(not bones.skeleton_updated.is_connected(harness._bend_cuffs), label + " stale cuff update")
+	for leg in bones._legs:
+		_check(leg.shoe.visible, label + " missing original boot")
+		for bone in [leg.shin, leg.foot]:
+			var pin := bones.get_node("Dress" + bones.get_bone_name(bone) + "/FittedFeet") as MeshInstance3D
+			_check(not pin.visible and pin.mesh == null, label + " retained fitting on " + bones.get_bone_name(bone))
 
 
 func _terrain(a: Node3D, direction: Vector2, profile: Dictionary, shoes: Dictionary, label: String) -> void:

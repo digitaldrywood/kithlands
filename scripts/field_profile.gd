@@ -516,6 +516,7 @@ func _tour() -> void:
 	var chord_study := OS.get_environment("FIELD_CHORD_STUDY") == "1"
 	var final_study := OS.get_environment("FIELD_FINISHER_STUDY") == "1"
 	var mend_study := OS.get_environment("FIELD_MEND_STUDY") == "1"
+	var ankle_fit := false
 	var brake_turn := false
 	var jump_study := false
 	var jump_views := ["side", "rear", "play"]
@@ -554,7 +555,8 @@ func _tour() -> void:
 		chord_study = "chord_study=1" in flags
 		final_study = "finisher_study=1" in flags
 		mend_study = "mend_study=1" in flags
-		brake_turn = "brake_turn=1" in flags
+		ankle_fit = "ankle_turn=1" in flags
+		brake_turn = ankle_fit or "brake_turn=1" in flags
 		gather_turn = "gather_turn=1" in flags
 		jump_study = "jump_study=1" in flags
 		if jump_study:
@@ -714,7 +716,7 @@ func _tour() -> void:
 		await _gather_turn()
 		return
 	if brake_turn:
-		await _brake_turn()
+		await _brake_turn(ankle_fit)
 		return
 	if strike_turn:
 		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study, close_draw, retarget)
@@ -1331,7 +1333,47 @@ func _gather_turn() -> void:
 		await game.shutdown(int(_failed))
 
 
-func _brake_turn() -> void:
+func _ankle_pair(actor, tick: int, index: int) -> void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var bones: Skeleton3D = actor.bones
+	var shaft := bones.get_node("DressBootR/FittedFeet") as MeshInstance3D
+	var sole := bones.get_node("DressSoleR/FittedFeet") as MeshInstance3D
+	if not shaft.mesh or not sole.mesh or not shaft.is_visible_in_tree() or not sole.is_visible_in_tree():
+		push_error("Missing fitted boot")
+		return
+	var paint: ShaderMaterial = shaft.material_override
+	var bend: Basis = paint.get_shader_parameter("ankle_bend")
+	var pivot: Vector3 = paint.get_shader_parameter("ankle_pivot")
+	var fit := shaft.basis
+	var pose := bones.get_bone_pose(sole.get_parent().bone_idx)
+	if not (fit * bend).is_equal_approx(pose.basis * fit) or not (shaft.transform * pivot).is_equal_approx(pose.origin):
+		push_error("Fitted ankle out of step ", fit * bend, pose.basis * fit, shaft.transform * pivot, pose.origin)
+		return
+	var center: Vector3 = sole.global_position + actor.global_basis * Vector3(0., .035, .04)
+	game.camera.fov = 25.
+	game.camera.global_position = center + actor.global_basis * Vector3(.88, .095, .19)
+	_focus_study(center)
+	for mode in 2:
+		var expected := bend if mode else Basis.IDENTITY
+		paint.set_shader_parameter("ankle_bend", expected)
+		await RenderingServer.frame_post_draw
+		var applied: Basis = paint.get_shader_parameter("ankle_bend")
+		if not applied.is_equal_approx(expected):
+			push_error("Fitted boot pose changed during capture")
+			return
+		var label := "ankle%d" % (index * 2 + mode)
+		var sample := {
+			"tick": tick, "camera": _benchmark_camera(), "live": mode == 1,
+			"width": shaft.scale.x, "armor": actor.attire._armor,
+			"angle": bones.get_bone_pose_rotation(sole.get_parent().bone_idx).angle_to(Quaternion.IDENTITY),
+			"sole": str(sole.global_transform), "shaft": str(shaft.global_transform),
+		}
+		_capture_motion(label, sample)
+		await _wait_for_capture(label)
+
+
+func _brake_turn(ankle_fit: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -1340,6 +1382,12 @@ func _brake_turn() -> void:
 	actor.set_process(false)
 	actor.rotation.y = 0.
 	actor.facing_target = false
+	if ankle_fit:
+		var boots := {
+			"id": "trial_boots", "slot": "feet", "role": sample.role,
+			"equipped": true, "rarity": "common", "armor_type": sample.starter_armor,
+		}
+		actor.attire.refresh([boots], sample.role, sample.class_name, sample)
 	var end: Vector3 = actor.position + Vector3.BACK * 2.1
 	var play: Vector3 = game.camera.position - actor.position
 	var index := 0
@@ -1350,6 +1398,15 @@ func _brake_turn() -> void:
 			actor.update(sample, true, 0., null, true)
 		actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, PI * .5 if tick >= 60 else 0.)
 		actor._process(1. / 60.)
+		if ankle_fit:
+			if tick == 29:
+				await _ankle_pair(actor, tick, 0)
+			elif tick >= 40:
+				var foot: int = actor.bones.find_bone("SoleR")
+				if actor.bones.get_bone_pose_rotation(foot).angle_to(Quaternion.IDENTITY) > .52 or tick == 59:
+					await _ankle_pair(actor, tick, 1)
+					return
+			continue
 		if tick not in [59, 63, 67, 71, 75, 79, 89]:
 			continue
 		var heights := []

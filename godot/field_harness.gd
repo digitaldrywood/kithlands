@@ -21,7 +21,8 @@ var _root: MeshInstance3D
 var _ordinary := {}
 var _lining: Array[MeshInstance3D] = []
 var _boots: Array[MeshInstance3D] = []
-var _greaves: Array[MeshInstance3D] = []
+var _greaves: Dictionary[MeshInstance3D, int] = {}
+var _gaiters := false
 var _wrists := {}
 var _sleeves: Array[MeshInstance3D] = []
 var _anchors: Array[Dictionary] = []
@@ -184,13 +185,20 @@ func _fit_boot(side: String) -> void:
 		link.bone_idx = skeleton.find_bone(prefix + side)
 		var shin: bool = prefix == "Boot"
 		_mount(link, "feet", Vector3(width, 1., width), "feet" if shin else "slipper")
+		if shin:
+			_anchors.back().sole = skeleton.find_bone("Sole" + side)
 
 
 func _bend_cuffs() -> void:
 	for pin in _greaves:
-		var scale_fit := Basis.from_scale(pin.scale)
-		var bend := Basis(_rig.get_bone_pose_rotation(pin.get_parent().bone_idx).inverse())
-		pin.material_override.set_shader_parameter("knee_bend", scale_fit.inverse() * bend * scale_fit)
+		var fit := pin.basis
+		var inverse := fit.inverse()
+		var foot := _rig.get_bone_pose(_greaves[pin])
+		var boot := pin.material_override as ShaderMaterial
+		boot.set_shader_parameter("ankle_bend", inverse * foot.basis * fit)
+		if not _gaiters:
+			var bend := Basis(_rig.get_bone_pose_rotation(pin.get_parent().bone_idx).inverse())
+			boot.set_shader_parameter("knee_bend", inverse * bend * fit)
 
 
 func _mount(pivot: Node3D, slot: String, fit := ONE, part := "") -> MeshInstance3D:
@@ -280,6 +288,7 @@ func fit(
 	_tilt = Basis.from_euler(Vector3(-1.23, -.45, .07) if book else Vector3(.11, .31, -.04))
 	_offering = false
 	_greaves.clear()
+	_gaiters = robed
 	for anchor in _anchors:
 		var pin: MeshInstance3D = anchor.node
 		var item: Dictionary = items.get(anchor.slot, {})
@@ -340,16 +349,19 @@ func fit(
 			sleeve.set_shader_parameter("sleeve_scale", Vector3(pin.basis.x.x, pin.basis.y.y, pin.basis.z.z))
 			pin.material_override = sleeve
 			pin.extra_cull_margin = .11
-		elif section == "feet" and pin.material_override == _paint:
-			var boot := _paint.duplicate() as ShaderMaterial
-			boot.set_shader_parameter("fitted_boot", true)
-			pin.material_override = boot
-		elif section == "gaiter":
-			pin.material_override = _paint
+		elif section in ["feet", "gaiter"]:
+			if pin.material_override == _paint:
+				var boot := _paint.duplicate() as ShaderMaterial
+				boot.set_shader_parameter("fitted_boot", true)
+				boot.set_shader_parameter("ankle_pivot", pin.transform.affine_inverse() * _rig.get_bone_rest(anchor.sole).origin)
+				boot.set_shader_parameter("boot_scale_sq", pin.scale * pin.scale)
+				pin.material_override = boot
+				pin.extra_cull_margin = .1
+			if robed:
+				pin.material_override.set_shader_parameter("knee_bend", Basis.IDENTITY)
+			_greaves[pin] = anchor.sole
 		pin.mesh = _library[key]
 		pin.visible = true
-		if section == "feet":
-			_greaves.append(pin)
 	if not _greaves.is_empty():
 		if not _rig.skeleton_updated.is_connected(_bend_cuffs):
 			_rig.skeleton_updated.connect(_bend_cuffs)

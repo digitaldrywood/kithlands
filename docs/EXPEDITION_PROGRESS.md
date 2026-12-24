@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Equipped ankle movement
+
+Equipped boots and cloth gaiters now follow the foot as the leg bends. Run godot --headless --audio-driver Dummy --path godot --script "$PWD/scripts/field_outfit_motion_test.gd" --quit-after 600 for 38 outfits. Peak sole error was 2.42 mm. Run node client/e2e/expedition-turn.mjs PORT --ankle-fit on a FIELD_PROFILE=1 build.
+
+Each pair compares rigid cuffs on the left with live flex on the right, first planted and then bent. [Sol](proofs/expedition-boots-4bpCrpvg/sol.webp) and [Rook](proofs/expedition-boots-4bpCrpvg/rook.webp) show the change most clearly. [Mira](proofs/expedition-boots-4bpCrpvg/mira.webp) has a low hem and [Vara](proofs/expedition-boots-4bpCrpvg/vara.webp) has occlusion during the step. All 16 Chrome poses matched their paired transforms. These close-ups check joint movement. The boots still have angular toe caps.
+
 ## December 24 · Level six follow-throughs
 
 [Reap in the spellbook](proofs/expedition-first-IoMtTmDb/reap.webp) hits a second enemy for 33% of Crescent’s base damage. Ember burns for 16% of base signature damage. Graft deals 45% of base signature healing as damage and Ripple restores 20% of base signature healing. Mercy and Flux restore 6% of maximum mana. Unspent fractions survive between uses.

@@ -28,6 +28,9 @@ uniform vec4 elbow_flex = vec4(0.,0.,0.,1.);
 uniform vec3 elbow_pivot;
 uniform vec3 sleeve_scale = vec3(0.);
 uniform mat3 knee_bend = mat3(1.0);
+uniform mat3 ankle_bend = mat3(1.0);
+uniform vec3 ankle_pivot;
+uniform vec3 boot_scale_sq = vec3(1.);
 """
 	+ preload("res://field_drape.gd").FOLDS
 	+ HEMS.LIFT
@@ -35,10 +38,17 @@ uniform mat3 knee_bend = mat3(1.0);
 	+ """
 void vertex(){
 	surface=VERTEX;
-	if(fitted_boot && COLOR.a<.5){
-		float flex=.46*smoothstep(-.05,.045,VERTEX.y);
-		VERTEX=mix(VERTEX,knee_bend*VERTEX,flex);
-		NORMAL=normalize(mix(NORMAL,knee_bend*NORMAL,flex));
+	if(fitted_boot){
+		float roll=1.-smoothstep(0.,.094,VERTEX.y-ankle_pivot.y);
+		if(roll>0.){
+			VERTEX=mix(VERTEX,ankle_pivot+ankle_bend*(VERTEX-ankle_pivot),roll);
+			vec3 sole_normal=boot_scale_sq*(ankle_bend*(NORMAL/boot_scale_sq));
+			NORMAL=normalize(mix(NORMAL,sole_normal,roll));
+		} else if(COLOR.a<.5){
+			float flex=.46*smoothstep(-.05,.045,VERTEX.y);
+			VERTEX=mix(VERTEX,knee_bend*VERTEX,flex);
+			NORMAL=normalize(mix(NORMAL,knee_bend*NORMAL,flex));
+		}
 	}
 	if(sleeve_scale.y > 0. && COLOR.a < .5){
 		float weight=.52*smoothstep(.204,.303,-VERTEX.y);
