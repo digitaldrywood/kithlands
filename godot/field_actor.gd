@@ -98,6 +98,7 @@ var spell_recipient: Node3D
 var _mend_targets: Array[Node3D] = []
 var melee_recipient: Node3D
 var _strike_pitch := 0.
+var _strike_alignment := Quaternion.IDENTITY
 var _strike_delay := 0.
 var _melee_lunge := false
 var attack := 0.0
@@ -454,6 +455,7 @@ func strike_at(at: Vector3, recipient: Node3D = null, fixed_impact := false) -> 
 
 func _finish_strike() -> void:
 	_strike_pitch = 0.
+	_strike_alignment = Quaternion.IDENTITY
 	_strike_delay = 0.
 	if throwing:
 		throwing = false
@@ -1297,10 +1299,16 @@ func _process(dt: float) -> void:
 	if bones.salute_pitch > 0. and attire.relics.hand.mesh:
 		attire.relics.hand.rotation.x += bones.salute_pitch
 	if bones.has_melee_pose() and not bones.sun_cast and hit > 0.:
+		var aim_point := Vector3.INF
 		if is_instance_valid(melee_recipient) and "anchor_height" in melee_recipient:
-			var center: Vector3 = melee_recipient.global_position + Vector3.UP * melee_recipient.anchor_height * .57
-			_strike_pitch = bones.strike_pitch(bones.to_local(center))
+			aim_point = bones.to_local(melee_recipient.global_position + Vector3.UP * melee_recipient.anchor_height * .57)
+			_strike_pitch = bones.strike_pitch(aim_point)
 		bones.pitch_shoulder(_strike_pitch * hit)
+		if hit > .5 and attire.relics.hand.mesh:
+			if aim_point.is_finite():
+				var weapon: Transform3D = bones.get_bone_global_pose(bones._ids.WristR) * attire.relics.hand.transform
+				_strike_alignment = bones.weapon_alignment(weapon, attire.relics.striking_edge(), aim_point)
+			bones.align_shoulder(_strike_alignment, smoothstep(.5, 1., hit))
 	attire.relics.harness.align_grip(attire.relics.hand)
 	var casting: bool = bones.swing_clock > 0. and (attire.relics.caster or bones.sun_cast)
 	if casting or (bones.support.mending() and casts("mend", "")):

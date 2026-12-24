@@ -437,6 +437,58 @@ class StrikeTarget extends Node3D:
 	var anchor_height := 0.
 
 
+func _crossing_strike(actor: ACTOR, label: String) -> void:
+	var target := StrikeTarget.new()
+	root.add_child(target)
+	target.anchor_height = 1.8
+	actor.facing_target = true
+	var hand: MeshInstance3D = actor.attire.relics.hand
+	var vertices := hand.mesh.get_faces()
+	var worst := 0.
+	var flash := 0.
+	for hz in [24, 60, 120]:
+		for side in [-1., 1.]:
+			var dt := 1. / float(hz)
+			var forward := actor.basis.z.normalized()
+			var across: Vector3 = actor.basis.x.normalized() * side
+			target.position = actor.position + forward * 1.6
+			actor.aim = target.position
+			for tick in int(hz * .5):
+				actor._process(dt)
+			actor.gesture("attack")
+			actor.melee_recipient = target
+			var contacts: Array[Vector3] = []
+			actor.melee_contact.connect(func(p: Vector3): contacts.append(p), CONNECT_ONE_SHOT)
+			var measured := false
+			for tick in hz:
+				target.position += across * dt * 3.
+				actor.aim = target.position
+				actor._process(dt)
+				if contacts.size() != 1 or measured:
+					continue
+				measured = true
+				var center := target.position + Vector3.UP * target.anchor_height * .57
+				var model: Transform3D = actor.bones.global_transform * actor.bones.get_bone_global_pose(actor.bones._ids.WristR) * hand.transform
+				var gap := INF
+				var surface := INF
+				var point: Vector3 = actor.attire.relics.contact_point(model, center)
+				var geometry: PackedVector3Array = model * vertices
+				for i in geometry.size():
+					var a := geometry[i]
+					var b := geometry[i - 2 if i % 3 == 2 else i + 1]
+					gap = minf(gap, center.distance_to(Geometry3D.get_closest_point_to_segment(center, a, b)))
+					surface = minf(surface, point.distance_to(Geometry3D.get_closest_point_to_segment(point, a, b)))
+				_check(surface < .001, label + " impact detached from weapon")
+				worst = maxf(worst, gap)
+				flash = maxf(flash, center.distance_to(point))
+				_check(point.distance_to(center) <= contacts[0].distance_to(center) + .001, label + " distant impact")
+			_check(measured, label + " missed moving contact")
+	_check(flash < .2, label + " impact outside contact range")
+	print("Crossing ", label, " mesh ", worst, " flash ", flash)
+	actor.facing_target = false
+	target.free()
+
+
 func _strike_height(actor: ACTOR, label: String) -> void:
 	if not actor.bones.has_melee_pose():
 		return
@@ -537,7 +589,8 @@ func _run() -> void:
 		await _grip_views(roster, classes, OS.get_environment("STUDIO_OUT"))
 		quit(int(failures > 0))
 		return
-	var recovery_only := "--recover-turn" in OS.get_cmdline_user_args()
+	var crossing := "--crossing" in OS.get_cmdline_user_args()
+	var recovery_only := crossing or "--recover-turn" in OS.get_cmdline_user_args()
 	if not recovery_only:
 		_gather_turns(roster, classes)
 		if "--gather-turn" in OS.get_cmdline_user_args():
@@ -560,7 +613,10 @@ func _run() -> void:
 			var label: String = hero.id + " " + card.title
 			actor._process(1. / 60.)
 			if actor.bones.has_melee_pose():
-				_recover_turn(actor, label)
+				if crossing or not recovery_only:
+					_crossing_strike(actor, label)
+				if not crossing:
+					_recover_turn(actor, label)
 				recovered += 1
 			if recovery_only:
 				actor.free()
@@ -577,7 +633,7 @@ func _run() -> void:
 			count += 1
 	_check(recovered > 0, "missing melee recovery cases")
 	if recovery_only:
-		print("%d recovery turns, %d failures" % [recovered * 6, failures])
+		print("%d melee cases, %d failures" % [recovered * 6, failures])
 		quit(int(failures > 0))
 		return
 	_check(largest_drift < .006, "swing drift exceeds 6 mm")

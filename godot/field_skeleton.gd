@@ -370,6 +370,31 @@ func pitch_shoulder(angle: float) -> void:
 	set_bone_pose_rotation(_ids.GloveR, pitch * get_bone_pose_rotation(_ids.GloveR))
 
 
+func weapon_alignment(weapon: Transform3D, edge: Vector3, target: Vector3) -> Quaternion:
+	var pivot := get_bone_global_pose(_ids.GloveR).origin
+	var point := Geometry3D.get_closest_point_to_segment(target, weapon * (edge * .25), weapon * edge)
+	var ray := point - pivot
+	var toward := target - pivot
+	if ray.length_squared() < .01 or ray.dot(toward) <= 0.:
+		return Quaternion.IDENTITY
+	var correction := Quaternion(ray.normalized(), toward.normalized())
+	var tip := weapon * edge - pivot
+	var miss := (correction * tip).y - toward.y
+	var limit := .13 / global_basis.y.length()
+	if absf(miss) > limit:
+		var yaw := atan2(ray.cross(toward).y, ray.x * toward.x + ray.z * toward.z)
+		var start := tip.y - toward.y
+		var fraction := clampf((signf(miss) * limit - start) / (miss - start), 0., 1.) if not is_equal_approx(miss, start) else 0.
+		correction = Quaternion(Vector3.UP, clampf(yaw, -.26, .26)).slerp(correction, fraction)
+	return Quaternion.IDENTITY.slerp(correction, minf(1., .26 / maxf(.001, correction.get_angle())))
+
+
+func align_shoulder(turn: Quaternion, weight: float) -> void:
+	var frame := get_bone_global_pose(_ids.Traveler).basis.orthonormalized().get_rotation_quaternion()
+	var correction := frame.inverse() * Quaternion.IDENTITY.slerp(turn, weight) * frame
+	set_bone_pose_rotation(_ids.GloveR, correction * get_bone_pose_rotation(_ids.GloveR))
+
+
 func release_phase() -> float:
 	return volley.RELEASE if volley and volley.active else _style.timing.x
 

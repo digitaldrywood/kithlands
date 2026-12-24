@@ -202,6 +202,32 @@ func striking_edge() -> Vector3:
 	return mesh.get_meta(&"_striking_edge")
 
 
+func contact_point(model: Transform3D, center: Vector3) -> Vector3:
+	var mesh := hand.mesh
+	if not mesh.has_meta(&"_contact_edges"):
+		var edges := PackedVector3Array()
+		var faces := mesh.get_faces()
+		var guard := hand.get_aabb().end.y * .25
+		for i in range(0, faces.size(), 3):
+			for j in 3:
+				var a := faces[i + j]
+				var b := faces[i + (j + 1) % 3]
+				if b.y - a.y > .04 and b.y > guard:
+					edges.append(a.lerp(b, maxf(0., (guard - a.y) / (b.y - a.y))))
+					edges.append(b)
+		mesh.set_meta(&"_contact_edges", edges)
+	var segments: PackedVector3Array = mesh.get_meta(&"_contact_edges")
+	var nearest := model * striking_edge()
+	var gap := nearest.distance_squared_to(center)
+	for i in range(0, segments.size(), 2):
+		var p := Geometry3D.get_closest_point_to_segment(center, model * segments[i], model * segments[i + 1])
+		var distance := p.distance_squared_to(center)
+		if distance < gap:
+			nearest = p
+			gap = distance
+	return nearest
+
+
 func fit(equipped: Dictionary, role: String) -> void:
 	var prop: String = equipped.get("prop", "")
 	if equipped.has("main_hand"):

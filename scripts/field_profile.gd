@@ -535,7 +535,8 @@ func _tour() -> void:
 	var jump_modes := ["standing", "moving"]
 	var gather_turn := OS.get_environment("FIELD_GATHER_TURN") == "1"
 	var retarget := OS.get_environment("FIELD_RETARGET") == "1"
-	var strike_turn := retarget
+	var cross_strike := OS.get_environment("FIELD_CROSS_STRIKE") == "1"
+	var strike_turn := retarget or cross_strike
 	var air_strike := false
 	var rear_draw := false
 	var close_draw := false
@@ -584,7 +585,8 @@ func _tour() -> void:
 					jump_modes = [mode]
 					break
 		air_strike = "air_strike=1" in flags
-		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
+		cross_strike = "cross_strike=1" in flags
+		strike_turn = air_strike or brake_turn or cross_strike or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
 		retarget = "retarget=1" in flags
 		close_draw = "close_draw=1" in flags
@@ -715,7 +717,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or gather_turn or retarget or _tones or _backing or contact_study or frontline or chord_study or pulse_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or wolf_fit or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or gather_turn or strike_turn or _tones or _backing or contact_study or frontline or chord_study or pulse_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or wolf_fit or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -738,7 +740,7 @@ func _tour() -> void:
 		await _brake_turn(ankle_fit)
 		return
 	if strike_turn:
-		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study, close_draw, retarget)
+		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study, close_draw, retarget, cross_strike)
 		return
 	var routes := OS.get_environment("KITHLANDS_SQUARE_ROUTES")
 	if benchmark and routes and not OS.has_feature("web"):
@@ -1552,7 +1554,7 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 		await game.shutdown(int(_failed))
 
 
-func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float, cuff_study: String, close_draw: bool, retarget: bool) -> void:
+func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float, cuff_study: String, close_draw: bool, retarget: bool, cross_strike: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -1583,6 +1585,8 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 	game.add_child(mark)
 	if close_draw:
 		strike_height = mark.anchor_height
+	elif cross_strike and strike_height == 0.:
+		strike_height = 1.8
 	if strike_height > 0.:
 		mark.anchor_height = strike_height
 		var point := MeshInstance3D.new()
@@ -1616,25 +1620,40 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 		actor.gesture("attack", "arrow")
 		actor.spell_recipient = mark
 	else:
-		mark.global_position = actor.global_position + (Vector3.BACK if retarget else Vector3.FORWARD) * 1.6
+		mark.global_position = actor.global_position + (Vector3.BACK if retarget or cross_strike else Vector3.FORWARD) * 1.6
 		if retarget:
 			actor.melee_contact.connect(func(point: Vector3):
 				blade.contacts = blade.get("contacts", 0) + 1
 				blade.aligned = point.is_finite() and actor.global_basis.z.normalized().dot(Vector3.BACK) > .999
 			)
-		if actor.bones.career == "Frostblade":
+		if cross_strike or actor.bones.career == "Frostblade":
 			actor.melee_contact.connect(func(point: Vector3):
 				var hand: MeshInstance3D = actor.attire.relics.hand
 				var wrist: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.WristR)
 				var model: Transform3D = actor.bones.global_transform * wrist * hand.transform
 				var gap := INF
-				for vertex in hand.mesh.get_faces():
-					gap = minf(gap, point.distance_to(model * vertex))
+				var target := mark.global_position + Vector3.UP * mark.anchor_height * .57
+				var target_gap := INF
+				var vertex_gap := INF
+				var faces: PackedVector3Array = model * hand.mesh.get_faces()
+				for i in faces.size():
+					var a := faces[i]
+					gap = minf(gap, point.distance_to(a))
+					if cross_strike:
+						var b := faces[i - 2 if i % 3 == 2 else i + 1]
+						var nearest := Geometry3D.get_closest_point_to_segment(target, a, b)
+						target_gap = minf(target_gap, target.distance_to(nearest))
+						vertex_gap = minf(vertex_gap, target.distance_to(a))
+				if cross_strike:
+					blade.target_gap = target_gap
+					blade.vertex_gap = vertex_gap
+					blade.tip_gap = point.distance_to(target)
+					point = actor.attire.relics.contact_point(model, target)
+					blade.flash_gap = point.distance_to(target)
 				blade.gap = gap
 				blade.hit_height = point.y - mark.global_position.y
 				blade.target_height = mark.anchor_height * .57
 				blade.offset = point.distance_to(model * (Vector3.UP * hand.get_aabb().end.y))
-				var target := mark.position + Vector3.UP * mark.anchor_height * .57
 				var glint: Tween = game.feedback.spell(point, target, Color("ffe282"), false, true)
 				glint.pause()
 				flights.append(glint)
@@ -1667,7 +1686,11 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 			if flights and flights[0].is_valid():
 				flights[0].custom_step(1. / 24.)
 			var slow := (air_strike and frame <= 3) or (wrist_study and frame <= 6)
-			actor._process(1. / 60. if slow else 1. / 24.)
+			var step := 1. / 60. if slow else 1. / 24.
+			if cross_strike:
+				mark.global_position.x += 3. * step
+				actor.aim = mark.position
+			actor._process(step)
 		if grip_study:
 			var weapon: MeshInstance3D = actor.attire.relics.hand
 			var elbow: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.WristR)
@@ -1687,6 +1710,8 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 		await RenderingServer.frame_post_draw
 		var label := "strike%d" % frame
 		var sample := {"yaw": actor.rotation.y, "attack": actor.attack, "fired": not flights.is_empty()}
+		if cross_strike:
+			sample.cross_x = mark.global_position.x - actor.global_position.x
 		if cuff:
 			sample.cuff = cuff_study if cuff.is_visible_in_tree() else ""
 			sample.rotation = [flex.x, flex.y, flex.z, flex.w]
@@ -1696,6 +1721,9 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 		if OS.has_feature("web"):
 			await _wait_for_capture(label)
 	if not OS.has_feature("web"):
+		if cross_strike and (not blade.has("target_gap") or not is_finite(blade.target_gap) or blade.gap >= .001):
+			push_error("Missing crossing strike contact")
+			_failed = true
 		if retarget and (blade.get("contacts", 0) != 1 or not blade.aligned or peak > 12.01 or cos(actor.rotation.y + .08) >= -.995):
 			push_error("Invalid strike recovery")
 			_failed = true

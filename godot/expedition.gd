@@ -2249,8 +2249,15 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 		if hit.amount < 0
 		else (Color("ff8871") if not target.hostile else Color("ffe282"))
 	)
+	var contact_point := Vector3.INF
 	if edge.is_finite():
 		var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .57
+		if target.hostile and is_instance_valid(source) and source.bones and source.attire.relics.hand.mesh:
+			var wrist: Transform3D = source.bones.get_bone_global_pose(source.bones._ids.WristR)
+			var weapon: Transform3D = source.bones.global_transform * wrist * source.attire.relics.hand.transform
+			edge = source.attire.relics.contact_point(weapon, at)
+			if edge.distance_squared_to(at) <= .04:
+				contact_point = edge
 		if edge.distance_squared_to(at) > .04:
 			feedback.spell(edge, at, tint, false, true, Callable(), null, "", false, shelf.settings.values.motion > 0)
 	elif (
@@ -2269,7 +2276,7 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 			Vector2(source.position.x, source.position.z) if is_instance_valid(source) else Vector2.INF,
 			launched
 		)
-	impacts.impact(self, hit, target, tint, edge.is_finite() or hit.get("melee", false))
+	impacts.impact(self, hit, target, tint, edge.is_finite() or hit.get("melee", false), contact_point)
 	if hit.has("siphon") and is_instance_valid(source) and actors.get(hit.actor) == source:
 		var arrival := _land.bind(Vector3.INF, hit.siphon, source, source, true)
 		feedback.siphon(target, source, arrival, shelf.settings.values.motion > 0)

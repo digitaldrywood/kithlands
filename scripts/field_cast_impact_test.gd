@@ -98,7 +98,9 @@ func _run() -> void:
 	for job in Impact.SLAMS:
 		party[1].class_name = job
 		for quiet in [true, false]:
-			Impact.land(first, slash, party, quiet, incoming)
+			var point := first.to_global(Vector3(.075, 1., .045))
+			Impact.land(first, slash, party, quiet, incoming, point)
+			check(main.global_position.is_equal_approx(point), "blade contact " + job)
 			check(main.visible and main.paint.get_shader_parameter("style") == Impact.SLAMS[job], job)
 			check(main.paint.get_shader_parameter("still") == quiet, "motion " + job)
 			check(main.paint.get_shader_parameter("incoming") == incoming, "bearing " + job)
@@ -111,6 +113,7 @@ func _run() -> void:
 	party[0].class_name = "Pine Hunter"
 	var arrow := spark.merged({"projectile":"arrow"})
 	Impact.land(first, arrow, party, false, incoming)
+	check(main.position.is_equal_approx(Vector3.UP * first.anchor_height * .55), "stale blade contact")
 	check(main.paint.get_shader_parameter("style") == Impact.ARROW, "single ranger shot")
 	check(main.paint.get_shader_parameter("contact_color") == Impact.Feedback.SHOTS.arrow[0], "arrow tint")
 	Impact.land(first, arrow.merged({"branches":[link]}), party, false, incoming)

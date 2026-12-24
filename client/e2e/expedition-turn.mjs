@@ -103,10 +103,14 @@ const jumpStudy = process.argv.includes("--jump-study");
 const gestures = process.argv.includes("--gestures");
 const roster =
   gestures || jumpStudy || ankleFit || process.argv.includes("--roster");
-const founder = process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7);
+const crossStrike = process.argv.includes("--cross-strike");
+const founder =
+  process.argv.find((arg) => arg.startsWith("--hero="))?.slice(7) ??
+  (crossStrike ? "alden" : undefined);
+if (crossStrike) assert(!process.argv.includes("--retarget"));
 const frostStrike = process.argv.includes("--frost-strike");
 if (frostStrike) {
-  assert(process.argv.includes("--strike-turn"));
+  assert(crossStrike || process.argv.includes("--strike-turn"));
   assert(["fenn", "vara", "kest"].includes(founder));
 }
 const strikeHeight = process.argv
@@ -656,7 +660,12 @@ for (const [hero, skill] of subjects) {
     }
     const brake = ankleFit || process.argv.includes("--brake-turn");
     const gather = process.argv.includes("--gather-turn");
-    if (brake || gather || process.argv.includes("--strike-turn")) {
+    if (
+      brake ||
+      gather ||
+      crossStrike ||
+      process.argv.includes("--strike-turn")
+    ) {
       const prefix = ankleFit
         ? "ankle"
         : brake
@@ -681,6 +690,7 @@ for (const [hero, skill] of subjects) {
           prefix +
           "_turn=1" +
           (retarget ? "&retarget=1" : "") +
+          (crossStrike ? "&cross_strike=1" : "") +
           (closeDraw ? "&close_draw=1" : "") +
           (rearDraw ? "&rear_draw=1" : wristStudy ? "&wrist_study=1" : "") +
           (gripStudy ? "&grip_study=1" : "") +
@@ -743,18 +753,31 @@ for (const [hero, skill] of subjects) {
         assert(end.aligned, "Strike missed its original target");
         assert(end.peak <= 12.01, "Excessive rotation during recovery");
         assert(Math.cos(end.yaw + 0.08) < -0.995, "Did not face new target");
-      } else if (frostStrike) {
+      } else if (frostStrike || crossStrike) {
         const poses = frames.map((line) =>
           JSON.parse(line.slice(line.indexOf("{"))),
         );
         const contact = poses.find(({ fired }) => fired);
         assert(contact?.gap < 0.001, "Flash detached from blade");
+        if (crossStrike) {
+          assert(Number.isFinite(contact.target_gap));
+          assert(contact.flash_gap <= 0.2);
+          assert(contact.flash_gap <= contact.tip_gap + 0.0001);
+          assert(Number.isFinite(contact.vertex_gap));
+          assert(contact.target_gap <= contact.vertex_gap + 0.0001);
+          assert(contact.cross_x > 0);
+          assert(Math.abs(poses.at(-1).cross_x - 1.5) < 0.001);
+          writeFileSync(
+            join(dir, "cross.json"),
+            JSON.stringify(poses, null, 2),
+          );
+        }
         if (strikeHeight) {
           const expected = (strikeHeight === "low" ? 1.12 : 3.36) * 0.57;
           assert(Math.abs(contact.target_height - expected) < 0.001);
           assert(Math.abs(contact.hit_height - expected) < 0.2);
         }
-        if (hero === "kest") assert(contact.offset > 0.18);
+        if (hero === "kest" && frostStrike) assert(contact.offset > 0.18);
       } else if (closeDraw) {
         const poses = frames.map((line) =>
           JSON.parse(line.slice(line.indexOf("{"))),

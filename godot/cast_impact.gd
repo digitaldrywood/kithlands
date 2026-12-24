@@ -23,7 +23,7 @@ var paint := ShaderMaterial.new()
 
 
 static func land(
-	target: Node3D, hit: Dictionary, party: Array, quiet: bool, incoming := Vector3.ZERO
+	target: Node3D, hit: Dictionary, party: Array, quiet: bool, incoming := Vector3.ZERO, contact_point := Vector3.INF
 ) -> void:
 	if hit.amount <= 0 or hit.get("passive", false):
 		return
@@ -68,7 +68,7 @@ static func land(
 			return
 		if (hit.kind == "link" and (style != PRISM or active not in BASIC)) or (impact.elapsed < .12 and active == style):
 			return
-	impact.position.y = target.anchor_height * .55
+	impact.position = target.to_local(contact_point) if contact_point.is_finite() else Vector3.UP * target.anchor_height * .55
 	impact.start(style, quiet, tint, incoming)
 
 

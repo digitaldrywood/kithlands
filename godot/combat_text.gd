@@ -31,7 +31,7 @@ static func _incoming(actors: Dictionary, hit: Dictionary, target: Node3D, conta
 	return -source.global_basis.z if contact and offset.is_zero_approx() else offset
 
 
-func impact(game, hit: Dictionary, target, tint: Color, contact := false) -> void:
+func impact(game, hit: Dictionary, target, tint: Color, contact := false, contact_point := Vector3.INF) -> void:
 	var at: Vector3 = target.global_position + Vector3.UP * target.anchor_height * .92
 	if game.camera.is_position_behind(at):
 		return
@@ -47,7 +47,7 @@ func impact(game, hit: Dictionary, target, tint: Color, contact := false) -> voi
 	if not hit.has("recipients"):
 		Bloom.land(target, hit, reduced, game.state.party)
 	var incoming := _incoming(game.actors, hit, target, contact)
-	CastImpact.land(target, hit, game.state.party, reduced, incoming)
+	CastImpact.land(target, hit, game.state.party, reduced, incoming, contact_point)
 	var word: String = hit.kind.capitalize() if hit.amount == 0 else "%+d" % -int(hit.amount)
 	if hit.kind == "technique":
 		word = hit.label
