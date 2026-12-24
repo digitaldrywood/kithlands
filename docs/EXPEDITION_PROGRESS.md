@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Escaping a passing patrol
+
+At Wheelhouse Landing, a healer trying to get around a bat could stall when the first safe step still left her inside a wolf’s detection range. Companions can now take successive steps away from a visible patrol while skirting melee or a blast. Final firing positions still avoid the patrol. A separate sightline check looks for exposed crossings between cover and the destination. It samples every 0.4 metres on either side of a hidden closest point, so very narrow openings can still escape detection.
+
+[Chrome before and after](proofs/expedition-landing-F0XgMu7z/turn.webp) shows the old build at left and e8bd7e47 at right. The top row shows the turn. The bottom row follows F3. Both runs used the same isolated save. At the fifth recorded update Mira was 5.01 metres from the wolf in the old run and 5.87 metres in the new one. Detection starts at 5.5 metres. The wolf eventually walked away in both runs. When control passed to Mira, the bat was 6.49 metres away in the new run and the wolf was still patrolling. Frame arrival varies by run.
+
+From server, run KITHLANDS_LANDING_FIXTURE=/path/to/new/landing.json go test ./cmd/mill_preview -count=1 -run '^TestLandingPatrolEscape$' to generate the test save. TestBacklineMovingPatrol holds the wolf still to isolate the freeze. Mira finished 6.24 metres from the target and Rook finished 5.99 metres away. TestMovingPatrolDuringBlast checks a second patrol blocking the exit. TestPatrolCrossingBeyondCover checks a hidden start, partial cover and a protected route. The focused run passed 84 tests including TestFieldBelfryTeams. Go vet and make balance-sim passed.
+
 ## December 24 · Rose Arbour interception
 
 The Copper Thief can spot the party on the path to the Mill Bat even when both ends of the walk are outside the eight-metre patrol assist range. In the [Chrome capture](proofs/expedition-intercept-menEP0tq/route.webp), the target frame warned of one extra foe before Enter. The thief intercepted with the bat still 21.2 metres away. The preview checks the closest point on a straight approach against the visible patrol member’s own detection range and line of sight. Patrol movement can still change the outcome.
