@@ -1626,6 +1626,10 @@ void fragment(){
 			EMISSION+=vec3(.95,.62,.50)*max(reflected-EMISSION,vec3(0.));
 		}
 		ALBEDO=mix(ALBEDO,sqrt(clamp(ALBEDO,vec3(0.),vec3(1.))),lift);
+		if(waystone && COLOR.a<.8 && reef_weight>0.){
+			float glare=smoothstep(.42,.62,max(ALBEDO.g,ALBEDO.b));
+			ALBEDO.b*=1.-.043*reef_weight*glare;
+		}
 		if(streamed_ground==2){
 			float rime=max(0.,1.-abs(UV2.x-3.));
 			float lightness=dot(ALBEDO,vec3(.2126,.7152,.0722));
