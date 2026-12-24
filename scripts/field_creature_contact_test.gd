@@ -20,7 +20,7 @@ const RIG_TIPS := {
 	"tollkeeper": ["Escrow", "Eye@", "Mandible@", "Pincer@/Claw@", "Stilt0@", "Stilt1@", "Stilt2@"],
 	"archivist": ["Orbit", "Iris", "Arm0", "Arm1", "Arm2", "Arm3", "Arm4", "Arm5", "Arm6", "Arm7"],
 	"wolf": ["Brush", "Fore@/Fore@Pad", "Hind@/Hind@Pad", "Snout/Jaw", "Snout/Pinna@"],
-	"bat": ["Wing@", "Pinna@"],
+	"bat": ["Wing@", "Pinna@", "Mandible"],
 	"boss": ["Wing@", "Hindwing@", "Palpus@"],
 	"slime": ["Fronds", "Palp@"],
 	"goblin": ["Cowl/Chin", "Fore@/Knee@/Boot@", "Hand@/Elbow@"],
@@ -821,6 +821,8 @@ func _dive(rate: int, quiet: bool) -> void:
 	bat.reduced_windup = quiet
 	var record := {"id": "diver", "kind": "bat", "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "Dive", "name": "Bat", "radius": 2., "duration": 2., "aoe_x": 0., "aoe_z": 1.}
 	bat.spawn(record, true)
+	var jaw: Node3D = bat._creature._parts.Mandible
+	_check(is_zero_approx(jaw.rotation.x), "Bat arrived with jaw open")
 	var strength := .32 if quiet else 1.
 	for tick in range(rate * 3):
 		record.remaining = maxf(0., 2. - float(tick) / rate)
@@ -837,12 +839,15 @@ func _dive(rate: int, quiet: bool) -> void:
 			bat.update_ground_warning(.25)
 			_check(is_equal_approx(paint.get_shader_parameter("charge"), .625), "Dive timer")
 			_check(absf(bat.rig.position.y - .04 - strength * .49) < .025, "Dive climb")
+			_check(absf(jaw.rotation.x - .14 * strength) < .016, "Dive climb jaw")
 			_check(bat.body.rotation.x < -.14 * strength, "Dive ascent pitch")
 		if tick == rate * 2 - 1:
 			_check(bat._creature._parts.WingL.rotation.y < -.52 * strength, "Dive wing sweep")
+			_check(absf(jaw.rotation.x - .51 * strength) < .035, "Dive strike jaw")
 			_check(bat.body.rotation.x > .24 * strength, "Dive pitch")
 			_project(bat, bat.shadow.material_override)
 	_check(absf(bat.rig.position.y - .04) < .001 and absf(bat.body.rotation.x) < .001, "Dive recovery")
+	_check(jaw.rotation.x < .001, "Jaw did not relax after dive")
 	record.cast = "Dive"
 	record.remaining = 1.
 	record.radius = 2.
@@ -858,6 +863,14 @@ func _dive(rate: int, quiet: bool) -> void:
 	for tick in rate:
 		bat._process(1. / rate)
 	_check(absf(bat.rig.position.y - .04) < .001, "Interrupted dive stayed aloft")
+	_check(jaw.rotation.x < .001, "Interrupted dive held jaw open")
+	bat._creature.advance(bat, Vector3.ZERO, 1. / rate, 1., 0.)
+	_check(jaw.rotation.x > .3, "Bite did not open")
+	for tick in rate / 2:
+		bat._creature.fall(bat, 1. / rate)
+	_check(jaw.rotation.x < .001, "Fallen bat held bite")
+	bat._creature.revive(bat.rig, bat._rest_scale)
+	_check(is_zero_approx(jaw.rotation.x), "Revived bat held bite")
 	bat.free()
 
 

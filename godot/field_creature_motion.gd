@@ -537,6 +537,8 @@ func advance(
 				- hit * (.37 if elite else .28)
 				+ _opening * .124
 			)
+			var gape := maxf(.14 * _climb + .51 * _fold, .29 * _opening + .38 * hit)
+			_parts.Mandible.rotation.x = gape * (1. - stagger)
 			var listen := .17 * sin(phase * 2.3) + .21 * _opening
 			var flatten := .39 * hit + .17 * motion + .34 * _fold + .46 * stagger
 			_parts.PinnaL.rotation = Vector3(
@@ -1159,6 +1161,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	for joint in _loosened:
 		joint.transform = _loosened[joint]
 	_loosened.clear()
+	if _parts.has("Mandible"):
+		_parts.Mandible.rotation.x = 0.
 	for bend in _bends:
 		bend.flex()
 	for mark in _tracks:
@@ -1285,6 +1289,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 			body.position = _loosened[body].origin.lerp(Vector3.ZERO, buckle)
 			_slump(_parts.WingL, Vector3(.2 + .134 * slap, .1, -.64 + .98 * stall), buckle)
 			_slump(_parts.WingR, Vector3(.325, .125, .25 - .68 * slap), trail)
+			_slump(_parts.Mandible, Vector3.ZERO, buckle)
 			_slump(_parts.PinnaL, Vector3(-.41, 0, .05), impact)
 			_slump(_parts.PinnaR, Vector3(-.61, 0, -.12), impact)
 		"boss":

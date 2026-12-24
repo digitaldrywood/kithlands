@@ -84,6 +84,10 @@ func run() -> void:
 		actor.phase = 1.03
 		actor.shadow.basis.z.y = grade
 		actor.ring.basis.z.y = grade
+		if kind == "bat" and OS.get_environment("STUDIO_DIVE") == "1":
+			await _dive(actor, out)
+			actor.free()
+			continue
 		if OS.get_environment("STUDIO_EYES") == "1":
 			if actor._creature._eyes:
 				await _eyelids(actor, out)
@@ -289,7 +293,7 @@ func capture(path: String) -> void:
 func targets(out: String) -> void:
 	var views := {
 		"archivist": Vector3(66, 57, 82),
-		"bat": Vector3(75, 79, 47),
+		"bat": Vector3(72, 78, 31),
 		"boss": Vector3(72, 69, 69),
 		"goblin": Vector3(73, 55, 70),
 		"kiln_newt": Vector3(65, 80, 56),
@@ -315,7 +319,7 @@ func targets(out: String) -> void:
 		views.wolf = Vector3(58, 61, 70)
 		views.goblin = Vector3(68, 48, 96)
 		views.slime = Vector3(72, 65, 115)
-		views.bat = Vector3(75, 76, 51)
+		views.bat = Vector3(72, 77, 33)
 	elif regional:
 		var path := ProjectSettings.globalize_path("res://../shared/field_wilderness.json")
 		var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -369,10 +373,6 @@ func targets(out: String) -> void:
 				var d := Vector2(x - 47.5, y - 47.5).length()
 				if kind == "bat" and homelands:
 					c = c.lightened(.075)
-				elif kind == "bat":
-					c.r *= 1.55
-					c.g *= 1.45
-					c.b *= 1.65
 				c.a *= clampf(47.5 - d, 0., 1.)
 				icon.set_pixel(x, y, c)
 		icon.fix_alpha_edges()
@@ -402,3 +402,24 @@ func _eyelids(actor: ACTOR, out: String) -> void:
 		var path := out.path_join("%s-eyes-%d.png" % [actor.kind, tick])
 		var result := stage.get_texture().get_image().save_png(path)
 		assert(result == OK)
+
+
+func _dive(actor: ACTOR, out: String) -> void:
+	var motion = actor._creature
+	var samples := [0, 60, 117, 156]
+	lens.size = .45
+	for tick in 157:
+		motion.prepare_dive({"duration": 2., "remaining": 2. - tick / 60., "radius": 2.}, false)
+		actor.phase += 1. / 60.
+		motion.advance(actor, Vector3.ZERO, 1. / 60., 0., 0.)
+		if tick not in samples:
+			continue
+		var point := actor.body.to_global(Vector3(0., 1.14, .189))
+		for side in 2:
+			lens.position = point + Vector3(4., .05, 1.2) if side else point + Vector3(.5, .08, 4.)
+			lens.look_at(point)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("bat-%d-%03d.png" % [side, tick])
+			var result := stage.get_texture().get_image().save_png(path)
+			assert(result == OK)
