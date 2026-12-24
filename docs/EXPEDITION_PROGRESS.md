@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Rain on the bridge and market paving
+
+Compare [Chain Bridge](proofs/expedition-stone-WhkSiuwm/brin.webp), [the causeway](proofs/expedition-stone-WhkSiuwm/oren.webp), [Vale market](proofs/expedition-stone-WhkSiuwm/vale.webp), [Clinker](proofs/expedition-stone-WhkSiuwm/clinker.webp) and [Rime](proofs/expedition-stone-WhkSiuwm/rime.webp). Columns show Mac Metal, Chrome at 96fcec33 and Chrome at b5505314. The top row is clear. The bottom row shows a storm, ash or snow. The Mac and browser captures matched camera transforms in all ten views.
+
+The [floor samples](proofs/expedition-stone-WhkSiuwm/floors.csv) compare both browser builds with the same Metal captures from b5505314. Mean absolute differences in Rec. 709 luma fell in every crop. Chain Bridge in sun fell from 17.04 to 7.13 and wet Vale paving from 20.46 to 8.78 on a 0–255 scale. Contrast is the standard deviation of that crop. The optional rain streaks and particles move between captures. Across complete frames, [prior](proofs/expedition-stone-WhkSiuwm/prior.jsonl) and [current](proofs/expedition-stone-WhkSiuwm/current.jsonl) comparisons each use their own matching Metal build. Clinker in ash rose from 5.7 to 6.2 and clear Rime from 6.0 to 6.3. The wet Chain Bridge retains a stronger highlight on Metal.
+
+Build with FIELD_PROFILE=1 and FIELD_PAVING=1 on both platforms. Run FIELD_PAVING=1 node client/e2e/expedition-benchmark.mjs PORT against the isolated profile server. Run FIELD_PAVING=1 FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT NATIVE_LOG NATIVE_PREFIX for the camera and floor comparisons. Both renderers passed 72 headless climate samples and the outdoor material checks in field_region_climate_test.gd. In the regular Chrome build, node client/e2e/expedition-council.mjs 24963 alden --merchant --mounted --keyboard opened trade from the market and returned to play.
+
 ## December 24 · Pauses in conversation
 
 [“Go, Kit.” on Metal](proofs/expedition-cadence-su3OwJZk/pause.webp) shows the broad opening on “Go”, the comma, the smaller opening on “Kit” and the return to rest. In b1771a35 the quest speaker and the portrait share timed gestures based on written vowel groups, consonants and punctuation. A new topic replaces the previous line. Refreshing the same page keeps the current rhythm. Reduced motion keeps the mouth still. These gestures cover the opening few seconds of a line. There is no recorded speech or phonetic analysis.
