@@ -1052,6 +1052,31 @@ func TestTalentAlternatePaths(t *testing.T) {
 	}
 }
 
+func TestTalentHealingAtFullHealth(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(5020)
+	trainNode(t, f, "mira", 0)
+	f.Buffs["Ember"] = f.Elapsed + 60
+	f.rest(&f.Progress)
+	if f.talent(healer, "restore") <= 0 || f.baseHealing(healer, 2) <= 2 {
+		t.Fatal("expected boosted recovery")
+	}
+	before := partyFractions(f)
+	f.Recovery = 4
+	f.fight(.1)
+	if f.Recovery != 3 || partyFractions(f) != before {
+		t.Fatalf("full-health recovery changed talent balance: %v -> %v", before, partyFractions(f))
+	}
+	f.Progress.HP[healer] = 1
+	f.Recovery = 4
+	f.fight(.1)
+	if f.Progress.HP[healer] <= 1 || partyFractions(f) == before {
+		t.Fatal("injured healer should still receive boosted recovery")
+	}
+}
+
 func TestTalentGroupForecast(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

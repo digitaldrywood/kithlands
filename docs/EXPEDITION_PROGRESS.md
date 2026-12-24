@@ -1,6 +1,14 @@
 # Expedition production ledger
 
+## December 23 · Healing between fights
+
+Idle recovery used to advance the healer's fractional talent bonus at full health. With Ember active, a single tick moved Mira's balance from 0 to 500 ten-thousandths without healing anyone. Recovery now skips healthy party members. Wounded heroes still get the bonus. The order of targets in a deliberate group cast still matters.
+
+From server, go test ./cmd/mill_preview -run 'Test(Talent|Mend|Tide|Heal|AutoMend|IncomingMend)' passed, including TestTalentHealingAtFullHealth and TestTideTalentForecast. The balance simulator passed.
+
 ## December 23 · Nightfin after a short pause
+
+The complete headless field_jump_test.gd run passed, including all 27 short interruptions.
 
 A landing stop followed by a 100 ms interruption on a slope left the supporting forefoot beyond the correction limit measured from its next stride. On resuming, the animation dragged that foot to meet the limit. The first stance now retains the actual contact during recovery. Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --resume-contact. Across [27 checks](proofs/expedition-restart-aUE4wW5a/resume.csv) the maximum planted speed was 0.0183 m/s. Nightfin improved from 8.6544 to 0.0075 m/s at 60 Hz and from 8.8359 to 0.0147 m/s at 120 Hz.
 

@@ -1467,7 +1467,9 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Recovery > 4 {
 		for i := range f.Progress.Size {
-			f.restoreHealth(i, i, 2, true, "")
+			if f.Progress.HP[i] < f.member(f.Progress, i).MaxHP {
+				f.restoreHealth(i, i, 2, true, "")
+			}
 		}
 		f.Recovery = 3
 	}
