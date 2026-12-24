@@ -179,14 +179,14 @@ func _robe_route(card: Dictionary, profile: Dictionary, model: String, fitted: b
 	var last := Vector2.ZERO
 	var peak := 0.
 	var dt := 1. / hz
-	for mode in ["standing", "running", "reduced", "mount", "mounted jump", "dismount"]:
+	for mode in ["standing", "running", "reduced", "mount", "mounted jump", "mounted reduced", "dismount"]:
 		var highest := Vector2.ZERO
 		for tick in range(-int(.5 * hz), 2 * hz):
 			if tick == 0:
 				if mode in ["mount", "dismount"]:
 					hero.set_mount(model if mode == "mount" else "", true)
 				else:
-					check(hero.jump(profile, mode == "reduced"), label + " refused " + mode)
+					check(hero.jump(profile, mode.ends_with("reduced")), label + " refused " + mode)
 			if mode == "running" and tick % int(hz * .1) == 0:
 				state.z += .42
 				hero.update(state, false, 0., null)
@@ -196,7 +196,7 @@ func _robe_route(card: Dictionary, profile: Dictionary, model: String, fitted: b
 			peak = maxf(peak, maxf(delta.x, delta.y) * hz)
 			last = lift
 			highest = highest.max(lift)
-			if mode == "mounted jump":
+			if mode.begins_with("mounted"):
 				check(lift.x > .22 and lift.x == lift.y, label + " lost stirrup clearance")
 		if mode in ["standing", "running", "reduced"]:
 			var lead := highest.x if card.id == "mira" else highest.y
@@ -204,11 +204,57 @@ func _robe_route(card: Dictionary, profile: Dictionary, model: String, fitted: b
 			check(lead > trail + .03, label + " lost leading knee in " + mode)
 			var correct := (lead > .07 and lead < .11) if mode == "reduced" else lead > .18
 			check(correct, label + " incorrect " + mode + " lift")
-		if mode not in ["mount", "mounted jump"]:
+		if mode.begins_with("mounted"):
+			var amount := .44 if mode == "mounted reduced" else 1.
+			check(absf(highest.x - (.245 + .068 * amount)) < .003, label + " missing descent lift")
+			check(is_equal_approx(last.x, .245), label + " retained mounted lift")
+		elif mode != "mount":
 			check(last.is_zero_approx(), label + " retained lift after " + mode)
 	check(peak < 2.2, label + " robe snapped at %.3f m/s" % peak)
 	print(label, " robe lift peak %.3f m/s" % peak)
 	hero.free()
+
+
+func _saddle_study(card: Dictionary, profile: Dictionary, model: String) -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(460, 440)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 1.75
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("283647"))
+	var hero := ACTOR.new()
+	stage.add_child(hero)
+	hero.set_process(false)
+	hero.spawn({"hero_id": card.id, "id": "0", "x": 0., "z": 0., "hp": 100}, false)
+	hero.rotation.y = 0.
+	card = card.duplicate()
+	card.hero_id = card.id
+	card.starter_armor = card.get("starter_armor", card.armor_type)
+	hero.attire.refresh(CAREERS.fitted(card) if card.id == "mira" else [], card.role, card.title, card)
+	hero.set_mount(model)
+	var shots := [-.02, .47, .95, 1.12]
+	for tick in range(-60, 120):
+		if tick == 0:
+			check(hero.jump(profile, false), card.id + " refused saddle study")
+		hero._process(1. / 60.)
+		if tick < 0 or not hero.jumping or hero.bones.leap.flight < shots.front():
+			continue
+		var lift := _robe(hero, card.id)
+		var focus: Vector3 = hero.mount._saddle.global_position + Vector3.UP * .18
+		camera.position = focus + Vector3(3., .6, 2.)
+		camera.look_at(focus)
+		await RenderingServer.frame_post_draw
+		var path := OS.get_environment("STUDIO_OUT").path_join("%s-%d.png" % [card.id, 4 - shots.size()])
+		check(stage.get_texture().get_image().save_png(path) == OK, path)
+		print(card.id, " flight ", shots.pop_front(), " lift ", lift)
+		if shots.is_empty():
+			break
+	check(shots.is_empty(), card.id + " missing saddle frames")
+	stage.free()
 
 
 func _run() -> void:
@@ -218,6 +264,12 @@ func _run() -> void:
 	var profiles := {}
 	for story in origins.stories:
 		profiles[story.id] = story.jump
+	if "--robe-study" in OS.get_cmdline_user_args():
+		for card in CAREERS.roster():
+			if card.id in ["rook", "mira"]:
+				await _saddle_study(card, profiles[card.id], economy.mounts[card.id].model)
+		quit(int(failed))
+		return
 	for card in CAREERS.roster():
 		if card.id in ["rook", "mira"]:
 			for hz in [30, 120]:

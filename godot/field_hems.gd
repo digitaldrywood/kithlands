@@ -221,7 +221,17 @@ func settle(plane: Vector4, weight: float, grade: Vector4, deck: float) -> void:
 
 func _gather() -> Vector2:
 	if ride > 0.:
-		return Vector2.ONE * (.245 * ride)
+		var gather := .245
+		if jump and jump.mounted:
+			var landing := jump._launch + jump.airtime
+			var load_up := smoothstep(.08, jump._launch, jump._elapsed) * (1. - smoothstep(.0, .32, jump.flight))
+			var fall := smoothstep(.19, .96, jump.flight)
+			var settle := smoothstep(landing, landing + jump._absorb, jump._elapsed)
+			var release := smoothstep(landing + jump._absorb, jump._duration, jump._elapsed)
+			gather += jump._amount * (.068 * fall * (1. - settle) - .016 * (load_up + settle - release))
+		return Vector2.ONE * (gather * ride)
+	if jump and jump.mounted:
+		return Vector2.ZERO
 	if not jump:
 		return Vector2.ZERO
 	var phase: float = jump._elapsed / jump._duration

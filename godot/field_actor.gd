@@ -1222,7 +1222,7 @@ func _process(dt: float) -> void:
 		attire._hem.ride = smoothstep(.06, .8, _mount_time / .5)
 	elif not _seat_pose.is_empty():
 		attire._hem.ride = 1. - smoothstep(0., minf(.26, _drop_duration), _drop_time)
-	attire._hem.jump = bones.leap if jumping and not mount else null
+	attire._hem.jump = bones.leap if jumping else null
 	# Stow the longbow before its lower tip sweeps below the bank.
 	var stow := .22 if attire.relics.volley.active else .34
 	if kind == "fenn" and attire.relics.volley.active:
