@@ -477,6 +477,9 @@ func (f *fieldSession) near(s fieldSite) bool {
 		return f.canLootFrom(f.anchor(), s.point)
 	}
 	reach := interactionReach
+	if s.Kind == "legacy" && s.Handle != nil {
+		reach = .9
+	}
 	if (s.Kind == "npc" || s.storyHost()) && !f.huntTrail(s) {
 		reach = 3.5
 	}

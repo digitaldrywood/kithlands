@@ -978,6 +978,23 @@ func _run() -> void:
 			_check((correction.y < 0.) == (id in ["alden", "kest", "sol"]), id + " stale rock lighting")
 		_check(nursery.get_shader_parameter("deposits") == expected, id + " nursery weather")
 		_check_bearing(region._heritage, sky, id)
+		var previous_camera := camera.global_transform
+		var room = region._heritage
+		room.follow(room.global_position)
+		camera.global_position = room.to_global(Vector3(0., 3., 0.))
+		for i in 3:
+			var console: Dictionary = region.prologues[id].consoles[i]
+			var handle: Vector3 = region._heritage._nodes[i].global_position
+			handle.y = 0.
+			_check(handle.distance_to(console.work_spot) < .002, id + " misplaced console target")
+			camera.look_at(handle + Vector3.UP)
+			var hit := camera.unproject_position(handle + Vector3.UP * .5)
+			var caption := camera.unproject_position(room._labels[i].global_position)
+			_check(room.pick(camera, hit, [console.id], false) == console.id, id + " missed pedestal")
+			_check(room.pick(camera, caption, [console.id], true) == console.id, id + " missed caption")
+			_check(room.pick(camera, hit, [], false) == "", id + " inactive pedestal")
+		camera.global_transform = previous_camera
+		room.follow(room.to_global(Vector3.BACK * 10.))
 		var sheltered: Array[MeshInstance3D] = [
 			region._hall.get_node("Floor"), region._hall.get_node(id + "Carpet"),
 			region._workshop.get_node("Planks"), region._heritage.get_node(id + "Deck"),

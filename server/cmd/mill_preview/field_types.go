@@ -28,6 +28,7 @@ type fieldCommand struct {
 }
 
 type fieldSite struct {
+	Handle      *point     `json:"handle,omitempty"`
 	Solid       *fieldRect `json:"solid,omitempty"`
 	Landmark    string     `json:"landmark,omitempty"`
 	Tone        float64    `json:"tone,omitempty"`
@@ -523,6 +524,7 @@ type fieldSession struct {
 	heroes            []fieldHero
 	storyDefs         []storyDef
 	storyHosts        []fieldSite
+	consoles          []fieldSite
 	residents         []point
 	helping           string
 	helpCast          fieldCast

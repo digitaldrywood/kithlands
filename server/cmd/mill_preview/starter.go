@@ -310,7 +310,7 @@ func (f *fieldSession) initStories(dir string) error {
 		}
 		areas = append(areas, workRooms...)
 		sites = append(sites, facilities...)
-		floors, panels, err := d.heritageRooms(center)
+		floors, panels, err := d.heritageRooms(center, &blocks)
 		if err != nil {
 			return err
 		}

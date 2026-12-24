@@ -98,6 +98,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	}
 	for _, site := range f.world.Sites {
 		switch {
+		case site.Handle != nil:
+			f.consoles = append(f.consoles, site)
 		case site.storyHost():
 			f.storyHosts = append(f.storyHosts, site)
 			f.residents = append(f.residents, site.point)

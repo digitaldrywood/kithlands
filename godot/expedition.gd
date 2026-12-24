@@ -1297,6 +1297,10 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	var stations: Array = state.available if state.available else []
 	if state.has("site_hints"):
 		stations = stations + state.site_hints.keys()
+	if is_instance_valid(region._heritage):
+		var console: String = region._heritage.pick(camera, mouse, stations, hud.touch)
+		if console:
+			return {"order": "use:" + console}
 	var station: String = region._outposts.pick(camera, mouse, stations, hud.touch)
 	if station:
 		return {"order": "use:" + station}

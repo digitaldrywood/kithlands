@@ -27,6 +27,14 @@ const dir = mkdtempSync(join(root, "client/tmp", hero + "-trail-"));
 console.log(dir);
 const ferry = process.argv.find((arg) => arg.startsWith("--ferry="))?.slice(8);
 const save = join(dir, "passage.json");
+const pedestal = process.argv.includes("--pedestal");
+if (pedestal) {
+  assert(process.env.KITHLANDS_PEDESTAL_SAVES && !touch && !ferry);
+  copyFileSync(
+    join(process.env.KITHLANDS_PEDESTAL_SAVES, hero + ".json"),
+    save,
+  );
+}
 const gallery = process.argv
   .find((arg) => arg.startsWith("--gallery="))
   ?.slice(10);
@@ -70,7 +78,7 @@ const server = spawn(
     "-report-port",
     "-field",
     "-create",
-    ...(ferry || gallery ? ["-save", save] : []),
+    ...(pedestal || ferry || gallery ? ["-save", save] : []),
     "-shared",
     join(root, "shared"),
     "-web",
@@ -93,10 +101,12 @@ async function run() {
     return response.json();
   };
   const first = await step({
-    ...(ferry || gallery ? {} : { action: "create:" + hero + ":" + skill }),
+    ...(pedestal || ferry || gallery
+      ? {}
+      : { action: "create:" + hero + ":" + skill }),
     init: true,
   });
-  if (!ferry && !gallery) assert.equal(first.story.id, hero);
+  if (!pedestal && !ferry && !gallery) assert.equal(first.story.id, hero);
   await step({ action: "guide:seen" });
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     headless: true,
@@ -134,6 +144,37 @@ async function run() {
     else await page.keyboard.press("m");
     await shot(name);
   };
+  if (pedestal) {
+    const id = "legacy_" + hero + "_1";
+    const rear = first.world.sites.find((s) => s.id === id);
+    assert(rear.handle);
+    await page.goto(base + "/");
+    await page
+      .locator("#arrival")
+      .waitFor({ state: "detached", timeout: 90000 });
+    const stopped = await frame((f) => f.nearby?.some((s) => s.id === id));
+    const leader = stopped.party[stopped.leader];
+    assert(
+      Math.hypot(leader.x - rear.handle.x, leader.z - rear.handle.z) > 2.3,
+    );
+    await shot("recovered");
+    await step({ go: true, x: rear.handle.x, z: rear.handle.z });
+    await page.waitForTimeout(900);
+    const after = await frame((f) => !f.path?.length);
+    const next = after.party[after.leader];
+    assert(Math.hypot(next.x - rear.handle.x, next.z - rear.handle.z) > 2.3);
+    assert(after.nearby.some((s) => s.id === id));
+    await shot("blocked");
+    if (hero === "brin") {
+      const activated = frame((f) => f.legacy.values[1] === 1);
+      await press([589, 264]);
+      await activated;
+      await shot("chain");
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS", hero, after.legacy);
+    return;
+  }
   if (gallery) {
     const inscription = gallery + "_inscription";
     const id = gallery + "_hoard";

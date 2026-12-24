@@ -317,6 +317,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 				story_site(site)
 			continue
 		if site.kind == "legacy":
+			if site.has("handle"):
+				site.work_spot = Vector3(site.handle.x, 0., site.handle.z)
 			var land: Dictionary = prologues[site.story]
 			if not land.has("consoles"):
 				land.consoles = []

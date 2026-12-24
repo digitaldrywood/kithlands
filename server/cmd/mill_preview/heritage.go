@@ -30,7 +30,7 @@ func (d storyDef) heritageID(index int) string {
 	return "legacy_" + d.ID + "_" + strconv.Itoa(index)
 }
 
-func (d storyDef) heritageRooms(center point) ([]json.RawMessage, []json.RawMessage, error) {
+func (d storyDef) heritageRooms(center point, blocks *[]fieldRect) ([]json.RawMessage, []json.RawMessage, error) {
 	h := d.Heritage
 	invalid := fmt.Errorf("invalid heritage house for %s", d.ID)
 	if h.Anchor < 0 || h.Anchor >= len(d.Points) || math.Abs(h.X)+math.Abs(h.Z) != 1 || h.X*h.Z != 0 ||
@@ -50,30 +50,36 @@ func (d storyDef) heritageRooms(center point) ([]json.RawMessage, []json.RawMess
 	plaza := center.add(d.Points[h.Anchor])
 	room := plaza.add(h.mul(14))
 	across := point{-h.Z, h.X}
-	record := func(id, kind, label string, p point, w, depth float64) json.RawMessage {
-		m := map[string]any{"id": id, "name": label, "story": d.ID, "x": p.X, "z": p.Z}
-		if kind == "" {
-			if h.X != 0 {
-				w, depth = depth, w
-			}
-			m["w"], m["d"] = w, depth
-		} else {
-			m["kind"] = kind
+	local := func(x, z float64) point { return room.add(across.mul(x)).sub(h.mul(z)) }
+	rect := func(at point, width, depth float64) fieldRect {
+		if h.X != 0 {
+			width, depth = depth, width
 		}
-		b, _ := json.Marshal(m)
+		return fieldRect{at, width, depth}
+	}
+	floor := func(id string, r fieldRect) json.RawMessage {
+		b, _ := json.Marshal(map[string]any{"id": id, "name": h.Name, "story": d.ID, "x": r.X, "z": r.Z, "w": r.W, "d": r.D})
 		return b
 	}
 	floors := []json.RawMessage{
-		record(d.ID+"_gallery", "", h.Name, room, 10, 8),
-		record(d.ID+"_steps", "", h.Name, plaza.add(h.mul(8.5)), 2.6, 3),
+		floor(d.ID+"_gallery", rect(room, 10, 8)),
+		floor(d.ID+"_steps", rect(plaza.add(h.mul(8.5)), 2.6, 3)),
 	}
+	*blocks = append(*blocks,
+		rect(local(-4.625, .9), .75, 1.8),
+		rect(local(0, -2.825), 5.2, 2.35),
+		rect(local(0, -3.65), 10, .7),
+		rect(local(4.625, .9), .75, 1.8),
+	)
+	handles := [...]point{local(-5.14, .9), local(0, -4.14), local(5.14, .9)}
 	var sites []json.RawMessage
-	for i, p := range []point{{-4.85, .9}, {0, -3.85}, {4.85, .9}, {.94, 4.35}} {
-		label := h.Name
-		if i < 3 {
-			label = h.Controls[i]
+	for i, p := range []point{local(-4.2, .9), local(0, -1.6), local(4.2, .9), local(.94, 4.35)} {
+		m := map[string]any{"id": d.heritageID(i), "kind": "legacy", "name": h.Name, "story": d.ID, "x": p.X, "z": p.Z}
+		if i < len(handles) {
+			m["name"], m["handle"] = h.Controls[i], handles[i]
 		}
-		sites = append(sites, record(d.heritageID(i), "legacy", label, room.add(across.mul(p.X)).sub(h.mul(p.Z)), 0, 0))
+		b, _ := json.Marshal(m)
+		sites = append(sites, b)
 	}
 	return floors, sites, nil
 }

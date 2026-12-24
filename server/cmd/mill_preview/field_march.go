@@ -66,6 +66,12 @@ func (f *fieldSession) walkPastHost(start, next point) point {
 }
 
 func (f *fieldSession) groundRoute(destination point) []point {
+	for i := range f.consoles {
+		site := &f.consoles[i]
+		if destination.dist(*site.Handle) <= .45 && f.mesh.clear(f.anchor(), site.point) {
+			return f.travelMesh().route(f.anchor(), site.point)
+		}
+	}
 	if host := f.hostAt(destination); host.ID != "" {
 		return f.siteRoute(host)
 	}

@@ -161,6 +161,7 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 		label.pixel_size = .0067
 		label.no_depth_test = true
 		label.set_meta("title", chapter.consoles[i].name)
+		label.set_meta("site", chapter.consoles[i].id)
 		label.hide()
 		_labels.append(label)
 	kit.free()
@@ -181,6 +182,26 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 	_hint.add_theme_stylebox_override("normal", plaque)
 	_hint.hide()
 	return center
+
+
+func pick(camera: Camera3D, mouse: Vector2, available: Array, touch: bool) -> String:
+	if not inside or _combat or _running or not is_visible_in_tree():
+		return ""
+	for i in _nodes.size():
+		var label := _labels[i]
+		var site: String = label.get_meta("site")
+		if site not in available:
+			continue
+		if label.visible and preload("res://field_sign.gd").caption_bounds(camera, label).has_point(mouse):
+			return site
+		var stone := _nodes[i]
+		var pedestal := AABB(Vector3(-.38, -1.28, -.38), Vector3(.76, .96, .76))
+		var bounds := stone.global_transform * stone.get_aabb()
+		pedestal.position += STATIONS[i]
+		bounds = bounds.merge(global_transform * pedestal)
+		if preload("res://field_pick.gd").story_object(camera, mouse, bounds, touch):
+			return site
+	return ""
 
 
 func refresh(view: Dictionary, combat: bool) -> void:
