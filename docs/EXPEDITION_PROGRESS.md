@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Crossing light
+
+At 86a4f65e the sky, distant hills, reflections and reef light blend across 32 metres. Each pair shows the approach and departure 10 cm apart. Columns show the previous Mac build, updated Mac build and updated Chrome build. The mean absolute grayscale change in the top left 300 by 130 pixels starting at (30, 15) fell from 15.0 to 2.6 on [crossing 5](proofs/expedition-crossings-uJLFNpw5/pass5.webp), 36.6 to 3.7 on [crossing 9](proofs/expedition-crossings-uJLFNpw5/pass9.webp) and 25.3 to 4.8 on [crossing 13](proofs/expedition-crossings-uJLFNpw5/pass13.webp) on a 255 scale on Mac. Particles still switch at the boundary. FIELD_CAUSEWAYS=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT LOG PREFIX matched all six camera poses. The climate and sight tests passed with both rendering methods.
+
+[Frame timings](proofs/expedition-crossings-uJLFNpw5/frames.csv) cover 18 views per route. With FIELD_REVERSE_ARRIVALS=1 the offscreen Mac window first slowed on Fenn. All 117 frames over the 50 ms threshold spent most of their measured time between frames. Embedded Metal on the same revision had zero such frames. This comparison cannot establish foreground performance. Only benchmark launches default to embedded Metal.
+
+At c3f093d0 bridges reuse their original geometry during construction. The terrain test checked 26 openings. All 35 meshes retained positions, indices, UVs and colors. The updated route reached at least 59.9 FPS in each embedded measurement window. FIELD_ALL_ARRIVALS=1 node client/e2e/expedition-benchmark.mjs --compare-arrivals REPORT LOG PREFIX matched the [nine starts with and without the HUD](proofs/expedition-crossings-uJLFNpw5/roads.webp). After the lighting change all nine Mac starts passed again, as did npm test -- --maxWorkers=2 and npm run build in client.
+
 ## December 24 · Heart of the Kiln
 
 Rook’s ground fire pays out the level and Power bonus over five pulses. At level 15 a weapon that raised effective Power by 14 used to raise total damage from 115 to 185. At ce0f1d01 the same comparison went from 51 to 65. At levels 6 and 10 the totals rose from 42 to 56 and 46 to 60. The base fire still deals seven damage per pulse before bonuses. Percentages apply on contact. A creature that crosses the edge misses the pulses while outside. It cannot recover missed damage by returning.
