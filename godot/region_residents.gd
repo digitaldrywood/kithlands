@@ -47,6 +47,8 @@ var _blocks: Array[Rect2] = []
 var _critters := preload("res://hedgerow.gd").new()
 var _wildlife := preload("res://plaza_fauna.gd").new()
 var _paint := StandardMaterial3D.new()
+const Portraits := preload("res://lineage_style.gd")
+var _portraits: Portraits
 var _mesh_cache: Dictionary = {}
 var _work_hide := StandardMaterial3D.new()
 var _shadow := ShaderMaterial.new()
@@ -387,6 +389,7 @@ func speaker_clearance(batches: Dictionary, library: Dictionary) -> void:
 
 func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	var lanes: Array[Vector2] = []
+	_portraits = Portraits.new()
 	for site in sites:
 		var variant := 0 if site.id.ends_with("_-2") else 1
 		_person(id, Vector3(site.x, 0, site.z), variant, site.get("model", "Warden"))
@@ -423,6 +426,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 		_critters.populate(id, plaza, habitats.get(id, {}).get("model", ""))
 		_wildlife.populate(id, plaza, Color.WHITE, room.key == "refuge" and circles.has(id))
 
+	_portraits = null
 	return lanes
 
 
@@ -501,7 +505,8 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	var seed_key := "%s:%s:%d:%d" % [id, style, roundi(at.x * 10), roundi(at.z * 10)]
 	var look := absi(seed_key.hash())
 	var portrait := _portrait(style, look)
-	preload("res://lineage_style.gd").new().sculpt(rig, file, portrait)
+	var portraits := _portraits if _portraits else Portraits.new()
+	portraits.sculpt(rig, file, portrait)
 	var carried := _clothe(body, style, file, look, outfit)
 	var contact := Contact.new()
 	if body.has_node("Tail"):

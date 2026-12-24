@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Preparing town residents
+
+Town residents now share the original head arrays and contours during placement. The builder releases those arrays when it finishes each group. Hair and complexion edits use private channels, and characters with the same eye mesh can blink independently. A shallow copy failed the comparison against individually prepared faces.
+
+[27 Metal portraits](proofs/expedition-neighbors-Wx6JlxXH/metal.webp) show a trader, warden and courier for each ancestry. Set STUDIO_OUT to an empty directory and run field_head_test.gd with --neighbors on Metal. The headless run compares 36 faces, colors and expressions with separate builds and checks 38 fittings. The grooming and civic tests passed, including 162 conversations.
+
+Run node client/e2e/expedition-return.mjs PORT HERO --graphics on a browser release. [Chrome](proofs/expedition-neighbors-Wx6JlxXH/chrome.webp) shows Fenn, Rook and Alden. Each row pairs the original cold and cached views with their revised counterparts. In [12 observations](proofs/expedition-neighbors-Wx6JlxXH/startup.csv), build 24737 used a692e4b1 and 24741 shared head geometry. Buffer reads fell by 33%, 29% and 25% respectively. The calls took 37–65 ms less. Total time to reveal the field did not improve consistently. Shader and program queries took 4.8–5.7 seconds and remain the largest measured cost. These instrumented runs include browser overhead.
+
 ## December 23 · Seeing a basic melee hit
 
 Ordinary weapon hits send a short fan of sparks toward the attacker. Gold means the recipient is an enemy, red means a party member. The effect lasts 0.24 seconds and gives priority to a spell or heavy strike. Reduced motion holds the fan still and fades it without flying sparks. The first version disappeared behind the bat’s nearer wing when the attacker was on the left.

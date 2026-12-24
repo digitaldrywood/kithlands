@@ -136,7 +136,87 @@ func _body_tones(hero: Dictionary, card: Dictionary) -> void:
 		actor.free()
 
 
+func _check_neighbors(kind: String) -> void:
+	const Style := preload("res://lineage_style.gd")
+	var builder := Style.new()
+	var scene := load("res://assets/%s.glb" % kind) as PackedScene
+	var first: MeshInstance3D
+	var residents: Array[Node3D] = []
+	for code in ["111121", "013132", "211243", "111121"]:
+		var resident := scene.instantiate()
+		var reference := scene.instantiate()
+		residents.append(resident)
+		builder.sculpt(resident, kind, code)
+		Style.new().sculpt(reference, kind, code)
+		for part in ["Cowl", "Expression"]:
+			var a := resident.find_child(part, true, false) as MeshInstance3D
+			var b := reference.find_child(part, true, false) as MeshInstance3D
+			var label := "%s %s %s" % [kind, code, part]
+			_check(a.mesh.get_surface_count() == b.mesh.get_surface_count(), label + " surface count")
+			for i in b.mesh.get_surface_count():
+				var actual := a.mesh.surface_get_arrays(i)
+				var expected := b.mesh.surface_get_arrays(i)
+				for channel in actual.size():
+					_check(actual[channel] == expected[channel], label + " inherited another resident's channel " + str(channel))
+				if part == "Expression":
+					_check(a.mesh.surface_get_blend_shape_arrays(i) == b.mesh.surface_get_blend_shape_arrays(i), label + " changed expression states")
+			if part == "Expression":
+				if first == null:
+					first = a
+				else:
+					_check((first.mesh == a.mesh) == (code[2] == "1"), label + " expression reuse")
+					first.set_blend_shape_value(0, .76)
+					_check(a.get_blend_shape_value(0) == b.get_blend_shape_value(0), label + " shared blink")
+		reference.free()
+	for resident in residents:
+		resident.free()
+
+
+func _neighbors_gallery(out: String) -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(384, 384)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var residents := preload("res://region_residents.gd").new()
+	stage.add_child(residents)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+	var sites := []
+	for role in ["Trader", "Warden", "Courier"]:
+		sites.append({"id": role, "x": sites.size() * 4., "z": 1., "model": role})
+	for hero in CAREERS.roster():
+		var id: String = hero.id
+		residents.populate(id, sites, [])
+		_check(residents._portraits == null, id + " kept the source arrays")
+		camera.size = 1.24 if id == "oren" else .93 if id == "sol" else .76
+		for actor in residents.locals:
+			var focus: Vector3 = actor.eyes.global_transform * actor.eyes.get_aabb().get_center()
+			focus.y += .085 if id in ["oren", "sol"] else .025
+			camera.position = focus + Vector3(.2, .12, 2.1)
+			camera.look_at(focus)
+			await RenderingServer.frame_post_draw
+			var file := out.path_join(id + "-" + actor.role + ".png")
+			_check(stage.get_texture().get_image().save_png(file) == OK, file)
+		residents.unload(id)
+		await process_frame
+	stage.free()
+
+
 func _run() -> void:
+	if "--neighbors" in OS.get_cmdline_user_args():
+		var out := OS.get_environment("STUDIO_OUT")
+		if out.is_empty() or not DirAccess.dir_exists_absolute(out) or not DirAccess.get_files_at(out).is_empty():
+			push_error("STUDIO_OUT must be an empty output directory")
+			quit(2)
+			return
+		await _neighbors_gallery(out)
+		quit(int(failed))
+		return
+	for kind in FIT:
+		_check_neighbors(kind)
 	for kind in ["rook", "fenn"]:
 		for cut in [1, 2, 3]:
 			_check_crown(kind, cut)

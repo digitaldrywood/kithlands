@@ -26,6 +26,32 @@ const BUILDS := [
 	Vector3.ONE, Vector3(.88, 1.055, .94), Vector3(1.16, 1.02, 1.12), Vector3(1.12, .92, 1.12)
 ]
 var details := SurfaceTool.new()
+var _heads := {}
+var _expressions := {}
+var _blinks := {}
+
+
+func _head_surface(origin: Mesh, index: int, kind: String, height: float, face: int, style: int) -> Array:
+	if not _heads.has(origin):
+		_heads[origin] = {}
+	var surfaces: Dictionary = _heads[origin]
+	var base := Vector3i(index, 0, 0)
+	if not surfaces.has(base):
+		surfaces[base] = origin.surface_get_arrays(index)
+	var key := Vector3i(index, face, style)
+	if not surfaces.has(key):
+		var shaped: Array = _copy_channels(surfaces[base], [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT])
+		_contour_surface(shaped, height, face, kind, style)
+		surfaces[key] = shaped
+	return _copy_channels(surfaces[key], [Mesh.ARRAY_VERTEX, Mesh.ARRAY_COLOR])
+
+
+func _copy_channels(surface: Array, channels: Array) -> Array:
+	var copy := surface.duplicate()
+	for channel in channels:
+		if surface[channel] != null:
+			copy[channel] = surface[channel].duplicate()
+	return copy
 
 
 func sculpt(rig: Node3D, kind: String, code: String) -> void:
@@ -44,7 +70,7 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 	var gem := int(code[5])
 	for i in origin.get_surface_count():
 		var mat := origin.surface_get_material(i)
-		var surface := origin.surface_get_arrays(i)
+		var surface := _head_surface(origin, i, kind, fit.x, face, style if sculpted else 0)
 		var skin := mat.resource_name.ends_with("skin") or mat.resource_name.ends_with("Obsidian")
 		# Strand UVs also mark the beard, moustache and flyaway hair below
 		# the hairline. Only the upper locks are swept back by a hairstyle.
@@ -56,8 +82,6 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 			or mat.resource_name.ends_with("kest1")
 			or mat.resource_name.ends_with("Fan coral")
 		)
-		if face or sculpted:
-			_contour_surface(surface, fit.x, face, kind, style if sculpted else 0)
 		if (not skin or not tone) and (not crest or (style not in [1, 2] and not dye)):
 			result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 			result.surface_set_material(i, mat)
@@ -158,21 +182,23 @@ func _contour(p: Vector3, height: float, face: int) -> Vector3:
 # on all states so that blinking still meets the customized orbital rim.
 func _scale_eyes(eyes: MeshInstance3D, height: float, face: int, tone: int) -> void:
 	var origin := eyes.mesh as ArrayMesh
-	var key := StringName("_eye_contour_%d" % face)
-	var cached: ArrayMesh
-	if face and origin.has_meta(key):
-		cached = origin.get_meta(key).get_ref()
+	var variant := [origin, height, face, tone]
+	if _expressions.has(variant):
+		eyes.mesh = _expressions[variant]
+		return
 	var shaped := ArrayMesh.new()
 	shaped.blend_shape_mode = origin.blend_shape_mode
 	for j in origin.get_blend_shape_count():
 		shaped.add_blend_shape(origin.get_blend_shape_name(j))
 	for i in origin.get_surface_count():
-		var surface := origin.surface_get_arrays(i)
-		var shapes := (cached if cached else origin).surface_get_blend_shape_arrays(i)
-		if cached:
-			var geometry := cached.surface_get_arrays(i)
-			for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
-				surface[channel] = geometry[channel]
+		var surface := _head_surface(origin, i, "", height, face, 0)
+		var key := [origin, height, i, face]
+		if not _blinks.has(key):
+			var states := origin.surface_get_blend_shape_arrays(i)
+			if face:
+				for shape in states:
+					_contour_surface(shape, height, face)
+			_blinks[key] = states
 		if tone:
 			# Moving skin uses the fourth repeat of the grain tile. Keep the
 			# whites, iris, lashes and highlights independent of complexion.
@@ -182,15 +208,10 @@ func _scale_eyes(eyes: MeshInstance3D, height: float, face: int, tone: int) -> v
 				if uv[j].x > 3.:
 					colors[j] *= SKIN[tone]
 			surface[Mesh.ARRAY_COLOR] = colors
-		if face and not cached:
-			_contour_surface(surface, height, face)
-			for shape in shapes:
-				_contour_surface(shape, height, face)
-		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, shapes)
+		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, _blinks[key])
 		shaped.surface_set_material(i, origin.surface_get_material(i))
 	eyes.mesh = shaped
-	if face and not cached:
-		origin.set_meta(key, weakref(shaped))
+	_expressions[variant] = shaped
 
 
 func _slope(low: float, high: float, value: float) -> float:

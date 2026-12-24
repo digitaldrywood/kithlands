@@ -85,7 +85,9 @@ try {
   const retry = process.argv.includes("--retry");
   // Routing disables Chromium's HTTP cache. Keep timing runs unmodified.
   const fieldFrames = process.argv.includes("--field-frames");
-  const timing = tablet || fieldFrames || process.argv.includes("--timing");
+  const graphics = process.argv.includes("--graphics");
+  const timing =
+    tablet || fieldFrames || graphics || process.argv.includes("--timing");
   if (fieldFrames) await recordDraws(page, false);
   assert(!(timing && retry), "Use --retry separately from --timing");
   const worlds = JSON.parse(
@@ -108,11 +110,44 @@ try {
   const pack = base + "/packs/" + region.hash + ".zip";
   let requests = 0;
   if (timing) {
+    if (graphics) {
+      await page.addInitScript(() => {
+        const api = WebGL2RenderingContext.prototype;
+        window.arrivalCalls = {};
+        const original = {};
+        window.restoreGraphics = () => Object.assign(api, original);
+        for (const name of [
+          "getBufferSubData",
+          "getShaderParameter",
+          "getProgramParameter",
+          "compileShader",
+          "linkProgram",
+        ]) {
+          const method = api[name];
+          original[name] = method;
+          const sample = { calls: 0, ms: 0 };
+          window.arrivalCalls[name] = sample;
+          api[name] = function () {
+            const start = performance.now();
+            const result = method.apply(this, arguments);
+            sample.calls++;
+            sample.ms += performance.now() - start;
+            return result;
+          };
+        }
+      });
+    }
     await page.addInitScript(() => {
       performance.setResourceTimingBufferSize(1000);
       const observer = new MutationObserver(() => {
         if (document.getElementById("arrival")?.style.opacity !== "0") return;
         performance.mark("field-reveal");
+        if (window.arrivalCalls) {
+          window.graphicsAtReveal = window.arrivalCalls;
+          window.restoreGraphics();
+          delete window.restoreGraphics;
+          delete window.arrivalCalls;
+        }
         observer.disconnect();
       });
       observer.observe(document, {
@@ -246,6 +281,14 @@ try {
         .filter((r) => r.end <= reveal)
         .reduce((sum, r) => sum + r.transferred, 0);
       console.log(run, "bytes", totals, "by reveal", atReveal);
+      const graphicsAtReveal = graphics
+        ? await page.evaluate(() => window.graphicsAtReveal)
+        : undefined;
+      if (graphics) {
+        assert(graphicsAtReveal?.getBufferSubData.calls > 0);
+        assert(graphicsAtReveal.compileShader.calls > 0);
+        console.log(run, "graphics", JSON.stringify(graphicsAtReveal));
+      }
       let draws;
       if (fieldFrames) {
         await page.evaluate(() => (window.sceneFrames.length = 0));
@@ -267,6 +310,7 @@ try {
             totals,
             resources,
             draws,
+            graphicsAtReveal,
           },
           null,
           2,
