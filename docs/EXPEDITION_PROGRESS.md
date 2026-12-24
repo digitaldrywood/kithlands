@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Threat during recovery
+
+While a hero recovers from a graveyard revival, both party orders and actual strikes now calculate threat after applying weakness. In TestTalentRecoveryThreat the opening talent raises a 12 damage follow-up to 13 before weakness. It lands for 10. Previously the game charged 13 threat. With the fix a companion at 70% takes the shot under an 80% limit, holds at 71% and holds at 70% once weakness expires. Checking the limit does not spend fractional damage.
+
+TestFieldMentoringTalentReturn benches Alden while the party earns enough XP to reach the reserve ceiling. He returns at level 12 with 33 points. After five ranks of Vanguard, another swap, a save and a reload he has 28 available points and a strike worth 110 on a base of 100. The playable level cap remains 15.
+
+From server run `go test ./cmd/mill_preview -run '^Test(FieldMentoring|TalentRecoveryThreat)' -count=1`. The wider talent, guardian, tactic and finisher checks passed. The separate `make balance-sim` smoke run covers the turn-based simulator. The field tests exercise real-time threat.
+
 ## December 24 · Reading guardian warnings
 
 [Ilyra](proofs/expedition-warnings-VUJy1Fmn/wake_singer.webp) marks the ice with diamonds, [Morr](proofs/expedition-warnings-VUJy1Fmn/wake_forger.webp) with hammers and [the Nameless Pilot](proofs/expedition-warnings-VUJy1Fmn/wake_lord.webp) with anchors. The timing wave stands out against the dark ground. The server still determines where and when each attack hits. Follow-up arrows retain their direction on [slopes](proofs/expedition-warnings-VUJy1Fmn/slope.webp). Party members can still obscure individual marks.
