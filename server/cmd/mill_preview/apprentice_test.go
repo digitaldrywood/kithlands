@@ -321,7 +321,18 @@ func TestEclipseFractions(t *testing.T) {
 	f.Progress.HP[tank] = 1
 	foe := *apprenticeTarget(t, f)
 	foe.HP = 1
+	maxHP := f.member(f.Progress, tank).MaxHP
 	for i := 1; i <= 12; i++ {
+		if i == 2 {
+			balance := f.talentBalance(tank)[drainHealing]
+			f.Progress.HP[tank] = maxHP
+			full := foe
+			f.resolveCast("slash", &full)
+			if full.HP != 0 || f.talentBalance(tank)[drainHealing] != balance {
+				t.Fatal("a strike at full health changed pending drain healing")
+			}
+			f.Progress.HP[tank] = 1
+		}
 		target := foe
 		f.events = nil
 		f.resolveCast("slash", &target)

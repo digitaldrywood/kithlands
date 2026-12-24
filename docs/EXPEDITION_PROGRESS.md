@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Life drain at full health
+
+Dusk Draw and Eclipse keep partial healing between hits when Sol reaches full health. TestEclipseFractions failed before the fix when a hit at full health spent credit from an earlier strike. It now checks the next twelve damaging strikes while injured, including the first point restored after a full-health interruption.
+
+In server, run go test ./cmd/mill_preview -count=1 -run '^Test(Eclipse|LifeDrain|Apprentice|Talent|Leech|Dusk|Vesper|CareerSolo)'. That set and make balance-sim passed. Run node client/e2e/expedition-party-battle.mjs PORT --dusk to see [Dusk Draw](proofs/expedition-drain-h4YNv9Bm/drain.webp) restore two HP on eight damage in Chrome.
+
 ## December 24 · Smaller scene downloads
 
 [Archive sizes in bytes](proofs/expedition-downloads-fBRCMl6y/sizes.txt) compare the previous and revised export and show the saving for each archive. All 210 entries matched after decoding, including 76 scenes. The Brotli startup files dropped from 19,824,230 to 19,648,103 bytes. Optional archives together dropped from 41,575,105 to 39,255,599 bytes. Each player fetches only a subset.

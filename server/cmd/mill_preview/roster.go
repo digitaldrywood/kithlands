@@ -1026,6 +1026,9 @@ func (f *fieldSession) eclipsePower() int {
 }
 
 func (f *fieldSession) drainHealth(target *foeState, damage int, rate float64) {
+	if damage <= 0 || f.Progress.HP[tank] <= 0 || f.Progress.HP[tank] >= f.member(f.Progress, tank).MaxHP {
+		return
+	}
 	if drain := f.talentDelta(tank, drainHealing, damage, rate, true); drain > 0 {
 		f.restoreHealth(tank, tank, drain, true, target.ID)
 	}
