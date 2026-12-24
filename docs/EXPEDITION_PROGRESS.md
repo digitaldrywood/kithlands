@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Turning past the grove
+
+At 073dbb1a the trees and rocks that pass between the party and camera fade through a separate material pass. The [Metal replay](proofs/expedition-orbit-iqp5YPO9/turn.webp) shows the old view above the new at 48°, 50°, 60° and 68° around Vara at (−928.35, −17.02). The left rock previously appeared in one step. Across that first pair of 320 × 180 thumbnails, 11,479 pixels changed by more than 60 brightness levels before the change and 8,905 after. That count includes ordinary camera motion.
+
+[Chrome views](proofs/expedition-orbit-iqp5YPO9/chrome.webp) cover the branches, stone, close view and Cinder Rain. The winter grove test counted 1,641, 1,305 and 1,152 isolated pixels. In a single expedition-return.mjs PORT vara --field-frames comparison Chrome drew 54.3 and 59.5 fps before and 52.7 and 55.8 after on cold and repeat visits. No sampled frame took over 33 ms. The extra drawing cost needs checking on tablet hardware. Both rendering methods passed climate and tile lifetime checks. All 880 client tests, field_botany_test.gd and nine Mac origin launches passed.
+
+At b9d24f09 run go test ./cmd/mill_preview -run '^TestTalentVeteranStrikes$' -v from server. Ten strikes against a same-level target dealt 300 damage at level 15 or 330 with Vanguard at rank five. The test extends only its own XP table to exercise future levels. At simulated levels 50 and 60 the totals changed from 650 to 715 and 750 to 825. These checks measure damage scaling. The playable cap remains 15.
+
 ## December 23 · Clearing the winter grove
 
 At 665e62a0 the cutaway uses the root of each foreground tree to keep the trunk and crown together. Small plants still clear individual sightlines. The original speckle pattern was particularly visible against snow. An intermediate version left branches suspended above the path. Compare the old view above the shipped version in [Chrome](proofs/expedition-grove-s0zdLOLg/chrome.webp) and [Metal](proofs/expedition-grove-s0zdLOLg/metal.webp). Metal swapped shader source in the same running scene. The browser captured four views across two independent launches. A whole tree can still appear abruptly as the camera turns past its root.
