@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Healing under Haste
+
+A solo Spring Keeper holding half health with one Tempo rank used to heal, attack and attack again under three or five seconds of Haste. At 4a3222e1 a damaging basic strike ends the pause between heals. The next turn can heal again. Critical health still overrides the pause and a killing blow still takes priority. TestCareerSoloMendCadence checks the first three turns under both boosts and at normal speed.
+
+Enemies resolve before automatic heals on the same 50 ms tick. A 450 ms warning with 440 ms of recovery left used to make a companion postpone Mend for a basic heal that would arrive too late. At 0f4591fe the companion starts Mend in that case and still uses the basic heal at 390 ms. The test checks that the earlier heal prevents a knockout. Starting Mend does not guarantee it finishes before impact. With Haste the same distinction holds at 610 and 550 ms of recovery against a 400 ms warning. A 200 ms boost now covers exactly three future ticks when it expires at the start of tick four.
+
+From server run go test ./cmd/mill_preview -count=1 -run '^Test(CareerSoloMend|BasicHeal|ProfileHealerAttackWindow|TalentTempoCadence)' -v. The first change passed 52 targeted tests and the second passed 72, with overlapping coverage. Both passed make balance-sim. At 0f4591fe all 66 tests matching ^Test.*(Heal|Mend|Tempo|Rescue|Haste|Boon|Triage|Medic|RecoveryWindow) passed. The ad hoc Mac app passed all nine headless starter runs. The web build on port 19728 and four practice servers matched the export. Six saves matched their backups.
+
 ## December 24 · Crossing light
 
 At 86a4f65e the sky, distant hills, reflections and reef light blend across 32 metres. Each pair shows the approach and departure 10 cm apart. Columns show the previous Mac build, updated Mac build and updated Chrome build. The mean absolute grayscale change in the top left 300 by 130 pixels starting at (30, 15) fell from 15.0 to 2.6 on [crossing 5](proofs/expedition-crossings-uJLFNpw5/pass5.webp), 36.6 to 3.7 on [crossing 9](proofs/expedition-crossings-uJLFNpw5/pass9.webp) and 25.3 to 4.8 on [crossing 13](proofs/expedition-crossings-uJLFNpw5/pass13.webp) on a 255 scale on Mac. Particles still switch at the boundary. FIELD_CAUSEWAYS=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT LOG PREFIX matched all six camera poses. The climate and sight tests passed with both rendering methods.

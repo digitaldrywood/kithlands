@@ -1033,7 +1033,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] Trace zero aftershocks · [Boss profile comparison](proofs/expedition-guardian-gdhV6vq2/README.md) identified both companions leaving the mark on every resolved primary across two Auto routes. Disabling Dodge blasts produced 86 aftershocks.
 - [x] [Prefer a clear melee flank before a player takes control](EXPEDITION_PROGRESS.md#december-18--safer-melee-handoff)
 - [x] [Give melee companions room to fight on a shared flank](EXPEDITION_PROGRESS.md#december-18--room-for-a-second-blade)
-- [x] [Use an instant heal when a delayed Mend would miss a lethal hit](EXPEDITION_PROGRESS.md#december-18--beat-the-impact)
+- [x] [Use an instant heal when a delayed Mend would miss a lethal hit](EXPEDITION_PROGRESS.md#december-18--beat-the-impact) · [Healing under Haste](EXPEDITION_PROGRESS.md#december-24--healing-under-haste)
 - [x] [Wait for a basic heal that will recover before lethal damage](EXPEDITION_PROGRESS.md#december-18--heal-between-attacks)
 - [x] [Combine simultaneous enemy damage for warnings, healing and interrupts](EXPEDITION_PROGRESS.md#december-18--two-strikes-at-once)
 - [x] [Prioritize the interrupt that saves the most allies](EXPEDITION_PROGRESS.md#december-18--choose-the-lifesaving-interrupt)
