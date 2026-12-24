@@ -14,7 +14,7 @@ void vertex() {
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
 void fragment() {
-	if(cuts_view(world,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if(cuts_combat_view(world,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	float rate=TIME*(molten?.34:1.21);
 	vec2 flow=vec2(UV.x*1.34,sqrt(UV.y)*.69-rate);
 	float coarse=texture(grain,flow*.57).r;

@@ -13,7 +13,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (cuts_view(world_position, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
+	if (cuts_combat_view(world_position, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
 	vec4 oak = texture(grain, UV);
 	NORMAL_MAP = vec3(oak.rg, 1.);
 	NORMAL_MAP_DEPTH = .82;

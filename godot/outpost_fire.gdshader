@@ -44,7 +44,7 @@ void fragment() {
 	float core = smoothstep(.04,.57,intensity);
 	vec3 fire = mix(vec3(1.14,.147,.007), vec3(1.82,.58,.036), core);
 	fire += vec3(.26, .78, .37) * core * core;
-	if (cuts_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if (cuts_combat_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if (spirit) {
 		fire = mix(vec3(.015,.21,.9), vec3(.034,1.24,1.67), core);
 		fire += vec3(.65,.23,.19) * core * core;

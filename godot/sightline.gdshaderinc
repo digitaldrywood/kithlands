@@ -4,6 +4,8 @@ global uniform vec4 field_lead;
 global uniform vec4 field_second;
 global uniform vec4 field_third;
 global uniform vec4 field_mark;
+global uniform vec4 field_threat_a;
+global uniform vec4 field_threat_b;
 
 float sight_cone(vec3 eye, vec3 ray, vec4 subject){
 	if(subject.w<=0.) return 0.;
@@ -47,4 +49,14 @@ bool cuts_view_range(vec3 p, vec3 eye, vec2 pixel, mat4 projection, vec2 squared
 
 bool cuts_view(vec3 p, vec3 eye, vec2 pixel, mat4 projection){
 	return cuts_view_range(p,eye,pixel,projection,vec2(1.44,6.25));
+}
+
+bool cuts_threat(vec3 p, vec3 eye, mat4 projection){
+	if(field_threat_a.w<=0. || field_lead.w<=0. || p.y<=.16 || projection[3][3]>.5) return false;
+	vec3 ray=p-eye;
+	return max(sight_cone(eye,ray,field_threat_a),sight_cone(eye,ray,field_threat_b))>.40;
+}
+
+bool cuts_combat_view(vec3 p, vec3 eye, vec2 pixel, mat4 projection){
+	return cuts_view(p,eye,pixel,projection) || cuts_threat(p,eye,projection);
 }

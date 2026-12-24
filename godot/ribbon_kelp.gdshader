@@ -41,7 +41,7 @@ void fragment() {
 	vec3 across = dFdx(VERTEX)*uv_dy.y-dFdy(VERTEX)*uv_dx.y;
 	across *= sign(uv_dx.x*uv_dy.y-uv_dy.x*uv_dx.y);
 	across *= inversesqrt(max(1e-14,dot(across,across)));
-	if(cuts_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if(cuts_combat_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if(dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
 	float midrib = 1.-smoothstep(.01,.074,u);
 	float flank = smoothstep(.0,.046,u)*(1.-smoothstep(.046,.105,u));

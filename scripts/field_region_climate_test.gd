@@ -708,7 +708,77 @@ func _terrain_layer(surface: ShaderMaterial) -> Vector4:
 	return surface.get_shader_parameter("deposits")
 
 
+func _screen_attackers() -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(320, 320)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	camera.environment = Environment.new()
+	camera.environment.background_mode = Environment.BG_COLOR
+	camera.environment.background_color = Color.BLACK
+	camera.position = Vector3(0., 2., 6.)
+	stage.add_child(camera)
+	var backdrop := MeshInstance3D.new()
+	var panel := QuadMesh.new()
+	panel.size = Vector2(12., 4.)
+	backdrop.mesh = panel
+	backdrop.position.y = 2.
+	stage.add_child(backdrop)
+	var material := ShaderMaterial.new()
+	backdrop.material_override = material
+	for i in [-1, 0, 1]:
+		var target := MeshInstance3D.new()
+		target.mesh = SphereMesh.new()
+		var paint := StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.albedo_color = Color.MAGENTA
+		target.material_override = paint
+		target.position = Vector3(i * 2.65, 2., -3.)
+		stage.add_child(target)
+	RenderingServer.global_shader_parameter_set("field_lead", Vector4(15., 2., 1., 1.))
+	RenderingServer.global_shader_parameter_set("field_mark", Vector4(0., 2., -3., 1.))
+	var out := OS.get_environment("STUDIO_OUT")
+	for surface in ["ribbon_kelp", "heartwood", "wild_falls", "camp_surface"]:
+		material.shader = load("res://" + surface + ".gdshader")
+		for mode in ["selected", "caster", "both", "behind", "shadow", "clear"]:
+			var a := Vector4(-2.65, 2., -3., 1.)
+			var b := Vector4(2.65, 2., -3., 1.)
+			if mode == "behind":
+				a.z = 4.
+				b.z = 4.
+			if mode in ["selected", "clear"]:
+				a = Vector4.ZERO
+			if mode in ["selected", "caster", "clear"]:
+				b = Vector4.ZERO
+			RenderingServer.global_shader_parameter_set("field_threat_a", a)
+			RenderingServer.global_shader_parameter_set("field_threat_b", b)
+			if mode == "shadow":
+				camera.set_orthogonal(9., .05, 30.)
+			else:
+				camera.set_perspective(65., .05, 30.)
+			for frame in 3:
+				await RenderingServer.frame_post_draw
+			var image := stage.get_texture().get_image()
+			var label: String = surface + "-" + mode
+			if out:
+				_check(image.save_png(out.path_join(label + ".png")) == OK, label)
+			var visible := []
+			for x in [-2.65, 0., 2.65]:
+				var point := Vector2i(camera.unproject_position(Vector3(x, 2., -3.)))
+				var color := image.get_pixelv(point)
+				visible.append(color.r > .85 and color.g < .15 and color.b > .85)
+			print(label, " ", visible)
+			_check(visible == [mode in ["caster", "both"], mode != "shadow", mode == "both"], label + " visibility")
+	stage.free()
+
+
 func _run() -> void:
+	if "--sight" in OS.get_cmdline_user_args():
+		await _screen_attackers()
+		quit(int(failures > 0))
+		return
 	if "--wind" in OS.get_cmdline_user_args():
 		await _wind_probe()
 		quit(int(failures > 0))

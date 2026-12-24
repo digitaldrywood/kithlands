@@ -20,7 +20,7 @@ void vertex(){
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
 void fragment(){
-	if(cuts_view(world,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if(cuts_combat_view(world,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if(dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
 	ALBEDO=paint.rgb*(dyed?COLOR.rgb:vec3(1.));
 	EMISSION=glow;
