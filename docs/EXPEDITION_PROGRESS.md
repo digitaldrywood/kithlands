@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Healing after a wound fades
+
+[Springwell on the action bar](proofs/expedition-mend-LVAb7RHL/change.webp) shows 26 HP while the wound will last through the 1.2 second cast. As the wound timer drops below the cast time, the estimate rises to 37 HP. The party bar keeps that estimate through the switch from Alden to Rook on [keyboard](proofs/expedition-mend-LVAb7RHL/live.webp) and [portrait touch emulation](proofs/expedition-mend-LVAb7RHL/live-touch.webp). Rook ends at 74 of 79 HP in both [recorded runs](proofs/expedition-mend-LVAb7RHL/timeline.csv). The prediction uses the time left on a paid cast. A new wound or a change of position can still change the outcome.
+
+Before 69f2686c a deep wound ending before a normal wound predicted 9 HP instead of 19 through manual, automatic and transferred casts. Directed healing predicted 8 instead of 12. Before 57f46ccf Oren’s automatic Nectar could predict 28 instead of 25 when tank threat decayed during the cast. Manual Bloom still counts the extra healing. These changes affect estimates and leave combat costs, threat limits and saves alone.
+
+Run node client/e2e/expedition-party-battle.mjs PORT --expiring-wound and repeat with --touch on a disposable release build. From server run go test -race -count=1 ./cmd/mill_preview -run '^Test(IncomingMend|DirectedMend|MendForecast|HybridBloomThreatCarry|TalentWoundedHealing)'. Both Chrome runs, the race check, go vet ./cmd/mill_preview, 83 targeted tests, make balance-sim, 880 client tests, npm run build, world_pack_test.gd and nine desktop launches passed.
+
 ## December 24 · Saltwind paving under blue lamps
 
 The [two-second](proofs/expedition-reefstone-3mK2fi2j/final2.webp) and [eight-second](proofs/expedition-reefstone-3mK2fi2j/final8.webp) views show Metal at 69521566, Chrome at c0f7dfdc and Chrome at 69521566. The compatibility shader reduces only the blue highlight on stone portions of reef waystones. Brass, the sand and the lamp intensity stay unchanged.

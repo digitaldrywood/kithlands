@@ -1,0 +1,13 @@
+input,wound_seconds,lead_slot,cast,auto_channel,forecast,pending_hp,current_hp
+live,3,0,,,Rook   +26 HP   ·   37 → 63 / 79,0,37
+live,1.1869,0,,,Rook   +37 HP   ·   37 → 74 / 79,0,37
+live,0.8518,0,Springwell,,,37,37
+live,0.6681,1,,Springwell,,37,37
+live,0,1,,Springwell,,37,37
+live,0,1,,,,0,74
+live-touch,6,0,,,Rook   +26 HP   ·   37 → 63 / 79,0,37
+live-touch,1.1927,0,,,Rook   +37 HP   ·   37 → 74 / 79,0,37
+live-touch,0.8262,0,Springwell,,,37,37
+live-touch,0.5926,1,,Springwell,,37,37
+live-touch,0,1,,Springwell,,37,37
+live-touch,0,1,,,,0,74
