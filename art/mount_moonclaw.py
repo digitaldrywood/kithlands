@@ -7,8 +7,8 @@ from random import Random
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-from mounts import bead, brass, cord, leather, ring, sides
-from nocturnes import Piece, V, Y, Z, blend, emit, palette
+from mounts import Piece, bead, brass, cord, leather, ring, sides
+from nocturnes import V, Y, Z, blend, emit, palette
 
 rng = Random(509)
 ash, charcoal, smoke = "655c60", "272436", "94807a"

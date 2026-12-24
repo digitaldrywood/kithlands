@@ -7,8 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import itertools
 
-from mounts import bead, brass, cord, leather, ring, sides
-from nocturnes import Piece, V, Y, Z, blend, emit, palette
+from mounts import Piece, bead, brass, cord, leather, ring, sides
+from nocturnes import V, Y, Z, blend, emit, palette
 
 rng = Random(732)
 fallow, tawny, cocoa, pearl = "995738", "c98545", "492c28", "f2e5c6"

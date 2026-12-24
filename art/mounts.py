@@ -5,7 +5,8 @@ from random import Random
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from nocturnes import Piece, V, Y, Z, blend, emit, palette
+from nocturnes import Piece as RigidPiece
+from nocturnes import V, Y, Z, blend, emit, palette
 
 palette[0].name = "Burnished bay"
 palette[1].name = "Bridle brass"
@@ -20,6 +21,86 @@ black, mane, gleam = "16131b", "281e22", "594139"
 leather, edge, stitching = "482522", "99502a", "e0ad64"
 cream, linen, brass = "f0ddbc", "c7b89b", "dba650"
 teal, lake, foam = "195368", "103347", "6eb4b2"
+
+
+class Piece(RigidPiece):
+    profile = None
+    influence = None
+
+    def sweep(self, rows, shade, n=12, m=0, straight=None):
+        upper = self.name.startswith(("Shoulder", "Stifle"))
+        lower = self.name.startswith(("Knee", "Hock"))
+        if not (upper or lower) or self.profile or m or straight != Y:
+            return super().sweep(rows, shade, n, m, straight)
+        start = len(self.vertices)
+        face = len(self.faces)
+        super().sweep(rows, shade, n, m, straight)
+        self.profile = [
+            (V(point), w, d, self.shades[start + j * n : start + (j + 1) * n])
+            for j, (point, w, d) in enumerate(rows)
+        ]
+        del self.vertices[start:]
+        del self.shades[start:]
+        del self.faces[face:]
+        del self.slots[face:]
+        if lower:
+            self.parent.join_leg(self)
+
+    def join_leg(self, joint):
+        center = joint.pivot
+        bottom = joint.profile
+        top = self.profile
+        below = [row for row in bottom if row[0].y < center.y - 0.038]
+        above = [row for row in top if row[0].y > center.y + 0.038]
+        low, high = below[-1], above[0]
+        rim = [
+            min(profile, key=lambda row: abs(row[0].y - center.y))
+            for profile in (bottom, top)
+        ]
+        width = max(row[1] for row in rim)
+        depth = max(row[2] for row in rim)
+        n = max(len(low[3]), len(high[3]))
+
+        def sample(row, i):
+            colors = row[3]
+            return colors[round(i * len(colors) / n) % len(colors)]
+
+        rings = list(below)
+        for t in [-0.032, 0.0, 0.032]:
+            edge = low if t < 0 else high
+            ratio = abs(t / (edge[0].y - center.y))
+            point = center.lerp(edge[0], ratio)
+            chord = high[0] - low[0]
+            axis = low[0] + chord * ((point.y - low[0].y) / chord.y)
+            point.z += (axis.z - point.z) * 0.32 * (1.0 - ratio)
+            w = width + (edge[1] - width) * ratio
+            d = depth + (edge[2] - depth) * ratio
+            colors = [
+                blend(sample(low, i), sample(high, i), 0.5 + t * 8) for i in range(n)
+            ]
+            rings.append((point, w, d, colors))
+        rings.extend(above)
+
+        def pigment(j, angle, point):
+            return sample(rings[j], round(angle * n / tau))
+
+        start = len(self.vertices)
+        super().sweep([row[:3] for row in rings], pigment, n, 0, Y)
+        self.influence = {}
+        spread = min(0.19, max(0.13, 1.8 * depth))
+        for j, row in enumerate(rings):
+            t = max(0.0, min(1.0, 0.5 + (center.y - row[0].y) / (2 * spread)))
+            for k in range(n):
+                self.influence[start + j * n + k] = t * t * (3 - 2 * t)
+
+    def build(self):
+        super().build()
+        if self.influence:
+            mesh = self.obj.data
+            layer = mesh.uv_layers.new(name="Leg bend")
+            for loop in mesh.loops:
+                weight = self.influence.get(loop.vertex_index, 0.0)
+                layer.data[loop.index].uv = (weight, 0.0)
 
 
 def cord(part, color, path, r=0.009, mat=3, n=6):

@@ -204,7 +204,7 @@ class Leg:
 	var pivot_room: float
 	var pivot_lead_scale: float
 	var hip: Node3D
-	var thigh: Node3D
+	var thigh: MeshInstance3D
 	var shin: Node3D
 	var foot: Node3D
 	var rest: Vector3
@@ -248,6 +248,7 @@ class Leg:
 		var home := Vector2(absf(rest.x), absf(rest.z + SOLE_FORWARD))
 		pivot_room = 2. * (atan2(home.x, home.y) - asin(PIVOT_CLEARANCE / (2. * home.length())))
 		pivot_lead_scale = 1. - .55 * smoothstep(.7, .93, home.length())
+		thigh.extra_cull_margin = foot.position.length() * 2.
 		a = shin.position.length()
 		b = foot.position.length()
 		upper = atan2(-shin.position.z, -shin.position.y)
@@ -528,6 +529,7 @@ class Leg:
 		var plane := Basis(Vector3.BACK, roll)
 		thigh.basis = Basis(Vector3.RIGHT, -swivel) * body.basis.transposed() * plane * Basis(Vector3.RIGHT, angle - upper)
 		shin.rotation.x = calf - lower - (angle - upper)
+		thigh.set_instance_shader_parameter(&"leg_bend", Vector3(shin.position.y, shin.position.z, shin.rotation.x))
 		foot.basis = Basis(Vector3.RIGHT, lower - calf) * plane.transposed() * tilt * Basis(Vector3.RIGHT, toe)
 
 

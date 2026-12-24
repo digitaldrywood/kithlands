@@ -7,6 +7,47 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _bend(mount: Mount, model: String) -> bool:
+	var counts := PackedInt32Array()
+	for leg in mount._legs:
+		var mesh := leg.thigh.mesh
+		var blended := 0
+		var ankle := 0
+		var above := 0
+		for surface in mesh.get_surface_count():
+			var soft := Mount.COATS.has(mesh.surface_get_material(surface).resource_name)
+			var data := mesh.surface_get_arrays(surface)
+			var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+			assert(uv.size() == data[Mesh.ARRAY_VERTEX].size(), model)
+			for coord in uv:
+				assert(coord.x >= 0. and coord.x <= 1., model)
+				if not soft:
+					assert(coord.x == 0., model + " flexible hardware")
+				elif coord.x <= .005:
+					above += 1
+				elif coord.x >= .995:
+					ankle += 1
+				else:
+					blended += 1
+		assert(blended >= 18 and ankle >= 8 and above >= 8, model + " incomplete bend")
+		counts.append(blended)
+	var start := mount.transform
+	var delta := Vector3.BACK * (6.67 / 60.)
+	var max_error := 0.
+	for tick in 90:
+		mount.position += delta
+		mount.advance(1. / 60., delta)
+		for leg in mount._legs:
+			var bend: Vector3 = leg.thigh.get_instance_shader_parameter(&"leg_bend")
+			var end := Vector3(0., bend.x, bend.y) + leg.foot.position.rotated(Vector3.RIGHT, bend.z)
+			var error := leg.thigh.to_global(end).distance_to(leg.foot.global_position)
+			max_error = maxf(max_error, error)
+	assert(max_error < .00001, model + " separated ankle")
+	print(model, " blended ", counts, " ankle error ", max_error)
+	mount.transform = start
+	return true
+
+
 func _run() -> void:
 	var seen := {}
 	var maps := {"drake": "plumage", "ram": "fleece", "groveback": "hide", "nightfin": "hide"}
@@ -58,6 +99,9 @@ func _run() -> void:
 				await RenderingServer.frame_post_draw
 				var path := folder.path_join(model + "-" + view + ".png")
 				assert(stage.get_texture().get_image().save_png(path) == OK)
+		if not _bend(mount, model):
+			quit(1)
+			return
 		mount.free()
 	stage.free()
 	assert(seen.size() == Mount.GAITS.size())
