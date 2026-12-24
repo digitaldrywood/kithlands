@@ -459,6 +459,8 @@ func _run() -> void:
 	var field_pose := original.transform
 	card = card.duplicate(true)
 	card.erase("quest")
+	card.clue = "A watch fire burns beside the bridge."
+	card.response = ""
 	card.solved = false
 	card.replies = [{"id":"detour:kest:accept", "label":"Accept quest"}]
 	panel.refresh({"council":card})
@@ -475,6 +477,17 @@ func _run() -> void:
 		check(panel.host.eyes.get_blend_shape_value(1) < .2, "portrait inherited work focus")
 		check(people.locals[0].eyes.get_blend_shape_value(1) > .89, "portrait changed field focus")
 		if not still:
+			check(panel.host.spoken_line == card.clue, "host missed opening clue")
+			panel.host._process(.28)
+			var changed := card.duplicate(true)
+			changed.selected = "bridge"
+			changed.clue = "Wait, can you see the smoke?"
+			panel.refresh({"council":changed})
+			check(panel.host.spoken_line == changed.clue and panel.host.started == panel.host.elapsed, "topic change left old speech playing")
+			var start: float = panel.host.started
+			panel.host._process(.15)
+			panel.refresh({"council":changed,"level":3})
+			check(panel.host.started == start, "same dialogue restarted speech")
 			panel.host.elapsed = 3.6 + panel.host.phase * .18 - .345
 			panel.host._pose()
 			check(panel.host.eyes.get_blend_shape_value(0) > .99, "missing blink")
@@ -486,8 +499,10 @@ func _run() -> void:
 		var initial: Transform3D = panel.host.head.transform
 		var answer := card.duplicate(true)
 		answer.solved = true
+		answer.response = "Good, they saw us."
 		answer.replies = []
 		panel.refresh({"council":answer})
+		check(panel.host.spoken_line == ("" if still else answer.response), "host missed reply or ignored reduced motion")
 		if still:
 			check(panel.host.answered < 0. and panel.host.head.transform == initial, "still portrait reacted")
 		else:

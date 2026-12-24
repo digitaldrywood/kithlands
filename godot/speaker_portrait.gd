@@ -18,6 +18,10 @@ var next_frame := 0.
 var last_pose := 0.
 var answered := -1.
 var interrupted := 0.
+var spoken_line := ""
+var syllables: Array[Vector3] = []
+var started := 0.
+var transition := 0.
 
 
 func _ready() -> void:
@@ -82,6 +86,7 @@ func _process(delta: float) -> void:
 func acknowledge() -> void:
 	if stage and is_processing():
 		interrupted = subject.get("speech", 0.)
+		syllables.clear()
 		answered = elapsed
 		subject.reply_time = 0.
 
@@ -98,10 +103,63 @@ func _speak(weight: float) -> void:
 		subject.erase("speech")
 
 
+func _syllables(line: String) -> Array[Vector3]:
+	var beats: Array[Vector3] = []
+	var text := line.to_lower().left(150)
+	var cursor := .19
+	var start := true
+	var open := false
+	for i in text.length():
+		if cursor > 4.8:
+			break
+		var letter := text[i]
+		if letter in "aeiouy":
+			if open:
+				continue
+			var end := i + 1 == text.length() or text[i + 1] not in "abcdefghijklmnopqrstuvwxyz"
+			if letter == "e" and end and not start and i > 1 and text[i - 2] in "aeiou":
+				continue
+			var width := .14 if letter in "ao" else .115
+			var amount := .88 if letter in "ao" else (.68 if letter in "eu" else .49)
+			beats.append(Vector3(cursor, width, amount if start else amount * .8))
+			cursor += width * 1.5
+			open = true
+			start = false
+			continue
+		open = false
+		if letter in ".!?…":
+			cursor += .32
+		elif letter in ",;:—":
+			cursor += .19
+		elif letter in "bmp":
+			cursor += .055
+		elif letter == " ":
+			cursor += .045
+			start = true
+		elif letter in "abcdefghijklmnopqrstuvwxyz":
+			cursor += .018
+	return beats
+
+
+func say(line: String) -> void:
+	if not stage or not is_processing() or line == spoken_line or line.is_empty():
+		return
+	spoken_line = line
+	syllables = _syllables(line)
+	started = elapsed
+	transition = subject.get("speech", 0.)
+
+
 func _phrase(t: float, reply: bool) -> float:
 	var amount := interrupted * (1. - smoothstep(0., .14, t)) if reply else 0.
 	var beat := t * (1. + .065 * sin(phase))
-	for vowel: Vector3 in RESPONSE if reply else GREETING:
+	var phrase: Array = RESPONSE if reply else GREETING
+	if not syllables.is_empty():
+		t = elapsed - started
+		beat = t * (1. + .065 * sin(phase))
+		amount = transition * (1. - smoothstep(0., .14, t))
+		phrase = syllables
+	for vowel: Vector3 in phrase:
 		var distance := absf(beat - vowel.x)
 		if distance < vowel.y:
 			amount = maxf(amount, vowel.z * (1. - smoothstep(0., vowel.y, distance)))
@@ -137,6 +195,10 @@ func _pose() -> void:
 
 
 func clear() -> void:
+	spoken_line = ""
+	syllables.clear()
+	started = 0.
+	transition = 0.
 	_speak(0.)
 	subject = {}
 	set_process(false)

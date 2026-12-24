@@ -172,6 +172,7 @@ func _conversation() -> void:
 		return
 	last_page = content
 	pending_until = 0
+	speaker.say(note.text)
 	dialogue.conversation(names, place, speaker.texture, title, note.text, detail, replies, rest)
 	_fit()
 

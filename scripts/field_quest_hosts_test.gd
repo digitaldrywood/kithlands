@@ -159,6 +159,44 @@ func _capture_speech(proof: String, name: String) -> void:
 	portrait.set_process(true)
 
 
+func _check_cadence(person: Dictionary, site_id: String, proof: String) -> void:
+	var line := "Go, Kit."
+	portrait.say(line)
+	check(not portrait.is_processing() and is_zero_approx(_speech(person, site_id)), site_id + " reduced motion started speech")
+	var words := portrait._syllables("Go Kit.")
+	var paused := portrait._syllables(line)
+	if words.size() != 2 or paused.size() != 2:
+		check(false, site_id + " expected two spoken beats")
+		return
+	check(paused[0].z > paused[1].z, site_id + " identical vowel openings")
+	var rest := paused[0].x + paused[0].y
+	var resume := paused[1].x - paused[1].y
+	check(is_equal_approx(paused[0].x, words[0].x) and paused[1].x > words[1].x + .08 and resume > rest, site_id + " comma did not leave a pause")
+	portrait.present(person, false)
+	portrait.phase = 0.
+	portrait.say(line)
+	var times := [paused[0].x, (rest + resume) * .5, paused[1].x, paused[1].x + paused[1].y + .1]
+	for i in times.size():
+		portrait._process(times[i] - portrait.elapsed)
+		var amount := _speech(person, site_id)
+		if i == 0 or i == 2:
+			check(is_equal_approx(amount, paused[i >> 1].z), site_id + " incorrect spoken beat %d" % i)
+		else:
+			check(is_zero_approx(amount), site_id + " missing silence %d" % i)
+		if proof and site_id == "shop_alden":
+			await _capture_speech(proof, site_id + "-cadence-%d" % i)
+		portrait.say(line)
+	portrait._process(paused[0].x)
+	check(is_zero_approx(_speech(person, site_id)), site_id + " refresh replayed finished line")
+	var longer := "Go now and ring the bell."
+	portrait.say(longer)
+	portrait._process(words[0].x)
+	check(_speech(person, site_id) > .1, site_id + " new line did not start")
+	portrait.say("Ah!")
+	portrait._process(portrait._syllables(longer).back().x - words[0].x)
+	check(is_zero_approx(_speech(person, site_id)), site_id + " interrupted speech persisted")
+
+
 func _answer(people: Node3D, person: Dictionary, site_id: String, proof: String) -> void:
 	var rig: Node3D = person.rig
 	var head: Node3D = person.body.get_node("Cowl")
@@ -177,6 +215,7 @@ func _answer(people: Node3D, person: Dictionary, site_id: String, proof: String)
 	check(is_zero_approx(_speech(person, site_id)), site_id + " still speaker moved")
 	check(is_zero_approx(portrait.eyes.get_blend_shape_value(4)), site_id + " still portrait reacted")
 	check(not person.has("reply_time"), site_id + " moved with reduced motion")
+	await _check_cadence(person, site_id, proof)
 	portrait.present(person, false)
 	portrait._process(.05)
 	check(is_zero_approx(_speech(person, site_id)), site_id + " spoke before greeting")
