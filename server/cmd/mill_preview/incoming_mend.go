@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 )
 
@@ -13,18 +14,18 @@ func (f *fieldSession) incomingMend() (gain [enemyID]int) {
 		return
 	}
 	automatic := false
-	targetID := f.CastTarget
-	if f.CastID != "mend" || f.Casting.Remaining <= 0 {
+	targetID, remaining := f.CastTarget, f.Casting.Remaining
+	if f.CastID != "mend" || remaining <= 0 {
 		cast := f.Support[i]
 		if cast.ID != "mend" || cast.Remaining <= 0 || cast.Owner != f.Lineup[i] {
 			return
 		}
 		automatic = !cast.Manual
-		targetID = cast.Target
+		targetID, remaining = cast.Target, cast.Remaining
 	}
 
 	patient, _ := strings.CutPrefix(targetID, "ally:")
-	return f.projectMend(i, automatic, patient)
+	return f.projectMendAfter(i, automatic, patient, remaining)
 }
 
 func (f *fieldSession) previewDirectedMend(s fieldSkill, party []fieldMember) {
@@ -42,7 +43,7 @@ func (f *fieldSession) previewDirectedMend(s fieldSkill, party []fieldMember) {
 			party[slot].MendPreview = reason
 			continue
 		}
-		gain := f.projectMend(s.Owner, false, f.Lineup[slot])[slot]
+		gain := f.projectMendAfter(s.Owner, false, f.Lineup[slot], s.Duration)[slot]
 		party[slot].MendGain = gain
 		party[slot].MendPreview = fmt.Sprintf("%s · +%d HP · %d → %d / %d", s.Name, gain, m.HP, m.HP+gain, m.MaxHP)
 	}
@@ -53,7 +54,7 @@ func (f *fieldSession) mendForecast(s fieldSkill, party []fieldMember) string {
 		return ""
 	}
 	count, total, recipient := 0, 0, 0
-	for target, gain := range f.projectMend(s.Owner, false, "") {
+	for target, gain := range f.projectMendAfter(s.Owner, false, "", s.Duration) {
 		if gain > 0 {
 			count++
 			total += gain
@@ -91,6 +92,29 @@ func (f *fieldSession) previewPotion(s *fieldSkill, party []fieldMember) {
 	projected := f.Progress
 	f.aid(&projected, i, i, f.data.ConsumableByID(f.Potion).Value)
 	s.Forecast = recoveryForecast(party[i], projected.HP[i]-f.Progress.HP[i])
+}
+
+func (f *fieldSession) projectMendAfter(i int, automatic bool, patient string, delay float64) [enemyID]int {
+	if delay <= 0 {
+		return f.projectMend(i, automatic, patient)
+	}
+	var timers map[string]float64
+	for _, id := range f.Lineup[:f.Progress.Size] {
+		for _, key := range []string{"wound:" + id, "deep:" + id} {
+			if left := f.Cooldowns[key]; left > 0 && expiresBeforeImpact(left, delay) {
+				if timers == nil {
+					timers = maps.Clone(f.Cooldowns)
+				}
+				delete(timers, key)
+			}
+		}
+	}
+	if timers == nil {
+		return f.projectMend(i, automatic, patient)
+	}
+	preview := *f
+	preview.Cooldowns = timers
+	return preview.projectMend(i, automatic, patient)
 }
 
 func (f *fieldSession) projectMend(i int, automatic bool, patient string) (gain [enemyID]int) {

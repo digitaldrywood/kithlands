@@ -362,7 +362,8 @@ const basicHeal = process.argv.includes("--basic-heal");
 const potionCast = process.argv.includes("--potion-cast");
 const potion = potionCast || process.argv.includes("--potion");
 const lowMana = process.argv.includes("--low-mana");
-const trainedMend = process.argv.includes("--trained-mend");
+const expiringWound = process.argv.includes("--expiring-wound");
+const trainedMend = expiringWound || process.argv.includes("--trained-mend");
 if (trainedMend) assert(!lowMana && !basicHeal && !potion);
 const healSlot = trainedMend ? 1 : potion && portrait ? 2 : 0;
 const incoming =
@@ -378,6 +379,8 @@ if (incoming || marker) {
   // healing out of the measurement window in this private save.
   const state = JSON.parse(readFileSync(save, "utf8"));
   state.Progress.HP[healSlot] -= 42;
+  if (expiringWound)
+    state.Cooldowns["wound:" + state.Lineup[healSlot]] = portrait ? 6 : 3;
   if (trainedMend) {
     const rules = JSON.parse(
       readFileSync(join(root, "shared/field_talents.json"), "utf8"),
@@ -855,6 +858,7 @@ try {
       entry.potion = healing?.potion;
       if (potion) entry.result = f.message;
       const patient = f.party[healSlot];
+      if (expiringWound) entry.wound = patient.wound ?? 0;
       entry.recipient = patient.name;
       entry.maximum = patient.max_hp;
       entry.projection = f.party.map((h) => h.incoming_heal ?? 0);
@@ -3029,8 +3033,13 @@ try {
         await shot("affordable");
         assert(!trace.some((f) => f.cast || f.support));
       }
+      if (expiringWound) {
+        await waitFor((f) => f.wound <= 1.1);
+        await shot("forecast");
+      }
       await page.mouse.move(600, 480);
     }
+    if (expiringWound) await waitFor((f) => f.wound <= 0.95);
     const initial = trace.at(-1);
     const start = trace.length;
     if (portrait) await page.touchscreen.tap(349, 973);
@@ -3064,6 +3073,14 @@ try {
     const amount = ordered.projection[healSlot];
     assert(amount > 0, "Missing incoming healing on the wounded hero");
     if (trainedMend) assert.equal(amount, 37);
+    if (expiringWound) {
+      assert(
+        trace.some((f) => f.wound > 1.2 && f.forecast?.includes("+26 HP")),
+      );
+      assert(initial.wound > 0 && initial.forecast.includes("+37 HP"));
+      assert(ordered.wound > 0 && transferred.wound > 0);
+      assert.equal(resolved.wound, 0);
+    }
     const gains = [...empty];
     gains[healSlot] = amount;
     const frames = trace.slice(start);

@@ -211,6 +211,76 @@ func TestIncomingMendRescue(t *testing.T) {
 	checkMendLanding(t, f, func() { f.assist(1, e) })
 }
 
+func TestIncomingMendExpiry(t *testing.T) {
+	for _, mode := range []string{"manual", "handoff", "auto"} {
+		t.Run(mode, func(t *testing.T) {
+			f, foe := profileParty(t)
+			f.Progress.HP[striker] = 1
+			wound := "wound:" + f.Lineup[striker]
+			deep := "deep:" + f.Lineup[striker]
+			full := f.projectMend(healer, false, "")[striker]
+			f.Cooldowns[wound] = .2
+			frame := f.frame(false)
+			s := f.readiness(f.ability(f.tacticSkill("mend")))
+			if got := f.mendForecast(s, frame.Party); got != recoveryForecast(frame.Party[striker], full) {
+				t.Errorf("ready forecast %q, expected %d healing", got, full)
+			}
+			if mode == "auto" {
+				setProfile(t, f, healer, "normal", f.profilePair(healer).Normal)
+				f.assist(combatStep, foe)
+			} else {
+				f.cast("mend")
+				if mode == "handoff" {
+					f.handoff(striker)
+				}
+			}
+			if gain := mendSnapshot(t, f)[striker]; gain != full || f.Cooldowns[wound] != .2 {
+				t.Errorf("short wound forecast %d, expected %d with timers untouched", gain, full)
+			}
+			for range 10 {
+				f.fight(combatStep)
+			}
+			f.Cooldowns[wound] = 1
+			f.Cooldowns[deep] = .15
+			normal := mendSnapshot(t, f)[striker]
+			if normal <= 0 || normal >= full || f.Cooldowns[deep] != .15 {
+				t.Fatalf("normal %d, full %d", normal, full)
+			}
+			checkMendLanding(t, f, func() {
+				for range 17 {
+					f.fight(combatStep)
+				}
+			})
+		})
+	}
+}
+
+func TestDirectedMendExpiry(t *testing.T) {
+	f := marchingTrio(t)
+	f.rest(&f.Progress)
+	f.Attack[healer] = 1
+	s := f.rules.BasicSkills["mend"]
+	s.Duration = .4
+	f.rules.BasicSkills["mend"] = s
+	f.Progress.HP[striker] = 1
+	full := f.frame(false).Party[striker].MendGain
+	key := "wound:" + f.Lineup[striker]
+	f.Cooldowns[key] = combatStep
+	if got := f.frame(false).Party[striker].MendGain; got != full || full <= 0 {
+		t.Fatalf("directed forecast %d, expected %d", got, full)
+	}
+	f.castFor("mend", f.Lineup[striker])
+	f.Casting.Remaining = combatStep
+	if got := mendSnapshot(t, f)[striker]; got != full {
+		t.Fatalf("wound ending on impact reduced %d to %d", full, got)
+	}
+	f.Cooldowns[key] = 2 * combatStep
+	if got := mendSnapshot(t, f)[striker]; got <= 0 || got >= full {
+		t.Fatalf("wound outlasting impact did not reduce %d, got %d", full, got)
+	}
+	checkMendLanding(t, f, func() { f.fight(combatStep) })
+}
+
 func TestIncomingMendGroup(t *testing.T) {
 	f := aidBehindWall(t)
 	f.Progress.HP[striker] = 1
@@ -309,6 +379,14 @@ func TestIncomingMendNectar(t *testing.T) {
 		t.Fatal("expected Nectar on an engaged target")
 	}
 	enemy := *e
+	wound := "wound:" + f.Lineup[tank]
+	delete(f.Cooldowns, wound)
+	full := mendSnapshot(t, f)
+	f.Cooldowns[wound] = combatStep
+	if got := mendSnapshot(t, f); got != full || f.Cooldowns[wound] != combatStep {
+		t.Fatalf("Nectar before wound expiry %v, expected %v at impact", got, full)
+	}
+	f.Cooldowns[wound] = 3
 	checkMendLanding(t, f, func() {
 		if *e != enemy {
 			t.Fatal("preview applied offensive effects")
