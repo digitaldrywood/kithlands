@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Preparing shader variants together
+
+[Returning to Ashfall Orchard](proofs/expedition-batches-A1CQUDRk/field.webp) shows the previous and current Chrome builds above a reload and the Cinder Tollman fight. Rook’s first view took 11.838 seconds before 56683e0a and 10.632 seconds after. Reload took 10.472 and 9.270 seconds. These are single consecutive local runs with separate profiles. The change adds 769 bytes to the Brotli compressed script. Other workloads still affect launch time. A separate capture took 35.9 seconds to reveal the field.
+
+Run node client/e2e/expedition-return.mjs PORT rook --graphics on each build. Both cold runs issued 574 compile calls and 287 links before reveal. In a separate check, recording shaderSource by handle and comparing the sources at attachShader gave identical text in order for all 584 attachments through the first field capture. FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs PORT --vent --combat-frames recorded 229 draws at 60 FPS with no new shader calls during the attack. [Alden in WebKit](proofs/expedition-batches-A1CQUDRk/alden.webp) resumed twice with --webkit --score-retry and restored all eight music layers.
+
+Run node --test scripts/expedition_shaders_test.mjs for source changes, context loss and disposal. Run node client/e2e/expedition-shaders.mjs with and without --webkit to check the intentional depth shader failure. Both browsers returned the original source and compiler error and released all six handles. FIELD_GL_REUSE=0 skips both web export optimizations when comparing against an unmodified engine.
+
 ## December 24 · Shoulder inspection
 
 Select a fitted shoulder piece in Equipment and choose Zoom in. The preview turns the left shoulder toward you and puts away held gear. Drag to turn the wearer. Full view restores the weapon. An empty shoulder slot keeps the torso view.
