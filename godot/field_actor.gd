@@ -275,7 +275,8 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		badge.outline_modulate = Color("100b13")
 	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	badge.no_depth_test = true
-	badge.position.y = anchor_height
+	if not enemy:
+		badge.position.y = anchor_height
 	if ground:
 		_field_detail()
 
@@ -375,7 +376,18 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 			. get(style, 0.)
 		)
 		anchor_height += extra * rig.scale.y
-		badge.position.y = anchor_height
+		var clearance: float = {
+			"archivist": .77,
+			"boss": 1.22,
+			"brine_boss": .79,
+			"rime_boss": .91,
+			"rowan_boss": .46,
+			"clinker_boss": .84,
+			"wake_lord": 1.5,
+			"wake_singer": 1.32,
+			"warden_hound": .3,
+		}.get(style, 0.)
+		badge.position.y = anchor_height + clearance
 
 
 # A boss can disengage and return to the first phase. Never infer the

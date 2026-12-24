@@ -371,6 +371,13 @@ func _check_quarries() -> void:
 
 func _check_regalia_clearance() -> void:
 	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
+	for group in ["combat", "wilderness", "reckoning"]:
+		var file := shared.path_join("field_" + group + ".json")
+		var foes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file)).foes
+		for kind in foes:
+			var spec: Dictionary = foes[kind]
+			for stage in spec.get("phases", []).size():
+				_check_headroom(spec.merged({"id": kind, "kind": kind, "phase": stage + 1}, true))
 	var stories = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_origins.json")))
 	var chronicles = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_chronicles.json")))
 	var hunts = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_hunts.json")))
@@ -405,12 +412,14 @@ func _check_headroom(info: Dictionary) -> void:
 	var gear := foe.rig.find_children("*", "MeshInstance3D", true, false).filter(func(mesh): return mesh.has_meta("regalia") and mesh.visible)
 	check(not gear.is_empty(), "missing gear " + info.id)
 	var top := 0.
-	for i in 30:
-		foe.phase += 1. / 60.
-		foe._creature.advance(foe, Vector3.ZERO, 1. / 60., sin(PI * i / 30.), 0.)
+	var boss := info.has("phases")
+	var start := foe.phase
+	for i in (240 if boss else 30):
+		foe.phase = i / 60. if boss and i < 120 else start + (i % 120 + 1) / 60.
+		foe._creature.advance(foe, Vector3.ZERO, 1. / 60., maxf(0., sin(PI * i / 30.)), 0.)
 		for piece in gear:
 			top = maxf(top, (piece.global_transform * piece.get_aabb()).end.y)
-	check(foe.badge.position.y >= top + .15, "label overlaps " + info.id)
+	check(foe.badge.position.y >= top + .15, "label overlaps %s phase %d by %.2f" % [info.id, info.get("phase", 1), top + .15 - foe.badge.position.y])
 	foe.free()
 
 

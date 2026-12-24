@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Boss label clearance
+
+[Ten bosses through 27 phases](proofs/expedition-crowns-28x9LcH2/phases.webp) shows each boss at the same angle in offscreen Metal. Each row advances through its phases, then returns to the opening form for the remaining columns. The name stays above the largest headdress without moving the point where attacks land. The study uses a stationary camera. Steep views and crowded encounters still need separate checks.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_motion_test.gd" and godot --headless --path godot --script "$PWD/art/check_sovereigns.gd". The first checks the clearance at two animation offsets over idle and strike poses. Twenty phases failed the initial check. The second checks the gear on reset.
+
 ## December 23 · Portrait delivery and first use
 
 At e5fed5c0 the three Brotli files in the browser export total 21,230,593 bytes, down from 21,675,630 in build 24677. The new PCK is 14,263,485 bytes compressed, WASM 6,902,599 and JavaScript 64,509. The common field archive stayed at 13,716,523 bytes. These file sizes exclude the page, server responses, music and additional region or hero downloads. The new package includes the strand map and other gameplay changes, so the 445,037 byte reduction measures the whole update.
