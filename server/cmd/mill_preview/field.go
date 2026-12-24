@@ -17,6 +17,8 @@ import (
 	"time"
 )
 
+const fieldMaxMana = 100
+
 func (g *game) newField(dir, path string) (*fieldSession, error) {
 	// Each expedition can have a different lineup. Never edit the legacy game.
 	local := *g
@@ -117,7 +119,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	}
 	for i := range f.Members {
 		f.Members[i] = f.rules.Spawn
-		f.Mana[i] = 100
+		f.Mana[i] = fieldMaxMana
 	}
 	seen := map[string]bool{}
 	for _, p := range f.world.Patrols {
@@ -165,7 +167,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	rally := f.rules.Rally
-	if rally.Level < 1 || rally.Level > len(f.rules.Levels) || rally.Mana <= 0 || rally.Mana > 100 || rally.Seconds <= 0 || rally.Reach <= 0 || rally.Cooldown < rally.Seconds {
+	if rally.Level < 1 || rally.Level > len(f.rules.Levels) || rally.Mana <= 0 || rally.Mana > fieldMaxMana || rally.Seconds <= 0 || rally.Reach <= 0 || rally.Cooldown < rally.Seconds {
 		return nil, errors.New("invalid battle rally")
 	}
 	if err = f.checkResonance(); err != nil {
@@ -873,7 +875,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			post = &p
 		}
 		priority := f.targetPriority(i)
-		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
+		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: fieldMaxMana, Status: status})
 		frame.Party[i].IncomingHeal = incoming[i]
 		if m.HP <= 0 && !f.departed() {
 			f.describeAid(i, &frame.Party[i])

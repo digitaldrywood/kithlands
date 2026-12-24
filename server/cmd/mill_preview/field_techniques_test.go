@@ -253,12 +253,12 @@ func TestTechniqueSignatures(t *testing.T) {
 					assert(f.Cooldowns["intercede:"+f.Lineup[protected]], f.veilDuration(healer)+v)
 					assert(f.frame(false).Party[protected].Intercede, f.veilDuration(healer)+v)
 				case "tithe":
-					assert(f.Mana[tank], 33+v)
+					assert(f.Mana[tank], 33+fieldMaxMana*v)
 				case "sweep":
 					assert(f.Cooldowns["interrupt"], 5-v)
 				case "rally", "rime":
-					assert(f.Mana[1], 45+v)
-					assert(f.Mana[2], 60+v)
+					assert(f.Mana[1], 45+fieldMaxMana*v)
+					assert(f.Mana[2], 60+fieldMaxMana*v)
 				case "rampart":
 					assert(f.Shield, 4+v)
 				case "quake":
@@ -296,7 +296,7 @@ func TestTechniqueSignatures(t *testing.T) {
 				case "wave":
 					assert(f.Haste, v)
 				case "refill":
-					assert(f.Mana[tank], 33+v)
+					assert(f.Mana[tank], 33+fieldMaxMana*v)
 				case "roots":
 					for _, e := range f.Foes[:3] {
 						assert(e.Bind, v)

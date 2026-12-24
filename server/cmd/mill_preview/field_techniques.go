@@ -82,7 +82,7 @@ func (b techniqueBook) rank(xp int) int {
 
 func (k technique) percentage() bool {
 	switch k.Effect {
-	case "hunger", "shatter", "prism", "scatter", "volley", "bloodgift", "nectar":
+	case "hunger", "shatter", "prism", "scatter", "volley", "bloodgift", "nectar", "tithe", "rally", "rime", "refill":
 		return true
 	}
 	return false
@@ -314,8 +314,8 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 			}
 		}
 		return false
-	case "tithe":
-		return f.refillLowest(-1, v)
+	case "tithe", "refill":
+		return f.refillLowest(-1, fieldMaxMana*v)
 	case "sweep":
 		if hits < 2 && k.shield <= 0 {
 			return false
@@ -324,8 +324,8 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 	case "rally", "rime":
 		gained := false
 		for i := striker; i <= healer; i++ {
-			if f.Progress.HP[i] > 0 && f.Mana[i] < 100 {
-				f.Mana[i] = min(100, f.Mana[i]+v)
+			if f.Progress.HP[i] > 0 && f.Mana[i] < fieldMaxMana {
+				f.Mana[i] = min(fieldMaxMana, f.Mana[i]+fieldMaxMana*v)
 				gained = true
 			}
 		}
@@ -338,7 +338,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		if ally := f.woundedCompanion(k.actor); ally >= 0 {
 			return f.giftHealth(k.actor, ally, techniqueHealing, v)
 		}
-		return f.refillLowest(k.actor, 100*v/2)
+		return f.refillLowest(k.actor, fieldMaxMana*v/2)
 	case "hunger", "shatter":
 		drain := f.specialtyStrike(k.actor, k.target, k.profile, techniqueDamage, k.base, v, "")
 		if k.Effect == "hunger" {
@@ -359,8 +359,6 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 			return false
 		}
 		f.Haste = v
-	case "refill":
-		return f.refillLowest(-1, v)
 	case "nectar":
 		added := false
 		amount := k.nectarAmount(f, hits, true)
@@ -493,14 +491,14 @@ func (f *fieldSession) techniqueHeal(source, target, amount int) bool {
 func (f *fieldSession) refillLowest(exclude int, v float64) bool {
 	pick := -1
 	for i := range f.Progress.Size {
-		if i != exclude && f.Progress.HP[i] > 0 && f.Mana[i] < 100 && (pick < 0 || f.Mana[i] < f.Mana[pick]) {
+		if i != exclude && f.Progress.HP[i] > 0 && f.Mana[i] < fieldMaxMana && (pick < 0 || f.Mana[i] < f.Mana[pick]) {
 			pick = i
 		}
 	}
 	if pick < 0 {
 		return false
 	}
-	f.Mana[pick] = min(100, f.Mana[pick]+v)
+	f.Mana[pick] = min(fieldMaxMana, f.Mana[pick]+v)
 
 	return true
 }

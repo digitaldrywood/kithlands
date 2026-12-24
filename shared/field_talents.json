@@ -34,7 +34,7 @@
     "paths":{
       "oath":[
         {"name":"Night vigil","effect":"vigil","unit":"seconds","detail":"Intercede protects its chosen ally for #s longer, until the first hit.","power":[1,1.5,2]},
-        {"name":"Tithe","effect":"tithe","unit":"mana","detail":"Intercede restores # mana to the party member with the least.","power":[8,12,16]}
+        {"name":"Tithe","effect":"tithe","unit":"% of max mana","detail":"Intercede restores #% of max mana to the party member with the least.","power":[0.08,0.12,0.16]}
       ],
       "song":[
         {"name":"Fermata","effect":"pin","unit":"seconds","detail":"Quickstep from at least 4m roots its target for #s.","power":[1.4,2,2.6]},
@@ -46,7 +46,7 @@
       ],
       "cleave":[
         {"name":"Turn the mill","effect":"sweep","unit":"seconds","detail":"Crescent while guarded or hitting two foes cuts Daze's cooldown by #s.","power":[1.5,2,2.5]},
-        {"name":"Rallying cry","effect":"rally","unit":"mana","detail":"A guarded Crescent gives each other ally # mana.","power":[4,6,8]}
+        {"name":"Rallying cry","effect":"rally","unit":"% of max mana","detail":"A guarded Crescent gives each other ally #% of max mana.","power":[0.04,0.06,0.08]}
       ],
       "ward":[
         {"name":"Keystone","effect":"rampart","unit":"seconds","detail":"Granite fist keeps the longer of its own ward and an active ward extended by #s, up to 6s.","power":[0.5,0.8,1]},
@@ -66,7 +66,7 @@
       ],
       "frost":[
         {"name":"Shatter","effect":"shatter","unit":"% Cold snap","detail":"Interrupt a cast with Cold snap to deal #% of its base damage again.","power":[0.16,0.25,0.34]},
-        {"name":"Hoarfrost","effect":"rime","unit":"mana","detail":"Cold snap while guarded restores # mana to you and your healer.","power":[5,7,9]}
+        {"name":"Hoarfrost","effect":"rime","unit":"% of max mana","detail":"Cold snap while guarded restores #% of max mana to you and your healer.","power":[0.05,0.07,0.09]}
       ],
       "spring":[
         {"name":"Undertow","effect":"revive","unit":"seconds","detail":"Springwell on an ally below half health cuts its cooldown by #s.","power":[1,1.5,2]},
@@ -74,7 +74,7 @@
       ],
       "barrier":[
         {"name":"Mirror ward","effect":"prism","unit":"% Glass veil","detail":"Deal #% of Glass veil’s base healing as damage to up to three foes in melee or casting within 8 m.","power":[0.3,0.42,0.54]},
-        {"name":"Refraction","effect":"refill","unit":"mana","detail":"Glass veil while guarded restores # mana to the ally with the least.","power":[8,12,16]}
+        {"name":"Refraction","effect":"refill","unit":"% of max mana","detail":"Glass veil while guarded restores #% of max mana to the ally with the least.","power":[0.08,0.12,0.16]}
       ],
       "bloom":[
         {"name":"Bramble cage","effect":"roots","unit":"seconds","detail":"Briar bloom roots nearby engaged foes for #s.","power":[1,1.5,2]},

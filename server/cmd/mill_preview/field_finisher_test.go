@@ -126,3 +126,23 @@ func TestTalentFinisherRates(t *testing.T) {
 		f.Afterlife = nil
 	}
 }
+
+func TestTalentFinisherMana(t *testing.T) {
+	f := marchingTrio(t)
+	skills := f.rules.Mastery.Trees.Finishers["spring"]
+	chorus, well := skills[0], skills[1]
+	if !strings.Contains(chorus.Detail, "4% of max mana") || !strings.Contains(well.Detail, "3% of max mana") {
+		t.Fatal("mana keystone tooltips", chorus, well)
+	}
+	f.Mana = [3]float64{fieldMaxMana - 1, 10, 0}
+	if !chorus.apply(f, healer, nil, nil) || f.Mana != [3]float64{fieldMaxMana - 1, 10 + .04*fieldMaxMana, 0} {
+		t.Fatal("chorus should restore only the lowest companion", f.Mana)
+	}
+	if !well.apply(f, healer, nil, nil) || f.Mana != [3]float64{fieldMaxMana, 10 + .07*fieldMaxMana, 0} {
+		t.Fatal("well should restore both companions up to their cap", f.Mana)
+	}
+	f.Progress.HP[striker] = 0
+	if chorus.apply(f, healer, nil, nil) || well.apply(f, healer, nil, nil) {
+		t.Fatal("no living companion needs mana", f.Mana)
+	}
+}

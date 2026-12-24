@@ -20,17 +20,17 @@
     {"effect": "shelter", "detail": "Signature: Heal a wounded ally for #% of their max HP.", "value": 0.05}
   ],
   "song": [
-    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "chorus", "detail": "Signature: Restore #% of max mana to the ally with the least.", "value": 0.04},
     {"effect": "echo", "detail": "Signature: Strike again for #% of base damage.", "value": 0.12},
     {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
   ],
   "flame": [
-    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "chorus", "detail": "Signature: Restore #% of max mana to the ally with the least.", "value": 0.04},
     {"effect": "echo", "detail": "Signature: Strike again for #% of base damage.", "value": 0.12},
     {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
   ],
   "chain": [
-    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "chorus", "detail": "Signature: Restore #% of max mana to the ally with the least.", "value": 0.04},
     {"effect": "echo", "detail": "Signature: Strike again for #% of base damage.", "value": 0.12},
     {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
   ],
@@ -40,23 +40,23 @@
     {"effect": "echo", "detail": "Signature: Strike again for #% of base damage.", "value": 0.12}
   ],
   "barrier": [
-    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
-    {"effect": "well", "detail": "Signature: Give each ally # mana.", "value": 3},
+    {"effect": "chorus", "detail": "Signature: Restore #% of max mana to the ally with the least.", "value": 0.04},
+    {"effect": "well", "detail": "Signature: Restore #% of max mana to each ally.", "value": 0.03},
     {"effect": "bulwark", "detail": "Signature: Ready Bulwark #s sooner.", "value": 1}
   ],
   "bloom": [
-    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
-    {"effect": "well", "detail": "Signature: Give each ally # mana.", "value": 3},
+    {"effect": "chorus", "detail": "Signature: Restore #% of max mana to the ally with the least.", "value": 0.04},
+    {"effect": "well", "detail": "Signature: Restore #% of max mana to each ally.", "value": 0.03},
     {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
   ],
   "oath": [
-    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
+    {"effect": "chorus", "detail": "Signature: Restore #% of max mana to the ally with the least.", "value": 0.04},
     {"effect": "bulwark", "detail": "Signature: Ready Bulwark #s sooner.", "value": 1},
     {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
   ],
   "spring": [
-    {"effect": "chorus", "detail": "Signature: Give an ally # mana.", "value": 4},
-    {"effect": "well", "detail": "Signature: Give each ally # mana.", "value": 3},
+    {"effect": "chorus", "detail": "Signature: Restore #% of max mana to the ally with the least.", "value": 0.04},
+    {"effect": "well", "detail": "Signature: Restore #% of max mana to each ally.", "value": 0.03},
     {"effect": "breach", "detail": "Signature: Advance all attacks #s.", "value": 0.3}
   ]
 }

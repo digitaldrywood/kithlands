@@ -32,12 +32,14 @@ func (b *talentBook) loadFinishers(dir string) error {
 		}
 		seen := map[string]bool{}
 		for i, skill := range list {
+			percentage := false
 			switch skill.Effect {
-			case "recover", "retort", "breach", "shelter", "chorus", "echo", "well", "bulwark":
+			case "recover", "shelter", "chorus", "echo", "well":
+				percentage = true
+			case "retort", "breach", "bulwark":
 			default:
 				return fmt.Errorf("unknown final talent effect %s", skill.Effect)
 			}
-			percentage := skill.Effect == "recover" || skill.Effect == "shelter" || skill.Effect == "echo"
 			if seen[skill.Effect] || skill.Value <= 0 || skill.Value > 100 || strings.Count(skill.Detail, "#") != 1 ||
 				percentage != strings.Contains(skill.Detail, "#%") || percentage && skill.Value > 1 {
 				return fmt.Errorf("invalid final talent in %s tree %d", id, i)
@@ -101,7 +103,7 @@ func (k finisher) apply(f *fieldSession, actor int, target *foeState, profile *t
 	case "shelter":
 		return f.giftHealth(actor, f.woundedCompanion(actor), finisherHealing, v)
 	case "chorus":
-		return f.refillLowest(actor, v)
+		return f.refillLowest(actor, fieldMaxMana*v)
 	case "bulwark":
 		return f.techniqueRecharge("guard", v)
 	case "echo":
@@ -117,8 +119,8 @@ func (k finisher) apply(f *fieldSession, actor int, target *foeState, profile *t
 				continue
 			}
 			if k.Effect == "well" {
-				if i != actor && f.Mana[i] < 100 {
-					f.Mana[i] = min(100, f.Mana[i]+v)
+				if i != actor && f.Mana[i] < fieldMaxMana {
+					f.Mana[i] = min(fieldMaxMana, f.Mana[i]+fieldMaxMana*v)
 					changed = true
 				}
 			} else if f.Attack[i] > 0 {
