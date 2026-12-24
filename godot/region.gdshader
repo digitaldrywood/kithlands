@@ -1565,7 +1565,7 @@ void fragment(){
 			lift=mix(.81,.43,smoothstep(.012,.20,max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b))));
 		}else if(indoor_finish){
 			lift=timber ? (hall_finish ? .61 : .95) : .67;
-		}else if(exterior_finish){
+		}else if(exterior_finish && !deck){
 			float peak=max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b));
 			lift=mix(.96,.48,smoothstep(.14,.72,peak));
 		}else if(streamed_ground==1){
