@@ -28,7 +28,13 @@ static func land(
 		return
 	var style := -1
 	var tint := Color.WHITE
-	if hit.kind in ["spark", "link", "slash"] and target.hostile:
+	if (
+		target.hostile and hit.kind == "spark" and hit.get("projectile") == "arrow"
+		and not hit.get("branches") and not hit.get("bounce_from")
+	):
+		style = ARROW
+		tint = Feedback.SHOTS["arrow"][0]
+	elif hit.kind in ["spark", "link", "slash"] and target.hostile:
 		var styles := SLAMS if hit.kind == "slash" else STYLES
 		for member in party:
 			if member.id == hit.actor:

@@ -45,9 +45,8 @@ func _run() -> void:
 				if not impact or not impact.visible or impact.elapsed < .07:
 					continue
 				var hue: Color = impact.paint.get_shader_parameter("contact_color")
-				# Strikers use the larger class reaction for their spark.
 				if announced[key] == "spark":
-					if impact.paint.get_shader_parameter("style") != {"arrow": 2, "ember": 0}.get(key):
+					if impact.paint.get_shader_parameter("style") != {"arrow": preload("res://cast_impact.gd").ARROW, "ember": 0}.get(key):
 						continue
 				elif not hue.is_equal_approx(game.feedback.SHOTS[key][0]):
 					continue
@@ -77,4 +76,4 @@ func _run() -> void:
 			seen[key] = true
 	await create_timer(.52).timeout
 	print("Captured projectiles ", seen.keys())
-	quit()
+	await game.shutdown()

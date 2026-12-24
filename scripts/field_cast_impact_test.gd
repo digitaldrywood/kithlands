@@ -108,6 +108,17 @@ func _run() -> void:
 			check(main.elapsed == .1 and first.get_child_count() == 1, "overlap " + job)
 			main.call("_process", .37)
 			check(not main.visible and not main.is_processing(), "expiry " + job)
+	party[0].class_name = "Pine Hunter"
+	var arrow := spark.merged({"projectile":"arrow"})
+	Impact.land(first, arrow, party, false, incoming)
+	check(main.paint.get_shader_parameter("style") == Impact.ARROW, "single ranger shot")
+	check(main.paint.get_shader_parameter("contact_color") == Impact.Feedback.SHOTS.arrow[0], "arrow tint")
+	Impact.land(first, arrow.merged({"branches":[link]}), party, false, incoming)
+	check(main.paint.get_shader_parameter("style") == 2, "ricochet start")
+	main.call("_process", 1.)
+	Impact.land(first, arrow.merged({"bounce_from":"other"}), party, false, incoming)
+	check(main.paint.get_shader_parameter("style") == 2, "ricochet arrival")
+	main.call("_process", 1.)
 	party[0].class_name = "Field Alchemist"
 	Impact.land(second, link, party, true)
 	check(bounce.paint.get_shader_parameter("style") == 2, "mirror erased hunter spark")

@@ -1497,7 +1497,7 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 		else:
 			source.class_name = roles[index]
 			if contact:
-				hit.kind = "link" if roles[index] == "Field Alchemist" else "attack"
+				hit.kind = ["attack", "attack", "spark", "link"][index]
 				hit.projectile = "arrow" if roles[index] == "Pine Hunter" else ""
 		for stage in ["rise", "crest", "fade", "still"]:
 			var age: float = {"rise": .24, "crest": .48, "fade": .72, "still": .32}[stage]
