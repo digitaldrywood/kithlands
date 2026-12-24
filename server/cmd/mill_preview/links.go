@@ -1,28 +1,39 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Party links start on a successful action. A second hero must finish their
 // action inside the window. The shared expedition clock pauses on logout.
 type partyLink struct {
 	Start, Finish, Name, Effect, Detail string
-	Level, Amount                       int
+	Level, Amount, Percent              int
 	Window                              float64
+}
+
+func (l partyLink) validPower() bool {
+	if l.Effect == "damage" {
+		return l.Amount == 0 && l.Percent > 0 && l.Percent <= 100 && strings.Contains(l.Detail, "#%")
+	}
+	return l.Amount > 0 && l.Percent == 0
 }
 
 func (f *fieldSession) checkLinks() error {
 	pairs := map[int]bool{}
-	for _, l := range f.rules.Duets {
+	for i, l := range f.rules.Duets {
 		a, b := f.tacticSkill(l.Start), f.tacticSkill(l.Finish)
 		pair := 1<<a.Owner | 1<<b.Owner
-		if a.ID == "" || b.ID == "" || a.Owner == b.Owner || pairs[pair] || l.Name == "" || l.Detail == "" || l.Window <= b.Duration || l.Amount <= 0 || l.Level < max(a.Unlock, b.Unlock) || l.Level >= f.rules.SignatureLevel {
+		if a.ID == "" || b.ID == "" || a.Owner == b.Owner || pairs[pair] || l.Name == "" || l.Detail == "" || l.Window <= b.Duration || !l.validPower() || l.Level < max(a.Unlock, b.Unlock) || l.Level >= f.rules.SignatureLevel {
 			return fmt.Errorf("invalid duet %q", l.Name)
 		}
 		switch l.Effect {
 		case "damage":
-			if b.Range <= 0 {
+			if b.ID != "spark" || b.Range <= 0 {
 				return fmt.Errorf("duet requires a damage skill %q", l.Name)
 			}
+			f.rules.Duets[i].Detail = strings.ReplaceAll(l.Detail, "#", fmt.Sprint(l.Percent))
 		case "recharge", "mana":
 		default:
 			return fmt.Errorf("invalid duet effect %q", l.Effect)
@@ -33,16 +44,17 @@ func (f *fieldSession) checkLinks() error {
 		return fmt.Errorf("missing role pairing")
 	}
 	starts, ends := map[string]bool{}, map[string]bool{}
-	for _, l := range f.rules.Links {
+	for i, l := range f.rules.Links {
 		a, b := f.tacticSkill(l.Start), f.tacticSkill(l.Finish)
-		if a.ID == "" || b.ID == "" || a.Owner == b.Owner || starts[l.Start] || ends[l.Finish] || l.Name == "" || l.Detail == "" || l.Window <= b.Duration || l.Amount <= 0 || l.Level < f.rules.SignatureLevel || l.Level > len(f.rules.Levels) {
+		if a.ID == "" || b.ID == "" || a.Owner == b.Owner || starts[l.Start] || ends[l.Finish] || l.Name == "" || l.Detail == "" || l.Window <= b.Duration || !l.validPower() || l.Level < f.rules.SignatureLevel || l.Level > len(f.rules.Levels) {
 			return fmt.Errorf("invalid party link %q", l.Name)
 		}
 		switch l.Effect {
 		case "damage":
-			if b.Range <= 0 {
+			if b.ID != "spark" || b.Range <= 0 {
 				return fmt.Errorf("link requires target %q", l.Name)
 			}
+			f.rules.Links[i].Detail = strings.ReplaceAll(l.Detail, "#", fmt.Sprint(l.Percent))
 		case "mana", "ward":
 		default:
 			return fmt.Errorf("unknown link effect %s", l.Effect)
@@ -146,6 +158,10 @@ func (f *fieldSession) duetHint(s *fieldSkill, l *partyLink) {
 	}
 }
 
+func (f *fieldSession) comboStrike(actor int, target *foeState, profile *tacticProfile, link partyLink) bool {
+	return target.HP <= 0 || f.specialtyStrike(actor, target, profile, comboDamage, f.signatureBase(actor), float64(link.Percent)/100, "") > 0
+}
+
 func (f *fieldSession) resolveDuet(id string, target *foeState, before, first int, automatic bool) {
 	l := f.duet()
 	if l == nil || (id != l.Start && id != l.Finish) || f.level() < l.Level || f.Progress.HP[0] <= 0 || f.Progress.HP[1] <= 0 {
@@ -183,11 +199,12 @@ func (f *fieldSession) resolveDuet(id string, target *foeState, before, first in
 	}
 	switch l.Effect {
 	case "damage":
-		if target.HP > 0 {
-			if automatic && !f.allowFollowUp(skill.Owner, f.followUpProfile(skill.Owner), target, l.Amount) {
-				return
-			}
-			f.hit(target, skill.Owner, l.Amount, "link")
+		var profile *tacticProfile
+		if automatic {
+			profile = f.followUpProfile(skill.Owner)
+		}
+		if !f.comboStrike(skill.Owner, target, profile, *l) {
+			return
 		}
 	case "recharge":
 		if !f.techniqueRecharge(l.Start, float64(l.Amount)) {
@@ -250,15 +267,11 @@ func (f *fieldSession) resolveLinks(id string, target *foeState, before int, pro
 		if id != l.Finish || f.Cooldowns[key] <= 0 {
 			continue
 		}
-		if l.Effect == "damage" && target.HP > 0 && !f.allowFollowUp(skill.Owner, profile, target, l.Amount) {
+		if l.Effect == "damage" && !f.comboStrike(skill.Owner, target, profile, l) {
 			continue
 		}
 		f.Cooldowns[key] = 0
 		switch l.Effect {
-		case "damage":
-			if target.HP > 0 {
-				f.hit(target, skill.Owner, l.Amount, "link")
-			}
 		case "mana":
 			for i := range f.Progress.Size {
 				if f.Progress.HP[i] > 0 {

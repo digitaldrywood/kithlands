@@ -381,7 +381,7 @@ func TestComboPromptAvailability(t *testing.T) {
 			check := func(want bool) fieldSkill {
 				t.Helper()
 				s := f.frame(false).Skills[2]
-				if s.ID != "spark" || s.Link == "" || (s.LinkTime > 0) != want || (s.LinkName == combo) != want {
+				if s.ID != "spark" || !strings.Contains(s.Link, map[string]string{"Breach": "30%", "Fracture": "25%"}[combo]) || (s.LinkTime > 0) != want || (s.LinkName == combo) != want {
 					t.Fatalf("want prompt %t, got %q %.2f, %s", want, s.LinkName, s.LinkTime, s.Reason)
 				}
 				if want && s.LinkBy != s.LinkTime-s.Duration || !want && s.LinkBy != 0 {
@@ -417,16 +417,17 @@ func TestFollowUpLimit(t *testing.T) {
 	p := f.profilePair(striker).Normal
 	p.Damage, p.Avoid, p.Threat = true, true, 80
 	e.Threat[tank] = 100 - tankThreat
-	e.Threat[striker] = 69
+	e.Threat[striker] = 68
 	f.decisions[striker] = "Casting"
 	f.Cooldowns["link:interrupt"] = 3
+	before := partyFractions(f)
 	f.resolveLinks("spark", e, 1501, &p)
-	if e.HP != 1500 || f.Cooldowns["link:interrupt"] != 3 || f.decisions[striker] != "Casting" {
+	if partyFractions(f) != before || e.HP != 1500 || f.Cooldowns["link:interrupt"] != 3 || f.decisions[striker] != "Casting" {
 		t.Fatal("unsafe follow-up consumed the window", e.HP, f.decisions)
 	}
-	e.Threat[striker] = 68
+	e.Threat[striker] = 67
 	f.resolveLinks("spark", e, 1501, &p)
-	if e.HP != 1488 || e.Threat[striker] != 80 || f.Cooldowns["link:interrupt"] != 0 {
+	if e.HP != 1487 || e.Threat[striker] != 80 || f.Cooldowns["link:interrupt"] != 0 {
 		t.Fatal("safe follow-up lost or amplified", e.HP, e.Threat)
 	}
 }
@@ -463,7 +464,7 @@ func TestPartyLinks(t *testing.T) {
 	}
 	f.resolveCast("spark", e)
 	last := f.events[len(f.events)-1]
-	if last.Kind != "link" || last.Amount != 12 {
+	if last.Kind != "link" || last.Amount != 13 {
 		t.Fatal("no follow-up", last)
 	}
 	f.Shield = 0
@@ -480,5 +481,48 @@ func TestPartyLinks(t *testing.T) {
 	f.recall()
 	if f.Cooldowns["link:guard"] != 0 {
 		t.Fatal("carried link to camp")
+	}
+}
+
+func TestComboScaling(t *testing.T) {
+	for _, size := range []int{2, 3} {
+		for _, level := range []int{7, 15, 50, 60} {
+			f, e := pairFight(t, "Breach")
+			rate, key := 30, duetWindow
+			if size == 3 {
+				f.unlock("mira")
+				rate, key = 25, "link:interrupt"
+			}
+			f.Progress.XP = 0
+			trainToVeteranLevel(f, level)
+			if f.heroLevel("rook") != level || f.Progress.Size != size {
+				t.Fatal("wrong level or party size", f.heroLevel("rook"), f.Progress.Size)
+			}
+			e.HP, e.MaxHP = 1000000, 1000000
+			unarmed, _, _ := f.bonus(striker)
+			for _, gear := range []int{0, 51} {
+				if gear > 0 {
+					f.Equipment = append(f.Equipment, fieldItem{OwnerID: "rook", Equipped: true, Power: gear})
+				}
+				power, _, _ := f.bonus(striker)
+				if gear > 0 && power <= unarmed {
+					t.Fatal("missing equipment bonus")
+				}
+				before := e.HP
+				for range 100 {
+					f.Cooldowns[key] = 3
+					if size == 2 {
+						f.resolveDuet("spark", e, e.HP+1, 0, false)
+					} else {
+						f.resolveLinks("spark", e, e.HP+1, nil)
+					}
+				}
+				want := (f.sparkPower(striker, level) + power) * rate
+				t.Logf("party %d level %d gear %d: %d damage over 100 combos", size, level, gear, before-e.HP)
+				if before-e.HP != want {
+					t.Fatal("combo damage", before-e.HP, "want", want)
+				}
+			}
+		}
 	}
 }

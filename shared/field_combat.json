@@ -61,13 +61,13 @@
     }
   },
   "duets":[
-    {"start":"slash","finish":"spark","level":3,"name":"Breach","window":5,"effect":"damage","amount":6,"detail":"deal 6 extra base damage"},
+    {"start":"slash","finish":"spark","level":3,"name":"Breach","window":5,"effect":"damage","percent":30,"detail":"deal #% extra damage based on the finishing skill and gear"},
     {"start":"guard","finish":"mend","level":3,"name":"Brace","window":5,"effect":"recharge","amount":2,"detail":"shorten Bulwark’s cooldown by 2s"},
     {"start":"mend","finish":"spark","level":3,"name":"Surge","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to both heroes"}
   ],
   "links":[
     {"start":"guard","finish":"mend","level":4,"name":"Haven","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to each living ally"},
-    {"start":"interrupt","finish":"spark","level":5,"name":"Fracture","window":4,"effect":"damage","amount":12,"detail":"deal 12 extra base damage"},
+    {"start":"interrupt","finish":"spark","level":5,"name":"Fracture","window":4,"effect":"damage","percent":25,"detail":"deal #% extra damage based on the finishing skill and gear"},
     {"start":"spark","finish":"slash","level":7,"name":"Aegis","window":4,"effect":"ward","amount":1,"detail":"add one second of party shielding"}
   ],
   "profiles":{

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Scaling party combos
+
+Breach now adds 30% of the finishing skill’s base damage for a pair. Fracture adds 25% for a full party. Both include the finisher’s gear and carry fractional damage between uses. The extra hit uses its own threat check. A blocked attempt leaves both the timing window and the fractional balance intact. Blood bond and Chorus now identify companions as the mana recipients.
+
+In server, run go test ./cmd/mill_preview -count=1 -run '^Test(Combo|FollowUpLimit|TalentVeteran|PairAutoAndReload|PartyLinks)' -v. Over 100 uses without extra gear, Breach went from 1,350 damage at level 15 to 3,450 at simulated level 50. Fracture went from 2,125 to 5,625. Equipping the test weapon at level 50 raised them to 4,020 and 6,100. The game still caps at 15. The tests extend the level table in memory.
+
+Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --combined on a separate export with a TestPartyFixture save. Chrome showed [Vanguard at rank five](proofs/expedition-combos-vlk6bqIj/ranks.webp) and retained the combined 15% after reload. TestNinthLockParty and TestHomecomingCeremony also passed after the campaign driver learned to handle a second wipe and an interrupted ceremony.
+
 ## December 24 · Covered first hit
 
 [The party bar](proofs/expedition-pulses-dlVH6iBz/refund.webp) keeps later damage visible when the first impact costs zero health after healing. [Ripple during combat](proofs/expedition-pulses-dlVH6iBz/combat.webp) shows the 7 HP recovery and the next 45 HP warning. In Chrome, Alden stayed at 89 HP on the guarded hit and dropped to 44 on the second. The partial recovery case still went from 74 through 34 to 5. Run node client/e2e/expedition-party-battle.mjs PORT --chain --ripple with and without --refund against a disposable build. Verify the first loss, the total and the final HP.

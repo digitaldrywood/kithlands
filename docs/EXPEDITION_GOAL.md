@@ -1100,6 +1100,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] [Compare active play, delayed decisions, skipped counters and basic attacks at identical Belfry and Amber Court checkpoints across three seeds.](EXPEDITION_PROGRESS.md#december-18--countering-two-bosses)
 - [x] [Make repeated unguarded blasts a healing risk at the Belfry and Amber Court, with a separate warning for each affected hero.](EXPEDITION_PROGRESS.md#december-18--consecutive-boss-hits)
 - [x] [Count Breach and Fracture when the final spell kills the wolf](EXPEDITION_PROGRESS.md#december-18--credit-on-the-killing-blow)
+- [x] [Scale both damage combos with the finishing hero’s level and equipment.](EXPEDITION_PROGRESS.md#december-24--scaling-party-combos)
 - [x] [Keep impossible combo prompts off the action bar](EXPEDITION_PROGRESS.md#december-18--only-show-reachable-combos)
 - [x] [Keep inspected enemies peaceful on a switch and finish turning before impact](EXPEDITION_PROGRESS.md#december-18--turning-to-strike-after-a-handoff)
 - [x] [Keep party notices above combo timers and clear of spell casts](EXPEDITION_PROGRESS.md#december-18--keeping-combo-timers-visible)
