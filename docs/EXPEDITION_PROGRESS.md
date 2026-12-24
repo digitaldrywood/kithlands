@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Claws and wings above the boards
+
+At 9d66d2c1 the wolf rakes a wider fan of three tapered marks and the bat leaves two brighter wing trails. Compare [Metal hits](proofs/expedition-predator-hqgtcRMm/metal.webp) and [Chrome dodges](proofs/expedition-predator-hqgtcRMm/chrome.webp). Kest is on the left and Mira on the right, with 45ae5d50 above the change. The same shader handles [portrait touch emulation](proofs/expedition-predator-hqgtcRMm/touch.webp) and [ordinary patrols](proofs/expedition-predator-hqgtcRMm/patrol.webp) with motion reduced.
+
+The [Metal deck test](proofs/expedition-predator-hqgtcRMm/decks.webp) puts a warning and a paused impact on 10.4 cm boards. The original warning was only 8.6 cm above ground. At 6c90c3ce the ring clears the surface by 5.1 cm and the claw marks by 2.6 cm. The renderer samples the center and eight directions at two distances. A narrow edge between samples can still be missed. The test uses a constructed deck. Run godot --headless --path godot --script "$PWD/scripts/field_rupture_test.gd" to check the center, an overlapping edge, separate follow-up location, bare ground and unloading. Five checks failed before the fix and all passed afterward.
+
+For the [final browser checks](proofs/expedition-predator-hqgtcRMm/final.webp) run node client/e2e/expedition-party-battle.mjs PORT --dodge with --ambush, --well, --rail --webkit, --lantern --touch --reduced and --vent separately. The last pair shows Molten Seed and its follow-up warning. The headless bank, stride --deck and flight tests passed, as did 880 client tests, the production build and all nine Mac starter checks.
+
 ## December 24 · The Wick Thief
 
 At a64dedfc Sol’s Lantern volley throws sparks from a seven-pointed flame. The [Chrome comparison](proofs/expedition-wick-Pvp9V9gz/volley.webp) shows the old dust cloud above the new impact. The signal before impact still marks the full 2.15 m danger radius. Leaving the circle stuns the thief for 1.4 seconds. Staying in it cost Sol four health on [Metal](proofs/expedition-wick-Pvp9V9gz/metal.webp) and [WebKit](proofs/expedition-wick-Pvp9V9gz/webkit.webp). [Reduced motion](proofs/expedition-wick-Pvp9V9gz/reduced.webp) keeps a stationary outline in touch emulation. The glass sound plays through Effects, so muting ambience leaves it audible.
