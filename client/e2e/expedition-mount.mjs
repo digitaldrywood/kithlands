@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { frameStats, recordDraws } from "./expedition-frames.mjs";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -32,6 +33,7 @@ else
 
 const errors = [];
 const actions = [];
+const guardStep = process.argv.includes("--step-guard");
 const touch = process.argv.includes("--touch");
 const bend = process.argv.includes("--bend-right")
   ? "d"
@@ -90,6 +92,7 @@ async function openAdventure() {
   ]);
   assert(Number(bound) > 0);
   page = await context.newPage();
+  if (guardStep) await recordDraws(page, true);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error" || message.text().includes("SCRIPT ERROR"))
@@ -932,9 +935,10 @@ async function exerciseMount() {
     await page.keyboard.press("Space");
     await page.waitForTimeout(230);
   }
-  const step = process.argv.includes("--step-down")
-    ? await recordMotion()
-    : null;
+  const step =
+    guardStep || process.argv.includes("--step-down")
+      ? await recordMotion()
+      : null;
   await toggle();
   if (landing) {
     await shot("waiting", 180);
@@ -943,9 +947,31 @@ async function exerciseMount() {
   await frame((f) => !f.mount.riding);
   if (step) {
     const start = Date.now();
+    if (guardStep) {
+      await page.evaluate(() => {
+        window.shaderCalls.length = 0;
+        window.sceneFrames.length = 0;
+      });
+      await page.waitForTimeout(250);
+      await page.keyboard.press("2");
+      await frame((f) =>
+        f.skills.some((skill) => skill.id === "guard" && skill.remaining > 0),
+      );
+      const elapsed = Date.now() - start;
+      assert(elapsed < 940, "Guard missed the dismount");
+      console.log("Guard active after", elapsed, "ms");
+    }
     await page.waitForTimeout(1250);
     await step.session.send("Page.stopScreencast");
     await step.session.detach();
+    if (guardStep) {
+      const trace = await page.evaluate(() => ({
+        stamps: window.sceneFrames,
+        calls: window.shaderCalls,
+      }));
+      writeFileSync(join(dir, "guard.json"), JSON.stringify(trace));
+      console.log("Guard draws", frameStats(trace.stamps), trace.calls.length);
+    }
     for (const { time, data } of step.frames) {
       if (time < start) continue;
       const name = "step-" + String(time - start).padStart(4, "0") + ".jpg";

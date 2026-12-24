@@ -981,6 +981,7 @@ func _warm_light_variants(stage: SubViewport, reef: bool) -> void:
 		preload("res://sole.gdshader"),
 		preload("res://field_hide.gdshader"),
 		preload("res://field_wing.gdshader"),
+		preload("res://support_bloom.gdshader"),
 		preload("res://field_weave.gd").shared_shader(),
 		SHOT,
 		_trail_program,
