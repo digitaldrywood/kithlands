@@ -1610,3 +1610,39 @@ func TestTalentGroupHealingSkipsHealthyAllies(t *testing.T) {
 		}
 	}
 }
+
+func TestTalentRecoveryThreat(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(5020)
+	for range 5 {
+		trainNode(t, f, "rook", talentIndex(1, 0))
+	}
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.Chasing = true
+	e.MaxHP, e.HP = 5000, 5000
+	p := f.profilePair(striker).Normal
+	p.Damage, p.Avoid, p.Threat = true, true, 80
+	e.Threat[tank] = 100 - tankThreat
+	e.Threat[striker] = 70
+	f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: 30}
+	before := f.talentBalance(striker)
+	damage, threat := f.projectAttack(striker, e, 12, "link")
+	if damage != 10 || threat != 10 || !f.allowFollowUp(striker, &p, e, 12) {
+		t.Fatalf("expected safe hit at 80%%, projected %d damage and %g threat", damage, threat)
+	}
+	e.Threat[striker]++
+	if f.allowFollowUp(striker, &p, e, 12) || before != f.talentBalance(striker) {
+		t.Fatal("unsafe follow-up or preview spent a fractional bonus")
+	}
+	e.Threat[striker]--
+	f.hit(e, striker, 12, "link")
+	if e.MaxHP-e.HP != damage || e.Threat[striker] != 80 {
+		t.Fatal("recovery hit diverged from prediction", e.HP, e.Threat)
+	}
+	f.Afterlife = nil
+	e.Threat[striker] = 70
+	if f.allowFollowUp(striker, &p, e, 12) {
+		t.Fatal("weakness persisted after recovery")
+	}
+}

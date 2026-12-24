@@ -549,7 +549,7 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 	if interrupt {
 		f.stopCast(e)
 	}
-	amount = min(e.HP, f.damageAfterWeakness(amount))
+	amount = min(e.HP, amount)
 	e.HP -= amount
 	shotKind := kind
 	if bounceFrom != "" {
