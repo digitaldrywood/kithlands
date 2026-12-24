@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Reading guardian warnings
+
+[Ilyra](proofs/expedition-warnings-VUJy1Fmn/wake_singer.webp) marks the ice with diamonds, [Morr](proofs/expedition-warnings-VUJy1Fmn/wake_forger.webp) with hammers and [the Nameless Pilot](proofs/expedition-warnings-VUJy1Fmn/wake_lord.webp) with anchors. The timing wave stands out against the dark ground. The server still determines where and when each attack hits. Follow-up arrows retain their direction on [slopes](proofs/expedition-warnings-VUJy1Fmn/slope.webp). Party members can still obscure individual marks.
+
+Each comparison shows Chrome before, after and near impact across the top. The bottom row shows the Mac opening and follow-up, then the browser escape. The [portrait run](proofs/expedition-warnings-VUJy1Fmn/portrait.webp) shows the Pilot fight with touch movement.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_rupture_test.gd"` and repeated with embedded Metal. Ran `FIELD_RECKONING_BOSS=wake_singer node client/e2e/expedition-party-battle.mjs 25130 --reckoning --evade` for wake_singer, wake_forger and wake_lord, adding `--tall` for the portrait run. All three live Mac encounters switched to the directional follow-up. All 880 client tests, the client build and nine Mac startup checks passed. Six development saves matched their backups after deployment.
+
 ## December 24 · Linking material variants
 
 [Chrome first loads](proofs/expedition-links-z0IPoCBG/views.webp) compare e8bd7e47 on the left with 64bde9e7 on the right. Ashfall Orchard took 10595 ms to open and 9232 ms to reload before the change. Afterward it took 10388 ms to open and 9010 ms to reload. Time in getProgramParameter went from 1503 to 1287 ms on first load and 1499 to 1282 ms on reload. Glasshouse Hollow took 10293 ms to open and 8980 ms to reload before the change. Afterward it took 10274 ms to open and 8795 ms to reload. Time in getProgramParameter went from 1450 to 1243 ms on first load and 1442 to 1229 ms on reload.
