@@ -161,7 +161,7 @@ void fragment(){
 		}
 	}
 	if (OUTPUT_IS_SRGB && (newt || kiln_horn)) {
-		float lift = kiln_horn ? .76 : .54 * smoothstep(.008, .06, COLOR.r - COLOR.b);
+		float lift = kiln_horn ? .49 : .37 * smoothstep(.008, .06, COLOR.r - COLOR.b);
 		ALBEDO = mix(ALBEDO, sqrt(max(ALBEDO, vec3(0.))), lift);
 	}
 	NORMAL = relief_normal(NORMAL, mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX), w, side.rg, top.rg, front.rg, strength);
