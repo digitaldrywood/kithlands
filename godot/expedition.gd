@@ -1695,7 +1695,7 @@ func receive(data: Dictionary) -> void:
 					point(entity), region._hall, region._workshop
 				)
 				var ride: Dictionary = data.get("mount", {})
-				actors[entity.id].set_mount(ride.model if selected and ride.get("riding", false) else "", not arriving and shelf.settings.values.motion == 0)
+				actors[entity.id].set_mount(ride.model if selected and ride.get("riding", false) else "", not arriving and not data.combat and shelf.settings.values.motion == 0)
 			preload("res://signature_aura.gd").sync(
 				actors[entity.id], entity, shelf.settings.values.motion > 0
 			)

@@ -313,6 +313,46 @@ func _mount_up(story: Dictionary, model: String, hz: int) -> void:
 	actor.free()
 
 
+func _step_down(story: Dictionary, model: String, hz: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": story.id, "x": 0., "z": 0.}, false)
+	var dt := 1. / hz
+	var rest := actor.rig.transform
+	var label := "%s %d Hz step down" % [model, hz]
+	for interrupt in [false, true]:
+		actor.set_mount(model)
+		for i in 5:
+			actor._process(dt)
+		var steed = actor.mount
+		var seat := actor.rig.transform
+		var start := actor.position
+		actor.set_mount("", true)
+		for i in hz:
+			actor._process(dt)
+			var t := (i + 1) * dt
+			check(actor.position.is_equal_approx(start), label + " moved the actor")
+			if absf(t - .2) < .01:
+				check(steed.presence == 1. and actor.rig.position.y > seat.origin.y, label + " lost support")
+			if t >= .19 and t <= .27 and actor.bones._legs.size() == 2:
+				var foot: int = actor.bones._legs[1].foot
+				var ankle: Vector3 = actor.rig.transform * actor.bones.get_bone_global_pose(foot).origin
+				var clearance: Vector3 = ankle - steed.seat.origin
+				check(clearance.z < -.45 and clearance.y > .12, label + " trailing toe " + str(clearance))
+				if t >= .265:
+					check(clearance.x < 0., label + " did not cross the saddle")
+			if interrupt and t >= .3:
+				actor.gesture("strike")
+				actor._process(dt)
+				check(actor.attack > 0. and actor._seat_pose.is_empty(), label + " blocked strike")
+				break
+			if absf(t - .5) < .01:
+				check(actor.rig.position.x < -.4 and steed.presence < .4, label + " failed to clear saddle")
+		check(actor.rig.transform.is_equal_approx(rest) and steed.is_queued_for_deletion(), label + " failed to settle")
+	actor.free()
+
+
 func _dismount(story: Dictionary, model: String, hz: int) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -535,6 +575,7 @@ func _run() -> void:
 		for story in data.stories:
 			for hz in [30, 60, 120]:
 				_mount_up(story, economy.mounts[story.id].model, hz)
+				_step_down(story, economy.mounts[story.id].model, hz)
 				_dismount(story, economy.mounts[story.id].model, hz)
 		if "--dismount" in OS.get_cmdline_user_args():
 			print("Dismounts checked for ", data.stories.size(), " origins")

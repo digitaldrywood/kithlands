@@ -1313,6 +1313,27 @@ func _rider_nod(lean: float) -> float:
 	return atan2(sin(gaze) * _rider_aspect, cos(gaze)) - lean
 
 
+func step_down(t: float, across: float, recover: float, distance: float, dt: float) -> void:
+	var root: int = _ids.Traveler
+	var base: Transform3D = get_bone_pose(root)
+	base.origin.y -= .075 * smoothstep(.49, .59, t) * (1. - smoothstep(.59, .73, t))
+	set_bone_pose(root, base)
+	if _legs.size() == 2:
+		var thigh: int = _legs[1].thigh
+		var swing := smoothstep(.025, .22, t) * (1. - smoothstep(.27, .51, t))
+		var sweep := Quaternion(Vector3.RIGHT, 1.74 * swing)
+		sweep = Quaternion(Vector3.UP, .65 * across * swing) * sweep
+		set_bone_pose_rotation(thigh, sweep * get_bone_pose_rotation(thigh))
+		if t >= .55:
+			for i in 2:
+				var leg: Dictionary = _legs[i]
+				var stride := smoothstep(.55, .79, t) if i else smoothstep(.73, .94, t)
+				var goal: Vector3 = get_bone_global_pose(leg.foot).origin
+				goal.x += distance * (stride - recover)
+				goal.y += .11 * sin(PI * stride)
+				_anchor(leg, goal, base, i, dt)
+
+
 func _riding_foot(index: int) -> Quaternion:
 	return Quaternion.from_euler(Vector3(-.1, -.11 if index == 0 else .11, 0.))
 

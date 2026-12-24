@@ -52,6 +52,8 @@ var _departing_weight := 0.
 var _fade_duration := .24
 var _departure := Transform3D.IDENTITY
 var _seat_pose: Array[Transform3D] = []
+const STEP_WIDTH := .53
+var _step_mount
 var _drop_time := 0.
 var _drop_duration := 0.
 var _seat_height := 0.
@@ -798,7 +800,46 @@ func _leave_saddle() -> void:
 		_seat_pose.append(bones.get_bone_pose(i))
 
 
-func _land_rider(dt: float) -> void:
+func _finish_step() -> void:
+	if _step_mount:
+		_step_mount.hide()
+		_step_mount.queue_free()
+		_step_mount = null
+
+
+func _step_down(dt: float) -> void:
+	var t := _drop_time
+	var unfold := smoothstep(.14, .55, t)
+	var push := smoothstep(0., .22, t) * (1. - smoothstep(.23, .55, t))
+	var across := smoothstep(.08, .45, t)
+	var recover := smoothstep(.6, .94, t)
+	var rest := Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
+	rig.transform = _departure.interpolate_with(rest, unfold)
+	rig.position.x -= STEP_WIDTH * across * (1. - recover)
+	rig.position.y = _departure.origin.y * (1. - smoothstep(.31, .57, t)) + .14 * push
+	rig.basis = Basis(Vector3.BACK, .16 * push) * rig.basis
+	for i in _seat_pose.size():
+		bones.set_bone_pose(i, _seat_pose[i].interpolate_with(bones.get_bone_pose(i), unfold))
+	bones.step_down(t, across, recover, STEP_WIDTH / _rest_scale.x, dt)
+	_step_mount.reveal(1. - smoothstep(.28, .59, t))
+	_rider_shadow(1. - _step_mount.presence)
+	if t >= .94:
+		_finish_step()
+		_seat_pose.clear()
+		rig.transform = rest
+
+
+func _land_rider(dt: float, working: bool) -> void:
+	if _step_mount:
+		if not down and attack <= 0. and not _charge and bones.support.phase >= 1. and not working:
+			_drop_time += dt * (1. + 2. * motion)
+			_step_down(dt)
+			return
+		_finish_step()
+		_seat_pose.clear()
+		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
+		_rider_shadow(1.)
+		return
 	_drop_time += dt
 	_rider_shadow(1. - _departing_weight * pow(maxf(0., 1. - _drop_time / _fade_duration), 2.))
 	var cushion := .06
@@ -840,6 +881,8 @@ func _rise_to_saddle(dt: float) -> void:
 func set_mount(model: String, animate: bool = false) -> void:
 	if model == _mount_model:
 		return
+	_finish_step()
+	var step := animate and _takeoff.is_empty() and not jumping and not reduced_windup and motion < .1
 	_takeoff.clear()
 	_seat_pose.clear()
 	if mount and model.is_empty() and _seat_sampled and visible:
@@ -855,7 +898,10 @@ func set_mount(model: String, animate: bool = false) -> void:
 			mount.queue_free()
 		else:
 			mount.hoofbeat.disconnect(hoofbeat.emit)
-			mount.release(reduced_windup)
+			if step:
+				_step_mount = mount
+			else:
+				mount.release(reduced_windup)
 		mount = null
 		_mount_model = ""
 		if _seat_pose.is_empty():
@@ -896,6 +942,7 @@ func _process(dt: float) -> void:
 	if social.posing() and not _can_emote(true):
 		cancel_emote()
 	if not _seat_pose.is_empty() and not visible:
+		_finish_step()
 		_seat_pose.clear()
 		_rider_shadow(1.)
 		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
@@ -1199,7 +1246,7 @@ func _process(dt: float) -> void:
 			_seat_velocity = clampf((rig.position.y - previous_height) / dt, -6., 6.) if _seat_sampled else 0.
 			_seat_sampled = true
 	elif not _seat_pose.is_empty():
-		_land_rider(dt)
+		_land_rider(dt, working)
 	elif jumping:
 		rig.position.y = bones.leap.lift
 		if ground and dt > 0. and bones.leap.flight > 0. and bones.leap.flight < 1.:
@@ -1221,6 +1268,8 @@ func _process(dt: float) -> void:
 	attire._hem.ride = 1. if mount else 0.
 	if not _takeoff.is_empty():
 		attire._hem.ride = smoothstep(.06, .8, _mount_time / .5)
+	elif _step_mount:
+		attire._hem.ride = 1. - smoothstep(.14, .55, _drop_time)
 	elif not _seat_pose.is_empty():
 		attire._hem.ride = 1. - smoothstep(0., minf(.26, _drop_duration), _drop_time)
 	attire._hem.jump = bones.leap if jumping else null

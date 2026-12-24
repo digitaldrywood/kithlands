@@ -932,12 +932,27 @@ async function exerciseMount() {
     await page.keyboard.press("Space");
     await page.waitForTimeout(230);
   }
+  const step = process.argv.includes("--step-down")
+    ? await recordMotion()
+    : null;
   await toggle();
   if (landing) {
     await shot("waiting", 180);
     assert.equal(actions.length, 2, "Dismounted before landing");
   }
   await frame((f) => !f.mount.riding);
+  if (step) {
+    const start = Date.now();
+    await page.waitForTimeout(1250);
+    await step.session.send("Page.stopScreencast");
+    await step.session.detach();
+    for (const { time, data } of step.frames) {
+      if (time < start) continue;
+      const name = "step-" + String(time - start).padStart(4, "0") + ".jpg";
+      writeFileSync(join(dir, name), Buffer.from(data, "base64"));
+    }
+    assert(step.frames.some(({ time }) => time >= start + 950));
+  }
   if (process.argv.includes("--dismount-strip")) {
     await shot("release", 0);
     await shot("drop", 45);
