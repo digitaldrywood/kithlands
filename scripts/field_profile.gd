@@ -3069,7 +3069,9 @@ func _beyond_study() -> void:
 		anchors.clear()
 		for id in fronts:
 			var front: Vector3 = fronts[id]
-			if _paving and _deck_walk and id in ["brin", "oren"]:
+			if _landings and _deck_walk:
+				anchors[id] = Vector2(front.x + .25, front.z + 1.25)
+			elif _paving and _deck_walk and id in ["brin", "oren"]:
 				anchors[id] = Vector2(front.x, front.z + (.68 if id == "brin" else 0.))
 			elif _landings:
 				anchors[id] = Vector2(front.x + 3.9, front.z + 2.1)
@@ -3235,7 +3237,7 @@ func _beyond_study() -> void:
 				target.z -= 1.4
 		var walker = null
 		var was_processing := false
-		if _paving and _deck_walk and place in ["brin", "oren"]:
+		if _paving and _deck_walk and (_landings or place in ["brin", "oren"]):
 			var lead: Dictionary = game.state.party[int(game.state.leader)]
 			walker = game.actors[lead.id]
 			was_processing = walker.is_processing()
@@ -3246,6 +3248,8 @@ func _beyond_study() -> void:
 				walker._process(1. / 60.)
 			game.weather.track(game.state, game.actors)
 			target = Vector3(anchor.x, .30, anchor.y)
+			if _landings:
+				target.y += walker.ground.resident_height(walker.position)
 			print("PROFILE deck ", place, " at ", walker.position, " height ", walker.ground.sample(walker.position))
 		for view in angles:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)

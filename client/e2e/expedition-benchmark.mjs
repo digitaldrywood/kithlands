@@ -495,7 +495,7 @@ function deckContact(key, browserFile, nativeFile) {
       [624, 474, 496, 470],
       [890, 542, 748, 527],
     ],
-  }[key];
+  }[landings ? key.replace(/^[^-]+/, "oren") : key];
   if (!marks) return;
   const samples = (file) => {
     const pixels = execFileSync("magick", [
