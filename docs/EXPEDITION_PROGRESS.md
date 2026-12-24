@@ -12,6 +12,10 @@ Before 6534ba1f switching away from seated Alden moved the root 0.779 rig units 
 
 Headless field_emotes_test.gd covered 324 interruptions across nine heroes, three grades and 30, 60 and 120 Hz. It checked the first root and boot or fin step and completion after a switch, attack, jump or knockdown. The separate --edges run found up to 2.05 mm of penetration in 72 slope cases, within the 3 mm test tolerance. Headless field_jump_test.gd, npm test -- --maxWorkers=2 and npm run build passed.
 
+In [Chrome](proofs/expedition-interrupt-5HmxQKVJ/browser.webp) the columns show sitting, a jump initiated from sitting and walking away from another seated pose. Capture timing varies. A nearby guide partially obscures Fenn. Run node client/e2e/expedition-turn.mjs PORT --gestures --hero=ID on a profile build. Brin and Fenn also used --portrait --touch --reduced. The picker uses touch emulation and jumping still uses Space. Physical tablet testing remains open. Alden with --from-camp passed [three leader switches](proofs/expedition-interrupt-5HmxQKVJ/handoffs.webp).
+
+The release export passed the level five reload check and node client/e2e/expedition-loot.mjs 25342 --battle --click-loot. All nine Mac journeys and an in-place save reload passed. Five idle endpoints now serve the same pack and six saves compared byte for byte. Port 23410 retained its active session.
+
 ## December 24 · Holding a right click
 
 [At the market](proofs/expedition-harbor-FIGpsLKz/steering.webp) the top row shows the previous build and the bottom row shows ca58d296. The three columns show a free camera orbit, a stationary right press, then a drag. The camera starts at a different bearing in each run. Compare the first two poses within each row. Alden now holds his facing until the drag begins. [Bram opens trade](proofs/expedition-harbor-FIGpsLKz/trade.webp) on release.
