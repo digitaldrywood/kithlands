@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Automatic healing effects
+
+[Springkeeper Ripple](proofs/expedition-pulses-dlVH6iBz/pulse-0.webp) sends two bands of water around the ally who survives a blow. [Fen Druid Nectar](proofs/expedition-pulses-dlVH6iBz/pulse-1.webp) opens six golden petals on each recipient. Both use the existing support mesh with a separate clock so a follow-up can land while the original heal is still visible. Neither triggers a second cast. The server records the recipient, amount and source effect.
+
+Metal is above Chrome. Columns show the rise, crest, fade and reduced motion. I checked eight matched camera poses and effect ages. These are controlled frames at the market. Run FIELD_PULSE_STUDY=1 node client/e2e/expedition-benchmark.mjs PORT against a FIELD_PROFILE=1 web export. For Metal use FIELD_PULSE_STUDY=1 FIELD_BENCHMARK=1 FIELD_PROFILE=1 PROFILE_OUT=PREFIX FIELD_PORT=PORT bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720. Run godot --headless --path godot --script "$PWD/scripts/field_bloom_test.gd" and go test ./cmd/mill_preview -run '^TestFollowThroughHealingTalents$' -count=1 from server for event checks.
+
 ## December 24 · Healing between blasts
 
 [Two overlapping warnings](proofs/expedition-ripple-syD80v8j/ripple.webp) showed a net loss of 40 HP on the first hit and 69 HP overall. Alden went from 74 to 34 to 5 HP. The party forecast and rescue decisions count Ripple once, after a living ally takes damage. Healing talents now apply to Ripple and Nectar. Equipment contributes to the base spell once. [Potion preview and result](proofs/expedition-ripple-syD80v8j/potion.webp) show the same 30 HP. Drinking a potion and recovering out of combat leave spell bonuses available for the next heal. [Switching heroes mid-cast](proofs/expedition-ripple-syD80v8j/mend.webp) retained a single predicted Springwell.

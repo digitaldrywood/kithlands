@@ -118,6 +118,17 @@ func _run() -> void:
 	Bloom.distribute(actors, members, proc, false)
 	ally.free()
 	other.free()
+	for pulse in Bloom.PULSES:
+		for quiet in [false, true]:
+			Bloom.land(hero, mend, false, party)
+			Bloom.land(hero, tick.merged({"pulse": pulse}), quiet, party)
+			var response := hero.get_node("PulseResponse") as MeshInstance3D
+			check(response.mesh == heal.mesh and response.visible and heal.visible, "pulse suppressed the original spell")
+			check(response.material_override.get_shader_parameter("school") == Bloom.PULSES[pulse], "wrong pulse")
+			check(response.material_override.get_shader_parameter("still") == quiet, "reduced pulse")
+			check(not response.material_override.get_shader_parameter("subtle"), "pulse muted as recovery")
+			response.call("_process", 1.)
+			check(not response.visible and not response.is_processing(), "pulse did not retire")
 	hero.free()
 	await process_frame
 	print("Support bloom failures: ", failures)

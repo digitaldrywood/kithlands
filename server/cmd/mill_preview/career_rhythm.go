@@ -123,7 +123,7 @@ func (f *fieldSession) ripple(victim int) {
 		return
 	}
 	amount := f.rippleAmount(victim, f.Progress.HP[victim], nil)
-	if f.techniqueHeal(healer, victim, amount) {
+	if f.healPulse(healer, victim, amount, "ripple") {
 		f.rhythmEvent(healer, key, r.Name)
 	}
 }

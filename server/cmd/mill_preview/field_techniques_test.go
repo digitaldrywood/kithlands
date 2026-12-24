@@ -597,6 +597,14 @@ func TestFollowThroughHealingTalents(t *testing.T) {
 					f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
 					f.ripple(tank)
 				}
+				event := f.events[len(f.events)-1]
+				if id == "mira" {
+					event = f.events[len(f.events)-2]
+				}
+				effect := map[string]string{"mira": "ripple", "oren": "nectar"}[id]
+				if event.Pulse != effect || !event.Passive || event.Actor != "2" || event.Target != "0" || event.Amount != -predicted {
+					t.Fatalf("wrong recipient or follow-through: %+v", event)
+				}
 				if gain := f.Progress.HP[tank] - 1; gain != predicted {
 					t.Fatalf("expected %d healing, got %d", predicted, gain)
 				}

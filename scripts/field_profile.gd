@@ -515,6 +515,7 @@ func _tour() -> void:
 	var frontline := OS.get_environment("FIELD_SLASH_STUDY") == "1"
 	var chord_study := OS.get_environment("FIELD_CHORD_STUDY") == "1"
 	var final_study := OS.get_environment("FIELD_FINISHER_STUDY") == "1"
+	var pulse_study := OS.get_environment("FIELD_PULSE_STUDY") == "1"
 	var mend_study := OS.get_environment("FIELD_MEND_STUDY") == "1"
 	var ankle_fit := false
 	var brake_turn := false
@@ -555,6 +556,7 @@ func _tour() -> void:
 		chord_study = "chord_study=1" in flags
 		final_study = "finisher_study=1" in flags
 		mend_study = "mend_study=1" in flags
+		pulse_study = "pulse_study=1" in flags
 		ankle_fit = "ankle_turn=1" in flags
 		brake_turn = ankle_fit or "brake_turn=1" in flags
 		gather_turn = "gather_turn=1" in flags
@@ -696,7 +698,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or gather_turn or retarget or _tones or _backing or contact_study or frontline or chord_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or gather_turn or retarget or _tones or _backing or contact_study or frontline or chord_study or pulse_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -706,8 +708,8 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
-	if contact_study or mend_study or chord_study or frontline or final_study:
-		await _spell_study(chord_study, frontline, final_study, contact_study)
+	if contact_study or pulse_study or mend_study or chord_study or frontline or final_study:
+		await _spell_study(chord_study, frontline, final_study, contact_study, pulse_study)
 		return
 	if jump_study:
 		await _jump_study(jump_views, jump_modes)
@@ -1424,7 +1426,7 @@ func _brake_turn(ankle_fit: bool) -> void:
 			index += 1
 
 
-func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool) -> void:
+func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool, pulse_study: bool) -> void:
 	var hostile := chord or frontline or contact
 	game.set_process(false)
 	game.hud.hide()
@@ -1436,6 +1438,15 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 	var schools := [0, 1, 2, 3]
 	var prefix := "mend"
 	var response := "CastImpact" if hostile else "MendResponse"
+	if pulse_study:
+		prefix = "pulse"
+		response = "PulseResponse"
+		roles = ["ripple", "nectar"]
+		schools = [12, 13]
+		hit.passive = true
+		var focus: Vector3 = actor.global_position + Vector3.UP * .94
+		game.camera.global_position = focus + Vector3(1.5, 2.5, 5.)
+		_focus_study(focus)
 	if final_study:
 		prefix = "finisher"
 		response = "TalentResponse"
@@ -1472,7 +1483,9 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 			hit.kind = "attack"
 			prefix = "contact"
 	for index in roles.size():
-		if final_study:
+		if pulse_study:
+			hit.pulse = roles[index]
+		elif final_study:
 			hit.finisher = roles[index]
 		else:
 			source.class_name = roles[index]

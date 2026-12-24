@@ -17,6 +17,30 @@ const int CHORUS = 8;
 const int WELL = 9;
 const int BREACH = 10;
 const int ECHO = 11;
+const int RIPPLE = 12;
+const int NECTAR = 13;
+
+vec3 healing_wave(float t, float u, float side, float spin) {
+	float crest = sin(PI * u);
+	float lift = smoothstep(0., .92, t);
+	float angle = spin;
+	float radius;
+	float height;
+	if (school == RIPPLE) {
+		float band = mod(round(spin * 6. / TAU), 2.);
+		float rise = smoothstep(.12 * band, .86 + .12 * band, t);
+		angle += 2.12 * u + rise * .75;
+		radius = .41 + rise * (.61 - .24 * band) + (.094 - .08 * band) * side;
+		height = .12 + (.08 + .71 * band) * rise + .065 * crest + side * (.012 + .091 * band);
+		height += (.025 + .043 * band) * sin(angle * 3. - 4. * t);
+	} else {
+		angle += (u - .5) * .78 + .38 * lift;
+		float petal = pow(max(0., crest), .75);
+		radius = .27 + .59 * petal + .15 * lift + .095 * side * petal;
+		height = .16 + .64 * lift + (.26 + .43 * lift) * petal + side * .13 * petal;
+	}
+	return vec3(radius * cos(angle), height, radius * sin(angle));
+}
 
 vec3 talent_path(float t, float u, float side, float spin) {
 	float arc = sin(PI * u);
@@ -78,12 +102,19 @@ void vertex() {
 		float radius = 0.62 + 0.34 * fract(8.31 * p) + 0.14 * s;
 		float angle = spin + s * (guarded ? -0.25 : 1.0);
 		at = vec3(radius * cos(angle), 0.16 + s * (1.1 + seed), radius * sin(angle));
+		if (school == RIPPLE || school == NECTAR) {
+			float reach = .46 + s * (.37 + .25 * seed);
+			float y = school == RIPPLE ? .16 + 4. * s * (1. - s) * (.71 + .66 * seed) : 1.86 - s * s * (1.21 + .36 * seed);
+			at = vec3(reach * cos(angle), y, reach * sin(angle));
+		}
 		float size = (school == 2 ? 0.063 + seed * 0.09 : 0.035 + seed * 0.07) * sin(PI * s);
 		vec3 offset = vec3(side, (2.0 * u - 1.0) * (school == 2 ? 1.0 : 1.8), 0.0) * size;
 		at += transpose(mat3(MODELVIEW_MATRIX)) * offset;
 		if (still || subtle) {
 			strength = 0.0;
 		}
+	} else if (school == RIPPLE || school == NECTAR) {
+		at = healing_wave(t, u, side, spin);
 	} else if (school >= RECOVER) {
 		at = talent_path(t, u, side, spin);
 	} else if (guarded) {
@@ -140,7 +171,17 @@ void fragment() {
 	float y = abs(2.0 * UV.y - 1.0);
 	vec3 color;
 	float opacity;
-	if (school >= RECOVER) {
+	if (school == RIPPLE || school == NECTAR) {
+		vec3 tint = school == RIPPLE ? vec3(.015, .71, .99) : vec3(.99, .53, .026);
+		float d = spark > .5 ? length(UV * 2. - 1.) : y;
+		float rim = exp(-d * d * 21.);
+		color = mix(tint, vec3(.93, 1., .79), rim);
+		opacity = .56 * (1. - smoothstep(.12, 1., d)) + rim * .5;
+		if (spark < .5) {
+			opacity *= smoothstep(0., .1, min(x, 1. - x));
+		}
+		if (still) opacity *= .72;
+	} else if (school >= RECOVER) {
 		vec3 hue = school <= SHELTER ? vec3(.035, .91, .48) :
 			school <= BULWARK ? vec3(1., .5, .035) :
 			school <= WELL ? vec3(.065, .42, 1.) :

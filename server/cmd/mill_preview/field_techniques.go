@@ -376,7 +376,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		added := false
 		amount := k.nectarAmount(f, hits, true)
 		for i := range f.Progress.Size {
-			if pulse := f.nectarHealing(k.actor, i, f.Progress.HP[i], amount, nil); f.techniqueHeal(k.actor, i, pulse) {
+			if pulse := f.nectarHealing(k.actor, i, f.Progress.HP[i], amount, nil); f.healPulse(k.actor, i, pulse, k.Effect) {
 				added = true
 			}
 		}
@@ -490,6 +490,10 @@ func (f *fieldSession) giftHealth(source, target int, channel talentChannel, rat
 // A technique bonus has already been scaled by its rank. Avoid multiplying
 // healing passives again on this second portion of the original cast.
 func (f *fieldSession) techniqueHeal(source, target, amount int) bool {
+	return f.healPulse(source, target, amount, "")
+}
+
+func (f *fieldSession) healPulse(source, target, amount int, pulse string) bool {
 	if amount <= 0 || f.Progress.HP[target] <= 0 || !f.aidVisible(source, target) {
 		return false
 	}
@@ -497,7 +501,7 @@ func (f *fieldSession) techniqueHeal(source, target, amount int) bool {
 	if event.Amount == 0 {
 		return false
 	}
-	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend"})
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Pulse: pulse, Passive: pulse != ""})
 	return true
 }
 

@@ -5,6 +5,7 @@ const ImpactMesh := preload("res://impact_mesh.gd")
 const PAINT := preload("res://support_bloom.gdshader")
 const SCHOOLS := {"Oathkeeper": 1, "Field Alchemist": 2, "Fen Druid": 3}
 const FINISHERS := {"recover": 4, "shelter": 5, "retort": 6, "bulwark": 7, "chorus": 8, "well": 9, "breach": 10, "echo": 11}
+const PULSES := {"ripple": 12, "nectar": 13}
 static var shared: ArrayMesh
 var elapsed := 0.0
 var duration := 0.0
@@ -29,8 +30,11 @@ static func land(target: Node3D, hit: Dictionary, quiet: bool, party: Array = []
 	if target.hostile:
 		return
 	var key := "TalentResponse" if finisher else "GuardResponse" if guard else "MendResponse"
+	var pulse: int = PULSES.get(hit.get("pulse", ""), 0) if hit.kind == "mend" else 0
+	if pulse:
+		key = "PulseResponse"
 	var bloom = target.get_node_or_null(key)
-	var passive: bool = hit.get("passive", false)
+	var passive: bool = not pulse and hit.get("passive", false)
 	if not bloom:
 		bloom = new()
 		bloom.name = key
@@ -38,8 +42,8 @@ static func land(target: Node3D, hit: Dictionary, quiet: bool, party: Array = []
 	elif passive and bloom.visible:
 		# Small recovery ticks should never interrupt a full cast.
 		return
-	var school := finisher
-	if not finisher and not guard and not passive:
+	var school := pulse if pulse else finisher
+	if not school and not guard and not passive:
 		for member in party:
 			if member.id == hit.get("actor", ""):
 				school = SCHOOLS.get(member.get("class_name", ""), 0)
