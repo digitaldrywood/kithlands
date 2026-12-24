@@ -17,11 +17,6 @@ type impactDamage struct {
 	firstAt float64
 }
 
-func (f *fieldSession) simultaneousDamage(j int, at float64) impactDamage {
-	deadline := max(combatStep, at)
-	return f.impactWindow(j, deadline-impactTolerance, deadline+impactTolerance, nil, f.Shield)
-}
-
 func (f *fieldSession) survivesWarnings(j int, interrupted *foeState) bool {
 	hits := f.impactWindow(j, 0, math.Inf(1), interrupted, f.Shield)
 	return f.predictedDamage(j, hits.firstAt, hits) < f.Progress.HP[j]
@@ -46,11 +41,13 @@ func (f *fieldSession) forecastGuard(e *foeState, duration float64, tideHeal int
 
 func (f *fieldSession) guardOutcome(e *foeState, duration float64) guardForecast {
 	var outcome guardForecast
+	var party impactParty
+	impacts := party.window(f, f.orderedBlasts(), 0, max(combatStep, e.Remaining)+impactTolerance, nil, max(f.Shield, duration))
 	for j := range f.Progress.Size {
 		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 			continue
 		}
-		hits := f.impactWindow(j, 0, max(combatStep, e.Remaining)+impactTolerance, nil, max(f.Shield, duration))
+		hits := impacts[j]
 		damage := f.predictedDamage(j, hits.firstAt, hits)
 		if damage >= f.Progress.HP[j] {
 			outcome.casualties++
@@ -62,8 +59,8 @@ func (f *fieldSession) guardOutcome(e *foeState, duration float64) guardForecast
 }
 
 func (f *fieldSession) impactWindow(j int, start, end float64, interrupted *foeState, shield float64) impactDamage {
-	var sequence impactSequence
-	return sequence.window(f, j, f.orderedBlasts(), start, end, interrupted, shield)
+	var party impactParty
+	return party.window(f, f.orderedBlasts(), start, end, interrupted, shield)[j]
 }
 
 func (f *fieldSession) orderedBlasts() []*foeState {
@@ -87,7 +84,7 @@ type impactSequence struct {
 	intercede float64
 }
 
-func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, guarded bool) int {
+func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, power int, guarded bool) int {
 	if seq.loss == 0 {
 		seq.balance = f.talentBalance(j)
 		if seq.intercede == 0 {
@@ -95,7 +92,7 @@ func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, guarded bool
 		}
 	}
 	hp := f.Progress.HP[j] + seq.healing - seq.loss
-	damage := f.hitValue(e, j, hp, f.announcedPower(e), true, guarded, &seq.balance)
+	damage := f.hitValue(e, j, hp, power, true, guarded, &seq.balance)
 	if seq.loss == 0 && coversImpact(seq.intercede, e.Remaining) {
 		seq.loss = f.intercedeDamage(damage)
 	} else {
@@ -111,28 +108,55 @@ type rescueWindow struct {
 }
 
 func (w rescueWindow) survives(f *fieldSession, j, hp int, intercede float64) bool {
-	seq := impactSequence{healing: hp - f.Progress.HP[j], intercede: intercede}
-	seq.window(f, j, w.warnings, 0, max(combatStep, w.at)+impactTolerance, nil, f.Shield)
-	return seq.loss < hp
+	var party impactParty
+	party[j] = impactSequence{healing: hp - f.Progress.HP[j], intercede: intercede}
+	party.window(f, w.warnings, 0, max(combatStep, w.at)+impactTolerance, nil, f.Shield)
+	return party[j].loss < hp
 }
 
-func (seq *impactSequence) window(f *fieldSession, j int, warnings []*foeState, start, end float64, interrupted *foeState, shield float64) impactDamage {
-	var hits impactDamage
+type impactParty [enemyID]impactSequence
+
+func (party *impactParty) blast(f *fieldSession, e *foeState, shield float64) (damage [enemyID]int) {
+	var exposed [enemyID]bool
+	count := 0
+	for j := range f.Progress.Size {
+		if party[j].loss < f.Progress.HP[j]+party[j].healing && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+			exposed[j] = true
+			count++
+		}
+	}
+	if count == 0 {
+		return damage
+	}
+	power := f.blastPower(e, f.overlapBonus(count))
+	for j, hit := range exposed {
+		if hit {
+			guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())
+			damage[j] = party[j].add(f, j, e, power, guarded)
+		}
+	}
+	return damage
+}
+
+func (party *impactParty) window(f *fieldSession, warnings []*foeState, start, end float64, interrupted *foeState, shield float64) (hits [enemyID]impactDamage) {
 	for _, e := range warnings {
 		deadline := max(combatStep, e.Remaining)
 		if deadline > end {
 			break
 		}
-		if e == interrupted || deadline < start || !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+		if e == interrupted || deadline < start {
 			continue
 		}
-		guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())
-		damage := seq.add(f, j, e, guarded)
-		if hits.total == 0 {
-			hits.first = damage
-			hits.firstAt = e.Remaining
+		for j, damage := range party.blast(f, e, shield) {
+			if damage == 0 {
+				continue
+			}
+			if hits[j].total == 0 {
+				hits[j].first = damage
+				hits[j].firstAt = e.Remaining
+			}
+			hits[j].total += damage
 		}
-		hits.total += damage
 	}
 	return hits
 }
@@ -149,8 +173,19 @@ func (f *fieldSession) predictedDamage(j int, at float64, hits impactDamage) int
 }
 
 func (f *fieldSession) impactLoss(j int, at float64) int {
-	hits := f.simultaneousDamage(j, at)
-	return f.predictedDamage(j, hits.firstAt, hits)
+	deadline := max(combatStep, at)
+	var party impactParty
+	before := 0
+	for _, e := range f.orderedBlasts() {
+		if e.Remaining > deadline+impactTolerance {
+			break
+		}
+		party.blast(f, e, f.Shield)
+		if max(combatStep, e.Remaining) < deadline-impactTolerance {
+			before = party[j].loss
+		}
+	}
+	return party[j].loss - before
 }
 
 func (f *fieldSession) lethalImpact(j int, at float64) bool {
@@ -173,15 +208,14 @@ func (next impactNotice) precedes(current impactNotice, slot int, selected bool)
 
 func (f *fieldSession) forecast(frame *fieldFrame) {
 
-	var sequence [len(f.Members)]impactSequence
+	var sequence impactParty
 	for _, e := range f.orderedBlasts() {
 		deadline := max(combatStep, e.Remaining)
-		for j := range frame.Party {
-			if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+		for j, damage := range sequence.blast(f, e, f.Shield) {
+			if damage == 0 {
 				continue
 			}
 			guarded := f.guarded(j) && f.shieldCoversImpact(e)
-			sequence[j].add(f, j, e, guarded)
 			m := &frame.Party[j]
 			if m.Impact == 0 {
 				m.Impact = e.Remaining

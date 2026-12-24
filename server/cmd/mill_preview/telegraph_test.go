@@ -451,3 +451,53 @@ func TestIntercedeAfterSafeHaven(t *testing.T) {
 		}
 	}
 }
+
+func TestTempestImpactAfterCompanionFalls(t *testing.T) {
+	for _, delay := range []float64{.04, .09} {
+		f := marchingTrio(t)
+		f.awardXP(5020)
+		trainNode(t, f, "alden", 1)
+		f, first := startProfileFight(t, f)
+		f.Tempest = true
+		second := &f.Foes[1]
+		second.point, second.Chasing = first.point, true
+		f.world.Patrols[1].point = second.point
+		for j := range f.Progress.Size {
+			f.Mana[j] = 0
+		}
+		f.Progress.HP[striker] = 1
+		f.Members[healer] = f.anchor().add(point{X: -2})
+		f.markCast(first, f.combatSpec(first.fieldEnemy).Cast, .02, 1, f.anchor())
+		f.markCast(second, f.combatSpec(second.fieldEnemy).Cast, delay, 1, f.anchor())
+		hp := f.incomingDamage(first, tank, f.announcedPower(first), true, false) + f.incomingDamage(second, tank, f.announcedPower(second), true, false) - 2
+		if hp > f.member(f.Progress, tank).MaxHP || !f.tempestActive() || f.talent(tank, "heavy") == 0 {
+			t.Fatal("expected a trained tank able to survive both blasts", hp)
+		}
+		f.Progress.HP[tank] = hp
+		before := partyFractions(f)
+		warning := f.frame(false).Party[tank]
+		survives := f.survivesWarnings(tank, nil)
+		losses := f.nextImpactLosses(0, nil)
+		closing := f.impactLoss(tank, delay)
+		if before != partyFractions(f) {
+			t.Fatal("warning spent damage reduction")
+		}
+		f.fight(combatStep)
+		if f.Progress.HP[striker] != 0 || f.Progress.HP[tank] <= 0 {
+			t.Fatal("expected only the striker to fall", f.Progress.HP)
+		}
+		if delay > combatStep {
+			if warning.ImpactDamage != hp-f.Progress.HP[tank] {
+				t.Fatal("incorrect opening hit", warning.ImpactDamage, hp-f.Progress.HP[tank])
+			}
+			if closing != warning.ImpactTotal-warning.ImpactDamage {
+				t.Errorf("closing hit %d, expected %d", closing, warning.ImpactTotal-warning.ImpactDamage)
+			}
+			f.fight(combatStep)
+		}
+		lost := hp - f.Progress.HP[tank]
+		if lost >= hp || max(warning.ImpactDamage, warning.ImpactTotal) != lost || warning.ImpactLethal || warning.ChainLethal || !survives || losses != 1 {
+			t.Errorf("second hit at %.2fs, warned %d/%d, survived forecast %t, predicted downs %d, actual loss %d from %d HP", delay, warning.ImpactDamage, warning.ImpactTotal, survives, losses, lost, hp)
+		}
+	}
+}

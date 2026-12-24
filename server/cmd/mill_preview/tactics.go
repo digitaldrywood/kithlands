@@ -275,6 +275,10 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 }
 
 func (f *fieldSession) announcedPower(e *foeState) int {
+	return f.blastPower(e, f.overlapPower(point{e.AOEX, e.AOEZ}, e.Radius))
+}
+
+func (f *fieldSession) blastPower(e *foeState, overlap int) int {
 	spec := f.combatSpec(e.fieldEnemy)
 	extra := 0
 	if e.Aftershock {
@@ -289,7 +293,7 @@ func (f *fieldSession) announcedPower(e *foeState) int {
 		}
 	}
 	if f.tempestActive() {
-		extra += f.rules.Tempest.Power + f.overlapPower(point{e.AOEX, e.AOEZ}, e.Radius)
+		extra += f.rules.Tempest.Power + overlap
 	}
 	return spec.Power + e.Level + extra
 }
@@ -349,9 +353,11 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill,
 
 func (f *fieldSession) nextImpactLosses(shield float64, interrupted *foeState) int {
 	lost := 0
+	var party impactParty
+	impacts := party.window(f, f.orderedBlasts(), 0, combatStep+impactTolerance, interrupted, shield)
 	for j := range f.Progress.Size {
 		if hp := f.Progress.HP[j]; hp > 0 {
-			hits := f.impactWindow(j, 0, combatStep+impactTolerance, interrupted, shield)
+			hits := impacts[j]
 			if f.predictedDamage(j, hits.firstAt, hits) >= hp {
 				lost++
 			}
@@ -548,7 +554,7 @@ func (f *fieldSession) triageBelow(i, threshold int) int {
 
 func (f *fieldSession) rescuePatient(i int, canSave func(int, rescueWindow) bool) int {
 	warnings := f.orderedBlasts()
-	var sequence [enemyID]impactSequence
+	var sequence impactParty
 	var pending [3]impactDamage
 	var deadline float64
 	for index, e := range warnings {
@@ -556,13 +562,14 @@ func (f *fieldSession) rescuePatient(i int, canSave func(int, rescueWindow) bool
 			continue
 		}
 		deadline = max(combatStep, e.Remaining)
+		nextHits := sequence.window(f, warnings[index:], deadline-impactTolerance, deadline+impactTolerance, nil, f.Shield)
 		for j := range f.Progress.Size {
 			hits := &pending[j]
 			hp := f.Progress.HP[j]
 			if f.predictedDamage(j, hits.firstAt, *hits) >= hp {
 				continue
 			}
-			next := sequence[j].window(f, j, warnings[index:], deadline-impactTolerance, deadline+impactTolerance, nil, f.Shield)
+			next := nextHits[j]
 			if next.total == 0 {
 				continue
 			}

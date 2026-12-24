@@ -93,6 +93,13 @@ func (f *fieldSession) overlapPower(center point, radius float64) int {
 			count++
 		}
 	}
+	return f.overlapBonus(count)
+}
+
+func (f *fieldSession) overlapBonus(count int) int {
+	if !f.tempestActive() {
+		return 0
+	}
 	return max(0, count-1) * f.rules.Tempest.Overlap
 }
 
