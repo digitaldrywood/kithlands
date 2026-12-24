@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Nine arrival pairs
+
+At 2042b03d, all 18 Metal and Chrome views matched camera pose, field of view, dimensions and active fog settings. Each row shows Metal and Chrome with the HUD, followed by Metal and Chrome without it. [Alden, Rook and Mira](proofs/expedition-arrivals-4eFQy804/alden.webp), [Brin, Kest and Fenn](proofs/expedition-arrivals-4eFQy804/brin.webp) and [Vara, Oren and Sol](proofs/expedition-arrivals-4eFQy804/vara.webp) use the same traveller in staged noon views. Alden’s banner stays clear of the minimap. Chrome renders Vara’s plaza a brighter blue. These captures test the regional renderer, not the starting quest for each race.
+
+Set FIELD_PROFILE=1, FIELD_BENCHMARK=1 and FIELD_ALL_ARRIVALS=1 on the Mac route with PROFILE_OUT set to a fresh prefix and --resolution 1280x720. Run the Web profile export with FIELD_ALL_ARRIVALS=1 node client/e2e/expedition-benchmark.mjs PORT and repeat with --compare-arrivals REPORT METAL_LOG PREFIX instead of PORT. The verifier checks matching revisions, different images, HUD visibility and fog density. Only regions using depth fog compare depth endpoints and curve. Comparing an unused distance in Alden initially gave a false mismatch.
+
+[Field measurements](proofs/expedition-arrivals-4eFQy804/arrival.csv) recorded Chrome near 60 FPS. In a [repeat without the Chrome route](proofs/expedition-arrivals-4eFQy804/native-repeat.csv), offscreen Metal still dropped from 60 to 43.4 FPS during Brin’s second view. The 95th percentile frame time reached 84.8 ms in Kest. This run shared the machine with Go tests. It does not isolate the cause or measure performance in the foreground.
+
 ## December 24 · Fog over the crossings
 
 At 1f13ce7d all four Confluence districts use depth fog. The camera blends the range, density and falloff over the 32 metres around each crossing. The homelands retain their own fog modes. Compare [Fenn to Oren](proofs/expedition-haze-SIBEGYdz/pass5.webp), [Oren to Rook](proofs/expedition-haze-SIBEGYdz/pass9.webp) and [Rook to Brin](proofs/expedition-haze-SIBEGYdz/pass13.webp). Each row is one approach, with Metal before and after followed by Chrome before and after. The largest median brightness difference between renderers across these six approaches was 7 on a 255 point scale. The horizon and particle effects still switch by district.
