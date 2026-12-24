@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · River guardian phases
+
+At d997000b, Lockjaw's moving spray widens with each phase. The Collector unfolds a fan of coins and then six blades. [Offscreen Metal](proofs/expedition-river-FRdtNErE/reset.webp) shows the same two actors across three casts and disengagement. Chrome checked 134 forms in 92 frames with FIELD_PROFILE=1 FIELD_ENEMY_FORMS=1 and node client/e2e/expedition-benchmark.mjs 24685. Inspect the river guardians from the [front](proofs/expedition-river-FRdtNErE/front.webp), [side](proofs/expedition-river-FRdtNErE/side.webp), [rear](proofs/expedition-river-FRdtNErE/rear.webp) and [strike angle](proofs/expedition-river-FRdtNErE/strike.webp). The side view makes the coin fan harder to distinguish than the three-quarter view.
+
+Run node client/e2e/expedition-party-battle.mjs 24683 --lockjaw --lockjaw-phase=3 against a build-only export, then repeat with 2 and 1. The test puts the boss at the threshold in a disposable save. Compare [Silt surge](proofs/expedition-river-FRdtNErE/party1.webp), [Backwash](proofs/expedition-river-FRdtNErE/party2.webp) and [Flood mark](proofs/expedition-river-FRdtNErE/party3.webp). The initial passive run lost Rook and Mira to [Aftershock](proofs/expedition-river-FRdtNErE/aftershock.webp). Using Daze on 5 [interrupted the follow-up](proofs/expedition-river-FRdtNErE/after.webp) and left the party at 24, 13 and 16 HP.
+
+The 24683 browser core totals 21,213,469 Brotli bytes plus 13,792,539 bytes for the common field archive. field_scene_test.gd decoded 47 scenes from the release and world_pack_test.gd verified 11 archives with 463 distinct models, including the frontier machinery. Blender reproduced all four GLBs with python3 scripts/rebuild_field_art.py --only river_guardians. The signed local Mac build passed all nine hero starts and the installed app passed a creation, quest and reload check.
+
 ## December 23 · Boss label clearance
 
 [Ten bosses through 27 phases](proofs/expedition-crowns-28x9LcH2/phases.webp) shows each boss at the same angle in offscreen Metal. Each row advances through its phases, then returns to the opening form for the remaining columns. The name stays above the largest headdress without moving the point where attacks land. The study uses a stationary camera. Steep views and crowded encounters still need separate checks.
