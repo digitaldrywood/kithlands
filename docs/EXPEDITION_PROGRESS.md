@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Guarding against small hits
+
+At 670b0ab1, Hold the ford reduced 100 guarded one-point hits to 94 damage. Before the change the same test took 100 damage. A full block keeps Intercede available and leaves Ripple unused. The forecast carries fractional protection through a full block without spending the player's balance.
+
+From server, go test ./cmd/mill_preview -run '^Test(Talent|Guard|Hybrid|Ripple|Intercede|Impact|Telegraph)' -count=1 -v passed 109 top-level tests. The balance simulation and nine Mac origins passed. Run node client/e2e/expedition-talents.mjs 25476 FIXTURE --percent --combined with a disposable TestPartyFixture company. [The fifth rank](proofs/expedition-speed-WRQH2NIR/fifth.webp) shows 10% primary damage and 15% including Broad Arc. The trained ranks survived reload. Ten untrained strikes at simulated level 50 dealt 650 damage. Each rank added 13 to that total. The playable cap remains 15.
+
 ## December 24 · Loading towns without optional artwork
 
 At b04990cc, returning to Confluence requested 22,605,197 archive bytes and Sunwash requested 21,337,341. Both previously requested 24,070,376. These are manifest sizes for requested packs only. With both panel art archives blocked, the engineer reached Caravan halt and stayed there after reload, and the party survived Lockjaw’s Silt surge. [Chrome captures](proofs/expedition-speed-WRQH2NIR/towns.webp) show the cage and surge above, recovery after a corrupt archive and a cold Glasshouse Hollow arrival below.
