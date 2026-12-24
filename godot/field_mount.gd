@@ -462,7 +462,8 @@ class Leg:
 			yaw = lerpf(stop_yaw, yaw, release)
 		if mount._redirecting <= 0. and (mount._recovering > 0. or mount._gait_change > 0.):
 			var dt: float = mount._step_time
-			contact = last_contact.move_toward(contact, (7.5 if mount._gait_change > 0. else 9.) * dt)
+			var limit := 7.5 if mount._gait_change > 0. or walk > .5 else 9.
+			contact = last_contact.move_toward(contact, limit * dt)
 			toe = move_toward(last_toe, toe, (8. if mount._gait_change > 0. else 15.) * dt)
 			yaw = move_toward(last_yaw, yaw, 10. * dt)
 		goal = contact - sole
@@ -796,6 +797,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		_braced_jump = true
 		for leg in _legs:
 			leg.prepare_stop(true)
+	var resuming := not leap and (_braking >= 0. or _pivot >= 0.) and _walk > .5 and speed > .06
 	var landing := leap != null and leap.flight >= 1.
 	if (leap and not landing) or speed > .06:
 		_braking = -1.
@@ -807,10 +809,10 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			var left_first := left.contact.y > right.contact.y or (left.contact.y == right.contact.y and left.fore)
 			left.prepare_stop(left_first)
 			right.prepare_stop(not left_first)
-			if landing:
+			if landing or _walk > .5:
 				var support := right if left_first else left
 				support.stop_delay = Leg.SETTLE_STEP
-				if support.fore and not _moving:
+				if landing and support.fore and not _moving:
 					support.stop_from.y = 0.
 					support.stop_toe = 0.
 	if _braking >= 0.:
@@ -844,17 +846,21 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		if not leap and _weight >= .01 and absf(target_walk - _walk) > .01:
 			_gait_change = .21
 		_walk = target_walk if _weight < .01 else move_toward(_walk, target_walk, dt * 3.)
-	if _grip and not leap and _weight < .01:
+	if _grip and not leap and (_weight < .01 or resuming):
 		if absf(travel.x) > .5 * distance:
 			_redirecting = .28
 		var lateral_start := smoothstep(0., .6, absf(travel.x) / distance)
 		_cycle = lerpf(.09 * (1. - lateral_start), .18, _walk)
 		_cycle = lerpf(_cycle, .31, _rein_back)
+		if resuming and _walk == 1. and _rein_back == 0.:
+			var left_hind := _legs[0].contact.y <= _legs[2].contact.y
+			var left_fore := _legs[1].contact.y <= _legs[3].contact.y
+			_cycle = (.375 if left_fore else .125) if left_hind else (.625 if left_fore else .875)
 		for leg in _legs:
 			leg.planted = true
 			leg.first_stance = true
 			leg.anchor = _previous_pose * leg.contact
-			leg.heading = _bearing
+			leg.heading = _bearing + leg.yaw
 	_bearing = facing
 	_previous_pose = global_transform
 	var stride := lerpf(lerpf(2.28, 3.48, smoothstep(2., 6.2, speed)), 1.44, _walk)

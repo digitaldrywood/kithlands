@@ -629,12 +629,13 @@ func _run() -> void:
 			return
 	var running_landings := "--run-landings" in OS.get_cmdline_user_args()
 	var walking_landings := "--walk-landings" in OS.get_cmdline_user_args()
+	var interrupted := "--interrupted-turns" in OS.get_cmdline_user_args()
 	var uneven_turns := "--uneven-turns" in OS.get_cmdline_user_args()
 	var walking_turns := uneven_turns or "--walk-turns" in OS.get_cmdline_user_args()
 	var steering := "--steer-landings" in OS.get_cmdline_user_args()
 	var stop_on_contact := "--landing-stops" in OS.get_cmdline_user_args()
 	var all := OS.get_cmdline_user_args().is_empty()
-	if running_landings or walking_landings or walking_turns or steering or stop_on_contact or all:
+	if interrupted or running_landings or walking_landings or walking_turns or steering or stop_on_contact or all:
 		for card in CAREERS.roster():
 			var model: String = economy.mounts[card.id].model
 			var rider := ACTOR.new()
@@ -651,6 +652,9 @@ func _run() -> void:
 				if stop_on_contact or all:
 					_contact_stop(rider, profile, model, rate, soles)
 					_landing_stop(rider, profile, model, rate, soles)
+				if interrupted or all:
+					for pause in [1, 2, 3, 4, 5]:
+						_bend_contact(rider, model, rate, soles, 1.4674, true, card.id, pause)
 				if walking_turns or all:
 					for speed in [.36, .72, 1.4674, 2.5]:
 						_bend_contact(rider, model, rate, soles, speed, uneven_turns)
@@ -2609,8 +2613,10 @@ func _braking(actor: ACTOR, model: String, rate: int, soles: Dictionary) -> void
 	check(slide < .08 and peak < 9. and settled < .002 and supports > 3 * rate, label)
 
 
-func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, speed := 6.67, uneven := false, homeland := "") -> void:
+func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, speed := 6.67, uneven := false, homeland := "", hold_ticks := 0) -> void:
 	var dt := 1. / rate
+	var stop := 16 * (rate / 10)
+	var resume := stop + hold_ticks * (rate / 10)
 	var saddle = actor.mount
 	var start := actor.transform
 	var peak := 0.
@@ -2650,13 +2656,21 @@ func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, sp
 				dt = [.5, 1.75, .75][tick % 3] / rate
 			var yaw: float = sign_turn * 2.4 * dt
 			if speed < 6.67:
-				if tick >= rate and tick < 3 * rate:
-					bearing += yaw
-				actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, bearing)
+				var paused := tick >= stop and tick < resume
+				if tick >= rate and tick < 3 * rate and not paused:
+					bearing += -yaw if hold_ticks and tick >= resume else yaw
+				if not paused:
+					actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, bearing)
 				if tick % (rate / 10) == 0:
 					actor._stride.sample()
-					actor.goal += actor.manual_heading * speed * .1
+					if not paused:
+						actor.goal += actor.manual_heading * speed * .1
 				actor._process(dt)
+				if hold_ticks and tick == resume - 1:
+					var remaining := actor.goal - actor.position
+					check(Vector2(remaining.x, remaining.z).length() < .01, model + " did not halt")
+				if hold_ticks and tick == rate * 4 - 1:
+					check(absf(angle_difference(actor.rotation.y, bearing)) < .01, model + " did not finish turn")
 			else:
 				var travel := Vector3.BACK * speed * dt
 				actor.rotation.y += yaw
@@ -2701,6 +2715,8 @@ func _bend_contact(actor: ACTOR, model: String, rate: int, soles: Dictionary, sp
 		actor.ring.basis = Basis.IDENTITY
 		saddle.basis = Basis.IDENTITY
 	var label := "%s %d Hz %.2f m/s turn slide %.4f m/s, clearance %.3f m, swing %.3f m/s" % [model, rate, speed, peak, span, swing]
+	if hold_ticks:
+		label += " pause %d ms" % (100 * hold_ticks)
 	if uneven:
 		label += " rider contact " + str(fit)
 		check(fit[fit.max_axis_index()] < .002, label)
