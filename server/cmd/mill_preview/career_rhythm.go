@@ -232,7 +232,8 @@ func (f *fieldSession) prioritizeHeal(i int, target *foeState, canHit bool) bool
 	if !canHit {
 		return true
 	}
-	if target.HP <= f.healerStrike(i) {
+	damage, _ := f.projectAttack(i, target, f.healerStrike(i), "attack")
+	if target.HP <= damage {
 		return false
 	}
 	return hp*3 < capHP || f.Cooldowns["solo-mend"] <= 0

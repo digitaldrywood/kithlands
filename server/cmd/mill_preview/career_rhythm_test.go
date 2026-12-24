@@ -177,3 +177,46 @@ func TestCareerSoloMend(t *testing.T) {
 		t.Fatal("critical HP ignored")
 	}
 }
+
+func TestCareerSoloMendDamageThreshold(t *testing.T) {
+	f := fresh(t)
+	f.changeClass("alden:spring")
+	f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])
+	f.Progress.HP[0] = 1
+	enemy := &foeState{}
+	enemy.Chasing = true
+	base := f.healerStrike(0)
+	check := func(name string, hp int, heal bool) {
+		t.Helper()
+		enemy.HP, enemy.MaxHP = hp, hp
+		before := partyFractions(f)
+		for range 2 {
+			if got := f.automaticPatient(0, enemy, 100); (got == 0) != heal {
+				t.Errorf("%s at %d HP: chose patient %d, expected heal %t", name, hp, got, heal)
+			}
+		}
+		if before != partyFractions(f) {
+			t.Fatal("choosing a patient consumed the bonus")
+		}
+	}
+	check("ordinary", base, false)
+	check("ordinary", base+1, true)
+	f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: 30}
+	check("weak", base, true)
+	f.Afterlife = nil
+	for range 5 {
+		trainNode(t, f, "alden", talentIndex(2, 12))
+	}
+	check("River bend", base+1, false)
+	check("River bend", base+2, true)
+	f.Equipment = append(f.Equipment, fieldItem{OwnerID: "alden", Slot: "main_hand", Equipped: true, Power: 5})
+	check("River bend with weapon", base+6, false)
+	foe := positionParty(f, point{X: 2})
+	foe.HP, foe.MaxHP = base+6, base+6
+	f.Mana[0] = 100
+	f.Attack[0] = 0
+	f.fight(.01)
+	if foe.HP != 0 || f.Mana[0] != 100 {
+		t.Fatalf("expected a killing strike without spending mana, enemy HP %d, mana %v", foe.HP, f.Mana[0])
+	}
+}
