@@ -2,6 +2,8 @@
 
 ## December 24 · Canter steering
 
+[Oren’s Elder Groveback in Hearthvale](proofs/expedition-steering-bY7jIAPD/market.webp) turns both ways in Chrome. Run KITHLANDS_RIDER=oren node client/e2e/expedition-mount.mjs PORT --turn --canter-lead. The route bought the mount for 100 gold, rode 9.36 metres in the measured stretch, jumped, steered, dismounted and remounted. These are gameplay frames. The fixed-rate test below measures foot movement separately.
+
 At 30 Hz a rider turning at 12 radians per second rotates 0.4 radians each frame. That exceeded the old 0.35 cutoff for a sudden orientation change. The mounts now keep contact during normal steering and use shorter recovery steps on sharp turns. The limit still rejects a quarter turn in a single frame and a two-metre teleport.
 
 [Before](proofs/expedition-steering-bY7jIAPD/baseline.txt) at 7df06e7d every mount dropped four frames of grip at 30 Hz. [After](proofs/expedition-steering-bY7jIAPD/steering.txt), none did. Peak slip between consecutive grounded samples fell from 18.580 to 0.001 m/s across 27 simulations. Each uses the rider’s normal animation update at 30, 60 or 120 Hz and sends a new destination ten times a second. [Metal frames](proofs/expedition-steering-bY7jIAPD/turns.webp) show ticks 29, 31, 33, 37 and 43 at 30 Hz, ordered by founder from Alden to Vara. The first turn starts at tick 30. The studio camera follows the rider.
