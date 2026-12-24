@@ -546,7 +546,7 @@ func (f *fieldSession) triageBelow(i, threshold int) int {
 	return f.patientBelow(i, critical, threshold)
 }
 
-func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactDamage) bool) int {
+func (f *fieldSession) rescuePatient(i int, canSave func(int, rescueWindow) bool) int {
 	warnings := f.orderedBlasts()
 	var sequence [enemyID]impactSequence
 	var pending [3]impactDamage
@@ -570,7 +570,7 @@ func (f *fieldSession) rescuePatient(i int, canSave func(*foeState, int, impactD
 				hits.first, hits.firstAt = next.first, next.firstAt
 			}
 			hits.total += next.total
-			if hits.total >= hp && f.aidVisible(i, j) && canSave(e, j, *hits) {
+			if hits.total >= hp && f.aidVisible(i, j) && canSave(j, rescueWindow{warnings: warnings, at: e.Remaining, hits: *hits}) {
 				return j
 			}
 		}
@@ -616,26 +616,26 @@ func (f *fieldSession) recoveredBeforeImpact(i int, remaining, dt, impact float6
 }
 
 func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime func(float64) bool) int {
-	return f.rescuePatient(i, func(e *foeState, j int, hits impactDamage) bool {
-		if inTime != nil && !inTime(e.Remaining) {
+	return f.rescuePatient(i, func(j int, w rescueWindow) bool {
+		if inTime != nil && !inTime(w.at) {
 			return false
 		}
 		hp, maxHP := f.Progress.HP[j], f.member(f.Progress, j).MaxHP
 		if hp >= maxHP || hp*100 > threshold*maxHP {
 			return false
 		}
-		damage := f.predictedDamage(j, hits.firstAt, hits)
-		if damage < hp {
+		if f.predictedDamage(j, w.hits.firstAt, w.hits) < hp {
 			return false
 		}
-		if !basic && level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" && coversImpact(f.rules.Apprentice["oath"].Seconds, hits.firstAt) {
-			damage = f.protectedDamage(hits)
-		}
+		var intercede float64
 		amount := basicHealAmount(level)
 		if !basic {
 			amount = f.singleMend(i, level, j)
+			if level >= f.rules.ApprenticeLevel && f.hero(f.Lineup[i]).ClassID == "oath" {
+				intercede = f.rules.Apprentice["oath"].Seconds
+			}
 		}
-		return damage < f.healthAfterMend(i, j, amount)
+		return w.survives(f, j, f.healthAfterMend(i, j, amount), intercede)
 	})
 }
 

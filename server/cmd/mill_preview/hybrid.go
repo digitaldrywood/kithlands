@@ -90,9 +90,10 @@ func (f *fieldSession) intercede(i int, automatic bool) {
 		amounts := f.mendAmounts(i, f.heroLevel(f.Lineup[i]), true, true)
 		projected := *f
 		projected.Progress = f.projectHealing(i, amounts, 0)
-		rescue := projected.rescuePatient(i, func(_ *foeState, j int, hits impactDamage) bool {
+		rescue := projected.rescuePatient(i, func(j int, w rescueWindow) bool {
 			hp := projected.Progress.HP[j]
-			return coversImpact(f.veilDuration(i), hits.firstAt) && hits.total >= hp && f.protectedDamage(hits) < hp
+			duration := f.veilDuration(i)
+			return coversImpact(duration, w.hits.firstAt) && w.survives(&projected, j, hp, duration)
 		})
 		if rescue >= 0 {
 			j = rescue

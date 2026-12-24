@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · When a heal changes the next hit
+
+Automatic healers now replay the announced attacks through the threatened hit using the health that the heal would actually restore. Healing Rook above half health disables Cinder Skin. When that leaves Rook with zero HP, the healer can save Alden instead. One extra point puts Rook first again. A second test checks an Oathkeeper whose first protected hit keeps Safe Haven inactive for the second hit.
+
+Both tests failed with the Go files from 8a4a8f68 supplied through go test -overlay. From server, go test ./cmd/mill_preview -run '^Test(IntercedeAfterSafeHaven|RescueAfterCinderSkin)$' -count=5 passed after the fix. Also ran go test ./cmd/mill_preview -run 'Test(RescueAfterCinderSkin|Impact|Oathkeeper|TalentResolve|IncomingMend|BasicHeal|Hybrid|Intercede|TideTalentForecast|Profile|Interrupt)' -count=1, go vet ./cmd/mill_preview and make balance-sim from the repository root for the simulator.
+
+In the separate Iron Steward drill, hand control from Mira to Rook at 60 HP facing 76 damage. Mira starts Springwell automatically and Rook survives at 3 HP. Compare [desktop](proofs/expedition-triage-007EcwsB/desktop.webp) and [emulated touch](proofs/expedition-triage-007EcwsB/tall.webp). Run node client/e2e/expedition-party-battle.mjs 24707 --chain --rescue with and without --tall on the isolated build.
+
 ## December 23 · Choosing who survives a group heal
 
 Glasshouse Tide and automatic Intercede now project healing in party order before calculating incoming damage. An ally outside the blast can receive the rounded bonus first. The preview uses a local copy of the healer’s fraction and evaluates low-health defenses against the healed party.

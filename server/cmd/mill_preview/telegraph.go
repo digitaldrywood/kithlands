@@ -81,22 +81,39 @@ func (f *fieldSession) orderedBlasts() []*foeState {
 }
 
 type impactSequence struct {
-	balance talentFractions
-	loss    int
+	balance   talentFractions
+	loss      int
+	healing   int
+	intercede float64
 }
 
 func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, guarded bool) int {
 	if seq.loss == 0 {
 		seq.balance = f.talentBalance(j)
+		if seq.intercede == 0 {
+			seq.intercede = f.Cooldowns["intercede:"+f.Lineup[j]]
+		}
 	}
-	hp := f.Progress.HP[j] - seq.loss
+	hp := f.Progress.HP[j] + seq.healing - seq.loss
 	damage := f.hitValue(e, j, hp, f.announcedPower(e), true, guarded, &seq.balance)
-	if seq.loss == 0 && coversImpact(f.Cooldowns["intercede:"+f.Lineup[j]], e.Remaining) {
+	if seq.loss == 0 && coversImpact(seq.intercede, e.Remaining) {
 		seq.loss = f.intercedeDamage(damage)
 	} else {
 		seq.loss += damage
 	}
 	return damage
+}
+
+type rescueWindow struct {
+	warnings []*foeState
+	at       float64
+	hits     impactDamage
+}
+
+func (w rescueWindow) survives(f *fieldSession, j, hp int, intercede float64) bool {
+	seq := impactSequence{healing: hp - f.Progress.HP[j], intercede: intercede}
+	seq.window(f, j, w.warnings, 0, max(combatStep, w.at)+impactTolerance, nil, f.Shield)
+	return seq.loss < hp
 }
 
 func (seq *impactSequence) window(f *fieldSession, j int, warnings []*foeState, start, end float64, interrupted *foeState, shield float64) impactDamage {

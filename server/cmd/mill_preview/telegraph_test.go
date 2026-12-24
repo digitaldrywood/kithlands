@@ -357,3 +357,97 @@ func TestImpactProtection(t *testing.T) {
 	f.Foes[0].endWindup()
 	check(0, [3]bool{})
 }
+
+func TestRescueAfterCinderSkin(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(5020)
+	for _, local := range []int{0, 1, 2, 6} {
+		for range f.rules.Mastery.Trees.Ranks[local] {
+			trainNode(t, f, "rook", talentIndex(0, local))
+		}
+	}
+	f.rest(&f.Progress)
+	first := positionParty(f, point{X: 3})
+	f.Members[striker] = point{X: 2}
+	f.Members[healer] = point{X: -3}
+	f.markCast(first, "Sweep", .5, 1, f.Members[striker])
+	second := *first
+	second.ID = "second"
+	f.markCast(&second, "Burst", .8, 1, f.Members[tank])
+	half := (f.member(f.Progress, striker).MaxHP + 1) / 2
+	for first.Level < 100 && f.incomingDamage(first, striker, f.announcedPower(first), true, false) < half {
+		first.Level++
+	}
+	damage := f.incomingDamage(first, striker, f.announcedPower(first), true, false)
+	level := f.heroLevel(f.Lineup[healer])
+	heal := f.baseHealing(healer, basicHealAmount(level))
+	f.Progress.HP[tank] = f.incomingDamage(&second, tank, f.announcedPower(&second), true, false)
+	f.Foes = append(f.Foes, second)
+	first = &f.Foes[0]
+	for _, margin := range []int{0, 1} {
+		hp := damage - heal + margin
+		f.Progress.HP[striker] = hp
+		if hp >= half || f.incomingDamage(first, striker, f.announcedPower(first), true, false) >= damage {
+			t.Fatal("expected Cinder skin before healing")
+		}
+		want := tank
+		if margin == 1 {
+			want = striker
+		}
+		before := partyFractions(f)
+		if got := f.basicHealPatient(healer, level, 100); got != want || before != partyFractions(f) {
+			t.Errorf("margin %d, expected rescue %d, got %d", margin, want, got)
+		}
+		f.heal(healer, striker, basicHealAmount(level))
+		f.applyHit(first, striker, f.announcedPower(first), true, first.Cast, 0)
+		if f.Progress.HP[striker] != margin {
+			t.Fatalf("expected %d HP after healing and impact, got %d", margin, f.Progress.HP[striker])
+		}
+	}
+}
+
+func TestIntercedeAfterSafeHaven(t *testing.T) {
+	f := mixedParty(t)
+	f.awardXP(5020)
+	for range f.rules.Mastery.Trees.Ranks[2] {
+		trainNode(t, f, "alden", talentIndex(0, 2))
+	}
+	f.rest(&f.Progress)
+	first := positionParty(f, point{X: 3})
+	f.Members[healer] = point{X: 2}
+	f.Members[striker] = point{X: -3}
+	first.Level = 4
+	f.markCast(first, "Sweep", .5, 1, f.Members[healer])
+	second := *first
+	second.ID = "second"
+	f.markCast(&second, "Burst", .8, 1, f.Members[healer])
+	half := (f.member(f.Progress, healer).MaxHP + 1) / 2
+	for second.Level < 100 && f.incomingDamage(&second, healer, f.announcedPower(&second), true, false) < half {
+		second.Level++
+	}
+	opening := f.incomingDamage(first, healer, f.announcedPower(first), true, false)
+	closing := f.incomingDamage(&second, healer, f.announcedPower(&second), true, false)
+	level := f.heroLevel(f.Lineup[healer])
+	gain := f.baseHealing(healer, f.mendAmounts(healer, level, true, true)[healer])
+	f.Foes = append(f.Foes, second)
+	first = &f.Foes[0]
+	for _, margin := range []int{1, 0} {
+		hp := f.intercedeDamage(opening) + closing + margin
+		if hp-opening >= half || hp-f.intercedeDamage(opening) < half {
+			t.Fatal("first hit must trigger Safe haven only without Intercede")
+		}
+		f.Progress.HP[tank], f.Progress.HP[healer] = 1, hp-gain
+		f.castMend(level, true)
+		if got := f.Cooldowns["intercede:alden"] > 0; got != (margin == 1) {
+			t.Errorf("margin %d, protected healer %t", margin, got)
+		}
+		f.clearIntercede()
+		f.Cooldowns["intercede:alden"] = f.veilDuration(healer)
+		for _, e := range f.Foes {
+			f.applyHit(&e, healer, f.announcedPower(&e), true, e.Cast, 0)
+		}
+		if f.Progress.HP[healer] != margin {
+			t.Fatalf("expected %d HP after both hits, got %d", margin, f.Progress.HP[healer])
+		}
+	}
+}
