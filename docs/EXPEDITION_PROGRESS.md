@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Seeing a blocked hit
+
+When Pledge or Intercede absorbs damage, a gold and blue shield appears over the protected hero. The number underneath the HP loss shows how much the shield prevented. The server calculates that amount after other mitigation and before limiting HP loss to remaining health. An overkill cannot inflate the block. At 206fdb29 [Kest](proofs/expedition-ward-3Wg6VWrX/battle.webp) took 5 damage and blocked 8 during Seize Cargo. The [reduced motion view](proofs/expedition-ward-3Wg6VWrX/quiet.webp) keeps the shield still and removes the sparks. The [portrait touch check](proofs/expedition-ward-3Wg6VWrX/portrait.webp) used the packaged browser build at 840 by 1020. [Metal](proofs/expedition-ward-3Wg6VWrX/metal.webp) shows a staged reaction at three points in its lifetime followed by the reduced version.
+
+From server run go test ./cmd/mill_preview -count=1 -run '^Test(Hybrid|Oathkeeper|Talent|Combo)'. TestHybridShieldEvents checks Pledge, level 50 Intercede, overkill and a second unprotected hit. For Chrome run node client/e2e/expedition-party-battle.mjs PORT --hybrids --ward, then add --reduced or --touch. Use FIELD_WARD_STUDY=1 with the Mac profile export. Headless field_cast_impact_test.gd and combat_text_test.gd passed. All 880 client tests and the client build passed.
+
+## December 24 · Losing the ground under a jump
+
+Detaching the terrain left eight founders with a stale ramp angle during a fall. At e4a2795d the first frame without terrain clears that angle, resets the shadow and selection ring and gives the shoe probe a level surface. Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --unload-grade for all nine founders. The stride and creature contact checks passed. The 972 default ramp samples in field_knockdown_test.gd -- --edges reached a minimum of −4.22 mm. All nine packaged Mac starts passed hero creation, arrival, first quest and save reload. The local app also passed the headless launch check after installation.
+
 ## December 24 · Boarding deck contact
 
 At 60bed9d5 the landing test puts the walker on the boards at [Brine](proofs/expedition-deck-TXMVLKGY/brine.webp), [Rowan](proofs/expedition-deck-TXMVLKGY/rowan.webp), [Clinker](proofs/expedition-deck-TXMVLKGY/clinker.webp) and [Rime](proofs/expedition-deck-TXMVLKGY/rime.webp). Each pair shows Metal above Chrome, standing at left and partway through one step at right. The [32 local light samples](proofs/expedition-deck-TXMVLKGY/light.csv) are darker beside the boots than on nearby planks. The right reference in the weather view moved off the trailing boot onto open deck. These poses check visible contact. A full stride still needs motion review.
