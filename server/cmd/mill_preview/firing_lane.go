@@ -1,5 +1,11 @@
 package main
 
+import (
+	"math"
+	"slices"
+	"sort"
+)
+
 type patrolZone struct {
 	point
 	radius float64
@@ -32,21 +38,58 @@ func (f *fieldSession) patrolExposed(at, end point, zone patrolZone) bool {
 		return true
 	}
 	nearest := closestOnSegment(at, end, zone.point)
-	if zone.dist(nearest) >= min(zone.radius, zone.dist(at)) {
+	if zone.dist(nearest) > zone.radius {
 		return false
 	}
 	if f.mesh.clear(zone.point, nearest) {
-		return true
+		return nearest != at
 	}
-	for _, edge := range [...]point{at, end} {
-		for distance := .4; distance < nearest.dist(edge); distance += .4 {
-			sample := nearest.toward(edge, distance)
-			if zone.dist(sample) > zone.radius {
-				break
+	return f.mesh.visibleInterval(zone, at, end)
+}
+
+func (m navMesh) visibleInterval(zone patrolZone, at, end point) bool {
+	length := at.dist(end)
+	if length == 0 {
+		return false
+	}
+	axis := end.sub(at).mul(1 / length)
+	normal := point{-axis.Z, axis.X}
+	center := along(axis, zone.sub(at))
+	offset := along(normal, zone.sub(at))
+	extent := math.Sqrt(max(0, zone.radius*zone.radius-offset*offset))
+	lo, hi := max(0, center-extent), min(length, center+extent)
+	if lo >= hi || offset == 0 {
+		return false
+	}
+	start, finish := at.add(axis.mul(lo)), at.add(axis.mul(hi))
+	xmin, xmax := min(zone.X, start.X, finish.X), max(zone.X, start.X, finish.X)
+	zmin, zmax := min(zone.Z, start.Z, finish.Z), max(zone.Z, start.Z, finish.Z)
+	cuts := []float64{lo, hi}
+	first := sort.Search(len(m), func(i int) bool { return m[i].hi.X >= xmin })
+	for _, cell := range m[first:] {
+		if cell.lo.X > xmax {
+			break
+		}
+		if cell.hi.Z < zmin || cell.lo.Z > zmax {
+			continue
+		}
+		for _, corner := range [...]point{cell.lo, cell.hi, {cell.lo.X, cell.hi.Z}, {cell.hi.X, cell.lo.Z}} {
+			ray := corner.sub(zone.point)
+			fraction := -along(normal, ray) / offset
+			if fraction <= 0 || fraction > 1 {
+				continue
 			}
-			if f.mesh.clear(zone.point, sample) {
-				return true
+			distance := center + along(axis, ray)/fraction
+			if distance > lo && distance < hi {
+				cuts = append(cuts, distance)
 			}
+		}
+	}
+	slices.Sort(cuts)
+	for i, right := range cuts[1:] {
+		left := cuts[i]
+		if right-left > 1e-8 && m.clear(zone.point, at.add(axis.mul((left+right)/2))) {
+			return true
 		}
 	}
 	return false

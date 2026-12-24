@@ -39,8 +39,7 @@ func (f *fieldSession) patrolAssistIDs(i int) ([]string, bool) {
 		detection := f.detectionRange(ally.ID, group, f.combatSpec(ally.fieldEnemy).Aggro)
 		linked := max(patrolAssistRange, detection)
 		if ally.dist(here) > linked {
-			crossing := closestOnSegment(here, approach, ally.point)
-			intercept := ally.dist(crossing) <= detection && f.mesh.clear(ally.point, crossing)
+			intercept := f.patrolExposed(here, approach, patrolZone{ally.point, detection})
 			if !intercept && (ally.dist(approach) > linked || !f.mesh.clear(ally.point, approach)) {
 				continue
 			}

@@ -143,3 +143,55 @@ func TestPatrolCrossingBeyondCover(t *testing.T) {
 		t.Fatal("rejected route screened throughout detection range")
 	}
 }
+
+func TestPatrolWindow(t *testing.T) {
+	f := marchingTrio(t)
+	zone := patrolZone{point{0, 4}, 5}
+	lane := []patrolZone{zone}
+	f.mesh = makeMesh([]fieldRect{{W: 24, D: 24}}, []fieldRect{
+		{point: point{-1.96, 2}, W: 4.08, D: .02},
+		{point: point{2.06, 2}, W: 3.88, D: .02},
+	})
+	if !f.mesh.clear(point{.2, 0}, zone.point) || f.mesh.clear(point{}, zone.point) || f.mesh.clear(point{.4, 0}, zone.point) {
+		t.Fatal("expected an opening between the two walls")
+	}
+	for _, from := range []point{{-8, 0}, {}, {8, 0}} {
+		to := point{8, 0}
+		if from.X > 0 {
+			to.X = -8
+		}
+		if f.patrolRisk(from, to, lane) != 1 || f.safePatrolStep(from, to, lane) {
+			t.Errorf("missed the window from %v to %v", from, to)
+		}
+	}
+	if !f.safePatrolStep(point{.2, 0}, point{8, 0}, lane) {
+		t.Fatal("prevented escape from a visible patrol")
+	}
+}
+
+func TestPatrolPreviewBeforeCover(t *testing.T) {
+	f, bat, thief := reedWatch(t, 3)
+	f.warp(point{45.19, 36.21})
+	bat.point, thief.point = point{67.12, 37.97}, point{55, 39}
+	bat.Pause, thief.Pause = 10, 10
+	f.selectTarget(bat.ID)
+	start := f.anchor()
+	end := bat.toward(start, f.approachReach())
+	nearest := closestOnSegment(start, end, thief.point)
+	if thief.dist(start) <= patrolAssistRange || thief.dist(end) <= patrolAssistRange || !f.mesh.clear(thief.point, start) || f.mesh.clear(thief.point, nearest) {
+		t.Fatal("expected both ends beyond assist range and cover at the closest point")
+	}
+	aim := f.frame(false).Focus
+	if aim == nil || !aim.ApproachRisk || len(aim.AssistIDs) != 1 || aim.AssistIDs[0] != thief.ID {
+		t.Fatalf("missing interception before cover: %+v", aim)
+	}
+	f.engage(bat.ID)
+	for range 60 {
+		pulse(f, fieldCommand{})
+		if thief.Chasing && !bat.Chasing && f.anchor().X < nearest.X {
+			t.Logf("intercepted before cover at %v", f.anchor())
+			return
+		}
+	}
+	t.Fatal("predicted interception did not occur before cover", f.anchor(), thief.point)
+}
