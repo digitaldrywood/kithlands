@@ -477,6 +477,8 @@ func opposition(id: String, hz: int, speed: float) -> void:
 	print(loading)
 	if absf(speed) < 1.7:
 		check(rise > .03 and double_support > 0 and suspended == 0, loading)
+	elif absf(speed) <= 2.3:
+		check(rise > 0. and suspended == 0, loading)
 	elif absf(speed) >= 4.2:
 		check(rise < -.05 and double_support == 0 and suspended > 0, loading)
 	var travel := high - low
@@ -758,7 +760,7 @@ func run() -> void:
 		if "--sidestep" in OS.get_cmdline_user_args():
 			continue
 		if founder != "fenn":
-			for speed in [1.012, 2.2, 2.35, 2.5, 4.6]:
+			for speed in [1.012, 2.2, 2.3, 2.35, 2.5, 4.6]:
 				opposition(founder, 60, speed)
 		for rate in [30, 60, 120]:
 			if founder != "fenn":

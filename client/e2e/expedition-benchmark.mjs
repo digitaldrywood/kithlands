@@ -808,6 +808,35 @@ async function checkRecording(lines, folder) {
   console.log("Verified", digests.size, "coast frames,", bytes, "bytes");
 }
 
+function checkDeckStride(lines, place) {
+  const prefix = "PROFILE steps " + place + " ";
+  const frames = lines.filter((line) => line.startsWith(prefix));
+  if (frames.length !== 48) throw Error("Incomplete stride at " + place);
+  const swings = [0, 0];
+  const plants = [0, 0];
+  for (const [index, frame] of frames.entries()) {
+    const label = prefix + index + " ";
+    if (!frame.startsWith(label)) throw Error("Expected " + label);
+    const feet = JSON.parse(frame.slice(label.length));
+    if (feet.length !== 2) throw Error("Missing boot at " + label);
+    for (const [side, [fixed, x, gap]] of feet.entries()) {
+      if (
+        typeof fixed !== "boolean" ||
+        !Number.isFinite(x) ||
+        !Number.isFinite(gap) ||
+        gap < -0.003
+      )
+        throw Error("Invalid sole contact at " + label);
+      if (fixed && gap < 0.012) plants[side]++;
+      if (!fixed && gap > 0.05) swings[side]++;
+    }
+    if (!feet.some(([fixed, , gap]) => fixed && gap < 0.012))
+      throw Error("Unsupported walk at " + label);
+  }
+  if (Math.min(...plants, ...swings) < 4)
+    throw Error("Incomplete weight transfer at " + place);
+}
+
 async function readViews(path, expected, platform, prefix, pair, fronts) {
   const text = await readFile(path, "utf8");
   const report = text.trimStart().startsWith("{") ? JSON.parse(text) : null;
@@ -884,6 +913,8 @@ async function readViews(path, expected, platform, prefix, pair, fronts) {
     samples?.set(key, sample);
   }
   if (fronts) checkClimate(samples, fronts);
+  if (fronts && deckStride)
+    for (const place of Object.keys(fronts)) checkDeckStride(lines, place);
   if (expected === toneKeys) {
     for (const key of toneKeys) {
       const neutral = key.replace("003000", "000000");

@@ -861,7 +861,7 @@ func _pace(dt: float, motion: float) -> void:
 	# beyond the reach of a planted ankle on the inside of a bend.
 	var travel := lerpf(.54, .71, _run) / maxf(.91, _style.cadence)
 	_stride = lerpf(travel, .325, _sidestep) / _contact
-	_walk_support = 0. if riding or _swimmer else 1. - smoothstep(1.7, 2.85, speed)
+	_walk_support = 0. if riding or _swimmer else 1. - smoothstep(1.95, 3.1, speed)
 	_contact += .06 * (1. - _sidestep) * _walk_support
 	# A light stick deflection still needs a full transfer of weight.
 	# Shorten the distance between plants instead of shrinking the swing
