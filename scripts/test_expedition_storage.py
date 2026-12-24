@@ -1,3 +1,4 @@
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -156,6 +157,24 @@ class StorageTest(unittest.TestCase):
                     main()
                 self.assertTrue(marker.exists())
                 cleanup.assert_not_called()
+
+    @patch("sys.argv", ["expedition_storage.py", "prepare", "21305"])
+    def test_exports_serialize_cleanup_and_release_after_failure(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            contender = os.open(root, os.O_RDONLY)
+            try:
+                def competing_export(folder):
+                    with self.assertRaises(BlockingIOError):
+                        fcntl.flock(contender, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    raise SystemExit("interrupted")
+
+                with patch("expedition_storage.ROOT", root), patch("expedition_storage.prepare", competing_export):
+                    with self.assertRaisesRegex(SystemExit, "interrupted"):
+                        main()
+                fcntl.flock(contender, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                os.close(contender)
 
     def test_coast_recordings_follow_benchmark_lifetime(self):
         with TemporaryDirectory() as temp:

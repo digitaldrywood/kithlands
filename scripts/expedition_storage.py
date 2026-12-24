@@ -1,5 +1,6 @@
 """Retain a rollback export and protect active or modified build folders."""
 
+import fcntl
 import hashlib
 import json
 import os
@@ -134,6 +135,15 @@ def main():
         return
     if action != "prepare":
         raise SystemExit("Expected prepare, stamp or stamp-app")
+    directory = os.open(ROOT, os.O_RDONLY)
+    try:
+        fcntl.flock(directory, fcntl.LOCK_EX)
+        prepare(folder)
+    finally:
+        os.close(directory)
+
+
+def prepare(folder):
     processes = process_snapshot()
     if processes is None:
         if folder.exists():
