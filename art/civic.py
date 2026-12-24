@@ -402,7 +402,16 @@ def coat(role, trainer="", palette=None):
             ]
             if j:
                 for i in range(12):
-                    o.face(apron, last[i], last[i + 1], row[i + 1], row[i])
+                    cloth = apron
+                    if trainer == "varaInstructor":
+                        cloth = ("365274", "659098", "769ca6", "83a6a6", "7194a3", "8caaab")[min(i, 11-i)]
+                    o.face(cloth, last[i], last[i + 1], row[i + 1], row[i])
+                if trainer == "varaInstructor":
+                    for i in (1, 11):
+                        o.thread("c59b63", [last[i], row[i]], 0.006, 5)
+                    if j == 4:
+                        o.thread("30455e", row, 0.012, 5)
+                        o.thread("c59b63", [(x, y + .026, z - .004) for x, y, z in row], .006, 5)
             last = row
         for s in (-1, 1):
             o.thread(

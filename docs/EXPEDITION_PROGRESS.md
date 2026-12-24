@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Snowfield weaving
+
+[Isel in Chrome before and after](proofs/expedition-weaving-bl3zYMRI/isel.webp) shows her glacier linen, bound hem and narrow woven borders. An 18 × 16 sample of the chest at (895, 286) in the 1280 × 720 captures changed from uniform gray luminance 246.5 to a mean of 201.2 with a standard deviation of 15.0. [The Metal studio](proofs/expedition-weaving-bl3zYMRI/weavers.webp) shows Willow, Isel and a courier. Only Isel’s jacket gained geometry, adding 380 triangles.
+
+Run node client/e2e/expedition-party.mjs PORT --trainer=vara and repeat with kest. Willow retained the warmer canvas. The instructor routes and studio captures passed using the commands below. Blender reproduced the new civic.glb byte for byte with python3 scripts/rebuild_field_art.py --only civic. All nine tests in python3 -B scripts/expedition_scenes_test.py passed.
+
 ## December 24 · Changing crowd sizes
 
 Cinder Rain and Mirror Ward now carry fractional damage separately for the first, second and third eligible hits. When the same number of targets stays in range, all hits still round together. When targets come and go, one hit can differ by a point. A held attack spends nothing. The two additional balances follow the existing save fields so older characters retain their progress.
