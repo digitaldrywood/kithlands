@@ -49,7 +49,14 @@ func _study() -> void:
 	var light := ShaderMaterial.new()
 	light.shader = preload("res://reef_light.gdshader")
 	shaft.material_override = light
+	shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stage.add_child(shaft)
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 20.
+	stage.add_child(sun)
+	sun.look_at(Vector3(.38, -1., .12))
 	var low := 1.
 	var high := 0.
 	# Both horizontal side views exactly intersect the old card plane.
@@ -90,6 +97,7 @@ func _study() -> void:
 	light.shader = still
 	await _crossing(camera, Vector3.BACK, "side", .18)
 	await _crossing(camera, slope, "axis", .5)
+	await _shadow(camera, shaft, sun)
 	quit(int(failed))
 
 
@@ -137,3 +145,64 @@ func _green() -> float:
 		for x in range(0, image.get_width(), 2):
 			green += image.get_pixel(x, y).g
 	return green
+
+
+func _shadow(camera: Camera3D, shaft: MeshInstance3D, sun: DirectionalLight3D) -> void:
+	camera.environment.background_color = Color("0a355d")
+	shaft.hide()
+	await _coverage(camera, Vector3.BACK, "ambient")
+	var background := image.get_pixel(160, 160)
+	shaft.show()
+	await _coverage(camera, Vector3.BACK, "clear")
+	var clear := _scatter(background)
+	var blocker := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(7., .2, 5.)
+	blocker.mesh = box
+	blocker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	stage.add_child(blocker)
+	blocker.position = Vector3(-1.9, 5., -.6)
+	await _coverage(camera, Vector3.BACK, "shade")
+	var shadow := _scatter(background)
+	sun.shadow_enabled = false
+	await _coverage(camera, Vector3.BACK, "disabled")
+	var disabled := _scatter(background)
+	blocker.position.x += 8.
+	await _coverage(camera, Vector3.BACK, "disabled-clear")
+	var unshadowed := _scatter(background)
+	sun.shadow_enabled = true
+	await _coverage(camera, Vector3.BACK, "moved")
+	var moved := _scatter(background)
+	var previous := moved.y
+	var peak_step := 0.
+	for i in range(1, 65):
+		blocker.position.x = 6.1 - i * .125
+		await _coverage(camera, Vector3.BACK, "sweep-%02d" % i)
+		var current := _scatter(background).y
+		peak_step = maxf(peak_step, absf(previous - current) / clear.y)
+		previous = current
+	print("Largest shadow step ", peak_step)
+	if peak_step > .12 or absf(previous - shadow.y) > clear.y * .02:
+		push_error("Reef shadow popped or missed its final position")
+		failed = true
+	print("Water ", background, " sun ", clear, " shade ", shadow, " disabled ", disabled, " moved ", moved)
+	if clear.distance_to(Vector3(11.,9.2,5.6)) > 1.8:
+		push_error("Reef light lost contrast over dark water")
+		failed = true
+	if (
+		shadow.y > clear.y * .65 or shadow.y < clear.y * .35
+		or moved.distance_to(clear) > .02 * clear.length()
+		or disabled.distance_to(clear) > .02 * clear.length()
+		or unshadowed.distance_to(disabled) > .02 * clear.length()
+	):
+		push_error("Sunlight did not follow the moving caster and shadow setting")
+		failed = true
+
+
+func _scatter(background: Color) -> Vector3:
+	var energy := Vector3.ZERO
+	for y in range(80, 240, 2):
+		for x in range(80, 240, 2):
+			var delta := image.get_pixel(x, y) - background
+			energy += Vector3(delta.r, delta.g, delta.b)
+	return energy * (255. / 6400.)

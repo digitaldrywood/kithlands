@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, depth_test_disabled, fog_disabled, shadows_disabled;
+render_mode ambient_light_disabled, specular_disabled, blend_add, cull_disabled, depth_draw_never, depth_test_disabled, fog_disabled;
 
 // A single proxy for three shafts. The projected diameter stays open
 // when the eye moves over the canopy and looks straight down the axis.
@@ -11,6 +11,7 @@ uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_neare
 varying flat vec3 eye;
 varying flat float phase;
 varying vec3 offset;
+varying float direct;
 
 void vertex() {
 	vec3 anchor = MODEL_MATRIX[3].xyz;
@@ -61,7 +62,8 @@ void fragment() {
 	vec3 density = chord * sqrt(chord) * visible;
 	// Evaluate the ripples at the nearest lit points instead of on the
 	// rotating proxy. This keeps the fine grain locked to the water.
-	float middle = dot(density, t) / max(dot(density, vec3(1.)), .001);
+	vec3 weights = density / max(dot(density, vec3(1.)), .001);
+	float middle = dot(weights,t);
 	vec2 opening = at + d * middle;
 	float band = opening.x + opening.y * .7 + phase + .13 * drift;
 	float ripple = sin(9.3 * band + TIME * .17 + 1.2 * sin(4.8 * band));
@@ -70,7 +72,21 @@ void fragment() {
 	float depth = -VERTEX.z;
 	float camera = smoothstep(2.1, 9.4, depth) * (1. - smoothstep(15., 21., depth));
 	vec2 edge = 1. - smoothstep(vec2(.41), vec2(.5), abs(UV - .5));
-	ALBEDO = vec3(.43, .93, .92);
+	vec3 stop = clamp((limit - t) / half_span, vec3(-1.), vec3(1.));
+	vec3 remaining = 1. - stop;
+	vec3 center = t - .75 * half_span * remaining * remaining / (2. - stop);
+	float sample_depth = dot(weights,center);
+	LIGHT_VERTEX = VERTEX + normalize(VERTEX) * sample_depth;
+	vec3 scatter = OUTPUT_IS_SRGB ? vec3(1., .87, .535) : vec3(.43, .93, .92);
+	ALBEDO = scatter;
+	float extent = dot(weights,half_span);
+	direct = mix(OUTPUT_IS_SRGB ? .74 : .54, .10, smoothstep(.92,2.4,extent));
 	ALPHA = min(1., light) * fleck * edge.x * edge.y * camera
-		* (OUTPUT_IS_SRGB ? .175 : .139);
+		* (OUTPUT_IS_SRGB ? .328 : .139);
+}
+
+void light() {
+	if (LIGHT_IS_DIRECTIONAL) {
+		DIFFUSE_LIGHT += vec3(mix(1.,ATTENUATION,direct));
+	}
 }
