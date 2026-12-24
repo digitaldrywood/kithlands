@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Enemy landings at ramp edges
+
+[Metal comparison](proofs/expedition-drop-bfrZNYCb/drop.webp) shows the wolf, goblin, reef mantis and kiln newt before and after 8d4e5113. The upper row uses the old ground plane. In the lower row each contact point follows the ramp and the flat ground beyond it. The [measurements](proofs/expedition-drop-bfrZNYCb/contacts.csv) use negative gaps for penetration. The mantis hammer was over 15 cm underground.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_loot_pose_test.gd" -- --edges. Across ten families, eight facings, both ends of the ramp, two approach directions and three offsets, the largest absolute error at rest was 7.03 mm rounded up. These 960 cases cover Kest’s ramp geometry. The separate field_landing_test.gd checks three continuous grades.
+
+[Chrome loot check](proofs/expedition-drop-bfrZNYCb/loot.webp) shows the wolf and archer at rest and at pickup. Both clicks collected the drop using FIELD_DEATH_PARTY=1 node client/e2e/expedition-benchmark.mjs with the fixture server port and a FIELD_DEATH=1 export. The Mac build passed creation, arrival, first quest and reload for all nine origins. make test, npm test (880 tests) and npm run build passed.
+
 ## December 24 · Falling across a ramp
 
 [Metal at rest](proofs/expedition-fallen-8o9vEVQJ/stand.webp) shows Alden, Sol and Rook at the foot and crest of Kest’s incline. The top row uses 2ab83b5d. The bottom uses the changes in f1e174e7. Sol’s shoulder used to sink 13.1 cm into the ramp. On [the way back up](proofs/expedition-fallen-8o9vEVQJ/rise.webp), Sol, Rook and Brin support themselves at the wrist. The body turns toward the slope under the roll. The boots, cuffs, shoulder plates and Fenn’s wrist fin sample their own ground heights. Robes and capes use the incline under each vertex as they settle.
