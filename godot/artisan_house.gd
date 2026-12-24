@@ -5,9 +5,9 @@ const KIT := preload("res://assets/artisan.glb")
 const TEXTILES := {
 	"alden": ["Copper", "c58237"],
 	"rook": ["Ash", "b84423"],
-	"mira": ["Jade", "e995b4"],
+	"mira": ["Jade", "c26e92"],
 	"brin": ["Ash", "528cb3"],
-	"kest": ["Copper", "67a973"],
+	"kest": ["Copper", "438258"],
 	"fenn": ["Jade", "4cbfca"],
 	"vara": ["Ash", "a0abdc"],
 	"oren": ["Jade", "9da945"],
@@ -18,19 +18,31 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
 uniform vec4 dye : source_color;
+uniform float linen_weight;
+uniform float repeat_count;
 varying vec3 world;
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 }
 void fragment() {
 	if (cuts_view(world, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
+	vec2 pixel = fwidth(UV);
 	float seam = min(UV.x, 1. - UV.x);
-	float stitch = (1. - smoothstep(.003, .024, seam)) * smoothstep(.2, .34, fract(UV.y * 32.));
-	float hem = smoothstep(1.64, 1.68, UV.y) - smoothstep(1.77, 1.8, UV.y);
-	vec3 fabric = mix(dye.rgb, vec3(.86,.69,.42), COLOR.r);
-	float weave = sin(UV.x * 208.) * sin(UV.y * 292.);
-	float fade = clamp(1. - max(fwidth(UV.x) * 56., fwidth(UV.y) * 82.), 0., 1.);
-	ALBEDO = mix(fabric, vec3(.92,.56,.16), max(hem, stitch) * .8) * COLOR.g * (1. + .075 * weave * fade);
+	float thread = 1. - smoothstep(.012, .027 + pixel.x, seam);
+	float stitch = smoothstep(.2, .34, fract(UV.y * 24.));
+	float hem = smoothstep(1.6, 1.64, UV.y) - smoothstep(1.77, 1.81, UV.y);
+	float row = abs(UV.y - 1.38);
+	float shuttle = abs(fract(UV.x * repeat_count) - .5);
+	float motif = abs(row * 2.1 + shuttle - .34);
+	float detail = 1. - smoothstep(.08, .36, max(pixel.y * 2.1, pixel.x * repeat_count));
+	float brocade = (1. - smoothstep(.035, .085, motif)) * detail * smoothstep(1.15, 1.2, UV.y);
+	vec3 linen = vec3(.86,.69,.42) * linen_weight;
+	vec3 fabric = mix(dye.rgb, linen, COLOR.r);
+	vec3 binding = mix(vec3(.75,.46,.15), dye.rgb * .54, COLOR.r);
+	float weave = sin(UV.x * 180.) * sin(UV.y * 220.);
+	float fade = clamp(1. - max(pixel.x * 40., pixel.y * 50.), 0., 1.);
+	float trim = max(hem, max(thread * mix(.5, stitch, detail), brocade));
+	ALBEDO = mix(fabric, binding, trim * .9) * COLOR.g * (1. + .075 * weave * fade);
 	ROUGHNESS = .89;
 }
 """
@@ -127,6 +139,8 @@ func open_shop(
 			dyed.shader = Shader.new()
 			dyed.shader.code = SILK
 			dyed.set_shader_parameter("dye", Color(colors[1]).darkened(.1))
+			dyed.set_shader_parameter("linen_weight", .52 if id in ["kest", "mira"] else .83 if id in ["rook", "oren", "brin"] else 1.)
+			dyed.set_shader_parameter("repeat_count", 3. if colors[0] == "Jade" else 2. if colors[0] == "Copper" else 1.)
 			piece.material_override = dyed
 	var emblem := preload("res://artisan_sign.gd").build(awning, station, id)
 	emblem.position = Vector3(3.12, 2.025, 4.88)

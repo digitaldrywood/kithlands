@@ -551,6 +551,10 @@ func _check_storefront(id: String, cloth: MeshInstance3D) -> void:
 	_check(emblem != null, id + " missing trade sign")
 	if not emblem:
 		return
+	_check((emblem.material_override is ShaderMaterial) == (id == "fenn"), id + " luminous reef inlay")
+	var linen: float = cloth.material_override.get_shader_parameter("linen_weight")
+	var repeats: float = cloth.material_override.get_shader_parameter("repeat_count")
+	_check(linen > 0. and linen <= 1. and repeats >= 1. and repeats <= 3., id + " invalid cloth parameters")
 	var board := cloth.transform * emblem.transform * emblem.get_aabb()
 	_check(board.position.x > 2. and board.end.x < 4., id + " sign blocks door")
 	_check(board.position.z < 4. and board.end.z > 4.9, id + " sign bracket misses lintel")

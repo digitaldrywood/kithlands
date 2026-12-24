@@ -1,5 +1,24 @@
 extends "res://wild_carving.gd"
 
+const REEF_GLASS := """
+shader_type spatial;
+varying vec3 relief;
+void vertex() {
+	relief = VERTEX;
+}
+void fragment() {
+	float inset = step(.082, relief.z);
+	float liquid = inset * smoothstep(.12, .28, COLOR.g - COLOR.r);
+	float shell = inset * smoothstep(.38, .75, COLOR.r);
+	float rim = smoothstep(.35, .7, abs(relief.x) + abs(relief.y + .1));
+	vec3 glow = vec3(.012,.48,.41) * liquid + vec3(.18,.26,.24) * shell;
+	glow += vec3(.04,.086,.078) * rim * COLOR.r;
+	ALBEDO = COLOR.rgb;
+	EMISSION = OUTPUT_IS_SRGB ? sqrt(glow) * .76 : glow;
+	METALLIC = .14 * (1. - liquid);
+	ROUGHNESS = mix(.58,.24,liquid);
+}
+"""
 const IRON := "403831"
 const BRASS := "d59a50"
 const IVORY := "fff1c1"
@@ -36,14 +55,20 @@ static func build(parent: Node3D, kind: String, region: String) -> Node3D:
 			carving._spool()
 		_:
 			push_warning("Missing workshop emblem for " + kind)
-	var finish_material := StandardMaterial3D.new()
-	finish_material.vertex_color_use_as_albedo = true
-	finish_material.roughness = .58
-	finish_material.metallic = .14
 	var emblem := MeshInstance3D.new()
 	emblem.name = "TradeSign"
 	emblem.mesh = carving.finish()
-	emblem.material_override = finish_material
+	if region == "fenn" and kind == "alchemy":
+		var glass := ShaderMaterial.new()
+		glass.shader = Shader.new()
+		glass.shader.code = REEF_GLASS
+		emblem.material_override = glass
+	else:
+		var finish_material := StandardMaterial3D.new()
+		finish_material.vertex_color_use_as_albedo = true
+		finish_material.roughness = .58
+		finish_material.metallic = .14
+		emblem.material_override = finish_material
 	parent.add_child(emblem)
 	return emblem
 
