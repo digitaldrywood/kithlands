@@ -35,6 +35,6 @@ void fragment() {
 	body *= 1.0 - 0.64 * height;
 	float feet = max(contact(heel_l, toe_l), contact(heel_r, toe_r));
 	float edge = max(abs(UV.x - 0.5), abs(UV.y - 0.5));
-	ALBEDO = vec3(0.012, 0.008, 0.024);
+	ALBEDO = OUTPUT_IS_SRGB ? vec3(0.1121, 0.0861, 0.1680) : vec3(0.012, 0.008, 0.024);
 	ALPHA = presence * (body + (1.0 - body) * standing * feet * (1.0 - smoothstep(0.44, 0.5, edge)));
 }

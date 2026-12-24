@@ -10,6 +10,6 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = vec3(0.009, 0.007, 0.016);
+	ALBEDO = OUTPUT_IS_SRGB ? vec3(0.0932, 0.0785, 0.1334) : vec3(0.009, 0.007, 0.016);
 	ALPHA = texture(footprint, UV).r;
 }

@@ -469,6 +469,53 @@ function doorwayLuma(file, glass) {
   return pixels;
 }
 
+function deckContact(key, browserFile, nativeFile) {
+  const marks = {
+    "brin-climate-near": [
+      [484, 496, 383, 486],
+      [714, 524, 835, 536],
+    ],
+    "oren-climate-near": [
+      [484, 506, 383, 496],
+      [714, 534, 871, 549],
+    ],
+    "brin-climate-weather": [
+      [624, 464, 496, 460],
+      [890, 532, 748, 517],
+    ],
+    "oren-climate-weather": [
+      [624, 474, 496, 470],
+      [890, 542, 748, 527],
+    ],
+  }[key];
+  if (!marks) return;
+  const samples = (file) => {
+    const pixels = execFileSync("magick", [
+      file,
+      "-resize",
+      "1280x720!",
+      "-grayscale",
+      "Rec709Luma",
+      "-depth",
+      "8",
+      "gray:-",
+    ]);
+    if (pixels.length !== 1280 * 720)
+      throw Error("Invalid contact plane " + file);
+    const mean = (x, y) => {
+      let sum = 0;
+      for (let row = y; row < y + 10; row++)
+        for (let col = x; col < x + 28; col++) sum += pixels[row * 1280 + col];
+      return sum / 280;
+    };
+    return marks.map(([x, y, rx, ry]) => ({
+      shadow: mean(x, y),
+      deck: mean(rx, ry),
+    }));
+  };
+  return { web: samples(browserFile), metal: samples(nativeFile) };
+}
+
 function pavingSample(key, browserFile, nativeFile) {
   const site = key.split("-")[0];
   const [width, height, x, y] =
@@ -537,7 +584,12 @@ function compareExposure(keys, report, prefix) {
       paving && !landings
         ? pavingSample(key, browserFile, nativeFile)
         : undefined;
-    console.log(JSON.stringify({ key, web, metal, pixelError, floor }));
+    const contact = deckWalk
+      ? deckContact(key, browserFile, nativeFile)
+      : undefined;
+    console.log(
+      JSON.stringify({ key, web, metal, pixelError, floor, contact }),
+    );
     if (web.dark > metal.dark + 8 || web.bright > metal.bright + 5)
       failures.push(key + " clipping");
     const gap = Math.abs(web.median - metal.median);
