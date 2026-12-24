@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · When the shield stops everything
+
+At 270e7d5e a fully blocked attack plays the guard cue at contact, shows the shield without damage recoil and displays one cyan line. [Chrome comparison](proofs/expedition-block-zbio9pmu/compare.webp) shows an injected one-point full block above an unmodified hit that cost 5 HP and prevented 8. The [portrait touch run](proofs/expedition-block-zbio9pmu/portrait.webp) used reduced motion. Those full blocks override event presentation in Playwright only. HP still reflects the real fight. TestTalentGuardedChipDamage covers the actual server result. [Metal close-up](proofs/expedition-block-zbio9pmu/ward.webp) shows the staged rise, crest, fade and reduced motion pose.
+
+Run node client/e2e/expedition-party-battle.mjs 25478 --hybrids --ward for the ordinary fight. Add --full-block to inject the cue and --touch --reduced for portrait. All three passed. The Mac profile used FIELD_WARD_STUDY=1. Headless field_cast_impact_test.gd, combat_text_test.gd and field_audio_test.gd passed, including shield expiry, partial and full block text at three camera distances and the guard sound for a blocked arrow. All nine native starts, 880 client tests and the client build passed.
+
 ## December 24 · Guarding against small hits
 
 At 670b0ab1, Hold the ford reduced 100 guarded one-point hits to 94 damage. Before the change the same test took 100 damage. A full block keeps Intercede available and leaves Ripple unused. The forecast carries fractional protection through a full block without spending the player's balance.
