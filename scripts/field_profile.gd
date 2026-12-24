@@ -4829,6 +4829,29 @@ func _wildlife(snapshot: Dictionary, footing := false, wings := false, lockjaw :
 	return visitor
 
 
+func _wing_probe(limb: MeshInstance3D, lateral: float) -> Vector3:
+	var target := Vector3(.93 * lateral, .18, -.17)
+	var vertices := limb.mesh.get_faces()
+	var best := INF
+	var face := -1
+	for index in range(0, vertices.size(), 3):
+		var center := (vertices[index] + vertices[index + 1] + vertices[index + 2]) / 3.
+		var distance := center.distance_squared_to(target)
+		if distance < best:
+			face = index
+			best = distance
+	assert(face >= 0 and best < .01)
+	var lag := float(limb.get_instance_shader_parameter(&"wing_lag"))
+	var lift := clampf(limb.global_basis.x.normalized().y + lag, -1., 1.)
+	var point := Vector3.ZERO
+	for index in range(face, face + 3):
+		var vertex := vertices[index]
+		var wrist := Vector3(.39 * lateral, .35, vertex.z)
+		var angle := -lift * maxf(0., absf(vertex.x) - .39) * 1.37
+		point += wrist + (vertex - wrist).rotated(Vector3.BACK, angle)
+	return limb.to_global(point / 3.)
+
+
 func _wing_study(place: String, actor) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
@@ -4852,11 +4875,7 @@ func _wing_study(place: String, actor) -> void:
 		for side in ["WingL", "WingR"]:
 			var limb: MeshInstance3D = actor.body.get_node(side)
 			var lateral := -1. if side == "WingL" else 1.
-			var wrist := Vector3(.39 * lateral, .35, -.17)
-			var tip := Vector3(.93 * lateral, .18, -.17)
-			var lag := float(limb.get_instance_shader_parameter(&"wing_lag"))
-			var angle := -clampf(limb.global_basis.x.normalized().y + lag, -1., 1.) * .54 * 1.37
-			var pixel := camera.unproject_position(limb.to_global(wrist + (tip - wrist).rotated(Vector3.BACK, angle)))
+			var pixel := camera.unproject_position(_wing_probe(limb, lateral))
 			var start := Time.get_ticks_usec()
 			var found := preload("res://field_pick.gd").enemy(camera, [actor], pixel, 1., tick % 8 == 0)
 			contacts.append([pixel.x, pixel.y, found, Time.get_ticks_usec() - start])
