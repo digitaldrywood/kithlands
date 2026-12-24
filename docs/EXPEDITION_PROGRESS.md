@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Saltwind paving under blue lamps
+
+The [two-second](proofs/expedition-reefstone-3mK2fi2j/final2.webp) and [eight-second](proofs/expedition-reefstone-3mK2fi2j/final8.webp) views show Metal at 69521566, Chrome at c0f7dfdc and Chrome at 69521566. The compatibility shader reduces only the blue highlight on stone portions of reef waystones. Brass, the sand and the lamp intensity stay unchanged.
+
+In the third row next to the cage, Chrome’s clipped area fell from 10.71% to 7.44% at [two seconds](proofs/expedition-reefstone-3mK2fi2j/final2.csv) and from 7.24% to 4.78% at [eight](proofs/expedition-reefstone-3mK2fi2j/final8.csv). Metal measured 7.50% and 4.46%. The change preserves highlight detail. Mean absolute luma error at the cage rose by 0.12 and 0.10 levels, and the fourth island now clips less than Metal at both times. Particles can vary between runs.
+
+Repeat the [Saltwind sand comparison](#december-24--bright-sand-at-saltwind) with FIELD_CONFLUENCE=1 and FIELD_TIDE_CLOCK=2 or 8. The clean profile exports matched eight camera poses at each tide on each revision. The CSVs use the same 400 × 225 sample boxes and count pixels with any channel at least 252. The embedded field_region_climate_test.gd passed 72 samples on each renderer. All 880 client tests, the client build, world_pack_test.gd, nine desktop starts and expedition-talents.mjs --percent --combined passed.
+
 ## December 24 · Stepping down from the saddle
 
 In the [Chrome sequence](proofs/expedition-stepdown-oPEEocGu/release.webp), read left to right. The rider lifts, swings a leg behind the saddle, lands beside the horse and steps back into stance. The horse stays visible through the lift. Its body obscures the far boot from this angle. The [wolf encounter](proofs/expedition-stepdown-oPEEocGu/combat.webp) keeps the faster combat release.
