@@ -947,6 +947,44 @@ func TestTalentScalingWithGear(t *testing.T) {
 	}
 }
 
+func TestTalentCombinedBonus(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(510)
+	check := func(index int, want string) {
+		t.Helper()
+		c := f.talentFrame("alden").Choices[index]
+		if c.Combined != want {
+			t.Fatalf("%s rank %d combined %q, want %q", c.Name, c.Rank, c.Combined, want)
+		}
+	}
+	vanguard := talentIndex(1, 0)
+	check(vanguard, "")
+	track := f.Masteries["alden"]
+	track.Lessons[f.rules.Mastery.Trees.Classes["cleave"].Slot] = 2
+	f.Masteries["alden"] = track
+	check(vanguard, "5% → 7%")
+	trainNode(t, f, "alden", vanguard)
+	check(vanguard, "7% → 9%")
+	for range 4 {
+		trainNode(t, f, "alden", vanguard)
+	}
+	check(vanguard, "15%")
+	if got := f.talent(tank, "slash"); math.Abs(got-.15) > .000001 {
+		t.Fatalf("combined strike rate %g", got)
+	}
+
+	watchtower, riposte := talentIndex(0, 12), talentIndex(1, 1)
+	trainNode(t, f, "alden", watchtower)
+	check(watchtower, "")
+	check(riposte, "1% → 2%")
+	trainNode(t, f, "alden", riposte)
+	check(riposte, "2%")
+	check(watchtower, "2%")
+	f.awardXP(48)
+	check(riposte, "2% → 3%")
+	check(watchtower, "2% → 3%")
+}
+
 func TestTalentVeteranStrikes(t *testing.T) {
 	previous := 0
 	for _, level := range []int{15, 50, 60} {

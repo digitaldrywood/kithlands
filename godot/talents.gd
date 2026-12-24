@@ -738,6 +738,8 @@ func _explain(entry: Dictionary) -> void:
 		description.text += "\nRanks   " + "  ›  ".join(ranks)
 	elif entry.learned and entry.get("next_detail"):
 		description.text += "\nNext rank   " + entry.next_detail
+	if entry.get("combined"):
+		description.text += "\nCombined bonus   " + entry.combined
 	if entry.get("requirement"):
 		description.text += "\n" + entry.requirement
 	var branch := _tree(selected)

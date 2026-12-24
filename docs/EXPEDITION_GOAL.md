@@ -944,7 +944,7 @@ available later as encounter complexity increases.
 
 Develop meaningful talent choices, class specializations and progression.
 
-- [x] [Spellbook and class tree](proofs/expedition-spellbook-k9k7nnmK/README.md) for every playable class. Show each hero’s level unlocks, party requirements, ability replacements, personal training thresholds, council lessons and signature branches. Preview a technique before spending points. [Spellbook and talent layouts](EXPEDITION_PROGRESS.md#december-23--the-new-spellbook). [Checks and controls](EXPEDITION_PROGRESS.md#december-23--reading-a-class-tree). [Show new powers and talent points by hero after battle](EXPEDITION_PROGRESS.md#december-23--party-unlocks). [Automatic attack speed, healing and equipped interrupts](EXPEDITION_PROGRESS.md#december-23--speed-and-interrupt-bonuses).
+- [x] [Spellbook and class tree](proofs/expedition-spellbook-k9k7nnmK/README.md) for every playable class. Show each hero’s level unlocks, party requirements, ability replacements, personal training thresholds, council lessons and signature branches. Preview a technique before spending points. [Combined talent bonuses](EXPEDITION_PROGRESS.md#december-24--combined-talent-bonuses) · [Spellbook and talent layouts](EXPEDITION_PROGRESS.md#december-23--the-new-spellbook). [Checks and controls](EXPEDITION_PROGRESS.md#december-23--reading-a-class-tree). [Show new powers and talent points by hero after battle](EXPEDITION_PROGRESS.md#december-23--party-unlocks). [Automatic attack speed, healing and equipped interrupts](EXPEDITION_PROGRESS.md#december-23--speed-and-interrupt-bonuses).
 
 Each starter campaign should introduce its race, culture, class mechanics
 and homeland before unlocking that character for the broader party.

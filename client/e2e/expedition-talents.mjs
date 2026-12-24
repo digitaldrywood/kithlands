@@ -36,6 +36,14 @@ if (finisher) {
   assert.equal(fixture.Leader, 0, "Use a party fixture led by Alden");
   assert(fixture.Masteries.alden.Builds.every((mask) => !mask));
 }
+const combined = process.argv.includes("--combined");
+if (combined) {
+  assert(process.argv.includes("--percent") && !finisher && !starter);
+  const rules = read(join(root, "shared/field_talents.json"));
+  const lesson = rules.lessons.cleave.findIndex((n) => n.name === "Broad arc");
+  assert(lesson >= 0);
+  fixture.Masteries.alden.Lessons[rules.classes.cleave.slot] = lesson + 1;
+}
 const fork = process.argv.includes("--fork");
 const progression = starter || process.argv.includes("--progression");
 if (!progression && !finisher) {
@@ -248,11 +256,17 @@ try {
     await shot("vanguard");
     const ranks = ["2%", "4%", "6%", "8%", "10%"];
     assert.deepEqual(start.choices[2].rank_values, ranks);
+    if (combined) assert.equal(start.choices[2].combined, "5% → 7%");
     for (let rank = 1; rank <= ranks.length; rank++) {
       await choose(598, 199);
       const view = await talents((t) => t.choices[2].rank === rank);
       const node = view.choices[2];
       assert(node.detail.includes(ranks[rank - 1]));
+      if (combined) {
+        const total = 5 + 2 * rank;
+        const next = rank < ranks.length ? " → " + (total + 2) + "%" : "";
+        assert.equal(node.combined, total + "%" + next);
+      }
       assert.equal(view.spent, rank);
       if (rank < ranks.length) assert(node.next_detail.includes(ranks[rank]));
       await shot("vanguard-" + rank);
@@ -260,6 +274,7 @@ try {
     const saved = await enter();
     assert.equal(saved.choices[2].rank, 5);
     assert(saved.choices[2].detail.includes("10%"));
+    if (combined) assert.equal(saved.choices[2].combined, "15%");
     if (artPack) {
       await page.keyboard.press("n");
       await talents();

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Combined talent bonuses
+
+With Broad arc learned, [Vanguard previews 5% to 7%](proofs/expedition-combined-U4iQCqWA/preview.webp). [Ranks one and five](proofs/expedition-combined-U4iQCqWA/ranks.webp) show the next change and the final 15% strike bonus. The total includes talents and lessons that modify the same effect. Conditional effects such as extra damage against bosses stay separate. The arrow appears only when the hero can train the next rank.
+
+Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --combined on a fresh TestPartyFixture save. Chrome bought all five ranks and restored 15% on reload. TestTalentCombinedBonus also combines Watchtower and Riposte from different trees, spends the final point and earns another. The headless field_talents_test.gd checks the combined line alongside a party requirement at five sizes.
+
 ## December 24 · Snow and starter effects
 
 The first [two frames](proofs/expedition-warm-ldxS1Dso/field.webp) show Glasshouse Hollow before and after delaying five boss effects until a contract or travel outside the starter regions. The [Chrome arrival](proofs/expedition-warm-ldxS1Dso/arrival.csv) used 50 fewer shader compilations on both visits. One cold start still took 11.7 seconds and reload took 10.1 seconds. Run node client/e2e/expedition-return.mjs PORT fenn --graphics.

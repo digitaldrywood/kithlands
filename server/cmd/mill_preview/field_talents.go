@@ -396,6 +396,7 @@ type talentView struct {
 	Reset           string             `json:"reset,omitempty"`
 }
 type talentChoice struct {
+	Combined       string   `json:"combined,omitempty"`
 	RankValues     []string `json:"rank_values,omitempty"`
 	Requirement    string   `json:"requirement,omitempty"`
 	Warning        string   `json:"warning,omitempty"`
@@ -499,7 +500,7 @@ func (f *fieldSession) initTalents(dir string) error {
 				}
 				c.details[i][rank] = n.detail(rank, limit)
 				if n.percentage() && limit > 1 {
-					c.rankValues[i] = append(c.rankValues[i], strconv.FormatFloat(math.Round(n.power(rank, limit)*10000)/100, 'f', -1, 64)+"%")
+					c.rankValues[i] = append(c.rankValues[i], talentPercent(n.power(rank, limit)))
 				}
 			}
 		}
@@ -602,6 +603,10 @@ func (b talentBook) resetTier(t masteryTrack, now int64) int {
 	return t.ResetTier - int(min(months, int64(t.ResetTier-2)))
 }
 
+func talentPercent(rate float64) string {
+	return strconv.FormatFloat(math.Round(rate*10000)/100, 'f', -1, 64) + "%"
+}
+
 func (f *fieldSession) talentFrame(id string) *talentView {
 	b := f.rules.Mastery.Trees
 	h := f.hero(id)
@@ -622,11 +627,17 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	for _, branch := range class.Branches {
 		v.Trees = append(v.Trees, branch.Name)
 	}
+	totals := make(map[string]float64)
 	if n := f.lesson(id); n.Name != "" {
+		totals[n.Kind] = n.Value
 		v.Lesson = n.Name + " · " + n.Detail
 	}
 	for i, pos := range b.positions {
 		rank := t.talentRank(slot, i)
+		if rank > 0 {
+			node := class.tree[i]
+			totals[node.Kind] += node.power(rank, b.Ranks[pos.local])
+		}
 		v.TreeSpent[pos.tree] += rank
 		v.Spent += rank
 	}
@@ -689,6 +700,12 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 			c.Reason = "No points available."
 		default:
 			c.Action = base + strconv.Itoa(talentOffset(i))
+		}
+		if total := totals[n.Kind]; n.percentage() && total > n.power(rank, limit) {
+			c.Combined = talentPercent(total)
+			if c.Action != "" {
+				c.Combined += " → " + talentPercent(total-n.power(rank, limit)+n.power(rank+1, limit))
+			}
 		}
 		v.Choices = append(v.Choices, c)
 	}
