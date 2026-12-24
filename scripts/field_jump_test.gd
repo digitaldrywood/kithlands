@@ -355,6 +355,47 @@ func _dismount(story: Dictionary, model: String, hz: int) -> void:
 	actor.free()
 
 
+func _dismount_gear(card: Dictionary, model: String, hz: int) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "0", "hero_id": card.id, "x": 0., "z": 0.}, false)
+	card.starter_armor = card.get("starter_armor", card.armor_type)
+	actor.attire.refresh(CAREERS.fitted(card), card.role, card.title, card)
+	var dt := 1. / hz
+	var gear = actor.attire.relics
+	var offhand: MeshInstance3D = gear.harness._left
+	var held: bool = offhand.mesh != null and not gear.harness.back_accessory()
+	for action in ["idle", "cargo", "strike", "mend", "guard", "cast"]:
+		var label := "%s %d Hz dismount %s" % [model, hz, action]
+		if action == "cargo":
+			actor.carry("alden", false)
+		actor.set_mount(model)
+		for i in 5:
+			actor._process(dt)
+		check(not gear.hand.visible and not (held and offhand.visible), label + " occupied reins")
+		actor.set_mount("")
+		if action == "cast":
+			actor.channel("", {}, true)
+		elif action in ["strike", "mend", "guard"]:
+			actor.gesture(action)
+		var early := false
+		for i in hz:
+			actor._process(dt)
+			if i == 0 and action not in ["idle", "cargo"]:
+				check(gear.hand.visible and (not held or offhand.visible), label + " delayed gear")
+			if action in ["idle", "cargo"] and not actor._seat_pose.is_empty():
+				early = early or gear.hand.visible or (held and offhand.visible) or (actor.cargo and actor.cargo.visible)
+		check(not early, label + " drew gear while leaving saddle")
+		if action == "cargo":
+			check(actor.cargo.visible and not gear.hand.visible, label + " lost parcel")
+			actor.carry("", false)
+		else:
+			check(gear.hand.visible and (not held or offhand.visible), label + " lost gear")
+		actor.channel("", {}, false)
+	actor.free()
+
+
 func _airborne_knockdown(story: Dictionary, model: String, hz: int) -> void:
 	var actor := ACTOR.new()
 	root.add_child(actor)
@@ -488,6 +529,9 @@ func _run() -> void:
 			return
 	if "--dismount" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		await _release_mounts(data.stories, economy.mounts)
+		for card in CAREERS.roster():
+			for hz in [30, 60, 120]:
+				_dismount_gear(card, economy.mounts[card.id].model, hz)
 		for story in data.stories:
 			for hz in [30, 60, 120]:
 				_mount_up(story, economy.mounts[story.id].model, hz)
@@ -1625,12 +1669,13 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		_braking_jump(actor, profile, model, rate, soles)
 	actor.set_mount("")
 	actor._process(.016)
-	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
-	actor.carry("", false)
+	check(not actor.cargo.visible, model + " parcel before release")
 	check(actor.shadow.visible and not actor.bones.riding and not actor.bones.wide_saddle, model + " failed dismount")
 	check(actor.bones.stirrup_ankle == Vector3.ZERO and actor.bones.stirrup_rise == Vector3.ZERO, model + " retained stirrup target")
 	for i in 48:
 		actor._process(.016)
+	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
+	actor.carry("", false)
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
 
 

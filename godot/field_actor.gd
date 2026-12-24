@@ -1229,7 +1229,11 @@ func _process(dt: float) -> void:
 	if kind == "fenn" and attire.relics.volley.active:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
-	var hands_free := social.posing() or working or listening or mount != null or _loss > stow or facade_stowed
+	var releasing_reins: bool = not _seat_pose.is_empty() and attack <= 0. and not _charge and bones.support.phase >= 1.
+	var hands_free := (
+		social.posing() or working or listening or mount != null or releasing_reins
+		or _loss > stow or facade_stowed
+	)
 	var free_palm: bool = (
 		hands_free and not working and not mount and _seat_pose.is_empty()
 		and not bones.delivering and not gathering and not _charge and not down
@@ -1237,7 +1241,7 @@ func _process(dt: float) -> void:
 	)
 	attire.relics.animate(dt, phase, motion, hit, hands_free, bones.flourish, free_palm, social.action == "wave")
 	if cargo:
-		cargo.visible = bones.delivering
+		cargo.visible = bones.delivering and _seat_pose.is_empty()
 		if cargo.visible:
 			attire.relics.hand.hide()
 			_hang_cargo()
