@@ -1600,6 +1600,9 @@ void fragment(){
 			float snow=.33*(1.-smoothstep(.17,.59,lightness));
 			float earth=1.-smoothstep(.36,.8,lightness);
 			lift+=dot(district,vec4(vec3(.34,.54,.19)*earth,snow));
+			float sand=district.x*smoothstep(.15,.34,lightness);
+			float highlight=smoothstep(.32,.62,lightness);
+			ALBEDO*=1.+sand*mix(vec3(.09,.064,.14),vec3(-.115,-.126,.056),highlight);
 		}else if(habitat==6){
 			float snow_value=dot(ALBEDO,vec3(.2126,.7152,.0722));
 			lift=mix(.91,.31,smoothstep(.24,.65,snow_value));
