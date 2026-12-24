@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Nightfin after a short pause
+
+A landing stop followed by a 100 ms interruption on a slope left the supporting forefoot beyond the correction limit measured from its next stride. On resuming, the animation dragged that foot to meet the limit. The first stance now retains the actual contact during recovery. Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --resume-contact. Across [27 checks](proofs/expedition-restart-aUE4wW5a/resume.csv) the maximum planted speed was 0.0183 m/s. Nightfin improved from 8.6544 to 0.0075 m/s at 60 Hz and from 8.8359 to 0.0147 m/s at 120 Hz.
+
+[Embedded Metal](proofs/expedition-restart-aUE4wW5a/nightfin.webp) follows Fenn across the slope at ticks 92, 98, 101, 102, 104, 107, 110, 115 and 137 with a pause at ticks 96 through 101. [Chrome](proofs/expedition-restart-aUE4wW5a/town.webp) shows a separate live approach, pause and departure in the square. Neither visual study forces the preceding landing. The automated contact check measures that sequence. KITHLANDS_RIDER=fenn node client/e2e/expedition-mount.mjs 24729 --walk --interrupt-turn also exercised purchase, mounting and remounting with a disposable save.
+
 ## December 23 · Facing the harvest
 
 [Alden gathering 170 degrees behind him](proofs/expedition-harvest-EiBDTS2Y/gather.webp) shows Metal above Chrome at 60 Hz. These are fixed animation samples on different terrain. The hero turns first, then reaches down, closes his fingers and rises. For turns greater than 45 degrees the job clock now waits for the pivot. Server awards and timing are unchanged. Run FIELD_PROFILE=1 FIELD_GATHER_TURN=1 with PROFILE_OUT on the embedded Mac profile and node client/e2e/expedition-turn.mjs 24727 --hero=alden --gather-turn on a profile export.

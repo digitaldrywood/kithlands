@@ -629,13 +629,14 @@ func _run() -> void:
 			return
 	var running_landings := "--run-landings" in OS.get_cmdline_user_args()
 	var walking_landings := "--walk-landings" in OS.get_cmdline_user_args()
+	var resume_contact := "--resume-contact" in OS.get_cmdline_user_args()
 	var interrupted := "--interrupted-turns" in OS.get_cmdline_user_args()
 	var uneven_turns := "--uneven-turns" in OS.get_cmdline_user_args()
 	var walking_turns := uneven_turns or "--walk-turns" in OS.get_cmdline_user_args()
 	var steering := "--steer-landings" in OS.get_cmdline_user_args()
 	var stop_on_contact := "--landing-stops" in OS.get_cmdline_user_args()
 	var all := OS.get_cmdline_user_args().is_empty()
-	if interrupted or running_landings or walking_landings or walking_turns or steering or stop_on_contact or all:
+	if resume_contact or interrupted or running_landings or walking_landings or walking_turns or steering or stop_on_contact or all:
 		for card in CAREERS.roster():
 			var model: String = economy.mounts[card.id].model
 			var rider := ACTOR.new()
@@ -651,9 +652,11 @@ func _run() -> void:
 			for rate in [30, 60, 120]:
 				if stop_on_contact or all:
 					_contact_stop(rider, profile, model, rate, soles)
+				if resume_contact or stop_on_contact or all:
 					_landing_stop(rider, profile, model, rate, soles)
-				if interrupted or all:
-					for pause in [1, 2, 3, 4, 5]:
+				if resume_contact or interrupted or all:
+					var pauses := [1, 2, 3, 4, 5] if interrupted or all else [1]
+					for pause in pauses:
 						_bend_contact(rider, model, rate, soles, 1.4674, true, card.id, pause)
 				if walking_turns or all:
 					for speed in [.36, .72, 1.4674, 2.5]:

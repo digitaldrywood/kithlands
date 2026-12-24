@@ -343,7 +343,9 @@ class Leg:
 			correction = Vector3.ZERO
 			twist = 0.
 			return target
-		correction = (local - target).limit_length(max_reach)
+		correction = local - target
+		if not first_stance or mount._recovering <= 0.:
+			correction = correction.limit_length(max_reach)
 		return target + correction
 
 	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, direction: Vector3, mount: Node3D, incline: RefCounted) -> void:
