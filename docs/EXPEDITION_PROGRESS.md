@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Hushwing and the mill bats
+
+[Metal close views](proofs/expedition-hushwing-cngLjkan/dive.webp) compare the original and 674cd15a from the front, then from the side. Columns show rest, ascent, the wing fold and recovery. The upper fangs stay on the skull. The chin, lower lip and tongue rotate together about a new hinge. The jaw relaxes on interruption and collapse. The bat model grew by 18,664 bytes. Set STUDIO_DIVE=1 STUDIO_MODELS=bat and STUDIO_OUT to a fresh directory when running art/creature_studies.gd on embedded Metal. python3 scripts/rebuild_field_art.py --only nocturnes reproduced both models byte for byte.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" for 240 joint bindings and Dive at 12, 30, 60 and 120 Hz, including reduced motion. field_motion_test.gd passed. [Target portraits](proofs/expedition-hushwing-cngLjkan/targets.webp) show eight patrol portraits and their fallbacks beside the ten family plates. The new crop favors the face over the wings. The regenerated Metal sheets also brighten other quarry and patrol portraits.
+
+[Combat](proofs/expedition-hushwing-cngLjkan/combat.webp) shows Chrome Silent swoop, Chrome Diving strike and WebKit Silent swoop with reduced motion. Run node client/e2e/expedition-party-battle.mjs PORT with --swoop, --dive and --swoop --webkit --reduced. The live combat views show the warning and flight path. Only the close views resolve the mouth clearly. The original fallback arrow overlaps the head during the climb.
+
 ## December 23 · Browser depth pass
 
 244fb4e2 disables the extra depth pass across the browser renderer. Native settings stay the same. Run node client/e2e/expedition-return.mjs PORT HERO --field-frames on a build-only port for oren, fenn and brin. The [comparison](proofs/expedition-depth-pMQttquo/regions.webp) shows those regions from top to bottom. Each row shows the original cold and cached views followed by the revised cold and cached views. I checked the trees, decking, reef, stone, shadows and HUD across the twelve captures. [Timings](proofs/expedition-depth-pMQttquo/frames.csv) cover the next 180 WebGL draw intervals after each capture on headless Chrome using Metal. The extra pass is on in 8c8d007f and off in 244fb4e2.
