@@ -5,6 +5,8 @@ extends SceneTree
 
 var out := OS.get_environment("STUDIO_OUT")
 var failed := false
+var image: Image
+var stage := SubViewport.new()
 
 
 func _initialize() -> void:
@@ -16,7 +18,7 @@ func _coverage(camera: Camera3D, direction: Vector3, label: String) -> float:
 	camera.look_at(Vector3.ZERO)
 	await process_frame
 	await RenderingServer.frame_post_draw
-	var image := root.get_texture().get_image()
+	image = stage.get_texture().get_image()
 	if out and image.save_png(out.path_join(label + ".png")) != OK:
 		push_error("Could not capture " + label)
 		failed = true
@@ -31,11 +33,15 @@ func _coverage(camera: Camera3D, direction: Vector3, label: String) -> float:
 
 
 func _study() -> void:
+	stage.size = Vector2i(320, 320)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
 	var camera := Camera3D.new()
 	camera.environment = Environment.new()
 	camera.environment.background_mode = Environment.BG_COLOR
 	camera.environment.background_color = Color.BLACK
-	root.add_child(camera)
+	stage.add_child(camera)
 	var shaft := MeshInstance3D.new()
 	var surface := QuadMesh.new()
 	surface.size = Vector2(5.8, 8.8)
@@ -43,7 +49,7 @@ func _study() -> void:
 	var light := ShaderMaterial.new()
 	light.shader = preload("res://reef_light.gdshader")
 	shaft.material_override = light
-	root.add_child(shaft)
+	stage.add_child(shaft)
 	var low := 1.
 	var high := 0.
 	# Both horizontal side views exactly intersect the old card plane.
@@ -79,4 +85,55 @@ func _study() -> void:
 	if high > 0.:
 		print("Minimum to maximum projected coverage ", low / high)
 		print("End-on fraction of horizontal peak ", floor_area / high, "..", peak_area / high)
+	var still := Shader.new()
+	still.code = light.shader.code.replace("TIME", "2.0")
+	light.shader = still
+	await _crossing(camera, Vector3.BACK, "side", .18)
+	await _crossing(camera, slope, "axis", .5)
 	quit(int(failed))
+
+
+func _crossing(camera: Camera3D, view: Vector3, label: String, stride: float) -> void:
+	var wall := MeshInstance3D.new()
+	var panel := QuadMesh.new()
+	panel.size = Vector2.ONE * 40.
+	wall.mesh = panel
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = Color.BLACK
+	wall.material_override = paint
+	stage.add_child(wall)
+	var sums: Array[float] = []
+	wall.hide()
+	await _coverage(camera, view, label + "-open")
+	var reference := _green()
+	wall.show()
+	for step in range(-12, 13):
+		wall.position = -view * step * stride
+		wall.look_at(view * 10., Vector3.UP, true)
+		await _coverage(camera, view, "%s-crossing-%02d" % [label, step + 12])
+		sums.append(_green())
+	wall.free()
+	var peak: float = sums.back()
+	var largest := 0.
+	var reversal := 0.
+	for i in range(1, sums.size()):
+		var change := sums[i] - sums[i - 1]
+		largest = maxf(largest, absf(change))
+		reversal = maxf(reversal, -change)
+	print(label, " crossing ", sums, " largest step ", largest / maxf(peak, .001))
+	if (
+		reference <= 0. or absf(peak - reference) > reference * .01
+		or sums.front() > peak * .01 or largest > peak * .21 or reversal > peak * .01
+		or sums[12] < peak * .08 or sums[12] > peak * .95
+	):
+		push_error(label + " shaft did not fade through the obstruction")
+		failed = true
+
+
+func _green() -> float:
+	var green := 0.
+	for y in range(0, image.get_height(), 2):
+		for x in range(0, image.get_width(), 2):
+			green += image.get_pixel(x, y).g
+	return green

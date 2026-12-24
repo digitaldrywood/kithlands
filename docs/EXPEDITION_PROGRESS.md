@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Passing through reef light
+
+A wall moving away from the camera used to reveal all three shafts at once when viewed along their axis. The shader now accumulates just the light between the viewer and the first opaque surface. In [the crossing test](proofs/expedition-shafts-D8hWXeMB/crossing.webp) rows one and two show Metal before and after, followed by the same comparison in Compatibility. The central crops use three times the brightness to make the faintest shafts visible. [The live reef](proofs/expedition-shafts-D8hWXeMB/reef.webp) shows the same bundle from above and from the side, Metal above Chrome, without that adjustment. Chrome’s shafts are fainter.
+
+Run godot --path godot --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 320x320 --rendering-method forward_plus --script "$PWD/scripts/field_beam_test.gd" and repeat with gl_compatibility. The test freezes ripples and moves an opaque black panel through 25 positions per view. [Green channel sums](proofs/expedition-shafts-D8hWXeMB/light.csv) use every second pixel in each axis and divide by the final reading. The largest single step along the axis fell from 100% to 11.6% on Metal and 10.2% in Compatibility. Side views fell from 25.7% and 27.8% to 11.2% each. Both runs checked the unobstructed reference, full occlusion, intermediate brightness, reversals and 37 camera angles.
+
+FIELD_AIR=1 passed with the profile benchmark on Mac and Chrome. The two short Chrome reef windows averaged 60 FPS. This checks opaque depth intersections, not shadows from transparent surfaces or sustained performance on mobile. All 880 client tests and the client build passed.
+
 ## December 24 · Shadows in Splitstone mist
 
 The low banks around the azurite now receive sunlight and shadow separately from the blue mineral glow. A depth fade removes [the hard seam on the floor](proofs/expedition-mist-w5tCoYV3/floor.webp), shown above and below before the final opacity adjustment. Compare [Metal](proofs/expedition-mist-w5tCoYV3/metal.webp) and [Chrome](proofs/expedition-mist-w5tCoYV3/chrome.webp). The columns show no local mist, unshadowed mist and shadowed mist. The difference is clearest near the rails in the bottom row.

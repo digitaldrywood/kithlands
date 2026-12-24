@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, depth_test_disabled, fog_disabled, shadows_disabled;
 
 // A single proxy for three shafts. The projected diameter stays open
 // when the eye moves over the canopy and looks straight down the axis.
@@ -7,6 +7,7 @@ const vec3 SLOPE = vec3(-.38, 1., -.12);
 const vec3 WIDTH = vec3(.49, .76, .34);
 const vec3 X = vec3(-1.38, -.14, 1.19);
 const vec3 Z = vec3(.53, -.68, .34);
+uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
 varying flat vec3 eye;
 varying flat float phase;
 varying vec3 offset;
@@ -39,8 +40,8 @@ void fragment() {
 	vec3 pz = at.y - Z + vec3(.06, .04, -.09) * drift;
 	vec3 scale = WIDTH / 4.1;
 	vec3 axial = scale * scale;
-	vec3 t = -(px * d.x + pz * d.y + axial * offset.y * ray.y)
-		/ (dot(d, d) + axial * ray.y * ray.y);
+	vec3 rate = dot(d, d) + axial * ray.y * ray.y;
+	vec3 t = -(px * d.x + pz * d.y + axial * offset.y * ray.y) / rate;
 	vec3 y = offset.y + ray.y * t;
 	vec3 x = (px + d.x * t) / WIDTH;
 	vec3 z = (pz + d.y * t) / WIDTH;
@@ -49,7 +50,15 @@ void fragment() {
 	vec3 spread = clamp(1.08 - .066 * y, .88, 1.29);
 	vec3 height2 = y * y / (4.1 * 4.1);
 	vec3 chord = max(vec3(0.), 1. - (x * x + z * z) / (spread * spread) - height2 * height2);
-	vec3 density = chord * sqrt(chord);
+	float scene = texture(scene_depth, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	scene = scene * 2. - 1.;
+#endif
+	vec4 surface = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2. - 1., scene, 1.);
+	float limit = length(surface.xyz) / max(surface.w, .0001) - length(offset - eye);
+	vec3 half_span = max(vec3(.001), WIDTH * sqrt(chord / (dot(d, d) / (spread * spread) + axial * ray.y * ray.y)));
+	vec3 visible = smoothstep(-half_span, half_span, vec3(limit) - t);
+	vec3 density = chord * sqrt(chord) * visible;
 	// Evaluate the ripples at the nearest lit points instead of on the
 	// rotating proxy. This keeps the fine grain locked to the water.
 	float middle = dot(density, t) / max(dot(density, vec3(1.)), .001);
