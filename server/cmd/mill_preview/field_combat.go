@@ -676,6 +676,9 @@ func (f *fieldSession) baseHealing(source, amount int) int {
 func (f *fieldSession) healValue(source, target, amount int, balance *talentFractions) int {
 	amount = f.baseHealing(source, amount)
 	if amount > 2 && source == f.roleIndex(healer) {
+		if f.Progress.HP[target] >= f.member(f.Progress, target).MaxHP {
+			return 0
+		}
 		return f.healingImpact(source, target, amount, balance)
 	}
 	return amount

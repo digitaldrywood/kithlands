@@ -1516,3 +1516,35 @@ func TestTalentOpeningAndExecution(t *testing.T) {
 		}
 	}
 }
+
+func TestTalentGroupHealingSkipsHealthyAllies(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(5020)
+	trainNode(t, f, "mira", 0)
+	level := f.heroLevel(f.Lineup[healer])
+	f.rest(&f.Progress)
+	before := partyFractions(f)
+	f.castMend(level, false)
+	if after := partyFractions(f); after != before {
+		t.Errorf("a group heal with no injuries spent healing fractions: %v -> %v", before, after)
+	}
+	for _, target := range []int{healer, tank, striker} {
+		f.rest(&f.Progress)
+		f.Progress.HP[target] = 1
+		amounts := f.mendAmounts(healer, level, true, false)
+		expected := f.talentBalance(healer)
+		direct := f.healValue(healer, target, amounts[target], &expected)
+		want := min(direct, f.member(f.Progress, target).MaxHP-1)
+		before = partyFractions(f)
+		projected := f.projectMend(healer, false, "")
+		if projected[target] != want || before != partyFractions(f) {
+			t.Errorf("slot %d: expected %d, projected %v", target, want, projected)
+		}
+		f.castMend(level, false)
+		if got := f.Progress.HP[target] - 1; got != want || f.talentBalance(healer) != expected {
+			t.Errorf("slot %d: restored %d, want %d, balance %v, want %v", target, got, want, f.talentBalance(healer), expected)
+		}
+	}
+}

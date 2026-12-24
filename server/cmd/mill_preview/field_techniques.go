@@ -360,6 +360,9 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		}
 		f.Haste = v
 	case "nectar":
+		if f.patientBelow(k.actor, 0, 100) < 0 {
+			return false
+		}
 		added := false
 		amount := k.nectarAmount(f, hits, true)
 		for i := range f.Progress.Size {

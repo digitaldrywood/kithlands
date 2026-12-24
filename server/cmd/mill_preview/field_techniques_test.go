@@ -534,7 +534,11 @@ func TestTechniqueFractionalSplash(t *testing.T) {
 		t.Fatal("splash did not carry exactly once per cast", f.events)
 	}
 	nectar := techniqueCast{technique: technique{Effect: "nectar"}, actor: healer, value: .04, base: 13}
+	f.rest(&f.Progress)
 	before = partyFractions(f)
+	if nectar.apply(f, 3, "") || partyFractions(f) != before {
+		t.Fatal("Nectar spent its bonus on a healthy party")
+	}
 	for range 5 {
 		if nectar.nectarAmount(f, 6, false) != 2 || partyFractions(f) != before {
 			t.Fatal("Nectar forecast consumed a fraction or exceeded three foes")

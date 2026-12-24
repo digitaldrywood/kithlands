@@ -324,9 +324,9 @@ func TestTideTalentForecast(t *testing.T) {
 		s := f.ancestralAbility()
 		burst := f.tideBurst(s, healer)
 		base := f.baseHealing(healer, burst)
-		carry := 49
+		carry := 49 - base
 		if survives {
-			carry -= base
+			carry++
 		}
 		f.talentDelta(healer, spellHealing, carry, .01, true)
 		e := positionParty(f, point{X: 2})
