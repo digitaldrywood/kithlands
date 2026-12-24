@@ -152,6 +152,7 @@ const GRADES := {
 	]
 }
 var _curves: Dictionary[String, GradientTexture1D] = {}
+var _reef_weight := -1.
 var _island := false
 var _island_day := false
 var _wood_front := ""
@@ -275,6 +276,7 @@ func update(
 		change()
 	elif grade_changed:
 		_grade(environment.sky)
+		_skyline(false)
 	if changed or sheltered != indoors or grade_changed:
 		var fill := look == 1 and not sheltered and road.is_empty() and RenderingServer.get_current_rendering_method() == "gl_compatibility"
 		environment.sun.shadow_opacity = lerpf(_shadow(zone, fill), _shadow(neighbor, fill), neighbor_weight)
@@ -381,6 +383,30 @@ func camera_depth(distance: float, far_plane := 112.) -> void:
 		sky.fog_depth_end = end
 
 
+func _skyline(refresh: bool) -> void:
+	var reef := influence("fenn")
+	if refresh or reef != _reef_weight:
+		_reef_weight = reef
+		var valley := active.is_empty() and district.is_empty()
+		environment.shelf.material_override = environment.woods if valley else environment.reef
+		environment.shelf.visible = valley or reef > 0.
+		environment.reef.set_shader_parameter("reef_weight", reef)
+		for surface in environment.surfaces:
+			if surface.shader == preload("res://region.gdshader"):
+				surface.set_shader_parameter("reef_weight", reef)
+	var skyline := district if not district.is_empty() else active
+	var relief: Vector3 = SKYLINE.get(skyline, Vector3.RIGHT)
+	var tint: Vector3 = RIDGE_TINT.get(skyline, Vector3.ONE)
+	if neighbor_weight > 0.:
+		relief = relief.lerp(SKYLINE.get(neighbor, Vector3.RIGHT), neighbor_weight)
+		tint = tint.lerp(RIDGE_TINT.get(neighbor, Vector3.ONE), neighbor_weight)
+	environment.backdrop.set_shader_parameter("reef_weight", reef)
+	environment.backdrop.set_shader_parameter("kiln_weight", influence("rook"))
+	environment.backdrop.set_shader_parameter("relief", relief)
+	environment.backdrop.set_shader_parameter("ridge_tint", tint)
+	environment.backdrop.set_shader_parameter("snowline", SNOWLINE.get(skyline, 1.))
+
+
 func change() -> void:
 	environment.set_look(environment.current)
 	var sky: Environment = environment.sky
@@ -395,18 +421,7 @@ func change() -> void:
 		daylight.reef_fog(sky, false)
 	elif layered:
 		sky.fog_depth_curve = 1.28
-	var valley := active.is_empty() and district.is_empty()
-	environment.shelf.material_override = environment.woods if valley else environment.reef
-	environment.shelf.visible = valley or active == "fenn"
-	for surface in environment.surfaces:
-		if surface.shader == preload("res://region.gdshader"):
-			surface.set_shader_parameter("submerged", active == "fenn")
-	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
-	environment.backdrop.set_shader_parameter("kiln", active == "rook")
-	var skyline := district if not district.is_empty() else active
-	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(skyline, Vector3.RIGHT))
-	environment.backdrop.set_shader_parameter("ridge_tint", RIDGE_TINT.get(skyline, Vector3.ONE))
-	environment.backdrop.set_shader_parameter("snowline", SNOWLINE.get(skyline, 1.))
+	_skyline(true)
 	var flecks: CPUParticles3D = environment.motes
 	flecks.gravity = Vector3(0.035, 0.12, 0)
 	flecks.amount = 110

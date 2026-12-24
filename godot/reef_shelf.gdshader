@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, skip_vertex_transform, blend_mix, depth_draw_never, fog_disabled, shadows_disabled;
 
+uniform float reef_weight = 1.;
 uniform vec3 water : source_color;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 varying vec3 shelf;
@@ -38,5 +39,5 @@ void fragment() {
 	blue *= 1. - .24 * ridge;
 	blue *= 1. - (.22 + .12 * detail) * lip;
 	ALBEDO = blue;
-	ALPHA = smoothstep(-.1, 2.7, shelf.y) * (1. - smoothstep(10., 16., shelf.y)) * .66;
+	ALPHA = reef_weight * smoothstep(-.1, 2.7, shelf.y) * (1. - smoothstep(10., 16., shelf.y)) * .66;
 }

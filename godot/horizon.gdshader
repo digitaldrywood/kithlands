@@ -3,8 +3,8 @@ shader_type sky;
 uniform float starlight = 0.;
 uniform vec3 relief = vec3(1.,0.,0.);
 uniform bool cavern = false;
-uniform bool submerged = false;
-uniform bool kiln = false;
+uniform float reef_weight = 0.;
+uniform float kiln_weight = 0.;
 uniform vec3 ridge_light = vec3(.45, .77, .45);
 uniform vec3 ridge_tint = vec3(1.);
 uniform float snowline = 1.;
@@ -50,27 +50,7 @@ void sky(){
 	vec3 mountain=mix(zenith*.29,horizon,.55);
 	vec3 far_rock = mountain;
 	vec3 near_rock = mountain * .67;
-	if (kiln && y < max(distant, near_line) + .003 && y > -.22) {
-		vec2 side = vec2(-bearing.y, bearing.x);
-		vec2 cut = bearing * 1.46 + side * (y * .49 + .046 * ridge) + vec2(.0, y * .16);
-		float rib = textureLod(grain, cut, .8).r;
-		float flank = textureLod(grain, cut + side * .009, .8).r;
-		float talus = textureLod(grain, cut * 3.6 + vec2(.17 * rib, y * 1.6), 1.).r;
-		float fall = clamp(13. * (rib - flank) + .85 * (talus - .5), -1.6, 1.6);
-		vec2 face = side * fall - bearing * .56;
-		vec3 normal = normalize(vec3(face.x, .36 + .44 * rib, face.y));
-		float sun = max(0., dot(normal, ridge_light));
-		float shadow = smoothstep(.16, .69, rib + .23 * (talus - .5));
-		vec3 basalt = mountain * (.56 + .46 * shadow);
-		basalt += haze * (.095 + .18 * shadow) * sun * sun;
-		float drift = cloud * .054 + .023 * (talus - .5);
-		float ash = 1. - smoothstep(-.075, .16, y - drift);
-		far_rock = mix(basalt, horizon, .24 + .55 * ash);
-		near_rock = mix(basalt * .72, horizon, .48 * ash);
-		float shelf = 1. - smoothstep(-.11, -.02, y);
-		far_rock = mix(far_rock, mountain, shelf);
-		near_rock = mix(near_rock, mountain * .67, shelf);
-	} else if (!submerged && !cavern && !kiln && y > -.048 && y < max(distant, near_line) + .003) {
+	if (reef_weight < 1. && !cavern && kiln_weight < 1. && y > -.048 && y < max(distant, near_line) + .003) {
 		vec2 lateral = vec2(-bearing.y, bearing.x);
 		float descent = max(0., distant - y);
 		float warp = (.5 - n) * .9 + (ridge - .5) * 1.3;
@@ -97,9 +77,31 @@ void sky(){
 		far_rock = mix(mountain, mix(rock, horizon, .31 + .42 * valley), blend);
 		near_rock = mix(near_rock, mix(rock * .69, horizon, .28 * valley), blend);
 	}
+	if (kiln_weight > 0. && y < max(distant, near_line) + .003 && y > -.22) {
+		vec2 side = vec2(-bearing.y, bearing.x);
+		vec2 cut = bearing * 1.46 + side * (y * .49 + .046 * ridge) + vec2(.0, y * .16);
+		float rib = textureLod(grain, cut, .8).r;
+		float flank = textureLod(grain, cut + side * .009, .8).r;
+		float talus = textureLod(grain, cut * 3.6 + vec2(.17 * rib, y * 1.6), 1.).r;
+		float fall = clamp(13. * (rib - flank) + .85 * (talus - .5), -1.6, 1.6);
+		vec2 face = side * fall - bearing * .56;
+		vec3 normal = normalize(vec3(face.x, .36 + .44 * rib, face.y));
+		float sun = max(0., dot(normal, ridge_light));
+		float shadow = smoothstep(.16, .69, rib + .23 * (talus - .5));
+		vec3 basalt = mountain * (.56 + .46 * shadow);
+		basalt += haze * (.095 + .18 * shadow) * sun * sun;
+		float drift = cloud * .054 + .023 * (talus - .5);
+		float ash = 1. - smoothstep(-.075, .16, y - drift);
+		vec3 far_basalts = mix(basalt, horizon, .24 + .55 * ash);
+		vec3 near_basalts = mix(basalt * .72, horizon, .48 * ash);
+		float shelf = 1. - smoothstep(-.11, -.02, y);
+		far_rock = mix(far_rock, mix(far_basalts, mountain, shelf), kiln_weight);
+		near_rock = mix(near_rock, mix(near_basalts, mountain * .67, shelf), kiln_weight);
+	}
 	air=mix(far_rock,air,smoothstep(distant-.002,distant+.002,y));
 	air=mix(near_rock,air,smoothstep(near_line-.002,near_line+.002,y));
-	if (submerged) {
+	vec3 land=mix(air,vec3(.075,.061,.05),smoothstep(.06,.61,-y));
+	if (reef_weight > 0.) {
 		// Refracted light shafts break at the rippled sea surface.
 		float shafts = texture(grain, bearing * 1.41 + ray.xz * .18 + vec2(y * .36, 0.)).r;
 		float wave = texture(grain, ray.xz * .51 / (.076 + max(y, 0.))).r;
@@ -116,8 +118,9 @@ void sky(){
 		if (!AT_CUBEMAP_PASS) {
 			COLOR = mix(horizon, COLOR, smoothstep(.025, .22, y));
 		}
+		COLOR=mix(land,COLOR,reef_weight);
 	} else {
-		COLOR=mix(air,vec3(.075,.061,.05),smoothstep(.06,.61,-y));
+		COLOR=land;
 		if (highlands && !AT_CUBEMAP_PASS) {
 			float veil = smoothstep(-.048, .114, y + .024 * (cloud - .5));
 			float bank = -.027 + .029 * (n - .42) + .016 * (ridge - .45) + .006 * fine;
@@ -145,11 +148,11 @@ void sky(){
 			COLOR+=zenith*.44*smoothstep(.39,.82,y)*rock;
 		}
 	}
-	if (AT_CUBEMAP_PASS && (submerged || kiln)) {
+	if (AT_CUBEMAP_PASS && (reef_weight > 0. || kiln_weight > 0.)) {
 		float lower = smoothstep(-.11, .55, -y);
 		float band = smoothstep(.29, .67, ridge) * (.58 + .42 * n);
 		vec3 reflected;
-		if (submerged) {
+		if (reef_weight > 0.) {
 			// Sand catches the blue daylight. Lose its return at night.
 			reflected = haze * vec3(.74, .88, .84) * (.34 + .51 * band);
 		} else {
@@ -157,6 +160,6 @@ void sky(){
 			float fissure = 1. - smoothstep(.02, .12, abs(ridge - .52));
 			reflected = vec3(.13, .11, .12) + vec3(.74, .22, .046) * fissure * (.42 + .58 * band);
 		}
-		COLOR = mix(COLOR, reflected, lower);
+		COLOR = mix(COLOR, reflected, lower * max(reef_weight, kiln_weight));
 	}
 }

@@ -256,6 +256,13 @@ func _lighting_at(climate: Climate, packet: Dictionary, at: Vector3, id := "") -
 	var shadow := grade.gradient.sample(.25)
 	var highlight := grade.gradient.sample(.81)
 	return {
+		"relief": climate.environment.backdrop.get_shader_parameter("relief"),
+		"tint": climate.environment.backdrop.get_shader_parameter("ridge_tint"),
+		"sky_weights": Vector3(
+			climate.environment.backdrop.get_shader_parameter("reef_weight"),
+			climate.environment.backdrop.get_shader_parameter("kiln_weight"),
+			climate.environment.reef.get_shader_parameter("reef_weight")
+		),
 		"grade_shadow": Vector3(shadow.r, shadow.g, shadow.b),
 		"grade_highlight": Vector3(highlight.r, highlight.g, highlight.b),
 		"saturation": Vector3.ONE * sky.adjustment_saturation,
@@ -266,7 +273,7 @@ func _lighting_at(climate: Climate, packet: Dictionary, at: Vector3, id := "") -
 	}
 
 
-func _check_crossings(climate: Climate) -> void:
+func _check_crossings(climate: Climate, material: ShaderMaterial) -> void:
 	var districts := ["fenn", "oren", "rook", "brin"]
 	var crossings := [Vector3(720., 0., -80.), Vector3(480., 0., 0.), Vector3(720., 0., 80.)]
 	for scene in ["sun", "moon", "Rain", "Storm"]:
@@ -314,6 +321,9 @@ func _check_crossings(climate: Climate) -> void:
 						_check(absf(haze.x - last_haze.x) < .4 and absf(haze.y - last_haze.y) < .6, label + "fog range jump")
 						_check(absf(haze.z - last_haze.z) < .05 and absf(haze.w - last_haze.w) < .03, label + "fog falloff jump")
 					last_haze = haze
+					var reef := climate.influence("fenn")
+					_check(is_equal_approx(material.get_shader_parameter("reef_weight"), reef), label + "water light")
+					_check(climate.environment.shelf.visible == (reef > 0.), label + "shelf visibility")
 					if offset == 0.:
 						for hero in ["fenn", "rook"]:
 							var influence := .5 if hero in [districts[index], districts[index + 1]] else 0.
@@ -709,7 +719,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 		_check_floors(crossing, ["Planks", "Flag0", "Flag1", "Flag2"])
 		_check(_terrain_layer(ground) == Vector4.ZERO, "Far Roads retained active snow")
 		_check(_terrain_layer(channel).x == (0. if z == -120. else 1.), "Confluence storm at " + str(z))
-		_check(channel.get_shader_parameter("submerged") == (z == -120.), "Confluence tide at " + str(z))
+		_check(channel.get_shader_parameter("reef_weight") == float(z == -120.), "Confluence tide at " + str(z))
 	roads.free()
 	crossing.free()
 	print("Checked Vale, 40 Far Roads fronts and four Confluence districts")
@@ -856,8 +866,8 @@ func _run() -> void:
 				_check(is_equal_approx(weather.sun.shadow_opacity, opacity), label + "leaving shelter")
 			_check(weather.shelf.visible == (id == "fenn"), label + "reef shelf")
 			_check_ridge(climate, id, label)
-			_check(weather.backdrop.get_shader_parameter("kiln") == (id == "rook"), label + "kiln sky")
-			_check(material.get_shader_parameter("submerged") == (id == "fenn"), label + "underwater lighting")
+			_check(weather.backdrop.get_shader_parameter("kiln_weight") == float(id == "rook"), label + "kiln sky")
+			_check(material.get_shader_parameter("reef_weight") == float(id == "fenn"), label + "underwater lighting")
 			_check(climate.daylight.emitting == (front in ["Storm", "Rain", "Ash", "Swell", "Snow"]), label + "precipitation")
 			_check((weather.sky.adjustment_color_correction != null) == Climate.GRADES.has(id), label + "grade leaked")
 			if id != "fenn":
@@ -897,7 +907,7 @@ func _run() -> void:
 	var count: int = origins.stories.size()
 	_check(count >= 9 and skies.size() == count and daylight.size() == count, "Missing distinct daylight or horizon")
 	_check(samples == count * 8, "Missed regional weather samples")
-	_check_crossings(climate)
+	_check_crossings(climate, region.materials.fenn)
 	_check_streamed_weather(climate, region, book)
 	climate.free()
 	weather.free()

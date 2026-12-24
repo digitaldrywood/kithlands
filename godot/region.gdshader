@@ -76,7 +76,7 @@ uniform bool pier_field;
 uniform int gallery = 0;
 uniform bool lava;
 uniform bool reef;
-uniform bool submerged;
+uniform float reef_weight = 0.;
 varying vec3 position;
 varying vec3 axis;
 float boulder_cover(vec3 eye, vec3 center, float scale, vec4 subject){
@@ -870,17 +870,17 @@ void fragment(){
 				AO=.78+.22*tips;
 				EMISSION+=ALBEDO*(.07+.13*margin)*tips;
 			}
-			if(kelp && submerged){
+			if(kelp && reef_weight>0.){
 				vec2 grain_scale=vec2(.78,2.7);
 				vec4 face=texture(swell,cutting.wx*grain_scale);
 				vec4 flank=texture(swell,cutting.wy*grain_scale);
 				vec4 fibres=mix(face,flank,cutting.z)-.5;
 				vec3 folds=vec3((face.g-.5)*(1.-cutting.z),.32*fibres.r,(flank.g-.5)*cutting.z);
 				vec3 relief=mat3(VIEW_MATRIX)*(mat3(MODEL_MATRIX)*folds)/max(.001,length(MODEL_MATRIX[0].xyz));
-				NORMAL=normalize(NORMAL+.62*(relief-NORMAL*dot(relief,NORMAL)));
-				ALBEDO*=1.+.57*fibres.b+.16*fibres.a;
-				ROUGHNESS=clamp(ROUGHNESS-.12-.28*fibres.b,.32,.86);
-				SPECULAR=.31;
+				NORMAL=normalize(NORMAL+.62*reef_weight*(relief-NORMAL*dot(relief,NORMAL)));
+				ALBEDO*=1.+reef_weight*(.57*fibres.b+.16*fibres.a);
+				ROUGHNESS=mix(ROUGHNESS,clamp(ROUGHNESS-.12-.28*fibres.b,.32,.86),reef_weight);
+				SPECULAR=mix(SPECULAR,.31,reef_weight);
 			}
 			EMISSION+=ALBEDO*(.065+.117*tips);
 		}
@@ -1562,20 +1562,20 @@ void fragment(){
 		ROUGHNESS=mix(ROUGHNESS,.86,crust*bank_warmth);
 		EMISSION+=OUTPUT_IS_SRGB ? mix(bounce,sqrt(bounce),.58) : bounce;
 	}
-	if(submerged && !ground && !pool){
+	if(reef_weight>0. && !ground && !pool){
 		float exposure=smoothstep(-.23,.68,skyward);
-		float shimmer=refracted_light(position,tide_drift(TIME))*exposure;
-		ALBEDO*=vec3(.86,.96,1.)+vec3(.5,1.32,1.23)*shimmer;
+		float shimmer=reef_weight*refracted_light(position,tide_drift(TIME))*exposure;
+		ALBEDO*=mix(vec3(1.),vec3(.86,.96,1.),reef_weight)+vec3(.5,1.32,1.23)*shimmer;
 		EMISSION+=vec3(.06,.24,.25)*shimmer*(.3+ALBEDO);
 	}
 	// glTF and the procedural floor both supply linear vertex colours.
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.
 	if(OUTPUT_IS_SRGB){
 		float lift = habitat == 5 ? .57 : .31 + mix(floor_lift.x, floor_lift.y, deposits.x);
-		if(kelp && submerged){
-			lift=.94;
+		if(kelp && reef_weight>0.){
+			lift=mix(lift,.94,reef_weight);
 			vec3 reflected=sqrt(max(EMISSION,vec3(0.)));
-			EMISSION+=vec3(.59,.46,.69)*max(reflected-EMISSION,vec3(0.));
+			EMISSION+=reef_weight*vec3(.59,.46,.69)*max(reflected-EMISSION,vec3(0.));
 		}else if(foliage && !kelp && !canopy){
 			lift=mix(.81,.43,smoothstep(.012,.20,max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b))));
 		}else if(indoor_finish){
