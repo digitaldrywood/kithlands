@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Airborne ankles
+
+At e7374118 a boot stops matching the slope as its wearer leaves the ground and follows it again on touchdown. [Alden in Metal](proofs/expedition-air-6MuLliOA/ankles.webp) shows the old motion above the corrected one. Compare the forward foot at left and the trailing foot at right. Near the middle of the jump the tucked pose already hid most of the unwanted movement.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --foot-bridge. For each of eight walking heroes the [maximum angle between the same sole over a bridge and over flat ground](proofs/expedition-air-6MuLliOA/soles.csv) now stays below 0.001° during the middle 58% of flight at 30, 60 and 120 Hz. The previous peak was 11.14°. The suite also checks diagonal heading at 60 Hz and Fenn’s tail clearance. The separate --air-strike, --jump-turns and --standing-jumps cases and field_stride_test.gd passed.
+
+On a FIELD_PROFILE=1 build, FIELD_FOOT_BRIDGE=1 FIELD_BRIDGE_ANGLES=1 node client/e2e/expedition-benchmark.mjs PORT captured [Kest climbing and descending](proofs/expedition-air-6MuLliOA/bridge.webp) in Chrome. The near knee appears to break through the mail hem at full tuck on the descent. Check the lining and the knee together from both sides before closing the clothing review. All 880 client tests, npm run build, the archive checks and nine Mac origin runs passed. All six local saves matched their backups.
+
 ## December 24 · Holding Bloom for a blocked ally
 
 At 39458981 Oren waits if a teammate at or below the profile’s healing threshold is behind cover. TestHybridBloomWaitsForBlockedPatient put the striker at one HP behind a wall. Before the fix, Oren spent 23 mana and put Mend on cooldown for eight seconds to damage two foes. After the fix he kept both resources and healed the striker as soon as the lane opened. TestHybridBloom still allows damage when everyone is healthy.
