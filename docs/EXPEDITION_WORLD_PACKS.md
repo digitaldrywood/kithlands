@@ -38,6 +38,8 @@ The landscape exporter builds separate scenes after the initial import pass. Wit
 
 ## Parallel loading and performance measurements
 
+Town arrival asks for the rigs of the crews or residents placed on that map. Specimen and talent artwork load when their panels open. From the repository root, run node client/e2e/expedition-loot.mjs PORT --engineer --offline-art and node client/e2e/expedition-party-battle.mjs PORT --lockjaw --offline-art to check both towns with those archives unavailable. The shell and Godot use matching 2 MiB blocks for the shared region archive and 512 KiB blocks for other packs. Run node client/e2e/expedition-arrival.mjs PORT to check both stream sizes and interrupted downloads.
+
 Hero rigs and the current landscape now download concurrently. The loader waits for every outstanding result before it applies the frame or enables retry. Retry rechecks the same frame and reuses every successfully mounted pack. A direct Sunwash load still mounts its shared frontier dependency first. Terrain generation classifies the room rectangles once per landscape and uses only their bank distance outside the seven-metre verge.
 
 Use an isolated profile build and a disposable save. Keep the browser foregrounded.

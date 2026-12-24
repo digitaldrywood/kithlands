@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Loading towns without optional artwork
+
+At b04990cc, returning to Confluence requested 22,605,197 archive bytes and Sunwash requested 21,337,341. Both previously requested 24,070,376. These are manifest sizes for requested packs only. With both panel art archives blocked, the engineer reached Caravan halt and stayed there after reload, and the party survived Lockjaw’s Silt surge. [Chrome captures](proofs/expedition-speed-WRQH2NIR/towns.webp) show the cage and surge above, recovery after a corrupt archive and a cold Glasshouse Hollow arrival below.
+
+At e417be24 the shared landscape stream delivered seven blocks instead of 26. [Fenn startup trials](proofs/expedition-speed-WRQH2NIR/startup.csv) show cold reveals about 0.1 seconds earlier on localhost and 0.27 seconds earlier in one throttled trial. Reloads varied in both directions. These samples do not establish an overall startup improvement. Run node client/e2e/expedition-return.mjs PORT fenn --timing and repeat with --tablet for the simulated network. The six viewport arrival test, corrupt pack retry across exports, 47 scene decode, nine native origin checks, 880 client tests and client build passed.
+
 ## December 24 · Showing the upper canines
 
 At e7c4092d the wolf raises its lip and muzzle before the bite and relaxes them afterwards. The whiskers follow the cheek, the ears turn slightly towards a change of direction and both ears droop on defeat. The wolf keeps its original bite contact point. [The upper canines](proofs/expedition-snarl-dhh41wmY/teeth.webp) compare contact and recovery on Metal, original above and revised below.
