@@ -210,6 +210,24 @@ func _hud_obstacles(unit: float) -> Array[Rect2]:
 	return reserved
 
 
+static func flight_tip(
+	view: Camera3D, body: Node3D, tip: Vector2, unit: float,
+	obstacles: Array[Rect2], marks: Array[Dictionary]
+) -> Vector2:
+	var ears := body.to_global(Vector3(0., 1.5, .125))
+	if view.is_position_behind(ears):
+		return Vector2.INF
+	tip.y = minf(tip.y, view.unproject_position(ears).y - 11. * unit)
+	var box := Rect2(tip / unit - Vector2(13, 12), Vector2(26, 19))
+	if box.position.y < 0. or obstacles.any(func(zone): return zone.intersects(box)):
+		return Vector2.INF
+	var pixels := Rect2(box.position * unit, box.size * unit)
+	for cue in marks:
+		if pixels.intersects(cue.box):
+			return Vector2.INF
+	return tip
+
+
 func _draw_focus(marks: Array[Dictionary]) -> void:
 	look_target = ""
 	_marked = ""
@@ -285,14 +303,18 @@ func _draw_focus(marks: Array[Dictionary]) -> void:
 		_marked = enemy.actor_id
 		_draw_marker(area)
 	else:
-		draw_set_transform(point + Vector2.UP * radius, 0., Vector2.ONE * scale_ui)
-		var mark := PackedVector2Array([
-			Vector2(-10, -9), Vector2(0, -5), Vector2(10, -9), Vector2(0, 4), Vector2(-10, -9)
-		])
-		draw_colored_polygon(mark, SCARLET)
-		draw_polyline(mark, INK, 5., true)
-		draw_polyline(mark, GOLD, 2., true)
-		draw_set_transform(Vector2.ZERO)
+		var pin := point + Vector2.UP * radius
+		if enemy.kind == "bat":
+			pin = flight_tip(camera, enemy.body, pin, scale_ui, obstacles, marks)
+		if pin.is_finite():
+			draw_set_transform(pin, 0., Vector2.ONE * scale_ui)
+			var mark := PackedVector2Array([
+				Vector2(-10, -9), Vector2(0, -5), Vector2(10, -9), Vector2(0, 4), Vector2(-10, -9)
+			])
+			draw_colored_polygon(mark, SCARLET)
+			draw_polyline(mark, INK, 5., true)
+			draw_polyline(mark, GOLD, 2., true)
+			draw_set_transform(Vector2.ZERO)
 	if hud.info.get("combat") and hud.info.get("focus", {}).get("elite"):
 		var room := minf(point.x - bounds.position.x, bounds.end.x - point.x)
 		radius = minf(radius + room, clampf(620. / maxf(.1, -local.z), 29., 78.) * scale_ui)

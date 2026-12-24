@@ -124,6 +124,16 @@ func _run() -> void:
 			hud.target.size = Vector2.ZERO
 			hud.pursue.position = Vector2.ZERO
 		hud.foe.merge({"kind": "bat", "remaining": .9, "radius": 2.})
+		var pin := head + Vector2.DOWN * 40.
+		var first := Focus.flight_tip(camera, selected, pin, unit, [], [])
+		selected.position.y = .55
+		var raised := Focus.flight_tip(camera, selected, pin, unit, [], [])
+		var ears := camera.unproject_position(selected.to_global(Vector3(0., 1.5, .125)))
+		check(raised.y < first.y and raised.y + 10. * unit < ears.y, "Dive fallback covered the ears")
+		var warning := Rect2(raised, Vector2.ONE * 4.)
+		check(not Focus.flight_tip(camera, selected, pin, unit, [], [{"box": warning}]).is_finite(), "Dive arrow covered a cast")
+		check(not Focus.flight_tip(camera, selected, pin, unit, [Rect2(raised / unit, Vector2.ONE)], []).is_finite(), "Dive arrow covered the HUD")
+		selected.position.y = 0.
 		var lifted := Focus.marker_rect(scene)
 		check(lifted.has_area() and lifted.end.y < marker.end.y, "bat dive headroom")
 		hud.foe.remaining = 0.

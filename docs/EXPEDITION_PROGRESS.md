@@ -8,6 +8,8 @@ Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_
 
 [Combat](proofs/expedition-hushwing-cngLjkan/combat.webp) shows Chrome Silent swoop, Chrome Diving strike and WebKit Silent swoop with reduced motion. Run node client/e2e/expedition-party-battle.mjs PORT with --swoop, --dive and --swoop --webkit --reduced. The live combat views show the warning and flight path. Only the close views resolve the mouth clearly. The original fallback arrow overlaps the head during the climb.
 
+[Moving the fallback arrow above the ears](proofs/expedition-hushwing-cngLjkan/reticle.webp) shows the same three fights before and after, in pairs. Columns show warning, climb and impact. The marker now follows the bat’s pose when there is no room for the health plate. In the WebKit run the full health plate fits during the climb, so the arrow only appears on impact. field_reticle_test.gd passed at three sizes including HUD and cast conflicts. The local Mac app passed nine headless creation and reload checks.
+
 ## December 23 · Browser depth pass
 
 244fb4e2 disables the extra depth pass across the browser renderer. Native settings stay the same. Run node client/e2e/expedition-return.mjs PORT HERO --field-frames on a build-only port for oren, fenn and brin. The [comparison](proofs/expedition-depth-pMQttquo/regions.webp) shows those regions from top to bottom. Each row shows the original cold and cached views followed by the revised cold and cached views. I checked the trees, decking, reef, stone, shadows and HUD across the twelve captures. [Timings](proofs/expedition-depth-pMQttquo/frames.csv) cover the next 180 WebGL draw intervals after each capture on headless Chrome using Metal. The extra pass is on in 8c8d007f and off in 244fb4e2.
