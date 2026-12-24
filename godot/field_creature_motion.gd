@@ -228,6 +228,10 @@ func _open_glove(amount: float) -> void:
 		_glove.set_blend_shape_value(0, amount)
 
 
+func lens_origin() -> Vector3:
+	return _parts.Iris.to_global(Vector3(0., 0., .24))
+
+
 func drop_stone() -> Vector3:
 	if not _stone:
 		return Vector3.INF

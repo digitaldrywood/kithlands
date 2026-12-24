@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Seeing the wave
+
+The Undertow Archivist casts a curling wave from its moving lens. In the [reef comparison](proofs/expedition-undertow-9XmvHypQ/cover.webp), foreground coral hides the cast on the left and clears on the right. Metal is above Chrome. The [flight sequence](proofs/expedition-undertow-9XmvHypQ/release.webp) shows steps 1, 3, 5 and 7. The [nine samples per renderer](proofs/expedition-undertow-9XmvHypQ/flight.csv) compare the launch point with the lens and the shader destination with the moving hero. This controlled cast checks coordinates and visibility. It does not measure pixel error or establish a boss clear.
+
+Run godot --headless --audio-driver Dummy --path godot --script "$PWD/scripts/field_flight_test.gd" for timing, cancellation and tracking. For Chrome use FIELD_TIDE_FLIGHT=1 node client/e2e/expedition-benchmark.mjs PORT against a FIELD_PROFILE=1 build. Repeat with FIELD_STONE_FLIGHT=1 for the Copper Thief. Both finished. For Metal run FIELD_PROFILE=1 FIELD_TIDE_FLIGHT=1 FIELD_BENCHMARK=1 PROFILE_OUT=PREFIX FIELD_PORT=PORT bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720.
+
 ## December 24 · Floors beneath the market
 
 In the [Chrome comparison](proofs/expedition-hearth-Yuzma7AY/chrome.webp) the old bazaar and smithy expose soil when their roofs and walls fade. The same view now shows floorboards and a woven runner beside the smithy’s stone floor and grate. These are cutaway details. Doorways, collision and access are unchanged. Run node client/e2e/expedition-mount.mjs PORT FIXTURE --sightlines --close using the same Alden TestMountFixture on both releases.

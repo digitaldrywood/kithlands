@@ -69,6 +69,7 @@ const newtFit = process.env.FIELD_NEWT_FIT === "1";
 const wolfFit = process.env.FIELD_WOLF_FIT === "1";
 const kneeFit = process.env.FIELD_GOBLIN_FIT === "knees";
 const goblinFit = kneeFit || process.env.FIELD_GOBLIN_FIT === "1";
+const tideFlight = process.env.FIELD_TIDE_FLIGHT === "1";
 const stoneFlight = process.env.FIELD_STONE_FLIGHT === "1";
 const tones = process.env.FIELD_TONES === "1";
 const toneKeys = ["rook", "fenn", "oren"].flatMap((hero) =>
@@ -106,21 +107,23 @@ const stagedFrames = courtFlight
           ? archiveFrames.length * 4
           : enemyRoster.length
             ? Math.ceil(enemyRoster.length / 6) * formViews.length
-            : stoneFlight
-              ? 17
-              : wolfFit || goblinFit || newtFit || lockjawFit
-                ? wolfFit
-                  ? 19
-                  : 16
-                : escapePath
-                  ? 39
-                  : crossSlope || forage
-                    ? 9
-                    : roost
-                      ? 22
-                      : tones
-                        ? toneKeys.length
-                        : 0;
+            : tideFlight
+              ? 9
+              : stoneFlight
+                ? 17
+                : wolfFit || goblinFit || newtFit || lockjawFit
+                  ? wolfFit
+                    ? 19
+                    : 16
+                  : escapePath
+                    ? 39
+                    : crossSlope || forage
+                      ? 9
+                      : roost
+                        ? 22
+                        : tones
+                          ? toneKeys.length
+                          : 0;
 const flight = process.env.FIELD_FLIGHT === "1";
 const wings = process.env.FIELD_WILDLIFE === "wings";
 const orchardViews = ["rook-bend", "fenn-bend", "rook-graft"];
@@ -1449,6 +1452,7 @@ async function capture(dir) {
         (archiveFrames.length ? "&archive_phases=1" : "") +
         (enemyRoster.length ? "&enemy_forms=1" : "") +
         (stoneFlight ? "&stone_flight=1" : "") +
+        (tideFlight ? "&tide_flight=1" : "") +
         (goblinFit ? "&goblin_fit=1" : "") +
         (kneeFit ? "&knee_fit=1" : "") +
         (newtFit ? "&newt_fit=1" : "") +
@@ -1579,6 +1583,21 @@ async function capture(dir) {
               );
           });
         }
+      }
+    } else if (tideFlight) {
+      for (let step = 0; step <= 8; step++) {
+        const shot = views.get("fenn-throwwide" + step);
+        if (
+          !shot ||
+          shot.step !== step ||
+          shot.shape !== 6 ||
+          !(
+            shot.release < 0.001 &&
+            shot.gap < 0.001 &&
+            Math.abs(shot.progress - step / 8) < 0.01
+          )
+        )
+          errors.push("Incorrect tide flight " + step);
       }
     } else if (stoneFlight) {
       for (let step = 0; step <= 8; step++) {

@@ -82,7 +82,9 @@ func _run() -> void:
 			var arc: Vector3 = delta * t + Vector3.UP * 4. * .26 * t * (1. - t)
 			check(pose.is_finite() and is_equal_approx(pose.basis.determinant(), 1.), "Invalid shaft basis")
 			check(tip.distance_to(arc) < .0001, "Shaft left flight path")
-	for kind in ["arrow", "stone", "thief", "mend"]:
+	for rate in [30, 60, 120]:
+		_tide_release(rate)
+	for kind in ["arrow", "stone", "thief", "mend", "tide"]:
 		for quiet in [true, false]:
 			for mode in ["move", "warp", "disappear"]:
 				_case(kind, quiet, mode)
@@ -96,6 +98,49 @@ func _run() -> void:
 	await process_frame
 	print("Flight failures ", failures)
 	quit(int(failures > 0))
+
+
+func _tide_release(rate: int) -> void:
+	var actor := preload("res://field_actor.gd").new()
+	root.add_child(actor)
+	actor.set_process(false)
+	var info := {"id": "cf_boss", "kind": "archivist", "x": 2., "z": -1., "hp": 100}
+	actor.spawn(info, true)
+	var target := Mark.new()
+	root.add_child(target)
+	target.position = actor.position + Vector3.BACK * 5.
+	var iris: Node3D = actor.rig.find_child("Iris", true, false)
+	var tip := Vector3(0., 0., .24)
+	var rest := iris.to_global(tip)
+	var label := "Tide %d Hz" % rate
+	var releases: Array[Vector3] = []
+	actor.spell_release.connect(func(at: Vector3, _color: Color): releases.append(at))
+	var dt := 1. / rate
+	actor.gesture("hit", "tide")
+	actor.spell_recipient = target
+	for tick in rate:
+		var pending := releases.is_empty()
+		target.position.x += dt
+		actor._process(dt)
+		if pending and not releases.is_empty():
+			var point := iris.to_global(tip)
+			check(point.distance_to(rest) > .01, "Static iris " + label)
+			check(releases[0].distance_to(point) < .0001, "Detached release " + label)
+			check(is_equal_approx(actor.attack, actor.THROW_PEAK), "Missed release pose " + label)
+			var expected := (1. - actor.THROW_PEAK) / actor.ENEMY_ATTACK_RATE
+			check(absf((tick + 1) * dt - expected) <= dt, "Release timing " + label)
+	check(releases.size() == 1 and actor.spell_recipient == null, "Expected one release " + label)
+	releases.clear()
+	actor.gesture("hit", "tide")
+	actor.spell_recipient = target
+	actor._process(dt)
+	info.hp = 0
+	actor.update(info, false, 5., null)
+	for tick in rate:
+		actor._process(dt)
+	check(releases == [Vector3.INF] and actor.spell_recipient == null, "Uncancelled release " + label)
+	target.free()
+	actor.free()
 
 
 func _siphon(quiet: bool, mode: String) -> void:
@@ -287,6 +332,10 @@ func _case(kind: String, quiet: bool, mode: String) -> void:
 		check(stone.global_basis.is_equal_approx(released) == quiet, "Stone spin " + label)
 		check(stone.global_basis.get_scale().is_equal_approx(released.get_scale()), "Stone size " + label)
 	check(contacts.is_empty(), "Premature contact " + label)
+	if kind == "tide":
+		check(paint.get_shader_parameter("shape") == 6, "Wrong crest " + label)
+		check(is_equal_approx(paint.get_shader_parameter("lift"), Feedback.VOLLEY.QUIET_LIFT if quiet else .55), "Tide arc " + label)
+		check(paint.get_shader_parameter("quiet") == quiet, "Tide motion " + label)
 	if healing:
 		check(is_equal_approx(paint.get_shader_parameter("lift"), .08 if quiet else .82), "Arc " + label)
 		if quiet:

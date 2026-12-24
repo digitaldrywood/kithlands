@@ -673,7 +673,10 @@ func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
 			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		_finish_strike()
 		_melee_lunge = false
-		throwing = hostile and kind == "goblin" and projectile == "stone" and not down
+		throwing = hostile and not down and (
+			(kind == "goblin" and projectile == "stone")
+			or (kind == "archivist" and projectile == "tide")
+		)
 		attack = 1.
 
 
@@ -1101,7 +1104,10 @@ func _process(dt: float) -> void:
 		_creature.advance(self, displacement, dt, hit, flinch, _deferred_pose, angle_difference(prior_yaw, rotation.y))
 		if releasing:
 			spell_recipient = null
-			spell_release.emit(_creature.drop_stone(), Color("ff8063"))
+			if kind == "archivist":
+				spell_release.emit(_creature.lens_origin(), Color("47cbff"))
+			else:
+				spell_release.emit(_creature.drop_stone(), Color("ff8063"))
 		if attack <= (0. if throwing else LUNGE_PEAK):
 			_finish_strike()
 		return

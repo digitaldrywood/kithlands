@@ -207,8 +207,14 @@ void vertex(){
 		cutting.z=vent ? 1. : 0.;
 	}
 	if(colony && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
-		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,1.6,0.);
-		cutting.z=1.-smoothstep(3.9,4.55,distance(CAMERA_POSITION_WORLD,center));
+		vec3 eye=CAMERA_POSITION_WORLD;
+		vec3 center=MODEL_MATRIX[3].xyz+MODEL_MATRIX[1].xyz;
+		vec3 span=vec3(.83,1.,.83)*length(MODEL_MATRIX[1].xyz);
+		float cut=house_cover(eye,center,span,field_lead);
+		cut=max(cut,house_cover(eye,center,span,field_second));
+		cut=max(cut,house_cover(eye,center,span,field_third));
+		cut=max(cut,house_cover(eye,center,span,field_mark));
+		cutting.z=max(cut,1.-smoothstep(3.9,4.55,distance(eye,MODEL_MATRIX[3].xyz+vec3(0.,1.6,0.))));
 	}
 	if(wagon_span){
 		cutting.xyz=vec3(MODEL_MATRIX[0].xz,VERTEX.x);

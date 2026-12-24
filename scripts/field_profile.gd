@@ -187,6 +187,8 @@ func _window(label: String, ms: int, expected_camera: Array = [], walking := fal
 
 
 func _wait_for_capture(label: String) -> void:
+	if not OS.has_feature("web"):
+		return
 	var browser = JavaScriptBridge.get_interface("window")
 	var deadline := Time.get_ticks_msec() + 8000
 	while browser.benchmarkCaptured is String and browser.benchmarkCaptured != label:
@@ -454,6 +456,7 @@ func _tour() -> void:
 	var lockjaw_fit := OS.get_environment("FIELD_LOCKJAW_FIT") == "1"
 	var newt_fit := OS.get_environment("FIELD_NEWT_FIT") == "1"
 	var stone_flight := false
+	var tide_flight := OS.get_environment("FIELD_TIDE_FLIGHT") == "1"
 	var archive_frames: Array = []
 	var necks: Array = []
 	var forms: Array = []
@@ -591,6 +594,7 @@ func _tour() -> void:
 		newt_fit = "newt_fit=1" in flags
 		lockjaw_fit = "lockjaw_fit=1" in flags
 		stone_flight = "stone_flight=1" in flags
+		tide_flight = "tide_flight=1" in flags
 		if "neck_fit=1" in flags:
 			necks = JSON.parse_string(JavaScriptBridge.get_interface("window").neckRoster)
 		if "archive_phases=1" in flags:
@@ -706,7 +710,7 @@ func _tour() -> void:
 		if not OS.has_feature("web"):
 			await game.shutdown(int(_failed))
 		return
-	if benchmark and (lockjaw_fit or exhibit == "pack" or not forms.is_empty() or not archive_frames.is_empty()) and OS.has_feature("web"):
+	if benchmark and (tide_flight or lockjaw_fit or exhibit == "pack" or not forms.is_empty() or not archive_frames.is_empty()) and OS.has_feature("web"):
 		for land in ["frontier", "sunwash"]:
 			if not await _guardian_pack(land):
 				push_error("Missing guardian archive " + land)
@@ -744,7 +748,7 @@ func _tour() -> void:
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
-	if archive_frames:
+	if archive_frames or tide_flight:
 		route = ["fenn"]
 	elif forms or necks:
 		route = ["rook"]
@@ -799,8 +803,8 @@ func _tour() -> void:
 			await _neck_fit(necks)
 		elif forms:
 			await _enemy_forms(forms)
-		elif stone_flight:
-			await _stone_flight(snapshot)
+		elif stone_flight or tide_flight:
+			await _shot_flight(snapshot, tide_flight)
 		elif wolf_fit or goblin_fit or newt_fit or lockjaw_fit:
 			await _limb_fit(snapshot, goblin_fit, newt_fit, lockjaw_fit, knee_fit)
 		elif court_flight or escape_path:
@@ -1800,13 +1804,45 @@ func _enemy_forms(forms: Array) -> void:
 	stage.free()
 
 
-func _stone_flight(snapshot: Dictionary) -> void:
+func _tide_frames(actor: Node3D, hero: Node3D, stream: MeshInstance3D, flight: Tween) -> void:
+	var paint: ShaderMaterial = stream.material_override
+	var origin := stream.global_position
+	var eye: Node3D = actor.rig.find_child("Iris", true, false)
+	var gap := origin.distance_to(eye.to_global(Vector3(0., 0., .24)))
+	var start := hero.position
+	var travel: Vector3 = paint.get_shader_parameter("travel")
+	var duration := clampf(travel.length() * .056, .25, .46) / 1.36
+	var camera: Camera3D = game.camera
+	var center := origin + travel * .5 + Vector3.UP * .22
+	camera.global_position = center + Vector3(-5.3, 2.35, .55)
+	_focus_study(center)
+	for step in 9:
+		if step:
+			hero.position = start + Vector3.RIGHT * (.075 * step)
+			actor._process(duration / 8.)
+			flight.custom_step(duration / 8. + (.0001 if step == 8 else 0.))
+		game.weather.track({"party": [{"id": hero.actor_id}], "target": actor.actor_id},
+			{hero.actor_id: hero, actor.actor_id: actor})
+		await RenderingServer.frame_post_draw
+		var aim: Vector3 = hero.position + Vector3.UP * hero.anchor_height * .55
+		var key := "fenn-throwwide%d" % step
+		travel = paint.get_shader_parameter("travel")
+		_capture_motion(key, {
+			"step": step, "shape": paint.get_shader_parameter("shape"),
+			"release": gap, "gap": (origin + travel).distance_to(aim),
+			"progress": 0. if step == 0 else paint.get_shader_parameter("age") * 1.36
+		})
+		await _wait_for_capture(key)
+
+
+func _shot_flight(snapshot: Dictionary, tide: bool) -> void:
 	_at_rail(snapshot, true)
 	await get_tree().create_timer(.5).timeout
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
-	var actor = _wildlife(snapshot, true)
+	var projectile := "tide" if tide else "stone"
+	var actor = _wildlife(snapshot, true, false, false, tide)
 	var id = snapshot.party[int(snapshot.leader)].id
 	var hero = game.actors[id]
 	hero.show()
@@ -1822,25 +1858,29 @@ func _stone_flight(snapshot: Dictionary) -> void:
 	_focus_study(center)
 	var flights: Array[Tween] = []
 	actor.spell_release.connect(func(point: Vector3, color: Color):
-		var hit := {"actor": actor.actor_id, "kind": "hit", "amount": 1, "target": id, "projectile": "stone"}
+		var hit := {"actor": actor.actor_id, "kind": "hit", "amount": 1, "target": id, "projectile": projectile}
 		print("PROFILE release ", point)
 		game._launch(point, color, hit, actor, hero)
 		var flight: Tween = get_tree().get_processed_tweens().back()
 		flight.pause()
 		flights.append(flight)
 	, CONNECT_ONE_SHOT)
-	actor.gesture("hit", "stone")
+	actor.gesture("hit", projectile)
 	actor.spell_recipient = hero
 	for tick in 60:
 		actor._process(1. / 60.)
 		if flights:
 			break
-	var stream = game.feedback.get_node_or_null("Shot_stone")
-	if not stream or flights.is_empty() or not stream.has_node("ThrownStone"):
-		push_error("Missing Copper Thief release")
+	var stream = game.feedback.get_node_or_null("Shot_" + projectile)
+	if not stream or flights.is_empty() or (not tide and not stream.has_node("ThrownStone")):
+		push_error("Missing release for " + projectile)
 		_failed = true
 		return
 	print("PROFILE flight ", stream.global_position)
+	if tide:
+		await _tide_frames(actor, hero, stream, flights[0])
+		actor.free()
+		return
 	var stone: MeshInstance3D = stream.get_node("ThrownStone")
 	var palm: MeshInstance3D = actor.throwing_stone()
 	var release := palm.global_transform
@@ -4147,7 +4187,7 @@ func _at_rail(snapshot: Dictionary, wildlife: bool) -> void:
 
 # Place the actual regional rig in the same lighting as the hero test.
 # Keep this isolated from selection, combat, drops and the server save.
-func _wildlife(snapshot: Dictionary, footing := false, wings := false, lockjaw := false) -> Node3D:
+func _wildlife(snapshot: Dictionary, footing := false, wings := false, lockjaw := false, archivist := false) -> Node3D:
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	game.actors[lead.id].hide()
 	var visitor := preload("res://field_actor.gd").new()
@@ -4165,7 +4205,7 @@ func _wildlife(snapshot: Dictionary, footing := false, wings := false, lockjaw :
 			"livery": "428597" if tide else "7493bd", "x": lead.x, "z": lead.z
 		}, true)
 	elif footing:
-		model = "wolf" if snapshot.story.id == "fenn" else "goblin"
+		model = "archivist" if archivist else "wolf" if snapshot.story.id == "fenn" else "goblin"
 		var center := Vector3(lead.x, 0., lead.z)
 		var best := center
 		var support := -1.

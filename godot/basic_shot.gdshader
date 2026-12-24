@@ -78,6 +78,26 @@ void fragment() {
 			d = min(d, length(local - vec2(.61, .115)) - .046);
 			d = min(d, length(local - vec2(.88, -.087)) - .032);
 		}
+	} else if (shape == 6) {
+		vec2 q = local - vec2(.28, 0.);
+		float phase = quiet ? 0. : age * 10.;
+		float crest = length(q) - .209;
+		float curl = length(q - vec2(.078, .044)) - .158;
+		d = max(crest, -curl);
+		float wake = (x - .28) * 5.;
+		float swell = .176 * cos(wake) + .036 * sin(wake * 2. - phase) * smoothstep(.26, .64, x);
+		float band = abs(local.y - swell) - max(.0, .055 - .048 * x);
+		float foam = max(band, max(.19 - x, x - 1.11));
+		if (!quiet) {
+			float blend = max(.07 - abs(d - foam), 0.);
+			d = min(d, foam) - blend * blend / .28;
+			d = min(d, length(local - vec2(.53, -.068 + .035 * sin(phase))) - .046);
+			d = min(d, length(local - vec2(.76, .119)) - .027);
+		}
+		float edge = smoothstep(-.062, -.008, crest);
+		body = mix(vec3(.025, .26, .52), hue, .5 + .5 * sin(q.y * 17. - phase));
+		float wash = .66 + .27 * sin(29. * x - phase);
+		body = mix(body, vec3(.83, 1., .96), max(edge * wash, 1. - smoothstep(.0, .028, curl)));
 	} else if (shape == 4) {
 		float bend = .04 * sin(5. * x);
 		float rib = abs(local.y - bend);

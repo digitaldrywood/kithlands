@@ -106,7 +106,7 @@ const SHOTS := {
 	"sun": [Color("ffcf68"), 5, .19],
 	"acid": [Color("c4f144"), 3, .79],
 	"stone": [Color("ffb678"), 2, 1.02],
-	"tide": [Color("47cbff"), 3, .55],
+	"tide": [Color("47cbff"), 6, .55],
 }
 const TRAIL := """
 shader_type spatial;
