@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Mount knees and hocks
+
+At 66f1ccc4 all nine mounts bend a continuous surface at each knee and hock. Compare [Metal](proofs/expedition-joint-NdS3cQuY/metal.webp) and [Mac OpenGL](proofs/expedition-joint-NdS3cQuY/uv.webp). Both sheets begin with three rows of the old Metal poses from b542f311. The lower three rows show the matching joints at the same angles after the change. Run [flex.gd](proofs/expedition-joint-NdS3cQuY/flex.gd) with STUDIO_OUT set to an empty directory and the embedded display driver, once per rendering method. An earlier attempt with a skin attached at runtime left legs invisible on embedded OpenGL. The released coat shader rotates each ring around the joint using weights from Blender.
+
+The headless field_mount_coat_test.gd checked [36 legs](proofs/expedition-joint-NdS3cQuY/weights.csv) across 90 ticks. Applying the shader inputs to the foot anchor reproduced its position within one micrometre. Blender regenerated nine identical files. The four field_jump_test.gd modes --brake-turn, --bank-turn, --dismount and --saddle-jump passed.
+
+Chrome showed the [Riverfolk Bay](proofs/expedition-joint-NdS3cQuY/ride.webp) and [Cloudbreak Drake](proofs/expedition-joint-NdS3cQuY/drake.webp) through standing jumps. Run node client/e2e/expedition-mount.mjs 25432 --standing-jump --close --profile with --step-guard for the Bay or KITHLANDS_RIDER=kest for the drake. The slowest draw in the Guard sample took 28.2 ms. All nine Mac starters, world_pack_test.gd, the client build and 880 client tests passed. All six live development saves matched their backups after the update.
+
+The same release passed go test ./cmd/mill_preview -run '^TestTalent' -count=1 -v from server and node client/e2e/expedition-talents.mjs 25432 FIXTURE --percent --combined with a fresh TestPartyFixture save. The [rank progression](proofs/expedition-rank-zq59Wy2p/party.csv) still reached 10% for Vanguard at simulated level 50, and the browser retained 15% including Broad Arc after save reload.
+
 ## December 24 · Guard while stepping down
 
 At 4646653e a rider starts the new action from the current step. The descent keeps its vertical velocity, the robe keeps its current spread and the mount continues fading. Before that change, a strike 300 ms into Alden’s dismount reset the rig by 88 cm in one frame at 60 Hz. His first step now covers 1 cm. [Metal frames](proofs/expedition-step-dJyvYEH1/metal.webp) show Alden, Fenn and Vara before and after. Run the [studio scene](proofs/expedition-step-dJyvYEH1/step.gd) with STUDIO_OUT set to a fresh directory and godot --path godot --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 400x400 --rendering-method forward_plus --fixed-fps 60 --script "$PWD/docs/proofs/expedition-step-dJyvYEH1/step.gd".
