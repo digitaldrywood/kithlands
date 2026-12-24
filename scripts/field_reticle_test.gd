@@ -109,6 +109,7 @@ func _run() -> void:
 		numbers.canvas = Vector2(size)
 		hud.sheet.scale = Vector2.ONE * unit
 		hud.sheet.size = Vector2(size) / unit
+		_stacked_party(scene, numbers)
 		var head := camera.unproject_position(Vector3.UP * selected.anchor_height)
 		var marker := Focus.marker_rect(scene)
 		hud.overlay_areas.append(Rect2(marker.position / unit, marker.size / unit))
@@ -341,3 +342,48 @@ func _run() -> void:
 	await process_frame
 	print("Reticle failures: ", failures)
 	quit(1 if failures else 0)
+
+
+func _stacked_party(scene: Dictionary, numbers: Node2D) -> void:
+	var hud: Dictionary = scene.hud
+	var original: Dictionary = hud.info
+	var bodies: Dictionary = scene.actors
+	var camera: Camera3D = scene.camera
+	var area := camera.get_viewport().get_visible_rect()
+	var angle := camera.rotation
+	camera.look_at(Vector3.ZERO)
+	scene.region = {"footing": preload("res://field_footing.gd").new()}
+	scene.actors = {"0": bodies.a, "1": bodies.a, "2": bodies.a}
+	hud.info = {"combat": true, "party": []}
+	for i in 3:
+		hud.info.party.append({"id": str(i), "hp": 1, "impact": .6, "impact_duration": 1., "impact_lethal": true, "dodge_exit": {"x": 0., "z": 3.}})
+	for mode in [0, 1, 2]:
+		hud.danger = mode
+		for leader in 3:
+			hud.info.leader = leader
+			var reserved: Array[Rect2] = []
+			var marks := Focus.exposure_marks(scene, area, reserved)
+			if mode == 2:
+				check(marks.is_empty() and reserved.is_empty(), "hidden warnings still took space")
+				continue
+			check(marks.size() == 3 and marks[0].slot == leader, "leader lost priority")
+			check(reserved.size() == 4 and marks[0].tip.is_finite(), "missing escape route")
+			if reserved.size() != 4:
+				continue
+			var arrow := reserved[0]
+			for mark in marks:
+				check(mark.spot.distance_to(arrow.get_center()) > mark.radius + arrow.size.x * .5, "portrait on dodge arrow")
+			var room := Vector2(54., 42.)
+			var center := arrow.get_center()
+			numbers.active.append({"box": Rect2(center - room * .5, room), "point": center})
+			numbers.clear_casts(scene, reserved, 0)
+			check(numbers.active.size() == 1, "lost hit while clearing dodge arrow")
+			for item in numbers.active:
+				for warning in reserved:
+					check(not warning.intersects(item.box), "hit covered a warning")
+			numbers.active.clear()
+	camera.rotation = angle
+	hud.info = original
+	hud.erase("danger")
+	scene.actors = bodies
+	scene.erase("region")

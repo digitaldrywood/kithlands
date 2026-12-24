@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Making room for a dodge
+
+The controlled hero gets first choice of space for the escape arrow. Party portraits, cast labels and floating numbers leave it clear, including numbers already on screen. The [Metal comparison](proofs/expedition-escape-FOTOJ3Nb/stacked.webp) stages three heroes at one spot and three heals at the arrow in normal and prominent modes. All three numbers remain visible.
+
+In Chrome, switch to Rook at 1 HP and move out of Blot using the [keyboard](proofs/expedition-escape-FOTOJ3Nb/desktop.webp) or [emulated touch](proofs/expedition-escape-FOTOJ3Nb/phone.webp). Both runs escaped. The arrow is small in portrait mode and needs a physical device check. Run node client/e2e/expedition-party-battle.mjs 24701 --chain --last-chance with and without --phone against an isolated build.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_reticle_test.gd" --quit-after 450 and repeat with combat_text_test.gd. The stacked test rotates all three leaders through three warning settings at three viewport sizes. All 880 client tests and npm run build passed.
+
 ## December 23 · Rising into the first step
 
 Walking or steering out of a seated pose used to remove the entire hip and ankle offset in one frame. The command now ends immediately while the pose eases back into the walking animation. The hands remain free during the rise. Jump, combat, mount and knockdown can still take over. [Alden and Fenn](proofs/expedition-rising-x6b5kVyO/stride.webp) show the seated frame and frames 1, 6, 11, 16, 22 and 31 on Metal.

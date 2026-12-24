@@ -2665,7 +2665,10 @@ func _place_battle_captions(dt: float) -> void:
 			caster.update_ground_warning(warning_age)
 	# Ordinary names yield to the party panel as the camera moves. Cast
 	# warnings and the selected target have their own presentation.
-	if booted and (envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
+	var active_text: bool = booted and not impacts.active.is_empty() and state.get("combat", false) and state.party.any(
+		func(member): return member.get("impact", 0.) > hud.age
+	)
+	if booted and (active_text or envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
 		var reserved: Array[Rect2] = []
 		var screen: Transform2D = hud.sheet.get_global_transform_with_canvas()
 		for area in preload("res://field_reticle.gd").caption_controls(hud):
@@ -2681,12 +2684,13 @@ func _place_battle_captions(dt: float) -> void:
 		if marker.has_area():
 			reserved.append(marker)
 		reserved.append_array(Sign.clearances(camera, state.party, actors))
+		var first_cast := reserved.size()
+		preload("res://field_reticle.gd").exposure_marks(self, get_viewport().get_visible_rect(), reserved)
 		if not enemy_warnings.is_empty():
-			var first_cast := reserved.size()
 			for warning in enemy_warnings:
 				if is_instance_valid(warning) and warning.update_warning(warning_age):
 					Sign.cast_caption(camera, warning.badge, reserved, hud.touch, warning)
-			impacts.clear_casts(self, reserved, first_cast)
+		impacts.clear_casts(self, reserved, first_cast)
 		if envoy.show_name:
 			envoy.caption(camera, reserved)
 		for tag in enemy_names:

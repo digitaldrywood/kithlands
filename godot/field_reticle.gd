@@ -635,18 +635,21 @@ func _draw_marker(area: Rect2) -> void:
 
 # The server accounts for line of sight and overlapping casts. A displaced
 # marker keeps a short pointer to the actual ground contact in a tight group.
-func _draw_exit(camera: Camera3D, foot: Vector2, destination: Dictionary, r: float, taken: Array[Vector2]) -> void:
-	var ground: Vector3 = game.point(destination)
-	ground.y = game.region.footing.height(ground) + .06
+static func _exit_tip(scene, foot: Vector2, destination: Dictionary, r: float) -> Vector2:
+	var camera: Camera3D = scene.camera
+	var ground := Vector3(destination.x, 0., destination.z)
+	ground.y = scene.region.footing.height(ground) + .06
 	if camera.is_position_behind(ground):
-		return
+		return Vector2.INF
 	var delta := camera.unproject_position(ground) - foot
 	if delta.length() < 1.:
-		return
-	var axis := delta.normalized()
+		return Vector2.INF
+	return foot + delta.normalized() * clampf(delta.length(), r * 3., r * 4.)
+
+
+func _draw_exit(foot: Vector2, end: Vector2, r: float) -> void:
+	var axis := foot.direction_to(end)
 	var side := axis.orthogonal() * r * .62
-	var end := foot + axis * clampf(delta.length(), r * 3., r * 4.)
-	taken.append(end - axis * r * .6)
 	for i in 2:
 		var tip := end - axis * r * .62 * i
 		var base := tip - axis * r * .52
@@ -655,30 +658,60 @@ func _draw_exit(camera: Camera3D, foot: Vector2, destination: Dictionary, r: flo
 		draw_polyline(arrow, Color("85ffed"), 3.5, true)
 
 
-func _exposure() -> void:
-	var camera: Camera3D = game.camera
-	var area := get_viewport_rect()
-	var r := (18.0 if hud.danger == 1 else 14.0) * minf(1.5, hud.sheet.scale.x)
+static func exposure_marks(scene, area: Rect2, reserved: Array[Rect2]) -> Array[Dictionary]:
+	var marks: Array[Dictionary] = []
+	var overlay = scene.hud
+	if not overlay.info.get("combat") or overlay.danger == 2:
+		return marks
+	var camera: Camera3D = scene.camera
+	var prominent: bool = overlay.danger == 1
+	var r := (18. if prominent else 14.) * minf(1.5, overlay.sheet.scale.x)
 	var taken: Array[Vector2] = []
-	for i in hud.info.party.size():
-		var member: Dictionary = hud.info.party[i]
-		var actor = game.actors.get(member.id)
-		var fraction: float = hud.PARTY_FRAME.impact_fraction(member, hud.age)
-		if fraction <= 0. or not actor or actor.down or not actor.visible:
+	var party: Array = overlay.info.party
+	var leader := int(overlay.info.leader)
+	for offset in party.size():
+		var i := (leader + offset) % party.size()
+		var member: Dictionary = party[i]
+		var fraction := preload("res://party_frame.gd").impact_fraction(member, overlay.age)
+		if fraction <= 0.:
 			continue
-		if camera.is_position_behind(actor.global_position):
+		var actor = scene.actors.get(member.id)
+		if not actor or actor.down or not actor.visible or camera.is_position_behind(actor.global_position):
 			continue
 		var foot := camera.unproject_position(actor.global_position)
 		if not area.has_point(foot):
 			continue
-		if i == hud.info.leader and member.has("dodge_exit"):
-			var starter: bool = hud.info.party.size() == 1 and member.get("level", 1) <= 2
-			if starter or hud.danger == 1 or member.get("impact_lethal") or member.get("chain_lethal"):
-				_draw_exit(camera, foot, member.dodge_exit, maxf(12., r), taken)
-		var spot := exposure_spot(foot, taken, area, r, hud.danger == 1)
+		var tip := Vector2.INF
+		if i == leader and member.has("dodge_exit"):
+			var starter: bool = party.size() == 1 and member.get("level", 1) <= 2
+			if starter or prominent or member.get("impact_lethal") or member.get("chain_lethal"):
+				var reach := maxf(12., r)
+				tip = _exit_tip(scene, foot, member.dodge_exit, reach)
+				if tip.is_finite():
+					var center := tip - foot.direction_to(tip) * reach * .6
+					taken.append(center)
+					reserved.append(Rect2(center, Vector2.ZERO).grow(reach + 4.))
+		var spot := exposure_spot(foot, taken, area, r, prominent)
+		if spot.is_finite():
+			taken.append(spot)
+			reserved.append(Rect2(foot, Vector2.ZERO).grow(4.).merge(Rect2(spot, Vector2.ZERO).grow(r + 10.)))
+		if spot.is_finite() or tip.is_finite():
+			marks.append({"slot": i, "fraction": fraction, "foot": foot, "tip": tip, "spot": spot, "radius": r})
+	return marks
+
+
+func _exposure() -> void:
+	for mark in exposure_marks(game, get_viewport_rect(), []):
+		var i: int = mark.slot
+		var member: Dictionary = hud.info.party[i]
+		var foot: Vector2 = mark.foot
+		var spot: Vector2 = mark.spot
+		var r: float = mark.radius
+		var fraction: float = mark.fraction
+		if mark.tip.is_finite():
+			_draw_exit(foot, mark.tip, maxf(12., r))
 		if not spot.is_finite():
 			continue
-		taken.append(spot)
 		var covered: bool = member.get("impact_guarded", false) and not member.get("impact_lethal") and not member.get("chain_lethal")
 		var edge := Color("fff2a9") if hud.danger == 1 else GOLD
 		if covered:
