@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Healing on the pulse
+
+At de153b46, Fenn’s Glasshouse Tide applies healing talents to each pulse after wound reduction. A hundred eligible pulses with a 5% healing bonus restored 210 HP, up from 200. The counter suggestion previously missed two cases where an ally would live by one HP. It now counts pulses through the impact tick without consuming the caster’s fractional balance. From server run go test ./cmd/mill_preview -count=1 -run '^Test(Tide|Guard|Heritage|Ancestr|Boon)' and go test ./cmd/mill_preview -count=1 -run '^TestTalentClassCasts$' -v.
+
+[All twelve class results](proofs/expedition-rank-zq59Wy2p/party.csv) compare 100 primary casts per rank at level 15 and at simulated levels 50 and 60. The level cap remains 15. At simulated level 50, five Vanguard ranks increased Alden’s total from 6,900 to 7,590. [Chrome at rank five](proofs/expedition-rank-zq59Wy2p/talent.webp) shows 10% and a combined 15% with Broad Arc. Run node client/e2e/expedition-talents.mjs 25418 FIXTURE --percent --combined with a fresh TestPartyFixture save to check persistence.
+
+Data validation, balance simulation, 880 client tests, the client build, world pack checks and nine headless Mac starter runs passed. The local Mac app and browser on port 19728 were updated. Six saves matched their backups. Automated survival checks do not measure human reaction time.
+
 ## December 24 · Crossing a melee swing
 
 At 24b752c9 a melee fighter follows the primary target with a bounded shoulder turn. Each close hit uses the closest sampled weapon edge for its effect. The blade tip still signals contact on the original frame. The simulation still decides whether a hit counts. Long range and secondary area hits can extend beyond the blade.
