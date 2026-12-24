@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Boot tracks in snow
+
+At ee2c43ab each planted boot of the active hero leaves a print in Vara’s homeland and Cloudbreak. The tread follows foot yaw, scale and terrain slope. Prints fade from three to six seconds. The single batch holds 24 impressions. Raised decks, interiors, reduced motion, swimming and riding suppress the effect.
+
+[Backing away from the court](proofs/expedition-bootprints-bLsI5Y9k/settling.webp) shows Chrome at rest and after the marks fade. Run node client/e2e/expedition-turn.mjs PORT --hero=vara --snow-tracks. The [normal view](proofs/expedition-bootprints-bLsI5Y9k/wide.webp) reveals distracting stippling in trees between the hero and camera. [A flat Metal test surface](proofs/expedition-bootprints-bLsI5Y9k/metal.webp) isolates the alternating prints of Vara walking 4.4 metres at 2.2 m/s with ten position updates per second. This camera does not cover Cloudbreak.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_trail_test.gd" with gl_compatibility and forward_plus. Embedded Metal also checked the uploaded stamp transform. field_stride_test.gd, field_pivot_test.gd, field_motion_test.gd, make test, all 880 client tests and nine headless starts of the signed Mac export passed.
+
 ## December 23 · Opening the throwing hand
 
 In d47f2331 the Copper Thief opens four fingers and a thumb just before releasing a stone. [Metal poses](proofs/expedition-grip-kpfYPFYi/release.webp) compare the old fist, the new grip and the wider view at the same five points in the throw. Run art/creature_studies.gd with STUDIO_THROW=1, STUDIO_MODELS=goblin and a new absolute STUDIO_OUT directory. Two Blender exports of reliquary.thief() matched byte for byte. The model grew from 486,852 to 495,688 bytes.
