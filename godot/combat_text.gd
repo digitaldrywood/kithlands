@@ -64,6 +64,13 @@ func impact(game, hit: Dictionary, target, tint: Color, contact := false) -> voi
 	var base := 25 if game.shelf.settings.values.numbers else 18
 	var pixels := roundi((base if amount else base - 2) * scale_ui)
 	var extent := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels)
+	var blocked := ""
+	var small := maxi(12, roundi(pixels * .82))
+	if hit.kind == "hit" and hit.get("absorbed", 0) > 0:
+		blocked = "%d blocked" % int(hit.absorbed)
+		var line := font.get_string_size(blocked, HORIZONTAL_ALIGNMENT_LEFT, -1, small)
+		extent.x = maxf(extent.x, line.x)
+		extent.y += line.y
 	var travel := 0. if reduced else 17. * scale_ui
 	var room := extent + Vector2(14 * scale_ui, travel + 4 * scale_ui)
 	var subjects: Array = [game.state.party[int(game.state.leader)]]
@@ -78,6 +85,8 @@ func impact(game, hit: Dictionary, target, tint: Color, contact := false) -> voi
 			"point": point,
 			"box": Rect2(location, room),
 			"word": word,
+			"blocked": blocked,
+			"small": small,
 			"pixels": pixels,
 			"age": 0.,
 			"tint": tint,
@@ -207,3 +216,7 @@ func _draw() -> void:
 			item.pixels,
 			Color(item.tint, opacity)
 		)
+		if item.get("blocked", "") != "":
+			p.y += font.get_height(item.small)
+			draw_string_outline(font, p, item.blocked, HORIZONTAL_ALIGNMENT_CENTER, width, item.small, item.stroke, Color(INK, opacity))
+			draw_string(font, p, item.blocked, HORIZONTAL_ALIGNMENT_CENTER, width, item.small, Color("86edff", opacity))

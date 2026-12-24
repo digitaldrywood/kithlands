@@ -14,6 +14,7 @@ const SPLASH := 4
 const CONTACT := 10
 const ARROW := 11
 const PRISM := 12
+const WARD := 13
 const BASIC := [CHIP, SPLASH, CONTACT, ARROW]
 static var shared: ArrayMesh
 var elapsed := 0.
@@ -28,7 +29,9 @@ static func land(
 		return
 	var style := -1
 	var tint := Color.WHITE
-	if (
+	if hit.kind == "hit" and not target.hostile and hit.get("absorbed", 0) > 0:
+		style = WARD
+	elif (
 		target.hostile and hit.kind == "spark" and hit.get("projectile") == "arrow"
 		and not hit.get("branches") and not hit.get("bounce_from")
 	):

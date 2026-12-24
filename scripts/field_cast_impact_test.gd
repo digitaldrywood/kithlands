@@ -179,6 +179,17 @@ func _run() -> void:
 			Impact.land(first, basic, party, quiet, incoming)
 			check(not main.visible, "passive damage triggered contact")
 			basic.erase("passive")
+	var protected := {"actor":"boss", "kind":"hit", "amount":50, "absorbed":50}
+	for quiet in [false, true]:
+		Impact.land(first, protected, party, quiet)
+		check(main.visible and main.paint.get_shader_parameter("style") == Impact.WARD, "protected heavy hit")
+		check(main.paint.get_shader_parameter("still") == quiet, "shield motion")
+		Impact.land(first, {"actor":"boss", "kind":"hit", "amount":4, "projectile":"stone"}, party, quiet, incoming)
+		check(main.paint.get_shader_parameter("style") == Impact.WARD, "basic erased protection")
+		main.call("_process", .47)
+		check(not main.visible, "shield never expired")
+		Impact.land(first, protected.merged({"absorbed":0}, true), party, quiet)
+		check(not main.visible, "false shield")
 	shot.passive = true
 	Impact.land(first, shot, party, false)
 	check(not main.visible and first.get_child_count() == 1, "passive contact or extra mesh")

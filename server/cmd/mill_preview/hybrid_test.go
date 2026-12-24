@@ -601,6 +601,62 @@ func TestHybridIntercedeScaling(t *testing.T) {
 	}
 }
 
+func TestHybridShieldEvents(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		percent, power int
+		heavy, lethal  bool
+	}{
+		{"Pledge", 35, 12, false, false},
+		{"Intercede", 50, 50, true, false},
+		{"IntercedeOverkill", 50, 50, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := marchingTrio(t)
+			equipMixedParty(t, f)
+			level := f.rules.ApprenticeLevel
+			if tc.heavy {
+				level = 50
+				trainToVeteranLevel(f, level)
+				if f.heroLevel(f.Lineup[healer]) != level || !f.signatures() {
+					t.Fatal("expected level 50 Intercede")
+				}
+			}
+			f.rest(&f.Progress)
+			f.Progress.HP[tank] = 2
+			f.castMend(level, false)
+			f.Progress.HP[tank] = f.member(f.Progress, tank).MaxHP
+			if tc.lethal {
+				f.Progress.HP[tank] = 2
+			}
+			foe := &f.Foes[0]
+			for i := range 2 {
+				incoming := f.incomingDamage(foe, tank, tc.power, tc.heavy, false)
+				absorbed := 0
+				if i == 0 {
+					absorbed = (incoming*tc.percent + 50) / 100
+					if absorbed == 0 || tc.heavy && absorbed <= 8 {
+						t.Fatalf("insufficient incoming damage %d", incoming)
+					}
+				}
+				hp := f.Progress.HP[tank]
+				lost := min(hp, incoming-absorbed)
+				f.events = nil
+				f.applyHit(foe, tank, tc.power, tc.heavy, "", -1)
+				if len(f.events) != 1 || f.events[0].Kind != "hit" || f.events[0].Absorbed != absorbed || f.events[0].Amount != lost || f.Progress.HP[tank] != hp-lost {
+					t.Fatalf("hit %d expected %d absorbed and %d lost from %d HP, got %+v and %d HP", i, absorbed, lost, hp, f.events, f.Progress.HP[tank])
+				}
+				if (incoming-absorbed > hp) != tc.lethal {
+					t.Fatalf("unexpected overkill for %d damage against %d HP", incoming-absorbed, hp)
+				}
+				if tc.lethal {
+					break
+				}
+			}
+		})
+	}
+}
+
 func TestHybridPledgeScaling(t *testing.T) {
 	f := marchingTrio(t)
 	equipMixedParty(t, f)

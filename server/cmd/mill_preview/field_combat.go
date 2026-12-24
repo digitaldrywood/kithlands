@@ -1210,8 +1210,9 @@ func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guard
 }
 
 func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast string, depth float64) bool {
-	amount := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), nil)
-	amount = f.absorbIntercede(victim, amount)
+	incoming := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), nil)
+	amount := f.absorbIntercede(victim, incoming)
+	absorbed := incoming - amount
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
 	if f.rallying && victim == f.Leader && heavy && amount > 0 && !f.guarded(victim) {
@@ -1249,7 +1250,7 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 			f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Amount: -drained, Kind: "mend", DrainedFrom: strconv.Itoa(victim)})
 		}
 	}
-	impact := fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Kind: "hit"}
+	impact := fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Absorbed: absorbed, Kind: "hit"}
 	if !heavy {
 		impact.Projectile = f.basicSpec(e.fieldEnemy).Projectile
 		impact.Melee = impact.Projectile == ""

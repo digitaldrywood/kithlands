@@ -316,6 +316,7 @@ type fieldEvent struct {
 	Actor       string  `json:"actor"`
 	Target      string  `json:"target"`
 	Amount      int     `json:"amount"`
+	Absorbed    int     `json:"absorbed,omitempty"`
 	Kind        string  `json:"kind"`
 }
 

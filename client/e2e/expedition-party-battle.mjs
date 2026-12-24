@@ -709,6 +709,7 @@ try {
             ]),
         }),
       ...(hybrids && {
+        ward: f.events?.find((e) => e.kind === "hit" && e.absorbed > 0),
         sun: (f.events ?? []).some(
           (e) => e.actor === f.party[2].id && e.projectile === "leaf",
         ),
@@ -1963,6 +1964,16 @@ try {
       ),
       "missing simultaneous effects",
     );
+    if (process.argv.includes("--ward")) {
+      const { ward } = await waitFor((f) => f.ward);
+      assert(ward.amount > 0 && ward.absorbed > 0);
+      assert.equal(ward.target, "0");
+      for (const frame of ["contact", "crest", "fade"]) {
+        await page.waitForTimeout(70);
+        await shot("ward-" + frame);
+      }
+      assert.deepEqual(errors, []);
+    }
     if (process.argv.includes("--sun")) {
       // Wait for a fresh healer shot after handing the front line back to Kest.
       cursor = trace.length;

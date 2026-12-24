@@ -512,7 +512,7 @@ func _tour() -> void:
 	var hollow := caches or OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
-	var contact_study := OS.get_environment("FIELD_CONTACT_STUDY") == "1"
+	var contact_study := OS.get_environment("FIELD_CONTACT_STUDY") == "1" or OS.get_environment("FIELD_WARD_STUDY") == "1"
 	var frontline := OS.get_environment("FIELD_SLASH_STUDY") == "1"
 	var chord_study := OS.get_environment("FIELD_CHORD_STUDY") == "1"
 	var final_study := OS.get_environment("FIELD_FINISHER_STUDY") == "1"
@@ -1434,7 +1434,8 @@ func _brake_turn(ankle_fit: bool) -> void:
 
 
 func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool, pulse_study: bool) -> void:
-	var hostile := chord or frontline or contact
+	var ward := contact and OS.get_environment("FIELD_WARD_STUDY") == "1"
+	var hostile := chord or frontline or (contact and not ward)
 	game.set_process(false)
 	game.hud.hide()
 	var actor = game.actors[game.state.party[int(game.state.leader)].id]
@@ -1444,7 +1445,15 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 	var roles := ["Springkeeper", "Oathkeeper", "Field Alchemist", "Fen Druid"]
 	var schools := [0, 1, 2, 3]
 	var prefix := "mend"
-	var response := "CastImpact" if hostile else "MendResponse"
+	var response := "CastImpact" if hostile or ward else "MendResponse"
+	if ward:
+		roles = ["Oathkeeper"]
+		schools = [13]
+		prefix = "ward"
+		hit = {"actor":"boss", "kind":"hit", "amount":50, "absorbed":50}
+		var center: Vector3 = actor.position + Vector3.UP * actor.anchor_height * .55
+		game.camera.position = center + Vector3(1.5, 2.6, 5.)
+		_focus_study(center)
 	if pulse_study:
 		prefix = "pulse"
 		response = "PulseResponse"
@@ -1496,12 +1505,12 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 			hit.finisher = roles[index]
 		else:
 			source.class_name = roles[index]
-			if contact:
+			if contact and not ward:
 				hit.kind = ["attack", "attack", "spark", "link"][index]
 				hit.projectile = "arrow" if roles[index] == "Pine Hunter" else ""
 		for stage in ["rise", "crest", "fade", "still"]:
 			var age: float = {"rise": .24, "crest": .48, "fade": .72, "still": .32}[stage]
-			if hostile:
+			if hostile or ward:
 				preload("res://cast_impact.gd").land(actor, hit, [source], stage == "still", Vector3.RIGHT if contact and index == 1 else Vector3.LEFT)
 			else:
 				preload("res://support_bloom.gd").land(actor, hit, stage == "still", [source])
@@ -1510,7 +1519,7 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 			effect._process(age * effect.duration)
 			await RenderingServer.frame_post_draw
 			var label := "%s-%d-%s" % [prefix, index, stage]
-			var school: int = effect.paint.get_shader_parameter("style" if hostile else "school")
+			var school: int = effect.paint.get_shader_parameter("style" if hostile or ward else "school")
 			if school != schools[index]:
 				_failed = true
 			_capture_motion(label, {"school": school, "age": age, "camera": _benchmark_camera()})

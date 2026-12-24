@@ -9,6 +9,7 @@ const int IRON = 9;
 const int CONTACT = 10;
 const int ARROW = 11;
 const int PRISM = 12;
+const int WARD = 13;
 
 uniform float age;
 uniform int style;
@@ -76,7 +77,32 @@ void vertex() {
 	float rise = 0.0;
 	strength = 1.0 - smoothstep(0.25, 1.0, age);
 	vec2 ray;
-	if (style == PRISM) {
+	if (style == WARD) {
+		float strip = round(UV2.y * 9.);
+		float mirror = mod(strip, 2.) * 2. - 1.;
+		if (UV2.x > .5) {
+			vec2 axis = vec2(cos(angle), sin(angle));
+			ray = axis * (.21 + burst * (.28 + seed * .26) + u * .16);
+			ray += vec2(-axis.y, axis.x) * side * .038;
+			strength *= still ? 0. : 1. - smoothstep(.15, .6, t);
+		} else if (strip < 4.) {
+			float v = min(1., u * 4. / 3.);
+			vec2 rim = vec2(.38 * (1. - pow(1. - v, 3.)), -.46 + .72 * v);
+			vec2 normal = normalize(vec2(.72, -1.14 * (1. - v) * (1. - v)));
+			if (u >= .75) {
+				rim += vec2(-.38, .14) * (u - .75) * 4.;
+				normal = vec2(.35, .94);
+			}
+			ray = rim * (strip < 2. ? 1. : .79) + normal * side * (strip < 2. ? .067 : .032);
+			ray.x *= mirror;
+		} else {
+			float theta = (strip - 4.) * PI * .5;
+			vec2 axis = vec2(cos(theta), sin(theta));
+			ray = axis * u * .24 + vec2(-axis.y, axis.x) * side * (.08 - .075 * u);
+			if (strip == 8.) ray = vec2(side * .03, mix(-.36,.3,u));
+		}
+		ray *= .78 + .27 * burst;
+	} else if (style == PRISM) {
 		float facet = floor(UV2.y * 9. + .5);
 		float phase = facet * TAU / 9. + .18;
 		vec2 axis = vec2(cos(phase), sin(phase));
@@ -210,7 +236,11 @@ void fragment() {
 		opacity *= 0.6 + 0.4 * sin(UV.x * 32.0 - y * 6.0);
 	}
 	ALBEDO = mix(hue, style == 1 ? vec3(0.7, 1.0, 1.0) : vec3(1.0, 0.84, 0.24), core * 0.77);
-	if (style == PRISM) {
+	if (style == WARD) {
+		vec3 gilding = mix(vec3(1., .35, .045), vec3(1.4, 1.05, .48), core);
+		ALBEDO = UV2.y < .2 || UV2.x > .5 ? gilding : mix(vec3(.02, .56, .91), vec3(.55, 1.16, 1.31), core);
+		if (UV2.x < .5) opacity = .92 * (1. - smoothstep(.3, 1., y));
+	} else if (style == PRISM) {
 		ALBEDO = mix(vec3(.01, .82, .72), vec3(.86, 1.13, 1.2), max(core, y * y));
 		if (UV2.x < .5) opacity = (UV.y > .5 ? .70 : .24) + .28 * max(core, y * y);
 	} else if (style == ARROW) {
