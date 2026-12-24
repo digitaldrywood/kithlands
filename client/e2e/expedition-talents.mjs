@@ -59,7 +59,16 @@ if (ambush) {
 }
 const trainee = ambush ? "rook" : "alden";
 const progression = starter || process.argv.includes("--progression");
-if (!progression && !finisher) {
+const fifth = process.argv.includes("--level-five");
+if (fifth) {
+  assert(
+    process.argv.includes("--percent") && !combined && !opening && !ambush,
+  );
+  assert.equal(
+    fixture.Masteries.alden.Training,
+    read(join(root, "shared/field_combat.json")).levels[4],
+  );
+} else if (!progression && !finisher) {
   const rules = read(join(root, "shared/field_talents.json"));
   const threshold = fork
     ? rules.steps.at(-1)
@@ -277,7 +286,9 @@ try {
     const ranks = ["2%", "4%", "6%", "8%", "10%"];
     assert.deepEqual(start.choices[2].rank_values, ranks);
     if (combined) assert.equal(start.choices[2].combined, "5% → 7%");
-    for (let rank = 1; rank <= ranks.length; rank++) {
+    const budget = fifth ? 4 : ranks.length;
+    if (fifth) assert.equal(start.available, budget);
+    for (let rank = 1; rank <= budget; rank++) {
       await choose(598, 199);
       const view = await talents((t) => t.choices[2].rank === rank);
       const node = view.choices[2];
@@ -297,8 +308,9 @@ try {
       await shot(skill + "-" + rank);
     }
     const saved = await enter();
-    assert.equal(saved.choices[2].rank, 5);
-    assert(saved.choices[2].detail.includes("10%"));
+    assert.equal(saved.choices[2].rank, budget);
+    assert(saved.choices[2].detail.includes(ranks[budget - 1]));
+    if (fifth) assert.equal(saved.available, 0);
     if (combined) assert.equal(saved.choices[2].combined, "15%");
     if (opening) {
       assert(!artPack);

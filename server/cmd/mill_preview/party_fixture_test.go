@@ -127,7 +127,11 @@ func TestPartyFixture(t *testing.T) {
 			f.Refill[hollowChest(id)] = 1
 		}
 	}
-	f.awardXP(f.rules.Levels[5])
+	level := 6
+	if os.Getenv("KITHLANDS_PACK_FIXTURE") == "level-five" {
+		level = 5
+	}
+	f.awardXP(f.rules.Levels[level-1])
 	f.rest(&f.Progress)
 	f.warp(f.rules.Spawn)
 	if os.Getenv("KITHLANDS_ROUND_FIXTURE") == "1" {
@@ -201,7 +205,7 @@ func TestPartyFixture(t *testing.T) {
 	if os.Getenv("KITHLANDS_PACK_FIXTURE") == "guide-supply" {
 		validLocation = v.Guidance == "@work" && v.Visiting == os.Getenv("KITHLANDS_VISIT_FIXTURE")
 	}
-	if v.Creating || v.Combat || !validLocation || v.Level != 6 || v.Leader != tank || len(v.Party) != 3 {
+	if v.Creating || v.Combat || !validLocation || v.Level != level || v.Leader != tank || len(v.Party) != 3 {
 		t.Fatal("unexpected QA location", v.Level, v.Leader, v.Message)
 	}
 	for i, id := range expected {

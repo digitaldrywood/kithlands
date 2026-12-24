@@ -338,6 +338,24 @@ func TestAbilityRoadmapSelection(t *testing.T) {
 	}
 }
 
+func TestTalentEveryLevel(t *testing.T) {
+	f := fresh(t)
+	for i, xp := range f.rules.Levels[1:] {
+		f.awardXP(xp - 1 - f.Masteries["alden"].Training)
+		before := f.talentFrame("alden")
+		f.awardXP(1)
+		after := f.talentFrame("alden")
+		if before.Next != xp || after.Available != before.Available+1 {
+			t.Fatalf("level %d at %d XP, next grant %d, points %d to %d", i+2, xp, before.Next, before.Available, after.Available)
+		}
+		if !slices.ContainsFunc(f.abilityRoadmap("alden"), func(row abilityMilestone) bool {
+			return row.Kind == "talent" && row.XP == xp && row.Learned
+		}) {
+			t.Fatalf("level %d missing earned talent at %d XP", i+2, xp)
+		}
+	}
+}
+
 func TestAbilityRoadmapRecruit(t *testing.T) {
 	f := fresh(t)
 	f.awardXP(f.rules.Levels[f.rules.Rhythms.Level-1])
