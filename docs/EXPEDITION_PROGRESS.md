@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Pauses in conversation
+
+[“Go, Kit.” on Metal](proofs/expedition-cadence-su3OwJZk/pause.webp) shows the broad opening on “Go”, the comma, the smaller opening on “Kit” and the return to rest. In b1771a35 the quest speaker and the portrait share timed gestures based on written vowel groups, consonants and punctuation. A new topic replaces the previous line. Refreshing the same page keeps the current rhythm. Reduced motion keeps the mouth still. These gestures cover the opening few seconds of a line. There is no recorded speech or phonetic analysis.
+
+The first Glasshouse Hollow run revealed an instruction about optional pledges in the response field. At d40bf370 the opening gesture follows the story clue. The response takes over when a council answer is confirmed. [Glasshouse Hollow and Ashfall Orchard](proofs/expedition-cadence-su3OwJZk/places.webp) show Chrome with the quest giver stepping aside and settling in. The final row shows Alden in WebKit.
+
+Run node client/e2e/expedition-council.mjs PORT HERO --keyboard --speaker-step for fenn and rook and add --webkit for alden. The headless field_dialogue_test.gd checks that the clue wins over a pledge hint and that a level change leaves the current line alone. field_quest_hosts_test.gd checks 13 quest hosts and 14 merchants, including interruptions and matching mouth weights. Pass the shared directory as the first argument after -- and an empty capture directory as the second for the embedded Metal run. quest_sheet_test.gd checks conversations and rewards.
+
 ## December 24 · Preparing shader variants together
 
 [Returning to Ashfall Orchard](proofs/expedition-batches-A1CQUDRk/field.webp) shows the previous and current Chrome builds above a reload and the Cinder Tollman fight. Rook’s first view took 11.838 seconds before 56683e0a and 10.632 seconds after. Reload took 10.472 and 9.270 seconds. These are single consecutive local runs with separate profiles. The change adds 769 bytes to the Brotli compressed script. Other workloads still affect launch time. A separate capture took 35.9 seconds to reveal the field.
