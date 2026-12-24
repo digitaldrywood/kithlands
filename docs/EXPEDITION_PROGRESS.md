@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Browser depth pass
+
+244fb4e2 disables the extra depth pass across the browser renderer. Native settings stay the same. Run node client/e2e/expedition-return.mjs PORT HERO --field-frames on a build-only port for oren, fenn and brin. The [comparison](proofs/expedition-depth-pMQttquo/regions.webp) shows those regions from top to bottom. Each row shows the original cold and cached views followed by the revised cold and cached views. I checked the trees, decking, reef, stone, shadows and HUD across the twelve captures. [Timings](proofs/expedition-depth-pMQttquo/frames.csv) cover the next 180 WebGL draw intervals after each capture on headless Chrome using Metal. The extra pass is on in 8c8d007f and off in 244fb4e2.
+
+The original six samples ranged from 48.1 to 54.7 fps. The revised six ranged from 57.8 to 60.1. Cold arrival still took 10.7 to 11.2 seconds. Each pair used fresh browser profiles and a separate local server. FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs PORT --seals --dodge --combat-frames passed with and without --webkit. Chrome measured 59.7 then 60.0 fps and WebKit measured 57.7 then 60.0. Neither compiled shaders during the dodge. These short samples do not establish performance in crowded scenes on other devices.
+
 ## December 23 · Shared enemy models
 
 At 32f17374 the first enemy holds the packed scene while its group is alive. Every enemy still has its own rig. Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" -- --groups to check pose isolation, selection and release after the last enemy disappears for ten families. The full contact suite passed. Across four headless runs creating eight actors, the middle two wolf times fell from 11.05 and 11.92 ms to 4.33 and 4.46 ms. Goblins fell from 13.76 and 14.74 ms to 4.27 and 4.58 ms. Chrome revealed Oren’s field in 11.19 seconds cold and 9.50 on reload. A single pair cannot establish a browser startup improvement.

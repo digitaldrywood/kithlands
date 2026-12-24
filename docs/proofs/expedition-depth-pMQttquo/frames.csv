@@ -1,0 +1,13 @@
+hero,pass,run,reveal_ms,fps,p95_ms,slowest_ms,over_33_ms,over_50_ms
+oren,on,cold,11014,48.63,25.6,28.5,0,0
+oren,on,reload,9593,50.69,25.4,26.4,0,0
+oren,off,cold,10685,59.99,18.4,21.4,0,0
+oren,off,reload,9264,60,18.2,20.9,0,0
+fenn,on,cold,11473,48.13,26.8,31.9,0,0
+fenn,on,reload,9980,50.01,25.3,26.6,0,0
+fenn,off,cold,11222,57.83,22.3,24.3,0,0
+fenn,off,reload,9718,58.86,22,22.7,0,0
+brin,on,cold,11300,51.62,25,27.1,0,0
+brin,on,reload,9799,54.74,23.4,25.3,0,0
+brin,off,cold,11116,60.06,17.9,19.2,0,0
+brin,off,reload,9483,60.0,18.1,20.2,0,0
