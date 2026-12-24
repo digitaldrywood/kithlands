@@ -179,6 +179,16 @@ void vertex(){
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
 	cutting = vec4(0.,0.,0.,VERTEX.y);
+	if((canopy || thicket) && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
+		vec2 back=CAMERA_POSITION_WORLD.xz-field_lead.xz;
+		float reach=max(.01,length(back));
+		vec2 along=back/reach;
+		vec2 offset=MODEL_MATRIX[3].xz-field_lead.xz;
+		float depth=dot(offset,along);
+		float across=abs(dot(offset,vec2(-along.y,along.x)));
+		vec4 lead=PROJECTION_MATRIX*VIEW_MATRIX*vec4(field_lead.xyz,1.);
+		if(depth>min(1.45,reach*.24) && across<5.4 && max(abs(lead.x),abs(lead.y))<lead.w*1.12) cutting.x=1.;
+	}
 	if(channel_rock) cutting.x=INSTANCE_CUSTOM.r;
 	if(boulder && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
 		vec3 eye=CAMERA_POSITION_WORLD;
@@ -292,16 +302,14 @@ void vertex(){
 		VERTEX.y+=.021*sin(TIME*1.9+position.x*1.75+position.z)*smoothstep(.0,.31,-.244-UV.y);
 	}
 }
-// A tall copse close to the camera can hide the road on either side of
-// the narrow party sight cones. Drop only high foreground branches. Keep
-// the understorey, the far bank, buildings and shadow pass intact.
-bool foreground_growth(vec3 p,vec3 eye,mat3 view,vec2 pixel,mat4 projection,float strength){
+bool foreground_growth(vec3 p,vec3 eye,mat3 view,mat4 projection,float strength){
 	if(field_lead.w<=0. || projection[3][3]>.5) return false;
 	if(field_threat_a.w>0. && p.y>.16){
 		vec3 ray=p-eye;
 		float cover=max(sight_cone(eye,ray,field_threat_a),sight_cone(eye,ray,field_threat_b));
-		if(cover>.4+.12*fract(52.982*fract(dot(pixel,vec2(.06711,.00583))))) return true;
+		if(cover>.40) return true;
 	}
+	if(canopy || thicket) return false;
 	float high=p.y-field_lead.y;
 	if(high<=-.54) return false;
 	vec3 path=field_lead.xyz-eye;
@@ -313,7 +321,7 @@ bool foreground_growth(vec3 p,vec3 eye,mat3 view,vec2 pixel,mat4 projection,floa
 	float amount=(1.-smoothstep(.61,.78,along))*smoothstep(-.54,.28,high);
 	vec2 projected=abs(leader.xy*vec2(projection[0][0],projection[1][1]));
 	amount*=1.-smoothstep(-leader.z,-1.18*leader.z,max(projected.x,projected.y));
-	return amount*strength>fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
+	return amount*strength>.18;
 }
 vec2 lava_flow(vec2 at, float clock){
 	vec2 stream=at*vec2(.26,.33);
@@ -372,9 +380,11 @@ float pier_shadow(vec2 water, vec3 incident, vec2 tilt){
 
 void fragment(){
 	if(tabletop && cutting.w>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
-	if((boulder || colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
+	if((canopy || thicket) && cutting.x>.5) discard;
+	if(boulder && cutting.z>.38) discard;
+	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	float margin_foliage=kelp ? smoothstep(.21,.35,abs(SCREEN_UV.x-.5)) : 0.;
-	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,mat3(VIEW_MATRIX),FRAGCOORD.xy,PROJECTION_MATRIX,1.-margin_foliage)) discard;
+	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,mat3(VIEW_MATRIX),PROJECTION_MATRIX,1.-margin_foliage)) discard;
 	vec2 clearance=vec2(1.44,6.25);
 	if(nursery) clearance=vec2(.64,1.96);
 	if(kelp) clearance=mix(clearance,vec2(.25,1.),margin_foliage);
@@ -385,7 +395,9 @@ void fragment(){
 		if(view_coverage(position,CAMERA_POSITION_WORLD,PROJECTION_MATRIX,vec2(4.,13.),2.55)>.39) discard;
 	}
 	bool walking_surface=bridge_span && cutting.w<=.14;
-	if(!boulder && !walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
+	if(foliage || thicket){
+		if(view_coverage(position,CAMERA_POSITION_WORLD,PROJECTION_MATRIX,clearance)>.40) discard;
+	}else if(!boulder && !walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
 	bool exposed_stone=(natural_rock && (!market || finish==CERAMIC)) || (thicket && !timber && abs(COLOR.a-.625)<.005);

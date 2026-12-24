@@ -748,6 +748,70 @@ for (const [hero, skill] of subjects) {
       console.error(errors.slice(0, 5));
       throw error;
     });
+    if (process.argv.includes("--winter-grove")) {
+      assert.equal(hero, "vara");
+      await page.keyboard.press("h");
+      for (const [label, x, z] of [
+        ["road", -927, -20],
+        ["branches", -928.35, -17.02],
+        ["stone", -929.4, -17.02],
+      ]) {
+        const move = await fetch(base + "/step?slot=1", {
+          method: "POST",
+          body: JSON.stringify({ go: true, x, z }),
+        });
+        assert(move.ok);
+        await page.waitForResponse(
+          async (r) => {
+            if (!r.url().includes("/step?") || !r.ok()) return false;
+            const { party } = await r.json();
+            return Math.hypot(party[0].x - x, party[0].z - z) < 0.18;
+          },
+          { timeout: 12000 },
+        );
+        await page.waitForTimeout(900);
+        const at = await position();
+        assert(Math.hypot(at[0] - x, at[1] - z) < 0.03);
+        const shot = await page.screenshot({ path: join(dir, label + ".png") });
+        const flecks = await page.evaluate(async (data) => {
+          const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+          const bitmap = await createImageBitmap(new Blob([bytes]));
+          const ctx = new OffscreenCanvas(1000, 565).getContext("2d");
+          ctx.drawImage(bitmap, -136, -124);
+          bitmap.close();
+          const pixels = ctx.getImageData(0, 0, 1000, 565).data;
+          const values = new Uint8Array(565000);
+          for (let i = 0; i < values.length; i++) {
+            const j = i * 4;
+            values[i] =
+              pixels[j] * 0.2126 +
+              pixels[j + 1] * 0.7152 +
+              pixels[j + 2] * 0.0722;
+          }
+          let count = 0;
+          for (let i = 1000; i < values.length - 1000; i++) {
+            if (i % 1000 === 0 || i % 1000 === 999) continue;
+            const v = values[i];
+            if (
+              Math.abs(v - values[i - 1]) > 36 &&
+              Math.abs(v - values[i + 1]) > 36 &&
+              Math.abs(v - values[i - 1000]) > 36 &&
+              Math.abs(v - values[i + 1000]) > 36
+            )
+              count++;
+          }
+          return count;
+        }, shot.toString("base64"));
+        console.log(label, at, flecks);
+        assert(flecks < 10000, "Stippled foreground at " + label);
+      }
+      await page.keyboard.press("z");
+      await page.waitForTimeout(950);
+      await page.screenshot({ path: join(dir, "close.png") });
+      assert.deepEqual(errors, []);
+      console.log("PASS winter grove");
+      continue;
+    }
     if (process.argv.includes("--snow-tracks")) {
       assert.equal(hero, "vara");
       const shot = (name) =>
