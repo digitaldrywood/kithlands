@@ -155,6 +155,7 @@ if [[ "$mode" != mac && "${FIELD_COMPACT:-1}" == 1 ]]; then
     scene_args+=(shared/field_origins.json)
   fi
   python3 scripts/expedition_scenes.py "${scene_args[@]}"
+  printf '\n[compression]\nformats/zstd/compression_level=19\n' >> "$out/game/project.godot"
 fi
 if [[ "$mode" == app ]]; then
   bash scripts/expedition_app.sh "$out" "$destination"
