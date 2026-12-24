@@ -527,9 +527,9 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	if "--tail-settle" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
-		for model in ["drake", "moonclaw", "lynx", "nightfin"]:
+		for entry in economy.mounts.values():
 			for rate in [30, 60, 120]:
-				_tail_settle(model, rate)
+				_tail_settle(entry.model, rate)
 		if "--tail-settle" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
@@ -1690,7 +1690,7 @@ func _tail_settle(model: String, rate: int) -> void:
 		check(rig.setup(model), model)
 	var curved := _tail_joints(mount)
 	var neutral := _tail_joints(straight)
-	var joints := 2 if model in ["drake", "moonclaw"] else 3
+	var joints := 3 if mount._plumes or mount._tendrils else 2
 	var dt := 1. / rate
 	var travel := Vector3.BACK * 6.67 * dt
 	var offsets := PackedFloat64Array()
