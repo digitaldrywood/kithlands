@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · How rank bonuses grow with equipment
+
+Across all 12 careers, TestTalentImpactAcrossCareers checks the output of 100 actions at base amounts of 7, 100 and 500 for each rank from zero to five. Tanks gain 2% primary damage per Vanguard rank. Damage dealers gain 2% per First blood rank against an unhurt target and lose that bonus as soon as the enemy takes damage. Gentle hands gives healers 1% more healing per rank. A single rank adds seven healing over 100 small heals of seven each, even though one heal cannot show a fraction.
+
+Run go test ./cmd/mill_preview -run '^TestTalent' -count=1 -v from server. All 34 tests passed. TestTalentVeteranStrikes measured ten primary attacks with and without five ranks of Vanguard. At the playable cap of 15, damage went from 300 to 330. With synthetic level thresholds it went from 650 to 715 at level 50 and 750 to 825 at level 60. The test does not unlock those levels in the game.
+
 ## December 24 · Room for market workers
 
 Companions now steer around both work positions at each market. Previously a follower in a wedge passed within 16 cm of each station in both directions. A column missed the second station by only 63 cm on return. Those failures repeated in all 15 squares with the earlier almanac from 0acbf728. Wedge, column and spread now pass the 82 cm minimum on every segment and come to rest after both crossings. The leader remains free to approach a worker.

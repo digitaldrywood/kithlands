@@ -985,6 +985,59 @@ func TestTalentCombinedBonus(t *testing.T) {
 	check(watchtower, "2% → 3%")
 }
 
+func TestTalentImpactAcrossCareers(t *testing.T) {
+	for _, hero := range trainingCareers(fresh(t)) {
+		t.Run(hero.ClassID, func(t *testing.T) {
+			f := marchingTrio(t)
+			for _, h := range f.heroes {
+				f.unlock(h.ID)
+			}
+			f.changeClass(hero.ID + ":" + hero.ClassID)
+			f.swap(hero.ID)
+			f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])
+			role := f.roleOrder(hero.Role)
+			i := f.roleIndex(role)
+			if i < 0 || f.Lineup[i] != hero.ID || f.hero(hero.ID).ClassID != hero.ClassID {
+				t.Fatal("expected active career", hero.ClassID)
+			}
+			node, perRank := talentIndex(1, 0), 2
+			if role == healer {
+				node, perRank = talentIndex(0, 0), 1
+			}
+			foe := &foeState{}
+			foe.HP, foe.MaxHP = 10000, 10000
+			for rank := 0; rank <= 5; rank++ {
+				if rank > 0 {
+					trainNode(t, f, hero.ID, node)
+				}
+				for _, amount := range []int{7, 100, 500} {
+					total := 0
+					for range 100 {
+						switch role {
+						case tank:
+							total += f.attackImpact(foe, i, amount, "slash")
+						case striker:
+							total += f.attackImpact(foe, i, amount, "spark")
+						case healer:
+							total += f.healingImpact(i, i, amount, nil)
+						}
+					}
+					if want := amount * (100 + rank*perRank); total != want {
+						t.Fatalf("rank %d on 100 actions of %d gave %d, want %d", rank, amount, total, want)
+					}
+				}
+				if role == striker {
+					foe.HP--
+					if got := f.attackImpact(foe, i, 500, "spark"); got != 500 {
+						t.Fatalf("opening bonus on wounded target: %d", got)
+					}
+					foe.HP++
+				}
+			}
+		})
+	}
+}
+
 func TestTalentVeteranStrikes(t *testing.T) {
 	previous := 0
 	for _, level := range []int{15, 50, 60} {
