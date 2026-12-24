@@ -949,3 +949,62 @@ func TestProfileWildfireThreatAtImpact(t *testing.T) {
 		})
 	}
 }
+
+func TestProfileControlAtImpact(t *testing.T) {
+	for _, tc := range []struct {
+		name                    string
+		bind, stun, cast, delay float64
+	}{
+		{"root expires", .1, 0, 0, 1.1},
+		{"stun expires", 0, .1, 0, 1.1},
+		{"cast finishes", 0, 0, .1, 1.1},
+		{"stun pauses cast", .1, .1, .15, .2},
+		{"root outlasts cast", 1.2, 0, 0, 1.1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, e := profileParty(t)
+			e.Bind, e.Stun, e.Remaining = tc.bind, tc.stun, tc.cast
+			e.Threat[tank] = 100
+			preview := *e
+			preview.forecastThreat(tc.delay)
+			for remaining := tc.delay; remaining > impactTolerance; remaining -= combatStep {
+				f.advanceFoe(0, combatStep)
+			}
+			if preview.Threat != e.Threat || (preview.Bind > 0) != (e.Bind > 0) || (preview.Stun > 0) != (e.Stun > 0) || (preview.Remaining > 0) != (e.Remaining > 0) {
+				t.Fatalf("forecast root/stun/cast/threat %g %g %g %v, live %g %g %g %v", preview.Bind, preview.Stun, preview.Remaining, preview.Threat, e.Bind, e.Stun, e.Remaining, e.Threat)
+			}
+		})
+	}
+}
+
+func TestProfileBlastWaveWindow(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(1190)
+	for _, local := range []int{0, 3, 5} {
+		for range 5 {
+			trainNode(t, f, "rook", talentIndex(1, local))
+		}
+	}
+	f, e := startProfileFight(t, f)
+	p := f.profilePair(striker).Normal
+	p.Avoid, p.Threat = true, 99
+	skill := f.ability(f.tacticSkill("spark"))
+	base := f.sparkPower(striker, f.heroLevel("rook"))
+	_, damage := f.projectAttack(striker, e, base, "spark")
+	e.Threat[tank] = damage + 1 - tankThreat
+	for remaining := skill.Duration; remaining > impactTolerance; remaining -= combatStep {
+		e.Threat[tank] /= 1 - combatStep*.16
+	}
+	e.Bind = skill.Duration + combatStep
+	if f.safeStrikeTarget(striker, p, skill, e, e) == e {
+		t.Fatal("Blast wave would pull aggro while the root holds")
+	}
+	e.Bind = .1
+	before := *e
+	if f.safeStrikeTarget(striker, p, skill, e, e) != e {
+		t.Fatal("Wildfire should be safe after the root expires")
+	}
+	if e.Bind != before.Bind || e.Threat != before.Threat {
+		t.Fatal("forecast changed the live target")
+	}
+}

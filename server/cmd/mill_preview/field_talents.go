@@ -976,13 +976,19 @@ func (e *foeState) decayThreat(dt float64) {
 }
 
 func (e *foeState) forecastThreat(duration float64) {
-	stun := e.Stun
 	for remaining := duration; remaining > impactTolerance; remaining -= combatStep {
-		if stun > 0 {
-			stun -= combatStep
+		e.Bind = max(0, e.Bind-combatStep)
+		if e.Stun > 0 {
+			e.Stun -= combatStep
 			continue
 		}
 		e.decayThreat(combatStep)
+		if e.Remaining > 0 {
+			e.Remaining -= combatStep
+			if e.Remaining <= impactTolerance {
+				e.endWindup()
+			}
+		}
 	}
 }
 

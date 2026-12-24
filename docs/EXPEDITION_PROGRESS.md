@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Blast Wave at impact
+
+Rook now checks whether a root, stun or enemy cast will still be active when Wildfire lands. With five ranks of Blast Wave, a root that lasts through impact adds 5% damage. At the tested threat threshold Rook waits. With 0.1 seconds left on the root, Rook fires. The forecast advances existing timers only. A new enemy cast, movement or another hero’s intervention can still change the outcome.
+
+In server, run go test ./cmd/mill_preview -count=1 -run '^TestProfile(BlastWaveWindow|ControlAtImpact|WildfireThreatAtImpact)$'. Four comparisons against live enemy updates failed before the change. All five now pass, including a stun that pauses an enemy cast. Profile, threat, frost, chain and Wildfire tests and make balance-sim passed. In a separate Chrome fight, node client/e2e/expedition-party-battle.mjs PORT --split-threat showed [Rook switching from the moth to Scrip](proofs/expedition-control-I9ep8RhD/targets.webp) after Alden secured the boss.
+
 ## December 24 · Life drain at full health
 
 Dusk Draw and Eclipse keep partial healing between hits when Sol reaches full health. TestEclipseFractions failed before the fix when a hit at full health spent credit from an earlier strike. It now checks the next twelve damaging strikes while injured, including the first point restored after a full-health interruption.
