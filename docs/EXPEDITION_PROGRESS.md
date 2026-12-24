@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Seeing a basic melee hit
+
+Ordinary weapon hits send a short fan of sparks toward the attacker. Gold means the recipient is an enemy, red means a party member. The effect lasts 0.24 seconds and gives priority to a spell or heavy strike. Reduced motion holds the fan still and fades it without flying sparks. The first version disappeared behind the bat’s nearer wing when the attacker was on the left.
+
+[Metal](proofs/expedition-contact-5qqkaygj/metal.webp) and [Chrome](proofs/expedition-contact-5qqkaygj/chrome.webp) show controlled hits on the same bat from left and right. Columns show 24%, 48% and 72% of the effect, then reduced motion. Camera, style and timing matched for all eight pairs. Use FIELD_PROFILE=1 with FIELD_CONTACT_STUDY=1 on Mac or ?contact_study=1 in a browser profile build. The field_cast_impact_test.gd headless test covers both recipients, overlapping actors, interrupted swings, passive damage and stronger effects. The contact, creature contact, combat label and limb suites passed.
+
 ## December 23 · Healing between fights
 
 Idle recovery used to advance the healer's fractional talent bonus at full health. With Ember active, a single tick moved Mira's balance from 0 to 500 ten-thousandths without healing anyone. Recovery now skips healthy party members. Wounded heroes still get the bonus. The order of targets in a deliberate group cast still matters.

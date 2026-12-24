@@ -6,6 +6,7 @@ const int CUT = 6;
 const int STONE = 7;
 const int DUSK = 8;
 const int IRON = 9;
+const int CONTACT = 10;
 
 uniform float age;
 uniform int style;
@@ -73,7 +74,26 @@ void vertex() {
 	float rise = 0.0;
 	strength = 1.0 - smoothstep(0.25, 1.0, age);
 	vec2 ray;
-	if (style >= CUT) {
+	if (style == CONTACT) {
+		vec2 from = (mat3(VIEW_MATRIX) * incoming).xy;
+		float bearing = length(from) > .001 ? atan(from.y, from.x) : 1.57;
+		vec2 face = vec2(cos(bearing), sin(bearing));
+		bool spark = UV2.x > .5;
+		float flare = .5 + .5 * cos(TAU * UV2.y);
+		float extent = spark ? .13 : .085 + .34 * seed + .06 * flare;
+		float reach = spark ? (.23 + seed * .41) * burst : .12 * burst;
+		float spread = spark ? 3.1 : 3.85;
+		angle = bearing + (UV2.y - .445) * spread + .26 * seed;
+		vec2 axis = vec2(cos(angle), sin(angle));
+		float taper = (spark ? .026 : .042) * sin(PI * u) * (1. - .8 * u);
+		ray = .19 * face + axis * (reach + extent * u) + vec2(-axis.y, axis.x) * side * taper;
+		if (spark) {
+			ray.y -= .28 * t * t;
+			strength *= still ? 0. : smoothstep(.0, .19, t);
+		} else {
+			strength *= 1. - smoothstep(.16, .81, t);
+		}
+	} else if (style >= CUT) {
 		ray = strike((mat3(VIEW_MATRIX) * incoming).x, UV2, t, u, side, seed, angle, burst, strength);
 	} else if (style == CHORD) {
 		if (UV2.x > .5) {
@@ -134,7 +154,7 @@ void vertex() {
 		// Face the camera, staying above the floor and clear of the nameplate.
 		ray.y = 0.68 * ray.y + rise;
 	}
-	VERTEX = transpose(mat3(MODELVIEW_MATRIX)) * vec3(ray, 0.32);
+	VERTEX = transpose(mat3(MODELVIEW_MATRIX)) * vec3(ray, style == CONTACT ? .84 : .32);
 }
 
 void fragment() {
@@ -151,7 +171,9 @@ void fragment() {
 		opacity *= 0.6 + 0.4 * sin(UV.x * 32.0 - y * 6.0);
 	}
 	ALBEDO = mix(hue, style == 1 ? vec3(0.7, 1.0, 1.0) : vec3(1.0, 0.84, 0.24), core * 0.77);
-	if (style >= CUT) {
+	if (style == CONTACT) {
+		ALBEDO = mix(contact_color, vec3(1.5, 1.22, .83), core * (1. - UV.x));
+	} else if (style >= CUT) {
 		vec3 metal = style == CUT ? vec3(.95, .36, .055) :
 			(style == STONE ? vec3(.99, .48, .1) :
 			(style == DUSK ? vec3(.52, .044, .92) : vec3(.17, .62, .95)));

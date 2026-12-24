@@ -11,6 +11,8 @@ const Feedback := preload("res://feedback.gd")
 const LIFE := .58
 const CHIP := 3
 const SPLASH := 4
+const CONTACT := 10
+const BASIC := [CHIP, SPLASH, CONTACT]
 static var shared: ArrayMesh
 var elapsed := 0.
 var duration := LIFE
@@ -32,10 +34,12 @@ static func land(
 				break
 	elif (hit.kind == "attack" and target.hostile) or (hit.kind == "hit" and not target.hostile):
 		var shot: String = hit.get("projectile", "")
-		if not Feedback.SHOTS.has(shot):
-			return
-		style = CHIP if shot == "stone" else SPLASH
-		tint = Feedback.SHOTS[shot][0]
+		if Feedback.SHOTS.has(shot):
+			style = CHIP if shot == "stone" else SPLASH
+			tint = Feedback.SHOTS[shot][0]
+		elif shot.is_empty() and not incoming.is_zero_approx():
+			style = CONTACT
+			tint = Color("ffb444") if target.hostile else Color("ff592b")
 	if style < 0:
 		return
 	var impact = target.get_node_or_null("CastImpact")
@@ -46,9 +50,9 @@ static func land(
 	elif impact.visible:
 		# A basic attack should never erase a stronger spell's reaction.
 		var active: int = impact.paint.get_shader_parameter("style")
-		if style in [CHIP, SPLASH] and active not in [CHIP, SPLASH]:
+		if style in BASIC and active not in BASIC:
 			return
-		if style >= CUT and active < CUT and active not in [CHIP, SPLASH] and impact.elapsed < .22:
+		if hit.kind == "slash" and active < CUT and active not in BASIC and impact.elapsed < .22:
 			return
 		if hit.kind == "link" or (impact.elapsed < .12 and active == style):
 			return
@@ -67,7 +71,7 @@ func _ready() -> void:
 
 
 func start(style: int, quiet: bool, tint: Color, incoming: Vector3) -> void:
-	duration = .29 if style == CHIP else .37 if style == SPLASH else .46 if style >= CUT else LIFE
+	duration = .24 if style == CONTACT else .29 if style == CHIP else .37 if style == SPLASH else .46 if style >= CUT else LIFE
 	paint.set_shader_parameter("contact_color", tint)
 	paint.set_shader_parameter("incoming", incoming)
 	elapsed = 0.

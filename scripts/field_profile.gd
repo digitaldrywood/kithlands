@@ -494,6 +494,7 @@ func _tour() -> void:
 	var hollow := caches or OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
+	var contact_study := OS.get_environment("FIELD_CONTACT_STUDY") == "1"
 	var frontline := OS.get_environment("FIELD_SLASH_STUDY") == "1"
 	var chord_study := OS.get_environment("FIELD_CHORD_STUDY") == "1"
 	var final_study := OS.get_environment("FIELD_FINISHER_STUDY") == "1"
@@ -531,6 +532,7 @@ func _tour() -> void:
 			_ridges = "ridges=1" in flags
 			_booths = "booth_walk=1" in flags
 			climate_fronts = JSON.parse_string(JavaScriptBridge.get_interface("window").climateFronts)
+		contact_study = "contact_study=1" in flags
 		frontline = "slash_study=1" in flags
 		chord_study = "chord_study=1" in flags
 		final_study = "finisher_study=1" in flags
@@ -668,7 +670,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or gather_turn or retarget or _tones or _backing or frontline or chord_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or gather_turn or retarget or _tones or _backing or contact_study or frontline or chord_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -678,8 +680,8 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
-	if mend_study or chord_study or frontline or final_study:
-		await _spell_study(chord_study, frontline, final_study)
+	if contact_study or mend_study or chord_study or frontline or final_study:
+		await _spell_study(chord_study, frontline, final_study, contact_study)
 		return
 	if jump_study:
 		await _jump_study(jump_views, jump_modes)
@@ -1325,8 +1327,8 @@ func _brake_turn() -> void:
 			index += 1
 
 
-func _spell_study(chord: bool, frontline: bool, final_study: bool) -> void:
-	var hostile := chord or frontline
+func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool) -> void:
+	var hostile := chord or frontline or contact
 	game.set_process(false)
 	game.hud.hide()
 	var actor = game.actors[game.state.party[int(game.state.leader)].id]
@@ -1367,6 +1369,11 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool) -> void:
 			schools = [6, 7, 8, 9]
 			hit.kind = "slash"
 			prefix = "slash"
+		if contact:
+			roles = ["Mill Warden", "Mill Warden"]
+			schools = [10, 10]
+			hit.kind = "attack"
+			prefix = "contact"
 	for index in roles.size():
 		if final_study:
 			hit.finisher = roles[index]
@@ -1375,7 +1382,7 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool) -> void:
 		for stage in ["rise", "crest", "fade", "still"]:
 			var age: float = {"rise": .24, "crest": .48, "fade": .72, "still": .32}[stage]
 			if hostile:
-				preload("res://cast_impact.gd").land(actor, hit, [source], stage == "still", Vector3.LEFT)
+				preload("res://cast_impact.gd").land(actor, hit, [source], stage == "still", Vector3.RIGHT if contact and index == 1 else Vector3.LEFT)
 			else:
 				preload("res://support_bloom.gd").land(actor, hit, stage == "still", [source])
 			var effect = actor.get_node(response)

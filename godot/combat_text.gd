@@ -21,7 +21,17 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func impact(game, hit: Dictionary, target, tint: Color) -> void:
+static func _incoming(actors: Dictionary, hit: Dictionary, target: Node3D, contact: bool) -> Vector3:
+	if not contact and hit.kind != "slash" and not hit.get("projectile", ""):
+		return Vector3.ZERO
+	var source: Node3D = actors.get(hit.get("bounce_from", hit.actor))
+	if not is_instance_valid(source):
+		return Vector3.ZERO
+	var offset := source.global_position - target.global_position
+	return -source.global_basis.z if contact and offset.is_zero_approx() else offset
+
+
+func impact(game, hit: Dictionary, target, tint: Color, contact := false) -> void:
 	var at: Vector3 = target.global_position + Vector3.UP * target.anchor_height * .92
 	if game.camera.is_position_behind(at):
 		return
@@ -36,11 +46,7 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 	var reduced: bool = game.shelf.settings.values.motion > 0
 	if not hit.has("recipients"):
 		Bloom.land(target, hit, reduced, game.state.party)
-	var incoming := Vector3.ZERO
-	if hit.kind == "slash" or hit.get("projectile", ""):
-		var source: Node3D = game.actors.get(hit.get("bounce_from", hit.actor))
-		if is_instance_valid(source):
-			incoming = source.global_position - target.global_position
+	var incoming := _incoming(game.actors, hit, target, contact)
 	CastImpact.land(target, hit, game.state.party, reduced, incoming)
 	var word: String = hit.kind.capitalize() if hit.amount == 0 else "%+d" % -int(hit.amount)
 	if hit.kind == "technique":

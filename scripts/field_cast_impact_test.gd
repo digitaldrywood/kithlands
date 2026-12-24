@@ -24,6 +24,15 @@ func _run() -> void:
 	var second := Recipient.new()
 	root.add_child(first)
 	root.add_child(second)
+	var actors := {"1": second}
+	var swing := {"actor": "1", "kind": "attack"}
+	var text := preload("res://combat_text.gd")
+	second.rotation.y = PI / 2.
+	check(text._incoming(actors, swing, first, true).is_equal_approx(Vector3.LEFT), "overlapping contact")
+	check(text._incoming(actors, swing, first, false) == Vector3.ZERO, "cancelled contact")
+	second.position = Vector3.RIGHT
+	check(text._incoming(actors, swing, first, true) == Vector3.RIGHT, "attacker direction")
+	check(text._incoming({}, swing, first, true) == Vector3.ZERO, "missing attacker")
 	var party := [{"id":"2", "class_name":"Pine Hunter"}, {"id":"1", "class_name":"Mill Warden"}]
 	var spark := {"actor":"2", "kind":"spark", "amount":25}
 	var link := {"actor":"2", "kind":"link", "amount":8}
@@ -110,6 +119,31 @@ func _run() -> void:
 		check(main.paint.get_shader_parameter("contact_color") == Impact.Feedback.SHOTS[key][0], "wrong color " + key)
 		main.call("_process", .38)
 		check(not main.visible, "long-lived contact " + key)
+	for hostile in [true, false]:
+		first.hostile = hostile
+		var basic := {"actor":"1", "kind":"attack" if hostile else "hit", "amount":6}
+		for quiet in [true, false]:
+			Impact.land(first, basic, party, quiet)
+			check(not main.visible, "swing without a contact pose")
+			Impact.land(first, basic, party, quiet, incoming)
+			check(main.visible and main.paint.get_shader_parameter("style") == Impact.CONTACT, "missing contact")
+			check(main.paint.get_shader_parameter("still") == quiet, "contact motion setting")
+			check(main.paint.get_shader_parameter("incoming") == incoming, "contact direction")
+			var tint := Color("ffb444") if hostile else Color("ff592b")
+			check(main.paint.get_shader_parameter("contact_color") == tint, "contact side")
+			if hostile:
+				Impact.land(first, slash, party, quiet, incoming)
+				main.call("_process", .13)
+				Impact.land(first, basic, party, quiet, incoming)
+				check(main.elapsed == .13 and main.duration == .46, "basic displaced a strike")
+				main.call("_process", .34)
+			else:
+				main.call("_process", .25)
+			check(not main.visible and not main.is_processing(), "contact never expired")
+			basic.passive = true
+			Impact.land(first, basic, party, quiet, incoming)
+			check(not main.visible, "passive damage triggered contact")
+			basic.erase("passive")
 	shot.passive = true
 	Impact.land(first, shot, party, false)
 	check(not main.visible and first.get_child_count() == 1, "passive contact or extra mesh")

@@ -2242,7 +2242,7 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 	if edge.is_finite():
 		var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .57
 		if edge.distance_squared_to(at) > .04:
-			feedback.spell(edge, at, tint, false, true)
+			feedback.spell(edge, at, tint, false, true, Callable(), null, "", false, shelf.settings.values.motion > 0)
 	elif (
 		not launched and hit.kind not in ["hit", "technique"]
 		and not hit.get("melee", false) and not hit.get("passive", false)
@@ -2259,7 +2259,7 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 			Vector2(source.position.x, source.position.z) if is_instance_valid(source) else Vector2.INF,
 			launched
 		)
-	impacts.impact(self, hit, target, tint)
+	impacts.impact(self, hit, target, tint, edge.is_finite() or hit.get("melee", false))
 	if hit.has("siphon") and is_instance_valid(source) and actors.get(hit.actor) == source:
 		var arrival := _land.bind(Vector3.INF, hit.siphon, source, source, true)
 		feedback.siphon(target, source, arrival, shelf.settings.values.motion > 0)
