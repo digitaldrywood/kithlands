@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Ranged orders through recovery
+
+At b6ccdc9a a ranged companion can choose a spell target in the last metre of Wildfire’s nine-metre range. Before the fix, Rook ignored a casting or wounded wolf at 8.9 m and attacked the nearer bat. When the bat lacked tank threat, Rook held fire even with a safe wolf in reach. TestProfileSpellReach reproduces all three cases and checks the hit, the leader’s target, basic attacks, focus orders, idle enemies and enemies outside spell range.
+
+Automatic spell decisions now check resurrection weakness and guarded damage bonuses at the combat step when the spell will land. TestProfileWeaknessAtImpact holds Wildfire without charging mana or starting the cooldown if weakness will fade, then checks the actual damage of a safe cast. TestProfileWeaknessSecondaryTargets puts a chain bounce and Bloom on either side of a 50 ms recovery boundary. TestProfileGuardedAtImpact checks Corona as guard expires.
+
+Run go test ./cmd/mill_preview -run '^Test(Profile|Talent|Hybrid|Tactic|Protect|Support|Bloom|Chain|PartyOrder|Manual|Finisher|GraveyardRevive|PartyBattleFixture|Melee|Ranged|Formation|Threat|Career|Guard|Recovery)' -count=1 -v from server. 184 top-level tests passed. Go vet for mill_preview and make balance-sim passed. In a separate encounter, [desktop](proofs/expedition-reach-lXu68tsr/desktop.webp) and [portrait touch emulation](proofs/expedition-reach-lXu68tsr/touch.webp) both showed Rook fighting the secured moth before switching to Scrip once Alden hit the boss. Run node client/e2e/expedition-party-battle.mjs PORT --split-threat with and without --touch. These two browser runs check the handoff in combat. The timer boundaries and distant wolf are exercised in Go.
+
 ## December 24 · Robes in the saddle
 
 At 2a016e9e a rider’s robe trails the upward push, rises during the descent and drops as the mount absorbs the landing. The [Mac descent comparison](proofs/expedition-hems-Z12Q60Uj/descent.webp) shows Rook in starter cloth and Mira with an equipped apron. The upper pair used a fixed 24.5 cm gather throughout the jump. Below, the cloth has lifted another 6.8 cm before the hooves touch down. The [four moments in flight](proofs/expedition-hems-Z12Q60Uj/flight.webp) follow each rider from takeoff into recovery. These are garment controls in model space. The final silhouette also follows the legs and saddle.
