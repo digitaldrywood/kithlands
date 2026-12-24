@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Gathering after training
+
+At Kingfisher Camp, click River mint with no professions and learn Herbalism. [Gather mint](proofs/expedition-harvest-C6kL9B85/trained.webp) replaces Learn Herbalism while that plant is still available. Close Crafting and [F now targets mint](proofs/expedition-harvest-C6kL9B85/return-key.webp) ahead of the flax plot and rest stop. Either action [puts one mint in Bags](proofs/expedition-harvest-C6kL9B85/done.webp). Learning alone collects nothing. Reopen K and choose Trades to manage the profession.
+
+Run node client/e2e/expedition-gather.mjs 24781 --return-gather and repeat with --return-key. Both fresh Chrome saves sent exactly one use:mint after the player acted. Headless field_trade_test.gd also checks training through Alchemy, a repeat click, losing the plant and switching leader. Journal, bag navigation, action tips, 880 client tests and the client build passed.
+
 ## December 24 · Moving between live characters
 
 One Metal renderer stayed connected to a single local server over [54 visits](proofs/expedition-live-h8ycuby7/visits.csv). The first circuit created nine characters in temporary slots. Five more reopened those slots directly, bypassing menu selection. Each visit included five seconds of forward and backward movement, with the [HUD visible in all nine lands](proofs/expedition-live-h8ycuby7/final.webp). I recorded 16,227 frames and 2,805 snapshots. The slowest five-second average was 58.3 FPS at a cap of 60. Other tests and exports ran concurrently.

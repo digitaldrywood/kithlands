@@ -2064,7 +2064,7 @@ func play_event(hit: Dictionary) -> void:
 		council.show_dialogue(target, locals, shelf.settings.values.motion > 0)
 		return
 	if hit.kind == "review_trade":
-		bag.show_trade(hit.label)
+		hud.review_gathering(hit.target, hit.label, state)
 		return
 	if hit.kind == "open":
 		for site in world.sites:

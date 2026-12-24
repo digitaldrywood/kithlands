@@ -7,6 +7,8 @@ var notes: Dictionary = {}
 var gear: Dictionary = {}
 var expanded := ""
 var retry_samples := false
+var gather_focus
+var gather_after := 0
 var history: Array[Dictionary] = []
 var source_trail: Array[Dictionary] = []
 var seller := ""
@@ -373,6 +375,24 @@ func _samples(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("\n".join(samples))
 
 
+func _harvest(bag, trade: Dictionary) -> Dictionary:
+	if not gather_focus or not trade.get("learned"):
+		return {}
+	if gather_focus.training != trade.name and gather_focus.training not in trade.get("supports", []):
+		return {}
+	return gather_focus.nearby(bag.state)
+
+
+func gather(bag, id: String) -> void:
+	if not bag.visible or bag.page != "craft" or bag.category != 2 or Time.get_ticks_msec() < gather_after:
+		return
+	var site := _harvest(bag, bag.items.get(bag.selection, {}))
+	if site and site.id == id:
+		gather_focus.site_id = ""
+		bag.close_all()
+		bag.ordered.emit("use:" + id)
+
+
 func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if _reviewing(bag, e, lines):
 		return
@@ -414,9 +434,13 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			bag.review_ids = ""
 		if not e.get("learned") and e.get("primary") and (e.get("level", 1) > 1 or e.get("xp", 0) > 0):
 			lines.append("[color=#8de0b2]Saved practice   ·   Lv %d   ·   %d/5 XP[/color]" % [e.level, e.xp])
-		if e.get("reason"):
+		var harvest := _harvest(bag, e)
+		if harvest:
+			lines.append("[color=#9edebe]Ready here   ·   %s[/color]" % harvest.label)
+			lines.append("Stand still until gathering finishes.")
+		elif e.get("reason"):
 			lines.append(e.reason)
-		if e.get("editable"):
+		if e.get("editable") and not harvest:
 			if direct:
 				if e.get("choice"):
 					lines.append("[url=release/%s]Release %s[/url]" % [e.name, e.name])
@@ -435,7 +459,9 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 					break
 		_samples(bag, e, lines)
 		lines.append(e.specialty)
-		if e.get("choice") and (direct or not e.get("editable")):
+		if harvest:
+			bag._action("gather_here:" + harvest.id, harvest.label)
+		elif e.get("choice") and (direct or not e.get("editable")):
 			var prefix: String = "school:" + e.name + ":"
 			if e.path != "Maker":
 				bag._action(prefix + "maker", "Train Maker")

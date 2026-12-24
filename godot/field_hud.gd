@@ -9,7 +9,7 @@ signal cycle_light
 signal cycle_zoom
 signal photo_requested
 signal bag
-signal craft(trade: String)
+signal craft(trade: String, focus)
 signal storage_requested(category: int)
 signal view_find(id: String)
 signal recruit
@@ -594,7 +594,7 @@ func interact_option(option: Dictionary) -> void:
 	if option.get("trade_helper"):
 		trade_lead.emit(option.trade_helper.hero)
 	elif option.get("missing_trade"):
-		craft.emit(option.missing_trade)
+		review_gathering(option.id, option.missing_trade, info)
 	elif id in ["@mail", "@vault"]:
 		storage_requested.emit(2 if id == "@mail" else 3)
 	elif id.begins_with("examine:") or id.begins_with("story:project:"):
@@ -605,6 +605,11 @@ func interact_option(option: Dictionary) -> void:
 		recruit.emit()
 	else:
 		ordered.emit("use:" + id.trim_prefix("@resume:"))
+
+
+func review_gathering(id: String, trade: String, data: Dictionary) -> void:
+	gather_focus.study(id, trade, data.party[int(data.leader)])
+	craft.emit(trade, gather_focus)
 
 
 func _interact(i: int) -> void:

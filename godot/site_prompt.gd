@@ -5,10 +5,30 @@ class GatherFocus:
 	var site_id := ""
 	var helper := ""
 	var harvest := ""
+	var training := ""
 	var confirmed := false
 	var start := Vector2.ZERO
 
+	func study(id: String, trade: String, leader: Dictionary) -> void:
+		site_id = id
+		training = trade
+		helper = leader.hero_id
+		start = Vector2(leader.x, leader.z)
+		confirmed = true
+
+	func nearby(data: Dictionary) -> Dictionary:
+		if not training or not site_id or data.combat or data.get("gathering") or not data.get("nearby") or not data.get("available") or site_id not in data.available:
+			return {}
+		var leader: Dictionary = data.party[int(data.leader)]
+		if leader.hero_id != helper or leader.hp <= 0 or Vector2(leader.x, leader.z).distance_to(start) > .1:
+			return {}
+		for option in data.nearby:
+			if option.id == site_id and not option.get("missing_trade") and not option.get("trade_helper"):
+				return option
+		return {}
+
 	func select(option: Dictionary) -> void:
+		training = ""
 		helper = option.get("trade_helper", {}).get("hero", "")
 		site_id = option.id if helper else ""
 		harvest = option.trade_helper.get("harvest", "") if helper else ""
@@ -18,7 +38,7 @@ class GatherFocus:
 		if site_id.is_empty():
 			return
 		var site: Dictionary = sites.get(site_id, {})
-		if data.combat or data.get("gathering") or not site or site_id not in data.available:
+		if data.combat or data.get("gathering") or not site or not data.get("available") or site_id not in data.available:
 			site_id = ""
 			return
 		var leader: Dictionary = data.party[int(data.leader)]
@@ -35,8 +55,13 @@ class GatherFocus:
 			return
 		for i in options.size():
 			if options[i].id == site_id:
+				if training and (options[i].get("missing_trade") or options[i].get("trade_helper")):
+					return
 				options.push_front(options.pop_at(i))
 				return
+		if training:
+			site_id = ""
+			return
 		var distance := ceili(at.distance_to(Vector2(site.x, site.z)))
 		options.push_front({"id": site_id, "label": harvest if harvest else site.name, "preview": "%d m" % distance})
 

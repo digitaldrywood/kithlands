@@ -425,46 +425,75 @@ try {
         f.party[0].primaries.includes("Herbalism"),
       );
       assert(mint(learned) && !mint(learned).missing_trade);
-      await page.keyboard.press("Escape");
-      await shot("learned");
-      await page.keyboard.press("k");
-      await page.waitForTimeout(450);
-      await page.mouse.click(913, 126);
-      await shot("field-guide");
-      if (process.argv.includes("--release")) {
-        await page.mouse.dblclick(960, 582, { delay: 90 });
-        await shot("repeat-click");
-        assert.deepEqual((await step({ init: true })).party[0].primaries, [
-          "Herbalism",
-        ]);
-        await page.mouse.click(861, 582);
-        await shot("review-release");
-        await page.mouse.click(745, 582);
-        await shot("kept");
-        assert.deepEqual((await step({ init: true })).party[0].primaries, [
-          "Herbalism",
-        ]);
-        await page.mouse.click(861, 582);
+      const returnKey = process.argv.includes("--return-key");
+      const fromTraining =
+        returnKey || process.argv.includes("--return-gather");
+      const uses = [];
+      if (fromTraining) {
+        page.on("request", (request) => {
+          if (!request.url().includes("/step?")) return;
+          const action = request.postDataJSON()?.action;
+          if (action?.startsWith("use:")) uses.push(action);
+        });
+        assert(learned.available.includes("mint") && !learned.gathering);
+        await page.waitForTimeout(700);
+        await shot("trained");
+        if (returnKey) {
+          await page.keyboard.press("Escape");
+          await shot("return-key");
+        }
+        const ready = await step({ init: true });
+        assert(ready.available.includes("mint") && !ready.gathering);
+        assert.deepEqual(uses, []);
+      } else {
+        await page.keyboard.press("Escape");
+        await shot("learned");
+        await page.keyboard.press("k");
         await page.waitForTimeout(450);
-        await page.mouse.click(960, 527);
-        const released = await frame((f) => f.party[0].primaries.length === 0);
-        assert.equal(mint(released)?.missing_trade, "Herbalism");
-        await shot("released");
-        await page.mouse.click(861, 582);
-        await frame((f) => f.party[0].primaries.includes("Herbalism"));
+        await page.mouse.click(913, 126);
+        await shot("field-guide");
+        if (process.argv.includes("--release")) {
+          await page.mouse.dblclick(960, 582, { delay: 90 });
+          await shot("repeat-click");
+          assert.deepEqual((await step({ init: true })).party[0].primaries, [
+            "Herbalism",
+          ]);
+          await page.mouse.click(861, 582);
+          await shot("review-release");
+          await page.mouse.click(745, 582);
+          await shot("kept");
+          assert.deepEqual((await step({ init: true })).party[0].primaries, [
+            "Herbalism",
+          ]);
+          await page.mouse.click(861, 582);
+          await page.waitForTimeout(450);
+          await page.mouse.click(960, 527);
+          const released = await frame(
+            (f) => f.party[0].primaries.length === 0,
+          );
+          assert.equal(mint(released)?.missing_trade, "Herbalism");
+          await shot("released");
+          await page.mouse.click(861, 582);
+          await frame((f) => f.party[0].primaries.includes("Herbalism"));
+        }
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(450);
+        await page.mouse.move(770, 410);
+        await shot("gather");
+        assert.equal(await cursor(), "pointer");
       }
-      await page.keyboard.press("Escape");
-      await page.waitForTimeout(450);
-      await page.mouse.move(770, 410);
-      await shot("gather");
-      assert.equal(await cursor(), "pointer");
       const [harvest] = await Promise.all([
         frame((f) => !f.available.includes("mint")),
-        page.mouse.click(770, 410, { button: "right" }),
+        returnKey
+          ? page.keyboard.press("f")
+          : fromTraining
+            ? page.mouse.click(861, 582)
+            : page.mouse.click(770, 410, { button: "right" }),
       ]);
       assert(!harvest.nearby.some((o) => o.id === "mint"));
       await shot("done");
-      assert.equal(await cursor(), "default");
+      if (fromTraining) assert.deepEqual(uses, ["use:mint"]);
+      else assert.equal(await cursor(), "default");
       const saved = await step({ init: true });
       assert.equal(saved.inventory.find((i) => i.id === "mint")?.quantity, 1);
       assert.deepEqual(errors, []);

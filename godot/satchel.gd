@@ -314,6 +314,11 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if id.begins_with("gather_here:"):
+		notebook.gather(self, id.trim_prefix("gather_here:"))
+		return
+	if notebook.gather_focus and id.begins_with("trade:learn:"):
+		notebook.gather_after = Time.get_ticks_msec() + 450
 	if page == "bag" and id.begins_with("outfit:"):
 		equipment.request_fitting(id)
 		return
@@ -495,8 +500,9 @@ func show_recipe(id: String) -> void:
 	call_deferred("_reveal_selection")
 
 
-func show_trade(trade: String) -> void:
+func show_trade(trade: String, focus = null) -> void:
 	show_page("craft")
+	notebook.gather_focus = focus
 	_focus_trade(trade)
 
 
@@ -1095,6 +1101,7 @@ func show_recruits(hero_id := "") -> void:
 
 
 func show_page(id: String, destination := "") -> void:
+	notebook.gather_focus = null
 	contract_review = ""
 	comparing_reward = false
 	var help := id == "guide"

@@ -1240,7 +1240,7 @@ Create a beautiful circular minimap with:
 - [x] Party members
 - [x] Direction indicators
 - [x] Optional quest tracking · [Pin a pending choice](EXPEDITION_PROGRESS.md#december-22--pin-a-pending-choice)
-- [x] Profession-based resource tracking · [Missing ingredients, ancestry and trade selection](EXPEDITION_PROGRESS.md#december-15--gathering-from-crafting)
+- [x] Profession-based resource tracking · [Gathering after training](EXPEDITION_PROGRESS.md#december-24--gathering-after-training) · [Missing ingredients, ancestry and trade selection](EXPEDITION_PROGRESS.md#december-15--gathering-from-crafting)
 - [x] Class-specific tracking abilities
 - [x] Zoom controls
 - [x] No default monster radar

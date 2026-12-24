@@ -197,6 +197,7 @@ func _run() -> void:
 	check(bag.selection.is_empty() and bag.action_id.is_empty() and commands == after_sale, "never sell the next stack")
 	_works_review(bag)
 	_release_review(bag)
+	_after_training(bag)
 	_recipe_preview(bag)
 	await _scaled_list(bag)
 	bag.queue_free()
@@ -239,6 +240,62 @@ func _works_review(bag: Satchel) -> void:
 		bag._perform(secondary)
 		expected.append(opt.command)
 		check(commands == expected, "spend spare " + opt.verb)
+
+
+func _after_training(bag: Satchel) -> void:
+	var focus := preload("res://site_prompt.gd").GatherFocus.new()
+	var plant := {"id": "mint", "label": "Gather mint", "missing_trade": "Herbalism"}
+	var plot := {"id": "plot", "label": "Plant flax"}
+	var hero := {"hero_id": "alden", "name": "Alden", "primaries": [], "x": 1., "z": 2., "hp": 24}
+	var trade := {
+		"name": "Alchemy", "level": 1, "xp": 0, "icon": "potion", "specialty": "",
+		"editable": true, "learned": false, "primary": true, "supports": ["Herbalism"]
+	}
+	var data := {
+		"party": [hero], "leader": 0, "combat": false, "professions": [trade],
+		"gold": 10, "message": "", "inventory": [], "recipes": [],
+		"available": ["mint"], "nearby": [plot, plant]
+	}
+	var sites := {"mint": {"name": "River mint"}}
+	var before := commands.duplicate()
+	bag.hide()
+	bag.refresh(data)
+	focus.study("mint", "Herbalism", hero)
+	bag.show_trade("Alchemy", focus)
+	check(bag.action_id == "trade:learn:Alchemy", "offer a supporting profession")
+	bag._perform(false)
+	before.append("trade:learn:Alchemy")
+	hero.primaries.append("Alchemy")
+	trade.learned = true
+	plant.erase("missing_trade")
+	bag.refresh(data)
+	var options: Array = data.nearby.duplicate()
+	focus.prioritize(data, sites, options)
+	check(options == [plant, plot] and data.nearby[0] == plot, "return focus to the plant")
+	check(bag.action_id == "gather_here:mint" and bag.action.text == "Gather mint", "offer the original harvest")
+	bag.notebook.gather_after = Time.get_ticks_msec() + 1000
+	bag._perform(false)
+	check(commands == before and bag.visible, "repeated training click cannot gather")
+	bag.notebook.gather_after = 0
+	for key in ["combat", "gathering", "nearby", "available", "party"]:
+		var stale := data.duplicate(true)
+		match key:
+			"combat": stale.combat = true
+			"gathering": stale.gathering = "other"
+			"nearby": stale.nearby = [plot]
+			"available": stale.available = []
+			"party": stale.party[0].hero_id = "rook"
+		bag.state = stale
+		bag._perform(false)
+		check(commands == before and bag.visible, "discard stale gather after " + key)
+	bag.state = data
+	bag._perform(false)
+	bag._perform(false)
+	before.append("use:mint")
+	check(commands == before and not bag.visible, "gather once and return to the field")
+	bag.show_trade("Alchemy")
+	check(bag.action_id == "review_release", "ordinary trade page retains profession management")
+	bag.hide()
 
 
 func _release_review(bag: Satchel) -> void:
