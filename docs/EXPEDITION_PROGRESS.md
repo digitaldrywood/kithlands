@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Bat wrist motion
+
+At 1e577bf5 the wingtip trails the shoulder, with less movement during a dive or stagger. The bend fades before the body settles and clears on revival. The [comparison](proofs/expedition-wrists-JtnOXO7Z/stroke.webp) shows the original Metal pose, updated Metal pose and updated Chrome pose from left to right. Compare rows one and three for the reef bat and five and seven for the frost bat. The first browser run ran out of shader storage because every creature shared the wing program. Only wings and their trim now reserve those slots. The browser still renders darker shadows.
+
+Two rays missed when aimed at an estimated point near the frost bat's wingtip. The probe now projects the center of a triangle after bending its three vertices. Both renderers picked the correct enemy in [52 attempts each](proofs/expedition-wrists-JtnOXO7Z/tips.csv). Run FIELD_WILDLIFE=wings with FIELD_PROFILE=1 FIELD_BENCHMARK=1 on Mac and FIELD_WILDLIFE=wings node client/e2e/expedition-benchmark.mjs PORT on a profile export. Headless field_pick_test, field_highlight_test, field_motion_test, field_creature_contact_test, field_landing_test and field_loot_pose_test passed with --edges. The client passed npm test -- --maxWorkers=2 and npm run build. On the browser export, node client/e2e/expedition-loot.mjs 25304 --battle --click-loot passed.
+
+From server, go test ./cmd/mill_preview -count=1 -run '^Test(Talent|Hybrid|Oathkeeper|Combo)' -v passed 65 tests. Ten strikes with five Vanguard ranks went from 250 to 275 at level 10, 650 to 715 at level 50 and 750 to 825 at level 60.
+
 ## December 24 · Picking a wing in flight
 
 The old picker aimed at the original mesh. Test field_pick_test.gd missed the left tip once the camera tracked the visible fold. At ef4260dc the triangle test follows the carpal bend in field_hide.gdshader for the membrane, ribs and attached ornaments. Mouse and touch tests now select both bent tips and reject the vacated space on the upstroke and downstroke. Existing body and nameplate allowances still apply.
