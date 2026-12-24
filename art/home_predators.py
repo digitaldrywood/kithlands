@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nocturnes import Piece, V, Y, Z, blend, emit, palette
+from nocturnes import Piece, V, Y, Z, blend, emit, eyes, palette
 
 SIDES = ((-1, "L"), (1, "R"))
 ink, pearl, ivory = "101525", "96ffec", "ffdfa9"
@@ -565,28 +565,7 @@ def newt():
                 6,
                 2,
             )
-        o = V((s * 0.254, 0.593, 0.739))
-        head.oval(ink, o, 0.094, 0.079, 0.094, 12, 1)
-        head.oval(flame, o + V((s * 0.04, 0, 0.052)), 0.055, 0.045, 0.052, 12, 2)
-        head.oval(ink, o + V((s * 0.062, 0, 0.097)), 0.014, 0.043, 0.012, 9, 1)
-        # Low ridged brow and fine mobile-looking lid margins.
-        for upper in [-1, 1]:
-            lid = [
-                (o + V((s * x, upper * y, z)), r * (1.27 if upper == 1 else 0.8))
-                for x, y, z, r in [
-                    (-0.043, 0.002, 0.072, 0.014),
-                    (-0.007, 0.024, 0.085, 0.02),
-                    (0.049, 0.047, 0.082, 0.022),
-                    (0.084, 0.043, 0.057, 0.025),
-                    (0.12, 0.012, -0.016, 0.007),
-                ]
-            ]
-            arc(
-                head,
-                lid,
-                lambda k, a, _: blend(char, "a65432", 0.23 + 0.29 * cos(2 * a)),
-                8,
-            )
+        eyes(head, (s * 0.28, 0.593, 0.769), s, 1.64, "newt")
         for k in range(3):
             p = V((s * (0.176 + k * 0.062), 0.66 - k * 0.006, 0.762 - k * 0.039))
             head.lock(

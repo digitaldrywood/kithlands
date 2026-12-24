@@ -261,7 +261,7 @@ func bind(body: Node3D) -> void:
 		for node in body.get_children():
 			if node is Node3D:
 				_parts[str(node.name)] = node
-		var face := _parts.get("Cowl", _parts.get("Snout", body)) as MeshInstance3D
+		var face := _parts.get("Cowl", _parts.get("Snout", _parts.get("Mask", body))) as MeshInstance3D
 		if face and face.find_blend_shape_by_name("Blink") == 0:
 			_eyes = face
 		_airborne = _parts.has("WingL") or _parts.has("Orbit")

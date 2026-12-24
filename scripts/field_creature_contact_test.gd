@@ -553,7 +553,7 @@ func _rig(kind: String, variant := "hunter") -> int:
 			flex.call(actor)
 		actor._creature.revive(actor.rig, actor._rest_scale)
 		flex.call(actor)
-	if kind in ["bat", "wolf", "goblin"]:
+	if kind in ["bat", "wolf", "goblin", "kiln_newt"]:
 		_eyelids(actor, label)
 	actor.free()
 	return anchors.size()

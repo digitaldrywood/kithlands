@@ -66,7 +66,8 @@ const forage = process.env.FIELD_FORAGE === "1";
 const courtFlight = process.env.FIELD_COURT_FLIGHT === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
 const lockjawFit = process.env.FIELD_LOCKJAW_FIT === "1";
-const newtFit = process.env.FIELD_NEWT_FIT === "1";
+const newtFace = process.env.FIELD_NEWT_FACE === "1";
+const newtFit = newtFace || process.env.FIELD_NEWT_FIT === "1";
 const wolfFit = process.env.FIELD_WOLF_FIT === "1";
 const kneeFit = process.env.FIELD_GOBLIN_FIT === "knees";
 const goblinFit = kneeFit || process.env.FIELD_GOBLIN_FIT === "1";
@@ -1553,6 +1554,7 @@ async function capture(dir) {
         (goblinFit ? "&goblin_fit=1" : "") +
         (kneeFit ? "&knee_fit=1" : "") +
         (newtFit ? "&newt_fit=1" : "") +
+        (newtFace ? "&newt_face=1" : "") +
         (lockjawFit ? "&lockjaw_fit=1" : "") +
         (wolfFit ? "&wolf_fit=1" : "") +
         (courtFlight ? "&court_flight=1" : "") +
@@ -1793,6 +1795,24 @@ async function capture(dir) {
           JSON.stringify(rigid.camera) !== JSON.stringify(fitted.camera)
         )
           errors.push("Unmatched " + prefix + " pose " + tick);
+        if (newtFace) {
+          const expected = {
+            8: 0,
+            16: 0.55,
+            24: 1,
+            32: 0.68,
+            40: 0.06,
+            48: 0,
+            56: 0.82,
+            60: 0,
+          };
+          if (
+            rigid?.lid !== 0 ||
+            !Number.isFinite(fitted?.lid) ||
+            Math.abs(fitted.lid - expected[tick]) > 0.03
+          )
+            errors.push("Unexpected kiln newt eyelid pose " + tick);
+        }
       }
     } else if (courtFlight) {
       for (const place of [

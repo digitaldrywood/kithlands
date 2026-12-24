@@ -273,6 +273,9 @@ def eyes(part, origin, s, k, species="wolf"):
     lid = "57673e" if thief else "583440" if bat else "716b60"
     iris = "995538" if bat else "d98123" if thief else "cd9041"
     aperture = 0.039 if bat else 0.031
+    newt = species == "newt"
+    if newt:
+        lid, iris, aperture, slope = "814332", "ff9523", 0.034, 0.08
     for sign in [-1, 1]:
         roll = []
         for i in range(11):
@@ -318,6 +321,8 @@ def eyes(part, origin, s, k, species="wolf"):
         (0.036, 0.014, 0.016, ink),
         (0.037, 0.001, 0.001, ink),
     ]
+    if newt:
+        rings[4:6] = [(0.035, 0.011, 0.022, "ffbf50"), (0.036, 0.006, 0.021, ink)]
     for i, (z, w, h, tone) in enumerate(rings):
         row = []
         for j in range(16):
@@ -329,7 +334,8 @@ def eyes(part, origin, s, k, species="wolf"):
         if i:
             for j in range(16):
                 corners = (prev[j - 1], prev[j], row[j], row[j - 1])
-                part.face(1, *(corners if s > 0 else reversed(corners)))
+                material = 2 if newt and i in (3, 4, 5) else 1
+                part.face(material, *(corners if s > 0 else reversed(corners)))
         prev = row
     part.oval(
         "ffffff",
