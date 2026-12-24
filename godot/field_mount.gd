@@ -178,6 +178,7 @@ var _bearing := 0.
 var _turn_recovery := 0.
 var _redirecting := 0.
 var _bend := 0.
+var _tail_bend := Vector3.ZERO
 var _bank := 0.
 var _pivot_look := 0.
 var _pivot_neck := 0.
@@ -965,6 +966,11 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_poll.rotation.y = _glance + .48 * _pivot_look - .48 * turn_lean + .061 * sin(_time * 1.04) * (1. - _weight)
 	_ears[0].rotation.z = .26 * pow(maxf(.0, sin(_time * 2.82)), 12.)
 	_ears[1].rotation.z = -.35 * pow(maxf(.0, sin(_time * 1.71)), 16.)
+	if _wings or _plumes or _tail or _tendrils:
+		var tail_response := 1. - exp(-dt * 16.)
+		var middle := lerpf(_tail_bend.y, .5 * (_tail_bend.x + _bend), tail_response)
+		var tip := lerpf(_tail_bend.z, .5 * (_tail_bend.y + middle), tail_response)
+		_tail_bend = Vector3(_bend, middle, tip)
 	if _wings:
 		var flight := leap.flight if leap else -1.
 		var spread := smoothstep(-.17, .42, flight) * (1. - smoothstep(.63, 1.31, flight))
@@ -975,7 +981,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			var bank := _bend * side * (.32 - spread * .14)
 			_wings[i].rotation = Vector3(.18 * spread + stroke + feather + bank, -side * (1.05 * spread + .08 * gait), 0.)
 		_dock.rotation = Vector3(.09 * _weight, _bend * .65 + .085 * sin(_time * 1.6), 0.)
-		_switch.rotation = Vector3(.065 * sin(beat - .8) * gait, _bend * .53 + .14 * sin(_time * 1.6 - .9), 0.)
+		_switch.rotation = Vector3(.065 * sin(beat - .8) * gait, _tail_bend.y * .53 + .14 * sin(_time * 1.6 - .9), 0.)
 	elif _plumes:
 		for i in _plumes.size():
 			var joint := i % 3
@@ -984,10 +990,10 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 			if i < 3:
 				var fall := smoothstep(.12, .68, leap.flight - joint * .06) * air if leap else 0.
 				lift_tail -= .25 * (1. + fall) * pow(.45, joint)
-			_plumes[i].rotation = Vector3(lift_tail, .092 * cos(phase) + _bend * .4, 0.)
+			_plumes[i].rotation = Vector3(lift_tail, .092 * cos(phase) + _tail_bend[joint] * .4, 0.)
 	elif _tail:
 		_tail[0].rotation = Vector3(-.09 * _weight - .05 * air, _bend * .6, .072 * sin(_time * 2.1))
-		_tail[1].rotation = Vector3(-.054 * air + .034 * sin(beat) * gait, _bend * .3, .04 * sin(_time * 2.1 - .8))
+		_tail[1].rotation = Vector3(-.054 * air + .034 * sin(beat) * gait, _tail_bend.y * .3, .04 * sin(_time * 2.1 - .8))
 		_tail[2].rotation.x = -.067 * air
 		_tail[3].rotation.x = .09 * sin(_time * 2.3)
 	else:
@@ -1008,7 +1014,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		var wave := _time * 2.4 - joint * .95 - floori(i / 3.) * 1.24
 		var trail := sin(beat - joint * .84) * gait
 		var curl := .066 * sin(wave) + .04 * trail + .075 * air
-		_tendrils[i].rotation = Vector3(curl, .077 * cos(wave) + _bend * .42, 0.)
+		_tendrils[i].rotation = Vector3(curl, .077 * cos(wave) + _tail_bend[joint] * .42, 0.)
 	_shade.set_shader_parameter(&"lift", lift + (global_basis * _air_offset).y)
 	if audible and not individual:
 		for i in _strikes.size():

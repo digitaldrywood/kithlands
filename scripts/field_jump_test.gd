@@ -526,6 +526,13 @@ func _run() -> void:
 		if "--reverse" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if "--tail-settle" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		for model in ["drake", "moonclaw", "lynx", "nightfin"]:
+			for rate in [30, 60, 120]:
+				_tail_settle(model, rate)
+		if "--tail-settle" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--canter-lead" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for entry in economy.mounts.values():
 			for rate in [30, 60, 120]:
@@ -1665,6 +1672,65 @@ func _bend_jump(model: String, profile: Dictionary, rate: int, yaw: float, turn:
 	for pair in strikes.values():
 		check(pair.size() == 2 and pair[-inside] < pair[inside], "%s %d Hz turn %s %s contacts %s" % [model, rate, yaw, turn, pair])
 	mount.free()
+
+
+func _tail_joints(mount: Node3D) -> Array:
+	if mount._plumes:
+		return mount._plumes
+	if mount._tendrils:
+		return mount._tendrils
+	return [mount._dock, mount._switch]
+
+
+func _tail_settle(model: String, rate: int) -> void:
+	var mount := preload("res://field_mount.gd").new()
+	var straight := preload("res://field_mount.gd").new()
+	for rig in [mount, straight]:
+		root.add_child(rig)
+		check(rig.setup(model), model)
+	var curved := _tail_joints(mount)
+	var neutral := _tail_joints(straight)
+	var joints := 2 if model in ["drake", "moonclaw"] else 3
+	var dt := 1. / rate
+	var travel := Vector3.BACK * 6.67 * dt
+	var offsets := PackedFloat64Array()
+	offsets.resize(curved.size())
+	var delays := Vector2(INF, 0.)
+	var peak := 0.
+	var label := "%s %d Hz" % [model, rate]
+	var reversals := 0
+	for yaw: float in [2., -2., 2., 0.]:
+		var crossing := PackedFloat64Array()
+		crossing.resize(curved.size())
+		crossing.fill(-1.)
+		for tick in 2 * rate:
+			mount.rotation.y += yaw * dt
+			for rig in [mount, straight]:
+				rig.position += rig.basis * travel
+				rig.advance(dt, travel)
+			for j in curved.size():
+				var old := offsets[j]
+				offsets[j] = angle_difference(neutral[j].rotation.y, curved[j].rotation.y)
+				peak = maxf(peak, absf(offsets[j] - old) * rate)
+				if old * yaw > 0. and offsets[j] * yaw <= 0.:
+					crossing[j] = (tick + inverse_lerp(old, offsets[j], 0.)) * dt
+		for j in curved.size():
+			if yaw == 0.:
+				check(absf(offsets[j]) < .001, label + " tail held a turn")
+			else:
+				check(offsets[j] * signf(yaw) < -.03, label + " tail failed to trail")
+			if j % joints == 0 or crossing[j - j % joints] < 0.:
+				continue
+			reversals += 1
+			var delay := crossing[j] - crossing[j - j % joints]
+			delays.x = minf(delays.x, delay)
+			delays.y = maxf(delays.y, delay)
+			check(crossing[j] > crossing[j - 1], label + " tail moved out of sequence")
+	print(label, " tail lag ", delays, " s, peak ", peak, " rad/s")
+	check(reversals * joints == 2 * curved.size() * (joints - 1), label + " missing tail reversals")
+	check(delays.x >= .04 and delays.y <= .18 and peak < .75, label + " tail lag or speed")
+	mount.free()
+	straight.free()
 
 
 func _canter_lead(model: String, rate: int) -> void:
