@@ -853,7 +853,20 @@ async function readViews(path, expected, platform, prefix, pair, fronts) {
       fronts ? sample.layered : Boolean(platform) && expected !== toneKeys,
     );
     if (expected === toneKeys) checkTone(key, sample);
-    views.set(key, fronts ? [...pose, sample.density, sample.curve] : pose);
+    if (allArrivals && arrivals.includes(key)) {
+      if (
+        typeof sample.layered !== "boolean" ||
+        !Number.isFinite(sample.density) ||
+        sample.density <= 0 ||
+        !Number.isFinite(sample.curve) ||
+        (sample.layered ? sample.curve <= 0 : sample.curve !== 0)
+      )
+        throw Error("Invalid arrival fog for " + key);
+      const camera = sample.layered ? pose : pose.slice(0, 15);
+      views.set(key, [...camera, sample.density, sample.curve]);
+    } else {
+      views.set(key, fronts ? [...pose, sample.density, sample.curve] : pose);
+    }
     samples?.set(key, sample);
   }
   if (fronts) checkClimate(samples, fronts);

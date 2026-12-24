@@ -148,7 +148,9 @@ func _window(label: String, ms: int, expected_camera: Array = [], walking := fal
 	var n := intervals.size()
 	var paired := not expected_camera.is_empty()
 	var camera := _benchmark_camera() if paired else []
-	var expected_hud: bool = game.world.origins.any(func(zone): return zone.id == label)
+	var expected_hud: bool = paired and game.world.origins.any(func(zone): return zone.id == label)
+	var atmosphere: Environment = game.climate.environment.sky
+	var layered := atmosphere.fog_mode == Environment.FOG_MODE_DEPTH
 	if paired and (
 		camera != expected_camera
 		or game.hud.visible != expected_hud
@@ -163,6 +165,9 @@ func _window(label: String, ms: int, expected_camera: Array = [], walking := fal
 		JSON.stringify(
 			{
 				"frames": n + 1,
+				"layered": layered,
+				"density": atmosphere.fog_density,
+				"curve": atmosphere.fog_depth_curve if layered else 0.,
 				"camera": camera,
 				"hud": game.hud.visible,
 				"combat_frames": _fighting,
