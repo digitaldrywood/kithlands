@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Hearthvale foothills
+
+In the [market square](proofs/expedition-foothills-EAxdMkXV/wide.webp) and [beside the stall](proofs/expedition-foothills-EAxdMkXV/near.webp), compare the original on the left with the wooded ridge on the right. Metal is above Chrome. The trees fade in rain and mist. A pale band of fog remains at ground level. The ridge is scenery beyond playable ground. [Oren turns through the market](proofs/expedition-foothills-EAxdMkXV/market.webp) in the production browser build.
+
+Run the native and browser profile tours with FIELD_FOOTHILLS=1. FIELD_FOOTHILLS=1 FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT METAL_LOG IMAGE_PREFIX matched 16 camera poses at 173b4fef. The Chrome market views went from 479 and 313 draw calls to 480 and 314. Metal went from 454 and 300 to 453 and 301. These samples do not establish sustained frame rates. The headless field_reef_fog_test.gd and field_grade_test.gd checks passed, along with 880 client tests and the client build.
+
 ## December 24 · Fitted toe guards
 
 The [previous guarded toe](proofs/expedition-boots-4bpCrpvg/sol.webp) had a separate strip that rose about 30 mm above the boot. The new guards and their trim follow the same curved surface as the foot. [Planted and flexed](proofs/expedition-toecaps-dfAIpsus/flex.webp) shows Rook, Sol, Mira and Vara in Chrome. Vara’s weapon partly hides the flexed foot. The new contour is common to the four materials. The shin pieces still distinguish the armor types.
