@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Two guarded hits
+
+At 713aae5a the selected enemy’s warning uses the moment the party forecast first crosses zero HP. [Two guarded hits](proofs/expedition-fight-j3rhahkh/guard.webp) replays two server snapshots from TestGuardedClosingHit through Chromium. A 2 HP Sweep followed by a 3 HP Strike warns Alden at 5 HP and shows Guard at 6 HP. The test advances both ticks to check the actual outcome, and checks that a hit after a lethal opener does not count as a second death.
+
+At e26459d6 and 683ede54 the companion and party bar check the wound at the next available heal. TestBasicHealAfterWound gives Mira a 0.24 second recovery with an attack due in 0.6 seconds. When the wound expires at 0.24 seconds she waits, heals Rook and leaves him at 1 HP after the strike. With 0.26 seconds of wound left the same heal would fail, so she starts Springwell instead. The prediction never spends the live wound timer.
+
+[Directed healing and a Black Flood interrupt](proofs/expedition-fight-j3rhahkh/party.webp) are separate live Chromium drills. Rook goes from 20 to 25 HP on desktop and in a [portrait touch viewport](proofs/expedition-fight-j3rhahkh/phone.webp). Alden interrupts the Nameless Pilot while Rook casts Wildfire. These drills cover interactions, not human reaction times.
+
 ## December 24 · Drain across hit sizes
 
 At 33ffdaec Eclipse applies its drain percentage to actual damage before rounding fractional healing. The old calculation returned 6,499 HP from 300 hits of 65 damage with no bonus. The new regression expects 6,500 and checks five bonus rates from 0% through 45% across four hit sizes. The saved fractional balance keeps its existing format.
