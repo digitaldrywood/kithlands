@@ -29,6 +29,8 @@ const DETAILS := [
 	["Pebbles", "Frost", "Candles", "Moon", "Fern"]
 ]
 const SYMBOLS := ["Tide", "Sun", "Forge", "Crown"]
+const PAVING := ["65979b", "98866b", "6c554c", "8290aa"]
+const COMPATIBILITY_PAVING := ["78938d", "988a6c", "573933", "7d8395"]
 const CREWS := {
 	"cf01": "alden",
 	"cf03": "fenn",
@@ -115,7 +117,7 @@ func _terrain_kit() -> void:
 	_weather.surfaces.append(inlay)
 	exposed.append(inlay)
 	inlay.set_shader_parameter("waystone", true)
-	var paving := ["65979b", "98866b", "6c554c", "8290aa"]
+	var paving := COMPATIBILITY_PAVING if RenderingServer.get_current_rendering_method() == "gl_compatibility" else PAVING
 	for band in SYMBOLS.size():
 		var motif: String = SYMBOLS[band]
 		library[motif] = SURFACES.pave_inlay(library[motif], Color(paving[band]).srgb_to_linear())
