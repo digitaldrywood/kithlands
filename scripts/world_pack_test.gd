@@ -81,7 +81,7 @@ func check_heroes(directory: String) -> void:
 		var files := field.get_files()
 		var models := [
 			"mill", "camp", "herbs", "region", "civic", "specimens", "hedgerow", "artisan", "archivist", "bat",
-			"boss", "goblin", "kiln_newt", "menagerie", "reef_mantis", "sentinels",
+			"boss", "goblin", "kiln_newt", "menagerie", "reef_mantis", "river_crowns", "sentinels",
 			"slime", "sovereigns", "wolf", "buried", "region_vault", "verge", "crop", "plot"
 		]
 		var surfaces := ["pelt", "lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]

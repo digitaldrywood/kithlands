@@ -124,6 +124,7 @@ var _marked := false
 var _identity := ""
 var _homeland_foe := false
 var _battle_stage := 1
+var _river_crown: Array[MeshInstance3D] = []
 var _pending_heading := Vector3.ZERO
 var _conversation_side := 0.
 var manual_heading := Vector3.ZERO
@@ -317,6 +318,7 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 	_livery = livery
 	_identity = identity
 	_battle_stage = 1
+	_river_crown.clear()
 	var guardian := kind in ["lockjaw", "tollkeeper"]
 	var rescue := actor_id.begins_with("cf_")
 	var style := actor_id if rescue or _homeland_foe or actor_id in HIDE_KIT.SENTINELS else identity
@@ -377,6 +379,8 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 		)
 		anchor_height += extra * rig.scale.y
 		var clearance: float = {
+			"sun_lockjaw": .99,
+			"relay_keeper": .86,
 			"archivist": .77,
 			"boss": 1.22,
 			"brine_boss": .79,
@@ -396,8 +400,11 @@ func _show_phase(stage: int) -> void:
 	if stage == _battle_stage:
 		return
 	_battle_stage = stage
+	_river_crown.clear()
 	for piece in rig.find_children("*__Phase*", "MeshInstance3D", true, false):
 		piece.visible = piece.get_meta("stage", 1) == stage
+		if piece.visible and _identity in HIDE_KIT.RIVER_GUARDIANS:
+			_river_crown.append(piece)
 
 
 static func party_focus(member: Dictionary, enemies: Dictionary, fallback: Variant, party: Array = []) -> Variant:

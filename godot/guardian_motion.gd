@@ -98,6 +98,12 @@ func advance(
 	actor, dt: float, hit: float, open: float, effort: float, flinch: float
 ) -> void:
 	var lunge: bool = actor.kind == "lockjaw"
+	if not actor._river_crown.is_empty():
+		var target: float = (actor._battle_stage - 1) * .5
+		var spread := 1. - smoothstep(0., .5, absf(target - effort))
+		var folded := .08 if actor._battle_stage == 2 else .73
+		for piece in actor._river_crown:
+			piece.scale = Vector3.ONE * lerpf(folded, 1., spread)
 	var stride := .588 if lunge else .412
 	var phase: float = actor.phase
 	# Choose the striking side while both claws are still at rest. Let the

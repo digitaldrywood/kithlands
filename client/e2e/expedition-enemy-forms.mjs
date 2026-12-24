@@ -11,11 +11,13 @@ async function field(name) {
 
 async function outfits() {
   const phases = new Map();
+  const permanent = new Set();
   const attachments = new Map();
   for (const library of [
     "menagerie",
     "sovereigns",
     "sentinels",
+    "river_crowns",
     "crownwater",
   ]) {
     const glb = await readFile(
@@ -27,11 +29,12 @@ async function outfits() {
       const [id, , style] = name.split(library === "menagerie" ? "_" : "__");
       if (id.startsWith("origin-") || id.startsWith("rare-"))
         attachments.set(id, (attachments.get(id) ?? 0) + 1);
+      if (!style.startsWith("Phase")) permanent.add(id);
       const phase = Number(/^Phase(\d+)/.exec(style)?.[1] ?? 1);
       phases.set(id, Math.max(phases.get(id) ?? 1, phase));
     }
   }
-  return { phases, attachments };
+  return { phases, attachments, permanent };
 }
 
 export async function archiveEncounter() {
@@ -49,16 +52,24 @@ export async function archiveEncounter() {
 }
 
 export async function enemyForms() {
-  const { phases: kits, attachments } = await outfits();
+  const { phases: kits, attachments, permanent } = await outfits();
   const forms = [];
   const used = new Set();
-  function add(id, kind, { model, livery, variant } = {}, kit = null) {
+  function add(id, kind, { model, livery, variant, phases } = {}, kit = null) {
     if (kit && !kits.has(kit)) throw new Error(`Missing enemy outfit ${kit}`);
     if (kit) used.add(kit);
-    const count = kits.get(kit) ?? 1;
+    const count = kits.get(kit) ?? (phases?.length || 1);
+    if (phases?.length && phases.length !== count)
+      throw new Error("Incomplete phase coverage for " + id);
     for (let phase = 1; phase <= count; phase++) {
       const key = count > 1 ? `${id}_p${phase}` : id;
-      const form = { key, id, kind, phase, regalia: Boolean(kit) };
+      const form = {
+        key,
+        id,
+        kind,
+        phase,
+        regalia: permanent.has(kit) || (Boolean(kit) && phase > 1),
+      };
       if (attachments.has(kit)) form.attachments = attachments.get(kit);
       if (model) form.model = model;
       if (livery) form.livery = livery;
@@ -78,9 +89,9 @@ export async function enemyForms() {
     add(kind, kind, spec, kits.has(kind) ? kind : null);
   }
   const { tale } = await field("crossing");
-  add(tale.guardian, tale.guardian, tale.keeper);
+  add(tale.guardian, tale.guardian, tale.keeper, tale.guardian);
   const sunwash = await field("sunwash");
-  add("sun_lockjaw", "sun_lockjaw", sunwash.foes.sun_lockjaw);
+  add("sun_lockjaw", "sun_lockjaw", sunwash.foes.sun_lockjaw, "sun_lockjaw");
   const chronicles = await field("chronicles");
   const world = await field("world");
   const patrols = [...world.patrols, ...wilderness.patrols];

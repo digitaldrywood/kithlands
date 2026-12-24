@@ -27,7 +27,7 @@ func _study() -> void:
 		"assets/mill.glb", "assets/camp.glb", "assets/herbs.glb",
 		"surfaces/oak.png", "surfaces/cleft.png", "surfaces/moraine.png",
 		"surfaces/millrace.png", "surfaces/swell.png",
-		"assets/menagerie.glb", "assets/sovereigns.glb", "assets/sentinels.glb", "expedition_tour.gd"
+		"assets/menagerie.glb", "assets/sovereigns.glb", "assets/sentinels.glb", "assets/river_crowns.glb", "expedition_tour.gd"
 	]:
 		if ResourceLoader.has_cached("res://" + path):
 			eager.append(path)

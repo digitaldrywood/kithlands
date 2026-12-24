@@ -111,7 +111,7 @@ func run() -> void:
 	actor.position = Vector3.ZERO
 	actor.goal = actor.position
 	advance(actor, 60)
-	for library in ["menagerie", "sovereigns", "sentinels"]:
+	for library in ["menagerie", "sovereigns", "sentinels", "river_crowns"]:
 		check(not ResourceLoader.has_cached("res://assets/" + library + ".glb"), "eager " + library)
 	if "--vault-first" in OS.get_cmdline_user_args():
 		_sentinels()
@@ -369,8 +369,47 @@ func _check_quarries() -> void:
 		foe.free()
 
 
+func _check_river_phases(shared: String) -> void:
+	for field in ["sunwash", "crossing"]:
+		var file := shared.path_join("field_" + field + ".json")
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+		var id: String = data.tale.guardian
+		var spec: Dictionary = data.foes[id] if data.has("foes") else data.tale.keeper
+		var info := {
+			"id": id, "kind": id, "model": spec.model, "name": spec.name,
+			"x": 0., "z": 0., "hp": spec.hp, "level": 9, "cast": "",
+		}
+		var foe := Actor.new()
+		root.add_child(foe)
+		foe.set_process(false)
+		foe.spawn(info, true)
+		var pieces := foe.rig.find_children("*__Phase*", "MeshInstance3D", true, false)
+		var joints := ["CrestL", "CrestR"] if spec.model == "lockjaw" else ["Escrow"]
+		check(pieces.size() == joints.size() * (spec.phases.size() - 1), "missing gear " + id)
+		for stage in [1, 2, 3, 1, 3, 1]:
+			info.phase = stage
+			foe.update(info, true, 3., null)
+			for frame in 26:
+				foe._creature.advance(foe, Vector3.ZERO, 1. / 60., 0., 0.)
+				if frame == 4:
+					for part in foe._river_crown:
+						check(part.scale.x > .08 and part.scale.x < 1., "abrupt phase " + id)
+			var active := []
+			for piece in pieces:
+				if piece.visible:
+					check(piece.get_meta("stage") == stage, "stale gear " + id)
+					check(piece.scale.is_equal_approx(Vector3.ONE), "folded gear " + id)
+					active.append(str(piece.get_parent().name))
+			active.sort()
+			check(active == ([] if stage == 1 else joints), "wrong phase %s %d" % [id, stage])
+			if stage > 1:
+				_check_headroom(info.merged({"phases": spec.phases}))
+		foe.free()
+
+
 func _check_regalia_clearance() -> void:
 	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
+	_check_river_phases(shared)
 	for group in ["combat", "wilderness", "reckoning"]:
 		var file := shared.path_join("field_" + group + ".json")
 		var foes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file)).foes

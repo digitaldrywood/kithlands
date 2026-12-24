@@ -4,7 +4,7 @@ extends SceneTree
 
 const ENEMIES := [
 	"archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
-	"reef_mantis", "sentinels", "slime", "sovereigns", "wolf"
+	"reef_mantis", "river_crowns", "sentinels", "slime", "sovereigns", "wolf"
 ]
 
 var failures := 0

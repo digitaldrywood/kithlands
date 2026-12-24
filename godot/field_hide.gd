@@ -1,5 +1,6 @@
 extends RefCounted
 ## Preserve authored glTF colors, metallic response and emissive details.
+const RIVER_GUARDIANS := ["sun_lockjaw", "relay_keeper"]
 const SENTINELS := [
 	"vault_dawn",
 	"vault_dusk",
@@ -24,6 +25,7 @@ const PIGMENT := {
 }
 const DETAIL := preload("res://field_hide.gdshader")
 const GRAIN := preload("res://surfaces/hide.png")
+static var _flow: ShaderMaterial
 static var cache := {}
 static var focused := {}
 static var spoils := {}
@@ -129,6 +131,7 @@ static func _dress(rig: Node3D, kind: String, livery: String, identity: String) 
 		and not local_foe
 		and livery.is_empty()
 		and identity not in ["boss", "archivist"]
+		and identity not in RIVER_GUARDIANS
 		and identity not in SENTINELS
 	):
 		return
@@ -140,6 +143,9 @@ static func _dress(rig: Node3D, kind: String, livery: String, identity: String) 
 			_index(load(path if FileAccess.file_exists(path) else "res://assets/crownwater.glb"), "__")
 	elif local_foe:
 		identity = identity.replace("_", "-")
+	elif identity in RIVER_GUARDIANS:
+		if not variants.has(identity):
+			_index(load("res://assets/river_crowns.glb"), "__")
 	elif identity in SENTINELS:
 		if not variants.has(identity):
 			_index(load("res://assets/sentinels.glb"), "__")
@@ -165,7 +171,13 @@ static func _dress(rig: Node3D, kind: String, livery: String, identity: String) 
 			part.hide()
 		joint.add_child(part)
 		var wing := kind == "bat" and str(outfit.bone).begins_with("Wing")
-		if rescue or wing:
+		if kind == "lockjaw" and identity == "sun_lockjaw":
+			if not _flow:
+				_flow = ShaderMaterial.new()
+				_flow.shader = preload("res://river_crest.gdshader")
+			part.material_override = _flow
+			part.extra_cull_margin = .1
+		elif rescue or wing:
 			_surface(part, "regalia", "", wing, rescue and rig.scale.y > 1.3)
 		if rescue:
 			if outfit.style != "Still":

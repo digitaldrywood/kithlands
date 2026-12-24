@@ -792,3 +792,47 @@ def sentinels():
 
 
 sentinels()
+
+
+def river_crowns():
+    for stage in (2, 3):
+        final = stage == 3
+        style = f"Phase{stage}"
+        shell = guard("relay_keeper", "Escrow", (0, 0.908, -0.184), style)
+        for s, side in sides:
+            crest = guard("sun_lockjaw", "Crest" + side, (s * 0.236, 0.673, 0.412), style)
+            for i in range(5 if final else 3):
+                source = V((s * 0.245, 0.755, 0.471 - i * 0.133))
+                height = (0.925 if final else 0.694) - i * 0.098
+                reach = (0.894 if final else 0.568) - i * 0.035
+                stream = []
+                for k in range(9):
+                    t = k / 8
+                    point = source + V((s * reach * t, height * t * (2 - 1.18 * t), -0.53 * t))
+                    stream.append((point, 0.009 + 0.08 * (1 - t) ** 0.65))
+                tube(crest, stream, lambda k, a, p: blend("087c8c", "bdffff", k ** 2), 1, 7)
+                lip = [((p + Y * r * 0.86), r * 0.27) for p, r in stream]
+                tube(crest, lip, "dffffa", 1, 5)
+                tip = stream[-1][0] + V((s * 0.06, -0.045, -0.035))
+                crest.oval("baffff", tip, 0.033, 0.046, 0.036, 6, 1)
+                if final:
+                    crest.oval("72d6ed", tip + V((s * 0.089, -0.131, 0)), 0.025, 0.036, 0.025, 5, 1)
+            hub = V((s * 0.218, 1.042, -0.19))
+            for i in range(3):
+                angle = 0.46 + 0.48 * i
+                axis = V((s * sin(angle), cos(angle), 0))
+                rim = hub + axis * 0.741
+                shell.line(brass, hub, rim, 0.084, 0.052, 7, 1)
+                if final:
+                    tip = rim + axis * (0.38 + i * 0.039)
+                    shell.sweep([(rim, 0.14, 0.051), (rim.lerp(tip, 0.37), 0.105, 0.032), (tip, 0.005, 0.004)], "d6e2ee", 6, 1)
+                    shell.line("a82121", rim + Z * 0.052, tip, 0.058, 0.002, 5)
+                shell.line(brass, rim - Z * 0.047, rim + Z * 0.047, 0.191, 0.191, 12, 1)
+                shell.line("9a241b" if final else gold, rim - Z * 0.056, rim + Z * 0.056, 0.164, 0.164, 12, 1)
+                shell.line(eye if final else ink, rim - Z * 0.061, rim + Z * 0.061, 0.084, 0.084, 4, 2 if final else 0)
+    for p in parts:
+        p.pivot -= p.anchor
+    emit("river_crowns")
+
+
+river_crowns()

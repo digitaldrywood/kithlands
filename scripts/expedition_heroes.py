@@ -14,7 +14,7 @@ FIELD = [
     *(f"assets/{name}.glb" for name in (
         "mill", "camp", "herbs", "region", "civic", "specimens", "hedgerow", "artisan",
         "archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
-        "reef_mantis", "sentinels", "slime", "sovereigns", "wolf",
+        "reef_mantis", "river_crowns", "sentinels", "slime", "sovereigns", "wolf",
         "buried", "region_vault", "verge", "crop", "plot",
     )),
     *(f"surfaces/{name}.png" for name in ("pelt", "oak", "cleft", "moraine", "millrace", "swell")),
