@@ -16,7 +16,7 @@ const DARK := Color("120f0d")
 const WARNING := Color("ffad88")
 const FADED := Color("c4b9aa")
 const TINT := [Color("87cbff"), Color("ffad73"), Color("9be0ab")]
-var murals := _sheet("res://gallery/talents.webp")
+var murals: ImageTexture
 const PALETTES := {
 	"cleave": [0, 1, 4], "ward": [2, 0, 1], "anchor": [4, 2, 0],
 	"oath": [0, 5, 2], "song": [5, 4, 0], "chain": [3, 0, 5],
@@ -151,13 +151,6 @@ void fragment() {
 	COLOR.rgb = vec3(.91, .95, 1.) * light;
 }
 """
-	var art := _sheet("res://gallery/talent_icons.webp")
-	for i in 75:
-		var portrait := AtlasTexture.new()
-		portrait.atlas = art
-		portrait.region = Rect2((i % 5) * 112 + 3, floori(i / 5.) * 112 + 3, 106, 106)
-		portrait.filter_clip = true
-		portraits.append(portrait)
 	for i in TREE_SIZE * 3:
 		options.append(_choice(paths, i, false))
 	for tree_id in 3:
@@ -432,7 +425,20 @@ func _art(i: int, compare: bool) -> Texture2D:
 	return sigils[i]
 
 
+func _load_art() -> void:
+	murals = _sheet("res://gallery/talents.webp")
+	var art := _sheet("res://gallery/talent_icons.webp")
+	for i in 75:
+		var portrait := AtlasTexture.new()
+		portrait.atlas = art
+		portrait.region = Rect2((i % 5) * 112 + 3, floori(i / 5.) * 112 + 3, 106, 106)
+		portrait.filter_clip = true
+		portraits.append(portrait)
+
+
 func _illustrate() -> void:
+	if portraits.is_empty():
+		_load_art()
 	sigils.resize(data.choices.size())
 	for tree_id in 3:
 		var used := {}

@@ -354,12 +354,17 @@ func _check_party_pages() -> void:
 	await process_frame
 	check(bag.company.is_visible_in_tree() and bag.shortcut.is_visible_in_tree(), "Party with stable")
 	check(bag.company.kit.get_parsed_text().contains("Talent 52   2/5"), "Party shows talent rank")
+	check(bag.training.murals == null and bag.training.portraits.is_empty(), "Talent art loaded before visiting Talents")
 	bag.company.kit.meta_clicked.emit("52")
+	var mural := bag.training.murals
+	var first_icon: AtlasTexture = bag.training.portraits.front()
+	check(mural != null and first_icon.atlas != null, "Missing talent art")
 	check(bag.training.selected == 52 and bag.training.is_visible_in_tree(), "Inspect learned talent")
 	for test in ["party", "talents", "spellbook", "party"]:
 		bag.show_page(test)
 		check(bag.current_page() == test and bag.selection == "party/1", "Keep selected hero on " + test)
 		check(bag.grimoire.get_global_rect() == bounds and not bag.frame.visible, "Keep grimoire on " + test)
+	check(bag.training.murals == mural and bag.training.portraits.front() == first_icon, "Talent art reloaded")
 	bag.company.sections[4].pressed.emit()
 	check(bag.details.is_visible_in_tree() and bag.scroll.is_visible_in_tree(), "Boons visible")
 	bag.grimoire.books.pressed.emit()

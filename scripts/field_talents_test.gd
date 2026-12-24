@@ -105,13 +105,7 @@ func _run() -> void:
 	root.add_child(host)
 	var view := PanelView.new()
 	host.add_child(view)
-	assert(view.murals.get_size() == Vector2(1536, 1024))
-	assert(view.portraits.size() == 75)
-	var atlas := view.portraits[0].atlas
-	assert(atlas.get_size() == Vector2(560, 1680))
-	for portrait in view.portraits:
-		assert(portrait.atlas == atlas)
-		assert(Rect2(Vector2.ZERO, atlas.get_size()).encloses(portrait.region))
+	assert(view.murals == null and view.portraits.is_empty())
 	view.ordered.connect(func(command: String): commands.append(command))
 	var book := {
 		"available": 1, "spent": 1, "xp": 91, "next": 146, "technique_rank": 0,
@@ -130,6 +124,14 @@ func _run() -> void:
 			"learned": false, "reason": "Still training."
 		})
 	var hero := {"id": "qa", "trait": "test", "talents": book}
+	view.refresh(hero)
+	assert(view.murals.get_size() == Vector2(1536, 1024))
+	assert(view.portraits.size() == 75)
+	var atlas := view.portraits[0].atlas
+	assert(atlas.get_size() == Vector2(560, 1680))
+	for portrait in view.portraits:
+		assert(portrait.atlas == atlas)
+		assert(Rect2(Vector2.ZERO, atlas.get_size()).encloses(portrait.region))
 	for size_px in [Vector2(948, 490), Vector2(430, 640), Vector2(494, 463), Vector2(741, 482), Vector2(332, 463)]:
 		host.size = size_px
 		commands.clear()
