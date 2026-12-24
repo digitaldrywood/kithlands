@@ -126,6 +126,8 @@ var rider_lift := 0.
 var hoof_position := Vector3.ZERO
 var _pace := 0.
 var _rider_lean := 0.
+var _stop_pitch := 0.
+var _stop_rate := 0.
 var _rider_roll := 0.
 var _lateral_speed := 0.
 var _direction := Vector3.BACK
@@ -805,6 +807,8 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		_braking = -1.
 	elif (_moving or (landing and _landing_speed > .06)) and _weight > .05:
 		_braking = 0.
+		if not landing and _stop_pitch < .02 and _stop_rate <= 0.:
+			_stop_rate = 5.1 * _pace * maxf(_direction.z, 0.)
 		for i in 2:
 			var left := _legs[i]
 			var right := _legs[i + 2]
@@ -939,6 +943,15 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_pivot_neck = lerpf(_pivot_neck, _pivot_look, 1. - exp(-dt * 13.))
 	_pivot_rider = lerpf(_pivot_rider, _pivot_neck, 1. - exp(-dt * 10.))
 	_rider_lean = move_toward(_rider_lean, .124 * _pace * _direction.z, (.7 if leap else 1.4) * dt)
+	if _stop_pitch > 0. or _stop_rate > 0.:
+		var damping := 13.
+		var decay := exp(-damping * dt)
+		var step := (_stop_rate + damping * _stop_pitch) * dt
+		_stop_pitch = (_stop_pitch + step) * decay
+		_stop_rate = (_stop_rate - damping * step) * decay
+		if _stop_pitch < .0001 and _stop_rate <= 0.:
+			_stop_pitch = 0.
+			_stop_rate = 0.
 	var sideways := clampf(travel.x / maxf(dt, .001), -7., 7.)
 	var shift_roll := 0.
 	if leap or distance >= .95:
@@ -947,7 +960,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		shift_roll = -.12 * atan(.34 * (sideways - _lateral_speed))
 		_lateral_speed = lerpf(_lateral_speed, sideways, 1. - exp(-dt * 10.))
 	_rider_roll = lerpf(_rider_roll, shift_roll, 1. - exp(-dt * 11.))
-	rider_balance = Vector3(_rider_lean - .74 * _barrel.rotation.x + flex, .32 * (_pivot_rider - turn_lean), _rider_roll - .22 * _bank)
+	rider_balance = Vector3(_rider_lean + _stop_pitch * (1. - air) - .74 * _barrel.rotation.x + flex, .32 * (_pivot_rider - turn_lean), _rider_roll - .22 * _bank)
 	var audible := not leap and speed > .2 and distance <= .95
 	var individual := _walk > 0. or _gait_change > 0. or _rein_back > 0.
 	var paired := _rein_back >= 1. and _gait_change <= 0.

@@ -801,6 +801,12 @@ func _brake_turn(card: Dictionary, model: String, rate: int) -> void:
 	actor.set_mount(model)
 	var saddle = actor.mount
 	var dt := 1. / rate
+	actor._process(dt)
+	var torso: int = actor.bones.find_bone("Traveler")
+	var seated: Quaternion = actor.bones.get_bone_pose_rotation(torso)
+	var fit := Vector3.ZERO
+	var recovery := 0.
+	var peak_pitch := 0.
 	var soles := {}
 	for leg in saddle._legs:
 		soles[leg] = leg.contact - leg.rest
@@ -812,6 +818,8 @@ func _brake_turn(card: Dictionary, model: String, rate: int) -> void:
 		for frame in roundi(rate * (.55 if direction == Vector3.RIGHT else .73)):
 			actor.position += travel
 			saddle.advance(dt, travel)
+		var running: float = saddle.rider_balance.x + saddle._barrel.rotation.x
+		var follow := 0.
 		actor.goal = actor.position
 		actor.manual_heading = direction
 		var last := {}
@@ -819,6 +827,10 @@ func _brake_turn(card: Dictionary, model: String, rate: int) -> void:
 			last[leg] = leg.foot.to_global(soles[leg])
 		for frame in rate * 2:
 			actor._process(dt)
+			if frame * 6 < rate:
+				follow = maxf(follow, saddle.rider_balance.x + saddle._barrel.rotation.x - running)
+			var grip := _rider_grip(actor, model)
+			fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
 			if frame == rate / 10:
 				check(saddle._glance * direction.x > .04, model + " late turn cue")
 			for leg in saddle._legs:
@@ -828,10 +840,25 @@ func _brake_turn(card: Dictionary, model: String, rate: int) -> void:
 					slide = maxf(slide, foot.distance_to(previous) / dt)
 					pairs += 1
 				last[leg] = foot
+		check(follow > .035 and follow < .19, model + " abrupt stop " + str(follow))
+		peak_pitch = maxf(peak_pitch, follow)
+		recovery = maxf(recovery, seated.angle_to(actor.bones.get_bone_pose_rotation(torso)))
 		check(actor.basis.z.dot(direction) > .999 and saddle._pivot < 0., model + " lost turn after stop")
 	var label := "%s %d Hz braking turn %.4f m/s on %d planted pairs" % [model, rate, slide, pairs]
+	label += " follow %.4f rad" % peak_pitch
+	label += " rein stirrup seat mm %s recovery %.4f rad" % [fit * 1000., recovery]
 	print(label)
+	check(fit.x < .002 and fit.y < .002 and fit.z < .002, label + " rider contact")
+	check(recovery < .012, label + " rider failed to center")
 	check(slide < .08 and pairs > rate, label)
+	for velocity in [Vector3.BACK * 1.47, Vector3.FORWARD * 4., Vector3.RIGHT * 6.67, Vector3.BACK * 6.67]:
+		var peak := 0.
+		for tick in rate * 2:
+			var travel: Vector3 = velocity * dt if tick < rate or floori(tick * 20. / rate) % 2 == 1 else Vector3.ZERO
+			actor.position += actor.basis * travel
+			saddle.advance(dt, travel)
+			peak = maxf(peak, saddle._stop_pitch)
+		check(peak <= (.165 if velocity.z > 6. else .001), label + " repeated stops " + str(peak))
 	actor.free()
 
 

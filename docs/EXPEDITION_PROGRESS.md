@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Braking in the saddle
+
+In the [Metal sequence](proofs/expedition-braking-mN7lnKev/metal.webp), the old bay rider straightens immediately. The next rows show Alden, Vara and Fenn carrying their weight forward before settling into the saddle. The side camera follows the saddle through a 6.67 m/s stop. Frames are 0, 6, 11, 17, 25 and 43 at 60 Hz, with braking beginning on frame 6. The response fades during a jump. Landing still uses its own compression.
+
+Run godot --headless --audio-driver Dummy --path godot --script "$PWD/scripts/field_jump_test.gd" -- --brake-turn. The [27 measurements](proofs/expedition-braking-mN7lnKev/contacts.csv) cover nine mounts turning both ways after a stop at 30, 60 and 120 Hz. The larger forward shift of the two turns ranged from 0.0956 to 0.1272 radians. The test checks rein, stirrup and seat contact, the return to the seated pose and repeated movement taps. The interrupted turns, landing stops and 38 mounted class checks also passed.
+
+Run KITHLANDS_RIDER=alden node client/e2e/expedition-mount.mjs PORT --brake-turn --brake for the [Chrome turn and reverse](proofs/expedition-braking-mN7lnKev/chrome.webp). The upper row follows the pivot and the lower row follows the reverse into a halt.
+
 ## December 24 · Combined talent bonuses
 
 With Broad arc learned, [Vanguard previews 5% to 7%](proofs/expedition-combined-U4iQCqWA/preview.webp). [Ranks one and five](proofs/expedition-combined-U4iQCqWA/ranks.webp) show the next change and the final 15% strike bonus. The total includes talents and lessons that modify the same effect. Conditional effects such as extra damage against bosses stay separate. The arrow appears only when the hero can train the next rank.
