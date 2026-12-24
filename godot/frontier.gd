@@ -806,8 +806,8 @@ func _broken_shelf(marker: Dictionary, at: Vector3) -> void:
 func _restored_lamp(kind: String, x: float, z: float, tint: Color) -> MeshInstance3D:
 	var post := prop(kind, x, z)
 	var beacon := kind == "Beacon"
-	var glow := _place_lamp(Vector3.UP * (2.12 if beacon else 1.96), tint, 1.15 if beacon else 3.15, true)
-	glow.reparent(post, false)
+	var glow := _place_lamp(post.position + Vector3.UP * (2.12 if beacon else 1.96), tint, 1.15 if beacon else 3.15, true)
+	glow.reparent(post)
 	return post
 
 

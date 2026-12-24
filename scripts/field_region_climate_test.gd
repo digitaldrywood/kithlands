@@ -441,6 +441,12 @@ func _check_restored_lamps(crossing: Node3D) -> void:
 					_check(light.position.is_equal_approx(Vector3.UP * height), "Light displaced from restored fixture")
 					_check(light.is_visible_in_tree() == (i < count), "Lighting disagrees with expedition progress")
 					_check(light.distance_fade_enabled and light.light_energy > 0., "Invalid lamp falloff")
+					if count == 1:
+						var at: Vector3 = crossing.to_local(light.global_position)
+						var reference: Light3D = crossing._place_lamp(at, light.light_color, light.light_energy, true)
+						var expected := reference.get_param(Light3D.PARAM_ATTENUATION)
+						_check(is_equal_approx(light.get_param(Light3D.PARAM_ATTENUATION), expected), "Restored lamp uses wrong district at " + str(at))
+						reference.free()
 	crossing.hide()
 
 
