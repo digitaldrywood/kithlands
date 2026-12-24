@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Arrows and Mirror Ward
+
+[Mac](proofs/expedition-mirror-NtfWmXrX/live.webp) and [Chrome](proofs/expedition-mirror-NtfWmXrX/chrome.webp) show a Pine Hunter trading shots with a Copper Thief at 5.4 m. On Mac the second row uses reduced motion. In Chrome the bottom row shows arrival and recoil. At 372fdd07 the controlled arrow looked right but live shots used the green hunter burst. The server calls a ranged striker’s ordinary shot spark. At 3ea618b1 a single arrow leaves a short shaft pointing back toward the shooter. A shot with a bounce retains the hunter burst.
+
+The [Metal](proofs/expedition-mirror-NtfWmXrX/metal.webp) and [WebGL](proofs/expedition-mirror-NtfWmXrX/web.webp) controlled studies at 372fdd07 show two melee directions, the isolated arrow and Mirror Ward. Columns show 24%, 48%, 72% and reduced motion. All 16 pairs matched on camera, time and style. Use FIELD_CONTACT_STUDY=1 with FIELD_PROFILE=1 on Mac or ?benchmark=1&contact_study=1 in the profile export. The updated study feeds the live single-shot event. The Field Alchemist’s reflected damage casts glass shards around each recipient, up to three. A recent stronger spell keeps its effect. The three-target case was verified in code, with a single recipient shown in the controlled renders.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_cast_impact_test.gd" and repeat with field_flight_test.gd. The impact test also rejects an uncompiled shader. In server run go test ./cmd/mill_preview -count=1 -run '^Test(SupportMirrorWard|TechniqueChangingCrowds|TechniqueSignatures|RangedExchange)$'. For live play run node client/e2e/expedition-party-battle.mjs PORT --lane --headless --contacts. On Mac use the TestRangedExchange drill with FIELD_CONTACTS=1 and FIELD_STILL=0 then 1 in scripts/field_shot_capture.gd. Both final runs exited cleanly. All 880 client tests and npm run build passed.
+
 ## December 24 · Enemy landings at ramp edges
 
 [Metal comparison](proofs/expedition-drop-bfrZNYCb/drop.webp) shows the wolf, goblin, reef mantis and kiln newt before and after 8d4e5113. The upper row uses the old ground plane. In the lower row each contact point follows the ramp and the flat ground beyond it. The [measurements](proofs/expedition-drop-bfrZNYCb/contacts.csv) use negative gaps for penetration. The mantis hammer was over 15 cm underground.
