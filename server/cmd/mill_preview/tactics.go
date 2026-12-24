@@ -617,8 +617,8 @@ func (f *fieldSession) recoveredBeforeImpact(i int, remaining, dt, impact float6
 	}
 	_, _, _, haste, _ := f.memberBonuses(i)
 	remaining -= dt * f.attackSpeed(i, haste, f.Haste > 0)
-	for elapsed := combatStep; remaining > 0 && elapsed < impact; elapsed += combatStep {
-		remaining -= combatStep * f.attackSpeed(i, haste, f.Haste > elapsed)
+	for elapsed := combatStep; remaining > 0 && elapsed+impactTolerance < impact; elapsed += combatStep {
+		remaining -= combatStep * f.attackSpeed(i, haste, f.Haste > elapsed+impactTolerance)
 	}
 	return remaining <= 0
 }

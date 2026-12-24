@@ -124,17 +124,36 @@ func TestSentinelCoversAlly(t *testing.T) {
 	}
 }
 
+func TestBasicHealHasteExpiry(t *testing.T) {
+	f, _ := profileParty(t)
+	f.Haste = 4 * combatStep
+	f.Attack[healer] = .31
+	if f.basicReadyBeforeImpact(healer, 0, 5*combatStep) {
+		t.Fatal("expected only three boosted ticks")
+	}
+	for range 4 {
+		f.fight(combatStep)
+	}
+	if f.Haste != 0 || f.Attack[healer] <= 0 {
+		t.Fatalf("expiry left %g haste and %g recovery", f.Haste, f.Attack[healer])
+	}
+}
+
 func TestBasicHealRecoveryWindow(t *testing.T) {
 	for _, tc := range []struct {
-		name            string
-		recovery, haste float64
-		rescue          bool
+		name                     string
+		recovery, haste, warning float64
+		rescue                   bool
 	}{
-		{"ready this tick", .04, 0, true},
-		{"ready before impact", .31, 0, true},
-		{"haste lasts", .73, 1, true},
-		{"haste expires", .73, .1, false},
-		{"ready after impact", .8, 0, false},
+		{"ready this tick", .04, 0, .6, true},
+		{"ready before impact", .31, 0, .6, true},
+		{"haste lasts", .73, 1, .6, true},
+		{"haste expires", .73, .1, .6, false},
+		{"hasted on impact", .61, 1, .4, false},
+		{"hasted before impact", .55, 1, .4, true},
+		{"same tick as impact", .44, 0, .45, false},
+		{"one tick before impact", .39, 0, .45, true},
+		{"ready after impact", .8, 0, .6, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := aidBehindWall(t)
@@ -142,7 +161,7 @@ func TestBasicHealRecoveryWindow(t *testing.T) {
 			f.Members[tank] = point{X: 2, Z: -2}
 			f.world.Patrols[0].point = e.point
 			e.Level = 3
-			f.markCast(e, "Strike", .6, 1, f.Members[striker])
+			f.markCast(e, "Strike", tc.warning, 1, f.Members[striker])
 			f.Progress.HP[striker] = f.incomingDamage(e, striker, f.announcedPower(e), true, false)
 			p := f.profilePair(healer).Normal
 			p.Heal = 80
