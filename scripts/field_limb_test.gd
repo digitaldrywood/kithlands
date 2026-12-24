@@ -292,6 +292,53 @@ func _rear_strike(actor: ACTOR, label: String, angle: float, sidestep := false) 
 	target.free()
 
 
+func _recover_turn(actor: ACTOR, label: String) -> void:
+	var target := Node3D.new()
+	root.add_child(target)
+	var peak := 0.
+	var slide := 0.
+	var impacts: Array[Vector3] = []
+	var record := func(_tip: Vector3): impacts.append(actor.basis.z)
+	actor.melee_contact.connect(record)
+	actor.facing_target = true
+	for hz: int in [30, 60, 120]:
+		var dt := 1. / hz
+		for after_contact in [false, true]:
+			var front := actor.basis.z.normalized()
+			var rear := front.rotated(Vector3.UP, 3.05 if after_contact else -3.05)
+			target.position = actor.position + front * 1.6
+			actor.aim = target.position
+			for tick in hz:
+				actor._process(dt)
+			impacts.clear()
+			actor.gesture("attack")
+			actor.melee_recipient = target
+			var planted := Vector3.INF
+			var changed := false
+			for tick in hz:
+				if not changed and (not impacts.is_empty() if after_contact else tick == 1):
+					actor.aim = actor.position + rear * 1.6
+					changed = true
+				var yaw := actor.rotation.y
+				actor._process(dt)
+				peak = maxf(peak, absf(angle_difference(yaw, actor.rotation.y)) / dt)
+				if actor.bones._plant > .999 and actor.bones._legs:
+					var leg = actor.bones._legs[int(actor.bones._step_side > 0.)]
+					var ankle: Vector3 = actor.bones.to_global(actor.bones.get_bone_global_pose(leg.foot).origin)
+					if planted.is_finite():
+						slide = maxf(slide, ankle.distance_to(planted))
+					else:
+						planted = ankle
+			var case := "%s %d Hz after contact %s" % [label, hz, after_contact]
+			_check(impacts.size() == 1 and impacts[0].dot(front) > .999, case + " redirected strike")
+			_check(actor.basis.z.dot(rear) > .999, case + " lost next target")
+	print(label, " recovery yaw ", peak, " rad/s, plant ", slide, " m")
+	_check(peak <= ACTOR.STRIKE_TURN_RATE + .01 and slide < .026, label + " snapped during recovery")
+	actor.melee_contact.disconnect(record)
+	actor.facing_target = false
+	target.free()
+
+
 class StrikeTarget extends Node3D:
 	var anchor_height := 0.
 
@@ -396,8 +443,11 @@ func _run() -> void:
 		await _grip_views(roster, classes, OS.get_environment("STUDIO_OUT"))
 		quit(int(failures > 0))
 		return
-	_braking()
+	var recovery_only := "--recover-turn" in OS.get_cmdline_user_args()
+	if not recovery_only:
+		_braking()
 	var count := 0
+	var recovered := 0
 	for hero in roster:
 		for path in hero.paths:
 			var actor := ACTOR.new()
@@ -410,6 +460,13 @@ func _run() -> void:
 			card.starter_armor = card.get("starter_armor", card.armor_type)
 			actor.attire.refresh([], card.role, card.title, card)
 			var label: String = hero.id + " " + card.title
+			actor._process(1. / 60.)
+			if actor.bones.has_melee_pose():
+				_recover_turn(actor, label)
+				recovered += 1
+			if recovery_only:
+				actor.free()
+				continue
 			_collect(actor, label)
 			_swing(actor, label)
 			_guard_turn(actor, label)
@@ -420,6 +477,11 @@ func _run() -> void:
 			_rear_strike(actor, label + " sidestep", -3.12, true)
 			actor.free()
 			count += 1
+	_check(recovered > 0, "missing melee recovery cases")
+	if recovery_only:
+		print("%d recovery turns, %d failures" % [recovered * 6, failures])
+		quit(int(failures > 0))
+		return
 	_check(largest_drift < .006, "swing drift exceeds 6 mm")
 	print(
 		(

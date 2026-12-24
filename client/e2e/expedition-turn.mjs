@@ -652,6 +652,7 @@ for (const [hero, skill] of subjects) {
         if (message.text().includes("PROFILE " + prefix))
           frames.push(message.text());
       });
+      const retarget = process.argv.includes("--retarget");
       const rearDraw = process.argv.includes("--rear-draw");
       const closeDraw = process.argv.includes("--close-draw");
       await page.goto(
@@ -659,6 +660,7 @@ for (const [hero, skill] of subjects) {
           "/?" +
           prefix +
           "_turn=1" +
+          (retarget ? "&retarget=1" : "") +
           (closeDraw ? "&close_draw=1" : "") +
           (rearDraw ? "&rear_draw=1" : wristStudy ? "&wrist_study=1" : "") +
           (gripStudy ? "&grip_study=1" : "") +
@@ -689,6 +691,12 @@ for (const [hero, skill] of subjects) {
             "Lost footing at " + tick,
           );
         assert(Math.abs(poses.at(-1).yaw - Math.PI / 2) < 0.002);
+      } else if (retarget) {
+        const end = JSON.parse(frames.at(-1).slice(frames.at(-1).indexOf("{")));
+        assert.equal(end.contacts, 1);
+        assert(end.aligned, "Strike missed its original target");
+        assert(end.peak <= 12.01, "Excessive rotation during recovery");
+        assert(Math.cos(end.yaw + 0.08) < -0.995, "Did not face new target");
       } else if (frostStrike) {
         const poses = frames.map((line) =>
           JSON.parse(line.slice(line.indexOf("{"))),

@@ -502,7 +502,8 @@ func _tour() -> void:
 	var jump_study := false
 	var jump_views := ["side", "rear", "play"]
 	var jump_modes := ["standing", "moving"]
-	var strike_turn := false
+	var retarget := OS.get_environment("FIELD_RETARGET") == "1"
+	var strike_turn := retarget
 	var air_strike := false
 	var rear_draw := false
 	var close_draw := false
@@ -547,6 +548,7 @@ func _tour() -> void:
 		air_strike = "air_strike=1" in flags
 		strike_turn = air_strike or brake_turn or "strike_turn=1" in flags
 		rear_draw = "rear_draw=1" in flags
+		retarget = "retarget=1" in flags
 		close_draw = "close_draw=1" in flags
 		wrist_study = "wrist_study=1" in flags
 		for mode in ["rigid", "flex"]:
@@ -664,7 +666,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or _tones or _backing or frontline or chord_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or retarget or _tones or _backing or frontline or chord_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -684,7 +686,7 @@ func _tour() -> void:
 		await _brake_turn()
 		return
 	if strike_turn:
-		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study, close_draw)
+		await _strike_turn(rear_draw, air_strike, wrist_study, grip_study, strike_height, cuff_study, close_draw, retarget)
 		return
 	if benchmark and (garden or _beyond or _tones):
 		if _tones:
@@ -1337,7 +1339,7 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool) -> void:
 		await game.shutdown(int(_failed))
 
 
-func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float, cuff_study: String, close_draw: bool) -> void:
+func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_study: bool, strike_height: float, cuff_study: String, close_draw: bool, retarget: bool) -> void:
 	game.set_process(false)
 	game.hud.hide()
 	game.sky.hide()
@@ -1401,7 +1403,12 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 		actor.gesture("attack", "arrow")
 		actor.spell_recipient = mark
 	else:
-		mark.global_position = actor.global_position + Vector3.FORWARD * 1.6
+		mark.global_position = actor.global_position + (Vector3.BACK if retarget else Vector3.FORWARD) * 1.6
+		if retarget:
+			actor.melee_contact.connect(func(point: Vector3):
+				blade.contacts = blade.get("contacts", 0) + 1
+				blade.aligned = point.is_finite() and actor.global_basis.z.normalized().dot(Vector3.BACK) > .999
+			)
 		if actor.bones.career == "Frostblade":
 			actor.melee_contact.connect(func(point: Vector3):
 				var hand: MeshInstance3D = actor.attire.relics.hand
@@ -1429,8 +1436,21 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 	if wrist_study:
 		game.camera.position = focus + Vector3(-2.1, .32, -.25)
 	game.camera.look_at(focus)
+	var tick := 0
+	var peak := 0.
+	const RECOVERY := [0, 3, 6, 9, 11, 13, 15, 18, 22, 26, 30, 38, 60]
 	for frame in 13:
-		if frame:
+		if retarget:
+			while tick < RECOVERY[frame]:
+				if tick == 3:
+					actor.aim = actor.position + Vector3.FORWARD.rotated(Vector3.UP, -.08) * 1.6
+				var before: float = actor.rotation.y
+				actor._process(1. / 60.)
+				peak = maxf(peak, absf(angle_difference(before, actor.rotation.y)) * 60.)
+				tick += 1
+			blade.peak = peak
+			blade.tick = tick
+		elif frame:
 			if flights and flights[0].is_valid():
 				flights[0].custom_step(1. / 24.)
 			var slow := (air_strike and frame <= 3) or (wrist_study and frame <= 6)
@@ -1460,7 +1480,13 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 		if blade:
 			sample.merge(blade)
 		_capture_motion(label, sample)
-		await _wait_for_capture(label)
+		if OS.has_feature("web"):
+			await _wait_for_capture(label)
+	if not OS.has_feature("web"):
+		if retarget and (blade.get("contacts", 0) != 1 or not blade.aligned or peak > 12.01 or cos(actor.rotation.y + .08) >= -.995):
+			push_error("Invalid strike recovery")
+			_failed = true
+		await game.shutdown(int(_failed))
 
 
 func _bridge_center(actor: Node3D, landmark: Vector3) -> Vector3:

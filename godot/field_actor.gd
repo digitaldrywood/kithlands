@@ -1050,8 +1050,11 @@ func _process(dt: float) -> void:
 			rotation.y = lerp_angle(rotation.y, facing, minf(1., portion))
 		elif patrolling:
 			rotation.y = rotate_toward(rotation.y, target, dt * PATROL_TURN_RATE[kind])
-		elif hostile or working or attack > 0.:
+		elif hostile or working:
 			rotation.y = target
+		elif attack > 0.:
+			var release := 1. - smoothstep(.05, .95, bones._plant)
+			rotation.y = rotate_toward(rotation.y, target, dt * STRIKE_TURN_RATE * release)
 		elif jumping and speed <= .06 and (mount or kind != "fenn"):
 			var flight: float = bones.leap.flight
 			var airborne := smoothstep(0., .14, flight) * (1. - smoothstep(.83, 1., flight))

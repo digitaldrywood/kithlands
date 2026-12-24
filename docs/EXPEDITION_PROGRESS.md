@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Switching targets during a swing
+
+[Alden at contact and through recovery](proofs/expedition-retarget-jWWQlhd9/turn.webp) shows Metal above Chrome at ticks 9, 18, 26, 30, 38 and 60 of a simulated second. The two scenes have different terrain. The aim moved behind him at tick 3. In both, a single contact faced the original mark and the turn peaked at 11.5 radians per second. These are animation events, not server damage assertions.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_limb_test.gd" -- --recover-turn for 120 cases at 30, 60 and 120 Hz. Use FIELD_RETARGET=1 in place of FIELD_SHOP_FRONTS=1 for the native profile below and node client/e2e/expedition-turn.mjs 24714 --hero=alden --strike-turn --retarget for Chrome with a FIELD_PROFILE=1 build on 24714.
+
 ## December 23 · Reading the workshop in sun and shade
 
 On 11aa3f1e, repeated the workshop comparison below at all 18 matching camera poses. Metal is above Chrome in [Kest](proofs/expedition-loom-2Phv36Mm/kest.webp), [Mira](proofs/expedition-loom-2Phv36Mm/mira.webp) and [Fenn](proofs/expedition-loom-2Phv36Mm/fenn.webp). The border diamonds remain visible on the light fabric. In Kest the fraction of linen color channels at 252 or higher fell from over 66% to under 2% in both renders. Fenn’s liquid now stands out against the flask. [Patch measurements](proofs/expedition-loom-2Phv36Mm/luminance.csv) use Rec. 709 weights on decoded 8-bit display values. Mira still loses some detail on the sunlit pink border in Chrome.
