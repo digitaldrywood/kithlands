@@ -3428,6 +3428,8 @@ func _outcrop_camera(place: String) -> Vector3:
 		_failed = true
 		return game.center
 	var approach: Vector3 = (game.center - focus).slide(Vector3.UP).normalized()
+	if place in ["rook", "oren"]:
+		approach = -approach
 	game.camera.global_position = focus + (approach + Vector3.UP * .84) * maxf(1.6, span * .94)
 	_focus_study(focus)
 	return focus
@@ -3580,7 +3582,17 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			report.look = "sun"
 		else:
 			report.look = "auto" if view == "weather" else view
+		if _outcrops and view == "weather":
+			report.day = int(report.get("day", 1)) + 1
 		game.climate.update(game.center, place, true, _interiors, report)
+		if _outcrops:
+			var coat: Vector4 = game.region.materials.Boulder.get_shader_parameter("deposits")
+			var expected: Vector4 = game.region.materials[place].get_shader_parameter("deposits") if place != "fenn" else Vector4.ZERO
+			var channel := ["Storm", "Rain", "Snow", "Ash"].find(front)
+			if coat != expected or (view == "weather" and channel >= 0 and coat[maxi(0, channel - 1)] <= 0.):
+				push_error("Missing rock deposits in " + place + " " + view)
+				_failed = true
+			print("Outcrop ", place, " ", view, " ", coat)
 		game.climate.camera_depth(game.camera.global_position.distance_to(target), game.camera.far)
 		await get_tree().create_timer(.8).timeout
 		await RenderingServer.frame_post_draw
