@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Clearing the winter grove
+
+At 665e62a0 the cutaway uses the root of each foreground tree to keep the trunk and crown together. Small plants still clear individual sightlines. The original speckle pattern was particularly visible against snow. An intermediate version left branches suspended above the path. Compare the old view above the shipped version in [Chrome](proofs/expedition-grove-s0zdLOLg/chrome.webp) and [Metal](proofs/expedition-grove-s0zdLOLg/metal.webp). Metal swapped shader source in the same running scene. The browser captured four views across two independent launches. A whole tree can still appear abruptly as the camera turns past its root.
+
+Run node client/e2e/expedition-turn.mjs PORT --hero=vara --winter-grove. At each stop the test counts pixels differing by more than 36 luminance levels from all four neighbors in a 1000 × 565 crop. The original failed at the branches with 45,267. The revised road, branches and stone measured 1,592, 1,278 and 1,178. The 10,000 limit catches widespread stippling. Inspect the frames separately for severed branches.
+
+The [Cinder Rain fight](proofs/expedition-grove-s0zdLOLg/fight.webp) kept both secondary attackers visible in node client/e2e/expedition-party-battle.mjs PORT --cinders --spread. Both rendering methods passed field_region_climate_test.gd and field_tile_lifetime_test.gd with the latter using an initial world response. field_botany_test.gd, all 880 client tests and nine Mac starter launches passed.
+
 ## December 23 · Boot tracks in snow
 
 At ee2c43ab each planted boot of the active hero leaves a print in Vara’s homeland and Cloudbreak. The tread follows foot yaw, scale and terrain slope. Prints fade from three to six seconds. The single batch holds 24 impressions. Raised decks, interiors, reduced motion, swimming and riding suppress the effect.
