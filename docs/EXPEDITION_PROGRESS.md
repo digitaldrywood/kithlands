@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Smaller compiled scripts
+
+At e3184ec4 Godot 4.7.2 compressed 249 scripts from 2,791,935 to 2,210,357 bytes. All 249 decoded token buffers matched 3ccdd920 on both platforms. The Mac PCK fell from 64,458,468 to 63,877,044 bytes. The browser PCK fell from 13,007,736 to 12,426,312 raw, 12,597,598 to 12,028,919 with gzip and 12,486,444 to 11,910,923 with Brotli. The three initial Brotli files total 18,879,343 bytes. A saved hero also needs scenery, models and audio.
+
+Run node client/e2e/expedition-return.mjs PORT fenn --tablet. [Glasshouse Hollow](proofs/expedition-payload-sgC5JteH/fenn.webp) shows a cold start and reload before the change above and after it below. Bytes transferred by first reveal went from 35,518,608 to 34,943,105. One pair of runs cannot establish a timing improvement. All nine local Mac starter checks passed.
+
+Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --combined with a TestPartyFixture save. [Vanguard](proofs/expedition-payload-sgC5JteH/talent.webp) reached 10% plus Broad Arc's 5% and retained both after reload. From server run go test -count=1 -v ./cmd/mill_preview -run '^TestTalent'. Ten strikes at rank five went from 300 to 330 at level 15 and from 650 to 715 at simulated level 50.
+
 ## December 24 · Healing after a wound fades
 
 [Springwell on the action bar](proofs/expedition-mend-LVAb7RHL/change.webp) shows 26 HP while the wound will last through the 1.2 second cast. As the wound timer drops below the cast time, the estimate rises to 37 HP. The party bar keeps that estimate through the switch from Alden to Rook on [keyboard](proofs/expedition-mend-LVAb7RHL/live.webp) and [portrait touch emulation](proofs/expedition-mend-LVAb7RHL/live-touch.webp). Rook ends at 74 of 79 HP in both [recorded runs](proofs/expedition-mend-LVAb7RHL/timeline.csv). The prediction uses the time left on a paid cast. A new wound or a change of position can still change the outcome.
