@@ -148,7 +148,7 @@ func _window(label: String, ms: int, expected_camera: Array = [], walking := fal
 	var n := intervals.size()
 	var paired := not expected_camera.is_empty()
 	var camera := _benchmark_camera() if paired else []
-	var expected_hud := label in ["fenn", "rook"]
+	var expected_hud: bool = game.world.origins.any(func(zone): return zone.id == label)
 	if paired and (
 		camera != expected_camera
 		or game.hud.visible != expected_hud
@@ -506,6 +506,7 @@ func _tour() -> void:
 	var geology := OS.get_environment("FIELD_GEOLOGY") == "1" or sweep or bounce or _coast_motion
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
+	var all_arrivals := OS.get_environment("FIELD_ALL_ARRIVALS") == "1"
 	var garden := OS.get_environment("FIELD_GARDEN") == "1"
 	var patrol_sites := OS.get_environment("FIELD_PATROL_SITES") == "1"
 	var caches := OS.get_environment("FIELD_HOLLOW") == "all"
@@ -664,6 +665,7 @@ func _tour() -> void:
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
+		all_arrivals = "all_arrivals=1" in flags
 		garden = "garden=1" in flags
 		patrol_sites = "patrol_sites=1" in flags
 		caches = "hollow=all" in flags
@@ -776,7 +778,7 @@ func _tour() -> void:
 		route = ["kest"]
 	if _banks:
 		route = ["alden", "rook", "oren", "sol"]
-	elif court_flight or caches or patrol_sites or _roots or _rails or _foundations or not climate_fronts.is_empty():
+	elif all_arrivals or court_flight or caches or patrol_sites or _roots or _rails or _foundations or not climate_fronts.is_empty():
 		route.clear()
 		for zone in game.world.origins:
 			route.append(zone.id)
@@ -807,6 +809,10 @@ func _tour() -> void:
 		for zone in game.world.origins:
 			if zone.id == place:
 				_stage_region(snapshot, zone)
+				if all_arrivals:
+					snapshot.sky.look = "sun"
+					snapshot.sky.minute = 720
+					snapshot.sky.weather = "Fair"
 				# The square's center is a patrol waypoint in Fenn and a
 				# gathering node in Rook. Keep those visible in the study.
 				landmark = Vector3(zone.x, 0., zone.z)

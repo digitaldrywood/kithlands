@@ -233,7 +233,16 @@ const landscapeAudit = climate || farPlanes;
 if (climate && farPlanes)
   throw Error("Run FIELD_CLIMATE and FIELD_FAR_PLANES separately");
 const garden = process.env.FIELD_GARDEN === "1";
-const arrivals = ["fenn", "fenn-clean", "rook", "rook-clean"];
+const allArrivals = process.env.FIELD_ALL_ARRIVALS === "1";
+const arrivalPlaces = allArrivals
+  ? JSON.parse(
+      await readFile(
+        new URL("../../shared/field_origins.json", import.meta.url),
+        "utf8",
+      ),
+    ).stories.map((story) => story.id)
+  : ["fenn", "rook"];
+const arrivals = arrivalPlaces.flatMap((place) => [place, place + "-clean"]);
 const lensViews = Array.from({ length: 7 }, (_, i) => "fenn-lens0" + i);
 const geologyViews = ["fenn-atoll", "rook-basalt", "rook-caldera"];
 const buildingViews = [
@@ -265,7 +274,7 @@ function checkView(key, sample, requireFog = true) {
     camera[0] >= 180 ||
     camera[1] <= 0 ||
     camera[2] <= 0 ||
-    sample.hud !== (key === "fenn" || key === "rook") ||
+    sample.hud !== arrivalPlaces.includes(key) ||
     (arcViews.includes(key) && sample.frame !== Number(key.slice(-2)) * 18)
   )
     throw Error("Invalid benchmark pose for " + key);
@@ -1005,7 +1014,7 @@ if (
     throw Error(
       "Expected browser report.json, Metal log and native PROFILE_OUT prefix",
     );
-  const pair = fronts || survey === "tones" || survey === "route" ? {} : null;
+  const pair = strict ? {} : null;
   const first = await readViews(
     process.argv[3],
     expected,
@@ -1605,12 +1614,17 @@ async function capture(dir) {
         crossing +
         wildlife +
         hollow +
+        (allArrivals ? "&all_arrivals=1" : "") +
         (garden ? "&garden=1" : ""),
     );
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
       timeout:
-        patrolSites || landscapeAudit || recordCoast || enemyRoster.length
+        allArrivals ||
+        patrolSites ||
+        landscapeAudit ||
+        recordCoast ||
+        enemyRoster.length
           ? 600000
           : death
             ? 300000
@@ -2064,7 +2078,7 @@ async function capture(dir) {
           if (JSON.stringify(views.get(key).camera) !== reference)
             errors.push("Mismatched swimming view for " + key);
       }
-      for (const place of ["fenn", "rook"]) {
+      for (const place of arrivalPlaces) {
         const on = views.get(place);
         const off = views.get(place + "-clean");
         if (JSON.stringify(on.camera) !== JSON.stringify(off.camera))
@@ -2175,7 +2189,13 @@ async function capture(dir) {
                 : 18
               : garden
                 ? 8
-                : (bridgeAngles ? 78 : bridgeJump ? 26 : orbit ? 12 : 4) +
+                : (bridgeAngles
+                    ? 78
+                    : bridgeJump
+                      ? 26
+                      : orbit
+                        ? 12
+                        : arrivals.length) +
                   (conversation ? 18 : 0) +
                   (glass ? buildingViews.length : 0) +
                   (geology ? 3 : 0) +
