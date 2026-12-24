@@ -118,3 +118,28 @@ func TestMobileFiringLane(t *testing.T) {
 		t.Fatal("failed to regroup", f.Members)
 	}
 }
+
+func TestPatrolCrossingBeyondCover(t *testing.T) {
+	f := marchingTrio(t)
+	guard := patrolZone{point{0, 4}, 5}
+	lane := []patrolZone{guard}
+	start, end := point{-8, 0}, point{8, 0}
+	ground := []fieldRect{{W: 24, D: 24}}
+	f.mesh = makeMesh(ground, []fieldRect{{point: point{-4, 2}, W: 1, D: 1}})
+	if f.mesh.clear(start, guard.point) || !f.mesh.clear(point{}, guard.point) || !f.mesh.clear(start, end) {
+		t.Fatal("expected only the approach to be concealed")
+	}
+	for _, pair := range [][2]point{{start, end}, {end, start}} {
+		if f.patrolRisk(pair[0], pair[1], lane) != 1 || f.safePatrolStep(pair[0], pair[1], lane) {
+			t.Errorf("missed exposed crossing from %v to %v", pair[0], pair[1])
+		}
+	}
+	f.mesh = makeMesh(ground, []fieldRect{{point: point{0, 2}, W: 1, D: 1}})
+	if f.patrolRisk(start, end, lane) != 1 {
+		t.Fatal("narrow cover concealed the middle but not both approaches")
+	}
+	f.mesh = makeMesh(ground, []fieldRect{{point: point{0, 2}, W: 6, D: 1}})
+	if f.patrolRisk(start, end, lane) != 0 || !f.safePatrolStep(start, end, lane) {
+		t.Fatal("rejected route screened throughout detection range")
+	}
+}

@@ -20,12 +20,48 @@ func (f *fieldSession) nearbyPatrol(zones []patrolZone, i int, center point, dis
 func (f *fieldSession) patrolRisk(at, end point, zones []patrolZone) int {
 	risk := 0
 	for _, zone := range zones {
-		inside := zone.dist(end) <= zone.radius && f.mesh.clear(zone.point, end)
-		if inside || guideClearance(at, end, zone.point) < min(zone.radius, zone.dist(at)) && f.mesh.clear(at, zone.point) {
+		if f.patrolExposed(at, end, zone) {
 			risk++
 		}
 	}
 	return risk
+}
+
+func (f *fieldSession) patrolExposed(at, end point, zone patrolZone) bool {
+	if zone.dist(end) <= zone.radius && f.mesh.clear(zone.point, end) {
+		return true
+	}
+	nearest := closestOnSegment(at, end, zone.point)
+	if zone.dist(nearest) >= min(zone.radius, zone.dist(at)) {
+		return false
+	}
+	if f.mesh.clear(zone.point, nearest) {
+		return true
+	}
+	for _, edge := range [...]point{at, end} {
+		for distance := .4; distance < nearest.dist(edge); distance += .4 {
+			sample := nearest.toward(edge, distance)
+			if zone.dist(sample) > zone.radius {
+				break
+			}
+			if f.mesh.clear(zone.point, sample) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) safePatrolStep(at, end point, zones []patrolZone) bool {
+	for _, zone := range zones {
+		if !f.patrolExposed(at, end, zone) {
+			continue
+		}
+		if zone.dist(at) > zone.radius || along(end.sub(at), at.sub(zone.point)) < 0 || end == at || !f.mesh.clear(at, zone.point) {
+			return false
+		}
+	}
+	return true
 }
 
 type combatLine struct {
@@ -428,7 +464,7 @@ func (f *fieldSession) skirtMelee(at, next, goal point) point {
 	}
 	idle := f.detourPatrols(block.point, max(meleeBuffer+.15, at.dist(block.point)+step))
 	return f.skirtCircle(at, goal, block.point, meleeBuffer, step, func(p point) bool {
-		return f.meleeAt(at, p, block) == nil && f.patrolRisk(at, p, idle) == 0
+		return f.meleeAt(at, p, block) == nil && f.safePatrolStep(at, p, idle)
 	})
 }
 

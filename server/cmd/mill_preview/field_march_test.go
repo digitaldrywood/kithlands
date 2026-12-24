@@ -574,3 +574,63 @@ func TestInterruptedTrip(t *testing.T) {
 		t.Fatal("trip leaked through warp")
 	}
 }
+
+func TestBacklineMovingPatrol(t *testing.T) {
+	for _, member := range []int{healer, striker} {
+		f := marchingTrio(t)
+		e := positionParty(f, point{})
+		e.Kind = "wolf"
+		f.Members[tank] = point{X: 1.4}
+		f.Members[3-member] = point{5.4, -1.5}
+		start := point{X: -meleeBuffer - .04}
+		f.Members[member] = start
+		guard := *e
+		guard.ID, guard.Chasing, guard.Aggro = "patrol", false, 5.5
+		guard.point = start.add(point{Z: -5})
+		f.Foes = append(f.Foes, guard)
+		e = &f.Foes[0]
+		for tick := range 60 {
+			before := f.Members[member]
+			f.move(.05)
+			next := f.Members[member]
+			if guard.dist(before) <= guard.Aggro && guard.dist(next) <= guard.dist(before) {
+				t.Fatalf("member %d stuck in patrol at tick %d: %v to %v", member, tick, before, next)
+			}
+			if guard.dist(before) > guard.Aggro && guard.dist(next) <= guard.Aggro {
+				t.Fatalf("member %d returned to patrol at %v", member, next)
+			}
+			if next.dist(before) > f.moveSpeed(member)*.05+1e-6 || next.dist(e.point) < foeMeleeReach {
+				t.Fatalf("member %d unsafe detour %v to %v", member, before, next)
+			}
+		}
+		at := f.Members[member]
+		t.Logf("member %d finished %.2f m from target and %.2f m from patrol", member, e.dist(at), guard.dist(at))
+		if d := e.dist(at); d < 4.5 || d >= f.attackReach(member) {
+			t.Fatalf("member %d stranded at %v", member, at)
+		}
+	}
+}
+
+func TestMovingPatrolDuringBlast(t *testing.T) {
+	f := marchingTrio(t)
+	caster := positionParty(f, point{X: 4})
+	f.markCast(caster, "Rockfall", 2, 2.35, point{})
+	at, goal := point{X: -2.4}, point{X: 3}
+	guard := *caster
+	guard.endWindup()
+	guard.ID, guard.Kind, guard.Chasing, guard.Aggro = "patrol", "wolf", false, 5.5
+	guard.point = at.add(point{Z: -5})
+	f.Foes = append(f.Foes, guard)
+	step := .25
+	next := func() point {
+		return f.evade(healer, at, at.toward(goal, step), goal, step, nil)
+	}
+	if p := next(); p.Z <= 0 || guard.dist(p) <= guard.dist(at) || f.blastAt(p) != nil || at.dist(p) > step+1e-6 {
+		t.Fatal("failed to leave patrol along the safe edge", p)
+	}
+	guard.ID, guard.Z = "second", -guard.Z
+	f.Foes = append(f.Foes, guard)
+	if p := next(); p != at {
+		t.Fatal("stepped deeper into the opposite patrol", p)
+	}
+}

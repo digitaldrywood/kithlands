@@ -544,7 +544,7 @@ func (f *fieldSession) skirtBlast(at, goal point, block *foeState, step float64,
 	}
 	idle := f.detourPatrols(center, at.dist(center)+max(.15, step))
 	return f.skirtCircle(at, goal, center, block.Radius, step, func(p point) bool {
-		return f.blastAt(p) == nil && (!ranged || f.meleeAt(at, p, nil) == nil) && f.patrolRisk(at, p, idle) == 0
+		return f.blastAt(p) == nil && (!ranged || f.meleeAt(at, p, nil) == nil) && f.safePatrolStep(at, p, idle)
 	})
 }
 

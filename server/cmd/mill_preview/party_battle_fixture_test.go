@@ -535,3 +535,49 @@ func TestDuskDrawDrill(t *testing.T) {
 		}
 	}
 }
+
+func TestLandingPatrolEscape(t *testing.T) {
+	f := marchingTrio(t)
+	f.journalAction("guide:seen")
+	bat, wolf := f.foe("mill_bat"), f.foe("wood_wolf")
+	bat.point = point{12.89, 0}
+	wolf.point, wolf.Pause = point{11, -5}, .8
+	f.warp(bat.add(point{X: 1.4}))
+	f.Members[healer] = point{11, 0}
+	f.Members[striker] = point{17, -1.5}
+	f.Target, bat.Chasing, bat.Threat[tank] = bat.ID, true, 100
+	f.Formation = "wedge"
+	f.Attack = [3]float64{5, 5, 5}
+	bat.Timer = 5
+	path := filepath.Join(t.TempDir(), "landing.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bat, wolf = g.foe("mill_bat"), g.foe("wood_wolf")
+	for tick := range 35 {
+		before := g.Members[healer]
+		pulse(g, fieldCommand{Init: tick == 0})
+		at := g.Members[healer]
+		if wolf.Chasing || at.dist(bat.point) < foeMeleeReach || tick > 0 && wolf.dist(before) < wolf.Aggro && wolf.dist(at) <= wolf.dist(before) {
+			t.Fatalf("unsafe escape at tick %d: %v to %v", tick, before, at)
+		}
+	}
+	at := g.Members[healer]
+	if d := bat.dist(at); d < 4.5 || d >= g.attackReach(healer) {
+		t.Fatal("lost healing lane", g.Members)
+	}
+	g.handoff(healer)
+	g.fight(.05)
+	if wolf.Chasing || g.Leader != healer {
+		t.Fatal("handoff pulled idle wolf")
+	}
+	if dest := os.Getenv("KITHLANDS_LANDING_FIXTURE"); dest != "" {
+		if err := f.save(dest); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
