@@ -165,7 +165,11 @@ func _place_lamp(at: Vector3, tint: Color, energy: float, street := false) -> Li
 	if _district(at.z) == 0 and RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		var falloff := 1.18 if street else 1.86
 		if _ground_family() == 1:
-			falloff += .16 * (smoothstep(2.3, 2.8, energy) if street else smoothstep(3.2, 4., energy))
+			var strength := smoothstep(2.3, 2.8, energy) if street else smoothstep(3.2, 4., energy)
+			falloff += .16 * strength
+			var filtered := Vector3(1.12, .79, .96) if street else Vector3(.96, .8, 1.48)
+			var response := Vector3.ONE.lerp(filtered, strength)
+			glow.light_color = (tint * Color(response.x, response.y, response.z)).clamp()
 		glow.set_param(Light3D.PARAM_ATTENUATION, falloff)
 	return glow
 

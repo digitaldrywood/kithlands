@@ -430,12 +430,19 @@ func _check_reef_lights(crossing: Node3D, roads: Node3D) -> void:
 		var base := .9 if street and compatibility else 1.35
 		var coast := 1.18 if street else 1.86
 		var signpost: Light3D = crossing._place_lamp(reef, Color.WHITE, 1.15, street)
-		var lamp: Light3D = crossing._place_lamp(reef, Color.WHITE, bright, street)
+		var hue := Color("58dffa") if street else Color("f7ac3e")
+		var lamp: Light3D = crossing._place_lamp(reef, hue, bright, street)
 		var inland: Light3D = crossing._place_lamp(Vector3(480., 2., -40.), Color.WHITE, bright, street)
 		var swamp: Light3D = roads._place_lamp(Vector3(0., 2., 160.), Color.WHITE, bright, street)
 		var dim := signpost.get_param(Light3D.PARAM_ATTENUATION)
 		var falloff := lamp.get_param(Light3D.PARAM_ATTENUATION)
 		_check(is_equal_approx(dim, coast if compatibility else base), "Dim marker light changed")
+		_check(signpost.light_color == Color.WHITE and inland.light_color == Color.WHITE and swamp.light_color == Color.WHITE, "Tint leaked outside strong reef lights")
+		if compatibility:
+			_check(lamp.light_color.g < hue.g and lamp.light_color.b <= 1., "Reef highlight compression")
+			_check(lamp.light_color.b <= hue.b if street else lamp.light_color.b > hue.b, "Reef highlight hue")
+		else:
+			_check(lamp.light_color == hue, "Native lamp tint changed")
 		_check(falloff > dim if compatibility else is_equal_approx(falloff, base), "Strong reef light falloff")
 		_check(is_equal_approx(inland.get_param(Light3D.PARAM_ATTENUATION), base), "Reef lighting reached inland")
 		_check(is_equal_approx(swamp.get_param(Light3D.PARAM_ATTENUATION), dim), "Reef lighting reached Brine")
