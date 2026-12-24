@@ -3493,7 +3493,6 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		game.camera.global_position = room.to_global(Vector3(.69, 3.05, .94))
 		_focus_study(target)
 		room.follow(room.global_position)
-		room._hint.hide()
 	elif _interiors:
 		var room: Node3D = game.region._hall
 		if place in ["mira", "rook", "kest"]:
@@ -3559,7 +3558,6 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 				game.camera.global_position = room.to_global(Vector3(3.82, 4.3, -9.78))
 				_focus_study(target)
 				room.follow(room.global_position)
-				room._hint.hide()
 				if room._walls.Gallery.visible or not room._axle.visible:
 					push_error("Missing cutaway at " + place)
 					_failed = true

@@ -1004,6 +1004,9 @@ func _run() -> void:
 			id + " lost supports during cutaway"
 		)
 		camera.global_position = room.to_global(Vector3(0., 3., 0.))
+		room.refresh({"read": "legacy_" + id + "_3", "complete": false, "name": id, "mode": "dials", "values": [0, 1, 2], "hint": id}, false)
+		room.follow(room.global_position)
+		_check(room._hint.is_visible_in_tree(), id + " missing puzzle hint")
 		for i in 3:
 			var console: Dictionary = region.prologues[id].consoles[i]
 			var handle: Vector3 = region._heritage._nodes[i].global_position
@@ -1011,10 +1014,22 @@ func _run() -> void:
 			_check(handle.distance_to(console.work_spot) < .002, id + " misplaced console target")
 			camera.look_at(handle + Vector3.UP)
 			var hit := camera.unproject_position(handle + Vector3.UP * .5)
+			var label_bounds := preload("res://field_sign.gd").caption_bounds(camera, room._labels[i])
 			var caption := camera.unproject_position(room._labels[i].global_position)
+			var edge := label_bounds.get_center() + Vector2.UP * label_bounds.size.y * .42
 			_check(room.pick(camera, hit, [console.id], false) == console.id, id + " missed pedestal")
 			_check(room.pick(camera, caption, [console.id], true) == console.id, id + " missed caption")
 			_check(room.pick(camera, hit, [], false) == "", id + " inactive pedestal")
+			_check(room.pick(camera, edge, [console.id], true) == console.id, id + " missed label edge")
+			const HUD_LAYER := preload("res://field_sign.gd").HUD_LAYER
+			camera.set_cull_mask_value(HUD_LAYER, false)
+			_check(room.pick(camera, edge, [console.id], true) == "", id + " culled caption picked")
+			room.follow(room.global_position)
+			_check(not room._hint.visible and not room._labels[i].visible, id + " puzzle HUD still visible")
+			_check(room.pick(camera, hit, [console.id], true) == console.id, id + " hidden HUD blocked pedestal")
+			camera.set_cull_mask_value(HUD_LAYER, true)
+			room.follow(room.global_position)
+			_check(room._hint.visible and room._labels[i].visible, id + " puzzle HUD failed to return")
 		camera.global_transform = previous_camera
 		room.follow(room.to_global(Vector3.BACK * 10.))
 		var sheltered: Array[MeshInstance3D] = [

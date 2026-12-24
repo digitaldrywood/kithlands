@@ -165,12 +165,16 @@ async function run() {
     assert(Math.hypot(next.x - rear.handle.x, next.z - rear.handle.z) > 2.3);
     assert(after.nearby.some((s) => s.id === id));
     await shot("blocked");
+    await page.keyboard.press("h");
+    await shot("hidden");
     if (hero === "brin") {
       const activated = frame((f) => f.legacy.values[1] === 1);
       await press([589, 264]);
       await activated;
-      await shot("chain");
+      await shot("hidden-chain");
     }
+    await page.keyboard.press("h");
+    await shot(hero === "brin" ? "chain" : "restored");
     assert.deepEqual(errors, []);
     console.log("PASS", hero, after.legacy);
     return;

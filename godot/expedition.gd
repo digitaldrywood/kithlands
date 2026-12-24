@@ -1355,8 +1355,9 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	nearest = minf(nearest, range_pixels)
 	for id in markers:
 		var marker: Sign = markers[id]
+		var shown := marker.visible and bool(marker.layers & camera.cull_mask)
 		if (
-			not marker.visible
+			not shown
 			and (id not in state.available or marker.position.distance_to(center) > 7.4)
 		):
 			continue
@@ -1368,9 +1369,9 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		)
 		if id in supplies:
 			distance = INF
-		if marker.visible and marker.text and Sign.caption_bounds(camera, marker).has_point(mouse):
+		if shown and marker.text and Sign.caption_bounds(camera, marker).has_point(mouse):
 			distance = 0.
-		if not marker.visible and id not in supplies:
+		if not shown and id not in supplies:
 			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
 				mouse
 			)

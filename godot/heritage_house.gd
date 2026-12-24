@@ -1,6 +1,7 @@
 extends Node3D
 ## An optional walk-in restoration. The server owns the puzzle, physical
 ## approach and reward. The animation and dial readout use its snapshot.
+const Sign := preload("res://field_sign.gd")
 const BEARING := Vector3(0., 2.88, -2.97)
 const MACHINERY := """
 shader_type spatial;
@@ -152,7 +153,7 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 		stone.material_override = mat
 		_nodes.append(stone)
 		var label := Label3D.new()
-		label.layers = preload("res://field_sign.gd").HUD_MASK
+		label.layers = Sign.HUD_MASK
 		add_child(label)
 		label.position = stone.position + Vector3.UP * .74
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -192,7 +193,7 @@ func pick(camera: Camera3D, mouse: Vector2, available: Array, touch: bool) -> St
 		var site: String = label.get_meta("site")
 		if site not in available:
 			continue
-		if label.visible and preload("res://field_sign.gd").caption_bounds(camera, label).has_point(mouse):
+		if label.visible and (label.layers & camera.cull_mask) and Sign.caption_bounds(camera, label).has_point(mouse):
 			return site
 		var stone := _nodes[i]
 		var pedestal := AABB(Vector3(-.38, -1.28, -.38), Vector3(.76, .96, .76))
@@ -233,8 +234,10 @@ func follow(point: Vector3) -> void:
 		(absf(p.x) < 5.3 + pad and absf(p.z) < 4.35 + pad)
 		or (absf(p.x) < 1.62 + pad and p.z > 4 and p.z < 6.8 + pad)
 	)
-	_hint.visible = inside and not _combat and not _hint.text.is_empty()
-	if inside:
+	var camera := get_viewport().get_camera_3d()
+	var show_hud := inside and not _combat and (not camera or camera.get_cull_mask_value(Sign.HUD_LAYER))
+	_hint.visible = show_hud and not _hint.text.is_empty()
+	if _hint.visible:
 		var size := get_viewport().get_visible_rect().size
 		_hint.position = Vector2(size.x * .232, size.y * .085)
 		_hint.size = Vector2(size.x * .536, 48.)
@@ -243,9 +246,8 @@ func follow(point: Vector3) -> void:
 	_light.light_energy = (2.7 if _running else 1.9) * _lamp_gain
 	for label in _labels:
 		label.visible = (
-			inside and not _combat and not _running and label.position.distance_to(p) < 5.9
+			show_hud and not _running and label.position.distance_to(p) < 5.9
 		)
-	var camera := get_viewport().get_camera_3d()
 	var eye := to_local(camera.global_position) if camera else Vector3.BACK * 8.
 	var through := not inside and preload("res://council_house.gd").camera_in_room(
 		eye, p, Vector2(5.37, 4.37), _roof.visible
