@@ -112,16 +112,21 @@ func (f *fieldSession) mendTimers(delay float64) map[string]float64 {
 	return timers
 }
 
+func (f *fieldSession) mendPreview(delay float64) *fieldSession {
+	if timers := f.mendTimers(delay); timers != nil {
+		preview := *f
+		preview.Cooldowns = timers
+		return &preview
+	}
+	return f
+}
+
 func (f *fieldSession) projectMend(i int, automatic bool, patient string) [enemyID]int {
 	return f.projectMendAfter(i, automatic, patient, 0)
 }
 
 func (f *fieldSession) projectMendAfter(i int, automatic bool, patient string, delay float64) (gain [enemyID]int) {
-	if timers := f.mendTimers(delay); timers != nil {
-		preview := *f
-		preview.Cooldowns = timers
-		f = &preview
-	}
+	f = f.mendPreview(delay)
 	level := f.heroLevel(f.Lineup[i])
 	amounts := f.mendAmountsFor(i, level, f.signatures(), automatic, patient)
 	projected := f.projectHealing(i, amounts, f.incomingNectar(i, automatic, delay))

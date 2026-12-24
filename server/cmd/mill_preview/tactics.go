@@ -491,8 +491,11 @@ func (f *fieldSession) assistAfterOrders(dt float64, focus *foeState, ordered [e
 				if custom {
 					threshold = profile.Heal
 				}
-				inTime := func(impact float64) bool {
-					return impact < skill.Duration+combatStep && f.basicReadyBeforeImpact(i, dt, impact)
+				inTime := func(impact float64) (float64, bool) {
+					if impact >= skill.Duration+combatStep {
+						return 0, false
+					}
+					return f.recoveryDelay(i, f.Attack[i], dt, impact)
 				}
 				if f.healRescue(i, f.heroLevel(f.Lineup[i]), threshold, true, inTime) >= 0 {
 					break
@@ -615,21 +618,33 @@ func (f *fieldSession) basicReadyBeforeImpact(i int, dt, impact float64) bool {
 }
 
 func (f *fieldSession) recoveredBeforeImpact(i int, remaining, dt, impact float64) bool {
+	_, ready := f.recoveryDelay(i, remaining, dt, impact)
+	return ready
+}
+
+func (f *fieldSession) recoveryDelay(i int, remaining, dt, impact float64) (float64, bool) {
 	if remaining <= 0 {
-		return true
+		return 0, true
 	}
 	_, _, _, haste, _ := f.memberBonuses(i)
 	remaining -= dt * f.attackSpeed(i, haste, f.Haste > 0)
-	for elapsed := combatStep; remaining > 0 && elapsed+impactTolerance < impact; elapsed += combatStep {
+	elapsed := 0.
+	for remaining > 0 && elapsed+combatStep+impactTolerance < impact {
+		elapsed += combatStep
 		remaining -= combatStep * f.attackSpeed(i, haste, f.Haste > elapsed+impactTolerance)
 	}
-	return remaining <= 0
+	return elapsed, remaining <= 0
 }
 
-func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime func(float64) bool) int {
+func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime func(float64) (float64, bool)) int {
 	return f.rescuePatient(i, func(j int, w rescueWindow) bool {
-		if inTime != nil && !inTime(w.at) {
-			return false
+		caster := f
+		if inTime != nil {
+			delay, ready := inTime(w.at)
+			if !ready {
+				return false
+			}
+			caster = f.mendPreview(delay)
 		}
 		hp, maxHP := f.Progress.HP[j], f.member(f.Progress, j).MaxHP
 		if hp >= maxHP || hp*100 > threshold*maxHP {
@@ -646,7 +661,7 @@ func (f *fieldSession) healRescue(i, level, threshold int, basic bool, inTime fu
 				intercede = f.rules.Apprentice["oath"].Seconds
 			}
 		}
-		return w.survives(f, j, f.healthAfterMend(i, j, amount), intercede)
+		return w.survives(f, j, caster.healthAfterMend(i, j, amount), intercede)
 	})
 }
 

@@ -184,6 +184,45 @@ func TestBasicHealRecoveryWindow(t *testing.T) {
 	}
 }
 
+func TestBasicHealAfterWound(t *testing.T) {
+	for _, wound := range []float64{.24, .26} {
+		f := aidBehindWall(t)
+		e := &f.Foes[0]
+		f.Members[tank] = point{X: 2, Z: -2}
+		f.world.Patrols[0].point = e.point
+		e.Level = 6
+		f.markCast(e, "Strike", .6, 1, f.Members[striker])
+		hit := f.incomingDamage(e, striker, f.announcedPower(e), true, false)
+		heal := f.baseHealing(healer, basicHealAmount(f.heroLevel(f.Lineup[healer])))
+		hp := hit - heal + 1
+		if hp <= 0 || heal <= 0 || hit >= f.member(f.Progress, striker).MaxHP {
+			t.Fatal("expected a survivable hit after healing", hit, heal, hp)
+		}
+		f.Progress.HP[striker] = hp
+		p := f.profilePair(healer).Normal
+		p.Heal = 80
+		setProfile(t, f, healer, "normal", p)
+		f.Cooldowns["wound:"+f.Lineup[striker]] = wound
+		f.Attack[healer] = .24
+		f.fight(combatStep)
+		if wound > .25 {
+			if f.Support[healer].ID != "mend" {
+				t.Fatal("expected Mend when the wound lasts through the basic heal")
+			}
+			continue
+		}
+		if f.Support[healer].ID != "" {
+			t.Fatal("started a slow cast despite a timely basic heal", f.Support[healer])
+		}
+		for range 11 {
+			f.fight(combatStep)
+		}
+		if e.Remaining > 0 || f.Progress.HP[striker] != 1 {
+			t.Fatal("missed the recovery window", f.Progress.HP, e.Remaining)
+		}
+	}
+}
+
 func TestBasicHealRescue(t *testing.T) {
 	for _, mode := range []string{"lethal", "late mend", "timely mend", "safe", "blocked", "miss", "threshold", "too strong", "direct"} {
 		t.Run(mode, func(t *testing.T) {
