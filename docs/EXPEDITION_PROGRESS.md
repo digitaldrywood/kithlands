@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Wolf elbows and wrists
+
+At 72340122 a wolf folds its wrist on recovery, bends the elbow back and slides its shoulder beneath the fur when it reaches forward. [Metal](proofs/expedition-elbows-Fl61XIAA/metal.webp) and [Chrome](proofs/expedition-elbows-Fl61XIAA/chrome.webp) show the same eight poses with the skeleton reset above and active below. The native comparison now lets the camera settle for three frames before the first capture. The initial control had shown paws before the legs rendered. The [bite](proofs/expedition-elbows-Fl61XIAA/bites.webp) shows the windup, one contact and recovery on Mac above and Chrome below. All 19 pairs matched on camera and sample data.
+
+The [360-frame run](proofs/expedition-elbows-Fl61XIAA/run.csv) measures the left foreleg during the standard wolf’s 60 Hz turn, attack and stop. Applying the rigid leg transform to each authored segment changed its length by up to 18.95%. The fitted skeleton’s maximum relative error was under 0.000001. The shoulder moved up to 9.4 cm beneath the fur and the wrist stayed within 0.04 mm of the paw attachment. Across 48 animation samples the elbow excursion was 49.2° on the standard wolf and 43.9° on the guardian.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" and repeat for field_landing_test.gd and field_loot_pose_test.gd with -- --edges on the last command. The landing checks now apply every weighted bone to each skinned vertex. Ten families passed on three continuous grades and in 960 ramp cases. Run FIELD_PROFILE=1 FIELD_WOLF_FIT=1 with PROFILE_OUT set for native captures and FIELD_WOLF_FIT=1 node client/e2e/expedition-benchmark.mjs PORT on a separate profile export. All 880 client tests and npm run build passed.
+
 ## December 24 · Arrows and Mirror Ward
 
 [Mac](proofs/expedition-mirror-NtfWmXrX/live.webp) and [Chrome](proofs/expedition-mirror-NtfWmXrX/chrome.webp) show a Pine Hunter trading shots with a Copper Thief at 5.4 m. On Mac the second row uses reduced motion. In Chrome the bottom row shows arrival and recoil. At 372fdd07 the controlled arrow looked right but live shots used the green hunter burst. The server calls a ranged striker’s ordinary shot spark. At 3ea618b1 a single arrow leaves a short shaft pointing back toward the shooter. A shot with a bounce retains the hunter burst.
