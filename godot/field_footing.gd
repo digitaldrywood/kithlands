@@ -17,6 +17,7 @@ var _arenas: Array[Rect2] = []
 var grades: Array[RefCounted] = []
 var dressing: RefCounted
 var _town := {}
+var _repaired := {}
 var _land := {}
 var _pending_town := {}
 var _pending_land := {}
@@ -87,13 +88,25 @@ func _rasterize(mesh: Mesh, transform: Transform3D, grid: Dictionary) -> void:
 						grid[cell] = maxf(p.y, grid.get(cell, 0.))
 
 
+func repair(boards: Array, restored: bool) -> void:
+	_support.clear()
+	var cells := {}
+	for board: MeshInstance3D in boards:
+		_rasterize(board.mesh, board.transform, cells)
+	if restored:
+		_repaired.merge(cells, true)
+	else:
+		for cell in cells:
+			_repaired.erase(cell)
+
+
 func _height(cell: Vector2i) -> float:
 	var tile := Vector2i(floori(cell.x / (4. * SCALE)), floori(cell.y / (4. * SCALE)))
 	if _pending_town.has(tile):
 		_resolve(tile, _pending_town, _town)
 	if _pending_land.has(tile):
 		_resolve(tile, _pending_land, _land)
-	return maxf(_land.get(cell, 0.), _town.get(cell, 0.))
+	return maxf(_repaired.get(cell, 0.), maxf(_land.get(cell, 0.), _town.get(cell, 0.)))
 
 
 func _supported(cell: Vector2i) -> float:

@@ -73,6 +73,7 @@ class TerrainTile:
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
+	residents.elevation = footing.resident_height
 	add_child(residents)
 	_world = world
 	_weather = weather
@@ -269,7 +270,10 @@ func _sync() -> void:
 		if marker.has("damaged"):
 			marker.damaged.visible = not repaired.has(id)
 		if marker.has("fixed"):
-			marker.fixed.visible = repaired.has(id)
+			var restored := repaired.has(id)
+			if marker.has("boards") and marker.fixed.visible != restored:
+				footing.repair(marker.boards, restored)
+			marker.fixed.visible = restored
 		if marker.has("cage"):
 			marker.cage.visible = not rescued.has(id)
 			marker.actor.captive = marker.cage.visible
@@ -889,6 +893,8 @@ func _landmark(site: Dictionary) -> void:
 			lamp(x, z - 2, Color(LIGHTS[band]), 3.15)
 		"bridge":
 			marker.fixed = Node3D.new()
+			marker.fixed.hide()
+			marker.boards = []
 			add_child(marker.fixed)
 			for i in range(-3, 4):
 				for j in [-1, 1]:
@@ -898,6 +904,9 @@ func _landmark(site: Dictionary) -> void:
 					board.material_override = _outdoor_floors.Planks
 					if abs(i) <= 1:
 						board.reparent(marker.fixed, false)
+						marker.boards.append(board)
+					else:
+						footing.place(board.mesh, board.transform, false)
 			for i in [-1, 1]:
 				place("Watch", x + 3.48 * i, z - 4.66, .5, 0)
 			marker.damaged = prop("Cache", x + side, z - 2.37)

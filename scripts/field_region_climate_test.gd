@@ -469,6 +469,14 @@ func _check_restored_lamps(crossing: Node3D) -> void:
 	var rescues := ["cf03", "cf07", "cf11"]
 	for count in [0, 1, 2, 3, 0]:
 		crossing.refresh({"frontier": {"rescued": rescues.slice(0, count), "repaired": repairs.slice(0, count)}})
+		var center: Vector3 = crossing._markers.cf13.position
+		for side: float in [-.68, 0., .68]:
+			for i in range(-3, 4):
+				var point := center + Vector3(2.04 * i, 0., side)
+				var expected := .04538 if count == 3 or absi(i) > 1 else 0.
+				var height: float = crossing.footing.sample(point)
+				_check(absf(height - expected) < .001, "Repair %d board %s got %.4f expected %.4f" % [count, point, height, expected])
+				_check(is_zero_approx(crossing.footing.height(point)), "Deck applied twice")
 		for i in 3:
 			var beacon: Node3D = crossing._markers.cf01.lights[i]
 			var fixed: Node3D = crossing._markers[repairs[i]].fixed
@@ -506,6 +514,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	packet.place = "brine"
 	climate.update(at, "", true, false, packet)
 	_check(_terrain_layer(vale) == Vector4.ZERO, "Vale deposits carried onto the Far Roads")
+	roads.footing = region.footing
 	roads.setup({"wilderness": {"x": 0, "z": 381, "w": 218, "d": 530}, "areas": []}, climate.environment)
 	roads._terrain_kit()
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_wilderness.json"))
@@ -593,7 +602,10 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	_check(snow.y > 0. and _terrain_layer(ground) == snow, "Same-minute return lost Rime snow")
 	packet.place = "vale"
 	packet.weather = "Storm"
+	crossing.footing = region.footing
 	crossing.setup({"frontier": {"x": 480, "z": 0, "w": 160, "d": 320}, "areas": []}, climate.environment)
+	for land in [roads, crossing]:
+		_check(land.residents.elevation == region.footing.resident_height, "Resident footing differs from party")
 	crossing._terrain_kit()
 	var valley := Region.KIT.instantiate()
 	var lodge: Mesh = valley.get_node("Lodge").mesh
@@ -605,6 +617,8 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	for z in [-40., 120.]:
 		crossing._route({"x": 480., "z": z, "w": 50., "d": 10.})
 	crossing._route({"x": 520., "z": -40., "w": 10., "d": 50.})
+	for center in [Vector3(480., 0., -40.), Vector3(520., 0., -40.)]:
+		_check(absf(region.footing.sample(center) - .03) < .001, "Causeway lost the wood surface")
 	var lengths := [0, 0]
 	for key in crossing.batches:
 		if key[0] != "Planks":

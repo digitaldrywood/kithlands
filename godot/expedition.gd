@@ -1473,6 +1473,7 @@ func prepare_world(data: Dictionary) -> void:
 		region.residents.configure(world)
 	frontier = load("res://frontier.gd").new()
 	add_child(frontier)
+	frontier.footing = region.footing
 	frontier.setup(world, weather)
 	wilderness = load("res://wilderness.gd").new()
 	add_child(wilderness)

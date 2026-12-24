@@ -17,6 +17,7 @@ var _growth := FastNoiseLite.new()
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
+	residents.elevation = footing.resident_height
 	add_child(residents)
 	_world = world
 	_weather = weather

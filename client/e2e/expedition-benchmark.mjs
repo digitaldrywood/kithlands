@@ -154,7 +154,8 @@ const roots = process.env.FIELD_ROOTS === "1";
 const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
 const landings = process.env.FIELD_LANDINGS === "1";
-const paving = landings || process.env.FIELD_PAVING === "1";
+const deckWalk = process.env.FIELD_DECK_WALK === "1";
+const paving = deckWalk || landings || process.env.FIELD_PAVING === "1";
 const roadDoors = process.env.FIELD_ROAD_DOORS === "1";
 const trackWeather =
   paving || roadDoors || process.env.FIELD_TRACK_WEATHER === "1";
@@ -1452,6 +1453,7 @@ async function capture(dir) {
         (tideClock >= 0 ? "&tide_clock=" + tideClock : "") +
         (galleries ? "&galleries=1" : "") +
         (landings ? "&landings=1" : paving ? "&paving=1" : "") +
+        (deckWalk ? "&deck_walk=1" : "") +
         (roadDoors ? "&road_doors=1" : "") +
         (trackWeather ? "&track_weather=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")

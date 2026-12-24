@@ -18,6 +18,7 @@ var _road_doors := OS.get_environment("FIELD_ROAD_DOORS") == "1"
 var _facades := _road_doors or OS.get_environment("FIELD_FACADES") == "1"
 var _landings := OS.get_environment("FIELD_LANDINGS") == "1"
 var _paving := _landings or OS.get_environment("FIELD_PAVING") == "1"
+var _deck_walk := OS.get_environment("FIELD_DECK_WALK") == "1"
 var _track_weather := _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _tide_clock := int(OS.get_environment("FIELD_TIDE_CLOCK")) if OS.has_environment("FIELD_TIDE_CLOCK") else -1
@@ -638,6 +639,7 @@ func _tour() -> void:
 		_facades = _road_doors or "facades=1" in flags
 		_landings = "landings=1" in flags
 		_paving = _landings or "paving=1" in flags
+		_deck_walk = "deck_walk=1" in flags
 		_track_weather = _facades or _paving or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_confluence = "confluence=1" in flags
@@ -2922,7 +2924,9 @@ func _beyond_study() -> void:
 		anchors.clear()
 		for id in fronts:
 			var front: Vector3 = fronts[id]
-			if _landings:
+			if _paving and _deck_walk and id in ["brin", "oren"]:
+				anchors[id] = Vector2(front.x, front.z + (.68 if id == "brin" else 0.))
+			elif _landings:
 				anchors[id] = Vector2(front.x + 3.9, front.z + 2.1)
 			else:
 				anchors[id] = Vector2(front.x, front.z + (-5. if id in ["vale", "rime"] else 5.))
@@ -3072,9 +3076,25 @@ func _beyond_study() -> void:
 					_failed = true
 					return
 				target.z -= 1.4
+		var walker = null
+		var was_processing := false
+		if _paving and _deck_walk and place in ["brin", "oren"]:
+			var lead: Dictionary = game.state.party[int(game.state.leader)]
+			walker = game.actors[lead.id]
+			was_processing = walker.is_processing()
+			walker.set_process(false)
+			walker.rotation.y = PI * .5
+			walker._stride.reset(walker.position)
+			for frame in 30:
+				walker._process(1. / 60.)
+			game.weather.track(game.state, game.actors)
+			target = Vector3(anchor.x, .30, anchor.y)
+			print("PROFILE deck ", place, " at ", walker.position, " height ", walker.ground.sample(walker.position))
 		for view in angles:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
-			if _landings:
+			if walker:
+				eye = Vector3(.66, .22, 1.6)
+			elif _landings:
 				eye = Vector3(5., 6.1, 8.4)
 			elif _paving:
 				eye = Vector3(-2.4, 2.8, 3.6) if place in ["brin", "oren", "vale"] else Vector3(1.6, 1.7, 2.1)
@@ -3120,9 +3140,18 @@ func _beyond_study() -> void:
 			report.change = 840
 			report.weather = {"fenn": "Swell", "clinker": "Ash", "rime": "Snow", "rowan": "Rain"}.get(district, "Storm")
 			game.climate.update(game.center, "", true, false, report)
+			if walker:
+				for frame in 12:
+					if frame % 6 == 0:
+						walker._stride.sample()
+						walker.goal += Vector3.RIGHT * .23
+					walker._process(1. / 60.)
+				game.weather.track(game.state, game.actors)
 			await get_tree().create_timer(1.2).timeout
 			await RenderingServer.frame_post_draw
 			await _capture_climate(place, "weather", active)
+		if walker:
+			walker.set_process(was_processing)
 
 
 func _slope_camera(place: String, view: String) -> Vector3:
