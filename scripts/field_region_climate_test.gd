@@ -191,7 +191,13 @@ func _lighting_at(climate: Climate, packet: Dictionary, at: Vector3, id := "") -
 	var sky: Environment = climate.environment.sky
 	var light := sun.light_color
 	var fill := sky.ambient_light_color
+	var grade := sky.adjustment_color_correction as GradientTexture1D
+	var shadow := grade.gradient.sample(.25)
+	var highlight := grade.gradient.sample(.81)
 	return {
+		"grade_shadow": Vector3(shadow.r, shadow.g, shadow.b),
+		"grade_highlight": Vector3(highlight.r, highlight.g, highlight.b),
+		"saturation": Vector3.ONE * sky.adjustment_saturation,
 		"rotation": sun.rotation_degrees,
 		"sun": Vector3(light.r, light.g, light.b),
 		"ambient": Vector3(fill.r, fill.g, fill.b),
@@ -215,11 +221,20 @@ func _check_crossings(climate: Climate) -> void:
 			reference[id] = _lighting_at(climate, packet, Vector3.ZERO, id)
 			for hero in ["fenn", "rook"]:
 				_check(is_equal_approx(climate.influence(hero), float(hero == id)), id + " homeland light")
+		var island := {}
+		for i in districts.size():
+			var id: String = districts[i]
+			var sample := _lighting_at(climate, packet, Vector3(480., 0., i * 80. - 120.))
+			var grove_day := id == "oren" and scene == "sun" and RenderingServer.get_current_rendering_method() == "gl_compatibility"
+			for key in sample:
+				var tuned: bool = grove_day and key in ["grade_shadow", "grade_highlight"]
+				_check(sample[key].is_equal_approx(reference[id][key]) != tuned, scene + " island " + id + " " + key)
+			island[id] = sample
 		var arrival := {}
 		for index in crossings.size():
 			var center: Vector3 = crossings[index]
-			var start: Dictionary = reference[districts[index]]
-			var finish: Dictionary = reference[districts[index + 1]]
+			var start: Dictionary = island[districts[index]]
+			var finish: Dictionary = island[districts[index + 1]]
 			var forward := {}
 			for direction: float in [1., -1.]:
 				var previous: Dictionary = start if direction > 0. else finish
@@ -254,7 +269,7 @@ func _check_crossings(climate: Climate) -> void:
 			var home := _lighting_at(climate, packet, Vector3.ZERO, districts[index + 1])
 			var back := _lighting_at(climate, packet, center)
 			for key in mid:
-				_check(home[key].is_equal_approx(finish[key]), "Crossing leaked into homeland " + key)
+				_check(home[key].is_equal_approx(reference[districts[index + 1]][key]), "Crossing leaked into homeland " + key)
 				_check(back[key].is_equal_approx(mid[key]), "Teleport changed crossing " + key)
 	print("Checked three Confluence crossings in both directions at noon, moonlight and two live night fronts")
 

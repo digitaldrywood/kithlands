@@ -152,6 +152,27 @@ const GRADES := {
 	]
 }
 var _curves: Dictionary[String, GradientTexture1D] = {}
+var _island_day := false
+var _crossing_curve: GradientTexture1D
+const GROVE_DAY := ["030608", "161d20", "404b4e", "7a8181", "c2cdd0", "f9fdfd"]
+
+
+func _curve(place: String, compatibility: bool) -> GradientTexture1D:
+	var grove := compatibility and _island_day and place == "oren"
+	var key := "grove_day" if grove else place
+	if not _curves.has(key):
+		var curve := Gradient.new()
+		var colors := PackedColorArray()
+		var stops: Array = GROVE_DAY if grove else GRADES[place][int(compatibility)]
+		for color in stops:
+			colors.append(Color(color))
+		curve.colors = colors
+		curve.offsets = PackedFloat32Array([0., .10, .25, .5, .81, 1.])
+		var texture := GradientTexture1D.new()
+		texture.width = 256
+		texture.gradient = curve
+		_curves[key] = texture
+	return _curves[key]
 
 
 func _grade(sky: Environment) -> void:
@@ -163,20 +184,23 @@ func _grade(sky: Environment) -> void:
 	if place not in GRADES:
 		sky.adjustment_color_correction = null
 		return
-	if not _curves.has(place):
-		var curve := Gradient.new()
-		var colors := PackedColorArray()
-		for color in GRADES[place][int(compatibility)]:
-			colors.append(Color(color))
-		curve.colors = colors
-		curve.offsets = PackedFloat32Array([0., .10, .25, .5, .81, 1.])
-		var texture := GradientTexture1D.new()
-		texture.width = 256
-		texture.gradient = curve
-		_curves[place] = texture
-	sky.adjustment_color_correction = _curves[place]
+	var grade := _curve(place, compatibility)
 	if compatibility:
 		sky.adjustment_saturation = .74 if active == "rook" else .77
+	if neighbor_weight > 0. and neighbor in GRADES:
+		if not _crossing_curve:
+			_crossing_curve = GradientTexture1D.new()
+			_crossing_curve.gradient = grade.gradient.duplicate()
+		var colors := grade.gradient.colors
+		var other := _curve(neighbor, compatibility).gradient.colors
+		for i in colors.size():
+			colors[i] = colors[i].lerp(other[i], neighbor_weight)
+		_crossing_curve.gradient.colors = colors
+		grade = _crossing_curve
+		if compatibility:
+			sky.adjustment_saturation = .77 - .03 * influence("rook")
+	if sky.adjustment_color_correction != grade:
+		sky.adjustment_color_correction = grade
 
 
 func setup(weather: Node3D) -> void:
@@ -234,6 +258,9 @@ func update(
 	var place: String = report.get("place", "")
 	var road := place if place == "delta" or ROAD_LIGHT.has(place) else ""
 	var added := ground_weather.register_surfaces(environment.surfaces)
+	var island_day := pos.x > 400. and road.is_empty() and look == 1 and not sheltered
+	var grade_changed := _island_day != island_day or previous_weight != neighbor_weight or previous_neighbor != neighbor
+	_island_day = island_day
 	var changed: bool = added or not initialized or road != district or zone != active or look != environment.current
 	if changed:
 		initialized = true
@@ -242,7 +269,9 @@ func update(
 		environment.current = look
 		active = zone
 		change()
-	if changed or sheltered != indoors or previous_weight != neighbor_weight or previous_neighbor != neighbor:
+	elif grade_changed:
+		_grade(environment.sky)
+	if changed or sheltered != indoors or grade_changed:
 		var fill := look == 1 and not sheltered and road.is_empty() and RenderingServer.get_current_rendering_method() == "gl_compatibility"
 		environment.sun.shadow_opacity = lerpf(_shadow(zone, fill), _shadow(neighbor, fill), neighbor_weight)
 	if report:
