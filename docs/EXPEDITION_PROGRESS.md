@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 24 · A point at level five
+
+At 985559c7 the fourth point arrives at 224 training XP. The fifth still arrives on reaching level 6 at 350 XP. Characters with 224 through 402 XP gain a point automatically. Everyone at 403 XP or above keeps the same total. A fresh character earns at least one point at each level from 2 to 15, with additional awards between levels for a total of 51. Higher levels in damage tests are simulated.
+
+Before the change TestTalentEveryLevel observed three points on both sides of 224 XP. It now crosses each live level threshold and checks the available count and the learned milestone. In Chrome [level five Alden](proofs/expedition-interrupt-5HmxQKVJ/five.webp) spent all four points on Vanguard. Reload retained rank four and 8% extra strike damage. To reproduce, set KITHLANDS_PARTY_FIXTURE to a fresh file path and KITHLANDS_PACK_FIXTURE to level-five for go test ./cmd/mill_preview -run '^TestPartyFixture$' -count=1 from server. Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --level-five. From server, go test ./cmd/mill_preview -count=1 -run '^Test(Talent|AbilityRoadmap|Hybrid|Oathkeeper|Combo)' -v passed 70 tests. Both make validate-data and make balance-sim passed.
+
+## December 24 · Leaving a seated pose
+
+Before 6534ba1f switching away from seated Alden moved the root 0.779 rig units in a single frame. The command now ends immediately and the joints blend from the actual seated pose over 190 ms for a jump or 260 ms for other interruptions. [Metal jump sequences](proofs/expedition-interrupt-5HmxQKVJ/leap.webp) show the seated pose and frames 1, 6, 11, 16, 22 and 31 for Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. Use a fresh STUDIO_OUT with embedded Metal and scripts/field_emotes_test.gd -- --rise --jump.
+
+Headless field_emotes_test.gd covered 324 interruptions across nine heroes, three grades and 30, 60 and 120 Hz. It checked the first root and boot or fin step and completion after a switch, attack, jump or knockdown. The separate --edges run found up to 2.05 mm of penetration in 72 slope cases, within the 3 mm test tolerance. Headless field_jump_test.gd, npm test -- --maxWorkers=2 and npm run build passed.
+
 ## December 24 · Holding a right click
 
 [At the market](proofs/expedition-harbor-FIGpsLKz/steering.webp) the top row shows the previous build and the bottom row shows ca58d296. The three columns show a free camera orbit, a stationary right press, then a drag. The camera starts at a different bearing in each run. Compare the first two poses within each row. Alden now holds his facing until the drag begins. [Bram opens trade](proofs/expedition-harbor-FIGpsLKz/trade.webp) on release.
