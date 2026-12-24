@@ -17,12 +17,13 @@ class WingSurface:
 				points.append(point)
 			indices.append(seen[point])
 		bounds = mesh.get_aabb()
-		var radius := 0.
 		for point in points:
-			var wrist := Vector2(signf(point.x) * .39, .35)
-			radius = maxf(radius, wrist.distance_to(Vector2(point.x, point.y)) * maxf(0., absf(point.x) - .39) * 1.37)
-		bounds.position -= Vector3(radius, radius, 0.)
-		bounds.size += Vector3(radius, radius, 0.) * 2.
+			var reach := absf(point.x) - .39
+			if reach <= 0.:
+				continue
+			var radius := Vector2(reach, point.y - .35).length() * reach * 1.37
+			var extent := Vector3(radius, radius, 0.)
+			bounds = bounds.expand(point - extent).expand(point + extent)
 
 	func intersect(start: Vector3, ray: Vector3, lift: float) -> Variant:
 		if bounds.intersects_ray(start, ray) == null:
@@ -43,6 +44,13 @@ class WingSurface:
 				nearest = hit
 				distance = start.distance_squared_to(hit)
 		return nearest
+
+
+static func bind_wing(part: MeshInstance3D) -> void:
+	var mesh := part.mesh
+	if not mesh.has_meta("wing_surface"):
+		mesh.set_meta("wing_surface", WingSurface.new(mesh))
+	part.set_meta("flexible_wing", mesh.get_meta("wing_surface"))
 
 
 static func wing_depth(actor, camera: Camera3D, mouse: Vector2) -> float:
@@ -66,10 +74,7 @@ static func mesh_depth(part: MeshInstance3D, camera: Camera3D, origin: Vector3, 
 	var start := local * origin
 	var ray := local.basis * direction
 	if part.has_meta("flexible_wing"):
-		var mesh := part.mesh
-		if not mesh.has_meta("wing_surface"):
-			mesh.set_meta("wing_surface", WingSurface.new(mesh))
-		var shape: WingSurface = mesh.get_meta("wing_surface")
+		var shape: WingSurface = part.get_meta("flexible_wing")
 		var point = shape.intersect(start, ray, part.global_basis.x.normalized().y)
 		return -camera.to_local(part.to_global(point)).z if point != null else INF
 	if part.get_aabb().intersects_ray(start, ray) == null:
