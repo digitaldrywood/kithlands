@@ -91,4 +91,5 @@ void fragment() {
 		fire = mix(vec3(.002,.052,.17), vec3(.019,.87,1.56), tip) * facet;
 	}
 	EMISSION = mix(reflected, fire, flame);
+	if (OUTPUT_IS_SRGB && spirit) EMISSION = sqrt(max(EMISSION, vec3(0.)));
 }

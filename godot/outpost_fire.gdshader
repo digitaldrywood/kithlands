@@ -48,6 +48,7 @@ void fragment() {
 	if (spirit) {
 		fire = mix(vec3(.015,.21,.9), vec3(.034,1.24,1.67), core);
 		fire += vec3(.65,.23,.19) * core * core;
+		if (OUTPUT_IS_SRGB) fire = sqrt(fire);
 	}
 	ALBEDO = fire;
 	ALPHA = min(.98, body * (.57 + .43 * core) + glow * glow * .38);

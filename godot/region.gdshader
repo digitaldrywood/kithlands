@@ -232,13 +232,16 @@ void vertex(){
 		float hero_depth=-(VIEW_MATRIX*vec4(field_lead.xyz,1.)).z;
 		cutting.z=(1.-smoothstep(2.9,3.85,depth))*smoothstep(.25,1.15,hero_depth-depth);
 	}
+	if(spring){
+		cutting.xy=VERTEX.xz;
+		if(VERTEX.y>1.29 && COLOR.g>.55 && COLOR.b>.55) finish=REEF_BEACON;
+	}
 	if(spring && PROJECTION_MATRIX[3][3]<.5 && field_lead.w>0.){
 		vec3 center=MODEL_MATRIX[3].xyz;
 		vec3 eye=CAMERA_POSITION_WORLD;
 		vec3 lower=center+MODEL_MATRIX[1].xyz*.88;
 		vec3 upper=center+MODEL_MATRIX[1].xyz*2.;
 		float cover=max(view_coverage(lower,eye,PROJECTION_MATRIX,vec2(1.44,6.25)),view_coverage(upper,eye,PROJECTION_MATRIX,vec2(1.44,6.25)));
-		cutting.xy=VERTEX.xz;
 		cutting.z=smoothstep(.12,.48,cover);
 	}
 	if(framed){
@@ -1455,11 +1458,12 @@ void fragment(){
 		float spill=length(vec3(cutting.x,max(0.,cutting.w-1.16),cutting.y-2.18));
 		EMISSION+=vec3(.31,.057,.006)*(1.-smoothstep(.65,1.43,spill))*(.42+detail);
 	}
-	if(conservatory && finish==REEF_BEACON){
-		vec3 gem=cutting.xwy;
+	if((conservatory || spring) && finish==REEF_BEACON){
+		vec3 gem=spring ? (cutting.xwy-vec3(0.,1.98,0.))/vec3(.34,.68,.34) : cutting.xwy;
+		float aspect=spring ? .5 : cutting.z;
 		mat3 local_view=transpose(mat3(MODEL_MATRIX))*mat3(INV_VIEW_MATRIX);
 		vec3 normal_gem=normalize(local_view*NORMAL);
-		vec3 through=normalize((local_view*refract(-VIEW,NORMAL,.68))*vec3(1.,cutting.z,1.));
+		vec3 through=normalize((local_view*refract(-VIEW,NORMAL,.68))*vec3(1.,aspect,1.));
 		vec3 interior=gem-through*min(0.,dot(gem,through));
 		float core=1.-smoothstep(.035,.38,length(interior*vec3(1.,.62,1.))+.06*(stain-.5));
 		vec2 span_gem=abs(gem.xz);
@@ -1470,6 +1474,10 @@ void fragment(){
 		vec3 tint=mix(vec3(.012,.085,.16),vec3(.032,.54,.49),light);
 		ALBEDO=tint*.29;
 		EMISSION=tint*(.5+.43*detail)+vec3(.47,1.,.89)*(core*.94+edge*.39+reflection_gem*.53);
+		if(spring){
+			EMISSION+=vec3(.09,.24,.32)*(.45+.55*light);
+			if(OUTPUT_IS_SRGB) EMISSION=sqrt(EMISSION);
+		}
 		ROUGHNESS=.11+.06*stain;
 		SPECULAR=.65;
 	}
