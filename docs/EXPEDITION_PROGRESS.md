@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Contact shadows on timber
+
+[Chain Bridge](proofs/expedition-shadows-yvKUYKNB/brin-tuned.webp) and [the causeway](proofs/expedition-shadows-yvKUYKNB/oren-tuned.webp) show Metal, Chrome at 08d3ed29 and Chrome at ebddd883 from left to right. The top row shows standing in sun. The bottom row shows a stride in a storm. Metal uses ACES at 0.94 exposure. The compatibility renderer now takes a darker sRGB tint for the same linear shadow color. This affects the party, residents, creatures, mounts and harvest footprints.
+
+The [first conversion](proofs/expedition-shadows-yvKUYKNB/samples.csv) left [both crossings](proofs/expedition-shadows-yvKUYKNB/brin.webp) [too bright](proofs/expedition-shadows-yvKUYKNB/oren.webp) underfoot. The [final samples](proofs/expedition-shadows-yvKUYKNB/tuned.csv) measure Rec. 709 luma in eight 28 by 10 pixel areas beside the boots. Each uses a nearby patch of deck as its reference. Compared with the same Mac captures, mean absolute contrast error fell from 7.60 to 2.67 on a 0–255 scale. Seven pairs improved. The second wet bridge sample went from 1.90 to 5.50. Moving rain contributes to variation. This comparison covers the boot shader on two timber surfaces.
+
+Run the paving benchmark with FIELD_DECK_WALK=1 and FIELD_PAVING=1 on both platforms. Add FIELD_LUMA=1 to the comparison command in the paving entry below. Both revisions matched ten camera poses between native and browser builds. Headless field_jump_test.gd, field_creature_contact_test.gd and field_stride_test.gd passed.
+
 ## December 24 · Healing through a handoff
 
 [Springwell before and after](proofs/expedition-healer-uwqFvUBU/health.webp) shows the same party with Rook at 37 of 79 HP. At the top, a healthy Alden added an extra 0.37 HP to Mira’s running talent balance before Rook received healing. At the bottom, only Rook counts. One rank of Gentle hands adds 1% to the 37 HP heal. Mira restores 37 HP and keeps 0.37 toward the next heal. [Touch emulation](proofs/expedition-healer-uwqFvUBU/touch.webp) shows control passing to Rook while Mira finishes the spell.

@@ -1,0 +1,9 @@
+view,pair,Mac shadow,Mac deck,Chrome before shadow,Chrome before deck,Chrome after shadow,Chrome after deck,absolute contrast error before,absolute contrast error after
+oren-climate-near,1,23.38,50.09,12.1,51.01,28.91,56.45,12.2,0.84
+oren-climate-near,2,19.34,55.6,9.72,56.97,27.75,61.5,10.99,2.51
+oren-climate-weather,1,33.74,66.67,26.45,65.67,37.07,66.88,6.3,3.12
+oren-climate-weather,2,30.69,47.67,23.37,43.0,34.95,48.75,2.64,3.19
+brin-climate-near,1,25.54,58.27,12.02,52.11,29.81,57.8,7.35,4.74
+brin-climate-near,2,21.74,55.51,8.32,48.79,27.01,54.43,6.69,6.35
+brin-climate-weather,1,31.83,80.95,25.95,89.52,38.56,91.11,14.45,3.43
+brin-climate-weather,2,26.24,57.85,21.14,50.85,34.39,57.69,1.9,8.32
