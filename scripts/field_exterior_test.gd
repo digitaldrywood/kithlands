@@ -636,6 +636,12 @@ func _lamp_frames(out: String) -> void:
 
 
 func _check_bearing(room, sky, id: String) -> void:
+	room.follow(room.global_position)
+	var wall: MeshInstance3D = room._walls.Gallery
+	_check(wall.material_override.get_shader_parameter("indoor_finish") == true, id + " gallery wall exposed")
+	_check(wall.material_override.get_shader_parameter("wet") == 0., id + " rain behind the axle")
+	room.follow(room.to_global(Vector3.BACK * 10.))
+	_check(wall.material_override == room._outer_wall, id + " gallery facade not restored")
 	var axle: MeshInstance3D = room._axle
 	var finish: ShaderMaterial = axle.material_override
 	_check(not sky.surfaces.has(finish) and not finish.get_shader_parameter("wet"), id + " exposed machinery")

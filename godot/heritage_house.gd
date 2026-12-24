@@ -73,6 +73,8 @@ var _roof: MeshInstance3D
 var _axle: MeshInstance3D
 var _light: OmniLight3D
 var _lamp_gain := 1.
+var _outer_wall: Material
+var _inner_wall: Material
 var _nodes: Array[MeshInstance3D] = []
 var _labels: Array[Label3D] = []
 var _hint := Label.new()
@@ -101,6 +103,8 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 		. instantiate()
 	)
 	var finish := "Wood" if id in ["alden", "kest", "oren", "mira"] else "Rock"
+	_outer_wall = materials[finish]
+	_inner_wall = materials.HallWood if id == "alden" else materials["Indoor" + finish]
 	for section: String in [
 		"Deck", "Entry", "Gallery", "East", "West", "Canopy", "Mechanism", "Relics"
 	]:
@@ -130,9 +134,8 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 	_light.omni_range = 9.14
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		match id:
-			"mira", "vara": _lamp_gain = 2.1
-			"oren", "kest": _lamp_gain = 1.65
-			"sol", "alden", "brin": _lamp_gain = 1.36
+			"vara": _lamp_gain = 2.1
+			"mira", "sol": _lamp_gain = 1.36
 	for i in 3:
 		var stone := MeshInstance3D.new()
 		add_child(stone)
@@ -214,6 +217,7 @@ func follow(point: Vector3) -> void:
 		_hint.position = Vector2(size.x * .232, size.y * .085)
 		_hint.size = Vector2(size.x * .536, 48.)
 		_hint.add_theme_font_size_override("font_size", clampi(int(size.x * .013), 13, 18))
+	_walls.Gallery.material_override = _inner_wall if inside else _outer_wall
 	_light.visible = inside
 	_light.light_energy = (2.7 if _running else 1.9) * _lamp_gain
 	for label in _labels:
