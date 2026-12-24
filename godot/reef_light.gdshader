@@ -77,12 +77,15 @@ void fragment() {
 	vec3 center = t - .75 * half_span * remaining * remaining / (2. - stop);
 	float sample_depth = dot(weights,center);
 	LIGHT_VERTEX = VERTEX + normalize(VERTEX) * sample_depth;
-	vec3 scatter = OUTPUT_IS_SRGB ? vec3(1., .87, .535) : vec3(.43, .93, .92);
-	ALBEDO = scatter;
+	float strength = min(1., light) * fleck * edge.x * edge.y * camera;
+	ALBEDO = vec3(.43, .93, .92);
+	if (OUTPUT_IS_SRGB) {
+		vec2 peak = max(vec2(0.), strength - vec2(.48,.48));
+		ALBEDO = vec3(vec2(1.,.87) / (1. + vec2(.68,.38) * peak), .535);
+	}
 	float extent = dot(weights,half_span);
 	direct = mix(OUTPUT_IS_SRGB ? .74 : .54, .10, smoothstep(.92,2.4,extent));
-	ALPHA = min(1., light) * fleck * edge.x * edge.y * camera
-		* (OUTPUT_IS_SRGB ? .328 : .139);
+	ALPHA = strength * (OUTPUT_IS_SRGB ? .328 : .139);
 }
 
 void light() {
