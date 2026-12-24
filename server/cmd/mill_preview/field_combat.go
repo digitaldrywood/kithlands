@@ -538,12 +538,11 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 	}
 	f.rider = ""
 	e.Chasing = true
-	if kind == "link" {
-		e.Threat[actor] += f.damageThreat(actor, amount)
-	} else {
+	if kind != "link" {
 		power, _, _ := f.bonus(actor)
-		amount = f.attackImpact(e, actor, amount+power+f.huntImpact(e, actor), kind)
+		amount += power + f.huntImpact(e, actor)
 	}
+	amount = f.attackImpact(e, actor, amount, kind)
 	if interrupt {
 		f.stopCast(e)
 	}

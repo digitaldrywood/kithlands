@@ -418,14 +418,14 @@ func (f *fieldSession) projectAttack(i int, e *foeState, base int, kind string) 
 }
 
 func (f *fieldSession) projectWithBalance(i int, e *foeState, base int, kind string, balance *talentFractions) (int, float64) {
-	if kind == "link" {
-		return f.damageAfterWeakness(base), f.damageThreat(i, base)
+	if kind != "link" {
+		power, _, _ := f.bonus(i)
+		base += power
+		if relic := f.activeHuntRelic(e, i); relic != nil {
+			base += relic.Power
+		}
 	}
-	power, _, _ := f.bonus(i)
-	if relic := f.activeHuntRelic(e, i); relic != nil {
-		power += relic.Power
-	}
-	damage := f.strikeWithBalance(e, i, base+power, kind, balance)
+	damage := f.strikeWithBalance(e, i, base, kind, balance)
 	return f.damageAfterWeakness(damage), f.damageThreat(i, damage)
 }
 

@@ -1443,3 +1443,48 @@ func TestDazeTraining(t *testing.T) {
 	}
 	t.Fatal("missing Daze")
 }
+
+func TestTalentFollowUpScaling(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(5020)
+	for range 5 {
+		trainNode(t, f, "rook", talentIndex(1, 0))
+	}
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.Chasing = true
+	e.MaxHP, e.HP = 5000, 5000
+	p := f.profilePair(striker).Normal
+	p.Damage, p.Avoid, p.Threat = true, true, 80
+	e.Threat[tank] = 100 - tankThreat
+	e.Threat[striker] = 68
+	before := f.talentBalance(striker)
+	if f.allowFollowUp(striker, &p, e, 12) || before != f.talentBalance(striker) {
+		t.Fatal("opening hit must exceed the threat budget without spending the bonus")
+	}
+	e.Threat[striker] = 67
+	if !f.allowFollowUp(striker, &p, e, 12) {
+		t.Fatal("safe opening hit blocked")
+	}
+	for _, base := range []int{12, 100, 500} {
+		total := 0
+		for range 10 {
+			e.HP = e.MaxHP
+			damage, threat := f.projectAttack(striker, e, base, "link")
+			initial := e.Threat[striker]
+			f.hit(e, striker, base, "link")
+			if e.MaxHP-e.HP != damage || e.Threat[striker]-initial != threat {
+				t.Fatal("follow-up preview diverged from impact", damage, threat)
+			}
+			total += damage
+		}
+		if total != 11*base {
+			t.Fatalf("ten opening follow-ups at %d gave %d", base, total)
+		}
+		hp := e.HP
+		f.hit(e, striker, base, "link")
+		if hp-e.HP != base {
+			t.Fatal("opening bonus persisted after first hit")
+		}
+	}
+}
