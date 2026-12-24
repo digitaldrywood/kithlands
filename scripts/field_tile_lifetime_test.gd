@@ -65,6 +65,7 @@ func _run() -> void:
 	if not roads._sunwash:
 		push_error("Delta gateway missing on the meltwater road")
 		failed = true
+	_check_hearths(roads, frame.world.sites)
 	_check_host_lighting(roads, frame.world.sites)
 	await _check_galleries(roads, frame.world.areas)
 	_check_reflections(roads)
@@ -82,6 +83,31 @@ func _run() -> void:
 	roads.free()
 	sky.free()
 	quit(int(failed))
+
+
+func _check_hearths(roads: TestRoads, sites: Array) -> void:
+	var designs := {}
+	for site in sites:
+		if site.kind != "rest" or not site.id.ends_with("_camp"):
+			continue
+		var rack := roads.find_child(site.id + "_rack", true, false) as MeshInstance3D
+		if not rack or not rack.mesh or rack.mesh.get_surface_count() != 1 or rack.material_override != roads.materials.Market:
+			push_error("Missing camp rack at " + site.id)
+			failed = true
+			continue
+		var bounds := rack.global_transform * rack.get_aabb()
+		var pad := Vector3(site.x, rack.global_position.y, site.z)
+		var clearance := pad - bounds.get_center()
+		clearance = clearance.abs() - bounds.size * .5
+		if Vector2(maxf(clearance.x, 0.), maxf(clearance.z, 0.)).length() < 1. or bounds.size.y > 2.1:
+			push_error("Rack obstructs camp approach at " + site.id)
+			failed = true
+		var vertices: PackedVector3Array = rack.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		designs[hash(vertices)] = site.id
+		print("Hearth ", site.id, " vertices ", vertices.size(), " bounds ", bounds)
+	if designs.size() != 5:
+		push_error("Expected five distinct roadside hearths")
+		failed = true
 
 
 func _check_host_lighting(roads: TestRoads, sites: Array) -> void:

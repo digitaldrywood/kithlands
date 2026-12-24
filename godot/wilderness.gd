@@ -233,7 +233,8 @@ func _station(site: Dictionary) -> void:
 	elif site.prop == "Skiff":
 		_landing(site, band)
 	elif site.kind == "rest":
-		place("Kettle", site.x - 1.18, site.z - 1.44, 1, 0)
+		var kettle := place("Kettle", site.x - 1.18, site.z - 1.44, 1, 0)
+		preload("res://settlement_architecture.gd").hearth(self, site.id, kettle)
 		var bowl := place("Ember", site.x, site.z - 1, 0.82, 0)
 		_place_lamp(bowl * Vector3(0., 1.96, 0.), Color("ff963c"), 2.83)
 		place("Bushel", site.x + 1.13, site.z - 1.2, 0.91, 0.23)

@@ -30,8 +30,9 @@ var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
 var _works := OS.get_environment("FIELD_CAVERNS") == "works"
 var _wards := OS.get_environment("FIELD_CAVERNS") == "wards"
 var _caverns := _works or _wards or OS.get_environment("FIELD_CAVERNS") == "1"
+var _hearths := OS.get_environment("FIELD_HEARTHS") == "1"
 var _foothills := OS.get_environment("FIELD_FOOTHILLS") == "1"
-var _beyond := _foothills or _sigils or _confluence or _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
+var _beyond := _hearths or _foothills or _sigils or _confluence or _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
@@ -675,8 +676,9 @@ func _tour() -> void:
 		_works = "caverns=works" in flags
 		_wards = "caverns=wards" in flags
 		_caverns = _works or _wards or "caverns=1" in flags
+		_hearths = "hearths=1" in flags
 		_foothills = "foothills=1" in flags
-		_beyond = _foothills or _sigils or _confluence or _galleries or _caverns or _tracks or "beyond=1" in flags
+		_beyond = _hearths or _foothills or _sigils or _confluence or _galleries or _caverns or _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
@@ -3228,6 +3230,16 @@ func _beyond_study() -> void:
 			for stop in anchors.keys():
 				if not stop.begins_with("isle") or game.frontier._district(anchors[stop].y) != 0:
 					anchors.erase(stop)
+	elif _hearths:
+		anchors.clear()
+		for site in game.world.sites:
+			if site.kind == "rest" and site.id.ends_with("_camp"):
+				var key: String = site.id.trim_suffix("_camp")
+				anchors["delta" if key == "sun" else key] = Vector2(site.x, site.z)
+		if anchors.size() != 5:
+			_failed = true
+			push_error("Expected five roadside hearths")
+			return
 	elif _tracks:
 		anchors = {
 			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),
@@ -3333,7 +3345,13 @@ func _beyond_study() -> void:
 			print("PROFILE deck ", place, " at ", walker.position, " height ", walker.ground.sample(walker.position))
 		for view in angles:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
-			if _foothills and place == "vale":
+			if _hearths:
+				target = Vector3(anchor.x, game.center.y + .85, anchor.y - 1.26)
+				eye = Vector3(-4.7, 3.4, 6.5)
+				if view == "near":
+					target += Vector3(-1.18, .18, -.18)
+					eye = Vector3(-.63, .69, 3.84)
+			elif _foothills and place == "vale":
 				eye = Vector3(-6., 1.4, 9.) if view == "wide" else Vector3(4., .75, 3.)
 			elif walker:
 				eye = Vector3(.66, .22, 1.6)

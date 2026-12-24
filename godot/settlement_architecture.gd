@@ -78,6 +78,116 @@ static func build(region: Node3D, id: String, square: Vector2) -> Array[OmniLigh
 	return work._lamps
 
 
+static func hearth(region: Node3D, site: String, kettle: Transform3D) -> void:
+	var work := new(site)
+	work._cookfire(site.trim_suffix("_camp"))
+	var rack := MeshInstance3D.new()
+	rack.name = site + "_rack"
+	rack.mesh = work.finish()
+	rack.material_override = region.materials.Market
+	rack.transform = kettle
+	rack.visibility_range_end = 24.
+	region._scenery(rack)
+
+
+func _cookfire(place: String) -> void:
+	var bar := Vector3(0., 1.81, -.19)
+	var shaft := BAND if place == "clinker" else "536244" if place == "rowan" else BEAM
+	var trim := "bba88c" if place == "rime" else BRASS
+	beam(bar - X * .59, bar + X * .59, .048, shaft, -1., 7)
+	for side: float in [-1., 1.]:
+		var ankle := X * side * .495
+		var tenon := bar + X * side * .42
+		for z: float in [-.44, .32]:
+			var foot := ankle + Z * z
+			beam(foot - Y * .09, tenon + Y * .12, .047, shaft, .034)
+			beam(foot - Y * .07, foot.lerp(tenon, .09), .066, BAND, .055)
+		for shift: float in [-.058, .058, .117]:
+			var ring := tenon + X * shift * side
+			beam(ring, ring + X * side * .022, .06, trim)
+		var grip := X * side * .29 + Y * .69
+		beam(grip, grip + X * side * .08, .045, trim)
+		beam(grip + X * side * .08, grip + X * side * .04 + Y * .095, .024, BAND)
+		beam(grip + X * side * .04 + Y * .095, grip + Y * .058, .024, BAND)
+	for i in 16:
+		var a := TAU * i / 16.
+		var b := a + TAU / 16.
+		beam(Y * .775 + Vector3(cos(a), 0, sin(a)) * .279, Y * .775 + Vector3(cos(b), 0, sin(b)) * .279, .018, trim, -1., 4)
+	var spoon := Vector3(.47, 1.24, -.045)
+	beam(Vector3(.08, .765, .03), spoon, .025, "654632", .035)
+	beam(spoon, spoon + Vector3(.033, .04, 0.), .044, trim)
+	match place:
+		"brine":
+			for i in 3:
+				var tail := bar + X * (i - 1) * .23 - Y * (.21 + .10 * (i % 2))
+				beam(tail, bar + X * (i - 1) * .23, .012, "986530")
+				_smoked_fish(tail, 1. if i != 1 else -1.)
+		"clinker":
+			var skins := [["dd8235", "b75528", "f1a14c"], ["954423", "4c241b", "753523"], ["6f792e", "3b522b", "95a345"]]
+			for i in 4:
+				var spit := bar + X * (i - 1.5) * .185
+				beam(spit + Y * .085, spit - Y * .72, .018, "bba88c", .009)
+				for j in 5:
+					var center := spit - Y * (.19 + .11 * j + rng.randf_range(0., .018))
+					var radius := rng.randf_range(.063, .093)
+					crag(center, Vector3(radius, .091, .071), skins[(i + j) % 3], 6)
+		"rowan":
+			for i in 3:
+				var p := bar + X * (i - 1) * .249
+				var knot := p - Y * (.18 + .09 * (i % 2))
+				beam(p, knot, .012, BEAM)
+				for j in 12:
+					var ray := Z.rotated(Y, 2.4 * j)
+					var tip := knot + ray * rng.randf_range(.059, .15) - Y * rng.randf_range(.21, .42)
+					_folded_leaf(knot, tip, .043, ["48643d", "5a7538", "92a462"][j % 3])
+				for j in 3:
+					var bloom := knot + Z.rotated(Y, 2.1 * j) * .073 - Y * (.31 + .026 * j)
+					beam(knot, bloom, .009, "5a7538", -1., 4)
+					beam(bloom, bloom - Y * .099, .033, "b76183", .008, 5)
+				beam(knot + Y * .006, knot - Y * .046, .034, "d4a065", .051)
+		"rime":
+			for i in 3:
+				var hook := bar + X * (i - 1) * .238
+				var cup := hook - Y * (.32 + .16 * (i % 2))
+				beam(hook, cup + Y * .053, .014, "bba88c")
+				beam(cup, cup + Y * .04, .075, trim, .059)
+				beam(cup, cup - Y * .178, .073, "394456", .11, 10)
+				beam(cup - Y * .152, cup - Y * .181, .116, trim, .117, 10)
+				beam(cup - Y * .18, cup - Y * .183, .091, BAND, -1., 10)
+				beam(cup + X * .07, cup + X * .139 - Y * .035, .018, trim)
+				beam(cup + X * .139 - Y * .035, cup + X * .099 - Y * .131, .018, trim)
+		"sun":
+			for i in 3:
+				var cord := bar + X * (i - 1) * .24
+				beam(cord, cord - Y * .646, .012, BEAM)
+				for j in 5:
+					var fruit := cord - Y * (.13 + .125 * j)
+					beam(fruit, fruit - Y * .056, .092, "a52e24" if j % 2 else "a2ae48", .087, 9)
+					beam(fruit - Y * .056, fruit - Y * .06, .078, "ecd38a", -1., 9)
+					_folded_leaf(fruit, fruit + Vector3(.09 * (-1 if j % 2 else 1), .064, .082), .039, "718345")
+
+
+func _smoked_fish(tail: Vector3, side: float) -> void:
+	var spine := tail - Y * .118
+	for sign_x: float in [-1., 1.]:
+		quad(tail - Y * .044, tail + X * sign_x * .087, spine, tail - Y * .044, "bf6535")
+	var belly := spine - Y * .205
+	var head := belly - Y * .155
+	beam(spine, belly, .031, "578895", .089, 8)
+	beam(belly, head, .089, "80bec2", .067, 8)
+	beam(head, head - Y * .078, .067, "457b88", .024, 8)
+	quad(belly, spine - Y * .075 + X * .119 * side, head, belly, "bf6535")
+	for i in 3:
+		var center := belly + Y * (.019 + .042 * i)
+		var width := .086 - .012 * i
+		for face: float in [-1., 1.]:
+			beam(center - X * width * .68 + Z * width * .74 * face, center - Y * .023 + Z * width * face, .009, "306065", .005, 4)
+	for face: float in [-1., 1.]:
+		var eye := head + Z * .074 * face
+		slab(eye, Vector3(.046, .046, .027), IVORY, 0., .7)
+		slab(eye + Z * face * .015, Vector3(.031, .031, .004), BAND, 0., .7)
+
+
 func _lamp(at: Vector3, tint: String, power: float, reach: float) -> void:
 	var light := OmniLight3D.new()
 	light.position = at

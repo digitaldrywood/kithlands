@@ -180,8 +180,10 @@ const galleries = process.env.FIELD_GALLERIES === "1";
 const works = process.env.FIELD_CAVERNS === "works";
 const wards = process.env.FIELD_CAVERNS === "wards";
 const caverns = works || wards || process.env.FIELD_CAVERNS === "1";
+const hearths = process.env.FIELD_HEARTHS === "1";
 const foothills = process.env.FIELD_FOOTHILLS === "1";
 const beyond =
+  hearths ||
   foothills ||
   confluence ||
   galleries ||
@@ -426,6 +428,14 @@ async function climateFronts() {
       oren: "Fair",
       rook: "Fair",
       brin: "Fair",
+    };
+  if (hearths)
+    return {
+      brine: "Fair",
+      rowan: "Fair",
+      clinker: "Fair",
+      rime: "Fair",
+      delta: "Fair",
     };
   if (beyond)
     return {
@@ -1637,6 +1647,7 @@ async function capture(dir) {
         (roots ? "&roots=1" : "") +
         (rails ? "&rails=1" : "") +
         (beyond ? "&beyond=1" : "") +
+        (hearths ? "&hearths=1" : "") +
         (foothills ? "&foothills=1" : "") +
         (tracks ? "&tracks=1" : "") +
         (caverns ? "&caverns=" + process.env.FIELD_CAVERNS : "") +
