@@ -6,6 +6,7 @@ render_mode cull_disabled;
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
+uniform float parapet_height = 0.;
 uniform bool boulder;
 uniform bool nursery;
 uniform bool conservatory;
@@ -123,7 +124,20 @@ bool leafy_bough(float tag){
 	return thicket && !timber && abs(tag-.25)<.005;
 }
 
+float parapet_cover(vec3 eye, vec3 center, vec3 span, vec4 actor){
+	if(actor.w<=0.) return 0.;
+	vec4 feet=vec4(actor.x,center.y-span.y+.05,actor.z,actor.w+1.2);
+	return house_cover(eye,center,span,feet);
+}
+
 void vertex(){
+	if(parapet_height>0. && PROJECTION_MATRIX[3][3]<.5){
+		vec3 span=vec3(.5,parapet_height*.5,.5);
+		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,span.y,0.);
+		float cover=max(parapet_cover(CAMERA_POSITION_WORLD,center,span,field_lead),parapet_cover(CAMERA_POSITION_WORLD,center,span,field_second));
+		cover=max(cover,parapet_cover(CAMERA_POSITION_WORLD,center,span,field_third));
+		VERTEX.y-=(parapet_height-.105)*cover;
+	}
 	if(kiln && COLOR.a < .22){
 		float chapter = round(COLOR.a * 16.);
 		if(chapter > orchard_coals){

@@ -335,6 +335,24 @@ func _check_crossings(climate: Climate) -> void:
 	print("Checked three Confluence crossings in both directions at noon, moonlight and two live night fronts")
 
 
+func _check_parapets(region: Region, weather: Node3D) -> void:
+	var finishes := {}
+	for course in ["Wall", "Coping"]:
+		for stone in ["Flood", "Resin"]:
+			var kind: String = stone + course
+			region.batches[[kind, 0, 0]] = [Transform3D.IDENTITY]
+			region.flush()
+			var batch: MultiMeshInstance3D = region.get_child(-1)
+			var surface: ShaderMaterial = batch.material_override
+			var height := batch.multimesh.mesh.get_aabb().end.y
+			_check(surface != region.materials.Rock and surface in weather.surfaces, kind + " lacks a dedicated wall finish")
+			_check(is_equal_approx(surface.get_shader_parameter("parapet_height"), height), kind + " wrong wall height")
+			_check(finishes.get(course, surface) == surface, kind + " did not share the wall finish")
+			finishes[course] = surface
+			batch.free()
+	_check(finishes.Wall != finishes.Coping, "Tall and low walls share a cutaway height")
+
+
 func _facades(region: Region, weather: Node3D) -> Array[ShaderMaterial]:
 	var result: Array[ShaderMaterial] = []
 	for kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]:
@@ -706,10 +724,11 @@ func _run() -> void:
 	weather.setup(region, camera)
 	_check_threats(weather)
 	var started := Time.get_ticks_usec()
-	region.setup({"areas": [], "blocks": [], "sites": []}, weather)
+	region.setup({"areas": [], "blocks": [], "sites": [], "vault": []}, weather)
 	print("Region setup took ", Time.get_ticks_usec() - started, " us")
 	_check_exterior_finish(region.materials)
 	_check_vale_ground(region)
+	_check_parapets(region, weather)
 	root.add_child(climate)
 	climate.environment = weather
 	climate.add_child(climate.daylight)

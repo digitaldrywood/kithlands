@@ -1135,6 +1135,13 @@ func settlements() -> void:
 
 func dungeon(pieces: Array) -> void:
 	preload("res://buried.gd").build(self, pieces)
+	for course in ["Wall", "Coping"]:
+		var surface: ShaderMaterial = materials.Rock.duplicate(false)
+		var height: float = library["Flood" + course].get_aabb().end.y
+		surface.set_shader_parameter("parapet_height", height)
+		_sky.surfaces.append(surface)
+		for stone in ["Flood", "Resin"]:
+			_facades[stone + course] = surface
 
 
 func arcade(room: Dictionary) -> void:
