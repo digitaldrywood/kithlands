@@ -1012,10 +1012,17 @@ func TestTalentVeteranStrikes(t *testing.T) {
 			}
 			return target.MaxHP - target.HP
 		}
-		base, trained := strikes(0), strikes(5)
-		t.Logf("level %d: ten casts %d, with Vanguard %d", level, base, trained)
-		if base <= previous || trained*10 != 11*base {
-			t.Fatalf("level %d: expected a growing base and 10%% more damage", level)
+		base := strikes(0)
+		if base <= previous {
+			t.Fatalf("level %d: expected base damage to grow beyond %d, got %d", level, previous, base)
+		}
+		for rank := 1; rank <= 5; rank++ {
+			trained := strikes(rank)
+			want := base + (base*rank*2+50)/100
+			t.Logf("level %d: ten casts %d, with Vanguard rank %d %d", level, base, rank, trained)
+			if trained != want {
+				t.Fatalf("level %d rank %d: expected %d damage with %d%% bonus, got %d", level, rank, want, rank*2, trained)
+			}
 		}
 		previous = base
 	}
