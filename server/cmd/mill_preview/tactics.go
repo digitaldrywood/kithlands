@@ -588,7 +588,7 @@ func (f *fieldSession) rescuePatient(i int, canSave func(int, rescueWindow) bool
 
 func (f *fieldSession) healthAfterMend(i, j, amount int) int {
 	after := f.Progress
-	f.aid(&after, i, j, f.healingAmount(i, j, amount))
+	f.applyHealing(&after, i, j, f.healingAmount(i, j, amount))
 	return after.HP[j]
 }
 

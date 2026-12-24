@@ -268,7 +268,7 @@ func (f *fieldSession) nectarHealing(source, target, hp, amount int, balance *ta
 	if amount <= 0 || hp <= 0 || hp >= f.member(f.Progress, target).MaxHP || !f.aidVisible(source, target) {
 		return 0
 	}
-	return f.healingImpactAt(source, target, hp, amount, balance)
+	return f.healingImpactAt(source, target, hp, f.afterWound(target, amount), balance)
 }
 
 func (k techniqueCast) nectarAmount(f *fieldSession, hits int, apply bool) int {
@@ -491,14 +491,14 @@ func (f *fieldSession) giftHealth(source, target int, channel talentChannel, rat
 // A technique bonus has already been scaled by its rank. Avoid multiplying
 // healing passives again on this second portion of the original cast.
 func (f *fieldSession) techniqueHeal(source, target, amount int) bool {
-	return f.healPulse(source, target, amount, "")
+	return f.healPulse(source, target, f.afterWound(target, amount), "")
 }
 
 func (f *fieldSession) healPulse(source, target, amount int, pulse string) bool {
 	if amount <= 0 || f.Progress.HP[target] <= 0 || !f.aidVisible(source, target) {
 		return false
 	}
-	event := f.aid(&f.Progress, source, target, amount)
+	event := f.applyHealing(&f.Progress, source, target, amount)
 	if event.Amount == 0 {
 		return false
 	}

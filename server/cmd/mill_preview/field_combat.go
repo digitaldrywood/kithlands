@@ -673,8 +673,10 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool, d
 	}
 	if !passive || drainedFrom != "" {
 		amount = f.healValue(source, target, amount, nil)
+	} else {
+		amount = f.afterWound(target, amount)
 	}
-	event := f.aid(&f.Progress, source, target, amount)
+	event := f.applyHealing(&f.Progress, source, target, amount)
 	if event.Amount != 0 {
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive, DrainedFrom: drainedFrom})
 	}
@@ -700,9 +702,9 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 		if f.Progress.HP[target] >= f.member(f.Progress, target).MaxHP {
 			return 0
 		}
-		return f.healingImpact(source, target, amount, balance)
+		return f.healingImpact(source, target, f.afterWound(target, amount), balance)
 	}
-	return amount
+	return f.afterWound(target, amount)
 }
 
 func (e *foeState) disengage() {

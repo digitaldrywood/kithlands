@@ -1680,3 +1680,42 @@ func TestTalentWeaknessScaling(t *testing.T) {
 		}
 	}
 }
+
+func TestTalentWoundedHealing(t *testing.T) {
+	f := marchingTrio(t)
+	trainToVeteranLevel(f, 15)
+	for range 5 {
+		trainNode(t, f, "mira", 0)
+	}
+	if rate := f.talent(healer, "restore"); rate != .05 {
+		t.Fatalf("Gentle hands gave %g", rate)
+	}
+	raw := 11 - f.baseHealing(healer, 0)
+	id := f.Lineup[tank]
+	for _, test := range []struct {
+		deep bool
+		want int
+	}{{false, 840}, {true, 420}} {
+		f.Cooldowns["wound:"+id] = 10
+		if test.deep {
+			f.Cooldowns["deep:"+id] = 10
+		}
+		total := 0
+		for range 100 {
+			f.Progress.HP[tank] = 1
+			before := partyFractions(f)
+			preview := f.projectHealing(healer, [enemyID]int{tank: raw}, 0)
+			if before != partyFractions(f) {
+				t.Fatal("forecast spent a healing bonus")
+			}
+			f.heal(healer, tank, raw)
+			if f.Progress.HP != preview.HP {
+				t.Fatalf("forecast %v, actual %v", preview.HP, f.Progress.HP)
+			}
+			total += f.Progress.HP[tank] - 1
+		}
+		if total != test.want {
+			t.Errorf("deep wound %t restored %d, want %d", test.deep, total, test.want)
+		}
+	}
+}

@@ -108,8 +108,12 @@ func (f *fieldSession) startRhythm(id string, first int) {
 
 // Springwell instead anticipates the next enemy hit. The ally has to
 // survive that blow and the healer has to be conscious.
+func (f *fieldSession) rippleBase(balance *talentFractions) int {
+	return f.scaleTalent(healer, rhythmPower, f.signatureBase(healer), f.rules.Rhythms.Paths["spring"].Value, balance)
+}
+
 func (f *fieldSession) rippleAmount(victim, hp int, balance *talentFractions) int {
-	amount := f.scaleTalent(healer, rhythmPower, f.signatureBase(healer), f.rules.Rhythms.Paths["spring"].Value, balance)
+	amount := f.afterWound(victim, f.rippleBase(balance))
 	return f.healingImpactAt(healer, victim, hp, amount, balance)
 }
 

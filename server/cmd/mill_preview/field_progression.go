@@ -166,13 +166,20 @@ func woundHealing(amount, percent int) int {
 	return max(1, amount-(amount*percent+50)/100)
 }
 
-func (f *fieldSession) aid(s *state, source, target, amount int) event {
-	copyState := f.stats(*s)
-	// Apply once after bonuses and before the missing-HP cap. Small pulses
-	// must still heal, even when the raw amount is just one point.
-	if amount > 0 && f.Cooldowns["wound:"+f.Lineup[target]] > 0 {
-		amount = woundHealing(amount, f.woundPercent(f.Lineup[target]))
+func (f *fieldSession) afterWound(target, amount int) int {
+	id := f.Lineup[target]
+	if f.Cooldowns["wound:"+id] <= 0 {
+		return amount
 	}
+	return woundHealing(amount, f.woundPercent(id))
+}
+
+func (f *fieldSession) aid(s *state, source, target, amount int) event {
+	return f.applyHealing(s, source, target, f.afterWound(target, amount))
+}
+
+func (f *fieldSession) applyHealing(s *state, source, target, amount int) event {
+	copyState := f.stats(*s)
 	e := f.game.aid(&copyState, source, target, amount)
 	s.HP = copyState.HP
 	return e

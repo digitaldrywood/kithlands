@@ -144,7 +144,7 @@ func (party *impactParty) previewRipple(f *fieldSession, j int, e *foeState, gua
 		return
 	}
 	balance := f.talentBalance(healer)
-	amount := f.rippleAmount(j, hp, &balance)
+	amount := f.rippleBase(&balance)
 	id := f.Lineup[j]
 	deep := f.Cooldowns["deep:"+id] > elapsed
 	wound := f.Cooldowns["wound:"+id] > elapsed
@@ -163,6 +163,7 @@ func (party *impactParty) previewRipple(f *fieldSession, j int, e *foeState, gua
 	} else if wound {
 		amount = woundHealing(amount, f.rules.Resonance.WoundPercent)
 	}
+	amount = f.healingImpactAt(healer, j, hp, amount, &balance)
 	party[j].recovered = min(amount, max(0, f.member(f.Progress, j).MaxHP-hp))
 }
 

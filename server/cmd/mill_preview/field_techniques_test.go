@@ -555,65 +555,76 @@ func TestTechniqueFractionalSplash(t *testing.T) {
 
 func TestFollowThroughHealingTalents(t *testing.T) {
 	for _, id := range []string{"mira", "oren"} {
-		t.Run(id, func(t *testing.T) {
-			f := marchingTrio(t)
-			if id == "oren" {
-				f.unlock(id)
-				f.swap(id)
-			}
-			trainToVeteranLevel(f, 15)
-			for range 5 {
-				trainNode(t, f, id, 0)
-			}
-			for range 3 {
-				trainNode(t, f, id, 1)
-			}
-			f.rest(&f.Progress)
-			base := f.signatureBase(healer)
-			nectar := techniqueCast{technique: technique{Effect: "nectar"}, actor: healer, base: base, value: .12}
-			percent := 20
-			if id == "oren" {
-				percent = 12
-			}
-			total := 0
-			for range 100 {
-				f.Progress.HP[tank] = 1
-				before := partyFractions(f)
-				var predicted int
+		for _, wound := range []string{"healthy", "wounded", "deep"} {
+			t.Run(id+"/"+wound, func(t *testing.T) {
+				f := marchingTrio(t)
 				if id == "oren" {
-					pulse := nectar.nectarAmount(f, 1, false)
-					projected := f.projectHealing(healer, [enemyID]int{}, pulse)
-					predicted = projected.HP[tank] - 1
-				} else {
-					balance := f.talentBalance(healer)
-					predicted = f.rippleAmount(tank, 1, &balance)
+					f.unlock(id)
+					f.swap(id)
 				}
-				if before != partyFractions(f) {
-					t.Fatal("preview spent a healing fraction")
+				trainToVeteranLevel(f, 15)
+				for range 5 {
+					trainNode(t, f, id, 0)
 				}
+				for range 3 {
+					trainNode(t, f, id, 1)
+				}
+				f.rest(&f.Progress)
+				base := f.signatureBase(healer)
+				nectar := techniqueCast{technique: technique{Effect: "nectar"}, actor: healer, base: base, value: .12}
+				percent := 20
 				if id == "oren" {
-					nectar.apply(f, 1, "")
-				} else {
-					f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
-					f.ripple(tank)
+					percent = 12
 				}
-				event := f.events[len(f.events)-1]
-				if id == "mira" {
-					event = f.events[len(f.events)-2]
+				if wound != "healthy" {
+					f.Cooldowns["wound:"+f.Lineup[tank]] = 10
 				}
-				effect := map[string]string{"mira": "ripple", "oren": "nectar"}[id]
-				if event.Pulse != effect || !event.Passive || event.Actor != "2" || event.Target != "0" || event.Amount != -predicted {
-					t.Fatalf("wrong recipient or follow-through: %+v", event)
+				if wound == "deep" {
+					f.Cooldowns["deep:"+f.Lineup[tank]] = 10
 				}
-				if gain := f.Progress.HP[tank] - 1; gain != predicted {
-					t.Fatalf("expected %d healing, got %d", predicted, gain)
+				total, untrained := 0, 0
+				for previous := range 100 {
+					f.Progress.HP[tank] = 1
+					running := ((previous+1)*base*percent + 50) / 100
+					power := running - (previous*base*percent+50)/100
+					untrained += f.afterWound(tank, power)
+					before := partyFractions(f)
+					var predicted int
+					if id == "oren" {
+						pulse := nectar.nectarAmount(f, 1, false)
+						projected := f.projectHealing(healer, [enemyID]int{}, pulse)
+						predicted = projected.HP[tank] - 1
+					} else {
+						balance := f.talentBalance(healer)
+						predicted = f.rippleAmount(tank, 1, &balance)
+					}
+					if before != partyFractions(f) {
+						t.Fatal("preview spent a healing fraction")
+					}
+					if id == "oren" {
+						nectar.apply(f, 1, "")
+					} else {
+						f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
+						f.ripple(tank)
+					}
+					event := f.events[len(f.events)-1]
+					if id == "mira" {
+						event = f.events[len(f.events)-2]
+					}
+					effect := map[string]string{"mira": "ripple", "oren": "nectar"}[id]
+					if event.Pulse != effect || !event.Passive || event.Actor != "2" || event.Target != "0" || event.Amount != -predicted {
+						t.Fatalf("wrong recipient or follow-through: %+v", event)
+					}
+					if gain := f.Progress.HP[tank] - 1; gain != predicted {
+						t.Fatalf("expected %d healing, got %d", predicted, gain)
+					}
+					total += predicted
 				}
-				total += predicted
-			}
-			if want := (base*percent*111 + 50) / 100; total != want {
-				t.Fatalf("base %d at %d%% with 5%% restore and 6%% rescue gave %d, want %d", base, percent, total, want)
-			}
-		})
+				if want := (untrained*111 + 50) / 100; total != want {
+					t.Fatalf("base %d at %d%% with 5%% restore and 6%% rescue gave %d, want %d", base, percent, total, want)
+				}
+			})
+		}
 	}
 }
 

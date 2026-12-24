@@ -110,13 +110,13 @@ func (f *fieldSession) projectHealing(i int, amounts [enemyID]int, nectar int) s
 		if amount == 0 || projected.HP[target] <= 0 {
 			continue
 		}
-		f.aid(&projected, i, target, f.healValue(i, target, amount, &balance))
+		f.applyHealing(&projected, i, target, f.healValue(i, target, amount, &balance))
 	}
 	if nectar > 0 {
 		for target := range f.Progress.Size {
 			pulse := f.nectarHealing(i, target, projected.HP[target], nectar, &balance)
 			if pulse > 0 {
-				f.aid(&projected, i, target, pulse)
+				f.applyHealing(&projected, i, target, pulse)
 			}
 		}
 	}
