@@ -130,6 +130,11 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 			turn_rate = 3.8 if animal.alert > 0. else 2.8
 			speed *= .78
 		var next := rotate_toward(facing, yaw, dt * turn_rate)
+		if animal.species == "Newt" and dt > 0.:
+			var target_rate := clampf(angle_difference(facing, yaw) * minf(17., 1. / dt), -turn_rate, turn_rate)
+			var rate := move_toward(animal.get("pivot_rate", 0.), target_rate, 64. * dt)
+			animal.pivot_rate = rate
+			next = facing + rate * dt
 		var turn := angle_difference(facing, next)
 		var pivot := absf(turn)
 		if animal.species == "Fox" or animal.species == "Newt":
@@ -137,6 +142,9 @@ func _advance(point: Vector3, clock: float, report: Dictionary, dt: float) -> vo
 			animal.tail = Motion.tail_turn(animal.get("tail", Vector2.ZERO), turn, dt, lag)
 		if animal.species != "Crab":
 			speed *= maxf(0., cos(yaw - next))
+		if animal.species == "Newt":
+			speed = minf(speed, animal.get("speed", 0.) + 5. * dt)
+			animal.speed = speed if animal.wait <= 0. else 0.
 		animal.yaw = next
 		root.rotation = Vector3(0., next, 0.)
 		if animal.wait <= 0.:

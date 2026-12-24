@@ -195,6 +195,56 @@ func _check_newt(hz: int, turning: bool, grade := 0.) -> void:
 	den.free()
 
 
+func _newt_reversal(hz: int, grade: float, side: float) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("rook", Vector2.ZERO, "Newt")
+	den.elevation = func(p: Vector3) -> float: return grade * p.z
+	var a: Dictionary = den.trails.back()
+	a.home = Vector3.ZERO
+	a.root.position = Vector3.ZERO
+	a.u = 0.
+	a.wait = 0.
+	a.goal = -side
+	a.yaw = atan2(a.span, 1.13) + (PI if side < 0. else 0.)
+	var planted := {}
+	var drift := 0.
+	var sink := 0.
+	var peak := 0.
+	var last := {}
+	var contacts := 0
+	var turn := 0.
+	var reversed := false
+	for tick in hz * 2:
+		var prior: float = a.yaw
+		var visitor := Vector3.BACK * 5. if tick < roundi(.3 * hz) else Vector3.LEFT * side
+		den._advance(visitor, float(tick) / hz, {}, 1. / hz)
+		var delta := angle_difference(prior, a.yaw)
+		if tick == 0:
+			turn = delta
+		if delta * turn < 0. and absf(delta) > .01:
+			reversed = true
+		for key in ["ForeL", "RearR", "ForeR", "RearL"]:
+			var pad: Node3D = a.body.find_child("NewtPad" + key, true, false)
+			var toe := pad.to_global(Vector3(0., -.022, .075))
+			if last.has(key):
+				peak = maxf(peak, toe.distance_to(last[key]) * hz)
+			last[key] = toe
+			sink = minf(sink, toe.y - grade * toe.z)
+			if a[key].lift > .00001:
+				planted.erase(key)
+			elif planted.has(key):
+				drift = maxf(drift, toe.distance_to(planted[key]))
+			else:
+				planted[key] = toe
+				contacts += 1
+	print("Newt pivot interrupt ", hz, " ", side, " ", grade, " drift ", drift, " sink ", sink, " peak ", peak, " contacts ", contacts)
+	if not reversed or a.u * side < .1 or contacts < 12 or drift > .004 or sink < -.002 or peak > 12.:
+		push_error("Newt lost contact or snapped during a pivot at %d Hz on %.2f grade" % [hz, grade])
+		failed = true
+	den.free()
+
+
 func _fox_forage(hz: int) -> void:
 	var den := TRAIL.new()
 	root.add_child(den)
@@ -460,6 +510,9 @@ func _run() -> void:
 		_check_newt(hz, true)
 		_check_newt(hz, false, .18)
 		_check_newt(hz, false, -.18)
+		for grade in [-.18, .18]:
+			for side in [-1., 1.]:
+				_newt_reversal(hz, grade, side)
 		_check_hare(hz, false, true)
 		_check_hare(hz, false)
 		_check_hare(hz, true)
