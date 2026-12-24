@@ -793,8 +793,11 @@ func _screen_attackers() -> void:
 	RenderingServer.global_shader_parameter_set("field_lead", Vector4(15., 2., 1., 1.))
 	RenderingServer.global_shader_parameter_set("field_mark", Vector4(0., 2., -3., 1.))
 	var out := OS.get_environment("STUDIO_OUT")
-	for surface in ["ribbon_kelp", "heartwood", "wild_falls", "camp_surface"]:
+	for surface in ["ribbon_kelp", "heartwood", "wild_falls", "camp_surface", "amber_lamp", "patina", "glass", "shell_font", "bell_inlay"]:
 		material.shader = load("res://" + surface + ".gdshader")
+		if surface == "amber_lamp":
+			material.set_shader_parameter("coals", true)
+			material.set_shader_parameter("kiln", true)
 		for mode in ["selected", "caster", "both", "behind", "shadow", "clear"]:
 			var a := Vector4(-2.65, 2., -3., 1.)
 			var b := Vector4(2.65, 2., -3., 1.)

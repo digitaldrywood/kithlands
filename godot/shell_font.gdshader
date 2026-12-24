@@ -17,7 +17,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (cuts_view(world, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
+	if (cuts_combat_view(world, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
 	if (dot(NORMAL, VIEW) < 0.) NORMAL = -NORMAL;
 	float grain = sin(dot(local,vec3(76.,95.,53.))) * sin(dot(local,vec3(-153.,107.,27.)));
 	ALBEDO = COLOR.rgb * (.37 + .037 * grain);

@@ -34,7 +34,7 @@ void fragment() {
 	float gilt = smoothstep(.25, .72, COLOR.r);
 	float seam = min(abs(height - .10), min(abs(height - 1.14), abs(height - 1.58)));
 	float width = max(.004, fwidth(height) * .6);
-	if (coals && cuts_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if (coals && cuts_combat_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	float ring = 1. - smoothstep(.025 - width, .025 + width, seam);
 	vec3 metal = mix(COLOR.rgb, vec3(.81, .42, .11), ring);
 	if (coals && !pan && height < 1.18) {

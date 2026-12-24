@@ -30,7 +30,7 @@ float emblem(vec2 p,float r,float angle){
 }
 
 void fragment(){
-	if(cuts_view(world,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
+	if(cuts_combat_view(world,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 p=UV*2.-1.;
 	float r=length(p);
 	float angle=atan(p.y,p.x);
