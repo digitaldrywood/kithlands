@@ -9,20 +9,13 @@ uniform vec3 sheen : source_color;
 uniform float dapple;
 uniform bool fibres;
 uniform vec2 finish_mean;
-instance uniform vec3 leg_bend = vec3(0.);
+#include "res://mount_bend.gdshaderinc"
 varying vec3 p;
 varying vec3 weights;
 
 void vertex() {
 	p = VERTEX;
-	if (leg_bend.z != 0.) {
-		float angle = leg_bend.z * UV.x;
-		float c = cos(angle);
-		float s = sin(angle);
-		mat2 turn = mat2(vec2(c, s), vec2(-s, c));
-		VERTEX.yz = leg_bend.xy + turn * (VERTEX.yz - leg_bend.xy);
-		NORMAL.yz = turn * NORMAL.yz;
-	}
+	bend_leg(VERTEX, NORMAL, UV.x);
 	vec3 axes = NORMAL * NORMAL;
 	axes *= axes;
 	weights = axes / max(.0001, axes.x + axes.y + axes.z);

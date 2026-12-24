@@ -78,7 +78,11 @@ const TREADS := {
 const HOOVES := [&"hoof0", &"hoof1", &"hoof2", &"hoof3"]
 const RELEASE := """
 shader_type spatial;
+#include "res://mount_bend.gdshaderinc"
 uniform float departure = 0.;
+void vertex() {
+	bend_leg(VERTEX, NORMAL, UV.x);
+}
 void fragment() {
 	float threshold = fract(52.982 * fract(dot(FRAGCOORD.xy, vec2(.06711, .00583))));
 	if (threshold < departure) discard;
