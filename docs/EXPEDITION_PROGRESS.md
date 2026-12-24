@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Briarwild ambush
+
+[Chrome before and after](proofs/expedition-briarwild-wiyhu8Wd/route.webp) shows the party looking toward a Mill Bat 22 metres away. On the left, the Copper Thief caught the party without a warning. On the right, the target frame showed “+1 if closer” before Enter. The thief spotted the party with 16.4 metres still to go. Both runs used copies of the same save, selected shade through /step and used End and Enter. The thief and bat paused for ten seconds to isolate the approach.
+
+The closest point on this walk is hidden. When that happens the server clips the walk to the detection circle, projects nearby navigation corners onto the walk and tests sight between those boundaries. Companions use the same check when picking a firing position. It replaces the 0.4 metre sampling described below. Patrols that move after inspection can still change the outcome.
+
+At 15328e0b run go test ./cmd/mill_preview -count=1 -run '^Test(Patrol|ReedWatch|FiringLane|Backline|Landing|MovingPatrol|FieldBelfryTeams|CombatPosition)' -v from server. TestPatrolPreviewBeforeCover uses rounded Briarwild positions and follows the party through interception. TestPatrolWindow checks a narrow opening from both directions, a hidden start and retreat from a visible patrol. Go vet for cmd/mill_preview and make balance-sim passed.
+
 ## December 24 · Kiln skin in Chrome
 
 [Stride](proofs/expedition-skin-q7IcjHbF/stride.webp) and [blink](proofs/expedition-skin-q7IcjHbF/head.webp) show Metal, Chrome at 60f7209e and Chrome at 66d602de from top to bottom. The newt retains the red scales down its legs and the cheek reflects less white light. The eye still looks yellower in Chrome. The horn shader is unchanged.
