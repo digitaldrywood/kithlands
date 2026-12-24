@@ -36,6 +36,7 @@ const HEIGHTS = {
 	"goblin": 1.94
 }
 var rig: Node3D
+var _enemy_scene: PackedScene
 var mount
 var _flight_up := Vector3.UP
 var _mount_model := ""
@@ -179,7 +180,10 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		and FileAccess.file_exists("res://homelands/%s.scn" % kind)
 	):
 		path = "res://homelands/%s.scn" % kind
-	rig = load(path).instantiate()
+	var template: PackedScene = load(path)
+	if enemy:
+		_enemy_scene = template
+	rig = template.instantiate()
 	add_child(rig)
 	rig.scale = Vector3.ONE * {"brin": 0.84, "sol": 1.09, "fenn": 0.89, "oren": 1.03}.get(kind, 1.0)
 	if kind == "sol":

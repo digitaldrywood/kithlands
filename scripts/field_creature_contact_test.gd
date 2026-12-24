@@ -33,6 +33,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().is_empty() or "--groups" in OS.get_cmdline_user_args():
+		for kind in ACTOR.HEIGHTS:
+			_group(kind)
+		if failed or "--groups" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--phases" in OS.get_cmdline_user_args():
 		for rate in [12, 30, 60, 120]:
 			_phase_changes(rate)
@@ -357,6 +363,29 @@ func _tail_flex(actor: ACTOR) -> void:
 		var base := bones.global_transform * bones.get_bone_global_pose(1)
 		_check(tip.is_equal_approx(segment.global_transform), "Tail tip slipped on " + segment.name)
 		_check(base.basis.is_equal_approx(segment.get_parent_node_3d().global_basis) and base.origin.is_equal_approx(segment.global_position), "Tail root separated on " + segment.name)
+
+
+func _group(kind: String) -> void:
+	var first := ACTOR.new()
+	var second := ACTOR.new()
+	root.add_child(first)
+	root.add_child(second)
+	var info := {"id": "first", "kind": kind, "x": 0., "z": 0.}
+	first.spawn(info, true)
+	var scene: WeakRef = weakref(first._enemy_scene)
+	info.id = "second"
+	second.spawn(info, true)
+	_check(first._enemy_scene != null and first._enemy_scene == second._enemy_scene, kind + " loaded duplicate scene")
+	_check(first.rig != second.rig and first.body != second.body, kind + " shared pose")
+	var initial: Transform3D = second.body.transform
+	var surface: Material = second.body.get_surface_override_material(0)
+	ACTOR.HIDE_KIT.mark(first.rig, true)
+	first._creature.advance(first, Vector3.ZERO, 1. / 60., .8, .3)
+	first.free()
+	_check(scene.get_ref() != null and second.body.transform == initial, kind + " lost surviving pose")
+	_check(second.body.get_surface_override_material(0) == surface, kind + " selection leaked")
+	second.free()
+	_check(scene.get_ref() == null, kind + " retained empty group")
 
 
 func _phase_changes(rate: int) -> void:
