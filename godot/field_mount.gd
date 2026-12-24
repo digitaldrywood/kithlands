@@ -111,7 +111,7 @@ float print_at(vec2 point, vec3 foot) {
 void fragment(){
 	vec2 p = UV - vec2(.5);
 	float r = dot(p,p);
-	ALBEDO = OUTPUT_IS_SRGB ? vec3(.1232,.0861,.0702) : vec3(.014,.008,.006);
+	ALBEDO = OUTPUT_IS_SRGB ? 0.74 * vec3(.1232,.0861,.0702) : vec3(.014,.008,.006);
 	vec2 at = p * vec2(1.78, 3.25);
 	float prints = print_at(at, hoof0) + print_at(at, hoof1)
 		+ print_at(at, hoof2) + print_at(at, hoof3);

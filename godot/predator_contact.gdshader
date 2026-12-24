@@ -50,7 +50,7 @@ void fragment() {
 	float keel = 0.5 * (1.0 - smoothstep(0.0, 1.0, trail));
 	float edge = max(abs(UV.x - 0.5), abs(UV.y - 0.5));
 	float detail = max(keel, pads);
-	ALBEDO = OUTPUT_IS_SRGB ? vec3(0.1121, 0.0861, 0.1680) : vec3(0.012, 0.008, 0.024);
+	ALBEDO = OUTPUT_IS_SRGB ? 0.74 * vec3(0.1121, 0.0861, 0.1680) : vec3(0.012, 0.008, 0.024);
 	ALPHA = (shade + (1.0 - shade) * support * detail)
 		* mix(1.0, strength, support) * (1.0 - smoothstep(0.43, 0.5, edge));
 }
