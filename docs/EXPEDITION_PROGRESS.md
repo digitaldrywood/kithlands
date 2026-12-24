@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Guardian impacts
+
+At 0889699b, [ice](proofs/expedition-sigils-18zVzMx9/choir.webp), [cinders](proofs/expedition-sigils-18zVzMx9/forge.webp) and [spray](proofs/expedition-sigils-18zVzMx9/keel.webp) appear on the marked ground. Each comparison shows Metal above Chrome at 0.21 seconds, 0.42 seconds and 0.42 seconds with reduced motion. Chrome renders brighter ice and cinders. [Foam comparison](proofs/expedition-sigils-18zVzMx9/swell.webp) shows the separation from the seabed.
+
+Run FIELD_SIGILS=1 node client/e2e/expedition-benchmark.mjs PORT with the profile export and node client/e2e/expedition-party-battle.mjs PORT --reckoning --evade with the production export. Inspected warnings and escapes for [Ilyra](proofs/expedition-sigils-18zVzMx9/wake_singer.webp), [Morr](proofs/expedition-sigils-18zVzMx9/wake_forger.webp) and [the Pilot](proofs/expedition-sigils-18zVzMx9/wake_lord.webp). The Mac app passed creation and save reload on all nine founders. Five development ports matched the release package, with six saves unchanged.
+
 ## December 24 · Threat at spell impact
 
 Rook could start Wildfire with 45 projected threat against a tank score of 46. At impact the tank had only 42.11, even though neither character had moved. At c6cb5cae companions project the decay of existing threat over the trained cast time. Stuns pause decay. The tank’s fixed bonus and new damage retain their full value. Ricochet checks its next target independently. At 295bb63b Oren also checks every enemy before spending mana on an offensive Bloom. A needed heal still goes through if the damage is unsafe. New movement, hits or arrivals during casting can change the outcome.
