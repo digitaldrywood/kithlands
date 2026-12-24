@@ -850,10 +850,7 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 		var surface := StandardMaterial3D.new()
 		surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_warm_instances(stage, surface, 1)
-		var footsteps := preload("res://field_trail.gd").new()
-		stage.add_child(footsteps)
-		footsteps.mark(Vector3.FORWARD * 2., "rook", 1.)
-		footsteps.advance(.12, "rook", false)
+		_warm_footsteps(stage, 1, "rook")
 	# The battlefield variant includes local lights from lanterns and casts.
 	var light := OmniLight3D.new()
 	stage.add_child(light)
@@ -914,7 +911,7 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		stage.add_child(sample)
 	if needed & (COMMON_EFFECTS | REEF_EFFECTS):
-		_warm_without_lamp(stage, reef)
+		_warm_light_variants(stage, reef)
 		_warm_party(stage, actors)
 	RenderingServer.frame_post_draw.connect(stage.queue_free, CONNECT_ONE_SHOT)
 
@@ -962,7 +959,15 @@ func _warm_instances(stage: SubViewport, material: Material, layer: int) -> void
 	stage.add_child(sample)
 
 
-func _warm_without_lamp(stage: SubViewport, reef: bool) -> void:
+func _warm_footsteps(stage: SubViewport, layer: int, place: String) -> void:
+	var footsteps := preload("res://field_trail.gd").new()
+	footsteps.layers = layer
+	stage.add_child(footsteps)
+	footsteps.mark(Vector3.FORWARD * 2., place, 1.)
+	footsteps.advance(.12, place, false)
+
+
+func _warm_light_variants(stage: SubViewport, reef: bool) -> void:
 	var programs: Array[Shader] = [
 		preload("res://selection.gdshader"),
 		preload("res://cast_impact.gdshader"),
@@ -982,6 +987,10 @@ func _warm_without_lamp(stage: SubViewport, reef: bool) -> void:
 		var fish := ShaderMaterial.new()
 		fish.shader = preload("res://reef_current.gdshader")
 		_warm_instances(stage, fish, 2)
+		var motes := ShaderMaterial.new()
+		motes.shader = preload("res://field_motes.gdshader")
+		_warm_instances(stage, motes, 1)
+		_warm_footsteps(stage, 2, "fenn")
 	for shader in programs:
 		var sample := MeshInstance3D.new()
 		var paint := ShaderMaterial.new()

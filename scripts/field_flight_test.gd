@@ -59,12 +59,25 @@ func _run() -> void:
 	check(advanced == Feedback.COMMON_EFFECTS | Feedback.REEF_EFFECTS | Feedback.BOSS_EFFECTS | Feedback.ENCOUNTER_EFFECTS, "Resuming contract")
 	feedback._prepare_trail()
 	var stage := SubViewport.new()
-	feedback._warm_without_lamp(stage, false)
+	feedback._warm_light_variants(stage, false)
 	var lamp_ready := false
 	for part in stage.get_children():
 		if part is MultiMeshInstance3D and part.layers == 2 and part.multimesh.instance_count > 0:
 			lamp_ready = lamp_ready or part.multimesh.mesh.material.shader == preload("res://amber_lamp.gdshader")
 	check(lamp_ready, "Kiln lamp missing from unlit instance warmup")
+	stage.free()
+	stage = SubViewport.new()
+	root.add_child(stage)
+	feedback._warm_light_variants(stage, true)
+	var bubbles := false
+	var particles := false
+	for part in stage.get_children():
+		if part is MultiMeshInstance3D and part.multimesh.visible_instance_count != 0:
+			if part.layers == 2 and part.multimesh.use_custom_data and part.material_override:
+				bubbles = part.material_override.shader == preload("res://field_trail.gdshader")
+			if part.layers == 1 and part.multimesh.mesh.material:
+				particles = part.multimesh.mesh.material.shader == preload("res://field_motes.gdshader")
+	check(bubbles and particles, "Reef needs unlit footprints and lamp-overlapping motes")
 	stage.free()
 	var rig := Node3D.new()
 	var plain := StandardMaterial3D.new()

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Bubbles during Breaking Wave
+
+The first dodge in Fenn used two programs that the browser had yet to prepare. Particles entered lantern light and footstep bubbles appeared outside it. Preparing both lighting variants in the reef removed four shader compilations and two links from every revised combat sample.
+
+The [dodge comparison](proofs/expedition-bubbles-7FBsV8rv/dodge.webp) shows Chrome above WebKit, with 19a91851 on the left. In the [six short runs](proofs/expedition-bubbles-7FBsV8rv/frames.csv), Chrome’s worst frame went from 33.4 to 19.9 ms. The two original WebKit runs peaked at 148 and 39 ms, the revised runs at 29 and 26 ms. These measurements cover one encounter. They cannot predict a typical frame rate across regions.
+
+Run FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs PORT --surge --combat-frames --dodge with and without --webkit. The headless field_flight_test.gd failed before the fix and passed afterward alongside field_trail_test.gd and field_rupture_test.gd. In node client/e2e/expedition-return.mjs PORT fenn --graphics the revised cold arrival compiled 566 shaders in total, up from 562. It revealed the field at 11.58 seconds, compared with 11.56 in the preceding sample. Reload took 9.99 seconds.
+
 ## December 24 · Preparing local attacks
 
 Chrome now prepares attacks from the current homeland’s patrols and nearby enemies, including the model-specific warnings for reef mantises and kiln newts. Entering a contract or leaving the starter regions prepares the remaining attack and boss programs. The first experiment used only nearby enemies. It skipped the distant patrols in Alden, so the final build includes them at arrival.

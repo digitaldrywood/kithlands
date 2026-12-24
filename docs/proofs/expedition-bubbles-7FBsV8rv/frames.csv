@@ -1,0 +1,7 @@
+browser,run,build,frames,fps,p95_ms,slowest_ms,over_33_ms,over_50_ms,shader_calls
+Chrome,1,original,153,59.61,18.5,33.4,1,0,6
+Chrome,1,revised,160,59.99,18.2,19.9,0,0,0
+WebKit,1,original,123,48.84,30.0,148,4,3,6
+WebKit,1,revised,150,59.74,22,29,0,0,0
+WebKit,2,original,150,59.27,22.0,39,1,0,6
+WebKit,2,revised,155,59.95,22,26.0,0,0,0
