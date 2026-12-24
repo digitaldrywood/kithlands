@@ -145,7 +145,30 @@ func check_houses() -> void:
 		print("Verified 18 native settlement scenes, ", used.size(), " distinct sections")
 
 
+func check_homeland_changes() -> void:
+	var region := preload("res://region.gd").new()
+	region.add_child(region.residents)
+	root.add_child(region)
+	var village := region.KIT.instantiate()
+	var lodge: Mesh = village.get_node("Lodge").mesh
+	region.library.Lodge = lodge
+	var gates := preload("res://homeland_trades.gd").GATES
+	for id in gates:
+		region._load_kit(id)
+		check(region.library.has(gates[id]), "Missing entrance for " + id)
+		check(region.library.get("Lodge") == lodge, "Timber lodge replaced on entry to " + id)
+		region._load_kit("")
+		check(not region.library.has(gates[id]), "Entrance retained after leaving " + id)
+		check(region.library.get("Lodge") == lodge, "Timber lodge lost on exit from " + id)
+	village.free()
+	region.free()
+
+
 func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
 	if OS.get_cmdline_user_args() == PackedStringArray(["--native-houses"]):
 		check_houses()
 		quit(int(failed))
@@ -181,6 +204,7 @@ func _initialize() -> void:
 		else:
 			inspect("res://homelands/" + id + "_hall.scn", halls, touched)
 			inspect("res://homelands/" + id + "_heritage.scn", heritage, touched)
+	check_homeland_changes()
 	for kit in [originals, halls, delta, heritage]:
 		for part in kit.get_children():
 			check(touched.has(part.name), "Unpacked model " + str(part.name))
