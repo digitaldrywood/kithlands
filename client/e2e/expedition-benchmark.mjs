@@ -414,6 +414,10 @@ function climateLuma(file) {
     "gray:-",
   ]);
   if (pixels.length !== 417 * 235) throw Error("Invalid luma plane " + file);
+  return pixels;
+}
+
+function exposureStats(pixels) {
   pixels.sort();
   const percent = (predicate) =>
     (100 * pixels.filter(predicate).length) / pixels.length;
@@ -451,8 +455,15 @@ function compareExposure(keys, report, prefix) {
   for (const key of keys) {
     const browserFile = join(dirname(report), key + ".png");
     const nativeFile = prefix + "-" + key + ".png";
-    const web = climateLuma(browserFile);
-    const metal = climateLuma(nativeFile);
+    const browserPixels = climateLuma(browserFile);
+    const nativePixels = climateLuma(nativeFile);
+    const pixelError =
+      browserPixels.reduce(
+        (sum, value, i) => sum + Math.abs(value - nativePixels[i]),
+        0,
+      ) / browserPixels.length;
+    const web = exposureStats(browserPixels);
+    const metal = exposureStats(nativePixels);
     if (roadDoors) {
       const glass = key.includes("_glass");
       const pane = doorwayLuma(browserFile, glass);
@@ -466,7 +477,7 @@ function compareExposure(keys, report, prefix) {
       if (error > 36)
         failures.push(key + " pane error " + error.toFixed(2) + " exceeds 36");
     }
-    console.log(JSON.stringify({ key, web, metal }));
+    console.log(JSON.stringify({ key, web, metal, pixelError }));
     if (web.dark > metal.dark + 8 || web.bright > metal.bright + 5)
       failures.push(key + " clipping");
     const gap = Math.abs(web.median - metal.median);
