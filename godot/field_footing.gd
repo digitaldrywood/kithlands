@@ -152,6 +152,15 @@ func configure(world: Dictionary, residents: Node3D) -> void:
 	residents.fellow.elevation = height
 
 
+func cast_lift(at: Vector3, radius: float) -> float:
+	var peak := sample(at)
+	for spoke in 8:
+		var direction := Vector3.RIGHT.rotated(Vector3.UP, spoke * TAU / 8.)
+		peak = maxf(peak, sample(at + direction * (.92 * radius)))
+		peak = maxf(peak, sample(at + direction * (.48 * radius)))
+	return maxf(0., peak - .035)
+
+
 func cast_bounds(at: Vector3) -> Vector4:
 	for arena in _arenas:
 		if arena.has_point(Vector2(at.x, at.z)):

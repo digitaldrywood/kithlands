@@ -22,6 +22,32 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 
 
+func _check_raised_deck() -> void:
+	var floor_grid := preload("res://field_footing.gd").new()
+	var deck := BoxMesh.new()
+	deck.size = Vector3(4., .104, 4.)
+	floor_grid.place(deck, Transform3D(Basis.IDENTITY, Vector3(0., .052, 0.)), true)
+	var actor := preload("res://field_actor.gd").new()
+	root.add_child(actor)
+	actor.ground = floor_grid
+	actor.spawn({"id": "study", "kind": "wolf", "x": 0., "z": 0.}, true)
+	for x: float in [0., 2.7, 8.]:
+		var raised := x < 4.
+		actor.telegraph({"aoe_x": x, "aoe_z": 0., "radius": 1.5, "x": 0., "z": 0., "pulse_radius": 2.})
+		var y := actor.warning.global_position.y
+		check(y > .104 if raised else is_equal_approx(y, .086), "Warning deck clearance at " + str(x))
+		check(actor._pulse_preview.global_position.y > .104, "Buried second warning")
+		var impact := Wave.new()
+		root.add_child(impact)
+		impact.release({"x": x, "z": 0., "radius": 1.5, "label": "howl"}, floor_grid, true)
+		check(is_equal_approx(impact.position.y + .086, y), "Warning and release disagree")
+		impact.free()
+	floor_grid.unload()
+	actor.telegraph({"aoe_x": 0., "aoe_z": 0., "radius": 1.5})
+	check(is_equal_approx(actor.warning.global_position.y, .086), "Stale deck under warning")
+	actor.free()
+
+
 func _check_den() -> void:
 	var floor_grid := preload("res://field_footing.gd").new()
 	var residents := preload("res://region_residents.gd").new()
@@ -133,6 +159,7 @@ func _run() -> void:
 	_check_guardian_phases()
 	_check_acid_spill()
 	_check_den()
+	_check_raised_deck()
 	var ground := Ground.new()
 	var fire := Wave.new()
 	var sea := Wave.new()

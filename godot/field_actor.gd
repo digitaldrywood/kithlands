@@ -1408,6 +1408,13 @@ func _outside_view() -> bool:
 	return false
 
 
+func _warning_position(x: float, z: float, clearance: float, radius: float) -> Vector3:
+	var at := Vector3(x, clearance, z)
+	if ground and ground.has_method("cast_lift"):
+		at.y += ground.cast_lift(at, radius)
+	return at
+
+
 func _preview_pulse(info: Dictionary) -> void:
 	var radius := float(info.get("pulse_radius", 0.))
 	if radius <= 0.:
@@ -1427,7 +1434,7 @@ func _preview_pulse(info: Dictionary) -> void:
 		paint.shader = preload("res://vent_preview.gdshader")
 		paint.render_priority = -1
 		_pulse_preview.material_override = paint
-	_pulse_preview.global_position = Vector3(info.x, .083, info.z)
+	_pulse_preview.global_position = _warning_position(info.x, info.z, .083, radius)
 	_pulse_preview.scale = Vector3(radius, 1., radius)
 	var material: ShaderMaterial = _pulse_preview.material_override
 	material.set_shader_parameter("first_ring", Vector3(info.aoe_x, info.aoe_z, info.radius))
@@ -1509,7 +1516,7 @@ func telegraph(info: Dictionary) -> void:
 		_cast_light.show()
 	warning.show()
 	update_ground_warning(0.)
-	warning.global_position = Vector3(info.aoe_x, 0.086, info.aoe_z)
+	warning.global_position = _warning_position(info.aoe_x, info.aoe_z, .086, info.radius)
 	warning.scale = Vector3(info.radius, 1, info.radius)
 	_preview_pulse(info)
 

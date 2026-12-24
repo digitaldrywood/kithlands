@@ -96,6 +96,8 @@ static func rubble() -> ArrayMesh:
 
 func release(hit: Dictionary, ground, reduced: bool, enemies: Array = []) -> Tween:
 	position = Vector3(hit.x, 0, hit.z)
+	if ground.has_method("cast_lift"):
+		position.y = ground.cast_lift(position, hit.radius)
 	scale = Vector3(hit.radius, 1, hit.radius)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 3.
