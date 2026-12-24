@@ -1,0 +1,17 @@
+island,patch,renderer,r,g,b,clip
+1,sand,Metal,231.4,228.7,203.2,1.7
+1,paving,Metal,158.3,197.0,196.2,0.4
+1,sand,Chrome,230.7,233.4,189.2,14.6
+1,paving,Chrome,166.8,203.1,201.3,0.7
+2,sand,Metal,173.2,206.1,186.4,0.0
+2,paving,Metal,98.9,178.8,196.7,2.7
+2,sand,Chrome,170.3,207.8,176.1,0.0
+2,paving,Chrome,105.4,183.1,200.8,4.4
+3,sand,Metal,185.6,221.3,203.8,0.0
+3,paving,Metal,118.6,197.9,212.9,7.5
+3,sand,Chrome,180.7,227.2,192.7,5.7
+3,paving,Chrome,114.0,200.5,214.4,11.7
+4,sand,Metal,161.6,202.3,191.1,0.0
+4,paving,Metal,111.3,190.9,206.3,2.2
+4,sand,Chrome,155.2,203.4,185.3,0.0
+4,paving,Chrome,107.4,190.2,206.8,1.8

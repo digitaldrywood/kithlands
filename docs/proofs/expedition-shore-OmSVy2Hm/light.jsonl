@@ -1,0 +1,10 @@
+{"key":"vale-climate-near","web":{"median":137,"dark":0.047961630695443645,"bright":0.07143221592938415},"metal":{"median":145,"dark":0.003061380682687892,"bright":0.23674677279453032},"pixelError":8.506372774121129}
+{"key":"vale-climate-weather","web":{"median":114,"dark":0.1887851420990867,"bright":0.06020715342619522},"metal":{"median":95,"dark":0.010204602275626307,"bright":0.23470585233940508},"pixelError":17.324118577478444}
+{"key":"clinker-climate-near","web":{"median":90,"dark":0.005102301137813153,"bright":0.008163681820501046},"metal":{"median":99,"dark":0.003061380682687892,"bright":0},"pixelError":9.364294096637584}
+{"key":"clinker-climate-weather","web":{"median":90,"dark":0.016327363641002093,"bright":0},"metal":{"median":94,"dark":0.0010204602275626308,"bright":0},"pixelError":5.796856982499107}
+{"key":"rime-climate-near","web":{"median":150,"dark":0.020409204551252613,"bright":1.9011174039491812},"metal":{"median":159,"dark":0.005102301137813153,"bright":0.24286953415990611},"pixelError":5.998999948976989}
+{"key":"rime-climate-weather","web":{"median":185,"dark":0.0928618807081994,"bright":0.909230062758304},"metal":{"median":187,"dark":0.005102301137813153,"bright":0.06837083524669627},"pixelError":5.896596765141078}
+{"key":"oren-climate-near","web":{"median":143,"dark":0,"bright":0},"metal":{"median":142,"dark":0,"bright":0},"pixelError":5.560773508852493}
+{"key":"oren-climate-weather","web":{"median":125,"dark":0,"bright":0},"metal":{"median":114,"dark":0,"bright":0},"pixelError":12.008847390172969}
+{"key":"brin-climate-near","web":{"median":75,"dark":0.0020409204551252616,"bright":0.0265319659166284},"metal":{"median":95,"dark":0,"bright":0},"pixelError":13.641236797795806}
+{"key":"brin-climate-weather","web":{"median":82,"dark":0,"bright":0.0010204602275626308},"metal":{"median":89,"dark":0,"bright":0.0020409204551252616},"pixelError":8.771610796469208}

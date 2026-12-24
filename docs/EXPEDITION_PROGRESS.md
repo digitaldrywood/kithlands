@@ -1,5 +1,31 @@
 # Expedition production ledger
 
+## December 23 · Portrait delivery and first use
+
+At e5fed5c0 the three Brotli files in the browser export total 21,230,593 bytes, down from 21,675,630 in build 24677. The new PCK is 14,263,485 bytes compressed, WASM 6,902,599 and JavaScript 64,509. The common field archive stayed at 13,716,523 bytes. These file sizes exclude the page, server responses, music and additional region or hero downloads. The new package includes the strand map and other gameplay changes, so the 445,037 byte reduction measures the whole update.
+
+The three portrait entries in the uncompressed Godot package fell from 809,944 to 232,092 bytes. Each embedded WebP matched its source file byte for byte. The [patrol medallions](proofs/expedition-shore-OmSVy2Hm/portraits.png) show the eight local portraits followed by their fallback variants on Metal. The headless patrol portrait, gear, talent, bag navigation and trade tests passed. The navigation test reproduced the eager load and now checks the first visit and reuse of the same textures when returning to Talents.
+
+Chrome opened [Vanguard](proofs/expedition-shore-OmSVy2Hm/learned.webp) with N, bought ranks from 2% through 10% and restored the build after reload. The [creator study](proofs/expedition-shore-OmSVy2Hm/creator.webp) shows both angles for all nine heroes. Run node client/e2e/expedition-headwear.mjs PORT --faces and node client/e2e/expedition-talents.mjs PORT FIXTURE --percent with a fresh TestPartyFixture. The creator took 4,875 ms to open and resume took 10,380 ms in this sample. All nine native starts, homeland arrivals, first quests and reloads passed. The local Mac app passed signature verification and a second smoke test after installation. The five idle preview services served the matching PCK and six save files were unchanged. The already connected preview stayed on its prior build.
+
+## December 23 · Following the turn
+
+In the [Metal turn sequence](proofs/expedition-shore-OmSVy2Hm/trailing.webp) the camera follows the animal’s body to isolate tail movement at frames 1, 12, 18, 24 and 120. The fox, newt and wolf reverse after 0.2 seconds. In scripts/field_contacts_test.gd and scripts/field_creature_contact_test.gd use --tail-turn to compare opposite turns at 30, 60 and 120 Hz. The wolf test defers posing while offscreen and compares against a continuously animated wolf on return.
+
+The browser test uses KITHLANDS_RIDER with node client/e2e/expedition-mount.mjs PORT --turn --canter-lead. [Vara](proofs/expedition-shore-OmSVy2Hm/vara-turn.webp), [Kest](proofs/expedition-shore-OmSVy2Hm/kest-turn.webp), [Sol](proofs/expedition-shore-OmSVy2Hm/sol-turn.webp) and [Fenn](proofs/expedition-shore-OmSVy2Hm/fenn-turn.webp) each purchased a mount, rode, jumped, turned both ways, dismounted and remounted. These are crops of frames 0, 2, 4, 6 and 7 for each direction. At c6030c39 scripts/field_jump_test.gd --tail-settle uses the live mount list. [All 27 trials](proofs/expedition-shore-OmSVy2Hm/turns.txt) passed across nine mounts and three frame rates.
+
+## December 23 · Weather on exposed planks
+
+At ad89bb53 exposed planks on the compatibility renderer use the regular wood response instead of the brightness adjustment for facades. Compare [Clinker](proofs/expedition-shore-OmSVy2Hm/clinker.webp), [Rime](proofs/expedition-shore-OmSVy2Hm/rime.webp), [Chain Bridge](proofs/expedition-shore-OmSVy2Hm/brin.webp), [the crossing by the grass](proofs/expedition-shore-OmSVy2Hm/oren.webp) and [Vale stone](proofs/expedition-shore-OmSVy2Hm/vale.webp). Metal is above Chrome and clear skies are left of local weather. Use FIELD_PAVING=1 with FIELD_PROFILE=1 for both builds, then FIELD_PAVING=1 FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT NATIVE_LOG NATIVE_PREFIX. [Ten camera poses matched](proofs/expedition-shore-OmSVy2Hm/light.jsonl).
+
+The [board readings](proofs/expedition-shore-OmSVy2Hm/board.csv) use Rec. 709 luma from 640×360 resizes of the PNG captures. The 96×42 sample at (227,234) on Clinker and Rime averaged 5–7 levels darker in Chrome. The 80×32 sample at (273,166) on the two crossings differed by up to 17 levels in clear conditions. Full-frame Vale stone remained brighter in Chrome during rain. The old paving study had different geometry and is unsuitable for direct subtraction.
+
+## December 23 · Saltwind light falloff
+
+At d1c2a7db repaired lamps use their location in the district when their parent changes. The compatibility test in scripts/field_region_climate_test.gd first failed for all three rescued crew beacons and the Sounding Horn. At 6fd16c59 bright lamps use faster falloff near the reef. The tests check that Brine, dim markers, inland islands and native lights retain their previous response. All 72 climate samples passed with --rendering-method gl_compatibility and forward_plus.
+
+Using FIELD_CONFLUENCE=1 FIELD_TIDE_CLOCK=2 on the same exports as the paving check produced [eight matched views](proofs/expedition-shore-OmSVy2Hm/reeflight.jsonl). In the [close views](proofs/expedition-shore-OmSVy2Hm/reef.webp) Metal is left and Chrome right. The [sand and paving samples](proofs/expedition-shore-OmSVy2Hm/reef.csv) repeat the [reef lamps](#december-23--reef-lamps) method. The share of Chrome sand pixels reaching 252 in any channel fell from 20.8% to 14.6% at the bell and 8.0% to 5.7% near the rescue. The other two sand patches stayed at zero. Metal measured 1.7% at the bell and zero in the other three. Highlight compression still needs work.
+
 ## December 23 · Calling for help
 
 The three captives greeted visitors like traders. At 43fca0e7 they put their work aside and reach toward the player. The [nine Confluence crews](proofs/expedition-appeal-CPxXR2nJ/crew.webp) face an approaching visitor and lower their hands as the visitor leaves. Rows follow the site order from Saltwind to the last camp. The [three rescues](proofs/expedition-appeal-CPxXR2nJ/release.webp) show the warden, miner and courier at frames 76, 79, 87, 96, 113 and 142. The cage disappears on frame 78. Both Metal studies use the live regional models and scripted visitor positions at 60 Hz.
