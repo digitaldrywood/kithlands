@@ -935,6 +935,42 @@ func TestTalentScalingWithGear(t *testing.T) {
 	}
 }
 
+func TestTalentVeteranStrikes(t *testing.T) {
+	previous := 0
+	for _, level := range []int{15, 50, 60} {
+		strikes := func(ranks int) int {
+			t.Helper()
+			f := fresh(t)
+			f.rules.Levels = slices.Clone(f.rules.Levels)
+			for len(f.rules.Levels) < level {
+				last := f.rules.Levels[len(f.rules.Levels)-1]
+				f.rules.Levels = append(f.rules.Levels, last+1)
+			}
+			f.awardXP(f.rules.Levels[level-1])
+			if got := f.heroLevel("alden"); got != level {
+				t.Fatalf("expected level %d, got %d", level, got)
+			}
+			for range ranks {
+				trainNode(t, f, "alden", 2)
+			}
+			target := &f.Foes[0]
+			target.point = f.Members[tank]
+			target.Level = level
+			target.HP, target.MaxHP = 100000, 100000
+			for range 10 {
+				f.castSlash(target)
+			}
+			return target.MaxHP - target.HP
+		}
+		base, trained := strikes(0), strikes(5)
+		t.Logf("level %d: ten casts %d, with Vanguard %d", level, base, trained)
+		if base <= previous || trained*10 != 11*base {
+			t.Fatalf("level %d: expected a growing base and 10%% more damage", level)
+		}
+		previous = base
+	}
+}
+
 func TestTalentFractionalRanks(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")
