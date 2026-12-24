@@ -4085,7 +4085,8 @@ func _square_study(place: String, shift: bool) -> void:
 	var focus: Vector3 = (pair[0].home + pair[1].home) * .5 + Vector3.UP
 	camera.position = focus + Vector3(.3, .42, 3.75)
 	camera.look_at(focus)
-	var visitor := focus + Vector3.BACK * 5.
+	var original_face: Vector3 = residents.visitor_face
+	var visitor := focus + Vector3.BACK * 5. - Vector3.UP
 	var report := {"watch": pair[0].custom.watch, "openings": [place], "place": place}
 	if shift:
 		report.openings = []
@@ -4102,14 +4103,18 @@ func _square_study(place: String, shift: bool) -> void:
 		var clock := (frame / 60. - absf(pair[0].home.z) * .17 / 1.54)
 		if shift and frame == 64:
 			report.watch = (int(report.watch) + 1) % pair[0].watchlist.hours.size()
-		if place == "fenn" and frame == 120:
+		if frame == 72:
 			visitor = focus + Vector3.BACK * 1.2 - Vector3.UP
+		residents.visitor_face = visitor + Vector3.UP * (2.67 if place == "fenn" else 1.35)
 		var target := crossing + Vector3.RIGHT * (frame + 60) / 30.
 		residents._pursue(courier, {}, target, visitor, clock, 1. / 60., true)
 		residents._ground(courier, visitor)
-		var crowd: Array[Rect2] = residents._square_visitors([], visitor)
+		var visitors: Array[Rect2] = []
+		var crowd: Array[Rect2] = residents._square_visitors(visitors, visitor)
 		for worker in pair:
 			worker.rig.show()
+			residents._resume_head(worker)
+			residents._glance(worker, visitor, clock, .1)
 			residents._work_shift(worker, visitor, clock, 1. / 60., report, crowd)
 			residents._ground(worker, visitor)
 		if frame < 0:
@@ -4118,6 +4123,7 @@ func _square_study(place: String, shift: bool) -> void:
 		if frame % 16 == 0:
 			var label := "%s-square%02d" % [place, frame / 16]
 			_capture_motion(label, {"frame": frame, "act": pair[0].work_act, "pause": pair[0].work_pause})
+	residents.visitor_face = original_face
 	residents.locals.pop_back()
 	courier.rig.free()
 	if OS.has_feature("web"):

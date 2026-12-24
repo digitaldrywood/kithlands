@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Looking up from work
+
+Market workers briefly look at the approaching character’s face, then return their attention to their tools. The [before and after comparison](proofs/expedition-look-Ekf9eo7a/before.webp) shows the same rider approach in Alden, Fenn, Oren and Brin. The [nine homelands](proofs/expedition-look-Ekf9eo7a/homes.webp) and [six outlying settlements](proofs/expedition-look-Ekf9eo7a/frontier.webp) show the approach, turn, glance, release and return on Metal. The optional Mac OpenGL renderer still stretched triangles across some workers in the repeated model swap test.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --work-glance. The [measurements](proofs/expedition-look-Ekf9eo7a/gaze.csv) take the larger head direction error for each pair one second after arrival. A visitor at 2.67 m leaves and another at 1.35 m returns and leaves mid-glance. The largest error across 30, 60 and 120 Hz was 5.13°. The original rider test peaked at 58.96°.
+
+FIELD_SQUARE=1 node client/e2e/expedition-benchmark.mjs 24831 and the embedded Mac profile show the [two markets](proofs/expedition-look-Ekf9eo7a/square.webp) with a passing courier. Each pair shows Metal above Chrome at samples 03, 08 and 15. The visitor positions are scripted. This test covers the market workers, leaving the full regional character and wildlife review open.
+
 ## December 24 · Passing through reef light
 
 A wall moving away from the camera used to reveal all three shafts at once when viewed along their axis. The shader now accumulates just the light between the viewer and the first opaque surface. In [the crossing test](proofs/expedition-shafts-D8hWXeMB/crossing.webp) rows one and two show Metal before and after, followed by the same comparison in Compatibility. The central crops use three times the brightness to make the faintest shafts visible. [The live reef](proofs/expedition-shafts-D8hWXeMB/reef.webp) shows the same bundle from above and from the side, Metal above Chrome, without that adjustment. Chrome’s shafts are fainter.

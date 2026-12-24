@@ -1806,6 +1806,47 @@ func _counter_clearance(story: Dictionary, library: Node) -> void:
 	residents.unload(story.id)
 
 
+func _work_glance(id: String, circle: Dictionary, hz: int, out: String) -> void:
+	residents.circles[id] = circle
+	residents._circle(id, -Vector2(circle.x, circle.z))
+	var report := {"watch": 1, "place": id}
+	var dt := 1. / hz
+	var error := 0.
+	var pitch_rate := 0.
+	var previous := {}
+	for tick in range(-hz, hz * 6):
+		var elapsed := float(tick) / hz
+		var near := (elapsed >= 0. and elapsed < 3.) or (elapsed >= 4. and elapsed < 5.1)
+		var visitor := Vector3(.18, 0., 1.22 if near else 5.)
+		residents.visitor_face = visitor + Vector3.UP * (2.67 if elapsed < 4. else 1.35)
+		for entry in residents.locals:
+			residents._resume_head(entry)
+			residents._glance(entry, visitor, elapsed + 60., minf(dt * 6., 1.))
+			residents._work_shift(entry, visitor, elapsed + 60., dt, report)
+			var head: Node3D = entry.body.get_node("Cowl")
+			var key: float = entry.side
+			if previous.has(key):
+				pitch_rate = maxf(pitch_rate, absf(head.rotation.x - previous[key]) / dt)
+			previous[key] = head.rotation.x
+			residents._ground(entry, visitor)
+			if tick in [hz, 5 * hz]:
+				check(entry.has("work_glance"), id + " ignored visitor")
+				var eyes: MeshInstance3D = entry.eyes
+				var sight := residents.visitor_face - eyes.to_global(eyes.get_aabb().get_center())
+				error = maxf(error, head.global_basis.z.angle_to(sight))
+			if tick in [5 * hz / 2, 4 * hz - 1, 6 * hz - 1]:
+				check(near == entry.has("work_seen"), id + " failed to reset attention")
+				check(not entry.has("work_glance"), id + " still looking away from work")
+		if out and hz == 60 and tick in [-6, 21, 60, 106, 161]:
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-%03d.png" % [id, tick + 6])
+			check(residents.get_viewport().get_texture().get_image().save_png(path) == OK, path)
+	print(id, " ", hz, " Hz worker gaze error %.2f degrees, pitch %.2f rad/s" % [rad_to_deg(error), pitch_rate])
+	check(error < .18 and pitch_rate < 5., id + " failed to acknowledge visitor")
+	residents.visitor_face = Vector3.INF
+	residents.unload(id)
+
+
 func _work_interruption(id: String, circle: Dictionary, slot: int, watch: int, hz: int) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .08 * at.x + .07 * sin(2. * at.z)
 	residents._person(circle.race, Vector3.ZERO, 1, circle.roles[slot])
@@ -2921,6 +2962,18 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--work-glance" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		var out := OS.get_environment("STUDIO_OUT") if "--work-glance" in OS.get_cmdline_user_args() else ""
+		if out:
+			_courier_stage(out, Vector3(0., 1.9, 4.8), Vector3(0., 1.23, 0.))
+			residents.get_viewport().get_camera_3d().size = 2.92
+		var circles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_circles.json"))
+		for id in circles:
+			for hz in [30, 60, 120]:
+				await _work_glance(id, circles[id], hz, out)
+		if "--work-glance" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--escort-clearance" in OS.get_cmdline_user_args():
 		for id in ["alden", "fenn"]:
 			for hz in [30, 60, 120]:

@@ -785,6 +785,8 @@ func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> v
 	entry.last_glance = clock
 	var focus := 0.
 	var near := target.length_squared() < 23. and target.length_squared() > .03
+	if entry.has("work_seen") and not entry.has("work_glance"):
+		near = false
 	if entry.has("listener") or (near and visitor_face.is_finite() and not entry.get("yielding", false)):
 		var face: MeshInstance3D = entry.eyes
 		var sight: Vector3 = entry.get("listener", visitor_face) - face.to_global(face.get_aabb().get_center())
@@ -928,11 +930,46 @@ func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Di
 	var rig: Node3D = entry.rig
 	var facing := rig.rotation.y
 	Circle.advance(entry, point, t, dt, sky, visitors)
+	_worker_glance(entry, point, dt)
 	var body: Node3D = entry.body
 	if body.has_node("Tail"):
 		_swim_turn(entry, angle_difference(facing, rig.rotation.y) / maxf(dt, .0001), dt)
 		return
 	_shift_feet(entry, dt)
+
+
+func _worker_glance(entry: Dictionary, point: Vector3, dt: float) -> void:
+	var distance := point.distance_squared_to(entry.home)
+	if not visitor_face.is_finite() or distance > 6.25:
+		entry.erase("work_seen")
+	elif distance < 3.4 and not entry.has("work_seen"):
+		entry.work_seen = true
+		entry.work_glance = 0.
+	if not entry.has("work_glance"):
+		return
+	var head: Node3D = entry.eyes.get_parent()
+	var elapsed: float = entry.work_glance + dt
+	var weight := smoothstep(0., .46, elapsed) * (1. - smoothstep(1.25, 2., elapsed))
+	var rest := Vector2(head.rotation.x, head.rotation.y)
+	var goal := rest
+	if entry.has("work_seen") and weight > 0.:
+		var eyes: MeshInstance3D = entry.eyes
+		var sight := visitor_face - eyes.to_global(eyes.get_aabb().get_center())
+		var local: Vector3 = entry.body.global_basis.orthonormalized().inverse() * sight
+		var pitch := -atan2(local.y, maxf(.6, Vector2(local.x, local.z).length()))
+		var yaw := atan2(local.x, local.z)
+		var aim := Vector2(clampf(pitch, -.65, .51), clampf(yaw, -.62, .62))
+		goal = rest.lerp(aim, weight * smoothstep(-.3, .35, local.z))
+	var previous: Vector2 = entry.get("work_angles", rest)
+	var turn := previous.move_toward(goal, dt * 3.6)
+	head.rotation.x = turn.x
+	head.rotation.y = turn.y
+	if (elapsed >= 2. or not entry.has("work_seen")) and turn.is_equal_approx(rest):
+		entry.erase("work_glance")
+		entry.erase("work_angles")
+	else:
+		entry.work_glance = elapsed
+		entry.work_angles = turn
 
 
 func _shift_feet(entry: Dictionary, dt: float) -> void:
