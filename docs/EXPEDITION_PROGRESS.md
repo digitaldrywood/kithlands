@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Talent bonuses during resurrection weakness
+
+At e702f1a6 the party applies percentage bonuses to the damage a strike would deal after graveyard weakness. Previously, rounding the bonus before weakness could erase it. In TestTalentWeaknessScaling, Rook's 10% ambush talent now raises 100 weakened hits from 600 to 660, 1,000 to 1,100, 3,000 to 3,300 and 9,000 to 9,900. Before this change those totals were 600, 1,020, 3,270 and 9,820. Each projected hit and its threat matched combat without spending the next fractional bonus.
+
+This supersedes the earlier TestTalentRecoveryThreat example. With 12 base damage, the weakened strike deals 10 and the trained follow-up deals 11. At an 80% threat limit the companion now fires from 69%, waits at 70% and waits from 69% after recovery.
+
+From server run go test ./cmd/mill_preview -count=1 -run '^Test.*(Talent|Graveyard|Weakness|Threat|FollowUp|Finisher|Afterlife|Revive|Recovery)' -v. All 98 top-level tests passed, including TestTalentImpactAcrossCareers. Five Vanguard ranks raised ten casts from 250 to 275 at level 10 and 300 to 330 at level 15. Simulated levels 50 and 60 gave 650 to 715 and 750 to 825. The campaign still caps at 15. The separate make balance-sim smoke test passed.
+
 ## December 24 · Two hits before a heal
 
 At 074a71be the healer considers all announced hits due in the same 50 ms combat step, in their original order. In TestImpactRescueTick, blows at 360 and 390 ms would defeat the tank even after a basic heal. The healer used to spend it on the tank and lose both allies. Now the striker survives a separate hit at 400 ms. Moving the second blow to 401 ms puts it in the following step. This forecast assumes regular steps and current positions. Movement, interrupts and partial steps can change the outcome.
