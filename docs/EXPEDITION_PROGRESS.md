@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Reading the court and belfry
+
+[Vesper](proofs/expedition-court-qCEmQW8l/vesper.webp) marks Briar Circle, Wildfire and Snap of Winter with green thorns, amber points and blue snowflakes. The rows compare Chrome before and after, then the new Metal build. [The Belfry Queen](proofs/expedition-court-qCEmQW8l/belfry.webp) uses bells, shards and skulls on Metal. The party needed active attacks and guards to reach Final Toll on the second run. Foreground masonry can hide the near edge of a cast and a hero’s feet, visible in the frost and shard captures.
+
+The [slope study](proofs/expedition-court-qCEmQW8l/slope.webp) includes the winged swarm mark and the escape arrows. Follow-up PNGs matched byte for byte across all ten guardian and court cues. Ran `godot --headless --path godot --script "$PWD/scripts/field_rupture_test.gd"` and repeated with embedded Metal. Ran both native encounters against isolated TestCourtFixture saves.
+
+Ran `node client/e2e/expedition-party-battle.mjs 25136 --court --briar` and repeated with `--wildfire --tall`. Chrome matched all three wave centers and radii. In [portrait](proofs/expedition-court-qCEmQW8l/daze.webp) Daze interrupted Wildfire with 0.65 seconds left and no wave followed. All 880 client tests, the client build and nine Mac starts and reloads passed. Six saves matched backups.
+
 ## December 24 · Threat during recovery
 
 While a hero recovers from a graveyard revival, both party orders and actual strikes now calculate threat after applying weakness. In TestTalentRecoveryThreat the opening talent raises a 12 damage follow-up to 13 before weakness. It lands for 10. Previously the game charged 13 threat. With the fix a companion at 70% takes the shot under an 80% limit, holds at 71% and holds at 70% once weakness expires. Checking the limit does not spend fractional damage.
