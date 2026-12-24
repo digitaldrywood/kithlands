@@ -109,7 +109,11 @@ func _check_guardian_phases() -> void:
 	actor.telegraph(cast)
 	var paint: ShaderMaterial = actor.warning.material_override
 	check(paint.get_shader_parameter("pattern") == 1, "Lost slime fallback")
-	for phase in [["acid", 1], ["surge", 3], ["undertow", 3], ["choir", 7], ["forge", 8], ["keel", 9], ["briar", 0], ["acid", 1]]:
+	for phase in [
+		["acid", 1], ["surge", 3], ["undertow", 3], ["choir", 7], ["forge", 8], ["keel", 9],
+		["briar", 10], ["briar_fire", 11], ["briar_frost", 12], ["briar_swarm", 13],
+		["toll", 14], ["toll_shards", 15], ["toll_final", 16], ["unknown", 0], ["acid", 1]
+	]:
 		cast.windup_cue = phase[0]
 		actor.telegraph(cast)
 		check(paint.get_shader_parameter("pattern") == phase[1], "Wrong warning for " + phase[0])
@@ -205,7 +209,7 @@ func _run() -> void:
 		root.add_child(guardian)
 		guardian.spawn({"id": "study", "kind": "wolf", "x": 20., "z": 27.}, true)
 		guardian.ground = ground
-		for cue in ["choir", "forge", "keel"]:
+		for cue in ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "toll", "toll_shards", "toll_final"]:
 			for echo in [false, true]:
 				var cast := {"aoe_x": center.x, "aoe_z": center.z, "radius": 3., "duration": 2., "remaining": 1.16, "windup_cue": cue, "follow_up": echo}
 				guardian.telegraph(cast)

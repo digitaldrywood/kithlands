@@ -37,7 +37,7 @@ void fragment() {
 		light = vec3(1., .92, .65);
 	}
 	float opacity = max(.17 + rising * .16 + charge * .06, max(.89 * edge, .71 * wave));
-	bool guardian = pattern >= 7 && pattern <= 9 && !follow_up && !rebound && !arrival && !spill;
+	bool guardian = pattern >= 7 && pattern <= 16 && !follow_up && !rebound && !arrival && !spill;
 	if (guardian) {
 		vec2 p = abs(UV * 2. - 1.);
 		float r = max(max(p.x, p.y), (p.x + p.y) * .707107);
@@ -54,12 +54,49 @@ void fragment() {
 			float haft = max(w - .032, abs(h + .059) - .105);
 			mark = min(hammer, haft);
 			light = vec3(1., .68, .21);
-		} else {
+		} else if (pattern == 9) {
 			float stock = max(w - .094, abs(h - .07) - .026);
 			float shank = max(w - .026, abs(h - .005) - .146);
 			float hook = max(abs(h + .134 - 4.4 * w * w) - .031, w - .152);
 			mark = min(min(stock, shank), hook);
 			light = vec3(.39, 1., .92);
+		} else if (pattern == 10) {
+			float thorn = abs(w - .091 - .38 * h + 3. * h * h) + .21 * h - .031;
+			float stem = max(w - .024, abs(h + .031) - .133);
+			mark = min(stem, max(thorn, abs(h - .007) - .133));
+			light = vec3(.76, 1., .34);
+		} else if (pattern == 11) {
+			float flame = max(w + .38 * h - .072, length(vec2(w, h + .041)) - .116);
+			float tip = max(w + .36 * h - .065, -h);
+			float spark = max(abs(w - .109 - .29 * h) + .18 * h - .028, abs(h - .017) - .086);
+			mark = min(spark, max(min(flame, tip), .045 - w - .34 * (h + .091)));
+			light = vec3(1., .57, .12);
+		} else if (pattern == 12) {
+			float ice = max(w - .023, abs(h) - .172);
+			float branch = max(abs(w * .58 - abs(h)) - .029, w - .137);
+			mark = min(ice, branch);
+			light = vec3(.43, .94, 1.);
+		} else if (pattern == 13) {
+			float wing = length(vec2((w - .102) * 1.23, h - w * .6)) - .081;
+			float tail = length(vec2(w - .086, h + .074)) - .055;
+			mark = min(min(wing, tail), max(w - .02, abs(h) - .128));
+			light = vec3(1., .81, .26);
+		} else if (pattern == 14) {
+			float dome = max(length(vec2(w, h - .036)) - .103, .03 - h);
+			float skirt = max(w + .25 * h - .111, abs(h + .023) - .067);
+			mark = min(min(dome, skirt), length(vec2(w, h + .134)) - .036);
+			light = vec3(1., .83, .49);
+		} else if (pattern == 15) {
+			float shard = w + abs(h - .043) * .33 - .049;
+			float splinter = abs(w - .103 + h * .24) + abs(h + .031) * .36 - .041;
+			mark = min(shard, splinter);
+			light = vec3(.92, .66, 1.);
+		} else {
+			float crown = length(vec2(w, h - .042)) - .131;
+			float jaw = max(w - .079, abs(h + .081) - .065);
+			float eyes = .042 - length(vec2(w - .06, h - .031));
+			mark = max(min(crown, jaw), eyes);
+			light = vec3(1., .94, .76);
 		}
 		float border = 1. - smoothstep(.029 - aa, .029 + aa, mark);
 		float glyph = 1. - smoothstep(-aa, aa, mark);
