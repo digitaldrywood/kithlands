@@ -62,12 +62,15 @@ func _run() -> void:
 	feedback._warm_light_variants(stage, false)
 	var lamp_ready := false
 	var support_ready := false
+	var dismount_ready := false
 	for part in stage.get_children():
 		if part is MeshInstance3D and part.layers == 2 and part.material_override:
+			dismount_ready = dismount_ready or part.material_override.shader == preload("res://field_mount.gd").release_shader()
 			support_ready = support_ready or part.material_override.shader == preload("res://support_bloom.gdshader")
 		if part is MultiMeshInstance3D and part.layers == 2 and part.multimesh.instance_count > 0:
 			lamp_ready = lamp_ready or part.multimesh.mesh.material.shader == preload("res://amber_lamp.gdshader")
 	check(lamp_ready, "Kiln lamp missing from unlit instance warmup")
+	check(dismount_ready, "Dismount needs a pass outside lamp range")
 	check(support_ready, "Guard and healing need a pass outside lamp range")
 	stage.free()
 	stage = SubViewport.new()

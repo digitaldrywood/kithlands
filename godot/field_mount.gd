@@ -658,12 +658,16 @@ func reveal(amount: float) -> void:
 	_arrival.set_shader_parameter(&"departure", 1. - amount)
 
 
-static func _veil() -> ShaderMaterial:
+static func release_shader() -> Shader:
 	if not _release_shader:
 		_release_shader = Shader.new()
 		_release_shader.code = RELEASE
+	return _release_shader
+
+
+static func _veil() -> ShaderMaterial:
 	var veil := ShaderMaterial.new()
-	veil.shader = _release_shader
+	veil.shader = release_shader()
 	return veil
 
 
