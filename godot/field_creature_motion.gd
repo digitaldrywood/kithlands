@@ -114,9 +114,10 @@ class LimbSkin:
 				joints[index * 4 + 1] = 1 if hinged else 2
 				weights[index * 4] = 1. - hold
 				weights[index * 4 + 1] = hold
-				if hind:
-					var shin := smoothstep(.123, .289, -points[index].y)
-					var heel := smoothstep(.371, .507, -points[index].y)
+				if not hinged:
+					var depth := -points[index].y
+					var shin := smoothstep(.123, .289, depth) if hind else smoothstep(.087, .279, depth)
+					var heel := smoothstep(.371, .507, depth) if hind else smoothstep(.452, .564, depth)
 					joints[index * 4] = 3
 					joints[index * 4 + 2] = 4
 					joints[index * 4 + 3] = 5
@@ -158,6 +159,8 @@ class LimbBend:
 
 
 class PawTrack:
+	const ELBOW := Vector3(0., -.183, -.09)
+	const WRIST := Vector3(0., -.51, -.01)
 	const KNEE := Vector3(0., -.206, .113)
 	const HOCK := Vector3(0., -.439, -.138)
 	var shoulder: Skeleton3D
@@ -190,10 +193,10 @@ class PawTrack:
 		shoulder.set_bone_parent(1, 0)
 		shoulder.set_bone_parent(2, 1)
 		var hind := limb.name.begins_with("Hind")
-		if hind:
-			for segment in ["Thigh", "Shin", "Hock"]:
-				var index := shoulder.add_bone(segment)
-				shoulder.set_bone_parent(index, 1)
+		var segments := ["Thigh", "Shin", "Hock"] if hind else ["UpperArm", "Forearm", "Carpus"]
+		for segment in segments:
+			var index := shoulder.add_bone(segment)
+			shoulder.set_bone_parent(index, 1)
 		shoulder.reset_bone_poses()
 		limb.mesh = LimbSkin.fit(limb.mesh, Vector3.ZERO, false, hind)
 		limb.skin = shoulder.create_skin_from_rest_transforms()
@@ -206,6 +209,28 @@ class PawTrack:
 
 		if direction < 0.:
 			_fold_hind()
+		else:
+			_fold_fore()
+
+	func _fold_fore() -> void:
+		var paw := anchor * joint.scale
+		var tuck := smoothstep(.0, .16, paw.y - anchor.y)
+		var wrist := paw + (WRIST - anchor).rotated(Vector3.RIGHT, .84 * tuck)
+		var span := wrist.length()
+		var axis := wrist / span
+		var upper := ELBOW.length_squared()
+		var lower := ELBOW.distance_squared_to(WRIST)
+		var excess := maxf(0., span - WRIST.length())
+		var reserve := sqrt(upper) + sqrt(lower) - WRIST.length()
+		var glide := excess * excess / (excess + reserve)
+		var reach := span - glide
+		var along := (upper - lower + reach * reach) / (2. * reach)
+		var bend := sqrt(maxf(0., upper - along * along))
+		var root := axis * glide
+		var elbow := root + axis * along - axis.cross(Vector3.RIGHT) * bend
+		_segment(3, ELBOW, root, elbow, Vector3.ZERO)
+		_segment(4, WRIST - ELBOW, elbow, wrist, ELBOW)
+		_segment(5, anchor - WRIST, wrist, paw, WRIST)
 
 	func _segment(index: int, rest: Vector3, start: Vector3, end: Vector3, origin: Vector3) -> void:
 		var rotation := Quaternion(rest.normalized(), (end - start).normalized())

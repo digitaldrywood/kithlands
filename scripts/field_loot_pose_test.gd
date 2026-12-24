@@ -76,21 +76,12 @@ func _edge(grid: RefCounted, kind: String, x: float, sign_x: float, offset: floa
 	for node: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
 		if not node.is_visible_in_tree() or not node.mesh:
 			continue
-		for j in node.mesh.get_surface_count():
-			var data := node.mesh.surface_get_arrays(j)
-			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
-			if kind in ["wolf", "goblin"] and node.skin:
-				var skeleton: Skeleton3D = node.get_node(node.skeleton)
-				var joint := 2 if kind == "wolf" else 1
-				var pose := skeleton.get_bone_global_pose(joint) * node.skin.get_bind_pose(joint)
-				var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
-				for i in points.size():
-					points[i] = points[i].lerp(pose * points[i], weights[4 * i + 1])
-			for p in node.global_transform * points:
-				var gap: float = p.y - grid.height(p)
-				if gap < low:
-					low = gap
-					name = node.name
+		var sample := preload("field_skin_sample.gd").new(node)
+		for p in node.global_transform * sample.posed():
+			var gap: float = p.y - grid.height(p)
+			if gap < low:
+				low = gap
+				name = node.name
 	var center := actor.shadow.global_position
 	var error: float = center.y - grid.height(center) - Actor.PATCH_HEIGHT
 	var label := "%s at %.2f direction %.0f heading %d" % [kind, info.x, sign_x, yaw]

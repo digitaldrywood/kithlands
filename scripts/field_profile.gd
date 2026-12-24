@@ -462,7 +462,7 @@ func _tour() -> void:
 	var forage := false
 	var court_flight := OS.get_environment("FIELD_COURT_FLIGHT") == "1"
 	var escape_path := false
-	var wolf_fit := false
+	var wolf_fit := OS.get_environment("FIELD_WOLF_FIT") == "1"
 	var goblin_fit := OS.get_environment("FIELD_GOBLIN_FIT") in ["1", "knees"]
 	var knee_fit := OS.get_environment("FIELD_GOBLIN_FIT") == "knees" or OS.get_environment("FIELD_NEWT_FIT") == "knees"
 	var lockjaw_fit := OS.get_environment("FIELD_LOCKJAW_FIT") == "1"
@@ -700,7 +700,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or gather_turn or retarget or _tones or _backing or contact_study or frontline or chord_study or pulse_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or gather_turn or retarget or _tones or _backing or contact_study or frontline or chord_study or pulse_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or wolf_fit or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -2247,7 +2247,7 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, kn
 					mark.flex()
 				else:
 					mark.shoulder.reset_bone_poses()
-			if (newt or lockjaw) and tick == 8 and not fitted and not OS.has_feature("web"):
+			if tick == 8 and not fitted and not OS.has_feature("web"):
 				for frame in 3:
 					await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw

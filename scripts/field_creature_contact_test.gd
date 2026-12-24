@@ -174,9 +174,8 @@ func _wolf_weights(actor: ACTOR) -> void:
 	for mark in actor._creature._tracks:
 		var limb: MeshInstance3D = mark.joint
 		_check(limb.get_node(limb.skeleton) == mark.shoulder, "Missing shoulder skin")
-		var hind: bool = mark.direction < 0.
-		var regions := [0, 0, 0, 0, 0] if hind else [0, 0, 0]
-		_check(mark.shoulder.get_bone_count() == (6 if hind else 3), "Wolf joint count")
+		var regions := [0, 0, 0, 0, 0]
+		_check(mark.shoulder.get_bone_count() == 6, "Wolf joint count")
 		for i in limb.mesh.get_surface_count():
 			var data := limb.mesh.surface_get_arrays(i)
 			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -184,16 +183,15 @@ func _wolf_weights(actor: ACTOR) -> void:
 			var indices: PackedInt32Array = data[Mesh.ARRAY_BONES]
 			for j in points.size():
 				var torso := weights[j * 4 + 1]
-				_check(indices[j * 4] == (3 if hind else 0) and indices[j * 4 + 1] == 2, "Wrong shoulder bindings")
+				_check(indices[j * 4] == 3 and indices[j * 4 + 1] == 2, "Wrong shoulder bindings")
 				var shin := weights[j * 4 + 2]
 				var heel := weights[j * 4 + 3]
 				_check(absf(weights[j * 4] + torso + shin + heel - 1.) < .0001, "Unbalanced shoulder weights")
-				if hind:
-					_check(indices[j * 4 + 2] == 4 and indices[j * 4 + 3] == 5, "Wrong hock bindings")
-					if shin > .95:
-						regions[3] += 1
-					if heel > .95:
-						regions[4] += 1
+				_check(indices[j * 4 + 2] == 4 and indices[j * 4 + 3] == 5, "Wrong lower limb bindings")
+				if shin > .95:
+					regions[3] += 1
+				if heel > .95:
+					regions[4] += 1
 				if points[j].y >= .13:
 					_check(torso > .999, "Upper fur moves with paw")
 					regions[0] += 1
@@ -212,18 +210,25 @@ func _wolf_flex(actor: ACTOR) -> void:
 		_check(root_offset.is_equal_approx(Vector3(-.066 * mark.side, 0., 0.)), "Wolf fur left the flank")
 		var delta: Basis = mark.joint.basis * pose.basis
 		_check(delta.is_equal_approx(Basis.IDENTITY), "Wolf shoulder pulled off chest")
-		if mark.direction < 0.:
-			var thigh: Transform3D = mark.shoulder.get_bone_global_pose(3)
-			var shin: Transform3D = mark.shoulder.get_bone_global_pose(4)
-			var heel: Transform3D = mark.shoulder.get_bone_global_pose(5)
-			var knee := Vector3(0., -.206, .113)
-			var hock := Vector3(0., -.439, -.138)
-			_check((thigh * knee).distance_to(shin * knee) < .001, "Wolf knee separated")
-			_check((shin * hock).distance_to(heel * hock) < .001, "Wolf hock separated")
-			_check((heel * mark.anchor).distance_to(mark.pad.position) < .001, "Wolf ankle separated")
-			for segment in [thigh, shin, heel]:
-				var shape: Basis = mark.joint.basis * segment.basis
-				_check(shape.is_equal_approx(shape.orthonormalized()), "Wolf bone changed length")
+		var rear: bool = mark.direction < 0.
+		var upper: Transform3D = mark.shoulder.get_bone_global_pose(3)
+		var lower: Transform3D = mark.shoulder.get_bone_global_pose(4)
+		var end: Transform3D = mark.shoulder.get_bone_global_pose(5)
+		var hinge := Vector3(0., -.206, .113) if rear else Vector3(0., -.183, -.09)
+		var wrist := Vector3(0., -.439, -.138) if rear else Vector3(0., -.51, -.01)
+		_check((upper * hinge).distance_to(lower * hinge) < .001, "Wolf knee or elbow separated")
+		_check((lower * wrist).distance_to(end * wrist) < .001, "Wolf hock or wrist separated")
+		_check((end * mark.anchor).distance_to(mark.pad.position) < .001, "Wolf paw separated")
+		if not rear:
+			var axis: Vector3 = mark.joint.scale * mark.anchor
+			var carpus: Vector3 = mark.joint.scale * (end * wrist)
+			var bend: Vector3 = mark.joint.scale * (upper * hinge)
+			_check(bend.z < carpus.z, "Wolf foreleg bent forward at elbow")
+			if mark.joint.scale.y < .85:
+				_check(carpus.z > axis.z, "Wolf paw extended instead of folding back")
+		for segment in [upper, lower, end]:
+			var shape: Basis = mark.joint.basis * segment.basis
+			_check(shape.is_equal_approx(shape.orthonormalized()), "Wolf bone changed length")
 
 
 func _goblin_weights(actor: ACTOR) -> void:
@@ -521,6 +526,7 @@ func _rig(kind: String, variant := "hunter") -> int:
 	var first_pose := {}
 	var moving := {}
 	var flexion := Vector2(INF, -INF)
+	var fore := Vector2(INF, -INF)
 	for tick in 48:
 		actor.phase += .079
 		var hit := maxf(0., sin((tick - 16) * PI / 16.))
@@ -535,9 +541,12 @@ func _rig(kind: String, variant := "hunter") -> int:
 				_check(half.angle_to(bend.bones.get_bone_pose_rotation(2)) < .002, label + "kneecap drift")
 		if kind == "wolf":
 			for mark in actor._creature._tracks:
-				if mark.direction >= 0.:
-					continue
 				var shin: Quaternion = mark.shoulder.get_bone_pose_rotation(4)
+				if mark.direction >= 0.:
+					var bend := shin.angle_to(mark.shoulder.get_bone_pose_rotation(3))
+					fore.x = minf(fore.x, bend)
+					fore.y = maxf(fore.y, bend)
+					continue
 				var angle := shin.angle_to(mark.shoulder.get_bone_pose_rotation(5))
 				flexion.x = minf(flexion.x, angle)
 				flexion.y = maxf(flexion.y, angle)
@@ -552,6 +561,8 @@ func _rig(kind: String, variant := "hunter") -> int:
 	for part: Node3D in anchors:
 		_check(moving.has(part), label + "frozen " + part.name)
 	if kind == "wolf":
+		print(label, "elbow excursion ", rad_to_deg(fore.y - fore.x))
+		_check(fore.y - fore.x > .15, label + "rigid elbows")
 		print(label, "hock excursion ", rad_to_deg(flexion.y - flexion.x))
 		_check(flexion.y - flexion.x > .15, label + "rigid hocks")
 	if kind == "goblin":
@@ -768,6 +779,7 @@ func _track(rate: int, size: float, bite := false) -> void:
 			actor.gesture("attack")
 		actor._process(1. / rate)
 		lunge = maxf(lunge, actor.rig.position.z)
+		_wolf_flex(actor)
 		for key in offsets:
 			var leg = gait._parts[key]
 			var pad: Node3D = gait._pads[leg]
