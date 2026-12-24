@@ -8,6 +8,7 @@ var lamps: Array[OmniLight3D] = []
 var surfaces: Array[ShaderMaterial] = []
 var mill_shell: Array[ShaderMaterial] = []
 var mill_cut := 0.
+var threats: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO]
 var sightlines: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
 var water := ShaderMaterial.new()
 var noise := NoiseTexture2D.new()
@@ -341,7 +342,6 @@ func fit_camp(stall: Node3D) -> void:
 			mesh.set_surface_override_material(i, surface)
 
 
-# Update four vectors once per frame, including during a formation change.
 # Streamed materials, one-off duplicates and MultiMeshes read the same state.
 func track(state: Dictionary, actors: Dictionary, speaker := Vector4.ZERO) -> void:
 	var party: Array = state.get("party", [])
@@ -366,8 +366,41 @@ func track(state: Dictionary, actors: Dictionary, speaker := Vector4.ZERO) -> vo
 	var target = actors.get(state.get("target", ""))
 	var mark := speaker
 	if mark.w == 0. and is_instance_valid(target) and target.visible and not target.down:
-		var point: Vector3 = target.position
-		var height := clampf(target.anchor_height * .46, .55, 1.84)
-		mark = Vector4(point.x, point.y + height, point.z, clampf(height * 1.23, 1.12, 2.18))
+		mark = _enemy_ray(target)
 	sightlines[3] = mark
 	RenderingServer.global_shader_parameter_set(&"field_mark", mark)
+	var primary := Vector4.ZERO
+	var secondary := Vector4.ZERO
+	if speaker.w == 0. and sightlines[0].w > 0. and state.get("combat", false):
+		var leader: Vector3 = actors[party[first % party.size()].id].position
+		var best := INF
+		var next := INF
+		for enemy in state.get("enemies", []):
+			var casting: bool = enemy.get("remaining", 0.) > 0.
+			if not casting and not enemy.get("victim", ""):
+				continue
+			var body = actors.get(enemy.id)
+			if not is_instance_valid(body) or body == target or not body.visible or body.down:
+				continue
+			var distance := leader.distance_squared_to(body.position)
+			if distance > 18. * 18.:
+				continue
+			var score := distance if casting else distance + 18. * 18.
+			if score < best:
+				next = best
+				secondary = primary
+				best = score
+				primary = _enemy_ray(body)
+			elif score < next:
+				next = score
+				secondary = _enemy_ray(body)
+	threats[0] = primary
+	threats[1] = secondary
+	RenderingServer.global_shader_parameter_set(&"field_threat_a", primary)
+	RenderingServer.global_shader_parameter_set(&"field_threat_b", secondary)
+
+
+static func _enemy_ray(actor: Node3D) -> Vector4:
+	var height := clampf(actor.anchor_height * .46, .55, 1.84)
+	var point := actor.position
+	return Vector4(point.x, point.y + height, point.z, clampf(height * 1.23, 1.12, 2.18))

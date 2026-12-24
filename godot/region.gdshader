@@ -60,6 +60,8 @@ uniform float wet;
 // Rain film, powder depth, airborne ash and overcast baseline.
 uniform vec4 deposits;
 uniform float wind_strength = 1.0;
+global uniform vec4 field_threat_a;
+global uniform vec4 field_threat_b;
 uniform bool foliage;
 uniform bool timber;
 uniform bool entrance;
@@ -295,6 +297,11 @@ void vertex(){
 // the understorey, the far bank, buildings and shadow pass intact.
 bool foreground_growth(vec3 p,vec3 eye,mat3 view,vec2 pixel,mat4 projection,float strength){
 	if(field_lead.w<=0. || projection[3][3]>.5) return false;
+	if(field_threat_a.w>0. && p.y>.16){
+		vec3 ray=p-eye;
+		float cover=max(sight_cone(eye,ray,field_threat_a),sight_cone(eye,ray,field_threat_b));
+		if(cover>.4+.12*fract(52.982*fract(dot(pixel,vec2(.06711,.00583))))) return true;
+	}
 	float high=p.y-field_lead.y;
 	if(high<=-.54) return false;
 	vec3 path=field_lead.xyz-eye;

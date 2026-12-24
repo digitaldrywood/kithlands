@@ -8,6 +8,18 @@ var failures := 0
 var samples := 0
 
 
+class SightActor:
+	extends Node3D
+
+	var down := false
+	var anchor_height := 2.
+	var rig := Node3D.new()
+
+	func _init(x: float) -> void:
+		position = Vector3(x, 0., 12.)
+		add_child(rig)
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -16,6 +28,55 @@ func _check(ok: bool, message: String) -> void:
 	if not ok:
 		push_error(message)
 		failures += 1
+
+
+func _check_threats(weather: Node3D) -> void:
+	var actors := {
+		"0": SightActor.new(40.), "focus": SightActor.new(41.), "idle": SightActor.new(42.),
+		"close": SightActor.new(43.), "far": SightActor.new(47.), "cast": SightActor.new(53.),
+		"distant": SightActor.new(59.)
+	}
+	for actor in actors.values():
+		weather.add_child(actor)
+	var state := {
+		"party": [{"id": "0"}], "target": "focus", "combat": true,
+		"enemies": [
+			{"id": "focus", "remaining": .5}, {"id": "idle"}, {"id": "distant", "remaining": .2},
+			{"id": "far", "victim": "0"}, {"id": "close", "victim": "0"}, {"id": "cast", "remaining": 1.}
+		]
+	}
+	var empty := [Vector4.ZERO, Vector4.ZERO]
+	weather.track(state, actors)
+	_check(weather.sightlines[3].x == 41., "Selected foe lost its separate sightline")
+	_check(weather.threats[0].x == 53. and weather.threats[1].x == 43., "Expected caster then closest attacker")
+	_check(weather.threats[0].w > 0. and weather.threats[1].w > 0., "Inactive combat sightlines")
+	actors.cast.hide()
+	weather.track(state, actors)
+	_check(weather.threats[0].x == 43. and weather.threats[1].x == 47., "Hidden caster displaced an attacker")
+	actors.close.down = true
+	weather.track(state, actors)
+	_check(weather.threats[0].x == 47. and weather.threats[1] == Vector4.ZERO, "Downed foe retained a sightline")
+	actors.far.free()
+	weather.track(state, actors)
+	_check(weather.threats == empty, "Retired, idle or distant foe retained a sightline")
+	actors.cast.show()
+	weather.track(state, actors)
+	_check(weather.threats[0].x == 53., "Returning caster missing")
+	weather.track(state, actors, Vector4(45., 1., 12., .9))
+	_check(weather.threats == empty, "Attacker sightlines during dialogue")
+	weather.track(state, actors)
+	state.combat = false
+	weather.track(state, actors)
+	_check(weather.threats == empty, "Attacker sightlines after combat")
+	state.combat = true
+	weather.track(state, actors)
+	actors["0"].hide()
+	weather.track(state, actors)
+	_check(weather.threats == empty, "Attacker sightlines without a visible leader")
+	weather.track({}, {})
+	for actor in actors.values():
+		if is_instance_valid(actor):
+			actor.free()
 
 
 func _check_camera(climate: Climate, sky: Environment, id: String) -> void:
@@ -583,6 +644,7 @@ func _run() -> void:
 	weather.add_child(camera)
 	weather.add_child(region)
 	weather.setup(region, camera)
+	_check_threats(weather)
 	var started := Time.get_ticks_usec()
 	region.setup({"areas": [], "blocks": [], "sites": []}, weather)
 	print("Region setup took ", Time.get_ticks_usec() - started, " us")
