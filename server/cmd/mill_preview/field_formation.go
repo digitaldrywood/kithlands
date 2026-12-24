@@ -45,6 +45,7 @@ func (f *fieldSession) formationGoal(rank int, wing point) point {
 }
 
 const residentRoom = .94
+const wildernessResidentOffsetZ = -.87
 
 func (f *fieldSession) residentNear(at point) (point, bool) {
 	for _, center := range f.residents {
@@ -58,17 +59,27 @@ func (f *fieldSession) residentNear(at point) (point, bool) {
 
 func (f *fieldSession) formationSlot(rank int, wing point) point {
 	goal := f.travelSlot(rank, wing)
-	if _, crowded := f.residentNear(goal); !crowded {
+	center, crowded := f.residentNear(goal)
+	if !crowded {
 		return goal
 	}
 	lead := f.anchor()
+	preferred := min(residentRoom, lead.dist(center))
+	best, clearance := goal, -1.
 	for _, direction := range [...]point{wing, f.Facing.mul(-1), wing.mul(-1), f.Facing} {
 		p := goal.add(direction.mul(1.15))
-		if _, busy := f.residentNear(p); !busy && p.dist(lead) >= .85 && f.mesh.clear(lead, p) {
+		if _, busy := f.residentNear(p); busy || p.dist(lead) < .85 || !f.mesh.clear(lead, p) {
+			continue
+		}
+		gap := guideClearance(lead, p, center)
+		if gap >= preferred {
 			return p
 		}
+		if gap > clearance {
+			best, clearance = p, gap
+		}
 	}
-	return goal
+	return best
 }
 
 func (f *fieldSession) travelSlot(rank int, wing point) point {

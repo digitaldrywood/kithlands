@@ -346,17 +346,7 @@ func (f *fieldSession) initStories(dir string) error {
 	if err != nil {
 		return err
 	}
-	if err := json.Unmarshal(f.raw, &f.world); err != nil {
-		return err
-	}
-	for _, site := range f.world.Sites {
-		if site.storyHost() {
-			f.storyHosts = append(f.storyHosts, site)
-		} else if site.Kind == "npc" || site.Kind == "merchant" {
-			f.residents = append(f.residents, site.point)
-		}
-	}
-	return nil
+	return json.Unmarshal(f.raw, &f.world)
 }
 func (f *fieldSession) story(id string) storyDef {
 	for _, d := range f.storyDefs {

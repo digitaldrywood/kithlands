@@ -96,6 +96,17 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWild(dir); err != nil {
 		return nil, err
 	}
+	for _, site := range f.world.Sites {
+		switch {
+		case site.storyHost():
+			f.storyHosts = append(f.storyHosts, site)
+			f.residents = append(f.residents, site.point)
+		case site.Prop == "npc" && (site.Kind == "wild" || site.Kind == "merchant"):
+			f.residents = append(f.residents, site.add(point{Z: wildernessResidentOffsetZ}))
+		case site.Kind == "npc" || site.Kind == "merchant":
+			f.residents = append(f.residents, site.point)
+		}
+	}
 	if err = f.initAlmanac(dir); err != nil {
 		return nil, err
 	}

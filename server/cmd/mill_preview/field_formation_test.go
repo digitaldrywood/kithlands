@@ -254,6 +254,61 @@ func TestFormationAtShop(t *testing.T) {
 	}
 }
 
+func TestFormationAtRegionalHosts(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	for _, site := range f.world.Sites {
+		host := site.point
+		if site.Prop == "npc" && (site.Kind == "wild" || site.Kind == "merchant") {
+			host.Z -= .87
+		} else if !site.storyHost() {
+			continue
+		}
+		for _, shape := range []string{"column", "wedge", "spread"} {
+			t.Run(site.ID+"/"+shape, func(t *testing.T) {
+				f.Formation = shape
+				f.direction = point{}
+				f.Facing = point{Z: 1}
+				start := host.add(point{Z: 1.25})
+				if !f.mesh.clear(host, start) {
+					f.Facing = point{Z: -1}
+					start = host.add(point{Z: -1.25})
+				}
+				f.warpInFormation(start)
+				if !f.near(site) {
+					t.Fatal("leader cannot interact from approach", start, site.point)
+				}
+				check := func() {
+					t.Helper()
+					for i, at := range f.Members {
+						if i != f.Leader && at.dist(host) < .82 {
+							t.Fatalf("companion %d is %.3fm from resident", i, at.dist(host))
+						}
+					}
+				}
+				check()
+				f.direction = point{X: 1}
+				for tick := range 60 {
+					if tick == 6 {
+						f.direction = point{}
+					}
+					before := f.Members
+					f.move(.05)
+					check()
+					for i, at := range f.Members {
+						if at.dist(before[i]) > .05*f.moveSpeed(i)+.000001 || !f.mesh.clear(before[i], at) {
+							t.Fatalf("illegal step for %d at tick %d", i, tick)
+						}
+					}
+				}
+				if f.anchor().dist(start) < 1 || !f.restingFormation() {
+					t.Fatal("party did not settle", f.Members)
+				}
+			})
+		}
+	}
+}
+
 func TestFormationTurns(t *testing.T) {
 	for _, shape := range []string{"wedge", "spread", "column"} {
 		t.Run(shape, func(t *testing.T) {
