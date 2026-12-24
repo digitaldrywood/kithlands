@@ -936,6 +936,8 @@ func _run() -> void:
 		weather.observe(sky.surfaces, id, front, packet)
 		var expected := Vector4.ZERO if id == "fenn" else weather._current
 		_check(kiln.get_shader_parameter("deposits") == expected, id + " kiln weather")
+		for rock in [materials.Boulder, materials.Boulder.next_pass]:
+			_check(rock.get_shader_parameter("deposits") == expected, id + " outcrop weather")
 		_check(nursery.get_shader_parameter("deposits") == expected, id + " nursery weather")
 		var sheltered: Array[MeshInstance3D] = [
 			region._hall.get_node("Floor"), region._hall.get_node(id + "Carpet"),
@@ -1076,6 +1078,8 @@ func _run() -> void:
 	weather._process(1.)
 	_check(materials.ExteriorRock.get_shader_parameter("deposits").y == 1., "Restore snow")
 	weather.observe(sky.surfaces, "vault", "", packet)
+	for rock in [materials.Boulder, materials.Boulder.next_pass]:
+		_check(rock.get_shader_parameter("deposits") == Vector4.ZERO, "Outcrop snow carried into vault")
 	_check(
 		materials.ExteriorRock.get_shader_parameter("deposits") == Vector4.ZERO, "Carry into vault"
 	)

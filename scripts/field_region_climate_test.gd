@@ -564,6 +564,8 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	_check_ridge(climate, "", "Vale")
 	var vale: ShaderMaterial = region.materials.Ground
 	var village := _facades(region, climate.environment)
+	village.append(region.materials.Boulder)
+	village.append(region.materials.Boulder.next_pass)
 	_check_facades(village, vale, "Vale rain")
 	_check_floors(region, ["Paving"])
 	_check(is_equal_approx(_terrain_layer(vale).x, 30. / 36.), "Vale road stayed dry")

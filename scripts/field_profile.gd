@@ -40,6 +40,7 @@ var _shop_fronts := OS.get_environment("FIELD_SHOP_FRONTS") == "1"
 var _shop_roofs := _shop_fronts or OS.get_environment("FIELD_SHOP_ROOFS") == "1"
 var _foundations := _shop_roofs or OS.get_environment("FIELD_FOUNDATIONS") == "1"
 var _booths := OS.get_environment("FIELD_BOOTH_WALK") == "1"
+var _outcrops := OS.get_environment("FIELD_OUTCROPS") == "1"
 var _slopes := OS.get_environment("FIELD_SLOPES") == "1"
 var _ridges := OS.get_environment("FIELD_RIDGES") == "1"
 var _coast_motion := false
@@ -556,6 +557,7 @@ func _tour() -> void:
 			_shop_fronts = "shop_fronts=1" in flags
 			_shop_roofs = _shop_fronts or "shop_roofs=1" in flags
 			_foundations = _shop_roofs or "foundations=1" in flags
+			_outcrops = "outcrops=1" in flags
 			_slopes = "slopes=1" in flags
 			_ridges = "ridges=1" in flags
 			_booths = "booth_walk=1" in flags
@@ -3404,6 +3406,33 @@ func _slope_camera(place: String, view: String) -> Vector3:
 	return target
 
 
+func _outcrop_camera(place: String) -> Vector3:
+	var score := -INF
+	var focus := Vector3.INF
+	var span := 0.
+	for batch in game.region._landscape_root.get_children():
+		if not batch is MultiMeshInstance3D or batch.material_override != game.region.materials.Boulder:
+			continue
+		var bounds: AABB = batch.multimesh.mesh.get_aabb()
+		for index in batch.multimesh.instance_count:
+			var pose: Transform3D = batch.global_transform * batch.multimesh.get_instance_transform(index)
+			var center := pose * bounds.get_center()
+			var size := (pose * bounds).size.length()
+			var weight := size / (5. + center.distance_to(game.center))
+			if weight > score:
+				score = weight
+				focus = center
+				span = size
+	if not focus.is_finite():
+		push_error("No exposed outcrop in " + place)
+		_failed = true
+		return game.center
+	var approach: Vector3 = (game.center - focus).slide(Vector3.UP).normalized()
+	game.camera.global_position = focus + (approach + Vector3.UP * .84) * maxf(1.6, span * .94)
+	_focus_study(focus)
+	return focus
+
+
 func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 	const Graphics := preload("res://graphics_profile.gd")
 	var original: Dictionary = game.shelf.settings.values.duplicate()
@@ -3458,6 +3487,8 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		target.y += game.region.footing.height(target)
 		game.camera.global_position = target + Vector3(-11., 2.65, 2.)
 		_focus_study(target)
+	if _outcrops and place != "fenn":
+		target = _outcrop_camera(place)
 	var views := ["house", "hall"] if _foundations else ["sun", "moon", "weather"]
 	if _slopes:
 		views = ["sun", "skyline", "moon", "weather"]

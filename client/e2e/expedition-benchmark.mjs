@@ -194,7 +194,9 @@ const slopes = process.env.FIELD_SLOPES === "1";
 const pairedClimate =
   slopes || roots || rails || banks || foundations || beyond;
 const interiors = process.env.FIELD_INTERIORS === "1";
-const climate = pairedClimate || interiors || process.env.FIELD_CLIMATE === "1";
+const outcrops = process.env.FIELD_OUTCROPS === "1";
+const climate =
+  outcrops || pairedClimate || interiors || process.env.FIELD_CLIMATE === "1";
 if (
   [slopes, roots, rails, banks, foundations, beyond].filter(Boolean).length > 1
 )
@@ -1596,6 +1598,7 @@ async function capture(dir) {
         (quarry ? "&death_target=" + quarry : "") +
         (farPlanes ? "&far_planes=1" : "") +
         (climate ? "&climate=1" : "") +
+        (outcrops ? "&outcrops=1" : "") +
         (foundations ? "&foundations=1" : "") +
         (shopRoofs ? "&shop_roofs=1" : "") +
         (shopFronts ? "&shop_fronts=1" : "") +

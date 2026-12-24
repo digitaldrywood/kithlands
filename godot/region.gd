@@ -239,6 +239,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			plant.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, timber.surface_get_arrays(0))
 			library[note.plate] = plant
 	var exposed := _terrain_materials(weather, ["Paving"])
+	for rock in [materials.Boulder, materials.Boulder.next_pass]:
+		rock.set_meta("exterior", true)
+		exposed.append(rock)
 	for id in FLOOR:
 		var paving: ShaderMaterial = (
 			(materials.Reef if id == "fenn" else materials.Ground).duplicate()
