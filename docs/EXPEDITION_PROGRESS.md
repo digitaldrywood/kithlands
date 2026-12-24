@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Walking onto the ferry
+
+[Watch the first steps](proofs/expedition-stride-yb533San/transfer.webp) at 2.3 m/s with the old motion above and the corrected motion below. At 5cc2eeca both boots left the deck on frames 28 and 45. Adjusting the walk speed range alone passed the steady gait test but still lost support as the hero accelerated. At df2757e7 the trailing foot stays planted longer while the hero shifts weight to the front foot. At full running speed all eight walking founders still leave the ground.
+
+[Measurements](proofs/expedition-stride-yb533San/support.csv) cover 48 ticks per renderer at each landing. The largest gap under the lower sole fell from 20.26 to 6 mm. Each of the 384 updated samples had a planted boot. These measure the sole profile against the game’s footing grid. The traveler, speed and board height are the same on all four decks. The [original sequence](proofs/expedition-stride-yb533San/before.webp) and the updated [Brine](proofs/expedition-stride-yb533San/brine.webp), [Rowan](proofs/expedition-stride-yb533San/rowan.webp), [Clinker](proofs/expedition-stride-yb533San/clinker.webp) and [Rime](proofs/expedition-stride-yb533San/rime.webp) sheets show every fourth tick. Metal occupies the top three rows and Chrome the bottom three.
+
+Set FIELD_DECK_STRIDE=1 in both profiles and for node client/e2e/expedition-benchmark.mjs --compare-climate REPORT LOG PREFIX. All 52 camera pairs matched. The comparison rejects a missing support frame. Run godot --headless --path godot --script "$PWD/scripts/field_stride_test.gd" -- --brisk to check the eight walking founders starting at 30, 60 and 120 Hz. The full stride suite, field_jump_test.gd with --contacts-only, 880 client tests, client build and nine local Mac starts passed. Port 19728 and four idle previews matched the export. Six saves matched their backups.
+
 ## December 24 · Drifting across islands
 
 The [Metal](proofs/expedition-drift-1kcBRdUK/metal.webp) and [Chrome](proofs/expedition-drift-1kcBRdUK/web.webp) sheets show the reef, orchard and kiln crossings from north to south. Each row pairs views five centimetres either side of the boundary. At af2cee3e one emitter keeps its particles across all three crossings. Color, gravity and size blend over 32 metres. The shader fades groups of particles so the endpoints retain the original densities. The island pool now simulates 270 particles even in areas where only 110 are visible. Separate precipitation effects still follow the weather.
@@ -64,7 +72,7 @@ Detaching the terrain left eight founders with a stale ramp angle during a fall.
 
 ## December 24 · Boarding deck contact
 
-At 60bed9d5 the landing test puts the walker on the boards at [Brine](proofs/expedition-deck-TXMVLKGY/brine.webp), [Rowan](proofs/expedition-deck-TXMVLKGY/rowan.webp), [Clinker](proofs/expedition-deck-TXMVLKGY/clinker.webp) and [Rime](proofs/expedition-deck-TXMVLKGY/rime.webp). Each pair shows Metal above Chrome, standing at left and partway through one step at right. The [32 local light samples](proofs/expedition-deck-TXMVLKGY/light.csv) are darker beside the boots than on nearby planks. The right reference in the weather view moved off the trailing boot onto open deck. These poses check visible contact. A full stride still needs motion review.
+At 60bed9d5 the landing test puts the walker on the boards at [Brine](proofs/expedition-deck-TXMVLKGY/brine.webp), [Rowan](proofs/expedition-deck-TXMVLKGY/rowan.webp), [Clinker](proofs/expedition-deck-TXMVLKGY/clinker.webp) and [Rime](proofs/expedition-deck-TXMVLKGY/rime.webp). Each pair shows Metal above Chrome, standing at left and partway through one step at right. The [32 local light samples](proofs/expedition-deck-TXMVLKGY/light.csv) are darker beside the boots than on nearby planks. The right reference in the weather view moved off the trailing boot onto open deck. These poses check visible contact. The [full stride review](#december-24--walking-onto-the-ferry) follows both boots through 48 frames.
 
 Run both profiles with FIELD_LANDINGS=1 FIELD_DECK_WALK=1. Use the same flags with FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT METAL_LOG NATIVE_PREFIX. All eight camera pairs matched. The comparison checks for missing samples and reports a failure if neither boot casts a visible shadow. The separate headless field_stride_test.gd passed support, cadence, pivots, six falls and respawn.
 
