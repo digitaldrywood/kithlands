@@ -710,18 +710,27 @@ func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) ->
 		_check_shell_joint(region, chapter.rooms)
 	var key: String = TRADES.SPANS[id]
 	region.library[key] = kit.find_child(key, true, false).mesh
+	var roads := TRADES.new()
 	for room in chapter.rooms:
 		if room.key.begins_with("landing_"):
 			_check_trace(region, id, room, chapter.rooms)
 		if room.key.begins_with("path_"):
-			TRADES.byway(region, id, room.rect, chapter.rooms)
+			roads.byway(region, id, room.rect, chapter.rooms)
 	_check_spans(region, id, chapter.rooms)
 	_check_byways(region, id)
+	var base: Array = region.library[key].surface_get_arrays(0)
 	for variant: String in region.land_keys:
 		if not variant.begins_with(key + "@"):
 			continue
 		var openings := variant.get_slice("@", 1).to_int()
 		var deck: Mesh = region.library[variant]
+		var arrays := deck.surface_get_arrays(0)
+		if arrays[Mesh.ARRAY_NORMAL] != base[Mesh.ARRAY_NORMAL]:
+			push_error("Changed bridge lighting on " + variant)
+			failed = true
+		if variant.count("@") == 1 and arrays[Mesh.ARRAY_VERTEX] != base[Mesh.ARRAY_VERTEX]:
+			push_error("Shortened a full bridge span on " + variant)
+			failed = true
 		apertures += 1
 		for vertex in deck.get_faces():
 			if vertex.y > .073 and openings & (1 if vertex.x < 0 else 2):

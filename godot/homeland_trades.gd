@@ -44,6 +44,9 @@ const EDGES := {
 	"sol": "Reeds"
 }
 
+var _deck: Array = []
+var _openings: Dictionary = {}
+
 
 static func furnish(region: Node3D, id: String, houses: Array) -> void:
 	# Roof visibility owns the relief too, including during the threshold transition.
@@ -64,13 +67,14 @@ static func furnish(region: Node3D, id: String, houses: Array) -> void:
 		)
 
 
-static func _setback(region: Node3D, id: String) -> float:
+func _setback(region: Node3D, id: String) -> float:
 	var base: String = SPANS[id]
 	var mesh: Mesh = region.library[base]
+	if _deck.is_empty():
+		_deck = mesh.surface_get_arrays(0)
 	if mesh.has_meta("rail_setback"):
 		return mesh.get_meta("rail_setback")
-	var arrays := mesh.surface_get_arrays(0)
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var vertices: PackedVector3Array = _deck[Mesh.ARRAY_VERTEX]
 	var inner := INF
 	for point in vertices:
 		if point.y >= .18:
@@ -80,15 +84,15 @@ static func _setback(region: Node3D, id: String) -> float:
 		var point := vertices[i]
 		point.x += signf(point.x) * offset * smoothstep(1., 2.18, absf(point.x))
 		vertices[i] = point
-	arrays[Mesh.ARRAY_VERTEX] = vertices
+	_deck[Mesh.ARRAY_VERTEX] = vertices
 	var span := ArrayMesh.new()
-	span.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	span.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _deck)
 	span.set_meta("rail_setback", offset)
 	region.library[base] = span
 	return offset
 
 
-static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void:
+func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void:
 	var along := Vector2.RIGHT if rect.size.x > rect.size.y else Vector2.DOWN
 	var cross := along.orthogonal()
 	var yaw := PI / 2 if along == Vector2.RIGHT else 0.0
@@ -170,7 +174,7 @@ static func _aperture(p: Vector2, cross: Vector2, rooms: Array, depth: float) ->
 	return sides
 
 
-static func _opening(region: Node3D, id: String, sides: int, depth := 1.) -> String:
+func _opening(region: Node3D, id: String, sides: int, depth := 1.) -> String:
 	var base: String = SPANS[id]
 	var short_pilgrim := id == "sol" and depth < .999
 	if sides == 0 and not short_pilgrim:
@@ -180,26 +184,12 @@ static func _opening(region: Node3D, id: String, sides: int, depth := 1.) -> Str
 		variant += "@%d" % roundi(depth * 3000.)
 	if region.library.has(variant):
 		return variant
-	# Keep the baked wearing surface and omit raised triangles on the
-	# approaching side.
-	var mesh: Mesh = region.library[base]
-	var arrays := mesh.surface_get_arrays(0)
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	var kept := PackedInt32Array()
-	for i in range(0, indices.size(), 3):
-		var a := vertices[indices[i]]
-		var b := vertices[indices[i + 1]]
-		var c := vertices[indices[i + 2]]
-		var side := 1 if a.x + b.x + c.x < 0 else 2
-		if sides & side and maxf(a.y, maxf(b.y, c.y)) > .072:
-			continue
-		kept.append(indices[i])
-		kept.append(indices[i + 1])
-		kept.append(indices[i + 2])
+	var kept := _indices(sides)
 	if kept.is_empty():
 		return ""
+	var arrays := _deck.duplicate()
 	if short_pilgrim:
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX].duplicate()
 		for i in vertices.size():
 			var point := vertices[i]
 			if absf(point.y - .021) < .0001:
@@ -214,3 +204,25 @@ static func _opening(region: Node3D, id: String, sides: int, depth := 1.) -> Str
 	region.library[variant] = opened
 	region.land_keys.append(variant)
 	return variant
+
+
+func _indices(sides: int) -> PackedInt32Array:
+	if _openings.has(sides):
+		return _openings[sides]
+	# Keep the baked wearing surface and omit raised triangles on the
+	# approaching side.
+	var vertices: PackedVector3Array = _deck[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = _deck[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	for i in range(0, indices.size(), 3):
+		var a := vertices[indices[i]]
+		var b := vertices[indices[i + 1]]
+		var c := vertices[indices[i + 2]]
+		var side := 1 if a.x + b.x + c.x < 0 else 2
+		if sides & side and maxf(a.y, maxf(b.y, c.y)) > .072:
+			continue
+		kept.append(indices[i])
+		kept.append(indices[i + 1])
+		kept.append(indices[i + 2])
+	_openings[sides] = kept
+	return kept

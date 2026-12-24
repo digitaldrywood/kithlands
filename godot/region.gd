@@ -1510,12 +1510,13 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			else:
 				place(flooring, lane.x + offset * 1.01, lane.y, 1.04, 0, -0.098)
 	preload("res://homeland_vistas.gd").build(self, id, chapter, building)
+	var roads := TRADES.new()
 	for room in rooms:
 		var rect: Rect2 = room.rect
 		if _outposts.auxiliary(room.key):
 			continue
 		if minf(rect.size.x, rect.size.y) < 10:
-			TRADES.byway(self, id, rect, rooms)
+			roads.byway(self, id, rect, rooms)
 		else:
 			neighborhood(id, room, rooms, building)
 	footing.dressing = null
