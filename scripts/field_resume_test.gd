@@ -22,12 +22,13 @@ class HealthDisplay:
 	var touch := false
 	var age := 0.
 	var labels := {}
+	var bands := {}
 	var canvas:
 		get:
 			return self
 
-	func draw_rect(_rect: Rect2, _color: Color) -> void:
-		pass
+	func draw_rect(rect: Rect2, color: Color) -> void:
+		bands[color] = rect
 
 	func draw_line(_from: Vector2, _to: Vector2, _color: Color, _width: float) -> void:
 		pass
@@ -196,7 +197,14 @@ func _initialize() -> void:
 	assert(Frame.hint(member, true, 0, false, 3).contains("−4 HP next   ·   −7 HP total"))
 	member.chain_lethal = true
 	assert(Frame.hint(member, true, 0, false, 3).contains("Fatal if all attacks land"))
+	member.erase("impact_damage")
+	var covered := Frame.hint(member, true, 0, false, 3)
+	assert(covered.contains("Fatal if all attacks land"))
+	assert(covered.contains("Next hit covered   ·   −7 HP total"))
 	member.erase("chain_lethal")
+	member.impact_damage = 0
+	assert(Frame.hint(member, false, 1, true, 3).contains("Next hit covered   ·   −7 HP total"))
+	member.impact_damage = 4
 	member.erase("impact_total")
 	member.incoming_heal = 3
 	assert(Frame.impact_segment(bar, member, 0.).end.x == Frame.aid_segment(bar, member).position.x)
@@ -215,6 +223,21 @@ func _initialize() -> void:
 			display.labels.clear()
 			Frame.draw_health(display, bar, forecast)
 			assert(not display.labels.has("−18"))
+			display.age = 0.
+			forecast.erase("impact_damage")
+			display.labels.clear()
+			display.bands.clear()
+			Frame.draw_health(display, bar, forecast)
+			assert(display.labels.has("−54"))
+			assert(not display.bands.has(Color("812112")))
+			var later: Rect2 = display.bands[Color("9a551b")]
+			assert(is_equal_approx(later.position.x, bar.position.x + bar.size.x * 16. / 91.))
+			assert(is_equal_approx(later.end.x, bar.position.x + bar.size.x * 70. / 91.))
+			display.age = 1.25
+			display.labels.clear()
+			display.bands.clear()
+			Frame.draw_health(display, bar, forecast)
+			assert(not display.labels.has("−54") and not display.bands.has(Color("9a551b")))
 			display.age = 0.
 	member.impact_damage = 99
 	assert(Frame.impact_segment(bar, member, 0.).position == bar.position)

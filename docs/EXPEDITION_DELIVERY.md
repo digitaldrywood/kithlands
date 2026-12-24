@@ -27,6 +27,8 @@ At camp, press N and choose a hero portrait. Each hero has three talent trees. H
 
 ## Try the latest changes
 
+Watch the amber part of a party member’s health bar when two enemies are winding up. [Alden’s first hit is covered](proofs/expedition-pulses-dlVH6iBz/refund.webp) because Ripple restores all 7 HP he loses. The amber band still warns about the next 45 HP. [The water rings](proofs/expedition-pulses-dlVH6iBz/combat.webp) show who received the heal. Hover over the party portrait for the breakdown.
+
 Compare [three Pine Hunters on the move](proofs/expedition-gaits-3chdsdJE/hunters.webp). Each pair shows the earlier movement above the revision. Alden sets the baseline. Mira carries her shoulders higher with less sideways movement at the hips. Kest leans into the run. All three cover the same distance.
 
 On the last trip home, look for [Brin’s register beside the ore hoist, Mira’s potted flowers, Alden’s cart or Fenn’s medicine shelf](proofs/expedition-stands-VYSKDDHa/market.webp). Approach from the center of the square and press F to review the reward.

@@ -239,13 +239,17 @@ static func hint(
 	var lines := PackedStringArray([title])
 	if member.hp > 0 and (names or distant):
 		lines.append(warning(names, distant))
-	if member.hp > 0 and member.get("impact_damage", 0) > 0:
-		if member.get("impact_total", 0) > 0:
-			if member.get("chain_lethal", false):
-				lines.append("Fatal if all attacks land")
-			lines.append("If hit   ·   −%d HP next   ·   −%d HP total" % [member.impact_damage, member.impact_total])
+	var next_loss := int(member.get("impact_damage", 0))
+	var total_loss := int(member.get("impact_total", 0))
+	if member.hp > 0 and total_loss > 0:
+		if member.get("chain_lethal", false):
+			lines.append("Fatal if all attacks land")
+		if next_loss > 0:
+			lines.append("If hit   ·   −%d HP next   ·   −%d HP total" % [next_loss, total_loss])
 		else:
-			lines.append("If hit   ·   −%d HP" % int(member.impact_damage))
+			lines.append("Next hit covered   ·   −%d HP total" % total_loss)
+	elif member.hp > 0 and next_loss > 0:
+		lines.append("If hit   ·   −%d HP" % next_loss)
 	if not leading and member.hp > 0:
 		lines.append(
 			(
@@ -431,8 +435,8 @@ static func aid_segment(bar: Rect2, member: Dictionary) -> Rect2:
 	return Rect2(left, bar.position.y, right - left, bar.size.y)
 
 
-static func impact_segment(bar: Rect2, member: Dictionary, age: float) -> Rect2:
-	var loss := int(member.get("impact_damage", 0))
+static func impact_segment(bar: Rect2, member: Dictionary, age: float, total := false) -> Rect2:
+	var loss := int(member.get("impact_total" if total else "impact_damage", 0))
 	if loss <= 0 or member.hp <= 0 or member.get("impact", 0.) <= age:
 		return Rect2()
 	var unit := bar.size.x / float(member.max_hp)
@@ -482,11 +486,11 @@ static func draw_mana(hud, bar: Rect2, member: Dictionary, cost: int, tooltip :=
 
 static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 	var loss := impact_segment(bar, member, hud.age)
+	var later := impact_segment(bar, member, hud.age, true)
+	later.size.x = maxf(0., later.size.x - loss.size.x)
+	if later.has_area():
+		hud.canvas.draw_rect(later, Color("9a551b"))
 	if loss.has_area():
-		if member.get("impact_total", 0) > member.impact_damage:
-			var later := bar.size.x * maxf(0., member.hp - member.impact_total) / float(member.max_hp)
-			var start := bar.position.x + later
-			hud.canvas.draw_rect(Rect2(start, bar.position.y, maxf(0., loss.position.x - start), bar.size.y), Color("9a551b"))
 		hud.canvas.draw_rect(loss, Color("812112"))
 		var x := loss.position.x - loss.size.y
 		while x < loss.end.x:
@@ -499,11 +503,11 @@ static func draw_health(hud, bar: Rect2, member: Dictionary) -> void:
 			x += 6.
 		hud.canvas.draw_rect(Rect2(loss.position, Vector2(1., loss.size.y)), Color("ffe2a5"))
 	bar.size.x -= draw_aid(hud, bar, member)
-	if loss.has_area():
-		var amount := "−%d" % int(member.impact_damage)
+	if loss.has_area() or later.has_area():
+		var amount := "−%d" % int(member.impact_damage if loss.has_area() else member.impact_total)
 		var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 10.
 		var label := Rect2(bar.end.x - width, bar.position.y, width, bar.size.y)
-		hud.canvas.draw_rect(label.grow(-1.), Color("490d09ae"))
+		hud.canvas.draw_rect(label.grow(-1.), Color("490d09ae") if loss.has_area() else Color("533009df"))
 		hud._text(label, amount, 13, Color("ffedbf"))
 		bar.size.x -= width
 	var size := 20 if bar.size.y >= 25. else 12

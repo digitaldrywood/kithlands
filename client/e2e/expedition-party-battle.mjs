@@ -20,6 +20,9 @@ assert(
   "Provide the build's FIELD_PORT",
 );
 const chain = process.argv.includes("--chain");
+const ripple = process.argv.includes("--ripple");
+const refund = process.argv.includes("--refund");
+if (refund) assert(chain && ripple);
 const melee = process.argv.includes("--melee");
 const flank = process.argv.includes("--flank");
 const guardianOpeners = [
@@ -228,9 +231,11 @@ const [fixture, destination] = reckoning
             ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
             : melee
               ? ["TestMeleeFixture", "KITHLANDS_MELEE_FIXTURE"]
-              : chain
-                ? ["TestImpactChainFixture", "KITHLANDS_CHAIN_FIXTURE"]
-                : (groundSpell?.fixture ?? fallback);
+              : refund
+                ? ["TestImpactRefundFixture", "KITHLANDS_REFUND_FIXTURE"]
+                : chain
+                  ? ["TestImpactChainFixture", "KITHLANDS_CHAIN_FIXTURE"]
+                  : (groundSpell?.fixture ?? fallback);
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
@@ -279,8 +284,7 @@ if (lastChance) {
   scribe.radius = 2;
   writeFileSync(save, JSON.stringify(state));
 }
-const ripple = process.argv.includes("--ripple");
-if (ripple) {
+if (ripple && !refund) {
   assert(chain && !lastChance);
   const state = JSON.parse(readFileSync(save, "utf8"));
   assert.equal(state.Lineup[2], "mira");
@@ -1326,21 +1330,28 @@ try {
     console.log("PASS rescue", switched.mira.label);
   } else if (ripple) {
     const opening = await waitFor((f) => f.chain?.total);
-    const { hp, next, total } = opening.chain;
-    assert(next > 0 && next < total && total < hp);
+    const { hp, next = 0, total } = opening.chain;
+    assert(refund ? next === 0 : next > 0);
+    assert(next < total && total < hp);
     assert(!opening.chain.lethal && !opening.chain.fatal);
     await page.mouse.move(75, 36);
     await page.waitForTimeout(420);
-    await shot("ripple");
-    const second = await waitFor((f) => f.chain?.hp < hp);
+    await shot(refund ? "refund" : "ripple");
+    const second = await waitFor((f) => f.chain?.next && !f.chain.total);
     assert.equal(second.chain.hp, hp - next);
     assert.equal(second.chain.next, total - next);
     assert(!second.chain.lethal);
+    await page.waitForTimeout(180);
+    await shot("rippling");
     const survived = await waitFor((f) => f.chain?.hp < hp - next);
     assert.equal(survived.chain.hp, hp - total);
     await shot("survived");
     assert.deepEqual(errors, []);
-    console.log("PASS Ripple", opening.chain, survived.chain);
+    console.log(
+      refund ? "PASS Ripple refund" : "PASS Ripple",
+      opening.chain,
+      survived.chain,
+    );
   } else if (chain) {
     const opening = await waitFor((f) => f.chain?.fatal);
     assert.equal(opening.chain.total, opening.chain.hp);

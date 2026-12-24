@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Covered first hit
+
+[The party bar](proofs/expedition-pulses-dlVH6iBz/refund.webp) keeps later damage visible when the first impact costs zero health after healing. [Ripple during combat](proofs/expedition-pulses-dlVH6iBz/combat.webp) shows the 7 HP recovery and the next 45 HP warning. In Chrome, Alden stayed at 89 HP on the guarded hit and dropped to 44 on the second. The partial recovery case still went from 74 through 34 to 5. Run node client/e2e/expedition-party-battle.mjs PORT --chain --ripple with and without --refund against a disposable build. Verify the first loss, the total and the final HP.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_resume_test.gd" and repeat for field_notice_test.gd and field_bloom_test.gd. All three passed. From server, go test ./cmd/mill_preview -count=1 -run '^Test(Impact.*Fixture|CareerRippleWarnings|CareerRhythm.*|FollowThroughHealingTalents|TalentFinisher.*|IncomingMend.*|Technique.*|TacticsMendRescue|TalentGroupForecast)' passed 25 tests. From client, npm test passed 880 tests and npm run build succeeded. Mac package 25071 passed all nine founder saves and a fresh creation and reload after installation. Browser build 25070 matched five ports and six saves matched their backups. The connected session on 23410 remained untouched.
+
 ## December 24 · Automatic healing effects
 
 [Springkeeper Ripple](proofs/expedition-pulses-dlVH6iBz/pulse-0.webp) sends two bands of water around the ally who survives a blow. [Fen Druid Nectar](proofs/expedition-pulses-dlVH6iBz/pulse-1.webp) opens six golden petals on each recipient. Both use the existing support mesh with a separate clock so a follow-up can land while the original heal is still visible. Neither triggers a second cast. The server records the recipient, amount and source effect.

@@ -129,11 +129,12 @@ func TestRockfallFlank(t *testing.T) {
 	}
 }
 
-func TestImpactChainFixture(t *testing.T) {
+func impactChainParty(t *testing.T, first, second string) (*fieldSession, int) {
+	t.Helper()
 	f := stewardParty(t)
 	f.Attack = [3]float64{12, 12, 12}
 	total := 0
-	for i, id := range []string{"lock_captain", "lock_scribe"} {
+	for i, id := range []string{first, second} {
 		e := f.foe(id)
 		spec := f.combatSpec(e.fieldEnemy)
 		cast := spec.Cast
@@ -143,6 +144,46 @@ func TestImpactChainFixture(t *testing.T) {
 		f.markCast(e, cast, 2.5+float64(i)*.8, 2.4, f.anchor())
 		total += f.incomingDamage(e, tank, f.announcedPower(e), true, false)
 	}
+	return f, total
+}
+
+func TestImpactRefundFixture(t *testing.T) {
+	f, _ := impactChainParty(t, "lock_scribe", "lock_captain")
+	f.Shield = 2.9
+	key := f.rhythmKey(healer)
+	f.Cooldowns[key] = f.rules.Rhythms.Window
+	path := filepath.Join(t.TempDir(), "refund.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opening := g.frame(false).Party[tank]
+	if opening.Impact <= 0 || !opening.ImpactGuarded || opening.ImpactDamage != 0 || opening.ImpactTotal <= 0 || opening.ImpactTotal >= opening.HP {
+		t.Fatalf("expected a refunded first blast and harmful second blast, got %d and %d total with %d HP", opening.ImpactDamage, opening.ImpactTotal, opening.HP)
+	}
+	waitFor(t, g, func() bool { return !liveBlast(g.foe("lock_scribe")) })
+	next := g.frame(false).Party[tank]
+	if next.HP != opening.HP || g.Cooldowns[key] > 0 || next.ImpactDamage != opening.ImpactTotal {
+		t.Fatalf("expected Ripple to absorb first blast, got %d HP and %d incoming", next.HP, next.ImpactDamage)
+	}
+	waitFor(t, g, func() bool { return !liveBlast(g.foe("lock_captain")) })
+	if got := g.Progress.HP[tank]; got != opening.HP-opening.ImpactTotal {
+		t.Fatalf("expected %d HP after both blasts, got %d", opening.HP-opening.ImpactTotal, got)
+	}
+	if dest := os.Getenv("KITHLANDS_REFUND_FIXTURE"); dest != "" {
+		if err := f.save(dest); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestImpactChainFixture(t *testing.T) {
+	f, total := impactChainParty(t, "lock_captain", "lock_scribe")
 	f.Progress.HP[tank] = total
 	if m := f.frame(false).Party[tank]; !m.ChainLethal || m.ImpactLethal || m.ImpactTotal != total {
 		t.Fatal("missing lethal chain", m.ImpactTotal, total)
