@@ -940,6 +940,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// aftershock can replace it with a new warning on the same tick.
 		release := spec.Release
 		opening := p.Opener != nil && cast == p.Opener.Name
+		if opening && p.Opener.Release != "" {
+			release = p.Opener.Release
+		}
 		trapStrike := p.Trap != nil && (cast == p.Trap.Opener.Name || cast == p.Trap.FollowUp.Name)
 		if release != "" && cast != spec.Cast && !opening && !trapStrike && len(f.rules.Foes[e.Kind].Phases) == 0 {
 			release = ""

@@ -622,7 +622,7 @@ func play_effect(
 	# Keep the retuned voice independent of the source sample's cooldown.
 	if fixed_pitch > 0.:
 		cooldown = "retuned:" + id
-	if id in ["shell_bell", "kiln_pipe", "mirror", "fracture"]:
+	if fixed_pitch > 0. and id in ["shell_bell", "kiln_pipe", "mirror", "fracture", "rime"]:
 		cooldown += str(fixed_pitch)
 	var now := Time.get_ticks_msec()
 	var interval := 55 if id in ["hoof", "hooves", "pad", "pads"] else 110
@@ -716,6 +716,8 @@ func rupture(hit: Dictionary) -> void:
 			play_effect("bark", at, -3., .76)
 		"vent_pulse":
 			play_effect("fracture", at, -4., .68)
+		"lantern":
+			play_effect("rime", at, -4., 1.22)
 		"rockfall":
 			play_effect("fracture", at, -4., .79)
 		"acid":

@@ -106,10 +106,11 @@ func release(hit: Dictionary, ground, reduced: bool, enemies: Array = []) -> Twe
 		mesh = breaker()
 		paint.shader = POUNCE
 		paint.set_shader_parameter("wolf", hit.label == "howl")
-	elif hit.label in ["rockfall", "vent_pulse"]:
+	elif hit.label in ["rockfall", "vent_pulse", "lantern"]:
 		mesh = rubble()
 		paint.shader = ROCKFALL
 		paint.set_shader_parameter("crust", hit.label == "vent_pulse")
+		paint.set_shader_parameter("lantern", hit.label == "lantern")
 	elif hit.label == "acid":
 		mesh = breaker()
 		paint.shader = ACID

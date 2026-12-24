@@ -368,7 +368,7 @@ func run() -> void:
 		check(release.global_position == Vector3(-2, 1, 3), "marked ground")
 	await create_timer(1.4).timeout
 	check(fx.voices == 0, "native cue cleanup")
-	for row in [["vent_pulse", "fracture", .68], ["levy_seal", "anvil", .72], ["levy_interest", "rime", .83], ["levy_debt", "coins", .64]]:
+	for row in [["lantern", "rime", 1.22], ["vent_pulse", "fracture", .68], ["levy_seal", "anvil", .72], ["levy_interest", "rime", .83], ["levy_debt", "coins", .64]]:
 		var before := fx.voices
 		for repeat in 2:
 			fx.rupture({"label":row[0], "x":246., "z":-106.})

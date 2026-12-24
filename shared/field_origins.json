@@ -324,7 +324,7 @@
     "openers": {
       "1": {"name": "Bell rush", "warning": "Sidestep the rush to stun the guardian.", "windup": 2.45, "radius": 1.6, "reach": 4.25, "travel": 0.68, "recovery": 1.85},
       "3": {"name": "Broken tiles", "warning": "Dodge the tiles to stun the scavenger.", "windup": 2.05, "radius": 1.8, "reach": 5.8, "travel": 0, "recovery": 1.5},
-      "7": {"name": "Lantern volley", "warning": "Dodge the volley to stun the Wick Thief.", "windup": 1.95, "radius": 2.15, "reach": 5.8, "travel": 0, "recovery": 1.4}
+      "7": {"name": "Lantern volley", "release": "lantern", "warning": "Dodge the volley to stun the Wick Thief.", "windup": 1.95, "radius": 2.15, "reach": 5.8, "travel": 0, "recovery": 1.4}
     },
     "opening": {
       "speaker": "Broken oath",

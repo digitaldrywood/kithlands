@@ -26,6 +26,9 @@ if (refund) assert(chain && ripple);
 const melee = process.argv.includes("--melee");
 const flank = process.argv.includes("--flank");
 const guardianOpeners = [
+  { flag: "well", hero: "mira", kind: "bat", label: "dive" },
+  { flag: "ambush", hero: "kest", kind: "wolf", label: "howl" },
+  { flag: "lantern", hero: "sol", kind: "goblin", label: "lantern" },
   { flag: "rail", hero: "brin", kind: "wolf", label: "howl" },
   { flag: "swoop", hero: "oren", kind: "bat", label: "dive" },
   { flag: "seals", hero: "vara", kind: "goblin", label: "rockfall" },

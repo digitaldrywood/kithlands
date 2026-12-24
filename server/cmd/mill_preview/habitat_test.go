@@ -109,9 +109,13 @@ func TestOriginOpening(t *testing.T) {
 					}
 					before := len(f.events)
 					f.advanceFoe(i, .21)
+					wantRelease := f.rules.Foes[e.Kind].Release
+					if d.ID == "sol" && step == sentinel {
+						wantRelease = "lantern"
+					}
 					hits := 0
 					for _, event := range f.events[before:] {
-						if event.Kind == "rupture" && event.Actor == e.ID && event.Label == f.rules.Foes[e.Kind].Release {
+						if event.Kind == "rupture" && event.Actor == e.ID && event.Label == wantRelease {
 							hits++
 						}
 					}

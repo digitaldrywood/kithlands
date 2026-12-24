@@ -19,6 +19,7 @@ type storyHabitat struct {
 }
 type storyStrike struct {
 	patrolStrike
+	Release                 string `json:"release,omitempty"`
 	Reach, Travel, Recovery float64
 }
 
