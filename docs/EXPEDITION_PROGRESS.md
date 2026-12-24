@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Shadows in Splitstone mist
+
+The low banks around the azurite now receive sunlight and shadow separately from the blue mineral glow. A depth fade removes [the hard seam on the floor](proofs/expedition-mist-w5tCoYV3/floor.webp), shown above and below before the final opacity adjustment. Compare [Metal](proofs/expedition-mist-w5tCoYV3/metal.webp) and [Chrome](proofs/expedition-mist-w5tCoYV3/chrome.webp). The columns show no local mist, unshadowed mist and shadowed mist. The difference is clearest near the rails in the bottom row.
+
+The [camera comparison](proofs/expedition-mist-w5tCoYV3/luma.csv) uses three matched 1280×720 poses at noon. For each 417×235 Rec. 709 grayscale image, subtract the clear image and take the 95th percentile of the differences. With shadows and the same opacity on both renderers, Metal exceeded Chrome by 33, 34 and 22 levels. With separate opacity values the gaps fell to 7, 6 and 4. Visible counts pixels where unshadowed mist raised brightness by at least six levels. Shadowed counts those that then darkened by at least three. The test freezes the mist and checks visibility and the shaded rail view. This covers two layers near the quarry floor. It does not establish moving shadow quality on other volumes or performance on physical tablets.
+
+Run FIELD_MIST_STUDY=1 node client/e2e/expedition-benchmark.mjs PORT on a profile build. For Mac use FIELD_MIST_STUDY=1 FIELD_BENCHMARK=1 FIELD_PROFILE=1 PROFILE_OUT=PREFIX FIELD_PORT=PORT bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720. Headless region climate checks passed 72 samples per rendering method. Reef fog, ground weather, graphics tiers, 880 client tests, Prettier and the client build also passed.
+
 ## December 24 · Rook’s first flame
 
 The first ember has a bright core, a forked flame and two sparks. A split ember keeps its narrow arc. Reduced motion removes the fork, sparks and oscillation from the primary shot. The [Chrome](proofs/expedition-flame-0ZkFo3p8/chrome.webp) and [Metal](proofs/expedition-flame-0ZkFo3p8/metal.webp) grids show those three cases from top to bottom, at 22%, 37% and 52% of the flight clock. For comparison the middle row sends one split ember along the same route from Rook’s staff. In combat the two smaller embers leave the first target.

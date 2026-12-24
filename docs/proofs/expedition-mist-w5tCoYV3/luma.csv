@@ -1,0 +1,13 @@
+pass,renderer,view,lit_p95,shadowed_p95,visible,shadowed
+equal opacity,Metal,0,63,62,17828,752
+equal opacity,Metal,1,66,65,16825,797
+equal opacity,Metal,2,61,40,17445,11024
+equal opacity,Chrome,0,29,29,14782,424
+equal opacity,Chrome,1,31,31,13464,582
+equal opacity,Chrome,2,26,18,13901,8450
+tuned,Metal,0,52,51,17071,697
+tuned,Metal,1,54,53,16071,760
+tuned,Metal,2,50,32,16784,10585
+tuned,Chrome,0,45,44,16628,559
+tuned,Chrome,1,48,47,15072,640
+tuned,Chrome,2,40,28,15597,9610

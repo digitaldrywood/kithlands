@@ -463,6 +463,7 @@ func _tour() -> void:
 	var knee_fit := OS.get_environment("FIELD_GOBLIN_FIT") == "knees"
 	var lockjaw_fit := OS.get_environment("FIELD_LOCKJAW_FIT") == "1"
 	var newt_fit := OS.get_environment("FIELD_NEWT_FIT") == "1"
+	var mist_study := OS.get_environment("FIELD_MIST_STUDY") == "1"
 	var flame_study := OS.get_environment("FIELD_FLAME_STUDY") == "1"
 	var stone_flight := false
 	var tide_flight := OS.get_environment("FIELD_TIDE_FLIGHT") == "1"
@@ -602,6 +603,7 @@ func _tour() -> void:
 		knee_fit = goblin_fit and "knee_fit=1" in flags
 		newt_fit = "newt_fit=1" in flags
 		lockjaw_fit = "lockjaw_fit=1" in flags
+		mist_study = "mist_study=1" in flags
 		flame_study = "flame_study=1" in flags
 		stone_flight = "stone_flight=1" in flags
 		tide_flight = "tide_flight=1" in flags
@@ -760,6 +762,8 @@ func _tour() -> void:
 			route.append(zone.id)
 	if archive_frames or tide_flight:
 		route = ["fenn"]
+	elif mist_study:
+		route = ["brin"]
 	elif forms or necks or flame_study:
 		route = ["rook"]
 	elif wolf_fit or goblin_fit or newt_fit or lockjaw_fit or stone_flight:
@@ -813,6 +817,8 @@ func _tour() -> void:
 			await _neck_fit(necks)
 		elif forms:
 			await _enemy_forms(forms)
+		elif mist_study:
+			await _mist_study(snapshot)
 		elif flame_study:
 			await _flame_study(snapshot)
 		elif stone_flight or tide_flight:
@@ -1849,6 +1855,61 @@ func _tide_frames(actor: Node3D, hero: Node3D, stream: MeshInstance3D, flight: T
 			"progress": 0. if step == 0 else paint.get_shader_parameter("age") * 1.36
 		})
 		await _wait_for_capture(key)
+
+
+func _mist_study(snapshot: Dictionary) -> void:
+	const Graphics := preload("res://graphics_profile.gd")
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var settings: Dictionary = game.shelf.settings.values.duplicate()
+	settings.graphics = Graphics.Level.HIGH
+	settings.shadows = 0
+	settings.motion = 0
+	Graphics.apply(game, settings)
+	var sky: Dictionary = snapshot.sky.duplicate()
+	sky.minute = 720
+	sky.weather = "Mist"
+	sky.look = "rain"
+	game.climate.update(game.center, "brin", true, false, sky)
+	var mist: MultiMeshInstance3D = game.weather.quarry_mist
+	if not is_instance_valid(mist) or not mist.is_visible_in_tree() or not game.weather.sun.shadow_enabled:
+		_failed = true
+		push_error("Missing Splitstone mist or shadows")
+		return
+	var banks := mist.multimesh
+	var centers: Array[Vector3] = []
+	for i in range(0, banks.instance_count, 2):
+		centers.append(mist.to_global(banks.get_instance_transform(i).origin))
+	centers.sort_custom(func(a: Vector3, b: Vector3): return a.distance_squared_to(game.center) < b.distance_squared_to(game.center))
+	var fixed := Shader.new()
+	fixed.code = preload("res://quarry_mist.gdshader").code.replace("TIME", "6.0")
+	var bright := Shader.new()
+	bright.code = fixed.code.replace("vec3(ATTENUATION)", "vec3(1.)")
+	var original: ShaderMaterial = mist.material_override
+	var comparison: Array[ShaderMaterial] = []
+	for shader in [bright, fixed]:
+		var paint := ShaderMaterial.new()
+		paint.shader = shader
+		paint.set_shader_parameter("grain", original.get_shader_parameter("grain"))
+		paint.set_shader_parameter("daylight", original.get_shader_parameter("daylight"))
+		comparison.append(paint)
+	var previous := Engine.time_scale
+	Engine.time_scale = 0.
+	for view in 3:
+		var at := centers[view % centers.size()]
+		game.camera.global_position = at + Vector3(0., 2.75, 6.1).rotated(Vector3.UP, [0., .87, 4.2][view])
+		_focus_study(at)
+		for mode in 3:
+			mist.visible = mode != 0
+			mist.material_override = comparison[maxi(0, mode - 1)]
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var key := "brin-mist%d" % (view * 3 + mode)
+			_capture_motion(key, {"camera": _benchmark_camera(), "mode": mode, "center": at, "daylight": original.get_shader_parameter("daylight")})
+			await _wait_for_capture(key)
+	Engine.time_scale = previous
+	mist.material_override = original
 
 
 func _flame_study(snapshot: Dictionary) -> void:
