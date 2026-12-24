@@ -185,6 +185,7 @@ func _run() -> void:
 		var grain := false
 		var shell := false
 		var heated := false
+		var horn := false
 		for skin in plain:
 			if skin.get_shader_parameter("pelt"):
 				fur = true
@@ -194,12 +195,17 @@ func _run() -> void:
 				_check(skin.get_shader_parameter("swell") == preload("res://surfaces/swell.png"), "missing current")
 				_check(skin.get_shader_parameter("geology") == preload("res://surfaces/geology.png"), "missing caustics")
 			shell = shell or skin.get_shader_parameter("shell")
+			if skin.get_shader_parameter("kiln_horn"):
+				horn = true
+				_check(not skin.get_shader_parameter("newt"), kind + " scale relief on horn")
+				_check(skin.get_shader_parameter("texture_field") == preload("res://surfaces/moraine.png"), kind + " horn grain")
 			if skin.get_shader_parameter("newt"):
 				grain = true
 				_check(
 					skin.get_shader_parameter("texture_field") == preload("res://surfaces/hide.png"),
 					kind + " skin grain"
 				)
+		_check(horn == (kind == "kiln_newt"), kind + " polished horn")
 		_check(heated == (kind == "kiln_newt"), kind + " dorsal seams")
 		_check(grain == (kind == "kiln_newt"), kind + " newt skin")
 		_check(shell == (kind == "reef_mantis"), kind + " shell")

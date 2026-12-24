@@ -231,6 +231,7 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 			)
 			var hide := kind == "kiln_newt" and source.resource_name == "Storm pelt"
 			finish.set_shader_parameter("newt", hide)
+			finish.set_shader_parameter("kiln_horn", kind == "kiln_newt" and source.resource_name == "Polished horn")
 			finish.set_shader_parameter("shell", shell)
 			finish.set_shader_parameter("kiln_back", kiln_back)
 			if shell:

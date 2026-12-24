@@ -7,6 +7,7 @@ uniform bool towering;
 uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool pelt;
 uniform bool newt;
+uniform bool kiln_horn;
 uniform bool shell;
 uniform bool stained;
 uniform vec3 coal_center = vec3(0.);
@@ -158,6 +159,10 @@ void fragment(){
 				EMISSION += ink * stain * (.13 + rim * .28);
 			}
 		}
+	}
+	if (OUTPUT_IS_SRGB && (newt || kiln_horn)) {
+		float lift = kiln_horn ? .76 : .54 * smoothstep(.008, .06, COLOR.r - COLOR.b);
+		ALBEDO = mix(ALBEDO, sqrt(max(ALBEDO, vec3(0.))), lift);
 	}
 	NORMAL = relief_normal(NORMAL, mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX), w, side.rg, top.rg, front.rg, strength);
 	if(gel){
