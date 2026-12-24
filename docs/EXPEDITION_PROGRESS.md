@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Veteran party casts
+
+At e5c070a9, run go test ./cmd/mill_preview -run '^TestTalent' -count=1 -v from server. TestTalentVeteranPartyCasts runs 100 casts at each rank against fresh targets and an injured tank. Five ranks of First blood took Rook from 8,500 to 9,350 damage at the playable cap of 15. Gentle hands took Mira from 4,700 to 4,935 healing. At simulated level 50 the same ranks took damage from 22,500 to 24,750 and healing from 11,700 to 12,285. Level 60 also held at 10% and 5%. The test extends XP thresholds in memory only.
+
+## December 24 · Kiln newt blink
+
+[Open, closing, shut and open again](proofs/expedition-newt-ODYUQH7U/eyes.webp) compares Metal above with Chrome below. At ba211f26 the 16 FIELD_NEWT_FACE=1 samples matched camera positions and lid weights within 0.001. Chrome still renders darker skin and brighter spines. Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" for the rig check and python3 scripts/rebuild_field_art.py --only home_predators --only nocturnes --only reliquary to compare all eight models.
+
 ## December 24 · Contact shadows on timber
 
 [Chain Bridge](proofs/expedition-shadows-yvKUYKNB/brin-tuned.webp) and [the causeway](proofs/expedition-shadows-yvKUYKNB/oren-tuned.webp) show Metal, Chrome at 08d3ed29 and Chrome at ebddd883 from left to right. The top row shows standing in sun. The bottom row shows a stride in a storm. Metal uses ACES at 0.94 exposure. The compatibility renderer now takes a darker sRGB tint for the same linear shadow color. This affects the party, residents, creatures, mounts and harvest footprints.
