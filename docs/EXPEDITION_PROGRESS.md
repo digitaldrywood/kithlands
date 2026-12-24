@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Rose Arbour interception
+
+The Copper Thief can spot the party on the path to the Mill Bat even when both ends of the walk are outside the eight-metre patrol assist range. In the [Chrome capture](proofs/expedition-intercept-menEP0tq/route.webp), the target frame warned of one extra foe before Enter. The thief intercepted with the bat still 21.2 metres away. The preview checks the closest point on a straight approach against the visible patrol member’s own detection range and line of sight. Patrol movement can still change the outcome.
+
+At b5ea3c13 run go test ./cmd/mill_preview -count=1 -run '^Test(ReedWatch|FieldBelfryTeams)' -v from server. TestReedWatchCrossing starts a party at (65, 34) with both patrols at their starting points and a 0.7 second pause. The Chrome run loaded that setup in an isolated save, selected shade through /step, then used End and Enter. TestReedWatchPassingOutsideDetection covers a safe six-metre pass, an exposed four-metre pass and a blocked sightline. TestReedWatchCombat saw an idle trio lose one hero and an active trio win with two counters and no losses.
+
+At level six, both simulated counter strategies beat the Belfry boss with all 27 lineups and no knockdowns. Without guard or interrupts, 15 lineups won with 39 knockdowns across the 27 fights. Disabling ancestry responses too left ten wins and 52 knockdowns. These trials do not measure player reaction times. Go vet for cmd/mill_preview and make balance-sim passed. The latter runs the separate campaign simulator.
+
 ## December 24 · Hearthvale foothills
 
 In the [market square](proofs/expedition-foothills-EAxdMkXV/wide.webp) and [beside the stall](proofs/expedition-foothills-EAxdMkXV/near.webp), compare the original on the left with the wooded ridge on the right. Metal is above Chrome. The trees fade in rain and mist. A pale band of fog remains at ground level. The ridge is scenery beyond playable ground. [Oren turns through the market](proofs/expedition-foothills-EAxdMkXV/market.webp) in the production browser build.
