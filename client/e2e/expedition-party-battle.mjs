@@ -432,7 +432,13 @@ try {
   );
   const settings = {};
   if (
-    (groundSpell || hybrids || linkedShot || reckoning || diveStudy || dusk) &&
+    (kiln ||
+      groundSpell ||
+      hybrids ||
+      linkedShot ||
+      reckoning ||
+      diveStudy ||
+      dusk) &&
     process.argv.includes("--reduced")
   )
     settings.motion = 1;
