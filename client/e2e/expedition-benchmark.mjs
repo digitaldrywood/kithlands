@@ -468,6 +468,40 @@ function doorwayLuma(file, glass) {
   return pixels;
 }
 
+function pavingSample(key, browserFile, nativeFile) {
+  const site = key.split("-")[0];
+  const [width, height, x, y] =
+    site === "vale"
+      ? [186, 86, 130, 146]
+      : ["rime", "clinker"].includes(site)
+        ? [96, 42, 227, 234]
+        : [80, 32, 273, 166];
+  const sample = (file) => {
+    const pixels = execFileSync("magick", [
+      file,
+      "-resize",
+      "640x360!",
+      "-grayscale",
+      "Rec709Luma",
+      "-crop",
+      `${width}x${height}+${x}+${y}`,
+      "+repage",
+      "-depth",
+      "8",
+      "gray:-",
+    ]);
+    if (pixels.length !== width * height)
+      throw Error("Missing floor sample in " + file);
+    return pixels;
+  };
+  const web = sample(browserFile);
+  const metal = sample(nativeFile);
+  const mean = (pixels) =>
+    pixels.reduce((sum, p) => sum + p, 0) / pixels.length;
+  const error = mean(web.map((p, i) => Math.abs(p - metal[i])));
+  return { web: mean(web), metal: mean(metal), error };
+}
+
 function compareExposure(keys, report, prefix) {
   const failures = [];
   const starterViews =
@@ -498,7 +532,11 @@ function compareExposure(keys, report, prefix) {
       if (error > 36)
         failures.push(key + " pane error " + error.toFixed(2) + " exceeds 36");
     }
-    console.log(JSON.stringify({ key, web, metal, pixelError }));
+    const floor =
+      paving && !landings
+        ? pavingSample(key, browserFile, nativeFile)
+        : undefined;
+    console.log(JSON.stringify({ key, web, metal, pixelError, floor }));
     if (web.dark > metal.dark + 8 || web.bright > metal.bright + 5)
       failures.push(key + " clipping");
     const gap = Math.abs(web.median - metal.median);
