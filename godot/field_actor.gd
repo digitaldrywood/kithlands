@@ -1092,7 +1092,7 @@ func _process(dt: float) -> void:
 			rotation.y = rotate_toward(rotation.y, target, dt * rate_limit)
 		if (walking or continue_turn) and not listening and absf(angle_difference(rotation.y, facing)) >= .002:
 			_pending_heading = direction
-	if ground:
+	if ground or _footprint_grade != Vector4.ZERO:
 		_slope()
 	phase += dt * (1.0 + 0.33 * motion)
 	var previous := attack
@@ -1488,13 +1488,15 @@ func _surface_height(at: Vector3) -> float:
 
 
 func shoe(at: Vector3) -> float:
+	if not ground:
+		return 0.
 	return ground.sample(at) + ground.height(at) - position.y
 
 
 func _slope() -> void:
 	if position.x >= -150. and _footprint_grade == Vector4.ZERO:
 		return
-	var bank: RefCounted = ground.grade(position)
+	var bank: RefCounted = ground.grade(position) if ground else null
 	var grade: Vector4 = bank.parameters() if bank else Vector4.ZERO
 	if grade != _footprint_grade:
 		_footprint_grade = grade

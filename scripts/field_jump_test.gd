@@ -398,6 +398,12 @@ func _run() -> void:
 		push_error("Missing field origins")
 		quit(1)
 		return
+	if OS.get_cmdline_user_args().is_empty() or "--unload-grade" in OS.get_cmdline_user_args():
+		for story in data.stories:
+			_unload_grade(story.jump)
+		if "--unload-grade" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--lynx-tail" in OS.get_cmdline_user_args():
 		var vara: Array = data.stories.filter(func(story): return story.id == "vara")
 		if vara.size() != 1:
@@ -3589,6 +3595,28 @@ func _air_strike(story: Dictionary, hz: int) -> void:
 	for tick in hz:
 		actor._process(dt)
 	check(not actor.jumping and actor.attack == 0., label + " failed to recover")
+	actor.free()
+
+
+func _unload_grade(profile: Dictionary) -> void:
+	var field := preload("res://field_footing.gd").new()
+	var grade := preload("res://homeland_grade.gd").new(profile.style, Vector2(-210., 0.))
+	field.grades.append(grade)
+	var start := grade.center + grade.gradient.normalized() * ((grade.offset + grade.rise * .5) / grade.gradient.length())
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.ground = field
+	actor.spawn({"id": "0", "hero_id": profile.style, "x": start.x, "z": start.y}, false)
+	actor.bones.footing = actor.shoe
+	actor._process(1. / 60.)
+	check(actor._footprint_grade.w > 0. and actor.shadow.basis != Basis.IDENTITY, profile.style + " missing slope")
+	actor.ground = null
+	actor._process(1. / 60.)
+	check(actor._footprint_grade == Vector4.ZERO, profile.style + " retained old grade")
+	for patch in [actor.shadow, actor.ring]:
+		check(patch.basis == Basis.IDENTITY and patch.material_override.get_shader_parameter("footprint_grade") == Vector4.ZERO, profile.style + " retained sloped patch")
+	_interruptions(actor, profile)
 	actor.free()
 
 
