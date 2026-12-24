@@ -1,12 +1,22 @@
 # Expedition production ledger
 
+## December 24 · Three Pine Hunters at the same speed
+
+At 64907519 Alden, Mira and Kest with the same bow had identical peak torso rotation and hip travel. [Paired frames](proofs/expedition-gaits-3chdsdJE/hunters.webp) show each before and after 5fbbbe10 in that order. The columns cover a walk, transition to a run, braking, turn and rest. Kest pitches farther forward and keeps the shoulders quieter. Mira stands more upright and rotates more through the shoulders. Alden keeps the original pose. The change is subtle at gameplay distance. It leaves route speed, foot timing, class attacks and Fenn’s tail stroke alone.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_outfit_motion_test.gd" -- --gaits. The [measurements](proofs/expedition-gaits-3chdsdJE/motion.csv) cover the 33 walking builds at 2.2 and 4.6 m/s and 30, 60 and 120 Hz. Each test uses 10 Hz movement updates and a second to settle. In 210 comparisons the earlier same-class pairs differed by at most 0.009 radians of peak torso yaw and 4 mm of peak hip motion. All revised pairs exceeded at least one threshold. At 4.6 m/s and 60 Hz the three hunters reached 14.4°, 16.0° and 12.3° respectively.
+
+The embedded Metal comparison used FIELD_STRIDE_STUDY=1 and FIELD_STRIDE_PATH=0 with a QA copy of the roster filtered to chain in each paths array. Each founder followed a 3.772 m route on home terrain. The headless field_stride_test.gd, field_volley_test.gd and field_outfit_motion_test.gd checks passed, including the separate --terrain run covering 38 outfits on two slopes. The worst measured sole error on the outfit course was 2.42 mm.
+
+[Chrome sprint and stop](proofs/expedition-gaits-3chdsdJE/browser.webp) shows Alden, Mira, Kest, Brin, Rook, Vara, Oren, Sol and Fenn. Each row starts idle, runs for four samples and ends with key release and a settled view. Run node client/e2e/expedition-cloak.mjs 24913 --stock --hero=ID on a build of 5fbbbe10, adding --swim for Fenn. These rear views use each race’s starting career. The capes and long hems obscure parts of the legs. The paired Metal views above give a clearer comparison. Fenn passed the extra sideways and reverse swim checks. The headless field_swim_test.gd checked tail clearance over 35,100 samples. The jump-turns, air-strike and foot-bridge runs of field_jump_test.gd also passed.
+
 ## December 24 · Clear paths to homecoming stands
 
 The Brin counter really did intersect the crossing. In world coordinates the party leader walked at z = 22.40 and the table spanned 21.65 to 22.75. [Before, after and interaction side](proofs/expedition-stands-VYSKDDHa/market.webp) shows Brin, Mira, Alden and Fenn in order. The first column looks down on the old square. The next two show the revised route and the interaction point facing the prop. The work stations now occupy solid ground outside the main crossing. The correction also keeps [Fenn’s restored dispensary](proofs/expedition-stands-VYSKDDHa/reef.webp) attached to the shelf.
 
 TestHomecomingStandClearance checks the four arrival rooms, walking and mounted detours, access from four sides, the direct approach from spawn and a save reloaded inside each stand. TestHomecomingTracker checks a hand-in after reload for every origin. TestFormationAtSquareWorkers covers the 45 return routes. The first Brin move forced a companion within 55 cm of a worker in spread formation. Moving the table closer to the hoist cleared the 82 cm threshold. The embedded Mac market profile now checks the rendered base mesh against the server footprint. It caught the Alden cart’s handles protruding by 18 cm before centering the rotated mesh.
 
-[Chrome hand-ins](proofs/expedition-stands-VYSKDDHa/browser.webp) show the tracker and reopened dialogue after relocating the stands, before the final adjustment to the cart pivot. Run node client/e2e/expedition-council.mjs PORT HERO --homecoming with --keyboard for Brin and Alden, or with touch for Mira and Fenn. These tests use isolated saves. The touch cases simulate a tablet in Chrome.
+[Chrome hand-ins](proofs/expedition-stands-VYSKDDHa/browser.webp) show the tracker and reopened dialogue after relocating the stands, before the final adjustment to the cart pivot. The same four hand-ins passed again with the centered meshes on build 64907519. Run node client/e2e/expedition-council.mjs PORT HERO --homecoming with --keyboard for Brin and Alden, or with touch for Mira and Fenn. These tests use isolated saves. The touch cases simulate a tablet in Chrome.
 
 ## December 24 · How rank bonuses grow with equipment
 

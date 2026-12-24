@@ -1,4 +1,4 @@
-# Play the December 23 expedition
+# Play the December 24 expedition
 
 [Compare the original plazas with today’s build](../client/tmp/field-comparison-8b0wcagl/index.html) or [play the same route on Metal and Chrome](../client/tmp/field-comparison-1mnws5hj/index.html). The repository includes before and after views of [Glasshouse Hollow](proofs/expedition-plazas-h7Yb4Qut/fenn-clean.webp) and [Ashfall Orchard](proofs/expedition-plazas-h7Yb4Qut/rook-clean.webp).
 
@@ -26,6 +26,12 @@ At camp, press N and choose a hero portrait. Each hero has three talent trees. H
 [Starter areas](#starter-areas) · [Quest leads and crafting](#quest-leads-and-crafting) · [Party controls](EXPEDITION_PARTY_PLAY.md) · [Android setup](EXPEDITION_ANDROID.md)
 
 ## Try the latest changes
+
+Compare [three Pine Hunters on the move](proofs/expedition-gaits-3chdsdJE/hunters.webp). Each pair shows the earlier movement above the revision. Alden sets the baseline. Mira carries her shoulders higher with less sideways movement at the hips. Kest leans into the run. All three cover the same distance.
+
+On the last trip home, look for [Brin’s register beside the ore hoist, Mira’s potted flowers, Alden’s cart or Fenn’s medicine shelf](proofs/expedition-stands-VYSKDDHa/market.webp). Approach from the center of the square and press F to review the reward.
+
+When you train a talent, check what triggers the bonus. First blood applies to an enemy at full health. Gentle hands applies to each heal. Small fractions carry over between actions. Even a heal of seven benefits from the first 1% rank. Across 100 such heals, it adds seven points of healing if the targets need it.
 
 In Choose Your Hero, select Armor and drag the model sideways. Watch the [empty hand](proofs/expedition-palms-35XnXTxn/creator.jpg) open, then use Preview Strike to see the weapon return. In the equipment panel, inspect an empty ring slot to see the [finger positions](proofs/expedition-palms-35XnXTxn/inspection.webp) up close.
 
