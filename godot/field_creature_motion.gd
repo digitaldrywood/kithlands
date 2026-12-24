@@ -10,6 +10,7 @@ var _release := 0.
 var _guardian: RefCounted
 var _native: RefCounted
 var _airborne := false
+var _stroke_lag := 0.
 var _eyes: MeshInstance3D
 var _lid := 0.
 var _draft := 0.
@@ -294,6 +295,20 @@ func _throw(body: Node3D, clock: float, peak: float) -> void:
 	var forearm := Basis.from_euler(Vector3(-2.12 + 1.68 * cast + .76 * follow, -.08 - .17 * follow, .14))
 	elbow.quaternion = elbow.quaternion.slerp((arm.basis.inverse() * forearm).get_rotation_quaternion(), blend)
 	_parts.HandL.rotation.x = lerpf(_parts.HandL.rotation.x, -1.2 + 1.68 * cast, blend)
+
+
+func _flex_wing(wing: MeshInstance3D, lag: float) -> void:
+	wing.set_meta(&"wing_lag", lag)
+	wing.set_instance_shader_parameter(&"wing_lag", lag)
+	for trim in wing.get_children():
+		if trim.has_meta("flexible_wing"):
+			trim.set_meta(&"wing_lag", lag)
+			trim.set_instance_shader_parameter(&"wing_lag", lag)
+
+
+func _flex_wrists(lag: float) -> void:
+	_flex_wing(_parts.WingL, -lag)
+	_flex_wing(_parts.WingR, lag)
 
 
 func bind(body: Node3D) -> void:
@@ -604,6 +619,8 @@ func advance(
 			var wing := (sin(pulse) * .69 + .135 * sin(pulse * 2. + .4)) * (1. - .72 * _fold)
 			wing += .19 * _climb - .26 * _fold
 			wing = lerpf(wing, .16 * sin(pulse) - .12, stagger)
+			_stroke_lag = (.3 * cos(pulse) + .1 * cos(2. * pulse + .4)) * (1. - .72 * _fold) * (1. - stagger)
+			_flex_wrists(_stroke_lag)
 			body.position.y = (
 				sin(pulse * .5) * .053
 				- cos(pulse - .4) * .047
@@ -1199,6 +1216,9 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
+	if _stroke_lag != 0.:
+		_stroke_lag = 0.
+		_flex_wrists(0.)
 	_brush = Vector2.ZERO
 	_open_glove(0.)
 	_sag = 0.
@@ -1356,6 +1376,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 		"bat":
 			# One wing stalls. The outer wrist catches the ground first,
 			# then both wrists and the muzzle take the weight.
+			_flex_wrists(_stroke_lag * (1. - buckle))
 			var stall := sin(PI * smoothstep(.055, .51, _fall))
 			var slap := sin(PI * smoothstep(.49, .675, _fall))
 			end = Vector3(1.53 - .1 * slap, -.21 + .05 * stall, .02 + .52 * stall)

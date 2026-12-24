@@ -4854,7 +4854,8 @@ func _wing_study(place: String, actor) -> void:
 			var lateral := -1. if side == "WingL" else 1.
 			var wrist := Vector3(.39 * lateral, .35, -.17)
 			var tip := Vector3(.93 * lateral, .18, -.17)
-			var angle := -limb.global_basis.x.normalized().y * .54 * 1.37
+			var lag := float(limb.get_instance_shader_parameter(&"wing_lag"))
+			var angle := -clampf(limb.global_basis.x.normalized().y + lag, -1., 1.) * .54 * 1.37
 			var pixel := camera.unproject_position(limb.to_global(wrist + (tip - wrist).rotated(Vector3.BACK, angle)))
 			var start := Time.get_ticks_usec()
 			var found := preload("res://field_pick.gd").enemy(camera, [actor], pixel, 1., tick % 8 == 0)
@@ -4862,7 +4863,7 @@ func _wing_study(place: String, actor) -> void:
 			if found != actor.actor_id:
 				push_error("Missed " + side + " during " + key)
 				_failed = true
-		_capture_motion(key, {"id": actor.actor_id, "phase": actor.phase, "lift": lift, "contacts": contacts})
+		_capture_motion(key, {"id": actor.actor_id, "phase": actor.phase, "lift": lift, "lag": wing.get_meta(&"wing_lag"), "contacts": contacts})
 		if OS.has_feature("web"):
 			await _wait_for_capture(key)
 	if low > -.4 or high < .4:

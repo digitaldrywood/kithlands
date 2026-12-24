@@ -66,16 +66,35 @@ func _wing_trim() -> void:
 		var low := INF
 		var high := -INF
 		var aligned := true
+		var leading := 0.
+		var trailing := 0.
 		for tick in 60:
 			actor._process(1. / 60.)
 			for tip in tips:
 				var wing := tip.get_parent_node_3d()
 				aligned = aligned and tip.global_transform.is_equal_approx(wing.global_transform)
+				var lag := float(wing.get_meta(&"wing_lag"))
+				aligned = aligned and is_equal_approx(lag, tip.get_meta(&"wing_lag"))
 				if wing.name == &"WingR":
+					leading = maxf(leading, lag)
+					trailing = minf(trailing, lag)
+					aligned = aligned and is_equal_approx(-lag, actor.body.get_node("WingL").get_meta(&"wing_lag"))
 					var lift := wing.global_basis.x.normalized().y
 					low = minf(low, lift)
 					high = maxf(high, lift)
+		_check(leading > .25 and trailing < -.15, id + " missing wrist follow-through")
 		_check(aligned and low < -.4 and high > .4, id + " wing trim failed across the flap")
+		actor.loot_id = "test"
+		actor._creature.fall(actor, .64)
+		for tip in tips:
+			_check(is_zero_approx(tip.get_meta(&"wing_lag")), id + " wrist lag persisted after landing")
+		actor._creature.revive(actor.rig, actor._rest_scale)
+		actor.phase = 0.
+		actor._process(1. / 60.)
+		_check(absf(tips[0].get_meta(&"wing_lag")) > .1, id + " wing stayed limp on return")
+		actor._creature.revive(actor.rig, actor._rest_scale)
+		for tip in tips:
+			_check(is_zero_approx(tip.get_meta(&"wing_lag")), id + " wrist lag carried through revival")
 		actor.free()
 
 

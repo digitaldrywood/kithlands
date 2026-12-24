@@ -75,7 +75,8 @@ static func mesh_depth(part: MeshInstance3D, camera: Camera3D, origin: Vector3, 
 	var ray := local.basis * direction
 	if part.has_meta("flexible_wing"):
 		var shape: WingSurface = part.get_meta("flexible_wing")
-		var point = shape.intersect(start, ray, part.global_basis.x.normalized().y)
+		var lift := clampf(part.global_basis.x.normalized().y + float(part.get_meta(&"wing_lag", 0.)), -1., 1.)
+		var point = shape.intersect(start, ray, lift)
 		return -camera.to_local(part.to_global(point)).z if point != null else INF
 	if part.get_aabb().intersects_ray(start, ray) == null:
 		return INF

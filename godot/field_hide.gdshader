@@ -13,6 +13,7 @@ uniform bool stained;
 uniform vec3 coal_center = vec3(0.);
 uniform bool winter;
 uniform bool wing;
+instance uniform float wing_lag = 0.;
 uniform bool silk;
 uniform bool gel;
 uniform bool bell;
@@ -30,7 +31,7 @@ void vertex(){
 	// The fingers and membrane bend together from the carpal joint.
 	// Use the current wing's elevation, independent of camera or yaw.
 	if (wing) {
-		float lift = normalize(MODEL_MATRIX[0].xyz).y;
+		float lift = clamp(normalize(MODEL_MATRIX[0].xyz).y + wing_lag, -1., 1.);
 		float reach = max(0., abs(p.x)-.39);
 		float bend = -lift*reach*1.37;
 		float cs=cos(bend), sn=sin(bend);
