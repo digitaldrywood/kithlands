@@ -4833,7 +4833,7 @@ func _wing_study(place: String, actor) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
 	var center: Vector3 = actor.position + Vector3.UP * 1.23
-	camera.position = center + actor.basis * Vector3(1.36, .72, 3.14)
+	camera.position = center + actor.basis * Vector3(-1.36 if place == "fenn" else 1.36, .72, 3.14)
 	camera.look_at(center)
 	var wing: Node3D = actor.rig.find_child("WingR", true, false)
 	var low := INF
