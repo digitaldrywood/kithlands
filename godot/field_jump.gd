@@ -272,7 +272,7 @@ func stride_step(phase: float, step: float, dt: float) -> float:
 	return clampf(step + weight * adjustment / maxf(1., 1. + frames), .25 * step, 1.85 * step)
 
 
-func ankle(leg: Dictionary, side: float, goal: Vector3, robed: bool) -> Vector3:
+func ankle(leg: Dictionary, side: float, goal: Vector3, robed: bool, hauberk: bool) -> Vector3:
 	var front := side == _side
 	var bend := _reach if front else _fold
 	var stride := _stride if front else -_stride
@@ -280,6 +280,9 @@ func ankle(leg: Dictionary, side: float, goal: Vector3, robed: bool) -> Vector3:
 	if robed:
 		target.z = -.115 + stride * .37
 		target.y = .122 + bend * .27
+	elif hauberk:
+		target.z = -.058 + stride * .71
+		target.y = .116 + bend * .68
 	return goal.lerp(target, tuck)
 
 

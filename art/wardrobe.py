@@ -115,8 +115,8 @@ class Garment(Part):
         elif self.name == "Winterhide" and c in regional_cuts.DYES["Winterhide"][2:]:
             self.groups[-1] = "leather"
 
-    def knit(self, rows, repeats, n=40, drape=None):
-        self.loft(mail, rows, n, drape)
+    def knit(self, rows, repeats, n=40, drape=None, *, open_base=False):
+        self.loft(mail, rows, n, drape, open_base=open_base)
         self.repeats = repeats
         for j, (x, y, z, w, d) in enumerate(rows):
             for i in range(n):
@@ -439,6 +439,7 @@ def hauberk(o):
         13,
         64,
         mail_weight,
+        open_base=True,
     )
     rim(o, umber, 0.63, 0.254, 0.219, 0.011)
     o.loft(
@@ -484,10 +485,11 @@ def hauberk(o):
     band(
         o,
         [
-            (0, 0.551, 0.232, 0.061),
-            (0, 0.603, 0.232, 0.085),
-            (0, 0.684, 0.225, 0.089),
-            (0, 0.811, 0.196, 0.078),
+            (0, 0.551, 0.247, 0.061),
+            (0, 0.603, 0.247, 0.085),
+            (0, 0.684, 0.236, 0.089),
+            (0, 0.771, 0.21, 0.082),
+            (0, 0.885, 0.184, 0.073),
             (0, 1.01, 0.165, 0.066),
         ],
         "22394f",
@@ -497,7 +499,7 @@ def hauberk(o):
     for s in [-1, 1]:
         o.thread(
             seam,
-            [(s * 0.056, 0.692, 0.226), (0, 0.63, 0.237)],
+            [(s * 0.056, 0.692, 0.237), (0, 0.63, 0.252)],
             0.004,
         )
 

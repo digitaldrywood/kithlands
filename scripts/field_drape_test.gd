@@ -257,6 +257,69 @@ func _saddle_study(card: Dictionary, profile: Dictionary, model: String) -> void
 	stage.free()
 
 
+func _mail_study(card: Dictionary, profile: Dictionary, capture: bool) -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(460, 440)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 1.26
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("283647"))
+	var hero := ACTOR.new()
+	stage.add_child(hero)
+	hero.set_process(false)
+	hero.spawn({"hero_id": card.id, "id": "0", "x": 0., "z": 0., "hp": 100}, false)
+	hero.rotation.y = 0.
+	card = card.duplicate()
+	card.hero_id = card.id
+	card.starter_armor = card.armor_type
+	hero.attire.refresh([], card.role, card.title, card)
+	var hem = hero.attire._hem
+	check(hem._mail and not hem._surfaces.is_empty(), card.id + " expected mail")
+	var faces: PackedVector3Array = hem._coat.mesh.get_faces()
+	var closed := 0
+	for i in range(0, faces.size(), 3):
+		if absf(faces[i].y - .626) < .001 and absf(faces[i+1].y - .626) < .001 and absf(faces[i+2].y - .626) < .001:
+			closed += 1
+	check(closed == 0, card.id + " solid mail base")
+	var peak := 0.
+	var raised := 0.
+	for tick in range(-60, 60):
+		if tick % 6 == 0:
+			hero._stride.sample()
+			hero.goal.z += .46
+		if tick == 0:
+			check(hero.jump(profile, false), card.id + " refused jump")
+		hero._process(1. / 60.)
+		hero.attire._process(1. / 60.)
+		if tick < 0:
+			continue
+		var fold: Vector2 = hem._surfaces[0].get_shader_parameter("mail_fold")
+		for material in hem._surfaces:
+			check(fold.is_equal_approx(material.get_shader_parameter("mail_fold")), card.id + " detached trim")
+		var inv: Transform3D = (hero.bones.get_bone_global_pose(hem._trunk) * hem._coat.transform).affine_inverse()
+		for bone in [hem._left, hem._right]:
+			var joint: Vector3 = inv * hero.bones.get_bone_global_pose(bone).origin
+			peak = maxf(peak, joint.y)
+		raised = maxf(raised, maxf(fold.x, fold.y))
+		if not capture or tick not in [0, 9, 14, 18, 23, 27, 32, 36, 45]:
+			continue
+		var focus: Vector3 = hem._coat.to_global(Vector3(0., .71, .04))
+		for side in [-1, 1, 0]:
+			camera.position = focus + Vector3(3. * side, .45, 1. if side else 3.)
+			camera.look_at(focus)
+			await RenderingServer.frame_post_draw
+			var path := OS.get_environment("STUDIO_OUT").path_join("%s-%d-%d.png" % [card.id, tick, side])
+			check(stage.get_texture().get_image().save_png(path) == OK, path)
+	var result := "%s mail knee %.4f m fold %.2f degrees" % [card.id, peak, rad_to_deg(raised)]
+	print(result)
+	check(peak < .979 and raised > 1.1, result)
+	stage.free()
+
+
 func _run() -> void:
 	var folder := ProjectSettings.globalize_path(CAREERS.SHARED)
 	var origins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_origins.json")))
@@ -264,6 +327,14 @@ func _run() -> void:
 	var profiles := {}
 	for story in origins.stories:
 		profiles[story.id] = story.jump
+	var capture := "--mail-study" in OS.get_cmdline_user_args()
+	if capture or OS.get_cmdline_user_args().is_empty():
+		for card in CAREERS.roster():
+			if card.id in ["alden", "kest"]:
+				await _mail_study(card, profiles[card.id], capture)
+		if capture:
+			quit(int(failed))
+			return
 	if "--robe-study" in OS.get_cmdline_user_args():
 		for card in CAREERS.roster():
 			if card.id in ["rook", "mira"]:

@@ -42,6 +42,7 @@ var _board_load := 0.
 var delivering := false
 var cargo_phase := 0.
 var _cargo_blend := 0.
+var hauberk := false
 var robed := false:
 	set(value):
 		if robed == value:
@@ -1718,8 +1719,8 @@ func animate(
 		angles += leap.torso * balance
 		if not _swimmer:
 			offset.y -= leap.compression * (.65 if robed else 1.)
-			goal_l = leap.ankle(_legs[0], -1., goal_l, robed)
-			goal_r = leap.ankle(_legs[1], 1., goal_r, robed)
+			goal_l = leap.ankle(_legs[0], -1., goal_l, robed, hauberk)
+			goal_r = leap.ankle(_legs[1], 1., goal_r, robed, hauberk)
 	if _swimmer and fallen > 0.:
 		angles = angles.lerp(Vector3(.57, -.15, .062), smoothstep(.18, .98, fallen))
 	var basis_pose := Basis.from_euler(angles)

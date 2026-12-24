@@ -11,6 +11,7 @@ uniform float length_scale;
 uniform vec4 knee;
 uniform vec4 ankle;
 uniform vec2 boot_lift;
+uniform vec2 mail_fold = vec2(0.);
 uniform vec2 robe_lift = vec2(0.);
 uniform vec3 hem_wake;
 uniform vec4 hem_plane;
@@ -79,6 +80,25 @@ void drape(inout vec3 point, inout vec3 normal, mat4 model) {
 		point.y += roll*(.031+.015*wave);
 		float billow = smoothstep(.03,.26,abs(mix(delta.y,delta.w,side)));
 		point.y += loose*(.014*abs(hem_wake.x)+(.056+.091*billow)*hem_wake.z+.009*wave);
+		if (max(mail_fold.x,mail_fold.y) > .001 && base.z > -.07) {
+			float across = smoothstep(-.10,.10,base.x);
+			float swing = mix(mail_fold.x,mail_fold.y,across);
+			float fold = mix(swing,max(mail_fold.x,mail_fold.y),1.-smoothstep(.096,.218,abs(base.x)));
+			float wrap = smoothstep(-.07,.065,base.z);
+			float c = cos(fold);
+			float s = sin(fold);
+			mat2 turn = mat2(vec2(c,-s),vec2(s,c));
+			vec2 pivot = vec2(.979,.136);
+			float dome = smoothstep(.005,.14,drop)*smoothstep(-.04,.11,base.z);
+			vec2 lifted = pivot + turn * (base.yz-pivot+vec2(0.,.065*dome));
+			float overhang = max(0.,drop-.35);
+			lifted -= vec2(overhang*.67,overhang*.36)*smoothstep(.75,1.47,fold);
+			float load = smoothstep(.22,.75,fold)*wrap;
+			float outer = smoothstep(.105,.205,abs(base.x))*smoothstep(.025,.18,drop);
+			point.x += sign(base.x)*.032*outer*load;
+			point.yz = mix(point.yz,lifted,load);
+			normal.yz = mix(normal.yz,turn * normal.yz,load);
+		}
 		if (hem_contact > 0.) {
 			vec4 bank = fabric_plane(hem_plane, model, point);
 			vec3 up = normalize(bank.xyz);
@@ -151,6 +171,7 @@ var _foot_l := -1
 var _foot_r := -1
 var _flex := 1.
 var _cloth := false
+var _mail := false
 var ride := 0.
 var jump: JUMP
 
@@ -158,6 +179,7 @@ var jump: JUMP
 func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 	_surfaces.clear()
 	_cloth = armor == "Cloth"
+	_mail = armor == "Mail"
 	_coat = coat
 	if body.has_node("Tail") or not coat.mesh:
 		return
@@ -256,9 +278,16 @@ func update(wake := Vector3.ZERO) -> void:
 	var lift := Vector2(clampf(a.y - .17, 0., .21), clampf(b.y - .17, 0., .21))
 	var ankle := Vector4(a.x + .112, a.z - .045, b.x - .112, b.z - .045)
 	var gathered := _gather() if _cloth else Vector2.ZERO
+	var fold := Vector2.ZERO
+	if _mail and ride < 1.:
+		fold.x = clampf(atan2(l.origin.z - .013, .979 - l.origin.y), 0., 1.58)
+		fold.y = clampf(atan2(r.origin.z - .013, .979 - r.origin.y), 0., 1.58)
+		fold *= 1. - ride
 	for mat in _surfaces:
 		if _cloth:
 			mat.set_shader_parameter("robe_lift", gathered)
+		if _mail:
+			mat.set_shader_parameter("mail_fold", fold)
 		mat.set_shader_parameter("knee", knee)
 		mat.set_shader_parameter("ankle", ankle)
 		mat.set_shader_parameter("boot_lift", lift)

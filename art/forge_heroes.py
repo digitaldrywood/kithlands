@@ -278,7 +278,7 @@ class Part:
             obj.parent = self.parent.obj
             obj.location -= self.parent.pivot
 
-    def loft(self, c, rows, n=16, deform=None):
+    def loft(self, c, rows, n=16, deform=None, *, open_base=False):
         # Elliptical sections evaluated from the ground up.
         prev = None
         for j, (x, y, z, w, d) in enumerate(rows):
@@ -295,7 +295,7 @@ class Part:
             if prev:
                 for i in range(n):
                     self.face(col, prev[i - 1], prev[i], ring[i], ring[i - 1])
-            else:
+            elif not open_base:
                 self.face(col, *reversed(ring))
             prev = ring
         self.face(col, *prev)
