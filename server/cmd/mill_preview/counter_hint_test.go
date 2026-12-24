@@ -257,14 +257,17 @@ func TestExposedThroughGuard(t *testing.T) {
 	f.markCast(e, "Sweep", 1.5, 1, f.Members[tank])
 	hit := f.incomingDamage(e, tank, f.announcedPower(e), true, true)
 	f.Progress.HP[tank] = hit
-	check := func(lethal bool, wantCounter string) {
+	check := func(lethal, chain bool, wantCounter string) {
 		t.Helper()
 		frame := f.frame(false)
 		m, target := frame.Party[tank], frame.Enemies[0]
 		if !m.ImpactGuarded || m.ImpactLethal != lethal {
 			t.Fatalf("guarded %t, lethal %t, want guarded with lethal %t", m.ImpactGuarded, m.ImpactLethal, lethal)
 		}
-		if lethal {
+		if m.ChainLethal != chain {
+			t.Fatalf("chain lethal %t, want %t", m.ChainLethal, chain)
+		}
+		if lethal || chain {
 			if target.ExposedSlots != 1<<tank || target.Exposed != f.Company[tank].Name {
 				t.Fatalf("missing guarded lethal warning: %b %q", target.ExposedSlots, target.Exposed)
 			}
@@ -281,16 +284,18 @@ func TestExposedThroughGuard(t *testing.T) {
 			t.Fatalf("counter %q, want %q", counter, wantCounter)
 		}
 	}
-	check(true, "interrupt")
+	check(true, false, "interrupt")
 	f.Cooldowns["interrupt"] = 3
-	check(true, "")
+	check(true, false, "")
 	f.Progress.HP[tank]++
-	check(false, "")
+	check(false, false, "")
 	second := &f.Foes[1]
 	second.Chasing = true
 	f.markCast(second, "Burst", e.Remaining, 1, f.Members[tank])
 	f.Progress.HP[tank] = hit + f.incomingDamage(second, tank, f.announcedPower(second), true, true)
-	check(true, "")
+	check(true, false, "")
 	second.Remaining -= combatStep
-	check(false, "")
+	check(false, true, "")
+	f.Progress.HP[tank]++
+	check(false, false, "")
 }

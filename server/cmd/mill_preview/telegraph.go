@@ -239,10 +239,9 @@ func (f *fieldSession) predictedDamage(j int, at float64, hits impactDamage) int
 	return hits.total - hits.recovered
 }
 
-func (f *fieldSession) impactLoss(j int, at float64) int {
+func (f *fieldSession) impactLosses(j int, at float64) (before, after int) {
 	deadline := impactTick(at)
 	var party impactParty
-	before := 0
 	for _, e := range f.orderedBlasts() {
 		if e.Remaining > deadline+impactTolerance {
 			break
@@ -252,11 +251,17 @@ func (f *fieldSession) impactLoss(j int, at float64) int {
 			before = party[j].netLoss()
 		}
 	}
-	return party[j].netLoss() - before
+	return before, party[j].netLoss()
+}
+
+func (f *fieldSession) impactLoss(j int, at float64) int {
+	before, after := f.impactLosses(j, at)
+	return after - before
 }
 
 func (f *fieldSession) lethalImpact(j int, at float64) bool {
-	return f.impactLoss(j, at) >= f.Progress.HP[j]
+	before, after := f.impactLosses(j, at)
+	return before < f.Progress.HP[j] && after >= f.Progress.HP[j]
 }
 
 func (next impactNotice) precedes(current impactNotice, slot int, selected bool) bool {

@@ -538,6 +538,47 @@ func TestIntercedeAfterSafeHaven(t *testing.T) {
 	}
 }
 
+func TestGuardedClosingHit(t *testing.T) {
+	for _, margin := range []int{0, 1} {
+		f, first := profileParty(t)
+		second := &f.Foes[1]
+		second.point, second.Chasing = first.point, true
+		f.world.Patrols[1].point = second.point
+		f.Target = second.ID
+		f.Shield = 2
+		for j := range f.Progress.Size {
+			f.Mana[j] = 0
+		}
+		f.Members[striker].X += 5
+		f.Members[healer].X += 5
+		f.markCast(first, "Sweep", .04, 1, f.anchor())
+		f.markCast(second, "Strike", .09, 1, f.anchor())
+		opening, closing := f.impactLoss(tank, .04), f.impactLoss(tank, .09)
+		if opening <= 0 || closing <= 0 {
+			t.Fatal("both hits must land", opening, closing)
+		}
+		f.Progress.HP[tank] = opening
+		if f.lethalImpact(tank, .09) {
+			t.Fatal("warned about a hit after the tank fell")
+		}
+		f.Progress.HP[tank] = opening + closing + margin
+		frame := f.frame(false)
+		member, target := frame.Party[tank], frame.Enemies[1]
+		lethal := margin == 0
+		if !member.ImpactGuarded || member.ImpactLethal || member.ChainLethal != lethal || (target.ExposedSlots == 1<<tank) != lethal || f.lethalImpact(tank, .09) != lethal {
+			t.Fatalf("opening %d closing %d margin %d, chain lethal %t, selected warning %b", opening, closing, margin, member.ChainLethal, target.ExposedSlots)
+		}
+		f.fight(combatStep)
+		if f.Progress.HP[tank] != closing+margin {
+			t.Fatal("unexpected first hit", f.Progress.HP)
+		}
+		f.fight(combatStep)
+		if f.Progress.HP[tank] != margin {
+			t.Fatal("unexpected second hit", f.Progress.HP)
+		}
+	}
+}
+
 func TestTempestImpactAfterCompanionFalls(t *testing.T) {
 	for _, delay := range []float64{.04, .09} {
 		f := marchingTrio(t)
