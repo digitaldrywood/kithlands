@@ -2014,6 +2014,9 @@ func _gesture(entry: Dictionary, t: float, listen := 0., dt := 0.) -> void:
 	head.rotation.y = .14 * sin(1.3 * t)
 	var task := t - float(entry.get("pause", 0.))
 	var work := smoothstep(-.65, .65, sin(task * .76)) * (1. - wave) * (1. - listen)
+	var captive: bool = entry.get("captive", false)
+	if captive:
+		work = 0.
 	if entry.role != "Warden":
 		var target := 1. if report.get("watch") == 3 else 0.
 		var duration := .76 + .1 * sin(entry.phase)
@@ -2085,6 +2088,16 @@ func _gesture(entry: Dictionary, t: float, listen := 0., dt := 0.) -> void:
 			wrist.rotation.x -= .28 * work
 			item.rotation.x += .22 * work
 			item.rotation.z = .078 * turn
+	if captive:
+		var reach := wave * (.91 + .09 * sin(elapsed * 7.))
+		body.rotation.z += .085 * (1. - reach)
+		head.rotation.x += .17 * (1. - wave)
+		arm.rotation = Vector3(-.36 - 1.15 * reach, -.12, .14)
+		wrist.rotation = Vector3(-1.24 + .72 * reach, 0., -.13)
+		entry.hand.basis = Basis(FOREARM.normalized(), .92 * reach)
+		entry.hand.set_blend_shape_value(0, .94 * reach)
+		entry.hand.set_blend_shape_value(1, .78 * (1. - reach))
+		return
 	# Uncurl the fingers and bring the palm outside the cheek rather
 	# than through the plane of the hat brim. Wave from the elbow.
 	entry.hand.basis = Basis(FOREARM.normalized(), 1.32 * wave)

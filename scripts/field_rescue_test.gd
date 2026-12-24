@@ -29,6 +29,7 @@ func _run() -> void:
 	land._initialize_land()
 	for hz in [30, 60, 120]:
 		land.refresh({})
+		_call_for_help(hz)
 		var rescued := []
 		for pair in [["cf03", "cf04", "Warden"], ["cf07", "cf08", "Miner"], ["cf11", "cf14", "Courier"]]:
 			rescued.append(pair[0])
@@ -38,6 +39,43 @@ func _run() -> void:
 	land.free()
 	sky.free()
 	quit(1 if failed else 0)
+
+
+func _call_for_help(hz: int) -> void:
+	for uid in land.LANDINGS:
+		var host: Dictionary = land._markers[uid].actor
+		var rig: Node3D = host.rig
+		var hand: MeshInstance3D = host.hand
+		var player: Vector3 = host.home + Vector3.BACK * 2.
+		land.residents.visitor_face = player + Vector3.UP * 1.65
+		land.residents._end_greeting(host)
+		rig.show()
+		rig.rotation.y = 0.
+		var reach := 0.
+		var radius := 0.
+		var center := hand.get_aabb().get_center()
+		for frame in hz + 1:
+			var t := float(frame) / hz
+			land.residents._greet(host, player, t, 1. / hz)
+			var point := hand.to_global(center) - rig.global_position
+			reach = maxf(reach, point.z)
+			radius = maxf(radius, Vector2(point.x, point.z).length())
+		print("%s %d Hz reach %.3f radius %.3f" % [uid, hz, reach, radius])
+		check(reach > .34 and radius < .75, uid + " hand must reach toward visitor inside bars")
+		var opened := hand.get_blend_shape_value(0)
+		check(opened > .68, uid + " closed palm during appeal")
+		var target := {"x": player.x, "z": player.z}
+		land.refresh({"frontier": {"rescued": [uid], "crew": target}})
+		check(not host.captive and not land._markers[uid].cage.visible, uid + " still captive")
+		for frame in hz:
+			land.residents._rescue(host, player, 1. + float(frame) / hz, 1. / hz)
+			if frame == 0:
+				check(absf(hand.get_blend_shape_value(0) - opened) < .05, uid + " palm snapped on release")
+		check(not host.has("departure") and hand.get_blend_shape_value(0) < .01, uid + " still signalling")
+		land.refresh({})
+		check(host.captive and land._markers[uid].cage.visible, uid + " failed to reset")
+		land.residents.visitor_face = Vector3.INF
+		rig.hide()
 
 
 func _leg(uid: String, landing: String, role: String, rescued: Array, hz: int) -> void:

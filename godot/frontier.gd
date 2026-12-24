@@ -263,6 +263,7 @@ func _sync() -> void:
 			marker.fixed.visible = repaired.has(id)
 		if marker.has("cage"):
 			marker.cage.visible = not rescued.has(id)
+			marker.actor.captive = marker.cage.visible
 		if marker.has("lights"):
 			for i in 3:
 				marker.lights[i].visible = rescued.size() > i
