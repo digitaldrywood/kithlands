@@ -519,8 +519,19 @@ func (f *fieldSession) initTalents(dir string) error {
 		return err
 	}
 	for id, c := range b.Classes {
+		card := cards[id]
+		trigger := "On " + card.Signature + " hit"
+		if f.roleOrder(card.Role) == healer {
+			trigger = "On " + card.Signature + " healing in combat"
+		}
 		for tree, skill := range b.Finishers[id] {
-			c.details[talentIndex(tree, finisherLocal)][1] += " " + skill.Detail
+			effect, ok := strings.CutPrefix(skill.Detail, "Signature: ")
+			if !ok || effect == "" {
+				return fmt.Errorf("missing signature effect in %s tree %d", id, tree)
+			}
+			detail := trigger + " · " + effect
+			b.Finishers[id][tree].Detail = detail
+			c.details[talentIndex(tree, finisherLocal)][1] += "\n" + detail
 		}
 	}
 	return b.checkTechniques(f.heroes[:])
@@ -641,6 +652,9 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 			Learned: rank > 0, Rank: rank, MaxRank: limit, Tree: pos.tree, Tier: pos.tier, RequiredPoints: pos.tier * 5,
 		}
 		if !signatures {
+			if pos.local == finisherLocal {
+				c.Requirement = fmt.Sprintf("%s needs party level %d and %d heroes.", h.Signature, f.rules.SignatureLevel, enemyID)
+			}
 			switch n.Kind {
 			case "veil", "brace", "freeze", "siphon", "bloom":
 				c.Requirement = fmt.Sprintf("Takes effect at party level %d with %d heroes.", f.rules.SignatureLevel, enemyID)

@@ -234,7 +234,33 @@ try {
       assert(committed.choices[index].reason.includes(path.name));
     }
     await shot("chosen-branch");
-    assert.deepEqual((await enter()).tree_spent, [16, 0, 0]);
+    let points = committed.spent;
+    for (const [column, tier, ranks] of [
+      [1, 3, 4],
+      [0, 4, 3],
+      [1, 0, 3],
+      [2, 0, 2],
+      [1, 1, 1],
+      [1, 5, 1],
+    ]) {
+      for (let i = 0; i < ranks; i++) {
+        await choose(217 + column * 127, 199 + tier * 65);
+        points++;
+        await talents((t) => t.spent === points);
+      }
+    }
+    const finalTalent = (t) =>
+      t.choices.find((c) => c.tree === 0 && c.tier === 6);
+    assert.equal(points, 30);
+    assert(finalTalent(await talents()).action);
+    await choose(345, 589);
+    const trained = await talents((t) => t.spent === 31);
+    assert(finalTalent(trained).learned);
+    assert(finalTalent(trained).detail.includes(" hit · "));
+    await shot("final-talent");
+    const restored = await enter();
+    assert.deepEqual(restored.tree_spent, [31, 0, 0]);
+    assert(finalTalent(restored).learned);
     assert.deepEqual(errors, []);
     console.log("Branch confirmation and reload passed");
   } else if (progression) {

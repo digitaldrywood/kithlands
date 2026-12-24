@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Final talent triggers
+
+The [solo Mill Warden](proofs/expedition-keystone-tE5ucXss/solo.webp) can see which part of Last stand needs Crescent. The other effect reduces damage below half health. All 36 final talents name the triggering ability. Healer effects require actual healing during combat. An early Chrome capture showed the last line of the party requirement overlapping the training instructions. Measuring wrapped lines and their spacing separated them in Chrome and the [narrow Metal layout tests](proofs/expedition-keystone-tE5ucXss/narrow.webp).
+
+Chrome bought [Last stand with point 31](proofs/expedition-keystone-tE5ucXss/learned.webp) through the Fortress branch, checked the three excluded options and restored the rank and point total after reload. A fresh party fixture with 5,020 training XP had 51 points at level 15. Run node client/e2e/expedition-talents.mjs PORT FIXTURE --fork on a build-only export. The focused Go tests covered both routes through all three trees per class, successful and missed casts, technique effects and training migration. The five Godot panel sizes, 880 client tests, Vite build and Prettier check passed.
+
 ## December 23 · Sunwash greetings
 
 At Dhow Anchorage the rope lift hid the diver’s face. In the garden a planter hid the nurse’s hands. Both residents moved clear of the props. The [same camera angle before and after](proofs/expedition-landing-gQIBkbJ7/clearance.webp) shows the difference. The [eight residents](proofs/expedition-landing-gQIBkbJ7/approach.webp) each have four Metal frames from approach through departure. The camera follows each resident, with an offscreen visitor moving from nine metres to two and back. The lift and quest targets stayed put.

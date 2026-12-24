@@ -243,6 +243,12 @@ func _box(item: Control, x: float, y: float, w: float, h: float) -> void:
 	item.size = Vector2(w, h).round()
 
 
+func _text_height(label: Label) -> float:
+	var lines := label.get_line_count()
+	var gap := label.get_theme_constant("line_spacing")
+	return maxf(label.get_minimum_size().y, lines * label.get_line_height() + maxi(0, lines - 1) * gap)
+
+
 func _layout() -> void:
 	if not learn or body.size.x < 1. or data.is_empty():
 		return
@@ -306,10 +312,10 @@ func _layout() -> void:
 	var start := end + 6. if narrow else 0.
 	var detail_top := 86. if narrow else 185.
 	_box(description, 24., detail_top, right - 48., 0.)
-	var baseline := detail_top + description.get_combined_minimum_size().y + 8.
+	var baseline := detail_top + _text_height(description) + 8.
 	_box(guide, 24., baseline, right - 48., 0.)
 	var paired := narrow and not advanced and right >= 495.
-	var min_height := baseline + (guide.get_combined_minimum_size().y if guide.visible else 0.) + (78. if paired else 132.)
+	var min_height := baseline + (_text_height(guide) if guide.visible else 0.) + (78. if paired else 132.)
 	var height := maxf(min_height, size.y - start)
 	if not narrow:
 		height = maxf(height, end)

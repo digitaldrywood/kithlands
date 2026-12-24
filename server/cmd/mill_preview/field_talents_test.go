@@ -421,6 +421,18 @@ func TestTalentSignatureRequirements(t *testing.T) {
 				}
 				for _, c := range f.talentFrame(hero.ID).Choices {
 					want := ""
+					if c.Tier == 6 {
+						trigger := "On " + hero.Signature + " hit"
+						if f.roleOrder(hero.Role) == healer {
+							trigger = "On " + hero.Signature + " healing in combat"
+						}
+						if !strings.Contains(c.Detail, "\n"+trigger+" · ") {
+							t.Errorf("%s missing activation condition: %s", c.Name, c.Detail)
+						}
+						if !active {
+							want = hero.Signature + " needs party level 4 and 3 heroes."
+						}
+					}
 					if !active && strings.HasPrefix(c.Detail, hero.Signature+" ") {
 						want = "Takes effect at party level 4 with 3 heroes."
 					}

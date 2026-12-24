@@ -209,10 +209,15 @@ func _run() -> void:
 		training.at_camp = false
 		var choice: Dictionary = training.choices[3]
 		choice.requirement = "Takes effect at party level 4 with 3 heroes."
+		choice.detail = "Below half health, take 5% less damage per hit.\nOn Crescent hit · Recover 5% of max HP."
 		choice.reason = "Requires Clear mind"
 		view.refresh(alone)
 		assert(view.guide.text == "Requires Clear mind. Train at a rest or recruitment site outside combat.")
 		assert(view.description.text.contains(choice.requirement))
+		for frame in 3:
+			await process_frame
+		assert(view.description.get_rect().end.y + 6. <= view.guide.position.y)
+		assert(view.guide.get_rect().end.y + 6. <= view.learn.position.y)
 		choice.reason = "Visit camp to train."
 		view.refresh(alone)
 		assert(view.guide.text == "Train at a rest or recruitment site outside combat.")
