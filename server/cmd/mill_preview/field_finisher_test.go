@@ -135,7 +135,7 @@ func TestTalentFinisherRates(t *testing.T) {
 		expected := 0
 		for n := 1; n <= 25; n++ {
 			strike := math.Round(float64(n*base)*.12) - math.Round(float64((n-1)*base)*.12)
-			expected += f.damageAfterWeakness(int(strike))
+			expected += f.damageAfterWeakness(int(strike), 0)
 		}
 		if hp-foe.HP != expected {
 			t.Fatal("echo scaled damage twice", hp-foe.HP, expected)

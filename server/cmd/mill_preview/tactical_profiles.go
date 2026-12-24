@@ -355,10 +355,10 @@ func (f *fieldSession) threatPercent(i int, e *foeState, extra float64) int {
 // opening bonuses and target state without drawing aggro or spending mana.
 func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int, kind string) bool {
 	balance := f.talentBalance(i)
-	return f.threatSafeWithBalance(i, p, e, base, kind, &balance)
+	return f.threatSafeWithBalance(i, p, e, base, kind, &balance, 0)
 }
 
-func (f *fieldSession) threatSafeWithBalance(i int, p tacticProfile, e *foeState, base int, kind string, balance *talentFractions) bool {
+func (f *fieldSession) threatSafeWithBalance(i int, p tacticProfile, e *foeState, base int, kind string, balance *talentFractions, delay float64) bool {
 	front := f.frontliner()
 	if !p.Avoid || i == front {
 		return true
@@ -387,7 +387,7 @@ func (f *fieldSession) threatSafeWithBalance(i int, p tacticProfile, e *foeState
 	if !companions {
 		return true
 	}
-	_, threat := f.projectWithBalance(i, e, base, kind, balance)
+	_, threat := f.projectWithBalance(i, e, base, kind, balance, delay)
 	if f.threatPercent(i, e, threat) > min(p.Threat, 99) {
 		f.decisions[i] = "Holding for threat"
 		return false
@@ -414,10 +414,10 @@ func (f *fieldSession) allowFollowUp(i int, profile *tacticProfile, e *foeState,
 
 func (f *fieldSession) projectAttack(i int, e *foeState, base int, kind string) (int, float64) {
 	balance := f.talentBalance(i)
-	return f.projectWithBalance(i, e, base, kind, &balance)
+	return f.projectWithBalance(i, e, base, kind, &balance, 0)
 }
 
-func (f *fieldSession) projectWithBalance(i int, e *foeState, base int, kind string, balance *talentFractions) (int, float64) {
+func (f *fieldSession) projectWithBalance(i int, e *foeState, base int, kind string, balance *talentFractions, delay float64) (int, float64) {
 	if kind != "link" {
 		power, _, _ := f.bonus(i)
 		base += power
@@ -425,7 +425,7 @@ func (f *fieldSession) projectWithBalance(i int, e *foeState, base int, kind str
 			base += relic.Power
 		}
 	}
-	damage := f.strikeWithBalance(e, i, base, kind, balance)
+	damage := f.strikeWithBalance(e, i, base, kind, balance, delay)
 	return damage, f.damageThreat(i, damage)
 }
 
@@ -480,7 +480,7 @@ func (f *fieldSession) safeStrikeTarget(i int, p tacticProfile, ability fieldSki
 		preview.forecastThreat(duration)
 		f.applySparkControl(&preview, i, level)
 		balance := f.talentBalance(i)
-		if !f.threatSafeWithBalance(i, p, &preview, f.sparkPower(i, level), "spark", &balance) {
+		if !f.threatSafeWithBalance(i, p, &preview, f.sparkPower(i, level), "spark", &balance, duration) {
 			return false
 		}
 		if chain {

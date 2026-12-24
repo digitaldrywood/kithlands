@@ -1673,7 +1673,7 @@ func TestTalentWeaknessScaling(t *testing.T) {
 				t.Fatal("weakness forecast diverged from combat")
 			}
 		}
-		untrained := 100 * f.damageAfterWeakness(base)
+		untrained := 100 * f.damageAfterWeakness(base, 0)
 		want := untrained + int(math.Round(float64(untrained)*rate))
 		if got := e.MaxHP - e.HP; got != want {
 			t.Errorf("base %d, bonus %g%% on %d damage: got %d, want %d", base, rate*100, untrained, got, want)

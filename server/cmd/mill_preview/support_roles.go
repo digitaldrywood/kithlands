@@ -118,7 +118,7 @@ func (f *fieldSession) safeBloomAfter(i int, p tacticProfile, delay float64) boo
 		}
 		preview := *e
 		preview.forecastThreat(delay)
-		if !f.threatSafeWithBalance(i, p, &preview, power, "bloom", &balance) {
+		if !f.threatSafeWithBalance(i, p, &preview, power, "bloom", &balance, delay) {
 			return false
 		}
 	}

@@ -946,7 +946,7 @@ func (f *fieldSession) chainTarget(target *foeState, actor, power int, profile *
 			candidate := balance
 			preview := *e
 			preview.forecastThreat(delay)
-			if !f.threatSafeWithBalance(actor, *profile, &preview, power, "spark", &candidate) {
+			if !f.threatSafeWithBalance(actor, *profile, &preview, power, "spark", &candidate, delay) {
 				blocked = true
 				continue
 			}

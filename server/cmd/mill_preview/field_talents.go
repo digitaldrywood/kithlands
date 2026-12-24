@@ -846,13 +846,13 @@ func (f *fieldSession) attackImpact(e *foeState, i, amount int, kind string) int
 
 func (f *fieldSession) strikeAmount(e *foeState, i, amount int, kind string, apply bool) int {
 	if apply {
-		return f.strikeWithBalance(e, i, amount, kind, nil)
+		return f.strikeWithBalance(e, i, amount, kind, nil, 0)
 	}
 	balance := f.talentBalance(i)
-	return f.strikeWithBalance(e, i, amount, kind, &balance)
+	return f.strikeWithBalance(e, i, amount, kind, &balance, 0)
 }
 
-func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string, balance *talentFractions) int {
+func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string, balance *talentFractions, delay float64) int {
 	add := f.talent(i, kind) + f.apprenticeDamage(i, e, kind)
 	if f.rules.Foes[e.Kind].Boss {
 		add += f.talent(i, "slayer")
@@ -872,7 +872,7 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 	if e.Remaining > 0 || e.Stun > 0 || e.Bind > 0 {
 		add += f.talent(i, "control")
 	}
-	if f.guarded(i) {
+	if f.guarded(i) && !expiresBeforeImpact(f.Shield, delay) {
 		add += f.talent(i, "shielded")
 	}
 	if f.Members[i].dist(e.point) >= 4 {
@@ -880,7 +880,7 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 	} else {
 		add += f.talent(i, "close")
 	}
-	amount = f.damageAfterWeakness(amount)
+	amount = f.damageAfterWeakness(amount, delay)
 	return amount + f.scaleTalent(i, strikeDamage, amount, add, balance)
 }
 

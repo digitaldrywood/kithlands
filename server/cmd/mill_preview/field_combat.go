@@ -518,8 +518,19 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	f.hitFrom(e, actor, amount, kind, "")
 }
 
-func (f *fieldSession) damageAfterWeakness(amount int) int {
-	if f.Afterlife != nil && f.Afterlife.Stage == "weak" && amount > 0 {
+func expiresBeforeImpact(remaining, delay float64) bool {
+	for delay > impactTolerance {
+		remaining -= combatStep
+		if remaining <= 0 {
+			return true
+		}
+		delay -= combatStep
+	}
+	return false
+}
+
+func (f *fieldSession) damageAfterWeakness(amount int, delay float64) int {
+	if f.Afterlife != nil && f.Afterlife.Stage == "weak" && amount > 0 && !expiresBeforeImpact(f.Afterlife.Remaining, delay) {
 		return max(1, (amount*4+2)/5)
 	}
 	return amount

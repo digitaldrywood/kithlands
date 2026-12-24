@@ -1008,3 +1008,111 @@ func TestProfileBlastWaveWindow(t *testing.T) {
 		t.Fatal("forecast changed the live target")
 	}
 }
+
+func TestProfileWeaknessAtImpact(t *testing.T) {
+	f, e := profileParty(t)
+	p := f.profilePair(striker).Normal
+	p.Cooldowns, p.Avoid, p.Threat = "ready", true, 99
+	setProfile(t, f, striker, "normal", p)
+	skill := f.ability(f.tacticSkill("spark"))
+	e.Stun = skill.Duration + 1
+	base := f.sparkPower(striker, f.heroLevel(f.Lineup[striker]))
+	full, threat := f.projectAttack(striker, e, base, "spark")
+	f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: .1}
+	weak, lowered := f.projectAttack(striker, e, base, "spark")
+	e.Threat[tank] = (threat+lowered)/2 - tankThreat
+	if weak >= full || !f.threatSafe(striker, p, e, base, "spark") {
+		t.Fatal("instant attack should be safe during weakness")
+	}
+	mana := f.Mana[striker]
+	f.assist(combatStep, e)
+	if f.channeling(striker) || f.Mana[striker] != mana || f.Cooldowns["spark"] > 0 || f.Afterlife.Remaining != .1 {
+		t.Fatal("committed an unsafe spell or changed recovery in preview")
+	}
+	f.Afterlife.Remaining = skill.Duration + .2
+	f.assist(combatStep, e)
+	if !f.channeling(striker) {
+		t.Fatal("unnecessarily held safe spell")
+	}
+	hp := e.HP
+	for elapsed := 0.; elapsed+impactTolerance < skill.Duration; elapsed += combatStep {
+		f.fight(combatStep)
+	}
+	if hp-e.HP != weak || f.leadingThreat(e, false) != tank {
+		t.Fatal("weakened cast did not match projection", hp-e.HP, weak, e.Threat)
+	}
+}
+
+func TestProfileWeaknessSecondaryTargets(t *testing.T) {
+	for _, kind := range []string{"bloom", "spark"} {
+		t.Run(kind, func(t *testing.T) {
+			var f *fieldSession
+			var primary *foeState
+			i := healer
+			if kind == "bloom" {
+				f, primary = supportParty(t, "oren")
+			} else {
+				f = fresh(t)
+				f.unlock("kest")
+				f.unlock("mira")
+				f, primary = startProfileFight(t, f)
+				i = striker
+			}
+			primary.Threat[tank] = 500
+			add := &f.Foes[1]
+			add.point, add.Chasing, add.HP, add.MaxHP = primary.point, true, 900, 900
+			add.Stun = 3
+			level := f.heroLevel(f.Lineup[i])
+			base := bloomPower(level)
+			if kind == "spark" {
+				base = 15 + level*2
+			}
+			_, full := f.projectAttack(i, add, base, kind)
+			f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: .12}
+			_, weak := f.projectAttack(i, add, base, kind)
+			add.Threat[i] = 12
+			add.Threat[tank] = add.Threat[i] + (full+weak)/2 - tankThreat
+			p := f.profilePair(i).Normal
+			p.Damage, p.Avoid, p.Threat = true, true, 99
+			safe := func(delay float64) bool {
+				if kind == "bloom" {
+					return f.safeBloomAfter(i, p, delay)
+				}
+				target, blocked := f.chainTarget(primary, i, base, &p, f.talentBalance(i), delay)
+				return !blocked && target == add
+			}
+			before := partyFractions(f)
+			if !safe(.10) || safe(.11) || !safe(0) || before != partyFractions(f) || f.Afterlife.Remaining != .12 {
+				t.Fatal("failed to distinguish hits on opposite sides of the recovery tick")
+			}
+		})
+	}
+}
+
+func TestProfileGuardedAtImpact(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(5020)
+	for _, local := range []int{0, 12, 13, 14, 15} {
+		for range f.rules.Mastery.Trees.Ranks[local] {
+			trainNode(t, f, "rook", talentIndex(2, local))
+		}
+	}
+	f, e := startProfileFight(t, f)
+	skill := f.ability(f.tacticSkill("spark"))
+	p := f.profilePair(striker).Normal
+	p.Avoid, p.Threat = true, 99
+	e.Stun = skill.Duration + 1
+	base := f.sparkPower(striker, f.heroLevel("rook"))
+	f.Equipment = append(f.Equipment, fieldItem{OwnerID: "rook", Slot: "main_hand", Equipped: true, Power: 30})
+	_, normal := f.projectAttack(striker, e, base, "spark")
+	f.Shield = skill.Duration + combatStep
+	_, guarded := f.projectAttack(striker, e, base, "spark")
+	e.Threat[tank] = normal/.99 + .001 - tankThreat
+	if guarded <= normal || f.safeStrikeTarget(striker, p, skill, e, e) != nil {
+		t.Fatal("ignored Corona while guard lasts through impact", guarded, normal)
+	}
+	f.Shield = .2
+	if f.safeStrikeTarget(striker, p, skill, e, e) != e || f.Shield != .2 {
+		t.Fatal("reserved threat for a guard expiring before impact")
+	}
+}

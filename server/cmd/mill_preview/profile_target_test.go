@@ -544,3 +544,49 @@ func TestBasicRangeDoesNotLimitSkill(t *testing.T) {
 		}
 	}
 }
+
+func TestProfileSpellReach(t *testing.T) {
+	for _, mode := range []string{"caster", "wounded", "fallback", "focus", "outside", "idle"} {
+		t.Run(mode, func(t *testing.T) {
+			f, focus := profileParty(t)
+			f.mesh = makeMesh([]fieldRect{{point: focus.point, W: 40, D: 40}}, nil)
+			other := &f.Foes[1]
+			other.point = f.Members[striker]
+			reach := f.ability(f.tacticSkill("spark")).Range
+			other.X += reach - .1
+			other.HP, other.MaxHP, other.Chasing, other.Remaining = 50, 900, mode != "idle", 2
+			other.Threat[tank], focus.Threat[tank] = 500, 500
+			p := f.profilePair(striker).Normal
+			p.Target, p.Moves, p.Cooldowns, p.Damage, p.Avoid = "wounded", []string{"spark"}, "ready", true, false
+			want := other
+			switch mode {
+			case "caster":
+				p.Target = "caster"
+			case "fallback":
+				p.Avoid = true
+				focus.HP, focus.Threat[tank] = 25, 0
+			case "focus":
+				p.Target, want = "focus", focus
+			case "outside":
+				other.X += .2
+				want = focus
+			case "idle":
+				want = focus
+			}
+			setProfile(t, f, striker, "normal", p)
+			if f.basicTarget(striker, focus, p, false) != focus {
+				t.Fatal("basic attack used spell range")
+			}
+			f.assist(combatStep, focus)
+			cast := f.Support[striker]
+			if cast.ID != "spark" || cast.Target != want.ID || f.Target != focus.ID {
+				t.Fatalf("expected %s without retargeting leader, got %+v", want.ID, cast)
+			}
+			before := want.HP
+			f.advanceSupport(striker, cast.Remaining)
+			if want.HP >= before {
+				t.Fatal("chosen spell failed to hit")
+			}
+		})
+	}
+}
