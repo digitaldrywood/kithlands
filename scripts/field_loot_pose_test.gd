@@ -22,11 +22,88 @@ func _run() -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 6.
 	camera.rotation.x = -PI / 2.
+	if "--edges" in OS.get_cmdline_user_args():
+		_ramp_drops()
 	for kind in Actor.HEIGHTS:
 		_moving_drop(kind)
 		_trial(kind)
 	print("Loot rests, release, respawn and fallback • ", Actor.HEIGHTS.size(), " families • ", failures, " failures")
 	quit(1 if failures else 0)
+
+
+func _ramp_drops() -> void:
+	var grid := preload("res://field_footing.gd").new()
+	var grade := preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.))
+	grid.grades.append(grade)
+	var peak := 0.
+	var count := 0
+	for kind in Actor.HEIGHTS:
+		for edge in [8., 17.]:
+			for direction in [1., -1.]:
+				for offset in [0., .6, 1.2]:
+					for yaw in 8:
+						var gap := _edge(grid, kind, grade.center.x + edge, direction, offset, yaw)
+						peak = maxf(peak, absf(gap))
+						count += 1
+	print("Ramp drops ", count, " peak error ", peak)
+
+
+func _edge(grid: RefCounted, kind: String, x: float, sign_x: float, offset: float, yaw: int) -> float:
+	var actor := Actor.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.ground = grid
+	var info := {"id": "runner", "kind": kind, "x": x - sign_x * .65, "z": 0., "hp": 3, "name": kind, "level": 1, "cast": ""}
+	actor.spawn(info, true)
+	actor.rotation.y = sign_x * PI / 2.
+	actor.update(info, true, 4., null)
+	info.x += sign_x * .1
+	actor.update(info, true, 3., null)
+	actor._process(1. / 60.)
+	actor.rotation.y = yaw * PI / 4.
+	info.x = x + sign_x * offset
+	info.hp = 0
+	info.loot_id = "hill"
+	actor.update(info, false, 1., null)
+	for tick in 60:
+		actor._process(1. / 60.)
+	var lights := Lights.new()
+	root.add_child(lights)
+	var pile := {"id": "hill", "gold": 3, "items": [], "x": info.x, "z": 0.}
+	lights.refresh({"loot": [pile], "enemies": [info]}, grid.resident_height, {"runner": actor})
+	var low := INF
+	var name := ""
+	for node: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
+		if not node.is_visible_in_tree() or not node.mesh:
+			continue
+		for j in node.mesh.get_surface_count():
+			var data := node.mesh.surface_get_arrays(j)
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			if kind in ["wolf", "goblin"] and node.skin:
+				var skeleton: Skeleton3D = node.get_node(node.skeleton)
+				var joint := 2 if kind == "wolf" else 1
+				var pose := skeleton.get_bone_global_pose(joint) * node.skin.get_bind_pose(joint)
+				var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+				for i in points.size():
+					points[i] = points[i].lerp(pose * points[i], weights[4 * i + 1])
+			for p in node.global_transform * points:
+				var gap: float = p.y - grid.height(p)
+				if gap < low:
+					low = gap
+					name = node.name
+	var center := actor.shadow.global_position
+	var error: float = center.y - grid.height(center) - Actor.PATCH_HEIGHT
+	var label := "%s at %.2f direction %.0f heading %d" % [kind, info.x, sign_x, yaw]
+	_check(is_finite(low) and absf(low) < .012, "%s %s gap %.5f" % [label, name, low])
+	_check(absf(error) < .0001, label + " shadow left the floor")
+	var marker: MeshInstance3D = lights._drops[pile.id]
+	_check(marker.global_position.is_equal_approx(center + Vector3.UP * actor.loot_lift), label + " misplaced light")
+	var rest := actor.rig.transform
+	actor._process(.5)
+	_check(actor.visible and actor.rig.transform == rest, label + " lost the loot hold")
+	lights.free()
+	actor.free()
+	return low
 
 
 func _moving_drop(kind: String) -> void:

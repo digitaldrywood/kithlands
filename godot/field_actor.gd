@@ -503,6 +503,8 @@ func update(
 			HIDE_KIT.mark(rig, false)
 			_marked = false
 		if not was_down:
+			if ground:
+				_slope()
 			_falling = _observed and visible and dist < 23
 		# A distant or reloaded drop uses a pouch. Never replay a stale
 		# collapse when the camera returns after leaving the area.
