@@ -556,12 +556,19 @@ function deckContact(key, browserFile, nativeFile) {
 
 function pavingSample(key, browserFile, nativeFile) {
   const site = key.split("-")[0];
-  const [width, height, x, y] =
+  const crop =
     site === "vale"
       ? [186, 86, 130, 146]
       : ["rime", "clinker"].includes(site)
         ? [96, 42, 227, 234]
         : [80, 32, 273, 166];
+  const floor = surfaceLuma(crop, browserFile, nativeFile);
+  if (!deckWalk && key === "brin-climate-weather")
+    floor.reflection = surfaceLuma([374, 128, 46, 53], browserFile, nativeFile);
+  return floor;
+}
+
+function surfaceLuma([width, height, x, y], browserFile, nativeFile) {
   const sample = (file) => {
     const pixels = execFileSync("magick", [
       file,
@@ -585,7 +592,17 @@ function pavingSample(key, browserFile, nativeFile) {
   const mean = (pixels) =>
     pixels.reduce((sum, p) => sum + p, 0) / pixels.length;
   const error = mean(web.map((p, i) => Math.abs(p - metal[i])));
-  return { web: mean(web), metal: mean(metal), error };
+  web.sort();
+  metal.sort();
+  const middle = Math.floor(web.length * 0.5);
+  const peak = Math.floor(web.length * 0.95);
+  return {
+    web: mean(web),
+    metal: mean(metal),
+    error,
+    median: { web: web[middle], metal: metal[middle] },
+    p95: { web: web[peak], metal: metal[peak] },
+  };
 }
 
 function compareExposure(keys, report, prefix) {
