@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Crossing a crest
+
+[Selection on raised boards](proofs/expedition-crest-OUsWroXg/boards.webp) shows Alden on a 10.4 cm test deck. The old ring sat 3.4 cm below the boards. At b1c50de2 it sits 7 cm above them and drops back as the party steps off. To reproduce on Metal, set PLANK_OUT to a fresh PNG path and run the [board fixture](proofs/expedition-crest-OUsWroXg/boards.gd) with Godot against an imported expedition project at 1280×720.
+
+[Climbing and descending](proofs/expedition-crest-OUsWroXg/rings.webp) shows the previous ring above the updated one on Kest’s crossing. The close view uses FIELD_FOOT_BRIDGE=1 with the ring on camera layer one, a 0.4 metre aim height and camera offset (0, 2.1, 3) in the temporary study. The ring remained visible in both runs. The new patch follows the changing grade under the outer edge. [Shadow crops](proofs/expedition-crest-OUsWroXg/shadows.webp) show frames 18 and 27 going up and then down. Rows show Metal before and after, then Chrome before and after. The standard study hides selection. The camera records matched across all 26 poses on both platforms.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_stride_test.gd" -- --deck for the raised surface, lower and upper grade changes and the return to flat ground across all nine heroes. The geometry check bounds interpolation error on the grade using one quarter of the grid diagonal times the slope. The full stride, creature contact and highlight tests passed, along with 880 client tests and the client build. These checks do not cover every decorative obstacle.
+
 ## December 24 · Briarwild ambush
 
 [Chrome before and after](proofs/expedition-briarwild-wiyhu8Wd/route.webp) shows the party looking toward a Mill Bat 22 metres away. On the left, the Copper Thief caught the party without a warning. On the right, the target frame showed “+1 if closer” before Enter. The thief spotted the party with 16.4 metres still to go. Both runs used copies of the same save, selected shade through /step and used End and Enter. The thief and bat paused for ten seconds to isolate the approach.
