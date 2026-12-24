@@ -2,7 +2,9 @@
 
 import json
 import random
+import shutil
 import struct
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +13,55 @@ from unittest.mock import patch
 import expedition_heroes as heroes
 import expedition_mesh as meshes
 import expedition_scenes as scenes
+
+
+class TexturePackTest(unittest.TestCase):
+    def texture(self, *levels):
+        header = struct.pack("<4s8IIHHII", b"GST2", 1, 128, 128, 0, 0, 0, 0, 0, 2, 128, 128, len(levels) - 1, 5)
+        return header + b"".join(struct.pack("<I", len(level)) + level for level in levels)
+
+    def level(self, count):
+        return b"RIFF" + struct.pack("<I", 8 + count) + b"WEBPVP8L" + bytes(count)
+
+    def test_skip_unknown_or_incomplete_levels(self):
+        good = self.texture(self.level(5000), self.level(10))
+        for data in (good[:40], good[:-1], good + b"x", good.replace(b"VP8L", b"VP8 "), good.replace(b"GST2", b"GST3")):
+            self.assertEqual(scenes.texture_levels(data), [])
+
+    def test_reject_changed_pixels_and_larger_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "test.ctex"
+            original = self.texture(self.level(5000))
+            path.write_bytes(original)
+            with patch.object(subprocess, "check_output", side_effect=[self.level(4500), b"a", b"b"]):
+                with self.assertRaises(ValueError):
+                    scenes.compact_texture(path)
+            with patch.object(subprocess, "check_output", return_value=self.level(6000)):
+                self.assertEqual(scenes.compact_texture(path), 0)
+            self.assertEqual(path.read_bytes(), original)
+
+    @unittest.skipUnless(shutil.which("cwebp") and shutil.which("dwebp"), "WebP tools unavailable")
+    def test_transparent_channels_and_mip_chain(self):
+        levels = []
+        for width in (128, 64, 32):
+            header = f"P7\nWIDTH {width}\nHEIGHT {width}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n".encode()
+            pixels = bytes(v for y in range(width) for x in range(width)
+                           for v in (x, y, (x * y) % 256, 0 if x % 3 else 255))
+            levels.append(subprocess.check_output(
+                ["cwebp", "-quiet", "-lossless", "-exact", "-m", "0", "-q", "0", "-o", "-", "--", "-"],
+                input=header + pixels,
+            ))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "layers.ctex"
+            original = self.texture(*levels)
+            path.write_bytes(original)
+            saved = scenes.compact_texture(path)
+            data = path.read_bytes()
+            self.assertGreater(saved, 0)
+            self.assertEqual(len(original) - len(data), saved)
+            self.assertEqual(data[:52], original[:52])
+            result = scenes.texture_levels(data)
+            self.assertEqual(list(map(scenes.webp_pixels, levels)), list(map(scenes.webp_pixels, result)))
 
 
 class StartupPackTest(unittest.TestCase):

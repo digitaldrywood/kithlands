@@ -1,7 +1,10 @@
 """Recompress staged Godot 4.7 scenes without reserializing any resources."""
 
+import shutil
 import struct
+import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 try:
@@ -112,13 +115,70 @@ def compact(path: Path, streamed: bool = False) -> int:
     return len(data) - len(candidate)
 
 
+def texture_levels(data: bytes) -> list[bytes]:
+    if len(data) < 52 or data[:8] != b"GST2\x01\x00\x00\x00":
+        return []
+    codec, width, height, mips = struct.unpack_from("<IHHI", data, 36)
+    if codec != 2 or not width or not height or mips >= max(width, height).bit_length():
+        return []
+    offset = 52
+    levels = []
+    for _ in range(mips + 1):
+        if offset + 4 > len(data):
+            return []
+        size = struct.unpack_from("<I", data, offset)[0]
+        offset += 4
+        level = data[offset:offset + size]
+        if len(level) != size or level[:4] != b"RIFF" or level[8:16] != b"WEBPVP8L":
+            return []
+        if struct.unpack_from("<I", level, 4)[0] + 8 != size:
+            return []
+        levels.append(level)
+        offset += size
+    return levels if offset == len(data) else []
+
+
+def webp_pixels(data: bytes) -> bytes:
+    return subprocess.check_output(["dwebp", "-quiet", "-pam", "-o", "-", "--", "-"], input=data)
+
+
+def compact_texture(path: Path) -> int:
+    data = path.read_bytes()
+    levels = texture_levels(data)
+    if not levels:
+        return 0
+    result = bytearray(data[:52])
+    for level in levels:
+        if len(level) >= 4096:
+            candidate = subprocess.check_output(
+                ["cwebp", "-quiet", "-lossless", "-exact", "-m", "4", "-q", "85", "-o", "-", "--", "-"],
+                input=level,
+            )
+            if len(candidate) < len(level):
+                if webp_pixels(candidate) != webp_pixels(level):
+                    raise ValueError(f"Lossless texture check failed for {path}")
+                level = candidate
+        result.extend(struct.pack("<I", len(level)))
+        result.extend(level)
+    if len(result) == len(data):
+        return 0
+    temp = path.with_suffix(".ctex.tmp")
+    temp.write_bytes(result)
+    temp.replace(path)
+    return len(data) - len(result)
+
+
 def main(game: Path, origins: Path | None = None) -> None:
     if game.name != "game" or not game.parent.name.startswith("expedition-"):
         raise SystemExit("Expected a disposable expedition export directory")
+    imports = game / ".godot" / "imported"
+    if origins and shutil.which("cwebp") and shutil.which("dwebp"):
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            saved = list(workers.map(compact_texture, sorted(imports.glob("*.ctex"))))
+        print(f"Repacked {sum(bool(n) for n in saved)} textures, {sum(saved):,} bytes saved in staging")
     if zstd is None:
         print("Keeping native scene compression. Python 3.14 enables smaller exports.")
         return
-    imports = game / ".godot" / "imported"
     paths = [
         game / "assets" / "valley_tiles.scn",
         *sorted(imports.glob("*.glb-*.scn")),
