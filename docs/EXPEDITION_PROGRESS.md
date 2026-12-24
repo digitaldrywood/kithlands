@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Drifting across islands
+
+The [Metal](proofs/expedition-drift-1kcBRdUK/metal.webp) and [Chrome](proofs/expedition-drift-1kcBRdUK/web.webp) sheets show the reef, orchard and kiln crossings from north to south. Each row pairs views five centimetres either side of the boundary. At af2cee3e one emitter keeps its particles across all three crossings. Color, gravity and size blend over 32 metres. The shader fades groups of particles so the endpoints retain the original densities. The island pool now simulates 270 particles even in areas where only 110 are visible. Separate precipitation effects still follow the weather.
+
+FIELD_CAUSEWAYS=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT LOG PREFIX matched six camera poses. The first pair includes a change in hero facing. The images sample separate moments and cannot verify individual trajectories. The climate tests check the blend at one metre intervals in both directions and after returning home. At 639802ab they also verify that crossing with reduced motion leaves emission off. Forward+ and GL Compatibility passed climate and sight checks. All 880 client tests, npm run build and nine signed local Mac starter runs passed. Six save files matched their backups.
+
 ## December 24 · Healing under Haste
 
 A solo Spring Keeper holding half health with one Tempo rank used to heal, attack and attack again under three or five seconds of Haste. At 4a3222e1 a damaging basic strike ends the pause between heals. The next turn can heal again. Critical health still overrides the pause and a killing blow still takes priority. TestCareerSoloMendCadence checks the first three turns under both boosts and at normal speed.
