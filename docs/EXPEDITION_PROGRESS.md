@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Linking material variants
+
+[Chrome first loads](proofs/expedition-links-z0IPoCBG/views.webp) compare e8bd7e47 on the left with 64bde9e7 on the right. Ashfall Orchard took 10595 ms to open and 9232 ms to reload before the change. Afterward it took 10388 ms to open and 9010 ms to reload. Time in getProgramParameter went from 1503 to 1287 ms on first load and 1499 to 1282 ms on reload. Glasshouse Hollow took 10293 ms to open and 8980 ms to reload before the change. Afterward it took 10274 ms to open and 8795 ms to reload. Time in getProgramParameter went from 1450 to 1243 ms on first load and 1442 to 1229 ms on reload.
+
+These are single serial measurements per build on an M1 Max with new profiles. Rook ran on the old build first, Fenn on the new build first. Timing ends when the arrival screen begins to fade. Another Rook launch overlapping a separate browser trace took 15,223 ms. Run node client/e2e/expedition-return.mjs PORT HERO --graphics with rook and fenn. The compressed engine script grew by 543 bytes. Startup remains several seconds long.
+
+A separate Chrome recording compared the vertex and fragment source strings for every link through the first field capture. All 292 pairs matched in order on cold start and reload, including the 291 link status queries in each run. FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs PORT --vent --combat-frames recorded [229 frames against the Cinder Tollman](proofs/expedition-links-z0IPoCBG/vent.webp) at 59.98 FPS, a 19.8 ms maximum frame interval and no shader calls during the sample. This does not establish sustained performance elsewhere.
+
+Run node --test scripts/expedition_shaders_test.mjs and node client/e2e/expedition-shaders.mjs with and without --webkit. Both browsers reported the intentional compile and link failures, used the requested stages and released all 18 shader and six program handles. WebKit also passed expedition-return.mjs PORT alden --score-retry --webkit. All 880 client tests and the client build passed.
+
 ## December 24 · Escaping a passing patrol
 
 At Wheelhouse Landing, a healer trying to get around a bat could stall when the first safe step still left her inside a wolf’s detection range. Companions can now take successive steps away from a visible patrol while skirting melee or a blast. Final firing positions still avoid the patrol. A separate sightline check looks for exposed crossings between cover and the destination. It samples every 0.4 metres on either side of a hidden closest point, so very narrow openings can still escape detection.
