@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Reading the escape arrow in portrait
+
+At 390×844, the [previous and current arrows](proofs/expedition-chevron-XQBm9NCN/phone.webp) span about 8 and 16 CSS pixels respectively before outlines. The enlarged chevrons now have their own clearance for portraits and floating text. The same scene on [a tablet viewport and a high-density phone viewport](proofs/expedition-chevron-XQBm9NCN/touch.webp) uses Chrome touch emulation. Physical tablet review remains open.
+
+Run node client/e2e/expedition-party-battle.mjs 24703 --chain --last-chance on an isolated build. Repeat with --phone, --tall and --phone --retina. Rook escaped at 1 HP in all four runs. The headless field_reticle_test.gd now checks the 1280×2770 canvas including a minimum arrow width, every leader and all warning modes. combat_text_test.gd, 880 client tests and npm run build passed.
+
 ## December 23 · Making room for a dodge
 
 The controlled hero gets first choice of space for the escape arrow. Party portraits, cast labels and floating numbers leave it clear, including numbers already on screen. The [Metal comparison](proofs/expedition-escape-FOTOJ3Nb/stacked.webp) stages three heroes at one spot and three heals at the arrow in normal and prominent modes. All three numbers remain visible.

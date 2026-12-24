@@ -102,6 +102,11 @@ func _run() -> void:
 	live_hud.hide()
 	var scene := {"camera":camera, "actors":{"a":selected, "b":neighbor}, "hud":hud}
 	camera.position = Vector3(0., selected.anchor_height, 7.)
+	view.size = Vector2i(1280, 2770)
+	await process_frame
+	hud.sheet.scale = Vector2.ONE * 1.86
+	numbers.canvas = Vector2(view.size)
+	_stacked_party(scene, numbers)
 	for size in [Vector2i(1280, 720), Vector2i(1280, 1554), Vector2i(1280, 1937)]:
 		view.size = size
 		await process_frame
@@ -371,6 +376,9 @@ func _stacked_party(scene: Dictionary, numbers: Node2D) -> void:
 			if reserved.size() != 4:
 				continue
 			var arrow := reserved[0]
+			if area.size.y > 2. * area.size.x:
+				var width: float = marks[0].reach * 1.24 * 390. / area.size.x
+				check(width >= 15., "phone chevrons too small")
 			for mark in marks:
 				check(mark.spot.distance_to(arrow.get_center()) > mark.radius + arrow.size.x * .5, "portrait on dodge arrow")
 			var room := Vector2(54., 42.)

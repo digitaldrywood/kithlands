@@ -650,12 +650,13 @@ static func _exit_tip(scene, foot: Vector2, destination: Dictionary, r: float) -
 func _draw_exit(foot: Vector2, end: Vector2, r: float) -> void:
 	var axis := foot.direction_to(end)
 	var side := axis.orthogonal() * r * .62
+	var stroke := maxf(3.5, r * .21)
 	for i in 2:
 		var tip := end - axis * r * .62 * i
 		var base := tip - axis * r * .52
 		var arrow := PackedVector2Array([base + side, tip, base - side])
-		draw_polyline(arrow, INK, 7., true)
-		draw_polyline(arrow, Color("85ffed"), 3.5, true)
+		draw_polyline(arrow, INK, stroke * 2., true)
+		draw_polyline(arrow, Color("85ffed"), stroke, true)
 
 
 static func exposure_marks(scene, area: Rect2, reserved: Array[Rect2]) -> Array[Dictionary]:
@@ -666,6 +667,8 @@ static func exposure_marks(scene, area: Rect2, reserved: Array[Rect2]) -> Array[
 	var camera: Camera3D = scene.camera
 	var prominent: bool = overlay.danger == 1
 	var r := (18. if prominent else 14.) * minf(1.5, overlay.sheet.scale.x)
+	var reach := maxf(12., r) * clampf(area.size.y / area.size.x - .15, 1., 2.1)
+	var arrow := Rect2()
 	var taken: Array[Vector2] = []
 	var party: Array = overlay.info.party
 	var leader := int(overlay.info.leader)
@@ -685,18 +688,17 @@ static func exposure_marks(scene, area: Rect2, reserved: Array[Rect2]) -> Array[
 		if i == leader and member.has("dodge_exit"):
 			var starter: bool = party.size() == 1 and member.get("level", 1) <= 2
 			if starter or prominent or member.get("impact_lethal") or member.get("chain_lethal"):
-				var reach := maxf(12., r)
 				tip = _exit_tip(scene, foot, member.dodge_exit, reach)
 				if tip.is_finite():
 					var center := tip - foot.direction_to(tip) * reach * .6
-					taken.append(center)
-					reserved.append(Rect2(center, Vector2.ZERO).grow(reach + 4.))
-		var spot := exposure_spot(foot, taken, area, r, prominent)
+					arrow = Rect2(center, Vector2.ZERO).grow(reach + 4.)
+					reserved.append(arrow)
+		var spot := exposure_spot(foot, taken, area, r, prominent, arrow)
 		if spot.is_finite():
 			taken.append(spot)
 			reserved.append(Rect2(foot, Vector2.ZERO).grow(4.).merge(Rect2(spot, Vector2.ZERO).grow(r + 10.)))
 		if spot.is_finite() or tip.is_finite():
-			marks.append({"slot": i, "fraction": fraction, "foot": foot, "tip": tip, "spot": spot, "radius": r})
+			marks.append({"slot": i, "fraction": fraction, "foot": foot, "tip": tip, "reach": reach, "spot": spot, "radius": r})
 	return marks
 
 
@@ -709,7 +711,7 @@ func _exposure() -> void:
 		var r: float = mark.radius
 		var fraction: float = mark.fraction
 		if mark.tip.is_finite():
-			_draw_exit(foot, mark.tip, maxf(12., r))
+			_draw_exit(foot, mark.tip, mark.reach)
 		if not spot.is_finite():
 			continue
 		var covered: bool = member.get("impact_guarded", false) and not member.get("impact_lethal") and not member.get("chain_lethal")
@@ -745,12 +747,14 @@ func _exposure() -> void:
 			Frames.roundel(self, flag + Vector2.DOWN * 4., 1.7, Color.WHITE)
 
 
-static func exposure_spot(foot: Vector2, taken: Array[Vector2], area: Rect2, radius: float, prominent: bool) -> Vector2:
+static func exposure_spot(foot: Vector2, taken: Array[Vector2], area: Rect2, radius: float, prominent: bool, arrow := Rect2()) -> Vector2:
 	var margin := radius + (10. if prominent else 9.)
 	var bounds := area.grow(-margin)
 	for axis in [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.ONE, Vector2(-1., 1.), Vector2(1., -1.), -Vector2.ONE]:
 		var point: Vector2 = foot + axis * margin * 1.55
 		if not bounds.has_point(point):
+			continue
+		if arrow.has_area() and point.distance_to(arrow.get_center()) <= margin + arrow.size.x * .5:
 			continue
 		if taken.all(func(p): return p.distance_to(point) > margin * 2.):
 			return point
