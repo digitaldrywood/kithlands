@@ -888,8 +888,12 @@ func (f *fieldSession) damageThreat(i, amount int) float64 {
 	return threat
 }
 func (f *fieldSession) healingImpact(i, target, amount int, balance *talentFractions) int {
+	return f.healingImpactAt(i, target, f.Progress.HP[target], amount, balance)
+}
+
+func (f *fieldSession) healingImpactAt(i, target, hp, amount int, balance *talentFractions) int {
 	rate := f.talent(i, "restore")
-	if f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
+	if hp*2 < f.member(f.Progress, target).MaxHP {
 		rate += f.talent(i, "rescue")
 	}
 	return amount + f.scaleTalent(i, spellHealing, amount, rate, balance)

@@ -279,6 +279,14 @@ if (lastChance) {
   scribe.radius = 2;
   writeFileSync(save, JSON.stringify(state));
 }
+const ripple = process.argv.includes("--ripple");
+if (ripple) {
+  assert(chain && !lastChance);
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  assert.equal(state.Lineup[2], "mira");
+  state.Cooldowns["follow:mira:spring"] = 5;
+  writeFileSync(save, JSON.stringify(state));
+}
 const rescue = process.argv.includes("--rescue");
 const groupChain = rescue || process.argv.includes("--group-chain");
 if (groupChain) {
@@ -1316,6 +1324,23 @@ try {
     await shot("survived");
     assert.deepEqual(errors, []);
     console.log("PASS rescue", switched.mira.label);
+  } else if (ripple) {
+    const opening = await waitFor((f) => f.chain?.total);
+    const { hp, next, total } = opening.chain;
+    assert(next > 0 && next < total && total < hp);
+    assert(!opening.chain.lethal && !opening.chain.fatal);
+    await page.mouse.move(75, 36);
+    await page.waitForTimeout(420);
+    await shot("ripple");
+    const second = await waitFor((f) => f.chain?.hp < hp);
+    assert.equal(second.chain.hp, hp - next);
+    assert.equal(second.chain.next, total - next);
+    assert(!second.chain.lethal);
+    const survived = await waitFor((f) => f.chain?.hp < hp - next);
+    assert.equal(survived.chain.hp, hp - total);
+    await shot("survived");
+    assert.deepEqual(errors, []);
+    console.log("PASS Ripple", opening.chain, survived.chain);
   } else if (chain) {
     const opening = await waitFor((f) => f.chain?.fatal);
     assert.equal(opening.chain.total, opening.chain.hp);

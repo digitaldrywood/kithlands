@@ -159,12 +159,19 @@ func (f *fieldSession) member(s state, i int) *combat.Combatant {
 	return f.game.memberWithArmor(f.stats(s), i, f.rules.StarterDefense[f.hero(f.Lineup[i]).StarterArmor])
 }
 func (f *fieldSession) injured(s state) int { return f.game.injured(f.stats(s)) }
+func woundHealing(amount, percent int) int {
+	if amount <= 0 {
+		return amount
+	}
+	return max(1, amount-(amount*percent+50)/100)
+}
+
 func (f *fieldSession) aid(s *state, source, target, amount int) event {
 	copyState := f.stats(*s)
 	// Apply once after bonuses and before the missing-HP cap. Small pulses
 	// must still heal, even when the raw amount is just one point.
 	if amount > 0 && f.Cooldowns["wound:"+f.Lineup[target]] > 0 {
-		amount = max(1, amount-(amount*f.woundPercent(f.Lineup[target])+50)/100)
+		amount = woundHealing(amount, f.woundPercent(f.Lineup[target]))
 	}
 	e := f.game.aid(&copyState, source, target, amount)
 	s.HP = copyState.HP

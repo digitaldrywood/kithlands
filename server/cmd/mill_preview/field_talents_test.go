@@ -1214,7 +1214,7 @@ func TestTalentHealingAtFullHealth(t *testing.T) {
 	f.Buffs["Ember"] = f.Elapsed + 60
 	f.rest(&f.Progress)
 	if f.talent(healer, "restore") <= 0 || f.baseHealing(healer, 2) <= 2 {
-		t.Fatal("expected boosted recovery")
+		t.Fatal("expected a healing bonus")
 	}
 	before := partyFractions(f)
 	f.Recovery = 4
@@ -1223,10 +1223,15 @@ func TestTalentHealingAtFullHealth(t *testing.T) {
 		t.Fatalf("full-health recovery changed talent balance: %v -> %v", before, partyFractions(f))
 	}
 	f.Progress.HP[healer] = 1
+	f.Attack[healer] = 20
 	f.Recovery = 4
 	f.fight(.1)
-	if f.Progress.HP[healer] <= 1 || partyFractions(f) == before {
-		t.Fatal("injured healer should still receive boosted recovery")
+	if f.Progress.HP[healer] != 3 || partyFractions(f) != before {
+		t.Fatalf("recovery should restore 2 HP without spending healing fractions, got %d", f.Progress.HP[healer]-1)
+	}
+	f.heal(healer, healer, 10)
+	if f.Progress.HP[healer] <= 13 || partyFractions(f) == before {
+		t.Fatal("direct healing lost its bonuses")
 	}
 }
 

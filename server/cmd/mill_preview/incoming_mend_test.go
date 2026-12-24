@@ -317,6 +317,43 @@ func TestIncomingMendNectar(t *testing.T) {
 	})
 }
 
+func TestPotionIgnoresHealingBonuses(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(5020)
+	trainNode(t, f, "mira", 0)
+	weapon := f.rewardItem("linden", 2, 6)
+	weapon.Equipped, weapon.OwnerID = true, "mira"
+	f.Equipment = append(f.Equipment, weapon)
+	f.rest(&f.Progress)
+	f.Progress.Potions = 2
+	potency := f.data.ConsumableByID(f.Potion).Value
+	f.Progress.HP[healer] = 1
+	if f.healingAmount(healer, healer, potency) <= potency || f.member(f.Progress, healer).MaxHP <= potency+1 {
+		t.Fatal("expected a boosted healer with room for the whole potion")
+	}
+	before := partyFractions(f)
+	for _, wounded := range []bool{false, true} {
+		want := potency
+		if wounded {
+			f.Cooldowns["wound:mira"] = 15
+			want -= (want*f.woundPercent("mira") + 50) / 100
+		}
+		delete(f.Cooldowns, "potion")
+		f.Progress.HP[healer] = 1
+		frame := f.frame(false)
+		forecast := ""
+		for _, skill := range frame.Skills {
+			if skill.ID == "potion" {
+				forecast = skill.Forecast
+			}
+		}
+		f.cast("potion")
+		if forecast != recoveryForecast(frame.Party[healer], want) || f.Progress.HP[healer] != 1+want || partyFractions(f) != before {
+			t.Fatalf("wounded %t: forecast %q, healed %d, expected %d without spending healing fractions", wounded, forecast, f.Progress.HP[healer]-1, want)
+		}
+	}
+}
+
 func TestPotionForecast(t *testing.T) {
 	f, _ := profileParty(t)
 	f.Progress.Potions = 2

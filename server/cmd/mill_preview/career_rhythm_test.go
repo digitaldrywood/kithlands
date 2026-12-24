@@ -351,3 +351,112 @@ func TestCareerRhythmThreat(t *testing.T) {
 		})
 	}
 }
+
+func TestCareerRippleWarnings(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		recipient int
+	}{
+		{"simultaneous", tank},
+		{"successive", tank},
+		{"shared", tank},
+		{"surviving ally", striker},
+		{"full refund", tank},
+		{"lethal", -1},
+		{"blocked", -1},
+		{"expired", -1},
+		{"wounded", tank},
+		{"lost healer", -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := marchingTrio(t)
+			trainToVeteranLevel(f, 6)
+			f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+			f.warp(point{X: -2})
+			f.Members[tank], f.Members[striker], f.Members[healer] = point{X: -2}, point{X: 2, Z: 3}, point{X: 2}
+			key := f.rhythmKey(healer)
+			f.Cooldowns[key] = f.rules.Rhythms.Window
+			switch tc.name {
+			case "shared", "surviving ally":
+				f.Members[striker] = f.Members[tank]
+			case "full refund":
+				f.Shield = 1
+			case "blocked":
+				f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, []fieldRect{{W: 1, D: 4}})
+			case "expired":
+				f.Cooldowns[key] = combatStep
+			case "wounded":
+				f.Cooldowns["wound:"+f.Lineup[tank]] = 1
+			case "lost healer":
+				f.Progress.HP[healer] = 0
+			}
+			f.Foes = f.Foes[:2]
+			end := combatStep
+			for j := range f.Foes {
+				e := &f.Foes[j]
+				e.point, e.Chasing, e.Level = point{X: -2, Z: 1}, true, 4
+				f.world.Patrols[j].point = e.point
+				if j == 1 && tc.name == "successive" {
+					end = 2 * combatStep
+				}
+				f.markCast(e, "Sweep", end, 1, f.Members[tank])
+			}
+			last := tank
+			if tc.name == "shared" || tc.name == "surviving ally" {
+				last = striker
+			}
+			for i := tank; i <= last; i++ {
+				hp := 0
+				for j := range f.Foes {
+					e := &f.Foes[j]
+					hp += f.incomingDamage(e, i, f.announcedPower(e), true, f.guarded(i))
+					if i == tank && (tc.name == "lethal" || tc.name == "surviving ally") {
+						break
+					}
+				}
+				if tc.name == "full refund" {
+					hp = f.member(f.Progress, i).MaxHP
+				}
+				f.Progress.HP[i] = hp
+			}
+			f.Attack = [3]float64{10, 10, 10}
+			f.Mana = [3]float64{}
+			hp, balance, remaining, events := f.Progress.HP, partyFractions(f), f.Cooldowns[key], len(f.events)
+			preview := f.frame(false).Party
+			window := rescueWindow{warnings: f.orderedBlasts(), at: end}
+			for i := tank; i <= last; i++ {
+				want := i == tc.recipient
+				hud := !preview[i].ImpactLethal && !preview[i].ChainLethal
+				tactics := f.survivesWarnings(i, nil)
+				rescue := window.survives(f, i, hp[i], 0)
+				if hud != want || tactics != want || rescue != want {
+					t.Errorf("slot %d survival: HUD %t, tactics %t, rescue %t, expected %t", i, hud, tactics, rescue, want)
+				}
+			}
+			if f.Progress.HP != hp || partyFractions(f) != balance || f.Cooldowns[key] != remaining || len(f.events) != events {
+				t.Fatal("preview changed live state")
+			}
+			for elapsed := 0.; elapsed < end; elapsed += combatStep {
+				f.fight(combatStep)
+			}
+			released := 0
+			for _, ev := range f.events[events:] {
+				if ev.Kind == "technique" && ev.Label == "Ripple" {
+					released++
+				}
+			}
+			if released > 1 || (released == 1) != (tc.recipient >= 0) {
+				t.Fatalf("unexpected Ripple release count %d", released)
+			}
+			for i := tank; i <= last; i++ {
+				damage := max(preview[i].ImpactDamage, preview[i].ImpactTotal)
+				if loss := hp[i] - f.Progress.HP[i]; loss != damage {
+					t.Errorf("slot %d: preview %d damage, landed %d", i, damage, loss)
+				}
+				if (f.Progress.HP[i] > 0) != (i == tc.recipient) {
+					t.Fatalf("slot %d started with %d and ended with %d, events %v", i, hp[i], f.Progress.HP[i], f.events)
+				}
+			}
+		})
+	}
+}

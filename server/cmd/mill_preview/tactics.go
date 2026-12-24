@@ -577,7 +577,8 @@ func (f *fieldSession) rescuePatient(i int, canSave func(int, rescueWindow) bool
 				hits.first, hits.firstAt = next.first, next.firstAt
 			}
 			hits.total += next.total
-			if hits.total >= hp && f.aidVisible(i, j) && canSave(j, rescueWindow{warnings: warnings, at: e.Remaining, hits: *hits}) {
+			hits.recovered += next.recovered
+			if hits.total-hits.recovered >= hp && f.aidVisible(i, j) && canSave(j, rescueWindow{warnings: warnings, at: e.Remaining, hits: *hits}) {
 				return j
 			}
 		}

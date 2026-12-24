@@ -89,7 +89,7 @@ func (f *fieldSession) previewPotion(s *fieldSkill, party []fieldMember) {
 	}
 	s.Potion.Recipient = i
 	projected := f.Progress
-	f.aid(&projected, i, i, f.healingAmount(i, i, f.data.ConsumableByID(f.Potion).Value))
+	f.aid(&projected, i, i, f.data.ConsumableByID(f.Potion).Value)
 	s.Forecast = recoveryForecast(party[i], projected.HP[i]-f.Progress.HP[i])
 }
 
@@ -111,9 +111,13 @@ func (f *fieldSession) projectHealing(i int, amounts [enemyID]int, nectar int) s
 			continue
 		}
 		f.aid(&projected, i, target, f.healValue(i, target, amount, &balance))
-		if nectar > 0 {
-			// A technique is a separate pulse with its own wound rounding.
-			f.aid(&projected, i, target, nectar)
+	}
+	if nectar > 0 {
+		for target := range f.Progress.Size {
+			pulse := f.nectarHealing(i, target, projected.HP[target], nectar, &balance)
+			if pulse > 0 {
+				f.aid(&projected, i, target, pulse)
+			}
 		}
 	}
 	return projected

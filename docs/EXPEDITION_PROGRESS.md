@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Healing between blasts
+
+[Two overlapping warnings](proofs/expedition-ripple-syD80v8j/ripple.webp) showed a net loss of 40 HP on the first hit and 69 HP overall. Alden went from 74 to 34 to 5 HP. The party forecast and rescue decisions count Ripple once, after a living ally takes damage. Healing talents now apply to Ripple and Nectar. Equipment contributes to the base spell once. [Potion preview and result](proofs/expedition-ripple-syD80v8j/potion.webp) show the same 30 HP. Drinking a potion and recovering out of combat leave spell bonuses available for the next heal. [Switching heroes mid-cast](proofs/expedition-ripple-syD80v8j/mend.webp) retained a single predicted Springwell.
+
+Run node client/e2e/expedition-party-battle.mjs PORT separately with --chain --ripple, --potion and --trained-mend. Chrome passed all three on the 25065 server and unchanged 25058 web assets. Mac package 25066 passed nine starter save checks and the installed app passed a creation and reload. Five browser packages matched and six saves compared unchanged. The connected 23410 session stayed on the older build.
+
+Run go test ./cmd/mill_preview -run '^Test(.*Ripple|.*Potion|.*Restore|.*Healing|.*Recovery|.*Intercede|.*Rescue|.*Mend|.*Threat|.*Technique|Talent.*|Career.*|.*Impact|.*Wound|.*Forecast)' -count=1 -v from server. Passed 154 tests, including ten Ripple survival cases, wounded targets and 100 activations with healing talents. Also ran make balance-sim and, in client, npm test and npm run build. Full server suite pending.
+
 ## December 24 · Equipped ankle movement
 
 Equipped boots and cloth gaiters now follow the foot as the leg bends. Run godot --headless --audio-driver Dummy --path godot --script "$PWD/scripts/field_outfit_motion_test.gd" --quit-after 600 for 38 outfits. Peak sole error was 2.42 mm. Run node client/e2e/expedition-turn.mjs PORT --ankle-fit on a FIELD_PROFILE=1 build.

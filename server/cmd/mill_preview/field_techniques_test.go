@@ -552,3 +552,59 @@ func TestTechniqueFractionalSplash(t *testing.T) {
 		t.Fatal("fractional nectar drift", total)
 	}
 }
+
+func TestFollowThroughHealingTalents(t *testing.T) {
+	for _, id := range []string{"mira", "oren"} {
+		t.Run(id, func(t *testing.T) {
+			f := marchingTrio(t)
+			if id == "oren" {
+				f.unlock(id)
+				f.swap(id)
+			}
+			trainToVeteranLevel(f, 15)
+			for range 5 {
+				trainNode(t, f, id, 0)
+			}
+			for range 3 {
+				trainNode(t, f, id, 1)
+			}
+			f.rest(&f.Progress)
+			base := f.signatureBase(healer)
+			nectar := techniqueCast{technique: technique{Effect: "nectar"}, actor: healer, base: base, value: .12}
+			percent := 20
+			if id == "oren" {
+				percent = 12
+			}
+			total := 0
+			for range 100 {
+				f.Progress.HP[tank] = 1
+				before := partyFractions(f)
+				var predicted int
+				if id == "oren" {
+					pulse := nectar.nectarAmount(f, 1, false)
+					projected := f.projectHealing(healer, [enemyID]int{}, pulse)
+					predicted = projected.HP[tank] - 1
+				} else {
+					balance := f.talentBalance(healer)
+					predicted = f.rippleAmount(tank, 1, &balance)
+				}
+				if before != partyFractions(f) {
+					t.Fatal("preview spent a healing fraction")
+				}
+				if id == "oren" {
+					nectar.apply(f, 1, "")
+				} else {
+					f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
+					f.ripple(tank)
+				}
+				if gain := f.Progress.HP[tank] - 1; gain != predicted {
+					t.Fatalf("expected %d healing, got %d", predicted, gain)
+				}
+				total += predicted
+			}
+			if want := (base*percent*111 + 50) / 100; total != want {
+				t.Fatalf("base %d at %d%% with 5%% restore and 6%% rescue gave %d, want %d", base, percent, total, want)
+			}
+		})
+	}
+}

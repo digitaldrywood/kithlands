@@ -653,7 +653,10 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool, d
 	if f.Progress.HP[target] <= 0 {
 		return
 	}
-	event := f.aid(&f.Progress, source, target, f.healValue(source, target, amount, nil))
+	if !passive || drainedFrom != "" {
+		amount = f.healValue(source, target, amount, nil)
+	}
+	event := f.aid(&f.Progress, source, target, amount)
 	if event.Amount != 0 {
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive, DrainedFrom: drainedFrom})
 	}

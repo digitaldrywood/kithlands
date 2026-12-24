@@ -264,6 +264,13 @@ func (f *fieldSession) finishTechnique(k techniqueCast) {
 	}
 }
 
+func (f *fieldSession) nectarHealing(source, target, hp, amount int, balance *talentFractions) int {
+	if amount <= 0 || hp <= 0 || hp >= f.member(f.Progress, target).MaxHP || !f.aidVisible(source, target) {
+		return 0
+	}
+	return f.healingImpactAt(source, target, hp, amount, balance)
+}
+
 func (k techniqueCast) nectarAmount(f *fieldSession, hits int, apply bool) int {
 	return f.talentDelta(k.actor, techniqueHealing, k.base*min(hits, 3), k.value, apply)
 }
@@ -369,7 +376,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		added := false
 		amount := k.nectarAmount(f, hits, true)
 		for i := range f.Progress.Size {
-			if f.techniqueHeal(k.actor, i, amount) {
+			if pulse := f.nectarHealing(k.actor, i, f.Progress.HP[i], amount, nil); f.techniqueHeal(k.actor, i, pulse) {
 				added = true
 			}
 		}
