@@ -1,0 +1,4 @@
+build,browser,frames,elapsed,fps,p95_ms,slowest_ms,over_33_ms,over_50_ms,shader_calls
+before,Chrome,184,3116.1,58.73,18.5,96.5,1,1,15
+after,Chrome,185,3066.6,60.0,18.3,18.7,0,0,0
+after,WebKit,154,2558,59.81,23,31,0,0,0

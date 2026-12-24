@@ -166,6 +166,10 @@ var voices := 0
 var scenery_at := 0
 var variation := RandomNumberGenerator.new()
 var _closing := false
+const COMMON_EFFECTS := 1
+const REEF_EFFECTS := 2
+const BOSS_EFFECTS := 4
+const SNOW_EFFECTS := 8
 var _warmed_fog_modes := {}
 var _trail_mesh: PlaneMesh
 var _trail_program: Shader
@@ -811,8 +815,11 @@ func _prepare_trail() -> void:
 # Compatibility compiles spatial programs at their first visible draw.
 # Render into a private target once, before the first fight. Retain the
 # same Shader resources used during play without creating actors or hits.
-func warm_combat(sky: Environment, actors: Dictionary, reef: bool) -> void:
-	if not OS.has_feature("web") or not _needs_warmup(sky.fog_mode, reef):
+func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool, snow: bool) -> void:
+	if not OS.has_feature("web"):
+		return
+	var needed := _missing_effects(sky.fog_mode, reef, bosses, snow)
+	if not needed:
 		return
 	_prepare_trail()
 	var stage := SubViewport.new()
@@ -823,13 +830,18 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool) -> void:
 	var camera := Camera3D.new()
 	stage.add_child(camera)
 	camera.environment = sky
-	var surface := StandardMaterial3D.new()
-	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_warm_instances(stage, surface, 1)
-	var footsteps := preload("res://field_trail.gd").new()
-	stage.add_child(footsteps)
-	footsteps.mark(Vector3.FORWARD * 2., "rook", 1.)
-	footsteps.advance(.12, "rook", false)
+	if needed & SNOW_EFFECTS:
+		var frost := ShaderMaterial.new()
+		frost.shader = preload("res://snow_tracks.gdshader")
+		_warm_instances(stage, frost, 2)
+	if needed & COMMON_EFFECTS:
+		var surface := StandardMaterial3D.new()
+		surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_warm_instances(stage, surface, 1)
+		var footsteps := preload("res://field_trail.gd").new()
+		stage.add_child(footsteps)
+		footsteps.mark(Vector3.FORWARD * 2., "rook", 1.)
+		footsteps.advance(.12, "rook", false)
 	# The battlefield variant includes local lights from lanterns and casts.
 	var light := OmniLight3D.new()
 	stage.add_child(light)
@@ -842,31 +854,37 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool) -> void:
 	camera.position = Vector3(0, 2, 3)
 	camera.look_at(Vector3.ZERO)
 	var release := preload("res://field_release.gdshader")
-	for shader in [
-		release,
-		preload("res://field_weave.gd").shared_shader(),
-		_trail_program,
-		SHOT,
-		preload("res://signature_aura.gdshader"),
-		preload("res://danger.gdshader"),
-		preload("res://loot_lights.gd").shared_shader(),
-		preload("res://vent_preview.gdshader"),
-		preload("res://rupture.gdshader"),
-		preload("res://acid_surge.gdshader"),
-		preload("res://surge.gdshader"),
-		preload("res://levy.gdshader"),
-		preload("res://pounce.gdshader"),
-		preload("res://rockfall.gdshader"),
-		preload("res://undertow.gdshader"),
-		preload("res://briar.gdshader"),
-		preload("res://toll.gdshader"),
-		preload("res://reckoning.gdshader"),
-		preload("res://support_bloom.gdshader"),
-		preload("res://cast_impact.gdshader"),
-		preload("res://selection.gdshader"),
-		preload("res://sole.gdshader"),
-		preload("res://predator_contact.gdshader"),
-	]:
+	var programs: Array[Shader] = []
+	if needed & COMMON_EFFECTS:
+		programs.append_array([
+			release,
+			preload("res://field_weave.gd").shared_shader(),
+			_trail_program,
+			SHOT,
+			preload("res://signature_aura.gdshader"),
+			preload("res://danger.gdshader"),
+			preload("res://loot_lights.gd").shared_shader(),
+			preload("res://vent_preview.gdshader"),
+			preload("res://rupture.gdshader"),
+			preload("res://acid_surge.gdshader"),
+			preload("res://surge.gdshader"),
+			preload("res://pounce.gdshader"),
+			preload("res://rockfall.gdshader"),
+			preload("res://support_bloom.gdshader"),
+			preload("res://cast_impact.gdshader"),
+			preload("res://selection.gdshader"),
+			preload("res://sole.gdshader"),
+			preload("res://predator_contact.gdshader"),
+		])
+	if needed & BOSS_EFFECTS:
+		programs.append_array([
+			preload("res://levy.gdshader"),
+			preload("res://undertow.gdshader"),
+			preload("res://briar.gdshader"),
+			preload("res://toll.gdshader"),
+			preload("res://reckoning.gdshader"),
+		])
+	for shader in programs:
 		var sample := MeshInstance3D.new()
 		var paint := ShaderMaterial.new()
 		paint.shader = shader
@@ -878,16 +896,23 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool) -> void:
 		if shader != release:
 			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		stage.add_child(sample)
-	_warm_without_lamp(stage, reef)
-	_warm_party(stage, actors)
+	if needed & (COMMON_EFFECTS | REEF_EFFECTS):
+		_warm_without_lamp(stage, reef)
+		_warm_party(stage, actors)
 	RenderingServer.frame_post_draw.connect(stage.queue_free, CONNECT_ONE_SHOT)
 
 
-func _needs_warmup(mode: int, reef: bool) -> bool:
-	if _warmed_fog_modes.has(mode) and (not reef or _warmed_fog_modes[mode]):
-		return false
-	_warmed_fog_modes[mode] = reef
-	return true
+func _missing_effects(mode: int, reef: bool, bosses: bool, snow := false) -> int:
+	var required := COMMON_EFFECTS
+	if reef:
+		required |= REEF_EFFECTS
+	if bosses:
+		required |= BOSS_EFFECTS
+	if snow:
+		required |= SNOW_EFFECTS
+	var ready: int = _warmed_fog_modes.get(mode, 0)
+	_warmed_fog_modes[mode] = ready | required
+	return required & ~ready
 
 
 func _warm_instances(stage: SubViewport, material: Material, layer: int) -> void:

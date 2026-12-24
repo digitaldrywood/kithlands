@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Snow and starter effects
+
+The first [two frames](proofs/expedition-warm-ldxS1Dso/field.webp) show Glasshouse Hollow before and after delaying five boss effects until a contract or travel outside the starter regions. The [Chrome arrival](proofs/expedition-warm-ldxS1Dso/arrival.csv) used 50 fewer shader compilations on both visits. One cold start still took 11.7 seconds and reload took 10.1 seconds. Run node client/e2e/expedition-return.mjs PORT fenn --graphics.
+
+The lower pair shows Vara after dodging Falling Seals in Chrome and WebKit. Preparing the snow footprint with the unlit layer mask removed all 15 shader calls from the [sampled dodge](proofs/expedition-warm-ldxS1Dso/dodge.csv). Chrome's worst frame fell from 96.5 to 18.7 ms. WebKit peaked at 31 ms. These are short captures on one Mac. Run FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs PORT --seals --dodge --combat-frames with and without --webkit. The flight, rupture and trail headless tests and all nine packaged Mac starts passed.
+
+Run node client/e2e/expedition-party-battle.mjs PORT --court --briar. Vesper released all three marks. The [warning, impact and fading ring](proofs/expedition-warm-ldxS1Dso/briar.webp) remain visible.
+
+The talent test suite passed uncached with go test ./cmd/mill_preview -run '^TestTalent' -count=1. Vanguard gave 10% across ten casts at level 15 and simulated levels 50 and 60. Rime, Deep winter, Snowbank and Snowmelt now explain the shorter freeze bonus against elites.
+
 ## December 24 · Fenn’s reef fins
 
 The [courier on Metal](proofs/expedition-frills-mogUtRUA/metal.webp) shows the old flat fan on the left and the new swept ribs on the right. The new membranes curve behind the ear and rise toward the outer tips. The old fan began with a zero-area triangle. Both sizes now check for collapsed triangles and excessive width in field_groom_test.gd.

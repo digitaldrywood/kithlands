@@ -1,0 +1,5 @@
+build,visit,reveal_ms,compileShader,linkProgram
+before,cold,11996,632,316
+before,reload,10472,622,311
+after,cold,11705,582,291
+after,reload,10050,572,286
