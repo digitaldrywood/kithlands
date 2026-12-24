@@ -444,6 +444,116 @@ def nature():
         bake(kind)
 
 
+def house_floor(name, w, d):
+    def panel(x, z, width, depth, y, color):
+        a, b = width / 2, depth / 2
+        face(
+            color,
+            (x - a, y, z - b),
+            (x - a, y, z + b),
+            (x + a, y, z + b),
+            (x + a, y, z - b),
+        )
+
+    def lozenge(x, z, a, b, y, color):
+        face(color, (x - a, y, z), (x, y, z + b), (x + a, y, z), (x, y, z - b))
+
+    w, d = w - 0.11, d - 0.11
+    stone = name == "Smithy"
+    boards = masonry if stone else ["89583a", "956443", "7c4e36", "76472d", "805134"]
+    grain = Random(name)
+    panel(0, 0, 2 * w, 2 * d, 0.092, dark)
+    rows = round(2 * d / (0.45 if stone else 0.24))
+    step = 2 * d / rows
+    stagger = 2 if stone else 3
+    span = 2 * w / (6 if stone else 3)
+    for row in range(rows):
+        start = -w
+        end = start + span * (1 - (row % stagger) / stagger)
+        while start < w - 0.001:
+            panel(
+                (start + end) / 2,
+                (row + 0.5) * step - d,
+                end - start - 0.014,
+                step - 0.013,
+                0.113,
+                grain.choice(boards),
+            )
+            start, end = end, min(end + span, w)
+
+    if name in ("Barn", "Cabin", "Smithy"):
+        for side in (-1, 1):
+            panel(side * (w - 0.09), 0, 0.18, 2 * d, 0.123, steel if stone else umber)
+        if stone:
+            for i in range(2):
+                for j in range(4):
+                    panel(
+                        -w + 0.48 + i * 0.5,
+                        -d + 0.35 + j * 0.54,
+                        0.48,
+                        0.52,
+                        0.13,
+                        grain.choice(["422e30", "69322c", "8b4330"]),
+                    )
+            for j in range(8):
+                panel(-w + 0.73, -d + 0.57 + j * 0.135, 0.76, 0.081, 0.15, steel)
+        return
+
+    dye, trim = {
+        "Inn": ("254b68", "cf913e"),
+        "Lodge": ("823b32", "deaa65"),
+        "Apothecary": ("235549", "93b874"),
+        "Bazaar": ("63354a", "db8f55"),
+    }[name]
+    length = 2 * d - 0.36
+    panel(0, 0, 1.55, length, 0.129, umber)
+    panel(0, 0, 1.49, length - 0.06, 0.134, dye)
+    for side in (-1, 1):
+        panel(side * 0.65, 0, 0.052, length - 0.18, 0.14, trim)
+        panel(0, side * (length / 2 - 0.12), 1.24, 0.043, 0.14, trim)
+        for i in range(16):
+            panel(
+                (i - 7.5) * 0.09,
+                side * (length / 2 + 0.04),
+                0.054,
+                0.08,
+                0.129,
+                "d5bc87",
+            )
+    if name == "Apothecary":
+        panel(0, 0, 0.044, length * 0.72, 0.14, trim)
+        for j in range(-2, 3):
+            for side in (-1, 1):
+                z = j * length * 0.15
+                leaf = [
+                    (0, 0.146, z),
+                    (side * 0.29, 0.146, z - 0.03),
+                    (side * 0.49, 0.146, z - 0.33),
+                    (side * 0.15, 0.146, z - 0.26),
+                ]
+                face(trim, *leaf[::side])
+        lozenge(0, -length * 0.36, 0.137, 0.18, 0.152, "d5bc87")
+        return
+    if name == "Bazaar":
+        for j in range(-2, 3):
+            for side in (-1, 1):
+                z = j * length * 0.16
+                lozenge(side * 0.28, z, 0.236, length * 0.075, 0.144, trim)
+                lozenge(side * 0.28, z, 0.124, length * 0.042, 0.149, dye)
+        return
+    for j in (-1, 0, 1):
+        z = j * length * 0.28
+        if name == "Lodge":
+            for a, color, y in [(0.49, trim, 0.144), (0.33, dye, 0.149)]:
+                face(color, (-a, y, z + a * 0.55), (a, y, z + a * 0.55), (0, y, z - a))
+            continue
+        lozenge(0, z, 0.5, length * 0.132, 0.144, trim)
+        lozenge(0, z, 0.39, length * 0.105, 0.149, dye)
+        lozenge(0, z, 0.16, length * 0.062, 0.154, "d5bc87")
+        for side in (-1, 1):
+            lozenge(side * 0.49, z + length * 0.119, 0.066, 0.085, 0.144, trim)
+
+
 def house(name, width, depth, height, paint, colors, overhang=False):
     w, d, h = width / 2, depth / 2, height
     box((0, h / 2, 0), (width, h, depth), paint)
@@ -603,6 +713,7 @@ def house(name, width, depth, height, paint, colors, overhang=False):
             )
     box((0, 2.092, d + 0.205), (1.51, 0.15, 0.215), oak[0])
     box((0, 0.068, d + 0.29), (1.61, 0.127, 0.64), pick(masonry))
+    house_floor(name, w, d)
     bake(name)
 
 

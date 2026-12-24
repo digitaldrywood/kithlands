@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Floors beneath the market
+
+In the [Chrome comparison](proofs/expedition-hearth-Yuzma7AY/chrome.webp) the old bazaar and smithy expose soil when their roofs and walls fade. The same view now shows floorboards and a woven runner beside the smithy’s stone floor and grate. These are cutaway details. Doorways, collision and access are unchanged. Run node client/e2e/expedition-mount.mjs PORT FIXTURE --sightlines --close using the same Alden TestMountFixture on both releases.
+
+The [Metal study](proofs/expedition-hearth-Yuzma7AY/metal.webp) starts with the first inn rug showing a stone texture. The seven remaining panels use the corrected materials. From left to right after that first sample are the inn, bazaar, lodge, apothecary, smithy, cabin and barn. The three-dimensional kit uses planar faces inside the existing seven meshes. Blender 4.2.2 LTS in background mode reproduced the previous kit exactly before editing and the new one after formatting. Call kit() from art/region.py with REGION_OUT pointing at a fresh folder. Across 44 meshes, 1,286 triangles were added between 0.092 and 0.154 m with all previous triangles and bounds retained. The web region pack grew from 13,792,539 to 13,806,812 bytes.
+
 ## December 24 · Braking in the saddle
 
 In the [Metal sequence](proofs/expedition-braking-mN7lnKev/metal.webp), the old bay rider straightens immediately. The next rows show Alden, Vara and Fenn carrying their weight forward before settling into the saddle. The side camera follows the saddle through a 6.67 m/s stop. Frames are 0, 6, 11, 17, 25 and 43 at 60 Hz, with braking beginning on frame 6. The response fades during a jump. Landing still uses its own compression.

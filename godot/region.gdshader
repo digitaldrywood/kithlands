@@ -707,16 +707,12 @@ void fragment(){
 		ALBEDO=mix(ALBEDO,vec3(.83,.58,.63),pearl*.32);
 		ROUGHNESS=.26+.13*stain-.08*sheen;
 		SPECULAR=.56;
-	} else if(market && finish==LINEN){
+	} else if((market || framed) && finish==LINEN){
 		vec2 thread=p*vec2(125.,173.);
 		vec2 weave=cos(thread)*(1.-smoothstep(vec2(.4),vec2(3.),fwidth(thread)));
 		ALBEDO*=.88+.18*detail+.058*(weave.x+weave.y);
 		ROUGHNESS=.94-.22*sheen;
 		SPECULAR=.13;
-	} else if(framed && finish==LINEN){
-		ALBEDO*=.91+.16*detail;
-		ROUGHNESS=.91;
-		SPECULAR=.18;
 	} else if((crafted && finish!=OAK) || (framed && finish==ALLOY) || (market && (finish==ALLOY || finish==IRON || finish==VIAL || finish==PETAL))){
 		float grazing=1.-clamp(dot(NORMAL,VIEW),0.,1.);
 		float glint=grazing*grazing*grazing;

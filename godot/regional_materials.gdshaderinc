@@ -71,7 +71,11 @@ int conservatory_finish(vec3 c,vec3 point){
 int house_finish(vec3 c){
 	if(dyed(c,vec3(255.,180.,73.))) return GLASS_PANE;
 	if(dyed(c,vec3(200.,148.,66.)) || dyed(c,vec3(52.,60.,77.))) return ALLOY;
-	if(dyed(c,vec3(213.,188.,135.))) return LINEN;
+	if(dyed(c,vec3(213.,188.,135.)) || dyed(c,vec3(37.,75.,104.)) ||
+			dyed(c,vec3(130.,59.,50.)) || dyed(c,vec3(35.,85.,73.)) ||
+			dyed(c,vec3(99.,53.,74.)) || dyed(c,vec3(207.,145.,62.)) ||
+			dyed(c,vec3(222.,170.,101.)) || dyed(c,vec3(147.,184.,116.)) ||
+			dyed(c,vec3(219.,143.,85.))) return LINEN;
 	if(dyed(c,vec3(194.,144.,104.)) || dyed(c,vec3(210.,184.,128.)) ||
 			dyed(c,vec3(149.,129.,118.)) || dyed(c,vec3(223.,190.,135.)) ||
 			dyed(c,vec3(196.,179.,130.)) || dyed(c,vec3(204.,166.,121.))) return LIME;
