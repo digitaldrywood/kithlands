@@ -637,11 +637,13 @@ func _lamp_frames(out: String) -> void:
 
 func _check_bearing(room, sky, id: String) -> void:
 	room.follow(room.global_position)
-	var wall: MeshInstance3D = room._walls.Gallery
-	_check(wall.material_override.get_shader_parameter("indoor_finish") == true, id + " gallery wall exposed")
-	_check(wall.material_override.get_shader_parameter("wet") == 0., id + " rain behind the axle")
+	for section in room._walls:
+		var wall: MeshInstance3D = room._walls[section]
+		_check(wall.material_override.get_shader_parameter("indoor_finish") == true, id + " exposed " + section)
+		_check(wall.material_override.get_shader_parameter("wet") == 0., id + " wet inside " + section)
 	room.follow(room.to_global(Vector3.BACK * 10.))
-	_check(wall.material_override == room._outer_wall, id + " gallery facade not restored")
+	for section in room._walls:
+		_check(room._walls[section].material_override == room._outer_wall, id + " facade not restored " + section)
 	var support: MeshInstance3D = room.get_node(id + "Relics")
 	var lumber: PackedVector3Array = support.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for side in [-1., 1.]:

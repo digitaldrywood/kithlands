@@ -239,7 +239,6 @@ func follow(point: Vector3) -> void:
 		_hint.position = Vector2(size.x * .232, size.y * .085)
 		_hint.size = Vector2(size.x * .536, 48.)
 		_hint.add_theme_font_size_override("font_size", clampi(int(size.x * .013), 13, 18))
-	_walls.Gallery.material_override = _inner_wall if inside else _outer_wall
 	_light.visible = inside
 	_light.light_energy = (2.7 if _running else 1.9) * _lamp_gain
 	for label in _labels:
@@ -257,6 +256,7 @@ func follow(point: Vector3) -> void:
 		var facing := eye.dot(CUT[section])
 		if through:
 			facing = maxf(facing, p.dot(CUT[section]))
+		_walls[section].material_override = _inner_wall if inside else _outer_wall
 		_walls[section].visible = _roof.visible or facing < limit
 
 
