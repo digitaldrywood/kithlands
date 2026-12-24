@@ -325,7 +325,7 @@ func (f *fieldSession) scaleTalent(i int, channel talentChannel, amount int, rat
 }
 
 func (balance *talentFractions) apply(channel talentChannel, amount int, rate float64) int {
-	value := amount*int(math.Round(rate*talentScale)) + int(balance[channel])
+	value := int(math.Round(float64(amount)*rate*talentScale)) + int(balance[channel])
 	delta := (value + talentScale/2) / talentScale
 	balance[channel] = int16(value - delta*talentScale)
 	return delta

@@ -1457,6 +1457,21 @@ func TestTalentFractionValidation(t *testing.T) {
 	}
 }
 
+func TestTalentDrainScaling(t *testing.T) {
+	for _, bonus := range []int{0, 6, 12, 24, 45} {
+		for _, damage := range []int{30, 65, 300, 1500} {
+			var balance talentFractions
+			total := 0
+			for range 300 {
+				total += balance.apply(drainHealing, damage, (1+float64(bonus)/100)/3)
+			}
+			if want := damage * (100 + bonus); total != want {
+				t.Fatalf("damage %d with %d%% extra drain restored %d, want %d", damage, bonus, total, want)
+			}
+		}
+	}
+}
+
 func TestTalentFractionChannels(t *testing.T) {
 	f := mentoringParty(t)
 	f.awardXP(65)
