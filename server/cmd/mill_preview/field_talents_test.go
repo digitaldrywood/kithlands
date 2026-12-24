@@ -1488,3 +1488,31 @@ func TestTalentFollowUpScaling(t *testing.T) {
 		}
 	}
 }
+
+func TestTalentOpeningAndExecution(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])
+	for _, path := range [][2]int{{2, 12}, {1, 0}, {1, 3}, {1, 5}} {
+		for range 5 {
+			trainNode(t, f, "alden", talentIndex(path[0], path[1]))
+		}
+	}
+	for _, check := range []struct{ hp, bonus int }{{300, 50}, {299, 50}, {201, 50}, {200, 0}, {101, 0}, {100, 75}, {1, 75}} {
+		foe := &foeState{}
+		foe.HP, foe.MaxHP = check.hp, 300
+		for _, base := range []int{7, 65, 500} {
+			total := 0
+			for range 40 {
+				forecast := f.strikeAmount(foe, 0, base, "attack", false)
+				hit := f.attackImpact(foe, 0, base, "attack")
+				if forecast != hit {
+					t.Fatalf("HP %d: forecast %d, dealt %d", check.hp, forecast, hit)
+				}
+				total += hit
+			}
+			if want := base * 40 * (1000 + check.bonus) / 1000; total != want {
+				t.Fatalf("HP %d, base %d: got %d, want %d", check.hp, base, total, want)
+			}
+		}
+	}
+}

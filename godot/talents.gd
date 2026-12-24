@@ -471,6 +471,8 @@ func _illustrate() -> void:
 		for slot in TREE_SIZE:
 			var i := _index(tree_id, slot)
 			var kind: String = data.choices[i].get("kind", "")
+			if kind == "opening":
+				kind = "ambush"
 			var options_for_effect: Array = GLYPHS.get(kind, [73, 74])
 			var count: int = used.get(kind, 0)
 			sigils[i] = portraits[options_for_effect[count % options_for_effect.size()]]

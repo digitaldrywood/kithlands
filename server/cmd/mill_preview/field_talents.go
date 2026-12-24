@@ -510,7 +510,7 @@ func (f *fieldSession) initTalents(dir string) error {
 				return fmt.Errorf("invalid talent %s", n.Name)
 			}
 			switch n.Kind {
-			case "attack", "interrupt", "fury", "slayer", "resolve", "guard", "stun", "tempo", "cost", "cooldown", "veil", "freeze", "brace", "siphon", "wound", "rescue", "restore", "heavy", "block", "far", "close", "ambush", "bloom", "slash", "spark", "rush", "control", "cast", "shielded", "threat":
+			case "attack", "interrupt", "fury", "slayer", "resolve", "guard", "stun", "tempo", "cost", "cooldown", "veil", "freeze", "brace", "siphon", "wound", "rescue", "restore", "heavy", "block", "far", "close", "opening", "ambush", "bloom", "slash", "spark", "rush", "control", "cast", "shielded", "threat":
 			default:
 				return fmt.Errorf("unknown talent effect %s", n.Kind)
 			}
@@ -858,6 +858,9 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 	}
 	if e.HP*3 <= e.MaxHP {
 		add += f.talent(i, "wound")
+	}
+	if e.HP*3 > e.MaxHP*2 {
+		add += f.talent(i, "opening")
 	}
 	if e.HP == e.MaxHP {
 		add += f.talent(i, "ambush")

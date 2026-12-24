@@ -275,6 +275,24 @@ try {
     assert.equal(saved.choices[2].rank, 5);
     assert(saved.choices[2].detail.includes("10%"));
     if (combined) assert.equal(saved.choices[2].combined, "15%");
+    if (process.argv.includes("--opening")) {
+      assert(!artPack);
+      const index = saved.choices.findIndex((n) => n.name === "Head rush");
+      assert(index >= 0);
+      await page.keyboard.press("n");
+      await talents();
+      await choose(603, 654);
+      for (let rank = 1; rank <= 5; rank++) {
+        await choose(598, 199);
+        const view = await talents((t) => t.choices[index].rank === rank);
+        assert.equal(
+          view.choices[index].detail,
+          "Deal " + rank + "% more damage to foes above two thirds health.",
+        );
+        if (rank === 1 || rank === 5) await shot("head-rush-" + rank);
+      }
+      assert.equal((await enter()).choices[index].rank, 5);
+    }
     if (artPack) {
       await page.keyboard.press("n");
       await talents();

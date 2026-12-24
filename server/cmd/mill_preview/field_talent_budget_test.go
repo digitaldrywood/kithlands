@@ -154,9 +154,8 @@ func TestTalentBudget(t *testing.T) {
 				}
 				for _, distance := range []string{"far", "close"} {
 					ordinary = max(ordinary, check(.40, strike, distance))
-					for _, health := range []string{"ambush", "wound"} {
-						conditional = max(conditional, check(.75, strike, distance, health, "control", "fury", "shielded", "slayer"))
-					}
+					common := []string{strike, distance, "control", "fury", "shielded", "slayer"}
+					conditional = max(conditional, check(.75, append(common, "ambush", "opening")...), check(.75, append(common, "wound")...))
 				}
 			}
 			t.Logf("damage %.0f%%, conditional %.0f%%, healing %.0f%%, mitigation %.0f%%, siphon %.0f%%, mana savings %.0f%%, tempo %.0f%%, threat reduction %.0f%%",
