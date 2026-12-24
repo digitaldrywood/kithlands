@@ -45,10 +45,15 @@ if (combined) {
   fixture.Masteries.alden.Lessons[rules.classes.cleave.slot] = lesson + 1;
 }
 const fork = process.argv.includes("--fork");
+const opening = process.argv.includes("--opening");
 const progression = starter || process.argv.includes("--progression");
 if (!progression && !finisher) {
   const rules = read(join(root, "shared/field_talents.json"));
-  const threshold = fork ? rules.steps.at(-1) : rules.techniques.steps[0];
+  const threshold = fork
+    ? rules.steps.at(-1)
+    : opening
+      ? rules.steps[9]
+      : rules.techniques.steps[0];
   fixture.Gold = 5;
   fixture.Masteries.alden.Training = threshold;
   fixture.Progress.XP = Math.max(fixture.Progress.XP, threshold);
@@ -275,7 +280,7 @@ try {
     assert.equal(saved.choices[2].rank, 5);
     assert(saved.choices[2].detail.includes("10%"));
     if (combined) assert.equal(saved.choices[2].combined, "15%");
-    if (process.argv.includes("--opening")) {
+    if (opening) {
       assert(!artPack);
       const index = saved.choices.findIndex((n) => n.name === "Head rush");
       assert(index >= 0);

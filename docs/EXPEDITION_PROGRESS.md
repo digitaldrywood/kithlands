@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 24 · Opening and finishing damage
+
+[Head rush in Torrent](proofs/expedition-opening-zTFftmeZ/charged.webp) adds [1% to 5% damage](proofs/expedition-opening-zTFftmeZ/ranks.webp) while the enemy has more than two thirds of its health. At cd0ad239, 34 talents across 12 classes keep helping after another party member lands the first hit. First blood, Prelude and Fletching still require a fresh target. At or below one third, 26 finishing talents gained 50% more bonus damage. Mill teeth now reaches 7.5% at five ranks.
+
+TestTalentOpeningAndExecution checks attacks with base damage of 7, 65 and 500 through both boundaries. TestTalentBudget rejected an earlier version that allowed 82% bonus damage. The current trees stay within the 75% limit even when opening bonuses and first hits stack. TestTalentVeteranStrikes uses simulated thresholds above the playable level cap of 15. Ten strikes at simulated level 50 dealt 650 damage before Vanguard and 715 with five ranks.
+
+Run go test ./cmd/mill_preview -run '^TestTalent' -count=1 from server. Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --combined --opening with a disposable TestPartyFixture save. Chrome learned five ranks each of Vanguard and Head rush and restored both after reload.
+
+## December 24 · Footing on repaired crossings
+
+At 7c324667 the party and residents use the same surface. The [Chain Bridge](proofs/expedition-footing-F2E0oHCO/brin.webp) adds 4.54 cm of support and the [causeway](proofs/expedition-footing-F2E0oHCO/oren.webp) adds 3 cm. The region climate test covers both causeway orientations and removes the middle boards when switching to an unrepaired save. The ends remain solid.
+
+With FIELD_PAVING=1 and FIELD_DECK_WALK=1, the benchmark matched ten native and browser camera poses. Mac appears on the left and Chrome on the right. The first row shows standing and the second shows a stride during a storm. The browser renders darker shadows. These samples cover two crossings.
+
 ## December 24 · Rain on the bridge and market paving
 
 Compare [Chain Bridge](proofs/expedition-stone-WhkSiuwm/brin.webp), [the causeway](proofs/expedition-stone-WhkSiuwm/oren.webp), [Vale market](proofs/expedition-stone-WhkSiuwm/vale.webp), [Clinker](proofs/expedition-stone-WhkSiuwm/clinker.webp) and [Rime](proofs/expedition-stone-WhkSiuwm/rime.webp). Columns show Mac Metal, Chrome at 96fcec33 and Chrome at b5505314. The top row is clear. The bottom row shows a storm, ash or snow. The Mac and browser captures matched camera transforms in all ten views.
