@@ -1,10 +1,10 @@
 extends Node3D
 ## One cached local-space mesh per ability and radius. The authoritative event
 ## supplies its origin and lifetime. No hit tests or damage ticks run here.
-enum Motion { STILL, ROTATE, SURGE, EMBER, RISE, SPIN, SURF, TREMOR, GROW, FLOAT }
+enum Motion { STILL, ROTATE, SURGE, EMBER, RISE, SPIN, SURF, TREMOR, GROW, FLOAT, FLAME, SEAM }
 const TINTS := {
 	"rally": ["ffd370", "fff6c5"],
-	"caldera": ["ff650b", "ffca49"],
+	"caldera": ["ef3008", "ffdb60"],
 	"moonwell": ["8271fb", "bdfaff"],
 	"bedrock": ["5989da", "ffcc70"],
 	"gale": ["27c8a4", "a4ffdf"],
@@ -64,6 +64,13 @@ void vertex(){
 	}else if(mode==9){
 		p.y+=0.12*sin(t*3.7+phase*6.283);
 		spin=-t*0.29;
+	}else if(mode==10){
+		float flutter=sin(t*10.0+phase*31.4);
+		p.xz+=vec2(flutter,sin(t*8.0+phase*19.0))*p.y*p.y*0.22;
+		p.y*=0.80+flutter*0.20+0.35*exp(-fract(t)*5.);
+		a=0.78+0.21*flutter;
+	}else if(mode==11 && !reduced){
+		a=0.83+0.49*exp(-fract(t-phase*0.12)*5.);
 	}
 	if(reduced){
 		spin=0.;
@@ -193,7 +200,12 @@ func _gem(p: Vector3, h: Vector3, width: float, shade := 0.8) -> void:
 func _build(kind: String, r: float) -> ArrayMesh:
 	_rng.seed = kind.hash()
 	_mode(Motion.STILL)
-	if kind in ["moonwell", "rally"]:
+	if kind == "caldera":
+		_ring(r, .043, .45, .89)
+		_ring(r, .15, .13, .26)
+		_mode(Motion.SURGE)
+		_ring(r, .16, .39, .35)
+	elif kind in ["moonwell", "rally"]:
 		# Keep the feet and hazard markings clear inside the support radius.
 		_ring(r, .035, .56, .57)
 		_ring(r, .16, .04, .11)
@@ -285,22 +297,38 @@ func _rally(r: float) -> void:
 		_gem(knot, Vector3.UP * .15, .084, 1.)
 
 
+func _fissure(a: Vector3, b: Vector3, width: float) -> void:
+	_mode(Motion.SEAM, a.length() / 3.)
+	_line(a, b, width * 5., .01, .22)
+	_line(a, b, width * 2.3, .14, .75)
+	_line(a, b, width, .95, 1.)
+
+
+func _flame(p: Vector3, side: Vector3, height: float) -> void:
+	_mode(Motion.FLAME, _rng.randf())
+	var brim := side * height * .22
+	var neck := p + Vector3.UP * height * .43 + brim * .35
+	var tip := p + Vector3.UP * height - brim * .4
+	_quad(p - brim, p + brim, neck + brim * .65, neck - brim * .65, .25, .78)
+	_triangle(neck - brim * .65, neck + brim * .65, tip, .04, .58)
+	_triangle(p - brim * .6, p + brim * .6, neck, .98, 1.)
+
+
 func _caldera(r: float) -> void:
-	for j in 13:
-		_mode(Motion.TREMOR, j / 13.0)
-		var p := _direction(j * TAU / 13) * r * 0.63
-		var axis := p.normalized() * 0.13 + Vector3.UP * (0.48 + 0.32 * (j % 2))
-		_gem(p + axis, axis, 0.23, 0.42)
-		_line(p * 0.43, p * 1.41, 0.06)
-		var q := _direction((j + 1) * TAU / 13) * r * 0.63
-		_triangle(p, q, p.lerp(q, 0.5) + Vector3.UP * (0.41 + 0.23 * (j % 2)), 0.06, 0.67)
-		for i in 3:
-			_mode(Motion.EMBER, _rng.randf())
-			var lava := p.lerp(q, i / 3.0) + Vector3.UP * _rng.randf_range(0.01, 0.5)
-			_gem(lava, Vector3.UP * 0.114, 0.046, 0.79)
-	for i in 3:
-		_mode(Motion.ROTATE)
-		_ring(r * (0.5 + i * 0.111), 0.164, 0.03, 0.36, true)
+	for j in 14:
+		var d := _direction((j + _rng.randf_range(-.22, .22)) * TAU / 14.)
+		var side := d.cross(Vector3.UP)
+		var p := d * r * _rng.randf_range(.14, .33)
+		for step in 5:
+			var next := d * r * (.37 + .14 * step) + side * _rng.randf_range(-.22, .22)
+			_fissure(p, next, .053 - .006 * step)
+			if step == 2 or step == 4:
+				var spur := p + side * _rng.randf_range(.22, .4) + d * .12
+				_fissure(p, spur, .024)
+				var height := _rng.randf_range(.26, .86)
+				_flame(p, side, height)
+				_flame(p, d, height * .78)
+			p = next
 
 
 func _petals(r: float) -> void:
