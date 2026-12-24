@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · A clear view of Fenn
+
+Compare Fenn in row three of the [previous build](proofs/expedition-interrupt-5HmxQKVJ/browser.webp) with the first row of [Fenn and Brin](proofs/expedition-portrait-tFhC5NyE/faces.webp) at a9de0b27. The camera now checks the animated face during gestures and jumps. The protected width narrows toward the lens. The renderer hides residents who block it until the camera clears them. The speaking character keeps the previous dialogue rules. The images show the seated pose, the first captured jump frame and the start of walking. They do not measure the height of a jump.
+
+On a profile build run node client/e2e/expedition-turn.mjs PORT --gestures --hero=fenn --portrait --touch --reduced and repeat for brin. Chrome touch emulation passed [Fenn’s trade and mailbox](proofs/expedition-portrait-tFhC5NyE/trade.webp) with node client/e2e/expedition-council.mjs 25345 fenn --merchant --portrait. [Alden on horseback](proofs/expedition-portrait-tFhC5NyE/mounted.webp) used node client/e2e/expedition-council.mjs 25346 alden --merchant --mounted --keyboard. The first loot command referenced an old export. Explicit reruns of node client/e2e/expedition-loot.mjs PORT --battle --click-loot passed on both 25342 and 25346.
+
+One dismount check failed and passed on retry. The camera test now waits up to a second for the landing pose to finish before measuring the view and fails if the rider never lands. Three consecutive runs of headless field_travel_camera_test.gd passed with separate TestMountFixture saves after mount:buy:alden. The client passed npm test -- --maxWorkers=2 and npm run build.
+
 ## December 24 · A point at level five
 
 At 985559c7 the fourth point arrives at 224 training XP. The fifth still arrives on reaching level 6 at 350 XP. Characters with 224 through 402 XP gain a point automatically. Everyone at 403 XP or above keeps the same total. A fresh character earns at least one point at each level from 2 to 15, with additional awards between levels for a total of 51. Higher levels in damage tests are simulated.
