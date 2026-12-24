@@ -1017,6 +1017,10 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 		}
 	}
 }
+func (f *fieldSession) crescentPower() int {
+	return 12 + f.power()
+}
+
 func (f *fieldSession) eclipsePower() int {
 	return 10 + f.power()
 }
@@ -1070,7 +1074,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 		for j := range f.Foes {
 			e := &f.Foes[j]
 			if e.dist(f.Members[tank]) <= 2.55 && f.mesh.clear(e.point, f.Members[tank]) {
-				f.hit(e, tank, 12+f.power(), "slash")
+				f.hit(e, tank, f.crescentPower(), "slash")
 			}
 		}
 	}

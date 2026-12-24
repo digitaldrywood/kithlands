@@ -24,7 +24,17 @@ func (f *fieldSession) checkRhythms() error {
 	}
 	for id, h := range cards {
 		r := b.Paths[id]
-		if r.Name == "" || r.Value <= 0 || !strings.Contains(r.Detail, "#") || r.Distance < 0 || h.Trait == "chain" && (r.Distance <= 0 || r.Distance >= 8) {
+		switch id {
+		case "cleave", "flame", "bloom", "spring", "oath", "barrier":
+			if r.Value > 1 || !strings.Contains(r.Detail, "#%") {
+				return fmt.Errorf("invalid percentage for career follow-up %s", id)
+			}
+		default:
+			if !strings.Contains(r.Detail, "#s") {
+				return fmt.Errorf("invalid duration for career follow-up %s", id)
+			}
+		}
+		if r.Name == "" || r.Value <= 0 || strings.Count(r.Detail, "#") != 1 || r.Distance < 0 || h.Trait == "chain" && (r.Distance <= 0 || r.Distance >= 8) {
 			return fmt.Errorf("invalid career follow-up %s", id)
 		}
 	}
@@ -35,7 +45,7 @@ func (f *fieldSession) rhythmKey(i int) string {
 	return "follow:" + id + ":" + f.hero(id).ClassID
 }
 func (r rhythmRule) description(window float64) string {
-	detail := strings.ReplaceAll(r.Detail, "#", fmt.Sprint(r.Value))
+	detail := strings.ReplaceAll(r.Detail, "#", specialtyNumber(r.Value, strings.Contains(r.Detail, "#%")))
 	if r.Distance > 0 {
 		detail = strings.ReplaceAll(detail, "@", fmt.Sprint(r.Distance))
 	}
@@ -104,7 +114,11 @@ func (f *fieldSession) ripple(victim int) {
 	}
 	key := f.rhythmKey(healer)
 	r := f.rules.Rhythms.Paths["spring"]
-	if f.Cooldowns[key] > 0 && f.techniqueHeal(healer, victim, int(r.Value)) {
+	if f.Cooldowns[key] <= 0 || !f.aidVisible(healer, victim) || f.Progress.HP[victim] >= f.member(f.Progress, victim).MaxHP {
+		return
+	}
+	amount := f.talentDelta(healer, rhythmPower, f.signatureBase(healer), r.Value, true)
+	if f.techniqueHeal(healer, victim, amount) {
 		f.rhythmEvent(healer, key, r.Name)
 	}
 }
@@ -133,9 +147,7 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 			if other == e || !other.Chasing || other.HP <= 0 || other.Returning || other.dist(f.Members[i]) > f.attackReach(i) || !f.mesh.clear(f.Members[i], other.point) {
 				continue
 			}
-			before := other.HP
-			f.hit(other, i, int(v), "link")
-			if other.HP < before {
+			if f.specialtyStrike(i, other, profile, rhythmPower, f.signatureBase(i), v, "") > 0 {
 				f.rhythmEvent(i, key, rule.Name)
 				return
 			}
@@ -154,12 +166,7 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 			return
 		}
 	case "flame":
-		if e.HP <= 0 || e.HP*2 >= e.MaxHP || !f.allowFollowUp(i, profile, e, int(v)) {
-			return
-		}
-		before := e.HP
-		f.hit(e, i, int(v), "link")
-		if before == e.HP {
+		if e.HP <= 0 || e.HP*2 >= e.MaxHP || f.specialtyStrike(i, e, profile, rhythmPower, f.signatureBase(i), v, "") == 0 {
 			return
 		}
 	case "chain", "song":
@@ -172,32 +179,29 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 		}
 		e.Bind = e.Stun + v
 	case "oath":
-		if ally < 0 || !f.refillLowest(i, v) {
+		if ally < 0 || !f.refillLowest(i, fieldMaxMana*v) {
 			return
 		}
 	case "barrier":
-		if !f.guarded(i) || !f.refillLowest(i, v) {
+		if !f.guarded(i) || !f.refillLowest(i, fieldMaxMana*v) {
 			return
 		}
 	case "bloom":
 		if ally < 0 {
 			return
 		}
+		base := f.signatureBase(i)
+		amount := f.talentDelta(i, rhythmPower, base, v, false)
 		var nearest *foeState
 		radius := f.attackReach(i)
 		for j := range f.Foes {
 			other := &f.Foes[j]
 			d := other.dist(f.Members[i])
-			if other.Chasing && !other.Returning && other.HP > 0 && d <= radius && f.mesh.clear(f.Members[i], other.point) && f.allowFollowUp(i, profile, other, int(v)) {
+			if other.Chasing && !other.Returning && other.HP > 0 && d <= radius && f.mesh.clear(f.Members[i], other.point) && !f.wardedPatrol(other) && f.allowFollowUp(i, profile, other, amount) {
 				nearest, radius = other, d
 			}
 		}
-		if nearest == nil {
-			return
-		}
-		hp := nearest.HP
-		f.hit(nearest, i, int(v), "link")
-		if hp == nearest.HP {
+		if nearest == nil || f.specialtyStrike(i, nearest, nil, rhythmPower, base, v, "") == 0 {
 			return
 		}
 	default:

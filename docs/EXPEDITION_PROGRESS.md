@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Level six follow-throughs
+
+[Reap in the spellbook](proofs/expedition-first-IoMtTmDb/reap.webp) hits a second enemy for 33% of Crescent’s base damage. Ember burns for 16% of base signature damage. Graft deals 45% of base signature healing as damage and Ripple restores 20% of base signature healing. Mercy and Flux restore 6% of maximum mana. Unspent fractions survive between uses.
+
+Run go test ./cmd/mill_preview -count=1 -run '^TestCareerRhythm|^TestTalentFractionalReload' -v from server. Over 100 uses without an equipped weapon, Reap rose from 825 to 2,277 damage, Ember from 784 to 3,600, Graft from 765 to 2,745 and Ripple from 580 to 2,340 healing between level 6 and simulated level 50. The tests repeat with weapon drops and check the companion threat threshold. Run node client/e2e/expedition-talents.mjs PORT FIXTURE --progression on a disposable TestPartyFixture save for the spellbook and party screens. Browser release 25058 passed on five ports. The separate connected session on 23410 remained on its earlier release.
+
 ## December 24 · Opening damage after a tank pull
 
 [First Blood at ranks one and five](proofs/expedition-first-IoMtTmDb/ranks.webp) grants 2% per point while the enemy has more than 75% health. Prelude and Fletching use the same window at 8%. A tank can now start the fight without consuming a companion’s entire opening bonus.

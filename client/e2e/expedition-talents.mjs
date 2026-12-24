@@ -405,6 +405,11 @@ try {
         const rank = ranks.find((entry) => entry.name === skill?.name);
         assert(rank && !skill.detail.includes("#%"));
         if (rank.percent) assert(skill.detail.includes(rank.percent + "%"));
+        const followUp = map.find((item) => item.kind === "rhythm");
+        assert(followUp && !followUp.detail.includes("#"));
+        if (["Reap", "Ember", "Ripple"].includes(followUp.name)) {
+          assert.match(followUp.detail, /[0-9]+%/);
+        }
       }
       if (name) await shot(name);
     };
@@ -419,6 +424,11 @@ try {
     await shot("book-later");
     const desktop = "445x405+695+216";
     changed("book-detail", "book-later", "486x384+156+237");
+    if (!starter) {
+      await choose(441, 553);
+      await checkBook("alden", "book-follow-up");
+      changed("book-later", "book-follow-up", desktop);
+    }
     await choose(886, 61);
     await checkBook("", "book-talents");
     await choose(1018, 61);

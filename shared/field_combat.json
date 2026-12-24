@@ -33,18 +33,18 @@
   "spawn":{"x":-5,"z":0},
   "signature_level":4,
   "rhythms":{"level":6,"window":5,"paths":{
-    "oath":{"name":"Mercy","detail":"an automatic heal gives # mana to the companion with the least.","value":6},
+    "oath":{"name":"Mercy","detail":"an automatic heal restores #% of max mana to the companion with the least.","value":0.06},
     "song":{"name":"Downbeat","detail":"a basic shot from @m away or against a rooted or stunned foe cuts Quickstep’s cooldown by #s.","distance":4,"value":1.25},
     "anchor":{"name":"Deadweight","detail":"a basic hit delays a foe’s next attack by #s outside a windup.","value":0.65},
-    "cleave":{"name":"Reap","detail":"a basic swing deals # damage to a second engaged foe in reach.","value":7},
+    "cleave":{"name":"Reap","detail":"a basic swing hits a second engaged foe in reach for #% of base signature damage.","value":0.33},
     "ward":{"name":"Stagger","detail":"a basic hit delays a foe’s next attack by #s outside a windup.","value":0.65},
     "leech":{"name":"Defy","detail":"a basic hit cuts Bulwark’s cooldown by #s below half health, half that otherwise.","value":2},
-    "flame":{"name":"Ember","detail":"an automatic bolt leaving a foe below half health burns for # more damage.","value":8},
+    "flame":{"name":"Ember","detail":"a basic bolt leaving a foe below half health burns for #% of base signature damage.","value":0.16},
     "chain":{"name":"Draw","detail":"a basic shot from @m away or against a rooted or stunned foe cuts Ricochet’s cooldown by #s.","distance":4,"value":1.25},
     "frost":{"name":"Rime","detail":"a basic hit on a stunned foe keeps it rooted for #s after the stun.","value":1.4},
-    "spring":{"name":"Ripple","detail":"the next ally struck recovers # health if they survive.","value":6},
-    "barrier":{"name":"Flux","detail":"an automatic hit or heal while guarded gives # mana to a companion.","value":6},
-    "bloom":{"name":"Graft","detail":"an automatic heal hits the nearest engaged foe within 7m for # damage.","value":8}
+    "spring":{"name":"Ripple","detail":"the next ally struck recovers #% of base signature healing if they survive.","value":0.2},
+    "barrier":{"name":"Flux","detail":"an automatic hit or heal while guarded restores #% of a companion’s max mana.","value":0.06},
+    "bloom":{"name":"Graft","detail":"an automatic heal hits the nearest engaged foe within 7m for #% of base signature healing.","value":0.45}
   }},
   "watch":{
     "patrol":"wood_wolf",

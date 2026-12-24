@@ -233,6 +233,9 @@ func (f *fieldSession) signatureBase(actor int) int {
 	}
 	power, _, _ := f.bonus(actor)
 	if actor == tank {
+		if f.hero(f.Lineup[actor]).Trait == "cleave" {
+			return f.crescentPower() + power
+		}
 		return f.eclipsePower() + power
 	}
 	return f.sparkPower(actor, level) + power

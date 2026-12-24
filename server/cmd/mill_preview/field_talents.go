@@ -281,6 +281,7 @@ const (
 	techniqueHealing
 	finisherDamage
 	finisherHealing
+	rhythmPower
 	talentChannels
 )
 

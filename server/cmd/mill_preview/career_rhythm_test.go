@@ -84,6 +84,12 @@ func TestCareerFollowThrough(t *testing.T) {
 					}
 				}
 				v := expected.Value
+				switch path {
+				case "cleave", "bloom", "flame", "spring":
+					v = math.Round(float64(f.signatureBase(i)) * v)
+				case "oath", "barrier":
+					v *= fieldMaxMana
+				}
 				switch chosen.Trait {
 				case "cleave", "bloom", "flame":
 					if !slices.ContainsFunc(f.events, func(ev fieldEvent) bool { return ev.Kind == "link" && ev.Amount == int(v) }) {
@@ -218,5 +224,130 @@ func TestCareerSoloMendDamageThreshold(t *testing.T) {
 	f.fight(.01)
 	if foe.HP != 0 || f.Mana[0] != 100 {
 		t.Fatalf("expected a killing strike without spending mana, enemy HP %d, mana %v", foe.HP, f.Mana[0])
+	}
+}
+
+func TestCareerRhythmScaling(t *testing.T) {
+	for _, tc := range []struct {
+		hero, path string
+		percent    int
+	}{
+		{"alden", "cleave", 33},
+		{"rook", "flame", 16},
+		{"oren", "bloom", 45},
+		{"mira", "spring", 20},
+		{"brin", "oath", 6},
+		{"fenn", "barrier", 6},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			last := 0
+			for _, level := range []int{6, 50} {
+				f := marchingTrio(t)
+				if !slices.Contains(f.Lineup[:], tc.hero) {
+					f.unlock(tc.hero)
+					f.changeClass(tc.hero + ":" + tc.path)
+					f.swap(tc.hero)
+				}
+				trainToVeteranLevel(f, level)
+				i := slices.Index(f.Lineup[:], tc.hero)
+				if i < 0 || f.hero(tc.hero).ClassID != tc.path || f.heroLevel(tc.hero) != level {
+					t.Fatalf("wrong party at level %d: %v", level, f.Lineup)
+				}
+				r := f.rules.Rhythms.Paths[tc.path]
+				if !strings.Contains(roadmapEntry(t, f.abilityRoadmap(tc.hero), "rhythm").Detail, strconv.Itoa(tc.percent)+"%") {
+					t.Fatalf("missing %d%% in %s", tc.percent, r.Name)
+				}
+				f.warp(point{})
+				f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+				f.Foes = f.Foes[:2]
+				for j := range f.Foes {
+					e := &f.Foes[j]
+					e.point, e.Chasing = point{X: 1, Z: float64(j)}, true
+					e.HP, e.MaxHP = 40000, 100000
+				}
+				f.Leader = i
+				f.Shield = 1
+				key := f.rhythmKey(i)
+				mana := tc.path == "oath" || tc.path == "barrier"
+				for _, equipped := range []bool{false, true} {
+					if equipped {
+						if mana {
+							break
+						}
+						item := f.rewardItem([]string{"stonecut", "starfall", "linden"}[i], 2, 6)
+						item.Equipped, item.OwnerID = true, tc.hero
+						f.Equipment = append(f.Equipment, item)
+					}
+					base := f.signatureBase(i)
+					if mana {
+						base = fieldMaxMana
+					}
+					total := 0
+					for range 100 {
+						f.Cooldowns[key] = f.rules.Rhythms.Window
+						f.Progress.HP[tank] = 1
+						f.Mana = [3]float64{0, 80, 80}
+						hp := f.Foes[0].HP + f.Foes[1].HP
+						if tc.path == "spring" {
+							f.ripple(tank)
+							total += f.Progress.HP[tank] - 1
+						} else {
+							f.releaseRhythm(i, &f.Foes[0], tank)
+							if mana {
+								total += int(f.Mana[tank])
+							} else {
+								total += hp - f.Foes[0].HP - f.Foes[1].HP
+							}
+						}
+						if f.Cooldowns[key] != 0 {
+							t.Fatalf("unspent %s", r.Name)
+						}
+					}
+					t.Logf("level %d, weapon %t: 100 %s releases gave %d", level, equipped, r.Name, total)
+					if total != base*tc.percent || (!mana && total <= last) {
+						t.Fatalf("level %d, weapon %t: 100 releases of %s gave %d, want %d, previous %d", level, equipped, r.Name, total, base*tc.percent, last)
+					}
+					last = total
+				}
+			}
+		})
+	}
+}
+
+func TestCareerRhythmThreat(t *testing.T) {
+	for _, hero := range []string{"rook", "oren"} {
+		t.Run(hero, func(t *testing.T) {
+			f := marchingTrio(t)
+			if hero == "oren" {
+				f.unlock(hero)
+				f.swap(hero)
+			}
+			trainToVeteranLevel(f, 50)
+			i := slices.Index(f.Lineup[:], hero)
+			p := f.profilePair(i).Normal
+			p.Damage, p.Avoid, p.Threat = true, true, 80
+			setProfile(t, f, i, "normal", p)
+			e := positionParty(f, point{X: 1})
+			e.HP, e.MaxHP = 4000, 10000
+			e.Threat[tank] = 100 - tankThreat
+			key := f.rhythmKey(i)
+			rule := f.rules.Rhythms.Paths[f.hero(hero).ClassID]
+			base := float64(f.signatureBase(i)) * rule.Value
+			for n := 1; n <= 10; n++ {
+				f.Cooldowns[key] = f.rules.Rhythms.Window
+				damage := int(math.Round(base*float64(n)) - math.Round(base*float64(n-1)))
+				e.Threat[i] = 81 - float64(damage)
+				hp, before := e.HP, partyFractions(f)
+				f.releaseRhythm(i, e, tank)
+				if e.HP != hp || partyFractions(f) != before || f.Cooldowns[key] == 0 {
+					t.Fatalf("%s spent an unsafe charge at 81%% threat", rule.Name)
+				}
+				e.Threat[i]--
+				f.releaseRhythm(i, e, tank)
+				if hp-e.HP != damage || e.Threat[i] != 80 || f.Cooldowns[key] != 0 {
+					t.Fatalf("%s at 80%% threat expected %d, dealt %d with %.1f threat", rule.Name, damage, hp-e.HP, e.Threat[i])
+				}
+			}
+		})
 	}
 }
