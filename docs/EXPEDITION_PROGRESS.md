@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Reef lamps
+
+94f0ae19 adds FIELD_TIDE_CLOCK to the FIELD_CONFLUENCE=1 profile. Set it on both builds and the comparison command to isolate the four reef islands and synchronize refraction. Compare [two seconds](proofs/expedition-reef-7TEgifls/reef-24637.webp) and [eight seconds](proofs/expedition-reef-7TEgifls/reef-1907.webp). Each row shows Metal, Chrome before and Chrome after 4937e1b5. The [normal moving route](proofs/expedition-reef-7TEgifls/moving.webp) passed 38 paired camera checks without a fixed clock. The [second island building](proofs/expedition-reef-7TEgifls/lodge.webp) shows different geometry on Metal and Chrome and needs investigation.
+
+[Mean absolute luma error](proofs/expedition-reef-7TEgifls/lighting.csv) averaged 13.00 then 12.50 at two seconds and 12.72 then 12.59 at eight. Some views regressed. The [crop measurements](proofs/expedition-reef-7TEgifls/crops.csv) use 400×225 images. Clip columns count the percentage of pixels with any channel at least 252. On the first island the 60×55 sand patch at (338,169) fell from 52.2% to 20.8% in Chrome at two seconds. Metal measured 1.7%. The 78×40 paving patch at (237,170) fell from 6.2% to 0.7% against Metal at 0.4%.
+
+Both rendering methods passed 72 samples in field_region_climate_test.gd. The signed local Mac build passed nine starts and reloads. Running node client/e2e/expedition-return.mjs 24641 fenn --field-frames measured 54.76 fps after cold entry and 56.80 after reload with no frame gaps above 33.34 ms in either 180-interval sample. Six saves matched after deployment.
+
 ## December 23 · Mana returns
 
 76d73a46 makes Tithe, Rallying Cry, Hoarfrost, Refraction and the Chorus and Well keystone effects restore a percentage of maximum mana. The current pool is 100, so the amounts stay the same. Compare the learned rank and next rank in [desktop](proofs/expedition-mana-sdmJglI0/chosen.webp) and [portrait](proofs/expedition-mana-sdmJglI0/portrait.webp). TestTechniqueEligibility caught an inconsistent preview for Rallying Cry. TestTalentFinisherMana covers recipient selection, capping and fallen companions.
