@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 23 · Calling for help
+
+The three captives greeted visitors like traders. At 43fca0e7 they put their work aside and reach toward the player. The [nine Confluence crews](proofs/expedition-appeal-CPxXR2nJ/crew.webp) face an approaching visitor and lower their hands as the visitor leaves. Rows follow the site order from Saltwind to the last camp. The [three rescues](proofs/expedition-appeal-CPxXR2nJ/release.webp) show the warden, miner and courier at frames 76, 79, 87, 96, 113 and 142. The cage disappears on frame 78. Both Metal studies use the live regional models and scripted visitor positions at 60 Hz.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_rescue_test.gd". At 30, 60 and 120 Hz the palm centers reached 0.467, 0.575 and 0.385 m forward and stayed within 0.678 m of the center of the cage during the first second. The bars stand at 0.86 m. The test releases each captive mid-gesture, checks the palm on the first frame, follows its return to walking and restores the cage. It also covers crew arrivals, a returning pilot and crossings with a mount.
+
+At 94a87418 the headless scripts/field_civic_test.gd runs passed with --cross-slope (54 trials), --seams (216 crossings), --crowded-shift (30 trials), --tool-clearance (15 pairs across four shifts in both directions plus nine workshop counters) and --work-interruption (360 returns to work on uneven ground in 15 settlements). The interruption check measures the grip, tool intersection with clothing, speed, pause and resumed motion as the rain passes and a visitor crosses. See [couriers](proofs/expedition-passing-7J2Sh9cB/lanes.webp), [quest givers](proofs/expedition-greetings-vTBRhZ1T/alden.webp), [vendors](proofs/expedition-ridges-88cb4ZVB/oren.webp), [workers](proofs/expedition-workers-qecS4x7i/shifts.webp), [patrols](proofs/expedition-patrol-26QqQaF7/crossing.webp) and [companions](proofs/expedition-first-Xlwdq7iT/formation.webp) alongside the [regional studies](#december-23--room-for-regional-hosts).
+
+## December 23 · Hair and beard highlights
+
+At 94a87418 the [Metal studio](proofs/expedition-appeal-CPxXR2nJ/strands.webp) shows Alden, Brin, Mira, Sol and Vara from the front and side. Each pair starts with the added relief disabled. Wind keeps moving during capture. The change is subtle at portrait size. The animated shader and the residents share a 49 KiB map from art/finish_maps.py. Fenn’s fins and Oren’s bark keep their existing finishes. Headless Godot passed scripts/field_groom_test.gd, scripts/field_finish_test.gd, scripts/field_head_test.gd, scripts/field_civic_test.gd -- --fittings and art/check_expressions.gd. The inventory now includes the snow track shader and the new map. python3 -B scripts/expedition_assets.py accounted for 452 files. Browser review remains open.
+
 ## December 23 · Reversing a mounted turn
 
 At d319bc88 the [Metal turn sequence](proofs/expedition-tail-AfDEO7vY/reversal.webp) shows the drake, lynx, moonclaw and nightfin before reversing and at frames 9, 16, 25 and 46 at 60 Hz. The mount stays centered to show the tail changing direction along its length. The second joint follows the root by 69–70 ms. The third joint on the lynx and nightfin follows by 135–139 ms. The headless field_jump_test.gd runs with --tail-settle, --lynx-tail and --canter-lead passed at 30, 60 and 120 Hz. These are isolated mounts without riders.
