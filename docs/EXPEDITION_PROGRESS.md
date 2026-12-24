@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Compiling fewer effects for camera fades
+
+At bbfd5649 the second pass for foreground trees, thickets and boulders omits water, floor and architectural shading. The [Chrome](proofs/expedition-fade-eIXLH31l/chrome.webp) and [Metal](proofs/expedition-fade-eIXLH31l/metal.webp) views show the old shader above the new one. Run node client/e2e/expedition-turn.mjs PORT --hero=vara --winter-grove for the road, branches and rock. The three counts of isolated bright or dark pixels were 1,689, 1,314 and 1,120 before and 1,605, 1,304 and 1,142 after. The Metal comparison swapped shader code in a loaded copy of the district with the same camera at each stop. It shows scenery without the player.
+
+The [Ashfall Orchard comparison](proofs/expedition-fade-eIXLH31l/arrival.webp) has the original on the left and the new build on the right. During a cold launch I captured shaderSource calls through the first field view, matched the source strings regardless of order and timed getShaderParameter per shader. Of 584 sources, 16 changed. Those sources went from 2,215,418 to 1,488,674 bytes. The wait on their compilation status went from 380.5 ms to 170.4 ms. The [trace](proofs/expedition-fade-eIXLH31l/trace.txt) includes the full startup and reload timing. The source capture ran before then after, and node client/e2e/expedition-return.mjs PORT rook --graphics ran in reverse order, with 25270 the new build and 25268 the reference. Local timings vary with other work on this Mac.
+
+The headless field_botany_test.gd checks the material flags excluded from the fade pass. The embedded field_region_climate_test.gd passed 72 samples each on forward_plus and gl_compatibility. All 880 client tests, the client build and nine Mac app startup checks passed.
+
 ## December 24 · Smaller texture downloads
 
 At e31e34ea the default packed browser export uses the optional WebP tools described in [World packs](EXPEDITION_WORLD_PACKS.md). The [size comparison](proofs/expedition-textures-Vysosl5h/sizes.txt) uses 25266 for the earlier export and 25268 for the new one. Brotli startup files fell from 19,664,804 to 19,445,863 bytes. All optional archives together fell from 39,278,157 to 39,198,437 bytes. Each player downloads only a subset of those archives.

@@ -1,0 +1,30 @@
+changed shaders [488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 518, 519, 530, 531, 542, 543] out of 584
+lengths [60011, 60034, 60036, 60060, 216704, 216727, 216729, 216753, 60226, 216919, 60199, 216892, 60199, 216892, 60172, 216865]
+total bytes 2215418
+compile status ms 380.5
+attachments 22
+changed shaders [488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 518, 519, 530, 531, 542, 543] out of 584
+lengths [60011, 60034, 60036, 60060, 125861, 125884, 125886, 125910, 60226, 126076, 60199, 126049, 60199, 126049, 60172, 126022]
+total bytes 1488674
+compile status ms 170.4
+attachments 22
+trace
+cold graphics {"getBufferSubData":{"calls":1883,"ms":186.70000022649765},"getShaderParameter":{"calls":572,"ms":2353.999999463558},"getProgramParameter":{"calls":572,"ms":1292.7000005841255},"compileShader":{"calls":574,"ms":0.7999999523162842},"linkProgram":{"calls":287,"ms":2.899999678134918}}
+cold reveal 10344 ms, arrival removed by 10890 ms
+reload graphics {"getBufferSubData":{"calls":1883,"ms":179.0000001192093},"getShaderParameter":{"calls":572,"ms":2327.700001478195},"getProgramParameter":{"calls":572,"ms":1293.199999511242},"compileShader":{"calls":574,"ms":0.699999988079071},"linkProgram":{"calls":287,"ms":1.4000000357627869}}
+reload reveal 8941 ms, arrival removed by 9388 ms
+revised
+cold graphics {"getBufferSubData":{"calls":1883,"ms":165.60000050067902},"getShaderParameter":{"calls":572,"ms":2209.199999988079},"getProgramParameter":{"calls":572,"ms":1282.900000154972},"compileShader":{"calls":574,"ms":0.8999999165534973},"linkProgram":{"calls":287,"ms":1.699999988079071}}
+cold reveal 10254 ms, arrival removed by 10814 ms
+reload graphics {"getBufferSubData":{"calls":1883,"ms":182.69999939203262},"getShaderParameter":{"calls":572,"ms":2157.100000202656},"getProgramParameter":{"calls":572,"ms":1262.8999999761581},"compileShader":{"calls":574,"ms":0.49999988079071045},"linkProgram":{"calls":287,"ms":1.2999998927116394}}
+reload reveal 8765 ms, arrival removed by 9224 ms
+run25270
+cold graphics {"getBufferSubData":{"calls":1883,"ms":186.69999998807907},"getShaderParameter":{"calls":572,"ms":2174.500001847744},"getProgramParameter":{"calls":572,"ms":1271.499999821186},"compileShader":{"calls":574,"ms":0.5},"linkProgram":{"calls":287,"ms":1.5000000596046448}}
+cold reveal 10180 ms, arrival removed by 10718 ms
+reload graphics {"getBufferSubData":{"calls":1883,"ms":179.8000002503395},"getShaderParameter":{"calls":572,"ms":2230.4000005126},"getProgramParameter":{"calls":572,"ms":1272.5},"compileShader":{"calls":574,"ms":0.7000001072883606},"linkProgram":{"calls":287,"ms":1.899999976158142}}
+reload reveal 8848 ms, arrival removed by 9324 ms
+run25268
+cold graphics {"getBufferSubData":{"calls":1883,"ms":187.00000005960464},"getShaderParameter":{"calls":572,"ms":2415.39999884367},"getProgramParameter":{"calls":572,"ms":1301.8999999761581},"compileShader":{"calls":574,"ms":0.40000003576278687},"linkProgram":{"calls":287,"ms":1.5000000596046448}}
+cold reveal 10493 ms, arrival removed by 11038 ms
+reload graphics {"getBufferSubData":{"calls":1883,"ms":181.10000014305115},"getShaderParameter":{"calls":572,"ms":2501.500001013279},"getProgramParameter":{"calls":572,"ms":1310.2999997735023},"compileShader":{"calls":574,"ms":0.699999988079071},"linkProgram":{"calls":287,"ms":2.2000001668930054}}
+reload reveal 9184 ms, arrival removed by 9670 ms
