@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · The Wick Thief
+
+At a64dedfc Sol’s Lantern volley throws sparks from a seven-pointed flame. The [Chrome comparison](proofs/expedition-wick-Pvp9V9gz/volley.webp) shows the old dust cloud above the new impact. The signal before impact still marks the full 2.15 m danger radius. Leaving the circle stuns the thief for 1.4 seconds. Staying in it cost Sol four health on [Metal](proofs/expedition-wick-Pvp9V9gz/metal.webp) and [WebKit](proofs/expedition-wick-Pvp9V9gz/webkit.webp). [Reduced motion](proofs/expedition-wick-Pvp9V9gz/reduced.webp) keeps a stationary outline in touch emulation. The glass sound plays through Effects, so muting ambience leaves it audible.
+
+Run node client/e2e/expedition-party-battle.mjs PORT --lantern --dodge on a disposable build. Repeat with --touch --reduced. Use --lantern --webkit without --dodge for the hit. The Metal capture used the same TestTunnelRushFixture with KITHLANDS_GUARDIAN_RUSH=sol and an embedded Forward+ scene 0.19 seconds into the release. The [Mira and Kest baselines](proofs/expedition-wick-Pvp9V9gz/openers.webp) use --well --dodge and --ambush --dodge on 900928aa. Both guardians recovered after missing.
+
+From server run go test -count=1 ./cmd/mill_preview -run '^Test(OriginOpening|Habitat|Native|TunnelRush)'. The opening cases include staying, dodging and interrupting. Run scripts/field_rupture_test.gd and scripts/field_audio_test.gd with Godot headless on the staged project. Both passed, along with make validate-data, make balance-sim, 880 client tests, the client production build and nine local Mac starter runs.
+
 ## December 24 · Smaller compiled scripts
 
 At e3184ec4 Godot 4.7.2 compressed 249 scripts from 2,791,935 to 2,210,357 bytes. All 249 decoded token buffers matched 3ccdd920 on both platforms. The Mac PCK fell from 64,458,468 to 63,877,044 bytes. The browser PCK fell from 13,007,736 to 12,426,312 raw, 12,597,598 to 12,028,919 with gzip and 12,486,444 to 11,910,923 with Brotli. The three initial Brotli files total 18,879,343 bytes. A saved hero also needs scenery, models and audio.
