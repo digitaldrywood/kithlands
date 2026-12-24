@@ -84,6 +84,8 @@ func _run() -> void:
 	for quiet in [true, false]:
 		for mode in ["move", "warp", "replace", "return", "close"]:
 			_chain(quiet, mode)
+		for mode in ["move", "warp", "replace"]:
+			_cinders(quiet, mode)
 		for mode in ["move", "warp", "close", "disappear"]:
 			_siphon(quiet, mode)
 	await process_frame
@@ -131,6 +133,49 @@ func _siphon(quiet: bool, mode: String) -> void:
 	feedback.free()
 
 
+func _cinders(quiet: bool, mode: String) -> void:
+	var feedback := Feedback.new()
+	root.add_child(feedback)
+	var bodies := {"a": Mark.new(), "b": Mark.new(), "c": Mark.new()}
+	for body in bodies.values():
+		feedback.add_child(body)
+	bodies.a.position = Vector3.RIGHT * 5.
+	bodies.b.position = Vector3(5., 0., 3.)
+	bodies.c.position = Vector3(5., 0., -3.)
+	var events := [
+		{"actor": "1", "target": "a", "kind": "spark", "projectile": "ember"},
+		{"actor": "1", "target": "b", "kind": "link", "projectile": "ember", "bounce_from": "a"},
+		{"actor": "2", "target": "c", "projectile": "leaf"},
+		{"actor": "1", "target": "c", "kind": "link", "projectile": "ember", "bounce_from": "a"},
+	]
+	var shots := Feedback.flights(events, bodies)
+	check(shots.size() == 2 and shots[0].branches.size() == 2 and not events[0].has("branches"), "ember grouping")
+	var hits := []
+	var contact := func(hit: Dictionary, _body: Node3D): hits.append(hit.target)
+	feedback.linked_shot(Vector3.UP, shots[0], bodies.a, bodies, contact, quiet)
+	var primary: Tween = get_processed_tweens().back()
+	primary.pause()
+	primary.custom_step(.06)
+	check(hits.is_empty(), "early cinders")
+	bodies.a.position.z += .25
+	primary.custom_step(.21)
+	check(hits == ["a"], "lost first impact")
+	var arcs := get_processed_tweens().slice(-2)
+	for index in 2:
+		var stream: MeshInstance3D = feedback.get_child(index - 2)
+		check(stream.position.is_equal_approx(bodies.a.position + Vector3.UP * 1.1), "wrong cinder start")
+		check((stream.material_override.get_shader_parameter("cinder") == true) != quiet, "cinder motion setting")
+	if mode == "replace":
+		bodies.b = Mark.new()
+		feedback.add_child(bodies.b)
+	bodies.b.position.x += 4. if mode == "warp" else .4
+	for arc: Tween in arcs:
+		arc.pause()
+		arc.custom_step(.5)
+	check(hits == (["a", "b", "c"] if mode == "move" else ["a", "c"]), "wrong cinder recipients")
+	feedback.free()
+
+
 func _chain(quiet: bool, mode: String) -> void:
 	var feedback := ShotFeedback.new()
 	root.add_child(feedback)
@@ -150,11 +195,11 @@ func _chain(quiet: bool, mode: String) -> void:
 		{"actor": "1", "target": end, "projectile": "arrow", "bounce_from": "b"},
 	]
 	var shots := Feedback.flights(events, bodies)
-	check(shots.size() == 2 and shots[1] == events[1] and not events[0].has("next_arrow"), "shot grouping")
+	check(shots.size() == 2 and shots[1] == events[1] and not events[0].has("branches"), "shot grouping")
 	var hits := []
 	var contact := func(hit: Dictionary, _body: Node3D): hits.append(hit.target)
 	var start: Vector3 = bodies.a.position + Vector3.UP * 1.1 if mode == "close" else Vector3.UP
-	feedback.ricochet(start, shots[0], bodies.a, bodies, contact, quiet)
+	feedback.linked_shot(start, shots[0], bodies.a, bodies, contact, quiet)
 	if mode == "close":
 		check(hits == ["a"] and feedback.get_child_count() == 5, "point-blank shot should only launch the bounce")
 	for id in ["b", end] if mode == "close" else ["a", "b", end]:

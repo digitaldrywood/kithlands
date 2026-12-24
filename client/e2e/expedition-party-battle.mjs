@@ -113,8 +113,9 @@ if (flank) {
 }
 const dusk = process.argv.includes("--dusk");
 const relay = process.argv.includes("--relay");
-const ricochet = relay || process.argv.includes("--ricochet");
-const lane = ricochet || process.argv.includes("--lane");
+const cinders = process.argv.includes("--cinders");
+const linkedShot = cinders || relay || process.argv.includes("--ricochet");
+const lane = linkedShot || process.argv.includes("--lane");
 const starters = process.argv.includes("--starter-regalia");
 const regalia = starters || process.argv.includes("--regalia");
 const hybrids = regalia || process.argv.includes("--hybrids");
@@ -214,9 +215,13 @@ const [fixture, destination] = reckoning
       ? ["TestCourtFixture", "KITHLANDS_COURT_FIXTURE"]
       : hybrids
         ? ["TestHybridDrill", "KITHLANDS_HYBRID_FIXTURE"]
-        : ricochet
+        : linkedShot
           ? [
-              relay ? "TestRicochetRelay" : "TestRicochetDrill",
+              cinders
+                ? "TestCinderDrill"
+                : relay
+                  ? "TestRicochetRelay"
+                  : "TestRicochetDrill",
               "KITHLANDS_RICOCHET_FIXTURE",
             ]
           : lane
@@ -379,7 +384,7 @@ try {
   );
   const settings = {};
   if (
-    (groundSpell || hybrids || ricochet || reckoning || diveStudy || dusk) &&
+    (groundSpell || hybrids || linkedShot || reckoning || diveStudy || dusk) &&
     process.argv.includes("--reduced")
   )
     settings.motion = 1;
@@ -560,12 +565,15 @@ try {
       });
       return;
     }
-    if (ricochet && f?.focus) {
+    if (linkedShot && f?.focus) {
       trace.push({
         leader: f.leader,
         position: [f.party[f.leader].x, f.party[f.leader].z],
         flight: (f.events ?? [])
-          .filter((e) => e.projectile === "arrow")
+          .filter(
+            (e) =>
+              e.actor === "1" && e.projectile === (cinders ? "ember" : "arrow"),
+          )
           .map((e) => [e.bounce_from ?? e.actor, e.target]),
       });
       return;
@@ -1714,9 +1722,16 @@ try {
     }
     assert.deepEqual(errors, []);
     console.log("PASS Dusk Draw", heal, timings);
-  } else if (ricochet) {
+  } else if (linkedShot) {
     await waitFor((f) => f.leader === 1);
-    if (process.argv.includes("--draw")) {
+    if (process.argv.includes("--spread")) {
+      await page.keyboard.press("h");
+      await page.mouse.move(690, 340);
+      await page.mouse.down();
+      await page.mouse.move(398, 373, { steps: 12 });
+      await page.mouse.up();
+      await page.waitForTimeout(500);
+    } else if (process.argv.includes("--draw")) {
       await page.keyboard.press("h");
       await page.keyboard.press("z");
       await page.mouse.move(400, 350);
@@ -1740,7 +1755,7 @@ try {
     assert.deepEqual(event.flight, [
       ["1", "watch"],
       ["watch", "archer"],
-      ["archer", relay ? "briar" : "watch"],
+      [cinders ? "watch" : "archer", cinders || relay ? "briar" : "watch"],
     ]);
     for (let i = 0; i < 17; i++) {
       await shot("bounce-" + i);
@@ -1752,7 +1767,7 @@ try {
       await page.waitForTimeout(40);
     }
     assert.deepEqual(errors, []);
-    console.log("PASS Ricochet", event.flight);
+    console.log(cinders ? "PASS Cinder Rain" : "PASS Ricochet", event.flight);
   } else if (lane) {
     const crossing = process.argv.includes("--crossing");
     const throwing = crossing || process.argv.includes("--throw");

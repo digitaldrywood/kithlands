@@ -12,12 +12,13 @@ uniform bool hostile;
 uniform bool quiet;
 uniform bool solid_stone;
 uniform bool ricochet;
+uniform bool cinder;
 varying vec2 local;
 varying vec2 key_light;
 
 void vertex() {
 	float head = min(age * 1.36, 1.0);
-	float reach = ricochet ? 5.65 : (quiet ? 1.30 : 2.39);
+	float reach = (ricochet || cinder) ? 5.65 : (quiet ? 1.30 : 2.39);
 	float span = (1.0 - UV.x) * reach - .15;
 	vec3 tangent = travel + vec3(0., 4. * lift * (1. - 2. * head), 0.);
 	vec2 heading = (mat3(VIEW_MATRIX) * tangent).xy;
@@ -43,7 +44,7 @@ void fragment() {
 	float y = abs(local.y);
 	float a = clamp(fwidth(local.y) * .6, .008, .045);
 	float fade = smoothstep(.0, .065, age) * (1. - smoothstep(.74, 1., age));
-	float tail = max(0., 1. - x / (ricochet ? 5.5 : (quiet ? 1.15 : 2.24)));
+	float tail = max(0., 1. - x / ((ricochet || cinder) ? 5.5 : (quiet ? 1.15 : 2.24)));
 	vec2 p = local - vec2(.17, 0.);
 	float r = length(p);
 	float d = r - .114;
@@ -117,6 +118,15 @@ void fragment() {
 		ink = mix(vec3(.04, .53, .43), vec3(.63, 1., .88), line);
 		ink = mix(ink, vec3(1., .82, .34), tip);
 		alpha = max(alpha, (line * .86 + light * .46 + tip) * taper);
+	}
+	if (cinder) {
+		float wave = sin(x * 8. - age * 13.);
+		float heat = exp(-abs(local.y - .034 * wave) * 17.);
+		float spark = exp(-abs(local.y + .08 * wave) * 43.) * smoothstep(.1, .8, cos(x * 16. + age * 11.));
+		float flame = clamp(heat + spark + halo, 0., 1.);
+		ink = mix(vec3(.94, .085, .012), vec3(1., .76, .17), flame);
+		ink += vec3(.32, .34, .86) * core;
+		alpha = max(alpha, (.26 * exp(-y * 7.) + flame) * smoothstep(.2, .9, tail));
 	}
 	ALBEDO = ink;
 	ALPHA = min(alpha, 1.) * fade * smoothstep(0.,.10,tail) * smoothstep(-.15,0.,x);

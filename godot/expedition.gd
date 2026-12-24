@@ -2184,10 +2184,10 @@ func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> v
 		return
 	if not is_instance_valid(target) or actors.get(hit.target) != target:
 		return
-	if hit.has("next_arrow") or (hit.get("projectile") == "arrow" and not source.hostile):
-		var contact := func(arrow: Dictionary, body: Node3D):
-			_land(Vector3.INF, arrow, source, body, true)
-		feedback.ricochet(point, hit, target, actors, contact, shelf.settings.values.motion > 0)
+	if hit.has("branches") or (hit.get("projectile") == "arrow" and not source.hostile):
+		var contact := func(shot: Dictionary, body: Node3D):
+			_land(Vector3.INF, shot, source, body, true)
+		feedback.linked_shot(point, hit, target, actors, contact, shelf.settings.values.motion > 0)
 		return
 	var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .55
 	# Resolve the presentation once for both flight and impact. Preserve

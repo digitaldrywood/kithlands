@@ -438,9 +438,51 @@ func ricochetDrill(t *testing.T, relay bool) {
 		last.point = point{X: 45, Z: 7}
 		foes = append(foes, last)
 	}
+	runProjectileDrill(t, f, foes, func(events []fieldEvent) {
+		var hits []string
+		for _, ev := range events {
+			if ev.Actor == "1" && ev.Projectile == "arrow" {
+				hits = append(hits, ev.Target)
+			}
+		}
+		if len(hits) != 3 || hits[0] != first.ID || hits[1] != second.ID || hits[2] != last.ID {
+			t.Fatalf("expected Third flight to end on %s, got %v", last.ID, hits)
+		}
+	})
+}
+
+func TestCinderDrill(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(510)
+	trainCore(t, f, "rook")
+	pulse(f, fieldCommand{Action: f.talentFrame("rook").Techniques[0].Action})
+	f.rest(&f.Progress)
+	foes := []*foeState{f.foe("watch"), f.foe("archer"), f.foe("briar")}
+	foes[0].point = point{X: 48, Z: 5}
+	foes[1].point = point{X: 47, Z: 2}
+	foes[2].point = point{X: 45, Z: 7}
+	f.Leader, f.Target = striker, foes[0].ID
+	runProjectileDrill(t, f, foes, func(events []fieldEvent) {
+		if len(events) < 4 || events[0].Target != foes[0].ID || events[0].Projectile != "ember" || events[0].BounceFrom != "" {
+			t.Fatalf("missing Wildfire or follow-ups: %+v", events)
+		}
+		for j, link := range events[1:3] {
+			if link.Kind != "link" || link.Actor != events[0].Actor || link.Target != foes[j+1].ID || link.Projectile != "ember" || link.BounceFrom != events[0].Target || link.Amount <= 0 {
+				t.Fatalf("bad Cinder rain branch: %+v", events)
+			}
+		}
+		if events[3].Kind != "technique" {
+			t.Fatalf("missing Cinder rain confirmation: %+v", events)
+		}
+	})
+}
+
+func runProjectileDrill(t *testing.T, f *fieldSession, foes []*foeState, verify func([]fieldEvent)) {
+	t.Helper()
+	first := foes[0]
 	f.warp(first.add(point{X: 5.4}))
 	for _, e := range foes {
-		if relay {
+		if len(foes) == 3 {
 			e.Bind = 12
 		}
 		e.Chasing, e.Timer = true, 12
@@ -472,21 +514,26 @@ func ricochetDrill(t *testing.T, relay bool) {
 		pulse(g, fieldCommand{})
 	}
 	if g.Leader != striker || g.Target != first.ID {
-		t.Fatal("Ricochet lost its starting target or shooter")
+		t.Fatal("lost starting target or shooter")
 	}
 	v := pulse(g, fieldCommand{Action: "spark"})
-	var hits []string
+	if !v.Combat {
+		t.Fatal("drill must start in combat")
+	}
+	var events []fieldEvent
 	for range 18 {
-		for _, ev := range v.Events {
-			if ev.Actor == "1" && ev.Projectile == "arrow" {
-				hits = append(hits, ev.Target)
+		for i, ev := range v.Events {
+			if ev.Actor == "1" && ev.Kind == "spark" {
+				events = v.Events[i:]
+				break
 			}
+		}
+		if len(events) > 0 {
+			break
 		}
 		v = pulse(g, fieldCommand{})
 	}
-	if len(hits) != 3 || hits[0] != first.ID || hits[1] != second.ID || hits[2] != last.ID {
-		t.Fatalf("expected Third flight to end on %s, got %v", last.ID, hits)
-	}
+	verify(events)
 	if dest != "" {
 		if err := os.Link(file, dest); err != nil {
 			t.Fatal(err)

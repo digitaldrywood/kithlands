@@ -980,40 +980,44 @@ static func flights(events: Array, actors: Dictionary) -> Array:
 				ordered[index] = ordered[index].merged({"siphon": hit})
 				strikes.erase(hit.actor)
 				continue
-		if hit.get("projectile") != "arrow":
+		var shot: String = hit.get("projectile", "")
+		if shot != "arrow" and not (shot == "ember" and (hit.get("kind") == "spark" or hit.has("bounce_from"))):
 			ordered.append(hit)
 			continue
-		var previous: Dictionary = tails.get(hit.actor, {})
-		var arrow: Dictionary = hit.duplicate()
-		if hit.get("bounce_from") and previous.get("target") == hit.bounce_from:
+		var parent: Dictionary = tails.get(hit.actor, {})
+		var flight: Dictionary = hit.duplicate()
+		if hit.get("bounce_from") and parent.get("target") == hit.bounce_from and parent.get("projectile") == shot:
 			var body = actors.get(hit.target)
-			if is_instance_valid(body):
-				previous.next_arrow = arrow
-				previous.next_body = body.get_instance_id()
+			if not is_instance_valid(body):
+				continue
+			flight.recipient = body.get_instance_id()
+			parent.get_or_add("branches", []).append(flight)
+			if shot == "ember":
+				continue
 		else:
-			ordered.append(arrow)
-		tails[hit.actor] = arrow
+			ordered.append(flight)
+		tails[hit.actor] = flight
 	return ordered
 
 
-func ricochet(origin: Vector3, hit: Dictionary, body: Node3D, actors: Dictionary, land: Callable, quiet: bool) -> void:
+func linked_shot(origin: Vector3, hit: Dictionary, body: Node3D, actors: Dictionary, land: Callable, quiet: bool) -> void:
 	var height: Vector3 = Vector3.UP * body.anchor_height * .55
 	var at := body.position + height
 	var arrival := func():
 		if not is_instance_valid(body) or actors.get(hit.target) != body:
 			return
+		var split: Vector3 = body.position + height
 		land.call(hit, body)
-		if hit.has("next_arrow"):
-			var next: Dictionary = hit.next_arrow
-			var target = instance_from_id(hit.next_body)
-			if is_instance_valid(target) and actors.get(next.target) == target:
-				ricochet(body.position + height, next, target, actors, land, quiet)
+		for branch: Dictionary in hit.get("branches", []):
+			var target = instance_from_id(branch.recipient)
+			if is_instance_valid(target) and actors.get(branch.target) == target:
+				linked_shot(split, branch, target, actors, land, quiet)
 	if origin.distance_squared_to(at) < .04:
 		if not hit.has("bounce_from"):
-			_release_sound("arrow", origin)
+			_release_sound(hit.projectile, origin)
 		arrival.call()
 	else:
-		spell(origin, at, Color.WHITE, false, false, arrival, body, "arrow", false, quiet, hit.has("bounce_from"))
+		spell(origin, at, Color.WHITE, false, false, arrival, body, hit.projectile, false, quiet, hit.has("bounce_from"))
 
 
 func _release_sound(projectile: String, origin: Vector3) -> void:
@@ -1041,6 +1045,7 @@ func spell(
 	var paint := ShaderMaterial.new()
 	paint.shader = SHOT if projectile else _trail_program
 	var tracer := bounced and projectile == "arrow" and not quiet
+	var cinder := bounced and projectile == "ember" and not quiet
 	var lift := 0.82 if healing else .04 if melee else 0.22
 	if projectile:
 		if not bounced and arrival.is_valid():
@@ -1051,6 +1056,9 @@ func spell(
 		if tracer:
 			lift = clampf(origin.distance_to(target) * .18, .26, .75)
 			paint.set_shader_parameter("ricochet", true)
+		elif cinder:
+			lift = clampf(origin.distance_to(target) * .36, .45, 1.18)
+			paint.set_shader_parameter("cinder", true)
 		paint.set_shader_parameter("shape", shot[1])
 		paint.set_shader_parameter("hostile", hostile)
 	elif siphoning:
@@ -1147,7 +1155,8 @@ func spell(
 			if stream.visible and arrival.is_valid():
 				arrival.call()
 		)
-		motion.tween_method(age, CONTACT, 1., .32 if tracer else duration * (1. - CONTACT))
+		var fade := .32 if tracer else .23 if cinder else duration * (1. - CONTACT)
+		motion.tween_method(age, CONTACT, 1., fade)
 	else:
 		motion.tween_method(advance, .47 if melee else 0., 1., duration)
 	motion.tween_callback(stream.queue_free)

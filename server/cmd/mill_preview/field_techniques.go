@@ -380,7 +380,7 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 	bounceFrom := ""
 	switch k.Effect {
 	case "scatter":
-		center, limit = k.target.point, 2
+		center, limit, bounceFrom = k.target.point, 2, k.target.ID
 	case "volley":
 		if hits < 2 {
 			return false

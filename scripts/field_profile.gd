@@ -1387,7 +1387,7 @@ func _strike_turn(rear_draw: bool, air_strike: bool, wrist_study: bool, grip_stu
 				var landed := func(_hit, _body):
 					blade.contacts = blade.get("contacts", 0) + 1
 					mark.get_child(0).scale = Vector3.ONE * 1.8
-				game.feedback.ricochet(point, {"target": "mark"}, mark, {"mark": mark}, landed, false)
+				game.feedback.linked_shot(point, {"target": "mark", "projectile": "arrow"}, mark, {"mark": mark}, landed, false)
 				if blade.has("contacts"):
 					return
 			else:
