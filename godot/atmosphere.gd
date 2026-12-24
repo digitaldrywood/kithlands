@@ -17,6 +17,7 @@ var spray: CPUParticles3D
 var backdrop := ShaderMaterial.new()
 var shelf: MeshInstance3D
 var reef := ShaderMaterial.new()
+var woods := ShaderMaterial.new()
 var current := 0
 var mist := Node3D.new()
 var quarry_mist: MultiMeshInstance3D
@@ -306,6 +307,9 @@ func _setup_shelf(camera: Camera3D) -> void:
 	reef.shader = preload("res://reef_shelf.gdshader")
 	reef.set_shader_parameter("grain", noise)
 	reef.render_priority = -80
+	woods.shader = preload("res://vale_woods.gdshader")
+	woods.set_shader_parameter("grain", noise)
+	woods.render_priority = -80
 	shelf.mesh = rim
 	shelf.material_override = reef
 	shelf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -315,6 +319,7 @@ func _setup_shelf(camera: Camera3D) -> void:
 
 func horizon(low: Color, high: Color, mist_color: Color) -> void:
 	reef.set_shader_parameter("water", low)
+	woods.set_shader_parameter("air", low)
 	backdrop.set_shader_parameter("horizon", low)
 	backdrop.set_shader_parameter("zenith", high)
 	backdrop.set_shader_parameter("haze", mist_color)

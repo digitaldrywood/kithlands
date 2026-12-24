@@ -153,6 +153,7 @@ const GRADES := {
 }
 var _curves: Dictionary[String, GradientTexture1D] = {}
 var _island_day := false
+var _wood_front := ""
 var _crossing_curve: GradientTexture1D
 const GROVE_DAY := ["030608", "161d20", "404b4e", "7a8181", "c2cdd0", "f9fdfd"]
 
@@ -283,6 +284,10 @@ func update(
 	# Match the visible front, including explicit look overrides and the
 	# local conversion of ordinary rain to mist or a clear tide.
 	var front: String = daylight.key[2] if report else ""
+	if zone.is_empty() and road.is_empty() and (changed or sheltered != indoors or front != _wood_front):
+		_wood_front = front
+		environment.shelf.visible = not sheltered
+		environment.woods.set_shader_parameter("visibility", .26 if front == "Mist" else .46 if front in ["Rain", "Storm"] else .82)
 	if report:
 		var shared := "roads" if road else "confluence" if pos.x > 400. else ""
 		var terrain := road if road else zone if zone else "vale"
@@ -377,7 +382,9 @@ func change() -> void:
 		daylight.reef_fog(sky, false)
 	elif layered:
 		sky.fog_depth_curve = 1.28
-	environment.shelf.visible = active == "fenn"
+	var valley := active.is_empty() and district.is_empty()
+	environment.shelf.material_override = environment.woods if valley else environment.reef
+	environment.shelf.visible = valley or active == "fenn"
 	for surface in environment.surfaces:
 		if surface.shader == preload("res://region.gdshader"):
 			surface.set_shader_parameter("submerged", active == "fenn")

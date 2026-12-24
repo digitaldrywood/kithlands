@@ -75,6 +75,15 @@ func _study() -> void:
 	climate.update(Vector3.ZERO, "", true, false, {"minute": 720, "weather": "Rain", "look": "rain"})
 	_check(weather.sky.fog_mode == Environment.FOG_MODE_DEPTH, "First rainy Vale frame exposed")
 	_check(weather.shelf.get_parent() == camera, "Shelf detached from camera")
+	_check(weather.shelf.visible and weather.shelf.material_override == weather.woods, "Missing Vale woods")
+	var rain_visibility: float = weather.woods.get_shader_parameter("visibility")
+	var mist := {"minute": 720, "weather": "Mist", "look": "auto"}
+	climate.update(Vector3.ZERO, "", true, false, mist)
+	_check(weather.woods.get_shader_parameter("visibility") < rain_visibility, "Mist left woods exposed")
+	climate.update(Vector3.ZERO, "", true, true, mist)
+	_check(not weather.shelf.visible, "Indoor woods visible")
+	climate.update(Vector3.ZERO, "", true, false, mist)
+	_check(weather.shelf.visible, "Missing woods after leaving shelter")
 	var rim := weather.shelf.mesh as CylinderMesh
 	_check(rim.top_radius < 36. and rim.flip_faces, "Shelf outside Performance view")
 	var sky := weather.sky
@@ -83,6 +92,7 @@ func _study() -> void:
 		for minute in [720, 1320]:
 			var report := {"minute": minute, "weather": front, "look": "auto", "place": "fenn"}
 			climate.update(Vector3.ZERO, "fenn", true, false, report)
+			_check(weather.shelf.visible and weather.shelf.material_override == weather.reef, "Missing reef shelf")
 			_check(sky.fog_mode == Environment.FOG_MODE_DEPTH, "Missing reef depth")
 			_check(is_equal_approx(sky.fog_density, 1.), "Visible terrain at the clip plane")
 			_check(weather.backdrop.get_shader_parameter("submerged"), "Missing water")
@@ -110,6 +120,8 @@ func _study() -> void:
 	_check(sky.fog_mode == Environment.FOG_MODE_EXPONENTIAL, "Valley fog did not reset")
 	var clear := {"minute": 720, "weather": "Fair", "look": "sun"}
 	climate.update(Vector3.ZERO, "", true, false, clear)
+	_check(weather.shelf.visible and weather.shelf.material_override == weather.woods, "Missing woods on return")
+	_check(weather.woods.get_shader_parameter("visibility") > rain_visibility, "Rain lingered in woods")
 	var valley_density: float = sky.fog_density
 	var colors := {}
 	var relief := {}
@@ -117,6 +129,7 @@ func _study() -> void:
 		var day := clear.duplicate()
 		day.place = region
 		climate.update(Vector3.ZERO, "", true, false, day)
+		_check(not weather.shelf.visible, "Woods leaked into " + region)
 		colors[sky.fog_light_color] = true
 		relief[weather.backdrop.get_shader_parameter("relief")] = true
 		_check(weather.backdrop.get_shader_parameter("horizon") == sky.fog_light_color, "Road palette mismatch")

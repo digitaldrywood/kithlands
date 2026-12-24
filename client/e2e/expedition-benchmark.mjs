@@ -177,7 +177,9 @@ const galleries = process.env.FIELD_GALLERIES === "1";
 const works = process.env.FIELD_CAVERNS === "works";
 const wards = process.env.FIELD_CAVERNS === "wards";
 const caverns = works || wards || process.env.FIELD_CAVERNS === "1";
+const foothills = process.env.FIELD_FOOTHILLS === "1";
 const beyond =
+  foothills ||
   confluence ||
   galleries ||
   caverns ||
@@ -1504,6 +1506,7 @@ async function capture(dir) {
         (roots ? "&roots=1" : "") +
         (rails ? "&rails=1" : "") +
         (beyond ? "&beyond=1" : "") +
+        (foothills ? "&foothills=1" : "") +
         (tracks ? "&tracks=1" : "") +
         (caverns ? "&caverns=" + process.env.FIELD_CAVERNS : "") +
         (confluence ? "&confluence=1" : "") +

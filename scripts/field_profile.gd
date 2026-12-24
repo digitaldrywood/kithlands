@@ -28,7 +28,8 @@ var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
 var _works := OS.get_environment("FIELD_CAVERNS") == "works"
 var _wards := OS.get_environment("FIELD_CAVERNS") == "wards"
 var _caverns := _works or _wards or OS.get_environment("FIELD_CAVERNS") == "1"
-var _beyond := _sigils or _confluence or _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
+var _foothills := OS.get_environment("FIELD_FOOTHILLS") == "1"
+var _beyond := _foothills or _sigils or _confluence or _galleries or _caverns or _tracks or OS.get_environment("FIELD_BEYOND") == "1"
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
@@ -658,7 +659,8 @@ func _tour() -> void:
 		_works = "caverns=works" in flags
 		_wards = "caverns=wards" in flags
 		_caverns = _works or _wards or "caverns=1" in flags
-		_beyond = _sigils or _confluence or _galleries or _caverns or _tracks or "beyond=1" in flags
+		_foothills = "foothills=1" in flags
+		_beyond = _foothills or _sigils or _confluence or _galleries or _caverns or _tracks or "beyond=1" in flags
 		_roots = "roots=1" in flags
 		_rails = "rails=1" in flags
 		_banks = "banks=1" in flags
@@ -3238,7 +3240,9 @@ func _beyond_study() -> void:
 			print("PROFILE deck ", place, " at ", walker.position, " height ", walker.ground.sample(walker.position))
 		for view in angles:
 			var eye := Vector3(-6., 6., 9.) if view == "wide" else Vector3(2.4, 2., 4.)
-			if walker:
+			if _foothills and place == "vale":
+				eye = Vector3(-6., 1.4, 9.) if view == "wide" else Vector3(4., .75, 3.)
+			elif walker:
 				eye = Vector3(.66, .22, 1.6)
 			elif _landings:
 				eye = Vector3(5., 6.1, 8.4)
