@@ -1027,11 +1027,15 @@ func TestTalentImpactAcrossCareers(t *testing.T) {
 					}
 				}
 				if role == striker {
-					foe.HP--
-					if got := f.attackImpact(foe, i, 500, "spark"); got != 500 {
-						t.Fatalf("opening bonus on wounded target: %d", got)
+					foe.HP = 7501
+					if got := f.attackImpact(foe, i, 500, "spark"); got != 500+rank*10 {
+						t.Fatalf("rank %d above 75%% health: %d", rank, got)
 					}
-					foe.HP++
+					foe.HP = 7500
+					if got := f.attackImpact(foe, i, 500, "spark"); got != 500 {
+						t.Fatalf("opening bonus at 75%% health: %d", got)
+					}
+					foe.HP = foe.MaxHP
 				}
 			}
 		})
@@ -1048,7 +1052,7 @@ func trainToVeteranLevel(f *fieldSession, level int) {
 }
 
 func TestTalentVeteranPartyCasts(t *testing.T) {
-	for _, level := range []int{15, 50, 60} {
+	for _, level := range []int{10, 15, 50, 60} {
 		var baseDamage, baseHeal int
 		for rank := 0; rank <= 5; rank++ {
 			f := marchingTrio(t)
@@ -1067,10 +1071,14 @@ func TestTalentVeteranPartyCasts(t *testing.T) {
 			target.Level = level
 			target.HP, target.MaxHP = 1000000, 1000000
 			damage, healed := 0, 0
-			for range 100 {
-				target.HP = target.MaxHP
+			for cast := range 100 {
+				initial := target.MaxHP
+				if cast%2 == 1 {
+					initial = target.MaxHP * 4 / 5
+				}
+				target.HP = initial
 				f.castSpark(target, level, false)
-				damage += target.MaxHP - target.HP
+				damage += initial - target.HP
 				f.Progress.HP[tank] = 1
 				f.castMend(level, false)
 				healed += f.Progress.HP[tank] - 1
@@ -1092,7 +1100,7 @@ func TestTalentVeteranPartyCasts(t *testing.T) {
 
 func TestTalentVeteranStrikes(t *testing.T) {
 	previous := 0
-	for _, level := range []int{15, 50, 60} {
+	for _, level := range []int{10, 15, 50, 60} {
 		strikes := func(ranks int) int {
 			t.Helper()
 			f := fresh(t)
@@ -1516,11 +1524,12 @@ func TestTalentFollowUpScaling(t *testing.T) {
 	for _, base := range []int{12, 100, 500} {
 		total := 0
 		for range 10 {
-			e.HP = e.MaxHP
+			startHP := e.MaxHP*3/4 + 1
+			e.HP = startHP
 			damage, threat := f.projectAttack(striker, e, base, "link")
 			initial := e.Threat[striker]
 			f.hit(e, striker, base, "link")
-			if e.MaxHP-e.HP != damage || e.Threat[striker]-initial != threat {
+			if startHP-e.HP != damage || e.Threat[striker]-initial != threat {
 				t.Fatal("follow-up preview diverged from impact", damage, threat)
 			}
 			total += damage
@@ -1528,10 +1537,11 @@ func TestTalentFollowUpScaling(t *testing.T) {
 		if total != 11*base {
 			t.Fatalf("ten opening follow-ups at %d gave %d", base, total)
 		}
-		hp := e.HP
+		hp := e.MaxHP * 3 / 4
+		e.HP = hp
 		f.hit(e, striker, base, "link")
 		if hp-e.HP != base {
-			t.Fatal("opening bonus persisted after first hit")
+			t.Fatal("opening bonus persisted at 75% health")
 		}
 	}
 }

@@ -46,6 +46,18 @@ if (combined) {
 }
 const fork = process.argv.includes("--fork");
 const opening = process.argv.includes("--opening");
+const ambush = process.argv.includes("--ambush");
+if (ambush) {
+  assert(
+    process.argv.includes("--percent") &&
+      !combined &&
+      !opening &&
+      !finisher &&
+      !starter,
+  );
+  fixture.Leader = fixture.Lineup.indexOf("rook");
+}
+const trainee = ambush ? "rook" : "alden";
 const progression = starter || process.argv.includes("--progression");
 if (!progression && !finisher) {
   const rules = read(join(root, "shared/field_talents.json"));
@@ -55,7 +67,7 @@ if (!progression && !finisher) {
       ? rules.steps[9]
       : rules.techniques.steps[0];
   fixture.Gold = 5;
-  fixture.Masteries.alden.Training = threshold;
+  fixture.Masteries[trainee].Training = threshold;
   fixture.Progress.XP = Math.max(fixture.Progress.XP, threshold);
 }
 const dir = mkdtempSync(join(root, "client/tmp/talent-orders-"));
@@ -130,10 +142,12 @@ try {
     );
     return rosters.get((await result.json()).section_tags[2]);
   }
-  const alden = (members) =>
-    members.find((hero) => hero.id === "alden").talents;
+  const selectedTalents = (members) =>
+    members.find((hero) => hero.id === trainee).talents;
   async function talents(test = () => true) {
-    return alden(await roster((members) => test(alden(members))));
+    return selectedTalents(
+      await roster((members) => test(selectedTalents(members))),
+    );
   }
   async function shot(name) {
     await talents();
@@ -258,7 +272,8 @@ try {
     if (artPack) changed("art-pending", "initial", "530x420+145+187");
     await choose(412, 654);
     await page.mouse.move(598, 199);
-    await shot("vanguard");
+    const skill = ambush ? "first-blood" : "vanguard";
+    await shot(skill);
     const ranks = ["2%", "4%", "6%", "8%", "10%"];
     assert.deepEqual(start.choices[2].rank_values, ranks);
     if (combined) assert.equal(start.choices[2].combined, "5% → 7%");
@@ -274,7 +289,12 @@ try {
       }
       assert.equal(view.spent, rank);
       if (rank < ranks.length) assert(node.next_detail.includes(ranks[rank]));
-      await shot("vanguard-" + rank);
+      if (ambush)
+        assert.equal(
+          node.detail,
+          "Deal " + ranks[rank - 1] + " more damage to foes above 75% health.",
+        );
+      await shot(skill + "-" + rank);
     }
     const saved = await enter();
     assert.equal(saved.choices[2].rank, 5);

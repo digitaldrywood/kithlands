@@ -862,7 +862,7 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 	if e.HP*3 > e.MaxHP*2 {
 		add += f.talent(i, "opening")
 	}
-	if e.HP == e.MaxHP {
+	if e.HP*4 > e.MaxHP*3 {
 		add += f.talent(i, "ambush")
 	}
 	if e.Remaining > 0 || e.Stun > 0 || e.Bind > 0 {

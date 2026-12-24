@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Opening damage after a tank pull
+
+[First Blood at ranks one and five](proofs/expedition-first-IoMtTmDb/ranks.webp) grants 2% per point while the enemy has more than 75% health. Prelude and Fletching use the same window at 8%. A tank can now start the fight without consuming a companion’s entire opening bonus.
+
+Run go test ./cmd/mill_preview -run '^TestTalent|^TestAbility|^Test.*Threat' -count=1 -v from server and node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --ambush on a disposable TestPartyFixture save. Chrome bought five ranks and recovered 10% after reload. The four damage careers stop getting the bonus at exactly 75%. With half the enemies at full health and half at 80%, 100 casts at level 10 went from 6,500 to 7,150. At simulated level 50 they went from 22,500 to 24,750. Live progression still caps at 15.
+
 ## December 24 · Guardian impacts
 
 At 0889699b, [ice](proofs/expedition-sigils-18zVzMx9/choir.webp), [cinders](proofs/expedition-sigils-18zVzMx9/forge.webp) and [spray](proofs/expedition-sigils-18zVzMx9/keel.webp) appear on the marked ground. Each comparison shows Metal above Chrome at 0.21 seconds, 0.42 seconds and 0.42 seconds with reduced motion. Chrome renders brighter ice and cinders. [Foam comparison](proofs/expedition-sigils-18zVzMx9/swell.webp) shows the separation from the seabed.
