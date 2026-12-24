@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Crossing a melee swing
+
+At 24b752c9 a melee fighter follows the primary target with a bounded shoulder turn. Each close hit uses the closest sampled weapon edge for its effect. The blade tip still signals contact on the original frame. The simulation still decides whether a hit counts. Long range and secondary area hits can extend beyond the blade.
+
+The [20 melee builds](proofs/expedition-cross-nqAB7Psk/crossing.csv) faced a 1.8 m marker starting 1.6 m ahead, crossing at 3 m/s in both directions at 24, 60 and 120 Hz. Each column shows the largest distance to the aim point in those six trials. In the previous build the tip was over 20 cm away for 16 builds. The largest gap fell from 1,158 to 173 mm on Sol’s Oathkeeper. The nearest triangle edge improved in 19 builds. Kest’s Ironbound moved from 25.5 to 32.2 mm while the effect gap fell from 163.6 to 34.9 mm.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_limb_test.gd" -- --crossing. The comparison uses the earlier 0ba5bdac renderer with the emitted tip as the old effect origin. The full limb test passed 38 combinations. The first unrestricted shoulder correction missed short enemies vertically. The revised pose limits vertical tip movement. Compare [low and high strikes](proofs/expedition-cross-nqAB7Psk/heights.webp).
+
+Run node client/e2e/expedition-turn.mjs PORT --cross-strike on a FIELD_PROFILE=1 build. [Alden in Metal and Chrome](proofs/expedition-cross-nqAB7Psk/alden.webp) struck within 16 mm in both runs. For embedded Metal use FIELD_PROFILE=1 FIELD_BENCHMARK=1 FIELD_CROSS_STRIKE=1 and a fresh PROFILE_OUT. For [Kest in Chrome](proofs/expedition-cross-nqAB7Psk/kest.webp) add --hero=kest --frost-strike. Its 399 mm tip gap became 76 mm at the blade. These are controlled aim markers. The [live party handoff](proofs/expedition-cross-nqAB7Psk/party.webp) checks spacing separately with node client/e2e/expedition-party-battle.mjs PORT --melee.
+
 ## December 24 · Claws and wings above the boards
 
 At 9d66d2c1 the wolf rakes a wider fan of three tapered marks and the bat leaves two brighter wing trails. Compare [Metal hits](proofs/expedition-predator-hqgtcRMm/metal.webp) and [Chrome dodges](proofs/expedition-predator-hqgtcRMm/chrome.webp). Kest is on the left and Mira on the right, with 45ae5d50 above the change. The same shader handles [portrait touch emulation](proofs/expedition-predator-hqgtcRMm/touch.webp) and [ordinary patrols](proofs/expedition-predator-hqgtcRMm/patrol.webp) with motion reduced.
