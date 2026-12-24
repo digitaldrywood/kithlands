@@ -161,8 +161,13 @@ void fragment(){
 		}
 	}
 	if (OUTPUT_IS_SRGB && (newt || kiln_horn)) {
-		float lift = kiln_horn ? .49 : .37 * smoothstep(.008, .06, COLOR.r - COLOR.b);
+		float warmth = smoothstep(.008, .06, COLOR.r - COLOR.b);
+		float lift = kiln_horn ? .49 : mix(.32, .37, warmth);
 		ALBEDO = mix(ALBEDO, sqrt(max(ALBEDO, vec3(0.))), lift);
+		if (!kiln_horn) {
+			ALBEDO *= mix(vec3(1.12, 1., 1.08), vec3(1.21, .79, .95), warmth);
+			SPECULAR = mix(.37, .5, warmth);
+		}
 	}
 	NORMAL = relief_normal(NORMAL, mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX), w, side.rg, top.rg, front.rg, strength);
 	if(gel){
