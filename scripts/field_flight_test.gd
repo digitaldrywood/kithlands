@@ -206,6 +206,8 @@ func _cinders(quiet: bool, mode: String) -> void:
 	var primary: Tween = get_processed_tweens().back()
 	primary.pause()
 	primary.custom_step(.06)
+	var fire: ShaderMaterial = feedback.get_child(-1).material_override
+	check(fire.get_shader_parameter("shape") == 7 and fire.get_shader_parameter("quiet") == quiet, "wrong primary flame")
 	check(hits.is_empty(), "early cinders")
 	bodies.a.position.z += .25
 	primary.custom_step(.21)
@@ -214,6 +216,7 @@ func _cinders(quiet: bool, mode: String) -> void:
 	for index in 2:
 		var stream: MeshInstance3D = feedback.get_child(index - 2)
 		check(stream.position.is_equal_approx(bodies.a.position + Vector3.UP * 1.1), "wrong cinder start")
+		check(stream.material_override.get_shader_parameter("shape") == 0, "full flame on a split")
 		check((stream.material_override.get_shader_parameter("cinder") == true) != quiet, "cinder motion setting")
 	if mode == "replace":
 		bodies.b = Mark.new()

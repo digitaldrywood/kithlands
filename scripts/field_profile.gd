@@ -463,6 +463,7 @@ func _tour() -> void:
 	var knee_fit := OS.get_environment("FIELD_GOBLIN_FIT") == "knees"
 	var lockjaw_fit := OS.get_environment("FIELD_LOCKJAW_FIT") == "1"
 	var newt_fit := OS.get_environment("FIELD_NEWT_FIT") == "1"
+	var flame_study := OS.get_environment("FIELD_FLAME_STUDY") == "1"
 	var stone_flight := false
 	var tide_flight := OS.get_environment("FIELD_TIDE_FLIGHT") == "1"
 	var archive_frames: Array = []
@@ -601,6 +602,7 @@ func _tour() -> void:
 		knee_fit = goblin_fit and "knee_fit=1" in flags
 		newt_fit = "newt_fit=1" in flags
 		lockjaw_fit = "lockjaw_fit=1" in flags
+		flame_study = "flame_study=1" in flags
 		stone_flight = "stone_flight=1" in flags
 		tide_flight = "tide_flight=1" in flags
 		if "neck_fit=1" in flags:
@@ -758,7 +760,7 @@ func _tour() -> void:
 			route.append(zone.id)
 	if archive_frames or tide_flight:
 		route = ["fenn"]
-	elif forms or necks:
+	elif forms or necks or flame_study:
 		route = ["rook"]
 	elif wolf_fit or goblin_fit or newt_fit or lockjaw_fit or stone_flight:
 		route = ["rook" if goblin_fit or newt_fit or stone_flight else "fenn"]
@@ -811,6 +813,8 @@ func _tour() -> void:
 			await _neck_fit(necks)
 		elif forms:
 			await _enemy_forms(forms)
+		elif flame_study:
+			await _flame_study(snapshot)
 		elif stone_flight or tide_flight:
 			await _shot_flight(snapshot, tide_flight)
 		elif wolf_fit or goblin_fit or newt_fit or lockjaw_fit:
@@ -1845,6 +1849,79 @@ func _tide_frames(actor: Node3D, hero: Node3D, stream: MeshInstance3D, flight: T
 			"progress": 0. if step == 0 else paint.get_shader_parameter("age") * 1.36
 		})
 		await _wait_for_capture(key)
+
+
+func _flame_study(snapshot: Dictionary) -> void:
+	_at_rail(snapshot, true)
+	await get_tree().create_timer(.5).timeout
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var packs = game.landscapes.heroes
+	if not packs.ensure("rook", Callable()):
+		while packs.requests.has("rook"):
+			await get_tree().process_frame
+		if packs.missing.has("rook"):
+			_failed = true
+			return
+	var foe = _wildlife(snapshot, true)
+	foe.rotation.y = 0.
+	var hero := preload("res://field_actor.gd").new()
+	game.add_child(hero)
+	hero.set_process(false)
+	hero.ground = game.region.footing
+	hero.spawn({"id": "caster", "hero_id": "rook", "x": foe.position.x, "z": foe.position.z + 4.6}, false)
+	for card in snapshot.roster:
+		if card.id == "rook":
+			hero.attire.refresh([], card.role, card.title, card)
+			break
+	hero.rotation.y = PI
+	hero.ring.hide()
+	hero.badge.hide()
+	var releases: Array[Vector3] = []
+	hero.spell_release.connect(func(at: Vector3, _color: Color): releases.append(at))
+	hero.gesture("spark", "ember")
+	hero.spell_recipient = foe
+	for frame in 60:
+		hero._process(1. / 60.)
+		if releases:
+			break
+	if not releases or not releases[0].is_finite():
+		_failed = true
+		push_error("No fire released")
+		hero.free()
+		foe.free()
+		return
+	var origin := releases[0]
+	var target: Vector3 = foe.position + Vector3.UP * foe.anchor_height * .55
+	var center := origin.lerp(target, .5)
+	game.camera.fov = 35.
+	game.camera.global_position = center + Vector3(5.5, 1., .5)
+	_focus_study(center)
+	if not OS.has_feature("web"):
+		await RenderingServer.frame_post_draw
+	for mode in 3:
+		var quiet := mode == 2
+		var split := mode == 1
+		var tween: Tween = game.feedback.spell(origin, target, Color.WHITE, false, false, Callable(), foe, "ember", false, quiet, split)
+		tween.pause()
+		var stream = game.feedback.get_node("Shot_ember")
+		var paint: ShaderMaterial = stream.material_override
+		var duration := .19 if quiet else clampf(origin.distance_to(target) * .056, .25, .46)
+		for step in 3:
+			tween.custom_step(duration * (.22 if step == 0 else .15))
+			await RenderingServer.frame_post_draw
+			var label := "rook-flame%d" % (3 * mode + step)
+			var age: float = paint.get_shader_parameter("age")
+			var shape: int = paint.get_shader_parameter("shape")
+			if absf(age - (.22 + .15 * step)) > .001 or shape != (0 if split else 7):
+				_failed = true
+			_capture_motion(label, {"age": age, "shape": shape, "quiet": paint.get_shader_parameter("quiet"), "split": paint.get_shader_parameter("cinder") == true})
+			await _wait_for_capture(label)
+		tween.kill()
+		stream.free()
+	hero.free()
+	foe.free()
 
 
 func _shot_flight(snapshot: Dictionary, tide: bool) -> void:

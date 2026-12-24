@@ -101,7 +101,7 @@ const SHOT_RELEASE := {
 # Tint, silhouette and arc height. The event supplies the visual identity.
 const SHOTS := {
 	"arrow": [Color("87ffdc"), 1, VOLLEY.LIFT],
-	"ember": [Color("ff9436"), 0, .22],
+	"ember": [Color("ff9436"), 7, .22],
 	"leaf": [Color("acff8c"), 4, .43],
 	"sun": [Color("ffcf68"), 5, .19],
 	"acid": [Color("c4f144"), 3, .79],
@@ -1084,7 +1084,7 @@ func spell(
 		elif cinder:
 			lift = clampf(origin.distance_to(target) * .36, .45, 1.18)
 			paint.set_shader_parameter("cinder", true)
-		paint.set_shader_parameter("shape", shot[1])
+		paint.set_shader_parameter("shape", 0 if bounced and projectile == "ember" else shot[1])
 		paint.set_shader_parameter("hostile", hostile)
 	elif siphoning:
 		paint.set_shader_parameter("siphon", true)

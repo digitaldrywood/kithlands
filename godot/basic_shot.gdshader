@@ -78,6 +78,25 @@ void fragment() {
 			d = min(d, length(local - vec2(.61, .115)) - .046);
 			d = min(d, length(local - vec2(.88, -.087)) - .032);
 		}
+	} else if (shape == 7) {
+		float phase = quiet ? 0. : age * 12.;
+		float behind = max(0., p.x);
+		float billow = sin(behind * 10. - phase) * min(behind, .4);
+		float axis = local.y - billow * .16;
+		float taper = smoothstep(0., .3, behind) * .045 + behind * .18;
+		float heart = length(vec2(min(p.x, 0.), axis)) + taper;
+		d = heart - .143;
+		if (!quiet) {
+			float curl = sin(behind * 9. - phase + 1.4);
+			float fork = local.y + min(behind * .57, .135) + .066 * curl;
+			float wisp = length(vec2(min(behind - .11, 0.), fork)) - .062 + behind * .084;
+			float bridge = max(.05 - abs(d - wisp), 0.);
+			d = min(d, wisp) - bridge * bridge * 5.;
+			d = min(d, length(local - vec2(.77, .13 + billow * .11)) - .033);
+			d = min(d, length(local - vec2(.96, -.067)) - .021);
+		}
+		body = mix(vec3(1., .056, .006), hue, 1. - smoothstep(.055, .15, heart));
+		body = mix(body, vec3(1., 1., .79), 1. - smoothstep(.033, .094, heart + .13 * behind));
 	} else if (shape == 6) {
 		vec2 q = local - vec2(.28, 0.);
 		float phase = quiet ? 0. : age * 10.;

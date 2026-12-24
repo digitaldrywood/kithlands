@@ -69,6 +69,7 @@ const newtFit = process.env.FIELD_NEWT_FIT === "1";
 const wolfFit = process.env.FIELD_WOLF_FIT === "1";
 const kneeFit = process.env.FIELD_GOBLIN_FIT === "knees";
 const goblinFit = kneeFit || process.env.FIELD_GOBLIN_FIT === "1";
+const flameStudy = process.env.FIELD_FLAME_STUDY === "1";
 const tideFlight = process.env.FIELD_TIDE_FLIGHT === "1";
 const stoneFlight = process.env.FIELD_STONE_FLIGHT === "1";
 const tones = process.env.FIELD_TONES === "1";
@@ -107,7 +108,7 @@ const stagedFrames = courtFlight
           ? archiveFrames.length * 4
           : enemyRoster.length
             ? Math.ceil(enemyRoster.length / 6) * formViews.length
-            : tideFlight
+            : tideFlight || flameStudy
               ? 9
               : stoneFlight
                 ? 17
@@ -1326,7 +1327,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin|reef_mantis|kiln_newt|lockjaw|archivist|tollkeeper|boss)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-tone-(?:body|head|hands|feet)-\d{6}|-archive\d+|-forms(?:front|side|rear|strike)\d+|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-bite\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-tone-(?:body|head|hands|feet)-\d{6}|-archive\d+|-forms(?:front|side|rear|strike)\d+|-flame[0-8]|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-bite\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -1452,6 +1453,7 @@ async function capture(dir) {
         (archiveFrames.length ? "&archive_phases=1" : "") +
         (enemyRoster.length ? "&enemy_forms=1" : "") +
         (stoneFlight ? "&stone_flight=1" : "") +
+        (flameStudy ? "&flame_study=1" : "") +
         (tideFlight ? "&tide_flight=1" : "") +
         (goblinFit ? "&goblin_fit=1" : "") +
         (kneeFit ? "&knee_fit=1" : "") +
@@ -1583,6 +1585,19 @@ async function capture(dir) {
               );
           });
         }
+      }
+    } else if (flameStudy) {
+      for (let i = 0; i < 9; i++) {
+        const shot = views.get("rook-flame" + i);
+        const split = i >= 3 && i < 6;
+        if (
+          !shot ||
+          shot.shape !== (split ? 0 : 7) ||
+          shot.quiet !== i >= 6 ||
+          shot.split !== split ||
+          !(Math.abs(shot.age - (0.22 + 0.15 * (i % 3))) < 0.001)
+        )
+          errors.push("Incorrect flame " + i);
       }
     } else if (tideFlight) {
       for (let step = 0; step <= 8; step++) {

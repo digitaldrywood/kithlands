@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Rook’s first flame
+
+The first ember has a bright core, a forked flame and two sparks. A split ember keeps its narrow arc. Reduced motion removes the fork, sparks and oscillation from the primary shot. The [Chrome](proofs/expedition-flame-0ZkFo3p8/chrome.webp) and [Metal](proofs/expedition-flame-0ZkFo3p8/metal.webp) grids show those three cases from top to bottom, at 22%, 37% and 52% of the flight clock. For comparison the middle row sends one split ember along the same route from Rook’s staff. In combat the two smaller embers leave the first target.
+
+Set FIELD_FLAME_STUDY=1 on the profile benchmark in Chrome or on Mac with FIELD_BENCHMARK=1. The first version used a fixed launch point and the second tried to cast without equipping Rook’s staff. The final study waits for his release signal. Run scripts/field_flight_test.gd headless to check which shape each recipient gets, including reduced motion. The impact, support, bloom and audio mix tests, 880 client tests and the client build passed.
+
 ## December 24 · Rounded wrist guards
 
 On Alden, the highlight across [the old cuff](proofs/expedition-resources-X9wMAJIj/bracers.webp) broke at every flat face. The [Chrome](proofs/expedition-guards-dW7ZH2xy/chrome.webp) and [Metal](proofs/expedition-guards-dW7ZH2xy/metal.webp) close-ups now show continuous highlights across the curved plates. Leather straps have a turned edge and the metal bands have beveled rims. The same shading applies to the round parts of collar pins. The rigid ornaments and fingers still have visible angular edges.
