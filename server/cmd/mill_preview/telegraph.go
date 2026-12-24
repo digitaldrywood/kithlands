@@ -92,6 +92,7 @@ func (f *fieldSession) orderedBlasts() []*foeState {
 }
 
 type impactSequence struct {
+	started   bool
 	balance   talentFractions
 	loss      int
 	recovered int
@@ -104,7 +105,8 @@ func (seq impactSequence) netLoss() int {
 }
 
 func (seq *impactSequence) add(f *fieldSession, j int, e *foeState, power int, guarded bool) int {
-	if seq.loss == 0 {
+	if !seq.started {
+		seq.started = true
 		seq.balance = f.talentBalance(j)
 		if seq.intercede == 0 {
 			seq.intercede = f.Cooldowns["intercede:"+f.Lineup[j]]
@@ -193,7 +195,9 @@ func (party *impactParty) blast(f *fieldSession, e *foeState, shield float64) (d
 		if hit {
 			guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())
 			damage[j] = party[j].add(f, j, e, power, guarded)
-			party.previewRipple(f, j, e, guarded)
+			if damage[j] > 0 {
+				party.previewRipple(f, j, e, guarded)
+			}
 		}
 	}
 	return damage

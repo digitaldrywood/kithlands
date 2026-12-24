@@ -632,6 +632,37 @@ func TestTalentSaveWithSpecialty(t *testing.T) {
 	}
 }
 
+func TestTalentGuardedChipDamage(t *testing.T) {
+	f := fresh(t)
+	f.Shield = 5
+	enemy := &f.Foes[0]
+	track := f.Masteries["alden"]
+	track.Lessons[f.rules.Mastery.Trees.Classes["cleave"].Slot] = 1
+	f.Masteries["alden"] = track
+	total := 0
+	for hit := 1; hit <= 100; hit++ {
+		f.Progress.HP[tank] = 10
+		before := f.talentBalance(tank)
+		var forecast impactSequence
+		first := forecast.add(f, tank, enemy, 1, true)
+		second := forecast.add(f, tank, enemy, 1, true)
+		if before != f.talentBalance(tank) || first+second != forecast.netLoss() || second == 0 && first == 0 {
+			t.Fatalf("hit %d invalid forecast %d then %d", hit, first, second)
+		}
+		key := "intercede:alden"
+		f.Cooldowns[key] = 1
+		f.applyHit(enemy, tank, 1, true, "", -1)
+		lost := 10 - f.Progress.HP[tank]
+		if lost != first || (f.Cooldowns[key] > 0) != (lost == 0) {
+			t.Fatalf("hit %d expected %d, took %d with Intercede remaining %v", hit, first, lost, f.Cooldowns[key])
+		}
+		total += lost
+	}
+	if total != 94 {
+		t.Fatalf("Hold the ford took %d damage from 100 guarded hits, want 94", total)
+	}
+}
+
 func TestTalentHealthAndBossEffects(t *testing.T) {
 	f := fresh(t)
 	f.awardXP(350)

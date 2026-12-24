@@ -904,9 +904,7 @@ func (f *fieldSession) healingImpactAt(i, target, hp, amount int, balance *talen
 }
 
 func (f *fieldSession) mitigate(victim, hp, amount int, heavy, guarded bool, balance *talentFractions) int {
-	if amount <= 1 {
-		return 1
-	}
+	amount = max(1, amount)
 	var rate float64
 	if resolve := f.talent(victim, "resolve"); resolve > 0 && hp*2 < f.member(f.Progress, victim).MaxHP {
 		rate += resolve
@@ -917,7 +915,7 @@ func (f *fieldSession) mitigate(victim, hp, amount int, heavy, guarded bool, bal
 	if guarded {
 		rate += f.talent(victim, "block")
 	}
-	return max(1, amount-f.scaleTalent(victim, guardReduction, amount, rate, balance))
+	return max(0, amount-f.scaleTalent(victim, guardReduction, amount, rate, balance))
 }
 
 func (f *fieldSession) inChallengeReach(e *foeState, i int) bool {

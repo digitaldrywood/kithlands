@@ -1234,6 +1234,9 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	incoming := f.hitValue(e, victim, f.Progress.HP[victim], power, heavy, f.guarded(victim), nil)
 	amount := f.absorbIntercede(victim, incoming)
 	absorbed := incoming - amount
+	if incoming == 0 {
+		absorbed = 1
+	}
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
 	if f.rallying && victim == f.Leader && heavy && amount > 0 && !f.guarded(victim) {
@@ -1280,7 +1283,9 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 		}
 	}
 	f.events = append(f.events, impact)
-	f.ripple(victim)
+	if amount > 0 {
+		f.ripple(victim)
+	}
 	if f.Progress.HP[f.Leader] > 0 {
 		return false
 	}
