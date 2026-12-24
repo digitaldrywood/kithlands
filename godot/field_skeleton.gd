@@ -807,7 +807,7 @@ func _pace(dt: float, motion: float) -> void:
 				if absf(height_gap) > .008:
 					_pivot_side = signf(height_gap)
 			_pivot_height = _legs[int(_pivot_side > 0.)].last_goal.y
-			_pivot_rate = clampf(absf(yaw) / maxf(dt, .001) * .61, 3.0, 4.9)
+			_pivot_rate = 4.9 if job.turning else clampf(absf(yaw) / maxf(dt, .001) * .61, 3.0, 4.9)
 			_pivot_step = minf(.5, dt * _pivot_rate)
 			_pivot_weight = clampf(absf(_pivot_angle) * 1.5, .47, 1.)
 			_replant = false

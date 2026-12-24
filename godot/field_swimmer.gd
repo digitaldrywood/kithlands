@@ -20,7 +20,7 @@ func bind(rig: Node3D, tail: MeshInstance3D, bones: Skeleton3D) -> void:
 	_tail = tail.position
 	var fin: Node3D = tail.get_node("Fluke")
 	_fluke = fin.position
-	attach(tail, fin, bones, AABB(Vector3(-1.2, -.5, -1.2), Vector3(2.4, 2.6, 2.4)))
+	attach(tail, fin, bones, AABB(Vector3(-1.2, -.5, -1.25), Vector3(2.4, 2.6, 2.45)))
 
 
 static func attach(tail: MeshInstance3D, fin: Node3D, bones: Skeleton3D, bounds: AABB) -> void:

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Facing the harvest
+
+[Alden gathering 170 degrees behind him](proofs/expedition-harvest-EiBDTS2Y/gather.webp) shows Metal above Chrome at 60 Hz. These are fixed animation samples on different terrain. The hero turns first, then reaches down, closes his fingers and rises. For turns greater than 45 degrees the job clock now waits for the pivot. Server awards and timing are unchanged. Run FIELD_PROFILE=1 FIELD_GATHER_TURN=1 with PROFILE_OUT on the embedded Mac profile and node client/e2e/expedition-turn.mjs 24727 --hero=alden --gather-turn on a profile export.
+
+The field_limb_test.gd --gather-turn checks covered both directions and interruptions for all nine races at 30, 60 and 120 Hz. Maximum measured angular speed was 7.25 radians per second and planted ankle drift remained below 5.3 mm. The full limb check passed 38 builds. The field_swim_test.gd route also exposed Fenn’s tail extending 6.54 mm outside the rear visibility bound during knockdown and recovery. Extending only that side by 5 cm kept all sampled vertices inside across four builds and five grades. Separately, field_jump_test.gd exposed a Nightfin slip after a landing and short pause. The isolated interrupted-turn check did not reproduce it.
+
 ## December 23 · Bright reef lamps
 
 At 1546d55b the compatibility renderer reduces green spill from strong lamps in Saltwind. The [two-second](proofs/expedition-reef-NbIAJTXG/reef2.webp) and [eight-second](proofs/expedition-reef-NbIAJTXG/reef8.webp) views show Metal on the left and Chrome on the right. Repeat the reef lamps study with FIELD_CONFLUENCE=1 and FIELD_TIDE_CLOCK=2 or 8. The comparison matched eight camera poses at [two](proofs/expedition-reef-NbIAJTXG/angles2.jsonl) and [eight](proofs/expedition-reef-NbIAJTXG/angles8.jsonl) seconds. Both renderer modes passed all 72 samples in field_region_climate_test.gd.

@@ -502,6 +502,7 @@ func _tour() -> void:
 	var jump_study := false
 	var jump_views := ["side", "rear", "play"]
 	var jump_modes := ["standing", "moving"]
+	var gather_turn := OS.get_environment("FIELD_GATHER_TURN") == "1"
 	var retarget := OS.get_environment("FIELD_RETARGET") == "1"
 	var strike_turn := retarget
 	var air_strike := false
@@ -535,6 +536,7 @@ func _tour() -> void:
 		final_study = "finisher_study=1" in flags
 		mend_study = "mend_study=1" in flags
 		brake_turn = "brake_turn=1" in flags
+		gather_turn = "gather_turn=1" in flags
 		jump_study = "jump_study=1" in flags
 		if jump_study:
 			for view in jump_views:
@@ -666,7 +668,7 @@ func _tour() -> void:
 			return
 		climate_fronts = fronts
 		benchmark = true
-	benchmark = benchmark or retarget or _tones or _backing or frontline or chord_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
+	benchmark = benchmark or gather_turn or retarget or _tones or _backing or frontline or chord_study or mend_study or final_study or quivers or court_flight or _beyond or _roots or _rails or _foundations or _banks or caches or patrol_sites or bounce or goblin_fit or newt_fit or lockjaw_fit
 	var wildlife := exhibit in ["1", "pack", "footing", "wings"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -681,6 +683,9 @@ func _tour() -> void:
 		return
 	if jump_study:
 		await _jump_study(jump_views, jump_modes)
+		return
+	if gather_turn:
+		await _gather_turn()
 		return
 	if brake_turn:
 		await _brake_turn()
@@ -1231,6 +1236,57 @@ func _jump_study(views: Array, modes: Array) -> void:
 			game._clear_travel_view()
 		if modes == ["standing"]:
 			return
+
+
+func _gather_turn() -> void:
+	game.set_process(false)
+	game.hud.hide()
+	game.sky.hide()
+	var actor = game.actors[game.state.party[int(game.state.leader)].id]
+	actor.set_process(false)
+	actor.goal = actor.position
+	actor.rotation.y = 0.
+	actor.facing_target = false
+	for tick in 60:
+		actor._process(1. / 60.)
+	var yaw := deg_to_rad(170.)
+	var spot: Vector3 = actor.position + Vector3.BACK.rotated(Vector3.UP, yaw) * .84
+	var center: Vector3 = actor.position.lerp(spot, .24) + Vector3.UP * .89
+	game.camera.position = center + Vector3(3.25, 1.15, -1.65)
+	game.camera.look_at(center)
+	actor.collect({"kind": "gather", "work_spot": spot})
+	var job = actor.bones.job
+	var peak := 0.
+	var weight := 0.
+	var reach := 0.
+	var aligned := true
+	var frame := 0
+	for tick in 121:
+		if tick:
+			var before: float = actor.rotation.y
+			actor._process(1. / 60.)
+			peak = maxf(peak, absf(angle_difference(before, actor.rotation.y)) * 60.)
+			weight = maxf(weight, job.weight)
+			reach = maxf(reach, job.pick * job.weight)
+			if job.pick * job.weight > .01 and absf(angle_difference(actor.rotation.y, yaw)) > .1:
+				aligned = false
+		if tick not in [0, 4, 8, 12, 16, 20, 25, 32, 42, 54, 65, 82, 120]:
+			continue
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var label := "gather%d" % frame
+		_capture_motion(label, {
+			"tick": tick, "yaw": actor.rotation.y, "peak": peak, "aligned": aligned,
+			"weight": job.weight, "max_weight": weight, "reach": reach, "pick": job.pick
+		})
+		if OS.has_feature("web"):
+			await _wait_for_capture(label)
+		frame += 1
+	if not OS.has_feature("web"):
+		if not aligned or peak > 10.01 or weight < .99 or reach < .96 or job.weight > 0. or absf(angle_difference(actor.rotation.y, yaw)) > .1:
+			push_error("Invalid gather turn")
+			_failed = true
+		await game.shutdown(int(_failed))
 
 
 func _brake_turn() -> void:

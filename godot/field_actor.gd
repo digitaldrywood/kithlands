@@ -919,6 +919,7 @@ func _process(dt: float) -> void:
 	var weight := smoothstep(.045, .94 if hostile else 1.6, speed)
 	motion = lerpf(motion, weight, 1. - exp(-dt * (17. if weight > motion else 11.)))
 	var working := false
+	var work_turn := false
 	var direction := aim - position if facing_target else goal - origin
 	var steering := manual_heading != Vector3.ZERO
 	if not facing_target and (_manual_segment or steering):
@@ -935,9 +936,16 @@ func _process(dt: float) -> void:
 		# Keep the confirmed action queued while interpolation closes the last
 		# span. The work timer only runs once the displayed boots arrive.
 		var arrived := not jumping and position.distance_squared_to(_work_origin) <= .0225
-		working = bones.job.advance(dt, gathering, covered, down or attack > 0. or moved, arrived)
-		if working and not down:
-			direction = bones.job.focus - position
+		var cancel := down or attack > 0. or moved
+		var toward: Vector3 = bones.job.focus - position
+		var bearing := Vector2(toward.z, toward.x)
+		var align := arrived and not cancel and bearing.length_squared() > .0009
+		var gap := absf(angle_difference(rotation.y, bearing.angle())) if align else 0.
+		work_turn = bones.job.face(gathering, covered, align, gap, bones._pivot_step < 1.)
+		working = bones.job.advance(dt, gathering, covered, cancel, arrived and not work_turn)
+		working = working or work_turn
+		if working and not cancel:
+			direction = toward
 		_wind = lerpf(_wind, float(_charge and not down), 1. - exp(-dt * 8.5))
 		bones.charge = _wind
 	# A short step can finish before the hips have turned. Keep the
@@ -1050,8 +1058,10 @@ func _process(dt: float) -> void:
 			rotation.y = lerp_angle(rotation.y, facing, minf(1., portion))
 		elif patrolling:
 			rotation.y = rotate_toward(rotation.y, target, dt * PATROL_TURN_RATE[kind])
-		elif hostile or working:
+		elif hostile:
 			rotation.y = target
+		elif working:
+			rotation.y = rotate_toward(rotation.y, facing, dt * 7.25)
 		elif attack > 0.:
 			var release := 1. - smoothstep(.05, .95, bones._plant)
 			rotation.y = rotate_toward(rotation.y, target, dt * STRIKE_TURN_RATE * release)
@@ -1125,7 +1135,7 @@ func _process(dt: float) -> void:
 	var brace := smoothstep(.04, .45, _loss) * (1. - smoothstep(.6, 1., _loss))
 	bones.push_up = move_toward(bones.push_up, 0. if down else brace, dt * 7.)
 	bones.engaged = facing_target
-	bones.steering = steering or listening
+	bones.steering = steering or listening or (work_turn and absf(angle_difference(prior_yaw, rotation.y)) > .001)
 	if not listening:
 		bones.speaker = Vector3.INF
 	var contact: bool = bones.sample_swing(previous, attack)

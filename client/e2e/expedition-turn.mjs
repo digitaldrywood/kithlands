@@ -642,8 +642,9 @@ for (const [hero, skill] of subjects) {
       continue;
     }
     const brake = process.argv.includes("--brake-turn");
-    if (brake || process.argv.includes("--strike-turn")) {
-      const prefix = brake ? "brake" : "strike";
+    const gather = process.argv.includes("--gather-turn");
+    if (brake || gather || process.argv.includes("--strike-turn")) {
+      const prefix = brake ? "brake" : gather ? "gather" : "strike";
       await page.addInitScript(() => {
         window.benchmarkCaptured = "";
       });
@@ -691,6 +692,17 @@ for (const [hero, skill] of subjects) {
             "Lost footing at " + tick,
           );
         assert(Math.abs(poses.at(-1).yaw - Math.PI / 2) < 0.002);
+      } else if (gather) {
+        const end = JSON.parse(frames.at(-1).slice(frames.at(-1).indexOf("{")));
+        assert.equal(end.tick, 120);
+        assert(end.peak <= 10.01, "Excessive rotation before gathering");
+        assert(end.aligned, "Reached before facing the gather spot");
+        assert(
+          end.max_weight >= 0.99 && end.reach >= 0.96,
+          "Missed the gather",
+        );
+        assert.equal(end.weight, 0, "Gather did not return to rest");
+        assert(Math.cos(end.yaw - (170 * Math.PI) / 180) >= Math.cos(0.1));
       } else if (retarget) {
         const end = JSON.parse(frames.at(-1).slice(frames.at(-1).indexOf("{")));
         assert.equal(end.contacts, 1);

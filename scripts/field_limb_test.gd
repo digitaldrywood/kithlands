@@ -52,6 +52,100 @@ func _collect(actor: Node3D, label: String) -> void:
 	_check(job.weight == 0. and actor.attire.relics.hand.visible, label + " failed to restow tool")
 
 
+func _gather_turn(actor: ACTOR, label: String, hz: int, side: float) -> void:
+	var dt := 1. / hz
+	var bones: Skeleton3D = actor.bones
+	var job = bones.job
+	for tick in 12:
+		actor._process(dt)
+	var direction := actor.basis.z.normalized().rotated(Vector3.UP, side * deg_to_rad(170.))
+	var start := actor.position
+	var site := {"kind": "gather", "work_spot": start + direction * .84}
+	var planted := {}
+	for leg in bones._legs:
+		planted[leg.foot] = bones.to_global(bones.get_bone_global_pose(leg.foot).origin)
+	var supports := 0
+	var gap := 0.
+	var peak := 0.
+	var drift := 0.
+	var lift := 0.
+	var reached := false
+	var closed := false
+	actor.collect(site)
+	for tick in 2 * hz:
+		var yaw := actor.rotation.y
+		actor._process(dt)
+		var speed := absf(angle_difference(yaw, actor.rotation.y)) / dt
+		peak = maxf(peak, speed)
+		if bones._legs and (speed > .1 or bones._pivot_step < 1.):
+			var support := INF
+			for leg in bones._legs:
+				var local := bones.get_bone_global_pose(leg.foot).origin
+				lift = maxf(lift, local.y)
+				support = minf(support, local.y)
+				if leg.last_goal.y < .12:
+					var ankle := bones.to_global(local)
+					if planted.has(leg.foot):
+						supports += 1
+						drift = maxf(drift, ankle.distance_to(planted[leg.foot]))
+					else:
+						planted[leg.foot] = ankle
+				else:
+					planted.erase(leg.foot)
+			gap = maxf(gap, support - .114)
+		if job.pick > .965 and bones._release > .72:
+			var hand := _point(actor, "WristL", Vector3(-.024, -.355, .132)) - actor.global_position
+			reached = reached or (
+				hand.y > .045 and hand.y < .26
+				and hand.dot(direction) > .46 and absf(hand.cross(direction).y) < .24
+			)
+		if reached and bones._release < .2 and job.weight > .8:
+			closed = true
+	var case := "%s %d Hz %+.0f°" % [label, hz, side * 170.]
+	print(case, " gather turn ", peak, " rad/s, support ", drift, " m, lift ", lift, " gap ", gap)
+	_check(peak <= 10.01 and actor.basis.z.dot(direction) > .999, case + " snapped or missed harvest")
+	_check(
+		not bones._legs or (supports > 0 and gap < .006 and lift > .134 and drift < .006),
+		case + " lost support during harvest turn"
+	)
+	_check(reached and closed, case + " missed harvest reach")
+	_check(
+		actor.position == start and bones._pivot_step == 1.
+		and job.weight == 0. and actor.attire.relics.hand.visible,
+		case + " did not settle after harvest"
+	)
+	for tick in roundi(.5 * hz):
+		actor._process(dt)
+	var rear := direction.rotated(Vector3.UP, -side * deg_to_rad(170.))
+	actor.collect({"kind": "gather", "work_spot": start + rear * .84})
+	for tick in roundi(.1 * hz):
+		actor._process(dt)
+	_check(actor.basis.z.dot(direction) < .98 and actor.basis.z.dot(rear) < .98, case + " missing interruptible turn")
+	actor.goal = start + direction
+	for tick in hz:
+		actor._process(dt)
+	_check(job._tail == 0. and job.weight == 0. and job._elapsed == 0., case + " interrupted harvest played")
+
+
+func _gather_turns(roster: Array, classes: Dictionary) -> void:
+	for hero in roster:
+		var card: Dictionary = classes[hero.paths[0]].duplicate()
+		card.hero_id = hero.id
+		card.starter_armor = card.get("starter_armor", card.armor_type)
+		for hz: int in [30, 60, 120]:
+			for side in [-1., 1.]:
+				var actor := ACTOR.new()
+				root.add_child(actor)
+				actor.spawn({"hero_id": hero.id, "id": "0", "x": 0., "z": 0.}, false)
+				actor.set_process(false)
+				actor.rotation.y = 0.
+				actor.attire.refresh([], card.role, card.title, card)
+				actor.bones._time = 0.
+				_gather_turn(actor, hero.id, hz, side)
+				actor.free()
+	print("%d gathering turns and interruptions, %d failures" % [roster.size() * 6, failures])
+
+
 func _swing(actor: Node3D, label: String) -> void:
 	var bones: Skeleton3D = actor.bones
 	var start := actor.global_position
@@ -445,6 +539,10 @@ func _run() -> void:
 		return
 	var recovery_only := "--recover-turn" in OS.get_cmdline_user_args()
 	if not recovery_only:
+		_gather_turns(roster, classes)
+		if "--gather-turn" in OS.get_cmdline_user_args():
+			quit(int(failures > 0))
+			return
 		_braking()
 	var count := 0
 	var recovered := 0

@@ -40,6 +40,7 @@ var _surface := 0.
 var _part := SurfaceTool.new()
 var _mode := ""
 var _tail := 0.
+var turning := false
 var _elapsed := 0.
 var _pending := false
 var _pouch: MeshInstance3D
@@ -117,6 +118,7 @@ func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> v
 	_tool.rotation = Vector3.ZERO
 	_surface = 0.
 	_elapsed = 0.
+	turning = false
 	focus = target
 	_tail = seconds
 	_pending = deferred
@@ -446,6 +448,20 @@ func finish(kind: String, target: Vector3, deferred := false) -> void:
 		_tail = .10
 
 
+func ready(channel: bool, menu: bool) -> bool:
+	return channel or (_tail > 0. and not (_pending and menu))
+
+
+func face(channel: bool, menu: bool, available: bool, angle: float, stepping: bool) -> bool:
+	if not available or _elapsed > 0. or not ready(channel, menu):
+		turning = false
+	elif turning:
+		turning = angle > .025 or stepping
+	else:
+		turning = angle > PI * .25
+	return turning
+
+
 func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true) -> bool:
 	if cancel:
 		_tail = 0.
@@ -454,7 +470,7 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 		_pouch.hide()
 	if not menu:
 		_pending = false
-	var active := not cancel and arrived and (channel or (_tail > 0. and not _pending))
+	var active := not cancel and arrived and ready(channel, menu)
 	if active:
 		_tail = maxf(0., _tail - dt)
 		_elapsed += dt
