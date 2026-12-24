@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Cinder Rain
+
+At 06d8a817 the Ember Mage’s Wildfire reaches its first victim before two embers fly from that spot. The server resolves the damage in the original update. [Rook’s cast, split and impacts](proofs/expedition-cinders-qJpW0u1z/fork.webp) show simultaneous branches. The [regular HUD](proofs/expedition-cinders-qJpW0u1z/hud.webp) can cover a secondary victim. The left enemy is partly hidden by leaves even in the rotated view. Secondary target visibility still needs work.
+
+Run node client/e2e/expedition-party-battle.mjs 24647 --cinders --spread. Chrome also passed --cinders, --cinders --reduced, --cinders --draw and --relay. WebKit passed the Cinder Rain event order check at a lower camera angle. TestCinderDrill checks the source and recipients of both hits. scripts/field_flight_test.gd covers moving targets, warps, replacements, reduced motion and sequential arrows. The impact and audio mix tests passed, as did the nine Mac starts and reloads. The earlier full server suite passed before the new hit metadata. The new targeted Wildfire, technique and ricochet tests passed separately.
+
 ## December 23 · Timber lodge and quarry entrance
 
 Compare the [old](proofs/expedition-reef-7TEgifls/lodge.webp) and [repaired](proofs/expedition-lodge-Rp8Tz5My/repaired.webp) second island at FIELD_TIDE_CLOCK=2 with FIELD_CONFLUENCE=1. Metal is on the left and Chrome is on the right. The two models used the same key. Loading the homeland kit replaced an entire house with Brin’s carved entry. Unloading that kit could remove the house on the web. 7ab60da2 renames the relief QuarryPortal. The geometry bytes are identical and python3 scripts/rebuild_field_art.py --only region_origins reproduced the file. The near view’s mean absolute luma difference fell from 15.71 to 10.91. Both versions of the house now have a roof, timbers, door and windows. Underwater highlights still differ.
