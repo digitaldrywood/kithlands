@@ -2387,7 +2387,7 @@ func _clearance(at: Vector3, toward_eye: Vector3, skip: Node3D = null) -> float:
 	return elevation
 
 
-static func _blocks_view(eye: Vector3, anchor: Vector3, feet: Vector3, size: Vector3, hidden: bool) -> bool:
+static func _blocks_view(eye: Vector3, anchor: Vector3, feet: Vector3, size: Vector3, hidden: bool, radius := 0.) -> bool:
 	var line := Vector2(eye.x - anchor.x, eye.z - anchor.z)
 	var length := line.length()
 	if length < .01:
@@ -2397,6 +2397,7 @@ static func _blocks_view(eye: Vector3, anchor: Vector3, feet: Vector3, size: Vec
 	var margin := .16 if hidden else 0.
 	if along < .4 - margin or along > length + .28 + margin:
 		return false
+	margin += radius * minf(along / length, 1.)
 	if absf(offset.cross(line)) / length > .48 * size.x + margin:
 		return false
 	var height := lerpf(anchor.y, eye.y, minf(along / length, 1.)) - feet.y
@@ -2428,10 +2429,13 @@ func _clear_travel_view() -> void:
 		)
 		guardian.rig.visible = not hidden
 		guardian.shadow.visible = not hidden
+	var face := Vector3.INF
+	if traveling and leader.bones and (leader.social.posing() or leader.jumping):
+		face = leader.bones.face_position()
 	hud.guide_faces.clear()
 	for land in [region, frontier, wilderness]:
 		if land.visible:
-			_clear_bystanders(land.residents.locals, anchor, traveling)
+			_clear_bystanders(land.residents.locals, anchor, traveling, face)
 	if traveling and hud.visible and region.visible:
 		var station: Rect2 = region.residents.fellow.station_screen_rect(camera, state.available)
 		if station.has_area():
@@ -2443,7 +2447,7 @@ func _clear_travel_view() -> void:
 	hud.position_guide()
 
 
-func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
+func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool, hero_face := Vector3.INF) -> void:
 	for entry in locals:
 		var rig: Node3D = entry.rig
 		if not rig.visible:
@@ -2464,6 +2468,8 @@ func _clear_bystanders(locals: Array, anchor: Vector3, traveling: bool) -> void:
 				covered = true
 			if not entry.get("speaking", false):
 				covered = covered or _blocks_view(camera.position, anchor, rig.position, size, hidden)
+				if not covered and hero_face.is_finite():
+					covered = _blocks_view(camera.position, hero_face, rig.position, rig.scale, hidden, .16)
 			if not covered and rig.position.distance_squared_to(camera.position) < 12. and entry.has("prop"):
 				var prop: MeshInstance3D = entry.prop
 				if prop.visible and prop.mesh:

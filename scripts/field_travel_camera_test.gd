@@ -57,6 +57,10 @@ func _run() -> void:
 	game.stable.toggle()
 	while game.state.mount.riding:
 		await process_frame
+	var landing := create_timer(1.)
+	while not hero._seat_pose.is_empty() and landing.time_left > 0.:
+		await process_frame
+	_check(hero._seat_pose.is_empty(), "Dismount never landed")
 	await create_timer(.45).timeout
 	_check(game.orbit == align, "Dismount changed orbit")
 	direction = ally.position - hero.position
@@ -349,6 +353,13 @@ func _bystanders(game) -> void:
 	game._clear_bystanders([person], anchor, true)
 	_check(person.body.visible and person.contact.visible, "Host missing after orbit")
 	rig.position = nearby
+	var face := anchor + Vector3(.18, .40, .1)
+	game._clear_bystanders([person], anchor, true, face)
+	_check(not person.body.visible and not person.contact.visible, "Host obscured a seated hero")
+	person.speaking = true
+	game._clear_bystanders([person], anchor, true, face)
+	_check(person.body.visible, "Lost the speaker during dialogue")
+	person.erase("speaking")
 	game.hud.hide()
 	game._clear_bystanders([person], anchor, true)
 	_check(not person.body.visible, "Host blocked photo mode")
