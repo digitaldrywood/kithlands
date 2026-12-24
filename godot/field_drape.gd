@@ -3,7 +3,20 @@ extends RefCounted
 ## while heavy cloth carries a turn out past the wearer's shoulders.
 const FINISH := preload("res://field_finish.gd")
 const CLOTH_DROP := "min(max(0.0, gap - edge) * sag, gap - 0.002)"
-const FOLDS := """
+const BANK := """
+uniform vec4 fabric_grade = vec4(0.);
+uniform float fabric_deck = 0.;
+vec4 fabric_plane(vec4 plane, mat4 model, vec3 vertex) {
+	if (fabric_grade.w > 0.) {
+		vec3 world = (model * vec4(vertex, 1.)).xyz;
+		float ramp = dot(world.xz, fabric_grade.xy) + fabric_grade.z;
+		world.y = clamp(ramp, 0., fabric_grade.w) + fabric_deck;
+		plane.w = -dot(world, plane.xyz);
+	}
+	return plane * model;
+}
+"""
+const FOLDS := BANK + """
 uniform vec3 draft = vec3(0.0);
 uniform vec3 trailing = vec3(0.0);
 uniform vec4 bank_plane = vec4(0.0);
@@ -42,7 +55,7 @@ void fold(inout vec3 p, inout vec3 normal, float length_ratio, mat4 model) {
 	normal.y += dot(normal, p-rest)*1.56;
 	normal.x += normal.z*(.17*sway + .26*sign(p.x)*roll);
 	if(settled > 0.) {
-		vec4 local_plane = bank_plane * model;
+		vec4 local_plane = fabric_plane(bank_plane, model, p);
 		float gap = dot(local_plane, vec4(p, 1.));
 		float sag = settled * smoothstep(.12, .94, h);
 		float edge = .024 + .012 * sin(rest.x * 31. + h * 4.);
@@ -294,12 +307,16 @@ func _tresses(head: MeshInstance3D, kind: String) -> void:
 			return
 
 
-func settle(plane: Vector4, weight: float) -> void:
+func settle(plane: Vector4, weight: float, grade: Vector4, deck: float) -> void:
 	if _cape:
 		_cape.set_shader_parameter("bank_plane", plane)
+		_cape.set_shader_parameter("fabric_grade", grade)
+		_cape.set_shader_parameter("fabric_deck", deck)
 		_cape.set_shader_parameter("settled", weight)
 	for surface in _coat:
 		surface.set_shader_parameter("bank_plane", plane)
+		surface.set_shader_parameter("fabric_grade", grade)
+		surface.set_shader_parameter("fabric_deck", deck)
 		surface.set_shader_parameter("settled", weight)
 
 

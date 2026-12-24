@@ -71,6 +71,7 @@ const RING_HEIGHT := .07
 var shadow := MeshInstance3D.new()
 var _shadow_lift := 0.
 var _footprint_grade := Vector4.ZERO
+var _landing := LANDING.new()
 var goal: Vector3
 const LUNGE_PEAK := .69
 const THROW_PEAK := .48
@@ -1132,6 +1133,11 @@ func _process(dt: float) -> void:
 		var tipped := smoothstep(.29, 1., _loss)
 		shadow.position = Vector3.UP * deck + shadow.basis.x * (.64 * _rest_scale.y * tipped)
 		normal = Vector3(-shadow.basis.x.y, 1., -shadow.basis.z.y).normalized()
+		if _footprint_grade.w > 0. and kind != "fenn":
+			var reach := basis.x * (.53 * _rest_scale.y * tipped)
+			var center := position + reach
+			var slope := _surface_axes(center, ground.grade(position))
+			normal = Vector3(-slope.x.y, 1., -slope.z.y).normalized()
 		var bank := Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, normal), smoothstep(.0, .5, _loss))
 		var roll := Basis.from_euler(Vector3(.46 * sin(_loss * PI), 0., -1.56 * tipped))
 		rig.basis = Basis(bank) * roll * Basis.from_scale(_rest_scale)
@@ -1205,8 +1211,8 @@ func _process(dt: float) -> void:
 		var up := (global_basis * normal).normalized()
 		var plane := Vector4(up.x, up.y, up.z, -up.dot(global_position + Vector3.UP * deck_height))
 		var settled := smoothstep(.64, 1., _loss)
-		_drape.settle(plane, settled)
-		attire._hem.settle(plane, settled)
+		_drape.settle(plane, settled, _footprint_grade, deck_height)
+		attire._hem.settle(plane, settled, _footprint_grade, deck_height)
 	_drape.advance(dt, motion, bones.running())
 	attire.draft = _drape.hem
 	attire._hem.ride = 1. if mount else 0.
@@ -1267,15 +1273,13 @@ func _process(dt: float) -> void:
 		melee_recipient = null
 		melee_contact.emit(bones.to_global(wrist * tip))
 	if _loss > 0.:
+		_landing.prepare(self, normal)
 		if kind == "fenn":
 			# The wrist fin supports the swimmer briefly on the way up.
 			var hand: Transform3D = bones.get_bone_global_pose(bones._ids.WristR)
-			for point in FIN_CONTACTS:
-				var limit := normal.dot(rig.basis * (hand * point)) / normal.y
-				rig.position.y = maxf(rig.position.y, deck_height - limit)
-			var axis := rig.basis.transposed() * normal
-			var support := minf(LANDING.shoulder(self, axis), LANDING.glove(self, axis, hand))
-			rig.position.y = maxf(rig.position.y, deck_height - support / normal.y)
+			var support := minf(_landing.support(hand, FIN_CONTACTS), _landing.shoulder(self))
+			support = minf(support, _landing.glove(self, hand))
+			rig.position.y = maxf(rig.position.y, deck_height - support)
 			# Follow the chest as the twisting tail folds behind it. The
 			# contact patch stays on the sampled bank throughout recovery.
 			var tail: Vector3 = bones.get_bone_global_pose(bones._ids.Tail).origin
@@ -1284,7 +1288,7 @@ func _process(dt: float) -> void:
 			var mark: Vector3 = shadow.basis.x * chest.x + shadow.basis.z * chest.z
 			shadow.position = Vector3.UP * deck + mark * smoothstep(.18, .63, _loss)
 		else:
-			rig.position.y = LANDING.height(self, normal, deck_height)
+			rig.position.y = _landing.height(self, deck_height)
 
 	_project_contacts()
 
@@ -1497,15 +1501,20 @@ func _slope() -> void:
 			plane.subdivide_width = ceili(plane.size.x / .32) - 1 if bank else 0
 			plane.subdivide_depth = ceili(plane.size.y / .32) - 1 if bank else 0
 			patch.material_override.set_shader_parameter(&"footprint_grade", grade)
+	var t := _surface_axes(position, bank)
+	shadow.basis = t
+	ring.basis = t
+
+
+func _surface_axes(at: Vector3, bank: RefCounted) -> Basis:
 	var t := Basis.IDENTITY
 	if bank:
-		var p := Vector2(position.x, position.z)
+		var p := Vector2(at.x, at.z)
 		var axis := Vector2(basis.x.x, basis.x.z) * .53
 		t.x.y = (bank.height(p + axis) - bank.height(p - axis)) / 1.06
 		axis = Vector2(basis.z.x, basis.z.z) * .53
 		t.z.y = (bank.height(p + axis) - bank.height(p - axis)) / 1.06
-	shadow.basis = t
-	ring.basis = t
+	return t
 
 
 func _riding_normal(at: Vector3) -> Vector3:

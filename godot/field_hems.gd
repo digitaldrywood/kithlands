@@ -80,7 +80,7 @@ void drape(inout vec3 point, inout vec3 normal, mat4 model) {
 		float billow = smoothstep(.03,.26,abs(mix(delta.y,delta.w,side)));
 		point.y += loose*(.014*abs(hem_wake.x)+(.056+.091*billow)*hem_wake.z+.009*wave);
 		if (hem_contact > 0.) {
-			vec4 bank = hem_plane * model;
+			vec4 bank = fabric_plane(hem_plane, model, point);
 			vec3 up = normalize(bank.xyz);
 			float gap = dot(bank, vec4(point, 1.));
 			float weight = smoothstep(.21,.80,drop)*hem_settled;
@@ -112,6 +112,7 @@ uniform float strength;
 uniform bool linked;
 uniform bool wool;
 """
+	+ preload("res://field_drape.gd").BANK
 	+ LIFT
 	+ """
 void vertex() { drape(VERTEX, NORMAL, MODEL_MATRIX); }
@@ -207,10 +208,12 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 		_surfaces.append(mat)
 
 
-func settle(plane: Vector4, weight: float) -> void:
+func settle(plane: Vector4, weight: float, grade: Vector4, deck: float) -> void:
 	var contact := smoothstep(0., .5, weight)
 	for mat in _surfaces:
 		mat.set_shader_parameter("hem_plane", plane)
+		mat.set_shader_parameter("fabric_grade", grade)
+		mat.set_shader_parameter("fabric_deck", deck)
 		mat.set_shader_parameter("hem_contact", contact)
 		if _cloth:
 			mat.set_shader_parameter("hem_settled", weight)

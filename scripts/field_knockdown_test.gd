@@ -24,6 +24,8 @@ var rest_pose := ""
 var draped := INF
 var cloth_drop := Expression.new()
 var hem_drop := Expression.new()
+var edge_grade: RefCounted
+var edge_samples := 0
 
 
 func _initialize() -> void:
@@ -70,6 +72,18 @@ func _run() -> void:
 			outfits.append(kit)
 	if outfits.is_empty() or (all_outfits and outfits.size() != 38):
 		_fail("incomplete starter wardrobe")
+	if "--edges" in OS.get_cmdline_user_args():
+		edge_grade = preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.))
+		for row in outfits:
+			for offset in [-.75, 0., .75]:
+				for yaw in [0., PI]:
+					for edge in [8., 17.]:
+						_edge(row, edge + offset, yaw)
+		if edge_samples != outfits.size() * 108:
+			_fail("missing ramp edge poses")
+		print("Ramp samples %d minimum %.5f m resting error %.5f m" % [edge_samples, minimum, resting])
+		quit(int(failed))
+		return
 	if "--kest-hem" in OS.get_cmdline_user_args():
 		for row in outfits:
 			if row.id == "kest" and row.path == "chain":
@@ -380,6 +394,55 @@ func _check_hem(hero: Node3D, label: String, vertices: Dictionary, slope: Vector
 			_fail(label + " robe moved its planted edge through the bank")
 
 
+func _edge(row: Dictionary, distance: float, yaw: float) -> void:
+	var id: String = row.id
+	var sample := {"hero_id": id, "id": "0", "x": edge_grade.center.x + distance, "z": 0., "hp": 9}
+	var hero := ACTOR.new()
+	stage.add_child(hero)
+	var floor_grid := preload("res://field_footing.gd").new()
+	floor_grid.grades.append(edge_grade)
+	hero.ground = floor_grid
+	hero.spawn(sample, false)
+	hero.set_process(false)
+	hero.rotation.y = yaw
+	hero.bones._time = .0
+	hero.bones.footing = hero.shoe
+	row.hero_id = id
+	row.starter_armor = row.get("starter_armor", row.armor_type)
+	var kit := CAREERS.fitted(row) if equipped else []
+	hero.attire.refresh(kit, row.role, row.title, row)
+	var links: Array = hero.bones.find_children("*", "BoneAttachment3D", true, false)
+	var vertices := {}
+	for frame in 139:
+		if frame in [0, 30, 92]:
+			sample.hp = 0 if frame == 30 else 9
+			hero.update(sample, false, 0., null)
+		hero._process(1. / 60.)
+		if frame not in [40, 52, 60, 65, 84, 99, 106, 114, 124]:
+			continue
+		for link in links:
+			link.on_skeleton_update()
+		hero.bones._apply()
+		var gap := _gap(hero, vertices, Vector2.ZERO)
+		edge_samples += 1
+		minimum = minf(minimum, gap)
+		if frame == 84:
+			resting = maxf(resting, absf(gap))
+			var grade: Vector4 = edge_grade.parameters()
+			if hero._drape._cape.get_shader_parameter("fabric_grade") != grade:
+				_fail(id + " cloak missed the ramp")
+			for surface in hero.attire._hem._surfaces:
+				if surface.get_shader_parameter("fabric_grade") != grade:
+					_fail(id + " hem missed the ramp")
+		if not is_finite(gap) or gap < -.012 or (frame == 84 and gap > .012):
+			_fail("%s %s edge %.2f yaw %.2f frame %d gap %.5f" % [id, row.path, distance, yaw, frame, gap])
+	hero.free()
+
+
+func _edge_gap(point: Vector3) -> float:
+	return point.y - edge_grade.height(Vector2(point.x, point.z))
+
+
 func _blended_gap(part: MeshInstance3D, vertices: Dictionary, normal: Vector3) -> float:
 	var bones := part.get_parent() as Skeleton3D
 	var skin := part.skin
@@ -403,7 +466,7 @@ func _blended_gap(part: MeshInstance3D, vertices: Dictionary, normal: Vector3) -
 		var weights: PackedFloat32Array = surface[1]
 		for i in points.size():
 			var point := (second * points[i]).lerp(first * points[i], weights[4 * i])
-			low = minf(low, normal.dot(point))
+			low = minf(low, _edge_gap(point) if edge_grade else normal.dot(point))
 	return low
 
 
@@ -424,7 +487,7 @@ func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 			vertices[mesh] = pad
 		var foot: Transform3D = hero.rig.global_transform * hero.bones.get_bone_global_pose(leg.foot)
 		for point in foot * vertices[mesh]:
-			low = minf(low, normal.dot(point))
+			low = minf(low, _edge_gap(point) if edge_grade else normal.dot(point))
 	for part in hero.rig.find_children("*", "MeshInstance3D", true, false):
 		if not part.mesh or not part.layers or not part.is_visible_in_tree():
 			continue
@@ -453,6 +516,8 @@ func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 			vertices[part.mesh] = points
 		var pts: PackedVector3Array = part.global_transform * vertices[part.mesh]
 		if part.name == "FittedCloak" and hero._drape._cape.get_shader_parameter("settled"):
+			if edge_grade:
+				continue
 			var plane: Vector4 = hero._drape._cape.get_shader_parameter("bank_plane")
 			if part.material_override != hero._drape._cape or not Vector3(plane.x, plane.y, plane.z).is_equal_approx(normal.normalized()):
 				_fail("Fitted cloak lost its support plane")
@@ -464,7 +529,7 @@ func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 				_fail("Fitted cloak crossed the bank")
 			continue
 		for point in pts:
-			low = minf(low, normal.dot(point))
+			low = minf(low, _edge_gap(point) if edge_grade else normal.dot(point))
 	return low
 
 

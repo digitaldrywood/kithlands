@@ -67,10 +67,37 @@ const HEMS := {
 }
 
 
-static func _support(axis: Vector3, joint: Transform3D, marks: Array) -> float:
+var _vertical: Vector3
+var _gradient: Vector3
+var _level: float
+var _rise: float
+var _base: float
+
+
+func prepare(actor: Node3D, normal: Vector3) -> void:
+	var grade: Vector4 = actor._footprint_grade
+	var rig_space: Basis = actor.rig.basis.transposed()
+	_rise = 0.
+	if grade.w > 0.:
+		var slope := Vector3(grade.x, 0., grade.y)
+		_level = slope.dot(actor.position) + grade.z
+		if minf(absf(_level), absf(grade.w - _level)) < slope.length() * 3.:
+			_rise = grade.w
+			_base = clampf(_level, 0., _rise)
+			_gradient = rig_space * (actor.basis.transposed() * slope)
+			_vertical = rig_space * Vector3.UP
+			return
+	_vertical = rig_space * normal / normal.y
+
+
+func support(joint: Transform3D, marks: Array) -> float:
 	var low := INF
 	for mark in marks:
-		low = minf(low, axis.dot(joint * mark))
+		var point: Vector3 = joint * mark
+		var gap := _vertical.dot(point)
+		if _rise > 0.:
+			gap += _base - clampf(_level + _gradient.dot(point), 0., _rise)
+		low = minf(low, gap)
 	return low
 
 
@@ -97,57 +124,56 @@ static func _marks(mesh: Mesh, threshold: float) -> Array:
 	return points
 
 
-static func shoulder(actor: Node3D, axis: Vector3) -> float:
+func shoulder(actor: Node3D) -> float:
 	var bones: Skeleton3D = actor.bones
 	var sleeve: MeshInstance3D = actor.attire._costume.pieces.Right
 	var plate := sleeve.get_parent().get_node_or_null("FittedShoulders") as MeshInstance3D
 	var arm := bones.get_bone_global_pose(bones._ids.GloveR)
 	if plate and plate.mesh and plate.visible:
-		return _support(axis, arm * plate.transform, _marks(plate.mesh, .10))
+		return support(arm * plate.transform, _marks(plate.mesh, .10))
 	var trim: MeshInstance3D = actor.attire._costume.trims[1]
 	if not sleeve.visible or not trim.visible or not trim.mesh:
 		return INF
-	return _support(axis, arm * sleeve.transform * trim.transform, _marks(trim.mesh, .10))
+	return support(arm * sleeve.transform * trim.transform, _marks(trim.mesh, .10))
 
 
-static func glove(actor: Node3D, axis: Vector3, wrist: Transform3D) -> float:
+func glove(actor: Node3D, wrist: Transform3D) -> float:
 	var low := INF
 	var cuff: MeshInstance3D = actor.attire._anchors.R
 	if cuff.visible and cuff.mesh:
-		low = _support(axis, wrist * cuff.transform, _marks(cuff.mesh, .03))
+		low = support(wrist * cuff.transform, _marks(cuff.mesh, .03))
 	if not actor.attire._worn.has("hands"):
 		return low
 	var root: Node3D = actor.attire.relics.harness._root
 	var fitted := root.get_node("GloveR/WristR/FittedHands") as MeshInstance3D
 	if not fitted.mesh:
 		return low
-	return minf(low, _support(axis, wrist * fitted.transform, _marks(fitted.mesh, .03)))
+	return minf(low, support(wrist * fitted.transform, _marks(fitted.mesh, .03)))
 
 
-static func height(actor: Node3D, normal: Vector3, deck_height: float) -> float:
+func height(actor: Node3D, deck_height: float) -> float:
 	var kind: String = actor.kind
 	var bones: Skeleton3D = actor.bones
 	var armor: String = actor.attire._armor
 	var costume = actor.attire._costume
-	var axis: Vector3 = actor.rig.basis.transposed() * normal
-	var low := shoulder(actor, axis)
+	var low := shoulder(actor)
 	var shod: bool = actor.attire._worn.has("feet")
 	for leg in bones._legs:
 		var sole := bones.get_bone_global_pose(leg.foot)
 		if shod:
 			sole.basis = sole.basis.scaled_local(Vector3(leg.size, 1., leg.size))
-			low = minf(low, _support(axis, sole, FITTED))
+			low = minf(low, support(sole, FITTED))
 		else:
-			low = minf(low, _support(axis, sole, TOES.get(kind, BOOT)))
+			low = minf(low, support(sole, TOES.get(kind, BOOT)))
 	var wrist := bones.get_bone_global_pose(bones._ids.WristR)
-	low = minf(low, _support(axis, wrist, PALMS.get(kind, HAND)))
-	low = minf(low, glove(actor, axis, wrist))
+	low = minf(low, support(wrist, PALMS.get(kind, HAND)))
+	low = minf(low, glove(actor, wrist))
 	var arm := bones.get_bone_global_pose(bones._ids.GloveR)
 	var sleeve: MeshInstance3D = costume.pieces.Right
 	if sleeve.visible and sleeve.mesh and SLEEVES.has(armor):
-		low = minf(low, _support(axis, arm * sleeve.transform, SLEEVES[armor]))
+		low = minf(low, support(arm * sleeve.transform, SLEEVES[armor]))
 	elif sleeve.visible:
-		low = minf(low, axis.dot(arm * Vector3(.15, -.069, -.035)))
+		low = minf(low, support(arm, [Vector3(.15, -.069, -.035)]))
 	var coat: MeshInstance3D = costume.pieces.Coat
 	if coat.mesh:
 		var torso := bones.get_bone_global_pose(bones._ids.Traveler)
@@ -155,9 +181,10 @@ static func height(actor: Node3D, normal: Vector3, deck_height: float) -> float:
 		if cut == "Pinion":
 			# A feather can touch before the hand as Kest rolls upright.
 			var marks := _marks(costume.shapes[cut], .25)
-			low = minf(low, _support(axis, torso * coat.transform, marks))
+			low = minf(low, support(torso * coat.transform, marks))
 		elif HEMS.has(cut) and (cut == "Cloth" or not (costume.cut & 4)):
-			low = minf(low, _support(axis, torso * coat.transform, HEMS[cut]))
+			low = minf(low, support(torso * coat.transform, HEMS[cut]))
 		else:
-			low = minf(low, _support(axis, torso * coat.transform, _marks(coat.mesh, .10)))
-	return maxf(0., deck_height - low / normal.y) * smoothstep(.0, .08, actor._loss)
+			low = minf(low, support(torso * coat.transform, _marks(coat.mesh, .10)))
+	var lift := deck_height - low
+	return (lift if _rise > 0. else maxf(0., lift)) * smoothstep(.0, .08, actor._loss)

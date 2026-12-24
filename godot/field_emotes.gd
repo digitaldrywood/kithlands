@@ -66,8 +66,8 @@ func _cloth(actor, weight: float) -> void:
 	var up: Vector3 = actor.global_basis * Vector3(-slope.x.y, 1., -slope.z.y).normalized()
 	var deck: float = actor.ground.sample(actor.position) if actor.ground else 0.
 	var plane := Vector4(up.x, up.y, up.z, -up.dot(actor.global_position + Vector3.UP * deck))
-	actor._drape.settle(plane, weight)
-	actor.attire._hem.settle(plane, weight)
+	actor._drape.settle(plane, weight, actor._footprint_grade, deck)
+	actor.attire._hem.settle(plane, weight, actor._footprint_grade, deck)
 
 
 func _rotate(bones: Skeleton3D, id: int, pose: Vector3, weight: float) -> void:
