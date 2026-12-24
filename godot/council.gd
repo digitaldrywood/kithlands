@@ -181,7 +181,7 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 
 func _present() -> void:
 	var spoken: String = card.get("clue", "")
-	if not card.has("errand") and card.get("response", ""):
+	if not card.has("errand") and card.get("solved", false) and card.get("response", ""):
 		spoken = card.response
 	host.say(spoken if spoken else card.get("question", ""))
 	var face: Texture2D = host.texture if host.visible else HUD.SCROLL

@@ -460,7 +460,7 @@ func _run() -> void:
 	card = card.duplicate(true)
 	card.erase("quest")
 	card.clue = "A watch fire burns beside the bridge."
-	card.response = ""
+	card.response = "Pledges are optional."
 	card.solved = false
 	card.replies = [{"id":"detour:kest:accept", "label":"Accept quest"}]
 	panel.refresh({"council":card})
