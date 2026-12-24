@@ -51,6 +51,21 @@ func check_guardian(id: String) -> void:
 	source.free()
 
 
+func check_archive_bytes(archive: ZIPReader) -> void:
+	var files := archive.get_files()
+	for file in files:
+		var body := archive.read_file(file)
+		check(not body.is_empty(), file)
+		var source := FileAccess.get_file_as_bytes("res://" + file)
+		if file.ends_with(".import"):
+			source = source.get_string_from_utf8().get_slice("[deps]", 0).to_utf8_buffer()
+			var remap := ConfigFile.new()
+			check(remap.parse(body.get_string_from_utf8()) == OK, file)
+			var target: String = remap.get_value("remap", "path", "")
+			check(files.has(target.trim_prefix("res://")), "Missing " + target)
+		check(body == source, "Altered field asset " + file)
+
+
 func check_heroes(directory: String) -> void:
 	var index: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://hero_index.json")
@@ -69,7 +84,7 @@ func check_heroes(directory: String) -> void:
 			"boss", "goblin", "kiln_newt", "menagerie", "reef_mantis", "sentinels",
 			"slime", "sovereigns", "wolf", "buried", "region_vault", "verge", "crop", "plot"
 		]
-		var surfaces := ["lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]
+		var surfaces := ["pelt", "lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]
 		var tracks := ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]
 		var scenes := ["origin_base", "valley_tiles"]
 		for model in models:
@@ -82,17 +97,7 @@ func check_heroes(directory: String) -> void:
 			check(files.has("assets/%s.scn" % scene), "Missing scene " + scene)
 		var expected := 2 * (models.size() + surfaces.size() + tracks.size()) + scenes.size()
 		check(files.size() == expected, "Unexpected shared field archive entries")
-		for file in files:
-			var body := field.read_file(file)
-			check(not body.is_empty(), file)
-			var source := FileAccess.get_file_as_bytes("res://" + file)
-			if file.ends_with(".import"):
-				source = source.get_string_from_utf8().get_slice("[deps]", 0).to_utf8_buffer()
-				var remap := ConfigFile.new()
-				check(remap.parse(body.get_string_from_utf8()) == OK, file)
-				var target: String = remap.get_value("remap", "path", "")
-				check(files.has(target.trim_prefix("res://")), "Missing " + target)
-			check(body == source, "Altered field asset " + file)
+		check_archive_bytes(field)
 		field.close()
 		index.erase("region")
 		print("Verified ", files.size(), " shared field entries byte for byte")
@@ -106,15 +111,13 @@ func check_heroes(directory: String) -> void:
 		var archive := ZIPReader.new()
 		check(archive.open(path) == OK, path)
 		var remap := "assets/%s.glb.import" % id
-		var config := ConfigFile.new()
-		check(config.parse(archive.read_file(remap).get_string_from_utf8()) == OK, remap)
-		var scene: String = config.get_value("remap", "path", "")
-		var original := ConfigFile.new()
-		check(original.load("res://" + remap) == OK, remap)
-		check(scene == original.get_value("remap", "path"), remap)
-		var mesh := archive.read_file(scene.trim_prefix("res://"))
-		check(not mesh.is_empty() and mesh == FileAccess.get_file_as_bytes(scene), scene)
-		check(archive.get_files().size() == 2, "Unexpected dependency: " + id)
+		var files := archive.get_files()
+		check(files.has(remap), "Missing hero or mount " + id)
+		var textures := {"mount_ram": "fleece", "mount_drake": "plumage"}
+		if textures.has(id):
+			check(files.has("surfaces/%s.png.import" % textures[id]), "Missing coat for " + id)
+		check(files.size() == (4 if textures.has(id) else 2), "Unexpected dependency: " + id)
+		check_archive_bytes(archive)
 		archive.close()
 	print("Verified ", index.size(), " imported hero and mount scenes byte for byte")
 
