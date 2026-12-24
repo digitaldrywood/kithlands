@@ -104,6 +104,8 @@ func _terrain_kit() -> void:
 		templates.free()
 	_load_kit("frontier")
 	var exposed := _terrain_materials(_weather, _outdoor_kinds())
+	if _ground_family() == 1:
+		_outdoor_floors.Planks.set_shader_parameter("floor_lift", Vector2(.22, .13))
 	materials.Ground.set_shader_parameter("streamed_ground", _ground_family())
 	materials.Ground.set_shader_parameter("canopy_or_bed", null)
 	materials.Ground.set_shader_parameter("channel_level", WATER_LEVEL)

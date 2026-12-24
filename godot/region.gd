@@ -206,6 +206,9 @@ func _terrain_materials(weather: Node3D, floors: Array) -> Array:
 		var floor_finish: ShaderMaterial = base.duplicate(false)
 		if kind == "Planks":
 			floor_finish.set_shader_parameter("exterior_finish", true)
+			floor_finish.set_shader_parameter("floor_lift", Vector2(.04, .04))
+		elif kind == "Paving":
+			floor_finish.set_shader_parameter("floor_lift", Vector2(.09, -.23))
 		_outdoor_floors[kind] = floor_finish
 		weather.surfaces.append(floor_finish)
 	return _facades.values() + _outdoor_floors.values()

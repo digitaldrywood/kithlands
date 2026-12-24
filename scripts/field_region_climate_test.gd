@@ -371,12 +371,23 @@ func _check_floors(region: Region, kinds: Array) -> void:
 	for kind in kinds:
 		var base: ShaderMaterial = region.materials.Deck if kind == "Planks" else region.materials[kind]
 		_check(base.get_shader_parameter("deposits") in [null, Vector4.ZERO], kind + " leaked deposits into sheltered surfaces")
+		_check(base.get_shader_parameter("floor_lift") in [null, Vector2.ZERO], kind + " altered sheltered lighting")
 		var count := 0
 		for batch in region.get_children():
 			if not batch is MultiMeshInstance3D or batch.multimesh.mesh != region.library[kind]:
 				continue
 			var finish: ShaderMaterial = batch.material_override
 			_check(finish != base and _terrain_layer(finish) == layer, kind + " missed outdoor deposits")
+			var adjustment = finish.get_shader_parameter("floor_lift")
+			var lift: Vector2 = Vector2.ZERO if adjustment == null else adjustment
+			if kind == "Planks" and region.materials.Ground.get_shader_parameter("streamed_ground") == 1:
+				_check(lift.x > lift.y and lift.y > .08, "Crossing grain needs less lift in rain")
+			elif kind == "Planks":
+				_check(lift.x > 0. and lift.x < .08 and lift.y == lift.x, "Road planks inherited crossing brightness")
+			elif kind == "Paving":
+				_check(lift.x > 0. and lift.y < 0. and lift.y > -.31, "Vale stone lost its wet contrast")
+			else:
+				_check(lift == Vector2.ZERO, kind + " inherited a different floor finish")
 			_check(finish.get_shader_parameter("deck" if kind == "Planks" else "dressed"), kind + " lost finish")
 			count += batch.multimesh.instance_count
 		_check(count > 0, kind + " missing outdoor batch")

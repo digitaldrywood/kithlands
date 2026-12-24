@@ -34,6 +34,7 @@ uniform bool bridge_span;
 uniform bool wagon_span;
 uniform float vent_radius;
 uniform bool deck;
+uniform vec2 floor_lift = vec2(0.);
 uniform sampler2D lithic : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec2 course;
 varying vec4 cutting;
@@ -1562,7 +1563,7 @@ void fragment(){
 	// glTF and the procedural floor both supply linear vertex colours.
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.
 	if(OUTPUT_IS_SRGB){
-		float lift = habitat == 5 ? .57 : .31;
+		float lift = habitat == 5 ? .57 : .31 + mix(floor_lift.x, floor_lift.y, deposits.x);
 		if(foliage && !kelp && !canopy){
 			lift=mix(.81,.43,smoothstep(.012,.20,max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b))));
 		}else if(indoor_finish){
