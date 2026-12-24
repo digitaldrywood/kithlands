@@ -572,6 +572,35 @@ func TestHybridBloomThreatCarry(t *testing.T) {
 	}
 }
 
+func TestHybridIntercedeScaling(t *testing.T) {
+	f := marchingTrio(t)
+	equipMixedParty(t, f)
+	trainToVeteranLevel(f, 50)
+	if f.heroLevel(f.Lineup[healer]) != 50 || !f.signatures() {
+		t.Fatal("expected level 50 Oathkeeper with Intercede")
+	}
+	f.rest(&f.Progress)
+	f.Progress.HP[tank] = 2
+	f.castMend(50, false)
+	cards := f.boonCards()
+	const detail = "Blocks 50% of the next hit or 8 damage, whichever is greater. At least 1 damage gets through."
+	if len(cards) != 1 || cards[0].Name != "Intercede" || cards[0].Description != detail || f.hero(f.Lineup[healer]).Description != "Heal the party and shield the most injured ally. "+detail {
+		t.Fatalf("unexpected Intercede description %+v", cards)
+	}
+	for _, tc := range []struct{ hit, want int }{{1, 1}, {8, 1}, {13, 5}, {16, 8}, {17, 8}, {100, 50}, {500, 250}} {
+		hits := impactDamage{total: tc.hit + 20, first: tc.hit, firstAt: 1}
+		if got := f.predictedDamage(tank, hits.firstAt, hits); got != tc.want+20 {
+			t.Fatalf("Intercede forecast for %d then 20 was %d", tc.hit, got)
+		}
+		if got := f.intercedeDamage(tc.hit); got != tc.want {
+			t.Fatalf("Intercede reduced %d to %d, want %d", tc.hit, got, tc.want)
+		}
+	}
+	if f.absorbIntercede(tank, 100) != 50 || f.absorbIntercede(tank, 100) != 100 {
+		t.Fatal("Intercede should protect exactly one hit")
+	}
+}
+
 func TestHybridPledgeScaling(t *testing.T) {
 	f := marchingTrio(t)
 	equipMixedParty(t, f)

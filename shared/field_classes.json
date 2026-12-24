@@ -8,8 +8,8 @@
     "starter_prop": "Stonecut",
     "difficulty": "Moderate",
     "playstyle": "Protect a wounded ally",
-    "description": "Heal the party and soften the next hit on the most injured ally.",
-    "effect": {"heal_base": 7, "prevent": 8, "seconds": 5}
+    "description": "Heal the party and shield the most injured ally.",
+    "effect": {"heal_base": 7, "prevent": 8, "prevent_percent": 50, "seconds": 5}
   },
   {
     "id": "song",

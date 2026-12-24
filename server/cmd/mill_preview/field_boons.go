@@ -28,7 +28,7 @@ func (f *fieldSession) boonCards() []boonCard {
 		for _, id := range f.Lineup {
 			if left := f.Cooldowns["intercede:"+id]; left > 0 {
 				name := f.hero(f.Lineup[i]).Signature
-				description := fmt.Sprintf("Reduces the next hit by up to %d damage.", f.classEffect(i).Prevent)
+				description := f.classEffect(i).protectionDescription()
 				if !f.signatures() {
 					a := f.rules.Apprentice["oath"]
 					name = a.Name

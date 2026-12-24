@@ -118,8 +118,12 @@ func (f *fieldSession) absorbIntercede(j, amount int) int {
 }
 
 func (f *fieldSession) intercedeDamage(amount int) int {
-	prevent := f.classEffect(f.roleIndex(healer)).Prevent
-	if prevent > 0 && !f.signatures() {
+	effect := f.classEffect(f.roleIndex(healer))
+	if amount <= 0 || effect.Prevent == 0 {
+		return amount
+	}
+	prevent := max(effect.Prevent, (amount*effect.PreventPercent+50)/100)
+	if !f.signatures() {
 		prevent = f.rules.Apprentice["oath"].bonus(amount)
 	}
 	return max(1, amount-prevent)

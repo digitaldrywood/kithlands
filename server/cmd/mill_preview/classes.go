@@ -58,10 +58,15 @@ type classCard struct {
 // A career can share a combat trait and talent tree with a founding class
 // while retaining its own equipment, signature, orders and save identity.
 type classEffect struct {
-	HealBase int     `json:"heal_base"`
-	Prevent  int     `json:"prevent"`
-	Seconds  float64 `json:"seconds"`
-	Radius   float64 `json:"radius"`
+	HealBase       int     `json:"heal_base"`
+	Prevent        int     `json:"prevent"`
+	PreventPercent int     `json:"prevent_percent"`
+	Seconds        float64 `json:"seconds"`
+	Radius         float64 `json:"radius"`
+}
+
+func (effect classEffect) protectionDescription() string {
+	return fmt.Sprintf("Blocks %d%% of the next hit or %d damage, whichever is greater. At least 1 damage gets through.", effect.PreventPercent, effect.Prevent)
 }
 
 func (f *fieldSession) classEffect(i int) classEffect {
@@ -142,6 +147,14 @@ func (f *fieldSession) initClasses(dir string) error {
 		}
 		if c.effect.Seconds <= 0 || c.effect.Prevent < 0 || c.effect.HealBase < 0 || c.effect.Radius < 0 {
 			return fmt.Errorf("invalid signature tuning for %s", c.ID)
+		}
+		if c.ID == "oath" {
+			if c.effect.Prevent <= 0 || c.effect.PreventPercent <= 0 || c.effect.PreventPercent > 100 {
+				return fmt.Errorf("invalid protection for %s", c.ID)
+			}
+			c.Description += " " + c.effect.protectionDescription()
+		} else if c.effect.Prevent != 0 || c.effect.PreventPercent != 0 {
+			return fmt.Errorf("unexpected protection for %s", c.ID)
 		}
 		catalog[c.ID] = c
 	}
