@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Two hits before a heal
+
+At 074a71be the healer considers all announced hits due in the same 50 ms combat step, in their original order. In TestImpactRescueTick, blows at 360 and 390 ms would defeat the tank even after a basic heal. The healer used to spend it on the tank and lose both allies. Now the striker survives a separate hit at 400 ms. Moving the second blow to 401 ms puts it in the following step. This forecast assumes regular steps and current positions. Movement, interrupts and partial steps can change the outcome.
+
+[Desktop](proofs/expedition-rescue-cUHUBMU5/rescue.webp) and [portrait touch emulation](proofs/expedition-rescue-cUHUBMU5/tall.webp) show the Iron Steward encounter before and after interrupting Call in the debt. [Alden’s health bar](proofs/expedition-rescue-cUHUBMU5/cards.png) shows no heal countdown when 74 incoming damage would exhaust his 74 HP before Mira recovers. Once the interrupt leaves only Blot, the countdown returns. The browser test follows the surviving hit. The countdown indicates priority rather than a guaranteed cast.
+
+Run node client/e2e/expedition-party-battle.mjs PORT --chain --break-chain --heal-deadline with and without --tall. From server run go test ./cmd/mill_preview -count=1 -run '^Test(Impact|BasicHeal|IncomingMend|ProfileHealer|Ripple|TacticsMend|RescueAfter|Intercede)' -v. All 33 checks passed, including a lethal hit on the healer. The broader run of 150 combat, movement and campaign checks also passed, with overlapping coverage. Ran make balance-sim, npm test -- --maxWorkers=2 and npm run build. All 880 client tests passed.
+
 ## December 24 · Walking onto the ferry
 
 [Watch the first steps](proofs/expedition-stride-yb533San/transfer.webp) at 2.3 m/s with the old motion above and the corrected motion below. At 5cc2eeca both boots left the deck on frames 28 and 45. Adjusting the walk speed range alone passed the steady gait test but still lost support as the hero accelerated. At df2757e7 the trailing foot stays planted longer while the hero shifts weight to the front foot. At full running speed all eight walking founders still leave the ground.
