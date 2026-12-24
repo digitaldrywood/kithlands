@@ -3418,7 +3418,7 @@ func _outcrop_camera(place: String) -> Vector3:
 			var pose: Transform3D = batch.global_transform * batch.multimesh.get_instance_transform(index)
 			var center := pose * bounds.get_center()
 			var size := (pose * bounds).size.length()
-			if place == "rook" and center.distance_to(game.center) < 18.:
+			if place == "rook" and pose.origin.y < .1:
 				continue
 			var weight := size / (5. + center.distance_to(game.center))
 			if weight > score:
@@ -3430,8 +3430,10 @@ func _outcrop_camera(place: String) -> Vector3:
 		_failed = true
 		return game.center
 	var approach: Vector3 = (game.center - focus).slide(Vector3.UP).normalized()
-	if place in ["rook", "oren"]:
+	if place == "oren":
 		approach = -approach
+	elif place == "rook":
+		approach *= .38
 	game.camera.global_position = focus + (approach + Vector3.UP * .84) * maxf(1.6, span * .94)
 	_focus_study(focus)
 	return focus
