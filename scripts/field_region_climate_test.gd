@@ -363,6 +363,18 @@ func _check_crossings(climate: Climate, material: ShaderMaterial) -> void:
 			for key in mid:
 				_check(home[key].is_equal_approx(reference[districts[index + 1]][key]), "Crossing leaked into homeland " + key)
 				_check(back[key].is_equal_approx(mid[key]), "Teleport changed crossing " + key)
+	var motes: CPUParticles3D = climate.environment.motes
+	var emitting := motes.emitting
+	motes.emitting = false
+	var noon := {"minute": 720, "look": "sun", "weather": "Fair", "place": "vale"}
+	for center: Vector3 in crossings:
+		for step in [-17., -.05, .05, 17.]:
+			_lighting_at(climate, noon, center + Vector3.BACK * step)
+			_check(not motes.emitting, "Crossing reenabled particles in reduced motion")
+	for id in districts:
+		_lighting_at(climate, noon, Vector3.ZERO, id)
+		_check(not motes.emitting, id + " reenabled particles in reduced motion")
+	motes.emitting = emitting
 	print("Checked three Confluence crossings in both directions at noon, moonlight and two live night fronts")
 
 
