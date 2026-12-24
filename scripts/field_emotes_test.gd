@@ -23,6 +23,11 @@ func _run() -> void:
 	var mounts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_economy.json")).mounts
 	var heroes := DATA.roster()
 	var cards := DATA.classes(heroes)
+	if "--edges" in OS.get_cmdline_user_args():
+		await _edges(heroes, cards)
+		print("Edge checks ", count, " minimum clearance ", low)
+		quit(int(failed or count != 72))
+		return
 	var rising := "--rise" in OS.get_cmdline_user_args()
 	if rising or "--palms" in OS.get_cmdline_user_args():
 		await _study(heroes, cards, rising)
@@ -123,22 +128,7 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 	b.footing = func(p: Vector3) -> float: return grade.dot(Vector2(p.x, p.z))
 	for i in 12:
 		a._process(.033)
-	var contact := {}
-	if b._swimmer:
-		var fin: MeshInstance3D = a.rig.find_child("Fluke", true, false)
-		var points := PackedVector3Array()
-		for i in fin.mesh.get_surface_count():
-			points.append_array(fin.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
-		contact[b._ids.Fluke] = points
-	else:
-		for leg in b._legs:
-			var points := PackedVector3Array()
-			for i in leg.full_boot.get_surface_count():
-				for vertex in leg.full_boot.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
-					var local: Vector3 = vertex - leg.lower
-					if local.y <= -.075 and not points.has(local):
-						points.append(local)
-			contact[leg.foot] = points
+	var contact := _contact_points(a)
 	var normal := Vector3(-grade.x, 1., -grade.y)
 	var label: String = story.id + str(grade)
 	var palm := a.rig.find_child("WristR", true, false) as MeshInstance3D
@@ -316,3 +306,115 @@ func _capture_rise(actor: ACTOR, id: String, camera: Camera3D, stage: SubViewpor
 			await RenderingServer.frame_post_draw
 			var path := out.path_join("%s-%02d.png" % [id, frame])
 			check(stage.get_texture().get_image().save_png(path) == OK, path)
+
+
+func _contact_points(a: ACTOR) -> Dictionary:
+	var b = a.bones
+	var contact := {}
+	if b._swimmer:
+		var fin: MeshInstance3D = a.rig.find_child("Fluke", true, false)
+		var points := PackedVector3Array()
+		for i in fin.mesh.get_surface_count():
+			points.append_array(fin.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+		contact[b._ids.Fluke] = points
+	else:
+		for leg in b._legs:
+			var points := PackedVector3Array()
+			for i in leg.full_boot.get_surface_count():
+				for vertex in leg.full_boot.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+					var local: Vector3 = vertex - leg.lower
+					if local.y <= -.075 and not points.has(local):
+						points.append(local)
+			contact[leg.foot] = points
+	return contact
+
+
+func _edges(heroes: Array, cards: Dictionary) -> void:
+	var out := OS.get_environment("STUDIO_OUT")
+	var grade := preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.))
+	var field := preload("res://field_footing.gd").new()
+	field.grades.append(grade)
+	var stage := SubViewport.new()
+	stage.size = Vector2i(640, 420)
+	stage.own_world_3d = true
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	if not out.is_empty():
+		if not DirAccess.dir_exists_absolute(out) or DisplayServer.get_name() == "headless":
+			check(false, "Use a fresh STUDIO_OUT directory and a rendering driver")
+			stage.free()
+			return
+		stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = 1.85
+		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+		for panel in [Vector2(4., 8.), Vector2(8., 17.), Vector2(17., 21.)]:
+			var floor_mesh := MeshInstance3D.new()
+			var surface := PlaneMesh.new()
+			var from := Vector3(grade.center.x + panel.x, 0., 0.)
+			var to := Vector3(grade.center.x + panel.y, 0., 0.)
+			from.y = field.height(from)
+			to.y = field.height(to)
+			surface.size = Vector2(from.distance_to(to), 6.)
+			floor_mesh.mesh = surface
+			floor_mesh.position = (from + to) * .5
+			floor_mesh.rotation.z = (to - from).signed_angle_to(Vector3.RIGHT, Vector3.FORWARD)
+			stage.add_child(floor_mesh)
+	for hero in heroes:
+		var card: Dictionary = cards[hero.paths[0]]
+		card.starter_armor = card.get("starter_armor", card.armor_type)
+		for edge in [8, 17]:
+			for side in [-1, 1]:
+				for offset in [.26, .44]:
+					var actor := ACTOR.new()
+					stage.add_child(actor)
+					actor.ground = field
+					actor.spawn({"hero_id": hero.id, "id": "0", "x": grade.center.x + edge - offset * side, "z": 0.}, false)
+					actor.set_process(false)
+					actor.bones.footing = actor.shoe
+					actor.rotation.y = side * PI * .5
+					actor.phase = 0.
+					actor.attire.refresh([], card.role, card.title, card)
+					var label := "%s-%d-%s-%02d" % [hero.id, edge, "up" if side > 0 else "down", roundi(offset * 100.)]
+					var capture := out if offset == .44 and side == 1 else ""
+					await _edge_motion(actor, label, stage, camera, capture)
+					actor.free()
+					count += 1
+	stage.free()
+
+
+func _edge_motion(actor: ACTOR, label: String, stage: SubViewport, camera: Camera3D, out: String) -> void:
+	var contacts := _contact_points(actor)
+	var forward := actor.basis.z
+	for frame in 12:
+		actor._process(1. / 30.)
+	for action in ["sit", "stand", "sit", "step"]:
+		if action != "step":
+			check(actor.emote(action), label + " rejected " + action)
+		var clearance := INF
+		var worst := 0
+		for frame in 30:
+			if action == "step" and frame % 3 == 0:
+				actor.goal += forward * .24
+				actor.manual_heading = forward
+			actor._process(1. / 30.)
+			for bone in contacts:
+				var segment: Transform3D = actor.rig.global_transform * actor.bones.get_bone_global_pose(bone)
+				for vertex: Vector3 in contacts[bone]:
+					var point := segment * vertex
+					var gap := point.y - float(actor.ground.height(point))
+					if gap < clearance:
+						clearance = gap
+						worst = frame
+			if not out.is_empty() and ((action == "stand" and frame == 0) or (action == "step" and frame in [2, 6])):
+				var focus := actor.position + Vector3.UP * .31 + forward * .22
+				camera.position = focus + Vector3(.58, .53, -3.)
+				camera.look_at(focus)
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+				var path := out.path_join("%s-%s-%02d.png" % [label, action, frame])
+				check(not FileAccess.file_exists(path) and stage.get_texture().get_image().save_png(path) == OK, path)
+		print("Edge %s %s frame %d %.3f mm" % [label, action, worst, clearance * 1000.])
+		low = minf(low, clearance)
+		check(is_finite(clearance) and clearance > -.003, label + " ground " + action + str(clearance))
