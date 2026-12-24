@@ -1,0 +1,4 @@
+flap.log 52 contacts, first 51144 median 749.0 p95 1490 peak 55417
+25287.web 52 contacts, first 16200 median 900.0 p95 1800 peak 16200
+ready.log 52 contacts, first 701 median 673.0 p95 799 peak 1260
+25289.web 52 contacts, first 1000 median 900.0 p95 1000 peak 1400

@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Picking a wing in flight
+
+The old picker aimed at the original mesh. Test field_pick_test.gd missed the left tip once the camera tracked the visible fold. At ef4260dc the triangle test follows the carpal bend in field_hide.gdshader for the membrane, ribs and attached ornaments. Mouse and touch tests now select both bent tips and reject the vacated space on the upstroke and downstroke. Existing body and nameplate allowances still apply.
+
+The [wingbeat](proofs/expedition-wings-pyIyFMXy/validposes.webp) shows Metal on the left and Chrome on the right. [The tip samples](proofs/expedition-wings-pyIyFMXy/validtips.webp) are centered on the test rays. Each group of four shows left and right in Metal, then left and right in Chrome. Read two poses per row, reef first then frost. The original reef camera was inside a foreground object. I moved it to the opposite side for both runs. FIELD_WILDLIFE=wings with FIELD_PROFILE=1 on Mac and node client/e2e/expedition-benchmark.mjs PORT on a profile export recorded [52 hits per renderer](proofs/expedition-wings-pyIyFMXy/valid.csv), two tips at each of 13 poses for each bat. The test calls the game picker with screen coordinates, alternating touch and mouse tolerances.
+
+[Picker timings](proofs/expedition-wings-pyIyFMXy/cost.txt) in microseconds used the same original camera for both trials. The first two rows measure on-demand mesh preparation, the last two measure preparation at spawn. The first Metal hit went from 51.14 to 0.70 ms and Chrome from 16.2 to 1.0 ms. This measures pointer handling and excludes spawn time. The first Chrome export included an uncommitted update to the headless loot test.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_pick_test.gd" --quit-after 500. Repeat with field_highlight_test.gd, field_motion_test.gd, field_landing_test.gd and field_loot_pose_test.gd, adding -- --edges for the loot test. The loot probe rotates the three vertices independently before projecting each triangle center. Ten creature families and 960 ramp placements passed. In the [live Chrome fight](proofs/expedition-wings-pyIyFMXy/corpse.webp), the Mill Bat kept six gold and a Stonecut edge until the touch on its wing. Run node client/e2e/expedition-loot.mjs PORT --battle --click-loot. All 880 client tests and the build passed.
+
 ## December 24 · Reading a heal during an attack
 
 At a818c1e2 the party frame separates current health, the next hit and the next heal. The [comparison](proofs/expedition-triage-qMkE1G7g/forecasts.webp) shows desktop above portrait touch, previous on the left and revised on the right. Rook has 41 HP with 74 damage incoming. The green cross marks the time until automatic healing. The captures differ by about a tenth of a second. The outlines had no padding in some three-digit cases even when the text fit. The 114-pixel frame now reserves four pixels on each side. Long companion cast messages show time remaining in the bar and their full text on inspection. Mana warnings scale to fit.
