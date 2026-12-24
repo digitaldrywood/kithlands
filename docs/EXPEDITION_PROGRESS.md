@@ -6,6 +6,8 @@ Ordinary weapon hits send a short fan of sparks toward the attacker. Gold means 
 
 [Metal](proofs/expedition-contact-5qqkaygj/metal.webp) and [Chrome](proofs/expedition-contact-5qqkaygj/chrome.webp) show controlled hits on the same bat from left and right. Columns show 24%, 48% and 72% of the effect, then reduced motion. Camera, style and timing matched for all eight pairs. Use FIELD_PROFILE=1 with FIELD_CONTACT_STUDY=1 on Mac or ?contact_study=1 in a browser profile build. The field_cast_impact_test.gd headless test covers both recipients, overlapping actors, interrupted swings, passive damage and stronger effects. The contact, creature contact, combat label and limb suites passed.
 
+In the release build at 2dbd8e5e, run node client/e2e/expedition-party-battle.mjs 24737 --enemy-aim. [Scrip hitting Alden](proofs/expedition-contact-5qqkaygj/scrip.webp) shows four frames from a second run captured immediately after the server reported a melee hit. The first 14 damage came from the Ink moth. Scrip then struck for 22 through Guard while Mira was under player control. Alden fell from 75 to 53 HP. The browser did not report a script error.
+
 ## December 23 · Healing between fights
 
 Idle recovery used to advance the healer's fractional talent bonus at full health. With Ember active, a single tick moved Mira's balance from 0 to 500 ten-thousandths without healing anyone. Recovery now skips healthy party members. Wounded heroes still get the bonus. The order of targets in a deliberate group cast still matters.
