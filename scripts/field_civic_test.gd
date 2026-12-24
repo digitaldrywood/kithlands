@@ -670,6 +670,7 @@ func _departure(id: String, hz: int, wave: bool) -> void:
 		peak = maxf(peak, maxf(before.angle_to(arm.quaternion), hand.angle_to(wrist.quaternion)) * hz)
 		var next := Vector3(palm.get_blend_shape_value(0), palm.get_blend_shape_value(1), eyes.get_blend_shape_value(1))
 		detail_peak = maxf(detail_peak, maxf(twist.angle_to(palm.quaternion), fingers.distance_to(next)) * hz)
+	check(not person.has("welcome_pending") and person.greeted < 0., id + " kept a greeting on departure")
 	var label := "%s %d Hz wave %s peak %.2f" % [id, hz, wave, peak]
 	check(peak < 12., label + " abrupt departure")
 	check(detail_peak < 9., label + " abrupt palm or gaze %.2f" % detail_peak)
@@ -812,6 +813,78 @@ func _cross_slope(id: String, role: String, hz: int) -> void:
 	print(label)
 	residents.unload(id)
 	residents.elevation = Callable()
+
+
+func _ride_past(id: String, hz: int) -> void:
+	residents._person(id, Vector3.ZERO, 0, "Trader")
+	var host: Dictionary = residents.locals.back()
+	var hand: MeshInstance3D = host.hand
+	var dt := 1. / hz
+	var wave := 0.
+	var missed := 0.
+	var center := Vector3(.1, 0., 3.)
+	for tick in 2 * hz:
+		var t := tick * dt
+		var visitor := Vector3(.1, 0., maxf(-3., 3. - 6. * maxf(0., t - .6)))
+		residents.visitor_face = visitor + Vector3.UP * 2.6
+		center = center.lerp(visitor, 1. - exp(-7. * dt))
+		residents._greet(host, center, t, dt)
+		if t <= 1.:
+			wave = maxf(wave, hand.get_blend_shape_value(0))
+		if t >= 1.62:
+			missed = maxf(missed, hand.get_blend_shape_value(0))
+	check(wave > .91 and missed < .01, "%s %d Hz rode past %.3f then %.3f" % [id, hz, wave, missed])
+	residents.visitor_face = Vector3.INF
+	residents.locals.pop_back()
+	host.rig.free()
+
+
+func _greeting(id: String, hz: int, out: String) -> void:
+	residents._person(id, Vector3.ZERO, 0, "Trader")
+	var host: Dictionary = residents.locals.back()
+	var rig: Node3D = host.rig
+	var hand: MeshInstance3D = host.hand
+	var dt := 1. / hz
+	var behind := 0.
+	var raised := 0.
+	var abandoned := 0.
+	var resumed := 0.
+	var returned := 0.
+	var peak := 0.
+	for tick in 10 * hz:
+		var t := tick * dt
+		var away := (t >= 2. and t < 3.) or (t >= 5. and t < 5.5) or (t >= 6.5 and t < 6.6)
+		var visitor := Vector3(.16, 0., -8. if away else -2.)
+		residents.visitor_face = visitor + Vector3.UP * 1.65
+		if (t >= 3. and t < 3.6) or (t >= 8. and t < 8.2):
+			host.speaking = true
+		else:
+			host.erase("speaking")
+		var before := hand.get_blend_shape_value(0)
+		residents._greet(host, visitor, t, dt)
+		var open := hand.get_blend_shape_value(0)
+		peak = maxf(peak, absf(open - before) * hz)
+		if rig.basis.z.dot(visitor) <= 0.:
+			behind = maxf(behind, open)
+		if t < 2.:
+			raised = maxf(raised, open)
+		elif t >= 2.55 and t < 3.:
+			abandoned = maxf(abandoned, open)
+		elif (t >= 3.6 and t < 5.) or t >= 8.5:
+			resumed = maxf(resumed, open)
+		elif t >= 7.6:
+			returned = maxf(returned, open)
+		if out and tick in [24, 60, 105, 128, 155, 235]:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("welcome-%03d.png" % tick)
+			check(residents.get_viewport().get_texture().get_image().save_png(path) == OK, path)
+	var label := "%s %d Hz behind %.3f raised %.3f departed %.3f after dialogue %.3f returned %.3f peak %.3f" % [id, hz, behind, raised, abandoned, resumed, returned, peak]
+	print(label)
+	check(behind < .01 and raised > .91 and abandoned < .01 and resumed < .01 and returned > .91 and peak < 4.5, label)
+	residents.visitor_face = Vector3.INF
+	residents.locals.pop_back()
+	rig.free()
 
 
 func _arrival(id: String, hz: int, speed: float, side: float) -> void:
@@ -2797,6 +2870,18 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--welcome" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		var out := OS.get_environment("STUDIO_OUT") if "--welcome" in OS.get_cmdline_user_args() else ""
+		if out:
+			_courier_stage(out, Vector3(2.8, 1.85, -4.), Vector3(0., 1.09, 0.))
+			residents.get_viewport().get_camera_3d().size = 2.3
+		for hero in preload("field_career_data.gd").roster():
+			for hz: int in [30, 60, 120]:
+				_ride_past(hero.id, hz)
+				await _greeting(hero.id, hz, out if hero.id == "alden" and hz == 60 else "")
+		if "--welcome" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if "--speaker-swim" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		var out := OS.get_environment("STUDIO_OUT") if "--speaker-swim" in OS.get_cmdline_user_args() else ""
 		if out:

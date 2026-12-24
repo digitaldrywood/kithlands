@@ -853,9 +853,9 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 		var p: Vector3 = entry.home
 		var distance := p.distance_squared_to(point)
 		rig.visible = distance < 450.0
-		if distance > 36.0:
-			entry.close = false
 		if not rig.visible:
+			if entry.close or entry.greeted > -100.:
+				_end_greeting(entry)
 			continue
 		var t: float = clock + entry.phase
 		if entry.has("square"):
@@ -875,11 +875,34 @@ func follow(point: Vector3, night := false, visitors: Array[Rect2] = []) -> void
 		_greet(entry, point, t, get_process_delta_time(), visitors)
 
 
+func _end_greeting(entry: Dictionary) -> void:
+	entry.close = false
+	entry.erase("welcome_pending")
+	entry.erase("withdraw")
+	entry.greeted = -100.
+
+
 func _greet(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: Array[Rect2] = []) -> void:
 	_resume_head(entry)
-	if entry.home.distance_squared_to(point) < 17. and not entry.close:
-		entry.greeted = t
+	var visitor := Vector3(visitor_face.x, point.y, visitor_face.z) if visitor_face.is_finite() else point
+	var distance: float = entry.home.distance_squared_to(visitor)
+	if distance > 36.:
+		entry.close = false
+	if distance < 17. and not entry.close:
 		entry.close = true
+		entry.welcome_pending = true
+	var direction: Vector3 = visitor - entry.rig.position
+	direction.y = 0.
+	var facing: float = entry.rig.basis.z.normalized().dot(direction.normalized())
+	if distance > 25. or entry.get("speaking", false) or (not entry.has("welcome_pending") and facing < -.08):
+		entry.erase("welcome_pending")
+		if t - entry.greeted < 2.25 and not entry.has("withdraw"):
+			entry.withdraw = t
+	elif entry.has("welcome_pending") and facing > .54:
+		if not entry.has("withdraw") or t - entry.withdraw >= .46:
+			entry.erase("welcome_pending")
+			entry.erase("withdraw")
+			entry.greeted = t + .11 * (1. - cos(entry.phase))
 	if entry.close and entry.has("talk_site") and not entry.has("sidestep") and not entry.has("speaking"):
 		var at: Vector3 = entry.rig.global_position
 		for box in visitors:
@@ -1574,6 +1597,7 @@ func _depart(entry: Dictionary) -> void:
 		"lean": entry.body.rotation.z, "tilt": entry.body.get_node("Cowl").rotation.z,
 		"pitch": entry.body.get_node("Cowl").rotation.x,
 	}
+	_end_greeting(entry)
 	entry.erase("attention")
 	entry.erase("inclination")
 	entry.stride = 0.
@@ -1985,6 +2009,8 @@ func _gesture(entry: Dictionary, t: float, listen := 0., dt := 0.) -> void:
 	var elapsed: float = t - entry.greeted
 	var wave := smoothstep(.12, .62, elapsed) * (1.0 - smoothstep(1.56, 2.25, elapsed))
 	wave *= 1. - listen
+	if entry.has("withdraw"):
+		wave *= 1. - smoothstep(0., .46, t - entry.withdraw)
 	head.rotation.y = .14 * sin(1.3 * t)
 	var task := t - float(entry.get("pause", 0.))
 	var work := smoothstep(-.65, .65, sin(task * .76)) * (1. - wave) * (1. - listen)
