@@ -263,6 +263,12 @@ Open **J** during the escort and select **Pause quest** to work on something els
 
 To build a route, compare the two lists of stops in [field_fellowships.json](shared/field_fellowships.json). Each stop identifies a place and the work to do there. A repair can list two `sources` at separate locations. The route’s `extra` value adds supplies to the final reward. [Go](server/cmd/mill_preview/fellowship.go) checks the task and remembers your progress. [Godot](godot/field_fellow.gd) draws the guide and timing cues. [The route tests](server/cmd/mill_preview/fellowship_test.go) play both choices for every guide.
 
+### Restore a workshop machine
+
+In Splitstone Pass, walk into the Supper Lift and read the clue across the top of the screen. Walk up to the chain under the scales. [Click the chain or its label](docs/proofs/expedition-pedestal-73SnRuck/lift.webp), or press **F** when you see **Chain**. A filled circle shows which control you’ve set. Use the clue to finish the sequence. Restoring the lift teaches Bell engraving at the Bellows forge and awards 8 gold and two pieces of iron.
+
+Each [homeland](docs/proofs/expedition-pedestal-73SnRuck/homes.webp) has its own machine. Look up the `heritage` entries in [field_origins.json](shared/field_origins.json) to see how order, linked switches and numbered dials work. [heritage.go](server/cmd/mill_preview/heritage.go) checks the solution and saves progress. [heritage_house.gd](godot/heritage_house.gd) turns that progress into lights and motion.
+
 ### Return for a rare hunt
 
 Finish a hero’s story, then press R at camp or an inn and open Homelands. Select the homeland to see its level 5 quarry, workshop, lure ingredients and trophy. Visit with your party, walk to the workshop and choose Call quarry. The workshop takes the ingredients once.

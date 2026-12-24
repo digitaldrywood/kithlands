@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Reaching the Supper Lift
+
+At f3c721cd the server reserves space for each pedestal, the rear mechanism and the shelves. Heroes stand on the accessible side. Clicking the object or its caption selects the same control. A floor click aimed at the handle from a clear approach stays inside the gallery. Previously, clicking Brin’s chain location routed the hero to a shelf. The earlier placement also allowed a hero to stand under the swinging pans.
+
+[All nine rooms](proofs/expedition-pedestal-73SnRuck/homes.webp) show recovered positions after aiming at the rear handle. Read across in alphabetical order. [Brin’s chain](proofs/expedition-pedestal-73SnRuck/lift.webp) shows the empty and filled indicators before and after a mouse click. At 7d269a54 each wall has a recessed backing behind the joints. The luminous lines across the books in the [before and after views](proofs/expedition-pedestal-73SnRuck/wall.webp) are decorative bands. In some cutaways, including Mira’s, the mechanism remains visible without the supporting wall. That still needs visual review.
+
+Set KITHLANDS_PEDESTAL_SAVES to an empty temporary directory. From server run go test ./cmd/mill_preview -count=1 -run '^Test(Heritage.*|QuestSiteReach|RemoteQuest.*|Mount.*)$'. TestHeritageClearance loads synthetic saves from each of the 27 old control positions. From the root run node client/e2e/expedition-trails.mjs 25368 HERO --pedestal with the same environment for each founder. Chrome verified nine saves and the Brin mouse click. Godot ran scripts/field_exterior_test.gd headless against a disposable init frame and tested pedestal rays, touch caption coordinates and disabled targets across all 27 controls. Physical touch hardware remains untested. The release passed world_pack_test.gd, all nine desktop origin checks and a byte comparison of the six local saves.
+
 ## December 24 · Turning the gallery wheels
 
 At c9007f28 the nine restored machines gained bearings, framed mounts and material coordinates that move with each part. Compare [Alden’s rim](proofs/expedition-axle-6bM7JV7i/wheel.webp) before the change, on Metal and in Chrome. Sampling the detail between spokes in two frames 0.55 seconds apart gave a correlation of 0.98 at fixed positions and 0.12 following the old rim. Following the new rim gave 0.77 on Metal and 0.76 in Chrome. This checks one moving surface.
