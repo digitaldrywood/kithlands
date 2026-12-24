@@ -1470,8 +1470,8 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 	var prefix := "mend"
 	var response := "CastImpact" if hostile or ward else "MendResponse"
 	if ward:
-		roles = ["Oathkeeper"]
-		schools = [13]
+		roles = ["Oathkeeper", "Mill Warden"]
+		schools = [13, 13]
 		prefix = "ward"
 		hit = {"actor":"boss", "kind":"hit", "amount":50, "absorbed":50}
 		var center: Vector3 = actor.position + Vector3.UP * actor.anchor_height * .55
@@ -1528,6 +1528,9 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 			hit.finisher = roles[index]
 		else:
 			source.class_name = roles[index]
+			if ward and index == 1:
+				hit.amount = 0
+				hit.absorbed = 1
 			if contact and not ward:
 				hit.kind = ["attack", "attack", "spark", "link"][index]
 				hit.projectile = "arrow" if roles[index] == "Pine Hunter" else ""

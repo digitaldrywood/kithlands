@@ -193,6 +193,11 @@ func _run() -> void:
 		check(not main.visible, "shield never expired")
 		Impact.land(first, protected.merged({"absorbed":0}, true), party, quiet)
 		check(not main.visible, "false shield")
+		Impact.land(first, protected.merged({"amount":0, "absorbed":1}, true), party, quiet)
+		check(main.visible and main.paint.get_shader_parameter("style") == Impact.WARD, "full block")
+		check(main.paint.get_shader_parameter("still") == quiet, "full block motion")
+		main.call("_process", .47)
+		check(not main.visible, "full block never expired")
 	shot.passive = true
 	Impact.land(first, shot, party, false)
 	check(not main.visible and first.get_child_count() == 1, "passive contact or extra mesh")

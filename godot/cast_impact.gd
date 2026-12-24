@@ -25,12 +25,14 @@ var paint := ShaderMaterial.new()
 static func land(
 	target: Node3D, hit: Dictionary, party: Array, quiet: bool, incoming := Vector3.ZERO, contact_point := Vector3.INF
 ) -> void:
-	if hit.amount <= 0 or hit.get("passive", false):
+	if hit.get("passive", false) or hit.amount < 0:
 		return
 	var style := -1
 	var tint := Color.WHITE
 	if hit.kind == "hit" and not target.hostile and hit.get("absorbed", 0) > 0:
 		style = WARD
+	elif hit.amount == 0:
+		return
 	elif (
 		target.hostile and hit.kind == "spark" and hit.get("projectile") == "arrow"
 		and not hit.get("branches") and not hit.get("bounce_from")

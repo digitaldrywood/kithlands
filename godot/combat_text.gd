@@ -53,7 +53,11 @@ func impact(game, hit: Dictionary, target, tint: Color, contact := false, contac
 		word = hit.label
 		tint = Color("92eaff")
 	var amount: int = int(hit.amount)
-	if amount == 0:
+	var absorbed := int(hit.get("absorbed", 0)) if hit.kind == "hit" else 0
+	if amount == 0 and absorbed > 0:
+		word = "%d blocked" % absorbed
+		tint = Color("86edff")
+	elif amount == 0:
 		for item in active:
 			if (
 				item.word == word
@@ -66,8 +70,8 @@ func impact(game, hit: Dictionary, target, tint: Color, contact := false, contac
 	var extent := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels)
 	var blocked := ""
 	var small := maxi(12, roundi(pixels * .82))
-	if hit.kind == "hit" and hit.get("absorbed", 0) > 0:
-		blocked = "%d blocked" % int(hit.absorbed)
+	if amount > 0 and absorbed > 0:
+		blocked = "%d blocked" % absorbed
 		var line := font.get_string_size(blocked, HORIZONTAL_ALIGNMENT_LEFT, -1, small)
 		extent.x = maxf(extent.x, line.x)
 		extent.y += line.y

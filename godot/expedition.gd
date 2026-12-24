@@ -2147,6 +2147,7 @@ func play_event(hit: Dictionary) -> void:
 		source.gesture(hit.kind, hit.get("projectile", ""), target)
 	if not target or target.position.distance_to(center) > 18:
 		return
+	var has_contact: bool = hit.amount > 0 or hit.get("absorbed", 0) > 0
 	if hit.get("drained_from"):
 		var victim = actors.get(hit.drained_from)
 		if victim and victim.visible and target.visible:
@@ -2169,7 +2170,7 @@ func play_event(hit: Dictionary) -> void:
 		if hit.kind == "mend" and source.bones and source.bones.support.waiting():
 			source.mend_release.connect(launch, CONNECT_ONE_SHOT)
 			return
-		if (source.throwing or target.hostile) and hit.amount > 0 and source.attack == 1.:
+		if (source.throwing or target.hostile) and has_contact and source.attack == 1.:
 			if source.bones and source.bones.volley.active:
 				var volley = source.bones.volley
 				volley.lift = volley.QUIET_LIFT if shelf.settings.values.motion > 0 else volley.LIFT
@@ -2189,7 +2190,7 @@ func play_event(hit: Dictionary) -> void:
 	var monster_swing: bool = source and source.hostile and not source.down and hit.get("melee", false) and not target.hostile
 	var hero_swing: bool = source and source.bones and source.bones.has_melee_pose() and target.hostile
 	if (
-		(monster_swing or hero_swing) and source.visible and hit.amount > 0 and not hit.get("passive", false)
+		(monster_swing or hero_swing) and source.visible and has_contact and not hit.get("passive", false)
 		and source.attack == 1. and source.goal.distance_to(target.goal) <= 3.5
 	):
 		if monster_swing:

@@ -228,6 +228,10 @@ func run() -> void:
 	fx.calls["0"] = "Pine Hunter"
 	fx.impact({"kind": "attack", "actor": "0", "amount": 5}, Vector2(3, 1))
 	check(fx.sounds.has("bow"), "ranged cue")
+	fx.last_play.erase("guard")
+	fx.last_play.erase("hit")
+	fx.impact({"kind": "hit", "actor": "b", "amount": 0, "absorbed": 1, "projectile": "arrow"}, Vector2(3, 1), Vector2.INF, true)
+	check(fx.last_play.has("guard") and not fx.last_play.has("hit"), "fully blocked arrow")
 	await create_timer(1.).timeout
 	check(fx.voices == 0, "3D cleanup")
 	var walker := snapshot.party[0] as Dictionary

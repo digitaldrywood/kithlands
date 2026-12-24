@@ -3,6 +3,11 @@ const Sign := preload("res://field_sign.gd")
 const CombatText := preload("res://combat_text.gd")
 
 
+class Defender extends Node3D:
+	var hostile := false
+	var anchor_height := 1.9
+
+
 func _initialize() -> void:
 	call_deferred("_test")
 
@@ -30,6 +35,11 @@ func _test() -> void:
 		"actors": {"boss": {"badge": tag}},
 		"hud": {"sheet": sheet, "info": {}, "pursue": button, "target": button, "guide_bottom": 0., "journal_button": button}
 	}
+	var defender := Defender.new()
+	view.add_child(defender)
+	game.state = {"party": [{"id": "0"}], "leader": 0}
+	game.hud.foe = null
+	game.shelf = {"settings": {"values": {"motion": 0, "numbers": true}}}
 	for size in [Vector2i(1280, 720), Vector2i(840, 1020)]:
 		view.size = size
 		await process_frame
@@ -40,6 +50,17 @@ func _test() -> void:
 			camera.position = Vector3(1, 2, distance)
 			camera.look_at(Vector3.ZERO)
 			var center := camera.unproject_position(Vector3.ZERO)
+			tag.hide()
+			for motion in [0, 1]:
+				game.shelf.settings.values.motion = motion
+				for loss in [0, 3]:
+					floating.impact(game, {"actor":"boss", "kind":"hit", "amount":loss, "absorbed":1}, defender, Color.RED)
+					assert(floating.active.size() == 1)
+					var label := floating.active[0]
+					assert(label.word == ("1 blocked" if loss == 0 else "-3"))
+					assert(label.blocked == ("" if loss == 0 else "1 blocked"))
+					assert((label.travel == 0.) == (motion == 1))
+					floating.active.clear()
 			for caption in ["Scrip, the Iron Steward  ·  8", "Seize cargo"]:
 				tag.text = caption
 				tag.show()

@@ -736,6 +736,9 @@ func play_signature(id: String, world_position: Vector3) -> void:
 
 
 func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF, launched := false) -> void:
+	if hit.kind == "hit" and hit.amount == 0 and hit.get("absorbed", 0) > 0:
+		play_effect("guard", at, -3.)
+		return
 	if launched and hit.get("projectile", "") == "arrow":
 		play_effect("hit", at, -3., 1.28, true)
 		return

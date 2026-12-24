@@ -489,6 +489,21 @@ try {
   });
   page = await browser.newPage();
   const checkTown = lockjaw && (await watchTownPacks(page, build));
+  const fullBlock = process.argv.includes("--full-block");
+  if (fullBlock) {
+    assert(hybrids && process.argv.includes("--ward"));
+    await page.route("**/step?*", async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      for (const event of json.events ?? []) {
+        if (event.kind === "hit" && event.absorbed > 0) {
+          event.amount = 0;
+          event.absorbed = 1;
+        }
+      }
+      await route.fulfill({ response, json });
+    });
+  }
   if (combatFrames) await recordDraws(page, true);
   let scoreURL;
   if (scoreDelay) {
@@ -2028,7 +2043,8 @@ try {
     );
     if (process.argv.includes("--ward")) {
       const { ward } = await waitFor((f) => f.ward);
-      assert(ward.amount > 0 && ward.absorbed > 0);
+      if (fullBlock) assert(ward.amount === 0 && ward.absorbed === 1);
+      else assert(ward.amount > 0 && ward.absorbed > 0);
       assert.equal(ward.target, "0");
       for (const frame of ["contact", "crest", "fade"]) {
         await page.waitForTimeout(70);
@@ -3238,6 +3254,7 @@ try {
     if (
       page &&
       (scoreDelay ||
+        process.argv.includes("--full-block") ||
         process.argv.includes("--handoff-race") ||
         process.argv.includes("--fallen-receipt"))
     )
