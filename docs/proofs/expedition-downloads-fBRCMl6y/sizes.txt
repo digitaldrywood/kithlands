@@ -1,0 +1,35 @@
+hero_index.json brin 1526084 1410937 115147
+hero_index.json fenn 1128072 1040649 87423
+hero_index.json kest 1107311 1055291 52020
+hero_index.json mira 1281013 1153006 128007
+hero_index.json mount_bay 237951 230352 7599
+hero_index.json mount_boar 260707 255475 5232
+hero_index.json mount_drake 297673 293052 4621
+hero_index.json mount_groveback 434164 404672 29492
+hero_index.json mount_lynx 380515 362991 17524
+hero_index.json mount_moonclaw 198474 192220 6254
+hero_index.json mount_nightfin 310936 282728 28208
+hero_index.json mount_ram 430324 425277 5047
+hero_index.json mount_stag 189924 187475 2449
+hero_index.json oren 1356648 1265921 90727
+hero_index.json region 14133373 13468684 664689
+hero_index.json rook 993648 936910 56738
+hero_index.json sol 1096313 1015475 80838
+hero_index.json specimen_art 705996 705996 0
+hero_index.json talent_art 781752 781752 0
+hero_index.json vara 1357339 1267856 89483
+world_index.json alden 712036 637541 74495
+world_index.json brin 503120 437752 65368
+world_index.json fenn 1565444 1432780 132664
+world_index.json frontier 2373108 2248023 125085
+world_index.json kest 662825 597772 65053
+world_index.json mira 1208290 1133144 75146
+world_index.json oren 1484369 1375172 109197
+world_index.json rook 826055 771884 54171
+world_index.json score 2470190 2470190 0
+world_index.json sol 612316 544034 68282
+world_index.json sunwash 278534 262055 16479
+world_index.json vara 670601 608533 62068
+identical 76 scenes 210 entries
+client/tmp/expedition-25080 19824230 41575105
+client/tmp/expedition-25088 19648103 39255599

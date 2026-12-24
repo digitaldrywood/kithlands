@@ -36,6 +36,8 @@ def main(game: Path) -> None:
         raise SystemExit("Expected a disposable expedition export directory")
     if scenes.zstd is None:
         print("Keeping native landscape archives. Python 3.14 enables smaller exports.")
+    else:
+        scenes.compact(game / "assets" / "origin_base.scn")
     raw = game.parent / "mesh_cache" / "raw"
     packs = game.parent / "web" / "packs"
     packs.mkdir(parents=True, exist_ok=True)

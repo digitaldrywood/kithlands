@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Smaller scene downloads
+
+[Archive sizes in bytes](proofs/expedition-downloads-fBRCMl6y/sizes.txt) compare the previous and revised export and show the saving for each archive. All 210 entries matched after decoding, including 76 scenes. The Brotli startup files dropped from 19,824,230 to 19,648,103 bytes. Optional archives together dropped from 41,575,105 to 39,255,599 bytes. Each player fetches only a subset.
+
+[Cold start and reload](proofs/expedition-downloads-fBRCMl6y/arrival.webp) show Glasshouse Hollow above Ashfall Orchard. Run node client/e2e/expedition-return.mjs PORT HERO --tablet for fenn and rook. At 60 ms latency and 2.5 MB/s, Chrome transferred 38,371,699 bytes for Fenn, down from 39,432,815. Cold reveal took 23.53 seconds versus 24.28 previously. Reload took 9.08 seconds versus 9.14. Rook took 23.65 and 9.41 seconds. These are individual Mac runs under network throttling. Physical tablet performance remains unverified.
+
+All nine tests in python3 -B scripts/expedition_scenes_test.py passed. Godot passed world_pack_test.gd and field_pack_barrier_test.gd.
+
 ## December 24 · Recognizing the guild instructors
 
 [Eight instructors in their towns](proofs/expedition-guild-TZZEVE3u/towns.webp) now have trade clothing, tools and packs. Dorra carries a pick, Cinder a hammer, Bay and Elder Knot botanical samples, Willow and Isel thread, Tide and Marl small nets. Compare the [front](proofs/expedition-guild-TZZEVE3u/front.webp) and [back](proofs/expedition-guild-TZZEVE3u/rear.webp) in the Metal studio. The last figure is a courier for comparison. The instructors swap tools for [lanterns](proofs/expedition-guild-TZZEVE3u/night.webp) on the late watches and recover their tools at dawn. The shared asset archive grew by 307,214 bytes. The compressed main browser pack grew by 1,178 bytes.

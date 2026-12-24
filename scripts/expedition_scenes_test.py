@@ -129,6 +129,14 @@ class SceneTest(unittest.TestCase):
                 data = b"x" * length
                 self.assertEqual(scenes.decode(scenes.encode(data)), data)
 
+    def test_seek_buffer_bounds(self):
+        for length, limit in [(32000, 65536), (90000, 131072), (820000, 1048576), (2048000, 1048576)]:
+            with self.subTest(length=length):
+                original = (random.Random(37).randbytes(50000) * 41)[:length]
+                encoded = scenes.encode(original)
+                self.assertEqual(scenes.HEADER.unpack_from(encoded)[2], limit)
+                self.assertEqual(scenes.decode(encoded), original)
+
     def test_replace_once_and_preserve_bad_input(self):
         body = random.Random(7).randbytes(4096) * 12
         with patch.object(scenes, "BLOCK", 4096):

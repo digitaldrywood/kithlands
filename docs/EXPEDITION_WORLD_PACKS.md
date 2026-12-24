@@ -24,7 +24,7 @@ Python 3.14 enables an optional export step. In the disposable staging
 directory, `scripts/expedition_scenes.py` reads [Godot's compressed file
 format](https://github.com/godotengine/godot/blob/4.7-stable/core/io/file_access_compressed.cpp#L112-L151)
 and uses [compression.zstd](https://docs.python.org/3/library/compression.zstd.html)
-to rebuild 4 KiB scene blocks as 256 KiB blocks. It keeps a smaller scene only after checking that decoding restores the input to the compressor exactly. Use a fresh FIELD_PORT and FIELD_COMPACT=0 for an unmodified reference import. Older Python versions use Godot's original blocks. [Measurements and retry proof](proofs/expedition-tiles-R9uk2EvM/README.md).
+to rebuild 4 KiB scene blocks at level 19. The exporter picks the next power of two above the decoded length, bounded between 64 KiB and 1 MiB. Larger scenes can now require a 1 MiB seek buffer. The landscape pass also compresses the staged origin scene generated after import. It keeps a smaller scene only after checking that decoding restores the input to the compressor exactly. Use a fresh FIELD_PORT and FIELD_COMPACT=0 for an unmodified reference import. Older Python versions use Godot's original blocks. [Measurements and retry proof](proofs/expedition-tiles-R9uk2EvM/README.md).
 
 Godot creates new node IDs each time it imports a model. A single changed byte gives a pack a new download URL. Before compression, the compact web exporter assigns IDs in scene order to standalone field, hero and mount scenes. It checks the Godot 4.7 header, node count and array lengths, and requires empty connections, node paths, ID paths and editable instances. Unrecognized layouts keep their original IDs. This step leaves the source models, native app and save data alone.
 

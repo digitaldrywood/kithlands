@@ -14,7 +14,7 @@ except ImportError:
 HEADER = struct.Struct("<4sIII")
 MAGIC = b"RSCC"
 ZSTD = 2
-BLOCK = 256 * 1024
+BLOCK = 1024 * 1024
 
 
 def decode(data: bytes) -> bytes:
@@ -39,11 +39,12 @@ def decode(data: bytes) -> bytes:
 
 
 def encode(body: bytes) -> bytes:
+    block = min(BLOCK, 1 << max(16, len(body).bit_length()))
     chunks = [
-        zstd.compress(body[i : i + BLOCK], level=15)
-        for i in range(0, len(body) + 1, BLOCK)
+        zstd.compress(body[i : i + block], level=19)
+        for i in range(0, len(body) + 1, block)
     ]
-    header = HEADER.pack(MAGIC, ZSTD, BLOCK, len(body))
+    header = HEADER.pack(MAGIC, ZSTD, block, len(body))
     sizes = struct.pack(f"<{len(chunks)}I", *map(len, chunks))
     return header + sizes + b"".join(chunks) + MAGIC
 
