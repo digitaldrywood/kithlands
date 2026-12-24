@@ -43,6 +43,24 @@ def recycle(source: str) -> str:
     return source
 
 
+def batch_shaders(source: str) -> str:
+    schedule = Path(__file__).with_name("expedition_shaders.js").read_text()
+    create = "GL.shaders[id]=GLctx.createShader(shaderType);"
+    replacements = (
+        ("var _emscripten_glCreateShader=", schedule + "var _emscripten_glCreateShader="),
+        (create, "GL.shaders[id]=fieldShaders.create(GLctx,shaderType);"),
+        ("GLctx.shaderSource(GL.shaders[shader],source)",
+         "GL.shaders[shader]=fieldShaders.source(GLctx,GL.shaders[shader],source)"),
+        ("GLctx.compileShader(GL.shaders[shader])",
+         "fieldShaders.compile(GLctx,GL.shaders[shader])"),
+    )
+    if "fieldShaders" in source or any(source.count(old) != 1 for old, _ in replacements):
+        raise ValueError("unrecognized shader bindings")
+    for old, new in replacements:
+        source = source.replace(old, new)
+    return source
+
+
 if __name__ == "__main__":
     dest = Path(sys.argv[1])
     try:
@@ -50,5 +68,11 @@ if __name__ == "__main__":
     except ValueError as error:
         print(f"Using stock Godot allocator ({error})", file=sys.stderr)
     else:
+        try:
+            result = batch_shaders(result)
+        except ValueError as error:
+            print(f"Using stock shader compilation ({error})", file=sys.stderr)
+        else:
+            print("Enabled WebGL shader batches")
         dest.write_text(result)
         print("Enabled per-table WebGL handle reuse")
