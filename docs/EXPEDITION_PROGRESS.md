@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Mana returns
+
+76d73a46 makes Tithe, Rallying Cry, Hoarfrost, Refraction and the Chorus and Well keystone effects restore a percentage of maximum mana. The current pool is 100, so the amounts stay the same. Compare the learned rank and next rank in [desktop](proofs/expedition-mana-sdmJglI0/chosen.webp) and [portrait](proofs/expedition-mana-sdmJglI0/portrait.webp). TestTechniqueEligibility caught an inconsistent preview for Rallying Cry. TestTalentFinisherMana covers recipient selection, capping and fallen companions.
+
+Run node client/e2e/expedition-talents.mjs 24639 FIXTURE with a new TestPartyFixture save. The browser passed training, technique choice, reset and reload. The signed local Mac app passed nine starter checks. Six saves matched after deployment.
+
 ## December 23 · District paving
 
 caa0aba1 fits five courses of cut stone beneath the metal rings. The masonry shares one surface with the original symbol. The relief follows the existing weather and lamp treatment. 90cc3821 changes compatibility stone colors. Inspect [Tide](proofs/expedition-waystones-UshsLWkz/isle24631-1.webp), [Sun](proofs/expedition-waystones-UshsLWkz/isle24631-5.webp), [Forge](proofs/expedition-waystones-UshsLWkz/isle24631-9.webp) and [Crown](proofs/expedition-waystones-UshsLWkz/isle24631-13.webp). Each row shows Metal then Chrome up close, followed by both wide views. The [causeways](proofs/expedition-waystones-UshsLWkz/isle24631-causeway5.webp) and [roads](proofs/expedition-waystones-UshsLWkz/isle1851-delta.webp) check adjacent terrain. The road cameras do not cover every wilderness landmark.
