@@ -540,6 +540,10 @@ void fragment(){
 			EMISSION*=1.-weight;
 			SPECULAR=mix(SPECULAR,.11,weight);
 			ROUGHNESS=mix(ROUGHNESS,.23,weight);
+			if(OUTPUT_IS_SRGB && estuary==4){
+				vec3 radiance=max(EMISSION,vec3(0.));
+				EMISSION=mix(radiance,sqrt(radiance),vec3(.12,.83,1.));
+			}
 		}
 	}
 	if(lava){

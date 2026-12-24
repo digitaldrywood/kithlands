@@ -641,6 +641,22 @@ function compareExposure(keys, report, prefix) {
       paving && !landings
         ? pavingSample(key, browserFile, nativeFile)
         : undefined;
+    const shore =
+      outcrops && key.startsWith("sol-climate-")
+        ? {
+            bank: surfaceLuma([108, 136, 18, 198], browserFile, nativeFile),
+            rightWater: surfaceLuma(
+              [70, 240, 556, 92],
+              browserFile,
+              nativeFile,
+            ),
+            upperWater: surfaceLuma(
+              [220, 66, 260, 14],
+              browserFile,
+              nativeFile,
+            ),
+          }
+        : undefined;
     const contact = deckWalk
       ? deckContact(key, browserFile, nativeFile)
       : undefined;
@@ -652,7 +668,7 @@ function compareExposure(keys, report, prefix) {
       }
     }
     console.log(
-      JSON.stringify({ key, web, metal, pixelError, floor, contact }),
+      JSON.stringify({ key, web, metal, pixelError, floor, contact, shore }),
     );
     if (web.dark > metal.dark + 8 || web.bright > metal.bright + 5)
       failures.push(key + " clipping");
