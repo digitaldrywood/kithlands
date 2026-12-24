@@ -544,6 +544,10 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 		power, _, _ := f.bonus(actor)
 		amount += power + f.huntImpact(e, actor)
 	}
+	if kind == "caldera" {
+		amount = f.rules.Ancestry[f.Pool.Hero].emberDamage(amount, f.Pool.Ticks)
+		kind = "attack"
+	}
 	amount = f.attackImpact(e, actor, amount, kind)
 	if interrupt {
 		f.stopCast(e)

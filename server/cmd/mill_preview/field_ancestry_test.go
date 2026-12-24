@@ -360,3 +360,101 @@ func TestTideTalentForecast(t *testing.T) {
 		}
 	}
 }
+
+func TestCalderaScaling(t *testing.T) {
+	for _, level := range []int{6, 10, 15} {
+		for _, gear := range []int{0, 6, 20} {
+			f, e := heritageWarning(t, "rook")
+			f.awardXP(f.rules.Levels[level-1] - f.Progress.XP)
+			s := f.ancestralAbility()
+			if s.ID != "caldera" || s.Reason != "" || f.heroLevel("rook") != level {
+				t.Fatal("expected a ready kiln", s, f.heroLevel("rook"))
+			}
+			start, _, _ := f.bonus(f.Leader)
+			f.Equipment = append(f.Equipment, fieldItem{OwnerID: "rook", Equipped: true, Power: gear})
+			power, _, _ := f.bonus(f.Leader)
+			if gear > 0 && power <= start {
+				t.Fatal("missing gear power", power, start, gear)
+			}
+			before := e.HP
+			f.useHeritage(s)
+			ticks := int(s.Seconds)
+			for tick := 1; tick <= ticks; tick++ {
+				want := tick*s.Strength + (tick*(level+power)+ticks/2)/ticks
+				if got := before - e.HP; got != want {
+					t.Errorf("level %d gear %d pulse %d dealt %d cumulative, want %d", level, gear, tick, got, want)
+				}
+				for step := 0; step < int(1/combatStep); step++ {
+					f.emberTick(combatStep)
+				}
+			}
+			if f.Pool.Ticks != 0 || before-e.HP != s.Strength*ticks+level+power {
+				t.Errorf("level %d gear %d dealt %d total with %d pulses left", level, gear, before-e.HP, f.Pool.Ticks)
+			}
+			t.Logf("level %d gear %d power %d dealt %d total", level, gear, power, before-e.HP)
+		}
+	}
+}
+
+func TestCalderaMovement(t *testing.T) {
+	f, e := heritageWarning(t, "rook")
+	s := f.ancestralAbility()
+	f.Foes = append(f.Foes, *e)
+	still, moving := &f.Foes[0], &f.Foes[1]
+	moving.ID = "visitor"
+	before := still.HP
+	f.useHeritage(s)
+	if still.HP != moving.HP || moving.HP >= before {
+		t.Fatal("first pulse must hit both targets")
+	}
+	moving.point.X += s.Radius + 1
+	hp := moving.HP
+	f.emberTick(1)
+	f.emberTick(1)
+	if moving.HP != hp || still.HP >= hp {
+		t.Fatal("leaving the pool must avoid its pulses")
+	}
+	moving.point = still.point
+	gap := moving.HP - still.HP
+	f.emberTick(1)
+	f.emberTick(1)
+	if moving.HP >= hp || moving.HP-still.HP != gap {
+		t.Fatal("returning must resume damage without catching up missed pulses")
+	}
+}
+
+func TestCalderaResume(t *testing.T) {
+	f := marchingTrio(t)
+	f.awardXP(f.rules.Levels[5])
+	f.swap("rook")
+	f.handoff(f.roleIndex(f.roleOrder(f.hero("rook").Role)))
+	f.rest(&f.Progress)
+	e := &f.Foes[0]
+	e.point = f.anchor().add(point{X: 2})
+	f.Target = e.ID
+	f.useHeritage(f.ancestralAbility())
+	f.handoff(0)
+	f.emberTick(.75)
+	if f.Pool.Ticks != 4 || f.Pool.Next != .25 {
+		t.Fatal("missing pool before save", f.Pool, f.Progress.Message)
+	}
+	path := t.TempDir() + "/caldera.json"
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.Pool != f.Pool {
+		t.Fatal("lost pool during reload", g.Pool)
+	}
+	for _, session := range []*fieldSession{f, g} {
+		target := positionParty(session, session.Pool.Center)
+		target.HP, target.MaxHP = 900, 900
+		session.emberTick(.25)
+	}
+	if g.Pool.Ticks != 3 || g.Foes[0].HP != f.Foes[0].HP || g.Foes[0].HP >= 900 {
+		t.Fatal("wrong pulse after resume", g.Pool, g.Foes[0].HP, f.Foes[0].HP)
+	}
+}

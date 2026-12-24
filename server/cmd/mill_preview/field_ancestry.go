@@ -131,26 +131,38 @@ func (f *fieldSession) heritageCounter(s ancestralSkill, target *foeState, avoid
 	return false
 }
 
+func (s ancestralSkill) emberDamage(bonus, remaining int) int {
+	ticks := int(s.Seconds)
+	spent := ticks - remaining
+	through := (bonus*spent + ticks/2) / ticks
+	previous := (bonus*(spent-1) + ticks/2) / ticks
+	return s.Strength + through - previous
+}
+
 func (f *fieldSession) emberTick(dt float64) {
 	pool := &f.Pool
 	if pool.Ticks <= 0 {
 		return
 	}
-	if !f.signatures() || f.level() < f.rules.Ancestry[pool.Hero].Unlock || pool.Owner < 0 || pool.Owner >= f.Progress.Size || pool.Hero != f.Lineup[pool.Owner] {
+	s := f.rules.Ancestry[pool.Hero]
+	if s.ID != "caldera" || pool.Ticks > int(s.Seconds) || pool.Next < 0 || pool.Next > 1 {
+		*pool = emberPool{}
+		return
+	}
+	if !f.signatures() || f.level() < s.Unlock || pool.Owner < 0 || pool.Owner >= f.Progress.Size || pool.Hero != f.Lineup[pool.Owner] {
 		*pool = emberPool{}
 		return
 	}
 	pool.Next -= dt
-	if pool.Next > 0 {
+	if pool.Next > 1e-9 {
 		return
 	}
-	pool.Next++
+	pool.Next = min(1., pool.Next+1.)
 	pool.Ticks--
-	s := f.rules.Ancestry[pool.Hero]
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if e.HP > 0 && !e.Returning && e.dist(pool.Center) <= s.Radius && f.mesh.clear(pool.Center, e.point) {
-			f.hit(e, pool.Owner, s.Strength+f.heroLevel(pool.Hero), "attack")
+		if f.heritageHits(s, pool.Center, e) {
+			f.hit(e, pool.Owner, f.heroLevel(pool.Hero), s.ID)
 			if pool.Ticks == 0 && pool.Hero == "" {
 				return
 			}
