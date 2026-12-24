@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 24 · Drain across hit sizes
+
+At 33ffdaec Eclipse applies its drain percentage to actual damage before rounding fractional healing. The old calculation returned 6,499 HP from 300 hits of 65 damage with no bonus. The new regression expects 6,500 and checks five bonus rates from 0% through 45% across four hit sizes. The saved fractional balance keeps its existing format.
+
+[Vanguard at rank five](proofs/expedition-reef-Mmzfpcmg/rank.webp) shows 10% more primary strike damage and a combined 15% with Broad arc. Chromium trained every rank, then reloaded the party and checked the combined value using expedition-talents.mjs with --percent --combined.
+
+[Class cast totals](proofs/expedition-reef-Mmzfpcmg/casts.csv) compare untrained and fully trained results over 100 casts across all twelve careers. The test checks every intermediate rank. It measures the primary damage talent for tanks and damage dealers and the healing talent for healers. Levels 50 and 60 use synthetic thresholds beyond the level 15 campaign. These checks establish scaling, not encounter balance at those levels.
+
+## December 24 · Light under moving cover
+
+At 633c3170 a moving shadow darkens the visible section of a reef shaft. The shader samples the shadow at one representative depth and reduces its influence along long sightlines. [Moving cover](proofs/expedition-reef-Mmzfpcmg/cover.webp) shows Metal above compatibility rendering. [Measured light](proofs/expedition-reef-Mmzfpcmg/energy.csv) returns to the original level when shadows are disabled or the caster moves away. The largest step in the sweep was 3.2% on Metal and 3.6% on compatibility, rounded up.
+
+[Arrival with and without the HUD](proofs/expedition-reef-Mmzfpcmg/arrival.webp) and [overhead and side views](proofs/expedition-reef-Mmzfpcmg/reef.webp) show Metal above Chromium. [Sand and shaft samples](proofs/expedition-reef-Mmzfpcmg/side.csv) show a warmer beam in the browser, with under 0.5% of sampled sand pixels reaching 252 in any channel on both paths. The short side views recorded p95 frame times of 10.2 ms on Metal and 18.6 ms in Chromium. This leaves long-session performance and other regions open.
+
 ## December 24 · Folding the mail coat
 
 At b05947eb the mail coat opens underneath and follows each raised thigh. When the knee approaches the belt, the front of the skirt rotates with it and the tip of the tabard hangs below the rim. Mail wearers pull the leading foot closer under the body during a jump. Height, airtime and speed are unchanged. Compare [Alden](proofs/expedition-hem-9WXvBvw8/alden.webp) and [Kest](proofs/expedition-hem-9WXvBvw8/kest.webp) in Metal. The old poses are above the new ones. The three central views are the same tick from both sides and the front. Kest wears the hunter’s mail upgrade in this study.
