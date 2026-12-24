@@ -23,7 +23,8 @@ var _track_weather := _facades or _paving or OS.get_environment("FIELD_TRACK_WEA
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _tide_clock := int(OS.get_environment("FIELD_TIDE_CLOCK")) if OS.has_environment("FIELD_TIDE_CLOCK") else -1
 var _sigils := OS.get_environment("FIELD_SIGILS") == "1"
-var _confluence := OS.get_environment("FIELD_CONFLUENCE") == "1"
+var _causeways := OS.get_environment("FIELD_CAUSEWAYS") == "1"
+var _confluence := _causeways or OS.get_environment("FIELD_CONFLUENCE") == "1"
 var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
 var _works := OS.get_environment("FIELD_CAVERNS") == "works"
 var _wards := OS.get_environment("FIELD_CAVERNS") == "wards"
@@ -657,7 +658,8 @@ func _tour() -> void:
 		_track_weather = _facades or _paving or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_sigils = "sigils=1" in flags
-		_confluence = "confluence=1" in flags
+		_causeways = "causeways=1" in flags
+		_confluence = _causeways or "confluence=1" in flags
 		for flag in flags:
 			if flag.begins_with("tide_clock="):
 				_tide_clock = int(flag.get_slice("=", 1))
@@ -3159,12 +3161,17 @@ func _beyond_study() -> void:
 			if area.id.begins_with("isle"):
 				anchors[area.id] = point
 			elif area.id.begins_with("causeway") and area.d > area.w:
-				anchors[area.id + "_approach"] = point - Vector2.DOWN
-				anchors[area.id] = point + Vector2.DOWN
+				var stride := Vector2.DOWN * (.05 if _causeways else 1.)
+				anchors[area.id + "_approach"] = point - stride
+				anchors[area.id] = point + stride
 		if anchors.size() != 22:
 			push_error("Expected sixteen Confluence islands and three paired crossings")
 			_failed = true
 			return
+		if _causeways:
+			for stop in anchors.keys():
+				if not stop.begins_with("causeway"):
+					anchors.erase(stop)
 		if _tide_clock >= 0:
 			RenderingServer.global_shader_parameter_set("field_tide_clock", float(_tide_clock))
 			for stop in anchors.keys():
@@ -3297,7 +3304,7 @@ func _beyond_study() -> void:
 				eye = Vector3(-3.4, 5.7, 8.6 * facing)
 			elif _confluence:
 				if place.begins_with("causeway"):
-					eye = Vector3(1.8, 3.6, -6.)
+					eye = Vector3(1.8, .92, -6.) if _causeways else Vector3(1.8, 3.6, -6.)
 				else:
 					eye = Vector3(-7., 8., 13.) if view == "wide" else Vector3(1.5, 2.4, 7.5)
 			game.camera.global_position = target + eye
