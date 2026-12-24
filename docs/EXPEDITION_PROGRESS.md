@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Gathering illustrations on demand
+
+The combined Brotli sizes of index.js, index.wasm and index.pck fell from 20,502,040 to 19,810,585 bytes. The first illustrated recipe or trade loads a separate 705,996-byte archive. Opening those illustrations on a first visit costs 14,541 additional bytes overall before headers. Mac retains the same embedded images.
+
+Run node client/e2e/expedition-gather.mjs 24769 --samples. Chrome made zero requests for this archive at arrival. After K, a deliberately truncated response left [the ingredients and prices readable](proofs/expedition-samples-p8Xqxk1G/recipes.webp). Inspect retried once and [enlarged River mint](proofs/expedition-samples-p8Xqxk1G/restored.webp). Switching to Trades showed [Amber](proofs/expedition-samples-p8Xqxk1G/samples.webp) without a third request. The headless world_pack_test.gd checked all 16 images and import paths against the staged originals.
+
 ## December 24 · Seeing the wave
 
 The Undertow Archivist casts a curling wave from its moving lens. In the [reef comparison](proofs/expedition-undertow-9XmvHypQ/cover.webp), foreground coral hides the cast on the left and clears on the right. Metal is above Chrome. The [flight sequence](proofs/expedition-undertow-9XmvHypQ/release.webp) shows steps 1, 3, 5 and 7. The [nine samples per renderer](proofs/expedition-undertow-9XmvHypQ/flight.csv) compare the launch point with the lens and the shader destination with the moving hero. This controlled cast checks coordinates and visibility. It does not measure pixel error or establish a boss clear.

@@ -6,6 +6,7 @@ const Journal := preload("res://field_journal.gd")
 var notes: Dictionary = {}
 var gear: Dictionary = {}
 var expanded := ""
+var retry_samples := false
 var history: Array[Dictionary] = []
 var source_trail: Array[Dictionary] = []
 var seller := ""
@@ -81,6 +82,7 @@ func follow(meta: Variant, bag) -> void:
 			handle_review(bag, "review_release")
 		return
 	if str(meta).begins_with("sample/"):
+		retry_samples = false
 		var site := str(meta).trim_prefix("sample/")
 		expanded = "" if expanded == site else site
 		bag.call_deferred("_update")
@@ -286,7 +288,7 @@ func ingredients(bag, e: Dictionary) -> String:
 		var tint := "9edebe" if enough else "ffb485"
 		var line := "[color=#%s]%d / %d[/color]   %s" % [tint, held, e.needs[id], note.name]
 		if note.get("plate"):
-			line = _sample(note, 44, line)
+			line = _sample(bag, note, 44, line)
 		if (
 			not enough
 			and prices.has(id)
@@ -331,10 +333,22 @@ func ingredients(bag, e: Dictionary) -> String:
 	return "\n".join(parts)
 
 
-func _sample(note: Dictionary, side: int, label: String) -> String:
+func _samples_ready(_id: String, success: bool, bag) -> void:
+	retry_samples = not success
+	if success and is_instance_valid(bag) and bag.is_visible_in_tree() and bag.page == "craft":
+		bag._update()
+		reveal.call_deferred(bag)
+
+
+func _sample(bag, note: Dictionary, side: int, label: String) -> String:
 	var open: bool = expanded == note.plate
 	var size := 144 if open else side
-	var photo := "[img=%dx%d]res://specimens/%s.webp[/img]" % [size, size, note.plate]
+	var path := "res://specimens/%s.webp" % note.plate
+	if OS.has_feature("web") and bag.is_inside_tree():
+		var packs = bag.get_tree().get_first_node_in_group("hero_packs")
+		if packs and (retry_samples or not packs.ensure("specimen_art", _samples_ready.bind(bag))):
+			path = "res://icons/compass.svg"
+	var photo := "[img=%dx%d]%s[/img]" % [size, size, path]
 	var verb := "Shrink" if open else "Inspect"
 	var link := "[url=sample/%s]%s   [color=#8dd9ec]%s[/color][/url]" % [note.plate, photo, verb]
 	if open:
@@ -348,7 +362,7 @@ func _samples(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	var samples := PackedStringArray()
 	for note in notes.values():
 		if note.get("plate") and (note.get("trade") in trades or note.get("also") in trades):
-			samples.append(_sample(note, 70, note.name))
+			samples.append(_sample(bag, note, 70, note.name))
 	if not samples.is_empty():
 		lines.append("[color=#f3ce87]In the field[/color]")
 		var before := lines.size()

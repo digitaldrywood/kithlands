@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { copyFileSync, mkdtempSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -113,12 +113,41 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({ path: join(dir, name + ".png") });
   };
+  const samples = process.argv.includes("--samples");
+  let requests = 0;
+  if (samples) {
+    const index = JSON.parse(readFileSync(join(build, "game/hero_index.json")));
+    await page.route(
+      "**/packs/" + index.specimen_art.hash + ".zip",
+      (route) => {
+        requests++;
+        if (requests === 1) return route.fulfill({ status: 200, body: "bad" });
+        return route.continue();
+      },
+    );
+  }
   await page.goto(base, { waitUntil: "commit" });
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   const start = await frame((f) => f.party?.length === 1, 45000);
-  if (fallen) {
+  if (samples) {
+    assert.equal(requests, 0);
+    await page.keyboard.press("k");
+    await shot("recipes");
+    assert.equal(requests, 1);
+    await Promise.all([
+      page.waitForResponse((r) => r.url().endsWith(".zip") && r.ok(), {
+        timeout: 8000,
+      }),
+      page.mouse.click(736, 462),
+    ]);
+    await shot("restored");
+    await page.mouse.click(913, 126);
+    await shot("samples");
+    assert.equal(requests, 2);
+    assert.deepEqual(errors, []);
+  } else if (fallen) {
     assert.equal(start.recovery.stage, "fallen");
     await shot("fallen");
     await page.mouse.click(516, 401);

@@ -120,6 +120,25 @@ func check_heroes(directory: String) -> void:
 		check_archive_bytes(art)
 		art.close()
 		index.erase("talent_art")
+	check(index.has("specimen_art"), "Missing specimen artwork")
+	if index.has("specimen_art"):
+		var entry: Dictionary = index.specimen_art
+		var path := directory.path_join(str(entry.hash) + ".zip")
+		check(FileAccess.get_sha256(path) == entry.hash, path)
+		check(FileAccess.open(path, FileAccess.READ).get_length() == entry.bytes, path)
+		var art := ZIPReader.new()
+		check(art.open(path) == OK, path)
+		var files := art.get_files()
+		var samples := [
+			"apiary", "apple", "barrow", "blossom", "crossing", "crystal", "fern", "iron",
+			"jetty", "marsh", "millrace", "mint", "moss", "redcap", "silver", "well"
+		]
+		check(files.size() == samples.size() * 2, "Unexpected specimen archive entries")
+		for sample in samples:
+			check(files.has("specimens/%s.webp.import" % sample), "Missing specimen " + sample)
+		check_archive_bytes(art)
+		art.close()
+		index.erase("specimen_art")
 	var mounts := index.keys().filter(func(id): return id.begins_with("mount_"))
 	check(mounts.size() == 9, "Expected nine mount rigs")
 	check(index.size() - mounts.size() == 8, "Expected eight optional hero rigs")

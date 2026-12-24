@@ -31,7 +31,7 @@ FIELD = [
 
 
 def resources(game: Path, name: str):
-    if name.endswith((".scn", ".webp")):
+    if name.endswith(".scn") or (name.startswith("gallery/") and name.endswith(".webp")):
         yield name, (game / name).read_bytes()
         return
     source = game / (name + ".import")
@@ -67,6 +67,8 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     packs["mount_ram"].append("surfaces/fleece.png")
     packs["mount_drake"].append("surfaces/plumage.png")
     packs["talent_art"] = ["gallery/talents.webp", "gallery/talent_icons.webp"]
+    specimens = Path(__file__).resolve().parents[1] / "godot/specimens"
+    packs["specimen_art"] = [f"specimens/{file.name}" for file in sorted(specimens.glob("*.webp"))]
     packs["region"] = FIELD
     return packs
 
