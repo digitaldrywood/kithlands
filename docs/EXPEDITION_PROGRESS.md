@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Fenn’s reef fins
+
+The [courier on Metal](proofs/expedition-frills-mogUtRUA/metal.webp) shows the old flat fan on the left and the new swept ribs on the right. The new membranes curve behind the ear and rise toward the outer tips. The old fan began with a zero-area triangle. Both sizes now check for collapsed triangles and excessive width in field_groom_test.gd.
+
+Run node client/e2e/expedition-headwear.mjs PORT --complexion=fenn --fins. [Chrome](proofs/expedition-frills-mogUtRUA/chrome.webp) shows blue, coral and coral in profile with headwear. The level one Field Alchemist [resumed in Glasshouse Hollow](proofs/expedition-frills-mogUtRUA/restored.webp) with appearance 003005 and the selected head piece. The head and grooming tests, 880 client tests and client build passed.
+
 ## December 23 · Preparing town residents
 
 Town residents now share the original head arrays and contours during placement. The builder releases those arrays when it finishes each group. Hair and complexion edits use private channels, and characters with the same eye mesh can blink independently. A shallow copy failed the comparison against individually prepared faces.

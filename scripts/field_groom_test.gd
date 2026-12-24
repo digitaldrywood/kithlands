@@ -57,7 +57,29 @@ func _plait_faces(kind: String) -> void:
 	rig.free()
 
 
+func _fin_fans() -> void:
+	for grand in [false, true]:
+		var fans := []
+		for side in [-1., 1.]:
+			var tool := SurfaceTool.new()
+			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			preload("res://lineage_marks.gd").new().draw(tool, "fenn", STYLE.FIT.fenn, side, grand)
+			var points: PackedVector3Array = tool.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+			fans.append(points)
+			var bounds := AABB(points[0], Vector3.ZERO)
+			for i in range(0, points.size(), 3):
+				var a := points[i + 1] - points[i]
+				var b := points[i + 2] - points[i]
+				_check(a.cross(b).length_squared() > 1.e-16, "collapsed fin face")
+			for point in points:
+				bounds = bounds.expand(point)
+			_check(bounds.size.z > .11 and bounds.size.x < .175, "fin depth or width")
+			_check(points.size() < 2000, "fin triangle budget")
+		_check(fans[0].size() == fans[1].size(), "uneven fin pair")
+
+
 func _run() -> void:
+	_fin_fans()
 	for kind in STYLE.FIT:
 		_plait_faces(kind)
 		for face in 4:

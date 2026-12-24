@@ -109,6 +109,8 @@ try {
   const complexion = process.argv
     .find((arg) => arg.startsWith("--complexion="))
     ?.split("=")[1];
+  const fins = process.argv.includes("--fins");
+  if (fins) assert.equal(complexion, "fenn");
   if (complexion)
     assert(!draft && !faces && ["rook", "oren", "fenn"].includes(complexion));
   const creations = [];
@@ -133,7 +135,7 @@ try {
     const member = (await reply.json()).party[0];
     assert.equal(member.level, 1);
     assert.equal(member.headwear, styles.at(-1).id);
-    if (complexion) assert.equal(member.appearance, "003000");
+    if (complexion) assert.equal(member.appearance, fins ? "003005" : "003000");
     if (crestHero) assert.equal(member.appearance, touch ? "000200" : "000100");
     if (draft) {
       assert.equal(member.name, "Rowan");
@@ -370,6 +372,12 @@ try {
   await press(160, 603);
   if (complexion) {
     for (let i = 0; i < 3; i++) await press(touch ? 329 : 356, 353);
+    if (fins) {
+      for (let i = 0; i < 4; i++) await press(touch ? 329 : 356, 596);
+      await shot("fin-blue");
+      await press(touch ? 329 : 356, 596);
+      await shot("fin-coral");
+    }
   }
   if (crestHero) {
     await press(touch ? 329 : 356, 434);

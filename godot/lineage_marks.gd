@@ -49,6 +49,59 @@ func _hoop(center: Vector3, r: float) -> void:
 		_stem(center + p * r, center + q * r, .004, .004, GOLD)
 
 
+func _fin_point(root: Vector3, side: Vector3, fraction: float, web: float, t: float) -> Vector3:
+	var angle := lerpf(.79, -.94, fraction)
+	var span := (.128 + .02 * sin(PI * fraction)) * t
+	var rim := span * (1. - .15 * web * t * t)
+	var sweep := .018 * sin(t * PI) + .02 * t * t
+	return (
+		root + side * (cos(angle) * rim + .013 * sin(PI * t))
+		+ Vector3.UP * (sin(angle) * rim + sweep)
+		- FORWARD * (.123 * t * t + web * .011 * sin(PI * t))
+	)
+
+
+func _fin(root: Vector3, side: Vector3, count: int, grand: bool) -> void:
+	var base := Color("9d3741") if grand else Color("19566e")
+	var rim := Color("fcaa54") if grand else Color("5acab7")
+	var bone := Color("ffe2ae") if grand else Color("b0eddb")
+	for rib in count + 1:
+		var fraction := float(rib) / count
+		var start := root
+		for row in range(1, 6):
+			var t := row / 5.
+			var end := _fin_point(root, side, fraction, 0., t)
+			_stem(start, end, .0046 - .004 * (t - .2), .0046 - .004 * t, rim.lerp(bone, t))
+			start = end
+		if rib == count:
+			break
+		for column in 4:
+			var u := column / 4.
+			var v := u + .25
+			var a := root
+			var b := root
+			for row in range(1, 6):
+				var t := row / 5.
+				var c := _fin_point(root, side, (rib + u) / count, sin(PI * u), t)
+				var d := _fin_point(root, side, (rib + v) / count, sin(PI * v), t)
+				var ridge := .15 * absf(u + v - 1.)
+				var outer := base.lerp(rim, .65 * t * t + ridge).srgb_to_linear()
+				var inner := base.lerp(rim, .65 * (t - .2) * (t - .2) + ridge).srgb_to_linear()
+				mesh.set_normal((c - a).cross(d - a).normalized())
+				mesh.set_color(inner)
+				mesh.add_vertex(a)
+				mesh.set_color(outer)
+				mesh.add_vertex(c)
+				mesh.add_vertex(d)
+				if row > 1:
+					mesh.add_vertex(d)
+					mesh.set_color(inner)
+					mesh.add_vertex(b)
+					mesh.add_vertex(a)
+				a = c
+				b = d
+
+
 func draw(tool: SurfaceTool, kind: String, fit: Vector3, s: float, grand: bool) -> void:
 	mesh = tool
 	var root := Vector3(fit.y * .86 * s, fit.x - .014, fit.z * .45)
@@ -64,14 +117,7 @@ func draw(tool: SurfaceTool, kind: String, fit: Vector3, s: float, grand: bool) 
 				_stem(fork, tip, .009, .002, BARK)
 				_leaf(tip, tip + side * .046 + up * .036, .021, Color("cc7025") if grand else GREEN)
 		"fenn":
-			var prev := root
-			for i in count + 1:
-				var point := (
-					root + side * (.103 + sin(i * PI / count) * .06) + up * (.08 - i * .205 / count)
-				)
-				_face(root, prev, point, Color("397c94") if not grand else Color("ce573f"))
-				_stem(root, point, .006, .001, Color("96e2d7"))
-				prev = point
+			_fin(root, side, count, grand)
 		"brin", "sol":
 			var ear := root + side * .007 - up * .053 + FORWARD * .024
 			var hook := ear + up * .031 - side * .012
