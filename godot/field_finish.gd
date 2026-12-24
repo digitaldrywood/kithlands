@@ -7,7 +7,10 @@ const HIDE := preload("res://surfaces/hide.png")
 const FORGED := preload("res://surfaces/forged.png")
 const LINKS := preload("res://surfaces/links.png")
 const PORES := preload("res://surfaces/pores.png")
+const STRANDS := preload("res://surfaces/strands.png")
+const HAIR_MODELS := ["hero", "brin", "mira", "sol", "vara"]
 const TILES := {
+	"strands": STRANDS,
 	"steel": FORGED,
 	"ringmail": LINKS,
 	"cloth": TWILL,
@@ -87,6 +90,10 @@ static func detail(mat: StandardMaterial3D, kind: String) -> void:
 		"Obsidian":
 			mat.normal_scale = .64
 			mat.metallic = .19
+		"strands":
+			mat.normal_scale = .89
+			mat.metallic = 0.
+			mat.metallic_specular = .24
 		"skin":
 			mat.normal_scale = .77
 			mat.metallic = 0.
@@ -104,12 +111,17 @@ static func detail(mat: StandardMaterial3D, kind: String) -> void:
 
 # A hero can be present in the world, equipment preview and founding gallery
 # simultaneously. Only dyeable wardrobe pieces need a private instance.
-static func shared(source: Material) -> Material:
-	if not source is StandardMaterial3D or source.resource_name not in TILES:
+static func shared(source: Material, model := "") -> Material:
+	if not source is StandardMaterial3D:
+		return source
+	var kind := source.resource_name
+	if model in HAIR_MODELS and kind.ends_with("locks"):
+		kind = "strands"
+	if kind not in TILES:
 		return source
 	if not _shared.has(source):
 		var mat := source.duplicate() as StandardMaterial3D
-		detail(mat, source.resource_name)
+		detail(mat, kind)
 		_shared[source] = mat
 	return _shared[source]
 
@@ -150,7 +162,7 @@ static func apply_tone(rig: Node3D, kind: String, code: String) -> void:
 			part.set_meta(&"body_finishes", finishes)
 
 
-static func cover(node: MeshInstance3D) -> void:
+static func cover(node: MeshInstance3D, model := "") -> void:
 	if not node.mesh:
 		return
 	var finishes: Dictionary = node.get_meta(&"body_finishes", {})
@@ -158,8 +170,10 @@ static func cover(node: MeshInstance3D) -> void:
 		var original := node.mesh.surface_get_material(i)
 		if finishes.has(original):
 			node.set_surface_override_material(i, finishes[original])
-		elif original and original.resource_name in TILES:
-			node.set_surface_override_material(i, shared(original))
+		elif original:
+			var finish := shared(original, model)
+			if finish != original:
+				node.set_surface_override_material(i, finish)
 
 
 static func layer(material: ShaderMaterial) -> void:

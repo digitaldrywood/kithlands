@@ -88,6 +88,8 @@ const HAIR := """
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D fibers : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D strands : repeat_enable, filter_linear_mipmap;
+uniform bool has_strands = false;
 uniform vec3 wake = vec3(0.0);
 uniform vec3 ends = vec3(0.0);
 uniform bool bound_front = false;
@@ -142,6 +144,13 @@ void fragment() {
 	ALBEDO = COLOR.rgb * pigment * (shade + sheen + .052 * grooves);
 	ROUGHNESS = clamp(.76 - grain * .28 + .04 * wave, .46, .78);
 	SPECULAR = .115 + .15 * grain * across;
+	if (has_strands) {
+		vec4 relief = texture(strands, strand);
+		vec2 slope = (relief.rg * 2. - 1.) * .89;
+		NORMAL = normalize(NORMAL + slope.x * TANGENT + slope.y * BINORMAL);
+		ROUGHNESS = mix(ROUGHNESS, relief.a, .84);
+		AO = relief.b;
+	}
 }
 """
 # Authored plaits carry a separate gold ferrule. The UV length stays
@@ -277,6 +286,9 @@ func _tresses(head: MeshInstance3D, kind: String) -> void:
 			_hair.shader = _hair_shader
 			_hair.set_shader_parameter("bound_front", kind in ["brin", "mira", "vara"])
 			_hair.set_shader_parameter("fibers", source.albedo_texture)
+			if kind in FINISH.HAIR_MODELS:
+				_hair.set_shader_parameter("strands", FINISH.STRANDS)
+				_hair.set_shader_parameter("has_strands", true)
 			head.set_surface_override_material(i, _hair)
 			preload("res://field_wisps.gd").new().fit(head, i, _hair)
 			return

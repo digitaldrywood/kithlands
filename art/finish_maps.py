@@ -121,6 +121,14 @@ def links():
     bake("links", height, 0.68 - 0.25 * high, 0.44 + 0.55 * high, 0.48)
 
 
+def strands():
+    with Image.open(OUT.parent / "assets" / "hero_Handworked locks.png") as image:
+        grain = np.asarray(image.getchannel("R")) / 255.0
+    fibers = gaussian_filter(grain, (1.6, 0.42), mode="wrap")
+    ridge = np.clip((fibers - 0.48) / 0.5, 0, 1)
+    bake("strands", fibers, 0.82 - 0.38 * ridge, 0.78 + 0.22 * ridge, 1.55)
+
+
 def pelt():
     rng = np.random.default_rng(7513)
     size = 320
@@ -211,6 +219,7 @@ if __name__ == "__main__":
     steel()
     complexion()
     links()
+    strands()
     pelt()
     fleece()
     plumage()

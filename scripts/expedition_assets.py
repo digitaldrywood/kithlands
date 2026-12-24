@@ -37,7 +37,7 @@ GROUPS = [
         "apiary apple barrow blossom crossing crystal fern iron jetty marsh millrace mint moss redcap silver well",
     ),
     ("surfaces", "png", "art/weathered_stone.py", "cleft"),
-    ("surfaces", "png", "art/finish_maps.py", "fleece forged hide links pelt plumage pores twill"),
+    ("surfaces", "png", "art/finish_maps.py", "fleece forged hide links pelt plumage pores strands twill"),
     ("surfaces", "png", "art/strandline.py", "strandline"),
     ("surfaces", "png", "art/geology.py", "geology"),
     ("surfaces", "png", "art/mill_reflections.gd", "millrace"),
@@ -86,7 +86,7 @@ GROUPS = [
         "",
         "gdshader",
         None,
-        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist quarry_mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom bell_inlay buoy_signal court_mirror tide_lamp tide_pool vent_signal vent_preview shell_font choir_chart acid_surge amber_lamp cavern_face opening_trace field_trail levy mount_coat outpost_fire pounce rockfall toll undertow",
+        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist quarry_mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom bell_inlay buoy_signal court_mirror tide_lamp tide_pool vent_signal vent_preview shell_font choir_chart acid_surge amber_lamp cavern_face opening_trace field_trail levy mount_coat outpost_fire pounce rockfall snow_tracks toll undertow",
     ),
 ]
 

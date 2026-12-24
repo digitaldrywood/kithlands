@@ -635,7 +635,7 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int, outfit
 	if outfit.is_empty() and file != "fenn" and role in ["Trader", "Courier", "Warden"] and (look >> 14) % 2:
 		_piece(body, "TownCoat").transform = jacket.transform
 	var head: MeshInstance3D = body.get_node("Cowl")
-	FINISH.cover(head)
+	FINISH.cover(head, file)
 	var bare := outfit.is_empty() and role in ["Trader", "Courier", "Weaver", "Hermit"] and (look >> 19) % 3 == 1
 	if not bare and file not in ["rook", "kest", "oren", "sol", "fenn"]:
 		var hat_key: String = {"Pip": "MinerHat", "Pella": "WeaverHat"}.get(outfit, role + "Hat")

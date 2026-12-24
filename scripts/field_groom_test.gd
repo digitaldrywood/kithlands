@@ -1,6 +1,7 @@
 extends SceneTree
 ## godot --headless --path godot --script "$PWD/scripts/field_groom_test.gd"
 ## Measure the live Blender locks, including the beard bed, and their Godot ribbons.
+const FINISH := preload("res://field_finish.gd")
 const ACTOR := preload("res://field_actor.gd")
 const STYLE := preload("res://lineage_style.gd")
 const HEADS := preload("res://cameo.gd").HEADS
@@ -85,6 +86,20 @@ func _sample(id: String, code: String, natural := PackedColorArray()) -> PackedC
 	for i in head.mesh.get_surface_count():
 		if not head.mesh.surface_get_material(i).resource_name.ends_with("locks"):
 			continue
+		var original := head.mesh.surface_get_material(i) as StandardMaterial3D
+		var hair := id in ["alden", "brin", "mira", "sol", "vara"]
+		var resident := MeshInstance3D.new()
+		resident.mesh = head.mesh
+		FINISH.cover(resident, actor.kind)
+		var finish := resident.get_active_material(i) as StandardMaterial3D
+		_check((finish != original) == hair, label + " incorrect resident hair finish")
+		if hair:
+			_check(finish.normal_texture == FINISH.STRANDS and finish.ao_texture == FINISH.STRANDS
+				and finish.roughness_texture == FINISH.STRANDS, label + " lost resident strand channels")
+			_check(finish.albedo_texture == original.albedo_texture, label + " changed resident albedo")
+		resident.free()
+		_check(FINISH.shared(original) == original and original.normal_texture != FINISH.STRANDS,
+			label + " modified shared lock material")
 		var source := head.mesh.surface_get_arrays(i)
 		_check(tint.is_empty(), label + " extra lock surface would miss the wind shader")
 		tint = source[Mesh.ARRAY_COLOR]
@@ -98,6 +113,12 @@ func _sample(id: String, code: String, natural := PackedColorArray()) -> PackedC
 			var material := head.get_active_material(i) as ShaderMaterial
 			_check(material != null and tuft.get_active_material(0) == material, label + " wind mismatch")
 			_check(material.get_shader_parameter("bound_front") == (id in ["brin", "mira", "vara"]), label + " tie mismatch")
+			_check((material.get_shader_parameter("strands") == FINISH.STRANDS) == hair,
+				label + " incorrect animated strand map")
+			_check((material.get_shader_parameter("has_strands") == true) == hair,
+				label + " incorrect animated strand lighting")
+			_check(material.get_shader_parameter("fibers") == original.albedo_texture,
+				label + " changed hero albedo")
 			var ribbons := tuft.mesh.surface_get_arrays(0)
 			var indices: PackedInt32Array = ribbons[Mesh.ARRAY_INDEX] if ribbons[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 			_check(indices.size() > ribbons[Mesh.ARRAY_VERTEX].size() * 2, label + " duplicated ribbon edges")
