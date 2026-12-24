@@ -23,7 +23,11 @@ const SUPPLY_ORDER := [
 	"filings", "silver", "iron", "amber", "crystal", "potion",
 ]
 static var _supplies := {}
-const FITTED := preload("res://portraits/regalia.webp")
+static var fitted: ImageTexture:
+	get:
+		if not fitted:
+			fitted = preload("res://field_panels.gd").artwork("res://portraits/regalia.webp")
+		return fitted
 const REGALIA := [
 	"Stonecut", "Starfall", "Linden", "Craghammer", "Longbow", "Tideflask",
 	"Icebrand", "Briarhook", "Nightfall", "oath", "song", "anchor"
@@ -123,9 +127,9 @@ static func fitted_icon(slot: String, form: String, signature: String, fallback:
 
 static func _portrait(index: int) -> Texture2D:
 	if not _fittings.has(index):
-		var size := FITTED.get_width() / 6.
+		var size := fitted.get_width() / 6.
 		var icon := AtlasTexture.new()
-		icon.atlas = FITTED
+		icon.atlas = fitted
 		icon.region = Rect2(index % 6 * size, floori(index / 6.) * size, size, size)
 		icon.filter_clip = true
 		_fittings[index] = icon

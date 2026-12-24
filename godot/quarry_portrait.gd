@@ -5,9 +5,17 @@ const FAMILIES := [
 	"archivist", "bat", "boss", "goblin", "kiln_newt",
 	"lockjaw", "reef_mantis", "slime", "tollkeeper", "wolf"
 ]
-const ATLAS := preload("res://portraits/quarry.webp")
+static var quarry_sheet: ImageTexture:
+	get:
+		if not quarry_sheet:
+			quarry_sheet = Frames.artwork("res://portraits/quarry.webp")
+		return quarry_sheet
 const HOMELAND_ATLAS := preload("res://portraits/homelands.webp")
-const PATROL_ATLAS := preload("res://portraits/patrols.webp")
+static var patrol_sheet: ImageTexture:
+	get:
+		if not patrol_sheet:
+			patrol_sheet = Frames.artwork("res://portraits/patrols.webp")
+		return patrol_sheet
 const PATROLS := [
 	"brine_wolf", "brine_bat", "rowan_goblin", "rowan_wolf",
 	"clinker_slime", "clinker_goblin", "rime_bat", "rime_slime"
@@ -61,10 +69,10 @@ static func draw(hud, origin: Vector2, foe: Dictionary) -> void:
 
 static func medallion(sheet: CanvasItem, center: Vector2, foe: Dictionary, elite: bool, contract := "") -> bool:
 	var slot := homeland_slot(foe, contract)
-	var atlas := HOMELAND_ATLAS
+	var atlas: Texture2D = HOMELAND_ATLAS
 	if slot < 0:
 		slot = patrol_slot(foe)
-		atlas = PATROL_ATLAS if slot >= 0 else ATLAS
+		atlas = patrol_sheet if slot >= 0 else quarry_sheet
 	if slot < 0:
 		slot = FAMILIES.find(foe.get("model", foe.kind))
 	var metal := Color("efb363")

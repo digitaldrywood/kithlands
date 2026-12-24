@@ -7,6 +7,15 @@ const GLINT := Color("ffdf9738")
 var _tiles := {}
 
 
+static func artwork(path: String) -> ImageTexture:
+	var image := Image.new()
+	var error := image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))
+	if error != OK:
+		push_error("Cannot read artwork %s (%s)" % [path, error_string(error)])
+		return null
+	return ImageTexture.create_from_image(image)
+
+
 func draw(sheet: CanvasItem, rect: Rect2, edge: Color, fill: Color, cut: int) -> void:
 	var tile := panel(edge, fill, cut)
 	sheet.draw_style_box(tile, rect.grow(PAD))

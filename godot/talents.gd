@@ -105,15 +105,6 @@ var heading_face: Font
 var full_milestone := ""
 
 
-static func _sheet(path: String) -> ImageTexture:
-	var image := Image.new()
-	var error := image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))
-	if error != OK:
-		push_error("Cannot read talent artwork %s (%s)" % [path, error_string(error)])
-		return null
-	return ImageTexture.create_from_image(image)
-
-
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -426,8 +417,8 @@ func _art(i: int, compare: bool) -> Texture2D:
 
 
 func _load_art() -> void:
-	murals = _sheet("res://gallery/talents.webp")
-	var art := _sheet("res://gallery/talent_icons.webp")
+	murals = preload("res://field_panels.gd").artwork("res://gallery/talents.webp")
+	var art := preload("res://field_panels.gd").artwork("res://gallery/talent_icons.webp")
 	for i in 75:
 		var portrait := AtlasTexture.new()
 		portrait.atlas = art

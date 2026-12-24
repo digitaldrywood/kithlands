@@ -40,8 +40,8 @@ func _run() -> void:
 				assert(slots[slot] == target.creature)
 				assert(ART.patrol_slot(patrol) == -1)
 	assert(slots.size() == ART.PATROLS.size())
-	assert(ART.PATROL_ATLAS.get_size() == Vector2(384, 192))
-	assert(ART.ATLAS.get_size() == Vector2(480, 192))
+	assert(ART.patrol_sheet.get_size() == Vector2(384, 192))
+	assert(ART.quarry_sheet.get_size() == Vector2(480, 192))
 	var stage := SubViewport.new()
 	stage.size = Vector2i(samples.size() * 64, 192)
 	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS

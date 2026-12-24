@@ -106,7 +106,7 @@ func test_portraits() -> void:
 	var relics := preload("res://field_relics.gd")
 	var careers := preload("field_career_data.gd")
 	var cards := careers.classes(careers.roster())
-	var atlas := relics.FITTED.get_image()
+	var atlas := relics.fitted.get_image()
 	var sizes := {}
 	for id in cards:
 		var card: Dictionary = cards[id]
