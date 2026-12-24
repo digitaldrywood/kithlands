@@ -60,6 +60,7 @@ func _run() -> void:
 	root.add_child(camera)
 	root.add_child(region)
 	sky.setup(region, camera, true)
+	_check_stall(sky)
 	_check_race(sky)
 	region.setup(world, sky)
 	_check_fishing(region, world)
@@ -144,6 +145,40 @@ func _check_fishing(region: Shore, world: Dictionary) -> void:
 		push_error("No fishing banks tested")
 		failed = true
 	print(count, " fishing banks checked")
+
+
+func _check_stall(sky: Node3D) -> void:
+	var stall: Node3D = load("res://assets/camp.glb").instantiate()
+	root.add_child(stall)
+	var before: int = sky.surfaces.size()
+	sky.fit_camp(stall)
+	sky.fit_camp(stall)
+	var maps := {"Kiln oak": "oak", "Waxed canvas": "twill", "Hallmarked brass": "forged"}
+	var lit := false
+	for mesh: MeshInstance3D in stall.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var key := mesh.mesh.surface_get_material(i).resource_name
+			var surface := mesh.get_surface_override_material(i) as ShaderMaterial
+			if key == "Tallow glow":
+				lit = surface.get_shader_parameter("glow").length() > 0. and surface not in sky.surfaces
+				continue
+			if not maps.has(key) or surface not in sky.surfaces or surface.get_shader_parameter("relief") != load("res://surfaces/%s.png" % maps[key]):
+				push_error("Missing stall finish on " + key)
+				failed = true
+				continue
+			maps.erase(key)
+			for look in [1, 0]:
+				sky.set_look(look)
+				if not is_equal_approx(surface.get_shader_parameter("wet"), [1., .13][look]):
+					push_error("Stall missed weather on " + key)
+					failed = true
+	if not lit or maps or sky.surfaces.size() != before + 3:
+		push_error("Stall lamp or surface registration failed " + str(maps))
+		failed = true
+	stall.free()
+	if sky.surfaces.size() != before:
+		push_error("Stall finishes retained after unload")
+		failed = true
 
 
 func _check_race(sky: Node3D) -> void:

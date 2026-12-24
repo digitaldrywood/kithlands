@@ -323,6 +323,9 @@ func horizon(low: Color, high: Color, mist_color: Color) -> void:
 # Retain the stall's individual imported brass, oak, canvas and lamp finishes.
 func fit_camp(stall: Node3D) -> void:
 	for mesh: MeshInstance3D in stall.find_children("*", "MeshInstance3D", true, false):
+		if mesh.tree_exiting.is_connected(_release_stall):
+			continue
+		var finishes: Array[ShaderMaterial] = []
 		for i in mesh.mesh.get_surface_count():
 			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 			if source == null:
@@ -339,7 +342,24 @@ func fit_camp(stall: Node3D) -> void:
 				else Color.BLACK
 			)
 			surface.set_shader_parameter("glow", Vector3(glow.r, glow.g, glow.b))
+			if not source.emission_enabled:
+				var timber := source.resource_name == "Kiln oak"
+				var canvas := source.resource_name == "Waxed canvas"
+				var tile := "oak" if timber else ("twill" if canvas else "forged")
+				surface.set_shader_parameter("timber", timber)
+				surface.set_shader_parameter("canvas", canvas)
+				surface.set_shader_parameter("relief", load("res://surfaces/%s.png" % tile))
+				surface.set_shader_parameter("grain", noise)
+				surface.set_shader_parameter("wet", [1., .13, .56][current])
+				finishes.append(surface)
 			mesh.set_surface_override_material(i, surface)
+		surfaces.append_array(finishes)
+		mesh.tree_exiting.connect(_release_stall.bind(finishes), CONNECT_ONE_SHOT)
+
+
+func _release_stall(finishes: Array[ShaderMaterial]) -> void:
+	for surface in finishes:
+		surfaces.erase(surface)
 
 
 # Streamed materials, one-off duplicates and MultiMeshes read the same state.
