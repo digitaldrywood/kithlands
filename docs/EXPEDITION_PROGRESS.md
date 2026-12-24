@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Choosing who survives a group heal
+
+Glasshouse Tide and automatic Intercede now project healing in party order before calculating incoming damage. An ally outside the blast can receive the rounded bonus first. The preview uses a local copy of the healer’s fraction and evaluates low-health defenses against the healed party.
+
+With Gentle Hands at rank one, Fenn previously offered Tide for a lethal outcome and withheld it for a survivor at 1 HP. In the other case Kest received the extra healing point, leaving Brin at 19 HP for a 19-damage strike. The Oathkeeper now protects Brin. Both cases failed before the change and passed five times with go test ./cmd/mill_preview -run '^Test(TideTalentForecast|OathkeeperTalentRescue)$' -count=5 from server.
+
+Also ran go test ./cmd/mill_preview -run 'Test(Tide|Glasshouse|Heritage|Oathkeeper|Hybrid|IncomingMend|Talent|Intercede|BasicHeal)' -count=1 and go vet ./cmd/mill_preview from server, then make balance-sim from the root. In Chrome, node client/e2e/expedition-party-battle.mjs 24705 --hybrids checked all three handoffs and simultaneous effects. The browser used the ordinary party drill. The Go tests establish the lethal thresholds.
+
 ## December 23 · Reading the escape arrow in portrait
 
 At 390×844, the [previous and current arrows](proofs/expedition-chevron-XQBm9NCN/phone.webp) span about 8 and 16 CSS pixels respectively before outlines. The enlarged chevrons now have their own clearance for portraits and floating text. The same scene on [a tablet viewport and a high-density phone viewport](proofs/expedition-chevron-XQBm9NCN/touch.webp) uses Chrome touch emulation. Physical tablet review remains open.

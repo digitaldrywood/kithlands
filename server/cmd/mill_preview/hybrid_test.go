@@ -594,3 +594,32 @@ func TestHybridPledgeScaling(t *testing.T) {
 		t.Fatal("Pledge should protect exactly one hit")
 	}
 }
+
+func TestOathkeeperTalentRescue(t *testing.T) {
+	f := mixedParty(t)
+	trainNode(t, f, "alden", 0)
+	f.talentDelta(healer, spellHealing, 49, .01, true)
+	e := positionParty(f, point{X: 1})
+	f.Members[striker] = point{X: 4}
+	f.markCast(e, "Strike", .5, 1, f.Members[striker])
+	level := f.heroLevel(f.Lineup[healer])
+	base := f.baseHealing(healer, f.mendAmounts(healer, level, true, true)[striker])
+	e.Level = 3
+	for e.Level < 50 && f.incomingDamage(e, striker, f.announcedPower(e), true, false) < base+6 {
+		e.Level++
+	}
+	damage := f.incomingDamage(e, striker, f.announcedPower(e), true, false)
+	f.Progress.HP[tank], f.Progress.HP[striker] = 1, damage-base
+	gain := f.projectMend(healer, true, "")
+	if gain[striker] != base || gain[tank] != base+1 {
+		t.Fatalf("expected tank to receive the rounded point, base %d, gain %v", base, gain)
+	}
+	f.castMend(level, true)
+	if f.Progress.HP[striker] != damage || f.Cooldowns["intercede:brin"] <= 0 {
+		t.Fatalf("expected protection for a lethal %d damage after group healing, got HP %v, cooldowns %v", damage, f.Progress.HP, f.Cooldowns)
+	}
+	f.applyHit(e, striker, f.announcedPower(e), true, e.Cast, 0)
+	if f.Progress.HP[striker] <= 0 {
+		t.Fatal("Intercede did not save the striker")
+	}
+}

@@ -32,6 +32,19 @@ type guardForecast struct {
 }
 
 func (f *fieldSession) forecastGuard(e *foeState, duration float64, tideHeal int) guardForecast {
+	if tideHeal <= 0 {
+		return f.guardOutcome(e, duration)
+	}
+	projected := *f
+	var amounts [enemyID]int
+	for j := range f.Progress.Size {
+		amounts[j] = tideHeal
+	}
+	projected.Progress = f.projectHealing(f.Leader, amounts, 0)
+	return projected.guardOutcome(e, duration)
+}
+
+func (f *fieldSession) guardOutcome(e *foeState, duration float64) guardForecast {
 	var outcome guardForecast
 	for j := range f.Progress.Size {
 		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
@@ -39,13 +52,7 @@ func (f *fieldSession) forecastGuard(e *foeState, duration float64, tideHeal int
 		}
 		hits := f.impactWindow(j, 0, max(combatStep, e.Remaining)+impactTolerance, nil, max(f.Shield, duration))
 		damage := f.predictedDamage(j, hits.firstAt, hits)
-		hp := f.Progress.HP[j]
-		if damage >= hp && tideHeal > 0 {
-			forecast := f.Progress
-			f.aid(&forecast, f.Leader, j, f.healingAmount(f.Leader, j, tideHeal))
-			hp = forecast.HP[j]
-		}
-		if damage >= hp {
+		if damage >= f.Progress.HP[j] {
 			outcome.casualties++
 		} else if j == tank || f.signatures() {
 			outcome.survivors++

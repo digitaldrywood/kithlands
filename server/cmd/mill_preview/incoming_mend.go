@@ -95,10 +95,18 @@ func (f *fieldSession) previewPotion(s *fieldSkill, party []fieldMember) {
 
 func (f *fieldSession) projectMend(i int, automatic bool, patient string) (gain [enemyID]int) {
 	level := f.heroLevel(f.Lineup[i])
+	amounts := f.mendAmountsFor(i, level, f.signatures(), automatic, patient)
+	projected := f.projectHealing(i, amounts, f.incomingNectar(i, automatic))
+	for target := range f.Progress.Size {
+		gain[target] = max(0, projected.HP[target]-f.Progress.HP[target])
+	}
+	return
+}
+
+func (f *fieldSession) projectHealing(i int, amounts [enemyID]int, nectar int) state {
 	projected := f.Progress
 	balance := f.talentBalance(i)
-	nectar := f.incomingNectar(i, automatic)
-	for target, amount := range f.mendAmountsFor(i, level, f.signatures(), automatic, patient) {
+	for target, amount := range amounts {
 		if amount == 0 || projected.HP[target] <= 0 {
 			continue
 		}
@@ -107,9 +115,8 @@ func (f *fieldSession) projectMend(i int, automatic bool, patient string) (gain 
 			// A technique is a separate pulse with its own wound rounding.
 			f.aid(&projected, i, target, nectar)
 		}
-		gain[target] = max(0, projected.HP[target]-f.Progress.HP[target])
 	}
-	return
+	return projected
 }
 
 func (f *fieldSession) incomingNectar(i int, automatic bool) int {

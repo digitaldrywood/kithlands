@@ -85,10 +85,13 @@ func (f *fieldSession) exposedAlly(i int, duration float64) int {
 
 func (f *fieldSession) intercede(i int, automatic bool) {
 	j := f.protectTarget(i)
+	f.clearIntercede()
 	if automatic {
 		amounts := f.mendAmounts(i, f.heroLevel(f.Lineup[i]), true, true)
-		rescue := f.rescuePatient(i, func(_ *foeState, j int, hits impactDamage) bool {
-			hp := f.healthAfterMend(i, j, amounts[j])
+		projected := *f
+		projected.Progress = f.projectHealing(i, amounts, 0)
+		rescue := projected.rescuePatient(i, func(_ *foeState, j int, hits impactDamage) bool {
+			hp := projected.Progress.HP[j]
 			return coversImpact(f.veilDuration(i), hits.firstAt) && hits.total >= hp && f.protectedDamage(hits) < hp
 		})
 		if rescue >= 0 {
@@ -99,7 +102,6 @@ func (f *fieldSession) intercede(i int, automatic bool) {
 			}
 		}
 	}
-	f.clearIntercede()
 	if j >= 0 {
 		f.Cooldowns["intercede:"+f.Lineup[j]] = f.veilDuration(i)
 		f.signatureEvent(i, strconv.Itoa(j))

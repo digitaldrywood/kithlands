@@ -311,3 +311,52 @@ func TestGlasshouseTideResume(t *testing.T) {
 		t.Fatal("tide survived recall")
 	}
 }
+
+func TestTideTalentForecast(t *testing.T) {
+	for _, survives := range []bool{false, true} {
+		f := marchingTrio(t)
+		f.unlock("fenn")
+		f.swap("fenn")
+		f.awardXP(5020)
+		trainNode(t, f, "fenn", 0)
+		f.handoff(healer)
+		f.rest(&f.Progress)
+		s := f.ancestralAbility()
+		burst := f.tideBurst(s, healer)
+		base := f.baseHealing(healer, burst)
+		carry := 49
+		if survives {
+			carry -= base
+		}
+		f.talentDelta(healer, spellHealing, carry, .01, true)
+		e := positionParty(f, point{X: 2})
+		f.Members[tank] = point{X: 8}
+		f.Members[healer] = point{X: 7}
+		f.Members[striker] = point{}
+		f.Progress.HP[striker] = 1
+		f.markCast(e, "Sweep", .5, 3, point{})
+		for e.Level < 200 && f.incomingDamage(e, striker, f.announcedPower(e), true, true) < base+1 {
+			e.Level++
+		}
+		f.Cooldowns["interrupt"], f.Cooldowns["guard"] = 8, 8
+		before, hp := partyFractions(f), f.Progress.HP
+		suggested := ""
+		for _, skill := range f.frame(false).Skills {
+			if skill.Counter {
+				suggested += skill.ID
+			}
+		}
+		if survives && suggested != s.ID || !survives && suggested != "" {
+			t.Errorf("suggested %q for survival %t", suggested, survives)
+		}
+		got := f.forecastGuard(e, s.Seconds, burst)
+		if before != partyFractions(f) || hp != f.Progress.HP {
+			t.Fatal("preview spent healing or changed health")
+		}
+		f.useHeritage(s)
+		f.applyHit(e, striker, f.announcedPower(e), true, e.Cast, 0)
+		if (f.Progress.HP[striker] > 0) != survives || (got.casualties == 0) != survives || got.survivors+got.casualties != 1 {
+			t.Errorf("expected survival %t, landed HP %v, forecast %+v, base %d, readiness %q", survives, f.Progress.HP, got, base, s.Reason)
+		}
+	}
+}
