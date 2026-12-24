@@ -232,10 +232,13 @@ func (f *fieldSession) guardCoversCast(s fieldSkill, e *foeState) bool {
 	return s.AOE || e.Radius <= 0 || f.insideImpact(s.Owner, point{e.AOEX, e.AOEZ}, e.Radius)
 }
 
+func needsHealing(hp, capacity, threshold int) bool {
+	return hp > 0 && hp < capacity && hp*100 <= threshold*capacity
+}
+
 func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *foeState, custom bool) bool {
 	injured := func(i int) bool {
-		hp, capHP := f.Progress.HP[i], f.member(f.Progress, i).MaxHP
-		return hp > 0 && hp < capHP && hp*100 <= move.Threshold*capHP
+		return needsHealing(f.Progress.HP[i], f.member(f.Progress, i).MaxHP, move.Threshold)
 	}
 	switch move.Trigger {
 	case "injury":

@@ -321,3 +321,36 @@ func TestSupportMirrorWard(t *testing.T) {
 		t.Fatal("profile suppressed directly commanded reflection")
 	}
 }
+
+func TestHybridBloomWaitsForBlockedPatient(t *testing.T) {
+	f, e := supportParty(t, "oren")
+	f.mesh = makeMesh([]fieldRect{{W: 16, D: 20}}, []fieldRect{{W: 1, D: 4}})
+	f.Members[striker] = point{X: -2}
+	f.Members[healer] = point{X: 2}
+	f.Members[tank] = point{X: 2, Z: 1}
+	e.point = point{X: 3}
+	add := &f.Foes[1]
+	add.point, add.Chasing, add.Threat = e.point, true, e.Threat
+	add.HP, add.MaxHP = e.HP, e.MaxHP
+	p := f.profilePair(healer).Normal
+	p.Heal = 60
+	setProfile(t, f, healer, "normal", p)
+	f.Progress.HP[striker] = 1
+	if f.aidVisible(healer, striker) {
+		t.Fatal("expected blocked patient")
+	}
+	mana := f.Mana[healer]
+	f.assist(.1, e)
+	if f.Support[healer].ID != "" || f.Mana[healer] != mana || f.Cooldowns["mend"] > 0 {
+		t.Fatal("spent emergency heal while patient was blocked", f.Support[healer], f.Mana[healer], f.Cooldowns["mend"])
+	}
+	f.Members[striker] = point{X: 1}
+	f.assist(.1, e)
+	if f.Support[healer].ID != "mend" || f.Support[healer].Cast == f.rules.Traits["bloom"].Aid.Reason {
+		t.Fatal("did not prioritize visible patient", f.Support[healer], f.decisions)
+	}
+	f.assist(2, e)
+	if f.Progress.HP[striker] <= 1 {
+		t.Fatal("patient received no healing")
+	}
+}

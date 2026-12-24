@@ -64,7 +64,8 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 			return ""
 		}
 		for j := range f.Progress.Size {
-			if f.Progress.HP[j] <= 0 {
+			hp := f.Progress.HP[j]
+			if hp <= 0 || needsHealing(hp, f.member(f.Progress, j).MaxHP, p.Heal) {
 				return ""
 			}
 		}
