@@ -46,6 +46,7 @@ const CREW_ROLES := {"cf03": "Warden", "cf07": "Miner", "cf11": "Courier"}
 const LANDINGS := {"cf03": "cf04", "cf07": "cf08", "cf11": "cf14"}
 var _world: Dictionary
 var _weather: Node3D
+var _bridge_finish: ShaderMaterial
 var _boundary: Rect2
 var _areas: Array[Rect2] = []
 var _tiles: Dictionary = {}
@@ -105,8 +106,13 @@ func _terrain_kit() -> void:
 		templates.free()
 	_load_kit("frontier")
 	var exposed := _terrain_materials(_weather, _outdoor_kinds())
+	_bridge_finish = _outdoor_floors.Planks
 	if _ground_family() == 1:
 		_outdoor_floors.Planks.set_shader_parameter("floor_lift", Vector2(.22, .19))
+		_bridge_finish = _outdoor_floors.Planks.duplicate(false)
+		_bridge_finish.set_shader_parameter("floor_lift", Vector2(.28, .13))
+		_weather.surfaces.append(_bridge_finish)
+		exposed.append(_bridge_finish)
 	materials.Ground.set_shader_parameter("streamed_ground", _ground_family())
 	materials.Ground.set_shader_parameter("canopy_or_bed", null)
 	materials.Ground.set_shader_parameter("channel_level", WATER_LEVEL)
@@ -901,7 +907,7 @@ func _landmark(site: Dictionary) -> void:
 					var board := prop("Planks", x + i * 2.04, z + j * 0.68)
 					board.position.y = -0.076
 					board.scale = Vector3.ONE * 1.02
-					board.material_override = _outdoor_floors.Planks
+					board.material_override = _bridge_finish
 					if abs(i) <= 1:
 						board.reparent(marker.fixed, false)
 						marker.boards.append(board)

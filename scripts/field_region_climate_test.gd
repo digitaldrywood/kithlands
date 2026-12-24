@@ -712,7 +712,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	for board in crossing.find_children("*", "MeshInstance3D", true, false):
 		if board.mesh != crossing.library.Planks:
 			continue
-		_check(board.material_override == crossing._outdoor_floors.Planks, "Bridge board missed deck finish")
+		_check(board.material_override == crossing._bridge_finish, "Bridge board missed deck finish")
 		if board.get_parent() == crossing._markers.cf13.fixed:
 			restored += 1
 		else:
@@ -721,6 +721,12 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	var channel: ShaderMaterial = crossing.materials.Ground
 	var islands := _facades(crossing, climate.environment)
 	islands.append(gate.fixed.material_override)
+	var bridge: ShaderMaterial = crossing._bridge_finish
+	var lift: Vector2 = bridge.get_shader_parameter("floor_lift")
+	var path: Vector2 = crossing._outdoor_floors.Planks.get_shader_parameter("floor_lift")
+	_check(lift.x > path.x and lift.y < path.y, "Chain bridge inherited causeway lighting")
+	_check(bridge in climate.environment.surfaces and bridge.get_shader_parameter("deck"), "Bridge lost exposed timber")
+	islands.append(bridge)
 	for motif in crossing.SYMBOLS:
 		_check_inlay(crossing.library[motif], motif)
 		var finish: ShaderMaterial = crossing._outdoor_floors[motif]
