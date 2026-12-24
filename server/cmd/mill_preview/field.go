@@ -959,7 +959,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				}
 				guarded := f.guarded(j) && f.shieldCoversImpact(&e)
 				member := &frame.Party[j]
-				nextHit := e.Remaining <= max(combatStep, member.Impact)+impactTolerance
+				nextHit := e.Remaining <= impactTick(member.Impact)+impactTolerance
 				if !guarded || (nextHit && (member.ImpactLethal || member.ChainLethal)) || f.lethalImpact(j, e.Remaining) {
 					slots |= 1 << j
 					unguarded = unguarded || !guarded

@@ -232,6 +232,11 @@ func (f *fieldSession) describeAutoHeal(frame *fieldFrame) {
 	}
 	profile, custom := f.activeProfile(i)
 	if patient := f.automaticPatient(i, nil, healThreshold(profile, custom && i != f.Leader)); patient >= 0 {
+		for _, slot := range [...]int{i, patient} {
+			if at := frame.Party[slot].lethalAt; at > 0 && (at <= combatStep || !f.basicReadyBeforeImpact(i, 0, at)) {
+				return
+			}
+		}
 		delay := f.basicActionDelay(i)
 		frame.Party[patient].AutoHealIn = &delay
 	}

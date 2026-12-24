@@ -561,7 +561,7 @@ func (f *fieldSession) rescuePatient(i int, canSave func(int, rescueWindow) bool
 		if deadline > 0 && e.Remaining <= deadline+impactTolerance {
 			continue
 		}
-		deadline = max(combatStep, e.Remaining)
+		deadline = impactTick(e.Remaining)
 		nextHits := sequence.window(f, warnings[index:], deadline-impactTolerance, deadline+impactTolerance, nil, f.Shield)
 		for j := range f.Progress.Size {
 			hits := &pending[j]

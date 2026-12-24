@@ -294,6 +294,15 @@ if (ripple && !refund) {
   state.Cooldowns["follow:mira:spring"] = 5;
   writeFileSync(save, JSON.stringify(state));
 }
+const healDeadline = process.argv.includes("--heal-deadline");
+if (healDeadline) {
+  assert(chain && process.argv.includes("--break-chain"));
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.Attack[2] = 4.5;
+  state.Profiles.mira.boss.heal = 100;
+  state.Profiles.mira.boss.moves = [];
+  writeFileSync(save, JSON.stringify(state));
+}
 const rescue = process.argv.includes("--rescue");
 const groupChain = rescue || process.argv.includes("--group-chain");
 if (groupChain) {
@@ -776,6 +785,7 @@ try {
     };
     if (chain) {
       const hero = f.party[0];
+      if (healDeadline) entry.autoHeal = hero.auto_heal_in;
       if (lastChance) {
         entry.dodgeExit = f.party[f.leader].dodge_exit;
         entry.fatalHit = striker.impact_lethal;
@@ -1392,6 +1402,7 @@ try {
     );
   } else if (chain) {
     const opening = await waitFor((f) => f.chain?.fatal);
+    if (healDeadline) assert.equal(opening.autoHeal, undefined);
     assert.equal(opening.chain.total, opening.chain.hp);
     assert(opening.chain.next > 0 && opening.chain.next < opening.chain.hp);
     assert(!opening.chain.lethal);
@@ -1438,6 +1449,10 @@ try {
       );
       assert.equal(broken.chain.hp, opening.chain.hp);
       assert(!broken.chain.fatal);
+      if (healDeadline) {
+        assert(broken.autoHeal > 0);
+        await page.waitForTimeout(180);
+      }
       if (groupChain) assert.deepEqual(broken.totals, [0, 0, 0]);
       await shot("stopped");
       assert.equal(broken.walk, 0);

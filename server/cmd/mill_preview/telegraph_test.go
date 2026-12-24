@@ -238,6 +238,92 @@ func TestImpactSplitStepTriage(t *testing.T) {
 	}
 }
 
+func TestImpactRescueTick(t *testing.T) {
+	for _, closing := range []float64{.39, .40, .401} {
+		f, light, heavy := pairedImpacts(t, .36, closing, 10)
+		third := &f.Foes[2]
+		third.point, third.Chasing, third.Level = f.Foes[0].point, true, 3
+		f.world.Patrols[2].point = third.point
+		f.markCast(third, f.combatSpec(third.fieldEnemy).Cast, .40, 1, f.Members[striker])
+		f.Members[healer] = f.anchor().add(point{Z: 2})
+		f.Progress.HP[tank] = f.intercedeDamage(light)
+		f.Progress.HP[striker] = f.incomingDamage(third, striker, f.announcedPower(third), true, false)
+		level := f.heroLevel(f.Lineup[healer])
+		if heavy <= basicHealAmount(level) {
+			t.Fatal("expected a lethal follow-up", heavy)
+		}
+		want := striker
+		if closing > .4 {
+			want = tank
+		}
+		if got := f.healRescue(healer, level, 100, true, nil); got != want {
+			t.Errorf("closing at %g chose %d, expected %d", closing, got, want)
+		}
+		if closing > .4 {
+			continue
+		}
+		f.Attack[healer] = 0
+		for range 8 {
+			f.fight(combatStep)
+		}
+		if f.Progress.HP[striker] <= 0 || f.Progress.HP[tank] > 0 {
+			t.Errorf("closing at %g missed the only survivable rescue %v", closing, f.Progress.HP)
+		}
+	}
+}
+
+func TestBasicHealDeadline(t *testing.T) {
+	for _, recovery := range []float64{0, .54, .60, 1.8} {
+		f := aidBehindWall(t)
+		e := &f.Foes[0]
+		f.Members[tank] = point{X: 2, Z: -2}
+		f.world.Patrols[0].point = e.point
+		e.Level = 3
+		f.markCast(e, "Strike", .6, 1, f.Members[striker])
+		f.Progress.HP[striker] = f.incomingDamage(e, striker, f.announcedPower(e), true, false)
+		f.Attack[healer] = recovery
+		f.Cooldowns["mend"] = 5
+		f.Cooldowns["recovery:"+f.Lineup[healer]] = 5
+		p := f.profilePair(healer).Normal
+		p.Heal = 80
+		setProfile(t, f, healer, "normal", p)
+		m := f.frame(false).Party[striker]
+		for range 12 {
+			f.fight(combatStep)
+		}
+		saved := f.Progress.HP[striker] > 0
+		if !m.ImpactLethal || saved != (recovery < .6) || (m.AutoHealIn != nil) != saved {
+			t.Errorf("recovery %g lethal %t advertised %t saved %t", recovery, m.ImpactLethal, m.AutoHealIn != nil, saved)
+		}
+	}
+}
+
+func TestBasicHealInterruptedByLoss(t *testing.T) {
+	for _, victim := range []int{healer, striker} {
+		f := aidBehindWall(t)
+		e := &f.Foes[0]
+		e.Level = 3
+		f.Progress.HP[striker] = 1
+		f.Progress.HP[victim] = 1
+		f.Attack[healer] = 0
+		f.markCast(e, "Strike", combatStep, 1, f.Members[victim])
+		frame := f.frame(false)
+		if !frame.Party[victim].ImpactLethal {
+			t.Fatal("missing lethal impact")
+		}
+		for _, member := range frame.Party {
+			if member.AutoHealIn != nil {
+				t.Fatalf("promised healing during lethal impact on slot %d", victim)
+			}
+		}
+		f.stopCast(e)
+		frame = f.frame(false)
+		if frame.Party[striker].AutoHealIn == nil && frame.Party[healer].AutoHealIn == nil {
+			t.Fatalf("missing heal after interrupt on slot %d", victim)
+		}
+	}
+}
+
 func TestImpactSharedStepRescue(t *testing.T) {
 	f, light, heavy := pairedImpacts(t, .09, .09, 10)
 	lethal := f.Progress.HP[tank]

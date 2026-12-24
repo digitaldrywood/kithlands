@@ -214,6 +214,7 @@ type impactNotice struct {
 }
 
 type fieldMember struct {
+	lethalAt     float64
 	Aid          *fieldAid `json:"aid,omitempty"`
 	HelpUp       string    `json:"help_up,omitempty"`
 	Intercede    float64   `json:"intercede,omitempty"`
