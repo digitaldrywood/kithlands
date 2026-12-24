@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Holding Bloom for a blocked ally
+
+At 39458981 Oren waits if a teammate at or below the profile’s healing threshold is behind cover. TestHybridBloomWaitsForBlockedPatient put the striker at one HP behind a wall. Before the fix, Oren spent 23 mana and put Mend on cooldown for eight seconds to damage two foes. After the fix he kept both resources and healed the striker as soon as the lane opened. TestHybridBloom still allows damage when everyone is healthy.
+
+From server, go test ./cmd/mill_preview -count=1 -run '^Test(Talent|HybridBloom)' -v passed 46 top-level tests. Ten solo strikes at simulated level 50 dealt 650 damage untrained, then 663, 676, 689, 702 and 715 at successive ranks. Level 15 remains the playable cap. The [first and fifth ranks](proofs/expedition-lane-sMLqZLwD/ranks.webp) show Broad Arc contributing five additional percentage points. Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --combined with a fresh TestPartyFixture save to check percentages and reload.
+
+The separate [party handoff](proofs/expedition-lane-sMLqZLwD/control.webp) shows Mira, Rook and Alden taking control before the party returned to its normal profile. Run node client/e2e/expedition-party-battle.mjs PORT --dodge. The Mac build passed nine origin checks. The local browser update preserved all six saves.
+
 ## December 24 · Nine gallery floors
 
 The [gallery banner](proofs/expedition-gallery-fRoDsPYC/hud.webp) used to stay up when H hid the other controls. The top row shows 241ea118, the bottom row a240168b. Both show Brin’s room before H, after H and after clicking the physical chain and restoring the HUD. All 27 console captions could still intercept taps when culled. The camera now controls both visibility and caption picking, including ordinary world markers. The automated test taps the upper edge of the caption separately from its center because the center can overlap a raised physical control.
