@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Shoulder inspection
+
+Select a fitted shoulder piece in Equipment and choose Zoom in. The preview turns the left shoulder toward you and puts away held gear. Drag to turn the wearer. Full view restores the weapon. An empty shoulder slot keeps the torso view.
+
+[Metal before and after](proofs/expedition-shoulders-l2zxh1GN/metal.webp) shows Alden, Brin, Kest and Mira. The first row shows the old framing. The second isolates the camera change. The third adds continuous shading around each band while retaining the separate plate edges. Compare the highlights along Brin’s outer arm. The 76 upper sleeves failed the normal checks before a9a515a3. The corrected sleeves passed field_finish_test.gd with both 18-point rings and all 36 triangles intact.
+
+[All 38 combinations](proofs/expedition-shoulders-l2zxh1GN/careers.webp) follow the founder and path order in shared/field_roster.json. Run scripts/field_inspection_test.gd with -- --shoulders --turns and set STUDIO_OUT to a fresh directory for Metal captures. The test projects the fitted mesh into the viewport at 24 angles per outfit. It also checks removal and return to full view. This verifies framing. A body can still conceal a shoulder when turned away from the camera.
+
+[Chrome equipment close-ups](proofs/expedition-shoulders-l2zxh1GN/browser.webp) show Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara with matching wrist guards. FIELD_QUIVERS=1 node client/e2e/expedition-benchmark.mjs PORT passed all 34 views in a FIELD_PROFILE export. The browser run covers each founder’s starting career.
+
 ## December 24 · Cooling crust
 
 [Chrome in Ashfall Orchard](proofs/expedition-crust-6Q2BYxmI/orchard.webp) shows the old second blast, the new one and reduced motion. The opening Molten seed still erupts under the marked target. Cooling crust now breaks around the newt with a deeper crack and a low ridge of hot stone. Both use the warning’s center and radius. The second hit has its own vent_pulse event even when the party dodges. [Metal on a test slope](proofs/expedition-crust-6Q2BYxmI/metal.webp) shows the opener and the two pulse modes next to an overlapping test warning.
