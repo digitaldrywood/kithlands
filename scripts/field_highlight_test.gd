@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ACTOR := preload("res://field_actor.gd")
+const WING := preload("res://field_wing.gdshader")
 const HIDE := preload("res://field_hide.gdshader")
 var failed := false
 
@@ -20,7 +21,7 @@ func _skins(actor: ACTOR) -> Array:
 	for part: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
 		for i in part.get_surface_override_material_count():
 			var surface := part.get_surface_override_material(i) as ShaderMaterial
-			if surface and surface.shader == HIDE:
+			if surface and surface.shader in [HIDE, WING]:
 				result.append(surface)
 	return result
 
@@ -58,7 +59,7 @@ func _wing_trim() -> void:
 					count += 1
 					var skin := part.get_active_material(index) as ShaderMaterial
 					attached = (
-						attached and skin != null and skin.shader == HIDE
+						attached and skin != null and skin.shader == WING
 						and skin.get_shader_parameter("wing") and skin.get_shader_parameter("focused")
 					)
 			_check(count > 0 and attached, "%s %s rigid decoration (%d surfaces)" % [id, side, count])
@@ -134,7 +135,7 @@ func _coats(folder: String) -> void:
 				var skin := part.get_active_material(i) as ShaderMaterial
 				var source := part.mesh.surface_get_material(i)
 				var fur := source != null and source.resource_name == "Storm pelt"
-				var bound := skin != null and skin.shader == HIDE and bool(skin.get_shader_parameter("pelt"))
+				var bound := skin != null and skin.shader in [HIDE, WING] and bool(skin.get_shader_parameter("pelt"))
 				_check(fur == bound, kind + " mismatched fur on " + str(part.name))
 				if bound:
 					_check(skin.get_shader_parameter("winter") == (kind == "snowfox"), kind + " winter coloring")

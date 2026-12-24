@@ -23,6 +23,7 @@ const PIGMENT := {
 	"cf_pat11": "8f2447",
 	"cf_pat14": "735136"
 }
+const WING := preload("res://field_wing.gdshader")
 const DETAIL := preload("res://field_hide.gdshader")
 const GRAIN := preload("res://surfaces/hide.png")
 static var _flow: ShaderMaterial
@@ -106,7 +107,7 @@ static func mark(rig: Node3D, selected: bool, loot := false) -> void:
 	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
 		for i in part.get_surface_override_material_count():
 			var skin := part.get_surface_override_material(i) as ShaderMaterial
-			if not skin or skin.shader != DETAIL:
+			if not skin or skin.shader not in [DETAIL, WING]:
 				continue
 			if skin.has_meta("plain_hide") == selected:
 				continue
@@ -214,7 +215,7 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 		]
 		if not cache.has(key):
 			var finish := ShaderMaterial.new()
-			finish.shader = DETAIL
+			finish.shader = WING if wing else DETAIL
 			finish.set_shader_parameter("towering", towering)
 			finish.set_shader_parameter("wing", wing)
 			finish.set_shader_parameter("bell", bell)
