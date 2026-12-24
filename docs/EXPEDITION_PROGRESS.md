@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Facing a visitor
+
+At 48f41a46 residents turn before lifting their hand. They lower it when the visitor rides past, moves away or starts talking. A guide keeps the arm pose for the first walking step and clears the unfinished greeting. In [Metal](proofs/expedition-greeting-GxW3mwOC/turn.webp) the top row shows the old trader waving toward an empty street. The bottom row follows the same approach at 0.4, 1, 1.75 and 2.58 seconds. In [Chrome](proofs/expedition-greeting-GxW3mwOC/market.webp) Alden approaches on foot, mounts, opens trade with F, closes it and reopens it by right-clicking the seller.
+
+Run field_civic_test.gd with --welcome. All nine lineages at 30, 60 and 120 Hz kept their hand closed while facing away, opened it on approach and lowered it after a rider passed. The test moves the camera target behind the rider to reproduce the delay. At 60 Hz Alden’s hand openness after the crossing fell from 0.93 to zero. It also checks a short conversation, leaving, returning and a second conversation during a wave. Run the same script with --arrivals, --speaker-swim, --departure and --glance for neighboring movement checks. The browser route is node client/e2e/expedition-council.mjs PORT alden --merchant --mounted --keyboard.
+
 ## December 23 · Turning past the grove
 
 At 073dbb1a the trees and rocks that pass between the party and camera fade through a separate material pass. The [Metal replay](proofs/expedition-orbit-iqp5YPO9/turn.webp) shows the old view above the new at 48°, 50°, 60° and 68° around Vara at (−928.35, −17.02). The left rock previously appeared in one step. Across that first pair of 320 × 180 thumbnails, 11,479 pixels changed by more than 60 brightness levels before the change and 8,905 after. That count includes ordinary camera motion.
