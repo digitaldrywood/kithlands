@@ -109,11 +109,19 @@ func _check_guardian_phases() -> void:
 	actor.telegraph(cast)
 	var paint: ShaderMaterial = actor.warning.material_override
 	check(paint.get_shader_parameter("pattern") == 1, "Lost slime fallback")
-	for phase in [["acid", 1], ["surge", 3], ["undertow", 3], ["briar", 0], ["acid", 1]]:
+	for phase in [["acid", 1], ["surge", 3], ["undertow", 3], ["choir", 7], ["forge", 8], ["keel", 9], ["briar", 0], ["acid", 1]]:
 		cast.windup_cue = phase[0]
 		actor.telegraph(cast)
 		check(paint.get_shader_parameter("pattern") == phase[1], "Wrong warning for " + phase[0])
 		check(is_equal_approx(paint.get_shader_parameter("charge"), .6), "Phase changed cast clock")
+		check(actor.warning.scale.is_equal_approx(Vector3(2.1, 1., 2.1)), "Changed cast radius")
+		check(actor.warning.global_position.is_equal_approx(Vector3(0., .086, 1.)), "Moved warning")
+		cast.follow_up = true
+		actor.telegraph(cast)
+		check(paint.get_shader_parameter("follow_up"), "Lost echo arrows")
+		cast.erase("follow_up")
+		actor.telegraph(cast)
+		check(not paint.get_shader_parameter("follow_up"), "Stale echo arrows")
 	actor.free()
 
 
@@ -190,7 +198,23 @@ func _run() -> void:
 	var center := Vector3(-387.5, 0., 0.)
 	ground.bank = Grade.new("kest", Vector2(-400., 0.))
 	if output:
-		_stage(center, ground.bank)
+		var adjacent := _stage(center, ground.bank)
+		adjacent.hide()
+		var guardian := preload("res://field_actor.gd").new()
+		guardian.process_mode = Node.PROCESS_MODE_DISABLED
+		root.add_child(guardian)
+		guardian.spawn({"id": "study", "kind": "wolf", "x": 20., "z": 27.}, true)
+		guardian.ground = ground
+		for cue in ["choir", "forge", "keel"]:
+			for echo in [false, true]:
+				var cast := {"aoe_x": center.x, "aoe_z": center.z, "radius": 3., "duration": 2., "remaining": 1.16, "windup_cue": cue, "follow_up": echo}
+				guardian.telegraph(cast)
+				await process_frame
+				await RenderingServer.frame_post_draw
+				var path := output.path_join(cue + ("-echo" if echo else "-warning") + ".png")
+				check(root.get_texture().get_image().save_png(path) == OK, "Write " + path)
+		guardian.free()
+		adjacent.show()
 	var collar: ArrayMesh = preload("res://briar.gd").collar()
 	check(collar.get_faces().size() == (14 * 18 * 6 * 2 + 256) * 3, "Thorn budget")
 	for p in collar.get_faces():
@@ -265,7 +289,7 @@ func _run() -> void:
 	print("Rupture failures ", failures)
 	quit(int(failures > 0))
 
-func _stage(center: Vector3, bank: RefCounted) -> void:
+func _stage(center: Vector3, bank: RefCounted) -> MeshInstance3D:
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.fov = 45.
@@ -309,3 +333,4 @@ void fragment(){
 	danger.set_shader_parameter("shelf", bank.parameters())
 	warning.material_override = danger
 	root.add_child(warning)
+	return warning

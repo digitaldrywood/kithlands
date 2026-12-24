@@ -17,6 +17,7 @@ const DEFAULT_CUES := {"slime": "acid", "wolf": "howl", "reef_mantis": "surge", 
 const WARNING_PATTERNS := {
 	"acid": 1, "howl": 2, "surge": 3, "undertow": 3, "flood": 3,
 	"vent": 4, "vent_pulse": 4, "rockfall": 5, "dive": 6,
+	"choir": 7, "forge": 8, "keel": 9,
 }
 const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
 const LANDING := preload("res://field_landing.gd")

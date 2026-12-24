@@ -37,7 +37,36 @@ void fragment() {
 		light = vec3(1., .92, .65);
 	}
 	float opacity = max(.17 + rising * .16 + charge * .06, max(.89 * edge, .71 * wave));
-	if ((pattern == 3 || pattern == 4 || pattern == 6) && !follow_up && !rebound && !arrival) {
+	bool guardian = pattern >= 7 && pattern <= 9 && !follow_up && !rebound && !arrival && !spill;
+	if (guardian) {
+		vec2 p = abs(UV * 2. - 1.);
+		float r = max(max(p.x, p.y), (p.x + p.y) * .707107);
+		float w = min(min(p.x, p.y), abs(p.x - p.y) * .707107);
+		float h = r - .68;
+		float mark;
+		if (pattern == 7) {
+			float shard = w + abs(h) * .55 - .098;
+			float cut = .031 - w - abs(h) * .46;
+			mark = max(shard, cut);
+			light = vec3(.68, .91, 1.);
+		} else if (pattern == 8) {
+			float hammer = max(w - .148, abs(h - .091) - .061);
+			float haft = max(w - .032, abs(h + .059) - .105);
+			mark = min(hammer, haft);
+			light = vec3(1., .68, .21);
+		} else {
+			float stock = max(w - .094, abs(h - .07) - .026);
+			float shank = max(w - .026, abs(h - .005) - .146);
+			float hook = max(abs(h + .134 - 4.4 * w * w) - .031, w - .152);
+			mark = min(min(stock, shank), hook);
+			light = vec3(.39, 1., .92);
+		}
+		float border = 1. - smoothstep(.029 - aa, .029 + aa, mark);
+		float glyph = 1. - smoothstep(-aa, aa, mark);
+		ink = mix(ink, mix(vec3(.04, .005, .02), light, glyph), border);
+		opacity = max(opacity, border);
+	}
+	if ((pattern == 3 || pattern == 4 || pattern == 6 || guardian) && !follow_up && !rebound && !arrival) {
 		float distance_to_wave = abs(d - charge * .94);
 		float shadow = 1. - smoothstep(.045, .06 + aa, distance_to_wave);
 		float contrast = shadow * (1. - edge);
