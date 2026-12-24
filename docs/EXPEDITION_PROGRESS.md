@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Kiln skin in Chrome
+
+[Stride](proofs/expedition-skin-q7IcjHbF/stride.webp) and [blink](proofs/expedition-skin-q7IcjHbF/head.webp) show Metal, Chrome at 60f7209e and Chrome at 66d602de from top to bottom. The newt retains the red scales down its legs and the cheek reflects less white light. The eye still looks yellower in Chrome. The horn shader is unchanged.
+
+Across [56 patches](proofs/expedition-skin-q7IcjHbF/patches.csv) the mean absolute difference between Metal and Chrome fell from 7.87 to 5.07 per RGB channel and from 5.89 to 3.93 in Rec. 709 luma on a 0–255 scale. The cheek improved from 11.83 to 2.92 in luma error, while the thigh worsened from 5.73 to 6.53. Each row gives the average color inside a square centered at the indicated pixel, excluding the right and bottom bounds. Each patch counts equally.
+
+Run FIELD_NEWT_FIT=knees and FIELD_NEWT_FACE=1 separately with FIELD_PROFILE=1 on Mac and with node client/e2e/expedition-benchmark.mjs PORT against a profile web export. At 1280×720 the 32 pose and control records matched on tick and fit, with camera differences below 0.001. Measurements use the eight fitted poses from each view. The headless field_highlight_test.gd check passed.
+
 ## December 24 · Kiln newt knees
 
 [Original and fitted strides](proofs/expedition-newt-knees-ZI4xOgAU/stride.webp) alternate the old rigid limbs and new continuous skin at six poses on Metal. The old thigh ended in an eleven-sided cap and the shin began on a different ten-sided plane. A single tapered surface now runs from hip to ankle. Blender writes the knee influence into the first texture coordinate. Godot rotates a midpoint bone halfway to the shin so the joint holds its shape at full flex. The existing solver still places the webbed feet. The GLB grew by 8,336 bytes.
