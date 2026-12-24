@@ -1,11 +1,13 @@
 """Glasshouse and Ashfall fauna. Model in Godot axes, with +Z facing the party."""
 
-from math import cos, sin
+from math import cos, sin, tau
 from pathlib import Path
 import sys
 
+import bpy
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nocturnes import Piece, V, Y, Z, blend, emit, eyes, palette
+from nocturnes import Piece, V, Y, Z, blend, emit, eyes, palette, xyz
 
 SIDES = ((-1, "L"), (1, "R"))
 ink, pearl, ivory = "101525", "96ffec", "ffdfa9"
@@ -352,6 +354,59 @@ def mantis():
     emit("reef_mantis")
 
 
+class NewtPivot(Piece):
+    def build(self):
+        self.obj = bpy.data.objects.new(self.name, None)
+        bpy.context.collection.objects.link(self.obj)
+        self.obj.parent = self.parent.obj
+        self.obj.location = xyz(self.pivot - self.parent.pivot)
+
+
+class NewtLeg(Piece):
+    def bend(self, knee, foot):
+        incoming = (knee - self.pivot).normalized()
+        outgoing = (foot - knee).normalized()
+        normal = incoming.cross(outgoing).normalized()
+        rings = [
+            (self.pivot, 0.097, 0.0, 0.0),
+            (self.pivot.lerp(knee, 0.49) + Y * 0.023, 0.116, 0.0, 0.0),
+            (knee - incoming * 0.112, 0.092, 0.06, 0.04),
+            (knee - incoming * 0.065, 0.078, 0.26, 0.16),
+            (knee + (outgoing - incoming) * 0.022, 0.076, 0.5, 0.34),
+            (knee + outgoing * 0.065, 0.073, 0.74, 0.53),
+            (knee + outgoing * 0.112, 0.077, 0.94, 0.71),
+            (knee.lerp(foot, 0.58), 0.074, 1.0, 0.9),
+            (foot, 0.051, 1.0, 1.0),
+        ]
+        self.weights = []
+        previous = []
+        for center, radius, weight, tint in rings:
+            axis = incoming.lerp(outgoing, weight).normalized()
+            side = axis.cross(normal)
+            ring = []
+            for i in range(12):
+                angle = tau * i / 12
+                radial = normal * cos(angle) + side * sin(angle)
+                pigment = blend(char, smoke, 0.57 + 0.32 * sin(angle * 4))
+                color = blend(pigment, ember, tint * (0.69 + 0.12 * cos(angle * 3)))
+                ring.append(self.vert(center + radial * radius, color))
+                self.weights.append(weight)
+            if previous:
+                for i in range(len(ring)):
+                    self.face(0, previous[i - 1], previous[i], ring[i], ring[i - 1])
+            else:
+                self.face(0, *reversed(ring))
+            previous = ring
+        self.face(0, *previous)
+
+    def build(self):
+        super().build()
+        mesh = self.obj.data
+        weights = mesh.uv_layers.new(name="KneeWeight")
+        for loop in mesh.loops:
+            weights.data[loop.index].uv = (self.weights[loop.vertex_index], 0)
+
+
 def newt():
     # Hot interior glimpsed between overlapping cooled scutes.
     fire = palette[2].node_tree.nodes["Principled BSDF"]
@@ -653,32 +708,11 @@ def newt():
         for i in range(2):
             f = i * 2 - 1
             z = 0.262 * f - 0.04
-            hip = Piece("Leg" + side + str(i), (s * 0.216, 0.329, z), b)
+            hip = NewtLeg("Leg" + side + str(i), (s * 0.216, 0.329, z), b)
             knee = V((s * 0.503, 0.231, z - f * 0.112))
-            arc(
-                hip,
-                [
-                    (hip.pivot, 0.098),
-                    ((s * 0.374, 0.308, z - f * 0.078), 0.121),
-                    (knee, 0.082),
-                ],
-                lambda j, a, o: blend(char, smoke, 0.57 + 0.38 * sin(a * 4)),
-                11,
-                0,
-            )
-            shin = Piece("Ankle" + side + str(i), knee, hip)
             foot = V((s * 0.532, 0.056, z + f * 0.165))
-            arc(
-                shin,
-                [
-                    (knee, 0.08),
-                    ((s * 0.548, 0.162, z + f * 0.035), 0.081),
-                    (foot, 0.051),
-                ],
-                lambda j, a, o: blend(char, ember, 0.08 + 0.36 * j),
-                10,
-                0,
-            )
+            hip.bend(knee, foot)
+            shin = NewtPivot("Ankle" + side + str(i), knee, hip)
             pad = Piece("Pad" + side + str(i), foot, shin)
             pad.oval(ember, foot, 0.09, 0.042, 0.096, 8, 0)
             for j in range(-1, 3):

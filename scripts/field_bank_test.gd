@@ -10,6 +10,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for variant in ["hatchling", "hunter", "guardian"]:
+		_newt_knees(variant)
+	if "--newt-knees" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	for model in ACTOR.NATIVE_FAUNA:
 		for variant in ["hatchling", "hunter", "guardian"]:
 			for rate in [30, 60, 120]:
@@ -132,15 +137,15 @@ func _sequence(a: Node3D, parts: Dictionary, slope: Vector2) -> void:
 func _samples(node: MeshInstance3D) -> Dictionary:
 	var points := PackedVector3Array()
 	var weights := PackedFloat32Array()
-	var tail := node.name.begins_with("Wake")
+	var skinned := node.name.begins_with("Wake") or node.has_node("KneeFlex")
 	for i in node.mesh.get_surface_count():
 		var data := node.mesh.surface_get_arrays(i)
 		points.append_array(data[Mesh.ARRAY_VERTEX])
-		if tail and data[Mesh.ARRAY_WEIGHTS] != null:
+		if skinned and data[Mesh.ARRAY_WEIGHTS] != null:
 			weights.append_array(data[Mesh.ARRAY_WEIGHTS])
-	var bones := node.get_node_or_null(node.skeleton) as Skeleton3D if tail else null
-	if tail and (not bones or not node.skin or weights.size() != points.size() * 4):
-		push_error("Missing newt tail skin on " + node.name)
+	var bones := node.get_node_or_null(node.skeleton) as Skeleton3D if skinned else null
+	if skinned and (not bones or not node.skin or weights.size() != points.size() * 4):
+		push_error("Missing newt skin on " + node.name)
 		failed = true
 		bones = null
 	return {"points": points, "weights": weights, "bones": bones}
@@ -157,8 +162,13 @@ func _height(parts: Dictionary, normal: Vector3) -> float:
 			var segment := bones.global_transform * bones.get_bone_global_pose(skin.get_bind_bone(0)) * skin.get_bind_pose(0)
 			var parent := bones.global_transform * bones.get_bone_global_pose(skin.get_bind_bone(1)) * skin.get_bind_pose(1)
 			var weights: PackedFloat32Array = sample.weights
+			var middle := Transform3D.IDENTITY
+			if skin.get_bind_count() == 3:
+				middle = bones.global_transform * bones.get_bone_global_pose(skin.get_bind_bone(2)) * skin.get_bind_pose(2)
 			for i in points.size():
-				var p := (segment * points[i]).lerp(parent * points[i], weights[4 * i + 1])
+				var p := (segment * points[i]) * weights[4 * i] + (parent * points[i]) * weights[4 * i + 1]
+				if weights[4 * i + 2] > 0.:
+					p += (middle * points[i]) * weights[4 * i + 2]
 				low = minf(low, normal.dot(p))
 		else:
 			var pose: Transform3D = node.global_transform
@@ -184,6 +194,81 @@ func _predator(model: String, variant: String) -> ACTOR:
 	a.rotation = Vector3.ZERO
 	a.phase = 0.
 	return a
+
+
+func _newt_knees(variant: String) -> void:
+	var a := _predator("kiln_newt", variant)
+	var limbs: Array = a._creature._native.limbs
+	var minimum := 1.
+	var samples := {}
+	for leg in limbs:
+		var data := _samples(leg.upper)
+		var rings := {}
+		var ankle := PackedVector3Array()
+		if not data.bones or data.bones.get_bone_count() != 3:
+			push_error("Missing kneecap on " + leg.upper.name)
+			failed = true
+			a.free()
+			return
+		for i in data.points.size():
+			var weights := Vector3(data.weights[4 * i], data.weights[4 * i + 1], data.weights[4 * i + 2])
+			if absf(weights.x + weights.y + weights.z - 1.) > 2. / 65535.:
+				push_error("Unnormalized knee weights")
+				failed = true
+			if weights.z > 0.:
+				if not rings.has(weights):
+					rings[weights] = []
+				rings[weights].append(data.points[i])
+			if weights.y > .999 and data.points[i].distance_to(leg.lower.position + leg.end) < .06:
+				ankle.append(data.points[i])
+		if rings.size() < 5 or ankle.is_empty():
+			push_error("Missing knee or ankle ring on " + leg.upper.name)
+			failed = true
+			a.free()
+			return
+		var spans := {}
+		for weight in rings:
+			spans[weight] = PackedVector3Array()
+			for p in rings[weight]:
+				for q in rings[weight]:
+					if p.distance_to(q) > .14:
+						spans[weight].append(p - q)
+			if spans[weight].is_empty():
+				push_error("No opposing vertices across the joint")
+				failed = true
+		samples[leg] = {"bones": data.bones, "spans": spans, "ankle": ankle[0]}
+	for slope in [Vector2(.17, -.13), Vector2(-.17, .13)]:
+		var plane := Basis.IDENTITY
+		plane.x.y = slope.x
+		plane.z.y = slope.y
+		a.shadow.basis = plane
+		for tick in 75:
+			var turn := .045 * signf(slope.x) if tick >= 14 and tick < 32 else 0.
+			a.phase += 1. / 60.
+			a.motion = 1. if tick < 36 else 0.
+			a.rotate_y(turn)
+			a._creature.advance(a, Vector3.BACK * a.motion * .035, 1. / 60., maxf(0., sin((tick - 38) * PI / 22.)), 0., false, turn)
+			_check_feet(a)
+			for leg in limbs:
+				var sample: Dictionary = samples[leg]
+				var bones: Skeleton3D = sample.bones
+				var pose: Transform3D = bones.get_bone_global_pose(1) * leg.upper.skin.get_bind_pose(1)
+				var expected: Vector3 = leg.lower.to_global(sample.ankle - leg.lower.position)
+				if expected.distance_to(leg.upper.to_global(pose * sample.ankle)) > .001:
+					push_error("Skin slipped away from " + leg.pad.name)
+					failed = true
+					a.free()
+					return
+				var middle: Basis = (bones.get_bone_global_pose(2) * leg.upper.skin.get_bind_pose(2)).basis
+				for weight: Vector3 in sample.spans:
+					for span: Vector3 in sample.spans[weight]:
+						var bent := span * weight.x + (pose.basis * span) * weight.y + (middle * span) * weight.z
+						minimum = minf(minimum, bent.length() / span.length())
+	print(variant, " minimum knee diameter ratio ", minimum)
+	if minimum < .92:
+		push_error("Collapsed newt knee")
+		failed = true
+	a.free()
 
 
 func _newt_gap(chin: Node3D) -> float:

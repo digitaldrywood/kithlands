@@ -203,7 +203,7 @@ class Limb:
 
 
 func bind(body: Node3D) -> void:
-	for node in body.find_children("*", "MeshInstance3D", true, false):
+	for node in body.find_children("*", "Node3D", true, false):
 		joint[str(node.name)] = node
 	mantis = joint.has("Fan")
 	if not mantis:

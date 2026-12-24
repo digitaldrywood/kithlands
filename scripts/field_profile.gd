@@ -464,10 +464,10 @@ func _tour() -> void:
 	var escape_path := false
 	var wolf_fit := false
 	var goblin_fit := OS.get_environment("FIELD_GOBLIN_FIT") in ["1", "knees"]
-	var knee_fit := OS.get_environment("FIELD_GOBLIN_FIT") == "knees"
+	var knee_fit := OS.get_environment("FIELD_GOBLIN_FIT") == "knees" or OS.get_environment("FIELD_NEWT_FIT") == "knees"
 	var lockjaw_fit := OS.get_environment("FIELD_LOCKJAW_FIT") == "1"
 	var newt_face := OS.get_environment("FIELD_NEWT_FACE") == "1"
-	var newt_fit := newt_face or OS.get_environment("FIELD_NEWT_FIT") == "1"
+	var newt_fit := newt_face or OS.get_environment("FIELD_NEWT_FIT") in ["1", "knees"]
 	var mist_study := OS.get_environment("FIELD_MIST_STUDY") == "1"
 	var flame_study := OS.get_environment("FIELD_FLAME_STUDY") == "1"
 	var stone_flight := false
@@ -610,7 +610,7 @@ func _tour() -> void:
 		escape_path = "escape_path=1" in flags
 		wolf_fit = "wolf_fit=1" in flags
 		goblin_fit = "goblin_fit=1" in flags
-		knee_fit = goblin_fit and "knee_fit=1" in flags
+		knee_fit = (goblin_fit or "newt_fit=1" in flags) and "knee_fit=1" in flags
 		newt_face = "newt_face=1" in flags
 		newt_fit = newt_face or "newt_fit=1" in flags
 		lockjaw_fit = "lockjaw_fit=1" in flags
@@ -2180,10 +2180,11 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, kn
 	for tick in 61:
 		var delta := Vector3.BACK * (1.55 if tick < 27 else 3.8) * dt
 		actor.phase += dt
-		if newt and not face and tick >= 24:
+		if newt and not face and tick >= (36 if knees else 24):
 			delta = Vector3.ZERO
 			actor.motion = 0.
-			actor._creature._vent_goal = Vector2.RIGHT if tick < 40 else Vector2.UP if tick < 49 else Vector2.ZERO
+			if not knees:
+				actor._creature._vent_goal = Vector2.RIGHT if tick < 40 else Vector2.UP if tick < 49 else Vector2.ZERO
 		if face:
 			var recoil := smoothstep(48., 56., tick) * (1. - smoothstep(56., 60., tick))
 			actor._creature.advance(actor, Vector3.ZERO, dt, 0., recoil)
@@ -2194,14 +2195,16 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, kn
 			if tick == 21:
 				actor._creature.drop_stone()
 		else:
+			var turn := .045 if newt and knees and tick >= 14 and tick < 32 else 0.
+			actor.rotate_y(turn)
 			actor.position += actor.basis * delta * actor._rest_scale.y
 			actor.position.y = actor.ground.sample(actor.position)
-			actor._creature.advance(actor, delta, dt, maxf(0., sin((tick - 38) * PI / 22.)), 0.)
+			actor._creature.advance(actor, delta, dt, maxf(0., sin((tick - 38) * PI / 22.)), 0., false, turn)
 		if tick not in [8, 16, 24, 32, 40, 48, 56, 60]:
 			continue
 		var target: Vector3 = actor.position + Vector3.UP * .69 * actor._rest_scale.y
 		camera.global_position = target + actor.basis * Vector3(-3.15, .33, .24) * actor._rest_scale.y
-		if knees:
+		if knees and goblin:
 			target = actor._creature._parts.ForeR.get_node("KneeR").global_position
 			camera.global_position = target + actor.basis * Vector3(1.32, .14, .41) * actor._rest_scale.y
 		elif goblin:
@@ -2210,6 +2213,9 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, kn
 		if face:
 			target = eyes.to_global(Vector3(.10, .14, .41))
 			camera.global_position = eyes.to_global(Vector3(.78, .31, 1.50))
+		elif newt and knees:
+			target = actor._creature._native.joint.AnkleL1.global_position
+			camera.global_position = target + actor.basis * Vector3(-1.08, .52, .34) * actor._rest_scale.y
 		elif newt:
 			target = actor._creature._native.joint.Wake1.global_position
 			camera.global_position = target + actor.basis * Vector3(-1.66, 1.22, -.91) * actor._rest_scale.y
@@ -2221,7 +2227,7 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, kn
 		for fitted in [false, true]:
 			if face:
 				eyes.set_blend_shape_value(0, lid if fitted else 0.)
-			elif newt or lockjaw:
+			elif (newt and not knees) or lockjaw:
 				var rig = actor._creature._guardian if lockjaw else actor._creature._native
 				for bend in rig.tail:
 					if fitted:
@@ -2229,7 +2235,7 @@ func _limb_fit(snapshot: Dictionary, goblin: bool, newt: bool, lockjaw: bool, kn
 					else:
 						bend.bones.reset_bone_poses()
 			for bend in actor._creature._bends:
-				if fitted or bend.pivot.name.begins_with("Knee") != knees:
+				if fitted or (newt and not knees) or (not newt and bend.pivot.name.begins_with("Knee") != knees):
 					bend.flex()
 				else:
 					bend.bones.reset_bone_poses()

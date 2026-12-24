@@ -78,7 +78,7 @@ var _footprint: FOOTPRINT
 
 
 class LimbSkin:
-	static func fit(source: Mesh, pivot := Vector3.ZERO, knee := false, hind := false) -> ArrayMesh:
+	static func fit(source: Mesh, pivot := Vector3.ZERO, knee := false, hind := false, authored := false) -> ArrayMesh:
 		if source.has_meta(&"_weighted_limb"):
 			var cached: ArrayMesh = source.get_meta(&"_weighted_limb").get_ref()
 			if cached:
@@ -89,12 +89,21 @@ class LimbSkin:
 			var data := source.surface_get_arrays(surface)
 			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
 			var colors = data[Mesh.ARRAY_COLOR]
+			var influence: PackedVector2Array = data[Mesh.ARRAY_TEX_UV] if authored else PackedVector2Array()
 			var joints := PackedInt32Array()
 			var weights := PackedFloat32Array()
 			joints.resize(points.size() * 4)
 			weights.resize(points.size() * 4)
 			for index in points.size():
 				var hold := smoothstep(-.14, .13, points[index].y)
+				if authored:
+					hold = influence[index].x
+					joints[index * 4 + 1] = 1
+					joints[index * 4 + 2] = 2
+					weights[index * 4] = maxf(0., 1. - 2. * hold)
+					weights[index * 4 + 1] = maxf(0., 2. * hold - 1.)
+					weights[index * 4 + 2] = 1. - absf(2. * hold - 1.)
+					continue
 				if knee:
 					hold = smoothstep(-.095, .055, pivot.y - points[index].y)
 				elif hinged:
@@ -125,21 +134,27 @@ class LimbBend:
 	var pivot: Node3D
 	var bones := Skeleton3D.new()
 
-	func _init(limb: MeshInstance3D, joint: Node3D, knee := false) -> void:
+	func _init(limb: MeshInstance3D, joint: Node3D, knee := false, authored := false) -> void:
 		pivot = joint
-		bones.name = "Breeches" if knee else "Sleeve"
+		bones.name = "KneeFlex" if authored else ("Breeches" if knee else "Sleeve")
 		limb.add_child(bones)
 		bones.add_bone("Thigh" if knee else "Arm")
 		bones.add_bone("Knee" if knee else "Elbow")
 		bones.set_bone_parent(1, 0)
 		bones.set_bone_rest(1, joint.transform)
+		if authored:
+			bones.add_bone("Kneecap")
+			bones.set_bone_parent(2, 0)
+			bones.set_bone_rest(2, joint.transform)
 		bones.reset_bone_poses()
-		limb.mesh = LimbSkin.fit(limb.mesh, joint.position, knee)
+		limb.mesh = LimbSkin.fit(limb.mesh, joint.position, knee, false, authored)
 		limb.skin = bones.create_skin_from_rest_transforms()
 		limb.skeleton = limb.get_path_to(bones)
 
 	func flex() -> void:
 		bones.set_bone_pose_rotation(1, pivot.quaternion)
+		if bones.get_bone_count() == 3:
+			bones.set_bone_pose_rotation(2, Quaternion.IDENTITY.slerp(pivot.quaternion, .5))
 
 
 class PawTrack:
@@ -268,6 +283,9 @@ func bind(body: Node3D) -> void:
 		if _parts.has("Mask") and _parts.has("LegL0"):
 			_native = preload("res://home_predator_motion.gd").new()
 			_native.bind(body)
+			if not _native.mantis:
+				for limb in _native.limbs:
+					_bends.append(LimbBend.new(limb.upper, limb.lower, true, true))
 			return
 		if _parts.has("Escrow") or _parts.has("Scull0"):
 			_guardian = preload("res://guardian_motion.gd").new()
@@ -538,6 +556,8 @@ func advance(
 		_crownwater(rig.get_meta("crownwater"), phase, hit, flinch, motion)
 	if _native:
 		_native.advance(actor, hit, _opening, flinch, effort, stagger, _spell, _vent)
+		for bend in _bends:
+			bend.flex()
 		return
 	if not _contact:
 		_contact = CONTACT.new(body, kind)

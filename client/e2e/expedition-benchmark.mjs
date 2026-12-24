@@ -67,7 +67,8 @@ const courtFlight = process.env.FIELD_COURT_FLIGHT === "1";
 const escapePath = process.env.FIELD_ESCAPE_PATH === "1";
 const lockjawFit = process.env.FIELD_LOCKJAW_FIT === "1";
 const newtFace = process.env.FIELD_NEWT_FACE === "1";
-const newtFit = newtFace || process.env.FIELD_NEWT_FIT === "1";
+const newtKnees = process.env.FIELD_NEWT_FIT === "knees";
+const newtFit = newtFace || newtKnees || process.env.FIELD_NEWT_FIT === "1";
 const wolfFit = process.env.FIELD_WOLF_FIT === "1";
 const kneeFit = process.env.FIELD_GOBLIN_FIT === "knees";
 const goblinFit = kneeFit || process.env.FIELD_GOBLIN_FIT === "1";
@@ -1561,7 +1562,7 @@ async function capture(dir) {
         (flameStudy ? "&flame_study=1" : "") +
         (tideFlight ? "&tide_flight=1" : "") +
         (goblinFit ? "&goblin_fit=1" : "") +
-        (kneeFit ? "&knee_fit=1" : "") +
+        (kneeFit || newtKnees ? "&knee_fit=1" : "") +
         (newtFit ? "&newt_fit=1" : "") +
         (newtFace ? "&newt_face=1" : "") +
         (lockjawFit ? "&lockjaw_fit=1" : "") +

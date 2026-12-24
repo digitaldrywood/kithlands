@@ -501,15 +501,19 @@ func _rig(kind: String, variant := "hunter") -> int:
 	for tip in RIG_TIPS[kind]:
 		for side in ["L", "R"] if "@" in tip else [""]:
 			var path: String = tip.replace("@", side)
-			var part := actor.body.get_node_or_null(path) as MeshInstance3D
+			var part := actor.body.get_node_or_null(path) as Node3D
 			while part != actor.body:
-				_check(part != null and part.mesh != null, label + "missing mesh chain " + path)
+				if kind == "kiln_newt" and part and part.name.begins_with("Ankle"):
+					var bones := part.get_parent().get_node_or_null("KneeFlex") as Skeleton3D
+					_check(bones != null and bones.get_bone_count() == 3, label + "missing skin at " + path)
+				else:
+					_check(part is MeshInstance3D and part.mesh != null, label + "missing mesh chain " + path)
 				if failed:
 					actor.free()
 					return 0
 				_check(part.visible == (variant != "hatchling" or part.name != &"Crown"), label + path)
 				anchors[part] = part.position
-				part = part.get_parent() as MeshInstance3D
+				part = part.get_parent() as Node3D
 	actor.phase = 0.
 	actor._process(1. / 60.)
 	actor.motion = 1.
@@ -524,6 +528,11 @@ func _rig(kind: String, variant := "hunter") -> int:
 		actor._creature.advance(actor, Vector3(0., 0., .075), .03, hit, flinch)
 		if flex.is_valid():
 			flex.call(actor)
+		if kind == "kiln_newt":
+			for bend in actor._creature._bends:
+				_check(bend.bones.get_bone_global_pose(1).is_equal_approx(bend.pivot.transform), label + "detached shin")
+				var half := Quaternion.IDENTITY.slerp(bend.pivot.quaternion, .5)
+				_check(half.angle_to(bend.bones.get_bone_pose_rotation(2)) < .002, label + "kneecap drift")
 		if kind == "wolf":
 			for mark in actor._creature._tracks:
 				if mark.direction >= 0.:
@@ -532,7 +541,7 @@ func _rig(kind: String, variant := "hunter") -> int:
 				var angle := shin.angle_to(mark.shoulder.get_bone_pose_rotation(5))
 				flexion.x = minf(flexion.x, angle)
 				flexion.y = maxf(flexion.y, angle)
-		for part: MeshInstance3D in anchors:
+		for part: Node3D in anchors:
 			var pose := part.global_transform
 			_check(pose.is_finite() and pose.basis.determinant() > .001, label + "collapsed " + part.name)
 			_check(part.position.is_equal_approx(anchors[part]) and not part.top_level, label + "detached " + part.name)
@@ -540,7 +549,7 @@ func _rig(kind: String, variant := "hunter") -> int:
 				first_pose[part] = part.basis
 			elif not part.basis.is_equal_approx(first_pose[part]):
 				moving[part] = true
-	for part: MeshInstance3D in anchors:
+	for part: Node3D in anchors:
 		_check(moving.has(part), label + "frozen " + part.name)
 	if kind == "wolf":
 		print(label, "hock excursion ", rad_to_deg(flexion.y - flexion.x))
