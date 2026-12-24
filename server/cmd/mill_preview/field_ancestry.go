@@ -198,6 +198,25 @@ func (p tidePulse) validCast(f *fieldSession, s *expedition) bool {
 	return skill.ID == "tide" && p.Owner >= 0 && p.Owner < len(s.Lineup) && p.Owner < s.Progress.Size && p.Ticks > 0 && p.Ticks <= int(skill.Seconds) && p.Next > 0 && p.Next <= 1
 }
 
+func (f *fieldSession) tideHealing(owner, target, hp int, delay float64, balance *talentFractions) int {
+	if hp <= 0 || hp >= f.member(f.Progress, target).MaxHP {
+		return 0
+	}
+	amount := f.rules.Ancestry[f.Lineup[owner]].Pulse
+	id := f.Lineup[target]
+	if left := f.Cooldowns["wound:"+id]; left > 0 && !expiresBeforeImpact(left, delay) {
+		percent := f.rules.Resonance.WoundPercent
+		if deep := f.Cooldowns["deep:"+id]; deep > 0 && !expiresBeforeImpact(deep, delay) {
+			percent = f.rules.Resonance.RepeatPercent
+		}
+		amount = woundHealing(amount, percent)
+	}
+	if owner == f.roleIndex(healer) {
+		return f.healingImpactAt(owner, target, hp, amount, balance)
+	}
+	return amount
+}
+
 func (f *fieldSession) tideTick(dt float64) {
 	p := f.Tide
 	if p == nil {
@@ -210,10 +229,11 @@ func (f *fieldSession) tideTick(dt float64) {
 	p.Next -= dt
 	for p.Next <= 1e-9 {
 		for i := range f.Progress.Size {
-			if f.Progress.HP[i] <= 0 {
+			amount := f.tideHealing(p.Owner, i, f.Progress.HP[i], 0, nil)
+			if amount == 0 {
 				continue
 			}
-			event := f.aid(&f.Progress, p.Owner, i, f.rules.Ancestry[p.Hero].Pulse)
+			event := f.applyHealing(&f.Progress, p.Owner, i, amount)
 			if event.Amount != 0 {
 				f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(p.Owner), Target: strconv.Itoa(i), Kind: "mend", Amount: event.Amount, Passive: true})
 			}

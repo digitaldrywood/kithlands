@@ -22,7 +22,7 @@ func (f *fieldSession) boonCards() []boonCard {
 	var cards []boonCard
 	if p := f.Tide; p != nil {
 		skill := f.rules.Ancestry[p.Hero]
-		cards = append(cards, boonCard{skill.ID, skill.Name, skill.Icon, f.hero(p.Hero).Name, fmt.Sprintf("Restores %d HP each second to living allies.", skill.Pulse), p.Ticks})
+		cards = append(cards, boonCard{skill.ID, skill.Name, skill.Icon, f.hero(p.Hero).Name, fmt.Sprintf("Heals living allies each second (%d base HP plus healing talents).", skill.Pulse), p.Ticks})
 	}
 	if i := f.roleIndex(healer); f.classEffect(i).Prevent > 0 {
 		for _, id := range f.Lineup {

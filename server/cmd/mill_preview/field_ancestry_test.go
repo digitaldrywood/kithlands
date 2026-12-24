@@ -313,51 +313,78 @@ func TestGlasshouseTideResume(t *testing.T) {
 }
 
 func TestTideTalentForecast(t *testing.T) {
-	for _, survives := range []bool{false, true} {
-		f := marchingTrio(t)
-		f.unlock("fenn")
-		f.swap("fenn")
-		f.awardXP(5020)
-		trainNode(t, f, "fenn", 0)
-		f.handoff(healer)
-		f.rest(&f.Progress)
-		s := f.ancestralAbility()
-		burst := f.tideBurst(s, healer)
-		base := f.baseHealing(healer, burst)
-		carry := 49 - base
-		if survives {
-			carry++
-		}
-		f.talentDelta(healer, spellHealing, carry, .01, true)
-		e := positionParty(f, point{X: 2})
-		f.Members[tank] = point{X: 8}
-		f.Members[healer] = point{X: 7}
-		f.Members[striker] = point{}
-		f.Progress.HP[striker] = 1
-		f.markCast(e, "Sweep", .5, 3, point{})
-		for e.Level < 200 && f.incomingDamage(e, striker, f.announcedPower(e), true, true) < base+1 {
-			e.Level++
-		}
-		f.Cooldowns["interrupt"], f.Cooldowns["guard"] = 8, 8
-		before, hp := partyFractions(f), f.Progress.HP
-		suggested := ""
-		for _, skill := range f.frame(false).Skills {
-			if skill.Counter {
-				suggested += skill.ID
+	for _, ticks := range []int{0, 1, 2} {
+		for _, survives := range []bool{false, true} {
+			f := marchingTrio(t)
+			f.unlock("fenn")
+			f.swap("fenn")
+			f.awardXP(5020)
+			trainNode(t, f, "fenn", 0)
+			f.handoff(healer)
+			f.rest(&f.Progress)
+			s := f.ancestralAbility()
+			burst := f.tideBurst(s, healer)
+			base := f.baseHealing(healer, burst)
+			healing := base + ticks*s.Pulse
+			carry := 49 - healing
+			if survives {
+				carry++
+			}
+			f.talentDelta(healer, spellHealing, carry, .01, true)
+			e := positionParty(f, point{X: 2})
+			f.Members[tank] = point{X: 8}
+			f.Members[healer] = point{X: 7}
+			f.Members[striker] = point{}
+			f.Progress.HP[striker] = 1
+			delay := max(.5, float64(ticks))
+			f.markCast(e, "Sweep", delay, 3, point{})
+			for e.Level < 200 && f.incomingDamage(e, striker, f.announcedPower(e), true, true) < healing+1 {
+				e.Level++
+			}
+			f.Cooldowns["interrupt"], f.Cooldowns["guard"] = 8, 8
+			before, hp := partyFractions(f), f.Progress.HP
+			suggested := ""
+			for _, skill := range f.frame(false).Skills {
+				if skill.Counter {
+					suggested += skill.ID
+				}
+			}
+			if survives && suggested != s.ID || !survives && suggested != "" {
+				t.Errorf("suggested %q for survival %t", suggested, survives)
+			}
+			got := f.forecastGuard(e, s.Seconds, burst)
+			if before != partyFractions(f) || hp != f.Progress.HP {
+				t.Fatal("preview spent healing or changed health")
+			}
+			f.useHeritage(s)
+			f.tideTick(delay)
+			f.applyHit(e, striker, f.announcedPower(e), true, e.Cast, 0)
+			if (f.Progress.HP[striker] > 0) != survives || (got.casualties == 0) != survives || got.survivors+got.casualties != 1 {
+				t.Errorf("expected survival %t, landed HP %v, forecast %+v, base %d, readiness %q", survives, f.Progress.HP, got, healing, s.Reason)
 			}
 		}
-		if survives && suggested != s.ID || !survives && suggested != "" {
-			t.Errorf("suggested %q for survival %t", suggested, survives)
-		}
-		got := f.forecastGuard(e, s.Seconds, burst)
-		if before != partyFractions(f) || hp != f.Progress.HP {
-			t.Fatal("preview spent healing or changed health")
-		}
-		f.useHeritage(s)
-		f.applyHit(e, striker, f.announcedPower(e), true, e.Cast, 0)
-		if (f.Progress.HP[striker] > 0) != survives || (got.casualties == 0) != survives || got.survivors+got.casualties != 1 {
-			t.Errorf("expected survival %t, landed HP %v, forecast %+v, base %d, readiness %q", survives, f.Progress.HP, got, base, s.Reason)
-		}
+	}
+}
+
+func TestTidePulseScaling(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("fenn")
+	f.swap("fenn")
+	f.awardXP(5020)
+	for range 5 {
+		trainNode(t, f, "fenn", 0)
+	}
+	f.rest(&f.Progress)
+	f.Progress.HP[striker] = 0
+	total := 0
+	for range 100 {
+		f.Progress.HP[tank] = 1
+		f.Tide = &tidePulse{Hero: "fenn", Owner: healer, Ticks: 1, Next: 1}
+		f.tideTick(1)
+		total += f.Progress.HP[tank] - 1
+	}
+	if total != 210 || f.Progress.HP[striker] != 0 {
+		t.Fatalf("expected 210 healing without reviving fallen allies, got %d and %v", total, f.Progress.HP)
 	}
 }
 

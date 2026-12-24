@@ -32,29 +32,38 @@ type guardForecast struct {
 }
 
 func (f *fieldSession) forecastGuard(e *foeState, duration float64, tideHeal int) guardForecast {
-	if tideHeal <= 0 {
-		return f.guardOutcome(e, duration)
-	}
-	projected := *f
-	var amounts [enemyID]int
-	for j := range f.Progress.Size {
-		amounts[j] = tideHeal
-	}
-	projected.Progress = f.projectHealing(f.Leader, amounts, 0)
-	return projected.guardOutcome(e, duration)
-}
-
-func (f *fieldSession) guardOutcome(e *foeState, duration float64) guardForecast {
 	var outcome guardForecast
 	var party impactParty
-	impacts := party.window(f, f.orderedBlasts(), 0, impactTick(e.Remaining)+impactTolerance, nil, max(f.Shield, duration))
+	var balance talentFractions
+	if tideHeal > 0 {
+		balance = f.talentBalance(f.Leader)
+		for j := range f.Progress.Size {
+			if hp := f.Progress.HP[j]; hp > 0 {
+				party[j].healing = min(f.member(f.Progress, j).MaxHP-hp, f.healValue(f.Leader, j, tideHeal, &balance))
+			}
+		}
+	}
+	next := 1.
+	for _, warning := range f.orderedBlasts() {
+		deadline := impactTick(warning.Remaining)
+		if deadline > impactTick(e.Remaining)+impactTolerance {
+			break
+		}
+		for tideHeal > 0 && next <= duration && next <= deadline+impactTolerance {
+			for j := range f.Progress.Size {
+				hp := f.Progress.HP[j] + party[j].healing - party[j].netLoss()
+				amount := f.tideHealing(f.Leader, j, hp, next-combatStep, &balance)
+				party[j].healing += min(amount, f.member(f.Progress, j).MaxHP-hp)
+			}
+			next++
+		}
+		party.blast(f, warning, max(f.Shield, duration))
+	}
 	for j := range f.Progress.Size {
 		if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 			continue
 		}
-		hits := impacts[j]
-		damage := f.predictedDamage(j, hits.firstAt, hits)
-		if damage >= f.Progress.HP[j] {
+		if party[j].netLoss() >= f.Progress.HP[j]+party[j].healing {
 			outcome.casualties++
 		} else if j == tank || f.signatures() {
 			outcome.survivors++
