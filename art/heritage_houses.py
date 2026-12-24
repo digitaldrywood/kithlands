@@ -14,6 +14,7 @@ from origin_masons import (
     arched,
     band,
     bloom,
+    bronze,
     front,
     gold,
     ice,
@@ -30,6 +31,7 @@ from region import (
     V,
     bake,
     box,
+    brass,
     export,
     face,
     gem,
@@ -238,7 +240,37 @@ def wall(key, name, n, c, base, trim, glow):
                 6,
             )
         medallion(center + n * 0.315 + up * 3.28, 0.42, c, 6)
+    if name == "Gallery":
+        bearing(key, c, trim)
     bake(key + name)
+
+
+def bearing(key, c, trim):
+    hub = V((0, 2.88, -2.97))
+    back = hub - front * 1.01
+    for i in range(-6, 7):
+        box(back + right * i * 0.246 - up * 0.128, (0.241, 1.82, 0.09), tone(c, 0.57 if i % 2 else 0.65))
+    for s in sides:
+        panel = back + right * s * 1.024 - up * 1.56
+        box(panel, (1.232, 1.08, 0.11), night)
+        for j in range(5):
+            box(panel + right * (j - 2) * 0.23 + front * 0.051, (0.217, 0.93, 0.07), tone(c, 0.72))
+        for edge in sides:
+            box(panel + right * edge * 0.587 + front * 0.068, (0.043, 1.06, 0.071), trim)
+        medallion(panel + front * 0.103, 0.221, c, 6)
+        post = back + right * s * 1.62
+        box(post - up * 0.128, (0.116, 2.04, 0.17), night)
+        for h in (-0.97, 0.68):
+            tip = post + up * h + front * 0.086
+            shaft(tip, tip + front * 0.048, 0.072, trim, 8)
+        box(back + up * (s * 0.93 - 0.128), (3.38, 0.08, 0.14), trim)
+    if key in ("mira", "fenn", "rook", "brin"):
+        box(hub - front * 0.54 + up * 0.956, (0.25, 0.14, 1.36), night)
+        shaft(hub, hub + up * 0.963, 0.06, bronze)
+        shaft(hub + up * 0.83, hub + up * 0.92, 0.125, gold)
+    else:
+        shaft(back, hub, 0.096, bronze)
+        shaft(back, back + front * 0.154, 0.23, trim, 12, 0.144)
 
 
 def roof(key, c, base, trim, glow):
@@ -379,9 +411,51 @@ def machine(key, c, base, trim, glow):
         bloom(-up * 0.32, 0.373, glow)
     else:
         bell(up * 0.58, 1.09)
+        for y, r in [(0.137, 0.672), (0.473, 0.741), (0.772, 0.847)]:
+            edge = up * (0.58 - y * 1.09)
+            shaft(edge + up * 0.017, edge - up * 0.017, r * 1.09 + 0.02, gold, 12)
+        for j in range(12):
+            normal = radial((j + 0.5) * tau / 12)
+            rivet = normal * 0.772 + up * 0.224
+            shaft(rivet - normal * 0.06, rivet + normal * 0.015, 0.048, gold, 6)
         for s in sides:
             bell(right * 1.24 * s + up * 0.28, 0.296)
-    bake(key + "Mechanism")
+
+    if key == "sol":
+        shaft(-right * 1.31 + up * 0.604, right * 1.31 + up * 0.604, 0.083, bronze)
+        for s in sides:
+            p = right * s * 1.24 + up * 0.28
+            shaft(p, p + up * 0.33, 0.052, gold)
+        shaft(o, up * 0.62, 0.073, bronze)
+    if key == "brin":
+        shaft(o, up * 0.56, 0.082, bronze)
+    if key == "oren":
+        shaft(-right + up * 0.65, right + up * 0.65, 0.08, trim)
+        shaft(-up * 0.32, up * 0.65, 0.074, bronze)
+    if key in ("alden", "vara", "oren", "kest"):
+        for j in range(8):
+            a = up * cos(j * tau / 8) + right * sin(j * tau / 8)
+            p = a * 1.141 + front * 0.204 if key == "alden" else a * 0.112 + front * 0.12
+            shaft(p, p + front * 0.042, 0.033, gold, 6)
+        if key != "alden":
+            shaft(-front * 0.13, front * 0.134, 0.173, bronze, 16)
+
+    def finish(tint, points):
+        if tint in (gold, bronze, brass) or (tint == trim and key != "kest"):
+            surface = 1
+        elif tint == glow:
+            surface = 2
+        elif key == "kest":
+            surface = 3
+        elif tint in ice:
+            surface = 5
+        elif tint in oak or tint == base:
+            surface = 0
+        else:
+            surface = 4
+        return [(surface, 0)] * len(points)
+
+    bake(key + "Mechanism", finish)
 
 
 def furniture(key, c, base, trim, glow):

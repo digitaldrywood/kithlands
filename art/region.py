@@ -56,7 +56,7 @@ def export(name):
         filepath=str(out / (name + ".glb")),
         export_format="GLB",
         export_yup=True,
-        export_texcoords=name in ("region_origins", "verge"),
+        export_texcoords=name in ("region_origins", "verge", "heritage_houses"),
     )
 
 

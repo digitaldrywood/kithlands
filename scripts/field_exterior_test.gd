@@ -635,6 +635,36 @@ func _lamp_frames(out: String) -> void:
 	stage.free()
 
 
+func _check_bearing(room, sky, id: String) -> void:
+	var axle: MeshInstance3D = room._axle
+	var finish: ShaderMaterial = axle.material_override
+	_check(not sky.surfaces.has(finish) and not finish.get_shader_parameter("wet"), id + " exposed machinery")
+	_check(finish.get_shader_parameter("oak") and finish.get_shader_parameter("grain"), id + " missing detail")
+	var data := axle.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+	var materials := {}
+	for mark in uv:
+		materials[roundi(mark.x)] = true
+	_check(uv.size() == points.size() and materials.has(1) and materials.size() >= 2, id + " missing finishes")
+	var bounds := AABB(axle.position, Vector3.ZERO)
+	room.inside = true
+	room._running = true
+	room._rate = 1.
+	for i in 64:
+		room._phase = TAU * i / 32.
+		room._process(0.)
+		for vertex in points:
+			bounds = bounds.expand(axle.transform * vertex)
+	_check(bounds.position.z > -3.93 and bounds.position.y > 1.66, id + " axle clearance " + str(bounds))
+	print("Gallery ", id, " finishes ", materials.keys(), " bounds ", bounds)
+	room._phase = 0.
+	room._running = false
+	room._rate = 0.
+	room._process(0.)
+	room.inside = false
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--lamps" in args and OS.get_environment("STUDIO_OUT"):
@@ -941,10 +971,11 @@ func _run() -> void:
 			var correction: Vector2 = rock.get_shader_parameter("floor_lift")
 			_check((correction.y < 0.) == (id in ["alden", "kest", "sol"]), id + " stale rock lighting")
 		_check(nursery.get_shader_parameter("deposits") == expected, id + " nursery weather")
+		_check_bearing(region._heritage, sky, id)
 		var sheltered: Array[MeshInstance3D] = [
 			region._hall.get_node("Floor"), region._hall.get_node(id + "Carpet"),
 			region._workshop.get_node("Planks"), region._heritage.get_node(id + "Deck"),
-			region._heritage.get_node(id + "Relics"), region._heritage.get_node(id + "Mechanism"),
+			region._heritage.get_node(id + "Relics"),
 		]
 		var station: String = region.prologues[id].bench.kind
 		sheltered.append(region._workshop.find_child(station, true, false))

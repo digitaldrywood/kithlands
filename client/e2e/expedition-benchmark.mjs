@@ -193,7 +193,8 @@ if (confluence && (galleries || caverns || tracks))
 const slopes = process.env.FIELD_SLOPES === "1";
 const pairedClimate =
   slopes || roots || rails || banks || foundations || beyond;
-const interiors = process.env.FIELD_INTERIORS === "1";
+const axles = process.env.FIELD_AXLES === "1";
+const interiors = axles || process.env.FIELD_INTERIORS === "1";
 const outcrops = process.env.FIELD_OUTCROPS === "1";
 const climate =
   outcrops || pairedClimate || interiors || process.env.FIELD_CLIMATE === "1";
@@ -222,6 +223,7 @@ const climateViews = roadDoors
                 : foundations
                   ? ["house", "hall"]
                   : ["sun", "moon", "weather"];
+if (axles) climateViews.splice(0, climateViews.length, "rest", "turn", "moon");
 if (deckStride)
   climateViews.splice(
     1,
@@ -1535,7 +1537,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z0-9_]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|skyline|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing|step\d+)|[012]) (\{.*\})/,
+            /PROFILE ([a-z0-9_]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|rest|turn|skyline|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing|step\d+)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
@@ -1618,6 +1620,7 @@ async function capture(dir) {
         (foundations ? "&foundations=1" : "") +
         (shopRoofs ? "&shop_roofs=1" : "") +
         (shopFronts ? "&shop_fronts=1" : "") +
+        (axles ? "&axles=1" : "") +
         (interiors ? "&interiors=1" : "") +
         (banks ? "&banks=1" : "") +
         (slopes ? "&slopes=1" : "") +

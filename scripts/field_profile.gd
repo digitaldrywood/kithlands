@@ -35,7 +35,8 @@ var _beyond := _foothills or _sigils or _confluence or _galleries or _caverns or
 var _banks := OS.get_environment("FIELD_BANKS") == "1"
 var _roots := OS.get_environment("FIELD_ROOTS") == "1"
 var _rails := OS.get_environment("FIELD_RAILS") == "1"
-var _interiors := OS.get_environment("FIELD_INTERIORS") == "1"
+var _axles := OS.get_environment("FIELD_AXLES") == "1"
+var _interiors := _axles or OS.get_environment("FIELD_INTERIORS") == "1"
 var _shop_fronts := OS.get_environment("FIELD_SHOP_FRONTS") == "1"
 var _shop_roofs := _shop_fronts or OS.get_environment("FIELD_SHOP_ROOFS") == "1"
 var _foundations := _shop_roofs or OS.get_environment("FIELD_FOUNDATIONS") == "1"
@@ -553,6 +554,7 @@ func _tour() -> void:
 			return
 		far_planes = "far_planes=1" in flags
 		if "climate=1" in flags:
+			_axles = "axles=1" in flags
 			_interiors = "interiors=1" in flags
 			_shop_fronts = "shop_fronts=1" in flags
 			_shop_roofs = _shop_fronts or "shop_roofs=1" in flags
@@ -3454,7 +3456,17 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 	Graphics.apply(game, settings)
 	var camera_pose: Transform3D = game.camera.global_transform
 	var target: Vector3 = game.center + Vector3.UP * .93
-	if _interiors:
+	if _axles:
+		var room = game.region._heritage
+		room.set_process(false)
+		room._running = true
+		room._process(1.)
+		target = room.to_global(room.BEARING)
+		game.camera.global_position = room.to_global(Vector3(.69, 3.05, .94))
+		_focus_study(target)
+		room.follow(room.global_position)
+		room._hint.hide()
+	elif _interiors:
 		var room: Node3D = game.region._hall
 		if place in ["mira", "rook", "kest"]:
 			room = game.region._workshop
@@ -3509,8 +3521,15 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 			push_error("Missing shoreline in " + place)
 			_failed = true
 			return
+	if _axles:
+		views = ["rest", "turn", "moon"]
 	for view in views:
-		if _slopes:
+		if _axles:
+			var room = game.region._heritage
+			room._phase = 0. if view == "rest" else .55
+			room._process(0.)
+			report.look = "moon" if view == "moon" else "sun"
+		elif _slopes:
 			target = _slope_camera(place, view)
 			report.look = "auto" if view == "weather" else "moon" if view == "moon" else "sun"
 		elif _roots:
@@ -3601,6 +3620,8 @@ func _climate_study(place: String, snapshot: Dictionary, front: String) -> void:
 		await get_tree().create_timer(.8).timeout
 		await RenderingServer.frame_post_draw
 		await _capture_climate(place, view, game.region._active_land)
+	if _axles:
+		game.region._heritage.set_process(true)
 	if _rails:
 		game.actors[game.state.party[int(game.state.leader)].id].set_process(true)
 	if _ridges and _booths:

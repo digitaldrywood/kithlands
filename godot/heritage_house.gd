@@ -1,6 +1,67 @@
 extends Node3D
 ## An optional walk-in restoration. The server owns the puzzle, physical
 ## approach and reward. The animation and dial readout use its snapshot.
+const BEARING := Vector3(0., 2.88, -2.97)
+const MACHINERY := """
+shader_type spatial;
+render_mode cull_disabled;
+#include "res://sightline.gdshaderinc"
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float power;
+varying vec3 local;
+varying vec3 axis;
+varying vec3 world;
+
+void vertex() {
+	local = VERTEX;
+	axis = abs(NORMAL);
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+}
+
+void fragment() {
+	if (cuts_view(world, CAMERA_POSITION_WORLD, FRAGCOORD.xy, PROJECTION_MATRIX)) discard;
+	vec2 p = axis.y > max(axis.z, axis.x) ? local.xz : (axis.x > axis.z ? local.zy : local.xy);
+	vec2 wear = texture(grain, p * .62).rg;
+	float n = texture(grain, p * 2.4 + wear * .05).r;
+	float rim = pow(1. - clamp(abs(dot(NORMAL, VIEW)), 0., 1.), 3.);
+	vec3 dye = COLOR.rgb;
+	ALBEDO = dye * (.69 + .31 * n);
+	ROUGHNESS = .47;
+	int finish = int(round(UV.x));
+	if (finish == 0) {
+		vec4 board = texture(oak, p * vec2(1.2, .53));
+		ALBEDO *= board.b * (.49 + .98 * board.a);
+		ROUGHNESS = .89 - .38 * board.a;
+		AO = board.b;
+	} else if (finish == 1) {
+		float tarnish = smoothstep(.54, .78, wear.x * .64 + n * .36);
+		ALBEDO = mix(dye * (.8 + .22 * n), vec3(.074, .115, .098), tarnish * .61);
+		METALLIC = .76 - .38 * tarnish;
+		ROUGHNESS = .25 + .16 * n + .24 * tarnish;
+		EMISSION = dye * (.072 + rim * .23);
+	} else if (finish == 2 || finish == 5) {
+		ALBEDO *= .21;
+		ROUGHNESS = .16 + .12 * n;
+		SPECULAR = .47;
+		float light = finish == 2 ? .13 + power * .36 : .09;
+		EMISSION = mix(dye, vec3(1.), rim * .44) * (light + rim * .42 + .09 * wear.y);
+	} else if (finish == 3) {
+		vec2 thread = p * 96.;
+		vec2 weave = cos(thread * 6.283) * (1. - smoothstep(vec2(.15), vec2(.56), fwidth(thread)));
+		ALBEDO *= .89 + dot(weave, vec2(.06));
+		ROUGHNESS = .93;
+		RIM = .21;
+	} else {
+		ROUGHNESS = .28 + .22 * wear.x;
+		ALBEDO *= .85;
+	}
+	if (OUTPUT_IS_SRGB) {
+		ALBEDO = mix(ALBEDO, sqrt(ALBEDO), .74);
+		EMISSION = mix(EMISSION, sqrt(EMISSION), .52);
+	}
+}
+"""
 const CUT := {
 	"Entry": Vector3.BACK, "Gallery": Vector3.FORWARD, "West": Vector3.LEFT, "East": Vector3.RIGHT
 }
@@ -52,7 +113,14 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 			_roof = node
 		if section == "Mechanism":
 			_axle = node
-	_axle.position = Vector3(0, 2.64, -4.06)
+	_axle.position = BEARING
+	_axle.scale = Vector3.ONE * .76
+	var finish_material := ShaderMaterial.new()
+	finish_material.shader = Shader.new()
+	finish_material.shader.code = MACHINERY
+	finish_material.set_shader_parameter("oak", materials.Wood.get_shader_parameter("oak"))
+	finish_material.set_shader_parameter("grain", materials.Wood.get_shader_parameter("grain"))
+	_axle.material_override = finish_material
 	var tone: Color = preload("res://interior_activity.gd").TINT[id]
 	_light = OmniLight3D.new()
 	add_child(_light)
@@ -141,7 +209,7 @@ func follow(point: Vector3) -> void:
 		_hint.size = Vector2(size.x * .536, 48.)
 		_hint.add_theme_font_size_override("font_size", clampi(int(size.x * .013), 13, 18))
 	_light.visible = inside
-	_light.light_energy = 6.8 if _running else 4.25
+	_light.light_energy = 2.7 if _running else 1.9
 	for label in _labels:
 		label.visible = (
 			inside and not _combat and not _running and label.position.distance_to(p) < 5.9
@@ -163,7 +231,10 @@ func follow(point: Vector3) -> void:
 func _process(dt: float) -> void:
 	if not _roof or not inside:
 		return
-	_rate = move_toward(_rate, 1. if _running else 0., dt * 1.47)
+	var rate := move_toward(_rate, 1. if _running else 0., dt * 1.47)
+	if rate != _rate:
+		_rate = rate
+		_axle.material_override.set_shader_parameter("power", _rate)
 	_phase += dt * _rate
 	for i in 3:
 		_nodes[i].rotation.y += dt * (.62 + _rate)
@@ -174,7 +245,7 @@ func _process(dt: float) -> void:
 		"rook", "fenn", "mira":
 			_axle.rotation.y = _phase * .91
 		"brin":
-			_axle.position.y = 2.64 + .48 * sin(_phase * 1.32)
+			_axle.position.y = BEARING.y + .38 * sin(_phase * 1.32)
 		"kest":
 			_axle.rotation.z = .31 * sin(_phase * 2.2)
 		"oren", "sol":
