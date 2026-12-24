@@ -17,6 +17,7 @@ const WARNING := Color("ffad88")
 const FADED := Color("c4b9aa")
 const TINT := [Color("87cbff"), Color("ffad73"), Color("9be0ab")]
 var murals: ImageTexture
+var preview_art := false
 const PALETTES := {
 	"cleave": [0, 1, 4], "ward": [2, 0, 1], "anchor": [4, 2, 0],
 	"oath": [0, 5, 2], "song": [5, 4, 0], "chain": [3, 0, 5],
@@ -106,6 +107,10 @@ var full_milestone := ""
 
 
 func _ready() -> void:
+	visibility_changed.connect(func():
+		if preview_art and is_visible_in_tree():
+			_request_art()
+	)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	follow_focus = true
@@ -385,7 +390,8 @@ func _branches() -> void:
 	var bounds := Rect2(4., 48., paths.size.x - 8., paths.size.y - 104.)
 	var mural: int = PALETTES[career][active_tree]
 	var origin := Vector2(mural % 3, floori(mural / 3.)) * 512.
-	paths.draw_texture_rect_region(murals, bounds, Rect2(origin + Vector2.ONE * 3., Vector2.ONE * 506.))
+	var scale_factor := murals.get_width() / 1536.
+	paths.draw_texture_rect_region(murals, bounds, Rect2((origin + Vector2.ONE * 3.) * scale_factor, Vector2.ONE * 506. * scale_factor))
 	paths.draw_rect(bounds, Color("120c185e"))
 	paths.draw_rect(bounds, Color("15100d"), false, 6.)
 	paths.draw_rect(bounds.grow(2.), BRONZE, false, 1.)
@@ -422,20 +428,43 @@ func _art(i: int, compare: bool) -> Texture2D:
 	return sigils[i]
 
 
-func _load_art() -> void:
-	murals = preload("res://field_panels.gd").artwork("res://gallery/talents.webp")
-	var art := preload("res://field_panels.gd").artwork("res://gallery/talent_icons.webp")
+func _art_ready(_id: String, success: bool) -> void:
+	if not success or not preview_art:
+		return
+	_load_art(false)
+	if not data.is_empty():
+		_illustrate()
+		paths.queue_redraw()
+		inspect.queue_redraw()
+		for button in options:
+			button.queue_redraw()
+
+
+func _request_art() -> void:
+	var packs = get_tree().get_first_node_in_group("hero_packs")
+	var pending: bool = packs != null and not packs.ensure("talent_art", _art_ready)
+	if portraits.is_empty() or pending != preview_art:
+		_load_art(pending)
+
+
+func _load_art(preview: bool) -> void:
+	preview_art = preview
+	var suffix := ".preview" if preview else ""
+	murals = preload("res://field_panels.gd").artwork("res://gallery/talents.webp" + suffix)
+	var art := preload("res://field_panels.gd").artwork("res://gallery/talent_icons.webp" + suffix)
+	var scale_factor := art.get_width() / 560.
+	portraits.clear()
 	for i in 75:
 		var portrait := AtlasTexture.new()
 		portrait.atlas = art
-		portrait.region = Rect2((i % 5) * 112 + 3, floori(i / 5.) * 112 + 3, 106, 106)
+		portrait.region = Rect2(Vector2((i % 5) * 112 + 3, floori(i / 5.) * 112 + 3) * scale_factor, Vector2.ONE * 106. * scale_factor)
 		portrait.filter_clip = true
 		portraits.append(portrait)
 
 
 func _illustrate() -> void:
 	if portraits.is_empty():
-		_load_art()
+		_request_art()
 	sigils.resize(data.choices.size())
 	for tree_id in 3:
 		var used := {}

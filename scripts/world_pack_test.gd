@@ -101,6 +101,25 @@ func check_heroes(directory: String) -> void:
 		field.close()
 		index.erase("region")
 		print("Verified ", files.size(), " shared field entries byte for byte")
+	check(index.has("talent_art"), "Missing talent artwork")
+	if index.has("talent_art"):
+		var entry: Dictionary = index.talent_art
+		var path := directory.path_join(str(entry.hash) + ".zip")
+		check(FileAccess.get_sha256(path) == entry.hash, path)
+		check(FileAccess.open(path, FileAccess.READ).get_length() == entry.bytes, path)
+		var art := ZIPReader.new()
+		check(art.open(path) == OK, path)
+		check(art.get_files().size() == 2, path)
+		for sheet in ["talents", "talent_icons"]:
+			var file := "gallery/%s.webp" % sheet
+			var preview := Image.new()
+			var original := Image.new()
+			check(original.load_webp_from_buffer(art.read_file(file)) == OK, file)
+			check(preview.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://" + file + ".preview")) == OK, file)
+			check(preview.get_size() * 4 == original.get_size(), file)
+		check_archive_bytes(art)
+		art.close()
+		index.erase("talent_art")
 	var mounts := index.keys().filter(func(id): return id.begins_with("mount_"))
 	check(mounts.size() == 9, "Expected nine mount rigs")
 	check(index.size() - mounts.size() == 8, "Expected eight optional hero rigs")

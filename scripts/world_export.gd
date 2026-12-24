@@ -262,6 +262,16 @@ func _initialize() -> void:
 		_native_houses()
 		quit(int(failed))
 		return
+	for sheet in ["talents", "talent_icons"]:
+		var path := "res://gallery/%s.webp" % sheet
+		var image := Image.new()
+		if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+			push_error("Cannot read " + path)
+			quit(1)
+			return
+		image.resize(image.get_width() >> 2, image.get_height() >> 2, Image.INTERPOLATE_LANCZOS)
+		var preview := FileAccess.open(path + ".preview", FileAccess.WRITE)
+		check(preview != null and preview.store_buffer(image.save_webp_to_buffer(true, .77)), path)
 	var root_dir := OS.get_cmdline_user_args()[0]
 	cache = root_dir + "/mesh_cache/"
 	# Keep the raw cache private when Python publishes compact archives.

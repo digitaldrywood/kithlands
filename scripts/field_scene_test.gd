@@ -42,6 +42,9 @@ func _initialize() -> void:
 				"surfaces/sward.png.import", "surfaces/strandline.png.import"
 			]:
 				_check(not FileAccess.file_exists("res://" + file), "Still in core " + file)
+		for sheet in ["talents", "talent_icons"]:
+			var file := "res://gallery/%s.webp" % sheet
+			_check(not FileAccess.file_exists(file) and FileAccess.file_exists(file + ".preview"), "Expected preview only for " + sheet)
 		for id in index:
 			if id.begins_with("mount_"):
 				_check(not FileAccess.file_exists("res://assets/%s.glb.import" % id), "Still in core " + id)

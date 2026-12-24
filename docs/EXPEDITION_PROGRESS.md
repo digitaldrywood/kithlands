@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Opening talents on a slow connection
+
+The combined Brotli sizes of index.js, index.wasm and index.pck dropped from 21,245,574 bytes to 20,494,790. The browser starts with 49,574 bytes of small sheets. Opening Talents requests a separate 781,752-byte archive once. A first visit that opens Talents therefore transfers 30,968 more bytes overall, before headers. Returning players can reuse the artwork independently of game updates. Mac keeps the original sheets.
+
+Run node client/e2e/expedition-talents.mjs 24717 FIXTURE --percent --art-pack with a TestPartyFixture save, then repeat with --retry-art in place of --art-pack. Chrome requested no art archive before N. With a damaged response the [tree remained usable](proofs/expedition-atlas-diAADely/art-rejected.webp). Reopening [restored the original art](proofs/expedition-atlas-diAADely/initial.webp). [Vanguard reached 10%](proofs/expedition-atlas-diAADely/vanguard-5.webp) and retained all five ranks through reload with no additional artwork request. The field_scene_test.gd release check decoded 47 scenes, world_pack_test.gd compared the archived sheets byte for byte and field_talents_test.gd exercised the native controls.
+
 ## December 23 · Switching targets during a swing
 
 [Alden at contact and through recovery](proofs/expedition-retarget-jWWQlhd9/turn.webp) shows Metal above Chrome at ticks 9, 18, 26, 30, 38 and 60 of a simulated second. The two scenes have different terrain. The aim moved behind him at tick 3. In both, a single contact faced the original mark and the turn peaked at 11.5 radians per second. These are animation events, not server damage assertions.

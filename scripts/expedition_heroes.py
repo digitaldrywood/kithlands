@@ -31,7 +31,7 @@ FIELD = [
 
 
 def resources(game: Path, name: str):
-    if name.endswith(".scn"):
+    if name.endswith((".scn", ".webp")):
         yield name, (game / name).read_bytes()
         return
     source = game / (name + ".import")
@@ -66,6 +66,7 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
         packs[model] = [f"assets/{model}.glb"]
     packs["mount_ram"].append("surfaces/fleece.png")
     packs["mount_drake"].append("surfaces/plumage.png")
+    packs["talent_art"] = ["gallery/talents.webp", "gallery/talent_icons.webp"]
     packs["region"] = FIELD
     return packs
 
@@ -115,7 +116,7 @@ def export(root: Path, origins: Path) -> None:
     if 'include_filter="world_index.json"' not in cfg or 'exclude_filter="' not in cfg:
         raise ValueError("Expected a staged Web world export")
     cfg = cfg.replace(
-        'include_filter="world_index.json"', 'include_filter="world_index.json,hero_index.json"'
+        'include_filter="world_index.json"', 'include_filter="world_index.json,hero_index.json,gallery/*.preview"'
     )
     preset.write_text(cfg.replace('exclude_filter="', f'exclude_filter="{exclude},'))
 

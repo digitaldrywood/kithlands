@@ -167,6 +167,26 @@ try {
       "No visible change from " + before + " to " + after,
     );
   };
+  const retryArt = process.argv.includes("--retry-art");
+  const artPack = retryArt || process.argv.includes("--art-pack");
+  let archive,
+    held,
+    downloads = 0;
+  if (artPack) {
+    assert(process.argv.includes("--percent") && !finisher);
+    const art = read(join(build, "game/hero_index.json")).talent_art;
+    archive = "http://127.0.0.1:" + bound + "/packs/" + art.hash + ".zip";
+    page.on("request", (request) => {
+      if (request.url() === archive) downloads++;
+    });
+    await page.route(
+      archive,
+      (route) => {
+        held = route;
+      },
+      { times: 1 },
+    );
+  }
   const start = await enter();
   if (finisher) {
     const effects = [];
@@ -195,8 +215,34 @@ try {
     assert.deepEqual(errors, []);
     console.log("Steward finisher passed");
   } else if (process.argv.includes("--percent")) {
+    assert.equal(downloads, 0, "Talent art requested before opening talents");
+    const requested = artPack ? page.waitForRequest(archive) : null;
     await page.keyboard.press("n");
+    if (artPack) {
+      await requested;
+      await shot("art-pending");
+      assert.equal(downloads, 1);
+      if (retryArt) {
+        const damaged = await held.fetch();
+        const body = await damaged.body();
+        body[0] ^= 1;
+        await held.fulfill({ response: damaged, body });
+        await choose(412, 654);
+        await shot("art-rejected");
+        assert.equal(downloads, 1);
+        await page.keyboard.press("n");
+        await talents();
+      }
+      const ready = page.waitForResponse(archive);
+      if (retryArt) await page.keyboard.press("n");
+      else await held.continue();
+      const response = await ready;
+      assert(response.ok());
+      await response.finished();
+      await talents();
+    }
     await shot("initial");
+    if (artPack) changed("art-pending", "initial", "530x420+145+187");
     await choose(412, 654);
     await page.mouse.move(598, 199);
     await shot("vanguard");
@@ -214,6 +260,15 @@ try {
     const saved = await enter();
     assert.equal(saved.choices[2].rank, 5);
     assert(saved.choices[2].detail.includes("10%"));
+    if (artPack) {
+      await page.keyboard.press("n");
+      await talents();
+      await choose(221, 654);
+      await shot("art-cached");
+      assert.equal(downloads, retryArt ? 2 : 1, "Repeated talent art request");
+      changed("art-pending", "art-cached", "530x420+145+187");
+      console.log("Talent artwork reused through rank changes and reload");
+    }
     assert.deepEqual(errors, []);
     console.log("Percentage ranks and reload passed");
   } else if (fork) {
