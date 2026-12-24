@@ -778,6 +778,37 @@ async function exerciseMount() {
         await shot("walk-start", 600);
         await shot("walk-pass", 210);
         await shot("walk-step", 210);
+        if (process.argv.includes("--interrupt-turn")) {
+          await page.keyboard.down("a");
+          try {
+            await shot("approach", 490);
+          } finally {
+            await page.keyboard.up("a");
+            await page.keyboard.up("w");
+          }
+          await page.waitForRequest((request) => {
+            if (!request.url().includes("/step?")) return false;
+            const { dx, dz } = request.postDataJSON();
+            return !dx && !dz;
+          });
+          const stop = await frame((f) => f.mount.riding);
+          await shot("pause", 115);
+          const idle = await frame((f) => f.mount.riding);
+          const at = idle.party[idle.leader];
+          const prior = stop.party[stop.leader];
+          assert(Math.hypot(at.x - prior.x, at.z - prior.z) < 0.01);
+          await page.keyboard.down("w");
+          await page.keyboard.down("d");
+          try {
+            await shot("restart", 90);
+            await shot("depart", 360);
+            const resumed = await frame((f) => f.mount.riding);
+            const last = resumed.party[resumed.leader];
+            assert(Math.hypot(last.x - at.x, last.z - at.z) > 0.25);
+          } finally {
+            await page.keyboard.up("d");
+          }
+        }
         if (process.argv.includes("--walk-turns")) {
           await rideKeys("walk-turn", ["a", "d"]);
           await shot("walk-straight", 350);
