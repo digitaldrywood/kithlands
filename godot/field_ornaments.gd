@@ -488,50 +488,56 @@ func _greave() -> void:
 			)
 
 
+func _shoe_ring(row: Vector4, rise := 0.) -> PackedVector3Array:
+	var ring := PackedVector3Array()
+	for i in 24:
+		var angle := TAU * i / 24.
+		var front := cos(angle)
+		var side := sin(angle)
+		var arc := smoothstep(.05, .85, front)
+		var width := row.y * (1. + .13 * front)
+		var point := Vector3(side * width, row.x, row.w + front * row.z)
+		point += Vector3(side, .65 * front, front) * rise * arc
+		ring.append(point)
+	return ring
+
+
 func _shoe() -> void:
-	# The sole bone sits 114 mm above the world plane. A heel, welt,
-	# instep, toe and low gaiter form a continuous hollow-free silhouette.
-	var last := PackedVector3Array()
-	var j := 0
-	for row in [
-		Vector4(-.112, .074, .145, .064),
-		Vector4(-.093, .084, .155, .064),
-		Vector4(-.082, .083, .153, .064),
-		Vector4(-.048, .079, .141, .061),
-		Vector4(-.026, .073, .116, .034),
+	var bed := Vector4(-.112, .074, .145, .064)
+	var last := _shoe_ring(bed)
+	for i in last.size():
+		_triangle(Vector3(0, bed.x, bed.w), last[i], last[i - 1], DARK, .0)
+	var profile := [
+		Vector4(-.094, .084, .155, .064),
+		Vector4(-.087, .084, .155, .064),
+		Vector4(-.077, .082, .152, .064),
+		Vector4(-.062, .081, .148, .063),
+		Vector4(-.047, .079, .138, .060),
+		Vector4(-.034, .076, .122, .047),
+		Vector4(-.021, .072, .106, .028),
+		Vector4(-.006, .070, .093, .013),
 		Vector4(.009, .068, .084, .003),
-		# The ankle rotates independently of the greave. Round the heel
-		# and tuck it into the shaft to avoid exposing a rigid flat cap.
 		Vector4(.024, .067, .074, -.006),
 		Vector4(.044, .054, .058, -.007),
 		Vector4(.059, .031, .036, -.006),
 		Vector4(.066, .001, .001, -.006)
-	]:
-		var center := Vector3(0, row.x, row.w)
-		var ring := _section(center, X * row.y, Z * row.z)
+	]
+	for j in profile.size():
+		var row: Vector4 = profile[j]
+		var cap := j >= 3 and j <= 4 + tier
+		var ring := _shoe_ring(row, .003 if cap else 0.)
 		if j == 0:
-			for i in ring.size():
-				_triangle(center, ring[i], ring[i - 1], DARK, .0)
-		elif j <= 2:
-			_join(last, ring, DARK if j == 1 else trim, .0 if j == 1 else .18)
+			_rounded_band(last, ring, DARK)
+		elif j == 1:
+			_rounded_band(last, ring, trim, .18)
 		else:
-			_join(last, ring, shell, metallic)
+			_rounded_band(last, ring, shell.lightened(.06) if cap else shell, metallic)
 		last = ring
-		j += 1
-	# Graduated, overlapping toe lames follow the independent ankle.
-	for i in range(1 + tier):
-		var mid := Vector3(0, -.051 + i * .019, .171 - i * .042)
-		for k in range(-6, 6):
-			var a := PI * k / 12.
-			var b := PI * (k + 1) / 12.
-			var va := Vector3(.073 * sin(a), .036 * cos(a), .024 * cos(a))
-			var vb := Vector3(.073 * sin(b), .036 * cos(b), .024 * cos(b))
-			var rise := Vector3(0, .019, -.049)
-			_quad(
-				mid + va, mid + vb, mid + vb + rise, mid + va + rise, shell.lightened(.06), metallic
-			)
-			_wand(mid + va, mid + vb, .003, trim)
-	_emblem(Vector3(0, -.053, .197), .012)
+		if cap and j >= 4:
+			var edge := _shoe_ring(row + Vector4(.002, 0., -.001, 0.), .006)
+			_rounded_band(last, edge, trim, .18)
+			last = edge
+	_emblem(Vector3(0, -.06, .213), .012)
 
 
 func _fin(tip: bool) -> void:

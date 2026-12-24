@@ -25,6 +25,14 @@ func geometry(part: String, item: Dictionary, grade: int, career := "") -> int:
 			check(false, item.id + " nonfinite point")
 			break
 	check(vertices.size() > 2, item.id + " empty model")
+	if part == "slipper":
+		var front := 0.
+		var height := -1.
+		for point in vertices:
+			if point.z >= .185:
+				front = maxf(front, point.z)
+				height = maxf(height, point.y)
+		check(front >= .215 and height > -.06 and height < -.031, item.id + " detached toe guard")
 	if part == "cloak":
 		var uvs: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV2]
 		check(uvs.size() == vertices.size(), item.id + " broken embroidery")

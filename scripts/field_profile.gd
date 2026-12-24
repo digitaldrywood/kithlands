@@ -1393,7 +1393,10 @@ func _brake_turn(ankle_fit: bool) -> void:
 	var end: Vector3 = actor.position + Vector3.BACK * 2.1
 	var play: Vector3 = game.camera.position - actor.position
 	var index := 0
+	var planted_angle := 0.
 	for tick in 90:
+		if ankle_fit:
+			await get_tree().process_frame
 		if tick % 6 == 0:
 			if tick >= 30 and tick < 60:
 				sample.z += .42
@@ -1401,11 +1404,13 @@ func _brake_turn(ankle_fit: bool) -> void:
 		actor.manual_heading = Vector3.BACK.rotated(Vector3.UP, PI * .5 if tick >= 60 else 0.)
 		actor._process(1. / 60.)
 		if ankle_fit:
+			var foot: int = actor.bones.find_bone("SoleR")
+			var angle: float = actor.bones.get_bone_pose_rotation(foot).angle_to(Quaternion.IDENTITY)
 			if tick == 29:
+				planted_angle = angle
 				await _ankle_pair(actor, tick, 0)
 			elif tick >= 40:
-				var foot: int = actor.bones.find_bone("SoleR")
-				if actor.bones.get_bone_pose_rotation(foot).angle_to(Quaternion.IDENTITY) > .52 or tick == 59:
+				if angle > maxf(.52, planted_angle + .12) or tick == 59:
 					await _ankle_pair(actor, tick, 1)
 					return
 			continue

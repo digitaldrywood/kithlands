@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Fitted toe guards
+
+The [previous guarded toe](proofs/expedition-boots-4bpCrpvg/sol.webp) had a separate strip that rose about 30 mm above the boot. The new guards and their trim follow the same curved surface as the foot. [Planted and flexed](proofs/expedition-toecaps-dfAIpsus/flex.webp) shows Rook, Sol, Mira and Vara in Chrome. Vara’s weapon partly hides the flexed foot. The new contour is common to the four materials. The shin pieces still distinguish the armor types.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_gear_test.gd" for the toe envelope and 2,260 catalog models. The previous mesh failed that envelope. With scripts/field_outfit_motion_test.gd the 38 outfits retained a maximum sole error of 2.42 mm. On a FIELD_PROFILE=1 build run node client/e2e/expedition-turn.mjs PORT --ankle-fit. Advancing the pose across render frames fixed an intermittent cuff mismatch on Sol. Waiting for 0.12 radians beyond the planted angle now gives the test room to verify its existing 0.10 radian minimum. All sixteen captures passed.
+
 ## December 24 · Canter steering
 
 [Oren’s Elder Groveback in Hearthvale](proofs/expedition-steering-bY7jIAPD/market.webp) turns both ways in Chrome. Run KITHLANDS_RIDER=oren node client/e2e/expedition-mount.mjs PORT --turn --canter-lead. The route bought the mount for 100 gold, rode 9.36 metres in the measured stretch, jumped, steered, dismounted and remounted. These are gameplay frames. The fixed-rate test below measures foot movement separately.
