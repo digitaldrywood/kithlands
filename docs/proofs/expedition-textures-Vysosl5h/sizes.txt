@@ -1,0 +1,24 @@
+25266 raw PCK 13229272 br startup 19664804 packs 39278157 textures 186
+25268 raw PCK 12997096 br startup 19445863 packs 39198437 textures 186
+changed textures 155 changed levels 187 bytes saved 312006
+Identical texture imports after repeat encoding 232
+fenn 25266
+cold bytes { transferred: 38411255, encoded: 38405255, decoded: 72725996 } by reveal 35766159
+cold reveal 26767 ms, arrival removed by 27323 ms
+reload bytes { transferred: 229805, encoded: 22365773, decoded: 56447382 } by reveal 133015
+reload reveal 9144 ms, arrival removed by 9602 ms
+fenn 25268
+cold bytes { transferred: 38140978, encoded: 38134978, decoded: 72442575 } by reveal 35495913
+cold reveal 23255 ms, arrival removed by 23804 ms
+reload bytes { transferred: 249389, encoded: 22165816, decoded: 56293783 } by reveal 133282
+reload reveal 8842 ms, arrival removed by 9411 ms
+rook 25266
+cold bytes { transferred: 37646205, encoded: 37640205, decoded: 71961667 } by reveal 35001539
+cold reveal 22981 ms, arrival removed by 23528 ms
+reload bytes { transferred: 229437, encoded: 22365405, decoded: 56447802 } by reveal 132944
+reload reveal 9312 ms, arrival removed by 9775 ms
+rook 25268
+cold bytes { transferred: 37376133, encoded: 37370133, decoded: 71678232 } by reveal 34731313
+cold reveal 22994 ms, arrival removed by 23525 ms
+reload bytes { transferred: 229798, encoded: 22146525, decoded: 56215757 } by reveal 133257
+reload reveal 9069 ms, arrival removed by 9521 ms

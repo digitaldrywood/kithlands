@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Smaller texture downloads
+
+At e31e34ea the default packed browser export uses the optional WebP tools described in [World packs](EXPEDITION_WORLD_PACKS.md). The [size comparison](proofs/expedition-textures-Vysosl5h/sizes.txt) uses 25266 for the earlier export and 25268 for the new one. Brotli startup files fell from 19,664,804 to 19,445,863 bytes. All optional archives together fell from 39,278,157 to 39,198,437 bytes. Each player downloads only a subset of those archives.
+
+I matched 186 texture paths between the exports, checked the bytes in the core pack and unpacked the optional archives. Of those textures, 155 shrank. All 187 changed levels decoded to identical PAM headers and pixels, including alpha. Repeating the step on copies of all 232 staged imports produced identical output. All 12 checks in python3 -B scripts/expedition_scenes_test.py passed.
+
+Run node client/e2e/expedition-return.mjs PORT HERO --tablet with fenn and rook. In [Glasshouse Hollow](proofs/expedition-textures-Vysosl5h/fenn.webp) and [Ashfall Orchard](proofs/expedition-textures-Vysosl5h/rook.webp), the previous export is on the left and the new one on the right. The top row shows the first visit and the bottom row shows a reload. Chrome emulated 60 ms latency and 2.5 MB/s downloads. Fenn ran on the previous export first, Rook on the new export first. A build overlapped the first Fenn run, so these single runs show successful arrival and transfer sizes. A timing comparison needs repeated runs without competing builds. Physical tablet checks remain open.
+
 ## December 24 · Ranged orders through recovery
 
 At b6ccdc9a a ranged companion can choose a spell target in the last metre of Wildfire’s nine-metre range. Before the fix, Rook ignored a casting or wounded wolf at 8.9 m and attacked the nearer bat. When the bat lacked tank threat, Rook held fire even with a safe wolf in reach. TestProfileSpellReach reproduces all three cases and checks the hit, the leader’s target, basic attacks, focus orders, idle enemies and enemies outside spell range.
