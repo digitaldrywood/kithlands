@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Supporting the machines when the wall disappears
+
+[Compare live play](proofs/expedition-yokes-jYrjNH4x/play.webp) with the previous build on the left and the release on the right. Mira’s chimes, Fenn’s bottles and Vara’s wheel now have a frame when the rear wall cuts away. The camera can still fade portions of the frame directly between a hero and the viewer, particularly in Vara’s room.
+
+At e0aad162 Blender bakes two braced uprights and the axle supports with the floor furniture. The backboard stays with the wall. The model count stayed at 99 and the triangle count across the nine galleries rose from 209,676 to 211,872. The nine compressed homeland archives together grew from 7,654,632 to 7,654,706 bytes. Individual changes ranged from 6,278 bytes smaller for Fenn to 2,377 bytes larger for Brin. Brin’s lift now travels 50 cm from bottom to top so its extended piston stays in the sleeve.
+
+The first matched rear views exceeded the brightness limit in Alden, Mira and Kest by 1, 7 and 2 respectively. At 649a4fe5 all four walls switch to their indoor material on entry. The largest [median brightness gap](proofs/expedition-yokes-jYrjNH4x/brightness.csv) is now 12 for rear views and 13 across all 36 pairs. The limit remains 15. Compare Metal on the left with Chrome on the right in [Alden, Brin and Fenn](proofs/expedition-yokes-jYrjNH4x/wheels.webp), [Kest, Mira and Oren](proofs/expedition-yokes-jYrjNH4x/scales.webp) and [Rook, Sol and Vara](proofs/expedition-yokes-jYrjNH4x/bells.webp). Each pair of rows shows the front followed by the cutaway.
+
+Run FIELD_PROFILE=1 FIELD_BENCHMARK=1 FIELD_AXLES=1 for the embedded Metal study and FIELD_AXLES=1 node client/e2e/expedition-benchmark.mjs PORT for Chrome. Run FIELD_LUMA=1 FIELD_AXLES=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT LOG PREFIX to compare. The headless field_exterior_test.gd checked the support posts, control hits, wet surfaces and 64 poses per room. The client suite passed 880 tests and npm run build passed. The release passed world_pack_test.gd, the nine desktop starts and node client/e2e/expedition-trails.mjs 25382 HERO --pedestal for Mira, Fenn, Vara and Brin. See [the save fixture instructions](#december-24--reaching-the-supper-lift). The earlier make test passed and the final gallery and interaction tests passed separately.
+
 ## December 24 · Releasing the reins
 
 In the [side view](proofs/expedition-pedestal-73SnRuck/profile.webp), compare the shield and the upright blade in the top row with the empty hands below. The blue line behind Alden is the edge of his cape. At 278e3bcb, equipment and parcels wait for the rider to settle. A strike, mend, guard or active cast can interrupt the descent. The [combat approach](proofs/expedition-pedestal-73SnRuck/battle.jpg) shows a mounted jump into a patrol and the fight that followed. The horse still fades under the rider. A physical step down remains unfinished.
