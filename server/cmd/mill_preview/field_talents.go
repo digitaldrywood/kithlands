@@ -880,7 +880,8 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 	} else {
 		add += f.talent(i, "close")
 	}
-	return f.damageAfterWeakness(amount + f.scaleTalent(i, strikeDamage, amount, add, balance))
+	amount = f.damageAfterWeakness(amount)
+	return amount + f.scaleTalent(i, strikeDamage, amount, add, balance)
 }
 
 func (f *fieldSession) damageThreat(i, amount int) float64 {

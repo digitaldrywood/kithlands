@@ -1624,11 +1624,11 @@ func TestTalentRecoveryThreat(t *testing.T) {
 	p := f.profilePair(striker).Normal
 	p.Damage, p.Avoid, p.Threat = true, true, 80
 	e.Threat[tank] = 100 - tankThreat
-	e.Threat[striker] = 70
+	e.Threat[striker] = 69
 	f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: 30}
 	before := f.talentBalance(striker)
 	damage, threat := f.projectAttack(striker, e, 12, "link")
-	if damage != 10 || threat != 10 || !f.allowFollowUp(striker, &p, e, 12) {
+	if damage != 11 || threat != 11 || !f.allowFollowUp(striker, &p, e, 12) {
 		t.Fatalf("expected safe hit at 80%%, projected %d damage and %g threat", damage, threat)
 	}
 	e.Threat[striker]++
@@ -1641,8 +1641,42 @@ func TestTalentRecoveryThreat(t *testing.T) {
 		t.Fatal("recovery hit diverged from prediction", e.HP, e.Threat)
 	}
 	f.Afterlife = nil
-	e.Threat[striker] = 70
+	e.Threat[striker] = 69
 	if f.allowFollowUp(striker, &p, e, 12) {
 		t.Fatal("weakness persisted after recovery")
+	}
+}
+
+func TestTalentWeaknessScaling(t *testing.T) {
+	for _, base := range []int{7, 12, 37, 112} {
+		f := marchingTrio(t)
+		f.awardXP(5020)
+		for range 5 {
+			trainNode(t, f, "rook", talentIndex(1, 0))
+		}
+		e := &f.Foes[0]
+		e.MaxHP, e.HP = 100000, 100000
+		f.Afterlife = &fieldRecovery{Stage: "weak", Remaining: 30}
+		rate := f.talent(striker, "ambush")
+		if rate <= 0 {
+			t.Fatal("missing ambush bonus")
+		}
+		for range 100 {
+			before := f.talentBalance(striker)
+			damage, threat := f.projectAttack(striker, e, base, "link")
+			if before != f.talentBalance(striker) {
+				t.Fatal("projection spent the next bonus")
+			}
+			hp, aggro := e.HP, e.Threat[striker]
+			f.hit(e, striker, base, "link")
+			if hp-e.HP != damage || e.Threat[striker] != aggro+threat {
+				t.Fatal("weakness forecast diverged from combat")
+			}
+		}
+		untrained := 100 * f.damageAfterWeakness(base)
+		want := untrained + int(math.Round(float64(untrained)*rate))
+		if got := e.MaxHP - e.HP; got != want {
+			t.Errorf("base %d, bonus %g%% on %d damage: got %d, want %d", base, rate*100, untrained, got, want)
+		}
 	}
 }
