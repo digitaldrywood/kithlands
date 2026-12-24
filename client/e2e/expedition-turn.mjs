@@ -3569,6 +3569,11 @@ for (const [hero, skill] of subjects) {
               { timeout: 30000 },
             );
             await shot("parked-nearby");
+            await page.waitForTimeout(1650);
+            const settled = await command("");
+            assert.deepEqual(settled.fellow.guide, parked);
+            assert(settled.nearby.some((choice) => choice.id === visit));
+            await shot("parked-clearance");
           }
           const guideResponse = (action) =>
             page.waitForResponse(

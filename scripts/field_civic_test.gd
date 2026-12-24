@@ -1066,6 +1066,28 @@ func _measure_transfer(person: Dictionary, peaks: Array, label: String) -> void:
 	check(absf(body.rotation.z + body.get_node("Cowl").rotation.z) < .01, label + " tilted head")
 
 
+func _guide_at_home(id: String, hz: int) -> void:
+	residents._person(id, Vector3.ZERO, 1, "Trader")
+	var person: Dictionary = residents.locals.back()
+	person.guide = "route"
+	var rig: Node3D = person.rig
+	var dt := 1. / hz
+	var crowd: Array[Rect2] = [residents.visitor_bounds(Vector3.ZERO)]
+	var peak := 0.
+	for frame in 6 * hz:
+		if frame == 3 * hz:
+			crowd.clear()
+		var visitor := Vector3.BACK * 2. if crowd.is_empty() else Vector3.ZERO
+		var before := rig.position
+		if not residents._escort(person, visitor, frame * dt, dt, crowd):
+			person.talk_site = person.guide
+			residents._greet(person, visitor, frame * dt, dt, crowd)
+		peak = maxf(peak, rig.position.distance_to(before) * hz)
+		if frame == 3 * hz - 1:
+			check(rig.position.length() > .7 and person.get("talk_site") == person.guide, id + " blocked at post")
+	check(peak < 2. and rig.position.is_zero_approx() and not person.has("sidestep"), id + " missed post after greeting")
+
+
 func _escort_passing(id: String, hz: int, wait: float) -> void:
 	residents.elevation = func(at: Vector3) -> float: return .09 * at.x - .06 * at.z
 	residents._person(id, Vector3.ZERO, 1, "Trader")
@@ -1117,8 +1139,37 @@ func _escort_passing(id: String, hz: int, wait: float) -> void:
 	for frame in 2 * hz:
 		var before := rig.position
 		residents._escort(person, hero, 8. + frame * dt, dt, [residents.visitor_bounds(hero)])
+		residents._ground(person, hero)
 		speed = maxf(speed, before.distance_to(rig.position) * hz)
 	check(Vector2(rig.position.x, rig.position.z).distance_to(Vector2(target.x, target.z)) < .005 and person.get("resting_guide", false) and speed < 8., label + " missed the pause")
+	var stop := rig.position
+	var saved := target.duplicate()
+	var crowd: Array[Rect2] = [residents.visitor_bounds(stop)]
+	person.speaking = true
+	for frame in 3 * hz:
+		var before := rig.position
+		residents._escort(person, stop, 10. + frame * dt, dt, crowd)
+		residents._ground(person, stop)
+		speed = maxf(speed, before.distance_to(rig.position) * hz)
+		blocked = blocked or residents._blocks[0].has_point(Vector2(rig.position.x, rig.position.z))
+	var aside := rig.position
+	var clearance := Vector2(aside.x, aside.z).distance_to(crowd[0].get_center())
+	check(clearance > .7 and clearance <= 1.11 and not blocked, label + " paused clearance %.4f" % clearance)
+	check(person.get("talk_site") == person.guide and target == saved, label + " lost paused interaction")
+	for frame in hz:
+		residents._escort(person, hero, 13. + frame * dt, dt)
+		residents._ground(person, hero)
+		check(rig.position.distance_to(aside) < .005, label + " left during dialogue")
+	person.erase("speaking")
+	if wait > 0.:
+		residents.fellow.refresh({"fellow": {"visit": person.guide, "guide": target, "paused": false, "active": true}, "combat": true}, false)
+	for frame in 4 * hz:
+		var before := rig.position
+		residents._escort(person, hero, 14. + frame * dt, dt)
+		residents._ground(person, hero)
+		speed = maxf(speed, before.distance_to(rig.position) * hz)
+	check(rig.position.distance_to(stop) < .005 and not person.has("sidestep") and speed < 8., label + " failed return %.4f peak %.3f" % [rig.position.distance_to(stop), speed])
+	check(person.has("talk_site") == (wait == 0.) and target == saved, label + " changed guide state")
 	residents._paths.clear()
 	residents._blocks.clear()
 	residents.fellow._paused = false
@@ -2870,6 +2921,14 @@ func _run() -> void:
 			)
 		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
+	if "--escort-clearance" in OS.get_cmdline_user_args():
+		for id in ["alden", "fenn"]:
+			for hz in [30, 60, 120]:
+				_guide_at_home(id, hz)
+				for wait in [0., .8]:
+					_escort_passing(id, hz, wait)
+		quit(int(failed))
+		return
 	if "--welcome" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		var out := OS.get_environment("STUDIO_OUT") if "--welcome" in OS.get_cmdline_user_args() else ""
 		if out:
@@ -3047,6 +3106,7 @@ func _run() -> void:
 	if "--escort" in OS.get_cmdline_user_args():
 		for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 			for hz in [30, 60, 120]:
+				_guide_at_home(id, hz)
 				await _escort_reversals(id, hz)
 				_escort_route(id, hz)
 				for wait in [0., .8]:
@@ -3162,6 +3222,7 @@ func _run() -> void:
 		return
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		for hz in [30, 60, 120]:
+			_guide_at_home(id, hz)
 			await _escort_reversals(id, hz)
 			_escort_route(id, hz)
 			for wait in [0., .8]:

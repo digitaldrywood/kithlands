@@ -903,17 +903,20 @@ func _greet(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: Ar
 			entry.erase("welcome_pending")
 			entry.erase("withdraw")
 			entry.greeted = t + .11 * (1. - cos(entry.phase))
-	if entry.close and entry.has("talk_site") and not entry.has("sidestep") and not entry.has("speaking"):
+	_receive(entry, point, t, dt, visitors)
+	_ground(entry, point)
+
+
+func _make_room(entry: Dictionary, visitors: Array[Rect2]) -> void:
+	if entry.has("talk_site") and not entry.has("sidestep") and (entry.has("guide") or (entry.close and not entry.has("speaking"))):
 		var at: Vector3 = entry.rig.global_position
 		for box in visitors:
 			if box.size != VISITOR_SIZE:
 				continue
 			var center := box.get_center()
 			if center.distance_squared_to(Vector2(at.x, at.z)) < .36:
-				separate_speaker(entry, Vector3(center.x, at.y, center.y), visitor_right, visitors)
+				separate_speaker(entry, Vector3(center.x, at.y, center.y), visitor_right, visitors, _lane_width)
 				break
-	_receive(entry, point, t, dt, visitors)
-	_ground(entry, point)
 
 
 func _work_shift(entry: Dictionary, point: Vector3, t: float, dt: float, sky: Dictionary, visitors: Array[Rect2] = []) -> void:
@@ -976,10 +979,11 @@ func _shift_feet(entry: Dictionary, dt: float) -> void:
 		leg.place(local.z - leg.shin.position.z, lift, 0., bank, pivot, local.x - leg.thigh.position.x, 1., .042)
 
 
-static func separate_speaker(speaker: Dictionary, visitor: Vector3, across: Vector3, visitors: Array[Rect2] = []) -> void:
+static func separate_speaker(speaker: Dictionary, visitor: Vector3, across: Vector3, visitors: Array[Rect2] = [], lane_width := Callable()) -> void:
 	if speaker.has("sidestep") or not is_instance_valid(speaker.get("rig")):
 		return
-	if speaker.has("guide") or speaker.has("duty"):
+	var guide := speaker.has("guide")
+	if (guide and not lane_width.is_valid()) or speaker.has("duty"):
 		return
 	var rig: Node3D = speaker.rig
 	var gap := (rig.global_position - visitor).slide(Vector3.UP)
@@ -989,10 +993,14 @@ static func separate_speaker(speaker: Dictionary, visitor: Vector3, across: Vect
 	if side.is_zero_approx():
 		return
 	var origin := rig.global_position
-	var offset := side * (-1.55 if gap.dot(side) < 0. else 1.55)
+	var offset := side * (-1. if gap.dot(side) < 0. else 1.) * (1.1 if guide else 1.55)
 	var obstacles: Array = speaker.get("obstacles", [])
 	for turn: float in [0., PI, .55, -.55, PI + .55, PI - .55, 1.1, -1.1, PI + 1.1, PI - 1.1]:
 		var travel := offset.rotated(Vector3.UP, turn) - gap
+		if guide:
+			var axis := Vector2(travel.x, travel.z).normalized()
+			var width: float = lane_width.call(Vector2(origin.x, origin.z), axis)
+			travel = travel.limit_length(minf(1.1, width))
 		var spot := origin + travel
 		if _sidestep_blocked(origin, spot, visitors):
 			continue
@@ -1014,7 +1022,7 @@ static func _sidestep_blocked(at: Vector3, home: Vector3, visitors: Array[Rect2]
 		var area := box.grow(.38)
 		if area.has_point(goal):
 			return true
-		if area.has_point(start) and (start - box.get_center()).dot(goal - start) >= 0.:
+		if area.has_point(start) and (start - box.get_center()).dot(goal - start) >= -.0001:
 			continue
 		var wall := AABB(Vector3(area.position.x, -1., area.position.y), Vector3(area.size.x, 2., area.size.y))
 		if wall.intersects_segment(Vector3(at.x, 0., at.z), Vector3(home.x, 0., home.z)) != null:
@@ -1075,6 +1083,7 @@ func _receive(entry: Dictionary, point: Vector3, t: float, dt: float, visitors: 
 	var rig: Node3D = entry.rig
 	var body: Node3D = entry.body
 	var start := rig.position
+	_make_room(entry, visitors)
 	var stepping := entry.has("sidestep") and _step_aside(entry, dt, visitors)
 	var diff: Vector3 = point - rig.position
 	var distance := diff.length_squared()
@@ -1575,7 +1584,7 @@ func reset_escort(entry: Dictionary) -> void:
 	_release_stance(entry)
 	for key in [
 		"turn_angle", "pivot", "start_yaw", "reversal", "brake", "launch", "last_report", "report_age",
-		"velocity", "rate", "stride", "settle", "destination", "departure",
+		"velocity", "rate", "stride", "settle", "destination", "departure", "sidestep",
 		"round_center", "round_direction", "round_offset", "round_idle", "lane_origin", "lane_width"
 	]:
 		entry.erase(key)
@@ -1650,10 +1659,11 @@ func _escort(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: 
 	if entry.has("talk_site") and guide and entry.has("stride") and not entry.has("reversal"):
 		var stop := Vector3(guide.x, rig.position.y, guide.z)
 		var speed: float = entry.get("velocity", Vector3.ZERO).length()
-		if rig.position.distance_squared_to(stop) < .000001 and speed < .009:
+		var anchor := to_local(entry.sidestep.origin) if entry.has("sidestep") else rig.position
+		if Vector2(anchor.x - stop.x, anchor.z - stop.z).length_squared() < .000001 and speed < .009:
 			rig.visible = stop.distance_squared_to(player) < 450.
 			if rig.visible:
-				_receive(entry, player, t + entry.phase, dt)
+				_receive(entry, player, t + entry.phase, dt, visitors)
 			entry.velocity = Vector3.ZERO
 			entry.resting_guide = true
 			return true
