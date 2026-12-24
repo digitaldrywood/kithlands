@@ -4848,7 +4848,21 @@ func _wing_study(place: String, actor) -> void:
 		var lift := wing.global_basis.x.normalized().y
 		low = minf(low, lift)
 		high = maxf(high, lift)
-		_capture_motion(key, {"id": actor.actor_id, "phase": actor.phase, "lift": lift})
+		var contacts := []
+		for side in ["WingL", "WingR"]:
+			var limb: MeshInstance3D = actor.body.get_node(side)
+			var lateral := -1. if side == "WingL" else 1.
+			var wrist := Vector3(.39 * lateral, .35, -.17)
+			var tip := Vector3(.93 * lateral, .18, -.17)
+			var angle := -limb.global_basis.x.normalized().y * .54 * 1.37
+			var pixel := camera.unproject_position(limb.to_global(wrist + (tip - wrist).rotated(Vector3.BACK, angle)))
+			var start := Time.get_ticks_usec()
+			var found := preload("res://field_pick.gd").enemy(camera, [actor], pixel, 1., tick % 8 == 0)
+			contacts.append([pixel.x, pixel.y, found, Time.get_ticks_usec() - start])
+			if found != actor.actor_id:
+				push_error("Missed " + side + " during " + key)
+				_failed = true
+		_capture_motion(key, {"id": actor.actor_id, "phase": actor.phase, "lift": lift, "contacts": contacts})
 		if OS.has_feature("web"):
 			await _wait_for_capture(key)
 	if low > -.4 or high < .4:

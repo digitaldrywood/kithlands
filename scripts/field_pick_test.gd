@@ -356,6 +356,18 @@ func _test_wings() -> void:
 					wing.hide()
 					assert(Pick.enemy(camera, [actor], mouse, 1., touch) == "")
 					wing.show()
+			if kind == "bat":
+				var sign_x := -1. if side == "WingL" else 1.
+				var tip := Vector3(.93 * sign_x, .18, -.17)
+				var wrist := Vector3(.39 * sign_x, .35, tip.z)
+				for beat: float in [-.68, .68]:
+					wing.rotation.z = beat
+					var folded := wrist + (tip - wrist).rotated(Vector3.BACK, -sin(beat) * .54 * 1.37)
+					var visible := camera.unproject_position(wing.to_global(folded))
+					var empty := camera.unproject_position(wing.to_global(tip))
+					for touch in [false, true]:
+						assert(Pick.enemy(camera, [actor], visible, 1., touch) == "flyer", side + " missed bent tip")
+						assert(Pick.enemy(camera, [actor], empty, 1., touch) == "", side + " hit empty air")
 		actor.free()
 	stage.free()
 

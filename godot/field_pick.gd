@@ -4,6 +4,47 @@ const HOST_RADIUS := .39
 const HOST_BASE := .12
 
 
+class WingSurface:
+	var points := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var bounds: AABB
+
+	func _init(mesh: Mesh) -> void:
+		var seen := {}
+		for point in mesh.get_faces():
+			if not seen.has(point):
+				seen[point] = points.size()
+				points.append(point)
+			indices.append(seen[point])
+		bounds = mesh.get_aabb()
+		var radius := 0.
+		for point in points:
+			var wrist := Vector2(signf(point.x) * .39, .35)
+			radius = maxf(radius, wrist.distance_to(Vector2(point.x, point.y)) * maxf(0., absf(point.x) - .39) * 1.37)
+		bounds.position -= Vector3(radius, radius, 0.)
+		bounds.size += Vector3(radius, radius, 0.) * 2.
+
+	func intersect(start: Vector3, ray: Vector3, lift: float) -> Variant:
+		if bounds.intersects_ray(start, ray) == null:
+			return null
+		var posed := points.duplicate()
+		for i in posed.size():
+			var p := posed[i]
+			var reach := absf(p.x) - .39
+			if reach > 0.:
+				var wrist := Vector2(signf(p.x) * .39, .35)
+				var xy := wrist + (Vector2(p.x, p.y) - wrist).rotated(-lift * reach * 1.37)
+				posed[i] = Vector3(xy.x, xy.y, p.z)
+		var nearest: Variant = null
+		var distance := INF
+		for i in range(0, indices.size(), 3):
+			var hit = Geometry3D.ray_intersects_triangle(start, ray, posed[indices[i]], posed[indices[i + 1]], posed[indices[i + 2]])
+			if hit != null and start.distance_squared_to(hit) < distance:
+				nearest = hit
+				distance = start.distance_squared_to(hit)
+		return nearest
+
+
 static func wing_depth(actor, camera: Camera3D, mouse: Vector2) -> float:
 	var origin := camera.project_ray_origin(mouse)
 	var direction := camera.project_ray_normal(mouse)
@@ -11,6 +52,10 @@ static func wing_depth(actor, camera: Camera3D, mouse: Vector2) -> float:
 	for side in ["WingL", "WingR"]:
 		var wing := actor.body.get_node_or_null(side) as MeshInstance3D
 		depth = minf(depth, mesh_depth(wing, camera, origin, direction))
+		if wing:
+			for child in wing.get_children():
+				if child is MeshInstance3D and child.has_meta("regalia"):
+					depth = minf(depth, mesh_depth(child, camera, origin, direction))
 	return depth
 
 
@@ -20,6 +65,13 @@ static func mesh_depth(part: MeshInstance3D, camera: Camera3D, origin: Vector3, 
 	var local := part.global_transform.affine_inverse()
 	var start := local * origin
 	var ray := local.basis * direction
+	if part.has_meta("flexible_wing"):
+		var mesh := part.mesh
+		if not mesh.has_meta("wing_surface"):
+			mesh.set_meta("wing_surface", WingSurface.new(mesh))
+		var shape: WingSurface = mesh.get_meta("wing_surface")
+		var point = shape.intersect(start, ray, part.global_basis.x.normalized().y)
+		return -camera.to_local(part.to_global(point)).z if point != null else INF
 	if part.get_aabb().intersects_ray(start, ray) == null:
 		return INF
 	var surface := part.mesh.generate_triangle_mesh()

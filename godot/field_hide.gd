@@ -191,6 +191,8 @@ static func _dress(rig: Node3D, kind: String, livery: String, identity: String) 
 # The finishing pass also bends the attached leading edge with the wing.
 # Enamel and brass retain their own colour and roughness.
 static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: bool, towering: bool) -> void:
+	if wing:
+		mesh.set_meta("flexible_wing", true)
 	for i in mesh.mesh.get_surface_count():
 		var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 		if not source or source.emission_enabled:
