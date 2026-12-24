@@ -2,6 +2,7 @@
 // The browser drives every tick and handoff. No fixture API runs in the game.
 import { frameStats, recordDraws } from "./expedition-frames.mjs";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
+import { watchTownPacks } from "./expedition-town-packs.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
@@ -487,6 +488,7 @@ try {
       : {}),
   });
   page = await browser.newPage();
+  const checkTown = lockjaw && (await watchTownPacks(page, build));
   if (combatFrames) await recordDraws(page, true);
   let scoreURL;
   if (scoreDelay) {
@@ -1530,6 +1532,7 @@ try {
     const start = await waitFor((f) => f.warning);
     assert.equal(start.target, groundSpell.actor);
     assert.equal(start.party.length, 3);
+    checkTown();
     assert.equal(start.warning.phase, lockjawPhase);
     assert.equal(start.warning.cast, surge.name);
     assert.equal(start.warning.radius, surge.radius);

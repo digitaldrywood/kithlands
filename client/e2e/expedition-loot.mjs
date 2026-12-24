@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { meter } from "./expedition-audio.mjs";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
+import { watchTownPacks } from "./expedition-town-packs.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const target = process.argv[2] ?? "";
@@ -144,6 +145,8 @@ try {
       : {}),
   });
   page = context.pages()[0];
+  const checkTown =
+    engineer && !packaged && (await watchTownPacks(page, build));
   if (rebound) {
     const prefs = await fetch(base + "/preferences", {
       method: "POST",
@@ -253,6 +256,7 @@ try {
   if (!reefglass && !engineer) assert.equal(start.auto_loot, clickLoot);
   const walking = supplies || process.argv.includes("--walking");
   if (engineer) {
+    if (checkTown) checkTown();
     assert.equal(start.frontier.next_site, "cf07");
     assert.deepEqual(start.frontier.rescued, ["cf03"]);
     function checkCrew({ frontier }, stage) {

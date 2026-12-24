@@ -19,7 +19,7 @@ var backdrop: TextureRect
 var heading: Label
 var loading_land := false
 var land_failed := false
-var roads: Array = []
+var populations := {}
 
 
 func _ready() -> void:
@@ -199,6 +199,27 @@ static func roadside_rigs(map: Dictionary) -> Array:
 	return needed.keys()
 
 
+func town_rigs(at: Dictionary, map: Dictionary) -> Array:
+	var district := "confluence"
+	if map.has("wilderness") and inside(at, map.wilderness):
+		district = "roads"
+		if map.has("sunwash") and at.z >= sunwash_entry(map.sunwash) - 2.0:
+			district = "delta"
+	if not populations.has(district):
+		var rigs := {}
+		if district == "confluence":
+			for land in map.origins:
+				rigs[land.id] = true
+		else:
+			for id in roadside_rigs(map):
+				rigs[id] = true
+			if district == "delta":
+				for resident in map.sunwash.residents:
+					rigs[resident.race] = true
+		populations[district] = rigs.keys()
+	return populations[district]
+
+
 func waiting(data: Dictionary, world: Dictionary) -> bool:
 	if index.is_empty():
 		return false
@@ -216,19 +237,9 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 			_assemble("mount_" + ride.model)
 		# The Confluence and Far Roads instantiate their full town populations
 		# when first entered. A cold save can have none of their rigs mounted.
-		if (
-			key == "frontier"
-			and map.has("wilderness")
-			and inside(at, map.wilderness)
-		):
-			if roads.is_empty():
-				roads = roadside_rigs(map)
-			for id in roads:
+		if key in ["frontier", "sunwash"]:
+			for id in town_rigs(at, map):
 				_assemble(id)
-		elif key in ["frontier", "sunwash"]:
-			for id in heroes.missing.keys():
-				if not id.begins_with("mount_"):
-					_assemble(id)
 		else:
 			_assemble(key)
 		for member in data.party:

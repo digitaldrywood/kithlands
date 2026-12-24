@@ -34,5 +34,24 @@ func _initialize() -> void:
 		push_error("Incorrect Far Roads rig dependencies %s" % [ids])
 		quit(1)
 		return
-	print("Roadside rigs include civic circles and traders, omit valley and delta")
+	map.wilderness = wild
+	map.sunwash = {"z": 530, "d": 120, "residents": [{"race": "fenn"}, {"race": "oren"}]}
+	map.origins = [{"id": "alden"}, {"id": "mira"}, {"id": "fenn"}, {"id": "oren"}]
+	var packs := Packs.new()
+	for sample in [
+		[arena, ["alden", "fenn", "mira", "oren"]],
+		[{"x": 0, "z": 381}, ["mira", "oren"]],
+		[{"x": 0, "z": Packs.sunwash_entry(map.sunwash) - 2.}, ["fenn", "mira", "oren"]],
+		[{"x": 0, "z": 530}, ["fenn", "mira", "oren"]],
+		[{"x": 0, "z": 381}, ["mira", "oren"]]
+	]:
+		var rigs := packs.town_rigs(sample[0], map).duplicate()
+		rigs.sort()
+		if rigs != sample[1]:
+			push_error("Incorrect town rigs %s at %s" % [rigs, sample[0]])
+			quit(1)
+			return
+	packs.heroes.free()
+	packs.free()
+	print("Town rigs cover Confluence, Far Roads and Sunwash")
 	quit()
