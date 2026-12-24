@@ -48,6 +48,7 @@ var _boundary: Rect2
 var _areas: Array[Rect2] = []
 var _tiles: Dictionary = {}
 var _thresholds := {}
+var _fixed_contacts := {}
 var _outskirts: Dictionary = {}
 var _stream_center := Vector2i.ZERO
 var _stream_origin := Vector2.ZERO
@@ -203,7 +204,7 @@ func _initialize_land() -> void:
 	for site in _world.sites:
 		if site.kind == "frontier":
 			_landmark(site)
-	flush()
+	_flush_landmarks()
 	_focus = Node3D.new()
 	add_child(_focus)
 	_focus.add_child(_ring(0.92, 0.043, Color("f7d984")))
@@ -390,6 +391,20 @@ func _landscape(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
 	return root
 
 
+func _flush_landmarks() -> void:
+	_fixed_contacts.clear()
+	for key in batches:
+		if key[0] not in CONTACTS.RADIUS and key[0] not in CONTACTS.POOLS:
+			continue
+		for pose: Transform3D in batches[key]:
+			if pose.origin.y > .3:
+				continue
+			var cell := Vector2i((Vector2(pose.origin.x, pose.origin.z) / TILE).floor())
+			var local: Dictionary = _fixed_contacts.get_or_add(cell, {})
+			local.get_or_add(key, []).append(pose)
+	flush()
+
+
 func _tile(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
 	var corner := Vector2(cell) * TILE
 	var band := _district(corner.y + TILE / 2)
@@ -401,7 +416,7 @@ func _tile(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
 	var start := get_child_count()
 	rng.seed = hash(cell)
 	_wilds(corner, band, nearby)
-	root.set_meta("road_patch", CONTACTS.road_patch(corner + Vector2.ONE * (TILE / 2.), TILE, batches))
+	root.set_meta("road_patch", CONTACTS.road_patch(corner + Vector2.ONE * (TILE / 2.), TILE, batches, _fixed_contacts.get(cell, {})))
 	flush()
 	# Own only this tile's batch instances. Fixed landmarks survive unloads.
 	while get_child_count() > start:

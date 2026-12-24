@@ -463,8 +463,33 @@ func _check_boulders(land) -> void:
 			failed = true
 
 
+func _check_fixed_contacts(land) -> void:
+	const Contacts := preload("res://soil_contacts.gd")
+	var count := 0
+	for key in land.fixed_props:
+		if key[0] not in ["Kettle", "Banner", "Ember", "Spirit", "Elixirs", "Beacon"]:
+			continue
+		for pose: Transform3D in land.fixed_props[key]:
+			var point := Vector2(pose.origin.x, pose.origin.z)
+			var cell := Vector2i((point / land.TILE).floor())
+			if not land._tiles.has(cell):
+				continue
+			var patch: Image = land._tiles[cell].get_meta("road_patch")
+			var local: Vector2 = point - Vector2(cell) * land.TILE + Vector2.ONE * Contacts.ROAD_MARGIN
+			var pixel := patch.get_pixelv(Vector2i(local * Contacts.ROAD_DENSITY))
+			if pixel.a < .35 or pixel.r > .3:
+				push_error("Missing fixed contact for %s at %s" % [key[0], point])
+				failed = true
+			count += 1
+	if count == 0:
+		push_error("No permanent fixtures near the test route")
+		failed = true
+	print("Fixed contacts checked ", count)
+
+
 func _visit(land, point: Vector3) -> void:
 	land.follow(point)
+	_check_fixed_contacts(land)
 	_check_boulders(land)
 	var old: Array = land._tiles.values()
 	var surface: Mesh = old[0].get_child(0).mesh
@@ -485,6 +510,7 @@ func _visit(land, point: Vector3) -> void:
 		failed = true
 	var start := Time.get_ticks_usec()
 	land.follow(point)
+	_check_fixed_contacts(land)
 	print(point, " tiles on return: ", land._tiles.size(), ", us: ", Time.get_ticks_usec() - start)
 	var restored: int = land.find_children("*", "", true, false).size()
 	if land._tiles.values()[0].get_child(0).mesh != surface:

@@ -246,11 +246,13 @@ static func _thresholds(bed: Image, center: Vector2, batches: Dictionary, densit
 	return lit
 
 
-static func road_patch(center: Vector2, span: int, batches: Dictionary) -> Image:
+static func road_patch(center: Vector2, span: int, batches: Dictionary, fixed := {}) -> Image:
 	var side := (span + ROAD_MARGIN * 2) * ROAD_DENSITY
 	var patch := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
 	_stamp(patch, center, batches, POOLS, true, ROAD_DENSITY)
+	_stamp(patch, center, fixed, POOLS, true, ROAD_DENSITY)
 	_stamp(patch, center, batches, RADIUS, false, ROAD_DENSITY)
+	_stamp(patch, center, fixed, RADIUS, false, ROAD_DENSITY)
 	return patch
 
 
