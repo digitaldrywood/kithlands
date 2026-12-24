@@ -44,6 +44,26 @@ func _run() -> void:
 		panel.actor.set_process(false)
 		panel.actor.attire.refresh([], row.role, row.title, row)
 		panel.closeup = true
+		if "--shoulders" in OS.get_cmdline_user_args():
+			panel._point_at("shoulders")
+			check(not panel._tracking and not panel.actor.attire.relics.inspect_hands, row.id + " empty shoulder")
+			for path in row.paths:
+				var card: Dictionary = paths[path].duplicate()
+				card.hero_id = row.id
+				card.starter_armor = card.get("starter_armor", card.armor_type)
+				var item := {
+					"id": "study_shoulders", "slot": "shoulders", "equipped": true,
+					"role": card.role, "armor_type": card.starter_armor, "level": 9, "rarity": "epic",
+				}
+				panel.actor.attire.refresh([item], card.role, card.title, card)
+				await _pose(panel, "shoulders", "" if row.trait == path else "-" + path)
+				panel._zoom()
+				check(not panel._tracking and not panel.actor.attire.relics.inspect_hands, row.id + " full view")
+				panel._zoom()
+				panel.actor.attire.refresh([], card.role, card.title, card)
+				panel._point_at("shoulders")
+				check(not panel._tracking and not panel.actor.attire.relics.inspect_hands, row.id + " removed shoulder")
+			continue
 		if quivers:
 			for path in row.paths:
 				var card: Dictionary = paths[path].duplicate()
@@ -248,7 +268,7 @@ func _check_rotation(panel: Control, target: MeshInstance3D, viewport: Rect2) ->
 func _pose(panel: Control, slot: String, suffix := "") -> void:
 	panel._point_at(slot)
 	var wearer: Node3D = panel.actor
-	var hide := slot in ["ring_1", "ring_2", "hands", "wrists"]
+	var hide := slot in ["ring_1", "ring_2", "hands", "wrists", "shoulders"]
 	var before := Quaternion.IDENTITY
 	var node: String = "WristL" if slot == "ring_1" else "WristR"
 	var bones: Skeleton3D = wearer.bones
@@ -266,14 +286,15 @@ func _pose(panel: Control, slot: String, suffix := "") -> void:
 		var spread := palm.get_blend_shape_value(release)
 		check((spread > .5 and spread < .9) if hide else is_zero_approx(spread), panel.who + " " + slot + " wrong finger extension")
 		check(is_equal_approx(palm.get_blend_shape_value(relax) + spread, float(hide)), panel.who + " " + slot + " wrong grip")
-	if slot in ["hands", "wrists"]:
+	if slot in ["hands", "wrists", "shoulders"]:
 		var target: MeshInstance3D = panel._tracking
 		check(target and target.name.begins_with("Fitted") and target.is_visible_in_tree(), panel.who + " missing " + slot)
 		if target:
 			var viewport := Rect2(Vector2.ZERO, Vector2(panel.figures.size))
 			var center: Vector2 = panel.camera.unproject_position(panel._study_center())
 			check(center.distance_to(viewport.get_center()) < viewport.size.y * .08, panel.who + " off-center " + slot)
-			check(panel.camera.size <= .55 * wearer.rig.scale.y, panel.who + " distant " + slot)
+			var limit := 1.28 if slot == "shoulders" else .55
+			check(panel.camera.size <= limit * wearer.rig.scale.y, panel.who + " distant " + slot)
 			_check_rotation(panel, target, viewport)
 	if slot.begins_with("ring"):
 		check(panel._tracking.name.begins_with("Fitted"), panel.who + " lost fitted " + slot)

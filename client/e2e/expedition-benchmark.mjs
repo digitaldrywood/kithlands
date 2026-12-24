@@ -101,7 +101,7 @@ const formViews = ["front", "side", "rear", "strike"];
 const stagedFrames = courtFlight
   ? 36
   : quivers
-    ? 25
+    ? 34
     : trailFeet
       ? 60
       : neckRoster.length
@@ -1329,7 +1329,7 @@ async function capture(dir) {
                 /PROFILE (bat|slime|wolf|goblin|reef_mantis|kiln_newt|lockjaw|archivist|tollkeeper|boss)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
               )
             : line.match(
-                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-tone-(?:body|head|hands|feet)-\d{6}|-archive\d+|-forms(?:front|side|rear|strike)\d+|-(?:flame|mist)[0-8]|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-bite\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+                /PROFILE (fenn|rook|kest|alden|brin|sol|mira|vara|oren|sprout|apple|squash|terrace)(-clean|-casting|-unshadowed|-front|-rear|-uphill|-downhill|-(?:climb|descend)\d+(?:-rear|-play)?|-(?:glasshouse|dispensary|kiln)-(?:entry|roof|threshold|crown|unlit|lit)|-atoll|-speaker\d+|-stride\d+|-flap\d+|-pivot\d+|-lens\d+|-shoal\d+|-flight\d+|-landing\d+|-takeoff\d+|-pass(?:side|front)\d+|-neck\d+|-tone-(?:body|head|hands|feet)-\d{6}|-archive\d+|-forms(?:front|side|rear|strike)\d+|-(?:flame|mist)[0-8]|-throw(?:near|wide)\d+|-(?:wolf|goblin|newt|lockjaw)(?:fit|rigid)\d+|-bite\d+|-escape\d+|-crab\d+|-quiver|-hands|-wrists|-shoulders|-trail(?:side|rear|play)\d+|-forage\d+|-trader\d+|-bend|-coals[23]|-graft|-prints\d+|-sill|-square\d+|-sweep\d+|-coast\d+|-vent\d+|-caldera|-basalt|-heat[0-7]|-axis|-side|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
               );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -1787,9 +1787,10 @@ async function capture(dir) {
         "oren",
         "sol",
       ]) {
-        for (const slot of ["hands", "wrists"]) {
+        for (const slot of ["hands", "wrists", "shoulders"]) {
+          const limit = slot === "shoulders" ? 1.28 : 0.55;
           const pose = views.get(zone + "-" + slot);
-          if (!pose?.tracked || !(pose.span > 0 && pose.span <= 0.55))
+          if (!pose?.tracked || !(pose.span > 0 && pose.span <= limit))
             errors.push("Unframed " + slot + " on " + zone);
         }
       }

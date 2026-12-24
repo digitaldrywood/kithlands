@@ -2313,10 +2313,10 @@ func _quiver_study(snapshot: Dictionary) -> void:
 		panel.actor.set_process(false)
 		panel.closeup = true
 		var kit := []
-		for slot in ["hands", "wrists"]:
+		for slot in ["hands", "wrists", "shoulders"]:
 			kit.append({"id": "study_" + slot, "slot": slot, "rarity": "epic", "equipped": true, "role": row.role, "armor_type": row.get("starter_armor", row.armor_type), "level": 9})
 		panel.actor.attire.refresh(kit, row.role, row.title, row)
-		for slot in ["hands", "wrists"]:
+		for slot in ["hands", "wrists", "shoulders"]:
 			await _inspect_slot(panel, slot)
 			var key := "%s-%s" % [row.id, slot]
 			var target: MeshInstance3D = panel._tracking

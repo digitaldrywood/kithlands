@@ -434,6 +434,26 @@ func _cheek(side: float, profile: String, hinge: Vector3) -> void:
 
 # Cloth hangs in pleats from a gathered neckline. Leather is cut as a
 # short saddle over the upper arm, with overlapped, stitched tabs below.
+func _rounded_band(a: PackedVector3Array, b: PackedVector3Array, tint: Color, finish := 0.) -> void:
+	var rings := [a, b]
+	var normals := PackedVector3Array()
+	var count := a.size()
+	for ring: PackedVector3Array in rings:
+		for j in count:
+			var around := ring[(j + 1) % count] - ring[j - 1]
+			normals.append(around.cross(b[j] - a[j]).normalized())
+	tool.set_color(tint.srgb_to_linear())
+	tool.set_uv2(Vector2(0 if tint == trim else surface_type, rank))
+	for j in count:
+		for corner: int in [0, 1, 3, 3, 2, 0]:
+			var row := corner >> 1
+			var col := (j + (corner & 1)) % count
+			var point: Vector3 = rings[row][col]
+			tool.set_normal(normals[row * count + col])
+			tool.set_uv(Vector2(finish, point.y * 6.))
+			tool.add_vertex(point)
+
+
 func _mantlet() -> void:
 	var slices := 18 if rank == 0 else 24
 	var layers := 1 if woven else 1 + int(rank >= 2)
@@ -474,10 +494,10 @@ func _mantlet() -> void:
 		var fabric := shell.lerp(dye, .38 if woven else .15)
 		if not woven:
 			fabric = fabric.lerp(HIDE, .23)
-		_join(neck, roll, fabric)
-		_join(roll, fall, fabric.darkened(.09 * (layers - layer - 1)))
-		_join(fall, facing, fabric.lightened(.05 * fold))
-		_join(facing, edge, trim if rank else fabric.darkened(.39), .13 if rank else 0.)
+		_rounded_band(neck, roll, fabric)
+		_rounded_band(roll, fall, fabric.darkened(.09 * (layers - layer - 1)))
+		_rounded_band(fall, facing, fabric.lightened(.05 * fold))
+		_rounded_band(facing, edge, trim if rank else fabric.darkened(.39), .13 if rank else 0.)
 		for k in slices:
 			_triangle(neck[k - 1], neck[k], crown + UP * .008, fabric, .0)
 		if layer == layers - 1:
@@ -537,7 +557,7 @@ func _sleeve() -> void:
 				tool.set_normal(around.cross(along).normalized())
 				tool.set_uv(Vector2(gloss, point.y * 6.))
 				tool.add_vertex(point)
-	_join(rows.back(), _section(UP * .034, X * .112, Z * .115), shell if woven else DARK)
+	_rounded_band(rows.back(), _section(UP * .034, X * .112, Z * .115), shell if woven else DARK)
 
 
 func _shoulder() -> void:
@@ -589,13 +609,13 @@ func _shoulder() -> void:
 				crown[k].y -= .02
 			cut[k].y += hemline
 			lip[k].y += hemline
-		_join(cut, lip, trim if rank else DARK, .2)
-		_join(lip, crown, shell if j % 2 == 0 else shell.darkened(.17), metallic)
+		_rounded_band(cut, lip, trim if rank else DARK, .2)
+		_rounded_band(lip, crown, shell if j % 2 == 0 else shell.darkened(.17), metallic)
 		if quality >= 2 and j == count - 1:
 			_tongues(cut)
 		if j == 0:
 			var apex := _section(root + UP * (.111 + .012 * rank), X * .028, Z * .028)
-			_join(crown, apex, shell, metallic)
+			_rounded_band(crown, apex, shell, metallic)
 			for k in apex.size():
 				_triangle(apex[k - 1], apex[k], root + UP * (.12 + .012 * rank), trim, .18)
 			if quality >= 3:

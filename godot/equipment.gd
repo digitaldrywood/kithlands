@@ -415,6 +415,9 @@ func _process(dt: float) -> void:
 		var heading := turn
 		if not stylist.visible and slot == "off_hand" and actor.attire.relics.harness.back_accessory():
 			heading += PI - .23 - (.55 if who == "fenn" else .19)
+		elif closeup and not stylist.visible and slot == "shoulders" and is_instance_valid(_tracking):
+			heading -= .55 if who == "fenn" else .19
+			heading += 1.04
 		elif closeup and not stylist.visible and slot in ["hands", "wrists"]:
 			heading -= .55 if who == "fenn" else .19
 			heading += 1.24
@@ -493,6 +496,14 @@ func _frame() -> void:
 			_tracking = actor.attire.relics.charm
 			if _tracking.mesh and HUD.RELICS.KEEPSAKES.has(_tracking.mesh.resource_name):
 				camera.size = .48 * actor.rig.scale.y
+		elif slot == "shoulders":
+			for pin in actor.attire.relics.harness._anchors:
+				if pin.slot == slot and pin.node.mesh and pin.node.visible:
+					_tracking = pin.node
+					actor.attire.relics.inspect_hands = true
+					var size := _tracking.mesh.get_aabb().size * _tracking.global_basis.get_scale().abs()
+					camera.size = size.length() * 1.1
+					break
 		elif slot in ["hands", "wrists", "ring_1", "ring_2", "off_hand"]:
 			for pin in actor.attire.relics.harness._anchors:
 				if pin.slot == slot and pin.node.mesh:

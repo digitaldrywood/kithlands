@@ -13,6 +13,40 @@ var rigid_neck := 0.
 var neck_count := 0
 
 
+func _upper_sleeve(arrays: Array, title: String) -> void:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices = arrays[Mesh.ARRAY_INDEX]
+	if indices == null:
+		indices = range(vertices.size())
+	var faces := 0
+	var rings := [{}, {}]
+	for i in range(0, indices.size(), 3):
+		var face := [indices[i], indices[i + 1], indices[i + 2]]
+		var low := 0
+		var high := 0
+		for j in face:
+			low += int(is_equal_approx(vertices[j].y, -.204))
+			high += int(is_equal_approx(vertices[j].y, .034))
+		if low + high != 3 or low == 0 or high == 0:
+			continue
+		faces += 1
+		for j in face:
+			var point := vertices[j]
+			var normal := normals[j]
+			var ring: Dictionary = rings[int(point.y > 0.)]
+			var center := Vector3(.049, -.204, -.011) if point.y < 0. else Vector3.UP * .034
+			if not normal.is_normalized() or normal.dot((point - center).normalized()) < .92:
+				_fail("Upper sleeve normal faces away from its radius on " + title)
+				return
+			if ring.has(point) and not normal.is_equal_approx(ring[point]):
+				_fail("Faceted upper sleeve on " + title)
+				return
+			ring[point] = normal
+	if faces != 36 or rings[0].size() != 18 or rings[1].size() != 18:
+		_fail("Missing fitted upper sleeve rings on " + title)
+
+
 func _fitted_cuff(panel, title: String) -> ShaderMaterial:
 	var arm: Node3D = panel.get_parent()
 	var cuff: MeshInstance3D = arm.get_node("FittedShoulders")
@@ -27,6 +61,7 @@ func _fitted_cuff(panel, title: String) -> ShaderMaterial:
 	if not pivot.is_equal_approx(panel._wrist.position):
 		_fail("Fitted shoulder missed the elbow on " + title)
 	var arrays := cuff.mesh.surface_get_arrays(0)
+	_upper_sleeve(arrays, title)
 	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
