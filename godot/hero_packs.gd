@@ -64,7 +64,7 @@ func ensure(id: String, done: Callable) -> bool:
 	requests[id] = request
 	add_child(request)
 	request.timeout = maxf(35.0, 10.0 + float(missing[id].bytes) / 250000.0)
-	request.download_chunk_size = 512 * 1024
+	request.download_chunk_size = 2 * 1024 * 1024 if id == "region" else 512 * 1024
 	request.body_size_limit = int(missing[id].bytes)
 	request.request_completed.connect(_received.bind(id, request))
 	var origin := str(JavaScriptBridge.get_interface("window").location.origin)
