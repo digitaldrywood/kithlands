@@ -8,6 +8,8 @@ Median renderer RSS rose from 937.80 MiB on circuit two to 982.39 MiB on circuit
 
 Run FIELD_STRIDE_STUDY=1 FIELD_LIVE_FRAMES=1 FIELD_LIVE_LAPS=6 FIELD_PORT=24775 bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60. Sample renderer and server RSS with ps once a second and take the median over the five seconds ending at each PROFILE movement timestamp. Set FIELD_LIVE_NO_CAPTURE=1 to omit image readback.
 
+I repeated the [54 visits without image readback](proofs/expedition-live-vaydmxfb/visits.csv) on port 24779 with FIELD_LIVE_NO_CAPTURE=1 and the wrist and material fixes installed. Median renderer RSS grew from 885.03 to 916.20 MiB between circuits two and six. The server grew from 103.64 to 107.70 MiB. Median matched differences were zero nodes, zero objects, one resource and 539,788 static bytes. The lowest five-second average was 52.1 FPS during concurrent testing. The growth persists without captures. The two runs differ in both build and capture settings, so the comparison does not isolate the cost of either change.
+
 ## December 24 · Letting go of unused meshes
 
 A bracer keeps the cropped palm with its source wrist for reuse. Releasing both previously left the two meshes in a permanent dictionary. The lifetime test failed for all 18 wrists on the old code and passed on the new code. In [Chrome equipment inspection](proofs/expedition-resources-X9wMAJIj/bracers.webp) the camera found each fitted bracer. Read across from Alden, Brin and Fenn to Kest, Mira and Oren, then Rook, Sol and Vara.
