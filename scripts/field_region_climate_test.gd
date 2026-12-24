@@ -422,6 +422,27 @@ func _check_inlay(mesh: Mesh, motif: String) -> void:
 	_check(area > 20. and area < 26., motif + " paving area " + str(area))
 
 
+func _check_reef_lights(crossing: Node3D, roads: Node3D) -> void:
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	for street in [false, true]:
+		var reef := Vector3(480., 2., -120.)
+		var bright := 2.8 if street else 4.
+		var base := .9 if street and compatibility else 1.35
+		var coast := 1.18 if street else 1.86
+		var signpost: Light3D = crossing._place_lamp(reef, Color.WHITE, 1.15, street)
+		var lamp: Light3D = crossing._place_lamp(reef, Color.WHITE, bright, street)
+		var inland: Light3D = crossing._place_lamp(Vector3(480., 2., -40.), Color.WHITE, bright, street)
+		var swamp: Light3D = roads._place_lamp(Vector3(0., 2., 160.), Color.WHITE, bright, street)
+		var dim := signpost.get_param(Light3D.PARAM_ATTENUATION)
+		var falloff := lamp.get_param(Light3D.PARAM_ATTENUATION)
+		_check(is_equal_approx(dim, coast if compatibility else base), "Dim marker light changed")
+		_check(falloff > dim if compatibility else is_equal_approx(falloff, base), "Strong reef light falloff")
+		_check(is_equal_approx(inland.get_param(Light3D.PARAM_ATTENUATION), base), "Reef lighting reached inland")
+		_check(is_equal_approx(swamp.get_param(Light3D.PARAM_ATTENUATION), dim), "Reef lighting reached Brine")
+		for light in [signpost, lamp, inland, swamp]:
+			light.free()
+
+
 func _check_restored_lamps(crossing: Node3D) -> void:
 	crossing._focus = Node3D.new()
 	crossing.add_child(crossing._focus)
@@ -585,6 +606,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 			crossing._landmark(site)
 	_check_lamp_sources(crossing, 49)
 	_check_restored_lamps(crossing)
+	_check_reef_lights(crossing, roads)
 	for motif in crossing.SYMBOLS:
 		crossing.place(motif, 560., 120., 1., 0.)
 	crossing.flush()

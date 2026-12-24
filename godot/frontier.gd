@@ -163,7 +163,10 @@ func _ground_family() -> int:
 func _place_lamp(at: Vector3, tint: Color, energy: float, street := false) -> Light3D:
 	var glow := super._place_lamp(at, tint, energy, street)
 	if _district(at.z) == 0 and RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		glow.set_param(Light3D.PARAM_ATTENUATION, 1.18 if street else 1.86)
+		var falloff := 1.18 if street else 1.86
+		if _ground_family() == 1:
+			falloff += .16 * (smoothstep(2.3, 2.8, energy) if street else smoothstep(3.2, 4., energy))
+		glow.set_param(Light3D.PARAM_ATTENUATION, falloff)
 	return glow
 
 
