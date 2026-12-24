@@ -255,7 +255,17 @@ func _lighting_at(climate: Climate, packet: Dictionary, at: Vector3, id := "") -
 	var grade := sky.adjustment_color_correction as GradientTexture1D
 	var shadow := grade.gradient.sample(.25)
 	var highlight := grade.gradient.sample(.81)
+	var flecks: CPUParticles3D = climate.environment.motes
+	var populations: Vector4 = flecks.mesh.material.get_shader_parameter("populations")
+	var size: Vector2 = flecks.mesh.material.get_shader_parameter("mote_size")
+	var count := lerpf(populations.x, populations.y, populations.z) if populations.x > 0. else float(flecks.amount)
+	if at.x > 400.:
+		_check(flecks.amount == 270 and populations.w == flecks.amount and flecks.visible, "island mote capacity")
 	return {
+		"drift": flecks.gravity,
+		"mote_size": size * flecks.mesh.size,
+		"mote_count": Vector3.ONE * count,
+		"mote_tint": Vector3(flecks.color.r, flecks.color.g, flecks.color.b),
 		"relief": climate.environment.backdrop.get_shader_parameter("relief"),
 		"tint": climate.environment.backdrop.get_shader_parameter("ridge_tint"),
 		"sky_weights": Vector3(

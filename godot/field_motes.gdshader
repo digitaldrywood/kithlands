@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
 #include "res://sightline.gdshaderinc"
 
+uniform vec2 mote_size = vec2(1.);
+uniform vec4 populations = vec4(0.);
 varying float visibility;
 
 // Fade the entire mote before it crosses an actor. Extend the corridor
@@ -20,6 +22,11 @@ void vertex() {
 	float cover = max(veil(CAMERA_POSITION_WORLD,ray,field_lead),veil(CAMERA_POSITION_WORLD,ray,field_second));
 	cover = max(cover,max(veil(CAMERA_POSITION_WORLD,ray,field_third),veil(CAMERA_POSITION_WORLD,ray,field_mark)));
 	visibility = (1.-cover) * smoothstep(.68,1.9,length(ray));
+	if (populations.x > 0.) {
+		float slot = float((INSTANCE_ID * 103) % int(populations.w));
+		visibility *= mix(step(slot + .5, populations.x), step(slot + .5, populations.y), populations.z);
+	}
+	VERTEX.xy *= mote_size;
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0],INV_VIEW_MATRIX[1],
 		INV_VIEW_MATRIX[2],MODEL_MATRIX[3]);
 }

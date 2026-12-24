@@ -154,6 +154,16 @@ const GRADES := {
 var _curves: Dictionary[String, GradientTexture1D] = {}
 var _reef_weight := -1.
 var _island := false
+const MOTE_COUNTS := {"vara": 390, "rook": 270, "oren": 217, "sol": 172}
+const MOTE_DRIFT := {
+	"vara": Vector3(.11, -.23, 0.),
+	"fenn": Vector3(-.05, .31, 0.),
+	"rook": Vector3(.21, .48, 0.),
+	"oren": Vector3(-.19, .07, .04),
+	"kest": Vector3(.41, -.29, -.19),
+	"sol": Vector3(.06, .03, -.17)
+}
+const MOTE_SIZE := {"fenn": Vector2(.059, .061), "oren": Vector2(.046, .071), "kest": Vector2(.085, .023)}
 var _island_day := false
 var _wood_front := ""
 var _crossing_curve: GradientTexture1D
@@ -277,6 +287,7 @@ func update(
 	elif grade_changed:
 		_grade(environment.sky)
 		_skyline(false)
+		_drift()
 	if changed or sheltered != indoors or grade_changed:
 		var fill := look == 1 and not sheltered and road.is_empty() and RenderingServer.get_current_rendering_method() == "gl_compatibility"
 		environment.sun.shadow_opacity = lerpf(_shadow(zone, fill), _shadow(neighbor, fill), neighbor_weight)
@@ -422,10 +433,7 @@ func change() -> void:
 	elif layered:
 		sky.fog_depth_curve = 1.28
 	_skyline(true)
-	var flecks: CPUParticles3D = environment.motes
-	flecks.gravity = Vector3(0.035, 0.12, 0)
-	flecks.amount = 110
-	flecks.mesh.size = Vector2(0.052, 0.052)
+	_drift()
 	if not active or not PALETTES.has(active):
 		return
 	var palette: Array = PALETTES[active]
@@ -440,25 +448,28 @@ func change() -> void:
 	environment.horizon(Color(palette[2]), Color(palette[1]).darkened(.53), Color(palette[0]))
 	if active != "fenn":
 		environment.sky.fog_density = palette[5]
-	flecks.show()
-	flecks.color = Color(palette[3])
-	if active == "vara":
-		flecks.amount = 390
-		flecks.gravity = Vector3(0.11, -0.23, 0.0)
-	elif active == "fenn":
-		flecks.gravity = Vector3(-0.05, 0.31, 0.0)
-		flecks.mesh.size = Vector2(0.059, 0.061)
-	elif active == "rook":
-		flecks.amount = 270
-		flecks.gravity = Vector3(0.21, 0.48, 0)
-	elif active == "oren":
-		flecks.amount = 217
-		flecks.gravity = Vector3(-.19, .07, .04)
-		flecks.mesh.size = Vector2(.046, .071)
-	elif active == "kest":
-		flecks.gravity = Vector3(.41, -.29, -.19)
-		flecks.mesh.size = Vector2(.085, .023)
-	elif active == "sol":
-		flecks.gravity = Vector3(.06, .03, -.17)
-		flecks.amount = 172
-	flecks.restart()
+
+
+func _drift() -> void:
+	var flecks: CPUParticles3D = environment.motes
+	var dust: ShaderMaterial = flecks.mesh.material
+	var count: int = MOTE_COUNTS.get(active, 110)
+	var capacity: int = MOTE_COUNTS.rook if _island else count
+	if flecks.amount != capacity:
+		flecks.amount = capacity
+	var gravity := Vector3(.035, .12, 0.)
+	var size := Vector2(.052, .052)
+	var drift: Vector3 = MOTE_DRIFT.get(active, gravity)
+	var dimensions: Vector2 = MOTE_SIZE.get(active, size)
+	var tint := flecks.color
+	if PALETTES.has(active):
+		flecks.show()
+		tint = Color(PALETTES[active][3])
+	if neighbor_weight > 0.:
+		drift = drift.lerp(MOTE_DRIFT.get(neighbor, gravity), neighbor_weight)
+		dimensions = dimensions.lerp(MOTE_SIZE.get(neighbor, size), neighbor_weight)
+		tint = tint.lerp(Color(PALETTES[neighbor][3]), neighbor_weight)
+	flecks.gravity = drift
+	flecks.color = tint
+	dust.set_shader_parameter("mote_size", dimensions / flecks.mesh.size)
+	dust.set_shader_parameter("populations", Vector4(count, MOTE_COUNTS.get(neighbor, 110), neighbor_weight, capacity) if _island else Vector4.ZERO)
