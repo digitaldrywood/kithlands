@@ -84,13 +84,39 @@ func (f *fieldSession) triggerFinisher(id string, impacts []fieldEvent, target *
 			if ev.Actor != actor || ev.Kind != id || ev.Amount == 0 || ev.Passive {
 				continue
 			}
-			if skill.apply(f, i, target, profile) {
+			if recipients, applied := skill.applyWithRecipients(f, i, target, profile); applied {
 				name := b.Classes[h.ClassID].tree[node].Name
-				f.events = append(f.events, fieldEvent{Actor: actor, Target: actor, Kind: "technique", Label: name, Finisher: skill.Effect})
+				f.events = append(f.events, fieldEvent{
+					Actor: actor, Target: actor, Kind: "technique", Label: name,
+					Finisher: skill.Effect, Recipients: recipients,
+				})
 			}
 			return
 		}
 	}
+}
+
+func (k finisher) applyWithRecipients(f *fieldSession, actor int, target *foeState, profile *tacticProfile) (uint8, bool) {
+	hp, mana, attack := f.Progress.HP, f.Mana, f.Attack
+	if !k.apply(f, actor, target, profile) {
+		return 0, false
+	}
+	var recipients uint8
+	for i := range f.Progress.Size {
+		var benefited bool
+		switch k.Effect {
+		case "recover", "shelter":
+			benefited = f.Progress.HP[i] > hp[i]
+		case "chorus", "well":
+			benefited = f.Mana[i] > mana[i]
+		case "breach":
+			benefited = f.Attack[i] < attack[i]
+		}
+		if benefited {
+			recipients |= 1 << i
+		}
+	}
+	return recipients, true
 }
 
 func (k finisher) apply(f *fieldSession, actor int, target *foeState, profile *tacticProfile) bool {

@@ -1975,6 +1975,8 @@ func draw_route(start: Vector3, route: Array) -> void:
 
 
 func play_event(hit: Dictionary) -> void:
+	if hit.kind == "technique" and hit.has("recipients"):
+		preload("res://support_bloom.gd").distribute(actors, state.party, hit, shelf.settings.values.motion > 0)
 	if hit.kind == "signature":
 		# One release per cast. The persistent markings come from actor
 		# snapshots so a resume can restore them without replaying audio.

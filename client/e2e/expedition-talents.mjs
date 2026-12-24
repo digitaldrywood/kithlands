@@ -18,7 +18,8 @@ assert(
 const build = join(root, "client/tmp", "expedition-" + port);
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 const fixture = read(process.argv[3]);
-const finisher = process.argv.includes("--finisher");
+const chorus = process.argv.includes("--chorus");
+const finisher = chorus || process.argv.includes("--finisher");
 const starter = process.argv.includes("--starter");
 const directions = process.argv.includes("--directions");
 if (directions) {
@@ -180,11 +181,14 @@ try {
     await page.keyboard.press("3");
     for (let i = 0; !effects.length && i < 160; i++)
       await page.waitForTimeout(50);
-    assert.equal(effects[0]?.finisher, "echo");
+    assert.equal(effects[0]?.finisher, chorus ? "chorus" : "echo");
+    assert.equal(effects[0].recipients ?? 0, chorus ? 4 : 0);
     assert.equal(effects[0].actor, "1");
     assert.equal(effects[0].target, "1");
     await page.waitForTimeout(235);
-    await page.screenshot({ path: join(dir, "echo.png") });
+    await page.screenshot({
+      path: join(dir, chorus ? "chorus.png" : "echo.png"),
+    });
     await page.waitForTimeout(740);
     await page.screenshot({ path: join(dir, "after.png") });
     assert.equal(effects.length, 1);

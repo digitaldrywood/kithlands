@@ -299,6 +299,7 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
+	Recipients  uint8   `json:"recipients,omitempty"`
 	Finisher    string  `json:"finisher,omitempty"`
 	GearID      string  `json:"gear_id,omitempty"`
 	Melee       bool    `json:"melee,omitempty"`

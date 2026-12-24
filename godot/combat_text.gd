@@ -34,7 +34,8 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 		canvas = view.size
 	var scale_ui: float = game.hud.sheet.scale.x
 	var reduced: bool = game.shelf.settings.values.motion > 0
-	Bloom.land(target, hit, reduced, game.state.party)
+	if not hit.has("recipients"):
+		Bloom.land(target, hit, reduced, game.state.party)
 	var incoming := Vector3.ZERO
 	if hit.kind == "slash" or hit.get("projectile", ""):
 		var source: Node3D = game.actors.get(hit.get("bounce_from", hit.actor))

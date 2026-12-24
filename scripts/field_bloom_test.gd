@@ -5,6 +5,7 @@ var failures := 0
 
 class Recipient extends Node3D:
 	var hostile := false
+	var down := false
 
 
 func check(ok: bool, message: String) -> void:
@@ -88,6 +89,35 @@ func _run() -> void:
 			active.call("_process", .69)
 			check(not active.visible and not active.is_processing(), "stale " + effect)
 			previous = active
+	var ally := Recipient.new()
+	var other := Recipient.new()
+	root.add_child(ally)
+	root.add_child(other)
+	var members := [{"id": "2"}, {"id": "0"}, {"id": "1"}]
+	var actors := {"0": hero, "1": ally, "2": other}
+	proc.finisher = "chorus"
+	proc.recipients = 2.0
+	Bloom.distribute(actors, members, proc, true)
+	check(not previous.visible and not other.has_node("TalentResponse"), "mana on the wrong hero")
+	var first := ally.get_node("TalentResponse") as MeshInstance3D
+	check(first.visible and first.material_override.get_shader_parameter("still"), "missing quiet mana")
+	first.call("_process", 1.)
+	proc.finisher = "well"
+	proc.recipients = 6
+	Bloom.distribute(actors, members, proc, false)
+	var second := other.get_node("TalentResponse") as MeshInstance3D
+	check(first.visible and second.visible and not previous.visible, "party mana missed a recipient")
+	check(first.material_override.get_shader_parameter("school") == Bloom.FINISHERS.well, "stale mana effect")
+	first.call("_process", 1.)
+	second.call("_process", 1.)
+	ally.down = true
+	other.hide()
+	Bloom.distribute(actors, members, proc, false)
+	check(not first.visible and not second.visible, "inactive recipient")
+	actors.erase("2")
+	Bloom.distribute(actors, members, proc, false)
+	ally.free()
+	other.free()
 	hero.free()
 	await process_frame
 	print("Support bloom failures: ", failures)

@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -60,10 +61,26 @@ func TestTalentFinishers(t *testing.T) {
 					t.Fatal("triggered on miss")
 				}
 				f.resolveCast(skill, foe)
-				if !slices.ContainsFunc(f.events, func(ev fieldEvent) bool {
-					return ev.Kind == "technique" && ev.Label == name && ev.Finisher == book.Finishers[hero.ClassID][tree].Effect && ev.Actor == ev.Target
-				}) {
+				effect := book.Finishers[hero.ClassID][tree].Effect
+				index := slices.IndexFunc(f.events, func(ev fieldEvent) bool {
+					return ev.Kind == "technique" && ev.Label == name && ev.Finisher == effect
+				})
+				if index < 0 {
 					t.Fatal("no activation", name, f.events)
+				}
+				ev := f.events[index]
+				if ev.Actor != strconv.Itoa(member) || ev.Target != ev.Actor {
+					t.Fatal("finisher moved from caster", ev)
+				}
+				switch effect {
+				case "echo", "retort", "bulwark":
+					if ev.Recipients != 0 {
+						t.Fatal("unexpected party benefit", ev)
+					}
+				default:
+					if ev.Recipients == 0 {
+						t.Fatal("missing party benefit", ev)
+					}
 				}
 				f.Masteries[hero.ID] = base
 				impacts := f.events
@@ -144,5 +161,46 @@ func TestTalentFinisherMana(t *testing.T) {
 	f.Progress.HP[striker] = 0
 	if chorus.apply(f, healer, nil, nil) || well.apply(f, healer, nil, nil) {
 		t.Fatal("no living companion needs mana", f.Mana)
+	}
+}
+
+func TestTalentFinisherRecipients(t *testing.T) {
+	f := marchingTrio(t)
+	f.warp(point{})
+	f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+	book := f.rules.Mastery.Trees.Finishers
+	for _, tc := range []struct {
+		name  string
+		skill finisher
+		actor int
+		want  uint8
+	}{
+		{"self", book["cleave"][0], tank, 1 << tank},
+		{"living companion", book["ward"][2], tank, 1 << healer},
+		{"lowest mana", book["spring"][0], healer, 1 << tank},
+		{"capped refill", book["spring"][1], healer, 1 << tank},
+		{"ready and fallen excluded", book["cleave"][2], tank, 1 << healer},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f.Progress.HP = [3]int{1, 0, 1}
+			f.Mana = [3]float64{fieldMaxMana - 1, 0, 0}
+			f.Attack = [3]float64{0, 1, .1}
+			got, applied := tc.skill.applyWithRecipients(f, tc.actor, nil, nil)
+			if !applied || got != tc.want {
+				t.Fatalf("%s applied %t to %03b, want %03b", tc.skill.Effect, applied, got, tc.want)
+			}
+		})
+	}
+	for _, skill := range book["spring"][:2] {
+		f.Progress.HP = [3]int{1, 0, 1}
+		f.Mana = [3]float64{fieldMaxMana, 0, 0}
+		if got, applied := skill.applyWithRecipients(f, healer, nil, nil); applied || got != 0 {
+			t.Fatalf("%s reached full mana or fallen companion: %03b", skill.Effect, got)
+		}
+	}
+	f.Progress.HP = [3]int{1, 1, 1}
+	f.Mana = [3]float64{0, 0, 0}
+	if got, applied := book["spring"][1].applyWithRecipients(f, healer, nil, nil); !applied || got != 1<<tank|1<<striker {
+		t.Fatalf("well recipients %03b, want both companions", got)
 	}
 }

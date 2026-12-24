@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 23 · Showing who received a talent bonus
+
+Rook casts Wildfire in the Steward fight. The Firestorm label stays over Rook while the blue ribbons surround Mira, the only hero whose mana the talent restored. See [Chrome](proofs/expedition-chorus-rw9LPZzK/web.webp) and [offscreen Mac](proofs/expedition-chorus-rw9LPZzK/metal.webp). The native run checked all three actors, the effect type and expiry. [Echo](proofs/expedition-chorus-rw9LPZzK/echo.webp) still shows one violet pulse around Rook.
+
+The server reports the recipients of health, mana and attack timer changes as part of the original event. No additional casts or combat log entries are generated. Tests cover capped benefits, fallen companions, ready attacks, multiple recipients, hidden actors and reduced motion. Run go test ./cmd/mill_preview -run '^Test(TalentFinisher.*|FinisherBattleFixture|PartyBattleFixture)$' -count=1 from server. Set KITHLANDS_CHORUS_FIXTURE and KITHLANDS_FINISHER_FIXTURE to unused absolute paths for the browser saves. Run node client/e2e/expedition-talents.mjs PORT SAVE with --chorus and --finisher respectively. Both Chrome fights, scripts/field_bloom_test.gd, 880 client tests, Prettier and the Vite build passed.
+
 ## December 23 · Final talent triggers
 
 The [solo Mill Warden](proofs/expedition-keystone-tE5ucXss/solo.webp) can see which part of Last stand needs Crescent. The other effect reduces damage below half health. All 36 final talents name the triggering ability. Healer effects require actual healing during combat. An early Chrome capture showed the last line of the party requirement overlapping the training instructions. Measuring wrapped lines and their spacing separated them in Chrome and the [narrow Metal layout tests](proofs/expedition-keystone-tE5ucXss/narrow.webp).

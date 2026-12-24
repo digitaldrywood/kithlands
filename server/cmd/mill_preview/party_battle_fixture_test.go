@@ -155,6 +155,15 @@ func TestImpactChainFixture(t *testing.T) {
 }
 
 func TestFinisherBattleFixture(t *testing.T) {
+	t.Run("echo", func(t *testing.T) {
+		finisherBattle(t, 1, "echo", "KITHLANDS_FINISHER_FIXTURE", 0)
+	})
+	t.Run("chorus", func(t *testing.T) {
+		finisherBattle(t, 0, "chorus", "KITHLANDS_CHORUS_FIXTURE", 1<<healer)
+	})
+}
+
+func finisherBattle(t *testing.T, tree int, effect, fixture string, recipients uint8) {
 	f := stewardParty(t)
 	f.awardXP(5020)
 	id := f.Lineup[striker]
@@ -162,7 +171,7 @@ func TestFinisherBattleFixture(t *testing.T) {
 	track := f.Masteries[id]
 	for local, count := range []int{5, 3, 2, 5, 3, 5, 2, 5, 3, 0, 1, 1} {
 		for range count {
-			track.advanceTalent(slot, talentIndex(1, local))
+			track.advanceTalent(slot, talentIndex(tree, local))
 		}
 	}
 	track.Forks[slot] = true
@@ -172,6 +181,10 @@ func TestFinisherBattleFixture(t *testing.T) {
 	}
 	f.Leader, f.Target = striker, "lock_captain"
 	f.Attack[striker] = 5
+	if effect == "chorus" {
+		f.Mana[healer] = 17
+		f.Members[healer] = f.anchor().add(point{X: -4, Z: 2})
+	}
 	candidate := filepath.Join(t.TempDir(), "trained.json")
 	if err := f.save(candidate); err != nil {
 		t.Fatal(err)
@@ -186,8 +199,11 @@ func TestFinisherBattleFixture(t *testing.T) {
 		v := pulse(g, cmd)
 		cmd = fieldCommand{}
 		for _, e := range v.Events {
-			if e.Finisher == "echo" && e.Actor == "1" && e.Label != "" {
-				if path := os.Getenv("KITHLANDS_FINISHER_FIXTURE"); path != "" {
+			if e.Finisher == effect && e.Actor == "1" && e.Label != "" {
+				if e.Recipients != recipients {
+					t.Fatalf("%s recipients %03b, want %03b", effect, e.Recipients, recipients)
+				}
+				if path := os.Getenv(fixture); path != "" {
 					if err := os.Link(candidate, path); err != nil {
 						t.Fatal(err)
 					}

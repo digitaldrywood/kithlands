@@ -11,6 +11,16 @@ var duration := 0.0
 var paint := ShaderMaterial.new()
 
 
+static func distribute(actors: Dictionary, party: Array, hit: Dictionary, quiet: bool) -> void:
+	var recipients := int(hit.recipients)
+	for member in party:
+		if not (recipients & (1 << int(member.id))):
+			continue
+		var actor: Node3D = actors.get(member.id)
+		if is_instance_valid(actor) and actor.is_visible_in_tree() and not actor.down:
+			land(actor, hit, quiet)
+
+
 static func land(target: Node3D, hit: Dictionary, quiet: bool, party: Array = []) -> void:
 	var guard: bool = hit.kind == "guard"
 	var finisher: int = FINISHERS.get(hit.get("finisher", ""), 0) if hit.kind == "technique" else 0
