@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Healing through a handoff
+
+[Springwell before and after](proofs/expedition-healer-uwqFvUBU/health.webp) shows the same party with Rook at 37 of 79 HP. At the top, a healthy Alden added an extra 0.37 HP to Mira’s running talent balance before Rook received healing. At the bottom, only Rook counts. One rank of Gentle hands adds 1% to the 37 HP heal. Mira restores 37 HP and keeps 0.37 toward the next heal. [Touch emulation](proofs/expedition-healer-uwqFvUBU/touch.webp) shows control passing to Rook while Mira finishes the spell.
+
+Run node client/e2e/expedition-party-battle.mjs PORT --trained-mend with and without --touch. The Chrome check failed against 7c324667 and passed on 6a6e07d8. TestTalentGroupHealingSkipsHealthyAllies checks each slot, TestTideTalentForecast checks survival by one HP and TestTechniqueFractionalSplash checks Nectar when everyone is healthy.
+
+TestCareerSoloMendDamageThreshold checks a solo Spring Keeper at one HP. Graveyard weakness makes a heal necessary against a 25 HP foe. With five ranks of River bend and five weapon power, the opening bonus lets the hero defeat a fresh 31 HP foe without spending mana.
+
 ## December 24 · Opening and finishing damage
 
 [Head rush in Torrent](proofs/expedition-opening-zTFftmeZ/charged.webp) adds [1% to 5% damage](proofs/expedition-opening-zTFftmeZ/ranks.webp) while the enemy has more than two thirds of its health. At cd0ad239, 34 talents across 12 classes keep helping after another party member lands the first hit. First blood, Prelude and Fletching still require a fresh target. At or below one third, 26 finishing talents gained 50% more bonus damage. Mill teeth now reaches 7.5% at five ranks.

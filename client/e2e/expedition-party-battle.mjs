@@ -338,15 +338,30 @@ const basicHeal = process.argv.includes("--basic-heal");
 const potionCast = process.argv.includes("--potion-cast");
 const potion = potionCast || process.argv.includes("--potion");
 const lowMana = process.argv.includes("--low-mana");
+const trainedMend = process.argv.includes("--trained-mend");
+if (trainedMend) assert(!lowMana && !basicHeal && !potion);
+const healSlot = trainedMend ? 1 : potion && portrait ? 2 : 0;
 const incoming =
-  lowMana || basicHeal || potion || process.argv.includes("--incoming");
+  trainedMend ||
+  lowMana ||
+  basicHeal ||
+  potion ||
+  process.argv.includes("--incoming");
 if (lowMana) assert(!portrait && !potion && !basicHeal);
 if (incoming || marker) {
   assert(!court && !detour && !reckoning && !splitThreat);
   // Isolate a single ordered Springwell. Keep other damage and automatic
   // healing out of the measurement window in this private save.
   const state = JSON.parse(readFileSync(save, "utf8"));
-  state.Progress.HP[potion && portrait ? 2 : 0] -= 42;
+  state.Progress.HP[healSlot] -= 42;
+  if (trainedMend) {
+    const rules = JSON.parse(
+      readFileSync(join(root, "shared/field_talents.json"), "utf8"),
+    );
+    const track = state.Masteries.mira;
+    assert(track.Training >= rules.steps[0]);
+    track.Builds[rules.classes.spring.slot] = 1;
+  }
   if (potion) state.Progress.Potions = portrait ? 1 : 12;
   state.Attack.fill(12);
   if (lowMana) state.Mana[2] = 0;
@@ -803,7 +818,7 @@ try {
       entry.mana = f.party.map((member) => member.mana);
       entry.potion = healing?.potion;
       if (potion) entry.result = f.message;
-      const patient = f.party[potion && portrait ? 2 : 0];
+      const patient = f.party[healSlot];
       entry.recipient = patient.name;
       entry.maximum = patient.max_hp;
       entry.projection = f.party.map((h) => h.incoming_heal ?? 0);
@@ -2947,26 +2962,29 @@ try {
     assert.equal(ordered.mana[0], initial.mana[0]);
     assert.equal(transferred.support, ordered.cast);
     assert.equal(transferred.caster, undefined);
-    const amount = ordered.projection[0];
-    assert(amount > 0, "Missing incoming healing on the wounded tank");
+    const amount = ordered.projection[healSlot];
+    assert(amount > 0, "Missing incoming healing on the wounded hero");
+    if (trainedMend) assert.equal(amount, 37);
+    const gains = [...empty];
+    gains[healSlot] = amount;
     const frames = trace.slice(start);
     for (const f of frames) {
       const pending = f.cast || f.support;
-      assert.deepEqual(f.projection, pending ? [amount, 0, 0] : empty);
+      assert.deepEqual(f.projection, pending ? gains : empty);
       if (pending) assert.deepEqual(f.autoHeal, [null, null, null]);
       if (pending) assert.deepEqual(f.hp, initial.hp);
     }
     assert.equal(resolved.leader, 1);
     assert.deepEqual(resolved.projection, empty);
-    assert.equal(resolved.hp[0], initial.hp[0] + amount);
+    assert.equal(resolved.hp[healSlot], initial.hp[healSlot] + amount);
     assert.equal(
       initial.forecast?.replace(/\s+/g, " "),
-      `${initial.recipient} +${amount} HP · ${initial.hp[0]} → ${resolved.hp[0]} / ${initial.maximum}`,
+      `${initial.recipient} +${amount} HP · ${initial.hp[healSlot]} → ${resolved.hp[healSlot]} / ${initial.maximum}`,
     );
     const heals = frames.flatMap((f) =>
       f.hits.filter(([, kind]) => kind === "mend"),
     );
-    assert.deepEqual(heals, [["2", "mend", "0", -amount]]);
+    assert.deepEqual(heals, [["2", "mend", String(healSlot), -amount]]);
     assert.deepEqual(errors, []);
     console.log(
       "PASS · One projected heal through handoff, cleared on resolution",
