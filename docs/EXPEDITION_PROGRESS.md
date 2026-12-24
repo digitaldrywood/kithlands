@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Smoke above the rocks
+
+At 54266507 the mill walls and windows, camp brazier, font and bell inlay now clear for two additional attackers. [Moving markers](proofs/expedition-shade-VPEG20QO/markers.webp) show Metal and Compatibility before, then both after. The middle marker represents the selected foe. [Visibility checks](proofs/expedition-shade-VPEG20QO/sight.csv) caught ten failures per renderer before the change and none afterward. Run godot --path godot --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 320x320 --rendering-method forward_plus --script "$PWD/scripts/field_region_climate_test.gd" -- --sight with STUDIO_OUT set to an empty directory and repeat with gl_compatibility.
+
+At 5a2ed9f7 sulfur and chimney smoke fade near opaque surfaces. Shadows darken the smoke while the glow from the fire stays visible. Run the same commands using scripts/field_plume_test.gd without --sight and set PLUME_OUT to a fresh PNG path. [Moving a wall through smoke](proofs/expedition-shade-VPEG20QO/smoke.webp) follows the same row order. The last column adds shade without blocking the camera. [Green channel sums](proofs/expedition-shade-VPEG20QO/depth.csv) at 12 cm went from full brightness to 42% on Metal and 43% on Compatibility. Shade reduced brightness by 24% on both.
+
+[The vent at Ashfall](proofs/expedition-shade-VPEG20QO/vent.webp) shows Chrome before and after, then updated Metal. Use FIELD_AIR=1 node client/e2e/expedition-benchmark.mjs PORT with a running profile export and FIELD_AIR=1 FIELD_BENCHMARK=1 FIELD_PROFILE=1 PROFILE_OUT=PREFIX FIELD_PORT=PORT bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720. Both Chrome views averaged 60 FPS over short samples. The overhead Metal plume appears brighter. The world captures sample different moments in the wind cycle. Only the wall test freezes the smoke.
+
+[Rook on reload](proofs/expedition-shade-VPEG20QO/reload.webp) came back to Ashfall Orchard with node client/e2e/expedition-return.mjs 25424 rook --tablet. The browser emulated tablet input and network conditions. World packs, nine headless Mac starters, 72 climate samples per renderer, 880 client tests and the client build passed. The local Mac app and port 19728 are updated. Six saves matched their backups.
+
 ## December 24 · Healing on the pulse
 
 At de153b46, Fenn’s Glasshouse Tide applies healing talents to each pulse after wound reduction. A hundred eligible pulses with a 5% healing bonus restored 210 HP, up from 200. The counter suggestion previously missed two cases where an ally would live by one HP. It now counts pulses through the impact tick without consuming the caster’s fractional balance. From server run go test ./cmd/mill_preview -count=1 -run '^Test(Tide|Guard|Heritage|Ancestr|Boon)' and go test ./cmd/mill_preview -count=1 -run '^TestTalentClassCasts$' -v.

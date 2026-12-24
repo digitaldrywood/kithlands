@@ -1,0 +1,5 @@
+build,renderer,clear,25cm,12cm,1cm,blocked,shadow
+old,forward_plus,1847.02,1847.02,1847.02,829.45,0.0,1847.02
+old,gl_compatibility,765.81,765.81,765.81,285.15,0.0,765.81
+tuned,forward_plus,1847.02,1511.27,769.58,3.43,0.0,1395.89
+tuned,gl_compatibility,764.75,632.66,325.83,3.17,0.0,578.38
