@@ -153,6 +153,13 @@ const trackWeather =
   paving || roadDoors || process.env.FIELD_TRACK_WEATHER === "1";
 const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
 const confluence = process.env.FIELD_CONFLUENCE === "1";
+const tideClock = Number(process.env.FIELD_TIDE_CLOCK ?? -1);
+if (
+  !Number.isSafeInteger(tideClock) ||
+  tideClock < -1 ||
+  (tideClock >= 0 && !confluence)
+)
+  throw Error("FIELD_TIDE_CLOCK requires a Confluence run and whole seconds");
 const galleries = process.env.FIELD_GALLERIES === "1";
 const works = process.env.FIELD_CAVERNS === "works";
 const wards = process.env.FIELD_CAVERNS === "wards";
@@ -282,6 +289,13 @@ async function climateFronts() {
     }
     if (Object.keys(fronts).length !== 19)
       throw Error("Incomplete Confluence itinerary");
+    if (tideClock >= 0) {
+      for (const id of Object.keys(fronts))
+        if (!id.startsWith("isle") || islandClimates.get(id).wide !== "fenn")
+          delete fronts[id];
+      if (Object.keys(fronts).length !== 4)
+        throw Error("Incomplete reef route");
+    }
     return fronts;
   }
   if (galleries) return { rowan: "Fair", clinker: "Fair", rime: "Fair" };
@@ -502,6 +516,8 @@ function checkClimate(views, fronts) {
       const key = place + "-climate-" + view;
       const sample = views.get(key);
       if (!sample) throw Error("Missing climate view " + key);
+      if (confluence && (sample.tide_clock ?? -1) !== tideClock)
+        throw Error("Mismatched tide clock at " + key);
       const pose = JSON.stringify(checkView(key, sample, sample.layered));
       baseline ??= pose;
       const district = roadDoors
@@ -1387,6 +1403,7 @@ async function capture(dir) {
         (tracks ? "&tracks=1" : "") +
         (caverns ? "&caverns=" + process.env.FIELD_CAVERNS : "") +
         (confluence ? "&confluence=1" : "") +
+        (tideClock >= 0 ? "&tide_clock=" + tideClock : "") +
         (galleries ? "&galleries=1" : "") +
         (landings ? "&landings=1" : paving ? "&paving=1" : "") +
         (roadDoors ? "&road_doors=1" : "") +

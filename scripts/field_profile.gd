@@ -20,6 +20,7 @@ var _landings := OS.get_environment("FIELD_LANDINGS") == "1"
 var _paving := _landings or OS.get_environment("FIELD_PAVING") == "1"
 var _track_weather := _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
+var _tide_clock := int(OS.get_environment("FIELD_TIDE_CLOCK")) if OS.has_environment("FIELD_TIDE_CLOCK") else -1
 var _confluence := OS.get_environment("FIELD_CONFLUENCE") == "1"
 var _galleries := OS.get_environment("FIELD_GALLERIES") == "1"
 var _works := OS.get_environment("FIELD_CAVERNS") == "works"
@@ -614,6 +615,9 @@ func _tour() -> void:
 		_track_weather = _facades or _paving or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_confluence = "confluence=1" in flags
+		for flag in flags:
+			if flag.begins_with("tide_clock="):
+				_tide_clock = int(flag.get_slice("=", 1))
 		_galleries = "galleries=1" in flags
 		_works = "caverns=works" in flags
 		_wards = "caverns=wards" in flags
@@ -2474,7 +2478,7 @@ func _capture_climate(place: String, view: String, active: String) -> void:
 		"camera": camera, "far": game.camera.far,
 		"layered": layered, "density": sky.fog_density, "curve": sky.fog_depth_curve if layered else 0., "front": game.climate.daylight.key[2],
 		"sun": game.weather.sun.light_energy, "hour": game.climate.daylight.key[1],
-		"hud": game.hud.visible or game.sky.visible, "active": active,
+		"hud": game.hud.visible or game.sky.visible, "active": active, "tide_clock": _tide_clock,
 		"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 	})
 	if OS.has_feature("web"):
@@ -2664,6 +2668,11 @@ func _beyond_study() -> void:
 			push_error("Expected sixteen Confluence islands and three paired crossings")
 			_failed = true
 			return
+		if _tide_clock >= 0:
+			RenderingServer.global_shader_parameter_set("field_tide_clock", float(_tide_clock))
+			for stop in anchors.keys():
+				if not stop.begins_with("isle") or game.frontier._district(anchors[stop].y) != 0:
+					anchors.erase(stop)
 	elif _tracks:
 		anchors = {
 			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),

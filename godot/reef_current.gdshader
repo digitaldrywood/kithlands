@@ -194,7 +194,7 @@ void fragment() {
 		gloss = .56;
 	}
 	float exposure = smoothstep(-.23, .68, FRONT_FACING ? skyward : -skyward);
-	float shimmer = refracted_light(reef_position, vec2(.012, -.008) * TIME) * exposure;
+	float shimmer = refracted_light(reef_position, tide_drift(TIME)) * exposure;
 	ALBEDO = ink * (vec3(.86, .96, 1.) + vec3(.5, 1.32, 1.23) * shimmer);
 	METALLIC = .035;
 	ROUGHNESS = gloss;

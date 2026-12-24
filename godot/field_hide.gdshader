@@ -189,7 +189,7 @@ void fragment(){
 	if (shell) {
 		vec3 surface = (INV_VIEW_MATRIX * vec4(VERTEX, 1.)).xyz;
 		float skyward = (mat3(INV_VIEW_MATRIX) * NORMAL).y;
-		float shimmer = refracted_light(surface, vec2(.012, -.008) * TIME) * smoothstep(-.23, .68, skyward);
+		float shimmer = refracted_light(surface, tide_drift(TIME)) * smoothstep(-.23, .68, skyward);
 		ALBEDO *= vec3(.86, .96, 1.) + vec3(.5, 1.32, 1.23) * shimmer;
 		EMISSION += vec3(.06, .24, .25) * shimmer * (.3 + ALBEDO);
 	}

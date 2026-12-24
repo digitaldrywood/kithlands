@@ -1318,7 +1318,7 @@ void fragment(){
 			vec2 bed=position.xz;
 			vec4 sand=texture(swell,bed*.082+stain*.024);
 			vec2 warp=(sand.rg-.5)*.11;
-			vec2 drift=vec2(.012,-.008)*TIME;
+			vec2 drift=tide_drift(TIME);
 			float caustic=refracted_light(position,drift);
 			float pool_light=smoothstep(.22,.75,texture(grain,bed*.042+drift*.23).r+.07*(sand.b-.5));
 			// The current has swept the travelled channel smooth. Low ridges
@@ -1526,7 +1526,7 @@ void fragment(){
 	}
 	if(submerged && !ground && !pool){
 		float exposure=smoothstep(-.23,.68,skyward);
-		float shimmer=refracted_light(position,vec2(.012,-.008)*TIME)*exposure;
+		float shimmer=refracted_light(position,tide_drift(TIME))*exposure;
 		ALBEDO*=vec3(.86,.96,1.)+vec3(.5,1.32,1.23)*shimmer;
 		EMISSION+=vec3(.06,.24,.25)*shimmer*(.3+ALBEDO);
 	}
