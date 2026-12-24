@@ -417,7 +417,8 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 		return false
 	}
 	changed := 0
-	amount := f.talentDelta(k.actor, techniqueDamage, k.base, k.value, false)
+	channels := [...]talentChannel{techniqueDamage, secondSplashDamage, thirdSplashDamage}
+	landed := false
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if !e.Chasing || e.Returning || e.HP <= 0 || e.dist(center) > radius || !f.mesh.clear(center, e.point) {
@@ -434,17 +435,17 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 				continue
 			}
 			e.Bind = k.value
+			landed = true
 		} else {
+			channel := channels[changed]
+			amount := f.talentDelta(k.actor, channel, k.base, k.value, false)
 			if f.wardedPatrol(e) || !f.allowFollowUp(k.actor, k.profile, e, amount) {
 				continue
 			}
-			if changed == 0 {
-				f.talentDelta(k.actor, techniqueDamage, k.base, k.value, true)
-				if amount == 0 {
-					return false
-				}
+			if f.talentDelta(k.actor, channel, k.base, k.value, true) > 0 {
+				f.hitFrom(e, k.actor, amount, "link", bounceFrom)
+				landed = true
 			}
-			f.hitFrom(e, k.actor, amount, "link", bounceFrom)
 		}
 		changed++
 		if changed >= limit {
@@ -454,7 +455,7 @@ func (k techniqueCast) area(f *fieldSession, hits int, second string) bool {
 	if changed == 0 && k.Effect == "volley" {
 		return f.specialtyStrike(k.actor, k.target, k.profile, techniqueDamage, k.base, k.value, bounceFrom) > 0
 	}
-	return changed > 0
+	return landed
 }
 
 func (f *fieldSession) techniqueRecharge(id string, amount float64) bool {

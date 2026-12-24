@@ -283,6 +283,8 @@ const (
 	finisherHealing
 	rhythmPower
 	comboDamage
+	secondSplashDamage
+	thirdSplashDamage
 	talentChannels
 )
 

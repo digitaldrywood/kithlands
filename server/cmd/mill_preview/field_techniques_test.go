@@ -616,3 +616,42 @@ func TestFollowThroughHealingTalents(t *testing.T) {
 		})
 	}
 }
+
+func TestTechniqueChangingCrowds(t *testing.T) {
+	for _, tc := range []struct {
+		effect               string
+		actor, base, percent int
+	}{
+		{"scatter", striker, 44, 8},
+		{"prism", healer, 15, 30},
+	} {
+		t.Run(tc.effect, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.warp(point{})
+			f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+			f.Members[tc.actor] = point{}
+			f.Foes = f.Foes[:3]
+			for i := range f.Foes {
+				e := &f.Foes[i]
+				e.point = point{X: 1, Z: float64(i)}
+				e.HP, e.MaxHP, e.Chasing, e.Returning = 900, 900, true, false
+			}
+			k := techniqueCast{technique: technique{Effect: tc.effect}, actor: tc.actor, target: &f.Foes[0], base: tc.base, value: float64(tc.percent) / 100}
+			for i := range 100 {
+				f.Foes[2].Chasing = i%10 == 0
+				if !k.apply(f, 1, "") {
+					t.Fatal("no eligible targets")
+				}
+			}
+			for i, hits := range []int{100, 100, 10} {
+				if i == 0 && tc.effect == "scatter" {
+					hits = 0
+				}
+				got, want := 900-f.Foes[i].HP, (hits*tc.base*tc.percent+50)/100
+				if got != want {
+					t.Errorf("foe %d received %d damage over %d hits, expected %d", i, got, hits, want)
+				}
+			}
+		})
+	}
+}

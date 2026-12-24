@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Changing crowd sizes
+
+Cinder Rain and Mirror Ward now carry fractional damage separately for the first, second and third eligible hits. When the same number of targets stays in range, all hits still round together. When targets come and go, one hit can differ by a point. A held attack spends nothing. The two additional balances follow the existing save fields so older characters retain their progress.
+
+TestTechniqueChangingCrowds runs 100 casts with the last foe present every tenth time. On the previous combat code, Cinder Rain dealt 36 instead of 35 to that foe and Mirror Ward dealt 50 instead of 45. The expected totals come from 8% of 44 and 30% of 15 over ten hits, rounded once. Run go test ./cmd/mill_preview -count=1 -run '^Test(Technique|TalentFraction|Profile)' in server to include fixed crowds, threat holds and save reloads.
+
 ## December 24 · Blast Wave at impact
 
 Rook now checks whether a root, stun or enemy cast will still be active when Wildfire lands. With five ranks of Blast Wave, a root that lasts through impact adds 5% damage. At the tested threat threshold Rook waits. With 0.1 seconds left on the root, Rook fires. The forecast advances existing timers only. A new enemy cast, movement or another hero’s intervention can still change the outcome.

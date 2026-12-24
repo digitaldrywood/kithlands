@@ -1386,7 +1386,7 @@ func TestTalentFractionChannels(t *testing.T) {
 	f.awardXP(65)
 	for i := range f.Progress.Size {
 		for channel := range talentChannels {
-			f.talentDelta(i, channel, 1, float64(1+int(channel)+10*i)/32, true)
+			f.talentDelta(i, channel, 1, float64(1+int(channel)+int(talentChannels)*i)/64, true)
 		}
 	}
 	before := partyFractions(f)
