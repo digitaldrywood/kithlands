@@ -225,7 +225,7 @@ func _check_crossings(climate: Climate) -> void:
 		for i in districts.size():
 			var id: String = districts[i]
 			var sample := _lighting_at(climate, packet, Vector3(480., 0., i * 80. - 120.))
-			var grove_day := id == "oren" and scene == "sun" and RenderingServer.get_current_rendering_method() == "gl_compatibility"
+			var grove_day: bool = id == "oren" and scene == "sun" and RenderingServer.get_current_rendering_method() == "gl_compatibility"
 			for key in sample:
 				var tuned: bool = grove_day and key in ["grade_shadow", "grade_highlight"]
 				_check(sample[key].is_equal_approx(reference[id][key]) != tuned, scene + " island " + id + " " + key)
