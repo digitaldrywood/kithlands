@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Falling across a ramp
+
+[Metal at rest](proofs/expedition-fallen-8o9vEVQJ/stand.webp) shows Alden, Sol and Rook at the foot and crest of Kest’s incline. The top row uses 2ab83b5d. The bottom uses the changes in f1e174e7. Sol’s shoulder used to sink 13.1 cm into the ramp. On [the way back up](proofs/expedition-fallen-8o9vEVQJ/rise.webp), Sol, Rook and Brin support themselves at the wrist. The body turns toward the slope under the roll. The boots, cuffs, shoulder plates and Fenn’s wrist fin sample their own ground heights. Robes and capes use the incline under each vertex as they settle.
+
+The [default outfit measurements](proofs/expedition-fallen-8o9vEVQJ/contact.csv) record the lowest sampled body or gear point in millimetres, with negative values underground. Of 972 poses, 171 exceeded 12 mm of penetration before the change and none did afterward. Peak penetration fell from 131.45 to 4.22 mm. The Metal study used a three-panel test surface with Kest’s 1.69 metre rise over nine metres, an orthographic camera and the same pose sequence as the headless check.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_knockdown_test.gd" -- --edges with STUDIO_OUTFITS=1 and again with STUDIO_OUTFITS=equipped. Each run covered 38 outfits at six positions facing both ways with nine poses per fall. Worst penetration was 11.03 mm in both runs. At rest the maximum absolute gap was 5.16 mm in starter gear and 5.58 mm with upgrades. These numbers measure body and equipment geometry before fabric shader displacement. The check also verifies the slope passed to the cloth shaders.
+
+[Chrome fitted gear](proofs/expedition-fallen-8o9vEVQJ/chrome.webp) shows Rook and Brin in cloth, Kest in leather and Brin in mail at frames 65 and 84. This separate replay uses a single inclined plane. Run node client/e2e/expedition-death.mjs PORT --fitted on a FIELD_DEATH=1 build. The replay passed 64 frames. The regular knockdown, stride, emote and drape checks, 880 client tests and the client build passed.
+
 ## December 24 · Crossing a crest
 
 [Selection on raised boards](proofs/expedition-crest-OUsWroXg/boards.webp) shows Alden on a 10.4 cm test deck. The old ring sat 3.4 cm below the boards. At b1c50de2 it sits 7 cm above them and drops back as the party steps off. To reproduce on Metal, set PLANK_OUT to a fresh PNG path and run the [board fixture](proofs/expedition-crest-OUsWroXg/boards.gd) with Godot against an imported expedition project at 1280×720.
