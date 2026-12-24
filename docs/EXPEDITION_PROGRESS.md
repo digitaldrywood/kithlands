@@ -1,12 +1,20 @@
 # Expedition production ledger
 
+## December 24 · Folding the mail coat
+
+At b05947eb the mail coat opens underneath and follows each raised thigh. When the knee approaches the belt, the front of the skirt rotates with it and the tip of the tabard hangs below the rim. Mail wearers pull the leading foot closer under the body during a jump. Height, airtime and speed are unchanged. Compare [Alden](proofs/expedition-hem-9WXvBvw8/alden.webp) and [Kest](proofs/expedition-hem-9WXvBvw8/kest.webp) in Metal. The old poses are above the new ones. The three central views are the same tick from both sides and the front. Kest wears the hunter’s mail upgrade in this study.
+
+Set STUDIO_OUT to a new folder and run scripts/field_drape_test.gd in embedded Godot with -- --mail-study. The headless suite also checks the open hem, knee height and matching folds across materials. The checks sample the mesh and its shader inputs. They do not guarantee clearance for every interpolated pose. Blender 4.2.2 regenerated the same wardrobe.glb twice with art/wardrobe.py. The asset grew by 60 bytes. The gear run exercised 2,260 models, the outfit run covered 38 careers and the client passed all 880 tests and npm run build.
+
+The [Chrome bridge replay](proofs/expedition-hem-9WXvBvw8/bridge.webp) used FIELD_FOOT_BRIDGE=1 FIELD_BRIDGE_ANGLES=1 node client/e2e/expedition-benchmark.mjs PORT on a FIELD_PROFILE=1 export. The recorded hero ID was alden. The kest prefix identifies the region. Compare the same poses [before the change](proofs/expedition-air-6MuLliOA/bridge.webp). The descending knee now stays inside the skirt at the apex. In [separate browser runs](proofs/expedition-hem-9WXvBvw8/poses.webp), Alden wore starter mail and Kest wore starter leather. Run node client/e2e/expedition-turn.mjs PORT --jump-study --hero=alden --aspect=side and repeat with --hero=kest. Both passed all 16 captures. The headless field_outfit_motion_test.gd -- --terrain run passed 76 uphill and downhill cases. All nine Mac origin checks passed and the browser update preserved six saves.
+
 ## December 24 · Airborne ankles
 
 At e7374118 a boot stops matching the slope as its wearer leaves the ground and follows it again on touchdown. [Alden in Metal](proofs/expedition-air-6MuLliOA/ankles.webp) shows the old motion above the corrected one. Compare the forward foot at left and the trailing foot at right. Near the middle of the jump the tucked pose already hid most of the unwanted movement.
 
 Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --foot-bridge. For each of eight walking heroes the [maximum angle between the same sole over a bridge and over flat ground](proofs/expedition-air-6MuLliOA/soles.csv) now stays below 0.001° during the middle 58% of flight at 30, 60 and 120 Hz. The previous peak was 11.14°. The suite also checks diagonal heading at 60 Hz and Fenn’s tail clearance. The separate --air-strike, --jump-turns and --standing-jumps cases and field_stride_test.gd passed.
 
-On a FIELD_PROFILE=1 build, FIELD_FOOT_BRIDGE=1 FIELD_BRIDGE_ANGLES=1 node client/e2e/expedition-benchmark.mjs PORT captured [Kest climbing and descending](proofs/expedition-air-6MuLliOA/bridge.webp) in Chrome. The near knee appears to break through the mail hem at full tuck on the descent. Check the lining and the knee together from both sides before closing the clothing review. All 880 client tests, npm run build, the archive checks and nine Mac origin runs passed. All six local saves matched their backups.
+On a FIELD_PROFILE=1 build, FIELD_FOOT_BRIDGE=1 FIELD_BRIDGE_ANGLES=1 node client/e2e/expedition-benchmark.mjs PORT captured [Alden crossing the High Pines bridge](proofs/expedition-air-6MuLliOA/bridge.webp) in Chrome. The near knee appears to break through the mail hem at full tuck on the descent. Check the lining and the knee together from both sides before closing the clothing review. All 880 client tests, npm run build, the archive checks and nine Mac origin runs passed. All six local saves matched their backups.
 
 ## December 24 · Holding Bloom for a blocked ally
 
