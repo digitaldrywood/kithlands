@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Bright sand at Saltwind
+
+The [two-second](proofs/expedition-reef-917TIQvv/reef2.webp) and [eight-second](proofs/expedition-reef-917TIQvv/reef8.webp) island views show Metal, Chrome at 078c3e55 and Chrome at 7d2375bc. The compatibility shader preserves more color in the brightest grains on Saltwind’s paths. The [first](proofs/expedition-reef-917TIQvv/sand2.webp) and [second](proofs/expedition-reef-917TIQvv/sand8.webp) close-ups show less yellow under the bell and less green beside the cage.
+
+At [two seconds](proofs/expedition-reef-917TIQvv/metrics2.csv) the share of sand pixels with any channel at least 252 dropped from 11.33% to 3.12% near the bell and 2.21% to 0.03% near the cage. At [eight seconds](proofs/expedition-reef-917TIQvv/metrics8.csv) the changes were 11.33% to 3.15% and 2.18% to zero. The other two sand patches stayed below 0.1%. Average absolute brightness error against Metal fell in all eight sand samples. The bell still clips more than Metal. The separate paving material remains brighter near the cage, with 7.24% clipping against 4.49% at eight seconds.
+
+Set FIELD_CONFLUENCE=1 and FIELD_TIDE_CLOCK=2 or 8 for both profile tours and node client/e2e/expedition-benchmark.mjs --compare-climate REPORT METAL_LOG IMAGE_PREFIX. Each pair matched all eight cameras. Resize near views to 400 × 225 with ImageMagick and sample 60 × 55 pixels at (338,169) for sand or 78 × 40 at (237,170) for paving. The tide setting controls refraction. Particles can still move between exposures. Both rendering modes passed 72 samples with scripts/field_region_climate_test.gd -- --climate. All 880 client tests and the client build passed.
+
 ## December 24 · Healing through wounds
 
 At b53c7056 Gentle hands applies to the heal remaining after the wound. Previously a 5% bonus on an 11 HP heal gave either 11 or 12, which both rounded to 8 under a normal wound and 4 under a deep wound. Over 100 heals the totals rose from 800 to 840 and from 400 to 420. Ripple and Nectar also preserve the earned fraction. Each forecast leaves the next heal untouched.
