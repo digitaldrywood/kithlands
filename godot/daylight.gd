@@ -16,6 +16,7 @@ const LIGHT := {
 var key := []
 # The clear foreground moves with the party. Width controls how rapidly
 # the background is lost in mist after passing the camera focus.
+const ISLAND_REACH := 40.
 const HAZE_WIDTH := {"fenn": 25.5, "rook": 23., "mira": 44., "kest": 39., "vara": 26.}
 var _front := ""
 var moonlight: OmniLight3D
@@ -115,9 +116,19 @@ func reef_fog(sky: Environment, swell: bool) -> void:
 	sky.fog_density = 1.
 
 
+func _island_haze(zone: String, density: float, incoming: String, dim: float, night: float) -> Vector2:
+	if zone == "fenn":
+		return Vector2(1., 1.21 if incoming == "Swell" else 1.35)
+	if zone == "rook":
+		return Vector2(clampf(.44 + density * 16. + dim * .57 + night * .1, .4, .95), 1.28)
+	var mist := incoming == "Mist" or (zone == "brin" and incoming == "Rain")
+	var rate := density + night * .002 + (.006 if mist else dim * .009)
+	return Vector2(1. - exp(-ISLAND_REACH * rate), .85)
+
+
 func render(
 	env, zone: String, palette: Array, at: Vector3, report: Dictionary, sheltered: bool,
-	neighbor := "", adjacent: Array = [], weight := 0.
+	neighbor := "", adjacent: Array = [], weight := 0., island := false
 ) -> void:
 	var front: String = report.weather
 	var hour: float = float(report.minute) / 60.
@@ -208,7 +219,13 @@ func render(
 	env.sky.ambient_light_energy = fill
 	env.sky.fog_light_color = fog.lerp(haze, dim)
 	env.sky.fog_density = float(base[5]) + night * .002 + (.006 if front == "Mist" else dim * .009)
-	if zone == "fenn":
+	if island:
+		var profile := _island_haze(zone, base[5], incoming, dim, night)
+		if weight > 0.:
+			profile = profile.lerp(_island_haze(neighbor, adjacent[5], incoming, dim, night), weight)
+		env.sky.fog_density = profile.x
+		env.sky.fog_depth_curve = profile.y
+	elif zone == "fenn":
 		reef_fog(env.sky, front == "Swell")
 	elif zone in HAZE_WIDTH:
 		env.sky.fog_density = clampf(.44 + float(base[5]) * 16. + dim * .57 + night * .1, .4, .95)

@@ -299,12 +299,21 @@ func _check_crossings(climate: Climate) -> void:
 			var forward := {}
 			for direction: float in [1., -1.]:
 				var previous: Dictionary = start if direction > 0. else finish
+				var last_haze := Vector4.ZERO
 				for step in range(-20, 21):
 					var offset := step * direction
 					var at := center + Vector3.BACK * offset
 					var sample := _lighting_at(climate, packet, at)
 					var label := "%s %s %s " % [scene, at, direction]
 					_check(climate.active == districts[index + int(offset >= 0.)], label + "wrong district")
+					climate.camera_depth(10., 42.)
+					var sky: Environment = climate.environment.sky
+					var haze := Vector4(sky.fog_depth_begin, sky.fog_depth_end, sky.fog_density, sky.fog_depth_curve)
+					_check(sky.fog_mode == Environment.FOG_MODE_DEPTH, label + "fog mode")
+					if step > -20:
+						_check(absf(haze.x - last_haze.x) < .4 and absf(haze.y - last_haze.y) < .6, label + "fog range jump")
+						_check(absf(haze.z - last_haze.z) < .05 and absf(haze.w - last_haze.w) < .03, label + "fog falloff jump")
+					last_haze = haze
 					if offset == 0.:
 						for hero in ["fenn", "rook"]:
 							var influence := .5 if hero in [districts[index], districts[index + 1]] else 0.
@@ -328,6 +337,8 @@ func _check_crossings(climate: Climate) -> void:
 			arrival = forward[1.]
 			var mid := _lighting_at(climate, packet, center)
 			var home := _lighting_at(climate, packet, Vector3.ZERO, districts[index + 1])
+			var layered: bool = districts[index + 1] in climate.daylight.HAZE_WIDTH
+			_check((climate.environment.sky.fog_mode == Environment.FOG_MODE_DEPTH) == layered, "Island fog leaked into homeland")
 			var back := _lighting_at(climate, packet, center)
 			for key in mid:
 				_check(home[key].is_equal_approx(reference[districts[index + 1]][key]), "Crossing leaked into homeland " + key)

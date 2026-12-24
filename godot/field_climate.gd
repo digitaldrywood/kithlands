@@ -152,6 +152,7 @@ const GRADES := {
 	]
 }
 var _curves: Dictionary[String, GradientTexture1D] = {}
+var _island := false
 var _island_day := false
 var _wood_front := ""
 var _crossing_curve: GradientTexture1D
@@ -240,7 +241,8 @@ func update(
 	var previous_neighbor := neighbor
 	neighbor = ""
 	neighbor_weight = 0.
-	if pos.x > 400 and report.get("place") != "delta":
+	var island: bool = pos.x > 400. and report.get("place") != "delta"
+	if island:
 		var band := clampi(floori((pos.z + 160.) / 80.), 0, ISLANDS.size() - 1)
 		zone = ISLANDS[band]
 		var offset := pos.z - (band * 80. - 120.)
@@ -262,8 +264,9 @@ func update(
 	var island_day := pos.x > 400. and road.is_empty() and look == 1 and not sheltered
 	var grade_changed := _island_day != island_day or previous_weight != neighbor_weight or previous_neighbor != neighbor
 	_island_day = island_day
-	var changed: bool = added or not initialized or road != district or zone != active or look != environment.current
+	var changed: bool = added or island != _island or not initialized or road != district or zone != active or look != environment.current
 	if changed:
+		_island = island
 		initialized = true
 		district = road
 		daylight.key.clear()
@@ -278,7 +281,7 @@ func update(
 	if report:
 		var palette: Array = ROAD_LIGHT.get(district, PALETTES.get(zone, []))
 		daylight.render(environment, zone, palette, pos, report, sheltered,
-				neighbor, PALETTES.get(neighbor, []), neighbor_weight)
+				neighbor, PALETTES.get(neighbor, []), neighbor_weight, island)
 	if open_horizon:
 		environment.sky.fog_density = 1.
 	# Match the visible front, including explicit look overrides and the
@@ -349,7 +352,7 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 
 # Keep the hero's silhouette clear in fog as the camera pulls back.
 func camera_depth(distance: float, far_plane := 112.) -> void:
-	if not open_horizon and active not in daylight.HAZE_WIDTH:
+	if not open_horizon and not _island and active not in daylight.HAZE_WIDTH:
 		return
 	var sky: Environment = environment.sky
 	var start := maxf(.2, distance - (2.5 if active == "fenn" else 4.))
@@ -357,12 +360,22 @@ func camera_depth(distance: float, far_plane := 112.) -> void:
 	if open_horizon:
 		end = minf(distance + 32., far_plane - 1.)
 		start = minf(distance + 3., end - 7.)
+	elif _island:
+		var reef := influence("fenn")
+		var kiln := influence("rook")
+		var reef_start := maxf(.2, distance - 2.5)
+		var kiln_start := maxf(.2, distance - 4.)
+		start = lerpf(.2, reef_start, reef)
+		start = lerpf(start, kiln_start, kiln)
+		var reef_end := minf(reef_start + daylight.HAZE_WIDTH.fenn, maxf(34., distance + 10.))
+		end = lerpf(daylight.ISLAND_REACH, reef_end, reef)
+		end = lerpf(end, kiln_start + daylight.HAZE_WIDTH.rook, kiln)
 	else:
 		end = start + daylight.HAZE_WIDTH[active]
-	if active == "fenn":
-		# Leave room for the last coral beds, even with a short camera arm.
-		# At maximum zoom the shortest far plane is 36 m.
-		end = minf(end, minf(far_plane - 2., maxf(34., distance + 10.)))
+	if active == "fenn" or _island:
+		end = minf(end, far_plane - 2.)
+		if active == "fenn" and not _island:
+			end = minf(end, maxf(34., distance + 10.))
 	if absf(sky.fog_depth_begin - start) > .025 or absf(sky.fog_depth_end - end) > .025:
 		sky.fog_depth_begin = start
 		sky.fog_depth_end = end
@@ -372,7 +385,7 @@ func change() -> void:
 	environment.set_look(environment.current)
 	var sky: Environment = environment.sky
 	_grade(sky)
-	var layered: bool = open_horizon or active in daylight.HAZE_WIDTH
+	var layered: bool = open_horizon or _island or active in daylight.HAZE_WIDTH
 	environment.backdrop.set_shader_parameter("highlands", open_horizon)
 	environment.backdrop.set_shader_parameter("cavern", active in ["vault", "court"])
 	sky.fog_mode = Environment.FOG_MODE_DEPTH if layered else Environment.FOG_MODE_EXPONENTIAL
