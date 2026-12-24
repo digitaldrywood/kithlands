@@ -1,5 +1,6 @@
 extends SceneTree
 
+const HARNESS := preload("res://field_harness.gd")
 const RING_SIZE := 8
 const THUMB_RINGS := 11
 const MOVING_RINGS := 7
@@ -31,8 +32,25 @@ func _initialize() -> void:
 				failed += 1
 			elif not _measure(wrist, id + " " + side):
 				failed += 1
+			elif not _bracer_lifetime(wrist.mesh, side == "R"):
+				push_error(id + " Wrist" + side + " failed bracer mesh reuse or release")
+				failed += 1
 		model.free()
 	quit(int(failed > 0))
+
+
+func _bracer_lifetime(mesh: ArrayMesh, grip: bool) -> bool:
+	var source := mesh.duplicate() as ArrayMesh
+	if grip:
+		source = HARNESS._weighted_grip(source)
+	var palm := HARNESS._hand_only(source)
+	if palm != HARNESS._hand_only(source) or palm.get_blend_shape_count() != source.get_blend_shape_count():
+		return false
+	var previous: WeakRef = weakref(source)
+	var cropped: WeakRef = weakref(palm)
+	palm = null
+	source = null
+	return previous.get_ref() == null and cropped.get_ref() == null
 
 
 func _component(seed: Vector3, edges: Dictionary, seen: Dictionary) -> Array[Vector3]:

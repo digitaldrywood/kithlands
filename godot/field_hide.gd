@@ -205,7 +205,11 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 		var stained := shell and mesh.has_meta("fever_dye")
 		var ember := kind == "kiln_newt" and mesh.name == &"Chin" and mesh.has_node("StolenCoal")
 		var kiln_back := kind == "kiln_newt" and mesh.name == &"Beast"
-		var key := [kind, source, livery, wing, bell, shell, towering, stained, ember, kiln_back]
+		var center: Vector3 = mesh.get_node("StolenCoal").position if ember else Vector3.ZERO
+		var key := [
+			kind, source.resource_name, source.roughness, source.metallic,
+			livery, wing, bell, shell, towering, stained, ember, center, kiln_back
+		]
 		if not cache.has(key):
 			var finish := ShaderMaterial.new()
 			finish.shader = DETAIL
@@ -234,7 +238,7 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 				finish.set_shader_parameter("swell", load("res://surfaces/swell.png"))
 			finish.set_shader_parameter("stained", stained)
 			if ember:
-				finish.set_shader_parameter("coal_center", mesh.get_node("StolenCoal").position)
+				finish.set_shader_parameter("coal_center", center)
 			var field := load("res://surfaces/pelt.png" if fur else "res://surfaces/moraine.png")
 			finish.set_shader_parameter("texture_field", GRAIN if hide else field)
 			finish.set_shader_parameter("rough", source.roughness)

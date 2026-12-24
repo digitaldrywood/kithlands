@@ -15,7 +15,6 @@ const GRIP := Vector3(-.024, -.323, .132)
 const LIMIT := 192
 
 static var _library := {}
-static var _palms := {}
 static var _buff_hide: StandardMaterial3D
 var _paint: Material
 var _root: MeshInstance3D
@@ -401,8 +400,8 @@ func _line_cuffs(light: bool) -> void:
 # palm and phalanges, discarding the original wrist trim, gem and fins.
 # Preserve the blend shape arrays and their vertex indices for grip motion.
 static func _hand_only(source: ArrayMesh) -> ArrayMesh:
-	if _palms.has(source):
-		return _palms[source]
+	if source.has_meta(&"_hand_only"):
+		return source.get_meta(&"_hand_only")
 	var palm := ArrayMesh.new()
 	palm.blend_shape_mode = source.blend_shape_mode
 	for i in source.get_blend_shape_count():
@@ -426,5 +425,5 @@ static func _hand_only(source: ArrayMesh) -> ArrayMesh:
 			Mesh.PRIMITIVE_TRIANGLES, attrs, source.surface_get_blend_shape_arrays(i)
 		)
 		palm.surface_set_material(palm.get_surface_count() - 1, source.surface_get_material(i))
-	_palms[source] = palm
+	source.set_meta(&"_hand_only", palm)
 	return palm

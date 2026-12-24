@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Letting go of unused meshes
+
+A bracer keeps the cropped palm with its source wrist for reuse. Releasing both previously left the two meshes in a permanent dictionary. The lifetime test failed for all 18 wrists on the old code and passed on the new code. In [Chrome equipment inspection](proofs/expedition-resources-X9wMAJIj/bracers.webp) the camera found each fitted bracer. Read across from Alden, Brin and Fenn to Kest, Mira and Oren, then Rook, Sol and Vara.
+
+Enemy finishes now share a shader material when the texture choices, surface values, markings and coal position match. The old cache held each original material and ignored changes to the coal position. The motion test replaces the source, moves the coal and changes roughness independently. The [Metal patrol comparison](proofs/expedition-resources-X9wMAJIj/patrol.webp) shows six continuously posed enemies above their counterparts on reentry. All 1,155 mesh checks passed.
+
+Run scripts/field_thumb_test.gd, field_motion_test.gd, field_finish_test.gd, field_limb_test.gd and field_outfit_motion_test.gd with godot --headless --audio-driver Dummy --path godot --script and the absolute script path. Use FIELD_QUIVERS=1 node client/e2e/expedition-benchmark.mjs 24776 against a FIELD_PROFILE=1 build for wrists. Use STUDIO_OUT with scripts/field_patrol_test.gd on embedded Metal for patrols. These checks establish resource lifetime on controlled inputs. They do not establish a reduction in whole-process memory.
+
 ## December 24 · Kest’s second target
 
 At level five, Fletching adds 8% against full-health enemies. With six weapon power, the first hit leaves a fraction that raises the second hit from 33 to 34. At a 70% threat ceiling with 33 remaining, Kest now waits without paying mana or starting the cooldown. With ten weapon power, rounding on the first arrow leaves the second at 37. Kest can take the shot with exactly 37 remaining. Each possible second target starts from the same remainder. Only the actual hits change the stored balance.

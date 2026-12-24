@@ -75,7 +75,38 @@ func _carry_turn(card: Dictionary, hz: int) -> void:
 	actor.free()
 
 
+func _surface_lifetime() -> void:
+	var part := MeshInstance3D.new()
+	part.name = "Chin"
+	var coal := Node3D.new()
+	coal.name = "StolenCoal"
+	part.add_child(coal)
+	var shape := BoxMesh.new()
+	part.mesh = shape
+	var source := StandardMaterial3D.new()
+	source.resource_name = "Storm pelt"
+	source.vertex_color_use_as_albedo = true
+	shape.material = source
+	HideKit._surface(part, "kiln_newt", "", false, false)
+	var initial := part.get_surface_override_material(0)
+	var original: WeakRef = weakref(source)
+	shape.material = source.duplicate()
+	source = null
+	HideKit._surface(part, "kiln_newt", "", false, false)
+	check(original.get_ref() == null, "Discarded surface material still retained")
+	check(initial == part.get_surface_override_material(0), "Equivalent newt skin duplicated")
+	coal.position.y = .12
+	HideKit._surface(part, "kiln_newt", "", false, false)
+	var moved := part.get_surface_override_material(0) as ShaderMaterial
+	check(moved != initial and moved.get_shader_parameter("coal_center") == coal.position, "Stale coal position")
+	shape.material.roughness = .42
+	HideKit._surface(part, "kiln_newt", "", false, false)
+	check(part.get_surface_override_material(0) != moved, "Reused a different skin finish")
+	part.free()
+
+
 func run() -> void:
+	_surface_lifetime()
 	var carry_turn := "--carry-turn" in OS.get_cmdline_user_args()
 	for card in preload("field_career_data.gd").roster():
 		for hz in ([30, 60, 120] if carry_turn else [60]):
