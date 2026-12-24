@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Heart of the Kiln
+
+Rook’s ground fire pays out the level and Power bonus over five pulses. At level 15 a weapon that raised effective Power by 14 used to raise total damage from 115 to 185. At ce0f1d01 the same comparison went from 51 to 65. At levels 6 and 10 the totals rose from 42 to 56 and 46 to 60. The base fire still deals seven damage per pulse before bonuses. Percentages apply on contact. A creature that crosses the edge misses the pulses while outside. It cannot recover missed damage by returning.
+
+At 97eafcbd reopening a mid-cast save restores the ground effect at the correct age without repeating the sound or launch. Subsequent hits no longer turn the caster to shoot a projectile. At 8aeeee94 [burning fissures replaced the spokes](proofs/expedition-kiln-H4mH1lyN/kiln.webp) on the Iron Steward’s clock face. Compare [after cooling](proofs/expedition-kiln-H4mH1lyN/cooled.webp), [portrait touch emulation with reduced motion](proofs/expedition-kiln-H4mH1lyN/touch.webp) and [Metal with an overlapping enemy warning](proofs/expedition-kiln-H4mH1lyN/warning.webp). The Chrome encounter starts half a second after the cast with Alden in control.
+
+From server run go test ./cmd/mill_preview -run '^Test(Caldera|FieldAncestry|Tide|GlasshouseTide|Heritage|Talent|Hybrid|HuntRelic|Roster|PartyBattleFixture|FieldWire|FieldFrame)' -count=1. The field tests exercise damage, movement, switching and reloading. The separate make balance-sim smoke test exercises the turn-based simulator. Run scripts/field_heritage_test.gd with STUDIO_OUT on Metal and node client/e2e/expedition-party-battle.mjs PORT --kiln with and without --touch --reduced on a browser export. The motion preference for that test is wired at db4331aa. All nine Mac start and reload checks passed. The local browser build and four idle previews were verified against the same game pack. Six saves were unchanged.
+
 ## December 24 · Nine arrival pairs
 
 At 2042b03d, all 18 Metal and Chrome views matched camera pose, field of view, dimensions and active fog settings. Each row shows Metal and Chrome with the HUD, followed by Metal and Chrome without it. [Alden, Rook and Mira](proofs/expedition-arrivals-4eFQy804/alden.webp), [Brin, Kest and Fenn](proofs/expedition-arrivals-4eFQy804/brin.webp) and [Vara, Oren and Sol](proofs/expedition-arrivals-4eFQy804/vara.webp) use the same traveller in staged noon views. Alden’s banner stays clear of the minimap. Chrome renders Vara’s plaza a brighter blue. These captures test the regional renderer, not the starting quest for each race.
