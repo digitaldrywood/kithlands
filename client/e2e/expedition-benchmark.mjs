@@ -120,7 +120,7 @@ const stagedFrames = courtFlight
                 ? 17
                 : wolfFit || goblinFit || newtFit || lockjawFit
                   ? wolfFit
-                    ? 19
+                    ? 22
                     : 16
                   : escapePath
                     ? 39
@@ -1948,6 +1948,12 @@ async function capture(dir) {
           !(frames[0].tick < frames[1].tick && frames[1].tick < frames[2].tick)
         )
           errors.push("Expected one wolf bite between windup and recovery");
+        const muzzle = [3, 4, 5].map((i) => views.get("fenn-bite" + i));
+        if (
+          !muzzle.every((shot, i) => shot?.tick === frames[i]?.tick) ||
+          !(muzzle[1]?.curl > muzzle[0]?.curl && muzzle[2]?.curl === 0)
+        )
+          errors.push("Expected lip lift on contact and release on recovery");
       }
       const prefix = lockjawFit
         ? "fenn-lockjaw"

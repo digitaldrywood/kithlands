@@ -74,6 +74,7 @@ class Piece:
         self.fibre_normals = {}
         self.pose_name = "Blink"
         self.pose_delta = {}
+        self.snarl = {}
         parts.append(self)
 
     def vert(self, p, c):
@@ -114,9 +115,11 @@ class Piece:
         self.obj.location = xyz(self.pivot)
         if self.pose_delta:
             self.obj.shape_key_add(name="Basis", from_mix=False)
-            pose = self.obj.shape_key_add(name=self.pose_name, from_mix=False)
-            for index, shift in self.pose_delta.items():
-                pose.data[index].co += shift
+            for name, offsets in ((self.pose_name, self.pose_delta), ("Snarl", self.snarl)):
+                if offsets:
+                    pose = self.obj.shape_key_add(name=name, from_mix=False)
+                    for index, shift in offsets.items():
+                        pose.data[index].co += shift
         if self.parent:
             self.obj.parent = self.parent.obj
             self.obj.location = xyz(self.pivot - self.parent.pivot)
@@ -576,6 +579,13 @@ def wolf():
                 blend(blue, coal, j * 0.165) * rng.uniform(0.72, 1.3),
             )
     head = Piece("Snout", (0, 0.97, 0.47), body)
+
+    def curl(start, side, lift, spread, pull, roll=0.0):
+        for index in range(start, len(head.vertices)):
+            _, back, _ = head.vertices[index]
+            front = min(1, max(0, (head.pivot.z - back - 0.90) / 0.20))
+            head.snarl[index] = V(xyz(V((spread * side, lift + front * roll, -pull))))
+
     skull = [
         (0.431, 1.039, 0.147, 0.173),
         (0.551, 1.072, 0.238, 0.243),
@@ -622,6 +632,7 @@ def wolf():
                 pos, flow, (s * 0.58, 0.14, 0.72), 0.011, blend("938b79", pearl, t)
             )
         eyes(head, (s * 0.139, 1.113, 0.883), s, 1.14)
+        brow = len(head.vertices)
         head.lock(
             (s * 0.049, 1.136, 0.932),
             (s * 0.189, 0.065, -0.12),
@@ -636,33 +647,64 @@ def wolf():
             0.031,
             pearl,
         )
-        head.oval("bbaa99", (s * 0.069, 0.982, 1.033), 0.067, 0.061, 0.105)
+        curl(brow, s, -0.008, -0.006, -0.005, -0.016)
+        cheek = len(head.vertices)
+        head.oval("bbaa99", (s * 0.067, 0.971, 1.026), 0.073, 0.077, 0.119, 20)
         for i in range(3):
-            head.oval(
-                coal,
-                (s * (0.132 - 0.003 * i), 0.987 + 0.013 * (i % 2), 1.02 + 0.026 * i),
-                0.005,
-                0.005,
-                0.006,
-                6,
+            root = V((s * (0.138 - 0.004 * i), 0.966 + 0.012 * i, 1.013 + 0.028 * i))
+            head.oval(coal, root, 0.005, 0.005, 0.006, 6)
+            head.line(
+                "bda989",
+                root,
+                (s * (0.225 + 0.028 * i), 0.937 + 0.025 * i, 0.959 + 0.029 * i),
+                0.0025,
+                0.0004,
+                4,
             )
-    head.oval(ink, (0, 0.914, 0.991), 0.129, 0.061, 0.171)
+        curl(cheek, s, 0.012, 0.009, 0.012, 0.026)
+        lip = len(head.vertices)
+        head.sweep(
+            [
+                ((s * x, y, z), w, h)
+                for x, y, z, w, h in (
+                    (0.095, 0.967, 0.850, 0.016, 0.021),
+                    (0.117, 0.947, 0.908, 0.024, 0.031),
+                    (0.113, 0.934, 0.954, 0.025, 0.038),
+                    (0.112, 0.925, 1.014, 0.026, 0.041),
+                    (0.108, 0.922, 1.084, 0.026, 0.044),
+                    (0.083, 0.925, 1.114, 0.031, 0.041),
+                    (0.055, 0.938, 1.131, 0.036, 0.037),
+                    (0.019, 0.945, 1.142, 0.022, 0.029),
+                )
+            ],
+            lambda j, a, p: blend("33242a", "bbaa99", min(1, max(0, 1.2 + 2.5 * sin(a)))),
+            12,
+            straight=Z,
+        )
+        curl(lip, s, 0.011, 0.006, 0.008, 0.052)
+    head.oval(ink, (0, 0.918, 0.987), 0.110, 0.046, 0.148, 18)
     jaw = Piece("Jaw", (0, 0.9, 0.837), head)
     jaw.oval("8a4b50", (0, 0.88, 1.018), 0.071, 0.022, 0.124)
     jaw.oval("c2b59c", (0, 0.847, 0.963), 0.115, 0.044, 0.166)
+    bridge = len(head.vertices)
     head.oval(nose, (0, 1.018, 1.129), 0.099, 0.064, 0.075, 14, 1)
+    curl(bridge, 0, 0.013, 0, 0.006)
     for s in (-1, 1):
+        muzzle = len(head.vertices)
         for j in range(4):
             tip = V(
                 (s * (0.072 + 0.012 * j), 0.974 - 0.006 * (j % 2), 1.112 - 0.027 * j)
             )
             head.line("4b3535", tip, tip + Z * 0.011, 0.006, 0.004, 5)
-        head.oval("090813", (s * 0.052, 1.019, 1.187), 0.027, 0.018, 0.012, 8)
+        curl(muzzle, s, 0.012, 0.009, 0.012, 0.026)
+        nostril = len(head.vertices)
+        head.oval("090813", (s * 0.041, 1.018, 1.192), 0.019, 0.013, 0.006, 12)
+        curl(nostril, s, 0.015, 0.002, 0.007)
         for i in range(4):
             z = 1.088 - i * 0.044
             head.line(
                 horn,
-                (s * 0.109, 0.968, z),
+                (s * 0.082, 0.961, z),
                 (s * 0.11, 0.861 if i == 0 else 0.913, z - 0.01),
                 0.021 if i == 0 else 0.013,
                 0.002,
@@ -680,15 +722,6 @@ def wolf():
             0.012,
             7,
         )
-        for i in range(3):
-            head.line(
-                "bda989",
-                (s * 0.091, 0.975 + 0.011 * i, 1.088),
-                (s * (0.205 + 0.032 * i), 0.949 + 0.023 * i, 1.053 - i * 0.034),
-                0.0025,
-                0.0004,
-                4,
-            )
     emit("wolf")
 
 

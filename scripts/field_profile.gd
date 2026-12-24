@@ -2361,6 +2361,20 @@ func _bite_study(snapshot: Dictionary) -> void:
 		_capture_motion(key, {"tick": tick, "contacts": contacts.size(), "camera": _benchmark_camera()})
 		if OS.has_feature("web"):
 			await _wait_for_capture(key)
+		var snout: MeshInstance3D = wolf._creature._parts.Snout
+		var previous := camera.global_transform
+		var visible: bool = hero.visible
+		hero.hide()
+		camera.global_position = snout.to_global(Vector3(.96, .16, 1.34))
+		_focus_study(snout.to_global(Vector3(.06, .073, .425)))
+		await RenderingServer.frame_post_draw
+		var detail := "fenn-bite%d" % (3 + int(key.right(1)))
+		_capture_motion(detail, {"tick": tick, "curl": snout.get_blend_shape_value(1), "camera": _benchmark_camera()})
+		if OS.has_feature("web"):
+			await _wait_for_capture(detail)
+		camera.global_transform = previous
+		_focus_study(center)
+		hero.visible = visible
 	hero.set_process(true)
 	wolf.free()
 

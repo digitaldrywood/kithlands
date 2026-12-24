@@ -601,14 +601,41 @@ func _eyelids(actor: ACTOR, label: String) -> void:
 			gait.advance(actor, Vector3.ZERO, 1. / hz, 0., 0.)
 			peak = maxf(peak, eyes.get_blend_shape_value(0))
 		_check(peak >= .95 and eyes.get_blend_shape_value(0) == 0., label + "blink at " + str(hz))
+	if actor.kind == "wolf":
+		_wolf_expression(actor, eyes, label)
 	gait.advance(actor, Vector3.ZERO, .016, 0., 1.)
 	_check(eyes.get_blend_shape_value(0) > .75, label + "no recoil")
 	actor.loot_id = "sample"
 	for tick in 60:
 		gait.fall(actor, 1. / 60.)
 	_check(eyes.get_blend_shape_value(0) == 1., label + "eyes open on defeat")
+	if actor.kind == "wolf":
+		_check(eyes.get_blend_shape_value(1) == 0., label + "held lip on defeat")
+		for ear in [gait._parts.PinnaL, gait._parts.PinnaR]:
+			_check(ear.rotation.x < -.4, label + "ear stayed upright on defeat")
 	gait.revive(actor.rig, actor._rest_scale)
 	_check(eyes.get_blend_shape_value(0) == 0., label + "eyes shut on revival")
+
+
+func _wolf_expression(actor: ACTOR, eyes: MeshInstance3D, label: String) -> void:
+	_check(eyes.find_blend_shape_by_name("Snarl") == 1, label + "missing snarl")
+	var lift := Vector2.ZERO
+	for surface in eyes.mesh.get_surface_count():
+		var rest: PackedVector3Array = eyes.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var raised: PackedVector3Array = eyes.mesh.surface_get_blend_shape_arrays(surface)[1][Mesh.ARRAY_VERTEX]
+		for i in rest.size():
+			var side := int(rest[i].x > 0.)
+			lift[side] = maxf(lift[side], raised[i].y - rest[i].y)
+	_check(minf(lift.x, lift.y) > .055, label + "lip did not uncover teeth")
+	var gait = actor._creature
+	for hz in [12, 30, 60, 120]:
+		var dt: float = 1. / hz
+		for tick in hz:
+			gait.advance(actor, Vector3.ZERO, dt, 1. if tick < hz / 3. else 0., 0.)
+			if tick == floori(hz / 4.):
+				_check(eyes.get_blend_shape_value(1) > .95, label + "missed bite at " + str(hz))
+		_check(eyes.get_blend_shape_value(1) == 0., label + "held bite at " + str(hz))
+	gait.advance(actor, Vector3.ZERO, .08, 1., 0.)
 
 
 func _enemy_lunge(kind: String, hz: int, side: float) -> void:

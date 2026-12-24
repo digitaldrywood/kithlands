@@ -13,6 +13,8 @@ var _airborne := false
 var _stroke_lag := 0.
 var _eyes: MeshInstance3D
 var _lid := 0.
+var _snarl := -1
+var _curl := 0.
 var _draft := 0.
 var _climb := 0.
 var _fold := 0.
@@ -319,6 +321,8 @@ func bind(body: Node3D) -> void:
 		var face := _parts.get("Cowl", _parts.get("Snout", _parts.get("Mask", body))) as MeshInstance3D
 		if face and face.find_blend_shape_by_name("Blink") == 0:
 			_eyes = face
+			if face.name == &"Snout":
+				_snarl = face.find_blend_shape_by_name("Snarl")
 		_airborne = _parts.has("WingL") or _parts.has("Orbit")
 		if _parts.has("Mask") and _parts.has("LegL0"):
 			_native = preload("res://home_predator_motion.gd").new()
@@ -461,6 +465,12 @@ func _slime_hop(distance: float, dt: float, elite: bool) -> Vector2:
 	var landing := clampf((_hop_time - _hop_duration) / LAND, 0., 1.)
 	var compression := smoothstep(0., .35, landing) * (1. - smoothstep(.35, 1., landing))
 	return Vector2(4. * t * (1. - t), compression) * _hop_height
+
+
+func _raise_lip(weight: float) -> void:
+	if _snarl >= 0 and _curl != weight:
+		_curl = weight
+		_eyes.set_blend_shape_value(_snarl, weight)
 
 
 func _close_eyes(weight: float) -> void:
@@ -759,9 +769,14 @@ func advance(
 					_parts.Brush.rotation.y *= 1. - .82 * _sag
 					prick *= 1. - _sag
 				var pin := .26 * motion + .31 * hit + .08 * float(elite) + .53 * _sag + .66 * _brace
-				_parts.PinnaL.rotation = Vector3(-pin, .14 * prick, .25 * prick + .19 * hit)
+				var tension := maxf(.78 * _brace, smoothstep(.05, .83, hit + _opening * .85)) * (1. - _sag)
+				_raise_lip(move_toward(_curl, tension, dt * (14. if tension > _curl else 5.)))
+				var listen := -_brush.x * (1. - tension) * (1. - _sag)
+				_parts.PinnaL.rotation = Vector3(
+					-pin, .14 * prick + clampf(listen, -.19, .055), .25 * prick + .19 * hit
+				)
 				_parts.PinnaR.rotation = Vector3(
-					-pin, -.14 * prick, -.18 * hit + .095 * sin(phase * 3.3)
+					-pin, -.14 * prick + clampf(listen, -.055, .19), -.18 * hit + .095 * sin(phase * 3.3)
 				)
 				_parts.Jaw.rotation.x = (
 					.068
@@ -1272,6 +1287,7 @@ func revive(rig: Node3D, size: Vector3) -> void:
 		_guardian.reset()
 	_fall = 0.
 	_close_eyes(0.)
+	_raise_lip(0.)
 	rig.transform = Transform3D(Basis.from_scale(size), Vector3.ZERO)
 
 
@@ -1339,6 +1355,9 @@ func fall(actor: Node3D, dt: float) -> bool:
 			_slump(_parts.Brush, Vector3(-.17, -.05, 0.), trail)
 			_slump(_parts.Snout, Vector3(.31, -.18, .13), trail)
 			_slump(_parts.Jaw, Vector3(.042, 0, 0), trail)
+			_raise_lip(move_toward(_curl, 0., dt * 5.))
+			_slump(_parts.PinnaL, Vector3(-.47, .08, .36), trail)
+			_slump(_parts.PinnaR, Vector3(-.51, -.08, -.32), trail)
 			for pad in _pads.values():
 				_slump(pad, Vector3(.31, 0, 0), buckle)
 		"goblin":
