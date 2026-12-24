@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Follow-up damage and threat
+
+At 12ee361e, follow-up hits use the attacker’s conditional damage talents. First blood at five ranks turns a 12 damage opening hit into 13, with the remaining 0.2 carried forward. Ten such hits against fresh targets deal 132 in total. Hits against wounded targets lose that bonus. Gear and relic power still apply only to the original attack.
+
+Run go test ./cmd/mill_preview -run '^(TestTalentFollowUpScaling|TestFollowUpLimit)$' -count=1 from server. The new test failed before the change. With an 80 threat limit the attacker now holds at 68 threat and attacks at 67. The test checks the forecast against damage and threat at base amounts of 12, 100 and 500.
+
+[Chrome at ranks one, three and five](proofs/expedition-rank-ZHdChecK/bonuses.webp) shows how Vanguard stacks with Broad arc. Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --combined with a disposable TestPartyFixture save. Buying all five ranks and reloading preserved the 15% bonus.
+
 ## December 24 · Three Pine Hunters at the same speed
 
 At 64907519 Alden, Mira and Kest with the same bow had identical peak torso rotation and hip travel. [Paired frames](proofs/expedition-gaits-3chdsdJE/hunters.webp) show each before and after 5fbbbe10 in that order. The columns cover a walk, transition to a run, braking, turn and rest. Kest pitches farther forward and keeps the shoulders quieter. Mira stands more upright and rotates more through the shoulders. Alden keeps the original pose. The change is subtle at gameplay distance. It leaves route speed, foot timing, class attacks and Fenn’s tail stroke alone.
