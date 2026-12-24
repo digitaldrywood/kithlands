@@ -16,9 +16,10 @@ var _failed := false
 var _tones := OS.get_environment("FIELD_TONES") == "1"
 var _road_doors := OS.get_environment("FIELD_ROAD_DOORS") == "1"
 var _facades := _road_doors or OS.get_environment("FIELD_FACADES") == "1"
-var _landings := OS.get_environment("FIELD_LANDINGS") == "1"
+var _deck_stride := OS.get_environment("FIELD_DECK_STRIDE") == "1"
+var _landings := _deck_stride or OS.get_environment("FIELD_LANDINGS") == "1"
 var _paving := _landings or OS.get_environment("FIELD_PAVING") == "1"
-var _deck_walk := OS.get_environment("FIELD_DECK_WALK") == "1"
+var _deck_walk := _deck_stride or OS.get_environment("FIELD_DECK_WALK") == "1"
 var _track_weather := _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _tide_clock := int(OS.get_environment("FIELD_TIDE_CLOCK")) if OS.has_environment("FIELD_TIDE_CLOCK") else -1
@@ -652,9 +653,10 @@ func _tour() -> void:
 		_tones = "tones=1" in flags
 		_road_doors = "road_doors=1" in flags
 		_facades = _road_doors or "facades=1" in flags
-		_landings = "landings=1" in flags
+		_deck_stride = "deck_stride=1" in flags
+		_landings = _deck_stride or "landings=1" in flags
 		_paving = _landings or "paving=1" in flags
-		_deck_walk = "deck_walk=1" in flags
+		_deck_walk = _deck_stride or "deck_walk=1" in flags
 		_track_weather = _facades or _paving or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_sigils = "sigils=1" in flags
@@ -3325,7 +3327,9 @@ func _beyond_study() -> void:
 			await get_tree().create_timer(1.2).timeout
 			await RenderingServer.frame_post_draw
 			await _capture_climate(place, "moon", active)
-		if _track_weather:
+		if _deck_stride:
+			await _boarding_stride(walker, place, active, target)
+		elif _track_weather:
 			var report: Dictionary = packet.sky.duplicate()
 			report.look = "auto"
 			report.day = int(report.get("day", 1)) + 1
@@ -3344,6 +3348,35 @@ func _beyond_study() -> void:
 			await _capture_climate(place, "weather", active)
 		if walker:
 			walker.set_process(was_processing)
+
+
+func _boarding_stride(walker, place: String, active: String, target: Vector3) -> void:
+	var start: Vector3 = walker.position
+	var eye: Vector3 = game.camera.global_position
+	var legs: Array = walker.bones._legs
+	for frame in 48:
+		if frame % 6 == 0:
+			walker._stride.sample()
+			walker.goal += Vector3.RIGHT * .23
+		walker._process(1. / 60.)
+		var contacts := []
+		for leg in legs:
+			var boot: Transform3D = walker.bones.global_transform * walker.bones.get_bone_global_pose(leg.foot)
+			var clearance := INF
+			for vertex: Vector2 in leg.sole_profile:
+				var at := boot * Vector3(0., vertex.y, vertex.x)
+				clearance = minf(clearance, at.y - walker.ground.resident_height(at))
+			contacts.append([leg.fixed, boot.origin.x - start.x, clearance])
+		print("PROFILE steps ", place, " ", frame, " ", JSON.stringify(contacts))
+		if frame % 4 == 3:
+			var travel: Vector3 = walker.position - start
+			game.weather.track(game.state, game.actors)
+			game.camera.global_position = eye + travel
+			_focus_study(target + travel)
+			await RenderingServer.frame_post_draw
+			await _capture_climate(place, "step%d" % (frame / 4), active)
+	game.camera.global_position = eye
+	_focus_study(target)
 
 
 func _slope_camera(place: String, view: String) -> Vector3:

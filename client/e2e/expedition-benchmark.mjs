@@ -159,8 +159,9 @@ const foundations = shopRoofs || process.env.FIELD_FOUNDATIONS === "1";
 const roots = process.env.FIELD_ROOTS === "1";
 const rails = process.env.FIELD_RAILS === "1";
 const banks = process.env.FIELD_BANKS === "1";
-const landings = process.env.FIELD_LANDINGS === "1";
-const deckWalk = process.env.FIELD_DECK_WALK === "1";
+const deckStride = process.env.FIELD_DECK_STRIDE === "1";
+const landings = deckStride || process.env.FIELD_LANDINGS === "1";
+const deckWalk = deckStride || process.env.FIELD_DECK_WALK === "1";
 const paving = deckWalk || landings || process.env.FIELD_PAVING === "1";
 const roadDoors = process.env.FIELD_ROAD_DOORS === "1";
 const trackWeather =
@@ -219,6 +220,12 @@ const climateViews = roadDoors
                 : foundations
                   ? ["house", "hall"]
                   : ["sun", "moon", "weather"];
+if (deckStride)
+  climateViews.splice(
+    1,
+    1,
+    ...Array.from({ length: 12 }, (_, i) => "step" + i),
+  );
 if (
   pairedClimate &&
   (process.env.FIELD_RIDGES === "1" || process.env.FIELD_BOOTH_WALK === "1")
@@ -618,7 +625,7 @@ function compareExposure(keys, report, prefix) {
     const contact = deckWalk
       ? deckContact(key, browserFile, nativeFile)
       : undefined;
-    if (landings && deckWalk) {
+    if (landings && deckWalk && !key.includes("-climate-step")) {
       if (!contact) throw Error("Missing boot samples for " + key);
       for (const [renderer, pair] of Object.entries(contact)) {
         if (pair.every((patch) => patch.shadow >= patch.deck))
@@ -667,7 +674,7 @@ function checkClimate(views, fronts) {
             : place;
       const clear = district === "fenn" ? "Clear tide" : "Fair";
       if (
-        (pairedClimate && !paving && !roadDoors
+        ((pairedClimate && !paving && !roadDoors) || view.startsWith("step")
           ? view !== climateViews[0] && pose === baseline
           : pose !== baseline) ||
         sample.layered !== (sample.camera.length === 17) ||
@@ -1462,7 +1469,7 @@ async function capture(dir) {
       }
       const match = landscapeAudit
         ? line.match(
-            /PROFILE ([a-z0-9_]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|skyline|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing)|[012]) (\{.*\})/,
+            /PROFILE ([a-z0-9_]+-(?:climate|(?:performance|high)-(?:0|180)|booth))(-(?:normal|baseline|repeat|sun|skyline|moon|weather|house|hall|bank|basin|wide|near|wall|roots|border|verge|crossing|step\d+)|[012]) (\{.*\})/,
           )
         : patrolSites
           ? line.match(/PROFILE (origin_[a-z]+_[137]) \{/)
@@ -1559,6 +1566,7 @@ async function capture(dir) {
         (galleries ? "&galleries=1" : "") +
         (landings ? "&landings=1" : paving ? "&paving=1" : "") +
         (deckWalk ? "&deck_walk=1" : "") +
+        (deckStride ? "&deck_stride=1" : "") +
         (roadDoors ? "&road_doors=1" : "") +
         (trackWeather ? "&track_weather=1" : "") +
         (climate && (booths || process.env.FIELD_RIDGES === "1")
