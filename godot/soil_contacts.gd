@@ -28,6 +28,8 @@ const RADIUS := {
 	"Basalt": 1.48,
 	"Frost": .98,
 	"Ore": .91,
+	"SunkenWinch": 1.52,
+	"SlagSluice": 1.66,
 	"Azurite": 1.,
 	"Kelp": .92,
 	"Coral": 1.12,

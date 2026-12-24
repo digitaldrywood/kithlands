@@ -241,7 +241,9 @@ func _station(site: Dictionary) -> void:
 		for sign_x in [-1, 1]:
 			place("Column", site.x + 1.84 * sign_x, site.z - 1.18, 0.73, 0)
 		place(SYMBOLS[band], site.x, site.z, 0.64, 0, 0.018)
-	if not site.resource and site.kind not in ["secret", "rest"]:
+	if site.prop == "npc":
+		lamp(site.x + .76, site.z + .39, Color(LIGHTS[band]), .82, 2.78)
+	elif not site.resource and site.kind not in ["secret", "rest"]:
 		var energy := 1.33 if site.prop.begins_with("Road") else 2.83
 		lamp(site.x, site.z - 0.64, Color(LIGHTS[band]), energy)
 

@@ -53,6 +53,7 @@ func _run() -> void:
 	_check_thresholds(frontier, 4)
 	_check_ferry_view(frontier)
 	await _check_archive(frontier)
+	_check_salvage(frontier)
 	await _visit(roads, Vector3(0, 0, 271))
 	await _check_seam(roads, Vector3(27.5, 0., 320.))
 	_check_thresholds(roads, 1)
@@ -64,6 +65,7 @@ func _run() -> void:
 	if not roads._sunwash:
 		push_error("Delta gateway missing on the meltwater road")
 		failed = true
+	_check_host_lighting(roads, frame.world.sites)
 	await _check_galleries(roads, frame.world.areas)
 	_check_reflections(roads)
 	if OS.has_environment("STUDIO_OUT"):
@@ -80,6 +82,67 @@ func _run() -> void:
 	roads.free()
 	sky.free()
 	quit(int(failed))
+
+
+func _check_host_lighting(roads: TestRoads, sites: Array) -> void:
+	var lamps := roads.find_children("*", "Light3D", true, false)
+	var expected := {}
+	for site in sites:
+		if site.get("wild") and site.get("prop") == "npc" and site.kind in ["merchant", "wild"]:
+			expected[site.id] = Vector3(site.x, 0., site.z - .87)
+	var count := expected.size()
+	for resident in roads.residents.locals:
+		var id: String = resident.get("talk_site", "")
+		if not expected.has(id):
+			continue
+		var eyes: MeshInstance3D = resident.eyes
+		var face := eyes.to_global(eyes.get_aabb().get_center())
+		var nearest := INF
+		var source := Vector3.ZERO
+		for lamp: Light3D in lamps:
+			if roads.residents.is_ancestor_of(lamp):
+				continue
+			var distance := lamp.global_position.distance_to(face)
+			if distance < nearest:
+				source = lamp.global_position
+				nearest = distance
+		if nearest < .95 or nearest > 3. or not resident.home.is_equal_approx(expected[id]):
+			push_error("Check %s formation anchor and face lighting at %.2f m from %s to %s" % [id, nearest, source, face])
+			failed = true
+		expected.erase(id)
+	if count == 0 or not expected.is_empty():
+		push_error("Missing wilderness hosts " + str(expected.keys()))
+		failed = true
+	print("Checked %d wilderness hosts" % count)
+
+
+func _check_salvage(land: TestFrontier) -> void:
+	var machinery := {"cf06": "SunkenWinch", "cf10": "SlagSluice"}
+	for id in machinery:
+		var kind: String = machinery[id]
+		var center: Vector3 = land._markers[id].position
+		land.follow(center)
+		var machines: Array[AABB] = []
+		var caches: Array[AABB] = []
+		for key in land.fixed_props:
+			if key[0] not in [kind, "Cache"]:
+				continue
+			for pose: Transform3D in land.fixed_props[key]:
+				if pose.origin.distance_to(center) < 5.:
+					var bounds: AABB = pose * land.library[key[0]].get_aabb()
+					if key[0] == kind:
+						machines.append(bounds)
+					else:
+						caches.append(bounds)
+		if machines.size() != 1 or caches.size() != 1:
+			push_error("Missing salvage landmarks at " + id)
+			failed = true
+			continue
+		var equipment := machines.front() as AABB
+		if equipment.intersects(caches[0]) or equipment.end.z > center.z - 1. or absf(equipment.position.y) > .03:
+			push_error("Salvage clearance at %s: %s, %s" % [id, equipment, caches[0]])
+			failed = true
+		_check_fixed_contacts(land)
 
 
 func _archive_bounds(prop: MeshInstance3D) -> AABB:
@@ -467,7 +530,7 @@ func _check_fixed_contacts(land) -> void:
 	const Contacts := preload("res://soil_contacts.gd")
 	var count := 0
 	for key in land.fixed_props:
-		if key[0] not in ["Kettle", "Banner", "Ember", "Spirit", "Elixirs", "Beacon"]:
+		if key[0] not in ["Kettle", "Banner", "Ember", "Spirit", "Elixirs", "Beacon", "SunkenWinch", "SlagSluice"]:
 			continue
 		for pose: Transform3D in land.fixed_props[key]:
 			var point := Vector2(pose.origin.x, pose.origin.z)

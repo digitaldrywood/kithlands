@@ -26,10 +26,11 @@ const GROUPS := {
 	"frontier":
 	(
 		"Glasshouse Stilthouse Kiln Watch Bower Foundry Nesthouse Ranger Sanctuary Coral Fan Kelp "
-		+ "Scallop Skiff Rosewood Glowcaps Basalt Azurite Cinder Frost Silverleaf Starfish Embers Candles"
+		+ "Scallop Skiff Rosewood Glowcaps Basalt Azurite Cinder Frost Silverleaf Starfish Embers Candles SunkenWinch SlagSluice"
 	)
 }
 const GUARDIANS := {"frontier": ["tollkeeper", "crownwater"], "sunwash": ["lockjaw"]}
+const SALVAGE := "res://assets/frontier_salvage.glb"
 const SUNWASH := "res://assets/sunwash.glb"
 const ORIGINS := "res://assets/region_origins.glb"
 const HERITAGE := "res://assets/heritage_houses.glb"
@@ -150,6 +151,11 @@ func _native_houses() -> void:
 
 func build() -> Dictionary:
 	var origin: Node = load(ORIGINS).instantiate()
+	var machines: Node = load(SALVAGE).instantiate()
+	for part in machines.get_children():
+		part.owner = null
+		part.reparent(origin, false)
+	machines.free()
 	var heritage: Node = load(HERITAGE).instantiate()
 	var halls: Node = load(HALLS).instantiate()
 	var delta: Node = load(SUNWASH).instantiate()
@@ -265,7 +271,7 @@ func _initialize() -> void:
 	var signature := (
 		str(Engine.get_version_info()) + FileAccess.get_sha256(get_script().resource_path)
 	)
-	var sources := [ORIGINS, HALLS, SUNWASH, HERITAGE]
+	var sources := [ORIGINS, HALLS, SUNWASH, HERITAGE, SALVAGE]
 	for group in GUARDIANS.values():
 		for id: String in group:
 			sources.append("res://assets/%s.glb" % id)

@@ -177,7 +177,7 @@ if [[ "$mode" != mac ]]; then
     if [[ "${FIELD_COMPACT:-1}" == 1 ]]; then
       python3 scripts/expedition_homelands.py "$out/game"
     fi
-    sed -i '' 's@include_filter=""@include_filter="world_index.json"@;s@exclude_filter="@exclude_filter="audio/pursuit.ogg,audio/crown.ogg,audio/saltglass.ogg,audio/basalt.ogg,audio/lamplighter.ogg,audio/longland.ogg,audio/watchfires.ogg,assets/region_origins.glb,assets/council_halls.glb,assets/heritage_houses.glb,assets/sunwash.glb,assets/tollkeeper.glb,assets/lockjaw.glb,assets/crownwater.glb,@' "$out/game/export_presets.cfg"
+    sed -i '' 's@include_filter=""@include_filter="world_index.json"@;s@exclude_filter="@exclude_filter="audio/pursuit.ogg,audio/crown.ogg,audio/saltglass.ogg,audio/basalt.ogg,audio/lamplighter.ogg,audio/longland.ogg,audio/watchfires.ogg,assets/region_origins.glb,assets/frontier_salvage.glb,assets/council_halls.glb,assets/heritage_houses.glb,assets/sunwash.glb,assets/tollkeeper.glb,assets/lockjaw.glb,assets/crownwater.glb,@' "$out/game/export_presets.cfg"
     python3 scripts/expedition_heroes.py "$out" shared/field_origins.json
   fi
   if [[ -n "${FIELD_PROFILE:-}" ]]; then

@@ -195,6 +195,13 @@ func _approach_clearance(p: Vector2) -> float:
 
 func _initialize_land() -> void:
 	_terrain_kit()
+	if not library.has("SunkenWinch"):
+		var machines: Node = load("res://assets/frontier_salvage.glb").instantiate()
+		for part: MeshInstance3D in machines.get_children():
+			library[part.name] = part.mesh
+		machines.free()
+	for kind in ["SunkenWinch", "SlagSluice"]:
+		_facades[kind] = materials.Craft
 	rng.seed = 1489
 	for way in _world.areas:
 		if way.get("frontier", false) and way.w != way.d:
@@ -893,10 +900,16 @@ func _landmark(site: Dictionary) -> void:
 			_horn(Vector3(x + side, 0, z - 2.37))
 			marker.fixed = _restored_lamp("Spirit", x + side - 1.87, z - 2.37, Color(LIGHTS[band]))
 		"salvage":
-			place("Cache", x + side, z - 2.42, 1.34, 0)
-			place("Ore", x + side + 1.62, z - 2.46, 0.9, 0)
-			for i in [-1, 0, 1]:
-				place("Track", x - 1.6, z + i * 2.4, 1, 0, -0.11)
+			if site.id == "cf06":
+				place("SunkenWinch", x - 1.6, z - 2.45, 1., -.3)
+				place("Cache", x + .83, z - 2.38, 1.18, -.19)
+				place("Track", x - 1.6, z - 3.2, 1., 0., -.046)
+			else:
+				var sluice := place("SlagSluice", x + side, z - 2.46, 1., 0.)
+				place("Cache", x + .04, z - 2.49, 1.16, .17)
+				place("Ore", x + side, z - 1.03, .58, .44)
+				var fire := _place_lamp(sluice * Vector3(0., 1.05, .48), Color("ff7733"), 1.12)
+				fire.set_param(Light3D.PARAM_RANGE, 2.55)
 		"escort", "crossing":
 			place("Banner", x - 2, z - 2.12, 1, 0)
 			place("Skiff" if site.prop == "crossing" else "Bushel", x + 1.09, z - 2.69, 1, 0.31)

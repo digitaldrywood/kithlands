@@ -32,7 +32,7 @@ RECIPES = {
 for stem in (
     "wardrobe career_mantles relics menagerie sovereigns specimens hedgerow "
     "mill region_origins artisan civic council_halls heritage_houses sunwash "
-    "crownwater buried verge"
+    "crownwater buried verge frontier_salvage"
 ).split():
     RECIPES[stem] = stem
 
