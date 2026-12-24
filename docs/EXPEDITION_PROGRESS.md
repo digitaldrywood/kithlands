@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 23 · Timber lodge and quarry entrance
+
+Compare the [old](proofs/expedition-reef-7TEgifls/lodge.webp) and [repaired](proofs/expedition-lodge-Rp8Tz5My/repaired.webp) second island at FIELD_TIDE_CLOCK=2 with FIELD_CONFLUENCE=1. Metal is on the left and Chrome is on the right. The two models used the same key. Loading the homeland kit replaced an entire house with Brin’s carved entry. Unloading that kit could remove the house on the web. 7ab60da2 renames the relief QuarryPortal. The geometry bytes are identical and python3 scripts/rebuild_field_art.py --only region_origins reproduced the file. The near view’s mean absolute luma difference fell from 15.71 to 10.91. Both versions of the house now have a roof, timbers, door and windows. Underwater highlights still differ.
+
+Both renderers passed scripts/field_region_climate_test.gd including timber lodge identity in the Vale, Far Roads and Confluence. scripts/world_pack_test.gd caught the original collision on export 24641. With 226679bb and c145aece it checks all nine kit changes, shared pelt, fleece and plumage textures. Export 24645 passed with 11 archives, 461 distinct models, two guardian rigs, 86 common entries and 17 hero and mount scenes. Run godot --headless --path "$out/game" --script "$PWD/scripts/world_pack_test.gd" -- "$out/web/packs" using the absolute export directory.
+
+The [quarry arrival](proofs/expedition-lodge-Rp8Tz5My/quarry.webp) shows the blue stone relief on Brin’s hall. Running node client/e2e/expedition-return.mjs 24645 brin --field-frames recorded 60.03 fps cold and cached after entry. The first reveal took 16.49 seconds during Mac checks and 9.86 on reload. Nine Mac starts and reloads passed and six saves matched after deployment.
+
 ## December 23 · Reef lamps
 
 94f0ae19 adds FIELD_TIDE_CLOCK to the FIELD_CONFLUENCE=1 profile. Set it on both builds and the comparison command to isolate the four reef islands and synchronize refraction. Compare [two seconds](proofs/expedition-reef-7TEgifls/reef-24637.webp) and [eight seconds](proofs/expedition-reef-7TEgifls/reef-1907.webp). Each row shows Metal, Chrome before and Chrome after 4937e1b5. The [normal moving route](proofs/expedition-reef-7TEgifls/moving.webp) passed 38 paired camera checks without a fixed clock. The [second island building](proofs/expedition-reef-7TEgifls/lodge.webp) shows different geometry on Metal and Chrome and needs investigation.
