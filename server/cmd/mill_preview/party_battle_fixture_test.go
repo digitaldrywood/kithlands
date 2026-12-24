@@ -256,6 +256,25 @@ func finisherBattle(t *testing.T, tree int, effect, fixture string, recipients u
 	t.Fatal("no trained strike during the Steward fight")
 }
 
+func TestKilnFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_KILN_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_KILN_FIXTURE to write the encounter")
+	}
+	f := stewardParty(t)
+	f.handoff(striker)
+	f.Target = "lock_captain"
+	f.useHeritage(f.ancestralAbility())
+	f.emberTick(.5)
+	f.handoff(tank)
+	if f.Pool.Ticks != 4 || f.Pool.Next != .5 {
+		t.Fatal("expected a burning pool", f.Progress.Message, f.Pool)
+	}
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestPartyBattleFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_BATTLE_FIXTURE")
 	f := stewardParty(t)

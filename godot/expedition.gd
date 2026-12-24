@@ -2055,7 +2055,8 @@ func play_event(hit: Dictionary) -> void:
 		return
 	if hit.get("radius", 0) > 0:
 		powers.play(hit, region.footing, shelf.settings.values.motion > 0)
-		feedback.play_effect("notice")
+		if not hit.get("passive", false):
+			feedback.play_effect("notice")
 		return
 	if hit.kind == "council":
 		if bag.visible:

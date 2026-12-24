@@ -446,6 +446,10 @@ func TestCalderaResume(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	v := g.frame(true)
+	if len(v.Events) != 1 || v.Events[0].Kind != "caldera" || !v.Events[0].Passive || v.Events[0].Age != .75 || len(g.frame(false).Events) != 0 {
+		t.Fatal("expected a silent resume marker only on arrival", v.Events)
+	}
 	if g.Pool != f.Pool {
 		t.Fatal("lost pool during reload", g.Pool)
 	}
@@ -453,6 +457,9 @@ func TestCalderaResume(t *testing.T) {
 		target := positionParty(session, session.Pool.Center)
 		target.HP, target.MaxHP = 900, 900
 		session.emberTick(.25)
+	}
+	if len(g.events) != 1 || !g.events[0].Passive || g.events[0].Projectile != "" {
+		t.Fatal("pool damage replayed the attack", g.events)
 	}
 	if g.Pool.Ticks != 3 || g.Foes[0].HP != f.Foes[0].HP || g.Foes[0].HP >= 900 {
 		t.Fatal("wrong pulse after resume", g.Pool, g.Foes[0].HP, f.Foes[0].HP)

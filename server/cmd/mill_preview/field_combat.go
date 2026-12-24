@@ -544,7 +544,9 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 		power, _, _ := f.bonus(actor)
 		amount += power + f.huntImpact(e, actor)
 	}
-	if kind == "caldera" {
+	shotKind := kind
+	groundPulse := kind == "caldera"
+	if groundPulse {
 		amount = f.rules.Ancestry[f.Pool.Hero].emberDamage(amount, f.Pool.Ticks)
 		kind = "attack"
 	}
@@ -554,13 +556,12 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 	}
 	amount = min(e.HP, amount)
 	e.HP -= amount
-	shotKind := kind
 	if bounceFrom != "" {
 		shotKind = "spark"
 	}
 	f.events = append(f.events, fieldEvent{
 		Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind,
-		Projectile: f.shotStyle(actor, shotKind), BounceFrom: bounceFrom,
+		Projectile: f.shotStyle(actor, shotKind), BounceFrom: bounceFrom, Passive: groundPulse,
 	})
 	if e.HP > 0 {
 		return

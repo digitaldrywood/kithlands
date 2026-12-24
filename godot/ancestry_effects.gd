@@ -105,6 +105,9 @@ func play(event: Dictionary, ground = null, reduced := false) -> void:
 	if not TINTS.has(kind) or radius <= 0:
 		return
 	var life := maxf(0.65, event.get("duration", 1.0))
+	var age := clampf(event.get("age", 0.), 0., life)
+	if age >= life:
+		return
 	var key := [kind, radius]
 	if not _cache.has(key):
 		_cache[key] = _build(kind, radius)
@@ -116,6 +119,7 @@ func play(event: Dictionary, ground = null, reduced := false) -> void:
 	paint.set_shader_parameter("ink", Color(TINTS[kind][0]))
 	paint.set_shader_parameter("light", Color(TINTS[kind][1]))
 	paint.set_shader_parameter("lifetime", life)
+	paint.set_shader_parameter("age", age)
 	var rune := MeshInstance3D.new()
 	rune.mesh = _cache[key]
 	rune.material_override = paint
@@ -131,11 +135,11 @@ func play(event: Dictionary, ground = null, reduced := false) -> void:
 	glow.light_color = Color(TINTS[kind][0])
 	glow.position.y = 1.41 + (ground.height(rune.position) if ground else 0.)
 	glow.omni_range = radius * 1.37
-	glow.light_energy = 1.4 if reduced else 4.5
+	glow.light_energy = 0. if event.get("passive", false) else (1.4 if reduced else 4.5)
 	rune.add_child(glow)
 	var duration := rune.create_tween()
-	duration.tween_method(func(t: float): paint.set_shader_parameter("age", t), 0.0, life, life)
-	duration.parallel().tween_property(glow, "light_energy", 0.0, minf(life, 0.87))
+	duration.tween_method(func(t: float): paint.set_shader_parameter("age", t), age, life, life - age)
+	duration.parallel().tween_property(glow, "light_energy", 0.0, minf(life - age, 0.87))
 	duration.tween_callback(rune.queue_free)
 
 

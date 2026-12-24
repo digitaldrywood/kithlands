@@ -207,9 +207,12 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
-const fallback = dusk
-  ? ["TestDuskDrawDrill", "KITHLANDS_DUSK_FIXTURE"]
-  : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
+const kiln = process.argv.includes("--kiln");
+const fallback = kiln
+  ? ["TestKilnFixture", "KITHLANDS_KILN_FIXTURE"]
+  : dusk
+    ? ["TestDuskDrawDrill", "KITHLANDS_DUSK_FIXTURE"]
+    : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
 const [fixture, destination] = reckoning
   ? ["TestReckoningDrillSave", "FIELD_RECKONING_SAVE"]
   : detour
@@ -553,6 +556,10 @@ try {
   page.on("response", async (r) => {
     if (!r.url().includes("/step?") || !r.ok()) return;
     const f = await r.json().catch(() => null);
+    if (kiln && f?.party?.length) {
+      trace.push({ events: f.events ?? [], leader: f.leader });
+      return;
+    }
     if (groundSpell && f?.enemies) {
       const attacker = f.enemies.find(
         (e) =>
@@ -1012,6 +1019,7 @@ try {
       window.combatProbe.arrival = performance.now();
     });
   if (
+    !kiln &&
     !melee &&
     !dusk &&
     !groundSpell &&
@@ -1081,7 +1089,30 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (diveStudy) {
+  if (kiln) {
+    const first = await waitFor(() => true);
+    const marker = first.events.find((e) => e.kind === "caldera");
+    assert.equal(first.leader, 0);
+    assert.equal(marker?.passive, true);
+    assert.equal(marker.age, 0.5);
+    assert.equal(marker.duration, 5);
+    const pulse = (e) =>
+      e.actor === marker.actor &&
+      e.kind === "attack" &&
+      e.passive &&
+      e.amount > 0;
+    const tick = await waitFor((f) => f.events.some(pulse));
+    assert(tick.events.filter(pulse).every((e) => !e.projectile));
+    await shot("kiln");
+    await page.waitForTimeout(4600);
+    await shot("cooled");
+    assert.equal(
+      trace.flatMap((f) => f.events).filter((e) => e.kind === "caldera").length,
+      1,
+    );
+    assert.deepEqual(errors, []);
+    console.log("PASS · Rook’s fire resumes without another projectile");
+  } else if (diveStudy) {
     for (const name of ["dive-0", "dive-6"]) {
       const deadline = Date.now() + 24000;
       while (!diveFrames.has(name) && !errors.length && Date.now() < deadline)

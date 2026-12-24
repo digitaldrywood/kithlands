@@ -299,6 +299,7 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
+	Age         float64 `json:"age,omitempty"`
 	Pulse       string  `json:"pulse,omitempty"`
 	Recipients  uint8   `json:"recipients,omitempty"`
 	Finisher    string  `json:"finisher,omitempty"`

@@ -853,6 +853,16 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Caster = f.Lineup[i]
 	}
 	if init {
+		if p := f.Pool; p.Ticks > 0 && !slices.ContainsFunc(f.events, func(event fieldEvent) bool { return event.Kind == "caldera" }) {
+			skill := f.rules.Ancestry[p.Hero]
+			age := skill.Seconds - float64(p.Ticks) - p.Next
+			if skill.ID == "caldera" && age >= 0 && age < skill.Seconds && !f.departed() {
+				frame.Events = append(slices.Clone(f.events), fieldEvent{
+					Kind: skill.ID, Actor: strconv.Itoa(p.Owner), Passive: true, X: p.Center.X, Z: p.Center.Z,
+					Radius: skill.Radius, Duration: skill.Seconds, Age: age,
+				})
+			}
+		}
 		frame.LastLoot = slices.Clone(f.LastLoot)
 		isLast := func(item fieldItem) bool { return item.ID == f.LastLootGear }
 		if len(frame.LastLoot) > 0 && f.LastLootGear != "" && (slices.ContainsFunc(f.Equipment, isLast) || slices.ContainsFunc(f.Vault, isLast)) {
