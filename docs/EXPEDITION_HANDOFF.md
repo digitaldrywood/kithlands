@@ -1,6 +1,16 @@
 # Expedition handoff
 
-Check [the current acceptance checklist](EXPEDITION_GOAL.md#16-definition-of-done) and [playtest results](EXPEDITION_PROGRESS.md) before resuming. The notes below describe the December 13 build.
+Check [the current acceptance checklist](EXPEDITION_GOAL.md#16-definition-of-done) and [playtest results](EXPEDITION_PROGRESS.md) before resuming. The December 13 notes below are historical.
+
+## December 24 pause
+
+Resume on codex/old-mill-3d. The latest playable code is 28c1117c. The development server on port 19728 uses client/tmp/expedition-25488 and the local ad hoc signed Mac app is client/tmp/expedition-18768/Kithlands.app. Port 23410 was left on its older build for an open session. Preserve the development and practice saves. Refresh the browser to load new assets.
+
+The checklist has 16 of 18 completion criteria checked. The two open criteria cover consistent rendering across all regions and the quality of characters, equipment and enemies in motion. There are 24 open supporting checks. Start by reviewing travel and combat at normal camera distance on both renderers, including transitions between settlements, equipment deformation, creature motion and spell readability. Record visible outliers and compare fixes at matching camera positions. Check sustained frame rate, memory, loading and physical tablet controls separately. Keep emotes behind gameplay and story.
+
+[Five roadside hearths](EXPEDITION_PROGRESS.md#december-24--five-roadside-hearths), [blocked hits](EXPEDITION_PROGRESS.md#december-24--when-the-shield-stops-everything) and [talent mitigation](EXPEDITION_PROGRESS.md#december-24--guarding-against-small-hits) include the latest proof. Level 15 remains the playable cap. Higher level talent results are simulations.
+
+The full make test run passed, including mill_preview in 1639 seconds. The balance simulation, 880 client tests, client build, both headless terrain checks and nine native origin checks passed. The final browser export decoded 47 scenes with 1,753 surfaces. A disposable Fenn save entered Glasshouse Hollow on cold load and reload. The live browser pack matched the tested export, the local app passed signature verification and six saves compared byte for byte after deployment.
 
 ## December 13 pause
 
