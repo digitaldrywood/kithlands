@@ -152,7 +152,7 @@ func (f *fieldSession) initClasses(dir string) error {
 			if c.effect.Prevent <= 0 || c.effect.PreventPercent <= 0 || c.effect.PreventPercent > 100 {
 				return fmt.Errorf("invalid protection for %s", c.ID)
 			}
-			c.Description += " " + c.effect.protectionDescription()
+			c.Description += fmt.Sprintf(" Block %d%% of one hit (min %d).", c.effect.PreventPercent, c.effect.Prevent)
 		} else if c.effect.Prevent != 0 || c.effect.PreventPercent != 0 {
 			return fmt.Errorf("unexpected protection for %s", c.ID)
 		}

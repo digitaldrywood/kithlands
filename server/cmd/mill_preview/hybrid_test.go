@@ -584,7 +584,7 @@ func TestHybridIntercedeScaling(t *testing.T) {
 	f.castMend(50, false)
 	cards := f.boonCards()
 	const detail = "Blocks 50% of the next hit or 8 damage, whichever is greater. At least 1 damage gets through."
-	if len(cards) != 1 || cards[0].Name != "Intercede" || cards[0].Description != detail || f.hero(f.Lineup[healer]).Description != "Heal the party and shield the most injured ally. "+detail {
+	if len(cards) != 1 || cards[0].Name != "Intercede" || cards[0].Description != detail || f.hero(f.Lineup[healer]).Description != "Heal the party and shield the most injured ally. Block 50% of one hit (min 8)." {
 		t.Fatalf("unexpected Intercede description %+v", cards)
 	}
 	for _, tc := range []struct{ hit, want int }{{1, 1}, {8, 1}, {13, 5}, {16, 8}, {17, 8}, {100, 50}, {500, 250}} {
