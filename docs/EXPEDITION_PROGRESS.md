@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 23 · Reading the workshop in sun and shade
+
+On 11aa3f1e, repeated the workshop comparison below at all 18 matching camera poses. Metal is above Chrome in [Kest](proofs/expedition-loom-2Phv36Mm/kest.webp), [Mira](proofs/expedition-loom-2Phv36Mm/mira.webp) and [Fenn](proofs/expedition-loom-2Phv36Mm/fenn.webp). The border diamonds remain visible on the light fabric. In Kest the fraction of linen color channels at 252 or higher fell from over 66% to under 2% in both renders. Fenn’s liquid now stands out against the flask. [Patch measurements](proofs/expedition-loom-2Phv36Mm/luminance.csv) use Rec. 709 weights on decoded 8-bit display values. Mira still loses some detail on the sunlit pink border in Chrome.
+
 ## December 23 · Workshop signs and guide clearance
 
 Each workshop has a relief sign beside the entrance and an awning with a curved span, stitched seams and a shaped hem. A steaming pot marks cooking in [Alden](proofs/expedition-shopfront-c6nkEmTP/alden.webp) and [Sol](proofs/expedition-shopfront-c6nkEmTP/sol.webp). The hammer and anvil mark forging in [Brin](proofs/expedition-shopfront-c6nkEmTP/brin.webp) and [Rook](proofs/expedition-shopfront-c6nkEmTP/rook.webp). A flask marks alchemy in [Mira](proofs/expedition-shopfront-c6nkEmTP/mira.webp) and [Fenn](proofs/expedition-shopfront-c6nkEmTP/fenn.webp). The spool and needle mark crafting in [Kest](proofs/expedition-shopfront-c6nkEmTP/kest.webp), [Oren](proofs/expedition-shopfront-c6nkEmTP/oren.webp) and [Vara](proofs/expedition-shopfront-c6nkEmTP/vara.webp). Each pair shows Metal above Chrome, with a street view and a detail. The underwater flask is dim and Kest’s cloth is brighter in Chrome. Whether a new player recognizes all four trades without help remains open.
