@@ -182,7 +182,7 @@ func _window(label: String, ms: int, expected_camera: Array = [], walking := fal
 		await get_tree().create_timer(.6, true, false, true).timeout
 		if paired:
 			await _wait_for_capture(label)
-	else:
+	elif not (walking and OS.get_environment("FIELD_LIVE_NO_CAPTURE") == "1"):
 		_save_capture(label)
 
 
@@ -388,7 +388,15 @@ func _dive_study() -> void:
 func _tour() -> void:
 	var strides := OS.get_environment("FIELD_STRIDE_STUDY") == "1"
 	if not OS.has_feature("web") and (strides or OS.get_environment("FIELD_JUMP_STUDY") == "1") and OS.has_environment("FIELD_JUMP_ROSTER"):
-		var passed := await _native_motion(strides)
+		var laps := 1
+		if strides and OS.get_environment("FIELD_LIVE_FRAMES") == "1" and OS.has_environment("FIELD_LIVE_LAPS"):
+			laps = OS.get_environment("FIELD_LIVE_LAPS").to_int()
+		var passed := laps > 0 and laps <= 30
+		if passed:
+			for lap in range(1, laps + 1):
+				if not await _native_motion(strides, lap):
+					passed = false
+					break
 		var result := "PROFILE headless samples validated" if DisplayServer.get_name() == "headless" else "PROFILE finished"
 		print(result if passed else "PROFILE incomplete")
 		await game.shutdown(int(not passed))
@@ -944,7 +952,7 @@ class StrikeMark extends Node3D:
 	var anchor_height := 2.36
 
 
-func _native_motion(strides: bool) -> bool:
+func _native_motion(strides: bool, lap: int) -> bool:
 	var roster = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("FIELD_JUMP_ROSTER")))
 	if not roster is Array or roster.size() != 9 or OS.get_environment("PROFILE_OUT").is_empty():
 		push_error("Expected nine founders and a capture prefix")
@@ -969,7 +977,7 @@ func _native_motion(strides: bool) -> bool:
 		seen[hero] = true
 		game.link.endpoint = endpoint + "?slot=%d" % seen.size()
 		game.link.initialized = false
-		game.link.intent = {"action": "create:%s:%s" % [hero, career]}
+		game.link.intent = {"action": "create:%s:%s" % [hero, career]} if lap == 1 else {}
 		game.link._send(Vector2.ZERO)
 		var deadline := Time.get_ticks_msec() + 30000
 		while game.link.in_flight or not game.booted:
@@ -989,7 +997,7 @@ func _native_motion(strides: bool) -> bool:
 			push_error("Wrong terrain for " + hero)
 			return false
 		if strides and OS.get_environment("FIELD_LIVE_FRAMES") == "1":
-			await _live_frames(hero)
+			await _live_frames(hero, lap)
 		elif strides:
 			print("PROFILE outfit ", hero, " ", career, " ", leader.class_name, " ", leader.armor_type)
 			await _stride_study(leader.duplicate(), career if outfit >= 0 else "")
@@ -1001,7 +1009,7 @@ func _native_motion(strides: bool) -> bool:
 	return not seen.is_empty()
 
 
-func _live_frames(hero: String) -> void:
+func _live_frames(hero: String, lap: int) -> void:
 	game.set_process(true)
 	game.link.set_process(true)
 	await get_tree().create_timer(1.6).timeout
@@ -1012,7 +1020,8 @@ func _live_frames(hero: String) -> void:
 		var lead: Dictionary = data.party[int(data.leader)]
 		positions.append(Vector2(lead.x, lead.z))
 	game.link.snapshot.connect(record)
-	await _window("live-" + hero, 5000, [], true)
+	var label := "live-" + hero if lap == 1 else "live-%d-%s" % [lap, hero]
+	await _window(label, 5000, [], true)
 	game.link.snapshot.disconnect(record)
 	game.link.set_process(false)
 	game.set_process(false)
@@ -1028,6 +1037,9 @@ func _live_frames(hero: String) -> void:
 	var level: int = game.shelf.settings.values.graphics
 	var size := get_viewport().get_visible_rect().size
 	print("PROFILE movement ", hero, " ", JSON.stringify({
+		"lap": lap, "time": Time.get_unix_time_from_system(), "pid": OS.get_process_id(),
+		"orphans": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
+		"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
 		"snapshots": positions.size(), "distance": distance,
 		"threaded": game.link.use_threads,
 		"p95_update_ms": gaps[floori(.95 * gaps.size())] if gaps else 0.,

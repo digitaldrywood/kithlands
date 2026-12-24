@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Moving between live characters
+
+One Metal renderer stayed connected to a single local server over [54 visits](proofs/expedition-live-h8ycuby7/visits.csv). The first circuit created nine characters in temporary slots. Five more reopened those slots directly, bypassing menu selection. Each visit included five seconds of forward and backward movement, with the [HUD visible in all nine lands](proofs/expedition-live-h8ycuby7/final.webp). I recorded 16,227 frames and 2,805 snapshots. The slowest five-second average was 58.3 FPS at a cap of 60. Other tests and exports ran concurrently.
+
+Median renderer RSS rose from 937.80 MiB on circuit two to 982.39 MiB on circuit six. Server RSS rose from 105.56 to 106.91 MiB. The median increase in Godot static memory at matched destinations was only 533,480 bytes. No orphan nodes appeared. Reported texture usage fell by exactly 966,656 bytes per circuit at each destination, so that counter remains unreliable. This run predates the wrist and material changes and includes image readback. The cause of the resident growth is unresolved.
+
+Run FIELD_STRIDE_STUDY=1 FIELD_LIVE_FRAMES=1 FIELD_LIVE_LAPS=6 FIELD_PORT=24775 bash scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60. Sample renderer and server RSS with ps once a second and take the median over the five seconds ending at each PROFILE movement timestamp. Set FIELD_LIVE_NO_CAPTURE=1 to omit image readback.
+
 ## December 24 · Letting go of unused meshes
 
 A bracer keeps the cropped palm with its source wrist for reuse. Releasing both previously left the two meshes in a permanent dictionary. The lifetime test failed for all 18 wrists on the old code and passed on the new code. In [Chrome equipment inspection](proofs/expedition-resources-X9wMAJIj/bracers.webp) the camera found each fitted bracer. Read across from Alden, Brin and Fenn to Kest, Mira and Oren, then Rook, Sol and Vara.
