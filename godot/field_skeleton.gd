@@ -862,7 +862,8 @@ func _pace(dt: float, motion: float) -> void:
 	var travel := lerpf(.54, .71, _run) / maxf(.91, _style.cadence)
 	_stride = lerpf(travel, .325, _sidestep) / _contact
 	_walk_support = 0. if riding or _swimmer else 1. - smoothstep(1.95, 3.1, speed)
-	_contact += .06 * (1. - _sidestep) * _walk_support
+	var transfer := .06 + .18 * (1. - _walk_support)
+	_contact += transfer * (1. - _sidestep) * _walk_support
 	# A light stick deflection still needs a full transfer of weight.
 	# Shorten the distance between plants instead of shrinking the swing
 	# inside a full-length cycle, which carries both soles along the ground.

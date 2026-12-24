@@ -310,6 +310,32 @@ func creature(kind: String) -> void:
 	actor.free()
 
 
+func brisk_start(id: String, hz: int) -> void:
+	var actor := Actor.new()
+	root.add_child(actor)
+	actor.spawn({"hero_id": id, "id": "0", "hp": 40, "x": 0., "z": 0.}, false)
+	actor.set_process(false)
+	actor.rotation.y = PI * .5
+	actor._stride.reset(actor.position)
+	for frame in hz / 2:
+		actor._process(1. / hz)
+	var plants := [0, 0]
+	var gaps := 0
+	for frame in hz:
+		if frame % (hz / 10) == 0:
+			actor._stride.sample()
+			actor.goal += Vector3.RIGHT * .23
+		actor._process(1. / hz)
+		var feet: Array = actor.bones._legs
+		for i in 2:
+			plants[i] += int(feet[i].fixed)
+		gaps += int(not feet[0].fixed and not feet[1].fixed)
+	var label := "%s %d Hz brisk start, %s plants, %d gaps" % [id, hz, plants, gaps]
+	print(label)
+	check(gaps == 0 and plants.min() > hz / 5 and plants.max() < hz * .8, label)
+	actor.free()
+
+
 func deck(id: String) -> void:
 	var actor := Actor.new()
 	var floor_grid := preload("res://field_footing.gd").new()
@@ -720,6 +746,12 @@ func brake_turn(id: String, rate: int, side: float, delay: int, packets: int, an
 
 
 func run() -> void:
+	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
+		for rate in [30, 60, 120]:
+			brisk_start(founder, rate)
+	if "--brisk" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
 	if "--deck" in OS.get_cmdline_user_args():
 		for id in preload("res://homeland_grade.gd").SHELVES:
 			deck(id)
