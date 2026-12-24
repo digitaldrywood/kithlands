@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Survival between blasts
+
+At 9522b9dc the warning, guard, interrupt and rescue decisions recalculate Tempest overlap after each hit. TestTempestImpactAfterCompanionFalls puts Rook at 1 HP beside Alden at 56 HP. After Rook falls, Alden takes 46 damage in total and survives with 10 HP. The old warning predicted 57. The test checks both hits within one combat step and across separate steps, including the closing hit alone and the unspent mitigation balance. Run go test ./cmd/mill_preview -run '^TestTempestImpactAfterCompanionFalls$|^TestImpact' -count=1 from server.
+
+[Interrupting the Iron Steward](proofs/expedition-tempest-xF7HThNE/interrupt.webp) checks a separate case where a lethal warning is correct. Two spells threaten all 74 HP. Daze interrupts the 45 damage spell, leaving a single 29 damage warning. Run node client/e2e/expedition-party-battle.mjs PORT --chain --break-chain on a build-only export. The same export passed --vent --windup against the Cinder Tollman.
+
 ## December 24 · Veteran party casts
 
 At e5c070a9, run go test ./cmd/mill_preview -run '^TestTalent' -count=1 -v from server. TestTalentVeteranPartyCasts runs 100 casts at each rank against fresh targets and an injured tank. Five ranks of First blood took Rook from 8,500 to 9,350 damage at the playable cap of 15. Gentle hands took Mira from 4,700 to 4,935 healing. At simulated level 50 the same ranks took damage from 22,500 to 24,750 and healing from 11,700 to 12,285. Level 60 also held at 10% and 5%. The test extends XP thresholds in memory only.
