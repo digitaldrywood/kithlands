@@ -9,6 +9,9 @@ var failures := 0
 class Saddle:
 	var center := Vector2(-200., 0.)
 
+	func parameters() -> Vector4:
+		return Vector4(.12, -.09, -.12 * center.x + .09 * center.y, 1.)
+
 	func height(at: Vector2) -> float:
 		var p := at - center
 		return .12 * p.x - .09 * p.y + .065 * (p.x * p.x - p.y * p.y)
