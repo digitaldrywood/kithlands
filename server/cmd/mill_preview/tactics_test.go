@@ -204,6 +204,10 @@ func TestBasicHealAfterWound(t *testing.T) {
 		setProfile(t, f, healer, "normal", p)
 		f.Cooldowns["wound:"+f.Lineup[striker]] = wound
 		f.Attack[healer] = .24
+		preview := f.frame(false)
+		if (preview.Party[striker].AutoHealIn != nil) != (wound < .25) {
+			t.Fatalf("incorrect rescue preview with wound lasting %.2fs", wound)
+		}
 		f.fight(combatStep)
 		if wound > .25 {
 			if f.Support[healer].ID != "mend" {

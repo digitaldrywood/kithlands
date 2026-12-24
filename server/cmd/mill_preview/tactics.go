@@ -607,7 +607,13 @@ func (f *fieldSession) basicHealPatient(i, level, threshold int) int {
 	if patient < 0 || i == f.Leader {
 		return patient
 	}
-	if rescue := f.healRescue(i, level, threshold, true, nil); rescue >= 0 {
+	var inTime func(float64) (float64, bool)
+	if f.Attack[i] > 0 {
+		inTime = func(impact float64) (float64, bool) {
+			return f.recoveryDelay(i, f.Attack[i], 0, impact)
+		}
+	}
+	if rescue := f.healRescue(i, level, threshold, true, inTime); rescue >= 0 {
 		return rescue
 	}
 	return patient
