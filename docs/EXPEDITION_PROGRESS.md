@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Five roadside hearths
+
+At 28c1117c each roadside kettle has a cooking rack. Sailcloth Quay dries fish, Hind’s Rest hangs flowering herbs, Cinder Yard roasts skewers, Starfall Hospice hangs cups and Sunwash dries apple slices. The racks share the market material. The kettle determines each rack’s position, including its ground height. The rest point, recipes and rewards are unchanged.
+
+[Matched approaches](proofs/expedition-places-VmR50PFg/approach.webp) show Metal before and after, then Chrome before and after in that order. Rows follow the five camps above. [Closer views](proofs/expedition-places-VmR50PFg/meals.webp) show the updated camps on Metal and Chrome. The original close camera placed the leader in front of the food so the detail view moved left. Only compare the wide camera across revisions. The [render samples](proofs/expedition-places-VmR50PFg/views.csv) show two more draw calls for each wide Chrome view. The Metal changes ranged from four fewer to three more in the animated scenes.
+
+Set FIELD_HEARTHS=1 and FIELD_PROFILE=1 for the Mac profile or run FIELD_HEARTHS=1 node client/e2e/expedition-benchmark.mjs PORT on an isolated profile export. The headless scripts/field_tile_lifetime_test.gd passed on both rendering settings with a fresh init response. It checks five distinct meshes, a single surface each and a metre of horizontal clearance from each rest point. The 880 client tests and client build passed.
+
 ## December 24 · When the shield stops everything
 
 At 270e7d5e a fully blocked attack plays the guard cue at contact, shows the shield without damage recoil and displays one cyan line. [Chrome comparison](proofs/expedition-block-zbio9pmu/compare.webp) shows an injected one-point full block above an unmodified hit that cost 5 HP and prevented 8. The [portrait touch run](proofs/expedition-block-zbio9pmu/portrait.webp) used reduced motion. Those full blocks override event presentation in Playwright only. HP still reflects the real fight. TestTalentGuardedChipDamage covers the actual server result. [Metal close-up](proofs/expedition-block-zbio9pmu/ward.webp) shows the staged rise, crest, fade and reduced motion pose.
