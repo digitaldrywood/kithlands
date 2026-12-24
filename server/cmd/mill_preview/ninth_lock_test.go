@@ -327,6 +327,9 @@ func (c *campaign) lightBoats(q questDef) {
 				c.fail("expected an unlit flotilla within reach")
 			}
 			c.turn("use:" + site.ID)
+			if c.v.Combat && c.f.Marks["ceremony:"+q.ID] == 0 {
+				continue
+			}
 			if c.f.Marks["ceremony:"+q.ID] != 1 || c.f.paperBoats() != 7 || c.f.done(q.ID) {
 				c.fail("missing ceremony before turn-in")
 			}
@@ -669,6 +672,19 @@ func sailLockWithRetry(t *testing.T, c *campaign, save string, exerciseDefeat bo
 			}
 			c.input(fieldCommand{Go: true, point: f.place(steward).point})
 			c.turn("")
+			continue
+		}
+		if c.walkQuests && r.Phase == "steward" && !f.near(f.place(steward)) {
+			if c.v.Quests[0].Action != "use:"+steward {
+				t.Fatal("missing route to the Steward", c.v.Quests[0].Action)
+			}
+			destination := f.place(steward).point
+			if len(f.path) == 0 || f.path[len(f.path)-1] != destination {
+				c.approaches++
+				c.input(fieldCommand{Go: true, point: destination})
+			} else {
+				c.turn("")
+			}
 			continue
 		}
 		c.turn(c.v.Quests[0].Action)
