@@ -95,6 +95,20 @@ func _initialize() -> void:
 			or surface.get_shader_parameter("foliage")
 		):
 			return fail("Reef surfaces need weather without canopy fading on " + kind)
+	for kind in materials:
+		var surface: ShaderMaterial = materials[kind]
+		var transition := surface.next_pass as ShaderMaterial
+		if kind not in ["Boulder", "Crown", "Grove", "Thicket", "Cinder"]:
+			if transition:
+				return fail("Unexpected camera pass on " + kind)
+			continue
+		if not transition or transition.next_pass or transition not in weather.surfaces:
+			return fail("Missing isolated camera pass on " + kind)
+		if transition.shader == surface.shader or transition.shader != materials.Boulder.next_pass.shader:
+			return fail("Expected one shared blend shader for " + kind)
+		for uniform in ["canopy", "thicket", "boulder", "timber", "cinder", "canopy_or_bed", "geology"]:
+			if transition.get_shader_parameter(uniform) != surface.get_shader_parameter(uniform):
+				return fail("Mismatched camera pass on %s for %s" % [kind, uniform])
 	if not materials.Thicket.get_shader_parameter("thicket"):
 		return fail("Lost thicket fading")
 	for id in ["alden", "mira", "oren", "brin", "kest", "vara", "sol"]:

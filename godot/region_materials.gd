@@ -1,6 +1,7 @@
 extends RefCounted
 ## All streamed regions share the same sampler set and weather uniforms.
 const OCCLUSION := preload("res://region.gdshader")
+static var _camera_blend: Shader
 # Slab centres, including the split courses in art/region.py vault().
 const COURSE := {
 	"Paving": Vector2(.38, .335),
@@ -231,6 +232,19 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		weather.surfaces.append(crossing)
 		materials["Span" + kind] = crossing
 	materials.LitSpan = span
+	for key in ["Boulder", "Crown", "Grove", "Thicket", "Cinder"]:
+		camera_blend(materials[key], weather)
+
+
+static func camera_blend(surface: ShaderMaterial, weather: Node3D) -> void:
+	if not _camera_blend:
+		_camera_blend = Shader.new()
+		_camera_blend.code = "#define CAMERA_BLEND\n" + OCCLUSION.code
+	var transition := surface.duplicate(false) as ShaderMaterial
+	transition.next_pass = null
+	transition.shader = _camera_blend
+	surface.next_pass = transition
+	weather.surfaces.append(transition)
 
 
 static func expose(materials: Dictionary, source: Material) -> Material:

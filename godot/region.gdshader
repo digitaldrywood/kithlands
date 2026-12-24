@@ -87,7 +87,7 @@ float boulder_cover(vec3 eye, vec3 center, float scale, vec4 subject){
 	float along=clamp(depth,0.,1.);
 	vec3 radius=vec3(.87,.46,.87)*scale+subject.w*(.30+.39*along);
 	float gap=length((offset-ray*along)/radius);
-	return 1.-smoothstep(.96,1.04,gap);
+	return 1.-smoothstep(.97,1.32,gap);
 }
 
 float house_cover(vec3 eye, vec3 center, vec3 span, vec4 subject){
@@ -187,7 +187,9 @@ void vertex(){
 		float depth=dot(offset,along);
 		float across=abs(dot(offset,vec2(-along.y,along.x)));
 		vec4 lead=PROJECTION_MATRIX*VIEW_MATRIX*vec4(field_lead.xyz,1.);
-		if(depth>min(1.45,reach*.24) && across<5.4 && max(abs(lead.x),abs(lead.y))<lead.w*1.12) cutting.x=1.;
+		float limit=min(1.45,reach*.24);
+		float block=smoothstep(.31*limit,limit,depth)*(1.-smoothstep(5.4,6.8,across));
+		cutting.z=block*(1.-smoothstep(1.,1.12,max(abs(lead.x),abs(lead.y))/max(.001,lead.w)));
 	}
 	if(channel_rock) cutting.x=INSTANCE_CUSTOM.r;
 	if(boulder && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
@@ -298,6 +300,9 @@ void vertex(){
 		float sway=leafy_bough(COLOR.a) && UV.x>=1. ? UV.y*UV.y : 1.;
 		VERTEX+=plant_motion(mat3(MODEL_MATRIX),position,VERTEX.y,TIME,wind_strength,sway,canopy || thicket);
 	}
+#ifdef CAMERA_BLEND
+	if(cutting.z<=.001 || cutting.z>=.999) VERTEX=vec3(0.);
+#endif
 	if(pool){
 		VERTEX.y+=.021*sin(TIME*1.9+position.x*1.75+position.z)*smoothstep(.0,.31,-.244-UV.y);
 	}
@@ -380,8 +385,11 @@ float pier_shadow(vec2 water, vec3 incident, vec2 tilt){
 
 void fragment(){
 	if(tabletop && cutting.w>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
-	if((canopy || thicket) && cutting.x>.5) discard;
-	if(boulder && cutting.z>.38) discard;
+#ifdef CAMERA_BLEND
+	ALPHA=(1.-cutting.z)*(1.-cutting.z);
+#else
+	if((canopy || thicket || boulder) && cutting.z>.001) discard;
+#endif
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	float margin_foliage=kelp ? smoothstep(.21,.35,abs(SCREEN_UV.x-.5)) : 0.;
 	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,mat3(VIEW_MATRIX),PROJECTION_MATRIX,1.-margin_foliage)) discard;

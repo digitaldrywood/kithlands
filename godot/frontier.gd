@@ -135,12 +135,17 @@ func _terrain_kit() -> void:
 				if not _facades.has(kind) and (kind in TIMBER) == (base == "Wood"):
 					_facades[kind] = finish
 	materials.Boulder.set_shader_parameter("exterior_finish", true)
+	materials.Boulder.next_pass.set_shader_parameter("exterior_finish", true)
+	exposed.append(materials.Boulder.next_pass)
 	exposed.append(materials.Boulder)
 	for kind in ["Basalt", "Slate"]:
 		var stone: ShaderMaterial = materials.Basalt if kind == "Basalt" else materials.Boulder
 		var bank: ShaderMaterial = stone.duplicate(false)
 		bank.set_shader_parameter("channel_rock", true)
 		bank.set_shader_parameter("channel_level", WATER_LEVEL)
+		if kind == "Slate":
+			SURFACES.camera_blend(bank, _weather)
+			exposed.append(bank.next_pass)
 		materials["Bank" + kind] = bank
 		_weather.surfaces.append(bank)
 		exposed.append(bank)
