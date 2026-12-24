@@ -211,10 +211,9 @@ func _guard_positions(game, hero: String) -> void:
 
 
 func _market_clicks(game) -> void:
-	var stall: Vector3 = game.point(game.sites.market)
 	for entry in game.region.residents.locals:
 		var rig: Node3D = entry.rig
-		if entry.role != "Trader" or rig.position.distance_to(stall) > 1.:
+		if entry.get("talk_site") != "market":
 			continue
 		var camera: Camera3D = game.camera
 		var original := camera.transform
@@ -253,11 +252,32 @@ func _market_clicks(game) -> void:
 			press.pressed = false
 			game._input(press)
 			_check(game.link.orders.is_empty(), "Right-button strafe interacted with Bram")
+		var controlled = game.actors[game.state.party[int(game.state.leader)].id]
+		controlled.manual_heading = Vector3.ZERO
 		press.pressed = true
 		game._unhandled_input(press)
+		for step in 3:
+			game._process(.016)
+			_check(controlled.manual_heading == Vector3.ZERO, "Holding a right click turned the hero")
+		camera.transform = closeup
+		entry.body.show()
 		press.pressed = false
 		game._input(press)
 		_check(game.link.orders.has("use:market"), "Ordinary right click stopped interacting")
+		game.link.orders.clear()
+		var orbit: float = game.orbit
+		press.pressed = true
+		game._unhandled_input(press)
+		game._drag_view(press.position + Vector2(30., 0.))
+		game._process(.016)
+		_check(game.looking and controlled.manual_heading != Vector3.ZERO, "Right drag did not steer")
+		press.pressed = false
+		game._input(press)
+		_check(game.link.orders.is_empty(), "Right drag interacted with Bram")
+		controlled.manual_heading = Vector3.ZERO
+		game.orbit = orbit
+		camera.transform = closeup
+		entry.body.show()
 		game.link.orders.clear()
 		var touch: bool = game.hud.touch
 		game.hud.touch = true

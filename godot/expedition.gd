@@ -2356,7 +2356,7 @@ func _process(dt: float) -> void:
 		else:
 			_turn_view(offset * (1. - exp(-dt * 8.)), 0.)
 	var heading := travel_bearing if is_finite(travel_bearing) else atlas.bearing
-	var manual := link.axis != Vector2.ZERO or turning or view_button == MOUSE_BUTTON_RIGHT
+	var manual := link.axis != Vector2.ZERO or turning or (looking and view_button == MOUSE_BUTTON_RIGHT)
 	if manual and _field_open() and state.get("party"):
 		var controlled = actors.get(state.party[int(state.leader)].id)
 		if controlled:

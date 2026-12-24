@@ -781,7 +781,10 @@ async function run() {
     const reopened = frame((f) =>
       f.events?.some((e) => e.kind === "open" && e.target === "market"),
     );
-    await page.mouse.click(235, 202, { button: "right" });
+    await page.mouse.move(235, 202);
+    await page.mouse.down({ button: "right" });
+    await shot("held");
+    await page.mouse.up({ button: "right" });
     const clicked = await reopened;
     assert(!clicked.path?.length);
     await shot("clicked");
@@ -792,6 +795,17 @@ async function run() {
     await press("z");
     await page.waitForTimeout(1100);
     await shot("normal");
+    await page.mouse.move(760, 390);
+    await page.mouse.down();
+    await page.mouse.move(530, 390, { steps: 8 });
+    await page.mouse.up();
+    await shot("orbit");
+    await page.mouse.move(720, 380);
+    await page.mouse.down({ button: "right" });
+    await shot("pending");
+    await page.mouse.move(670, 380, { steps: 4 });
+    await shot("steering");
+    await page.mouse.up({ button: "right" });
     assert.deepEqual(errors, []);
     console.log("PASS trade through the cleared tracker");
     return;
