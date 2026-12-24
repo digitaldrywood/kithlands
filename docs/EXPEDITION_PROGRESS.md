@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 24 · Holding a right click
+
+[At the market](proofs/expedition-harbor-FIGpsLKz/steering.webp) the top row shows the previous build and the bottom row shows ca58d296. The three columns show a free camera orbit, a stationary right press, then a drag. The camera starts at a different bearing in each run. Compare the first two poses within each row. Alden now holds his facing until the drag begins. [Bram opens trade](proofs/expedition-harbor-FIGpsLKz/trade.webp) on release.
+
+With a private TestMountFixture after mount:buy:alden, run godot --headless --path godot --script "$PWD/scripts/field_travel_camera_test.gd" --quit-after 4800 with FIELD_PORT set. The test tracks Bram by the market interaction ID. Before the input fix all three idle frames applied a steering heading. The updated test passed holding, dragging, right-button strafing, interaction and touch. Chrome passed node client/e2e/expedition-council.mjs 25334 alden --merchant --mounted --keyboard and node client/e2e/expedition-loot.mjs 25334 --battle --click-loot.
+
+## December 24 · Sol harbor light
+
+The browser was losing green and blue in the water. At b2ac3a06 the compatibility shader adjusts the light returned by the harbor water after pier and bank occlusion. Compare [Metal, previous Chrome and updated Chrome](proofs/expedition-harbor-FIGpsLKz/harbor.webp) in sun, moonlight and rain. The waves move independently. Across the 27 matched camera pairs the exposure checks passed. In this run the daylight median gap fell from 14 to five, moonlight from 11 to two, and rain increased from zero to three. The previous run at 6264c75d had a daylight gap of 16.
+
+[Baseline](proofs/expedition-harbor-FIGpsLKz/orig.jsonl) and [updated measurements](proofs/expedition-harbor-FIGpsLKz/sea.jsonl) include the bank and two separate water crops. In daylight mean brightness on the dry bank was 141.7 on both platforms. The upper water gap fell from 32.2 to 14.6. The bank is still lighter on Chrome at night and in the rain.
+
+Run FIELD_OUTCROPS=1 with the profile commands below and FIELD_LUMA=1 on --compare-climate. The headless field_water_test.gd passed with a fresh field init frame. Both headless renderers passed the 72 field_region_climate_test.gd samples, and npm test -- --maxWorkers=2 and npm run build passed in client.
+
 ## December 24 · Rain on the crossings and snow on the rocks
 
 The [crossing comparison](proofs/expedition-outcrops-LaI3piCC/final.webp) shows Metal, original Chrome and revised Chrome. Each pair shows dry boards then weather, in order from Chain Bridge through Oren’s causeway, Vale, Clinker and Rime. The last three serve as controls. The browser now uses separate lighting for the causeway and the bridge, including the six repaired boards. The test measures the reflection separately from the boards and reports median brightness and the 95th percentile. Rain streaks still affect individual pixels.
