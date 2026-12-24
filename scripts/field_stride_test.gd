@@ -324,6 +324,7 @@ func deck(id: String) -> void:
 	var mat := actor.shadow.material_override as ShaderMaterial
 	for tick in 45:
 		actor._process(1. / 60.)
+	check(is_equal_approx(actor.ring.position.y, .104 + .07), id + " buried selection")
 	check(is_equal_approx(actor.shadow.position.y, .104 + Actor.PATCH_HEIGHT), id + " buried")
 	var left: Vector4 = mat.get_shader_parameter("heel_l")
 	var right: Vector4 = mat.get_shader_parameter("heel_r")
@@ -332,11 +333,30 @@ func deck(id: String) -> void:
 		check(absf(left.z) < .012 and absf(right.z) < .012, id + " floating on deck")
 	floor_grid.unload()
 	actor._process(1. / 60.)
+	check(is_equal_approx(actor.ring.position.y, .07), id + " retained deck selection")
 	check(is_equal_approx(actor.shadow.position.y, Actor.PATCH_HEIGHT), id + " retained deck")
 	actor.down = true
 	for tick in 48:
 		actor._process(1. / 60.)
 	check(mat.get_shader_parameter("standing") == 0., id + " retained fallen soles")
+	var grade := preload("res://homeland_grade.gd").new(id, Vector2(-210., 0.))
+	floor_grid.grades.append(grade)
+	var direction := grade.gradient.normalized()
+	for distance: float in [0., grade.rise]:
+		var corner := grade.center + direction * ((grade.offset + distance) / grade.gradient.length())
+		actor.position = Vector3(corner.x, distance, corner.y)
+		actor._slope()
+		for patch in [actor.ring, actor.shadow]:
+			var plane := patch.mesh as PlaneMesh
+			var material := patch.material_override as ShaderMaterial
+			check(material.get_shader_parameter("footprint_grade") == grade.parameters(), id + " missing incline")
+			var spacing := Vector2(plane.size.x / (plane.subdivide_width + 1), plane.size.y / (plane.subdivide_depth + 1))
+			check(spacing.length() * grade.gradient.length() * .25 < Actor.PATCH_HEIGHT, id + " buried at crest")
+	actor.position = Vector3.ZERO
+	actor._slope()
+	for patch in [actor.ring, actor.shadow]:
+		check(patch.basis == Basis.IDENTITY and patch.mesh.subdivide_width == 0 and patch.mesh.subdivide_depth == 0, id + " retained incline geometry")
+		check(patch.material_override.get_shader_parameter("footprint_grade") == Vector4.ZERO, id + " retained incline")
 	actor.free()
 
 
@@ -698,6 +718,11 @@ func brake_turn(id: String, rate: int, side: float, delay: int, packets: int, an
 
 
 func run() -> void:
+	if "--deck" in OS.get_cmdline_user_args():
+		for id in preload("res://homeland_grade.gd").SHELVES:
+			deck(id)
+		quit(int(failed))
+		return
 	for hz in [30, 60, 120]:
 		target_turn(hz)
 	if "--target-turn" in OS.get_cmdline_user_args():

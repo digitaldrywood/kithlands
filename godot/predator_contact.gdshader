@@ -12,7 +12,10 @@ uniform vec2 chest;
 uniform vec2 tail;
 varying vec2 ground;
 
+#include "res://footprint.gdshaderinc"
+
 void vertex() {
+	VERTEX.y += bend_footprint(MODEL_MATRIX, VERTEX);
 	ground = VERTEX.xz;
 }
 

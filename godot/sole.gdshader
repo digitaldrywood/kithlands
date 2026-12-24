@@ -12,7 +12,10 @@ uniform float standing = 0.0;
 uniform float lift = 0.0;
 varying vec2 ground;
 
+#include "res://footprint.gdshaderinc"
+
 void vertex() {
+	VERTEX.y += bend_footprint(MODEL_MATRIX, VERTEX);
 	ground = VERTEX.xz;
 }
 

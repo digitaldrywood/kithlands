@@ -67,8 +67,10 @@ var reduced_windup := false
 var ground: RefCounted
 var facade_stowed := false
 const PATCH_HEIGHT := .038
+const RING_HEIGHT := .07
 var shadow := MeshInstance3D.new()
 var _shadow_lift := 0.
+var _footprint_grade := Vector4.ZERO
 var goal: Vector3
 const LUNGE_PEAK := .69
 const THROW_PEAK := .48
@@ -266,7 +268,7 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 	var disk := PlaneMesh.new()
 	disk.size = Vector2.ONE * (1.94 if enemy else 1.26)
 	ring.mesh = disk
-	ring.position.y = 0.07
+	ring.position.y = RING_HEIGHT
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rim.shader = preload("res://selection.gdshader")
 	rim.set_shader_parameter("hostile", enemy)
@@ -1121,6 +1123,7 @@ func _process(dt: float) -> void:
 	# The deck skin can sit above the landscape used for the actor pivot.
 	# Always derive the height afresh, including on the first step off a span.
 	var deck_height := float(ground.sample(position)) if ground else 0.
+	ring.position.y = RING_HEIGHT + deck_height
 	var deck := PATCH_HEIGHT + deck_height
 	shadow.position = Vector3.UP * deck
 	if _loss > 0.:
@@ -1483,23 +1486,26 @@ func shoe(at: Vector3) -> float:
 
 
 func _slope() -> void:
-	if position.x >= -150. and shadow.basis == Basis.IDENTITY:
+	if position.x >= -150. and _footprint_grade == Vector4.ZERO:
 		return
-	var t := _surface_axes(position)
-	shadow.basis = t
-	ring.basis = t
-
-
-func _surface_axes(at: Vector3) -> Basis:
+	var bank: RefCounted = ground.grade(position)
+	var grade: Vector4 = bank.parameters() if bank else Vector4.ZERO
+	if grade != _footprint_grade:
+		_footprint_grade = grade
+		for patch in [shadow, ring]:
+			var plane := patch.mesh as PlaneMesh
+			plane.subdivide_width = ceili(plane.size.x / .32) - 1 if bank else 0
+			plane.subdivide_depth = ceili(plane.size.y / .32) - 1 if bank else 0
+			patch.material_override.set_shader_parameter(&"footprint_grade", grade)
 	var t := Basis.IDENTITY
-	var bank: RefCounted = ground.grade(at)
 	if bank:
-		var p := Vector2(at.x, at.z)
+		var p := Vector2(position.x, position.z)
 		var axis := Vector2(basis.x.x, basis.x.z) * .53
 		t.x.y = (bank.height(p + axis) - bank.height(p - axis)) / 1.06
 		axis = Vector2(basis.z.x, basis.z.z) * .53
 		t.z.y = (bank.height(p + axis) - bank.height(p - axis)) / 1.06
-	return t
+	shadow.basis = t
+	ring.basis = t
 
 
 func _riding_normal(at: Vector3) -> Vector3:
