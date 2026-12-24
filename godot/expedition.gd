@@ -20,6 +20,7 @@ var weather := Atmosphere.new()
 var frog_ferries := preload("res://paper_boats.gd").new()
 var memorial := preload("res://paper_boats.gd").new()
 var feedback := Feedback.new()
+var tracks := preload("res://snow_tracks.gd").new()
 var trail := preload("res://field_trail.gd").new()
 var impacts := preload("res://combat_text.gd").new()
 var powers := preload("res://ancestry_effects.gd").new()
@@ -179,6 +180,7 @@ func _ready() -> void:
 	climate.setup(weather)
 	add_child(feedback)
 	add_child(trail)
+	add_child(tracks)
 	add_child(powers)
 	add_child(path)
 	path.mesh = guide
@@ -1921,9 +1923,21 @@ func _jump_contact(landing: bool, actor: Node3D, origin: String) -> void:
 		feedback.jump(here, climate.active, origin, landing, shelf.settings.values.motion > 0)
 
 
+func _snow_zone() -> String:
+	if feedback.indoors or shelf.settings.values.motion > 0:
+		return ""
+	if climate.district == "rime":
+		return "rime"
+	return "vara" if region._active_land == "vara" else ""
+
+
 func _footfall(at: Vector3, swimming: bool, id: String) -> void:
 	var leader: Dictionary = state.party[int(state.leader)]
 	if leader.id == id and leader.hp > 0:
+		var snow := "" if swimming else _snow_zone()
+		if snow and actors.has(id):
+			var bones = actors[id].bones
+			tracks.mark(bones.planted_foot, bones.planted_side, snow, region.footing)
 		_trail(at, .76 if swimming else .62)
 		feedback.footfall(Vector2(at.x, at.z), climate.active, leader, state.get("inventory"), swimming)
 
@@ -2255,6 +2269,8 @@ func _process(dt: float) -> void:
 	if region:
 		region.advance_net(dt)
 	trail.advance(dt, climate.active, shelf.settings.values.motion > 0)
+	if tracks.visible:
+		tracks.advance(dt, _snow_zone(), shelf.settings.values.motion > 0)
 	if wheel and weather.turn_wheel(wheel, dt, state.get("mill_running", false)):
 		if center.distance_squared_to(wheel.global_position) < 196. and not feedback.indoors:
 			feedback.mill_paddle(Vector2(wheel.global_position.x, wheel.global_position.z))

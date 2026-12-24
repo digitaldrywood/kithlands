@@ -124,6 +124,8 @@ var _step_length := 0.
 var _lift := 0.0
 var _settle_arm := 0.0
 var _withdraw := 0.0
+var planted_foot := Transform3D.IDENTITY
+var planted_side := 0
 var _rig: Node3D
 var _parts: Array[Node3D] = []
 var _links: Array[BoneAttachment3D] = []
@@ -1118,7 +1120,10 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		p += level * Vector3(0., depth - .108, advance)
 		leg.roll += rocker
 	if leg.fixed and not was_fixed and _flight and fallen == 0. and not leap and not riding:
-		footfall.emit(_rig.to_global(p), false)
+		var axis := _rig.global_basis * Basis(Vector3.UP, _yaw(leg, index))
+		planted_side = index
+		planted_foot = Transform3D(axis.scaled_local(Vector3(leg.size, 1., leg.size)), _rig.to_global(p))
+		footfall.emit(planted_foot.origin, false)
 	return p
 
 

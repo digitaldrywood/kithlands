@@ -743,7 +743,38 @@ for (const [hero, skill] of subjects) {
     const arrivalMs = combatFrames
       ? await page.evaluate(() => performance.now())
       : 0;
-    const arrival = await position();
+    const arrival = await position().catch(async (error) => {
+      await page.screenshot({ path: join(dir, "arrival-error.png") });
+      console.error(errors.slice(0, 5));
+      throw error;
+    });
+    if (process.argv.includes("--snow-tracks")) {
+      assert.equal(hero, "vara");
+      const shot = (name) =>
+        page.screenshot({ path: join(dir, name + ".png") });
+      await page.keyboard.press("h");
+      await page.waitForTimeout(850);
+      await shot("start");
+      await page.keyboard.down("s");
+      try {
+        await page.waitForTimeout(2600);
+      } finally {
+        await page.keyboard.up("s");
+      }
+      await page.waitForTimeout(520);
+      const stop = await position();
+      assert(Math.hypot(stop[0] - arrival[0], stop[1] - arrival[1]) > 2);
+      await shot("track");
+      await page.keyboard.press("z");
+      await page.waitForTimeout(850);
+      await shot("close");
+      await page.waitForTimeout(6400);
+      await shot("melt");
+      assert.deepEqual(await position(), stop);
+      assert.deepEqual(errors, []);
+      console.log("PASS snow crossing and stop", arrival, stop);
+      continue;
+    }
     if (process.argv.includes("--pitch-reversal")) {
       const sample = async (label, delay = 300) => {
         await page.waitForTimeout(delay);
