@@ -7,6 +7,8 @@ const int STONE = 7;
 const int DUSK = 8;
 const int IRON = 9;
 const int CONTACT = 10;
+const int ARROW = 11;
+const int PRISM = 12;
 
 uniform float age;
 uniform int style;
@@ -74,7 +76,44 @@ void vertex() {
 	float rise = 0.0;
 	strength = 1.0 - smoothstep(0.25, 1.0, age);
 	vec2 ray;
-	if (style == CONTACT) {
+	if (style == PRISM) {
+		float facet = floor(UV2.y * 9. + .5);
+		float phase = facet * TAU / 9. + .18;
+		vec2 axis = vec2(cos(phase), sin(phase));
+		float span = (.29 + .16 * seed) * (1. - .42 * t);
+		float drift = .09 + (.36 + .32 * seed) * burst;
+		float edge = min(u * 3., (1. - u) * 1.5);
+		vec2 shard = vec2((u - .42) * span, side * .105 * edge);
+		float roll = (.5 - seed) * (1.1 + 4. * t);
+		shard = mat2(vec2(cos(roll), sin(roll)), vec2(-sin(roll), cos(roll))) * shard;
+		ray = axis * (drift + shard.x) + vec2(-axis.y, axis.x) * shard.y;
+		ray.y -= t * t * .42;
+		if (UV2.x > .5) {
+			ray = vec2(cos(angle), sin(angle)) * (.13 + .85 * burst + .19 * u) + vec2(-sin(angle), cos(angle)) * side * .045;
+			strength *= still ? 0. : 1. - smoothstep(.25, .65, t);
+		}
+	} else if (style == ARROW) {
+		vec2 from = (mat3(VIEW_MATRIX) * incoming).xy;
+		vec2 axis = length(from) > .001 ? normalize(from) : vec2(0., 1.);
+		float strip = round(UV2.y * 9.);
+		float wing = mod(strip, 2.) * 2. - 1.;
+		float reach = .83 - .16 * burst;
+		float bend = still ? 0. : .065 * sin(t * 22.) * (1. - t);
+		vec2 shaft = vec2(u * reach, bend * u * u + side * .024);
+		if (strip >= 1. && strip <= 2.) {
+			shaft = vec2(reach - .23 + .21 * u, bend + wing * (.018 + .075 * u) + side * .048 * sin(PI * u));
+		} else if (strip > 2.) {
+			float theta = wing * (.54 + floor((strip - 3.) * .5) * .78);
+			shaft = vec2(cos(theta), sin(theta)) * (.055 + .28 * burst + .29 * u);
+			shaft += vec2(-sin(theta), cos(theta)) * side * .045 * sin(PI * u);
+			strength *= 1. - smoothstep(.24, .72, t);
+		}
+		if (UV2.x > .5) {
+			shaft = vec2(cos(angle), sin(angle)) * ((.29 + seed * .48) * burst + .10 * u) + vec2(-sin(angle), cos(angle)) * side * .025;
+			strength *= still ? 0. : smoothstep(.03, .21, t);
+		}
+		ray = axis * shaft.x + vec2(-axis.y, axis.x) * shaft.y;
+	} else if (style == CONTACT) {
 		vec2 from = (mat3(VIEW_MATRIX) * incoming).xy;
 		float bearing = length(from) > .001 ? atan(from.y, from.x) : 1.57;
 		vec2 face = vec2(cos(bearing), sin(bearing));
@@ -154,7 +193,7 @@ void vertex() {
 		// Face the camera, staying above the floor and clear of the nameplate.
 		ray.y = 0.68 * ray.y + rise;
 	}
-	VERTEX = transpose(mat3(MODELVIEW_MATRIX)) * vec3(ray, style == CONTACT ? .84 : .32);
+	VERTEX = transpose(mat3(MODELVIEW_MATRIX)) * vec3(ray, style >= CONTACT ? .84 : .32);
 }
 
 void fragment() {
@@ -171,7 +210,13 @@ void fragment() {
 		opacity *= 0.6 + 0.4 * sin(UV.x * 32.0 - y * 6.0);
 	}
 	ALBEDO = mix(hue, style == 1 ? vec3(0.7, 1.0, 1.0) : vec3(1.0, 0.84, 0.24), core * 0.77);
-	if (style == CONTACT) {
+	if (style == PRISM) {
+		ALBEDO = mix(vec3(.01, .82, .72), vec3(.86, 1.13, 1.2), max(core, y * y));
+		if (UV2.x < .5) opacity = (UV.y > .5 ? .70 : .24) + .28 * max(core, y * y);
+	} else if (style == ARROW) {
+		ALBEDO = mix(contact_color, vec3(1.2, 1.16, .83), core * .79);
+		if (UV2.x < .5 && UV2.y < .26) opacity = .92 - .38 * y;
+	} else if (style == CONTACT) {
 		ALBEDO = mix(contact_color, vec3(1.5, 1.22, .83), core * (1. - UV.x));
 	} else if (style >= CUT) {
 		vec3 metal = style == CUT ? vec3(.95, .36, .055) :

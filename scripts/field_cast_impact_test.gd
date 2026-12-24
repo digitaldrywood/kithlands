@@ -49,6 +49,7 @@ func _run() -> void:
 	first.hostile = true
 	Impact.land(first, spark, party, false)
 	var main = first.get_node("CastImpact")
+	check(main.paint.shader.get_shader_uniform_list().any(func(info): return info.name == "incoming"), "impact shader failed to compile")
 	check(main.paint.get_shader_parameter("style") == 2, "hunter impact")
 	check(main.mesh.get_faces().size() == 744, "triangle budget")
 	check(is_equal_approx(main.position.y, first.anchor_height * .55), "contact height")
@@ -107,14 +108,37 @@ func _run() -> void:
 			check(main.elapsed == .1 and first.get_child_count() == 1, "overlap " + job)
 			main.call("_process", .37)
 			check(not main.visible and not main.is_processing(), "expiry " + job)
-	for key in ["leaf", "sun", "acid", "tide", "stone"]:
-		first.hostile = key in ["leaf", "sun"]
+	party[0].class_name = "Field Alchemist"
+	Impact.land(second, link, party, true)
+	check(bounce.paint.get_shader_parameter("style") == 2, "mirror erased hunter spark")
+	bounce.call("_process", 1.)
+	var third := Recipient.new()
+	root.add_child(third)
+	Impact.land(third, spark, party, false)
+	Impact.land(third, link.merged({"passive":true}), party, false)
+	Impact.land(third, link.merged({"amount":0}, true), party, false)
+	check(third.get_child_count() == 0, "false mirror response")
+	Impact.land(first, shot, party, false, incoming)
+	for recipient in [first, second, third]:
+		Impact.land(recipient, link, party, true)
+		var prism = recipient.get_node("CastImpact")
+		check(prism.visible and prism.paint.get_shader_parameter("style") == Impact.PRISM, "mirror recipient")
+		check(prism.paint.get_shader_parameter("still"), "mirror motion setting")
+		prism.call("_process", .06)
+		Impact.land(recipient, link, party, false)
+		Impact.land(recipient, shot, party, false, incoming)
+		check(prism.elapsed == .06, "mirror interrupted")
+	main.call("_process", .5)
+	check(not main.visible and bounce.visible, "mirror expiry per target")
+	third.free()
+	for key in ["leaf", "sun", "acid", "tide", "stone", "arrow"]:
+		first.hostile = key in ["leaf", "sun", "arrow"]
 		shot.kind = "attack" if first.hostile else "hit"
 		shot.projectile = key
 		Impact.land(first, shot, party, true, incoming)
 		check(main.visible and main.paint.get_shader_parameter("still"), "missing quiet contact " + key)
 		check(main.paint.get_shader_parameter("incoming") == incoming, "wrong direction " + key)
-		var style := Impact.CHIP if key == "stone" else Impact.SPLASH
+		var style := Impact.ARROW if key == "arrow" else Impact.CHIP if key == "stone" else Impact.SPLASH
 		check(main.paint.get_shader_parameter("style") == style, "wrong reaction " + key)
 		check(main.paint.get_shader_parameter("contact_color") == Impact.Feedback.SHOTS[key][0], "wrong color " + key)
 		main.call("_process", .38)

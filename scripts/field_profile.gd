@@ -1485,8 +1485,8 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 			hit.kind = "slash"
 			prefix = "slash"
 		if contact:
-			roles = ["Mill Warden", "Mill Warden"]
-			schools = [10, 10]
+			roles = ["Mill Warden", "Mill Warden", "Pine Hunter", "Field Alchemist"]
+			schools = [10, 10, 11, 12]
 			hit.kind = "attack"
 			prefix = "contact"
 	for index in roles.size():
@@ -1496,6 +1496,9 @@ func _spell_study(chord: bool, frontline: bool, final_study: bool, contact: bool
 			hit.finisher = roles[index]
 		else:
 			source.class_name = roles[index]
+			if contact:
+				hit.kind = "link" if roles[index] == "Field Alchemist" else "attack"
+				hit.projectile = "arrow" if roles[index] == "Pine Hunter" else ""
 		for stage in ["rise", "crest", "fade", "still"]:
 			var age: float = {"rise": .24, "crest": .48, "fade": .72, "still": .32}[stage]
 			if hostile:

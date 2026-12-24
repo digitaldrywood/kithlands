@@ -12,7 +12,9 @@ const LIFE := .58
 const CHIP := 3
 const SPLASH := 4
 const CONTACT := 10
-const BASIC := [CHIP, SPLASH, CONTACT]
+const ARROW := 11
+const PRISM := 12
+const BASIC := [CHIP, SPLASH, CONTACT, ARROW]
 static var shared: ArrayMesh
 var elapsed := 0.
 var duration := LIFE
@@ -30,12 +32,13 @@ static func land(
 		var styles := SLAMS if hit.kind == "slash" else STYLES
 		for member in party:
 			if member.id == hit.actor:
-				style = styles.get(member.get("class_name", ""), -1)
+				var career: String = member.get("class_name", "")
+				style = PRISM if hit.kind == "link" and career == "Field Alchemist" else styles.get(career, -1)
 				break
 	elif (hit.kind == "attack" and target.hostile) or (hit.kind == "hit" and not target.hostile):
 		var shot: String = hit.get("projectile", "")
 		if Feedback.SHOTS.has(shot):
-			style = CHIP if shot == "stone" else SPLASH
+			style = ARROW if shot == "arrow" else CHIP if shot == "stone" else SPLASH
 			tint = Feedback.SHOTS[shot][0]
 		elif shot.is_empty() and not incoming.is_zero_approx():
 			style = CONTACT
@@ -52,9 +55,9 @@ static func land(
 		var active: int = impact.paint.get_shader_parameter("style")
 		if style in BASIC and active not in BASIC:
 			return
-		if hit.kind == "slash" and active < CUT and active not in BASIC and impact.elapsed < .22:
+		if hit.kind == "slash" and (active < CUT or active == PRISM) and active not in BASIC and impact.elapsed < .22:
 			return
-		if hit.kind == "link" or (impact.elapsed < .12 and active == style):
+		if (hit.kind == "link" and (style != PRISM or active not in BASIC)) or (impact.elapsed < .12 and active == style):
 			return
 	impact.position.y = target.anchor_height * .55
 	impact.start(style, quiet, tint, incoming)
@@ -71,7 +74,7 @@ func _ready() -> void:
 
 
 func start(style: int, quiet: bool, tint: Color, incoming: Vector3) -> void:
-	duration = .24 if style == CONTACT else .29 if style == CHIP else .37 if style == SPLASH else .46 if style >= CUT else LIFE
+	duration = .24 if style == CONTACT else .29 if style in [CHIP, ARROW] else .37 if style == SPLASH else .46 if style >= CUT else LIFE
 	paint.set_shader_parameter("contact_color", tint)
 	paint.set_shader_parameter("incoming", incoming)
 	elapsed = 0.
