@@ -182,6 +182,12 @@ func _run() -> void:
 		var args := OS.get_cmdline_user_args()
 		check_heroes(args[1] if args.size() > 1 else directory)
 	var originals: Node = load("res://assets/region_origins.glb").instantiate()
+	var machines: Node = load("res://assets/frontier_salvage.glb").instantiate()
+	for part in machines.get_children():
+		check(not originals.has_node(NodePath(part.name)), "Duplicate machinery " + str(part.name))
+		part.owner = null
+		part.reparent(originals, false)
+	machines.free()
 	for source in ["region", "region_vault", "verge", "specimens"]:
 		var base: Node = load("res://assets/" + source + ".glb").instantiate()
 		for part in base.find_children("*", "MeshInstance3D", true, false):
