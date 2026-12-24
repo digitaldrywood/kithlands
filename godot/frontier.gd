@@ -30,7 +30,7 @@ const DETAILS := [
 ]
 const SYMBOLS := ["Tide", "Sun", "Forge", "Crown"]
 const PAVING := ["65979b", "98866b", "6c554c", "8290aa"]
-const COMPATIBILITY_PAVING := ["78938d", "988a6c", "573933", "7d8395"]
+const COMPATIBILITY_PAVING := ["849087", "988a6c", "573933", "7d8395"]
 const CREWS := {
 	"cf01": "alden",
 	"cf03": "fenn",
@@ -153,6 +153,13 @@ func _outdoor_kinds() -> Array:
 
 func _ground_family() -> int:
 	return 1
+
+
+func _place_lamp(at: Vector3, tint: Color, energy: float, street := false) -> Light3D:
+	var glow := super._place_lamp(at, tint, energy, street)
+	if _district(at.z) == 0 and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		glow.set_param(Light3D.PARAM_ATTENUATION, 1.18 if street else 1.86)
+	return glow
 
 
 func _light_house(kind: String, house: Transform3D) -> bool:
