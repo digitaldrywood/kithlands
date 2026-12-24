@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 24 · Stepping down from the saddle
+
+In the [Chrome sequence](proofs/expedition-stepdown-oPEEocGu/release.webp), read left to right. The rider lifts, swings a leg behind the saddle, lands beside the horse and steps back into stance. The horse stays visible through the lift. Its body obscures the far boot from this angle. The [wolf encounter](proofs/expedition-stepdown-oPEEocGu/combat.webp) keeps the faster combat release.
+
+At eb57d100 run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" --quit-after 4800 -- --dismount. All nine origins kept their world position at 30, 60 and 120 Hz and could interrupt the step with a strike. The eight riders with legs cleared the saddle reference by over 12 cm vertically and 45 cm behind during the sampled crossing. This checks the ankle, not full mesh clearance. Repeat with --ride-only, --saddle-jump, --mounted-classes, --air-strike and --air-fall. On a disposable web export run node client/e2e/expedition-mount.mjs PORT --standing-jump --close --profile --step-down and repeat with --combat-dismount alone.
+
+## December 24 · Checking percentage gains at veteran levels
+
+[Rank five in Chrome](proofs/expedition-stepdown-oPEEocGu/talent.webp) shows 10% from Vanguard and 15% overall with Broad Arc. All five ranks and the combined bonus persisted on reload. Run node client/e2e/expedition-talents.mjs PORT FIXTURE --percent --combined on a fresh TestPartyFixture save. From server run go test ./cmd/mill_preview -count=1 -run '^Test(Talent|Hybrid)' -v. All 59 tests passed. Over 100 casts the five damage ranks took 8,500 to 9,350 at the live level 15 cap and 22,500 to 24,750 at simulated level 50. The healing ranks took 4,700 to 4,935 and 11,700 to 12,285 respectively.
+
 ## December 24 · Supporting the machines when the wall disappears
 
 [Compare live play](proofs/expedition-yokes-jYrjNH4x/play.webp) with the previous build on the left and the release on the right. Mira’s chimes, Fenn’s bottles and Vara’s wheel now have a frame when the rear wall cuts away. The camera can still fade portions of the frame directly between a hero and the viewer, particularly in Vara’s room.
