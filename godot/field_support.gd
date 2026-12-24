@@ -29,6 +29,10 @@ func start(brace: bool) -> void:
 	_guard = brace
 
 
+func active() -> bool:
+	return _time < 1.
+
+
 func mending() -> bool:
 	return not _guard and phase < 1.
 

@@ -321,7 +321,8 @@ func _step_down(story: Dictionary, model: String, hz: int) -> void:
 	var dt := 1. / hz
 	var rest := actor.rig.transform
 	var label := "%s %d Hz step down" % [model, hz]
-	for interrupt in [false, true]:
+	var timing := {"": 0., "strike": .3, "cast": .1, "mend": .43, "guard": .7, "down": .3}
+	for interrupt in timing:
 		actor.set_mount(model)
 		for i in 5:
 			actor._process(dt)
@@ -342,14 +343,38 @@ func _step_down(story: Dictionary, model: String, hz: int) -> void:
 				check(clearance.z < -.45 and clearance.y > .12, label + " trailing toe " + str(clearance))
 				if t >= .265:
 					check(clearance.x < 0., label + " did not cross the saddle")
-			if interrupt and t >= .3:
-				actor.gesture("strike")
+			if interrupt and t >= timing[interrupt]:
+				var before := actor.rig.position
+				var shadow: float = actor.shadow.material_override.get_shader_parameter(&"presence")
+				match interrupt:
+					"cast":
+						actor.channel("", {}, true)
+					"down":
+						actor.down = true
+					_:
+						actor.gesture(interrupt)
 				actor._process(dt)
-				check(actor.attack > 0. and actor._seat_pose.is_empty(), label + " blocked strike")
+				var shift := actor.rig.position.distance_to(before)
+				print("Step,", model, ",", hz, ",", interrupt, ",", shift)
+				check(shift < 6. * dt, label + " snapped on " + interrupt)
+				var presence: float = actor.shadow.material_override.get_shader_parameter(&"presence")
+				check(presence >= shadow and presence - shadow <= 8.34 * dt, label + " shadow on " + interrupt)
+				check(not actor._step_mount and not actor._seat_pose.is_empty(), label + " missed transition")
+				if interrupt == "strike":
+					check(actor.attack > 0., label + " blocked strike")
+				if interrupt == "cast":
+					actor.channel("", {}, false)
+				for frame in hz:
+					actor._process(dt)
+					check(actor.rig.position.y >= -.001, label + " below ground")
+				check(actor._seat_pose.is_empty(), label + " stuck above ground")
 				break
 			if absf(t - .5) < .01:
 				check(actor.rig.position.x < -.4 and steed.presence < .4, label + " failed to clear saddle")
-		check(actor.rig.transform.is_equal_approx(rest) and steed.is_queued_for_deletion(), label + " failed to settle")
+		if interrupt != "down":
+			check(actor.rig.transform.is_equal_approx(rest), label + " failed to settle")
+		if not interrupt:
+			check(steed.is_queued_for_deletion(), label + " did not dismiss mount")
 	actor.free()
 
 
@@ -551,6 +576,12 @@ func _run() -> void:
 			quit(int(failed))
 			return
 	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
+	if "--interrupt-step" in OS.get_cmdline_user_args():
+		for story in data.stories:
+			for hz in [30, 60, 120]:
+				_step_down(story, economy.mounts[story.id].model, hz)
+		quit(int(failed))
+		return
 	if "--air-fall" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
 		for story in data.stories:
 			for hz in [30, 60, 120]:

@@ -49,6 +49,7 @@ var _takeoff: Array[Transform3D] = []
 var _launch := Transform3D.IDENTITY
 var _mount_time := 0.
 var _departing_weight := 0.
+var _departing_hem := 1.
 var _fade_duration := .24
 var _departure := Transform3D.IDENTITY
 var _seat_pose: Array[Transform3D] = []
@@ -789,9 +790,11 @@ func _hang_cargo() -> void:
 	cargo.transform = Transform3D(turn, grip - turn.y * height)
 
 
-func _leave_saddle() -> void:
-	_departing_weight = mount.presence
-	_fade_duration = mount.fade_duration(reduced_windup)
+func _leave_saddle(steed: Node3D) -> void:
+	_departing_weight = steed.presence
+	_departing_hem = attire._hem.ride
+	_fade_duration = steed.fade_duration(reduced_windup)
+	_seat_pose.clear()
 	_departure = rig.transform
 	_drop_time = 0.
 	var fall := maxf(0., _departure.origin.y)
@@ -831,16 +834,13 @@ func _step_down(dt: float) -> void:
 		rig.transform = rest
 
 
-func _land_rider(dt: float, working: bool) -> void:
+func _land_rider(dt: float) -> void:
 	if _step_mount:
-		if not down and attack <= 0. and not _charge and bones.support.phase >= 1. and not working:
-			_drop_time += dt * (1. + 2. * motion)
-			_step_down(dt)
-			return
-		_finish_step()
-		_seat_pose.clear()
-		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
-		_rider_shadow(1.)
+		var height_before := rig.position.y
+		_drop_time += dt * (1. + 2. * motion)
+		_step_down(dt)
+		if dt > 0.:
+			_seat_velocity = clampf((rig.position.y - height_before) / dt, -6., 6.)
 		return
 	_drop_time += dt
 	_rider_shadow(1. - _departing_weight * pow(maxf(0., 1. - _drop_time / _fade_duration), 2.))
@@ -888,7 +888,7 @@ func set_mount(model: String, animate: bool = false) -> void:
 	_takeoff.clear()
 	_seat_pose.clear()
 	if mount and model.is_empty() and _seat_sampled and visible:
-		_leave_saddle()
+		_leave_saddle(mount)
 	_seat_sampled = false
 	if jumping:
 		bones.leap = null
@@ -1232,6 +1232,10 @@ func _process(dt: float) -> void:
 	bones.tank_shield = attire.relics.harness.tank_shield
 	if social.posing() and (working or listening):
 		cancel_emote()
+	if _step_mount and (down or attack > 0. or _charge or bones.support.active() or working):
+		_leave_saddle(_step_mount)
+		_step_mount.release(reduced_windup)
+		_step_mount = null
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if social.posing():
 		if steering or travel.length_squared() > .000001 or motion >= .1:
@@ -1248,7 +1252,7 @@ func _process(dt: float) -> void:
 			_seat_velocity = clampf((rig.position.y - previous_height) / dt, -6., 6.) if _seat_sampled else 0.
 			_seat_sampled = true
 	elif not _seat_pose.is_empty():
-		_land_rider(dt, working)
+		_land_rider(dt)
 	elif jumping:
 		rig.position.y = bones.leap.lift
 		if ground and dt > 0. and bones.leap.flight > 0. and bones.leap.flight < 1.:
@@ -1273,7 +1277,7 @@ func _process(dt: float) -> void:
 	elif _step_mount:
 		attire._hem.ride = 1. - smoothstep(.14, .55, _drop_time)
 	elif not _seat_pose.is_empty():
-		attire._hem.ride = 1. - smoothstep(0., minf(.26, _drop_duration), _drop_time)
+		attire._hem.ride = _departing_hem * (1. - smoothstep(0., minf(.26, _drop_duration), _drop_time))
 	attire._hem.jump = bones.leap if jumping else null
 	# Stow the longbow before its lower tip sweeps below the bank.
 	var stow := .22 if attire.relics.volley.active else .34
