@@ -626,6 +626,9 @@ func _stones() -> void:
 					failed = true
 				if stone.visible or enemy.attack != ACTOR.THROW_PEAK:
 					failed = true
+				if not is_equal_approx(enemy._creature._glove.get_blend_shape_value(0), 1.):
+					push_error("Throwing grip closed at release at %d Hz" % hz)
+					failed = true
 		if contacts.size() != 1 or windup > -.24 or enemy.throwing:
 			failed = true
 		for bearing in [-PI, -PI / 2., 0., PI / 2., PI]:

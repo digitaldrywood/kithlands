@@ -22,6 +22,7 @@ from nocturnes import (
     pigment,
     rgb,
     rng,
+    xyz,
 )
 
 copper = "cf753a"
@@ -101,6 +102,57 @@ def fit_cowl(part):
     part.vertices = [(x * 0.76, y * 0.81, z * 0.82) for x, y, z in part.vertices]
     offset = part.pivot - NECK
     part.pivot = NECK + V((offset.x * 0.76, offset.y * 0.82 + 0.035, offset.z * 0.81))
+
+
+def throwing_glove(elbow):
+    elbow.pose_name = "Release"
+
+    def digit(closed, opened, width):
+        start = len(elbow.vertices)
+        for j, (center, target) in enumerate(zip(closed, opened)):
+            radius = width * (1.0, 1.04, 0.94, 0.87, 0.54)[j]
+            axes = []
+            for path in (closed, opened):
+                tangent = V(path[min(j + 1, 4)]) - V(path[max(j - 1, 0)])
+                axes.append(tangent.cross(X).normalized())
+            for k in range(8):
+                angle = tau * k / 8
+                radial = X * (radius * cos(angle))
+                old = V(center) + radial + axes[0] * (radius * sin(angle))
+                new = V(target) + radial + axes[1] * (radius * sin(angle))
+                index = elbow.vert(old, hide if j in (0, 2) else sienna)
+                elbow.pose_delta[index] = V(xyz(new - old))
+                if j:
+                    prior = index - 1 if k else index + 7
+                    elbow.face(0, prior - 8, index - 8, index, prior)
+        elbow.face(0, *reversed(range(start, start + 8)))
+        elbow.face(0, *range(start + 32, start + 40))
+
+    for i, length in enumerate((0.95, 1.0, 0.93, 0.79)):
+        x = 0.36 + i * 0.042
+        reach = (i - 1.5) * 0.022
+        closed = [
+            (x, 0.51, 0.29),
+            (x, 0.495, 0.344),
+            (x, 0.528, 0.397),
+            (x, 0.576, 0.423),
+            (x, 0.54 + 0.071 * length, 0.414),
+        ]
+        opened = [
+            closed[0],
+            (x, 0.493, 0.344),
+            (x + reach * 0.36, 0.481, 0.344 + 0.059 * length),
+            (x + reach * 0.75, 0.483, 0.344 + 0.109 * length),
+            (x + reach, 0.497, 0.344 + 0.144 * length),
+        ]
+        digit(closed, opened, 0.022 * sqrt(length))
+    digit(
+        [(0.36, 0.546, 0.24), (0.337, 0.569, 0.27), (0.321, 0.605, 0.295),
+         (0.323, 0.637, 0.327), (0.341, 0.65, 0.348)],
+        [(0.36, 0.546, 0.24), (0.325, 0.561, 0.264), (0.292, 0.579, 0.288),
+         (0.269, 0.588, 0.319), (0.259, 0.59, 0.347)],
+        0.03,
+    )
 
 
 def thief():
@@ -614,12 +666,14 @@ def thief():
             brass, (s * 0.41, 0.536, 0.191), (s * 0.41, 0.532, 0.213), 0.08, 0.08, 10, 1
         )
         elbow.oval(umber, (s * 0.421, 0.522, 0.261), 0.097, 0.095, 0.079, 10)
-        for i in range(4):
-            elbow.oval(
-                sienna, (s * (0.36 + i * 0.037), 0.504, 0.312), 0.027, 0.052, 0.034, 8
-            )
-        elbow.oval(hide, (s * 0.357, 0.565, 0.289), 0.038, 0.039, 0.063, 8)
-        if s > 0:
+        if s < 0:
+            for i in range(4):
+                elbow.oval(
+                    sienna, (s * (0.36 + i * 0.037), 0.504, 0.312), 0.027, 0.052, 0.034, 8
+                )
+            elbow.oval(hide, (s * 0.357, 0.565, 0.289), 0.038, 0.039, 0.063, 8)
+        else:
+            throwing_glove(elbow)
             stone = Piece("ThrowStone", (0.429, 0.618, 0.35), elbow)
             stone.sweep(
                 [

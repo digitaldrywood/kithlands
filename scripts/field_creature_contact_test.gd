@@ -292,9 +292,22 @@ func _goblin_flex(actor: ACTOR) -> void:
 func _goblin_throw(actor: ACTOR) -> void:
 	var held_stone: MeshInstance3D = actor.body.get_node("HandR/ElbowR/ThrowStone")
 	_check(not held_stone.visible and held_stone == actor._creature._stone, "Unexpected stone in resting fist")
+	var glove := held_stone.get_parent() as MeshInstance3D
+	_check(glove.find_blend_shape_by_name("Release") == 0, "Missing throwing glove release")
+	if failed:
+		return
+	var spread := 0.
+	for surface in glove.mesh.get_surface_count():
+		var closed: PackedVector3Array = glove.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var opened: PackedVector3Array = glove.mesh.surface_get_blend_shape_arrays(surface)[0][Mesh.ARRAY_VERTEX]
+		for i in closed.size():
+			spread = maxf(spread, closed[i].distance_to(opened[i]))
+	_check(spread > .02, "Throwing fingers barely move")
+	_check(is_zero_approx(glove.get_blend_shape_value(0)), "Goblin starts with open fist")
 	var releases: Array[Vector3] = []
 	actor.spell_release.connect(func(at: Vector3, _color: Color): releases.append(at))
 	actor.gesture("hit", "stone")
+	var release_tick := -1
 	var arm: MeshInstance3D = actor.body.get_node("HandR")
 	var bones: Skeleton3D = arm.get_node(arm.skeleton)
 	for tick in 60:
@@ -302,11 +315,40 @@ func _goblin_throw(actor: ACTOR) -> void:
 		actor._process(1. / 60.)
 		_goblin_flex(actor)
 		_check(held_stone.visible == releases.is_empty(), "Stone visibility did not follow release")
+		var grip := glove.get_blend_shape_value(0)
+		if actor.attack > .8:
+			_check(is_zero_approx(grip), "Stone slipped during windup")
+		if release_tick >= 0 and tick == release_tick + 1:
+			_check(grip > .8, "Glove snapped shut at release")
 		if held and not releases.is_empty():
+			release_tick = tick
+			_check(is_equal_approx(actor.attack, ACTOR.THROW_PEAK) and is_equal_approx(grip, 1.), "Stone left a closed fist")
 			var stone: MeshInstance3D = actor._creature._stone
 			var palm := arm.global_transform * bones.get_bone_global_pose(1) * stone.position
 			_check(releases[0].distance_to(palm) < .0001, "Stone missed weighted throwing arm")
 	_check(releases.size() == 1, "Expected one goblin stone release")
+	_check(is_zero_approx(glove.get_blend_shape_value(0)), "Glove stayed open after throw")
+	for falling in [false, true]:
+		releases.clear()
+		actor.gesture("hit", "stone")
+		for tick in 60:
+			actor._process(1. / 60.)
+			if not releases.is_empty():
+				break
+		_check(glove.get_blend_shape_value(0) > .99, "Missing release before interruption")
+		if falling:
+			actor._finish_strike()
+			for tick in 37:
+				actor._creature.fall(actor, 1. / 60.)
+			_check(is_zero_approx(glove.get_blend_shape_value(0)), "Fallen goblin kept throwing pose")
+			actor._creature.revive(actor.rig, actor._rest_scale)
+			_check(is_zero_approx(glove.get_blend_shape_value(0)), "Revived goblin kept throwing pose")
+		else:
+			actor.gesture("hit")
+			for tick in 30:
+				actor._process(1. / 60.)
+			_check(is_zero_approx(glove.get_blend_shape_value(0)), "Punch kept throwing pose")
+		_check(releases.size() == 1 and not held_stone.visible, "Interruption duplicated a stone")
 
 
 func _tail_segments(actor: ACTOR) -> Array[MeshInstance3D]:

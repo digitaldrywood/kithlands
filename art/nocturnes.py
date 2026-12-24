@@ -72,7 +72,8 @@ class Piece:
         self.faces = []
         self.slots = []
         self.fibre_normals = {}
-        self.blink = {}
+        self.pose_name = "Blink"
+        self.pose_delta = {}
         parts.append(self)
 
     def vert(self, p, c):
@@ -111,11 +112,11 @@ class Piece:
         self.obj = bpy.data.objects.new(self.name, mesh)
         bpy.context.collection.objects.link(self.obj)
         self.obj.location = xyz(self.pivot)
-        if self.blink:
+        if self.pose_delta:
             self.obj.shape_key_add(name="Basis", from_mix=False)
-            shut = self.obj.shape_key_add(name="Blink", from_mix=False)
-            for index, shift in self.blink.items():
-                shut.data[index].co += shift
+            pose = self.obj.shape_key_add(name=self.pose_name, from_mix=False)
+            for index, shift in self.pose_delta.items():
+                pose.data[index].co += shift
         if self.parent:
             self.obj.parent = self.parent.obj
             self.obj.location = xyz(self.pivot - self.parent.pivot)
@@ -293,14 +294,14 @@ def eyes(part, origin, s, k, species="wolf"):
             offset = -0.006 + sign * (0.008 - aperture)
             slide = Y * offset + normal * 0.005
             for index in range(start + 6 * j, start + 6 * (j + 1)):
-                part.blink[index] = V(xyz(slide * k * bow))
+                part.pose_delta[index] = V(xyz(slide * k * bow))
             row = []
             for t, depth, light in [(0, -0.019, 0.64), (0.5, 0.001, 1.06), (1, 0, 0.83)]:
                 rim = roll[j][0]
                 fixed = Y * (sign * 0.012 * (1 - t)) + normal * depth
                 vertex = part.vert(rim + k * fixed, shade * light)
                 row.append(vertex)
-                part.blink[vertex] = V(xyz(slide * (k * bow * t)))
+                part.pose_delta[vertex] = V(xyz(slide * (k * bow * t)))
             if prior:
                 for band in range(2):
                     quad = (prior[band], row[band], row[band + 1], prior[band + 1])
@@ -345,7 +346,7 @@ def eyes(part, origin, s, k, species="wolf"):
         height = relative.y - slope * relative.dot(along)
         depth = max(0, relative.dot(normal) - 0.006 * k)
         shift = Y * (-height * 0.96 - 0.006 * k) - normal * (depth * 0.9)
-        part.blink[index] = V(xyz(shift))
+        part.pose_delta[index] = V(xyz(shift))
 
 
 def wolf():

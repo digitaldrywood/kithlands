@@ -5,6 +5,8 @@ const FOOTPRINT := preload("res://creature_footprint.gd")
 const CONTACT := preload("res://creature_contact.gd")
 var _contact: CONTACT
 var _stone: MeshInstance3D
+var _glove: MeshInstance3D
+var _release := 0.
 var _guardian: RefCounted
 var _native: RefCounted
 var _airborne := false
@@ -219,6 +221,12 @@ class PawTrack:
 		direction = signf(part.position.z)
 
 
+func _open_glove(amount: float) -> void:
+	if amount != _release:
+		_release = amount
+		_glove.set_blend_shape_value(0, amount)
+
+
 func drop_stone() -> Vector3:
 	if not _stone:
 		return Vector3.INF
@@ -273,7 +281,8 @@ func bind(body: Node3D) -> void:
 						_parts[str(part.name)] = part
 			for side in ["L", "R"]:
 				_bends.append(LimbBend.new(_parts["Hand" + side], _parts["Elbow" + side]))
-			_stone = _parts.ElbowR.get_node("ThrowStone")
+			_glove = _parts.ElbowR
+			_stone = _glove.get_node("ThrowStone")
 			_stone.hide()
 		if _parts.has("Snout"):
 			var phases := {"HindL": .5 - .069, "HindR": -.069, "ForeL": 0., "ForeR": .5}
@@ -405,6 +414,12 @@ func advance(
 	var motion: float = actor.motion
 	var phase: float = actor.phase
 	var kind: String = actor.kind
+	if _glove:
+		if actor.throwing:
+			var peak: float = actor.THROW_PEAK
+			_open_glove((1. - smoothstep(peak, peak + .14, actor.attack)) * smoothstep(.08, .36, actor.attack))
+		else:
+			_open_glove(move_toward(_release, 0., dt * 7.))
 	if _eyes and not defer_pose:
 		var beat := fposmod(phase + .71, 4.37)
 		var blink := preload("res://pose.gd").blink(beat, dt * (1. + .33 * motion))
@@ -1126,6 +1141,7 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
+	_open_glove(0.)
 	_sag = 0.
 	_hop_height = 0.
 	_spell = Vector2.ZERO
@@ -1181,6 +1197,7 @@ func revive(rig: Node3D, size: Vector3) -> void:
 
 
 func fall(actor: Node3D, dt: float) -> bool:
+	_open_glove(move_toward(_release, 0., dt * 7.))
 	var rig: Node3D = actor.rig
 	if _fall == 0.:
 		_start = rig.transform

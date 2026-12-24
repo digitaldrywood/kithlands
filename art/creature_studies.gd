@@ -84,6 +84,10 @@ func run() -> void:
 		actor.phase = 1.03
 		actor.shadow.basis.z.y = grade
 		actor.ring.basis.z.y = grade
+		if kind == "goblin" and OS.get_environment("STUDIO_THROW") == "1":
+			await _throw(actor, out)
+			actor.free()
+			continue
 		if kind == "bat" and OS.get_environment("STUDIO_DIVE") == "1":
 			await _dive(actor, out)
 			actor.free()
@@ -421,5 +425,27 @@ func _dive(actor: ACTOR, out: String) -> void:
 			await process_frame
 			await RenderingServer.frame_post_draw
 			var path := out.path_join("bat-%d-%03d.png" % [side, tick])
+			var result := stage.get_texture().get_image().save_png(path)
+			assert(result == OK)
+
+
+func _throw(actor: ACTOR, out: String) -> void:
+	var motion = actor._creature
+	var glove: Node3D = motion._parts.ElbowR
+	actor.throwing = true
+	for tick in 51:
+		actor.attack = 1. - tick / 50.
+		var hit := smoothstep(0., actor.THROW_PEAK, actor.attack) * (1. - smoothstep(actor.THROW_PEAK, 1., actor.attack))
+		motion.advance(actor, Vector3.ZERO, 1. / 60., hit, 0.)
+		if tick not in [13, 23, 26, 32, 49]:
+			continue
+		for wide in 2:
+			lens.size = 2.24 if wide else .55
+			var point := Vector3(0., .81, .18) if wide else glove.to_global(Vector3(.01, -.01, .29))
+			lens.position = point + (Vector3(4., 1., 2.) if wide else glove.global_basis * Vector3(4., 1.4, 2.))
+			lens.look_at(point, Vector3.UP if wide else glove.global_basis.y)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("grip-%d-%03d.png" % [wide, tick])
 			var result := stage.get_texture().get_image().save_png(path)
 			assert(result == OK)
