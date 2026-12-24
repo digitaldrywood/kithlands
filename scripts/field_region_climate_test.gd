@@ -128,6 +128,8 @@ func _check_exterior_finish(materials: Dictionary) -> void:
 	_check(materials.Market.get_shader_parameter("market") == true, "Market lost its surface tags")
 	_check(not materials.ExteriorRock.get_shader_parameter("market"), "Market tags applied to rock")
 	_check(materials.Market.get_meta("exterior", false), "Market missing outdoor weather")
+	for rock in [materials.Boulder, materials.Boulder.next_pass]:
+		_check(rock.get_shader_parameter("exterior_finish") == true, "Outcrop missing exterior finish")
 	for kind in ["ExteriorWood", "ExteriorRock", "ExteriorDeck", "Furnace", "Conservatory", "Market"]:
 		_check(materials[kind].get_shader_parameter("exterior_finish") == true, kind + " missing exterior finish")
 	for kind in [

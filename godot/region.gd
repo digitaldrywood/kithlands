@@ -241,6 +241,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	var exposed := _terrain_materials(weather, ["Paving"])
 	for rock in [materials.Boulder, materials.Boulder.next_pass]:
 		rock.set_meta("exterior", true)
+		rock.set_shader_parameter("exterior_finish", true)
 		exposed.append(rock)
 	for id in FLOOR:
 		var paving: ShaderMaterial = (
