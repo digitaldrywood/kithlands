@@ -55,6 +55,10 @@ func _run() -> void:
 	for h in roster:
 		h.starter_armor = h.get("starter_armor", h.armor_type)
 	var classes := CAREERS.classes(roster)
+	if "--gaits" in OS.get_cmdline_user_args():
+		_check_gaits(roster, classes)
+		quit(int(failed))
+		return
 	if "--rest" in OS.get_cmdline_user_args():
 		_check_rest(roster, classes)
 		quit(int(failed))
@@ -110,6 +114,48 @@ func _run() -> void:
 	_check(pin_gap < .024 and link_clearance > .004, "neck chain off coat")
 	_check(hair_clearance > .013 and hair_clearance < INF, "plait pierced collar")
 	quit(int(failed))
+
+
+func _check_gaits(roster: Array, classes: Dictionary) -> void:
+	for hz: int in [30, 60, 120]:
+		for speed: float in [2.2, 4.6]:
+			var recorded := {}
+			for hero in roster:
+				if hero.id == "fenn":
+					continue
+				for path in hero.paths:
+					var actor := ACTOR.new()
+					root.add_child(actor)
+					actor.set_process(false)
+					var packet := {"hero_id": hero.id, "id": "0", "x": 0., "z": 0., "hp": 100}
+					actor.spawn(packet, false)
+					var card: Dictionary = classes[path]
+					actor.attire.refresh([], card.role, card.title, card)
+					var bones = actor.bones
+					bones._time = 0.
+					var peaks := Vector2.ZERO
+					for tick in 3 * hz:
+						if tick % (hz / 10) == 0:
+							if tick < hz * 2:
+								packet.x += speed * .1
+							actor.update(packet, true, 0., null)
+						actor._process(1. / hz)
+						if tick >= hz and tick < 2 * hz:
+							var torso: Transform3D = bones.get_bone_global_pose(bones._ids.Traveler)
+							var hip: Vector3 = torso * (Vector3.UP * bones._hip)
+							peaks.x = maxf(peaks.x, absf(torso.basis.get_euler().y))
+							peaks.y = maxf(peaks.y, absf(hip.x))
+					var label := "%s %s %d Hz %.1f m/s" % [hero.id, path, hz, speed]
+					_check(actor.motion < .002 and actor.position.distance_to(actor.goal) < .001, label + " did not stop")
+					_check(bones.career == card.title, label + " lost career")
+					if not recorded.has(path):
+						recorded[path] = {}
+					for other in recorded[path]:
+						var diff: Vector2 = (peaks - recorded[path][other]).abs()
+						_check(diff.x > .009 or diff.y > .004, label + " same gait as " + other)
+					recorded[path][hero.id] = peaks
+					print(label, " yaw and hip ", peaks)
+					actor.free()
 
 
 func _check_rest(roster: Array, classes: Dictionary) -> void:

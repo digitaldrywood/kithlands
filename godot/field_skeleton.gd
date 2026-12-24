@@ -9,6 +9,15 @@ const SETTLE_TIME := .68
 const BRAKE_STEPS := .324
 const MOTION_SPEED_SQUARED := .001
 const SIDES := ["L", "R"]
+const TRAVEL_POSE := {
+	"rook": Vector3(.025, -.019, .009),
+	"brin": Vector3(.046, .024, .014),
+	"mira": Vector3(-.027, .028, -.011),
+	"kest": Vector3(.042, -.036, -.006),
+	"vara": Vector3(-.019, .012, -.008),
+	"oren": Vector3(-.012, -.044, .007),
+	"sol": Vector3(.057, -.033, .018)
+}
 const REST_POSE := {
 	"hero": Vector3.ZERO,
 	"rook": Vector3(-.048, .042, 0.),
@@ -109,6 +118,7 @@ var _pivot_angle := 0.
 var _deceleration := 0.
 var _heft := 0.
 var _rest_pose := Vector3.ZERO
+var _travel_pose := Vector3.ZERO
 var _at_ease := 0.
 var _pivot_weight := 0.
 var _replant := false
@@ -384,6 +394,7 @@ func setup(rig: Node3D, model := "hero") -> void:
 		return
 	_rig = rig
 	_rest_pose = REST_POSE.get(model, Vector3.ZERO)
+	_travel_pose = TRAVEL_POSE.get(model, Vector3.ZERO)
 	_last = rig.global_position
 	# Broader rigs set their feet farther apart and absorb a deeper stop.
 	_heft = smoothstep(.89, 1.32, rig.scale.x)
@@ -1524,11 +1535,18 @@ func animate(
 		- flinch * 0.31
 		+ breath * 0.018
 	)
-	var shoulder_swing := stride * (.163 - mass * .068)
+	var gait := Vector3.ZERO
+	if not riding and not _swimmer:
+		var freedom := (1. - _work) * (1. - fallen) * (1. - charge) * (1. - attack) * (1. - support.weight)
+		if leap:
+			freedom *= 1. - leap.clearance_weight()
+		gait = _travel_pose * freedom
+	lean += gait.x * longitudinal * _move
+	var shoulder_swing := stride * (.163 - mass * .068 + gait.y)
 	var twist := shoulder_swing + posture.y + job.spine.y * _work + flinch * 0.17
 	var roll := (
 		posture.z
-		- 0.048 * sway
+		- (.048 + gait.z) * sway
 		+ flinch * 0.14
 		+ shift * (.019 + .015 * mass)
 		+ job.spine.z * _work
@@ -1551,7 +1569,7 @@ func animate(
 		+ flinch * 0.096
 	)
 	var offset := Vector3(
-		-(.046 + .009 * mass) * sway + (.047 - .011 * mass) * shift,
+		-(.046 + .009 * mass + gait.z) * sway + (.047 - .011 * mass) * shift,
 		-drop,
 		attack * clampf(posture.x * .72, -.04, .19) - flinch * 0.122
 	)
