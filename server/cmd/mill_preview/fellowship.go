@@ -490,12 +490,7 @@ func (f *fieldSession) startLeg(r *fellowshipRun, s fellowStop) {
 }
 
 func guideClearance(from, to, obstacle point) float64 {
-	ray := to.sub(from)
-	if length := along(ray, ray); length > 0 {
-		t := max(0., min(1., along(ray, obstacle.sub(from))/length))
-		return obstacle.dist(from.add(ray.mul(t)))
-	}
-	return obstacle.dist(from)
+	return obstacle.dist(closestOnSegment(from, to, obstacle))
 }
 
 func (f *fieldSession) guideStepAround(from, destination, obstacle point, step float64) point {

@@ -24,6 +24,15 @@ func (a point) toward(b point, d float64) point {
 	return b
 }
 
+func closestOnSegment(from, to, obstacle point) point {
+	ray := to.sub(from)
+	if length := along(ray, ray); length > 0 {
+		t := max(0., min(1., along(ray, obstacle.sub(from))/length))
+		return from.add(ray.mul(t))
+	}
+	return from
+}
+
 type fieldRect struct {
 	point
 	W float64 `json:"w"`

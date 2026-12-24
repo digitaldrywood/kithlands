@@ -33,12 +33,15 @@ func (f *fieldSession) patrolAssistIDs(i int) ([]string, bool) {
 		if ally.HP <= 0 || ally.Returning || ally.Chasing || f.wardedPatrol(ally) {
 			continue
 		}
-		radius := max(patrolAssistRange, f.patrolReach(ally.ID, f.combatSpec(ally.fieldEnemy).Aggro))
 		if !f.mesh.clear(ally.point, here) {
 			continue
 		}
-		if ally.dist(here) > radius {
-			if ally.dist(approach) > radius || !f.mesh.clear(ally.point, approach) {
+		detection := f.detectionRange(ally.ID, group, f.combatSpec(ally.fieldEnemy).Aggro)
+		linked := max(patrolAssistRange, detection)
+		if ally.dist(here) > linked {
+			crossing := closestOnSegment(here, approach, ally.point)
+			intercept := ally.dist(crossing) <= detection && f.mesh.clear(ally.point, crossing)
+			if !intercept && (ally.dist(approach) > linked || !f.mesh.clear(ally.point, approach)) {
 				continue
 			}
 			risk = true

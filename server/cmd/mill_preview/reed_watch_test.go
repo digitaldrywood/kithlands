@@ -473,3 +473,56 @@ func TestReedWatchAssistWarning(t *testing.T) {
 	f.Target = ""
 	check(0)
 }
+
+func TestReedWatchCrossing(t *testing.T) {
+	f, bat, thief := reedWatch(t, 3)
+	f.warp(point{65, 34})
+	bat.point = point{40, 37}
+	thief.point = point{56, 34}
+	bat.Pause, thief.Pause = .7, .7
+	f.selectTarget(bat.ID)
+	start := f.anchor()
+	end := bat.toward(start, f.approachReach())
+	if thief.dist(start) <= patrolAssistRange || thief.dist(end) <= patrolAssistRange {
+		t.Fatal("expected both endpoints outside linked range")
+	}
+	aim := f.frame(false).Focus
+	if aim == nil || !aim.ApproachRisk || !slices.Equal(aim.AssistIDs, []string{thief.ID}) {
+		t.Errorf("no warning for crossing the thief's detection radius: %+v", aim)
+	}
+	if f.inBattle() || f.anchor() != start || len(f.path) != 0 {
+		t.Fatal("inspection moved the party or triggered combat")
+	}
+	f.engage(bat.ID)
+	for range 60 {
+		pulse(f, fieldCommand{})
+		if thief.Chasing && !bat.Chasing {
+			t.Logf("intercepted at %.2f m from thief and %.2f m from bat", thief.dist(f.anchor()), bat.dist(f.anchor()))
+			return
+		}
+	}
+	t.Fatal("thief did not intercept on approach")
+}
+
+func TestReedWatchPassingOutsideDetection(t *testing.T) {
+	f, bat, thief := reedWatch(t, 3)
+	f.mesh = makeMesh([]fieldRect{{point: point{50, 38}, W: 30, D: 30}}, nil)
+	f.warp(point{50, 48})
+	bat.point = point{50, 27}
+	thief.point = point{56, 38}
+	f.selectTarget(bat.ID)
+	if aim := f.frame(false).Focus; aim == nil || aim.ApproachRisk || len(aim.AssistIDs) != 0 {
+		t.Fatalf("idle patrol used linked range before the pull: %+v", aim)
+	}
+	thief.X = 54
+	if aim := f.frame(false).Focus; aim == nil || !aim.ApproachRisk || !slices.Equal(aim.AssistIDs, []string{thief.ID}) {
+		t.Fatalf("missing warning inside ordinary detection: %+v", aim)
+	}
+	f.mesh = makeMesh([]fieldRect{{point: point{50, 38}, W: 30, D: 30}}, []fieldRect{{point: point{52, 38}, W: 1, D: 7}})
+	if !f.mesh.clear(f.anchor(), thief.point) || !f.mesh.clear(f.anchor(), bat.point) {
+		t.Fatal("expected both enemies visible before approach")
+	}
+	if aim := f.frame(false).Focus; aim == nil || aim.ApproachRisk || len(aim.AssistIDs) != 0 {
+		t.Fatalf("patrol could not see through the wall: %+v", aim)
+	}
+}
