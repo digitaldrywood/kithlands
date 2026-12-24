@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 24 · Clearing the arena edge
+
+[Matched Mac frames](proofs/expedition-parapets-FbNjSUgs/arena.webp) and [close views](proofs/expedition-parapets-FbNjSUgs/close.webp) show the old wall on the left and the lowered stones on the right. The comparison freezes each encounter and switches the cutaway off and on. The near edge of Snap of Winter and Shattered Chime is easier to see around the party’s feet. Warnings still end at the playable floor. [Four views of Bell of Dusk](proofs/expedition-parapets-FbNjSUgs/orbit.webp) use the same paused fight at quarter turns. Tall walls and low walls each share one material between both dungeons. Their shadows and collision boundaries stay in place.
+
+Ran `godot --headless --path godot --script "$PWD/scripts/field_region_climate_test.gd"` and repeated with `--rendering-method gl_compatibility`. Each run checked 72 climate samples and the four wall batches. The first embedded Metal Belfry comparison reported resources still held on immediate exit. Repeating all three phases with scene teardown and six frames to release resources produced no leak report. [Chrome](proofs/expedition-parapets-FbNjSUgs/chrome.webp) passed `node client/e2e/expedition-party-battle.mjs 25142 --court --briar` for all three impact positions and radii. All 880 client tests and the client build passed.
+
 ## December 24 · Reading the court and belfry
 
 [Vesper](proofs/expedition-court-qCEmQW8l/vesper.webp) marks Briar Circle, Wildfire and Snap of Winter with green thorns, amber points and blue snowflakes. The rows compare Chrome before and after, then the new Metal build. [The Belfry Queen](proofs/expedition-court-qCEmQW8l/belfry.webp) uses bells, shards and skulls on Metal. The party needed active attacks and guards to reach Final Toll on the second run. Foreground masonry can hide the near edge of a cast and a hero’s feet, visible in the frost and shard captures.

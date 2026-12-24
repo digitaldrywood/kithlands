@@ -519,6 +519,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] A visually impressive combat encounter · [Tideglass surge and splash](proofs/expedition-rupture/README.md)
 - [x] [Prevent nearby residents from obscuring the hero](EXPEDITION_PROGRESS.md#december-17--landing-near-residents) after a jump and keep hidden hosts out of picking.
 - [x] [Clear shop awnings during jumps](EXPEDITION_PROGRESS.md#december-17--shop-awnings) at the low camera angle in Mira, Kest and Oren’s starter settlements.
+- [x] [Clear dungeon walls around party members](EXPEDITION_PROGRESS.md#december-24--clearing-the-arena-edge) during Snap of Winter and Shattered Chime.
 - [x] [Clear obstructing Heartwood trunks](EXPEDITION_PROGRESS.md#december-17--heartwood-camera-clearance) at a low camera angle during Vesper’s cast, stagger and recovery.
 - [x] [Keep pearls solid on close passes without changing party sightlines](EXPEDITION_PROGRESS.md#december-18--whale-nursery-pearls) · [Glasshouse pearl beds](EXPEDITION_PROGRESS.md#december-20--glasshouse-pearl-beds)
 - [x] An adjustable cinematic gameplay camera. Verify [foreground fountain clearance](EXPEDITION_PROGRESS.md#december-17--hearthvale-fountain) with the same mounted position and camera drag.
