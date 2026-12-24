@@ -25,7 +25,7 @@
     "ward": [{"name":"Granite","detail":"Take 5% less damage from heavy hits","kind":"heavy","value":0.05},{"name":"Hold fast","detail":"Extend Bulwark by 0.6 seconds","kind":"guard","value":0.6}],
     "chain": [{"name":"Far sight","detail":"+4% damage from at least 4 m away","kind":"far","value":0.04},{"name":"Fletching","detail":"+8% damage to full-health foes","kind":"ambush","value":0.08}],
     "barrier": [{"name":"Distill","detail":"Primary heal costs 10% less mana","kind":"cost","value":0.1},{"name":"Glass veil","detail":"Extend the party ward by 0.6s","kind":"veil","value":0.6}],
-    "frost": [{"name":"Rime","detail":"Extend your freeze by 0.4s","kind":"freeze","value":0.4},{"name":"Icebreaker","detail":"+6% damage to stunned, rooted or casting foes","kind":"control","value":0.06}],
+    "frost": [{"name":"Rime","detail":"Extend freeze by 0.4s, or 0.16s against elites","kind":"freeze","value":0.4},{"name":"Icebreaker","detail":"+6% damage to stunned, rooted or casting foes","kind":"control","value":0.06}],
     "bloom": [{"name":"Root surge","detail":"+7% Briar bloom damage","kind":"bloom","value":0.07},{"name":"Dewfall","detail":"+4% healing","kind":"restore","value":0.04}],
     "leech": [{"name":"Red tide","detail":"Drain 12% more health with Dusk draw and Eclipse","kind":"siphon","value":0.12},{"name":"Ebb","detail":"Take 5% less damage from heavy hits","kind":"heavy","value":0.05}]
   },
@@ -638,7 +638,7 @@
     ]},
     "frost":{"slot":6,"melee":true,"nodes":[
       {"name":"Ice edge","detail":"Deal #% more damage from less than 4 m away.","kind":"close","value":0.05},
-      {"name":"Deep winter","detail":"Cold snap freezes enemies for #s longer.","kind":"freeze","value":0.3}
+      {"name":"Deep winter","detail":"Cold snap lasts #s longer. Elites take 40% of this bonus.","kind":"freeze","value":0.3}
     ],"branches":[
       {"name":"Rimeguard","nodes":[
         {"name":"Thin ice","detail":"Your primary skill costs #% less mana.","kind":"cost","value":0.08},
@@ -648,7 +648,7 @@
         {"name":"Still blood","detail":"Below half health, take #% less damage per hit.","kind":"resolve","value":0.04},
         {"name":"Razor ice","detail":"Deal #% more damage to stunned, rooted or casting foes.","kind":"control","value":0.05},
         {"name":"Snow cloak","detail":"Generate #% less threat when dealing damage.","kind":"threat","value":0.09},
-        {"name":"Snowbank","detail":"Cold snap freezes enemies for #s longer.","kind":"freeze","value":0.15},
+        {"name":"Snowbank","detail":"Cold snap lasts #s longer. Elites take 40% of this bonus.","kind":"freeze","value":0.15},
         {"name":"Glass blade","detail":"Your primary attack deals #% more damage.","kind":"spark","value":0.02},
         {"name":"Cold steel","detail":"Deal #% more damage from less than 4 m away.","kind":"close","value":0.04},
         {"name":"Fresh snow","detail":"Deal #% more damage to foes at full health.","kind":"ambush","value":0.05},
@@ -683,7 +683,7 @@
         {"name":"Icebound","detail":"Deal #% more damage while guarded.","kind":"shielded","value":0.05},
         {"name":"Tundra","detail":"Take #% less damage from heavy blows.","kind":"heavy","value":0.04},
         {"name":"Whiteout","detail":"Deal #% more damage to stunned, rooted or casting foes.","kind":"control","value":0.05},
-        {"name":"Snowmelt","detail":"Cold snap freezes enemies for #s longer.","kind":"freeze","value":0.15},
+        {"name":"Snowmelt","detail":"Cold snap lasts #s longer. Elites take 40% of this bonus.","kind":"freeze","value":0.15},
         {"name":"Frost bite","detail":"Deal #% more damage to foes at or below one third health.","kind":"wound","value":0.05},
         {"name":"Deep drift","detail":"Below half health, take #% less damage per hit.","kind":"resolve","value":0.04},
         {"name":"Permafrost","detail":"Deal #% more damage to stunned, rooted or casting foes.","kind":"control","value":0.04},
