@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 23 · Reversing a mounted turn
+
+At d319bc88 the [Metal turn sequence](proofs/expedition-tail-AfDEO7vY/reversal.webp) shows the drake, lynx, moonclaw and nightfin before reversing and at frames 9, 16, 25 and 46 at 60 Hz. The mount stays centered to show the tail changing direction along its length. The second joint follows the root by 69–70 ms. The third joint on the lynx and nightfin follows by 135–139 ms. The headless field_jump_test.gd runs with --tail-settle, --lynx-tail and --canter-lead passed at 30, 60 and 120 Hz. These are isolated mounts without riders.
+
 ## December 23 · The winch and the sluice
 
 At 08cf1eeb the [Sunken winch](proofs/expedition-salvage-aoSLgdmX/isle6.webp) winds a rope around a wooden drum above a mineral bucket. The [Slag sluice](proofs/expedition-salvage-aoSLgdmX/isle10.webp) drops glowing clinker down a grated chute. The upper rows show Metal and the lower rows show Chrome. Both leave the interaction pad open. The browser downloads the two meshes with the Confluence. Rebuild them with art/frontier_salvage.py. The tile test checks machine and chest bounds, standing height and contact shading.
