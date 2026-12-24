@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 24 · Kiln newt knees
+
+[Original and fitted strides](proofs/expedition-newt-knees-ZI4xOgAU/stride.webp) alternate the old rigid limbs and new continuous skin at six poses on Metal. The old thigh ended in an eleven-sided cap and the shin began on a different ten-sided plane. A single tapered surface now runs from hip to ankle. Blender writes the knee influence into the first texture coordinate. Godot rotates a midpoint bone halfway to the shin so the joint holds its shape at full flex. The existing solver still places the webbed feet. The GLB grew by 8,336 bytes.
+
+The initial two-bone version retained 77.56% of the sampled resting diameter at the deepest bend. The final model held at least 94.28% across the sampled rings on four legs, three sizes and two mirrored slopes. The checks compare opposing vertices and verify that the distal skin follows the ankle within 1 mm. Run `godot --headless --path godot --script "$PWD/scripts/field_bank_test.gd" -- --newt-knees` for the focused test. The full bank, patrol and creature contact scripts passed, including 1,127 patrol mesh comparisons.
+
+[Turning and biting at the bridge](proofs/expedition-newt-knees-ZI4xOgAU/turn.webp) pairs Metal above Chrome for each set of four poses. At 215041f7 use `FIELD_PROFILE=1 FIELD_NEWT_FIT=knees` with the native profile and `FIELD_NEWT_FIT=knees node client/e2e/expedition-benchmark.mjs PORT` against a separate profile export. The 16 camera samples, including controls with the bend disabled, agreed within 0.000001. Chrome still shows darker upper legs. All 880 client tests, the production client build and the outstanding server suite passed.
+
 ## December 24 · Clearing the arena edge
 
 [Matched Mac frames](proofs/expedition-parapets-FbNjSUgs/arena.webp) and [close views](proofs/expedition-parapets-FbNjSUgs/close.webp) show the old wall on the left and the lowered stones on the right. The comparison freezes each encounter and switches the cutaway off and on. The near edge of Snap of Winter and Shattered Chime is easier to see around the party’s feet. Warnings still end at the playable floor. [Four views of Bell of Dusk](proofs/expedition-parapets-FbNjSUgs/orbit.webp) use the same paused fight at quarter turns. Tall walls and low walls each share one material between both dungeons. Their shadows and collision boundaries stay in place.
