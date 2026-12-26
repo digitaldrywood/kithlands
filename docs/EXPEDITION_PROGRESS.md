@@ -1,5 +1,21 @@
 # Expedition production ledger
 
+## December 26 · Equipment from wildlife
+
+At cc874cfd ordinary bat, slime and wolf patrols above level three roll equipment at 3% instead of 6%. Uncommon gear accounts for 0.95 percentage points and rare gear for 0.05. A level four ordinary goblin still has 6% equipment odds. Local species that reuse a patrol kind share its rate. Starter gear, coins, potions, elites, bosses, quest rewards and existing piles retain their own rules. The multiplier is ordinaryGearPercent in shared/field_combat.json.
+
+The Classic community tables vary sharply even in Elwynn Forest. The [Forest Spider](https://keldurn.com/en/classic/db/npc/30-forest-spider) lists materials and bags without a weapon or armor entry. The [Kobold Miner](https://keldurn.com/en/classic/db/npc/40-kobold-miner) lists a 4% mining mallet alongside generic equipment. The [Defias Bandit](https://keldurn.com/en/classic/db/npc/116-defias-bandit) has a different spread of weapons and armor. These are examples from community data. The rates in Kithlands are design choices that keep a chance of upgrades when hunting animals.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(CorpseOdds|WildlifeCoins|FirstPartyCrossing|SoloFerryJourney|DiveForecast|FerryBank.*|NightFerry)$'. Eight cases each replay 100,000 kills using the same random stream. Ordinary level four bats, level five slimes and level six wolves each produced 3,017 pieces, including 946 uncommon and 64 rare. Level four goblins produced 6,013. Both elite samples produced 19,958. On the level three landing with seed 2048 idle wedge and column formations wiped while spread lost one member. This covers a controlled route. Actual upgrades per hour through later regions remain open.
+
+## December 26 · Palms above Saffron Quay
+
+Blender 4.2.2 rebuilt the [date palm](proofs/expedition-quay-h5Zanq/palm.webp) from art/sunwash.py. Each of the fifteen fronds carries two runs of eighteen tapered leaflets. The trunk retains old leaf bases. Geometry grew from 2,536 to 2,988 triangles and the GLB grew by 35,260 bytes. Index and attribute buffers matched on every other mesh. Date palms now use the moving canopy with camera clearance and the shorter fans use the low plant material. At [Saffron Quay](proofs/expedition-quay-h5Zanq/quay.webp), masonry, dressed paving and market stalls now receive distinct outdoor finishes. The plaza keeps its authored pattern. [Vara](proofs/expedition-quay-h5Zanq/frost.webp) retains frost on exposed rock in fair weather, independently of fresh snow. Leaving Vara clears the effect on both material passes.
+
+Each grid shows the previous Mac build, updated Mac and updated Chrome from top to bottom. The columns show street view, close view and storm in the Delta, then sun, moon and snow for Vara. At 234a27f8 use FIELD_QUAY=1 for six views or FIELD_OUTCROPS=1 for 27. Run FIELD_PROFILE=1 scripts/expedition.command web with an isolated FIELD_PORT, then run node client/e2e/expedition-benchmark.mjs PORT with the selected flag. Use the same flag with FIELD_PROFILE=1 FIELD_BENCHMARK=1 PROFILE_OUT=PREFIX scripts/expedition.command mac --resolution 1280x720 and compare with node client/e2e/expedition-benchmark.mjs --compare-climate REPORT MAC_LOG PREFIX. Both sets matched all camera poses. The two renderers still differ in moonlight. Vara had a median brightness of 60 on Chrome and 69 on Metal. The frost restores surface detail without closing the wider lighting review.
+
+The climate test passed 72 samples in each rendering mode. Embedded OpenGL now checks posed meshes after the first draw and projects all 27 gallery pedestals inside a fixed 1280×720 viewport. Both headless modes and embedded OpenGL passed. The client passed 880 tests and the production build.
+
 ## December 26 · Rigid cuffs during a swing
 
 At a0434ece the right palm follows the full rotation of the weapon handle. Only surfaces connected to the hand blend through the wrist. The old height weights pulled separate rings of metal with the fingers. The [Metal comparison](proofs/expedition-wrists-pJVpByEX/cuff.webp) shows Alden, Brin and Oren before and after. Raising the Frostblade ready angle kept the turn below the speed limit at 120 Hz. [Three Frostblades](proofs/expedition-wrists-pJVpByEX/frost.webp) show Fenn, Kest and Vara at frames 14, 28, 34 and 41.
