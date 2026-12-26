@@ -706,6 +706,9 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool, d
 		amount = f.afterWound(target, amount)
 	}
 	event := f.applyHealing(&f.Progress, source, target, amount)
+	if !passive {
+		f.healingThreat(source, -event.Amount)
+	}
 	if event.Amount != 0 {
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive, DrainedFrom: drainedFrom})
 	}

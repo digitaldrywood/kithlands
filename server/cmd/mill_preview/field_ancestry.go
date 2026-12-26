@@ -235,6 +235,7 @@ func (f *fieldSession) tideTick(dt float64) {
 				continue
 			}
 			event := f.applyHealing(&f.Progress, p.Owner, i, amount)
+			f.healingThreat(p.Owner, -event.Amount)
 			if event.Amount != 0 {
 				f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(p.Owner), Target: strconv.Itoa(i), Kind: "mend", Amount: event.Amount, Passive: true})
 			}

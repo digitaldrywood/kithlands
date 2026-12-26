@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Drawing attention with healing
+
+A healer posted eight metres behind the leader used to contribute zero threat. Combat heals now add half the actual health restored, reduced by threat talents and divided between living engaged enemies. Ordinary regeneration, potions, life drain and overhealing contribute nothing. Pursuit range and sight still apply. TestHealingThreat failed with zero threat before the change. It now checks a posted healer, a second attacker, an idle bystander, overhealing, technique healing, a tank regaining attention and a retreat beyond reach.
+
+In server run go test ./cmd/mill_preview -count=1 -run '^Test(HealingThreat|GuardPostThreat|PursuitHandoff.*|Daze.*|NightFerry|FerryBank|.*Threat.*|.*Mend.*|.*Tide.*|.*Nectar.*|.*Profile.*)$' and KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^Test(FirstPartyCrossing|NightFerryJourney|SoloFerryJourney|QuarryHoist.*|LandingPatrolEscape)$'. Both runs passed with 248 and 25 checks including subtests. Run node client/e2e/expedition-party-battle.mjs 26002 --trained-mend --touch. The browser showed one [incoming heal](proofs/expedition-heal-threat-vbDtfkHN/casting.webp) through handoff and Rook [recovered from 37 to 74 HP](proofs/expedition-heal-threat-vbDtfkHN/healed.webp). The server test verifies threat independently.
+
 ## December 26 · Ferry counter window
 
 A missed Bank rush left the wolf idle for 2.50 seconds and a missed Rigging dive left the bat idle for 2.95 seconds. The first swing now recharges during the stumble. Players retain 1.35 seconds against the wolf and 1.60 against the bat. Reaching a hero still requires closing the distance. The change applies only to openers with an explicit nextAttack. A landed attack or Daze keeps its own timing.

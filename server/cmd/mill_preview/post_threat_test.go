@@ -89,6 +89,54 @@ func TestPursuitHandoffFrontline(t *testing.T) {
 	}
 }
 
+func TestHealingThreat(t *testing.T) {
+	f, e := profileParty(t)
+	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)
+	f.warp(point{})
+	e.point, e.Chasing = point{X: 1.5}, true
+	post := point{X: -8}
+	f.command(fieldOrder{Mode: "guard", Hero: f.Lineup[healer], point: post})
+	for range 30 {
+		f.move(.1)
+	}
+	if f.Members[healer] != post || f.threatCandidate(e, healer) {
+		t.Fatal("idle healer should be outside formation")
+	}
+	f.Progress.HP[tank] -= 6
+	f.restoreHealth(tank, tank, 2, true, "")
+	f.heal(healer, tank, 30)
+	f.heal(healer, tank, 30)
+	if e.Threat[healer] != 2 || e.Threat[tank] != 0 || !f.threatCandidate(e, healer) || f.threatTarget(e, 0) != tank {
+		t.Fatal("expected only four points of actual healing to count", e.Threat)
+	}
+	add := &f.Foes[1]
+	if add.Chasing || add.Threat[healer] != 0 {
+		t.Fatal("healing attracted an idle patrol")
+	}
+	add.point, add.Chasing, add.HP = point{Z: 1}, true, 100
+	f.Progress.HP[tank] -= 8
+	f.techniqueHeal(healer, tank, 8)
+	if e.Threat[healer] != 4 || add.Threat[healer] != 2 {
+		t.Fatal("healing threat did not split across attackers", e.Threat, add.Threat)
+	}
+	add.Chasing = false
+	for range 5 {
+		f.Progress.HP[tank] -= 10
+		f.heal(healer, tank, 10)
+	}
+	if f.threatTarget(e, 0) != healer {
+		t.Fatal("uncontested healing should draw an unmarked enemy", e.Threat)
+	}
+	f.hit(e, tank, 10, "strike")
+	if f.threatTarget(e, 0) != tank {
+		t.Fatal("tank could not recover attention", e.Threat)
+	}
+	f.Members[healer] = point{X: -10}
+	if f.threatCandidate(e, healer) {
+		t.Fatal("healing bypassed pursuit range")
+	}
+}
+
 func TestPursuitHandoff(t *testing.T) {
 	f, e := profileParty(t)
 	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, nil)

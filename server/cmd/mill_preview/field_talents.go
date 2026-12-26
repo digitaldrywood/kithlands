@@ -895,6 +895,30 @@ func (f *fieldSession) damageThreat(i, amount int) float64 {
 	}
 	return threat
 }
+
+func (f *fieldSession) healingThreat(source, restored int) {
+	if restored <= 0 || f.Progress.HP[source] <= 0 {
+		return
+	}
+	count := 0
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.Chasing && e.HP > 0 && !e.Returning {
+			count++
+		}
+	}
+	if count == 0 {
+		return
+	}
+	share := float64(restored) * .5 * (1 - f.talent(source, "threat")) / float64(count)
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.Chasing && e.HP > 0 && !e.Returning {
+			e.Threat[source] += share
+		}
+	}
+}
+
 func (f *fieldSession) healingImpact(i, target, amount int, balance *talentFractions) int {
 	return f.healingImpactAt(i, target, f.Progress.HP[target], amount, balance)
 }

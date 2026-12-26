@@ -499,6 +499,7 @@ func (f *fieldSession) healPulse(source, target, amount int, pulse string) bool 
 		return false
 	}
 	event := f.applyHealing(&f.Progress, source, target, amount)
+	f.healingThreat(source, -event.Amount)
 	if event.Amount == 0 {
 		return false
 	}
