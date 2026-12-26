@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Request only the landscape reached by an authoritative expedition snapshot.
 ## Native builds and ordinary editor exports have all meshes on disk.
 const TERRAIN_TILE := 20
+const VALE_APPROACH := 230.
 const INDEX := "res://world_index.json"
 const CACHE := "user://landscapes/"
 var index: Dictionary = {}
@@ -161,7 +162,7 @@ func _check_ready() -> void:
 		bar.hide()
 		message.text = (
 			"The landscape could not be loaded."
-			if land_failed or assembling.has("region") else "Could not load the company."
+			if land_failed or assembling.has("region") or assembling.has("vale") else "Could not load the company."
 		)
 		retry.show()
 		retry.grab_focus()
@@ -232,6 +233,8 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		# The same verified archive loader handles the shared terrain and
 		# the individual hero packs. The creator never needs the terrain.
 		_assemble("region")
+		if absf(at.x) <= VALE_APPROACH:
+			_assemble("vale")
 		var ride: Dictionary = data.get("mount", {})
 		if ride.get("riding", false):
 			_assemble("mount_" + ride.model)

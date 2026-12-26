@@ -28,6 +28,7 @@ var region
 var frontier
 var wilderness
 var hud
+const MINT_BED := Vector3(-3.4, 0, 1.55)
 var mill: Node3D
 var wheel: Node3D
 var camp: Node3D
@@ -1378,7 +1379,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 		if id in region.story_bounds and id in state.available:
 			if Pick.story_object(camera, mouse, region.story_bounds[id], hud.touch):
 				distance = 0.
-		if id == "bench" and camp.is_visible_in_tree() and Pick.workbench(camera, mouse, camp.global_position, hud.touch):
+		if id == "bench" and camp and camp.is_visible_in_tree() and Pick.workbench(camera, mouse, camp.global_position, hud.touch):
 			distance = 0.
 		if sites[id].kind == "ferry" and region.ferry_hit(id, camera, mouse):
 			distance = 0.
@@ -1432,6 +1433,26 @@ func _field_pointer(dt: float, field_open: bool) -> void:
 	drops.focus_gathering(resources.has(site), resources.get(site, Vector3.ZERO), region.still_apparatus)
 
 
+func _prepare_vale() -> void:
+	mill = prop("mill")
+	for n in ["Earth", "Grove", "Basalt"]:
+		mill.find_child(n, true, false).hide()
+	wheel = mill.find_child("MillWheel", true, false)
+	camp = prop("camp", Vector3(-6, 0, -1.65))
+	herbs = prop("herbs", MINT_BED)
+	for sprig in herbs.get_children():
+		if sprig is MeshInstance3D:
+			preload("res://harvest_contact.gd").attach(sprig)
+	var lamp := OmniLight3D.new()
+	add_child(lamp)
+	lamp.position = Vector3(-6.48, 1.35, -1.17)
+	lamp.light_color = Color("ff983a")
+	lamp.light_energy = 1.5
+	lamp.omni_range = 2.5
+	weather.fit_valley(mill)
+	weather.fit_camp(camp)
+
+
 func setup_world(data: Dictionary) -> void:
 	# Android must not compile the default valley before the camera has
 	# followed the party into its actual starting region.
@@ -1448,23 +1469,6 @@ func setup_world(data: Dictionary) -> void:
 func prepare_world(data: Dictionary) -> void:
 	if region:
 		return
-	mill = prop("mill")
-	for n in ["Earth", "Grove", "Basalt"]:
-		mill.find_child(n, true, false).hide()
-	wheel = mill.find_child("MillWheel", true, false)
-	camp = prop("camp", Vector3(-6, 0, -1.65))
-	herbs = prop("herbs", Vector3(-3.4, 0, 1.55))
-	for sprig in herbs.get_children():
-		if sprig is MeshInstance3D:
-			preload("res://harvest_contact.gd").attach(sprig)
-	var lamp := OmniLight3D.new()
-	add_child(lamp)
-	lamp.position = Vector3(-6.48, 1.35, -1.17)
-	lamp.light_color = Color("ff983a")
-	lamp.light_energy = 1.5
-	lamp.omni_range = 2.5
-	weather.fit_valley(mill)
-	weather.fit_camp(camp)
 	world = data
 	for site in data.sites:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
@@ -1494,7 +1498,7 @@ func prepare_world(data: Dictionary) -> void:
 			if site.kind == "plant":
 				spot = point(site) + Vector3(0, 0.2, -1.2 if site.id == "plot" else -0.76)
 			elif site.id == "mint":
-				spot = herbs.position + Vector3.UP * 0.45
+				spot = MINT_BED + Vector3.UP * 0.45
 			elif site.kind == "fish":
 				spot = region.add_fishing_pool(site.id, point(site))
 			if site.kind in ["plant", "fish", "herbs"] or site.id == "mint":
@@ -1584,6 +1588,8 @@ func receive(data: Dictionary) -> void:
 			await get_tree().process_frame
 		link.warm_scene()
 		setup_world(data.world)
+	if not mill and absf(data.party[int(data.leader)].x) <= landscapes.VALE_APPROACH:
+		_prepare_vale()
 	if (
 		not state.is_empty()
 		and (state.party.size() < data.party.size() or data.level > state.level)
@@ -1835,7 +1841,8 @@ func receive(data: Dictionary) -> void:
 			marker.present(camera, site, objective, hud.touch, areas, head, cue, id == _hover_host)
 	if manual_study_site != study_site.get("id", ""):
 		manual_study_site = ""
-	herbs.visible = data.herbs
+	if herbs:
+		herbs.visible = data.herbs
 	bag.refresh(data)
 	trial.refresh(data, link.orders)
 	council.refresh(data)

@@ -5,7 +5,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -15,7 +20,13 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const buildPort = Number(process.argv[2]);
 assert(Number.isInteger(buildPort) && buildPort > 1023 && buildPort < 65536);
 const build = join(root, "client/tmp/expedition-" + buildPort);
+const vale = process.argv.includes("--vale");
 const hero = process.argv[3] ?? "fenn";
+const { region: shared, vale: valley } = JSON.parse(
+  readFileSync(join(build, "game/hero_index.json"), "utf8"),
+);
+assert.match(valley.hash, /^[a-f0-9]{64}$/);
+assert.notEqual(valley.hash, shared.hash);
 const music = process.argv.includes("--score-retry");
 const engine = process.argv.includes("--webkit") ? webkit : chromium;
 if (engine === webkit) assert(music, "Use --webkit with --score-retry");
@@ -35,6 +46,17 @@ const career = roster.find((founder) => founder.id === hero)?.trait;
 assert(career, "Supply a playable founder from field_roster.json");
 const dir = mkdtempSync(join(root, "client/tmp/return-" + hero + "-"));
 console.log(dir);
+if (vale) {
+  assert.equal(hero, "alden", "The ferry save uses Alden");
+  assert(
+    process.env.KITHLANDS_FERRY_FIXTURES,
+    "Run TestSoloFerryJourney with KITHLANDS_FERRY_FIXTURES first",
+  );
+  copyFileSync(
+    join(process.env.KITHLANDS_FERRY_FIXTURES, "closed.json"),
+    join(dir, "company.json"),
+  );
+}
 const server = spawn(
   join(build, "field"),
   [
@@ -62,7 +84,9 @@ try {
   ]);
   assert(Number(port) > 0);
   const base = "http://127.0.0.1:" + port;
-  for (const action of ["create:" + hero + ":" + career, "guide:seen"]) {
+  for (const action of vale
+    ? []
+    : ["create:" + hero + ":" + career, "guide:seen"]) {
     const result = await fetch(base + "/step?slot=1", {
       method: "POST",
       body: JSON.stringify({ action }),
@@ -106,7 +130,8 @@ try {
       return route.continue();
     });
   }
-  const region = worlds[hero];
+  const region = vale ? valley : worlds[hero];
+  const valeURL = base + "/packs/" + valley.hash + ".zip";
   const pack = base + "/packs/" + region.hash + ".zip";
   let requests = 0;
   if (timing) {
@@ -174,6 +199,8 @@ try {
     });
   }
   page.on("request", (r) => {
+    if (!vale && r.url() === valeURL)
+      errors.push("Vale pack requested in the starter homeland");
     if (r.url().endsWith("/kingfisher.webp"))
       errors.push("Incorrect startup landscape");
   });
@@ -203,6 +230,7 @@ try {
         maxHeight: 360,
         everyNthFrame: 1,
       });
+    if (vale && retry && run === "reload") await page.waitForTimeout(6000);
     if (tablet && run === "reload") {
       const menu = page.waitForResponse(
         (r) => r.ok() && new URL(r.url()).searchParams.get("list") === "1",
@@ -228,7 +256,10 @@ try {
     if (run === "cold") await page.goto(base + "/");
     else await page.reload();
     const saved = await (await first).json();
-    assert.equal(saved.story.id, hero);
+    if (vale) {
+      assert.equal(saved.party[saved.leader].hero_id, hero);
+      assert(saved.available.includes("weir_boat"));
+    } else assert.equal(saved.story.id, hero);
     const resumed = page.waitForResponse(
       (r) => r.url().startsWith(base + "/step?") && r.ok(),
       { timeout: 120000 },
@@ -242,7 +273,10 @@ try {
       assert.equal(requests, 1);
       await page.mouse.click(640, 390);
     }
-    assert.equal((await (await resumed).json()).story.id, hero);
+    const active = await (await resumed).json();
+    if (vale) assert.equal(active.party[active.leader].hero_id, hero);
+    else assert.equal(active.story.id, hero);
+    if (vale) assert.equal(requests, retry ? 2 : 1, run + " Vale downloads");
     if (layers) {
       console.log(run, (await layers).text(), musicRequests);
       assert.equal(musicRequests, 2, "Expected one retry and a cached reload");
@@ -326,9 +360,6 @@ try {
             snapshot.encoded > 0 && snapshot.encoded < snapshot.decoded / 2,
             "uncompressed game state",
           );
-        const { region: shared } = JSON.parse(
-          readFileSync(join(build, "game/hero_index.json"), "utf8"),
-        );
         const scenery = resources.filter(
           (r) => r.path === "/packs/" + shared.hash + ".zip",
         );
@@ -396,7 +427,7 @@ try {
     );
   }
   assert.equal(requests, retry ? 2 : 1);
-  if (retry) {
+  if (retry && !vale) {
     const digest = createHash("sha256")
       .update(Buffer.alloc(region.bytes))
       .digest("hex");
@@ -420,7 +451,11 @@ try {
     );
   }
   assert.deepEqual(errors, []);
-  console.log("PASS · Saved homeland, loading handoff and reload");
+  console.log(
+    "PASS · Saved",
+    vale ? "Vale" : "homeland",
+    "loading handoff and reload",
+  );
 } finally {
   server.kill();
   await closeProofBrowser(context, dir);

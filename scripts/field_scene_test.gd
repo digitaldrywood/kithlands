@@ -29,6 +29,7 @@ func _initialize() -> void:
 			quit(1)
 			return
 		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
+		_check(index.has("region") and index.has("vale"), "Missing common or Vale archive")
 		if index.has("region"):
 			var entry := load("res://expedition.gd") as Script
 			_check(entry != null and entry.can_instantiate(), "Cannot start before loading the region")
@@ -45,11 +46,24 @@ func _initialize() -> void:
 		for sheet in ["talents", "talent_icons"]:
 			var file := "res://gallery/%s.webp" % sheet
 			_check(not FileAccess.file_exists(file) and FileAccess.file_exists(file + ".preview"), "Expected preview only for " + sheet)
-		for id in index:
+		var packs := index.keys()
+		if packs.has("vale"):
+			packs.erase("vale")
+			packs.append("vale")
+		for id in packs:
 			if id.begins_with("mount_"):
 				_check(not FileAccess.file_exists("res://assets/%s.glb.import" % id), "Still in core " + id)
 			var archive := args[0].path_join(str(index[id].hash) + ".zip")
 			_check(FileAccess.get_sha256(archive) == index[id].hash, archive)
+			if id == "vale":
+				var vale := ZIPReader.new()
+				_check(vale.open(archive) == OK, archive)
+				for file in vale.get_files():
+					_check(not FileAccess.file_exists("res://" + file), "Vale asset already mounted " + file)
+				vale.close()
+				_check(ResourceLoader.exists("res://assets/region.glb"), "Common field missing before Vale")
+				var region := load("res://region.gd") as Script
+				_check(region != null and region.can_instantiate(), "Cannot load region before Vale")
 			_check(ProjectSettings.load_resource_pack(archive, false), "Cannot mount " + id)
 	for file in deferred:
 		var asset := load("res://" + file)

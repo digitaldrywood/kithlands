@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Vale scenery on arrival
+
+The shared landscape archive fell from 13,514,012 to 11,454,436 bytes. The mill, mint, camp and Vale terrain now travel in their own 2,059,598 byte archive. A player who visits the Vale still downloads those models. In headless Chrome, expedition-return.mjs fenn --tablet with 60 ms latency and 2.5 MB/s transferred 37,500,554 bytes [before](proofs/expedition-vale-vbDtfkHN/before2611.webp) and 35,460,174 [after](proofs/expedition-vale-vbDtfkHN/after2611.webp). First reveal moved from 26.56 s to 25.40 s in this pair. Reload was about 12 s for both. This is one simulation, not a physical tablet benchmark.
+
+Run expedition-council.mjs 25606 alden --keyboard --vale-return for the [return to camp](proofs/expedition-vale-vbDtfkHN/arrival.webp). The homeland requested no Vale archive and the crossing requested one. With TestSoloFerryJourney fixtures, expedition-return.mjs 25606 alden --vale --timing transferred 35,076,762 bytes on [first arrival](proofs/expedition-vale-vbDtfkHN/vale2608.webp) and 291,265 on reload. The archive checks covered 463 models and the scene test decoded 47 scenes. All nine Mac creation and reload checks passed.
+
+The --vale --retry test substituted a corrupted archive. Retry restored the field. Reload after six seconds reused the archive, but immediate reload sometimes requested it again even after a valid copy appeared in browser storage. The cause remains open.
+
+TestMountSavings now buys the mount without relying on a potion sale. With seed 42 the party earned 30 gold by recruitment and reached 145 after Vale trades. Buying a 100 gold mount left 45 and the purchase survived reload.
+
 ## December 26 · Grounding a stunned bat
 
 The bat kept flapping about 40 cm over the road after a missed dive. The wings now flare on descent and fold back while the feet settle. The body pitches around the toes through a flinch. The bat spreads its wings again during the last 0.38 seconds of the stun. Reduced motion softens the flare. Damage, timing and recovery windows are unchanged.

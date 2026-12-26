@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 # expedition needs these, but character creation and the gallery do not.
 FIELD = [
     *(f"assets/{name}.glb" for name in (
-        "mill", "camp", "herbs", "region", "civic", "specimens", "hedgerow", "artisan",
+        "region", "civic", "specimens", "hedgerow", "artisan",
         "archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
         "reef_mantis", "river_crowns", "sentinels", "slime", "sovereigns", "wolf",
         "buried", "region_vault", "verge", "crop", "plot",
@@ -26,6 +26,11 @@ FIELD = [
     "surfaces/strandline.png",
     "surfaces/leaflets.png",
     "assets/origin_base.scn",
+]
+VALE = [
+    "assets/mill.glb",
+    "assets/camp.glb",
+    "assets/herbs.glb",
     "assets/valley_tiles.scn",
 ]
 
@@ -51,7 +56,7 @@ def bundle(game: Path, names: list[str]) -> bytes:
                 entry = ZipInfo(file, (2000, 1, 1, 0, 0, 0))
                 entry.external_attr = 0o100644 << 16
                 # The field scenes already have compressed seek blocks.
-                stored = names == FIELD and file.endswith(".scn")
+                stored = names in (FIELD, VALE) and file.endswith(".scn")
                 archive.writestr(entry, body, compress_type=ZIP_STORED if stored else ZIP_DEFLATED)
     return data.getvalue()
 
@@ -70,6 +75,7 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     specimens = Path(__file__).resolve().parents[1] / "godot/specimens"
     packs["specimen_art"] = [f"specimens/{file.name}" for file in sorted(specimens.glob("*.webp"))]
     packs["region"] = FIELD
+    packs["vale"] = VALE
     return packs
 
 

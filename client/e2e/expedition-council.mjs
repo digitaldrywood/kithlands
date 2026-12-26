@@ -72,7 +72,9 @@ assert([0, 1, 2, 3].includes(localStop));
 const firstOffer = process.argv.includes("--first-offer");
 const mounted = process.argv.includes("--mounted");
 const veteran = process.argv.includes("--veteran");
-const homecoming = veteran || process.argv.includes("--homecoming");
+const valeReturn = process.argv.includes("--vale-return");
+const homecoming =
+  veteran || valeReturn || process.argv.includes("--homecoming");
 const bench = process.argv.includes("--bench");
 const hints = process.argv.includes("--hints");
 const promise = ["waiting", "reunion"].find((s) =>
@@ -219,6 +221,16 @@ async function run() {
   });
   page = context.pages()[0];
   const errors = [];
+  let valleyRequests = 0;
+  if (valeReturn) {
+    const { vale } = JSON.parse(
+      readFileSync(join(build, "game/hero_index.json"), "utf8"),
+    );
+    page.on("request", (request) => {
+      if (request.url() === base + "/packs/" + vale.hash + ".zip")
+        valleyRequests++;
+    });
+  }
   page.on("pageerror", (e) => {
     if (!errors.length) console.error((e.stack ?? e.message).slice(0, 800));
     errors.push(e.message);
@@ -2144,6 +2156,21 @@ async function run() {
         await press("Escape");
         await shot("dismissed");
       }
+    }
+    if (valeReturn) {
+      assert.equal(valleyRequests, 0);
+      const home = frame(
+        (f) => !f.story?.id && Math.abs(f.party[f.leader].x) < 100,
+        30000,
+      );
+      await press("1");
+      await home;
+      await frame(
+        (f) => !f.story?.id && Math.abs(f.party[f.leader].x) < 100,
+        30000,
+      );
+      await shot("vale");
+      assert.equal(valleyRequests, 1);
     }
     assert.deepEqual(errors, []);
     console.log("PASS", hero, "homecoming");

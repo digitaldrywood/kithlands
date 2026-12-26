@@ -24,6 +24,8 @@ func _ready() -> void:
 
 
 func _scene(id: String) -> String:
+	if id == "vale":
+		return "res://assets/valley_tiles.scn"
 	if id == "specimen_art":
 		return "res://specimens/mint.webp.import"
 	if id == "talent_art":

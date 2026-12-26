@@ -70,23 +70,30 @@ func check_heroes(directory: String) -> void:
 	var index: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://hero_index.json")
 	)
-	check(index.has("region"), "Missing common field archive")
-	if index.has("region"):
-		var entry: Dictionary = index.region
+	var vale_models := ["mill", "camp", "herbs"]
+	for id in ["region", "vale"]:
+		check(index.has(id), "Missing field archive " + id)
+		if not index.has(id):
+			continue
+		var entry: Dictionary = index[id]
 		var path := directory.path_join(str(entry.hash) + ".zip")
 		check(FileAccess.get_sha256(path) == entry.hash, path)
 		check(FileAccess.open(path, FileAccess.READ).get_length() == entry.bytes, path)
 		var field := ZIPReader.new()
 		check(field.open(path) == OK, path)
 		var files := field.get_files()
-		var models := [
-			"mill", "camp", "herbs", "region", "civic", "specimens", "hedgerow", "artisan", "archivist", "bat",
+		var models := vale_models if id == "vale" else [
+			"region", "civic", "specimens", "hedgerow", "artisan", "archivist", "bat",
 			"boss", "goblin", "kiln_newt", "menagerie", "reef_mantis", "river_crowns", "sentinels",
 			"slime", "sovereigns", "wolf", "buried", "region_vault", "verge", "crop", "plot"
 		]
-		var surfaces := ["pelt", "lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]
-		var tracks := ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]
-		var scenes := ["origin_base", "valley_tiles"]
+		var surfaces := [] if id == "vale" else ["pelt", "lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]
+		var tracks := [] if id == "vale" else ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]
+		var scenes := ["valley_tiles"] if id == "vale" else ["origin_base"]
+		if id == "region":
+			check(not files.has("assets/valley_tiles.scn"), "Vale terrain in common archive")
+			for model in vale_models:
+				check(not files.has("assets/%s.glb.import" % model), "Vale model in common archive " + model)
 		for model in models:
 			check(files.has("assets/%s.glb.import" % model), "Missing field model " + model)
 		for surface in surfaces:
@@ -96,11 +103,11 @@ func check_heroes(directory: String) -> void:
 		for scene in scenes:
 			check(files.has("assets/%s.scn" % scene), "Missing scene " + scene)
 		var expected := 2 * (models.size() + surfaces.size() + tracks.size()) + scenes.size()
-		check(files.size() == expected, "Unexpected shared field archive entries")
+		check(files.size() == expected, "Unexpected field archive entries in " + id)
 		check_archive_bytes(field)
 		field.close()
-		index.erase("region")
-		print("Verified ", files.size(), " shared field entries byte for byte")
+		index.erase(id)
+		print("Verified ", files.size(), " ", id, " entries byte for byte")
 	check(index.has("talent_art"), "Missing talent artwork")
 	if index.has("talent_art"):
 		var entry: Dictionary = index.talent_art
