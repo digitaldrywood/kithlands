@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · Cinder road ambush
+
+On [the bend](proofs/expedition-cinder-vbDtfkHN/bend.webp), Cinder pounce lands 0.95 seconds before Whistler’s volley. [From the south](proofs/expedition-cinder-vbDtfkHN/south.webp), the same level five party can draw just the wolf. Both Chrome captures start three metres from the wolf at different points in its patrol. Tess and Kest still ask for wolves. Neither requires the thief.
+
+The isolated level four fight with basic attacks originally ended at 64% minimum health. At the bend, ignoring both attacks cost one knockout. Active play and a slower response each used one counter and kept everyone standing with 64% minimum health. TestCinderRoadParty, TestCinderRoadSolo, TestCinderRoadLeap, TestCinderRoadLegacyPatrol and TestCinderRoadCrossing passed twice. They also check that an older roster keeps the health of the two neighbouring enemies, the leap survives a reload and a missed leap stuns the wolf.
+
+Vara fell on the return journey when the thief turned at x44. Extending the patrol to x48 left at least four seconds to engage the wolf alone after the eastern turn. Run KITHLANDS_DROVER=all go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v from server. Seed 2048 completed 335 encounters across nine founders without a wipe. Vara reached 3% health. With party and party:passive the trios finished 45 and 43 encounters at 68% and 38% minimum health. The patrols have fixed levels and identical routes for all party sizes.
+
 ## December 25 · The drovers’ pay
 
 Tess’s [new turn-in](proofs/expedition-drovers-vbDtfkHN/terms-shot.webp) and [receipt](proofs/expedition-drovers-vbDtfkHN/terms-enter.webp) show 34 XP and 21 gold for a level five party. The [previous offer](proofs/expedition-drovers-vbDtfkHN/prior-shot.webp) still pays the [promised rare leg armor](proofs/expedition-drovers-vbDtfkHN/prior-enter.webp). Both Chrome runs used isolated copies with all five wolves defeated. The opening six-quest route awards gloves, boots and a belt. The wolf hunt still leads to Linn and the two toll receipts.

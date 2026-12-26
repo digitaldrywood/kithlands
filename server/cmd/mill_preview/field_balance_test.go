@@ -338,3 +338,86 @@ func TestUndertowPractice(t *testing.T) {
 		}
 	}
 }
+
+func TestCinderRoadParty(t *testing.T) {
+	basicLow := 100
+	for _, mode := range []string{"basic", "active", "relaxed"} {
+		f := fresh(t)
+		f.unlock("rook")
+		f.unlock("mira")
+		f.Progress.XP = f.rules.Levels[3]
+		f.rest(&f.Progress)
+		wolf, thief := f.foe("scoria"), f.foe("saddle_thief")
+		if wolf == nil || thief == nil || wolf.Level != 4 || thief.Level != 4 {
+			t.Fatal("missing level four Cinder road patrol")
+		}
+		wolf.Z = -17
+		f.warp(point{36, -14})
+		for range 5 {
+			f.fight(combatStep)
+		}
+		if !liveBlast(wolf) || !liveBlast(thief) || wolf.Cast != "Cinder pounce" || thief.Cast != "Whistler’s volley" || wolf.Remaining >= thief.Remaining {
+			t.Fatal("missing staggered attacks", wolf.fieldCast, thief.fieldCast)
+		}
+		c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:" + wolf.ID}), low: 100, companionsOnly: mode == "basic", relaxed: mode == "relaxed"}
+		for c.ticks < 500 && c.v.Combat {
+			c.fight()
+		}
+		t.Logf("%s low=%d downs=%d counters=%d ticks=%d wolf=%d thief=%d", mode, c.low, c.downs, c.counters, c.ticks, wolf.HP, thief.HP)
+		if mode == "basic" {
+			basicLow = c.low
+			if basicLow > 35 || c.counters != 0 {
+				t.Error("ignoring the ambush left the party too safe")
+			}
+		} else if c.low <= basicLow || c.downs != 0 || c.counters == 0 || wolf.HP > 0 || thief.HP > 0 {
+			t.Error("responding to the ambush failed to protect the party", mode)
+		}
+	}
+}
+
+func TestCinderRoadSolo(t *testing.T) {
+	f := fresh(t)
+	wolf, thief := f.foe("scoria"), f.foe("saddle_thief")
+	f.warp(point{36, -12})
+	for range 5 {
+		f.fight(combatStep)
+	}
+	if !liveBlast(wolf) || thief.Chasing {
+		t.Fatal("southern approach failed to isolate the wolf", wolf.point, thief.point)
+	}
+}
+
+func TestCinderRoadLeap(t *testing.T) {
+	checkPatrolDive(t, "scoria", "Cinder pounce")
+}
+
+func TestCinderRoadLegacyPatrol(t *testing.T) {
+	checkLegacyPatrol(t, "saddle_thief", "scoria", "briar")
+}
+
+func TestCinderRoadCrossing(t *testing.T) {
+	f := fresh(t)
+	wolf, thief := f.foe("scoria"), f.foe("saddle_thief")
+	for i := range f.Foes {
+		if &f.Foes[i] == thief {
+			for elapsed := 0.0; elapsed < 12 && !thief.Reverse; elapsed += combatStep {
+				f.Elapsed += combatStep
+				f.patrol(i, combatStep)
+			}
+		}
+	}
+	if !thief.Reverse {
+		t.Fatal("thief never reached the eastern turn")
+	}
+	wolf.Z = -17
+	f.warp(point{36, -14})
+	for elapsed := 0.0; elapsed < 4; elapsed += combatStep {
+		f.fight(combatStep)
+		if thief.Chasing {
+			t.Fatalf("only %.2f seconds to pull the wolf at the bend", elapsed)
+		}
+	}
+	if !wolf.Chasing {
+		t.Fatal("missed the wolf")
+	}
+}

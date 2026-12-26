@@ -1062,7 +1062,7 @@ func TestPatrolPartyAdvice(t *testing.T) {
 			if card == nil || card.Errand == nil || card.Errand.Status != "offer" || !strings.HasPrefix(card.Errand.Work, "Solo") || card.Errand.Work != q.PartyAdvice {
 				t.Fatalf("party of %d has no advice for %s", size, id)
 			}
-			if strings.Contains(q.PartyAdvice, "separated") != (id == "mine" || id == "levy") {
+			if strings.Contains(q.PartyAdvice, "separated") != (id == "mine" || id == "levy" || id == "drovers") {
 				t.Fatal("unexpected pair warning", id)
 			}
 			if !f.questAction("quest:accept:" + id) {

@@ -410,7 +410,7 @@
         "alternate": "slag_road",
         "objective": "Defeat three Briar Wolves at Wolf rise and two on Cinder road",
         "leads": ["Tor knows the scout who ties those three loops.", "Tor recognises the tooth marks on the badge. His old hound used to carry it."],
-        "description": "Someone is copying the scout’s whistle. Wolves come running when Tor answers.",
+        "description": "Someone is copying the scout’s whistle. Wolves come running when Tor answers. On Cinder road, draw the wolf south, out of range of the thief on the ridge.",
         "evidence": {"name": "Tin whistle", "icon": "charm", "gold": 5, "finding": "A paper strip inside lists six families and the food they need.", "ready": "Turn it over. That’s the scout’s trail mark on the back.", "coda": "Tor blows the scout’s call. Six lanterns answer along the ridge."},
         "coda": "Tor follows the wolves’ tracks until he hears the scout calling from the ridge.",
         "gold": 18,
