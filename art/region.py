@@ -956,16 +956,82 @@ def coppercaps(samples, name):
     bake(name)
 
 
-def props():
+def crossing():
     for i in range(13):
-        box(((i - 6) * 0.36, -0.085, 0), (0.349, 0.17, 4.19), pick(oak))
-    for s in [-1, 1]:
-        box((0, 0.68, 1.97 * s), (4.81, 0.16, 0.19), umber)
+        x = (i - 6) * 0.36
+        box((x, -0.085, 0), (0.349, 0.17, 4.19), pick(oak))
+        for s in (-1, 1):
+            shaft((x, -0.01, s * 1.64), (x, 0.007, s * 1.64), 0.032, steel, 6)
+    for z in (-1.62, 0, 1.62):
+        box((0, -0.29, z), (4.68, 0.25, 0.25), "402922")
+    for s in (-1, 1):
+        z = 1.97 * s
+        box((0, 0.68, z), (4.81, 0.16, 0.19), umber)
+        box((0, -0.22, z), (4.84, 0.23, 0.2), "58382a")
+        for end in (-1, 1):
+            for row in range(2):
+                box((end * 1.94, -0.56 + row * 0.155, s * 1.84),
+                    (0.78 - row * 0.08, 0.16, 0.78), masonry[row + 1])
+            box((1.07 * end, 0.34, z), (1.26, 0.12, 0.12), "67432d", pitch=end * 0.49)
+            box((0.52 * end, 0.34, z), (0.94, 0.105, 0.13), "573626", pitch=-end * 0.71)
         for x in (-2.17, 0, 2.17):
-            box((x, 0.27, 1.97 * s), (0.23, 1.24, 0.23), umber)
-            box((x, 0.86, 1.97 * s), (0.32, 0.11, 0.31), brass)
-            gem((x, 1.12, 1.97 * s), 0.14, 0.24, warm)
+            box((x, 0.13, z), (0.23, 1.52, 0.23), umber)
+            box((x, -0.38, z), (0.245, 0.5, 0.245), "30252a")
+            for y in (-0.15, 0.55, 0.79):
+                box((x, y, z), (0.26, 0.064, 0.26), steel)
+            for face_side in (-1, 1):
+                shaft((x, 0.55, z), (x, 0.55, z + face_side * 0.144), 0.028, brass, 6)
+            box((x, 0.86, z), (0.32, 0.11, 0.31), brass)
+            if s > 0 or x:
+                gem((x, 1.12, z), 0.14, 0.24, warm)
     bake("Crossing")
+
+
+def waymarks():
+    for sun in (True, False):
+        z = -1.97
+        cloth, trim = ("206375", "efb951") if sun else ("842f35", "b6c8d1")
+        box((0, 1.27, z), (0.16, 0.82, 0.16), umber)
+        for s in (-1, 1):
+            box((s * 0.33, 1.04, z), (0.86, 0.084, 0.11), umber, pitch=-s * 0.76)
+            for i in range(9):
+                x = s * (0.83 + i * 0.086)
+                length = 0.48 - abs(i - 4) * 0.072
+                fold = z + 0.129 + 0.03 * cos(i * 1.6)
+                box((x, 0.75 - length * 0.5, fold), (0.088, length, 0.039), cloth)
+                box((x, 0.75 - length, fold), (0.09, 0.04, 0.046), trim)
+            for x in (0.84, 1.5):
+                box((s * x, 0.69, z), (0.058, 0.19, 0.25), trim)
+        if sun:
+            for i in range(12):
+                a = i * tau / 12
+                box((cos(a) * 0.45, 1.66 + sin(a) * 0.45, z),
+                    (0.27 if i % 3 == 0 else 0.15, 0.052, 0.077), trim, pitch=a)
+            shaft((0, 1.66, z - 0.08), (0, 1.66, z + 0.08), 0.4, trim, 16)
+            shaft((0, 1.66, z - 0.1), (0, 1.66, z + 0.1), 0.335, cloth, 16)
+            for s in (-1, 1):
+                box((0, 1.66, z + s * 0.11), (0.37, 0.37, 0.033), trim, pitch=pi / 4)
+                gem((0, 1.66, z + s * 0.15), 0.094, 0.17, warm)
+        else:
+            for s in (-1, 1):
+                box((s * 0.32, 1.7, z), (0.78, 0.22, 0.14), "283040", pitch=s * 0.46)
+                for i in range(5):
+                    x = s * (0.31 + i * 0.116)
+                    box((x, 1.61 + i * 0.093, z), (0.62, 0.142, 0.098),
+                        slate[i], pitch=s * (0.52 + i * 0.13))
+                box((s * 0.46, 1.87, z), (0.91, 0.051, 0.155), trim, pitch=s * 0.63)
+            gem((0, 1.51, z), 0.244, 0.49, "1c1e2b")
+            gem((0, 1.91, z), 0.176, 0.184, "242133")
+            shaft((0.07, 1.91, z), (0.37, 1.84, z), 0.083, brass, 5, 0.012)
+            for s in (-1, 1):
+                gem((0.055, 1.96, z + s * 0.127), 0.034, 0.037, warm)
+                gem((0, 1.51, z + s * 0.22), 0.083, 0.154, trim)
+        bake("PilgrimDial" if sun else "RavenCrest")
+
+
+def props():
+    crossing()
+    waymarks()
     for j in range(10):
         a = tau * j / 10
         box((cos(a) * 1.2, 0.29, sin(a) * 1.2), (0.25, 0.58, 0.73), pick(masonry), a)

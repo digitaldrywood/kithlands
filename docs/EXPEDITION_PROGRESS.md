@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Recognizing the crossings
+
+[From the riverbank](proofs/expedition-bridges3124-vbDtfkHN/shore.webp), the original span is on the left. The new timber stringers carry the boards across the water, with four stone seats reaching the channel bed and iron collars on the posts. The clear lane is still 3.2 m wide. A brass sun and teal cloth mark [Pilgrim’s Crossing](proofs/expedition-bridges3124-vbDtfkHN/north.webp). Silver wings and red cloth identify [Ravenglass](proofs/expedition-bridges3124-vbDtfkHN/south.webp).
+
+Rebuild only kit() from art/region.py into an empty REGION_OUT using Blender 4.2.2 in background. Blender 5.3.1 retessellated the seven houses in a baseline export. The matching 4.2.2 export preserved all index and attribute buffers for the 44 unchanged meshes. The browser region pack grew by 19,475 bytes. In Chrome run node client/e2e/expedition-mount.mjs PORT --canter-bridge and repeat with --ravenglass. Both reached the far bank. The terrain test checked the thirteen planks, supports, crest clearance and 291,741 positions across the nine homelands. All 47 scenes decoded, the nine headless Mac checks and 880 client tests passed, and the client build and Prettier passed. The full headless field_jump_test.gd run also passed for the preceding riding change.
+
 ## December 26 · Riding over a deck edge
 
 On a 12 cm step the mount used to rise the full height in one frame at 30 Hz. The saddle now follows the area beneath the body. Each hoof still samples its own patch of ground. The toe can finish rotating as the gait changes without lifting a planted foot. A restored or unloaded deck clears the cached surface.

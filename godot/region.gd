@@ -55,6 +55,8 @@ const TIMBER := [
 	"Barn",
 	"Apothecary",
 	"Crossing",
+	"PilgrimDial",
+	"RavenCrest",
 	"Banner",
 	"Cache"
 ]
@@ -289,6 +291,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		)
 		if entry.kind == "StarfallShaft":
 			_mount_line(pose)
+		elif entry.kind == "Crossing":
+			place("PilgrimDial" if entry.z < 0 else "RavenCrest", entry.x, entry.z, 1., 0.)
 	for site in world.sites:
 		if site.get("wild", false):
 			continue

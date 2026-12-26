@@ -32,12 +32,13 @@ else
   });
 
 const bridge = process.argv.includes("--canter-bridge");
+const crossingZ = process.argv.includes("--ravenglass") ? 36 : -36;
 if (bridge) {
   const party = JSON.parse(readFileSync(save, "utf8"));
   party.marks["mount:" + (process.env.KITHLANDS_RIDER || "alden")] = 1;
   party.Members.forEach((member, index) => {
     member.x = -7 - index;
-    member.z = -36;
+    member.z = crossingZ;
   });
   writeFileSync(save, JSON.stringify(party));
 }
@@ -279,7 +280,7 @@ async function crossBridge() {
     for (let i = 0; i < 20; i++) {
       const state = await frame((f) => f.mount.riding);
       const rider = state.party[state.leader];
-      assert(Math.abs(rider.z + 36) < 1.6, "Left the crossing");
+      assert(Math.abs(rider.z - crossingZ) < 1.6, "Left the crossing");
       if (Math.abs(rider.x) < 3) onDeck = true;
       await shot("span-" + i, 0);
       if (rider.x > 5) {

@@ -212,6 +212,36 @@ func _repeat_land(region: REGION, id: String, chapter: Dictionary, water: bool) 
 	return second
 
 
+func _check_crossings(world: Dictionary, scenery: Node) -> void:
+	var spans: Array = world.decor.filter(func(item): return item.kind == "Crossing")
+	var deck := scenery.get_node_or_null("Crossing") as MeshInstance3D
+	if not deck or spans.size() != 2:
+		push_error("Expected both river crossings")
+		failed = true
+		return
+	var planks := {}
+	var piers := {}
+	for v: Vector3 in deck.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(v.z) < 1.6 and v.y > .01:
+			push_error("Blocked bridge lane")
+			failed = true
+			return
+		if absf(v.y) < .001 and absf(v.z) > 2.:
+			var plank := roundi(v.x / .36)
+			if absf(v.x - plank * .36 + .1745) < .001:
+				planks[plank] = true
+		if v.y < -.57 and absf(v.x) > 1.6 and absf(v.z) > 1.6:
+			piers[Vector2i(signf(v.x), signf(v.z))] = true
+	if planks.size() != 13 or piers.size() != 4:
+		push_error("Missing bridge boards or submerged supports")
+		failed = true
+	for name in ["PilgrimDial", "RavenCrest"]:
+		var marker := scenery.get_node_or_null(name) as MeshInstance3D
+		if not marker or marker.get_aabb().end.z > -1.6 or marker.get_aabb().end.y < 2.:
+			push_error("Missing or obstructive bridge crest " + name)
+			failed = true
+
+
 func _check_starfall(world: Dictionary, scenery: Node) -> void:
 	var shaft := scenery.get_node_or_null("StarfallShaft") as MeshInstance3D
 	var entrances: Array = world.decor.filter(func(item): return item.kind == "StarfallShaft")
@@ -342,6 +372,7 @@ func run() -> void:
 	_check_foundations(kit)
 	var plants := preload("res://assets/specimens.glb").instantiate()
 	var scenery := REGION.KIT.instantiate()
+	_check_crossings(world, scenery)
 	_check_starfall(world, scenery)
 	var cache := LAND.RasterCache.new()
 	for origin in world.origins:
