@@ -800,6 +800,26 @@ func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
 	} else if enemy.Level >= 1 && enemy.Level <= f.economy.StarterRewards.OrdinaryThrough {
 		odds = f.economy.Drops.Starter
 	}
+	f.rollCorpseTable(enemy, p, odds, 0)
+}
+
+func (f *fieldSession) fullBossReward(e *foeState) bool {
+	event := "kill:" + e.Kind
+	if f.Marks[event] == 0 {
+		return true
+	}
+	if r := f.Replay; r != nil && r.Tuned && !r.Ready && e.ID == f.reprise.Boss {
+		return true
+	}
+	for _, q := range f.questBook {
+		if q.Event == event && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.progress(q) < q.Goal {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) rollCorpseTable(enemy *foeState, p *lootPile, odds corpseOdds, bonus int) {
 	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x636f72707365, uint64(f.Progress.Wins)))
 	if rng.IntN(10000) < odds.Potion {
 		p.Items = append(p.Items, f.lootMaterial("potion", 1))
@@ -814,7 +834,7 @@ func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
 	} else if draw < odds.Uncommon {
 		quality = 1
 	}
-	p.Items = append(p.Items, f.creatureGear(enemy, quality))
+	p.Items = append(p.Items, f.creatureGear(enemy, min(quality+bonus, len(f.economy.Rarities)-1)))
 }
 
 func (f *fieldSession) creatureGear(enemy *foeState, quality int) fieldItem {

@@ -8,6 +8,7 @@
     "starter":{"gear":300,"uncommon":50,"rare":0,"potion":150},
     "ordinary":{"gear":600,"uncommon":200,"rare":10,"potion":200},
     "elite":{"gear":2000,"uncommon":1000,"rare":150,"potion":500},
+    "repeat_boss":{"gear":3500,"uncommon":3500,"rare":750,"gold_percent":25},
     "quest_slots":{
       "watch":"hands","cloth":"cloak","waterline":"feet","nettle":"neck","drovers":"legs",
       "bells":"off_hand","cache":"head","levy":"waist","orchard":"shoulders","queen":"main_hand","vesper":"body",

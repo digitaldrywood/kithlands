@@ -644,18 +644,26 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 			spec.Gold = target.Gold
 		}
 	}
+	repeat := spec.Boss && !f.fullBossReward(e)
+	if repeat {
+		spec.Gold = spec.Gold * f.economy.Drops.RepeatBoss.GoldPercent / 100
+	}
 	if f.tempestActive() {
 		spec.Gold = f.tempestGold(spec.Gold)
 	}
 	p := lootPile{point: e.point, Name: e.Name, Gold: f.corpseGold(e, spec)}
 	if spec.Boss {
-		quality := 3
+		bonus := 0
 		if f.tempestActive() {
 			r := f.rules.Tempest
-			quality += r.Rarity
+			bonus = r.Rarity
 			p.Items = append(p.Items, f.lootMaterial(r.Material, r.Amount))
 		}
-		p.Items = append(p.Items, f.rewardItem("", quality, e.Level))
+		if repeat {
+			f.rollCorpseTable(e, &p, f.economy.Drops.RepeatBoss.corpseOdds, bonus)
+		} else {
+			p.Items = append(p.Items, f.rewardItem("", 3+bonus, e.Level))
+		}
 	} else {
 		f.rollCorpse(e, &p)
 	}

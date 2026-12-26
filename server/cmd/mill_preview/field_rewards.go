@@ -372,8 +372,14 @@ func (o corpseOdds) valid() bool {
 	return o.Rare >= 0 && o.Rare <= o.Uncommon && o.Uncommon <= o.Gear && o.Gear > 0 && o.Gear <= 10000 && o.Potion >= 0 && o.Potion <= 10000
 }
 
+type repeatBossDrops struct {
+	corpseOdds
+	GoldPercent int `json:"gold_percent"`
+}
+
 type dropRules struct {
-	CacheRarePercent         int `json:"cache_rare_percent"`
+	RepeatBoss               repeatBossDrops `json:"repeat_boss"`
+	CacheRarePercent         int             `json:"cache_rare_percent"`
 	Starter, Ordinary, Elite corpseOdds
 	QuestSlots               map[string]string `json:"quest_slots"`
 	Opening                  []string

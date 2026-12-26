@@ -608,6 +608,111 @@ func TestVeteranCannotUpscaleValeGear(t *testing.T) {
 	}
 }
 
+func TestBossRespawnRewards(t *testing.T) {
+	for _, id := range []string{"vault_belfry", "vault_hound"} {
+		f := fresh(t)
+		f.Seed = 2048
+		f.questItem("bells", 2)
+		f.questItem("amber:opened", 1)
+		baseGold := f.rules.Foes[f.foe(id).Kind].Gold
+		f.warp(f.foe(id).point)
+		kill := func() lootPile {
+			t.Helper()
+			i := slices.IndexFunc(f.Foes, func(a foeState) bool { return a.ID == id })
+			e := &f.Foes[i]
+			if e.HP == 0 {
+				f.advanceFoe(i, e.Respawn+0.1)
+				f.advanceFoe(i, 0.1)
+			}
+			f.hit(e, 0, e.HP, "attack")
+			if len(f.Drops) != 1 || e.LootID == "" || e.LootID != f.Drops[0].ID {
+				t.Fatal("missing boss loot", id, e.HP)
+			}
+			pile := f.Drops[0]
+			f.Drops = nil
+			return pile
+		}
+		first := kill()
+		if first.Gold != baseGold || len(first.Items) == 0 || slices.Index(f.economy.Rarities, first.Items[0].Rarity) < 3 {
+			t.Fatal("first clear", id, first)
+		}
+		f = reloadOrders(t, f)
+		gold, gear, rare, epic := 0, 0, 0, 0
+		for range 100 {
+			pile := kill()
+			gold += pile.Gold
+			for _, item := range pile.Items {
+				if item.Slot == "" {
+					continue
+				}
+				gear++
+				if item.Rarity == "rare" {
+					rare++
+				}
+				if slices.Index(f.economy.Rarities, item.Rarity) >= 3 {
+					epic++
+				}
+			}
+		}
+		t.Logf("%s 100 repeats gold=%d gear=%d rare=%d epic or higher=%d", id, gold, gear, rare, epic)
+		if gold != first.Gold*25 || gear == 0 || gear >= 100 || rare == 0 || epic != 0 {
+			t.Error("repeat rewards", id)
+		}
+	}
+}
+
+func TestBossRewardObjectives(t *testing.T) {
+	for _, test := range []struct{ id, quest, previous, npc string }{
+		{"vault_belfry", "queen", "bells", "warden"},
+		{"vault_hound", "vesper", "orchard", "hermit"},
+	} {
+		f := marchingTrio(t)
+		e := f.foe(test.id)
+		f.questItem("done:"+test.previous, 1)
+		f.questItem("kill:"+e.Kind, 1)
+		f.warp(f.place(test.npc).point)
+		if f.fullBossReward(e) || !f.questAction("quest:accept:"+test.quest) || !f.fullBossReward(e) {
+			t.Fatal("rematch terms", test.quest)
+		}
+		f = reloadOrders(t, f)
+		e = f.foe(test.id)
+		f.warp(e.point)
+		f.hit(e, 0, e.HP, "attack")
+		if f.fullBossReward(e) || len(f.Drops) != 1 || f.Drops[0].Gold != f.rules.Foes[e.Kind].Gold || slices.Index(f.economy.Rarities, f.Drops[0].Items[0].Rarity) < 3 {
+			t.Fatal("rematch should pay once before turn-in", test.quest)
+		}
+	}
+	f := diverCrew(t)
+	e := f.foe(f.reprise.Boss)
+	f.Replay = &bellRun{}
+	if f.fullBossReward(e) {
+		t.Fatal("untuned bells paid a full reward")
+	}
+	f.Replay.Tuned = true
+	f.warp(e.point)
+	f.hit(e, 0, e.HP, "attack")
+	if !f.Replay.Ready || f.fullBossReward(e) || f.Drops[0].Gold != f.rules.Foes[e.Kind].Gold {
+		t.Fatal("reprise should pay once after tuning")
+	}
+}
+
+func TestTempestRepeatRewards(t *testing.T) {
+	f := diverCrew(t)
+	f.Tempest = true
+	f.economy.Drops.RepeatBoss.corpseOdds = corpseOdds{Gear: 10000, Uncommon: 10000, Rare: 10000}
+	e := f.foe(f.reprise.Boss)
+	f.warp(e.point)
+	f.hit(e, 0, e.HP, "attack")
+	p := f.Drops[0]
+	if p.Gold != f.tempestGold(f.rules.Foes[e.Kind].Gold/4) || len(p.Items) < 2 || p.Items[1].Rarity != "epic" {
+		t.Fatal("tempest repeat", p)
+	}
+	f.takeLoot(e.LootID + ":all")
+	if f.count(f.rules.Tempest.Material) != f.rules.Tempest.Amount {
+		t.Fatal("lost tempest materials")
+	}
+}
+
 func TestCorpseOdds(t *testing.T) {
 	f := fresh(t)
 	f.Seed = 85481

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Vault boss rewards
+
+In Chrome the Queen’s [first defeat](proofs/expedition-vault-repeats-vbDtfkHN/first.webp) paid 60 gold, an epic weapon and Bell ash. A [repeat](proofs/expedition-vault-repeats-vbDtfkHN/repeat.webp) paid 15 gold, a rare weapon and ash. These disposable saves staged the party beside a Queen with one health. Both windows opened with Y. Bell ash is a crafting material. It keeps its epic label.
+
+The Queen and Vesper still pay full rewards on the first victory and when a kill fulfills a pending boss quest. The Queen also pays in full for a tuned bell challenge. Waiting for another spawn before turning in pays the repeat rate. Ordinary repeats pay a quarter of base gold and roll once for the party with 27.5% uncommon gear, 7.5% rare gear and 65% no gear. Tempest still increases gold and the quality of a successful roll and awards its material. Existing drops stay intact.
+
+Run go test ./cmd/mill_preview -count=1 -v -run '^Test(BossRespawnRewards|BossRewardObjectives|TempestRepeatRewards)$' from server. In 100 respawns per boss after reloading seed 2048, each boss went from 100 epic or better pieces to 30 uncommon and nine rare. Queen gold went from 6,000 to 1,500 and Vesper gold from 6,800 to 1,700. The two runs share the same random sequence. The wider check passed 75 targeted tests. Two opt-in tests skipped. Data validation, Go vet and the balance simulation passed.
+
 ## December 26 · Rewards for gathering
 
 [Tess](proofs/expedition-errands-vbDtfkHN/tess.webp) pays 18 gold and 15 XP for the ferry patch. [Tor](proofs/expedition-errands-vbDtfkHN/tor.webp) offers an uncommon necklace for two fresh nettles. Previously accepted quests still give the cloak or rare necklace. The quest log, preview and receipt use the terms at acceptance. Tess appears washed out beside the hay in the Chrome capture.
