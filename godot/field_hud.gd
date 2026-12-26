@@ -1253,7 +1253,7 @@ func _refresh_bar() -> void:
 		var display := []
 		if button.visible and i < skills.size():
 			var skill: Dictionary = skills[i]
-			if skill.remaining > 0. or GUIDE.link_left(skill, 0.) > 0. or skill.get("counter") or (glow > 0 and i in gains):
+			if skill.remaining > 0. or skill.get("mana_in", 0.) > 0. or GUIDE.link_left(skill, 0.) > 0. or skill.get("counter") or (glow > 0 and i in gains):
 				_slot_display[i] = null
 				slots[i].queue_redraw()
 				continue
@@ -1458,7 +1458,7 @@ func _process(delta: float) -> void:
 	for i in mini(skills.size(), slots.size()):
 		var skill: Dictionary = skills[i]
 		if (
-			skill.remaining > previous or skill.get("link_time", 0.) > previous
+			skill.remaining > previous or skill.get("mana_in", 0.) > previous or skill.get("link_time", 0.) > previous
 			or (skill.get("counter", false) and foe.get("remaining", 0.) > previous)
 			or (gaining and i in gains)
 		):

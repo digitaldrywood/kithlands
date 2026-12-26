@@ -45,6 +45,27 @@ func TestFocusBasicAction(t *testing.T) {
 	check("")
 }
 
+func TestSpellManaForecast(t *testing.T) {
+	f, _ := profileParty(t)
+	s := f.ability(f.tacticSkill("mend"))
+	f.Mana[healer] = float64(s.Cost) - 5.5
+	f.Cooldowns["mana:"+f.Lineup[healer]] = 2
+	f.Cooldowns[s.ID] = 1
+	view := f.readiness(s)
+	if !view.Locked || view.ManaIn != 2.875 || view.Remaining != 1 || view.Owner != healer {
+		t.Fatal("expected a separate mana estimate for the healer", view.ManaIn, view.Remaining, view.Owner)
+	}
+	f.Mana[healer] = float64(s.Cost)
+	if v := f.readiness(s); v.Locked || v.ManaIn != 0 || v.Remaining != 1 {
+		t.Fatal("mana recovered before cooldown", v)
+	}
+	f.Progress.HP[healer] = 0
+	f.Mana[healer] = 0
+	if v := f.readiness(s); !v.Locked || v.ManaIn > 0 {
+		t.Fatal("a fallen hero cannot cast", v)
+	}
+}
+
 func TestSustainedHealingMana(t *testing.T) {
 	f, e := profileParty(t)
 	f.transferLeadership(healer)

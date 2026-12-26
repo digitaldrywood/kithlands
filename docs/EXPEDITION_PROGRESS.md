@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Time until a spell is affordable
+
+A blue drop and countdown now replace the padlock when mana takes longer to recover than the regular cooldown. The tooltip can show both timers. A separate server estimate uses the owner’s fractional mana, gear bonus and time remaining at the slower combat rate. It assumes no new spending or drains. The action bar still waits for actual server readiness.
+
+Run node client/e2e/expedition-party-battle.mjs 26018 --low-mana. Springwell showed [4.7 seconds and a 20 mana shortfall](proofs/expedition-mana-clock-vbDtfkHN/inspecting.webp) before [the heal became available](proofs/expedition-mana-clock-vbDtfkHN/affordable.webp). Inspection issued no command. The --trained-mend --touch run also passed. An [offscreen Metal render](proofs/expedition-mana-clock-vbDtfkHN/metal.webp) used TestPartyBattleFixture with Mira at zero mana and four seconds of restricted recovery. This is a separate scenario from the browser pair. All nine Mac origin checks, the client build, 880 client tests and scripts/field_powers_test.gd passed.
+
+TestSpellManaForecast covers a 2.875 second estimate across the recovery boundary with one second of cooldown, then enough mana and then a fallen caster. TestOathkeeperAnticipation now advances both the enemy warning and queued heal in combat steps. The older run failed TestSoloDroverRoad, TestPledgeContracts/mira/2 and TestOathkeeperAnticipation. Current focused reruns passed all three. The complete suite is tracked separately.
+
 ## December 26 · Holding the orchard
 
 The equipped campaign party could defeat Vesper on basic attacks alone. A higher final hit and longer fights alone still left wins in the comparison. Vesper now has a fixed 1,777 health at level seven and two more base power. On loading a previous save, untouched enemies at full health start at their updated maximum. The loader preserves actual HP for injured, engaged and defeated enemies within the new cap. TestPatrolHealthAfterUpdate reproduced 1,422/1,777 on an untouched enemy before the fix and passed all four cases afterward.

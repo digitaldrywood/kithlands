@@ -238,6 +238,7 @@ func (s fieldSkill) duringCompanionCast() bool {
 
 func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant bool) fieldSkill {
 	s.Approach = ""
+	s.ManaIn = 0
 	s.MinParty = max(s.MinParty, 1)
 	s.Remaining = f.Cooldowns[s.ID]
 	if s.ShortName == "" {
@@ -273,6 +274,8 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 		s.Reason = "No potions left."
 	case f.Mana[s.Owner] < float64(s.Cost):
 		s.Reason = "Not enough mana."
+		_, _, bonus := f.bonus(s.Owner)
+		s.ManaIn = f.manaDelay(s.Owner, float64(s.Cost)-f.Mana[s.Owner], bonus)
 	}
 	s.Locked = s.Reason != ""
 	if !s.Locked {

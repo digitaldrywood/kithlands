@@ -278,8 +278,12 @@ static func tooltip(hud) -> void:
 	hud.canvas.draw_line(Vector2(x + 13, y + 135), Vector2(x + 434, y + 135), hud.BRASS, 1)
 	var hint: String = hud._requirement(s)
 	var color := Color("ffb496") if s.get("reason", "") else Color("9ee7ab")
+	var mana_wait := maxf(0., s.get("mana_in", 0.) - hud.age)
+	if mana_wait > 0.:
+		hint = "Mana in %ss" % countdown(mana_wait)
+		color = Color("a4deff")
 	if s.remaining > hud.age:
-		hint += "   %ss" % countdown(s.remaining - hud.age)
+		hint += ("   ·   Cooldown %ss" if mana_wait > 0. else "   %ss") % countdown(s.remaining - hud.age)
 	var line := Rect2(x + 13, y + 139, 422, 26)
 	if (
 		has_owner
@@ -353,10 +357,19 @@ static func slot(hud, i: int) -> void:
 		return
 	var b: Button = hud.hotkeys[i]
 	var s: Dictionary = hud.skills[i]
-	_icon(hud, b, s.icon, s.locked and s.remaining <= hud.age)
-	var r: Rect2 = b.get_rect()
+	var mana_wait := maxf(0., s.get("mana_in", 0.) - hud.age)
 	var remaining := maxf(0, s.remaining - hud.age)
-	if remaining > 0 and s.cooldown > 0:
+	_icon(hud, b, s.icon, s.locked and remaining <= 0. and mana_wait <= 0.)
+	var r: Rect2 = b.get_rect()
+	if mana_wait > remaining:
+		hud.canvas.draw_rect(r.grow(-3), Color("04173698"))
+		var badge := Rect2(r.get_center() - Vector2(23, 9), Vector2(46, 23))
+		hud._box(badge, Color("65c6f7"), Color("062646"), 4)
+		var tip := badge.position + Vector2(8, 5)
+		hud.canvas.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(4, 8), tip + Vector2(-4, 8)]), Color("75daff"))
+		Frames.roundel(hud.canvas, tip + Vector2(0, 8), 4, Color("75daff"))
+		hud._text(badge.grow_side(SIDE_LEFT, -11.), countdown(mana_wait), 15, Color.WHITE)
+	elif remaining > 0 and s.cooldown > 0:
 		var period: float = s.recovery if s.get("recovering", false) else s.cooldown
 		_cooldown(hud, r.grow(-3), clampf(remaining / period, 0, 1), remaining)
 	var counter: bool = s.get("counter", false) and hud.foe.get("remaining", 0.) > hud.age

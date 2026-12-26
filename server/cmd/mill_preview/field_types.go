@@ -172,6 +172,7 @@ type potionPreview struct {
 
 type fieldSkill struct {
 	baseCost int
+	ManaIn   float64        `json:"mana_in,omitempty"`
 	Potion   *potionPreview `json:"potion,omitempty"`
 
 	SoloLocked         bool    `json:"solo_locked,omitempty"`

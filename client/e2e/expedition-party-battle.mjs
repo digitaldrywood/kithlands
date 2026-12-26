@@ -894,7 +894,10 @@ try {
       );
       entry.forecast = healing?.forecast;
       entry.healCost = healing?.cost;
-      if (lowMana) entry.healLocked = healing?.locked;
+      if (lowMana) {
+        entry.healLocked = healing?.locked;
+        entry.manaIn = healing?.mana_in ?? 0;
+      }
       entry.healOwner = healing?.owner;
       entry.mana = f.party.map((member) => member.mana);
       if (healReserve) {
@@ -3109,7 +3112,9 @@ try {
       if (lowMana) {
         const before = trace.at(-1);
         assert(before.healLocked && before.mana[2] < before.healCost);
+        assert(before.manaIn > 0, "Missing healer mana countdown");
         await waitFor((f) => !f.healLocked && f.mana[2] >= f.healCost);
+        assert.equal(trace.at(-1).manaIn, 0);
         await page.waitForTimeout(150);
         await shot("affordable");
         assert(!trace.some((f) => f.cast || f.support));
