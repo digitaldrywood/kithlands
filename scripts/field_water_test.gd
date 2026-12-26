@@ -64,6 +64,10 @@ func _run() -> void:
 	_check_race(sky)
 	region.setup(world, sky)
 	_check_fishing(region, world)
+	for id in region.FLOOR:
+		if region.materials[id].get_shader_parameter("limestone") != (id == "sol"):
+			push_error(id + " has the wrong limestone treatment")
+			failed = true
 	region.residents.configure(world)
 	for id in ["alden", "fenn", "rook", "oren", "sol"]:
 		var lean: bool = id == "sol"

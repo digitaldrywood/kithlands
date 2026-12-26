@@ -55,6 +55,7 @@ uniform bool cinder;
 uniform bool kelp;
 uniform bool thicket;
 uniform int habitat;
+uniform bool limestone;
 uniform vec4 bed_area;
 uniform bool ground_spill;
 uniform int estuary;
@@ -1027,6 +1028,11 @@ void fragment(){
 			relief.b*=mix(1.,fines.b,wear*.69);
 			relief.a+=wear*(.68-fines.a)*.54;
 			ROUGHNESS=mix(ROUGHNESS,fines.a,.38*wear);
+			if(limestone){
+				float scour=smoothstep(-.06,.22,-UV.y+.09*(stain-.5));
+				relief.rg=mix(relief.rg,fines.rg,.56*scour);
+				relief.b=mix(relief.b,fines.b,.48*scour);
+			}
 		}
 		NORMAL=projected_bump(n,(relief.rg-.5)*(1.12+.23*cover),VIEW_MATRIX,NORMAL);
 		AO=relief.b;
@@ -1320,7 +1326,7 @@ void fragment(){
 		float cut = field.r;
 		float deposit_field = 0.;
 		float fleck = field.g;
-		float light = field.b;
+		float light = limestone ? stain : field.b;
 		float waterline=smoothstep(.03,.23,-UV.y);
 		ALBEDO*=1.-.44*waterline;
 		ROUGHNESS=mix(ROUGHNESS,.26,waterline);
@@ -1387,6 +1393,15 @@ void fragment(){
 				ROUGHNESS=mix(.69,.19,smoothstep(.39,.63,stain));
 				ALBEDO *= vec3(.93,.86,.84);
 			}
+		} else if(limestone){
+			float depth=-UV.y+.12*(stain-.5)+.06*(fleck-.5);
+			float soaked_bank=smoothstep(.095,.225,depth);
+			float chalk=smoothstep(.005,.095,depth)*(1.-soaked_bank);
+			float pores=smoothstep(.32,.76,.68*fleck+.32*detail+.13*(stain-.5));
+			ALBEDO *= mix(vec3(.82,.79,.71),vec3(1.21,1.19,1.11),pores)*(1.-cut*(.54-.31*waterline));
+			ALBEDO += vec3(.14,.125,.088)*chalk*(.48+.52*pores);
+			ALBEDO *= mix(vec3(1.),vec3(.46,.72,.66),soaked_bank);
+			ROUGHNESS=mix(.81-.18*pores-.21*sheen,.23,soaked_bank);
 		} else if(habitat==4){
 			ALBEDO *= (.52+fleck*.86)*(1.-.7*cut);
 			ROUGHNESS=clamp(ROUGHNESS+.18*cut-.22*fleck-.3*sheen,.29,.96);
