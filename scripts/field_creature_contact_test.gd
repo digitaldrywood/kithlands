@@ -100,6 +100,7 @@ func _run() -> void:
 		_delayed_rush(rate)
 		for quiet in [true, false]:
 			_dive(rate, quiet)
+			_dive(rate, quiet, true)
 			_rush(rate, quiet)
 			_moving_rush(rate, quiet)
 			_howl(rate, quiet)
@@ -1122,7 +1123,7 @@ func _delayed_rush(rate: int) -> void:
 	var wolf := ACTOR.new()
 	root.add_child(wolf)
 	wolf.set_process(false)
-	var record := {"id": "ravens", "kind": "wolf", "x": 0., "z": 0., "hp": 10, "name": "Wolf", "level": 3, "cast": "Bank rush", "opener_travel": .48, "duration": 1.7, "remaining": .48, "radius": 1.55, "aoe_x": 0., "aoe_z": 5.45}
+	var record := {"id": "ravens", "kind": "wolf", "x": 0., "z": 0., "hp": 10, "name": "Wolf", "level": 3, "cast": "Bank rush", "opener_travel": .48, "duration": 1.3, "remaining": .48, "radius": 1.55, "aoe_x": 0., "aoe_z": 5.45}
 	wolf.spawn(record, true)
 	wolf.rotation.y = 0.
 	var dt := 1. / rate
@@ -1151,7 +1152,7 @@ func _moving_rush(rate: int, quiet: bool) -> void:
 	root.add_child(wolf)
 	wolf.set_process(false)
 	wolf.reduced_windup = quiet
-	var record := {"id": "ravens", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 3, "name": "Wolf", "cast": "Bank rush", "duration": 1.7, "opener_travel": .48, "aoe_x": 0., "aoe_z": 5.45, "radius": 1.55}
+	var record := {"id": "ravens", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 3, "name": "Wolf", "cast": "Bank rush", "duration": 1.3, "opener_travel": .48, "aoe_x": 0., "aoe_z": 5.45, "radius": 1.55}
 	wolf.spawn(record, true)
 	wolf.rotation.y = 0.
 	var apex := 0.
@@ -1250,43 +1251,49 @@ func _howl(rate: int, quiet: bool) -> void:
 	wolf.free()
 
 
-func _dive(rate: int, quiet: bool) -> void:
+func _dive(rate: int, quiet: bool, ferry := false) -> void:
 	var bat := ACTOR.new()
 	root.add_child(bat)
 	bat.set_process(false)
 	bat.reduced_windup = quiet
 	var record := {"id": "diver", "kind": "bat", "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "Dive", "name": "Bat", "radius": 2., "duration": 2., "aoe_x": 0., "aoe_z": 1.}
+	if ferry:
+		record.merge({"id": "ferry", "level": 4, "cast": "Rigging dive", "radius": 2.6, "duration": 1.5, "opener_travel": .65}, true)
+	var arrival := record.duplicate()
+	var duration := float(record.duration)
+	var impact := roundi(duration * rate)
+	var middle := roundi(duration * .5 * rate)
 	bat.spawn(record, true)
 	var jaw: Node3D = bat._creature._parts.Mandible
 	_check(is_zero_approx(jaw.rotation.x), "Bat arrived with jaw open")
 	var strength := .32 if quiet else 1.
 	for tick in range(rate * 3):
-		record.remaining = maxf(0., 2. - float(tick) / rate)
-		if tick == 2 * rate:
+		record.remaining = maxf(0., duration - float(tick) / rate)
+		if tick == impact:
 			record.cast = ""
 			record.radius = 0.
 		bat.update(record, true, 2., Vector3.BACK)
 		bat._process(1. / rate)
-		if tick == rate:
+		if tick == middle:
+			var charge := float(middle) / impact
 			var paint: ShaderMaterial = bat.warning.material_override
 			_check(bat.warning.visible and paint.get_shader_parameter("pattern") == 6, "Dive warning")
-			_check(bat.warning.scale.x == record.radius and bat.warning.global_position.z == record.aoe_z, "Dive footprint")
-			_check(is_equal_approx(paint.get_shader_parameter("charge"), .5), "Dive midpoint")
+			_check(is_equal_approx(bat.warning.scale.x, record.radius) and is_equal_approx(bat.warning.global_position.z, record.aoe_z), "Dive footprint")
+			_check(is_equal_approx(paint.get_shader_parameter("charge"), charge), "Dive midpoint")
 			bat.update_ground_warning(.25)
-			_check(is_equal_approx(paint.get_shader_parameter("charge"), .625), "Dive timer")
+			_check(is_equal_approx(paint.get_shader_parameter("charge"), charge + .25 / duration), "Dive timer")
 			_check(absf(bat.rig.position.y - .04 - strength * .49) < .025, "Dive climb")
 			_check(absf(jaw.rotation.x - .14 * strength) < .016, "Dive climb jaw")
 			_check(bat.body.rotation.x < -.14 * strength, "Dive ascent pitch")
-		if tick == rate * 2 - 1:
+		if tick == impact - 1:
 			_check(bat._creature._parts.WingL.rotation.y < -.52 * strength, "Dive wing sweep")
 			_check(absf(jaw.rotation.x - .51 * strength) < .035, "Dive strike jaw")
 			_check(bat.body.rotation.x > .24 * strength, "Dive pitch")
 			_project(bat, bat.shadow.material_override)
 	_check(absf(bat.rig.position.y - .04) < .001 and absf(bat.body.rotation.x) < .001, "Dive recovery")
 	_check(jaw.rotation.x < .001, "Jaw did not relax after dive")
-	record.cast = "Dive"
-	record.remaining = 1.
-	record.radius = 2.
+	record = arrival
+	record.remaining = duration * .5
 	bat.update(record, true, 2., Vector3.BACK)
 	for tick in rate:
 		bat._process(1. / rate)

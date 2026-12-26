@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · A dive before the kill
+
+On the six walks from Elin, basic attacks and companions used to prevent every Rigging dive on five routes. The wolf now rushes after 1.3 seconds and the bat dives after 1.5 seconds. Opening attacks respect authored impact in both ally forecasts and damage. Only the dive gained impact. Adding it to the wolf as well caused 43 solo knockouts in a run that still reported success. That build was discarded.
+
+From server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -v -run '^Test(FirstPartyCrossing|SoloFerryJourney|DiveForecast|FerryBank.*|NightFerry)$'. The lowest health on the six matched routes was 85–93% with active play and 40–65% with basic attacks and companions. Standing between the two enemies and ignoring both attacks wiped the group. Both active and delayed responses won. The solo ferry hunt took 97.9 seconds with two knockouts, matching the previous build. The test now rejects more than two wipes or three minutes on the hunt. Keep improving the solo approach.
+
+All 87 targeted tests, data validation, balance simulation, Go vet, headless field_creature_contact_test.gd at 12/30/60/120 Hz and nine Mac startup and reload checks passed. All seven web packs matched. The dev saves matched their backups byte for byte.
+
 ## December 26 · Straight to Ferry Bank
 
 After three heroes finish their home stories and form a level 3 party, Warden Elin offers the night ferry first. The solo letter remains available. Accepting the crossing preserves the route across party changes and reloads. Pressing F on approach previously [opened the forge](proofs/expedition-direct-vbDtfkHN/forge.webp). Elin now takes priority there. Step up to the forge to craft.

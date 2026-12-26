@@ -673,11 +673,22 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 		p.fail("missing ferry acceptance")
 	}
 	p.checkpoint("Direct ferry")
+	basic := ferryCheckpoint(t, path)
+	basic.companionsOnly = true
+	basic.patrolCasts, basic.patrolImpacts = map[string]int{}, map[string]int{}
+	previousLow := p.low
+	p.low = 100
 	for _, q := range p.f.questBook {
 		if q.ID == "night_ferry" {
+			basic.followPatrol(q)
 			p.followPatrol(q)
 		}
 	}
+	t.Logf("landing active=%d basic=%d hits=%v", p.low, basic.low, basic.patrolImpacts)
+	if basic.patrolImpacts["Rigging dive"] == 0 || basic.low > 70 || p.low < basic.low+20 || p.downs > 0 {
+		p.fail("ferry should reward responding to the dive on approach from Elin")
+	}
+	p.low = min(previousLow, p.low)
 	p.claim("night_ferry")
 	p.checkpoint("Landing cleared")
 	if p.wipes > 0 || !p.f.done("night_ferry") || p.f.done("letter") || p.f.Marks["accepted:letter"] > 0 {

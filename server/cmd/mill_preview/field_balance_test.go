@@ -391,6 +391,22 @@ func TestNightWatchDive(t *testing.T) {
 	checkPatrolDive(t, "stalker", "Roadside dive", 1.45)
 }
 
+func TestDiveForecast(t *testing.T) {
+	f, i := patrolWindup(t, "ferry")
+	e := &f.Foes[i]
+	s := f.currentPatrol(i).Opener
+	base := f.combatSpec(e.fieldEnemy).Power + e.Level
+	if s.Impact <= 0 || f.announcedPower(e) != base+s.Impact || f.blastPower(e, 3) != base+s.Impact+2*s.CrowdPower {
+		t.Fatal("incorrect dive or overlap forecast")
+	}
+	before := f.Progress.HP[tank]
+	want := f.incomingDamage(e, tank, base+s.Impact, true, false)
+	f.advanceFoe(i, e.Remaining+.01)
+	if got := before - f.Progress.HP[tank]; got != want {
+		t.Fatalf("dive took %d HP, expected %d", got, want)
+	}
+}
+
 func TestFerryBankAttacks(t *testing.T) {
 	t.Run("wolf", func(t *testing.T) { checkPatrolDive(t, "ravens", "Bank rush", 1.45) })
 	t.Run("bat", func(t *testing.T) { checkPatrolDive(t, "ferry", "Rigging dive", 1.45) })

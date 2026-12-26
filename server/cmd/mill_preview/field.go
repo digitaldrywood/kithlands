@@ -160,7 +160,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			if s.Landing != 0 && (s.Travel <= 0 || s.Landing < landingClearance || s.Landing > min(foeMeleeReach, s.Radius)) {
 				return nil, fmt.Errorf("invalid landing distance for %q", p.ID)
 			}
-			if p.Trap != nil || s.Name == "" || s.Name == spec.Cast || s.Warning == "" || s.Reach < max(foeMeleeReach, spec.Reach) || s.Radius <= 0 || s.Travel < 0 || s.Windup <= s.Travel || s.Recovery <= 0 || spec.Release == "" || len(spec.Phases) > 0 || (s.Travel > 0 && spec.Projectile != "") {
+			if p.Trap != nil || s.Impact < 0 || s.Name == "" || s.Name == spec.Cast || s.Warning == "" || s.Reach < max(foeMeleeReach, spec.Reach) || s.Radius <= 0 || s.Travel < 0 || s.Windup <= s.Travel || s.Recovery <= 0 || spec.Release == "" || len(spec.Phases) > 0 || (s.Travel > 0 && spec.Projectile != "") {
 				return nil, fmt.Errorf("invalid opener for %q", p.ID)
 			}
 		}

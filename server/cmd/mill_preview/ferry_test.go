@@ -53,6 +53,9 @@ func TestSoloFerryJourney(t *testing.T) {
 			p.followPatrol(q)
 		}
 	}
+	if p.wipes > 2 || p.f.Elapsed-p.previous > 180 {
+		p.fail("solo ferry hunt exceeded two recoveries or three minutes")
+	}
 	checkpoint("return", "A roof for the crossing")
 	p.claim(id)
 	p.approachQuest("use:weir_boat")

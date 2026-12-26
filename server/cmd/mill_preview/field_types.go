@@ -97,6 +97,9 @@ func (p patrol) crowdPower(cast string) int {
 }
 
 func (p patrol) strikeImpact(cast string) int {
+	if p.Opener != nil && cast == p.Opener.Name {
+		return p.Opener.Impact
+	}
 	if trap := p.Trap; trap != nil {
 		switch cast {
 		case trap.Opener.Name:
