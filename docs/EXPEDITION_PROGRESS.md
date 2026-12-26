@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · A quieter landing
+
+Compare the upper row before the change with the lower row after it on the [bay](proofs/expedition-bound-legs-vbDtfkHN/alden.webp), [boar](proofs/expedition-bound-legs-vbDtfkHN/rook.webp) and [lynx](proofs/expedition-bound-legs-vbDtfkHN/vara.webp). The [Metal study](proofs/expedition-bound-legs-vbDtfkHN/study.gd) uses STUDIO_OUT and frames 39, 43, 49, 60, 63 and 65. The [Chrome comparison](proofs/expedition-bound-legs-vbDtfkHN/web.webp) samples the closest frames to 640, 720, 820, 910, 1000 and 1060 ms from node client/e2e/expedition-mount.mjs PORT --motion-strip --close --profile.
+
+During the last fifth of flight the bay’s leading hoof peaked at 4.59 m/s on return, down from 5.99 at 120 Hz. The rear feet landed 30–67 ms apart across 63 standing trials. Run scripts/field_jump_test.gd with --standing-jumps to check all nine mounts at 30, 60 and 120 Hz, reduced motion and variable frame times. The saddle, running, walking, stopping, steering, standing turn, yaw and bridge checks passed, as did all nine native starter saves.
+
 ## December 26 · Reading a recipe before spending
 
 The server sends the current quality range separately from fit, ingredient and learning notes. The catalog test caught 22 recipes with older wording. Check [Vintner’s chain](proofs/expedition-quality-vbDtfkHN/project.webp) for the epic or legendary range above the warning about reserved honey. The [joint offer](proofs/expedition-quality-vbDtfkHN/portrait.webp) raises the range to legendary or artifact. The [native bindings test](proofs/expedition-quality-vbDtfkHN/native.webp) shows an uncommon or rare piece alongside the learning hint.

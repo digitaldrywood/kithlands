@@ -1118,6 +1118,7 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 	var slide := 0.
 	var planted := {}
 	var speed := 0.
+	var return_speed := 0.
 	var contacts := 0
 	var neck := Vector2.ZERO
 	var gaze := 0.
@@ -1135,6 +1136,8 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 			var sole := leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
 			var offset: Vector3 = sole - home[leg]
 			var velocity := sole.distance_to(last[leg]) / dt
+			if leg.fore and leg.leading and leap.flight > .8 and leap.flight < 1.:
+				return_speed = maxf(return_speed, velocity)
 			speed = maxf(speed, velocity)
 			last[leg] = sole
 			var grounded: bool = leg.contact.y < .0001
@@ -1174,6 +1177,9 @@ func _standing_jump(model: String, profile: Dictionary, rate: int, reduced: bool
 	check(front_time.is_finite() and hind_time.is_finite() and stagger > 0., label + " landing order")
 	var lead := extension[0 if front_time.x <= front_time.y else 1]
 	check(lead > .32, label + " missing leading forefoot reach")
+	check(return_speed > 0. and return_speed < 5., label + " abrupt forefoot return")
+	var rear_gap := hind_time.y - hind_time.x
+	check(rear_gap > .02 and rear_gap < .08, label + " rear foot timing")
 	for side in 2:
 		var limb := label + (" left" if side == 0 else " right")
 		check(extension[side] > .5 * lead, limb + " short forefoot reach")

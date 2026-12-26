@@ -391,7 +391,7 @@ class Leg:
 			var stagger := 0.
 			var first: bool = leading != mount._mirror_landing
 			if not fore and not first:
-				stagger = .042 * smoothstep(.65, 1., direction.z) * smoothstep(.3, .95, mount._pace)
+				stagger = .042 * maxf(1. - weight, smoothstep(.65, 1., direction.z) * smoothstep(.3, .95, mount._pace))
 				if stagger > 0.:
 					target = leap.hind_pose(Jump.HIND_TOUCHDOWN + stagger)
 			var touchdown := Jump.HIND_TOUCHDOWN + stagger
@@ -404,8 +404,16 @@ class Leg:
 				target.z += lerpf(-.16, follow, swing) * split
 				target.y += .09 * split * (1. - smoothstep(-.016, FORE_INTERVAL, elapsed))
 			var liftoff := smoothstep(-.08, .15, leap.flight) if fore else smoothstep(.0, .23, leap.flight)
-			var recover := smoothstep(.76, 1., leap.flight) if fore else smoothstep(.65, 1. + .084 / leap.airtime, leap.flight)
-			target.z *= lerpf(liftoff * (1. - recover), 1., weight)
+			if fore:
+				var unfold := smoothstep(.32, .73, leap.flight)
+				var plant := 1. - smoothstep(.71, 1., leap.flight)
+				var reach_z := lerpf(-.20, .54, unfold) * limb_scale
+				if not first:
+					reach_z -= .16 * unfold
+				target.z = lerpf(reach_z * liftoff * plant, target.z, weight)
+			else:
+				var recover := smoothstep(.65 + stagger / leap.airtime, 1. + (.084 + stagger) / leap.airtime, leap.flight)
+				target.z *= lerpf(liftoff * (1. - recover), 1., weight)
 			var landing := smoothstep(.56, .95, leap.flight) * weight
 			target.x += (direction.x * (.31 if fore else .21) + signf(rest.x) * (lateral * .09 + spread)) * landing
 			target.z *= 1. - .5 * lateral * landing
