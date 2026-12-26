@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Picking a patrol for the party
+
+The seven Vale patrol quests tell players which fights they can handle alone. Miner Linn’s [offer](proofs/expedition-advice-vbDtfkHN/offer.webp) and the [journal after acceptance](proofs/expedition-advice-vbDtfkHN/journal.webp) explain that fighting the thieves together calls for a party. The levels of both patrols remain visible. TestPatrolPartyAdvice checks the offers and accepted journal entries for one hero and a trio. Boss quests keep their recruitment guidance.
+
+Run KITHLANDS_CAMPAIGN_PRESSURE=1 go test ./cmd/mill_preview -run '^TestFieldCampaignPressure$/^basic$' -count=1 -v from server. The seed 2048 basic attack run reached 28% minimum health through Valley trades and 16% through the Belfry. The group wiped at Vesper and the Archivist, reclaimed and retried with manual skills at each. It finished 206 encounters in 1,354.3 seconds of combat compared with 991.6 seconds and no knockouts on the active route. Both used automatic companions. This comparison tests the value of active play, without isolating healing.
+
 ## December 25 · Silver Reed Shrine
 
 The ferryman’s ticket warns about the west bank. Coming from [the west](proofs/expedition-shrine-vbDtfkHN/west.webp) can pull two level six enemies. Reed volley hits first, leaving the thief exposed on a miss. Mire bloom follows and an unguarded hit spreads the pool. Approaching [from the east](proofs/expedition-shrine-vbDtfkHN/east.webp) can isolate the jelly. Both Chrome captures started with a level six trio three metres from the jelly on opposite sides.

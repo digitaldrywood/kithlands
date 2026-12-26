@@ -89,6 +89,7 @@ type questOrderHistory struct {
 }
 
 type questDef struct {
+	PartyAdvice                                                   string
 	LegacyOrder                                                   *questOrderHistory
 	Letter                                                        *questLetter
 	Seals                                                         map[string]chestSeal

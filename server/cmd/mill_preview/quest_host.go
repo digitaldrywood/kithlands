@@ -131,7 +131,7 @@ func (f *fieldSession) questAdvice(q questDef) string {
 	}
 	kind, ok := strings.CutPrefix(q.Event, "kill:")
 	if !ok || !f.rules.Foes[kind].Boss {
-		return ""
+		return q.PartyAdvice
 	}
 	if hint := f.recruitmentHint(); hint != "" {
 		return "Boss · Three heroes recommended\n" + hint

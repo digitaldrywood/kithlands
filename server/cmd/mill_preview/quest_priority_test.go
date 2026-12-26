@@ -1041,3 +1041,37 @@ func TestWatchFollowupPriority(t *testing.T) {
 	}
 	check("mine")
 }
+
+func TestPatrolPartyAdvice(t *testing.T) {
+	for _, size := range []int{1, 3} {
+		f := fresh(t)
+		if size == 3 {
+			f.unlock("rook")
+			f.unlock("mira")
+		}
+		for _, id := range []string{"letter", "watch", "waterline", "drovers", "passage_roosts", "mine", "levy"} {
+			q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })]
+			if q.After != "" {
+				f.questItem("done:"+q.After, 1)
+			}
+			f.warp(f.place(q.NPC).point)
+			if !f.openQuestTopic(id) {
+				t.Fatal("missing offer", id)
+			}
+			card := f.hostCard()
+			if card == nil || card.Errand == nil || card.Errand.Status != "offer" || !strings.HasPrefix(card.Errand.Work, "Solo") || card.Errand.Work != q.PartyAdvice {
+				t.Fatalf("party of %d has no advice for %s", size, id)
+			}
+			if strings.Contains(q.PartyAdvice, "separated") != (id == "mine" || id == "levy") {
+				t.Fatal("unexpected pair warning", id)
+			}
+			if !f.questAction("quest:accept:" + id) {
+				t.Fatal("could not accept", id)
+			}
+			rows := f.frame(false).Quests
+			if !slices.ContainsFunc(rows, func(row journalEntry) bool { return row.ID == id && strings.Contains(row.Description, q.PartyAdvice) }) {
+				t.Fatal("journal lost party advice", id)
+			}
+		}
+	}
+}
