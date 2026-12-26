@@ -140,6 +140,17 @@ void fragment() {
 		opacity = max(opacity, border);
 		wave *= 1. - border;
 	}
+	if (pattern == 17 && !follow_up && !rebound) {
+		vec2 p = abs(UV * 2. - 1.);
+		float x = max(p.x, p.y);
+		float y = min(p.x, p.y);
+		float stroke = abs(abs(x - .65 - .65 * y) - .074);
+		float mark = max(stroke - .025, y - .185);
+		float trim = 1. - smoothstep(.021 - aa, .031 + aa, mark);
+		float stripe = 1. - smoothstep(-aa, aa, mark);
+		ink = mix(ink, mix(vec3(.052, .014, .005), vec3(1., .72 + .23 * charge, .22), stripe), trim);
+		opacity = max(opacity, trim);
+	}
 	if (pattern == 5 && !follow_up && !rebound) {
 		float gap = rock_seam(UV * 2. - 1.);
 		float reach = .49 + .37 * charge;

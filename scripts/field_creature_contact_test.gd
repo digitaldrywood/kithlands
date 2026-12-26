@@ -33,6 +33,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().is_empty() or "--hoist" in OS.get_cmdline_user_args():
+		for rate in [12, 30, 60, 120]:
+			for quiet in [true, false]:
+				_hoist(rate, quiet)
+		if failed or "--hoist" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--tail-turn" in OS.get_cmdline_user_args():
 		for rate in [30, 60, 120]:
 			_wolf_tail(rate)
@@ -844,6 +851,55 @@ func _track(rate: int, size: float, bite := false) -> void:
 	_check(braking < 5. * size and drag < .4 * size, label + " slid during braking")
 	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
 	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
+	actor.free()
+
+
+func _hoist(rate: int, quiet: bool) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.reduced_windup = quiet
+	var record := {"id": "mine", "kind": "goblin", "x": 0., "z": 0., "hp": 122, "level": 4, "cast": "Drop ore cart", "name": "Copper Thief", "duration": 2.6, "radius": 2.8, "aoe_x": 0., "aoe_z": 6., "windup_cue": "hoist"}
+	actor.spawn(record, true)
+	actor.rotation.y = 0.
+	var rig = actor._creature
+	var boots := []
+	var drift := 0.
+	var top := 0.
+	var drop := 0.
+	var dt := 1. / rate
+	for tick in 4 * rate:
+		var t := tick * dt
+		record.remaining = maxf(0., 2.6 - t)
+		if t >= 2.6:
+			record.radius = 0.
+			record.cast = ""
+		actor.update(record, true, 2., Vector3.BACK)
+		actor._process(dt)
+		var points := _feet(actor)
+		if tick == 0:
+			boots = points
+			_check(actor.warning.material_override.get_shader_parameter("pattern") == 17, "Missing hoist stripes")
+		for i in points.size():
+			drift = maxf(drift, boots[i].distance_to(points[i]))
+		if tick == rate * 3 / 2:
+			top = rig._stone.global_position.y
+			_check(rig._stone.global_position.z > .12 and not rig._stone.visible, "Hand crossed the shoulder or carried a stone")
+			_check(absf(rig._hoist.x - (.48 if quiet else 1.)) < .04, "Incorrect hoist strength")
+		if t >= 2.4 and t < 2.6:
+			drop = maxf(drop, top - rig._stone.global_position.y)
+	_check(drift < .003 and drop > (.07 if quiet else .32), "Unplanted or incomplete hoist")
+	_check(rig._hoist.is_zero_approx(), "Hoist did not settle")
+	record.merge({"cast": "Drop ore cart", "radius": 2.8, "remaining": 1.}, true)
+	actor.update(record, true, 2., Vector3.BACK)
+	actor._process(dt)
+	_check(rig._hoist.x > 0., "Mid-cast hoist lost")
+	record.stun_left = .9
+	actor.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		actor._process(dt)
+	_check(rig._hoist.is_zero_approx(), "Hoist continued while stunned")
+	print("hoist %d Hz quiet=%s pull=%.3f drift=%.5f" % [rate, quiet, drop, drift])
 	actor.free()
 
 

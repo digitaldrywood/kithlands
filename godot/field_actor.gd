@@ -19,7 +19,7 @@ const WARNING_PATTERNS := {
 	"vent": 4, "vent_pulse": 4, "rockfall": 5, "dive": 6,
 	"choir": 7, "forge": 8, "keel": 9,
 	"briar": 10, "briar_fire": 11, "briar_frost": 12, "briar_swarm": 13,
-	"toll": 14, "toll_shards": 15, "toll_final": 16,
+	"toll": 14, "toll_shards": 15, "toll_final": 16, "hoist": 17,
 }
 const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
 const LANDING := preload("res://field_landing.gd")

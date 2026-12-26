@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Quarry hoist
+
+The Copper Thief braces and pulls with both hands before the cart drops. The [Chrome fight](proofs/expedition-hoist-vbDtfkHN/chrome.webp) shows inward chevrons and 1.4 seconds to escape. The [Metal sequence](proofs/expedition-hoist-vbDtfkHN/metal.webp) isolates the reach, pull and release. An unguarded hit still triggers a wider rockslide.
+
+Run scripts/field_creature_contact_test.gd with --hoist. The hands dropped 44.1 to 44.2 cm during the pull, or 18.1 to 18.3 cm with reduced motion. Boots stayed planted at 12, 30, 60 and 120 Hz. The full creature contact test also passed.
+
 ## December 25 · Escaping staggered circles
 
 The [Chrome](proofs/expedition-double-dodge-vbDtfkHN/chrome.webp) and [Metal](proofs/expedition-double-dodge-vbDtfkHN/metal.webp) views show the turquoise exit beside Alden as Sluice dive and Sluice burst overlap. Default warnings now show the exit when a later hit adds damage. The player still has to move. A single ordinary hit keeps the previous display.

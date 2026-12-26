@@ -35,6 +35,8 @@ var stun_left := 0.
 var _sag := 0.
 var _spell := Vector2.ZERO
 var _spell_goal := Vector2.ZERO
+var _hoist := Vector2.ZERO
+var _hoist_goal := Vector2.ZERO
 var _vent := Vector2.ZERO
 var _vent_goal := Vector2.ZERO
 var _brace := 0.
@@ -370,6 +372,7 @@ func releasing_cast() -> bool:
 
 func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 	_spell_goal = Vector2.ZERO
+	_hoist_goal = Vector2.ZERO
 	_vent_goal = Vector2.ZERO
 	var cue: String = info.get("windup_cue", "")
 	if stun_left > 0. or info.get("follow_up", false):
@@ -394,12 +397,31 @@ func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 			_spell_goal *= .45
 			_vent_goal *= .45
 		return
+	if kind == "goblin" and cue == "hoist":
+		var pull := smoothstep(.68, .89, progress)
+		_hoist_goal = Vector2(smoothstep(.04, .48, progress) * (1. - pull), pull)
+		if reduced:
+			_hoist_goal *= .48
+		return
 	if cue != ("rockfall" if kind == "goblin" else "acid"):
 		return
 	var drive := smoothstep(.77, .96, progress)
 	_spell_goal = Vector2(smoothstep(.02, .60, progress) * (1. - drive), drive)
 	if reduced:
 		_spell_goal *= .48
+
+
+func _pull_hoist(body: Node3D) -> void:
+	var lift := _hoist.x
+	var pull := _hoist.y
+	body.rotation.x += .12 * lift - .24 * pull
+	body.rotation.y += .21 * lift - .17 * pull
+	_parts.Cowl.rotation.x += -.47 * lift + .37 * pull
+	_parts.Cowl.rotation.y -= .21 * lift - .17 * pull
+	_parts.HandR.rotation += Vector3(-2.18 * lift - .78 * pull, -.48 * lift - .46 * pull, -.68 * lift - .58 * pull)
+	_parts.HandL.rotation += Vector3(-1.73 * lift - .37 * pull, .21 * lift + .38 * pull, .62 * lift + .64 * pull)
+	_parts.ElbowR.rotation.x += 1.24 * lift + .33 * pull
+	_parts.ElbowL.rotation.x += 1.14 * lift + .17 * pull
 
 
 func _rockfall(body: Node3D) -> void:
@@ -525,6 +547,11 @@ func advance(
 		_spell = _spell.lerp(target, 1. - exp(-dt * (18. if target != Vector2.ZERO else 10.)))
 		if _spell.length_squared() < .000001:
 			_spell = Vector2.ZERO
+	if kind == "goblin" and (_hoist != Vector2.ZERO or _hoist_goal != Vector2.ZERO):
+		var rope := Vector2.ZERO if actor.throwing else _hoist_goal
+		_hoist = _hoist.lerp(rope, 1. - exp(-dt * (18. if rope != Vector2.ZERO else 10.)))
+		if _hoist.length_squared() < .000001:
+			_hoist = Vector2.ZERO
 	if kind == "kiln_newt":
 		var vent := Vector2.ZERO if actor.throwing else _vent_goal
 		_vent = _vent.lerp(vent, 1. - exp(-dt * (18. if vent != Vector2.ZERO else 10.)))
@@ -719,6 +746,7 @@ func advance(
 				# Stay under the hips in a bent-knee run. Load the leading
 				# leg during the punch and rise over it during recovery.
 				rise = rise * .59 - .024 * motion - .037 * _opening - .018 * hit
+				rise += .024 * _hoist.x - .095 * _hoist.y
 				rise -= .032 * _spell.x + .094 * _spell.y + .095 * stagger
 			rig.position.y = rise * size
 			rig.position.z = size * ((.28 if wolf else .19) * hit - .157 * flinch)
@@ -816,8 +844,11 @@ func advance(
 				_parts.ElbowL.rotation.x = -.18 - .19 * pump - .37 * _opening + .24 * hit
 				if actor.throwing:
 					_throw(body, actor.attack, actor.THROW_PEAK)
-				elif _spell != Vector2.ZERO:
-					_rockfall(body)
+				else:
+					if _spell != Vector2.ZERO:
+						_rockfall(body)
+					if _hoist != Vector2.ZERO:
+						_pull_hoist(body)
 				if stagger > 0.:
 					body.rotation.x += .17 * stagger
 					body.rotation.z -= .09 * stagger
@@ -1240,6 +1271,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_hop_height = 0.
 	_spell = Vector2.ZERO
 	_spell_goal = Vector2.ZERO
+	_hoist = Vector2.ZERO
+	_hoist_goal = Vector2.ZERO
 	_vent = Vector2.ZERO
 	_vent_goal = Vector2.ZERO
 	_brace = 0.
