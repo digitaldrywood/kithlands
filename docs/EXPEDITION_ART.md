@@ -193,7 +193,7 @@ does not fill the space beneath the chin. Compare face codes 020000 and
 
 ## Rebuild and review
 
-Run from the checkout root with Blender 4.2.2, uv and Godot 4.7.2.
+Run from the checkout root with uv and Godot 4.8. Use Blender 5.3.1 for `python3 scripts/rebuild_field_art.py --only wardrobe` and Blender 4.2.2 for the original recipes. Select a specific Blender binary with `--blender`. When mixing versions, compare recipes separately. Blender changed its PNG metadata between releases. The wardrobe rebuild reuses the tracked textures when the PNG headers and decompressed scanlines match so Godot can share materials with the other heroes.
 The expedition uses 53 source GLBs. The mill demo also has two legacy companions. Run the full comparison or select the generators being edited.
 
 ```bash

@@ -1,11 +1,14 @@
-"""Rebuild the expedition GLBs off-tree. Use Blender 4.2.2 for byte comparison."""
+"""Rebuild the expedition GLBs off-tree. Use the Blender versions in docs/EXPEDITION_ART.md."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import tempfile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path("godot/assets")
@@ -35,6 +38,45 @@ for stem in (
     "crownwater buried verge frontier_salvage"
 ).split():
     RECIPES[stem] = stem
+
+
+def png_scanlines(png):
+    start = 8
+    stream = bytearray()
+    while start < len(png):
+        length, tag = struct.unpack_from(">I4s", png, start)
+        if tag == b"IDAT":
+            stream.extend(png[start + 8 : start + 8 + length])
+        start += length + 12
+    return png[:33], zlib.decompress(stream)
+
+
+def reuse_wardrobe_textures(path):
+    raw = path.read_bytes()
+    length = struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20 : 20 + length])
+    data = bytearray(raw[28 + length :])
+    changed = False
+    for image in doc["images"]:
+        source = ROOT / ASSETS / ("wardrobe_" + image["name"] + ".png")
+        if not source.is_file():
+            continue
+        original = source.read_bytes()
+        view = doc["bufferViews"][image["bufferView"]]
+        start = view.get("byteOffset", 0)
+        size = view["byteLength"]
+        generated = data[start : start + size]
+        if original == generated or len(original) > size:
+            continue
+        if png_scanlines(original) == png_scanlines(generated):
+            data[start : start + size] = original.ljust(size, b"\0")
+            view["byteLength"] = len(original)
+            changed = True
+    if changed:
+        meta = json.dumps(doc, separators=(",", ":")).encode()
+        meta += b" " * (-len(meta) % 4)
+        header = struct.pack("<4sIII4s", b"glTF", 2, 28 + len(meta) + len(data), len(meta), b"JSON")
+        path.write_bytes(header + meta + raw[20 + length : 28 + length] + data)
 
 
 def main():
@@ -91,6 +133,8 @@ def main():
             )
         for stem in RECIPES[recipe].split():
             path = ASSETS / (stem + ".glb")
+            if stem == "wardrobe":
+                reuse_wardrobe_textures(work / path)
             if (work / path).read_bytes() != (ROOT / path).read_bytes():
                 changed.append(stem)
             total += 1

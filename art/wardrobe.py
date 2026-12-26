@@ -308,25 +308,31 @@ def jerkin(o):
                 seam, [(s * 0.032, y, z), (-s * 0.032, y + 0.046, z + 0.008)], 0.0038, 5
             )
             fasten(o, s * 0.032, y, z, 0.007)
-        # A saddle-stitched side gusset shapes the waist.
-        line = [
-            (s * x, y, z)
-            for x, y, z in [
-                (0.144, 1.055, 0.095),
-                (0.139, 1.123, 0.092),
-                (0.169, 1.232, 0.113),
-                (0.19, 1.353, 0.11),
-            ]
-        ]
-        o.thread(umber, line, 0.007)
-        for a, b in itertools.pairwise(line):
-            for j in range(4):
-                pts = [
-                    tuple((1 - t) * p + t * q for p, q in zip(a, b))
-                    for t in (j / 4, j / 4 + 0.14)
-                ]
-                o.thread(seam, [(x, y, z + 0.006) for x, y, z in pts], 0.002, 4)
     o.cut = CHEST
+    for side in (-1, 1):
+        for tier in range(3):
+            y = 1.105 + tier * 0.079
+            rows = []
+            for rise, thickness in [(0, 0.007), (0.009, 0.019), (0.02, 0.017), (0.103, 0.004)]:
+                row = []
+                for k in range(13):
+                    t = k / 12
+                    a = side * (0.39 + 2.38 * t)
+                    h = y + rise + 0.047 * abs(2 * t - 1)
+                    if tier == 2 and rise > 0.1:
+                        h = 1.361
+                    w = 0.175 + 0.23 * (h - 1.11) + thickness
+                    d = 0.138 + 0.154 * (h - 1.11) + thickness
+                    row.append((w * sin(a), h, d * cos(a)))
+                rows.append(row[::side])
+            for j, color in enumerate((umber, russet, hide)):
+                patch(o, color, rows[j:j + 2])
+            o.thread(umber, rows[0], 0.004, 5)
+            for end in (0, -1):
+                o.thread(umber, [row[end] for row in rows], 0.004, 5)
+                x, h, z = rows[2][end]
+                fasten(o, x * 1.12, h + 0.004, z * 0.985, 0.008)
+
     band(
         o,
         [
@@ -342,14 +348,28 @@ def jerkin(o):
         russet,
         0.004,
     )
-    for offset in [-0.027, 0.027]:
-        o.thread(
-            brass,
-            [(-0.105 + offset, 1.381, 0.183), (-0.06 + offset, 1.329, 0.195)],
-            0.004,
-        )
-    for x, y, z in [(-0.105, 1.381, 0.183), (-0.06, 1.329, 0.195)]:
-        o.thread(brass, [(x - 0.029, y, z), (x + 0.029, y, z)], 0.004)
+
+    def clasp(u, v, lift=0):
+        return (-0.076 + 0.76 * u + 0.65 * v, 1.346 + 0.65 * u - 0.76 * v,
+                0.199 + 0.16 * v + 0.13 * u + lift)
+
+    corners = [(-0.025, -0.035), (0.025, -0.035), (0.036, -0.024),
+               (0.036, 0.024), (0.025, 0.035), (-0.025, 0.035),
+               (-0.036, 0.024), (-0.036, -0.024), (-0.025, -0.035)]
+    o.thread(brass, [clasp(u, v) for u, v in corners], 0.0075, 8)
+    o.thread(brass, [clasp(u, 0) for u in (-0.036, 0.036)], 0.005)
+    o.thread(silver, [clasp(0, v, h) for v, h in [(0, 0.004), (0.026, 0.011), (0.04, 0.005)]], 0.004)
+    o.thread(hide, [clasp(u, 0.055, h) for u, h in [(-0.033, -0.013), (0, -0.009), (0.033, -0.013)]], 0.008)
+    for v, lift in [(0.082, -0.017), (0.112, -0.022)]:
+        fasten(o, *clasp(0, v, lift), 0.006)
+    for a in range(-12, 13):
+        angle = a * 0.11
+        if -0.61 < angle < -0.22:
+            continue
+        o.thread(seam, [(0.251 * sin(t), 1.388, 0.181 * cos(t))
+                        for t in (angle - 0.033, angle + 0.033)], 0.0026, 4)
+    for s in (-1, 1):
+        fasten(o, s * 0.184, 1.416, 0.114, 0.01)
     o.cut = BELT
     # Box gussets and a folded flap, riveted to the actual belt.
     o.loft(

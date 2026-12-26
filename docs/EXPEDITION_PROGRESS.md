@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Fitting the leather coat
+
+[Mac comparison](proofs/expedition-leather-vbDtfkHN/metal.webp) shows the old cut above the overlapping leather sides and cast buckle on Fenn, Kest, Oren and Vara. [Browser fittings](proofs/expedition-leather-vbDtfkHN/browser.webp) show Alden as a Pine Hunter and Kest comparing leather with plate. The top panel tucks under the shoulder yoke. The clasp sits across the diagonal strap. Equipping a replacement chest piece removes these panels and fittings together.
+
+Blender 5.3.1 rebuilt the wardrobe byte for byte. Godot 4.8 shared 46 texture imports. The source validator found no errors across 57 models and reported three tangent warnings. The engine supplied finite tangents on all three surfaces. The headless finish, gear and drape checks covered 38 starting outfits, 2,260 equipment models and nine ancestries. These checks do not establish clearance in every animation.
+
 ## December 25 · Godot 4.8 movement checks
 
 [Compare the uphill and downhill jumps](proofs/expedition-g48-2nZdXzdB/bridge.webp). Each pair shows 4.7.2 above 4.8 on Mac Metal. Run `node client/e2e/expedition-benchmark.mjs --compare-bridge OLD_PREFIX NEW_PREFIX` on two native capture sets. It checks 13 frames in three views on each slope, with matching hero, position and camera. Inspect the images for clipping and foot contact separately. These checks cover Alden on foot. They do not measure speed or mounted motion.
