@@ -283,6 +283,76 @@ func _staff_clearance(actor: Node3D, label: String) -> void:
 	_check(closest >= .32 and crown >= .24, label + " staff crossed the body")
 
 
+func _spell_turn(actor: ACTOR, label: String) -> void:
+	var target := Node3D.new()
+	root.add_child(target)
+	var releases: Array[Vector3] = []
+	var record := func(origin: Vector3, _tone: Color):
+		_check(origin.is_finite(), label + " cancelled cast")
+		releases.append(actor.global_basis.z.normalized())
+	actor.spell_release.connect(record)
+	actor.facing_target = true
+	var bones: Skeleton3D = actor.bones
+	for hz: int in [24, 30, 60, 120]:
+		var dt := 1. / hz
+		for angle: float in [-3.05, 3.05, 0.]:
+			actor.aim = actor.position + actor.basis.z * 5.
+			for tick in hz:
+				actor._process(dt)
+			var forward := actor.basis.z.normalized().rotated(Vector3.UP, angle)
+			target.position = actor.position + forward * 5.
+			actor.aim = target.position
+			var feet: Array[Vector3] = []
+			for leg in bones._legs:
+				feet.append(bones.to_global(bones.get_bone_global_pose(leg.foot).origin))
+			var drift := 0.
+			var peak := 0.
+			var release := 0.
+			releases.clear()
+			actor.gesture("attack", "leaf")
+			actor.spell_recipient = target
+			for tick in hz:
+				actor._process(dt)
+				if release > 0.:
+					continue
+				var support := INF
+				for i in feet.size():
+					var ankle := bones.to_global(bones.get_bone_global_pose(bones._legs[i].foot).origin)
+					var travel := feet[i].distance_to(ankle)
+					support = minf(support, travel)
+					peak = maxf(peak, travel / dt)
+					feet[i] = ankle
+				drift = maxf(drift, support)
+				if releases:
+					release = (tick + 1) * dt
+			var case := "%s %d Hz %+.2f" % [label, hz, angle]
+			print(case, " spell support ", drift, " m, speed ", peak, " m/s, release ", release)
+			_check(drift < .026 and peak < 7., case + " lost support during cast")
+			_check(releases.size() == 1 and releases[0].dot(forward) > .999, case + " missed spell release")
+			if angle == 0.:
+				var expected: float = bones.release_phase() / (2.38 * bones.tempo())
+				_check(absf(release - expected) <= dt, case + " delayed forward cast")
+	releases.clear()
+	var start := actor.position
+	var run := actor.basis.z.normalized()
+	for tick in 60:
+		if tick % 6 == 0:
+			actor._stride.sample()
+			actor.goal += run * .3
+		if tick == 24:
+			target.position = start - run * 5.
+			actor.aim = target.position
+			actor.gesture("attack", "leaf")
+			actor.spell_recipient = target
+		actor._process(1. / 60.)
+		_check(bones.strike_turn == 0., label + " planted a stationary turn while running")
+	_check(actor.position.distance_to(start) > 2.5, label + " stopped during running cast")
+	_check(releases.size() == 1 and releases[0].dot(-run) > .999, label + " missed running cast")
+	actor.spell_release.disconnect(record)
+	actor.facing_target = false
+	target.free()
+
+
 func _rear_strike(actor: ACTOR, label: String, angle: float, sidestep := false) -> void:
 	if not actor.bones.has_melee_pose():
 		return
@@ -589,9 +659,11 @@ func _run() -> void:
 		await _grip_views(roster, classes, OS.get_environment("STUDIO_OUT"))
 		quit(int(failures > 0))
 		return
+	var spells_only := "--spell-turn" in OS.get_cmdline_user_args()
+	var spells := 0
 	var crossing := "--crossing" in OS.get_cmdline_user_args()
 	var recovery_only := crossing or "--recover-turn" in OS.get_cmdline_user_args()
-	if not recovery_only:
+	if not recovery_only and not spells_only:
 		_gather_turns(roster, classes)
 		if "--gather-turn" in OS.get_cmdline_user_args():
 			quit(int(failures > 0))
@@ -612,6 +684,13 @@ func _run() -> void:
 			actor.attire.refresh([], card.role, card.title, card)
 			var label: String = hero.id + " " + card.title
 			actor._process(1. / 60.)
+			var caster: bool = actor.bones._legs.size() > 0 and actor.casts("attack", "leaf") and not actor.bones.volley.active
+			if spells_only:
+				if caster:
+					_spell_turn(actor, label)
+					spells += 1
+				actor.free()
+				continue
 			if actor.bones.has_melee_pose():
 				if crossing or not recovery_only:
 					_crossing_strike(actor, label)
@@ -629,8 +708,17 @@ func _run() -> void:
 			for angle in [PI, -2.82, 2.82]:
 				_rear_strike(actor, label + " " + str(angle), angle)
 			_rear_strike(actor, label + " sidestep", -3.12, true)
+			if caster:
+				_spell_turn(actor, label)
+				spells += 1
 			actor.free()
 			count += 1
+	if not recovery_only:
+		_check(spells > 0, "missing spell turns")
+	if spells_only:
+		print("%d caster builds, %d failures" % [spells, failures])
+		quit(int(failures > 0))
+		return
 	_check(recovered > 0, "missing melee recovery cases")
 	if recovery_only:
 		print("%d melee cases, %d failures" % [recovered * 6, failures])

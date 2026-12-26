@@ -1109,7 +1109,7 @@ func _process(dt: float) -> void:
 			var plant_time: float = maxf(0., (attack - 1. + .7 * bones.release_phase()) / rate)
 			var arc := angle_difference(rotation.y, facing)
 			var turn_time := absf(arc) / STRIKE_TURN_RATE
-			if attack == 1. and _strike_delay == 0. and melee_recipient and not mount and not jumping and speed < .03 and turn_time >= .24:
+			if attack == 1. and _strike_delay == 0. and not mount and not jumping and speed < .03 and turn_time >= .24:
 				bones.begin_strike_turn(rotation.y, arc)
 			if bones.strike_turn:
 				bones.aim_strike_step(facing, maxf(plant_time, turn_time) + .14 * bones.release_phase() / rate)

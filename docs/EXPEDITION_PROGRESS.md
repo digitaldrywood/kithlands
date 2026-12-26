@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Casting over the shoulder
+
+A standing caster turning toward a target behind them now transfers weight between boots during the windup. [Mira at 24 Hz](proofs/expedition-spellstep-vbDtfkHN/turn.webp) and [her feet](proofs/expedition-spellstep-vbDtfkHN/support.webp) show the original turn above the revised turn. On the left turn through 3.05 radians, the largest single frame movement of the steadier ankle fell from 140 mm to 15 mm. The cast released after eight ticks.
+
+Run scripts/field_limb_test.gd headlessly with -- --spell-turn. All 104 rear casts originally exceeded the support or speed limit. The final run passed 104 rear and 52 forward shots at 24, 30, 60 and 120 Hz and a running shot on each of 13 builds. The full limb run covered all 38 builds. No change to bow draw, spell timing or combat rules.
+
 ## December 26 · Rounding the bank
 
 Alden, Oren, Rook and Sol now use a weighted average over nine neighboring heights on the strip from 0.71 to 3.5 metres outside walkable ground. Heights are filtered once, before caching, plant placement, normals and both visible surfaces. A straight cliff of 66 cm in the test now steps down by 16.5, 33 and 16.5 cm. No extra grid vertices are needed.
