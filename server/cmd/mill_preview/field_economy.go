@@ -780,7 +780,7 @@ func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
 	}
 	if strings.HasPrefix(enemy.ID, "origin_") {
 		for _, story := range f.storyDefs {
-			if enemy.ID == story.stepID(sentinel) {
+			if enemy.ID == story.stepID(sentinel) && !f.completedOrigin(story.ID) {
 				return spec.Gold
 			}
 			for step := 1; step < councilVisit; step++ {

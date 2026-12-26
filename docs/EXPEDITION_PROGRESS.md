@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Coins on a return visit
+
+First clears still guarantee the sentinel’s base coins in each origin. After completion the same fight uses the ordinary coin schedule, including after a replay resets the chapter counter. TestReplaySentinelCoins reproduced an extra seven gold on Alden’s first replay roll and now compares each roll in a payout cycle against a regular enemy in all nine origins. Existing loot piles stay intact.
+
+In server run go test ./cmd/mill_preview -count=1 -run '^Test(ReplaySentinelCoins|OriginPatrolCoins|FounderFirstReload|FounderCouncilJourney|CorpseOdds|PartyDropsBeforeLooting|.*Loot.*|.*Coins.*)$'. All 96 checks including subtests passed. The balance simulator completed. The browser build reuses the unchanged client pack from 26000 with a freshly compiled Go server. The six test ports served matching packs with unchanged saves.
+
 ## December 26 · Drawing attention with healing
 
 A healer posted eight metres behind the leader used to contribute zero threat. Combat heals now add half the actual health restored, reduced by threat talents and divided between living engaged enemies. Ordinary regeneration, potions, life drain and overhealing contribute nothing. Pursuit range and sight still apply. TestHealingThreat failed with zero threat before the change. It now checks a posted healer, a second attacker, an idle bystander, overhealing, technique healing, a tank regaining attention and a retreat beyond reach.

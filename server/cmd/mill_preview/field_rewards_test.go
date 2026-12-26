@@ -424,6 +424,29 @@ func TestOriginPatrolCoins(t *testing.T) {
 	}
 }
 
+func TestReplaySentinelCoins(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.storyDefs {
+		e := foeState{fieldEnemy: fieldEnemy{ID: d.stepID(sentinel), Kind: d.Steps[sentinel][0], Level: 1}}
+		spec := f.rules.Foes[e.Kind]
+		ordinary := e
+		ordinary.ID = "road"
+		f.questItem("completed_origin:"+d.ID, 1)
+		total := 0
+		for win := 1; win <= spec.GoldEvery; win++ {
+			f.Progress.Wins = win
+			got := f.corpseGold(&e, spec)
+			if want := f.corpseGold(&ordinary, spec); got != want {
+				t.Fatalf("%s replay win %d paid %d, ordinary paid %d", e.ID, win, got, want)
+			}
+			total += got
+		}
+		if total != spec.Gold || spec.GoldEvery <= 1 {
+			t.Fatal("expected a single ordinary coin payout across the replay cycle", d.ID, total)
+		}
+	}
+}
+
 func TestPartyDropsBeforeLooting(t *testing.T) {
 	f := marchingTrio(t)
 	tankWeapon := f.classPiece(f.hero(f.Lineup[tank]), "main_hand")
