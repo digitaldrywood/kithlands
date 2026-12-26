@@ -993,7 +993,9 @@ func TestSoloDroverRoad(t *testing.T) {
 		c.visit("farmer")
 		capture("dry")
 	}
+	road := pilgrimage{campaign: &c, prepared: true}
 	for _, id := range []string{"waterline", "drovers", "mine", "levy"} {
+		road.refit()
 		c.patrolQuests(id)
 		if id == "waterline" || id == "drovers" {
 			capture(id)

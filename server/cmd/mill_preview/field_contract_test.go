@@ -145,6 +145,7 @@ func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
 		f.questItem("contract:"+d.ID, tier-1)
 		f.Progress.XP = f.rules.Levels[contractLevel(tier)-1]
 		f.Progress.Weave = 4
+		f.command(fieldOrder{Mode: "party_profiles", Switch: "auto", Hero: f.Lineup[f.Leader]})
 		f.rest(&f.Progress)
 		for _, id := range []string{"bracken", "starfall", "linden"} {
 			f.rollGear(id, 2)
@@ -184,19 +185,42 @@ func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
 			}
 			if tick%8 == 0 && v.Remaining <= 0 {
 				e := f.foe(f.Target)
+				ready := func(id string) bool {
+					for _, skill := range v.Skills {
+						if skill.ID == id {
+							return !skill.Locked && skill.Reason == ""
+						}
+					}
+					return false
+				}
+				injured := false
+				for _, member := range v.Party {
+					if member.HP > 0 && member.HP*5 < member.MaxHP*3 {
+						injured = true
+					}
+				}
+				counter := ""
+				if e != nil && !f.shieldCoversImpact(e) {
+					for _, skill := range v.Skills {
+						if skill.Counter {
+							counter = skill.ID
+							break
+						}
+					}
+				}
 				switch {
 				case e == nil:
-				case e.Remaining > 0 && f.Cooldowns["interrupt"] == 0 && f.Mana[tank] >= 8:
-					cmd.Action = "interrupt"
-				case e.Remaining > 0 && f.Cooldowns["guard"] == 0 && f.Mana[tank] >= 12:
-					cmd.Action = "guard"
-				case f.Progress.HP[tank] < 40 && f.Cooldowns["mend"] == 0 && f.Mana[healer] >= 23:
+				case counter != "":
+					cmd.Action = counter
+				case v.Party[v.Leader].DodgeExit != nil:
+					cmd = fieldCommand{Go: true, point: *v.Party[v.Leader].DodgeExit}
+				case injured && ready("mend"):
 					cmd.Action = "mend"
 				case e.dist(f.anchor()) > 2.3:
 					cmd.Action = "engage:" + e.ID
-				case f.Cooldowns["slash"] == 0 && f.Mana[tank] >= 20:
+				case ready("slash") && f.Mana[tank] >= 20:
 					cmd.Action = "slash"
-				case f.Cooldowns["spark"] == 0 && f.Mana[striker] >= 18:
+				case ready("spark") && f.Mana[striker] >= 18:
 					cmd.Action = "spark"
 				}
 			}
