@@ -39,6 +39,8 @@ var _spell := Vector2.ZERO
 var _spell_goal := Vector2.ZERO
 var _hoist := Vector2.ZERO
 var _hoist_goal := Vector2.ZERO
+var _bell := Vector3.ZERO
+var _bell_goal := Vector3.ZERO
 var _vent := Vector2.ZERO
 var _vent_goal := Vector2.ZERO
 var _brace := 0.
@@ -377,6 +379,7 @@ func releasing_cast() -> bool:
 func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 	_spell_goal = Vector2.ZERO
 	_hoist_goal = Vector2.ZERO
+	_bell_goal = Vector3.ZERO
 	_vent_goal = Vector2.ZERO
 	var cue: String = info.get("windup_cue", "")
 	if stun_left > 0. or info.get("follow_up", false):
@@ -401,6 +404,12 @@ func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 			_spell_goal *= .45
 			_vent_goal *= .45
 		return
+	if kind == "goblin" and cue in ["toll", "toll_shards"]:
+		var strike := smoothstep(.73, .94, progress)
+		var lift := smoothstep(.04, .55, progress) * (1. - strike)
+		var roll := (strike - .5 * lift) * (.19 if cue == "toll_shards" else -.06)
+		_bell_goal = Vector3(lift, strike, roll) * (.48 if reduced else 1.)
+		return
 	if kind == "goblin" and cue == "hoist":
 		var pull := smoothstep(.68, .89, progress)
 		_hoist_goal = Vector2(smoothstep(.04, .48, progress) * (1. - pull), pull)
@@ -419,6 +428,20 @@ func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 	_spell_goal = Vector2(smoothstep(.02, .60, progress) * (1. - drive), drive)
 	if reduced:
 		_spell_goal *= .48
+
+
+func _ring_bell(body: Node3D) -> void:
+	var lift := _bell.x
+	var strike := _bell.y
+	var nod := strike * smoothstep(.02, .35, strike)
+	body.rotation.x += -.21 * lift + .34 * strike
+	body.rotation.z += _bell.z
+	_parts.Cowl.rotation.x += -.29 * lift + .44 * nod
+	_parts.Cowl.rotation.z -= .45 * _bell.z
+	_parts.HandR.rotation += Vector3(-.57 * lift + .33 * strike, 0., .64 * lift + .28 * strike)
+	_parts.HandL.rotation += Vector3(-.43 * lift + .24 * strike, 0., -.52 * lift - .38 * strike)
+	_parts.ElbowR.rotation.x -= .46 * lift
+	_parts.ElbowL.rotation.x -= .38 * lift
 
 
 func _pull_hoist(body: Node3D) -> void:
@@ -582,6 +605,11 @@ func advance(
 		_spell = _spell.lerp(target, 1. - exp(-dt * (18. if target != Vector2.ZERO else 10.)))
 		if _spell.length_squared() < .000001:
 			_spell = Vector2.ZERO
+	if kind == "goblin" and (_bell != Vector3.ZERO or _bell_goal != Vector3.ZERO):
+		var bell := Vector3.ZERO if actor.throwing else _bell_goal
+		_bell = _bell.lerp(bell, 1. - exp(-dt * (18. if bell != Vector3.ZERO else 10.)))
+		if _bell.length_squared() < .000001:
+			_bell = Vector3.ZERO
 	if kind == "goblin" and (_hoist != Vector2.ZERO or _hoist_goal != Vector2.ZERO):
 		var rope := Vector2.ZERO if actor.throwing else _hoist_goal
 		_hoist = _hoist.lerp(rope, 1. - exp(-dt * (18. if rope != Vector2.ZERO else 10.)))
@@ -801,6 +829,7 @@ func advance(
 				# Stay under the hips in a bent-knee run. Load the leading
 				# leg during the punch and rise over it during recovery.
 				rise = rise * .59 - .024 * motion - .037 * _opening - .018 * hit
+				rise += .02 * _bell.x - .06 * _bell.y
 				rise += .024 * _hoist.x - .095 * _hoist.y
 				rise -= .032 * _spell.x + .094 * _spell.y + .095 * stagger
 			rig.position.y = rise * size
@@ -905,6 +934,8 @@ func advance(
 						_rockfall(body)
 					if _hoist != Vector2.ZERO:
 						_pull_hoist(body)
+					if _bell != Vector3.ZERO:
+						_ring_bell(body)
 				if stagger > 0.:
 					body.rotation.x += .17 * stagger
 					body.rotation.z -= .09 * stagger
@@ -1330,6 +1361,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_spell_goal = Vector2.ZERO
 	_hoist = Vector2.ZERO
 	_hoist_goal = Vector2.ZERO
+	_bell = Vector3.ZERO
+	_bell_goal = Vector3.ZERO
 	_vent = Vector2.ZERO
 	_vent_goal = Vector2.ZERO
 	_brace = 0.

@@ -42,6 +42,8 @@ func _run() -> void:
 	assert(slots.size() == ART.PATROLS.size())
 	for id in ART.QUARRY_GUARDS:
 		var guard := {"id": id, "kind": "goblin", "variant": "quarry"}
+		if id == "drowned":
+			guard.erase("variant")
 		assert(ART.patrol_slot(guard) == samples.size())
 		samples.append(guard)
 	assert(ART.patrol_sheet.get_size() == Vector2(480, 288))
@@ -78,7 +80,7 @@ func _medallions() -> void:
 	for i in samples.size():
 		var point := Vector2(i * 64 + 32, 32)
 		var foe := samples[i]
-		var rare: Dictionary = rare_hunts.get(foe.kind, {"id": foe.id, "kind": foe.kind})
+		var rare: Dictionary = rare_hunts.get(foe.kind, {"id": "rare_" + foe.id, "kind": foe.kind})
 		assert(ART.patrol_slot(rare) == -1)
 		ART.medallion(sheet, point, foe, false)
 		ART.medallion(sheet, point + Vector2(0, 64), rare, false)

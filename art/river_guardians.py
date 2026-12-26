@@ -605,6 +605,48 @@ def steward():
         signal.oval("ff8732", bowl + Y * 0.143, 0.072, 0.128, 0.069, 8, 2)
 
 
+def broken_bell(helm):
+    rings = [
+        (1.246, 0.321, 0.36, 0.126, ink),
+        (1.238, 0.434, 0.36, 0.126, brass),
+        (1.265, 0.451, 0.40, 0.117, gold),
+        (1.294, 0.448, 0.43, 0.107, cream),
+        (1.312, 0.413, 0.48, 0.090, brass),
+        (1.353, 0.369, 0.56, 0.086, jade),
+        (1.408, 0.325, 0.36, 0.069, aqua),
+        (1.502, 0.288, 0.62, 0.050, jade),
+        (1.561, 0.279, 0.53, 0.035, "235154"),
+        (1.575, 0.292, 0.55, 0.029, brass),
+        (1.598, 0.291, 0.58, 0.019, gold),
+        (1.610, 0.268, 0.61, 0.010, brass),
+        (1.658, 0.221, 0.68, 0., aqua),
+        (1.693, 0.115, 0.68, 0., jade),
+        (1.710, 0.025, 0.68, 0., brass),
+    ]
+    previous = []
+    split = []
+    for y, radius, angle, gap, shade in rings:
+        ring = []
+        for i in range(29):
+            a = angle + gap + (tau - 2 * gap) * i / 28
+            point = V((radius * sin(a), y, 0.04 + radius * cos(a)))
+            ring.append(helm.vert(point, shade))
+            if previous and i:
+                helm.face(1, previous[i - 1], previous[i], ring[i], ring[i - 1])
+        if gap:
+            edge = [
+                helm.vert(V((radius * sin(a), y, 0.04 + radius * cos(a))), "0e1019")
+                for a in (angle - gap, angle + gap)
+            ]
+            if split:
+                helm.face(0, split[0], split[1], edge[1], edge[0])
+            split = edge
+        previous = ring
+    helm.line(gold, (0, 1.67, 0.04), (0, 1.73, 0.04), 0.138, 0.082, 12, 1)
+    handle = [(V((0.122 * cos(i * tau / 16), 1.806 + 0.122 * sin(i * tau / 16), 0.04)), 0.036) for i in range(17)]
+    tube(helm, handle, gold, 1)
+
+
 def sentinels():
     steward()
     # Daybreak lion and the garden's old ram. The paws, head and tail
@@ -761,12 +803,7 @@ def sentinels():
             if id == "vault_elm":
                 thorn(helm, p, V((s * 0.232, 0.451, -0.123)), 0.089, "78482e")
             elif id == "drowned":
-                for j in range(5):
-                    o = p + V((s * 0.035 * j, -0.026 * j, 0.015 * j))
-                    thorn(
-                        helm, o, V((s * 0.217, 0.403 - 0.055 * j, -0.186)), 0.062, jade
-                    )
-                helm.oval(aqua, p, 0.164, 0.118, 0.172, 9, 1)
+                helm.oval(brass, p + X * s * 0.17, 0.06, 0.06, 0.06, 9, 1)
             else:
                 h = 0.47 if id == "vault_loom" else 0.27
                 helm.line(brass, p, p + Y * h, 0.077, 0.067, 9, 1)
@@ -782,6 +819,8 @@ def sentinels():
                     8,
                     1,
                 )
+        if id == "drowned":
+            broken_bell(helm)
         if id == "vault_toll":
             helm.oval("822b33", (0, 1.376, 0), 0.157, 0.171, 0.182, 11)
     for p in parts:

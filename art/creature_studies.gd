@@ -367,10 +367,12 @@ func targets(out: String) -> void:
 				entries[slot] = info
 		var quarry := ProjectSettings.globalize_path("res://../shared/field_world.json")
 		var field: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(quarry))
+		var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(quarry.get_base_dir().path_join("field_vault.json")))
 		for id in portraits.QUARRY_GUARDS:
 			for guard in field.patrols:
 				if guard.id == id:
-					entries.append({"id": id, "kind": guard.kind, "variant": "quarry", "livery": guard.livery})
+					var kind: String = plan.sentinel if guard.kind == "boss" else guard.kind
+					entries.append({"id": id, "kind": kind, "variant": "quarry", "livery": guard.get("livery", "")})
 		assert(entries.size() == portraits.PATROLS.size() + portraits.QUARRY_GUARDS.size())
 	else:
 		for kind in portraits.FAMILIES:

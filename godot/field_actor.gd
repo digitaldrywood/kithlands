@@ -367,6 +367,7 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 				"rare_alden": .23,
 				"rare_brin": .21,
 				"rare_mira": .43,
+				"drowned": .32,
 				"rare_oren": .64,
 				"rare_sol": .44,
 				"rare_kest": .22,

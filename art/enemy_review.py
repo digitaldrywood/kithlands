@@ -113,7 +113,7 @@ def lineup():
         {
             "id": "drowned",
             "kind": vault["sentinel"],
-            "name": "Drowned",
+            "name": next(p["name"] for p in field("world")["patrols"] if p["id"] == "drowned"),
             "group": "Vault",
         }
     )

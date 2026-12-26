@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Vault Ringer
+
+The Vault Ringer wears a split bronze bell. The same bell appears in his [target portrait](proofs/expedition-ringer-vbDtfkHN/portraits.webp). In native Metal he rocks back and nods forward for [False chime](proofs/expedition-ringer-vbDtfkHN/motion2768.webp) and twists further to one side for [Brass splinters](proofs/expedition-ringer-vbDtfkHN/motion2772.webp). These staged views show the actual actor at rest, during windup, on the downswing and after recovery. In Chrome the level five trio let the [windup](proofs/expedition-ringer-vbDtfkHN/archer2770shot.webp) and [strike](proofs/expedition-ringer-vbDtfkHN/archer2770nod.webp) play through to the [second warning](proofs/expedition-ringer-vbDtfkHN/archer2770wide.webp).
+
+Godot 4.8 ran scripts/field_creature_contact_test.gd with --bell and --hoist at 12, 30, 60 and 120 Hz. All 24 cases passed with zero measured boot drift. The portrait test checked 13 patrols and their rare hunt fallbacks. Blender 5.3.1 kept the geometry of the other 29 mesh nodes intact. The two Lock Captain signals now export their orange paint in the primary color channel. Combat timing, rewards and saves are unchanged.
+
 ## December 26 · The cracked bell
 
 Linn warns about the Vault Ringer in [landscape](proofs/expedition-chime-vbDtfkHN/offer2752.webp) and [portrait](proofs/expedition-chime-vbDtfkHN/offer2753.webp). An unguarded [False chime](proofs/expedition-chime-vbDtfkHN/2752shot.webp) breaks the bell into [Brass splinters](proofs/expedition-chime-vbDtfkHN/2752wide.webp). The level five gate patrol still has 134 HP and ordinary loot.

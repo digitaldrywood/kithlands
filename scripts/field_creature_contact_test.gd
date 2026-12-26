@@ -33,6 +33,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().is_empty() or "--bell" in OS.get_cmdline_user_args():
+		for rate in [12, 30, 60, 120]:
+			for quiet in [true, false]:
+				for cue in ["toll", "toll_shards"]:
+					_bell(cue, rate, quiet)
+		if failed or "--bell" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--hoist" in OS.get_cmdline_user_args():
 		for rate in [12, 30, 60, 120]:
 			for quiet in [true, false]:
@@ -893,6 +901,73 @@ func _track(rate: int, size: float, bite := false) -> void:
 	_check(braking < 5. * size and drag < .4 * size, label + " slid during braking")
 	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
 	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
+	actor.free()
+
+
+func _bell(cue: String, rate: int, quiet: bool) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.reduced_windup = quiet
+	var shards := cue == "toll_shards"
+	var duration := 1.9 if shards else 2.3
+	var record := {
+		"id": "drowned", "kind": "goblin", "x": 0., "z": 0., "hp": 122, "level": 5,
+		"cast": "Brass splinters" if shards else "False chime", "name": "Vault Ringer",
+		"duration": duration, "radius": 3. if shards else 2.6,
+		"aoe_x": 0., "aoe_z": 6., "windup_cue": cue
+	}
+	actor.spawn(record, true)
+	actor.rotation.y = 0.
+	var rig = actor._creature
+	var boots: Array[Vector3] = []
+	var drift := 0.
+	var lift := 0.
+	var nod := 0.
+	var roll := 0.
+	var dt := 1. / rate
+	for tick in 4 * rate:
+		var t := tick * dt
+		record.remaining = maxf(0., duration - t)
+		actor.update(record, true, 2., Vector3.BACK)
+		actor._process(dt)
+		var points := _feet(actor)
+		if tick == 0:
+			boots = points
+			_check(actor.warning.material_override.get_shader_parameter("pattern") == (15 if shards else 14), "Wrong chime telegraph")
+		for i in points.size():
+			drift = maxf(drift, boots[i].distance_to(points[i]))
+		if t < duration * .7:
+			lift = minf(lift, rig._parts.Cowl.rotation.x)
+		elif t < duration:
+			nod = maxf(nod, rig._parts.Cowl.rotation.x)
+			roll = maxf(roll, actor.body.rotation.z)
+	var strength := .48 if quiet else 1.
+	_check(drift < .003 and lift < -.19 * strength and nod > .28 * strength, "Chime lost footing or head swing")
+	_check((roll > .07 * strength) == shards, "Splinters need a distinct sideways swing")
+	_check(rig._bell.is_zero_approx(), "Chime did not settle")
+	record.remaining = duration * .4
+	actor.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		actor._process(dt)
+	_check(absf(rig._bell.x - strength) < .04, "Incorrect chime strength on mid-cast entry")
+	record.stun_left = .9
+	actor.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		actor._process(dt)
+	_check(rig._bell.is_zero_approx(), "Chime continued while stunned")
+	record.stun_left = 0.
+	record.follow_up = true
+	actor.update(record, true, 2., Vector3.BACK)
+	actor._process(dt)
+	_check(rig._bell.is_zero_approx(), "Aftershock replayed the chime")
+	record.follow_up = false
+	actor.update(record, true, 2., Vector3.BACK)
+	actor._process(dt)
+	_check(rig._bell.x > 0., "Chime did not restart")
+	rig.revive(actor.rig, actor._rest_scale)
+	_check(rig._bell.is_zero_approx() and rig._bell_goal.is_zero_approx(), "Revived into a stale chime")
+	print("%s %d Hz quiet=%s lift=%.3f nod=%.3f roll=%.3f drift=%.5f" % [cue, rate, quiet, lift, nod, roll, drift])
 	actor.free()
 
 
