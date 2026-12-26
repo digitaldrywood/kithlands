@@ -797,6 +797,7 @@ func _stream_homeland(point: Vector3) -> void:
 	}.get(next, Vector2.ZERO)
 	for rock in [materials.Boulder, materials.Boulder.next_pass]:
 		rock.set_shader_parameter("floor_lift", rock_light)
+		rock.set_shader_parameter("frosted_outcrop", next == "vara")
 	_load_kit(next)
 	if next != "":
 		_landscape_root = Node3D.new()

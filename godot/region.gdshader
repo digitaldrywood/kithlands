@@ -8,6 +8,7 @@ uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
 uniform float parapet_height = 0.;
 uniform bool boulder;
+uniform bool frosted_outcrop;
 uniform bool nursery;
 uniform bool conservatory;
 uniform bool furnace;
@@ -1214,6 +1215,14 @@ void fragment(){
 			ALBEDO*=pigment*(.54+.82*grit_mask+.23*cutting.y)*(1.-.47*base)*pores.b;
 			surface.x=mix(.42+.58*surface.x,surface.x,smoothstep(.29,.64,stain));
 			slope=slope*.73+vec3(pores.r-.5,pores.g-.5,pores.r-.5)*.41;
+			if(frosted_outcrop){
+				float shelf=smoothstep(.24,.83,skyward+.42*(grit_mask-.5));
+				float rime=shelf*smoothstep(.28,.77,surface.x)*(1.-.68*base);
+				vec3 frost=vec3(.49,.62,.73)*(.67+.47*grit_mask);
+				ALBEDO=mix(ALBEDO,frost,.69*rime);
+				surface.y=mix(surface.y,.89,rime);
+				slope*=1.-.46*rime;
+			}
 		}
 		vec3 bump = mat3(VIEW_MATRIX)*slope*(furnace ? .49 : 1.36);
 		NORMAL = normalize(NORMAL+bump-NORMAL*dot(bump,NORMAL));

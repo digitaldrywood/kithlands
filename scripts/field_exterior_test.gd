@@ -1032,6 +1032,7 @@ func _run() -> void:
 			_check(timber_light == Vector2.ZERO, id + " retained river bridge correction")
 		for rock in [materials.Boulder, materials.Boulder.next_pass]:
 			_check(rock.get_shader_parameter("deposits") == expected, id + " outcrop weather")
+			_check(rock.get_shader_parameter("frosted_outcrop") == (id == "vara"), id + " outcrop frost")
 			var correction: Vector2 = rock.get_shader_parameter("floor_lift")
 			_check((correction.y < 0.) == (id in ["alden", "kest", "sol"]), id + " stale rock lighting")
 		_check(nursery.get_shader_parameter("deposits") == expected, id + " nursery weather")
@@ -1223,12 +1224,17 @@ func _run() -> void:
 	packet.look = "sun"
 	weather.observe(sky.surfaces, "vara", "Fair", packet)
 	_check(materials.ExteriorRock.get_shader_parameter("deposits") == Vector4.ZERO, "Sun override")
+	for rock in [materials.Boulder, materials.Boulder.next_pass]:
+		_check(rock.get_shader_parameter("frosted_outcrop") == true, "Vara lost permanent frost in fair weather")
+		_check(rock.get_shader_parameter("deposits") == Vector4.ZERO, "Vara retained fresh snow in fair weather")
 	packet.look = ""
 	weather.observe(sky.surfaces, "vara", "Snow", packet)
 	weather._process(1.)
 	_check(materials.ExteriorRock.get_shader_parameter("deposits").y == 1., "Restore snow")
+	region._stream_homeland(Vector3.ZERO)
 	weather.observe(sky.surfaces, "vault", "", packet)
 	for rock in [materials.Boulder, materials.Boulder.next_pass]:
+		_check(rock.get_shader_parameter("frosted_outcrop") == false, "Permanent frost left Vara")
 		_check(rock.get_shader_parameter("deposits") == Vector4.ZERO, "Outcrop snow carried into vault")
 	_check(
 		materials.ExteriorRock.get_shader_parameter("deposits") == Vector4.ZERO, "Carry into vault"
