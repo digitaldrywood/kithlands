@@ -185,6 +185,29 @@ func TestExplorationCacheQuality(t *testing.T) {
 	}
 }
 
+func TestSecretCacheQuality(t *testing.T) {
+	f := fresh(t)
+	for _, id := range []string{"brine_cache", "rowan_cache", "clinker_cache", "rime_cache", "sun_jar"} {
+		site := f.place(id)
+		secret, ok := f.wild.Secrets[id]
+		if !ok || site.Kind != "secret" {
+			t.Fatal("missing secret", id)
+		}
+		want := f.economy.Rarities[secret.Quality]
+		for f.Seed = 1; f.Seed <= 10000; f.Seed++ {
+			f.treasureGear(site, secret.Quality)
+			item := f.Equipment[len(f.Equipment)-1]
+			if item.Rarity != want || item.Level != f.economy.treasureLevels[id] {
+				t.Fatalf("%s seed %d expected %s at level %d, got %s at level %d", id, f.Seed, want, f.economy.treasureLevels[id], item.Rarity, item.Level)
+			}
+			if id == "brine_cache" && (item.Rarity != "rare" || item.Level != 2 || item.Minimum != 1) {
+				t.Fatal("unexpected Candlefen heirloom", item)
+			}
+			f.Equipment = f.Equipment[:0]
+		}
+	}
+}
+
 func TestVaultChestQuality(t *testing.T) {
 	f := fresh(t)
 	if f.economy.Drops.VaultEpicPercent != 5 || f.economy.Drops.VaultEpicPercent >= f.rules.Foes["boss"].ClearEpicPercent {

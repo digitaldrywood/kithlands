@@ -538,6 +538,10 @@ func TestWildSecrets(t *testing.T) {
 		if len(f.Equipment) == 0 || !slices.Equal(claimed.LootReceipt, []string{f.fitted(f.Equipment[len(f.Equipment)-1]).Name, f.material(s.Item).Name + " ×2"}) {
 			t.Fatal("cache receipt", key, claimed.LootReceipt, f.Progress.Message)
 		}
+		gear := f.Equipment[len(f.Equipment)-1]
+		if gear.Rarity != f.economy.Rarities[s.Quality] || claimed.LastLootGear != gear.ID {
+			t.Fatal("secret reward or receipt mismatch", key, gear.Rarity, claimed.LastLootGear)
+		}
 		repeat := pulse(f, open)
 		checkChestEvent(t, repeat, site, "")
 		if len(repeat.LootReceipt) != 0 {
