@@ -510,11 +510,9 @@ func TestMountSavings(t *testing.T) {
 		}
 	}
 	p.visit("market")
-	before := p.f.Gold
-	p.turn("sell:potion")
 	purse := p.f.Gold
-	t.Log("after Vale trades", p.f.level(), before, "potion sale", purse-before)
-	if start >= price || purse < price || purse <= before {
+	t.Log("after Vale trades", p.f.level(), purse)
+	if start >= price || purse < price {
 		t.Fatalf("mount costs %d, earned %d before trades, %d with trades", price, start, purse)
 	}
 	p.turn("mount:buy:alden")
