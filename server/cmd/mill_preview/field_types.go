@@ -43,6 +43,7 @@ type fieldSite struct {
 }
 
 type patrolStrike struct {
+	WoundOnHit     bool   `json:"woundOnHit,omitempty"`
 	Cue            string `json:"cue,omitempty"`
 	Impact         int
 	Name, Warning  string
@@ -101,18 +102,22 @@ func (p patrol) strikeImpact(cast string) int {
 	if p.Opener != nil && cast == p.Opener.Name {
 		return p.Opener.Impact
 	}
+	return p.patrolStrike(cast).Impact
+}
+
+func (p patrol) patrolStrike(cast string) patrolStrike {
 	if trap := p.Trap; trap != nil {
 		switch cast {
 		case trap.Opener.Name:
-			return trap.Opener.Impact
+			return trap.Opener
 		case trap.FollowUp.Name:
-			return trap.FollowUp.Impact
+			return trap.FollowUp
 		}
 	}
 	if p.Opener != nil && p.FollowUp != nil && cast == p.FollowUp.Name {
-		return p.FollowUp.Impact
+		return *p.FollowUp
 	}
-	return 0
+	return patrolStrike{}
 }
 
 func (p patrol) nextStrike(cast string) *patrolStrike {

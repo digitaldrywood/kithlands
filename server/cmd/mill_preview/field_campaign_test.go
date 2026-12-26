@@ -729,6 +729,9 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 			}
 			basic.followPatrol(q)
 			p.followPatrol(q)
+			if seed == 2048 && (p.patrolImpacts["Rigging echo"] == 0 || moving.low < p.low+15) {
+				p.fail(fmt.Sprintf("avoiding the echo should preserve health on the direct approach, moving=%d standing=%d", moving.low, p.low))
+			}
 		}
 	}
 	t.Logf("landing active=%d basic=%d active hits=%v basic hits=%v", p.low, basic.low, p.patrolImpacts, basic.patrolImpacts)

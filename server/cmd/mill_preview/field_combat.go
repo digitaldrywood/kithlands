@@ -1037,7 +1037,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		var levy levyRule
 		rebound := false
 		resonateOnHit := false
-		wounding := resonant
+		wounding := resonant || p.patrolStrike(cast).WoundOnHit
 		for _, announced := range spec.Phases {
 			if !echo && announced.Name == cast {
 				levy = announced.Levy

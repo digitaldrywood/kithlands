@@ -549,6 +549,22 @@ func TestFerryDazeOrdinaryCast(t *testing.T) {
 	}
 }
 
+func TestRiggingEchoGuard(t *testing.T) {
+	f, i := patrolWindup(t, "ferry")
+	e := &f.Foes[i]
+	f.Shield = 3
+	f.advanceFoe(i, e.Remaining+.01)
+	if e.Cast != "Rigging echo" {
+		t.Fatal("expected a second warning after the blocked dive")
+	}
+	f.Shield = e.Remaining + 1
+	hp := f.Progress.HP[tank]
+	f.advanceFoe(i, e.Remaining+.01)
+	if f.Progress.HP[tank] >= hp || f.frame(false).Party[tank].Wound != 0 {
+		t.Fatal("a guarded echo must deal reduced damage without wounding")
+	}
+}
+
 func TestRiggingEcho(t *testing.T) {
 	for _, move := range []bool{false, true} {
 		f, i := patrolWindup(t, "ferry")
@@ -583,6 +599,9 @@ func TestRiggingEcho(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
+		if m.Wound != 0 {
+			t.Fatal("the blocked opening dive must not wound", m.Wound)
+		}
 		want := m.ImpactDamage
 		hp := f.Progress.HP[tank]
 		cmd := fieldCommand{}
@@ -594,6 +613,17 @@ func TestRiggingEcho(t *testing.T) {
 		waitFor(t, f, func() bool { return !liveBlast(e) })
 		if lost := hp - f.Progress.HP[tank]; lost != want || liveBlast(e) {
 			t.Fatal("unexpected echo result", move, lost, want, e.fieldCast)
+		}
+		after := f.frame(false).Party[tank]
+		if move {
+			if after.Wound != 0 || f.afterWound(tank, 10) != 10 {
+				t.Fatal("leaving the echo should prevent the wound")
+			}
+		} else {
+			r := f.rules.Resonance
+			if after.Wound <= 0 || after.Wound > r.WoundSeconds || after.HealLoss != r.WoundPercent || f.afterWound(tank, 10) >= 10 {
+				t.Fatal("standing in the echo should reduce healing", after.Wound, after.HealLoss)
+			}
 		}
 		if !slices.ContainsFunc(f.events, func(event fieldEvent) bool {
 			return event.Kind == "rupture" && event.Actor == e.ID && event.Label == v.Enemies[i].WindupCue && event.Radius == v.Enemies[i].Radius && (point{event.X, event.Z}) == center
