@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Raising the muzzle
+
+The wolf plants its feet, tips its chest up, draws its ears back and opens its jaw as the muzzle rises. A stationary howl fades back to rest on release. A traveling pounce still gets a landing strike even if the next warning begins in the same update. The [two angles](proofs/expedition-wolf-howl-vbDtfkHN/metal.webp) show rest, early lift, full extension and recovery. Run art/creature_studies.gd on Metal with STUDIO_MODELS=wolf, STUDIO_HOWL=1 and a fresh absolute STUDIO_OUT directory.
+
+The first headless test fixture omitted the centre coordinates and Godot returned success despite script errors. With the coordinates supplied, scripts/field_creature_contact_test.gd completed without script errors. At 12, 30, 60 and 120 Hz muzzle pitch reached 0.859–0.865 radians, or 0.415–0.420 with reduced motion. Maximum paw drift rounded to zero at six decimal places from 1.0 to 2.0 seconds into the stationary windup on flat ground. The test also checks interruption, resuming during a howl, unrelated cues and the transition from a leap. The bank tests and nine Mac starts with reload passed. Player saves matched their backups.
+
+Headless Chrome showed the [pounce](proofs/expedition-wolf-howl-vbDtfkHN/pounce.webp) and the [raised muzzle after a sidestep](proofs/expedition-wolf-howl-vbDtfkHN/howl.webp) on disposable level five saves. A [crowded formation](proofs/expedition-wolf-howl-vbDtfkHN/crowded.webp) can still obscure the wolf at full zoom. The floor circle and warning remain important.
+
 ## December 26 · Cinder howl
 
 The level four wolf on Scoria Rise howls if its [pounce](proofs/expedition-cinder-howl-vbDtfkHN/pounce.webp) catches an unguarded hero. Dodge to stun the wolf or guard to prevent the howl. The [second circle](proofs/expedition-cinder-howl-vbDtfkHN/howl.webp) stays at the landing site and gives 2.1 seconds to step outside. The headless Chrome captures use an isolated level five trio. The two rings and warnings differ. The wolf still needs a distinct stationary howl pose.

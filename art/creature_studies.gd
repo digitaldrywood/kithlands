@@ -88,6 +88,10 @@ func run() -> void:
 			await _throw(actor, out)
 			actor.free()
 			continue
+		if kind == "wolf" and OS.get_environment("STUDIO_HOWL") == "1":
+			await _howl(actor, info, out)
+			actor.free()
+			continue
 		if kind == "bat" and OS.get_environment("STUDIO_DIVE") == "1":
 			await _dive(actor, out)
 			actor.free()
@@ -430,6 +434,41 @@ func _eyelids(actor: ACTOR, out: String) -> void:
 		var path := out.path_join("%s-eyes-%d.png" % [actor.kind, tick])
 		var result := stage.get_texture().get_image().save_png(path)
 		assert(result == OK)
+
+
+func _howl(actor: ACTOR, info: Dictionary, out: String) -> void:
+	info.name = "Wolf"
+	info.level = 4
+	info.aoe_x = 0.
+	info.aoe_z = .8
+	info.duration = 2.1
+	var release := roundi(info.duration * 60.)
+	var samples := [0, roundi(release * .4), release - 1, release + 36]
+	var point := Vector3(0., .78, 0.)
+	lens.size = 3.48
+	for tick in range(-30, release + 37):
+		var casting := tick > 0 and tick < release
+		info.cast = "Cinder howl" if casting else ""
+		info.windup_cue = "howl" if casting else ""
+		info.radius = 2.25 if casting else 0.
+		info.remaining = (release - tick) / 60. if casting else 0.
+		actor.update(info, false, 2., Vector3.BACK)
+		if tick == release:
+			actor.gesture("rupture")
+		actor._process(1. / 60.)
+		if tick not in samples:
+			continue
+		actor.badge.hide()
+		if actor.warning:
+			actor.warning.hide()
+		for side in 2:
+			lens.position = point + (Vector3(5., .66, .5) if side else Vector3(-2.8, 1.9, 4.))
+			lens.look_at(point)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("howl-%d-%03d.png" % [side, tick])
+			var result := stage.get_texture().get_image().save_png(path)
+			assert(result == OK)
 
 
 func _dive(actor: ACTOR, out: String) -> void:

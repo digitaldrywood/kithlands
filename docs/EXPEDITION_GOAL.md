@@ -698,6 +698,7 @@ Use the weight, responsiveness and coordination of classic fantasy MMO movement 
 - [x] [Give stunned wolves a grounded recovery](EXPEDITION_PROGRESS.md#december-17--wolf-stagger) with planted paws at both sizes.
 - [x] [Reduce wolf animation cost](EXPEDITION_PROGRESS.md#december-17--wolf-animation-cost) and compare the sampled poses against the previous build.
 - [x] [Preserve wolf paw placement offscreen](EXPEDITION_PROGRESS.md#december-17--paws-on-reentry) through stops, turns and defeat without updating the hidden paw meshes.
+- [x] [Separate stationary wolf howls from traveling leaps](EXPEDITION_PROGRESS.md#december-26--raising-the-muzzle) and check paw contact and reduced motion.
 - [x] [Signal the cart drop](EXPEDITION_PROGRESS.md#december-25--quarry-hoist) with a planted two-handed pull and distinct ground markings.
 - [x] [Throw stones from the animated hand](EXPEDITION_PROGRESS.md#december-17--throwing-a-stone) and cancel unreleased shots on interruption, defeat or hiding.
 - [x] [Nock a physical arrow on the longbow](EXPEDITION_PROGRESS.md#december-17--nocking-a-longbow) and check the draw, handoff and weapon change for seven hunter and Skald combinations. [Match the full arrow to the launch arc](EXPEDITION_PROGRESS.md#december-20--aiming-along-the-arrow-arc).

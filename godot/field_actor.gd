@@ -663,7 +663,7 @@ func jump(profile: Dictionary, reduced: bool) -> bool:
 
 
 func gesture(event: String, projectile := "", recipient: Node3D = null) -> void:
-	if hostile and kind in NATIVE_FAUNA and _creature.releasing_cast():
+	if hostile and (kind in NATIVE_FAUNA or kind == "wolf") and _creature.releasing_cast():
 		return
 	if event == "technique":
 		# Secondary combat labels arrive alongside the actual action.

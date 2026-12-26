@@ -43,6 +43,8 @@ var _vent := Vector2.ZERO
 var _vent_goal := Vector2.ZERO
 var _brace := 0.
 var _brace_goal := 0.
+var _howl := 0.
+var _howl_goal := 0.
 var _rushing := false
 var _finishing_rush := false
 var _opening := 0.
@@ -369,7 +371,7 @@ func bind(body: Node3D) -> void:
 
 
 func releasing_cast() -> bool:
-	return _native != null and maxf(_spell.y, _vent.y) > .12
+	return _howl > .12 or (_native != null and maxf(_spell.y, _vent.y) > .12)
 
 
 func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
@@ -444,6 +446,13 @@ func prepare_rush(info: Dictionary, reduced: bool) -> void:
 	var windup := float(info.get("duration", 0.)) - travel
 	var left := float(info.get("remaining", 0.))
 	_brace_goal = 0.
+	_howl_goal = 0.
+	if (
+		travel == 0. and left > 0. and windup > 0. and stun_left <= 0.
+		and info.get("windup_cue") == "howl" and info.get("radius", 0.) > 0.
+		and not info.get("follow_up", false)
+	):
+		_howl_goal = smoothstep(.08, .78, 1. - left / windup) * (.45 if reduced else 1.)
 	if travel <= 0. or left <= 0. or windup <= 0. or stun_left > 0.:
 		if _rushing:
 			_finishing_rush = true
@@ -581,6 +590,7 @@ func advance(
 		_climb = lerpf(_climb, _climb_goal, 1. - exp(-dt * 14.))
 		_fold = lerpf(_fold, _fold_goal, 1. - exp(-dt * 19.))
 	if kind == "wolf":
+		_howl = lerpf(_howl, _howl_goal, 1. - exp(-dt * (13. if stun_left > 0. else 8.)))
 		_brush = tail_turn(_brush, turn, dt, .095)
 		if _finishing_rush and actor.attack <= 0. and _brace < .001 and _opening < .001:
 			_finishing_rush = false
@@ -794,7 +804,7 @@ func advance(
 					-.22 * flinch
 					+ (.066 * gait + .093 * hit if actor.actor_id == "vault_yew" else 0.)
 				)
-				body.rotation.x -= .094 * flinch
+				body.rotation.x -= .094 * flinch + .078 * _howl
 				var crouch := .052 * coil + .057 * _brace
 				if lock_on > 0. and _footing:
 					var bank := _grade(Vector3.BACK * (1. - _plant)) - _grade(Vector3.FORWARD * (1. + _plant))
@@ -805,9 +815,9 @@ func advance(
 				_parts.Brush.rotation.x = .15 * cos(phase * 3.7) + .17 * hind + .18 * hit
 				_parts.Brush.rotation.y = .24 * sin(phase * 3.7) - hind * .21 + _brush.y
 				var glance := .18 * sin(phase * 1.9) * (1. - motion) - .11 * gait
-				_parts.Snout.rotation.y = glance * (1. - lock_on) * (1. - _brace)
+				_parts.Snout.rotation.y = glance * (1. - lock_on) * (1. - _brace) * (1. - _howl)
 				_parts.Snout.rotation.x = (
-					.059 * sin(phase * 3) + .45 * hit - .044 * gait - .11 * flinch
+					.059 * sin(phase * 3) + .45 * hit - .044 * gait - .11 * flinch - .81 * _howl
 				)
 				if actor.actor_id == "vault_yew":
 					_parts.Snout.rotation.x += .231 + .195 * _opening
@@ -823,7 +833,7 @@ func advance(
 					_parts.Brush.rotation.x -= .23 * _sag
 					_parts.Brush.rotation.y *= 1. - .82 * _sag
 					prick *= 1. - _sag
-				var pin := .26 * motion + .31 * hit + .08 * float(elite) + .53 * _sag + .66 * _brace
+				var pin := .26 * motion + .31 * hit + .08 * float(elite) + .53 * _sag + .66 * _brace + .56 * _howl
 				var tension := maxf(.78 * _brace, smoothstep(.05, .83, hit + _opening * .85)) * (1. - _sag)
 				_raise_lip(move_toward(_curl, tension, dt * (14. if tension > _curl else 5.)))
 				var listen := -_brush.x * (1. - tension) * (1. - _sag)
@@ -838,6 +848,7 @@ func advance(
 					+ .055 * sin(phase * 4.7)
 					+ motion * .12
 					+ _opening * (.44 + .12 * effort)
+					+ .43 * smoothstep(.16, .96, _howl)
 					- .09 * hit
 				)
 				body.quaternion = _tilt * body.quaternion
@@ -1305,6 +1316,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_vent_goal = Vector2.ZERO
 	_brace = 0.
 	_brace_goal = 0.
+	_howl = 0.
+	_howl_goal = 0.
 	_rushing = false
 	_finishing_rush = false
 	_climb = 0.

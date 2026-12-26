@@ -85,6 +85,7 @@ func _run() -> void:
 		for quiet in [true, false]:
 			_dive(rate, quiet)
 			_rush(rate, quiet)
+			_howl(rate, quiet)
 			for kind in ["bat", "slime", "goblin"]:
 				_cast_stun(kind, rate, quiet)
 			for shape in ["goblin", "slime"]:
@@ -1030,6 +1031,67 @@ func _rush(rate: int, quiet: bool) -> void:
 	for tick in rate:
 		wolf._process(1. / rate)
 	_check(wolf._creature._brace < .001, "Interrupted rush stayed braced")
+	wolf.free()
+
+
+func _howl(rate: int, quiet: bool) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	wolf.reduced_windup = quiet
+	var record := {"id": "scoria", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 4, "cast": "Cinder pounce", "name": "Wolf", "duration": 1.85, "remaining": .1, "radius": 1.7, "opener_travel": .55, "windup_cue": "howl", "aoe_x": 0., "aoe_z": .8}
+	wolf.spawn(record, true)
+	wolf.rotation.y = 0.
+	wolf.update(record, true, 2., Vector3.BACK)
+	wolf._process(1. / rate)
+	var rig = wolf._creature
+	_check(rig._howl == 0., "Howled during pounce")
+	record.erase("opener_travel")
+	record.merge({"cast": "Cinder howl", "duration": 2.1, "remaining": 2.1, "radius": 2.25}, true)
+	wolf.update(record, true, 2., Vector3.BACK)
+	wolf.gesture("rupture")
+	_check(wolf.attack > 0., "Howl suppressed landing")
+	var feet := {}
+	var drift := 0.
+	for tick in 2 * rate:
+		record.remaining = 2.1 - float(tick) / rate
+		wolf.update(record, true, 2., Vector3.BACK)
+		wolf._process(1. / rate)
+		if tick >= rate:
+			for pad in rig._pads.values():
+				var foot: Vector3 = pad.to_global(Vector3(0., -.094, .075))
+				if tick == rate:
+					feet[pad] = foot
+				drift = maxf(drift, feet[pad].distance_to(foot))
+	_check(feet.size() == 4 and drift < .003, "Howl paw drift %.5f" % drift)
+	var lift: float = -rig._parts.Snout.rotation.x
+	print("Howl %d Hz quiet=%s lift=%.3f drift=%.6f" % [rate, quiet, lift, drift])
+	_check(lift > .24 and lift < .5 if quiet else lift > .65, "Howl lift %.3f" % lift)
+	_check(rig._parts.Jaw.rotation.x > (.1 if quiet else .38), "Closed howl jaw")
+	record.remaining = 0.
+	wolf.update(record, true, 2., Vector3.BACK)
+	wolf.gesture("rupture")
+	_check(wolf.attack == 0., "Howl ended in a bite")
+	for tick in rate:
+		wolf._process(1. / rate)
+	_check(rig._howl < .001, "Howl stuck on release")
+	record.remaining = .35
+	wolf.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		wolf._process(1. / rate)
+	_check(rig.releasing_cast(), "Missing resumed howl")
+	record.stun_left = .8
+	wolf.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		wolf._process(1. / rate)
+	_check(rig._howl < .001, "Interrupted howl stayed active")
+	record.stun_left = 0.
+	for patch in [{"windup_cue": "dive"}, {"follow_up": true}, {"radius": 0.}]:
+		var other := record.duplicate()
+		other.merge(patch, true)
+		wolf.update(other, true, 2., Vector3.BACK)
+		wolf._process(1. / rate)
+		_check(rig._howl < .001, "Unrelated warning raised muzzle")
 	wolf.free()
 
 
