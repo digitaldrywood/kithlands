@@ -222,7 +222,7 @@
     {"kind":"Barn","x":-41,"z":-41,"w":7.51,"d":4.85},
     {"kind":"Cabin","x":-49,"z":-30,"angle":180,"w":3.13,"d":2.96},
     {"kind":"Cabin","x":-61,"z":-3.5,"w":3.13,"d":2.96},
-    {"kind":"Portal","x":46,"z":-40},
+    {"kind":"StarfallShaft","x":46,"z":-40},
     {"kind":"Cabin","x":54,"z":-29,"angle":180,"w":3.13,"d":2.96},
     {"kind":"Portal","x":62,"z":-59,"size":1.1},
     {"kind":"Arch","x":63,"z":-7},

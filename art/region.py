@@ -56,7 +56,7 @@ def export(name):
         filepath=str(out / (name + ".glb")),
         export_format="GLB",
         export_yup=True,
-        export_texcoords=name in ("region_origins", "verge", "heritage_houses"),
+        export_texcoords=name in ("region", "region_origins", "verge", "heritage_houses"),
     )
 
 
@@ -717,6 +717,110 @@ def house(name, width, depth, height, paint, colors, overhang=False):
     bake(name)
 
 
+def starfall():
+    iron = "39353a"
+    rim = "97887a"
+    hemp = "b68852"
+    for side in [-1, 1]:
+        for j in range(4):
+            boulder(
+                (side * u(2.01, 2.38), -0.1, j * 0.84 - 1.44),
+                u(0.87, 1.13),
+                u(2.4, 4.6),
+                False,
+            )
+        for j in range(5):
+            boulder(
+                (side * u(1.72, 2.86), 0, u(1.72, 2.27)),
+                u(0.22, 0.52),
+                u(0.33, 1.05),
+                False,
+            )
+    for j in range(5):
+        boulder(((j - 2) * 0.81, 3.04, 0.31), 1.01, u(0.98, 1.76), False)
+    box((0, 1.58, -1.41), (3.41, 3.55, 0.38), "100f13")
+    box((0, 3.23, 0.24), (3.42, 0.42, 3.33), "221b1c")
+    for side in [-1, 1]:
+        for j in range(9):
+            box((side * 1.37, j * 0.35 + 0.15, 0.3), (0.32, 0.337, 3.38), pick(bark))
+    for z, color in [(-0.91, "302426"), (0.56, "563528"), (2.03, "875237")]:
+        box((0, 3.04, z), (3.97, 0.37, 0.4), color)
+        for side in [-1, 1]:
+            x = side * 1.24
+            box((x, 1.45, z), (0.35, 2.95, 0.37), color)
+            box((side * 0.86, 2.59, z), (1.09, 0.22, 0.26), color, pitch=-side * pi / 4)
+            if z < 2:
+                continue
+            box((x, 0.2, z), (0.56, 0.44, 0.57), "534950")
+            for h in (0.56, 2.16, 2.73, 3.04):
+                box((x, h, z), (0.395, 0.135, 0.428), iron)
+                for offset in [-0.108, 0.108]:
+                    shaft((x + offset, h, 2.24), (x + offset, h, 2.28), 0.037, rim, 6)
+            for j in range(5):
+                box(
+                    (x + u(-0.14, 0.14), u(0.9, 1.69), z + 0.186),
+                    (0.013, u(0.55, 0.94), 0.006),
+                    pick(bark),
+                )
+    for i in range(13):
+        box(((i - 6) * 0.31, 3.3, 1.98), (0.302, 0.146, u(1.09, 1.39)), pick(oak))
+    for x in [-1.59, 0.86]:
+        y = 2.17 if x < 0 else 2.38
+        z = 2.52
+        shaft((x, 3.31, z), (x, y, z), 0.026, iron)
+        shaft((x, y - 0.21, z), (x, y + 0.21, z), 0.143, "ffcd69", 8)
+        for side in [-1, 1]:
+            h = y + side * 0.21
+            shaft((x, h - 0.046, z), (x, h + 0.046, z), 0.207, iron, 8, 0.171)
+        for i in range(4):
+            foot = V((x, y - 0.21, z)) + radial(i * pi / 2 + pi / 4) * 0.149
+            shaft(foot, foot + up * 0.42, 0.018, "97542c", 5)
+    x = -0.51
+    for side in [-1, 1]:
+        z = 2.34 + side * 0.104
+        box((x, 2.85, z), (0.094, 0.85, 0.068), iron)
+        shaft((x, 2.61, z - 0.04), (x, 2.61, z + 0.04), 0.273, steel, 16)
+    shaft((x, 2.61, 2.47), (x, 2.61, 2.5), 0.2, "865128", 12)
+    shaft((x, 2.61, 2.49), (x, 2.61, 2.56), 0.076, brass, 8)
+    for i in range(10):
+        a = pi * i / 10
+        b = pi * (i + 1) / 10
+        shaft(
+            (x + 0.269 * cos(a), 2.61 + 0.269 * sin(a), 2.34),
+            (x + 0.269 * cos(b), 2.61 + 0.269 * sin(b), 2.34),
+            0.043,
+            hemp,
+        )
+    shaft((x + 0.269, 2.61, 2.34), (x + 0.269, 2.61, -0.83), 0.042, hemp)
+    end = V((x - 0.269, 1.1, 2.34))
+    shaft((x - 0.269, 2.61, 2.34), end, 0.045, hemp)
+    for i in range(7):
+        shaft(
+            end,
+            end + radial(i * 2.4) * 0.085 - up * u(0.08, 0.23),
+            0.019,
+            "d5aa6c",
+            4,
+            0.006,
+        )
+
+    def finish(tint):
+        stone, timber, alloy, glass, linen, metal = 0, 1, 2, 6, 7, 13
+        if tint in (iron, steel, rim):
+            return metal, 1
+        if tint in ("97542c", "865128", brass):
+            return alloy, 1
+        if tint == "ffcd69":
+            return glass, 0
+        if tint in (hemp, "d5aa6c"):
+            return linen, 1
+        if tint in masonry or tint in ("534950", "100f13"):
+            return stone, 1
+        return timber, 1
+
+    bake("StarfallShaft", lambda tint, points: [finish(tint)] * len(points))
+
+
 def gate(name, rock):
     for s in [-1, 1]:
         if rock:
@@ -1101,6 +1205,7 @@ def kit():
     house("Cabin", 3.13, 2.96, 2.34, "cca679", russet)
     gate("Portal", True)
     gate("Arch", False)
+    starfall()
     export("region")
 
 

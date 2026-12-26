@@ -459,6 +459,8 @@ func flush() -> void:
 		instance.visibility_range_end_margin = 4
 		if kind in _facades:
 			instance.material_override = _facades[kind]
+		elif kind == "StarfallShaft":
+			instance.material_override = materials.Market
 		elif kind in ["FloodSetts", "FloodTrim", "ResinSetts", "ResinTrim"]:
 			instance.material_override = materials.get(kind, materials.Rock)
 		elif fire_bowl:
@@ -1142,8 +1144,8 @@ func settlements() -> void:
 		place("Rune", x, -57.8, 0.85, 0)
 		lamp(x, -57.1, Color("69e6ff"), 2.6)
 	for i in range(3):
-		place("Track", 46, -38.6 + i * 2.4, 1, 0, -0.106)
-	lamp(46, -38.8, Color("ff7631"), 4)
+		place("Track", 46, -38.6 + i * 2.4, 1, 0, -.032)
+	lamp(45.55, -37.29, Color("ff9b4c"), 2.35, 2.28)
 
 
 func dungeon(pieces: Array) -> void:

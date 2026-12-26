@@ -212,6 +212,48 @@ func _repeat_land(region: REGION, id: String, chapter: Dictionary, water: bool) 
 	return second
 
 
+func _check_starfall(world: Dictionary, scenery: Node) -> void:
+	var shaft := scenery.get_node_or_null("StarfallShaft") as MeshInstance3D
+	var entrances: Array = world.decor.filter(func(item): return item.kind == "StarfallShaft")
+	if not shaft or entrances.size() != 1 or not scenery.has_node("Portal"):
+		push_error("Expected separate quarry and vault entrances")
+		failed = true
+		return
+	var tags := {}
+	var uv = shaft.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+	if uv != null:
+		for pair: Vector2 in uv:
+			tags[roundi(pair.x)] = true
+	for tag in [0, 1, 2, 6, 7, 13]:
+		if not tags.has(tag):
+			push_error("Missing quarry finish %d" % tag)
+			failed = true
+	var region := REGION.new()
+	region.add_child(region.residents)
+	root.add_child(region)
+	for item in scenery.get_children():
+		region.library[item.name] = item.mesh
+	region.settlements()
+	var sections := 0
+	var track: Mesh = region.library.Track
+	var vertices: PackedVector3Array = track.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for key in region.batches:
+		if key[0] != "Track":
+			continue
+		for pose: Transform3D in region.batches[key]:
+			if not is_equal_approx(pose.origin.x, float(entrances[0].x)):
+				push_error("Quarry rails missed the shaft")
+				failed = true
+			for vertex in vertices:
+				if absf(vertex.x) > .6 and (pose * vertex).y > .01:
+					sections += 1
+					break
+	if sections != 3:
+		push_error("Expected exposed sleepers on all three quarry track sections")
+		failed = true
+	region.free()
+
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -239,6 +281,7 @@ func run() -> void:
 	_check_foundations(kit)
 	var plants := preload("res://assets/specimens.glb").instantiate()
 	var scenery := REGION.KIT.instantiate()
+	_check_starfall(world, scenery)
 	var cache := LAND.RasterCache.new()
 	for origin in world.origins:
 		_check_foothills(origin.id)

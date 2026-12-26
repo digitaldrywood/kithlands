@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Starfall shaft
+
+[Before](proofs/expedition-starfall-vbDtfkHN/before.webp), the mine used the vault arch and its cyan crystals. The ties were buried. The [new approach](proofs/expedition-starfall-vbDtfkHN/start.webp) and [clear view](proofs/expedition-starfall-vbDtfkHN/clean.webp) show a timber frame, iron straps, two lamps and the frayed rope from [Miner Linn’s story](proofs/expedition-starfall-vbDtfkHN/offer.webp). Headless Chrome used an isolated level five trio at the quarry. The [Metal study](proofs/expedition-starfall-vbDtfkHN/metal.webp) shows the imported kit and rails on a neutral floor. This changes only the exterior. The nearby iron vein, rescue objectives and vault entrance keep their placements.
+
+Use an empty REGION_OUT and Blender 4.2.2 in background with --factory-startup --python-exit-code 1 --python-expr 'import runpy;runpy.run_path("art/region.py")["kit"]()'. The 5.3.1 trial changed buffer data for seven existing houses. The 4.2.2 export preserved the indices and vertex attributes of all 44 original meshes. StarfallShaft adds 3,149 triangles and 281,588 bytes to the source GLB. The first study applied cracks to the wood. Retaining UV coordinates lets the existing market shader distinguish six finishes in one surface.
+
+Run scripts/field_terrain_test.gd headless with a full init frame. It checks the distinct shaft, material tags and exposed ties on all three sections. Parenting the test region’s residents eliminated the initial shutdown leaks. The final run checked 291,741 terrain positions across nine homelands. All 22 targeted Go tests passed with -run '^Test(Quarry.*|ValePartyGuide|FieldAdventure|Patrol.*|HabitatIdentity)$'. Shared data validation, balance simulation and nine headless Mac starts and reloads passed. Player save files matched the backups after promotion.
+
 ## December 26 · The second volley
 
 The level four archer’s Scattershot now adds four power and the level five guard’s Shrapnel adds six. Their first shots, distances, guard windows and cast times are unchanged. In headless Chrome a staged level five trio approached the inner gate. [Gate barrage](proofs/expedition-volley-vbDtfkHN/opening.webp) threatened Alden for 23. The [wider Shrapnel ring](proofs/expedition-volley-vbDtfkHN/shrapnel.webp) threatened him for 35 and both companions for 36.
