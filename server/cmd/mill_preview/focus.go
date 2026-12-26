@@ -7,6 +7,8 @@ import (
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
+	KillXP       int         `json:"kill_xp,omitempty"`
+	RestedXP     int         `json:"rested_xp,omitempty"`
 	AutoAction   string      `json:"auto_action,omitempty"`
 	AutoIn       float64     `json:"auto_in,omitempty"`
 	TrialContact string      `json:"trial_contact,omitempty"`
@@ -279,6 +281,11 @@ func (f *fieldSession) focusReadout() *focusReadout {
 		Clear: f.mesh.clear(e.point, here), Closing: f.engaging == e.ID,
 	}
 	if !e.Chasing && i < len(f.world.Patrols) && f.world.Patrols[i].ID == e.ID && !f.wardedPatrol(e) {
+		if f.valePatrols[e.ID] && !f.Contract.owns(e.ID) {
+			id := f.Lineup[f.Leader]
+			base := f.rules.Foes[e.Kind].XP
+			view.KillXP, view.RestedXP, _ = f.killTraining(id, f.heroLevel(id), e.Level, base, f.companyKillXP(e, base))
+		}
 		view.Detection = f.detectionRange(e.ID, f.world.Patrols[i].Group, f.combatSpec(e.fieldEnemy).Aggro)
 		view.AssistIDs, view.ApproachRisk = f.patrolAssistIDs(i)
 	}

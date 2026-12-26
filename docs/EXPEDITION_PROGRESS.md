@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Party XP on the Vale roads
+
+A solo hero keeps the full award for an ordinary Vale patrol. A duo earns 67% and a trio earns 50% after the fixed enemy level adjustment. Gray kills still pay zero. A recruit behind the company can catch up to its total. Existing XP, level thresholds, loot, rested reserves, quest awards, hunts, bosses, homeland trials and contracts keep their previous rules.
+
+In Chrome the [selected archer](proofs/expedition-xp-vbDtfkHN/target.webp) showed 8 XP and 4 rested for Alden. After Enter to engage, the [receipt](proofs/expedition-xp-vbDtfkHN/result.webp) matched the increase from 258 to 270 XP. The isolated save started at level five with four rested points and staged positions. Combat hides the estimate to leave the warning clear.
+
+On seed 2048 both active duos finished The second toll with 571 XP under the old rules. At 75% they finished at 496 and 490 but still entered at level six. The 67% runs with Rook and Mira respectively entered at level five with 345 and 348 XP, then finished at six with 472 and 470. The trio entered at five with 335 and finished at six with 459. At every rate the duo with Rook wiped once using basic attacks and automatic companions. Neither active duo wiped. These are route comparisons on one seed.
+
+From server, run KITHLANDS_DROVER=duo go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v. Repeat with duo-healer and party and append :passive for basic attacks. TestFieldCampaign and TestFieldCampaignRelaxed reached Confluence in 171 and 168 encounters without a knockout. KITHLANDS_CAREERS=1 go test ./cmd/mill_preview -run '^TestRecruitAcrossCareers$' -count=1 -v passed all 38 recruits. TestValePatrolXP, TestValePatrolExceptions, TestValeRecruitCatchUp and TestLegacyPartyResumesPlay cover the award, preview, catch-up and save behavior. The first exception test mistook the drowned patrol for the boss. Vault generation replaces it with a goblin and places the Queen in the belfry.
+
 ## December 26 · Covering the toll road
 
 The archer at Copper turn used to aim where the tank started walking. The basic attack order carried Alden clear on all three attempts. [Toll shot](proofs/expedition-toll-vbDtfkHN/shot.webp) now covers the approach for 1.85 seconds. A clean sidestep stuns the shooter. Guard or interrupt to prevent [Scattershot](proofs/expedition-toll-vbDtfkHN/scatter.webp). If anyone takes the first hit unguarded, the second ring widens around the original mark and lands 1.65 seconds later. The Chrome captures used a staged level five trio and Enter to pursue. Alden fell from 59 to 38 HP on the first hit.

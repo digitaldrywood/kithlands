@@ -23,6 +23,9 @@ func (a apprenticeSkill) bonus(amount int) int {
 }
 
 func (f *fieldSession) checkLevels() error {
+	if r := f.rules.ValePatrolXP; r.Trio < 1 || r.Duo < r.Trio || r.Duo > 100 {
+		return errors.New("invalid Vale patrol XP shares")
+	}
 	if r := f.rules.Rested; r.PerDay < 1 || r.PerDay > 100 || r.MinAway < 1 || r.MinAway > 86400 || r.Radius <= 0 || r.Radius > 4 {
 		return errors.New("invalid rested XP rules")
 	}
@@ -207,6 +210,18 @@ func questRewardXP(hero, level, base int) int {
 
 func grayThrough(hero int) int {
 	return max(0, hero-5-hero/10)
+}
+
+func (f *fieldSession) companyKillXP(e *foeState, base int) int {
+	xp := killXP(f.activeLevel(), e.Level, base)
+	if xp == 0 || f.Progress.Size == 1 || f.Initiate != "" || !f.valePatrols[e.ID] || f.Contract.owns(e.ID) || f.elite(e) {
+		return xp
+	}
+	percent := f.rules.ValePatrolXP.Duo
+	if f.Progress.Size == 3 {
+		percent = f.rules.ValePatrolXP.Trio
+	}
+	return max(1, (xp*percent+50)/100)
 }
 
 func killXP(hero, level, base int) int {

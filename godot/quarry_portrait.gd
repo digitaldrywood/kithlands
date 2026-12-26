@@ -54,9 +54,18 @@ static func patrol_slot(foe: Dictionary) -> int:
 
 static func training_hint(info: Dictionary, foe: Dictionary) -> String:
 	var level := int(foe.get("level", 0))
-	if level <= 0 or info.get("combat", false) or level > int(info.get("leader_gray", 0)):
+	if level <= 0 or info.get("combat", false):
 		return ""
-	return "No kill XP" if level <= int(info.get("party_gray", 0)) else "Ally XP only"
+	if level <= int(info.get("leader_gray", 0)):
+		return "No kill XP" if level <= int(info.get("party_gray", 0)) else "Ally XP only"
+	if not info.get("target") or info.target != foe.get("id"):
+		return ""
+	var focus: Dictionary = info.get("focus", {})
+	var xp := int(focus.get("kill_xp", 0))
+	var bonus := int(focus.get("rested_xp", 0))
+	if xp <= 0:
+		return ""
+	return "%d XP + %d rested" % [xp, bonus] if bonus > 0 else "%d XP" % xp
 
 
 static func target_color(info: Dictionary, level: int) -> Color:

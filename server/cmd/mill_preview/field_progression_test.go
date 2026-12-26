@@ -78,6 +78,96 @@ func TestFixedDifficultyExperience(t *testing.T) {
 	}
 }
 
+func TestValePatrolXP(t *testing.T) {
+	for i, share := range []int{12, 8, 6} {
+		f := fresh(t)
+		for _, id := range []string{"rook", "mira"}[:i] {
+			f.unlock(id)
+		}
+		f.Leader = i
+		for _, id := range f.Lineup[:i+1] {
+			m := f.Masteries[id]
+			m.Rested = 12 * restUnit
+			f.Masteries[id] = m
+		}
+		bat := f.foe("mill_bat")
+		f.Target = bat.ID
+		for range 2 {
+			view := f.frame(false).Focus
+			if view == nil || view.KillXP != share || view.RestedXP != share || f.Progress.XP != 0 {
+				t.Fatal("incorrect target preview", view)
+			}
+		}
+		f.hit(bat, i, bat.HP, "link")
+		if f.Progress.XP != 2*share || f.restedBonus != share || bat.Level != 1 {
+			t.Fatalf("size %d earned %d XP, rested %d", i+1, f.Progress.XP, f.restedBonus)
+		}
+		for _, id := range f.Lineup[:i+1] {
+			m := f.Masteries[id]
+			if m.Training != 2*share || m.Rested != int64(12-share)*restUnit {
+				t.Fatal(id, m.Training, m.Rested)
+			}
+		}
+		g := reloadOrders(t, f)
+		if g.Progress.XP != 2*share || g.Progress.Size != i+1 || g.restedBonus != 0 {
+			t.Fatal("reload changed the award", g.Progress.XP, g.Progress.Size, g.restedBonus)
+		}
+		if n, _ := g.awardQuestXP(1, 12); n != 12 || g.Progress.XP != 2*share+12 {
+			t.Fatal("party share changed quest XP", n, g.Progress.XP)
+		}
+	}
+}
+
+func TestValePatrolExceptions(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	check := func(e *foeState, base, want int) {
+		t.Helper()
+		if n := f.companyKillXP(e, base); n != want {
+			t.Fatalf("%s gave %d company XP, expected %d", e.ID, n, want)
+		}
+	}
+	bat := f.foe("mill_bat")
+	check(bat, 1, 1)
+	check(f.foe("drowned"), 20, 12)
+	check(f.foe("vault_belfry"), 20, 24)
+	boss := *bat
+	boss.Kind = "boss"
+	check(&boss, 12, 12)
+	other := *bat
+	other.ID = "outside"
+	check(&other, 12, 12)
+	f.Contract = &contractRun{Backup: [2]foeState{*bat}}
+	check(bat, 12, 12)
+	f.Contract = nil
+	f.Initiate = f.Lineup[1]
+	check(bat, 12, 12)
+	f.Initiate = ""
+	f.Hunting = map[string]int{"mine": 1}
+	check(f.foe("mine"), 20, 23)
+	f.awardXP(f.rules.Levels[5])
+	check(bat, 12, 0)
+	check(f.foe("watch"), 19, 8)
+}
+
+func TestValeRecruitCatchUp(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(20)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Leader = 1
+	bat := f.foe("mill_bat")
+	f.Target = bat.ID
+	if view := f.frame(false).Focus; view == nil || view.KillXP != 12 {
+		t.Fatal("missing catch-up preview", view)
+	}
+	f.hit(bat, 1, bat.HP, "link")
+	if f.Progress.XP != 26 || f.Masteries["alden"].Training != 26 || f.Masteries["rook"].Training != 12 || f.Masteries["mira"].Training != 12 {
+		t.Fatal("recruit training must close the gap without multiplying company XP", f.Progress.XP, f.Masteries)
+	}
+}
+
 func TestFixedWorldAcrossLevels(t *testing.T) {
 	f := fresh(t)
 	type difficulty struct{ level, health, power int }

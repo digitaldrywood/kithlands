@@ -221,7 +221,9 @@ func TestLegacyPartyResumesPlay(t *testing.T) {
 				leader := 0
 				c.v = pulse(f, fieldCommand{Leader: &leader})
 				bat := f.foe("mill_bat")
-				expected := xp + killXP(f.activeLevel(), bat.Level, f.rules.Foes[bat.Kind].XP)
+				full := killXP(f.activeLevel(), bat.Level, f.rules.Foes[bat.Kind].XP)
+				share := [...]int{100, 67, 50}[size-1]
+				expected := xp + (full*share+50)/100
 				c.turn("engage:mill_bat")
 				for i := 0; i < 80 && f.Progress.Wins == old.Wins; i++ {
 					if c.v.Combat {

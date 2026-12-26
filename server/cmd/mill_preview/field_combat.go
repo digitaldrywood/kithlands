@@ -605,7 +605,7 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 		f.Rescue.Secured[e.ID] = true
 		e.Respawn = 0
 	}
-	xp, bonus := f.grantXP(spec.XP, e.Level)
+	xp, bonus := f.distributeXP(f.companyKillXP(e, spec.XP), spec.XP, e.Level, true)
 	s := &f.Progress
 	s.Message = e.Name + " defeated • +" + strconv.Itoa(xp+bonus) + " XP"
 	if bonus > 0 {
