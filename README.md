@@ -173,6 +173,12 @@ Check [Quality](docs/proofs/expedition-quality-vbDtfkHN/project.webp) above the 
 
 On a normal first victory over Vesper or the Belfry Queen, loot the body for one piece of [rare gear](docs/proofs/expedition-loot-uses-vbDtfkHN/desktop.webp) with a 10% chance of [epic gear](docs/proofs/expedition-loot-uses-vbDtfkHN/portrait.webp). Turn in the boss quest for a guaranteed epic. Bell ash is an Alchemy material. The loot window shows how much you have and how much you’ll carry after pickup. Ordinary repeat kills have a 35% equipment chance. Tempest and tuned bell challenges have separate rewards.
 
+## Keep mana in reserve
+
+In combat, spending mana reduces your base recovery from four mana per second to one for five seconds. Each paid shot, heal or skill restarts that hero’s timer. Gear bonuses still apply. Free attacks and enemy mana drains leave the timer alone. Outside combat you recover at the full rate.
+
+If you’re leading as the tank, hit each enemy before your healer needs a big cast. Healing draws attention from enemies already in the fight. Only health actually restored counts, and the threat is split across those enemies. Potions and passive regeneration are safe. If you’re keeping a healer in the back, use the companion profile’s mana reserve to limit damage spells when supplies run low.
+
 ## Try a boss with a ready party
 
 To build the Mac browser shortcuts, run the following in the project folder.

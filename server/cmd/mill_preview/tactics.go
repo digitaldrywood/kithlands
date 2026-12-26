@@ -544,7 +544,7 @@ func (f *fieldSession) assistAfterOrders(dt float64, focus *foeState, ordered [e
 				break
 			}
 			f.decisions[i] = reason
-			f.Mana[i] -= float64(skill.Cost)
+			f.spendMana(i, float64(skill.Cost))
 			f.startCooldown(skill)
 			f.dirty = true
 			if skill.Duration > 0 {

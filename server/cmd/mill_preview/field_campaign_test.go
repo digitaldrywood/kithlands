@@ -1558,6 +1558,8 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	c.claim("smith")
 	c.visit("silver")
 	c.visit("crystal")
+	road := pilgrimage{campaign: c, prepared: true}
+	road.refit()
 	c.report("Valley trades")
 	c.visit("gateway")
 	c.visit("dawn")
@@ -1567,6 +1569,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	c.visit("vault_exit")
 	c.claim("bells")
 	c.acceptQuest("queen")
+	road.refit()
 	c.visit("gateway")
 	c.visit("vault_seal")
 	if mode == "choices" {
@@ -1584,6 +1587,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	c.visit("amber_gate")
 	c.followOrchard()
 	c.claim("orchard")
+	road.refit()
 	c.acceptQuest("vesper")
 	c.visit("amber_gate")
 	c.visit("amber_arch")

@@ -45,6 +45,66 @@ func TestFocusBasicAction(t *testing.T) {
 	check("")
 }
 
+func TestSustainedHealingMana(t *testing.T) {
+	f, e := profileParty(t)
+	f.transferLeadership(healer)
+	f.Attack[healer] = 0
+	e.Timer = 120
+	_, _, bonus, _, _ := f.memberBonuses(healer)
+	heals := 0
+	for range 200 {
+		f.Progress.HP[tank] = 1
+		f.fight(combatStep)
+		if f.Progress.HP[tank] > 1 {
+			heals++
+		}
+	}
+	t.Logf("%d basic heals over %.1fs, bonus %d, %.2f mana left", heals, 200*combatStep, bonus, f.Mana[healer])
+	if heals != 4 || f.Mana[healer] >= 93 {
+		t.Fatal("basic heals should consume a sustained caster's reserves")
+	}
+}
+
+func TestManaRecoveryAfterShot(t *testing.T) {
+	f, e := profileParty(t)
+	f.transferLeadership(striker)
+	f.Mana[striker], f.Attack[striker] = 4, 0
+	f.fight(combatStep)
+	if f.Mana[striker] >= 1 || f.Attack[striker] == 0 {
+		t.Fatal("missing paid shot", f.Mana, f.Attack)
+	}
+	f.Attack[striker] = 0
+	_, _, bonus, _, _ := f.memberBonuses(striker)
+	slow := float64(1 + bonus)
+	full := float64(4 + bonus)
+	need := 4 - f.Mana[striker]
+	if got := f.basicActionDelay(striker); got != need/slow {
+		t.Fatalf("forecast after shot %.3f, want %.3f", got, need/slow)
+	}
+	f.Attack[striker] = 20
+	start := f.Mana[striker]
+	for range 10 {
+		f.fight(.1)
+	}
+	if got := f.Mana[striker] - start; got < slow-.0001 || got > slow+.0001 {
+		t.Fatal("combat recovery", got, slow)
+	}
+	id := e.ID
+	f = reloadOrders(t, f)
+	f.Mana[striker], f.Attack[striker] = 0, 0
+	if got := f.basicActionDelay(striker); got != 4/slow {
+		t.Fatal("reloading cleared the slowdown", got)
+	}
+	f.tickCooldowns(3.5)
+	if got, want := f.basicActionDelay(striker), .5+(4-.5*slow)/full; got < want-.0001 || got > want+.0001 {
+		t.Fatal("forecast crossing the recovery boundary", got, want)
+	}
+	f.foe(id).Chasing = false
+	if got := f.basicActionDelay(striker); got != 4/full {
+		t.Fatal("resting still suppressed mana recovery", got)
+	}
+}
+
 func TestScoutTurnFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_SCOUT_FIXTURE")
 	if path == "" {

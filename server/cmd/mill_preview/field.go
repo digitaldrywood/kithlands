@@ -235,6 +235,10 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initRounds(dir); err != nil {
 		return nil, err
 	}
+	mana := f.rules.ManaRecovery
+	if mana.Casting <= 0 || mana.Full < mana.Casting || mana.Seconds <= 0 {
+		return nil, errors.New("invalid mana recovery")
+	}
 	rally := f.rules.Rally
 	if rally.Level < 1 || rally.Level > len(f.rules.Levels) || rally.Mana <= 0 || rally.Mana > fieldMaxMana || rally.Seconds <= 0 || rally.Reach <= 0 || rally.Cooldown < rally.Seconds {
 		return nil, errors.New("invalid battle rally")

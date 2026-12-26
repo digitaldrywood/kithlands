@@ -48,7 +48,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 		center = target.point
 		dest = target.ID
 	}
-	f.Mana[owner] -= float64(s.Cost)
+	f.spendMana(owner, float64(s.Cost))
 	f.Cooldowns[s.ID] = s.Cooldown
 	f.Progress.Message = s.Name
 	f.dirty = true

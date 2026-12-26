@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Keeping mana in reserve
+
+Paid actions slow that hero’s base recovery in combat for five seconds. Gear bonuses and out-of-combat recovery remain available. With no bonus and the same four heals in ten seconds Mira retained 94.20 mana on cd081d2f and 81.95 with the new rule. TestSustainedHealingMana and TestManaRecoveryAfterShot cover the basic heal, a paid shot, the projected next-shot time across both rates, save reload and leaving combat. The forecast for a nearly empty ranged attacker changed from 0.95 seconds to 3.80 seconds. A broader run covering profiles, healing, threat and mana passed 285 checks including subtests. Both make validate-data and make balance-sim passed.
+
+Run node client/e2e/expedition-party-battle.mjs 26004 --low-mana to check the [unavailable heal](proofs/expedition-reserves-vbDtfkHN/inspecting.webp) and [ready state](proofs/expedition-reserves-vbDtfkHN/affordable.webp), and repeat with --trained-mend --touch for the [handoff](proofs/expedition-reserves-vbDtfkHN/healed.webp). Both Chrome runs passed.
+
+The previous solo test left earned gear in the bag and died on the toll road. TestSoloDroverRoad passed after equipping upgrades, with minimum health of 41% across 34 fights. TestPledgeContracts passed all 18 routes after using available skills, responding to warnings and checking each living party member. Higher contract tiers now use Auto. With slower mana recovery and no equipment changes, TestFieldCampaign wiped at Vesper and TestFieldCampaignRelaxed at the Belfry Queen. Equipping earned upgrades before the vaults let the active group complete 210 encounters with one fallen member and the slower group reach the Confluence after 170 encounters at a minimum of 6% health. The separate boss check still found an equipped party could beat Vesper on basic attacks.
+
 ## December 26 · Coins on a return visit
 
 First clears still guarantee the sentinel’s base coins in each origin. After completion the same fight uses the ordinary coin schedule, including after a replay resets the chapter counter. TestReplaySentinelCoins reproduced an extra seven gold on Alden’s first replay roll and now compares each roll in a payout cycle against a regular enemy in all nine origins. Existing loot piles stay intact.

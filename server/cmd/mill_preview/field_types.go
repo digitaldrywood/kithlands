@@ -219,7 +219,8 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
-	ValePatrolXP   struct{ Duo, Trio int } `json:"vale_patrol_xp"`
+	ManaRecovery   struct{ Full, Casting, Seconds float64 } `json:"mana_recovery"`
+	ValePatrolXP   struct{ Duo, Trio int }                  `json:"vale_patrol_xp"`
 	Recall         struct{ Contract, Escape, Complete, Story, Rescue string }
 	StarterDefense map[string]int `json:"starter_defense"`
 	PatrolRelief   float64        `json:"patrol_relief_seconds"`

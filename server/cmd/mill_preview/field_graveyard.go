@@ -189,7 +189,7 @@ func (f *fieldSession) advanceHelp(dt float64) {
 		return
 	}
 	if f.rallying {
-		f.Mana[f.Leader] -= f.rules.Rally.Mana
+		f.spendMana(f.Leader, f.rules.Rally.Mana)
 		f.Cooldowns[rescueCooldown] = f.rules.Rally.Cooldown
 	}
 	f.cancelHelp()

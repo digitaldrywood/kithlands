@@ -1,5 +1,6 @@
 {
   "patrol_relief_seconds":9,
+  "mana_recovery":{"full":4,"casting":1,"seconds":5},
   "recall":{
     "contract":"Confirm to return to camp. This contract restarts from the first objective.",
     "escape":"Escape to camp without confirmation. You lose this contract’s progress.",

@@ -186,6 +186,23 @@ func (f *fieldSession) tickCooldowns(dt float64) {
 	}
 }
 
+func (f *fieldSession) spendMana(i int, cost float64) {
+	if cost > 0 {
+		f.Mana[i] -= cost
+		f.Cooldowns["mana:"+f.Lineup[i]] = f.rules.ManaRecovery.Seconds
+	}
+}
+
+func (f *fieldSession) manaDelay(i int, needed float64, bonus int) float64 {
+	rule := f.rules.ManaRecovery
+	slow := rule.Casting + float64(bonus)
+	wait := 0.
+	if f.Cooldowns["mana:"+f.Lineup[i]] > 0 && f.inBattle() {
+		wait = min(needed/slow, f.Cooldowns["mana:"+f.Lineup[i]])
+	}
+	return wait + max(0, needed-wait*slow)/(rule.Full+float64(bonus))
+}
+
 func (f *fieldSession) startCooldown(s fieldSkill) {
 	if s.baseCost > 0 {
 		f.talentDelta(s.Owner, manaSavings, s.baseCost, f.talent(s.Owner, "cost"), true)
@@ -378,7 +395,7 @@ func (f *fieldSession) castFor(id, patient string) {
 		case id == "potion" && f.injured(f.Progress) < 0:
 			f.Progress.Message = "Everyone is healthy."
 		default:
-			f.Mana[skill.Owner] -= float64(skill.Cost)
+			f.spendMana(skill.Owner, float64(skill.Cost))
 			f.startCooldown(skill)
 			f.Progress.Message = skill.Name
 			f.dirty = true
@@ -1422,6 +1439,10 @@ func (f *fieldSession) fight(dt float64) {
 		f.Progress.Picked = false
 	}
 	f.Shield = max(0, f.Shield-dt)
+	var restricted [enemyID]float64
+	for i := range f.Progress.Size {
+		restricted[i] = min(dt, f.Cooldowns["mana:"+f.Lineup[i]])
+	}
 	f.tickCooldowns(dt)
 	if f.ReturningGrace > 0 {
 		f.ReturningGrace -= dt
@@ -1498,7 +1519,12 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	for i := range f.Progress.Size {
 		_, _, regen, haste, _ := f.memberBonuses(i)
-		f.Mana[i] = min(100, f.Mana[i]+dt*float64(4+regen))
+		rule := f.rules.ManaRecovery
+		gain := dt * (rule.Full + float64(regen))
+		if closest != nil {
+			gain -= restricted[i] * (rule.Full - rule.Casting)
+		}
+		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+gain)
 		speed := f.attackSpeed(i, haste, f.Haste > 0)
 		carry := 0.
 		if f.Attack[i] > 0 {
@@ -1520,7 +1546,7 @@ func (f *fieldSession) fight(dt float64) {
 				f.decisions[i] = "Healing"
 				f.heal(i, ally, basicHealAmount(level))
 				f.Attack[i] = 3.2 - carry
-				f.Mana[i] -= 7
+				f.spendMana(i, 7)
 				if f.Progress.Size == 1 {
 					f.Cooldowns["solo-mend"] = f.Attack[i] + 1
 				}
@@ -1545,7 +1571,7 @@ func (f *fieldSession) fight(dt float64) {
 				continue
 			}
 			f.hit(target, i, strike.damage, strike.kind)
-			f.Mana[i] -= float64(strike.cost)
+			f.spendMana(i, float64(strike.cost))
 			f.Attack[i] = strike.interval
 		case role == healer:
 			f.hit(target, i, f.healerStrike(i), "attack")
