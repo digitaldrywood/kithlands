@@ -155,7 +155,7 @@ func checkPatrolDive(t *testing.T, id, name string, expected float64) {
 			if response == "dodge" {
 				delay := f.rules.Foes[e.Kind].Interval
 				if s.NextAttack > 0 {
-					delay = s.NextAttack
+					delay = max(0, s.NextAttack-s.Recovery)
 				}
 				if e.Timer != delay {
 					t.Fatal("unexpected delay after a dodge", e.Timer, delay)

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Ferry counter window
+
+A missed Bank rush left the wolf idle for 2.50 seconds and a missed Rigging dive left the bat idle for 2.95 seconds. The first swing now recharges during the stumble. Players retain 1.35 seconds against the wolf and 1.60 against the bat. Reaching a hero still requires closing the distance. The change applies only to openers with an explicit nextAttack. A landed attack or Daze keeps its own timing.
+
+In server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^Test(Ferry.*|DiveForecast|NightWatchDive|Daze.*|SoloFerryJourney|NightFerry|NightFerryJourney|FirstPartyCrossing|LandingPatrolEscape|CorpseOdds|QuarryHoist.*)$' -v. Both TestFerryDodgeRecovery cases failed before the change and passed after a mid-stumble reload. All 55 checks including subtests passed and make balance-sim completed. TestNightFerry and TestFerryBank had identical party health and duration on fa479909 and this revision. Those groups could kill or disable the attackers early. Across six direct journeys active groups held at 82% minimum health and companions with basic attacks reached 36–51%. These checks confirm timing and survival, with no evidence yet of a harder fight for skilled groups.
+
 ## December 26 · Room for a second attacker
 
 With Rook targeting the Ink moth, Scrip’s warning could extend beyond the left edge of the [earlier view](proofs/expedition-reaction-vbDtfkHN/touch2987-warning.webp). Run scripts/field_ranged_camera.gd with --steward on TestPartyBattleFixture in portrait. Over 16 bearings the worst projected margin for Scrip went from −1.94% to 9.96% with normal motion and from 2.32% to 14.28% with reduced motion. The separate --tails check passed 192 views.

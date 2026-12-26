@@ -1099,6 +1099,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		f.triggerTrinkets(dodged, blocked)
 		if opening && caught == 0 && dodged != 0 {
 			e.Stun = p.Opener.Recovery
+			if p.Opener.NextAttack > 0 {
+				e.Timer = max(0, e.Timer-e.Stun)
+			}
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
 		} else if s := p.nextStrike(cast); s != nil && exposed > 0 {

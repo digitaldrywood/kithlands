@@ -412,6 +412,34 @@ func TestFerryBankAttacks(t *testing.T) {
 	t.Run("bat", func(t *testing.T) { checkPatrolDive(t, "ferry", "Rigging dive", 1.45) })
 }
 
+func TestFerryDodgeRecovery(t *testing.T) {
+	for _, id := range []string{"ravens", "ferry"} {
+		t.Run(id, func(t *testing.T) {
+			f, i := patrolWindup(t, id)
+			e := &f.Foes[i]
+			start, hp := f.anchor(), f.Progress.HP[tank]
+			f.Members[tank].X += e.Radius + 1
+			f.advanceFoe(i, e.Remaining+.01)
+			s := f.currentPatrol(i).Opener
+			if e.Stun != s.Recovery || e.Stun <= s.NextAttack || f.Progress.HP[tank] != hp {
+				t.Fatal("dodge did not earn the full recovery window")
+			}
+			f.Members[tank] = start
+			f.advanceFoe(i, s.Recovery/2)
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			f.advanceFoe(i, s.Recovery/2)
+			if f.Progress.HP[tank] != hp || e.Hits != 2 {
+				t.Fatal("patrol attacked during the counter window")
+			}
+			f.advanceFoe(i, .05)
+			if f.Progress.HP[tank] >= hp || e.Hits != 3 || e.Timer != f.rules.Foes[e.Kind].Interval {
+				t.Fatal("patrol delayed its next swing after recovering", e.Timer, e.Stun, e.Hits)
+			}
+		})
+	}
+}
+
 func TestFerryAttackDelay(t *testing.T) {
 	for id, delay := range map[string]float64{"ferry": 1.35, "ravens": 1.15} {
 		t.Run(id, func(t *testing.T) {
