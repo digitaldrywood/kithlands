@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Sol’s jaw
+
+Each cheek used to end in one pointed tuft and the middle of the chin was bare. Sol now has tapered locks following the chin and curving up into the sideburns. Compare the previous shape above the new one in the [Metal portrait study](proofs/expedition-sol-vbDtfkHN/metal.webp) and the [Chrome creator](proofs/expedition-sol-vbDtfkHN/creator.webp). The browser archive for Sol grew from 1,021,888 to 1,050,375 bytes. The other six models from the same recipe stayed byte identical.
+
+Run python3 -B scripts/rebuild_field_art.py --only forge_kin --blender /Applications/Blender.app/Contents/MacOS/Blender with Blender 4.2.2. This matched all seven models. Run art/check_expressions.gd, scripts/field_head_test.gd and scripts/field_groom_test.gd headless after import. The new check samples one-centimetre bands across Sol’s lower jaw. It caught a missing band 3 cm left of center in the previous build. The new build passed that check, dye and trim checks, 36 expression checks and 38 headgear fittings.
+
+Use STUDIO_OUT with art/expression_studies.gd in embedded Metal. Run node client/e2e/expedition-headwear.mjs 25646 --faces for the browser portraits, creation and reload. The nine Mac creation and reload checks also passed.
+
 ## December 26 · Gear after forging
 
 Alden could mine both roadside iron nodes, forge a Stonecut edge and then receive a second Stonecut edge on the first random gear roll. The first two rolls now check for a wearable weapon and chest piece, starting with the controlled hero and then cycling through the active party. If everyone has the piece, check for an off-hand item or leg armor respectively. When both slots are full, the original slot can still roll an upgrade. These checks leave the drop chance, rarity and fixed quest prizes alone.

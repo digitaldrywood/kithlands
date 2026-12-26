@@ -29,12 +29,11 @@ func run() -> void:
 			quit(1)
 			return
 	print("Verified lid travel and selective skin tint on seven humanoid founders")
-	for hero in ["alden", "brin"]:
+	for hero in ["alden", "brin", "sol"]:
 		if not _test_beard(hero):
-			push_error("Beard dye or clasp changed incorrectly for " + hero)
 			quit(1)
 			return
-	print("Verified beards and clasps on Alden and Brin")
+	print("Verified beard dye and metal trim on Alden, Brin and Sol")
 	print("Verified blinks, gaze, brows, relief, resting hands, gestures and grips on %d heads." % count)
 	quit()
 
@@ -138,6 +137,7 @@ func _test_beard(id: String) -> bool:
 	model.spawn({"hero_id": id, "id": "test", "x": 0., "z": 0., "appearance": "000040"}, false)
 	var head := model.rig.find_child("Cowl", true, false) as MeshInstance3D
 	var dyed := 0
+	var jaw := {}
 	var metal := 0
 	var valid := true
 	for i in head.mesh.get_surface_count():
@@ -154,8 +154,18 @@ func _test_beard(id: String) -> bool:
 			elif pos.y < .066 and pos.z > .07 and mat.resource_name.ends_with("locks"):
 				valid = valid and tint.b > tint.r
 				dyed += 1
+				if id == "sol" and pos.y < .05:
+					jaw[floori(pos.x * 100.)] = true
 	model.free()
-	return valid and dyed > 1000 and metal > 40
+	if id == "sol":
+		for band in range(-8, 8):
+			if not jaw.has(band):
+				push_error("Sol has a gap in the beard at %d cm" % band)
+				return false
+	if not valid or dyed <= 1000 or metal <= 40:
+		push_error("Beard dye or metal trim changed incorrectly for " + id)
+		return false
+	return true
 
 
 func _test_speech(mesh: Mesh, id: String) -> bool:
