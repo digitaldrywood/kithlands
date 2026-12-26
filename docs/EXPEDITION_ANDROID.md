@@ -49,9 +49,9 @@ tested on an API 36 emulator. Physical USB installation remains unverified.
 
 ## Prerequisites
 
-- Install [Godot 4.7.2 stable](https://godotengine.org/download/archive/4.7.2-stable/) and download its standard non-Mono export template archive. Keep the archive intact. The launcher checks the [release digest](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) and extracts only `templates/android_debug.apk`.
+- Install [Godot 4.8 stable](https://godotengine.org/download/archive/4.8-stable/) and download its standard non-Mono export template archive. Keep the archive intact. For a 4.7.2 build use the corresponding 4.7.2 archive and Build Tools 36.0.0. The launcher checks the [release digest](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) and extracts only `templates/android_debug.apk`.
 - Extract [Temurin OpenJDK 17 for macOS ARM64](https://adoptium.net/temurin/releases/?version=17&os=mac&arch=aarch64). Point `JAVA_HOME` at the directory containing `bin/keytool`.
-- Use an existing [Android SDK](https://developer.android.com/studio) with platform tools, Build Tools 36.0.0, Android Emulator and the default API 36 ARM64 system image. The [Godot Android export guide](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html) describes the SDK setup. This workflow uses the prebuilt APK template directly, without a Gradle build.
+- Use an existing [Android SDK](https://developer.android.com/studio) with Command-line Tools in `cmdline-tools/latest`, platform tools, Android SDK Platform 36, Build Tools 36.1.0, Android Emulator and the default API 36 ARM64 system image. The [Godot Android export guide](https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_android.html) describes the SDK setup. This workflow uses the prebuilt APK template directly, without a Gradle build.
 - Use the project's normal Python 3 and Go toolchain. Keep several GiB of temporary space available for asset imports and the emulator.
 
 ## Run
@@ -61,11 +61,11 @@ Set paths for the current terminal. Adjust the two example download paths to mat
 ```bash
 export ANDROID_HOME="$HOME/Android/Sdk"
 export JAVA_HOME="$HOME/Downloads/jdk-17.0.21.1+2/Contents/Home"
-export GODOT_TPZ="$HOME/Downloads/Godot_v4.7.2-stable_export_templates.tpz"
+export GODOT_TPZ="$HOME/Downloads/Godot_v4.8-stable_export_templates.tpz"
 scripts/expedition-android-qa.command play
 ```
 
-Use `build` instead of `play` to export and verify the debug signature without launching an emulator. The default editor is `/Applications/Godot.app`, overridable with `GODOT_APP`. The command prints a fresh output folder under `client/tmp/expedition-android-*`. It retains the APK and logs. Only `play` creates a host and a local QA save. Each invocation uses its own temporary debug signing key. The APK includes the full native assets.
+Use `build` instead of `play` to export and verify the debug signature without launching an emulator. The launcher checks the private Kithlands tool folder for `Godot.app` and falls back to `/Applications/Godot.app`. Set `GODOT_APP` to select an editor explicitly. The command prints a fresh output folder under `client/tmp/expedition-android-*`. It retains the APK and logs. Only `play` creates a host and a local QA save. Each invocation uses its own temporary debug signing key. The APK includes the full native assets.
 
 `play` starts a clean 1280 × 800 emulated tablet. Dismiss Android's fullscreen introduction if shown. Select a class, begin the adventure and try dragging the lower-left movement stick. Follow the journal to the first quest giver. For automated captures, `QA_HEADLESS=1` hides the emulator window. The launcher prints the emulator serial and its private adb server port.
 
@@ -121,7 +121,7 @@ To inspect the current retained APK offline, run this from the checkout.
 
 ```bash
 apk="client/tmp/expedition-android-e2WO81nw/field.apk"
-tools="$ANDROID_HOME/build-tools/36.0.0"
+tools="$ANDROID_HOME/build-tools/36.1.0"
 "$tools/apksigner" verify --verbose "$apk"
 "$tools/zipalign" -c -P 16 4 "$apk"
 "$tools/aapt2" dump badging "$apk"

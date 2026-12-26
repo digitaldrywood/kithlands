@@ -3,6 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/usr/local/go/bin"
+tools=${KITHLANDS_TOOLS-"$HOME/Library/Application Support/Kithlands/Tools/current"}
+if [[ -n "$tools" && -x "$tools/bin/godot" ]]; then
+  export PATH="$tools/bin:$PATH"
+fi
 mode=${1:-mac}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$mode" in
@@ -238,6 +242,9 @@ if [[ "$(uname -s)" == Darwin && "${FIELD_QUALITY:-high}" == high ]]; then
       *" --display-driver "*|*" --headless "*|*" --embedded "*|*" --position "*|*" --screen "*|*" --fullscreen "*|*" --windowed "*) ;;
       *) set -- --embedded --debug --display-driver embedded "$@" ;;
     esac
+    if [[ " $* " == *" --embedded "* && " $* " != *" --wid "* && " $* " != *" --editor-pid "* && "$(godot --version)" == 4.8.* ]]; then
+      set -- --editor-pid "$$" --wid 1 "$@"
+    fi
   fi
   set -- --rendering-method forward_plus --rendering-driver metal "$@"
 fi

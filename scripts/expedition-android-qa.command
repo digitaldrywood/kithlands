@@ -10,7 +10,11 @@ if [[ $# -gt 1 || ( "$mode" != build && "$mode" != play && "$mode" != check-edit
 fi
 # Keep the bundle intact. A loose executable named app/godot or a link to
 # the editor is not a signed application bundle and must never be staged.
+toolchain=${KITHLANDS_TOOLS-"$HOME/Library/Application Support/Kithlands/Tools/current"}
 app="${GODOT_APP:-/Applications/Godot.app}"
+if [[ -z "${GODOT_APP:-}" && -n "$toolchain" && -d "$toolchain/Godot.app" ]]; then
+  app="$toolchain/Godot.app"
+fi
 verify_editor() {
   local bundle=$1 executable="$1/Contents/MacOS/Godot"
   local requirement='identifier "org.godotengine.godot" and anchor apple generic and certificate leaf[subject.OU] = "6K46PWY5DM"'
@@ -33,6 +37,25 @@ remove_work() {
 }
 umask 077
 verify_editor "$app"
+version=$("$app/Contents/MacOS/Godot" --version)
+case "$version" in
+  4.8.stable.*)
+    release=4.8
+    settings=4.8
+    revision=36.1.0
+    sha=b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78
+    ;;
+  4.7.2.stable.*)
+    release=4.7.2
+    settings=4.7
+    revision=36.0.0
+    sha=f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+    ;;
+  *)
+    echo 'Use Godot 4.8 or 4.7.2 stable' >&2
+    exit 1
+    ;;
+esac
 if [[ "$mode" == check-editor ]]; then
   work=$(mktemp -d /private/tmp/kithlands-android.XXXXXXXX)
   trap remove_work EXIT
@@ -43,10 +66,18 @@ fi
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 : "${JAVA_HOME:?Point JAVA_HOME at an OpenJDK 17 home}"
-: "${GODOT_TPZ:?Point GODOT_TPZ at the official Godot 4.7.2 .tpz file}"
+: "${GODOT_TPZ:?Point GODOT_TPZ at the official Godot $release .tpz file}"
 sdk="$ANDROID_HOME"
 adb="$sdk/platform-tools/adb"
-tools="$sdk/build-tools/36.0.0"
+tools="$sdk/build-tools/$revision"
+if [[ ! -d "$tools" ]]; then
+  echo "Godot $release requires Android SDK Build Tools $revision in $sdk/build-tools" >&2
+  exit 1
+fi
+if [[ "$release" == 4.8 && ! -d "$sdk/cmdline-tools/latest" ]]; then
+  echo "Godot $release requires Android SDK Command-line Tools in $sdk/cmdline-tools/latest" >&2
+  exit 1
+fi
 signer="$tools/apksigner"
 for tool in "$app/Contents/MacOS/Godot" "$JAVA_HOME/bin/keytool" "$signer" "$tools/zipalign" "$tools/aapt2" "$adb"; do
   if [[ ! -x "$tool" ]]; then echo "Missing $tool" >&2; exit 1; fi
@@ -56,9 +87,8 @@ if [[ "$mode" == play && ! -d "$sdk/system-images/android-36/default/arm64-v8a" 
   exit 1
 fi
 # Verify the official non-Mono archive before extracting its template.
-sha=f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
 if [[ $(shasum -a 256 "$GODOT_TPZ" | cut -d' ' -f1) != "$sha" ]]; then
-  echo 'Expected the 4.7.2 stable export templates archive' >&2; exit 1
+  echo "Expected the $release stable export templates archive" >&2; exit 1
 fi
 mkdir -p client/tmp
 out="$(mktemp -d "$root/client/tmp/expedition-android-XXXXXXXX")"
@@ -120,9 +150,9 @@ serial="emulator-$console"
 mkdir -p "$ANDROID_USER_HOME" "$work/editor_data" "$work/expedition-android/game"
 stage_editor "$work"
 godot="$work/Godot.app/Contents/MacOS/Godot"
-if [[ $("$godot" --version) != 4.7.2.stable.* ]]; then echo 'Use Godot 4.7.2 stable' >&2; exit 1; fi
+if [[ $("$godot" --version) != "$version" ]]; then echo 'Staged editor version changed' >&2; exit 1; fi
 unzip -p "$GODOT_TPZ" templates/android_debug.apk >"$work/android_debug.apk"
-cat >"$work/editor_data/editor_settings-4.7.tres" <<EOF
+cat >"$work/editor_data/editor_settings-$settings.tres" <<EOF
 [gd_resource type="EditorSettings" format=3]
 [resource]
 export/android/java_sdk_path = "$JAVA_HOME"

@@ -123,9 +123,10 @@ Turn on reduced motion to keep the camera steady.
 These steps use a Mac. Ask a grown-up to help with installing tools and
 connecting a tablet. Open Terminal in the folder that contains this README.
 
-Install [Godot 4.7.2](https://godotengine.org/download/archive/),
-[Go 1.24 or newer](https://go.dev/dl/) and [Python 3](https://www.python.org/downloads/).
-Python 3.14 enables optional [smaller game downloads](docs/EXPEDITION_WORLD_PACKS.md#shared-field-archive).
+Install [Godot 4.8 stable](https://godotengine.org/download/archive/4.8-stable/) and the matching export templates, [Go 1.27.5](https://go.dev/dl/) and [Python 3.15.3](https://www.python.org/downloads/). Python 3.14 or later enables optional [smaller game downloads](docs/EXPEDITION_WORLD_PACKS.md#shared-field-archive). For browser tests use [Node 26.15.1](https://nodejs.org/en/download), run `npm ci` in `client` and install the test browsers with `npx playwright install chromium webkit`. For new models use [Blender 5.3.1](https://download.blender.org/release/Blender5.3/). Reproducing the original model files byte for byte requires Blender 4.2.2.
+
+On Mac the launcher checks `~/Library/Application Support/Kithlands/Tools/current/bin` for a private Godot installation. Set `KITHLANDS_TOOLS` to a different folder containing `bin/godot` to test an upgrade, or run `KITHLANDS_TOOLS="" ./scripts/expedition.command mac` to use your usual tools.
+
 Check that `godot --version`, `go version` and `python3 --version` each
 print a version. The 3D models are already in the project.
 

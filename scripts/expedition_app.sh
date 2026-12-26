@@ -68,6 +68,10 @@ notarization/notarization=0
 CONFIG
 sed -i '' -e 's/name="Web"/name="macOS"/' -e 's/platform="Web"/platform="macOS"/' \
   -e '/^\[preset.0.options\]/,$d' "$preset"
+arch=$(uname -m)
+if [[ "$(godot --version)" == 4.8.* ]]; then
+  printf 'binary_format/architecture="%s"\n' "$arch" >> "$out/game/desktop.options"
+fi
 cat "$out/game/desktop.options" >> "$preset"
 godot --headless --path "$out/game" --export-release macOS "$app"
 bin="$app/Contents/MacOS"
@@ -76,7 +80,11 @@ cp godot/type/OFL.txt "$resources/Cinzel-OFL.txt"
 test -s "$resources/Kithlands.pck"
 test -x "$bin/Kithlands"
 mv "$resources/Kithlands.pck" "$resources/KithlandsRenderer.pck"
-lipo -thin "$(uname -m)" "$bin/Kithlands" -output "$bin/KithlandsRenderer"
+if [[ "$(lipo -archs "$bin/Kithlands")" == "$arch" ]]; then
+  mv "$bin/Kithlands" "$bin/KithlandsRenderer"
+else
+  lipo -thin "$arch" "$bin/Kithlands" -output "$bin/KithlandsRenderer"
+fi
 (cd server && go build -trimpath -ldflags '-s -w -X main.desktopBuild=yes' -o "$out/launcher" ./cmd/mill_preview)
 mv "$out/launcher" "$bin/Kithlands"
 launcher_notices "$bin/Kithlands" "$resources"
