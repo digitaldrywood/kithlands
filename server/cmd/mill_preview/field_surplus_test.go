@@ -219,6 +219,47 @@ func TestFieldSurplus(t *testing.T) {
 	}
 }
 
+func TestMerchantBindings(t *testing.T) {
+	f := fresh(t)
+	f.Gold = 17
+	for batch := 1; batch <= 6; batch++ {
+		f.warp(f.place("shop_vara").point)
+		for range 2 {
+			f.commerce("buy:flax")
+		}
+		f.warp(f.place("bench_vara").point)
+		var preview string
+		for _, r := range f.frame(false).Recipes {
+			if r.ID == "makeriverwrap" {
+				preview = r.QualityRange
+			}
+		}
+		f.commerce("make:makeriverwrap")
+		if len(f.Equipment) != 1 || f.Equipment[0].TemplateID != "riverwrap" {
+			t.Fatalf("batch %d, gold %d, %s", batch, f.Gold, f.Progress.Message)
+		}
+		item := f.Equipment[0]
+		t.Logf("batch %d, gold %d, trade %d, preview %q, made %s", batch, f.Gold, f.tradeLevel("Weaving"), preview, item.Rarity)
+		if item.Rarity != "uncommon" || preview != item.Rarity {
+			t.Errorf("batch %d offered %q and made %s from shop supplies", batch, preview, item.Rarity)
+		}
+		f.warp(f.place("shop_vara").point)
+		f.commerce("sell:" + item.ID)
+	}
+	if f.tradeLevel("Weaving") < 3 {
+		t.Fatal("did not reach Master spinner")
+	}
+	for _, r := range f.economy.Recipes {
+		if r.ID == "reedrobe" {
+			if got := f.projectQuality(r); got != "rare or epic" {
+				t.Fatal("gathered reeds should benefit from Master spinner", got)
+			}
+			return
+		}
+	}
+	t.Fatal("missing Night mantle")
+}
+
 func TestFieldTradeLoop(t *testing.T) {
 	for _, id := range []string{"oreblade", "brew"} {
 		f := fresh(t)

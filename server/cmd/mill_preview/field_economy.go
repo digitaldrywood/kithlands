@@ -245,6 +245,7 @@ type economyRules struct {
 	Icons                map[string]string
 	Materials, Equipment []fieldItem
 	Vendor               map[string]int
+	MerchantCraftLimit   string `json:"merchant_craft_limit"`
 	FishingIncome        []struct{ Site, Landmark string }
 	Nodes                map[string]struct {
 		Item, Profession string
@@ -293,6 +294,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
+	}
+	if slices.Index(e.Rarities, e.MerchantCraftLimit) < 1 {
+		return errors.New("invalid merchant craft limit")
 	}
 	r := e.StarterRewards
 	if r.MaxCoinMultiplier < 1 || r.StatCapThrough < 1 || r.OrdinaryThrough < r.StatCapThrough || r.StatCap < 1 || slices.Index(e.Rarities, r.MaxRarity) < 0 || slices.Index(e.Rarities, r.Heirloom) < slices.Index(e.Rarities, r.MaxRarity) {
@@ -1234,6 +1238,9 @@ func (f *fieldSession) sold(m fieldItem, vendor string) {
 }
 func (f *fieldSession) craftRange(r fieldRecipe) (int, int) {
 	last := len(f.economy.Rarities) - 1
+	if f.recipeCost(r) > 0 {
+		last = slices.Index(f.economy.Rarities, f.economy.MerchantCraftLimit)
+	}
 	floor := min(f.craftQuality(r), last)
 	return floor, min(floor+1, last)
 }

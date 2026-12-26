@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Crafting with shop supplies
+
+TestMerchantBindings started with 17 gold at Dyer Nim, bought two flax per trip and sold the resulting River bindings. The sixth pair came out epic before the fix. All six now preview and produce uncommon gear. The crafter still reached Master spinner, and Night mantle with gathered reeds still offered rare or epic. The limit follows the recipe, including intermediates that can be made entirely from shop stock. Gathering the same flax yourself yields the same bindings. Existing equipment is unchanged.
+
+Run go test ./cmd/mill_preview -count=1 -run '^Test.*(Recipe|Pattern|Craft|Economy|Workshop|Mastery|Smith|Trade|Exchange|Kit|School|Profession|Merchant).*' -v from server. All 68 top-level tests passed, along with go vet ./cmd/mill_preview, make validate-data and make balance-sim.
+
 ## December 26 · Choosing Spread at the landing
 
 New recruits keep their automatic orders and Wedge formation. On seed 2048, 14 of 27 default trios lost someone with basic attacks and automatic companions. No team wiped. With skills, all 27 kept everyone standing even without moving. The dive hit 26 teams standing still, five dodging in Wedge and two dodging in Spread. Both moving groups had a median minimum health of 78%. This measures one encounter on one seed.
