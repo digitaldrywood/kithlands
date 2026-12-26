@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 26 · The hoist bend
+
+At 01ecc4e1 the level four quarry quest suggests the bend for a party of three. Defeating both thieves together rescues the miners in one fight. Manual tracking still points to either post. A respawn timer no longer changes the tracker to four kills before the player reaches the bend. Separate kills still count on the longer route. The same tracker rule applies at Brokenwatch.
+
+The lookout now patrols west of the hoist and can join a fight within 11 m. Ordinary detection is unchanged. The two toll guards also use 11 m, the farthest distance at which an enemy can pursue the leader. The boundary test checks both the warning and the actual response at 10.8 and 11.2 m. This supersedes the earlier 12.5 m value.
+
+The first marker left the tank beyond melee reach through fourteen Rockfall casts in the seed 2048 ferry test. Moving the marker three metres toward the track reduced combat from 94.3 to 18.5 seconds. The active party avoided the rockslide and stayed at or above 62% health. The same fight without leader skills reached 3%. The cart warning lasts 2.5 seconds. In the earlier 2.6 second trial the seed 2050 party could ignore the warning and outperform the active party.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(Quarry.*|PursuitBoundaries|Patrol.*|Brokenwatch.*|FirstPartyCrossing|NightFerryJourney|ValePatrolClearance|HuntFromBoss|ResumeQuarryRepair|QuestTradeHandoff|FerryQuarryLead|FieldRoutes|FieldCollision|CombatPosition.*|EveryQuarryAcrossLevels)$'. All 76 top-level tests passed. The active ferry test checks for joint victory without a knockout or rockslide and at most two Rockfall casts. The passive test expects a sling and cart hit for each required pair, one when defeated together and two on the longer route. make validate-data and make balance-sim passed.
+
+Run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -v -run '^TestFirstPartyCrossing$' for the six direct trips. Run KITHLANDS_DROVER=party KITHLANDS_DROVER_SEED=2048 go test ./cmd/mill_preview -count=1 -v -run '^TestFounderDroverRoad$' and repeat with party:passive and seeds 2049 and 2050. All six road runs earned both joint victories. Through the toll, minimum health with manual skills was 61%, 54% and 52%. The passive party had one knockout on the first seed and reached 20% and 13% on the others. Alden also cleared the road solo, with Rook and with Mira. With KITHLANDS_FERRY_CHESTS=1 KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -v -run '^TestNightFerryJourney$' the six parties beat the Queen without a knockout. Minimum health ranged from 32% to 60%.
+
+The packaged browser [tracker](proofs/expedition-hoist-O0emH9/lead.webp), [map](proofs/expedition-hoist-O0emH9/map.webp) and [journal](proofs/expedition-hoist-O0emH9/log.webp) show the two-thief objective. Selecting [Slate pass](proofs/expedition-hoist-O0emH9/split.webp) changes the count to four. [Resume suggested route](proofs/expedition-hoist-O0emH9/resume.webp) restores the bend without moving the party. The web pack decoded 47 scenes and 1,765 surfaces. All nine local Mac starter smoke tests passed, including arrival and reload. Seven inactive preview servers loaded the updated pack without changing their saves.
+
 ## December 26 · Between the toll posts
 
 The second toll now points level five and higher trios between the two posts when both guards are available and no kills have been credited. Solo and duo recommendations still use the separate posts. Choosing either post overrides the suggestion and survives reload. Selecting a route never starts movement.
