@@ -14,7 +14,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from civic_drapes import shoulder_cloth
-from forge_heroes import OUT, Part, brass, gold, hide, parts, russet
+from forge_heroes import OUT, Part, brass, gold, hide, parts, rng, russet
 from streetwear import additional_pieces, tablet
 
 canvas = "ebd5a3"
@@ -26,7 +26,7 @@ sage = "8c9c6b"
 dye = {
     "Miner": ("49322a", "b48750", "91432a"),
     "Trader": ("1b4653", "cf9d51", "842f39"),
-    "Weaver": ("ad6875", "edefce", "3b6267"),
+    "Weaver": ("702f46", "d4ab69", "254649"),
     "Hermit": ("44533d", "b88548", "523443"),
     "Courier": ("803920", "b7a47d", "29374b"),
     "Warden": ("293e63", "97b6ad", "63303f"),
@@ -316,6 +316,31 @@ def courier_sleeve(o):
         o.thread(copper, seam, 0.005, 4)
 
 
+def woven_hem(o, rows, sash, trim):
+    state = rng.getstate()
+    for i in (1, 11):
+        o.thread(sash, [row[i] for row in rows], 0.008, 5)
+    hem = rows[-1]
+
+    def edge(i, rise):
+        x, y, z = hem[i]
+        return x, y + rise, z + 0.007 - rise * 0.16
+
+    for rise in (0.012, 0.082):
+        o.thread(sash, [edge(i, rise) for i in range(13)], 0.009, 5)
+    for i in range(1, 11, 2):
+        o.face(
+            sash,
+            edge(i, 0.047),
+            edge(i + 1, 0.084),
+            edge(i + 2, 0.047),
+            edge(i + 1, 0.010),
+        )
+        x, y, z = edge(i + 1, 0.047)
+        o.ball(trim, x, y, z, 0.012, 0.014, 0.007, 6)
+    rng.setstate(state)
+
+
 def coat(role, trainer="", palette=None):
     outer, trim, sash = palette or dye[role]
     o = Part((trainer or role) + "Jacket", (0, 0, 0))
@@ -382,6 +407,8 @@ def coat(role, trainer="", palette=None):
     )
     if artisan:
         apron = hide if role == "Miner" else canvas
+        woven = role == "Weaver" and not trainer
+        rows = []
         last = []
         for j, (y, z, w) in enumerate(
             [
@@ -400,9 +427,15 @@ def coat(role, trainer="", palette=None):
                 )
                 for i in range(-6, 7)
             ]
+            if woven:
+                row = [
+                    (x, h, depth + (0.004 + j * 0.003) * cos(i * pi * 0.67))
+                    for i, (x, h, depth) in enumerate(row)
+                ]
+                rows.append(row)
             if j:
                 for i in range(12):
-                    cloth = apron
+                    cloth = "ad855c" if woven else apron
                     if trainer == "varaInstructor":
                         cloth = ("365274", "659098", "769ca6", "83a6a6", "7194a3", "8caaab")[min(i, 11-i)]
                     o.face(cloth, last[i], last[i + 1], row[i + 1], row[i])
@@ -413,6 +446,8 @@ def coat(role, trainer="", palette=None):
                         o.thread("30455e", row, 0.012, 5)
                         o.thread("c59b63", [(x, y + .026, z - .004) for x, y, z in row], .006, 5)
             last = row
+        if woven:
+            woven_hem(o, rows, sash, trim)
         for s in (-1, 1):
             o.thread(
                 trim,

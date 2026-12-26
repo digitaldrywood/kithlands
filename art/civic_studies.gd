@@ -79,7 +79,7 @@ func _flight(out: String) -> void:
 			var land := 1. if i == 4 else 0.
 			body.global_position = Vector3.ZERO
 			body.rotation = Vector3.ZERO
-			birds.INSECTS.fly(animal, id, t, -land, land)
+			birds.INSECTS.fly(animal, id, t, -land, land, 0.)
 			lens.position = (
 				origin + Vector3(1.46, 1.1, 2.) if i < 3 else origin + Vector3(.23, 2.4, 1.)
 			)

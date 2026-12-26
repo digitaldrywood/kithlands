@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Dye and woven edges
+
+Compare [Tess before and after](proofs/expedition-weaver-vbDtfkHN/tessdetail2694.webp) in direct sunlight. The [Chrome turn-in](proofs/expedition-weaver-vbDtfkHN/tess.webp) and Metal [farm](proofs/expedition-weaver-vbDtfkHN/farm.webp) and [greeting](proofs/expedition-weaver-vbDtfkHN/wave.webp) show the new folds, dark woven edging and madder sleeves. The shared weaver jacket gains 634 triangles. The other 58 parts retain their triangle counts. With Blender 5.3.1 the file changed from 3,860,580 to 3,578,552 bytes.
+
+Run python3 scripts/rebuild_field_art.py --only civic to check the Blender export. The rebuild matched byte for byte. Run godot --headless --path godot --script "$PWD/scripts/field_civic_test.gd" -- --fittings for the 162 pose checks and python3 scripts/expedition_scenes_test.py for the 13 export checks. In Chrome run node client/e2e/expedition-council.mjs PORT alden --keyboard --commission. The same commission fixture placed Alden at Tess for the native captures.
+
+Run art/civic_studies.gd with STUDIO_OUT set to a fresh folder for [front, side and greeting poses](proofs/expedition-weaver-vbDtfkHN/cloth2692.webp) and [nine weaver fittings](proofs/expedition-weaver-vbDtfkHN/tessall2692.webp). With STUDIO_FLIGHT=1 the [insect study](proofs/expedition-weaver-vbDtfkHN/wing2696.webp) uses zero lateral motion to keep each wingbeat centered.
+
 ## December 26 · Vault boss rewards
 
 In Chrome the Queen’s [first defeat](proofs/expedition-vault-repeats-vbDtfkHN/first.webp) paid 60 gold, an epic weapon and Bell ash. A [repeat](proofs/expedition-vault-repeats-vbDtfkHN/repeat.webp) paid 15 gold, a rare weapon and ash. These disposable saves staged the party beside a Queen with one health. Both windows opened with Y. Bell ash is a crafting material. It keeps its epic label.
