@@ -463,6 +463,7 @@ func TestEarlyStoryPatrol(t *testing.T) {
 				if f.focusCredit(e) != nil {
 					t.Fatal("future patrol marked before its chapter", id)
 				}
+				guaranteeCoins(f, e.Kind)
 				f.hit(e, 0, e.MaxHP*10, "link")
 				delay := e.Respawn
 				if f.Chapters[story.ID] != step-1 || delay <= f.rules.PatrolRelief || e.LootID == "" {

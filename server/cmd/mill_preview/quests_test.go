@@ -920,7 +920,16 @@ func TestHarvestAfterQuestDrop(t *testing.T) {
 }
 
 func TestLegacySprigDrops(t *testing.T) {
+	for _, seed := range []int64{1, 2} {
+		t.Run(fmt.Sprint(seed), func(t *testing.T) { checkLegacySprigDrops(t, seed) })
+	}
+}
+
+func checkLegacySprigDrops(t *testing.T, seed int64) {
+	t.Helper()
 	f := fresh(t)
+	f.Seed = seed
+	f.economy.Drops.Ordinary = corpseOdds{}
 	f.AutoLoot = false
 	f.warp(f.place("hermit").point)
 	if !f.questAction("quest:accept:nettle") {
@@ -951,10 +960,15 @@ func TestLegacySprigDrops(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(f.Drops) != 2 || f.Drops[0].Gold != first.Gold || len(f.Drops[0].Items) != len(first.Items)-1 || !linked("ruin", first.ID) {
+		if seed == 1 {
+			if first.Gold != 0 || len(f.Drops) != 1 || !linked("ruin", "") {
+				t.Fatal("harvested sprig left an empty pile", f.Drops)
+			}
+		} else if first.Gold == 0 || len(f.Drops) != 2 || f.Drops[0].Gold != first.Gold || len(f.Drops[0].Items) != 0 || !linked("ruin", first.ID) {
 			t.Fatal("expected only ordinary loot at the harvested source")
 		}
-		if len(f.Drops[1].Items) != len(second.Items) || !linked("shadeleaf", second.ID) || f.Marks["delivery:nettle"] != 1 || f.Gold != gold || f.Progress.XP != xp {
+		remaining := f.Drops[len(f.Drops)-1]
+		if remaining.ID != second.ID || remaining.Gold != second.Gold || len(remaining.Items) != len(second.Items) || !linked("shadeleaf", second.ID) || f.Marks["delivery:nettle"] != 1 || f.Gold != gold || f.Progress.XP != xp {
 			t.Fatal("loading changed rewards or the other source")
 		}
 	}
