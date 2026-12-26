@@ -293,15 +293,21 @@ func writeFallFixture(t *testing.T, path, kind string) {
 	id := prepareFall(t, crew, kind)
 	crew.Seed = 13
 	victim := crew.foe(id)
-	spec := crew.combatSpec(victim.fieldEnemy)
-	crew.Progress.Wins++
-	for crew.corpseGold(victim, spec) == 0 {
-		crew.Seed++
+	starter := kind == "reef_mantis" || kind == "kiln_newt"
+	if starter {
+		for ; crew.Seed <= 1024; crew.Seed++ {
+			probe := *crew
+			probe.Progress.Wins++
+			var pile lootPile
+			probe.rollCorpse(victim, &pile)
+			if len(pile.Items) > 0 {
+				break
+			}
+		}
 		if crew.Seed > 1024 {
-			t.Fatal("no paid fall fixture", kind)
+			t.Fatal("no item drop for fall fixture", kind)
 		}
 	}
-	crew.Progress.Wins--
 	if err := crew.save(path); err != nil {
 		t.Fatal(err)
 	}
@@ -339,6 +345,9 @@ func writeFallFixture(t *testing.T, path, kind string) {
 		t.Fatal("missing loot", id, v.Message)
 	}
 	pile := f.Drops[0]
+	if starter && (len(pile.Items) == 0 || pile.Gold != 0) || !starter && pile.Gold <= 0 {
+		t.Fatal("unexpected fall rewards", kind, pile.Gold, len(pile.Items))
+	}
 	pulse(f, fieldCommand{Action: "approach-loot:" + pile.ID})
 	waitFor(t, f, func() bool { return f.canLootFrom(f.anchor(), pile.point) })
 	v = pulse(f, fieldCommand{Action: "loot:" + pile.ID + ":all"})
