@@ -180,13 +180,17 @@ func (f *fieldSession) resolveAccord(d storyDef) {
 		f.Progress.Message = d.Chronicle.Accord.Result
 		if f.Marks["rescueXP:"+d.ID] == 0 {
 			before := f.Masteries[d.ID].Training
+			training := f.rescueXP(d)
 			f.questItem("rescueXP:"+d.ID, 1)
 			base := f.rules.Foes[d.Chronicle.Foe].XP
 			company := f.rescueCompanyXP(base)
+			if f.Initiate == d.ID {
+				company = max(0, before+training-f.Progress.XP)
+			}
 			f.distributeXP(company, base, 1, false)
 			earned := f.Masteries[d.ID].Training - before
 			reward := fmt.Sprintf("+%d XP", earned)
-			if earned != company {
+			if company > 0 && earned != company {
 				reward += fmt.Sprintf(" • Company +%d XP", company)
 			}
 			f.Progress.Message = reward + " • " + f.Progress.Message

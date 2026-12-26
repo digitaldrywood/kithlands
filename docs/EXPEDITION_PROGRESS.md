@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · Recruitment and the first road
+
+Recruiting Rook and Mira before the first Vale quest used to raise Alden’s company from 47 XP at level two to 152 XP at level four. Combat and guardian trials now train the recruit, advancing the company only when that recruit passes the company total. Both homecoming payouts still count. Veterans keep their existing XP. The same trio now starts the road at level three with 71 XP.
+
+From server run KITHLANDS_DROVER=party go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v with party, party:passive and alden. On seed 2048 the trios reached The second toll in 42 encounters each with 68% and 45% minimum health respectively. Alden alone still reached it in 37 encounters with 75% minimum health. The automatic party stayed upright throughout, so the change addresses early overleveling without resolving the easy fights.
+
+TestRecruitCombatCatchUp covers rested XP, reloading in a homeland, crossing the company total and fighting again as the founder. TestRecruitRescueCatchUp covers guardian aid on either side of the threshold and repeat credit. Guardian agreements, victory notices, veteran awards, mentoring, go vet ./cmd/mill_preview and make balance-sim passed. TestFieldCampaign completed 205 encounters at 51% minimum health. TestFieldCampaignRelaxed reached Confluence in 165 at 39%. Neither lost a hero. KITHLANDS_CAREERS=1 go test ./cmd/mill_preview -run '^TestRecruitAcrossCareers$' -count=1 -v passed all 38 combinations, including roster placement and reload.
+
 ## December 25 · Reusing Godot 4.8 downloads
 
 Two earlier builds changed the addresses of 18 of 32 archives containing 25,297,751 bytes. The 43 differing scenes were identical after normalizing generated node IDs. The exporter now recognizes two verified Godot 4.8 layouts alongside the previous 4.7 ones and leaves unknown or referenced scenes alone. Returning players may refresh affected archives once. This does not shrink the initial download.

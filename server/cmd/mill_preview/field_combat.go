@@ -1602,7 +1602,11 @@ func (f *fieldSession) distributeXP(n, base, level int, kill bool) (int, int) {
 		f.gainMastery(id, personal+bonus)
 		f.trainHero(id, personal+bonus)
 	}
-	s.XP += n + best
+	if kill && f.Initiate != "" {
+		s.XP = max(s.XP, f.Masteries[f.Initiate].Training)
+	} else {
+		s.XP += n + best
+	}
 	f.restedBonus += best
 	f.mentorReserves(n)
 	for id, previous := range reserveLevels {
