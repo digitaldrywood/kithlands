@@ -526,3 +526,67 @@ func TestReedWatchPassingOutsideDetection(t *testing.T) {
 		t.Fatalf("patrol could not see through the wall: %+v", aim)
 	}
 }
+
+func TestBrokenwatchCrossfire(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.XP = f.rules.Levels[4]
+	f.rest(&f.Progress)
+	f.warp(point{52, 5})
+	a, b := f.foe("archer"), f.foe("watch")
+	for range 1600 {
+		if f.inBattle() {
+			t.Fatal("lookout not safe", a.point, b.point)
+		}
+		pull := a.toward(f.anchor(), 4.95)
+		if a.dist(f.anchor()) < 7.8 && b.dist(f.anchor()) < 7.8 && f.mesh.clear(a.point, f.anchor()) && f.mesh.clear(b.point, f.anchor()) &&
+			b.dist(pull) > 5 && b.dist(pull) < 7.95 && f.mesh.clear(b.point, pull) {
+			break
+		}
+		f.fight(combatStep)
+	}
+	f.selectTarget(a.ID)
+	v := f.frame(false)
+	if v.Focus == nil || len(v.Focus.AssistIDs) != 1 || v.Focus.AssistIDs[0] != b.ID {
+		t.Fatal("missing warning", v.Focus, a.point, b.point)
+	}
+	f.warp(a.toward(f.anchor(), 4.95))
+	for range 5 {
+		f.fight(combatStep)
+	}
+	if !liveBlast(a) || !liveBlast(b) || a.Cast == b.Cast || b.Remaining <= a.Remaining {
+		t.Fatal("no staggered opening", a.Cast, b.Cast, a.point, b.point, f.anchor())
+	}
+}
+
+func TestBrokenwatchSplit(t *testing.T) {
+	f := fresh(t)
+	a, b := f.foe("archer"), f.foe("watch")
+	f.warp(a.point.add(point{X: -3}))
+	for range 5 {
+		f.fight(combatStep)
+	}
+	if !liveBlast(a) || b.Chasing {
+		t.Fatal("could not pull the outer guard alone", a.point, b.point)
+	}
+}
+
+func TestBrokenwatchSidestep(t *testing.T) {
+	for _, id := range []string{"archer", "watch"} {
+		for _, dodge := range []bool{false, true} {
+			f, i := patrolWindup(t, id)
+			e := &f.Foes[i]
+			hp := f.Progress.HP[tank]
+			if dodge {
+				f.Members[tank].X += e.Radius + 1
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			damage := hp - f.Progress.HP[tank]
+			if dodge && (e.Stun <= 0 || damage != 0) || !dodge && (e.Stun > 0 || damage <= 0) {
+				t.Fatal(id, dodge, damage, e.Stun)
+			}
+			t.Logf("%s dodge=%t damage=%d hp=%d", id, dodge, damage, hp)
+		}
+	}
+}

@@ -18,6 +18,9 @@ type campaign struct {
 	guardian                                  *guardianTrial
 	walkQuests, collectNearby                 bool
 	pilesTaken, lootGold                      int
+	ordinaryGear, eliteGear                   int
+	bossGear, otherGear                       int
+	potionsTaken                              int
 	approaches                                int
 	techniqueHits                             map[string]int
 	onlySkill                                 string
@@ -181,6 +184,23 @@ func (c *campaign) slowDecision() bool {
 	return c.relaxed || (c.relaxedParty && c.v.Combat && len(c.v.Party) == 3)
 }
 
+func (c *campaign) gearCounter(p lootView) *int {
+	for i := range c.f.Foes {
+		enemy := &c.f.Foes[i]
+		if enemy.LootID != p.ID {
+			continue
+		}
+		if c.f.rules.Foes[enemy.Kind].Boss {
+			return &c.bossGear
+		}
+		if p.HuntLevel > 0 || c.f.elite(enemy) {
+			return &c.eliteGear
+		}
+		return &c.ordinaryGear
+	}
+	return &c.otherGear
+}
+
 func (c *campaign) turn(action string) {
 	targetingLoot := strings.HasPrefix(action, "loot:") || strings.HasPrefix(action, "approach-loot:")
 	if c.collectNearby && !targetingLoot && !c.v.Combat && c.v.Council == nil && c.f.pending == "" && c.f.gathering == "" && len(c.f.path) == 0 {
@@ -189,12 +209,21 @@ func (c *campaign) turn(action string) {
 				continue
 			}
 			gold, automatic := c.f.Gold, c.v.AutoLoot
+			gear := c.gearCounter(pile)
 			c.tick("loot:" + pile.ID + ":all")
 			if c.v.AutoLoot != automatic || c.f.Gold != gold+pile.Gold || slices.ContainsFunc(c.f.Drops, func(p lootPile) bool { return p.ID == pile.ID }) {
 				c.fail("selected pickup failed for " + pile.ID)
 			}
 			c.pilesTaken++
 			c.lootGold += pile.Gold
+			for _, item := range pile.Items {
+				switch {
+				case strings.HasPrefix(item.ID, "gear-"):
+					*gear++
+				case item.ID == "potion" && item.Delivery == "":
+					c.potionsTaken += item.Quantity
+				}
+			}
 			break
 		}
 	}
@@ -872,6 +901,9 @@ func (c *campaign) followOrchard() {
 func (c *campaign) report(label string) {
 	c.t.Helper()
 	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
+	if c.collectNearby {
+		c.t.Logf("%s cumulative nearby pickups: %d piles, %d gold, gear (ordinary %d, elite %d, boss %d, other %d), potions (picked up %d, carried %d)", label, c.pilesTaken, c.lootGold, c.ordinaryGear, c.eliteGear, c.bossGear, c.otherGear, c.potionsTaken, c.f.count("potion"))
+	}
 }
 
 func (c *campaign) forgeStonecut(visit func(string)) {
