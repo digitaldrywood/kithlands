@@ -288,6 +288,8 @@ func _mount_up(story: Dictionary, model: String, hz: int) -> void:
 			check(actor.shadow.visible == (weight < 1.) and actor.mount.visible == (weight > 0.), label + " visibility")
 			if weight < 1.:
 				check(is_equal_approx(actor._shadow_lift, maxf(0., actor.rig.position.y)), label + " detached shadow")
+			if actor._mount_time >= .18 and actor._mount_time < .22:
+				check(weight > .35, label + " no support during lift")
 			last_weight = weight
 			var point: Vector3 = actor.rig.transform * actor.bones.get_bone_global_pose(hand).origin
 			check(point.distance_to(wrist) < 12. * dt, label + " wrist snapped at " + str(i))

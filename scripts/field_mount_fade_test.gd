@@ -21,6 +21,8 @@ func _run() -> void:
 	stage.add_child(camera)
 	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("283041"))
 	for model in Mount.GAITS:
+		if not await _summon(stage, camera, model):
+			failed = true
 		for limb in 2:
 			var mount := Mount.new()
 			stage.add_child(mount)
@@ -39,6 +41,66 @@ func _run() -> void:
 			mount.free()
 	stage.free()
 	quit(int(failed))
+
+
+func _summon(stage: SubViewport, camera: Camera3D, model: String) -> bool:
+	var mount := Mount.new()
+	stage.add_child(mount)
+	assert(mount.setup(model))
+	mount.position.y = 7.
+	for tick in 15:
+		mount.advance(1. / 60., Vector3.ZERO)
+	for part in mount.find_children("*", "MeshInstance3D", true, false):
+		if part.material_override == mount._shade:
+			part.layers = 0
+	var seat := mount.seat.origin.y
+	var center := mount.global_position + Vector3.UP * seat * .75
+	camera.position = center + Vector3.LEFT * 5.
+	camera.look_at(center)
+	camera.size = 4.
+	var lower := camera.unproject_position(mount.global_position + Vector3.UP * seat * .45).y
+	var upper := camera.unproject_position(mount.global_position + Vector3.UP * seat * .95).y
+	var full := Vector2.ZERO
+	var rising := PackedByteArray()
+	var valid := true
+	for mode in ["full", "rise", "cancel"]:
+		if mode == "rise":
+			mount.reveal(.5, true)
+		if mode == "cancel":
+			mount.release(false)
+			for tween in get_processed_tweens():
+				tween.pause()
+		for frame in 3:
+			await RenderingServer.frame_post_draw
+		var image := stage.get_texture().get_image()
+		image.convert(Image.FORMAT_LA8)
+		var pixels := image.get_data()
+		if mode == "cancel":
+			for i in range(1, pixels.size(), 2):
+				if pixels[i] != rising[i]:
+					push_error(model + " cancellation changed coverage")
+					valid = false
+					break
+			continue
+		var counts := Vector2.ZERO
+		for y in image.get_height():
+			if y > upper and y < lower:
+				continue
+			for x in image.get_width():
+				if pixels[(y * image.get_width() + x) * 2 + 1] > 127:
+					counts[0 if y >= lower else 1] += 1.
+		if mode == "full":
+			full = counts
+			if full.x < 100. or full.y < 100.:
+				push_error(model + " missing mount silhouette")
+				valid = false
+		else:
+			rising = pixels
+			var coverage := counts / full
+			print(model, " lower and upper coverage ", coverage)
+			valid = valid and coverage.x > .8 and coverage.y < .3
+	mount.free()
+	return valid
 
 
 func _flex(mount: Mount, leg: Mount.Leg) -> void:

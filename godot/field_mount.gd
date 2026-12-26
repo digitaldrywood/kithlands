@@ -80,12 +80,20 @@ const RELEASE := """
 shader_type spatial;
 #include "res://mount_bend.gdshaderinc"
 uniform float departure = 0.;
+uniform vec2 rise = vec2(0.);
+varying float altitude;
 void vertex() {
 	bend_leg(VERTEX, NORMAL, UV.x);
+	altitude = ((MODEL_MATRIX * vec4(VERTEX, 1.)).y - rise.x) * rise.y;
 }
 void fragment() {
 	float threshold = fract(52.982 * fract(dot(FRAGCOORD.xy, vec2(.06711, .00583))));
-	if (threshold < departure) discard;
+	float cutoff = departure;
+	if (rise.y > 0.) {
+		float height = smoothstep(.1, 1.25, altitude);
+		cutoff = smoothstep(.53 * (1. - height), 1. - .36 * height, departure);
+	}
+	if (threshold < cutoff) discard;
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = .78;
 }
@@ -649,7 +657,7 @@ var _finishes := {}
 var presence := 1.
 
 
-func reveal(amount: float) -> void:
+func reveal(amount: float, rising := false) -> void:
 	presence = amount
 	_shade.set_shader_parameter(&"presence", amount)
 	if amount >= 1.:
@@ -668,6 +676,8 @@ func reveal(amount: float) -> void:
 			if part.material_override != _shade:
 				_finishes[part] = part.material_override
 				part.material_override = _arrival
+	if rising:
+		_arrival.set_shader_parameter(&"rise", Vector2(global_position.y, 1. / maxf(.1, seat.origin.y)))
 	_arrival.set_shader_parameter(&"departure", 1. - amount)
 
 
@@ -692,7 +702,7 @@ func release(reduced: bool) -> void:
 	var pose := global_transform
 	top_level = true
 	global_transform = pose
-	var veil := _veil()
+	var veil := _arrival if _arrival else _veil()
 	for part in find_children("*", "MeshInstance3D", true, false):
 		if part.material_override != _shade:
 			part.material_override = veil

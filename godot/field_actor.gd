@@ -881,7 +881,7 @@ func _rise_to_saddle(dt: float) -> void:
 		social.drape(self, _launch_cloth * (1. - lift))
 		if lift >= 1.:
 			_launch_cloth = 0.
-	mount.reveal(smoothstep(.43, .88, t))
+	mount.reveal(smoothstep(0., .84, t), true)
 	_rider_shadow(1. - mount.presence)
 	if t >= 1.:
 		_takeoff.clear()
