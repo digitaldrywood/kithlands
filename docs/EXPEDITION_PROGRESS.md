@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Chasing across a step
+
+At 1b2aa436 the wolf checks the ground beneath each planted toe at chase speed. The previous rig switched to the ankle when running. Slimes now rise from the last contact and aim for the next landing. Their bodies can compress without following the moving root up or down a step.
+
+[Embedded Mac Metal](proofs/expedition-chase-AMNEndG2/metal.webp) and [headless Chrome](proofs/expedition-chase-AMNEndG2/chrome.webp) show the old motion above the new. The [19-frame closeup](proofs/expedition-chase-AMNEndG2/steps.webp) plays at quarter speed. The isolated ramp is 9 cm high. Chrome lighting is darker. The two rows compare contact positions within each renderer. Slime clearance measures the centre of support, leaving some overhang at the edge of a step.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" with -- --vale-deck and again with -- --slime-deck. The [baseline](proofs/expedition-chase-AMNEndG2/before.txt) missed by up to 74.36 mm for wolves and 88.2 mm for slimes. The [recheck](proofs/expedition-chase-AMNEndG2/after.txt) covered 1,152 wolf contacts at three scales and 6,780 slime contacts at two sizes over 24, 60 and 120 Hz. Wolf stance error rounded to 0.00 mm. At constant speed the slime acceleration differed from the intended gravity by less than 0.001 m/s².
+
+The full creature contact, stride and bank checks passed, along with 880 client tests, the client build and all nine local Mac first quests and reloads. The release decoded 47 scenes and 1,765 surfaces. Run node client/e2e/expedition-party-battle.mjs PORT with --rush and --acid. The [wolf charge](proofs/expedition-chase-AMNEndG2/rush.webp) exposed a separate overlap with Brin. The [Moss Jelly](proofs/expedition-chase-AMNEndG2/acid.webp) kept its warning and release aligned.
+
 ## December 26 · Healing through the rigging echo
 
 A blocked dive can still send a second wave across Ferry Bank. Leaving the ring, interrupting the echo or guarding at impact prevents the wound. An unguarded hit reduces incoming healing by 30% for four seconds. The [warning](proofs/expedition-echo-wyad6X/warning.webp) and [healing timer](proofs/expedition-echo-wyad6X/settled.webp) were captured in headless Chrome with node client/e2e/expedition-party-battle.mjs 26220 --rigging-echo. No attack power, enemy levels or loot chances changed.

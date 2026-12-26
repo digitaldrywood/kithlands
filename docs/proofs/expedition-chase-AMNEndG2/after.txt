@@ -1,0 +1,12 @@
+Slime deck 24 Hz elite false contacts 320 flight 440 gap 0.00000 m acceleration error 0.0000
+Slime deck 24 Hz elite true contacts 480 flight 220 gap 0.00000 m acceleration error 0.0000
+Slime deck 60 Hz elite false contacts 800 flight 1400 gap 0.00000 m acceleration error 0.0003
+Slime deck 60 Hz elite true contacts 1200 flight 940 gap 0.00000 m acceleration error 0.0001
+Slime deck 120 Hz elite false contacts 1600 flight 3000 gap 0.00000 m acceleration error 0.0009
+Slime deck 120 Hz elite true contacts 2380 flight 2140 gap 0.00000 m acceleration error 0.0004
+Vale chase x1.00 heading 0 contacts 148 worst 0.00 mm
+Vale chase x1.00 heading 180 contacts 122 worst 0.00 mm
+Vale chase x1.52 heading 0 contacts 232 worst 0.00 mm
+Vale chase x1.52 heading 180 contacts 232 worst 0.00 mm
+Vale chase x1.66 heading 0 contacts 206 worst 0.00 mm
+Vale chase x1.66 heading 180 contacts 212 worst 0.00 mm
