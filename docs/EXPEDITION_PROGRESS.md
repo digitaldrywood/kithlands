@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Fitting gloves around rings
+
+[Fenn wears cloth, leather, mail and plate](proofs/expedition-gloves-vbDtfkHN/fenn.webp) from left to right. The upper row shows the previous shared panel. Below it, cloth overlaps in angled folds, leather has two stitched seams, the mail links curve around the hand and four raised knuckle guards finish the plate. Godot builds these pieces on the existing Blender hand. The fingers keep their grip and casting poses.
+
+The first plate pass hid much of Brin’s left signet. [Both rings on Brin, Alden and Mira](proofs/expedition-gloves-vbDtfkHN/rings.webp) show the first attempt above the shorter guards. The mesh check compares positions across the four materials and rejects gloves reaching into the ring band. Run scripts/field_gear_test.gd headless for 2,264 mesh checks. The thumb, finish, limb, motion and outfit motion checks passed.
+
+Use STUDIO_OUT with scripts/field_inspection_test.gd in embedded Metal for the rings and append -- --gloves for [38 common glove fittings](proofs/expedition-gloves-vbDtfkHN/metal.webp). The standard inspection passed and -- --gloves --turns kept all 38 meshes in frame at 24 angles each. Run FIELD_QUIVERS=1 node client/e2e/expedition-benchmark.mjs PORT against a FIELD_PROFILE export. All 34 views passed, including [the nine epic gloves in Chrome](proofs/expedition-gloves-vbDtfkHN/browser.webp). All nine Mac creation and reload checks passed. The browser game pack grew by 608 bytes to 12,518,232 bytes.
+
 ## December 26 · Timing the ferry patrol
 
 A level three party approaching the bank used to finish the first fight against the wolf alone on all six tested journeys. The bat now flies closer to the bank along a shorter line. It still leaves an opening at the far landing. Enemy levels, attacks and loot tables stayed fixed. On these routes the faster paired victory brought the party to level four with 78–119 gold after the ferry. The previous low was 85 gold.

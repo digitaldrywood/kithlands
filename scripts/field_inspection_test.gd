@@ -44,6 +44,18 @@ func _run() -> void:
 		panel.actor.set_process(false)
 		panel.actor.attire.refresh([], row.role, row.title, row)
 		panel.closeup = true
+		if "--gloves" in OS.get_cmdline_user_args():
+			for path in row.paths:
+				var card: Dictionary = paths[path].duplicate()
+				card.hero_id = row.id
+				card.starter_armor = card.get("starter_armor", card.armor_type)
+				var item := {
+					"id": "study_hands", "slot": "hands", "equipped": true,
+					"role": card.role, "armor_type": card.armor_type, "level": 1, "rarity": "common",
+				}
+				panel.actor.attire.refresh([item], card.role, card.title, card)
+				await _pose(panel, "hands", "-" + path + "-" + card.armor_type)
+			continue
 		if "--shoulders" in OS.get_cmdline_user_args():
 			panel._point_at("shoulders")
 			check(not panel._tracking and not panel.actor.attire.relics.inspect_hands, row.id + " empty shoulder")

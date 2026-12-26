@@ -25,6 +25,8 @@ func geometry(part: String, item: Dictionary, grade: int, career := "") -> int:
 			check(false, item.id + " nonfinite point")
 			break
 	check(vertices.size() > 2, item.id + " empty model")
+	if part == "hands":
+		check(model.get_aabb().position.y >= -.332, item.id + " covers the signet band")
 	if part == "slipper":
 		var front := 0.
 		var height := -1.
@@ -169,6 +171,12 @@ func _initialize() -> void:
 	var library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	test_supplies(library.materials)
 	test_regalia(library.rarities.size())
+	var gloves := {}
+	for fabric in Smith.FABRIC:
+		var sample := {"id": fabric, "role": "Tank", "armor_type": fabric}
+		var shape := geometry("hands", sample, 0)
+		check(not gloves.has(shape), fabric + " repeated glove shape")
+		gloves[shape] = fabric
 	var rows: Array = library.equipment
 	check(not rows.is_empty(), "empty equipment table")
 	for row in rows:

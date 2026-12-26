@@ -275,37 +275,95 @@ func _necklace() -> void:
 # The imported hand owns every finger. Keep the inside open for its blend
 # shapes and the equipment grip. These rows follow the back of the hand
 # from the end of the sleeve to the first joint, in finger rest space.
+func _glove_point(t: float, u: float, lift: float) -> Vector3:
+	var angle := u * PI * .5
+	var edge := sin(angle)
+	var origin := Vector3(.026 + .01 * t, -.244 - .084 * t, .11 + .024 * t)
+	origin.y += .014 * t * pow(maxf(0., -edge), 2.)
+	var width := .048 + .017 * smoothstep(0., .75, t)
+	var radial := Vector3(.043 * cos(angle), 0., width * edge)
+	return origin + radial + radial.normalized() * lift
+
+
 func _glove() -> void:
 	var prior := PackedVector3Array()
 	var back := Vector3.ZERO
-	for j in 6:
-		var t := j / 5.
-		var center := Vector3(.026 + .012 * t, -.248 - .074 * t, .111 + .022 * t)
+	for j in 10:
+		var t := j / 9.
 		var row := PackedVector3Array()
-		for i in 11:
-			var a := PI * (i / 10. - .5)
-			var radial := Vector3(.045 * cos(a), 0., (.054 + .012 * t) * sin(a))
-			var pad := .004 if not metallic else .011 if j % 2 else .006
-			var p := center + radial + radial.normalized() * pad
-			p.y += absf(sin(a)) * .009 * t
-			row.append(p)
+		for i in 13:
+			var u := i / 6. - 1.
+			var cut := t
+			var lift := .004
+			if woven:
+				cut += sin(PI * t) * u * .14
+				lift += .004 if j % 3 == 2 else .001
+			elif plated:
+				cut -= (.055 + .10 * absf(u)) * t
+				lift += .006 + .008 * (1. - absf(u)) + (.005 if j % 3 == 2 else 0.)
+			elif metallic:
+				cut -= (.062 - .04 * cos(u * TAU * 3.)) * t
+			else:
+				cut -= .13 * t * absf(u)
+				lift += .004 if i in [2, 10] else 0.
+			row.append(_glove_point(cut, u, lift))
 		if prior:
-			var finish := shell.lightened(.07) if plated and j % 2 else shell
-			for i in 10:
-				var seam := i in [0, 9] or (rank > 0 and j == 5)
+			var finish := shell
+			if woven or plated:
+				finish = shell.lightened(.10) if j % 3 == 2 else shell
+				if j % 3 == 0:
+					finish = shell.darkened(.26)
+			for i in 12:
+				var seam := i in [0, 11] or (rank > 0 and j == 9)
 				_quad(prior[i], prior[i + 1], row[i + 1], row[i], trim if seam else finish, metallic)
-		if j == 2:
-			back = row[5]
-		if (j == 4 and tier >= 1) or (j == 1 and tier == 2):
-			# Raised welts follow the actual curve of the knuckles.
-			for i in range(1, 11):
-				_wand(row[i - 1], row[i], .0038, trim)
+		if j == 4:
+			back = row[6]
+		if (j == 7 and tier >= 1) or (j == 1 and tier == 2):
+			for i in range(1, 13):
+				_wand(row[i - 1], row[i], .003, trim)
 		prior = row
-	# Rolled knuckle edge, with the fasteners seated on the outer face.
-	for i in range(2, 10, 2):
-		var p := prior[i] + UP * .008
-		_gem(p, UP * .006, Z * .007, X * .005, trim)
+	if woven:
+		for i in 12:
+			_wand(prior[i], prior[i + 1], .0025, dye.lightened(.24), 0.)
+	elif plated:
+		for i in [3, 5, 7, 9]:
+			var at := prior[i] + UP * .005
+			var along := Vector3(.0, .0, .015)
+			_gem(at, UP * .013, along, X * .011, shell.lightened(.24), metallic)
+			_gem(at + X * .009, UP * .004, Z * .004, X * .003, trim)
+	elif metallic:
+		_mail_links()
+	else:
+		for side in [-1., 1.]:
+			for i in 7:
+				var t := .12 + i * .111
+				var u: float = side * (.60 - .38 * t)
+				var a := _glove_point(t, u, .006)
+				var b := _glove_point(t + .111, u - side * .042, .006)
+				_wand(a, b, .005, HIDE.darkened(.38), 0.)
+				_wand(a + X * .004, a.lerp(b, .62) + X * .004, .0016, LINEN.darkened(.19), 0.)
+		for i in [3, 6, 9]:
+			_gem(prior[i] + UP * .009, UP * .005, Z * .005, X * .004, trim)
 	_hand_setting(back, .026)
+
+
+func _mail_links() -> void:
+	for j in 4:
+		var t := .20 + j * .19
+		var count := 5 + j % 2
+		for i in count:
+			var u := (i - (count - 1.) * .5) * .245
+			var tilt := .002 if j % 2 else -.002
+			var last := _glove_point(t, u + .109, .007 + tilt)
+			var inside := _glove_point(t, u + .069, .007 + tilt)
+			for k in range(1, 9):
+				var angle := TAU * k / 8.
+				var lift := .007 + tilt * cos(angle) + .001 * sin(angle)
+				var outer := _glove_point(t - .15 * sin(angle), u + .109 * cos(angle), lift)
+				var inner := _glove_point(t - .098 * sin(angle), u + .069 * cos(angle), lift + .001)
+				_quad(last, outer, inner, inside, STEEL if k <= 4 else shell.lightened(.12), metallic)
+				last = outer
+				inside = inner
 
 
 # Fit the bezel to the outward X face, mirrored by the wrist harness.
