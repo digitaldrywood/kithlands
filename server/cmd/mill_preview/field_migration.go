@@ -11,10 +11,19 @@ import (
 func (f *fieldSession) decodeExpedition(data []byte, s *expedition) error {
 	record := struct {
 		*expedition
-		Active map[string]json.RawMessage `json:"hunting"`
+		OpeningRolls *int                       `json:"opening_rolls"`
+		Active       map[string]json.RawMessage `json:"hunting"`
 	}{expedition: s}
 	if err := json.Unmarshal(data, &record); err != nil {
 		return err
+	}
+	limit := min(s.Serial, len(f.economy.Drops.Opening))
+	s.OpeningRolls = limit
+	if record.OpeningRolls != nil {
+		s.OpeningRolls = *record.OpeningRolls
+	}
+	if s.OpeningRolls < 0 || s.OpeningRolls > limit {
+		return fmt.Errorf("invalid opening gear count %d", s.OpeningRolls)
 	}
 	if len(record.Active) == 0 {
 		return nil

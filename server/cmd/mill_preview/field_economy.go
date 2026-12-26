@@ -114,19 +114,20 @@ type fieldBank struct {
 	Hunting     map[string]int    `json:"hunting,omitempty"`
 	Portable    kitLedger         `json:"portable,omitzero"`
 
-	Prospecting seamLedger          `json:"prospecting,omitzero"`
-	FarmTurn    int                 `json:"farm_turn,omitempty"`
-	Lines       map[string]lineRun  `json:"lines,omitempty"`
-	LastCrop    map[string]string   `json:"last_crop,omitempty"`
-	Prepared    map[string]bool     `json:"prepared,omitempty"`
-	Samples     map[string][]string `json:"samples,omitempty"`
-	Beds        map[string]farmBed
-	Goods       map[string]int
-	Equipment   []fieldItem
-	Trades      map[string]int
-	Refill      map[string]float64
-	Buffs       map[string]float64
-	Serial      int
+	Prospecting  seamLedger          `json:"prospecting,omitzero"`
+	FarmTurn     int                 `json:"farm_turn,omitempty"`
+	Lines        map[string]lineRun  `json:"lines,omitempty"`
+	LastCrop     map[string]string   `json:"last_crop,omitempty"`
+	Prepared     map[string]bool     `json:"prepared,omitempty"`
+	Samples      map[string][]string `json:"samples,omitempty"`
+	Beds         map[string]farmBed
+	Goods        map[string]int
+	Equipment    []fieldItem
+	Trades       map[string]int
+	Refill       map[string]float64
+	Buffs        map[string]float64
+	Serial       int
+	OpeningRolls int `json:"opening_rolls"`
 }
 
 type marketView struct {
@@ -834,7 +835,11 @@ func (f *fieldSession) rewardItem(base string, quality, level int) fieldItem {
 
 func (f *fieldSession) rollLimitedItem(base string, quality, ceiling, level int) fieldItem {
 	f.Serial++
-	return f.gearAtSerial(base, quality, ceiling, level, f.Serial)
+	item := f.gearAtSerial(base, quality, ceiling, level, f.Serial)
+	if base == "" && f.OpeningRolls < len(f.economy.Drops.Opening) {
+		f.OpeningRolls++
+	}
+	return item
 }
 func (f *fieldSession) gearAtSerial(base string, quality, ceiling, level, serial int) fieldItem {
 	e := f.economy
@@ -847,6 +852,8 @@ func (f *fieldSession) gearAtSerial(base string, quality, ceiling, level, serial
 				break
 			}
 		}
+	} else if f.OpeningRolls < len(e.Drops.Opening) && f.Progress.Size > 0 {
+		m = f.classPiece(f.hero(f.Lineup[f.Leader]), e.Drops.Opening[f.OpeningRolls])
 	} else {
 		// A separate stream keeps the rarity and affix sequence stable.
 		pick := rand.New(rand.NewPCG(uint64(f.Seed), uint64(serial)))

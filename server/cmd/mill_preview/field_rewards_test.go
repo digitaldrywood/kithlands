@@ -392,10 +392,11 @@ func TestStarterCreatureRewards(t *testing.T) {
 	bat := f.foe("mill_bat")
 	for _, level := range []int{1, 2, 3, 4} {
 		bat.Level = level
-		f.Serial = 0
+		f.Serial, f.OpeningRolls = 0, 0
 		counts := map[string]int{}
 		peak := 0
 		for i := range 2000 {
+			opening := f.OpeningRolls
 			item := f.creatureGear(bat, i%3)
 			counts[item.Rarity]++
 			peak = max(peak, item.Power, item.Armor)
@@ -407,6 +408,7 @@ func TestStarterCreatureRewards(t *testing.T) {
 			}
 			if level == 4 {
 				f.Serial--
+				f.OpeningRolls = opening
 				if item != f.rollLimitedItem("", i%3, i%3, level) || item.Level != level {
 					t.Fatal("higher level drop changed")
 				}
@@ -424,6 +426,51 @@ func TestStarterCreatureRewards(t *testing.T) {
 		f.Serial--
 		if item != f.rollLimitedItem("", i%3, i%3, bat.Level) {
 			t.Fatal("elite drop changed")
+		}
+	}
+}
+
+func TestOpeningGear(t *testing.T) {
+	f := fresh(t)
+	f.Seed = 2048
+	f.questGear("watch", "", 1, 1)
+	f = reloadOrders(t, f)
+	bat := f.foe("mill_bat")
+	f.economy.Drops.Starter = corpseOdds{}
+	f.rollCorpse(bat, &lootPile{})
+	preview := f.gearAtSerial("", 1, 1, 1, f.Serial+1)
+	if f.Serial != 1 || f.OpeningRolls != 0 || preview.Slot != "main_hand" {
+		t.Fatal("quest gear, missed roll or preview spent the opening weapon", f.Serial, f.OpeningRolls, preview)
+	}
+	if item := f.rollLimitedItem("", 1, 1, 1); item != preview {
+		t.Fatal("opening weapon changed", item, preview)
+	}
+	f.questGear("waterline", "", 1, 2)
+	f = reloadOrders(t, f)
+	f.economy.Drops.Starter = corpseOdds{Gear: 10000}
+	var pile lootPile
+	f.rollCorpse(f.foe("mill_bat"), &pile)
+	if len(pile.Items) != 1 || pile.Items[0].Slot != "body" || f.OpeningRolls != 2 || f.Serial != 4 {
+		t.Fatal("lost opening armor", pile.Items, f.OpeningRolls, f.Serial)
+	}
+	f.rollItem("", 0)
+	if f.OpeningRolls != 2 {
+		t.Fatal("opening progress did not stop")
+	}
+}
+
+func TestOpeningGearMigration(t *testing.T) {
+	f := fresh(t)
+	for _, serial := range []int{0, 1, 2, 35} {
+		var s expedition
+		data := fmt.Appendf(nil, `{"Serial":%d}`, serial)
+		if err := f.decodeExpedition(data, &s); err != nil || s.OpeningRolls != min(serial, 2) {
+			t.Fatal("changed legacy opening progress", serial, s.OpeningRolls, err)
+		}
+	}
+	for _, raw := range []string{`{"Serial":1,"opening_rolls":2}`, `{"Serial":3,"opening_rolls":-1}`, `{"Serial":4,"opening_rolls":3}`} {
+		if f.decodeExpedition([]byte(raw), &expedition{}) == nil {
+			t.Fatal("accepted invalid progress", raw)
 		}
 	}
 }
@@ -449,7 +496,7 @@ func TestVeteranCannotUpscaleValeGear(t *testing.T) {
 	bat := f.foe("mill_bat")
 	original := f.creatureGear(bat, 1)
 	f.awardXP(f.rules.Levels[14])
-	f.Serial = 1
+	f.Serial, f.OpeningRolls = 1, 0
 	if got := f.creatureGear(bat, 1); got != original || got.Level != 1 {
 		t.Fatal("starter loot changed with company level", original, got)
 	}

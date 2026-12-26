@@ -389,9 +389,6 @@ func (f *fieldSession) partyDrop(draw fieldItem, pick int) fieldItem {
 		return draw
 	}
 	rules := f.economy.Drops
-	if f.Serial > 0 && f.Serial <= len(rules.Opening) {
-		return f.classPiece(f.hero(party[f.Leader]), rules.Opening[f.Serial-1])
-	}
 	if len(party) > 1 && pick%100 >= rules.PartyChance {
 		return draw
 	}

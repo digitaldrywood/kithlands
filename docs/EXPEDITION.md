@@ -178,6 +178,8 @@ Bulk sale and salvage skip starter quest rewards, homecoming heirlooms and compa
 
 Tess pays 21 gold and 34 base XP for A road for the flock. If you already accepted her offer of rare leg armor, she still gives you the piece when you bring the flock home. The journal shows which reward you accepted.
 
+The first two random equipment rolls on a new save give the current leader a main-hand weapon and then body armor. A piece counts when it drops, even if you leave it behind. Fixed rewards and crafted items leave these rolls available. Older saves keep their previous place in the sequence.
+
 Ordinary level 1–3 enemies have a 3% chance to drop equipment, including a 0.5% chance of uncommon gear. Starting at enemy level 4, the chance is 6%, including 1.9% uncommon and 0.1% rare. Your level and the number of companions do not raise these odds. Coins, potions and quest supplies use separate rolls or rules. Gold sparks mean there’s something to collect, which may be just coins.
 
 Ordinary bats, jellies and wolves carry coins about once in five kills. Ordinary thieves carry them about once in four. These rates follow your victory count across fights, so switching between enemy types can change the spacing. Named hunts and homeland guardians keep their own payouts.
