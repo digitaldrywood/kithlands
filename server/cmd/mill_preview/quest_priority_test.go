@@ -1107,6 +1107,9 @@ func TestPartyFerryAfterRecruitment(t *testing.T) {
 	for _, id := range f.Lineup {
 		f.questItem("completed_origin:"+id, 1)
 	}
+	if slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool { return row.AlternateQuest != nil }) {
+		t.Fatal("party route suggested below level three")
+	}
 	if f.questAction("quest:accept:night_ferry") {
 		t.Fatal("direct entry below level three")
 	}
@@ -1125,7 +1128,7 @@ func TestPartyFerryAfterRecruitment(t *testing.T) {
 	f = reloadOrders(t, f)
 	for range 2 {
 		if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
-			return row.ID == "night_ferry" && !row.Offer && row.Previous == ""
+			return row.ID == "night_ferry" && !row.Offer && row.Previous == "" && row.AlternateQuest == nil
 		}) {
 			t.Fatal("direct ferry lost or linked to a later quest")
 		}
@@ -1161,6 +1164,16 @@ func TestPartyFerryAlongsideSoloWork(t *testing.T) {
 			return q.ID == "letter" && q.Status == "active" && !q.PartyStart && q.PartyGuide == "Solo"
 		}) {
 			t.Fatal("missing route labels", v.Council.Topics)
+		}
+		for id, alt := range map[string]fieldOption{
+			"letter":      {ID: "night_ferry", Label: "Lv 3 party quest"},
+			"night_ferry": {ID: "letter", Label: "Lv 1 solo quest"},
+		} {
+			if !slices.ContainsFunc(v.Quests, func(row journalEntry) bool {
+				return row.ID == id && row.AlternateQuest != nil && row.AlternateQuest.ID == alt.ID && row.AlternateQuest.Label == alt.Label
+			}) {
+				t.Fatal("missing journal alternative", id)
+			}
 		}
 		if f.Marks["accepted:night_ferry"] != 0 || len(f.path) != 0 {
 			t.Fatal("suggestion accepted work or started travel")
@@ -1199,7 +1212,8 @@ func TestPartyFerryPriority(t *testing.T) {
 			t.Fatalf("size %d level %d pin %q wanted %s, got %+v", tc.size, tc.level, tc.pin, tc.want, v.Council)
 		}
 		if !slices.ContainsFunc(v.Quests, func(row journalEntry) bool {
-			return row.ID == "night_ferry" && row.Offer && row.Recommended == (tc.size == 3 && tc.level >= 3)
+			want := tc.size == 3 && tc.level >= 3
+			return row.ID == "night_ferry" && row.Offer && row.Recommended == want && (row.AlternateQuest != nil) == want && (!want || row.AlternateQuest.ID == "watch")
 		}) {
 			t.Fatal("journal and host disagree about the ferry", tc)
 		}

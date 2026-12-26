@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Comparing the crossings
+
+Eligible trios can now inspect the level 3 party route from either of Warden Elin’s level 1 campaign quests. [The solo pin](proofs/expedition-fork-YdWQ0bRC/mouse-solo-pin.webp) stays in place while [the other page](proofs/expedition-fork-YdWQ0bRC/mouse-party-preview.webp) shows the two patrols and the option to fight them together. Reading the page sends no travel or acceptance command. The links disappear after the party accepts the harder quest. Finished work and quests ready to hand in are excluded.
+
+Run node client/e2e/expedition-council.mjs 26322 alden --first-party --keyboard and repeat with --portrait. The [touch pin](proofs/expedition-fork-YdWQ0bRC/touch-solo-pin.webp), [touch preview](proofs/expedition-fork-YdWQ0bRC/touch-party-preview.webp) and [native journal](proofs/expedition-fork-YdWQ0bRC/native.webp) show the same offer. Both browser tests returned to the solo page, unpinned it, accepted the party quest with Elin and switched formation. Run godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd" and make balance-sim. From server run go test ./cmd/mill_preview -count=1 -run '^Test(PartyFerry.*|FerryQuarryLead|WatchBeforeFerry|ValePartyGuide|Journal.*|QuestPriority.*|FirstPartyCrossing)$' -v and go vet ./cmd/mill_preview. Twelve targeted tests passed. The short level 1 fights remain available by choice. No enemy scaling or combat changes.
+
 ## December 26 · Finding a higher quality recipe
 
 [River bindings](proofs/expedition-loom-qbqiMTSk/bindings-limit.webp) show their uncommon limit and link to the [Moondrop Dream shawl](proofs/expedition-loom-qbqiMTSk/higher-recipe.webp). Both use two flax. The shawl also needs one Night reed and can roll rare at Weaving level 1. Follow the [return link](proofs/expedition-loom-qbqiMTSk/bindings-return.webp) to resume the original recipe. The same output takes priority, so Stonecut edge leads to Epic Stonecut edge. Otherwise the guide looks for the lowest trade level with the same role, armor type and profession. The slot can differ. Orders reserved for delivery, projects and undiscovered patterns are excluded from suggestions.

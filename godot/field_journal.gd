@@ -489,6 +489,9 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 				heading += "[url=compare_reward:%s][color=#91dbef]%s[/color][/url]" % [e.id, label]
 			if heading:
 				lines.append(heading)
+			if not comparing and e.get("alternate_quest"):
+				var alternative: Dictionary = e.alternate_quest
+				lines.append("[url=chapter:%s][color=#91dbef][u]View %s  ›[/u][/color][/url]" % [alternative.id, alternative.label])
 		if not comparing and e.get("action", "").begins_with("use:"):
 			var district: String = book.search_areas.get(e.action.trim_prefix("use:"), "")
 			var local := nearby(book.state, e.action.trim_prefix("use:"))

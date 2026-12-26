@@ -2107,6 +2107,34 @@ async function run() {
   if (nightFerry) {
     const size = shore === "solo" ? 1 : shore === "duo" ? 2 : 3;
     await frame((f) => f.party?.length === size, 30000);
+    if (firstParty && (keyboard || (portrait && !phone))) {
+      const choose = async (pin = false) => {
+        if (portrait)
+          await page.touchscreen.tap(...(pin ? [590, 1043] : [175, 728]));
+        else await page.mouse.click(...(pin ? [975, 580] : [730, 343]));
+        await page.waitForTimeout(300);
+      };
+      await press("j");
+      await choose();
+      const pinned = frame((f) => f.pinned === "letter");
+      await choose(true);
+      const solo = await pinned;
+      assert.equal(
+        solo.quests.find((q) => q.id === "letter").alternate_quest.id,
+        "night_ferry",
+      );
+      await shot("solo-pin");
+      await choose();
+      await shot("party-preview");
+      const preview = await frame((f) => f.pinned === "letter");
+      assert(!preview.path?.length && !preview.council);
+      assert(preview.quests.find((q) => q.id === "night_ferry").offer);
+      await choose();
+      const automatic = frame((f) => !f.pinned && f.guidance === "night_ferry");
+      await choose(true);
+      await automatic;
+      await press("Escape");
+    }
     if (ferryIntro) {
       const letter = await open();
       assert.equal(letter.selected, "letter");

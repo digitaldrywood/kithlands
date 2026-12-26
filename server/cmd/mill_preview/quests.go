@@ -181,10 +181,11 @@ type journalDiscovery struct {
 }
 
 type journalEntry struct {
-	FormationHint  string  `json:"formation_hint,omitempty"`
-	PartyGuide     string  `json:"party_guide,omitempty"`
-	TurnInEffect   string  `json:"turn_in_effect,omitempty"`
-	TurnInDistance float64 `json:"turn_in_distance,omitempty"`
+	AlternateQuest *fieldOption `json:"alternate_quest,omitempty"`
+	FormationHint  string       `json:"formation_hint,omitempty"`
+	PartyGuide     string       `json:"party_guide,omitempty"`
+	TurnInEffect   string       `json:"turn_in_effect,omitempty"`
+	TurnInDistance float64      `json:"turn_in_distance,omitempty"`
 
 	Discovery    *journalDiscovery `json:"discovery,omitempty"`
 	RoleConflict string            `json:"role_conflict,omitempty"`
@@ -1660,6 +1661,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		host  string
 	}
 	hunts := make(map[string][]hunt)
+	soloOffers := make(map[string]int)
+	partyOffers := make(map[string]int)
 	inside := f.anchor().X > 150 && f.anchor().X < 400
 	court := inside && f.anchor().X > 310
 	if court {
@@ -1994,7 +1997,25 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			}
 			hunts[q.Event] = append(hunts[q.Event], hunt{len(frame.Quests), npc.Name})
 		}
+		if q.Campaign && !row.Ready && !row.Done {
+			if row.partyStart {
+				partyOffers[q.NPC] = len(frame.Quests)
+			} else if q.RecommendFromSize == 0 {
+				soloOffers[q.NPC] = len(frame.Quests)
+			}
+		}
 		frame.Quests = append(frame.Quests, row)
+	}
+	for host, i := range partyOffers {
+		j, ok := soloOffers[host]
+		if !ok {
+			continue
+		}
+		party, solo := &frame.Quests[i], &frame.Quests[j]
+		if solo.Level < party.Level {
+			party.AlternateQuest = &fieldOption{ID: solo.ID, Label: fmt.Sprintf("Lv %d solo quest", solo.Level)}
+			solo.AlternateQuest = &fieldOption{ID: party.ID, Label: fmt.Sprintf("Lv %d party quest", party.Level)}
+		}
 	}
 	if len(hunts) == 0 {
 		return

@@ -336,6 +336,11 @@ func _check_tracking() -> void:
 	var offer := {"id": "supper", "offer": true, "ready": false, "done": false, "objective": "Talk to Tess", "description": "Three bowls", "reward": "4 XP", "prize": {"name": "Token"}, "action": "", "label": "Tess"}
 	var reader := Page.new()
 	var story := PackedStringArray()
+	var alternatives := PackedStringArray()
+	offer.alternate_quest = {"id": "crossing", "label": "Lv 3 party quest"}
+	Journal.describe(reader, offer, alternatives)
+	assert("chapter:crossing" in alternatives[1] and "View Lv 3 party quest" in alternatives[1])
+	offer.erase("alternate_quest")
 	Journal.describe(reader, offer, story)
 	assert(story[0].contains("compare_reward:supper") and story[1].contains("Talk to Tess"))
 	assert(story[2].contains("Three bowls") and story[3].ends_with("4 XP") and not story.has("Token"))
