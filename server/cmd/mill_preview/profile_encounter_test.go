@@ -53,7 +53,7 @@ func TestRangedDefenseThreat(t *testing.T) {
 	f.awardXP(f.rules.Levels[3])
 	f.rest(&f.Progress)
 	e := f.foe("slate")
-	f.warp(e.point.add(point{X: 4.8}))
+	f.warp(e.point.add(point{X: -4.8}))
 	p := f.profilePair(striker).Normal
 	p.Avoid, p.Damage, p.Threat, p.Cooldowns = true, true, 85, "boss"
 	setProfile(t, f, striker, "normal", p)

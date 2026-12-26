@@ -1528,7 +1528,7 @@ func (c *campaign) report(label string) {
 	c.t.Helper()
 	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
 	if c.collectNearby {
-		c.t.Logf("%s cumulative drops: %d kills, %d piles, %d coins only, %d equipment pieces", label, c.kills, c.droppedPiles, c.coinsOnly, c.gearDropped)
+		c.t.Logf("%s cumulative totals: %d combat wins, %d piles across all sources, %d coins only, %d equipment pieces", label, c.kills, c.droppedPiles, c.coinsOnly, c.gearDropped)
 		c.t.Logf("%s cumulative nearby pickups: %d piles, %d gold, gear (ordinary %d, elite %d, boss %d, other %d), potions (picked up %d, carried %d)", label, c.pilesTaken, c.lootGold, c.ordinaryGear, c.eliteGear, c.bossGear, c.otherGear, c.potionsTaken, c.f.count("potion"))
 		c.t.Logf("%s cumulative upgrades: %d from pickups, %d from quest handoffs", label, c.lootUpgrades, c.questUpgrades)
 	}
@@ -1889,7 +1889,17 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	c.report("All first contracts")
 	beforeRescue := c.wipes
 	c.f.graveyards = mode == "basic"
+	c.followGuardHint = mode == ""
+	c.dodgeWarnings = mode == ""
+	if relaxed && mode == "" {
+		c.input(fieldCommand{Formation: "spread"})
+		if c.v.Formation != "spread" {
+			c.fail("unable to spread before the rescue")
+		}
+	}
 	c.rescue()
+	c.dodgeWarnings = false
+	c.followGuardHint = false
 	c.report("Confluence")
 	if mode == "basic" && (c.wipes != beforeRescue+1 || c.companionsOnly) {
 		c.fail("expected one defeat and a successful return")

@@ -137,6 +137,8 @@ func TestBacklineFounderJourney(t *testing.T) {
 			}
 			p.orders()
 			p.vale()
+			p.dodgeWarnings = true
+			p.followGuardHint = true
 			p.reachCourt()
 			if p.f.Founder != founder || p.f.Lineup != team || p.f.Lineup[p.f.Leader] != founder || p.f.Progress.BossWins != 1 || p.wipes != 0 {
 				p.fail("backline founder journey")

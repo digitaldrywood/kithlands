@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Coins and combat wins
+
+At 86df5edd the level one and three bat trials each yielded 23,590 lootable bodies per 100,000 ordinary kills. Of those, 19,111 held coins alone. Equipment appeared 3,017 times, including 522 uncommon pieces. Potions appeared 1,509 times and can share a pile with equipment. The test caps total starter bat piles at one per four kills across the sample. The separate level four thief sample had 30,976 piles and 6,013 pieces. This measures base drops before quest items. The campaign also creates piles on contracts without incrementing the combat wins counter. Dividing all piles by combat wins would overstate the corpse rate.
+
+The slower campaign lost Sol and wiped at the Archivist using Guard and moving out of warned areas while staying in wedge. Choosing Spread before departure cleared the same seed with 34% minimum health. In a separate replay, equipping earned upgrades instead of changing formation also worked. Sol used three quest rewards and Vara equipped two pickups. No new stats or rewards were granted to the test party. The standard campaign stayed in wedge. Mira and Rook now use the visible movement and Guard cues at court. The ranged defense check starts 4.8 m west of the lookout to avoid pulling both enemies during a single-target threat check.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(CorpseOdds|WildlifeCoins)$' and go test ./cmd/mill_preview -count=1 -v -run '^Test(FieldCampaign|FieldCampaignRelaxed|RangedDefenseThreat|BacklineFounderJourney|DefensiveThreatBoundaries|QuarryPartyRoute|QuarryLookout|QuarryCrossing)$'.
+
 ## December 26 · The hoist bend
 
 At 01ecc4e1 the level four quarry quest suggests the bend for a party of three. Defeating both thieves together rescues the miners in one fight. Manual tracking still points to either post. A respawn timer no longer changes the tracker to four kills before the player reaches the bend. Separate kills still count on the longer route. The same tracker rule applies at Brokenwatch.
