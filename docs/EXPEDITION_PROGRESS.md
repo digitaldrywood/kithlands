@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · The first party route
+
+The play guide now gives trios Elin’s direct route. From server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -run '^Test(CorpseOdds|WildlifeCoins|FirstPartyCrossing)$' -count=1 -v. Six fresh trios at Ferry Bank reached minimum health of 85–93% with active responses or 40–65% with basic attacks and companions. Active play still leaves substantial headroom. Check pressure after the first dodge before raising enemy stats.
+
+The [Classic wolf sample](https://keldurn.com/en/classic/db/npc/299-young-wolf) has 56 equipment entries at 0.045% each. Our ordinary level 1 and 3 tests each saw 3,017 equipment pieces and 1,509 potions in 100,000 kills. The coin test saw 20,000 payouts per 100,000 bats, wolves or jellies, and 25,000 per 100,000 thieves. These counts can overlap. Review guaranteed rewards separately from corpse gear.
+
 ## December 26 · A quieter landing
 
 Compare the upper row before the change with the lower row after it on the [bay](proofs/expedition-bound-legs-vbDtfkHN/alden.webp), [boar](proofs/expedition-bound-legs-vbDtfkHN/rook.webp) and [lynx](proofs/expedition-bound-legs-vbDtfkHN/vara.webp). The [Metal study](proofs/expedition-bound-legs-vbDtfkHN/study.gd) uses STUDIO_OUT and frames 39, 43, 49, 60, 63 and 65. The [Chrome comparison](proofs/expedition-bound-legs-vbDtfkHN/web.webp) samples the closest frames to 640, 720, 820, 910, 1000 and 1060 ms from node client/e2e/expedition-mount.mjs PORT --motion-strip --close --profile.

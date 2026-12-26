@@ -196,7 +196,9 @@ New gold appears briefly on the bag above your total.
 
 ## First journey
 
-For a solo start, choose **Quest solo** after homecoming and follow the Vale leads through **The tainted shallows**. You can bring companions earlier, but three heroes will have an easy time on these roads. For a party fight, accept **A road for the flock** and engage both enemies together. If you’re alone, draw the wolf south first. At the second toll, split the guards or bring help. Check the party advice in the journal before you set out.
+For a solo start, choose **Quest solo** after homecoming and follow the Vale leads through **The tainted shallows**. You can bring companions earlier, but three heroes will have an easy time on these roads. After three heroes finish their home stories, bring the trio to Warden Elin at level 3 and choose [Two bells at the landing](proofs/expedition-direct-vbDtfkHN/desktop.webp). You can go straight to Ferry Bank and leave the solo letter for later. Dodge the wolf’s rush, then spread out and leave the bat’s dive circle. Fight both together for the harder crossing.
+
+For another party fight, accept **A road for the flock** and engage both enemies together. If you’re alone, draw the wolf south first. At the second toll, split the guards or bring help. Check the party advice in the journal before you set out.
 
 When you start a companion’s homeland, combat XP and the guardian rescue train that recruit. If Mira has 13 XP and the company has 18, earning 10 XP brings both to 23. Characters waiting at camp keep their personal training. The homecoming quest still pays the company its listed reward.
 
