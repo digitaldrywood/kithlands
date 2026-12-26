@@ -848,29 +848,34 @@ func TestTempestRepeatRewards(t *testing.T) {
 func TestCorpseOdds(t *testing.T) {
 	f := fresh(t)
 	f.Seed = 85481
-	bat := f.foe("mill_bat")
+	enemy := *f.foe("mill_bat")
 	for _, trial := range []struct {
+		kind     string
 		level    int
 		elite    bool
 		expected corpseOdds
 	}{
-		{1, false, corpseOdds{Gear: 300, Uncommon: 50, Potion: 150}},
-		{3, false, corpseOdds{Gear: 300, Uncommon: 50, Potion: 150}},
-		{4, false, corpseOdds{Gear: 600, Uncommon: 200, Rare: 10, Potion: 200}},
-		{3, true, corpseOdds{Gear: 2000, Uncommon: 1000, Rare: 150, Potion: 500}},
+		{"bat", 1, false, corpseOdds{Gear: 300, Uncommon: 50, Potion: 150}},
+		{"bat", 3, false, corpseOdds{Gear: 300, Uncommon: 50, Potion: 150}},
+		{"bat", 4, false, corpseOdds{Gear: 300, Uncommon: 100, Rare: 5, Potion: 200}},
+		{"slime", 5, false, corpseOdds{Gear: 300, Uncommon: 100, Rare: 5, Potion: 200}},
+		{"wolf", 6, false, corpseOdds{Gear: 300, Uncommon: 100, Rare: 5, Potion: 200}},
+		{"goblin", 4, false, corpseOdds{Gear: 600, Uncommon: 200, Rare: 10, Potion: 200}},
+		{"wolf", 6, true, corpseOdds{Gear: 2000, Uncommon: 1000, Rare: 150, Potion: 500}},
+		{"bat", 3, true, corpseOdds{Gear: 2000, Uncommon: 1000, Rare: 150, Potion: 500}},
 	} {
-		bat.Level = trial.level
+		enemy.Kind, enemy.Level = trial.kind, trial.level
 		expected := trial.expected
 		if trial.elite {
-			f.Hunting = map[string]int{bat.ID: 1}
+			f.Hunting = map[string]int{enemy.ID: 1}
 		} else {
-			delete(f.Hunting, bat.ID)
+			delete(f.Hunting, enemy.ID)
 		}
 		var counts corpseOdds
 		for n := 1; n <= 100000; n++ {
 			f.Progress.Wins = n
 			var p lootPile
-			f.rollCorpse(bat, &p)
+			f.rollCorpse(&enemy, &p)
 			for _, item := range p.Items {
 				if item.ID == "potion" {
 					counts.Potion++
@@ -889,7 +894,7 @@ func TestCorpseOdds(t *testing.T) {
 				}
 			}
 		}
-		t.Logf("100000 kills level=%d elite=%v gear=%d uncommon=%d rare=%d potions=%d", trial.level, trial.elite, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
+		t.Logf("100000 kills kind=%s level=%d elite=%v gear=%d uncommon=%d rare=%d potions=%d", trial.kind, trial.level, trial.elite, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
 		for _, pair := range [][2]int{{counts.Gear, expected.Gear}, {counts.Uncommon, expected.Uncommon}, {counts.Rare, expected.Rare}, {counts.Potion, expected.Potion}} {
 			delta := pair[0] - 10*pair[1]
 			if delta*delta > 36*10*pair[1] {

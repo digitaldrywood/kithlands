@@ -810,6 +810,10 @@ func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
 		odds = f.economy.Drops.Elite
 	} else if enemy.Level >= 1 && enemy.Level <= f.economy.StarterRewards.OrdinaryThrough {
 		odds = f.economy.Drops.Starter
+	} else if percent := f.rules.Foes[enemy.Kind].OrdinaryGearPercent; percent > 0 {
+		odds.Gear = odds.Gear * percent / 100
+		odds.Uncommon = odds.Uncommon * percent / 100
+		odds.Rare = odds.Rare * percent / 100
 	}
 	f.rollCorpseTable(enemy, p, odds, 0)
 }

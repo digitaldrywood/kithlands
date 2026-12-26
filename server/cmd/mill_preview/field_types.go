@@ -167,6 +167,7 @@ type foeSpec struct {
 	Name, Monster, Cast, Release    string
 	HP, Power, XP, Gold             int
 	GoldEvery, GoldMultiplier       int
+	OrdinaryGearPercent             int
 	Aggro, Speed, Interval, Respawn float64
 	Boss                            bool
 }

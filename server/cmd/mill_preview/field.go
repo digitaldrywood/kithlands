@@ -123,6 +123,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if spec.ClearEpicPercent < 0 || spec.ClearEpicPercent > 100 || !spec.Boss && spec.ClearEpicPercent > 0 {
 			return nil, fmt.Errorf("invalid boss reward chance for %q", kind)
 		}
+		if spec.OrdinaryGearPercent < 0 || spec.OrdinaryGearPercent > 100 || spec.Boss && spec.OrdinaryGearPercent != 0 {
+			return nil, fmt.Errorf("invalid ordinary gear multiplier for %q", kind)
+		}
 		if spec.GoldEvery < 0 || spec.GoldEvery > 100 {
 			return nil, fmt.Errorf("invalid coin frequency for %q", kind)
 		}
