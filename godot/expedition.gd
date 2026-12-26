@@ -35,7 +35,6 @@ var camp: Node3D
 var herbs: Node3D
 # Presentation radii. Go still simulates every foe. Spawn a few metres
 # before the 23 m visibility boundary and allow room for short reversals.
-const PRELOAD_RADIUS := 26.
 const RELEASE_RADIUS := 35.
 var actors: Dictionary = {}
 var gestures := preload("res://emote_picker.gd").new()
@@ -1629,7 +1628,7 @@ func receive(data: Dictionary) -> void:
 		if e.id == data.target and e.hp > 0:
 			enemy_focus = point(e)
 		var distance := point(e).distance_squared_to(hero)
-		if distance <= PRELOAD_RADIUS * PRELOAD_RADIUS or (
+		if distance <= landscapes.ACTOR_RADIUS * landscapes.ACTOR_RADIUS or (
 			distance <= RELEASE_RADIUS * RELEASE_RADIUS and actors.has(e.id)
 		):
 			nearby[e.id] = e

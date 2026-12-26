@@ -42,6 +42,21 @@ func _run() -> void:
 	packs.bar = ProgressBar.new()
 	for control in [packs.message, packs.retry, packs.bar]:
 		packs.add_child(control)
+	packs.heroes.missing = {"boss": {}, "archivist": {}}
+	packs.heroes.listeners = {"boss": [], "archivist": []}
+	var leader := {"x": 3., "z": 7.}
+	var queen := {"x": 3., "z": 56., "kind": "bat", "model": "boss"}
+	packs._encounter(leader, queen)
+	assert(packs.heroes.listeners.boss.is_empty() and packs.assembling.is_empty())
+	queen.z = 55.
+	packs._encounter(leader, queen)
+	assert(packs.heroes.listeners.boss.size() == 1 and packs.assembling.is_empty())
+	queen.z = 7. + packs.ACTOR_RADIUS
+	packs._encounter(leader, queen)
+	assert(packs.heroes.listeners.boss.size() == 1 and packs.assembling.has("boss"))
+	packs._encounter(leader, {"x": 3., "z": 7., "kind": "archivist"})
+	assert(packs.assembling.has("archivist"))
+	packs.heroes.listeners.clear()
 	packs.bar.max_value = 1000
 	packs.assembling = {"a": true, "b": true}
 	packs.heroes.missing = {"a": {"bytes": 200}, "b": {"bytes": 500}}

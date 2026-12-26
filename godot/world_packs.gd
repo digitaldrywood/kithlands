@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Request only the landscape reached by an authoritative expedition snapshot.
 ## Native builds and ordinary editor exports have all meshes on disk.
+const ACTOR_RADIUS := 26.
 const TERRAIN_TILE := 20
 const VALE_APPROACH := 230.
 const INDEX := "res://world_index.json"
@@ -21,6 +22,7 @@ var heading: Label
 var loading_land := false
 var land_failed := false
 var populations := {}
+var scouted := {}
 
 
 func _ready() -> void:
@@ -221,6 +223,18 @@ func town_rigs(at: Dictionary, map: Dictionary) -> Array:
 	return populations[district]
 
 
+func _encounter(at: Dictionary, entity: Dictionary) -> void:
+	var model: String = entity.get("model", entity.kind)
+	if model not in ["boss", "archivist"] or not heroes.missing.has(model):
+		return
+	var offset := Vector2(entity.x - at.x, entity.z - at.z)
+	if offset.length_squared() <= ACTOR_RADIUS * ACTOR_RADIUS:
+		_assemble(model)
+	elif not scouted.has(model) and offset.length_squared() <= 48. * 48.:
+		scouted[model] = true
+		heroes.ensure(model, _joined)
+
+
 func waiting(data: Dictionary, world: Dictionary) -> bool:
 	if index.is_empty():
 		return false
@@ -233,6 +247,11 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		# The same verified archive loader handles the shared terrain and
 		# the individual hero packs. The creator never needs the terrain.
 		_assemble("region")
+		if heroes.missing.has("boss") or heroes.missing.has("archivist"):
+			for enemy in data.get("enemies", []):
+				_encounter(at, enemy)
+			if data.get("envoy", {}):
+				_encounter(at, data.envoy)
 		if absf(at.x) <= VALE_APPROACH:
 			_assemble("vale")
 		var ride: Dictionary = data.get("mount", {})

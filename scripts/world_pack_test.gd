@@ -83,8 +83,8 @@ func check_heroes(directory: String) -> void:
 		check(field.open(path) == OK, path)
 		var files := field.get_files()
 		var models := vale_models if id == "vale" else [
-			"region", "civic", "specimens", "hedgerow", "artisan", "archivist", "bat",
-			"boss", "goblin", "kiln_newt", "menagerie", "reef_mantis", "river_crowns", "sentinels",
+			"region", "civic", "specimens", "hedgerow", "artisan", "bat",
+			"goblin", "kiln_newt", "menagerie", "reef_mantis", "river_crowns", "sentinels",
 			"slime", "sovereigns", "wolf", "buried", "region_vault", "verge", "crop", "plot"
 		]
 		var surfaces := [] if id == "vale" else ["pelt", "lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]
@@ -148,7 +148,8 @@ func check_heroes(directory: String) -> void:
 		index.erase("specimen_art")
 	var mounts := index.keys().filter(func(id): return id.begins_with("mount_"))
 	check(mounts.size() == 9, "Expected nine mount rigs")
-	check(index.size() - mounts.size() == 8, "Expected eight optional hero rigs")
+	check(index.has("boss") and index.has("archivist"), "Missing encounter rigs")
+	check(index.size() - mounts.size() == 10, "Expected eight optional heroes and two encounters")
 	for id in index:
 		var path := directory.path_join(str(index[id].hash) + ".zip")
 		check(FileAccess.get_sha256(path) == index[id].hash, path)
@@ -164,7 +165,7 @@ func check_heroes(directory: String) -> void:
 		check(files.size() == (4 if textures.has(id) else 2), "Unexpected dependency: " + id)
 		check_archive_bytes(archive)
 		archive.close()
-	print("Verified ", index.size(), " imported hero and mount scenes byte for byte")
+	print("Verified ", index.size(), " imported hero, encounter and mount scenes byte for byte")
 
 
 func check_houses() -> void:

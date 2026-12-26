@@ -22,9 +22,12 @@ assert(Number.isInteger(buildPort) && buildPort > 1023 && buildPort < 65536);
 const build = join(root, "client/tmp/expedition-" + buildPort);
 const vale = process.argv.includes("--vale");
 const hero = process.argv[3] ?? "fenn";
-const { region: shared, vale: valley } = JSON.parse(
-  readFileSync(join(build, "game/hero_index.json"), "utf8"),
-);
+const {
+  region: shared,
+  vale: valley,
+  boss,
+  archivist,
+} = JSON.parse(readFileSync(join(build, "game/hero_index.json"), "utf8"));
 assert.match(valley.hash, /^[a-f0-9]{64}$/);
 assert.notEqual(valley.hash, shared.hash);
 const music = process.argv.includes("--score-retry");
@@ -199,6 +202,13 @@ try {
     });
   }
   page.on("request", (r) => {
+    if (
+      !vale &&
+      [boss, archivist].some(
+        (rig) => r.url() === base + "/packs/" + rig.hash + ".zip",
+      )
+    )
+      errors.push("Distant encounter requested in the starter homeland");
     if (!vale && r.url() === valeURL)
       errors.push("Vale pack requested in the starter homeland");
     if (r.url().endsWith("/kingfisher.webp"))

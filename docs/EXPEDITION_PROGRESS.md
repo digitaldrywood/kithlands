@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Approaching a boss
+
+The browser requests the Queen and Archivist rigs separately at 48 m. At the actor creation radius of 26 m the current snapshot waits for any outstanding rig. A direct arrival uses the same retry and cache checks. Common scenery fell from 11,594,144 to 10,922,844 bytes. The two optional files total 671,472 bytes. Native builds keep both models locally.
+
+Run node client/e2e/expedition-return.mjs PORT HERO --tablet for [Fenn](proofs/expedition-encounter-packs-vbDtfkHN/fenn.webp) and [Rook](proofs/expedition-encounter-packs-vbDtfkHN/rook.webp). Neither requested either boss. With Chrome traffic limited to 2.5 MB/s and 60 ms latency, cold reveals took 29.74 and 31.33 seconds, reloads 13.50 and 11.65. Concurrent tests were running. This proves a byte reduction only. Separate disposable saves beside the [Queen](proofs/expedition-encounter-packs-vbDtfkHN/queen.webp) at 1 HP and the [Archivist](proofs/expedition-encounter-packs-vbDtfkHN/archivist.webp) at full health each requested just the corresponding encounter pack. The Queen died and was looted. The pack barrier, archive comparisons, 47 release scene decodes and all nine Mac starter checks passed.
+
 ## December 26 · Reading the materials
 
 Bell ash now says “Epic · Alchemy material” with quantity and bag totals before and after pickup. Gear keeps its slot and upgrade comparison. The panel fits gold, a two-line weapon and ash together. This changes presentation only.

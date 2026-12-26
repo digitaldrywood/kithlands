@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 FIELD = [
     *(f"assets/{name}.glb" for name in (
         "region", "civic", "specimens", "hedgerow", "artisan",
-        "archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
+        "bat", "goblin", "kiln_newt", "menagerie",
         "reef_mantis", "river_crowns", "sentinels", "slime", "sovereigns", "wolf",
         "buried", "region_vault", "verge", "crop", "plot",
     )),
@@ -74,6 +74,8 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     packs["talent_art"] = ["gallery/talents.webp", "gallery/talent_icons.webp"]
     specimens = Path(__file__).resolve().parents[1] / "godot/specimens"
     packs["specimen_art"] = [f"specimens/{file.name}" for file in sorted(specimens.glob("*.webp"))]
+    for model in ("archivist", "boss"):
+        packs[model] = [f"assets/{model}.glb"]
     packs["region"] = FIELD
     packs["vale"] = VALE
     return packs
