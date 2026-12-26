@@ -8,6 +8,10 @@ import (
 	"testing"
 )
 
+func (f *fieldSession) rollGear(base string, quality int) string {
+	return f.rewardGear(base, quality, f.activeLevel())
+}
+
 func TestQuestGearOffer(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("hermit").point)
@@ -79,12 +83,13 @@ func TestCareerRewards(t *testing.T) {
 				if !strings.Contains(offer.Bonus, h.Name) || !strings.Contains(offer.Bonus, f.slotLabel(story.Chronicle.Reward)) || !strings.Contains(offer.Bonus, f.economy.StarterRewards.Heirloom) {
 					t.Fatal("missing heirloom fit", offer)
 				}
+				ready := f.originDetails(story, "ready")
 				n := len(f.Equipment)
 				if f.chronicleReward(story).ID == "" || len(f.Equipment) != n+1 || f.chronicleReward(story).ID != "" {
 					t.Fatal("expected exactly one heirloom")
 				}
 				heirloom := f.Equipment[n]
-				if heirloom.Slot != story.Chronicle.Reward || heirloom.Rarity != "rare" || f.proficiency(h, heirloom) != "" {
+				if heirloom.Slot != story.Chronicle.Reward || heirloom.Rarity != "uncommon" || ready.Item != heirloom.Rarity+" "+f.fittedFor(heirloom, h).Name || f.proficiency(h, heirloom) != "" {
 					t.Fatal("wrong heirloom", heirloom)
 				}
 				for _, id := range []string{f.story(h.ID).Council.Item, f.contract(h.ID).Relic} {

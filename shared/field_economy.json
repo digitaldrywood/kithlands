@@ -36,7 +36,7 @@
     "max_rarity": "uncommon",
     "stat_cap_through": 2,
     "stat_cap": 3,
-    "heirloom": "rare"
+    "heirloom": "uncommon"
   },
   "wear_tiers": [
     {"level":1, "minimum":1, "primary":0},

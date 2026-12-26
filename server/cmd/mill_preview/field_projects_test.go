@@ -25,6 +25,39 @@ func workProject(t *testing.T, f *fieldSession, r fieldRecipe, n int) fieldSite 
 	return fieldSite{}
 }
 
+func TestCraftedGearTiers(t *testing.T) {
+	f := fresh(t)
+	for _, r := range f.economy.Recipes {
+		if r.ID != "bind_shard" {
+			continue
+		}
+		for _, tc := range []struct {
+			quality int
+			preview string
+		}{{0, "uncommon or rare"}, {2, "rare or epic"}, {3, "epic or legendary"}, {4, "legendary or artifact"}, {5, "artifact"}, {6, "artifact"}} {
+			r.Quality = tc.quality
+			if got := f.projectQuality(r); got != tc.preview {
+				t.Fatal(tc, got)
+			}
+			counts := map[string]int{}
+			for seed := range 1000 {
+				f.Seed = int64(seed)
+				f.Serial = 0
+				f.Equipment = nil
+				f.keepBatch(r)
+				counts[f.Equipment[0].Rarity]++
+			}
+			tiers := strings.Split(tc.preview, " or ")
+			if len(counts) != len(tiers) || counts[tiers[0]] == 0 || len(tiers) > 1 && (counts[tiers[1]] < 280 || counts[tiers[1]] > 390) {
+				t.Fatal(tc, counts)
+			}
+			t.Log(tc.preview, counts)
+		}
+		return
+	}
+	t.Fatal("missing Smoldering eye recipe")
+}
+
 func TestGuildProjects(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil

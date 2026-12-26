@@ -294,7 +294,7 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return errors.New("no equipment")
 	}
 	r := e.StarterRewards
-	if r.MaxCoinMultiplier < 1 || r.StatCapThrough < 1 || r.OrdinaryThrough < r.StatCapThrough || r.StatCap < 1 || slices.Index(e.Rarities, r.MaxRarity) < 0 || slices.Index(e.Rarities, r.Heirloom) <= slices.Index(e.Rarities, r.MaxRarity) {
+	if r.MaxCoinMultiplier < 1 || r.StatCapThrough < 1 || r.OrdinaryThrough < r.StatCapThrough || r.StatCap < 1 || slices.Index(e.Rarities, r.MaxRarity) < 0 || slices.Index(e.Rarities, r.Heirloom) < slices.Index(e.Rarities, r.MaxRarity) {
 		return errors.New("invalid starter rewards")
 	}
 	for _, a := range e.Affixes {
@@ -626,6 +626,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 		}
 		if piece := r.fittedOutput; piece != nil {
+			if r.Description == "" {
+				r.Description = f.projectQuality(r)
+			}
 			key := piece.craftFitKey()
 			note, seen := fitNotes[key]
 			if !seen {
@@ -723,9 +726,6 @@ func (f *fieldSession) heroBonuses(id string, kit gearLoadout) (power, armor, ma
 }
 func (f *fieldSession) gearValue(quality int) int { return gearPrice(quality, f.level()) }
 func gearPrice(quality, level int) int            { return 6 + quality*7 + level }
-func (f *fieldSession) rollGear(base string, quality int) string {
-	return f.rewardGear(base, quality, f.activeLevel())
-}
 func (f *fieldSession) treasureLevel(site fieldSite) int {
 	for _, region := range f.wild.Regions {
 		if f.inHuntDistrict(region, site.point) {
@@ -1196,6 +1196,12 @@ func (f *fieldSession) sold(m fieldItem, vendor string) {
 	f.questItem("sell", 1)
 	f.dirty = true
 }
+func (f *fieldSession) craftRange(r fieldRecipe) (int, int) {
+	last := len(f.economy.Rarities) - 1
+	floor := min(f.craftQuality(r), last)
+	return floor, min(floor+1, last)
+}
+
 func (f *fieldSession) craftQuality(r fieldRecipe) int {
 	quality := max(1, r.Quality)
 	if rank := f.guildRank(r.Profession); rank >= 2 {
@@ -1254,7 +1260,10 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 			f.give(m.ID, n)
 			s.Message = fmt.Sprintf("Made %s ×%d", m.Name, n)
 		} else {
-			s.Message = "Crafted " + f.rollGear(r.Output, f.craftQuality(r))
+			floor, ceiling := f.craftRange(r)
+			item := f.rollLimitedItem(r.Output, floor, ceiling, f.activeLevel())
+			f.storeGear(item)
+			s.Message = "Crafted " + f.fitted(item).Name
 			piece := &f.Equipment[len(f.Equipment)-1]
 			f.craftPrice(r, piece)
 			f.finishPattern(r, piece)

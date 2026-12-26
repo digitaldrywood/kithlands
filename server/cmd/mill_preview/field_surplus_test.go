@@ -92,6 +92,7 @@ func TestWatchRewardSurvivesBulkDisposal(t *testing.T) {
 func TestHeirloomReceiptMigration(t *testing.T) {
 	f := fresh(t)
 	d := f.story("alden")
+	f.economy.StarterRewards.Heirloom = "rare"
 	heirloom := f.chronicleReward(d)
 	f.Equipment[0].Heirloom = ""
 	ordinary := f.Equipment[0]
@@ -102,7 +103,7 @@ func TestHeirloomReceiptMigration(t *testing.T) {
 	f = reloadOrders(t, f)
 	f.Recent = nil
 	f = reloadOrders(t, f)
-	if f.Equipment[0].Heirloom != d.ID || f.Equipment[1].Heirloom != "" || len(f.surplus()) != 0 {
+	if f.Equipment[0].Rarity != "rare" || f.Equipment[0].Heirloom != d.ID || f.Equipment[1].Heirloom != "" || len(f.surplus()) != 0 {
 		t.Fatal("lost provenance or tagged ordinary copy", f.Equipment)
 	}
 }

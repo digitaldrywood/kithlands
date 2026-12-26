@@ -159,6 +159,12 @@ You can switch to another face and back. The creator remembers each
 name, look and class until you leave. Choose **Begin adventure** to keep
 the one you picked.
 
+## Your first upgrades
+
+Finish a homeland story to earn one uncommon heirloom suited to that hero. Older saves keep their original heirlooms. Ordinary enemies at levels 1–3 have a 3% chance to leave gear for the party. Starting at enemy level 4, the chance rises to 6%, including a 0.1% chance of rare gear.
+
+At the workbench, the recipe, guild rank, specialty and active kit determine the minimum quality. Luck can raise it one tier. For example, a beginner making a Smoldering eye has a two-in-three chance of uncommon and a one-in-three chance of rare. A joint project with a legendary minimum can reach artifact quality.
+
 ## Boss loot in Kingfisher Vale
 
 On a normal first victory over Vesper or the Belfry Queen, loot the body for one piece of [rare gear](docs/proofs/expedition-loot-uses-vbDtfkHN/desktop.webp) with a 10% chance of [epic gear](docs/proofs/expedition-loot-uses-vbDtfkHN/portrait.webp). Turn in the boss quest for a guaranteed epic. Bell ash is an Alchemy material. The loot window shows how much you have and how much you’ll carry after pickup. Ordinary repeat kills have a 35% equipment chance. Tempest and tuned bell challenges have separate rewards.

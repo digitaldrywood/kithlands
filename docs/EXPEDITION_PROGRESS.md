@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · First heirlooms and crafted upgrades
+
+All three recruits reached the direct ferry wearing rare heirlooms in the six reference runs. Removing one-time gear in a disposable replay changed the timing of incoming hits and did not consistently lower minimum HP. I changed the reward to leave room for upgrades. Every new heirloom is uncommon, keeps its class fit and rolls one affix. Existing rare items survive two reloads in TestHeirloomReceiptMigration. TestCareerRewards checks the ready preview and the actual reward across the class choices.
+
+Crafting now rolls at most one tier above the quality earned through the recipe, profession, mastery and active kit. TestCraftedGearTiers produced 664 uncommon and 336 rare Smoldering eyes in 1,000 beginner rolls. Legendary starts produced 664 legendary and 336 artifact. The top tier stays capped. [Vintner’s chain](proofs/expedition-heirlooms-vbDtfkHN/project.webp) and the [joint offer](proofs/expedition-heirlooms-vbDtfkHN/review.webp) show different ranges. Check recipes with other instructions separately. The range can be missing when another description takes priority.
+
+Run node client/e2e/expedition-council.mjs PORT rook --vale-return --keyboard for the [turn-in](proofs/expedition-heirlooms-vbDtfkHN/resumed.webp) and saved reward. Run node client/e2e/expedition-storage.mjs PORT --joint to cancel and confirm the joint project. Both passed, along with nine packaged Mac starter checks, make validate-data and make balance-sim. The field-specific tests TestFirstPartyCrossing and TestNightFerryJourney passed all six KITHLANDS_FERRY_SAVINGS=1 seeds. Minimum HP on the direct approach was 85–93% with active responses and 40–65% with basic attacks and companions. TestFieldCampaign also passed.
+
 ## December 26 · Shader batches after decals
 
 Godot 4.8 puts the decal limit between the roughness limit and each spatial pass. Earlier batches predicted passes before the decal limit, so Chrome spent time linking unused variants. The browser now places the variant after both limits and still compares the complete shader source before reusing a compiled stage.

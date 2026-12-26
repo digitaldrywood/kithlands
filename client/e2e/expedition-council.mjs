@@ -2297,6 +2297,7 @@ async function run() {
       const { council } = await arrived;
       assert.equal(council.errand.status, "ready");
       assert.equal(council.replies[0].id, "homecoming:" + hero);
+      assert.match(council.errand.item, /^uncommon /);
       await shot(stage);
       if (stage === "resumed") {
         await press("Escape");
@@ -2316,6 +2317,11 @@ async function run() {
         30000,
       );
       await shot("vale");
+      const heirlooms = JSON.parse(readFileSync(save, "utf8")).Equipment.filter(
+        (item) => item.heirloom === hero,
+      );
+      assert.equal(heirlooms.length, 1);
+      assert.equal(heirlooms[0].rarity, "uncommon");
       assert.equal(valleyRequests, 1);
     }
     assert.deepEqual(errors, []);

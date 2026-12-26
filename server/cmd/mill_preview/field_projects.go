@@ -129,11 +129,11 @@ func (f *fieldSession) projectView(r *fieldRecipe, site fieldSite) {
 	}
 }
 func (f *fieldSession) projectQuality(r fieldRecipe) string {
-	i := f.craftQuality(r)
-	if i >= len(f.economy.Rarities)-1 {
-		return f.economy.Rarities[len(f.economy.Rarities)-1]
+	floor, ceiling := f.craftRange(r)
+	if floor == ceiling {
+		return f.economy.Rarities[floor]
 	}
-	return f.economy.Rarities[i] + " or better"
+	return f.economy.Rarities[floor] + " or " + f.economy.Rarities[ceiling]
 }
 
 func (f *fieldSession) finishQuote(p craftProject, site fieldSite) *guildLot {

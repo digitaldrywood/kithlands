@@ -102,8 +102,8 @@ func TestPatternCatalog(t *testing.T) {
 			}
 			control := fresh(t)
 			control.Seed = f.Seed
-			control.rollGear(r.Output, f.craftQuality(r))
-			normal := control.Equipment[0]
+			floor, ceiling := f.craftRange(r)
+			normal := control.rollLimitedItem(r.Output, floor, ceiling, control.activeLevel())
 			f.commerce("make:" + r.ID)
 			if len(f.Equipment) != 1 || f.tradeXP(r.Profession) <= xp {
 				t.Fatal(f.Progress.Message)
