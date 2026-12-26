@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Guard timing at the landing
+
+The blocked-dive test now advances the whole fight while waiting for the second ring. Previously only the bat advanced and the hero kept the entire shield timer. The reloaded warning still predicts the unguarded hit. Compare [Metal](proofs/expedition-echo-HnmqQ05C/metal.webp), [Chrome](proofs/expedition-echo-HnmqQ05C/warning.webp) and [the exit](proofs/expedition-echo-HnmqQ05C/outside.webp).
+
+Keep 3.4 seconds. At 2.6 seconds, 25 of 27 newly recruited teams lost a hero with basic attacks, but two prepared teams lost someone even with movement. At 3.1 seconds, those two teams recovered while Alden, Rook and Mira on the direct route could stand through the echo at 82% minimum health against 85% moving. The retained encounter gave 61% and 85%. Increasing dive overlap power from three to five changed no minimum health or knockout totals in 108 fresh runs. All comparisons used seed 2048.
+
+Run go test ./cmd/mill_preview -count=1 -run '^Test(Rigging.*|FirstPartyCrossing|FerryBank|FerryAttackDelay|FerryDodgeRecovery|NightFerry|MerchantBindings)$' -v from server and node client/e2e/expedition-party-battle.mjs 26312 --rigging-echo --dodge from the root. The timing trials were discarded.
+
 ## December 26 · Crafting with shop supplies
 
 TestMerchantBindings started with 17 gold at Dyer Nim, bought two flax per trip and sold the resulting River bindings. The sixth pair came out epic before the fix. All six now preview and produce uncommon gear. The crafter still reached Master spinner, and Night mantle with gathered reeds still offered rare or epic. The limit follows the recipe, including intermediates that can be made entirely from shop stock. Gathering the same flax yourself yields the same bindings. Existing equipment is unchanged.

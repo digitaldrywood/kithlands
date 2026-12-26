@@ -607,7 +607,7 @@ func TestRiggingEcho(t *testing.T) {
 		if cue := f.frame(false).Enemies[i].WindupCue; cue != "dive" {
 			t.Fatal("unexpected opening cue", cue)
 		}
-		f.advanceFoe(i, e.Remaining+.01)
+		waitFor(t, f, func() bool { return e.Cast == "Rigging echo" })
 		if cue := f.frame(false).Enemies[i].WindupCue; cue != "rigging_echo" {
 			t.Fatal("missing echo cue after a block", cue)
 		}
