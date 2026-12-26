@@ -2032,6 +2032,11 @@ func play_event(hit: Dictionary) -> void:
 	if hit.kind == "chime":
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
 		var receipt = state.get("council")
+		if site.get("crossing", false):
+			var tone: float = wilderness.sound_witness(site.id)
+			if tone > 0.:
+				feedback.chapel_bell(Vector2(site.x, site.z), tone)
+				return
 		if site.get("id") == "shaft" and receipt:
 			var tones: Array[float] = region.shaft_tones(receipt)
 			var at := Vector2(site.x, site.z)

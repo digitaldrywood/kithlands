@@ -497,6 +497,7 @@ type fieldFrame struct {
 	Herbs       bool            `json:"herbs"`
 	Boons       []string        `json:"boons"`
 	RungBells   []string        `json:"rung_bells,omitempty"`
+	CrossingLit []string        `json:"crossing_lit,omitempty"`
 	OpenChests  []string        `json:"open_chests,omitempty"`
 	OpenFerries []string        `json:"open_ferries,omitempty"`
 	Available   []string        `json:"available"`

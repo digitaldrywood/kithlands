@@ -9,6 +9,12 @@ const GROVES := [
 	["Basalt", "Slate", "Basalt", "Cinder", "Azurite", "Basalt"],
 	["Slate", "Frost", "Fir", "Frost", "Column", "Silverleaf"]
 ]
+const VOICES := {
+	"Spring": ["45dcec", .68, .48],
+	"Glowcaps": ["ffd356", .57, .60],
+	"Anvil": ["ff7541", .49, .72],
+}
+var _witnesses := {}
 var specimens := {}
 var evidence := preload("res://road_props.gd").new()
 var _sunwash: Node3D
@@ -221,11 +227,8 @@ func _station(site: Dictionary) -> void:
 		if site.kind == "secret":
 			_watch_chest(site.id, harvest[site.id])
 		preload("res://harvest_contact.gd").attach(harvest[site.id])
-	elif site.has("emblem"):
-		place("Bell", site.x, site.z - 1.3, 1.06, 0)
-		for side in [-1.0, 1.0]:
-			place(site.emblem, site.x + side * 1.88, site.z - 1.3, 0.47, 0)
-		place(SYMBOLS[band], site.x, site.z, 0.7, 0, 0.018)
+	elif site.get("crossing", false) and VOICES.has(site.get("emblem", site.prop)):
+		_witness(site, band)
 	elif site.prop == "Arch":
 		place("Arch", site.x, site.z - 1.3, 0.83, 0)
 		for sign_x in [-1, 1]:
@@ -248,6 +251,75 @@ func _station(site: Dictionary) -> void:
 	elif not site.resource and site.kind not in ["secret", "rest"]:
 		var energy := 1.33 if site.prop.begins_with("Road") else 2.83
 		lamp(site.x, site.z - 0.64, Color(LIGHTS[band]), energy)
+
+
+func _witness(site: Dictionary, band: int) -> void:
+	const Casting = preload("res://rime_chimes.gd")
+	var bell := site.has("emblem")
+	var model: String = site.get("emblem", site.prop)
+	var voice: Array = VOICES[model]
+	var tint: String = voice[0]
+	var frame := MeshInstance3D.new()
+	frame.position = Vector3(site.x, 0., site.z - 1.3)
+	frame.position.y = footing.height(frame.position)
+	_scenery(frame)
+	var carving = Casting.new(site.id)
+	if bell:
+		frame.mesh = carving.vault_frame(tint)
+		_hang_bell(frame, site.id, Vector3.UP * 1.98, voice[1], tint)
+		carving = Casting.new(site.id)
+	else:
+		place(model, site.x, site.z - 1.27, 1.06, 0.)
+		frame.material_override = materials.Craft
+		frame.visibility_range_end = 36.
+	var crest := MeshInstance3D.new()
+	crest.mesh = carving.witness_mount(tint, not bell)
+	crest.material_override = materials.Craft
+	crest.visibility_range_end = 36.
+	frame.add_child(crest)
+	var mark := MeshInstance3D.new()
+	mark.mesh = Casting.new(site.id).witness_inlay(model)
+	mark.visibility_range_end = 36.
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var enamel := StandardMaterial3D.new()
+	enamel.albedo_color = Color(tint)
+	enamel.emission_enabled = true
+	enamel.emission = Color(tint)
+	mark.material_override = enamel
+	frame.add_child(mark)
+	var rays := MeshInstance3D.new()
+	rays.mesh = Casting.new(site.id).witness_rays()
+	rays.visibility_range_end = 36.
+	rays.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color("ffbf4f")
+	gold.emission_enabled = true
+	gold.emission = Color("ffad32")
+	rays.material_override = gold
+	rays.visible = false
+	frame.add_child(rays)
+	_witnesses[site.id] = {"rays": rays, "enamel": enamel, "pitch": voice[2], "lit": null}
+	place(SYMBOLS[band], site.x, site.z, .7, 0., .018)
+
+
+func _light_witnesses(lit: Array) -> void:
+	for id in _witnesses:
+		var witness: Dictionary = _witnesses[id]
+		var active := lit.has(id)
+		if witness.lit != active:
+			witness.lit = active
+			witness.rays.visible = active
+			witness.enamel.emission_energy_multiplier = 3.4 if active else .17
+		if still_apparatus and _vault_bells.has(id) and _vault_bells[id].get("swing"):
+			ring_bell(id)
+			_vault_bells[id].erase("swing")
+
+
+func sound_witness(id: String) -> float:
+	if not _witnesses.has(id):
+		return 0.
+	ring_bell(id)
+	return _witnesses[id].pitch
 
 
 func _landing(site: Dictionary, band: int) -> void:
@@ -279,6 +351,7 @@ func refresh(data: Dictionary) -> void:
 
 func _sync() -> void:
 	_outposts.still_flames(still_apparatus)
+	_light_witnesses(_progress.get("crossing_lit", []))
 	evidence.sync(_progress.get("quests", []))
 	_refresh_harvest(_progress)
 

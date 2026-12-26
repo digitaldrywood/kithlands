@@ -240,13 +240,22 @@ func (f *fieldSession) visitCrossing(id string) {
 }
 
 func (f *fieldSession) crossingFrame(frame *fieldFrame) {
+	t := f.wild.Crossing
+	n := f.Marks[readings]
+	for i := range min(n, len(t.Shrines)) {
+		frame.CrossingLit = append(frame.CrossingLit, t.Shrines[i].Site)
+	}
+	if count := f.Marks[bells]; count > 0 && n == len(t.Shrines) {
+		song := f.song()
+		for i := range min(count, len(song)) {
+			frame.CrossingLit = append(frame.CrossingLit, song[i].Note)
+		}
+	}
 	if f.Progress.Size != 3 && f.Marks[passage] == 0 {
 		return
 	}
-	t := f.wild.Crossing
 	row := journalEntry{Region: f.wild.Wilderness.Name, Level: t.Level, ID: t.ID, Name: t.Title, Description: t.Intro, Reward: f.journalPrize(t.Level, t.XP, t.Gold, f.travelReward(t.ID, f.questGearLabel(t.ID, t.Quality))), Done: f.Marks[passage] > 0}
 	f.previewQuestGear(&row, t.Quality)
-	n := f.Marks[readings]
 	host, status := f.crossingHost()
 	destination := t.Map
 	switch {

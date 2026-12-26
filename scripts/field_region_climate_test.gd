@@ -633,6 +633,39 @@ func _check_restored_lamps(crossing: Node3D) -> void:
 	crossing.hide()
 
 
+func _check_witnesses(roads: Node3D) -> void:
+	var relay: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_crossing.json"))
+	var tones := {}
+	var lit := []
+	for site in relay.sites:
+		if not roads.VOICES.has(site.get("emblem", site.prop)):
+			continue
+		site.resource = ""
+		roads._station(site)
+		if not site.has("emblem"):
+			lit.append(site.id)
+			tones[site.prop] = roads.sound_witness(site.id)
+	_check(roads._witnesses.size() == 6 and tones.size() == 3, "Crossing needs three shrine and bell pairs")
+	_check(tones.values().min() > 0. and tones.values().count(tones.Spring) == 1 and tones.Anvil != tones.Glowcaps, "Indistinct witness pitches")
+	roads._light_witnesses(roads._witnesses.keys())
+	for site in relay.sites:
+		if not site.has("emblem"):
+			continue
+		_check(roads._witnesses[site.id].rays.visible, "Unlit solved bell " + site.id)
+		_check(roads.sound_witness(site.id) == tones[site.emblem], "Mismatched bell " + site.id)
+		var bell: Dictionary = roads._vault_bells[site.id]
+		_check(bell.has("swing"), "Silent bell " + site.id)
+		bell.shell.rotation.x = .25
+	roads.still_apparatus = true
+	roads._light_witnesses(lit)
+	for id in roads._witnesses:
+		_check(roads._witnesses[id].rays.visible == lit.has(id), "Wrong reset " + id)
+		if roads._vault_bells.has(id):
+			var bell: Dictionary = roads._vault_bells[id]
+			_check(not bell.has("swing") and bell.shell.rotation.x == 0., "Motion continued " + id)
+	roads.still_apparatus = false
+
+
 func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary) -> void:
 	var packet := {"minute": 690, "change": 840, "look": "auto", "weather": "Rain", "place": "vale"}
 	climate.update(Vector3.ZERO, "", true, false, packet)
@@ -655,6 +688,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	roads.footing = region.footing
 	roads.setup({"wilderness": {"x": 0, "z": 381, "w": 218, "d": 530}, "areas": []}, climate.environment)
 	roads._terrain_kit()
+	_check_witnesses(roads)
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_wilderness.json"))
 	var cargo := {}
 	for site in map.sites:

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -33,6 +34,68 @@ func checkTravelReward(t *testing.T, f *fieldSession, id, benefit, status string
 		t.Fatalf("lost historical reward %s", rows[0].Reward)
 	}
 	f.PaidQuests[id] = paid
+}
+
+func checkCrossingLit(t *testing.T, f *fieldSession, want []string) {
+	t.Helper()
+	if got := f.frame(false).CrossingLit; !slices.Equal(got, want) {
+		t.Fatalf("crossing lit %v, want %v", got, want)
+	}
+}
+
+func TestCrossingFixtures(t *testing.T) {
+	dir := os.Getenv("KITHLANDS_RELAY_SAVES")
+	if dir == "" {
+		dir = t.TempDir()
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if files, err := os.ReadDir(dir); err != nil || len(files) > 0 {
+		t.Fatalf("expected empty relay directory %s: %v", dir, err)
+	}
+	f := marchingTrio(t)
+	f.Seed = 2048
+	f.Progress.XP = f.rules.Levels[6]
+	f.rest(&f.Progress)
+	f.journalAction("guide:seen")
+	title := f.wild.Crossing
+	f.questItem("accepted:"+title.ID, 1)
+	f.Pinned = title.ID
+	for i := range f.Foes {
+		if f.Foes[i].ID != title.Guardian {
+			f.Foes[i].HP, f.Foes[i].Respawn = 0, 600
+		}
+	}
+	var lit []string
+	export := func(id string, leader int, formation string) {
+		t.Helper()
+		pulse(f, fieldCommand{Leader: &leader, Formation: formation})
+		f.warpInFormation(f.place(id).point.add(point{Z: 1.15}))
+		path := filepath.Join(dir, id+".json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		next, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = next
+		v := pulse(f, fieldCommand{})
+		if !slices.ContainsFunc(v.Nearby, func(o fieldOption) bool { return o.ID == id }) {
+			t.Fatalf("missing interaction at %s: %v", id, v.Nearby)
+		}
+		checkCrossingLit(t, f, lit)
+		use(t, f, id)
+		lit = append(lit, id)
+		checkCrossingLit(t, f, lit)
+	}
+	for i, s := range title.Shrines {
+		export(s.Site, i, s.Formation)
+	}
+	for _, s := range f.song() {
+		export(s.Note, 0, "spread")
+	}
 }
 
 func TestCrossingSequence(t *testing.T) {
@@ -71,6 +134,8 @@ func TestCrossingSequence(t *testing.T) {
 	if f.Marks["accepted:"+title.ID] != 1 || f.Marks[readings] != 0 || f.Pinned != title.ID {
 		t.Fatal("accept must pin once without reading a shrine")
 	}
+	var lit []string
+	checkCrossingLit(t, f, lit)
 	for i, s := range title.Shrines {
 		f.warp(f.place(s.Site).point)
 		if i > 0 {
@@ -90,6 +155,8 @@ func TestCrossingSequence(t *testing.T) {
 		if f.Marks[readings] != i+1 {
 			t.Fatal("read failed")
 		}
+		lit = append(lit, s.Site)
+		checkCrossingLit(t, f, lit)
 	}
 	file := filepath.Join(t.TempDir(), "road.json")
 	if err := f.save(file); err != nil {
@@ -103,20 +170,35 @@ func TestCrossingSequence(t *testing.T) {
 		t.Fatal("lost clues")
 	}
 	f = next
+	checkCrossingLit(t, f, lit)
 	for seed := 1; seed <= 6; seed++ {
 		f.Seed = int64(seed)
 		order := f.song()
 		for _, i := range []int{0, 2} {
 			f.warp(f.place(order[i].Note).point)
 			use(t, f, order[i].Note)
+			if i == 0 {
+				checkCrossingLit(t, f, append(slices.Clone(lit), order[i].Note))
+			} else {
+				checkCrossingLit(t, f, lit)
+			}
 		}
 		if f.Marks[bells] != 0 || f.tollKeeper().HP != 0 {
 			t.Fatal("incorrect song opened passage", seed)
 		}
 	}
-	for _, s := range f.song() {
+	for i, s := range f.song() {
 		f.warp(f.place(s.Note).point)
 		use(t, f, s.Note)
+		lit = append(lit, s.Note)
+		checkCrossingLit(t, f, lit)
+		if i == 1 {
+			f = reloadOrders(t, f)
+			checkCrossingLit(t, f, lit)
+			f.Progress.Size, f.Leader = 1, 0
+			checkCrossingLit(t, f, lit)
+			f.Progress.Size = 3
+		}
 	}
 	if f.tollKeeper().HP <= 0 {
 		t.Fatal("correct notes did not wake the keeper")

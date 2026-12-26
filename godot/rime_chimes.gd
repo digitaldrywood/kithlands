@@ -154,3 +154,69 @@ func _pennant(at: Vector3, index: int) -> void:
 	quad(right, left, tip, right, tint)
 	beam(left, tip, .009, GOLD, .008, 4)
 	beam(right, tip, .009, GOLD, .008, 4)
+
+
+func witness_mount(tint: String, shrine: bool) -> ArrayMesh:
+	if shrine:
+		for side: float in [-1., 1.]:
+			var post := Vector3(1.58 * side, 0., 0.)
+			beam(post - Y * .1, post + Y * 2.23, .18, PITCH, .13, 8)
+			beam(post, post + Y * .53, .29, IRON, .21, 8)
+			for h in [.5, 1.84, 2.12]:
+				beam(post + Y * float(h), post + Y * (h + .09), .192, BRONZE, .192, 8)
+			beam(post + Y * 1.58, post * .55 + Y * 2.25, .08, WOOD)
+			_pennant(post * .78 + Y * 2.18, 0)
+		slab(Y * 2.23, Vector3(3.71, .21, .28), PITCH)
+		slab(Y * 2.34, Vector3(3.84, .055, .34), BRONZE)
+	var center := Y * 2.78
+	beam(center - Z * .095, center + Z * .095, .531, BRONZE, .531, 24)
+	beam(center - Z * .112, center + Z * .112, .495, GOLD, .495, 24)
+	beam(center - Z * .125, center + Z * .125, .456, "192332", .456, 24)
+	for i in 8:
+		var angle := PI * i / 4.
+		var at := center + .495 * (X * cos(angle) + Y * sin(angle))
+		beam(at - Z * .121, at + Z * .121, .034, tint, .034, 6)
+	for side: float in [-1., 1.]:
+		beam(X * (.85 * side) + Y * 2.35, center + X * (.47 * side), .047, BRONZE)
+		beam(X * (.82 * side) + Y * 2.35, X * (.82 * side) + Y * 2.61, .081, GOLD, .008, 8)
+	return finish()
+
+
+func witness_rays() -> ArrayMesh:
+	for i in 11:
+		var angle := PI * i / 10.
+		var ray := X * cos(angle) + Y * sin(angle)
+		var center := Y * 2.78
+		var reach := .96 if i % 2 else .77
+		beam(center + ray * .505, center + ray * reach, .086, GOLD, .005, 5)
+	return finish()
+
+
+func witness_inlay(model: String) -> ArrayMesh:
+	for side: float in [-1., 1.]:
+		var center := Y * 2.78 + Z * (.155 * side)
+		var across := X * float(side)
+		match model:
+			"Spring":
+				for row: float in [-1., 1.]:
+					var start := center - across * .32 + Y * (.103 * row)
+					for i in 12:
+						var end := center + across * (.64 * (i + 1) / 12. - .32)
+						end += Y * (.103 * row + .074 * sin(TAU * (i + 1) / 12.))
+						beam(start, end, .041, "ffffff", .041, 6)
+						start = end
+			"Glowcaps":
+				for cell: Vector2 in [Vector2(0., .173), Vector2(-.161, -.106), Vector2(.161, -.106)]:
+					var at := center + across * cell.x + Y * cell.y
+					for i in 6:
+						var a := TAU * i / 6.
+						var b := TAU * (i + 1) / 6.
+						beam(at + .155 * (across * sin(a) + Y * cos(a)), at + .155 * (across * sin(b) + Y * cos(b)), .032, "ffffff", .032, 6)
+			"Anvil":
+				var flame := [Vector2(-.02, .35), Vector2(.11, .11), Vector2(.21, .18), Vector2(.26, -.09), Vector2(.16, -.265), Vector2(0., -.32), Vector2(-.18, -.253), Vector2(-.26, -.08), Vector2(-.19, .13), Vector2(-.126, .018), Vector2(-.02, .35)]
+				for i in flame.size() - 1:
+					var a: Vector2 = flame[i]
+					var b: Vector2 = flame[i + 1]
+					beam(center + across * a.x + Y * a.y, center + across * b.x + Y * b.y, .039, "ffffff", .039, 6)
+				beam(center - Y * .203, center + Y * .06, .082, "ffffff", .008, 7)
+	return finish()
