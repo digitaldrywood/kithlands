@@ -3,6 +3,8 @@
   "drops": {
     "opening":["main_hand","body"],
     "party_chance":80,
+    "ordinary":{"gear":600,"uncommon":200,"rare":10,"potion":200},
+    "elite":{"gear":2000,"uncommon":1000,"rare":150,"potion":500},
     "quest_slots":{
       "watch":"hands","cloth":"cloak","waterline":"feet","nettle":"neck","drovers":"legs",
       "bells":"off_hand","cache":"head","levy":"waist","orchard":"shoulders","queen":"main_hand","vesper":"body",

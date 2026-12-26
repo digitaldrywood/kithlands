@@ -750,12 +750,35 @@ func (f *fieldSession) rewardGear(base string, quality, level int) string {
 	f.storeGear(m)
 	return f.fitted(m).Name
 }
-func (f *fieldSession) creatureDrop(enemy *foeState) fieldItem {
+func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
+	odds := f.economy.Drops.Ordinary
+	if f.elite(enemy) {
+		odds = f.economy.Drops.Elite
+	}
+	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x636f72707365, uint64(f.Progress.Wins)))
+	if rng.IntN(10000) < odds.Potion {
+		p.Items = append(p.Items, f.lootMaterial("potion", 1))
+	}
+	draw := rng.IntN(10000)
+	if draw >= odds.Gear {
+		return
+	}
+	quality := 0
+	if draw < odds.Rare {
+		quality = 2
+	} else if draw < odds.Uncommon {
+		quality = 1
+	}
+	p.Items = append(p.Items, f.creatureGear(enemy, quality))
+}
+
+func (f *fieldSession) creatureGear(enemy *foeState, quality int) fieldItem {
 	r := f.economy.StarterRewards
 	if enemy.Level < 1 || enemy.Level > r.OrdinaryThrough || f.elite(enemy) {
-		return f.rewardItem("", 0, max(1, enemy.Level))
+		return f.rollLimitedItem("", quality, quality, max(1, enemy.Level))
 	}
-	item := f.rollLimitedItem("", 0, slices.Index(f.economy.Rarities, r.MaxRarity), enemy.Level)
+	quality = min(quality, slices.Index(f.economy.Rarities, r.MaxRarity))
+	item := f.rollLimitedItem("", quality, quality, enemy.Level)
 	if enemy.Level <= r.StatCapThrough {
 		item.Power = min(item.Power, r.StatCap)
 		item.Armor = min(item.Armor, r.StatCap)

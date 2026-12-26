@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · Equipment on ordinary enemies
+
+The [Kobold Miner](https://classicdb.ch/?npc=40) table lists 29% linen and 4% for one mallet. The [Defias Highwayman](https://www.wowhead.com/classic/npc%3D122/defias-highwayman) sample shows nine lesser healing potions in 563 kills. These are individual entries in historical community databases. They do not establish a universal chance of equipment in the original game.
+
+Kithlands rolls once for the whole party when an enemy dies. In `shared/field_economy.json`, the ordinary and elite thresholds are out of 10,000. Gear includes uncommon and rare, and uncommon includes rare. Potions roll independently. At level four and up, ordinary kills have 4% common, 1.9% uncommon and 0.1% rare gear, plus a 2% potion chance. The corresponding elite chances are 10%, 8.5%, 1.5% and 5%. The ordinary starter cap turns a rare roll into uncommon through level three. A miss does not consume the next equipment serial. Quest objectives, named trophies, boss gear and coins retain their own rules. Already generated piles retain their contents.
+
+Run `go test ./cmd/mill_preview -run '^TestCorpseOdds$' -count=1 -v` from server. With seed 85481 the level five fixture produced 6,013 pieces of equipment, 112 of them rare, and 2,052 potions across 100,000 ordinary rolls. The elite run produced 19,958 pieces, 1,548 rare, and 4,993 potions.
+
 ## December 25 · Fitting the leather coat
 
 [Mac comparison](proofs/expedition-leather-vbDtfkHN/metal.webp) shows the old cut above the overlapping leather sides and cast buckle on Fenn, Kest, Oren and Vara. [Browser fittings](proofs/expedition-leather-vbDtfkHN/browser.webp) show Alden as a Pine Hunter and Kest comparing leather with plate. The top panel tucks under the shoulder yoke. The clasp sits across the diagonal strap. Equipping a replacement chest piece removes these panels and fittings together.

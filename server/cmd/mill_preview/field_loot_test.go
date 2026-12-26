@@ -341,6 +341,7 @@ func TestPickupMotion(t *testing.T) {
 
 func TestLootLifecycle(t *testing.T) {
 	f := fresh(t)
+	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000}
 	bat := f.foe("mill_bat")
 	start, xp, n := f.Gold, f.Progress.XP, len(f.Equipment)
 	bat.point = f.anchor().add(point{8, 0})
@@ -782,6 +783,7 @@ func TestLootWalkPatrolInterruption(t *testing.T) {
 
 func TestLootAutoRangedKill(t *testing.T) {
 	f := fresh(t)
+	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000}
 	f.AutoLoot = true
 	bat := f.foe("mill_bat")
 	gold, gear := f.Gold, len(f.Equipment)
@@ -813,7 +815,7 @@ func TestLootAutoMeleeKill(t *testing.T) {
 		t.Fatal("empty pile got an ID", id)
 	}
 	f.AutoLoot = true
-	f.Progress.Wins = 2
+	f.economy.Drops.Ordinary = corpseOdds{Potion: 10000, Gear: 10000}
 	potions := f.count("potion")
 	bat := f.foe("mill_bat")
 	f.warp(bat.point)
@@ -1268,6 +1270,8 @@ func TestLootGuardianHomecoming(t *testing.T) {
 				t.Fatal("missing guardian")
 			}
 			f.warp(e.point)
+			f.economy.Drops.Ordinary.Potion = 10000
+			f.economy.Drops.Elite.Potion = 10000
 			f.hit(e, 0, e.MaxHP*10, "link")
 			id := e.LootID
 			if id == "" || len(f.Drops) != 1 || f.Drops[0].ID != id || f.Chapters[d.ID] != restoration {

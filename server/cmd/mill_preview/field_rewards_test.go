@@ -395,8 +395,8 @@ func TestStarterCreatureRewards(t *testing.T) {
 		f.Serial = 0
 		counts := map[string]int{}
 		peak := 0
-		for range 2000 {
-			item := f.creatureDrop(bat)
+		for i := range 2000 {
+			item := f.creatureGear(bat, i%3)
 			counts[item.Rarity]++
 			peak = max(peak, item.Power, item.Armor)
 			if level <= 3 && item.Rarity != "common" && item.Rarity != "uncommon" {
@@ -407,7 +407,7 @@ func TestStarterCreatureRewards(t *testing.T) {
 			}
 			if level == 4 {
 				f.Serial--
-				if item != f.rewardItem("", 0, level) || item.Level != level {
+				if item != f.rollLimitedItem("", i%3, i%3, level) || item.Level != level {
 					t.Fatal("higher level drop changed")
 				}
 			}
@@ -419,10 +419,10 @@ func TestStarterCreatureRewards(t *testing.T) {
 	}
 	bat.Level = 1
 	f.Hunting = map[string]int{bat.ID: 1}
-	for range 100 {
-		item := f.creatureDrop(bat)
+	for i := range 100 {
+		item := f.creatureGear(bat, i%3)
 		f.Serial--
-		if item != f.rollItem("", 0) {
+		if item != f.rollLimitedItem("", i%3, i%3, bat.Level) {
 			t.Fatal("elite drop changed")
 		}
 	}
@@ -430,6 +430,7 @@ func TestStarterCreatureRewards(t *testing.T) {
 
 func TestStarterKillReward(t *testing.T) {
 	f := fresh(t)
+	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000, Uncommon: 10000}
 	f.Seed = 42
 	f.Serial = 1
 	bat := f.foe("mill_bat")
@@ -445,10 +446,10 @@ func TestVeteranCannotUpscaleValeGear(t *testing.T) {
 	f.Seed = 42
 	f.Serial = 1
 	bat := f.foe("mill_bat")
-	original := f.creatureDrop(bat)
+	original := f.creatureGear(bat, 1)
 	f.awardXP(f.rules.Levels[14])
 	f.Serial = 1
-	if got := f.creatureDrop(bat); got != original || got.Level != 1 {
+	if got := f.creatureGear(bat, 1); got != original || got.Level != 1 {
 		t.Fatal("starter loot changed with company level", original, got)
 	}
 	f.questItem("done:letter", 1)
@@ -462,5 +463,49 @@ func TestVeteranCannotUpscaleValeGear(t *testing.T) {
 	item := f.Equipment[len(f.Equipment)-1]
 	if item.Level != 1 || item.Minimum != 1 {
 		t.Fatal("starter reward scaled to veteran", item)
+	}
+}
+
+func TestCorpseOdds(t *testing.T) {
+	f := fresh(t)
+	f.Seed = 85481
+	bat := f.foe("mill_bat")
+	bat.Level = 5
+	for _, elite := range []bool{false, true} {
+		expected := corpseOdds{Gear: 600, Uncommon: 200, Rare: 10, Potion: 200}
+		if elite {
+			f.Hunting = map[string]int{bat.ID: 1}
+			expected = corpseOdds{Gear: 2000, Uncommon: 1000, Rare: 150, Potion: 500}
+		}
+		var counts corpseOdds
+		for n := 1; n <= 100000; n++ {
+			f.Progress.Wins = n
+			var p lootPile
+			f.rollCorpse(bat, &p)
+			for _, item := range p.Items {
+				if item.ID == "potion" {
+					counts.Potion++
+					continue
+				}
+				counts.Gear++
+				switch item.Rarity {
+				case "rare":
+					counts.Rare++
+					counts.Uncommon++
+				case "uncommon":
+					counts.Uncommon++
+				case "common":
+				default:
+					t.Fatal("unexpected gear", item)
+				}
+			}
+		}
+		t.Logf("100000 kills elite=%v gear=%d uncommon=%d rare=%d potions=%d", elite, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
+		for _, pair := range [][2]int{{counts.Gear, expected.Gear}, {counts.Uncommon, expected.Uncommon}, {counts.Rare, expected.Rare}, {counts.Potion, expected.Potion}} {
+			delta := pair[0] - 10*pair[1]
+			if delta*delta > 36*10*pair[1] {
+				t.Fatalf("observed %d, expected %d", pair[0], 10*pair[1])
+			}
+		}
 	}
 }

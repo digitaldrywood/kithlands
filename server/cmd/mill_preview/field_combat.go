@@ -634,9 +634,6 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 		spec.Gold = f.tempestGold(spec.Gold)
 	}
 	p := lootPile{point: e.point, Name: e.Name, Gold: spec.Gold}
-	if s.Wins%3 == 0 {
-		p.Items = append(p.Items, f.lootMaterial("potion", 1))
-	}
 	if spec.Boss {
 		quality := 3
 		if f.tempestActive() {
@@ -645,8 +642,8 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 			p.Items = append(p.Items, f.lootMaterial(r.Material, r.Amount))
 		}
 		p.Items = append(p.Items, f.rewardItem("", quality, e.Level))
-	} else if s.Wins%2 == 1 {
-		p.Items = append(p.Items, f.creatureDrop(e))
+	} else {
+		f.rollCorpse(e, &p)
 	}
 	stage := f.frontierStage()
 	showSupply := f.recoverSupply(e, &p)

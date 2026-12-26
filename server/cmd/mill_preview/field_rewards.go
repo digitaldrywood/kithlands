@@ -357,10 +357,19 @@ func (f *fieldSession) questGear(id, companion string, quality, level int) field
 	return f.fitted(item)
 }
 
+type corpseOdds struct {
+	Gear, Uncommon, Rare, Potion int
+}
+
+func (o corpseOdds) valid() bool {
+	return o.Rare >= 0 && o.Rare <= o.Uncommon && o.Uncommon <= o.Gear && o.Gear > 0 && o.Gear <= 10000 && o.Potion >= 0 && o.Potion <= 10000
+}
+
 type dropRules struct {
-	QuestSlots  map[string]string `json:"quest_slots"`
-	Opening     []string
-	PartyChance int `json:"party_chance"`
+	Ordinary, Elite corpseOdds
+	QuestSlots      map[string]string `json:"quest_slots"`
+	Opening         []string
+	PartyChance     int `json:"party_chance"`
 }
 
 // Keep named rewards and a minority of group drops outside this path.
