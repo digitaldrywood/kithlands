@@ -30,6 +30,9 @@ func TestMountFixture(t *testing.T) {
 	p.turn("guide:seen")
 	p.origins(team)
 	f = p.f
+	if f.level() < offer.Level {
+		f.awardXP(f.rules.Levels[offer.Level-1] - f.Progress.XP)
+	}
 	f.Gold = offer.Cost
 	f.Leader = slot
 	vendor := f.place(offer.Vendor)
