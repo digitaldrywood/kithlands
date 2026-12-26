@@ -487,6 +487,14 @@ func _tour() -> void:
 	var archive_frames: Array = []
 	var necks: Array = []
 	var forms: Array = []
+	if not OS.has_feature("web") and OS.has_environment("FIELD_ARCHIVE_FRAMES"):
+		var frames = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("FIELD_ARCHIVE_FRAMES")))
+		if not frames is Array or frames.is_empty() or not frames.all(func(frame): return frame is Dictionary and frame.get("kind") == "archivist" and frame.has_all(["id", "hp", "phase", "cast", "remaining"])):
+			push_error("Invalid Archivist encounter frames")
+			await game.shutdown(1)
+			return
+		archive_frames = frames
+		benchmark = true
 	if not OS.has_feature("web") and OS.has_environment("FIELD_ENEMY_ROSTER"):
 		forms = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("FIELD_ENEMY_ROSTER")))
 		if forms.is_empty():
@@ -771,13 +779,16 @@ func _tour() -> void:
 				push_error("Missing guardian archive " + land)
 				print("PROFILE incomplete")
 				return
-	if guardian_contact:
+	var study_models := [receiver] if guardian_contact else []
+	if not archive_frames.is_empty():
+		study_models.append_array(["archivist", "sovereigns"])
+	for model in study_models:
 		var heroes = game.landscapes.heroes
-		if not heroes.ensure(receiver, Callable()):
-			while heroes.requests.has(receiver):
+		if not heroes.ensure(model, Callable()):
+			while heroes.requests.has(model):
 				await get_tree().process_frame
-			if heroes.missing.has(receiver):
-				push_error("Missing %s for guardian contact" % receiver)
+			if heroes.missing.has(model):
+				push_error("Missing %s for guardian study" % model)
 				print("PROFILE incomplete")
 				return
 	if laps > 0:
@@ -1901,7 +1912,7 @@ func _archive_phases(snapshot: Dictionary, frames: Array) -> void:
 				push_error("Missing or cropped Archivist cast label")
 			await RenderingServer.frame_post_draw
 			var key := "fenn-archive%d" % (index * 4 + step)
-			_capture_motion(key, {"stage": foe._battle_stage, "mantle": mantle, "yaw": orbit.rotation.y, "badge": foe.badge.text, "mark": game.weather.sightlines[3].w})
+			_capture_motion(key, {"camera": _benchmark_camera(), "hud": game.hud.visible, "stage": foe._battle_stage, "mantle": mantle, "yaw": orbit.rotation.y, "badge": foe.badge.text, "mark": game.weather.sightlines[3].w})
 			await _wait_for_capture(key)
 	foe.free()
 	game.weather.track(game.state, game.actors)

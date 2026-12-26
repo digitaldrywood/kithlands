@@ -94,9 +94,14 @@ const neckRoster =
       ).map((row) => row.id)
     : [];
 const archiveFrames =
-  process.env.FIELD_ARCHIVE_PHASES === "1"
+  process.env.FIELD_ARCHIVE_PHASES === "1" ||
+  process.argv[2] === "--compare-archive"
     ? await (await import("./expedition-enemy-forms.mjs")).archiveEncounter()
     : [];
+const archiveKeys = Array.from(
+  { length: archiveFrames.length * 4 },
+  (_, index) => "fenn-archive" + index,
+);
 const enemyRoster =
   process.env.FIELD_ENEMY_FORMS === "1"
     ? await (await import("./expedition-enemy-forms.mjs")).enemyForms()
@@ -946,6 +951,30 @@ function checkDeckStride(lines, place) {
     throw Error("Incomplete weight transfer at " + place);
 }
 
+function checkArchive(views, errors) {
+  archiveFrames.forEach((frame, i) => {
+    const angles = new Set();
+    for (let step = 0; step < 4; step++) {
+      const key = archiveKeys[4 * i + step];
+      const shot = views.get(key);
+      if (
+        !shot ||
+        shot.stage !== frame.phase ||
+        !(shot.mark > 0) ||
+        shot.mantle !== (frame.phase === 1 ? 0 : frame.phase) ||
+        !shot.badge?.includes(frame.cast) ||
+        !Number.isFinite(shot.yaw)
+      )
+        errors.push("Wrong Archivist display " + key);
+      else {
+        checkView(key, shot);
+        angles.add(shot.yaw);
+      }
+    }
+    if (angles.size !== 4) errors.push("Frozen Archivist orbit " + i);
+  });
+}
+
 async function readViews(
   path,
   expected,
@@ -989,7 +1018,7 @@ async function readViews(
       throw Error("Expected a " + driver + " capture in " + path);
   }
   const views = new Map();
-  const samples = fronts && new Map();
+  const samples = (fronts || expected === archiveKeys) && new Map();
   if (
     report?.errors.length ||
     lines.filter((line) => line.trim() === "PROFILE finished").length !== 1 ||
@@ -1030,6 +1059,11 @@ async function readViews(
     }
     samples?.set(key, sample);
     motion?.set(key, sample);
+  }
+  if (expected === archiveKeys) {
+    const errors = [];
+    checkArchive(samples, errors);
+    if (errors.length) throw Error(errors.join(", ") + " in " + path);
   }
   if (fronts) checkClimate(samples, fronts);
   if (fronts && deckStride)
@@ -1209,6 +1243,7 @@ if (process.argv[2] === "--verify-route") {
 }
 if (
   [
+    "--compare-archive",
     "--compare-tones",
     "--compare-climate",
     "--compare-route",
@@ -1232,8 +1267,11 @@ if (
             ? [...arrivals, ...lensViews]
             : survey === "tones"
               ? toneKeys
-              : [...arrivals, ...geologyViews, ...arcViews];
+              : survey === "archive"
+                ? archiveKeys
+                : [...arrivals, ...geologyViews, ...arcViews];
   const strict =
+    survey === "archive" ||
     survey === "tones" ||
     Boolean(fronts) ||
     survey === "arrivals" ||
@@ -1917,24 +1955,7 @@ async function capture(dir) {
         }
       });
     } else if (archiveFrames.length) {
-      archiveFrames.forEach((frame, i) => {
-        const angles = new Set();
-        for (let step = 0; step < 4; step++) {
-          const key = "fenn-archive" + (4 * i + step);
-          const shot = views.get(key);
-          if (
-            !shot ||
-            shot.stage !== frame.phase ||
-            !(shot.mark > 0) ||
-            shot.mantle !== (frame.phase === 1 ? 0 : frame.phase) ||
-            !shot.badge.includes(frame.cast) ||
-            !Number.isFinite(shot.yaw)
-          )
-            errors.push("Wrong Archivist display " + key);
-          else angles.add(shot.yaw);
-        }
-        if (angles.size !== 4) errors.push("Frozen Archivist orbit " + i);
-      });
+      checkArchive(views, errors);
     } else if (enemyRoster.length) {
       for (const view of formViews) {
         for (let start = 0; start < enemyRoster.length; start += 6) {
