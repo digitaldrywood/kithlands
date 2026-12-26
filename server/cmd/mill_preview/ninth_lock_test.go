@@ -126,7 +126,7 @@ func lockCampaign(t *testing.T) *campaign {
 }
 
 func TestStewardLevy(t *testing.T) {
-	for _, mode := range []string{"seal", "debt", "move", "guard", "interrupt", "reload", "aftershock", "low", "fallen", "wall"} {
+	for _, mode := range []string{"seal", "debt", "move", "guard", "interrupt", "automatic", "new notice", "reload", "aftershock", "low", "fallen", "wall"} {
 		t.Run(mode, func(t *testing.T) {
 			f := stewardParty(t)
 			f.wakeLock("hound")
@@ -159,9 +159,21 @@ func TestStewardLevy(t *testing.T) {
 				t.Fatal("incorrect mark", e, f.Progress.Message)
 			}
 			switch mode {
-			case "interrupt":
-				f.cast("interrupt")
-				if liveBlast(e) || e.Stun <= 0 {
+			case "interrupt", "automatic", "new notice":
+				want := f.tacticSkill("interrupt").Name
+				if mode == "interrupt" {
+					f.cast("interrupt")
+				} else {
+					f.handoff(healer)
+					e.Remaining = 1
+					want = "Interrupted • " + e.Cast
+					if mode == "new notice" {
+						want = "Another warning"
+						f.Progress.Message = want
+					}
+					f.assist(combatStep, e)
+				}
+				if liveBlast(e) || e.Stun <= 0 || f.Progress.Message != want {
 					t.Fatal("Daze failed", f.Progress.Message)
 				}
 				f.advanceFoe(i, .05)

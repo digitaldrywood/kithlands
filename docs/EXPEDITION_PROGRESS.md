@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Seeing a companion counter
+
+Alden used to stop a long cast on the tick it started. Automatic Daze now gives a longer ground warning up to 0.4 seconds to appear. It rechecks danger, control, target, line of sight and available mana each tick. A direct command or an incoming hit within one second bypasses the wait. The initial 0.75 second cutoff missed five existing rescue and priority checks. All five passed at one second. Guard can still lead when the profile gives it priority.
+
+Run node client/e2e/expedition-party-battle.mjs 25986 --reaction and repeat with --touch. Rook kept control and targeted the Ink moth while Alden interrupted Scrip. The [desktop warning](proofs/expedition-reaction-vbDtfkHN/response2986-warning.webp) and [touch warning](proofs/expedition-reaction-vbDtfkHN/touch2987-warning.webp) now give way to [confirmation on desktop](proofs/expedition-reaction-vbDtfkHN/response2986-stopped.webp) and [touch](proofs/expedition-reaction-vbDtfkHN/touch2987-stopped.webp). The [earlier replay](proofs/expedition-reaction-vbDtfkHN/stale.webp) kept telling the party to dodge after the cast had stopped. Newer messages and the player’s manual Daze feedback survive. On touch the off-target enemy starts close to the left edge. Review portrait framing separately.
+
+Run TestCompanionReaction, TestStewardLevy, TestGuardianProfilePriority, TestGuardFirstFollowUp, TestInterruptSimultaneousRescue, TestProfileTargetEmergency and TestProfileEmergencyHandoff in server/cmd/mill_preview. All passed alongside the client build, 880 client tests and make balance-sim.
+
 ## December 26 · Spacing tank strikes and heals
 
 In the opening drill Alden used to land Crescent for 24 damage and a basic hit for 12 on the same tick. Rush dealt 20 plus the same 12. Successful hits now respect the skill’s 0.65 recovery before the next basic swing. The same rule separates Mend from a basic heal. Longer delays survive and Wild regrowth still advances the next basic action. A separate trial shortening recovery after Daze left all six direct crossing health results unchanged. It was discarded.

@@ -256,6 +256,19 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   },
   stdio: "inherit",
 });
+const reaction = process.argv.includes("--reaction");
+if (reaction) {
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.Leader = 1;
+  state.Profiles.alden.boss.evade = false;
+  const captain = state.Foes.find((e) => e.id === "lock_captain");
+  captain.Timer = 2;
+  captain.Hits = 1;
+  captain.x = state.Members[0].x - 1;
+  captain.z = state.Members[0].z;
+  state.Foes.find((e) => e.id === "lock_scribe").Timer = 10;
+  writeFileSync(save, JSON.stringify(state));
+}
 const phaseArg = process.argv.find((arg) => arg.startsWith("--lockjaw-phase="));
 const lockjawPhase = phaseArg ? Number(phaseArg.split("=")[1]) : 1;
 if (phaseArg) assert(lockjaw, "Use --lockjaw-phase with --lockjaw");
@@ -849,6 +862,13 @@ try {
         fatal: hero.chain_lethal,
       };
     }
+    if (reaction) {
+      const captain = f.enemies.find((e) => e.id === "lock_captain");
+      entry.message = f.message;
+      entry.windup = captain.cast;
+      entry.remaining = captain.remaining;
+      entry.duration = captain.duration;
+    }
     if (hoverRival) {
       const rival = f.enemies.find((e) => e.id === "lock_captain");
       entry.rival = rival?.victim;
@@ -1065,6 +1085,7 @@ try {
       window.combatProbe.arrival = performance.now();
     });
   if (
+    !reaction &&
     !kiln &&
     !melee &&
     !dusk &&
@@ -1135,7 +1156,25 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (kiln) {
+  if (reaction) {
+    const first = await waitFor((f) => f.windup === "Call in the debt");
+    assert.equal(first.leader, 1);
+    assert(first.remaining > first.duration - 0.4);
+    await shot("warning");
+    const stopped = await waitFor((f) =>
+      f.hits.some(
+        ([actor, kind, target]) =>
+          actor === "0" && kind === "interrupt" && target === "lock_captain",
+      ),
+    );
+    assert.equal(stopped.focus, "lock_scribe");
+    assert.equal(stopped.leader, 1);
+    assert(!stopped.windup);
+    assert.equal(stopped.message, "Interrupted • " + first.windup);
+    await page.waitForTimeout(150);
+    await shot("stopped");
+    console.log("PASS companion interrupt after visible warning");
+  } else if (kiln) {
     const first = await waitFor(() => true);
     const marker = first.events.find((e) => e.kind === "caldera");
     assert.equal(first.leader, 0);

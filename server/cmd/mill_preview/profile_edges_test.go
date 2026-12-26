@@ -260,6 +260,57 @@ func TestProfileTankDownThreat(t *testing.T) {
 	}
 }
 
+func TestCompanionReaction(t *testing.T) {
+	for _, mode := range []string{"long", "short", "manual", "clear", "takeover", "approaching"} {
+		t.Run(mode, func(t *testing.T) {
+			f, e := profileParty(t)
+			p := f.profilePair(tank).Normal
+			p.Moves = []string{"interrupt", "guard"}
+			setProfile(t, f, tank, "normal", p)
+			f.handoff(healer)
+			duration := 2.
+			if mode == "short" {
+				duration = 1
+			}
+			f.markCast(e, "Bell", duration, 2, e.point)
+			if mode == "manual" {
+				f.cast("interrupt")
+			} else {
+				f.assist(combatStep, e)
+			}
+			if mode == "manual" || mode == "short" {
+				if liveBlast(e) || f.Cooldowns["interrupt"] <= 0 {
+					t.Fatal("delayed direct or urgent command")
+				}
+				return
+			}
+			for range 7 {
+				f.fight(combatStep)
+			}
+			if !liveBlast(e) || f.Shield > 0 || f.Mana[tank] != 100 || f.Cooldowns["interrupt"] > 0 {
+				t.Fatal("countered before the warning was visible", e.Remaining, f.Shield, f.Mana, f.Cooldowns)
+			}
+			switch mode {
+			case "clear":
+				e.AOEX += 10
+			case "takeover":
+				f.handoff(tank)
+			case "approaching":
+				e.Remaining = 1.05
+				e.Duration = 1.1
+			}
+			f.fight(combatStep)
+			if mode == "clear" || mode == "takeover" {
+				if !liveBlast(e) || f.Cooldowns["interrupt"] > 0 || f.Shield > 0 {
+					t.Fatal("spent a counter after conditions changed")
+				}
+			} else if liveBlast(e) || f.Cooldowns["interrupt"] <= 0 || f.Shield > 0 {
+				t.Fatal("missed automatic counter", e.Remaining, f.Cooldowns)
+			}
+		})
+	}
+}
+
 func TestProfileInterruptOnHandoff(t *testing.T) {
 	f, e := profileParty(t)
 	other := &f.Foes[1]

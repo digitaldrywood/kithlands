@@ -1213,6 +1213,13 @@ func (f *fieldSession) stopCast(e *foeState) string {
 	var stopped string
 	if e.Remaining > 0 {
 		stopped = e.Cast
+		for _, phase := range f.combatSpec(e.fieldEnemy).Phases {
+			warning := phase.Levy.Warning
+			if phase.Name == stopped && warning != "" && (f.Progress.Message == warning || strings.HasSuffix(f.Progress.Message, " • "+warning)) {
+				f.Progress.Message = "Interrupted • " + stopped
+				break
+			}
+		}
 		if !e.Aftershock {
 			e.ExposedLast = 0
 		}

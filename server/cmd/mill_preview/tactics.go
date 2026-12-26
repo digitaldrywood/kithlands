@@ -404,6 +404,19 @@ func (f *fieldSession) emergencyCounter(i int, later []tacticMove) (*foeState, f
 	return target, counter
 }
 
+func (f *fieldSession) waitForInterrupt(e *foeState) bool {
+	if !liveBlast(e) || e.Remaining <= 1+impactTolerance || e.Duration-e.Remaining >= .4-impactTolerance {
+		return false
+	}
+	for i := range f.Foes {
+		other := &f.Foes[i]
+		if other != e && other.Remaining <= 1+impactTolerance && f.threatensParty(other) {
+			return false
+		}
+	}
+	return true
+}
+
 func (f *fieldSession) advanceSupport(i int, dt float64) {
 	queued := &f.Support[i]
 	if i >= f.Progress.Size || f.Progress.HP[i] <= 0 || queued.Owner != f.Lineup[i] {
@@ -526,6 +539,9 @@ func (f *fieldSession) assistAfterOrders(dt float64, focus *foeState, ordered [e
 			if f.collateralRisk(i, skill) {
 				f.decisions[i] = "Avoiding a pull"
 				continue
+			}
+			if m.Skill == "interrupt" && f.waitForInterrupt(recipient) {
+				break
 			}
 			f.decisions[i] = reason
 			f.Mana[i] -= float64(skill.Cost)
