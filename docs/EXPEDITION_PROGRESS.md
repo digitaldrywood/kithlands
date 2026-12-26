@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · After the ferry dive
+
+The wolf can make its first ordinary strike 1.15 seconds after Bank rush and the bat 1.35 seconds after Rigging dive. A clean dodge still buys the entire stun first. Subsequent attacks use their normal intervals. TestFerryAttackDelay exercises a hit just before and just after each deadline. The shorter 0.75 and 0.85 second experiment exceeded the solo recovery budget and was discarded. The final solo hunt took 89.7 seconds with two knockouts. The guided shore approach had none.
+
+For a Chrome comparison, use a copy of the TestFirstPartyCrossing save at Elin with the trio at (7.5, 37), wolf at (14, 36), bat at (14, 38) and both patrols paused. Strafe east until [both warnings](proofs/expedition-bite-vbDtfkHN/mark.webp) appear. Stop and allow companions to fight. After the [dive](proofs/expedition-bite-vbDtfkHN/next.webp) the tank had 19 HP and the healer 11. The following [melee hit](proofs/expedition-bite-vbDtfkHN/late.webp) cost the tank another 6. In the isolated pull the bat died before it could strike again.
+
+Across six direct crossings active parties still held 85–93% minimum health, passive parties 38–65%. After the letter, six of nine departure times on seed 2048 produced a paired win with active play. Check the opening burst against single targets next. The 86 targeted patrol and crossing checks passed, along with make validate-data, make balance-sim, go vet ./cmd/mill_preview and native first quests and reloads on all nine starters.
+
 ## December 26 · Coins at the crossing
 
 The ordinary bat at Ferry Bank could pay 18 gold for a single kill, more than Elin’s 13 gold for the entire landing. The fixed level 4 coin multiplier now rises from one to two, reaching three at level 5 for species that allow it. The bat now pays 12 on a successful roll. Saved piles, gear odds, named hunts and quest rewards are unchanged.

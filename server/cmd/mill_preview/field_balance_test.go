@@ -412,6 +412,28 @@ func TestFerryBankAttacks(t *testing.T) {
 	t.Run("bat", func(t *testing.T) { checkPatrolDive(t, "ferry", "Rigging dive", 1.45) })
 }
 
+func TestFerryAttackDelay(t *testing.T) {
+	for id, delay := range map[string]float64{"ferry": 1.35, "ravens": 1.15} {
+		t.Run(id, func(t *testing.T) {
+			f, i := patrolWindup(t, id)
+			e := &f.Foes[i]
+			f.advanceFoe(i, e.Remaining+.01)
+			if e.Timer != delay || e.Stun > 0 || e.Hits != 2 {
+				t.Fatal("unexpected landing", e.Timer, e.Stun, e.Hits)
+			}
+			hp := f.Progress.HP[tank]
+			f.advanceFoe(i, delay-.05)
+			if f.Progress.HP[tank] != hp {
+				t.Fatal("attack landed too early")
+			}
+			f.advanceFoe(i, .06)
+			if f.Progress.HP[tank] >= hp || e.Hits != 3 || e.Timer != f.rules.Foes[e.Kind].Interval {
+				t.Fatal("expected one quick attack then normal cadence", hp, f.Progress.HP, e.Hits, e.Timer)
+			}
+		})
+	}
+}
+
 func TestNightFerry(t *testing.T) {
 	for _, mode := range []string{"active", "relaxed", "basic"} {
 		t.Run(mode, func(t *testing.T) {

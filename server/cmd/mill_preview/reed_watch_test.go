@@ -153,6 +153,13 @@ func checkPatrolDive(t *testing.T, id, name string, expected float64) {
 				t.Fatal("attacker did not land beside the mark", e.point, mark)
 			}
 			if response == "dodge" {
+				delay := f.rules.Foes[e.Kind].Interval
+				if s.NextAttack > 0 {
+					delay = s.NextAttack
+				}
+				if e.Timer != delay {
+					t.Fatal("unexpected delay after a dodge", e.Timer, delay)
+				}
 				if e.Stun != s.Recovery || hp != f.Progress.HP[tank] || e.Status != "Stunned" {
 					t.Fatal("dodging did not open a counterattack", e.Stun, f.Progress.HP)
 				}

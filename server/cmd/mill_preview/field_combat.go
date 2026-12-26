@@ -974,6 +974,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// aftershock can replace it with a new warning on the same tick.
 		release := p.strikeCue(cast, spec.Release)
 		opening := p.Opener != nil && cast == p.Opener.Name
+		if opening && p.Opener.NextAttack > 0 {
+			e.Timer = min(e.Timer, p.Opener.NextAttack)
+		}
 		if opening && p.Opener.Release != "" {
 			release = p.Opener.Release
 		}
