@@ -2004,6 +2004,10 @@ func play_event(hit: Dictionary) -> void:
 		return
 	if hit.kind == "rupture":
 		var wave := preload("res://rupture.gd").new()
+		if hit.label in ["bolt", "scatter"]:
+			var archer = actors.get(hit.actor)
+			if archer and archer.visible:
+				archer.loose_bolt()
 		if hit.label in ["dive", "howl"]:
 			var beast = actors.get(hit.actor)
 			if beast and beast.visible and not beast.down:

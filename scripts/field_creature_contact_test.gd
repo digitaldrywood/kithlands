@@ -45,6 +45,14 @@ func _run() -> void:
 		if failed or "--vale-deck" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if OS.get_cmdline_user_args().is_empty() or "--archer" in OS.get_cmdline_user_args():
+		for rate in [12, 30, 60, 120]:
+			for quiet in [true, false]:
+				for cue in ["bolt", "scatter"]:
+					_archer(cue, rate, quiet)
+		if failed or "--archer" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--bell" in OS.get_cmdline_user_args():
 		for rate in [12, 30, 60, 120]:
 			for quiet in [true, false]:
@@ -1101,6 +1109,63 @@ func _track(rate: int, size: float, bite := false) -> void:
 	_check(braking < 5. * size and drag < .4 * size, label + " slid during braking")
 	_check(lunge > .24 * size if bite else lunge < .001, label + " unexpected lunge distance")
 	_check(low > -.002 and speed < 11. * size and drift < .001, label + " uneven stride")
+	actor.free()
+
+
+func _archer(cue: String, rate: int, quiet: bool) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.reduced_windup = quiet
+	var scatter := cue == "scatter"
+	var duration := 1.65 if scatter else 1.85
+	var record := {
+		"id": "archer", "kind": "goblin", "livery": "399bc1", "x": 0., "z": 0.,
+		"hp": 86, "level": 4, "name": "Toll Archer", "windup_cue": cue,
+		"cast": "Scattershot" if scatter else "Toll shot", "duration": duration,
+		"radius": 3.1 if scatter else 2.25, "aoe_x": 0., "aoe_z": 6.
+	}
+	actor.spawn(record, true)
+	actor.rotation.y = 0.
+	var rig = actor._creature
+	var dt := 1. / rate
+	var boots: Array[Vector3] = []
+	var drift := 0.
+	for tick in ceili(duration * rate):
+		record.remaining = duration - tick * dt
+		actor.update(record, true, 2., Vector3.BACK)
+		actor._process(dt)
+		var points := _feet(actor)
+		if tick == 0:
+			boots = points
+		for i in points.size():
+			drift = maxf(drift, boots[i].distance_to(points[i]))
+		_check(rig._bolt.visible and rig._bolt.transform == rig._bow.transform, "Bolt detached before shot")
+	_check(drift < .003, "Archer slid while aiming")
+	_check(rig._bow.global_basis.z.normalized().dot(Vector3.BACK) > .97, "Crossbow missed aim")
+	record.remaining = 0.
+	actor.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		actor._process(dt)
+	_check(rig._bolt.visible and rig._reloading == 0., "Canceled shot consumed bolt")
+	record.remaining = .3
+	actor.update(record, true, 2., Vector3.BACK)
+	for tick in rate:
+		actor._process(dt)
+	actor.loose_bolt()
+	record.remaining = 0.
+	actor.update(record, true, 2., Vector3.BACK)
+	actor._process(dt)
+	_check(not rig._bolt.visible and rig._string.scale.z < .15, "Shot still loaded")
+	for tick in rate:
+		actor._process(dt)
+	_check(rig._bolt.visible and is_equal_approx(rig._string.scale.z, 1.), "Reload failed")
+	record.livery = ""
+	actor.update(record, true, 2., Vector3.BACK)
+	_check(not rig._bow, "Crossbow leaked into another patrol")
+	record.livery = "399bc1"
+	actor.update(record, true, 2., Vector3.BACK)
+	_check(rig._bow != null and rig._bolt.visible, "Reused archer missing equipment")
 	actor.free()
 
 

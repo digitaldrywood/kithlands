@@ -896,7 +896,87 @@ def road_goblins(joint):
         )
 
 
+def toll_quiver(joint):
+    case = joint("archer", "goblin", "Beast", (0, 0.60, 0))
+    heel = V((-0.203, 0.436, -0.365))
+    rim = V((0.166, 1.114, -0.462))
+    axis = (rim - heel).normalized()
+    across = axis.cross(Z).normalized()
+    case.line("774128", heel, rim, 0.074, 0.117, 14)
+    case.line("44251d", heel - axis * 0.012, heel + axis * 0.067, 0.069, 0.084, 14)
+    case.line("c68b43", heel + axis * 0.05, heel + axis * 0.065, 0.086, n=14, m=1)
+    for t in (0.32, 0.72):
+        at = heel.lerp(rim, t)
+        case.line("36232a", at - axis * 0.026, at + axis * 0.026, 0.094 + t * 0.032, n=14)
+        case.line("533328", at, at + Z * 0.17, 0.051, n=8)
+        case.oval("d69d53", at - Z * (0.091 + t * 0.032), 0.017, 0.017, 0.012, 6, 1)
+    case.line("214659", rim - axis * 0.09, rim, 0.115, 0.124, 14)
+    case.line("d59a53", rim - axis * 0.025, rim, 0.127, n=14, m=1)
+    case.line("251720", rim, rim + axis * 0.003, 0.106, n=14)
+    for i, nock in enumerate(
+        [V((0.171, 1.562, -0.458)), V((0.316, 1.529, -0.446)), V((0.468, 1.411, -0.406))]
+    ):
+        start = rim + across * (0.069 * (i - 1)) - axis * 0.038
+        shaft = (nock - start).normalized()
+        side = shaft.cross(Z).normalized()
+        case.line("bf8241", start, nock, 0.013, n=6)
+        case.line("235575", nock - shaft * 0.061, nock - shaft * 0.017, 0.016, n=6)
+        for vane in range(3):
+            angle = tau * vane / 3
+            feather = side * cos(angle) + shaft.cross(side) * sin(angle)
+            case.face(
+                0,
+                case.vert(nock - shaft * 0.218, "9b6239"),
+                case.vert(nock - shaft * 0.144 + feather * 0.045, bone),
+                case.vert(nock - shaft * 0.026 + feather * 0.054, bone),
+                case.vert(nock - shaft * 0.068, "dac59c"),
+            )
+
+
+def toll_crossbow(joint):
+    def fitting(style):
+        mesh = joint("archer", "goblin", "ElbowL", (0, 0, 0))
+        mesh.name = mesh.name.replace("Still", style)
+        return mesh
+
+    stock = fitting("Arbalest")
+    string = fitting("Bowstring")
+    bolt = fitting("Quarrel")
+    rail = Y * 0.119
+    stock.line("57291c", -Y * 0.124 - Z * 0.035, rail, 0.039, 0.047, 9)
+    stock.line("c68b42", -Y * 0.132 - Z * 0.036, -Y * 0.106 - Z * 0.03, 0.05, 0.044, 9, 1)
+    stock.line("9e532c", rail - Z * 0.147, rail + Z * 0.451, 0.054, 0.037, 10)
+    stock.line("34202a", rail + Y * 0.039 - Z * 0.025, rail + Y * 0.039 + Z * 0.446, 0.02, n=6)
+    for z in (-0.134, -0.042, 0.341, 0.43):
+        start = rail + Z * z
+        stock.line("c88c46", start, start + Z * 0.023, 0.058 if z < 0 else 0.046, n=10, m=1)
+    stock.line("235575", rail + Z * 0.368, rail + Z * 0.421, 0.051, n=10)
+    for side in (-1, 1):
+        edge = X * side
+        hub = rail + Z * 0.395
+        stock.oval("f7c776", hub + edge * 0.049, 0.014, 0.022, 0.022, 8, 1)
+        bow = [
+            (hub, 0.045),
+            (hub + edge * 0.142 - Z * 0.029, 0.034),
+            (hub + edge * 0.29 - Z * 0.129, 0.022),
+            (hub + edge * 0.34 - Z * 0.146, 0.015),
+            (hub + edge * 0.374 - Z * 0.132, 0.008),
+        ]
+        for i, ((a, thick), (b, thin)) in enumerate(zip(bow, bow[1:])):
+            stock.line("d9a852" if i == 3 else "423342", a, b, thick, thin, 8, 1)
+            stock.line("c7863e", a + Y * thick, b + Y * thin, 0.006, n=5, m=1)
+        end = bow[3][0] + Y * 0.059
+        stock.line("d4a554", bow[3][0], end, 0.018, 0.011, 7, 1)
+        string.line("ebd59b", end, Y * 0.18 + Z * 0.016, 0.005, n=5)
+        bolt.line("e2ddc4", Y * 0.18 + Z * 0.128, Y * 0.19 + Z * 0.032 + edge * 0.029, 0.006, 0.017, 5)
+    shaft = Y * 0.18
+    bolt.line("dba663", shaft + Z * 0.016, shaft + Z * 0.46, 0.012, n=7)
+    bolt.line("bfdde4", shaft + Z * 0.454, shaft + Z * 0.547, 0.036, 0.002, 5, 1)
+
+
 def brokenwatch(joint):
+    toll_quiver(joint)
+    toll_crossbow(joint)
     archer = joint("archer", "goblin", "Cowl", NECK)
     profile(
         archer,

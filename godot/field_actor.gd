@@ -340,6 +340,8 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 		HIDE_KIT.apply(rig, kind, "", actor_id if actor_id.begins_with("rare_") else "")
 	else:
 		HIDE_KIT.apply(rig, kind, "" if guardian else _livery, style)
+	if kind == "goblin" and _creature:
+		_creature.fit_crossbow()
 	if kind == "slime":
 		kiln_shell = rig.find_child("E*_Beast_Kiln", true, false) as MeshInstance3D
 		var fronds := rig.find_child("Fronds", true, false) as Node3D
@@ -621,6 +623,11 @@ func _site_position(site: Dictionary) -> Vector3:
 # The server identifies each ranged action, even before the new pose starts.
 func throwing_stone() -> MeshInstance3D:
 	return _creature._stone if _creature and kind == "goblin" else null
+
+
+func loose_bolt() -> void:
+	if _creature and not down:
+		_creature.loose_bolt()
 
 
 func casts(event: String, projectile: String) -> bool:

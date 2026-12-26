@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Reading the Toll Archer
+
+The [native study](proofs/expedition-archer-QQUd8zBy/aim.webp) shows carry, aim, release and recovery in two views. The Blender export adds 49,392 bytes for the quiver, crossbow, bolt and string. Both volleys raise the weapon. Only the server release event spends the bolt. Standard throws still use the other hand.
+
+In the browser a saved [Scattershot](proofs/expedition-archer-QQUd8zBy/mark.webp) caught [three unguarded heroes](proofs/expedition-archer-QQUd8zBy/impact.webp) for 28, 25 and 28 damage. The test deliberately left the injured party in the circle. This verifies the warning and consequence, not the likelihood of a wipe.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" -- --archer for both shots at 12, 30, 60 and 120 Hz with both motion settings. The full contact, turn and portrait checks passed. The browser pack decoded 47 scenes and 1,772 surfaces. From server run go test ./cmd/mill_preview -run 'Test(Brokenwatch|StoppedCastEvent|Quarry|SecretCacheQuality|CorpseOdds)' -count=1.
+
 ## December 26 · Spacing at Ferry Bank
 
 Bank rush now reaches 1.9 m after the same 1.3 seconds. Each additional hero caught adds three power to the strike in normal play. The existing Tempest overlap rule still applies there. Neither enemy changes level, health or solo strike power. The [desktop warning](proofs/expedition-bank-zSMNCm28/browser.webp) and [phone viewport](proofs/expedition-bank-zSMNCm28/phone.webp) came from headless Chrome with an isolated trio at the landing. Both show the wolf and bat casting. These browser checks leave physical device tests open.

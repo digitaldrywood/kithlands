@@ -39,6 +39,12 @@ var _travel := Vector3.BACK
 var _parts := {}
 var stun_left := 0.
 var _sag := 0.
+var _bow: Node3D
+var _bolt: Node3D
+var _string: Node3D
+var _reloading := 0.
+var _aiming := false
+var _quiet_aim := false
 var _spell := Vector2.ZERO
 var _spell_goal := Vector2.ZERO
 var _hoist := Vector2.ZERO
@@ -457,6 +463,7 @@ func bind(body: Node3D) -> void:
 			_glove = _parts.ElbowR
 			_stone = _glove.get_node("ThrowStone")
 			_stone.hide()
+			fit_crossbow()
 		if _parts.has("Snout"):
 			var phases := {"HindL": .5 - .069, "HindR": -.069, "ForeL": 0., "ForeR": .5}
 			for key in phases:
@@ -515,17 +522,69 @@ func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 			_hoist_goal *= .48
 		return
 	if kind == "goblin" and cue in ["bolt", "scatter"]:
-		var loose := smoothstep(.72, .91, progress)
-		_spell_goal = Vector2(.68 * smoothstep(.02, .45, progress) * (1. - loose), .9 * loose)
-		if reduced:
-			_spell_goal *= .45
+		_aiming = true
+		_quiet_aim = reduced
+		_spell_goal = Vector2(smoothstep(.02, .47, progress), 0.)
 		return
 	if cue != ("rockfall" if kind == "goblin" else "acid"):
 		return
+	_aiming = false
 	var drive := smoothstep(.77, .96, progress)
 	_spell_goal = Vector2(smoothstep(.02, .60, progress) * (1. - drive), drive)
 	if reduced:
 		_spell_goal *= .48
+
+
+func fit_crossbow() -> void:
+	var elbow: Node3D = _parts.ElbowL
+	_bow = elbow.find_child("*_Arbalest", false, false)
+	_bolt = elbow.find_child("*_Quarrel", false, false)
+	_string = elbow.find_child("*_Bowstring", false, false)
+	_reloading = 0.
+	if _bow:
+		_pose_crossbow(0.)
+
+
+func loose_bolt() -> void:
+	if _bow:
+		_reloading = .58
+		_bolt.hide()
+
+
+func _pose_crossbow(raise: float) -> void:
+	var grip := Vector3(-.014, -.034, .226)
+	var hand: Node3D = _parts.HandL
+	var elbow: Node3D = _parts.ElbowL
+	var rest := Basis.from_euler(Vector3(.64, -.32, .21))
+	var aimed := (hand.basis * elbow.basis).inverse()
+	var pitch := rest.slerp(aimed, raise) * Basis(Vector3.RIGHT, (-.045 if _quiet_aim else -.15) * smoothstep(.38, .58, _reloading))
+	var slack := smoothstep(.05, .5, _reloading)
+	_bow.transform = Transform3D(pitch, grip)
+	_bolt.transform = _bow.transform
+	_bolt.visible = _reloading < .15
+	_string.transform = _bow.transform * Transform3D(
+		Basis.from_scale(Vector3(1., 1., 1. - .94 * slack)),
+		Vector3(0., 0., .249 * .94 * slack)
+	)
+
+
+func _aim_crossbow(body: Node3D) -> float:
+	var lift := clampf(_spell.x + _spell.y, 0., 1.)
+	var recoil := smoothstep(.38, .58, _reloading) * (.3 if _quiet_aim else 1.)
+	var aim := maxf(lift, recoil)
+	var reach := aim * (.68 if _quiet_aim else 1.)
+	var shoulder: Node3D = _parts.HandL
+	var elbow: Node3D = _parts.ElbowL
+	body.rotation.x = lerpf(body.rotation.x, -.12 + .09 * recoil, aim)
+	body.rotation.z *= 1. - aim
+	_parts.Cowl.rotation.x += .19 * aim
+	_parts.Cowl.rotation.y = lerpf(_parts.Cowl.rotation.y, -.16, aim)
+	shoulder.rotation = shoulder.rotation.lerp(Vector3(-1.36 + .26 * recoil, .18, -.21), reach)
+	elbow.rotation.x = lerpf(elbow.rotation.x, 1.12 - .32 * recoil, reach)
+	_parts.HandR.rotation.x -= .5 * aim
+	_parts.HandR.rotation.z += .32 * aim
+	_parts.ElbowR.rotation.x -= .69 * aim
+	return aim
 
 
 func _ring_bell(body: Node3D) -> void:
@@ -729,6 +788,8 @@ func advance(
 	var motion: float = actor.motion
 	var phase: float = actor.phase
 	var kind: String = actor.kind
+	if _bow:
+		_reloading = maxf(0., _reloading - dt)
 	if _glove:
 		if actor.throwing:
 			var peak: float = actor.THROW_PEAK
@@ -1089,10 +1150,13 @@ func advance(
 					-.23 - .52 * flinch + .18 * pump - .68 * _opening + .38 * hit, 0., 0.
 				)
 				_parts.ElbowL.rotation.x = -.18 - .19 * pump - .37 * _opening + .24 * hit
+				var aim := 0.
 				if actor.throwing:
 					_throw(body, actor.attack, actor.THROW_PEAK)
 				else:
-					if _spell != Vector2.ZERO:
+					if _bow and _aiming:
+						aim = _aim_crossbow(body)
+					elif _spell != Vector2.ZERO:
 						_rockfall(body)
 					if _hoist != Vector2.ZERO:
 						_pull_hoist(body)
@@ -1106,6 +1170,8 @@ func advance(
 					_parts.HandL.rotation.x -= .31 * stagger
 					_parts.HandR.rotation.x -= .24 * stagger
 					_parts.ElbowL.rotation.x -= .19 * stagger
+				if _bow:
+					_pose_crossbow(aim)
 				_parts.Chin.rotation.x = (
 					.062 + .045 * sin(phase * 3.4) + .34 * _opening + .12 * flinch
 				)
@@ -1551,6 +1617,10 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_hop_offset = Vector3.ZERO
 	_spell = Vector2.ZERO
 	_spell_goal = Vector2.ZERO
+	_aiming = false
+	_reloading = 0.
+	if _bow:
+		_pose_crossbow(0.)
 	_hoist = Vector2.ZERO
 	_hoist_goal = Vector2.ZERO
 	_bell = Vector3.ZERO
