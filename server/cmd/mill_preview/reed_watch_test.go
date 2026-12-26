@@ -527,7 +527,8 @@ func TestReedWatchPassingOutsideDetection(t *testing.T) {
 	}
 }
 
-func TestBrokenwatchCrossfire(t *testing.T) {
+func pullBrokenwatch(t *testing.T) *fieldSession {
+	t.Helper()
 	f := fresh(t)
 	f.unlock("rook")
 	f.unlock("mira")
@@ -557,6 +558,34 @@ func TestBrokenwatchCrossfire(t *testing.T) {
 	}
 	if !liveBlast(a) || !liveBlast(b) || a.Cast == b.Cast || b.Remaining <= a.Remaining {
 		t.Fatal("no staggered opening", a.Cast, b.Cast, a.point, b.point, f.anchor())
+	}
+	return f
+}
+
+func TestBrokenwatchCrossfire(t *testing.T) {
+	idleLow := 100
+	for _, active := range []bool{false, true} {
+		f := pullBrokenwatch(t)
+		archer, watch := f.foe("archer"), f.foe("watch")
+		c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:archer"}), low: 100}
+		for c.ticks < 500 && c.v.Combat {
+			if active {
+				c.fight()
+			} else {
+				c.tick("")
+			}
+		}
+		t.Logf("active=%t minimum=%d downs=%d counters=%d ticks=%d", active, c.low, c.downs, c.counters, c.ticks)
+		if !active {
+			idleLow = c.low
+			if c.downs == 0 {
+				t.Error("ignoring both guards should cost at least one party member")
+			}
+			continue
+		}
+		if c.low <= idleLow || c.downs > 0 || archer.HP > 0 || watch.HP > 0 || c.counters == 0 {
+			t.Error("controlling the tank did not improve the outcome")
+		}
 	}
 }
 

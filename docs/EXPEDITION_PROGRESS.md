@@ -4,6 +4,8 @@
 
 The level four and five toll guards can now help each other when their patrols meet. Linn hints at how to split them. The first shot lands after 1.85 seconds and the second after 2.8 seconds. Each missed shot leaves its shooter exposed for 1.5 seconds. In ten runs of the solo test a stationary target lost 21 or 23 of 47 HP. A sidestep avoided the shot.
 
+Ten repetitions of TestBrokenwatchCrossfire compared the same level five party against both guards at once. With only the initial attack order, all three fell in 164 ticks. Active play with one counter ended the fight in 72 ticks with a minimum of 51% HP. These are repeats of one encounter setup. A party approaching from the west can still pull the outer guard alone.
+
 Run `go test ./cmd/mill_preview -run '^Test(Brokenwatch.*|FieldCampaign)$' -count=1 -v` from server. Seed 2048 completed 203 encounters without a knockout and reached a low of 51% HP. From 68 nearby piles the party collected 681 gold, two ordinary enemy gear drops, two boss drops, one other gear item and two potions. This counts pickups, including piles from sources other than kills. The party still has a wide safety margin.
 
 ## December 25 · Checking experience before a fight
