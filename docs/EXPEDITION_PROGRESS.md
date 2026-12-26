@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Saving mana on takeover
+
+When a player takes over a healer during combat, an automatic heal now needs to restore at least half its potential amount unless it can save someone from a lethal cast. The focus action and patient timer use that same decision. Solo healing, companion settings and healing after battle keep their existing behavior.
+
+In Chrome, [F3 switches to Mira](proofs/expedition-reserve-vbDtfkHN/reserve.webp) with Alden at 88 of 89. [Mira fires](proofs/expedition-reserve-vbDtfkHN/fired.webp) and regenerates from 25 to 36 mana. In the companion check [Alden at 47](proofs/expedition-reserve-vbDtfkHN/priority.webp) gets [18 health](proofs/expedition-reserve-vbDtfkHN/restored.webp). Run client/e2e/expedition-party-battle.mjs with the build port and either --heal-reserve or --basic-heal.
+
+TestLeaderHealReserve reproduced the previous 7 mana spend for 1 HP. TestLeaderHealThreshold checks the cutoff at level 5 and simulated level 50, and an explicit 100% companion profile. The 110 targeted combat checks passed, as did the threshold and reserve rerun, data validation, balance simulation, Go vet, Prettier and nine Mac starts and reloads.
+
 ## December 26 · Choosing the dungeon
 
 [Elin’s follow-ups](proofs/expedition-choices-vbDtfkHN/party-lead2742.webp) distinguish the party fight at Ferry Bank from solo work on Mill bridge. [Linn’s choices](proofs/expedition-choices-vbDtfkHN/toll-lead2743.webp) distinguish the Sunken Vault from the toll road. Both offers still require manual acceptance. Compare the [ferry](proofs/expedition-choices-vbDtfkHN/party-lead2744.webp) and [quarry](proofs/expedition-choices-vbDtfkHN/toll-lead2745.webp) in portrait Chrome. These runs used keyboard controls, including on the tablet viewport.

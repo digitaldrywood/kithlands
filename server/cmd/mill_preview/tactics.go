@@ -607,8 +607,15 @@ func basicHealAmount(level int) int {
 
 func (f *fieldSession) basicHealPatient(i, level, threshold int) int {
 	patient := f.triageBelow(i, threshold)
-	if patient < 0 || i == f.Leader {
+	if patient < 0 || f.Progress.Size == 1 {
 		return patient
+	}
+	if i == f.Leader {
+		missing := f.member(f.Progress, patient).MaxHP - f.Progress.HP[patient]
+		if missing*2 >= f.healingAmount(i, patient, basicHealAmount(level)) || f.closestPursuer() == nil {
+			return patient
+		}
+		patient = -1
 	}
 	var inTime func(float64) (float64, bool)
 	if f.Attack[i] > 0 {

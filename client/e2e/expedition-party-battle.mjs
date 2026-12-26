@@ -362,7 +362,8 @@ if (splitThreat) {
   boss.Threat = [0, 0, 0];
   writeFileSync(save, JSON.stringify(state));
 }
-const basicHeal = process.argv.includes("--basic-heal");
+const healReserve = process.argv.includes("--heal-reserve");
+const basicHeal = healReserve || process.argv.includes("--basic-heal");
 const potionCast = process.argv.includes("--potion-cast");
 const potion = potionCast || process.argv.includes("--potion");
 const lowMana = process.argv.includes("--low-mana");
@@ -382,7 +383,8 @@ if (incoming || marker) {
   // Isolate a single ordered Springwell. Keep other damage and automatic
   // healing out of the measurement window in this private save.
   const state = JSON.parse(readFileSync(save, "utf8"));
-  state.Progress.HP[healSlot] -= 42;
+  state.Progress.HP[healSlot] -= healReserve ? 1 : 42;
+  if (healReserve) state.Mana[2] = 23;
   if (expiringWound)
     state.Cooldowns["wound:" + state.Lineup[healSlot]] = portrait ? 6 : 3;
   if (trainedMend) {
@@ -875,6 +877,10 @@ try {
       if (lowMana) entry.healLocked = healing?.locked;
       entry.healOwner = healing?.owner;
       entry.mana = f.party.map((member) => member.mana);
+      if (healReserve) {
+        entry.basic = f.focus?.auto_action;
+        entry.nextBasic = f.focus?.auto_in;
+      }
       entry.potion = healing?.potion;
       if (potion) entry.result = f.message;
       const patient = f.party[healSlot];
@@ -2933,6 +2939,20 @@ try {
     assert(!command.go);
     assert.deepEqual(errors, []);
     console.log("PASS · Health marker issued", command.action);
+  } else if (healReserve) {
+    const start = await lead(2);
+    assert.equal(start.maximum - start.hp[0], 1);
+    assert.equal(start.basic, "shot");
+    assert.deepEqual(start.autoHeal, [null, null, null]);
+    await shot("reserve");
+    await waitFor((f) => f.nextBasic < 0.6);
+    const fired = await waitFor((f) => f.nextBasic > 0.8);
+    assert.deepEqual(fired.hp, start.hp);
+    assert(fired.mana[2] >= start.mana[2]);
+    assert.equal(fired.basic, "shot");
+    await shot("fired");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Mira kept her mana", start.mana[2], fired.mana[2]);
   } else if (basicHeal) {
     const start = await waitFor((f) => f.autoHeal[0] > 0);
     await page.waitForTimeout(180);

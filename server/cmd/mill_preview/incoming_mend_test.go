@@ -36,6 +36,93 @@ func mendSnapshot(t *testing.T, f *fieldSession) (amounts [enemyID]int) {
 	return
 }
 
+func TestLeaderHealReserve(t *testing.T) {
+	for _, tc := range []struct {
+		name                 string
+		combat, lethal, heal bool
+	}{
+		{"scratch", true, false, false},
+		{"last point saves", true, true, true},
+		{"resting", false, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, e := profileParty(t)
+			f.transferLeadership(healer)
+			f.Attack[healer], f.Mana[healer] = 0, 23
+			for _, i := range []int{tank, striker} {
+				_, plan := f.plan(i)
+				for _, move := range plan.Moves {
+					f.Cooldowns[move.Skill] = 20
+				}
+			}
+			if !tc.combat {
+				f.Foes, f.Target = nil, ""
+			}
+			maxHP := f.member(f.Progress, tank).MaxHP
+			missing := 1
+			if tc.lethal {
+				f.markCast(e, "Strike", .6, 1, f.Members[tank])
+				for e.Level = 3; e.Level <= 60; e.Level++ {
+					damage := f.incomingDamage(e, tank, f.announcedPower(e), true, false)
+					missing = maxHP - damage
+					if missing <= 2 {
+						break
+					}
+				}
+				if missing < 1 || missing > 2 {
+					t.Fatal("missing lethal fixture", missing)
+				}
+			}
+			f.Progress.HP[tank] = maxHP - missing
+			if tc.combat {
+				member := f.frame(false).Party[tank]
+				view := f.focusReadout()
+				action := "shot"
+				if tc.heal {
+					action = "heal"
+				}
+				if member.ImpactLethal != tc.lethal || (member.AutoHealIn != nil) != tc.heal || view == nil || view.AutoAction != action {
+					t.Errorf("lethal %t heal %v focus %+v", member.ImpactLethal, member.AutoHealIn, view)
+				}
+			}
+			f.fight(combatStep)
+			if (f.Progress.HP[tank] == maxHP) != tc.heal || (f.Mana[healer] < 23) != tc.heal || !tc.heal && f.Attack[healer] != healerAttackInterval {
+				t.Fatalf("health %d/%d mana %.1f recovery %.1f", f.Progress.HP[tank], maxHP, f.Mana[healer], f.Attack[healer])
+			}
+		})
+	}
+}
+
+func TestLeaderHealThreshold(t *testing.T) {
+	for _, level := range []int{5, 50} {
+		f := marchingTrio(t)
+		trainToVeteranLevel(f, level)
+		if f.heroLevel(f.Lineup[healer]) != level {
+			t.Fatal("unexpected healer level", level)
+		}
+		f.rest(&f.Progress)
+		e := &f.Foes[0]
+		f.warp(e.point)
+		e.Chasing = true
+		p := f.profilePair(healer).Normal
+		p.Heal = 100
+		setProfile(t, f, healer, "normal", p)
+		full := f.member(f.Progress, tank).MaxHP
+		f.Progress.HP[tank] = full - 1
+		if f.automaticPatient(healer, e, p.Heal) != tank {
+			t.Fatal("ignored explicit companion threshold", level)
+		}
+		f.transferLeadership(healer)
+		half := (f.healingAmount(healer, tank, basicHealAmount(level)) + 1) / 2
+		for _, missing := range []int{half - 1, half} {
+			f.Progress.HP[tank] = full - missing
+			if (f.automaticPatient(healer, e, 100) == tank) != (missing == half) {
+				t.Fatalf("level %d missing %d threshold %d", level, missing, half)
+			}
+		}
+	}
+}
+
 func TestBasicHealReadiness(t *testing.T) {
 	f, e := profileParty(t)
 	f.Attack[healer] = 1.8
