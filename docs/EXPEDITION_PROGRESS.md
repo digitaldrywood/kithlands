@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Riding over a deck edge
+
+On a 12 cm step the mount used to rise the full height in one frame at 30 Hz. The saddle now follows the area beneath the body. Each hoof still samples its own patch of ground. The toe can finish rotating as the gait changes without lifting a planted foot. A restored or unloaded deck clears the cached surface.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd" -- --ride-bridge. All nine mounts crossed both ways at 30, 60 and 120 Hz. Peak vertical speed from the step alone fell from 6.404 to 0.953 m/s and peak acceleration from 729.42 to 11.41 m/s². The biggest planted sole height error fell from 7.697 to 0.029 mm. Rein, stirrup and seat contact errors stayed below 0.05 mm. The walk-only, bridge-only, standing-jumps, saddle-jump, steer-landings, run-landings and landing-stops checks also passed.
+
+For a level crossing run node client/e2e/expedition-mount.mjs PORT --canter-bridge. See the [Riverfolk Bay](proofs/expedition-crossing3118-vbDtfkHN/bay.webp) and repeat with KITHLANDS_RIDER=fenn for the [Tideglass Nightfin](proofs/expedition-crossing3118-vbDtfkHN/nightfin.webp). These Chrome runs show the actual gait over Pilgrim’s Crossing. The raised surface measurements above use a separate segmented bridge on a slope. All nine Mac opening and save checks, 47 exported scene decodes, 880 client tests, Prettier and the client build passed.
+
 ## December 26 · Spacing the pasture rewards
 
 The Night Watch and The Tainted Shallows used to award uncommon gloves and boots in consecutive quests. [New offers from Tess](proofs/expedition-pasture3097-vbDtfkHN/current.webp) pay 14 gold and 22 base XP. [Previously accepted quests](proofs/expedition-pasture3097-vbDtfkHN/legacy.webp) still pay the promised boots. Chrome showed matching offers and receipts at the farm in both cases.

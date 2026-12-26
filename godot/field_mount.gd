@@ -502,7 +502,12 @@ class Leg:
 					tilt = Basis(Quaternion(Vector3.UP, up))
 		if yaw != 0.:
 			tilt *= Basis(Vector3.UP, yaw)
-		goal += sole - tilt * sole
+		var orientation := tilt * Basis(Vector3.RIGHT, toe)
+		var pivot := tilt * sole
+		if mount._gait_change > 0.:
+			var support := 1. - smoothstep(.0, .06, contact.y)
+			pivot.y = lerpf(pivot.y, (orientation * sole).y, support)
+		goal += sole - pivot
 		var swivel := 0.
 		hip.position = socket
 		if not fore:
@@ -542,7 +547,7 @@ class Leg:
 		thigh.basis = Basis(Vector3.RIGHT, -swivel) * body.basis.transposed() * plane * Basis(Vector3.RIGHT, angle - upper)
 		shin.rotation.x = calf - lower - (angle - upper)
 		thigh.set_instance_shader_parameter(&"leg_bend", Vector3(shin.position.y, shin.position.z, shin.rotation.x))
-		foot.basis = Basis(Vector3.RIGHT, lower - calf) * plane.transposed() * tilt * Basis(Vector3.RIGHT, toe)
+		foot.basis = Basis(Vector3.RIGHT, lower - calf) * plane.transposed() * orientation
 
 
 func setup(model: String) -> bool:
@@ -756,7 +761,7 @@ func _turn_steps(turn: float, dt: float, grounded: bool) -> void:
 
 
 func _floor_at(point: Vector3) -> float:
-	return ground.height(point) + ground.sample(point)
+	return ground.height(point) + ground.saddle_deck(point)
 
 
 func _flight_offset(leap: Jump, dt: float) -> Vector3:
@@ -796,7 +801,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	var incline: RefCounted = ground.grade(global_position) if ground else null
 	_shade.set_shader_parameter(&"shelf", incline.parameters() if incline else Vector4.ZERO)
 	if incline:
-		_shade.set_shader_parameter(&"deck", position.y)
+		_shade.set_shader_parameter(&"deck", ground.sample(global_position))
 	_time += dt
 	if dt > 0.:
 		_departure_speed = (global_basis * travel / dt).limit_length(9.)

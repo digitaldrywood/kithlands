@@ -835,7 +835,10 @@ func _run() -> void:
 		quit(int(failed))
 		return
 	var standing_only := "--standing-jumps" in OS.get_cmdline_user_args()
-	var bridge_only := "--bridge-only" in OS.get_cmdline_user_args()
+	var ride_only := "--ride-bridge" in OS.get_cmdline_user_args()
+	var bridge_only := ride_only or "--bridge-only" in OS.get_cmdline_user_args()
+	if ride_only or all:
+		_saddle_support()
 	var stag_only := "--stag-landing" in OS.get_cmdline_user_args()
 	var contacts_only := "--contacts-only" in OS.get_cmdline_user_args()
 	for entry in economy.mounts.values():
@@ -865,6 +868,11 @@ func _run() -> void:
 			check(false, card.id + " missing jump profile")
 			continue
 		card.starter_armor = card.get("starter_armor", card.armor_type)
+		if ride_only or all:
+			for rate in [30, 60, 120]:
+				_bridge_ride(profile, economy.mounts[card.id].model, rate)
+		if ride_only:
+			continue
 		if standing_only or all:
 			if not economy.mounts.has(card.id):
 				check(false, card.id + " missing standing mount")
@@ -3390,6 +3398,76 @@ func _bank_turn(profile: Dictionary, model: String, rate: int, variable := false
 	print(label, " variable ", variable)
 	check(peak.x < .5 and peak.y < (.35 if variable else .1) and footing.x < .001 and footing.y < .08, label)
 	check(fit.x < .002 and fit.y < .002 and fit.z < .002, label)
+
+
+func _saddle_support() -> void:
+	var field := preload("res://field_footing.gd").new()
+	var board := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(4., .12, 4.)
+	board.mesh = mesh
+	board.position.y = .06
+	check(field.saddle_deck(Vector3.ZERO) == 0., "Unexpected support on empty ground")
+	field.repair([board], true)
+	check(is_equal_approx(field.saddle_deck(Vector3.ZERO), .12), "Missed restored planks")
+	field.repair([board], false)
+	check(field.saddle_deck(Vector3.ZERO) == 0., "Kept missing planks")
+	field.place(mesh, board.transform, true)
+	check(is_equal_approx(field.saddle_deck(Vector3.ZERO), .12), "Missed new deck")
+	field.unload()
+	check(field.saddle_deck(Vector3.ZERO) == 0., "Kept unloaded deck")
+	board.free()
+
+
+func _bridge_ride(profile: Dictionary, model: String, rate: int) -> void:
+	var field := _raised_bridge(rate == 60)
+	var dt := 1. / rate
+	var velocity := 0.
+	var acceleration := 0.
+	var gap := 0.
+	var fit := Vector3.ZERO
+	var contacts := {}
+	for direction in [-1., 1.]:
+		var actor := ACTOR.new()
+		root.add_child(actor)
+		actor.set_process(false)
+		actor.ground = field
+		actor.spawn({"hero_id": profile.style, "id": "0", "x": -197.5 - direction * 10., "z": 0.}, false)
+		actor.rotation.y = direction * PI * .5
+		actor.set_mount(model)
+		var last := 0.
+		var prior := 0.
+		var highest := 0.
+		for tick in range(rate * 3):
+			if tick % (rate / 10) == 0:
+				actor._stride.sample()
+				actor.goal.x += direction * .667
+			actor._process(dt)
+			var ride = actor.mount
+			var y: float = ride.global_position.y - field.height(actor.position)
+			highest = maxf(highest, y)
+			var speed := (y - last) / dt
+			velocity = maxf(velocity, absf(speed))
+			acceleration = maxf(acceleration, absf(speed - prior) / dt)
+			last = y
+			prior = speed
+			if tick < rate / 3:
+				continue
+			var grip := _rider_grip(actor, model)
+			fit = fit.max(Vector3(grip.x, grip.y, _saddle_error(actor, _saddle_offset(actor))))
+			for leg in ride._legs:
+				if leg.contact.y > .00001:
+					continue
+				var sole: Vector3 = leg.foot.to_global(Vector3(0., -leg.rest.y, leg.SOLE_FORWARD))
+				gap = maxf(gap, absf(sole.y - field.height(sole) - field.sample(sole)))
+				if sole.x > -202. and sole.x < -193.:
+					contacts[leg] = true
+		check(highest > .119 and last < .001, model + " missed deck crossing")
+		actor.free()
+	var label := "%s %d Hz deck %.3f m/s %.2f m/s² gap %.3f mm rider %s mm" % [model, rate, velocity, acceleration, gap * 1000., fit * 1000.]
+	print(label)
+	check(contacts.size() == 8 and gap < .002 and fit.length() < .004, label)
+	check(velocity < 1.25 and acceleration < 24., label)
 
 
 func _bridge_jump(profile: Dictionary, model: String, rate: int, variable := false) -> void:

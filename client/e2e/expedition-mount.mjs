@@ -31,6 +31,17 @@ else
     stdio: "inherit",
   });
 
+const bridge = process.argv.includes("--canter-bridge");
+if (bridge) {
+  const party = JSON.parse(readFileSync(save, "utf8"));
+  party.marks["mount:" + (process.env.KITHLANDS_RIDER || "alden")] = 1;
+  party.Members.forEach((member, index) => {
+    member.x = -7 - index;
+    member.z = -36;
+  });
+  writeFileSync(save, JSON.stringify(party));
+}
+
 const errors = [];
 const actions = [];
 const guardStep = process.argv.includes("--step-guard");
@@ -248,8 +259,49 @@ const press = (x, y) =>
   touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
 const choose = () => press(737, 635);
 const toggle = () => (touch ? press(220, 641) : page.keyboard.press("F4"));
+async function crossBridge() {
+  await toggle();
+  await frame((f) => f.mount.riding);
+  await shot("approach", 1500);
+  await page.keyboard.press("h");
+  await page.mouse.move(689, 355);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(891, 355, { steps: 10 });
+  await page.waitForTimeout(150);
+  await page.mouse.up({ button: "right" });
+  await page.keyboard.down("w");
+  try {
+    await page.waitForTimeout(180);
+    await page.mouse.move(815, 335);
+    await page.mouse.down();
+    await page.mouse.move(553, 260, { steps: 7 });
+    let onDeck = false;
+    for (let i = 0; i < 20; i++) {
+      const state = await frame((f) => f.mount.riding);
+      const rider = state.party[state.leader];
+      assert(Math.abs(rider.z + 36) < 1.6, "Left the crossing");
+      if (Math.abs(rider.x) < 3) onDeck = true;
+      await shot("span-" + i, 0);
+      if (rider.x > 5) {
+        assert(onDeck, "Missed the bridge");
+        assert.deepEqual(errors, []);
+        console.log("PASS mounted crossing", state.mount.name);
+        return;
+      }
+    }
+    assert.fail("Did not reach the far bank");
+  } finally {
+    await page.keyboard.up("w");
+    await page.mouse.up();
+  }
+}
+
 async function exerciseMount() {
   const first = await openAdventure();
+  if (bridge) {
+    assert(first.mount.owned && !first.mount.riding);
+    return crossBridge();
+  }
   const { hero, cost, name } = first.mount;
   assert(
     first.mount.at_vendor && !first.mount.owned && !first.mount.buy_blocked,

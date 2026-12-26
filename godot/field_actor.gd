@@ -1214,7 +1214,7 @@ func _process(dt: float) -> void:
 	bones.armored = attire._hem.articulated
 	bones.delivering = cargo != null and not (working or mount or down or _loss > 0. or attack > 0. or _charge or bones.support.weight > 0.)
 	if mount:
-		mount.position.y = deck - PATCH_HEIGHT
+		mount.position.y = ground.saddle_deck(position) if ground else 0.
 		var up := _mount_up(travel, dt)
 		mount.basis = Basis(Quaternion(Vector3.UP, up))
 		mount.glance = -.28 * offset if listening else glance

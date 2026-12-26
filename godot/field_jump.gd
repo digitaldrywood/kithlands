@@ -225,10 +225,10 @@ func flight_floor(at: Vector3, velocity: Vector3, dt: float, ground: RefCounted)
 	var elapsed := flight * airtime
 	var remaining := airtime - elapsed
 	var end := at + velocity * remaining
-	var landing: float = ground.height(end) + ground.sample(end)
+	var landing: float = ground.height(end) + (ground.saddle_deck(end) if mounted else ground.sample(end))
 	if _flight_floor == INF:
 		var start := at - velocity * elapsed
-		_flight_floor = ground.height(start) + ground.sample(start)
+		_flight_floor = ground.height(start) + (ground.saddle_deck(start) if mounted else ground.sample(start))
 		_floor_speed = (landing - _flight_floor) / airtime
 		_flight_floor += _floor_speed * elapsed
 	else:
