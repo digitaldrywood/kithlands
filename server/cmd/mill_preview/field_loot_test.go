@@ -40,6 +40,23 @@ func TestLootFixture(t *testing.T) {
 	} else if battle == "camp" {
 		f = finishLootContract(t, "alden", false)
 	} else if battle == "1" {
+		probe := marchingTrio(t)
+		probe.Progress.Wins = f.Progress.Wins + 1
+		bat := probe.foe("mill_bat")
+		for probe.Seed = 1; probe.Seed <= 10000; probe.Seed++ {
+			if probe.corpseGold(bat, probe.rules.Foes[bat.Kind]) == 0 {
+				continue
+			}
+			var pile lootPile
+			probe.rollCorpse(bat, &pile)
+			if len(pile.Items) == 1 && strings.HasPrefix(pile.Items[0].ID, "gear-") {
+				break
+			}
+		}
+		if probe.Seed > 10000 {
+			t.Fatal("no opening bat with both coins and gear")
+		}
+		f.Seed = probe.Seed
 		f.warp(f.foe("mill_bat").point.add(point{-1.5, 0}))
 	} else {
 		f.warp(f.rules.Spawn)

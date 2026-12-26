@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Starter coin payouts
+
+Ordinary bats, jellies, wolves and thieves through level three now pay their base amount on a successful coin roll. Previous coin bundles were worth two or three times that amount. The interval between payouts, gear chances, origin sentinels, elites, quests, already dropped piles and higher-level enemies are unchanged.
+
+Run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -run '^TestNightFerryJourney$' -count=1 -v from server. Seeds 2048, 2049, 2050, 42, 13 and 97 follow Alden, Rook and Mira from creation through the first crossing, the ferry and The night watch with manual nearby pickups. After recruiting, the former 57–127 gold range narrowed to 57–85. After the ferry the range fell from 96–181 to 85–119. Three parties could buy a mount then. After the watch five could afford it and the last had 97 gold. This sample covers one party and route.
+
+In node client/e2e/expedition-loot.mjs 25632 --battle --click-loot the fixture deliberately selects a seed that drops both coins and gear. Compare the [unclaimed bat](proofs/expedition-savings-vbDtfkHN/live-drop.webp) and [pickup receipt](proofs/expedition-savings-vbDtfkHN/live-cleared.webp). The six gold and weapon waited for a tap even with auto-loot. TestWildlifeCoins checked 100,000 victories per enemy type at levels one, three and four. Seventy targeted tests, data validation, balance simulation, Go vet and nine Mac creation and reload checks passed. The full suite is still running.
+
 ## December 26 · Two bells at the landing
 
 After the first crossing, [Elin offers a party job](proofs/expedition-night-ferry-vbDtfkHN/choices.webp) alongside the solo route. Hunt two wolves and two bats separately, or finish both enemies in one fight. The group shares a patrol but each enemy keeps its own species and fixed level. The [offer](proofs/expedition-night-ferry-vbDtfkHN/ferry-offer.webp) shows both levels and explains the order of attacks. [Accepting](proofs/expedition-night-ferry-vbDtfkHN/ferry-active.webp) [pins the bank](proofs/expedition-night-ferry-vbDtfkHN/ferry-route.webp) without setting a path. The reward is 26 base XP and 13 gold. No guaranteed gear.

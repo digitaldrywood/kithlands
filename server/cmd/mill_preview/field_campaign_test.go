@@ -593,13 +593,29 @@ func (c *campaign) claim(id string) {
 }
 
 func TestNightFerryJourney(t *testing.T) {
-	f, path := pilgrimWorld(t, 2048, "alden")
+	seeds := []int64{2048}
+	if os.Getenv("KITHLANDS_FERRY_SAVINGS") == "1" {
+		seeds = append(seeds, 2049, 2050, 42, 13, 97)
+	}
+	for _, seed := range seeds {
+		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {
+			nightFerryJourney(t, seed)
+		})
+	}
+}
+
+func nightFerryJourney(t *testing.T, seed int64) {
+	f, path := pilgrimWorld(t, seed, "alden")
 	p := &pilgrimage{
 		campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
 		path:     path, prepared: true,
 	}
 	p.turn("guide:seen")
 	p.origins([3]string{"alden", "rook", "mira"})
+	ride := p.f.economy.Mounts["alden"]
+	if p.f.level() >= ride.Level || p.f.Gold >= ride.Cost {
+		p.fail("recruitment alone covered the first mount")
+	}
 	p.refit()
 	p.patrolQuests("letter")
 	p.checkpoint("First crossing")
@@ -612,6 +628,9 @@ func TestNightFerryJourney(t *testing.T) {
 	}
 	p.patrolQuests("watch")
 	p.checkpoint("Back on watch")
+	if p.f.level() < ride.Level || p.f.Gold+p.f.PaidQuests["watch"].Gold < ride.Cost {
+		p.fail("early party route left riding more than a watch reward away")
+	}
 }
 
 func TestFounderDroverRoad(t *testing.T) {

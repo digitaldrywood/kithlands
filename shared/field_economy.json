@@ -30,6 +30,7 @@
   },
   "starter_rewards": {
     "ordinary_through": 3,
+    "max_coin_multiplier": 1,
     "max_rarity": "uncommon",
     "stat_cap_through": 2,
     "stat_cap": 3,

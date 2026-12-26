@@ -539,6 +539,9 @@ try {
     assert.match(killed.message, /Loot the body/);
     assert(!killed.message.includes("[Y]"));
     const pile = killed.loot[0];
+    assert.equal(pile.gold, 6);
+    assert.equal(pile.items.length, 1);
+    assert.match(pile.items[0].id, /^gear-/);
     const linked = (f) => f.enemies.find((e) => e.id === "mill_bat")?.loot_id;
     assert.equal(linked(killed), pile.id);
     const returning = process.argv.includes("--return");

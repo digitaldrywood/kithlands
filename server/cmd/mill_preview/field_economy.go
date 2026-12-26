@@ -206,11 +206,12 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type starterRewards struct {
-	OrdinaryThrough int    `json:"ordinary_through"`
-	MaxRarity       string `json:"max_rarity"`
-	StatCapThrough  int    `json:"stat_cap_through"`
-	StatCap         int    `json:"stat_cap"`
-	Heirloom        string
+	OrdinaryThrough   int    `json:"ordinary_through"`
+	MaxCoinMultiplier int    `json:"max_coin_multiplier"`
+	MaxRarity         string `json:"max_rarity"`
+	StatCapThrough    int    `json:"stat_cap_through"`
+	StatCap           int    `json:"stat_cap"`
+	Heirloom          string
 }
 
 type economyRules struct {
@@ -293,7 +294,7 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return errors.New("no equipment")
 	}
 	r := e.StarterRewards
-	if r.StatCapThrough < 1 || r.OrdinaryThrough < r.StatCapThrough || r.StatCap < 1 || slices.Index(e.Rarities, r.MaxRarity) < 0 || slices.Index(e.Rarities, r.Heirloom) <= slices.Index(e.Rarities, r.MaxRarity) {
+	if r.MaxCoinMultiplier < 1 || r.StatCapThrough < 1 || r.OrdinaryThrough < r.StatCapThrough || r.StatCap < 1 || slices.Index(e.Rarities, r.MaxRarity) < 0 || slices.Index(e.Rarities, r.Heirloom) <= slices.Index(e.Rarities, r.MaxRarity) {
 		return errors.New("invalid starter rewards")
 	}
 	for _, a := range e.Affixes {
@@ -785,7 +786,11 @@ func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
 	if rng.IntN(spec.GoldEvery) != position {
 		return 0
 	}
-	return spec.Gold * spec.GoldMultiplier
+	multiplier := spec.GoldMultiplier
+	if enemy.Level >= 1 && enemy.Level <= f.economy.StarterRewards.OrdinaryThrough {
+		multiplier = min(multiplier, f.economy.StarterRewards.MaxCoinMultiplier)
+	}
+	return spec.Gold * multiplier
 }
 
 func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
