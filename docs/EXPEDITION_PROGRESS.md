@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Limestone at the waterline
+
+Sol and Brin shared a dry, fractured surface. [Matched Metal views](proofs/expedition-limestone-vbDtfkHN/stone.webp) show the change at the bank and basin. The lower row uses softer relief and a broken chalk deposit above a darker wet edge. The sand ripples in the blue geology channel were visible as stripes in the first study. Sol now samples the stone and grain masks instead. This reuses the existing textures and bank height without moving the ground, changing walkable areas or adding texture reads.
+
+[Metal above Chrome](proofs/expedition-limestone-vbDtfkHN/platforms.webp) shows the new surface from the same two viewpoints. Run FIELD_BANKS=1 with FIELD_PROFILE=1 for the eight bank and basin views of Alden, Rook, Oren and Sol. Use FIELD_BANKS=1 FIELD_LUMA=1 node client/e2e/expedition-benchmark.mjs --compare-climate with the browser report, native log and native capture prefix. Run field_water_test.gd with a disposable field init frame to check the limestone switch on all nine materials. At c499fc05 all eight camera poses matched. Sol’s bank median luminance was 86 in Chrome and 98 on Metal. Basin medians were 98 and 103. The water edge still has angular corners. Water, climate and grade checks passed with gl_compatibility and forward_plus.
+
 ## December 26 · Roadside dive
 
 Elin advises stepping aside on The night watch. The second bat at East road bend now marks the ground for 2.5 seconds and dives at the original spot. A miss leaves the bat stunned for 1.6 seconds. The first bridge bat is unchanged. In [headless Chrome](proofs/expedition-roadside-vbDtfkHN/dive.webp), level one Alden started at (15, 3) with the bat at (21, 3). Strafe east to pull. Standing in the ring cost 10 of 35 HP. Strafing west left Alden at 35 and opened a counterattack.
