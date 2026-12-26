@@ -8,6 +8,71 @@ import (
 	"time"
 )
 
+func walkShore(c *campaign, route []point) {
+	c.t.Helper()
+	for _, dest := range route {
+		c.input(fieldCommand{Go: true, point: dest})
+		for range 500 {
+			if c.v.Combat {
+				c.fight()
+			} else if c.f.anchor().dist(dest) < .2 {
+				break
+			} else if len(c.f.path) == 0 {
+				c.input(fieldCommand{Go: true, point: dest})
+			} else {
+				c.tick("")
+			}
+		}
+		if c.f.anchor().dist(dest) >= .2 {
+			c.fail("unreachable solo approach")
+		}
+	}
+}
+
+func checkSoloShore(t *testing.T, path string) {
+	t.Helper()
+	c := ferryCheckpoint(t, path)
+	lead := c.v.FerryLeads["passage_roosts"]
+	if lead.BankRoute == nil || len(lead.BankRoute.Via) < 3 || lead.ID != "ferry_roost" {
+		c.fail("missing solo approach at Wheelhouse Landing")
+	}
+	c.dodgeWarnings = true
+	via := lead.BankRoute.Via
+	if dir := os.Getenv("KITHLANDS_FERRY_FIXTURES"); dir != "" {
+		scout := ferryCheckpoint(t, path)
+		start := scout.f.anchor()
+		walkShore(scout, via[:3])
+		walkShore(scout, []point{via[1], via[0], start})
+		if scout.downs > 0 || scout.v.FerryLeads["passage_roosts"].BankRoute == nil || !scout.f.near(scout.f.place("weir_boat")) {
+			scout.fail("lost ferry lead while exploring the river")
+		}
+		if err := scout.f.save(filepath.Join(dir, "shore.json")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	walkShore(c, via)
+	for range 460 {
+		if c.v.Combat {
+			c.fight()
+		} else {
+			c.tick("")
+		}
+	}
+	lead = c.v.FerryLeads["passage_roosts"]
+	if lead.ID != "briar_roost" || lead.BankRoute != nil || c.downs > 0 || c.kills != 2 {
+		c.fail("shore should isolate both bats and retire the approach")
+	}
+	for _, q := range c.f.questBook {
+		if q.ID == "passage_roosts" {
+			c.followPatrol(q)
+		}
+	}
+	t.Logf("Shore hunt low=%d downs=%d encounters=%d", c.low, c.downs, c.encounters)
+	if c.downs > 0 {
+		c.fail("solo shore route failed")
+	}
+}
+
 func TestSoloFerryJourney(t *testing.T) {
 	f, path := pilgrimWorld(t, 2048, "alden")
 	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true}, path: path}
@@ -48,6 +113,7 @@ func TestSoloFerryJourney(t *testing.T) {
 	p.acceptQuest(id)
 	p.approachQuest("use:weir_boat")
 	checkpoint("hunt", "A roof for the crossing")
+	checkSoloShore(t, path)
 	for _, q := range p.f.questBook {
 		if q.ID == id {
 			p.followPatrol(q)

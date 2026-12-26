@@ -393,6 +393,7 @@ type tradeHelper struct {
 }
 
 type fieldOption struct {
+	BankRoute    *bankRoute   `json:"bank_route,omitempty"`
 	WorkSeconds  float64      `json:"work_seconds,omitempty"`
 	Inspection   string       `json:"inspection,omitempty"`
 	Travel       bool         `json:"travel,omitempty"`

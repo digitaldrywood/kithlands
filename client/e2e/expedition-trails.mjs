@@ -60,7 +60,7 @@ if (gallery) {
   );
 }
 if (ferry) {
-  assert(["closed", "stitched", "hunt", "open"].includes(ferry));
+  assert(["closed", "stitched", "hunt", "shore", "open"].includes(ferry));
   assert(
     process.env.KITHLANDS_FERRY_FIXTURES,
     "Run TestSoloFerryJourney with KITHLANDS_FERRY_FIXTURES first",
@@ -214,9 +214,12 @@ async function run() {
   if (ferry) {
     const open = ferry === "open";
     if (open) assert(first.open_ferries.includes("weir_boat"));
-    else if (ferry === "hunt") {
+    else if (ferry === "hunt" || ferry === "shore") {
       const lead = first.ferry_leads.passage_roosts;
-      assert.match(lead.id, /^(ferry|briar)_roost$/);
+      assert.equal(lead.id, "ferry_roost");
+      assert.match(lead.bank_route.bridge, /Ravenglass Bridge/);
+      assert.match(lead.bank_route.shore, /shore/);
+      assert(lead.bank_route.via.length >= 2);
       assert.match(lead.preview, /Lv 4 .*0\/2/);
     } else assert.equal(first.ferry_leads.passage_roosts.id, "farmer");
     if (!open)
@@ -244,6 +247,7 @@ async function run() {
       closed: [565, 381],
       stitched: [549, 407],
       hunt: [565, 381],
+      shore: [549, 407],
       open: [528, 407],
     };
     const [x, y] = desktop[ferry];

@@ -380,6 +380,12 @@ func _check_ferries() -> void:
 	a.update_state(data)
 	check(a._site_badge(pier) == "ferry_closed", "Closed ferry badge")
 	check(PANEL.ferry_details(a, pier).detail == "Cloth", "First ferry requirement")
+	lead.bank_route = {"bridge":"Bridge", "shore":"Shore", "via":[{"x":1., "z":2.}, {"x":1., "z":43.}]}
+	a.map = Rect2(0., 0., 500., 500.)
+	var dots := PANEL.bank_dots(a, PANEL.ferry_details(a, pier).route)
+	check(not dots.is_empty(), "Missing explored part of the shore path")
+	for dot in dots:
+		check(a.fog.known(a.unproject(dot)), "Shore path leaked into fog")
 	lead.preview = "Patch"
 	check(PANEL.ferry_details(a, pier).detail == "Patch", "Updated ferry requirement")
 	data.open_ferries = ["near", "far"]

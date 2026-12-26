@@ -101,7 +101,14 @@ func (p pairedVictory) valid(q questDef) bool {
 	return p.ReturnNote != "" && p.ReadyLine != "" && p.Coda != "" && (p.EvidenceReady != "") == (q.Evidence != nil) && (p.EvidenceCoda != "") == (q.Evidence != nil)
 }
 
+type bankRoute struct {
+	Bridge string  `json:"bridge"`
+	Shore  string  `json:"shore"`
+	Via    []point `json:"via"`
+}
+
 type questDef struct {
+	BankRoute                                                     *bankRoute
 	OriginPartyStart                                              bool
 	RecommendFromSize                                             int
 	AlsoAfter, AlsoVia                                            string
@@ -431,6 +438,16 @@ func (f *fieldSession) migratePatrols() {
 
 func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
+	if r := q.BankRoute; r != nil {
+		if len(q.Patrols) != 2 || r.Bridge == "" || r.Shore == "" || len(r.Via) < 2 || dest.dist(r.Via[len(r.Via)-1]) > interactionReach {
+			return false
+		}
+		for i, at := range r.Via {
+			if projected, cell := f.mesh.project(at); cell < 0 || projected != at || i > 0 && !f.mesh.clear(r.Via[i-1], at) {
+				return false
+			}
+		}
+	}
 	if q.WorkSite != "" && (q.LegacyOrder == nil || strings.TrimSpace(q.WorkLine) == "" || !strings.HasPrefix(q.Event, "craft:") || f.place(q.WorkSite).Kind != "search" || q.Landmark == "" || q.Investigate == "" || q.Finding == "") {
 		return false
 	}

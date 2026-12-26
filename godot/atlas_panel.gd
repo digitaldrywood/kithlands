@@ -422,8 +422,30 @@ static func ferry_details(a, site: Dictionary) -> Dictionary:
 				return {"to": landing.id, "status": "Free passage", "detail": "Sail to " + landing.name}
 	var lead: Dictionary = a.frame.get("ferry_leads", {}).get(site.requires, {})
 	if lead:
-		return {"to": lead.id, "status": "Closed · " + lead.label, "detail": lead.preview}
+		return {"to": lead.id, "status": "Closed · " + lead.label, "detail": lead.preview, "route": lead.get("bank_route", {})}
 	return {"to": "", "status": "Ferry closed", "detail": "Visit the landing"}
+
+
+static func bank_dots(a, route: Dictionary) -> PackedVector2Array:
+	var dots := PackedVector2Array()
+	var waypoints: Array = route.get("via", [])
+	for i in range(1, waypoints.size()):
+		var start := Vector2(waypoints[i - 1].x, waypoints[i - 1].z)
+		var end := Vector2(waypoints[i].x, waypoints[i].z)
+		var steps := maxi(1, ceili(a.project(start).distance_to(a.project(end)) / 8.))
+		for j in steps:
+			var at := start.lerp(end, float(j) / steps)
+			var screen: Vector2 = a.project(at)
+			if a.map.grow(-4.).has_point(screen) and a.fog.known(at):
+				dots.append(screen)
+	return dots
+
+
+static func ferry_trail(a) -> void:
+	var route: Dictionary = ferry_details(a, a.hover).get("route", {})
+	for dot in bank_dots(a, route):
+		a.draw_circle(dot, 3.2, Color("0b1722"), true, -1., true)
+		a.draw_circle(dot, 2., a.GOLD, true, -1., true)
 
 
 static func ferry_card(a) -> void:
@@ -444,16 +466,22 @@ static func ferry_card(a) -> void:
 		a.draw_arc(target, 16, 0, TAU, 36, color, 2.5, true)
 	var width := minf(262., a.map.size.x - 8.)
 	var x := clampf(origin.x - width * .5, a.map.position.x + 4., a.map.end.x - width - 4.)
-	var above := origin.y - 107.
+	var route: Dictionary = details.get("route", {})
+	var height := 134. if route else 85.
+	var above := origin.y - height - 22.
 	var below := origin.y + 22.
-	var y := above if above >= a.map.position.y and (target.y >= origin.y or below + 85. > a.map.end.y) else below
-	var box := Rect2(x, y, width, 85.)
+	var y := above if above >= a.map.position.y and (target.y >= origin.y or below + height > a.map.end.y) else below
+	var box := Rect2(x, y, width, height)
 	a.draw_rect(box, Color("0b1722fa"))
 	a.draw_rect(box, color, false, 1.5, true)
 	var mid := box.position + Vector2(width * .5, 19.)
 	_label(a, mid, a.hover.name, 18, width - 14., a.IVORY)
 	_label(a, mid + Vector2.DOWN * 25., details.status, 16, width - 14., color)
 	_label(a, mid + Vector2.DOWN * 49., details.detail, 15, width - 14., a.IVORY)
+	if route:
+		a.draw_line(box.position + Vector2(14., 84.), box.position + Vector2(width - 14., 84.), Color("4c6269"))
+		_label(a, mid + Vector2.DOWN * 79., route.bridge, 15, width - 14., a.AQUA)
+		_label(a, mid + Vector2.DOWN * 100., route.shore, 15, width - 14., a.AQUA)
 
 
 static func _hint(a) -> String:

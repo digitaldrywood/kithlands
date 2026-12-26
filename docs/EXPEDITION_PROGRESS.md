@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Around the wolf
+
+Tess now explains the shore approach to Ferry Landing. A solo player on A roof for the crossing can inspect Wheelhouse Landing in the atlas. Compare [desktop](proofs/expedition-shore-vbDtfkHN/desktop.webp), [portrait](proofs/expedition-shore-vbDtfkHN/touch.webp) and [after scouting](proofs/expedition-shore-vbDtfkHN/shore.webp). The dotted route runs behind the pins and stops in fog. It retires when the lead changes to Briarwild. Tracking moves nobody.
+
+From server, set KITHLANDS_FERRY_FIXTURES to an empty directory and run go test ./cmd/mill_preview -count=1 -run '^TestSoloFerryJourney$' -v. From the same Wheelhouse save the direct approach still took two knockouts. Walking across Ravenglass Bridge and around the shore, waiting for the bat and responding to warnings cleared four encounters without a knockout at a minimum of 73% health. No enemy stats or travel unlocks changed.
+
+With that fixture directory set, run node client/e2e/expedition-trails.mjs PORT alden --ferry=hunt with and without --touch, then --ferry=shore --touch. All three headless Chrome checks passed without movement. Touch was emulated. The 89 targeted Go checks, replay with the new scouting save, atlas tests, data validation, balance simulation, Go vet, Prettier and nine Mac starts and reloads passed.
+
 ## December 26 · A dive before the kill
 
 On the six walks from Elin, basic attacks and companions used to prevent every Rigging dive on five routes. The wolf now rushes after 1.3 seconds and the bat dives after 1.5 seconds. Opening attacks respect authored impact in both ally forecasts and damage. Only the dive gained impact. Adding it to the wolf as well caused 43 solo knockouts in a run that still reported success. That build was discarded.

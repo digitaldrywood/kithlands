@@ -1146,6 +1146,8 @@ func _draw() -> void:
 		draw_rect(map, Color("b29a6e"), false, 1.5)
 		hover = _hit(mouse)
 		PANEL.draw(self)
+		if not coaches.opened:
+			PANEL.ferry_trail(self)
 		_titles()
 		for pin in pins:
 			if pin.site == hover:
