@@ -690,6 +690,12 @@ function compareExposure(keys, report, prefix) {
     console.log(
       JSON.stringify({ key, web, metal, pixelError, floor, contact, shore }),
     );
+    if (outcrops && key === "kest-climate-moon") {
+      for (const [renderer, sample] of Object.entries({ web, metal })) {
+        if (sample.dark > 6 || sample.median < 11)
+          failures.push(key + " lost forest detail in " + renderer);
+      }
+    }
     if (web.dark > metal.dark + 8 || web.bright > metal.bright + 5)
       failures.push(key + " clipping");
     const gap = Math.abs(web.median - metal.median);

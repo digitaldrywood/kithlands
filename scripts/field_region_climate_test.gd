@@ -947,8 +947,8 @@ func _run() -> void:
 		climate.update(Vector3.ZERO, id, true, false, noon)
 		_check(weather.sun.light_energy < sun, id + " missing night transition")
 		var ratio := weather.sky.ambient_light_energy / noon_fill
-		if id == "kest" and RenderingServer.get_current_rendering_method() == "gl_compatibility":
-			_check(ratio > .90 and ratio < 1., "Forest shade should keep detail after dusk")
+		if id == "kest":
+			_check(ratio > 1.5 and ratio < 1.7, "Forest shade should keep detail after dusk")
 		else:
 			_check(ratio > .74 and ratio < .78, id + " unexpected ambient light at night")
 		noon.look = "sun"
