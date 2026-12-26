@@ -1145,6 +1145,11 @@ func TestPartyFerryHandoff(t *testing.T) {
 	if card == nil || len(card.Replies) < 2 || card.Replies[0].ID != "track:night_ferry" || !slices.ContainsFunc(card.Replies, func(a answer) bool { return a.ID == "track:watch" }) {
 		t.Fatalf("missing party or solo route: %+v", card)
 	}
+	for id, preview := range map[string]string{"track:night_ferry": "Lv 3 · Party advised · Ferry Bank", "track:watch": "Lv 1 · Solo · Mill bridge"} {
+		if !slices.ContainsFunc(card.Replies, func(a answer) bool { return a.ID == id && a.Preview == preview }) {
+			t.Fatalf("missing route preview %q: %+v", preview, card.Replies)
+		}
+	}
 }
 
 func TestWatchBeforeFerry(t *testing.T) {

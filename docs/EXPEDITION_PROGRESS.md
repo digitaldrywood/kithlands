@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Choosing the dungeon
+
+[Elin’s follow-ups](proofs/expedition-choices-vbDtfkHN/party-lead2742.webp) distinguish the party fight at Ferry Bank from solo work on Mill bridge. [Linn’s choices](proofs/expedition-choices-vbDtfkHN/toll-lead2743.webp) distinguish the Sunken Vault from the toll road. Both offers still require manual acceptance. Compare the [ferry](proofs/expedition-choices-vbDtfkHN/party-lead2744.webp) and [quarry](proofs/expedition-choices-vbDtfkHN/toll-lead2745.webp) in portrait Chrome. These runs used keyboard controls, including on the tablet viewport.
+
+From server, run `KITHLANDS_FERRY_VAULT=1 go test ./cmd/mill_preview -run ^TestNightFerryJourney$ -v -count=1`. On seed 2048, Alden, Rook and Mira went straight from the ferry through the quarry to the bells and Queen without clearing the watch or toll road. From the ferry checkpoint their minimum health was 41% with active play and 27% with delayed decisions. With basic attacks and automatic companions the Queen wiped the party at 365 of 1,972 HP. They reclaimed their bodies and won with manual skills. All three runs collected the main hand reward. This is one party and seed.
+
+All 123 targeted checks passed along with data validation, balance simulation, Go vet, Prettier and nine Mac origin and reload checks. Run expedition-council.mjs with --ferry-intro or --quarry-return --paired and either --keyboard or --portrait.
+
 ## December 26 · Brokenwatch guards
 
 Miner Linn’s [offer](proofs/expedition-guards-vbDtfkHN/offer.webp) names the two attackers. In Chrome, compare the [Toll Archer](proofs/expedition-guards-vbDtfkHN/archer2738shot.webp) with the [Gate Guard after Tab](proofs/expedition-guards-vbDtfkHN/archer2738wide.webp). The archer wears a swept blue hood. The guard wears an iron helmet with a copper crest. The same shapes appear in the [native portraits](proofs/expedition-guards-vbDtfkHN/portraits.webp).

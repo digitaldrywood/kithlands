@@ -2037,6 +2037,14 @@ async function run() {
     await shot("toll-lead");
     const leads = receipt.council.replies.map((r) => r.id);
     assert.deepEqual([...leads].sort(), ["track:bells", "track:levy"]);
+    assert.equal(
+      receipt.council.replies[leads.indexOf("track:bells")].preview,
+      "Lv 5 · Party advised · The Sunken Vault",
+    );
+    assert.equal(
+      receipt.council.replies[leads.indexOf("track:levy")].preview,
+      "Lv 5 · Solo if split · Copper turn",
+    );
     const pin = frame((f) => !f.council && f.pinned === "levy");
     await press(String(leads.indexOf("track:levy") + 1));
     const tracked = await pin;
@@ -2066,7 +2074,14 @@ async function run() {
       await press("Enter");
       const receipt = await paid;
       assert.equal(receipt.council.replies[0].id, "track:night_ferry");
-      assert(receipt.council.replies.some((a) => a.id === "track:watch"));
+      assert.equal(
+        receipt.council.replies[0].preview,
+        "Lv 3 · Party advised · Ferry Bank",
+      );
+      assert.equal(
+        receipt.council.replies.find((a) => a.id === "track:watch").preview,
+        "Lv 1 · Solo · Mill bridge",
+      );
       await shot("party-lead");
       const pin = frame((f) => !f.council && f.pinned === "night_ferry");
       await press("1");

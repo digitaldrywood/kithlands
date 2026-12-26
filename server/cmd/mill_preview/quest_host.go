@@ -712,16 +712,19 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		for _, next := range leads {
 			host := f.place(next.NPC)
 			a := answer{ID: "track:" + next.ID, Label: next.Name, Preview: fmt.Sprintf("Lv %d · %s", next.Level, host.Name)}
+			status := f.hostStatus(next)
 			if len(leads) == 1 {
 				details.Work = f.leadDirections(next, "offer")
 				a.Label = "Track lead"
+			} else if destination := f.place(next.To).Name; host.ID == m.host && status == "offer" && next.PartyGuide != "" && destination != "" {
+				a.Preview = fmt.Sprintf("Lv %d · %s · %s", next.Level, next.PartyGuide, destination)
 			} else {
 				a.Preview += f.leadRoute(host)
 				if road, warn := f.guardedApproach(host); warn {
 					a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, road.guard.Name)
 				}
 			}
-			if f.hostStatus(next) == "ready" && len(leads) > 1 {
+			if status == "ready" && len(leads) > 1 {
 				a.Preview += "\nReturn to " + host.Name
 			} else if next.Letter != nil && len(leads) > 1 {
 				a.Preview += "\n“" + next.Letter.Request + "”"

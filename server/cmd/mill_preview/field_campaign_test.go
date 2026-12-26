@@ -706,6 +706,12 @@ func nightFerryJourney(t *testing.T, seed int64) {
 			if crew.wipes != 0 || !crew.f.done("mine") || crew.f.done("watch") || crew.f.Marks["accepted:watch"] != 0 {
 				crew.fail("quarry required the bridge patrol")
 			}
+			if os.Getenv("KITHLANDS_FERRY_VAULT") == "1" {
+				vault := ferryCheckpoint(t, path)
+				vault.relaxed, vault.companionsOnly = crew.relaxed, crew.companionsOnly
+				vault.patrolQuests("mine")
+				vault.ferryVault(mode)
+			}
 			if mode == "active" {
 				before := crew.f.anchor()
 				crew.turn("reply:track:levy")
@@ -724,6 +730,38 @@ func nightFerryJourney(t *testing.T, seed int64) {
 	p.checkpoint("Back on watch")
 	if p.f.level() < ride.Level || p.f.Gold+p.f.PaidQuests["watch"].Gold < ride.Cost {
 		p.fail("early party route left riding more than a watch reward away")
+	}
+}
+
+func (c *campaign) ferryVault(mode string) {
+	c.t.Helper()
+	for _, id := range []string{"bells", "queen"} {
+		before := c.f.anchor()
+		c.turn("reply:track:" + id)
+		if c.f.Pinned != id || c.f.anchor() != before || len(c.f.path) > 0 || c.f.Marks["accepted:"+id] != 0 {
+			c.fail("missing manual lead to " + id)
+		}
+		c.acceptQuest(id)
+		c.visit("gateway")
+		if id == "bells" {
+			c.visit("dawn")
+			c.visit("dusk")
+			c.visit("vault_exit")
+			c.claim(id)
+			c.report("Bells via ferry " + mode)
+			continue
+		}
+		c.visit("vault_seal")
+		if c.wipes > 0 {
+			c.fail("defeat before the Queen")
+		}
+		c.vaultFight(c.f.reprise.Boss, mode == "basic")
+		c.report("Queen via ferry " + mode)
+		if c.f.Progress.BossWins != 1 || mode != "basic" && c.wipes != 0 || c.f.done("levy") || c.f.done("watch") {
+			c.fail("unexpected outcome on the direct ferry route")
+		}
+		c.visit("vault_return")
+		c.claim(id)
 	}
 }
 
