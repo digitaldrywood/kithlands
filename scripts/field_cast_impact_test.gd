@@ -198,6 +198,19 @@ func _run() -> void:
 		check(main.paint.get_shader_parameter("still") == quiet, "full block motion")
 		main.call("_process", .47)
 		check(not main.visible, "full block never expired")
+	first.hostile = true
+	for quiet in [false, true]:
+		var counter := {"actor":"0", "kind":"interrupt", "amount":6}
+		Impact.land(first, counter, party, quiet)
+		check(not main.visible, "stun without a cast")
+		counter.stopped_cast = "Gate barrage"
+		Impact.land(first, counter, party, quiet)
+		check(main.visible and main.paint.get_shader_parameter("style") == Impact.BREAK_CAST, "missing interrupted cast")
+		check(main.paint.get_shader_parameter("still") == quiet, "interrupt motion")
+		Impact.land(first, {"actor":"0", "kind":"slash", "amount":12}, party, quiet)
+		check(main.paint.get_shader_parameter("style") == Impact.BREAK_CAST, "slash erased interrupt")
+		main.call("_process", .47)
+		check(not main.visible, "interrupt never expired")
 	shot.passive = true
 	Impact.land(first, shot, party, false)
 	check(not main.visible and first.get_child_count() == 1, "passive contact or extra mesh")

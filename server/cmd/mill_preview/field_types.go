@@ -316,6 +316,7 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
+	StoppedCast string  `json:"stopped_cast,omitempty"`
 	Age         float64 `json:"age,omitempty"`
 	Pulse       string  `json:"pulse,omitempty"`
 	Recipients  uint8   `json:"recipients,omitempty"`

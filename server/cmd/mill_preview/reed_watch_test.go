@@ -640,6 +640,28 @@ func TestBrokenwatchApproach(t *testing.T) {
 	}
 }
 
+func TestStoppedCastEvent(t *testing.T) {
+	for _, kind := range []string{"interrupt", "spark", "attack"} {
+		f, i := patrolWindup(t, "watch")
+		e := &f.Foes[i]
+		e.HP = 500
+		f.events = nil
+		f.resolveHit(e, tank, 4, kind, "", kind != "attack")
+		expected := "Gate barrage"
+		if kind == "attack" {
+			expected = ""
+		}
+		if len(f.events) != 1 || f.events[0].StoppedCast != expected || f.events[0].Target != e.ID {
+			t.Fatal(kind, f.events)
+		}
+		e.endWindup()
+		f.resolveCast("interrupt", e)
+		if last := f.events[len(f.events)-1]; last.StoppedCast != "" || e.Stun <= 0 {
+			t.Fatal("stun without a cast", last)
+		}
+	}
+}
+
 func TestBrokenwatchVolley(t *testing.T) {
 	t.Run("archer", func(t *testing.T) { checkBrokenwatchVolley(t, "archer", "Scattershot") })
 	t.Run("watch", func(t *testing.T) { checkBrokenwatchVolley(t, "watch", "Shrapnel") })

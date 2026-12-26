@@ -68,11 +68,14 @@ func impact(game, hit: Dictionary, target, tint: Color, contact := false, contac
 	var base := 25 if game.shelf.settings.values.numbers else 18
 	var pixels := roundi((base if amount else base - 2) * scale_ui)
 	var extent := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels)
-	var blocked := ""
+	var detail := ""
 	var small := maxi(12, roundi(pixels * .82))
 	if amount > 0 and absorbed > 0:
-		blocked = "%d blocked" % absorbed
-		var line := font.get_string_size(blocked, HORIZONTAL_ALIGNMENT_LEFT, -1, small)
+		detail = "%d blocked" % absorbed
+	elif hit.get("stopped_cast"):
+		detail = "Stopped " + str(hit.stopped_cast)
+	if detail:
+		var line := font.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, small)
 		extent.x = maxf(extent.x, line.x)
 		extent.y += line.y
 	var travel := 0. if reduced else 17. * scale_ui
@@ -89,7 +92,7 @@ func impact(game, hit: Dictionary, target, tint: Color, contact := false, contac
 			"point": point,
 			"box": Rect2(location, room),
 			"word": word,
-			"blocked": blocked,
+			"detail": detail,
 			"small": small,
 			"pixels": pixels,
 			"age": 0.,
@@ -177,9 +180,17 @@ func _slot(
 				continue
 			if not forbidden.any(func(block: Rect2): return block.intersects(Rect2(pos, room))):
 				return pos
+	var nearest := Vector2.INF
+	var cost := INF
 	for dy in [0, -1, 1, -2, 2, -3, 3, -4, 4]:
+		if absf(dy * room.y) >= cost:
+			break
 		for dx in [0, -1, 1, -2, 2]:
-			var pos := Vector2(x, y) + Vector2(dx, dy) * room
+			var offset := Vector2(dx, dy) * room
+			var distance := absf(offset.x) + absf(offset.y)
+			if distance >= cost:
+				continue
+			var pos := Vector2(x, y) + offset
 			if pos.x < inset or pos.x + room.x > canvas.x - inset or pos.y < low or pos.y > high:
 				continue
 			var rect := Rect2(pos, room)
@@ -188,8 +199,9 @@ func _slot(
 			if fallback == Vector2.INF:
 				fallback = pos
 			if not silhouettes.any(func(body: Rect2): return body.grow(12. * unit).intersects(rect)):
-				return pos
-	return fallback
+				cost = distance
+				nearest = pos
+	return nearest if nearest.is_finite() else fallback
 
 
 func _draw() -> void:
@@ -220,7 +232,7 @@ func _draw() -> void:
 			item.pixels,
 			Color(item.tint, opacity)
 		)
-		if item.get("blocked", "") != "":
+		if item.get("detail", "") != "":
 			p.y += font.get_height(item.small)
-			draw_string_outline(font, p, item.blocked, HORIZONTAL_ALIGNMENT_CENTER, width, item.small, item.stroke, Color(INK, opacity))
-			draw_string(font, p, item.blocked, HORIZONTAL_ALIGNMENT_CENTER, width, item.small, Color("86edff", opacity))
+			draw_string_outline(font, p, item.detail, HORIZONTAL_ALIGNMENT_CENTER, width, item.small, item.stroke, Color(INK, opacity))
+			draw_string(font, p, item.detail, HORIZONTAL_ALIGNMENT_CENTER, width, item.small, Color("86edff", opacity))

@@ -10,8 +10,10 @@ const int CONTACT = 10;
 const int ARROW = 11;
 const int PRISM = 12;
 const int WARD = 13;
+const int BREAK_CAST = 14;
 
 uniform float age;
+uniform float break_size = 1.;
 uniform int style;
 uniform bool still;
 uniform vec3 contact_color : source_color;
@@ -77,7 +79,26 @@ void vertex() {
 	float rise = 0.0;
 	strength = 1.0 - smoothstep(0.25, 1.0, age);
 	vec2 ray;
-	if (style == WARD) {
+	if (style == BREAK_CAST) {
+		float shard = round(UV2.y * 9.);
+		float split = smoothstep(.14, .83, t);
+		if (UV2.x > .5) {
+			vec2 axis = vec2(cos(angle), sin(angle));
+			ray = axis * (.38 + burst * (.22 + .4 * seed) + .19 * u);
+			ray += vec2(-axis.y, axis.x) * side * .038;
+			strength *= still ? 0. : 1. - smoothstep(.22, .76, t);
+		} else if (shard < 8.) {
+			float mid = (shard + .5) * PI * .25 - .84;
+			float theta = mid + (u - .5) * (.70 - split * .36) + (seed - .5) * split;
+			vec2 axis = vec2(cos(theta), sin(theta));
+			float distance_out = .40 + .12 * burst + side * (.025 + .042 * sin(PI * u));
+			ray = axis * distance_out + vec2(cos(mid), sin(mid)) * split * (.1 + seed * .35);
+			ray.y -= .27 * split * split;
+		} else {
+			ray = vec2(.65, .76) * (u - .5) * (1.05 + .49 * burst);
+			ray += vec2(-.76, .65) * side * .115 * sin(PI * u);
+		}
+	} else if (style == WARD) {
 		float strip = round(UV2.y * 9.);
 		float mirror = mod(strip, 2.) * 2. - 1.;
 		if (UV2.x > .5) {
@@ -219,7 +240,12 @@ void vertex() {
 		// Face the camera, staying above the floor and clear of the nameplate.
 		ray.y = 0.68 * ray.y + rise;
 	}
-	VERTEX = transpose(mat3(MODELVIEW_MATRIX)) * vec3(ray, style >= CONTACT ? .84 : .32);
+	float depth = style >= CONTACT ? .84 : .32;
+	if (style == BREAK_CAST) {
+		ray *= break_size;
+		depth = min(1.55, .84 + 1.65 * max(0., break_size - 1.));
+	}
+	VERTEX = transpose(mat3(MODELVIEW_MATRIX)) * vec3(ray, depth);
 }
 
 void fragment() {
@@ -236,7 +262,11 @@ void fragment() {
 		opacity *= 0.6 + 0.4 * sin(UV.x * 32.0 - y * 6.0);
 	}
 	ALBEDO = mix(hue, style == 1 ? vec3(0.7, 1.0, 1.0) : vec3(1.0, 0.84, 0.24), core * 0.77);
-	if (style == WARD) {
+	if (style == BREAK_CAST) {
+		bool slash = UV2.x > .5 || UV2.y > .85;
+		ALBEDO = mix(slash ? vec3(1.1, .42, .04) : vec3(.08, .68, .82), vec3(1.2, 1.18, .94), core);
+		if (UV2.x < .5) opacity = 1. - smoothstep(.12, 1., y);
+	} else if (style == WARD) {
 		vec3 gilding = mix(vec3(1., .35, .045), vec3(1.4, 1.05, .48), core);
 		ALBEDO = UV2.y < .2 || UV2.x > .5 ? gilding : mix(vec3(.02, .56, .91), vec3(.55, 1.16, 1.31), core);
 		if (UV2.x < .5) opacity = .92 * (1. - smoothstep(.3, 1., y));

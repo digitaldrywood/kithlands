@@ -100,6 +100,9 @@ func run() -> void:
 		var poses := ["idle", "run", "hit", "field", "brace", "recoil", "fall", "landed", "release"]
 		if OS.get_environment("STUDIO_LOOT") == "1":
 			poses = ["idle", "fall", "loot"]
+		var stopped := OS.get_environment("STUDIO_STOPPED") == "1"
+		if stopped:
+			poses = ["hit"]
 		for pose in poses:
 			actor.motion = 1. if pose == "run" else 0.
 			var falling: bool = pose in ["fall", "landed", "release", "loot"]
@@ -163,6 +166,9 @@ func run() -> void:
 				}[pose]
 			)
 			lens.look_at(point)
+			if stopped:
+				await _stopped(actor, out.path_join(kind))
+				continue
 			await process_frame
 			await RenderingServer.frame_post_draw
 			var status := stage.get_texture().get_image().save_png(
@@ -283,6 +289,17 @@ func lineup(out: String, floor_mesh: MeshInstance3D) -> void:
 		lens.look_at(Vector3.UP * .52)
 		await capture(prefix + "warning")
 		actor.free()
+
+
+func _stopped(actor: ACTOR, prefix: String) -> void:
+	var hit := {"kind": "interrupt", "stopped_cast": "Gate barrage", "actor": "0", "amount": 5}
+	for frame in ["rise", "break", "fall", "still"]:
+		preload("res://cast_impact.gd").land(actor, hit, [], frame == "still")
+		var effect = actor.get_node("CastImpact")
+		effect.set_process(false)
+		effect._process(effect.duration * {"rise": .12, "break": .39, "fall": .70, "still": .32}[frame])
+		await capture(prefix + "-" + frame)
+		effect._process(effect.duration)
 
 
 func capture(path: String) -> void:

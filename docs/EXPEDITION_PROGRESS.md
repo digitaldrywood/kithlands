@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Stopping a cast
+
+A successful interrupt fractures a ring around the enemy and names the canceled spell beside the damage. A stun outside a cast gives no such signal. The server records the cast on the individual hit, including frost counters and the separate targets of Gale, Quake and Rime. No extra damage event or additional mesh is needed. The first label landed halfway across the screen. Labels now prefer the nearest clear space around a target.
+
+In Chrome, Enter followed by 5 on a staged level five trio interrupted Gate barrage for nine damage in [landscape](proofs/expedition-stop-vbDtfkHN/desktop.webp) and [portrait](proofs/expedition-stop-vbDtfkHN/portrait.webp). The [native study](proofs/expedition-stop-vbDtfkHN/native.webp) uses simulated impacts on a goblin and the Belfry Queen, each at three instants plus reduced motion. The first Queen study hid the ring inside her wings. The revised placement uses the recipient’s height. Run art/creature_studies.gd with STUDIO_STOPPED=1, STUDIO_MODELS=goblin,boss and an absolute STUDIO_OUT.
+
+TestStoppedCastEvent checks a normal attack, a counter and a stun without a cast. TestHeritageStoppedCasts checks two different live spells and a bystander in each area attack. Godot passed scripts/field_cast_impact_test.gd, scripts/combat_text_test.gd and scripts/field_reticle_test.gd. Both campaign modes reached Confluence.
+
 ## December 26 · Choosing a party for Vale quests
 
 Ten quests carry a Solo label. For the three paired patrols, Solo if split means draw one enemy away from the other. Bring a party for the orchard and bells. The Queen and Vesper recommend three heroes. None of these labels restricts who can accept a quest. The label disappears once the work is ready to turn in.

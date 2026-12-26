@@ -58,9 +58,14 @@ func _test() -> void:
 					assert(floating.active.size() == 1)
 					var label := floating.active[0]
 					assert(label.word == ("1 blocked" if loss == 0 else "-3"))
-					assert(label.blocked == ("" if loss == 0 else "1 blocked"))
+					assert(label.detail == ("" if loss == 0 else "1 blocked"))
 					assert((label.travel == 0.) == (motion == 1))
 					floating.active.clear()
+				defender.hostile = true
+				floating.impact(game, {"actor":"0", "kind":"interrupt", "amount":7, "stopped_cast":"Gate barrage"}, defender, Color.GOLD)
+				assert(floating.active.size() == 1 and floating.active[0].detail == "Stopped Gate barrage")
+				floating.active.clear()
+				defender.hostile = false
 			for caption in ["Scrip, the Iron Steward  ·  8", "Seize cargo"]:
 				tag.text = caption
 				tag.show()

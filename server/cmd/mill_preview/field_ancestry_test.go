@@ -95,6 +95,42 @@ func TestHeritageCounter(t *testing.T) {
 	}
 }
 
+func TestHeritageStoppedCasts(t *testing.T) {
+	seen := map[string]bool{}
+	for _, hero := range fresh(t).heroes {
+		f, e := heritageWarning(t, hero.ID)
+		s := f.ancestralAbility()
+		if s.ID != "quake" && s.ID != "rime" && s.ID != "gale" {
+			continue
+		}
+		seen[s.ID] = true
+		id := e.ID
+		idle, other := *e, *e
+		idle.ID, other.ID = "idle", "second"
+		idle.endWindup()
+		f.markCast(&other, "Volley", 1, 2, f.anchor())
+		f.Foes = append(f.Foes, idle, other)
+		f.events = nil
+		f.useHeritage(s)
+		want := map[string]string{id: "Sweep", idle.ID: "", other.ID: "Volley"}
+		for _, hit := range f.events {
+			if hit.Kind != "attack" {
+				continue
+			}
+			if spell, ok := want[hit.Target]; !ok || hit.StoppedCast != spell {
+				t.Fatal(s.ID, hit.Target, hit.StoppedCast, spell)
+			}
+			delete(want, hit.Target)
+		}
+		if len(want) > 0 {
+			t.Fatal("missing impacts", s.ID, want)
+		}
+	}
+	if len(seen) != 3 {
+		t.Fatal("missing counters", seen)
+	}
+}
+
 func TestHeritageCounterDeadline(t *testing.T) {
 	for _, hero := range []string{"brin", "fenn", "kest", "sol", "vara"} {
 		t.Run(hero, func(t *testing.T) {

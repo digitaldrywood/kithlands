@@ -15,6 +15,7 @@ const CONTACT := 10
 const ARROW := 11
 const PRISM := 12
 const WARD := 13
+const BREAK_CAST := 14
 const BASIC := [CHIP, SPLASH, CONTACT, ARROW]
 static var shared: ArrayMesh
 var elapsed := 0.
@@ -31,6 +32,8 @@ static func land(
 	var tint := Color.WHITE
 	if hit.kind == "hit" and not target.hostile and hit.get("absorbed", 0) > 0:
 		style = WARD
+	elif target.hostile and hit.get("stopped_cast"):
+		style = BREAK_CAST
 	elif hit.amount == 0:
 		return
 	elif (
@@ -64,13 +67,17 @@ static func land(
 	elif impact.visible:
 		# A basic attack should never erase a stronger spell's reaction.
 		var active: int = impact.paint.get_shader_parameter("style")
+		if active == BREAK_CAST and style != BREAK_CAST:
+			return
 		if style in BASIC and active not in BASIC:
 			return
 		if hit.kind == "slash" and (active < CUT or active == PRISM) and active not in BASIC and impact.elapsed < .22:
 			return
 		if (hit.kind == "link" and (style != PRISM or active not in BASIC)) or (impact.elapsed < .12 and active == style):
 			return
-	impact.position = target.to_local(contact_point) if contact_point.is_finite() else Vector3.UP * target.anchor_height * .55
+	impact.position = target.to_local(contact_point) if contact_point.is_finite() and style != BREAK_CAST else Vector3.UP * target.anchor_height * .55
+	if style == BREAK_CAST:
+		impact.paint.set_shader_parameter("break_size", clampf(target.anchor_height / 1.94, .85, 1.55))
 	impact.start(style, quiet, tint, incoming)
 
 

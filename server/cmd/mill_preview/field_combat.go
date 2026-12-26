@@ -547,6 +547,11 @@ func (f *fieldSession) hitFrom(e *foeState, actor, amount int, kind, bounceFrom 
 }
 
 func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFrom string, interrupt bool) {
+	f.resolveStrike(e, actor, amount, fieldEvent{Kind: kind, BounceFrom: bounceFrom}, interrupt)
+}
+
+func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event fieldEvent, interrupt bool) {
+	kind := event.Kind
 	if e.HP <= 0 || e.Returning {
 		return
 	}
@@ -570,17 +575,16 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 	}
 	amount = f.attackImpact(e, actor, amount, kind)
 	if interrupt {
-		f.stopCast(e)
+		event.StoppedCast = f.stopCast(e)
 	}
 	amount = min(e.HP, amount)
 	e.HP -= amount
-	if bounceFrom != "" {
+	if event.BounceFrom != "" {
 		shotKind = "spark"
 	}
-	f.events = append(f.events, fieldEvent{
-		Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind,
-		Projectile: f.shotStyle(actor, shotKind), BounceFrom: bounceFrom, Passive: groundPulse,
-	})
+	event.Actor, event.Target, event.Amount, event.Kind = strconv.Itoa(actor), e.ID, amount, kind
+	event.Projectile, event.Passive = f.shotStyle(actor, shotKind), groundPulse
+	f.events = append(f.events, event)
 	if e.HP > 0 {
 		return
 	}
@@ -1182,8 +1186,10 @@ func (f *fieldSession) markCast(e *foeState, name string, duration, radius float
 	e.Status = "Casting"
 }
 
-func (f *fieldSession) stopCast(e *foeState) {
+func (f *fieldSession) stopCast(e *foeState) string {
+	var stopped string
 	if e.Remaining > 0 {
+		stopped = e.Cast
 		if !e.Aftershock {
 			e.ExposedLast = 0
 		}
@@ -1191,6 +1197,7 @@ func (f *fieldSession) stopCast(e *foeState) {
 		f.answerGuardian(e, e.Cast, "interrupt")
 	}
 	e.endWindup()
+	return stopped
 }
 
 func (e *foeState) endWindup() {

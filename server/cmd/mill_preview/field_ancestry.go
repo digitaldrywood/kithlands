@@ -83,20 +83,21 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 			if !f.heritageHits(s, center, e) {
 				continue
 			}
+			event := fieldEvent{Kind: "attack"}
 			switch s.ID {
 			case "roots":
 				e.Bind = max(e.Bind, s.Seconds)
 			case "quake", "rime":
 				e.Stun = max(e.Stun, s.Seconds)
-				f.stopCast(e)
+				event.StoppedCast = f.stopCast(e)
 			case "gale":
-				f.stopCast(e)
+				event.StoppedCast = f.stopCast(e)
 				delta := e.sub(f.anchor())
 				if length := delta.dist(point{}); length > 0 {
 					e.point = f.mesh.slide(e.point, delta.mul(2.8/length))
 				}
 			}
-			f.hit(e, owner, s.Strength+f.heroLevel(f.Lineup[owner]), "attack")
+			f.resolveStrike(e, owner, s.Strength+f.heroLevel(f.Lineup[owner]), event, false)
 		}
 	}
 }
