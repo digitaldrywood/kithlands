@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Spacing the pasture rewards
+
+The Night Watch and The Tainted Shallows used to award uncommon gloves and boots in consecutive quests. [New offers from Tess](proofs/expedition-pasture3097-vbDtfkHN/current.webp) pay 14 gold and 22 base XP. [Previously accepted quests](proofs/expedition-pasture3097-vbDtfkHN/legacy.webp) still pay the promised boots. Chrome showed matching offers and receipts at the farm in both cases.
+
+Run KITHLANDS_DROVER_SEED=2048 KITHLANDS_DROVER=party go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v from server, then repeat for party:passive and seeds 2049 and 2050. Through the second toll, guaranteed quest gear fell from 18 to 12 pieces in six runs. The parties saw 88 piles in 267 kills, including 54 coin-only piles, and picked up eight of eleven equipment drops. The lowest health was 66–68% with active inputs and 8–11% with companions on basic attacks. No party wiped. TestSoloDroverRoad cleared 33 encounters with 33% minimum health. TestDroverRewardTerms, TestReadyQuestGearPreview, TestQuestRewardSlots, make validate-data and make balance-sim passed.
+
 ## December 26 · Guardians on approach
 
 The common region archive fell from 10,922,844 to 10,392,894 bytes. The browser requests guardian equipment within 48 m and waits for it within 35 m, so a retained actor has the same gear on a reload. The three optional archives cost 349,000, 105,490 and 75,389 bytes. Native installations still include all three.
