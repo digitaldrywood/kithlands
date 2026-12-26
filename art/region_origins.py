@@ -122,6 +122,44 @@ def garden():
         bake(name)
 
 
+def cattail(base, top, height, tint, index):
+    direction = (top - base).normalized()
+    side = direction.orthogonal().normalized()
+    across = direction.cross(side)
+    shaft(base - up * 0.4, top, 0.014, "697340", 4, 0.009)
+    length = 0.21 + 0.042 * sin(index * 3.6)
+    coat = ("955126", "793e26", "aa6835")[index % 3]
+    previous = []
+    for t, radius, color in [
+        (0, 0.009, "493526"),
+        (0.13, 0.032, "67391f"),
+        (0.81, 0.029, coat),
+        (1, 0.008, "d99d52"),
+    ]:
+        center = top + direction * (length * t)
+        ring = [
+            center + (side * cos(a) + across * sin(a)) * radius
+            for a in (k * tau / 6 for k in range(6))
+        ]
+        if previous:
+            for k in range(6):
+                face((lower, lower, color, color), previous[k-1], previous[k], ring[k], ring[k-1])
+        previous, lower = ring, color
+    shaft(center, center + direction * (0.035 + 0.051 * height), 0.008, "d4aa65", 4, 0.002)
+    for j in range(4):
+        d = radial(index * 2.4 + j * 2.32)
+        width = d.cross(up) * (0.025 + 0.008 * sin(index + j))
+        rise = height * (1.25 - j * 0.1)
+        reach = 0.18 + 0.086 * j
+        root = base - up * 0.18
+        left, right, shade = root - width * 0.4, root + width * 0.4, "314829"
+        for t, scale, color in [(0.38, 1, tint), (0.75, 0.74, "889542"), (1, 0.025, "b2ab59")]:
+            mid = root + up * (rise * (1.65 * t - 0.65 * t**3)) + d * reach * t**2
+            edge = width * scale + up * 0.011 * scale * t
+            face((shade, shade, color, color), left, right, mid + edge, mid - edge)
+            left, right, shade = mid - edge, mid + edge, color
+
+
 def grove():
     maple(["6f87a1", "99c1b7", "77bea9", "788fbc"])
     bake("Silverleaf")
@@ -130,14 +168,7 @@ def grove():
     for j in range(8):
         base = V((u(-0.5, 0.5), 0, u(-0.58, 0.58)))
         top = base + up * u(0.59, 1.39) + radial(j * 2.4) * 0.167
-        shaft(base - up * 0.4, top, 0.021, "747d36", 4)
-        shaft(top, top + up * 0.24, 0.046, "be903e", 6)
-        blade(
-            base,
-            radial(j * 2.4) * 0.2 + up * u(0.51, 0.96),
-            radial(j * 2.4).cross(up) * 0.045,
-            pick(leaf),
-        )
+        cattail(base, top, u(0.51, 0.96), pick(leaf), j)
     bake("Reeds")
     for j in range(9):
         p = radial(j * 2.4) * u(0.19, 1.11)

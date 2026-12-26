@@ -128,30 +128,38 @@ func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void:
 				-0.27
 			)
 			if i % 3 == 0:
-				region.place(EDGES[id], p.x, p.y, 0.71, region.rng.randf() * TAU)
+				var height := 0.
+				if EDGES[id] == "Reeds":
+					p += cross * float(side) * 1.94
+					height = region.LAND.LEVEL
+				region.place(EDGES[id], p.x, p.y, 0.71, region.rng.randf() * TAU, height)
 
 
 static func clear_decks(region: Node3D, id: String) -> void:
 	var vegetation: Array = []
-	var railings: Array[AABB] = []
+	var reed_obstacles: Array[AABB] = []
 	var paving: Array[AABB] = []
 	for key in region.batches:
 		if key[0] == "Reeds" or key[0] == region.VERGE[id] or key[0] == "Tuft":
 			vegetation.append(key)
+		elif EDGES[id] == "Reeds" and key[0] in ["Stone", "Slate"]:
+			var rock: AABB = region.library[key[0]].get_aabb()
+			for pose: Transform3D in region.batches[key]:
+				reed_obstacles.append(pose * rock)
 		elif key[0].get_slice("@", 0) == SPANS[id]:
 			for span: Transform3D in region.batches[key]:
-				railings.append(span * AABB(Vector3(-2.9, .07, -1.5), Vector3(5.8, 2., 3.)))
+				reed_obstacles.append(span * AABB(Vector3(-2.9, .07, -1.5), Vector3(5.8, 2., 3.)))
 				paving.append(span * AABB(Vector3(-2.3, -.03, -1.5), Vector3(4.6, .6, 3.)))
 	if paving.is_empty():
 		return
 	for key in vegetation:
 		var stalks: AABB = region.library[key[0]].get_aabb()
-		var decks := railings if key[0] == "Reeds" else paving
+		var obstacles := reed_obstacles if key[0] == "Reeds" else paving
 		var plants: Array = region.batches[key]
 		for index in range(plants.size() - 1, -1, -1):
 			var bounds: AABB = plants[index] * stalks
-			for deck in decks:
-				if deck.intersects(bounds):
+			for obstacle in obstacles:
+				if obstacle.intersects(bounds):
 					plants.remove_at(index)
 					break
 		if plants.is_empty():

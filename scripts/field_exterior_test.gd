@@ -8,6 +8,8 @@ var failed := false
 class StudyRegion extends REGION:
 	var intrusions := 0
 	var reed_count := 0
+	var bank_reeds := 0
+	var stone_hits := 0
 	var street_bulbs := PackedVector3Array()
 	var nests: Array[Transform3D] = []
 	var emitters := PackedVector3Array()
@@ -19,6 +21,7 @@ class StudyRegion extends REGION:
 			emitters.clear()
 			var decks: Array[Transform3D] = []
 			var reeds: Array[Transform3D] = []
+			var rocks: Array[AABB] = []
 			for key in batches:
 				if (_active_land == "fenn" and key[0] == "Scallop") or (_active_land == "brin" and key[0] == "Azurite"):
 					var tip := Vector3(0., .413, .25) if key[0] == "Scallop" else Vector3(.0075, 1.5784, .1577)
@@ -32,12 +35,25 @@ class StudyRegion extends REGION:
 							street_bulbs.append(pose * (Vector3.UP * MARKET.bulb_height(_active_land)))
 				if key[0] == "Reeds":
 					reeds.append_array(batches[key])
+				elif key[0] in ["Stone", "Slate"]:
+					var base: AABB = library[key[0]].get_aabb()
+					for pose: Transform3D in batches[key]:
+						rocks.append(pose * base)
 				elif key[0].get_slice("@", 0) == TRADES.SPANS[_active_land]:
 					for pose: Transform3D in batches[key]:
 						decks.append(pose.affine_inverse())
 			reed_count = reeds.size()
 			intrusions = 0
+			bank_reeds = 0
+			stone_hits = 0
 			for reed in reeds:
+				if is_equal_approx(reed.basis.x.length(), .71):
+					bank_reeds += 1
+				var bounds: AABB = reed * library.Reeds.get_aabb()
+				for rock in rocks:
+					if bounds.intersects(rock):
+						stone_hits += 1
+						break
 				for deck in decks:
 					var local := deck * reed
 					if absf(local.origin.x) > 5. or absf(local.origin.z) > 4.:
@@ -97,7 +113,10 @@ func _check_bridge_cutaway(region: StudyRegion, id: String) -> void:
 		_check(material.get_shader_parameter("bridge_span") == true, id + " unprotected deck")
 		_check(material.has_meta("exterior"), id + " sheltered bridge")
 		segments += instances.instance_count
-	print(id, " reeds ", region.reed_count, " crossing deck ", region.intrusions)
+	print(id, " reeds ", region.reed_count, " crossing deck ", region.intrusions, " along span ", region.bank_reeds, " crossing rock ", region.stone_hits)
+	if REGION.TRADES.EDGES[id] == "Reeds":
+		_check(region.bank_reeds > 0, id + " missing reeds along the bridge")
+		_check(region.stone_hits == 0, id + " reeds protrude through rock")
 	_check(region.intrusions == 0, id + " reeds protrude through bridge")
 	_check(segments > 0, id + " missing bridge segments")
 
