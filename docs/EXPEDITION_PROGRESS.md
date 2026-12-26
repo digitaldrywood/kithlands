@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 26 · The Queen and the two chests
+
+At a357f68a the two optional vault chests each have a 5% chance of epic equipment and otherwise award rare gear. The Queen’s first clear still has a 10% chance of epic gear. Previously each vault chest could promote a rare all the way to artifact. The new rarity roll uses the world seed and chest identity. Changing opening order no longer rerolls rarity. Existing rewards survive reload.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(VaultChest.*|ExplorationCache.*|FieldTreasures|FixedTreasureLevels)$'. The strongbox produced 531 epics and the reliquary 493 over 10,000 seeds each. Both retained their rarity at two different item serials. Reload kept both rewards and blocked reopening. make validate-data and make balance-sim passed.
+
+From server run KITHLANDS_DROVER=party KITHLANDS_DROVER_SEED=2048 go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v. Repeat with party:passive and seeds 2049 and 2050. Each party completed three homelands and reached level three before the letter. Through the level six levy checkpoint the six runs recorded 267 kills, 88 piles including 54 containing only coins, 11 equipment drops, eight pickups equipped and 12 equipped quest handoffs. Initial homeland grants are separate. Each seed produced zero, one or three equipped pickups respectively in both play styles. Only the first successful equip counts. All earlier campaign logs matched after removing the new measurements and source line numbers. These routes share seeds and are too short to estimate independent hourly odds.
+
+Minimum party health on the road was 66%, 68% and 66% with manual skills versus 9%, 11% and 8% with companions fighting for the leader after recruitment. All six cleared. Test stronger combinations of enemies on this route before adjusting damage globally. Keep the first two levels gentle.
+
+At e86439a8 run KITHLANDS_FERRY_CHESTS=1 KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^TestNightFerryJourney$' -v in server. All twelve chest items were rare and equipped. Across seeds 2048, 2049, 2050, 42, 13 and 97 the original test party wiped three times. Following Guard hints reduced this to one. Spreading with timed Guard still lost two fights. Following the cues and stepping clear of attacks before impact kept all three heroes standing in all six runs. Minimum health was 39%, 52%, 43%, 37%, 36% and 36%. This tests player decisions using the existing combat rules. Companions did not gain automatic dodges.
+
+All 36 top-level cases passed with go test ./cmd/mill_preview -count=1 -v -run '^Test(CorpseOdds|WildlifeCoins|Loot.*|VaultChest.*|ExplorationCache.*|FieldTreasures|FixedTreasureLevels|BrokenwatchToll|FirstPartyCrossing)$'. The web build loaded 47 scenes and 1,765 surfaces. Seven disconnected test saves stayed unchanged after updating their servers. The signed local Mac app passed creation, arrival, first quest and reload for all nine founders.
+
 ## December 26 · A traveling curl below the book
 
 At 43b818e6 each arm on the shared Archivist rig has a fixed root and three bending joints. Blender records the location of skin rings and attached fittings in the UV channel. Godot follows the actual cross sections of each curved arm to place the joints. A traveling bend follows the shoulder swing and subsides before the corpse settles. Each brass cuff stays on one joint. Rebuilding art/reliquary.py with Blender 4.2.2 reproduced the exported model byte for byte. The GLB now uses 848,932 bytes, down from 873,392. The new export quantizes vertex colors, with the largest measured channel change below 0.000008.
