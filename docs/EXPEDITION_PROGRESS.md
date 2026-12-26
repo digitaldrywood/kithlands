@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · A traveling curl below the book
+
+At 43b818e6 each arm on the shared Archivist rig has a fixed root and three bending joints. Blender records the location of skin rings and attached fittings in the UV channel. Godot follows the actual cross sections of each curved arm to place the joints. A traveling bend follows the shoulder swing and subsides before the corpse settles. Each brass cuff stays on one joint. Rebuilding art/reliquary.py with Blender 4.2.2 reproduced the exported model byte for byte. The GLB now uses 848,932 bytes, down from 873,392. The new export quantizes vertex colors, with the largest measured channel change below 0.000008.
+
+The [matched crops](proofs/expedition-curl-VaYQGj/stages.webp) show the previous Metal rig, updated Metal and updated Chrome in rows. The first Metal pass lost all eight arms for one frame. An embedded test reproduced the empty skin binding. Initializing the skeleton after attaching the skin restored all eight before the first draw. All 16 matched camera checks passed on the final revision. Both the Metal and OpenGL embedded phase tests passed at 12, 30, 60 and 120 Hz. Minimum tip displacement was 8.3 cm and minimum measured front arm clearance from the pages was 20 cm in model space. The separate Mac OpenGL full game capture produced an invalid viewport and was excluded. Chrome and Metal are the two full scene comparisons.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" -- --phases for the shape tests. For the first draw check on Mac use --embedded --debug --display-driver embedded --editor-pid "$$" --wid 1 --resolution 1280x720 instead of --headless. The full contact, loot pose and boss motion checks passed, along with 880 client tests. All nine packaged Mac origins passed creation, first quest and save reload. The web scene check decoded 47 scenes and 1,765 surfaces.
+
+For matched captures, save the JSON output of node --input-type=module -e 'import {archiveEncounter} from "./client/e2e/expedition-enemy-forms.mjs"; console.log(JSON.stringify(await archiveEncounter()))' to a new file. Build from a clean revision. Set FIELD_PROFILE=1 and an unused FIELD_PORT for each run of scripts/expedition.command. Use web for the browser export and FIELD_ARCHIVE_PHASES=1 node client/e2e/expedition-benchmark.mjs PORT to capture it. For Mac set FIELD_BENCHMARK=1, FIELD_ARCHIVE_FRAMES to the absolute JSON path and PROFILE_OUT to a new capture prefix. Run the mac command with --resolution 1280x720. Compare with node client/e2e/expedition-benchmark.mjs --compare-archive REPORT MAC_LOG PREFIX.
+
 ## December 26 · Equipment from wildlife
 
 At cc874cfd ordinary bat, slime and wolf patrols above level three roll equipment at 3% instead of 6%. Uncommon gear accounts for 0.95 percentage points and rare gear for 0.05. A level four ordinary goblin still has 6% equipment odds. Local species that reuse a patrol kind share its rate. Starter gear, coins, potions, elites, bosses, quest rewards and existing piles retain their own rules. The multiplier is ordinaryGearPercent in shared/field_combat.json.
