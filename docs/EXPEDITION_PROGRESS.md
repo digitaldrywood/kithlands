@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Alden’s beard
+
+The [Metal study](proofs/expedition-beard-vbDtfkHN/metal.webp) shows the previous pointed beard above the rounder jaw at yaw 0, −0.65 and −1.38 radians. The [Chrome creator](proofs/expedition-beard-vbDtfkHN/creator.webp) shows the two builds left to right. Alden’s locks now follow the jaw and curl under his chin. The silhouette change is much subtler at the creator’s scale. This pass covers Alden alone.
+
+Run python3 scripts/rebuild_field_art.py --only forge_heroes with --blender pointing to Blender 4.2.2. A second export reproduced both files byte for byte. Alden still occupies 3,291,976 bytes. Godot headless art/check_expressions.gd and scripts/field_head_test.gd passed 36 expression checks and 38 hat fittings. All nine Mac starts passed creation, first quest and reload.
+
 ## December 25 · Cinder road ambush
 
 On [the bend](proofs/expedition-cinder-vbDtfkHN/bend.webp), Cinder pounce lands 0.95 seconds before Whistler’s volley. [From the south](proofs/expedition-cinder-vbDtfkHN/south.webp), the same level five party can draw just the wolf. Both Chrome captures start three metres from the wolf at different points in its patrol. Tess and Kest still ask for wolves. Neither requires the thief.

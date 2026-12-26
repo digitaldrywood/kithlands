@@ -594,25 +594,27 @@ def trim_beard(h, y0, face, rng):
     # along an arc avoids gaps where a flat projection leaves the jaw.
     def bed(u, t, extra=0.0):
         r = abs(u)
-        angle = 1.43 * u + 0.13 * t * sin(pi * 1.25 * u)
+        flow = 0.075 * sin(16 * u + 0.7) + 0.026 * sin(41 * u)
+        angle = 1.43 * u + (0.21 + flow) * t * sin(pi * 1.25 * u)
         top = (
-            0.041
-            - 0.006 * exp(-(((r - 0.22) / 0.14) ** 2))
-            + 0.085 * r**2.48
-            + 0.0025 * sin(79 * u)
+            0.044
+            - 0.009 * exp(-(((r - 0.22) / 0.14) ** 2))
+            + 0.080 * r**2.12
+            + 0.0011 * sin(79 * u)
             + 0.0022 * cos(22 * u)
         )
-        base = 0.001 + 0.047 * r**3.01
+        base = 0.009 + 0.039 * r**2.85
+        cluster = 0.5 + 0.5 * cos(43 * u + 1.2 * sin(11 * u) + t * sin(18 * u))
         y = top * (1 - t) + base * t
         w, d, z = profile(skull, y)
         x = w * sin(angle)
-        depth = (0.00031 + 0.0056 * sin(pi * t * 0.72) + extra) * min(
-            1.0, (1.0 - r) * 14
-        )
+        loft = (0.0042 + 0.0027 * cluster) * sin(pi * max(t, 0) * 0.86)
+        depth = (0.00031 + loft + extra) * min(1.0, (1.0 - r) * 14)
         return (
             x + depth * sin(angle),
-            y0 + y - (0.0068 + 0.0013 * sin(32 * u)) * t * t,
+            y0 + y - (0.016 + 0.002 * cluster - 0.008 * r) * t * t,
             z
+            - (0.015 - 0.009 * r) * t**4
             + (d + depth) * cos(angle)
             + (relief(x, y) + likeness.depth("alden", x, y)) * min(1.0, 2 * cos(angle)),
         )
@@ -620,9 +622,12 @@ def trim_beard(h, y0, face, rng):
     prev = None
     for i in range(57):
         u = i / 28 - 1.0
-        row = [bed(u, j / 9) for j in range(10)]
+        row = [bed(u, j / 8) for j in range(9)]
+        x, y, z = row[-1]
+        wrap = 1 - abs(u) ** 3
+        row.append((x * 0.74, y + 0.011 * wrap, z - 0.022 * wrap))
         if prev:
-            for j in range(1, 10):
+            for j in range(1, len(row)):
                 h.face(hair, prev[j - 1], prev[j], row[j], row[j - 1])
                 h.groups[-1] = "locks"
             for v, band in [(u - 1 / 28, prev), (u, row)]:
@@ -631,37 +636,37 @@ def trim_beard(h, y0, face, rng):
         prev = row
     for i in range(93):
         u = (i - 46 + rng.uniform(-0.26, 0.26)) / 47
-        top = rng.uniform(-0.06, 0.15)
-        base = rng.uniform(0.87, 1.08)
+        top = rng.uniform(-0.03, 0.17)
+        base = rng.uniform(0.935, 1.035)
         vec = []
         for j in range(5):
             t = j / 4
-            a = u + 0.008 * sin(j * 0.86 + i)
+            a = u + 0.013 * sin(j * 0.86 + i) + 0.022 * t * sin(32 * u)
             vec.append(
                 bed(
                     a,
                     top + (base - top) * t,
-                    0.0004 * sin(pi * t) - 0.002 * (1.0 - t) ** 5,
+                    0.0017 * sin(pi * t) - 0.0017 * (1.0 - t) ** 5,
                 )
             )
         h.thread(
-            rng.choice([hair, hair, "42251a", "492922"]),
+            rng.choice([hair, "44261d", "593529", "673e2d"]),
             vec,
-            [0.00013, 0.0021, 0.0028, 0.0023, 0.00014],
+            [0.00013, 0.0017, 0.0024, 0.00195, 0.00014],
             4,
             whisker=True,
         )
     for i in range(94):
         u = rng.uniform(-0.94, 0.94)
-        t = rng.uniform(-0.23, -0.04)
+        t = rng.uniform(-0.118, -0.028)
         h.thread(
             rng.choice(["57372c", "492922", "734536"]),
             [
-                bed(u - 0.005, t, 0.0017),
-                bed(u * 0.996, 0, 0.0014),
+                bed(u - 0.013 * sin(3 * u), t, 0.00094),
+                bed(u * 0.996, 0, 0.0017),
                 bed(u * 0.993, 0.19, 0.0012),
             ],
-            [0.00012, 0.00067, 0.00013],
+            [0.00012, 0.00068, 0.00013],
             4,
             whisker=True,
         )
@@ -671,12 +676,12 @@ def trim_beard(h, y0, face, rng):
         for i in range(16):
             t = (i + rng.random() * 0.45) / 16
             # Fan out from the philtrum and break up the lower border.
-            x = 0.00038 + 0.017 * t
-            y = 0.064 + 0.004 * t + rng.uniform(-0.0025, 0.0025)
+            x = 0.0005 + 0.018 * t
+            y = 0.067 + 0.001 * t + rng.uniform(-0.0016, 0.0016)
             coords = [
                 (x, y, 0.0003),
-                (x + 0.001, y - 0.001, 0.0024),
-                (0.004 + 0.015 * t, 0.06 + 0.008 * t, 0.0044),
+                (x + 0.0003, y - 0.002, 0.0019),
+                (0.002 + 0.017 * t, 0.061 + 0.005 * t, 0.0032),
                 (0.014 + 0.014 * t, 0.059 + 0.007 * t, 0.0053),
                 (0.022 + 0.011 * t, 0.057 + 0.004 * t, 0.0046),
                 (0.027 + 0.013 * t, 0.051 + 0.008 * t, 0.0038),
@@ -684,7 +689,7 @@ def trim_beard(h, y0, face, rng):
                 (0.033 + 0.017 * t, 0.032 + rng.uniform(-0.004, 0.004), 0.002),
             ]
             h.thread(
-                rng.choice([hair, hair, "492922", "50342b", "4d291e"]),
+                rng.choice([hair, "583225", "492922", "734632", "4d291e"]),
                 [face(side * x, y, d) for x, y, d in coords],
                 [0.00013, 0.00072, 0.0016, 0.00172, 0.0021, 0.00191, 0.00161, 0.00015],
                 5,
