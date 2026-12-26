@@ -93,6 +93,95 @@ func TestProfileOrderAndRecovery(t *testing.T) {
 		t.Fatal("unconfigured outgoing leader not assisting")
 	}
 }
+func TestMendRecovery(t *testing.T) {
+	for _, mode := range []string{"manual", "companion", "pending", "single", "miss"} {
+		t.Run(mode, func(t *testing.T) {
+			f, _ := profileParty(t)
+			if mode == "single" || mode == "miss" {
+				f.Progress.XP = f.rules.Levels[2]
+				f.rest(&f.Progress)
+			}
+			f.Attack[healer] = 0
+			delay := f.tacticSkill("mend").Recovery
+			if mode == "pending" {
+				delay = 1.4
+				f.Attack[healer] = delay
+			}
+			if mode != "miss" {
+				f.Progress.HP[tank] = 1
+			} else {
+				delay = 0
+			}
+			f.castMend(f.heroLevel(f.Lineup[healer]), mode == "companion")
+			hp := f.Progress.HP[tank]
+			if f.Attack[healer] != delay || hp <= 1 {
+				t.Fatal("unexpected recovery after healing", f.Attack, hp, f.events)
+			}
+			if mode != "miss" {
+				f.fight(combatStep)
+				if f.Progress.HP[tank] != hp {
+					t.Fatal("extra heal on the same tick", hp, f.Progress.HP, f.events)
+				}
+			}
+		})
+	}
+}
+
+func TestTankOpeningRecovery(t *testing.T) {
+	for _, mode := range []string{"slash", "rush", "companion", "pending", "secondary", "miss"} {
+		t.Run(mode, func(t *testing.T) {
+			f, e := profileParty(t)
+			f.Attack[tank] = 0
+			skill := "slash"
+			if mode == "rush" {
+				skill = "rush"
+			}
+			delay := f.tacticSkill(skill).Recovery
+			if mode == "pending" {
+				delay = 1.2
+				f.Attack[tank] = delay
+			}
+			hp := e.HP
+			switch mode {
+			case "miss", "secondary":
+				far := f.foe("mine")
+				if mode == "miss" {
+					e.point = far.point
+				}
+				f.castSlash(far)
+				if mode == "miss" {
+					if f.Attack[tank] != 0 || hp != e.HP {
+						t.Fatal("miss consumed swing")
+					}
+					return
+				}
+			case "companion":
+				f.Leader = healer
+				p := f.profilePair(tank).Normal
+				p.Moves, p.Cooldowns, p.Damage = []string{"slash"}, "ready", true
+				setProfile(t, f, tank, "normal", p)
+			default:
+				f.cast(skill)
+			}
+			f.fight(combatStep)
+			if e.HP >= hp || f.Attack[tank] != delay-combatStep {
+				t.Fatal("expected one tank skill", hp, e.HP, f.Attack, f.Cooldowns, f.events)
+			}
+			hp = e.HP
+			for left := delay - combatStep; left > combatStep; left -= combatStep {
+				f.fight(combatStep)
+				if e.HP != hp {
+					t.Fatal("attack before recovery", hp, e.HP, f.events)
+				}
+			}
+			f.fight(combatStep)
+			if e.HP >= hp || f.Attack[tank] <= 1 {
+				t.Fatal("missing basic attack after recovery", f.Attack, f.events)
+			}
+		})
+	}
+}
+
 func TestStrikerOpeningRecovery(t *testing.T) {
 	for _, mode := range []string{"companion", "manual", "pending"} {
 		t.Run(mode, func(t *testing.T) {

@@ -874,7 +874,11 @@ func (f *fieldSession) castMendFor(level int, automatic bool, patient string) {
 			}
 		}
 	}
-	for target, amount := range f.mendAmountsFor(i, level, group, automatic, patient) {
+	amounts := f.mendAmountsFor(i, level, group, automatic, patient)
+	if group || amounts != ([enemyID]int{}) {
+		f.Attack[i] = max(f.Attack[i], f.tacticSkill("mend").Recovery)
+	}
+	for target, amount := range amounts {
 		if amount == 0 {
 			continue
 		}

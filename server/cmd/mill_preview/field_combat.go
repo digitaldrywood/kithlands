@@ -585,6 +585,9 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 	}
 	amount = min(e.HP, amount)
 	e.HP -= amount
+	if amount > 0 && (kind == "slash" || kind == "rush") {
+		f.Attack[actor] = max(f.Attack[actor], f.tacticSkill(kind).Recovery)
+	}
 	if event.BounceFrom != "" {
 		shotKind = "spark"
 	}

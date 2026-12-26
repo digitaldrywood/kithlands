@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Spacing tank strikes and heals
+
+In the opening drill Alden used to land Crescent for 24 damage and a basic hit for 12 on the same tick. Rush dealt 20 plus the same 12. Successful hits now respect the skill’s 0.65 recovery before the next basic swing. The same rule separates Mend from a basic heal. Longer delays survive and Wild regrowth still advances the next basic action. A separate trial shortening recovery after Daze left all six direct crossing health results unchanged. It was discarded.
+
+In server run go test ./cmd/mill_preview -run '^Test(MendRecovery|TankOpeningRecovery|StrikerOpeningRecovery)$' -count=1 -v. Against fae7ba79 the new tests failed in seven cases. All 140 focused checks, 28 campaign and encounter checks and make balance-sim passed with the fix. TestFieldCampaign recorded 209 encounters through the second contracts with a low of 50% HP. TestFieldCampaignRelaxed recorded 168 through Confluence with a low of 41%. Neither recorded a knockout. The direct ferry and quarry still favor players who answer every warning.
+
+Run node client/e2e/expedition-party-battle.mjs 25980 --trained-mend and repeat with --touch. On [desktop](proofs/expedition-party-pace-vbDtfkHN/desktop-casting.webp) and [touch](proofs/expedition-party-pace-vbDtfkHN/touch-casting.webp) Mira continued her heal as the player switched to Rook. His HP went from 37 to 74 once in both the [desktop](proofs/expedition-party-pace-vbDtfkHN/desktop-healed.webp) and [touch](proofs/expedition-party-pace-vbDtfkHN/touch-healed.webp) replays. With --dusk, [Sol](proofs/expedition-party-pace-vbDtfkHN/sol.webp) still drained two health from an eight damage finishing hit. All nine native opening and reload checks passed.
+
 ## December 26 · At the ore cart
 
 In server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^Test(FirstPartyCrossing|QuarryHoist.*)$' -v. Save after fitting the landing gear so both parties enter with the same equipment. Across six direct crossings, active groups avoided all rockslides and kept 80–100% minimum health in the quarry. Basic attacks with companions reached 0–49%. Every basic group took a cart hit, but one defeated the patrol before the slide hit. The check requires at least a twenty percentage point health advantage for responding to the encounter. These runs skip the solo letter and watch.
