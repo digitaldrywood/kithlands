@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Rigid cuffs during a swing
+
+At a0434ece the right palm follows the full rotation of the weapon handle. Only surfaces connected to the hand blend through the wrist. The old height weights pulled separate rings of metal with the fingers. The [Metal comparison](proofs/expedition-wrists-pJVpByEX/cuff.webp) shows Alden, Brin and Oren before and after. Raising the Frostblade ready angle kept the turn below the speed limit at 120 Hz. [Three Frostblades](proofs/expedition-wrists-pJVpByEX/frost.webp) show Fenn, Kest and Vara at frames 14, 28, 34 and 41.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_limb_test.gd" -- --grips. Maximum palm axis error across 228 checks fell from 8.84° to under 0.1°. This measures the grip axis and pivot. It cannot exclude individual finger intersections. The new field_thumb_test.gd cuff check failed on all nine previous models and passed on all nine revised rigs. The full limb, outfit motion --rigs, volley, support, landing and field motion checks passed.
+
+Run node client/e2e/expedition-turn.mjs PORT --strike-turn --grip-study --hero=alden on a profile build. Repeat with --hero=kest and --hero=fenn adding --frost-strike for both. [Chrome](proofs/expedition-wrists-pJVpByEX/chrome.webp) shows the three rows in that order at frames 0, 6, 8 and 11. The web build decoded 47 scenes and 1,765 surfaces.
+
 ## December 26 · Taking the shore with a smaller party
 
 At 98444e6c a solo hero or a duo on Two bells at the landing learns which roles are missing and who can join. At quest level the suggested route starts with bats beyond Ravenglass Bridge. The tracker changes to wolves after the second bat. Manual choices take precedence and survive a reload. Three heroes keep the formation advice and the option of a paired victory. Both ways preserve the fixed level 3 wolf and level 4 bat.
