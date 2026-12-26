@@ -363,13 +363,19 @@ func TestCourtJournalRoute(t *testing.T) {
 }
 
 func TestCourtFight(t *testing.T) {
-	f := fresh(t)
-	f.unlock("rook")
-	f.unlock("mira")
-	f.Progress.XP = f.rules.Levels[7]
-	f.grow()
+	initial, path := pilgrimWorld(t, 7331, "alden")
+	c := &campaign{f: initial, t: t, v: initial.frame(true), low: 100, walkQuests: true}
+	road := pilgrimage{campaign: c, path: path, prepared: true, profiles: true}
+	road.turn("guide:seen")
+	road.origins([3]string{"alden", "rook", "mira"})
+	road.vale()
+	f := c.f
+	f.awardXP(f.rules.Levels[7] - f.Progress.XP)
 	f.warp(f.court.Gate.point)
-	c := campaign{f: f, t: t, v: f.frame(true)}
+	c.v = f.frame(true)
+	if c.v.Level != 8 || f.Marks["kill:warden_hound"] != 0 {
+		c.fail("expected a level eight party on its first visit")
+	}
 	c.visit("amber_gate")
 	for i := 1; i <= 7 && f.lights() != 7; i++ {
 		j := 0
@@ -386,7 +392,7 @@ func TestCourtFight(t *testing.T) {
 	for i := 0; i < 300 && f.Marks["kill:warden_hound"] == 0; i++ {
 		c.fight()
 	}
-	if f.Marks["kill:warden_hound"] != 1 {
+	if f.Marks["kill:warden_hound"] != 1 || c.wipes != 0 {
 		c.fail("failed to defeat Vesper")
 	}
 	c.visit("amber_return")

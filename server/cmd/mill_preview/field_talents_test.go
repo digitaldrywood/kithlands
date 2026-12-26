@@ -1533,38 +1533,54 @@ func TestTalentFractionChannels(t *testing.T) {
 }
 
 func TestTalentTempoCadence(t *testing.T) {
-	for _, interval := range []float64{healerAttackInterval, 3.2} {
-		f := marchingTrio(t)
-		f.awardXP(5020)
-		trainNode(t, f, "mira", 5)
-		_, e := startProfileFight(t, f)
-		f.transferLeadership(healer)
-		e.Timer, e.HP, e.MaxHP = 300, 100000, 100000
-		f.Attack = [3]float64{300, 300, 0}
-		_, _, _, haste, _ := f.memberBonuses(healer)
-		speed := f.attackSpeed(healer, haste, false)
-		if f.talent(healer, "tempo") <= 0 {
-			t.Fatal("missing speed rank")
-		}
-		actions := 0
-		for tick := 0; tick < 1500; tick++ {
-			if interval == 3.2 {
-				f.Progress.HP[tank] = 1
+	for _, mode := range []string{"attack", "heal", "depletion"} {
+		t.Run(mode, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.awardXP(5020)
+			trainNode(t, f, "mira", 5)
+			_, e := startProfileFight(t, f)
+			f.transferLeadership(healer)
+			e.Timer, e.HP, e.MaxHP = 300, 100000, 100000
+			f.Attack = [3]float64{300, 300, 0}
+			_, _, _, haste, _ := f.memberBonuses(healer)
+			speed := f.attackSpeed(healer, haste, false)
+			if f.talent(healer, "tempo") <= 0 {
+				t.Fatal("missing speed rank")
 			}
-			before := f.Attack[healer]
-			f.fight(combatStep)
-			if f.Attack[healer] > before {
-				ideal := float64(actions) * interval / speed
+			heals, attacks := 0, 0
+			for tick := 0; tick < 1500; tick++ {
+				if mode != "attack" {
+					f.Progress.HP[tank] = 1
+				}
+				if mode == "heal" {
+					f.Mana[healer] = fieldMaxMana
+				}
+				before, hp := f.Attack[healer], e.HP
+				f.fight(combatStep)
+				if f.Attack[healer] <= before {
+					continue
+				}
+				ideal := (float64(heals)*3.2 + float64(attacks)*healerAttackInterval) / speed
 				elapsed := float64(tick) * combatStep
 				if elapsed < ideal-1e-8 || elapsed > ideal+combatStep+1e-8 {
-					t.Fatalf("interval %g, speed %g, action %d at %.3fs, expected %.3fs", interval, speed, actions, elapsed, ideal)
+					t.Fatalf("speed %g, action %d at %.3fs, expected %.3fs", speed, heals+attacks, elapsed, ideal)
 				}
-				actions++
+				switch {
+				case e.HP < hp:
+					if mode == "heal" || mode == "depletion" && f.Mana[healer] >= 7 {
+						t.Fatalf("unexpected attack with %.2f mana", f.Mana[healer])
+					}
+					attacks++
+				case mode != "attack" && f.Progress.HP[tank] > 1:
+					heals++
+				default:
+					t.Fatal("action did not hit the target or heal the tank")
+				}
 			}
-		}
-		if actions < 20 {
-			t.Fatalf("only %d actions", actions)
-		}
+			if heals+attacks < 20 || mode == "depletion" && (heals == 0 || attacks == 0) {
+				t.Fatalf("unexpected cadence sample: %d heals and %d attacks", heals, attacks)
+			}
+		})
 	}
 }
 
