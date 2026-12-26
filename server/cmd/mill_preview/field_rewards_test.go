@@ -10,19 +10,19 @@ import (
 
 func TestQuestGearOffer(t *testing.T) {
 	f := fresh(t)
-	f.warp(f.place("farmer").point)
+	f.warp(f.place("hermit").point)
 	serial := f.Serial
-	if !f.openQuestTopic("cloth") {
-		t.Fatal("no cloth offer")
+	if !f.openQuestTopic("nettle") {
+		t.Fatal("no nettle offer")
 	}
-	piece := f.questPiece("cloth", "")
+	piece := f.questPiece("nettle", "")
 	for _, status := range []string{"offer", "active"} {
 		d := f.conversation().Errand
 		if d.Status != status || !strings.Contains(d.Bonus, f.hero(f.Lineup[f.Leader]).Name) || !strings.Contains(d.Bonus, f.slotLabel(piece.Slot)) || f.Serial != serial {
 			t.Fatal("expected a fitted preview without rolling a reward", d, piece.Name)
 		}
 		if status == "offer" {
-			f.reply("reply:accept:cloth")
+			f.reply("reply:accept:nettle")
 		}
 	}
 	if hint := f.questGearFit(piece, "", 15); !strings.Contains(hint, fmt.Sprintf("Requires Lv %d", f.wearTier(15).Minimum)) {
@@ -724,6 +724,69 @@ func TestWildlifeCoins(t *testing.T) {
 	f.hit(bat, 0, bat.HP, "link")
 	if bat.HP > 0 || f.Progress.XP <= xp || bat.LootID != "" || f.LootSerial != serial || len(f.Drops) != 0 || strings.Contains(f.Progress.Message, "Loot the body") {
 		t.Fatalf("empty kill gave wrong credit or loot: %s, %v", f.Progress.Message, f.Drops)
+	}
+}
+
+func TestGatheringRewardTerms(t *testing.T) {
+	for _, test := range []struct {
+		id, npc, slot, current, previous string
+	}{
+		{"cloth", "farmer", "cloak", "", "uncommon"},
+		{"nettle", "hermit", "neck", "uncommon", "rare"},
+	} {
+		for _, legacy := range []bool{false, true} {
+			f := fresh(t)
+			f.warp(f.place(test.npc).point)
+			if !f.questAction("quest:accept:" + test.id) {
+				t.Fatal("missing offer", test.id)
+			}
+			want := test.current
+			if legacy {
+				delete(f.Marks, "terms:"+test.id)
+				want = test.previous
+			}
+			f = reloadOrders(t, f)
+			rows := f.frame(false).Quests
+			i := slices.IndexFunc(rows, func(q journalEntry) bool { return q.ID == test.id })
+			if i < 0 || (rows[i].Prize == nil) != (want == "") || want != "" && rows[i].Prize.Rarity != want {
+				t.Fatal("journal reward", test.id, want)
+			}
+			if test.id == "cloth" {
+				f.give("flax", 2)
+				weavePatch(t, f)
+			} else {
+				f.schoolAction("learn:Herbalism")
+				for _, id := range []string{"moss", "moss_east"} {
+					site := f.place(id)
+					f.warp(site.point)
+					if !f.useFacility(site, id) {
+						t.Fatal("missing sprig", id)
+					}
+				}
+				f.warp(f.place(test.npc).point)
+			}
+			before, serial := len(f.Equipment), f.Serial
+			if !f.openQuestTopic(test.id) || f.conversation().Errand.Status != "ready" {
+				t.Fatal("missing turn-in", test.id)
+			}
+			offer := f.conversation().Errand
+			if (offer.Item == "") != (want == "") || !strings.HasPrefix(offer.Item, want) {
+				t.Fatal("preview", test.id, offer.Item, want)
+			}
+			f.reply("reply:complete:" + test.id)
+			f = reloadOrders(t, f)
+			receipt := f.PaidQuests[test.id]
+			if !f.done(test.id) || receipt.XP != offer.XP || receipt.Gold != offer.Gold {
+				t.Fatal("receipt", test.id, receipt)
+			}
+			if want == "" {
+				if len(f.Equipment) != before || f.Serial != serial || receipt.GearID != "" {
+					t.Fatal("unexpected gear", receipt)
+				}
+			} else if len(f.Equipment) != before+1 || f.Equipment[before].Slot != test.slot || f.Equipment[before].Rarity != want || f.Equipment[before].ID != receipt.GearID {
+				t.Fatal("gear", test.id, want, receipt)
+			}
+		}
 	}
 }
 

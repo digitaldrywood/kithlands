@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Rewards for gathering
+
+[Tess](proofs/expedition-errands-vbDtfkHN/tess.webp) pays 18 gold and 15 XP for the ferry patch. [Tor](proofs/expedition-errands-vbDtfkHN/tor.webp) offers an uncommon necklace for two fresh nettles. Previously accepted quests still give the cloak or rare necklace. The quest log, preview and receipt use the terms at acceptance. Tess appears washed out beside the hay in the Chrome capture.
+
+TestGatheringRewardTerms checks both versions of both jobs through saves, gathering or weaving, preview and payout. TestDroverRewardTerms covers the earlier change to leg armor. Data validation, the balance simulation and Go vet passed. Run node client/e2e/expedition-council.mjs PORT alden --keyboard --risk and repeat with --commission for Tess.
+
 ## December 26 · Dodging at the quarry
 
 The [sling](proofs/expedition-quarry-aim-vbDtfkHN/sling.webp) and [ore cart](proofs/expedition-quarry-aim-vbDtfkHN/cart.webp) now cover the approach to the guards. Each circle stays put once shown. A clean dodge stuns the lookout or prevents the [rockslide](proofs/expedition-quarry-aim-vbDtfkHN/slide.webp). These Chrome checks used a staged level four party near each guard. Approaching from farther east also let the party slip past the rigger.

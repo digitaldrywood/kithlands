@@ -96,7 +96,7 @@ type questDef struct {
 	AlsoAfter                                                     string
 	PartyGuide                                                    string
 	PairedVictory                                                 *pairedVictory
-	RetiredGear                                                   bool
+	LegacyQuality                                                 int
 	PartyAdvice                                                   string
 	LegacyOrder                                                   *questOrderHistory
 	Letter                                                        *questLetter
@@ -1917,7 +1917,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			}
 			f.FirstSteps = false
 			f.beginInspection(q)
-			if q.RetiredGear {
+			if q.LegacyQuality > 0 {
 				f.questItem("terms:"+q.ID, 1)
 			}
 			f.questItem("accepted:"+q.ID, 1)

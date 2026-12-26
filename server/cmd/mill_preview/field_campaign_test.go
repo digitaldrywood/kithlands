@@ -532,7 +532,7 @@ func (c *campaign) questReply(id, verb string) {
 			}
 			slot := c.f.economy.Drops.QuestSlots[id]
 			if slices.ContainsFunc(c.f.openBook(), func(q questDef) bool {
-				return q.ID == id && q.RetiredGear && c.f.questQuality(q) == 0
+				return q.ID == id && q.LegacyQuality > 0 && c.f.questQuality(q) == 0
 			}) {
 				if len(c.f.Equipment) != items || receipt.GearID != "" {
 					c.fail("obsolete equipment reward for " + id)
