@@ -204,6 +204,9 @@ void vertex(){
 		float block=smoothstep(.31*limit,limit,depth)*(1.-smoothstep(5.4,6.8,across));
 		cutting.z=block*(1.-smoothstep(1.,1.12,max(abs(lead.x),abs(lead.y))/max(.001,lead.w)));
 	}
+	if(boulder && !channel_rock){
+		cutting.xy=fract(MODEL_MATRIX[3].xz*vec2(.313,.527)+MODEL_MATRIX[0].xz*.23);
+	}
 	if(channel_rock) cutting.x=INSTANCE_CUSTOM.r;
 	if(boulder && field_lead.w>0. && PROJECTION_MATRIX[3][3]<.5){
 		vec3 eye=CAMERA_POSITION_WORLD;
@@ -1177,6 +1180,12 @@ void fragment(){
 		weights *= weights;
 		weights /= max(dot(weights,vec3(1.)),.0001);
 		vec3 uvw = position*(furnace ? 1.94 : .51);
+		bool outcrop=boulder && !channel_rock;
+		if(outcrop){
+			uvw*=vec3(.48+.34*cutting.x,1.08+.51*cutting.y,.64);
+			uvw.y+=dot(uvw.xz,cutting.xy-.5)*.48;
+			uvw+=cutting.xyx;
+		}
 		vec4 side = texture(cleft,uvw.zy);
 		vec4 top = texture(cleft,uvw.xz);
 		vec4 face = texture(cleft,uvw.xy);
@@ -1184,6 +1193,22 @@ void fragment(){
 		vec3 slope = vec3(0.,side.g-.5,side.r-.5)*weights.x
 			+ vec3(top.r-.5,0.,top.g-.5)*weights.y
 			+ vec3(face.rg-.5,0.)*weights.z;
+		if(outcrop){
+			float bed=position.y+dot(position.xz,cutting.xy-.5)*.39;
+			vec2 ledge=vec2(dot(position.xz,vec2(.73,.46)),bed);
+			float layers=texture(grain,ledge*vec2(.38,2.85)+cutting.xy+.08*detail).r;
+			vec4 pores=texture(lithic,ledge*vec2(1.34,2.28)+.13*stain);
+			float grit_mask=clamp(.44*layers+.35*detail+.21*stain,0.,1.);
+			float oxide=smoothstep(.47,.74,.48*stain+.32*layers+.2*cutting.x);
+			vec3 pigment=mix(vec3(.33,.415,.52),vec3(.68,.54,.42),oxide);
+			float base=1.-smoothstep(-.06,.34,cutting.w+.23*(detail-.5)+.17*(stain-.5));
+			float crust=smoothstep(.59,.74,grit_mask+.078*skyward+.16*(1.-surface.x));
+			float moss=crust*smoothstep(.06,.72,skyward+.24*base);
+			pigment=mix(pigment,vec3(.32,.43,.18),moss*.82);
+			ALBEDO*=pigment*(.54+.82*grit_mask+.23*cutting.y)*(1.-.47*base)*pores.b;
+			surface.x=mix(.42+.58*surface.x,surface.x,smoothstep(.29,.64,stain));
+			slope=slope*.73+vec3(pores.r-.5,pores.g-.5,pores.r-.5)*.41;
+		}
 		vec3 bump = mat3(VIEW_MATRIX)*slope*(furnace ? .49 : 1.36);
 		NORMAL = normalize(NORMAL+bump-NORMAL*dot(bump,NORMAL));
 		AO = surface.x;
