@@ -303,6 +303,7 @@ func run() -> void:
 		push_error("Region shader failed to expose the conservatory material")
 		quit(1)
 		return
+	_check_bank_filter()
 	_check_shore_extremes()
 	_check_spill()
 	_check_story_contacts()
@@ -1153,6 +1154,26 @@ func _check_clinkers(mesh: Mesh, shore: PackedVector2Array) -> void:
 	if bases.size() < 54 or placed == 0 or rejected == 0 or floating > 0:
 		push_error("Clinkers must sit on solid ground across the full cluster")
 		failed = true
+
+
+func _check_bank_filter() -> void:
+	var shore := PackedVector2Array()
+	var points := PackedVector3Array()
+	for row in 3:
+		for col in LAND.N:
+			var y := -.018 if col < 5 else -.678
+			shore.append(Vector2(.37, y))
+			points.append(Vector3(col, y, row))
+	var left := LAND.N + 4
+	var right := left + 1
+	var before := shore.duplicate()
+	LAND._round_bank(shore, points, PackedInt32Array([left, right]))
+	for i in shore.size():
+		var expected := -.183 if i == left else -.513 if i == right else before[i].y
+		if not is_equal_approx(shore[i].y, expected) or points[i].y != shore[i].y or shore[i].x != before[i].x:
+			push_error("Unexpected bank height or path weight at %d" % i)
+			failed = true
+			return
 
 
 func _check_shore_extremes() -> void:

@@ -198,6 +198,21 @@ static func _foothill(id: String, p: Vector2, wave: float, bank: float, scale: f
 	return scale * (high * profile + ridge)
 
 
+static func _round_bank(
+	shore: PackedVector2Array, points: PackedVector3Array, apron: PackedInt32Array
+) -> void:
+	var source := shore.duplicate()
+	for i in apron:
+		var sides := source[i - 1].y + source[i + 1].y + source[i - N].y + source[i + N].y
+		var corners := (
+			source[i - N - 1].y + source[i - N + 1].y
+			+ source[i + N - 1].y + source[i + N + 1].y
+		)
+		var height := (source[i].y * 4. + sides * 2. + corners) / 16.
+		shore[i].y = height
+		points[i].y = height
+
+
 static func build(
 	region: Node3D, id: String, chapter: Dictionary, water: bool, floor_rows: Array = []
 ) -> PackedVector2Array:
@@ -209,6 +224,7 @@ static func build(
 	data.resize(Mesh.ARRAY_MAX)
 	var points := PackedVector3Array()
 	var shore := PackedVector2Array()
+	var apron := PackedInt32Array()
 	var clusters := PackedVector4Array()
 	var runners := PackedVector4Array()
 	var verge := RandomNumberGenerator.new()
@@ -310,6 +326,8 @@ static func build(
 				# Keep every walkable half-grid corner level. Only the
 				# surrounding apron descends into the basin.
 				if bank > .71:
+					if bank < 3.5 and i > 0 and i < N - 1 and j > 0 and j < 154:
+						apron.append(shore.size())
 					var swell := sin(p.x * .51 + p.y * .32) * cos(p.y * .39 - p.x * .21)
 					var toe := .45 + .28 * swell + .14 * wave
 					var width := 1.45 if id == "oren" else 1.3 if id == "alden" else 1.18
@@ -368,6 +386,8 @@ static func build(
 			points.append(Vector3(p.x, h, p.y))
 			normals.append(Vector3.UP)
 	if not reuse:
+		if not apron.is_empty():
+			_round_bank(shore, points, apron)
 		var raster := Raster.new()
 		raster.inputs = signature
 		raster.shore = shore.duplicate()
