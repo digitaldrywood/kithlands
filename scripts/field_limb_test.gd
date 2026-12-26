@@ -614,7 +614,10 @@ func _grip_views(roster: Array, classes: Dictionary, out: String) -> void:
 			var wrist := weapon.get_parent() as MeshInstance3D
 			var grip := wrist.get_node("Grip") as Skeleton3D
 			var label: String = "%s-%s" % [hero.id, path]
-			var sample := label in ["alden-chain", "mira-spring", "fenn-barrier", "rook-flame", "oren-bloom", "brin-song"]
+			var sample := label in [
+				"alden-chain", "mira-spring", "fenn-barrier", "rook-flame", "oren-bloom", "brin-song",
+				"alden-cleave", "brin-ward", "fenn-frost", "kest-frost", "vara-frost",
+			]
 			for kit: Array in [[], CAREERS.fitted(card)]:
 				actor.attire.refresh(kit, card.role, card.title, card)
 				var outfit := "starter" if kit.is_empty() else "equipped"
@@ -647,7 +650,7 @@ func _grip_views(roster: Array, classes: Dictionary, out: String) -> void:
 					var result := "%s %s %d Hz slip %.2f° rate %.2f rad/s" % [label, outfit, hz, worst, rate]
 					print(result)
 					_check(weapon.visible and weapon.position.is_equal_approx(pivot), result + " lost grip")
-					_check(worst < 12. and rate < 38., result + " slipped or snapped")
+					_check(worst < .1 and rate < 38., result + " slipped or snapped")
 			actor.free()
 	stage.free()
 

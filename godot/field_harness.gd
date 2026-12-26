@@ -43,6 +43,33 @@ var _grip: Skeleton3D
 var _fingers: Dictionary[Node3D, Transform3D] = {}
 
 
+static func _palm_roots(points: PackedVector3Array, triangles: PackedInt32Array) -> Dictionary:
+	var edges := {}
+	var connected := {}
+	var queue: Array[Vector3] = []
+	for i in range(0, triangles.size(), 3):
+		var a := points[triangles[i]]
+		var b := points[triangles[i + 1]]
+		var c := points[triangles[i + 2]]
+		if maxf(a.y, maxf(b.y, c.y)) <= -.298 or minf(a.y, minf(b.y, c.y)) >= -.251:
+			continue
+		for p: Vector3 in [a, b, c]:
+			if p.y <= -.298 and not connected.has(p):
+				connected[p] = true
+				queue.append(p)
+			if p.y < -.251:
+				if not edges.has(p):
+					edges[p] = []
+				edges[p].append_array([a, b, c])
+	while not queue.is_empty():
+		var point := queue.pop_back() as Vector3
+		for neighbor: Vector3 in edges[point]:
+			if neighbor.y < -.251 and not connected.has(neighbor):
+				connected[neighbor] = true
+				queue.append(neighbor)
+	return connected
+
+
 static func _weighted_grip(source: ArrayMesh) -> ArrayMesh:
 	if source.has_meta(&"_weighted_grip"):
 		var existing: ArrayMesh = source.get_meta(&"_weighted_grip").get_ref()
@@ -55,12 +82,15 @@ static func _weighted_grip(source: ArrayMesh) -> ArrayMesh:
 	for i in source.get_surface_count():
 		var data := source.surface_get_arrays(i)
 		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var roots := _palm_roots(points, data[Mesh.ARRAY_INDEX])
 		var indices := PackedInt32Array()
 		var weights := PackedFloat32Array()
 		indices.resize(points.size() * 4)
 		weights.resize(points.size() * 4)
 		for j in points.size():
-			var bend := smoothstep(.251, .298, -points[j].y)
+			var bend := float(points[j].y <= -.298)
+			if roots.has(points[j]):
+				bend = smoothstep(.251, .298, -points[j].y)
 			indices[j * 4 + 1] = 1
 			weights[j * 4] = 1. - bend
 			weights[j * 4 + 1] = bend
@@ -89,8 +119,7 @@ func _bind_grip(wrist: MeshInstance3D, center: Vector3) -> void:
 func align_grip(weapon: MeshInstance3D) -> void:
 	var rotation := Quaternion.IDENTITY
 	if weapon.visible and weapon.mesh:
-		var turn := Quaternion(Vector3.BACK, weapon.basis.y.normalized())
-		rotation = Quaternion.IDENTITY.slerp(turn, .90)
+		rotation = Quaternion(Vector3.BACK, weapon.basis.y.normalized())
 	_grip.set_bone_pose_rotation(1, rotation)
 	var basis := Basis(rotation)
 	var pivot := weapon.position

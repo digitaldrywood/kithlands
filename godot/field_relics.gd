@@ -284,7 +284,7 @@ func animate(
 				rest = Vector3(1.08, .1, -.11)
 				peak = Vector3(1.72, .18, -.16)
 			"Icebrand":
-				rest = Vector3(.83, .15, -.71)
+				rest = Vector3(.94, .15, -.71)
 				peak = Vector3(2.92, 0., -.47)
 			"Nightfall":
 				peak = Vector3(2.84, 0., -.34)

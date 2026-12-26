@@ -32,11 +32,47 @@ func _initialize() -> void:
 				failed += 1
 			elif not _measure(wrist, id + " " + side):
 				failed += 1
+			elif side == "R" and not _rigid_trim(wrist.mesh, id):
+				failed += 1
 			elif not _bracer_lifetime(wrist.mesh, side == "R"):
 				push_error(id + " Wrist" + side + " failed bracer mesh reuse or release")
 				failed += 1
 		model.free()
 	quit(int(failed > 0))
+
+
+func _rigid_trim(source: ArrayMesh, id: String) -> bool:
+	var mesh := HARNESS._weighted_grip(source)
+	var cuff := 0
+	for surface in mesh.get_surface_count():
+		if mesh.surface_get_material(surface).resource_name != "steel":
+			continue
+		var arrays := mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var edges := {}
+		var bend := {}
+		var seen := {}
+		for i in vertices.size():
+			edges[vertices[i]] = []
+			bend[vertices[i]] = weights[i * 4 + 1]
+		for i in range(0, indices.size(), 3):
+			for j in 3:
+				edges[vertices[indices[i + j]]].append(vertices[indices[i + (j + 1) % 3]])
+		for v: Vector3 in edges:
+			if seen.has(v):
+				continue
+			var part := _component(v, edges, seen)
+			if part.any(func(p: Vector3): return p.y < -.27) or not part.any(func(p: Vector3): return p.y < -.23):
+				continue
+			cuff += part.size()
+			for point in part:
+				if bend[point] > 0.:
+					push_error(id + " metal cuff bends with the palm at " + str(point))
+					return false
+	print(id, " rigid cuff vertices ", cuff)
+	return cuff > 0
 
 
 func _bracer_lifetime(mesh: ArrayMesh, grip: bool) -> bool:
