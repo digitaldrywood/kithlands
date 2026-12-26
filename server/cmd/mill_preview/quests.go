@@ -102,6 +102,7 @@ func (p pairedVictory) valid(q questDef) bool {
 }
 
 type questDef struct {
+	OriginPartyStart                                              bool
 	RecommendFromSize                                             int
 	AlsoAfter, AlsoVia                                            string
 	PartyGuide                                                    string
@@ -254,6 +255,9 @@ func (f *fieldSession) initQuests(dir string) error {
 	known := map[string]bool{"": true, q.ID: true}
 	inspections := map[string]bool{}
 	for _, q := range f.questBook {
+		if q.OriginPartyStart && (q.RecommendFromSize < 2 || q.After == "" || q.AlsoAfter != "") {
+			return fmt.Errorf("invalid party introduction for %s", q.ID)
+		}
 		if q.RecommendFromSize < 0 || q.RecommendFromSize > len(f.Lineup) || q.RecommendFromSize > 0 && !q.Campaign {
 			return fmt.Errorf("invalid recommendation size for %s", q.ID)
 		}
@@ -1191,6 +1195,9 @@ func (f *fieldSession) alternateComplete(q questDef) bool {
 }
 
 func (f *fieldSession) previousQuest(q questDef) string {
+	if q.OriginPartyStart && (!f.done(q.After) || f.Marks["direct:"+q.ID] > 0) {
+		return ""
+	}
 	if f.alternateComplete(q) && (!f.done(q.After) || f.Marks["introduced:"+q.ID] > 0) {
 		return q.AlsoAfter
 	}
@@ -1198,7 +1205,24 @@ func (f *fieldSession) previousQuest(q questDef) string {
 }
 
 func (f *fieldSession) questUnlocked(q questDef) bool {
-	return f.done(q.After) || f.alternateComplete(q)
+	if f.done(q.After) || f.alternateComplete(q) {
+		return true
+	}
+	if !q.OriginPartyStart {
+		return false
+	}
+	if f.done(q.ID) || f.Marks["accepted:"+q.ID] > 0 {
+		return true
+	}
+	if f.Progress.Size < q.RecommendFromSize || f.activeLevel() < q.Level {
+		return false
+	}
+	for _, hero := range f.Lineup[:f.Progress.Size] {
+		if hero == "" || !f.completedOrigin(hero) {
+			return false
+		}
+	}
+	return true
 }
 
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
@@ -1954,6 +1978,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			f.beginInspection(q)
 			if q.LegacyQuality > 0 {
 				f.questItem("terms:"+q.ID, 1)
+			}
+			if q.OriginPartyStart && !f.done(q.After) {
+				f.questItem("direct:"+q.ID, 1)
 			}
 			f.questItem("accepted:"+q.ID, 1)
 			f.finishInspections(q)

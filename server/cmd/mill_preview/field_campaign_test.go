@@ -636,12 +636,76 @@ func ferryApproach(t *testing.T, path string, wait int, basic bool) (bool, int) 
 	return f.Marks["paired:night_ferry"] > 0, c.low
 }
 
-func TestNightFerryJourney(t *testing.T) {
+func TestFirstPartyCrossing(t *testing.T) {
+	for _, seed := range ferrySeeds() {
+		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {
+			firstPartyCrossing(t, seed)
+		})
+	}
+}
+
+func firstPartyCrossing(t *testing.T, seed int64) {
+	f, path := pilgrimWorld(t, seed, "alden")
+	p := &pilgrimage{
+		campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
+		path:     path, prepared: true,
+	}
+	p.turn("guide:seen")
+	p.origins([3]string{"alden", "rook", "mira"})
+	p.refit()
+	p.visit("warden")
+	p.checkpoint("Party at Elin")
+	if out := os.Getenv("KITHLANDS_FIRST_PARTY"); seed == 2048 && out != "" {
+		if err := os.Link(path, out); err != nil {
+			t.Fatal(err)
+		}
+	}
+	v := p.f.frame(false)
+	if v.Guidance != "night_ferry" || len(v.Nearby) == 0 || v.Nearby[0].ID != "warden" {
+		p.fail(fmt.Sprintf("expected ferry prompt at Elin, guidance=%q nearby=%v", v.Guidance, v.Nearby))
+	}
+	p.turn("use:" + v.Nearby[0].ID)
+	if p.v.Council == nil || p.v.Council.Selected != "night_ferry" || p.f.Marks["accepted:night_ferry"] > 0 {
+		p.fail(fmt.Sprintf("party introduction pin=%q card=%+v", p.f.Pinned, p.v.Council))
+	}
+	p.turn("reply:accept:night_ferry")
+	if p.f.Pinned != "night_ferry" || p.f.Marks["accepted:night_ferry"] != 1 {
+		p.fail("missing ferry acceptance")
+	}
+	p.checkpoint("Direct ferry")
+	for _, q := range p.f.questBook {
+		if q.ID == "night_ferry" {
+			p.followPatrol(q)
+		}
+	}
+	p.claim("night_ferry")
+	p.checkpoint("Landing cleared")
+	if p.wipes > 0 || !p.f.done("night_ferry") || p.f.done("letter") || p.f.Marks["accepted:letter"] > 0 {
+		p.fail("direct route required a wipe or awarded the solo quest")
+	}
+	for _, id := range []string{"letter", "mine"} {
+		if !slices.ContainsFunc(p.f.frame(false).Quests, func(row journalEntry) bool { return row.ID == id && row.Offer }) {
+			p.fail("missing offer " + id)
+		}
+	}
+	p.refit()
+	p.patrolQuests("mine")
+	p.checkpoint("Quarry without the crossings")
+	if p.wipes > 0 || p.f.done("watch") || p.f.done("letter") {
+		p.fail("direct route failed at quarry")
+	}
+}
+
+func ferrySeeds() []int64 {
 	seeds := []int64{2048}
 	if os.Getenv("KITHLANDS_FERRY_SAVINGS") == "1" {
 		seeds = append(seeds, 2049, 2050, 42, 13, 97)
 	}
-	for _, seed := range seeds {
+	return seeds
+}
+
+func TestNightFerryJourney(t *testing.T) {
+	for _, seed := range ferrySeeds() {
 		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {
 			nightFerryJourney(t, seed)
 		})

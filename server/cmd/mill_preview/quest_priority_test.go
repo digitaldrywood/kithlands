@@ -224,7 +224,6 @@ func TestTrackedSpeakerByForge(t *testing.T) {
 	f := fresh(t)
 	at := point{-25.645, -3.775}
 	f.warp(at)
-	f.Pinned = "letter"
 	check := func(want string) {
 		t.Helper()
 		v := f.frame(false)
@@ -234,6 +233,8 @@ func TestTrackedSpeakerByForge(t *testing.T) {
 			t.Fatalf("expected %s first with forge still available, got %v", want, v.Nearby)
 		}
 	}
+	check("smith")
+	f.Pinned = "letter"
 	check("warden")
 	f.HideObjective = true
 	check("smith")
@@ -1094,6 +1095,41 @@ func finishFerryPatrol(t *testing.T, f *fieldSession) {
 	for range 2 {
 		f.questKill(f.foe("ravens"))
 		f.questKill(f.foe("ferry"))
+	}
+}
+
+func TestPartyFerryAfterRecruitment(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.warp(f.place("warden").point)
+	f.Progress.XP = f.rules.Levels[1]
+	for _, id := range f.Lineup {
+		f.questItem("completed_origin:"+id, 1)
+	}
+	if f.questAction("quest:accept:night_ferry") {
+		t.Fatal("direct entry below level three")
+	}
+	f.Progress.XP = f.rules.Levels[2]
+	f.Pinned = "letter"
+	v := pulse(f, fieldCommand{Action: "use:warden"})
+	if v.Council == nil || v.Council.Selected != "letter" || !f.questAction("quest:accept:night_ferry") {
+		t.Fatal("missing choice between pinned solo and party work")
+	}
+	f.unlock("brin")
+	f.warp(f.rules.Spawn)
+	f.swap("brin")
+	if f.Lineup[0] != "brin" || f.completedOrigin("brin") {
+		t.Fatal("expected a replacement with an unfinished origin")
+	}
+	f = reloadOrders(t, f)
+	for range 2 {
+		if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+			return row.ID == "night_ferry" && !row.Offer && row.Previous == ""
+		}) {
+			t.Fatal("direct ferry lost or linked to a later quest")
+		}
+		f.questItem("done:letter", 1)
 	}
 }
 

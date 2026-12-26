@@ -63,8 +63,12 @@ const vaultLead = process.argv.includes("--vault-lead");
 const quarryReturn = vaultLead || process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
+const firstParty = process.argv.includes("--first-party");
 const nightFerry =
-  ferryIntro || ferryReturn || process.argv.includes("--night-ferry");
+  firstParty ||
+  ferryIntro ||
+  ferryReturn ||
+  process.argv.includes("--night-ferry");
 const patrol = nightFerry || process.argv.includes("--patrol");
 const risk = process.argv.includes("--risk");
 const gatheringCheck = ["sprigs", "banks", "watch-chest", "fish-order"].find(
@@ -109,11 +113,13 @@ const keyboard = process.argv.includes("--keyboard") || (risk && !portrait);
 const dir = mkdtempSync(join(root, "client/tmp/council-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
-execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
+const test = firstParty ? "TestFirstPartyCrossing" : "TestCouncilFixture";
+execFileSync("go", ["test", ".", "-run", `^${test}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_FIRST_PARTY: firstParty ? save : "",
     KITHLANDS_COUNCIL_BELLS: vaultDoor
       ? "seal"
       : choir
@@ -2096,7 +2102,9 @@ async function run() {
     await shot("choices");
     assert.equal(card.selected, "night_ferry");
     assert.equal(card.topics[0].id, "night_ferry");
-    assert(card.topics.some((topic) => topic.id === "watch"));
+    const alternative = firstParty ? "letter" : "watch";
+    assert(card.topics.some((topic) => topic.id === alternative));
+    if (firstParty) assert(!card.topics.some((topic) => topic.id === "watch"));
     if (ferryReturn) {
       assert.equal(card.errand.status, "ready");
       if (paired) await shot("landing-ready");

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Straight to Ferry Bank
+
+After three heroes finish their home stories and form a level 3 party, Warden Elin offers the night ferry first. The solo letter remains available. Accepting the crossing preserves the route across party changes and reloads. Pressing F on approach previously [opened the forge](proofs/expedition-direct-vbDtfkHN/forge.webp). Elin now takes priority there. Step up to the forge to craft.
+
+Run TestFirstPartyCrossing in server/cmd/mill_preview. Six seeded trios recruited from scratch reached level 5 through the quarry without completing the solo letter or watch. No one fell. Minimum health ranged from 62% to 68% with active play. Compare passive parties before calling difficulty settled. Run client/e2e/expedition-council.mjs with the preview port, alden, --first-party and either [--keyboard](proofs/expedition-direct-vbDtfkHN/desktop.webp) or [--portrait](proofs/expedition-direct-vbDtfkHN/portrait.webp) to check the offer and pinned route in Chrome.
+
 ## December 26 · Clearance behind the shield
 
 Oren’s Stonebreaker had only 20.1 mm between the glove and the shield board. The harness now allows extra depth for hands larger than the base size and keys the shield mesh by that depth. The grip stays in the same place as the board moves. [Oren carrying and raising the shield](proofs/expedition-guardfit-vbDtfkHN/oren.webp) shows the face, edge and brackets.

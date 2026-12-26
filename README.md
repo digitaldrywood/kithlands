@@ -12,6 +12,8 @@ Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1cal
 Each hero has four or five choices. You start at level one, earn a new move at
 level two and learn your group specialty at level four with three heroes.
 
+Once all three heroes have finished their homeland stories, take your level 3 party to Warden Elin. Press **F** to [take the night ferry quest](docs/proofs/expedition-direct-vbDtfkHN/desktop.webp) and head to Ferry Bank. You can leave the solo letter for later.
+
 Press **P** for the [spellbook](docs/proofs/expedition-grimoire-1JScPbhp/spells.webp). Pick a hero portrait and select a spell to see its effect, cost, cooldown and unlock requirements. **Class tree** follows the signature ability through upgrades and two possible techniques. **Training** shows XP milestones and **Lessons** shows council choices. [Compare all twelve classes](docs/proofs/expedition-spellbook-k9k7nnmK/README.md).
 
 Press **N** for [Talents](docs/proofs/expedition-branches-kbmMAsmu/open.webp). Each class has three tabs with 18 talents apiece. Earn your first point at 24 training XP from combat or quests. Each level from 2 through 15 gives you a point, with extra points between levels for a total of 51. At [level 5](docs/proofs/expedition-interrupt-5HmxQKVJ/five.webp), you have four points to spend. Vanguard’s strike bonus rises from 2% to 10% over five ranks. At full rank, a strike that normally deals 10 damage deals 11, and a strike worth 500 deals 550. At camp, hover to inspect and click a green icon to buy one rank. On touchscreens, tap to inspect, then tap **Train rank**. A gold border means the talent is complete.

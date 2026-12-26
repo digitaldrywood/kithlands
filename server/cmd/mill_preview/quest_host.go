@@ -237,7 +237,12 @@ func (f *fieldSession) preferTrackedSpeaker(v *fieldFrame) {
 		speaker = strings.TrimPrefix(v.Story.Action, "use:")
 	} else {
 		for _, q := range v.Quests {
-			if q.ID == v.Guidance && !q.Done && (q.Ready || q.ID == v.Pinned) {
+			if q.ID != v.Guidance || q.Done {
+				continue
+			}
+			nearest := f.place(v.Nearby[0].ID)
+			byForge := nearest.Kind == "forge" && f.anchor().dist(nearest.point) > interactionReach/2
+			if q.Ready || q.ID == v.Pinned || q.Offer && q.Recommended && byForge {
 				speaker = q.Speaker
 				if speaker == "" {
 					speaker = strings.TrimPrefix(q.Action, "use:")
