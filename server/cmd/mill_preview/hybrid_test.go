@@ -365,6 +365,7 @@ func TestRangedExchange(t *testing.T) {
 	e := f.foe("watch")
 	f.warp(e.add(point{X: 5.4}))
 	e.Chasing = true
+	e.Hits = 2
 	e.Timer = 1.1
 	f.Target = e.ID
 	f.Attack[0] = 2

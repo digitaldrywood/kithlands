@@ -8,10 +8,12 @@ import (
 
 func TestFrontierClaimReplacement(t *testing.T) {
 	f := tideParty(t)
+	f.awardXP(f.rules.Levels[14] - f.Progress.XP)
 	f.Seed = 152605916633885
 	f.Rescue.Active, f.Rescue.Reckoning = true, true
 	f.Rescue.Index = len(f.rescue.Stages) - 1
 	f.Rescue.Ready = true
+	f.Rescue.Clears = len(f.rescue.Return.Tiers) - 1
 	f.deployFrontier()
 	f.warp(f.place(f.frontierStage().ID).point)
 	prize := f.rescue.Return.Rewards[0]
@@ -20,14 +22,13 @@ func TestFrontierClaimReplacement(t *testing.T) {
 		f.Serial++
 		f.storeGear(old)
 		pulse(f, fieldCommand{Action: "equip:" + old.ID})
-		f.Rescue.Clears++
 	}
 	id := f.wearer(f.tideRing(prize))
 	leader := healer
 	pulse(f, fieldCommand{Leader: &leader})
 	f.openLanding()
 	choice := f.landingCard().Errand.Choices[1]
-	if f.Leader != healer || !strings.Contains(choice.Summary, f.hero(id).Name) || choice.ID != prize.Base || !strings.Contains(choice.Comparison, "-1 power") || !strings.Contains(choice.Comparison, "+1 armor") {
+	if f.Leader != healer || !strings.Contains(choice.Summary, f.hero(id).Name) || choice.ID != prize.Base || !strings.Contains(choice.Comparison, "+1 power") || !strings.Contains(choice.Comparison, "-1 armor") || !strings.Contains(choice.Comparison, "+1 haste") || !strings.Contains(choice.Comparison, "-1 ward") {
 		t.Fatal("replacement loss hidden", choice)
 	}
 	f.Progress.XP = f.rules.Levels[7]
@@ -58,6 +59,7 @@ func TestFrontierClaim(t *testing.T) {
 				r.Index = len(plan.Stages) - 1
 				r.Reckoning = true
 				r.Clears = tier - 1
+				f.awardXP(max(0, f.rules.Levels[plan.Return.Tiers[tier-1].Level-1]-f.Progress.XP))
 				gold, xp, gear = plan.Return.Gold, plan.Return.XP, 1
 			}
 			f.deployFrontier()
@@ -183,7 +185,7 @@ func TestFrontierClaim(t *testing.T) {
 				}
 				p2, a2, m2, h2, w2 := f.heroBonuses(id, f.gearLoadout(id))
 				change := gearChange{Power: p2 - p, Armor: a2 - a, Mana: m2 - m, Haste: h2 - h, Ward: w2 - w}
-				if f.Serial != serial+1 || item.Level != 10 || item.Name != preview.Name || !strings.Contains(preview.Summary, item.Role) || item.Icon != preview.Icon || rewardComparison(&change) != preview.Comparison || item.TemplateID != prize.Base || !strings.HasPrefix(item.Name, prize.Name) {
+				if f.Serial != serial+1 || item.Level != plan.Return.Tiers[tier-1].Level || item.Name != preview.Name || !strings.Contains(preview.Summary, item.Role) || item.Icon != preview.Icon || rewardComparison(&change) != preview.Comparison || item.TemplateID != prize.Base || !strings.HasPrefix(item.Name, prize.Name) {
 					t.Fatalf("wrong tide prize %+v", item)
 				}
 			}

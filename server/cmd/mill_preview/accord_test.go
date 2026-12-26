@@ -526,7 +526,7 @@ func TestGuardianVictoryNotice(t *testing.T) {
 					t.Fatal("preview spent rested XP")
 				}
 				f.HideObjective = hide
-				f.Progress.Wins = 2
+				f.economy.Drops.Ordinary.Potion = 10000
 				potions := f.count("potion")
 				before, coins := f.Progress.XP, f.Gold
 				f.hit(e, 0, e.MaxHP*10, "link")
