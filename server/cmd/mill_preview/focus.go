@@ -1,6 +1,9 @@
 package main
 
-import "strconv"
+import (
+	"slices"
+	"strconv"
+)
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
@@ -29,7 +32,28 @@ type focusQuest struct {
 	Goal  int    `json:"goal"`
 }
 
-func (f *fieldSession) focusCredit(e *foeState) *focusQuest {
+func (f *fieldSession) patrolCredit(q questDef, e *foeState, assists []string) focusQuest {
+	if pair := q.PairedVictory; pair != nil && slices.Contains(q.Patrols, e.ID) && f.progress(q) < q.Goal {
+		if e.PairedQuest == q.ID && e.Chasing {
+			return focusQuest{pair.Preview, 1, 2}
+		}
+		if f.progress(q)+1 < q.Goal {
+			for _, id := range q.Patrols {
+				if id == e.ID {
+					continue
+				}
+				partner := f.foe(id)
+				if slices.Contains(assists, id) || e.Chasing && partner != nil && partner.Chasing {
+					return focusQuest{pair.Preview, 0, 2}
+				}
+			}
+		}
+	}
+	count, goal := f.patrolQuota(q, e.ID)
+	return focusQuest{q.Name, count, goal}
+}
+
+func (f *fieldSession) focusCredit(e *foeState, assists ...string) *focusQuest {
 	if f.HideObjective {
 		return nil
 	}
@@ -87,15 +111,12 @@ func (f *fieldSession) focusCredit(e *foeState) *focusQuest {
 			} else if f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
 				continue
 			}
-			count, goal := f.progress(q), q.Goal
+			credit := focusQuest{q.Name, f.progress(q), q.Goal}
 			if len(q.Patrols) > 0 {
-				count, goal = f.patrolQuota(q, e.ID)
-				if q.PairedVictory != nil && e.PairedQuest == q.ID && e.Chasing {
-					count, goal = 1, 2
-				}
+				credit = f.patrolCredit(q, e, assists)
 			}
-			if count < goal {
-				match = &focusQuest{q.Name, count, goal}
+			if credit.Count < credit.Goal {
+				match = &credit
 				if f.Pinned == q.ID {
 					return match
 				}
@@ -246,18 +267,22 @@ func (f *fieldSession) describeAutoHeal(frame *fieldFrame) {
 }
 
 func (f *fieldSession) focusReadout() *focusReadout {
-	e := f.foe(f.Target)
+	i, e := f.liveFoe(f.Target)
 	if e == nil {
 		return nil
 	}
 	here := f.anchor()
 	view := &focusReadout{
 		Scouting:  e.ID == f.Scouting && !e.Chasing,
-		Quest:     f.focusCredit(e),
 		ShotReach: f.basicSpec(e.fieldEnemy).Reach, Elite: f.elite(e),
 		Distance: e.dist(here), Reach: f.attackReach(f.Leader),
 		Clear: f.mesh.clear(e.point, here), Closing: f.engaging == e.ID,
 	}
+	if !e.Chasing && i < len(f.world.Patrols) && f.world.Patrols[i].ID == e.ID && !f.wardedPatrol(e) {
+		view.Detection = f.detectionRange(e.ID, f.world.Patrols[i].Group, f.combatSpec(e.fieldEnemy).Aggro)
+		view.AssistIDs, view.ApproachRisk = f.patrolAssistIDs(i)
+	}
+	view.Quest = f.focusCredit(e, view.AssistIDs...)
 	f.describeAutoAction(view, e)
 	// Ground casts have committed to a position. A current threat target
 	// would point to the wrong party member after a dodge or taunt.

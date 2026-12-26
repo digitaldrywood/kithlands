@@ -40,7 +40,11 @@ func _run() -> void:
 				assert(slots[slot] == target.creature)
 				assert(ART.patrol_slot(patrol) == -1)
 	assert(slots.size() == ART.PATROLS.size())
-	assert(ART.patrol_sheet.get_size() == Vector2(384, 192))
+	for id in ART.QUARRY_GUARDS:
+		var guard := {"id": id, "kind": "goblin", "variant": "quarry"}
+		assert(ART.patrol_slot(guard) == samples.size())
+		samples.append(guard)
+	assert(ART.patrol_sheet.get_size() == Vector2(480, 192))
 	assert(ART.quarry_sheet.get_size() == Vector2(480, 192))
 	var stage := SubViewport.new()
 	stage.size = Vector2i(samples.size() * 64, 192)
@@ -66,7 +70,7 @@ func _run() -> void:
 			var normal := image.get_region(Rect2i(pos + Vector2i(0, 128), size)).get_data()
 			assert(patrol != normal)
 			assert(rare == normal)
-	print("Checked %d patrol portraits and rare hunt fallbacks" % slots.size())
+	print("Checked %d patrol portraits and rare hunt fallbacks" % samples.size())
 	quit()
 
 

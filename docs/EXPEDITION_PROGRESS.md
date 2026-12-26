@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Reading the quarry patrol
+
+From the [western approach](proofs/expedition-lookouts-vbDtfkHN/approach.webp), selecting the Hoist Rigger showed “Both in one fight” with one possible assist. The target panel uses the existing patrol warning. A blocked sightline or a guard moving away can change the pull. The regular tracker still counts four separate defeats. [Red feathers](proofs/expedition-lookouts-vbDtfkHN/sling.webp) identify the sling and a [brass lamp](proofs/expedition-lookouts-vbDtfkHN/cart.webp) identifies the falling cart. These are isolated level five Chrome captures with staged guard positions. The [Godot pose study](proofs/expedition-lookouts-vbDtfkHN/guards.webp) uses the same Blender meshes.
+
+The regular route remains forgiving. On seed 2048 through The second toll the passive trio finished 42 encounters with 38% minimum health and 23 piles in 44 kills. The active trio finished 39 encounters with 68% minimum health and 22 piles in 41 kills. Neither lost a hero. At the paired crossing, the same level five test compositions fell to 3% with basic attacks and 64% with counters. No enemy scales with party size here.
+
+Run make validate-data and make balance-sim. From server, run go vet ./cmd/mill_preview and go test ./cmd/mill_preview -run '^Test(Quarry.*|Focus.*|HuntFromBoss|HuntCatalogue|Patrol.*|ReedWatch.*|LegacySprigDrops|SoloDroverRoad|FieldAdventure)$' -count=1 -v. All 42 top-level tests passed. TestLegacySprigDrops now guarantees coins in its paid case after the previous suite found the seed no longer did so. The two Godot target checks covered ten patrol portraits, rare fallbacks and 26 enemy records. Nine Mac starts passed creation, first quest and reload.
+
 ## December 25 · One fight at the hoist
 
 [Miner Linn](proofs/expedition-rescue-vbDtfkHN/offer.webp) offers two ways to finish The missing shift. Defeat two thieves at each post, or engage both thieves together and win without letting the survivor disengage. A solo hero can attempt either. Victory still requires returning to Linn. There is no bonus item or extra kill XP for using the shortcut.

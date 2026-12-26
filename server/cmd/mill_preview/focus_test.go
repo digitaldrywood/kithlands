@@ -584,3 +584,40 @@ func TestFocusPatrolCredit(t *testing.T) {
 	}
 	t.Fatal("missing patrol")
 }
+
+func TestQuarryPreview(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:watch", 1)
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:mine") {
+		t.Fatal("missing quarry offer")
+	}
+	f.warp(point{24, -36})
+	a, b := f.foe("slate"), f.foe("mine")
+	a.point, b.point = point{23.25, -36}, point{28.5, -35}
+	f.Target = a.ID
+	check := func(name string, count int) {
+		t.Helper()
+		v := f.frame(false)
+		if v.Focus == nil || v.Focus.Quest == nil || *v.Focus.Quest != (focusQuest{name, count, 2}) {
+			t.Fatalf("expected quarry credit %s %d, got %+v", name, count, v.Focus)
+		}
+	}
+	check("Both in one fight", 0)
+	b.X = 34
+	check("The missing shift", 0)
+	b.X = 28.5
+	f.HideObjective = true
+	if f.frame(false).Focus.Quest != nil {
+		t.Fatal("hidden objective shown")
+	}
+	f.HideObjective = false
+	a.Chasing, b.Chasing = true, true
+	f.Target = b.ID
+	check("Both in one fight", 0)
+	f.hit(a, 0, a.HP+100, "attack")
+	check("Both in one fight", 1)
+	b.disengage()
+	b.Returning = false
+	check("The missing shift", 0)
+}

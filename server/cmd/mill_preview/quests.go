@@ -89,7 +89,7 @@ type questOrderHistory struct {
 }
 
 type pairedVictory struct {
-	Objective, Finish, Success string
+	Preview, Objective, Finish, Success string
 }
 
 type questDef struct {
@@ -256,7 +256,7 @@ func (f *fieldSession) initQuests(dir string) error {
 		if q.Evidence != nil && (q.Evidence.CoachDiscount < 0 || slices.ContainsFunc(f.wild.Coaches, func(r coachRoute) bool { return q.Evidence.CoachDiscount >= r.Fare })) {
 			return fmt.Errorf("invalid coach discount for %q", q.ID)
 		}
-		if pair := q.PairedVictory; pair != nil && (len(q.Patrols) != 2 || q.Goal <= 2 || pair.Objective == "" || pair.Finish == "" || pair.Success == "") {
+		if pair := q.PairedVictory; pair != nil && (len(q.Patrols) != 2 || q.Goal <= 2 || pair.Preview == "" || pair.Objective == "" || pair.Finish == "" || pair.Success == "") {
 			return fmt.Errorf("invalid paired victory for %q", q.ID)
 		}
 		if !q.validEvidence() {
@@ -734,11 +734,16 @@ func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
 		return q.PairedVictory.Finish
 	}
 	name := f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name
-	if site.dist(f.anchor()) <= 12 && f.hostStatus(q) == "active" {
-		id := q.Patrols[0]
-		if site.ID == q.Alternate {
-			id = q.Patrols[1]
+	id := q.Patrols[0]
+	if site.ID == q.Alternate {
+		id = q.Patrols[1]
+	}
+	if q.PairedVictory != nil {
+		if e := f.foe(id); e != nil {
+			name = e.Name
 		}
+	}
+	if site.dist(f.anchor()) <= 12 && f.hostStatus(q) == "active" {
 		if wait := f.patrolReturn(id); wait != "" {
 			return wait
 		}

@@ -340,10 +340,17 @@ func targets(out: String) -> void:
 				var slot := portraits.patrol_slot(info)
 				assert(slot >= 0 and entries[slot].is_empty())
 				entries[slot] = info
+		var quarry := ProjectSettings.globalize_path("res://../shared/field_world.json")
+		var field: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(quarry))
+		for id in portraits.QUARRY_GUARDS:
+			for guard in field.patrols:
+				if guard.id == id:
+					entries.append({"id": id, "kind": guard.kind, "variant": "quarry", "livery": guard.livery})
+		assert(entries.size() == portraits.PATROLS.size() + portraits.QUARRY_GUARDS.size())
 	else:
 		for kind in portraits.FAMILIES:
 			entries.append({"kind": kind, "id": "study"})
-	var columns := 4 if regional or homelands else 5
+	var columns := 4 if homelands else 5
 	var atlas := Image.create(columns * 96, 96 * ceili(entries.size() / float(columns)), false, Image.FORMAT_RGBA8)
 	for slot in entries.size():
 		var info := entries[slot]
@@ -363,7 +370,7 @@ func targets(out: String) -> void:
 		lens.size = float(SIZE[kind][0]) * actor.rig.scale.y
 		lens.position = point + Vector3(3., 1.2, 5.)
 		lens.look_at(point)
-		var frame: Vector3 = views[kind]
+		var frame: Vector3 = Vector3(73, 42, 98) if info.get("variant") == "quarry" else views[kind]
 		lens.translate_object_local(Vector3(frame.x - 76, 76 - frame.y, 0) * lens.size / 152.)
 		lens.size *= frame.z / 152.
 		await process_frame

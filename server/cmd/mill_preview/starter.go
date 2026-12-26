@@ -335,7 +335,7 @@ func (f *fieldSession) initStories(dir string) error {
 				if f.earlyStoryPatrol(d, j) && (name == "" || !strings.Contains(step[1], name)) {
 					return fmt.Errorf("missing target name in %s step %d", d.ID, j)
 				}
-				f.world.Patrols = append(f.world.Patrols, patrol{storyName: name, Opener: d.Openers[j], storyGuardian: j == sentinel, point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
+				f.world.Patrols = append(f.world.Patrols, patrol{Name: name, Opener: d.Openers[j], storyGuardian: j == sentinel, point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
 				prop = "trail"
 			}
 			name := step[1]

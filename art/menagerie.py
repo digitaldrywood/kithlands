@@ -2,7 +2,7 @@
 
 Blender -b --factory-startup --python-exit-code 1 -P art/menagerie.py
 Only additional geometry ships. Author in rest space, export in bone space.
-Regenerate after any change to contract, hunt, chronicle, Far Roads or Ninth Lock livery.
+Regenerate after any change to contract, patrol, hunt, chronicle, Far Roads or Ninth Lock livery.
 """
 
 import json
@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nocturnes import Piece, V, X, Y, Z, blend, emit, parts
-from reliquary import NECK, band, finish, fit_cowl, studs
+from reliquary import NECK, band, finish, fit_cowl, profile, studs
 from starter_hounds import hounds, rare_hounds
 from starter_marsh import marsh, rare_marsh
 from starter_raiders import raiders, rare_raiders
@@ -711,6 +711,10 @@ def road_coats():
         for region in regions
         for target in region["hunt"]["targets"]
     }
+    patrols = json.loads(data.with_name("field_world.json").read_text())["patrols"]
+    for patrol in patrols:
+        if patrol["id"] in ("slate", "mine"):
+            colors[patrol["id"], patrol["kind"]] = patrol["livery"]
     existing = {p.name.split("_")[0] for p in parts}
     if len(set(colors.values())) != len(colors) or any(
         "E" + color in existing for color in colors.values()
@@ -726,6 +730,7 @@ def road_coats():
     road_bats(joint)
     road_goblins(joint)
     road_oozes(joint)
+    quarry_goblins(joint)
     for mesh in parts[first:]:
         mesh.pivot = V((0, 0, 0))
 
@@ -888,6 +893,88 @@ def road_goblins(joint):
             "705228" if i % 2 else "886c3c",
             "473725",
         )
+
+
+def quarry_goblins(joint):
+    scout = joint("slate", "goblin", "Cowl", NECK)
+    profile(
+        scout,
+        [
+            (1.268, 0.03, 0.318, 0.322, "39211b"),
+            (1.279, 0.03, 0.336, 0.337, "ae6237"),
+            (1.335, 0.03, 0.336, 0.338, "74341e"),
+            (1.363, 0.03, 0.321, 0.323, "c38048"),
+        ],
+        24,
+    )
+    studs(scout, (0, 1.306, 0.03), 0.335, 0.337, 0.012, 14, "c59a62")
+    socket = V((0.279, 1.308, 0.221))
+    for offset, tip, shade in [
+        ((0.054, 0.29, -0.048), (0.356, 1.874, -0.226), "eb713c"),
+        ((0.148, 0.18, -0.117), (0.568, 1.633, -0.307), "ae3c24"),
+    ]:
+        bend = socket + V(offset)
+        end = V(tip)
+        taper(
+            scout,
+            [
+                (socket, 0.018, 0.009),
+                (socket.lerp(bend, 0.56), 0.053, 0.021),
+                (bend, 0.084, 0.026),
+                (bend.lerp(end, 0.58), 0.056, 0.016),
+                (end, 0.004, 0.003),
+            ],
+            "842119",
+            shade,
+            n=6,
+        )
+        horn(
+            scout,
+            [(socket, 0.013), (bend + Z * 0.023, 0.009), (end, 0.002)],
+            "6b3220",
+            "ffd08a",
+        )
+    scout.oval("583422", socket, 0.069, 0.083, 0.061, 9)
+    scout.line("e2a655", socket, socket + V((0.051, 0, 0.051)), 0.039, 0.029, 6, 1)
+    fit_cowl(scout)
+
+    miner = joint("mine", "goblin", "Cowl", NECK)
+    profile(
+        miner,
+        [
+            (1.266, 0.035, 0.323, 0.334, "453321"),
+            (1.282, 0.044, 0.379, 0.389, "81512a"),
+            (1.303, 0.044, 0.379, 0.389, "edbc67"),
+            (1.319, 0.032, 0.343, 0.345, "99602b"),
+            (1.367, 0.028, 0.334, 0.336, "ac722e"),
+            (1.451, 0.012, 0.301, 0.309, "c28b3a"),
+            (1.54, -0.014, 0.219, 0.225, "d9a550"),
+            (1.596, -0.019, 0.105, 0.114, "a77839"),
+            (1.61, -0.019, 0.014, 0.014, "e7b960"),
+        ],
+        24,
+        1,
+    )
+    band(miner, "47321e", (0, 1.357, 0.03), 0.335, 0.337, 0.022)
+    studs(miner, (0, 1.357, 0.03), 0.352, 0.354, 0.014, 12)
+    lamp = V((0, 1.434, 0.391))
+    miner.line("433826", lamp - Z * 0.153, lamp, 0.109, 0.118, 12, 1)
+    band(miner, "e1ad5c", lamp, 0.102, 0.102, 0.017, n=16, vertical=True)
+    miner.oval("ffe596", lamp, 0.087, 0.087, 0.052, 12, 2)
+    for side in (-1, 1):
+        guard = lamp + X * side * 0.033
+        miner.sweep(
+            [
+                (guard - Y * 0.102, 0.011, 0.011),
+                (guard - Y * 0.051 + Z * 0.054, 0.009, 0.009),
+                (guard + Y * 0.051 + Z * 0.054, 0.009, 0.009),
+                (guard + Y * 0.102, 0.011, 0.011),
+            ],
+            "5b412a",
+            6,
+            1,
+        )
+    fit_cowl(miner)
 
 
 def road_oozes(joint):

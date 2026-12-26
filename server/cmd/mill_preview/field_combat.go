@@ -51,12 +51,18 @@ func (f *fieldSession) patrolAssistIDs(i int) ([]string, bool) {
 }
 
 func (f *fieldSession) foe(id string) *foeState {
+	_, e := f.liveFoe(id)
+	return e
+}
+
+func (f *fieldSession) liveFoe(id string) (int, *foeState) {
 	for i := range f.Foes {
-		if f.Foes[i].ID == id && f.Foes[i].HP > 0 && !f.Foes[i].Returning {
-			return &f.Foes[i]
+		e := &f.Foes[i]
+		if e.ID == id && e.HP > 0 && !e.Returning {
+			return i, e
 		}
 	}
-	return nil
+	return -1, nil
 }
 
 var scoutRangeNotice = fmt.Sprintf("No enemies within %.0f m • Move closer to select one", scoutRange)

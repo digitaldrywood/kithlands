@@ -170,8 +170,13 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			if p.storyGuardian {
 				hp = max(hp, f.rules.Origin.GuardianHP)
 			}
-			if p.storyName != "" {
-				spec.Name = p.storyName
+		}
+		if p.Name != "" {
+			spec.Name = p.Name
+		}
+		if p.Livery != "" {
+			if _, err := strconv.ParseUint(p.Livery, 16, 24); err != nil || len(p.Livery) != 6 {
+				return nil, fmt.Errorf("invalid livery for patrol %q", p.ID)
 			}
 		}
 		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
@@ -939,6 +944,12 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Model = spec.Model
 			e.Livery = spec.Livery
 		}
+		if e.Livery == "" && i < len(f.world.Patrols) && f.world.Patrols[i].ID == e.ID {
+			e.Livery = f.world.Patrols[i].Livery
+			if e.Livery != "" {
+				e.Variant = "quarry"
+			}
+		}
 		f.nativeAppearance(&e.fieldEnemy)
 		if coat, ok := f.wild.coats[e.ID]; ok && e.Livery == "" {
 			e.Livery = coat.Livery
@@ -1002,9 +1013,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Aggro = max(e.Aggro, f.reprise.GuardReach)
 		}
 		e.AssistCount = 0
-		if e.ID == f.Target && frame.Focus != nil && !e.Chasing && !f.wardedPatrol(&e) {
-			frame.Focus.Detection = f.detectionRange(e.ID, f.world.Patrols[i].Group, f.combatSpec(e.fieldEnemy).Aggro)
-			frame.Focus.AssistIDs, frame.Focus.ApproachRisk = f.patrolAssistIDs(i)
+		if e.ID == f.Target && frame.Focus != nil {
 			e.AssistCount = len(frame.Focus.AssistIDs)
 		}
 		if liveBlast(&e) && !e.Aftershock {

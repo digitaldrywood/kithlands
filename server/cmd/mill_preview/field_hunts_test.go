@@ -69,7 +69,7 @@ func TestHuntFromBoss(t *testing.T) {
 	}
 	g.warp(rare.point)
 	g.takeLoot(lootID + ":all")
-	if g.count("suncoin") != 1 || g.Hunting["mine"] > 0 || rare.Livery != "" || rare.Name != g.rules.Foes[rare.Kind].Name {
+	if g.count("suncoin") != 1 || g.Hunting["mine"] > 0 || rare.Livery != "" || rare.Name != "Hoist Rigger" {
 		t.Fatal("trophy or ordinary spawn not restored")
 	}
 	g.warp(g.place("distillery").point)

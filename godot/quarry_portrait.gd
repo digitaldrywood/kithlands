@@ -22,6 +22,7 @@ const PATROLS := [
 ]
 
 
+const QUARRY_GUARDS := ["slate", "mine"]
 const HOMELANDS := ["alden", "rook", "mira", "brin", "kest", "fenn", "vara", "oren", "sol"]
 
 
@@ -42,6 +43,9 @@ static func homeland_slot(foe: Dictionary, contract := "") -> int:
 
 
 static func patrol_slot(foe: Dictionary) -> int:
+	if foe.get("variant") == "quarry":
+		var index := QUARRY_GUARDS.find(foe.get("id", ""))
+		return PATROLS.size() + index if index >= 0 else -1
 	if foe.get("variant", "") != "regional":
 		return -1
 	var id: String = foe.get("id", "")

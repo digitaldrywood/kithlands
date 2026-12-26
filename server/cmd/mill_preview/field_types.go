@@ -52,8 +52,9 @@ type patrolTrap struct {
 }
 
 type patrol struct {
-	Trap          *patrolTrap `json:"trap,omitempty"`
-	storyName     string
+	Trap          *patrolTrap  `json:"trap,omitempty"`
+	Name          string       `json:"name,omitempty"`
+	Livery        string       `json:"livery,omitempty"`
 	Opener        *storyStrike `json:"opener,omitempty"`
 	storyGuardian bool
 	Group         string `json:"group,omitempty"`
