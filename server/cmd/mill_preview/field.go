@@ -151,7 +151,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			return nil, fmt.Errorf("invalid patrol %q", p.ID)
 		}
 		if s := p.Opener; s != nil {
-			if s.Cue != "" && (s.Cue != "bolt" || spec.Projectile == "") {
+			if s.Cue != "" && s.Cue != "toll" && (s.Cue != "bolt" || spec.Projectile == "") {
 				return nil, fmt.Errorf("invalid opening cue for %q", p.ID)
 			}
 			if s.Landing != 0 && (s.Travel <= 0 || s.Landing < landingClearance || s.Landing > min(foeMeleeReach, s.Radius)) {
@@ -170,8 +170,10 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if p.AimInside < 0 || p.AimInside > 0 && p.AimInside >= aimRadius {
 			return nil, fmt.Errorf("invalid patrol aim for %q", p.ID)
 		}
-		if s := p.FollowUp; s != nil && s.Cue != "" && (s.Cue != "scatter" || p.Opener == nil || p.Opener.Cue != "bolt") {
-			return nil, fmt.Errorf("invalid follow-up cue for %q", p.ID)
+		if s := p.FollowUp; s != nil && s.Cue != "" {
+			if p.Opener == nil || !(s.Cue == "scatter" && p.Opener.Cue == "bolt" || s.Cue == "toll_shards" && p.Opener.Cue == "toll") {
+				return nil, fmt.Errorf("invalid follow-up cue for %q", p.ID)
+			}
 		}
 		if s := p.FollowUp; s != nil && (s.Impact < 0 || p.Opener == nil || s.Name == "" || s.Name == p.Opener.Name || s.Name == spec.Cast || s.Warning == "" || s.Windup <= 0 || s.Radius <= 0) {
 			return nil, fmt.Errorf("invalid patrol follow-up for %q", p.ID)
@@ -1087,11 +1089,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 							e.CastWarning += fmt.Sprintf(" · -%d mana · Spread to avoid %s", phase.Levy.Mana, r.Name)
 						}
 					}
-					if phase.Rebound != "" {
-						e.CastWarning = phase.Rebound
-						if unguarded {
-							e.ReboundTarget = f.impactName(f.aftershockTarget(&e, point{e.AOEX, e.AOEZ}))
+					if phase.Rebound != "" && unguarded {
+						if e.CastWarning == "" {
+							e.CastWarning = phase.Rebound
 						}
+						e.ReboundTarget = f.impactName(f.aftershockTarget(&e, point{e.AOEX, e.AOEZ}))
 					}
 					break
 				}

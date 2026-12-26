@@ -59,7 +59,8 @@ const watchSupper =
       ? "active"
       : "";
 const paired = process.argv.includes("--paired");
-const quarryReturn = process.argv.includes("--quarry-return");
+const vaultLead = process.argv.includes("--vault-lead");
+const quarryReturn = vaultLead || process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
 const nightFerry =
@@ -2045,8 +2046,9 @@ async function run() {
       receipt.council.replies[leads.indexOf("track:levy")].preview,
       "Lv 5 · Solo if split · Copper turn",
     );
-    const pin = frame((f) => !f.council && f.pinned === "levy");
-    await press(String(leads.indexOf("track:levy") + 1));
+    const next = vaultLead ? "bells" : "levy";
+    const pin = frame((f) => !f.council && f.pinned === next);
+    await press(String(leads.indexOf("track:" + next) + 1));
     const tracked = await pin;
     assert(!tracked.path?.length);
     const leader = receipt.party[receipt.leader];
@@ -2055,13 +2057,14 @@ async function run() {
     for (const id of ["bells", "levy", "watch"]) {
       assert.equal(tracked.quests.find((q) => q.id === id).offer, true);
     }
-    await shot("toll-pin");
+    await shot(vaultLead ? "vault-pin" : "toll-pin");
     const offer = await open();
-    assert.equal(offer.selected, "levy");
+    assert.equal(offer.selected, next);
     assert.equal(offer.errand.status, "offer");
-    await shot("toll-offer");
+    if (vaultLead) assert.match(offer.clue, /ringer at the gate/);
+    await shot(vaultLead ? "vault-offer" : "toll-offer");
     assert.deepEqual(errors, []);
-    console.log("PASS quarry to toll");
+    console.log("PASS quarry to " + (vaultLead ? "vault" : "toll"));
     return;
   }
   if (nightFerry) {

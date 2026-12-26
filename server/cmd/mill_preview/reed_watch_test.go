@@ -742,11 +742,15 @@ func TestStoppedCastEvent(t *testing.T) {
 }
 
 func TestBrokenwatchVolley(t *testing.T) {
-	t.Run("archer", func(t *testing.T) { checkBrokenwatchVolley(t, "archer", "Scattershot") })
-	t.Run("watch", func(t *testing.T) { checkBrokenwatchVolley(t, "watch", "Shrapnel") })
+	t.Run("archer", func(t *testing.T) { checkPatrolVolley(t, "archer", "Scattershot", "bolt", "scatter") })
+	t.Run("watch", func(t *testing.T) { checkPatrolVolley(t, "watch", "Shrapnel", "rockfall", "rockfall") })
 }
 
-func checkBrokenwatchVolley(t *testing.T, id, second string) {
+func TestVaultRinger(t *testing.T) {
+	checkPatrolVolley(t, "drowned", "Brass splinters", "toll", "toll_shards")
+}
+
+func checkPatrolVolley(t *testing.T, id, second, firstCue, secondCue string) {
 	t.Helper()
 	for _, reply := range []string{"guard", "dodge", "interrupt", "moveLate", "guardLate", "ignore"} {
 		t.Run(reply, func(t *testing.T) {
@@ -754,10 +758,6 @@ func checkBrokenwatchVolley(t *testing.T, id, second string) {
 			e := &f.Foes[i]
 			center, radius := point{e.AOEX, e.AOEZ}, e.Radius
 			firstPower := f.announcedPower(e)
-			firstCue, secondCue := "rockfall", "rockfall"
-			if id == "archer" {
-				firstCue, secondCue = "bolt", "scatter"
-			}
 			if cue := f.frame(false).Enemies[i].WindupCue; cue != firstCue {
 				t.Fatal("opening cue", cue, firstCue)
 			}

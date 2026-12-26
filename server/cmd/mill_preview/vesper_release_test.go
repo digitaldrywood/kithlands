@@ -34,6 +34,7 @@ func TestQueenIsolation(t *testing.T) {
 			original.Release = ""
 			original.Impact = 0
 			original.WoundOnHit = false
+			original.Rebound = ""
 			if spec.Phases[j] != original {
 				t.Fatalf("unexpected elite phase at %s: %+v", stage.Patrol, spec.Phases[j])
 			}
@@ -70,6 +71,9 @@ func TestQueenHealingPenalty(t *testing.T) {
 				if (warning == "Unguarded hit · Healing -30% for 4s") != (hp != 50) {
 					t.Fatal("unexpected healing warning", e.Cast, warning)
 				}
+				if hp == 50 && (warning == "" || f.frame(false).Enemies[i].ReboundTarget == "") {
+					t.Fatal("missing echo warning")
+				}
 				duration := e.Remaining
 				if hp == 100 {
 					e.HP = e.MaxHP / 2
@@ -84,14 +88,56 @@ func TestQueenHealingPenalty(t *testing.T) {
 					f.Members[tank].X = e.AOEX + e.Radius + 1
 				}
 				f.advanceFoe(i, duration)
+				echo := hp == 50 && (response == "stand" || response == "dodge")
+				if e.Aftershock != echo || echo && e.Cast != f.rules.Resonance.Name {
+					t.Fatal("unexpected echo", e.Aftershock, e.Cast)
+				}
 				for j, m := range f.frame(false).Party {
 					want := hp != 50 && response != "guard" && response != "interrupt" && (response != "dodge" || j != tank)
-					if (m.Wound > 0) != want || (m.HealLoss > 0) != want || e.Aftershock {
+					if (m.Wound > 0) != want || (m.HealLoss > 0) != want {
 						t.Fatal("unexpected bell impact", j, m.Wound, m.HealLoss, e.Aftershock)
 					}
 				}
 			})
 		}
+	}
+}
+
+func TestQueenEchoTransfer(t *testing.T) {
+	f, e := belfryTrial(t, 6)
+	i := slices.IndexFunc(f.Foes, func(foe foeState) bool { return foe.ID == e.ID })
+	f.Members[tank] = e.add(point{X: 1})
+	f.Members[striker] = e.add(point{X: -4})
+	f.Members[healer] = e.add(point{Z: 5})
+	e.HP, e.Hits, e.Chasing, e.Timer = e.MaxHP/2, 1, true, 0
+	e.Threat[tank] = 100
+	f.Target = e.ID
+	f.advanceFoe(i, .01)
+	view := f.frame(false).Enemies[i]
+	if view.Cast != "Shattered chime" || view.ExposedSlots != 1<<healer || view.ReboundTarget != f.Company[striker].Name {
+		t.Fatal("wrong echo prediction", view.Cast, view.ExposedSlots, view.ReboundTarget)
+	}
+	f.Members[striker] = e.point
+	view = f.frame(false).Enemies[i]
+	if view.ReboundTarget != f.Company[tank].Name {
+		t.Fatal("echo did not follow the farthest hero", view.ReboundTarget)
+	}
+	spot := f.Members[tank]
+	f.advanceFoe(i, e.Remaining)
+	if !e.Aftershock || e.Cast != f.rules.Resonance.Name || (point{e.AOEX, e.AOEZ}) != spot {
+		t.Fatal("echo missed the announced position", e.fieldCast)
+	}
+	f = reloadOrders(t, f)
+	e = &f.Foes[i]
+	if !e.Aftershock || (point{e.AOEX, e.AOEZ}) != spot {
+		t.Fatal("lost echo on reload")
+	}
+	f.Members[striker] = f.Members[healer]
+	f.Members[tank] = f.Members[healer]
+	hp := f.Progress.HP
+	f.advanceFoe(i, e.Remaining)
+	if hp != f.Progress.HP || liveBlast(e) {
+		t.Fatal("moving out of the echo failed", hp, f.Progress.HP)
 	}
 }
 

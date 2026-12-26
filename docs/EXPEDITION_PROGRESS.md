@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · The cracked bell
+
+Linn warns about the Vault Ringer in [landscape](proofs/expedition-chime-vbDtfkHN/offer2752.webp) and [portrait](proofs/expedition-chime-vbDtfkHN/offer2753.webp). An unguarded [False chime](proofs/expedition-chime-vbDtfkHN/2752shot.webp) breaks the bell into [Brass splinters](proofs/expedition-chime-vbDtfkHN/2752wide.webp). The level five gate patrol still has 134 HP and ordinary loot.
+
+The Queen’s [Shattered chime](proofs/expedition-chime-vbDtfkHN/2756shot.webp) hit Mira, sending the [Aftershock](proofs/expedition-chime-vbDtfkHN/2756wide.webp) to Rook. In separate Chrome runs [Daze](proofs/expedition-chime-vbDtfkHN/2759impact.webp) interrupted the cast and [Bulwark](proofs/expedition-chime-vbDtfkHN/2760impact.webp) reduced the hit to nine and [prevented the echo](proofs/expedition-chime-vbDtfkHN/2760wide.webp). TestQueenEchoTransfer checks that the warning tracks the farthest ally until impact, then locks the next circle in place across a reload. Confluence elites keep their original attacks.
+
+The gate change shifted the timing enough for the basic attack party to beat the Queen on the direct ferry route. With the echo, they wiped and then won after reclaiming their bodies and using manual skills. Active and delayed players cleared the route without deaths. TestFieldBelfryTeams exercised 108 level six fights. All 27 lineups won with active counters and all 27 with delayed responses. Four active runs reached 1% health. Seven won in the uncountered run. TestFieldCampaign and TestFieldCampaignRelaxed reached Confluence after 173 and 175 encounters with zero downs. Human timing remains unverified.
+
+From server, run `KITHLANDS_FERRY_VAULT=1 go test ./cmd/mill_preview -count=1 -timeout=20m -run '^Test(NightFerryJourney|FieldCampaign|FieldCampaignRelaxed|FieldBelfryTeams|VaultRinger|Queen.*)$' -v`. Data validation, balance simulation, Go vet, Prettier, nine Mac starts and reloads and the local web pack comparison passed. In client/e2e/expedition-council.mjs use --vault-lead with --keyboard --paired or --portrait.
+
 ## December 26 · Saving mana on takeover
 
 When a player takes over a healer during combat, an automatic heal now needs to restore at least half its potential amount unless it can save someone from a lethal cast. The focus action and patient timer use that same decision. Solo healing, companion settings and healing after battle keep their existing behavior.

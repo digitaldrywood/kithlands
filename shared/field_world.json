@@ -212,7 +212,9 @@
       }},
     {"id":"quarry","kind":"bat","x":49,"z":-34,"to_x":56,"to_z":-36,"level":5},
     {"id":"saddle","kind":"slime","x":32,"z":-55,"to_x":22,"to_z":-54,"level":4},
-    {"id":"drowned","kind":"boss","x":62,"z":-51,"to_x":57,"to_z":-52,"level":5}
+    {"id":"drowned","kind":"boss","name":"Vault Ringer","x":62,"z":-51,"to_x":57,"to_z":-52,"level":5,
+      "opener":{"name":"False chime","cue":"toll","warning":"Guard or step out to stop the bell shattering.","windup":2.3,"radius":2.6,"reach":7,"recovery":1.55},
+      "followUp":{"name":"Brass splinters","cue":"toll_shards","warning":"Clear the wider ring before the brass falls.","windup":1.9,"radius":3,"impact":3}}
   ],
   "decor": [
     {"kind":"Crossing","x":0,"z":-36},
