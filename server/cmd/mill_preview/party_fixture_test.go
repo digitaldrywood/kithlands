@@ -291,7 +291,7 @@ func writeFallFixture(t *testing.T, path, kind string) {
 	crew.awardXP(crew.rules.Levels[5])
 	crew.rest(&crew.Progress)
 	id := prepareFall(t, crew, kind)
-	crew.Seed = 2
+	crew.Seed = 13
 	if err := crew.save(path); err != nil {
 		t.Fatal(err)
 	}

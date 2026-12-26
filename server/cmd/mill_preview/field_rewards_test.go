@@ -526,24 +526,38 @@ func TestWildlifeCoins(t *testing.T) {
 	f.Seed = 85481
 	bat := f.foe("mill_bat")
 	spec := f.rules.Foes[bat.Kind]
-	paid := 0
-	for n := 1; n <= 100000; n++ {
-		f.Progress.Wins = n
-		gold := f.corpseGold(bat, spec)
-		if gold != f.corpseGold(bat, spec) {
-			t.Fatal("coin roll changed on replay")
+	for _, trial := range []struct {
+		kind  string
+		every int
+	}{
+		{"bat", 3}, {"slime", 3}, {"wolf", 3}, {"goblin", 2},
+	} {
+		enemy := *bat
+		enemy.Kind = trial.kind
+		rule := f.rules.Foes[trial.kind]
+		paid := 0
+		const kills = 100000
+		for n := 1; n <= kills; n++ {
+			f.Progress.Wins = n
+			gold := f.corpseGold(&enemy, rule)
+			if gold != f.corpseGold(&enemy, rule) {
+				t.Fatal("coin roll changed on replay", trial.kind)
+			}
+			switch gold {
+			case 0:
+			case trial.every * rule.Gold:
+				paid++
+			default:
+				t.Fatal("unexpected payout", trial.kind, gold)
+			}
+			if n%trial.every == 0 && paid != n/trial.every {
+				t.Fatal("uneven coin distribution", trial.kind, n, paid)
+			}
 		}
-		switch gold {
-		case 0:
-		case 2 * spec.Gold:
-			paid++
-		default:
-			t.Fatal("unexpected payout", gold)
+		t.Logf("%s %d payouts in %d kills", trial.kind, paid, kills)
+		if paid < kills/trial.every || paid > (kills+trial.every-1)/trial.every {
+			t.Fatal("unexpected frequency", trial.kind, paid)
 		}
-	}
-	t.Logf("%d payouts in 100000 kills", paid)
-	if paid < 49000 || paid > 51000 {
-		t.Fatal("unexpected frequency", paid)
 	}
 	f.Hunting = map[string]int{bat.ID: 1}
 	if f.corpseGold(bat, spec) != spec.Gold {

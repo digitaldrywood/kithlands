@@ -15,9 +15,11 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	dodgeWarnings                             bool
 	guardian                                  *guardianTrial
 	walkQuests, collectNearby                 bool
 	pilesTaken, lootGold                      int
+	kills, droppedPiles, coinsOnly            int
 	ordinaryGear, eliteGear                   int
 	bossGear, otherGear                       int
 	potionsTaken                              int
@@ -79,7 +81,20 @@ func (c *campaign) input(cmd fieldCommand) {
 		}
 	}
 	before := c.f.anchor()
+	wins, serial := c.f.Progress.Wins, c.f.LootSerial
 	v := pulse(c.f, cmd)
+	c.kills += c.f.Progress.Wins - wins
+	if added := c.f.LootSerial - serial; added > 0 {
+		if added > len(c.f.Drops) {
+			c.fail("missing newly dropped loot")
+		}
+		c.droppedPiles += added
+		for _, pile := range c.f.Drops[len(c.f.Drops)-added:] {
+			if pile.Gold > 0 && len(pile.Items) == 0 {
+				c.coinsOnly++
+			}
+		}
+	}
 	// Count each new windup once, even if it spans many snapshots.
 	for i, next := range v.Enemies {
 		if next.Cast != c.f.rules.Resonance.Name {
@@ -237,11 +252,44 @@ func (c *campaign) turn(action string) {
 		c.tick("")
 	}
 }
+func (c *campaign) catchBreath() {
+	if c.v.Combat || len(c.v.Party) != 1 || c.v.Party[0].HP*2 >= c.v.Party[0].MaxHP {
+		return
+	}
+	c.t.Logf("Recovery after encounter %d at %d HP", c.encounters, c.v.Party[0].HP)
+	for range 120 {
+		if c.v.Combat || c.v.Afterlife != nil || c.v.Party[0].HP*4 >= c.v.Party[0].MaxHP*3 {
+			return
+		}
+		c.tick("")
+	}
+}
+
 func (c *campaign) fight() {
 	v := c.v
 	// Keep input cadence and auto-attacks, but leave special abilities to
 	// companions once the full party is together.
 	basicsOnly := c.soloBasics || (c.companionsOnly && v.Combat && len(v.Party) == 3)
+	if c.dodgeWarnings && !basicsOnly && len(v.Party) == 1 {
+		defer c.catchBreath()
+		if v.Remaining <= 0 {
+			for _, skill := range v.Skills {
+				if skill.Counter {
+					c.turn(skill.ID)
+					return
+				}
+			}
+		}
+		if exit := v.Party[0].DodgeExit; exit != nil {
+			if len(c.f.path) == 0 {
+				c.t.Logf("Dodge encounter=%d target=%s at=%v to=%v", c.encounters, v.Target, c.f.anchor(), *exit)
+				c.input(fieldCommand{Go: true, point: *exit})
+			} else {
+				c.tick("")
+			}
+			return
+		}
+	}
 	if v.Remaining > 0 {
 		c.turn("")
 		return
@@ -513,8 +561,9 @@ func (c *campaign) claim(id string) {
 
 func TestFounderDroverRoad(t *testing.T) {
 	filter, passive := strings.CutSuffix(os.Getenv("KITHLANDS_DROVER"), ":passive")
+	filter, stationary := strings.CutSuffix(filter, ":stationary")
 	if filter == "" {
-		t.Skip("set KITHLANDS_DROVER to a founder ID, party or all, optionally followed by :passive")
+		t.Skip("set KITHLANDS_DROVER to a founder ID, party or all, optionally followed by :passive or :stationary")
 	}
 	size, route := 1, "solo"
 	if filter == "party" {
@@ -543,6 +592,7 @@ func TestFounderDroverRoad(t *testing.T) {
 			}
 			p.refit()
 			p.checkpoint("Homecoming")
+			p.dodgeWarnings = size == 1 && !stationary
 			p.soloBasics = passive && size == 1
 			p.companionsOnly = passive && size == 3
 			leads := map[string]string{"watch": "waterline", "drovers": "mine"}
@@ -567,7 +617,7 @@ func TestFounderDroverRoad(t *testing.T) {
 				if !p.f.done(id) || p.f.Progress.Size != size || lead != "" && p.f.Pinned != lead {
 					p.fail("lost " + route + " route after " + id)
 				}
-				t.Logf("%s %s %s level %d gold %d encounters %d pickups %d wipes %d", route, d.ID, id, p.f.level(), p.f.Gold, p.encounters, p.pilesTaken, p.wipes)
+				t.Logf("%s %s %s level %d gold %d encounters %d kills %d piles %d coins-only %d pickups %d wipes %d", route, d.ID, id, p.f.level(), p.f.Gold, p.encounters, p.kills, p.droppedPiles, p.coinsOnly, p.pilesTaken, p.wipes)
 			}
 		})
 	}

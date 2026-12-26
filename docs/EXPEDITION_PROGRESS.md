@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 25 · Fewer stops for coins
+
+Through The second toll, the active trio left 33 piles in 45 kills, including 27 with only coins. The same route now produced 23 piles in 41 kills, 17 with only coins. With automatic companions and basic attacks the count fell from 32 in 44 kills to 23 in 45 kills. The active party picked up 15 piles in both runs. Changes in time spent collecting can change which patrols the party meets. These results use seed 2048, so they do not predict every route.
+
+An independent one-in-three roll still gave nine piles in the first eleven kills. The final rule picks one random winning position per three victories for ordinary bats, jellies and wolves and one per two for ordinary thieves. Winning corpses pay three or two times the base amount respectively. All enemies use the same victory count, so mixed groups, guardians, hunts and quest items can break the pattern. The average base coin value per ordinary enemy is unchanged. Existing loot stays put.
+
+TestWildlifeCoins checked each kind over 100,000 rolls, including repeatability and each complete group. TestCorpseOdds, TestPartyFallEncounters, TestLootGuardianHomecoming, make validate-data, make balance-sim and go vet ./cmd/mill_preview passed. The six fall captures use seed 13 because seed 2 now leaves the first bat empty. In headless Chrome the [empty kill](proofs/expedition-coin-spacing-vbDtfkHN/empty.webp) gave XP alone. The [paying kill](proofs/expedition-coin-spacing-vbDtfkHN/coins.webp) showed sparkles and 18 gold awaiting pickup. Both campaign runs reached Confluence after 170 encounters with no knockouts. Nine headless Mac starts passed first quest and reload.
+
+From server, run KITHLANDS_DROVER=all go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v. Nine solo founders completed 333 encounters without a wipe. Their 349 kills left 182 piles, including 128 with coins alone. The heroes picked up 93. The solo test follows counter prompts, moves to marked exits and pauses to recover below half health. Rook fell on Cinder Road using the previous strategy, available with rook:stationary. Dodging before using counters cost Alden and Vara a defeat each. Vara still fell against the archer when she kept pulling at 22 HP. These are test decisions only. Use party and party:passive to repeat the trio comparison. Both parties still cleared the road without a wipe.
+
 ## December 25 · Alden’s beard
 
 The [Metal study](proofs/expedition-beard-vbDtfkHN/metal.webp) shows the previous pointed beard above the rounder jaw at yaw 0, −0.65 and −1.38 radians. The [Chrome creator](proofs/expedition-beard-vbDtfkHN/creator.webp) shows the two builds left to right. Alden’s locks now follow the jaw and curl under his chin. The silhouette change is much subtler at the creator’s scale. This pass covers Alden alone.

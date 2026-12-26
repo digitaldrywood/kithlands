@@ -759,8 +759,10 @@ func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
 			return spec.Gold
 		}
 	}
-	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x636f696e73, uint64(f.Progress.Wins)))
-	if rng.IntN(spec.GoldEvery) != 0 {
+	index := max(0, f.Progress.Wins-1)
+	group, position := index/spec.GoldEvery, index%spec.GoldEvery
+	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x636f696e73, uint64(group)))
+	if rng.IntN(spec.GoldEvery) != position {
 		return 0
 	}
 	return spec.Gold * spec.GoldEvery
