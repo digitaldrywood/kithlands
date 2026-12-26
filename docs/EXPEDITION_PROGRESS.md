@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Where the charge ends
+
+At d78c2d0b six authored wolf attacks stop inside melee range. Tunnel rush, Briar pounce, Gate lunge and Bell rush now stop 1.45 m from the warning centre. Rail charge and Briar ambush stop at 1.55 m. Each attack still damages the original marked ground. A closer party member can intercept the approach. A wolf already inside the stopping distance does not back away.
+
+The [Shaft Wolf](proofs/expedition-landing-1u44AV/tunnel.webp) passed through Brin in the upper pair at 0.85 m. Compare the new release and recovery in the lower pair. The [Rail charge and Briar ambush](proofs/expedition-landing-1u44AV/guardians.webp) show both larger wolves at release and recovery. These are close crops from headless Chrome, using node client/e2e/expedition-party-battle.mjs PORT with --rush, --rail and --ambush. The new distance keeps the muzzle near the armor. It does not prevent overlap from every camera angle.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(OriginOpening|EarlyStoryPatrol|StoryFightPrompts|OriginsAsFirstUnlock|Habitat.*|.*FerryBank.*|FirstPartyCrossing)$'. Before the change all six stationary wolf checks failed. The 125 tests and subtests passed after the change, including 21 opening attacks with three responses each. Go vet on cmd/mill_preview, make validate-data and make balance-sim passed.
+
 ## December 26 · Chasing across a step
 
 At 1b2aa436 the wolf checks the ground beneath each planted toe at chase speed. The previous rig switched to the ankle when running. Slimes now rise from the last contact and aim for the next landing. Their bodies can compress without following the moving root up or down a step.
