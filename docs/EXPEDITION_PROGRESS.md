@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · One fight at both posts
+
+Elin sees [the signal from the quarry](proofs/expedition-outcomes-vbDtfkHN/quarry-lead.webp) when the party clears the landing in one fight. Linn can now tell whether the thieves cut the hoist rope. Recovering the [foreman’s lamp](proofs/expedition-outcomes-vbDtfkHN/hoist-ready.webp) changes what she finds [as the cage reaches the rail](proofs/expedition-outcomes-vbDtfkHN/toll-lead.webp). At the toll road, players who break both posts in one fight can still [recover the seal](proofs/expedition-outcomes-vbDtfkHN/discount.webp), [review the cost of leaving it](proofs/expedition-outcomes-vbDtfkHN/review.webp) or [refuse the discount](proofs/expedition-outcomes-vbDtfkHN/declined.webp). The existing payout and gear rules are unchanged.
+
+TestPatrolOutcome covers ten combinations of paired or separate kills and evidence, including save reloads before hand-in and after payment. The broader 81 patrol, evidence, ferry, quarry, journal and coach checks passed, as did data validation, balance simulation, Go vet, Prettier, nine headless Mac starts and reloads and the four Chrome paths. Run client/e2e/expedition-council.mjs with a build port, alden, --keyboard --paired and one of --ferry-return, --quarry-return, --seal or --seal --unclaimed. Dev saves matched their backups and all seven local ports served the verified build.
+
 ## December 26 · Choosing the ferry with a party
 
 A level three trio used to get The night watch first even when the player had no pinned lead. Two bells at the landing now comes first for that party on [Elin’s receipt](proofs/expedition-party-lead-vbDtfkHN/party-lead.webp) and in [her list](proofs/expedition-party-lead-vbDtfkHN/choices.webp). The journal uses the same recommendation. A solo hero, duo or level two trio still gets the watch first. A level three trio can still select the solo job. Pins, unfinished work and turn-ins keep their existing priority. Elin explains what the guards will do on the quarry road even when Linn’s job is finished.

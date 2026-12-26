@@ -1007,6 +1007,84 @@ func TestDroverLeads(t *testing.T) {
 	}
 }
 
+func TestPatrolOutcome(t *testing.T) {
+	for _, id := range []string{"night_ferry", "mine", "levy"} {
+		for _, paired := range []bool{false, true} {
+			for _, evidence := range []bool{false, true} {
+				if id == "night_ferry" && evidence {
+					continue
+				}
+				t.Run(fmt.Sprintf("%s/paired=%t/evidence=%t", id, paired, evidence), func(t *testing.T) {
+					f := marchingTrio(t)
+					q := f.questBook[slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })]
+					f.questItem("done:letter", 1)
+					if id != "night_ferry" {
+						f.questItem("done:night_ferry", 1)
+					}
+					if id == "levy" {
+						f.questItem("done:mine", 1)
+					}
+					f.warp(f.place(q.NPC).point)
+					if !f.questAction("quest:accept:" + id) {
+						t.Fatal("failed to accept")
+					}
+					ready, coda, note, gold := q.ReadyLine, q.Coda, q.ReturnNote, q.Gold
+					if paired {
+						winPatrolPair(t, f, q.Patrols[0], q.Patrols[1])
+						p := q.PairedVictory
+						ready, coda, note = p.ReadyLine, p.Coda, p.ReturnNote
+					} else {
+						for range q.Goal / 2 {
+							for _, patrol := range q.Patrols {
+								f.questKill(f.foe(patrol))
+							}
+						}
+					}
+					if evidence {
+						f.questItem("picked:"+id+":"+evidenceSource, 1)
+						gold += q.Evidence.Gold
+						ready, coda = q.Evidence.Ready, q.Evidence.Coda
+						if paired {
+							ready, coda = q.PairedVictory.EvidenceReady, q.PairedVictory.EvidenceCoda
+						}
+					}
+					f = reloadOrders(t, f)
+					f.warp(f.place(q.NPC).point)
+					v := pulse(f, fieldCommand{Action: "talk:" + id})
+					if v.Council == nil || !strings.HasPrefix(v.Council.Clue, ready) || v.Council.Errand.Gold != gold {
+						t.Fatalf("unexpected return: %+v", v.Council)
+					}
+					if !evidence && !slices.ContainsFunc(v.Quests, func(r journalEntry) bool { return r.ID == id && strings.HasPrefix(r.Description, note) }) {
+						t.Fatal("missing return note", note)
+					}
+					before := f.Gold
+					verb := "complete"
+					if !evidence && q.Evidence != nil && q.Evidence.CoachDiscount > 0 {
+						pulse(f, fieldCommand{Action: "reply:review_clue:" + id})
+						verb = "forfeit"
+					}
+					card := pulse(f, fieldCommand{Action: "reply:" + verb + ":" + id}).Council
+					if card == nil || !strings.HasPrefix(card.Clue, coda) || f.Gold-before != gold {
+						t.Fatalf("unexpected receipt: %+v", card)
+					}
+					f = reloadOrders(t, f)
+					if !slices.ContainsFunc(f.frame(false).Quests, func(r journalEntry) bool { return r.ID == id && r.Done && strings.HasPrefix(r.Description, coda) }) {
+						t.Fatal("lost outcome after reload", coda)
+					}
+				})
+			}
+		}
+	}
+}
+
+func winPatrolPair(t *testing.T, f *fieldSession, a, b string) {
+	t.Helper()
+	first, second := f.foe(a), f.foe(b)
+	first.Chasing, second.Chasing = true, true
+	f.hit(first, tank, first.HP+100, "attack")
+	f.hit(second, tank, second.HP+100, "attack")
+}
+
 func finishFerryPatrol(t *testing.T, f *fieldSession) {
 	t.Helper()
 	f.warp(f.place("warden").point)

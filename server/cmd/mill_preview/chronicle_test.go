@@ -1032,11 +1032,26 @@ func TestCouncilFixture(t *testing.T) {
 		if !f.questAction("quest:accept:levy") {
 			t.Fatal("could not accept the second toll")
 		}
-		for range 3 {
-			f.questKill(f.foe("archer"))
-			f.questKill(f.foe("watch"))
+		paired := os.Getenv("KITHLANDS_COUNCIL_PAIRED") == "1"
+		if paired {
+			winPatrolPair(t, f, "archer", "watch")
+		} else {
+			for range 3 {
+				f.questKill(f.foe("archer"))
+				f.questKill(f.foe("watch"))
+			}
 		}
-		if os.Getenv("KITHLANDS_COUNCIL_UNCLAIMED") == "1" {
+		if paired {
+			pile := f.sourcePile(questDef{ID: "levy"}, questSource{Site: evidenceSource})
+			if pile == nil {
+				t.Fatal("missing seal after paired win")
+			}
+			if os.Getenv("KITHLANDS_COUNCIL_UNCLAIMED") != "1" {
+				f.warp(pile.point)
+				f.takeLoot(pile.ID + ":all")
+				f.warp(f.place("shaft").point)
+			}
+		} else if os.Getenv("KITHLANDS_COUNCIL_UNCLAIMED") == "1" {
 			enemy := f.foe("archer")
 			pile := lootPile{point: enemy.point, Name: enemy.Name}
 			f.evidenceDrop(enemy, &pile)
@@ -1122,9 +1137,13 @@ func TestCouncilFixture(t *testing.T) {
 		if !f.questAction("quest:accept:mine") {
 			t.Fatal("missing quarry job")
 		}
-		for range 2 {
-			f.questKill(f.foe("slate"))
-			f.questKill(f.foe("mine"))
+		if os.Getenv("KITHLANDS_COUNCIL_PAIRED") == "1" {
+			winPatrolPair(t, f, "slate", "mine")
+		} else {
+			for range 2 {
+				f.questKill(f.foe("slate"))
+				f.questKill(f.foe("mine"))
+			}
 		}
 		f.questItem("picked:mine:"+evidenceSource, 1)
 	} else if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {
@@ -1145,7 +1164,15 @@ func TestCouncilFixture(t *testing.T) {
 			f.rest(&f.Progress)
 		}
 		if os.Getenv("KITHLANDS_COUNCIL_FERRY_RETURN") == "1" {
-			finishFerryPatrol(t, f)
+			if os.Getenv("KITHLANDS_COUNCIL_PAIRED") == "1" {
+				f.warp(f.place("warden").point)
+				if !f.questAction("quest:accept:night_ferry") {
+					t.Fatal("missing ferry offer")
+				}
+				winPatrolPair(t, f, "ravens", "ferry")
+			} else {
+				finishFerryPatrol(t, f)
+			}
 		}
 		if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "patrol" {
 			e := f.foe("mill_bat")

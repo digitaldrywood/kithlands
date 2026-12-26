@@ -58,6 +58,7 @@ const watchSupper =
     : process.argv.includes("--watch-active")
       ? "active"
       : "";
+const paired = process.argv.includes("--paired");
 const quarryReturn = process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
@@ -157,6 +158,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_FERRY_INTRO: ferryIntro ? "1" : "0",
     KITHLANDS_COUNCIL_NIGHT_FERRY: nightFerry ? "1" : "0",
+    KITHLANDS_COUNCIL_PAIRED: paired ? "1" : "0",
     KITHLANDS_COUNCIL_QUARRY_RETURN: quarryReturn ? "1" : "0",
     KITHLANDS_COUNCIL_FERRY_RETURN: ferryReturn ? "1" : "0",
     KITHLANDS_COUNCIL_EARLY:
@@ -1743,6 +1745,7 @@ async function run() {
     assert.equal(card.selected, "levy");
     assert.equal(card.errand.status, "ready");
     if (process.argv.includes("--unclaimed")) {
+      if (paired) assert.match(card.clue, /caught them together/);
       assert.equal(card.replies[0].id, "review_clue:levy");
       assert.equal(card.errand.optional_loot.name, "Stolen toll seal");
       const review = frame(
@@ -1770,6 +1773,10 @@ async function run() {
     await press("1");
     const { council } = await paid;
     assert.match(council.clue, /Single coach rides now cost 3 gold less/);
+    if (paired) {
+      assert.equal(council.errand.gold, 44);
+      assert.match(council.clue, /single pass for both posts/);
+    }
     await shot("discount");
     assert.deepEqual(errors, []);
     console.log("PASS recovered toll seal");
@@ -2019,9 +2026,14 @@ async function run() {
     const card = await open();
     assert.equal(card.selected, "mine");
     assert.equal(card.errand.status, "ready");
+    if (paired) await shot("hoist-ready");
     const paid = frame((f) => f.council?.errand?.status === "done");
     await press("Enter");
     const receipt = await paid;
+    if (paired) {
+      assert.match(card.clue, /rope held/);
+      assert.match(receipt.council.clue, /cage reaches the rail/);
+    }
     await shot("toll-lead");
     const leads = receipt.council.replies.map((r) => r.id);
     assert.deepEqual([...leads].sort(), ["track:bells", "track:levy"]);
@@ -2069,9 +2081,14 @@ async function run() {
     assert(card.topics.some((topic) => topic.id === "watch"));
     if (ferryReturn) {
       assert.equal(card.errand.status, "ready");
+      if (paired) await shot("landing-ready");
       const paid = frame((f) => f.council?.errand?.status === "done");
       await press("Enter");
       const receipt = await paid;
+      if (paired) {
+        assert.match(card.clue, /Both at once/);
+        assert.match(receipt.council.clue, /Linn’s signal/);
+      }
       await shot("quarry-lead");
       assert.deepEqual(
         receipt.council.replies.map((reply) => reply.id),

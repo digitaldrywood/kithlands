@@ -90,6 +90,15 @@ type questOrderHistory struct {
 
 type pairedVictory struct {
 	Preview, Objective, Finish, Success string
+	ReturnNote, ReadyLine, Coda         string
+	EvidenceReady, EvidenceCoda         string
+}
+
+func (p pairedVictory) valid(q questDef) bool {
+	if len(q.Patrols) != 2 || q.Goal <= 2 || p.Preview == "" || p.Objective == "" || p.Finish == "" || p.Success == "" {
+		return false
+	}
+	return p.ReturnNote != "" && p.ReadyLine != "" && p.Coda != "" && (p.EvidenceReady != "") == (q.Evidence != nil) && (p.EvidenceCoda != "") == (q.Evidence != nil)
 }
 
 type questDef struct {
@@ -263,7 +272,7 @@ func (f *fieldSession) initQuests(dir string) error {
 		if q.Evidence != nil && (q.Evidence.CoachDiscount < 0 || slices.ContainsFunc(f.wild.Coaches, func(r coachRoute) bool { return q.Evidence.CoachDiscount >= r.Fare })) {
 			return fmt.Errorf("invalid coach discount for %q", q.ID)
 		}
-		if pair := q.PairedVictory; pair != nil && (len(q.Patrols) != 2 || q.Goal <= 2 || pair.Preview == "" || pair.Objective == "" || pair.Finish == "" || pair.Success == "") {
+		if pair := q.PairedVictory; pair != nil && !pair.valid(q) {
 			return fmt.Errorf("invalid paired victory for %q", q.ID)
 		}
 		if !q.validEvidence() {
@@ -1058,6 +1067,14 @@ func (f *fieldSession) questNarrative(q questDef) questDef {
 		if prior > 0 {
 			q.Description, q.Objective = r.Description, r.Objective
 			q.ReadyLine, q.Coda, q.ReturnNote = r.ReadyLine, r.Coda, r.ReturnNote
+		}
+	}
+	if pair := q.PairedVictory; pair != nil && f.Marks["paired:"+q.ID] > 0 {
+		q.ReturnNote, q.ReadyLine, q.Coda = pair.ReturnNote, pair.ReadyLine, pair.Coda
+		if q.Evidence != nil {
+			evidence := *q.Evidence
+			evidence.Ready, evidence.Coda = pair.EvidenceReady, pair.EvidenceCoda
+			q.Evidence = &evidence
 		}
 	}
 	if q.Evidence != nil {
