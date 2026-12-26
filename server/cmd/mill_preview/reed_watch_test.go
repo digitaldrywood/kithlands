@@ -161,6 +161,10 @@ func checkPatrolDive(t *testing.T, id, name string) {
 	}
 }
 
+func TestSilverReedBloom(t *testing.T) {
+	checkAcidSpread(t, "bog", "Mire bloom", "Mire flood")
+}
+
 func TestLanternRuinsBloom(t *testing.T) {
 	checkAcidSpread(t, "ruin", "Caustic bloom", "Acid spill")
 }

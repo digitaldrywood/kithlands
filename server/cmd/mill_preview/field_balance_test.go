@@ -227,22 +227,82 @@ func TestUndertowParty(t *testing.T) {
 	}
 }
 
+func TestSilverReedParty(t *testing.T) {
+	passiveLow := 0
+	for _, mode := range []string{"idle", "basic", "active", "relaxed"} {
+		f := fresh(t)
+		f.unlock("rook")
+		f.unlock("mira")
+		f.Progress.XP = f.rules.Levels[5]
+		f.rest(&f.Progress)
+		jelly, thief := f.foe("bog"), f.foe("shrine_thief")
+		if jelly == nil || thief == nil || jelly.Level != 6 || thief.Level != 6 {
+			t.Fatal("missing level six shrine patrol")
+		}
+		f.warp(point{42, 57})
+		for range 5 {
+			f.fight(combatStep)
+		}
+		if !liveBlast(thief) || !liveBlast(jelly) || thief.Cast != "Reed volley" || jelly.Cast != "Mire bloom" || thief.Remaining >= jelly.Remaining {
+			t.Fatal("missing staggered volley and bloom", thief.fieldCast, jelly.fieldCast)
+		}
+		c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:" + thief.ID}), low: 100, companionsOnly: mode == "basic", relaxed: mode == "relaxed"}
+		for c.ticks < 500 && c.v.Combat {
+			if mode == "idle" {
+				c.tick("")
+			} else {
+				c.fight()
+			}
+		}
+		t.Logf("%s low=%d downs=%d counters=%d ticks=%d foes=%d,%d", mode, c.low, c.downs, c.counters, c.ticks, jelly.HP, thief.HP)
+		if mode == "idle" || mode == "basic" {
+			passiveLow = max(passiveLow, c.low)
+			if c.low > 35 || c.counters != 0 {
+				t.Error("ignoring both warnings left the party too safe")
+			}
+		} else if c.low <= passiveLow || c.counters == 0 || c.downs > 0 || jelly.HP > 0 || thief.HP > 0 {
+			t.Error("countering failed to improve the outcome", mode)
+		}
+	}
+}
+
+func TestSilverReedSplit(t *testing.T) {
+	f := fresh(t)
+	jelly, thief := f.foe("bog"), f.foe("shrine_thief")
+	f.warp(jelly.add(point{X: 3}))
+	for range 5 {
+		f.fight(combatStep)
+	}
+	if !liveBlast(jelly) || thief.Chasing {
+		t.Fatal("could not pull the jelly alone from the east", jelly.point, thief.point)
+	}
+}
+
 func TestUndertowLegacyPatrol(t *testing.T) {
+	checkLegacyPatrol(t, "vault_flood_sentry", "vault_flood", "vault_dawn")
+}
+
+func TestSilverReedLegacyPatrol(t *testing.T) {
+	checkLegacyPatrol(t, "shrine_thief", "bog", "ferry")
+}
+
+func checkLegacyPatrol(t *testing.T, added, first, second string) {
+	t.Helper()
 	f := fresh(t)
 	for i, e := range f.Foes {
-		if e.ID == "vault_flood_sentry" {
+		if e.ID == added {
 			f.Foes = append(f.Foes[:i], f.Foes[i+1:]...)
 			break
 		}
 	}
-	if f.foe("vault_flood_sentry") != nil {
+	if f.foe(added) != nil {
 		t.Fatal("expected an older patrol roster")
 	}
-	f.foe("vault_flood").HP = 19
-	f.foe("vault_dawn").HP = 23
+	f.foe(first).HP = 19
+	f.foe(second).HP = 23
 	g := reloadOrders(t, f)
-	if len(g.Foes) != len(f.Foes)+1 || g.foe("vault_flood_sentry") == nil || g.foe("vault_flood").HP != 19 || g.foe("vault_dawn").HP != 23 {
-		t.Fatal("the new sentry displaced an existing patrol")
+	if len(g.Foes) != len(f.Foes)+1 || g.foe(added) == nil || g.foe(first).HP != 19 || g.foe(second).HP != 23 {
+		t.Fatal("new patrol displaced an existing patrol", added)
 	}
 }
 

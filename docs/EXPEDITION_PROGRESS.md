@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · Silver Reed Shrine
+
+The ferryman’s ticket warns about the west bank. Coming from [the west](proofs/expedition-shrine-vbDtfkHN/west.webp) can pull two level six enemies. Reed volley hits first, leaving the thief exposed on a miss. Mire bloom follows and an unguarded hit spreads the pool. Approaching [from the east](proofs/expedition-shrine-vbDtfkHN/east.webp) can isolate the jelly. Both Chrome captures started with a level six trio three metres from the jelly on opposite sides.
+
+TestSilverReedParty compared four responses to the same pull. Issuing only the initial attack order cost two knockouts. Basic attacks with companions cost one. Active and slower responses both countered once and kept everyone standing with a low of 31% health. TestSilverReedSplit, TestSilverReedBloom and TestSilverReedLegacyPatrol check the eastern approach, four responses to the pool and the health of existing enemies after loading a save without the thief.
+
+The full TestFieldCampaign route still had a wide margin. It finished 206 encounters without a knockout at 51% minimum health. The party collected 52 nearby piles including 623 gold, two ordinary gear drops and two boss drops. Chest handoffs, seal clues, supply directions, shared data validation and the general balance simulator passed.
+
 ## December 25 · Jelly landings
 
 The [fixed Metal camera](proofs/expedition-jelly-zdOYXx/stride.webp) shows a Moss Jelly reaching forward, settling on one spot and pushing off again. The red target circle continues to show the server position. Frames 19, 23 and 27 put the body at 0.69242 m along the path while the fronds and body compress.

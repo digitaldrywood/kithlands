@@ -166,7 +166,13 @@
     {"id":"briar","kind":"wolf","x":38,"z":18,"to_x":38,"to_z":28,"level":4},
     {"id":"shade","kind":"bat","group":"reed_watch","x":40,"z":37,"to_x":51,"to_z":36,"level":5},
     {"id":"wild","kind":"goblin","group":"reed_watch","x":56,"z":34,"to_x":63,"to_z":34,"level":5},
-    {"id":"bog","kind":"slime","x":45,"z":57,"to_x":52,"to_z":53,"level":6},
+    {"id":"bog","kind":"slime","x":45,"z":57,"to_x":52,"to_z":53,"level":6,"group":"silver_reed",
+      "trap":{
+        "opener":{"name":"Mire bloom","warning":"Guard or step clear to stop the flood.","windup":2.8,"radius":2.65},
+        "followUp":{"name":"Mire flood","warning":"Get beyond the spreading pool.","windup":1.9,"radius":4.1}
+      }},
+    {"id":"shrine_thief","kind":"goblin","x":37,"z":57,"to_x":41,"to_z":57,"level":6,"group":"silver_reed",
+      "opener":{"name":"Reed volley","warning":"Dodge the volley to expose the thief.","windup":1.85,"radius":1.85,"reach":8,"recovery":1.5}},
     {"id":"ferry","kind":"bat","x":15,"z":39,"to_x":15,"to_z":47,"level":4},
     {"id":"ravens","kind":"wolf","x":9,"z":36,"to_x":19,"to_z":36,"level":3},
     {"id":"cove","kind":"goblin","x":-22,"z":50,"to_x":-22,"to_z":58,"level":5},
