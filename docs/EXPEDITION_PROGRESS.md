@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · River bridge light
+
+The timber planks on the right of [Alden’s riverbank](proofs/expedition-tow-vbDtfkHN/bridge2595.webp) were brighter in Chrome than on Metal. Revision 24188eed adjusts the bridge material in Alden’s homeland, reduces the correction on wet wood and resets it when leaving. The daylight median gap dropped from 17 to 9, moonlight from 9 to 6 and rain from 11 to 10. The web version still has lighter shadows in places.
+
+Both FIELD_OUTCROPS runs used the same clean revision. FIELD_LUMA=1 FIELD_OUTCROPS=1 node client/e2e/expedition-benchmark.mjs --compare-climate matched all 27 cameras and passed the unmodified exposure checks. Compare each pair with Metal on the left and Chrome on the right in [sun](proofs/expedition-tow-vbDtfkHN/tow2595-sun.webp), [moonlight](proofs/expedition-tow-vbDtfkHN/tow2595-moon.webp) and [local weather](proofs/expedition-tow-vbDtfkHN/tow2595-weather.webp). The [measurements](proofs/expedition-tow-vbDtfkHN/luma.jsonl) cover all nine homelands. The exterior test checks that the correction clears after travel.
+
 ## December 26 · Opening gear after quest rewards
 
 Fixed quest items and random gear used to share one counter for the first two equipment slots. On seed 2048 the trio reached The second toll with three fixed rewards and no random equipment. The quest gloves and boots could consume both slots before a weapon ever dropped. New saves track the first two random equipment rolls separately while keeping the original serial for item identity, rarity and affixes. Old saves without a count keep their previous place based on that serial. The game does not replace old drops.
