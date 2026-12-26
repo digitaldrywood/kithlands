@@ -43,6 +43,7 @@ type fieldSite struct {
 }
 
 type patrolStrike struct {
+	Cue            string `json:"cue,omitempty"`
 	Impact         int
 	Name, Warning  string
 	Windup, Radius float64
@@ -68,6 +69,18 @@ type patrol struct {
 	Level int     `json:"level"`
 	ToX   float64 `json:"to_x"`
 	ToZ   float64 `json:"to_z"`
+}
+
+func (p patrol) strikeCue(cast, fallback string) string {
+	if p.Opener != nil {
+		if cast == p.Opener.Name && p.Opener.Cue != "" {
+			return p.Opener.Cue
+		}
+		if p.FollowUp != nil && cast == p.FollowUp.Name && p.FollowUp.Cue != "" {
+			return p.FollowUp.Cue
+		}
+	}
+	return fallback
 }
 
 func (p patrol) strikeImpact(cast string) int {

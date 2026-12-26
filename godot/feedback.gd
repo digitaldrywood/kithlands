@@ -291,7 +291,7 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 func _warn(cue: String, at: Vector2) -> void:
 	var before := voices
 	match cue:
-		"hoist", "rockfall", "briar_fire", "echo":
+		"bolt", "scatter", "hoist", "rockfall", "briar_fire", "echo":
 			var key := "warning_" + cue
 			if not sounds.has(key):
 				sounds[key] = _warning_voice(cue)
@@ -327,6 +327,12 @@ func _warning_voice(cue: String) -> AudioStreamWAV:
 		rumble = lerpf(rumble, noise, .13)
 		var tone := 0.
 		match cue:
+			"bolt", "scatter":
+				var shot := mini(2, int(t / .098)) if cue == "scatter" else 0
+				var pluck := t - .098 * shot
+				var phase := TAU * pluck * (489. + 94. * shot - 180. * pluck)
+				var string := sin(phase) + .42 * sin(phase * 2.017) + .21 * sin(phase * 3.04)
+				tone = (.86 * string * exp(-13. * pluck) + .54 * noise * exp(-58. * pluck)) * smoothstep(0., .003, pluck)
 			"hoist":
 				var link := fmod(t, .135)
 				var phase := TAU * link * (540. + 72. * floorf(t / .135))
@@ -622,7 +628,7 @@ func play_effect(
 	# Keep the retuned voice independent of the source sample's cooldown.
 	if fixed_pitch > 0.:
 		cooldown = "retuned:" + id
-	if fixed_pitch > 0. and id in ["shell_bell", "kiln_pipe", "mirror", "fracture", "rime"]:
+	if fixed_pitch > 0. and id in ["shell_bell", "kiln_pipe", "mirror", "fracture", "rime", "clack"]:
 		cooldown += str(fixed_pitch)
 	var now := Time.get_ticks_msec()
 	var interval := 55 if id in ["hoof", "hooves", "pad", "pads"] else 110
@@ -718,6 +724,8 @@ func rupture(hit: Dictionary) -> void:
 			play_effect("fracture", at, -4., .68)
 		"lantern":
 			play_effect("rime", at, -4., 1.22)
+		"bolt", "scatter":
+			play_effect("clack", at, -3., 1.08 if hit.label == "bolt" else .82)
 		"rockfall":
 			play_effect("fracture", at, -4., .79)
 		"acid":

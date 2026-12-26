@@ -723,6 +723,13 @@ func checkBrokenwatchVolley(t *testing.T, id, second string) {
 			e := &f.Foes[i]
 			center, radius := point{e.AOEX, e.AOEZ}, e.Radius
 			firstPower := f.announcedPower(e)
+			firstCue, secondCue := "rockfall", "rockfall"
+			if id == "archer" {
+				firstCue, secondCue = "bolt", "scatter"
+			}
+			if cue := f.frame(false).Enemies[i].WindupCue; cue != firstCue {
+				t.Fatal("opening cue", cue, firstCue)
+			}
 			switch reply {
 			case "guard":
 				pulse(f, fieldCommand{Action: "guard"})
@@ -749,7 +756,7 @@ func checkBrokenwatchVolley(t *testing.T, id, second string) {
 			f = reloadOrders(t, f)
 			e = &f.Foes[i]
 			view := f.frame(false).Enemies[i]
-			if !liveBlast(e) || e.Cast != second || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != center || view.CastWarning == "" || view.WindupCue == "" || view.ExposedSlots != 1 {
+			if !liveBlast(e) || e.Cast != second || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != center || view.CastWarning == "" || view.WindupCue != secondCue || view.ExposedSlots != 1 {
 				t.Fatal("lost the second warning", view.Cast, view.CastWarning, view.WindupCue)
 			}
 			if reply == "moveLate" {

@@ -207,7 +207,7 @@ func _warnings(fx: Feedback) -> void:
 		"aoe_x":-1., "aoe_z":2., "radius":3., "remaining":1.4}
 	var scene := {"party":[{"id":"a", "x":0., "z":0.}], "leader":0, "target":"trap",
 		"combat":true, "enemies":[foe]}
-	for cue in ["hoist", "rockfall", "briar_fire", "echo"]:
+	for cue in ["hoist", "rockfall", "bolt", "scatter", "briar_fire", "echo"]:
 		foe.cast = cue
 		foe.windup_cue = "" if cue == "echo" else cue
 		foe.follow_up = cue == "echo"

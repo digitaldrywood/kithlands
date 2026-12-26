@@ -140,6 +140,24 @@ void fragment() {
 		opacity = max(opacity, border);
 		wave *= 1. - border;
 	}
+	if ((pattern == 18 || pattern == 19) && !follow_up && !rebound && !arrival) {
+		vec2 p = abs(UV * 2. - 1.);
+		float x = max(p.x, p.y);
+		float y = min(p.x, p.y);
+		float wing = pattern == 19 ? min(y, abs(y - .216)) : y;
+		float u = (pattern == 19 && y > .108 ? .758 : .853) - x;
+		float head = max(wing - .58 * u, u - .107 - .37 * wing);
+		float shaft = max(wing - .019, abs(u - .197) - .104);
+		float tail = max(abs(u - .262 - wing * .67) - .021, wing - .056);
+		float dart = min(head, min(shaft, tail));
+		float outline = 1. - smoothstep(.017 - aa, .025 + aa, dart);
+		float point = 1. - smoothstep(-aa, aa, dart);
+		light = vec3(.56, .91, 1.);
+		vec3 steel = mix(vec3(.17, .57, .94), vec3(.94, 1., 1.), smoothstep(.12, .79, charge));
+		ink = mix(ink, mix(vec3(.012, .025, .095), steel, point), outline);
+		opacity = max(opacity, outline);
+		wave *= 1. - outline;
+	}
 	if (pattern == 17 && !follow_up && !rebound) {
 		vec2 p = abs(UV * 2. - 1.);
 		float x = max(p.x, p.y);

@@ -407,6 +407,12 @@ func prepare_spell(kind: String, info: Dictionary, reduced: bool) -> void:
 		if reduced:
 			_hoist_goal *= .48
 		return
+	if kind == "goblin" and cue in ["bolt", "scatter"]:
+		var loose := smoothstep(.72, .91, progress)
+		_spell_goal = Vector2(.68 * smoothstep(.02, .45, progress) * (1. - loose), .9 * loose)
+		if reduced:
+			_spell_goal *= .45
+		return
 	if cue != ("rockfall" if kind == "goblin" else "acid"):
 		return
 	var drive := smoothstep(.77, .96, progress)

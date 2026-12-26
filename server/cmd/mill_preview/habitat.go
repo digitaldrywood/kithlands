@@ -174,6 +174,7 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool
 			warning = h.Pulse.Warning
 		}
 	} else if p := f.currentPatrol(i); p.Opener != nil {
+		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
 			warning, travel = p.Opener.Warning, p.Opener.Travel
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {

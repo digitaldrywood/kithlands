@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Reading the toll volleys
+
+At Brokenwatch the archer and the gate guard used to share a cracked earth warning and rumble. Compare [Toll shot](proofs/expedition-crossfire-vbDtfkHN/archer2728shot.webp) with [Scattershot](proofs/expedition-crossfire-vbDtfkHN/archer2728wide.webp) in Chrome. A single outward arrow on each side becomes three on the larger circle. The gold rockfall stays visible in [portrait](proofs/expedition-crossfire-vbDtfkHN/archer2729wide.webp). The [Metal study](proofs/expedition-crossfire-vbDtfkHN/volley2730.webp) pauses both impacts at the same age. Reduced motion removes the airborne darts and retains a fading ground ring. The same indexed surface handles the burst with one draw per impact.
+
+TestBrokenwatchVolley checks both guard cues, counters, movement, the second warning after a reload and its matching impact. All 113 targeted checks passed, along with data validation, balance simulation, Go vet, field_rupture_test.gd, field_audio_test.gd and field_audio_mix_test.gd. The single and triple plucks peaked at 0.169 and 0.184 on the effects bus. The final headless browser cases used a level five trio in a staged crossfire at 1200 × 760 and 680 × 920. The first native probe had a stale variable in its temporary scene. The corrected embedded Metal study produced identical images in two runs. No damage, timing or hit area changes.
+
 ## December 26 · One fight at both posts
 
 Elin sees [the signal from the quarry](proofs/expedition-outcomes-vbDtfkHN/quarry-lead.webp) when the party clears the landing in one fight. Linn can now tell whether the thieves cut the hoist rope. Recovering the [foreman’s lamp](proofs/expedition-outcomes-vbDtfkHN/hoist-ready.webp) changes what she finds [as the cage reaches the rail](proofs/expedition-outcomes-vbDtfkHN/toll-lead.webp). At the toll road, players who break both posts in one fight can still [recover the seal](proofs/expedition-outcomes-vbDtfkHN/discount.webp), [review the cost of leaving it](proofs/expedition-outcomes-vbDtfkHN/review.webp) or [refuse the discount](proofs/expedition-outcomes-vbDtfkHN/declined.webp). The existing payout and gear rules are unchanged.

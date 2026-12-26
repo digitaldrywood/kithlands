@@ -6,6 +6,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 uniform float age;
 uniform bool reduced;
 uniform bool crust;
+uniform int volley = 0;
 uniform bool lantern;
 uniform vec4 shelf;
 uniform vec4 bounds;
@@ -26,6 +27,7 @@ void vertex() {
 		float angle = 6. * seed + life * (2. + 5. * roll);
 		float c = cos(angle);
 		float s = sin(angle);
+		vec3 local_chip = VERTEX;
 		vec3 chip = VERTEX * (.032 + .116 * seed * seed);
 		chip.xy = mat2(vec2(c, s), vec2(-s, c)) * chip.xy;
 		chip.xz = mat2(axis, vec2(-axis.y, axis.x)) * chip.xz;
@@ -42,6 +44,17 @@ void vertex() {
 		VERTEX.y += 4. * life * (1. - life) * (.25 + .73 * roll * roll);
 		if (lantern) VERTEX.y += .54 * life * (1. - seed);
 		VERTEX += chip / vec3(length(MODEL_MATRIX[0].xyz), 1., length(MODEL_MATRIX[2].xyz));
+		if (volley > 0) {
+			float depth = .42 + .98 * roll;
+			life = clamp(t * 4.1 - .67 * seed, 0., 1.);
+			float rise = depth * (1. - life);
+			vec3 dart = local_chip * vec3(.026, .52, .026);
+			dart.x += (dart.y + rise) * .33;
+			float reach = .11 + .76 * sqrt(seed);
+			VERTEX = vec3(axis.x * reach, rise + .16, axis.y * reach);
+			VERTEX += dart / vec3(length(MODEL_MATRIX[0].xyz), 1., length(MODEL_MATRIX[2].xyz));
+			if (volley == 1 && roll < .66) VERTEX = vec3(0.);
+		}
 		if (reduced) VERTEX = vec3(0.);
 	} else {
 		float spread = 1. - pow(1. - t, 3.);
@@ -76,12 +89,20 @@ void fragment() {
 			ALBEDO = mix(vec3(2.2, 1.6, .55), vec3(.92, .16, .018), life) * (.75 + .55 * light);
 		}
 		ALPHA = (1. - smoothstep(.76, 1., life)) * smoothstep(0., .07, life);
+		if (volley > 0) {
+			ALBEDO = mix(vec3(.083, .22, .41), vec3(.63, 1.12, 1.35), light + .35 * (1. - life));
+			ALPHA = fade;
+		}
 	} else {
 		float a = TAU * UV.x;
 		float r = UV.y;
 		float grit = sin(31. * a + 4. * sin(7. * a) + 36. * r);
 		vec2 p = vec2(cos(a), sin(a)) * r;
-		if (lantern) {
+		if (volley > 0) {
+			float burst = abs(r - .78 + .06 * grit);
+			ALBEDO = mix(vec3(.12, .25, .42), vec3(.68, 1.05, 1.3), exp(-19. * burst));
+			ALPHA = fade * (.29 + .57 * exp(-12. * burst)) * smoothstep(.27, .59, r) * (1. - smoothstep(.87, 1., r));
+		} else if (lantern) {
 			float t = reduced ? .36 : age;
 			float wick = abs(r - .61 + .15 * cos(7. * a) + .018 * grit);
 			float edge = clamp(fwidth(wick), .009, .045);

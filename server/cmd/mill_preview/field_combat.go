@@ -966,7 +966,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		bonusPower += f.overlapPower(center, radius) + p.strikeImpact(cast)
 		// Release the expired mark once, even on a clean dodge. A vent or
 		// aftershock can replace it with a new warning on the same tick.
-		release := spec.Release
+		release := p.strikeCue(cast, spec.Release)
 		opening := p.Opener != nil && cast == p.Opener.Name
 		if opening && p.Opener.Release != "" {
 			release = p.Opener.Release

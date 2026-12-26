@@ -253,7 +253,7 @@ func _run() -> void:
 		if not p.is_finite() or r > 1.001 or r < .4:
 			check(false, "Outside collar footprint " + str(p))
 			break
-	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "vent_pulse", "surge", "acid", "rockfall", "lantern", "dive", "howl"]
+	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "vent_pulse", "surge", "acid", "rockfall", "lantern", "dive", "howl", "bolt", "scatter"]
 	labels.append_array(Wave.TOLL.TYPES.keys())
 	labels.append_array(Wave.WAVES.keys())
 	labels.append_array(Wave.LEVIES.keys())
@@ -287,7 +287,8 @@ func _run() -> void:
 			elif label in ["dive", "howl"]:
 				check(release.mesh == original and paint.shader == Wave.POUNCE, "Missing " + label)
 				check(paint.get_shader_parameter("wolf") == (label == "howl"), "Wrong predator")
-			elif label in ["rockfall", "vent_pulse", "lantern"]:
+			elif label in ["rockfall", "vent_pulse", "lantern", "bolt", "scatter"]:
+				check(paint.get_shader_parameter("volley") == ["bolt", "scatter"].find(label) + 1, "Wrong volley release")
 				check(paint.get_shader_parameter("lantern") == (label == "lantern"), "Wrong lantern release")
 				check(paint.get_shader_parameter("crust") == (label == "vent_pulse"), "Wrong crust release")
 				check(release.mesh == Wave.rubble() and paint.shader == Wave.ROCKFALL, "Missing rockfall")

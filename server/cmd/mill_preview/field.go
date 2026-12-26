@@ -151,6 +151,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			return nil, fmt.Errorf("invalid patrol %q", p.ID)
 		}
 		if s := p.Opener; s != nil {
+			if s.Cue != "" && (s.Cue != "bolt" || spec.Projectile == "") {
+				return nil, fmt.Errorf("invalid opening cue for %q", p.ID)
+			}
 			if s.Landing != 0 && (s.Travel <= 0 || s.Landing < landingClearance || s.Landing > min(foeMeleeReach, s.Radius)) {
 				return nil, fmt.Errorf("invalid landing distance for %q", p.ID)
 			}
@@ -166,6 +169,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		}
 		if p.AimInside < 0 || p.AimInside > 0 && p.AimInside >= aimRadius {
 			return nil, fmt.Errorf("invalid patrol aim for %q", p.ID)
+		}
+		if s := p.FollowUp; s != nil && s.Cue != "" && (s.Cue != "scatter" || p.Opener == nil || p.Opener.Cue != "bolt") {
+			return nil, fmt.Errorf("invalid follow-up cue for %q", p.ID)
 		}
 		if s := p.FollowUp; s != nil && (s.Impact < 0 || p.Opener == nil || s.Name == "" || s.Name == p.Opener.Name || s.Name == spec.Cast || s.Warning == "" || s.Windup <= 0 || s.Radius <= 0) {
 			return nil, fmt.Errorf("invalid patrol follow-up for %q", p.ID)
