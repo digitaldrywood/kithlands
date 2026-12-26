@@ -163,6 +163,24 @@ test("unused links expire and changed programs link normally", async () => {
   }
 });
 
+test("Godot 4.8 puts all four passes after the decal limit", async () => {
+  for (const limit of [16, 64]) {
+    const gl = renderer();
+    const start = header + "\n#define MAX_DECALS " + limit + "\n";
+    const passes = ["\n", "\n#define USE_INSTANCING\n", "#define MODE_RENDER_DEPTH\n", "#define MODE_RENDER_DEPTH \n#define USE_INSTANCING\n"];
+    for (const pass of passes) {
+      const stages = pair(gl, start + pass + "\nvoid main() {}");
+      const handle = scheduler.link(gl, attach(gl, stages));
+      assert.deepEqual(handle.stages, stages);
+    }
+    await Promise.resolve();
+    assert.equal(gl.calls.length, 8);
+    assert.equal(gl.links.length, 4);
+    assert.equal(gl.live.size, 8);
+    assert.equal(gl.programs.size, 4);
+  }
+});
+
 test("an expired shader batch cannot be linked later", async () => {
   const gl = renderer();
   const stages = pair(gl, base);

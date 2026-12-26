@@ -24,7 +24,7 @@ try {
   const result = await page.evaluate(async () => {
     const gl = document.createElement("canvas").getContext("webgl2");
     const header =
-      "#version 300 es\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define BASE_PASS\n#define APPLY_TONEMAPPING\n#define MAX_ROUGHNESS_LOD 7.0\n";
+      "#version 300 es\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define BASE_PASS\n#define APPLY_TONEMAPPING\n#define MAX_ROUGHNESS_LOD 7.0\n\n#define MAX_DECALS 64\n";
     const shaders = [];
     const original = gl.createShader.bind(gl);
     gl.createShader = (type) => {

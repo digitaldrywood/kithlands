@@ -141,7 +141,7 @@ try {
     if (graphics) {
       await page.addInitScript(() => {
         const api = WebGL2RenderingContext.prototype;
-        window.arrivalCalls = {};
+        window.arrivalCalls = { linkChecks: 0 };
         const original = {};
         window.restoreGraphics = () => Object.assign(api, original);
         for (const name of [
@@ -156,6 +156,11 @@ try {
           const sample = { calls: 0, ms: 0 };
           window.arrivalCalls[name] = sample;
           api[name] = function () {
+            if (
+              name === "getProgramParameter" &&
+              arguments[1] === this.LINK_STATUS
+            )
+              window.arrivalCalls.linkChecks++;
             const start = performance.now();
             const result = method.apply(this, arguments);
             sample.calls++;
@@ -332,6 +337,11 @@ try {
         assert(graphicsAtReveal?.getBufferSubData.calls > 0);
         assert(graphicsAtReveal.compileShader.calls > 0);
         console.log(run, "graphics", JSON.stringify(graphicsAtReveal));
+        assert(
+          graphicsAtReveal.linkProgram.calls <=
+            Math.ceil(graphicsAtReveal.linkChecks * 1.1),
+          "Check shader batching against the current Godot pass headers",
+        );
       }
       let draws;
       if (fieldFrames) {

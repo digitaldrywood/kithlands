@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Shader batches after decals
+
+Godot 4.8 puts the decal limit between the roughness limit and each spatial pass. Earlier batches predicted passes before the decal limit, so Chrome spent time linking unused variants. The browser now places the variant after both limits and still compares the complete shader source before reusing a compiled stage.
+
+Run node client/e2e/expedition-return.mjs PORT rook --graphics and repeat for fenn. On this Mac in headless Chrome, [Ashfall before](proofs/expedition-decals-vbDtfkHN/before.webp) had 1,126 shader compiles and 563 links before reveal. [Ashfall after](proofs/expedition-decals-vbDtfkHN/rook.webp) had 598 compiles, 299 links and 298 link checks. Cold reveal moved from 12.87 to 10.64 seconds and reload from 11.70 to 9.39. [Glasshouse Hollow](proofs/expedition-decals-vbDtfkHN/fenn.webp) took 10.40 and 9.36 seconds. These are local observations under variable load. The graphics check now flags excess links when a new export changes the headers.
+
+A separate trace followed shaderSource, attachShader and LINK_STATUS through the first capture. The [303 vertex and fragment pairs](proofs/expedition-decals-vbDtfkHN/sources.csv) matched in content and multiplicity for all four runs. The updated reload queried them in a different order. Seven Node tests and the intentional compile and link failure checks in Chromium and WebKit passed.
+
 ## December 26 · Approaching a boss
 
 The browser requests the Queen and Archivist rigs separately at 48 m. At the actor creation radius of 26 m the current snapshot waits for any outstanding rig. A direct arrival uses the same retry and cache checks. Common scenery fell from 11,594,144 to 10,922,844 bytes. The two optional files total 671,472 bytes. Native builds keep both models locally.

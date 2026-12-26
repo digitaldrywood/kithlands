@@ -8,7 +8,7 @@ const fieldShaders = (() => {
   const contexts = new WeakMap();
   const prefix =
     "#version 300 es\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define BASE_PASS\n#define APPLY_TONEMAPPING\n";
-  const marker = "#define MAX_ROUGHNESS_LOD 7.0\n\n";
+  const headerEnd = /#define MAX_ROUGHNESS_LOD 7\.0\n\n(?:#define MAX_DECALS [0-9]+\n\n|(?!#define MAX_DECALS ))/;
   const variants = [
     "\n#define USE_INSTANCING\n",
     "#define MODE_RENDER_DEPTH\n",
@@ -48,8 +48,14 @@ const fieldShaders = (() => {
         }
         discard(gl, batches, type, batch);
       }
-      if (code.startsWith(prefix) && code.includes(marker) && !code.includes("#define USE_INSTANCING")) {
-        candidates.set(shader, { type, code });
+      if (code.startsWith(prefix)) {
+        const match = headerEnd.exec(code);
+        if (match) {
+          const offset = match.index + match[0].length;
+          if (!code.startsWith("#define USE_INSTANCING", offset)) {
+            candidates.set(shader, { type, code, offset });
+          }
+        }
       }
     }
     gl.shaderSource(shader, code);
@@ -65,7 +71,7 @@ const fieldShaders = (() => {
     candidates.delete(shader);
     fresh.delete(shader);
     if (!candidate?.code || gl.isContextLost()) return;
-    const { type, code } = candidate;
+    const { type, code, offset } = candidate;
     if (!contexts.has(gl)) contexts.set(gl, new Map());
     const batches = contexts.get(gl);
     if (batches.has(type)) return;
@@ -73,7 +79,7 @@ const fieldShaders = (() => {
     for (const suffix of variants) {
       const next = gl.createShader(type);
       if (!next) break;
-      const variant = code.replace(marker, marker.slice(0, -1) + suffix);
+      const variant = code.slice(0, offset - 1) + suffix + code.slice(offset);
       gl.shaderSource(next, variant);
       gl.compileShader(next);
       batch.push({ shader: next, code: variant });
