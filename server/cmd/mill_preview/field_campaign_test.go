@@ -1357,6 +1357,7 @@ func (c *campaign) report(label string) {
 	c.t.Helper()
 	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
 	if c.collectNearby {
+		c.t.Logf("%s cumulative drops: %d kills, %d piles, %d coins only, %d equipment pieces", label, c.kills, c.droppedPiles, c.coinsOnly, c.gearDropped)
 		c.t.Logf("%s cumulative nearby pickups: %d piles, %d gold, gear (ordinary %d, elite %d, boss %d, other %d), potions (picked up %d, carried %d)", label, c.pilesTaken, c.lootGold, c.ordinaryGear, c.eliteGear, c.bossGear, c.otherGear, c.potionsTaken, c.f.count("potion"))
 	}
 }

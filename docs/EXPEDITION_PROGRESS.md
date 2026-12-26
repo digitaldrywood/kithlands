@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Healing through the rigging echo
+
+A blocked dive can still send a second wave across Ferry Bank. Leaving the ring, interrupting the echo or guarding at impact prevents the wound. An unguarded hit reduces incoming healing by 30% for four seconds. The [warning](proofs/expedition-echo-wyad6X/warning.webp) and [healing timer](proofs/expedition-echo-wyad6X/settled.webp) were captured in headless Chrome with node client/e2e/expedition-party-battle.mjs 26220 --rigging-echo. No attack power, enemy levels or loot chances changed.
+
+The original trace on seed 2048 showed a 22-point hit and 15 points of healing in the same update. Raising impact alone let the party finish with a higher minimum HP. With the wound, that party now reaches 61% minimum HP while standing in the ring, down from 72%. Stepping out preserved 85%. Four of six stationary active parties took the echo and reached 61–63%. Two avoided it and held 82%. Moving parties held 81–87%. Basic attacks with companions reached 0–14% minimum health. Zero means a hero fell. It need not mean a wipe.
+
+From server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^Test(Ferry.*|DiveForecast|NightWatchDive|Daze.*|SoloFerryJourney|NightFerry|NightFerryJourney|FirstPartyCrossing|LandingPatrolEscape|CorpseOdds|QuarryHoist.*|RiggingEcho.*|.*Wound.*)$' -v. All 74 cases and subtests passed at daea8d92. TestRiggingEcho failed before the change. It checks the forecast, reload, wound, actual healing and escape. TestRiggingEchoGuard checks blocking separately. Go vet on cmd/mill_preview, make validate-data and make balance-sim passed.
+
+The same six journeys through the quarry recorded 108 kills and 38 loot piles. Of those piles 25 contained only coins. Three equipment pieces dropped and the party picked up one. The other guaranteed pieces came from the three homeland story completions in each run. The test reports generated drops separately from nearby pickups. This small sample covers only the direct approach. For comparison the community [Kobold Laborer table](https://keldurn.com/en/classic/db/npc/80-kobold-laborer) lists 56 equipment entries at 0.045% each plus a 2% hammer for level 3–4. That is 4.52 expected pieces per 100 kills for one enemy. Kithlands still needs broader level 4 and later sampling before changing the 6% rate.
+
 ## December 26 · Light across the Far Roads
 
 At 63b9aba5 the light blends over 32 m at four road borders. Weather rules, ground deposits and particles still belong to each side. In the [wide](proofs/expedition-roads3213-vbDtfkHN/roads-wide.webp), [near](proofs/expedition-roads3213-vbDtfkHN/roads-near.webp) and [weather](proofs/expedition-roads3213-vbDtfkHN/roads-weather.webp) views each pair straddles a border by 5 cm on either side. Columns show the old Mac build, updated Mac and updated Chrome. Rows follow the road from Brine through Rowan, Clinker and Rime to the delta.
