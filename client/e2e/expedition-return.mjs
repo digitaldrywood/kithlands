@@ -27,6 +27,9 @@ const {
   vale: valley,
   boss,
   archivist,
+  sovereigns,
+  sentinels,
+  river_crowns,
 } = JSON.parse(readFileSync(join(build, "game/hero_index.json"), "utf8"));
 assert.match(valley.hash, /^[a-f0-9]{64}$/);
 assert.notEqual(valley.hash, shared.hash);
@@ -209,7 +212,7 @@ try {
   page.on("request", (r) => {
     if (
       !vale &&
-      [boss, archivist].some(
+      [boss, archivist, sovereigns, sentinels, river_crowns].some(
         (rig) => r.url() === base + "/packs/" + rig.hash + ".zip",
       )
     )

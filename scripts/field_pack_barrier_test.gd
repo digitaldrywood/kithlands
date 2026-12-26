@@ -42,6 +42,9 @@ func _run() -> void:
 	packs.bar = ProgressBar.new()
 	for control in [packs.message, packs.retry, packs.bar]:
 		packs.add_child(control)
+	for pack in ["boss", "archivist", "sovereigns", "sentinels", "river_crowns"]:
+		packs.heroes.missing = {pack: {}}
+		assert(packs._missing_encounters())
 	packs.heroes.missing = {"boss": {}, "archivist": {}}
 	packs.heroes.listeners = {"boss": [], "archivist": []}
 	var leader := {"x": 3., "z": 7.}
@@ -56,10 +59,29 @@ func _run() -> void:
 	assert(packs.heroes.listeners.boss.size() == 1 and packs.assembling.has("boss"))
 	packs._encounter(leader, {"x": 3., "z": 7., "kind": "archivist"})
 	assert(packs.assembling.has("archivist"))
+	for library in ["sovereigns", "sentinels", "river_crowns"]:
+		packs.heroes.missing[library] = {}
+		packs.heroes.listeners[library] = []
+	var hound := {"id":"guard", "kind":"warden_hound", "model":"wolf", "livery":"888888", "x":3., "z":56.}
+	packs._encounter(leader, hound)
+	assert(packs.heroes.listeners.sovereigns.is_empty())
+	hound.z -= 1.
+	packs._encounter(leader, hound)
+	assert(packs.heroes.listeners.sovereigns.size() == 1 and not packs.assembling.has("sovereigns"))
+	hound.z = leader.z + packs.RELEASE_RADIUS
+	hound.id = "origin_mira_guard"
+	packs._encounter(leader, hound)
+	assert(not packs.assembling.has("sovereigns"))
+	packs._encounter(leader, hound, "mira")
+	assert(packs.assembling.has("sovereigns"))
+	packs._encounter(leader, {"id":"vault_yew", "kind":"wolf", "x":3., "z":7., "hp":0})
+	packs._encounter(leader, {"id":"guide", "kind":"relay_keeper", "model":"tollkeeper", "x":3., "z":7.})
+	assert(packs.assembling.has("sentinels") and packs.assembling.has("river_crowns"))
 	packs.heroes.listeners.clear()
 	packs.bar.max_value = 1000
 	packs.assembling = {"a": true, "b": true}
 	packs.heroes.missing = {"a": {"bytes": 200}, "b": {"bytes": 500}}
+	assert(not packs._missing_encounters())
 	packs._process(0)
 	assert(packs.bar.value == 300)
 	packs.assembling.erase("b")

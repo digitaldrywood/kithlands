@@ -1,5 +1,6 @@
 extends RefCounted
 ## Preserve authored glTF colors, metallic response and emissive details.
+const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
 const RIVER_GUARDIANS := ["sun_lockjaw", "relay_keeper"]
 const SENTINELS := [
 	"vault_dawn",
@@ -37,6 +38,24 @@ static var _ember: ArrayMesh
 
 static func homeland(identity: String) -> bool:
 	return identity.begins_with("origin_") or identity.begins_with("rare_")
+
+
+static func coat_identity(id: String, identity: String, local: bool) -> String:
+	return id if local or id.begins_with("cf_") or id in SENTINELS else identity
+
+
+static func regalia(identity: String, livery: String) -> String:
+	if identity in RIVER_GUARDIANS:
+		return "river_crowns"
+	if identity in SENTINELS:
+		return "sentinels"
+	if identity in ["boss", "archivist"]:
+		return "sovereigns"
+	if livery.is_empty() or identity in ["", "wolf", "bat", "slime", "goblin"]:
+		return ""
+	if homeland(identity) or identity.begins_with("cf_"):
+		return ""
+	return "sovereigns"
 
 
 static func hatchling(rig: Node3D, kind: String) -> void:
@@ -127,14 +146,8 @@ static func mark(rig: Node3D, selected: bool, loot := false) -> void:
 static func _dress(rig: Node3D, kind: String, livery: String, identity: String) -> void:
 	var rescue := identity.begins_with("cf_")
 	var local_foe := homeland(identity)
-	if (
-		not rescue
-		and not local_foe
-		and livery.is_empty()
-		and identity not in ["boss", "archivist"]
-		and identity not in RIVER_GUARDIANS
-		and identity not in SENTINELS
-	):
+	var library := regalia(identity, livery)
+	if not rescue and not local_foe and livery.is_empty() and library.is_empty():
 		return
 	# These libraries enter memory independently. A visit to the vault or
 	# Crownwater can precede the first painted creature in the Vale.
@@ -144,14 +157,8 @@ static func _dress(rig: Node3D, kind: String, livery: String, identity: String) 
 			_index(load(path if FileAccess.file_exists(path) else "res://assets/crownwater.glb"), "__")
 	elif local_foe:
 		identity = identity.replace("_", "-")
-	elif identity in RIVER_GUARDIANS:
-		if not variants.has(identity):
-			_index(load("res://assets/river_crowns.glb"), "__")
-	elif identity in SENTINELS:
-		if not variants.has(identity):
-			_index(load("res://assets/sentinels.glb"), "__")
-	elif identity not in ["", "wolf", "bat", "slime", "goblin"] and not variants.has("boss"):
-		_index(load("res://assets/sovereigns.glb"), "__")
+	elif not library.is_empty() and not variants.has("boss" if library == "sovereigns" else identity):
+		_index(load("res://assets/%s.glb" % library), "__")
 	if not _coats_loaded and (local_foe or (not variants.has(identity) and not livery.is_empty())):
 		_index(load("res://assets/menagerie.glb"), "_")
 		_coats_loaded = true

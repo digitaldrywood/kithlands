@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Request only the landscape reached by an authoritative expedition snapshot.
 ## Native builds and ordinary editor exports have all meshes on disk.
 const ACTOR_RADIUS := 26.
+const RELEASE_RADIUS := 35.
+const HIDE_KIT := preload("res://field_hide.gd")
 const TERRAIN_TILE := 20
 const VALE_APPROACH := 230.
 const INDEX := "res://world_index.json"
@@ -223,16 +225,39 @@ func town_rigs(at: Dictionary, map: Dictionary) -> Array:
 	return populations[district]
 
 
-func _encounter(at: Dictionary, entity: Dictionary) -> void:
-	var model: String = entity.get("model", entity.kind)
-	if model not in ["boss", "archivist"] or not heroes.missing.has(model):
+func _encounter(at: Dictionary, entity: Dictionary, contract := "") -> void:
+	var distance := Vector2(entity.x - at.x, entity.z - at.z).length_squared()
+	if distance > 48. * 48.:
 		return
-	var offset := Vector2(entity.x - at.x, entity.z - at.z)
-	if offset.length_squared() <= ACTOR_RADIUS * ACTOR_RADIUS:
-		_assemble(model)
-	elif not scouted.has(model) and offset.length_squared() <= 48. * 48.:
-		scouted[model] = true
-		heroes.ensure(model, _joined)
+	var model: String = entity.get("model", entity.kind)
+	if model in ["boss", "archivist"]:
+		_scout(model, distance, ACTOR_RADIUS)
+	if model in HIDE_KIT.NATIVE_FAUNA:
+		return
+	var id: String = entity.get("id", "")
+	var contracted := not contract.is_empty() and id.begins_with("origin_" + contract + "_")
+	var identity := HIDE_KIT.coat_identity(id, entity.kind, not contracted and HIDE_KIT.homeland(id))
+	var livery: String = "" if model in ["lockjaw", "tollkeeper"] else entity.get("livery", "")
+	var library := HIDE_KIT.regalia(identity, livery)
+	if not library.is_empty():
+		_scout(library, distance, RELEASE_RADIUS)
+
+
+func _scout(pack: String, distance_squared: float, radius: float) -> void:
+	if not heroes.missing.has(pack):
+		return
+	if distance_squared <= radius * radius:
+		_assemble(pack)
+	elif not scouted.has(pack):
+		scouted[pack] = true
+		heroes.ensure(pack, _joined)
+
+
+func _missing_encounters() -> bool:
+	for pack in ["boss", "archivist", "sovereigns", "sentinels", "river_crowns"]:
+		if heroes.missing.has(pack):
+			return true
+	return false
 
 
 func waiting(data: Dictionary, world: Dictionary) -> bool:
@@ -247,9 +272,10 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		# The same verified archive loader handles the shared terrain and
 		# the individual hero packs. The creator never needs the terrain.
 		_assemble("region")
-		if heroes.missing.has("boss") or heroes.missing.has("archivist"):
+		if _missing_encounters():
+			var contract: String = data.get("contract_id", "")
 			for enemy in data.get("enemies", []):
-				_encounter(at, enemy)
+				_encounter(at, enemy, contract)
 			if data.get("envoy", {}):
 				_encounter(at, data.envoy)
 		if absf(at.x) <= VALE_APPROACH:

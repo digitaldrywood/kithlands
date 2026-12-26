@@ -14,7 +14,7 @@ FIELD = [
     *(f"assets/{name}.glb" for name in (
         "region", "civic", "specimens", "hedgerow", "artisan",
         "bat", "goblin", "kiln_newt", "menagerie",
-        "reef_mantis", "river_crowns", "sentinels", "slime", "sovereigns", "wolf",
+        "reef_mantis", "slime", "wolf",
         "buried", "region_vault", "verge", "crop", "plot",
     )),
     *(f"surfaces/{name}.png" for name in ("pelt", "oak", "cleft", "moraine", "millrace", "swell")),
@@ -74,7 +74,7 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     packs["talent_art"] = ["gallery/talents.webp", "gallery/talent_icons.webp"]
     specimens = Path(__file__).resolve().parents[1] / "godot/specimens"
     packs["specimen_art"] = [f"specimens/{file.name}" for file in sorted(specimens.glob("*.webp"))]
-    for model in ("archivist", "boss"):
+    for model in ("archivist", "boss", "sovereigns", "sentinels", "river_crowns"):
         packs[model] = [f"assets/{model}.glb"]
     packs["region"] = FIELD
     packs["vale"] = VALE

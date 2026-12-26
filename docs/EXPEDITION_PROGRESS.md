@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Guardians on approach
+
+The common region archive fell from 10,922,844 to 10,392,894 bytes. The browser requests guardian equipment within 48 m and waits for it within 35 m, so a retained actor has the same gear on a reload. The three optional archives cost 349,000, 105,490 and 75,389 bytes. Native installations still include all three.
+
+Run node client/e2e/expedition-return.mjs PORT fenn --tablet and repeat with rook. [Fenn](proofs/expedition-regalia3094-vbDtfkHN/fenn.webp) and Rook both loaded and resumed without any encounter archives. A direct [Belfry Queen](proofs/expedition-regalia3094-vbDtfkHN/queen.webp) save requested the boss, sovereigns and sentinels. The [Undertow Archivist](proofs/expedition-regalia3094-vbDtfkHN/archive.webp) requested only the Archivist among those five. Run node client/e2e/expedition-party-battle.mjs PORT --lockjaw --lockjaw-phase=3 for [Flood mark](proofs/expedition-regalia3094-vbDtfkHN/river.webp), which requested river_crowns. The initial browser build hit a null callable on Fenn and a WebAssembly fault at the Queen. Both passed after replacing the dictionary callback with direct membership checks.
+
+Godot headless field_pack_barrier_test.gd, world_pack_test.gd and field_scene_test.gd passed with 47 decoded scenes. Nine Mac opening and reload checks passed. The six FirstPartyCrossing layouts and CorpseOdds and WildlifeCoins passed again. At levels one and three, 100,000 ordinary kills produced 3,017 pieces including 522 uncommon and zero rare.
+
 ## December 26 · Crossing a raised deck
 
 Outside the homelands the creature rig used the height at the animal’s centre for all four paws. A wolf standing over a 90 mm deck edge could bury its front paws or hold them above the dirt by the full 90 mm. Wolf paws now follow the individual contact points. Goblins bend their knees when one boot is lower, tilt the boot at a step and check the sole again after rotation. [Before and after](proofs/expedition-deck3084-vbDtfkHN/comparison.webp) shows the original poses above the corrected ones.

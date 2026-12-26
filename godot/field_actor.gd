@@ -22,7 +22,7 @@ const WARNING_PATTERNS := {
 	"toll": 14, "toll_shards": 15, "toll_final": 16, "hoist": 17,
 	"bolt": 18, "scatter": 19, "rigging_echo": 20,
 }
-const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
+const NATIVE_FAUNA := HIDE_KIT.NATIVE_FAUNA
 const LANDING := preload("res://field_landing.gd")
 const FIN_CONTACTS := [
 	Vector3(.050, -.353, .170), Vector3(.042, -.362, .171), Vector3(.201, .061, -.033),
@@ -331,8 +331,7 @@ func _coat(livery: String, identity := "", regional := false) -> void:
 	_battle_stage = 1
 	_river_crown.clear()
 	var guardian := kind in ["lockjaw", "tollkeeper"]
-	var rescue := actor_id.begins_with("cf_")
-	var style := actor_id if rescue or _homeland_foe or actor_id in HIDE_KIT.SENTINELS else identity
+	var style := HIDE_KIT.coat_identity(actor_id, identity, _homeland_foe)
 	# Native crests are built into the articulated head. Avoid mounting
 	# the legacy kind's attachments or tinting natural shell markings.
 	if kind in NATIVE_FAUNA:

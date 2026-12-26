@@ -35,7 +35,7 @@ var camp: Node3D
 var herbs: Node3D
 # Presentation radii. Go still simulates every foe. Spawn a few metres
 # before the 23 m visibility boundary and allow room for short reversals.
-const RELEASE_RADIUS := 35.
+const RELEASE_RADIUS := preload("res://world_packs.gd").RELEASE_RADIUS
 var actors: Dictionary = {}
 var gestures := preload("res://emote_picker.gd").new()
 var gesture_keys: Dictionary = {}
