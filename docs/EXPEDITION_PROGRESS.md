@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Spacing at the ferry
+
+[Elin’s offer](proofs/expedition-formation3070-vbDtfkHN/ferry-offer.webp) names Spread. After acceptance, [tapping the formation button](proofs/expedition-formation3070-vbDtfkHN/touch.webp) or pressing [Shift+F](proofs/expedition-formation3070-vbDtfkHN/route-spread.webp) changes the tracker from “Use Spread” to “Dodge wolf first”. The cue ends after the first kill and leaves solo guidance alone. No automatic movement, enemy scaling or extra loot.
+
+The idle test now walks to Ferry Bank using ground input and sends no commands once combat begins. An earlier experiment used a quest interaction that allowed the test driver to fight while approaching. On seed 2048 the idle party wiped in Wedge and Column. Spread lost one hero. All three took the dive with zero counters. With active sidesteps across six layouts, the lowest health stayed at 81–87%. With basic attacks and companions the low was 0–14%. These are scripted results for Alden, Rook and Mira.
+
+In server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^Test(FirstPartyCrossing|FerryFormationAdvice|PatrolPartyAdvice)$' -v. The six crossings, patrol and night ferry tests, go vet ./cmd/mill_preview, make validate-data, make balance-sim, 880 client tests, client build and Prettier passed. Run node client/e2e/expedition-council.mjs PORT --night-ferry with and without --keyboard. Both passed in Chrome.
+
 ## December 26 · Preparing for sustained fights
 
 For a full party, the recipe guide still ranks missing ingredients first and empty slots second. When these tie, it favors recovery for heroes who have none from gear, starting with the healer. The [Blacksmithing panel](proofs/expedition-smith3063-vbDtfkHN/healer.webp) shows Alden’s level three trade after enrollment. The embedded Metal capture uses the server frame from TestPartyRecipeRecovery. The test checks the recommendation before and after equipping the necklaces.

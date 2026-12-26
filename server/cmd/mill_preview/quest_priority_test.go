@@ -1358,6 +1358,47 @@ func TestValePartyGuide(t *testing.T) {
 	}
 }
 
+func TestFerryFormationAdvice(t *testing.T) {
+	for _, size := range []int{1, 3} {
+		f := fresh(t)
+		if size == 3 {
+			f.unlock("rook")
+			f.unlock("mira")
+		}
+		f.questItem("done:letter", 1)
+		f.warp(f.place("warden").point)
+		check := func(want string) {
+			t.Helper()
+			for _, row := range f.frame(false).Quests {
+				if row.ID == "night_ferry" {
+					if row.PartyGuide != want {
+						t.Fatalf("size %d in %s got %q, want %q", size, f.Formation, row.PartyGuide, want)
+					}
+					return
+				}
+			}
+			t.Fatal("missing ferry")
+		}
+		check("Party advised")
+		if !f.questAction("quest:accept:night_ferry") {
+			t.Fatal("missing ferry offer")
+		}
+		for _, shape := range []string{"wedge", "column", "spread", "wedge"} {
+			pulse(f, fieldCommand{Formation: shape})
+			switch {
+			case size == 1:
+				check("Party advised")
+			case shape == "spread":
+				check("Dodge wolf first")
+			default:
+				check("Use Spread")
+			}
+		}
+		f.questKill(f.foe("ravens"))
+		check("Party advised")
+	}
+}
+
 func TestPatrolPartyAdvice(t *testing.T) {
 	for _, size := range []int{1, 3} {
 		f := fresh(t)

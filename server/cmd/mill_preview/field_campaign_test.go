@@ -646,6 +646,37 @@ func TestFirstPartyCrossing(t *testing.T) {
 	}
 }
 
+func checkIdleCrossing(t *testing.T, path, formation string) {
+	t.Helper()
+	c := ferryCheckpoint(t, path)
+	c.input(fieldCommand{Formation: formation})
+	c.acceptQuest("night_ferry")
+	c.patrolCasts = map[string]int{}
+	c.patrolImpacts = map[string]int{}
+	bank := c.f.place("ferry_bank")
+	for range 300 {
+		switch {
+		case c.v.Combat:
+			c.tick("")
+		case len(c.patrolCasts) > 0 || c.wipes > 0:
+			t.Logf("idle %s downs=%d wipes=%d counters=%d hits=%v", formation, c.downs, c.wipes, c.counters, c.patrolImpacts)
+			if c.counters != 0 || c.patrolImpacts["Rigging dive"] == 0 || c.downs == 0 {
+				t.Fatal("expected an unanswered dive to threaten an idle party")
+			}
+			return
+		case c.f.engaging != "":
+			c.turn("")
+		case c.f.near(bank):
+			c.turn("engage:ravens")
+		case len(c.f.path) == 0:
+			c.input(fieldCommand{Go: true, point: bank.point})
+		default:
+			c.turn("")
+		}
+	}
+	c.fail("idle party did not resolve the landing fight")
+}
+
 func firstPartyCrossing(t *testing.T, seed int64) {
 	f, path := pilgrimWorld(t, seed, "alden")
 	p := &pilgrimage{
@@ -657,6 +688,11 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 	p.refit()
 	p.visit("warden")
 	p.checkpoint("Party at Elin")
+	if seed == 2048 {
+		for _, formation := range []string{"wedge", "column", "spread"} {
+			checkIdleCrossing(t, path, formation)
+		}
+	}
 	if out := os.Getenv("KITHLANDS_FIRST_PARTY"); seed == 2048 && out != "" {
 		if err := os.Link(path, out); err != nil {
 			t.Fatal(err)

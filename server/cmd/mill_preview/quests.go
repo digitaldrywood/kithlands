@@ -89,12 +89,16 @@ type questOrderHistory struct {
 }
 
 type pairedVictory struct {
+	SpreadHint, SpreadReady             string
 	Preview, Objective, Finish, Success string
 	ReturnNote, ReadyLine, Coda         string
 	EvidenceReady, EvidenceCoda         string
 }
 
 func (p pairedVictory) valid(q questDef) bool {
+	if (p.SpreadHint == "") != (p.SpreadReady == "") {
+		return false
+	}
 	if len(q.Patrols) != 2 || q.Goal <= 2 || p.Preview == "" || p.Objective == "" || p.Finish == "" || p.Success == "" {
 		return false
 	}
@@ -1679,7 +1683,14 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		dest := f.place(q.To)
 		row.Region = f.almanac.Places["vale"].Name
-		offer := f.hostStatus(q) == "offer"
+		status := f.hostStatus(q)
+		if pair := q.PairedVictory; pair != nil && pair.SpreadHint != "" && status == "active" && n == 0 && f.Progress.Size > 1 {
+			row.PartyGuide = pair.SpreadHint
+			if f.Formation == "spread" {
+				row.PartyGuide = pair.SpreadReady
+			}
+		}
+		offer := status == "offer"
 		if !offer {
 			switch q.To {
 			case "gateway":

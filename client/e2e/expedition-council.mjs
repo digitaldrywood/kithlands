@@ -2167,6 +2167,30 @@ async function run() {
     await shot("ferry-active");
     await press("Escape");
     await shot("ferry-route");
+    if (!ferryIntro) {
+      const hint = (state) =>
+        state.quests.find((q) => q.id === "night_ferry").party_guide;
+      const start = accepted.formation;
+      assert.equal(
+        hint(accepted),
+        start === "spread" ? "Dodge wolf first" : "Use Spread",
+      );
+      for (let i = 0; i < 3; i++) {
+        const previous = await frame((f) => f.formation);
+        const changed = frame(
+          (state) => state.formation !== previous.formation,
+        );
+        if (!keyboard && !portrait) await page.touchscreen.tap(75, 248);
+        else await press("Shift+f");
+        const next = await changed;
+        assert.equal(
+          hint(next),
+          next.formation === "spread" ? "Dodge wolf first" : "Use Spread",
+        );
+        await shot("route-" + next.formation);
+      }
+      assert.equal((await frame((f) => f.formation)).formation, start);
+    }
     assert.deepEqual(errors, []);
     console.log("PASS night ferry");
     return;
