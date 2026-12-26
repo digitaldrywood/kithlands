@@ -15,9 +15,9 @@
     "phaser": "^3.87.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.50.0",
-    "prettier": "^3.8.2",
-    "vite": "^6.4.3",
-    "vitest": "^4.1.11"
+    "@playwright/test": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

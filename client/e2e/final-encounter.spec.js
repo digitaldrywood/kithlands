@@ -85,7 +85,7 @@ function commands(gs, lose) {
   });
 }
 async function fight(page, lose = false) {
-  for (let round = 0; round < 100; ) {
+  for (let round = 0; round < 100;) {
     await page.waitForFunction(
       () => {
         const b = window.__kithlandsTest;

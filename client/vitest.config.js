@@ -9,6 +9,6 @@ export default defineConfig({
   test: {
     // Scene imports expand large shared catalogs; cap workers on shared CI hosts.
     maxWorkers: 2,
-    exclude: ["node_modules/**", "dist/**", "e2e/**"],
+    exclude: ["node_modules/**", "dist/**", "e2e/**", "tmp/**"],
   },
 });

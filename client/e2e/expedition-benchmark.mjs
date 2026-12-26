@@ -285,7 +285,7 @@ const arcViews = arcs.flatMap((prefix) =>
   Array.from({ length: 9 }, (_, i) => prefix + "0" + i),
 );
 
-function checkView(key, sample, requireFog = true) {
+function checkView(key, sample, requireFog = true, checkHud = true) {
   const camera = sample?.camera;
   if (
     !Array.isArray(camera) ||
@@ -296,7 +296,7 @@ function checkView(key, sample, requireFog = true) {
     camera[0] >= 180 ||
     camera[1] <= 0 ||
     camera[2] <= 0 ||
-    sample.hud !== arrivalPlaces.includes(key) ||
+    (checkHud && sample.hud !== arrivalPlaces.includes(key)) ||
     (arcViews.includes(key) && sample.frame !== Number(key.slice(-2)) * 18)
   )
     throw Error("Invalid benchmark pose for " + key);
@@ -894,7 +894,15 @@ function checkDeckStride(lines, place) {
     throw Error("Incomplete weight transfer at " + place);
 }
 
-async function readViews(path, expected, platform, prefix, pair, fronts) {
+async function readViews(
+  path,
+  expected,
+  platform,
+  prefix,
+  pair,
+  fronts,
+  motion,
+) {
   const text = await readFile(path, "utf8");
   const report = text.trimStart().startsWith("{") ? JSON.parse(text) : null;
   const lines = report ? report.evidence : text.split(/\r?\n/);
@@ -951,6 +959,7 @@ async function readViews(path, expected, platform, prefix, pair, fronts) {
       key,
       sample,
       fronts ? sample.layered : Boolean(platform) && expected !== toneKeys,
+      !motion,
     );
     if (expected === toneKeys) checkTone(key, sample);
     if (allArrivals && arrivals.includes(key)) {
@@ -968,6 +977,7 @@ async function readViews(path, expected, platform, prefix, pair, fronts) {
       views.set(key, fronts ? [...pose, sample.density, sample.curve] : pose);
     }
     samples?.set(key, sample);
+    motion?.set(key, sample);
   }
   if (fronts) checkClimate(samples, fronts);
   if (fronts && deckStride)
@@ -1071,6 +1081,57 @@ async function readViews(path, expected, platform, prefix, pair, fronts) {
 }
 
 const route = [...arrivals, ...buildingViews, ...geologyViews, ...arcViews];
+if (process.argv[2] === "--compare-bridge") {
+  const [, , , first, second] = process.argv;
+  if (!first || !second || first === second)
+    throw Error("Supply two different Mac capture prefixes");
+  const frames = new Map();
+  for (const slope of ["climb", "descend"])
+    for (let i = 0; i <= 12; i++)
+      for (const angle of ["", "-rear", "-play"])
+        frames.set("kest-" + slope + String(i).padStart(2, "0") + angle, i * 9);
+  let previous;
+  for (const prefix of [first, second]) {
+    const motion = new Map();
+    await readViews(
+      prefix + ".log",
+      [...frames.keys()],
+      "mac",
+      prefix,
+      null,
+      null,
+      motion,
+    );
+    for (const [key, frame] of frames) {
+      const sample = motion.get(key);
+      const front = motion.get(key.split(/-(?:play|rear)$/)[0]);
+      if (
+        sample.frame !== frame ||
+        !sample.hero ||
+        sample.hero !== motion.get("kest-climb00").hero ||
+        sample.mount !== "" ||
+        !sample.rider ||
+        sample.rider !== front.rider
+      )
+        throw Error("Inconsistent on-foot jump at " + key);
+      if (!previous) continue;
+      const base = previous.get(key);
+      if (
+        sample.hero !== base.hero ||
+        sample.rider !== base.rider ||
+        sample.camera.some((v, i) => Math.abs(v - base.camera[i]) > 0.001)
+      )
+        throw Error("Bridge pose changed at " + key);
+    }
+    previous = motion;
+  }
+  console.log(
+    "Matched",
+    frames.size,
+    "bridge poses and verified both sets of captures",
+  );
+  process.exit(0);
+}
 if (process.argv[2] === "--climate-fronts") {
   console.log(JSON.stringify(await climateFronts()));
   process.exit(0);
@@ -2039,27 +2100,23 @@ async function capture(dir) {
         for (const tick of [0, 10, 20, 40, 60, 70, 80, 100, 120])
           if (get(tick)?.tick !== tick)
             errors.push("Missing escape frame " + place + tick);
-        if (
-          !(
-            get(60)?.lift > 0.95 &&
-            get(120)?.lift < 0.02 &&
-            get(10)?.pitch < 0 &&
-            get(70)?.pitch > 0
-          )
-        )
+        if (!(
+          get(60)?.lift > 0.95 &&
+          get(120)?.lift < 0.02 &&
+          get(10)?.pitch < 0 &&
+          get(70)?.pitch > 0
+        ))
           errors.push("Incomplete escape " + place);
       }
       for (const tick of [100, 120, 190, 220]) {
         const front = views.get("fenn-passfront" + tick);
         const side = views.get("fenn-passside" + tick);
-        if (
-          !(
-            front?.tick === tick &&
-            side?.tick === tick &&
-            side.height === front.height &&
-            side.height > 0.8
-          )
-        )
+        if (!(
+          front?.tick === tick &&
+          side?.tick === tick &&
+          side.height === front.height &&
+          side.height > 0.8
+        ))
           errors.push("Missing overhead swim at " + tick);
       }
       for (let tick = 0; tick <= 48; tick += 6) {
@@ -2068,12 +2125,10 @@ async function capture(dir) {
         )
           errors.push("Missing crab frame " + tick);
       }
-      if (
-        !(
-          views.get("fenn-crab018")?.u > views.get("fenn-crab000")?.u &&
-          views.get("fenn-crab048")?.u < views.get("fenn-crab024")?.u
-        )
-      )
+      if (!(
+        views.get("fenn-crab018")?.u > views.get("fenn-crab000")?.u &&
+        views.get("fenn-crab048")?.u < views.get("fenn-crab024")?.u
+      ))
         errors.push("Missing crab reversal");
       for (const tick of [120, 180, 240])
         if (views.get("fenn-crab" + tick)?.u !== -1)

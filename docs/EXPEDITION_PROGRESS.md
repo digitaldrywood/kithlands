@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Godot 4.8 movement checks
+
+[Compare the uphill and downhill jumps](proofs/expedition-g48-2nZdXzdB/bridge.webp). Each pair shows 4.7.2 above 4.8 on Mac Metal. Run `node client/e2e/expedition-benchmark.mjs --compare-bridge OLD_PREFIX NEW_PREFIX` on two native capture sets. It checks 13 frames in three views on each slope, with matching hero, position and camera. Inspect the images for clipping and foot contact separately. These checks cover Alden on foot. They do not measure speed or mounted motion.
+
+The [GameEvoBench preprint](https://arxiv.org/abs/2612.28293) pairs executable checks with visual review across successive changes. Keep the same starting state and inputs when comparing builds. [Godot 4.8](https://godotengine.org/releases/4.8/) adds interpolation options for authored curves. Procedural jumps still need their own tests.
+
 ## December 24 · Five roadside hearths
 
 At 28c1117c each roadside kettle has a cooking rack. Sailcloth Quay dries fish, Hind’s Rest hangs flowering herbs, Cinder Yard roasts skewers, Starfall Hospice hangs cups and Sunwash dries apple slices. The racks share the market material. The kettle determines each rack’s position, including its ground height. The rest point, recipes and rewards are unchanged.
