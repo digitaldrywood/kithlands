@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Exploration caches
+
+Four Vale chests and nine homeland caches formerly guaranteed rare equipment and could promote it through artifact. Unopened caches now grant one uncommon item 90% of the time and one rare item 10% of the time. The world seed and site determine the tier, so changing the opening order cannot reroll it. Vaults and secrets still use their configured rewards. Existing possessions and opened sites keep their state.
+
+The [uncommon receipt](proofs/expedition-cache-vbDtfkHN/uncommon.webp) and [rare receipt](proofs/expedition-cache-vbDtfkHN/rare.webp) show the same staged level five party in Chrome at the Lantern Ruins on different seeds. Both credited 18 gold and identified the upgrade for Alden. The label yields to the comparison on narrow screens and stays off mixed or multipage receipts.
+
+TestExplorationCacheQuality checked 10,000 seeds per site, with 952 to 1,011 rare results each, and rolled 100 actual items per site. TestExplorationCacheOrder opened the caches in opposite orders. All 20 targeted Go tests passed, along with scripts/field_finds_test.gd, make validate-data, make balance-sim and go vet ./cmd/mill_preview from server. TestFieldCampaign and TestFieldCampaignRelaxed reached Confluence in 171 and 168 encounters with no knockouts. Minimum health reached 51% and 39% respectively.
+
 ## December 26 · Party XP on the Vale roads
 
 A solo hero keeps the full award for an ordinary Vale patrol. A duo earns 67% and a trio earns 50% after the fixed enemy level adjustment. Gray kills still pay zero. A recruit behind the company can catch up to its total. Existing XP, level thresholds, loot, rested reserves, quest awards, hunts, bosses, homeland trials and contracts keep their previous rules.

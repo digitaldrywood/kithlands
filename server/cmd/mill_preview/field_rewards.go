@@ -373,6 +373,7 @@ func (o corpseOdds) valid() bool {
 }
 
 type dropRules struct {
+	CacheRarePercent         int `json:"cache_rare_percent"`
 	Starter, Ordinary, Elite corpseOdds
 	QuestSlots               map[string]string `json:"quest_slots"`
 	Opening                  []string

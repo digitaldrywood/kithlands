@@ -3,6 +3,7 @@
   "drops": {
     "opening":["main_hand","body"],
     "party_chance":80,
+    "cache_rare_percent":10,
     "starter":{"gear":300,"uncommon":50,"rare":0,"potion":150},
     "ordinary":{"gear":600,"uncommon":200,"rare":10,"potion":200},
     "elite":{"gear":2000,"uncommon":1000,"rare":150,"potion":500},

@@ -407,6 +407,9 @@ func _run() -> void:
 	hud.review_loot()
 	check(hud.find_id == helm.id and hud.finds.recent == PackedStringArray([helm.id]), "duplicate gear confused receipt")
 	check(hud._receipt_heading(208.) == "Upgrade for Brin", "missing upgrade")
+	helm.rarity = "rare"
+	check(hud._receipt_caption(245.) == "Rare · Upgrade for Brin", "missing gear rarity")
+	check(hud._receipt_caption(84.) == "Upgrade", "rarity displaced comparison")
 	helm.change.loss = "Crag 2pc"
 	check(hud._receipt_heading(208.) == "Trade-off for Brin", "set loss hidden")
 	helm.requirement = "Requires level 3"

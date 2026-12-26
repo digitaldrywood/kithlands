@@ -150,6 +150,67 @@ func TestFieldTreasures(t *testing.T) {
 	}
 }
 
+func TestExplorationCacheQuality(t *testing.T) {
+	f := fresh(t)
+	ids := []string{"abbey", "crown", "cache", "altar"}
+	for _, d := range f.storyDefs {
+		ids = append(ids, hollowChest(d.ID))
+	}
+	for _, id := range ids {
+		site := f.place(id)
+		if site.Kind != "chest" || site.ChestFloor != 0 {
+			t.Fatal("missing exploration chest", id)
+		}
+		rare := 0
+		for f.Seed = 1; f.Seed <= 10000; f.Seed++ {
+			quality := f.cacheQuality(id)
+			if quality == 2 {
+				rare++
+			} else if quality != 1 {
+				t.Fatal("unexpected quality", id, quality)
+			}
+			if f.Seed <= 100 {
+				at := len(f.Equipment)
+				f.treasureGear(site, site.ChestFloor)
+				got := f.Equipment[at]
+				if got.Rarity != f.economy.Rarities[quality] || got.Level != f.economy.treasureLevels[id] || f.lootGear != got.ID {
+					t.Fatal("chest rerolled quality or level", id, quality, got)
+				}
+			}
+		}
+		t.Logf("%s rare %d/10000", id, rare)
+		if rare < 890 || rare > 1110 {
+			t.Fatal("rare chance outside expected range", id, rare)
+		}
+	}
+	for _, id := range []string{"strongbox", "reliquary"} {
+		site := f.place(id)
+		if site.ChestFloor != 2 {
+			t.Fatal("lost dungeon reward", id)
+		}
+		want := f.gearAtSerial("", 2, len(f.economy.Rarities)-1, f.economy.treasureLevels[id], f.Serial+1)
+		f.treasureGear(site, site.ChestFloor)
+		if item := f.Equipment[len(f.Equipment)-1]; item.ID != want.ID || item.TemplateID != want.TemplateID || item.Rarity != want.Rarity {
+			t.Fatal("dungeon roll changed", id, item)
+		}
+	}
+}
+
+func TestExplorationCacheOrder(t *testing.T) {
+	f, g := fresh(t), fresh(t)
+	f.Seed, g.Seed = 29, 29
+	for _, id := range []string{"abbey", "crown", "cache", "altar"} {
+		f.useFacility(f.place(id), id)
+	}
+	g.Serial = 20
+	for i, id := range []string{"altar", "cache", "crown", "abbey"} {
+		g.useFacility(g.place(id), id)
+		if g.Equipment[i].Rarity != f.Equipment[3-i].Rarity {
+			t.Fatal("opening order changed rarity", id)
+		}
+	}
+}
+
 func TestFixedTreasureLevels(t *testing.T) {
 	for _, company := range []int{1, 15} {
 		f := fresh(t)

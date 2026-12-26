@@ -1996,6 +1996,17 @@ func _receipt_heading(width: float) -> String:
 	return label
 
 
+func _receipt_caption(width: float) -> String:
+	var heading := _receipt_heading(width)
+	if not find_id or find_id != finds.last_gear or reward_title == "Recent gains" or receipt_lines.size() > RECEIPT_ROWS:
+		return heading
+	var rarity: String = finds.last_piece(info).get("rarity", "")
+	if rarity not in RARITY:
+		return heading
+	var caption := rarity.capitalize() + " · " + heading
+	return caption if font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x <= width else heading
+
+
 func _reward() -> void:
 	var r := _reward_rect()
 	if rescue_left > 0.:
@@ -2020,7 +2031,7 @@ func _reward() -> void:
 	if not receipt_lines.is_empty():
 		var first := _receipt_start()
 		var pages := ceili(float(receipt_lines.size()) / RECEIPT_ROWS)
-		var title := _receipt_heading(body.size.x)
+		var title := _receipt_caption(body.size.x)
 		if pages > 1:
 			title += "   %d/%d" % [1 + floori(float(first) / RECEIPT_ROWS), pages]
 		_text(body, title, 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)

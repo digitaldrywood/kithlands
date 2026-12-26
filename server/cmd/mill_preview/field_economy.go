@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -273,6 +274,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	e.treasureLevels = make(map[string]int)
 	for _, site := range f.world.Sites {
+		if site.ChestFloor != 0 && (site.Kind != "chest" || site.ChestFloor < 0 || site.ChestFloor >= len(e.Rarities)) {
+			return fmt.Errorf("invalid chest reward for %s", site.ID)
+		}
 		if site.Kind == "chest" || site.Kind == "secret" {
 			level := f.treasureLevel(site)
 			if level < 1 || level > len(f.rules.Levels) {
@@ -739,8 +743,23 @@ func (f *fieldSession) treasureLevel(site fieldSite) int {
 	}
 	return level
 }
+func (f *fieldSession) cacheQuality(id string) int {
+	key := fnv.New64a()
+	key.Write([]byte(id))
+	rng := rand.New(rand.NewPCG(uint64(f.Seed), key.Sum64()))
+	if rng.IntN(100) < f.economy.Drops.CacheRarePercent {
+		return 2
+	}
+	return 1
+}
+
 func (f *fieldSession) treasureGear(site fieldSite, quality int) string {
-	item := f.rewardItem("", quality, f.economy.treasureLevels[site.ID])
+	ceiling := len(f.economy.Rarities) - 1
+	if quality == 0 {
+		quality = f.cacheQuality(site.ID)
+		ceiling = quality
+	}
+	item := f.rollLimitedItem("", quality, ceiling, f.economy.treasureLevels[site.ID])
 	f.storeGear(item)
 	f.lootGear = item.ID
 	return f.fitted(item).Name
@@ -1255,7 +1274,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		const gold = 18
 		f.Gold += gold
 		message, supplies := f.hollowSupplies(site.ID)
-		coins, gear := fmt.Sprintf("+%d gold", gold), f.treasureGear(site, 2)
+		coins, gear := fmt.Sprintf("+%d gold", gold), f.treasureGear(site, site.ChestFloor)
 		f.chestReceipt(site, coins, gear)
 		f.lootReceipt = append(f.lootReceipt, supplies...)
 		s.Message = message + coins + " • " + gear

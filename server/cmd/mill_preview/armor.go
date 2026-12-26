@@ -8,6 +8,9 @@ import (
 
 func (f *fieldSession) checkArmor() error {
 	drops := f.economy.Drops
+	if drops.CacheRarePercent < 1 || drops.CacheRarePercent > 100 {
+		return fmt.Errorf("invalid cache rarity chance")
+	}
 	if !drops.Starter.valid() || !drops.Ordinary.valid() || !drops.Elite.valid() || len(drops.Opening) == 0 || drops.PartyChance < 0 || drops.PartyChance > 100 {
 		return fmt.Errorf("invalid equipment drop rules")
 	}
