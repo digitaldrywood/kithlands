@@ -263,11 +263,13 @@ func fit(
 	var support := quiver if carried_on_back else _draw_hand
 	if _left.get_parent() != support:
 		_left.reparent(support, false)
+	var guard_offset := SMITH.GUARD_OFFSET
 	_left.position = GRIP
 	_left.rotation = Vector3(.4, .0, -.2)
 	if role == "Tank" or items.get("off_hand", {}).get("form", "") == "Stonecut":
 		if role == "Tank":
-			_left.position += SMITH.GUARD_OFFSET + Vector3.RIGHT * (.024 * (hand_size() - 1.))
+			guard_offset += Basis.from_euler(SMITH.SHIELD_TILT).z * .026 * maxf(0., hand_size() - 1.)
+			_left.position += guard_offset + Vector3.RIGHT * (.024 * (hand_size() - 1.))
 		else:
 			_left.position += SMITH.SHIELD_OFFSET
 		_left.rotation = SMITH.SHIELD_TILT
@@ -327,6 +329,8 @@ func fit(
 			item.get("gem", ""),
 			item.get("enchant", "")
 		]
+		if anchor.part == "off_hand" and role == "Tank":
+			key.append(guard_offset)
 		if anchor.part == "neck":
 			var chest := _root.get_node("FittedBody") as MeshInstance3D
 			key.append([armor, chest.mesh.get_instance_id() if chest.mesh else 0])
@@ -334,6 +338,7 @@ func fit(
 			if _library.size() >= LIMIT:
 				_library.erase(_library.keys()[0])
 			var smith := SMITH.new()
+			smith.guard_offset = guard_offset
 			if anchor.part == "neck":
 				smith.fit_chain(_root.get_node("Coat").mesh, _root.get_node("FittedBody").mesh)
 			_library[key] = smith.build(

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Clearance behind the shield
+
+Oren’s Stonebreaker had only 20.1 mm between the glove and the shield board. The harness now allows extra depth for hands larger than the base size and keys the shield mesh by that depth. The grip stays in the same place as the board moves. [Oren carrying and raising the shield](proofs/expedition-guardfit-vbDtfkHN/oren.webp) shows the face, edge and brackets.
+
+Run scripts/field_support_test.gd headlessly to check all 43 tank grips and 48 offers. Minimum clearance was 25.3 mm, maximum grip intrusion 2.4 mm. Set STUDIO_OUT to a new directory and use -- --shields on embedded Metal for the six views per loadout. The gl_compatibility spell turn checks passed for all 13 caster builds.
+
 ## December 26 · Piles at the Ropewalk
 
 The original slab extends below the bed, but the hall was missing from the surface contact map. [Before, Metal and Chrome](proofs/expedition-ropewalk-vbDtfkHN/piles.webp) show the same corner above the mill channel. Council floor perimeters now shade the ground and reflected light. The Ropewalk also has twelve timber piles with iron bands and an outer beam. All new vertices sit outside the walk-in envelope. The piles reach 1.04 m below floor level.

@@ -7,6 +7,8 @@ const SHIELD_TILT := Vector3(.22, -.63, .04)
 const SHIELD_OFFSET := Vector3(-.098, .043, .15)
 const GUARD_OFFSET := Vector3(-.078, -.014, .093)
 
+var guard_offset := GUARD_OFFSET
+
 var _braced := false
 var _links := PackedVector3Array()
 
@@ -924,7 +926,7 @@ func _disc(form: String) -> void:
 
 func _guard_handle(radius: float, peak: float, rim := 0., fold := 0.) -> void:
 	var wrist := Basis.from_euler(SHIELD_TILT).inverse()
-	var center := wrist * -GUARD_OFFSET
+	var center := wrist * -guard_offset
 	var axis := wrist * Z
 	var slope := (peak - rim) / radius
 	_wand(center - axis * .119, center + axis * .096, .009, HIDE, .04)
