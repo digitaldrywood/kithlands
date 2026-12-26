@@ -339,6 +339,55 @@ func TestUndertowPractice(t *testing.T) {
 	}
 }
 
+func TestFerryBank(t *testing.T) {
+	for _, mode := range []string{"solo", "basic", "active", "relaxed"} {
+		f := fresh(t)
+		if mode != "solo" {
+			f.unlock("rook")
+			f.unlock("mira")
+		}
+		f.Progress.XP = f.rules.Levels[3]
+		f.rest(&f.Progress)
+		wolf, bat := f.foe("ravens"), f.foe("ferry")
+		if mode == "solo" {
+			bat.point = point{15, 47}
+			f.warp(point{15, 48})
+		} else {
+			f.warp(point{12, 37})
+		}
+		for range 5 {
+			f.fight(combatStep)
+		}
+		if bat.Level != 4 || wolf.Level != 3 || !liveBlast(bat) || bat.Cast != "Rigging dive" {
+			t.Fatal("missing ferry dive", bat.fieldCast)
+		}
+		if mode == "solo" {
+			if wolf.Chasing {
+				t.Fatal("the far end of the landing should isolate the bat")
+			}
+		} else if !liveBlast(wolf) || wolf.Cast != "Bank rush" || wolf.Remaining >= bat.Remaining {
+			t.Fatal("the wolf should strike before the bat", wolf.fieldCast, bat.fieldCast)
+		}
+		c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:" + bat.ID}), low: 100, companionsOnly: mode == "basic", relaxed: mode == "relaxed"}
+		for c.ticks < 500 && c.v.Combat {
+			c.fight()
+		}
+		t.Logf("%s low=%d downs=%d counters=%d ticks=%d wolf=%d bat=%d", mode, c.low, c.downs, c.counters, c.ticks, wolf.HP, bat.HP)
+		if mode == "basic" {
+			if c.low > 35 || c.counters != 0 {
+				t.Error("the party ignored both attacks without danger")
+			}
+			continue
+		}
+		if c.low <= 35 || c.downs > 0 || c.counters == 0 || bat.HP > 0 || c.v.Combat {
+			t.Error("failed to clear the landing", mode)
+		}
+		if mode == "solo" && wolf.HP != wolf.MaxHP || mode != "solo" && wolf.HP > 0 {
+			t.Error("unexpected wolf involvement", mode, wolf.HP)
+		}
+	}
+}
+
 func TestCinderRoadParty(t *testing.T) {
 	basicLow := 100
 	for _, mode := range []string{"basic", "active", "relaxed"} {

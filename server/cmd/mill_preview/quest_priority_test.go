@@ -1044,8 +1044,8 @@ func TestWatchFollowupPriority(t *testing.T) {
 
 func TestValePartyGuide(t *testing.T) {
 	for label, ids := range map[string][]string{
-		"Solo":             {"letter", "watch", "waterline", "passage_roosts", "cloth", "nettle", "smith", "brew", "soup", "cache"},
-		"Solo if split":    {"mine", "drovers", "levy"},
+		"Solo":             {"letter", "watch", "waterline", "cloth", "nettle", "smith", "brew", "soup", "cache"},
+		"Solo if split":    {"mine", "drovers", "levy", "passage_roosts"},
 		"Party advised":    {"bells", "orchard"},
 		"3 heroes advised": {"queen", "vesper"},
 	} {
