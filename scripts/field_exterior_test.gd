@@ -1,5 +1,6 @@
 extends SceneTree
 ## Use the same isolated init frame as field_terrain_test.gd.
+const Finish := preload("res://field_finish.gd")
 const REGION := preload("res://region.gd")
 const BRIDGE := preload("res://bridge_lights.gd")
 var failed := false
@@ -748,7 +749,7 @@ func _run() -> void:
 	_check_ferries(region)
 	await _check_landing(region)
 	_check_pasture(region)
-	_check_layers(region.footing, frame.roster)
+	await _check_layers(region.footing, frame.roster)
 	var materials := region.materials
 	for kind in ["Rock", "Wood", "Deck", "Flag2", "Paving"]:
 		var exposed: ShaderMaterial = materials["Exterior" + kind]
@@ -1274,8 +1275,20 @@ func _check_layers(ground: RefCounted, roster: Array) -> void:
 			actor.attire.refresh([], info.path.role, info.path.title, info.path)
 		var meshes := actor.rig.find_children("*", "MeshInstance3D", true, false)
 		_check(not meshes.is_empty(), "Missing actor")
+		var drawing := DisplayServer.get_name() != "headless"
+		if drawing and meshes.any(func(piece): return piece is Finish.OpenGLMorph):
+			await RenderingServer.frame_post_draw
 		for piece in meshes:
-			if info.get("hero_id") == "fenn" and piece.name == "Tail":
+			if piece is Finish.OpenGLMorph:
+				var part: MeshInstance3D = piece.part
+				_check(part == piece.get_parent(), "Detached expression")
+				_check(RenderingServer.frame_pre_draw.is_connected(piece.update_shape), "Expression missing pre-draw update")
+				if drawing and part.is_visible_in_tree() and part.get_blend_shape_count() > 0:
+					_check(piece.is_visible_in_tree() and piece.mesh != null, "Missing posed " + str(part.name))
+					_check(piece.layers == part.layers, "Wrong portrait layers on posed " + str(part.name))
+			elif piece.get_parent() is Finish.OpenGLMorph:
+				_check(piece == piece.get_parent().wrist and not piece.visible, "Unexpected visible wrist helper")
+			elif info.get("hero_id") == "fenn" and piece.name == "Tail":
 				_check(piece.layers == 0, "Duplicate swimmer tail under portrait light")
 			else:
 				_check((piece.layers & fill.light_cull_mask) != 0, "Unlit mesh " + str(piece.name))
