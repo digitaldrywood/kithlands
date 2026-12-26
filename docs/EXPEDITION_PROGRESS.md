@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · Two warnings in the Undertow
+
+The level five sentry dives across the channel as a Moss Jelly primes the sluice. The dive lands after 1.8 seconds and the burst after 2.9 seconds. Sidestepping the dive leaves the bat stunned. Guarding or avoiding the burst prevents Backwash from flooding the wider circle. These are fixed attacks in the central cistern. The two side rooms keep their existing encounters.
+
+In Chrome the [entry](proofs/expedition-undertow-vbDtfkHN/entry.webp) shows one reinforcement before pursuit. After pressing Enter the [two warnings](proofs/expedition-undertow-vbDtfkHN/overlap.webp) show 1.3 seconds on the dive and 2.4 on the burst. In TestUndertowParty the group reached 13% minimum health with basic attacks and automatic companions, 65% with two active counters and 57% with slower responses. TestUndertowLegacyPatrol restores a save without the sentry and checks the original health of the jelly and a later patrol. TestUndertowWarnings reloads windups and tests the dive and the acid spread independently.
+
+Run `go test ./cmd/mill_preview -run '^TestUndertow' -count=1 -v` from server. Set FIELD_UNDERTOW_PRACTICE to a new absolute filename on the test temporary volume to keep a separate playable save with Alden, Rook and Mira at level five. The party waits in the west passage until you approach. Press Enter to pursue the bat.
+
 ## December 25 · Separating the quarry guards
 
 Linn warns players to draw the Slate Pass lookout west before approaching the hoist. The thieves now assist when their patrols overlap. In TestQuarryLookout the solo level four tank defeated the lookout without starting the hoist. The level four party drew both attacks between the two patrols. With basic attacks and automatic companions all three fell. One counter and active play kept the party at or above 60% HP.

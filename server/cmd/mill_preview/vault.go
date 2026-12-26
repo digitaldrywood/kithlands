@@ -9,6 +9,7 @@ import (
 )
 
 type vaultRoom struct {
+	Trap                  *patrolTrap
 	Pack                  []patrol
 	ID, Kind, Name, Enemy string
 	Level                 int
@@ -73,7 +74,7 @@ func (f *fieldSession) buildVault(dir string, save []byte) error {
 			if len(r.Pack) > 0 {
 				group = "vault_" + r.ID
 			}
-			f.world.Patrols = append(f.world.Patrols, patrol{Group: group, point: p.add(point{2, 0}), ID: "vault_" + r.ID, Kind: r.Enemy, Level: r.Level, ToX: p.X - 2, ToZ: p.Z})
+			f.world.Patrols = append(f.world.Patrols, patrol{Group: group, Trap: r.Trap, point: p.add(point{2, 0}), ID: "vault_" + r.ID, Kind: r.Enemy, Level: r.Level, ToX: p.X - 2, ToZ: p.Z})
 			for _, extra := range r.Pack {
 				extra.Group = group
 				extra.ID = group + "_" + extra.ID

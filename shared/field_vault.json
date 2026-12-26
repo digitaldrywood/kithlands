@@ -3,7 +3,14 @@
   "entrance": {"id":"foyer","kind":"entrance","name":"The Sluice","site":{"id":"vault_exit","name":"Return to the mine","kind":"dungeon","x":-4}},
   "spine":[
     {"id":"nave","kind":"hall","name":"Hall of Ropes","enemy":"bat","level":4},
-    {"id":"flood","kind":"cistern","name":"The Undertow","enemy":"slime","level":5},
+    {"id":"flood","kind":"cistern","name":"The Undertow","enemy":"slime","level":5,
+      "trap":{
+        "opener":{"name":"Sluice burst","warning":"Guard or move clear to keep acid out of the channel.","windup":2.9,"radius":2.3},
+        "followUp":{"name":"Backwash","warning":"Get out of the widening ring.","windup":1.85,"radius":3.75}
+      },
+      "pack":[{"id":"sentry","kind":"bat","x":-1.6,"z":1,"to_x":1.6,"to_z":1,"level":5,
+        "opener":{"name":"Sluice dive","warning":"Sidestep the bat and watch the water.","windup":1.8,"radius":1.65,"reach":7.8,"travel":0.5,"recovery":1.6}
+      }]},
     {"id":"seal","kind":"hall","name":"The Silent Door","site":{"id":"vault_seal","name":"The Silent Door","kind":"dungeon","x":2}}
   ],
   "branches":[

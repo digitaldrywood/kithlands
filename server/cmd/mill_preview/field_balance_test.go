@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func belfryTrial(t *testing.T, level int) (*fieldSession, *foeState) {
 	t.Helper()
@@ -185,7 +189,92 @@ func TestFieldVaultPacks(t *testing.T) {
 		}
 		f.recall()
 	}
-	if count != 2 {
-		t.Fatal("expected two vault packs", count)
+	if count != 3 {
+		t.Fatal("expected three vault packs", count)
+	}
+}
+
+func TestUndertowWarnings(t *testing.T) {
+	checkPatrolDive(t, "vault_flood_sentry", "Sluice dive")
+	checkAcidSpread(t, "vault_flood", "Sluice burst", "Backwash")
+}
+
+func TestUndertowParty(t *testing.T) {
+	for _, mode := range []string{"basic", "active", "relaxed"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			f.unlock("rook")
+			f.unlock("mira")
+			f.Progress.XP = f.rules.Levels[4]
+			f.rest(&f.Progress)
+			jelly, bat := f.foe("vault_flood"), f.foe("vault_flood_sentry")
+			f.warp(bat.add(point{X: -3}))
+			c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:" + bat.ID}), low: 100, companionsOnly: mode == "basic", relaxed: mode == "relaxed"}
+			for c.ticks < 500 && c.v.Combat {
+				c.fight()
+			}
+			t.Logf("low=%d downs=%d counters=%d ticks=%d foes=%d,%d", c.low, c.downs, c.counters, c.ticks, jelly.HP, bat.HP)
+			if mode == "basic" {
+				if c.low > 35 || c.counters > 0 {
+					t.Fatal("the party ignored both warnings without danger")
+				}
+				return
+			}
+			if c.counters == 0 || c.low <= 35 || c.downs > 0 || jelly.HP > 0 || bat.HP > 0 {
+				t.Fatal("party failed to clear the channel")
+			}
+		})
+	}
+}
+
+func TestUndertowLegacyPatrol(t *testing.T) {
+	f := fresh(t)
+	for i, e := range f.Foes {
+		if e.ID == "vault_flood_sentry" {
+			f.Foes = append(f.Foes[:i], f.Foes[i+1:]...)
+			break
+		}
+	}
+	if f.foe("vault_flood_sentry") != nil {
+		t.Fatal("expected an older patrol roster")
+	}
+	f.foe("vault_flood").HP = 19
+	f.foe("vault_dawn").HP = 23
+	g := reloadOrders(t, f)
+	if len(g.Foes) != len(f.Foes)+1 || g.foe("vault_flood_sentry") == nil || g.foe("vault_flood").HP != 19 || g.foe("vault_dawn").HP != 23 {
+		t.Fatal("the new sentry displaced an existing patrol")
+	}
+}
+
+func TestUndertowPractice(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(f.rules.Levels[4])
+	f.rest(&f.Progress)
+	f.journalAction("guide:seen")
+	f.warp(point{243, 0})
+	f.selectTarget("vault_flood_sentry")
+	path := filepath.Join(t.TempDir(), "undertow.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 150 {
+		g.fight(combatStep)
+	}
+	v := g.frame(true)
+	if v.Creating || v.Combat || v.Level != 5 || len(v.Party) != 3 || v.Target != "vault_flood_sentry" {
+		t.Fatal("lost staging position", v.Creating, v.Combat, v.Level, len(v.Party), v.Target)
+	}
+	if target := os.Getenv("FIELD_UNDERTOW_PRACTICE"); target != "" {
+		if err := os.Link(path, target); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
