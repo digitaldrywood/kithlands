@@ -1054,7 +1054,7 @@ func TestBacklineBlockedRetreat(t *testing.T) {
 				other.ID, other.point = "flanker", point{X: 3}
 				if hazard == "patrol" {
 					other.Chasing, other.Aggro = false, 4
-					other.X = at.X + f.detectionRange(other.ID, f.world.Patrols[1].Group, other.Aggro) + .25
+					other.X = at.X + f.detectionRange(other.ID, f.world.Patrols[1], other.Aggro) + .25
 				}
 				f.Foes = append(f.Foes, other)
 			case "tether":

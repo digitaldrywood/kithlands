@@ -89,6 +89,7 @@ type questOrderHistory struct {
 }
 
 type pairedVictory struct {
+	Approach, ApproachHint              string
 	SpreadHint, SpreadReady             string
 	Preview, Objective, Finish, Success string
 	ReturnNote, ReadyLine, Coda         string
@@ -96,7 +97,7 @@ type pairedVictory struct {
 }
 
 func (p pairedVictory) valid(q questDef) bool {
-	if (p.SpreadHint == "") != (p.SpreadReady == "") {
+	if (p.SpreadHint == "") != (p.SpreadReady == "") || (p.Approach == "") != (p.ApproachHint == "") {
 		return false
 	}
 	if len(q.Patrols) != 2 || q.Goal <= 2 || p.Preview == "" || p.Objective == "" || p.Finish == "" || p.Success == "" {
@@ -292,7 +293,7 @@ func (f *fieldSession) initQuests(dir string) error {
 		if q.Evidence != nil && (q.Evidence.CoachDiscount < 0 || slices.ContainsFunc(f.wild.Coaches, func(r coachRoute) bool { return q.Evidence.CoachDiscount >= r.Fare })) {
 			return fmt.Errorf("invalid coach discount for %q", q.ID)
 		}
-		if pair := q.PairedVictory; pair != nil && !pair.valid(q) {
+		if pair := q.PairedVictory; pair != nil && (!pair.valid(q) || pair.Approach != "" && f.place(pair.Approach).Kind != "search") {
 			return fmt.Errorf("invalid paired victory for %q", q.ID)
 		}
 		if !q.validEvidence() {
@@ -729,6 +730,9 @@ func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 	case 2:
 		return b
 	}
+	if pair := q.PairedVictory; pair != nil && pair.Approach != "" && first+second == 0 && f.Progress.Size == 3 && f.activeLevel() >= q.Level && f.hostStatus(q) == "active" && f.foe(q.Patrols[0]) != nil && f.foe(q.Patrols[1]) != nil {
+		return f.place(pair.Approach)
+	}
 	if q.SplitApproach != nil && f.Progress.Size < q.RecommendFromSize && f.activeLevel() >= q.Level && (first == 0 || second > 0) {
 		return b
 	}
@@ -805,6 +809,9 @@ func (f *fieldSession) patrolTarget(q questDef, id string) (string, int) {
 }
 
 func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
+	if pair := q.PairedVictory; pair != nil && site.ID == pair.Approach {
+		return pair.ApproachHint
+	}
 	if f.pairedSurvivor(q) != nil {
 		return q.PairedVictory.Finish
 	}
@@ -1776,6 +1783,14 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.PatrolProgress = f.patrolObjective(q)
 			row.RouteChoices = f.patrolChoices(q)
 			row.Objective = f.patrolHint(q, dest)
+			if pair := q.PairedVictory; pair != nil && pair.Approach != "" && status == "active" {
+				if dest.ID == pair.Approach {
+					row.Progress = "0 / 2"
+					row.PartyGuide = pair.Preview
+				} else if f.pairedSurvivor(q) != nil {
+					row.PartyGuide = pair.Preview
+				}
+			}
 		}
 		if offer {
 			row.Offer = true

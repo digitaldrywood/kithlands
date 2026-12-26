@@ -611,6 +611,62 @@ func TestBrokenwatchIdentity(t *testing.T) {
 	}
 }
 
+func TestBrokenwatchPartyRoute(t *testing.T) {
+	for size := 1; size <= 3; size++ {
+		f := fresh(t)
+		if size > 1 {
+			f.unlock("rook")
+		}
+		if size == 3 {
+			f.unlock("mira")
+		}
+		f.Progress.XP = f.rules.Levels[4]
+		f.rest(&f.Progress)
+		for _, id := range []string{"letter", "night_ferry", "mine"} {
+			f.questItem("done:"+id, 1)
+		}
+		f.warp(f.place("shaft").point)
+		if !f.questAction("quest:accept:levy") {
+			t.Fatal("missing toll offer", size)
+		}
+		q := f.questLead("levy")
+		lead := f.ferryLead(q.ID)
+		if size < 3 {
+			if lead.ID != q.To && lead.ID != q.Alternate {
+				t.Fatal("lost split route", size, lead)
+			}
+			continue
+		}
+		if lead.ID != "toll_gap" || lead.Preview != q.PairedVictory.Preview || f.patrolHint(q, f.place(lead.ID)) != q.PairedVictory.ApproachHint {
+			t.Fatal("missing joint approach", lead)
+		}
+		checkTracker := func(progress, guide string) {
+			t.Helper()
+			if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+				return row.ID == q.ID && row.Progress == progress && row.PartyGuide == guide
+			}) {
+				t.Fatal("incorrect route tracker", progress, guide)
+			}
+		}
+		checkTracker("0 / 2", q.PairedVictory.Preview)
+		at := f.anchor()
+		f.trackPatrol("patrol:track:levy:archer")
+		checkTracker("0 / 6", q.PartyGuide)
+		f = reloadOrders(t, f)
+		if f.ferryLead(q.ID).ID != q.To || f.anchor() != at || len(f.path) != 0 {
+			t.Fatal("lost manual route")
+		}
+		f.trackPatrol("patrol:track:levy:auto")
+		if f.ferryLead(q.ID).ID != lead.ID || f.anchor() != at || len(f.path) != 0 {
+			t.Fatal("lost suggested route")
+		}
+		f.questKill(f.foe("archer"))
+		if f.ferryLead(q.ID).ID == lead.ID {
+			t.Fatal("sent split party back to empty crossing")
+		}
+	}
+}
+
 func TestBrokenwatchToll(t *testing.T) {
 	f := marchingTrio(t)
 	f.Progress.XP = f.rules.Levels[4]

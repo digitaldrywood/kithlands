@@ -182,6 +182,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		} else if p.Trap != nil {
 			aimRadius = p.Trap.Opener.Radius
 		}
+		if p.AssistRange != 0 && (p.Group == "" || p.AssistRange < patrolAssistRange || p.AssistRange > engageRange) {
+			return nil, fmt.Errorf("invalid patrol assist range for %q", p.ID)
+		}
 		if p.AimInside < 0 || p.AimInside > 0 && p.AimInside >= aimRadius {
 			return nil, fmt.Errorf("invalid patrol aim for %q", p.ID)
 		}

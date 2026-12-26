@@ -296,7 +296,7 @@ func (f *fieldSession) focusReadout() *focusReadout {
 			base := f.rules.Foes[e.Kind].XP
 			view.KillXP, view.RestedXP, _ = f.killTraining(id, f.heroLevel(id), e.Level, base, f.companyKillXP(e, base))
 		}
-		view.Detection = f.detectionRange(e.ID, f.world.Patrols[i].Group, f.combatSpec(e.fieldEnemy).Aggro)
+		view.Detection = f.detectionRange(e.ID, f.world.Patrols[i], f.combatSpec(e.fieldEnemy).Aggro)
 		view.AssistIDs, view.ApproachRisk = f.patrolAssistIDs(i)
 	}
 	view.Quest = f.focusCredit(e, view.AssistIDs...)

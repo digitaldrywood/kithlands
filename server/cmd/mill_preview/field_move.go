@@ -142,6 +142,10 @@ func (f *fieldSession) ferryLead(required string) fieldOption {
 			dest := f.patrolDestination(q)
 			lead.ID = dest.ID
 			lead.Label = dest.Name
+			if pair := q.PairedVictory; pair != nil && dest.ID == pair.Approach {
+				lead.Preview = pair.Preview
+				break
+			}
 			if dest.ID == q.To && f.Progress.Size == 1 {
 				lead.BankRoute = q.BankRoute
 			}

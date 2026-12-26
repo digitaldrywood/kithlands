@@ -1132,6 +1132,7 @@ func TestFounderDroverRoad(t *testing.T) {
 					p.fail("automatic acceptance " + id)
 				}
 				p.patrolQuests(id)
+				t.Logf("%s paired=%d", id, p.f.Marks["paired:"+id])
 				lead := leads[id]
 				if lead != "" {
 					before := p.f.anchor()
@@ -1471,7 +1472,7 @@ func (c *campaign) followPatrol(q questDef) {
 		target := q.Patrols[0]
 		if site.ID == q.Alternate {
 			target = q.Patrols[1]
-		} else if site.ID != q.To {
+		} else if site.ID != q.To && (q.PairedVictory == nil || site.ID != q.PairedVictory.Approach) {
 			c.fail("unknown patrol destination for " + q.ID)
 		}
 		switch {

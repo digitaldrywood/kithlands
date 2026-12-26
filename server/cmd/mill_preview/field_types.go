@@ -62,6 +62,7 @@ func (t *patrolTrap) braced(e *foeState) bool {
 }
 
 type patrol struct {
+	AssistRange   float64       `json:"assistRange,omitempty"`
 	BonusHP       int           `json:"bonusHP,omitempty"`
 	AimInside     float64       `json:"aimInside,omitempty"`
 	FollowUp      *patrolStrike `json:"followUp,omitempty"`

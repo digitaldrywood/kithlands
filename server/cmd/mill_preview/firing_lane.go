@@ -13,10 +13,10 @@ type patrolZone struct {
 
 func (f *fieldSession) nearbyPatrol(zones []patrolZone, i int, center point, distance float64) []patrolZone {
 	e := &f.Foes[i]
-	if e.ID == f.engaging || e.dist(center) > distance+max(e.Aggro, patrolAssistRange, f.reprise.GuardReach)+.15 {
+	if e.ID == f.engaging || e.dist(center) > distance+max(e.Aggro, patrolAssistRange, f.world.Patrols[i].AssistRange, f.reprise.GuardReach)+.15 {
 		return zones
 	}
-	radius := f.detectionRange(e.ID, f.world.Patrols[i].Group, e.Aggro)
+	radius := f.detectionRange(e.ID, f.world.Patrols[i], e.Aggro)
 	if radius > 0 && e.dist(center) <= distance+radius+.15 && !f.wardedPatrol(e) {
 		return append(zones, patrolZone{e.point, radius + .15})
 	}

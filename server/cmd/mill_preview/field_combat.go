@@ -36,8 +36,8 @@ func (f *fieldSession) patrolAssistIDs(i int) ([]string, bool) {
 		if !f.mesh.clear(ally.point, here) {
 			continue
 		}
-		detection := f.detectionRange(ally.ID, group, f.combatSpec(ally.fieldEnemy).Aggro)
-		linked := max(patrolAssistRange, detection)
+		detection := f.detectionRange(ally.ID, f.world.Patrols[j], f.combatSpec(ally.fieldEnemy).Aggro)
+		linked := max(patrolAssistRange, f.world.Patrols[j].AssistRange, detection)
 		if ally.dist(here) > linked {
 			intercept := f.patrolExposed(here, approach, patrolZone{ally.point, detection})
 			if !intercept && (ally.dist(approach) > linked || !f.mesh.clear(ally.point, approach)) {
@@ -854,12 +854,13 @@ func (p patrol) openingTarget(attacker, target point) point {
 	return target.toward(attacker, min(p.AimInside, max(0, attacker.dist(target)-3)))
 }
 
-func (f *fieldSession) detectionRange(id, group string, base float64) float64 {
+func (f *fieldSession) detectionRange(id string, p patrol, base float64) float64 {
 	reach := f.patrolReach(id, base)
-	if group != "" && reach < patrolAssistRange {
+	assist := max(patrolAssistRange, p.AssistRange)
+	if p.Group != "" && reach < assist {
 		for j := range f.Foes {
-			if f.Foes[j].Chasing && f.world.Patrols[j].Group == group {
-				return patrolAssistRange
+			if f.Foes[j].Chasing && f.world.Patrols[j].Group == p.Group {
+				return assist
 			}
 		}
 	}
@@ -922,7 +923,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	if !e.Chasing {
-		spec.Aggro = f.detectionRange(e.ID, p.Group, spec.Aggro)
+		spec.Aggro = f.detectionRange(e.ID, p, spec.Aggro)
 		// Ranged leaders can open on the selected foe from outside its
 		// normal detection radius. Other patrols keep their usual behavior.
 		if e.ID == f.Target && e.ID != f.Scouting && e.dist(f.anchor()) < f.attackReach(f.Leader) {
