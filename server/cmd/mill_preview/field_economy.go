@@ -797,8 +797,9 @@ func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
 		return 0
 	}
 	multiplier := spec.GoldMultiplier
-	if enemy.Level >= 1 && enemy.Level <= f.economy.StarterRewards.OrdinaryThrough {
-		multiplier = min(multiplier, f.economy.StarterRewards.MaxCoinMultiplier)
+	if enemy.Level >= 1 {
+		starter := f.economy.StarterRewards
+		multiplier = min(multiplier, starter.MaxCoinMultiplier+max(0, enemy.Level-starter.OrdinaryThrough))
 	}
 	return spec.Gold * multiplier
 }

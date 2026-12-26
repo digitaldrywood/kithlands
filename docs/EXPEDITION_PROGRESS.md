@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Coins at the crossing
+
+The ordinary bat at Ferry Bank could pay 18 gold for a single kill, more than Elin’s 13 gold for the entire landing. The fixed level 4 coin multiplier now rises from one to two, reaching three at level 5 for species that allow it. The bat now pays 12 on a successful roll. Saved piles, gear odds, named hunts and quest rewards are unchanged.
+
+In server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -v -run '^Test(FirstPartyCrossing|NightFerryJourney|WildlifeCoins|OriginPatrolCoins|Starter.*|CorpseOdds|Loot.*|Mount.*)$'. All 58 checks passed. On six direct trips after recruiting three heroes, purses ranged from 70–82 gold after the ferry and 108–144 after the quarry. With the letter and watch route they held 90–106 after the watch. The mount still costs 100. In 100,000 kills per species, each wildlife species paid coins 20,000 times and thieves paid 25,000 times.
+
 ## December 26 · The first party route
 
 The play guide now gives trios Elin’s direct route. From server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -run '^Test(CorpseOdds|WildlifeCoins|FirstPartyCrossing)$' -count=1 -v. Six fresh trios at Ferry Bank reached minimum health of 85–93% with active responses or 40–65% with basic attacks and companions. Active play still leaves substantial headroom. Check pressure after the first dodge before raising enemy stats.

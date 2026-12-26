@@ -892,15 +892,19 @@ func TestWildlifeCoins(t *testing.T) {
 		const kills = 100000
 		for n := 1; n <= kills; n++ {
 			f.Progress.Wins = n
-			enemy.Level = 4
+			enemy.Level = 5
 			gold := f.corpseGold(&enemy, rule)
+			enemy.Level = 4
+			if got := f.corpseGold(&enemy, rule); got != 2*(gold/trial.multiplier) {
+				t.Fatal("level four coin payout", trial.kind, n, got, gold)
+			}
 			for _, level := range []int{1, 3} {
 				enemy.Level = level
 				if got := f.corpseGold(&enemy, rule); got != gold/trial.multiplier {
 					t.Fatal("starter coin payout", trial.kind, level, n, got, gold)
 				}
 			}
-			enemy.Level = 4
+			enemy.Level = 5
 			if gold != f.corpseGold(&enemy, rule) {
 				t.Fatal("coin roll changed on replay", trial.kind)
 			}
