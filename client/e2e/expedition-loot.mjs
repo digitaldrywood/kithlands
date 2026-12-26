@@ -214,14 +214,13 @@ try {
     console.log(name);
   }
 
-  // LootWindow uses a centered 410 × 396 panel, scaling up in portrait.
   async function choose(x, y, matches) {
     const { width, height } = page.viewportSize();
     const touch = height > width;
     const canvas = Math.min(width / landscape.width, height / landscape.height);
     const scale = Math.min(
       width / 434,
-      height / 420,
+      height / 440,
       canvas * (touch ? 2.62 : 1),
     );
     const device = touch ? page.touchscreen : page.mouse;
@@ -229,7 +228,7 @@ try {
       frame(matches),
       device[touch ? "tap" : "click"](
         width / 2 + (x - 205) * scale,
-        height / 2 + (y - 198) * scale,
+        height / 2 + (y - 208) * scale,
       ),
     ]);
     return result;
@@ -438,7 +437,7 @@ try {
     await page.keyboard.press(lootKey);
     await frame((f) => f.loot.some((p) => p.id === wolf.id && p.near), 9000);
     await shot("inspecting");
-    const taken = await choose(310, 352, (f) => f.loot.length === 1);
+    const taken = await choose(310, 372, (f) => f.loot.length === 1);
     assert.equal(taken.loot[0].id, bat.id);
     assert.equal(taken.gold, start.gold + wolf.gold);
     assert.deepEqual(errors, []);
@@ -516,7 +515,7 @@ try {
     }
     const taken = await choose(
       inspect ? 310 : 205,
-      inspect ? 352 : 101,
+      inspect ? 372 : 101,
       (f) => !f.loot.length,
     );
     assert.equal(count(taken), ash.quantity);
@@ -618,7 +617,7 @@ try {
         else await page.keyboard.press(lootKey);
         await shot("live-returned");
       }
-      picked = await choose(310, 352, (f) => !f.loot.length);
+      picked = await choose(310, 372, (f) => !f.loot.length);
     }
     assert.equal(linked(picked), undefined);
     assert.equal(picked.gold, start.gold + killed.loot[0].gold);
@@ -1077,21 +1076,21 @@ try {
     await shot("portrait-gear");
     if (process.argv.includes("--cycle")) {
       for (const name of ["portrait-next", "portrait-back"]) {
-        await choose(179, 352, (f) => f.loot.length === 2);
+        await choose(179, 372, (f) => f.loot.length === 2);
         await shot(name);
       }
     }
     if (inspect) {
       await choose(356, 100, (f) => f.loot.length === 2);
       await shot("portrait-inspect");
-      await choose(98, 352, (f) => f.loot.length === 2);
+      await choose(98, 372, (f) => f.loot.length === 2);
       await shot("portrait-list");
       await choose(356, 100, (f) => f.loot.length === 2);
       await shot("portrait-review");
     }
     const taken = await choose(
       inspect ? 310 : 205,
-      inspect ? 352 : 101,
+      inspect ? 372 : 101,
       (f) => f.loot?.length === 1,
     );
     assert.equal(taken.gold, gold.gold);
@@ -1117,7 +1116,7 @@ try {
     assert.deepEqual(beside.loot, [{ ...taken.loot[0], near: true }]);
     assert.equal(beside.gold, taken.gold);
     await shot("portrait-second");
-    const enabled = await choose(95, 352, (f) => f.auto_loot);
+    const enabled = await choose(95, 372, (f) => f.auto_loot);
     assert.deepEqual(enabled.loot, beside.loot);
     assert.equal(enabled.gold, taken.gold);
     await page.keyboard.press("Escape");

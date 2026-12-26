@@ -50,7 +50,7 @@ func _ready() -> void:
 	prompt.size = prompt.custom_minimum_size
 	prompt.position = -prompt.size
 	add_child(_page)
-	_page.size = Vector2(410, 396)
+	_page.size = Vector2(410, 416)
 	_page.mouse_force_pass_scroll_events = false
 	_page.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	get_viewport().size_changed.connect(_layout)
@@ -67,7 +67,7 @@ func _ready() -> void:
 	_place(close, 305, 18, 86, 44)
 
 	_page.add_child(_scroll)
-	_place(_scroll, 19, 72, 372, 250)
+	_place(_scroll, 19, 72, 372, 270)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_theme_constant_override("v_separation", 6)
@@ -89,19 +89,19 @@ func _ready() -> void:
 	_auto.focus_mode = Control.FOCUS_NONE
 	_auto.draw.connect(_draw_check)
 	_auto.toggled.connect(_toggle)
-	_place(_auto, 19, 330, 116, 44)
+	_place(_auto, 19, 350, 116, 44)
 	_page.add_child(_next)
 	_button(_next, "Next", _cycle)
-	_place(_next, 140, 330, 79, 44)
+	_place(_next, 140, 350, 79, 44)
 	_page.add_child(_study)
-	_place(_study, 19, 72, 372, 250)
+	_place(_study, 19, 72, 372, 270)
 	_study.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_facts.add_theme_constant_override("separation", 3)
 	_study.add_child(_facts)
 	_page.add_child(_back)
 	_button(_back, "Back to loot", back)
-	_place(_back, 19, 330, 176, 44)
+	_place(_back, 19, 350, 176, 44)
 	_page.add_child(_take)
 	_page.add_child(_single)
 	_button(_take, "Loot all", _request.bind("all"))
@@ -109,7 +109,7 @@ func _ready() -> void:
 	_button(_single, "Take item", _take_selection)
 	for button in [_take, _single]:
 		button.add_theme_stylebox_override("normal", _plate(Color("214345"), GOLD))
-		_place(button, 229, 330, 162, 44)
+		_place(button, 229, 350, 162, 44)
 
 
 func set_shortcut_key(key: String) -> void:
@@ -123,7 +123,7 @@ func _layout() -> void:
 		return
 	var screen := get_viewport().get_visible_rect().size
 	var limit := 2.62 if screen.y > screen.x else 1.0
-	_page.scale = Vector2.ONE * minf(limit, minf(screen.x / 434, screen.y / 420))
+	_page.scale = Vector2.ONE * minf(limit, minf(screen.x / 434, screen.y / (_page.size.y + 24.)))
 	_page.position = ((screen - _page.size * _page.scale) * .5).round()
 	# Godot caches the header and footer glyphs at the hidden layer's old scale.
 	for control in _page.get_children():
@@ -142,7 +142,7 @@ func refresh(data: Dictionary) -> void:
 	if visible:
 		_sync()
 		for row in _stack_rows:
-			_stack_preview(row, _stack_rows[row])
+			_stack_preview(row, _stack_rows[row], changed)
 		if _reading and _supply_count >= 0 and (changed or _held(_reading) != _supply_count):
 			_read(_reading)
 
@@ -468,13 +468,29 @@ func _details(item: Dictionary) -> PackedStringArray:
 	return lines
 
 
-func _stack_preview(row: Button, item: Dictionary) -> void:
+func _supply_label(item: Dictionary) -> String:
+	var trades := PackedStringArray()
+	for recipe in _recipes:
+		if recipe.get("needs") and recipe.needs.has(item.id) and recipe.get("profession") and recipe.profession not in trades:
+			trades.append(recipe.profession)
+	var use := "Supply"
+	if trades.size() == 1:
+		use = trades[0] + " material"
+	elif trades.size() > 1:
+		use = "Material for %d trades" % trades.size()
+	var grade := str(item.rarity).capitalize()
+	return grade + " · " + use if grade else use
+
+
+func _stack_preview(row: Button, item: Dictionary, changed := false) -> void:
 	var held := _held(item.id)
-	if row.get_meta("held", -1) == held:
+	if not changed and row.get_meta("held", -1) == held:
 		return
 	row.set_meta("held", held)
-	var detail := "×%d   ·   In bags %d → %d" % [item.quantity, held, held + item.quantity]
-	row.get_child(2).text = detail
+	var detail := _supply_label(item) + "\n×%d   ·   In bags %d → %d" % [item.quantity, held, held + item.quantity]
+	var stats := row.get_child(2) as Label
+	stats.text = detail
+	_fit(row, row.get_child(1), stats)
 	row.accessibility_name = "Loot %s, %s" % [item.name, detail]
 	_item_hint(row, item, detail)
 
@@ -512,8 +528,6 @@ func _present(pile: Dictionary) -> void:
 			detail = item.description
 		elif item.slot:
 			detail += " · Lv %d · %s" % [item.level, str(item.slot).capitalize()]
-		elif detail and item.quantity > 1:
-			detail += "   ·   ×%d" % item.quantity
 		var art: Texture2D = HUD.RELICS.gear_icon(item, ART.get(item.icon, ART.bag))
 		var row := _line(item.id, art, item.name, detail, GOLD if needed else _color(item))
 		if item.slot and not needed:
@@ -521,7 +535,11 @@ func _present(pile: Dictionary) -> void:
 			if pile.items.size() == 1:
 				_preview_changes(item, pile.gold > 0)
 		_inspector(row, item)
-		if not detail and not item.slot and not item.get("delivery"):
+		if not needed and not item.slot and not item.get("delivery"):
+			var stats := row.get_child(2) as Label
+			stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			stats.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			stats.minimum_size_changed.connect(_fit.bind(row, row.get_child(1), stats))
 			_stack_rows[row] = item
 			_stack_preview(row, item)
 	if _reading:
@@ -640,11 +658,11 @@ func _fit(row: Button, title: Label, stats: Label) -> void:
 	var top := maxf(29., 3. + title.get_minimum_size().y)
 	title.offset_bottom = top
 	stats.offset_top = top
-	stats.offset_bottom = top + 22
+	stats.offset_bottom = top + maxf(22., stats.get_minimum_size().y)
 	var verdict := row.get_node_or_null("Comparison") as Label
 	if verdict:
 		verdict.offset_top = top + 22
 		verdict.offset_bottom = verdict.offset_top + verdict.get_minimum_size().y
 		row.custom_minimum_size.y = verdict.offset_bottom + 7
 	else:
-		row.custom_minimum_size.y = top + 29
+		row.custom_minimum_size.y = stats.offset_bottom + 7

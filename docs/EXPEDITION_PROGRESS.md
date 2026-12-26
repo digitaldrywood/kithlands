@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Reading the materials
+
+Bell ash now says “Epic · Alchemy material” with quantity and bag totals before and after pickup. Gear keeps its slot and upgrade comparison. The panel fits gold, a two-line weapon and ash together. This changes presentation only.
+
+Verified both Belfry Queen rolls in staged Chrome battles ([desktop](proofs/expedition-loot-uses-vbDtfkHN/desktop.webp), [portrait](proofs/expedition-loot-uses-vbDtfkHN/portrait.webp)), [touch inspection](proofs/expedition-loot-uses-vbDtfkHN/inspect.webp), reload and manual pickup at camp, and the [native mixed pile](proofs/expedition-loot-uses-vbDtfkHN/native.webp) at 640×480. Three Godot loot checks, 42 targeted Go checks and nine packaged Mac starter checks passed.
+
 ## December 26 · One promised epic
 
 The Queen and Vesper used to guarantee an epic on the body, with a one-in-three chance of another tier on every promotion up to artifact. Each also guaranteed an epic for handing in the quest. On normal first clears and outstanding kill objectives, the corpse now has one rare piece with a 10% chance of epic. The tier follows the boss and world seed. Looting another item first cannot reroll it. The guaranteed epic for turning in the quest stays. Tempest, tuned bells, later bosses and repeat tables keep their prior rules. The change leaves existing equipment and dropped piles intact.

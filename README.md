@@ -161,7 +161,7 @@ the one you picked.
 
 ## Boss loot in Kingfisher Vale
 
-On a normal first victory over Vesper or the Belfry Queen, loot the body for one piece of [rare gear](docs/proofs/expedition-boss-tier-vbDtfkHN/rare.webp) with a 10% chance of [epic gear](docs/proofs/expedition-boss-tier-vbDtfkHN/epic.webp). Turn in the boss quest for a guaranteed epic. Bell ash is a crafting material. Ordinary repeat kills have a 35% equipment chance. Tempest and tuned bell challenges have separate rewards.
+On a normal first victory over Vesper or the Belfry Queen, loot the body for one piece of [rare gear](docs/proofs/expedition-loot-uses-vbDtfkHN/desktop.webp) with a 10% chance of [epic gear](docs/proofs/expedition-loot-uses-vbDtfkHN/portrait.webp). Turn in the boss quest for a guaranteed epic. Bell ash is an Alchemy material. The loot window shows how much you have and how much you’ll carry after pickup. Ordinary repeat kills have a 35% equipment chance. Tempest and tuned bell challenges have separate rewards.
 
 ## Try a boss with a ready party
 

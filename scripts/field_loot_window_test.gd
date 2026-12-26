@@ -150,7 +150,23 @@ func _run() -> void:
 		]
 	}
 	window.refresh(data)
-	_check("Common" in window._rows.get_child(-1).get_child(2).text, "Missing rarity")
+	var material := window._rows.get_child(-1)
+	var summary := material.get_child(2) as Label
+	await process_frame
+	_check("Common · Weaving material" in summary.text and "In bags 2 → 5" in summary.text, "Missing material summary")
+	_check("Weaving" in material.accessibility_name and "Weaving" in material.tooltip_text, "Missing accessible trade")
+	if out:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out + "-supply.png")
+	_check(summary.get_rect().end.y <= material.size.y and summary.get_visible_line_count() == summary.get_line_count(), "Clipped material")
+	data.recipes = data.recipes.duplicate(true)
+	data.recipes[2].needs = {"flax": 1}
+	window.refresh(data)
+	_check("Material for 2 trades" in summary.text, "Missing second trade")
+	data.recipes = data.recipes.duplicate(true)
+	data.recipes[2].needs = {"sage": 1}
+	window.refresh(data)
+	_check("Weaving material" in summary.text and material == window._rows.get_child(-1), "Stale trade label")
 	pile.items[0].rarity = ""
 	window.refresh(data)
 	var supply := window._rows.get_child(-1)
@@ -189,6 +205,17 @@ func _run() -> void:
 	pile.items.clear()
 	window.refresh(data)
 	_check(not window._study.visible and window._scroll.visible, "stale inspection after taking last item")
+	var weapon: Dictionary = items[1].duplicate(true)
+	weapon.loot_wearer = "Alden"
+	weapon.change = {"power": 1}
+	pile.items = [weapon, {"id": "flax", "name": "Flax", "slot": "", "icon": "crop", "rarity": "epic", "quantity": 1}]
+	window.refresh(data)
+	for tick in 5:
+		await process_frame
+	_check(not window._scroll.get_v_scroll_bar().visible, "Gold, weapon and material should fit together")
+	if out:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out + "-mixed.png")
 	var spare: Dictionary = items[0].duplicate(true)
 	spare.loot_wearer = "Brin"
 	const HEAL := "Ally heal up to 6 HP on dodge"
