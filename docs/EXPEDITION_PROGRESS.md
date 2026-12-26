@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 26 · Between the toll posts
+
+The second toll now points level five and higher trios between the two posts when both guards are available and no kills have been credited. Solo and duo recommendations still use the separate posts. Choosing either post overrides the suggestion and survives reload. Selecting a route never starts movement.
+
+The old archer intercepted the party about 20 m from the Gate Guard. Moving the marker alone produced zero joint victories in six road runs. Extending the assist distance alone with that new marker produced one. Keeping the archer on the far shoulder and the guard across the gate let all six parties engage both. Once a fight starts, the other guard can join within 12.5 m of the player if there is a clear line of sight. Their initial detection stays at 5 m. The warning windows remain 1.85 and 2.4 seconds. The next attack timer is capped at 1.35 seconds after the opening shot or follow-up. Difficulty stays fixed across levels and group sizes.
+
+During tuning we used isolated copies of the world data. To reproduce the final route at b92f486b from server run KITHLANDS_DROVER=party KITHLANDS_DROVER_SEED=2048 go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v. Repeat for party:passive and seeds 2049 and 2050. Through the toll, active parties reached minimum health of 66%, 58% and 56%, down from 66%, 68% and 66%. Passive parties reached 0%, 22% and 18%, with one knockout and no wipes. Seed 2048 also cleared with alden, duo and duo-healer. The isolated crossfire test recorded a wipe without input and 36% minimum health with two counters. This tests one encounter on one road. Earlier fights still need review.
+
+At b92f486b all 68 top-level tests passed with go test ./cmd/mill_preview -count=1 -v -run '^Test(Brokenwatch.*|Patrol.*|Quarry.*|CombatPosition.*|FiringLane.*|ValePatrolClearance|FieldRoutes|FieldCollision|NightFerryJourney|FieldContractPatrolLayout)$' from server. make validate-data and make balance-sim also passed. The full test suite runs separately.
+
+On the packaged browser build at 1087 × 843 the [tracker](proofs/expedition-toll-uVH3Bo/lead.webp), [map](proofs/expedition-toll-uVH3Bo/map.webp) and [journal](proofs/expedition-toll-uVH3Bo/log.webp) show the two-guard objective. Click [Copper turn](proofs/expedition-toll-uVH3Bo/split.webp) to track six individual kills. [Resume suggested route](proofs/expedition-toll-uVH3Bo/resume.webp) switches back to two. The headless browser recorded only the two tracking actions. The web pack decoded 47 scenes and 1,765 surfaces. All nine Mac starter smoke tests passed, including first quest and reload. Seven inactive preview servers loaded the new pack without changing their saves.
+
+The earlier quarry pair still split in all three active runs, even with a trial marker at the bend. That experiment used separate data and did not ship.
+
 ## December 26 · The Queen and the two chests
 
 At a357f68a the two optional vault chests each have a 5% chance of epic equipment and otherwise award rare gear. The Queen’s first clear still has a 10% chance of epic gear. Previously each vault chest could promote a rare all the way to artifact. The new rarity roll uses the world seed and chest identity. Changing opening order no longer rerolls rarity. Existing rewards survive reload.
