@@ -638,6 +638,99 @@ func ferryApproach(t *testing.T, path string, wait int, basic bool) (bool, int) 
 	return f.Marks["paired:night_ferry"] > 0, c.low
 }
 
+func TestFerryShore(t *testing.T) {
+	if os.Getenv("KITHLANDS_FERRY_TRIOS") != "1" {
+		t.Skip("set KITHLANDS_FERRY_TRIOS=1 to walk the shore")
+	}
+	for _, team := range [][]string{{"alden"}, {"alden", "rook"}, {"rook", "mira"}, {"alden", "mira"}, {"rook"}, {"mira"}} {
+		t.Run(strings.Join(team, "-"), func(t *testing.T) {
+			t.Parallel()
+			f, path := pilgrimWorld(t, 2048, team[0])
+			p := &pilgrimage{
+				campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
+				path:     path, prepared: true,
+			}
+			p.turn("guide:seen")
+			p.recruit(team[0])
+			if len(team) > 1 {
+				p.visit("camp")
+				p.recruit(team[1])
+			}
+			p.patrolQuests("letter")
+			if p.f.level() < 3 {
+				p.patrolQuests("watch")
+			}
+			p.refit()
+			p.visit("warden")
+			p.acceptQuest("night_ferry")
+			if len(team) > 1 {
+				p.input(fieldCommand{Formation: "spread"})
+			}
+			p.checkpoint("Start shore")
+			c := ferryCheckpoint(t, path)
+			c.dodgeWarnings = true
+			q := c.f.questLead("night_ferry")
+			route := c.f.questBook[slices.IndexFunc(c.f.questBook, func(q questDef) bool { return q.ID == "passage_roosts" })].BankRoute
+			if c.f.level() != 3 || c.f.patrolDestination(q).ID != q.Alternate || c.f.place(q.Alternate).dist(route.Via[len(route.Via)-1]) > interactionReach {
+				c.fail("shore guidance did not lead to the landing")
+			}
+			walkShore(c, route.Via)
+			for range 540 {
+				if c.v.Combat {
+					c.fight()
+				} else if c.f.progress(q) >= 2 {
+					break
+				} else {
+					c.tick("")
+				}
+			}
+			if first, second := c.f.patrolCounts(q); first != 0 || second != 2 || c.f.patrolDestination(q).ID != q.To {
+				c.fail("expected both bats before switching to wolves")
+			}
+			c.followPatrol(q)
+			if c.f.Marks["paired:"+q.ID] != 0 || c.downs > 0 || c.wipes > 0 || c.f.progress(q) != q.Goal {
+				c.fail("shore did not separate the two patrols")
+			}
+			c.claim(q.ID)
+			c.report("Shore")
+		})
+	}
+}
+
+func TestFerryTrios(t *testing.T) {
+	if os.Getenv("KITHLANDS_FERRY_TRIOS") != "1" {
+		t.Skip("set KITHLANDS_FERRY_TRIOS=1 for every default company")
+	}
+	eachDefaultTrio(t, func(t *testing.T, team [3]string) {
+		f, path := pilgrimWorld(t, 2048, team[tank])
+		p := &pilgrimage{
+			campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
+			path:     path, prepared: true,
+		}
+		p.turn("guide:seen")
+		p.origins(team)
+		p.refit()
+		p.visit("warden")
+		p.checkpoint("First company")
+		if v := p.f.frame(false); v.Level != 3 || v.Guidance != "night_ferry" {
+			p.fail(fmt.Sprintf("expected a level three ferry introduction, got %d %q", v.Level, v.Guidance))
+		}
+		for _, style := range []string{"moving", "active", "basic"} {
+			t.Run(style, func(t *testing.T) {
+				c := ferryCheckpoint(t, path)
+				c.dodgeWarnings = style == "moving"
+				c.companionsOnly = style == "basic"
+				c.patrolCasts, c.patrolImpacts = map[string]int{}, map[string]int{}
+				c.patrolQuests("night_ferry")
+				t.Logf("LANDING %s %s low=%d downs=%d wipes=%d kills=%d paired=%d hits=%v", strings.Join(team[:], "-"), style, c.low, c.downs, c.wipes, c.kills, c.f.Marks["paired:night_ferry"], c.patrolImpacts)
+				if c.f.Lineup != team || !c.f.done("night_ferry") || style != "basic" && (c.downs > 0 || c.wipes > 0) {
+					c.fail("company did not clear the landing intact")
+				}
+			})
+		}
+	})
+}
+
 func TestFirstPartyCrossing(t *testing.T) {
 	for _, seed := range ferrySeeds() {
 		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {

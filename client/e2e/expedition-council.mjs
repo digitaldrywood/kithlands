@@ -66,7 +66,11 @@ const quarryReturn =
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
 const firstParty = process.argv.includes("--first-party");
+const shore = ["solo", "duo"].find((size) =>
+  process.argv.includes("--shore-" + size),
+);
 const nightFerry =
+  shore ||
   firstParty ||
   ferryIntro ||
   ferryReturn ||
@@ -166,6 +170,7 @@ execFileSync("go", ["test", ".", "-run", `^${test}$`, "-count=1"], {
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_FERRY_INTRO: ferryIntro ? "1" : "0",
+    KITHLANDS_COUNCIL_SHORE: shore ?? "",
     KITHLANDS_COUNCIL_NIGHT_FERRY: nightFerry ? "1" : "0",
     KITHLANDS_COUNCIL_PAIRED: paired ? "1" : "0",
     KITHLANDS_COUNCIL_QUARRY_RETURN: quarryReturn ? "1" : "0",
@@ -2094,7 +2099,8 @@ async function run() {
     return;
   }
   if (nightFerry) {
-    await frame((f) => f.party?.length === 3, 30000);
+    const size = shore === "solo" ? 1 : shore === "duo" ? 2 : 3;
+    await frame((f) => f.party?.length === size, 30000);
     if (ferryIntro) {
       const letter = await open();
       assert.equal(letter.selected, "letter");
@@ -2167,6 +2173,25 @@ async function run() {
     await shot("ferry-active");
     await press("Escape");
     await shot("ferry-route");
+    if (shore) {
+      const quest = accepted.quests.find((q) => q.id === "night_ferry");
+      assert.equal(quest.party_guide, "Shore route");
+      for (const text of [
+        card.errand.work,
+        accepted.council.errand.work,
+        quest.description,
+      ]) {
+        assert.match(
+          text,
+          size === 1 ? /Missing DPS and Healer/ : /Missing Healer/,
+        );
+        assert.match(text, /Ravenglass Bridge/);
+        assert.doesNotMatch(text, /Spread/);
+      }
+      assert.deepEqual(errors, []);
+      console.log("PASS shore", shore);
+      return;
+    }
     if (!ferryIntro) {
       const hint = (state) =>
         state.quests.find((q) => q.id === "night_ferry").party_guide;

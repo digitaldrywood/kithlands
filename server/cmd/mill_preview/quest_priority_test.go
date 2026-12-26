@@ -1358,6 +1358,50 @@ func TestValePartyGuide(t *testing.T) {
 	}
 }
 
+func TestFerryShoreChoice(t *testing.T) {
+	for _, tc := range []struct{ companion, missing string }{{"", "DPS and Healer"}, {"rook", "Healer"}, {"mira", "DPS"}} {
+		t.Run(tc.missing, func(t *testing.T) {
+			f := fresh(t)
+			if tc.companion != "" {
+				f.unlock(tc.companion)
+			}
+			f.questItem("done:letter", 1)
+			f.Progress.XP = f.rules.Levels[2]
+			f.warp(f.place("warden").point)
+			q := f.questLead("night_ferry")
+			if !f.openQuestTopic(q.ID) {
+				t.Fatal("missing ferry offer")
+			}
+			work := f.hostCard().Errand.Work
+			if !strings.Contains(work, "Missing "+tc.missing+".") || !strings.Contains(work, q.SplitApproach.Alternate) || strings.Contains(work, "Spread") {
+				t.Fatal(work)
+			}
+			if !f.questAction("quest:accept:night_ferry") {
+				t.Fatal("accept ferry")
+			}
+			check := func(site, hint, advice string) {
+				t.Helper()
+				v := f.frame(false)
+				if f.patrolDestination(q).ID != site || len(v.Path) != 0 || !slices.ContainsFunc(v.Quests, func(row journalEntry) bool {
+					return row.ID == q.ID && row.PartyGuide == hint && strings.Contains(row.Description, advice)
+				}) {
+					t.Fatalf("route, journal and manual choice disagree at %s: %q", site, f.questAdvice(q))
+				}
+			}
+			check(q.Alternate, "Shore route", q.SplitApproach.Alternate)
+			pulse(f, fieldCommand{Action: "patrol:track:night_ferry:ravens"})
+			f = reloadOrders(t, f)
+			check(q.To, q.PartyGuide, q.SplitApproach.Primary)
+			pulse(f, fieldCommand{Action: "patrol:track:night_ferry:auto"})
+			check(q.Alternate, "Shore route", q.SplitApproach.Alternate)
+			f.questKill(f.foe("ferry"))
+			check(q.Alternate, "Shore route", q.SplitApproach.Alternate)
+			f.questKill(f.foe("ferry"))
+			check(q.To, q.PartyGuide, q.SplitApproach.Primary)
+		})
+	}
+}
+
 func TestFerryFormationAdvice(t *testing.T) {
 	for _, size := range []int{1, 3} {
 		f := fresh(t)

@@ -1158,8 +1158,16 @@ func TestCouncilFixture(t *testing.T) {
 			f.questItem("done:letter", 1)
 		}
 		if os.Getenv("KITHLANDS_COUNCIL_NIGHT_FERRY") == "1" {
-			f.unlock("rook")
-			f.unlock("mira")
+			switch os.Getenv("KITHLANDS_COUNCIL_SHORE") {
+			case "solo":
+				f.Pinned = "night_ferry"
+			case "duo":
+				f.unlock("rook")
+				f.Pinned = "night_ferry"
+			default:
+				f.unlock("rook")
+				f.unlock("mira")
+			}
 			f.Progress.XP = f.rules.Levels[2]
 			f.rest(&f.Progress)
 		}

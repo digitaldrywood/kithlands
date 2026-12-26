@@ -132,6 +132,13 @@ func (f *fieldSession) questAdvice(q questDef) string {
 	if q.guardName != "" && f.Progress.Size == 1 && f.activeLevel() <= q.Level && (f.needsInvestigation(q) || !f.memoryAccepted(q)) {
 		return fmt.Sprintf("Level %d %s · Bring a companion to %s.", q.Level, q.guardName, q.Landmark)
 	}
+	if route := q.SplitApproach; route != nil && f.Progress.Size < q.RecommendFromSize {
+		advice := route.Primary
+		if f.patrolDestination(q).ID == q.Alternate {
+			advice = route.Alternate
+		}
+		return strings.TrimSpace(f.recruitmentHint() + "\n" + advice)
+	}
 	kind, ok := strings.CutPrefix(q.Event, "kill:")
 	if !ok || !f.rules.Foes[kind].Boss {
 		return q.PartyAdvice

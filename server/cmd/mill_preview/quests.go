@@ -111,7 +111,12 @@ type bankRoute struct {
 	Via    []point `json:"via"`
 }
 
+type splitApproach struct {
+	Hint, Alternate, Primary string
+}
+
 type questDef struct {
+	SplitApproach                                                 *splitApproach
 	BankRoute                                                     *bankRoute
 	OriginPartyStart                                              bool
 	RecommendFromSize                                             int
@@ -441,6 +446,9 @@ func (f *fieldSession) migratePatrols() {
 }
 
 func (f *fieldSession) validDestination(q questDef) bool {
+	if r := q.SplitApproach; r != nil && (len(q.Patrols) != 2 || q.RecommendFromSize < 2 || r.Hint == "" || r.Alternate == "" || r.Primary == "") {
+		return false
+	}
 	dest := f.place(q.To)
 	if r := q.BankRoute; r != nil {
 		if len(q.Patrols) != 2 || r.Bridge == "" || r.Shore == "" || len(r.Via) < 2 || dest.dist(r.Via[len(r.Via)-1]) > interactionReach {
@@ -719,6 +727,9 @@ func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 	case 1:
 		return a
 	case 2:
+		return b
+	}
+	if q.SplitApproach != nil && f.Progress.Size < q.RecommendFromSize && f.activeLevel() >= q.Level && (first == 0 || second > 0) {
 		return b
 	}
 	levels, level := f.patrolLevels(q), f.activeLevel()
@@ -1684,7 +1695,11 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		dest := f.place(q.To)
 		row.Region = f.almanac.Places["vale"].Name
 		status := f.hostStatus(q)
-		if pair := q.PairedVictory; pair != nil && pair.SpreadHint != "" && status == "active" && n == 0 && f.Progress.Size > 1 {
+		if r := q.SplitApproach; r != nil && status == "active" && f.Progress.Size < q.RecommendFromSize {
+			if f.patrolDestination(q).ID == q.Alternate {
+				row.PartyGuide = r.Hint
+			}
+		} else if pair := q.PairedVictory; pair != nil && pair.SpreadHint != "" && status == "active" && n == 0 && f.Progress.Size > 1 {
 			row.PartyGuide = pair.SpreadHint
 			if f.Formation == "spread" {
 				row.PartyGuide = pair.SpreadReady
