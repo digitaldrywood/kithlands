@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Spacing the opening hits
+
+Rook used to fire Cinder and an automatic shot in the same server tick. A successful class strike now leaves at least the skill’s recovery on the striker’s attack clock before speed and class effects. A longer pending timer stays in place. Manual commands and companions use the same hit resolution. Damage and mana costs for each strike are unchanged.
+
+In headless Chrome a freshly recruited trio started at (8.5, 42) with the bat at (14, 42) and wolf at (19, 36). Both patrols were paused for the pull. Strafe east and release when Cinder hits. [Before](proofs/expedition-cinder-delay-vbDtfkHN/before.webp), the response contained 24 and 17 damage together, leaving the bat at 31/81 after Mira’s hit. [After](proofs/expedition-cinder-delay-vbDtfkHN/after.webp), it held 48/81, then 31/81 on the second hit 641 ms later. On a saved party with older rare heirlooms the server separated hits of 25 and 18 by six 100 ms samples.
+
+From server run go test ./cmd/mill_preview -run '^Test(StrikerOpeningRecovery|ProfileFinishingShot|FieldCampaign|FieldCampaignRelaxed)$' -count=1 -v. The full campaign reached the second contracts with 211 encounters and zero downs. Relaxed reached Confluence with 170 and zero downs. Six direct crossings still reached 85–93% minimum health under active control. TestFounderDroverRoad through the second toll on seed 2048 measured 68% with KITHLANDS_DROVER=party and 11% with party:passive. Rook alone reached 68%. Solo travel, mount savings, 123 targeted combat checks, go vet ./cmd/mill_preview and make balance-sim passed. Check how often the direct route puts both patrols in the fight before changing damage again.
+
 ## December 26 · After the ferry dive
 
 The wolf can make its first ordinary strike 1.15 seconds after Bank rush and the bat 1.35 seconds after Rigging dive. A clean dodge still buys the entire stun first. Subsequent attacks use their normal intervals. TestFerryAttackDelay exercises a hit just before and just after each deadline. The shorter 0.75 and 0.85 second experiment exceeded the solo recovery budget and was discarded. The final solo hunt took 89.7 seconds with two knockouts. The guided shore approach had none.

@@ -93,6 +93,50 @@ func TestProfileOrderAndRecovery(t *testing.T) {
 		t.Fatal("unconfigured outgoing leader not assisting")
 	}
 }
+func TestStrikerOpeningRecovery(t *testing.T) {
+	for _, mode := range []string{"companion", "manual", "pending"} {
+		t.Run(mode, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Progress.XP = f.rules.Levels[2]
+			f.rest(&f.Progress)
+			e := f.foe("ferry")
+			f.warp(e.point)
+			e.Chasing, e.Timer, e.Hits = true, 20, 1
+			f.Target = e.ID
+			f.Attack[tank], f.Attack[healer] = 20, 20
+			p := f.profilePair(striker).Normal
+			p.Moves, p.Cooldowns, p.Damage, p.Avoid = []string{"spark"}, "ready", true, false
+			setProfile(t, f, striker, "normal", p)
+			e.Threat[tank] = 500
+			delay := f.tacticSkill("spark").Recovery
+			if mode == "pending" {
+				delay = 1.2
+				f.Attack[striker] = delay
+			}
+			hp := e.HP
+			damage, _ := f.projectAttack(striker, e, f.sparkPower(striker, f.heroLevel(f.Lineup[striker])), "spark")
+			if mode == "manual" {
+				f.cast("spark")
+			}
+			f.fight(combatStep)
+			if hp-e.HP != damage || f.Cooldowns["spark"] <= 0 || f.Attack[striker] != delay-combatStep {
+				t.Fatal("expected only the class strike", hp, e.HP, f.Attack, f.Cooldowns, f.events)
+			}
+			hp = e.HP
+			for left := delay - combatStep; left > combatStep; left -= combatStep {
+				f.fight(combatStep)
+				if e.HP != hp {
+					t.Fatal("basic attack before recovery", hp, e.HP, f.events)
+				}
+			}
+			f.fight(combatStep)
+			if e.HP >= hp || f.Attack[striker] <= 1 {
+				t.Fatal("missing basic attack after recovery", f.Attack, f.events)
+			}
+		})
+	}
+}
+
 func TestProfileFinishingShot(t *testing.T) {
 	for _, action := range []string{"ready", "high threat", "waiting", "weak", "not lethal", "out of reach", "recovering", "mana", "manual", "support only", "healing", "weak high threat", "melee", "chain"} {
 		t.Run(action, func(t *testing.T) {

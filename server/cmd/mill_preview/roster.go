@@ -993,6 +993,9 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	}
 	before := target.HP
 	f.resolveHit(target, i, f.sparkPower(i, level), "spark", "", interrupt)
+	if target.HP < before {
+		f.Attack[i] = max(f.Attack[i], f.tacticSkill("spark").Recovery)
+	}
 	if f.hero(f.Lineup[i]).ClassID == "song" {
 		if signature {
 			if target.HP < before {

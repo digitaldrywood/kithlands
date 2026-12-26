@@ -490,6 +490,8 @@ When everyone is healthy, watch Mira wait for the tank to establish threat befor
 
 Your party shares one action bar. Each class skill shows the portrait of the hero who will use it. A gold underline marks your current hero’s skills. You can still order a companion to cast without changing heroes. Potions and Recall follow whoever leads.
 
+When a damage dealer lands a class strike such as Cinder, the next basic attack waits for recovery. A longer wait already in progress keeps its remaining time. This applies whether you order the strike or let a companion choose it.
+
 Watch the caster’s party frame. A gold progress bar replaces that hero’s mana while the spell builds. That hero slows down and pauses basic attacks. If you switch leaders mid-cast, the spell stays with its original caster. [See Wildfire during a handoff](proofs/expedition-guardian-gdhV6vq2/README.md).
 
 Enable **Dodge blasts** for a companion in **T → Party orders**. When a circle blocks the way to a safe destination, a mobile companion can skirt it to intercept an enemy or rejoin formation. **Hold** keeps the companion in place even during a warning. You control your own hero’s movement.
