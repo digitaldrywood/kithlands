@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Instructors returning to view
+
+An instructor returning along a route could reappear facing the direction of an earlier trip. The server now sends the travel direction during a walk separately from the signal to turn before departure. The renderer sets the initial facing while the instructor is still hidden. The [Metal sequence](proofs/expedition-instructor-u3Cr7w/return.webp) shows the same instructor walking left at quarter-second intervals after returning to view.
+
+In scripts/field_civic_test.gd run --instructors and --instructor-crossing separately. The 27 re-entry cases across nine ancestries and three rates (30, 60 and 120 Hz) previously moved 0.418 to 0.443 metres backwards. All now measured zero at millimetre precision. The 54 mounted crossings and ten server tests for instructor rounds passed.
+
 ## December 25 · Light below the quarry
 
 Entering the Sunken Vault, Ninth Lock or Amber Court used to keep the outdoor light direction. In each room two of three approaches disagreed with a direct load. Entering now applies the same underground lighting as a reload. Leaving restores the outdoor direction. The [Metal captures](proofs/expedition-cavern-p7ZiwK/metal.webp) show the west passage after rain, sun and moonlight. All three recorded a pitch of −42° and yaw of −48°. The [Chrome captures](proofs/expedition-cavern-p7ZiwK/chrome.webp) show the party waiting in that passage and entering the paired fight.

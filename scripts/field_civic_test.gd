@@ -1610,6 +1610,22 @@ func _instructor_route(id: String, hz: int) -> void:
 	var resume := "%s re-entry %d Hz miss %.3f m peak %.2f m/s" % [id, hz, miss, peak]
 	print(resume)
 	check(rig.visible and miss < .001 and peak < 3. and peak > 2., resume)
+	residents._round(entry, distant, 9., dt)
+	guide.x = 7.3
+	guide.travel = {"x": -.25, "z": 0.}
+	var behind := Vector3(9., 0., 0.)
+	var reverse := 0.
+	for frame in hz:
+		guide.x = 7.3 - floorf(frame * 10. / hz) * .225
+		var previous := rig.position
+		residents._round(entry, behind, 10. + frame * dt, dt)
+		residents._ground(entry, behind)
+		residents.captions.clear()
+		if frame > 0:
+			reverse += maxf(0., -(rig.position - previous).dot(rig.basis.z.normalized()))
+	var reverse_label := "%s re-enter %d Hz backward %.3f m" % [id, hz, reverse]
+	print(reverse_label)
+	check(reverse < .005 and absf(guide.x - rig.position.x) < .5 and rig.visible, reverse_label)
 	residents.elevation = Callable()
 	residents.report = {}
 

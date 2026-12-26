@@ -46,6 +46,7 @@ type roundView struct {
 	outbound   bool
 	returnTime float64
 	Heading    *point `json:"heading,omitempty"`
+	Travel     *point `json:"travel,omitempty"`
 	point
 	Name     string  `json:"name"`
 	Stop     string  `json:"stop"`
@@ -333,24 +334,31 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 			direction = 0
 		}
 	}
-	if direction != 0 {
-		ahead := w.position(max(0, min(w.length, offset+direction*.25)))
-		heading := ahead.sub(v.point)
-		v.Heading = &heading
-	}
 	if v.returnTime > 0 {
 		previous := &town.Shifts[j.HomeFrom-1]
 		previous.prepare(f.mesh, f.almanac.Places[r.Place].center, town.HomeOffset)
 		previous = previous.homePath(f.mesh, j.returnArc())
 		left := v.returnTime * b.Speed
 		v.point = previous.position(min(left, previous.length))
-		v.Heading = nil
+		heading := previous.position(max(0, min(left, previous.length)-.25)).sub(v.point)
 		if left >= previous.length {
-			heading := previous.position(max(0, previous.length-.25)).sub(v.point)
 			v.Heading = &heading
+		} else {
+			v.Travel = &heading
 		}
 		v.Arrived, v.outbound = false, false
 		offset = 0
+	} else if direction != 0 {
+		ahead := w.position(max(0, min(w.length, offset+direction*.25)))
+		heading := ahead.sub(v.point)
+		v.Heading = &heading
+	} else if offset > 0 && offset < w.length {
+		step := .25
+		if !v.Active && !v.outbound {
+			step = -.25
+		}
+		travel := w.position(max(0, min(w.length, offset+step))).sub(v.point)
+		v.Travel = &travel
 	}
 	displacement := w.position(w.length).sub(f.anchor())
 	v.DX, v.DZ = displacement.X, displacement.Z

@@ -214,6 +214,9 @@ func TestRoundMountAfterTraining(t *testing.T) {
 			return
 		}
 		if view.Heading == nil {
+			if view.Travel == nil || view.add(*view.Travel).dist(last) <= view.dist(last) {
+				t.Fatal("missing homeward travel", tick, view)
+			}
 			for i, p := range f.Members {
 				room := residentRoom
 				if i == f.Leader {
@@ -370,6 +373,10 @@ func TestRoundDepartures(t *testing.T) {
 				for _, departure := range []float64{b.Pause, half + b.Pause} {
 					wait := report(departure - b.Turn/2).Instructor
 					next := report(departure + .25/b.Speed).Instructor
+					ahead := report(departure + .5/b.Speed).Instructor
+					if wait.Travel != nil || next.Travel == nil || next.add(*next.Travel).dist(ahead.point) > .001 {
+						t.Fatal("missing travel after departure", wait, next)
+					}
 					if wait.Heading == nil || wait.add(*wait.Heading).dist(next.point) > .001 || next.Heading != nil {
 						t.Fatal("departure does not match route", wait, next)
 					}
@@ -383,7 +390,7 @@ func TestRoundDepartures(t *testing.T) {
 						t.Fatal("lesson missing")
 					}
 					if at > b.Pause && at < half {
-						if v.Heading != nil || v.offset <= r.Instructor.offset {
+						if v.Heading != nil || v.Travel == nil || v.offset <= r.Instructor.offset {
 							t.Fatal("outbound instructor interrupted")
 						}
 						continue

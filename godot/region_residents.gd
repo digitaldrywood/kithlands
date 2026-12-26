@@ -1842,7 +1842,9 @@ func _round(entry: Dictionary, player: Vector3, t: float, dt: float, visitors: A
 	if distance >= 450.:
 		rig.hide()
 		return
-	if not rig.visible:
+	if not rig.visible or not entry.has("round_center"):
+		if guide.has("travel"):
+			rig.rotation.y = atan2(guide.travel.x, guide.travel.z)
 		entry.erase("round_center")
 		entry.erase("round_offset")
 		entry.erase("round_direction")
@@ -1952,7 +1954,7 @@ func _pursue(entry: Dictionary, guide: Dictionary, at: Vector3, player: Vector3,
 			yaw = lerp_angle(rig.rotation.y, yaw, 1. - passing * exp(-dt * 10.))
 	elif guide.has("heading"):
 		yaw = atan2(guide.heading.x, guide.heading.z)
-	elif change.length_squared() < .0001:
+	elif not guide.has("travel") and change.length_squared() < .0001:
 		var turn := player - at
 		yaw = atan2(turn.x, turn.z) if at.distance_squared_to(player) < 20. else PI
 	var offset := angle_difference(rig.rotation.y, yaw)
