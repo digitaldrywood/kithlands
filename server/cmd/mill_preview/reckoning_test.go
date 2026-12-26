@@ -271,6 +271,7 @@ func returnVoyage(t *testing.T, seed int64, proactive bool, route string) {
 	live := route == "reclaim" || route == "revive"
 	f := tideParty(t)
 	f.Seed = seed
+	equipTrialNecklaces(t, f)
 	// Thinly equipped at level ten. Isolate the marked hero on the wings
 	// rather than soaking consecutive guardian blasts with the whole party.
 	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{Formation: "spread"}), low: 100, walkQuests: live}

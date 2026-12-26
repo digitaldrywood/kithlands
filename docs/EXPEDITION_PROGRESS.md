@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Preparing for sustained fights
+
+For a full party, the recipe guide still ranks missing ingredients first and empty slots second. When these tie, it favors recovery for heroes who have none from gear, starting with the healer. The [Blacksmithing panel](proofs/expedition-smith3063-vbDtfkHN/healer.webp) shows Alden’s level three trade after enrollment. The embedded Metal capture uses the server frame from TestPartyRecipeRecovery. The test checks the recommendation before and after equipping the necklaces.
+
+TestFieldBelfryTeams now brews Lunar dew with Alchemy 2 and removes an invalid ownerless weapon from the setup. At level six, 27 of 27 teams won with attentive counters and 27 with slower counters. Four won without counters or ancestry skills. The test isolates the fight and skips travel from the apothecary. In a separate experiment using common weapons and uncommon necklaces without dew, those results were 27, 27 and 21. Countering still mattered, although equipped groups survived more mistakes. Neither experiment changes enemy strength or mana recovery.
+
+TestBellReturn, TestFieldConfluenceResumeEveryStation, TestNinthLockParty and TestReturnVoyage passed with three level-appropriate uncommon necklaces equipped through the normal command. Checks verify each wearer and template. The earlier unprepared fixtures failed after the mana change. The 19 recipe and workshop checks, 25 boss and graveyard checks, make validate-data, make balance-sim and go vet ./cmd/mill_preview passed. The complete make test run remains pending.
+
 ## December 26 · Calling across the jetty
 
 Rigging echo now has a rising bat call, jaw motion, four compass marks and expanding rings. Compare the [Mac warning](proofs/expedition-echo3050-vbDtfkHN/echo.webp) and [impact](proofs/expedition-echo3050-vbDtfkHN/impact.webp) with the [browser sequence](proofs/expedition-echo3050-vbDtfkHN/web.webp) and [touch dodge](proofs/expedition-echo3050-vbDtfkHN/touch.webp). Both expedition-party-battle --rigging-echo cases passed with --windup and --dodge --touch. All nine Mac creation and reload cases passed, as did TestRiggingEcho, field audio, mix, rupture and creature contact checks, client tests, client build, data validation and balance simulation.

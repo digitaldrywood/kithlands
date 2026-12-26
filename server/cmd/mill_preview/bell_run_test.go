@@ -21,6 +21,7 @@ func diverCrew(t *testing.T) *fieldSession {
 // Use normal navigation and combat after setting up a post-Queen company.
 func TestBellReturn(t *testing.T) {
 	f := diverCrew(t)
+	equipTrialNecklaces(t, f)
 	f.Pinned = "bells"
 	c := campaign{t: t, f: f, low: 100, walkQuests: true}
 	c.tick("")

@@ -35,7 +35,7 @@ func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoad
 		if !trade.Learned {
 			continue
 		}
-		best, empty := -1, false
+		best, empty, recovery := -1, false, 0
 		for j := range v.Recipes {
 			r := &v.Recipes[j]
 			if r.Profession != trade.Name || r.Level > trade.Level || r.Reserved || r.Project != nil || r.Pattern && !r.Learned {
@@ -54,8 +54,15 @@ func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoad
 			for id, count := range r.Needs {
 				missing += max(0, count-f.count(id))
 			}
-			if best < 0 || missing < best || missing == best && open && !empty {
-				best, empty, trade.Suggested = missing, open, r.ID
+			priority := 0
+			if open && piece.Mana > 0 && f.Progress.Size == len(f.Lineup) && kit != nil && f.loadoutBonus(*kit).Mana == 0 {
+				priority = 1
+				if piece.Role == f.hero(f.Lineup[healer]).Role {
+					priority++
+				}
+			}
+			if best < 0 || missing < best || missing == best && open && (!empty || priority > recovery) {
+				best, empty, recovery, trade.Suggested = missing, open, priority, r.ID
 			}
 		}
 	}

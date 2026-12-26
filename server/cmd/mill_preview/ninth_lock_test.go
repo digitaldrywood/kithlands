@@ -257,6 +257,7 @@ func TestNinthLockParty(t *testing.T) {
 func lockPassage(t *testing.T, exerciseDefeat bool) {
 	t.Helper()
 	c := lockCampaign(t)
+	equipTrialNecklaces(t, c.f)
 	c.walkQuests = true
 	// Keep the lightly equipped party mobile through the Steward’s blasts.
 	for _, id := range c.f.Lineup[1:] {

@@ -410,8 +410,7 @@ func resumeStations(t *testing.T, proactive bool, route string) {
 	f.Progress.BossWins = 1
 	f.questItem("kill:boss", 1)
 	f.awardXP(f.rules.Levels[9])
-	// This fixture enters without upgraded equipment. Fan out to avoid
-	// shared blasts and keep that order while reloading each station.
+	equipTrialNecklaces(t, f)
 	pulse(f, fieldCommand{Action: "frontier:accept:rescue"})
 	v := pulse(f, fieldCommand{Action: "frontier:go", Formation: "spread"})
 	c := campaign{t: t, f: f, v: v, low: 100, walkQuests: live}

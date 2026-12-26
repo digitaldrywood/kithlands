@@ -7,6 +7,34 @@ import (
 	"testing"
 )
 
+func TestPartyRecipeRecovery(t *testing.T) {
+	f := marchingTrio(t)
+	f.openSchool()
+	pulse(f, fieldCommand{Action: "trade:learn:Blacksmithing"})
+	f.gainTrade("Blacksmithing", 10)
+	f.give("iron", 2)
+	check := func(want string) {
+		t.Helper()
+		for _, p := range f.frame(false).Professions {
+			if p.Name == "Blacksmithing" {
+				if p.Suggested != want {
+					t.Fatalf("suggested %q, want %q", p.Suggested, want)
+				}
+				return
+			}
+		}
+		t.Fatal("missing Blacksmithing")
+	}
+	check("oreblade")
+	f.give("silver", 1)
+	f.give("blossom", 1)
+	check("bind_moondrop_neck")
+	equipTrialGear(t, f, 0, "moondrop_neck")
+	check("bind_weirguard_neck")
+	equipTrialGear(t, f, 0, "weirguard_neck", "ashwing_neck")
+	check("oreblade")
+}
+
 func TestRecipePin(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()

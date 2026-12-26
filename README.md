@@ -177,6 +177,10 @@ On a normal first victory over Vesper or the Belfry Queen, loot the body for one
 
 In combat, spending mana reduces your base recovery from four mana per second to one for five seconds. Each paid shot, heal or skill restarts that hero’s timer. Gear bonuses still apply. Free attacks and enemy mana drains leave the timer alone. Outside combat you recover at the full rate.
 
+For a long fight, Blacksmithing 3 lets you forge a necklace from one Silver ore and one Moonblossom. The Moondrop Pearl strand gives your healer one extra mana per second even while casting. The Weirguard Anchor chain does the same for your tank and the Ashwing Starfall pendant for your damage dealer. Check “For your party” in Blacksmithing for a recipe that fits your group.
+
+Alchemy 2 lets you brew Lunar dew at Juniper Apothecary with one Moonblossom and one Wild sage. The whole party gains three extra mana per second for 150 seconds before profession bonuses. The timer starts at the bench, so finish your other preparations first.
+
 If you’re leading as the tank, hit each enemy before your healer needs a big cast. Healing draws attention from enemies already in the fight. Only health actually restored counts, and the threat is split across those enemies. Potions and passive regeneration are safe. If you’re keeping a healer in the back, use the companion profile’s mana reserve to limit damage spells when supplies run low.
 
 ## Try a boss with a ready party

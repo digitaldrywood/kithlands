@@ -16,8 +16,6 @@ func belfryTrial(t *testing.T, level int) (*fieldSession, *foeState) {
 	f.Progress.Battles = 7
 	f.Progress.XP = f.rules.Levels[level-1]
 	f.Seed = 100
-	f.rollGear("stonecut", 1)
-	f.Equipment[0].Equipped = true
 	f.Progress.Weave = 2
 	f.rest(&f.Progress)
 	for i := range f.Foes {
@@ -56,6 +54,24 @@ func TestFieldTelegraphDodge(t *testing.T) {
 			t.Fatalf("dodge=%t, before=%v, after=%v", dodge, before, f.Progress.HP)
 		}
 	}
+}
+
+func equipTrialGear(t *testing.T, f *fieldSession, quality int, bases ...string) {
+	t.Helper()
+	for _, base := range bases {
+		item := f.rollLimitedItem(base, quality, quality, f.level())
+		f.storeGear(item)
+		f.commerce("equip:" + item.ID)
+		worn := f.Equipment[len(f.Equipment)-1]
+		if worn.TemplateID != base || !worn.Equipped || worn.OwnerID == "" || worn.OwnerID != f.wearer(item) {
+			t.Fatalf("could not equip %s on %v: %s", base, f.Lineup, f.Progress.Message)
+		}
+	}
+}
+
+func equipTrialNecklaces(t *testing.T, f *fieldSession) {
+	t.Helper()
+	equipTrialGear(t, f, 1, "weirguard_neck", "ashwing_neck", "moondrop_neck")
 }
 
 func TestFieldBelfryBalance(t *testing.T) {
@@ -126,6 +142,14 @@ func TestFieldBelfryTeams(t *testing.T) {
 					}
 					if f.Lineup != [3]string{a, b, d} || f.Progress.Size != 3 {
 						t.Fatalf("expected %s %s %s, got %v: %s", a, b, d, f.Lineup, f.Progress.Message)
+					}
+					f.Trades["Alchemy"] = 5
+					f.warp(f.place("distillery").point)
+					f.give("blossom", 1)
+					f.give("sage", 1)
+					f.commerce("make:dew")
+					if f.Buffs["Moonlight"] <= f.Elapsed {
+						t.Fatalf("could not brew Lunar dew: %s", f.Progress.Message)
 					}
 					levels := f.heroLevels(f.Lineup, f.Masteries)
 					if levels != [3]int{6, 6, 6} || e.ID != f.reprise.Boss {
