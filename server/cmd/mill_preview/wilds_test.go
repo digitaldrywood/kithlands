@@ -953,6 +953,7 @@ func TestWildJourney(t *testing.T) {
 			p.visit(p.f.wild.Regions[index-1].ID + "_down")
 		}
 		p.report("Arrive " + r.Name)
+		questGear := p.questGear
 		p.visit(r.Hunt.Host)
 		p.turn("reply:accept:" + r.Hunt.Host)
 		if p.f.huntStatus(r.Hunt) != "active" {
@@ -972,6 +973,13 @@ func TestWildJourney(t *testing.T) {
 			}
 		}
 		p.completeDistrictHunt(r)
+		expectedGear := 1
+		if r.Hunt.Quality > 0 {
+			expectedGear++
+		}
+		if p.questGear-questGear != expectedGear {
+			p.fail("incorrect district equipment count for " + r.Name)
+		}
 		p.visit(r.ID + "_hint")
 		p.visit(r.ID + "_cache")
 		if p.f.Marks["cache:"+r.ID+"_cache"] != 1 {
@@ -1301,6 +1309,78 @@ func TestFarRoadsTurnInWaypoints(t *testing.T) {
 	check("rime", "rime_home", "sun_peak")
 	travel("sun_coast")
 	check("brine_watch", "brine_watch", "brine_watch")
+}
+
+func TestWildFirstCatch(t *testing.T) {
+	f := fresh(t)
+	r := f.wild.Regions[0]
+	h := r.Hunt
+	f.warp(f.place(h.Host).point)
+	const gift = "Brown trout ×2"
+	if row := f.huntNotice(r); !row.Offer || row.Prize != nil || !strings.Contains(row.Reward, gift) {
+		t.Fatal("unexpected first catch offer", row)
+	}
+	if !f.wildHostReply(h.Host, "accept") {
+		t.Fatal("could not accept the hunt")
+	}
+	for _, target := range h.Targets {
+		for _, id := range target.Grounds {
+			f.wildHuntKill(f.foe(id))
+		}
+	}
+	f = reloadOrders(t, f)
+	f.warp(f.place(h.Host).point)
+	before, gold, serial := f.count("trout"), f.Gold, f.Serial
+	v := pulse(f, fieldCommand{Action: "use:" + h.Host})
+	if v.Council == nil || v.Council.Errand == nil || v.Council.Errand.Status != "ready" || v.Council.Errand.Item != gift || v.Council.Errand.Icon != "fish" {
+		t.Fatal("wrong first catch turn-in", v.Council)
+	}
+	f.reply("reply:complete:" + h.Host)
+	f = reloadOrders(t, f)
+	paid := f.PaidQuests[h.Host]
+	if !f.done(h.Host) || paid.Loot != gift || paid.GearID != "" || f.Serial != serial || f.count("trout") != before+2 || f.Gold != gold+h.Gold || f.wildHostReply(h.Host, "complete") {
+		t.Fatal("wrong first catch payout", paid, f.Serial, f.count("trout"), f.Gold)
+	}
+}
+
+func TestWildFirstCatchLegacyRing(t *testing.T) {
+	f := fresh(t)
+	r := f.wild.Regions[0]
+	h := r.Hunt
+	f.economy.Drops.QuestSlots[h.Host] = "ring_1"
+	f.questItem(h.Host, 1)
+	f.questItem("hunt:"+h.Host, h.Goal)
+	f.questItem("done:"+h.Host, 1)
+	f.payWildQuest(h.Host, h.Title, r.Level, h.XP, h.Gold, 1)
+	original := f.PaidQuests[h.Host]
+	f = reloadOrders(t, f)
+	f.warp(f.place(h.Host).point)
+	rows := []journalEntry{f.huntNotice(r)}
+	f.paidRewards(rows)
+	if original.GearID == "" || rows[0].GearID != original.GearID || !strings.Contains(rows[0].Reward, original.Loot) || f.wildHostReply(h.Host, "complete") {
+		t.Fatal("changed a historical hunt reward", original, rows[0])
+	}
+	if !slices.ContainsFunc(f.Equipment, func(item fieldItem) bool {
+		return item.ID == original.GearID && item.Slot == "ring_1"
+	}) {
+		t.Fatal("lost original ring", original)
+	}
+}
+
+func TestWildHuntSupplyValidation(t *testing.T) {
+	f := fresh(t)
+	h := &f.wild.Regions[0].Hunt
+	for _, supply := range []*huntSupply{nil, {Item: "missing", Amount: 1}, {Item: "trout"}} {
+		h.Supply = supply
+		if f.checkWild() == nil {
+			t.Fatal("accepted invalid supplies", supply)
+		}
+	}
+	h.Supply = &huntSupply{Item: "trout", Amount: 2}
+	h.Quality = 1
+	if f.checkWild() == nil {
+		t.Fatal("accepted both supplies and gear")
+	}
 }
 
 func TestWildHuntingGrounds(t *testing.T) {

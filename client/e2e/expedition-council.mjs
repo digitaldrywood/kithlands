@@ -1953,6 +1953,10 @@ async function run() {
     const host = await open();
     assert.equal(host.errand.status, "active");
     assert.equal(host.question, "Brine Wolves 1/2 · Tide Bats 1/2");
+    assert.equal(host.errand.item, "Brown trout ×2");
+    assert.equal(host.errand.icon, "fish");
+    assert.match(hunt.reward, /Brown trout ×2/);
+    assert(!hunt.prize);
     await shot("banks");
     assert.deepEqual(errors, []);
     console.log("PASS west bank cleared and east bank outstanding");

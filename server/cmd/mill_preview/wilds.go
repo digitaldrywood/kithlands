@@ -22,7 +22,20 @@ type wildHuntTarget struct {
 	Grounds                      []string
 }
 
+type huntSupply struct {
+	Item   string
+	Amount int
+}
+
+func (f *fieldSession) huntGift(supply *huntSupply) string {
+	if supply == nil {
+		return ""
+	}
+	return fmt.Sprintf("%s ×%d", f.material(supply.Item).Name, supply.Amount)
+}
+
 type wildHunt struct {
+	Supply                                *huntSupply
 	Targets                               []wildHuntTarget
 	Host, Title, Story, Objective, Finish string
 	Goal, XP, Gold, Quality               int
@@ -117,7 +130,14 @@ func (f *fieldSession) checkWild() error {
 		}
 		h := r.Hunt
 		host := f.place(h.Host)
-		if host.Kind != "wild" || !f.inHuntDistrict(r, host.point) || h.Title == "" || h.Story == "" || strings.TrimSpace(h.Finish) == "" || h.Objective == "" || h.Goal < 1 || h.XP < 1 || h.Gold < 1 || h.Quality < 1 || h.Quality >= len(f.economy.Rarities) || len(h.Patrols) == 0 {
+		if h.Supply != nil {
+			if h.Quality != 0 || h.Supply.Amount < 1 || f.material(h.Supply.Item).ID == "" {
+				return fmt.Errorf("invalid hunt supplies for %s", h.Host)
+			}
+		} else if h.Quality < 1 || h.Quality >= len(f.economy.Rarities) {
+			return fmt.Errorf("invalid hunt rarity for %s", h.Host)
+		}
+		if host.Kind != "wild" || !f.inHuntDistrict(r, host.point) || h.Title == "" || h.Story == "" || strings.TrimSpace(h.Finish) == "" || h.Objective == "" || h.Goal < 1 || h.XP < 1 || h.Gold < 1 || len(h.Patrols) == 0 {
 			return fmt.Errorf("invalid wilderness hunt %s", r.ID)
 		}
 		kinds := make(map[string]bool)
@@ -925,7 +945,11 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 	h := r.Hunt
 	n := f.Marks["hunt:"+h.Host]
 	host := f.place(h.Host)
-	row := journalEntry{Region: r.Name, ID: h.Host, Level: r.Level, Name: h.Title, Description: h.Story, Reward: f.journalPrize(r.Level, h.XP, h.Gold, f.questGearLabel(h.Host, h.Quality)), StepsDone: n, Progress: fmt.Sprintf("%d / %d", n, h.Goal), Done: f.done(h.Host), Action: "use:" + h.Host}
+	reward := f.huntGift(h.Supply)
+	if h.Supply == nil {
+		reward = f.questGearLabel(h.Host, h.Quality)
+	}
+	row := journalEntry{Region: r.Name, ID: h.Host, Level: r.Level, Name: h.Title, Description: h.Story, Reward: f.journalPrize(r.Level, h.XP, h.Gold, reward), StepsDone: n, Progress: fmt.Sprintf("%d / %d", n, h.Goal), Done: f.done(h.Host), Action: "use:" + h.Host}
 	f.previewQuestGear(&row, h.Quality)
 	switch {
 	case row.Done:
@@ -981,7 +1005,7 @@ func (f *fieldSession) wildHostReply(host, action string) bool {
 		f.Progress.Message = h.Title + " • " + f.huntObjective(h)
 	case action == "complete" && f.huntStatus(h) == "ready":
 		f.questItem("done:"+h.Host, 1)
-		f.payWildQuest(h.Host, h.Title, r.Level, h.XP, h.Gold, h.Quality)
+		f.finishWildQuest(h.Host, h.Title, r.Level, h.XP, h.Gold, h.Quality, h.Supply)
 	default:
 		return false
 	}
@@ -989,11 +1013,22 @@ func (f *fieldSession) wildHostReply(host, action string) bool {
 }
 
 func (f *fieldSession) payWildQuest(id, title string, level, baseXP, gold, quality int) {
+	f.finishWildQuest(id, title, level, baseXP, gold, quality, nil)
+}
+
+func (f *fieldSession) finishWildQuest(id, title string, level, baseXP, gold, quality int, supply *huntSupply) {
 	xp, training := f.awardQuestXP(level, baseXP)
 	f.Gold += gold
-	prize := f.questGear(id, "", quality, level)
-	f.questReceipt(id, title, xp, gold, prize.Name, training, prize.ID)
-	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", title, xp, gold, prize.Name)
+	var loot, gearID string
+	if supply != nil {
+		f.give(supply.Item, supply.Amount)
+		loot = f.huntGift(supply)
+	} else {
+		prize := f.questGear(id, "", quality, level)
+		loot, gearID = prize.Name, prize.ID
+	}
+	f.questReceipt(id, title, xp, gold, loot, training, gearID)
+	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", title, xp, gold, loot)
 	if f.Pinned == id {
 		f.Pinned = ""
 	}

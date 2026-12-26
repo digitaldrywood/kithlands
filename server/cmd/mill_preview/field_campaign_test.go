@@ -91,7 +91,19 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	before := c.f.anchor()
 	wins, serial := c.f.Progress.Wins, c.f.LootSerial
+	items := len(c.f.Equipment)
 	v := pulse(c.f, cmd)
+	if len(c.f.Equipment) > items {
+		for _, item := range c.f.Equipment[items:] {
+			for _, paid := range c.f.PaidQuests {
+				if paid.GearID != "" && paid.GearID == item.ID {
+					c.questGear++
+					c.trackGear(item.ID, "quest")
+					break
+				}
+			}
+		}
+	}
 	c.kills += c.f.Progress.Wins - wins
 	if added := c.f.LootSerial - serial; added > 0 {
 		if added > len(c.f.Drops) {
@@ -591,8 +603,6 @@ func (c *campaign) questReply(id, verb string) {
 				if receipt.GearID == "" || len(c.f.Equipment) != items+1 {
 					c.fail("missing or duplicated gear for " + id)
 				}
-				c.questGear++
-				c.trackGear(receipt.GearID, "quest")
 				gear := c.f.Equipment[items]
 				if gear.ID != receipt.GearID || gear.Slot != slot {
 					c.fail("wrong reward item or slot for " + id)

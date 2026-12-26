@@ -2038,7 +2038,7 @@
         "goal": 4,
         "xp": 24,
         "gold": 16,
-        "quality": 1,
+        "supply": {"item":"trout","amount":2},
         "patrols": [
           "brine_pack0",
           "brine_pack1",

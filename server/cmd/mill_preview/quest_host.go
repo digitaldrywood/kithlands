@@ -367,7 +367,12 @@ func (f *fieldSession) hostCard() *councilCard {
 	}
 	if r, ok := f.nearbyHunt(m.host); ok && !f.done(m.host) {
 		h := r.Hunt
-		consider(questDef{ID: h.Host, Name: h.Title, Level: r.Level, Description: h.Story, Objective: f.huntObjective(h), Goal: h.Goal, XP: h.XP, Gold: h.Gold, Quality: h.Quality}, f.huntStatus(h), f.Marks["hunt:"+m.host])
+		offer := questDef{ID: h.Host, Name: h.Title, Level: r.Level, Description: h.Story, Objective: f.huntObjective(h), Goal: h.Goal, XP: h.XP, Gold: h.Gold, Quality: h.Quality}
+		if h.Supply != nil {
+			offer.Benefit = f.huntGift(h.Supply)
+			offer.Icon = f.material(h.Supply.Item).Icon
+		}
+		consider(offer, f.huntStatus(h), f.Marks["hunt:"+m.host])
 	}
 	if m.host == "sun_home" && f.deltaStatus() != "done" {
 		consider(f.deltaOffer())
@@ -413,6 +418,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	var loot []string
 	if q.Benefit != "" {
 		loot = append(loot, q.Benefit)
+		details.Icon = q.Icon
 	}
 	if q.Keepsake != nil {
 		details.Choices = f.keepsakeChoices(q)

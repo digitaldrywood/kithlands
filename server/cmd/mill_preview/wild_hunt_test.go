@@ -233,6 +233,12 @@ func TestWildDistrictHunts(t *testing.T) {
 			}
 			f.warp(host.point)
 			gold, xp, gear := f.Gold, f.Progress.XP, len(f.Equipment)
+			expectedGear := gear + 1
+			var expectedSupply int
+			if h.Supply != nil {
+				expectedGear = gear
+				expectedSupply = f.count(h.Supply.Item) + h.Supply.Amount
+			}
 			award := f.questXP(r.Level, h.XP)
 			use(t, f, host.ID)
 			ready := card("ready")
@@ -255,8 +261,11 @@ func TestWildDistrictHunts(t *testing.T) {
 			}
 			f.wildSite(host)
 			f.reply(complete)
-			if !f.done(host.ID) || f.Pinned != "" || f.Gold != gold+h.Gold || f.Progress.XP != xp+award || len(f.Equipment) != gear+1 || f.wildStep(r) != 0 {
+			if !f.done(host.ID) || f.Pinned != "" || f.Gold != gold+h.Gold || f.Progress.XP != xp+award || len(f.Equipment) != expectedGear || f.wildStep(r) != 0 {
 				t.Fatal("incorrect payout", f.Progress.Message, f.Gold, gold, f.Progress.XP, xp, len(f.Equipment), gear)
+			}
+			if h.Supply != nil && f.count(h.Supply.Item) != expectedSupply {
+				t.Fatal("wrong supply count after repeated turn-in", h.Supply.Item, f.count(h.Supply.Item))
 			}
 		})
 	}

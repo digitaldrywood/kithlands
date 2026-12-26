@@ -71,7 +71,9 @@ func (f *fieldSession) checkQuestRewards() error {
 	}
 	for _, r := range f.wild.Regions {
 		expected[r.ID] = true
-		expected[r.Hunt.Host] = true
+		if r.Hunt.Quality > 0 {
+			expected[r.Hunt.Host] = true
+		}
 	}
 	expected[f.wild.Crossing.ID] = true
 	expected[f.wild.Delta.Tale.ID] = true

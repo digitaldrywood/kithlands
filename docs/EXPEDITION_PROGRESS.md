@@ -6,6 +6,14 @@ Linn’s missing shift now [rides the cage](proofs/expedition-rescue-jIZhNfRj/mi
 
 The terrain test covered the ride, exit, interrupted motion, reset and reload across a run checking 291,741 surface positions. The exported scene check decoded all 47 scenes. Run node client/e2e/expedition-council.mjs 26324 alden --hoist with --keyboard or --portrait against that staged build. Both passed, as did nine headless Mac origin checks and a post-install creation and reload.
 
+## December 26 · The first catch in Candlefen
+
+Tavi shares two brown trout with the company that clears the banks. [Desktop](proofs/expedition-catch-BmH91x76/fish.webp) and [portrait](proofs/expedition-catch-BmH91x76/phone.webp) show the offer in progress. This replaces the guaranteed ring for new handoffs. Existing rings and receipts survive reload. The hidden heirloom and Saltmaw story rewards are unchanged. Each role can still craft rings through Blacksmithing.
+
+TestWildJourney now counts direct wilderness replies by matching the actual new gear to its stored receipt. On seed 2048 the party left Candlefen with two upgrades, one from the hidden chest and one from the story. The previous counter skipped the story reward. The party reached a low of 40% health with no knockouts. Across the four districts it collected four chest pieces and seven quest pieces before Sunwash.
+
+Run go test ./cmd/mill_preview -count=1 -run '^Test(Wild|QuestReward|Corpse|SecretCache|Hunt|FirstPartyCrossing)' -v from server. The 36 tests passed, and the guardian fixture and TestWildFirstCatchLegacyRing passed separately. Go vet, make validate-data, make balance-sim, all 47 exported scenes, nine headless Mac origin runs and the installed app reload passed. Both --keyboard and --portrait passed with node client/e2e/expedition-council.mjs 26328 alden --banks.
+
 ## December 26 · Comparing the crossings
 
 Eligible trios can now inspect the level 3 party route from either of Warden Elin’s level 1 campaign quests. [The solo pin](proofs/expedition-fork-YdWQ0bRC/mouse-solo-pin.webp) stays in place while [the other page](proofs/expedition-fork-YdWQ0bRC/mouse-party-preview.webp) shows the two patrols and the option to fight them together. Reading the page sends no travel or acceptance command. The links disappear after the party accepts the harder quest. Finished work and quests ready to hand in are excluded.
