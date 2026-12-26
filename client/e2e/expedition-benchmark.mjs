@@ -164,9 +164,14 @@ const landings = deckStride || process.env.FIELD_LANDINGS === "1";
 const deckWalk = deckStride || process.env.FIELD_DECK_WALK === "1";
 const paving = deckWalk || landings || process.env.FIELD_PAVING === "1";
 const roadDoors = process.env.FIELD_ROAD_DOORS === "1";
+const quay = process.env.FIELD_QUAY === "1";
 const roadSeams = process.env.FIELD_ROAD_SEAMS === "1";
 const trackWeather =
-  roadSeams || paving || roadDoors || process.env.FIELD_TRACK_WEATHER === "1";
+  quay ||
+  roadSeams ||
+  paving ||
+  roadDoors ||
+  process.env.FIELD_TRACK_WEATHER === "1";
 const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
 const causeways = process.env.FIELD_CAUSEWAYS === "1";
 const confluence = causeways || process.env.FIELD_CONFLUENCE === "1";
@@ -417,6 +422,7 @@ async function climateFronts() {
       rime_448: "Snow",
       delta_448: "Storm",
     };
+  if (quay) return { delta_quay: "Storm", delta_palm: "Storm" };
   if (trackWeather)
     return {
       brine: "Storm",
@@ -763,7 +769,7 @@ function checkClimate(views, fronts) {
       }
       baseline ??= pose;
       const district =
-        roadDoors || roadSeams
+        roadDoors || roadSeams || quay
           ? place.split("_")[0]
           : confluence
             ? islandClimates.get(place)[view]
@@ -1757,6 +1763,7 @@ async function capture(dir) {
         (hearths ? "&hearths=1" : "") +
         (foothills ? "&foothills=1" : "") +
         (roadSeams ? "&road_seams=1" : "") +
+        (quay ? "&quay=1" : "") +
         (tracks ? "&tracks=1" : "") +
         (caverns ? "&caverns=" + process.env.FIELD_CAVERNS : "") +
         (confluence ? "&confluence=1" : "") +

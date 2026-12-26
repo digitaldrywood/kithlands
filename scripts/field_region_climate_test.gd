@@ -633,6 +633,37 @@ func _check_restored_lamps(crossing: Node3D) -> void:
 	crossing.hide()
 
 
+func _sunwash_finishes(roads: Region, delta: Dictionary, weather: Node3D) -> Array[ShaderMaterial]:
+	var quay := preload("res://sunwash.gd").new()
+	roads.add_child(quay)
+	quay.setup(roads, {"sunwash": {"decor": delta.sunwash.decor, "residents": []}, "blocks": delta.blocks, "sites": []})
+	var finishes: Array[ShaderMaterial] = []
+	for kind in ["SunHouse", "SunTower", "SunArch", "SunMarket", "SunFloor", "SunPath", "DatePalm", "SunFan"]:
+		var count := 0
+		for batch in roads.get_children():
+			if not batch is MultiMeshInstance3D or batch.multimesh.mesh != roads.library[kind]:
+				continue
+			count += batch.multimesh.instance_count
+			var surface: ShaderMaterial = batch.material_override
+			if kind in ["DatePalm", "SunFan"]:
+				_check(surface.get_shader_parameter("foliage") == true, kind + " missing wind motion")
+				_check(surface.get_shader_parameter("canopy") == (kind == "DatePalm"), kind + " has wrong canopy clearance")
+				continue
+			_check(surface in weather.surfaces and surface.get_shader_parameter("exterior_finish") == true, kind + " missed outdoor lighting")
+			if kind in ["SunFloor", "SunPath"]:
+				_check(surface.get_shader_parameter("dressed") == true and surface.get_shader_parameter("course") == Vector2.ZERO, kind + " needs stone without a second grout grid")
+				_check(not surface.get_shader_parameter("waystone"), kind + " inherited the waystone metal mask")
+			elif kind == "SunMarket":
+				_check(surface.get_shader_parameter("crafted") == true, "Market awning inherited rock grain")
+			else:
+				_check(surface == roads._facades.Column, kind + " lost masonry finish")
+			if surface not in finishes:
+				finishes.append(surface)
+		_check(count > 0, kind + " missing from Sunwash")
+	_check(finishes.size() == 3, "Expected shared Sunwash masonry, stall and paving finishes")
+	return finishes
+
+
 func _check_witnesses(roads: Node3D) -> void:
 	var relay: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_crossing.json"))
 	var tones := {}
@@ -741,6 +772,7 @@ func _check_streamed_weather(climate: Climate, region: Region, book: Dictionary)
 	_check_floors(region, ["Paving"])
 	var ground: ShaderMaterial = roads.materials.Ground
 	var outposts := _facades(roads, climate.environment)
+	outposts.append_array(_sunwash_finishes(roads, delta, climate.environment))
 	climate.update(at, "", true, false, packet)
 	_check(_terrain_layer(ground).x > .8 and ground.get_shader_parameter("wet") == 1., "Late arrival lost the current rain")
 	for district in ["brine", "rowan", "clinker", "rime", "delta"]:

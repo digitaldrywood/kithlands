@@ -20,8 +20,9 @@ var _deck_stride := OS.get_environment("FIELD_DECK_STRIDE") == "1"
 var _landings := _deck_stride or OS.get_environment("FIELD_LANDINGS") == "1"
 var _paving := _landings or OS.get_environment("FIELD_PAVING") == "1"
 var _deck_walk := _deck_stride or OS.get_environment("FIELD_DECK_WALK") == "1"
+var _quay := OS.get_environment("FIELD_QUAY") == "1"
 var _road_seams := OS.get_environment("FIELD_ROAD_SEAMS") == "1"
-var _track_weather := _road_seams or _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
+var _track_weather := _quay or _road_seams or _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _tide_clock := int(OS.get_environment("FIELD_TIDE_CLOCK")) if OS.has_environment("FIELD_TIDE_CLOCK") else -1
 var _sigils := OS.get_environment("FIELD_SIGILS") == "1"
@@ -666,7 +667,8 @@ func _tour() -> void:
 		_paving = _landings or "paving=1" in flags
 		_deck_walk = _deck_stride or "deck_walk=1" in flags
 		_road_seams = "road_seams=1" in flags
-		_track_weather = _road_seams or _facades or _paving or "track_weather=1" in flags
+		_quay = "quay=1" in flags
+		_track_weather = _quay or _road_seams or _facades or _paving or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_sigils = "sigils=1" in flags
 		_causeways = "causeways=1" in flags
@@ -3249,6 +3251,8 @@ func _beyond_study() -> void:
 			"clinker_360": Vector2(19, 359.95), "rime_360": Vector2(19, 360.05),
 			"rime_448": Vector2(0, 447.95), "delta_448": Vector2(0, 448.05),
 		}
+	elif _quay:
+		anchors = {"delta_quay": Vector2(0, 481), "delta_palm": Vector2(-4, 480)}
 	elif _tracks:
 		anchors = {
 			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),
@@ -3272,7 +3276,7 @@ func _beyond_study() -> void:
 			packet.lights = 0
 		if _galleries:
 			packet.available = [galleries[place].id]
-		var district := place.get_slice("_", 0) if _road_doors or _road_seams else place
+		var district := place.get_slice("_", 0) if _road_doors or _road_seams or _quay else place
 		packet.sky.place = "vale" if _caverns or place in ["vault", "court"] or anchor.x > 400. else district
 		packet.sky.look = "sun"
 		packet.sky.minute = 720
@@ -3362,6 +3366,13 @@ func _beyond_study() -> void:
 				if view == "near":
 					target += Vector3(-1.18, .18, -.18)
 					eye = Vector3(-.63, .69, 3.84)
+			elif _quay:
+				if place == "delta_palm":
+					target = Vector3(-5.55, 2.66, 478.) if view == "wide" else Vector3(-5.52, 3.9, 478.)
+					eye = Vector3(2.1, .54, 6.9) if view == "wide" else Vector3(1.9, 1.45, 3.4)
+				else:
+					target = Vector3(0., 2.3, 478.) if view == "wide" else Vector3(-2.8, 1.05, 477.)
+					eye = Vector3(.3, 4.5, 12.) if view == "wide" else Vector3(1.3, 1.15, 4.6)
 			elif _foothills and place == "vale":
 				eye = Vector3(-6., 1.4, 9.) if view == "wide" else Vector3(4., .75, 3.)
 			elif walker:

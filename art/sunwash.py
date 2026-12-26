@@ -262,6 +262,14 @@ def tree():
             8,
             0.23 - i * 0.005,
         )
+    for j in range(46):
+        direction = radial(j * 2.4)
+        side = direction.cross(up)
+        height = 12.2 + j * 0.078
+        base = petiole(height) + direction * 0.1
+        ridge = base + direction * 0.125 + up * 0.19
+        end = ridge + direction * 0.078 + up * 0.09
+        face(("553222", "99613b", "bc8950", "70442b"), base, ridge - side * 0.094, end, ridge + side * 0.094)
     p = petiole(16)
     for i in range(15):
         dir = radial(i * 2.4)
@@ -276,15 +284,21 @@ def tree():
 
         for j in range(6):
             t = j / 6
-            shaft(stem(t), stem(t + 1 / 6), 0.027, c, 4, 0.018)
-            for s in [-1, 1]:
-                a = stem(t)
-                b = stem(t + 1 / 6)
-                direction = (
-                    normal * s * (0.14 + 0.31 * sin(t * pi)) + dir * 0.32 - up * 0.31
-                )
-                face(c, a, b, b + direction * 0.88, a + direction)
-                blade(a, direction + dir * 0.05, dir * 0.044, pick(frond))
+            shaft(stem(t), stem(t + 1 / 6), 0.029 - t * 0.018, c, 4, 0.026 - t * 0.018)
+            for side in [-1, 1]:
+                tint = pick(frond)
+                for k in range(3):
+                    f = 0.06 + (3 * j + k + (0.35 if side > 0 else 0)) * 0.052
+                    root = stem(f)
+                    spread = sin(f * pi) ** 0.72
+                    curl = sin(i * 37 + j * 11 + side * k * 4)
+                    reach = normal * side * (0.08 + 0.41 * spread)
+                    sweep = dir * (0.19 + 0.27 * f + 0.045 * curl)
+                    fall = up * (0.13 + 0.29 * spread + 0.07 * curl)
+                    tip = root + reach + sweep - fall
+                    fold = root + reach * 0.57 + sweep * 0.48 - fall * 0.18
+                    width = (stem(f + 0.01) - root).normalized() * (0.028 + 0.036 * spread)
+                    face((c, tint, tint, c), root, fold - width, tip, fold + width)
         if i % 4 == 0:
             for j in range(6):
                 gem(

@@ -143,6 +143,18 @@ func _terrain_kit() -> void:
 			for kind in styles:
 				if not _facades.has(kind) and (kind in TIMBER) == (base == "Wood"):
 					_facades[kind] = finish
+	if _ground_family() == 2:
+		for kind in ["SunHouse", "SunTower", "SunArch"]:
+			_facades[kind] = _facades.Column
+		var mosaic: ShaderMaterial = materials.Sun.duplicate(false)
+		var stall: ShaderMaterial = materials.Craft.duplicate(false)
+		for surface in [mosaic, stall]:
+			surface.set_shader_parameter("exterior_finish", true)
+			_weather.surfaces.append(surface)
+			exposed.append(surface)
+		_outdoor_floors.SunFloor = mosaic
+		_outdoor_floors.SunPath = mosaic
+		_facades.SunMarket = stall
 	materials.Boulder.set_shader_parameter("exterior_finish", true)
 	materials.Boulder.next_pass.set_shader_parameter("exterior_finish", true)
 	exposed.append(materials.Boulder.next_pass)

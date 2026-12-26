@@ -16,7 +16,7 @@ const EARTH := "res://assets/region_ground.glb"
 const VALE_APPROACH := preload("res://world_packs.gd").VALE_APPROACH
 const VALE_SCENERY := 190.
 const FOREST := ["Alder", "Maple", "Fir", "Fir"]
-const CANOPY := ["Alder", "Maple", "Silverleaf", "Rosewood", "Cinder", "Fir"]
+const CANOPY := ["Alder", "Maple", "Silverleaf", "Rosewood", "Cinder", "Fir", "DatePalm"]
 const VERGE := {
 	"alden": "Clover",
 	"rook": "Scoria",
@@ -61,7 +61,7 @@ const TIMBER := [
 	"Cache"
 ]
 const TREES := [
-	"Maple", "Alder", "Fir", "Fern", "Kelp", "Reeds", "Daisy", "Foxglove", "Tuft", "Wheat"
+	"Maple", "Alder", "Fir", "Fern", "Kelp", "Reeds", "Daisy", "Foxglove", "Tuft", "Wheat", "SunFan"
 ]
 const LANDMARKS := {
 	"chest": "Cache",
