@@ -124,8 +124,8 @@
     "foeNames": {"1": "Mine Raider", "3": "Shaft Wolf"},
     "openers": {
       "1": {"name": "Loose shale", "warning": "Dodge the shale to stun the raider.", "windup": 2.55, "radius": 1.7, "reach": 5.8, "travel": 0, "recovery": 1.75},
-      "3": {"name": "Tunnel rush", "warning": "Sidestep the rush to stun the wolf.", "windup": 2.1, "radius": 1.55, "reach": 4.55, "travel": 0.64, "recovery": 1.6},
-      "7": {"name": "Rail charge", "warning": "Dodge the charge to stun the Howler.", "windup": 2.05, "radius": 2.25, "reach": 5.5, "travel": 0.6, "recovery": 1.4}
+      "3": {"name": "Tunnel rush", "warning": "Sidestep the rush to stun the wolf.", "windup": 2.1, "radius": 1.55, "reach": 4.55, "travel": 0.64, "landing": 1.45, "recovery": 1.6},
+      "7": {"name": "Rail charge", "warning": "Dodge the charge to stun the Howler.", "windup": 2.05, "radius": 2.25, "reach": 5.5, "travel": 0.6, "landing": 1.55, "recovery": 1.4}
     },
     "opening": {
       "speaker": "Rock face",
@@ -163,9 +163,9 @@
     "id": "kest",
     "foeNames": {"1": "Trail Wolf", "3": "Egg Poacher"},
     "openers": {
-      "1": {"name": "Briar pounce", "warning": "Dodge the pounce to stun the wolf.", "windup": 2.4, "radius": 1.5, "reach": 4.25, "travel": 0.63, "recovery": 1.95},
+      "1": {"name": "Briar pounce", "warning": "Dodge the pounce to stun the wolf.", "windup": 2.4, "radius": 1.5, "reach": 4.25, "travel": 0.63, "landing": 1.45, "recovery": 1.95},
       "3": {"name": "Sling volley", "warning": "Dodge the volley to stun the poacher.", "windup": 2, "radius": 1.7, "reach": 5.8, "travel": 0, "recovery": 1.55},
-      "7": {"name": "Briar ambush", "warning": "Sidestep the leap to stun the Runner.", "windup": 1.85, "radius": 1.85, "reach": 5.5, "travel": 0.45, "recovery": 1.25}
+      "7": {"name": "Briar ambush", "warning": "Sidestep the leap to stun the Runner.", "windup": 1.85, "radius": 1.85, "reach": 5.5, "travel": 0.45, "landing": 1.55, "recovery": 1.25}
     },
     "opening": {
       "speaker": "Flattened bracken",
@@ -244,7 +244,7 @@
     "foeNames": {"1": "Court Lookout", "3": "Watch Hound"},
     "openers": {
       "1": {"name": "Slate shower", "warning": "Dodge the slate to stun the lookout.", "windup": 2.5, "radius": 1.65, "reach": 5.8, "travel": 0, "recovery": 1.85},
-      "3": {"name": "Gate lunge", "warning": "Sidestep the lunge to stun the hound.", "windup": 2.05, "radius": 1.55, "reach": 4.35, "travel": 0.51, "recovery": 1.5},
+      "3": {"name": "Gate lunge", "warning": "Sidestep the lunge to stun the hound.", "windup": 2.05, "radius": 1.55, "reach": 4.35, "travel": 0.51, "landing": 1.45, "recovery": 1.5},
       "7": {"name": "Falling seals", "warning": "Leave the circle to stun the Witness.", "windup": 2.2, "radius": 2.45, "reach": 5.8, "travel": 0, "recovery": 1.25}
     },
     "opening": {
@@ -322,7 +322,7 @@
     "id": "sol",
     "foeNames": {"1": "Cloister Guardian", "3": "Oil Scavenger"},
     "openers": {
-      "1": {"name": "Bell rush", "warning": "Sidestep the rush to stun the guardian.", "windup": 2.45, "radius": 1.6, "reach": 4.25, "travel": 0.68, "recovery": 1.85},
+      "1": {"name": "Bell rush", "warning": "Sidestep the rush to stun the guardian.", "windup": 2.45, "radius": 1.6, "reach": 4.25, "travel": 0.68, "landing": 1.45, "recovery": 1.85},
       "3": {"name": "Broken tiles", "warning": "Dodge the tiles to stun the scavenger.", "windup": 2.05, "radius": 1.8, "reach": 5.8, "travel": 0, "recovery": 1.5},
       "7": {"name": "Lantern volley", "release": "lantern", "warning": "Dodge the volley to stun the Wick Thief.", "windup": 1.95, "radius": 2.15, "reach": 5.8, "travel": 0, "recovery": 1.4}
     },

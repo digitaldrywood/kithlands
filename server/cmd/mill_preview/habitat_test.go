@@ -109,6 +109,11 @@ func TestOriginOpening(t *testing.T) {
 					}
 					before := len(f.events)
 					f.advanceFoe(i, .21)
+					if e.Kind == "wolf" && s.Travel > 0 {
+						if gap := e.dist(mark); gap < 1.44 || gap > foeMeleeReach {
+							t.Errorf("%s ended %.3f m from the mark, want muzzle clearance within melee reach", s.Name, gap)
+						}
+					}
 					wantRelease := f.rules.Foes[e.Kind].Release
 					if d.ID == "sol" && step == sentinel {
 						wantRelease = "lantern"
