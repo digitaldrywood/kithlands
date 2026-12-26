@@ -628,3 +628,39 @@ func TestTempestImpactAfterCompanionFalls(t *testing.T) {
 		}
 	}
 }
+
+func TestDodgeExitStaggeredCircles(t *testing.T) {
+	f := mixedParty(t)
+	e := positionParty(f, point{X: 3})
+	at := f.anchor()
+	speed := f.moveSpeed(f.Leader)
+	first := combatStep + 2/speed
+	last := combatStep + 3/speed
+	f.markCast(e, "Sluice dive", first, 1.65, at)
+	second := *e
+	second.ID = "second"
+	f.markCast(&second, "Sluice burst", last, 2.3, at)
+	f.Foes = append(f.Foes, second)
+	for range 2 {
+		m := f.frame(false).Party[f.Leader]
+		if m.DodgeExit == nil || m.ImpactTotal <= m.ImpactDamage || m.Impact != first {
+			t.Fatal("missing path past staggered impacts", m.DodgeExit, m.ImpactDamage, m.ImpactTotal, m.Impact)
+		}
+		for _, foe := range f.Foes {
+			position := at.toward(*m.DodgeExit, speed*(foe.Remaining-combatStep))
+			if position.dist(at) <= foe.Radius {
+				t.Fatal("still in danger at impact", foe.Cast, position)
+			}
+		}
+		f.Foes[0], f.Foes[1] = f.Foes[1], f.Foes[0]
+	}
+	f.Foes[1].Remaining = first
+	if f.dodgeExit(first) != nil {
+		t.Fatal("the outer circle lands too early")
+	}
+	f.Foes[1].Remaining = last
+	f.Foes[0].Remaining = combatStep + 1/speed
+	if f.dodgeExit(f.Foes[0].Remaining) != nil {
+		t.Fatal("a late outer circle cannot extend the inner deadline")
+	}
+}

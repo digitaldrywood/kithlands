@@ -460,7 +460,8 @@ func (f *fieldSession) escapeRisk(at, end point, speed float64, warnings []*foeS
 
 func (f *fieldSession) dodgeExit(deadline float64) *point {
 	at := f.anchor()
-	budget := f.moveSpeed(f.Leader) * (deadline - combatStep)
+	speed := f.moveSpeed(f.Leader)
+	budget := speed * (deadline - combatStep)
 	if budget <= 0 {
 		return nil
 	}
@@ -472,6 +473,9 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 			continue
 		}
 		warnings = append(warnings, e)
+		if at.dist(point{e.AOEX, e.AOEZ}) <= e.Radius+.28 {
+			budget = max(budget, speed*(e.Remaining-combatStep))
+		}
 		if e.Remaining == deadline && f.insideImpact(f.Leader, point{e.AOEX, e.AOEZ}, e.Radius) {
 			first = e
 		}
@@ -486,6 +490,7 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 	bearing := math.Atan2(away.Z, away.X)
 	idle := f.detourPatrols(at, budget)
 	best, cost := at, math.Inf(1)
+bearings:
 	for k := range 24 {
 		s, c := math.Sincos(bearing + float64(k)*math.Pi/12)
 		direction := point{c, s}
@@ -496,11 +501,15 @@ func (f *fieldSession) dodgeExit(deadline float64) *point {
 			if math.Hypot(offset.X, offset.Z) <= radius {
 				along := direction.X*offset.X + direction.Z*offset.Z
 				across := direction.X*offset.Z - direction.Z*offset.X
-				distance = max(distance, along+math.Sqrt(max(0, radius*radius-across*across)))
+				exit := along + math.Sqrt(max(0, radius*radius-across*across))
+				if exit > speed*(e.Remaining-combatStep) {
+					continue bearings
+				}
+				distance = max(distance, exit)
 			}
 		}
 		score := distance + .02*float64(min(k, 24-k))
-		if distance > budget || score >= cost {
+		if score >= cost {
 			continue
 		}
 		end := at.add(direction.mul(distance))

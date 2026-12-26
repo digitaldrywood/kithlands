@@ -688,7 +688,8 @@ static func exposure_marks(scene, area: Rect2, reserved: Array[Rect2]) -> Array[
 		var tip := Vector2.INF
 		if i == leader and member.has("dodge_exit"):
 			var starter: bool = party.size() == 1 and member.get("level", 1) <= 2
-			if starter or prominent or member.get("impact_lethal") or member.get("chain_lethal"):
+			var staggered := int(member.get("impact_total", 0)) > int(member.get("impact_damage", 0))
+			if starter or prominent or staggered or member.get("impact_lethal") or member.get("chain_lethal"):
 				tip = _exit_tip(scene, foot, member.dodge_exit, reach)
 				if tip.is_finite():
 					var center := tip - foot.direction_to(tip) * reach * .6

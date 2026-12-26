@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Escaping staggered circles
+
+The [Chrome](proofs/expedition-double-dodge-vbDtfkHN/chrome.webp) and [Metal](proofs/expedition-double-dodge-vbDtfkHN/metal.webp) views show the turquoise exit beside Alden as Sluice dive and Sluice burst overlap. Default warnings now show the exit when a later hit adds damage. The player still has to move. A single ordinary hit keeps the previous display.
+
+TestDodgeExitStaggeredCircles starts the player at the centre with two metres of travel before the first impact and three before the second. The old check rejected the entire route because it required clearing the second circle by the first deadline. Each boundary now has its own time check. Both enemy orders give a safe exit and neither an early outer strike nor an impossible inner strike gives an arrow. The route still checks walls, nearby patrols and secondary pulses. Run TestDodgeExit and TestDodgeExitStaggeredCircles in server/cmd/mill_preview and scripts/field_reticle_test.gd in Godot.
+
 ## December 25 · Instructors returning to view
 
 An instructor returning along a route could reappear facing the direction of an earlier trip. The server now sends the travel direction during a walk separately from the signal to turn before departure. The renderer sets the initial facing while the instructor is still hidden. The [Metal sequence](proofs/expedition-instructor-u3Cr7w/return.webp) shows the same instructor walking left at quarter-second intervals after returning to view.

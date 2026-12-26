@@ -397,6 +397,14 @@ func _stacked_party(scene: Dictionary, numbers: Node2D) -> void:
 				for warning in reserved:
 					check(not warning.intersects(item.box), "hit covered a warning")
 			numbers.active.clear()
+	hud.info.leader = 0
+	hud.danger = 0
+	var front: Dictionary = hud.info.party[0]
+	front.impact_lethal = false
+	front.impact_damage = 12
+	check(not Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "single routine hit grew an arrow")
+	front.impact_total = 26
+	check(Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "staggered impacts lost their safe exit")
 	camera.rotation = angle
 	hud.info = original
 	hud.erase("danger")
