@@ -99,7 +99,7 @@ type foeSpec struct {
 	Model, Livery                   string
 	Phases                          []fieldPhase
 	Name, Monster, Cast, Release    string
-	HP, Power, XP, Gold             int
+	HP, Power, XP, Gold, GoldEvery  int
 	Aggro, Speed, Interval, Respawn float64
 	Boss                            bool
 }

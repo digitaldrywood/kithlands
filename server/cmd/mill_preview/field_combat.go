@@ -633,7 +633,7 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 	if f.tempestActive() {
 		spec.Gold = f.tempestGold(spec.Gold)
 	}
-	p := lootPile{point: e.point, Name: e.Name, Gold: spec.Gold}
+	p := lootPile{point: e.point, Name: e.Name, Gold: f.corpseGold(e, spec)}
 	if spec.Boss {
 		quality := 3
 		if f.tempestActive() {

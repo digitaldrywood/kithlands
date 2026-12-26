@@ -116,6 +116,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, errors.New("missing origin dodge feedback")
 	}
 	for kind, spec := range f.rules.Foes {
+		if spec.GoldEvery < 0 || spec.GoldEvery > 100 {
+			return nil, fmt.Errorf("invalid coin frequency for %q", kind)
+		}
 		if spec.Projectile == "" && spec.Reach != 0 || spec.Projectile != "" && (spec.Reach <= foeMeleeReach || spec.Reach >= pursuitRange) {
 			return nil, fmt.Errorf("invalid basic attack range for %q", kind)
 		}

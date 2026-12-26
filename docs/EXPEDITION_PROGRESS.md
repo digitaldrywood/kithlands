@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · Empty wildlife kills
+
+Every bat, jelly and wolf previously paid gold, so even a missed equipment roll left a sparkling body. Ordinary wildlife now pays double coins half the time. The expected coin value per kill stays the same. The coin roll is independent of potions and gear. Quest items can still drop on a coin miss. Named hunts, elites and origin guardians retain their stated rewards.
+
+In Chrome, the same level five party at Wheelhouse Landing killed a level one Mill Bat for two XP. With seed 1 the [empty kill](proofs/expedition-coins-vbDtfkHN/empty.webp) had no loot action. With seed 2 the [second kill](proofs/expedition-coins-vbDtfkHN/coins.webp) showed sparkles, the loot prompt and 12 gold still on the body. Both runs started with zero wins.
+
+TestWildlifeCoins paid out 50,070 times in 100,000 rolls. TestCorpseOdds kept the earlier equipment and potion counts. The guardian check initially caught five homelands without a habitat override. The final check uses each story’s guardian ID. All nine passed twice, along with the targeted loot, evidence and harvest tests. Run make validate-data and make balance-sim to check shared data and the general battle simulation.
+
 ## December 25 · Quarry hoist
 
 The Copper Thief braces and pulls with both hands before the cart drops. The [Chrome fight](proofs/expedition-hoist-vbDtfkHN/chrome.webp) shows inward chevrons and 1.4 seconds to escape. The [Metal sequence](proofs/expedition-hoist-vbDtfkHN/metal.webp) isolates the reach, pull and release. An unguarded hit still triggers a wider rockslide.

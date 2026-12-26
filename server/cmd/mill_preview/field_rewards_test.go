@@ -509,3 +509,45 @@ func TestCorpseOdds(t *testing.T) {
 		}
 	}
 }
+
+func TestWildlifeCoins(t *testing.T) {
+	f := fresh(t)
+	f.Seed = 85481
+	bat := f.foe("mill_bat")
+	spec := f.rules.Foes[bat.Kind]
+	paid := 0
+	for n := 1; n <= 100000; n++ {
+		f.Progress.Wins = n
+		gold := f.corpseGold(bat, spec)
+		if gold != f.corpseGold(bat, spec) {
+			t.Fatal("coin roll changed on replay")
+		}
+		switch gold {
+		case 0:
+		case 2 * spec.Gold:
+			paid++
+		default:
+			t.Fatal("unexpected payout", gold)
+		}
+	}
+	t.Logf("%d payouts in 100000 kills", paid)
+	if paid < 49000 || paid > 51000 {
+		t.Fatal("unexpected frequency", paid)
+	}
+	f.Hunting = map[string]int{bat.ID: 1}
+	if f.corpseGold(bat, spec) != spec.Gold {
+		t.Fatal("named hunt payout changed")
+	}
+	delete(f.Hunting, bat.ID)
+	f.economy.Drops.Ordinary = corpseOdds{}
+	f.Progress.Wins = 1
+	for f.corpseGold(bat, spec) != 0 && f.Progress.Wins < 100 {
+		f.Progress.Wins++
+	}
+	f.Progress.Wins--
+	xp, serial := f.Progress.XP, f.LootSerial
+	f.hit(bat, 0, bat.HP, "link")
+	if bat.HP > 0 || f.Progress.XP <= xp || bat.LootID != "" || f.LootSerial != serial || len(f.Drops) != 0 || strings.Contains(f.Progress.Message, "Loot the body") {
+		t.Fatalf("empty kill gave wrong credit or loot: %s, %v", f.Progress.Message, f.Drops)
+	}
+}

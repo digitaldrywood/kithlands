@@ -881,6 +881,7 @@ func TestHarvestAfterQuestDrop(t *testing.T) {
 			t.Fatal("missing nettle order")
 		}
 		e := f.foe("ruin")
+		guaranteeCoins(f, e.Kind)
 		f.warp(e.point)
 		f.hit(e, 0, e.HP+100, "attack")
 		if len(f.Drops) != 1 || f.Drops[0].Gold == 0 || f.frame(false).Loot[0].QuestItems["moss"] == "" {

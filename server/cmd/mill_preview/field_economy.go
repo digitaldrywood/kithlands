@@ -750,6 +750,22 @@ func (f *fieldSession) rewardGear(base string, quality, level int) string {
 	f.storeGear(m)
 	return f.fitted(m).Name
 }
+func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
+	if spec.GoldEvery <= 1 || f.elite(enemy) {
+		return spec.Gold
+	}
+	for _, story := range f.storyDefs {
+		if enemy.ID == story.stepID(sentinel) {
+			return spec.Gold
+		}
+	}
+	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x636f696e73, uint64(f.Progress.Wins)))
+	if rng.IntN(spec.GoldEvery) != 0 {
+		return 0
+	}
+	return spec.Gold * spec.GoldEvery
+}
+
 func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
 	odds := f.economy.Drops.Ordinary
 	if f.elite(enemy) {

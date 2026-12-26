@@ -339,8 +339,15 @@ func TestPickupMotion(t *testing.T) {
 	check("all", 0)
 }
 
+func guaranteeCoins(f *fieldSession, kind string) {
+	spec := f.rules.Foes[kind]
+	spec.GoldEvery = 1
+	f.rules.Foes[kind] = spec
+}
+
 func TestLootLifecycle(t *testing.T) {
 	f := fresh(t)
+	guaranteeCoins(f, "bat")
 	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000}
 	bat := f.foe("mill_bat")
 	start, xp, n := f.Gold, f.Progress.XP, len(f.Equipment)
@@ -676,6 +683,7 @@ func TestBossRoomLoot(t *testing.T) {
 
 func TestLootDoesNotFollowRespawn(t *testing.T) {
 	f := fresh(t)
+	guaranteeCoins(f, "bat")
 	bat := f.foe("mill_bat")
 	bat.point = f.anchor()
 	f.hit(bat, 0, bat.HP, "link")
@@ -762,6 +770,7 @@ func TestLootWalkCancellation(t *testing.T) {
 
 func TestLootWalkPatrolInterruption(t *testing.T) {
 	f := fresh(t)
+	guaranteeCoins(f, "bat")
 	bat := f.foe("mill_bat")
 	id := f.drop(lootPile{point: bat.point, Gold: 7})
 	v := pulse(f, fieldCommand{Action: "approach-loot:" + id})
@@ -783,6 +792,7 @@ func TestLootWalkPatrolInterruption(t *testing.T) {
 
 func TestLootAutoRangedKill(t *testing.T) {
 	f := fresh(t)
+	guaranteeCoins(f, "bat")
 	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000}
 	f.AutoLoot = true
 	bat := f.foe("mill_bat")
@@ -811,6 +821,7 @@ func TestLootAutoRangedKill(t *testing.T) {
 
 func TestLootAutoMeleeKill(t *testing.T) {
 	f := fresh(t)
+	guaranteeCoins(f, "bat")
 	if id := f.drop(lootPile{}); id != "" {
 		t.Fatal("empty pile got an ID", id)
 	}
@@ -920,6 +931,7 @@ func TestLootReleasesCollectedItems(t *testing.T) {
 
 func TestLootLegacyPile(t *testing.T) {
 	f := fresh(t)
+	guaranteeCoins(f, "bat")
 	bat := f.foe("mill_bat")
 	bat.point = f.anchor()
 	f.hit(bat, tank, bat.HP, "link")
