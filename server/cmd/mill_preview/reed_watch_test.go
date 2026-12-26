@@ -611,7 +611,37 @@ func TestBrokenwatchIdentity(t *testing.T) {
 	}
 }
 
+func TestBrokenwatchAssistBoundary(t *testing.T) {
+	for _, distance := range []float64{pursuitRange - .2, pursuitRange + .2} {
+		f := fresh(t)
+		first, archer := f.liveFoe("archer")
+		second, guard := f.liveFoe("watch")
+		archer.point = point{45, 4}
+		f.warp(guard.point.add(point{X: -distance}))
+		f.selectTarget(archer.ID)
+		focus := f.frame(false).Focus
+		want := distance < pursuitRange
+		if focus == nil || slices.Contains(focus.AssistIDs, guard.ID) != want {
+			t.Fatal("incorrect assist warning", distance, focus)
+		}
+		f.advanceFoe(first, combatStep)
+		f.advanceFoe(second, combatStep)
+		if !archer.Chasing || guard.Chasing != want || guard.Returning {
+			t.Fatal("guard response differed from warning", distance, guard.Chasing, guard.Returning)
+		}
+	}
+}
+
 func TestBrokenwatchPartyRoute(t *testing.T) {
+	checkPartyRoute(t, "levy", "toll_gap", "0 / 6", "letter", "night_ferry", "mine")
+}
+
+func TestQuarryPartyRoute(t *testing.T) {
+	checkPartyRoute(t, "mine", "quarry_bend", "0 / 4", "night_ferry")
+}
+
+func checkPartyRoute(t *testing.T, quest, approach, split string, completed ...string) {
+	t.Helper()
 	for size := 1; size <= 3; size++ {
 		f := fresh(t)
 		if size > 1 {
@@ -622,14 +652,14 @@ func TestBrokenwatchPartyRoute(t *testing.T) {
 		}
 		f.Progress.XP = f.rules.Levels[4]
 		f.rest(&f.Progress)
-		for _, id := range []string{"letter", "night_ferry", "mine"} {
+		for _, id := range completed {
 			f.questItem("done:"+id, 1)
 		}
 		f.warp(f.place("shaft").point)
-		if !f.questAction("quest:accept:levy") {
-			t.Fatal("missing toll offer", size)
+		if !f.questAction("quest:accept:" + quest) {
+			t.Fatal("missing patrol offer", quest, size)
 		}
-		q := f.questLead("levy")
+		q := f.questLead(quest)
 		lead := f.ferryLead(q.ID)
 		if size < 3 {
 			if lead.ID != q.To && lead.ID != q.Alternate {
@@ -637,7 +667,7 @@ func TestBrokenwatchPartyRoute(t *testing.T) {
 			}
 			continue
 		}
-		if lead.ID != "toll_gap" || lead.Preview != q.PairedVictory.Preview || f.patrolHint(q, f.place(lead.ID)) != q.PairedVictory.ApproachHint {
+		if lead.ID != approach || lead.Preview != q.PairedVictory.Preview || f.patrolHint(q, f.place(lead.ID)) != q.PairedVictory.ApproachHint {
 			t.Fatal("missing joint approach", lead)
 		}
 		checkTracker := func(progress, guide string) {
@@ -649,18 +679,28 @@ func TestBrokenwatchPartyRoute(t *testing.T) {
 			}
 		}
 		checkTracker("0 / 2", q.PairedVictory.Preview)
+		for _, id := range q.Patrols {
+			enemy := f.foe(id)
+			hp := enemy.HP
+			enemy.HP, enemy.Respawn = 0, 8
+			checkTracker("0 / 2", q.PairedVictory.Preview)
+			if f.patrolDestination(q).ID != approach {
+				t.Fatal("respawn changed the joint approach", id)
+			}
+			enemy.HP, enemy.Respawn = hp, 0
+		}
 		at := f.anchor()
-		f.trackPatrol("patrol:track:levy:archer")
-		checkTracker("0 / 6", q.PartyGuide)
+		f.trackPatrol("patrol:track:" + q.ID + ":" + q.Patrols[0])
+		checkTracker(split, q.PartyGuide)
 		f = reloadOrders(t, f)
 		if f.ferryLead(q.ID).ID != q.To || f.anchor() != at || len(f.path) != 0 {
 			t.Fatal("lost manual route")
 		}
-		f.trackPatrol("patrol:track:levy:auto")
+		f.trackPatrol("patrol:track:" + q.ID + ":auto")
 		if f.ferryLead(q.ID).ID != lead.ID || f.anchor() != at || len(f.path) != 0 {
 			t.Fatal("lost suggested route")
 		}
-		f.questKill(f.foe("archer"))
+		f.questKill(f.foe(q.Patrols[0]))
 		if f.ferryLead(q.ID).ID == lead.ID {
 			t.Fatal("sent split party back to empty crossing")
 		}

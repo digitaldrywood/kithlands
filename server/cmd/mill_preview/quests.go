@@ -730,7 +730,7 @@ func (f *fieldSession) patrolDestination(q questDef) fieldSite {
 	case 2:
 		return b
 	}
-	if pair := q.PairedVictory; pair != nil && pair.Approach != "" && first+second == 0 && f.Progress.Size == 3 && f.activeLevel() >= q.Level && f.hostStatus(q) == "active" && f.foe(q.Patrols[0]) != nil && f.foe(q.Patrols[1]) != nil {
+	if pair := q.PairedVictory; pair != nil && pair.Approach != "" && first+second == 0 && f.Progress.Size == 3 && f.activeLevel() >= q.Level && f.hostStatus(q) == "active" {
 		return f.place(pair.Approach)
 	}
 	if q.SplitApproach != nil && f.Progress.Size < q.RecommendFromSize && f.activeLevel() >= q.Level && (first == 0 || second > 0) {

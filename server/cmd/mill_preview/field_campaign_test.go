@@ -974,7 +974,14 @@ func nightFerryJourney(t *testing.T, seed int64) {
 			crew.patrolQuests("mine")
 			crew.report("Quarry via ferry " + mode)
 			t.Logf("quarry %s counters=%d casts=%v hits=%v paired=%d", mode, crew.counters, crew.patrolCasts, crew.patrolImpacts, crew.f.Marks["paired:mine"])
-			if mode == "basic" && (crew.counters != 0 || crew.patrolImpacts["Slate sling"] < 2 || crew.patrolImpacts["Drop ore cart"] < 2 || crew.patrolImpacts["Rockslide"] < 1) {
+			if mode == "active" && (crew.f.Marks["paired:mine"] != 1 || crew.downs != 0 || crew.patrolImpacts["Rockslide"] != 0 || crew.patrolCasts["Rockfall"] > 2) {
+				crew.fail("active party missed the joint approach or stalled at the hoist")
+			}
+			requiredHits := 2
+			if crew.f.Marks["paired:mine"] == 1 {
+				requiredHits = 1
+			}
+			if mode == "basic" && (crew.counters != 0 || crew.patrolImpacts["Slate sling"] < requiredHits || crew.patrolImpacts["Drop ore cart"] < requiredHits || crew.patrolImpacts["Rockslide"] < 1) {
 				crew.fail("straight pursuit escaped the quarry warnings")
 			}
 			if crew.wipes != 0 || !crew.f.done("mine") || crew.f.done("watch") || crew.f.Marks["accepted:watch"] != 0 {
