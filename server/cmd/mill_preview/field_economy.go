@@ -760,8 +760,12 @@ func (f *fieldSession) siteQuality(id string, base, chance int) int {
 
 func (f *fieldSession) treasureGear(site fieldSite, quality int) string {
 	ceiling := len(f.economy.Rarities) - 1
-	if quality == 0 {
-		quality = f.cacheQuality(site.ID)
+	if site.Kind == "chest" {
+		if site.ChestFloor == 0 {
+			quality = f.cacheQuality(site.ID)
+		} else {
+			quality = f.siteQuality(site.ID, site.ChestFloor, f.economy.Drops.VaultEpicPercent)
+		}
 		ceiling = quality
 	}
 	item := f.rollLimitedItem("", quality, ceiling, f.economy.treasureLevels[site.ID])

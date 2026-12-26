@@ -11,6 +11,9 @@ func (f *fieldSession) checkArmor() error {
 	if drops.CacheRarePercent < 1 || drops.CacheRarePercent > 100 {
 		return fmt.Errorf("invalid cache rarity chance")
 	}
+	if drops.VaultEpicPercent < 1 || drops.VaultEpicPercent > 100 {
+		return fmt.Errorf("invalid vault epic chance")
+	}
 	if repeat := drops.RepeatBoss; !repeat.valid() || repeat.GoldPercent <= 0 || repeat.GoldPercent >= 100 {
 		return fmt.Errorf("invalid repeat boss rewards")
 	}

@@ -183,16 +183,67 @@ func TestExplorationCacheQuality(t *testing.T) {
 			t.Fatal("rare chance outside expected range", id, rare)
 		}
 	}
+}
+
+func TestVaultChestQuality(t *testing.T) {
+	f := fresh(t)
+	if f.economy.Drops.VaultEpicPercent != 5 || f.economy.Drops.VaultEpicPercent >= f.rules.Foes["boss"].ClearEpicPercent {
+		t.Fatal("expected lower epic chance than the Queen")
+	}
 	for _, id := range []string{"strongbox", "reliquary"} {
 		site := f.place(id)
 		if site.ChestFloor != 2 {
 			t.Fatal("lost dungeon reward", id)
 		}
-		want := f.gearAtSerial("", 2, len(f.economy.Rarities)-1, f.economy.treasureLevels[id], f.Serial+1)
-		f.treasureGear(site, site.ChestFloor)
-		if item := f.Equipment[len(f.Equipment)-1]; item.ID != want.ID || item.TemplateID != want.TemplateID || item.Rarity != want.Rarity {
-			t.Fatal("dungeon roll changed", id, item)
+		epics := 0
+		for f.Seed = 1; f.Seed <= 10000; f.Seed++ {
+			f.Serial = 0
+			f.treasureGear(site, site.ChestFloor)
+			item := f.Equipment[len(f.Equipment)-1]
+			if item.Rarity == "epic" {
+				epics++
+			} else if item.Rarity != "rare" {
+				t.Fatal("unexpected vault reward", id, item.Rarity)
+			}
+			if item.Level != f.economy.treasureLevels[id] {
+				t.Fatal("wrong vault level", id, item.Level)
+			}
+			f.Serial = 67
+			f.treasureGear(site, site.ChestFloor)
+			if f.Equipment[len(f.Equipment)-1].Rarity != item.Rarity {
+				t.Fatal("opening order changed vault rarity", id, f.Seed)
+			}
+			f.Equipment = f.Equipment[:0]
 		}
+		t.Logf("%s: %d epics per 10000 chests", id, epics)
+		if epics < 400 || epics > 600 {
+			t.Fatal("vault chance outside expected range", id, epics)
+		}
+	}
+}
+
+func TestVaultChestReload(t *testing.T) {
+	f := fresh(t)
+	path := filepath.Join(t.TempDir(), "save.json")
+	for _, id := range []string{"strongbox", "reliquary"} {
+		if !f.useFacility(f.place(id), id) {
+			t.Fatal("missing chest", id)
+		}
+	}
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := f.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"strongbox", "reliquary"} {
+		if g.useFacility(g.place(id), id) {
+			t.Fatal("reopened vault chest", id)
+		}
+	}
+	if len(g.Equipment) != 2 || g.Gold != f.Gold || g.Equipment[0] != f.Equipment[0] || g.Equipment[1] != f.Equipment[1] {
+		t.Fatal("vault rewards changed after reload")
 	}
 }
 

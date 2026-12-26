@@ -380,6 +380,7 @@ type repeatBossDrops struct {
 type dropRules struct {
 	RepeatBoss               repeatBossDrops `json:"repeat_boss"`
 	CacheRarePercent         int             `json:"cache_rare_percent"`
+	VaultEpicPercent         int             `json:"vault_epic_percent"`
 	Starter, Ordinary, Elite corpseOdds
 	QuestSlots               map[string]string `json:"quest_slots"`
 	Opening                  []string
