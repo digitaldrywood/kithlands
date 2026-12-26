@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Escaping the rockslide
+
+In Chrome a level five trio faced the level four Hoist Rigger on an isolated save. The [ore cart](proofs/expedition-rockslide-vbDtfkHN/cart.webp) threatened 21 damage to Alden and 22 each to Rook and Mira. The wider [rockslide](proofs/expedition-rockslide-vbDtfkHN/rockslide.webp) threatened 31, 32 and 32. Mira had 30 health left. The second hit now adds five power. Guard, interrupt or dodge the cart to stop the slide, or run clear of the larger ring before the rocks land.
+
+On seed 2048 the basic trio reached the mine handoff with a minimum of 22% health, down from 38%. The active trio stayed at 68%. Pulling both enemies at the bend cost the basic trio all three heroes. The active trio used two counters and reached a minimum of 64%. Both duos completed the route. The first solo run lost Rook. A command trace showed him leaving each ring and immediately ordering another melee approach with the warning still visible. The solo test now waits outside the targeted circle until the strike lands. Player controls are unchanged. On replay all nine solo heroes completed 338 encounters in total without a wipe. Player saves matched their backups after the server refresh.
+
+From server, run KITHLANDS_DROVER=all go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v and repeat with party, party:passive, duo and duo-healer. TestQuarryHoist checks the warning, damage after reload, last chance to escape, and prevention. Thirty targeted tests passed. Both campaign modes reached Confluence after 172 encounters without a knockout. Shared validation, balance simulation, Go vet and nine Mac creation and reload checks passed.
+
 ## December 26 · The bell at the shaft
 
 After the handoff in The missing shift, the cut end has a new splice and a brass bell hangs from a timber bracket. The [ordinary receipt](proofs/expedition-hoist-line-vbDtfkHN/rope-paid.webp) pays 28 gold. The [foreman’s lamp](proofs/expedition-hoist-line-vbDtfkHN/lamp-paid.webp) pays 34 and leaves the lamp on the line. Both award 40 XP. In the [Metal study](proofs/expedition-hoist-line-vbDtfkHN/metal.webp), the clapper and shell pivot separately. Reduced motion stops both. The ordinary ending calls for two notes, the lamp ending one and the next vault handoff a lower note. The headless checks cover event selection and movement. They do not assess audio quality.

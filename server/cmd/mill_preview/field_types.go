@@ -70,7 +70,15 @@ type patrol struct {
 	ToZ   float64 `json:"to_z"`
 }
 
-func (p patrol) volleyImpact(cast string) int {
+func (p patrol) strikeImpact(cast string) int {
+	if trap := p.Trap; trap != nil {
+		switch cast {
+		case trap.Opener.Name:
+			return trap.Opener.Impact
+		case trap.FollowUp.Name:
+			return trap.FollowUp.Impact
+		}
+	}
 	if p.Opener != nil && p.FollowUp != nil && cast == p.FollowUp.Name {
 		return p.FollowUp.Impact
 	}

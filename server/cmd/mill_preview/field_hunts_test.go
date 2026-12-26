@@ -207,7 +207,7 @@ func TestHuntCatalogue(t *testing.T) {
 }
 
 func TestQuarryHoist(t *testing.T) {
-	for _, action := range []string{"interrupt", "guard", "dodge", "ignore", "hunt", "slate"} {
+	for _, action := range []string{"interrupt", "guard", "dodge", "ignore", "stay", "hunt", "slate"} {
 		t.Run(action, func(t *testing.T) {
 			f := fresh(t)
 			f.awardXP(f.rules.Levels[3])
@@ -252,13 +252,15 @@ func TestQuarryHoist(t *testing.T) {
 			case "dodge":
 				f.Members[tank].X = e.AOEX + e.Radius + 1
 			}
-			if action != "ignore" && f.frame(false).Enemies[i].Exposed != "" {
+			firstPower := f.announcedPower(e)
+			missed := action == "ignore" || action == "stay"
+			if !missed && f.frame(false).Enemies[i].Exposed != "" {
 				t.Fatal("danger remained after a successful response")
 			}
 			if liveBlast(e) {
 				f.advanceFoe(i, e.Remaining+.01)
 			}
-			if action != "ignore" {
+			if !missed {
 				if liveBlast(e) || action != "guard" && hp != f.Progress.HP[tank] {
 					t.Fatal("failed to prevent rockslide")
 				}
@@ -270,7 +272,20 @@ func TestQuarryHoist(t *testing.T) {
 			if !liveBlast(e) || e.Cast != "Rockslide" || e.Radius <= 2.8 || f.Progress.HP[tank] >= hp {
 				t.Fatalf("failed to trigger rockslide %+v", e)
 			}
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			if power := f.announcedPower(e); power != firstPower+5 {
+				t.Fatal("rockslide power after reload", firstPower, power)
+			}
 			hp = f.Progress.HP[tank]
+			if action == "stay" {
+				predicted := f.frame(false).Party[tank].ImpactDamage
+				f.advanceFoe(i, e.Remaining+.01)
+				if loss := hp - f.Progress.HP[tank]; predicted <= 0 || loss != predicted || liveBlast(e) {
+					t.Fatal("rockslide forecast", hp, predicted, loss)
+				}
+				return
+			}
 			f.Members[tank].X = e.AOEX + e.Radius + 1
 			f.advanceFoe(i, e.Remaining+.01)
 			if hp != f.Progress.HP[tank] || liveBlast(e) {

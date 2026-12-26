@@ -203,7 +203,7 @@
       "trap":{
         "cue":"hoist",
         "opener":{"name":"Drop ore cart","warning":"An unguarded hit starts a rockslide.","windup":2.6,"radius":2.8},
-        "followUp":{"name":"Rockslide","warning":"The second circle is wider.","windup":1.9,"radius":4.1}
+        "followUp":{"name":"Rockslide","warning":"Run clear. Falling rocks hit harder.","impact":5,"windup":1.9,"radius":4.1}
       }},
     {"id":"quarry","kind":"bat","x":49,"z":-34,"to_x":56,"to_z":-36,"level":5},
     {"id":"saddle","kind":"slime","x":32,"z":-55,"to_x":22,"to_z":-54,"level":4},

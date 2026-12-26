@@ -298,7 +298,9 @@ func (c *campaign) fight() {
 	basicsOnly := c.soloBasics || (c.companionsOnly && v.Combat && len(v.Party) == cmp.Or(c.companionPartySize, 3))
 	if c.dodgeWarnings && !basicsOnly && len(v.Party) == 1 {
 		defer c.catchBreath()
-		if v.Party[0].Impact <= 0 && slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool { return e.OpeningClear }) {
+		if v.Party[0].Impact <= 0 && slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool {
+			return e.OpeningClear || e.ID == v.Target && e.Remaining > 0 && e.Radius > 0 && e.ImpactSlots == 0 && e.ExposedSlots == 0
+		}) {
 			c.tick("")
 			return
 		}

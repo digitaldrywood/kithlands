@@ -948,7 +948,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			// Crossing an HP phase must not alter the follow-up's strength.
 			phase.Power = f.rules.Resonance.Power
 		}
-		bonusPower += f.overlapPower(center, radius) + p.volleyImpact(cast)
+		bonusPower += f.overlapPower(center, radius) + p.strikeImpact(cast)
 		// Release the expired mark once, even on a clean dodge. A vent or
 		// aftershock can replace it with a new warning on the same tick.
 		release := spec.Release

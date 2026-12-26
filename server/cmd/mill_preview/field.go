@@ -166,7 +166,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				return nil, fmt.Errorf("invalid patrol trap for %q", p.ID)
 			}
 			for _, strike := range []patrolStrike{trap.Opener, trap.FollowUp} {
-				if strike.Name == "" || strike.Warning == "" || strike.Windup <= 0 || strike.Radius <= 0 || strike.Name == spec.Cast {
+				if strike.Impact < 0 || strike.Name == "" || strike.Warning == "" || strike.Windup <= 0 || strike.Radius <= 0 || strike.Name == spec.Cast {
 					return nil, fmt.Errorf("invalid patrol strike for %q", p.ID)
 				}
 			}

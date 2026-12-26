@@ -299,7 +299,7 @@ func (f *fieldSession) blastPower(e *foeState, overlap int) int {
 		extra += f.rules.Tempest.Power + overlap
 	}
 	if i, live := f.liveFoe(e.ID); live != nil && i < len(f.world.Patrols) && f.world.Patrols[i].ID == e.ID {
-		extra += f.currentPatrol(i).volleyImpact(e.Cast)
+		extra += f.currentPatrol(i).strikeImpact(e.Cast)
 	}
 	return spec.Power + e.Level + extra
 }
