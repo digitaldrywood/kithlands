@@ -174,6 +174,7 @@ var _tending := 0
 var _landscape_root: Node3D
 var _heritage: Node3D
 var still_apparatus := false
+var council_open := false
 var _outposts := preload("res://homeland_outposts.gd").new()
 var _hall: Node3D
 var _workshop: Node3D
@@ -1148,11 +1149,11 @@ func show_bells(rung: Array) -> void:
 		door_lights[id].visible = id in rung
 
 
-func refresh(data: Dictionary, talking := false) -> void:
+func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
 	show_bells(data.get("rung_bells", []))
 	if _rescue_line and (data.get("quests") != null or _lift_waiting or (still_apparatus and _lift_motion and _lift_motion.is_valid())):
-		_refresh_line(data.quests if data.get("quests") != null else [], data.get("council") if talking else null)
+		_refresh_line(data.quests if data.get("quests") != null else [], data.get("council") if council_open else null)
 	if _signal_lamp and data.get("quests") != null:
 		_refresh_landing(data.quests)
 	if quarry_cart and data.get("quests") != null:

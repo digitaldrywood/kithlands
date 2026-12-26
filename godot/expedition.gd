@@ -1602,7 +1602,8 @@ func receive(data: Dictionary) -> void:
 	feedback.pickup(state, data, 0. if shelf.settings.values.motion > 0 else region.CHEST_REACH)
 	state = data
 	region.still_apparatus = shelf.settings.values.motion > 0
-	region.refresh(data, council.visible)
+	region.council_open = council.visible
+	region.refresh(data)
 	frontier.still_apparatus = region.still_apparatus
 	frontier.refresh(data)
 	wilderness.still_apparatus = region.still_apparatus
