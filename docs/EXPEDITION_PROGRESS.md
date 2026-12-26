@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Clearing the ground
+
+A traveling wolf used to keep trotting through Bank rush. In the [matched Metal study](proofs/expedition-bound-vbDtfkHN/rush.webp) the upper row shows the old run. The lower row shows the brace, tucked feet, extended front legs and contact over the same four meters. The leap requires forward motion during the rush. A blocked charge stays on the ground. The target ring and damage timing still follow the server.
+
+Run art/creature_studies.gd with STUDIO_MODELS=wolf, STUDIO_RUSH=1 and STUDIO_OUT set to a fresh directory. The nine views matched on a second run. In [headless Chrome at the ferry](proofs/expedition-bound-vbDtfkHN/bank.webp), the party strafed east from (9, 36) toward the wolf at (15.7, 36). The ring stayed below the paws during the charge. The headless field_creature_contact_test.gd run measured 30–32 cm of clearance at the lowest paw at peak clearance, 10–12 cm with reduced motion, across 12, 30, 60 and 120 Hz. A delayed final update did not replay the leap. Nine Mac creation and reload checks passed.
+
 ## December 26 · Weapons for two
 
 Alden, Rook and Mira used to see seven loot piles in their first nine fights on seed 2048. Six held only coins. Each homeland now reserves the combat payout for its guardian. The first two patrols still roll equipment and potions. On the same run, the three guardians dropped 7, 14 and 6 gold, and a Well Bat left an item. Recruitment ended at level 3 with 71 XP and 57 gold. Through The second toll the route went from 17 piles to 14 in 44 kills, with three quest equipment rewards both times. The party picked up a different mix of coins and finished with 265 gold instead of 258.

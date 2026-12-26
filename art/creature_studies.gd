@@ -88,6 +88,10 @@ func run() -> void:
 			await _throw(actor, out)
 			actor.free()
 			continue
+		if kind == "wolf" and OS.get_environment("STUDIO_RUSH") == "1":
+			await _charge(actor, info, out)
+			actor.free()
+			continue
 		if kind == "wolf" and OS.get_environment("STUDIO_HOWL") == "1":
 			await _howl(actor, info, out)
 			actor.free()
@@ -438,6 +442,41 @@ func _eyelids(actor: ACTOR, out: String) -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var path := out.path_join("%s-eyes-%d.png" % [actor.kind, tick])
+		var result := stage.get_texture().get_image().save_png(path)
+		assert(result == OK)
+
+
+func _charge(actor: ACTOR, info: Dictionary, out: String) -> void:
+	info.name = "Wolf"
+	info.level = 3
+	info.aoe_x = 0.
+	info.aoe_z = 5.45
+	info.duration = 1.7
+	lens.size = 3.65
+	for tick in range(-78, 49):
+		var casting := tick < 29
+		info.cast = "Bank rush" if casting else ""
+		info.windup_cue = "howl" if casting else ""
+		info.opener_travel = .48 if casting else 0.
+		info.radius = 1.55 if casting else 0.
+		info.remaining = maxf(0., .48 - tick / 60.)
+		info.z = 4. * clampf(tick / 28.8, 0., 1.)
+		actor.update(info, false, 2., Vector3.BACK * info.aoe_z)
+		if tick == 29:
+			actor.gesture("rupture")
+		actor._process(1. / 60.)
+		if tick not in [0, 6, 12, 18, 24, 29, 34, 39, 48]:
+			continue
+		actor.badge.hide()
+		if actor.warning:
+			actor.warning.hide()
+		var center := actor.position + Vector3.UP * .89
+		lens.position = center + Vector3(-5., .53, .2)
+		lens.look_at(center)
+		print(tick, " pos ", actor.position, " rig ", actor.rig.position)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var path := out.path_join("rush-%03d.png" % tick)
 		var result := stage.get_texture().get_image().save_png(path)
 		assert(result == OK)
 

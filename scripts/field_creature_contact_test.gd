@@ -97,9 +97,11 @@ func _run() -> void:
 		quit(int(failed))
 		return
 	for rate in [12, 30, 60, 120]:
+		_delayed_rush(rate)
 		for quiet in [true, false]:
 			_dive(rate, quiet)
 			_rush(rate, quiet)
+			_moving_rush(rate, quiet)
 			_howl(rate, quiet)
 			for kind in ["bat", "slime", "goblin"]:
 				_cast_stun(kind, rate, quiet)
@@ -1113,6 +1115,77 @@ func _rush(rate: int, quiet: bool) -> void:
 	for tick in rate:
 		wolf._process(1. / rate)
 	_check(wolf._creature._brace < .001, "Interrupted rush stayed braced")
+	wolf.free()
+
+
+func _delayed_rush(rate: int) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	var record := {"id": "ravens", "kind": "wolf", "x": 0., "z": 0., "hp": 10, "name": "Wolf", "level": 3, "cast": "Bank rush", "opener_travel": .48, "duration": 1.7, "remaining": .48, "radius": 1.55, "aoe_x": 0., "aoe_z": 5.45}
+	wolf.spawn(record, true)
+	wolf.rotation.y = 0.
+	var dt := 1. / rate
+	var next := 0.
+	var apex := 0.
+	var landed := false
+	for tick in range(rate):
+		var elapsed := tick * dt
+		if elapsed >= next:
+			record.z = 4. * minf(1., next / .48)
+			record.remaining = maxf(0., .48 - next)
+			wolf.update(record, true, 2., Vector3.BACK * 5.45)
+			next += .1 if next < .2 else .4
+		wolf._process(dt)
+		apex = maxf(apex, wolf.rig.position.y)
+		if landed:
+			_check(wolf._creature._bound == 0., "Stale rush replayed the jump")
+		if apex > .1 and wolf._creature._bound == 0.:
+			landed = true
+	_check(landed and apex < .4, "Missed delayed landing at %d Hz" % rate)
+	wolf.free()
+
+
+func _moving_rush(rate: int, quiet: bool) -> void:
+	var wolf := ACTOR.new()
+	root.add_child(wolf)
+	wolf.set_process(false)
+	wolf.reduced_windup = quiet
+	var record := {"id": "ravens", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 3, "name": "Wolf", "cast": "Bank rush", "duration": 1.7, "opener_travel": .48, "aoe_x": 0., "aoe_z": 5.45, "radius": 1.55}
+	wolf.spawn(record, true)
+	wolf.rotation.y = 0.
+	var apex := 0.
+	var extension := 0.
+	var clearance := 0.
+	var air := 0
+	var airborne := false
+	var dt := 1. / rate
+	for tick in range(-rate, rate + 1):
+		var elapsed := tick * dt
+		record.remaining = maxf(0., .48 - elapsed)
+		record.z = 4. * clampf(elapsed / .48, 0., 1.)
+		if elapsed >= .48:
+			record.cast = ""
+			record.erase("opener_travel")
+		wolf.update(record, true, 2., Vector3.BACK * 5.45)
+		wolf._process(dt)
+		var motion = wolf._creature
+		var floor_gap := INF
+		for mark in motion._tracks:
+			var pad: Vector3 = mark.pad.to_global(Vector3(0., -.094, .075))
+			floor_gap = minf(floor_gap, pad.y)
+			if mark.direction > 0. and elapsed > .23 and elapsed < .43:
+				extension = maxf(extension, wolf.to_local(pad).z - mark.base.z)
+		if motion._bound > 0. and not airborne:
+			air += 1
+		airborne = motion._bound > 0.
+		apex = maxf(apex, wolf.rig.position.y)
+		clearance = maxf(clearance, floor_gap)
+	var label := "Wolf rush %d Hz quiet=%s rise %.3f reach %.3f clearance %.3f" % [rate, quiet, apex, extension, clearance]
+	print(label)
+	_check(air == 1 and not airborne and absf(wolf.rig.position.y) < .01, label + " failed to settle")
+	_check(apex > (.03 if quiet else .18) and apex < (.17 if quiet else .4), label + " arc height")
+	_check(extension > (.08 if quiet else .32) and clearance > (.02 if quiet else .16), label + " paw motion")
 	wolf.free()
 
 

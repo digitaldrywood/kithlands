@@ -47,6 +47,12 @@ var _brace := 0.
 var _brace_goal := 0.
 var _howl := 0.
 var _howl_goal := 0.
+var _rush_left := 0.
+var _rush_duration := 0.
+var _rush_time := -1.
+var _rush_weight := 0.
+var _bound := 0.
+var _extension := 0.
 var _rushing := false
 var _finishing_rush := false
 var _opening := 0.
@@ -490,8 +496,28 @@ func prepare_rush(info: Dictionary, reduced: bool) -> void:
 	var until_launch := left - travel
 	var windup_weight := smoothstep(0., .76, 1. - until_launch / windup)
 	_brace_goal = windup_weight * smoothstep(-.18, 0., until_launch) * (.45 if reduced else 1.)
+	if not _rushing:
+		_rush_time = -1.
+	if _rush_time < 0.:
+		_rush_left = left
+		_rush_duration = travel
+		_rush_weight = .36 if reduced else 1.
 	_rushing = true
 	_finishing_rush = false
+
+
+func _bound_step(forward: float, dt: float) -> void:
+	if _rush_time < 0.:
+		if not _rushing or _rush_left > _rush_duration or forward <= 1.5 * dt or _rush_left < .16:
+			return
+		_rush_duration = minf(.54, _rush_left + dt)
+		_rush_time = 0.
+	_rush_time += dt
+	var t := clampf(_rush_time / _rush_duration, 0., 1.)
+	_bound = 4. * t * (1. - t) * _rush_weight
+	_extension = smoothstep(.12, .63, t) * (1. - smoothstep(.75, 1., t)) * _rush_weight
+	if t >= 1. and not _rushing:
+		_rush_time = -1.
 
 
 func prepare_dive(info: Dictionary, reduced: bool) -> void:
@@ -626,6 +652,7 @@ func advance(
 	if kind == "wolf":
 		_howl = lerpf(_howl, _howl_goal, 1. - exp(-dt * (13. if stun_left > 0. else 8.)))
 		_brush = tail_turn(_brush, turn, dt, .095)
+		_bound_step(displacement.z, dt)
 		if _finishing_rush and actor.attack <= 0. and _brace < .001 and _opening < .001:
 			_finishing_rush = false
 		_brace = lerpf(_brace, _brace_goal, 1. - exp(-dt * (22. if _brace_goal < _brace else 12.)))
@@ -851,7 +878,8 @@ func advance(
 					-.22 * flinch
 					+ (.066 * gait + .093 * hit if actor.actor_id == "vault_yew" else 0.)
 				)
-				body.rotation.x -= .094 * flinch + .078 * _howl
+				body.rotation.x -= .094 * flinch + .078 * _howl + .16 * _bound
+				body.rotation.x += .23 * _extension
 				var crouch := .052 * coil + .057 * _brace
 				if lock_on > 0. and _footing:
 					var bank := _grade(Vector3.BACK * (1. - _plant)) - _grade(Vector3.FORWARD * (1. + _plant))
@@ -901,6 +929,7 @@ func advance(
 				body.quaternion = _tilt * body.quaternion
 				_bite_height(actor, hit, size, dt)
 				_wolf_step(actor, dt, distance, motion, reach, contact, rise, false)
+				rig.position.y += size * _bound * minf(.34, 1.4 * _rush_duration * _rush_duration)
 			else:
 				var glance := sin(phase * 1.97) * .22 + .07 * sin(phase * 4.)
 				var brace := .07 if elite else 0.
@@ -1281,6 +1310,16 @@ func _paw(
 		mark.lift = shift.y + rise
 		mark.curl = curl
 		mark.turn = yaw
+	if _bound > 0.:
+		var spread := (-.36 if back else .49) + .055 * mark.side
+		var tuck := (.12 if back else .16) + .028 * mark.side
+		var blend := smoothstep(0., .65 * _rush_weight, _bound)
+		shift.z = lerpf(shift.z, spread * _extension, blend)
+		shift.y = lerpf(shift.y, -rise + tuck * _bound - .10 * _extension, blend)
+		curl = lerpf(curl, (.58 if back else -.48) * _extension, blend)
+		mark.released = true
+		mark.offset = Vector3.ZERO
+		mark.yaw = 0.
 	if defer_pose:
 		return
 	var body := part.get_parent() as Node3D
@@ -1369,6 +1408,9 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_brace_goal = 0.
 	_howl = 0.
 	_howl_goal = 0.
+	_rush_time = -1.
+	_bound = 0.
+	_extension = 0.
 	_rushing = false
 	_finishing_rush = false
 	_climb = 0.
