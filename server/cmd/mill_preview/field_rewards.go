@@ -437,8 +437,21 @@ func (f *fieldSession) partyDrop(draw fieldItem, pick int) fieldItem {
 }
 
 func (f *fieldSession) hasPiece(h fieldHero, slot string) bool {
-	for i := range f.Equipment {
-		g := &f.Equipment[i]
+	if f.wearablePiece(h, slot, f.Equipment) {
+		return true
+	}
+	for i := range f.Drops {
+		pile := &f.Drops[i]
+		if len(pile.Items) > 0 && f.inReach(pile.point) && f.wearablePiece(h, slot, pile.Items) {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) wearablePiece(h fieldHero, slot string, items []fieldItem) bool {
+	for i := range items {
+		g := &items[i]
 		if g.Slot != slot || g.Role != h.Role || g.OwnerID != "" && g.OwnerID != h.ID || g.PackID != "" && g.PackID != h.ID {
 			continue
 		}

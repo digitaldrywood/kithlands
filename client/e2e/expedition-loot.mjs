@@ -34,7 +34,8 @@ const swap = process.argv.includes("--swap");
 const charm = process.argv.includes("--charm");
 const camp = process.argv.includes("--camp");
 const forged = process.argv.includes("--forged");
-const battle = forged || process.argv.includes("--battle");
+const pending = process.argv.includes("--pending-weapon");
+const battle = pending || forged || process.argv.includes("--battle");
 const supplies = process.argv.includes("--supplies");
 const engineer = process.argv.includes("--engineer");
 const reefglass = process.argv.includes("--reefglass");
@@ -61,6 +62,7 @@ execFileSync("go", ["test", ".", "-run", "^" + fixture + "$", "-count=1"], {
             ? "1"
             : "0",
     KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
+    KITHLANDS_LOOT_PENDING: pending ? "1" : "0",
     KITHLANDS_LOOT_FORGED: forged ? "1" : "0",
   },
   stdio: "inherit",
@@ -94,7 +96,7 @@ const lootKey = rebound ? "1" : "y";
 const reviewGear =
   routed || upgradeSlot || process.argv.includes("--review-gear");
 const clickLoot =
-  fitting || reviewGear || process.argv.includes("--click-loot");
+  pending || fitting || reviewGear || process.argv.includes("--click-loot");
 if (clickLoot) {
   const sample = JSON.parse(readFileSync(save, "utf8"));
   sample.auto_loot = true;
@@ -524,6 +526,29 @@ try {
     console.log(
       "PASS · Champion loot waited at camp through reload and manual pickup.",
     );
+  } else if (pending) {
+    assert.equal(start.loot.length, 1);
+    const original = start.loot[0];
+    assert.equal(original.items[0].role, "Tank");
+    const killed = await frame((f) => f.loot?.length === 2, 45000);
+    const bat = killed.enemies.find((e) => e.id === "mill_bat");
+    const second = killed.loot.find((p) => p.id === bat.loot_id);
+    assert.equal(second.items[0].role, "DPS");
+    assert.equal(second.items[0].slot, "main_hand");
+    assert.notEqual(second.items[0].id, original.items[0].id);
+    assert.equal(killed.gold, start.gold);
+    await shot("two-weapons");
+    const [picked] = await Promise.all([
+      frame((f) => f.loot?.length === 1 && f.loot_receipt?.length),
+      page.touchscreen.tap(728, 367),
+    ]);
+    assert.equal(picked.loot[0].id, original.id);
+    assert.equal(picked.loot[0].items[0].id, original.items[0].id);
+    assert(picked.inventory.some((item) => item.id === second.items[0].id));
+    assert.equal(picked.gold, start.gold + second.gold);
+    await shot("second-weapon");
+    assert.deepEqual(errors, []);
+    console.log("PASS · The bat supplied a second party member.");
   } else if (battle) {
     assert.equal(start.loot.length, 0);
     await shot("live-combat");

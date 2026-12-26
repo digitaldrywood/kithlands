@@ -313,6 +313,10 @@ bonus intact.
 
 ### Loot a defeated enemy
 
+The first two patrol fights in each homeland can drop gear or a potion. The guardian carries the gold shown when you choose to fight. On the Vale roads, ordinary enemies sometimes carry coins too. If a body has no sparks, you already have the XP and can keep moving.
+
+When two enemies fall close together, you can finish the fight before picking up either drop. The party checks wearable gear within looting reach when deciding which empty slot to fill. In this [two-weapon fight](docs/proofs/expedition-pickups-vbDtfkHN/two-weapons.webp), Alden’s weapon is still on the ground when the bat drops [a weapon for Rook](docs/proofs/expedition-pickups-vbDtfkHN/second-weapon.webp).
+
 Look for [gold sparks on the fallen enemy](docs/proofs/expedition-joint-lM2T5hBO/drop.webp). The [Loot button](docs/proofs/expedition-tiles-R9uk2EvM/loot.webp) above the action bar gives nearby quest drops priority. Press **Y** to inspect the indicated drop, or click a specific body. If none are in reach, the loot key sends your leader toward the nearest one. Press it again or tap **Next** to [cycle between enemies](docs/proofs/expedition-piles-93bGkiGj/README.md).
 Choose the round **i** to inspect an item without taking it. Gear shows the comparison for the party member who can use it, including level or armor restrictions and set bonuses. Materials show how many you have, how many you would have after pickup, and which recipes use them. A quest delivery shows which quest the item is reserved for. **Back to loot** or **Esc** returns to the list. **Take item** collects only that row. Selecting a row directly still takes it.
 Choose **Loot all** to collect everything, or close the panel to leave the rest for later.

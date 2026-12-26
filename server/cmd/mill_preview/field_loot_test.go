@@ -72,6 +72,10 @@ func TestLootFixture(t *testing.T) {
 			}
 		}
 		f.warp(f.foe("mill_bat").point.add(point{-1.5, 0}))
+		if os.Getenv("KITHLANDS_LOOT_PENDING") == "1" {
+			weapon := f.rollLimitedItem(f.classPiece(f.hero(f.Lineup[tank]), "main_hand").ID, 1, 1, 1)
+			f.drop(lootPile{point: f.anchor().add(point{-1, 0}), Name: "Moss wolf", Items: []fieldItem{weapon}})
+		}
 	} else {
 		f.warp(f.rules.Spawn)
 		base := ""

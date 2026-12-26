@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Weapons for two
+
+Alden, Rook and Mira used to see seven loot piles in their first nine fights on seed 2048. Six held only coins. Each homeland now reserves the combat payout for its guardian. The first two patrols still roll equipment and potions. On the same run, the three guardians dropped 7, 14 and 6 gold, and a Well Bat left an item. Recruitment ended at level 3 with 71 XP and 57 gold. Through The second toll the route went from 17 piles to 14 in 44 kills, with three quest equipment rewards both times. The party picked up a different mix of coins and finished with 265 gold instead of 258.
+
+Run KITHLANDS_DROVER=party:passive go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v from server. For the six seed comparison, run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -run '^TestNightFerryJourney$' -count=1 -v. All six trios had 57 gold after recruitment and 78–91 after the ferry. After The night watch they held 90–103 gold. One could buy the 100 gold mount at that point. TestOriginPatrolCoins checks the eighteen opening patrols and nine guardians.
+
+The party used to roll another Stonecut edge when the first weapon was still on a body. Opening and party-directed drops now count wearable pieces in reach. Distance, level requirements, pack assignments and the unfiltered trade rolls still apply. TestPartyDropsBeforeLooting verifies the original weapon survives saving, reloading and taking it. In node client/e2e/expedition-loot.mjs 25828 --pending-weapon, a staged opening fight left [two piles](proofs/expedition-pickups-vbDtfkHN/two-weapons.webp). Tapping the bat gave [Rook’s upgrade](proofs/expedition-pickups-vbDtfkHN/second-weapon.webp) and six gold. The other weapon remained on the ground.
+
 ## December 26 · Answering the ferry
 
 The last fight in Two bells at the landing now sets the two bells swinging in sequence and lights the lamp. Turning the quest in leaves the light on. Loading a completed save restores the lamp quietly. Opening the crossing separately does not light it.

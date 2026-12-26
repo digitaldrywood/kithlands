@@ -775,9 +775,16 @@ func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
 	if spec.GoldEvery <= 1 || f.elite(enemy) {
 		return spec.Gold
 	}
-	for _, story := range f.storyDefs {
-		if enemy.ID == story.stepID(sentinel) {
-			return spec.Gold
+	if strings.HasPrefix(enemy.ID, "origin_") {
+		for _, story := range f.storyDefs {
+			if enemy.ID == story.stepID(sentinel) {
+				return spec.Gold
+			}
+			for step := 1; step < councilVisit; step++ {
+				if enemy.ID == story.stepID(step) && f.earlyStoryPatrol(story, step) {
+					return 0
+				}
+			}
 		}
 	}
 	index := max(0, f.Progress.Wins-1)

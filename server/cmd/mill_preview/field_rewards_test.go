@@ -390,6 +390,69 @@ func TestDropFillsPartyGapBeforeDuplicate(t *testing.T) {
 	}
 }
 
+func TestOriginPatrolCoins(t *testing.T) {
+	f := fresh(t)
+	checked := 0
+	for _, d := range f.storyDefs {
+		for step, row := range d.Steps {
+			if step != sentinel && !f.earlyStoryPatrol(d, step) {
+				continue
+			}
+			e := foeState{fieldEnemy: fieldEnemy{ID: d.stepID(step), Kind: row[0], Level: 1}}
+			spec := f.rules.Foes[e.Kind]
+			want := 0
+			if step == sentinel {
+				want = spec.Gold
+			} else {
+				checked++
+			}
+			for n := 1; n <= 10; n++ {
+				f.Progress.Wins = n
+				if got := f.corpseGold(&e, spec); got != want {
+					t.Fatalf("%s win %d paid %d, want %d", e.ID, n, got, want)
+				}
+			}
+		}
+	}
+	if checked != 2*len(f.storyDefs) {
+		t.Fatal("expected two early patrols per origin", checked)
+	}
+}
+
+func TestPartyDropsBeforeLooting(t *testing.T) {
+	f := marchingTrio(t)
+	tankWeapon := f.classPiece(f.hero(f.Lineup[tank]), "main_hand")
+	first := f.rollLimitedItem(tankWeapon.ID, 1, 1, 1)
+	id := f.drop(lootPile{point: f.anchor(), Items: []fieldItem{first}})
+	check := func(member int) {
+		t.Helper()
+		h := f.hero(f.Lineup[member])
+		opening := f.gearAtSerial("", 1, 1, 1, f.Serial+1)
+		draw := f.partyDrop(tankWeapon, 0)
+		for _, item := range []fieldItem{opening, draw} {
+			if item.Slot != tankWeapon.Slot || item.Role != h.Role || f.proficiency(h, item) != "" {
+				t.Fatalf("expected a weapon for %s, got %s", h.ID, item.Name)
+			}
+		}
+	}
+	check(striker)
+	if f.partyDrop(tankWeapon, 99).ID != tankWeapon.ID || f.OpeningRolls != 0 || len(f.Equipment) != 0 || f.Drops[0].ID != id || f.Drops[0].Items[0] != first {
+		t.Fatal("unfiltered trade drop, opening sequence or unclaimed item changed")
+	}
+	f = reloadOrders(t, f)
+	check(striker)
+	f.Drops[0].Items[0].Minimum = f.heroLevel(f.Lineup[tank]) + 1
+	check(tank)
+	f.Drops[0].Items[0] = first
+	f.Drops[0].X += 4
+	check(tank)
+	f.Drops[0].point = f.anchor()
+	if len(f.takeLoot(id+":all")) == 0 || len(f.Drops) != 0 || len(f.Equipment) != 1 || f.Equipment[0].ID != first.ID {
+		t.Fatal("original weapon lost or duplicated on pickup")
+	}
+	check(striker)
+}
+
 func TestStarterCreatureRewards(t *testing.T) {
 	f := fresh(t)
 	f.Seed = 42
