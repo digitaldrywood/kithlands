@@ -264,7 +264,9 @@ func update(
 	if report.get("place") == "delta":
 		zone = "delta"
 	var look: int = environment.current
-	if report and zone not in ["court", "vault"]:
+	if zone in ["court", "vault"]:
+		look = 0
+	elif report:
 		look = 2 if report.minute < 330 or report.minute >= 1110 else 1
 		if report.weather in ["Rain", "Storm"]:
 			look = 0

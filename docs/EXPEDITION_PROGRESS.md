@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Light below the quarry
+
+Entering the Sunken Vault, Ninth Lock or Amber Court used to keep the outdoor light direction. In each room two of three approaches disagreed with a direct load. Entering now applies the same underground lighting as a reload. Leaving restores the outdoor direction. The [Metal captures](proofs/expedition-cavern-p7ZiwK/metal.webp) show the west passage after rain, sun and moonlight. All three recorded a pitch of −42° and yaw of −48°. The [Chrome captures](proofs/expedition-cavern-p7ZiwK/chrome.webp) show the party waiting in that passage and entering the paired fight.
+
+Run scripts/field_region_climate_test.gd with Godot against the staged game using both forward_plus and gl_compatibility. The new comparison failed six times before the fix. Both modes passed the entry and return checks, the nine homelands and the regional weather cases afterward. The first embedded capture quit the scene tree directly and reported resources at exit. Repeating it through the game’s shutdown routine drained the audio and exited cleanly.
+
 ## December 25 · Two warnings in the Undertow
 
 The level five sentry dives across the channel as a Moss Jelly primes the sluice. The dive lands after 1.8 seconds and the burst after 2.9 seconds. Sidestepping the dive leaves the bat stunned. Guarding or avoiding the burst prevents Backwash from flooding the wider circle. These are fixed attacks in the central cistern. The two side rooms keep their existing encounters.

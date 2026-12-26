@@ -285,6 +285,21 @@ func _lighting_at(climate: Climate, packet: Dictionary, at: Vector3, id := "") -
 	}
 
 
+func _check_caverns(climate: Climate) -> void:
+	for at in [Vector3(243, 0, 0), Vector3(246, 0, -150), Vector3(350, 0, -38)]:
+		var reference := {}
+		for scene in ["rain", "moon", "sun"]:
+			var packet := {"minute": 720, "weather": "Fair", "look": scene, "place": "vale"}
+			var outside := _lighting_at(climate, packet, Vector3.ZERO)
+			var inside := _lighting_at(climate, packet, at)
+			if reference.is_empty():
+				reference = inside
+			for key in ["rotation", "energy", "sun", "ambient"]:
+				_check(inside[key].is_equal_approx(reference[key]), "%s inherited %s from %s" % [at, key, scene])
+			var returned := _lighting_at(climate, packet, Vector3.ZERO)
+			_check(outside.rotation.is_equal_approx(returned.rotation), "Lost outdoor light after leaving %s" % at)
+
+
 func _check_crossings(climate: Climate, material: ShaderMaterial) -> void:
 	var districts := ["fenn", "oren", "rook", "brin"]
 	var crossings := [Vector3(720., 0., -80.), Vector3(480., 0., 0.), Vector3(720., 0., 80.)]
@@ -942,6 +957,7 @@ func _run() -> void:
 	var count: int = origins.stories.size()
 	_check(count >= 9 and skies.size() == count and daylight.size() == count, "Missing distinct daylight or horizon")
 	_check(samples == count * 8, "Missed regional weather samples")
+	_check_caverns(climate)
 	_check_crossings(climate, region.materials.fenn)
 	_check_streamed_weather(climate, region, book)
 	climate.free()
