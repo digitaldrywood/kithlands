@@ -33,6 +33,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().is_empty() or "--slime-deck" in OS.get_cmdline_user_args():
+		for rate in [24, 60, 120]:
+			for elite in [false, true]:
+				_slime_deck(rate, elite)
+		if failed or "--slime-deck" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--vale-deck" in OS.get_cmdline_user_args():
 		_vale_deck()
 		if failed or "--vale-deck" in OS.get_cmdline_user_args():
@@ -161,6 +168,54 @@ func _check(ok: bool, message: String) -> void:
 	if not ok and not failed:
 		push_error(message)
 		failed = true
+
+
+func _slime_deck(rate: int, elite: bool) -> void:
+	var grid := preload("res://field_footing.gd").new()
+	for x in range(-6, 7):
+		for z in range(1, 30):
+			grid._land[Vector2i(x, z)] = .09
+	var dt := 1. / rate
+	var drift := 0.
+	var error := 0.
+	var arcs := 0
+	var contacts := 0
+	for direction in [-1., 1.]:
+		for start in range(10):
+			var actor := ACTOR.new()
+			root.add_child(actor)
+			actor.set_process(false)
+			actor.ground = grid
+			actor.spawn({"id": "hop", "kind": "slime", "variant": "guardian" if elite else "", "x": 0., "z": 0.}, true)
+			actor._livery = "kiln" if elite else ""
+			actor.position.z = .0625 - direction * (.65 + start * .095)
+			actor.rotation.y = 0. if direction > 0. else PI
+			var step: Vector3 = Vector3.BACK * direction * dt * 1.8
+			var last := 0.
+			var before := 0.
+			var flight := 0
+			for tick in rate * 2:
+				actor.position += step
+				actor.position.y = grid.resident_height(actor.position)
+				actor.motion = 1.
+				actor.phase += dt
+				actor._creature.advance(actor, (actor.basis.inverse() * step) / actor._rest_scale, dt, 0., 0., false, 0.)
+				var at := actor.rig.global_position
+				if actor._creature._hop_time >= actor._creature._hop_duration:
+					drift = maxf(drift, absf(at.y - grid.resident_height(at)))
+					contacts += 1
+					flight = 0
+				else:
+					flight += 1
+					if flight >= 3:
+						error = maxf(error, absf((at.y - 2. * last + before) / (dt * dt) + 18.))
+						arcs += 1
+				before = last
+				last = at.y
+			actor.free()
+	var label := "Slime deck %d Hz elite %s contacts %d flight %d gap %.5f m acceleration error %.4f" % [rate, elite, contacts, arcs, drift, error]
+	print(label)
+	_check(contacts > 0 and arcs > 0 and drift < .001 and error < .1, label)
 
 
 func _slime_stride(rate: int, elite: bool) -> void:
@@ -1868,11 +1923,51 @@ func _reverse(rate: int, size: float) -> void:
 	wolf.free()
 
 
+func _wolf_deck_chase(grid: RefCounted, size: float, heading: float) -> void:
+	var worst := 0.
+	var samples := 0
+	for phase in 12:
+		var wolf := ACTOR.new()
+		root.add_child(wolf)
+		wolf.set_process(false)
+		wolf.ground = grid
+		var info := {"id": "chase", "kind": "wolf", "x": 0., "z": -2. * cos(heading)}
+		if size == 1.66:
+			info.variant = "guardian"
+		elif size > 1.:
+			info.model = "wolf"
+		wolf.spawn(info, true)
+		_check(is_equal_approx(wolf._rest_scale.y, size), "Wrong chase scale")
+		wolf.rotation.y = heading
+		wolf.motion = 1.
+		wolf._creature._cycle = phase / 12.
+		var step := Vector3.BACK * (3.25 / 60.)
+		for frame in 74:
+			wolf.position += wolf.basis * step
+			wolf.position.y = wolf._surface_height(wolf.position)
+			wolf._creature.advance(wolf, step / wolf._rest_scale, 1. / 60., 0., 0.)
+			for mark in wolf._creature._tracks:
+				if mark.released:
+					continue
+				var sole: Vector3 = mark.pad.to_global(Vector3(0., -.094, .075))
+				if sole.z < -.15 or sole.z > .275:
+					continue
+				samples += 1
+				worst = maxf(worst, absf(sole.y - grid.resident_height(sole)))
+		wolf.free()
+	var label := "Vale chase x%.2f heading %.0f contacts %d worst %.2f mm" % [size, rad_to_deg(heading), samples, worst * 1000.]
+	print(label)
+	_check(samples > 0 and worst < .002, label)
+
+
 func _vale_deck() -> void:
 	var grid := preload("res://field_footing.gd").new()
 	for x in range(-12, 13):
-		for z in range(1, 13):
+		for z in range(1, 37):
 			grid._land[Vector2i(x, z)] = .09
+	for size in [1., 1.52, 1.66]:
+		for heading in [0., PI]:
+			_wolf_deck_chase(grid, size, heading)
 	for kind in ["wolf", "goblin"]:
 		var headings := [0., PI] if kind == "wolf" else [PI * .5, -PI * .5]
 		var expected := [true, false, true, false] if kind == "wolf" else [true, true, true, false, false, false]

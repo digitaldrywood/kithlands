@@ -27,6 +27,8 @@ var _effort := -1.
 var _cycle := 0.
 const SLIME_CONTACT := .165
 var _hop_offset := Vector3.ZERO
+var _hop_floor := 0.
+var _hop_floor_speed := 0.
 var _hop_time := 0.
 var _hop_height := 0.
 var _hop_duration := 0.
@@ -546,6 +548,10 @@ func prepare_dive(info: Dictionary, reduced: bool) -> void:
 	_fold_goal = smoothstep(.55, .92, progress) * weight
 
 
+func _slime_lead(velocity: Vector3) -> Vector3:
+	return (velocity * (.5 * SLIME_CONTACT)).limit_length(.24)
+
+
 func _slime_stride(travel: Vector3, dt: float) -> void:
 	if dt <= 0. or travel.length() > .6:
 		_hop_offset = Vector3.ZERO
@@ -557,12 +563,37 @@ func _slime_stride(travel: Vector3, dt: float) -> void:
 	if contact < dt:
 		var before := smoothstep(0., _hop_duration, _hop_time - dt)
 		var after := smoothstep(0., _hop_duration, _hop_time)
-		var lead := (travel * (.5 * SLIME_CONTACT / dt)).limit_length(.24)
+		var lead := _slime_lead(travel / dt)
 		if _hop_time < dt:
 			_hop_offset -= travel * (1. - _hop_time / dt)
 		_hop_offset = _hop_offset.lerp(lead, (after - before) / maxf(.000001, 1. - before))
 	_hop_offset -= travel * clampf(contact / dt, 0., 1.)
 	_hop_offset = _hop_offset.limit_length(.32)
+
+
+func _slime_floor(actor: Node3D, travel: Vector3, previous: Vector3, dt: float) -> float:
+	var ground: RefCounted = actor.ground
+	if not ground or dt <= 0. or travel.length_squared() > .36:
+		return 0.
+	var remaining := _hop_duration - _hop_time
+	if _hop_height <= 0. or remaining <= 0.:
+		if _hop_offset.is_zero_approx():
+			return 0.
+		return ground.resident_height(actor.position + _hop_offset) - actor.position.y
+	var velocity := travel / dt
+	var lead := _slime_lead(velocity)
+	var landing: float = ground.resident_height(actor.position + velocity * remaining + lead)
+	if _hop_time <= dt:
+		var start := actor.position - travel + previous
+		_hop_floor = ground.resident_height(start)
+		_hop_floor_speed = (landing - _hop_floor) / _hop_duration
+		_hop_floor += _hop_floor_speed * _hop_time
+	else:
+		var interval := remaining + dt
+		var acceleration := 2. * ((landing - _hop_floor) / interval - _hop_floor_speed) / interval
+		_hop_floor += dt * (_hop_floor_speed + .5 * acceleration * dt)
+		_hop_floor_speed += acceleration * dt
+	return _hop_floor - actor.position.y
 
 
 func _slime_hop(distance: float, dt: float, elite: bool) -> Vector2:
@@ -708,11 +739,14 @@ func advance(
 			_braking += dt
 		_turn_boots(turn, dt, motion, actor.attack > 0. or stagger > .05 or warp)
 	_cycle = fposmod(_cycle + step, 1.)
+	var floor_offset := 0.
 	var hop := _slime_hop(distance, dt, elite) if kind == "slime" else Vector2.ZERO
 	if kind == "slime":
 		var travel: Vector3 = actor.basis * (displacement * actor._rest_scale)
 		travel.y = 0.
+		var previous := _hop_offset
 		_slime_stride(travel, dt)
+		floor_offset = _slime_floor(actor, travel, previous, dt)
 	if _airborne:
 		# A wing or feeler trails a change in course by a fraction of a beat.
 		var lean := clampf(turn / maxf(.001, dt * 9.), -1., 1.)
@@ -823,7 +857,7 @@ func advance(
 			var offset: Vector3 = actor.basis.inverse() * _hop_offset
 			rig.position.x = offset.x
 			rig.position.z += offset.z
-			rig.position.y = hop.x
+			rig.position.y = hop.x + floor_offset
 			var stretch := (
 				1.
 				+ sin(phase * 4.) * .062
@@ -840,7 +874,7 @@ func advance(
 			rig.rotation.x = .067 * gait - .061 * flinch
 			_read_ground(actor)
 			rig.quaternion = _tilt * rig.quaternion
-			rig.position.y += _slope.dot(rig.position)
+			rig.position.y += _slope.z * (rig.position.z - offset.z)
 			_parts.Fronds.rotation = Vector3(
 				.13 * sin(phase * 4.2) - .25 * gait + .37 * hit - .19 * _opening - .45 * flinch - .51 * _spell.x + .52 * _spell.y + .68 * stagger,
 				.08 * sin(phase * 2),
@@ -1345,17 +1379,16 @@ func _paw(
 	var body := part.get_parent() as Node3D
 	var stance := Basis(_tilt) * Basis(Vector3.UP, yaw)
 	var support := mark.base + shift
-	var ground := _grade(support)
-	if _footing and motion < .75:
+	if _footing:
 		var sole := stance * Vector3(0., -.094, .075)
-		var toe := _grade(support + sole) - (sole.y + .094)
-		ground = lerpf(toe, ground, smoothstep(.05, .75, motion))
-	shift.y += ground
+		shift.y += _grade(support + sole) - (sole.y + .094)
+	else:
+		shift.y += _grade(support)
 	var goal := anchor + shift
 	var local := body.basis.inverse() * (goal + part.position) - part.position
 	# Only the long axis stretches. Preserve the fixed pad offset on Z.
 	var span := sqrt(maxf(.0, local.length_squared() - anchor.z * anchor.z))
-	part.scale.y = clampf(span / absf(anchor.y), .73, 1.24)
+	part.scale.y = clampf(span / absf(anchor.y), .73, 1.25)
 	part.quaternion = Quaternion((anchor * part.scale).normalized(), local.normalized())
 	if pad:
 		# Keep all four toes level through stance, then curl them off the ground.
