@@ -161,7 +161,11 @@ func TestOathkeeperAnticipation(t *testing.T) {
 			t.Fatal("minor injury masked the exposed ally", f.Support, f.decisions)
 		}
 		f.handoff(healer)
-		f.assist(f.Support[healer].Remaining, e)
+		for left := f.Support[healer].Remaining; left > impactTolerance; left -= combatStep {
+			step := min(left, combatStep)
+			f.advanceFoe(0, step)
+			f.assist(step, e)
+		}
 		if counter {
 			if e.Remaining > 0 || f.Cooldowns["intercede:kest"] <= 0 || f.Cooldowns["intercede:brin"] > 0 {
 				t.Fatal("did not retarget after interrupt", e.Remaining, f.Cooldowns)
