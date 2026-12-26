@@ -414,6 +414,11 @@ static func apply(region: Node3D, id: String, center: Vector2, batches: Dictiona
 	var houses := {}
 	for kind in region.BIOMES[id].slice(3, 5):
 		houses[kind] = region.library[kind]
+	var floor_mesh := region._hall.get_node_or_null("Floor") as MeshInstance3D
+	if floor_mesh:
+		houses["CouncilFloor"] = floor_mesh.mesh
+		batches = batches.duplicate()
+		batches[["CouncilFloor", 0]] = [region._hall.transform * floor_mesh.transform]
 	var market := region._landscape_root.get_node_or_null(id + "Market") as MeshInstance3D
 	bind_map(material, center, bake(center, batches, houses, market))
 

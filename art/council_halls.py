@@ -78,6 +78,14 @@ def window(x, z):
         box((x + s * 0.22, 2.59, z), (0.697, 0.093, 0.35), gold, pitch=-s * 0.59)
 
 
+def mooring(x, z):
+    shaft((x, -1.04, z), (x, 0.68, z), 0.224, "614431", 10, 0.193)
+    for y, r in [(-0.11, 0.231), (0.43, 0.219)]:
+        shaft((x, y, z), (x, y + 0.095, z), r, "363839", 10)
+    shaft((x, 0.67, z), (x, 0.71, z), 0.186, "a47d51", 10, 0.153)
+    shaft((x, 0.71, z), (x, 0.714, z), 0.104, "866044", 10)
+
+
 def wall(s):
     x = 4.24 * s
     box((x, 1.57, 0), (0.25, 3.14, 7.58), fill)
@@ -267,10 +275,18 @@ for id, (fill, frame, tile, rug, gold, glow) in styles.items():
     panel(1, False)
     bake(id + "Door")
     panel(-1, True)
+    if id == "alden":
+        box((0, 0.086, -3.919), (8.98, 0.24, 0.194), "775237")
+        for x in [-3.99, -1.33, 1.33, 3.99]:
+            mooring(x, -4.058)
     heraldry(id)
     bake(id + "Rear")
     for s, label in [(-1, "Left"), (1, "Right")]:
         wall(s)
+        if id == "alden":
+            box((s * 4.4, 0.086, 0), (0.194, 0.24, 7.85), "775237")
+            for z in [-3.7, -1.25, 1.25, 3.7]:
+                mooring(s * 4.55, z)
         bake(id + label)
     roof(id)
 export("council_halls")

@@ -78,6 +78,15 @@ func _run() -> void:
 		var water: ShaderMaterial = region.materials.Pool
 		var field: Texture2D = ground.get_shader_parameter("canopy_or_bed")
 		var area: Vector4 = water.get_shader_parameter("bed_area")
+		var floor_mesh: MeshInstance3D = region._hall.get_node("Floor")
+		var bed := field.get_image()
+		for point in SOIL._foundation("CouncilFloor", floor_mesh.mesh):
+			var foot := region._hall.transform * floor_mesh.transform * point
+			var uv := (Vector2(foot.x, foot.z) - center) * SOIL.DENSITY + Vector2(SOIL.SIZE) * .5
+			if bed.get_pixelv(Vector2i(uv.floor())).r > .7:
+				push_error(id + " council floor is missing from the contact map")
+				failed = true
+				break
 		if (
 			field == null
 			or water.get_shader_parameter("canopy_or_bed") != field
