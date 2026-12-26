@@ -1133,6 +1133,47 @@ func TestPartyFerryAfterRecruitment(t *testing.T) {
 	}
 }
 
+func TestPartyFerryAlongsideSoloWork(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.XP = f.rules.Levels[2]
+	for _, id := range f.Lineup {
+		f.questItem("completed_origin:"+id, 1)
+	}
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:letter") || f.Pinned != "letter" {
+		t.Fatal("missing solo work")
+	}
+	for _, pin := range []string{"letter", "auto"} {
+		f.journalAction("pin:" + pin)
+		want := "letter"
+		if pin == "auto" {
+			want = "night_ferry"
+		}
+		v := pulse(f, fieldCommand{Action: "use:warden"})
+		if v.Guidance != want || v.Council == nil || v.Council.Selected != want {
+			t.Fatalf("pin %s guide %s expected %s, got %+v", pin, v.Guidance, want, v.Council)
+		}
+		if !slices.ContainsFunc(v.Council.Topics, func(q questTopic) bool {
+			return q.ID == "night_ferry" && q.PartyStart && q.PartyGuide == "Party advised"
+		}) || !slices.ContainsFunc(v.Council.Topics, func(q questTopic) bool {
+			return q.ID == "letter" && q.Status == "active" && !q.PartyStart && q.PartyGuide == "Solo"
+		}) {
+			t.Fatal("missing route labels", v.Council.Topics)
+		}
+		if f.Marks["accepted:night_ferry"] != 0 || len(f.path) != 0 {
+			t.Fatal("suggestion accepted work or started travel")
+		}
+		if pin == "letter" {
+			preview := pulse(f, fieldCommand{Action: "reply:topic:night_ferry"})
+			if preview.Council == nil || preview.Council.Selected != "night_ferry" || preview.Council.Errand.Status != "offer" || f.Pinned != pin || len(f.path) != 0 {
+				t.Fatal("preview replaced the pinned quest or started travel")
+			}
+		}
+	}
+}
+
 func TestPartyFerryPriority(t *testing.T) {
 	for _, tc := range []struct {
 		size, level int

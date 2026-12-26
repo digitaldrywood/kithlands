@@ -46,6 +46,7 @@ var selected := ""
 var follow_up := ""
 var page := 0
 var rows: Array[Button] = []
+var stars: Array[Polygon2D] = []
 var previous := Button.new()
 var next := Button.new()
 var counter := Label.new()
@@ -137,6 +138,14 @@ func _ready() -> void:
 		row.add_theme_color_override("font_disabled_color", CREAM)
 		row.position = Vector2(MARGIN - 6, 111 + i * 48)
 		rows.append(row)
+		var star := Polygon2D.new()
+		var points := PackedVector2Array()
+		for point in 10:
+			points.append(Vector2.UP.rotated(point * PI / 5.0) * (9.0 if point % 2 == 0 else 4.2))
+		star.polygon = points
+		star.color = GOLD
+		row.add_child(star)
+		stars.append(star)
 	_button(previous, _turn.bind(-1), INK)
 	_button(next, _turn.bind(1), INK)
 	previous.text = "‹"
@@ -223,9 +232,26 @@ func _turn(step: int) -> void:
 		row.size = Vector2(BODY + 12 - (56 if paging else 0), topic_pitch - 4)
 		var warning := Journal.level_warning(topic.level, hero_level) if topic.status == "offer" else ""
 		var hint := "Try first" if topic.id == closer else Journal.level_risk(topic.level, hero_level) if warning else ""
-		var prefix := hint + "   ·   " if hint else ""
-		row.text = "   %s    Lv %d   ·   %s%s" % [MARKS.get(topic.status, "•"), topic.level, prefix, topic.name]
-		var note: String = warning if warning else prefix + STATES.get(topic.status, "")
+		var guide := Journal.party_guide(topic)
+		var route := guide.trim_suffix(" advised")
+		var party_start := bool(topic.get("party_start", false))
+		stars[i].visible = party_start
+		stars[i].position = Vector2(17, row.size.y / 2)
+		var mark: String = "    " if party_start else MARKS.get(topic.status, "•")
+		var heading := "  %s   Lv %d" % [mark, topic.level]
+		var prefix := hint if hint else route
+		var text := "%s  ·  %s  ·  %s" % [heading, prefix, topic.name]
+		var font := row.get_theme_font("font")
+		if prefix.is_empty() or (not hint and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > row.size.x - 12):
+			text = "%s  ·  %s" % [heading, topic.name]
+		row.text = text
+		var note: String = warning if warning else STATES.get(topic.status, "")
+		if guide:
+			note = guide + "   ·   " + note
+		if party_start:
+			note = "Recommended for your party   ·   " + note
+		elif hint:
+			note = hint + "   ·   " + note
 		row.tooltip_text = "Lv %d   ·   %s   ·   %s" % [topic.level, topic.name, note]
 		row.accessibility_name = row.tooltip_text
 		row.add_theme_stylebox_override("normal", style)

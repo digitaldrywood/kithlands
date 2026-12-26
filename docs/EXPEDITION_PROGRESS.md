@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Choosing the party crossing
+
+[Elin’s desktop offers](proofs/expedition-first-party-8vZt2uoE/keyboard.webp) and [portrait offers](proofs/expedition-first-party-8vZt2uoE/portrait.webp) mark the recommended party route with a gold star. An eligible trio using automatic tracking can see the level 3 landing ahead of unfinished level 1 solo work. A [pinned letter](proofs/expedition-first-party-8vZt2uoE/pin.webp) stays selected. Inspecting the other route leaves the pin alone and starts no travel. The marker clears on acceptance. The web font lacked the star glyph, so the quest sheet draws the star directly.
+
+Run node client/e2e/expedition-council.mjs 26296 alden --first-party --keyboard and repeat with --portrait against the corresponding build. Run scripts/quest_sheet_test.gd in the embedded renderer. TestPartyFerryAlongsideSoloWork covers pinning, preview and automatic guidance. Both browser paths reached the active route and switched formations. The signed local Mac build passed creation, arrival, first quest and reload for all nine origins.
+
+On returning to a homeland, a level 3 party previously earned more experience from a 35 HP Sluice Bat than from the 45 HP Mill Bat. TestHomelandPatrolXP now checks the target preview and actual experience after reload. The same level 1 Sluice Bat awards 7 XP for one hero, 5 for two and 4 for three. First visits stay solo. The arrival and reward changes leave the combat tuning question open.
+
 ## December 26 · Scarcer field equipment
 
 The [Classic 1.12 Defias Thug table](https://keldurn.com/en/classic/db/npc/38-defias-thug) lists 56 equipment entries at 0.045% each and a separate shortsword at 2%. That is 4.52 expected pieces per 100 kills on this enemy, including worn equipment. It does not measure useful upgrades or the probability of any loot. Kithlands steers early drops toward wearable slots, so the target here is lower.

@@ -14,6 +14,8 @@ func (q questDef) recommended(level, size int) bool {
 
 type questTopic struct {
 	recommended bool
+	PartyGuide  string `json:"party_guide,omitempty"`
+	PartyStart  bool   `json:"party_start,omitempty"`
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Level       int    `json:"level"`
@@ -21,7 +23,11 @@ type questTopic struct {
 }
 
 func (q questDef) topic(status string, level, size int) questTopic {
-	return questTopic{ID: q.ID, Name: q.Name, Level: q.Level, Status: status, recommended: q.recommended(level, size)}
+	recommended := q.recommended(level, size)
+	return questTopic{
+		ID: q.ID, Name: q.Name, Level: q.Level, Status: status, recommended: recommended,
+		PartyGuide: q.PartyGuide, PartyStart: status == "offer" && q.OriginPartyStart && recommended,
+	}
 }
 
 func (q questTopic) priority(level int, pinned string) int {
@@ -43,7 +49,7 @@ func (q questTopic) priority(level int, pinned string) int {
 		return 6
 	case q.Level < level-2:
 		return 5
-	case !offer:
+	case !offer || q.PartyStart:
 		return 2
 	case q.recommended:
 		return 3

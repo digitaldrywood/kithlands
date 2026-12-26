@@ -329,9 +329,23 @@ func _topics(council, orders: Array) -> void:
 		"errand": {"status": "offer", "level": first.level, "count": 0, "goal": first.goal, "xp": first.xp, "gold": first.gold},
 		"replies": [{"id": "accept:" + first.id, "label": "Accept quest"}]
 	}
-	council.refresh({"council": card.duplicate(true), "level": 9})
+	var choice := card.duplicate(true)
+	var ferry: Dictionary = quests.filter(func(q): return q.get("originPartyStart", false)).front()
+	choice.topics = [
+		{"id": first.id, "name": first.name, "status": "offer", "level": first.level, "party_guide": first.partyGuide},
+		{"id": ferry.id, "name": ferry.name, "status": "offer", "level": ferry.level, "party_guide": ferry.partyGuide, "party_start": true}
+	]
+	choice.errand.party_guide = first.partyGuide
+	council.refresh({"council": choice, "level": ferry.level})
 	council.show_dialogue()
 	var sheet = council.sheet
+	assert("Solo" in sheet.rows[0].text and "Party" in sheet.rows[1].text)
+	assert(sheet.stars[1].visible and not sheet.stars[0].visible)
+	assert("Recommended for your party" in sheet.rows[1].accessibility_name)
+	await _proof("party-choice")
+	council.refresh({"council": card.duplicate(true), "level": 9})
+	council.show_dialogue()
+	assert(not sheet.stars[1].visible)
 	assert(sheet.rows[0].get_theme_color("font_disabled_color") == Color("a6afb6"))
 	council.refresh({"council": card.duplicate(true), "level": 1})
 	assert(sheet.rows[0].get_theme_color("font_disabled_color") == Color("ffe165"))

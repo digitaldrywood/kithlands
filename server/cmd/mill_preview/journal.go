@@ -218,7 +218,7 @@ func (q journalEntry) guidanceRank(level int) int {
 	case q.Level > 0 && q.Level < level-2:
 		rank = 5
 	}
-	if q.Offer {
+	if q.Offer && !q.partyStart {
 		rank++
 	}
 	return rank

@@ -2136,7 +2136,15 @@ async function run() {
     assert.equal(card.topics[0].id, "night_ferry");
     const alternative = firstParty ? "letter" : "watch";
     assert(card.topics.some((topic) => topic.id === alternative));
-    if (firstParty) assert(!card.topics.some((topic) => topic.id === "watch"));
+    if (firstParty) {
+      assert(!card.topics.some((topic) => topic.id === "watch"));
+      assert.equal(card.topics[0].party_start, true);
+      assert.equal(card.topics[0].party_guide, "Party advised");
+      assert.equal(
+        card.topics.find((topic) => topic.id === alternative).party_guide,
+        "Solo",
+      );
+    }
     if (ferryReturn) {
       assert.equal(card.errand.status, "ready");
       if (paired) await shot("landing-ready");

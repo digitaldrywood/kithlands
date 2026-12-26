@@ -199,6 +199,7 @@ type journalEntry struct {
 	Away           bool          `json:"away,omitempty"`
 	PatrolProgress string        `json:"patrol_progress,omitempty"`
 
+	partyStart  bool
 	Recommended bool          `json:"recommended,omitempty"`
 	Recipe      string        `json:"recipe,omitempty"`
 	Hunt        bool          `json:"hunt,omitempty"`
@@ -1795,6 +1796,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if offer {
 			row.Offer = true
 			row.Recommended = q.recommended(f.activeLevel(), f.Progress.Size)
+			row.partyStart = q.OriginPartyStart && row.Recommended
 			if q.Investigate != "" && q.Companion != "" {
 				row.Description = f.hero(q.Companion).Name + " • " + premise + "\n" + task + "."
 				if row.Objective != task {
