@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Projectile drills
+
+An older full test run found that Rook died while casting Wildfire in the projectile fixture. The delayed enemy attack timer left opening volleys enabled. Starting the three drills after the opening attacks isolates the shots and now checks party health before and after the cast. The live Brokenwatch patrol remains unchanged.
+
+Three repetitions of TestCinderDrill, TestRicochetDrill, TestRicochetRelay, TestRangedExchange, TestBrokenwatchCrossfire, TestBrokenwatchVolley and TestHabitatIdentity passed. In Chrome, [Cinder Rain](proofs/expedition-stop-vbDtfkHN/cinders.webp) branched from the guard to both neighbors and [Ricochet](proofs/expedition-stop-vbDtfkHN/relay.webp) traveled through the archer to the wolf. Run node client/e2e/expedition-party-battle.mjs 25556 --cinders and repeat with --relay.
+
 ## December 26 · Stopping a cast
 
 A successful interrupt fractures a ring around the enemy and names the canceled spell beside the damage. A stun outside a cast gives no such signal. The server records the cast on the individual hit, including frost counters and the separate targets of Gale, Quake and Rime. No extra damage event or additional mesh is needed. The first label landed halfway across the screen. Labels now prefer the nearest clear space around a target.

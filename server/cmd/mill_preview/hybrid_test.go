@@ -486,7 +486,7 @@ func runProjectileDrill(t *testing.T, f *fieldSession, foes []*foeState, verify 
 		if len(foes) == 3 {
 			e.Bind = 12
 		}
-		e.Chasing, e.Timer = true, 12
+		e.Chasing, e.Timer, e.Hits = true, 12, 2
 		e.Threat[tank] = 400
 	}
 	f.Attack = [3]float64{12, 12, 12}
@@ -517,6 +517,9 @@ func runProjectileDrill(t *testing.T, f *fieldSession, foes []*foeState, verify 
 	if g.Leader != striker || g.Target != first.ID {
 		t.Fatal("lost starting target or shooter")
 	}
+	if g.Progress.HP != f.Progress.HP {
+		t.Fatal("party damaged before projectile drill", f.Progress.HP, g.Progress.HP)
+	}
 	v := pulse(g, fieldCommand{Action: "spark"})
 	if !v.Combat {
 		t.Fatal("drill must start in combat")
@@ -533,6 +536,9 @@ func runProjectileDrill(t *testing.T, f *fieldSession, foes []*foeState, verify 
 			break
 		}
 		v = pulse(g, fieldCommand{})
+	}
+	if g.Progress.HP != f.Progress.HP {
+		t.Fatal("enemy attacks interfered with projectile drill", f.Progress.HP, g.Progress.HP)
 	}
 	verify(events)
 	if dest != "" {
