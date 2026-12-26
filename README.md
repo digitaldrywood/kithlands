@@ -345,7 +345,7 @@ The first two patrol fights in each homeland can drop gear or a potion. The guar
 
 When two enemies fall close together, you can finish the fight before picking up either drop. The party checks wearable gear within looting reach when deciding which empty slot to fill. In this [two-weapon fight](docs/proofs/expedition-pickups-vbDtfkHN/two-weapons.webp), Alden’s weapon is still on the ground when the bat drops [a weapon for Rook](docs/proofs/expedition-pickups-vbDtfkHN/second-weapon.webp).
 
-Look for [gold sparks on the fallen enemy](docs/proofs/expedition-joint-lM2T5hBO/drop.webp). The [Loot button](docs/proofs/expedition-tiles-R9uk2EvM/loot.webp) above the action bar gives nearby quest drops priority. Press **Y** to inspect the indicated drop, or click a specific body. If none are in reach, the loot key sends your leader toward the nearest one. Press it again or tap **Next** to [cycle between enemies](docs/proofs/expedition-piles-93bGkiGj/README.md).
+[Read the sparks](docs/proofs/expedition-loot3150-vbDtfkHN/drop.webp) above a body or pouch. Low gold glints mean coins alone. Rising gold sparks mean supplies. A tall blue-white star means equipment. A quest badge can appear alongside them. The [Loot button](docs/proofs/expedition-tiles-R9uk2EvM/loot.webp) above the action bar gives nearby quest drops priority. Press **Y** to inspect the indicated drop, or click a specific body. If none are in reach, the loot key sends your leader toward the nearest one. Press it again or tap **Next** to [cycle between enemies](docs/proofs/expedition-piles-93bGkiGj/README.md).
 Choose the round **i** to inspect an item without taking it. Gear shows the comparison for the party member who can use it, including level or armor restrictions and set bonuses. Materials show how many you have, how many you would have after pickup, and which recipes use them. A quest delivery shows which quest the item is reserved for. **Back to loot** or **Esc** returns to the list. **Take item** collects only that row. Selecting a row directly still takes it.
 Choose **Loot all** to collect everything, or close the panel to leave the rest for later.
 XP arrives when the enemy falls. If it respawns or you return after
@@ -384,9 +384,7 @@ FIELD_SAVE="$trial/party.json" FIELD_PORT=19716 scripts/expedition.command web
 ```
 
 [Check the sequence](docs/proofs/expedition-entry-Bb9PcisH/loot.webp).
-Let the party defeat the bat, press **Y**, take only the coins and close
-the window. The gold sparks should remain. Open the drop again to see
-the same item, then choose **Loot all**. The sparks should disappear.
+Let the party defeat the bat, press **Y**, take only the coins and close the window. The equipment star should remain. Open the drop again to see the same item, then choose **Loot all**. The star should disappear.
 
 ### Grow a Russet apple
 

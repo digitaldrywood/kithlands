@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Spotting equipment among coins
+
+Across six party runs through The second toll, 173 ordinary low-level kills produced four pieces and 94 higher-level kills produced seven. The parties equipped eight random drops and twelve quest pieces. Six active journeys from Elin to the quarry had no equipped random upgrades. This sample includes the same seeds with different inputs. It measures the test parties’ choices and does not establish a new drop probability. The rates stay unchanged.
+
+The [Chrome](proofs/expedition-loot3150-vbDtfkHN/drop.webp) and [Metal](proofs/expedition-loot3150-vbDtfkHN/metal.webp) studies show coins, supplies, equipment, then equipment with a quest item. The upper row shows a body and the lower row a pouch. The bright star marks wearable gear and its click area reaches the star. As items leave, the same marker updates. Desktop OpenGL showed separated paws [before](proofs/expedition-loot3150-vbDtfkHN/oldgl.webp) and [after](proofs/expedition-loot3150-vbDtfkHN/gl.webp). The isolated browser and Metal views show connected limbs. Desktop OpenGL remains an open issue.
+
+Run node client/e2e/expedition-loot.mjs 26150 --battle on the build-only web export. Repeat with --battle --click-loot and --pending-weapon. All three passed. Inspect the [equipment star](proofs/expedition-loot3150-vbDtfkHN/live-drop.webp), [manual selection](proofs/expedition-loot3150-vbDtfkHN/live-panel.webp) and [pickup receipt](proofs/expedition-loot3150-vbDtfkHN/live-cleared.webp). The headless loot pose and selection tests passed, as did 880 client tests and the web build.
+
 ## December 26 · Turning on a raised deck
 
 The boot sampled its centre and axes before rotating. A heel or outside edge could swing through the ramp between those points. The rig now keeps a set of actual sole vertices with each boot mesh. On uneven ground it checks them after accounting for ankle roll and slope. On flat ground it checks the four corners first.

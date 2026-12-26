@@ -129,13 +129,13 @@ func _trial(kind: String) -> void:
 	actor.set_process(false)
 	var lights := Lights.new()
 	root.add_child(lights)
-	var pile := {"id": "first", "gold": 3, "items": [{"id": "ring"}], "x": 1., "z": 2.}
+	var pile := {"id": "first", "gold": 3, "items": [{"id": "gear-1", "slot": "ring_1"}], "x": 1., "z": 2.}
 	var packet := {"loot": [pile], "enemies": [info]}
 	var actors := {"foe": actor}
 	var ground := func(_p): return 0.
 	for revive in [false, true]:
 		pile.gold = 3
-		pile.items = [{"id": "ring"}]
+		pile.items = [{"id": "gear-1", "slot": "ring_1"}]
 		actor.update(info, true, 1., null)
 		info.hp = 0
 		info.loot_id = pile.id
@@ -147,6 +147,7 @@ func _trial(kind: String) -> void:
 		var pose := actor.rig.transform
 		lights.refresh(packet, ground, actors)
 		var original: MeshInstance3D = lights._drops[pile.id]
+		_check(original.get_instance_shader_parameter("loot_kind") == 1., kind + " missed equipment with coins")
 		if revive:
 			pile.items = []
 		else:
@@ -156,6 +157,7 @@ func _trial(kind: String) -> void:
 		lights.refresh(packet, ground, actors)
 		var marker: MeshInstance3D = lights._drops[pile.id]
 		_check(marker == original and marker.visible, kind + " lost glow on partial pickup")
+		_check(marker.get_instance_shader_parameter("loot_kind") == (-1. if revive else 1.), kind + " wrong glow after partial pickup")
 		_check(actor.visible and actor.down and not actor.ring.visible, kind + " should rest without target")
 		_check(is_equal_approx(actor._creature._fall, .70) and actor.rig.transform == pose, kind + " drift")
 		_check(marker.mesh == lights._glints and marker.mesh.get_surface_count() == 1, kind + " duplicate pouch")
@@ -182,8 +184,22 @@ func _trial(kind: String) -> void:
 		lights.refresh(packet, ground, actors)
 		_check(actor.visible and not _gold(actor) and actor._creature._fall == 0., kind + " stale glow")
 		_check(lights._drops[pile.id].mesh == lights._mesh, kind + " no pouch after respawn")
+		marker = lights._drops[pile.id]
+		_check(marker.get_instance_shader_parameter("loot_kind") == (-1. if revive else 1.), kind + " lost glow after respawn")
+		pile.items = [{"id": "potion", "slot": ""}]
+		lights.refresh(packet, ground, actors)
+		_check(marker.get_instance_shader_parameter("loot_kind") == 0., kind + " potion treated as coins")
+		pile.items.append({"id": "gear-2", "slot": "head"})
+		pile.quest_items = {"potion": "night_ferry"}
+		lights.refresh(packet, ground, actors)
+		_check(marker.get_instance_shader_parameter("loot_kind") == 1. and marker.badge.visible, kind + " mixed bag missed equipment or quest badge")
 		if tip != Vector2.INF:
 			_check(lights.pick(camera, tip, false).is_empty(), kind + " stale body")
+		pile.erase("quest_items")
+		pile.gold = 1
+		pile.items = null
+		lights.refresh(packet, ground, actors)
+		_check(marker.get_instance_shader_parameter("loot_kind") == -1. and not marker.badge.visible, kind + " null items lost the coin light")
 		pile.id = "second"
 	info.hp = 0
 	actor.update(info, false, 1., null)

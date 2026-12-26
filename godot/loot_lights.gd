@@ -3,6 +3,7 @@ extends Node3D
 class Marker extends MeshInstance3D:
 	var lift := 0.
 	var priority := 0
+	var loot_kind := 0.
 	var badge: Sprite3D
 	var rig: Node3D
 	var parts: Array[Node] = []
@@ -28,7 +29,7 @@ class Marker extends MeshInstance3D:
 		if badge:
 			badge.visible = needed
 			badge.pixel_size = .0055 / scale.x
-			badge.position.y = .98
+			badge.position.y = 1.84 if loot_kind > 0. else .98
 
 
 var _drops: Dictionary[String, Marker] = {}
@@ -65,7 +66,8 @@ func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
 	var remaining := {}
 	for drop in data.get("loot", []):
 		var id := str(drop.id)
-		if not drop.get("gold", 0) and not drop.get("items", []):
+		var items = drop.get("items")
+		if not drop.get("gold", 0) and not items:
 			continue
 		remaining[id] = true
 		if not _drops.has(id):
@@ -94,6 +96,16 @@ func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
 			marker.scale = Vector3.ONE
 			marker.lift = 0.
 			marker.position = at
+		var kind := -1.
+		if items:
+			kind = 0.
+			for item in items:
+				if item.get("slot", ""):
+					kind = 1.
+					break
+		if marker.loot_kind != kind:
+			marker.loot_kind = kind
+			marker.set_instance_shader_parameter(&"loot_kind", kind)
 		var quest: bool = not drop.get("quest_items", {}).is_empty()
 		marker.priority = (2 if drop.get("near", false) else 0) + int(quest)
 		marker.show_quest(quest)
@@ -121,7 +133,10 @@ func pick(camera: Camera3D, mouse: Vector2, touch: bool, current := "") -> Strin
 		if not marker.is_visible_in_tree() or not camera.is_position_in_frustum(center):
 			continue
 		var low := camera.unproject_position(center - Vector3.UP * marker.lift)
-		var high := camera.unproject_position(center + Vector3.UP * .85 * span)
+		var height := 1.36 if marker.loot_kind > 0. else 1.07
+		if marker.badge and marker.badge.visible:
+			height = maxf(height, marker.badge.position.y)
+		var high := camera.unproject_position(marker.global_position + Vector3.UP * height * span)
 		var side := camera.unproject_position(center + camera.global_basis.x * radius)
 		var width := camera.unproject_position(center).distance_to(side)
 		var gap := mouse.distance_to(Geometry2D.get_closest_point_to_segment(mouse, low, high))
@@ -205,7 +220,7 @@ func _build_mesh() -> ArrayMesh:
 	# One halo and six drifting glints. Animate on the GPU, without point lights.
 	var sprites := _stars()
 	_glints = sprites.commit()
-	_glints.custom_aabb = AABB(Vector3(-.95, -.6, -.95), Vector3(1.9, 2.25, 1.9))
+	_glints.custom_aabb = AABB(Vector3(-.95, -.6, -.95), Vector3(1.9, 2.5, 1.9))
 	sprites.commit(mesh)
 	mesh.custom_aabb = _glints.custom_aabb
 	return mesh
@@ -259,6 +274,7 @@ static func shared_shader() -> Shader:
 const GLOW := """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled, skip_vertex_transform;
+instance uniform float loot_kind = 0.0;
 uniform bool coffer = false;
 uniform bool still = false;
 uniform float opening = 0.0;
@@ -270,11 +286,24 @@ void vertex() {
 	spark = step(0.5, id);
 	float phase = dot(MODEL_MATRIX[3].xz, vec2(1.21, 0.73));
 	float clock = still ? 0.0 : TIME;
-	float t = fract(clock * 0.44 + phase + id / 6.0);
+	bool coins = loot_kind < 0.0;
+	bool gear = loot_kind > 0.0;
+	float count = coins ? 3. : (gear ? 5. : 6.);
+	float t = fract(clock * 0.44 + phase + id / count);
 	float turn = id * 2.4 + t * 3.0;
 	float pulse = sin(clock * 3.0 + phase);
 	vec3 p = vec3(0.0, 0.36, 0.0);
 	p += spark * vec3(cos(turn) * 0.37, t * 0.98, sin(turn) * 0.37);
+	bool jewel = gear && id > 5.5;
+	if (coins) {
+		p.y = .36 + spark * (.09 + t * .32);
+		p.xz *= .76;
+	} else if (gear) {
+		p.xz *= 1.0 - t * .71;
+		if (jewel) {
+			p = vec3(0., 1.34 + .045 * pulse, 0.);
+		}
+	}
 	float burst = sin(PI * opening);
 	if (coffer) {
 		float radius = .48 + .15 * burst;
@@ -287,8 +316,17 @@ void vertex() {
 	if (coffer) {
 		size *= mix(.77, 1.26, spark) * (1. + .58 * burst);
 	}
-	VERTEX.xy += (UV * 2.0 - 1.0) * size;
+	if (coins) {
+		size *= id > 3.5 ? 0. : mix(.67, .76, spark);
+	}
+	vec2 span = jewel ? vec2(.25, .42) * (1. + .12 * pulse) : vec2(size);
+	VERTEX.xy += (UV * 2.0 - 1.0) * span;
 	intensity = mix(0.67 + 0.12 * pulse, sin(t * PI), spark);
+	if (coins) {
+		intensity *= .83;
+	} else if (jewel) {
+		intensity = 1.;
+	}
 	if (coffer) {
 		intensity *= (1. + burst) * (1. - smoothstep(.45, 1., opening));
 	}
@@ -300,6 +338,10 @@ void fragment() {
 	float rays = max(0.0, falloff - 4.0 * min(d.x, d.y));
 	vec3 halo = vec3(1.0, 0.54, 0.09) * falloff * falloff;
 	vec3 star = vec3(1.0, 0.79, 0.30) * (rays + falloff * falloff) * 1.8;
+	if (loot_kind > 0.) {
+		halo = vec3(.08, .58, .68) * falloff * falloff;
+		star = vec3(.42, .98, 1.) * (rays + falloff * falloff) * 1.8;
+	}
 	ALBEDO = mix(halo, star, spark);
 	ALPHA = intensity;
 }
