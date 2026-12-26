@@ -89,6 +89,7 @@ type questOrderHistory struct {
 }
 
 type questDef struct {
+	RetiredGear                                                   bool
 	PartyAdvice                                                   string
 	LegacyOrder                                                   *questOrderHistory
 	Letter                                                        *questLetter
@@ -1440,9 +1441,9 @@ func (f *fieldSession) previewJournalReward(row *journalEntry, q questDef, compa
 			loot = append(loot, fmt.Sprintf("+%d mastery", bonus))
 		}
 	}
-	if q.Quality > 0 {
-		loot = append(loot, f.questGearLabel(q.ID, q.Quality))
-		f.previewQuestGear(row, q.Quality)
+	if quality := f.questQuality(q); quality > 0 {
+		loot = append(loot, f.questGearLabel(q.ID, quality))
+		f.previewQuestGear(row, quality)
 		if q.Keepsake != nil && row.Prize != nil {
 			row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
 			row.Prize.Affixes = q.Keepsake.Affixes
@@ -1814,6 +1815,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			}
 			f.FirstSteps = false
 			f.beginInspection(q)
+			if q.RetiredGear {
+				f.questItem("terms:"+q.ID, 1)
+			}
 			f.questItem("accepted:"+q.ID, 1)
 			f.finishInspections(q)
 			f.startHunt(q)
@@ -1882,13 +1886,13 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			f.Progress.Message = q.Coda
 		}
 		var gear fieldItem
-		if q.Quality > 0 {
+		if quality := f.questQuality(q); quality > 0 {
 			if q.Keepsake != nil {
 				f.Serial++
 				f.storeGear(keepsake)
 				gear = keepsake
 			} else {
-				gear = f.questGear(q.ID, q.Companion, q.Quality, q.Level)
+				gear = f.questGear(q.ID, q.Companion, quality, q.Level)
 			}
 			loot = append(loot, gear.Name)
 			f.Progress.Message += "  •  " + gear.Name

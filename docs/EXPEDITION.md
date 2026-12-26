@@ -172,6 +172,8 @@ Bulk sale and salvage skip starter quest rewards, homecoming heirlooms and compa
 
 ## After a fight
 
+Tess pays 21 gold and 34 base XP for A road for the flock. If you already accepted her offer of rare leg armor, she still gives you the piece when you bring the flock home. The journal shows which reward you accepted.
+
 Ordinary level 1–3 enemies have a 3% chance to drop equipment, including a 0.5% chance of uncommon gear. Starting at enemy level 4, the chance is 6%, including 1.9% uncommon and 0.1% rare. Your level and the number of companions do not raise these odds. Coins, potions and quest supplies use separate rolls or rules. Gold sparks mean there’s something to collect, which may be just coins.
 
 **Manual pickup is the default.** You earn XP immediately. Gold and items stay with the fallen enemy. Look for gold sparks or the Loot button above the action bar. Click or tap the body, or press **Y** to inspect the indicated drop. Nearby quest items take priority. Press the loot key again or choose **Next** to switch bodies. If you bound Y to a skill, check the prompt for the replacement key.

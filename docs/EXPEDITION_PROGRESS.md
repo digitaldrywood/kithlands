@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · The drovers’ pay
+
+Tess’s [new turn-in](proofs/expedition-drovers-vbDtfkHN/terms-shot.webp) and [receipt](proofs/expedition-drovers-vbDtfkHN/terms-enter.webp) show 34 XP and 21 gold for a level five party. The [previous offer](proofs/expedition-drovers-vbDtfkHN/prior-shot.webp) still pays the [promised rare leg armor](proofs/expedition-drovers-vbDtfkHN/prior-enter.webp). Both Chrome runs used isolated copies with all five wolves defeated. The opening six-quest route awards gloves, boots and a belt. The wolf hunt still leads to Linn and the two toll receipts.
+
+TestDroverRewardTerms saves and reloads both versions at acceptance and after payment. It checks the journal, handoff, gear serial, inventory, receipt, gold and XP. TestDroverLeads, TestPatrolPartyAdvice, TestEveryJournalLevel, quest equipment previews, shared data validation, go vet ./cmd/mill_preview and make balance-sim passed.
+
+On seed 2048 the active trio reached The second toll in 42 encounters at 68% minimum health. With basic attacks and automatic companions, the party fought 41 encounters and dropped to 38% health. Neither run lost a hero. All nine solo founders completed 322 encounters in total without a wipe. Fenn reached 8% health during The second toll, so a blanket increase in enemy damage would put solo players at risk. Repeat from server with KITHLANDS_DROVER=party go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v and substitute party:passive or all.
+
 ## December 25 · Recruitment and the first road
 
 Recruiting Rook and Mira before the first Vale quest used to raise Alden’s company from 47 XP at level two to 152 XP at level four. Combat and guardian trials now train the recruit, advancing the company only when that recruit passes the company total. Both homecoming payouts still count. Veterans keep their existing XP. The same trio now starts the road at level three with 71 XP.

@@ -61,7 +61,7 @@ func (f *fieldSession) checkQuestRewards() error {
 	expected := make(map[string]bool)
 	for _, book := range [][]questDef{f.questBook, f.memories, f.court.Dock.Homecoming} {
 		for _, q := range book {
-			if q.Quality < 0 || q.Quality >= len(f.economy.Rarities) {
+			if q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || q.RetiredGear && q.Quality == 0 {
 				return fmt.Errorf("invalid quest rarity for %q", q.ID)
 			}
 			if q.Quality > 0 {
@@ -331,6 +331,13 @@ func (f *fieldSession) gearChoice(id string, g fieldItem, hero fieldHero, kit *g
 		summary += fmt.Sprintf(" · Lv %d", g.Minimum)
 	}
 	return errandChoice{ID: id, Name: g.Name, Icon: g.Icon, rewardArt: g.rewardArt(), Summary: summary, Comparison: rewardComparison(f.comparison(g, kit))}
+}
+
+func (f *fieldSession) questQuality(q questDef) int {
+	if q.RetiredGear && (f.Marks["accepted:"+q.ID] == 0 || f.Marks["terms:"+q.ID] > 0) {
+		return 0
+	}
+	return q.Quality
 }
 
 func (f *fieldSession) questGearLabel(id string, quality int) string {

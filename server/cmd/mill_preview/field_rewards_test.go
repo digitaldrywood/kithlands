@@ -563,3 +563,50 @@ func TestWildlifeCoins(t *testing.T) {
 		t.Fatalf("empty kill gave wrong credit or loot: %s, %v", f.Progress.Message, f.Drops)
 	}
 }
+
+func TestDroverRewardTerms(t *testing.T) {
+	for _, legacy := range []bool{false, true} {
+		f := fresh(t)
+		f.awardXP(f.rules.Levels[2])
+		for _, id := range []string{"letter", "watch", "waterline"} {
+			f.questItem("done:"+id, 1)
+		}
+		f.warp(f.place("farmer").point)
+		if !f.openQuestTopic("drovers") || f.conversation().Errand.Bonus != "" {
+			t.Fatal("new offer promises gear")
+		}
+		if legacy {
+			f.questItem("accepted:drovers", 1)
+		} else if !f.questAction("quest:accept:drovers") {
+			t.Fatal("missing offer")
+		}
+		f = reloadOrders(t, f)
+		rows := f.frame(false).Quests
+		i := slices.IndexFunc(rows, func(q journalEntry) bool { return q.ID == "drovers" })
+		if i < 0 || (rows[i].Prize != nil) != legacy {
+			t.Fatal("journal reward", legacy)
+		}
+		f.questItem("patrol:drovers", 5)
+		if !f.openQuestTopic("drovers") {
+			t.Fatal("missing turn-in")
+		}
+		offer := f.conversation().Errand
+		if offer.Status != "ready" || (offer.Bonus != "") != legacy || offer.Gold != 21 || offer.XP != 34 {
+			t.Fatal("wrong turn-in", legacy, offer)
+		}
+		before, serial, gold, xp := len(f.Equipment), f.Serial, f.Gold, f.Progress.XP
+		f.reply("reply:complete:drovers")
+		f = reloadOrders(t, f)
+		receipt := f.PaidQuests["drovers"]
+		if !f.done("drovers") || f.Gold != gold+21 || f.Progress.XP != xp+34 || (receipt.GearID != "") != legacy {
+			t.Fatal("payout", legacy, receipt)
+		}
+		if legacy {
+			if len(f.Equipment) != before+1 || f.Equipment[before].Slot != "legs" || f.Equipment[before].Rarity != "rare" || f.Equipment[before].ID != receipt.GearID {
+				t.Fatal("lost promised gear", f.Equipment)
+			}
+		} else if len(f.Equipment) != before || f.Serial != serial {
+			t.Fatal("new contract rolled gear")
+		}
+	}
+}

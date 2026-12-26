@@ -451,6 +451,14 @@ func (c *campaign) questReply(id, verb string) {
 				c.fail(fmt.Sprintf("%s promised %d gold and %d XP, recorded %d and %d, received %d and %d", id, card.Errand.Gold, card.Errand.XP, receipt.Gold, receipt.XP, c.f.Gold-gold, c.f.Progress.XP-xp))
 			}
 			slot := c.f.economy.Drops.QuestSlots[id]
+			if slices.ContainsFunc(c.f.openBook(), func(q questDef) bool {
+				return q.ID == id && q.RetiredGear && c.f.questQuality(q) == 0
+			}) {
+				if len(c.f.Equipment) != items || receipt.GearID != "" {
+					c.fail("obsolete equipment reward for " + id)
+				}
+				slot = ""
+			}
 			if slot != "" || receipt.GearID != "" {
 				if receipt.GearID == "" || len(c.f.Equipment) != items+1 {
 					c.fail("missing or duplicated gear for " + id)

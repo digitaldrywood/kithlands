@@ -392,13 +392,13 @@ func (f *fieldSession) hostCard() *councilCard {
 	}
 	if q.Keepsake != nil {
 		details.Choices = f.keepsakeChoices(q)
-	} else if q.Quality > 0 {
+	} else if quality := f.questQuality(q); quality > 0 {
 		piece := f.questPiece(q.ID, q.Companion)
 		if status == "ready" {
-			f.previewTurnIn(details, piece, q.Companion, q.Quality)
+			f.previewTurnIn(details, piece, q.Companion, quality)
 			loot = append(loot, details.Item)
 		} else {
-			loot = append(loot, f.economy.Rarities[q.Quality]+" "+piece.Name)
+			loot = append(loot, f.economy.Rarities[quality]+" "+piece.Name)
 			details.Icon = piece.Icon
 			details.rewardArt = piece.rewardArt()
 			if status == "offer" || status == "active" {
