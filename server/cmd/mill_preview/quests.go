@@ -88,7 +88,12 @@ type questOrderHistory struct {
 	Description, ReturnNote, ReadyLine, Coda string
 }
 
+type pairedVictory struct {
+	Objective, Finish, Success string
+}
+
 type questDef struct {
+	PairedVictory                                                 *pairedVictory
 	RetiredGear                                                   bool
 	PartyAdvice                                                   string
 	LegacyOrder                                                   *questOrderHistory
@@ -250,6 +255,9 @@ func (f *fieldSession) initQuests(dir string) error {
 		}
 		if q.Evidence != nil && (q.Evidence.CoachDiscount < 0 || slices.ContainsFunc(f.wild.Coaches, func(r coachRoute) bool { return q.Evidence.CoachDiscount >= r.Fare })) {
 			return fmt.Errorf("invalid coach discount for %q", q.ID)
+		}
+		if pair := q.PairedVictory; pair != nil && (len(q.Patrols) != 2 || q.Goal <= 2 || pair.Objective == "" || pair.Finish == "" || pair.Success == "") {
+			return fmt.Errorf("invalid paired victory for %q", q.ID)
 		}
 		if !q.validEvidence() {
 			return fmt.Errorf("invalid patrol evidence %q", q.ID)
@@ -698,10 +706,33 @@ func (f *fieldSession) patrolLines(q questDef) [2]string {
 
 func (f *fieldSession) patrolObjective(q questDef) string {
 	lines := f.patrolLines(q)
-	return lines[0] + "\n" + lines[1]
+	text := lines[0] + "\n" + lines[1]
+	if pair := q.PairedVictory; pair != nil {
+		if f.Marks["paired:"+q.ID] > 0 {
+			return pair.Success
+		}
+		if f.progress(q) < q.Goal {
+			text += "\n" + pair.Objective
+		}
+	}
+	return text
+}
+
+func (f *fieldSession) pairedSurvivor(q questDef) *foeState {
+	if q.PairedVictory != nil {
+		for _, id := range q.Patrols {
+			if e := f.foe(id); e != nil && e.PairedQuest == q.ID && e.Chasing {
+				return e
+			}
+		}
+	}
+	return nil
 }
 
 func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
+	if f.pairedSurvivor(q) != nil {
+		return q.PairedVictory.Finish
+	}
 	name := f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name
 	if site.dist(f.anchor()) <= 12 && f.hostStatus(q) == "active" {
 		id := q.Patrols[0]
@@ -746,7 +777,28 @@ func (f *fieldSession) patrolQuota(q questDef, id string) (int, int) {
 	return 0, 0
 }
 
+func (f *fieldSession) markPatrolPartner(e *foeState) {
+	for i := range f.questBook {
+		q := &f.questBook[i]
+		if q.PairedVictory == nil || !slices.Contains(q.Patrols, e.ID) || f.hostStatus(*q) != "active" {
+			continue
+		}
+		for _, id := range q.Patrols {
+			if other := f.foe(id); other != nil && other.Chasing && other != e {
+				other.PairedQuest = q.ID
+			}
+		}
+	}
+}
+
 func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) bool {
+	if q.PairedVictory != nil && e.PairedQuest == q.ID && f.progress(q) < q.Goal {
+		f.Marks["paired:"+q.ID] = 1
+		f.Marks["first:"+q.ID] = (q.Goal + 1) / 2
+		delete(f.Marks, "camp:"+q.ID)
+		f.questItem(key, q.Goal-f.progress(q))
+		return true
+	}
 	count, goal := f.patrolQuota(q, e.ID)
 	if count >= goal {
 		return false
@@ -756,7 +808,9 @@ func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) bool {
 		first++
 	}
 	if count+1 < goal {
-		e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
+		if f.pairedSurvivor(q) == nil {
+			e.Respawn = min(e.Respawn, f.rules.PatrolRelief)
+		}
 	} else {
 		delete(f.Marks, "camp:"+q.ID)
 	}
@@ -766,6 +820,12 @@ func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) bool {
 }
 
 func (f *fieldSession) patrolNotice(q questDef, id string) string {
+	if pair := q.PairedVictory; pair != nil && f.Marks["paired:"+q.ID] > 0 {
+		return pair.Success + " • Return to " + f.place(q.NPC).Name
+	}
+	if f.pairedSurvivor(q) != nil {
+		return q.PairedVictory.Finish
+	}
 	count, goal := f.patrolQuota(q, id)
 	site, next := q.To, q.Alternate
 	if id == q.Patrols[1] {
@@ -1361,6 +1421,9 @@ func (f *fieldSession) resumeHunt(q questDef) {
 		f.resumeSupplyHunt(q)
 		return
 	}
+	if f.pairedSurvivor(q) != nil {
+		return
+	}
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.HP == 0 && e.Respawn > f.rules.PatrolRelief && slices.Contains(q.Patrols, e.ID) {
@@ -1484,6 +1547,11 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
 		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID)}
+		if q.PairedVictory != nil && f.Marks["paired:"+q.ID] > 0 {
+			row.Progress = "2 / 2"
+		} else if f.pairedSurvivor(q) != nil {
+			row.Progress = "1 / 2"
+		}
 		if len(q.Sources) > 0 && f.Marks["fresh:"+q.ID] > 0 && f.hostStatus(q) == "active" {
 			for _, source := range q.Sources {
 				if !f.sourceTaken(q, source) {

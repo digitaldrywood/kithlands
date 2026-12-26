@@ -2040,6 +2040,113 @@ func TestValeConversation(t *testing.T) {
 	}
 }
 
+func TestQuarryPairedVictory(t *testing.T) {
+	for _, tc := range []struct {
+		name, first, second string
+		slate, mine         int
+	}{
+		{"lookout first", "slate", "mine", 2, 2},
+		{"hoist first", "mine", "slate", 2, 2},
+		{"reload during fight", "slate", "mine", 2, 2},
+		{"separate pulls", "slate", "mine", 1, 1},
+		{"before acceptance", "slate", "mine", 0, 1},
+		{"survivor disengages", "mine", "slate", 1, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := marchingTrio(t)
+			var q questDef
+			for _, entry := range f.questBook {
+				if entry.ID == "mine" {
+					q = entry
+					break
+				}
+			}
+			if q.Goal != 4 {
+				t.Fatal("expected two guards at each quarry post", q.Goal)
+			}
+			f.questItem("done:"+q.After, 1)
+			accept := func() {
+				t.Helper()
+				f.warp(f.place(q.NPC).point)
+				if !f.questAction("quest:accept:"+q.ID) || f.progress(q) != 0 {
+					t.Fatal("expected fresh quarry order")
+				}
+			}
+			if tc.name != "before acceptance" {
+				accept()
+			}
+			bend := point{24, -36}
+			f.warp(bend)
+			f.foe("slate").point = point{22, -36}
+			f.foe("mine").point = point{28, -35}
+			first, second := f.foe(tc.first), f.foe(tc.second)
+			first.Chasing = true
+			second.Chasing = tc.name != "separate pulls" && tc.name != "before acceptance"
+			f.hit(first, tank, first.HP+100, "attack")
+			if tc.name == "before acceptance" {
+				accept()
+				f.warp(bend)
+			} else if f.progress(q) != 1 {
+				t.Fatal("expected one credit after first kill", f.progress(q))
+			}
+			switch tc.name {
+			case "reload during fight":
+				f = reloadOrders(t, f)
+				second = f.foe(tc.second)
+				if second == nil || !second.Chasing || f.progress(q) != 1 {
+					t.Fatal("lost active quarry fight on reload")
+				}
+			case "survivor disengages":
+				second.disengage()
+				second.Returning = false
+			}
+			second.Chasing = true
+			if hint := f.patrolHint(q, f.patrolDestination(q)); (hint == q.PairedVictory.Finish) != (tc.slate+tc.mine == q.Goal) {
+				t.Fatal("wrong surviving thief hint", hint)
+			}
+			if tc.slate+tc.mine == q.Goal {
+				if focus := f.focusCredit(second); focus == nil || focus.Count != 1 || focus.Goal != 2 {
+					t.Fatal("wrong focused rescue count", focus)
+				}
+				if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+					return row.ID == q.ID && row.Progress == "1 / 2" && row.Objective == q.PairedVictory.Finish
+				}) {
+					t.Fatal("journal failed to show surviving thief")
+				}
+				for _, enemy := range f.Foes {
+					if enemy.ID == tc.first && enemy.Respawn <= f.rules.PatrolRelief {
+						t.Fatal("first thief put on the short respawn during a paired fight")
+					}
+				}
+			}
+			f.hit(second, tank, second.HP+100, "attack")
+			check := func() {
+				t.Helper()
+				slate, mine := f.patrolCounts(q)
+				if f.Progress.Wins != 2 || slate != tc.slate || mine != tc.mine || f.progress(q) != tc.slate+tc.mine {
+					t.Fatalf("wins %d, slate %d, mine %d, progress %d", f.Progress.Wins, slate, mine, f.progress(q))
+				}
+				if tc.slate+tc.mine == q.Goal && f.hostStatus(q) != "ready" {
+					t.Fatal("paired victory did not unlock turn-in")
+				}
+			}
+			check()
+			f = reloadOrders(t, f)
+			check()
+			if tc.slate+tc.mine == q.Goal {
+				if f.patrolObjective(q) != q.PairedVictory.Success {
+					t.Fatal("paired victory should replace the two quotas")
+				}
+				f.warp(f.place(q.NPC).point)
+				gold := f.Gold
+				if !f.questAction("quest:"+q.ID) || f.Gold != gold+q.Gold || f.questAction("quest:"+q.ID) {
+					t.Fatal("paired victory must pay the normal reward exactly once", f.Progress.Message)
+				}
+			}
+		})
+	}
+}
+
 func TestPatrolRelief(t *testing.T) {
 	for _, reverse := range []bool{false, true} {
 		f := fresh(t)

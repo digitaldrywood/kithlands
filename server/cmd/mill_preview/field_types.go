@@ -435,9 +435,10 @@ type fieldFrame struct {
 }
 
 type foeState struct {
-	ExposedLast uint8 `json:",omitempty"`
-	Marked      uint8 `json:",omitempty"`
-	Aftershock  bool  `json:",omitempty"`
+	PairedQuest string `json:",omitempty"`
+	ExposedLast uint8  `json:",omitempty"`
+	Marked      uint8  `json:",omitempty"`
+	Aftershock  bool   `json:",omitempty"`
 	Threat      [3]float64
 	Bind        float64
 	fieldEnemy

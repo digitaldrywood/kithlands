@@ -368,6 +368,9 @@ func (f *fieldSession) hostCard() *councilCard {
 		count = f.progress(q)
 	}
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
+	if q.PairedVictory != nil && f.Marks["paired:"+q.ID] > 0 {
+		details.Count, details.Goal = 2, 2
+	}
 	details.Training = f.questTraining(q.Level, q.XP)
 	if status == "offer" || status == "active" {
 		details.Work = f.questAdvice(q)

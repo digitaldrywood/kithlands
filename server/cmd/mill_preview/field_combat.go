@@ -550,6 +550,7 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 		return
 	}
 	f.rider = ""
+	wasChasing := e.Chasing
 	e.Chasing = true
 	if kind != "link" {
 		power, _, _ := f.bonus(actor)
@@ -581,6 +582,9 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 	e.LootID = ""
 	e.Lockdown = 0
 	e.ExposedLast = 0
+	if wasChasing {
+		f.markPatrolPartner(e)
+	}
 	e.Status = "Defeated"
 	e.Respawn = spec.Respawn
 	e.Chasing = false
@@ -652,6 +656,7 @@ func (f *fieldSession) resolveHit(e *foeState, actor, amount int, kind, bounceFr
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
 	e.LootID = f.enemyDrop(p)
 	f.questKill(e)
+	e.PairedQuest = ""
 	if notice := f.wildHuntKill(e); notice != "" && !showSupply {
 		s.Message += " • " + notice
 	}
@@ -705,6 +710,7 @@ func (f *fieldSession) healValue(source, target, amount int, balance *talentFrac
 }
 
 func (e *foeState) disengage() {
+	e.PairedQuest = ""
 	e.LootID = ""
 	e.Chasing = false
 	e.Returning = true

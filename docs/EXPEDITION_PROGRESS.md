@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 25 · One fight at the hoist
+
+[Miner Linn](proofs/expedition-rescue-vbDtfkHN/offer.webp) offers two ways to finish The missing shift. Defeat two thieves at each post, or engage both thieves together and win without letting the survivor disengage. A solo hero can attempt either. Victory still requires returning to Linn. There is no bonus item or extra kill XP for using the shortcut.
+
+In the first Chrome attempt the target read 0/2 while the tracker read 1/4. A nine-second quest respawn also brought the first thief back before the party left. The [target and tracker](proofs/expedition-rescue-vbDtfkHN/second.webp) now agree and the paired encounter keeps the normal respawn. [Both bodies](proofs/expedition-rescue-vbDtfkHN/won.webp) remained available after the fight. [Linn paid](proofs/expedition-rescue-vbDtfkHN/linn.webp) 28 gold and 40 XP once. The lamp was left behind. These runs used isolated level five saves with positions staged at Linn and at the bend. Combat and turn-in used the browser controls.
+
+TestQuarryPairedVictory covers both kill orders, separate pulls, an early kill, retreat, saving between kills and saving before turn-in. The first version failed all three positive cases. Run go test ./cmd/mill_preview -run '^Test(Quarry.*|Patrol.*|FieldAdventure|WatchFollowupPatrols|DroverRewardTerms|Quest.*|ValeConversation)$' -count=1 -v from server. All 28 tests passed along with make validate-data, make balance-sim and go vet ./cmd/mill_preview.
+
+TestFieldCampaign and TestFieldCampaignRelaxed reached Confluence in 164 and 170 encounters with no knockouts. Nine headless Mac starts passed creation, first quest and save reload. The Mac bundle matched the final quest file.
+
 ## December 25 · The quarry lookout
 
 During three minutes of uninterrupted patrol the lookout never reached the bend at (24, −36). His route now extends seven metres farther east. The bend was within range of both thieves for 52.2 seconds. The longest crossing lasted 7.9 seconds. At Slate pass the party could still draw just the lookout for 103.6 seconds. The level three lookout opens with [Slate sling](proofs/expedition-sling-vbDtfkHN/lookout.webp). In the [paired fight](proofs/expedition-sling-vbDtfkHN/hoist.webp), the ore cart falls 0.95 seconds later. Both headless Chrome captures used staged patrol positions.

@@ -90,6 +90,9 @@ func (f *fieldSession) focusCredit(e *foeState) *focusQuest {
 			count, goal := f.progress(q), q.Goal
 			if len(q.Patrols) > 0 {
 				count, goal = f.patrolQuota(q, e.ID)
+				if q.PairedVictory != nil && e.PairedQuest == q.ID && e.Chasing {
+					count, goal = 1, 2
+				}
 			}
 			if count < goal {
 				match = &focusQuest{q.Name, count, goal}
