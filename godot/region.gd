@@ -771,6 +771,8 @@ func _stream_homeland(point: Vector3) -> void:
 		_landscape_root = null
 		_sky.motes.visible = true
 	_active_land = next
+	var timber_light := Vector2(-.23, -.08) if next == "alden" else Vector2.ZERO
+	materials.SpanWood.set_shader_parameter("floor_lift", timber_light)
 	var rock_light: Vector2 = {
 		"alden": Vector2(0., -.4),
 		"kest": Vector2(0., -.15),

@@ -987,6 +987,11 @@ func _run() -> void:
 		weather.observe(sky.surfaces, id, front, packet)
 		var expected := Vector4.ZERO if id == "fenn" else weather._current
 		_check(kiln.get_shader_parameter("deposits") == expected, id + " kiln weather")
+		var timber_light: Vector2 = materials.SpanWood.get_shader_parameter("floor_lift")
+		if id == "alden":
+			_check(timber_light.x < timber_light.y and timber_light.y < 0., "Missing river bridge correction")
+		else:
+			_check(timber_light == Vector2.ZERO, id + " retained river bridge correction")
 		for rock in [materials.Boulder, materials.Boulder.next_pass]:
 			_check(rock.get_shader_parameter("deposits") == expected, id + " outcrop weather")
 			var correction: Vector2 = rock.get_shader_parameter("floor_lift")

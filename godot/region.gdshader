@@ -1623,7 +1623,7 @@ void fragment(){
 		}else if(exterior_finish && !deck){
 			float peak=max(ALBEDO.r,max(ALBEDO.g,ALBEDO.b));
 			lift=mix(.96,.48,smoothstep(.14,.72,peak));
-			if(boulder) lift+=mix(floor_lift.x,floor_lift.y,deposits.x);
+			if(boulder || (bridge_span && timber)) lift+=mix(floor_lift.x,floor_lift.y,deposits.x);
 			if(bridge_span && timber) lift-=.42*deposits.x;
 		}else if(streamed_ground==1){
 			vec4 district=max(vec4(0.),1.-abs(vec4(UV2.x)-vec4(0.,1.,2.,3.)));
