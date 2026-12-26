@@ -619,3 +619,46 @@ func TestBrokenwatchSidestep(t *testing.T) {
 		}
 	}
 }
+
+func TestQuarryLookout(t *testing.T) {
+	for _, mode := range []string{"split", "basic", "active"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			if mode != "split" {
+				f.unlock("rook")
+				f.unlock("mira")
+			}
+			f.Progress.XP = f.rules.Levels[3]
+			f.rest(&f.Progress)
+			lookout, hoist := f.foe("slate"), f.foe("mine")
+			lookout.point = point{18, -36}
+			hoist.point = point{28, -35}
+			f.warp(point{22, -36})
+			if mode == "split" {
+				f.warp(point{14, -36})
+			}
+			f.selectTarget(lookout.ID)
+			aim := f.frame(false).Focus
+			if aim == nil || slices.Contains(aim.AssistIDs, hoist.ID) != (mode != "split") {
+				t.Fatal("incorrect warning for the hoist", aim)
+			}
+			c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:slate"}), low: 100, companionsOnly: mode == "basic"}
+			if !lookout.Chasing || hoist.Chasing != (mode != "split") {
+				t.Fatal("unexpected pull", lookout.Chasing, hoist.Chasing, f.anchor())
+			}
+			for c.ticks < 500 && c.v.Combat {
+				c.fight()
+			}
+			t.Logf("low=%d downs=%d counters=%d ticks=%d foes=%d,%d", c.low, c.downs, c.counters, c.ticks, lookout.HP, hoist.HP)
+			if mode == "basic" {
+				if c.downs == 0 || c.counters != 0 {
+					t.Fatal("ignoring the hoist should put the party at risk")
+				}
+				return
+			}
+			if c.downs > 0 || lookout.HP > 0 || (hoist.HP == 0) != (mode == "active") {
+				t.Fatal("failed to clear the intended guards")
+			}
+		})
+	}
+}

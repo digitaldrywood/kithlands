@@ -506,7 +506,11 @@ func (c *campaign) claim(id string) {
 func TestFounderDroverRoad(t *testing.T) {
 	filter, passive := strings.CutSuffix(os.Getenv("KITHLANDS_DROVER"), ":passive")
 	if filter == "" {
-		t.Skip("set KITHLANDS_DROVER to a founder ID or all, optionally followed by :passive")
+		t.Skip("set KITHLANDS_DROVER to a founder ID, party or all, optionally followed by :passive")
+	}
+	size, route := 1, "solo"
+	if filter == "party" {
+		size, route, filter = 3, "party", "alden"
 	}
 	found := false
 	for _, d := range fresh(t).storyDefs {
@@ -523,9 +527,16 @@ func TestFounderDroverRoad(t *testing.T) {
 			p.turn("guide:seen")
 			p.recruit(d.ID)
 			p.turn("guide:companions")
+			if size == 3 {
+				for _, id := range []string{"rook", "mira"} {
+					p.visit("camp")
+					p.recruit(id)
+				}
+			}
 			p.refit()
 			p.checkpoint("Homecoming")
-			p.soloBasics = passive
+			p.soloBasics = passive && size == 1
+			p.companionsOnly = passive && size == 3
 			leads := map[string]string{"watch": "waterline", "drovers": "mine"}
 			for _, id := range []string{"letter", "watch", "waterline", "drovers", "mine", "levy"} {
 				if p.f.Marks["accepted:"+id] != 0 {
@@ -543,12 +554,12 @@ func TestFounderDroverRoad(t *testing.T) {
 				p.refit()
 				p.checkpoint(id)
 				if !passive && p.wipes > 0 {
-					p.fail("solo defeat with manual skills on " + id)
+					p.fail(route + " defeat with manual skills on " + id)
 				}
-				if !p.f.done(id) || p.f.Progress.Size != 1 || lead != "" && p.f.Pinned != lead {
-					p.fail("lost solo route after " + id)
+				if !p.f.done(id) || p.f.Progress.Size != size || lead != "" && p.f.Pinned != lead {
+					p.fail("lost " + route + " route after " + id)
 				}
-				t.Logf("solo %s %s level %d gold %d encounters %d pickups %d wipes %d", d.ID, id, p.f.level(), p.f.Gold, p.encounters, p.pilesTaken, p.wipes)
+				t.Logf("%s %s %s level %d gold %d encounters %d pickups %d wipes %d", route, d.ID, id, p.f.level(), p.f.Gold, p.encounters, p.pilesTaken, p.wipes)
 			}
 		})
 	}

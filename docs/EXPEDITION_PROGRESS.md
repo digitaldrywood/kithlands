@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Separating the quarry guards
+
+Linn warns players to draw the Slate Pass lookout west before approaching the hoist. The thieves now assist when their patrols overlap. In TestQuarryLookout the solo level four tank defeated the lookout without starting the hoist. The level four party drew both attacks between the two patrols. With basic attacks and automatic companions all three fell. One counter and active play kept the party at or above 60% HP.
+
+Run `KITHLANDS_DROVER=all go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v` from server. The nine solo founders completed 328 encounters in total without a wipe on seed 2048. Each started with their own origin, took six quests through The second toll and reloaded after every handoff. Use `KITHLANDS_DROVER=party` or `KITHLANDS_DROVER=party:passive` to recruit Rook and Mira before the same road. Both parties finished 42 encounters at level seven with a single ordinary gear pickup. Active play held at 68% minimum HP and basic attacks with companions at 50%. A party can still clear the road by pulling one at a time. The level four paired test measures the cost of a bad pull.
+
 ## December 25 · Brokenwatch crossfire
 
 The level four and five toll guards can now help each other when their patrols meet. Linn hints at how to split them. The first shot lands after 1.85 seconds and the second after 2.8 seconds. Each missed shot leaves its shooter exposed for 1.5 seconds. In ten runs of the solo test a stationary target lost 21 or 23 of 47 HP. A sidestep avoided the shot.
