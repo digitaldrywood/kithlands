@@ -49,6 +49,7 @@ var _seat_sampled := false
 var _takeoff: Array[Transform3D] = []
 var _launch := Transform3D.IDENTITY
 var _mount_time := 0.
+var _launch_cloth := 0.
 var _departing_weight := 0.
 var _departing_hem := 1.
 var _fade_duration := .24
@@ -876,6 +877,10 @@ func _rise_to_saddle(dt: float) -> void:
 	rig.position.y += .14 * lift * (1. - smoothstep(.68, 1., t))
 	for i in _takeoff.size():
 		bones.set_bone_pose(i, _takeoff[i].interpolate_with(bones.get_bone_pose(i), tuck))
+	if _launch_cloth > 0.:
+		social.drape(self, _launch_cloth * (1. - lift))
+		if lift >= 1.:
+			_launch_cloth = 0.
 	mount.reveal(smoothstep(.43, .88, t))
 	_rider_shadow(1. - mount.presence)
 	if t >= 1.:
@@ -887,6 +892,9 @@ func set_mount(model: String, animate: bool = false) -> void:
 		return
 	_finish_step()
 	var step := animate and _takeoff.is_empty() and not jumping and not reduced_windup and motion < .1
+	if _launch_cloth > 0.:
+		social.drape(self, 0.)
+		_launch_cloth = 0.
 	_takeoff.clear()
 	_seat_pose.clear()
 	if mount and model.is_empty() and _seat_sampled and visible:
@@ -919,6 +927,7 @@ func set_mount(model: String, animate: bool = false) -> void:
 			mount.hoofbeat.connect(hoofbeat.emit)
 			if animate and visible and not down:
 				_launch = rig.transform
+				_launch_cloth = social.cloth_weight
 				_mount_time = 0.
 				for i in bones.get_bone_count():
 					_takeoff.append(bones.get_bone_pose(i))

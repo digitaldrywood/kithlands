@@ -315,6 +315,9 @@ func _gesture_study() -> void:
 			"jump": actor.jumping,
 			"time": actor.social._time,
 			"seat": actor.social._seat,
+			"mounting": actor.mounting,
+			"mounted": actor.mount != null,
+			"dismounting": not actor._seat_pose.is_empty(),
 			"reduced": actor.reduced_windup
 		})
 

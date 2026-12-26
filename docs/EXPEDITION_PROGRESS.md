@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · From the ground to the saddle
+
+Alden’s cape went from full ground contact to zero on the first 30 Hz frame while the rider was still seated. Riding now releases that contact with the lift. Compare the [first frame](proofs/expedition-saddle-lyNfwSuh/alden-01.webp), [early lift](proofs/expedition-saddle-lyNfwSuh/alden-06.webp), [rising](proofs/expedition-saddle-lyNfwSuh/alden-16.webp), [settling](proofs/expedition-saddle-lyNfwSuh/alden-22.webp) and [seat](proofs/expedition-saddle-lyNfwSuh/alden-31.webp). The rider still rises before the summoned steed becomes fully visible. Fenn’s [tail](proofs/expedition-saddle-lyNfwSuh/fenn-06.webp) now uses an orthonormal rotation for the [transition](proofs/expedition-saddle-lyNfwSuh/fenn-16.webp) to the [Nightfin](proofs/expedition-saddle-lyNfwSuh/fenn-31.webp). The first pass logged three invalid basis errors when standing after dismount. The repeat had none.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_emotes_test.gd" for 27 race and grade combinations at 30, 60 and 120 Hz, including reduced motion and a 60 Hz cancellation during takeoff. The joint checks include the moving rig. For Mac captures use an empty STUDIO_OUT, replace --headless with --embedded --debug --display-driver embedded --editor-pid "$$" --wid 1 --audio-driver Dummy --resolution 1280x720 and append -- --rise --saddle.
+
+With a FIELD_PROFILE=1 browser build run KITHLANDS_RIDER=fenn node client/e2e/expedition-mount.mjs 26284 --seated using the build’s own port. All nine founders sat, mounted with F4, declined a mounted laugh and laughed after dismount. The profile build preceded the tail correction. A separate release check covered Fenn [riding](proofs/expedition-saddle-lyNfwSuh/fenn-riding.webp), [sitting again](proofs/expedition-saddle-lyNfwSuh/fenn-aftersit.webp) and [moving](proofs/expedition-saddle-lyNfwSuh/fenn-moving.webp). Both builds used isolated saves. The release decoded 47 scenes with 1,765 surfaces. Nine Mac startup and reload checks and 880 client tests passed. Physical tablet playback remains open.
+
 ## December 26 · From the toll to the bells
 
 The [toll receipt](proofs/expedition-toll-KN20fm/discount.webp) now leads into the next unfinished job. Linn can ask for help at the hoist or explain how to guard against the cracked bell. [Ask about it](proofs/expedition-toll-KN20fm/chord.webp) opens the local offer. Once both bells are turned in, the lead points to Elin for the Queen. The lead disappears when all three jobs are done. Neither action moves the party or accepts a quest.

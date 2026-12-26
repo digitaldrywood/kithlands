@@ -33,13 +33,15 @@ else
 
 const bridge = process.argv.includes("--canter-bridge");
 const crossingZ = process.argv.includes("--ravenglass") ? 36 : -36;
-if (bridge) {
+const seated = process.argv.includes("--seated");
+if (bridge || seated) {
   const party = JSON.parse(readFileSync(save, "utf8"));
   party.marks["mount:" + (process.env.KITHLANDS_RIDER || "alden")] = 1;
-  party.Members.forEach((member, index) => {
-    member.x = -7 - index;
-    member.z = crossingZ;
-  });
+  if (bridge)
+    party.Members.forEach((member, index) => {
+      member.x = -7 - index;
+      member.z = crossingZ;
+    });
   writeFileSync(save, JSON.stringify(party));
 }
 
@@ -117,7 +119,8 @@ async function openAdventure() {
     const action = request.postDataJSON()?.action;
     if (action?.startsWith("mount:")) actions.push(action);
   });
-  await page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" });
+  const path = seated ? "/?gesture_study=1" : "/";
+  await page.goto("http://127.0.0.1:" + bound + path, { waitUntil: "commit" });
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
@@ -297,8 +300,49 @@ async function crossBridge() {
   }
 }
 
+async function seatedRide() {
+  const wait = async (expected) => {
+    await page.waitForFunction(
+      (keys) => {
+        const state = JSON.parse(window.gestureSample || "{}");
+        return Object.keys(keys).every((key) => state[key] === keys[key]);
+      },
+      expected,
+      { timeout: 15000 },
+    );
+  };
+  const command = async (name) => {
+    await page.keyboard.press("Slash");
+    await wait({ entry: true });
+    await page.keyboard.type(name, { delay: 35 });
+    await page.keyboard.press("Enter");
+    await wait({ entry: false });
+  };
+  await command("sit");
+  await wait({ action: "sit", seat: 1 });
+  await shot("seated");
+  await toggle();
+  await wait({ mounting: true, seat: 0, busy: 0 });
+  await shot("rising", 0);
+  await wait({ mounting: false, mounted: true });
+  await command("laugh");
+  await wait({ action: "", busy: 0, mounted: true });
+  await shot("riding");
+  await toggle();
+  await wait({ mounted: false, dismounting: false });
+  await command("laugh");
+  await wait({ action: "laugh" });
+  await shot("laugh");
+  assert.deepEqual(errors, []);
+  console.log("PASS seated mount and dismount");
+}
+
 async function exerciseMount() {
   const first = await openAdventure();
+  if (seated) {
+    assert(first.mount.owned && !first.mount.riding);
+    return seatedRide();
+  }
   if (bridge) {
     assert(first.mount.owned && !first.mount.riding);
     return crossBridge();

@@ -6,6 +6,7 @@ var action := ""
 var _time := 0.
 var _seat := 0.
 var _settled := false
+var cloth_weight := 0.
 var _departure: Array[Transform3D] = []
 var _elapsed := 0.
 
@@ -87,6 +88,11 @@ func advance(actor, dt: float) -> void:
 
 func _cloth(actor, weight: float) -> void:
 	_settled = weight > 0.
+	cloth_weight = weight
+	drape(actor, weight)
+
+
+func drape(actor, weight: float) -> void:
 	var slope: Basis = actor.shadow.basis
 	var up: Vector3 = actor.global_basis * Vector3(-slope.x.y, 1., -slope.z.y).normalized()
 	var deck: float = actor.ground.sample(actor.position) if actor.ground else 0.
@@ -168,7 +174,7 @@ func _pose(actor, command: String, weight: float) -> void:
 		var tail: Basis = base.basis * b.get_bone_pose(ids.Tail).basis
 		var curl := .81 if command == "sit" else .08 * beat * ease
 		var trail := Basis.from_euler(Vector3(curl, -.59, 0.))
-		tail = tail.slerp(trail, weight if command == "sit" else weight * .35)
+		tail = tail.orthonormalized().slerp(trail, weight if command == "sit" else weight * .35)
 		b.set_bone_pose_rotation(ids.Tail, (turn.inverse() * tail).get_rotation_quaternion())
 		var tip: Quaternion = b.get_bone_pose_rotation(ids.Fluke)
 		var joint: Transform3D = actor.rig.global_transform * Transform3D(tail, hip)

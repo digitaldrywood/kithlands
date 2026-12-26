@@ -234,6 +234,7 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 		for i in 30:
 			a._process(.033)
 	for hz in [30, 60, 120]:
+		_seated_mount(a, model, hz, label)
 		_rise(a, hz, label)
 		for event in ["switch", "combat", "jump", "down"]:
 			_interrupt(a, hz, event, story.jump, label)
@@ -261,6 +262,79 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 	check(is_zero_approx(palm.get_blend_shape_value(relax)), label + " loose reins")
 	a.free()
 	count += 1
+
+
+func _seated_mount(a: ACTOR, model: String, hz: int, label: String) -> void:
+	var dt := 1. / hz
+	var b = a.bones
+	var context := "%s saddle at %d Hz" % [label, hz]
+	check(a.emote("sit"), context + " sit")
+	for frame in hz:
+		a._process(dt)
+	var joints := [b._ids.Traveler, b._ids.WristR]
+	if b._swimmer:
+		joints.append(b._ids.Fluke)
+	for leg in b._legs:
+		joints.append(leg.foot)
+	var previous := PackedVector3Array()
+	for joint in joints:
+		previous.append(a.rig.global_transform * b.get_bone_global_pose(joint).origin)
+	var cloth := 1.
+	var presence := 0.
+	var last := a.rig.position
+	a.set_mount(model, not a.reduced_windup)
+	for frame in ceili(.6 * hz):
+		a._process(dt)
+		check(not a.social.posing() and not a.emote("laugh"), context + " mounted gesture")
+		if a.reduced_windup:
+			check(not a.mounting, context + " unexpected takeoff")
+			continue
+		var weight: float = a.mount.presence
+		check(weight >= presence and weight - presence <= 6.7 * dt, context + " steed appeared abruptly")
+		presence = weight
+		check(a.rig.position.distance_to(last) < 8. * dt, context + " rig snap")
+		last = a.rig.position
+		for i in joints.size():
+			var p: Vector3 = a.rig.global_transform * b.get_bone_global_pose(joints[i]).origin
+			var speed := previous[i].distance_to(p) / dt
+			check(speed < (4. if frame == 0 else 12.), context + " %s speed %.2f" % [b.get_bone_name(joints[i]), speed])
+			previous[i] = p
+		if a._drape._cape:
+			var sag: float = a._drape._cape.get_shader_parameter("settled")
+			check(sag <= cloth and cloth - sag <= 4.2 * dt, context + " cape snapped %.3f to %.3f" % [cloth, sag])
+			cloth = sag
+		for surface in a.attire._hem._surfaces:
+			var contact: float = surface.get_shader_parameter("hem_contact")
+			if frame == 0:
+				check(contact > .95, context + " lost hem contact")
+			if frame * dt >= .4:
+				check(is_zero_approx(contact), context + " hem still grounded")
+	check(not a.mounting and a.mount.visible and not a.social._settled, context + " failed to settle")
+	a.set_mount("", not a.reduced_windup)
+	check(not a.emote("laugh"), context + " mid-dismount gesture")
+	for frame in hz:
+		a._process(dt)
+	check(a.emote("laugh"), context + " laugh after dismount")
+	a.cancel_emote()
+	for frame in hz:
+		a._process(dt)
+	if not a.reduced_windup and hz == 60:
+		check(a.emote("sit"), context + " interrupted sit")
+		for frame in hz:
+			a._process(dt)
+		a.set_mount(model, true)
+		for frame in 6:
+			a._process(dt)
+		check(a._launch_cloth > 0. and a.mounting, context + " missing lift")
+		a.set_mount("")
+		a._process(dt)
+		check(is_zero_approx(a._launch_cloth) and not a.mounting, context + " stale lift")
+		for surface in a.attire._hem._surfaces:
+			check(is_zero_approx(surface.get_shader_parameter("hem_contact")), context + " hem pinned after cancellation")
+		if a._drape._cape:
+			check(is_zero_approx(a._drape._cape.get_shader_parameter("settled")), context + " cape pinned after cancellation")
+		for frame in hz:
+			a._process(dt)
 
 
 func _interrupt(a: ACTOR, hz: int, event: String, jump: Dictionary, label: String) -> void:
@@ -331,13 +405,17 @@ func _capture_rise(actor: ACTOR, id: String, camera: Camera3D, stage: SubViewpor
 	check(actor.emote("sit"), id + " sit")
 	for frame in 60:
 		actor._process(1. / 60.)
+	var riding := "--saddle" in OS.get_cmdline_user_args()
+	if riding:
+		var mounts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_economy.json")).mounts
+		actor.set_mount(mounts[id].model, true)
 	var jumping := "--jump" in OS.get_cmdline_user_args()
 	if jumping:
 		var stories: Array = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_origins.json")).stories
 		var story: Dictionary = stories.filter(func(h): return h.id == id)[0]
 		check(actor.jump(story.jump, false), id + " seated jump")
 	for frame in 32:
-		if jumping and frame > 0:
+		if (jumping or riding) and frame > 0:
 			actor._process(1. / 60.)
 		elif frame > 0:
 			if frame % 6 == 1:
@@ -346,7 +424,7 @@ func _capture_rise(actor: ACTOR, id: String, camera: Camera3D, stage: SubViewpor
 			actor._process(1. / 60.)
 		if frame in [0, 1, 6, 11, 16, 22, 31]:
 			var focus := actor.position + Vector3.UP * actor.anchor_height * .53
-			camera.size = maxf(2.4, actor.anchor_height * 1.5)
+			camera.size = 4.5 if riding else maxf(2.4, actor.anchor_height * 1.5)
 			camera.position = focus + Vector3(2.6, 1., 2.)
 			camera.look_at(focus)
 			await RenderingServer.frame_post_draw
