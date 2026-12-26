@@ -68,6 +68,12 @@ const ROAD_LIGHT := {
 	"clinker": ["ffcb98", "b6bace", "ae7a65", "ffce64", 1.49, .002],
 	"rime": ["e3efff", "b5cbe8", "97b0cb", "ffce64", 1.51, .002]
 }
+const ROAD_SEAMS := {
+	200.: ["brine", "rowan"],
+	280.: ["rowan", "clinker"],
+	360.: ["clinker", "rime"],
+	448.: ["rime", "delta"]
+}
 var district := ""
 var open_horizon: bool:
 	get: return active.is_empty() or not district.is_empty()
@@ -242,6 +248,18 @@ func _shadow(zone: String, daylight_fill: bool) -> float:
 	return COMPATIBILITY_DAY_SHADOWS.get(zone, opacity) if daylight_fill else opacity
 
 
+func _road_crossing(road: String, z: float) -> void:
+	for seam: float in ROAD_SEAMS:
+		if absf(z - seam) >= 16.:
+			continue
+		var sides: Array = ROAD_SEAMS[seam]
+		if road in sides:
+			var near: bool = road == sides[0]
+			neighbor = sides[1 if near else 0]
+			neighbor_weight = smoothstep(-16., 16., z - seam if near else seam - z)
+		return
+
+
 func update(
 	pos: Vector3, id: String, _muted: bool, sheltered := false, report: Dictionary = {}
 ) -> void:
@@ -273,6 +291,8 @@ func update(
 		look = {"moon": 2, "rain": 0, "sun": 1}.get(report.look, look)
 	var place: String = report.get("place", "")
 	var road := place if place == "delta" or ROAD_LIGHT.has(place) else ""
+	if road and not island:
+		_road_crossing(road, pos.z)
 	var added := ground_weather.register_surfaces(environment.surfaces)
 	var island_day := pos.x > 400. and road.is_empty() and look == 1 and not sheltered
 	var grade_changed := _island_day != island_day or previous_weight != neighbor_weight or previous_neighbor != neighbor
@@ -296,7 +316,7 @@ func update(
 	if report:
 		var palette: Array = ROAD_LIGHT.get(district, PALETTES.get(zone, []))
 		daylight.render(environment, zone, palette, pos, report, sheltered,
-				neighbor, PALETTES.get(neighbor, []), neighbor_weight, island)
+				neighbor, ROAD_LIGHT.get(neighbor, PALETTES.get(neighbor, [])), neighbor_weight, island)
 	if open_horizon:
 		environment.sky.fog_density = 1.
 	# Match the visible front, including explicit look overrides and the
@@ -410,14 +430,16 @@ func _skyline(refresh: bool) -> void:
 	var skyline := district if not district.is_empty() else active
 	var relief: Vector3 = SKYLINE.get(skyline, Vector3.RIGHT)
 	var tint: Vector3 = RIDGE_TINT.get(skyline, Vector3.ONE)
+	var snowline: float = SNOWLINE.get(skyline, 1.)
 	if neighbor_weight > 0.:
 		relief = relief.lerp(SKYLINE.get(neighbor, Vector3.RIGHT), neighbor_weight)
 		tint = tint.lerp(RIDGE_TINT.get(neighbor, Vector3.ONE), neighbor_weight)
+		snowline = lerpf(snowline, SNOWLINE.get(neighbor, 1.), neighbor_weight)
 	environment.backdrop.set_shader_parameter("reef_weight", reef)
 	environment.backdrop.set_shader_parameter("kiln_weight", influence("rook"))
 	environment.backdrop.set_shader_parameter("relief", relief)
 	environment.backdrop.set_shader_parameter("ridge_tint", tint)
-	environment.backdrop.set_shader_parameter("snowline", SNOWLINE.get(skyline, 1.))
+	environment.backdrop.set_shader_parameter("snowline", snowline)
 
 
 func change() -> void:
@@ -463,14 +485,16 @@ func _drift() -> void:
 	var size := Vector2(.052, .052)
 	var drift: Vector3 = MOTE_DRIFT.get(active, gravity)
 	var dimensions: Vector2 = MOTE_SIZE.get(active, size)
-	var tint := flecks.color
+	var road_tint := Color("ffce64") if environment.current == 1 else Color("52faff")
+	var tint := road_tint if district else flecks.color
 	if PALETTES.has(active):
 		flecks.show()
 		tint = Color(PALETTES[active][3])
 	if neighbor_weight > 0.:
 		drift = drift.lerp(MOTE_DRIFT.get(neighbor, gravity), neighbor_weight)
 		dimensions = dimensions.lerp(MOTE_SIZE.get(neighbor, size), neighbor_weight)
-		tint = tint.lerp(Color(PALETTES[neighbor][3]), neighbor_weight)
+		var adjacent := road_tint if neighbor in ROAD_LIGHT else Color(PALETTES[neighbor][3])
+		tint = tint.lerp(adjacent, neighbor_weight)
 	flecks.gravity = drift
 	flecks.color = tint
 	dust.set_shader_parameter("mote_size", dimensions / flecks.mesh.size)

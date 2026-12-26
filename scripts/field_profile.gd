@@ -20,7 +20,8 @@ var _deck_stride := OS.get_environment("FIELD_DECK_STRIDE") == "1"
 var _landings := _deck_stride or OS.get_environment("FIELD_LANDINGS") == "1"
 var _paving := _landings or OS.get_environment("FIELD_PAVING") == "1"
 var _deck_walk := _deck_stride or OS.get_environment("FIELD_DECK_WALK") == "1"
-var _track_weather := _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
+var _road_seams := OS.get_environment("FIELD_ROAD_SEAMS") == "1"
+var _track_weather := _road_seams or _facades or _paving or OS.get_environment("FIELD_TRACK_WEATHER") == "1"
 var _tracks := _track_weather or OS.get_environment("FIELD_TRACKS") == "1"
 var _tide_clock := int(OS.get_environment("FIELD_TIDE_CLOCK")) if OS.has_environment("FIELD_TIDE_CLOCK") else -1
 var _sigils := OS.get_environment("FIELD_SIGILS") == "1"
@@ -664,7 +665,8 @@ func _tour() -> void:
 		_landings = _deck_stride or "landings=1" in flags
 		_paving = _landings or "paving=1" in flags
 		_deck_walk = _deck_stride or "deck_walk=1" in flags
-		_track_weather = _facades or _paving or "track_weather=1" in flags
+		_road_seams = "road_seams=1" in flags
+		_track_weather = _road_seams or _facades or _paving or "track_weather=1" in flags
 		_tracks = _track_weather or "tracks=1" in flags
 		_sigils = "sigils=1" in flags
 		_causeways = "causeways=1" in flags
@@ -711,7 +713,7 @@ func _tour() -> void:
 			for flag in flags:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
-	elif not _banks and OS.has_environment("FIELD_CLIMATE_FRONTS"):
+	elif not _banks and not _road_seams and OS.has_environment("FIELD_CLIMATE_FRONTS"):
 		var fronts = JSON.parse_string(OS.get_environment("FIELD_CLIMATE_FRONTS"))
 		if not fronts is Dictionary or game.world.origins.any(func(zone): return not fronts.get(zone.id)):
 			push_error("Missing regional weather for the native climate study")
@@ -3240,6 +3242,13 @@ func _beyond_study() -> void:
 			_failed = true
 			push_error("Expected five roadside hearths")
 			return
+	elif _road_seams:
+		anchors = {
+			"brine_200": Vector2(0, 199.95), "rowan_200": Vector2(0, 200.05),
+			"rowan_280": Vector2(-21, 279.95), "clinker_280": Vector2(-21, 280.05),
+			"clinker_360": Vector2(19, 359.95), "rime_360": Vector2(19, 360.05),
+			"rime_448": Vector2(0, 447.95), "delta_448": Vector2(0, 448.05),
+		}
 	elif _tracks:
 		anchors = {
 			"brine": Vector2(36, 160), "rowan": Vector2(28, 240), "clinker": Vector2(43, 320),
@@ -3263,7 +3272,7 @@ func _beyond_study() -> void:
 			packet.lights = 0
 		if _galleries:
 			packet.available = [galleries[place].id]
-		var district := place.get_slice("_", 0) if _road_doors else place
+		var district := place.get_slice("_", 0) if _road_doors or _road_seams else place
 		packet.sky.place = "vale" if _caverns or place in ["vault", "court"] or anchor.x > 400. else district
 		packet.sky.look = "sun"
 		packet.sky.minute = 720
@@ -3310,6 +3319,8 @@ func _beyond_study() -> void:
 			continue
 		var target := Vector3(anchor.x, game.center.y + .93, anchor.y)
 		var angles := ["wide", "near"]
+		if _road_seams:
+			target = Vector3(anchor.x, 1.1, roundf(anchor.y))
 		if _facades or _paving:
 			target = fronts[place]
 			angles = ["near"]
@@ -3401,7 +3412,15 @@ func _beyond_study() -> void:
 			report.look = "auto"
 			report.day = int(report.get("day", 1)) + 1
 			report.change = 840
+			if _road_seams:
+				report.day = 1
+				report.minute = 480
 			report.weather = {"fenn": "Swell", "clinker": "Ash", "rime": "Snow", "rowan": "Rain"}.get(district, "Storm")
+			if _road_seams:
+				report.road_fronts = {}
+				for road in ["brine", "rowan", "clinker", "rime", "delta"]:
+					report.road_fronts[road] = game.world.almanac.places[road].weather[3]
+				report.weather = report.road_fronts[district]
 			game.climate.update(game.center, "", true, false, report)
 			if walker:
 				for frame in 12:

@@ -164,8 +164,9 @@ const landings = deckStride || process.env.FIELD_LANDINGS === "1";
 const deckWalk = deckStride || process.env.FIELD_DECK_WALK === "1";
 const paving = deckWalk || landings || process.env.FIELD_PAVING === "1";
 const roadDoors = process.env.FIELD_ROAD_DOORS === "1";
+const roadSeams = process.env.FIELD_ROAD_SEAMS === "1";
 const trackWeather =
-  paving || roadDoors || process.env.FIELD_TRACK_WEATHER === "1";
+  roadSeams || paving || roadDoors || process.env.FIELD_TRACK_WEATHER === "1";
 const tracks = trackWeather || process.env.FIELD_TRACKS === "1";
 const causeways = process.env.FIELD_CAUSEWAYS === "1";
 const confluence = causeways || process.env.FIELD_CONFLUENCE === "1";
@@ -405,6 +406,17 @@ async function climateFronts() {
       oren: "Storm",
       brin: "Storm",
     };
+  if (roadSeams)
+    return {
+      brine_200: "Breeze",
+      rowan_200: "Rain",
+      rowan_280: "Rain",
+      clinker_280: "Ash",
+      clinker_360: "Ash",
+      rime_360: "Snow",
+      rime_448: "Snow",
+      delta_448: "Storm",
+    };
   if (trackWeather)
     return {
       brine: "Storm",
@@ -628,6 +640,7 @@ function surfaceLuma([width, height, x, y], browserFile, nativeFile) {
 }
 
 function compareExposure(keys, report, prefix) {
+  const roadLight = new Map();
   const failures = [];
   const starterViews =
     !pairedClimate && !booths && process.env.FIELD_RIDGES !== "1";
@@ -637,6 +650,23 @@ function compareExposure(keys, report, prefix) {
     const nativeFile = prefix + "-" + key + ".png";
     const browserPixels = climateLuma(browserFile);
     const nativePixels = climateLuma(nativeFile);
+    if (roadSeams && !key.endsWith("-weather")) {
+      const boundary = key.split("_")[1];
+      for (const [renderer, pixels] of [
+        ["Chrome", browserPixels],
+        ["Metal", nativePixels],
+      ]) {
+        const name = renderer + " " + boundary;
+        const mean =
+          pixels.reduce((total, pixel) => total + pixel, 0) / pixels.length;
+        if (roadLight.has(name)) {
+          const shift = Math.abs(roadLight.get(name) - mean);
+          if (shift > 5)
+            failures.push(name + " brightness changed by " + shift.toFixed(2));
+          roadLight.delete(name);
+        } else roadLight.set(name, mean);
+      }
+    }
     const pixelError =
       browserPixels.reduce(
         (sum, value, i) => sum + Math.abs(value - nativePixels[i]),
@@ -702,6 +732,7 @@ function compareExposure(keys, report, prefix) {
     if (gap > medianLimit)
       failures.push(key + " median gap " + gap + " exceeds " + medianLimit);
   }
+  if (roadLight.size) failures.push("unpaired road lights");
   if (failures.length)
     throw Error("Check browser exposure in " + failures.join(", "));
 }
@@ -714,6 +745,7 @@ function climateKeys(fronts) {
 }
 
 function checkClimate(views, fronts) {
+  const roadCameras = new Map();
   for (const [place, front] of Object.entries(fronts)) {
     let baseline;
     for (const view of climateViews) {
@@ -723,16 +755,23 @@ function checkClimate(views, fronts) {
       if (confluence && (sample.tide_clock ?? -1) !== tideClock)
         throw Error("Mismatched tide clock at " + key);
       const pose = JSON.stringify(checkView(key, sample, sample.layered));
+      if (roadSeams) {
+        const boundary = key.split("_")[1];
+        if (roadCameras.has(boundary) && roadCameras.get(boundary) !== pose)
+          throw Error("Camera moved across road boundary " + boundary);
+        roadCameras.set(boundary, pose);
+      }
       baseline ??= pose;
-      const district = roadDoors
-        ? place.split("_")[0]
-        : confluence
-          ? islandClimates.get(place)[view]
-          : caverns
-            ? place === "hound" || (wards && !place.startsWith("amber_lock_"))
-              ? "court"
-              : "vault"
-            : place;
+      const district =
+        roadDoors || roadSeams
+          ? place.split("_")[0]
+          : confluence
+            ? islandClimates.get(place)[view]
+            : caverns
+              ? place === "hound" || (wards && !place.startsWith("amber_lock_"))
+                ? "court"
+                : "vault"
+              : place;
       const clear = district === "fenn" ? "Clear tide" : "Fair";
       if (
         ((pairedClimate && !paving && !roadDoors) ||
@@ -750,7 +789,8 @@ function checkClimate(views, fronts) {
           (view === "weather" || (beyond && !trackWeather && !confluence)
             ? front
             : clear) ||
-        sample.hour !== (view === "moon" ? 22 : 12) ||
+        sample.hour !==
+          (view === "moon" ? 22 : roadSeams && view === "weather" ? 8 : 12) ||
         sample.far !== 42 ||
         !(sample.calls > 0) ||
         !(sample.sun > 0)
@@ -1716,6 +1756,7 @@ async function capture(dir) {
         (beyond ? "&beyond=1" : "") +
         (hearths ? "&hearths=1" : "") +
         (foothills ? "&foothills=1" : "") +
+        (roadSeams ? "&road_seams=1" : "") +
         (tracks ? "&tracks=1" : "") +
         (caverns ? "&caverns=" + process.env.FIELD_CAVERNS : "") +
         (confluence ? "&confluence=1" : "") +

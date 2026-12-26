@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"maps"
 	"path/filepath"
 	"testing"
 )
@@ -44,6 +46,61 @@ func TestAlmanacClock(t *testing.T) {
 		t.Fatal("resting outside shelter")
 	}
 }
+
+func TestAlmanacRoadFronts(t *testing.T) {
+	f := fresh(t)
+	fronts := func() (skyReport, map[string]string) {
+		t.Helper()
+		v := f.skyReport()
+		raw, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var wire map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &wire); err != nil {
+			t.Fatal(err)
+		}
+		payload, present := wire["road_fronts"]
+		if !present {
+			return v, nil
+		}
+		var current map[string]string
+		if err := json.Unmarshal(payload, &current); err != nil || current == nil {
+			t.Fatalf("invalid road_fronts %s", payload)
+		}
+		return v, current
+	}
+	f.SkyLook = "sun"
+	places := []string{"brine", "rowan", "clinker", "rime", "delta"}
+	for _, moment := range []struct{ clock, slot int }{
+		{8 * 60, 3}, {23*60 - 1, 7}, {23 * 60, 0}, {24 * 60, 1}, {32 * 60, 4},
+	} {
+		f.RestMinutes = moment.clock - 8*60
+		want := make(map[string]string)
+		for _, place := range places {
+			want[place] = f.almanac.Places[place].Weather[moment.slot]
+		}
+		for _, place := range places {
+			f.warp(f.almanac.Places[place].center)
+			v, got := fronts()
+			if v.Place != place || v.Weather != want[place] || !maps.Equal(got, want) {
+				t.Fatalf("clock %d at %s: got %s %s %v, want %v", moment.clock, place, v.Place, v.Weather, got, want)
+			}
+		}
+	}
+	for _, pos := range []point{f.place("camp").point, {199, -100}, {480, -120}} {
+		f.warp(pos)
+		if v, got := fronts(); got != nil {
+			t.Fatalf("unexpected road fronts at %s %v: %v", v.Place, pos, got)
+		}
+	}
+	f.warp(f.place("camp").point)
+	pulse(f, fieldCommand{Action: "story:fenn"})
+	if v, got := fronts(); v.Place != "fenn" || got != nil {
+		t.Fatalf("homeland sky: %s %v", v.Place, got)
+	}
+}
+
 func TestAlmanacFieldNotes(t *testing.T) {
 	for id, h := range fresh(t).almanac.Places {
 		t.Run(id, func(t *testing.T) {

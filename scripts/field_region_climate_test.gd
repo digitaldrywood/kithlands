@@ -285,6 +285,64 @@ func _lighting_at(climate: Climate, packet: Dictionary, at: Vector3, id := "") -
 	}
 
 
+func _road_light(climate: Climate, point: Vector3, place: String, look: String, front: String) -> Dictionary:
+	var packet := {"minute": 480, "look": look, "place": place, "weather": front}
+	var sample := _lighting_at(climate, packet, point)
+	var fog: Color = climate.environment.sky.fog_light_color
+	sample.fog = Vector3(fog.r, fog.g, fog.b)
+	sample.snowline = Vector3.ONE * climate.environment.backdrop.get_shader_parameter("snowline")
+	_check(climate.district == place, place + " wrong ground district")
+	if look == "auto":
+		_check(climate.daylight.key[2] == front, place + " changed local front")
+	return sample
+
+
+func _check_road_crossings(climate: Climate, book: Dictionary) -> void:
+	var places := ["brine", "rowan", "clinker", "rime", "delta"]
+	var crossings := [Vector3(0, 0, 200), Vector3(-21, 0, 280), Vector3(19, 0, 360), Vector3(0, 0, 448)]
+	for i in crossings.size():
+		var start: String = places[i]
+		var finish: String = places[i + 1]
+		for minute in [480, 1320]:
+			for pair in [["Breeze", "Rain"], ["Snow", "Storm"], ["Mist", "Ash"]]:
+				var fronts := {start: pair[0], finish: pair[1]}
+				var packet := {"minute": minute, "look": "auto", "road_fronts": fronts}
+				var prior := {}
+				for side in [start, finish, start]:
+					packet.place = side
+					packet.weather = fronts[side]
+					var sample := _lighting_at(climate, packet, crossings[i])
+					_check(climate.daylight.key[2] == fronts[side], side + " lost local weather")
+					if not prior.is_empty():
+						for key in ["sun", "ambient", "energy"]:
+							_check(sample[key].distance_to(prior[key]) < .0001, side + " changed cloud light " + key)
+					prior = sample
+		for look in ["sun", "moon", "rain", "auto"]:
+			var references := {}
+			for place in [start, finish]:
+				var front: String = book.places[place].weather[3]
+				references[front] = [
+					_road_light(climate, crossings[i] + Vector3.FORWARD * 20., start, look, front),
+					_road_light(climate, crossings[i] + Vector3.BACK * 20., finish, look, front)
+				]
+			for direction in [1., -1.]:
+				for distance in [-20., -16., -12., -8., -4., -.05, .05, 4., 8., 12., 16., 20.]:
+					var offset: float = direction * distance
+					var place := start if offset < 0. else finish
+					var front: String = book.places[place].weather[3]
+					var sample := _road_light(climate, crossings[i] + Vector3.BACK * offset, place, look, front)
+					var label := "%s %s %s m" % [place, look, offset]
+					if absf(offset) >= 16.:
+						_check(climate.neighbor_weight == 0., label + " neighboring light leaked")
+						_check_ridge(climate, place, label)
+					var weight := smoothstep(-16., 16., offset)
+					for key in sample:
+						var ends: Array = references[front]
+						var goal: Variant = ends[0][key].lerp(ends[1][key], weight)
+						_check(sample[key].distance_to(goal) < .0001, label + " discontinuous " + key)
+	print("Checked four Far Roads crossings both ways in sun, moonlight, rain and 08:00 weather")
+
+
 func _check_caverns(climate: Climate) -> void:
 	for at in [Vector3(243, 0, 0), Vector3(246, 0, -150), Vector3(350, 0, -38)]:
 		var reference := {}
@@ -959,6 +1017,7 @@ func _run() -> void:
 	_check(samples == count * 8, "Missed regional weather samples")
 	_check_caverns(climate)
 	_check_crossings(climate, region.materials.fenn)
+	_check_road_crossings(climate, book)
 	_check_streamed_weather(climate, region, book)
 	climate.free()
 	weather.free()

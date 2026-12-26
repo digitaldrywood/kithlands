@@ -15,6 +15,7 @@ import (
 type almanac struct {
 	Traditions traditionBook `json:"traditions"`
 	rounds     roundBook
+	roadFronts [8]map[string]string
 	Circles    map[string]streetCircle `json:"circles"`
 	Reward     int                     `json:"reward"`
 	Watches    []watchPeriod           `json:"watches"`
@@ -45,22 +46,23 @@ type calendar struct {
 	Sightings     []string             `json:"sightings,omitempty"`
 }
 type skyReport struct {
-	Openings   []string       `json:"openings,omitempty"`
-	Work       *workVisit     `json:"work,omitempty"`
-	Instructor *roundView     `json:"instructor,omitempty"`
-	Day        int            `json:"day"`
-	Minute     int            `json:"minute"`
-	Watch      int            `json:"watch"`
-	Place      string         `json:"place"`
-	Weather    string         `json:"weather"`
-	Next       string         `json:"next"`
-	Change     int            `json:"change"`
-	Look       string         `json:"look"`
-	Shelter    bool           `json:"shelter"`
-	Gather     bool           `json:"gather,omitempty"`
-	Mementos   map[string]int `json:"mementos,omitempty"`
-	Present    bool           `json:"present"`
-	Seen       []string       `json:"seen"`
+	Openings   []string          `json:"openings,omitempty"`
+	Work       *workVisit        `json:"work,omitempty"`
+	Instructor *roundView        `json:"instructor,omitempty"`
+	Day        int               `json:"day"`
+	Minute     int               `json:"minute"`
+	Watch      int               `json:"watch"`
+	Place      string            `json:"place"`
+	Weather    string            `json:"weather"`
+	RoadFronts map[string]string `json:"road_fronts,omitempty"`
+	Next       string            `json:"next"`
+	Change     int               `json:"change"`
+	Look       string            `json:"look"`
+	Shelter    bool              `json:"shelter"`
+	Gather     bool              `json:"gather,omitempty"`
+	Mementos   map[string]int    `json:"mementos,omitempty"`
+	Present    bool              `json:"present"`
+	Seen       []string          `json:"seen"`
 }
 
 func (f *fieldSession) initAlmanac(dir string) error {
@@ -89,7 +91,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 	}
 	for id, center := range centers {
 		h := a.Places[id]
-		if h.Name == "" || h.Animal == "" || h.Note == "" || h.Hint == "" || h.Watch < 0 || h.Watch >= len(a.Watches) || len(h.Weather) != 8 || !slices.Contains([]string{"Hare", "Newt", "Crab", "Fox"}, h.Model) {
+		if h.Name == "" || h.Animal == "" || h.Note == "" || h.Hint == "" || h.Watch < 0 || h.Watch >= len(a.Watches) || len(h.Weather) != len(a.roadFronts) || !slices.Contains([]string{"Hare", "Newt", "Crab", "Fox"}, h.Model) {
 			return fmt.Errorf("invalid habitat %s", id)
 		}
 		for _, sky := range h.Weather {
@@ -99,6 +101,14 @@ func (f *fieldSession) initAlmanac(dir string) error {
 		}
 		h.center, h.Meeting = center.point, center.Name
 		a.Places[id] = h
+	}
+	for slot := range f.almanac.roadFronts {
+		fronts := make(map[string]string, len(f.wild.Regions)+1)
+		for _, region := range f.wild.Regions {
+			fronts[region.ID] = a.Places[region.ID].Weather[slot]
+		}
+		fronts["delta"] = a.Places["delta"].Weather[slot]
+		f.almanac.roadFronts[slot] = fronts
 	}
 	// Stable content travels with the initial world, not every movement frame.
 	var raw map[string]json.RawMessage
@@ -153,6 +163,7 @@ func (f *fieldSession) skyReport() skyReport {
 	total := 8*60 + int(min(f.Elapsed, 1<<29)) + f.RestMinutes
 	day, minute := total/1440, total%1440
 	id := f.homelandID()
+	onRoad := false
 	if id == "" {
 		id = "vale"
 		if f.wild.Delta.Sunwash.inside(f.anchor()) {
@@ -167,6 +178,7 @@ func (f *fieldSession) skyReport() skyReport {
 				}
 			}
 		}
+		onRoad = id != "vale"
 	}
 	h := f.almanac.Places[id]
 	w := len(f.almanac.Watches) - 1
@@ -177,8 +189,8 @@ func (f *fieldSession) skyReport() skyReport {
 	}
 	// Regional fronts move every three hours. A day shifts the pattern
 	// independently of the time of day, with the next front crossing midnight.
-	forecast := func(clock int) string {
-		return h.Weather[((clock+60)/180+clock/1440)%len(h.Weather)]
+	weatherSlot := func(clock int) int {
+		return ((clock+60)/180 + clock/1440) % len(h.Weather)
 	}
 	next := (total+60)/180*180 + 120
 	if boundary := (day + 1) * 1440; next > boundary {
@@ -201,11 +213,15 @@ func (f *fieldSession) skyReport() skyReport {
 			shelter = f.anchor().dist(cot.point) <= 3.3 && f.mesh.clear(f.anchor(), cot.point)
 		}
 	}
+	slot := weatherSlot(total)
 	out := skyReport{
 		Day: day + 1, Minute: minute, Watch: w, Place: id,
-		Weather: forecast(total), Next: forecast(next), Change: next % 1440, Look: f.SkyLook,
+		Weather: h.Weather[slot], Next: h.Weather[weatherSlot(next)], Change: next % 1440, Look: f.SkyLook,
 		Shelter: shelter, Present: quiet && near && h.Watch == w, Seen: f.Sightings,
 		Gather: quiet && near, Mementos: f.Recollections,
+	}
+	if onRoad {
+		out.RoadFronts = f.almanac.roadFronts[slot]
 	}
 	f.reportRound(&out, quiet)
 	f.reportTradition(&out)
