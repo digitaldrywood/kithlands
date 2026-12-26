@@ -50,8 +50,14 @@ type patrolStrike struct {
 }
 
 type patrolTrap struct {
+	BraceBelow       int    `json:"braceBelow,omitempty"`
+	BracePercent     int    `json:"bracePercent,omitempty"`
 	Cue              string `json:"cue,omitempty"`
 	Opener, FollowUp patrolStrike
+}
+
+func (t *patrolTrap) braced(e *foeState) bool {
+	return t != nil && t.BracePercent > 0 && e.Cast == t.FollowUp.Name && liveBlast(e) && e.HP*100 < e.MaxHP*t.BraceBelow
 }
 
 type patrol struct {
@@ -546,6 +552,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	bracedTraps       map[string]*patrolTrap
 	restoredMessage   string
 	explored          map[mapCell]bool
 	vale              []fieldRect

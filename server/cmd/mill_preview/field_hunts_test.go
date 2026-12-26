@@ -280,6 +280,42 @@ func TestQuarryApproach(t *testing.T) {
 	}
 }
 
+func TestQuarryBrace(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(f.rules.Levels[3])
+	f.rest(&f.Progress)
+	index, e := f.liveFoe("mine")
+	f.warp(e.point.add(point{X: 1.5}))
+	f.Target = e.ID
+	f.advanceFoe(index, combatStep)
+	normal := f.strikeAmount(e, tank, 40, "attack", false)
+	f.advanceFoe(index, e.Remaining+.01)
+	e.HP = e.MaxHP/4 + 1
+	if f.strikeAmount(e, tank, 40, "attack", false) != normal || strings.Contains(f.frame(false).Enemies[index].CastWarning, "Braced") {
+		t.Fatal("braced above the last quarter")
+	}
+	e.HP--
+	f = reloadOrders(t, f)
+	e = &f.Foes[index]
+	if e.Cast != "Rockslide" || !strings.Contains(f.frame(false).Enemies[index].CastWarning, "80%") {
+		t.Fatal("missing brace after reload", e.Cast)
+	}
+	braced := f.strikeAmount(e, tank, 40, "attack", false)
+	balance := f.talentBalance(tank)
+	late := f.strikeWithBalance(e, tank, 40, "attack", &balance, e.Remaining+combatStep)
+	if braced != (normal+2)/5 || late != normal {
+		t.Fatal("unexpected brace forecast", normal, braced, late)
+	}
+	before := e.HP
+	f.resolveHit(e, tank, 40, "link", "", false)
+	if before-e.HP != braced || f.stopCast(e) != "Rockslide" {
+		t.Fatal("brace failed to reduce damage during the slide", before, e.HP)
+	}
+	if f.strikeAmount(e, tank, 40, "attack", false) != normal {
+		t.Fatal("interrupt left the brace active")
+	}
+}
+
 func TestQuarryHoist(t *testing.T) {
 	for _, action := range []string{"interrupt", "guard", "dodge", "ignore", "stay", "hunt", "slate"} {
 		t.Run(action, func(t *testing.T) {

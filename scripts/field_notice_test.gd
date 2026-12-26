@@ -61,9 +61,14 @@ func _run() -> void:
 	assert(FOCUS.threat_warning(duel, party) == "")
 	assert(FOCUS.threat_warning({}, party) == "")
 	var inside := {"id": "thief", "cast": "Rockfall", "remaining": 1.5, "radius": 3., "impact_slots": 1}
+	assert(FOCUS.covered_strike(inside, .5))
+	assert(not FOCUS.covered_strike(inside, 1.5))
+	assert(not FOCUS.covered_strike(inside.merged({"exposed_slots": 1}), 0.))
+	assert(not FOCUS.covered_strike(inside.merged({"impact_slots": 3, "exposed_slots": 2}, true), 0.))
 	var outside := inside.duplicate()
 	outside.remaining = .7
 	outside.erase("impact_slots")
+	assert(not FOCUS.covered_strike(outside, 0.))
 	assert(FOCUS.clear_instruction(outside, "Keep moving") == "Outside the circle")
 	var safe := outside.merged({"opening_clear": true})
 	assert(FOCUS.clear_instruction(safe, "Wait for the stun") == "Wait for the stun")

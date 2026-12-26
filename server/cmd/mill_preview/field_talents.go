@@ -881,7 +881,11 @@ func (f *fieldSession) strikeWithBalance(e *foeState, i, amount int, kind string
 		add += f.talent(i, "close")
 	}
 	amount = f.damageAfterWeakness(amount, delay)
-	return amount + f.scaleTalent(i, strikeDamage, amount, add, balance)
+	amount += f.scaleTalent(i, strikeDamage, amount, add, balance)
+	if trap := f.bracedTraps[e.ID]; amount > 0 && trap.braced(e) && !expiresBeforeImpact(e.Remaining, delay) {
+		return max(1, (amount*(100-trap.BracePercent)+50)/100)
+	}
+	return amount
 }
 
 func (f *fieldSession) damageThreat(i, amount int) float64 {

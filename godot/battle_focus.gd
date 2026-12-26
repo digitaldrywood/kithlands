@@ -469,6 +469,14 @@ static func left_circle(previous: Dictionary, current: Dictionary, leader: int, 
 	return cleared or (int(previous.get("impact_slots", 0)) & slot) != 0
 
 
+static func covered_strike(foe: Dictionary, age: float) -> bool:
+	return (
+		foe.get("remaining", 0.) > age
+		and foe.get("impact_slots", 0) != 0
+		and foe.get("exposed_slots", 0) == 0
+	)
+
+
 static func clear_instruction(foe: Dictionary, warning: String) -> String:
 	if foe.get("opening_clear") and warning:
 		return warning
@@ -670,7 +678,14 @@ static func draw_notice(hud, warning: String = "") -> void:
 		(hud.cleared_circle or hud.foe.get("opening_clear", false))
 		and not other and not prompt and hud.foe.get("remaining", 0.) > hud.age
 	)
-	if clear:
+	if not other and not prompt and covered_strike(hud.foe, hud.age):
+		prompt = "Guarded  ·  Damage reduced"
+		for skill in hud.skills:
+			if skill.get("id") == "interrupt" and skill.get("learned", false):
+				prompt = "Guarded  ·  Save %s" % skill.name
+				break
+		text = "Move clear to avoid damage"
+	elif clear:
 		prompt = clear_instruction(hud.foe, warning)
 		text = "" if prompt == warning else warning
 	var lines := PackedStringArray()

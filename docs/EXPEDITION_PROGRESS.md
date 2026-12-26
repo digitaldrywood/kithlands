@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · The last quarter
+
+The Rigger used to die with 1.6 seconds still on the rockslide timer. He now [braces below a quarter of his health](proofs/expedition-brace-vbDtfkHN/rock2792Rockslide.webp) while the rocks are falling. He blocks 80% of incoming damage until the slide ends. [Daze breaks his stance](proofs/expedition-brace-vbDtfkHN/rock2792Daze.webp). Dodging or guarding the first cart prevents the slide entirely. No extra health, levels or drops were added.
+
+On seed 2048 Rowan (Alden), Rook and Mira took both rockslides using basic attacks. Minimum health through the quarry fell from 62% to 43%. The active trio avoided both and stayed above 87%. Both the active and slower parties killed the Queen without a wipe on the direct route. These results describe the ferry route with one party, not every possible build.
+
+The basic attack run wiped at the Queen with 1,029 of 1,972 boss health left. The retry used to spend Daze on a hit that Bulwark had already covered. On the same saved retry, [saving Daze](proofs/expedition-brace-vbDtfkHN/archer2794shot.webp) let the trio beat her. The replay driver now follows that warning after reclaiming and still reacts to lethal hits through guard. The hint leaves manual counters available. During the spirit walk, cooldowns run while enemies stay paused. On [reclaim near the Queen](proofs/expedition-brace-vbDtfkHN/archer2795shot.webp), the healer stays under player control, the tank stands between the healer and the Queen and the third hero takes the open flank when space permits.
+
+Run KITHLANDS_FERRY_VAULT=1 go test ./cmd/mill_preview -run '^TestNightFerryJourney$' -count=1 -v from server. TestQuarryBrace checks actual damage, interruption, delayed hits and save reload. TestGraveyardFront and TestGraveyardCooldowns cover protection, positions and cooldowns. TestHabitatIdentity now checks all four named guards and rejects repeated outfits. The browser views used staged saves and the normal combat commands. All 72 targeted Go tests, the Godot notice test, data validation, balance simulation, Go vet and nine Mac origin and reload checks passed. All seven deployed browser packs matched and the local development saves matched their backups.
+
 ## December 26 · Vault Ringer
 
 The Vault Ringer wears a split bronze bell. The same bell appears in his [target portrait](proofs/expedition-ringer-vbDtfkHN/portraits.webp). In native Metal he rocks back and nods forward for [False chime](proofs/expedition-ringer-vbDtfkHN/motion2768.webp) and twists further to one side for [Brass splinters](proofs/expedition-ringer-vbDtfkHN/motion2772.webp). These staged views show the actual actor at rest, during windup, on the downswing and after recovery. In Chrome the level five trio let the [windup](proofs/expedition-ringer-vbDtfkHN/archer2770shot.webp) and [strike](proofs/expedition-ringer-vbDtfkHN/archer2770nod.webp) play through to the [second warning](proofs/expedition-ringer-vbDtfkHN/archer2770wide.webp).

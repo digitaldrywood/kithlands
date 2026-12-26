@@ -182,6 +182,15 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			if trap.Opener.Name == trap.FollowUp.Name || len(spec.Phases) > 0 || spec.Release == "" {
 				return nil, fmt.Errorf("invalid patrol trap for %q", p.ID)
 			}
+			if trap.BracePercent < 0 || trap.BracePercent >= 100 || trap.BraceBelow < 0 || trap.BraceBelow > 100 || (trap.BracePercent == 0) != (trap.BraceBelow == 0) {
+				return nil, fmt.Errorf("invalid brace for %q", p.ID)
+			}
+			if trap.BracePercent > 0 {
+				if f.bracedTraps == nil {
+					f.bracedTraps = make(map[string]*patrolTrap)
+				}
+				f.bracedTraps[p.ID] = trap
+			}
 			for _, strike := range []patrolStrike{trap.Opener, trap.FollowUp} {
 				if strike.Impact < 0 || strike.Name == "" || strike.Warning == "" || strike.Windup <= 0 || strike.Radius <= 0 || strike.Name == spec.Cast {
 					return nil, fmt.Errorf("invalid patrol strike for %q", p.ID)
@@ -1063,6 +1072,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					e.CastWarning = trap.Opener.Warning
 				case trap.FollowUp.Name:
 					e.CastWarning = trap.FollowUp.Warning
+					if trap.braced(&e) {
+						e.CastWarning = fmt.Sprintf("Braced · Blocks %d%% · %s", trap.BracePercent, e.CastWarning)
+					}
 					if e.WindupCue == "acid" && e.Radius > trap.Opener.Radius {
 						e.SpillOrigin = trap.Opener.Radius
 					}

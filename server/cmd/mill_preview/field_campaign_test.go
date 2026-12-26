@@ -31,6 +31,7 @@ type campaign struct {
 	techniqueHits                             map[string]int
 	onlySkill                                 string
 	ignoreCounters, skipAncestry              bool
+	followGuardHint                           bool
 	counters                                  int
 	tankHits, tankHeals, tankBasics           int
 	aidCasts                                  int
@@ -340,6 +341,9 @@ func (c *campaign) fight() {
 	for _, e := range v.Enemies {
 		if e.ID == v.Target {
 			heavy = e.Remaining > 0
+			if c.followGuardHint && e.ImpactSlots != 0 && e.ExposedSlots == 0 {
+				heavy = false
+			}
 			break
 		}
 	}
@@ -700,7 +704,7 @@ func nightFerryJourney(t *testing.T, seed int64) {
 			crew.patrolQuests("mine")
 			crew.report("Quarry via ferry " + mode)
 			t.Logf("quarry %s counters=%d casts=%v hits=%v paired=%d", mode, crew.counters, crew.patrolCasts, crew.patrolImpacts, crew.f.Marks["paired:mine"])
-			if mode == "basic" && (crew.counters != 0 || crew.patrolImpacts["Slate sling"] < 2 || crew.patrolImpacts["Drop ore cart"] < 2) {
+			if mode == "basic" && (crew.counters != 0 || crew.patrolImpacts["Slate sling"] < 2 || crew.patrolImpacts["Drop ore cart"] < 2 || crew.patrolImpacts["Rockslide"] < 1) {
 				crew.fail("straight pursuit escaped the quarry warnings")
 			}
 			if crew.wipes != 0 || !crew.f.done("mine") || crew.f.done("watch") || crew.f.Marks["accepted:watch"] != 0 {
@@ -1356,6 +1360,7 @@ func (c *campaign) vaultFight(id string, basic bool) {
 			c.recoverParty("reclaim")
 			c.f.graveyards = true
 			c.companionsOnly = false
+			c.followGuardHint = true
 			c.report("Reclaimed at " + id)
 			c.turn("engage:" + id)
 			continue
