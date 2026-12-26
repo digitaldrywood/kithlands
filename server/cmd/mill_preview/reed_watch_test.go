@@ -605,6 +605,96 @@ func TestBrokenwatchSplit(t *testing.T) {
 	}
 }
 
+func TestBrokenwatchApproach(t *testing.T) {
+	for _, evade := range []bool{false, true} {
+		f := fresh(t)
+		f.Progress.XP = f.rules.Levels[4]
+		f.rest(&f.Progress)
+		e := f.foe("archer")
+		f.warp(e.point.add(point{X: -4.95}))
+		hp := f.Progress.HP[tank]
+		v := pulse(f, fieldCommand{Action: "engage:archer"})
+		if !liveBlast(e) || e.Cast != "Toll shot" || v.Party[tank].DodgeExit == nil {
+			t.Fatal("missing warning and escape route", e.Cast)
+		}
+		mark := point{e.AOEX, e.AOEZ}
+		if mark.dist(e.point) >= f.anchor().dist(e.point) || mark.dist(f.anchor()) > e.Radius {
+			t.Fatal("shot should cover the approach", f.anchor(), mark)
+		}
+		if evade {
+			pulse(f, fieldCommand{Go: true, point: *v.Party[tank].DodgeExit})
+		}
+		for range 25 {
+			if e.Cast != "Toll shot" {
+				break
+			}
+			pulse(f, fieldCommand{})
+		}
+		if evade {
+			if liveBlast(e) || e.Stun <= 0 || hp != f.Progress.HP[tank] {
+				t.Fatal("marked exit did not avoid the volley", f.anchor(), e.Cast)
+			}
+		} else if e.Cast != "Scattershot" || hp <= f.Progress.HP[tank] || (point{e.AOEX, e.AOEZ}) != mark {
+			t.Fatal("automatic pursuit bypassed both shots", f.anchor(), e.Cast, hp, f.Progress.HP[tank])
+		}
+	}
+}
+
+func TestBrokenwatchVolley(t *testing.T) {
+	for _, reply := range []string{"guard", "dodge", "interrupt", "moveLate", "ignore"} {
+		t.Run(reply, func(t *testing.T) {
+			f, i := patrolWindup(t, "archer")
+			e := &f.Foes[i]
+			center, radius := point{e.AOEX, e.AOEZ}, e.Radius
+			switch reply {
+			case "guard":
+				pulse(f, fieldCommand{Action: "guard"})
+				if f.Shield <= 0 {
+					t.Fatal("guard unavailable")
+				}
+			case "interrupt":
+				f.Members[tank] = e.point.add(point{Z: -1})
+				pulse(f, fieldCommand{Action: "interrupt"})
+				if e.Stun <= 0 || liveBlast(e) {
+					t.Fatal("interrupted shot remained active", f.Progress.Message)
+				}
+				return
+			case "dodge":
+				f.Members[tank].X += radius + 1
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if reply == "guard" || reply == "dodge" {
+				if liveBlast(e) {
+					t.Fatal("prevented shot started another volley")
+				}
+				return
+			}
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			view := f.frame(false).Enemies[i]
+			if !liveBlast(e) || e.Cast != "Scattershot" || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != center || view.CastWarning == "" || view.WindupCue == "" || view.ExposedSlots != 1 {
+				t.Fatal("lost the second warning", view.Cast, view.CastWarning, view.WindupCue)
+			}
+			if reply == "moveLate" {
+				f.Members[tank].X += e.Radius + 1
+				if !f.frame(false).Enemies[i].OpeningClear {
+					t.Fatal("leaving the second ring did not clear the warning")
+				}
+			}
+			hp := f.Progress.HP[tank]
+			f.advanceFoe(i, e.Remaining+.01)
+			if liveBlast(e) || (hp > f.Progress.HP[tank]) != (reply == "ignore") {
+				t.Fatal("unexpected final volley result", hp, f.Progress.HP[tank], e.Cast)
+			}
+			if !slices.ContainsFunc(f.events, func(event fieldEvent) bool {
+				return event.Kind == "rupture" && event.Actor == e.ID && event.Label == view.WindupCue && event.Radius == view.Radius
+			}) {
+				t.Fatal("missing second release")
+			}
+		})
+	}
+}
+
 func TestBrokenwatchSidestep(t *testing.T) {
 	for _, id := range []string{"archer", "watch"} {
 		for _, dodge := range []bool{false, true} {

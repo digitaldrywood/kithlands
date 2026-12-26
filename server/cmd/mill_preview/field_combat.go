@@ -953,7 +953,8 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			release = p.Opener.Release
 		}
 		trapStrike := p.Trap != nil && (cast == p.Trap.Opener.Name || cast == p.Trap.FollowUp.Name)
-		if release != "" && cast != spec.Cast && !opening && !trapStrike && len(f.rules.Foes[e.Kind].Phases) == 0 {
+		followUp := p.Opener != nil && p.FollowUp != nil && cast == p.FollowUp.Name
+		if release != "" && cast != spec.Cast && !opening && !trapStrike && !followUp && len(f.rules.Foes[e.Kind].Phases) == 0 {
 			release = ""
 		}
 		// Resolve the announced cast even if damage crossed a health
@@ -1069,8 +1070,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			e.Stun = p.Opener.Recovery
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
-		} else if trapStrike && cast == p.Trap.Opener.Name && exposed > 0 {
-			s := p.Trap.FollowUp
+		} else if s := p.nextStrike(cast); s != nil && exposed > 0 {
 			f.markCast(e, s.Name, s.Windup, s.Radius, center)
 		} else if native != nil {
 			f.finishNative(e, native, cast, caught, damage)
@@ -1090,7 +1090,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		if s := p.Opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
-			f.markCast(e, s.Name, s.Windup, s.Radius, pos)
+			center := pos
+			if p.AimInside > 0 {
+				center = pos.toward(e.point, min(p.AimInside, max(0, e.dist(pos)-3)))
+			}
+			f.markCast(e, s.Name, s.Windup, s.Radius, center)
 			return
 		}
 		if e.Hits == 0 && p.Trap != nil && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {

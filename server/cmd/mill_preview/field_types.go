@@ -52,10 +52,12 @@ type patrolTrap struct {
 }
 
 type patrol struct {
-	Trap          *patrolTrap  `json:"trap,omitempty"`
-	Name          string       `json:"name,omitempty"`
-	Livery        string       `json:"livery,omitempty"`
-	Opener        *storyStrike `json:"opener,omitempty"`
+	AimInside     float64       `json:"aimInside,omitempty"`
+	FollowUp      *patrolStrike `json:"followUp,omitempty"`
+	Trap          *patrolTrap   `json:"trap,omitempty"`
+	Name          string        `json:"name,omitempty"`
+	Livery        string        `json:"livery,omitempty"`
+	Opener        *storyStrike  `json:"opener,omitempty"`
 	storyGuardian bool
 	Group         string `json:"group,omitempty"`
 	point
@@ -64,6 +66,16 @@ type patrol struct {
 	Level int     `json:"level"`
 	ToX   float64 `json:"to_x"`
 	ToZ   float64 `json:"to_z"`
+}
+
+func (p patrol) nextStrike(cast string) *patrolStrike {
+	if p.Trap != nil && cast == p.Trap.Opener.Name {
+		return &p.Trap.FollowUp
+	}
+	if p.Opener != nil && cast == p.Opener.Name {
+		return p.FollowUp
+	}
+	return nil
 }
 
 type questApproach struct {

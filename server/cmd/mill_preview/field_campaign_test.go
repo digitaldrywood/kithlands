@@ -15,6 +15,8 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	patrolCasts                               map[string]int
+	patrolImpacts                             map[string]int
 	dodgeWarnings                             bool
 	guardian                                  *guardianTrial
 	walkQuests, collectNearby                 bool
@@ -97,11 +99,24 @@ func (c *campaign) input(cmd fieldCommand) {
 	}
 	// Count each new windup once, even if it spans many snapshots.
 	for i, next := range v.Enemies {
+		if c.patrolCasts != nil && next.Remaining > 0 && (i >= len(c.v.Enemies) || c.v.Enemies[i].ID != next.ID || c.v.Enemies[i].Cast != next.Cast) {
+			c.patrolCasts[next.Cast]++
+		}
 		if next.Cast != c.f.rules.Resonance.Name {
 			continue
 		}
 		if i >= len(c.v.Enemies) || c.v.Enemies[i].ID != next.ID || c.v.Enemies[i].Cast != next.Cast {
 			c.aftershocks++
+		}
+	}
+	if c.patrolCasts != nil {
+		for _, prev := range c.v.Enemies {
+			if prev.Remaining <= 0 {
+				continue
+			}
+			if next := slices.IndexFunc(v.Enemies, func(e fieldEnemy) bool { return e.ID == prev.ID }); next < 0 || v.Enemies[next].Cast != prev.Cast {
+				c.t.Logf("Cast ended %s %s %.2fs remaining, %d HP, %d at risk", prev.ID, prev.Cast, prev.Remaining, prev.HP, prev.ExposedSlots)
+			}
 		}
 	}
 	for _, hit := range v.Events {
@@ -129,6 +144,9 @@ func (c *campaign) input(cmd fieldCommand) {
 			}
 			// Count damage per victim on resolved late guardian warnings.
 			// This includes blocked blows and excludes clean dodges.
+			if c.patrolImpacts != nil && hit.Amount > 0 {
+				c.patrolImpacts[previous.Cast]++
+			}
 			if c.f.resonant(&foeState{fieldEnemy: previous}, c.f.combatSpec(previous)) {
 				c.guardianHits++
 				c.guardianDamage += hit.Amount
@@ -272,6 +290,10 @@ func (c *campaign) fight() {
 	basicsOnly := c.soloBasics || (c.companionsOnly && v.Combat && len(v.Party) == 3)
 	if c.dodgeWarnings && !basicsOnly && len(v.Party) == 1 {
 		defer c.catchBreath()
+		if v.Party[0].Impact <= 0 && slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool { return e.OpeningClear }) {
+			c.tick("")
+			return
+		}
 		if v.Remaining <= 0 {
 			for _, skill := range v.Skills {
 				if skill.Counter {
@@ -595,6 +617,7 @@ func TestFounderDroverRoad(t *testing.T) {
 			p.dodgeWarnings = size == 1 && !stationary
 			p.soloBasics = passive && size == 1
 			p.companionsOnly = passive && size == 3
+			p.patrolCasts, p.patrolImpacts = map[string]int{}, map[string]int{}
 			leads := map[string]string{"watch": "waterline", "drovers": "mine"}
 			for _, id := range []string{"letter", "watch", "waterline", "drovers", "mine", "levy"} {
 				if p.f.Marks["accepted:"+id] != 0 {
@@ -617,6 +640,9 @@ func TestFounderDroverRoad(t *testing.T) {
 				if !p.f.done(id) || p.f.Progress.Size != size || lead != "" && p.f.Pinned != lead {
 					p.fail("lost " + route + " route after " + id)
 				}
+				t.Logf("%s warnings %v damaging hits %v", id, p.patrolCasts, p.patrolImpacts)
+				clear(p.patrolCasts)
+				clear(p.patrolImpacts)
 				t.Logf("%s %s %s level %d gold %d encounters %d kills %d piles %d coins-only %d pickups %d wipes %d", route, d.ID, id, p.f.level(), p.f.Gold, p.encounters, p.kills, p.droppedPiles, p.coinsOnly, p.pilesTaken, p.wipes)
 			}
 		})

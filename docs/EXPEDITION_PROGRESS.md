@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 26 · Covering the toll road
+
+The archer at Copper turn used to aim where the tank started walking. The basic attack order carried Alden clear on all three attempts. [Toll shot](proofs/expedition-toll-vbDtfkHN/shot.webp) now covers the approach for 1.85 seconds. A clean sidestep stuns the shooter. Guard or interrupt to prevent [Scattershot](proofs/expedition-toll-vbDtfkHN/scatter.webp). If anyone takes the first hit unguarded, the second ring widens around the original mark and lands 1.65 seconds later. The Chrome captures used a staged level five trio and Enter to pursue. Alden fell from 59 to 38 HP on the first hit.
+
+Using seed 2048, automatic companions and basic attacks took three hits from each shot at Copper turn. Active play took one opening hit and prevented every follow-up. The active trio finished the six quests in 39 encounters with 68% minimum health. The passive trio finished in 42 with 38%. At the two-guard crossing the unattended party fell in 57 ticks. One counter kept everyone standing at 51% minimum health. Neither enemy changes level with the party.
+
+Rook initially died on the solo route. The test controller reached the marked exit, immediately walked back into the volley to attack, then met the other guard with six HP. Waiting for the visible warning to expire before pursuing kept all nine solo founders alive across 333 encounters. Run KITHLANDS_DROVER=all go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v from server. Use party or party:passive for the trio. TestBrokenwatchApproach and TestBrokenwatchVolley cover pursuit, movement, guard, interrupt, late escape and reloading the second ring.
+
+The older full suite also found that TestRangedDefenseThreat stopped before the lookout fired an ordinary shot. It now checks that the opening area strike earns no defensive threat before testing the ranged reply. Both that test and TestLegacySprigDrops passed on rerun. The normal and relaxed campaigns reached Confluence in 164 and 170 encounters without a knockout. Nine Mac creation and reload checks, make validate-data, make balance-sim and go vet ./cmd/mill_preview passed.
+
+A separate simulation halved early ordinary kill XP for trios after the level adjustment. Both parties entered The second toll at level five and finished at six instead of entering at six and finishing at seven. The active party ended at 459 XP and the passive party at 443 XP. This experiment has not changed live experience awards.
+
 ## December 26 · Reading the quarry patrol
 
 From the [western approach](proofs/expedition-lookouts-vbDtfkHN/approach.webp), selecting the Hoist Rigger showed “Both in one fight” with one possible assist. The target panel uses the existing patrol warning. A blocked sightline or a guard moving away can change the pull. The regular tracker still counts four separate defeats. [Red feathers](proofs/expedition-lookouts-vbDtfkHN/sling.webp) identify the sling and a [brass lamp](proofs/expedition-lookouts-vbDtfkHN/cart.webp) identifies the falling cart. These are isolated level five Chrome captures with staged guard positions. The [Godot pose study](proofs/expedition-lookouts-vbDtfkHN/guards.webp) uses the same Blender meshes.

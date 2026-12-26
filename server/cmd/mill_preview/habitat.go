@@ -171,8 +171,12 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool
 		} else if h.Motion == "vent" && e.Cast == h.Pulse.Name {
 			warning = h.Pulse.Warning
 		}
-	} else if s := f.currentPatrol(i).Opener; s != nil && e.Cast == s.Name {
-		warning, travel = s.Warning, s.Travel
+	} else if p := f.currentPatrol(i); p.Opener != nil {
+		if e.Cast == p.Opener.Name {
+			warning, travel = p.Opener.Warning, p.Opener.Travel
+		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
+			warning = p.FollowUp.Warning
+		}
 	}
 	if warning == "" || f.Progress.HP[f.Leader] <= 0 {
 		return warning, travel, false, false
