@@ -30,6 +30,8 @@ Residents put ready turn-ins and pinned jobs first. Other offers favor work near
 
 At the end of a companion’s story, choose one of two trinkets. The numbers compare each choice with what that companion wears. [Click or tap a reward](proofs/expedition-keepsakes-gPZG0h20/touch.webp), then choose Claim reward. On a keyboard, [press 1 or 2, then Enter](proofs/expedition-keepsakes-gPZG0h20/metal.webp). You can leave with Farewell and decide later. After equipping a trinket, press I, select Trinket and choose Zoom in to [inspect it on your belt](proofs/expedition-keepsake-art-rHTeiUDn/tess.webp).
 
+At Brokenwatch, interrupt the first shot, guard it or leave the marked circle. If it hits an unguarded hero, the guard fires again. The second blast hits harder and reaches farther. You can still guard or leave the larger circle before it lands.
+
 On patrol quests, each hunting ground has its own count. You can start at either one. Near the site the tracker shows when the next enemy will arrive. Once you finish there, the marker points to the other site. Defeating extra enemies at the first site won’t fill the second count.
 
 For equipment rewards, check the slot and rarity in J. Check the reward under the offer for the wearer, slot, armor type and any minimum level. A level-five quest can give you a helm you can wear at level three. Switch leaders before turning in the quest to change whose class it fits. Personal stories give gear for the companion instead. The quest sets the level and rarity. The bonus on the item can vary.

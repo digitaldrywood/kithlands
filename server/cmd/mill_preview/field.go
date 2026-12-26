@@ -158,7 +158,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if p.AimInside < 0 || p.AimInside > 0 && (p.Opener == nil || p.AimInside >= p.Opener.Radius || p.Opener.Travel != 0) {
 			return nil, fmt.Errorf("invalid patrol aim for %q", p.ID)
 		}
-		if s := p.FollowUp; s != nil && (p.Opener == nil || s.Name == "" || s.Name == p.Opener.Name || s.Name == spec.Cast || s.Warning == "" || s.Windup <= 0 || s.Radius <= 0) {
+		if s := p.FollowUp; s != nil && (s.Impact < 0 || p.Opener == nil || s.Name == "" || s.Name == p.Opener.Name || s.Name == spec.Cast || s.Warning == "" || s.Windup <= 0 || s.Radius <= 0) {
 			return nil, fmt.Errorf("invalid patrol follow-up for %q", p.ID)
 		}
 		if trap := p.Trap; trap != nil {

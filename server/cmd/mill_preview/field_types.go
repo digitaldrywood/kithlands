@@ -43,6 +43,7 @@ type fieldSite struct {
 }
 
 type patrolStrike struct {
+	Impact         int
 	Name, Warning  string
 	Windup, Radius float64
 }
@@ -67,6 +68,13 @@ type patrol struct {
 	Level int     `json:"level"`
 	ToX   float64 `json:"to_x"`
 	ToZ   float64 `json:"to_z"`
+}
+
+func (p patrol) volleyImpact(cast string) int {
+	if p.Opener != nil && p.FollowUp != nil && cast == p.FollowUp.Name {
+		return p.FollowUp.Impact
+	}
+	return 0
 }
 
 func (p patrol) nextStrike(cast string) *patrolStrike {

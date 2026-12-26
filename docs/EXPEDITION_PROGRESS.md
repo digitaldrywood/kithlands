@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · The second volley
+
+The level four archer’s Scattershot now adds four power and the level five guard’s Shrapnel adds six. Their first shots, distances, guard windows and cast times are unchanged. In headless Chrome a staged level five trio approached the inner gate. [Gate barrage](proofs/expedition-volley-vbDtfkHN/opening.webp) threatened Alden for 23. The [wider Shrapnel ring](proofs/expedition-volley-vbDtfkHN/shrapnel.webp) threatened him for 35 and both companions for 36.
+
+Repeat the six TestFounderDroverRoad routes under What the party left behind. Minimum health fell from 32% to 11% for all three basic runs. Active play held at 68%. No one fell on the normal route. Pulling both guards together in TestBrokenwatchCrossfire wiped the idle trio in 5.7 seconds. Active play won with two counters and no knockouts. With KITHLANDS_DROVER=all the nine solo starts completed 340 encounters without a wipe on seed 2048. Both duo and duo-healer finished.
+
+The first TestBrokenwatchVolley checks compared lethal hits with HP after automatic recovery, then with the fallen leader’s temporary 1 HP. The corrected test compares the forecast to the lethal blow in the graveyard recap. Both guards passed interrupt, early guard, dodge, late guard, late movement and missed warnings. From server run go test ./cmd/mill_preview -run '^Test(Brokenwatch.*|StoppedCastEvent|CinderDrill|HabitatIdentity|QuarryLookout|SoloDroverRoad|.*Impact.*|.*Forecast.*)$' -count=1 -v. All 44 passed. Both campaign modes reached Confluence without knockouts. Go vet, shared validation, balance simulation and nine headless Mac starts with reload passed. Player saves matched their backups after refresh.
+
 ## December 26 · Saving for the first mount
 
 Ordinary wildlife now has one coin payout per five victories and ordinary thieves one per four. Both use the same victory counter, so mixed groups can break the pattern. Paid kills still give three times the base wildlife value or twice the thief value. Named hunts, bosses, homeland guardians and existing loot keep their payouts. An earlier test for fallen enemies depended on seed 13 producing coins. It now checks the actual next victory before saving the fixture.

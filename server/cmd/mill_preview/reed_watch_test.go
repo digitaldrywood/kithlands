@@ -669,11 +669,12 @@ func TestBrokenwatchVolley(t *testing.T) {
 
 func checkBrokenwatchVolley(t *testing.T, id, second string) {
 	t.Helper()
-	for _, reply := range []string{"guard", "dodge", "interrupt", "moveLate", "ignore"} {
+	for _, reply := range []string{"guard", "dodge", "interrupt", "moveLate", "guardLate", "ignore"} {
 		t.Run(reply, func(t *testing.T) {
 			f, i := patrolWindup(t, id)
 			e := &f.Foes[i]
 			center, radius := point{e.AOEX, e.AOEZ}, e.Radius
+			firstPower := f.announcedPower(e)
 			switch reply {
 			case "guard":
 				pulse(f, fieldCommand{Action: "guard"})
@@ -709,9 +710,35 @@ func checkBrokenwatchVolley(t *testing.T, id, second string) {
 					t.Fatal("leaving the second ring did not clear the warning")
 				}
 			}
+			f.graveyards = true
+			if reply == "guardLate" {
+				pulse(f, fieldCommand{Action: "guard"})
+				if f.Shield <= e.Remaining {
+					t.Fatal("late guard missed second blast")
+				}
+			}
 			hp := f.Progress.HP[tank]
+			preview := f.frame(false).Party[tank]
+			predicted := preview.ImpactDamage
+			if power := f.announcedPower(e); power <= firstPower {
+				t.Fatal("second blast lost its impact", firstPower, power)
+			}
 			f.advanceFoe(i, e.Remaining+.01)
-			if liveBlast(e) || (hp > f.Progress.HP[tank]) != (reply == "ignore") {
+			loss := hp - f.Progress.HP[tank]
+			if f.Afterlife != nil {
+				hits := f.Afterlife.Hits
+				if f.Afterlife.Stage != "fallen" || len(hits) != 1 || hits[0].Cast != second {
+					t.Fatal("missing lethal volley in recovery", hits)
+				}
+				loss = hits[0].Damage
+			}
+			if loss != min(hp, predicted) {
+				t.Fatal("second blast disagrees with preview", hp, predicted, loss)
+			}
+			if preview.ImpactLethal != (f.Afterlife != nil) || preview.ImpactLethal != (reply == "ignore") {
+				t.Fatal("lethal forecast disagrees with recovery", reply, hp, predicted, f.Afterlife)
+			}
+			if liveBlast(e) || (hp > f.Progress.HP[tank]) != (reply != "moveLate") {
 				t.Fatal("unexpected final volley result", hp, f.Progress.HP[tank], e.Cast)
 			}
 			if !slices.ContainsFunc(f.events, func(event fieldEvent) bool {
