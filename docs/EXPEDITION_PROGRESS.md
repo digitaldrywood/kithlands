@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 26 · Light across the Far Roads
+
+At 63b9aba5 the light blends over 32 m at four road borders. Weather rules, ground deposits and particles still belong to each side. In the [wide](proofs/expedition-roads3213-vbDtfkHN/roads-wide.webp), [near](proofs/expedition-roads3213-vbDtfkHN/roads-near.webp) and [weather](proofs/expedition-roads3213-vbDtfkHN/roads-weather.webp) views each pair straddles a border by 5 cm on either side. Columns show the old Mac build, updated Mac and updated Chrome. Rows follow the road from Brine through Rowan, Clinker and Rime to the delta.
+
+At the Clinker border with Rime the close view changed by 55.58 blue levels on Mac before the fix, down to 0.20 on Mac and 0.18 on Chrome. These are absolute differences between frame means after resizing to 128×72 in 8-bit RGB. I inspected all [24 paired views](proofs/expedition-roads3213-vbDtfkHN/crossings.jsonl). Chrome shadows remain lighter in daylight. The road test checks both sides of each crossing with FIELD_ROAD_SEAMS=1 and the climate comparator with FIELD_LUMA=1.
+
+Both Godot renderers passed field_region_climate_test.gd. The 20 targeted Go tests, go vet ./cmd/mill_preview, make validate-data, make balance-sim, 880 client tests and the client build passed. The web build decoded 47 scenes and 1,765 surfaces. The signed local app passed creation, arrival, first quest and reload for all nine homelands.
+
+## December 26 · Cattails beside the crossings
+
+In 98991519, Blender builds eight tapered seed heads with dry tips and curved leaves per patch. Only Reeds changed among 295 meshes in region_origins.glb, from 272 to 672 triangles per patch. The old placement put 145 Alden, 162 Oren and 150 Sol patches through rocks. The exterior check found zero after the placement change, with 415, 559 and 259 clumps respectively. The terrain check covered 291,741 positions.
+
+[Bridge banks](proofs/expedition-roads3213-vbDtfkHN/reeds3212.webp) shows Alden, Oren and Sol in rows. Compare Mac and Chrome before and after from left to right. I checked the [nine homelands](proofs/expedition-roads3213-vbDtfkHN/lands3212.webp) in daylight, moonlight and local weather on both renderers. The [27 camera pairs](proofs/expedition-roads3213-vbDtfkHN/homelands.jsonl) passed the climate comparison at 63b9aba5. Water highlights still move between captures.
+
 ## December 26 · Matching the party portraits
 
 The static portrait stays in use for an uncustomized hero with no headgear. It also serves as the fallback during a download. The [Chrome views of Kest](proofs/expedition-cameos3198-vbDtfkHN/kest.webp) show the same new throat feathers on the party bar and the Adventures screen. The [gallery](proofs/expedition-cameos3198-vbDtfkHN/gallery.webp) shows the previous default row, the nine updated defaults, then customized heroes in Metal and Mac OpenGL. Both baked and live portraits now use the character creator’s lighting. Color varies by renderer. Equipment keeps its own lights.
