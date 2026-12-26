@@ -1210,7 +1210,7 @@ func _process(dt: float) -> void:
 	var contact: bool = bones.sample_swing(previous, attack)
 	var hit: float = bones.effort(bones.swing_clock)
 	bones.robed = attire._armor == "Cloth"
-	bones.hauberk = attire._armor == "Mail"
+	bones.armored = attire._hem.articulated
 	bones.delivering = cargo != null and not (working or mount or down or _loss > 0. or attack > 0. or _charge or bones.support.weight > 0.)
 	if mount:
 		mount.position.y = deck - PATCH_HEIGHT

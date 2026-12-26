@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · Jumping in leather and plate
+
+The [Metal comparison](proofs/expedition-armor-2OnXOO/folds.webp) shows the original frames above the revised poses for Kest, Vara, Oren, Brin and Sol. Knees previously came through the front panels of leather and plate. The lower panels and trim now turn with the thigh, and armored heroes keep their upper bodies more upright as they land and resume running. The [side views](proofs/expedition-armor-2OnXOO/side.webp) include Kest in plate. In [Chrome](proofs/expedition-armor-2OnXOO/chrome.webp), Brin jumps in the square with Rook and Mira. The browser frames sample four jumps at different times.
+
+Run scripts/field_drape_test.gd headless for 18 armor cuts across eight walking races at 30, 60 and 120 Hz. Fenn has a tail and uses the swimming rig. The earlier 30 Hz check caught Kest’s plate knee at 0.9877 m during the first step after landing. The highest of the 54 revised samples was 0.9491 m against a 0.979 m belt line. This measures joint height and checks trim movement. It does not prove that every vertex clears every pose. For Metal stills set STUDIO_OUT to an empty directory and run the same script with -- --armor-study.
+
+The stride suite, the 38 outfit motion cases and the running, jump turn and mounted walk checks passed. Nine isolated Mac starters passed creation, arrival, first quest and reload.
+
 ## December 25 · Picking a patrol for the party
 
 The seven Vale patrol quests tell players which fights they can handle alone. Miner Linn’s [offer](proofs/expedition-advice-vbDtfkHN/offer.webp) and the [journal after acceptance](proofs/expedition-advice-vbDtfkHN/journal.webp) explain that fighting the thieves together calls for a party. The levels of both patrols remain visible. TestPatrolPartyAdvice checks the offers and accepted journal entries for one hero and a trio. Boss quests keep their recruitment guidance.

@@ -42,7 +42,7 @@ var _board_load := 0.
 var delivering := false
 var cargo_phase := 0.
 var _cargo_blend := 0.
-var hauberk := false
+var armored := false
 var robed := false:
 	set(value):
 		if robed == value:
@@ -1575,8 +1575,11 @@ func animate(
 	# Shift the pelvis toward the supporting leg before unloading the other.
 	var weight_shift := sin(beat + .34) * (.019 - .009 * _run) * _move
 	posture.z += weight_shift * .57 + sweep * (.064 if magic else .029)
+	var travel_pitch := .069 + _run * .115
+	if armored and not riding:
+		travel_pitch *= .68
 	var lean := (
-		_move * (0.069 + _run * 0.115) * _direction.z * (1. - lock)
+		_move * travel_pitch * _direction.z * (1. - lock)
 		+ posture.x
 		+ job.spine.x * _work
 		- _brake * .054
@@ -1717,10 +1720,12 @@ func animate(
 	elif leap:
 		balance = (1. - maxf(attack, charge)) * (1. - support.weight)
 		angles += leap.torso * balance
+		if armored:
+			angles.x -= .98 * leap.compression * balance
 		if not _swimmer:
-			offset.y -= leap.compression * (.65 if robed else 1.)
-			goal_l = leap.ankle(_legs[0], -1., goal_l, robed, hauberk)
-			goal_r = leap.ankle(_legs[1], 1., goal_r, robed, hauberk)
+			offset.y -= leap.compression * (.65 if robed or armored else 1.)
+			goal_l = leap.ankle(_legs[0], -1., goal_l, robed, armored)
+			goal_r = leap.ankle(_legs[1], 1., goal_r, robed, armored)
 	if _swimmer and fallen > 0.:
 		angles = angles.lerp(Vector3(.57, -.15, .062), smoothstep(.18, .98, fallen))
 	var basis_pose := Basis.from_euler(angles)

@@ -11,7 +11,7 @@ uniform float length_scale;
 uniform vec4 knee;
 uniform vec4 ankle;
 uniform vec2 boot_lift;
-uniform vec2 mail_fold = vec2(0.);
+uniform vec2 armor_fold = vec2(0.);
 uniform vec2 robe_lift = vec2(0.);
 uniform vec3 hem_wake;
 uniform vec4 hem_plane;
@@ -80,10 +80,10 @@ void drape(inout vec3 point, inout vec3 normal, mat4 model) {
 		point.y += roll*(.031+.015*wave);
 		float billow = smoothstep(.03,.26,abs(mix(delta.y,delta.w,side)));
 		point.y += loose*(.014*abs(hem_wake.x)+(.056+.091*billow)*hem_wake.z+.009*wave);
-		if (max(mail_fold.x,mail_fold.y) > .001 && base.z > -.07) {
+		if (max(armor_fold.x,armor_fold.y) > .001 && base.z > -.07) {
 			float across = smoothstep(-.10,.10,base.x);
-			float swing = mix(mail_fold.x,mail_fold.y,across);
-			float fold = mix(swing,max(mail_fold.x,mail_fold.y),1.-smoothstep(.096,.218,abs(base.x)));
+			float swing = mix(armor_fold.x,armor_fold.y,across);
+			float fold = mix(swing,max(armor_fold.x,armor_fold.y),1.-smoothstep(.096,.218,abs(base.x)));
 			float wrap = smoothstep(-.07,.065,base.z);
 			float c = cos(fold);
 			float s = sin(fold);
@@ -171,7 +171,7 @@ var _foot_l := -1
 var _foot_r := -1
 var _flex := 1.
 var _cloth := false
-var _mail := false
+var articulated := false
 var ride := 0.
 var jump: JUMP
 
@@ -179,7 +179,7 @@ var jump: JUMP
 func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 	_surfaces.clear()
 	_cloth = armor == "Cloth"
-	_mail = armor == "Mail"
+	articulated = armor in ["Mail", "Leather", "Plate"] and not body.has_node("Tail")
 	_coat = coat
 	if body.has_node("Tail") or not coat.mesh:
 		return
@@ -279,15 +279,15 @@ func update(wake := Vector3.ZERO) -> void:
 	var ankle := Vector4(a.x + .112, a.z - .045, b.x - .112, b.z - .045)
 	var gathered := _gather() if _cloth else Vector2.ZERO
 	var fold := Vector2.ZERO
-	if _mail and ride < 1.:
+	if articulated and ride < 1.:
 		fold.x = clampf(atan2(l.origin.z - .013, .979 - l.origin.y), 0., 1.58)
 		fold.y = clampf(atan2(r.origin.z - .013, .979 - r.origin.y), 0., 1.58)
 		fold *= 1. - ride
 	for mat in _surfaces:
 		if _cloth:
 			mat.set_shader_parameter("robe_lift", gathered)
-		if _mail:
-			mat.set_shader_parameter("mail_fold", fold)
+		if articulated:
+			mat.set_shader_parameter("armor_fold", fold)
 		mat.set_shader_parameter("knee", knee)
 		mat.set_shader_parameter("ankle", ankle)
 		mat.set_shader_parameter("boot_lift", lift)
