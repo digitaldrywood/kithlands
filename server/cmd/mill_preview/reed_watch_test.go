@@ -641,9 +641,15 @@ func TestBrokenwatchApproach(t *testing.T) {
 }
 
 func TestBrokenwatchVolley(t *testing.T) {
+	t.Run("archer", func(t *testing.T) { checkBrokenwatchVolley(t, "archer", "Scattershot") })
+	t.Run("watch", func(t *testing.T) { checkBrokenwatchVolley(t, "watch", "Shrapnel") })
+}
+
+func checkBrokenwatchVolley(t *testing.T, id, second string) {
+	t.Helper()
 	for _, reply := range []string{"guard", "dodge", "interrupt", "moveLate", "ignore"} {
 		t.Run(reply, func(t *testing.T) {
-			f, i := patrolWindup(t, "archer")
+			f, i := patrolWindup(t, id)
 			e := &f.Foes[i]
 			center, radius := point{e.AOEX, e.AOEZ}, e.Radius
 			switch reply {
@@ -672,7 +678,7 @@ func TestBrokenwatchVolley(t *testing.T) {
 			f = reloadOrders(t, f)
 			e = &f.Foes[i]
 			view := f.frame(false).Enemies[i]
-			if !liveBlast(e) || e.Cast != "Scattershot" || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != center || view.CastWarning == "" || view.WindupCue == "" || view.ExposedSlots != 1 {
+			if !liveBlast(e) || e.Cast != second || e.Radius <= radius || (point{e.AOEX, e.AOEZ}) != center || view.CastWarning == "" || view.WindupCue == "" || view.ExposedSlots != 1 {
 				t.Fatal("lost the second warning", view.Cast, view.CastWarning, view.WindupCue)
 			}
 			if reply == "moveLate" {

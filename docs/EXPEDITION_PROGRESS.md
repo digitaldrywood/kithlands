@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · The inner gate
+
+At Brokenwatch, the level five guard used to fire behind a tank running straight ahead. [Gate barrage](proofs/expedition-barrage-vbDtfkHN/approach.webp) now covers the approach for 2.4 seconds. An unguarded hit triggers [Shrapnel](proofs/expedition-barrage-vbDtfkHN/blast.webp) at the same spot with a wider radius. The second warning gives 1.8 seconds to move. A clean dodge on the first attack stuns the guard. Blocking or interrupting also prevents Shrapnel. In Chrome, a staged level five party charged with Enter. Alden lost 23 of 59 health and the second warning included Rook and Mira.
+
+With seed 2048 through The second toll, the trio using basic attacks and automatic companions took three barrages and three Shrapnel blasts. Minimum health fell from 38% to 32%. The active trio took neither attack and stayed at or above 52%. Both parties finished the route. TestBrokenwatchCrossfire pulls both guards together. The unattended trio wiped in 6.7 seconds and the active trio won with two counters and no knockouts. These checks cover one route and one staged pull.
+
+From server, run KITHLANDS_DROVER=party go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v and repeat with party:passive. TestBrokenwatchVolley checks guard, dodge, interrupt, late movement and staying in the blast for both enemies, including reload during the attack. The first two experiments applied the guard settings before a checkpoint that reloaded the prior values. A two-second warning left solo Fenn trapped between overlapping attacks. With 2.8 seconds the automatic trio walked through two of the three follow-ups unhurt. At 2.4 seconds all nine founders passed the solo route with KITHLANDS_DROVER=all and all three follow-ups hit the automatic trio. The figures above use the shared world data. TestFieldCampaign and TestFieldCampaignRelaxed finished 171 and 168 encounters without knockouts. All nine Mac creation and save reload checks passed. The browser server on port 19728 served the verified archive and its saves matched the backup.
+
 ## December 26 · Exploration caches
 
 Four Vale chests and nine homeland caches formerly guaranteed rare equipment and could promote it through artifact. Unopened caches now grant one uncommon item 90% of the time and one rare item 10% of the time. The world seed and site determine the tier, so changing the opening order cannot reroll it. Vaults and secrets still use their configured rewards. Existing possessions and opened sites keep their state.
