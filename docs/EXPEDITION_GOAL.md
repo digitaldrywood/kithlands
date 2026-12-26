@@ -1143,6 +1143,7 @@ Do not artificially inflate difficulty through health increases alone.
 - [x] Limit ordinary [exploration caches](EXPEDITION_PROGRESS.md#december-26--exploration-caches) to uncommon or rare gear and show rarity on pickup.
 - [x] Show [party recommendations](EXPEDITION_PROGRESS.md#december-26--choosing-a-party-for-vale-quests) in all 17 Vale offers, their journal details and the tracker.
 - [x] [Count equipment left behind](EXPEDITION_PROGRESS.md#december-26--what-the-party-left-behind) separately from pickups and quest gear on three opening layouts.
+- [x] Account for [weapons and armor already made](EXPEDITION_PROGRESS.md#december-26--gear-after-forging) before the first two random equipment rolls. Check the leader, companions and complementary slots.
 - [x] Protect [opening weapon and armor rolls](EXPEDITION_PROGRESS.md#december-26--opening-gear-after-quest-rewards) from fixed rewards and check all 38 class choices.
 - [x] [Reduce coin-only stops](EXPEDITION_PROGRESS.md#december-26--saving-for-the-first-mount) and check the level four mount price across six starter runs.
 - [x] [Increase the cost of missing both Brokenwatch warnings](EXPEDITION_PROGRESS.md#december-26--the-second-volley) and verify late guard, movement and lethal forecasts after reload.

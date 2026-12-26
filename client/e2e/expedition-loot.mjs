@@ -33,7 +33,8 @@ const upgradeSlot = process.argv.includes("--upgrade-slot");
 const swap = process.argv.includes("--swap");
 const charm = process.argv.includes("--charm");
 const camp = process.argv.includes("--camp");
-const battle = process.argv.includes("--battle");
+const forged = process.argv.includes("--forged");
+const battle = forged || process.argv.includes("--battle");
 const supplies = process.argv.includes("--supplies");
 const engineer = process.argv.includes("--engineer");
 const reefglass = process.argv.includes("--reefglass");
@@ -60,6 +61,7 @@ execFileSync("go", ["test", ".", "-run", "^" + fixture + "$", "-count=1"], {
             ? "1"
             : "0",
     KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
+    KITHLANDS_LOOT_FORGED: forged ? "1" : "0",
   },
   stdio: "inherit",
 });
@@ -542,6 +544,8 @@ try {
     assert.equal(pile.gold, 6);
     assert.equal(pile.items.length, 1);
     assert.match(pile.items[0].id, /^gear-/);
+    assert.equal(pile.items[0].slot, "main_hand");
+    assert.equal(pile.items[0].role, forged ? "DPS" : "Tank");
     const linked = (f) => f.enemies.find((e) => e.id === "mill_bat")?.loot_id;
     assert.equal(linked(killed), pile.id);
     const returning = process.argv.includes("--return");

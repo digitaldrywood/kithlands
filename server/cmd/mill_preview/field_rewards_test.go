@@ -434,6 +434,96 @@ func TestStarterCreatureRewards(t *testing.T) {
 	}
 }
 
+func TestOpeningAlternatives(t *testing.T) {
+	game := testGame(t)
+	game.chooseFounder = true
+	for _, origin := range fresh(t).heroes {
+		for _, path := range origin.Paths {
+			t.Run(origin.ID+"/"+path, func(t *testing.T) {
+				f, err := game.newField(fieldShared, "")
+				if err != nil {
+					t.Fatal(err)
+				}
+				pulse(f, fieldCommand{Action: "create:" + origin.ID + ":" + path})
+				h := f.hero(origin.ID)
+				for _, slot := range []string{"main_hand", "body"} {
+					f.rollGear(f.classPiece(h, slot).ID, 2)
+					f.commerce("equip:" + f.Equipment[len(f.Equipment)-1].ID)
+				}
+				for _, slot := range []string{"off_hand", "legs"} {
+					g := f.rollLimitedItem("", 0, 0, 1)
+					f.storeGear(g)
+					v := f.frame(false)
+					index := slices.IndexFunc(v.Inventory, func(item fieldItem) bool { return item.ID == g.ID })
+					if index < 0 || g.Slot != slot || v.Inventory[index].Change == nil {
+						t.Fatal("missing wearable alternative", slot, g)
+					}
+					d := v.Inventory[index].Change
+					if min(d.Power, d.Armor, d.Mana, d.Haste, d.Ward) < 0 || max(d.Power, d.Armor, d.Mana, d.Haste, d.Ward) == 0 {
+						t.Fatal("not an upgrade", g.Name, d)
+					}
+					f.commerce("equip:" + g.ID)
+				}
+				for _, item := range f.Equipment {
+					if !item.Equipped || item.OwnerID != origin.ID {
+						t.Fatal("lost equipment", item.Name)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestOpeningWearer(t *testing.T) {
+	f := marchingTrio(t)
+	f.Leader = healer
+	h := f.hero(f.Lineup[f.Leader])
+	check := func(role string) {
+		t.Helper()
+		item := f.gearAtSerial("", 0, 0, 1, f.Serial+1)
+		if item.Role != role || item.Slot != "main_hand" || f.OpeningRolls != 0 {
+			t.Fatal("unexpected weapon preview", role, item.Role, item.Slot)
+		}
+	}
+	check(h.Role)
+	f.rollGear(f.classPiece(h, "main_hand").ID, 1)
+	check(f.hero(f.Lineup[tank]).Role)
+	f.Equipment[0].PackID = f.Lineup[tank]
+	check(h.Role)
+	f.Equipment[0].PackID = h.ID
+	check(f.hero(f.Lineup[tank]).Role)
+	f.Equipment[0].Minimum = f.heroLevel(h.ID) + 1
+	check(h.Role)
+}
+
+func TestOpeningLoadout(t *testing.T) {
+	f := marchingTrio(t)
+	for _, trial := range []struct{ slot, alternative string }{
+		{"main_hand", "off_hand"},
+		{"body", "legs"},
+	} {
+		preview := func(id, slot string) {
+			t.Helper()
+			h := f.hero(id)
+			item := f.gearAtSerial("", 1, 1, 1, f.Serial+1)
+			if item.Slot != slot || item.Role != h.Role || f.proficiency(h, item) != "" {
+				t.Fatalf("wanted %s %s, got %s %s", id, slot, item.Role, item.Slot)
+			}
+		}
+		for _, slot := range []string{trial.slot, trial.alternative} {
+			for _, id := range f.Lineup[:3] {
+				preview(id, slot)
+				f.rollGear(f.classPiece(f.hero(id), slot).ID, 1)
+			}
+		}
+		preview("alden", trial.slot)
+		f.rollGear("", 1)
+	}
+	if f.OpeningRolls != 2 {
+		t.Fatal("opening rolls changed on preview or fixed gear")
+	}
+}
+
 func TestOpeningGear(t *testing.T) {
 	f := fresh(t)
 	f.Seed = 2048

@@ -57,6 +57,20 @@ func TestLootFixture(t *testing.T) {
 			t.Fatal("no opening bat with both coins and gear")
 		}
 		f.Seed = probe.Seed
+		if os.Getenv("KITHLANDS_LOOT_FORGED") == "1" {
+			f.openSchool()
+			pulse(f, fieldCommand{Action: "trade:learn:Blacksmithing"})
+			f.give("iron", 2)
+			f.warp(f.place("smith").point)
+			pulse(f, fieldCommand{Action: "make:oreblade"})
+			if len(f.Equipment) != 1 || f.Equipment[0].TemplateID != "stonecut" {
+				t.Fatal("missing forged weapon", f.Progress.Message)
+			}
+			f.commerce("equip:" + f.Equipment[0].ID)
+			if !f.Equipment[0].Equipped || f.OpeningRolls != 0 {
+				t.Fatal("forging spent an opening drop")
+			}
+		}
 		f.warp(f.foe("mill_bat").point.add(point{-1.5, 0}))
 	} else {
 		f.warp(f.rules.Spawn)

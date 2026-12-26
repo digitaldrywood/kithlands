@@ -858,7 +858,7 @@ func (f *fieldSession) gearAtSerial(base string, quality, ceiling, level, serial
 			}
 		}
 	} else if f.OpeningRolls < len(e.Drops.Opening) && f.Progress.Size > 0 {
-		m = f.classPiece(f.hero(f.Lineup[f.Leader]), e.Drops.Opening[f.OpeningRolls])
+		m = f.openingPiece(e.Drops.Opening[f.OpeningRolls])
 	} else {
 		// A separate stream keeps the rarity and affix sequence stable.
 		pick := rand.New(rand.NewPCG(uint64(f.Seed), uint64(serial)))

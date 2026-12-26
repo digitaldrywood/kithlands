@@ -184,4 +184,12 @@ func TestRoadsideIron(t *testing.T) {
 	if f.count("iron") != 0 || len(f.Equipment) != before+1 || f.Equipment[before].TemplateID != "stonecut" {
 		t.Fatal("could not forge starter blade", f.Progress.Message)
 	}
+	preview := f.gearAtSerial("", 0, 0, 1, f.Serial+1)
+	if preview.Slot != "off_hand" || f.OpeningRolls != 0 {
+		t.Fatal("opening weapon duplicated the forged blade", preview.Slot, f.OpeningRolls)
+	}
+	f = reloadOrders(t, f)
+	if got := f.rollLimitedItem("", 0, 0, 1); got != preview {
+		t.Fatal("lost complementary drop after reload", got.Name, preview.Name)
+	}
 }

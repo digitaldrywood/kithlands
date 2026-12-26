@@ -377,7 +377,21 @@ type dropRules struct {
 	Starter, Ordinary, Elite corpseOdds
 	QuestSlots               map[string]string `json:"quest_slots"`
 	Opening                  []string
-	PartyChance              int `json:"party_chance"`
+	OpeningAlternatives      map[string]string `json:"opening_alternatives"`
+	PartyChance              int               `json:"party_chance"`
+}
+
+func (f *fieldSession) openingPiece(slot string) fieldItem {
+	party := f.Lineup[:f.Progress.Size]
+	for _, candidate := range []string{slot, f.economy.Drops.OpeningAlternatives[slot]} {
+		for offset := range party {
+			h := f.hero(party[(f.Leader+offset)%len(party)])
+			if !f.hasPiece(h, candidate) {
+				return f.classPiece(h, candidate)
+			}
+		}
+	}
+	return f.classPiece(f.hero(party[f.Leader]), slot)
 }
 
 // Keep named rewards and a minority of group drops outside this path.

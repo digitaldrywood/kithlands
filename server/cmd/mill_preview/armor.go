@@ -52,9 +52,13 @@ func (f *fieldSession) checkArmor() error {
 			}
 		}
 	}
-	for _, slot := range drops.Opening {
-		if slots[slot].ID == "" {
-			return fmt.Errorf("unknown opening slot %q", slot)
+	for i, slot := range drops.Opening {
+		if slots[slot].ID == "" || slices.Contains(drops.Opening[:i], slot) {
+			return fmt.Errorf("invalid opening slot %q", slot)
+		}
+		alternative := drops.OpeningAlternatives[slot]
+		if slots[alternative].ID == "" || slices.Contains(drops.Opening, alternative) {
+			return fmt.Errorf("invalid alternative %q for opening slot %q", alternative, slot)
 		}
 	}
 	seen := map[string]bool{}

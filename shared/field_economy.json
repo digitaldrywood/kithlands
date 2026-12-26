@@ -2,6 +2,7 @@
   "legacy_names": {"feather":"Goldfinch seal"},
   "drops": {
     "opening":["main_hand","body"],
+    "opening_alternatives":{"main_hand":"off_hand","body":"legs"},
     "party_chance":80,
     "cache_rare_percent":10,
     "starter":{"gear":300,"uncommon":50,"rare":0,"potion":150},

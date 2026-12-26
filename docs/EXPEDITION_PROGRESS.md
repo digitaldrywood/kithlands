@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Gear after forging
+
+Alden could mine both roadside iron nodes, forge a Stonecut edge and then receive a second Stonecut edge on the first random gear roll. The first two rolls now check for a wearable weapon and chest piece, starting with the controlled hero and then cycling through the active party. If everyone has the piece, check for an off-hand item or leg armor respectively. When both slots are full, the original slot can still roll an upgrade. These checks leave the drop chance, rarity and fixed quest prizes alone.
+
+Compare [Alden before crafting](proofs/expedition-savings-vbDtfkHN/live-cleared.webp) with the [unclaimed drop](proofs/expedition-forged-vbDtfkHN/live-drop.webp) and [Rook’s upgrade](proofs/expedition-forged-vbDtfkHN/live-cleared.webp) after forging. Use node client/e2e/expedition-loot.mjs 25638 --forged --click-loot. The browser fixture selects a seed with a weapon and coins, equips the crafted blade and kills the Mill Bat. It received six gold and a Starfall branch for Rook.
+
+TestRoadsideIron and TestOpeningLoadout reproduced the duplicate before the change. The first now verifies a matching off-hand preview after save and reload. TestOpeningAlternatives equipped both complementary pieces on all 38 class choices and compared stats. TestOpeningWearer checked leadership, bag assignment and level restrictions. The 66 targeted tests, data validation, balance simulation, Go vet and all nine Mac creation and reload checks passed. The full suite remains queued behind earlier runs.
+
 ## December 26 · Starter coin payouts
 
 Ordinary bats, jellies, wolves and thieves through level three now pay their base amount on a successful coin roll. Previous coin bundles were worth two or three times that amount. The interval between payouts, gear chances, origin sentinels, elites, quests, already dropped piles and higher-level enemies are unchanged.
