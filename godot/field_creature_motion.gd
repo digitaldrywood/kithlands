@@ -89,6 +89,7 @@ var _lunge_lift := 0.
 var _slope := Vector3.ZERO
 var _tilt := Quaternion.IDENTITY
 var _footing: RefCounted
+var _flat_deck := false
 var _frame := Transform3D.IDENTITY
 var _loosened := {}
 var _vanish: ShaderMaterial
@@ -988,6 +989,11 @@ func advance(
 					.062 + .045 * sin(phase * 3.4) + .34 * _opening + .12 * flinch
 				)
 				body.quaternion = Quaternion.IDENTITY.slerp(_tilt, .55) * body.quaternion
+				if _flat_deck and _frame.origin.y > 0.:
+					var low := minf(_grade(Vector3.LEFT * .19), _grade(Vector3.RIGHT * .19))
+					var settle := clampf(low * .5, -.07, 0.)
+					rig.position.y += settle * size
+					rise += settle
 				_paw(_parts.ForeL, 0., reach, contact, rise, motion, .44)
 				_paw(_parts.ForeR, .5, reach, contact, rise, motion, .44)
 				for bend in _bends:
@@ -1084,7 +1090,8 @@ func _read_ground(actor: Node3D) -> void:
 	var plane: Basis = actor.shadow.basis
 	_slope = Vector3(plane.x.y, 0., plane.z.y)
 	_tilt = Quaternion(Vector3.UP, (Vector3.UP - _slope).normalized())
-	_footing = actor.ground if actor.position.x < -150. else null
+	_footing = actor.ground
+	_flat_deck = _footing != null and _footing.grade(actor.position) == null
 	if _footing or not _pads.is_empty():
 		_frame = actor.transform.scaled_local(actor._rest_scale)
 
@@ -1365,7 +1372,21 @@ func _boot(body: Node3D, hip: Node3D, shift: Vector3, roll: float) -> void:
 	var rest := hip.position + knee.position + shoe.position
 	var goal := (body.position + rest).rotated(Vector3.UP, yaw) - body.position + shift
 	goal.y += _boot_lift[side]
-	goal.y += _grade(body.position + goal)
+	var ankle := body.position + goal
+	var support := _grade(ankle)
+	if _flat_deck:
+		var forward := Vector3.BACK.rotated(Vector3.UP, yaw)
+		var heel := _grade(ankle - forward * .056)
+		var toe := _grade(ankle + forward * .16)
+		var pitch := clampf(atan2(heel - toe, .216), -.3, .3)
+		roll += pitch
+		if pitch != 0.:
+			var rotation := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+			support = -INF
+			for z in [-.056, .056, .16]:
+				var sole := rotation * Vector3(0., -.115, z)
+				support = maxf(support, _grade(ankle + sole) - (sole.y + .115))
+	goal.y += support
 	var end := body.basis.inverse() * goal - hip.position
 	var axis := end.normalized()
 	var a := knee.position.length()

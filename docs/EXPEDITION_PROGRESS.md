@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Crossing a raised deck
+
+Outside the homelands the creature rig used the height at the animal’s centre for all four paws. A wolf standing over a 90 mm deck edge could bury its front paws or hold them above the dirt by the full 90 mm. Wolf paws now follow the individual contact points. Goblins bend their knees when one boot is lower, tilt the boot at a step and check the sole again after rotation. [Before and after](proofs/expedition-deck3084-vbDtfkHN/comparison.webp) shows the original poses above the corrected ones.
+
+The [Mac Metal](proofs/expedition-deck3084-vbDtfkHN/mac.webp) and [Chrome](proofs/expedition-deck3084-vbDtfkHN/web.webp) comparisons isolate the rigs against a test step. The isolated web scene includes the two enemy models and their textures directly. The first two attempts omitted those resources and were discarded. These images check contact, not material parity. The browser lighting is harsher in this setup.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" -- --vale-deck. Twelve straddling poses and thirty forward and backward placements passed. The side-on goblin boot gap fell from up to 32.3 mm to 6 mm. Full field_creature_contact_test.gd, field_bank_test.gd and field_stride_test.gd passed, as did 880 client tests and the client build.
+
 ## December 26 · Spacing at the ferry
 
 [Elin’s offer](proofs/expedition-formation3070-vbDtfkHN/ferry-offer.webp) names Spread. After acceptance, [tapping the formation button](proofs/expedition-formation3070-vbDtfkHN/touch.webp) or pressing [Shift+F](proofs/expedition-formation3070-vbDtfkHN/route-spread.webp) changes the tracker from “Use Spread” to “Dodge wolf first”. The cue ends after the first kill and leaves solo guidance alone. No automatic movement, enemy scaling or extra loot.

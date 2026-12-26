@@ -33,6 +33,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.get_cmdline_user_args().is_empty() or "--vale-deck" in OS.get_cmdline_user_args():
+		_vale_deck()
+		if failed or "--vale-deck" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--bell" in OS.get_cmdline_user_args():
 		for rate in [12, 30, 60, 120]:
 			for quiet in [true, false]:
@@ -1861,6 +1866,59 @@ func _reverse(rate: int, size: float) -> void:
 	_check(attacks == 4, label + " interrupted lunge")
 	print("%s speed %.3f tick %d turn %.3f low %.5f narrow %.4f attacks %d" % [label, speed, peak_tick, turn, low, narrow, attacks])
 	wolf.free()
+
+
+func _vale_deck() -> void:
+	var grid := preload("res://field_footing.gd").new()
+	for x in range(-12, 13):
+		for z in range(1, 13):
+			grid._land[Vector2i(x, z)] = .09
+	for kind in ["wolf", "goblin"]:
+		var headings := [0., PI] if kind == "wolf" else [PI * .5, -PI * .5]
+		var expected := [true, false, true, false] if kind == "wolf" else [true, true, true, false, false, false]
+		var clearance := 2. if kind == "wolf" else 8.
+		for angle in headings:
+			for center in [0., .5 / grid.SCALE, 1. / grid.SCALE]:
+				var actor := ACTOR.new()
+				root.add_child(actor)
+				actor.set_process(false)
+				actor.ground = grid
+				actor.spawn({"id": "study", "kind": kind, "x": 0., "z": center}, true)
+				actor.rotation.y = angle
+				actor.phase = 0.
+				actor._process(1. / 60.)
+				var soles := _feet(actor)
+				_check(soles.size() == expected.size(), kind + " missing deck contacts")
+				var gaps: Array[float] = []
+				for i in soles.size():
+					var height := grid.resident_height(soles[i])
+					var on_deck: bool = expected[i] if angle == headings[0] else not expected[i]
+					_check(is_equal_approx(height, .09 if on_deck else 0.), kind + " no longer straddles deck")
+					gaps.append((soles[i].y - height) * 1000.)
+				var label := "Vale %s heading %.0f z %.4f gaps in mm %s" % [kind, rad_to_deg(angle), center, gaps]
+				print(label)
+				_check(not gaps.is_empty() and gaps.min() > -2. and gaps.max() < clearance, label)
+				actor.free()
+
+
+	for angle in [0., PI]:
+		for step in range(-7, 8):
+			var actor := ACTOR.new()
+			root.add_child(actor)
+			actor.set_process(false)
+			actor.ground = grid
+			var center: float = .5 / grid.SCALE + .026 * step
+			actor.spawn({"id": "study", "kind": "goblin", "x": 0., "z": center}, true)
+			actor.rotation.y = angle
+			actor.phase = 0.
+			actor._process(1. / 60.)
+			var soles := _feet(actor)
+			for side in 2:
+				var gap := INF
+				for point in soles.slice(side * 3, side * 3 + 3):
+					gap = minf(gap, point.y - grid.resident_height(point))
+				_check(absf(gap - .006) < .002, "Boot at %.3f heading %.1f gap %.4f" % [center, angle, gap])
+			actor.free()
 
 
 func _raised_crossing(land: String, kind: String, size: float) -> void:
