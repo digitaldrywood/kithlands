@@ -12,9 +12,9 @@ Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1cal
 Each hero has four or five choices. You start at level one, earn a new move at
 level two and learn your group specialty at level four with three heroes.
 
-Once all three heroes have finished their homeland stories, take your level 3 party to Warden Elin. Press **F** to [take the night ferry quest](docs/proofs/expedition-direct-vbDtfkHN/desktop.webp) and head to Ferry Bank. You can leave the solo letter for later.
+After three heroes finish their homeland stories, take your level 3 party to Warden Elin. Press **F** and look for the [gold star beside Two bells at the landing](docs/proofs/expedition-first-party-8vZt2uoE/keyboard.webp). If the solo letter is pinned, select the starred row to preview the party quest. Accept it and head to Ferry Bank. The letter stays in your journal.
 
-For a tougher crossing, wait until the wolf and bat are close enough to join the same fight. Sidestep **Bank rush** and spread out for **Rigging dive**. Each extra hero caught in the dive makes it hit harder. Even a blocked dive can trigger **Rigging echo**. Leave the wider ring or guard the second hit. Anyone hit unguarded receives 30% less healing for four seconds. If you interrupt either attack with **Daze**, move while the enemy is stunned. It can swing as soon as the stun ends. Defeat both before combat ends to secure the landing in one fight.
+For a tougher crossing, wait until the wolf and bat are close enough to join the same fight. Choose Spread before you pull. Sidestep **Bank rush** and keep moving if **Rigging dive** follows. Each extra hero caught in either attack makes it hit everyone in the circle harder. Even a blocked dive can trigger **Rigging echo**. Leave the wider ring or guard the second hit. Anyone hit unguarded receives 30% less healing for four seconds. If you interrupt either attack with **Daze**, move while the enemy is stunned. It can swing as soon as the stun ends. Defeat both before combat ends to secure the landing in one fight.
 
 At Starfall Quarry, save an interrupt for the Hoist Rigger’s **Drop ore cart**. An unguarded hit starts a wider rockslide. Move clear of the second warning. After the rescue, close Linn’s window to [watch the cage rise](docs/proofs/expedition-pithead-vbDtfkHN/moving.webp).
 
@@ -177,7 +177,11 @@ the one you picked.
 
 ## Your first upgrades
 
-Finish a homeland story to earn one uncommon heirloom suited to that hero. Older saves keep their original heirlooms. Each ordinary level 1–3 enemy rolls once for the whole party, with a 2.5% chance of common gear and a 0.5% chance of uncommon gear. A separate 1.5% roll can add a potion. Starting at enemy level 4, the equipment chance rises to 6%, including a 0.1% chance of rare gear. A sparkle can also mean the enemy left only coins.
+Finish a homeland story to earn an uncommon heirloom suited to that hero. Older saves keep their original heirlooms. Ordinary enemies roll once for the whole party. At enemy levels 1–3, common gear drops 1.35% of the time and uncommon gear drops 0.15% of the time. A separate roll gives a 1% chance of a potion. A sparkling body can hold just coins.
+
+From enemy level 4, ordinary bats, jellies and wolves have a 1.5% chance to drop equipment, including a 0.02% chance of rare gear. For thieves those chances are 3% and 0.04%. Both groups roll separately for a potion at 1.5%. Elites, bosses and quest items use separate rules.
+
+You can check the odds yourself. From the server directory, run `go test ./cmd/mill_preview -run '^TestCorpseOdds$' -count=1 -v`. Each row shows 100,000 kills. The gear count includes uncommon and rare drops. A single body can hold both equipment and a potion, so adding item counts won’t tell you how many bodies sparkle.
 
 Check [Quality](docs/proofs/expedition-quality-vbDtfkHN/project.webp) above the base stats at the workbench. The recipe, guild rank, specialty and active kit determine the minimum quality. Luck can raise it one tier. For example, a beginner making a Smoldering eye has a two-in-three chance of uncommon and a one-in-three chance of rare. A [joint project](docs/proofs/expedition-quality-vbDtfkHN/portrait.webp) with a legendary minimum can reach artifact quality.
 

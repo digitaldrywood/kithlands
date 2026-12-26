@@ -364,6 +364,40 @@ func TestUndertowPractice(t *testing.T) {
 	}
 }
 
+func TestBankRushFormation(t *testing.T) {
+	for _, layout := range []struct {
+		formation string
+		caught    int
+	}{{"wedge", 3}, {"column", 2}, {"spread", 1}} {
+		t.Run(layout.formation, func(t *testing.T) {
+			f, i := patrolWindup(t, "ravens")
+			f.unlock("rook")
+			f.unlock("mira")
+			f.rest(&f.Progress)
+			f.Facing = point{Z: 1}
+			f.Formation = layout.formation
+			e := &f.Foes[i]
+			center := point{e.AOEX, e.AOEZ}
+			f.warpInFormation(center)
+			if caught := f.impactCount(center, e.Radius); caught != layout.caught {
+				t.Fatalf("expected %d in the rush, found %d at %v", layout.caught, caught, f.Members)
+			}
+			if extra := f.announcedPower(e) - f.blastPower(e, 1); extra != 3*(layout.caught-1) {
+				t.Fatal("unexpected overlap power", extra)
+			}
+			before := f.Progress.HP
+			preview := f.frame(false).Party
+			f.advanceFoe(i, e.Remaining+.01)
+			for slot := range f.Progress.Size {
+				if loss := before[slot] - f.Progress.HP[slot]; loss != min(before[slot], preview[slot].ImpactDamage) {
+					t.Fatalf("hero %d lost %d, forecast %d", slot, loss, preview[slot].ImpactDamage)
+				}
+			}
+			t.Logf("caught %d, tank lost %d HP", layout.caught, before[tank]-f.Progress.HP[tank])
+		})
+	}
+}
+
 func TestRiggingDiveSpread(t *testing.T) {
 	for _, id := range []string{"ferry", "ravens"} {
 		for _, tempest := range []bool{false, true} {
@@ -378,10 +412,7 @@ func TestRiggingDiveSpread(t *testing.T) {
 			for slot := range f.Progress.Size {
 				f.Members[slot] = center
 			}
-			rate := 0
-			if id == "ferry" {
-				rate = 3
-			}
+			rate := 3
 			if tempest {
 				rate = f.rules.Tempest.Overlap
 			}

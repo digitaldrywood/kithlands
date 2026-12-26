@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Spacing at Ferry Bank
+
+Bank rush now reaches 1.9 m after the same 1.3 seconds. Each additional hero caught adds three power to the strike in normal play. The existing Tempest overlap rule still applies there. Neither enemy changes level, health or solo strike power. The [desktop warning](proofs/expedition-bank-zSMNCm28/browser.webp) and [phone viewport](proofs/expedition-bank-zSMNCm28/phone.webp) came from headless Chrome with an isolated trio at the landing. Both show the wolf and bat casting. These browser checks leave physical device tests open.
+
+TestBankRushFormation places the same level 3 group facing the wolf. Wedge put all three in the circle, Column two and Spread one. The tank lost 29, 23 and 17 HP respectively, and each hero’s forecast matched the actual hit. In TestFirstPartyCrossing the trio that moved avoided both attacks and kept at least 85% health. Using abilities while standing still left 61% minimum health. With basic attacks and companions one hero fell.
+
+Run KITHLANDS_FERRY_TRIOS=1 go test ./cmd/mill_preview -count=1 -run '^TestFerryTrios$' -v from server. Among 27 default teams on seed 2048, all finished with no downs when using skills or dodging. With basic attacks and companions, 13 teams lost at least one hero, previously 12. A 2.25 m trial caught the moving party in both attacks, and a delayed 2.05 m rush let more passive groups coast through. The 1.9 m version kept the solo approach and both paired and split crossings. The test covers this encounter only.
+
+A separate loot audit found that the level 2 Widow’s Teeth cache could roll through every rarity up to artifact. Hidden caches now keep the quality set by their authors. TestSecretCacheQuality checked five sites on 10,000 seeds each. TestWildSecrets checked the items and receipt links on all ten actual pickups. Existing gear stays unchanged.
+
 ## December 26 · Choosing the party crossing
 
 [Elin’s desktop offers](proofs/expedition-first-party-8vZt2uoE/keyboard.webp) and [portrait offers](proofs/expedition-first-party-8vZt2uoE/portrait.webp) mark the recommended party route with a gold star. An eligible trio using automatic tracking can see the level 3 landing ahead of unfinished level 1 solo work. A [pinned letter](proofs/expedition-first-party-8vZt2uoE/pin.webp) stays selected. Inspecting the other route leaves the pin alone and starts no travel. The marker clears on acceptance. The web font lacked the star glyph, so the quest sheet draws the star directly.
