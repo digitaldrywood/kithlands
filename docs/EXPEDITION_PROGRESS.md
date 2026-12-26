@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Choosing a party for Vale quests
+
+Ten quests carry a Solo label. For the three paired patrols, Solo if split means draw one enemy away from the other. Bring a party for the orchard and bells. The Queen and Vesper recommend three heroes. None of these labels restricts who can accept a quest. The label disappears once the work is ready to turn in.
+
+Chrome showed [Miner Linn’s offer](proofs/expedition-party-guide-vbDtfkHN/offer.webp) to a staged level five trio. At 430 × 890 the [tracker](proofs/expedition-party-guide-vbDtfkHN/portrait-start.webp), [offer](proofs/expedition-party-guide-vbDtfkHN/portrait-offer.webp) and [journal](proofs/expedition-party-guide-vbDtfkHN/portrait-journal.webp) agreed. This was a desktop browser resized to portrait. The first header wrapped into the border. The compact header now fits even the level ten warning for a level one hero.
+
+TestValePartyGuide opens each of the 17 quest offers and verifies the same recommendation in the journal. TestPatrolPartyAdvice checks solo and trio acceptance. Godot ran scripts/field_journal_test.gd and scripts/quest_sheet_test.gd. TestFieldCampaign and TestFieldCampaignRelaxed reached Confluence. The older full regression run caught an obsolete ban on quarry outfits. TestHabitatIdentity now verifies the two named uniforms and still rejects unexpected variants elsewhere.
+
+From server, KITHLANDS_CAMPAIGN_PRESSURE=1 go test ./cmd/mill_preview -run '^TestFieldCampaignPressure$' -count=1 -v -timeout=15m completed both paths. Skipping counters cost Alden a knockout at Vesper in 206 encounters. The basic attack party wiped at Vesper and the Undertow Archivist and finished 208 encounters with manual recovery. Nine Mac startup, creation and reload checks passed. The browser server on port 19728 served the new package with identical save files after restart.
+
 ## December 26 · The inner gate
 
 At Brokenwatch, the level five guard used to fire behind a tank running straight ahead. [Gate barrage](proofs/expedition-barrage-vbDtfkHN/approach.webp) now covers the approach for 2.4 seconds. An unguarded hit triggers [Shrapnel](proofs/expedition-barrage-vbDtfkHN/blast.webp) at the same spot with a wider radius. The second warning gives 1.8 seconds to move. A clean dodge on the first attack stuns the guard. Blocking or interrupting also prevents Shrapnel. In Chrome, a staged level five party charged with Enter. Alden lost 23 of 59 health and the second warning included Rook and Mira.

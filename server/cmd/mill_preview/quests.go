@@ -93,6 +93,7 @@ type pairedVictory struct {
 }
 
 type questDef struct {
+	PartyGuide                                                    string
 	PairedVictory                                                 *pairedVictory
 	RetiredGear                                                   bool
 	PartyAdvice                                                   string
@@ -151,6 +152,7 @@ type journalDiscovery struct {
 }
 
 type journalEntry struct {
+	PartyGuide     string  `json:"party_guide,omitempty"`
 	TurnInEffect   string  `json:"turn_in_effect,omitempty"`
 	TurnInDistance float64 `json:"turn_in_distance,omitempty"`
 
@@ -241,7 +243,7 @@ func (f *fieldSession) initQuests(dir string) error {
 	known := map[string]bool{"": true, q.ID: true}
 	inspections := map[string]bool{}
 	for _, q := range f.questBook {
-		if q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
+		if strings.TrimSpace(q.PartyGuide) == "" || q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
 		if r := q.Rematch; r != nil {
@@ -1551,7 +1553,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		q = f.questDirections(q)
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
-		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID)}
+		row := journalEntry{PartyGuide: q.PartyGuide, Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID)}
 		if q.PairedVictory != nil && f.Marks["paired:"+q.ID] > 0 {
 			row.Progress = "2 / 2"
 		} else if f.pairedSurvivor(q) != nil {

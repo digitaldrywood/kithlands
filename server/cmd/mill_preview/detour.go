@@ -8,6 +8,7 @@ import (
 )
 
 type errandDetails struct {
+	PartyGuide   string        `json:"party_guide,omitempty"`
 	NextStory    string        `json:"next_story,omitempty"`
 	OptionalLoot *optionalLoot `json:"optional_loot,omitempty"`
 	rewardArt

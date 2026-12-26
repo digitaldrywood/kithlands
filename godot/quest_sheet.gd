@@ -385,7 +385,11 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 	while font_size > 14 and TITLE.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > 263:
 		font_size -= 1
 	_write(card.name, 22, font_size, CREAM, 124, 263, true)
-	_write(subtitle, 58, 16, tint, 124, 270)
+	var subtitle_size := 16
+	var body_font := get_theme_font("font", "Label")
+	while subtitle_size > 14 and body_font.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, subtitle_size).x > 268:
+		subtitle_size -= 1
+	_write(subtitle, 58, subtitle_size, tint, 124, 270)
 	show()
 	queue_redraw()
 
@@ -430,6 +434,10 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var level := int(data.get("level", 1))
 	var warning := Journal.level_warning(level, hero_level) if data.status == "offer" else ""
 	var subtitle := "Level %d   ·   %s" % [level, warning if warning else STATES.get(data.status, "")]
+	var guide := Journal.party_guide(data)
+	if guide:
+		var state := Journal.level_risk(level, hero_level) if warning else ("Offer" if data.status == "offer" else "Active")
+		subtitle = "Lv %d · %s · %s" % [level, guide, state]
 	begin(card, portrait, pending, subtitle, Journal.level_color(level, hero_level) if warning else GOLD)
 	back.show()
 	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * topic_pitch

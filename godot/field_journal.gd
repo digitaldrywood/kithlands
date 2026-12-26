@@ -473,6 +473,11 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			var hero := int(book.state.get("level", 1))
 			var hint := level_warning(level, hero)
 			var heading := "[color=#%s]%s[/color]" % [level_color(level, hero).to_html(false), hint] if hint else ""
+			var guide := party_guide(e)
+			if guide and not comparing:
+				if heading:
+					heading += "     ·     "
+				heading += "[color=#f3ce87]%s[/color]" % guide
 			if can_compare and not clue_first:
 				var label := "‹  Quest details" if comparing else "Compare gear  ›"
 				if heading:
@@ -950,6 +955,12 @@ static func level_color(level: int, hero_level: int) -> Color:
 	if hero_level > 5 and difference <= -5 - floori(hero_level / 10.):
 		return Color("a6afb6")
 	return Color("83df8d")
+
+
+static func party_guide(entry: Dictionary) -> String:
+	if entry.get("ready") or entry.get("done") or entry.get("status", "") in ["ready", "done"]:
+		return ""
+	return entry.get("party_guide", "")
 
 
 static func ranked_name(entry: Dictionary) -> String:

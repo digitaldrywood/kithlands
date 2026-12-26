@@ -739,6 +739,10 @@ func _check_opening_view() -> void:
 
 
 func _check_patrol() -> void:
+	assert(Journal.party_guide({}) == "")
+	assert(Journal.party_guide({"party_guide": "Solo", "status": "offer"}) == "Solo")
+	assert(Journal.party_guide({"party_guide": "Solo", "ready": true}) == "")
+	assert(Journal.party_guide({"party_guide": "Solo", "status": "done"}) == "")
 	var hud := Tracker.new()
 	var route := preload("res://quest_route.gd").new()
 	var events := []

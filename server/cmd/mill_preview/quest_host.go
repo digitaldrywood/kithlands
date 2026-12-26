@@ -367,7 +367,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	if f.revisiting(q) {
 		count = f.progress(q)
 	}
-	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
+	details := &errandDetails{PartyGuide: q.PartyGuide, Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
 	if q.PairedVictory != nil && f.Marks["paired:"+q.ID] > 0 {
 		details.Count, details.Goal = 2, 2
 	}

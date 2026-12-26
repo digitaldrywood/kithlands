@@ -208,6 +208,13 @@ func _rewards(council, orders: Array, card: Dictionary) -> void:
 	council.show_dialogue()
 	assert(not sheet.picking and sheet.reward_buttons[0].disabled and not sheet.accept.disabled)
 	await _proof("preview")
+	var hard := offer.duplicate(true)
+	hard.errand.level = 10
+	hard.errand.party_guide = "3 heroes advised"
+	council.refresh({"council":hard, "level":1})
+	var subtitle: Label = sheet.writing.get_child(1)
+	assert(subtitle.text == "Lv 10 · 3 heroes advised · Dangerous")
+	assert(subtitle.get_line_count() == 1 and subtitle.position.y + subtitle.get_minimum_size().y < 92)
 	card.replies = [
 		{"id":"detour:alden:complete:feet","label":"Boots"},
 		{"id":"detour:alden:complete:hands","label":"Gloves"}

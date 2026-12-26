@@ -1042,6 +1042,40 @@ func TestWatchFollowupPriority(t *testing.T) {
 	check("mine")
 }
 
+func TestValePartyGuide(t *testing.T) {
+	for label, ids := range map[string][]string{
+		"Solo":             {"letter", "watch", "waterline", "passage_roosts", "cloth", "nettle", "smith", "brew", "soup", "cache"},
+		"Solo if split":    {"mine", "drovers", "levy"},
+		"Party advised":    {"bells", "orchard"},
+		"3 heroes advised": {"queen", "vesper"},
+	} {
+		for _, id := range ids {
+			t.Run(id, func(t *testing.T) {
+				f := fresh(t)
+				idx := slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })
+				if idx < 0 {
+					t.Fatal("missing quest", id)
+				}
+				q := f.questBook[idx]
+				if q.After != "" {
+					f.questItem("done:"+q.After, 1)
+				}
+				f.warp(f.place(q.NPC).point)
+				if !f.openQuestTopic(id) {
+					t.Fatal("missing offer", id)
+				}
+				card := f.hostCard()
+				if card == nil || card.Errand == nil || card.Errand.PartyGuide != label {
+					t.Fatal("missing party guidance", id, label)
+				}
+				if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool { return row.ID == id && row.PartyGuide == label }) {
+					t.Fatal("journal lost party guidance", id)
+				}
+			})
+		}
+	}
+}
+
 func TestPatrolPartyAdvice(t *testing.T) {
 	for _, size := range []int{1, 3} {
 		f := fresh(t)
@@ -1059,7 +1093,7 @@ func TestPatrolPartyAdvice(t *testing.T) {
 				t.Fatal("missing offer", id)
 			}
 			card := f.hostCard()
-			if card == nil || card.Errand == nil || card.Errand.Status != "offer" || !strings.HasPrefix(card.Errand.Work, "Solo") || card.Errand.Work != q.PartyAdvice {
+			if card == nil || card.Errand == nil || card.Errand.Status != "offer" || !strings.HasPrefix(card.Errand.Work, "Solo") || card.Errand.Work != q.PartyAdvice || card.Errand.PartyGuide != q.PartyGuide {
 				t.Fatalf("party of %d has no advice for %s", size, id)
 			}
 			if strings.Contains(q.PartyAdvice, "separated") != (id == "mine" || id == "levy" || id == "drovers") {
@@ -1069,7 +1103,9 @@ func TestPatrolPartyAdvice(t *testing.T) {
 				t.Fatal("could not accept", id)
 			}
 			rows := f.frame(false).Quests
-			if !slices.ContainsFunc(rows, func(row journalEntry) bool { return row.ID == id && strings.Contains(row.Description, q.PartyAdvice) }) {
+			if !slices.ContainsFunc(rows, func(row journalEntry) bool {
+				return row.ID == id && row.PartyGuide == q.PartyGuide && strings.Contains(row.Description, q.PartyAdvice)
+			}) {
 				t.Fatal("journal lost party advice", id)
 			}
 		}

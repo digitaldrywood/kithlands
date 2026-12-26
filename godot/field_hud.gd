@@ -1817,12 +1817,21 @@ func _guide() -> void:
 		caption = preload("res://field_journal.gd").ranked_name(tracked)
 		if tracked.get("level", 0) > 0:
 			tint = preload("res://field_journal.gd").level_color(tracked.level, info.level)
+	var guide := preload("res://field_journal.gd").party_guide(tracked) if not collapsed else ""
+	if guide:
+		caption = tracked.name
 	var title := ("J  ·  " if not touch else "") + caption
 	var size := route.point
 	while size > route.point - 3 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > header.size.x - 8:
 		size -= 1
 	if tracked.get("wave") and not collapsed and not info.get("hide_objective", false):
 		_wave_header(header, tracked.wave)
+	elif guide:
+		var row := header.grow_individual(-4., 0., -4., 0.)
+		row.size.y *= .5
+		_text(row, title, size, GOLD)
+		row.position.y += row.size.y
+		_text(row, "Lv %d  ·  %s" % [tracked.level, guide], route.point - 2, tint)
 	else:
 		_text(header.grow(-4), title, size, tint)
 	if collapsed or info.get("hide_objective", false) or (info.combat and (sheet.scale.x > 1 or route.tap > 39.)):
