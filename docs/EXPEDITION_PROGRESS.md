@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Ferry Landing
+
+On the near bank a level three wolf and a level four bat can join the same fight. Bank rush lands after 1.7 seconds and Rigging dive after 2.5 seconds. Each attack aims at the original spot. Missing leaves the attacker stunned. The quest recommends separating them. Waiting by the far end of the landing let a solo level four hero finish at 86% health without fighting the wolf.
+
+Run TestFerryBank, TestSoloFerryJourney and TestValePartyGuide from server/cmd/mill_preview. The basic trio lost a hero. Active and relaxed trios reached 67% and 60% minimum health with no downs. The solo quest run cleared both roosts, claimed the reward and crossed both ways with a minimum of 37% health. These results are for the tested teams and positions.
+
+In headless Chrome, three level four heroes approached the same spot twice. The [two warnings](proofs/expedition-ferry-bank-vbDtfkHN/attacks.webp) put Alden in both circles. [Standing still](proofs/expedition-ferry-bank-vbDtfkHN/hit.webp) left him at 21 of 53 HP. [Strafing with E](proofs/expedition-ferry-bank-vbDtfkHN/strafe.webp) preserved his health, though the bat still hit Mira.
+
 ## December 26 · Roadside stone and Vale difficulty
 
 Compare the Scoria Rise road before the change on [Mac](proofs/expedition-slate-vbDtfkHN/rockmac2578wide.webp) and [web](proofs/expedition-slate-vbDtfkHN/rockweb2578wide.webp) with the new [Mac](proofs/expedition-slate-vbDtfkHN/rockmac2580wide.webp) and [web](proofs/expedition-slate-vbDtfkHN/rockweb2580wide.webp) views. Roadside rocks use varied strata, moss and darker bases. The shader reuses the existing textures and leaves lava banks alone. Depth of field softens the rock behind the healer on [Metal](proofs/expedition-slate-vbDtfkHN/rockmac2580close.webp). The same rock stays sharp in [Chrome](proofs/expedition-slate-vbDtfkHN/rockweb2580close.webp).

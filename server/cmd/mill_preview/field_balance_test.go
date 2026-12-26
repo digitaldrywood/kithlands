@@ -195,7 +195,7 @@ func TestFieldVaultPacks(t *testing.T) {
 }
 
 func TestUndertowWarnings(t *testing.T) {
-	checkPatrolDive(t, "vault_flood_sentry", "Sluice dive")
+	checkPatrolDive(t, "vault_flood_sentry", "Sluice dive", .85)
 	checkAcidSpread(t, "vault_flood", "Sluice burst", "Backwash")
 }
 
@@ -339,6 +339,11 @@ func TestUndertowPractice(t *testing.T) {
 	}
 }
 
+func TestFerryBankAttacks(t *testing.T) {
+	t.Run("wolf", func(t *testing.T) { checkPatrolDive(t, "ravens", "Bank rush", 1.45) })
+	t.Run("bat", func(t *testing.T) { checkPatrolDive(t, "ferry", "Rigging dive", 1.45) })
+}
+
 func TestFerryBank(t *testing.T) {
 	for _, mode := range []string{"solo", "basic", "active", "relaxed"} {
 		f := fresh(t)
@@ -437,7 +442,7 @@ func TestCinderRoadSolo(t *testing.T) {
 }
 
 func TestCinderRoadLeap(t *testing.T) {
-	checkPatrolDive(t, "scoria", "Cinder pounce")
+	checkPatrolDive(t, "scoria", "Cinder pounce", 1.45)
 }
 
 func TestCinderRoadHowl(t *testing.T) {

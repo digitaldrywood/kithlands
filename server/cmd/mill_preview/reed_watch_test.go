@@ -121,14 +121,14 @@ func patrolWindup(t *testing.T, id string) (*fieldSession, int) {
 }
 
 func TestLanternRuinsAmbush(t *testing.T) {
-	checkPatrolDive(t, "shadeleaf", "Briar ambush")
+	checkPatrolDive(t, "shadeleaf", "Briar ambush", 1.45)
 }
 
 func TestCopperLoomDive(t *testing.T) {
-	checkPatrolDive(t, "vault_loom_lookout", "Rafter dive")
+	checkPatrolDive(t, "vault_loom_lookout", "Rafter dive", .85)
 }
 
-func checkPatrolDive(t *testing.T, id, name string) {
+func checkPatrolDive(t *testing.T, id, name string, expected float64) {
 	t.Helper()
 	for _, response := range []string{"dodge", "stay"} {
 		t.Run(response, func(t *testing.T) {
@@ -143,10 +143,6 @@ func checkPatrolDive(t *testing.T, id, name string) {
 				f.Members[tank].X += e.Radius + 1
 			}
 			f.advanceFoe(i, e.Remaining-s.Travel/2)
-			expected := .85
-			if e.Kind == "wolf" {
-				expected = 1.45
-			}
 			if e.dist(mark) >= start.dist(mark) || e.dist(mark) <= expected || e.X != mark.X || (point{e.AOEX, e.AOEZ}) != mark || hp != f.Progress.HP[tank] {
 				t.Fatal("attacker missed its approach to the original mark", start, mark, e.point)
 			}
