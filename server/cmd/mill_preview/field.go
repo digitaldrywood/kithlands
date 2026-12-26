@@ -123,6 +123,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if spec.GoldEvery < 0 || spec.GoldEvery > 100 {
 			return nil, fmt.Errorf("invalid coin frequency for %q", kind)
 		}
+		if spec.GoldMultiplier < 0 || spec.GoldMultiplier > spec.GoldEvery || spec.GoldEvery > 1 && spec.GoldMultiplier == 0 {
+			return nil, fmt.Errorf("invalid coin multiplier for %q", kind)
+		}
 		if spec.Projectile == "" && spec.Reach != 0 || spec.Projectile != "" && (spec.Reach <= foeMeleeReach || spec.Reach >= pursuitRange) {
 			return nil, fmt.Errorf("invalid basic attack range for %q", kind)
 		}

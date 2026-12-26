@@ -527,10 +527,10 @@ func TestWildlifeCoins(t *testing.T) {
 	bat := f.foe("mill_bat")
 	spec := f.rules.Foes[bat.Kind]
 	for _, trial := range []struct {
-		kind  string
-		every int
+		kind              string
+		every, multiplier int
 	}{
-		{"bat", 3}, {"slime", 3}, {"wolf", 3}, {"goblin", 2},
+		{"bat", 5, 3}, {"slime", 5, 3}, {"wolf", 5, 3}, {"goblin", 4, 2},
 	} {
 		enemy := *bat
 		enemy.Kind = trial.kind
@@ -545,7 +545,7 @@ func TestWildlifeCoins(t *testing.T) {
 			}
 			switch gold {
 			case 0:
-			case trial.every * rule.Gold:
+			case trial.multiplier * rule.Gold:
 				paid++
 			default:
 				t.Fatal("unexpected payout", trial.kind, gold)

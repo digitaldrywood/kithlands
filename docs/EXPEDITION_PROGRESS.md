@@ -1,5 +1,17 @@
 # Expedition production ledger
 
+## December 26 · Saving for the first mount
+
+Ordinary wildlife now has one coin payout per five victories and ordinary thieves one per four. Both use the same victory counter, so mixed groups can break the pattern. Paid kills still give three times the base wildlife value or twice the thief value. Named hunts, bosses, homeland guardians and existing loot keep their payouts. An earlier test for fallen enemies depended on seed 13 producing coins. It now checks the actual next victory before saving the fixture.
+
+Repeat the six runs under What the party left behind. The new routes also totaled 264 kills. Coin-only piles fell from 107 to 62, total piles from 140 to 94 and nearby pickups from 86 to 58. Ten pieces of equipment dropped in each set. The parties collected nine on the new routes and still earned three items per run from quests. Different pickup stops changed some fights. Every active run finished at 68% minimum health and every basic run at 32%. No hero fell.
+
+At the level four waterline checkpoint, the six parties held 115 to 136 gold before optional purchases. A mount costs 100 gold. Two iron ore for a Stonecut edge cost 22 gold, so the lowest roll required choosing between purchases or mining the iron. At level six the parties held 260 to 300 gold. These balances describe the tested routes with nearby pickups, not all players.
+
+TestWildlifeCoins counted 20,000 payouts per 100,000 kills for each wildlife kind and 25,000 for thieves. All 96 targeted tests covering loot, guardians, mounts, sprigs, patrol XP and rewards passed, along with TestPartyFallEncounters, TestFieldShopAndEquipment and TestStorageBagOrder. TestFieldCampaign finished 211 encounters and TestFieldCampaignRelaxed reached Confluence in 172. Neither lost a hero. Shared validation, balance simulation and Go vet passed.
+
+Headless Chrome ran node client/e2e/expedition-party-battle.mjs 25558 --release at the Ninth Lock. The [first receipt](proofs/expedition-coins-vbDtfkHN/lock-receipt.jpg) shows five gold from the Ink moth. Scrip stayed available across the quest update and the [second receipt](proofs/expedition-coins-vbDtfkHN/lock-second.jpg) shows 50 gold. Both enemies use separate reward rules. All nine headless Mac creation and reload checks passed. The player save files matched the backups after replacing the preview.
+
 ## December 26 · What the party left behind
 
 Across six trips from character creation through The second toll, 264 kills produced 140 piles. Of those, 107 contained only coins. The parties collected 86 piles. They found six of the ten equipment drops and received 18 pieces of equipment from quest handoffs. Each pair of runs shares a seed, so these are three layouts and two play styles, not independent samples. The counts measure equipment, not whether it improved the wearer.

@@ -178,6 +178,8 @@ Tess pays 21 gold and 34 base XP for A road for the flock. If you already accept
 
 Ordinary level 1–3 enemies have a 3% chance to drop equipment, including a 0.5% chance of uncommon gear. Starting at enemy level 4, the chance is 6%, including 1.9% uncommon and 0.1% rare. Your level and the number of companions do not raise these odds. Coins, potions and quest supplies use separate rolls or rules. Gold sparks mean there’s something to collect, which may be just coins.
 
+Ordinary bats, jellies and wolves carry coins about once in five kills. Ordinary thieves carry them about once in four. These rates follow your victory count across fights, so switching between enemy types can change the spacing. Named hunts and homeland guardians keep their own payouts.
+
 **Manual pickup is the default.** You earn XP immediately. Gold and items stay with the fallen enemy. Look for gold sparks or the Loot button above the action bar. Click or tap the body, or press **Y** to inspect the indicated drop. Nearby quest items take priority. Press the loot key again or choose **Next** to switch bodies. If you bound Y to a skill, check the prompt for the replacement key.
 
 Choose **i** to compare equipment, read quest instructions or see how a stack would change your supplies. Crafting uses are grouped by profession and quantity per recipe. **Take item** takes the selected row. **Back to loot** or **Esc** returns to the list without taking anything. Select a row directly to take it, or choose **Loot all** to empty that body. A pouch holds leftovers after respawn or reload.

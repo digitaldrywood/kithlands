@@ -292,6 +292,16 @@ func writeFallFixture(t *testing.T, path, kind string) {
 	crew.rest(&crew.Progress)
 	id := prepareFall(t, crew, kind)
 	crew.Seed = 13
+	victim := crew.foe(id)
+	spec := crew.combatSpec(victim.fieldEnemy)
+	crew.Progress.Wins++
+	for crew.corpseGold(victim, spec) == 0 {
+		crew.Seed++
+		if crew.Seed > 1024 {
+			t.Fatal("no paid fall fixture", kind)
+		}
+	}
+	crew.Progress.Wins--
 	if err := crew.save(path); err != nil {
 		t.Fatal(err)
 	}

@@ -784,7 +784,7 @@ func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
 	if rng.IntN(spec.GoldEvery) != position {
 		return 0
 	}
-	return spec.Gold * spec.GoldEvery
+	return spec.Gold * spec.GoldMultiplier
 }
 
 func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
