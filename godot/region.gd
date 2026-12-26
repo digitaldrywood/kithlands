@@ -118,6 +118,9 @@ var harvest: Dictionary = {}
 var _apiary: Node3D
 var _pasture: Node3D
 var quarry_cart: RefCounted
+var _hoist := preload("res://quarry_hoist.gd").new("shaft")
+var _lift_waiting := false
+var _lift_motion: Tween
 var _rescue_line: MeshInstance3D
 var _foreman_lamp: MeshInstance3D
 var _inspection_until := {}
@@ -950,6 +953,9 @@ func _mount_bell(site: Dictionary) -> void:
 
 func _mount_line(pose: Transform3D) -> void:
 	const Fittings = preload("res://mine_fittings.gd")
+	var frame := _hoist.mount(materials.Wood)
+	frame.transform = pose.translated_local(Vector3(-5.2, 0., .2))
+	_scenery(frame)
 	_rescue_line = MeshInstance3D.new()
 	_rescue_line.mesh = Fittings.new("splice").rescue_line()
 	_rescue_line.transform = pose
@@ -964,12 +970,28 @@ func _mount_line(pose: Transform3D) -> void:
 	_rescue_line.add_child(_foreman_lamp)
 
 
-func _refresh_line(rows: Array) -> void:
+func _refresh_line(rows: Array, receipt = null) -> void:
 	for row in rows:
-		if row.id == "mine":
-			_rescue_line.visible = row.get("done", false)
-			_foreman_lamp.visible = _rescue_line.visible and row.get("discovery") != null
-			return
+		if row.id != "mine":
+			continue
+		var repaired: bool = row.get("done", false)
+		_foreman_lamp.visible = repaired and row.get("discovery") != null
+		if repaired != _rescue_line.visible:
+			_rescue_line.visible = repaired
+			if _lift_motion and _lift_motion.is_valid():
+				_lift_motion.kill()
+			_lift_waiting = repaired and receipt != null and receipt.get("selected") == "mine" and receipt.get("solved", false)
+			_hoist.set_lift(1. if repaired and not _lift_waiting else 0.)
+		break
+	if still_apparatus and (_lift_waiting or (_lift_motion and _lift_motion.is_valid())):
+		if _lift_motion:
+			_lift_motion.kill()
+		_lift_waiting = false
+		_hoist.set_lift(1.)
+	elif _lift_waiting and receipt == null:
+		_lift_waiting = false
+		_lift_motion = _hoist.cage.create_tween()
+		_lift_motion.tween_method(_hoist.set_lift, 0., 1., 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func shaft_tones(receipt: Dictionary) -> Array[float]:
@@ -1126,11 +1148,11 @@ func show_bells(rung: Array) -> void:
 		door_lights[id].visible = id in rung
 
 
-func refresh(data: Dictionary) -> void:
+func refresh(data: Dictionary, talking := false) -> void:
 	orchard.refresh(data)
 	show_bells(data.get("rung_bells", []))
-	if _rescue_line and data.get("quests") != null:
-		_refresh_line(data.quests)
+	if _rescue_line and (data.get("quests") != null or _lift_waiting or (still_apparatus and _lift_motion and _lift_motion.is_valid())):
+		_refresh_line(data.quests if data.get("quests") != null else [], data.get("council") if talking else null)
 	if _signal_lamp and data.get("quests") != null:
 		_refresh_landing(data.quests)
 	if quarry_cart and data.get("quests") != null:

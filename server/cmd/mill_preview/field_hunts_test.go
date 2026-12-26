@@ -316,6 +316,21 @@ func TestQuarryBrace(t *testing.T) {
 	}
 }
 
+func TestQuarryHoistSave(t *testing.T) {
+	f := fresh(t)
+	shaft := point{X: 40.8, Z: -39.8}
+	f.Members[tank] = shaft
+	f.Drops = []lootPile{{ID: "drop-7", point: shaft, Gold: 4}}
+	g := reloadOrders(t, f)
+	at := g.Members[tank]
+	if at.dist(shaft) < 1.1 || at.dist(shaft) > 2.5 {
+		t.Fatal("expected the hero beside the hoist", at)
+	}
+	if len(g.Drops) != 1 || g.Drops[0].point != at || g.Drops[0].Gold != 4 || g.Drops[0].ID != "drop-7" {
+		t.Fatal("stranded loot at the hoist", g.Drops)
+	}
+}
+
 func TestQuarryHoist(t *testing.T) {
 	for _, action := range []string{"interrupt", "guard", "dodge", "ignore", "stay", "hunt", "slate"} {
 		t.Run(action, func(t *testing.T) {

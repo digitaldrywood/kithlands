@@ -234,7 +234,7 @@ func _check_starfall(world: Dictionary, scenery: Node) -> void:
 	for item in scenery.get_children():
 		region.library[item.name] = item.mesh
 	region.settlements()
-	region.materials = {"Craft": null, "Market": null}
+	region.materials = {"Craft": null, "Market": null, "Wood": null}
 	var door: Dictionary = entrances[0]
 	var entrance_pose := Transform3D(Basis.IDENTITY, Vector3(door.x, 0, door.z))
 	region._mount_line(entrance_pose)
@@ -243,7 +243,35 @@ func _check_starfall(world: Dictionary, scenery: Node) -> void:
 	if region._rescue_line.visible or not region.shaft_tones(receipt).is_empty():
 		push_error("The shaft was repaired before the rescue was handed in")
 		failed = true
-	region._refresh_line([{"id": "mine", "done": true}])
+	var lift = region._hoist
+	var cleared := [{"id": "mine", "done": true}]
+	region._refresh_line(cleared, receipt)
+	region._refresh_line([], receipt)
+	if not region._lift_waiting or not is_equal_approx(lift.cage.position.y, -2.2):
+		push_error("Cage moved behind the handoff")
+		failed = true
+	region._refresh_line([])
+	var motion: Tween = region._lift_motion
+	motion.custom_step(1.2)
+	region._refresh_line(cleared)
+	if motion != region._lift_motion or not is_equal_approx(lift.cage.position.y, -.9) or not is_equal_approx(lift.counterweight.position.y, 2.36) or not is_equal_approx(lift.wheel.rotation.z, -1.3 / .535):
+		push_error("Cage, sheave and counterweight lost sync")
+		failed = true
+	for rope in [lift._fall, lift._return]:
+		if not is_equal_approx(rope.position.y + rope.scale.y, 3.9):
+			push_error("Hoist rope missed the wheel")
+			failed = true
+	region.still_apparatus = true
+	region._refresh_line([])
+	if motion.is_valid() or not is_equal_approx(lift.cage.position.y, .4):
+		push_error("Reduced motion failed to finish the lift")
+		failed = true
+	region.still_apparatus = false
+	region._refresh_line([{"id": "mine"}])
+	region._refresh_line(cleared)
+	if region._lift_waiting or not is_equal_approx(lift.cage.position.y, .4):
+		push_error("Reload replayed the lift")
+		failed = true
 	if not region._rescue_line.visible or region._foreman_lamp.visible or region.shaft_tones(receipt).size() != 2:
 		push_error("Expected a repaired hoist and two replies without the lamp")
 		failed = true

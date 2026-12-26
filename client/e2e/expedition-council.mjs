@@ -60,7 +60,9 @@ const watchSupper =
       : "";
 const paired = process.argv.includes("--paired");
 const vaultLead = process.argv.includes("--vault-lead");
-const quarryReturn = vaultLead || process.argv.includes("--quarry-return");
+const hoist = process.argv.includes("--hoist");
+const quarryReturn =
+  hoist || vaultLead || process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
 const firstParty = process.argv.includes("--first-party");
@@ -2042,6 +2044,24 @@ async function run() {
       assert.match(receipt.council.clue, /cage reaches the rail/);
     }
     await shot("toll-lead");
+    if (hoist) {
+      await press("Escape");
+      await page.screenshot({ path: join(dir, "start.png") });
+      await shot("moving");
+      await shot("mid");
+      await page.waitForTimeout(2300);
+      await shot("raised");
+      await page.reload({ waitUntil: "commit" });
+      await page
+        .locator("#arrival")
+        .waitFor({ state: "detached", timeout: 120000 });
+      const resumed = await frame((f) => f.party?.length === 3, 60000);
+      assert(resumed.quests.some((q) => q.id === "mine" && q.done));
+      await shot("resume");
+      assert.deepEqual(errors, []);
+      console.log("PASS quarry rescue and reload");
+      return;
+    }
     const leads = receipt.council.replies.map((r) => r.id);
     assert.deepEqual([...leads].sort(), ["track:bells", "track:levy"]);
     assert.equal(

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Raising the cage
+
+After handing in The missing shift, close Linn’s window to see the [shaft](proofs/expedition-pithead-vbDtfkHN/start.webp), [moving cage](proofs/expedition-pithead-vbDtfkHN/moving.webp) and [lamp above ground](proofs/expedition-pithead-vbDtfkHN/raised.webp). The server keeps the receipt after Escape, so the window’s actual visibility controls the delay. [Reload](proofs/expedition-pithead-vbDtfkHN/resume.webp) and reduced motion go straight to the raised position. The [Metal study](proofs/expedition-pithead-vbDtfkHN/metal.webp) shows the cable winding over the sheave as the counterweight descends.
+
+Run node client/e2e/expedition-council.mjs 25974 alden --keyboard --hoist --paired and repeat with --quarry-return in place of --hoist. Both passed in Chrome. TestQuarryHoistSave restored a hero and four gold together outside the new obstruction. The terrain test checked the handoff, midpoint, rope lengths, reduced motion and restoration. The nine native opening and reload checks, 880 client tests, production client build, make validate-data and make balance-sim passed.
+
 ## December 26 · Through the second toll
 
 The six party journeys through the second toll produced 89 loot piles in 265 kills (34%), down from 140 in 264 (53%) on the earlier runs. Coin-only piles fell from 107 to 57. The parties picked up 55 piles and nine of ten equipment drops. They earned another 18 pieces from quests. Active parties kept at least 67–68% health and passive parties fell to 8–11%. No party wiped. These are three pairs of runs on shared layouts. They measure pressure through level six, not just the first fights.
