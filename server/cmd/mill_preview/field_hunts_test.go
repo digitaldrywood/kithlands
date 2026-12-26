@@ -206,6 +206,37 @@ func TestHuntCatalogue(t *testing.T) {
 	}
 }
 
+func TestReedBendOpening(t *testing.T) {
+	for _, evade := range []bool{false, true} {
+		f := fresh(t)
+		f.Progress.XP = f.rules.Levels[1]
+		f.rest(&f.Progress)
+		e := f.foe("reedling")
+		f.warp(e.point.add(point{Z: -3.9}))
+		hp := f.Progress.HP[tank]
+		v := pulse(f, fieldCommand{Action: "engage:" + e.ID})
+		exit := v.Party[tank].DodgeExit
+		mark := point{e.AOEX, e.AOEZ}
+		if e.Cast != "Reed splash" || !liveBlast(e) || exit == nil || mark.dist(f.anchor()) >= e.Radius {
+			t.Fatal("missing warning", e.Cast, f.anchor(), mark, exit)
+		}
+		if evade {
+			pulse(f, fieldCommand{Go: true, point: *exit})
+		}
+		for range 30 {
+			if e.Cast == "" {
+				break
+			}
+			pulse(f, fieldCommand{})
+		}
+		remaining := f.Progress.HP[tank]
+		t.Logf("dodge=%t HP=%d/%d stun=%.1f", evade, remaining, hp, e.Stun)
+		if liveBlast(e) || remaining < hp*2/3 || (remaining == hp) != evade || (e.Stun > 0) != evade {
+			t.Fatal("expected a survivable hit or a clean dodge and stun")
+		}
+	}
+}
+
 func TestQuarryApproach(t *testing.T) {
 	for _, test := range []struct {
 		id, cast string

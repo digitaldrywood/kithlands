@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Reed bend
+
+Both parties finished The tainted shallows without a single warning on seed 2048. At Reed bend the level two jelly now opens with [Reed splash](proofs/expedition-reeds-vbDtfkHN/mark.webp). The circle stays fixed for 2.3 seconds. Leave it empty to stun the jelly for 1.2 seconds. [Staying inside](proofs/expedition-reeds-vbDtfkHN/hit.webp) costs Alden 10 HP. TestReedBendOpening measured 31/41 HP solo against 41/41 with a dodge. Lower spring keeps its slower opening.
+
+TestFounderDroverRoad followed the same route through The second toll on seeds 2048, 17 and 85481. The lowest health reached with active control was 68%, 68% and 52%. With basic attacks and companions it was 8%, 5% and 11%. All six parties finished. They saw zero to three random gear drops and received three equipment rewards from quests. The optional level three party route starts with Elin’s Two bells at the landing after the letter.
+
+The [Classic Young Wolf table](https://keldurn.com/en/classic/db/npc/299-young-wolf) lists 56 weapon and armor entries at 0.045% each, or an expected 2.52 pieces per hundred kills. Bags, quest items and vendor scraps are separate. This is a community sample for one enemy. Kithlands keeps its own level one to three ordinary rate of 3% including 0.5% uncommon. TestCorpseOdds observed 3,017 gear drops including 522 uncommon and no rares per 100,000 kills at each starter level tested. All 46 targeted loot, approach and combat tests passed. All nine solo founders finished the road without a knockout. Both standard campaign runs, data validation, balance simulation, Go vet, nine headless Mac starts and reloads, and a staged Chrome encounter passed. The dev save files matched their backups byte for byte after deployment.
+
 ## December 26 · From the ferry to the toll road
 
 After Two bells at the landing and The missing shift, Linn offers A chord of brass and The second toll. The original drover route still works. Compare the [choice](proofs/expedition-linn-vbDtfkHN/lead2702.webp), [pinned lead](proofs/expedition-linn-vbDtfkHN/pin2702.webp) and [offer](proofs/expedition-linn-vbDtfkHN/offer2702.webp) with the portrait [choice](proofs/expedition-linn-vbDtfkHN/lead2703.webp), [pin](proofs/expedition-linn-vbDtfkHN/pin2703.webp) and [offer](proofs/expedition-linn-vbDtfkHN/offer2703.webp). Run node client/e2e/expedition-council.mjs PORT alden --keyboard --quarry-return with and without --portrait. The fixture starts ready to turn in the quarry job with the foreman’s lamp.
