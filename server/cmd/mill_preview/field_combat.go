@@ -180,6 +180,12 @@ func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 
 // The key follows the hero through handoffs and roster changes. Defensive
 // reactions and items omit Recovery so they remain immediately available.
+func (f *fieldSession) tickCooldowns(dt float64) {
+	for id, t := range f.Cooldowns {
+		f.Cooldowns[id] = max(0, t-dt)
+	}
+}
+
 func (f *fieldSession) startCooldown(s fieldSkill) {
 	if s.baseCost > 0 {
 		f.talentDelta(s.Owner, manaSavings, s.baseCost, f.talent(s.Owner, "cost"), true)
@@ -1397,9 +1403,7 @@ func (f *fieldSession) fight(dt float64) {
 		f.Progress.Picked = false
 	}
 	f.Shield = max(0, f.Shield-dt)
-	for id, t := range f.Cooldowns {
-		f.Cooldowns[id] = max(0, t-dt)
-	}
+	f.tickCooldowns(dt)
 	if f.ReturningGrace > 0 {
 		f.ReturningGrace -= dt
 		if f.ReturningGrace <= 1e-9 {

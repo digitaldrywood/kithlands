@@ -57,6 +57,9 @@ func (f *fieldSession) move(dt float64) {
 	f.escort(dt)
 	f.lockTick(dt)
 	f.walkLeader(dt)
+	if f.ReturningGrace > 0 && f.direction == (point{}) && len(f.path) == 0 {
+		return
+	}
 	if f.lootWalk != nil && (len(f.path) == 0 || f.inReach(f.lootWalk.point)) {
 		f.path = nil
 		f.lootWalk = nil

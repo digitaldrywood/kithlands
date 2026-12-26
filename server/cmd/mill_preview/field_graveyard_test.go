@@ -235,6 +235,25 @@ func TestGraveyardRecapWindow(t *testing.T) {
 	checkGraveyardHits(t, f, recoveryHit{Enemy: wolf.Name, Hero: hero, Damage: before})
 }
 
+func TestGraveyardCooldowns(t *testing.T) {
+	f := fallenCompany(t)
+	f.Cooldowns["guard"] = 1
+	f.Cooldowns["interrupt"] = .25
+	pulse(f, fieldCommand{Action: "recovery:release"})
+	before := f.Elapsed
+	pulse(f, fieldCommand{Action: "recovery:walk"})
+	for range 4 {
+		pulse(f, fieldCommand{})
+	}
+	if f.Elapsed != before || f.Cooldowns["interrupt"] != 0 || f.Cooldowns["guard"] < .49 || f.Cooldowns["guard"] > .51 {
+		t.Fatal("spirit walk should cool abilities while the encounter stays paused", f.Elapsed-before, f.Cooldowns)
+	}
+	f = reloadOrders(t, f)
+	if f.Cooldowns["guard"] < .49 || f.Cooldowns["guard"] > .51 || f.Cooldowns["interrupt"] != 0 {
+		t.Fatal("lost cooldowns on spirit reload", f.Cooldowns)
+	}
+}
+
 func TestGraveyardWalk(t *testing.T) {
 	f := fallenCompany(t)
 	path := filepath.Join(t.TempDir(), "test.json")
@@ -400,6 +419,32 @@ func TestGraveyardHomeland(t *testing.T) {
 		}
 		pulse(f, fieldCommand{Action: "recovery:walk"})
 		waitFor(t, f, f.canReclaim)
+	}
+}
+
+func TestGraveyardFront(t *testing.T) {
+	f, boss := belfryTrial(t, 6)
+	f.graveyards = true
+	f.Leader = healer
+	f.Formation = "spread"
+	at := boss.add(point{X: -6})
+	f.warp(at)
+	f.Afterlife = &fieldRecovery{Stage: "spirit", point: at}
+	f.Facing = point{Z: -1}
+	f.recoverStep(fieldCommand{Action: "recovery:reclaim"}, 0)
+	if f.Leader != healer || f.anchor() != at || f.Target != "" || f.ReturningGrace <= 0 {
+		t.Fatal("reclaim changed the controlled hero or pulled the boss", f.Leader, f.Members)
+	}
+	if boss.dist(f.Members[tank]) >= boss.dist(f.Members[striker]) || boss.dist(f.Members[tank]) >= boss.dist(at) {
+		t.Fatal("tank should be between the party and the Queen", boss.point, f.Members)
+	}
+	before := f.Members
+	f = reloadOrders(t, f)
+	for range 5 {
+		pulse(f, fieldCommand{})
+	}
+	if f.Members != before || f.inBattle() {
+		t.Fatal("party left the recovery formation", before, f.Members)
 	}
 }
 

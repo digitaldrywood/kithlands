@@ -412,9 +412,48 @@ func (f *fieldSession) retreatBearing() *point {
 	return nil
 }
 
+func (f *fieldSession) reclaimFormation() {
+	front := f.frontliner()
+	if front < 0 || front == f.Leader || f.Progress.Size < 3 {
+		return
+	}
+	wing := 3 - front - f.Leader
+	dist := float64(interceptionRange)
+	var threat *foeState
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.HP <= 0 || e.Returning || f.wardedPatrol(e) {
+			continue
+		}
+		if d := e.dist(f.anchor()); d <= dist && f.mesh.clear(e.point, f.anchor()) {
+			threat, dist = e, d
+		}
+	}
+	if threat == nil || dist < foeMeleeReach {
+		return
+	}
+	at := f.anchor()
+	forward := threat.point.sub(at).mul(1 / dist)
+	side := point{-forward.Z, forward.X}
+	shield := at.add(forward.mul(min(2.6, dist-foeMeleeReach)))
+	if shield.dist(at) < 1 || !f.mesh.clear(at, shield) {
+		return
+	}
+	for _, offset := range []float64{2.7, -2.7, 1.3, -1.3} {
+		flank := at.add(side.mul(offset))
+		if f.mesh.clear(at, flank) && f.mesh.clear(shield, flank) {
+			f.Members[front], f.Members[wing] = shield, flank
+			return
+		}
+	}
+}
+
 func (f *fieldSession) recoverStep(c fieldCommand, dt float64) {
 	f.events = []fieldEvent{}
 	r := f.Afterlife
+	if r.Stage == "spirit" {
+		f.tickCooldowns(dt)
+	}
 	grave := point{r.GraveX, r.GraveZ}
 	switch c.Action {
 	case "recovery:release":
@@ -447,6 +486,9 @@ func (f *fieldSession) recoverStep(c fieldCommand, dt float64) {
 			f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
 			f.Mana[i] = 100
 			f.clearWound(f.Lineup[i])
+		}
+		if f.ReturningGrace > 0 {
+			f.reclaimFormation()
 		}
 		return
 	}
