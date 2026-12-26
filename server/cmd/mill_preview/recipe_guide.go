@@ -29,6 +29,43 @@ type recipeGear struct {
 
 func (g fieldItem) craftFitKey() string { return g.Role + "/" + g.ArmorType }
 
+func (f *fieldSession) suggestHigherRecipes(recipes []fieldRecipe) {
+	type fit struct{ profession, role, armor string }
+	best := make(map[fit]*fieldRecipe)
+	exact := make(map[[2]string]*fieldRecipe)
+	limit := slices.Index(f.economy.Rarities, f.economy.MerchantCraftLimit)
+	for i := range recipes {
+		r := &recipes[i]
+		g := r.fittedOutput
+		if g == nil || r.Reserved || r.Project != nil || r.Pattern && !r.Learned {
+			continue
+		}
+		key := fit{r.Profession, g.Role, g.ArmorType}
+		if _, high := f.craftRange(*r); high <= limit {
+			continue
+		}
+		if prev := best[key]; prev == nil || prev.Level > r.Level {
+			best[key] = r
+		}
+		item := [2]string{r.Profession, r.Output}
+		if prev := exact[item]; prev == nil || prev.Level > r.Level {
+			exact[item] = r
+		}
+	}
+	for i := range recipes {
+		r := &recipes[i]
+		g := r.fittedOutput
+		if g == nil || r.Reserved || f.recipeCost(*r) == 0 {
+			continue
+		}
+		if same := exact[[2]string{r.Profession, r.Output}]; same != nil {
+			r.HigherRecipe = same.ID
+		} else if alt := best[fit{r.Profession, g.Role, g.ArmorType}]; alt != nil {
+			r.HigherRecipe = alt.ID
+		}
+	}
+}
+
 func (f *fieldSession) suggestEquipment(v *fieldFrame, kits map[string]*gearLoadout) {
 	for i := range v.Professions {
 		trade := &v.Professions[i]

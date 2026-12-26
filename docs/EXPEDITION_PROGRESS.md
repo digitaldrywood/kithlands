@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Finding a higher quality recipe
+
+[River bindings](proofs/expedition-loom-qbqiMTSk/bindings-limit.webp) show their uncommon limit and link to the [Moondrop Dream shawl](proofs/expedition-loom-qbqiMTSk/higher-recipe.webp). Both use two flax. The shawl also needs one Night reed and can roll rare at Weaving level 1. Follow the [return link](proofs/expedition-loom-qbqiMTSk/bindings-return.webp) to resume the original recipe. The same output takes priority, so Stonecut edge leads to Epic Stonecut edge. Otherwise the guide looks for the lowest trade level with the same role, armor type and profession. The slot can differ. Orders reserved for delivery, projects and undiscovered patterns are excluded from suggestions.
+
+Run node client/e2e/expedition-gather.mjs 26316 --craft in headless Chrome. Inspecting the alternative left the pin alone and started no travel. The healer grew two flax, [made the bindings](proofs/expedition-loom-qbqiMTSk/crafted.webp) and equipped them. The [native panel](proofs/expedition-loom-qbqiMTSk/native.webp) and [portrait layout](proofs/expedition-loom-qbqiMTSk/portrait.webp) used the same new healer setup. Run godot --headless --path godot --script "$PWD/scripts/field_trade_test.gd" and, from server, go test ./cmd/mill_preview -count=1 -run '^Test.*(Recipe|Pattern|Craft|Economy|Workshop|Mastery|Smith|Trade|Exchange|Kit|School|Profession|Merchant).*' -v and go vet ./cmd/mill_preview. All 69 targeted tests passed. All nine Mac origin checks passed.
+
 ## December 26 · Guard timing at the landing
 
 The blocked-dive test now advances the whole fight while waiting for the second ring. Previously only the bat advanced and the hero kept the entire shield timer. The reloaded warning still predicts the unguarded hit. Compare [Metal](proofs/expedition-echo-HnmqQ05C/metal.webp), [Chrome](proofs/expedition-echo-HnmqQ05C/warning.webp) and [the exit](proofs/expedition-echo-HnmqQ05C/outside.webp).

@@ -195,7 +195,7 @@ func (f *fieldSession) tradeSummary(name string) string {
 	case s.Discount > 0:
 		return fmt.Sprintf("%s\nSave %d gold per socket or enchantment.", label, s.Discount)
 	default:
-		return fmt.Sprintf("%s\nCrafted gear gains %d extra rarity tier.", label, s.Quality)
+		return fmt.Sprintf("%s\nCrafted gear gains %d rarity tier up to the recipe limit.", label, s.Quality)
 	}
 }
 func (f *fieldSession) artisanCost(t treatment) treatment {

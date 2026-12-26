@@ -72,6 +72,7 @@ type fieldRecipe struct {
 	Project      *projectCard   `json:"project,omitempty"`
 	Lot          *guildLot      `json:"lot,omitempty"`
 	QualityRange string         `json:"quality_range,omitempty"`
+	HigherRecipe string         `json:"higher_recipe,omitempty"`
 	fittedOutput *fieldItem
 	lesson       *hollowLesson
 	LessonSource string         `json:"lesson_source,omitempty"`
@@ -673,6 +674,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			v.RecipePlan = f.planRecipe(r, v.Sky)
 		}
 	}
+	f.suggestHigherRecipes(v.Recipes)
 	f.suggestEquipment(v, kits)
 	f.guideWorkshop(v, station, claims)
 	if f.Studies != nil {

@@ -428,6 +428,17 @@ func _recipe_preview(bag: Satchel) -> void:
 	check("Cloth Wrists" in bag.lore.text and "Alden" in bag.lore.text, "armor type and wearer")
 	check("+1 armor" in bag.lore.text and "Empty slot" in bag.lore.text, "base stats and slot")
 	check(bag.illustration.texture.region == bag.equipment.emblem("wrists").region, "wrist recipe icon")
+	starter.higher_recipe = "second"
+	starter.quality_range = "uncommon"
+	bag._update()
+	check("Max uncommon" in bag.lore.text and "[url=second]" in bag.lore.text, "recipe cap and alternative")
+	var orders := commands.duplicate()
+	bag.notebook.follow("second", bag)
+	check(bag.selection == "craft/second" and "[url=back]" in bag.lore.text, "inspect the other recipe")
+	bag.notebook.follow("back", bag)
+	check(bag.selection == "craft/bind" and commands == orders, "return without crafting or travelling")
+	starter.erase("higher_recipe")
+	starter.quality_range = "uncommon or rare"
 	state.erase("world")
 	var previews := PackedStringArray()
 	bag.locate_service.connect(func(id): previews.append(id))

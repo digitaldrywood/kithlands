@@ -180,6 +180,42 @@ func TestRecipeStockTracksConsumption(t *testing.T) {
 	check("guild_night", false)
 }
 
+func TestHigherRecipe(t *testing.T) {
+	f := fresh(t)
+	v := f.frame(false)
+	byID := map[string]fieldRecipe{}
+	for _, r := range v.Recipes {
+		byID[r.ID] = r
+	}
+	for _, r := range v.Recipes {
+		if r.HigherRecipe == "" {
+			continue
+		}
+		alt := byID[r.HigherRecipe]
+		if alt.fittedOutput == nil || r.fittedOutput == nil || alt.Profession != r.Profession || alt.fittedOutput.craftFitKey() != r.fittedOutput.craftFitKey() {
+			t.Fatalf("%s suggested incompatible gear %s", r.ID, r.HigherRecipe)
+		}
+		_, high := f.craftRange(r)
+		if _, ceiling := f.craftRange(alt); ceiling <= high {
+			t.Fatalf("%s cannot improve quality over %s", alt.ID, r.ID)
+		}
+	}
+	if got := byID["oreblade"].HigherRecipe; got != "guild_stonecut" {
+		t.Fatal("expected the same weapon", got)
+	}
+	first, next := byID["makeriverwrap"], byID["bind_moondrop_shoulders"]
+	if first.HigherRecipe != next.ID || next.ID == "" || next.HigherRecipe != "" || next.QualityRange != "uncommon or rare" {
+		t.Fatal(first.HigherRecipe, next.HigherRecipe, next.QualityRange)
+	}
+	first.HigherRecipe = ""
+	next.Reserved = true
+	rows := []fieldRecipe{first, next}
+	f.suggestHigherRecipes(rows)
+	if rows[0].HigherRecipe != "" {
+		t.Fatal("suggested a reserved order")
+	}
+}
+
 func TestRecipeGearPreview(t *testing.T) {
 	f := fresh(t)
 	var catalog struct {

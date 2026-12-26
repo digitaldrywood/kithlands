@@ -110,7 +110,7 @@ func (f *fieldSession) masteryView(id string) masteryView {
 		if v.Rank >= 2 {
 			switch v.Profession {
 			case "Blacksmithing", "Weaving":
-				v.Bonus += " • higher gear rarity"
+				v.Bonus += " • higher gear rarity up to the recipe limit"
 			case "Alchemy", "Cooking":
 				v.Bonus += " • longer boons"
 			default:
