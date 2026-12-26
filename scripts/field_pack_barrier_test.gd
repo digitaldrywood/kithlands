@@ -8,6 +8,8 @@ class MockLink extends Node:
 
 class MockGame extends Node:
 	var link := MockLink.new()
+	var booted := true
+	var founding := false
 	var received := []
 	var prepared := []
 
@@ -156,6 +158,44 @@ func _run() -> void:
 		if game.received.is_empty():
 			assert(not game.link.is_processing())
 			await _draw_ready_frame()
+		assert(game.link.is_processing() and game.received == [frame])
+	packs.shade = ColorRect.new()
+	packs.summon = Label.new()
+	packs.heading = Label.new()
+	packs.backdrop = TextureRect.new()
+	for control in [packs.shade, packs.summon, packs.heading, packs.backdrop]:
+		packs.add_child(control)
+	packs.summon.hide()
+	packs.index = {"frontier": {}}
+	for order in ["fast", "slow", "failed", "startup", "mixed"]:
+		game.booted = order != "startup"
+		game.received.clear()
+		packs.heroes.missing = {"mount_bay": {"bytes": 400}}
+		packs.heroes.listeners = {"mount_bay": []}
+		if order == "mixed":
+			packs.heroes.missing.vale = {"bytes": 500}
+			packs.heroes.listeners.vale = []
+		var frame := {"leader": 0, "party": [{"hero_id": "alden", "x": 3., "z": 7.}], "mount": {"model": "bay", "name": "Riverfolk Bay", "riding": true}}
+		assert(packs.waiting(frame, {}) and not game.link.is_processing())
+		var alone: bool = order != "startup" and order != "mixed"
+		assert(packs.calling == alone and packs.visible != alone)
+		if order == "slow":
+			packs.started -= 400
+			packs._process(0.)
+			assert(packs.visible and packs.summon.visible and not packs.shade.visible)
+			assert(packs.summon.text.contains(frame.mount.name))
+		if order == "mixed":
+			packs._joined("vale", true)
+		assert(game.received.is_empty())
+		packs._joined("mount_bay", order != "failed")
+		if order == "failed":
+			assert(packs.visible and packs.retry.visible and packs.shade.visible)
+			assert(not packs.summon.visible and not game.link.is_processing())
+			assert(game.received.is_empty() and packs.message.text.contains("mount"))
+			packs._retry()
+		elif not alone:
+			await _draw_ready_frame()
+		assert(not packs.calling and not packs.visible and packs.shade.visible)
 		assert(game.link.is_processing() and game.received == [frame])
 	game.free()
 	print("Pack completion order, camp staging, failures and retry passed")

@@ -23,6 +23,9 @@ var backdrop: TextureRect
 var heading: Label
 var loading_land := false
 var land_failed := false
+var shade: ColorRect
+var summon: Label
+var calling := false
 var populations := {}
 var scouted := {}
 
@@ -49,7 +52,7 @@ func _ready() -> void:
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
-	var shade := ColorRect.new()
+	shade = ColorRect.new()
 	shade.color = Color("07111bbd")
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
@@ -87,6 +90,21 @@ func _ready() -> void:
 	retry.add_theme_stylebox_override("focus", _frame("00000000", "ffe0a1"))
 	retry.pressed.connect(_retry)
 	panel.add_child(retry)
+	summon = Label.new()
+	summon.hide()
+	summon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	summon.add_theme_color_override("font_color", Color("ffe6b3"))
+	summon.add_theme_font_size_override("font_size", 18)
+	var plate := _frame("0b191cf0", "977c51")
+	plate.content_margin_left = 14
+	plate.content_margin_right = 14
+	plate.content_margin_top = 7
+	plate.content_margin_bottom = 7
+	summon.add_theme_stylebox_override("normal", plate)
+	add_child(summon)
+	summon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	summon.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	summon.position.y = 70
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CACHE))
 	var current := index.values().map(func(entry): return entry.hash + ".zip")
 	for file in DirAccess.get_files_at(CACHE):
@@ -162,9 +180,18 @@ func _check_ready() -> void:
 		set_process(true)
 		return
 	set_process(false)
+	if calling:
+		if assembling.is_empty() and not land_failed:
+			_resume(pending)
+			return
+		summon.hide()
+		shade.show()
+		heading.text = "Mount"
+		show()
 	if land_failed or not assembling.is_empty():
 		bar.hide()
 		message.text = (
+			"Could not load your mount." if calling else
 			"The landscape could not be loaded."
 			if land_failed or assembling.has("region") or assembling.has("vale") else "Could not load the company."
 		)
@@ -182,6 +209,10 @@ func _check_ready() -> void:
 
 func _resume(frame: Dictionary) -> void:
 	hide()
+	if calling:
+		calling = false
+		summon.hide()
+		shade.show()
 	if backdrop:
 		backdrop.texture = null
 	game.link.set_process(true)
@@ -309,6 +340,14 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		return false
 	pending = data
 	game.link.set_process(false)
+	if not needs_land and assembling.size() == 1 and str(assembling.keys()[0]).begins_with("mount_") and game.booted and not game.founding:
+		calling = true
+		started = Time.get_ticks_msec()
+		shade.hide()
+		summon.text = "Calling %s…" % data.mount.name
+		retry.hide()
+		_check_ready()
+		return true
 	var total := int(index[key].bytes) if needs_land else 0
 	for id in assembling:
 		total += int(heroes.missing[id].bytes)
@@ -373,6 +412,11 @@ func _download() -> void:
 
 
 func _process(_delta: float) -> void:
+	if calling:
+		if not visible and Time.get_ticks_msec() - started >= 350:
+			summon.show()
+			show()
+		return
 	var remaining := 0
 	if loading_land:
 		remaining += maxi(0, int(index[key].bytes) - request.get_downloaded_bytes())
