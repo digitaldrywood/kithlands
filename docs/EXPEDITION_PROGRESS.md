@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Taking the shore with a smaller party
+
+At 98444e6c a solo hero or a duo on Two bells at the landing learns which roles are missing and who can join. At quest level the suggested route starts with bats beyond Ravenglass Bridge. The tracker changes to wolves after the second bat. Manual choices take precedence and survive a reload. Three heroes keep the formation advice and the option of a paired victory. Both ways preserve the fixed level 3 wolf and level 4 bat.
+
+Compare [Elin’s offer](proofs/expedition-shore-bnicRqjE/ferry-offer.webp) and the [tracked route](proofs/expedition-shore-bnicRqjE/ferry-route.webp) in Chrome for one, two and three heroes. The [Metal replay](proofs/expedition-shore-bnicRqjE/metal.webp) opens the first two accepted saves with F. Run node client/e2e/expedition-council.mjs PORT alden --keyboard with --shore-solo, --shore-duo and --night-ferry. Each passed. The Mac starter check passed for nine origins.
+
+From server run KITHLANDS_FERRY_TRIOS=1 go test ./cmd/mill_preview -parallel 3 -run '^TestFerry(Trios|Shore)$' -count=1 -v. All six single or paired parties drawn from Alden, Rook and Mira completed the split without knockouts. All 27 default trios played three ways from their own earned level 3 checkpoint. Median minimum health was 86% with dodges, 74% with active skills and 6% with the leader relying on basic attacks. The first two approaches had no knockouts. With basic attacks 12 parties lost at least one hero and two wiped before recovering. The matrix uses seed 2048, tank founders for full groups and default classes. It does not establish balance for alternate classes, other founders or every patrol timing.
+
 ## December 26 · Bells of the Fifth Crossing
 
 At 16f562fe the three shrines and their bells share a wave, honeycomb or flame and matching pitch. A correct interaction adds a crown of rays. Playing a wrong note removes the bell crowns and keeps the shrine readings. The server sends only earned marks, including after reloading or changing party size.
