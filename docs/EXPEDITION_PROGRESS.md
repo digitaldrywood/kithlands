@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · One promised epic
+
+The Queen and Vesper used to guarantee an epic on the body, with a one-in-three chance of another tier on every promotion up to artifact. Each also guaranteed an epic for handing in the quest. On normal first clears and outstanding kill objectives, the corpse now has one rare piece with a 10% chance of epic. The tier follows the boss and world seed. Looting another item first cannot reroll it. The guaranteed epic for turning in the quest stays. Tempest, tuned bells, later bosses and repeat tables keep their prior rules. The change leaves existing equipment and dropped piles intact.
+
+Run go test ./cmd/mill_preview -count=1 -v -run '^Test(ValeBossGear|BossRespawnRewards|BossRewardObjectives|TempestRepeatRewards)$' from server. Across 10,000 seeds the Queen rolled 1,014 epic items and Vesper rolled 1,011. Neither rolled higher. In headless Chrome the same party beside a one-health Queen saw [rare equipment on seed 2048](proofs/expedition-boss-tier-vbDtfkHN/rare.webp) and [epic on seed 5](proofs/expedition-boss-tier-vbDtfkHN/epic.webp). Both piles included 60 gold and Bell ash, a crafting material. The quest reward tests killed each boss, reloaded before claiming and checked one epic and no second payment.
+
+TestFieldCampaign and TestFieldCampaignRelaxed on seed 2048 reached the Confluence after 167 and 170 encounters. Minimum health was 51% and 41%, with zero knockouts. Data validation, balance simulation and Go vet passed.
+
 ## December 26 · Around the wolf
 
 Tess now explains the shore approach to Ferry Landing. A solo player on A roof for the crossing can inspect Wheelhouse Landing in the atlas. Compare [desktop](proofs/expedition-shore-vbDtfkHN/desktop.webp), [portrait](proofs/expedition-shore-vbDtfkHN/touch.webp) and [after scouting](proofs/expedition-shore-vbDtfkHN/shore.webp). The dotted route runs behind the pins and stops in fog. It retires when the lead changes to Briarwild. Tracking moves nobody.

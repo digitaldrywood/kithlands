@@ -159,6 +159,10 @@ You can switch to another face and back. The creator remembers each
 name, look and class until you leave. Choose **Begin adventure** to keep
 the one you picked.
 
+## Boss loot in Kingfisher Vale
+
+On a normal first victory over Vesper or the Belfry Queen, loot the body for one piece of [rare gear](docs/proofs/expedition-boss-tier-vbDtfkHN/rare.webp) with a 10% chance of [epic gear](docs/proofs/expedition-boss-tier-vbDtfkHN/epic.webp). Turn in the boss quest for a guaranteed epic. Bell ash is a crafting material. Ordinary repeat kills have a 35% equipment chance. Tempest and tuned bell challenges have separate rewards.
+
 ## Try a boss with a ready party
 
 To build the Mac browser shortcuts, run the following in the project folder.

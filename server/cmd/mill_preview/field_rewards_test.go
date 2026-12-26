@@ -671,6 +671,39 @@ func TestVeteranCannotUpscaleValeGear(t *testing.T) {
 	}
 }
 
+func TestValeBossGear(t *testing.T) {
+	for _, id := range []string{"vault_belfry", "vault_hound"} {
+		f := marchingTrio(t)
+		e := f.foe(id)
+		spec := f.rules.Foes[e.Kind]
+		if spec.ClearEpicPercent != 10 {
+			t.Fatal("missing normal clear odds", id)
+		}
+		epics := 0
+		for seed := int64(1); seed <= 10000; seed++ {
+			f.Seed = seed
+			item := f.bossGear(e, spec, 0)
+			if item.Level != e.Level || item.Rarity != "rare" && item.Rarity != "epic" {
+				t.Fatal("unexpected boss item", id, item)
+			}
+			if item.Rarity == "epic" {
+				epics++
+			}
+			if seed <= 100 && f.bossGear(e, spec, 0).Rarity != item.Rarity {
+				t.Fatal("changing item order rerolled the boss tier", id)
+			}
+		}
+		t.Logf("%s across 10000 seeds: %d rare, %d epic", id, 10000-epics, epics)
+		if epics < 880 || epics > 1120 {
+			t.Fatal("unexpected epic frequency", id, epics)
+		}
+		f.Tempest = true
+		if item := f.bossGear(e, spec, f.rules.Tempest.Rarity); slices.Index(f.economy.Rarities, item.Rarity) < 3+f.rules.Tempest.Rarity {
+			t.Fatal("tempest reward lost", id, item)
+		}
+	}
+}
+
 func TestBossRespawnRewards(t *testing.T) {
 	for _, id := range []string{"vault_belfry", "vault_hound"} {
 		f := fresh(t)
@@ -696,7 +729,7 @@ func TestBossRespawnRewards(t *testing.T) {
 			return pile
 		}
 		first := kill()
-		if first.Gold != baseGold || len(first.Items) == 0 || slices.Index(f.economy.Rarities, first.Items[0].Rarity) < 3 {
+		if first.Gold != baseGold || len(first.Items) == 0 || first.Items[0].Rarity != f.economy.Rarities[f.siteQuality(id, 2, 10)] {
 			t.Fatal("first clear", id, first)
 		}
 		f = reloadOrders(t, f)
@@ -741,8 +774,14 @@ func TestBossRewardObjectives(t *testing.T) {
 		e = f.foe(test.id)
 		f.warp(e.point)
 		f.hit(e, 0, e.HP, "attack")
-		if f.fullBossReward(e) || len(f.Drops) != 1 || f.Drops[0].Gold != f.rules.Foes[e.Kind].Gold || slices.Index(f.economy.Rarities, f.Drops[0].Items[0].Rarity) < 3 {
+		if f.fullBossReward(e) || len(f.Drops) != 1 || f.Drops[0].Gold != f.rules.Foes[e.Kind].Gold || f.Drops[0].Items[0].Rarity != f.economy.Rarities[f.siteQuality(test.id, 2, 10)] {
 			t.Fatal("rematch should pay once before turn-in", test.quest)
+		}
+		f = reloadOrders(t, f)
+		f.warp(f.place(test.npc).point)
+		before := len(f.Equipment)
+		if !f.questAction("quest:"+test.quest) || len(f.Equipment) != before+1 || f.Equipment[before].Rarity != "epic" || f.questAction("quest:"+test.quest) {
+			t.Fatal("expected one guaranteed epic on turn-in", test.quest)
 		}
 	}
 	f := diverCrew(t)
@@ -754,7 +793,7 @@ func TestBossRewardObjectives(t *testing.T) {
 	f.Replay.Tuned = true
 	f.warp(e.point)
 	f.hit(e, 0, e.HP, "attack")
-	if !f.Replay.Ready || f.fullBossReward(e) || f.Drops[0].Gold != f.rules.Foes[e.Kind].Gold {
+	if !f.Replay.Ready || f.fullBossReward(e) || f.Drops[0].Gold != f.rules.Foes[e.Kind].Gold || slices.Index(f.economy.Rarities, f.Drops[0].Items[0].Rarity) < 3 {
 		t.Fatal("reprise should pay once after tuning")
 	}
 }

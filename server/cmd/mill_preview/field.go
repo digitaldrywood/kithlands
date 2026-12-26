@@ -120,6 +120,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, errors.New("missing origin dodge feedback")
 	}
 	for kind, spec := range f.rules.Foes {
+		if spec.ClearEpicPercent < 0 || spec.ClearEpicPercent > 100 || !spec.Boss && spec.ClearEpicPercent > 0 {
+			return nil, fmt.Errorf("invalid boss reward chance for %q", kind)
+		}
 		if spec.GoldEvery < 0 || spec.GoldEvery > 100 {
 			return nil, fmt.Errorf("invalid coin frequency for %q", kind)
 		}

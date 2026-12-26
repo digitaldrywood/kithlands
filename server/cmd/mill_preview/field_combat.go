@@ -668,7 +668,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		if repeat {
 			f.rollCorpseTable(e, &p, f.economy.Drops.RepeatBoss.corpseOdds, bonus)
 		} else {
-			p.Items = append(p.Items, f.rewardItem("", 3+bonus, e.Level))
+			p.Items = append(p.Items, f.bossGear(e, spec, bonus))
 		}
 	} else {
 		f.rollCorpse(e, &p)

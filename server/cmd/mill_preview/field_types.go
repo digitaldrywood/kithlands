@@ -152,6 +152,7 @@ type fieldPhase struct {
 	Pursuit                             float64
 }
 type foeSpec struct {
+	ClearEpicPercent                int
 	RepeatWound                     bool
 	Projectile                      string
 	Reach                           float64

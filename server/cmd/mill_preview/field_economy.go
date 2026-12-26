@@ -746,13 +746,17 @@ func (f *fieldSession) treasureLevel(site fieldSite) int {
 	return level
 }
 func (f *fieldSession) cacheQuality(id string) int {
+	return f.siteQuality(id, 1, f.economy.Drops.CacheRarePercent)
+}
+
+func (f *fieldSession) siteQuality(id string, base, chance int) int {
 	key := fnv.New64a()
 	key.Write([]byte(id))
 	rng := rand.New(rand.NewPCG(uint64(f.Seed), key.Sum64()))
-	if rng.IntN(100) < f.economy.Drops.CacheRarePercent {
-		return 2
+	if rng.IntN(100) < chance {
+		return base + 1
 	}
-	return 1
+	return base
 }
 
 func (f *fieldSession) treasureGear(site fieldSite, quality int) string {
@@ -810,12 +814,25 @@ func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
 	f.rollCorpseTable(enemy, p, odds, 0)
 }
 
+func (f *fieldSession) tunedBoss(e *foeState) bool {
+	r := f.Replay
+	return r != nil && r.Tuned && !r.Ready && e.ID == f.reprise.Boss
+}
+
+func (f *fieldSession) bossGear(e *foeState, spec foeSpec, bonus int) fieldItem {
+	if spec.ClearEpicPercent == 0 || f.tempestActive() || f.tunedBoss(e) {
+		return f.rewardItem("", 3+bonus, e.Level)
+	}
+	quality := f.siteQuality(e.ID, 2, spec.ClearEpicPercent)
+	return f.rollLimitedItem("", quality, quality, e.Level)
+}
+
 func (f *fieldSession) fullBossReward(e *foeState) bool {
 	event := "kill:" + e.Kind
 	if f.Marks[event] == 0 {
 		return true
 	}
-	if r := f.Replay; r != nil && r.Tuned && !r.Ready && e.ID == f.reprise.Boss {
+	if f.tunedBoss(e) {
 		return true
 	}
 	for _, q := range f.questBook {
