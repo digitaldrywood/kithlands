@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -33,6 +34,7 @@ type campaign struct {
 	tankHits, tankHeals, tankBasics           int
 	aidCasts                                  int
 	relaxed, relaxedParty, companionsOnly     bool
+	companionPartySize                        int
 	soloBasics                                bool
 	slowTurns, skippedInterrupts, wipes       int
 	t                                         *testing.T
@@ -287,7 +289,7 @@ func (c *campaign) fight() {
 	v := c.v
 	// Keep input cadence and auto-attacks, but leave special abilities to
 	// companions once the full party is together.
-	basicsOnly := c.soloBasics || (c.companionsOnly && v.Combat && len(v.Party) == 3)
+	basicsOnly := c.soloBasics || (c.companionsOnly && v.Combat && len(v.Party) == cmp.Or(c.companionPartySize, 3))
 	if c.dodgeWarnings && !basicsOnly && len(v.Party) == 1 {
 		defer c.catchBreath()
 		if v.Party[0].Impact <= 0 && slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool { return e.OpeningClear }) {
@@ -585,11 +587,21 @@ func TestFounderDroverRoad(t *testing.T) {
 	filter, passive := strings.CutSuffix(os.Getenv("KITHLANDS_DROVER"), ":passive")
 	filter, stationary := strings.CutSuffix(filter, ":stationary")
 	if filter == "" {
-		t.Skip("set KITHLANDS_DROVER to a founder ID, party or all, optionally followed by :passive or :stationary")
+		t.Skip("set KITHLANDS_DROVER to a founder ID, duo, duo-healer, party or all, optionally followed by :passive or :stationary")
 	}
-	size, route := 1, "solo"
-	if filter == "party" {
-		size, route, filter = 3, "party", "alden"
+	route := "solo"
+	var recruits []string
+	switch filter {
+	case "duo":
+		recruits = []string{"rook"}
+	case "duo-healer":
+		recruits = []string{"mira"}
+	case "party":
+		recruits = []string{"rook", "mira"}
+	}
+	size := 1 + len(recruits)
+	if size > 1 {
+		route, filter = filter, "alden"
 	}
 	found := false
 	for _, d := range fresh(t).storyDefs {
@@ -606,17 +618,16 @@ func TestFounderDroverRoad(t *testing.T) {
 			p.turn("guide:seen")
 			p.recruit(d.ID)
 			p.turn("guide:companions")
-			if size == 3 {
-				for _, id := range []string{"rook", "mira"} {
-					p.visit("camp")
-					p.recruit(id)
-				}
+			for _, id := range recruits {
+				p.visit("camp")
+				p.recruit(id)
 			}
 			p.refit()
 			p.checkpoint("Homecoming")
 			p.dodgeWarnings = size == 1 && !stationary
 			p.soloBasics = passive && size == 1
-			p.companionsOnly = passive && size == 3
+			p.companionsOnly = passive && size > 1
+			p.companionPartySize = size
 			p.patrolCasts, p.patrolImpacts = map[string]int{}, map[string]int{}
 			leads := map[string]string{"watch": "waterline", "drovers": "mine"}
 			for _, id := range []string{"letter", "watch", "waterline", "drovers", "mine", "levy"} {
