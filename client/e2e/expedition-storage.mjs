@@ -95,14 +95,17 @@ async function visit(company, siteID, run) {
       await page.mouse.click(x, y);
       await frame();
     }
-    await page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" });
+    const [initial] = await Promise.all([
+      joint ? frame((state) => state.recipes?.length, 120000) : null,
+      page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" }),
+    ]);
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 120000 });
     await frame((f) => f.storage, 90000);
     await shot(siteID);
     if (joint) {
-      await run({ page, frame, click, shot });
+      await run({ page, frame, click, shot, recipes: initial.recipes });
       assert.deepEqual(errors, []);
       return;
     }
@@ -224,34 +227,40 @@ async function visit(company, siteID, run) {
 }
 
 async function projects() {
-  await visit(fixture, "hearth", async ({ page, frame, click, shot }) => {
-    await page.keyboard.press("k");
-    await frame();
-    await click(820, 184);
-    await click(650, 69);
-    await page.keyboard.type("vint");
-    await shot("project");
-    await click(976, 581);
-    await shot("review");
-    await page.setViewportSize({ width: 800, height: 1100 });
-    await page.waitForTimeout(500);
-    await shot("portrait");
-    await page.touchscreen.tap(570, 970);
-    await shot("cancel");
-    assert.equal((await frame()).gold, fixture.Gold);
-    assert.equal(load().Goods.honey, fixture.Goods.honey);
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.waitForTimeout(500);
-    await click(976, 581);
-    await click(749, 583);
-    await frame((f) => f.gold === fixture.Gold - 45);
-    await shot("crafted");
-  });
-  const result = load();
-  assert.equal(
-    result.Equipment.filter((g) => g.design === "Cooking").length,
-    1,
+  await visit(
+    fixture,
+    "hearth",
+    async ({ page, frame, click, shot, recipes }) => {
+      await page.keyboard.press("k");
+      await frame();
+      await click(820, 184);
+      await click(650, 69);
+      await page.keyboard.type("vint");
+      const project = recipes.find((recipe) => recipe.id === "project_cooking");
+      assert.equal(project.quality_range, "epic or legendary");
+      assert.match(project.project.finish, /^legendary or artifact/);
+      await shot("project");
+      await click(976, 581);
+      await shot("review");
+      await page.setViewportSize({ width: 800, height: 1100 });
+      await page.waitForTimeout(500);
+      await shot("portrait");
+      await page.touchscreen.tap(570, 970);
+      await shot("cancel");
+      assert.equal((await frame()).gold, fixture.Gold);
+      assert.equal(load().Goods.honey, fixture.Goods.honey);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(500);
+      await click(976, 581);
+      await click(749, 583);
+      await frame((f) => f.gold === fixture.Gold - 45);
+      await shot("crafted");
+    },
   );
+  const result = load();
+  const crafted = result.Equipment.filter((g) => g.design === "Cooking");
+  assert.equal(crafted.length, 1);
+  assert(["legendary", "artifact"].includes(crafted[0].rarity));
   assert.equal(result.Gold, fixture.Gold - 45);
   for (const id of ["honey", "ironink", "sunfibre", "pike"]) {
     assert.equal(result.Goods[id], fixture.Goods[id] - 1);

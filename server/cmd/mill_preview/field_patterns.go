@@ -86,7 +86,7 @@ func (f *fieldSession) bindPatterns() error {
 		for _, slot := range e.GearSlots {
 			if slot.ID == g.Slot {
 				fit := strings.TrimSpace(g.ArmorType + " " + slot.Name)
-				r.Description = fmt.Sprintf("%s · %s · %s or better · bonus %s", g.Role, fit, e.Rarities[r.Quality], p.Bonus.label())
+				r.Description = fmt.Sprintf("%s · %s · bonus %s", g.Role, fit, p.Bonus.label())
 				break
 			}
 		}

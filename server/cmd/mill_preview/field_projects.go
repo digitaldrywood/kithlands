@@ -112,7 +112,7 @@ func (f *fieldSession) projectView(r *fieldRecipe, site fieldSite) {
 		return
 	}
 	piece := f.fitted(p.piece)
-	r.Description = fmt.Sprintf("%s · %s · %s · %s", piece.Name, piece.Role, strings.ReplaceAll(piece.Slot, "_", " "), f.projectQuality(*r))
+	r.Description = fmt.Sprintf("%s · %s · %s", piece.Name, piece.Role, strings.ReplaceAll(piece.Slot, "_", " "))
 	if piece.ArmorType != "" {
 		r.Description += " · " + piece.ArmorType
 	}

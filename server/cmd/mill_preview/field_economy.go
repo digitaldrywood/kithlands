@@ -71,6 +71,7 @@ type fieldRecipe struct {
 	Quarry       string         `json:"quarry,omitempty"`
 	Project      *projectCard   `json:"project,omitempty"`
 	Lot          *guildLot      `json:"lot,omitempty"`
+	QualityRange string         `json:"quality_range,omitempty"`
 	fittedOutput *fieldItem
 	lesson       *hollowLesson
 	LessonSource string         `json:"lesson_source,omitempty"`
@@ -626,9 +627,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 		}
 		if piece := r.fittedOutput; piece != nil {
-			if r.Description == "" {
-				r.Description = f.projectQuality(r)
-			}
+			r.QualityRange = f.projectQuality(r)
 			key := piece.craftFitKey()
 			note, seen := fitNotes[key]
 			if !seen {

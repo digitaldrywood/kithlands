@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Reading a recipe before spending
+
+The server sends the current quality range separately from fit, ingredient and learning notes. The catalog test caught 22 recipes with older wording. Check [Vintner’s chain](proofs/expedition-quality-vbDtfkHN/project.webp) for the epic or legendary range above the warning about reserved honey. The [joint offer](proofs/expedition-quality-vbDtfkHN/portrait.webp) raises the range to legendary or artifact. The [native bindings test](proofs/expedition-quality-vbDtfkHN/native.webp) shows an uncommon or rare piece alongside the learning hint.
+
+Run node client/e2e/expedition-storage.mjs PORT --joint with a web export. The first full recipe frame, cancel, confirmation, charge and saved rarity passed. Godot field_trade_test.gd passed headless and in embedded Metal. The 49 targeted Go checks for recipes, projects, hunts, patterns and wire format passed along with section invalidation tests and make validate-data. The relaxed campaign and pattern fieldwork checks from the preceding balance change also passed.
+
 ## December 26 · First heirlooms and crafted upgrades
 
 All three recruits reached the direct ferry wearing rare heirlooms in the six reference runs. Removing one-time gear in a disposable replay changed the timing of incoming hits and did not consistently lower minimum HP. I changed the reward to leave room for upgrades. Every new heirloom is uncommon, keeps its class fit and rolls one affix. Existing rare items survive two reloads in TestHeirloomReceiptMigration. TestCareerRewards checks the ready preview and the actual reward across the class choices.

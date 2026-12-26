@@ -164,7 +164,7 @@ func starters(recipes: Array, state: Dictionary) -> Array:
 	return ordered
 
 
-func _gear_preview(bag, piece: Dictionary, lines: PackedStringArray) -> void:
+func _gear_preview(bag, piece: Dictionary, lines: PackedStringArray, quality: String) -> void:
 	var slot: String = piece.slot.capitalize()
 	for entry in bag._array("gear_slots"):
 		if entry.id == piece.slot:
@@ -178,6 +178,8 @@ func _gear_preview(bag, piece: Dictionary, lines: PackedStringArray) -> void:
 		var current: String = worn.get("name", "Empty slot")
 		line += "    ·    [color=#9edebe]%s[/color]    ·    %s" % [wearer, current]
 	lines.append(line)
+	if quality:
+		lines.append("Quality   [color=#f3ce87]%s[/color]" % quality)
 	if piece.base:
 		lines.append("Base   %s   ·   Bonus varies" % piece.base)
 
@@ -240,6 +242,8 @@ func supply_hint(row: Button, recipe: Dictionary, stock: Dictionary) -> String:
 			missing += required - held
 			line += "    ·    Need %d" % (required - held)
 		lines.append(line)
+	if recipe.get("quality_range"):
+		lines.append("Quality   " + recipe.quality_range)
 	if recipe.get("description"):
 		lines.append(recipe.description)
 	if not badge:
@@ -488,7 +492,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		var pin := "Unpin recipe" if bag.state.get("recipe_pin") == e.id else "Pin recipe"
 		lines.append("[color=#8dd9ec][url=pin-recipe/%s]%s[/url][/color]   ·   Show supplies in the field" % [e.id, pin])
 	if not e.get("reserved") and gear.has(e.get("output")):
-		_gear_preview(bag, gear[e.output], lines)
+		_gear_preview(bag, gear[e.output], lines, e.get("quality_range", ""))
 	if e.get("pattern"):
 		var learned := "Learned" if e.get("learned") else "Discover"
 		lines.append("[color=#f3ce87]%s[/color]   %s" % [learned, e.source])

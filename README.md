@@ -163,7 +163,7 @@ the one you picked.
 
 Finish a homeland story to earn one uncommon heirloom suited to that hero. Older saves keep their original heirlooms. Ordinary enemies at levels 1–3 have a 3% chance to leave gear for the party. Starting at enemy level 4, the chance rises to 6%, including a 0.1% chance of rare gear.
 
-At the workbench, the recipe, guild rank, specialty and active kit determine the minimum quality. Luck can raise it one tier. For example, a beginner making a Smoldering eye has a two-in-three chance of uncommon and a one-in-three chance of rare. A joint project with a legendary minimum can reach artifact quality.
+Check [Quality](docs/proofs/expedition-quality-vbDtfkHN/project.webp) above the base stats at the workbench. The recipe, guild rank, specialty and active kit determine the minimum quality. Luck can raise it one tier. For example, a beginner making a Smoldering eye has a two-in-three chance of uncommon and a one-in-three chance of rare. A [joint project](docs/proofs/expedition-quality-vbDtfkHN/portrait.webp) with a legendary minimum can reach artifact quality.
 
 ## Boss loot in Kingfisher Vale
 

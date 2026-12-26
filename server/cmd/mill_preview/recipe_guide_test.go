@@ -178,6 +178,16 @@ func TestRecipeGearPreview(t *testing.T) {
 	}
 	f.unlock("mira")
 	v := f.frame(false)
+	for _, recipe := range v.Recipes {
+		_, gear := catalog.Gear[recipe.Output]
+		if gear && !recipe.Reserved {
+			if recipe.QualityRange != f.projectQuality(recipe) || strings.Contains(recipe.Description, "or better") {
+				t.Fatal("missing or conflicting craft range", recipe.ID, recipe.QualityRange, recipe.Description)
+			}
+		} else if recipe.QualityRange != "" {
+			t.Fatal("unexpected craft range", recipe.ID)
+		}
+	}
 	if v.CraftWearers[wrist.Fit] != f.hero("mira").Name || len(v.World) != 0 {
 		t.Fatal("missing active wearer or repeated catalogue", v.CraftWearers)
 	}

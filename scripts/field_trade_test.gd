@@ -361,6 +361,7 @@ func _scaled_list(bag: Satchel) -> void:
 func _recipe_preview(bag: Satchel) -> void:
 	var starter := {
 		"id": "bind", "name": "River bindings", "output": "wrap", "level": 1,
+		"quality_range": "uncommon or rare", "description": "Learn at camp.",
 		"needs": {"flax": 2}, "station": "craft", "station_name": "Camp workbench",
 		"profession": "Weaving", "can_make": false, "ingredients": "2 Flax"
 	}
@@ -388,6 +389,7 @@ func _recipe_preview(bag: Satchel) -> void:
 		bag.refresh(state)
 		var row: Button = bag.rows["craft/bind"]
 		var summary := "Need %d Flax" % (2 - quantity) if quantity < 2 else "Stocked"
+		check("Quality   uncommon or rare" in row.recipe_hint and "Learn at camp." in row.recipe_hint, "quality and guidance")
 		check(row.get_node("Supplies").text == summary, "binding supplies " + summary)
 		check("Weaving Lv 1  ·  Camp workbench" in row.recipe_hint and "Flax    %d / 2" % quantity in row.recipe_hint, "live recipe bill")
 		check(row.tooltip_text.is_empty() and row.accessibility_description in row.recipe_hint and "Flax" in row.accessibility_description, "accessible recipe bill")
@@ -422,6 +424,7 @@ func _recipe_preview(bag: Satchel) -> void:
 	bag.notebook.notes = {}
 	check(bag.items.size() == 3 and bag.search_terms.is_empty(), "reset search on tab change")
 	bag._select("craft/bind")
+	check("uncommon or rare" in bag.lore.text and "Learn at camp." in bag.lore.text, "quality alongside recipe instructions")
 	check("Cloth Wrists" in bag.lore.text and "Alden" in bag.lore.text, "armor type and wearer")
 	check("+1 armor" in bag.lore.text and "Empty slot" in bag.lore.text, "base stats and slot")
 	check(bag.illustration.texture.region == bag.equipment.emblem("wrists").region, "wrist recipe icon")
