@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Kest in conversation
+
+Compare the original above the revision in the [Chrome creator](proofs/expedition-kest3186-vbDtfkHN/chrome.webp) and [Metal study](proofs/expedition-kest3186-vbDtfkHN/metal.webp). The new cheek feathers sweep back from the eyes. Three rows close the bare stripe below the bill. They ease back and down as the lower jaw turns. Lowering the inner edge of the bill exposes the mouth during speech. The [Mac OpenGL study](proofs/expedition-kest3186-vbDtfkHN/gl.webp) shows the same poses. The study drives the speech shape directly. In game the speaker portrait drives it during dialogue. The static portrait shown while a model downloads retains its old artwork.
+
+Blender 5.3.1 exported Kest in background mode. For the tracked asset run python3 -B scripts/rebuild_field_art.py --only forge_kin --blender /Applications/Blender.app/Contents/MacOS/Blender with Blender 4.2.2. The complete recipe reproduced all seven GLBs. Exporting only Kest leaves different mesh name suffixes. The browser model pack grew from 1,063,333 to 1,147,999 bytes.
+
+Set STUDIO_SPEECH=1 and STUDIO_OUT to an empty directory when running art/expression_studies.gd in embedded Godot 4.8. The old asset failed the new moving feather check at −3 cm. The updated one passed art/check_expressions.gd across 36 appearances and scripts/field_head_test.gd across 38 fittings. scripts/field_groom_test.gd passed. Run node client/e2e/expedition-headwear.mjs 26186 --faces on the web build. Chrome captured all nine founders and restored the save. The Mac app passed all nine first quest and reload runs. The client passed 880 tests and its production build. Web checks decoded 47 scenes and 1,765 surfaces.
+
 ## December 26 · Restoring limbs on Mac OpenGL
 
 The [comparison](proofs/expedition-compat3174-vbDtfkHN/poses.webp) shows OpenGL at dcc9c76f, corrected OpenGL and Metal, top to bottom. The Mac OpenGL driver produced stretched faces and detached limbs on skinned and expressive models. This path now bakes changes after skeleton updates. Metal and the browser retain their normal deformation path. The [fallen wolf](proofs/expedition-compat3174-vbDtfkHN/rest.webp) keeps its paws beside the loot marker. The [portrait check](proofs/expedition-compat3174-vbDtfkHN/dialogue.webp) covers speech and settling. Separate portrait instances share authored parts and materials but need their own posed surfaces.

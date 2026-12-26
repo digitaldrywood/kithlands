@@ -1554,17 +1554,31 @@ def beak(h, point):
     # Falcon maxilla curves down over a separate ochre lower mandible.
     # A continuous keratin surface, shaded from the dark hook to the
     # amber cere. Shared normals keep the beak from reading as metal bands.
+    def jaw_rim(p, _angle, _ring):
+        x, height, depth = p
+        return x, min(height, y + 0.074 - 0.38 * (depth - 0.11)), depth
+
+    h.loft(
+        "24151a",
+        [
+            (0, y + 0.04, 0.11, 0.021, 0.011),
+            (0, y + 0.053, 0.117, 0.032, 0.014),
+            (0, y + 0.072, 0.114, 0.034, 0.022),
+        ],
+        14,
+    )
     jaw_start = motion.mark(h)
     h.loft(
-        "644127",
+        ["644127", "644127", "603d28", "301923"],
         [
             (0, y + 0.036, 0.128, 0.012, 0.019),
             (0, y + 0.042, 0.131, 0.026, 0.029),
             (0, y + 0.052, 0.13, 0.034, 0.034),
-            (0, y + 0.065, 0.119, 0.042, 0.054),
-            (0, y + 0.083, 0.098, 0.037, 0.043),
+            (0, y + 0.065, 0.119, 0.042, 0.05),
+            (0, y + 0.08, 0.116, 0.036, 0.049),
         ],
         18,
+        jaw_rim,
     )
     base = motion.mark(h)
     mandible = range(jaw_start, base)
@@ -1701,27 +1715,55 @@ def beak(h, point):
                     k.trim if j % 3 == 0 else None,
                     V((sin(a), 0, cos(a))),
                 )
-        # Short contour feathers overlap the throat and cheek patches.
-        # Keep a split in each outer row where the barbs sweep back.
         for j in range(15):
-            a = s * (0.34 + 0.17 * j)
-            dy = 0.015 * sin(3 * j + s)
+            t = j / 14
+            a = s * (0.36 + 2.39 * t)
+            sweep = 0.22 * sin(t * pi)
             n = V((sin(a), 0, cos(a)))
             for row in range(2):
-                root = (0.119 * sin(a), y + 0.121 + dy - row * 0.051, 0.118 * cos(a))
-                end = (
-                    0.149 * sin(a + 0.16 * s),
-                    y + 0.052 + dy - row * 0.072,
-                    0.112 * cos(a) - 0.038,
+                arch = 0.042 * sin(pi * t) - 0.021 * t
+                stagger = 0.008 * sin(2.4 * j + row + s * 0.3)
+                start = a + s * 0.082 * row
+                finish = start + s * (0.09 + sweep)
+                root = (
+                    0.114 * sin(start),
+                    y + 0.107 + arch + stagger - row * 0.047,
+                    0.12 * cos(start),
                 )
+                end = (
+                    0.145 * sin(finish),
+                    y + 0.021 + arch + stagger - row * 0.058,
+                    0.134 * cos(finish) - 0.019,
+                )
+                cheek = 0.19 < t < 0.70 and row == 0
+                tone = ("9e845d", "ccb88e", "d6bd93")[j % 3] if cheek else k.hair
                 h.petal(
                     root,
                     end,
-                    0.009 + 0.005 * cos(j * 0.71),
-                    bone if row == 0 and j % 4 else k.hair,
+                    0.018 + 0.003 * sin(j * 0.71),
+                    tone,
                     normal=n,
-                    curve=0.009,
+                    curve=0.018,
                 )
+    throat_start = motion.mark(h)
+    for row, count in enumerate((11, 9, 7)):
+        for j in range(count):
+            t = 2 * j / (count - 1) - 1
+            x = t * (0.072 - row * 0.012)
+            height = y + 0.049 + row * 0.016 + 0.012 * t * t
+            shade = ("926c43", "c39763", "dac399")[row]
+            h.petal(
+                (x * 0.64, height, 0.079 - x * x * 3),
+                (
+                    x,
+                    height - 0.087 + 0.026 * abs(t) + 0.004 * sin(j * 2.4),
+                    0.133 - x * x * 2.4 + row * 0.004,
+                ),
+                0.016,
+                shade if j % 3 != 1 else "aa8050",
+                curve=0.009,
+            )
+    throat = range(throat_start, motion.mark(h))
     for j in range(15):
         t = (j - 7) / 7
         h.petal(
@@ -1758,6 +1800,10 @@ def beak(h, point):
     speech = motion.targets(h, "Speak")
     hinge = V((0, -0.083, y + 0.073)) - h.pivot
     angle = 0.34
+    for i in throat:
+        x, _, height = h.vertices[i] + h.pivot
+        contact = exp(-((x / 0.043) ** 2 + ((height - y - 0.028) / 0.042) ** 2))
+        speech[i] = V((0, 0.009 * contact, -0.013 * contact))
     for i in mandible:
         _, back, height = h.vertices[i] - hinge
         speech[i] = V(

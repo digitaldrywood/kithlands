@@ -172,6 +172,7 @@ func _test_speech(mesh: Mesh, id: String) -> bool:
 	var opening := Vector2.ZERO
 	var lowest_lid := INF
 	var highest_lip := -INF
+	var throat_bands := {}
 	for i in mesh.get_surface_count():
 		var rest: PackedVector3Array = mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
 		var poses := mesh.surface_get_blend_shape_arrays(i)
@@ -180,12 +181,19 @@ func _test_speech(mesh: Mesh, id: String) -> bool:
 		for j in rest.size():
 			if rest[j].distance_to(blink[j]) > .0001:
 				lowest_lid = minf(lowest_lid, rest[j].y)
+			if id == "kest" and rest[j].y < .005 and rest[j].z > .095 and rest[j].y - speech[j].y > .001:
+				throat_bands[roundi(rest[j].x * 100.)] = true
 			var shift := rest[j].distance_to(speech[j])
 			if shift < .00005:
 				continue
 			highest_lip = maxf(highest_lip, rest[j].y)
 			var side := int(rest[j].x > 0.)
 			opening[side] = maxf(opening[side], rest[j].y - speech[j].y)
+	if id == "kest":
+		for band in range(-3, 4):
+			if not throat_bands.has(band):
+				push_error("Kest missing moving throat feathers at %d cm" % band)
+				return false
 	var minimum := .012 if id == "kest" else .002
 	return lowest_lid > highest_lip and minf(opening.x, opening.y) > minimum and maxf(opening.x, opening.y) < .04
 
