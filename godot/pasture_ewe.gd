@@ -81,6 +81,7 @@ func _bind(shape: RefCounted, material: Material) -> void:
 	animal.skeleton = NodePath("..")
 	animal.custom_aabb = AABB(Vector3(-.44, -.1, -.8), Vector3(.88, 1.45, 1.95))
 	_rig.add_child(animal)
+	preload("res://field_finish.gd").bind_pose(animal, _rig)
 
 
 func _orb(shape: RefCounted, center: Vector3, radii: Vector3, hue: String, n := 7, rows := 4, tilt := 0.) -> void:

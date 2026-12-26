@@ -37,6 +37,7 @@ static func attach(tail: MeshInstance3D, fin: Node3D, bones: Skeleton3D, bounds:
 	body.skeleton = NodePath("..")
 	body.custom_aabb = bounds
 	bones.add_child(body)
+	preload("res://field_finish.gd").bind_pose(body, bones)
 	tail.layers = 0
 	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

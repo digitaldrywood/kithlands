@@ -111,6 +111,7 @@ class CourierLeg extends Skeleton3D:
 		shoe.mesh = preload("res://field_skeleton.gd")._weighted_boot(shoe, ankle)
 		shoe.skin = create_skin_from_rest_transforms()
 		shoe.skeleton = NodePath("CourierAnkle")
+		FINISH.bind_pose(shoe, self)
 
 	func run_step(rig: Node3D, phase: float, offset: float, lift: float, pitch: float, bank: Basis, settle: float, destination: Vector3, swing_span: float) -> void:
 		if settle >= .0:
@@ -511,6 +512,7 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	var portraits := _portraits if _portraits else Portraits.new()
 	portraits.sculpt(rig, file, portrait)
 	var carried := _clothe(body, style, file, look, outfit)
+	FINISH.bind_expressions(rig)
 	var contact := Contact.new()
 	if body.has_node("Tail"):
 		contact.swim = Swim.new()

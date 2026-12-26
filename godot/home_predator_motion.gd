@@ -60,6 +60,7 @@ class TailBend:
 		segment.mesh = weighted(segment.mesh)
 		segment.skin = bones.create_skin_from_rest_transforms()
 		segment.skeleton = segment.get_path_to(bones)
+		preload("res://field_finish.gd").bind_pose(segment, bones)
 
 	func flex() -> void:
 		bones.set_bone_pose_rotation(1, segment.quaternion.inverse())

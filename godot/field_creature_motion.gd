@@ -171,6 +171,7 @@ class LimbBend:
 		limb.mesh = LimbSkin.fit(limb.mesh, joint.position, knee, false, authored)
 		limb.skin = bones.create_skin_from_rest_transforms()
 		limb.skeleton = limb.get_path_to(bones)
+		preload("res://field_finish.gd").bind_pose(limb, bones)
 
 	func flex() -> void:
 		bones.set_bone_pose_rotation(1, pivot.quaternion)
@@ -221,6 +222,7 @@ class PawTrack:
 		limb.mesh = LimbSkin.fit(limb.mesh, Vector3.ZERO, false, hind)
 		limb.skin = shoulder.create_skin_from_rest_transforms()
 		limb.skeleton = limb.get_path_to(shoulder)
+		preload("res://field_finish.gd").bind_pose(limb, shoulder)
 
 	func flex() -> void:
 		shoulder.set_bone_pose_scale(1, Vector3.ONE / joint.scale)

@@ -50,6 +50,7 @@ func present(resident: Dictionary, still: bool) -> void:
 	var figure := resident.body.duplicate(0) as Node3D
 	figure.show()
 	stage.add_child(figure)
+	preload("res://field_finish.gd").bind_expressions(figure)
 	figure.rotation = Vector3(0., .38, 0.)
 	for side in ["L", "R"]:
 		figure.get_node("Glove" + side).rotation = Vector3.ZERO

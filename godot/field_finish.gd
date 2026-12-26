@@ -27,6 +27,114 @@ const BARK_PARTS := [
 static var _shared := {}
 
 
+class OpenGLMorph extends MeshInstance3D:
+	var part: MeshInstance3D
+	var source: Mesh
+	var weights := PackedFloat32Array()
+	var mixed := ArrayMesh.new()
+	var bent := ArrayMesh.new()
+	var wrist: MeshInstance3D
+	var dirty := true
+
+	func invalidate() -> void:
+		dirty = true
+
+	func update_shape() -> void:
+		if not part.is_visible_in_tree():
+			return
+		if not part.mesh or not part.get_blend_shape_count():
+			RenderingServer.instance_set_visible(part.get_instance(), true)
+			visible = false
+			source = null
+			return
+		RenderingServer.instance_set_visible(part.get_instance(), false)
+		var changed := source != part.mesh
+		if changed:
+			source = part.mesh
+			weights.resize(part.get_blend_shape_count())
+		for i in weights.size():
+			var value := part.get_blend_shape_value(i)
+			if value != weights[i]:
+				weights[i] = value
+				changed = true
+		if changed:
+			part.bake_mesh_from_current_blend_shape_mix(mixed)
+			dirty = true
+		if dirty:
+			mesh = mixed
+			if wrist:
+				wrist.mesh = mixed
+				var binding := wrist.get_skin_reference()
+				if not binding or RenderingServer.skeleton_get_bone_count(binding.get_skeleton()) == 0:
+					return
+				mesh = wrist.bake_mesh_from_current_skeleton_pose(bent)
+			dirty = false
+		layers = part.layers
+		cast_shadow = part.cast_shadow
+		material_override = part.material_override
+		material_overlay = part.material_overlay
+		for i in mesh.get_surface_count():
+			if mesh.surface_get_material(i) != source.surface_get_material(i):
+				mesh.surface_set_material(i, source.surface_get_material(i))
+			if get_surface_override_material(i) != part.get_surface_override_material(i):
+				set_surface_override_material(i, part.get_surface_override_material(i))
+		visible = true
+
+
+static func bind_expressions(rig: Node3D) -> void:
+	if not OS.has_feature("macos") or RenderingServer.get_current_rendering_driver_name() != "opengl3":
+		return
+	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		if not part.mesh or not part.get_blend_shape_count():
+			continue
+		var pose := OpenGLMorph.new()
+		pose.part = part
+		pose.skeleton = NodePath("")
+		part.add_child(pose, false, Node.INTERNAL_MODE_BACK)
+		if part.skin:
+			var bones := part.get_node(part.skeleton) as Skeleton3D
+			pose.wrist = MeshInstance3D.new()
+			pose.wrist.visible = false
+			pose.wrist.skin = part.skin
+			pose.add_child(pose.wrist, false, Node.INTERNAL_MODE_BACK)
+			pose.wrist.skeleton = pose.wrist.get_path_to(bones)
+			bones.skeleton_updated.connect(pose.invalidate)
+		RenderingServer.frame_pre_draw.connect(pose.update_shape)
+
+
+class OpenGLPose extends Node:
+	var part: MeshInstance3D
+	var surface := ArrayMesh.new()
+
+	func schedule() -> void:
+		if part.is_visible_in_tree() and not RenderingServer.frame_pre_draw.is_connected(update_surface):
+			RenderingServer.frame_pre_draw.connect(update_surface, CONNECT_ONE_SHOT)
+
+	func update_surface() -> void:
+		if not part.is_visible_in_tree() or not part.mesh:
+			return
+		var binding := part.get_skin_reference()
+		if not binding or RenderingServer.skeleton_get_bone_count(binding.get_skeleton()) == 0:
+			return
+		if not part.bake_mesh_from_current_skeleton_pose(surface):
+			return
+		for index in surface.get_surface_count():
+			surface.surface_set_material(index, part.mesh.surface_get_material(index))
+		RenderingServer.instance_attach_skeleton(part.get_instance(), RID())
+		RenderingServer.instance_set_base(part.get_instance(), surface.get_rid())
+
+
+static func bind_pose(part: MeshInstance3D, bones: Skeleton3D) -> void:
+	if not OS.has_feature("macos") or RenderingServer.get_current_rendering_driver_name() != "opengl3":
+		return
+	var pose := OpenGLPose.new()
+	pose.part = part
+	part.add_child(pose, false, Node.INTERNAL_MODE_BACK)
+	bones.skeleton_updated.connect(pose.schedule)
+	part.visibility_changed.connect(pose.schedule)
+	pose.schedule()
+
+
 static func _reflect_vectors(arrays: Array) -> void:
 	for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
 		if arrays[channel] == null:

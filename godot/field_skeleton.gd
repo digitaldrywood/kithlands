@@ -614,6 +614,7 @@ func fit_neck(head: MeshInstance3D, source: Mesh) -> void:
 	neck.skeleton = NodePath("..")
 	neck.custom_aabb = AABB(attachment.origin - Vector3.ONE * .36, Vector3.ONE * .72)
 	add_child(neck)
+	preload("res://field_finish.gd").bind_pose(neck, self)
 	preload("res://field_finish.gd").cover(neck)
 
 
@@ -687,6 +688,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 	limb.skeleton = NodePath("..")
 	limb.custom_aabb = AABB(Vector3(-1, -0.25, -1.2), Vector3(2, 2, 2.4))
 	add_child(limb)
+	preload("res://field_finish.gd").bind_pose(limb, self)
 	boot.hide()
 	_legs.append(
 		{

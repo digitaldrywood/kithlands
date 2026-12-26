@@ -291,6 +291,7 @@ func spawn(info: Dictionary, enemy: bool, contracted := false) -> void:
 		badge.position.y = anchor_height
 	if ground:
 		_field_detail()
+	preload("res://field_finish.gd").bind_expressions(rig)
 
 
 # The inspection and creation stages have no terrain and keep full detail.

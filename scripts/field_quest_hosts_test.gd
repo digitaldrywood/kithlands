@@ -4,6 +4,8 @@ const QuestHosts := preload("res://quest_hosts.gd")
 const Pick := preload("res://field_pick.gd")
 const Sign := preload("res://field_sign.gd")
 const Region := preload("res://region.gd")
+const Finish := preload("res://field_finish.gd")
+var studio := SubViewport.new()
 var camera := Camera3D.new()
 var portrait := preload("res://speaker_portrait.gd").new()
 var failed := false
@@ -24,19 +26,22 @@ func _run() -> void:
 	var proof := args[1] if args.size() > 1 else ""
 	var valley: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_world.json")))
 	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_wilderness.json")))
-	root.add_child(camera)
+	studio.size = Vector2i(1280, 720)
+	studio.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(studio)
+	studio.add_child(camera)
 	camera.current = true
 	camera.fov = 37.
-	root.add_child(portrait)
+	studio.add_child(portrait)
 	portrait.position = Vector2(16., 16.)
 	portrait.size = Vector2(220., 188.)
 	var light := DirectionalLight3D.new()
-	root.add_child(light)
+	studio.add_child(light)
 	light.rotation_degrees = Vector3(-40., -35., 0.)
 	var town := preload("res://region_residents.gd").new()
-	root.add_child(town)
+	studio.add_child(town)
 	var roads := preload("res://wilderness.gd").new()
-	root.add_child(roads)
+	studio.add_child(roads)
 	roads.add_child(roads.residents)
 	var hosts := {}
 	for site in valley.sites:
@@ -107,7 +112,7 @@ func _run() -> void:
 	check(origins.stories.size() == 9, "Expected nine workshops")
 	for story in origins.stories:
 		var shop := preload("res://region_residents.gd").new()
-		root.add_child(shop)
+		studio.add_child(shop)
 		var counter: Dictionary = story.workshop.layout.counter
 		var vendor := {"kind": "merchant", "workshop": true, "model": "Trader", "id": "shop_" + story.id, "name": story.workshop.merchant, "x": counter.x, "z": counter.z}
 		shop.populate(story.id, [vendor], [])
@@ -278,6 +283,9 @@ func _check_wardrobe(body: Node3D, site_id: String) -> void:
 		var source: MeshInstance3D = originals[index]
 		var copy: MeshInstance3D = copies[index]
 		var label := site_id + " " + str(body.get_path_to(source))
+		if source is Finish.OpenGLMorph:
+			check(copy is Finish.OpenGLMorph and source.part == source.get_parent() and copy.part == copy.get_parent(), label + " detached expression")
+			continue
 		check(source.mesh == copy.mesh and source.visible == copy.visible, label + " changed in dialogue")
 		if not source.mesh or source.mesh != copy.mesh:
 			continue
@@ -295,7 +303,7 @@ func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: Strin
 	check(portrait.visible and portrait.head.mesh == person.body.get_node("Cowl").mesh, site.id + " portrait")
 	_check_wardrobe(person.body, site.id)
 	var tag := Sign.new()
-	root.add_child(tag)
+	studio.add_child(tag)
 	tag.prepare(site)
 	tag.show()
 	QuestHosts.align(tag, site.id, people.locals, camera)
@@ -332,7 +340,7 @@ func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: Strin
 		check(tag.visible and tag.quest_mark.visible and (tag.quest_mark.text + tag.text).contains(sign), site.id + " " + status)
 		if proof and (status == "offer" or site.id == "warden"):
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png(proof.path_join(site.id + "-" + status + ".png"))
+			studio.get_texture().get_image().save_png(proof.path_join(site.id + "-" + status + ".png"))
 		for touch in [false, true]:
 			var tip := camera.unproject_position(tag.global_position)
 			var tracker := Rect2(Vector2.ZERO, tip - Vector2(0., 26.))
