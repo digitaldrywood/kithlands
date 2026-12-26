@@ -313,7 +313,9 @@ func (c *campaign) fight() {
 				}
 			}
 		}
-		if exit := v.Party[0].DodgeExit; exit != nil {
+	}
+	if c.dodgeWarnings && !basicsOnly && c.f.Leader < len(v.Party) {
+		if exit := v.Party[c.f.Leader].DodgeExit; exit != nil {
 			if len(c.f.path) == 0 {
 				c.t.Logf("Dodge encounter=%d target=%s at=%v to=%v", c.encounters, v.Target, c.f.anchor(), *exit)
 				c.input(fieldCommand{Go: true, point: *exit})
@@ -676,15 +678,24 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 	basic := ferryCheckpoint(t, path)
 	basic.companionsOnly = true
 	basic.patrolCasts, basic.patrolImpacts = map[string]int{}, map[string]int{}
+	p.patrolCasts, p.patrolImpacts = map[string]int{}, map[string]int{}
 	previousLow := p.low
 	p.low = 100
 	for _, q := range p.f.questBook {
 		if q.ID == "night_ferry" {
+			moving := ferryCheckpoint(t, path)
+			moving.dodgeWarnings = true
+			moving.patrolCasts, moving.patrolImpacts = map[string]int{}, map[string]int{}
+			moving.followPatrol(q)
+			t.Logf("moving landing low=%d casts=%v hits=%v", moving.low, moving.patrolCasts, moving.patrolImpacts)
+			if moving.downs > 0 || moving.patrolCasts["Rigging dive"] == 0 || moving.patrolImpacts["Rigging dive"] > 0 || moving.patrolCasts["Rigging echo"] > 0 {
+				moving.fail("moving party must evade the dive and prevent its echo")
+			}
 			basic.followPatrol(q)
 			p.followPatrol(q)
 		}
 	}
-	t.Logf("landing active=%d basic=%d hits=%v", p.low, basic.low, basic.patrolImpacts)
+	t.Logf("landing active=%d basic=%d active hits=%v basic hits=%v", p.low, basic.low, p.patrolImpacts, basic.patrolImpacts)
 	if p.f.Marks["paired:night_ferry"] != 1 {
 		p.fail("the direct approach from Elin missed the paired crossing")
 	}

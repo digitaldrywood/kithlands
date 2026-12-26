@@ -473,6 +473,49 @@ func TestFerryDodgeRecovery(t *testing.T) {
 	}
 }
 
+func TestRiggingEcho(t *testing.T) {
+	for _, move := range []bool{false, true} {
+		f, i := patrolWindup(t, "ferry")
+		e := &f.Foes[i]
+		center := f.anchor()
+		wolf := f.foe("ravens")
+		wolf.HP, wolf.Respawn = 0, 30
+		f.Shield = 3
+		f.advanceFoe(i, e.Remaining+.01)
+		f = reloadOrders(t, f)
+		e = &f.Foes[i]
+		v := f.frame(false)
+		if e.Cast != "Rigging echo" || e.Remaining <= f.Shield || e.Radius <= f.currentPatrol(i).Opener.Radius || (point{e.AOEX, e.AOEZ}) != center || v.Enemies[i].CastWarning == "" {
+			t.Fatal("missing widening echo after a block", e.fieldCast, v.Enemies[i].CastWarning)
+		}
+		m := v.Party[tank]
+		if m.ImpactGuarded || m.ImpactDamage <= 0 || m.DodgeExit == nil {
+			t.Fatal("missing escape or unguarded damage forecast", m.ImpactGuarded, m.ImpactDamage, m.DodgeExit)
+		}
+		if out := os.Getenv("KITHLANDS_ECHO_SAVE"); out != "" && !move {
+			path := filepath.Join(t.TempDir(), "echo.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Link(path, out); err != nil {
+				t.Fatal(err)
+			}
+		}
+		want := m.ImpactDamage
+		hp := f.Progress.HP[tank]
+		cmd := fieldCommand{}
+		if move {
+			cmd = fieldCommand{Go: true, point: *m.DodgeExit}
+			want = 0
+		}
+		pulse(f, cmd)
+		waitFor(t, f, func() bool { return !liveBlast(e) })
+		if lost := hp - f.Progress.HP[tank]; lost != want || liveBlast(e) {
+			t.Fatal("unexpected echo result", move, lost, want, e.fieldCast)
+		}
+	}
+}
+
 func TestFerryAttackDelay(t *testing.T) {
 	for id, delay := range map[string]float64{"ferry": 1.35, "ravens": 1.15} {
 		t.Run(id, func(t *testing.T) {
@@ -481,6 +524,17 @@ func TestFerryAttackDelay(t *testing.T) {
 			f.advanceFoe(i, e.Remaining+.01)
 			if e.Timer != delay || e.Stun > 0 || e.Hits != 2 {
 				t.Fatal("unexpected landing", e.Timer, e.Stun, e.Hits)
+			}
+			if id == "ferry" {
+				if e.Cast != "Rigging echo" {
+					t.Fatal("expected echo before returning to basic attacks")
+				}
+				f.Members[tank].X += e.Radius + 1
+				f.advanceFoe(i, e.Remaining+.01)
+				f.Members[tank] = point{X: e.X, Z: e.Z + 1}
+				if e.Timer != delay || liveBlast(e) {
+					t.Fatal("echo did not end with the attack delay", e.Timer)
+				}
 			}
 			hp := f.Progress.HP[tank]
 			f.advanceFoe(i, delay-.05)

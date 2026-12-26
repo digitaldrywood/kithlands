@@ -150,12 +150,15 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	seen := map[string]bool{}
 	for _, p := range f.world.Patrols {
 		spec, ok := f.rules.Foes[p.Kind]
-		if !ok || g.data.MonsterByID(spec.Monster) == nil || p.ID == "" || seen[p.ID] || p.Level < 1 {
+		if !ok || g.data.MonsterByID(spec.Monster) == nil || p.ID == "" || seen[p.ID] || p.Level < 1 || p.BonusHP < 0 {
 			return nil, fmt.Errorf("invalid patrol %q", p.ID)
 		}
 		if s := p.Opener; s != nil {
 			if s.Cue != "" && s.Cue != "toll" && (s.Cue != "bolt" || spec.Projectile == "") {
 				return nil, fmt.Errorf("invalid opening cue for %q", p.ID)
+			}
+			if s.FollowOnBlock && p.FollowUp == nil {
+				return nil, fmt.Errorf("missing follow-up on block for %q", p.ID)
 			}
 			if s.NextAttack < 0 || s.NextAttack > spec.Interval {
 				return nil, fmt.Errorf("invalid attack delay for %q", p.ID)
@@ -212,7 +215,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				return nil, fmt.Errorf("invalid phase for %q", p.ID)
 			}
 		}
-		hp := spec.HP + 12*(p.Level-1)
+		hp := spec.HP + 12*(p.Level-1) + p.BonusHP
 		if strings.HasPrefix(p.ID, "origin_") {
 			hp = max(1, int(float64(hp)*f.rules.Origin.Health))
 			if p.storyGuardian {

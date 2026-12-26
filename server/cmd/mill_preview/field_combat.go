@@ -1000,14 +1000,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// aftershock can replace it with a new warning on the same tick.
 		release := p.strikeCue(cast, spec.Release)
 		opening := p.Opener != nil && cast == p.Opener.Name
-		if opening && p.Opener.NextAttack > 0 {
+		followUp := p.Opener != nil && p.FollowUp != nil && cast == p.FollowUp.Name
+		if (opening || followUp) && p.Opener.NextAttack > 0 {
 			e.Timer = min(e.Timer, p.Opener.NextAttack)
 		}
 		if opening && p.Opener.Release != "" {
 			release = p.Opener.Release
 		}
 		trapStrike := p.Trap != nil && (cast == p.Trap.Opener.Name || cast == p.Trap.FollowUp.Name)
-		followUp := p.Opener != nil && p.FollowUp != nil && cast == p.FollowUp.Name
 		if release != "" && cast != spec.Cast && !opening && !trapStrike && !followUp && len(f.rules.Foes[e.Kind].Phases) == 0 {
 			release = ""
 		}
@@ -1127,7 +1127,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 			e.Status = "Stunned"
 			f.Progress.Message = cast + " dodged • Strike back!"
-		} else if s := p.nextStrike(cast); s != nil && exposed > 0 {
+		} else if s := p.nextStrike(cast); s != nil && (exposed > 0 || opening && p.Opener.FollowOnBlock && blocked != 0) {
 			f.markCast(e, s.Name, s.Windup, s.Radius, center)
 		} else if native != nil {
 			f.finishNative(e, native, cast, caught, damage)

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Dodging the rigging echo
+
+At Ferry Bank, blocking the dive still leaves a wider ring. Players have 3.4 seconds to leave it, interrupt the bat or finish it off. Moving clear of the dive prevents the echo and stuns the bat. Only this level four bat gets 16 extra health, bringing it to 97. The first version with 81 health died before its second attack in all six direct trials.
+
+From server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -v -run '^Test(FirstPartyCrossing|SoloFerryJourney|SoloDroverRoad|FerryPassage)$'. The same six trios from Elin reached minimum health of 0–14% on basics with companions, 72–82% with counters, and 81–87% with movement. A zero means a hero fell. The movement driver uses a ground command toward the suggested exit. It avoided both opening attacks every time. Previous counter-only runs should not be interpreted as dodge tests. The solo toll road passed with 40% minimum health.
+
+Run KITHLANDS_ECHO_SAVE=/tmp/echo-$(uuidgen).json go test ./cmd/mill_preview -run '^TestRiggingEcho$' -count=1 to capture the isolated blocked dive. The test reloads the ring and checks predicted damage against standing still and walking out. [Chrome](proofs/expedition-rigging-vbDtfkHN/chrome.webp) and [Metal](proofs/expedition-rigging-vbDtfkHN/metal.webp) showed 2.8 seconds left and 23 predicted damage. The 31 focused checks, go vet ./cmd/mill_preview, make validate-data, make balance-sim, web export and nine headless Mac opening and reload checks passed. The full server suite is separate.
+
 ## December 26 · Time until a spell is affordable
 
 A blue drop and countdown now replace the padlock when mana takes longer to recover than the regular cooldown. The tooltip can show both timers. A separate server estimate uses the owner’s fractional mana, gear bonus and time remaining at the slower combat rate. It assumes no new spending or drains. The action bar still waits for actual server readiness.
