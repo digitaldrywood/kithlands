@@ -64,6 +64,16 @@ func TestRangedDefenseThreat(t *testing.T) {
 	if f.allowBasic(striker, e, p) || e.Threat[tank] != 0 {
 		t.Fatal("fired before the tank was hit")
 	}
+	for range 25 {
+		pulse(f, fieldCommand{})
+		if f.Progress.HP[tank] < hp {
+			break
+		}
+	}
+	if f.Progress.HP[tank] >= hp || e.Threat[tank] != 0 || e.HP != enemyHP {
+		t.Fatal("the opening area attack should damage the tank without authorizing a reply")
+	}
+	hp = f.Progress.HP[tank]
 	for range 40 {
 		pulse(f, fieldCommand{})
 		if e.HP < enemyHP {
