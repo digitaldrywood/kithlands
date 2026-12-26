@@ -527,6 +527,7 @@ func TestGuardianVictoryNotice(t *testing.T) {
 				}
 				f.HideObjective = hide
 				f.economy.Drops.Ordinary.Potion = 10000
+				f.economy.Drops.Starter.Potion = f.economy.Drops.Ordinary.Potion
 				potions := f.count("potion")
 				before, coins := f.Progress.XP, f.Gold
 				f.hit(e, 0, e.MaxHP*10, "link")

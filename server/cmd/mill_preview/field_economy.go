@@ -770,6 +770,8 @@ func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {
 	odds := f.economy.Drops.Ordinary
 	if f.elite(enemy) {
 		odds = f.economy.Drops.Elite
+	} else if enemy.Level >= 1 && enemy.Level <= f.economy.StarterRewards.OrdinaryThrough {
+		odds = f.economy.Drops.Starter
 	}
 	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x636f72707365, uint64(f.Progress.Wins)))
 	if rng.IntN(10000) < odds.Potion {

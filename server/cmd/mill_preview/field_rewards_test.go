@@ -431,6 +431,7 @@ func TestStarterCreatureRewards(t *testing.T) {
 func TestStarterKillReward(t *testing.T) {
 	f := fresh(t)
 	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000, Uncommon: 10000}
+	f.economy.Drops.Starter = f.economy.Drops.Ordinary
 	f.Seed = 42
 	f.Serial = 1
 	bat := f.foe("mill_bat")
@@ -470,12 +471,22 @@ func TestCorpseOdds(t *testing.T) {
 	f := fresh(t)
 	f.Seed = 85481
 	bat := f.foe("mill_bat")
-	bat.Level = 5
-	for _, elite := range []bool{false, true} {
-		expected := corpseOdds{Gear: 600, Uncommon: 200, Rare: 10, Potion: 200}
-		if elite {
+	for _, trial := range []struct {
+		level    int
+		elite    bool
+		expected corpseOdds
+	}{
+		{1, false, corpseOdds{Gear: 300, Uncommon: 50, Potion: 150}},
+		{3, false, corpseOdds{Gear: 300, Uncommon: 50, Potion: 150}},
+		{4, false, corpseOdds{Gear: 600, Uncommon: 200, Rare: 10, Potion: 200}},
+		{3, true, corpseOdds{Gear: 2000, Uncommon: 1000, Rare: 150, Potion: 500}},
+	} {
+		bat.Level = trial.level
+		expected := trial.expected
+		if trial.elite {
 			f.Hunting = map[string]int{bat.ID: 1}
-			expected = corpseOdds{Gear: 2000, Uncommon: 1000, Rare: 150, Potion: 500}
+		} else {
+			delete(f.Hunting, bat.ID)
 		}
 		var counts corpseOdds
 		for n := 1; n <= 100000; n++ {
@@ -500,7 +511,7 @@ func TestCorpseOdds(t *testing.T) {
 				}
 			}
 		}
-		t.Logf("100000 kills elite=%v gear=%d uncommon=%d rare=%d potions=%d", elite, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
+		t.Logf("100000 kills level=%d elite=%v gear=%d uncommon=%d rare=%d potions=%d", trial.level, trial.elite, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
 		for _, pair := range [][2]int{{counts.Gear, expected.Gear}, {counts.Uncommon, expected.Uncommon}, {counts.Rare, expected.Rare}, {counts.Potion, expected.Potion}} {
 			delta := pair[0] - 10*pair[1]
 			if delta*delta > 36*10*pair[1] {
@@ -540,6 +551,7 @@ func TestWildlifeCoins(t *testing.T) {
 	}
 	delete(f.Hunting, bat.ID)
 	f.economy.Drops.Ordinary = corpseOdds{}
+	f.economy.Drops.Starter = f.economy.Drops.Ordinary
 	f.Progress.Wins = 1
 	for f.corpseGold(bat, spec) != 0 && f.Progress.Wins < 100 {
 		f.Progress.Wins++

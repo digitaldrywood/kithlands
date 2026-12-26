@@ -366,10 +366,10 @@ func (o corpseOdds) valid() bool {
 }
 
 type dropRules struct {
-	Ordinary, Elite corpseOdds
-	QuestSlots      map[string]string `json:"quest_slots"`
-	Opening         []string
-	PartyChance     int `json:"party_chance"`
+	Starter, Ordinary, Elite corpseOdds
+	QuestSlots               map[string]string `json:"quest_slots"`
+	Opening                  []string
+	PartyChance              int `json:"party_chance"`
 }
 
 // Keep named rewards and a minority of group drops outside this path.

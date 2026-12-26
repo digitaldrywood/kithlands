@@ -930,6 +930,7 @@ func checkLegacySprigDrops(t *testing.T, seed int64) {
 	f := fresh(t)
 	f.Seed = seed
 	f.economy.Drops.Ordinary = corpseOdds{}
+	f.economy.Drops.Starter = f.economy.Drops.Ordinary
 	f.AutoLoot = false
 	f.warp(f.place("hermit").point)
 	if !f.questAction("quest:accept:nettle") {

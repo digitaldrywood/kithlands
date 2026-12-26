@@ -349,6 +349,7 @@ func TestLootLifecycle(t *testing.T) {
 	f := fresh(t)
 	guaranteeCoins(f, "bat")
 	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000}
+	f.economy.Drops.Starter = f.economy.Drops.Ordinary
 	bat := f.foe("mill_bat")
 	start, xp, n := f.Gold, f.Progress.XP, len(f.Equipment)
 	bat.point = f.anchor().add(point{8, 0})
@@ -794,6 +795,7 @@ func TestLootAutoRangedKill(t *testing.T) {
 	f := fresh(t)
 	guaranteeCoins(f, "bat")
 	f.economy.Drops.Ordinary = corpseOdds{Gear: 10000}
+	f.economy.Drops.Starter = f.economy.Drops.Ordinary
 	f.AutoLoot = true
 	bat := f.foe("mill_bat")
 	gold, gear := f.Gold, len(f.Equipment)
@@ -827,6 +829,7 @@ func TestLootAutoMeleeKill(t *testing.T) {
 	}
 	f.AutoLoot = true
 	f.economy.Drops.Ordinary = corpseOdds{Potion: 10000, Gear: 10000}
+	f.economy.Drops.Starter = f.economy.Drops.Ordinary
 	potions := f.count("potion")
 	bat := f.foe("mill_bat")
 	f.warp(bat.point)
@@ -1283,6 +1286,7 @@ func TestLootGuardianHomecoming(t *testing.T) {
 			}
 			f.warp(e.point)
 			f.economy.Drops.Ordinary.Potion = 10000
+			f.economy.Drops.Starter.Potion = f.economy.Drops.Ordinary.Potion
 			f.economy.Drops.Elite.Potion = 10000
 			f.hit(e, 0, e.MaxHP*10, "link")
 			id := e.LootID

@@ -8,7 +8,7 @@ import (
 
 func (f *fieldSession) checkArmor() error {
 	drops := f.economy.Drops
-	if !drops.Ordinary.valid() || !drops.Elite.valid() || len(drops.Opening) == 0 || drops.PartyChance < 0 || drops.PartyChance > 100 {
+	if !drops.Starter.valid() || !drops.Ordinary.valid() || !drops.Elite.valid() || len(drops.Opening) == 0 || drops.PartyChance < 0 || drops.PartyChance > 100 {
 		return fmt.Errorf("invalid equipment drop rules")
 	}
 

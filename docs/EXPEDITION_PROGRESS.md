@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · Starter equipment and party difficulty
+
+Classic community tables list [broken fangs at 37.9% and a red pouch at 0.25% on Young Wolves](https://keldurn.com/en/classic/db/npc/299-young-wolf) and [linen at 29% and a mining mallet at 4% on Kobold Miners](https://www.classic-wow.com/database/npc/40/kobold-miner). These are estimates for individual items. Kithlands uses its own equipment budget. Ordinary level 1–3 enemies roll 2.5% common and 0.5% uncommon gear, down from 4% and 2%. The independent potion chance fell from 2% to 1.5%. The victim’s fixed level selects the table. Existing loot, coins, elites, bosses and promised rewards keep their rules.
+
+From server run go test ./cmd/mill_preview -run '^Test(CorpseOdds|WildlifeCoins|QuarryLookout|SilverReedParty)$' -count=1 -v. Seed 85481 produced 3,017 pieces including 522 uncommon and zero rare in 100,000 ordinary rolls at each of levels one and three. Level four yielded 6,013 pieces. The level three elite yielded 19,958. Shared data validation and make balance-sim passed.
+
+Run KITHLANDS_DROVER=party go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v and repeat with party:passive and alden. Seed 2048 through The second toll gave 40 encounters at 68% minimum health with active play, 41 at 50% with basic attacks and companions, and 37 at 75% with Alden alone. No one fell. The parties collected 14 and 20 nearby piles respectively, with no ordinary gear pickups. Four of the six handoffs still offered gear. Paired quarry guards downed all three on basic attacks and none with a counter. The ordinary road remains forgiving for a trio. These runs cover one seed and count collected piles, not every drop.
+
 ## December 25 · Jumping in leather and plate
 
 The [Metal comparison](proofs/expedition-armor-2OnXOO/folds.webp) shows the original frames above the revised poses for Kest, Vara, Oren, Brin and Sol. Knees previously came through the front panels of leather and plate. The lower panels and trim now turn with the thigh, and armored heroes keep their upper bodies more upright as they land and resume running. The [side views](proofs/expedition-armor-2OnXOO/side.webp) include Kest in plate. In [Chrome](proofs/expedition-armor-2OnXOO/chrome.webp), Brin jumps in the square with Rook and Mira. The browser frames sample four jumps at different times.
