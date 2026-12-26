@@ -1103,10 +1103,22 @@ def queen():
     emit("boss")
 
 
+class Tentacle(Piece):
+    def build(self):
+        super().build()
+        mesh = self.obj.data
+        guide = mesh.uv_layers.new(name="Spine")
+        for loop in mesh.loops:
+            guide.data[loop.index].uv = self.spine[loop.vertex_index]
+
+    def fitting(self, t):
+        self.spine.extend([(t, 1)] * (len(self.vertices) - len(self.spine)))
+
+
 def tentacle(root, i):
     a = tau * (i + 0.5) / 8
     p = V((0.46 * cos(a), 1.1, 0.46 * sin(a)))
-    arm = Piece(f"Arm{i}", p, root)
+    arm = Tentacle(f"Arm{i}", p, root)
 
     def curl(t):
         r = 0.46 + 0.891 * t + 0.205 * sin(pi * t)
@@ -1131,6 +1143,7 @@ def tentacle(root, i):
         skin,
         13,
     )
+    arm.spine = [(j / 20, 0) for j in range(21) for _ in range(13)]
     for j in range(11):
         t = 0.19 + j * 0.069
         r = 0.176 - 0.156 * t
@@ -1147,10 +1160,13 @@ def tentacle(root, i):
             size * 0.62,
             8,
         )
+        arm.fitting(t)
     for t in (0.42, 0.467):
         r = 0.208 - 0.17 * t
         arm.line(brass, curl(t), curl(t + 0.021), r, r - 0.002, 12, 1)
+        arm.fitting(t)
     arm.oval(gleam, curl(1), 0.045, 0.06, 0.045, 8, 2)
+    arm.fitting(1)
 
 
 def codex(root):

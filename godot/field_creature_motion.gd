@@ -64,6 +64,7 @@ var _last_hit := 0.
 var _pads := {}
 var _tracks: Array[PawTrack] = []
 var _bends: Array[LimbBend] = []
+var _arms: Array[ArmCurl] = []
 var _tracking := false
 var _paw_heading := 0.
 var _brush := Vector2.ZERO
@@ -179,6 +180,86 @@ class LimbBend:
 		bones.set_bone_pose_rotation(1, pivot.quaternion)
 		if bones.get_bone_count() == 3:
 			bones.set_bone_pose_rotation(2, Quaternion.IDENTITY.slerp(pivot.quaternion, .5))
+
+
+class ArmCurl:
+	const PIVOTS := [0., .25, .60, .80]
+	var bones := Skeleton3D.new()
+	var turns: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY, Quaternion.IDENTITY]
+
+	static func _fit(source: Mesh) -> ArrayMesh:
+		if source.has_meta(&"_curl_mesh"):
+			var cached: ArrayMesh = source.get_meta(&"_curl_mesh").get_ref()
+			if cached:
+				return cached
+		var mesh := ArrayMesh.new()
+		var centers := PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+		var counts := PackedInt32Array([0, 0, 0, 0])
+		for surface in source.get_surface_count():
+			var data := source.surface_get_arrays(surface)
+			var path: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+			var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var joints := PackedInt32Array()
+			var weights := PackedFloat32Array()
+			joints.resize(points.size() * 4)
+			weights.resize(points.size() * 4)
+			for index in points.size():
+				var t := path[index].x
+				if path[index].y > .5:
+					for j in range(1, 4):
+						if absf(t - PIVOTS[j]) < .002:
+							centers[j] += points[index]
+							counts[j] += 1
+				var joint := 0 if t < .5 else (1 if t < .7 else 2)
+				var blend := smoothstep(.11, .39, t) if joint == 0 else smoothstep(-.1, .1, t - PIVOTS[joint + 1])
+				joints[4 * index] = joint
+				joints[4 * index + 1] = joint + 1
+				weights[4 * index] = 1. - blend
+				weights[4 * index + 1] = blend
+			data[Mesh.ARRAY_BONES] = joints
+			data[Mesh.ARRAY_WEIGHTS] = weights
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+			mesh.surface_set_material(surface, source.surface_get_material(surface))
+		for j in range(1, 4):
+			assert(counts[j] > 0)
+			centers[j] /= counts[j]
+		mesh.set_meta(&"_centers", centers)
+		source.set_meta(&"_curl_mesh", weakref(mesh))
+		return mesh
+
+	func _init(arm: MeshInstance3D) -> void:
+		arm.mesh = _fit(arm.mesh)
+		var centers: PackedVector3Array = arm.mesh.get_meta(&"_centers")
+		bones.name = "Curl"
+		arm.add_child(bones)
+		bones.add_bone("Root")
+		for j in range(1, 4):
+			bones.add_bone("Bend%d" % j)
+			bones.set_bone_parent(j, j - 1)
+			bones.set_bone_rest(j, Transform3D(Basis.IDENTITY, centers[j] - centers[j - 1]))
+		bones.reset_bone_poses()
+		arm.skin = bones.create_skin_from_rest_transforms()
+		arm.skeleton = arm.get_path_to(bones)
+		preload("res://field_finish.gd").bind_pose(arm, bones)
+
+	func flex(index: int, angle: float, phase: float, draw: float, strike: float, flinch: float) -> void:
+		var forward := index == 1 or index == 2
+		for j in 3:
+			var azimuth := angle + .14 * (j + 1)
+			var axis := Vector3(-sin(azimuth), 0., cos(azimuth))
+			var wave := phase * 3. + angle * 2. - .86 * (j + 1)
+			var lift := (.083 + .046 * j) * sin(wave) + .041 * cos(wave * 1.45 + angle)
+			lift += (.12 + .06 * j) * draw - .16 * strike + flinch * cos(angle) * .11
+			var sweep := (.054 + .031 * j) * cos(wave - .6) + .09 * strike * sin(angle)
+			if forward:
+				lift *= .30
+				sweep *= .43
+			turns[j] = Quaternion(Vector3.UP, sweep) * Quaternion(axis, lift)
+			bones.set_bone_pose_rotation(j + 1, turns[j])
+
+	func settle(amount: float) -> void:
+		for j in 3:
+			bones.set_bone_pose_rotation(j + 1, turns[j].slerp(Quaternion.IDENTITY, amount))
 
 
 class PawTrack:
@@ -345,6 +426,9 @@ func bind(body: Node3D) -> void:
 			if face.name == &"Snout":
 				_snarl = face.find_blend_shape_by_name("Snarl")
 		_airborne = _parts.has("WingL") or _parts.has("Orbit")
+		if _parts.has("Arm0") and _parts.has("Orbit"):
+			for i in 8:
+				_arms.append(ArmCurl.new(_parts["Arm%d" % i]))
 		if _parts.has("Mask") and _parts.has("LegL0"):
 			_native = preload("res://home_predator_motion.gd").new()
 			_native.bind(body)
@@ -1080,6 +1164,7 @@ func advance(
 					spread += .18 * hit
 				var pivot: Node3D = _parts["Arm%d" % i]
 				pivot.basis = Basis(Vector3.UP, spread) * Basis(Vector3(-sin(a), 0, cos(a)), lift)
+				_arms[i].flex(i, a, phase, _opening, hit, flinch)
 		"boss":
 			# Hold a low hover, banking into a thrust after drawing back.
 			rig.position.y = .282 + .1 * sin(phase * 2.8) - .115 * hit + .044 * cos(phase * 8.)
@@ -1513,6 +1598,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 		bend.flex()
 	for mark in _tracks:
 		mark.flex()
+	for arm in _arms:
+		arm.settle(1.)
 	_opening = 0.
 	_last_hit = 0.
 	_running = 0.
@@ -1665,6 +1752,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 			_slump(_parts.Orbit, Vector3(.41, 1.46, .30), trail)
 			for i in 8:
 				var a := TAU * (i + .5) / 8
+				_arms[i].settle(smoothstep(.0, .39, _fall))
 				var curl := .62 if i not in [1, 2] else .5
 				_slump(
 					_parts["Arm%d" % i],

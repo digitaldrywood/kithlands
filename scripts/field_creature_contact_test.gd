@@ -561,6 +561,139 @@ func _group(kind: String) -> void:
 	_check(scene.get_ref() == null, kind + " retained empty group")
 
 
+func _arm_surface(arm: MeshInstance3D, bones: Skeleton3D) -> Array:
+	var surfaces := []
+	var anchored := 0
+	var bands := {}
+	var blends := 0
+	var tip := 0
+	for i in arm.mesh.get_surface_count():
+		var material := arm.mesh.surface_get_material(i).resource_name
+		var data := arm.mesh.surface_get_arrays(i)
+		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		_check(data[Mesh.ARRAY_TEX_UV] != null and data[Mesh.ARRAY_WEIGHTS] != null, "Missing arm skin data")
+		if failed:
+			return []
+		var tags: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+		var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+		var indices: PackedInt32Array = data[Mesh.ARRAY_BONES]
+		_check(weights.size() == points.size() * 4 and indices.size() == weights.size(), "Missing arm influences")
+		if failed:
+			return []
+		for j in points.size():
+			var total := 0.
+			var strongest := -1
+			for slot in range(j * 4, j * 4 + 4):
+				_check(indices[slot] >= 0 and indices[slot] < bones.get_bone_count(), "Invalid arm binding")
+				total += weights[slot]
+				if weights[slot] > .999:
+					strongest = indices[slot]
+			_check(absf(total - 1.) < .0001, "Unbalanced arm weights")
+			if material == "Salt gold":
+				var band := roundi(tags[j].x * 100.)
+				_check(strongest >= 0 and strongest == bands.get_or_add(band, strongest), "Brass bands distort on " + arm.name)
+			elif material == "Salt gold light":
+				_check(strongest == 3, "Detached glowing tip on " + arm.name)
+				tip += 1
+			elif tags[j].y > .5 and tags[j].x < .001:
+				_check(strongest == 0, "Loose root ring on " + arm.name)
+				anchored += 1
+			elif strongest < 0:
+				blends += 1
+		surfaces.append(data)
+	_check(anchored >= 13 and bands.size() == 2 and tip > 0 and blends > 0, "Missing arm anchors, bands, light or blended skin")
+	return surfaces
+
+
+func _page_clearance(arm: MeshInstance3D, surfaces: Array, poses: Array[Transform3D]) -> float:
+	var clearance := INF
+	for data in surfaces:
+		var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+		var indices: PackedInt32Array = data[Mesh.ARRAY_BONES]
+		for j in points.size():
+			var vertex := Vector3.ZERO
+			for slot in range(j * 4, j * 4 + 4):
+				if weights[slot] > 0.:
+					vertex += (poses[indices[slot]] * points[j]) * weights[slot]
+			var p := arm.transform * vertex
+			var u := absf(p.x) / .693
+			var v := (1.218 - p.z) / .374
+			if u <= 1. and v >= 0. and v <= 1.:
+				var page := .824 + v * .428 + .132 * sin(u * PI)
+				clearance = minf(clearance, page - (p.y + 1.4))
+	return clearance
+
+
+func _arm_center(index: int, t: float) -> Vector3:
+	var angle := TAU * (index + .5) / 8. + .535 * t + .084 * sin(6. * t + index)
+	var radius := .46 + .891 * t + .205 * sin(PI * t)
+	var height := 1.085 - 1.493 * t + 1.051 * pow(t, 4.) + .147 * sin(3. * t + 2. * index) * t
+	return Vector3(cos(angle) * radius, height - 1.4, sin(angle) * radius)
+
+
+func _archive_arms(actor: ACTOR, rate: int) -> void:
+	var samples := []
+	for i in 8:
+		var arm: MeshInstance3D = actor.body.get_node("Arm%d" % i)
+		var bones := arm.get_node_or_null("Curl") as Skeleton3D
+		_check(bones != null and arm.skin != null and arm.get_node(arm.skeleton) == bones, "Missing curl rig " + arm.name)
+		if failed:
+			return
+		_check(bones.get_bone_count() == 4 and arm.skin.get_bind_count() == 4, "Wrong curl joints")
+		if failed:
+			return
+		for j in 4:
+			_check(arm.skin.get_bind_bone(j) == j, "Wrong arm bind order")
+		var surfaces := _arm_surface(arm, bones)
+		if failed:
+			return
+		for j in range(1, 4):
+			var center := _arm_center(i, [0., .25, .60, .80][j]) - arm.position
+			var pivot := bones.get_bone_global_rest(j).origin
+			_check(pivot.distance_to(center) < .002, "Off-center joint %d on %s" % [j, arm.name])
+		var tip := _arm_center(i, 1.) - arm.position
+		samples.append({
+			"arm": arm, "bones": bones, "surfaces": surfaces,
+			"tip": tip, "travel": 0., "initial": [], "bends": [0., 0., 0.]
+		})
+	var clearance := INF
+	for frame in 3 * rate:
+		actor.phase = float(frame) / rate
+		actor._show_phase(1 + floori(actor.phase))
+		var hit := pow(sin(actor.phase * PI), 8.)
+		actor._creature.advance(actor, Vector3.ZERO, 1. / rate, hit, 0.)
+		for i in samples.size():
+			var sample: Dictionary = samples[i]
+			var arm: MeshInstance3D = sample.arm
+			var bones: Skeleton3D = sample.bones
+			var poses: Array[Transform3D] = []
+			for j in 4:
+				var pose := bones.get_bone_global_pose(j)
+				if j > 0:
+					var rotation := bones.get_bone_pose_rotation(j)
+					if frame == 0:
+						sample.initial.append(rotation)
+					var delta := rotation.angle_to(sample.initial[j - 1])
+					sample.bends[j - 1] = maxf(sample.bends[j - 1], delta)
+				poses.append(bones.transform * pose * arm.skin.get_bind_pose(j))
+			_check(poses[0].is_equal_approx(Transform3D.IDENTITY), "Detached arm root " + arm.name)
+			var tip: Vector3 = poses[3] * sample.tip
+			if frame == 0:
+				sample.start = tip
+			sample.travel = maxf(sample.travel, tip.distance_to(sample.start))
+			if i in [1, 2]:
+				clearance = minf(clearance, _page_clearance(arm, sample.surfaces, poses))
+	actor._show_phase(1)
+	var least := INF
+	for sample in samples:
+		_check(sample.bends.min() > .005, "Stationary curl joint on " + sample.arm.name)
+		least = minf(least, sample.travel)
+	_check(least > .02, "Rigid arm tip at %d Hz" % rate)
+	_check(is_finite(clearance) and clearance > .01, "Arm reached a page at %d Hz" % rate)
+	print("Archivist %d Hz minimum tip travel %.3f m, page clearance %.3f m" % [rate, least, clearance])
+
+
 func _phase_changes(rate: int) -> void:
 	var dt := 1. / rate
 	for kind in ["archivist", "reef_mantis", "kiln_newt"]:
@@ -591,6 +724,7 @@ func _phase_changes(rate: int) -> void:
 				var expected: float = actor.phase * .85 + (stage - 1) * .19 * sin(actor.phase * 4.)
 				_check(absf(angle_difference(expected, pivot.rotation.y)) < .001, "Orbit lost stage amplitude")
 		if kind == "archivist":
+			_archive_arms(actor, rate)
 			actor.facing_target = true
 			for height in [0., 3., -3.]:
 				actor.position.y = height
