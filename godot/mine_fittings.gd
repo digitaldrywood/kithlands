@@ -21,6 +21,40 @@ func compose() -> ArrayMesh:
 	return finish()
 
 
+func rescue_line() -> ArrayMesh:
+	var splice := Vector3(-.779, 1.12, 2.34)
+	for turn in 7:
+		var top := splice - Y * (.046 * turn)
+		beam(top, top - Y * .046, .11, CORD if turn % 2 else BRASS, .11, 12)
+	var loop := splice - Y * .315
+	beam(loop, Vector3(-.83, .38, -.89), .047, CORD)
+	var arm := Vector3(-1.53, 1.78, 2.91)
+	slab(arm - Z * .37, Vector3(.152, .14, .89), OAK[1])
+	slab(arm + X * .27 - Z * .31, Vector3(.14, .14, .85), OAK[0], -.73)
+	beam(arm - Y * .05, arm - Y * .22, .066, IRON)
+	beam(arm - Y * .22, arm - Y * .265, .107, BRASS)
+	beam(Vector3(-1.24, 1.27, 2.19), arm, .055, IRON)
+	return finish()
+
+
+func foreman_lamp() -> ArrayMesh:
+	var base := Vector3(-.779, .25, 2.34)
+	for i in 2:
+		var p := base + Y * (.42 * i)
+		beam(p, p + Y * .069, .194, BRASS, .175, 10)
+	beam(base + Y * .49, base + Y * .595, .15, IRON, .05, 10)
+	for i in 6:
+		var upright := base + X.rotated(Y, TAU * i / 6.) * .149
+		beam(upright, upright + Y * .43, .018, IRON, .018, 5)
+	_texcoords.resize(_points.size())
+	_texcoords.fill(Vector2(2, 0))
+	var start := _points.size()
+	beam(base + Y * .068, base + Y * .42, .132, "ffd171", .132, 10)
+	for i in range(start, _points.size()):
+		_texcoords.append(Vector2(6., 1. + _points[i].y - .5))
+	return finish()
+
+
 func siding() -> ArrayMesh:
 	slab(Vector3.ZERO, Vector3(5.16, .052, 1.51), "322a2c")
 	for end: float in [-1., 1.]:

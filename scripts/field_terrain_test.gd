@@ -234,6 +234,38 @@ func _check_starfall(world: Dictionary, scenery: Node) -> void:
 	for item in scenery.get_children():
 		region.library[item.name] = item.mesh
 	region.settlements()
+	region.materials = {"Craft": null, "Market": null}
+	var door: Dictionary = entrances[0]
+	var entrance_pose := Transform3D(Basis.IDENTITY, Vector3(door.x, 0, door.z))
+	region._mount_line(entrance_pose)
+	var receipt := {"selected": "mine", "solved": true}
+	region._refresh_line([{"id": "mine", "ready": true}])
+	if region._rescue_line.visible or not region.shaft_tones(receipt).is_empty():
+		push_error("The shaft was repaired before the rescue was handed in")
+		failed = true
+	region._refresh_line([{"id": "mine", "done": true}])
+	if not region._rescue_line.visible or region._foreman_lamp.visible or region.shaft_tones(receipt).size() != 2:
+		push_error("Expected a repaired hoist and two replies without the lamp")
+		failed = true
+	region._refresh_line([{"id": "mine", "done": true, "discovery": {"source": "lamp"}}])
+	region._refresh_line([{"id": "watch", "done": true}])
+	var bell: Dictionary = region._vault_bells.shaft
+	if not region._foreman_lamp.visible or region.shaft_tones(receipt).size() != 1 or bell.has("swing"):
+		push_error("Restored lamp lost its ending or replayed the bell")
+		failed = true
+	if not region.shaft_tones({"selected": "smith", "solved": true}).is_empty() or not region.shaft_tones({"selected": "mine"}).is_empty():
+		push_error("Unrelated handoff rang the shaft bell")
+		failed = true
+	region.ring_bell("shaft")
+	bell.swing.custom_step(.19)
+	if absf(bell.shell.rotation.x) < .1 or absf(bell.clapper.rotation.x) < .1:
+		push_error("Shaft bell failed to swing")
+		failed = true
+	region.still_apparatus = true
+	region.ring_bell("shaft")
+	if bell.shell.rotation.x != 0. or bell.clapper.rotation.x != 0. or bell.swing.is_valid():
+		push_error("Shaft bell ignored reduced motion")
+		failed = true
 	var sections := 0
 	var track: Mesh = region.library.Track
 	var vertices: PackedVector3Array = track.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]

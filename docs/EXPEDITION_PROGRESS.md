@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · The bell at the shaft
+
+After the handoff in The missing shift, the cut end has a new splice and a brass bell hangs from a timber bracket. The [ordinary receipt](proofs/expedition-hoist-line-vbDtfkHN/rope-paid.webp) pays 28 gold. The [foreman’s lamp](proofs/expedition-hoist-line-vbDtfkHN/lamp-paid.webp) pays 34 and leaves the lamp on the line. Both award 40 XP. In the [Metal study](proofs/expedition-hoist-line-vbDtfkHN/metal.webp), the clapper and shell pivot separately. Reduced motion stops both. The ordinary ending calls for two notes, the lamp ending one and the next vault handoff a lower note. The headless checks cover event selection and movement. They do not assess audio quality.
+
+In isolated Chrome sessions a level five trio stood beside Linn with both patrol goals complete. Only one copy had the optional evidence. F opened the quest and Enter claimed it. Escape and reload preserved the [plain line](proofs/expedition-hoist-line-vbDtfkHN/rope-resume.webp) and [lamp](proofs/expedition-hoist-line-vbDtfkHN/lamp-resume.webp) separately. Neither reload issued another chime event. No new save fields are needed.
+
+Godot passed scripts/field_terrain_test.gd with a full init frame, including incomplete and completed rows, discovery, omitted journal entries, unrelated handoffs and reduced motion. From server, go test ./cmd/mill_preview -run '^Test(Quarry.*|.*Evidence.*|ValePartyGuide|VaultRewardDirections|CinderDrill)$' -count=1 -v passed 14 tests. All nine Mac creation and reload checks passed. The player saves matched their backups.
+
 ## December 26 · Starfall shaft
 
 [Before](proofs/expedition-starfall-vbDtfkHN/before.webp), the mine used the vault arch and its cyan crystals. The ties were buried. The [new approach](proofs/expedition-starfall-vbDtfkHN/start.webp) and [clear view](proofs/expedition-starfall-vbDtfkHN/clean.webp) show a timber frame, iron straps, two lamps and the frayed rope from [Miner Linn’s story](proofs/expedition-starfall-vbDtfkHN/offer.webp). Headless Chrome used an isolated level five trio at the quarry. The [Metal study](proofs/expedition-starfall-vbDtfkHN/metal.webp) shows the imported kit and rails on a neutral floor. This changes only the exterior. The nearby iron vein, rescue objectives and vault entrance keep their placements.

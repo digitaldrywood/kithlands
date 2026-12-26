@@ -118,6 +118,8 @@ var harvest: Dictionary = {}
 var _apiary: Node3D
 var _pasture: Node3D
 var quarry_cart: RefCounted
+var _rescue_line: MeshInstance3D
+var _foreman_lamp: MeshInstance3D
 var _inspection_until := {}
 var _lids := {}
 var _unopened := {}
@@ -272,9 +274,11 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		var extent := Vector2(block.w, block.d)
 		scatter.append(Rect2(Vector2(block.x, block.z) - extent / 2, extent))
 	for entry in world.get("decor", []):
-		place(
+		var pose := place(
 			entry.kind, entry.x, entry.z, entry.get("size", 1.0), deg_to_rad(entry.get("angle", 0))
 		)
+		if entry.kind == "StarfallShaft":
+			_mount_line(pose)
 	for site in world.sites:
 		if site.get("wild", false):
 			continue
@@ -895,19 +899,61 @@ func _mount_bell(site: Dictionary) -> void:
 	frame.position = Vector3(site.x, 0., site.z) + offset
 	site.work_spot = frame.position
 	_scenery(frame)
+	_hang_bell(frame, site.id, Vector3.UP * 1.98, radius, tint)
+	lamp(frame.position.x, frame.position.z + .97, Color(tint), 4.)
+
+
+func _mount_line(pose: Transform3D) -> void:
+	const Fittings = preload("res://mine_fittings.gd")
+	_rescue_line = MeshInstance3D.new()
+	_rescue_line.mesh = Fittings.new("splice").rescue_line()
+	_rescue_line.transform = pose
+	_rescue_line.hide()
+	_scenery(_rescue_line)
+	_hang_bell(_rescue_line, "shaft", Vector3(-1.53, 1.54, 2.91), .33, "f7ac3e")
+	_foreman_lamp = MeshInstance3D.new()
+	_foreman_lamp.mesh = Fittings.new("foreman").foreman_lamp()
+	_foreman_lamp.material_override = materials.Market
+	_foreman_lamp.visibility_range_end = 36.
+	_foreman_lamp.hide()
+	_rescue_line.add_child(_foreman_lamp)
+
+
+func _refresh_line(rows: Array) -> void:
+	for row in rows:
+		if row.id == "mine":
+			_rescue_line.visible = row.get("done", false)
+			_foreman_lamp.visible = _rescue_line.visible and row.get("discovery") != null
+			return
+
+
+func shaft_tones(receipt: Dictionary) -> Array[float]:
+	if not _rescue_line or not _rescue_line.visible or not receipt.get("solved", false):
+		return []
+	match receipt.get("selected", ""):
+		"mine":
+			if _foreman_lamp.visible:
+				return [.53]
+			return [.53, .42]
+		"bells":
+			return [.31]
+	return []
+
+
+func _hang_bell(frame: MeshInstance3D, id: String, pivot: Vector3, radius: float, tint: String) -> void:
+	const Casting = preload("res://rime_chimes.gd")
 	var shell := MeshInstance3D.new()
-	shell.mesh = Casting.new(site.id).vault_shell(radius, tint)
-	shell.position.y = 1.98
+	shell.mesh = Casting.new(id).vault_shell(radius, tint)
+	shell.position = pivot
 	frame.add_child(shell)
 	var clapper := MeshInstance3D.new()
-	clapper.mesh = Casting.new(site.id).vault_clapper(radius)
+	clapper.mesh = Casting.new(id).vault_clapper(radius)
 	clapper.position.y = -.13 - radius
 	shell.add_child(clapper)
 	for piece in [frame, shell, clapper]:
 		piece.material_override = materials.Craft
 		piece.visibility_range_end = 36.
-	lamp(frame.position.x, frame.position.z + .97, Color(tint), 4.)
-	_vault_bells[site.id] = {"shell": shell, "clapper": clapper, "rate": sqrt(9.81 / radius)}
+	_vault_bells[id] = {"shell": shell, "clapper": clapper, "rate": sqrt(9.81 / radius)}
 
 
 func ring_bell(id: String) -> void:
@@ -1038,6 +1084,8 @@ func show_bells(rung: Array) -> void:
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
 	show_bells(data.get("rung_bells", []))
+	if _rescue_line and data.get("quests") != null:
+		_refresh_line(data.quests)
 	if quarry_cart and data.get("quests") != null:
 		quarry_cart.refresh(data, still_apparatus)
 	if _pasture and data.get("quests") != null:

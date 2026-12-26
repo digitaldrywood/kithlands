@@ -2023,6 +2023,19 @@ func play_event(hit: Dictionary) -> void:
 		maker.handcraft(location, bag, hit.get("label", ""))
 	if hit.kind == "chime":
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
+		var receipt = state.get("council")
+		if site.get("id") == "shaft" and receipt:
+			var tones: Array[float] = region.shaft_tones(receipt)
+			var at := Vector2(site.x, site.z)
+			for i in tones.size():
+				if i > 0:
+					await get_tree().create_timer(.68).timeout
+					if state.get("council") != receipt:
+						return
+				region.ring_bell("shaft")
+				feedback.chapel_bell(at, tones[i])
+			if not tones.is_empty():
+				return
 		if hit.get("label") == "signal" and not site.is_empty():
 			var shaft := Vector2(site.x, site.z)
 			for beat in clampi(int(hit.amount), 1, 4):
