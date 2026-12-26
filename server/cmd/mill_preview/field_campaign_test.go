@@ -1302,6 +1302,41 @@ func (c *campaign) replayVaultWarnings(boss *foeState, delay int) {
 	}
 }
 
+func (c *campaign) vaultFight(id string, basic bool) {
+	c.t.Helper()
+	before := c.wipes
+	c.f.graveyards = basic
+	c.companionsOnly = basic
+	c.turn("engage:" + id)
+	for range 300 {
+		if c.f.departed() {
+			if !c.companionsOnly || c.wipes != before+1 || len(c.f.Afterlife.Hits) == 0 {
+				c.fail("unexpected defeat at " + id)
+			}
+			last := c.f.Afterlife.Hits[len(c.f.Afterlife.Hits)-1]
+			c.t.Logf("%s final hit %s (%q) for %d on %s, boss HP %d/%d", id, last.Enemy, last.Cast, last.Damage, last.Hero, last.EnemyHP, last.EnemyMaxHP)
+			c.recoverParty("reclaim")
+			c.f.graveyards = true
+			c.companionsOnly = false
+			c.report("Reclaimed at " + id)
+			c.turn("engage:" + id)
+			continue
+		}
+		if c.f.foe(id) == nil {
+			break
+		}
+		if c.v.Combat {
+			c.fight()
+		} else {
+			c.turn("")
+		}
+	}
+	if basic && (c.wipes != before+1 || c.companionsOnly) {
+		c.fail("expected a defeat and a return at " + id)
+	}
+	c.companionsOnly = basic
+}
+
 func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
 	runCampaignSeed(t, relaxed, mode, 2048)
 }
@@ -1402,22 +1437,8 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	if mode == "choices" {
 		c.compareBossChoices(f.reprise.Boss)
 	}
-	for _, e := range c.v.Enemies {
-		if e.Kind == "boss" {
-			c.turn("engage:" + e.ID)
-			break
-		}
-	}
-	for range 130 {
-		if f.Progress.BossWins == 1 {
-			break
-		}
-		if c.v.Combat {
-			c.fight()
-		} else {
-			c.turn("")
-		}
-	}
+	c.vaultFight(f.reprise.Boss, mode == "basic")
+	f = c.f
 	if f.Progress.BossWins != 1 {
 		c.fail("queen survived")
 	}
@@ -1435,23 +1456,8 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 		c.compareBossChoices("vault_hound")
 		return
 	}
-	f.graveyards = mode == "basic"
-	c.turn("engage:vault_hound")
-	for i := 0; i < 300 && f.Marks["kill:warden_hound"] == 0; i++ {
-		if f.departed() {
-			if mode != "basic" || c.wipes != 1 {
-				c.fail("unexpected defeat at Vesper")
-			}
-			c.recoverParty("reclaim")
-			f = c.f
-			f.graveyards = true
-			c.companionsOnly = false
-			c.report("Reclaimed at Vesper")
-			c.turn("engage:vault_hound")
-			continue
-		}
-		c.fight()
-	}
+	c.vaultFight("vault_hound", mode == "basic")
+	f = c.f
 	if f.Marks["kill:warden_hound"] != 1 {
 		c.fail("failed to defeat Vesper")
 	}
