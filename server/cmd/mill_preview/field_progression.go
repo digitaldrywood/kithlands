@@ -212,9 +212,27 @@ func grayThrough(hero int) int {
 	return max(0, hero-5-hero/10)
 }
 
+func (f *fieldSession) sharedPatrolXP(id string) bool {
+	if f.Contract.owns(id) {
+		return false
+	}
+	if f.valePatrols[id] {
+		return true
+	}
+	if f.Visiting != "" {
+		d := f.story(f.Visiting)
+		for step := 1; step < councilVisit; step++ {
+			if id == d.stepID(step) && f.earlyStoryPatrol(d, step) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (f *fieldSession) companyKillXP(e *foeState, base int) int {
 	xp := killXP(f.activeLevel(), e.Level, base)
-	if xp == 0 || f.Progress.Size == 1 || f.Initiate != "" || !f.valePatrols[e.ID] || f.Contract.owns(e.ID) || f.elite(e) {
+	if xp == 0 || f.Progress.Size == 1 || f.Initiate != "" || !f.sharedPatrolXP(e.ID) || f.elite(e) {
 		return xp
 	}
 	percent := f.rules.ValePatrolXP.Duo

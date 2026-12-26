@@ -151,6 +151,36 @@ func TestValePatrolExceptions(t *testing.T) {
 	check(f.foe("watch"), 19, 8)
 }
 
+func TestHomelandPatrolXP(t *testing.T) {
+	for i, share := range []int{7, 5, 4} {
+		f := fresh(t)
+		for _, id := range []string{"rook", "mira"}[:i] {
+			f.unlock(id)
+		}
+		f.awardXP(f.rules.Levels[2])
+		d := f.story("alden")
+		f.Chapters = map[string]int{d.ID: len(d.Steps)}
+		f.questItem("council:"+d.ID, 1)
+		if !f.travelHome(d.ID) {
+			t.Fatal(f.Progress.Message)
+		}
+		f = reloadOrders(t, f)
+		bat := f.foe(d.stepID(1))
+		if bat.Level != 1 || bat.MaxHP != 35 || f.Progress.Size != i+1 {
+			t.Fatal("unexpected homeland encounter", bat, f.Lineup)
+		}
+		f.Target = bat.ID
+		if view := f.frame(false).Focus; view == nil || view.KillXP != share {
+			t.Fatalf("party size %d expected %d XP, got %+v", i+1, share, view)
+		}
+		before := f.Progress.XP
+		f.hit(bat, tank, bat.HP, "link")
+		if got := f.Progress.XP - before; got != share {
+			t.Fatalf("party size %d earned %d XP, expected %d", i+1, got, share)
+		}
+	}
+}
+
 func TestValeRecruitCatchUp(t *testing.T) {
 	f := fresh(t)
 	f.awardXP(20)
