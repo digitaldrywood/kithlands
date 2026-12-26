@@ -872,10 +872,18 @@ func TestCorpseOdds(t *testing.T) {
 			delete(f.Hunting, enemy.ID)
 		}
 		var counts corpseOdds
+		piles, coinsOnly := 0, 0
+		rule := f.rules.Foes[enemy.Kind]
 		for n := 1; n <= 100000; n++ {
 			f.Progress.Wins = n
-			var p lootPile
+			p := lootPile{Gold: f.corpseGold(&enemy, rule)}
 			f.rollCorpse(&enemy, &p)
+			if len(p.Items) > 0 || p.Gold > 0 {
+				piles++
+				if len(p.Items) == 0 {
+					coinsOnly++
+				}
+			}
 			for _, item := range p.Items {
 				if item.ID == "potion" {
 					counts.Potion++
@@ -894,7 +902,10 @@ func TestCorpseOdds(t *testing.T) {
 				}
 			}
 		}
-		t.Logf("100000 kills kind=%s level=%d elite=%v gear=%d uncommon=%d rare=%d potions=%d", trial.kind, trial.level, trial.elite, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
+		t.Logf("100000 kills kind=%s level=%d elite=%v piles=%d coinsOnly=%d gear=%d uncommon=%d rare=%d potions=%d", trial.kind, trial.level, trial.elite, piles, coinsOnly, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
+		if !trial.elite && trial.level <= 3 && piles > 25000 {
+			t.Fatal("more than one in four starter enemies dropped loot", piles)
+		}
 		for _, pair := range [][2]int{{counts.Gear, expected.Gear}, {counts.Uncommon, expected.Uncommon}, {counts.Rare, expected.Rare}, {counts.Potion, expected.Potion}} {
 			delta := pair[0] - 10*pair[1]
 			if delta*delta > 36*10*pair[1] {
