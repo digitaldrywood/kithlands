@@ -786,6 +786,13 @@ func (f *fieldSession) patrolReach(id string, base float64) float64 {
 	return base
 }
 
+func (p patrol) openingTarget(attacker, target point) point {
+	if p.AimInside == 0 {
+		return target
+	}
+	return target.toward(attacker, min(p.AimInside, max(0, attacker.dist(target)-3)))
+}
+
 func (f *fieldSession) detectionRange(id, group string, base float64) float64 {
 	reach := f.patrolReach(id, base)
 	if group != "" && reach < patrolAssistRange {
@@ -1094,17 +1101,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		if s := p.Opener; s != nil && e.Hits == 0 && e.dist(pos) <= s.Reach && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
-			center := pos
-			if p.AimInside > 0 {
-				center = pos.toward(e.point, min(p.AimInside, max(0, e.dist(pos)-3)))
-			}
-			f.markCast(e, s.Name, s.Windup, s.Radius, center)
+			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
 			return
 		}
 		if e.Hits == 0 && p.Trap != nil && f.Hunting[e.ID] == 0 && f.mesh.clear(e.point, pos) {
 			e.Hits = 2
 			s := p.Trap.Opener
-			f.markCast(e, s.Name, s.Windup, s.Radius, pos)
+			f.markCast(e, s.Name, s.Windup, s.Radius, p.openingTarget(e.point, pos))
 			return
 		}
 		if e.Hits == 0 && (native != nil || p.storyGuardian && f.Home != nil) {

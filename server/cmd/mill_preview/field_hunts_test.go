@@ -206,6 +206,49 @@ func TestHuntCatalogue(t *testing.T) {
 	}
 }
 
+func TestQuarryApproach(t *testing.T) {
+	for _, test := range []struct {
+		id, cast string
+		side     float64
+	}{
+		{"slate", "Slate sling", -1},
+		{"mine", "Drop ore cart", 1},
+	} {
+		for _, evade := range []bool{false, true} {
+			f := fresh(t)
+			f.Progress.XP = f.rules.Levels[3]
+			f.rest(&f.Progress)
+			e := f.foe(test.id)
+			start := e.point.add(point{X: test.side * 4.95})
+			f.warp(start)
+			hp := f.Progress.HP[tank]
+			v := pulse(f, fieldCommand{Action: "engage:" + test.id})
+			exit := v.Party[tank].DodgeExit
+			mark := point{e.AOEX, e.AOEZ}
+			if e.Cast != test.cast || !liveBlast(e) || exit == nil || mark.dist(e.point) >= start.dist(e.point) || mark.dist(start) >= e.Radius {
+				t.Fatal(test.id, "missing approach warning", start, mark, e.Cast, exit)
+			}
+			if evade {
+				pulse(f, fieldCommand{Go: true, point: *exit})
+			}
+			for range 35 {
+				if e.Cast != test.cast {
+					break
+				}
+				if (point{e.AOEX, e.AOEZ}) != mark {
+					t.Fatal(test.id, "warning moved after cast began")
+				}
+				pulse(f, fieldCommand{})
+			}
+			hit := f.Progress.HP[tank] < hp
+			t.Logf("%s dodge=%t hp=%d/%d next=%s", test.id, evade, f.Progress.HP[tank], hp, e.Cast)
+			if hit == evade || evade && liveBlast(e) || !evade && test.id == "mine" && (e.Cast != "Rockslide" || (point{e.AOEX, e.AOEZ}) != mark) {
+				t.Fatal(test.id, "unexpected result while closing", evade, e.Cast, f.anchor(), mark)
+			}
+		}
+	}
+}
+
 func TestQuarryHoist(t *testing.T) {
 	for _, action := range []string{"interrupt", "guard", "dodge", "ignore", "stay", "hunt", "slate"} {
 		t.Run(action, func(t *testing.T) {

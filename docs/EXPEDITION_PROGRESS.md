@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Dodging at the quarry
+
+The [sling](proofs/expedition-quarry-aim-vbDtfkHN/sling.webp) and [ore cart](proofs/expedition-quarry-aim-vbDtfkHN/cart.webp) now cover the approach to the guards. Each circle stays put once shown. A clean dodge stuns the lookout or prevents the [rockslide](proofs/expedition-quarry-aim-vbDtfkHN/slide.webp). These Chrome checks used a staged level four party near each guard. Approaching from farther east also let the party slip past the rigger.
+
+Run go test ./cmd/mill_preview -count=1 -v -run '^Test(NightFerryJourney|Quarry.*|CorpseOdds)$' from server. With seed 2048 the leader using basics took all four opening hits across two passes. The weakest party member reached 62% health, compared with 88% with active counters. A different pull caught both guards and reached 27%. In TestQuarryBend the paired guards defeated the passive party. Two counters kept all three standing at 42% health or better. Solo Alden sidestepped both attacks at full health. This tests specific routes and timing.
+
+The 78 targeted tests, three reward tests, data validation, balance simulation, Go vet and nine headless Mac creation and reload runs passed. The level three sample produced 3,017 pieces of gear in 100,000 kills including 522 uncommon and zero rare. This change leaves loot odds alone.
+
 ## December 26 · From the ferry to the quarry
 
 Elin used to send a level four crew back to level one bats to open the quarry. Now either crossing leads to Linn. Finishing the ferry first leaves The night watch and its gloves available. Completing both keeps the original introduction in the journal. Older saves with both done retain the bridge introduction.

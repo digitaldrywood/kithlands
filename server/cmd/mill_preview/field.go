@@ -158,7 +158,13 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				return nil, fmt.Errorf("invalid opener for %q", p.ID)
 			}
 		}
-		if p.AimInside < 0 || p.AimInside > 0 && (p.Opener == nil || p.AimInside >= p.Opener.Radius || p.Opener.Travel != 0) {
+		var aimRadius float64
+		if p.Opener != nil && p.Opener.Travel == 0 {
+			aimRadius = p.Opener.Radius
+		} else if p.Trap != nil {
+			aimRadius = p.Trap.Opener.Radius
+		}
+		if p.AimInside < 0 || p.AimInside > 0 && p.AimInside >= aimRadius {
 			return nil, fmt.Errorf("invalid patrol aim for %q", p.ID)
 		}
 		if s := p.FollowUp; s != nil && (s.Impact < 0 || p.Opener == nil || s.Name == "" || s.Name == p.Opener.Name || s.Name == spec.Cast || s.Warning == "" || s.Windup <= 0 || s.Radius <= 0) {

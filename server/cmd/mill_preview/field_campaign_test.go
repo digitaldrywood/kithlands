@@ -692,11 +692,20 @@ func nightFerryJourney(t *testing.T, seed int64) {
 		p.fail("ferry detour disrupted the main route")
 	}
 	if seed == 2048 {
-		crew := ferryCheckpoint(t, path)
-		crew.patrolQuests("mine")
-		crew.report("Quarry via ferry")
-		if crew.wipes != 0 || !crew.f.done("mine") || crew.f.done("watch") || crew.f.Marks["accepted:watch"] != 0 {
-			crew.fail("quarry required the bridge patrol")
+		for _, mode := range []string{"active", "relaxed", "basic"} {
+			crew := ferryCheckpoint(t, path)
+			crew.relaxed = mode == "relaxed"
+			crew.companionsOnly = mode == "basic"
+			crew.patrolCasts, crew.patrolImpacts = map[string]int{}, map[string]int{}
+			crew.patrolQuests("mine")
+			crew.report("Quarry via ferry " + mode)
+			t.Logf("quarry %s counters=%d casts=%v hits=%v paired=%d", mode, crew.counters, crew.patrolCasts, crew.patrolImpacts, crew.f.Marks["paired:mine"])
+			if mode == "basic" && (crew.counters != 0 || crew.patrolImpacts["Slate sling"] < 2 || crew.patrolImpacts["Drop ore cart"] < 2) {
+				crew.fail("straight pursuit escaped the quarry warnings")
+			}
+			if crew.wipes != 0 || !crew.f.done("mine") || crew.f.done("watch") || crew.f.Marks["accepted:watch"] != 0 {
+				crew.fail("quarry required the bridge patrol")
+			}
 		}
 	}
 	p.patrolQuests("watch")
