@@ -693,6 +693,7 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 	}
 	p.low = min(previousLow, p.low)
 	p.claim("night_ferry")
+	p.refit()
 	p.checkpoint("Landing cleared")
 	if p.wipes > 0 || !p.f.done("night_ferry") || p.f.done("letter") || p.f.Marks["accepted:letter"] > 0 {
 		p.fail("direct route required a wipe or awarded the solo quest")
@@ -702,8 +703,19 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 			p.fail("missing offer " + id)
 		}
 	}
-	p.refit()
+	basic = ferryCheckpoint(t, path)
+	basic.companionsOnly = true
+	basic.patrolCasts, basic.patrolImpacts = map[string]int{}, map[string]int{}
+	basic.patrolQuests("mine")
+	p.patrolCasts, p.patrolImpacts = map[string]int{}, map[string]int{}
+	previousLow = p.low
+	p.low = 100
 	p.patrolQuests("mine")
+	t.Logf("direct quarry active=%d basic=%d active hits=%v basic hits=%v", p.low, basic.low, p.patrolImpacts, basic.patrolImpacts)
+	if basic.patrolImpacts["Drop ore cart"] == 0 || p.patrolImpacts["Rockslide"] != 0 || p.low < basic.low+20 {
+		p.fail("direct quarry route should reward responding to the ore cart")
+	}
+	p.low = min(previousLow, p.low)
 	p.checkpoint("Quarry without the crossings")
 	if p.wipes > 0 || p.f.done("watch") || p.f.done("letter") {
 		p.fail("direct route failed at quarry")

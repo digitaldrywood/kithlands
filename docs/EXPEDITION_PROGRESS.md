@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 26 · At the ore cart
+
+In server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^Test(FirstPartyCrossing|QuarryHoist.*)$' -v. Save after fitting the landing gear so both parties enter with the same equipment. Across six direct crossings, active groups avoided all rockslides and kept 80–100% minimum health in the quarry. Basic attacks with companions reached 0–49%. Every basic group took a cart hit, but one defeated the patrol before the slide hit. The check requires at least a twenty percentage point health advantage for responding to the encounter. These runs skip the solo letter and watch.
+
 ## December 26 · Raising the cage
 
 After handing in The missing shift, close Linn’s window to see the [shaft](proofs/expedition-pithead-vbDtfkHN/start.webp), [moving cage](proofs/expedition-pithead-vbDtfkHN/moving.webp) and [lamp above ground](proofs/expedition-pithead-vbDtfkHN/raised.webp). The server keeps the receipt after Escape, so the window’s actual visibility controls the delay. [Reload](proofs/expedition-pithead-vbDtfkHN/resume.webp) and reduced motion go straight to the raised position. The [Metal study](proofs/expedition-pithead-vbDtfkHN/metal.webp) shows the cable winding over the sheave as the counterweight descends.
