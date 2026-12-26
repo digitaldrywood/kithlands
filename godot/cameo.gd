@@ -138,22 +138,14 @@ func _process(_delta: float) -> void:
 	var camera := Camera3D.new()
 	stage.add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.environment = Environment.new()
-	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	camera.environment.ambient_light_color = Color("c8ddff")
-	camera.environment.ambient_light_energy = .62
-	for i in 3:
-		var light := DirectionalLight3D.new()
-		stage.add_child(light)
-		light.light_color = [Color("ffe6c5"), Color("90dfff"), Color("ffa460")][i]
-		light.light_energy = [1.78, 1.33, .48][i]
-		light.rotation_degrees = [Vector3(-37, -31, 0), Vector3(-22, 142, 0), Vector3(-18, 61, 0)][i]
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color.TRANSPARENT)
 	var kind: String = "hero" if hero == "alden" else hero
 	var rig: Node3D = load("res://assets/%s.glb" % kind).instantiate()
 	stage.add_child(rig)
 	preload("res://lineage_style.gd").new().sculpt(rig, kind, parts[1])
 	var helmet := _dress(rig, kind, parts[2], key)
 	preload("res://field_finish.gd").apply_tone(rig, kind, parts[1])
+	preload("res://field_finish.gd").bind_expressions(rig)
 	_helmets.erase(key)
 	_frame(camera, rig, hero, helmet)
 	var frame := SubViewport.new()

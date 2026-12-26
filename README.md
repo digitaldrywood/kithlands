@@ -86,6 +86,18 @@ REGION_OUT="$out" /Applications/Blender.app/Contents/MacOS/Blender -b --factory-
 printf '%s\n' "$out/heritage_houses.glb"
 ```
 
+### Refresh the nine hero portraits
+
+The party bar uses these pictures when a hero has the default appearance and no headgear. A customized hero gets a portrait in game using the same lighting. After importing a changed character model, run this from the repository root on a Mac to see the new portraits without opening a game window.
+
+```sh
+out="$(mktemp -d)"
+STUDIO_PORTRAITS=1 STUDIO_OUT="$out" godot --fixed-fps 60 --embedded --debug --display-driver embedded --editor-pid "$$" --wid 1 --audio-driver Dummy --rendering-driver metal --path godot --rendering-method forward_plus --resolution 1280x720 --script "$PWD/art/studio.gd" --quit-after 150
+printf '%s\n' "$out"/*.png
+```
+
+Compare Kest’s feathers with [the portrait in the game](godot/portraits/kest.png). Check the eyes, beak and round border at party bar size. Copy the portraits you approve into `godot/portraits/` under the same names and reimport the project.
+
 ### Photograph the gear
 
 Find the Skald’s horn in the [equipment portraits](godot/portraits/regalia.webp). The first two rows show equipped weapons, the next two show off-hand items, and the last row shows six starter weapons. [Godot’s studio](art/studio.gd) equips a model, turns each item toward a camera and packs the pictures into one image. [The equipment panel](godot/equipment.gd) uses the same weapon choice as the 3D character.

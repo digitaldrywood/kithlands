@@ -28,19 +28,6 @@ func shoot() -> void:
 	root.add_child(stage)
 	stage.add_child(lens)
 	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
-	var env := Environment.new()
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c8ddff")
-	env.ambient_light_energy = .61
-	lens.environment = env
-	for i in 3:
-		var lamp := DirectionalLight3D.new()
-		stage.add_child(lamp)
-		lamp.rotation_degrees = [Vector3(-25, -39, 0), Vector3(-34, 132, 0), Vector3(-6, 56, 0)][i]
-		lamp.light_color = [Color("fff2d6"), Color("ffd798"), Color("9acaff")][i]
-		lamp.light_energy = [1.54, 2.56, .65][i]
-		lamp.shadow_enabled = i == 0
-		lamp.directional_shadow_max_distance = 8
 	compositor.size = Vector2i(192, 192)
 	compositor.transparent_bg = true
 	root.add_child(compositor)
@@ -52,13 +39,16 @@ func shoot() -> void:
 	paint.shader = preload("res://cameo.gdshader")
 	framing.material = paint
 	if OS.has_environment("STUDIO_REGALIA"):
+		_gear_lights()
 		await regalia()
 		return
+	preload("res://hero_stage.gd").portrait_lights(stage, lens, Color.TRANSPARENT)
 	var study := OS.get_environment("STUDIO_FACES") == "1"
 	for hero in HEADS:
 		var filename: String = "hero" if hero == "alden" else hero
 		var model: Node3D = load("res://assets/%s.glb" % filename).instantiate()
 		stage.add_child(model)
+		preload("res://field_finish.gd").bind_expressions(model)
 		model.rotation.y = -.31 if hero != "kest" else -.55
 		var options: Array = HEADS[hero]
 		await photo(hero, options[0], options[1], options[2])
@@ -74,9 +64,13 @@ func shoot() -> void:
 					quit(1)
 					return
 		model.free()
-	if study:
+	if study or OS.get_environment("STUDIO_PORTRAITS") == "1":
 		quit()
 		return
+	for light in stage.get_children():
+		if light is DirectionalLight3D:
+			light.free()
+	_gear_lights()
 	for spec in [
 		["Mail", "hero", "Tank"],
 		["Plate", "brin", "Tank"],
@@ -129,6 +123,22 @@ func shoot() -> void:
 			await photo(prop.name, 0, radius * 2.28, "26415a")
 		prop.hide()
 	quit()
+
+
+func _gear_lights() -> void:
+	var env := Environment.new()
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("c8ddff")
+	env.ambient_light_energy = .61
+	lens.environment = env
+	for i in 3:
+		var lamp := DirectionalLight3D.new()
+		stage.add_child(lamp)
+		lamp.rotation_degrees = [Vector3(-25, -39, 0), Vector3(-34, 132, 0), Vector3(-6, 56, 0)][i]
+		lamp.light_color = [Color("fff2d6"), Color("ffd798"), Color("9acaff")][i]
+		lamp.light_energy = [1.54, 2.56, .65][i]
+		lamp.shadow_enabled = i == 0
+		lamp.directional_shadow_max_distance = 8
 
 
 func photo(label: String, height: float, extent: float, hue: String) -> void:
