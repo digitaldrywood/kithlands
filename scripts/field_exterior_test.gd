@@ -741,15 +741,21 @@ func _run() -> void:
 	var daylight := preload("res://daylight.gd").new()
 	var region := StudyRegion.new()
 	var camera := Camera3D.new()
+	var studio := SubViewport.new()
+	studio.size = Vector2i(1280, 720)
+	studio.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(studio)
 	for part in [sky, weather, region, camera, daylight]:
-		root.add_child(part)
+		studio.add_child(part)
+	camera.current = true
+	_check(camera.get_viewport().get_visible_rect().size == Vector2(studio.size), "Invalid exterior viewport")
 	sky.setup(region, camera, true)
 	region.setup(world, sky)
 	region.residents.configure(world)
 	_check_ferries(region)
 	await _check_landing(region)
 	_check_pasture(region)
-	await _check_layers(region.footing, frame.roster)
+	await _check_layers(studio, region.footing, frame.roster)
 	var materials := region.materials
 	for kind in ["Rock", "Wood", "Deck", "Flag2", "Paving"]:
 		var exposed: ShaderMaterial = materials["Exterior" + kind]
@@ -1062,6 +1068,7 @@ func _run() -> void:
 			var label_bounds := preload("res://field_sign.gd").caption_bounds(camera, room._labels[i])
 			var caption := camera.unproject_position(room._labels[i].global_position)
 			var edge := label_bounds.get_center() + Vector2.UP * label_bounds.size.y * .42
+			_check(hit.is_finite() and caption.is_finite() and edge.is_finite(), console.id + " invalid projected hit points")
 			_check(room.pick(camera, hit, [console.id], false) == console.id, id + " missed pedestal")
 			_check(room.pick(camera, caption, [console.id], true) == console.id, id + " missed caption")
 			_check(room.pick(camera, hit, [], false) == "", id + " inactive pedestal")
@@ -1086,7 +1093,7 @@ func _run() -> void:
 				room.follow(room.global_position)
 				for frame_index in 3:
 					await RenderingServer.frame_post_draw
-				var image := root.get_texture().get_image()
+				var image := studio.get_texture().get_image()
 				_check(image.save_png(folder.path_join(id + ".png")) == OK, id + " gallery capture")
 				camera.set_cull_mask_value(preload("res://field_sign.gd").HUD_LAYER, true)
 		camera.global_transform = previous_camera
@@ -1245,7 +1252,7 @@ func _run() -> void:
 	quit(int(failed))
 
 
-func _check_layers(ground: RefCounted, roster: Array) -> void:
+func _check_layers(studio: SubViewport, ground: RefCounted, roster: Array) -> void:
 	const LAYER := preload("res://bridge_lights.gd").ACTOR_LAYER
 	var fill := BRIDGE.portrait_light()
 	_check(fill.light_cull_mask == 1 << (LAYER - 1), "Portrait light spills onto terrain")
@@ -1268,7 +1275,7 @@ func _check_layers(ground: RefCounted, roster: Array) -> void:
 	for info in subjects:
 		var actor := preload("res://field_actor.gd").new()
 		actor.ground = ground
-		root.add_child(actor)
+		studio.add_child(actor)
 		info.merge({"x": 0., "z": 0.})
 		actor.spawn(info, info.has("kind"))
 		if info.has("path"):
@@ -1299,7 +1306,7 @@ func _check_layers(ground: RefCounted, roster: Array) -> void:
 	const Mount := preload("res://field_mount.gd")
 	for model in Mount.GAITS:
 		var steed := Mount.new()
-		root.add_child(steed)
+		studio.add_child(steed)
 		_check(steed.setup(model), model + " missing mount")
 		var patches := 0
 		for piece in steed.find_children("*", "MeshInstance3D", true, false):
@@ -1309,7 +1316,7 @@ func _check_layers(ground: RefCounted, roster: Array) -> void:
 		_check(patches == 1, model + " missing hoof shade")
 		steed.free()
 	var residents := preload("res://region_residents.gd").new()
-	root.add_child(residents)
+	studio.add_child(residents)
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		residents._person(id, Vector3.ZERO, 0, "Trader")
 		var person: Dictionary = residents.locals.back()
