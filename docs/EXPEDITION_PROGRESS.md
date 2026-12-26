@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Bells of the Fifth Crossing
+
+At 16f562fe the three shrines and their bells share a wave, honeycomb or flame and matching pitch. A correct interaction adds a crown of rays. Playing a wrong note removes the bell crowns and keeps the shrine readings. The server sends only earned marks, including after reloading or changing party size.
+
+Compare the six before and after pairs in [Chrome without the HUD](proofs/expedition-relay-DDyg6rlO/chrome.webp) and [Mac Metal with the HUD](proofs/expedition-relay-DDyg6rlO/metal.webp). The [first bell](proofs/expedition-relay-DDyg6rlO/ember.webp) shows the count in play. Run node client/e2e/expedition-relay.mjs PORT on a fresh build. All six F interactions passed on both platforms with seed 2048. TestCrossingSequence checks wrong notes across six seeds. The headless field_region_climate_test.gd checks paired pitches, resets and reduced motion. The web scene check decoded 47 scenes and 1,765 surfaces.
+
+Run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^TestFirstPartyCrossing$' -v from server. Six parties went from founding through Elin and the quarry with 108 kills, 38 loot piles, 25 containing only coins and three equipment drops total. This excludes quest payouts. Active play kept minimum health at 61–68% with no knockouts. At seed 2048 an unattended party wiped in Wedge and Column and lost one hero in Spread. TestCorpseOdds recorded 3,017 gear drops including 522 uncommon and zero rare pieces for 100,000 level-one ordinary kills. The six runs cover one trio and leave other compositions open.
+
 ## December 26 · Where the charge ends
 
 At d78c2d0b six authored wolf attacks stop inside melee range. Tunnel rush, Briar pounce, Gate lunge and Bell rush now stop 1.45 m from the warning centre. Rail charge and Briar ambush stop at 1.55 m. Each attack still damages the original marked ground. A closer party member can intercept the approach. A wolf already inside the stopping distance does not back away.
