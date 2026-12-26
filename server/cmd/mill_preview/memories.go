@@ -78,7 +78,7 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 				if q.Level != road.guard.Level {
 					return fmt.Errorf("investigation %s does not match patrol %s", q.ID, road.Patrol)
 				}
-				q.guardName = f.rules.Foes[road.guard.Kind].Name
+				q.guardName = road.guard.Name
 			}
 			if i == len(story.Chapters)+1 {
 				k := q.Keepsake

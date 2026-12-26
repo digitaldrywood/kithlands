@@ -1823,7 +1823,7 @@ async function run() {
         );
         assert.match(
           choices[1].preview,
-          /^Lv 4 · Miner Linn · \d+ m northeast\nRoad patrol · Lv 4 Copper Thief\n“/,
+          /^Lv 4 · Miner Linn · \d+ m northeast\nRoad patrol · Lv 4 Hoist Rigger\n“/,
         );
         assert.match(
           choices[2].preview,

@@ -82,6 +82,9 @@ type questMeeting struct {
 func (f *fieldSession) approachGuard(road questApproach) patrol {
 	for _, guard := range f.world.Patrols {
 		if guard.ID == road.Patrol {
+			if guard.Name == "" {
+				guard.Name = f.rules.Foes[guard.Kind].Name
+			}
 			return guard
 		}
 	}
@@ -99,7 +102,7 @@ func (f *fieldSession) approachAdvice(npc fieldSite) string {
 		return ""
 	}
 	guard := road.guard
-	warning := fmt.Sprintf("A level %d %s patrols the road to %s.", guard.Level, f.rules.Foes[guard.Kind].Name, npc.Name)
+	warning := fmt.Sprintf("A level %d %s patrols the road to %s.", guard.Level, guard.Name, npc.Name)
 	for _, id := range road.Practice {
 		if f.done(id) {
 			continue
@@ -715,7 +718,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			} else {
 				a.Preview += f.leadRoute(host)
 				if road, warn := f.guardedApproach(host); warn {
-					a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, f.rules.Foes[road.guard.Kind].Name)
+					a.Preview += fmt.Sprintf("\nRoad patrol · Lv %d %s", road.guard.Level, road.guard.Name)
 				}
 			}
 			if f.hostStatus(next) == "ready" && len(leads) > 1 {

@@ -50,7 +50,7 @@
         "goal": 5,
         "to": "copper_turn",
         "alternate": "toll_road",
-        "objective": "Defeat three Copper Thieves at Copper turn and two on Toll road",
+        "objective": "Defeat three Toll Archers at Copper turn and two Gate Guards on Toll road",
         "leads": ["Tess followed the black stain to a pipe bound with copper wire.", "Tess matched the wire in the trout’s fin to a net across the mill intake."],
         "description": "Elin caught poachers drawing water there. Find out who paid them.",
         "evidence": {"name": "Water ledger", "icon": "charm", "gold": 5, "finding": "Every bucket went to the same kitchen. The cook paid in bowls of broth.", "ready": "That thumbprint is Tess’s. She signs for the whole kitchen.", "coda": "Elin opens the ledger at supper. Beside each bucket is a child’s name and a tally of bowls."},
@@ -125,7 +125,7 @@
         "item": "iron",
         "salvage": ["mine"],
         "searchArea": "quarry_road",
-        "searchTask": "Loot iron ore from Copper Thieves on Quarry road"
+        "searchTask": "Loot iron ore from the Hoist Rigger on Quarry road"
       }
     ],
     "chapters": [
@@ -305,7 +305,7 @@
         "item": "iron",
         "salvage": ["mine"],
         "searchArea": "quarry_road",
-        "searchTask": "Loot iron ore from Copper Thieves on Quarry road"
+        "searchTask": "Loot iron ore from the Hoist Rigger on Quarry road"
       }
     ],
     "chapters": [
@@ -514,7 +514,7 @@
         "goal": 6,
         "to": "copper_turn",
         "alternate": "toll_road",
-        "objective": "Defeat three Copper Thieves at Copper turn and three on Toll road",
+        "objective": "Defeat three Toll Archers at Copper turn and three Gate Guards on Toll road",
         "description": "Elin followed the caravan to a gang washing discarded vials in the ford. Stop both groups before they refill the bottles.",
         "endings": ["A boy runs his nail across a seal and hands a cracked one back.", "Each household takes home a scrap of cloth steeped in the dye."],
         "evidence": {"name": "False vial seal", "icon": "potion", "gold": 5, "finding": "The blue glass is painted. A fingernail lifts the colour.", "ready": "Give me a clean vial and a knife. I want the patients to see this.", "coda": "Elin scrapes off a curl of blue paint. Tess passes the false seal down the line so every patient can try the test."},

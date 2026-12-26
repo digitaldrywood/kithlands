@@ -713,7 +713,7 @@ def road_coats():
     }
     patrols = json.loads(data.with_name("field_world.json").read_text())["patrols"]
     for patrol in patrols:
-        if patrol["id"] in ("slate", "mine"):
+        if patrol["id"] in ("slate", "mine", "archer", "watch"):
             colors[patrol["id"], patrol["kind"]] = patrol["livery"]
     existing = {p.name.split("_")[0] for p in parts}
     if len(set(colors.values())) != len(colors) or any(
@@ -731,6 +731,7 @@ def road_coats():
     road_goblins(joint)
     road_oozes(joint)
     quarry_goblins(joint)
+    brokenwatch(joint)
     for mesh in parts[first:]:
         mesh.pivot = V((0, 0, 0))
 
@@ -893,6 +894,64 @@ def road_goblins(joint):
             "705228" if i % 2 else "886c3c",
             "473725",
         )
+
+
+def brokenwatch(joint):
+    archer = joint("archer", "goblin", "Cowl", NECK)
+    profile(
+        archer,
+        [
+            (1.252, 0.040, 0.337, 0.338, "13212a"),
+            (1.278, 0.040, 0.349, 0.345, "9db5ba"),
+            (1.319, 0.040, 0.345, 0.352, "275071"),
+            (1.363, 0.052, 0.363, 0.390, "4389a3"),
+            (1.389, 0.037, 0.357, 0.370, "64b0c7"),
+            (1.461, 0.0, 0.314, 0.340, "276786"),
+            (1.536, -0.084, 0.236, 0.306, "235978"),
+            (1.593, -0.193, 0.142, 0.24, "2c7392"),
+            (1.641, -0.381, 0.009, 0.074, "66a6b9"),
+        ],
+        24,
+    )
+    for side in (-1, 1):
+        pin = V((side * 0.269, 1.327, 0.267))
+        archer.oval("dac495", pin, 0.041, 0.045, 0.033, 8, 1)
+        for i in range(3):
+            archer.lock(
+                (side * 0.233, 1.39 - i * 0.055, -0.145),
+                (side * 0.065, -0.14 - 0.05 * i, -0.31),
+                X * side,
+                0.098,
+                "478698",
+                "172d42",
+            )
+    fit_cowl(archer)
+
+    guard = joint("watch", "goblin", "Cowl", NECK)
+    profile(
+        guard,
+        [
+            (1.255, 0.034, 0.326, 0.337, "311f1b"),
+            (1.276, 0.040, 0.359, 0.353, "d9a35f"),
+            (1.352, 0.038, 0.350, 0.351, "693e24"),
+            (1.370, 0.038, 0.351, 0.355, "ecb969"),
+            (1.428, 0.033, 0.324, 0.319, "424353"),
+            (1.518, 0.021, 0.266, 0.265, "565668"),
+            (1.581, 0.009, 0.173, 0.165, "81725f"),
+            (1.610, 0.0, 0.012, 0.012, "dfaa57"),
+        ],
+        24,
+        1,
+        0.09,
+    )
+    studs(guard, (0, 1.311, 0.04), 0.354, 0.354, 0.019, 12)
+    for i in range(13):
+        angle = (i - 6) * 0.177
+        axis = Y * cos(angle) + Z * sin(angle)
+        root = V((0, 1.29, 0.035)) + axis * 0.323
+        guard.oval("c7853c", root, 0.071, 0.043, 0.044, 8, 1)
+        guard.lock(root, axis * (0.18 + 0.071 * cos(angle)), X, 0.060, "d76c32", "5c1918")
+    fit_cowl(guard)
 
 
 def quarry_goblins(joint):

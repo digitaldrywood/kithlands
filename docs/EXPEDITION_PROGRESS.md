@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Brokenwatch guards
+
+Miner Linn’s [offer](proofs/expedition-guards-vbDtfkHN/offer.webp) names the two attackers. In Chrome, compare the [Toll Archer](proofs/expedition-guards-vbDtfkHN/archer2738shot.webp) with the [Gate Guard after Tab](proofs/expedition-guards-vbDtfkHN/archer2738wide.webp). The archer wears a swept blue hood. The guard wears an iron helmet with a copper crest. The same shapes appear in the [native portraits](proofs/expedition-guards-vbDtfkHN/portraits.webp).
+
+TestBrokenwatchIdentity reloads both attackers mid-cast with their former shared name and checks each selection and the other enemy’s warning. All 135 targeted tests passed along with data validation, balance simulation, Go vet, the letters and paired quarry council checks and the native portrait test. Explicit active vertex colors in Blender 5.3.1 preserve tinted highlights on the 94 older meshes. Vertex positions and indices matched exactly. The largest color change was under 0.000008 per channel. The file shrank by 90,388 bytes including the new headgear.
+
 ## December 26 · Reading the toll volleys
 
 At Brokenwatch the archer and the gate guard used to share a cracked earth warning and rumble. Compare [Toll shot](proofs/expedition-crossfire-vbDtfkHN/archer2728shot.webp) with [Scattershot](proofs/expedition-crossfire-vbDtfkHN/archer2728wide.webp) in Chrome. A single outward arrow on each side becomes three on the larger circle. The gold rockfall stays visible in [portrait](proofs/expedition-crossfire-vbDtfkHN/archer2729wide.webp). The [Metal study](proofs/expedition-crossfire-vbDtfkHN/volley2730.webp) pauses both impacts at the same age. Reduced motion removes the airborne darts and retains a fading ground ring. The same indexed surface handles the burst with one draw per impact.

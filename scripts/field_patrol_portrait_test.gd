@@ -44,7 +44,7 @@ func _run() -> void:
 		var guard := {"id": id, "kind": "goblin", "variant": "quarry"}
 		assert(ART.patrol_slot(guard) == samples.size())
 		samples.append(guard)
-	assert(ART.patrol_sheet.get_size() == Vector2(480, 192))
+	assert(ART.patrol_sheet.get_size() == Vector2(480, 288))
 	assert(ART.quarry_sheet.get_size() == Vector2(480, 192))
 	var stage := SubViewport.new()
 	stage.size = Vector2i(samples.size() * 64, 192)

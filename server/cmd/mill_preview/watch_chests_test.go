@@ -34,7 +34,7 @@ func TestWatchChestRoutes(t *testing.T) {
 		return nil
 	}
 	choices := check("abbey", 4)
-	if choices[0].ID != "" || !strings.Contains(choices[0].Label, "Lv 3 Moss Jelly") || choices[2].ID != track || !strings.Contains(choices[2].Label, "Lv 5 Copper Thief") || !strings.Contains(choices[3].Label, "Lv 6") {
+	if choices[0].ID != "" || !strings.Contains(choices[0].Label, "Lv 3 Moss Jelly") || choices[2].ID != track || !strings.Contains(choices[2].Label, "Lv 5 Gate Guard") || !strings.Contains(choices[3].Label, "Lv 6") {
 		t.Fatal(choices)
 	}
 	at := f.anchor()

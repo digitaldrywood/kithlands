@@ -1226,7 +1226,7 @@ func (f *fieldSession) chestChoices(q questDef) (fieldSite, []fieldOption, *jour
 		sites = append(sites, site)
 		label := site.Name
 		if guard := f.world.Approaches[id].guard; guard.Level > 0 {
-			label += fmt.Sprintf(" · Lv %d %s", guard.Level, f.rules.Foes[guard.Kind].Name)
+			label += fmt.Sprintf(" · Lv %d %s", guard.Level, guard.Name)
 		}
 		if inspect {
 			label += " · Seal only"

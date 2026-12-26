@@ -573,6 +573,37 @@ func approachBrokenwatch(t *testing.T, f *fieldSession) *fieldSession {
 	return f
 }
 
+func TestBrokenwatchIdentity(t *testing.T) {
+	f := pullBrokenwatch(t)
+	for _, id := range []string{"archer", "watch"} {
+		f.foe(id).Name = "Copper Thief"
+	}
+	f = reloadOrders(t, f)
+	for _, target := range []string{"archer", "watch"} {
+		f.selectTarget(target)
+		v := f.frame(false)
+		if v.Target != target {
+			t.Fatal("lost target", target, v.Target)
+		}
+		for id, name := range map[string]string{"archer": "Toll Archer", "watch": "Gate Guard"} {
+			if !slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool {
+				return e.ID == id && e.Name == name && e.Variant == "quarry" && e.Livery != "" && e.Remaining > 0
+			}) {
+				t.Fatal("missing guard or active warning", id)
+			}
+			if id != target {
+				cast := v.Incoming
+				if cast == nil {
+					cast = v.SecondaryCast
+				}
+				if cast == nil || cast.ID != id || cast.Source != name {
+					t.Fatal("wrong off-target warning", target, cast)
+				}
+			}
+		}
+	}
+}
+
 func TestBrokenwatchToll(t *testing.T) {
 	f := marchingTrio(t)
 	f.Progress.XP = f.rules.Levels[4]

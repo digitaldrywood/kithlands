@@ -22,7 +22,7 @@ const PATROLS := [
 ]
 
 
-const QUARRY_GUARDS := ["slate", "mine"]
+const QUARRY_GUARDS := ["slate", "mine", "archer", "watch"]
 const HOMELANDS := ["alden", "rook", "mira", "brin", "kest", "fenn", "vara", "oren", "sol"]
 
 

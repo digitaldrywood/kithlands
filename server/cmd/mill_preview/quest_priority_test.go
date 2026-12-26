@@ -906,7 +906,7 @@ func TestWatchFollowupPatrols(t *testing.T) {
 			"track:orchard":   "Lv 6 · Old Tor · 54 m north",
 		}
 		if level < 4 {
-			want["track:mine"] += "\nRoad patrol · Lv 4 Copper Thief"
+			want["track:mine"] += "\nRoad patrol · Lv 4 Hoist Rigger"
 		}
 		if level < 3 {
 			want["track:orchard"] += "\nRoad patrol · Lv 3 Briar Wolf"

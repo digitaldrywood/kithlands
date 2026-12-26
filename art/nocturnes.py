@@ -207,6 +207,7 @@ def emit(stem):
         filepath=str(OUT / (stem + ".glb")),
         export_format="GLB",
         export_animations=False,
+        export_vertex_color="ACTIVE",
         export_yup=True,
     )
     bpy.ops.object.select_all(action="SELECT")
