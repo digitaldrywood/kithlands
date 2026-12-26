@@ -696,6 +696,7 @@ Use the weight, responsiveness and coordination of classic fantasy MMO movement 
 - [x] [Ease the guide’s waving or working arm into the first walking stride](EXPEDITION_PROGRESS.md#december-18--lowering-a-greeting-on-departure) · [Hands, gaze and stepping aside](EXPEDITION_PROGRESS.md#december-22--speaking-at-close-range)
 - [x] [Check trade and festival steps](EXPEDITION_PROGRESS.md#december-17--workers-in-the-square) across nine races at three frame rates and on a slope with variable frame intervals.
 - [x] [Plant a moving jelly during compression](EXPEDITION_PROGRESS.md#december-25--jelly-landings) through turns at both sizes.
+- [x] [Ground stunned bats](EXPEDITION_PROGRESS.md#december-26--grounding-a-stunned-bat) through the counterattack window and check the return to flight.
 - [x] [Give stunned wolves a grounded recovery](EXPEDITION_PROGRESS.md#december-17--wolf-stagger) with planted paws at both sizes.
 - [x] [Reduce wolf animation cost](EXPEDITION_PROGRESS.md#december-17--wolf-animation-cost) and compare the sampled poses against the previous build.
 - [x] [Preserve wolf paw placement offscreen](EXPEDITION_PROGRESS.md#december-17--paws-on-reentry) through stops, turns and defeat without updating the hidden paw meshes.

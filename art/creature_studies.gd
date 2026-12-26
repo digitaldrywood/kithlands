@@ -92,6 +92,10 @@ func run() -> void:
 			await _howl(actor, info, out)
 			actor.free()
 			continue
+		if kind == "bat" and OS.get_environment("STUDIO_LANDING") == "1":
+			await _landing(actor, out)
+			actor.free()
+			continue
 		if kind == "bat" and OS.get_environment("STUDIO_DIVE") == "1":
 			await _dive(actor, out)
 			actor.free()
@@ -467,6 +471,28 @@ func _howl(actor: ACTOR, info: Dictionary, out: String) -> void:
 			await process_frame
 			await RenderingServer.frame_post_draw
 			var path := out.path_join("howl-%d-%03d.png" % [side, tick])
+			var result := stage.get_texture().get_image().save_png(path)
+			assert(result == OK)
+
+
+func _landing(actor: ACTOR, out: String) -> void:
+	var motion = actor._creature
+	lens.size = 2.55
+	var point := Vector3(0., .74, 0.)
+	for tick in range(-36, 110):
+		if tick == 0:
+			motion.stun_left = 1.6
+		motion.prepare_dive({"duration": 2.5, "remaining": -tick / 60., "radius": 2.6}, false)
+		actor.phase += 1. / 60.
+		motion.advance(actor, Vector3.ZERO, 1. / 60., 0., 0.)
+		if tick not in [-1, 6, 15, 40, 87, 105]:
+			continue
+		for side in 2:
+			lens.position = point + (Vector3(4., 1., 1.2) if side else Vector3(.8, .94, 4.))
+			lens.look_at(point)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("landing-%d-%03d.png" % [side, tick + 1])
 			var result := stage.get_texture().get_image().save_png(path)
 			assert(result == OK)
 

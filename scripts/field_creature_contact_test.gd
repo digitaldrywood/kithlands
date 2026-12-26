@@ -66,6 +66,13 @@ func _run() -> void:
 		if failed or "--slime-hop" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if OS.get_cmdline_user_args().is_empty() or "--bat-landing" in OS.get_cmdline_user_args():
+		for rate in [12, 30, 60, 120]:
+			for quiet in [true, false]:
+				_bat_landing(rate, quiet)
+		if failed or "--bat-landing" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	var count := 0
 	for kind in ACTOR.HEIGHTS:
 		_check(RIG_TIPS.has(kind), "Missing enemy rig contract for " + kind)
@@ -1155,6 +1162,57 @@ func _dive(rate: int, quiet: bool) -> void:
 	bat.free()
 
 
+func _bat_landing(rate: int, quiet: bool) -> void:
+	var dt := 1. / rate
+	for grade in [-.18778, 0., .18778]:
+		var actor := ACTOR.new()
+		root.add_child(actor)
+		actor.set_process(false)
+		actor.reduced_windup = quiet
+		var info := {"id": "ferry", "kind": "bat", "x": 0., "z": 0., "hp": 10, "level": 4, "cast": "", "name": "Bat"}
+		if grade != 0.:
+			info.variant = "guardian"
+		actor.spawn(info, true)
+		actor.shadow.basis.z.y = grade
+		var motion = actor._creature
+		var normal := Vector3(0., 1., -grade).normalized()
+		var feet := PackedVector3Array()
+		var mesh := actor.body as MeshInstance3D
+		for index in mesh.mesh.get_surface_count():
+			for point in mesh.mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]:
+				if point.y < .77:
+					feet.append(point)
+		_check(not feet.is_empty(), "Missing bat toes")
+		var previous := Vector3.ZERO
+		var lowest := INF
+		var highest := -INF
+		for tick in range(-rate / 2, 2 * rate):
+			if tick == 0:
+				motion.stun_left = 1.6
+			motion.prepare_dive({"duration": 2.5, "remaining": -tick * dt, "radius": 2.6}, quiet)
+			actor.phase += dt
+			var flinch := maxf(0., 1. - absf(tick * dt - .85) * 5.)
+			motion.advance(actor, Vector3.ZERO, dt, 0., flinch)
+			var low := INF
+			var contact := Vector3.ZERO
+			for v in (actor.global_transform.affine_inverse() * mesh.global_transform) * feet:
+				if normal.dot(v) < low:
+					low = normal.dot(v)
+					contact = v
+			_check(low >= -.001, "Bat feet below slope")
+			if tick * dt >= .45 and tick * dt <= 1.18:
+				highest = maxf(highest, low)
+				lowest = minf(lowest, low)
+				_check(low < .023, "Stunned bat hovering %.3f m" % low)
+				if previous != Vector3.ZERO:
+					_check(absf(previous.z - contact.z) < .01, "Stunned bat sliding")
+				previous = contact
+			if tick == 2 * rate - 1:
+				_check(low > .55, "Bat failed to take off")
+		print("Landing ", rate, " Hz reduced ", quiet, " slope ", grade, " feet ", [lowest, highest])
+		actor.free()
+
+
 func _stun_pose(actor: ACTOR) -> float:
 	match actor.kind:
 		"bat":
@@ -1218,9 +1276,13 @@ func _cast_stun(kind: String, rate: int, quiet: bool) -> void:
 		else:
 			for mesh in wings:
 				var pose: Transform3D = actor.shadow.global_transform.affine_inverse() * mesh.global_transform
-				var points: PackedVector3Array = pose * wings[mesh]
-				for point in points:
-					if point.y + ACTOR.PATCH_HEIGHT < 0.:
+				var lift := clampf(mesh.global_basis.x.normalized().y + float(mesh.get_meta(&"wing_lag", 0.)), -1., 1.)
+				for point: Vector3 in wings[mesh]:
+					var reach := absf(point.x) - .39
+					if reach > 0.:
+						var wrist := Vector3(signf(point.x) * .39, .35, point.z)
+						point = wrist + (point - wrist).rotated(Vector3.BACK, -lift * reach * 1.37)
+					if (pose * point).y + ACTOR.PATCH_HEIGHT < 0.:
 						_check(false, label + " wing below ground")
 						break
 		if tick + 1 == ceili(.45 * rate):

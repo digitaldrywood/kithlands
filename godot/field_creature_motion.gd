@@ -599,9 +599,11 @@ func advance(
 	if _native or kind in ["wolf", "bat", "goblin", "slime"]:
 		stun_left = maxf(0., stun_left - dt)
 		var speed := 13.
+		var recovery := .23
 		if kind == "bat":
-			speed = 7. if stun_left > .23 else 16.
-		_sag = lerpf(_sag, smoothstep(0., .23, stun_left), 1. - exp(-dt * speed))
+			recovery = .38
+			speed = 7. if stun_left > recovery else 16.
+		_sag = lerpf(_sag, smoothstep(0., recovery, stun_left), 1. - exp(-dt * speed))
 		stagger = smoothstep(0., 1., _sag) * (.55 if actor.reduced_windup else 1.)
 	if kind == "wolf" and not _pads.is_empty():
 		var was_turning := _pivot * signf(turn) > .04
@@ -689,8 +691,11 @@ func advance(
 				pulse = phase * 19. + .41 * sin(phase * 5.)
 			var wing := (sin(pulse) * .69 + .135 * sin(pulse * 2. + .4)) * (1. - .72 * _fold)
 			wing += .19 * _climb - .26 * _fold
-			wing = lerpf(wing, .16 * sin(pulse) - .12, stagger)
+			var landed := smoothstep(.08, .93, _sag)
+			var flare := sin(PI * landed) * (.19 if actor.reduced_windup else .38)
+			wing = lerpf(wing, -.07 + .025 * sin(phase * 6.), landed) + flare
 			_stroke_lag = (.3 * cos(pulse) + .1 * cos(2. * pulse + .4)) * (1. - .72 * _fold) * (1. - stagger)
+			_stroke_lag *= 1. - landed
 			_flex_wrists(_stroke_lag)
 			body.position.y = (
 				sin(pulse * .5) * .053
@@ -711,21 +716,28 @@ func advance(
 			# Rotate around the chest instead of the point on the floor below.
 			var dip := hit * .38 - _opening * .19 - .27 * flinch
 			dip += .39 * _fold - .21 * _climb + .24 * stagger
+			dip = lerpf(dip, .61 + .03 * sin(phase * 5.) + .06 * flinch, landed)
 			body.rotation.x = dip
 			body.position.z = -.74 * sin(dip)
 			body.position.y += .75 * (1. - cos(dip)) + .13 * flinch
-			rig.position.y = .04 + .13 * absf(_draft) + .49 * _climb - .34 * stagger
+			rig.position.y = .04 + .13 * absf(_draft) + .49 * _climb
 			rig.position.z += (.26 * _fold - .12 * _climb) * actor._rest_scale.z
 			body.rotation.z = sin(phase * 3.) * .081 - _draft * .26 + .15 * stagger
 			var bank := .21 * flinch + .12 * motion * sin(phase * 3.6)
-			body.rotation.z += bank
+			body.rotation.z = (body.rotation.z + bank) * (1. - landed)
 			body.position.x = .74 * sin(body.rotation.z)
+			if landed > 0.:
+				var toes: Vector3 = rig.quaternion * (body.transform * Vector3(0., .741, -.027))
+				rig.position.y = lerpf(rig.position.y, .009 - toes.y, landed)
+				rig.position.z = lerpf(rig.position.z, (-.027 - toes.z) * actor._rest_scale.z, landed)
 			var tuck := -.34 * hit - .13 * _opening - .12 * motion - .17 * maxf(0., cos(pulse)) - .68 * _fold - .49 * stagger
+			tuck = lerpf(tuck, -.78, landed)
+			var twist := lerpf(.14 * cos(pulse), -.12, landed)
 			_parts.WingL.rotation = Vector3(
-				.14 * cos(pulse), tuck, -wing + .6 * bank - .34 * flinch
+				twist, tuck, -wing + (.6 * bank - .34 * flinch) * (1. - landed)
 			)
 			_parts.WingR.rotation = Vector3(
-				.14 * cos(pulse), -tuck, wing + .6 * bank - .13 * flinch
+				twist, -tuck, wing + (.6 * bank - .13 * flinch) * (1. - landed)
 			)
 		"slime":
 			# One compress-launch-land cycle per push. The fronds lag the

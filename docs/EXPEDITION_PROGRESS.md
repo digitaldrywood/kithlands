@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Grounding a stunned bat
+
+The bat kept flapping about 40 cm over the road after a missed dive. The wings now flare on descent and fold back while the feet settle. The body pitches around the toes through a flinch. The bat spreads its wings again during the last 0.38 seconds of the stun. Reduced motion softens the flare. Damage, timing and recovery windows are unchanged.
+
+In two isolated Chrome saves, a level four Alden strafed right with E at Ferry Landing. Compare [the old hover](proofs/expedition-landing-vbDtfkHN/dive26044.webp) with [the new landing](proofs/expedition-landing-vbDtfkHN/dive26054.webp). The [sequence](proofs/expedition-landing-vbDtfkHN/low2605.webp) shows the original above and the new run below. Capture times differ slightly. In the separate trio run the dive hit a companion and the bat kept flying.
+
+For the two Metal studies run art/creature_studies.gd with STUDIO_MODELS=bat, STUDIO_LANDING=1 and STUDIO_OUT set to a fresh directory. Compare [level ground](proofs/expedition-landing-vbDtfkHN/batstudio2604.webp) with [STUDIO_GRADE=0.18778](proofs/expedition-landing-vbDtfkHN/batstudio2601.webp). Run scripts/field_creature_contact_test.gd with -- --bat-landing for the 24 landing cases or without arguments for the full check including flexed wing clearance. During the planted interval the lowest toes stayed 9–13 mm above the surface at 12, 30, 60 and 120 Hz with both motion settings. The normal bat used flat ground and the guardian used both slope directions. The full contact and field_pick_test.gd checks passed.
+
 ## December 26 · River bridge light
 
 The timber planks on the right of [Alden’s riverbank](proofs/expedition-tow-vbDtfkHN/bridge2595.webp) were brighter in Chrome than on Metal. Revision 24188eed adjusts the bridge material in Alden’s homeland, reduces the correction on wet wood and resets it when leaving. The daylight median gap dropped from 17 to 9, moonlight from 9 to 6 and rain from 11 to 10. The web version still has lighter shadows in places.
