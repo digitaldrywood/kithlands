@@ -201,6 +201,11 @@ func TestResonanceTactics(t *testing.T) {
 		if strategy == "spread" {
 			formation = strategy
 		}
+		if active {
+			boss := f.profilePair(healer).Boss
+			boss.Evade = true
+			setProfile(t, f, healer, "boss", boss)
+		}
 		c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Formation: formation}), low: 100}
 		for c.ticks < 900 && e.HP > 0 && f.Contract != nil && c.downs == 0 {
 			if active {

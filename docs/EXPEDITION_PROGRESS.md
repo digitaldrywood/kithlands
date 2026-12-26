@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Holding the orchard
+
+The equipped campaign party could defeat Vesper on basic attacks alone. A higher final hit and longer fights alone still left wins in the comparison. Vesper now has a fixed 1,777 health at level seven and two more base power. On loading a previous save, untouched enemies at full health start at their updated maximum. The loader preserves actual HP for injured, engaged and defeated enemies within the new cap. TestPatrolHealthAfterUpdate reproduced 1,422/1,777 on an untouched enemy before the fix and passed all four cases afterward.
+
+In server run KITHLANDS_CAMPAIGN_PRESSURE=1 KITHLANDS_WARNING_DELAYS=1 go test ./cmd/mill_preview -count=1 -run '^Test(CampaignBossChoices|OrchardBurn|VesperWildfireMana|VesperRelease|FieldCampaignRelaxed|FieldCampaign)$' -v. Both campaigns and all four layouts passed, including the 900 and 1,500 ms responses. Active groups won in 18.9–20.7 seconds with at least 73% health, delayed groups reached 30%, and basic groups wiped after 48.6–54 seconds. Offensive abilities and healing still allowed wins without counters. These measurements cover the scripted parties.
+
+The court fixture now equips earned upgrades before the Queen. Run node client/e2e/expedition-party-battle.mjs 26010 --court --briar --wildfire and repeat with --tall. Chrome showed the [wide warning](proofs/expedition-vesper-reserves-vbDtfkHN/wide-briar_fire-warning.webp) and [interrupt](proofs/expedition-vesper-reserves-vbDtfkHN/wide-briar-broken.webp), and the [portrait warning](proofs/expedition-vesper-reserves-vbDtfkHN/tall-briar_fire-warning.webp) and [interrupt](proofs/expedition-vesper-reserves-vbDtfkHN/tall-briar-broken.webp). TestResonanceTactics uses the healer’s boss profile with evasion in both active formations. The wedge took one aftershock and reached 25% health, while spread avoided the echo and reached 66%. All 88 focused checks including save and combat cases passed, as did go vet ./cmd/mill_preview, make validate-data and make balance-sim.
+
 ## December 26 · Keeping mana in reserve
 
 Paid actions slow that hero’s base recovery in combat for five seconds. Gear bonuses and out-of-combat recovery remain available. With no bonus and the same four heals in ten seconds Mira retained 94.20 mana on cd081d2f and 81.95 with the new rule. TestSustainedHealingMana and TestManaRecoveryAfterShot cover the basic heal, a paid shot, the projected next-shot time across both rates, save reload and leaving combat. The forecast for a nearly empty ranged attacker changed from 0.95 seconds to 3.80 seconds. A broader run covering profiles, healing, threat and mana passed 285 checks including subtests. Both make validate-data and make balance-sim passed.

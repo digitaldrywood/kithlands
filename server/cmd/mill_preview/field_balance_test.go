@@ -387,6 +387,39 @@ func TestRiggingDiveSpread(t *testing.T) {
 	}
 }
 
+func TestPatrolHealthAfterUpdate(t *testing.T) {
+	for _, mode := range []string{"untouched", "engaged", "injured", "defeated"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			e := f.foe("vault_hound")
+			current := e.MaxHP
+			e.MaxHP -= 355
+			e.HP = e.MaxHP
+			want := current
+			switch mode {
+			case "engaged":
+				e.Chasing = true
+				want = e.HP
+			case "injured":
+				e.HP /= 2
+				want = e.HP
+			case "defeated":
+				e.HP, e.Respawn, want = 0, 20, 0
+			}
+			f = reloadOrders(t, f)
+			for _, saved := range f.Foes {
+				if saved.ID == e.ID {
+					if saved.MaxHP != current || saved.HP != want {
+						t.Fatalf("got %d/%d after reload, want %d/%d", saved.HP, saved.MaxHP, want, current)
+					}
+					return
+				}
+			}
+			t.Fatal("missing patrol after reload")
+		})
+	}
+}
+
 func TestNightWatchDive(t *testing.T) {
 	checkPatrolDive(t, "stalker", "Roadside dive", 1.45)
 }

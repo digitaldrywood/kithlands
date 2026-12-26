@@ -348,12 +348,17 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				if old.ID == next.ID && old.Kind == next.Kind {
 					old.point, _ = f.mesh.project(old.point)
 					old.Level, old.Name, old.Aggro = next.Level, next.Name, next.Aggro
+					untouched := old.HP > 0 && old.HP == old.MaxHP && !old.Chasing && !old.Returning
 					old.MaxHP = next.MaxHP
 					f.applyTide(&old, saved.Rescue)
 					if saved.Hunting[old.ID] > 0 {
 						f.economy.Hunts.apply(&old)
 					}
-					old.HP = min(old.HP, old.MaxHP)
+					if untouched {
+						old.HP = old.MaxHP
+					} else {
+						old.HP = min(old.HP, old.MaxHP)
+					}
 					f.Foes[i] = old
 					break
 				}
