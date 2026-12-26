@@ -387,6 +387,10 @@ func TestRiggingDiveSpread(t *testing.T) {
 	}
 }
 
+func TestNightWatchDive(t *testing.T) {
+	checkPatrolDive(t, "stalker", "Roadside dive", 1.45)
+}
+
 func TestFerryBankAttacks(t *testing.T) {
 	t.Run("wolf", func(t *testing.T) { checkPatrolDive(t, "ravens", "Bank rush", 1.45) })
 	t.Run("bat", func(t *testing.T) { checkPatrolDive(t, "ferry", "Rigging dive", 1.45) })

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Roadside dive
+
+Elin advises stepping aside on The night watch. The second bat at East road bend now marks the ground for 2.5 seconds and dives at the original spot. A miss leaves the bat stunned for 1.6 seconds. The first bridge bat is unchanged. In [headless Chrome](proofs/expedition-roadside-vbDtfkHN/dive.webp), level one Alden started at (15, 3) with the bat at (21, 3). Strafe east to pull. Standing in the ring cost 10 of 35 HP. Strafing west left Alden at 35 and opened a counterattack.
+
+Run TestNightWatchDive for the fixed mark, hit, landing and stun. In TestFounderDroverRoad with KITHLANDS_DROVER=party:passive on seed 2048 the group previously saw no warnings during The night watch. Now it takes one dive. KITHLANDS_DROVER=party and KITHLANDS_DROVER=all avoided it on the party and all nine solo routes. Both party runs still reached the end of the watch with a cumulative minimum of 68% HP and no downs. This is a solo lesson before the group fight at Ferry Bank.
+
 ## December 26 · Clearing the ground
 
 A traveling wolf used to keep trotting through Bank rush. In the [matched Metal study](proofs/expedition-bound-vbDtfkHN/rush.webp) the upper row shows the old run. The lower row shows the brace, tucked feet, extended front legs and contact over the same four meters. The leap requires forward motion during the rush. A blocked charge stays on the ground. The target ring and damage timing still follow the server.
