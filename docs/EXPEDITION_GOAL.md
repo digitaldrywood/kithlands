@@ -869,6 +869,7 @@ Each region must feel like a distinct civilization with its own:
 
 - [x] Geography · [Bridges and eastern ridges](EXPEDITION_PROGRESS.md#december-22--bridges-and-eastern-ridges)
 - [x] [Check weather and ground material state for all 72 starter weather slots](EXPEDITION_PROGRESS.md#december-22--two-regions-and-nine-weather-cycles) in both headless rendering modes.
+- [ ] Resolve the [Alden riverbank exposure gap](EXPEDITION_PROGRESS.md#december-26--roadside-stone-and-vale-difficulty) and repeat the 27 matched outcrop views.
 - [x] Climate · [Nine starter climates](EXPEDITION_PROGRESS.md#december-22--nine-starter-climates) · [Sun, rain and moonlight](proofs/expedition-horizon-QarEUsVA/skies.webp) compared at five Far Roads stops.
 - [x] Lighting · [Reading the trail after sunset](EXPEDITION_PROGRESS.md#december-22--reading-the-trail-after-sunset) · [The siding and the snare](EXPEDITION_PROGRESS.md#december-22--the-siding-and-the-snare)
 - [x] Architecture · [Nine homeland plazas](EXPEDITION_PROGRESS.md#december-23--nine-homeland-plazas) · [Barley Narrows bakehouses](proofs/expedition-cargo-YCi6pUoo/ovens.webp) now open painted shutters over warm panes as each delivery arrives. The regional review includes exterior models, workshop roofs and town activities.

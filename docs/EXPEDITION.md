@@ -194,6 +194,8 @@ New gold appears briefly on the bag above your total.
 
 ## First journey
 
+For a solo start, choose **Quest solo** after homecoming and follow the Vale leads through **The tainted shallows**. You can bring companions earlier, but three heroes will have an easy time on these roads. For a party fight, accept **A road for the flock** and engage both enemies together. If you’re alone, draw the wolf south first. At the second toll, split the guards or bring help. Check the party advice in the journal before you set out.
+
 When you start a companion’s homeland, combat XP and the guardian rescue train that recruit. If Mira has 13 XP and the company has 18, earning 10 XP brings both to 23. Characters waiting at camp keep their personal training. The homecoming quest still pays the company its listed reward.
 
 1. Choose an ancestry and select **Explore homeland** to compare villages and workshops. Choose **Back to classes** to see four or five classes for your ancestry. Drag to rotate the preview. Enter a name or keep the default and select **Begin adventure**. You start alone at level one. Press J for the next objective. If you leave your homeland, the game remembers completed steps. During a trial, Z undoes a move, R resets the board and G guides one step. Guidance awards story credit but skips mastery.
