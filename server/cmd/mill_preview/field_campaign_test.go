@@ -23,6 +23,7 @@ type campaign struct {
 	walkQuests, collectNearby                 bool
 	pilesTaken, lootGold                      int
 	kills, droppedPiles, coinsOnly            int
+	gearDropped, questGear                    int
 	ordinaryGear, eliteGear                   int
 	bossGear, otherGear                       int
 	potionsTaken                              int
@@ -96,6 +97,11 @@ func (c *campaign) input(cmd fieldCommand) {
 		for _, pile := range c.f.Drops[len(c.f.Drops)-added:] {
 			if pile.Gold > 0 && len(pile.Items) == 0 {
 				c.coinsOnly++
+			}
+			for _, item := range pile.Items {
+				if strings.HasPrefix(item.ID, "gear-") {
+					c.gearDropped++
+				}
 			}
 		}
 	}
@@ -535,6 +541,7 @@ func (c *campaign) questReply(id, verb string) {
 				if receipt.GearID == "" || len(c.f.Equipment) != items+1 {
 					c.fail("missing or duplicated gear for " + id)
 				}
+				c.questGear++
 				gear := c.f.Equipment[items]
 				if gear.ID != receipt.GearID || gear.Slot != slot {
 					c.fail("wrong reward item or slot for " + id)
@@ -584,6 +591,14 @@ func (c *campaign) claim(id string) {
 }
 
 func TestFounderDroverRoad(t *testing.T) {
+	seed := int64(2048)
+	if raw := os.Getenv("KITHLANDS_DROVER_SEED"); raw != "" {
+		var err error
+		seed, err = strconv.ParseInt(raw, 10, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 	filter, passive := strings.CutSuffix(os.Getenv("KITHLANDS_DROVER"), ":passive")
 	filter, stationary := strings.CutSuffix(filter, ":stationary")
 	if filter == "" {
@@ -610,7 +625,7 @@ func TestFounderDroverRoad(t *testing.T) {
 		}
 		found = true
 		t.Run(d.ID, func(t *testing.T) {
-			f, path := pilgrimWorld(t, 2048, d.ID)
+			f, path := pilgrimWorld(t, seed, d.ID)
 			p := &pilgrimage{
 				campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
 				path:     path, prepared: true,
@@ -655,6 +670,7 @@ func TestFounderDroverRoad(t *testing.T) {
 				clear(p.patrolCasts)
 				clear(p.patrolImpacts)
 				t.Logf("%s %s %s level %d gold %d encounters %d kills %d piles %d coins-only %d pickups %d wipes %d", route, d.ID, id, p.f.level(), p.f.Gold, p.encounters, p.kills, p.droppedPiles, p.coinsOnly, p.pilesTaken, p.wipes)
+				t.Logf("seed %d through %s gear dropped %d collected %d quest rewards %d", seed, id, p.gearDropped, p.ordinaryGear+p.eliteGear+p.bossGear+p.otherGear, p.questGear)
 			}
 		})
 	}

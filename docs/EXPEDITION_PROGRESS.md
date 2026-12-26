@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · What the party left behind
+
+Across six trips from character creation through The second toll, 264 kills produced 140 piles. Of those, 107 contained only coins. The parties collected 86 piles. They found six of the ten equipment drops and received 18 pieces of equipment from quest handoffs. Each pair of runs shares a seed, so these are three layouts and two play styles, not independent samples. The counts measure equipment, not whether it improved the wearer.
+
+In server run KITHLANDS_DROVER_SEED=2048 KITHLANDS_DROVER=party go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v. Repeat with party:passive and seeds 2049 and 2050. Both styles saw zero, two and three equipment drops respectively and collected zero, one and two. Each received hands, feet and waist gear. Active minimum health was 52%, 68% and 68%. Basic attacks with automatic companions reached 32% on all three layouts. No hero fell. The opening road remains easy for three.
+
+TestCorpseOdds repeated 100,000 rolls per table. Ordinary levels one and three each produced 3,017 pieces of gear, including 522 uncommon. Level four produced 6,013 and the level three elite produced 19,958. The [Young Wolf](https://keldurn.com/en/classic/db/npc/299-young-wolf) lists a Broken Fang at 37.9% and a Ragged Leather Vest at 0.045%. The [Kobold Miner](https://www.classic-wow.com/database/npc/40/kobold-miner) lists Linen Cloth at 29% and a mining mallet at 4%. Those community estimates apply to individual items. No rates changed in this measurement.
+
 ## December 26 · Projectile drills
 
 An older full test run found that Rook died while casting Wildfire in the projectile fixture. The delayed enemy attack timer left opening volleys enabled. Starting the three drills after the opening attacks isolates the shots and now checks party health before and after the cast. The live Brokenwatch patrol remains unchanged.
