@@ -4,8 +4,8 @@
   "replayIntro":"The ferries run on time. Edrin’s name is safe on the shore. If you wish, hold the compass to your ear and relive the Black Flood for another ring.",
   "tierNames":["Second Tide","High Water","Black Flood"],
   "tiers":[
-    {"health":1.0,"power":0,"haste":1.0},
-    {"health":1.28,"power":1,"haste":1.08,
+    {"level":10,"health":1.0,"power":0,"haste":1.0},
+    {"level":12,"health":1.28,"power":1,"haste":1.08,
       "intro":"High water has reached the blank stone. A bell rings ten times under the landing. The watch swears the last ferry carried only nine passengers. Who else was aboard?",
       "scenes":{
         "cf17":{"objective":"Read the compass over the ferry rolls","text":"The needle taps a page dated forty winters ago. Nine paid fares. A tenth line has been cut out."},
@@ -26,7 +26,7 @@
         "cf01":{"objective":"Set the compass on the blank stone","text":"The needle points straight at Edrin. He counts his own wet footprints, then laughs. A loop of black ink pulls him back into the boat. Three rings lie in the mud."}
       }
     },
-    {"health":1.55,"power":2,"haste":1.15,
+    {"level":15,"health":1.55,"power":2,"haste":1.15,
       "intro":"The Black Flood is ink. It pours from the contract that binds Edrin to his boat. The nine children he saved have grown old. They’re waiting at the landing to count him home.",
       "scenes":{
         "cf17":{"objective":"Find Edrin’s contract with the compass","text":"A footnote survives beneath the seal. ‘A passenger may stand witness for the pilot.’ We have nine."},

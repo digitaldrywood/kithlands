@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Three fixed voyage levels
+
+After the Crownwater rescue, Second Tide starts at level 10, High Water at 12 and Black Flood at 15. Each voyage uses its own fixed encounter level, ring level and quest experience calculation regardless of who leads. The original first rescue and starter regions keep their existing levels.
+
+Run `go test ./cmd/mill_preview -count=1 -v -run 'TestTideChapters|TestBlackFloodPractice|TestReturnVoyage/spread'` from server. The spread party cleared 59 encounters over three voyages with no knockouts, reaching a minimum of 4% health. The test saves and reloads at the guardian. Set `FIELD_FLOOD_PRACTICE` to a fresh absolute file path on the same filesystem as the Go temporary directory to write a level 15 party at the start of Black Flood. This practice save is separate from normal progression.
+
 ## December 25 · Equipment on ordinary enemies
 
 The [Kobold Miner](https://classicdb.ch/?npc=40) table lists 29% linen and 4% for one mallet. The [Defias Highwayman](https://www.wowhead.com/classic/npc%3D122/defias-highwayman) sample shows nine lesser healing potions in 563 kills. These are individual entries in historical community databases. They do not establish a universal chance of equipment in the original game.

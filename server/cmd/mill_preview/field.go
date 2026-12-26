@@ -288,7 +288,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				if old.ID == next.ID && old.Kind == next.Kind {
 					old.point, _ = f.mesh.project(old.point)
 					old.Level, old.Name, old.Aggro = next.Level, next.Name, next.Aggro
-					old.MaxHP = f.tideMax(next, saved.Rescue)
+					old.MaxHP = next.MaxHP
+					f.applyTide(&old, saved.Rescue)
 					if saved.Hunting[old.ID] > 0 {
 						f.economy.Hunts.apply(&old)
 					}

@@ -179,7 +179,7 @@ func (f *fieldSession) deployFrontier() {
 		if !f.Rescue.Active || f.Rescue.Secured[e.ID] || e.ID != s.Patrol && !slices.Contains(s.Wardens, e.ID) {
 			continue
 		}
-		e.MaxHP = f.tideMax(*e, f.Rescue)
+		f.applyTide(e, f.Rescue)
 		e.disengage()
 		e.Returning = false
 		e.Status = "Patrol"
@@ -486,7 +486,8 @@ func (f *fieldSession) landingCard() *councilCard {
 	b := &plan.Return
 	card.Quest = b.TierNames[f.tideIndex(f.Rescue)]
 	card.Question = "Choose one ring. Changes compare against each hero’s gear."
-	details.XP, details.Gold = f.questXP(10, b.XP), b.Gold
+	details.Level = b.Tiers[f.tideIndex(f.Rescue)].Level
+	details.XP, details.Gold = f.questXP(details.Level, b.XP), b.Gold
 	details.Count, details.Goal = len(b.Stages), len(b.Stages)
 	for i := range b.Rewards {
 		prize := b.Rewards[(f.Rescue.Clears+i)%len(b.Rewards)]
@@ -628,7 +629,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		if slices.ContainsFunc(v.Nearby, func(option fieldOption) bool { return option.ID == s.ID }) {
 			r.Label = f.frontierPrompt(s)
 		}
-		v.Story = storyCard{Level: 10, ID: "confluence", Name: r.Name, Objective: r.Objective, Description: r.Description, Progress: r.Progress, Label: r.Label, Action: r.Action}
+		v.Story = storyCard{Level: r.Level, ID: "confluence", Name: r.Name, Objective: r.Objective, Description: r.Description, Progress: r.Progress, Label: r.Label, Action: r.Action}
 	case !r.Available:
 		r.Objective = "Defeat the Belfry Queen and assemble three heroes."
 	case f.canSwap():

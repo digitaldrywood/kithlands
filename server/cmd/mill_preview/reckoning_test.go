@@ -186,6 +186,10 @@ func TestTideChapters(t *testing.T) {
 		f.Rescue.Clears = clears
 		offer := f.frame(false).Frontier
 		replay := clears == len(b.Tiers)
+		expected := []int{10, 12, 15}[min(clears, 2)]
+		if offer.Level != expected || f.tideRing(b.Rewards[0]).Level != expected {
+			t.Fatal("wrong voyage or reward level", clears, offer.Level)
+		}
 		intro := b.Intro
 		if replay {
 			intro = b.ReplayIntro
@@ -300,7 +304,7 @@ func returnVoyage(t *testing.T, seed int64, proactive bool, route string) {
 						t.Fatal(err)
 					}
 					id := c.f.frontierStage().Patrol
-					if g.foe(id) == nil || g.foe(id).HP != c.f.foe(id).HP || g.foe(id).MaxHP != c.f.foe(id).MaxHP || !g.Rescue.Reckoning {
+					if g.foe(id) == nil || g.foe(id).Level != f.rescue.Return.Tiers[tier].Level || g.foe(id).HP != c.f.foe(id).HP || g.foe(id).MaxHP != c.f.foe(id).MaxHP || !g.Rescue.Reckoning {
 						t.Fatal("changed boss on reload")
 					}
 					c.f = g
@@ -485,5 +489,38 @@ func TestTideTactics(t *testing.T) {
 	f.frontierAction("frontier:reckoning")
 	if !f.Rescue.Active || f.frontierStage().ID != "cf13" || !f.near(f.place("cf17")) {
 		t.Fatal("wrong checkpoint")
+	}
+}
+
+func TestBlackFloodPractice(t *testing.T) {
+	f := tideParty(t)
+	f.Rescue.Clears = len(f.rescue.Return.Tiers) - 1
+	f.awardXP(f.rules.Levels[14])
+	f.rest(&f.Progress)
+	f.frontierAction("frontier:accept:voyage")
+	f.frontierAction("frontier:reckoning")
+	if !f.Rescue.Active || !f.Rescue.Reckoning || f.frame(false).Frontier.Level != 15 {
+		t.Fatal("could not start Black Flood")
+	}
+	path := filepath.Join(t.TempDir(), "flood.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !g.Rescue.Active || g.frame(false).Frontier.Level != 15 {
+		t.Fatal("lost voyage")
+	}
+	for _, id := range g.Lineup[:g.Progress.Size] {
+		if g.heroLevel(id) != 15 {
+			t.Fatal("unexpected practice level", id, g.heroLevel(id))
+		}
+	}
+	if target := os.Getenv("FIELD_FLOOD_PRACTICE"); target != "" {
+		if err := os.Link(path, target); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

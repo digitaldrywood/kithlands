@@ -17,7 +17,7 @@ type tideModifier struct {
 	Intro         string
 	Scenes        map[string]tideScene
 	Health, Haste float64
-	Power         int
+	Level, Power  int
 }
 type tideEffect struct {
 	Mana, Delay float64
@@ -68,7 +68,7 @@ func (f *fieldSession) initReckoning(dir string) error {
 				}
 			}
 		}
-		if t.Health < 1 || t.Haste < 1 || t.Power < 0 {
+		if t.Level < 1 || t.Level > len(f.rules.Levels) || i > 0 && t.Level <= b.Tiers[i-1].Level || t.Health < 1 || t.Haste < 1 || t.Power < 0 {
 			return fmt.Errorf("invalid tide scaling")
 		}
 	}
@@ -108,7 +108,7 @@ func (f *fieldSession) initReckoning(dir string) error {
 				s.Wardens = append(s.Wardens, key)
 			}
 			pos := site.add(offsets[j])
-			f.world.Patrols = append(f.world.Patrols, patrol{point: pos, ToX: pos.X, ToZ: pos.Z, ID: key, Kind: kind, Level: 10, Group: "tide_" + s.ID})
+			f.world.Patrols = append(f.world.Patrols, patrol{point: pos, ToX: pos.X, ToZ: pos.Z, ID: key, Kind: kind, Level: b.Tiers[0].Level, Group: "tide_" + s.ID})
 		}
 	}
 	var world map[string]json.RawMessage
@@ -140,12 +140,14 @@ func (f *fieldSession) checkTide(s *expedition) error {
 func (f *fieldSession) tideIndex(r rescueState) int {
 	return min(r.Clears, len(f.rescue.Return.Tiers)-1)
 }
-func (f *fieldSession) tideMax(e foeState, r rescueState) int {
+func (f *fieldSession) applyTide(e *foeState, r rescueState) {
 	if !r.Reckoning || !strings.HasPrefix(e.ID, "cf_tide_") {
-		return e.MaxHP
+		return
 	}
-	base := f.rules.Foes[e.Kind].HP + 12*(e.Level-1)
-	return int(float64(base) * f.rescue.Return.Tiers[f.tideIndex(r)].Health)
+	tier := f.rescue.Return.Tiers[f.tideIndex(r)]
+	e.Level = tier.Level
+	base := f.rules.Foes[e.Kind].HP + 12*(tier.Level-1)
+	e.MaxHP = int(float64(base) * tier.Health)
 }
 func (f *fieldSession) beginReturn() bool {
 	if !f.frontierAvailable() || !f.canSwap() || f.Rescue.Index < f.rescue.Boundary || f.Rescue.Active {
@@ -156,7 +158,7 @@ func (f *fieldSession) beginReturn() bool {
 }
 func (f *fieldSession) tideRing(item tidePrize) fieldItem {
 	tier := f.tideIndex(f.Rescue)
-	g := f.gearAtSerial(item.Base, min(5, 4+tier), len(f.economy.Rarities)-1, 10, f.Serial+1)
+	g := f.gearAtSerial(item.Base, min(5, 4+tier), len(f.economy.Rarities)-1, f.rescue.Return.Tiers[tier].Level, f.Serial+1)
 	g.Name = item.Name + " of the " + g.Affix
 	g.Icon = item.Icon
 	g.Power += item.Power
@@ -179,7 +181,7 @@ func (f *fieldSession) finishReturn(item tidePrize) {
 		}
 	}
 	f.exitFrontier()
-	xp, training := f.awardQuestXP(10, b.XP)
+	xp, training := f.awardQuestXP(b.Tiers[tier].Level, b.XP)
 	f.Gold += b.Gold
 	receipt := f.receipt(b.TierNames[tier], xp, b.Gold, g.Name, training)
 	receipt.GearID, receipt.GearHeroID = g.ID, f.wearer(g)
@@ -202,6 +204,7 @@ func (f *fieldSession) returnCard(r *rescueView) {
 	b := f.rescue.Return
 	index := f.Rescue.Index - f.rescue.Boundary
 	tier := f.tideIndex(f.Rescue)
+	r.Level = b.Tiers[tier].Level
 	r.Replay = f.Rescue.Clears >= len(b.Tiers)
 	r.Name = b.Name
 	if tier > 0 {
@@ -212,7 +215,7 @@ func (f *fieldSession) returnCard(r *rescueView) {
 	}
 	r.Stage = index + 1
 	r.Progress = fmt.Sprintf("%s · %d / %d", b.TierNames[tier], index, len(b.Stages))
-	r.Reward = fmt.Sprintf("Choice of ring · %d XP · %d gold", f.questXP(10, b.XP), b.Gold)
+	r.Reward = fmt.Sprintf("Choice of ring · %d XP · %d gold", f.questXP(r.Level, b.XP), b.Gold)
 	if index == 0 {
 		r.Description = b.Intro
 		if tier > 0 {
