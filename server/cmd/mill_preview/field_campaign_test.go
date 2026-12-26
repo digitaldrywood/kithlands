@@ -592,6 +592,39 @@ func (c *campaign) claim(id string) {
 	}
 }
 
+func ferryApproach(t *testing.T, path string, wait int, basic bool) (bool, int) {
+	t.Helper()
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true, companionsOnly: basic}
+	c.acceptQuest("night_ferry")
+	for range wait {
+		c.tick("")
+	}
+	c.patrolCasts, c.patrolImpacts = map[string]int{}, map[string]int{}
+	c.turn("use:ferry_bank")
+	for range 180 {
+		if c.v.Combat {
+			c.fight()
+		} else if c.encounters > 0 || c.wipes > 0 {
+			break
+		} else if c.f.near(c.f.place("ferry_bank")) && c.f.engaging == "" {
+			c.turn("engage:ravens")
+		} else {
+			c.turn("")
+		}
+	}
+	t.Logf("approach seed=%d wait=%d basic=%t low=%d downs=%d counters=%d combat=%d kills=%d paired=%d casts=%v hits=%v", f.Seed, wait, basic, c.low, c.downs, c.counters, c.combat, c.kills, f.Marks["paired:night_ferry"], c.patrolCasts, c.patrolImpacts)
+	if c.encounters == 0 || c.v.Combat || !basic && c.downs > 0 {
+		t.Fatal("failed ferry approach")
+	}
+	return f.Marks["paired:night_ferry"] > 0, c.low
+}
+
 func TestNightFerryJourney(t *testing.T) {
 	seeds := []int64{2048}
 	if os.Getenv("KITHLANDS_FERRY_SAVINGS") == "1" {
@@ -619,6 +652,23 @@ func nightFerryJourney(t *testing.T, seed int64) {
 	p.refit()
 	p.patrolQuests("letter")
 	p.checkpoint("First crossing")
+	if seed == 2048 {
+		pairs, safer := 0, 0
+		for seconds := 0; seconds <= 16; seconds += 2 {
+			wait := int(time.Duration(seconds) * time.Second / fieldPulse)
+			paired, activeLow := ferryApproach(t, path, wait, false)
+			both, basicLow := ferryApproach(t, path, wait, true)
+			if paired {
+				pairs++
+				if both && activeLow >= basicLow+10 {
+					safer++
+				}
+			}
+		}
+		if pairs < 4 || pairs == 9 || safer < 3 {
+			t.Fatalf("expected chances to pair and split, with a benefit to active play, got %d paired and %d safer", pairs, safer)
+		}
+	}
 	p.patrolCasts, p.patrolImpacts = map[string]int{}, map[string]int{}
 	p.patrolQuests("night_ferry")
 	p.checkpoint("Night ferry")

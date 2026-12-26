@@ -399,8 +399,10 @@ func TestFerryBank(t *testing.T) {
 		f.rest(&f.Progress)
 		wolf, bat := f.foe("ravens"), f.foe("ferry")
 		if mode == "solo" {
-			bat.point = point{15, 47}
-			f.warp(point{15, 48})
+			i, _ := f.liveFoe(bat.ID)
+			route := f.currentPatrol(i)
+			bat.point = point{route.ToX, route.ToZ}
+			f.warp(f.place("ferry_roost").point)
 		} else {
 			f.warp(point{12, 37})
 		}

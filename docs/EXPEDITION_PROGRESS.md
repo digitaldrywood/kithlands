@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Timing the ferry patrol
+
+A level three party approaching the bank used to finish the first fight against the wolf alone on all six tested journeys. The bat now flies closer to the bank along a shorter line. It still leaves an opening at the far landing. Enemy levels, attacks and loot tables stayed fixed. On these routes the faster paired victory brought the party to level four with 78–119 gold after the ferry. The previous low was 85 gold.
+
+Run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -run '^TestNightFerryJourney$' -count=1 -v from server. On seed 2048, reload the save after the first crossing and delay departure by zero through sixteen seconds in two-second steps. With an active leader, the first encounter cleared both enemies in five of nine trials, up from zero on the previous route. On four of those five, the lowest party health was at least ten percentage points higher than when the leader only used basic attacks. The prepared party kept both companions on automatic orders. These timings sample one approach and formation.
+
+In headless Chrome, start the level three council fixture for Alden, Rook and Mira at (12, 29) with the companions one meter behind. Hold S toward the bank. The [wolf and bat warnings](proofs/expedition-landing-timing-vbDtfkHN/landing.webp) overlap. After the wolf strikes, [Mira and Rook remain inside the dive](proofs/expedition-landing-timing-vbDtfkHN/recovery.webp). TestFerryBank places the bat at its actual patrol endpoint and the solo player on the far quest marker. The wolf stayed at full health and the player finished at 86%. All 54 targeted tests passed along with data validation, balance simulation, Go vet and nine Mac creation and reload checks. The full suite is queued.
+
 ## December 26 · Sol’s jaw
 
 Each cheek used to end in one pointed tuft and the middle of the chin was bare. Sol now has tapered locks following the chin and curving up into the sideburns. Compare the previous shape above the new one in the [Metal portrait study](proofs/expedition-sol-vbDtfkHN/metal.webp) and the [Chrome creator](proofs/expedition-sol-vbDtfkHN/creator.webp). The browser archive for Sol grew from 1,021,888 to 1,050,375 bytes. The other six models from the same recipe stayed byte identical.
