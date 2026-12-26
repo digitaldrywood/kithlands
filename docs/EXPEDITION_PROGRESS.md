@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Piles at the Ropewalk
+
+The original slab extends below the bed, but the hall was missing from the surface contact map. [Before, Metal and Chrome](proofs/expedition-ropewalk-vbDtfkHN/piles.webp) show the same corner above the mill channel. Council floor perimeters now shade the ground and reflected light. The Ropewalk also has twelve timber piles with iron bands and an outer beam. All new vertices sit outside the walk-in envelope. The piles reach 1.04 m below floor level.
+
+Run Blender 5.3.1 in background mode with --factory-startup -P art/council_halls.py. Compared with the previous generator on the same Blender version, only the Alden left, right and rear meshes changed. The GLB grew by 142,636 bytes. At 486a3625 all eight FIELD_BANKS camera poses matched. Run scripts/field_water_test.gd with a disposable init frame to check the actual hall perimeter and reflection field.
+
 ## December 26 · Casting over the shoulder
 
 A standing caster turning toward a target behind them now transfers weight between boots during the windup. [Mira at 24 Hz](proofs/expedition-spellstep-vbDtfkHN/turn.webp) and [her feet](proofs/expedition-spellstep-vbDtfkHN/support.webp) show the original turn above the revised turn. On the left turn through 3.05 radians, the largest single frame movement of the steadier ankle fell from 140 mm to 15 mm. The cast released after eight ticks.
