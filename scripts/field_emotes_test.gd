@@ -23,6 +23,11 @@ func _run() -> void:
 	var mounts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_economy.json")).mounts
 	var heroes := DATA.roster()
 	var cards := DATA.classes(heroes)
+	if "--deck-turns" in OS.get_cmdline_user_args():
+		_deck_turns(heroes, cards)
+		print("Deck turns ", count, " minimum clearance ", low)
+		quit(int(failed or count != 198))
+		return
 	if "--edges" in OS.get_cmdline_user_args():
 		await _edges(heroes, cards)
 		print("Edge checks ", count, " minimum clearance ", low)
@@ -369,6 +374,66 @@ func _contact_points(a: ACTOR) -> Dictionary:
 						points.append(local)
 			contact[leg.foot] = points
 	return contact
+
+
+class SparringTarget extends Node3D:
+	var anchor_height := 1.7
+
+
+func _deck_turns(heroes: Array, cards: Dictionary) -> void:
+	var field := preload("res://field_footing.gd").new()
+	for x in 14:
+		for z in range(-14, 15):
+			field._land[Vector2i(x, z)] = .104
+	var target := SparringTarget.new()
+	root.add_child(target)
+	for hero in heroes:
+		for path in hero.paths:
+			var card: Dictionary = cards[path].duplicate()
+			card.hero_id = hero.id
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			for offset in [-.32, -.20, -.1, .0, .10, .22]:
+				var actor := ACTOR.new()
+				root.add_child(actor)
+				actor.ground = field
+				actor.spawn({"hero_id": hero.id, "id": "0", "x": offset, "z": 0.}, false)
+				actor.set_process(false)
+				if actor.bones._swimmer:
+					actor.free()
+					break
+				actor.bones.footing = actor.shoe
+				actor.rotation.y = PI * .5
+				actor.phase = 0.
+				actor.attire.refresh([], card.role, card.title, card)
+				var clearance := _turn_clearance(actor, target)
+				check(is_finite(clearance) and clearance >= -.003, "%s %s at %.2f m sank %.4f m" % [hero.id, path, offset, -clearance])
+				low = minf(low, clearance)
+				count += 1
+				actor.free()
+	target.free()
+
+
+func _turn_clearance(actor: ACTOR, target: Node3D) -> float:
+	var contacts := _contact_points(actor)
+	actor.facing_target = true
+	actor.aim = actor.position + Vector3.RIGHT * 5.
+	for tick in 24:
+		actor._process(1. / 24.)
+	target.position = actor.position + Vector3(-5., 0., .15)
+	actor.aim = target.position
+	actor.gesture("attack", "leaf")
+	if actor.casts("attack", "leaf"):
+		actor.spell_recipient = target
+	var clearance := INF
+	for tick in 22:
+		actor._process(1. / 24.)
+		for bone in contacts:
+			var pose: Transform3D = actor.bones.global_transform * actor.bones.get_bone_global_pose(bone)
+			for vertex: Vector3 in contacts[bone]:
+				var point := pose * vertex
+				clearance = minf(clearance, point.y - actor.ground.sample(point))
+	check(actor.basis.z.x < -.95, "Strike failed to turn")
+	return clearance
 
 
 func _edges(heroes: Array, cards: Dictionary) -> void:

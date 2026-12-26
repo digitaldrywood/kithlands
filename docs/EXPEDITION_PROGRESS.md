@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Turning on a raised deck
+
+The boot sampled its centre and axes before rotating. A heel or outside edge could swing through the ramp between those points. The rig now keeps a set of actual sole vertices with each boot mesh. On uneven ground it checks them after accounting for ankle roll and slope. On flat ground it checks the four corners first.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_emotes_test.gd" -- --deck-turns. At 0b320184 the lowest vertex reached 41.6 mm below the sampled surface. With the change the lowest was 1.68 mm above it. The check covers 33 walking class and race combinations at six distances from the edge, 22 frames each at 24 Hz against a target behind the hero. Fenn swims and has no boots. [Embedded Metal closeups](proofs/expedition-boots3149-vbDtfkHN/turn.webp) show Brin, Oren and Sol before the change above and after below. The test deck rises 104 mm across one 125 mm footing cell. This checks penetration, not perfect load distribution.
+
+The 72 seated edge checks, field_stride_test.gd and field_limb_test.gd passed. The four-legged mount and rider tests are separate.
+
 ## December 26 · Reading the forest at night
 
 In the [Briar comparison](proofs/expedition-moon3135-vbDtfkHN/kest.webp) each row shows the original Metal view at ee86082c, then Metal and Chrome at 7cfd69b9. The rows show moonlight, sun and rain. The old moon view lost most of the ground beside the rock. At a Rec. 709 luma of 5 or less, the dark portion fell from 24.57% to 2.87% on Metal. Chrome measured 2.38%. The moonlight correction fades away in daylight.

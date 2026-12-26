@@ -629,7 +629,7 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 		if existing:
 			return existing
 	var skin_mesh := ArrayMesh.new()
-	var forefoot := PackedVector3Array()
+	var tread := PackedVector3Array()
 	var sole_profile := PackedVector2Array()
 	for i in boot.mesh.get_surface_count():
 		var surface := boot.mesh.surface_get_arrays(i)
@@ -643,15 +643,12 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 		for j in vertices.size():
 			var k := j * 4
 			if vertices[j].y <= ankle.y - .095:
+				var contact := vertices[j] - ankle
+				if not tread.has(contact):
+					tread.append(contact)
 				var point := Vector2(vertices[j].z, vertices[j].y - ankle.y)
 				if not sole_profile.has(point):
 					sole_profile.append(point)
-			if vertices[j].y <= ankle.y - .105 and vertices[j].z > .10 and absf(vertices[j].x) > .074:
-				if forefoot.is_empty():
-					forefoot.resize(2)
-				var side := int(vertices[j].x > 0.)
-				if absf(vertices[j].x) > absf(forefoot[side].x):
-					forefoot[side] = vertices[j] - ankle
 			var bend := smoothstep(ankle.y, ankle.y + 0.094, vertices[j].y)
 			var cuff := 0.
 			if flexible:
@@ -665,7 +662,7 @@ static func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
 		surface[Mesh.ARRAY_WEIGHTS] = weights
 		skin_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		skin_mesh.surface_set_material(i, boot.get_active_material(i))
-	skin_mesh.set_meta(&"_forefoot", forefoot)
+	skin_mesh.set_meta(&"_tread", tread)
 	skin_mesh.set_meta(&"_sole_profile", Geometry2D.convex_hull(sole_profile))
 	if stock:
 		source.set_meta(&"_weighted_boot", weakref(skin_mesh))
@@ -696,7 +693,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"upper_mesh": thigh,
 			"shoe": limb,
 			"full_boot": skin_mesh,
-			"forefoot": skin_mesh.get_meta(&"_forefoot"),
+			"tread": skin_mesh.get_meta(&"_tread"),
 			"sole_profile": skin_mesh.get_meta(&"_sole_profile"),
 			"slim_boot": null,
 			"hip": thigh.position,
@@ -1308,14 +1305,25 @@ func _surface(leg: Dictionary, at: Vector3, index: int) -> float:
 	leg.uneven = maxf(absf(front + toe * slope.x - center), absf((outer + inner) * .5 - center))
 	var along := maxf(front + toe * slope.x, rear - heel * slope.x)
 	var across := maxf(outer - edge * slope.y, inner + edge * slope.y)
-	for point: Vector3 in leg.forefoot:
-		var corner: float = footing.call(at + frame.x * point.x + frame.z * point.z) * factor
-		var sole_height := point.y + .112 + point.x * slope.y - point.z * slope.x
-		across = maxf(across, corner - sole_height)
 	# Rotating the boot about its ankle shortens its vertical offset
 	# from the plane. Preserve the perpendicular clearance of its sole.
 	var clearance := .112 * (sqrt(1. + slope.length_squared()) - 1.)
-	return maxf(center, maxf(along, across)) + clearance
+	var support := maxf(center, maxf(along, across)) + clearance
+	if slope.is_zero_approx() and leg.uneven < .001:
+		var span: Vector3 = frame.x * (.10 * leg.size)
+		var tip: Vector3 = at + frame.z * (.22 * leg.size)
+		var back: Vector3 = at - frame.z * (.13 * leg.size)
+		if (
+			footing.call(tip + span) * factor <= center and footing.call(tip - span) * factor <= center
+			and footing.call(back + span) * factor <= center and footing.call(back - span) * factor <= center
+		):
+			return support
+	var sole := axis * Basis.from_euler(Vector3(leg.roll + leg.grade.x, _yaw(leg, index), leg.grade.y))
+	for point: Vector3 in leg.tread:
+		var offset := sole * point
+		var floor_y: float = footing.call(at + offset) * factor
+		support = maxf(support, floor_y - offset.y * factor - leg.last_goal.y + .002)
+	return support
 
 
 func fit_stirrup(tread: Vector3, scale_factor: Vector3, seat_height: float, sole_depth: float) -> void:
