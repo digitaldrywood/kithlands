@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Reading the forest at night
+
+In the [Briar comparison](proofs/expedition-moon3135-vbDtfkHN/kest.webp) each row shows the original Metal view at ee86082c, then Metal and Chrome at 7cfd69b9. The rows show moonlight, sun and rain. The old moon view lost most of the ground beside the rock. At a Rec. 709 luma of 5 or less, the dark portion fell from 24.57% to 2.87% on Metal. Chrome measured 2.38%. The moonlight correction fades away in daylight.
+
+Run FIELD_PROFILE=1 FIELD_BENCHMARK=1 FIELD_OUTCROPS=1 scripts/expedition.command mac with PROFILE_OUT and FIELD_CLIMATE_FRONTS from FIELD_OUTCROPS=1 node client/e2e/expedition-benchmark.mjs --climate-fronts. For the corresponding profile web build, run FIELD_OUTCROPS=1 node client/e2e/expedition-benchmark.mjs PORT. FIELD_LUMA=1 FIELD_OUTCROPS=1 node client/e2e/expedition-benchmark.mjs --compare-climate REPORT LOG PREFIX passed [all 27 cameras](proofs/expedition-moon3135-vbDtfkHN/regions.jsonl). Kest at night now fails above 6% nearly black pixels or below median 11 on either renderer.
+
+The headless field_region_climate_test.gd passed 72 samples per renderer. All 880 client tests, the client build, 47 decoded scenes and nine signed Mac starter smoke tests passed. These camera checks cover one terrain view per homeland across three conditions.
+
 ## December 26 · Comparing starter enemies
 
 Keldurn’s Classic 1.12 tables for the [Young Wolf](https://keldurn.com/en/classic/db/npc/299-young-wolf), [Kobold Worker](https://keldurn.com/en/classic/db/npc/257-kobold-worker) and [Defias Thug](https://keldurn.com/en/classic/db/npc/38-defias-thug) each list 56 equipment entries at 0.045% apiece. That works out to 2.52 expected pieces per 100 kills. The thug also lists a specific shortsword at 2%. These are community estimates for three enemies. They exclude bags, food, quest items and pickpocketing. They do not establish a game-wide setting or the probability of an empty corpse.
