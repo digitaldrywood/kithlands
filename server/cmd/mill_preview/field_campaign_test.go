@@ -24,6 +24,8 @@ type campaign struct {
 	pilesTaken, lootGold                      int
 	kills, droppedPiles, coinsOnly            int
 	gearDropped, questGear                    int
+	lootUpgrades, questUpgrades               int
+	upgradeSources                            map[string]string
 	ordinaryGear, eliteGear                   int
 	bossGear, otherGear                       int
 	potionsTaken                              int
@@ -226,6 +228,33 @@ func (c *campaign) slowDecision() bool {
 	return c.relaxed || (c.relaxedParty && c.v.Combat && len(c.v.Party) == 3)
 }
 
+func (c *campaign) trackGear(id, source string) {
+	if c.upgradeSources == nil {
+		c.upgradeSources = make(map[string]string)
+	}
+	c.upgradeSources[id] = source
+}
+
+func (c *campaign) recordUpgrade(id string) {
+	source, tracked := c.upgradeSources[id]
+	if !tracked {
+		return
+	}
+	for _, g := range c.f.Equipment {
+		if g.ID != id || !g.Equipped || g.OwnerID == "" {
+			continue
+		}
+		if source == "quest" {
+			c.questUpgrades++
+		} else {
+			c.lootUpgrades++
+		}
+		delete(c.upgradeSources, id)
+		c.t.Logf("Upgrade after %.1fs from %s: %s equipped %s in %s", c.f.Elapsed, source, g.OwnerID, g.Name, g.Slot)
+		return
+	}
+}
+
 func (c *campaign) gearCounter(p lootView) *int {
 	for i := range c.f.Foes {
 		enemy := &c.f.Foes[i]
@@ -262,6 +291,7 @@ func (c *campaign) turn(action string) {
 				switch {
 				case strings.HasPrefix(item.ID, "gear-"):
 					*gear++
+					c.trackGear(item.ID, "pickup")
 				case item.ID == "potion" && item.Delivery == "":
 					c.potionsTaken += item.Quantity
 				}
@@ -550,6 +580,7 @@ func (c *campaign) questReply(id, verb string) {
 					c.fail("missing or duplicated gear for " + id)
 				}
 				c.questGear++
+				c.trackGear(receipt.GearID, "quest")
 				gear := c.f.Equipment[items]
 				if gear.ID != receipt.GearID || gear.Slot != slot {
 					c.fail("wrong reward item or slot for " + id)
@@ -928,6 +959,12 @@ func nightFerryJourney(t *testing.T, seed int64) {
 	if p.wipes > 0 || !p.f.done("night_ferry") || p.f.Marks["accepted:watch"] != 0 {
 		p.fail("ferry detour disrupted the main route")
 	}
+	if os.Getenv("KITHLANDS_FERRY_CHESTS") == "1" {
+		vault := ferryCheckpoint(t, path)
+		vault.patrolQuests("mine")
+		vault.followGuardHint = true
+		vault.ferryVault("chests")
+	}
 	if seed == 2048 {
 		for _, mode := range []string{"active", "relaxed", "basic"} {
 			crew := ferryCheckpoint(t, path)
@@ -972,6 +1009,20 @@ func nightFerryJourney(t *testing.T, seed int64) {
 
 func (c *campaign) ferryVault(mode string) {
 	c.t.Helper()
+	chests := map[string]string{}
+	open := func(site string) {
+		c.t.Helper()
+		before := len(c.f.Equipment)
+		c.visit(site)
+		if c.f.Refill[site] == 0 || len(c.f.Equipment) <= before {
+			c.fail("missing treasure from " + site)
+		}
+		item := c.f.Equipment[len(c.f.Equipment)-1]
+		if item.ID != c.f.LastLootGear || item.Level != c.f.economy.treasureLevels[site] {
+			c.fail("incorrect chest receipt at " + site)
+		}
+		chests[item.ID] = site
+	}
 	for _, id := range []string{"bells", "queen"} {
 		before := c.f.anchor()
 		c.turn("reply:track:" + id)
@@ -982,11 +1033,30 @@ func (c *campaign) ferryVault(mode string) {
 		c.visit("gateway")
 		if id == "bells" {
 			c.visit("dawn")
+			if mode == "chests" {
+				open("strongbox")
+			}
 			c.visit("dusk")
+			if mode == "chests" {
+				open("reliquary")
+			}
 			c.visit("vault_exit")
 			c.claim(id)
 			c.report("Bells via ferry " + mode)
 			continue
+		}
+		if mode == "chests" {
+			c.dodgeWarnings = true
+			road := pilgrimage{campaign: c, prepared: true}
+			road.refit()
+			if len(chests) != 2 {
+				c.fail("expected two distinct chest rewards")
+			}
+			for _, item := range c.f.Equipment {
+				if site, ok := chests[item.ID]; ok {
+					c.t.Logf("Ferry chest seed=%d site=%s item=%s level=%d rarity=%s equipped=%t", c.f.Seed, site, item.Name, item.Level, item.Rarity, item.Equipped)
+				}
+			}
 		}
 		c.visit("vault_seal")
 		if c.wipes > 0 {
@@ -1452,6 +1522,7 @@ func (c *campaign) report(label string) {
 	if c.collectNearby {
 		c.t.Logf("%s cumulative drops: %d kills, %d piles, %d coins only, %d equipment pieces", label, c.kills, c.droppedPiles, c.coinsOnly, c.gearDropped)
 		c.t.Logf("%s cumulative nearby pickups: %d piles, %d gold, gear (ordinary %d, elite %d, boss %d, other %d), potions (picked up %d, carried %d)", label, c.pilesTaken, c.lootGold, c.ordinaryGear, c.eliteGear, c.bossGear, c.otherGear, c.potionsTaken, c.f.count("potion"))
+		c.t.Logf("%s cumulative upgrades: %d from pickups, %d from quest handoffs", label, c.lootUpgrades, c.questUpgrades)
 	}
 }
 

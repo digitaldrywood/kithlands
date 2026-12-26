@@ -1063,6 +1063,7 @@ func (p *pilgrimage) refit() {
 			continue
 		}
 		p.turn("equip:" + best)
+		p.recordUpgrade(best)
 	}
 	p.fail("gear selection stalled")
 }
