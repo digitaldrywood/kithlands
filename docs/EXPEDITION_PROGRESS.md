@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Through the second toll
+
+The six party journeys through the second toll produced 89 loot piles in 265 kills (34%), down from 140 in 264 (53%) on the earlier runs. Coin-only piles fell from 107 to 57. The parties picked up 55 piles and nine of ten equipment drops. They earned another 18 pieces from quests. Active parties kept at least 67–68% health and passive parties fell to 8–11%. No party wiped. These are three pairs of runs on shared layouts. They measure pressure through level six, not just the first fights.
+
+In server run KITHLANDS_DROVER_SEED=2048 KITHLANDS_DROVER=party go test ./cmd/mill_preview -run '^TestFounderDroverRoad$' -count=1 -v. Repeat for party:passive and seeds 2049 and 2050. Each play style saw zero, two and three pieces of equipment respectively. Keep starter rolls separate from the post-ferry rates when comparing [individual Classic wolf items](https://keldurn.com/en/classic/db/npc/299-young-wolf).
+
 ## December 26 · The torn pennants
 
 On the direct walk from Elin, the wolf often rushed the party while the bat was still beyond its assist range. Moving the wolf’s western turn from x=9 to x=11.5 keeps it closer to the landing. Enemy levels, health and damage are unchanged. TestFirstPartyCrossing now checks that the immediate route earns a paired victory. All six seeds reached 82% minimum health with active play and 48–53% on basic attacks and companions. The solo shore route finished without a knockout. The direct parties held 104–142 gold after the quarry.
