@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Rounding the bank
+
+Alden, Oren, Rook and Sol now use a weighted average over nine neighboring heights on the strip from 0.71 to 3.5 metres outside walkable ground. Heights are filtered once, before caching, plant placement, normals and both visible surfaces. A straight cliff of 66 cm in the test now steps down by 16.5, 33 and 16.5 cm. No extra grid vertices are needed.
+
+[Sol before and after on Metal](proofs/expedition-banks-vbDtfkHN/edge.webp) shows a softer notch at the bank. The camera follows the nearest shoreline so the view shifts as the bank moves. Some angular corners remain. At a347e0ee, FIELD_BANKS=1 matched all eight camera poses between Metal and Chrome. [Sol on both platforms](proofs/expedition-banks-vbDtfkHN/pool.webp) shows the new waterline. A different camera position at Alden’s basin exposed an [unsupported corner](proofs/expedition-banks-vbDtfkHN/house.webp) above the water. The terrain, water and tile normals scripts passed, including 291,741 surface positions, cached terrain replay and the new bank test.
+
 ## December 26 · Limestone at the waterline
 
 Sol and Brin shared a dry, fractured surface. [Matched Metal views](proofs/expedition-limestone-vbDtfkHN/stone.webp) show the change at the bank and basin. The lower row uses softer relief and a broken chalk deposit above a darker wet edge. The sand ripples in the blue geology channel were visible as stripes in the first study. Sol now samples the stone and grain masks instead. This reuses the existing textures and bank height without moving the ground, changing walkable areas or adding texture reads.
