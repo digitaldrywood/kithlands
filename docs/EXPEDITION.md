@@ -196,7 +196,7 @@ New gold appears briefly on the bag above your total.
 
 ## First journey
 
-For a solo start, choose **Quest solo** after homecoming and follow the Vale leads through **The tainted shallows**. You can bring companions earlier, but three heroes will have an easy time on these roads. After three heroes finish their home stories, bring the trio to Warden Elin at level 3 and choose [Two bells at the landing](proofs/expedition-direct-vbDtfkHN/desktop.webp). You can go straight to Ferry Bank and leave the solo letter for later. Dodge the wolf’s rush, then spread out and leave the bat’s dive circle. Fight both together for the harder crossing.
+For a solo start, choose **Quest solo** after homecoming and follow the Vale leads through **The tainted shallows**. You can bring companions earlier, but three heroes will have an easy time on these roads. After three heroes finish their home stories, bring the trio to Warden Elin at level 3 and choose [Two bells at the landing](proofs/expedition-direct-vbDtfkHN/desktop.webp). You can go straight to Ferry Bank and leave the solo letter for later. Look for the [torn pennants at the fork](proofs/expedition-ferry-fork-vbDtfkHN/fork.webp). When the wolf and bat are close, fight both together to finish in one encounter. Sidestep the wolf’s rush, then spread out and leave the bat’s dive circle. For separate fights, wait until the wolf heads east and draw the bat from the far landing.
 
 For another party fight, accept **A road for the flock** and engage both enemies together. If you’re alone, draw the wolf south first. At the second toll, split the guards or bring help. Check the party advice in the journal before you set out.
 

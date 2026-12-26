@@ -304,7 +304,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			_scenery(ferry)
 			_ferries[site.id] = ferry
 			continue
-		if site.id in ["barley_ford", "reed_bend", "quarry_road"]:
+		if site.id in ["barley_ford", "reed_bend", "quarry_road", "ferry_bank"]:
 			var carving := preload("res://patrol_cargo.gd").new(site.id)
 			var cargo := carving.mount(site, materials.Wood)
 			if site.id == "quarry_road":

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · The torn pennants
+
+On the direct walk from Elin, the wolf often rushed the party while the bat was still beyond its assist range. Moving the wolf’s western turn from x=9 to x=11.5 keeps it closer to the landing. Enemy levels, health and damage are unchanged. TestFirstPartyCrossing now checks that the immediate route earns a paired victory. All six seeds reached 82% minimum health with active play and 48–53% on basic attacks and companions. The solo shore route finished without a knockout. The direct parties held 104–142 gold after the quarry.
+
+On the seed 2048 save at Elin, delaying departure by 0–16 seconds in one second increments produced 15 paired wins in 17 runs, up from 12. Four and five seconds gave split fights. On the route after the letter TestNightFerryJourney measured seven paired wins in nine attempts. Run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -v -run '^Test(FirstPartyCrossing|NightFerryJourney|SoloFerryJourney|FerryBank.*|NightFerry|FixedWorldAcrossLevels)$' in server. Both test groups, make validate-data and make balance-sim passed.
+
+The [damaged post](proofs/expedition-ferry-fork-vbDtfkHN/metal.webp) repeats the landing’s flag colors in one wood mesh. Run [rigging.gd](proofs/expedition-ferry-fork-vbDtfkHN/rigging.gd) with STUDIO_OUT set to a fresh absolute directory on Metal. In Chrome, [approach](proofs/expedition-ferry-fork-vbDtfkHN/fork.webp) from (10.5, 38.3) to see the fork. [During a pull](proofs/expedition-ferry-fork-vbDtfkHN/stand.webp) the target panel can cover the crossbeam. [Before and after](proofs/expedition-ferry-fork-vbDtfkHN/paired.webp) from (7.5, 37) show the post behind the attackers and clear of the warning rings.
+
 ## December 26 · Spacing the opening hits
 
 Rook used to fire Cinder and an automatic shot in the same server tick. A successful class strike now leaves at least the skill’s recovery on the striker’s attack clock before speed and class effects. A longer pending timer stays in place. Manual commands and companions use the same hit resolution. Damage and mana costs for each strike are unchanged.

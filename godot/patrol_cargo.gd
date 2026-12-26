@@ -24,6 +24,10 @@ func mount(site: Dictionary, wood: Material) -> MeshInstance3D:
 			item.position += Vector3(2.25, 0., -.7)
 			item.rotation.y = -.48
 			_creel()
+		"ferry_bank":
+			item.position += Vector3(4., 0., -2.5)
+			item.rotation.y = -.28
+			_rigging()
 		"quarry_road":
 			item.position += Vector3(.1, 0., -1.55)
 			item.rotation.y = .15
@@ -32,6 +36,60 @@ func mount(site: Dictionary, wood: Material) -> MeshInstance3D:
 	item.material_override = wood
 	item.visibility_range_end = 39.
 	return item
+
+
+func _rigging() -> void:
+	var axis := Vector3(-.064, 1., .028)
+	var crown := axis * 3.08
+	var yard := axis * 2.27
+	var end := yard + Vector3(-1.54, -.12, 0.)
+	beam(-axis * .58, crown, .184, "603620", .11, 9)
+	beam(-axis * .48, axis * .38, .237, IRON, .215, 9)
+	beam(yard + X * .45, end, .103, OAK, .073)
+	beam(axis * 1.52, yard - X * .71 - Y * .055, .069, "966338")
+	beam(axis * 2.95, axis * 3.16, .146, "c58b43", .062, 8)
+	for h in [.35, .48, 1.53, 2.12, 2.37, 2.85]:
+		var band: Vector3 = axis * h
+		var radius: float = .212 - .022 * h
+		beam(band, band + axis * .082, radius, IRON, radius, 9)
+		beam(band + axis * .032, band + axis * .054, radius + .008, "ca9349", radius + .008, 9)
+	for i in 3:
+		var nick := axis * (.78 + .122 * i)
+		var ridge := nick + Z * .151
+		beam(nick + Vector3(-.116, -.1, .085), ridge, .009, "b1713b", .022, 4)
+		beam(ridge, nick + Vector3(.103, .105, .094), .022, "cc8d52", .005, 4)
+	rope(crown - Y * .16, end, .086, .029, CORD)
+	var start := axis * 1.97
+	var mooring := Vector3(1.28, .85, .69)
+	beam(mooring - Y * 1.33, mooring + Y * .21, .145, OAK, .119, 8)
+	rope(start, mooring, .38, .04, "b88750")
+	for i in 4:
+		var band := mooring + Y * (.052 * i - .08)
+		beam(band, band + Y * .045, .158, CORD, .158, 8)
+	var loose := end + Vector3(.15, -1.34, .23)
+	rope(end, loose, .21, .037, CORD)
+	for i in 6:
+		var strand := X.rotated(Y, i * TAU / 6.)
+		beam(loose, loose + strand * .101 - Y * rng.randf_range(.09, .28), .015, "c29963", .004, 4)
+	for i in 3:
+		var top := end.lerp(yard, .19 + i * .27)
+		var edge := X * .179 + Y * .014
+		var fold := top + Vector3(.031, -.27, .069)
+		var tip := top + Vector3(.083, -.58 if i != 1 else -.78, .17)
+		var dye := "e9a64e" if i == 1 else "15838b"
+		for face in [-1., 1.]:
+			var hem: Vector3 = edge * face
+			quad(top - hem, top + hem, fold + hem * .73, fold - hem * .73, dye)
+			if i == 0:
+				var torn := fold + Vector3(-.025, -.062, .04)
+				var fringe := tip + hem * .44 + Y * (.14 if face > 0. else .02)
+				var opposite := tip - hem * .44 + Y * (.02 if face > 0. else .14)
+				quad(fold - hem * .73, fold + hem * .73, torn, fold - hem * .73, dye)
+				quad(torn, fold + hem * .73, fringe, torn, dye)
+				quad(fold - hem * .73, torn, opposite, fold - hem * .73, dye)
+			else:
+				quad(fold - hem * .73, fold + hem * .73, tip, fold - hem * .73, dye)
+		beam(top - edge + Z * .071, top + edge + Z * .071, .022, "d8aa67", .022, 5)
 
 
 func _sprig(base: Vector3, axis: Vector3, color: String, bloom: String) -> void:

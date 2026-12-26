@@ -685,6 +685,9 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 		}
 	}
 	t.Logf("landing active=%d basic=%d hits=%v", p.low, basic.low, basic.patrolImpacts)
+	if p.f.Marks["paired:night_ferry"] != 1 {
+		p.fail("the direct approach from Elin missed the paired crossing")
+	}
 	if basic.patrolImpacts["Rigging dive"] == 0 || basic.low > 70 || p.low < basic.low+20 || p.downs > 0 {
 		p.fail("ferry should reward responding to the dive on approach from Elin")
 	}
