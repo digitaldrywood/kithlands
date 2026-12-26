@@ -1477,6 +1477,7 @@ func prepare_world(data: Dictionary) -> void:
 	atlas.world = data
 	region = load("res://region.gd").new()
 	add_child(region)
+	region.landing_chime.connect(feedback.chapel_bell)
 	region.setup(world, weather)
 	if world.has("almanac"):
 		region.residents.configure(world)

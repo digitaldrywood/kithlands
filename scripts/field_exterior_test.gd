@@ -452,6 +452,24 @@ func _check_reef_lanterns(mesh: Mesh, kind: String) -> void:
 		_check(rims[rim].size() == 6, kind + " expected six-sided lantern glass")
 
 
+func _check_landing(region: Node3D) -> void:
+	var notes: Array[float] = []
+	region.landing_chime.connect(func(_at: Vector2, tone: float): notes.append(tone))
+	var lamp: OmniLight3D = region._signal_lamp.second
+	var done := [{"id": "night_ferry", "done": true}]
+	var ready := [{"id": "night_ferry", "ready": true}]
+	region._refresh_landing(done)
+	_check(lamp.visible and notes.is_empty(), "Replayed signal after reload")
+	region._refresh_landing([{"id": "night_ferry"}, {"id": "passage_roosts", "done": true}])
+	_check(not lamp.visible, "Boat passage lit the watch signal")
+	region._refresh_landing(ready)
+	region._refresh_landing(ready)
+	_check(lamp.visible and notes.size() == 1, "Missing or repeated first bell")
+	await create_timer(.7).timeout
+	region._refresh_landing(done)
+	_check(lamp.visible and notes.size() == 2 and notes[0] < notes[1], "Expected two ascending bells")
+
+
 func _check_ferries(region: Node3D) -> void:
 	_check(region._ferries.size() == 2, "Missing ferry")
 	for ferry in region._ferries.values():
@@ -709,6 +727,7 @@ func _run() -> void:
 	region.setup(world, sky)
 	region.residents.configure(world)
 	_check_ferries(region)
+	await _check_landing(region)
 	_check_pasture(region)
 	_check_layers(region.footing, frame.roster)
 	var materials := region.materials

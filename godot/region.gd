@@ -181,7 +181,12 @@ var _floor_rows := []
 var _floor_rooms: Array
 var _floor_focus: Vector2
 var _broad_scatter := false
+signal landing_chime(at: Vector2, tone: float)
+
 var _ferries := {}
+var _signal_lamp
+var _landing_clearance := Rect2()
+var _signal_known := false
 var _toll_site := Vector3.INF
 var _vale_ground: Node3D
 var _vale_scenery: Dictionary
@@ -289,6 +294,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			_scenery(_pasture)
 		if site.kind == "fish":
 			_fishing_banks.append(Rect2(-4.8, site.z - 3.5, 9.6, 9.5))
+		if site.id == "ferry_roost":
+			_mount_landing(site)
 		if site.kind == "ferry":
 			var ferry := preload("res://vale_ferry.gd").new()
 			ferry.position = Vector3(0, 0, site.z)
@@ -592,12 +599,13 @@ func woods() -> void:
 				continue
 			var quarry := x - z > 48
 			var scale_factor := rng.randf_range(0.7, 1.37)
+			var landing := _landing_clearance.has_point(Vector2(x, z))
 			if n < (0.76 if quarry else 0.38):
 				place(
 					"Slate" if quarry else "Stone",
 					x,
 					z,
-					scale_factor * (2.4 if quarry else 1.14),
+					scale_factor * (.21 if landing else (2.4 if quarry else 1.14)),
 					yaw
 				)
 			else:
@@ -606,7 +614,7 @@ func woods() -> void:
 					tree = "Fir"
 				if x < -12 and z < -10:
 					tree = "Maple"
-				if contains(_fishing_banks, Vector2(x, z)):
+				if landing or contains(_fishing_banks, Vector2(x, z)):
 					tree = "Fern"
 				place(tree, x, z, scale_factor, yaw)
 			var herb: String = "Fern" if n > 0.44 else "Foxglove" if n < 0.2 else "Daisy"
@@ -891,6 +899,40 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 	return item
 
 
+func _mount_landing(site: Dictionary) -> void:
+	var at := Vector3(site.x - 4.6, 0., site.z + 1.15)
+	at.y = footing.height(at)
+	_landing_clearance = Rect2(at.x - 2.55, at.z - 2.4, 5.1, 8.1)
+	_signal_lamp = preload("res://lantern_window.gd").new("Ferry signals")
+	var rack: MeshInstance3D = _signal_lamp.landing(self, at)
+	_hang_bell(rack, "bank", Vector3(-.79, 2.66, 0.), .47, "62d3ca")
+	_hang_bell(rack, "landing", Vector3(.79, 2.66, 0.), .39, "f0ae46")
+
+
+func _refresh_landing(rows: Array) -> void:
+	for row in rows:
+		if row.id != "night_ferry":
+			continue
+		var objective_ready: bool = row.get("ready", false)
+		var ring: bool = _signal_known and objective_ready and not _signal_lamp.second.visible
+		_signal_known = true
+		_signal_lamp.kindle(objective_ready or row.get("done", false))
+		if ring:
+			_sound_landing()
+		return
+
+
+func _sound_landing() -> void:
+	for id in ["bank", "landing"]:
+		if id == "landing":
+			await get_tree().create_timer(.56).timeout
+		if not _signal_lamp.second.visible or not is_visible_in_tree():
+			return
+		ring_bell(id)
+		var at: Vector3 = _vault_bells[id].shell.global_position
+		landing_chime.emit(Vector2(at.x, at.z), .56 if id == "bank" else .75)
+
+
 func _mount_bell(site: Dictionary) -> void:
 	const Casting = preload("res://rime_chimes.gd")
 	var radius := .6 if site.tone > .4 else .72
@@ -1088,6 +1130,8 @@ func refresh(data: Dictionary) -> void:
 	show_bells(data.get("rung_bells", []))
 	if _rescue_line and data.get("quests") != null:
 		_refresh_line(data.quests)
+	if _signal_lamp and data.get("quests") != null:
+		_refresh_landing(data.quests)
 	if quarry_cart and data.get("quests") != null:
 		quarry_cart.refresh(data, still_apparatus)
 	if _pasture and data.get("quests") != null:

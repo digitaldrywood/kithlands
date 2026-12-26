@@ -53,6 +53,46 @@ func mount(region: Node, at: Vector3, yaw: float) -> MeshInstance3D:
 	return _rack(region, at, yaw)
 
 
+func landing(region: Node, at: Vector3) -> MeshInstance3D:
+	for side in [-1., 1.]:
+		var foot: Vector3 = X * side * 1.48
+		beam(foot - Y * .85, foot + Y * 3.18, .146, "603620", .113, 9)
+		beam(foot - Y * .52, foot + Y * .29, .245, "3d4650", .204, 8)
+		for h in [.29, .41, 2.27, 2.64, 2.9]:
+			var band: Vector3 = foot + Y * h
+			beam(band, band + Y * .083, .16, "bb8a4f", .16, 9)
+		beam(foot + Y * 2.09, foot * .68 + Y * 2.74, .076, "925f33")
+		var peg: Vector3 = foot * 1.13 + Y * 2.75
+		beam(peg - Z * .21, peg + Z * .21, .081, "bb8845", .081, 8)
+		var stay: Vector3 = foot + Y * 3.13
+		rope(stay, Y * 3.99, .15, .032, "d2ac71")
+		for i in 3:
+			var f := .19 + .23 * i
+			var top := stay.lerp(Y * 3.99, f) - Y * (.6 * f * (1. - f))
+			var tip: Vector3 = top + Vector3(.07 * side, -.32, .12)
+			quad(top - X * .093, top + X * .093, tip, top - X * .093, "e9a64e" if i == 1 else "15838b")
+	slab(Y * 2.77, Vector3(3.85, .23, .29), "744127")
+	slab(Y * 2.915, Vector3(3.97, .07, .37), "bc8142")
+	beam(Y * 2.88, Y * 4.14, .085, "5d301d", .062)
+	beam(Y * 4.02, Y * 4.19, .116, "d79d4d", .042, 8)
+	for x in [-.79, 0., .79]:
+		slab(Vector3(x, 2.77, 0.), Vector3(.23, .26, .33), "3c5058")
+		var pin := Vector3(x, 2.77, 0.)
+		beam(pin - Z * .19, pin + Z * .19, .065, "dda64a")
+	_lamp(Y * 1.88, 1.45, 2.68)
+	var rack := _rack(region, at, .62)
+	second = OmniLight3D.new()
+	second.position = Y * 1.88
+	second.light_color = Color("ffb14c")
+	second.light_energy = 2.
+	second.omni_range = 3.8
+	second.distance_fade_enabled = true
+	second.distance_fade_begin = 18.
+	second.hide()
+	rack.add_child(second)
+	return rack
+
+
 func watch(region: Node, at: Vector3) -> void:
 	var base := X * .5
 	beam(base - Y * .15, base + Y * 2.67, .116, "53311f", .085)

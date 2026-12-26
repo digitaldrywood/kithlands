@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Answering the ferry
+
+The last fight in Two bells at the landing now sets the two bells swinging in sequence and lights the lamp. Turning the quest in leaves the light on. Loading a completed save restores the lamp quietly. Opening the crossing separately does not light it.
+
+A fir [hid the smaller bell](proofs/expedition-signals-vbDtfkHN/archer2808start.webp) from a party on the road. Compare the same approach [during the patrol](proofs/expedition-signals-vbDtfkHN/archer2814start.webp) and [after turn-in](proofs/expedition-signals-vbDtfkHN/archer2812start.webp) in headless Chrome. A staged save with a wounded bat advanced from 3/4 to [4/4 with the lamp on](proofs/expedition-signals-vbDtfkHN/archer2816shot.webp) before turn-in. Both posts meet the ground in the [Metal view](proofs/expedition-signals-vbDtfkHN/metal.webp). The headless field_exterior_test.gd checked two ascending signal events, repeated frames, the separate crossing and reload. TestPartyFerryPriority, TestPartyFerryHandoff, TestHabitatIdentity and TestCorpseOdds passed. The ordinary level one and three simulations each yielded 3,017 pieces of gear per 100,000 kills, including 522 uncommon and no rares.
+
 ## December 26 · The last quarter
 
 The Rigger used to die with 1.6 seconds still on the rockslide timer. He now [braces below a quarter of his health](proofs/expedition-brace-vbDtfkHN/rock2792Rockslide.webp) while the rocks are falling. He blocks 80% of incoming damage until the slide ends. [Daze breaks his stance](proofs/expedition-brace-vbDtfkHN/rock2792Daze.webp). Dodging or guarding the first cart prevents the slide entirely. No extra health, levels or drops were added.
