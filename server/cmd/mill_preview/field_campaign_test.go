@@ -628,7 +628,7 @@ func TestFounderDroverRoad(t *testing.T) {
 
 func TestSoloDroverRoad(t *testing.T) {
 	f := fresh(t)
-	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkQuests: true, low: 100}
+	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkQuests: true, dodgeWarnings: true, low: 100}
 	c.patrolQuests("letter")
 	c.acceptQuest("watch")
 	for _, q := range f.questBook {

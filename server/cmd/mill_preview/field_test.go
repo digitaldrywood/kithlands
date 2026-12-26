@@ -47,6 +47,7 @@ func use(t *testing.T, f *fieldSession, id string) {
 
 func TestFieldAdventure(t *testing.T) {
 	f := fresh(t)
+	guaranteeCoins(f, f.Foes[0].Kind)
 	at := f.Foes[0].point
 	pulse(f, fieldCommand{})
 	if at == f.Foes[0].point {

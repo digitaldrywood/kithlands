@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 25 · The quarry lookout
+
+During three minutes of uninterrupted patrol the lookout never reached the bend at (24, −36). His route now extends seven metres farther east. The bend was within range of both thieves for 52.2 seconds. The longest crossing lasted 7.9 seconds. At Slate pass the party could still draw just the lookout for 103.6 seconds. The level three lookout opens with [Slate sling](proofs/expedition-sling-vbDtfkHN/lookout.webp). In the [paired fight](proofs/expedition-sling-vbDtfkHN/hoist.webp), the ore cart falls 0.95 seconds later. Both headless Chrome captures used staged patrol positions.
+
+At the natural crossing 8.1 seconds into the simulation, a level five trio using basic attacks and automatic companions reached 28% minimum health before the sling and 3% after. Active play used two counters and kept the minimum at 64%. On the six-quest route the basic and active parties still finished at 38% and 68% minimum health respectively. The crossing is avoidable. All nine solo founders finished 336 encounters without wiping on seed 2048.
+
+The prior full suite found a random first-kill coin assumption in TestFieldAdventure and an injured solo hero making repeated pulls in TestSoloDroverRoad. The pickup fixture now guarantees coins for that bat and the solo campaign uses visible counters, dodges and natural recovery. The no-wipe assertion remains. Run go test ./cmd/mill_preview -run '^Test(Quarry.*|SoloDroverRoad|FieldAdventure|Brokenwatch.*|CinderRoad.*)$' -count=2 -v from server. Both passes succeeded, as did go vet ./cmd/mill_preview, make validate-data and make balance-sim.
+
 ## December 25 · Fewer stops for coins
 
 Through The second toll, the active trio left 33 piles in 45 kills, including 27 with only coins. The same route now produced 23 piles in 41 kills, 17 with only coins. With automatic companions and basic attacks the count fell from 32 in 44 kills to 23 in 45 kills. The active party picked up 15 piles in both runs. Changes in time spent collecting can change which patrols the party meets. These results use seed 2048, so they do not predict every route.

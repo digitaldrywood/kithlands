@@ -666,3 +666,79 @@ func TestQuarryLookout(t *testing.T) {
 		})
 	}
 }
+
+func TestQuarryCrossing(t *testing.T) {
+	f := fresh(t)
+	a := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "slate" })
+	b := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "mine" })
+	if a < 0 || b < 0 {
+		t.Fatal("missing quarry patrols")
+	}
+	lookout, hoist := &f.Foes[a], &f.Foes[b]
+	bend := point{24, -36}
+	west := f.place("slate_pass").point
+	var split, paired, longest, current float64
+	for elapsed := 0.; elapsed < 180; elapsed += combatStep {
+		f.Elapsed += combatStep
+		f.patrol(a, combatStep)
+		f.patrol(b, combatStep)
+		if lookout.dist(west) <= lookout.Aggro && hoist.dist(west) > patrolAssistRange && f.mesh.clear(lookout.point, west) {
+			split += combatStep
+		}
+		if lookout.dist(bend) <= lookout.Aggro && hoist.dist(bend) <= patrolAssistRange && f.mesh.clear(lookout.point, bend) && f.mesh.clear(hoist.point, bend) {
+			paired += combatStep
+			current += combatStep
+			longest = max(longest, current)
+		} else {
+			current = 0
+		}
+	}
+	t.Logf("in 180s, split %.1fs, paired %.1fs, longest crossing %.1fs", split, paired, longest)
+	if longest < 2 || split < 45 {
+		t.Fatal("missing paired or solo approach")
+	}
+}
+
+func TestQuarryBend(t *testing.T) {
+	basicLow := 100
+	for _, passive := range []bool{true, false} {
+		f := fresh(t)
+		f.unlock("rook")
+		f.unlock("mira")
+		f.Progress.XP = f.rules.Levels[4]
+		f.rest(&f.Progress)
+		a := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "slate" })
+		b := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == "mine" })
+		if a < 0 || b < 0 {
+			t.Fatal("missing quarry patrols")
+		}
+		lookout, hoist := &f.Foes[a], &f.Foes[b]
+		bend := point{24, -36}
+		for f.Elapsed < 180 {
+			f.Elapsed += combatStep
+			f.patrol(a, combatStep)
+			f.patrol(b, combatStep)
+			if lookout.dist(bend) < 3 && hoist.dist(bend) < 7 {
+				break
+			}
+		}
+		t.Logf("time %.2f lookout %v hoist %v", f.Elapsed, lookout.point, hoist.point)
+		f.warp(bend)
+		c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:slate"}), low: 100, companionsOnly: passive}
+		if !liveBlast(lookout) || !liveBlast(hoist) || lookout.Cast != "Slate sling" || hoist.Cast != "Drop ore cart" || lookout.Remaining >= hoist.Remaining {
+			t.Fatal("no paired pull")
+		}
+		for c.ticks < 500 && c.v.Combat {
+			c.fight()
+		}
+		t.Logf("basic=%t low=%d downs=%d counters=%d ticks=%d foes=%d,%d", passive, c.low, c.downs, c.counters, c.ticks, lookout.HP, hoist.HP)
+		if passive {
+			basicLow = c.low
+			if basicLow > 30 || c.counters != 0 {
+				t.Error("missed both warnings without danger")
+			}
+		} else if c.low <= basicLow || c.downs != 0 || c.counters == 0 || lookout.HP > 0 || hoist.HP > 0 {
+			t.Error("countering the paired attacks should keep the party standing")
+		}
+	}
+}
