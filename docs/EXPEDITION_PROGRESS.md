@@ -6,6 +6,14 @@ A traveling wolf used to keep trotting through Bank rush. In the [matched Metal 
 
 Run art/creature_studies.gd with STUDIO_MODELS=wolf, STUDIO_RUSH=1 and STUDIO_OUT set to a fresh directory. The nine views matched on a second run. In [headless Chrome at the ferry](proofs/expedition-bound-vbDtfkHN/bank.webp), the party strafed east from (9, 36) toward the wolf at (15.7, 36). The ring stayed below the paws during the charge. The headless field_creature_contact_test.gd run measured 30–32 cm of clearance at the lowest paw at peak clearance, 10–12 cm with reduced motion, across 12, 30, 60 and 120 Hz. A delayed final update did not replay the leap. Nine Mac creation and reload checks passed.
 
+## December 26 · Under the rigging
+
+[Elin advises a spread](proofs/expedition-spread-vbDtfkHN/offer.webp) after the wolf rush. Each extra living hero inside Rigging dive adds three power to the strike. A single target takes the old hit. The Tempest rule of six replaces the three. The server counts heroes once at impact before anyone falls. The HUD and party tactics also account for heroes who would fall in an earlier blast.
+
+Two isolated Chrome runs started Alden, Rook and Mira at (8.5, 42) with the bat at (14, 42). Strafe east to pull it. [Holding position](proofs/expedition-spread-vbDtfkHN/archer2844spread.webp) cost [27, 28 and 28 HP](proofs/expedition-spread-vbDtfkHN/archer2844shot.webp). [Strafing back west](proofs/expedition-spread-vbDtfkHN/archer2846spread.webp) cost [0, 22 and 22 HP](proofs/expedition-spread-vbDtfkHN/archer2846shot.webp) before Mira healed Rook. The predicted hits matched both outcomes. Run node client/e2e/expedition-council.mjs 25844 alden --keyboard --night-ferry for the offer and acceptance.
+
+TestFerryBank placed a trio in both attacks. With basic attacks the party wiped. Active and relaxed groups cleared both with 67% minimum health. The solo hero isolated the bat and reached 86%. In TestNightFerryJourney all six seeds passed. Of nine approach timings on seed 2048, one paired fight lowered the basic party minimum from 59% to 43%, with active play still at 93%. The separated pulls remained easier. TestRiggingDiveSpread checked a fallen companion, the unmodified wolf attack, the bat, both difficulty settings and actual damage against predictions.
+
 ## December 26 · Weapons for two
 
 Alden, Rook and Mira used to see seven loot piles in their first nine fights on seed 2048. Six held only coins. Each homeland now reserves the combat payout for its guardian. The first two patrols still roll equipment and potions. On the same run, the three guardians dropped 7, 14 and 6 gold, and a Well Bat left an item. Recruitment ended at level 3 with 71 XP and 57 gold. Through The second toll the route went from 17 piles to 14 in 44 kills, with three quest equipment rewards both times. The party picked up a different mix of coins and finished with 265 gold instead of 258.

@@ -76,7 +76,7 @@ func TestTempestPressureAndRewards(t *testing.T) {
 	xp, gold, quality := f.contractReward(d, 1)
 	center := f.anchor()
 	f.Members = [3]point{center, center, center}
-	if f.overlapPower(center, 2) != 0 {
+	if f.overlapBonus(f.impactCount(center, 2), 0) != 0 {
 		t.Fatal("normal mode pressure")
 	}
 	f.setDifficulty("tempest")
@@ -85,15 +85,15 @@ func TestTempestPressureAndRewards(t *testing.T) {
 	if x != xp || g != gold+gold*r.Gold/100 || q != quality+r.Rarity {
 		t.Fatal("contract bonus")
 	}
-	if f.overlapPower(center, 2) != 2*r.Overlap {
+	if f.overlapBonus(f.impactCount(center, 2), 0) != 2*r.Overlap {
 		t.Fatal("stacked group")
 	}
 	f.Members[1].X += 3
-	if f.overlapPower(center, 2) != r.Overlap {
+	if f.overlapBonus(f.impactCount(center, 2), 0) != r.Overlap {
 		t.Fatal("escaped hero counted")
 	}
 	f.Progress.HP[2] = 0
-	if f.overlapPower(center, 2) != 0 {
+	if f.overlapBonus(f.impactCount(center, 2), 0) != 0 {
 		t.Fatal("downed hero counted")
 	}
 	f.rest(&f.Progress)
@@ -112,7 +112,7 @@ func TestTempestPressureAndRewards(t *testing.T) {
 		t.Fatal("missing or repeated boss reward")
 	}
 	f.Home = &homeTeam{}
-	if f.tempestActive() || f.overlapPower(center, 2) != 0 {
+	if f.tempestActive() || f.overlapBonus(f.impactCount(center, 2), 0) != 0 {
 		t.Fatal("solo campaign difficulty")
 	}
 }

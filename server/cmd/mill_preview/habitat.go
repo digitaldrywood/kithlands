@@ -22,6 +22,7 @@ type storyStrike struct {
 	Release                 string `json:"release,omitempty"`
 	Reach, Travel, Recovery float64
 	Landing                 float64 `json:"landing,omitempty"`
+	CrowdPower              int     `json:"crowdPower,omitempty"`
 }
 
 type nativeEncounter struct {

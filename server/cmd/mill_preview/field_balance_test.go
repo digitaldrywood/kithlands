@@ -339,6 +339,54 @@ func TestUndertowPractice(t *testing.T) {
 	}
 }
 
+func TestRiggingDiveSpread(t *testing.T) {
+	for _, id := range []string{"ferry", "ravens"} {
+		for _, tempest := range []bool{false, true} {
+			f, i := patrolWindup(t, id)
+			f.unlock("rook")
+			f.unlock("mira")
+			f.Tempest = tempest
+			f.rest(&f.Progress)
+			e := &f.Foes[i]
+			center := point{e.AOEX, e.AOEZ}
+			f.warp(center)
+			for slot := range f.Progress.Size {
+				f.Members[slot] = center
+			}
+			rate := 0
+			if id == "ferry" {
+				rate = 3
+			}
+			if tempest {
+				rate = f.rules.Tempest.Overlap
+			}
+			all := f.announcedPower(e)
+			before := f.frame(false).Party[tank].ImpactDamage
+			f.Members[healer].X += e.Radius + 1
+			if got := all - f.announcedPower(e); got != rate {
+				t.Fatalf("%s tempest=%t leaving the mark removed %d power, want %d", id, tempest, got, rate)
+			}
+			f.Progress.HP[striker] = 0
+			if got := all - f.announcedPower(e); got != 2*rate {
+				t.Fatal("fallen companion counted in warning", id, got)
+			}
+			f.Progress.HP[striker] = 1
+			preview := f.frame(false)
+			if preview.Party[healer].ImpactDamage != 0 || rate > 0 && preview.Party[tank].ImpactDamage >= before {
+				t.Fatal("warning did not respond to spreading", id)
+			}
+			hp := f.Progress.HP
+			f.advanceFoe(i, e.Remaining+.01)
+			for slot := range f.Progress.Size {
+				if lost, want := hp[slot]-f.Progress.HP[slot], min(hp[slot], preview.Party[slot].ImpactDamage); lost != want {
+					t.Fatalf("%s slot %d lost %d, preview %d", id, slot, lost, want)
+				}
+			}
+			t.Logf("%s tempest=%t tank damage stacked %d, spread %d", id, tempest, before, preview.Party[tank].ImpactDamage)
+		}
+	}
+}
+
 func TestFerryBankAttacks(t *testing.T) {
 	t.Run("wolf", func(t *testing.T) { checkPatrolDive(t, "ravens", "Bank rush", 1.45) })
 	t.Run("bat", func(t *testing.T) { checkPatrolDive(t, "ferry", "Rigging dive", 1.45) })

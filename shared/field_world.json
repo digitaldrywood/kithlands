@@ -184,7 +184,7 @@
     {"id":"shrine_thief","kind":"goblin","x":37,"z":57,"to_x":41,"to_z":57,"level":6,"group":"silver_reed",
       "opener":{"name":"Reed volley","warning":"Dodge the volley to expose the thief.","windup":1.85,"radius":1.85,"reach":8,"recovery":1.5}},
     {"id":"ferry","kind":"bat","x":14,"z":37.1,"to_x":14,"to_z":43,"level":4,"group":"ferry_bank",
-      "opener":{"name":"Rigging dive","warning":"Step out of the dive to ground the bat.","windup":2.5,"radius":2.6,"reach":8,"travel":0.65,"landing":1.45,"recovery":1.6}},
+      "opener":{"name":"Rigging dive","warning":"Spread out. Each hero caught adds damage.","crowdPower":3,"windup":2.5,"radius":2.6,"reach":8,"travel":0.65,"landing":1.45,"recovery":1.6}},
     {"id":"ravens","kind":"wolf","x":9,"z":36,"to_x":19,"to_z":36,"level":3,"group":"ferry_bank",
       "opener":{"name":"Bank rush","warning":"Sidestep the wolf. Keep moving if the bat dives.","windup":1.7,"radius":1.55,"reach":6,"travel":0.48,"landing":1.45,"recovery":1.35}},
     {"id":"cove","kind":"goblin","x":-22,"z":50,"to_x":-22,"to_z":58,"level":5},

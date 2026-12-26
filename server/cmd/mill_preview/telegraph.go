@@ -190,7 +190,7 @@ func (party *impactParty) blast(f *fieldSession, e *foeState, shield float64) (d
 	if count == 0 {
 		return damage
 	}
-	power := f.blastPower(e, f.overlapBonus(count))
+	power := f.blastPower(e, count)
 	for j, hit := range exposed {
 		if hit {
 			guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())

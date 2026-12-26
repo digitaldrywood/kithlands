@@ -278,10 +278,10 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 }
 
 func (f *fieldSession) announcedPower(e *foeState) int {
-	return f.blastPower(e, f.overlapPower(point{e.AOEX, e.AOEZ}, e.Radius))
+	return f.blastPower(e, f.impactCount(point{e.AOEX, e.AOEZ}, e.Radius))
 }
 
-func (f *fieldSession) blastPower(e *foeState, overlap int) int {
+func (f *fieldSession) blastPower(e *foeState, count int) int {
 	spec := f.combatSpec(e.fieldEnemy)
 	extra := 0
 	if e.Aftershock {
@@ -296,12 +296,13 @@ func (f *fieldSession) blastPower(e *foeState, overlap int) int {
 		}
 	}
 	if f.tempestActive() {
-		extra += f.rules.Tempest.Power + overlap
+		extra += f.rules.Tempest.Power
 	}
+	var p patrol
 	if i, live := f.liveFoe(e.ID); live != nil && i < len(f.world.Patrols) && f.world.Patrols[i].ID == e.ID {
-		extra += f.currentPatrol(i).strikeImpact(e.Cast)
+		p = f.currentPatrol(i)
 	}
-	return spec.Power + e.Level + extra
+	return spec.Power + e.Level + extra + f.strikeBonus(p, e.Cast, count)
 }
 
 // An interrupt can protect a party member from a second attacker without

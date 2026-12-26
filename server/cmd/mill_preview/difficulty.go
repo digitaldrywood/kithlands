@@ -83,24 +83,25 @@ func (f *fieldSession) tempestGold(base int) int {
 
 // Count once at impact, before any member falls or a wipe returns the party
 // home. The warning and actual hit share the same line-of-sight check.
-func (f *fieldSession) overlapPower(center point, radius float64) int {
-	if !f.tempestActive() {
-		return 0
-	}
+func (f *fieldSession) impactCount(center point, radius float64) int {
 	count := 0
 	for i := range f.Progress.Size {
 		if f.insideImpact(i, center, radius) {
 			count++
 		}
 	}
-	return f.overlapBonus(count)
+	return count
 }
 
-func (f *fieldSession) overlapBonus(count int) int {
-	if !f.tempestActive() {
-		return 0
+func (f *fieldSession) strikeBonus(p patrol, cast string, count int) int {
+	return p.strikeImpact(cast) + f.overlapBonus(count, p.crowdPower(cast))
+}
+
+func (f *fieldSession) overlapBonus(count, perHero int) int {
+	if f.tempestActive() {
+		perHero = f.rules.Tempest.Overlap
 	}
-	return max(0, count-1) * f.rules.Tempest.Overlap
+	return max(0, count-1) * perHero
 }
 
 // Pin the first strike on the rear rank and the second on the most

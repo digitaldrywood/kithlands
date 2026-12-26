@@ -89,6 +89,13 @@ func (p patrol) strikeCue(cast, fallback string) string {
 	return fallback
 }
 
+func (p patrol) crowdPower(cast string) int {
+	if p.Opener != nil && p.Opener.Name == cast {
+		return p.Opener.CrowdPower
+	}
+	return 0
+}
+
 func (p patrol) strikeImpact(cast string) int {
 	if trap := p.Trap; trap != nil {
 		switch cast {
