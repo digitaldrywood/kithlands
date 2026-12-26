@@ -254,6 +254,38 @@ func _check_handoffs(game) -> void:
 	game.orbit = orbit
 
 
+func _check_steward(game) -> void:
+	var screen := root.get_visible_rect().size
+	var party: Array = game.state.party
+	var center: Vector3 = game.actors[party[1].id].position
+	var enemy = game.actors.lock_captain
+	game.state.leader = 1
+	game.state.target = "lock_scribe"
+	game.actors[party[0].id].position = center + Vector3(-.2, 0., -1.2)
+	game.actors[party[2].id].position = center + Vector3(5.1, 0., 1.4)
+	game.actors.lock_scribe.position = center + Vector3(1.1, 0., -.5)
+	enemy.position = center - Vector3.RIGHT
+	for mode in [0, 1]:
+		game.shelf.settings.values.motion = mode
+		var margin := 1.
+		var party_margin := 1.
+		for bearing in 16:
+			game.orbit = PI * bearing / 8.
+			for step in 24:
+				game._follow_party(.05)
+			for side in [-1., 1.]:
+				var point: Vector3 = enemy.position + game.camera.global_basis.x * side * enemy.anchor_height * .6
+				var x: float = game.camera.unproject_position(point).x / screen.x
+				margin = minf(margin, minf(x, 1. - x))
+			for hero in party + [{"id": game.state.target}]:
+				var x: float = game.camera.unproject_position(game.actors[hero.id].position + Vector3.UP).x / screen.x
+				party_margin = minf(party_margin, minf(x, 1. - x))
+		print("Steward motion ", mode, " margin ", margin, " party and target ", party_margin)
+		if margin < .06 or party_margin < .06:
+			push_error("Portrait camera clipped the Steward or his opponents")
+			failed = true
+
+
 func _run() -> void:
 	var phone := OS.get_environment("PARTY_PHONE") == "1"
 	var touch := OS.get_environment("PARTY_TOUCH") == "1"
@@ -273,6 +305,15 @@ func _run() -> void:
 	while not current_scene or not current_scene.booted:
 		await process_frame
 	var game = current_scene
+	if headless and "--steward" in OS.get_cmdline_user_args():
+		game.link.set_process(false)
+		while game.link.in_flight:
+			await process_frame
+		_check_steward(game)
+		unload_current_scene()
+		await create_timer(.35).timeout
+		quit(int(failed))
+		return
 	game.hud.use_slot(0)
 	var early := OS.get_environment("EARLY_HANDOFF") == "1"
 	var healer = game.actors[game.state.party[2].id]

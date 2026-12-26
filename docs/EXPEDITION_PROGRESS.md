@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Room for a second attacker
+
+With Rook targeting the Ink moth, Scrip’s warning could extend beyond the left edge of the [earlier view](proofs/expedition-reaction-vbDtfkHN/touch2987-warning.webp). Run scripts/field_ranged_camera.gd with --steward on TestPartyBattleFixture in portrait. Over 16 bearings the worst projected margin for Scrip went from −1.94% to 9.96% with normal motion and from 2.32% to 14.28% with reduced motion. The separate --tails check passed 192 views.
+
+Run node client/e2e/expedition-party-battle.mjs 25994 --reaction --touch and repeat with --reduced. Alden interrupted after the visible warning in both [standard](proofs/expedition-steward-margin-vbDtfkHN/touch.webp) and [reduced](proofs/expedition-steward-margin-vbDtfkHN/reduced.webp) motion. The build now checks all four world scripts for diagnostics after a mismatched refresh signature escaped the entry script check. The previous signature failed that check. Run node client/e2e/expedition-council.mjs 25994 alden --keyboard --hoist --paired to verify the [raised cage after reload](proofs/expedition-steward-margin-vbDtfkHN/raised.webp). All nine Mac homeland starts passed.
+
 ## December 26 · Seeing a companion counter
 
 Alden used to stop a long cast on the tick it started. Automatic Daze now gives a longer ground warning up to 0.4 seconds to appear. It rechecks danger, control, target, line of sight and available mana each tick. A direct command or an incoming hit within one second bypasses the wait. The initial 0.75 second cutoff missed five existing rescue and priority checks. All five passed at one second. Guard can still lead when the profile gives it priority.

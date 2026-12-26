@@ -2757,6 +2757,12 @@ func _place_battle_captions(dt: float) -> void:
 				Sign.enemy_caption(camera, tag, reserved)
 
 
+static func _opponent_margin(actor, aspect: float) -> float:
+	if not actor.hostile:
+		return 0.
+	return clampf(actor.anchor_height * .8 - 1., 0., 1.45) * (1. - smoothstep(.87, 1., aspect))
+
+
 func _follow_party(dt: float) -> void:
 	var framing_ease := _combat_ease(dt)
 	if dt == 0. and combat_leader:
@@ -2934,6 +2940,7 @@ func _follow_party(dt: float) -> void:
 				group.append(enemy)
 		if reduced and wide_lens > 0. and aspect < 1. and group.size() > 1 and distance < 9.:
 			var positions := [Vector3.ZERO, line]
+			var margins := [0., 0.]
 			var lower := Vector3.ZERO.min(line)
 			var upper := Vector3.ZERO.max(line)
 			for member in group:
@@ -2942,14 +2949,18 @@ func _follow_party(dt: float) -> void:
 					continue
 				var offset: Vector3 = ally.position - leader.position
 				offset.y = 0.
-				offset *= 1. - smoothstep(7., 9., offset.length())
+				var weight := 1. - smoothstep(7., 9., offset.length())
+				var margin := _opponent_margin(ally, aspect) * weight
+				var extent := Vector3(margin, 0., margin)
+				offset *= weight
 				positions.append(offset)
-				lower = lower.min(offset)
-				upper = upper.max(offset)
+				margins.append(margin)
+				lower = lower.min(offset - extent)
+				upper = upper.max(offset + extent)
 			party_bias = (upper + lower) * .5
 			var radius := 0.
-			for position: Vector3 in positions:
-				radius = maxf(radius, position.distance_to(party_bias))
+			for index in positions.size():
+				radius = maxf(radius, positions[index].distance_to(party_bias) + margins[index])
 			party_weight = wide_lens * (1. - smoothstep(.82, 1., aspect)) * (1. - smoothstep(8., 9., distance))
 			party_weight *= smoothstep(0., 1.3, radius - distance * .5)
 			span_needed = lerpf(span_needed, maxf(span_needed, (radius + 1.) / (4.35 * aspect)), party_weight)
@@ -2965,8 +2976,9 @@ func _follow_party(dt: float) -> void:
 					continue
 				var offset: Vector3 = ally.position - leader.position
 				var weight := 1. - smoothstep(7., 9., offset.length())
-				low = minf(low, offset.dot(right) * weight)
-				high = maxf(high, offset.dot(right) * weight)
+				var margin := _opponent_margin(ally, aspect) * weight
+				low = minf(low, offset.dot(right) * weight - margin)
+				high = maxf(high, offset.dot(right) * weight + margin)
 				near_edge = maxf(near_edge, offset.dot(toward_eye) * weight)
 				far_edge = minf(far_edge, offset.dot(toward_eye) * weight)
 			var portrait := 1. - smoothstep(.96, 1.36, aspect)
