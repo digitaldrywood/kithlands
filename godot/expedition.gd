@@ -2639,6 +2639,19 @@ static func melee_clearance(line: Vector3, eye: Vector3, elevation: float, angle
 	return clampf(1.08 - elevation - angles.y, 0., .61 - minf(angles.y, 0.)) * overlap * near
 
 
+static func companion_clearance(offset: Vector3, eye: Vector3, scale: Vector3, elevation: float) -> float:
+	var depth := offset.dot(eye)
+	if depth <= .2 or depth >= 4.:
+		return 0.
+	var side := absf(offset.dot(eye.cross(Vector3.UP)))
+	var width := .48 * scale.x
+	var overlap := 1. - smoothstep(width, width + .48, side)
+	var height := offset.y + 1.98 * scale.y
+	var angle := atan2(height, maxf(.01, depth - width * .72))
+	var lift := clampf(minf(angle, 1.04) - elevation, 0., .55)
+	return lift * overlap * smoothstep(.2, .72, depth) * (1. - smoothstep(3., 4., depth))
+
+
 static func scout_clearance(arm: Vector3, head: Vector3, feet: Vector3, screen: Vector2, card: Rect2, fov: float, guide := Rect2()) -> Vector3:
 	var back := arm.normalized()
 	var depth := arm.length() - back.dot(head)
@@ -3027,7 +3040,21 @@ func _follow_party(dt: float) -> void:
 	var lift_goal := 0.
 	if fighting and not looking:
 		var focused: bool = look_enemy != "" and state.target == look_enemy
-		lift_goal = melee_clearance(line, toward_eye, elevation, Vector2(orbit, tilt), focused)
+		var angles := Vector2(orbit, tilt)
+		lift_goal = melee_clearance(line, toward_eye, elevation, angles, focused)
+		if (
+			view < .78 and state.party.size() > 1 and line.length_squared() < 16.
+			and other and other.visible and not other.down and (focused or angles.is_zero_approx())
+		):
+			var leader_id: String = state.party[int(state.leader)].id
+			var mark: Vector3 = other.position + Vector3.UP * other.anchor_height * .6
+			var weight := (1. - smoothstep(.55, .78, view)) * (1. - smoothstep(2.5, 4., line.length()))
+			for member in state.party:
+				var ally = actors.get(member.id)
+				if member.id == leader_id or not ally or not ally.visible or ally.down:
+					continue
+				var lift := companion_clearance(ally.position - mark, toward_eye, ally.rig.scale, elevation + tilt)
+				lift_goal = maxf(lift_goal, lift * weight)
 	if reduced or not hud.visible:
 		melee_lift = 0.
 	else:

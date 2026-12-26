@@ -21,6 +21,7 @@ type storyStrike struct {
 	patrolStrike
 	Release                 string `json:"release,omitempty"`
 	Reach, Travel, Recovery float64
+	Landing                 float64 `json:"landing,omitempty"`
 }
 
 type nativeEncounter struct {
@@ -106,14 +107,15 @@ func (f *fieldSession) nativeAppearance(e *fieldEnemy) {
 }
 
 // Commit to the position marked at the start, even if the player dodges.
-func (f *fieldSession) approachMark(e *foeState, travel, dt float64) {
+const landingClearance = .85
+
+func (f *fieldSession) approachMark(e *foeState, travel, dt, clearance float64) {
 	remaining := min(e.Remaining, travel)
 	step := dt - (e.Remaining - remaining)
 	if step <= 0 || e.Bind > 0 {
 		return
 	}
 	mark := point{e.AOEX, e.AOEZ}
-	const clearance = .85
 	distance := e.dist(mark)
 	if distance <= clearance || !f.mesh.clear(e.point, mark) {
 		return

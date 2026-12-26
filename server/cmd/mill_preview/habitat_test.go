@@ -330,7 +330,7 @@ func TestHabitatSurgeParty(t *testing.T) {
 			f.Progress.HP[1], f.Progress.HP[2] = 10, tc.hp
 			f.Members[1] = mark.add(point{.6, 0})
 			f.Members[2] = mark.add(tc.ally)
-			f.approachMark(e, e.Remaining, e.Remaining)
+			f.approachMark(e, e.Remaining, e.Remaining, landingClearance)
 			if e.dist(mark.add(point{tc.stop, 0})) > .0001 {
 				t.Fatalf("stopped %.3f from mark, want %.3f", e.dist(mark), tc.stop)
 			}

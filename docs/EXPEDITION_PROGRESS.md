@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Over the healer’s shoulder
+
+At close zoom on Scoria Rise, the [healer and shield](proofs/expedition-sightline-vbDtfkHN/before.webp) obscured the wolf during the second warning. The [first adjustment](proofs/expedition-sightline-vbDtfkHN/lift.webp) lifted the view past the healer’s staff but left the wolf against the shield. Cinder pounce and Briar ambush now stop 1.45 metres from the mark instead of 0.85. The stop also respects party members along the approach. The smaller dives and surges retain their previous distance. At the same half-second warning the [new landing](proofs/expedition-sightline-vbDtfkHN/landing.webp) leaves the muzzle visible over the shield. Each Chrome capture used a separate copy of the same level five trio at 1200 × 760. The camera only lifts over standing companions close to a selected enemy. Wide views, photo mode, reduced motion and manual orbit remain available.
+
+With seed 2048, all nine solo founders completed 340 encounters through The second toll without a wipe. Both duos and both trios finished. The isolated passive trio reached 13% health and the active trio took no damage. Sixteen targeted Cinder road, Lantern ruins, Copper Loom, surge and solo tests passed. Both campaign modes reached Confluence in 172 encounters without a knockout. Shared validation, balance simulation, Go vet and nine Mac creation and reload checks passed. Player saves matched their backups.
+
+The travel check caught an outdated setup assumption. The initial three stories left the company at level three. TestMountFixture now gives only the missing XP for the vendor’s riding level in its disposable save. All nine fixtures reached their own vendor with the correct price and no purchase block. The catalogue, ownership, purchase and stable tests passed. Headless Godot passed scripts/field_pick_test.gd and scripts/field_travel_camera_test.gd after a test purchase of Riverfolk Bay.
+
 ## December 26 · Raising the muzzle
 
 The wolf plants its feet, tips its chest up, draws its ears back and opens its jaw as the muzzle rises. A stationary howl fades back to rest on release. A traveling pounce still gets a landing strike even if the next warning begins in the same update. The [two angles](proofs/expedition-wolf-howl-vbDtfkHN/metal.webp) show rest, early lift, full extension and recovery. Run art/creature_studies.gd on Metal with STUDIO_MODELS=wolf, STUDIO_HOWL=1 and a fresh absolute STUDIO_OUT directory.

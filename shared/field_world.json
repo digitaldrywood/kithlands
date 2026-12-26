@@ -167,7 +167,7 @@
       "opener":{"name":"Toll shot","warning":"Sidestep or guard to prevent a second volley.","windup":1.85,"radius":2.25,"reach":8,"recovery":1.5},
       "followUp":{"name":"Scattershot","warning":"Move out. The second volley hits harder.","impact":4,"windup":1.65,"radius":3.1}},
     {"id":"scoria","kind":"wolf","x":36,"z":-9,"to_x":36,"to_z":-19,"level":4,"group":"cinder_watch",
-      "opener":{"name":"Cinder pounce","warning":"Dodge to stun the wolf or guard to stop its howl.","windup":1.85,"radius":1.7,"reach":5.5,"travel":0.55,"recovery":1.4},
+      "opener":{"name":"Cinder pounce","warning":"Dodge to stun the wolf or guard to stop its howl.","windup":1.85,"radius":1.7,"reach":5.5,"travel":0.55,"landing":1.45,"recovery":1.4},
       "followUp":{"name":"Cinder howl","warning":"Leave the wider circle before the howl.","windup":2.1,"radius":2.25}},
     {"id":"saddle_thief","kind":"goblin","x":38,"z":-21,"to_x":48,"to_z":-21,"level":4,"group":"cinder_watch",
       "opener":{"name":"Whistler’s volley","warning":"Keep moving past the wolf to escape the volley.","windup":2.8,"radius":2.65,"reach":8,"recovery":1.5}},
@@ -191,7 +191,7 @@
         "followUp":{"name":"Acid spill","warning":"The pool spreads beyond the first ring.","windup":1.8,"radius":3.15}
       }},
     {"id":"shadeleaf","kind":"wolf","group":"lantern_ruins","x":-36,"z":36,"to_x":-28,"to_z":36,"level":3,
-      "opener":{"name":"Briar ambush","warning":"A missed leap stuns the wolf.","windup":1.95,"radius":1.65,"reach":5.5,"travel":0.57,"recovery":1.4}},
+      "opener":{"name":"Briar ambush","warning":"A missed leap stuns the wolf.","windup":1.95,"radius":1.65,"reach":5.5,"travel":0.57,"landing":1.45,"recovery":1.4}},
     {"id":"hedge","kind":"slime","x":-56,"z":17,"to_x":-56,"to_z":25,"level":2},
     {"id":"bank","kind":"slime","x":-10,"z":17,"to_x":-10,"to_z":26,"level":1},
     {"id":"bee","kind":"bat","x":-56,"z":-52,"to_x":-50,"to_z":-53,"level":2},

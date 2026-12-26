@@ -931,9 +931,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	heavy := e.Remaining > 0
 	if heavy {
 		if native != nil && native.habitat.Motion == "surge" && e.Cast == native.Cast {
-			f.approachMark(e, native.habitat.Travel, dt)
+			f.approachMark(e, native.habitat.Travel, dt, landingClearance)
 		} else if s := p.Opener; s != nil && s.Travel > 0 && e.Cast == s.Name {
-			f.approachMark(e, s.Travel, dt)
+			f.approachMark(e, s.Travel, dt, max(landingClearance, s.Landing))
 		}
 		e.Remaining -= dt
 		if e.Remaining > impactTolerance {

@@ -143,13 +143,17 @@ func checkPatrolDive(t *testing.T, id, name string) {
 				f.Members[tank].X += e.Radius + 1
 			}
 			f.advanceFoe(i, e.Remaining-s.Travel/2)
-			if e.dist(mark) >= start.dist(mark) || e.dist(mark) <= .85 || e.X != mark.X || (point{e.AOEX, e.AOEZ}) != mark || hp != f.Progress.HP[tank] {
+			expected := .85
+			if e.Kind == "wolf" {
+				expected = 1.45
+			}
+			if e.dist(mark) >= start.dist(mark) || e.dist(mark) <= expected || e.X != mark.X || (point{e.AOEX, e.AOEZ}) != mark || hp != f.Progress.HP[tank] {
 				t.Fatal("attacker missed its approach to the original mark", start, mark, e.point)
 			}
 			f.advanceFoe(i, e.Remaining+.01)
 			follow := f.world.Patrols[i].FollowUp
 			expectFollow := response == "stay" && follow != nil
-			if liveBlast(e) != expectFollow || e.dist(mark) >= 1 || e.point == mark {
+			if liveBlast(e) != expectFollow || e.dist(mark) > expected+.001 || e.dist(mark) < expected-.001 {
 				t.Fatal("attacker did not land beside the mark", e.point, mark)
 			}
 			if response == "dodge" {
