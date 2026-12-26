@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Cinder howl
+
+The level four wolf on Scoria Rise howls if its [pounce](proofs/expedition-cinder-howl-vbDtfkHN/pounce.webp) catches an unguarded hero. Dodge to stun the wolf or guard to prevent the howl. The [second circle](proofs/expedition-cinder-howl-vbDtfkHN/howl.webp) stays at the landing site and gives 2.1 seconds to step outside. The headless Chrome captures use an isolated level five trio. The two rings and warnings differ. The wolf still needs a distinct stationary howl pose.
+
+TestCinderRoadIsolated measured 47% minimum health for a level four trio relying on basic attacks before the change. Experiments with two extra power and delays of 1.35 to 1.8 seconds left only 3–4%. With ordinary damage and the longer warning the trio won at 13%. A counter prevented both hits and kept all three at full health. Pulling the thief as well wiped the passive trio. Active and slower responses each kept all three standing at 64% minimum health. TestCinderRoadCrossing originally put an idle level one hero against the level four wolf. The hero fell before the four-second patrol check. The test now checks the crossing at level four and requires the hero to survive.
+
+TestCinderRoadHowl checks guarding, leaving the second circle, staying inside, reload and the stationary cast. Twenty targeted tests and scripts/field_rupture_test.gd passed. Repeat the five TestFounderDroverRoad runs under Escaping the rockslide. All nine solo starts completed 338 encounters without a wipe on seed 2048. Both duos finished. The passive trio took both howls on the drover quest and reached 39% minimum health, down from 58%. The active trio prevented both and stayed at 68%. Both campaign modes reached Confluence in 172 encounters without a knockout. Shared validation, balance simulation, Go vet, and all nine Mac creation and reload checks passed. Player saves matched their backups.
+
 ## December 26 · Escaping the rockslide
 
 In Chrome a level five trio faced the level four Hoist Rigger on an isolated save. The [ore cart](proofs/expedition-rockslide-vbDtfkHN/cart.webp) threatened 21 damage to Alden and 22 each to Rook and Mira. The wider [rockslide](proofs/expedition-rockslide-vbDtfkHN/rockslide.webp) threatened 31, 32 and 32. Mira had 30 health left. The second hit now adds five power. Guard, interrupt or dodge the cart to stop the slide, or run clear of the larger ring before the rocks land.

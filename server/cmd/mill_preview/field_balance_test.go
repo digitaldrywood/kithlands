@@ -391,12 +391,78 @@ func TestCinderRoadLeap(t *testing.T) {
 	checkPatrolDive(t, "scoria", "Cinder pounce")
 }
 
+func TestCinderRoadHowl(t *testing.T) {
+	for _, response := range []string{"guard", "escape", "stay"} {
+		t.Run(response, func(t *testing.T) {
+			f, i := patrolWindup(t, "scoria")
+			e := &f.Foes[i]
+			mark := f.anchor()
+			if response == "guard" {
+				pulse(f, fieldCommand{Action: "guard"})
+				if f.Shield <= 0 {
+					t.Fatal("guard unavailable")
+				}
+			}
+			f.advanceFoe(i, e.Remaining+.01)
+			if response == "guard" {
+				if liveBlast(e) {
+					t.Fatal("guard failed to stop the howl")
+				}
+				return
+			}
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			view := f.frame(false).Enemies[i]
+			if e.Cast != "Cinder howl" || view.CastWarning == "" || view.OpenerTravel != 0 || view.WindupCue != "howl" || (point{e.AOEX, e.AOEZ}) != mark || e.Radius <= 1.7 {
+				t.Fatal("lost howl after landing", e.Cast, view.WindupCue, view.CastWarning)
+			}
+			if response == "escape" {
+				exit := f.frame(false).Party[tank].DodgeExit
+				if exit == nil {
+					t.Fatal("no escape from howl")
+				}
+				f.Members[tank] = *exit
+			}
+			at, hp := e.point, f.Progress.HP[tank]
+			f.advanceFoe(i, e.Remaining+.01)
+			if liveBlast(e) || e.point != at || (f.Progress.HP[tank] < hp) != (response == "stay") {
+				t.Fatal("howl moved, repeated or hit the wrong area", at, e.point, hp, f.Progress.HP[tank])
+			}
+		})
+	}
+}
+
+func TestCinderRoadIsolated(t *testing.T) {
+	for _, basic := range []bool{true, false} {
+		f := fresh(t)
+		f.unlock("rook")
+		f.unlock("mira")
+		f.Progress.XP = f.rules.Levels[3]
+		f.rest(&f.Progress)
+		f.warp(point{36, -12})
+		wolf := f.foe("scoria")
+		for range 5 {
+			f.fight(combatStep)
+		}
+		c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:scoria"}), low: 100, companionsOnly: basic, patrolImpacts: map[string]int{}}
+		for c.ticks < 500 && c.v.Combat {
+			c.fight()
+		}
+		t.Logf("basic=%v low=%d downs=%d counters=%d ticks=%d hits=%v", basic, c.low, c.downs, c.counters, c.ticks, c.patrolImpacts)
+		if wolf.HP > 0 || f.foe("saddle_thief").Chasing || c.downs != 0 || (c.patrolImpacts["Cinder howl"] > 0) != basic || basic && c.low > 35 || !basic && c.low < 60 {
+			t.Error("unexpected isolated wolf outcome")
+		}
+	}
+}
+
 func TestCinderRoadLegacyPatrol(t *testing.T) {
 	checkLegacyPatrol(t, "saddle_thief", "scoria", "briar")
 }
 
 func TestCinderRoadCrossing(t *testing.T) {
 	f := fresh(t)
+	f.Progress.XP = f.rules.Levels[3]
+	f.rest(&f.Progress)
 	wolf, thief := f.foe("scoria"), f.foe("saddle_thief")
 	for i := range f.Foes {
 		if &f.Foes[i] == thief {
@@ -417,7 +483,7 @@ func TestCinderRoadCrossing(t *testing.T) {
 			t.Fatalf("only %.2f seconds to pull the wolf at the bend", elapsed)
 		}
 	}
-	if !wolf.Chasing {
-		t.Fatal("missed the wolf")
+	if !wolf.Chasing || f.Progress.HP[tank] <= 0 {
+		t.Fatal("lost the isolated pull", wolf.Chasing, f.Progress.HP)
 	}
 }

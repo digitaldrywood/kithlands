@@ -147,7 +147,9 @@ func checkPatrolDive(t *testing.T, id, name string) {
 				t.Fatal("attacker missed its approach to the original mark", start, mark, e.point)
 			}
 			f.advanceFoe(i, e.Remaining+.01)
-			if liveBlast(e) || e.dist(mark) >= 1 || e.point == mark {
+			follow := f.world.Patrols[i].FollowUp
+			expectFollow := response == "stay" && follow != nil
+			if liveBlast(e) != expectFollow || e.dist(mark) >= 1 || e.point == mark {
 				t.Fatal("attacker did not land beside the mark", e.point, mark)
 			}
 			if response == "dodge" {
