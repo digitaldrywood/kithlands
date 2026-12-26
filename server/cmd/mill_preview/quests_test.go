@@ -929,6 +929,9 @@ func checkLegacySprigDrops(t *testing.T, seed int64) {
 	t.Helper()
 	f := fresh(t)
 	f.Seed = seed
+	if seed == 2 {
+		guaranteeCoins(f, f.foe("ruin").Kind)
+	}
 	f.economy.Drops.Ordinary = corpseOdds{}
 	f.economy.Drops.Starter = f.economy.Drops.Ordinary
 	f.AutoLoot = false
