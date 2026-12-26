@@ -5,6 +5,12 @@
     "opening_alternatives":{"main_hand":"off_hand","body":"legs"},
     "party_chance":80,
     "cache_rare_percent":10,
+    "watch_supplies":[
+      {"site":"abbey","item":"sage","amount":2,"gold":6},
+      {"site":"cache","item":"redcap","amount":2,"gold":6},
+      {"site":"crown","item":"iron","amount":2,"gold":6},
+      {"site":"altar","item":"reed","amount":2,"gold":6}
+    ],
     "vault_epic_percent":5,
     "starter":{"gear":150,"uncommon":15,"rare":0,"potion":100},
     "ordinary":{"gear":300,"uncommon":60,"rare":4,"potion":150},

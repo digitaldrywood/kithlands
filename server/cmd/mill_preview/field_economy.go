@@ -330,6 +330,17 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if err := f.checkWearTiers(); err != nil {
 		return err
 	}
+	if len(e.Drops.WatchSupplies) < 2 {
+		return fmt.Errorf("missing watch supplies")
+	}
+	seenChests := map[string]bool{}
+	for _, supply := range e.Drops.WatchSupplies {
+		site := f.place(supply.Site)
+		if site.Kind != "chest" || site.ChestFloor != 0 || seenChests[site.ID] || supply.Item == "" || f.material(supply.Item).ID == "" || supply.Amount < 1 || supply.Gold < 1 {
+			return fmt.Errorf("invalid watch supplies for %q", supply.Site)
+		}
+		seenChests[site.ID] = true
+	}
 	if err := f.checkArmor(); err != nil {
 		return err
 	}
@@ -744,6 +755,25 @@ func (f *fieldSession) treasureLevel(site fieldSite) int {
 	}
 	return level
 }
+func (f *fieldSession) watchSupply(id string) (watchSupply, bool) {
+	caches := f.economy.Drops.WatchSupplies
+	for i, supply := range caches {
+		if supply.Site == id {
+			rng := rand.New(rand.NewPCG(uint64(f.Seed), 0x7761746368))
+			return supply, i != rng.IntN(len(caches))
+		}
+	}
+	return watchSupply{}, false
+}
+
+func (f *fieldSession) chestReward(site fieldSite) (int, string) {
+	if supply, ok := f.watchSupply(site.ID); ok {
+		f.give(supply.Item, supply.Amount)
+		return supply.Gold, fmt.Sprintf("%s ×%d", f.material(supply.Item).Name, supply.Amount)
+	}
+	return 18, f.treasureGear(site, site.ChestFloor)
+}
+
 func (f *fieldSession) cacheQuality(id string) int {
 	return f.siteQuality(id, 1, f.economy.Drops.CacheRarePercent)
 }
@@ -1342,13 +1372,13 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		}
 		finding := f.readChestSeal(site)
 		f.Refill[site.ID] = 1
-		const gold = 18
-		f.Gold += gold
 		message, supplies := f.hollowSupplies(site.ID)
-		coins, gear := fmt.Sprintf("+%d gold", gold), f.treasureGear(site, site.ChestFloor)
-		f.chestReceipt(site, coins, gear)
+		gold, reward := f.chestReward(site)
+		f.Gold += gold
+		coins := fmt.Sprintf("+%d gold", gold)
+		f.chestReceipt(site, coins, reward)
 		f.lootReceipt = append(f.lootReceipt, supplies...)
-		s.Message = message + coins + " • " + gear
+		s.Message = message + coins + " • " + reward
 		if finding != "" {
 			s.Message = finding
 		}

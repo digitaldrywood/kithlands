@@ -109,7 +109,7 @@ func (c *campaign) recoverArchivist(route string) {
 }
 
 func (c *campaign) rescueRoute(stopAtBoss bool) {
-	checkRecovery := c.companionsOnly && c.f.graveyards
+	checkRecovery := (c.companionsOnly || c.relaxed) && c.f.graveyards
 	initialWipes := c.wipes
 
 	for range 750 {
@@ -120,6 +120,10 @@ func (c *campaign) rescueRoute(stopAtBoss bool) {
 			c.recoverArchivist("reclaim")
 			c.companionsOnly = false
 			c.f.graveyards = true
+			if c.relaxed {
+				road := pilgrimage{campaign: c, prepared: true}
+				road.refit()
+			}
 			c.report("Reclaimed at the Archivist")
 			continue
 		}

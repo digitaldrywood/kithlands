@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · What the watch left behind
+
+The three Vale stops at the Reliquary, Smuggler’s silver and Watchman’s hoard used to pay four pieces and 99 gold including Tor’s rare helm. The four outdoor sites now share one gear roll per world. A fresh three-stop route pays 63 or 75 gold and either the helm alone or the helm plus a chest item. The other sites hold six gold and two local materials. Opening order cannot move the gear. Existing items, claimed lids, seal inspections, vault chests and homeland lessons keep their behavior. An older partial save may already have opened the site selected for equipment.
+
+[Chrome at the Reliquary](proofs/expedition-watch-M7mZajQl/sage.webp) shows the six-gold receipt and two Wild sage. TestWatchSupplyDistribution checked 10,000 seeds. The gear landed at the Reliquary 2,449 times, Silver Reed offering 2,495, Smuggler’s silver 2,555 and Watchman’s hoard 2,501. TestWatchPayout opens three chests on seeds 1, 3, 4 and 5, reloads after every pickup, verifies the receipt, tries the chest again and collects Tor’s reward once.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(Watch.*|Chest.*|FieldTreasures|ExplorationCache.*|FixedTreasureLevels|SecretCacheQuality|VaultChest.*|RemoteQuestChests|QuestRevisit.*)$'. All 23 tests passed. TestFieldCampaign now counts chest upgrades separately. On seed 2048 the party collected sage and Coppercap in the Vale. Both vault rewards went into use before the Queen, a branch for Rook and mail for Alden. The test measures what this party equipped, not the likelihood of a useful upgrade for every party.
+
+On the slower campaign the original equipment payouts let the party finish Crownwater without changing gear after the Queen. The leaner route wiped at the Undertow Archivist. TestFieldCampaignRelaxed now plays both ways from the same campaign. A party that delayed upgrading until defeat reclaimed its bodies, equipped earned gear and completed the rescue. A second party used the same inventory comparison before departure and finished without a down. The relaxed test now allows one recoverable Archivist defeat on the delayed branch and requires a clean clear on the prepared branch. Neither branch grants items or changes boss stats. Regular and slower campaigns passed individually on seed 2048. Check more seeds and make the Better filter easier to find before sailing.
+
 ## December 26 · Reading the Toll Archer
 
 The [native study](proofs/expedition-archer-QQUd8zBy/aim.webp) shows carry, aim, release and recovery in two views. The Blender export adds 49,392 bytes for the quiver, crossbow, bolt and string. Both volleys raise the weapon. Only the server release event spends the bolt. Standard throws still use the other hand.

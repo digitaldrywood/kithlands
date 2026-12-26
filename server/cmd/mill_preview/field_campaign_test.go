@@ -24,6 +24,7 @@ type campaign struct {
 	pilesTaken, lootGold                      int
 	kills, droppedPiles, coinsOnly            int
 	gearDropped, questGear                    int
+	chests, chestGear, chestUpgrades          int
 	lootUpgrades, questUpgrades               int
 	upgradeSources                            map[string]string
 	ordinaryGear, eliteGear                   int
@@ -131,6 +132,14 @@ func (c *campaign) input(cmd fieldCommand) {
 		}
 	}
 	for _, hit := range v.Events {
+		if hit.Kind == "unseal" {
+			c.chests++
+			if v.LastLootGear != "" {
+				c.chestGear++
+				c.trackGear(v.LastLootGear, "chest")
+			}
+			c.t.Logf("Opened %s at %.1fs: %v", hit.Target, c.f.Elapsed, v.LootReceipt)
+		}
 		// The court matrix keeps the tank in party slot zero.
 		if hit.Actor == "0" && hit.Kind == "attack" {
 			c.tankBasics++
@@ -244,9 +253,12 @@ func (c *campaign) recordUpgrade(id string) {
 		if g.ID != id || !g.Equipped || g.OwnerID == "" {
 			continue
 		}
-		if source == "quest" {
+		switch source {
+		case "quest":
 			c.questUpgrades++
-		} else {
+		case "chest":
+			c.chestUpgrades++
+		default:
 			c.lootUpgrades++
 		}
 		delete(c.upgradeSources, id)
@@ -1530,7 +1542,8 @@ func (c *campaign) report(label string) {
 	if c.collectNearby {
 		c.t.Logf("%s cumulative totals: %d combat wins, %d piles across all sources, %d coins only, %d equipment pieces", label, c.kills, c.droppedPiles, c.coinsOnly, c.gearDropped)
 		c.t.Logf("%s cumulative nearby pickups: %d piles, %d gold, gear (ordinary %d, elite %d, boss %d, other %d), potions (picked up %d, carried %d)", label, c.pilesTaken, c.lootGold, c.ordinaryGear, c.eliteGear, c.bossGear, c.otherGear, c.potionsTaken, c.f.count("potion"))
-		c.t.Logf("%s cumulative upgrades: %d from pickups, %d from quest handoffs", label, c.lootUpgrades, c.questUpgrades)
+		c.t.Logf("%s cumulative chests and quests: %d gear from %d chests, %d from quest handoffs", label, c.chestGear, c.chests, c.questGear)
+		c.t.Logf("%s cumulative upgrades: %d from pickups, %d from chests, %d from quest handoffs", label, c.lootUpgrades, c.chestUpgrades, c.questUpgrades)
 	}
 }
 
@@ -1886,6 +1899,19 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 			c.fail("unfinished quest: " + quest.ID)
 		}
 	}
+	if relaxed && mode == "" {
+		unprepared := reloadOrders(t, c.f)
+		unprepared.graveyards = true
+		trial := campaign{
+			t: t, f: unprepared, v: unprepared.frame(true), low: 100,
+			walkQuests: true, collectNearby: true, relaxed: true,
+			followGuardHint: true, dodgeWarnings: true,
+		}
+		trial.input(fieldCommand{Formation: "spread"})
+		trial.rescue()
+		trial.report("Rescue without changing contract gear")
+		road.refit()
+	}
 	c.report("All first contracts")
 	beforeRescue := c.wipes
 	c.f.graveyards = mode == "basic"
@@ -1901,6 +1927,9 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	c.dodgeWarnings = false
 	c.followGuardHint = false
 	c.report("Confluence")
+	if relaxed && mode == "" && c.wipes != beforeRescue {
+		c.fail("equipped party wiped on the rescue")
+	}
 	if mode == "basic" && (c.wipes != beforeRescue+1 || c.companionsOnly) {
 		c.fail("expected one defeat and a successful return")
 	}

@@ -61,6 +61,55 @@ func TestWatchChestRoutes(t *testing.T) {
 	}
 }
 
+func TestWatchPayout(t *testing.T) {
+	for _, gearSite := range []string{"abbey", "crown", "cache", "altar"} {
+		t.Run(gearSite, func(t *testing.T) {
+			f := fresh(t)
+			selectEquipmentSeed(t, f, gearSite)
+			f.warp(f.place("hermit").point)
+			if !f.questAction("quest:accept:cache") {
+				t.Fatal("missing watch offer")
+			}
+			gold, serial, opening := f.Gold, f.Serial, f.OpeningRolls
+			for _, id := range []string{"crown", "abbey", "cache"} {
+				site := f.place(id)
+				f.warp(site.point)
+				for i := range f.Foes {
+					f.Foes[i].HP, f.Foes[i].Respawn = 0, 600
+				}
+				v := pulse(f, fieldCommand{Action: "use:" + id})
+				checkChestEvent(t, v, site, "0")
+				if id != gearSite {
+					item := map[string]string{"crown": "Iron ore", "abbey": "Wild sage", "cache": "Coppercap"}[id]
+					if !slices.Equal(v.LootReceipt, []string{"+6 gold", item + " ×2"}) || v.LastLootGear != "" {
+						t.Fatal("unexpected supplies", id, v.LootReceipt, v.LastLootGear)
+					}
+				} else if v.LastLootGear == "" || len(v.LootReceipt) != 2 || v.LootReceipt[0] != "+18 gold" {
+					t.Fatal("missing equipment receipt", id, v.LootReceipt)
+				}
+				f = reloadOrders(t, f)
+				if f.useFacility(site, "") || !slices.Equal(f.LastLoot, v.LootReceipt) || f.LastLootGear != v.LastLootGear {
+					t.Fatal("changed receipt or repeated reward on reload", id)
+				}
+			}
+			pieces, coins := 1, 63
+			if gearSite != "altar" {
+				pieces, coins = 2, 75
+				opening++
+			}
+			f.warp(f.place("hermit").point)
+			if !f.questAction("quest:cache") || f.questAction("quest:cache") || f.Gold != gold+coins || f.Serial != serial+pieces || f.OpeningRolls != opening || len(f.Equipment) != pieces {
+				t.Fatalf("wrong total for seed %d: %d gold, %d items, %d opening rolls", f.Seed, f.Gold-gold, len(f.Equipment), f.OpeningRolls)
+			}
+			helm := f.Equipment[pieces-1]
+			if helm.Slot != "head" || helm.Rarity != "rare" || f.PaidQuests["cache"].GearID != helm.ID {
+				t.Fatal("wrong reward", helm)
+			}
+			t.Logf("seed %d, %d pieces, %d gold", f.Seed, pieces, coins)
+		})
+	}
+}
+
 func TestWatchSealLeads(t *testing.T) {
 	for _, id := range []string{"abbey", "cache", "altar", "crown", "strongbox", "reliquary"} {
 		t.Run(id, func(t *testing.T) {
@@ -282,6 +331,14 @@ func TestWatchChestInspections(t *testing.T) {
 				}
 				gold, serial, gear, opened := f.Gold, f.Serial, len(f.Equipment), f.Marks["chest"]
 				goods := maps.Clone(f.Goods)
+				coins, pieces := 18*loot, loot
+				if supply, ok := f.watchSupply(id); ok && loot != 0 {
+					coins, pieces = supply.Gold, 0
+					if goods == nil {
+						goods = map[string]int{}
+					}
+					goods[supply.Item] += supply.Amount
+				}
 				for attempt := range 2 {
 					v := pulse(f, fieldCommand{Action: "use:" + id})
 					check(i + 1)
@@ -291,7 +348,7 @@ func TestWatchChestInspections(t *testing.T) {
 					if f.anchor() != approach || len(v.Path) != 0 {
 						t.Fatal("moved to check chest", id)
 					}
-					if f.Refill[id] != 1 || f.Gold != gold+18*loot || f.Serial != serial+loot || len(f.Equipment) != gear+loot || f.Marks["chest"] != opened+loot || !maps.Equal(f.Goods, goods) {
+					if f.Refill[id] != 1 || f.Gold != gold+coins || f.Serial != serial+pieces || len(f.Equipment) != gear+pieces || f.Marks["chest"] != opened+loot || !maps.Equal(f.Goods, goods) {
 						t.Fatalf("%s attempt %d changed chest loot incorrectly: %s", id, attempt, v.Message)
 					}
 					if _, ok := f.siteAction(site); ok {

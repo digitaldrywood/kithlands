@@ -144,7 +144,11 @@ func TestFieldTreasures(t *testing.T) {
 		n := len(f.Equipment)
 		use(t, f, s.ID)
 		use(t, f, s.ID)
-		if len(f.Equipment) != n+1 {
+		if supply, ok := f.watchSupply(s.ID); ok {
+			if len(f.Equipment) != n || f.count(supply.Item) != supply.Amount {
+				t.Fatal("expected one-time supplies", s.ID)
+			}
+		} else if len(f.Equipment) != n+1 {
 			t.Fatal("expected one-time chest", s.ID)
 		}
 	}
@@ -270,6 +274,39 @@ func TestVaultChestReload(t *testing.T) {
 	}
 }
 
+func selectEquipmentSeed(t *testing.T, f *fieldSession, id string) {
+	t.Helper()
+	for f.Seed = 1; f.Seed <= 100; f.Seed++ {
+		if _, supply := f.watchSupply(id); !supply {
+			return
+		}
+	}
+	t.Fatal("no equipment seed for", id)
+}
+
+func TestWatchSupplyDistribution(t *testing.T) {
+	f := fresh(t)
+	gear := map[string]int{}
+	for f.Seed = 1; f.Seed <= 10000; f.Seed++ {
+		count := 0
+		for _, id := range []string{"abbey", "crown", "cache", "altar"} {
+			if _, supply := f.watchSupply(id); !supply {
+				count++
+				gear[id]++
+			}
+		}
+		if count != 1 {
+			t.Fatal("expected one equipment cache", f.Seed, count)
+		}
+	}
+	t.Log("equipment by site", gear)
+	for id, count := range gear {
+		if count < 2250 || count > 2750 {
+			t.Fatal("uneven distribution", id, count)
+		}
+	}
+}
+
 func TestExplorationCacheOrder(t *testing.T) {
 	f, g := fresh(t), fresh(t)
 	f.Seed, g.Seed = 29, 29
@@ -277,10 +314,15 @@ func TestExplorationCacheOrder(t *testing.T) {
 		f.useFacility(f.place(id), id)
 	}
 	g.Serial = 20
-	for i, id := range []string{"altar", "cache", "crown", "abbey"} {
+	for _, id := range []string{"altar", "cache", "crown", "abbey"} {
 		g.useFacility(g.place(id), id)
-		if g.Equipment[i].Rarity != f.Equipment[3-i].Rarity {
-			t.Fatal("opening order changed rarity", id)
+	}
+	if len(f.Equipment) != 1 || len(g.Equipment) != 1 || g.Equipment[0].Rarity != f.Equipment[0].Rarity || g.Equipment[0].Level != f.Equipment[0].Level || f.Gold != g.Gold {
+		t.Fatal("opening order changed equipment or gold")
+	}
+	for _, supply := range f.economy.Drops.WatchSupplies {
+		if f.count(supply.Item) != g.count(supply.Item) {
+			t.Fatal("opening order changed supplies", supply)
 		}
 	}
 }
@@ -299,6 +341,7 @@ func TestFixedTreasureLevels(t *testing.T) {
 			levels[hollowChest(d.ID)] = d.Detour.Level
 		}
 		for id, level := range levels {
+			selectEquipmentSeed(t, f, id)
 			site := f.place(id)
 			f.world.Patrols = append(f.world.Patrols, patrol{point: site.point, Level: 12})
 			f.warp(site.point)

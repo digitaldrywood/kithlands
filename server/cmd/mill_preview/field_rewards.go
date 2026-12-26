@@ -377,7 +377,13 @@ type repeatBossDrops struct {
 	GoldPercent int `json:"gold_percent"`
 }
 
+type watchSupply struct {
+	Site, Item   string
+	Amount, Gold int
+}
+
 type dropRules struct {
+	WatchSupplies            []watchSupply   `json:"watch_supplies"`
 	RepeatBoss               repeatBossDrops `json:"repeat_boss"`
 	CacheRarePercent         int             `json:"cache_rare_percent"`
 	VaultEpicPercent         int             `json:"vault_epic_percent"`

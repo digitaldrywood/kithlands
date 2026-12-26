@@ -373,6 +373,7 @@ func TestChestPickupReceipt(t *testing.T) {
 		}
 	}
 	f := fresh(t)
+	selectEquipmentSeed(t, f, "abbey")
 	f.warp(f.place("abbey").point)
 	v := f.step(fieldCommand{Action: "use:abbey"}, f.last)
 	checkChestEvent(t, v, f.place("abbey"), "0")
