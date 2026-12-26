@@ -490,6 +490,10 @@ func townsfolk(role: String, at: Vector3, talk_site := "") -> void:
 
 
 func _person(id: String, at: Vector3, variant: int, role: String, valley := false, outfit := "") -> void:
+	locals.append(resident(id, at, variant, role, valley, outfit))
+
+
+func resident(id: String, at: Vector3, variant: int, role: String, valley: bool, outfit := "") -> Dictionary:
 	var file := "hero" if id == "alden" else id
 	# Instantiation keeps the meshes but drops the scene reference. Keep one
 	# shared template alive as long as any resident of this ancestry is here.
@@ -526,25 +530,23 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	contact.material_override = _shadow
 	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rig.add_child(contact)
-	locals.append(
-		{
-			"template": template,
-			"contact": contact,
-			"origin": "" if valley else id,
-			"prop": carried,
-			"eyes": body.get_node("Cowl/Expression"),
-			"head_scale": body.get_node("Cowl").scale,
-			"hand": body.get_node("GloveR/WristR/Palm"),
-			"rig": rig,
-			"home": at,
-			"phase": fmod(absf(at.x * 0.31 + at.z), TAU),
-			"walking": variant == 2,
-			"body": body,
-			"role": style,
-			"close": false,
-			"greeted": -100.0
-		}
-	)
+	return {
+		"template": template,
+		"contact": contact,
+		"origin": "" if valley else id,
+		"prop": carried,
+		"eyes": body.get_node("Cowl/Expression"),
+		"head_scale": body.get_node("Cowl").scale,
+		"hand": body.get_node("GloveR/WristR/Palm"),
+		"rig": rig,
+		"home": at,
+		"phase": fmod(absf(at.x * 0.31 + at.z), TAU),
+		"walking": variant == 2,
+		"body": body,
+		"role": style,
+		"close": false,
+		"greeted": -100.0
+	}
 
 
 # Keep individual identities independent of spawn order, time and motion.

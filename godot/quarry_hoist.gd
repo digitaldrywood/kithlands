@@ -10,7 +10,12 @@ const RADIUS := .535
 const AXLE := Vector3(RADIUS, 3.9, 0.)
 const TRAVEL := 2.6
 const HITCH := 2.12
-const LAMP := Vector3(0., 1.107, .36)
+const LAMP := Vector3(-.67, 1.107, .55)
+const EXIT := 3.6
+const Pose := preload("res://pose.gd")
+
+var gate: MeshInstance3D
+var crew: Array[Dictionary] = []
 
 var cage: MeshInstance3D
 var wheel: MeshInstance3D
@@ -20,6 +25,7 @@ var _return: MeshInstance3D
 
 
 func mount(wood: Material) -> MeshInstance3D:
+	crew.clear()
 	_headframe()
 	for i in 16:
 		var start := X.rotated(Z, PI * i / 16.) * RADIUS
@@ -32,6 +38,11 @@ func mount(wood: Material) -> MeshInstance3D:
 	_lamp_housing()
 	cage = _batch(wood, frame)
 	_lamp(cage)
+	slab(Y * .5, Vector3(1.42, .119, .092), RUST)
+	for h in [.27, .44]:
+		slab(Y * (h - .09), Vector3(1.26, .144, .051), OAK)
+	gate = _batch(wood, cage)
+	gate.position = Y * .09 + Z * .55
 	_ballast()
 	counterweight = _batch(wood, frame)
 	beam(Vector3.ZERO, Y, .035, HEMP, .035, 6)
@@ -45,9 +56,49 @@ func mount(wood: Material) -> MeshInstance3D:
 	return frame
 
 
+func prepare(residents: Node3D, repaired: bool, waiting: bool) -> void:
+	if repaired and crew.is_empty():
+		for side in [-1., 1.]:
+			var entry: Dictionary = residents.resident("alden", cage.get_parent().position + X * side, 0, "Miner", true)
+			entry.prop.hide()
+			entry.rig.reparent(cage.get_parent(), false)
+			entry.rig.scale *= .73
+			crew.append(entry)
+	for entry in crew:
+		entry.rig.visible = repaired
+	set_lift(1. if repaired and not waiting else 0.)
+	set_exit(EXIT if repaired and not waiting else 0.)
+
+
+func set_exit(seconds: float) -> void:
+	gate.rotation.x = 1.83 * (smoothstep(0., .56, seconds) - smoothstep(2.72, EXIT, seconds))
+	for i in crew.size():
+		var entry := crew[i]
+		var rig: Node3D = entry.rig
+		var side := 2. * i - 1.
+		var t := seconds - .48 - i * .36
+		var travel := 2.25 * smoothstep(0., 2.65, t)
+		var spread := smoothstep(1., 2.25, travel)
+		var height := cage.position.y + .062 + .094 * smoothstep(.28, .56, travel)
+		height -= .14 * smoothstep(.63, 1.12, travel) + .416 * smoothstep(1.12, 1.61, travel)
+		rig.position = Vector3(side * (.29 + .68 * spread), height, travel - .08)
+		rig.rotation.y = side * (.68 * spread - 1.46 * smoothstep(2.26, 2.75, t))
+		var weight := smoothstep(0., .43, t) - smoothstep(2.2, 2.65, t)
+		Pose.traveler_pose(rig, seconds + entry.phase, PI + travel * TAU / .92, weight)
+
+
+func rest(point: Vector3) -> void:
+	if crew.is_empty() or not crew[0].rig.visible or point.distance_squared_to(cage.get_parent().position) > 625.:
+		return
+	for entry in crew:
+		Pose.traveler_pose(entry.rig, Time.get_ticks_msec() * .001 + entry.phase, PI, 0.)
+
+
 func set_lift(progress: float) -> void:
 	var rise := TRAVEL * clampf(progress, 0., 1.)
 	cage.position.y = .4 - TRAVEL + rise
+	if not crew.is_empty():
+		set_exit(0.)
 	wheel.rotation.z = -rise / RADIUS
 	counterweight.position = Vector3(2. * RADIUS, 3.66 - rise, 0.)
 	_fall.position = Y * (cage.position.y + HITCH)
@@ -132,15 +183,16 @@ func _carriage() -> void:
 			beam(base, base + Y * 1.75, .025, IRON, .025, 5)
 		for h in [.09, .59, 1.72]:
 			slab(edge + Y * h, Vector3(.116, .126, 1.2), IRON)
-			slab(Y * h + Z * side * .55, Vector3(1.42, .119, .092), IRON if h != .59 else RUST)
+			if side < 0. or h != .59:
+				slab(Y * h + Z * side * .55, Vector3(1.42, .119, .092), IRON if h != .59 else RUST)
 		for face in [-1., 1.]:
 			var corner: Vector3 = edge + Z * face * .55
 			beam(corner, corner + Y * 1.76, .058, IRON)
 			for h in [.21, .46, 1.61]:
 				var band: Vector3 = corner + Y * h
 				beam(band, band + Y * .077, .072, BRASS, .072, 6)
-		for h in [.27, .44]:
-			slab(Y * h + Z * side * .55, Vector3(1.26, .144, .051), OAK)
+	for h in [.27, .44]:
+		slab(Y * h - Z * .55, Vector3(1.26, .144, .051), OAK)
 	for i in 7:
 		var foot := Vector3((i - 3) * .162, .07, -.55)
 		beam(foot, foot + Y * 1.68, .022, "293338", .022, 5)

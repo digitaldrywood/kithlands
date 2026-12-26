@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Coming up from the quarry
+
+Linn’s missing shift now [rides the cage](proofs/expedition-rescue-jIZhNfRj/mid.webp). The [front rail folds into a ramp](proofs/expedition-rescue-jIZhNfRj/ramp.webp) and two miners walk off in sequence. [After the rescue](proofs/expedition-rescue-jIZhNfRj/crew.webp) and [after reload](proofs/expedition-rescue-jIZhNfRj/resume.webp) the miners stay beside the shaft. Reduced motion skips directly to the landing. The [portrait viewport](proofs/expedition-rescue-jIZhNfRj/portrait.jpg) leaves one worker behind the tracker at this camera angle.
+
+The terrain test covered the ride, exit, interrupted motion, reset and reload across a run checking 291,741 surface positions. The exported scene check decoded all 47 scenes. Run node client/e2e/expedition-council.mjs 26324 alden --hoist with --keyboard or --portrait against that staged build. Both passed, as did nine headless Mac origin checks and a post-install creation and reload.
+
 ## December 26 · Comparing the crossings
 
 Eligible trios can now inspect the level 3 party route from either of Warden Elin’s level 1 campaign quests. [The solo pin](proofs/expedition-fork-YdWQ0bRC/mouse-solo-pin.webp) stays in place while [the other page](proofs/expedition-fork-YdWQ0bRC/mouse-party-preview.webp) shows the two patrols and the option to fight them together. Reading the page sends no travel or acceptance command. The links disappear after the party accepts the harder quest. Finished work and quests ready to hand in are excluded.

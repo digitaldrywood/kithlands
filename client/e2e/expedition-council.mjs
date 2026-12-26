@@ -2062,6 +2062,8 @@ async function run() {
       await shot("mid");
       await page.waitForTimeout(2300);
       await shot("raised");
+      await page.waitForTimeout(3200);
+      await shot("crew");
       await page.reload({ waitUntil: "commit" });
       await page
         .locator("#arrival")

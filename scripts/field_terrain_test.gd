@@ -291,14 +291,32 @@ func _check_starfall(world: Dictionary, scenery: Node) -> void:
 		if not is_equal_approx(rope.position.y + rope.scale.y, 3.9):
 			push_error("Hoist rope missed the wheel")
 			failed = true
+	if lift.crew.size() != 2 or not is_equal_approx(lift.crew[0].rig.position.y, -.838):
+		push_error("The missing shift did not ride the cage")
+		failed = true
+	motion.custom_step(2.8)
+	if lift.gate.rotation.x < 1.8 or lift.crew[0].rig.position.z <= lift.crew[1].rig.position.z:
+		push_error("Miners failed to cross the ramp in sequence")
+		failed = true
 	region.still_apparatus = true
 	region._refresh_line([])
 	if motion.is_valid() or not is_equal_approx(lift.cage.position.y, .4):
 		push_error("Reduced motion failed to finish the lift")
 		failed = true
 	region.still_apparatus = false
+	var survivor: Node3D = lift.crew[0].rig
+	var landing := survivor.position
+	if landing.z < 2. or not is_zero_approx(landing.y) or not is_zero_approx(lift.gate.rotation.x):
+		push_error("Reduced motion stranded a worker")
+		failed = true
 	region._refresh_line([{"id": "mine"}])
+	if survivor.visible:
+		push_error("Reset left the rescued shift above ground")
+		failed = true
 	region._refresh_line(cleared)
+	if lift.crew.size() != 2 or not survivor.visible or not survivor.position.is_equal_approx(landing):
+		push_error("Reload lost or duplicated the shift")
+		failed = true
 	if region._lift_waiting or not is_equal_approx(lift.cage.position.y, .4):
 		push_error("Reload replayed the lift")
 		failed = true

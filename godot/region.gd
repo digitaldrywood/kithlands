@@ -879,6 +879,8 @@ func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
 	if _apiary and point.distance_squared_to(_apiary.position) < 20. * 20.:
 		_apiary.swarm.pollinate(Time.get_ticks_msec() * .001)
 	residents.follow(point, _sky.current == 2, visitors)
+	if not still_apparatus and not (_lift_motion and _lift_motion.is_valid()):
+		_hoist.rest(point)
 	if refuge_school:
 		refuge_school.follow()
 	if _active_land and is_instance_valid(_hall):
@@ -987,17 +989,18 @@ func _refresh_line(rows: Array, receipt = null) -> void:
 			if _lift_motion and _lift_motion.is_valid():
 				_lift_motion.kill()
 			_lift_waiting = repaired and receipt != null and receipt.get("selected") == "mine" and receipt.get("solved", false)
-			_hoist.set_lift(1. if repaired and not _lift_waiting else 0.)
+			_hoist.prepare(residents, repaired, _lift_waiting)
 		break
 	if still_apparatus and (_lift_waiting or (_lift_motion and _lift_motion.is_valid())):
 		if _lift_motion:
 			_lift_motion.kill()
 		_lift_waiting = false
-		_hoist.set_lift(1.)
+		_hoist.prepare(residents, true, false)
 	elif _lift_waiting and receipt == null:
 		_lift_waiting = false
 		_lift_motion = _hoist.cage.create_tween()
 		_lift_motion.tween_method(_hoist.set_lift, 0., 1., 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_lift_motion.tween_method(_hoist.set_exit, 0., _hoist.EXIT, _hoist.EXIT)
 
 
 func shaft_tones(receipt: Dictionary) -> Array[float]:
