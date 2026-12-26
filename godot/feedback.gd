@@ -291,7 +291,7 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 func _warn(cue: String, at: Vector2) -> void:
 	var before := voices
 	match cue:
-		"bolt", "scatter", "hoist", "rockfall", "briar_fire", "echo":
+		"bolt", "scatter", "hoist", "rockfall", "briar_fire", "echo", "rigging_echo":
 			var key := "warning_" + cue
 			if not sounds.has(key):
 				sounds[key] = _warning_voice(cue)
@@ -342,6 +342,12 @@ func _warning_voice(cue: String) -> AudioStreamWAV:
 				tone = (rumble * 3. + sin(TAU * bounce * (161. - 370. * bounce))) * exp(-12. * bounce)
 			"briar_fire":
 				tone = (1.8 * rumble + .4 * noise + .46 * sin(TAU * t * (310. + 630. * t))) * (.45 + t)
+			"rigging_echo":
+				var pulse := fmod(t, .2)
+				var phase := TAU * pulse * (1760. - 2930. * pulse)
+				var chirp := sin(phase) + .3 * sin(phase * 2.01)
+				var tail := sin(TAU * pulse * 587.) * .4
+				tone = (chirp * exp(-22. * pulse) + tail * exp(-9. * pulse)) * smoothstep(0., .004, pulse) * (1. - smoothstep(.17, .2, pulse)) * exp(-2.6 * t)
 			"echo":
 				var beat := fmod(t, .30)
 				var phase := TAU * beat * (294. - 380. * beat)
@@ -718,6 +724,8 @@ func rupture(hit: Dictionary) -> void:
 			play_effect("breaker", at, -4., .68)
 		"dive":
 			play_effect("wings", at, -3., .81)
+		"rigging_echo":
+			play_effect("briar", at, -4., 1.)
 		"howl":
 			play_effect("bark", at, -3., .76)
 		"vent_pulse":

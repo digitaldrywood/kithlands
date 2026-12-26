@@ -138,7 +138,7 @@ func _check_guardian_phases() -> void:
 	for phase in [
 		["acid", 1], ["surge", 3], ["undertow", 3], ["choir", 7], ["forge", 8], ["keel", 9],
 		["briar", 10], ["briar_fire", 11], ["briar_frost", 12], ["briar_swarm", 13],
-		["toll", 14], ["toll_shards", 15], ["toll_final", 16], ["unknown", 0], ["acid", 1]
+		["toll", 14], ["toll_shards", 15], ["toll_final", 16], ["dive", 6], ["rigging_echo", 20], ["unknown", 0], ["acid", 1]
 	]:
 		cast.windup_cue = phase[0]
 		actor.telegraph(cast)
@@ -253,7 +253,7 @@ func _run() -> void:
 		if not p.is_finite() or r > 1.001 or r < .4:
 			check(false, "Outside collar footprint " + str(p))
 			break
-	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "vent_pulse", "surge", "acid", "rockfall", "lantern", "dive", "howl", "bolt", "scatter"]
+	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "briar_swarm", "vent", "vent_pulse", "surge", "acid", "rockfall", "lantern", "dive", "howl", "rigging_echo", "bolt", "scatter"]
 	labels.append_array(Wave.TOLL.TYPES.keys())
 	labels.append_array(Wave.WAVES.keys())
 	labels.append_array(Wave.LEVIES.keys())
@@ -284,9 +284,10 @@ func _run() -> void:
 				check(release.mesh.get_surface_count() == 1, "Extra bell draw")
 				check(release.mesh.get_faces().size() == 3024 * 3, "Unexpected bell geometry")
 				check(paint.get_shader_parameter("peal") == Wave.TOLL.TYPES[label], "Wrong bell phase")
-			elif label in ["dive", "howl"]:
+			elif label in ["dive", "howl", "rigging_echo"]:
 				check(release.mesh == original and paint.shader == Wave.POUNCE, "Missing " + label)
 				check(paint.get_shader_parameter("wolf") == (label == "howl"), "Wrong predator")
+				check(paint.get_shader_parameter("resounding") == (label == "rigging_echo"), "Wrong echo")
 			elif label in ["rockfall", "vent_pulse", "lantern", "bolt", "scatter"]:
 				check(paint.get_shader_parameter("volley") == ["bolt", "scatter"].find(label) + 1, "Wrong volley release")
 				check(paint.get_shader_parameter("lantern") == (label == "lantern"), "Wrong lantern release")

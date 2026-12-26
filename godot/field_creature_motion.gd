@@ -20,6 +20,8 @@ var _climb := 0.
 var _fold := 0.
 var _climb_goal := 0.
 var _fold_goal := 0.
+var _cry_goal := 0.
+var _cry := 0.
 var _recede := 0.
 var _effort := -1.
 var _cycle := 0.
@@ -521,6 +523,7 @@ func _bound_step(forward: float, dt: float) -> void:
 
 
 func prepare_dive(info: Dictionary, reduced: bool) -> void:
+	_cry_goal = 0.
 	var duration := float(info.get("duration", 0.))
 	var left := float(info.get("remaining", 0.))
 	if duration <= 0. or left <= 0. or info.get("radius", 0.) <= 0. or stun_left > 0.:
@@ -529,6 +532,13 @@ func prepare_dive(info: Dictionary, reduced: bool) -> void:
 		return
 	var progress := clampf(1. - left / duration, 0., 1.)
 	var weight := .32 if reduced else 1.
+	if info.get("windup_cue") == "rigging_echo":
+		_climb_goal = 0.
+		_fold_goal = 0.
+		var elapsed := maxf(0., duration - left)
+		var call := sin(PI * minf(1., fmod(elapsed, .2) / .18)) if elapsed < .6 else 0.
+		_cry_goal = weight * maxf(call, smoothstep(.62, .97, progress))
+		return
 	_climb_goal = smoothstep(0., .48, progress) * (1. - smoothstep(.72, 1., progress)) * weight
 	_fold_goal = smoothstep(.55, .92, progress) * weight
 
@@ -649,6 +659,7 @@ func advance(
 	if kind == "bat":
 		_climb = lerpf(_climb, _climb_goal, 1. - exp(-dt * 14.))
 		_fold = lerpf(_fold, _fold_goal, 1. - exp(-dt * 19.))
+		_cry = lerpf(_cry, _cry_goal, 1. - exp(-dt * 24.))
 	if kind == "wolf":
 		_howl = lerpf(_howl, _howl_goal, 1. - exp(-dt * (13. if stun_left > 0. else 8.)))
 		_brush = tail_turn(_brush, turn, dt, .095)
@@ -764,9 +775,9 @@ func advance(
 				- hit * (.37 if elite else .28)
 				+ _opening * .124
 			)
-			var gape := maxf(.14 * _climb + .51 * _fold, .29 * _opening + .38 * hit)
+			var gape := maxf(.14 * _climb + .51 * _fold, maxf(.29 * _opening + .38 * hit, .54 * _cry))
 			_parts.Mandible.rotation.x = gape * (1. - stagger)
-			var listen := .17 * sin(phase * 2.3) + .21 * _opening
+			var listen := .17 * sin(phase * 2.3) + .21 * _opening + .25 * _cry
 			var flatten := .39 * hit + .17 * motion + .34 * _fold + .46 * stagger
 			_parts.PinnaL.rotation = Vector3(
 				-flatten, listen, .18 * sin(phase * 3.) - .16 * _opening
@@ -776,7 +787,7 @@ func advance(
 			)
 			# Rotate around the chest instead of the point on the floor below.
 			var dip := hit * .38 - _opening * .19 - .27 * flinch
-			dip += .39 * _fold - .21 * _climb + .24 * stagger
+			dip += .39 * _fold - .21 * _climb + .24 * stagger - .22 * _cry
 			dip = lerpf(dip, .61 + .03 * sin(phase * 5.) + .06 * flinch, landed)
 			body.rotation.x = dip
 			body.position.z = -.74 * sin(dip)
@@ -1417,6 +1428,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_fold = 0.
 	_climb_goal = 0.
 	_fold_goal = 0.
+	_cry_goal = 0.
+	_cry = 0.
 	stun_left = 0.
 	_restart_time = .08
 	_second_step = .122

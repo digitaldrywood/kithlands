@@ -104,10 +104,11 @@ func release(hit: Dictionary, ground, reduced: bool, enemies: Array = []) -> Twe
 	var paint := ShaderMaterial.new()
 	# The next warning can begin while this release is fading.
 	paint.render_priority = -1
-	if hit.label in ["dive", "howl"]:
+	if hit.label in ["dive", "howl", "rigging_echo"]:
 		mesh = breaker()
 		paint.shader = POUNCE
 		paint.set_shader_parameter("wolf", hit.label == "howl")
+		paint.set_shader_parameter("resounding", hit.label == "rigging_echo")
 	elif hit.label in ["rockfall", "vent_pulse", "lantern", "bolt", "scatter"]:
 		mesh = rubble()
 		paint.shader = ROCKFALL

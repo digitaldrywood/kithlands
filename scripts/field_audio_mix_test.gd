@@ -207,7 +207,7 @@ func _warnings(fx: Feedback) -> void:
 		"aoe_x":-1., "aoe_z":2., "radius":3., "remaining":1.4}
 	var scene := {"party":[{"id":"a", "x":0., "z":0.}], "leader":0, "target":"trap",
 		"combat":true, "enemies":[foe]}
-	for cue in ["hoist", "rockfall", "bolt", "scatter", "briar_fire", "echo"]:
+	for cue in ["hoist", "rockfall", "bolt", "scatter", "briar_fire", "echo", "rigging_echo"]:
 		foe.cast = cue
 		foe.windup_cue = "" if cue == "echo" else cue
 		foe.follow_up = cue == "echo"
@@ -338,7 +338,7 @@ func _run() -> void:
 	captures.Effects.clear_buffer()
 	fx.play_effect("clack")
 	await _listen("mantis", "Effects", .94)
-	for motion in ["vent", "vent_pulse", "surge", "acid", "rockfall", "dive", "howl", "choir", "forge", "keel"]:
+	for motion in ["vent", "vent_pulse", "surge", "acid", "rockfall", "dive", "rigging_echo", "howl", "choir", "forge", "keel"]:
 		captures.Effects.clear_buffer()
 		fx.rupture({"label": motion, "x": 0., "z": 0.})
 		await _listen(motion, "Effects", 1.3)

@@ -6,6 +6,7 @@ uniform vec4 shelf;
 uniform vec4 bounds;
 uniform bool reduced;
 uniform bool wolf;
+uniform bool resounding;
 varying vec2 floor_pos;
 varying vec2 local;
 varying float life;
@@ -22,7 +23,7 @@ void vertex() {
 		life = clamp((t - .17 * seed) / (.49 + .32 * fleck), 0., 1.);
 		vec2 travel = axis * (.16 + .69 * life) * (.67 + .32 * seed);
 		if (wolf) travel.y += .28 * life;
-		else travel.y *= .57;
+		else if (!resounding) travel.y *= .57;
 		VERTEX = vec3(travel.x, .073 + 4. * life * (1. - life) * (.12 + .53 * seed * seed), travel.y);
 		vec2 p = UV * 2. - 1.;
 		float angle = a + (wolf ? 6. : 1.4) * life;
@@ -50,6 +51,17 @@ void fragment() {
 		float cut = abs(p.x + .24 * p.y) + abs(p.y);
 		ALBEDO = mix(dark, light, clamp(fleck + .22 * p.x, 0., 1.));
 		ALPHA = (1. - smoothstep(.63, 1., cut)) * sin(PI * life) * fade;
+	} else if (resounding) {
+		float r = length(local);
+		float lead = .19 + 1.32 * (1. - (1. - life) * (1. - life));
+		float band = clamp(round((lead - r) / .23), 0., 2.);
+		float gap = abs(r - lead + .23 * band);
+		float aa = clamp(fwidth(r), .004, .03);
+		float core = 1. - smoothstep(.013, .024 + aa, gap);
+		float glow = exp(-374. * gap * gap);
+		float gleam = .5 + .5 * cos(34. * local.x + 16. * local.y - 5. * life);
+		ALBEDO = mix(vec3(.54, .18, 1.2), vec3(1.48, 1.14, .72), core * (.69 + .31 * gleam));
+		ALPHA = fade * (.55 * glow + .43 * core) * smoothstep(.03, .19, r) * (1. - smoothstep(.93, 1., r));
 	} else {
 		float x = abs(local.x);
 		float z = local.y;

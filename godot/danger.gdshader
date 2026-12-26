@@ -103,7 +103,7 @@ void fragment() {
 		ink = mix(ink, mix(vec3(.04, .005, .02), light, glyph), border);
 		opacity = max(opacity, border);
 	}
-	if ((pattern == 3 || pattern == 4 || pattern == 6 || guardian) && !follow_up && !rebound && !arrival) {
+	if ((pattern == 3 || pattern == 4 || pattern == 6 || pattern == 20 || guardian) && !follow_up && !rebound && !arrival) {
 		float distance_to_wave = abs(d - charge * .94);
 		float shadow = 1. - smoothstep(.045, .06 + aa, distance_to_wave);
 		float contrast = shadow * (1. - edge);
@@ -111,6 +111,24 @@ void fragment() {
 		ink = mix(ink, vec3(.036, .009, .024), contrast);
 		opacity = max(opacity, max(.38 + .19 * rising, contrast));
 		wave = 1. - smoothstep(.018 - .35 * aa, .024 + .55 * aa, distance_to_wave);
+	}
+	if (pattern == 20 && !follow_up && !rebound && !arrival) {
+		vec2 p = abs(UV * 2. - 1.);
+		float axis = min(p.x, p.y);
+		float seam = abs(p.x - p.y) * .707107;
+		float band = clamp(round((d - .54) / .125), 0., 2.);
+		float taper = smoothstep(.035, .23, seam);
+		float crest = abs(d - .54 - .125 * band) - .024 * taper;
+		float arc = max(crest, .071 + .04 * (2. - band) - seam);
+		float star = min(seam + abs(d - .68) * .29 - .052, axis + abs(d - .66) * .18 - .039);
+		float note = min(arc, star);
+		float key = 1. - smoothstep(.025 - aa, .025 + aa, note);
+		float lit = 1. - smoothstep(-aa, aa, note);
+		light = vec3(1., .85, .49);
+		vec3 chime = mix(vec3(.64, .44, 1.), vec3(1., .94, .71), rising);
+		ink = mix(ink, mix(vec3(.035, .006, .079), chime, lit), key);
+		opacity = max(opacity, key);
+		wave *= 1. - key;
 	}
 	if (pattern == 6 && !follow_up && !rebound && !arrival) {
 		vec2 p = abs(UV * 2. - 1.);

@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -481,12 +482,18 @@ func TestRiggingEcho(t *testing.T) {
 		wolf := f.foe("ravens")
 		wolf.HP, wolf.Respawn = 0, 30
 		f.Shield = 3
+		if cue := f.frame(false).Enemies[i].WindupCue; cue != "dive" {
+			t.Fatal("unexpected opening cue", cue)
+		}
 		f.advanceFoe(i, e.Remaining+.01)
+		if cue := f.frame(false).Enemies[i].WindupCue; cue != "rigging_echo" {
+			t.Fatal("missing echo cue after a block", cue)
+		}
 		f = reloadOrders(t, f)
 		e = &f.Foes[i]
 		v := f.frame(false)
-		if e.Cast != "Rigging echo" || e.Remaining <= f.Shield || e.Radius <= f.currentPatrol(i).Opener.Radius || (point{e.AOEX, e.AOEZ}) != center || v.Enemies[i].CastWarning == "" {
-			t.Fatal("missing widening echo after a block", e.fieldCast, v.Enemies[i].CastWarning)
+		if e.Cast != "Rigging echo" || e.Remaining <= f.Shield || e.Radius <= f.currentPatrol(i).Opener.Radius || (point{e.AOEX, e.AOEZ}) != center || v.Enemies[i].CastWarning == "" || v.Enemies[i].WindupCue != "rigging_echo" {
+			t.Fatal("missing widening echo after reload", e.fieldCast, v.Enemies[i].CastWarning, v.Enemies[i].WindupCue)
 		}
 		m := v.Party[tank]
 		if m.ImpactGuarded || m.ImpactDamage <= 0 || m.DodgeExit == nil {
@@ -512,6 +519,11 @@ func TestRiggingEcho(t *testing.T) {
 		waitFor(t, f, func() bool { return !liveBlast(e) })
 		if lost := hp - f.Progress.HP[tank]; lost != want || liveBlast(e) {
 			t.Fatal("unexpected echo result", move, lost, want, e.fieldCast)
+		}
+		if !slices.ContainsFunc(f.events, func(event fieldEvent) bool {
+			return event.Kind == "rupture" && event.Actor == e.ID && event.Label == v.Enemies[i].WindupCue && event.Radius == v.Enemies[i].Radius && (point{event.X, event.Z}) == center
+		}) {
+			t.Fatal("echo release did not match warning", move, f.events)
 		}
 	}
 }

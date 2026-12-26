@@ -101,6 +101,14 @@ const groundSpells = [
     label: "acid",
   },
   {
+    fixture: ["TestRiggingEcho", "KITHLANDS_ECHO_SAVE"],
+    kind: "bat",
+    actor: "ferry",
+    cast: "Rigging echo",
+    label: "rigging_echo",
+    flag: "rigging-echo",
+  },
+  {
     fixture: ["TestDiveFixture", "KITHLANDS_DIVE_FIXTURE"],
     kind: "bat",
     cast: "Diving strike",
@@ -1684,6 +1692,10 @@ try {
       }
     }
     if (groundSpell.flag === "rush") assert.equal(warning.travel, 0.64);
+    if (groundSpell.flag === "rigging-echo") {
+      assert.equal(warning.effect, groundSpell.label);
+      assert.equal(warning.radius, 3.1);
+    }
     if (groundSpell.opener) {
       assert.equal(warning.actor, groundSpell.actor);
       if (groundSpell.habitat)

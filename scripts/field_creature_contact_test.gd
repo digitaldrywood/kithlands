@@ -1292,6 +1292,13 @@ func _dive(rate: int, quiet: bool, ferry := false) -> void:
 			_project(bat, bat.shadow.material_override)
 	_check(absf(bat.rig.position.y - .04) < .001 and absf(bat.body.rotation.x) < .001, "Dive recovery")
 	_check(jaw.rotation.x < .001, "Jaw did not relax after dive")
+	if ferry:
+		record.merge({"cast": "Rigging echo", "windup_cue": "rigging_echo", "radius": 3.1, "duration": 3.4, "remaining": .12}, true)
+		bat.update(record, true, 2., Vector3.BACK)
+		for tick in rate:
+			bat._process(1. / rate)
+		_check(jaw.rotation.x > .48 * strength and bat.body.rotation.x < -.18 * strength, "Echo call pose")
+		_check(absf(bat.rig.position.y - .04) < .001, "Echo repeated the dive")
 	record = arrival
 	record.remaining = duration * .5
 	bat.update(record, true, 2., Vector3.BACK)

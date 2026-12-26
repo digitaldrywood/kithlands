@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 26 · Calling across the jetty
+
+Rigging echo now has a rising bat call, jaw motion, four compass marks and expanding rings. Compare the [Mac warning](proofs/expedition-echo3050-vbDtfkHN/echo.webp) and [impact](proofs/expedition-echo3050-vbDtfkHN/impact.webp) with the [browser sequence](proofs/expedition-echo3050-vbDtfkHN/web.webp) and [touch dodge](proofs/expedition-echo3050-vbDtfkHN/touch.webp). Both expedition-party-battle --rigging-echo cases passed with --windup and --dodge --touch. All nine Mac creation and reload cases passed, as did TestRiggingEcho, field audio, mix, rupture and creature contact checks, client tests, client build, data validation and balance simulation.
+
 ## December 26 · Who takes the next hit after Guard
 
 When the focused enemy is pursuing the frontliner under Guard, the server projects its threat to the end of the effect. The warning names the current and projected targets only if the lead will change. Moving behind cover, another hit or a heal can change that prediction. The forecast stops during committed casts and stuns.

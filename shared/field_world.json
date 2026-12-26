@@ -187,7 +187,7 @@
       "opener":{"name":"Reed volley","warning":"Dodge the volley to expose the thief.","windup":1.85,"radius":1.85,"reach":8,"recovery":1.5}},
     {"id":"ferry","kind":"bat","bonusHP":16,"x":14,"z":37.1,"to_x":14,"to_z":43,"level":4,"group":"ferry_bank",
       "opener":{"name":"Rigging dive","nextAttack":1.35,"followOnBlock":true,"warning":"Spread out. Even a blocked dive triggers an echo.","crowdPower":3,"impact":4,"windup":1.5,"radius":2.6,"reach":8,"travel":0.65,"landing":1.45,"recovery":1.6},
-      "followUp":{"name":"Rigging echo","warning":"Leave the wider ring before the echo hits.","impact":4,"windup":3.4,"radius":3.1}},
+      "followUp":{"name":"Rigging echo","cue":"rigging_echo","warning":"Leave the wider ring before the echo hits.","impact":4,"windup":3.4,"radius":3.1}},
     {"id":"ravens","kind":"wolf","x":11.5,"z":36,"to_x":19,"to_z":36,"level":3,"group":"ferry_bank",
       "opener":{"name":"Bank rush","nextAttack":1.15,"warning":"Sidestep the wolf. Keep moving if the bat dives.","windup":1.3,"radius":1.55,"reach":6,"travel":0.48,"landing":1.45,"recovery":1.35}},
     {"id":"cove","kind":"goblin","x":-22,"z":50,"to_x":-22,"to_z":58,"level":5},
