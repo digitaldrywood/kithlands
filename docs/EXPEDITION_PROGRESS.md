@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Checking gear before Crownwater
+
+At camp, open Journal → Rescue after accepting the voyage. [Review upgrades in Bags](proofs/expedition-departure-59x3X87U/native.webp) counts pieces with a net gain and no loss using the same comparisons as Better. Two pieces can compete for one slot, so this is a count of choices. Selecting an item does not equip it. Leaving [Inspect gear](proofs/expedition-departure-59x3X87U/inspect.webp) restores [the same selection](proofs/expedition-departure-59x3X87U/resume.webp) if it still qualifies. Back to Rescue keeps the voyage booked and leaves departure to the player.
+
+In a copy of the slower seed 2048 campaign at camp after the nine first contracts, Sol, Vara and Oren had 16 candidates. Equipping Oren’s Briarhook left 15 and the next item appeared in Better. The [desktop return](proofs/expedition-departure-59x3X87U/back.webp) and [portrait browser](proofs/expedition-departure-59x3X87U/touch.webp) used separate saves. Chrome emulated touch at 820 × 1180. Physical tablet checks remain open.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_bag_navigation_test.gd" and repeat for field_journal_test.gd, field_finds_test.gd and field_satchel_compare_test.gd. These cover stale links in combat, tradeoffs, changing lists, inspection, restoring normal bag navigation and paging to the start of a quest. The packaged web test decoded 47 scenes and 1,772 surfaces.
+
 ## December 26 · What the watch left behind
 
 The three Vale stops at the Reliquary, Smuggler’s silver and Watchman’s hoard used to pay four pieces and 99 gold including Tor’s rare helm. The four outdoor sites now share one gear roll per world. A fresh three-stop route pays 63 or 75 gold and either the helm alone or the helm plus a chest item. The other sites hold six gold and two local materials. Opening order cannot move the gear. Existing items, claimed lids, seal inspections, vault chests and homeland lessons keep their behavior. An older partial save may already have opened the site selected for equipment.

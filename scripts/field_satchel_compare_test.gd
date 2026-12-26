@@ -46,6 +46,12 @@ func _run() -> void:
 		"party":[{"name":"Mira","role":"Healer","hero_id":"mira"},{"name":"Alden","role":"Tank","hero_id":"alden"}]
 	}
 	bag.refresh(frame)
+	bag.show_page("bag", "departure")
+	bag.secondary.pressed.emit()
+	check(bag.page == "equipment" and orders.is_empty(), "Inspect a departure upgrade")
+	bag.handle_escape()
+	check(bag.page == "bag" and bag.category == 6 and bag.selection == "bag/gear-2", "Restore departure selection")
+	check(bag.shortcut.text == "Back to Rescue" and orders.is_empty(), "Keep voyage return after inspection")
 	bag.show_page("bag")
 	bag._filter(6) # Better
 	check(bag.selection == "bag/gear-2" and bag.action.text == "Equip Alden", "active wearer")

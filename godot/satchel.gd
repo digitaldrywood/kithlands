@@ -119,6 +119,8 @@ var compare := Button.new()
 var pair := {}
 var bag_selection := ""
 var bag_filter := 0
+var departure_review := false
+var departure_item := ""
 var rows: Dictionary = {}
 var items: Dictionary = {}
 
@@ -367,7 +369,9 @@ func _perform(alternate: bool) -> void:
 		return
 	if id == "inspect" and items.has(selection):
 		var record: Dictionary = items[selection]
+		var previous := selection if departure_review else ""
 		show_page("equipment")
+		departure_item = previous
 		equipment.open_item(record)
 		return
 	if id == "review" or id == "review_scrap":
@@ -465,7 +469,10 @@ func show_storage(index: int) -> void:
 
 
 func _open_shortcut() -> void:
-	if page in ["shop", "party"]:
+	if departure_review:
+		show_page("quests")
+		_filter(Journal.Tab.RESCUE, "quests/confluence")
+	elif page in ["shop", "party"]:
 		stable_requested.emit()
 	elif page == "bag":
 		show_page("equipment")
@@ -873,7 +880,9 @@ func _navigation(expanded: bool) -> void:
 	var mount_preview: bool = page == "party" and not state.get("mount", {}).is_empty()
 	shortcut.visible = compact_bag or not expanded and (page in ["bag", "craft"] or stable_here or mount_preview)
 	shortcut.disabled = mount_preview and state.get("combat", false)
-	if mount_preview:
+	if departure_review:
+		shortcut.text = "Back to Rescue"
+	elif mount_preview:
 		shortcut.text = "Leader’s mount"
 	else:
 		shortcut.text = "Stable" if stable_here else "Bags & vault" if page == "bag" else "Learn to gather"
@@ -918,6 +927,12 @@ func handle_escape() -> void:
 		company.options.grab_focus()
 		return
 	if page == "equipment" and equipment.dismiss_panel():
+		return
+	if page == "equipment" and departure_item:
+		var previous := departure_item
+		show_page("bag", "departure")
+		if items.has(previous):
+			_focus_gear(previous)
 		return
 	if report.visible:
 		_toggle_capacity()
@@ -1126,9 +1141,11 @@ func show_page(id: String, destination := "") -> void:
 	if not visiting_seller:
 		notebook.seller = ""
 		notebook.supply = ""
-	if compact_bag:
+	if compact_bag and not departure_review:
 		bag_selection = selection
 		bag_filter = category
+	departure_item = ""
+	departure_review = id == "bag" and destination == "departure"
 	if not visible or id not in ["bag", "equipment"]:
 		pair.clear()
 	crafted_id = ""
@@ -1160,6 +1177,8 @@ func show_page(id: String, destination := "") -> void:
 		_filter(2, party_key, spellbook)
 	elif page == "party" and not powers:
 		_filter(0, party_key)
+	elif departure_review:
+		_filter(6)
 	elif compact_bag and not bag_selection.is_empty():
 		_filter(bag_filter, bag_selection)
 		_focus_gear(bag_selection)
@@ -1299,7 +1318,7 @@ func refresh(data: Dictionary) -> void:
 	if visible:
 		# An equip can remove the selected piece from Better, Packs or Worn.
 		# Follow the server's confirmed change before the list picks another row.
-		if page == "bag" and category and items.get(selection, {}).get("slot"):
+		if page == "bag" and category and not (departure_review and category == 6) and items.get(selection, {}).get("slot"):
 			var old: Dictionary = items[selection]
 			for item in _array("inventory"):
 				if item.id == old.id and item.equipped != old.equipped and not _include(item):
@@ -1609,8 +1628,8 @@ func _select(key: String) -> void:
 		notebook.history.clear()
 		notebook.expanded = ""
 		review_ids = ""
-		lore.scroll_to_line(0)
 		_update()
+		lore.get_v_scroll_bar().set_deferred("value", 0.)
 
 
 func _update() -> void:

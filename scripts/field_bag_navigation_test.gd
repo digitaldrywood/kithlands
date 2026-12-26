@@ -114,6 +114,7 @@ func _run() -> void:
 	items.erase(bag.items[selected])
 	bag.refresh(bag.state)
 	check(bag.selection != selected and not bag.rows.has(selected), "Discard missing selection")
+	_check_departure()
 	_check_chapters()
 	await _check_journal_keys()
 	await _check_craft_keys()
@@ -249,6 +250,49 @@ func _check_craft_keys() -> void:
 		root.push_input(typed)
 		await process_frame
 	check(bag.craft_search.text == "tonic" and bag.items.size() == 14, "Retype after no matches")
+
+
+func _check_departure() -> void:
+	var saved: Dictionary = bag.state.duplicate(true)
+	var entry := {
+		"id": "confluence", "name": "Crownwater Rescue", "level": 10,
+		"available": true, "accepted": true, "active": false, "done": false,
+		"action": "frontier:go", "label": "Depart for Crownwater",
+		"objective": "Depart", "progress": "0 / 18", "description": "", "reward": "", "checkpoint": "",
+		"cancel": "frontier:cancel:rescue"
+	}
+	bag.state.frontier = entry
+	var first: Dictionary = bag.state.inventory[0]
+	var second: Dictionary = bag.state.inventory[1]
+	first.change = {"armor": 2, "power": -1}
+	second.change = {"armor": 2, "loss": "Willow"}
+	bag.show_page("quests")
+	bag._filter(bag.Journal.Tab.RESCUE)
+	check(not bag.lore.text.contains("review_departure"), "Exclude tradeoffs")
+	first.change = {"ward": 1}
+	bag.refresh(bag.state)
+	check(bag.lore.text.contains("Review 1 upgrade in Bags"), "Show a single upgrade")
+	bag.state.combat = true
+	bag.lore.meta_clicked.emit("review_departure")
+	check(bag.page == "quests", "Ignore a stale link in combat")
+	bag.state.combat = false
+	second.change = {"haste": 1}
+	bag.refresh(bag.state)
+	check(bag.lore.text.contains("Review 2 upgrades in Bags"), "Count available upgrades")
+	bag.lore.meta_clicked.emit("review_departure")
+	check(bag.page == "bag" and bag.category == 6 and bag.items.size() == 2, "Show only better items")
+	first.erase("change")
+	bag.refresh(bag.state)
+	check(bag.items.size() == 1 and bag.selection == "bag/" + second.id, "Stay in Better as items change")
+	second.erase("change")
+	bag.refresh(bag.state)
+	check(bag.items.is_empty() and bag.shortcut.text == "Back to Rescue", "Finish reviewing")
+	bag.shortcut.pressed.emit()
+	check(bag.page == "quests" and bag.selection == "quests/confluence", "Return to the voyage")
+	check(bag.action_id == "frontier:go" and not bag.lore.text.contains("review_departure"), "Keep departure manual")
+	bag.show_page("bag")
+	check(bag.category == 2 and bag.shortcut.text == "Bags & vault", "Restore normal bag navigation")
+	bag.refresh(saved)
 
 
 func _check_chapters() -> void:

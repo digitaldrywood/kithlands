@@ -1,5 +1,6 @@
 extends RefCounted
 ## Route selection and field notes use the same snapshot as the journal.
+const Finds := preload("res://field_finds.gd")
 enum Tab { ALL, ACTIVE, OFFERS, DONE, RESCUE, GUIDE, BONDS, TRAILS }
 const NOTES := [
 	[
@@ -683,6 +684,11 @@ static func _reward_piece(book, id: String) -> Dictionary:
 
 
 static func direct_crew(meta: Variant, book) -> void:
+	if meta == "review_departure" and book.page == "quests":
+		var entry: Dictionary = book.items.get(book.selection, {})
+		if departure_upgrades(entry, book.state) > 0:
+			book.show_page("bag", "departure")
+		return
 	if book.page == "quests" and str(meta).begins_with("clue:"):
 		var chapter: Dictionary = book.items.get(book.selection, {})
 		var clue: Dictionary = chapter.get("optional_loot", {})
@@ -774,6 +780,18 @@ static func _duty(e: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("Choose before the patrol spots you.")
 
 
+static func departure_upgrades(entry: Dictionary, data: Dictionary) -> int:
+	if not entry.get("expedition") or entry.get("action") not in ["frontier:go", "frontier:reckoning"]:
+		return 0
+	if data.get("combat") or not data.get("inventory"):
+		return 0
+	var count := 0
+	for item in data.inventory:
+		if Finds.compare_ratings(item) == Finds.Comparison.GAIN:
+			count += 1
+	return count
+
+
 static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("cancel", "") and e.get("available"):
 		lines.append("[color=#8de0b2]Accepted   ·   Depart from camp with three heroes.[/color]")
@@ -781,6 +799,10 @@ static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#f3ce87]Available   ·   Accept now and depart when ready.[/color]")
 	else:
 		lines.append("[color=#f3ce87]" + e.objective + "[/color]")
+	var upgrades := departure_upgrades(e, book.state)
+	if upgrades:
+		var label := "Review 1 upgrade" if upgrades == 1 else "Review %d upgrades" % upgrades
+		lines.append("[url=review_departure][color=#91dbef][u]%s in Bags[/u][/color][/url]" % label)
 	if e.get("escort", ""):
 		lines.append(
 			(
