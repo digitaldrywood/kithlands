@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Reusing Godot 4.8 downloads
+
+Two earlier builds changed the addresses of 18 of 32 archives containing 25,297,751 bytes. The 43 differing scenes were identical after normalizing generated node IDs. The exporter now recognizes two verified Godot 4.8 layouts alongside the previous 4.7 ones and leaves unknown or referenced scenes alone. Returning players may refresh affected archives once. This does not shrink the initial download.
+
+Run python3 -B scripts/expedition_scenes_test.py and node client/e2e/expedition-pack-retry.mjs 25520 25522 with two independent exports. All 13 Python tests passed. All 32 archive names matched, and both manifests and their referenced ZIPs matched byte for byte. Headless Chrome rejected a damaged field pack, fetched a fresh copy and resumed Alden at the mill after switching exports without a third request. Nine headless Mac heroes passed creation, arrival, first quest and reload.
+
 ## December 25 · Starter equipment and party difficulty
 
 Classic community tables list [broken fangs at 37.9% and a red pouch at 0.25% on Young Wolves](https://keldurn.com/en/classic/db/npc/299-young-wolf) and [linen at 29% and a mining mallet at 4% on Kobold Miners](https://www.classic-wow.com/database/npc/40/kobold-miner). These are estimates for individual items. Kithlands uses its own equipment budget. Ordinary level 1–3 enemies roll 2.5% common and 0.5% uncommon gear, down from 4% and 2%. The independent potion chance fell from 2% to 1.5%. The victim’s fixed level selects the table. Existing loot, coins, elites, bosses and promised rewards keep their rules.

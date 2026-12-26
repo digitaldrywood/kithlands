@@ -1,4 +1,4 @@
-"""Recompress staged Godot 4.7 scenes without reserializing any resources."""
+"""Recompress staged Godot scenes without reserializing any resources."""
 
 import shutil
 import struct
@@ -57,7 +57,7 @@ def field(name: str, kind: int, value: int) -> bytes:
     return struct.pack("<II", 5, len(key)) + key + struct.pack("<II", kind, value)
 
 
-SCENE_HEADER = struct.pack("<5I", 0, 0, 4, 7, 6)
+SCENE_HEADER = struct.Struct("<5I")
 EMPTY_REFERENCES = (
     field("conn_count", 3, 0)
     + field("conns", 32, 0)
@@ -66,11 +66,17 @@ EMPTY_REFERENCES = (
     + field("editable_instances", 30, 0)
     + field("version", 3, 3)
 )
-SCENE_ENDS = tuple(EMPTY_REFERENCES + struct.pack("<II", index, 1) + b"RSRC" for index in (8, 124))
+SCENE_LAYOUTS = {
+    SCENE_HEADER.pack(0, 0, 4, minor, 6): tuple(
+        EMPTY_REFERENCES + struct.pack("<II", index, 1) + b"RSRC" for index in (8, last)
+    )
+    for minor, last in ((7, 124), (8, 128))
+}
 
 
 def stable_node_ids(body: bytes) -> bytes:
-    if not body.startswith(SCENE_HEADER) or not body.endswith(SCENE_ENDS):
+    trailers = SCENE_LAYOUTS.get(body[:SCENE_HEADER.size])
+    if not trailers or not body.endswith(trailers):
         return body
     marker = field("node_count", 3, 0)[:-4]
     if body.count(marker) != 1:
@@ -91,7 +97,7 @@ def stable_node_ids(body: bytes) -> bytes:
     if not body.startswith(header, ids):
         return body
     ids += len(header)
-    end = len(body) - len(SCENE_ENDS[0])
+    end = len(body) - len(trailers[0])
     if end != ids + 4 * count:
         return body
     return body[:ids] + struct.pack(f"<{count}I", *range(1, count + 1)) + body[end:]

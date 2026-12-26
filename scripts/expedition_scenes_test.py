@@ -140,36 +140,44 @@ class StartupPackTest(unittest.TestCase):
 
 
 class NodeIdTest(unittest.TestCase):
-    def scene(self, ids, tail=scenes.SCENE_ENDS[0]):
+    def scene(self, ids, minor=7, index=8, version=6):
         return (
-            scenes.SCENE_HEADER
+            struct.pack("<5I", 0, 0, 4, minor, version)
             + b"mesh"
             + scenes.field("node_count", 3, 2)
             + scenes.field("nodes", 32, 2)
             + struct.pack("<II", 20, 21)
             + scenes.field("node_ids", 32, len(ids))
             + struct.pack(f"<{len(ids)}I", *ids)
-            + tail
+            + scenes.EMPTY_REFERENCES
+            + struct.pack("<II", index, 1)
+            + b"RSRC"
         )
 
     def test_only_ids_change(self):
-        for tail in scenes.SCENE_ENDS:
-            expected = self.scene([1, 2], tail)
-            for ids in ([543, 891], [21, 20], [1, 2]):
-                self.assertEqual(scenes.stable_node_ids(self.scene(ids, tail)), expected)
+        for minor, index in ((7, 8), (7, 124), (8, 8), (8, 128)):
+            with self.subTest(minor=minor, index=index):
+                expected = self.scene([1, 2], minor, index)
+                for ids in ([543, 891], [21, 20], [1, 2], [37, 37]):
+                    self.assertEqual(scenes.stable_node_ids(self.scene(ids, minor, index)), expected)
 
-    def test_skip_unknown_or_referenced_scenes(self):
-        body = self.scene([24, 37])
-        for other in (
-            self.scene([42]),
-            body[:-4],
-            body.replace(b"node_ids", b"old_keys"),
-            body.replace(b"mesh", scenes.field("node_count", 3, 1)),
-            body.replace(scenes.field("id_paths", 30, 0), scenes.field("id_paths", 30, 1)),
-            body.replace(scenes.SCENE_HEADER, struct.pack("<5I", 0, 0, 4, 8, 6)),
-            body.replace(scenes.field("nodes", 32, 2), scenes.field("nodes", 32, 99)),
-        ):
-            self.assertEqual(scenes.stable_node_ids(other), other)
+    def test_skip_unknown_layouts(self):
+        for minor, index, version in ((7, 128, 6), (8, 124, 6), (9, 8, 6), (8, 8, 7)):
+            body = self.scene([24, 37], minor, index, version)
+            self.assertEqual(scenes.stable_node_ids(body), body)
+
+    def test_skip_malformed_or_referenced_scenes(self):
+        for minor in (7, 8):
+            body = self.scene([24, 37], minor)
+            for other in (
+                self.scene([42], minor),
+                body[:-4],
+                body.replace(b"node_ids", b"old_keys"),
+                body.replace(b"mesh", scenes.field("node_count", 3, 1)),
+                body.replace(scenes.field("id_paths", 30, 0), scenes.field("id_paths", 30, 1)),
+                body.replace(scenes.field("nodes", 32, 2), scenes.field("nodes", 32, 99)),
+            ):
+                self.assertEqual(scenes.stable_node_ids(other), other)
 
 
 @unittest.skipIf(scenes.zstd is None, "Python 3.14 required for compression")
