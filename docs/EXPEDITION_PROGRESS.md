@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Opening gear after quest rewards
+
+Fixed quest items and random gear used to share one counter for the first two equipment slots. On seed 2048 the trio reached The second toll with three fixed rewards and no random equipment. The quest gloves and boots could consume both slots before a weapon ever dropped. New saves track the first two random equipment rolls separately while keeping the original serial for item identity, rarity and affixes. Old saves without a count keep their previous place based on that serial. The game does not replace old drops.
+
+Run TestCareerRewards, TestOpeningGear, TestOpeningGearMigration and TestCorpseOdds from server/cmd/mill_preview. Each of 38 race and class combinations received gloves, a random weapon, boots and random body armor in that order. The weapon form and armor type matched the class. The reload test kept the first slot through a missed kill and a preview. The migration test checked four old counters and rejected three invalid counts. Each 100,000-roll test still produced 3,017 starter, 6,013 ordinary or 19,958 elite equipment drops according to tier.
+
 ## December 26 · Ferry Landing
 
 On the near bank a level three wolf and a level four bat can join the same fight. Bank rush lands after 1.7 seconds and Rigging dive after 2.5 seconds. Each attack aims at the original spot. Missing leaves the attacker stunned. The quest recommends separating them. Waiting by the far end of the landing let a solo level four hero finish at 86% health without fighting the wolf.

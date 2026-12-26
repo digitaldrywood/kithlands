@@ -43,9 +43,13 @@ func TestCareerRewards(t *testing.T) {
 				f.Seed = 2048
 				pulse(f, fieldCommand{Action: "create:" + lineage.ID + ":" + path})
 				h := f.hero(lineage.ID)
+				f.questGear("watch", "", 1, 1)
 				for i := range 36 {
+					if i == 1 {
+						f.questGear("waterline", "", 1, 2)
+					}
 					f.rollGear("", 1)
-					item := f.Equipment[i]
+					item := f.Equipment[len(f.Equipment)-1]
 					if f.proficiency(h, item) != "" {
 						t.Fatal("solo drop unusable", item)
 					}
