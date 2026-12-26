@@ -23,6 +23,8 @@ var _fold_goal := 0.
 var _recede := 0.
 var _effort := -1.
 var _cycle := 0.
+const SLIME_CONTACT := .165
+var _hop_offset := Vector3.ZERO
 var _hop_time := 0.
 var _hop_height := 0.
 var _hop_duration := 0.
@@ -467,13 +469,31 @@ func prepare_dive(info: Dictionary, reduced: bool) -> void:
 	_fold_goal = smoothstep(.55, .92, progress) * weight
 
 
+func _slime_stride(travel: Vector3, dt: float) -> void:
+	if dt <= 0. or travel.length() > .6:
+		_hop_offset = Vector3.ZERO
+		return
+	if _hop_height == 0.:
+		_hop_offset = _hop_offset.move_toward(Vector3.ZERO, dt * 1.6)
+		return
+	var contact := _hop_time - _hop_duration
+	if contact < dt:
+		var before := smoothstep(0., _hop_duration, _hop_time - dt)
+		var after := smoothstep(0., _hop_duration, _hop_time)
+		var lead := (travel * (.5 * SLIME_CONTACT / dt)).limit_length(.24)
+		if _hop_time < dt:
+			_hop_offset -= travel * (1. - _hop_time / dt)
+		_hop_offset = _hop_offset.lerp(lead, (after - before) / maxf(.000001, 1. - before))
+	_hop_offset -= travel * clampf(contact / dt, 0., 1.)
+	_hop_offset = _hop_offset.limit_length(.32)
+
+
 func _slime_hop(distance: float, dt: float, elite: bool) -> Vector2:
-	const LAND := .165
 	const GRAVITY := 18.
 	if _hop_height > 0.:
 		_hop_time += dt
-		if _hop_time >= _hop_duration + LAND:
-			_hop_time -= _hop_duration + LAND
+		if _hop_time >= _hop_duration + SLIME_CONTACT:
+			_hop_time -= _hop_duration + SLIME_CONTACT
 			_hop_height = 0.
 	else:
 		_hop_time = dt
@@ -484,7 +504,7 @@ func _slime_hop(distance: float, dt: float, elite: bool) -> Vector2:
 		_hop_height = (.19 if elite else .29) * smoothstep(0., 2.8, speed)
 		_hop_duration = sqrt(8. * _hop_height / GRAVITY)
 	var t := minf(1., _hop_time / _hop_duration)
-	var landing := clampf((_hop_time - _hop_duration) / LAND, 0., 1.)
+	var landing := clampf((_hop_time - _hop_duration) / SLIME_CONTACT, 0., 1.)
 	var compression := smoothstep(0., .35, landing) * (1. - smoothstep(.35, 1., landing))
 	return Vector2(4. * t * (1. - t), compression) * _hop_height
 
@@ -602,6 +622,10 @@ func advance(
 		_turn_boots(turn, dt, motion, actor.attack > 0. or stagger > .05 or warp)
 	_cycle = fposmod(_cycle + step, 1.)
 	var hop := _slime_hop(distance, dt, elite) if kind == "slime" else Vector2.ZERO
+	if kind == "slime":
+		var travel: Vector3 = actor.basis * (displacement * actor._rest_scale)
+		travel.y = 0.
+		_slime_stride(travel, dt)
 	if _airborne:
 		# A wing or feeler trails a change in course by a fraction of a beat.
 		var lean := clampf(turn / maxf(.001, dt * 9.), -1., 1.)
@@ -699,6 +723,9 @@ func advance(
 			var bounce := hop.x / .29
 			var landing := hop.y / .29
 			gait = bounce - landing
+			var offset: Vector3 = actor.basis.inverse() * _hop_offset
+			rig.position.x = offset.x
+			rig.position.z += offset.z
 			rig.position.y = hop.x
 			var stretch := (
 				1.
@@ -716,7 +743,7 @@ func advance(
 			rig.rotation.x = .067 * gait - .061 * flinch
 			_read_ground(actor)
 			rig.quaternion = _tilt * rig.quaternion
-			rig.position.y += _slope.z * rig.position.z
+			rig.position.y += _slope.dot(rig.position)
 			_parts.Fronds.rotation = Vector3(
 				.13 * sin(phase * 4.2) - .25 * gait + .37 * hit - .19 * _opening - .45 * flinch - .51 * _spell.x + .52 * _spell.y + .68 * stagger,
 				.08 * sin(phase * 2),
@@ -1269,6 +1296,7 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_open_glove(0.)
 	_sag = 0.
 	_hop_height = 0.
+	_hop_offset = Vector3.ZERO
 	_spell = Vector2.ZERO
 	_spell_goal = Vector2.ZERO
 	_hoist = Vector2.ZERO

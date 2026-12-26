@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 25 · Jelly landings
+
+The [fixed Metal camera](proofs/expedition-jelly-zdOYXx/stride.webp) shows a Moss Jelly reaching forward, settling on one spot and pushing off again. The red target circle continues to show the server position. Frames 19, 23 and 27 put the body at 0.69242 m along the path while the fronds and body compress.
+
+Run scripts/field_creature_contact_test.gd with --slime-hop. At 1.8 m/s the previous pose slid 15, 6, 3 and 1.5 cm per grounded frame at 12, 30, 60 and 120 Hz. Both sizes now hold within 2 mm through turns and settle back over the server position after stopping. Full creature contact and field stride checks passed.
+
 ## December 25 · Empty wildlife kills
 
 Every bat, jelly and wolf previously paid gold, so even a missed equipment roll left a sparkling body. Ordinary wildlife now pays double coins half the time. The expected coin value per kill stays the same. The coin roll is independent of potions and gear. Quest items can still drop on a coin miss. Named hunts, elites and origin guardians retain their stated rewards.

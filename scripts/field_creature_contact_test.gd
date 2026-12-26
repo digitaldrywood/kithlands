@@ -62,6 +62,7 @@ func _run() -> void:
 		for rate in [12, 30, 60, 120]:
 			for elite in [false, true]:
 				_slime_stop(rate, elite)
+				_slime_stride(rate, elite)
 		if failed or "--slime-hop" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
@@ -136,6 +137,39 @@ func _check(ok: bool, message: String) -> void:
 	if not ok and not failed:
 		push_error(message)
 		failed = true
+
+
+func _slime_stride(rate: int, elite: bool) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "stride", "kind": "slime", "x": 0., "z": 0.}, true)
+	actor._livery = "kiln" if elite else ""
+	var dt := 1. / rate
+	var last := Vector3.ZERO
+	var grounded := false
+	var slip := 0.
+	var samples := 0
+	for tick in rate * 4:
+		var moving := tick < rate * 3
+		var travel := Vector3.RIGHT * dt * 1.8 if moving else Vector3.ZERO
+		var turn := dt * 2. if tick >= rate and tick < rate * 2 else 0.
+		actor.position += travel
+		actor.rotation.y += turn
+		actor.motion = 1. if moving else 0.
+		actor.phase += dt
+		var step := (actor.basis.inverse() * travel) / actor._rest_scale
+		actor._creature.advance(actor, step, dt, 0., 0., false, turn)
+		var here := actor.rig.global_position
+		if moving and grounded and here.y == 0.:
+			slip = maxf(slip, last.distance_to(here))
+			samples += 1
+		grounded = here.y == 0.
+		last = here
+	_check(samples > 5 and slip < .002, "Jelly slid while compressing")
+	_check(actor.rig.position.length() < .001, "Jelly stayed offset at rest")
+	print("Jelly stride %d Hz elite %s samples %d drift %.6f" % [rate, elite, samples, slip])
+	actor.free()
 
 
 func _slime_stop(rate: int, elite: bool) -> void:
