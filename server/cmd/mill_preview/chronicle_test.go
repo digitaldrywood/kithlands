@@ -1128,7 +1128,16 @@ func TestCouncilFixture(t *testing.T) {
 		}
 		f.questItem("picked:mine:"+evidenceSource, 1)
 	} else if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {
-		f.questItem("done:letter", 1)
+		if os.Getenv("KITHLANDS_COUNCIL_FERRY_INTRO") == "1" {
+			f.warp(f.place("warden").point)
+			if !f.questAction("quest:accept:letter") {
+				t.Fatal("missing letter offer")
+			}
+			f.questKill(f.foe("barley"))
+			f.questKill(f.foe("bank"))
+		} else {
+			f.questItem("done:letter", 1)
+		}
 		if os.Getenv("KITHLANDS_COUNCIL_NIGHT_FERRY") == "1" {
 			f.unlock("rook")
 			f.unlock("mira")

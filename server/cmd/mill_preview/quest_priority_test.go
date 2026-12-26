@@ -1019,6 +1019,56 @@ func finishFerryPatrol(t *testing.T, f *fieldSession) {
 	}
 }
 
+func TestPartyFerryPriority(t *testing.T) {
+	for _, tc := range []struct {
+		size, level int
+		pin, want   string
+	}{
+		{1, 3, "", "watch"},
+		{2, 3, "", "watch"},
+		{3, 2, "", "watch"},
+		{3, 3, "", "night_ferry"},
+		{3, 3, "watch", "watch"},
+		{3, 4, "", "night_ferry"},
+	} {
+		f := fresh(t)
+		for _, hero := range []string{"rook", "mira"}[:tc.size-1] {
+			f.unlock(hero)
+		}
+		f.questItem("done:letter", 1)
+		f.Progress.XP = f.rules.Levels[tc.level-1]
+		f.Pinned = tc.pin
+		f.warp(f.place("warden").point)
+		v := pulse(f, fieldCommand{Action: "use:warden"})
+		if v.Council == nil || v.Council.Selected != tc.want || v.Council.Topics[0].ID != tc.want || f.Pinned != tc.pin {
+			t.Fatalf("size %d level %d pin %q wanted %s, got %+v", tc.size, tc.level, tc.pin, tc.want, v.Council)
+		}
+		if !slices.ContainsFunc(v.Quests, func(row journalEntry) bool {
+			return row.ID == "night_ferry" && row.Offer && row.Recommended == (tc.size == 3 && tc.level >= 3)
+		}) {
+			t.Fatal("journal and host disagree about the ferry", tc)
+		}
+	}
+}
+
+func TestPartyFerryHandoff(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.XP = f.rules.Levels[2]
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing letter offer")
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	pulse(f, fieldCommand{Action: "use:warden"})
+	card := pulse(f, fieldCommand{Action: "reply:complete:letter"}).Council
+	if card == nil || len(card.Replies) < 2 || card.Replies[0].ID != "track:night_ferry" || !slices.ContainsFunc(card.Replies, func(a answer) bool { return a.ID == "track:watch" }) {
+		t.Fatalf("missing party or solo route: %+v", card)
+	}
+}
+
 func TestWatchBeforeFerry(t *testing.T) {
 	f, _ := watchReceipt(t, 4)
 	finishFerryPatrol(t, f)

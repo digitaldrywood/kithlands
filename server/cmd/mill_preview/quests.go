@@ -93,6 +93,7 @@ type pairedVictory struct {
 }
 
 type questDef struct {
+	RecommendFromSize                                             int
 	AlsoAfter, AlsoVia                                            string
 	PartyGuide                                                    string
 	PairedVictory                                                 *pairedVictory
@@ -244,6 +245,9 @@ func (f *fieldSession) initQuests(dir string) error {
 	known := map[string]bool{"": true, q.ID: true}
 	inspections := map[string]bool{}
 	for _, q := range f.questBook {
+		if q.RecommendFromSize < 0 || q.RecommendFromSize > len(f.Lineup) || q.RecommendFromSize > 0 && !q.Campaign {
+			return fmt.Errorf("invalid recommendation size for %s", q.ID)
+		}
 		if strings.TrimSpace(q.PartyGuide) == "" || q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
@@ -1691,7 +1695,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		if offer {
 			row.Offer = true
-			row.Recommended = q.recommended(f.activeLevel())
+			row.Recommended = q.recommended(f.activeLevel(), f.Progress.Size)
 			if q.Investigate != "" && q.Companion != "" {
 				row.Description = f.hero(q.Companion).Name + " • " + premise + "\n" + task + "."
 				if row.Objective != task {

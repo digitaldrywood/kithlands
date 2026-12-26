@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Choosing the ferry with a party
+
+A level three trio used to get The night watch first even when the player had no pinned lead. Two bells at the landing now comes first for that party on [Elin’s receipt](proofs/expedition-party-lead-vbDtfkHN/party-lead.webp) and in [her list](proofs/expedition-party-lead-vbDtfkHN/choices.webp). The journal uses the same recommendation. A solo hero, duo or level two trio still gets the watch first. A level three trio can still select the solo job. Pins, unfinished work and turn-ins keep their existing priority. Elin explains what the guards will do on the quarry road even when Linn’s job is finished.
+
+TestPartyFerryPriority and TestPartyFerryHandoff reproduced the old order before the change. The 42 targeted tests and 13 follow-up checks passed, along with data validation, balance simulation, Go vet, Prettier and nine Mac starts and reloads. Run client/e2e/expedition-council.mjs with a build port, alden, --keyboard and one of --ferry-intro, --night-ferry or --ferry-return. All three headless Chrome paths passed. Tracking left the offer unaccepted. Accepting showed the [ferry objective](proofs/expedition-party-lead-vbDtfkHN/ferry-route.webp) without starting travel. Returning offered [Linn’s quarry lead](proofs/expedition-party-lead-vbDtfkHN/quarry-lead.webp). All seven web packs matched after deployment and the dev saves matched their backups.
+
 ## December 26 · Reed bend
 
 Both parties finished The tainted shallows without a single warning on seed 2048. At Reed bend the level two jelly now opens with [Reed splash](proofs/expedition-reeds-vbDtfkHN/mark.webp). The circle stays fixed for 2.3 seconds. Leave it empty to stun the jelly for 1.2 seconds. [Staying inside](proofs/expedition-reeds-vbDtfkHN/hit.webp) costs Alden 10 HP. TestReedBendOpening measured 31/41 HP solo against 41/41 with a dodge. Lower spring keeps its slower opening.

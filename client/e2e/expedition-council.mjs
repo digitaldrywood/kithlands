@@ -60,7 +60,9 @@ const watchSupper =
       : "";
 const quarryReturn = process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
-const nightFerry = ferryReturn || process.argv.includes("--night-ferry");
+const ferryIntro = process.argv.includes("--ferry-intro");
+const nightFerry =
+  ferryIntro || ferryReturn || process.argv.includes("--night-ferry");
 const patrol = nightFerry || process.argv.includes("--patrol");
 const risk = process.argv.includes("--risk");
 const gatheringCheck = ["sprigs", "banks", "watch-chest", "fish-order"].find(
@@ -153,6 +155,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       ? "1"
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
+    KITHLANDS_COUNCIL_FERRY_INTRO: ferryIntro ? "1" : "0",
     KITHLANDS_COUNCIL_NIGHT_FERRY: nightFerry ? "1" : "0",
     KITHLANDS_COUNCIL_QUARRY_RETURN: quarryReturn ? "1" : "0",
     KITHLANDS_COUNCIL_FERRY_RETURN: ferryReturn ? "1" : "0",
@@ -2043,18 +2046,27 @@ async function run() {
   }
   if (nightFerry) {
     await frame((f) => f.party?.length === 3, 30000);
-    let card = await open();
-    await shot("choices");
-    const topics = card.topics.map((topic) => topic.id);
-    assert(topics.includes("night_ferry"));
-    while (card.selected !== "night_ferry") {
-      const index = topics.indexOf(card.selected);
-      const next = topics[index + 1];
-      assert(next);
-      const selected = frame((f) => f.council?.selected === next);
-      await press("ArrowDown");
-      card = (await selected).council;
+    if (ferryIntro) {
+      const letter = await open();
+      assert.equal(letter.selected, "letter");
+      assert.equal(letter.errand.status, "ready");
+      const paid = frame((f) => f.council?.errand?.status === "done");
+      await press("Enter");
+      const receipt = await paid;
+      assert.equal(receipt.council.replies[0].id, "track:night_ferry");
+      assert(receipt.council.replies.some((a) => a.id === "track:watch"));
+      await shot("party-lead");
+      const pin = frame((f) => !f.council && f.pinned === "night_ferry");
+      await press("1");
+      const tracked = await pin;
+      assert(!tracked.path?.length);
+      assert(tracked.quests.find((q) => q.id === "night_ferry").offer);
     }
+    const card = await open();
+    await shot("choices");
+    assert.equal(card.selected, "night_ferry");
+    assert.equal(card.topics[0].id, "night_ferry");
+    assert(card.topics.some((topic) => topic.id === "watch"));
     if (ferryReturn) {
       assert.equal(card.errand.status, "ready");
       const paid = frame((f) => f.council?.errand?.status === "done");

@@ -8,8 +8,8 @@ import (
 	"strings"
 )
 
-func (q questDef) recommended(level int) bool {
-	return q.Campaign && q.Level <= level && level-q.Level <= 2
+func (q questDef) recommended(level, size int) bool {
+	return q.Campaign && size >= q.RecommendFromSize && q.Level <= level && level-q.Level <= 2
 }
 
 type questTopic struct {
@@ -20,8 +20,8 @@ type questTopic struct {
 	Status      string `json:"status"`
 }
 
-func (q questDef) topic(status string, level int) questTopic {
-	return questTopic{ID: q.ID, Name: q.Name, Level: q.Level, Status: status, recommended: q.recommended(level)}
+func (q questDef) topic(status string, level, size int) questTopic {
+	return questTopic{ID: q.ID, Name: q.Name, Level: q.Level, Status: status, recommended: q.recommended(level, size)}
 }
 
 func (q questTopic) priority(level int, pinned string) int {
@@ -323,7 +323,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	compare := func(a, b questTopic) int { return compareTopics(a, b, level, f.Pinned) }
 	var best questTopic
 	consider := func(q questDef, s string, n int) {
-		topic := q.topic(s, level)
+		topic := q.topic(s, level, f.Progress.Size)
 		if q.Companion != "" {
 			topic.Name = f.hero(q.Companion).Name + " · " + topic.Name
 		}
@@ -704,7 +704,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	if len(leads) > 0 {
 		level := f.activeLevel()
 		slices.SortStableFunc(leads, func(a, b questDef) int {
-			return compareTopics(a.topic("offer", level), b.topic("offer", level), level, "")
+			return compareTopics(a.topic("offer", level, f.Progress.Size), b.topic("offer", level, f.Progress.Size), level, "")
 		})
 		for _, next := range leads {
 			host := f.place(next.NPC)
