@@ -740,6 +740,48 @@ func TestFerryShore(t *testing.T) {
 	}
 }
 
+func TestFerryRecruitOrders(t *testing.T) {
+	if os.Getenv("KITHLANDS_FERRY_TRIOS") != "1" {
+		t.Skip("set KITHLANDS_FERRY_TRIOS=1 for newly recruited companies")
+	}
+	eachDefaultTrio(t, func(t *testing.T, team [3]string) {
+		f, path := pilgrimWorld(t, 2048, team[tank])
+		p := &pilgrimage{
+			campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
+			path:     path,
+		}
+		p.turn("guide:seen")
+		for i, id := range team {
+			if i != 0 {
+				p.visit("camp")
+			}
+			p.recruit(id)
+		}
+		p.visit("warden")
+		if p.f.Lineup != team || !p.f.allAutomatic() || p.v.Formation != "wedge" || p.v.Level != 3 || p.v.Guidance != "night_ferry" {
+			p.fail("unexpected recruit setup")
+		}
+		p.acceptQuest("night_ferry")
+		p.checkpoint("Recruited company")
+		for _, style := range []string{"basic", "active", "moving", "spread"} {
+			t.Run(style, func(t *testing.T) {
+				c := ferryCheckpoint(t, path)
+				c.companionsOnly = style == "basic"
+				c.dodgeWarnings = style == "moving" || style == "spread"
+				if style == "spread" {
+					c.input(fieldCommand{Formation: "spread"})
+				}
+				c.patrolCasts, c.patrolImpacts = map[string]int{}, map[string]int{}
+				c.followPatrol(c.f.questLead("night_ferry"))
+				t.Logf("RECRUITS %s %s low=%d downs=%d wipes=%d kills=%d paired=%d hits=%v", strings.Join(team[:], "-"), style, c.low, c.downs, c.wipes, c.kills, c.f.Marks["paired:night_ferry"], c.patrolImpacts)
+				if c.f.Lineup != team || c.kills == 0 || c.wipes != 0 || style != "basic" && c.downs != 0 {
+					c.fail("recruited group lost the landing")
+				}
+			})
+		}
+	})
+}
+
 func TestFerryTrios(t *testing.T) {
 	if os.Getenv("KITHLANDS_FERRY_TRIOS") != "1" {
 		t.Skip("set KITHLANDS_FERRY_TRIOS=1 for every default company")

@@ -2229,6 +2229,28 @@ async function run() {
         await shot("route-" + next.formation);
       }
       assert.equal((await frame((f) => f.formation)).formation, start);
+      if (firstParty) {
+        if (start !== "wedge") {
+          const wedge = frame((state) => state.formation === "wedge");
+          await press("Shift+f");
+          if (start === "column") await press("Shift+f");
+          await wedge;
+        }
+        await press("j");
+        await shot("journal-wedge");
+        const spread = frame((state) => state.formation === "spread");
+        if (portrait) await page.touchscreen.tap(115, 660);
+        else await page.mouse.click(690, 286);
+        const spaced = await spread;
+        assert.equal(hint(spaced), "Dodge wolf first");
+        assert.equal(spaced.pinned, "night_ferry");
+        assert(!spaced.path?.length);
+        await shot("journal-spread");
+        assert.equal(
+          JSON.parse(readFileSync(save, "utf8")).Formation,
+          "spread",
+        );
+      }
     }
     assert.deepEqual(errors, []);
     console.log("PASS night ferry");

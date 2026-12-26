@@ -277,6 +277,7 @@ func _ready() -> void:
 	)
 	council.visibility_changed.connect(_field_labels)
 	bag.ordered.connect(order)
+	bag.formation_requested.connect(func(shape: String): link.intent.formation = shape)
 	bag.trade_lead.connect(_trade_lead)
 	bag.review_loot.connect(hud.review_loot)
 	bag.visibility_changed.connect(feedback.play_effect.bind("page"))

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Choosing Spread at the landing
+
+New recruits keep their automatic orders and Wedge formation. On seed 2048, 14 of 27 default trios lost someone with basic attacks and automatic companions. No team wiped. With skills, all 27 kept everyone standing even without moving. The dive hit 26 teams standing still, five dodging in Wedge and two dodging in Spread. Both moving groups had a median minimum health of 78%. This measures one encounter on one seed.
+
+The [native journal](proofs/expedition-spread-qW0GpPeF/native.webp) offers Use Spread when the active landing quest recommends it. Compare [before](proofs/expedition-spread-qW0GpPeF/mouse-wedge.webp) and [after a click](proofs/expedition-spread-qW0GpPeF/mouse-spread.webp), or [portrait](proofs/expedition-spread-qW0GpPeF/touch-wedge.webp) and [after a tap](proofs/expedition-spread-qW0GpPeF/touch-spread.webp) in headless Chrome. A fresh server loaded Spread and the same pin from the mouse test save. No travel started.
+
+Run KITHLANDS_FERRY_TRIOS=1 GOMAXPROCS=2 go test ./cmd/mill_preview -count=1 -parallel=2 -run '^Test(FerryFormationAdvice|PatrolPartyAdvice|FerryRecruitOrders|FerryTrios|FirstPartyCrossing)$' -v from server. Run make balance-sim, godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd" and node client/e2e/expedition-council.mjs 26310 alden --first-party --keyboard from the root. Repeat with --portrait. All nine Mac origin checks passed. Physical touch remains unverified.
+
 ## December 26 · Checking gear before Crownwater
 
 At camp, open Journal → Rescue after accepting the voyage. [Review upgrades in Bags](proofs/expedition-departure-59x3X87U/native.webp) counts pieces with a net gain and no loss using the same comparisons as Better. Two pieces can compete for one slot, so this is a count of choices. Selecting an item does not equip it. Leaving [Inspect gear](proofs/expedition-departure-59x3X87U/inspect.webp) restores [the same selection](proofs/expedition-departure-59x3X87U/resume.webp) if it still qualifies. Back to Rescue keeps the voyage booked and leaves departure to the player.

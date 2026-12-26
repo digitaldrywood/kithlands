@@ -181,6 +181,7 @@ type journalDiscovery struct {
 }
 
 type journalEntry struct {
+	FormationHint  string  `json:"formation_hint,omitempty"`
 	PartyGuide     string  `json:"party_guide,omitempty"`
 	TurnInEffect   string  `json:"turn_in_effect,omitempty"`
 	TurnInDistance float64 `json:"turn_in_distance,omitempty"`
@@ -1711,6 +1712,8 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.PartyGuide = pair.SpreadHint
 			if f.Formation == "spread" {
 				row.PartyGuide = pair.SpreadReady
+			} else {
+				row.FormationHint = "spread"
 			}
 		}
 		offer := status == "offer"

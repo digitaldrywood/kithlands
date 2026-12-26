@@ -478,7 +478,10 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			if guide and not comparing:
 				if heading:
 					heading += "     ·     "
-				heading += "[color=#f3ce87]%s[/color]" % guide
+				if e.get("formation_hint"):
+					heading += "[url=formation:%s][color=#91dbef][u]%s[/u][/color][/url]" % [e.formation_hint, guide]
+				else:
+					heading += "[color=#f3ce87]%s[/color]" % guide
 			if can_compare and not clue_first:
 				var label := "‹  Quest details" if comparing else "Compare gear  ›"
 				if heading:
@@ -684,6 +687,11 @@ static func _reward_piece(book, id: String) -> Dictionary:
 
 
 static func direct_crew(meta: Variant, book) -> void:
+	if book.page == "quests" and str(meta).begins_with("formation:"):
+		var shape: String = book.items.get(book.selection, {}).get("formation_hint", "")
+		if shape and meta == "formation:" + shape and shape != book.state.get("formation"):
+			book.formation_requested.emit(shape)
+		return
 	if meta == "review_departure" and book.page == "quests":
 		var entry: Dictionary = book.items.get(book.selection, {})
 		if departure_upgrades(entry, book.state) > 0:

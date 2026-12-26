@@ -31,6 +31,7 @@ class Tracker:
 
 
 class Page:
+	signal formation_requested(shape: String)
 	signal locate_service(id: String)
 	signal ordered(action: String)
 	signal locate_clue(site: Dictionary)
@@ -739,6 +740,21 @@ func _check_opening_view() -> void:
 
 
 func _check_patrol() -> void:
+	var advice := Page.new()
+	var shapes := []
+	advice.formation_requested.connect(func(shape): shapes.append(shape))
+	advice.selection = "quests/landing"
+	advice.items[advice.selection] = {"formation_hint": "spread"}
+	advice.state = {"formation": "wedge"}
+	Journal.direct_crew("formation:column", advice)
+	Journal.direct_crew("formation:spread", advice)
+	assert(shapes == ["spread"] and advice.state.formation == "wedge")
+	advice.state.formation = "spread"
+	Journal.direct_crew("formation:spread", advice)
+	advice.state.formation = "column"
+	advice.selection = "quests/other"
+	Journal.direct_crew("formation:spread", advice)
+	assert(shapes == ["spread"])
 	assert(Journal.party_guide({}) == "")
 	assert(Journal.party_guide({"party_guide": "Solo", "status": "offer"}) == "Solo")
 	assert(Journal.party_guide({"party_guide": "Solo", "ready": true}) == "")

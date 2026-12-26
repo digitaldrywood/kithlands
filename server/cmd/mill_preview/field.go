@@ -713,8 +713,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if c.Order != nil {
 		f.command(*c.Order)
 	}
-	if c.Formation == "wedge" || c.Formation == "column" || c.Formation == "spread" {
+	if f.Formation != c.Formation && (c.Formation == "wedge" || c.Formation == "column" || c.Formation == "spread") {
 		f.Formation = c.Formation
+		f.dirty = true
 	}
 	if request, ok := strings.CutPrefix(c.Action, "mount:"); ok {
 		f.mountAction(request)

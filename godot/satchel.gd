@@ -5,6 +5,7 @@ extends "res://satchel_theme.gd"
 signal ordered(id: String)
 signal review_loot
 signal closed
+signal formation_requested(shape: String)
 signal stable_requested
 signal gestures_requested
 signal trade_lead(hero_id: String)

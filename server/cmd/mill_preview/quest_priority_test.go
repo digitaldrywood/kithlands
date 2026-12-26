@@ -1516,8 +1516,12 @@ func TestFerryFormationAdvice(t *testing.T) {
 			t.Helper()
 			for _, row := range f.frame(false).Quests {
 				if row.ID == "night_ferry" {
-					if row.PartyGuide != want {
-						t.Fatalf("size %d in %s got %q, want %q", size, f.Formation, row.PartyGuide, want)
+					hint := ""
+					if want == "Use Spread" {
+						hint = "spread"
+					}
+					if row.PartyGuide != want || row.FormationHint != hint {
+						t.Fatalf("size %d in %s got %q/%q, want %q/%q", size, f.Formation, row.PartyGuide, row.FormationHint, want, hint)
 					}
 					return
 				}
@@ -1529,7 +1533,12 @@ func TestFerryFormationAdvice(t *testing.T) {
 			t.Fatal("missing ferry offer")
 		}
 		for _, shape := range []string{"wedge", "column", "spread", "wedge"} {
+			before := f.anchor()
+			f.dirty = false
 			pulse(f, fieldCommand{Formation: shape})
+			if f.anchor() != before || len(f.path) != 0 || f.Formation != shape || shape == "spread" && !f.dirty {
+				t.Fatal("formation should persist without moving to the quest", shape)
+			}
 			switch {
 			case size == 1:
 				check("Party advised")
