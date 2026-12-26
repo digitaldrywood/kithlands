@@ -58,7 +58,8 @@ const watchSupper =
     : process.argv.includes("--watch-active")
       ? "active"
       : "";
-const nightFerry = process.argv.includes("--night-ferry");
+const ferryReturn = process.argv.includes("--ferry-return");
+const nightFerry = ferryReturn || process.argv.includes("--night-ferry");
 const patrol = nightFerry || process.argv.includes("--patrol");
 const risk = process.argv.includes("--risk");
 const gatheringCheck = ["sprigs", "banks", "watch-chest", "fish-order"].find(
@@ -152,6 +153,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_NIGHT_FERRY: nightFerry ? "1" : "0",
+    KITHLANDS_COUNCIL_FERRY_RETURN: ferryReturn ? "1" : "0",
     KITHLANDS_COUNCIL_EARLY:
       gatheringCheck ??
       (risk
@@ -2020,6 +2022,31 @@ async function run() {
       const selected = frame((f) => f.council?.selected === next);
       await press("ArrowDown");
       card = (await selected).council;
+    }
+    if (ferryReturn) {
+      assert.equal(card.errand.status, "ready");
+      const paid = frame((f) => f.council?.errand?.status === "done");
+      await press("Enter");
+      const receipt = await paid;
+      await shot("quarry-lead");
+      assert.deepEqual(
+        receipt.council.replies.map((reply) => reply.id),
+        ["track:mine"],
+      );
+      const track = frame((f) => !f.council && f.pinned === "mine");
+      await press("1");
+      const tracked = await track;
+      const leader = receipt.party[receipt.leader];
+      assert.equal(tracked.party[tracked.leader].x, leader.x);
+      assert.equal(tracked.party[tracked.leader].z, leader.z);
+      assert(!tracked.path?.length);
+      for (const id of ["mine", "watch"]) {
+        assert.equal(tracked.quests.find((q) => q.id === id).offer, true);
+      }
+      await shot("quarry-pin");
+      assert.deepEqual(errors, []);
+      console.log("PASS ferry to quarry");
+      return;
     }
     assert.equal(card.errand.status, "offer");
     assert.match(card.question, /Lv 3 · Ferry Bank 0\/2/);

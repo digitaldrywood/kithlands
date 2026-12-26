@@ -592,7 +592,7 @@ func (c *campaign) claim(id string) {
 	}
 }
 
-func ferryApproach(t *testing.T, path string, wait int, basic bool) (bool, int) {
+func ferryCheckpoint(t *testing.T, path string) *campaign {
 	t.Helper()
 	g := testGame(t)
 	g.chooseFounder = true
@@ -600,7 +600,14 @@ func ferryApproach(t *testing.T, path string, wait int, basic bool) (bool, int) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true, companionsOnly: basic}
+	return &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true}
+}
+
+func ferryApproach(t *testing.T, path string, wait int, basic bool) (bool, int) {
+	t.Helper()
+	c := ferryCheckpoint(t, path)
+	f := c.f
+	c.companionsOnly = basic
 	c.acceptQuest("night_ferry")
 	for range wait {
 		c.tick("")
@@ -671,10 +678,26 @@ func nightFerryJourney(t *testing.T, seed int64) {
 	}
 	p.patrolCasts, p.patrolImpacts = map[string]int{}, map[string]int{}
 	p.patrolQuests("night_ferry")
+	if p.v.Council == nil || !p.v.Council.Solved {
+		p.fail("lost ferry receipt")
+	}
+	at := p.f.anchor()
+	p.turn("reply:track:mine")
+	if p.f.Pinned != "mine" || len(p.f.path) > 0 || p.f.anchor() != at || p.f.Marks["accepted:mine"] != 0 {
+		p.fail("failed to track Linn without traveling")
+	}
 	p.checkpoint("Night ferry")
 	t.Logf("casts %v impacts %v paired %d", p.patrolCasts, p.patrolImpacts, p.f.Marks["paired:night_ferry"])
 	if p.wipes > 0 || !p.f.done("night_ferry") || p.f.Marks["accepted:watch"] != 0 {
 		p.fail("ferry detour disrupted the main route")
+	}
+	if seed == 2048 {
+		crew := ferryCheckpoint(t, path)
+		crew.patrolQuests("mine")
+		crew.report("Quarry via ferry")
+		if crew.wipes != 0 || !crew.f.done("mine") || crew.f.done("watch") || crew.f.Marks["accepted:watch"] != 0 {
+			crew.fail("quarry required the bridge patrol")
+		}
 	}
 	p.patrolQuests("watch")
 	p.checkpoint("Back on watch")

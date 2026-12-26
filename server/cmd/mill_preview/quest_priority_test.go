@@ -1007,6 +1007,83 @@ func TestDroverLeads(t *testing.T) {
 	}
 }
 
+func finishFerryPatrol(t *testing.T, f *fieldSession) {
+	t.Helper()
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:night_ferry") {
+		t.Fatal("missing ferry offer")
+	}
+	for range 2 {
+		f.questKill(f.foe("ravens"))
+		f.questKill(f.foe("ferry"))
+	}
+}
+
+func TestWatchBeforeFerry(t *testing.T) {
+	f, _ := watchReceipt(t, 4)
+	finishFerryPatrol(t, f)
+	pulse(f, fieldCommand{Action: "talk:night_ferry"})
+	card := pulse(f, fieldCommand{Action: "reply:complete:night_ferry"}).Council
+	if card == nil || !card.Solved || slices.ContainsFunc(card.Replies, func(a answer) bool { return a.ID == "track:mine" }) {
+		t.Fatal("repeated Linn's introduction after the bridge crossing")
+	}
+	f = reloadOrders(t, f)
+	if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+		return row.ID == "mine" && row.Previous == "watch" && row.Offer
+	}) {
+		t.Fatal("lost the watch introduction")
+	}
+}
+
+func TestFerryQuarryLead(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:letter", 1)
+	finishFerryPatrol(t, f)
+	f.warp(f.place("shaft").point)
+	if f.questAction("quest:accept:mine") {
+		t.Fatal("opened quarry before reporting back")
+	}
+	f.warp(f.place("warden").point)
+	pulse(f, fieldCommand{Action: "talk:night_ferry"})
+	card := pulse(f, fieldCommand{Action: "reply:complete:night_ferry"}).Council
+	if card == nil || !card.Solved || !slices.ContainsFunc(card.Replies, func(a answer) bool { return a.ID == "track:mine" }) {
+		t.Fatalf("missing quarry lead after the ferry: %+v", card)
+	}
+	at := f.anchor()
+	pulse(f, fieldCommand{Action: "reply:track:mine"})
+	if f.Pinned != "mine" || f.anchor() != at || len(f.path) > 0 || f.pending != "" || f.Marks["accepted:mine"] != 0 || f.done("watch") || f.Marks["accepted:watch"] != 0 {
+		t.Fatal("tracking should only pin Linn")
+	}
+	f = reloadOrders(t, f)
+	if f.questAction("quest:accept:mine") || f.questLead("mine").ID != "mine" {
+		t.Fatal("quarry requires a visit to Linn")
+	}
+	for _, row := range f.frame(false).Quests {
+		if row.ID == "waterline" || row.ID == "orchard" {
+			t.Fatal("unearned watch lead", row.ID)
+		}
+	}
+	f.warp(f.place("shaft").point)
+	if !f.questAction("quest:accept:mine") {
+		t.Fatal("no quarry offer from Linn after reload")
+	}
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:watch") {
+		t.Fatal("lost solo work")
+	}
+	f.questKill(f.foe("mill_bat"))
+	f.questKill(f.foe("stalker"))
+	if !f.questAction("quest:watch") {
+		t.Fatal("lost watch reward")
+	}
+	f = reloadOrders(t, f)
+	if !slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+		return row.ID == "mine" && row.Previous == "night_ferry" && !row.Offer && !row.Done
+	}) {
+		t.Fatal("lost ferry introduction when the watch returned")
+	}
+}
+
 func TestWatchFollowupPriority(t *testing.T) {
 	f, card := watchReceipt(t, 2)
 	at := f.place("warden").point

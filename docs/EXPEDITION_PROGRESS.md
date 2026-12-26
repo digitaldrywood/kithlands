@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · From the ferry to the quarry
+
+Elin used to send a level four crew back to level one bats to open the quarry. Now either crossing leads to Linn. Finishing the ferry first leaves The night watch and its gloves available. Completing both keeps the original introduction in the journal. Older saves with both done retain the bridge introduction.
+
+In Chrome, [Elin’s receipt](proofs/expedition-quarry-lead-vbDtfkHN/ferry-return-lead.webp) offered the level four job. [Track lead](proofs/expedition-quarry-lead-vbDtfkHN/ferry-return-pin.webp) pinned Linn without moving the party or accepting. Compare the portrait [receipt](proofs/expedition-quarry-lead-vbDtfkHN/portrait2674-lead.webp) and [pin](proofs/expedition-quarry-lead-vbDtfkHN/portrait2674-pin.webp). Run node client/e2e/expedition-council.mjs PORT alden --keyboard --ferry-return with and without --portrait. The browser fixture stages a party ready to report back. Use --night-ferry instead for the original offer and acceptance.
+
+From server, run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -run '^Test(NightFerryJourney|FerryQuarryLead|WatchBeforeFerry|WatchFollowupPriority)$' -v. Six parties tracked the quarry after the ferry and returned for the watch. A separate reload of seed 2048 went straight to Linn and cleared seven encounters with no downs, reaching level five. Minimum health stayed at 88% on that leg. This active party had room for a harder fight.
+
+All 109 targeted Go tests, data validation, balance simulation, Go vet, 880 client tests, the client build and nine Mac creation and reload checks passed. Full server regression results are pending.
+
 ## December 26 · Fitting gloves around rings
 
 [Fenn wears cloth, leather, mail and plate](proofs/expedition-gloves-vbDtfkHN/fenn.webp) from left to right. The upper row shows the previous shared panel. Below it, cloth overlaps in angled folds, leather has two stitched seams, the mail links curve around the hand and four raised knuckle guards finish the plate. Godot builds these pieces on the existing Blender hand. The fingers keep their grip and casting poses.

@@ -1120,6 +1120,9 @@ func TestCouncilFixture(t *testing.T) {
 			f.Progress.XP = f.rules.Levels[2]
 			f.rest(&f.Progress)
 		}
+		if os.Getenv("KITHLANDS_COUNCIL_FERRY_RETURN") == "1" {
+			finishFerryPatrol(t, f)
+		}
 		if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "patrol" {
 			e := f.foe("mill_bat")
 			f.hit(e, 0, e.MaxHP*10, "link")

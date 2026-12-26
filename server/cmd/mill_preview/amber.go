@@ -176,7 +176,7 @@ func (q questDef) carvingAction(id string) string {
 
 func (f *fieldSession) chooseCarving(action string) {
 	for _, q := range f.openBook() {
-		if q.Event != "kill:"+f.court.Throne.Enemy || !f.done(q.After) || f.hostStatus(q) != "active" {
+		if q.Event != "kill:"+f.court.Throne.Enemy || !f.questUnlocked(q) || f.hostStatus(q) != "active" {
 			continue
 		}
 		for _, choice := range f.carvingLessons() {

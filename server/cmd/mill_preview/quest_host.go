@@ -105,7 +105,7 @@ func (f *fieldSession) approachAdvice(npc fieldSite) string {
 			continue
 		}
 		for _, q := range f.questBook {
-			if q.ID == id && f.done(q.After) {
+			if q.ID == id && f.questUnlocked(q) {
 				if f.Marks["accepted:"+id] > 0 {
 					return warning + " Finish “" + q.Name + "” first."
 				}
@@ -196,7 +196,7 @@ func (f *fieldSession) questHosts() map[string]string {
 		}
 	}
 	for _, q := range f.openBook() {
-		if !f.done(q.After) || f.done(q.ID) {
+		if !f.questUnlocked(q) || f.done(q.ID) {
 			continue
 		}
 		status := f.hostStatus(q)
@@ -267,7 +267,7 @@ func (f *fieldSession) activeSpeaker(q questDef) string {
 
 func (f *fieldSession) openQuestTopic(id string) bool {
 	for _, q := range f.openBook() {
-		if q.ID != id || !f.done(q.After) {
+		if q.ID != id || !f.questUnlocked(q) {
 			continue
 		}
 		speaker := q.NPC
@@ -333,7 +333,7 @@ func (f *fieldSession) hostCard() *councilCard {
 		}
 	}
 	for _, q := range f.openBook() {
-		if q.NPC == m.host && f.done(q.After) && !f.done(q.ID) {
+		if q.NPC == m.host && f.questUnlocked(q) && !f.done(q.ID) {
 			consider(q, f.hostStatus(q), f.progress(q))
 		} else if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
 			consider(q, "active", f.progress(q))
@@ -674,7 +674,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 				c.Clue = f.hero(q.Companion).Name + " • " + q.Coda
 			}
 		}
-		if q.After == id && !f.done(q.ID) {
+		if f.previousQuest(q) == id && !f.done(q.ID) {
 			leads = append(leads, q)
 		}
 	}
@@ -758,7 +758,7 @@ func (f *fieldSession) storyThread(threads []questThread) (*questDef, string) {
 	for _, thread := range threads {
 		for i := range f.questBook {
 			next := &f.questBook[i]
-			if next.ID == thread.Quest && !f.done(next.ID) && f.done(next.After) {
+			if next.ID == thread.Quest && !f.done(next.ID) && f.questUnlocked(*next) {
 				return next, thread.account(f.threadStage(*next))
 			}
 		}
@@ -1011,7 +1011,7 @@ func (f *fieldSession) commissionQuest(host, token string) {
 		return
 	}
 	for _, q := range f.openBook() {
-		if q.ID != f.meeting.selected || q.NPC != host || !f.done(q.After) {
+		if q.ID != f.meeting.selected || q.NPC != host || !f.questUnlocked(q) {
 			continue
 		}
 		a, _, ok := f.commissionOffer(q)

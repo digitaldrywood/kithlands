@@ -1,4 +1,6 @@
-# Play the December 24 expedition
+# Play the December 26 expedition
+
+[Try the party route](http://127.0.0.1:19728/). After A bell beneath the river, talk to Warden Elin in Hearthvale. Around level three, choose [Two bells at the landing](proofs/expedition-quarry-lead-vbDtfkHN/offer.webp). Sidestep the wolf and keep moving until the bat lands. Turn the quest in to Elin and choose Track lead to pin Miner Linn. Walk to the quarry and talk to Linn to accept The missing shift. If you prefer to start solo, The night watch opens the same quarry job and awards gloves.
 
 [Compare the original plazas with today’s build](../client/tmp/field-comparison-8b0wcagl/index.html) or [play the same route on Metal and Chrome](../client/tmp/field-comparison-1mnws5hj/index.html). The repository includes before and after views of [Glasshouse Hollow](proofs/expedition-plazas-h7Yb4Qut/fenn-clean.webp) and [Ashfall Orchard](proofs/expedition-plazas-h7Yb4Qut/rook-clean.webp).
 

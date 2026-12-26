@@ -93,6 +93,7 @@ type pairedVictory struct {
 }
 
 type questDef struct {
+	AlsoAfter                                                     string
 	PartyGuide                                                    string
 	PairedVictory                                                 *pairedVictory
 	RetiredGear                                                   bool
@@ -308,6 +309,13 @@ func (f *fieldSession) initQuests(dir string) error {
 		known[q.ID] = true
 	}
 	for _, q := range f.questBook {
+		if q.AlsoAfter != "" {
+			first := slices.IndexFunc(f.questBook, func(prev questDef) bool { return prev.ID == q.After })
+			second := slices.IndexFunc(f.questBook, func(prev questDef) bool { return prev.ID == q.AlsoAfter })
+			if first < 0 || second < 0 || first == second || f.questBook[first].After != f.questBook[second].After || f.questBook[second].AlsoAfter != "" {
+				return fmt.Errorf("invalid alternate lead for %q", q.ID)
+			}
+		}
 		seen := map[string]bool{}
 		for _, thread := range q.Threads {
 			if thread.Quest == "" || !known[thread.Quest] || thread.Quest == q.ID || seen[thread.Quest] || strings.TrimSpace(thread.Line) == "" || strings.TrimSpace(thread.Active) == "" || strings.TrimSpace(thread.Ready) == "" {
@@ -360,7 +368,7 @@ func (f *fieldSession) migrateOffers() {
 	}
 	f.ExplicitOffers = true
 	for _, q := range f.questBook {
-		if f.done(q.ID) || !f.done(q.After) {
+		if f.done(q.ID) || !f.questUnlocked(q) {
 			continue
 		}
 		switch {
@@ -390,7 +398,7 @@ func (f *fieldSession) migratePatrols() {
 		return
 	}
 	for _, q := range f.questBook {
-		if !q.LegacyCredit || len(q.Patrols) == 0 || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] > 0 {
+		if !q.LegacyCredit || len(q.Patrols) == 0 || !f.questUnlocked(q) || f.done(q.ID) || f.Marks["accepted:"+q.ID] > 0 {
 			continue
 		}
 		if credit := min(f.Marks[q.Event], q.Goal); credit > 0 {
@@ -614,7 +622,7 @@ func (f *fieldSession) patrolState(q questDef) ([2]int, [2]float64) {
 }
 
 func (f *fieldSession) patrolChoices(q questDef) []fieldOption {
-	if len(q.Patrols) != 2 || !f.done(q.After) || f.hostStatus(q) != "active" || f.homelandID() != "" || f.anchor().X > 150 {
+	if len(q.Patrols) != 2 || !f.questUnlocked(q) || f.hostStatus(q) != "active" || f.homelandID() != "" || f.anchor().X > 150 {
 		return nil
 	}
 	first, second := f.patrolCounts(q)
@@ -902,7 +910,7 @@ func (f *fieldSession) salvageFor(q questDef, e *foeState) fieldItem {
 			return item
 		}
 	}
-	if !slices.Contains(q.Salvage, e.ID) || f.deliveryCount(q) >= q.Goal || !f.done(q.After) || f.hostStatus(q) != "active" || !f.canRecoverSupply(q) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
+	if !slices.Contains(q.Salvage, e.ID) || f.deliveryCount(q) >= q.Goal || !f.questUnlocked(q) || f.hostStatus(q) != "active" || !f.canRecoverSupply(q) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
 		return fieldItem{}
 	}
 	item := f.lootMaterial(q.Item, 1)
@@ -1145,6 +1153,17 @@ func (f *fieldSession) restoreQuestGuardians() {
 			}
 		}
 	}
+}
+
+func (f *fieldSession) previousQuest(q questDef) string {
+	if q.AlsoAfter != "" && f.done(q.AlsoAfter) && (!f.done(q.After) || f.Marks["introduced:"+q.ID] > 0) {
+		return q.AlsoAfter
+	}
+	return q.After
+}
+
+func (f *fieldSession) questUnlocked(q questDef) bool {
+	return f.done(q.After) || q.AlsoAfter != "" && f.done(q.AlsoAfter)
 }
 
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
@@ -1425,7 +1444,7 @@ func (f *fieldSession) resumeCompanyHunts() {
 		return
 	}
 	for _, q := range f.openBook() {
-		if (len(q.Patrols) > 0 || len(q.Salvage) > 0 || len(q.Sources) > 0) && f.done(q.After) && f.hostStatus(q) == "active" {
+		if (len(q.Patrols) > 0 || len(q.Salvage) > 0 || len(q.Sources) > 0) && f.questUnlocked(q) && f.hostStatus(q) == "active" {
 			f.resumeHunt(q)
 		}
 	}
@@ -1554,14 +1573,14 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 	}
 	for _, q := range f.openBook() {
-		if !f.done(q.After) {
+		if !f.questUnlocked(q) {
 			continue
 		}
 		premise, task := f.questPremise(q), q.Objective
 		q = f.questDirections(q)
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
-		row := journalEntry{PartyGuide: q.PartyGuide, Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID)}
+		row := journalEntry{PartyGuide: q.PartyGuide, Level: q.Level, ID: q.ID, Previous: f.previousQuest(q), Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID)}
 		if q.PairedVictory != nil && f.Marks["paired:"+q.ID] > 0 {
 			row.Progress = "2 / 2"
 		} else if f.pairedSurvivor(q) != nil {
@@ -1605,7 +1624,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if row.Done {
 			row.Discovery = f.questDiscovery(q)
 			for _, child := range f.questBook {
-				if child.Letter == nil || child.After != q.ID {
+				if child.Letter == nil || f.previousQuest(child) != q.ID {
 					continue
 				}
 				line := child.Letter.Request
@@ -1886,7 +1905,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		}
 	}
 	for _, q := range f.openBook() {
-		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
+		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.questUnlocked(q) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
 			if len(q.Sources) > 0 {
 				f.questItem("fresh:"+q.ID, 1)
 			}
@@ -1914,7 +1933,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			f.Progress.Message = f.questDirections(q).Objective
 			return true
 		}
-		if base != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.hostStatus(q) != "ready" {
+		if base != "quest:"+q.ID || f.done(q.ID) || !f.questUnlocked(q) || !f.near(f.place(q.NPC)) || f.hostStatus(q) != "ready" {
 			continue
 		}
 		if f.Marks["roll_call:"+q.ID] < len(q.Signals) {
@@ -1937,6 +1956,11 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			return false
 		}
 		q = f.questNarrative(q)
+		for _, child := range f.questBook {
+			if child.After == q.ID && child.AlsoAfter != "" && f.done(child.AlsoAfter) {
+				f.Marks["introduced:"+child.ID] = 1
+			}
+		}
 		f.questItem("done:"+q.ID, 1)
 		if next, _ := f.storyThread(q.Threads); next != nil {
 			f.Marks["thread:"+q.ID+":"+next.ID] = f.threadStage(*next)

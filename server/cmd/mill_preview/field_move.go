@@ -116,7 +116,7 @@ func (f *fieldSession) questLead(required string) questDef {
 		if q.ID != required {
 			continue
 		}
-		if f.done(q.After) {
+		if f.questUnlocked(q) {
 			return q
 		}
 		required = q.After
