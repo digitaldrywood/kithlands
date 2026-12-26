@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Scarcer field equipment
+
+The [Classic 1.12 Defias Thug table](https://keldurn.com/en/classic/db/npc/38-defias-thug) lists 56 equipment entries at 0.045% each and a separate shortsword at 2%. That is 4.52 expected pieces per 100 kills on this enemy, including worn equipment. It does not measure useful upgrades or the probability of any loot. Kithlands steers early drops toward wearable slots, so the target here is lower.
+
+Ordinary levels 1–3 now roll 1.5% equipment, including 0.15% uncommon and no rares, with a separate 1% potion chance. From level 4, bats, jellies and wolves roll 1.5% equipment, thieves 3%. Boss, elite, quest, chest and coin rules are unchanged. Stored items and pending piles keep their rolls.
+
+Run go test ./cmd/mill_preview -run TestCorpseOdds -count=1 -v from server. Each starter bat sample of 100,000 kills produced 14,684 piles, including 12,189 with only coins, 1,548 pieces of gear and 967 potions. The eight samples cover two starter levels, four ordinary enemy types and two elite cases. Quest pickups are separate.
+
 ## December 26 · Feet before the saddle
 
 The first lift left Alden [above the ground](proofs/expedition-summon-PC6HDgmk/late-11.webp) without visible support. The horse was [barely visible](proofs/expedition-summon-PC6HDgmk/late-16.webp) five frames later. Fading the whole steed earlier put the rider inside the horse. The arrival shader now uses height relative to the saddle to show the [feet first](proofs/expedition-summon-PC6HDgmk/alden-11.webp) and [the saddle as the rider clears it](proofs/expedition-summon-PC6HDgmk/alden-16.webp). The same timing covers the [Nightfin](proofs/expedition-summon-PC6HDgmk/fenn-11.webp) and [Groveback](proofs/expedition-summon-PC6HDgmk/oren-11.webp). Dismounting during the lift keeps the current fade.

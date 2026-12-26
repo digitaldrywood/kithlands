@@ -855,12 +855,12 @@ func TestCorpseOdds(t *testing.T) {
 		elite    bool
 		expected corpseOdds
 	}{
-		{"bat", 1, false, corpseOdds{Gear: 300, Uncommon: 50, Potion: 150}},
-		{"bat", 3, false, corpseOdds{Gear: 300, Uncommon: 50, Potion: 150}},
-		{"bat", 4, false, corpseOdds{Gear: 300, Uncommon: 100, Rare: 5, Potion: 200}},
-		{"slime", 5, false, corpseOdds{Gear: 300, Uncommon: 100, Rare: 5, Potion: 200}},
-		{"wolf", 6, false, corpseOdds{Gear: 300, Uncommon: 100, Rare: 5, Potion: 200}},
-		{"goblin", 4, false, corpseOdds{Gear: 600, Uncommon: 200, Rare: 10, Potion: 200}},
+		{"bat", 1, false, corpseOdds{Gear: 150, Uncommon: 15, Potion: 100}},
+		{"bat", 3, false, corpseOdds{Gear: 150, Uncommon: 15, Potion: 100}},
+		{"bat", 4, false, corpseOdds{Gear: 150, Uncommon: 30, Rare: 2, Potion: 150}},
+		{"slime", 5, false, corpseOdds{Gear: 150, Uncommon: 30, Rare: 2, Potion: 150}},
+		{"wolf", 6, false, corpseOdds{Gear: 150, Uncommon: 30, Rare: 2, Potion: 150}},
+		{"goblin", 4, false, corpseOdds{Gear: 300, Uncommon: 60, Rare: 4, Potion: 150}},
 		{"wolf", 6, true, corpseOdds{Gear: 2000, Uncommon: 1000, Rare: 150, Potion: 500}},
 		{"bat", 3, true, corpseOdds{Gear: 2000, Uncommon: 1000, Rare: 150, Potion: 500}},
 	} {
@@ -903,8 +903,8 @@ func TestCorpseOdds(t *testing.T) {
 			}
 		}
 		t.Logf("100000 kills kind=%s level=%d elite=%v piles=%d coinsOnly=%d gear=%d uncommon=%d rare=%d potions=%d", trial.kind, trial.level, trial.elite, piles, coinsOnly, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
-		if !trial.elite && trial.level <= 3 && piles > 20000 {
-			t.Fatal("more than one in five starter enemies dropped loot", piles)
+		if !trial.elite && trial.level <= 3 && piles > 16000 {
+			t.Fatal("more than 16% of starter enemies dropped loot", piles)
 		}
 		for _, pair := range [][2]int{{counts.Gear, expected.Gear}, {counts.Uncommon, expected.Uncommon}, {counts.Rare, expected.Rare}, {counts.Potion, expected.Potion}} {
 			delta := pair[0] - 10*pair[1]
