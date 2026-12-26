@@ -1035,6 +1035,42 @@ func TestWatchBeforeFerry(t *testing.T) {
 	}
 }
 
+func TestTollRoadIntroductions(t *testing.T) {
+	for _, via := range []string{"drovers", "mine"} {
+		f := fresh(t)
+		for _, id := range []string{"letter", "watch", "waterline", "mine"} {
+			f.questItem("done:"+id, 1)
+		}
+		f.warp(f.place("shaft").point)
+		if f.questAction("quest:accept:levy") {
+			t.Fatal("the quarry alone skipped the drovers")
+		}
+		if via == "mine" {
+			f.questItem("done:night_ferry", 1)
+			if !f.questAction("quest:accept:levy") {
+				t.Fatal("missing ferry route")
+			}
+		}
+		f.warp(f.place("farmer").point)
+		if !f.questAction("quest:accept:drovers") {
+			t.Fatal("lost the drovers")
+		}
+		f.questItem("patrol:drovers", 5)
+		if !f.questAction("quest:drovers") {
+			t.Fatal("missing drover hand-in")
+		}
+		if via == "drovers" {
+			f.questItem("done:night_ferry", 1)
+		}
+		f = reloadOrders(t, f)
+		if !slices.ContainsFunc(f.frame(false).Quests, func(q journalEntry) bool {
+			return q.ID == "levy" && q.Previous == via
+		}) {
+			t.Fatal("changed the introduction after both routes", via)
+		}
+	}
+}
+
 func TestFerryQuarryLead(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:letter", 1)

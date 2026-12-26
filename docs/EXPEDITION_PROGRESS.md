@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · From the ferry to the toll road
+
+After Two bells at the landing and The missing shift, Linn offers A chord of brass and The second toll. The original drover route still works. Compare the [choice](proofs/expedition-linn-vbDtfkHN/lead2702.webp), [pinned lead](proofs/expedition-linn-vbDtfkHN/pin2702.webp) and [offer](proofs/expedition-linn-vbDtfkHN/offer2702.webp) with the portrait [choice](proofs/expedition-linn-vbDtfkHN/lead2703.webp), [pin](proofs/expedition-linn-vbDtfkHN/pin2703.webp) and [offer](proofs/expedition-linn-vbDtfkHN/offer2703.webp). Run node client/e2e/expedition-council.mjs PORT alden --keyboard --quarry-return with and without --portrait. The fixture starts ready to turn in the quarry job with the foreman’s lamp.
+
+Players can defeat three guards at each post separately or take both together. In TestBrokenwatchCrossfire an idle trio fell in six seconds. With two counters they survived at 51% minimum health. TestBrokenwatchToll won that fight, reloaded, picked up the seal and earned 44 gold once. TestCoachSealReview covers the choice to leave the seal behind. TestTollRoadIntroductions checks that the journal keeps the original introduction after finishing the other route and reloading.
+
+TestNightFerryJourney followed the new branch on seed 2048 from the ferry checkpoint through the quarry and toll fights. The active party reached level six without accepting the watch or drover jobs. TestSoloDroverRoad finished on the original route. TestFieldCampaign completed 209 encounters through all second contracts without a knockout and with 54% minimum health. That result describes one automated play style. The full regression suite runs separately.
+
 ## December 26 · Dye and woven edges
 
 Compare [Tess before and after](proofs/expedition-weaver-vbDtfkHN/tessdetail2694.webp) in direct sunlight. The [Chrome turn-in](proofs/expedition-weaver-vbDtfkHN/tess.webp) and Metal [farm](proofs/expedition-weaver-vbDtfkHN/farm.webp) and [greeting](proofs/expedition-weaver-vbDtfkHN/wave.webp) show the new folds, dark woven edging and madder sleeves. The shared weaver jacket gains 634 triangles. The other 58 parts retain their triangle counts. With Blender 5.3.1 the file changed from 3,860,580 to 3,578,552 bytes.

@@ -706,6 +706,18 @@ func nightFerryJourney(t *testing.T, seed int64) {
 			if crew.wipes != 0 || !crew.f.done("mine") || crew.f.done("watch") || crew.f.Marks["accepted:watch"] != 0 {
 				crew.fail("quarry required the bridge patrol")
 			}
+			if mode == "active" {
+				before := crew.f.anchor()
+				crew.turn("reply:track:levy")
+				if crew.f.Pinned != "levy" || crew.f.anchor() != before || len(crew.f.path) > 0 || crew.f.Marks["accepted:levy"] != 0 {
+					crew.fail("missing manual lead to the toll road")
+				}
+				crew.patrolQuests("levy")
+				crew.report("Toll road via ferry")
+				if crew.wipes != 0 || !crew.f.done("levy") || crew.f.Marks["accepted:drovers"] != 0 || crew.f.Marks["accepted:watch"] != 0 {
+					crew.fail("lost the party route to the toll road")
+				}
+			}
 		}
 	}
 	p.patrolQuests("watch")

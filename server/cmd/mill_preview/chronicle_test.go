@@ -1112,6 +1112,21 @@ func TestCouncilFixture(t *testing.T) {
 		e := f.foe(d.stepID(1))
 		f.hit(e, 0, e.MaxHP*10, "link")
 		f.warp(f.place(d.stepID(0)).point)
+	} else if os.Getenv("KITHLANDS_COUNCIL_QUARRY_RETURN") == "1" {
+		f = marchingTrio(t)
+		f.Progress.XP = f.rules.Levels[4]
+		f.rest(&f.Progress)
+		f.questItem("done:letter", 1)
+		f.questItem("done:night_ferry", 1)
+		f.warp(f.place("shaft").point.add(point{-1.45, .73}))
+		if !f.questAction("quest:accept:mine") {
+			t.Fatal("missing quarry job")
+		}
+		for range 2 {
+			f.questKill(f.foe("slate"))
+			f.questKill(f.foe("mine"))
+		}
+		f.questItem("picked:mine:"+evidenceSource, 1)
 	} else if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {
 		f.questItem("done:letter", 1)
 		if os.Getenv("KITHLANDS_COUNCIL_NIGHT_FERRY") == "1" {

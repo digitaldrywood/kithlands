@@ -540,6 +540,11 @@ func pullBrokenwatch(t *testing.T) *fieldSession {
 	f.unlock("mira")
 	f.Progress.XP = f.rules.Levels[4]
 	f.rest(&f.Progress)
+	return approachBrokenwatch(t, f)
+}
+
+func approachBrokenwatch(t *testing.T, f *fieldSession) *fieldSession {
+	t.Helper()
 	f.warp(point{52, 5})
 	a, b := f.foe("archer"), f.foe("watch")
 	for range 1600 {
@@ -566,6 +571,47 @@ func pullBrokenwatch(t *testing.T) *fieldSession {
 		t.Fatal("no staggered opening", a.Cast, b.Cast, a.point, b.point, f.anchor())
 	}
 	return f
+}
+
+func TestBrokenwatchToll(t *testing.T) {
+	f := marchingTrio(t)
+	f.Progress.XP = f.rules.Levels[4]
+	f.rest(&f.Progress)
+	f.questItem("done:letter", 1)
+	f.questItem("done:night_ferry", 1)
+	f.warp(f.place("shaft").point)
+	if f.questAction("quest:accept:levy") {
+		t.Fatal("bypassed the quarry")
+	}
+	f.questItem("done:mine", 1)
+	if !f.questAction("quest:accept:levy") {
+		t.Fatal("missing toll offer")
+	}
+	f = reloadOrders(t, f)
+	approachBrokenwatch(t, f)
+	c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:archer"}), low: 100}
+	for c.ticks < 500 && c.v.Combat {
+		c.fight()
+	}
+	t.Logf("minimum=%d downs=%d counters=%d ticks=%d", c.low, c.downs, c.counters, c.ticks)
+	if c.downs > 0 || c.counters == 0 || f.Marks["paired:levy"] != 1 || f.Marks["patrol:levy"] != 6 {
+		t.Fatal("missing joint victory", f.Marks)
+	}
+	f = reloadOrders(t, f)
+	pile := f.sourcePile(questDef{ID: "levy"}, questSource{Site: evidenceSource})
+	if pile == nil || f.Marks["picked:levy:evidence"] != 0 {
+		t.Fatal("winning should leave the seal on a body")
+	}
+	f.warp(pile.point)
+	f.takeLoot(pile.ID + ":all")
+	f.warp(f.place("shaft").point)
+	gold := f.Gold
+	if f.Marks["picked:levy:evidence"] != 1 || !f.questAction("quest:levy") || f.Gold != gold+44 || f.questAction("quest:levy") {
+		t.Fatal("missing or repeated seal reward", f.Marks, f.Gold-gold)
+	}
+	if f.done("drovers") || f.done("watch") || f.done("bells") {
+		t.Fatal("other routes were credited")
+	}
 }
 
 func TestBrokenwatchCrossfire(t *testing.T) {

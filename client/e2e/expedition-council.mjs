@@ -58,6 +58,7 @@ const watchSupper =
     : process.argv.includes("--watch-active")
       ? "active"
       : "";
+const quarryReturn = process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
 const nightFerry = ferryReturn || process.argv.includes("--night-ferry");
 const patrol = nightFerry || process.argv.includes("--patrol");
@@ -153,6 +154,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
     KITHLANDS_COUNCIL_NIGHT_FERRY: nightFerry ? "1" : "0",
+    KITHLANDS_COUNCIL_QUARRY_RETURN: quarryReturn ? "1" : "0",
     KITHLANDS_COUNCIL_FERRY_RETURN: ferryReturn ? "1" : "0",
     KITHLANDS_COUNCIL_EARLY:
       gatheringCheck ??
@@ -2007,6 +2009,36 @@ async function run() {
     await shot("return-live");
     assert.deepEqual(errors, []);
     console.log("PASS early patrol", hero);
+    return;
+  }
+  if (quarryReturn) {
+    await frame((f) => f.party?.length === 3, 30000);
+    const card = await open();
+    assert.equal(card.selected, "mine");
+    assert.equal(card.errand.status, "ready");
+    const paid = frame((f) => f.council?.errand?.status === "done");
+    await press("Enter");
+    const receipt = await paid;
+    await shot("toll-lead");
+    const leads = receipt.council.replies.map((r) => r.id);
+    assert.deepEqual([...leads].sort(), ["track:bells", "track:levy"]);
+    const pin = frame((f) => !f.council && f.pinned === "levy");
+    await press(String(leads.indexOf("track:levy") + 1));
+    const tracked = await pin;
+    assert(!tracked.path?.length);
+    const leader = receipt.party[receipt.leader];
+    assert.equal(tracked.party[tracked.leader].x, leader.x);
+    assert.equal(tracked.party[tracked.leader].z, leader.z);
+    for (const id of ["bells", "levy", "watch"]) {
+      assert.equal(tracked.quests.find((q) => q.id === id).offer, true);
+    }
+    await shot("toll-pin");
+    const offer = await open();
+    assert.equal(offer.selected, "levy");
+    assert.equal(offer.errand.status, "offer");
+    await shot("toll-offer");
+    assert.deepEqual(errors, []);
+    console.log("PASS quarry to toll");
     return;
   }
   if (nightFerry) {

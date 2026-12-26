@@ -93,7 +93,7 @@ type pairedVictory struct {
 }
 
 type questDef struct {
-	AlsoAfter                                                     string
+	AlsoAfter, AlsoVia                                            string
 	PartyGuide                                                    string
 	PairedVictory                                                 *pairedVictory
 	LegacyQuality                                                 int
@@ -309,10 +309,13 @@ func (f *fieldSession) initQuests(dir string) error {
 		known[q.ID] = true
 	}
 	for _, q := range f.questBook {
+		if q.AlsoVia != "" && q.AlsoAfter == "" {
+			return fmt.Errorf("missing alternate lead for %q", q.ID)
+		}
 		if q.AlsoAfter != "" {
 			first := slices.IndexFunc(f.questBook, func(prev questDef) bool { return prev.ID == q.After })
 			second := slices.IndexFunc(f.questBook, func(prev questDef) bool { return prev.ID == q.AlsoAfter })
-			if first < 0 || second < 0 || first == second || f.questBook[first].After != f.questBook[second].After || f.questBook[second].AlsoAfter != "" {
+			if first < 0 || second < 0 || first == second || !q.validAlternate(f.questBook[first], f.questBook[second]) {
 				return fmt.Errorf("invalid alternate lead for %q", q.ID)
 			}
 		}
@@ -1155,15 +1158,26 @@ func (f *fieldSession) restoreQuestGuardians() {
 	}
 }
 
+func (q questDef) validAlternate(primary, alternate questDef) bool {
+	if q.AlsoVia != "" {
+		return alternate.AlsoAfter == q.AlsoVia && alternate.Level < q.Level
+	}
+	return primary.After == alternate.After && alternate.AlsoAfter == ""
+}
+
+func (f *fieldSession) alternateComplete(q questDef) bool {
+	return q.AlsoAfter != "" && f.done(q.AlsoAfter) && f.done(q.AlsoVia)
+}
+
 func (f *fieldSession) previousQuest(q questDef) string {
-	if q.AlsoAfter != "" && f.done(q.AlsoAfter) && (!f.done(q.After) || f.Marks["introduced:"+q.ID] > 0) {
+	if f.alternateComplete(q) && (!f.done(q.After) || f.Marks["introduced:"+q.ID] > 0) {
 		return q.AlsoAfter
 	}
 	return q.After
 }
 
 func (f *fieldSession) questUnlocked(q questDef) bool {
-	return f.done(q.After) || q.AlsoAfter != "" && f.done(q.AlsoAfter)
+	return f.done(q.After) || f.alternateComplete(q)
 }
 
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
@@ -1957,7 +1971,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		}
 		q = f.questNarrative(q)
 		for _, child := range f.questBook {
-			if child.After == q.ID && child.AlsoAfter != "" && f.done(child.AlsoAfter) {
+			if child.After == q.ID && f.alternateComplete(child) {
 				f.Marks["introduced:"+child.ID] = 1
 			}
 		}
