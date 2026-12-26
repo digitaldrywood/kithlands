@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Interrupting the ferry patrol
+
+Daze now counts the two seconds of stun against the authored recovery for a Ferry Bank opener or follow-up. A patrol in range used to wait another 1.5 seconds. TestFerryDazeRecovery caught that delay on all three casts, including a reload halfway through the stun. Ordinary casts and elite recovery keep their previous timing.
+
+From server run KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -v -run '^Test(FirstPartyCrossing|NightFerryJourney|Ferry.*|RiggingEcho|GuardianDazeRecovery)$'. Across seeds 2048, 2049, 2050, 42, 13 and 97, active trios reached 72–82% minimum HP and basic attacks with companions reached 0–14%. Those journeys ran before a control flow cleanup. The focused Daze cases passed again afterward. These are route results, not an isolated measure of the stun change.
+
+The full suite caught a solo wipe at Slate Lookout. On seed 2049 the test player dodged the Hoist Rigger and immediately pursued the lookout into the same warning twice. The solo player now waits for other enemies’ ground warnings to resolve as well. TestSoloDroverRoad passed both reward sequences at 33% and 27% minimum HP over 33 and 34 encounters. TestCorpseOdds, TestWildlifeCoins, TestQuarryLookout and make balance-sim passed. A full rerun is pending.
+
 ## December 26 · Recognizing the crossings
 
 [From the riverbank](proofs/expedition-bridges3124-vbDtfkHN/shore.webp), the original span is on the left. The new timber stringers carry the boards across the water, with four stone seats reaching the channel bed and iron collars on the posts. The clear lane is still 3.2 m wide. A brass sun and teal cloth mark [Pilgrim’s Crossing](proofs/expedition-bridges3124-vbDtfkHN/north.webp). Silver wings and red cloth identify [Ravenglass](proofs/expedition-bridges3124-vbDtfkHN/south.webp).

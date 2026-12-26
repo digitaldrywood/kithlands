@@ -498,6 +498,57 @@ func TestFerryDodgeRecovery(t *testing.T) {
 	}
 }
 
+func TestFerryDazeRecovery(t *testing.T) {
+	for _, tc := range []struct {
+		id, cast string
+	}{
+		{"ravens", "Bank rush"},
+		{"ferry", "Rigging dive"},
+		{"ferry", "Rigging echo"},
+	} {
+		t.Run(tc.cast, func(t *testing.T) {
+			f, i := patrolWindup(t, tc.id)
+			e := &f.Foes[i]
+			if tc.cast == "Rigging echo" {
+				f.advanceFoe(i, e.Remaining+.01)
+			}
+			if e.Cast != tc.cast || !liveBlast(e) {
+				t.Fatal("missing patrol cast", e.fieldCast)
+			}
+			e.point = f.anchor().add(point{Z: 1})
+			f.resolveCast("interrupt", e)
+			if e.Stun != 2 || e.Remaining > 0 {
+				t.Fatal("Daze should stop the cast and stun for two seconds", e.Stun, e.fieldCast)
+			}
+			hp := f.Progress.HP[tank]
+			f.advanceFoe(i, 1)
+			f = reloadOrders(t, f)
+			e = &f.Foes[i]
+			if e.Stun != 1 || e.Remaining > 0 {
+				t.Fatal("lost interrupt during reload", e.Stun, e.fieldCast)
+			}
+			f.advanceFoe(i, 1)
+			if f.Progress.HP[tank] != hp || e.Hits != 2 {
+				t.Fatal("patrol attacked during Daze")
+			}
+			f.advanceFoe(i, .05)
+			if f.Progress.HP[tank] >= hp || e.Hits != 3 || e.Timer != f.rules.Foes[e.Kind].Interval {
+				t.Fatal("expected a normal swing after Daze", e.Timer, e.Stun, e.Hits)
+			}
+		})
+	}
+}
+
+func TestFerryDazeOrdinaryCast(t *testing.T) {
+	f, i := patrolWindup(t, "ravens")
+	e := &f.Foes[i]
+	f.markCast(e, f.rules.Foes[e.Kind].Cast, 1.6, 2.35, f.anchor())
+	f.resolveCast("interrupt", e)
+	if e.Timer != 1.5 || e.Stun != 2 || e.Remaining > 0 {
+		t.Fatal("ordinary cast lost its recovery", e.Timer, e.Stun, e.fieldCast)
+	}
+}
+
 func TestRiggingEcho(t *testing.T) {
 	for _, move := range []bool{false, true} {
 		f, i := patrolWindup(t, "ferry")

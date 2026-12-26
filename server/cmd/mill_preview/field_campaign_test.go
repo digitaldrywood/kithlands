@@ -300,7 +300,7 @@ func (c *campaign) fight() {
 	if c.dodgeWarnings && !basicsOnly && len(v.Party) == 1 {
 		defer c.catchBreath()
 		if v.Party[0].Impact <= 0 && slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool {
-			return e.OpeningClear || e.ID == v.Target && e.Remaining > 0 && e.Radius > 0 && e.ImpactSlots == 0 && e.ExposedSlots == 0
+			return e.OpeningClear || e.Remaining > 0 && e.Radius > 0 && e.ImpactSlots == 0 && e.ExposedSlots == 0
 		}) {
 			c.tick("")
 			return
@@ -996,7 +996,16 @@ func TestFounderDroverRoad(t *testing.T) {
 }
 
 func TestSoloDroverRoad(t *testing.T) {
+	for _, seed := range []int64{2048, 2049} {
+		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {
+			soloDroverRoad(t, seed)
+		})
+	}
+}
+
+func soloDroverRoad(t *testing.T, seed int64) {
 	f := fresh(t)
+	f.Seed = seed
 	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkQuests: true, dodgeWarnings: true, low: 100}
 	c.patrolQuests("letter")
 	c.acceptQuest("watch")
@@ -1027,7 +1036,10 @@ func TestSoloDroverRoad(t *testing.T) {
 	if f.Pinned != "waterline" || f.Marks["accepted:waterline"] != 0 || at != f.anchor() || len(f.path) != 0 {
 		c.fail("lead changed on reload")
 	}
-	pasture := os.Getenv("KITHLANDS_PASTURE_DIR")
+	pasture := ""
+	if seed == 2048 {
+		pasture = os.Getenv("KITHLANDS_PASTURE_DIR")
+	}
 	capture := func(id string) {
 		t.Helper()
 		if pasture != "" {

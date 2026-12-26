@@ -433,6 +433,29 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 	f.resolveOrderedCast(id, target, false, "")
 }
 
+func (f *fieldSession) dazeRecovery(e *foeState, stun float64) float64 {
+	const ordinary = 1.5
+	if e.Level < 3 {
+		return ordinary
+	}
+	if f.elite(e) {
+		return 0
+	}
+	if !liveBlast(e) {
+		return ordinary
+	}
+	i, live := f.liveFoe(e.ID)
+	if live != e || i >= len(f.world.Patrols) || f.world.Patrols[i].ID != e.ID {
+		return ordinary
+	}
+	p := f.currentPatrol(i)
+	followUp := p.FollowUp != nil && e.Cast == p.FollowUp.Name
+	if p.Opener != nil && p.Opener.NextAttack > 0 && (e.Cast == p.Opener.Name || followUp) {
+		return max(0, p.Opener.NextAttack-stun)
+	}
+	return ordinary
+}
+
 func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic bool, patient string) {
 	first := len(f.events)
 	technique := f.startTechnique(id, target, automatic)
@@ -481,11 +504,9 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		f.castSlash(target)
 	case "interrupt":
 		if target != nil {
-			target.Stun = max(target.Stun, f.dazeDuration(tank, target.Phase > 1))
-			target.Timer = 1.5
-			if target.Level >= 3 && f.elite(target) {
-				target.Timer = 0
-			}
+			stun := max(target.Stun, f.dazeDuration(tank, target.Phase > 1))
+			target.Timer = f.dazeRecovery(target, stun)
+			target.Stun = stun
 			f.resolveHit(target, tank, 4+level, id, "", true)
 		}
 	case "rush":
