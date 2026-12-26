@@ -781,7 +781,7 @@ func _tour() -> void:
 				return
 	var study_models := [receiver] if guardian_contact else []
 	if not archive_frames.is_empty():
-		study_models.append_array(["archivist", "sovereigns"])
+		study_models.append("archivist")
 	for model in study_models:
 		var heroes = game.landscapes.heroes
 		if not heroes.ensure(model, Callable()):

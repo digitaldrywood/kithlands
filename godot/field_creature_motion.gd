@@ -240,6 +240,7 @@ class ArmCurl:
 		bones.reset_bone_poses()
 		arm.skin = bones.create_skin_from_rest_transforms()
 		arm.skeleton = arm.get_path_to(bones)
+		bones.notification(Skeleton3D.NOTIFICATION_UPDATE_SKELETON)
 		preload("res://field_finish.gd").bind_pose(arm, bones)
 
 	func flex(index: int, angle: float, phase: float, draw: float, strike: float, flinch: float) -> void:

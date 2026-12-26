@@ -1119,6 +1119,7 @@ def tentacle(root, i):
     a = tau * (i + 0.5) / 8
     p = V((0.46 * cos(a), 1.1, 0.46 * sin(a)))
     arm = Tentacle(f"Arm{i}", p, root)
+    arm.spine = []
 
     def curl(t):
         r = 0.46 + 0.891 * t + 0.205 * sin(pi * t)
@@ -1133,6 +1134,7 @@ def tentacle(root, i):
 
     def skin(j, angle, p):
         t = j / 20
+        arm.spine.append((t, 0))
         return blend(blend(plum, lilac, 0.34 + 0.24 * sin(4 * angle)), teal, t**4)
 
     arm.sweep(
@@ -1143,7 +1145,6 @@ def tentacle(root, i):
         skin,
         13,
     )
-    arm.spine = [(j / 20, 0) for j in range(21) for _ in range(13)]
     for j in range(11):
         t = 0.19 + j * 0.069
         r = 0.176 - 0.156 * t

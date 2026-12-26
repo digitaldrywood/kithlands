@@ -641,6 +641,9 @@ func _archive_arms(actor: ACTOR, rate: int) -> void:
 		if failed:
 			return
 		_check(bones.get_bone_count() == 4 and arm.skin.get_bind_count() == 4, "Wrong curl joints")
+		if DisplayServer.get_name() != "headless":
+			var binding := arm.get_skin_reference()
+			_check(binding != null and RenderingServer.skeleton_get_bone_count(binding.get_skeleton()) == 4, "Arm missing on first draw " + arm.name)
 		if failed:
 			return
 		for j in 4:
