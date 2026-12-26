@@ -321,7 +321,11 @@ static func _draw_target(hud, next: Rect2, r: Rect2) -> void:
 	hud._text(Rect2(x + 65, y + 2, 193, 27), title, pt, hud.GOLD if detected else Color("ffd2ad"))
 	var bar := Rect2(x + 66, y + 30, 191, 18)
 	hud._bar(bar, foe.hp, foe.max_hp, Color("ac303b"))
-	hud._text(bar, "%d / %d" % [foe.hp, foe.max_hp], 14, Color.WHITE)
+	var health := "%d / %d" % [foe.hp, foe.max_hp]
+	var training := preload("res://quarry_portrait.gd").training_hint(hud.info, foe)
+	if training:
+		health += "  ·  " + training
+	hud._text(bar, health, _name_size(hud, health, bar.size.x - 4., 14), Color.WHITE)
 	var aim: Dictionary = hud.info.get("focus", {})
 	_range_row(hud, Rect2(x + 64, y + 50, 195, 25), aim)
 	var alert := Rect2(x + 24, y + 84, 296, 27)

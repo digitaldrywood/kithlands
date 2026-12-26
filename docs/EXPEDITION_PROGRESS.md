@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 25 · Brokenwatch crossfire
+
+The level four and five toll guards can now help each other when their patrols meet. Linn hints at how to split them. The first shot lands after 1.85 seconds and the second after 2.8 seconds. Each missed shot leaves its shooter exposed for 1.5 seconds. In ten runs of the solo test a stationary target lost 21 or 23 of 47 HP. A sidestep avoided the shot.
+
+Run `go test ./cmd/mill_preview -run '^Test(Brokenwatch.*|FieldCampaign)$' -count=1 -v` from server. Seed 2048 completed 203 encounters without a knockout and reached a low of 51% HP. From 68 nearby piles the party collected 681 gold, two ordinary enemy gear drops, two boss drops, one other gear item and two potions. This counts pickups, including piles from sources other than kills. The party still has a wide safety margin.
+
+## December 25 · Checking experience before a fight
+
+The [browser target](proofs/expedition-gray-vbDtfkHN/browser.webp) shows a level 15 leader and two level 10 companions inspecting a level one bat. The server uses the same cutoff as the kill reward calculation. The [Metal target cards](proofs/expedition-gray-vbDtfkHN/metal.webp) show the difference between a fight that pays no kill XP and one that still trains a companion. The message clears in battle. Verify with TestMixedVeteranKillXP, field_reticle_test.gd and field_target_test.gd.
+
 ## December 25 · Three fixed voyage levels
 
 After the Crownwater rescue, Second Tide starts at level 10, High Water at 12 and Black Flood at 15. Each voyage uses its own fixed encounter level, ring level and quest experience calculation regardless of who leads. The original first rescue and starter regions keep their existing levels.
@@ -8,7 +18,7 @@ Run `go test ./cmd/mill_preview -count=1 -v -run 'TestTideChapters|TestBlackFloo
 
 ## December 25 · Equipment on ordinary enemies
 
-The [Kobold Miner](https://classicdb.ch/?npc=40) table lists 29% linen and 4% for one mallet. The [Defias Highwayman](https://www.wowhead.com/classic/npc%3D122/defias-highwayman) sample shows nine lesser healing potions in 563 kills. These are individual entries in historical community databases. They do not establish a universal chance of equipment in the original game.
+The [Kobold Miner](https://www.classic-wow.com/database/npc/40/kobold-miner) table lists 29% linen and 4% for one mallet. The [Defias Highwayman](https://www.wowhead.com/classic/npc%3D122/defias-highwayman) sample shows nine lesser healing potions in 563 kills. These are individual entries in historical community databases. They do not establish a universal chance of equipment in the original game.
 
 Kithlands rolls once for the whole party when an enemy dies. In `shared/field_economy.json`, the ordinary and elite thresholds are out of 10,000. Gear includes uncommon and rare, and uncommon includes rare. Potions roll independently. At level four and up, ordinary kills have 4% common, 1.9% uncommon and 0.1% rare gear, plus a 2% potion chance. The corresponding elite chances are 10%, 8.5%, 1.5% and 5%. The ordinary starter cap turns a rare roll into uncommon through level three. A miss does not consume the next equipment serial. Quest objectives, named trophies, boss gear and coins retain their own rules. Already generated piles retain their contents.
 

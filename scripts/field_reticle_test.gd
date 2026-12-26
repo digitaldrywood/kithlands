@@ -73,6 +73,13 @@ func _run() -> void:
 	check(Focus.health_percent(214, 214) == 100, "full")
 	var fight := {"combat":true, "party":[{"id":"1", "name":"Rook", "hp":33}]}
 	var rival := {"hp":124, "max_hp":1944, "victim":"1"}
+	rival.level = 4
+	var veteran := {"leader_gray":8, "party_gray":4}
+	check(Focus.preview_detail(veteran, rival, 0.).begins_with("No kill XP"), "gray for everyone")
+	rival.level = 8
+	check(Focus.preview_detail(veteran, rival, 0.).begins_with("Ally XP only"), "missed catch-up")
+	rival.level = 9
+	check(Focus.preview_detail(veteran, rival, 0.).begins_with("Click"), "eligible target")
 	check(Focus.preview_detail({}, rival, 0.).contains("Right-click"), "missing exploration controls")
 	check(Focus.preview_detail(fight, rival, 0.) == "6% HP  ·  Targeting Rook", "wrong rival victim")
 	fight.party[0].hp = 0

@@ -355,6 +355,10 @@ func TestMixedVeteranKillXP(t *testing.T) {
 	if f.heroLevel("brin") != 10 || f.heroLevel("mira") != 14 {
 		t.Fatal(f.Lineup, f.Masteries)
 	}
+	frame := f.frame(false)
+	if frame.LeaderGray != 4 || frame.PartyGray != 4 {
+		t.Fatal("wrong catch-up cutoff", frame.LeaderGray, frame.PartyGray)
+	}
 	xp, rest := f.grantXP(21, 8)
 	if xp != 15 || rest != 15 || f.Masteries["brin"].Training != 30 || f.Masteries["brin"].Rested != 35*restUnit {
 		t.Fatal("catch-up training", xp, rest, f.Masteries["brin"])
@@ -363,6 +367,10 @@ func TestMixedVeteranKillXP(t *testing.T) {
 		t.Fatal("gray kill paid the company, veteran or bench")
 	}
 	f.Leader = 1
+	frame = f.frame(false)
+	if frame.LeaderGray != 8 || frame.PartyGray != 4 {
+		t.Fatal("swapping leaders changed party cutoff", frame.LeaderGray, frame.PartyGray)
+	}
 	if xp, rest := f.grantXP(21, 8); xp != 0 || rest != 0 || f.Masteries["brin"].Training != 60 {
 		t.Fatal("changing leaders altered training", xp, rest, f.Masteries)
 	}

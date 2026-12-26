@@ -172,6 +172,11 @@ func plate() -> void:
 			hud.info.focus.shot_reach = 5.75
 		if i in [2, 3]:
 			hud.foe.assist_count = i - 1
+		if i in [0, 1]:
+			hud.info.level = 15
+			hud.info.leader_gray = 9
+			hud.info.party_gray = 4
+			hud.foe.level = 4 if i == 0 else 8
 		hud.info.focus.elite = i % 2 == 0
 		if i > 5:
 			hud.info.focus.distance = 19.8

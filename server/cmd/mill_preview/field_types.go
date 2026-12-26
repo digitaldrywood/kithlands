@@ -344,6 +344,8 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	LeaderGray     int            `json:"leader_gray,omitempty"`
+	PartyGray      int            `json:"party_gray,omitempty"`
 	SurveyRev      int            `json:"survey_rev,omitempty"`
 	Surveyed       []mapCell      `json:"surveyed,omitempty"`
 	Mount          *mountCard     `json:"mount,omitempty"`

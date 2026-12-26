@@ -59,7 +59,8 @@ static func preview_rect(screen: Rect2, center: Vector2, pointer: Vector2, size:
 
 static func preview_detail(info: Dictionary, foe: Dictionary, age: float) -> String:
 	if not info.get("combat"):
-		return "Click to select  ·  Right-click to attack"
+		var training := Quarry.training_hint(info, foe)
+		return (training if training else "Click to select") + "  ·  Right-click to attack"
 	var hp := "%d%% HP" % health_percent(foe.hp, foe.max_hp)
 	var remaining: float = foe.get("remaining", 0.) - age
 	if foe.get("cast") and remaining > 0.:

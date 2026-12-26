@@ -882,6 +882,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Boons = append(frame.Boons, "Guarded")
 	}
 	incoming := f.incomingMend()
+	frame.LeaderGray = grayThrough(f.heroLevel(f.Lineup[f.Leader]))
+	frame.PartyGray = frame.LeaderGray
+	for _, id := range f.Lineup[:s.Size] {
+		frame.PartyGray = min(frame.PartyGray, grayThrough(f.heroLevel(id)))
+	}
 	frame.WatchLit = f.done(f.rules.Watch.Quest.ID)
 	frame.CanTrackEnemies = f.rules.Tracking.Hunter != "" && f.hero(f.Lineup[f.Leader]).ClassID == f.rules.Tracking.Hunter
 	for i := range s.Size {

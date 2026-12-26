@@ -205,8 +205,12 @@ func questRewardXP(hero, level, base int) int {
 	return (base*percent + 99) / 100
 }
 
+func grayThrough(hero int) int {
+	return max(0, hero-5-hero/10)
+}
+
 func killXP(hero, level, base int) int {
-	if base <= 0 || hero > 5 && level <= hero-5-hero/10 {
+	if base <= 0 || hero > 5 && level <= grayThrough(hero) {
 		return 0
 	}
 	if level >= hero {
