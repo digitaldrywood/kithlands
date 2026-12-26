@@ -1768,14 +1768,14 @@ func TestHuntingGrounds(t *testing.T) {
 		if q.Alternate == "" {
 			continue
 		}
-		for _, id := range []string{q.To, q.Alternate} {
+		for i, id := range []string{q.To, q.Alternate} {
 			site := f.place(id)
 			if _, shown := f.siteAction(site); shown {
 				t.Fatal("spurious nearby action", id)
 			}
 			close := false
 			for _, p := range f.world.Patrols {
-				if "kill:"+p.Kind == q.Event && p.dist(site.point) < 8 && f.mesh.clear(p.point, site.point) {
+				if p.ID == q.Patrols[i] && p.dist(site.point) < 8 && f.mesh.clear(p.point, site.point) {
 					close = true
 				}
 			}
@@ -1864,7 +1864,7 @@ func TestValePatrolChain(t *testing.T) {
 		}
 		completed++
 	}
-	if completed != 7 {
+	if completed != 8 {
 		t.Fatal(completed)
 	}
 }
@@ -1991,7 +1991,7 @@ func TestValeConversation(t *testing.T) {
 	check(step("use:warden"), "letter", "ready")
 	v = step("reply:complete:letter")
 	check(v, "letter", "done")
-	if len(v.Council.Topics) != 3 || v.Council.Errand.XP != 12 {
+	if len(v.Council.Topics) != 4 || v.Council.Errand.XP != 12 {
 		t.Fatal("missing receipt or follow-up")
 	}
 	before := f.Gold

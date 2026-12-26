@@ -58,7 +58,8 @@ const watchSupper =
     : process.argv.includes("--watch-active")
       ? "active"
       : "";
-const patrol = process.argv.includes("--patrol");
+const nightFerry = process.argv.includes("--night-ferry");
+const patrol = nightFerry || process.argv.includes("--patrol");
 const risk = process.argv.includes("--risk");
 const gatheringCheck = ["sprigs", "banks", "watch-chest", "fish-order"].find(
   (id) => process.argv.includes("--" + id),
@@ -150,6 +151,7 @@ execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
       ? "1"
       : "0",
     KITHLANDS_COUNCIL_PATROL: patrol ? "1" : "0",
+    KITHLANDS_COUNCIL_NIGHT_FERRY: nightFerry ? "1" : "0",
     KITHLANDS_COUNCIL_EARLY:
       gatheringCheck ??
       (risk
@@ -2003,6 +2005,36 @@ async function run() {
     await shot("return-live");
     assert.deepEqual(errors, []);
     console.log("PASS early patrol", hero);
+    return;
+  }
+  if (nightFerry) {
+    await frame((f) => f.party?.length === 3, 30000);
+    let card = await open();
+    await shot("choices");
+    const topics = card.topics.map((topic) => topic.id);
+    assert(topics.includes("night_ferry"));
+    while (card.selected !== "night_ferry") {
+      const index = topics.indexOf(card.selected);
+      const next = topics[index + 1];
+      assert(next);
+      const selected = frame((f) => f.council?.selected === next);
+      await press("ArrowDown");
+      card = (await selected).council;
+    }
+    assert.equal(card.errand.status, "offer");
+    assert.match(card.question, /Lv 3 · Ferry Bank 0\/2/);
+    assert.match(card.question, /Lv 4 · Ferry Landing 0\/2/);
+    await shot("ferry-offer");
+    const active = frame((f) => f.council?.errand?.status === "active");
+    await press("Enter");
+    const accepted = await active;
+    assert.equal(accepted.pinned, "night_ferry");
+    assert(!accepted.path?.length);
+    await shot("ferry-active");
+    await press("Escape");
+    await shot("ferry-route");
+    assert.deepEqual(errors, []);
+    console.log("PASS night ferry");
     return;
   }
   if (patrol) {

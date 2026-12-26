@@ -143,6 +143,7 @@
     {"id":"toll_road","name":"Toll road","kind":"search","x":59,"z":2},
     {"id":"reed_bend","name":"Reed bend","kind":"search","x":8,"z":22},
     {"id":"spring_run","name":"Lower spring","kind":"search","x":-10,"z":22},
+    {"id":"ferry_bank","name":"Ferry Bank","kind":"search","x":12,"z":36},
     {"id":"ferry_roost","name":"Ferry Landing","kind":"search","x":15,"z":45},
     {"id":"briar_roost","name":"Briarwild","kind":"search","x":45,"z":37},
     {"id":"wolf_rise","name":"Wolf rise","kind":"search","x":11,"z":-9},

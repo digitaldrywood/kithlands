@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Two bells at the landing
+
+After the first crossing, [Elin offers a party job](proofs/expedition-night-ferry-vbDtfkHN/choices.webp) alongside the solo route. Hunt two wolves and two bats separately, or finish both enemies in one fight. The group shares a patrol but each enemy keeps its own species and fixed level. The [offer](proofs/expedition-night-ferry-vbDtfkHN/ferry-offer.webp) shows both levels and explains the order of attacks. [Accepting](proofs/expedition-night-ferry-vbDtfkHN/ferry-active.webp) [pins the bank](proofs/expedition-night-ferry-vbDtfkHN/ferry-route.webp) without setting a path. The reward is 26 base XP and 13 gold. No guaranteed gear.
+
+In TestNightFerry the level three party countered once and finished at 53% minimum health in both active and slower play. Ignoring both attacks downed all three. The paired win survived reload and paid once. TestNightFerryJourney played three origins, the first crossing, four separate ferry kills and The night watch without a wipe. The looting party had 127 gold after recruitment including 97 from pickups. TestMountSavings follows a different route without corpse pickups. Riding still requires level four.
+
+Run node client/e2e/expedition-council.mjs 25624 alden --keyboard --night-ferry for the browser flow. The targeted Go runs covered 81 top-level tests plus the journey. Data validation, balance simulation and all nine Mac creation and reload checks passed. Full suite results pending.
+
 ## December 26 · Vale scenery on arrival
 
 The shared landscape archive fell from 13,514,012 to 11,454,436 bytes. The mill, mint, camp and Vale terrain now travel in their own 2,059,598 byte archive. A player who visits the Vale still downloads those models. In headless Chrome, expedition-return.mjs fenn --tablet with 60 ms latency and 2.5 MB/s transferred 37,500,554 bytes [before](proofs/expedition-vale-vbDtfkHN/before2611.webp) and 35,460,174 [after](proofs/expedition-vale-vbDtfkHN/after2611.webp). First reveal moved from 26.56 s to 25.40 s in this pair. Reload was about 12 s for both. This is one simulation, not a physical tablet benchmark.

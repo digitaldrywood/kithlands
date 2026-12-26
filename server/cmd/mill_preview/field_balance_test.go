@@ -344,6 +344,50 @@ func TestFerryBankAttacks(t *testing.T) {
 	t.Run("bat", func(t *testing.T) { checkPatrolDive(t, "ferry", "Rigging dive", 1.45) })
 }
 
+func TestNightFerry(t *testing.T) {
+	for _, mode := range []string{"active", "relaxed", "basic"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			f.unlock("rook")
+			f.unlock("mira")
+			f.Progress.XP = f.rules.Levels[2]
+			f.rest(&f.Progress)
+			f.warp(f.place("warden").point)
+			if f.questAction("quest:accept:night_ferry") {
+				t.Fatal("offered before the first crossing")
+			}
+			f.questItem("done:letter", 1)
+			if !f.questAction("quest:accept:night_ferry") {
+				t.Fatal("missing ferry offer")
+			}
+			f.warp(point{12, 37})
+			for range 5 {
+				f.fight(combatStep)
+			}
+			c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:ferry"}), low: 100, companionsOnly: mode == "basic", relaxed: mode == "relaxed"}
+			for c.ticks < 500 && c.v.Combat {
+				c.fight()
+			}
+			t.Logf("low=%d downs=%d counters=%d ticks=%d paired=%d", c.low, c.downs, c.counters, c.ticks, f.Marks["paired:night_ferry"])
+			if mode == "basic" {
+				if c.low > 35 && c.downs == 0 {
+					t.Fatal("ignoring both attacks was too safe")
+				}
+				return
+			}
+			if c.downs > 0 || c.v.Combat || c.counters == 0 || f.Marks["paired:night_ferry"] != 1 {
+				t.Fatal("failed to clear the landing in one fight")
+			}
+			f = reloadOrders(t, f)
+			f.warp(f.place("warden").point)
+			gold, equipment := f.Gold, len(f.Equipment)
+			if !f.questAction("quest:night_ferry") || f.Gold != gold+13 || len(f.Equipment) != equipment || f.questAction("quest:night_ferry") {
+				t.Fatal("incorrect ferry reward")
+			}
+		})
+	}
+}
+
 func TestFerryBank(t *testing.T) {
 	for _, mode := range []string{"solo", "basic", "active", "relaxed"} {
 		f := fresh(t)

@@ -1114,6 +1114,12 @@ func TestCouncilFixture(t *testing.T) {
 		f.warp(f.place(d.stepID(0)).point)
 	} else if os.Getenv("KITHLANDS_COUNCIL_PATROL") == "1" {
 		f.questItem("done:letter", 1)
+		if os.Getenv("KITHLANDS_COUNCIL_NIGHT_FERRY") == "1" {
+			f.unlock("rook")
+			f.unlock("mira")
+			f.Progress.XP = f.rules.Levels[2]
+			f.rest(&f.Progress)
+		}
 		if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "patrol" {
 			e := f.foe("mill_bat")
 			f.hit(e, 0, e.MaxHP*10, "link")

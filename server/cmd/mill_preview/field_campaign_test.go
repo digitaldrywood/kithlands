@@ -592,6 +592,28 @@ func (c *campaign) claim(id string) {
 	}
 }
 
+func TestNightFerryJourney(t *testing.T) {
+	f, path := pilgrimWorld(t, 2048, "alden")
+	p := &pilgrimage{
+		campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
+		path:     path, prepared: true,
+	}
+	p.turn("guide:seen")
+	p.origins([3]string{"alden", "rook", "mira"})
+	p.refit()
+	p.patrolQuests("letter")
+	p.checkpoint("First crossing")
+	p.patrolCasts, p.patrolImpacts = map[string]int{}, map[string]int{}
+	p.patrolQuests("night_ferry")
+	p.checkpoint("Night ferry")
+	t.Logf("casts %v impacts %v paired %d", p.patrolCasts, p.patrolImpacts, p.f.Marks["paired:night_ferry"])
+	if p.wipes > 0 || !p.f.done("night_ferry") || p.f.Marks["accepted:watch"] != 0 {
+		p.fail("ferry detour disrupted the main route")
+	}
+	p.patrolQuests("watch")
+	p.checkpoint("Back on watch")
+}
+
 func TestFounderDroverRoad(t *testing.T) {
 	seed := int64(2048)
 	if raw := os.Getenv("KITHLANDS_DROVER_SEED"); raw != "" {

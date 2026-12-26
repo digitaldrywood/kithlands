@@ -457,8 +457,12 @@ func (f *fieldSession) validDestination(q questDef) bool {
 		return false
 	}
 	for i, site := range []fieldSite{dest, f.place(q.Alternate)} {
-		e := f.foe(q.Patrols[i])
-		if site.Kind != "search" || e == nil || q.Event != "kill:"+e.Kind || e.Level < q.Level-1 || e.Level > q.Level+1 || site.dist(e.point) > 8 {
+		index, e := f.liveFoe(q.Patrols[i])
+		if site.Kind != "search" || e == nil || e.Level < q.Level-1 || e.Level > q.Level+1 || site.dist(e.point) > 8 {
+			return false
+		}
+		group := f.world.Patrols[index].Group
+		if q.Event != "kill:"+e.Kind && (group == "" || q.Event != "kill:group:"+group) {
 			return false
 		}
 	}
@@ -731,20 +735,24 @@ func (f *fieldSession) pairedSurvivor(q questDef) *foeState {
 	return nil
 }
 
+func (f *fieldSession) patrolTarget(q questDef, id string) (string, int) {
+	for i := range f.Foes {
+		if e := &f.Foes[i]; e.ID == id {
+			return e.Name, e.Level
+		}
+	}
+	return f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name, q.Level
+}
+
 func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
 	if f.pairedSurvivor(q) != nil {
 		return q.PairedVictory.Finish
 	}
-	name := f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name
 	id := q.Patrols[0]
 	if site.ID == q.Alternate {
 		id = q.Patrols[1]
 	}
-	if q.PairedVictory != nil {
-		if e := f.foe(id); e != nil {
-			name = e.Name
-		}
-	}
+	name, _ := f.patrolTarget(q, id)
 	if site.dist(f.anchor()) <= 12 && f.hostStatus(q) == "active" {
 		if wait := f.patrolReturn(id); wait != "" {
 			return wait

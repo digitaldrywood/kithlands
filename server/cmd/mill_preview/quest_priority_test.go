@@ -133,7 +133,7 @@ func TestPatrolLevelDirections(t *testing.T) {
 			e.HP = hp
 		}
 	}
-	if count != 13 {
+	if count != 14 {
 		t.Fatal("missing patrols", count)
 	}
 	for _, id := range []string{"watch", "waterline"} {
@@ -1046,7 +1046,7 @@ func TestValePartyGuide(t *testing.T) {
 	for label, ids := range map[string][]string{
 		"Solo":             {"letter", "watch", "waterline", "cloth", "nettle", "smith", "brew", "soup", "cache"},
 		"Solo if split":    {"mine", "drovers", "levy", "passage_roosts"},
-		"Party advised":    {"bells", "orchard"},
+		"Party advised":    {"bells", "orchard", "night_ferry"},
 		"3 heroes advised": {"queen", "vesper"},
 	} {
 		for _, id := range ids {
@@ -1096,7 +1096,7 @@ func TestPatrolPartyAdvice(t *testing.T) {
 			if card == nil || card.Errand == nil || card.Errand.Status != "offer" || !strings.HasPrefix(card.Errand.Work, "Solo") || card.Errand.Work != q.PartyAdvice || card.Errand.PartyGuide != q.PartyGuide {
 				t.Fatalf("party of %d has no advice for %s", size, id)
 			}
-			if strings.Contains(q.PartyAdvice, "separated") != (id == "mine" || id == "levy" || id == "drovers") {
+			if strings.Contains(q.PartyAdvice, "separated") != (q.PartyGuide == "Solo if split") {
 				t.Fatal("unexpected pair warning", id)
 			}
 			if !f.questAction("quest:accept:" + id) {

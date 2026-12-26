@@ -144,8 +144,8 @@ func (f *fieldSession) ferryLead(required string) fieldOption {
 				patrol = q.Patrols[1]
 			}
 			count, quota := f.patrolQuota(q, patrol)
-			foe := f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name
-			lead.Preview = fmt.Sprintf("Lv %d · %s %d/%d", q.Level, foe, count, quota)
+			foe, level := f.patrolTarget(q, patrol)
+			lead.Preview = fmt.Sprintf("Lv %d · %s %d/%d", level, foe, count, quota)
 			if wait := f.patrolReturn(patrol); wait != "" && dest.dist(f.anchor()) <= 12 {
 				lead.Preview = wait
 			}
