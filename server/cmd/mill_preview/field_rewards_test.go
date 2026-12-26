@@ -903,8 +903,8 @@ func TestCorpseOdds(t *testing.T) {
 			}
 		}
 		t.Logf("100000 kills kind=%s level=%d elite=%v piles=%d coinsOnly=%d gear=%d uncommon=%d rare=%d potions=%d", trial.kind, trial.level, trial.elite, piles, coinsOnly, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
-		if !trial.elite && trial.level <= 3 && piles > 25000 {
-			t.Fatal("more than one in four starter enemies dropped loot", piles)
+		if !trial.elite && trial.level <= 3 && piles > 20000 {
+			t.Fatal("more than one in five starter enemies dropped loot", piles)
 		}
 		for _, pair := range [][2]int{{counts.Gear, expected.Gear}, {counts.Uncommon, expected.Uncommon}, {counts.Rare, expected.Rare}, {counts.Potion, expected.Potion}} {
 			delta := pair[0] - 10*pair[1]
@@ -924,7 +924,7 @@ func TestWildlifeCoins(t *testing.T) {
 		kind              string
 		every, multiplier int
 	}{
-		{"bat", 5, 3}, {"slime", 5, 3}, {"wolf", 5, 3}, {"goblin", 4, 2},
+		{"bat", 8, 3}, {"slime", 8, 3}, {"wolf", 8, 3}, {"goblin", 4, 2},
 	} {
 		enemy := *bat
 		enemy.Kind = trial.kind
