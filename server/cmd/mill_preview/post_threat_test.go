@@ -127,7 +127,21 @@ func TestHealingThreat(t *testing.T) {
 	if f.threatTarget(e, 0) != healer {
 		t.Fatal("uncontested healing should draw an unmarked enemy", e.Threat)
 	}
+	f.Target, f.Shield = e.ID, 1
+	if aim := f.focusReadout(); aim.Pursued != "0" || aim.AfterGuard != "2" {
+		t.Fatal("missing warning for posted healer", aim)
+	}
+	open := f.mesh
+	f.mesh = makeMesh([]fieldRect{{W: 60, D: 60}}, []fieldRect{{point: point{X: -4}, W: 1, D: 4}})
+	if aim := f.focusReadout(); aim.AfterGuard != "" {
+		t.Fatal("forecast through cover", aim)
+	}
+	f.mesh = open
 	f.hit(e, tank, 10, "strike")
+	if aim := f.focusReadout(); aim.AfterGuard != "" {
+		t.Fatal("warning survived recovered threat", aim)
+	}
+	f.Shield = 0
 	if f.threatTarget(e, 0) != tank {
 		t.Fatal("tank could not recover attention", e.Threat)
 	}

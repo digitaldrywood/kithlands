@@ -22,6 +22,8 @@ type focusReadout struct {
 	Challenger   string      `json:"challenger,omitempty"`
 	ThreatPct    int         `json:"threat_pct,omitempty"`
 	Pursued      string      `json:"pursued,omitempty"`
+	AfterGuard   string      `json:"after_guard,omitempty"`
+	GuardLeft    float64     `json:"guard_left,omitempty"`
 	Distance     float64     `json:"distance"`
 	Reach        float64     `json:"reach"`
 	Clear        bool        `json:"clear"`
@@ -204,6 +206,14 @@ func (f *fieldSession) compareThreat(view *focusReadout, e *foeState, victim int
 	high := threatScore(e, victim, front, f.Shield > 0)
 	if high <= 0 || !f.threatCandidate(e, victim) {
 		return
+	}
+	if f.Shield > 0 && victim == front && f.leadingThreat(e, false) != victim {
+		preview := *e
+		preview.forecastThreat(f.Shield)
+		if next := f.leadingThreat(&preview, false); next != victim && f.threatCandidate(&preview, next) {
+			view.AfterGuard = strconv.Itoa(next)
+			view.GuardLeft = f.Shield
+		}
 	}
 	best := 0.
 	for i := range f.Progress.Size {

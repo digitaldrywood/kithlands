@@ -107,6 +107,15 @@ static func threat_warning(aim: Dictionary, party: Array) -> String:
 	return ""
 
 
+static func after_guard(aim: Dictionary, party: Array, age: float) -> String:
+	if not aim.get("pursued") or aim.get("guard_left", 0.) <= age:
+		return ""
+	for hero in party:
+		if hero.id == aim.get("after_guard"):
+			return hero.name
+	return ""
+
+
 static func _phone_scale(hud) -> float:
 	var size: Vector2 = hud.sheet.size
 	if not hud.touch or size.y < size.x * 1.65 or hud.touch_width > 540.:
@@ -146,6 +155,9 @@ static func layout(hud, x: float, y: float) -> void:
 		var rival := threat_warning(aim, hud.info.party)
 		if rival:
 			tip += "\n%s · Passing the current target draws aggro." % rival
+		var successor := after_guard(aim, hud.info.party, hud.age)
+		if successor:
+			tip += "\n%s will draw aggro when Guard ends if threat stays the same." % successor
 		if aim.get("trial_contact"):
 			tip += "\nFor the trial, return to " + str(aim.trial_contact) + " before winning this fight."
 		if aim.get("elite", false):
@@ -365,7 +377,8 @@ static func _draw_target(hud, next: Rect2, r: Rect2) -> void:
 		for member in hud.info.party:
 			if member.id == aim.pursued:
 				var rival := threat_warning(aim, hud.info.party)
-				var edge := Color("ffb84a") if rival else Color("cf8055")
+				var successor := after_guard(aim, hud.info.party, hud.age)
+				var edge := Color("ffb84a") if rival or successor else Color("cf8055")
 				hud._box(alert, edge, Color("291921ed"), 4)
 				var line := "%s  ·  Targeting %s" % [attack_style(aim), member.name]
 				if detected and hud.info.party.size() == 1:
@@ -377,6 +390,8 @@ static func _draw_target(hud, next: Rect2, r: Rect2) -> void:
 						line = "Target: %s  ·  %s" % [str(member.name).left(8), rival]
 					var width := (alert.size.x - 10) * float(aim.threat_pct) / 100.
 					hud.canvas.draw_rect(Rect2(alert.position + Vector2(5, 24), Vector2(width, 2)), edge)
+				if successor:
+					line = "%s now  ·  %s after Guard (%ss)" % [member.name, successor, hud.BAR.countdown(aim.guard_left - hud.age)]
 				var size := 15
 				while size > 11 and hud.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 284:
 					size -= 1

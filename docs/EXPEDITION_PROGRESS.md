@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Who takes the next hit after Guard
+
+When the focused enemy is pursuing the frontliner under Guard, the server projects its threat to the end of the effect. The warning names the current and projected targets only if the lead will change. Moving behind cover, another hit or a heal can change that prediction. The forecast stops during committed casts and stuns.
+
+Run node client/e2e/expedition-party-battle.mjs 26036 --after-guard and repeat with --touch. In Chrome the [countdown](proofs/expedition-guard-vbDtfkHN/guarded.webp) showed Rook taking over from Alden while Mira led. The [next target](proofs/expedition-guard-vbDtfkHN/exposed.webp) matched the prediction and the regular threat strip returned. [Portrait touch emulation](proofs/expedition-guard-vbDtfkHN/touch.webp) and [native Metal](proofs/expedition-guard-vbDtfkHN/metal.webp) showed both states. The existing --enemy-aim case still directed Scrip to the tank.
+
+In server run go test ./cmd/mill_preview -count=1 -run '^Test(HealingThreat|FocusAfterGuard|GuardPostThreat|PursuitHandoff|FocusThreatWarning)$'. The tests cover a posted healer drawing attention, cover, threat decay, incapacitation, range, resumed pursuit and gaining the lead back. Go vet, 74 focused server checks, the headless field notice test, 880 client tests, client build, browser export and nine headless Mac opening and reload checks passed.
+
 ## December 26 · Dodging the rigging echo
 
 At Ferry Bank, blocking the dive still leaves a wider ring. Players have 3.4 seconds to leave it, interrupt the bat or finish it off. Moving clear of the dive prevents the echo and stuns the bat. Only this level four bat gets 16 extra health, bringing it to 97. The first version with 81 health died before its second attack in all six direct trials.

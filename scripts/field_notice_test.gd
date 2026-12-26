@@ -57,6 +57,12 @@ func _run() -> void:
 	var party := [{"id": "0", "name": "Alden"}, {"id": "1", "name": "Rook"}]
 	var duel := {"pursued": "0", "challenger": "1", "threat_pct": 93}
 	assert(FOCUS.threat_warning(duel, party) == "Rook 93% threat")
+	var forecast := {"pursued": "0", "after_guard": "1", "guard_left": 1.4}
+	assert(FOCUS.after_guard(forecast, party, 1.) == "Rook")
+	assert(FOCUS.after_guard(forecast, party, 1.4) == "")
+	assert(FOCUS.after_guard(duel, party, 0.) == "")
+	forecast.erase("pursued")
+	assert(FOCUS.after_guard(forecast, party, 0.) == "")
 	duel.erase("pursued")
 	assert(FOCUS.threat_warning(duel, party) == "")
 	assert(FOCUS.threat_warning({}, party) == "")

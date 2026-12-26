@@ -472,6 +472,50 @@ func TestFocusThreatWarning(t *testing.T) {
 	check("0", "1", 80)
 }
 
+func TestFocusAfterGuard(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	e := &f.Foes[0]
+	e.point = f.anchor()
+	f.Members[1], f.Members[2] = e.point, e.point
+	f.Target, e.Chasing, f.Shield = e.ID, true, 2
+	e.Threat[0], e.Threat[1], e.Threat[2] = 100-tankThreat, 100, 101
+	check := func(want string) {
+		t.Helper()
+		before := *e
+		v := f.focusReadout()
+		if *e != before || v.AfterGuard != want || want == "" && v.GuardLeft != 0 || want != "" && (v.Pursued != "0" || v.GuardLeft != f.Shield) {
+			t.Fatalf("expected %q after guard without changing threat, got %+v", want, v)
+		}
+	}
+	check("")
+	e.Threat[2] = 140
+	check("2")
+	f.Leader = 1
+	check("2")
+	e.Remaining = 1
+	check("")
+	e.Remaining, e.Stun = 0, 1
+	check("")
+	e.Stun = 0
+	f.Members[2].X += pursuitRange + 1
+	check("")
+	f.Members[2] = e.point
+	f.Progress.HP[2] = 0
+	check("")
+	e.Threat[1] = 130
+	check("1")
+	for f.Shield > 0 {
+		f.Shield = max(0, f.Shield-combatStep)
+		f.threatTarget(e, combatStep)
+	}
+	check("")
+	if v := f.focusReadout(); v.Pursued != "1" {
+		t.Fatal("forecast did not agree with new target", v)
+	}
+}
+
 func TestFocusPursuit(t *testing.T) {
 	f := fresh(t)
 	f.unlock("rook")

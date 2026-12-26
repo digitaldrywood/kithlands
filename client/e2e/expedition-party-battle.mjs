@@ -341,12 +341,18 @@ if (groupChain) {
   writeFileSync(save, JSON.stringify(state));
 }
 const marker = process.argv.includes("--target-marker");
-const enemyAim = process.argv.includes("--enemy-aim");
+const afterGuard = process.argv.includes("--after-guard");
+const enemyAim = afterGuard || process.argv.includes("--enemy-aim");
 if (enemyAim) {
   const state = JSON.parse(readFileSync(save, "utf8"));
   state.Attack.fill(12);
-  state.Foes.find((e) => e.id === "lock_scribe").Threat[1] = 390;
-  state.Foes.find((e) => e.id === "lock_captain").Timer = 3;
+  const scribe = state.Foes.find((e) => e.id === "lock_scribe");
+  scribe.Threat[1] = afterGuard ? 510 : 390;
+  if (afterGuard) {
+    state.Shield = 4;
+    scribe.Timer = 9;
+  }
+  state.Foes.find((e) => e.id === "lock_captain").Timer = afterGuard ? 9 : 3;
   writeFileSync(save, JSON.stringify(state));
 }
 const hoverRival = process.argv.includes("--hover-rival");
@@ -970,6 +976,7 @@ try {
       last.windup !== entry.windup ||
       last.castTarget !== entry.castTarget ||
       last.focus !== entry.focus ||
+      (afterGuard && last.pressure?.pursued !== entry.pressure?.pursued) ||
       (release &&
         (last.objective !== entry.objective || last.gold !== entry.gold)) ||
       last.active !== entry.active
@@ -2398,6 +2405,17 @@ try {
       guardian.release,
       "on the marked ground",
     );
+  } else if (afterGuard) {
+    const warning = await lead(2);
+    assert.equal(warning.pressure.pursued, "0");
+    assert.equal(warning.pressure.after_guard, "1");
+    assert(warning.pressure.guard_left > 0 && warning.pressure.guard_left <= 4);
+    await shot("guarded");
+    const exposed = await waitFor((f) => f.pressure?.pursued === "1");
+    assert.equal(exposed.pressure.after_guard, undefined);
+    assert.equal(exposed.pressure.guard_left, undefined);
+    await shot("exposed");
+    console.log("PASS Guard expired and the scribe switched to Rook");
   } else if (enemyAim) {
     const striker = await lead(1);
     assert.equal(striker.pressure.challenger, "1");
