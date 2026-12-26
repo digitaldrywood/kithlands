@@ -398,21 +398,26 @@ func TestHabitatIdentity(t *testing.T) {
 		if f.Foes[i].Cast != contract.Guardian.Phases[0].Name {
 			t.Fatal("contract mechanics overwritten", f.Foes[i])
 		}
-		quarry := map[string]patrol{}
+		guards := map[string]patrol{}
 		for _, p := range f.world.Patrols {
-			if p.Group == "quarry_hoist" {
-				quarry[p.ID] = p
+			if p.Group == "quarry_hoist" || p.Group == "brokenwatch" {
+				guards[p.ID] = p
 			}
 		}
-		if quarry["slate"].Livery == "" || quarry["mine"].Livery == "" || quarry["slate"].Livery == quarry["mine"].Livery {
-			t.Fatal("missing distinct quarry outfits", quarry)
+		outfits := map[string]string{}
+		for _, id := range []string{"slate", "mine", "watch", "archer"} {
+			coat := guards[id].Livery
+			if coat == "" || outfits[coat] != "" {
+				t.Fatal("missing or repeated guard outfit", id, outfits[coat])
+			}
+			outfits[coat] = id
 		}
 		for _, actor := range frame.Enemies {
-			if p, ok := quarry[actor.ID]; ok {
+			if p, ok := guards[actor.ID]; ok {
 				if actor.Variant != "quarry" || actor.Livery != p.Livery || actor.Name != p.Name || p.Name == "" {
-					t.Fatal("wrong quarry form", actor)
+					t.Fatal("wrong guard form", actor)
 				}
-				delete(quarry, actor.ID)
+				delete(guards, actor.ID)
 			} else if coat, ok := f.wild.coats[actor.ID]; ok {
 				if actor.Variant != "regional" || actor.Livery != coat.Livery || actor.Name != coat.Creature {
 					t.Fatal("wrong regional form", actor)
@@ -421,8 +426,8 @@ func TestHabitatIdentity(t *testing.T) {
 				t.Fatal("leaked variation", actor)
 			}
 		}
-		if len(quarry) > 0 {
-			t.Fatal("missing quarry patrols", quarry)
+		if len(guards) > 0 {
+			t.Fatal("missing guard patrols", guards)
 		}
 	}
 }
