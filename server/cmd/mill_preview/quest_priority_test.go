@@ -1204,6 +1204,66 @@ func TestWatchBeforeFerry(t *testing.T) {
 	}
 }
 
+func TestTollRoadHandoff(t *testing.T) {
+	for _, stage := range []struct {
+		done []string
+		next string
+	}{
+		{[]string{"watch"}, "mine"},
+		{[]string{"watch", "mine"}, "bells"},
+		{[]string{"watch", "mine", "bells"}, "queen"},
+		{[]string{"watch", "mine", "bells", "queen"}, ""},
+	} {
+		f := fresh(t)
+		f.questItem("done:drovers", 1)
+		for _, id := range stage.done {
+			f.questItem("done:"+id, 1)
+		}
+		f.warp(f.place("shaft").point)
+		if !f.questAction("quest:accept:levy") {
+			t.Fatal("missing toll offer")
+		}
+		winPatrolPair(t, f, "archer", "watch")
+		pile := f.sourcePile(questDef{ID: "levy"}, questSource{Site: evidenceSource})
+		if pile == nil {
+			t.Fatal("missing seal")
+		}
+		f.warp(pile.point)
+		f.takeLoot(pile.ID + ":all")
+		f.warp(f.place("shaft").point)
+		at := f.anchor()
+		pulse(f, fieldCommand{Action: "talk:levy"})
+		card := pulse(f, fieldCommand{Action: "reply:complete:levy"}).Council
+		if card == nil || !card.Solved || !strings.Contains(card.Clue, "3 gold less") || card.Errand.Gold != 44 {
+			t.Fatalf("lost seal reward: %+v", card)
+		}
+		if stage.next == "" {
+			if len(card.Replies) != 0 {
+				t.Fatal("reopened finished story", card.Replies)
+			}
+			continue
+		}
+		action := "topic:" + stage.next
+		if stage.next == "queen" {
+			action = "track:queen"
+		}
+		if len(card.Replies) != 1 || card.Replies[0].ID != action {
+			t.Fatalf("expected %s, got %+v", action, card.Replies)
+		}
+		view := pulse(f, fieldCommand{Action: "reply:" + action})
+		if f.anchor() != at || len(f.path) != 0 || f.pending != "" || f.Marks["accepted:"+stage.next] != 0 {
+			t.Fatal("lead moved the party or accepted a quest")
+		}
+		if stage.next == "queen" {
+			if reloadOrders(t, f).Pinned != "queen" {
+				t.Fatal("lost Elin lead on reload")
+			}
+		} else if view.Council == nil || view.Council.Selected != stage.next {
+			t.Fatal("missing local offer", stage.next)
+		}
+	}
+}
+
 func TestTollRoadIntroductions(t *testing.T) {
 	for _, via := range []string{"drovers", "mine"} {
 		f := fresh(t)

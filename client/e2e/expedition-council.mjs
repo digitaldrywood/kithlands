@@ -1791,7 +1791,13 @@ async function run() {
       assert.equal(council.errand.gold, 44);
       assert.match(council.clue, /single pass for both posts/);
     }
+    assert.equal(council.replies[0].id, "topic:bells");
+    assert.match(council.clue, /Guard the first strike/);
     await shot("discount");
+    const next = frame((f) => f.council?.selected === "bells");
+    await press("1");
+    assert.equal((await next).council.errand.status, "offer");
+    await shot("chord");
     assert.deepEqual(errors, []);
     console.log("PASS recovered toll seal");
     return;

@@ -1028,6 +1028,7 @@ func TestCouncilFixture(t *testing.T) {
 		f, _ = benchedKeepsake(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_SEAL") == "1" {
 		f.questItem("done:drovers", 1)
+		f.questItem("done:mine", 1)
 		f.warp(f.place("shaft").point)
 		if !f.questAction("quest:accept:levy") {
 			t.Fatal("could not accept the second toll")

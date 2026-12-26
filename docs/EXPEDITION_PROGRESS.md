@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · From the toll to the bells
+
+The [toll receipt](proofs/expedition-toll-KN20fm/discount.webp) now leads into the next unfinished job. Linn can ask for help at the hoist or explain how to guard against the cracked bell. [Ask about it](proofs/expedition-toll-KN20fm/chord.webp) opens the local offer. Once both bells are turned in, the lead points to Elin for the Queen. The lead disappears when all three jobs are done. Neither action moves the party or accepts a quest.
+
+At bf1f377a ordinary bat, jelly and wolf coin chances went from one in five to one in eight. Thieves, elites, equipment, potions, existing piles and quest payouts keep their own rules. Across 100,000 level one bat kills with seed 85481, 16,434 bodies had something to collect, down from 23,590. Coins alone fell from 19,111 to 11,955. The same 3,017 gear pieces and 1,509 potions dropped. On the six ferry trips back to the watch at level four the party had 102, 96, 102, 90, 108 and 102 gold. A Riverfolk Bay costs 100. The standard and slower campaigns both reached the end of Confluence with no knockouts.
+
+Run node client/e2e/expedition-council.mjs 26278 alden --seal --paired against the prepared browser build. From server run go test ./cmd/mill_preview -count=1 -run "^Test(TollRoad.*|StoryThreadStages|CoachSeal.*|VaultRinger|VaultBellGuidance|BrokenwatchToll)$" and KITHLANDS_FERRY_SAVINGS=1 KITHLANDS_FERRY_CHESTS=1 go test ./cmd/mill_preview -count=1 -v -run "^Test(NightFerryJourney|FirstPartyCrossing)$".
+
 ## December 26 · Coins and combat wins
 
 At 86df5edd the level one and three bat trials each yielded 23,590 lootable bodies per 100,000 ordinary kills. Of those, 19,111 held coins alone. Equipment appeared 3,017 times, including 522 uncommon pieces. Potions appeared 1,509 times and can share a pile with equipment. The test caps total starter bat piles at one per four kills across the sample. The separate level four thief sample had 30,976 piles and 6,013 pieces. This measures base drops before quest items. The campaign also creates piles on contracts without incrementing the combat wins counter. Dividing all piles by combat wins would overstate the corpse rate.
