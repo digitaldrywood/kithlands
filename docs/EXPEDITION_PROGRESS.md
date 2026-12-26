@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Comparing starter enemies
+
+Keldurn’s Classic 1.12 tables for the [Young Wolf](https://keldurn.com/en/classic/db/npc/299-young-wolf), [Kobold Worker](https://keldurn.com/en/classic/db/npc/257-kobold-worker) and [Defias Thug](https://keldurn.com/en/classic/db/npc/38-defias-thug) each list 56 equipment entries at 0.045% apiece. That works out to 2.52 expected pieces per 100 kills. The thug also lists a specific shortsword at 2%. These are community estimates for three enemies. They exclude bags, food, quest items and pickpocketing. They do not establish a game-wide setting or the probability of an empty corpse.
+
+Kithlands has one equipment draw per ordinary kill regardless of party size. TestCorpseOdds recorded 3,017 pieces per 100,000 level 1 kills, including 522 uncommon, and the same counts for level 3. Level 4 yielded 6,013. The level 4 increase and guaranteed quest pieces deserve separate review if upgrades still arrive too often. The six pasture runs reported in [Spacing the pasture rewards](#december-26--spacing-the-pasture-rewards) found more coin-only piles than all other piles combined.
+
 ## December 26 · Interrupting the ferry patrol
 
 Daze now counts the two seconds of stun against the authored recovery for a Ferry Bank opener or follow-up. A patrol in range used to wait another 1.5 seconds. TestFerryDazeRecovery caught that delay on all three casts, including a reload halfway through the stun. Ordinary casts and elite recovery keep their previous timing.
