@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 27 · Healing between attacks
+
+At the ferry, Rigging Echo wounds the tank before Bank Rush lands. The HUD and companion AI expected 2 HP left because they missed the wound penalty on Ripple. TestRippleFerryFollowUp now checks the prediction against the attacks, which take the tank from 36 to 17 to zero. With Honeyglass on a blocking tank, the opposite happened. The projection missed the charm heal. TestTrinketFerryWarnings checks seven cases including two blocks, a dodging ally, a lethal first hit and a recharge charm. With one block and Honeyglass the tank went from 20 to 21 to 4. Enemy damage and drop rates are unchanged.
+
+The [party guide](proofs/expedition-field-guide-zdIXTmcQ/recruit-wide.webp) explains when to add a third hero. The [loot guide](proofs/expedition-field-guide-zdIXTmcQ/loot-wide.webp) explains empty drops and selecting a pile. I inspected the [party](proofs/expedition-field-guide-zdIXTmcQ/recruit-touch.webp) and [loot](proofs/expedition-field-guide-zdIXTmcQ/loot-touch.webp) entries on a 768 × 1024 touch layout as well. Both fit without scrolling.
+
+Commit 42a4f201f serves the existing save on 19728 via build 26481. I backed up the campaign before switching the idle host and verified the live loader and shader bytes. A disposable trio in headless Chrome at 20 Mbps and 60 ms latency reached the mill in 16.59 seconds cold and 6.52 on reload. All seven package fixtures initialized with their expected parties. Mac build 26482 passed codesign --verify --deep --strict and all nine --headless --origin runs through creation, arrival, first quest and reload before installation.
+
+Run go test ./cmd/mill_preview -count=1 -run 'Test(RippleFerryFollowUp|CareerRippleWarnings|Trinket|Impact|TacticsCriticalTriage)' from server. These tests, go vet ./cmd/mill_preview, make balance-sim, all 880 client tests and npm run build passed.
+
 ## December 27 · Loading the valley alongside the party
 
 On cold returns to Kingfisher Vale, hero requests wait for the terrain download for up to 1.4 seconds. Godot can now build the valley while the heroes arrive. The party remains hidden until everyone is ready. Cached returns, other regions and retries bypass the delay. The engine skips early construction on failed and superseded requests.
