@@ -120,6 +120,8 @@ type questDef struct {
 	SplitApproach                                                 *splitApproach
 	BankRoute                                                     *bankRoute
 	OriginPartyStart                                              bool
+	PairAfter                                                     string
+	pairStart                                                     bool
 	RecommendFromSize                                             int
 	AlsoAfter, AlsoVia                                            string
 	PartyGuide                                                    string
@@ -278,6 +280,9 @@ func (f *fieldSession) initQuests(dir string) error {
 	known := map[string]bool{"": true, q.ID: true}
 	inspections := map[string]bool{}
 	for _, q := range f.questBook {
+		if q.PairAfter != "" && (!q.OriginPartyStart || q.PairAfter != watch.Quest.ID || q.SplitApproach == nil || q.RecommendFromSize != 3 || q.Level <= watch.Quest.Level) {
+			return fmt.Errorf("invalid pair follow-up for %s", q.ID)
+		}
 		if q.OriginPartyStart && (q.RecommendFromSize < 2 || q.After == "" || q.AlsoAfter != "") {
 			return fmt.Errorf("invalid party introduction for %s", q.ID)
 		}
@@ -1239,7 +1244,14 @@ func (f *fieldSession) alternateComplete(q questDef) bool {
 	return q.AlsoAfter != "" && f.done(q.AlsoAfter) && f.done(q.AlsoVia)
 }
 
+func (f *fieldSession) pairIntroduction(q questDef) bool {
+	return q.PairAfter != "" && f.Progress.Size == 2 && f.activeLevel() >= q.Level && f.done(q.PairAfter) && !f.done(q.After)
+}
+
 func (f *fieldSession) previousQuest(q questDef) string {
+	if q.PairAfter != "" && (f.Marks["pair_route:"+q.ID] > 0 || f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) && f.pairIntroduction(q)) {
+		return q.PairAfter
+	}
 	if q.OriginPartyStart && (!f.done(q.After) || f.Marks["direct:"+q.ID] > 0) {
 		return ""
 	}
@@ -1259,7 +1271,7 @@ func (f *fieldSession) questUnlocked(q questDef) bool {
 	if f.done(q.ID) || f.Marks["accepted:"+q.ID] > 0 {
 		return true
 	}
-	if f.Progress.Size < q.RecommendFromSize || f.activeLevel() < q.Level {
+	if (f.Progress.Size < q.RecommendFromSize && !f.pairIntroduction(q)) || f.activeLevel() < q.Level {
 		return false
 	}
 	for _, hero := range f.Lineup[:f.Progress.Size] {
@@ -2065,6 +2077,9 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			f.beginInspection(q)
 			if q.LegacyQuality > 0 || q.ID == f.rules.Watch.Quest.ID {
 				f.questItem("terms:"+q.ID, 1)
+			}
+			if f.pairIntroduction(q) {
+				f.questItem("pair_route:"+q.ID, 1)
 			}
 			if q.OriginPartyStart && !f.done(q.After) {
 				f.questItem("direct:"+q.ID, 1)

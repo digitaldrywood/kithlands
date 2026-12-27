@@ -9,7 +9,7 @@ import (
 )
 
 func (q questDef) recommended(level, size int) bool {
-	return q.Campaign && size >= q.RecommendFromSize && q.Level <= level && level-q.Level <= 2
+	return q.Campaign && (size >= q.RecommendFromSize || q.pairStart) && q.Level <= level && level-q.Level <= 2
 }
 
 type questTopic struct {

@@ -206,8 +206,35 @@ func playWolfLesson(t *testing.T, path, mode string) {
 	}
 	if mode == "combo" {
 		c.visit(q.NPC)
+		if out := os.Getenv("KITHLANDS_PAIR_RETURN"); out != "" && link.Name == "Breach" {
+			ready := filepath.Join(t.TempDir(), "return.json")
+			if err := c.f.save(ready); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Link(ready, out); err != nil {
+				t.Fatal(err)
+			}
+		}
 		c.claim(q.ID)
-		t.Logf("Return %s level %d guidance %q", link.Name, c.v.Level, c.v.Guidance)
+		if c.v.Level != 3 || c.v.Guidance != "night_ferry" || c.f.done("letter") || c.f.Marks["accepted:night_ferry"] > 0 {
+			c.fail("expected optional level three ferry lead")
+		}
+		c.acceptQuest("night_ferry")
+		next := c.f.questLead("night_ferry")
+		if next.ID != "night_ferry" || c.f.patrolDestination(next).ID != next.Alternate || c.f.previousQuest(next) != q.ID {
+			c.fail("expected shore after second lantern")
+		}
+		if os.Getenv("KITHLANDS_FERRY_TRIOS") == "1" {
+			c.input(fieldCommand{Formation: "spread"})
+			if err := c.f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			c = ferryCheckpoint(t, path)
+			if c.f.previousQuest(c.f.questLead(next.ID)) != q.ID {
+				c.fail("forgot the lantern introduction on reload")
+			}
+			completeFerryShore(c)
+		}
 	}
 }
 

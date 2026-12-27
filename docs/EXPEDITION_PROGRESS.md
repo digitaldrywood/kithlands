@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · From Wolf rise to the ferry
+
+A level 3 pair who finished The second lantern can [ask Elin about the ferry](proofs/expedition-wolf-lyKgMwYo/ship-shore-lead.webp) and [take the shore route](proofs/expedition-wolf-lyKgMwYo/ship-shore-offer.webp). The letter remains optional. The two level 1 crossings are still easy for an overleveled party. The new route lets pairs fight at their own level without changing the enemies. After a reload all three pairings defeated two bats separately from the two wolves. They reached level 4 with 22.2 to 52.7 seconds in combat and no downs on seed 2048. The direct trio route took 7.1 combat seconds at the landing. On basic attacks 14 of 27 trios had a down including two wipes. One stationary team lost a member using skills. All 27 finished intact with movement and skills.
+
+From server run KITHLANDS_FERRY_TRIOS=1 GOMAXPROCS=2 go test ./cmd/mill_preview -count=1 -parallel=2 -run '^Test(SecondLanternRecruitment|FerryShore|PartyFerry.*|FerryShoreChoice|WatchBeforeFerry|FerryQuarryLead|FirstPartyCrossing)$' -v then repeat for '^Test(FerryTrios|FirstPartyCrossing)$'. Go vet, make validate-data and make balance-sim passed. Chrome on node client/e2e/expedition-council.mjs 26370 alden --pair-return --keyboard verified the receipt, same-speaker preview and explicit acceptance without auto-walking.
+
 ## December 26 · Alden in profile
 
 Alden’s ears now have a recessed bowl and a folded rim joined to the head. Changes to the brow, cheekbones, beard and neck are visible in [Metal](proofs/expedition-alden-dysZFvvE/metal.webp) and [Chrome](proofs/expedition-alden-dysZFvvE/chrome.webp), with the previous version above the new model. Compare the [portraits](proofs/expedition-alden-dysZFvvE/portraits.png) and [eye movement](proofs/expedition-alden-dysZFvvE/eyes.webp). The hair still has angular edges.

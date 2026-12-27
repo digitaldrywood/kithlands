@@ -65,7 +65,8 @@ const quarryReturn =
   hoist || vaultLead || process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
-const firstPair = process.argv.includes("--first-pair");
+const pairReturn = process.argv.includes("--pair-return");
+const firstPair = pairReturn || process.argv.includes("--first-pair");
 const pairLink = process.argv.includes("--brace") ? "Brace" : "Breach";
 const firstParty = process.argv.includes("--first-party");
 const shore = ["solo", "duo"].find((size) =>
@@ -131,7 +132,8 @@ execFileSync("go", ["test", ".", "-run", `^${test}$`, "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
-    KITHLANDS_FIRST_PAIR: firstPair ? save : "",
+    KITHLANDS_FIRST_PAIR: firstPair && !pairReturn ? save : "",
+    KITHLANDS_PAIR_RETURN: pairReturn ? save : "",
     KITHLANDS_PAIR_LINK: pairLink,
     KITHLANDS_FIRST_PARTY: firstParty ? save : "",
     KITHLANDS_COUNCIL_BELLS: vaultDoor
@@ -2121,6 +2123,37 @@ async function run() {
   if (firstPair) {
     const start = await frame((f) => f.party?.length === 2, 30000);
     const offer = start.quests.find((q) => q.id === "second_lamp");
+    if (pairReturn) {
+      assert(offer.ready);
+      const ready = await open();
+      assert.equal(ready.selected, offer.id);
+      const paid = frame((f) => f.council?.errand?.status === "done");
+      await press("Enter");
+      const receipt = await paid;
+      await shot("shore-lead");
+      assert.equal(receipt.council.replies[0].id, "track:night_ferry");
+      const next = receipt.quests.find((q) => q.id === "night_ferry");
+      assert(next.offer && next.recommended);
+      assert.equal(next.party_guide, "Shore route");
+      assert.equal(next.alternate_quest.id, "letter");
+      const preview = frame((f) => f.council?.selected === next.id);
+      await press("Enter");
+      const tracked = await preview;
+      assert(!tracked.path?.length);
+      const shoreOffer = tracked.council;
+      await shot("shore-offer");
+      assert.equal(shoreOffer.selected, next.id);
+      assert.equal(shoreOffer.errand.status, "offer");
+      assert.match(shoreOffer.errand.work, /Ravenglass Bridge/);
+      const accepted = frame((f) => f.pinned === next.id);
+      await press("Enter");
+      const active = await accepted;
+      assert(!active.path?.length);
+      assert.equal(active.council.errand.status, "active");
+      assert.deepEqual(errors, []);
+      console.log("PASS pair to shore");
+      return;
+    }
     assert(offer.recommended && offer.offer);
     assert.equal(offer.alternate_quest.id, "letter");
     const card = await open();

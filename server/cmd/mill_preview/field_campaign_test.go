@@ -739,33 +739,38 @@ func TestFerryShore(t *testing.T) {
 			}
 			p.checkpoint("Start shore")
 			c := ferryCheckpoint(t, path)
-			c.dodgeWarnings = true
-			q := c.f.questLead("night_ferry")
-			route := c.f.questBook[slices.IndexFunc(c.f.questBook, func(q questDef) bool { return q.ID == "passage_roosts" })].BankRoute
-			if c.f.level() != 3 || c.f.patrolDestination(q).ID != q.Alternate || c.f.place(q.Alternate).dist(route.Via[len(route.Via)-1]) > interactionReach {
-				c.fail("shore guidance did not lead to the landing")
-			}
-			walkShore(c, route.Via)
-			for range 540 {
-				if c.v.Combat {
-					c.fight()
-				} else if c.f.progress(q) >= 2 {
-					break
-				} else {
-					c.tick("")
-				}
-			}
-			if first, second := c.f.patrolCounts(q); first != 0 || second != 2 || c.f.patrolDestination(q).ID != q.To {
-				c.fail("expected both bats before switching to wolves")
-			}
-			c.followPatrol(q)
-			if c.f.Marks["paired:"+q.ID] != 0 || c.downs > 0 || c.wipes > 0 || c.f.progress(q) != q.Goal {
-				c.fail("shore did not separate the two patrols")
-			}
-			c.claim(q.ID)
-			c.report("Shore")
+			completeFerryShore(c)
 		})
 	}
+}
+
+func completeFerryShore(c *campaign) {
+	c.t.Helper()
+	c.dodgeWarnings = true
+	q := c.f.questLead("night_ferry")
+	route := c.f.questBook[slices.IndexFunc(c.f.questBook, func(q questDef) bool { return q.ID == "passage_roosts" })].BankRoute
+	if c.f.level() != 3 || c.f.patrolDestination(q).ID != q.Alternate || c.f.place(q.Alternate).dist(route.Via[len(route.Via)-1]) > interactionReach {
+		c.fail("shore guidance did not lead to the landing")
+	}
+	walkShore(c, route.Via)
+	for range 540 {
+		if c.v.Combat {
+			c.fight()
+		} else if c.f.progress(q) >= 2 {
+			break
+		} else {
+			c.tick("")
+		}
+	}
+	if first, second := c.f.patrolCounts(q); first != 0 || second != 2 || c.f.patrolDestination(q).ID != q.To {
+		c.fail("expected both bats before switching to wolves")
+	}
+	c.followPatrol(q)
+	if c.f.Marks["paired:"+q.ID] != 0 || c.downs > 0 || c.wipes > 0 || c.f.progress(q) != q.Goal {
+		c.fail("shore did not separate the two patrols")
+	}
+	c.claim(q.ID)
+	c.report("Shore")
 }
 
 func TestFerryRecruitOrders(t *testing.T) {

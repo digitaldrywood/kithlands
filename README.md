@@ -12,7 +12,7 @@ Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1cal
 Each hero has four or five choices. You start at level one, earn a new move at
 level two and learn your group specialty at level four with three heroes.
 
-With two heroes at level 2, speak to Warden Elin and take [The second lantern](docs/proofs/expedition-duo-fiaQ9NP7/pair-offer.webp). Defeat the Briar Wolf at Wolf rise and land a [two-hero combo](docs/EXPEDITION_DELIVERY.md#fighting-with-your-first-companion). You can do both in the same fight. If one of your skills is a heal, wait until someone has taken damage.
+With two heroes at level 2, speak to Warden Elin and take [The second lantern](docs/proofs/expedition-duo-fiaQ9NP7/pair-offer.webp). Defeat the Briar Wolf at Wolf rise and land a [two-hero combo](docs/EXPEDITION_DELIVERY.md#fighting-with-your-first-companion). You can do both in the same fight. If one of your skills is a heal, wait until someone has taken damage. At level 3, turn the quest in and choose **Ask about it** to preview the [shore route](docs/proofs/expedition-wolf-lyKgMwYo/ship-shore-offer.webp). Cross Ravenglass Bridge and take the bats at the landing first to avoid fighting both patrols together.
 
 After three heroes finish their homeland stories, take your level 3 party to Warden Elin. Press **F** and look for the [gold star beside Two bells at the landing](docs/proofs/expedition-first-party-8vZt2uoE/keyboard.webp). If you pinned a solo quest from Elin, select [View Lv 3 party quest](docs/proofs/expedition-shortcut-T0oPnqm1/mouse-pinned-tracker.webp) under your objective to preview the harder route. The preview keeps your pin and leaves the party where you are. Accept it and head to Ferry Bank. The letter stays in your journal.
 

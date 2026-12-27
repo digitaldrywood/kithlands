@@ -279,6 +279,13 @@ func (f *fieldSession) regionalBook() []questDef {
 	book = f.watchQuest(book)
 	book = f.addHomecoming(book)
 	for i, q := range book {
+		if f.pairIntroduction(q) && !f.done(q.ID) && f.Marks["accepted:"+q.ID] == 0 {
+			if len(book) == len(f.questBook) {
+				book = slices.Clone(book)
+			}
+			book[i].pairStart = true
+			book[i].PartyGuide = q.SplitApproach.Hint
+		}
 		if len(q.Sources) > 0 && f.Marks["accepted:"+q.ID] > 0 && f.Marks["fresh:"+q.ID] == 0 {
 			if i < len(f.questBook) {
 				book = slices.Clone(book)
