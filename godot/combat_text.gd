@@ -120,8 +120,23 @@ func _reserve_badges(game, forbidden: Array[Rect2]) -> void:
 			forbidden.append(bounds.grow(10.))
 
 
+func _notices(hud) -> Array[Rect2]:
+	var areas: Array[Rect2] = []
+	if not hud.get("overlay_areas") or not hud.sheet.is_visible_in_tree():
+		return areas
+	var screen: Transform2D = hud.sheet.get_global_transform_with_canvas()
+	for area: Rect2 in hud.overlay_areas:
+		areas.append(screen * area.grow(5.))
+	return areas
+
+
 func clear_casts(game, reserved: Array[Rect2], first: int) -> void:
-	if active.is_empty() or first >= reserved.size():
+	if active.is_empty():
+		return
+	var notices := _notices(game.hud)
+	if not notices.is_empty():
+		reserved = reserved + notices
+	if first >= reserved.size():
 		return
 	var unit: float = game.hud.sheet.scale.x
 	for i in range(active.size() - 1, -1, -1):
@@ -163,7 +178,7 @@ func _slot(
 		Rect2(canvas.x - 247 * unit, 0, 247 * unit, 231 * unit),
 		Rect2(focus.position * unit, focus.size * unit)
 	]
-	forbidden.append_array(reserved)
+	forbidden.append_array(_notices(hud) if reserved.is_empty() else reserved)
 	_reserve_badges(game, forbidden)
 	var marker := preload("res://field_reticle.gd").marker_rect(game)
 	if marker.has_area():

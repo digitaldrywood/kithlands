@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Combat text beside the target
+
+Damage, healing and technique labels now reserve the space used by combat notices, including messages that appear during a label’s ascent. The new late banner check failed before the fix. Both scripts/combat_text_test.gd and scripts/field_reticle_test.gd passed with godot --headless --path godot --script and --quit-after 600.
+
+In headless Chrome, node client/e2e/expedition-council.mjs 26462 alden --first-pair --pair-hunt --keyboard showed [Staggered beside the wolf](proofs/expedition-notices-jvdn3q9H/stagger.webp) clear of the Breach banner. Node client/e2e/expedition-party-battle.mjs 26462 --chain --break-chain --heal-deadline --tall showed [the interrupted cast and remaining danger](proofs/expedition-notices-jvdn3q9H/casters.webp) in portrait. The 880 client tests and production build passed. Locally signed Mac build 26463 passed codesign --verify --deep --strict and all nine headless origin runs through first quest and reload.
+
 ## December 27 · Saving a combo for the wolf
 
 During The second lantern a pair can stagger the Briar Wolf once for two seconds. A successful combo stops a leap in progress. Brace needs a real heal while the wolf is within biting distance of either hero. Spending a combo on the bat still earns lesson credit and leaves the wolf opening available. No extra loot or XP.

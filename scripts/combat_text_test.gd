@@ -66,6 +66,21 @@ func _test() -> void:
 				assert(floating.active.size() == 1 and floating.active[0].detail == "Stopped Gate barrage")
 				floating.active.clear()
 				defender.hostile = false
+			game.hud.overlay_areas = []
+			var stagger := {"actor":"0", "kind":"technique", "amount":0, "label":"Staggered"}
+			floating.impact(game, stagger, defender, Color.GOLD)
+			var initial: Rect2 = floating.active[0].box
+			var banner := Rect2(initial.position / unit, initial.size / unit).grow(3.)
+			game.hud.overlay_areas.append(banner)
+			var protected := initial.grow(3. * unit)
+			var reserved_ui: Array[Rect2] = []
+			floating.clear_casts(game, reserved_ui, 0)
+			assert(floating.active.size() == 1 and not protected.intersects(floating.active[0].box), "Late combo banner covered an impact")
+			floating.active.clear()
+			floating.impact(game, stagger, defender, Color.GOLD)
+			assert(floating.active.size() == 1 and not protected.intersects(floating.active[0].box), "Impact underneath existing banner")
+			floating.active.clear()
+			game.hud.overlay_areas.clear()
 			for caption in ["Scrip, the Iron Steward  ·  8", "Seize cargo"]:
 				tag.text = caption
 				tag.show()

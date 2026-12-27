@@ -2,11 +2,11 @@
 
 ## December 27 playtest
 
-[Try The second lantern](http://127.0.0.1:23419/) with a separate level-two pair at Warden Elin. Accept the quest and follow the road to Wolf rise. Save Riposte for the Briar Wolf, then use Cinder within five seconds. Watch for the stun countdown beneath the wolf’s health bar. This test uses the 26460 server and 26459 browser assets.
+[Try The second lantern](http://127.0.0.1:23419/) with a separate level-two pair at Warden Elin. Accept the quest and follow the road to Wolf rise. Save Riposte for the Briar Wolf, then use Cinder within five seconds. Watch for the stun countdown beneath the wolf’s health bar. Build 26462 keeps [Staggered visible beside the wolf](proofs/expedition-notices-jvdn3q9H/stagger.webp).
 
-[Play a level-three party](http://127.0.0.1:23415/) on browser build 26459. [Resume your campaign](http://127.0.0.1:19728/) for your original save. If the older campaign is open, save with F8 and close all tabs on 19728 to let the queued update run. The [local Mac app](../client/tmp/expedition-18768/Kithlands.app) is build 26457. Both builds support [starting again after nine saves](EXPEDITION_PROGRESS.md#december-27--a-tenth-adventure).
+[Play a level-three party](http://127.0.0.1:23415/) on browser build 26462. [Resume your campaign](http://127.0.0.1:19728/) for your original save. If the older campaign is open, save with F8 and close all tabs on 19728 to let the queued update run. The [local Mac app](../client/tmp/expedition-18768/Kithlands.app) is build 26463. Both builds support [starting again after nine saves](EXPEDITION_PROGRESS.md#december-27--a-tenth-adventure).
 
-In the [local browser package](../client/tmp/Kithlands-Browser-RfLgbeaB/), open Play.command for a separate campaign or Black Flood drill.command for a disposable fight. See [how to play](EXPEDITION_DELIVERY.md#your-first-quest), [Android installation](EXPEDITION_ANDROID.md#install-the-current-build-over-usb), [graphics and download measurements](EXPEDITION_PROGRESS.md#december-27--preparing-the-saved-homeland) and [the corrected campaign comparison](EXPEDITION_PROGRESS.md#december-27--returning-to-basic-attacks).
+In the [local browser package](../client/tmp/Kithlands-Browser-Qz0LTJGw/), open Play.command for a separate campaign or Black Flood drill.command for a disposable fight. See [how to play](EXPEDITION_DELIVERY.md#your-first-quest), [Android installation](EXPEDITION_ANDROID.md#install-the-current-build-over-usb), [graphics and download measurements](EXPEDITION_PROGRESS.md#december-27--preparing-the-saved-homeland) and [the corrected campaign comparison](EXPEDITION_PROGRESS.md#december-27--returning-to-basic-attacks).
 
 ### What to check next
 

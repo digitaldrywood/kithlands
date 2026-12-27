@@ -2811,8 +2811,10 @@ func _place_battle_captions(dt: float) -> void:
 			caster.update_ground_warning(warning_age)
 	# Ordinary names yield to the party panel as the camera moves. Cast
 	# warnings and the selected target have their own presentation.
-	var active_text: bool = booted and not impacts.active.is_empty() and state.get("combat", false) and state.party.any(
-		func(member): return member.get("impact", 0.) > hud.age
+	var active_text: bool = booted and not impacts.active.is_empty() and (
+		not hud.overlay_areas.is_empty() or (
+			state.get("combat", false) and state.party.any(func(member): return member.get("impact", 0.) > hud.age)
+		)
 	)
 	if booted and (active_text or envoy.show_name or not enemy_names.is_empty() or not enemy_warnings.is_empty()):
 		var reserved: Array[Rect2] = []
