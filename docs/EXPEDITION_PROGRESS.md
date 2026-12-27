@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · The first pair in either order
+
+On seed 2048, 30 of 54 default recruitment orders reached level 3 before forming a pair. Rook recruiting Mira previously got the solo letter at 71 XP. [Elin’s offer](proofs/expedition-recruits-lvjaAA99/ship-pair-offer.webp) and the [level 3 tracker](proofs/expedition-recruits-lvjaAA99/ship-pair-route.webp) now agree on the existing level 2 lesson. Finishing the letter or starting the ferry preserves the later route. Blocked finishers no longer get a green countdown, and opening the combo while a shot is blocked explains why.
+
+From server run KITHLANDS_FIRST_PAIRS=1 GOMAXPROCS=3 go test ./cmd/mill_preview -count=1 -parallel=3 -run '^TestFirstPartyPairs$' -v. All 54 orders completed the lesson and accepted the ferry with the first follow-up attempted after 0.4 seconds. The earlier 0.9 second cadence missed the combo in two runs, Mira with Kest and Fenn with Alden. More wolf health alone did not resolve both. Changing the healing threshold caused additional failures. Neither experiment shipped. The combo can be completed in a later fight. Human timing remains open.
+
+The 19 focused tests covered blocked and restored combo prompts, healing thresholds, solo Drover road, preexisting saves and party guidance. Go vet on the preview and make balance-sim passed. Run node client/e2e/expedition-council.mjs 26380 rook --late-pair --keyboard. The browser verified the recommendation, explicit accept and no automated movement.
+
 ## December 26 · Hair above and below the crown
 
 Alden, Brin, Mira, Vara and Sol have new locks and [portraits](proofs/expedition-locks-F6JPPzrq/portraits.webp). Compare [the crown](proofs/expedition-locks-F6JPPzrq/crown.webp), [profile and nape](proofs/expedition-locks-F6JPPzrq/profile.webp), [headwear](proofs/expedition-locks-F6JPPzrq/headwear.webp) and [Chrome creator views](proofs/expedition-locks-F6JPPzrq/chrome.webp). Brin’s rear hair follows the neck, both elves have better coverage at the scalp and Sol’s hair extends below the knot. Angular strands and some overlap between Sol’s horns and the winged crown remain.

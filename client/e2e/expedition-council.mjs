@@ -66,7 +66,9 @@ const quarryReturn =
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
 const pairReturn = process.argv.includes("--pair-return");
-const firstPair = pairReturn || process.argv.includes("--first-pair");
+const latePair = process.argv.includes("--late-pair");
+const firstPair =
+  latePair || pairReturn || process.argv.includes("--first-pair");
 const pairLink = process.argv.includes("--brace") ? "Brace" : "Breach";
 const firstParty = process.argv.includes("--first-party");
 const shore = ["solo", "duo"].find((size) =>
@@ -122,16 +124,19 @@ const keyboard = process.argv.includes("--keyboard") || (risk && !portrait);
 const dir = mkdtempSync(join(root, "client/tmp/council-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
-const test = firstPair
-  ? "TestSecondLanternRecruitment$/^" + pairLink
-  : firstParty
-    ? "TestFirstPartyCrossing"
-    : "TestCouncilFixture";
+const test = latePair
+  ? "TestFirstPartyPairs$/^rook-mira"
+  : firstPair
+    ? "TestSecondLanternRecruitment$/^" + pairLink
+    : firstParty
+      ? "TestFirstPartyCrossing"
+      : "TestCouncilFixture";
 execFileSync("go", ["test", ".", "-run", `^${test}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_FIRST_PAIRS: latePair ? "1" : "",
     KITHLANDS_FIRST_PAIR: firstPair && !pairReturn ? save : "",
     KITHLANDS_PAIR_RETURN: pairReturn ? save : "",
     KITHLANDS_PAIR_LINK: pairLink,
@@ -2158,7 +2163,11 @@ async function run() {
     assert.equal(offer.alternate_quest.id, "letter");
     const card = await open();
     await shot("pair-offer");
-    if (pairLink === "Brace")
+    if (latePair) {
+      assert.equal(start.level, 3);
+      assert.equal(offer.level, 2);
+    }
+    if (latePair || pairLink === "Brace")
       assert.match(card.errand.work, /heal must restore missing health/);
     else assert.doesNotMatch(card.errand.work, /heal must restore/);
     assert.equal(card.selected, offer.id);

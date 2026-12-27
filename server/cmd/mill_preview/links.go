@@ -109,9 +109,19 @@ func (f *fieldSession) watchQuest(book []questDef) []questDef {
 	if !accepted && !f.done(q.ID) && (f.level() < q.Level || f.Progress.Size == 3 && !f.signatures()) {
 		return book
 	}
-	if f.Progress.Size == q.RecommendFromSize && f.activeLevel() == q.Level {
-		q.Campaign = true
-		q.OriginPartyStart = true
+	if f.Progress.Size == q.RecommendFromSize {
+		level := f.activeLevel()
+		q.Campaign = level == q.Level
+		if level > q.Level && !accepted && !f.done(q.ID) {
+			for i := range book {
+				next := &book[i]
+				if next.PairAfter == q.ID && level <= next.Level && !f.done(next.After) && !f.done(next.ID) && f.Marks["accepted:"+next.ID] == 0 {
+					q.Campaign = true
+					break
+				}
+			}
+		}
+		q.OriginPartyStart = q.Campaign
 	}
 	if !f.done(q.ID) && f.Marks[q.Event+":link"] == 0 {
 		if link := f.duet(); link != nil && (link.Start == "mend" || link.Finish == "mend") {
@@ -156,7 +166,7 @@ func (f *fieldSession) duet() *partyLink {
 }
 
 func (f *fieldSession) promptLink(s *fieldSkill, name string, window float64) {
-	if s.Locked || window <= s.Remaining+s.Duration || !f.inBattle() {
+	if s.Locked || s.Approach != "" || window <= s.Remaining+s.Duration || !f.inBattle() {
 		return
 	}
 	s.LinkTime = window
@@ -206,8 +216,10 @@ func (f *fieldSession) resolveDuet(id string, target *foeState, before, first in
 	}
 	if id == l.Start {
 		f.Cooldowns[duetWindow] = l.Window
-		finish := f.ability(f.tacticSkill(l.Finish))
-		if f.Cooldowns[l.Finish]+finish.Duration < l.Window && (target == nil || target.HP > 0) {
+		finish := f.readiness(f.ability(f.tacticSkill(l.Finish)))
+		if finish.Approach != "" {
+			f.Progress.Message = fmt.Sprintf("%s • %s", l.Name, finish.Reason)
+		} else if !finish.Locked && finish.Remaining+finish.Duration < l.Window && (target == nil || target.HP > 0) {
 			f.Progress.Message = fmt.Sprintf("%s • %s within %.0fs", l.Name, finish.Name, l.Window)
 		}
 		return

@@ -112,6 +112,54 @@ func TestFirstPair(t *testing.T) {
 	}
 }
 
+func TestFirstPartyPairs(t *testing.T) {
+	if os.Getenv("KITHLANDS_FIRST_PAIRS") != "1" {
+		t.Skip("set KITHLANDS_FIRST_PAIRS=1 for both recruitment orders of each default pair")
+	}
+	heroes := fresh(t).heroes
+	for _, founder := range heroes {
+		for _, ally := range heroes {
+			if founder.Role == ally.Role {
+				continue
+			}
+			t.Run(founder.ID+"-"+ally.ID, func(t *testing.T) {
+				t.Parallel()
+				p := recruitFirstPair(t, founder.ID, ally.ID)
+				q := p.f.rules.Watch.Quest
+				p.visit(q.NPC)
+				p.checkpoint("Pair at Elin")
+				if out := os.Getenv("KITHLANDS_FIRST_PAIR"); out != "" && founder.ID == "rook" && ally.ID == "mira" {
+					if err := os.Link(p.path, out); err != nil {
+						t.Fatal(err)
+					}
+				}
+				p.turn("use:" + q.NPC)
+				if p.v.Council == nil || p.v.Council.Selected != q.ID || p.v.Guidance != q.ID || p.v.Pinned != "" {
+					p.fail("missing first pair recommendation")
+				}
+				p.questReply(q.ID, "accept")
+				p.checkpoint("First pair")
+				playWolfLesson(t, p.path, "combo")
+			})
+		}
+	}
+}
+
+func recruitFirstPair(t *testing.T, founder, ally string) *pilgrimage {
+	t.Helper()
+	f, path := pilgrimWorld(t, 2048, founder)
+	p := &pilgrimage{
+		campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
+		path:     path,
+	}
+	p.turn("guide:seen")
+	p.recruit(founder)
+	p.visit("camp")
+	p.recruit(ally)
+	t.Logf("Recruited %v at %d XP, guidance %q, pin %q", p.f.Lineup, p.f.Progress.XP, p.v.Guidance, p.v.Pinned)
+	return p
+}
+
 func TestSecondLanternRecruitment(t *testing.T) {
 	for _, pair := range []struct{ founder, ally, link string }{
 		{"alden", "rook", "Breach"},
@@ -120,17 +168,9 @@ func TestSecondLanternRecruitment(t *testing.T) {
 	} {
 		t.Run(pair.link, func(t *testing.T) {
 			t.Parallel()
-			f, path := pilgrimWorld(t, 2048, pair.founder)
-			p := &pilgrimage{
-				campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
-				path:     path,
-			}
-			p.turn("guide:seen")
-			p.recruit(pair.founder)
-			p.visit("camp")
-			p.recruit(pair.ally)
+			p := recruitFirstPair(t, pair.founder, pair.ally)
+			path := p.path
 			q := p.f.rules.Watch.Quest
-			t.Logf("Recruited %v at %d XP, guidance %q, pin %q", p.f.Lineup, p.f.Progress.XP, p.v.Guidance, p.v.Pinned)
 			if l := p.f.duet(); l == nil || l.Name != pair.link || l.Level != 2 || p.v.Level != 2 {
 				t.Fatalf("expected level 2 %s, got level %d with %+v", pair.link, p.v.Level, l)
 			}
@@ -198,7 +238,14 @@ func playWolfLesson(t *testing.T, path, mode string) {
 				}
 			}
 		}
-		c.turn(action)
+		if action == link.Start {
+			c.tick(action)
+			for range 3 {
+				c.tick("")
+			}
+		} else {
+			c.turn(action)
+		}
 	}
 	t.Logf("WOLF %s %s combat=%d low=%d downs=%d patrol=%d combo=%d", link.Name, mode, c.combat, c.low, c.downs, c.f.Marks[q.Event+":patrol"], c.f.Marks[q.Event+":link"])
 	if foe.HP > 0 || c.wipes > 0 || c.f.Marks[q.Event+":patrol"] != 1 || (c.f.Marks[q.Event+":link"] == 1) != (mode == "combo") {
@@ -533,6 +580,13 @@ func TestComboPromptAvailability(t *testing.T) {
 				return s
 			}
 			s := check(true)
+			at := f.Members[s.Owner]
+			f.Members[s.Owner] = f.place("cf01").point
+			if blocked := check(false); blocked.Approach == "" || blocked.Reason == "" {
+				t.Fatal("missing instructions for a blocked combo", blocked)
+			}
+			f.Members[s.Owner] = at
+			check(true)
 			f.Cooldowns[s.ID] = 4 - s.Duration
 			check(false)
 			f.Cooldowns[s.ID] -= 0.5
