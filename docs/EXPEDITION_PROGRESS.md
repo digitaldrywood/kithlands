@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Travel through nine regions
+
+Terrain generation reused column positions and wrote indices into one buffer. Across all nine homelands the 624 surfaces matched exactly. Headless repeat generation on High fell from 30.5 to 22.5 ms and Performance from 27.9 to 22.4 ms. [Two Chrome circuits per build](proofs/expedition-transition-proof-sDj5jRqY/visits.csv) showed no measurable overall gain. Median first arrivals went from 1116 to 1121 ms and revisits from 554 to 558 ms. Further terrain tuning is low priority.
+
+Ran node client/e2e/expedition-travel.mjs with ports 26439 and 26440, two laps and --rss. Release 26442 passed 47 scenes, 1772 surfaces and [two automated touch attempts](proofs/expedition-transition-proof-sDj5jRqY/practice.jpg) at Black Flood. Both campaign saves matched after the server change. Mac 26443 passed signature checks, all nine first quests and reloads.
+
+## December 26 · Desktop memory after travel
+
+Across 270 visits per platform, median renderer memory from circuits 21–25 to 26–30 moved from 603.09 to 605.28 MiB on [Mac](proofs/expedition-deferred-oGQvEOuy/visits.csv) and 1052.98 to 1053.05 MiB in [Chrome](proofs/expedition-circuits-jTH1Q5Mi/travel.csv). The Mac sample covers 45 visits per window and the Chrome process measurement covers five circuit ends per window with forced collection. These runs showed no sustained growth large enough to disrupt play. Physical tablet memory remains unmeasured.
+
 ## December 26 · The opening seconds of Aftershock
 
 When Android resumes a nearby boss warning, the renderer prepares the matching impact during the existing loading pause. Ordinary arrivals skip this work. In [four API 36 emulator runs](proofs/expedition-resume-session-oGQvEOuy/intervals.csv), the longest gap in the first four seconds fell from 720 and 909 ms to 513 and 564 ms. The long loading gap was 17.69 and 18.09 seconds before, 17.89 and 17.95 after. Sampled process memory peaked near 580 MiB in all four runs.
