@@ -2,6 +2,18 @@
 
 Kithlands uses original synthesized audio. Rebuild the regional beds with `uv run art/soundscapes.py` and the music, weather and effects with `uv run art/score.py`. Keep the Godot import files alongside the output. No sample library, network service or subscription is needed. The two additional movements and fifteen new mono effects together add 1,036,687 source bytes or 803,937 bytes of imported Godot resources before archive compression.
 
+## Writing for a voice
+
+Before recording a quest, read the offer, the reminder and the return aloud in order. Then read the return alone, as a player who came back a week later might hear it. Give the speaker something to do while they talk. Tess can be threading a needle while she tells you what the ferryman said about his leaking awning. Let her answer his excuse when the player brings the patch.
+
+Keep instructions players need in the objective and journal. The speaker can explain why a choice matters. [Kit and Elin in the game](proofs/expedition-dialogue-7LN9PqNc/offers.webp) show how the request reads alongside the exact targets and rewards. Check the parchment with the longest list of offers, the reward choices and any optional evidence. Read the alternate branch without the clue and make sure the speaker only knows what happened in that branch.
+
+Start with the speaker’s work, family and place. Evre, a Cinderkin glassworker, knows the kiln has gone quiet because she can hear her glass cooling. Inne learned a diving call from her grandmother. A second Tideglass diver might have learned the same call from a deckhand. Give them different memories and rhythms. Avoid spelling an accent into every line.
+
+For a new region, write one exchange between two residents about the same event before casting them. Cover the names and check whether their concerns and choice of words tell you who is speaking. Revise any line that sounds like a list when spoken. Keep a pause where someone genuinely needs a moment to answer. Audition only after checking the lines against the quest state.
+
+[Blizzard’s account of revising Stay a While](https://news.blizzard.com/en-us/article/23896793/stay-a-while-a-look-inside-the-quest) describes how the team moved from a monologue to a conversation. [Josh Sawyer’s dialogue principles](https://forums.obsidian.net/blogs/entry/128-high-level-writing-principles/) explain how to keep an NPC grounded in the world while giving the player useful choices.
+
 ## Score
 
 The six movements use D Aeolian, 96 BPM and a shared 24-bar harmony. Each runs for 60 seconds at 24 kHz. Wet tails wrap across the loop boundary. Godot plays all eight parts on a single synchronized clock.
