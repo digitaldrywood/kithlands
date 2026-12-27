@@ -193,6 +193,15 @@ window.fetch = (url, init) => {
     return send(url, init);
 };
 const lookCanvas = document.getElementById('canvas');
+const canceledTouches = new Set();
+lookCanvas.addEventListener('touchcancel', event => {
+    for (const touch of event.changedTouches) canceledTouches.add(touch.identifier);
+}, {capture: true, passive: true});
+lookCanvas.addEventListener('touchstart', event => {
+    if (event.touches.length === event.changedTouches.length) canceledTouches.clear();
+    for (const touch of event.changedTouches) canceledTouches.delete(touch.identifier);
+}, {capture: true, passive: true});
+window.kithlandsTouchCanceled = id => canceledTouches.delete(id);
 let draggingView = false;
 let lookPointer = null;
 lookCanvas.addEventListener('pointerdown', event => {

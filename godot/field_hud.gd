@@ -448,6 +448,11 @@ func _move_stick(event: InputEvent) -> void:
 			_stick_sent = false
 		if event.index != finger:
 			return
+		if not event.pressed and OS.has_feature("web") and _pending_drag != Vector2.ZERO:
+			var browser = JavaScriptBridge.get_interface("window")
+			if browser.kithlandsTouchCanceled and browser.kithlandsTouchCanceled(finger):
+				_release_stick()
+				return
 		if event.canceled:
 			_release_stick()
 			return

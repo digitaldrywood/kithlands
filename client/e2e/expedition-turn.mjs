@@ -4417,6 +4417,48 @@ for (const [hero, skill] of subjects) {
       await page.waitForTimeout(500);
       assert.deepEqual(await position(), stopped);
       await shot("stopped");
+      for (const cancel of [true, false]) {
+        const held = Promise.withResolvers();
+        const release = Promise.withResolvers();
+        await page.route(
+          "**/step?*",
+          async (route) => {
+            held.resolve();
+            await release.promise;
+            await route.continue();
+          },
+          { times: 1 },
+        );
+        const timer = setTimeout(
+          () => held.reject(new Error("No movement poll to delay")),
+          6000,
+        );
+        await held.promise.finally(() => clearTimeout(timer));
+        samples.length = 0;
+        page.on("request", listen);
+        const send = (type, touchPoints) =>
+          touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+        try {
+          await send("touchStart", [{ ...stick, y: 590 }]);
+          await send("touchMove", [{ ...stick, x: 166, y: 590 }]);
+          await page.waitForTimeout(130);
+          await send(cancel ? "touchCancel" : "touchEnd", []);
+          await page.waitForTimeout(150);
+          assert.deepEqual(samples, []);
+        } finally {
+          release.resolve();
+        }
+        await speed((s) => s === 0);
+        await page.waitForTimeout(350);
+        page.off("request", listen);
+        assert.equal(samples.filter((s) => s > 0).length, cancel ? 0 : 1);
+        assert.equal(samples.at(-1), 0);
+        const moved = await position();
+        if (cancel) assert.deepEqual(moved, stopped);
+        else assert.notDeepEqual(moved, stopped);
+        console.log(hero, cancel ? "canceled" : "brief swipe", samples, moved);
+        await shot(cancel ? "cancel" : "swipe");
+      }
       assert.deepEqual(errors, []);
       continue;
     }
