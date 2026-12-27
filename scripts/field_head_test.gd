@@ -144,6 +144,9 @@ func _body_tones(hero: Dictionary, card: Dictionary) -> void:
 					if not active:
 						continue
 					var label := "%s %d %s" % [hero.id, tone, part.name]
+					if bark:
+						var grain := preload("res://surfaces/bark.png")
+						_check(active.normal_texture == grain and active.roughness_texture == grain, label + " lost bark")
 					var color := mat.albedo_color.srgb_to_linear()
 					if mat.resource_name in ["Deep current", "Lagoon"]:
 						if part.name in ["Tail", "ArticulatedTail", "Fluke"]:

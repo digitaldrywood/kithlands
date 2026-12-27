@@ -179,6 +179,7 @@ func _check_tiles() -> void:
 	var checked := {}
 	var maps := FINISH.TILES.values()
 	maps.append(preload("res://surfaces/pelt.png"))
+	maps.append(preload("res://surfaces/bark.png"))
 	for tile: Texture2D in maps:
 		if checked.has(tile):
 			continue
@@ -203,13 +204,15 @@ func _check_tiles() -> void:
 			_fail("Lost packed normal, cavity or roughness data " + tile.resource_path)
 
 
-func _check(part: MeshInstance3D, coat := false) -> void:
+func _check(part: MeshInstance3D, coat := false, bark := false) -> void:
 	for index in part.mesh.get_surface_count():
 		var source := part.mesh.surface_get_material(index) as StandardMaterial3D
 		var kind := source.resource_name
-		if kind not in FINISH.TILES:
+		if bark and kind in ["skin", "locks"]:
+			kind = "bark"
+		if kind != "bark" and kind not in FINISH.TILES:
 			continue
-		var tile: Texture2D = FINISH.TILES[kind]
+		var tile: Texture2D = preload("res://surfaces/bark.png") if kind == "bark" else FINISH.TILES[kind]
 		var mat := part.get_active_material(index)
 		var ok := false
 		if coat and mat is ShaderMaterial:
@@ -229,7 +232,7 @@ func _check(part: MeshInstance3D, coat := false) -> void:
 			)
 			if kind in ["steel", "ringmail"]:
 				ok = ok and mat.metallic > .55
-			elif kind in ["cloth", "leather", "skin"]:
+			elif kind in ["cloth", "leather", "skin", "bark"]:
 				ok = ok and is_zero_approx(mat.metallic)
 		var arrays := part.mesh.surface_get_arrays(index)
 		for channel in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TANGENT, Mesh.ARRAY_NORMAL]:
@@ -277,7 +280,7 @@ func _check_neck(actor) -> void:
 	if not neck:
 		_fail("Missing weighted throat on " + actor.kind)
 		return
-	_check(neck)
+	_check(neck, false, actor.kind == "oren")
 	var data := neck.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
 	var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
@@ -375,7 +378,7 @@ func _run() -> void:
 		actor.spawn(
 			{"hero_id": hero.id, "id": "test", "appearance": "121315", "x": 0., "z": 0.}, false
 		)
-		_check(actor.rig.find_child("Cowl", true, false))
+		_check(actor.rig.find_child("Cowl", true, false), false, hero.id == "oren")
 		_check_neck(actor)
 		for path in hero.paths:
 			var card: Dictionary = classes[path].duplicate()
@@ -391,7 +394,7 @@ func _run() -> void:
 	var shapes: Dictionary = preload("res://field_costume.gd").shapes
 	for label in ["Glade", "Ashfall", "Highland", "Foundry", "Falconer", "Icewing", "Reedwing", "Winterhide"]:
 		_check_stitches(label, shapes[label])
-	for kind in ["cloth", "leather", "steel", "ringmail", "skin", "Obsidian"]:
+	for kind in ["cloth", "leather", "steel", "ringmail", "skin", "bark", "Obsidian"]:
 		if not counts.has(kind):
 			failed = true
 			push_error("No finished surfaces tested for " + kind)

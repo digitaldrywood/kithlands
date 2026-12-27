@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Bark on the hands and face
+
+Oren’s head, toes, hands and wooden limbs now share a bark finish with long fibers and broken ridges. In [Metal](proofs/expedition-bark-PfJMWNEZ/metal.webp) and [Chrome](proofs/expedition-bark-PfJMWNEZ/chrome.webp) the lower row replaces cloth weave and pores. Oren’s compressed archive grew by 85,927 bytes. The starter archive and other heroes do not include this texture. Compared [hide and fur](proofs/expedition-bark-PfJMWNEZ/creatures.webp), [shell and scale](proofs/expedition-bark-PfJMWNEZ/shell.webp) and [wing and tentacle](proofs/expedition-bark-PfJMWNEZ/wings.webp) across ten enemy families, Metal left and Chrome right. The bat membranes and jelly are darker in Chrome.
+
+Run python3 -B scripts/expedition_scenes_test.py, FIELD_PORT=26391 scripts/expedition.command build and node client/e2e/expedition-headwear.mjs 26391 --complexion=oren. The 13 archive tests, 28 streamed entries, 38 fittings, seven bark samples and save and reload with custom coloring passed. Headless Godot tests included field_finish_test.gd, field_head_test.gd, field_entry_test.gd, field_highlight_test.gd and world_pack_test.gd.
+
 ## December 26 · Rising from the ground
 
 Seated actors now keep foot anchors through recovery, raise weapon tips clear of grade and release cape and hem contact gradually. [324 trials](proofs/expedition-footing-kHB9KE9z/contacts.csv) compare nine characters at three frame rates on three grades in four interruptions. The worst boot gap went from −307.23 mm to +4.92 mm for attacks, jumps and control switches. Seven knockdown cases retained 3–4.02 mm of transient edge penetration. Visible handheld weapons cleared the surface. Fabric was checked visually.

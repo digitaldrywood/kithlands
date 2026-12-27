@@ -213,6 +213,23 @@ def plumage():
     bake("plumage", relief, 0.78 - 0.46 * relief, 0.55 + 0.65 * relief, 0.82)
 
 
+def bark():
+    warp = X + noise((14, 7)) * 0.021 + noise((4, 2)) * 0.008
+    fissures = np.sin(np.pi * (8 * warp + noise((23, 12)) * 0.20)) ** 2
+    open_cracks = np.clip(0.65 + 0.50 * noise((8, 3)), 0.1, 1)
+    cracks = np.exp(-12 * fissures) * open_cracks
+    fiber = noise((3, 0.76))
+    plates = noise((6, 3.1))
+    grain = noise(0.58)
+    ridges = 0.17 * plates + 0.073 * fiber + 0.028 * grain - 0.42 * cracks
+    bake(
+        "bark",
+        ridges,
+        0.78 + 0.11 * cracks - 0.041 * plates + 0.026 * grain,
+        0.94 - 0.43 * cracks + 0.056 * fiber + 0.06 * plates,
+        1.05,
+    )
+
 if __name__ == "__main__":
     twill()
     hide()
@@ -223,3 +240,4 @@ if __name__ == "__main__":
     pelt()
     fleece()
     plumage()
+    bark()

@@ -174,9 +174,9 @@ static func mirrored(original: ArrayMesh) -> Mesh:
 
 
 static func detail(mat: StandardMaterial3D, kind: String) -> void:
-	if kind not in TILES:
+	if kind != "bark" and kind not in TILES:
 		return
-	var tile: Texture2D = TILES[kind]
+	var tile: Texture2D = load("res://surfaces/bark.png") if kind == "bark" else TILES[kind]
 	mat.normal_enabled = true
 	mat.normal_texture = tile
 	mat.normal_scale = 1.
@@ -198,6 +198,12 @@ static func detail(mat: StandardMaterial3D, kind: String) -> void:
 		"Obsidian":
 			mat.normal_scale = .64
 			mat.metallic = .19
+		"bark":
+			mat.normal_scale = 1.21
+			mat.uv1_scale = Vector3(1., .68, 1.)
+			mat.metallic = 0.
+			mat.metallic_specular = .22
+			mat.ao_light_affect = .67
 		"strands":
 			mat.normal_scale = .89
 			mat.metallic = 0.
@@ -234,23 +240,27 @@ static func shared(source: Material, model := "") -> Material:
 	return _shared[source]
 
 
-static func _tinted(source: StandardMaterial3D, pigment: Color) -> StandardMaterial3D:
+static func _tinted(source: StandardMaterial3D, pigment: Color, bark := false) -> StandardMaterial3D:
 	var base := shared(source) as StandardMaterial3D
-	var key := [base, pigment]
+	var key := [base, pigment, bark]
 	if not _shared.has(key):
 		var tinted := base.duplicate() as StandardMaterial3D
+		if bark:
+			detail(tinted, "bark")
 		tinted.albedo_color = (base.albedo_color.srgb_to_linear() * pigment).linear_to_srgb()
 		_shared[key] = tinted
 	return _shared[key]
 
 
 static func apply_tone(rig: Node3D, kind: String, code: String) -> void:
-	if kind not in ["rook", "oren", "fenn"] or code.length() != 6 or code[2] == "0":
+	var tone := int(code[2]) if code.length() == 6 else 0
+	if kind != "oren" and (kind not in ["rook", "fenn"] or not tone):
 		return
-	var pigment: Color = preload("res://lineage_style.gd").SKIN[int(code[2])]
+	var pigment: Color = preload("res://lineage_style.gd").SKIN[tone]
 	var surface := "Obsidian" if kind == "rook" else "skin"
 	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
-		if not part.mesh or part.name in ["Cowl", "Throat", "Expression", "Mantle"]:
+		var head := part.name in ["Cowl", "Throat"]
+		if not part.mesh or part.name in ["Expression", "Mantle"] or (head and kind != "oren"):
 			continue
 		var tail := kind == "fenn" and part.name in ["Tail", "ArticulatedTail", "Fluke"]
 		var bark := kind == "oren" and part.name in BARK_PARTS
@@ -259,8 +269,10 @@ static func apply_tone(rig: Node3D, kind: String, code: String) -> void:
 			var source := part.mesh.surface_get_material(i) as StandardMaterial3D
 			if not source:
 				continue
-			if source.resource_name == surface or (bark and source.resource_name == "cloth"):
-				finishes[source] = _tinted(source, pigment)
+			if head and source.resource_name in ["skin", "locks"]:
+				finishes[source] = _tinted(source, Color.WHITE, true)
+			elif source.resource_name == surface or (bark and source.resource_name == "cloth"):
+				finishes[source] = _tinted(source, pigment, kind == "oren")
 			elif tail and source.resource_name in ["Deep current", "Lagoon"]:
 				finishes[source] = _tinted(source, Color.WHITE.lerp(pigment, .72))
 			else:

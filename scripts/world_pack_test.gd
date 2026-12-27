@@ -162,7 +162,7 @@ func check_heroes(directory: String) -> void:
 		var remap := "assets/%s.glb.import" % id
 		var files := archive.get_files()
 		check(files.has(remap), "Missing hero or mount " + id)
-		var textures := {"mount_ram": "fleece", "mount_drake": "plumage"}
+		var textures := {"oren": "bark", "mount_ram": "fleece", "mount_drake": "plumage"}
 		if textures.has(id):
 			check(files.has("surfaces/%s.png.import" % textures[id]), "Missing coat for " + id)
 		check(files.size() == (4 if textures.has(id) else 2), "Unexpected dependency: " + id)

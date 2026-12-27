@@ -122,7 +122,12 @@ class StartupPackTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         packs = heroes.pack_sources(root / "shared/field_origins.json")
         heroes.check_startup_preloads(root / "godot", packs)
-        for finish, owner in (("pelt", "region"), ("fleece", "mount_ram"), ("plumage", "mount_drake")):
+        for finish, owner in (
+            ("bark", "oren"),
+            ("pelt", "region"),
+            ("fleece", "mount_ram"),
+            ("plumage", "mount_drake"),
+        ):
             self.assertEqual([name for name, files in packs.items() if f"surfaces/{finish}.png" in files], [owner])
 
     def test_nested_deferred_texture(self):

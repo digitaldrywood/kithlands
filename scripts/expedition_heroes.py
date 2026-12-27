@@ -68,6 +68,7 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     for offer in mounts.values():
         model = "mount_" + offer["model"]
         packs[model] = [f"assets/{model}.glb"]
+    packs["oren"].append("surfaces/bark.png")
     packs["mount_ram"].append("surfaces/fleece.png")
     packs["mount_drake"].append("surfaces/plumage.png")
     packs["talent_art"] = ["gallery/talents.webp", "gallery/talent_icons.webp"]
