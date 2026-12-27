@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Thirty Mac circuits in motion
+
+The [Mac movement samples](proofs/expedition-deferred-oGQvEOuy/visits.csv) cover 30 circuits through nine private saves in one embedded Metal process on 1c35bb575. Run FIELD_PORT=26414 FIELD_STRIDE_STUDY=1 FIELD_LIVE_FRAMES=1 FIELD_LIVE_LAPS=30 FIELD_LIVE_NO_CAPTURE=1 scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60 on an unused port. The five seconds of movement per visit yielded 80,725 frames and 13,968 server snapshots. Each visit has a median resident size from one-second process samples. No orphan nodes or engine errors were reported.
+
+Comparing circuits 16–20 with 26–30, median renderer residency went from 599.47 to 605.28 MiB, host residency from 92.48 to 93.06 MiB and engine allocations from 297.37 to 297.80 MiB. GPU allocation stayed at 520.83 MiB. The final five circuits had a median 60 FPS and median per-visit p95 of 24.89 ms. The last ten never averaged below 58.1 FPS on a visit. During concurrent work in circuit two, Vara fell to 20.7 FPS and Rook had a 528 ms frame. Concurrent jobs and paging affect residency, so this does not exclude smaller leaks or measure an Android tablet.
+
+The complete make test run on that snapshot passed, including 1,656 seconds in mill_preview. The later practice verdict changes passed a separate targeted Go run. The [browser retries](#december-26--thirty-attempts-at-black-flood) used the later web package.
+
 ## December 26 · Thirty attempts at Black Flood
 
 Run node client/e2e/expedition-flood.mjs "$pkg" --attempts=30 on the standalone 26424 package. Chrome kept one tab open through 29 scene reloads. The test verifies the party, boss, abilities and successful interruption on each repeat, then compares the fixture with its original bytes. [Attempt 30](proofs/expedition-deferred-oGQvEOuy/attempt30.webp) still showed both results. The [29 memory samples](proofs/expedition-deferred-oGQvEOuy/practice.csv) begin at attempt two. The last was taken 165 seconds into the run at 585 snapshots. Median renderer RSS was 927.0 MiB in attempts 2–6 and 725.6 MiB in 26–30. GPU process RSS was 487.1 and 368.4 MiB. There was no forced garbage collection. Memory pressure and an overlapping native session can reduce resident pages. These samples show no sustained upward trend in this drill.
