@@ -2,6 +2,8 @@
 
 ## December 27 playtest
 
+The [18 acceptance criteria](EXPEDITION_GOAL.md#16-definition-of-done) are checked. Four supporting checks remain open. Test portrait workbench interaction in motion, player reaction time in combat, physical tablet performance and loading times. The tablet check includes transfer size, memory during travel and interrupted touch gestures. The December 24 count below is historical.
+
 [Play after recruiting a third hero](http://127.0.0.1:23420/) on an isolated save. Rook and Mira accepted Elin’s quest before Alden joined. Press J to check the objective. At Wolf rise, wait for an injury, then press 4 followed by 3 within five seconds.
 
 [Try The second lantern](http://127.0.0.1:23419/) with a separate level-two pair at Warden Elin. Accept the quest and follow the road to Wolf rise. Save Riposte for the Briar Wolf, then use Cinder within five seconds. Watch for the stun countdown beneath the wolf’s health bar. Build 26466 keeps [Staggered visible beside the wolf](proofs/expedition-notices-jvdn3q9H/stagger.webp).
