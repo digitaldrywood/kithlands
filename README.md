@@ -216,6 +216,8 @@ FIELD_PORT=20125 ./scripts/expedition.command build
 bash scripts/expedition_browser.sh 20125
 ```
 
+For faster first visits to a saved world, add `FIELD_SHADER_SEED=1` before `FIELD_PORT` on the build line. This optional step requires the client dependencies and Chrome on Mac. It runs Glasshouse Hollow and Ashfall Orchard headlessly in disposable profiles and packages only the graphics programs both use. The browser can prepare them while the scenery downloads. If the file is unavailable the game compiles those programs during play as usual.
+
 Open the folder printed at the end. **Vesper drill.command** starts at
 level eight with Rowan, Kest and Oren. Right-click Vesper or tap twice
 to start. When the red circle appears, look for a turquoise outline and

@@ -150,6 +150,7 @@ function packBlocks(response, url) {
 const packURL = location.origin + '/packs/';
 const requestedPacks = new Set();
 const returningPlayer = false;
+const shaderSeed = '';
 const regionHash = '';
 const regionURL = packURL + regionHash + '.zip';
 let pendingRegion;
@@ -469,7 +470,7 @@ function launch() {
             if (!started && retry.hidden && !loadingPacks.size && !requestedPacks.size) prepare('Opening your adventures…');
         }).catch(failed);
         if (returningPlayer && new URLSearchParams(location.search).get('shaderCache') !== 'off') {
-            window.kithlandsShaderCache?.start(lookCanvas, executable, mainPack);
+            window.kithlandsShaderCache?.start(lookCanvas, executable, mainPack, shaderSeed);
             window.addEventListener('pagehide', () => window.kithlandsShaderCache?.finish(false), {once:true});
         }
     } catch (error) {

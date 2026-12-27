@@ -179,6 +179,12 @@ args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.
 if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) || ( "$mode" == mac && "$motion_study" == 1 ) ]]; then args+=(-create); fi
 if [[ "$mode" != mac ]]; then
+  if [[ -f "$out/web/arrival.bin" && -f "$out/web/index.html" && ! -L "$out/web/arrival.bin" ]]; then
+    previous=$(shasum -a 256 "$out/web/arrival.bin" | cut -d' ' -f1)
+    if rg -Fq "const shaderSeed = '$previous';" "$out/web/index.html"; then
+      rm "$out/web/arrival.bin"
+    fi
+  fi
   cp scripts/expedition.html "$out/game/expedition.html"
   if [[ "${FIELD_PACKS:-1}" == 1 ]]; then
     world_args=("$out")
@@ -212,6 +218,9 @@ if [[ "$mode" != mac ]]; then
     fi
     rm -f "$asset.br.tmp"
   done
+  if [[ "${FIELD_SHADER_SEED:-0}" == 1 ]]; then
+    node client/e2e/expedition-shader-seed.mjs "$FIELD_PORT"
+  fi
   if [[ "$mode" == build ]]; then
     if [[ "$managed" == 1 ]]; then python3 scripts/expedition_storage.py stamp "$FIELD_PORT"; fi
     exit 0

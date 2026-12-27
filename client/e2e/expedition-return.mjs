@@ -50,7 +50,9 @@ const roster = JSON.parse(
 );
 const career = roster.find((founder) => founder.id === hero)?.trait;
 assert(career, "Supply a playable founder from field_roster.json");
-const dir = mkdtempSync(join(root, "client/tmp/return-" + hero + "-"));
+const capture = process.argv[4] === "--capture-shaders";
+const scratch = capture ? process.argv[5] : join(root, "client/tmp");
+const dir = mkdtempSync(join(scratch, "return-" + hero + "-"));
 console.log(dir);
 if (vale) {
   assert.equal(hero, "alden", "The ferry save uses Alden");
@@ -117,7 +119,11 @@ try {
   const fieldFrames = process.argv.includes("--field-frames");
   const graphics = process.argv.includes("--graphics");
   const timing =
-    tablet || fieldFrames || graphics || process.argv.includes("--timing");
+    capture ||
+    tablet ||
+    fieldFrames ||
+    graphics ||
+    process.argv.includes("--timing");
   if (fieldFrames) await recordDraws(page, false);
   assert(!(timing && retry), "Use --retry separately from --timing");
   const worlds = JSON.parse(
@@ -294,6 +300,21 @@ try {
     const active = await (await resumed).json();
     if (vale) assert.equal(active.party[active.leader].hero_id, hero);
     else assert.equal(active.story.id, hero);
+    if (capture) {
+      const sample = await page.waitForFunction(
+        async () => {
+          const cache = await caches.open("kithlands-shaders");
+          const response = await cache.match("/kithlands-arrival-shaders");
+          return response?.text();
+        },
+        undefined,
+        { polling: 100, timeout: 10000 },
+      );
+      writeFileSync(join(scratch, hero + ".json"), await sample.jsonValue(), {
+        flag: "wx",
+      });
+      break;
+    }
     if (vale) assert.equal(requests, retry ? 2 : 1, run + " Vale downloads");
     if (layers) {
       console.log(run, (await layers).text(), musicRequests);
@@ -477,11 +498,12 @@ try {
     );
   }
   assert.deepEqual(errors, []);
-  console.log(
-    "PASS · Saved",
-    vale ? "Vale" : "homeland",
-    "loading handoff and reload",
-  );
+  if (!capture)
+    console.log(
+      "PASS · Saved",
+      vale ? "Vale" : "homeland",
+      "loading handoff and reload",
+    );
 } finally {
   server.kill();
   await closeProofBrowser(context, dir);

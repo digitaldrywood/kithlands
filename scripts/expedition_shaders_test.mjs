@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
@@ -196,8 +197,8 @@ const pack = "kith-" + "b".repeat(64) + ".pck";
 const fragment = "#version 300 es\n#define DISABLE_LIGHTMAP\n\nvoid main() {}";
 const vertex = fragment + "\n";
 
-function startup(store) {
-  const env = { queueMicrotask, caches: { open: async () => store }, Blob, Response };
+function startup(store, fetch) {
+  const env = { queueMicrotask, caches: { open: async () => store }, Blob, Response, btoa, DecompressionStream, fetch };
   env.window = env;
   const api = runInNewContext(cacheScript + "\n" + script + "\nfieldShaders", env);
   const cache = env.kithlandsShaderCache;
@@ -286,6 +287,31 @@ test("shader cache declines old builds, malformed data, denied storage and late 
   await pending;
   assert.equal(gl.links.length, 1);
   cache.finish(false);
+});
+
+test("cold arrivals use verified common pairs until a local sample is available", async () => {
+  const saved = await savedShaders();
+  const seed = "1f".repeat(32);
+  const packed = gzipSync(await saved.response.clone().text());
+  for (const mode of ["cold", "warm", "damaged", "oversized", "missing", "offline"]) {
+    const requests = [];
+    const { gl, cache, link } = startup(mode === "warm" ? saved : { match: async () => null }, async (url, init) => {
+      requests.push([url, init.integrity]);
+      if (mode === "offline") throw Error();
+      if (mode === "missing") return new Response(null, { status: 404 });
+      if (mode === "damaged") return new Response("invalid");
+      if (mode === "oversized") return new Response(gzipSync(" ".repeat(2097153)));
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, seed);
+    assert.deepEqual(requests, mode === "warm" ? [] : [
+      ["arrival.bin?" + seed, "sha256-" + Buffer.from(seed, "hex").toString("base64")],
+    ]);
+    assert.equal(gl.links.length, ["warm", "cold"].includes(mode) ? 2 : 0);
+    assert.equal(link(fragment, vertex), gl.links[0]);
+    cache.finish(false);
+    assert.equal(gl.programs.size, 1);
+  }
 });
 
 test("failed preparation and interrupted startup release all unclaimed resources", async () => {

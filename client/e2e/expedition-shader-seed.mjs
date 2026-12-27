@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const port = Number(process.argv[2]);
+assert(
+  Number.isInteger(port) && port > 1023 && port < 65536,
+  "Supply the staged web build port",
+);
+const tmp = fileURLToPath(new URL("../tmp/", import.meta.url));
+const web = join(tmp, "expedition-" + port, "web");
+const index = join(web, "index.html");
+const archive = join(web, "arrival.bin");
+const marker = "const shaderSeed = '';";
+const html = readFileSync(index, "utf8");
+assert.equal(
+  html.split(marker).length,
+  2,
+  "Expected exactly one empty shaderSeed in the staged shell",
+);
+assert(!existsSync(archive), "Expected an unseeded web build");
+
+function collect(hero, scratch) {
+  const runner = fileURLToPath(
+    new URL("expedition-return.mjs", import.meta.url),
+  );
+  execFileSync(
+    process.execPath,
+    [runner, String(port), hero, "--capture-shaders", scratch],
+    { stdio: "inherit" },
+  );
+  const text = readFileSync(join(scratch, hero + ".json"), "utf8");
+  assert(
+    Buffer.byteLength(text) <= 2 * 1024 * 1024,
+    "Shader capture exceeds cache budget",
+  );
+  const { blocks, pairs } = JSON.parse(text);
+  assert(
+    Array.isArray(blocks) &&
+      Array.isArray(pairs) &&
+      pairs.length > 0 &&
+      pairs.length <= 320,
+    "Invalid shader capture for " + hero,
+  );
+  console.log(hero, pairs.length, "arrival programs");
+  return pairs.map((pair) => {
+    assert(Array.isArray(pair) && pair.length === 2);
+    return pair.map((indices) => {
+      assert(Array.isArray(indices) && indices.length <= 1024);
+      const source = indices
+        .map((i) => {
+          assert(Number.isInteger(i) && typeof blocks[i] === "string");
+          return blocks[i];
+        })
+        .join("\n\n");
+      assert(
+        source.startsWith("#version 300 es\n") &&
+          source.length + 2 <= 256 * 1024,
+        "Invalid shader stage",
+      );
+      return source;
+    });
+  });
+}
+
+function intersect(first, second) {
+  const remaining = new Map();
+  for (const [vertex, fragment] of second) {
+    if (!remaining.has(vertex)) remaining.set(vertex, new Map());
+    const variants = remaining.get(vertex);
+    variants.set(fragment, (variants.get(fragment) ?? 0) + 1);
+  }
+  const blocks = new Map();
+  const pairs = [];
+  function encode(stage) {
+    return stage.split("\n\n").map((block) => {
+      if (!blocks.has(block)) blocks.set(block, blocks.size);
+      return blocks.get(block);
+    });
+  }
+  for (const [vertex, fragment] of first) {
+    const variants = remaining.get(vertex);
+    const count = variants?.get(fragment);
+    if (!count) continue;
+    variants.set(fragment, count - 1);
+    pairs.push([encode(vertex), encode(fragment)]);
+  }
+  assert(pairs.length, "No common shader pairs across Fenn and Rook");
+  return { blocks: [...blocks.keys()], pairs };
+}
+
+const scratch = mkdtempSync(join(tmp, "shader-samples-"));
+try {
+  const seed = intersect(collect("fenn", scratch), collect("rook", scratch));
+  const raw = Buffer.from(JSON.stringify(seed));
+  assert(raw.length <= 2 * 1024 * 1024, "Seed exceeds cache budget");
+  const compressed = gzipSync(raw, { level: 9 });
+  const digest = createHash("sha256").update(compressed).digest("hex");
+  const patched = html.replace(marker, "const shaderSeed = '" + digest + "';");
+  assert.equal(
+    readFileSync(index, "utf8"),
+    html,
+    "Web shell changed during shader collection",
+  );
+  writeFileSync(archive, compressed, { flag: "wx" });
+  writeFileSync(index, patched);
+  console.log(
+    "Shared arrival shaders:",
+    seed.pairs.length,
+    "pairs,",
+    compressed.length,
+    "bytes,",
+    digest,
+  );
+} finally {
+  rmSync(scratch, { recursive: true, force: true, maxRetries: 3 });
+}

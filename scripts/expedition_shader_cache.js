@@ -67,7 +67,27 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
     }
   }
 
-  async function start(canvas, engine, pack) {
+  async function sharedSources(hash) {
+    if (!/^[a-f0-9]{64}$/.test(hash) || typeof DecompressionStream !== "function") return;
+    const digest = btoa(String.fromCharCode(...hash.match(/../g).map(hex => parseInt(hex, 16))));
+    const response = await fetch("arrival.bin?" + hash, { integrity: "sha256-" + digest, priority: "low" });
+    if (!response.ok || !response.body) return;
+    const reader = response.body.pipeThrough(new DecompressionStream("gzip")).getReader();
+    const chunks = [];
+    let size = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return new Blob(chunks);
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        return;
+      }
+      chunks.push(value);
+    }
+  }
+
+  async function start(canvas, engine, pack, seed) {
     if (session || !/^kith-[a-f0-9]{64}$/.test(engine) || !/^kith-[a-f0-9]{64}\.pck$/.test(pack)) return;
     const s = session = {
       canvas, version: "1/" + engine + "/" + pack,
@@ -79,9 +99,11 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
       if (session !== s || s.drawing) return;
       s.store = store;
       const response = await store.match(key);
-      if (!response || response.headers.get("X-Build") !== s.version) return;
-      const body = await response.blob();
-      if (body.size > maxBytes) return;
+      if (session !== s || s.drawing) return;
+      const body = response?.headers.get("X-Build") === s.version
+        ? await response.blob()
+        : await sharedSources(seed);
+      if (!body || body.size > maxBytes || session !== s || s.drawing) return;
       const data = JSON.parse(await body.text());
       if (session === s && !s.drawing) restore(s, data);
     } catch {
