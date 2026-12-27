@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Loading Alden with the party
+
+The 26464 browser build moved Alden’s rig to its own verified archive. The combined Brotli engine, script and core assets dropped from 17,395,600 to 16,017,684 bytes. New players also need Alden for character creation. Their additional 1,366,119 bytes load alongside the engine, bringing the total to 17,383,803 before HTTP overhead.
+
+[Matched 20 Mbps, 60 ms Chrome samples](proofs/expedition-founder-QLP6dlkc/graphics.csv) on 26462 and 26464 transferred 1.38 MB less before [Fenn and Rook appeared](proofs/expedition-founder-QLP6dlkc/graphics.webp). Cold reveal improved by 636 and 527 ms respectively. Run node client/e2e/expedition-return.mjs 26464 fenn --tablet --graphics --verify-seed and repeat for rook. These are single desktop samples with simulated networking. The same graphics check failed for Alden on both builds, with 345 program links against 273 checks.
+
+Headless Chrome showed [nine previews](proofs/expedition-founder-QLP6dlkc/creator.webp), [recovery from a damaged archive](proofs/expedition-founder-QLP6dlkc/retry.webp) and [Vale residents after travel](proofs/expedition-founder-QLP6dlkc/vale.webp). Run node client/e2e/expedition-headwear.mjs 26464 --faces and repeat with --retry-founder. Run node client/e2e/expedition-council.mjs 26464 fenn --vale-return --keyboard. All 15 Python scene tests, eight shell checks, pack barrier, road rigs, Vale streaming, 63 release scenes, 1,772 surfaces and all nine instructor checks passed. The full Go suite for the earlier save changes passed in 1,944 seconds for mill_preview. The subsequent wolf combat run is separate.
+
 ## December 27 · Combat text beside the target
 
 Damage, healing and technique labels now reserve the space used by combat notices, including messages that appear during a label’s ascent. The new late banner check failed before the fix. Both scripts/combat_text_test.gd and scripts/field_reticle_test.gd passed with godot --headless --path godot --script and --quit-after 600.

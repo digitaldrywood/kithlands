@@ -159,19 +159,20 @@ func check_heroes(directory: String) -> void:
 		check(index.has(rig), "Missing encounter rig " + rig)
 	for library in Packs.REGALIA:
 		check(index.has(library), "Missing regalia " + library)
-	check(index.size() - mounts.size() == 8 + Packs.ENCOUNTER_RIGS.size() + Packs.REGALIA.size(), "Unexpected number of hero or encounter packs")
+	check(index.has("alden"), "Missing Vale hero rig")
+	check(index.size() - mounts.size() == 9 + Packs.ENCOUNTER_RIGS.size() + Packs.REGALIA.size(), "Unexpected number of hero or encounter packs")
 	for id in index:
 		var path := directory.path_join(str(index[id].hash) + ".zip")
 		check(FileAccess.get_sha256(path) == index[id].hash, path)
 		check(FileAccess.open(path, FileAccess.READ).get_length() == index[id].bytes, path)
 		var archive := ZIPReader.new()
 		check(archive.open(path) == OK, path)
-		var remap := "assets/%s.glb.import" % id
+		var remap := "assets/%s.glb.import" % ("hero" if id == "alden" else id)
 		var files := archive.get_files()
 		check(files.has(remap), "Missing hero or mount " + id)
 		var textures := {"oren": "bark", "mount_drake": "plumage"}
 		var expected := 4 if textures.has(id) else 2
-		if id not in mounts and id not in Packs.ENCOUNTER_RIGS and id not in Packs.REGALIA:
+		if id != "alden" and id not in mounts and id not in Packs.ENCOUNTER_RIGS and id not in Packs.REGALIA:
 			for prefix in ["tailor_", "tailor_civic_"]:
 				check(files.has("assets/%s%s.scn" % [prefix, id]), "Missing " + prefix + id)
 				expected += 1

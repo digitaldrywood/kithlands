@@ -24,6 +24,8 @@ func _ready() -> void:
 
 
 func _scene(id: String) -> String:
+	if id == "alden":
+		return "res://assets/hero.glb.import"
 	if id == "ambience":
 		return "res://audio/river.ogg.import"
 	if id == "vale":

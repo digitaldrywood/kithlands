@@ -3,7 +3,7 @@ import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -157,14 +157,16 @@ try {
         { timeout: 120000 },
       )
     : null;
+  const rigFile = join(build, "game/hero_index.json");
+  const rigIndex = existsSync(rigFile)
+    ? JSON.parse(readFileSync(rigFile, "utf8"))
+    : {};
   const retryField = process.argv.includes("--retry-field");
   let fieldRequests = 0;
   let fieldPath;
   if (retryField) {
     assert(!touch, "This recovery test uses the desktop retry button");
-    const field = JSON.parse(
-      readFileSync(join(build, "game/hero_index.json"), "utf8"),
-    ).region;
+    const field = rigIndex.region;
     fieldPath = "/packs/" + field.hash + ".zip";
     await page.route("**" + fieldPath, async (route) => {
       fieldRequests++;
@@ -174,9 +176,56 @@ try {
       } else await route.continue();
     });
   }
+  const founderPath =
+    rigIndex.alden && "/packs/" + rigIndex.alden.hash + ".zip";
+  const retryFounder = process.argv.includes("--retry-founder");
+  if (retryFounder) {
+    assert(founderPath);
+    await page.route(
+      "**" + founderPath,
+      (route) =>
+        route.fulfill({
+          status: 200,
+          body: Buffer.alloc(rigIndex.alden.bytes),
+        }),
+      { times: 1 },
+    );
+  }
+  const founderRequests = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname === founderPath) founderRequests.push(r);
+  });
   await page.goto("http://127.0.0.1:" + port + "/");
   await arrival("creator");
   await shot("ready");
+  if (founderPath) {
+    assert.equal(
+      founderRequests.length,
+      1,
+      "Load Alden exactly once for preview",
+    );
+    const response = await founderRequests[0].response();
+    assert(response?.ok());
+    const timing = await page.evaluate((path) => {
+      const entries = performance.getEntriesByType("resource");
+      const rig = entries.find((r) => new URL(r.name).pathname === path);
+      const core = entries.find((r) =>
+        new URL(r.name).pathname.endsWith(".pck"),
+      );
+      return [rig?.startTime, core?.responseEnd];
+    }, founderPath);
+    assert(timing[0] < timing[1], "Alden loaded after the core");
+    if (retryFounder) {
+      const reload = page.waitForResponse(
+        (r) => new URL(r.url()).pathname === founderPath && r.ok(),
+        { timeout: 10000 },
+      );
+      await press(touch ? 595 : 640, 280);
+      assert.equal((await (await reload).body()).length, rigIndex.alden.bytes);
+      await shot("restored-preview");
+      assert.equal(founderRequests.length, 2);
+    }
+  }
   async function pinch(prefix) {
     const input = await ctx.newCDPSession(page);
     const gesture = async (type, radius) => {
@@ -287,18 +336,17 @@ try {
     const roster = JSON.parse(
       readFileSync(join(root, "shared/field_roster.json"), "utf8"),
     );
-    const packs = JSON.parse(
-      readFileSync(join(build, "game/hero_index.json"), "utf8"),
-    );
+    const packs = rigIndex;
     const offered = allPaths ? (await (await first).json()).roster : [];
     for (const [i, { id, paths }] of roster.entries()) {
       if (crests && !["rook", "fenn"].includes(id)) continue;
-      const downloaded = packs[id]
-        ? page.waitForResponse(
-            (r) =>
-              r.url().endsWith("/packs/" + packs[id].hash + ".zip") && r.ok(),
-          )
-        : null;
+      const downloaded =
+        id !== "alden" && packs[id]
+          ? page.waitForResponse(
+              (r) =>
+                r.url().endsWith("/packs/" + packs[id].hash + ".zip") && r.ok(),
+            )
+          : null;
       await press(
         (touch ? 74 : 101) + 112 * (i % 3),
         196 + 111 * Math.floor(i / 3),
@@ -356,9 +404,7 @@ try {
     );
     const index = roster.findIndex(({ id }) => id === complexion);
     assert(index >= 0);
-    const pack = JSON.parse(
-      readFileSync(join(build, "game/hero_index.json"), "utf8"),
-    )[complexion];
+    const pack = rigIndex[complexion];
     const ready = page.waitForResponse(
       (r) => r.ok() && r.url().endsWith("/packs/" + pack.hash + ".zip"),
     );

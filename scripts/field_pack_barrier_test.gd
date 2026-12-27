@@ -180,6 +180,44 @@ func _run() -> void:
 	for control in [packs.shade, packs.summon, packs.heading, packs.backdrop]:
 		packs.add_child(control)
 	packs.summon.hide()
+	var home := {"hero_id": "fenn", "x": -450., "z": 0.}
+	var land := {"vault": [{}], "origins": [{"id": "fenn", "x": -450.}, {"id": "alden", "x": -300.}]}
+	var solo := {"leader": 0, "party": [home], "quests": null}
+	packs.heroes.missing = {"alden": {"bytes": 350}}
+	packs.heroes.listeners = {"alden": []}
+	assert(not packs.waiting(solo, land))
+	packs.index = {"unused": {}}
+	assert(not packs.waiting(solo, land))
+	assert(not packs.waiting(solo.merged({"quests": [{"id": "mine", "done": false}]}, true), land))
+	assert(not packs.waiting(solo.merged({"roster": [{"id": "alden"}]}), land))
+	assert(packs.heroes.listeners.alden.is_empty())
+	for sample in [
+		{"party": [home, {"hero_id": "alden"}]},
+		{"roster": [{"id": "alden", "locker": {}}]},
+		{"party": [home.merged({"x": -300.}, true)]},
+		{"party": [home.merged({"x": -packs.VALE_APPROACH}, true)]},
+		{"party": [home.merged({"x": 310.}, true)]},
+		{"quests": [{"id": "mine", "done": true}]},
+		{"river_crowd": true},
+		{"world": {"vault": []}},
+		{"world": {}},
+	]:
+		game.received.clear()
+		packs.heroes.missing = {"alden": {"bytes": 350}}
+		packs.heroes.listeners = {"alden": []}
+		var frame := solo.merged(sample, true)
+		game.booted = not frame.has("world")
+		game.prepared.clear()
+		assert(packs.waiting(frame, land) and not game.link.is_processing())
+		if not game.booted:
+			await create_timer(0.15).timeout
+			assert(game.prepared.is_empty() and game.received.is_empty())
+			game.booted = true
+		assert(packs.assembling == {"alden": true} and packs.heroes.listeners.alden.size() == 1)
+		packs.heroes.missing.clear()
+		packs._joined("alden", true)
+		await _draw_ready_frame()
+		assert(game.received == [frame] and not packs.waiting(frame, land))
 	packs.index = {"frontier": {}}
 	for promoted in [false, true]:
 		game.received.clear()

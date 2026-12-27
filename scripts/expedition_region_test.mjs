@@ -11,7 +11,7 @@ const region = site + "/packs/test.zip";
 
 function load(mode = "ready") {
   let observer, timer, worker, terminated = 0;
-  const reads = [], direct = [], deadlines = [];
+  const reads = [], direct = [], deadlines = [], preloads = [];
   const ui = {
     message: { textContent: "Opening your adventures…" },
     retry: { hidden: true },
@@ -72,7 +72,11 @@ function load(mode = "ready") {
     disconnect() {}
   }
   const env = {
-    document: { getElementById: (id) => ui[id] },
+    document: {
+      getElementById: (id) => ui[id],
+      createElement: (name) => ({ name }),
+      head: { append: (link) => preloads.push(link) },
+    },
     fetch: async (url, init) => {
       direct.push([url, init.cache]);
       if (mode === "cached" && url === region) return partial();
@@ -90,10 +94,10 @@ function load(mode = "ready") {
     PerformanceObserver: Monitor, URL, Blob, Response, TransformStream,
   };
   env.window = env;
-  const code = loader.replace("returningPlayer = false", "returningPlayer = " + (mode !== "new")).replace("regionHash = ''", "regionHash = 'test'");
+  const code = loader.replace("returningPlayer = false", "returningPlayer = " + (mode !== "new")).replace("regionHash = ''", "regionHash = 'test'").replace("founderHash = ''", "founderHash = 'founder'");
   runInNewContext(code + display + '\nprepareRegion("game", "game.pck"); window.done = () => { started = true; }', env);
   return {
-    env, direct, reads, deadlines, ui,
+    env, direct, reads, deadlines, ui, preloads,
     finish: () => finish(),
     worker: () => worker,
     terminated: () => terminated,
@@ -191,6 +195,14 @@ test("blocked, unavailable, stalled or failed readers always fall back to the or
     assert.deepEqual(app.direct, [[region, undefined]], mode);
     assert.equal(app.terminated(), app.worker() ? 1 : 0, mode);
   }
+});
+
+test("only a new adventure preloads the default hero for the creator", () => {
+  assert.deepEqual(load("new").preloads, [{
+    name: "link", rel: "preload", as: "fetch", crossOrigin: "anonymous", href: site + "/packs/founder.zip",
+  }]);
+  assert.deepEqual(load().preloads, []);
+  assert.deepEqual(load("cached").preloads, []);
 });
 
 test("creation, warm reloads and already requested packs never trigger additional downloads", async () => {

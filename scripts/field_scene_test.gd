@@ -1,6 +1,6 @@
 extends SceneTree
 ## Load a release PCK with --main-pack. Optionally pass the web packs
-## directory after -- to include all eight streamed character rigs.
+## directory after -- to include all nine streamed character rigs.
 
 const ENEMIES := [
 	"archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
@@ -31,6 +31,9 @@ func _initialize() -> void:
 			quit(1)
 			return
 		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
+		_check(index.has("alden"), "Missing Vale hero archive")
+		for finish in ["cloth", "leather", "steel", "locks", "skin"]:
+			_check(ResourceLoader.exists("res://assets/hero_Handworked %s.png" % finish), "Missing shared finish " + finish)
 		if split:
 			for source in ["wardrobe", "career_mantles", "civic"]:
 				_check(not ResourceLoader.exists("res://assets/%s.glb" % source), "Still in core " + source)
@@ -57,6 +60,9 @@ func _initialize() -> void:
 			var file := "res://gallery/%s.webp" % sheet
 			_check(not FileAccess.file_exists(file) and FileAccess.file_exists(file + ".preview"), "Expected preview only for " + sheet)
 		var packs := index.keys()
+		if packs.has("alden"):
+			packs.erase("alden")
+			packs.append("alden")
 		if packs.has("vale"):
 			packs.erase("vale")
 			packs.append("vale")
@@ -65,6 +71,10 @@ func _initialize() -> void:
 				_check(not FileAccess.file_exists("res://assets/%s.glb.import" % id), "Still in core " + id)
 			var archive := args[0].path_join(str(index[id].hash) + ".zip")
 			_check(FileAccess.get_sha256(archive) == index[id].hash, archive)
+			if id == "alden":
+				_check(not ResourceLoader.exists("res://assets/hero.glb"), "Vale rig mounted early")
+				for origin in ["fenn", "rook"]:
+					_check(load("res://assets/%s.glb" % origin) is PackedScene, "Requires Vale rig " + origin)
 			if id == "vale":
 				var vale := ZIPReader.new()
 				_check(vale.open(archive) == OK, archive)
@@ -77,6 +87,8 @@ func _initialize() -> void:
 			if split and id in TAILORS:
 				_check(not FileAccess.file_exists("res://assets/tailor_civic_%s.scn" % id), "Civic fittings mounted early " + id)
 			_check(ProjectSettings.load_resource_pack(archive, false), "Cannot mount " + id)
+			if id == "alden":
+				_check(ResourceLoader.exists("res://assets/hero.glb"), "Missing Vale rig after mount")
 			if split and id in TAILORS:
 				_check(FileAccess.file_exists("res://assets/tailor_%s.scn" % id), "Missing fittings for " + id)
 				_check(FileAccess.file_exists("res://assets/tailor_civic_%s.scn" % id), "Missing civic fittings for " + id)

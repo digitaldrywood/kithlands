@@ -25,6 +25,7 @@ const vale = process.argv.includes("--vale");
 const hero = process.argv[3] ?? "fenn";
 const {
   region: shared,
+  alden,
   ambience,
   vale: valley,
   boss,
@@ -231,6 +232,13 @@ try {
       )
     )
       errors.push("Distant encounter requested in the starter homeland");
+    if (
+      !vale &&
+      hero !== "alden" &&
+      alden &&
+      r.url() === base + "/packs/" + alden.hash + ".zip"
+    )
+      errors.push("Alden requested in another hero’s homeland");
     if (!vale && r.url() === valeURL)
       errors.push("Vale pack requested in the starter homeland");
     if (r.url().endsWith("/kingfisher.webp"))

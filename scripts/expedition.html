@@ -152,6 +152,7 @@ const requestedPacks = new Set();
 const returningPlayer = false;
 const shaderSeed = '';
 const arrivalOrigin = '';
+const founderHash = '';
 const regionHash = '';
 const regionURL = packURL + regionHash + '.zip';
 let pendingRegion;
@@ -231,6 +232,14 @@ function openRegionReader() {
     }
 }
 function prepareRegion(executable, mainPack) {
+    if (!returningPlayer && founderHash) {
+        const rig = document.createElement('link');
+        rig.rel = 'preload';
+        rig.as = 'fetch';
+        rig.crossOrigin = 'anonymous';
+        rig.href = packURL + founderHash + '.zip';
+        document.head.append(rig);
+    }
     if (!returningPlayer || !regionHash || !window.PerformanceObserver) return;
     const wasm = new URL(executable + '.wasm', location.href).href;
     const data = new URL(mainPack, location.href).href;

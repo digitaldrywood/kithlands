@@ -293,6 +293,13 @@ func _missing_encounters() -> bool:
 	return false
 
 
+static func _vale_residents(x: float, map: Dictionary, data: Dictionary) -> bool:
+	if x >= -VALE_APPROACH or map.get("vault", []).is_empty() or data.get("river_crowd", false):
+		return true
+	var quests = data.get("quests")
+	return quests != null and quests.any(func(row): return row.id == "mine" and row.get("done", false))
+
+
 func waiting(data: Dictionary, world: Dictionary) -> bool:
 	if index.is_empty():
 		return false
@@ -311,6 +318,8 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 				_encounter(at, enemy, contract)
 			if data.get("envoy", {}):
 				_encounter(at, data.envoy)
+		if heroes.missing.has("alden") and _vale_residents(at.x, map, data):
+			_assemble("alden")
 		if absf(at.x) <= VALE_APPROACH:
 			_assemble("vale")
 		var ride: Dictionary = data.get("mount", {})
@@ -376,6 +385,7 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		if (
 			key.is_empty() and not game.booted and not game.founding
 			and data.has("world") and not assembling.has("region")
+			and (not assembling.has("alden") or not map.get("vault", []).is_empty())
 		):
 			_stage_vale(data)
 	return true

@@ -1,4 +1,4 @@
-"""Move field-only scenery, enemies and non-default heroes from the disposable Web export to verified packs."""
+"""Move field-only scenery, enemies and heroes from the disposable Web export to verified packs."""
 
 import json
 import re
@@ -67,15 +67,14 @@ def bundle(game: Path, names: list[str]) -> bytes:
 
 
 def pack_sources(origins: Path) -> dict[str, list[str]]:
-    # The first hero, also used by the Vale townsfolk, always ships in core.
     stories = json.loads(origins.read_text())["stories"]
     packs = {
-        story["id"]: [
+        story["id"]: ["assets/hero.glb"] if story["id"] == "alden" else [
             f"assets/{story['id']}.glb",
             f"assets/tailor_{story['id']}.scn",
             f"assets/tailor_civic_{story['id']}.scn",
         ]
-        for story in stories[1:]
+        for story in stories
     }
     mounts = json.loads(origins.with_name("field_economy.json").read_text())["mounts"]
     for offer in mounts.values():
@@ -137,10 +136,12 @@ def export(root: Path, origins: Path) -> None:
     (game / "hero_index.json").write_text(json.dumps(manifest, sort_keys=True))
     shell = game / "expedition.html"
     template = shell.read_text()
-    marker = "const regionHash = '';"
-    if template.count(marker) != 1:
-        raise ValueError("Expected the shared region hash in the Web shell")
-    shell.write_text(template.replace(marker, f"const regionHash = '{manifest['region']['hash']}';"))
+    for key, pack in (("regionHash", "region"), ("founderHash", "alden")):
+        marker = f"const {key} = '';"
+        if template.count(marker) != 1:
+            raise ValueError(f"Expected {key} in the Web shell")
+        template = template.replace(marker, f"const {key} = '{manifest[pack]['hash']}';")
+    shell.write_text(template)
     exclude = ",".join(path for paths in packs.values() for path in paths)
     preset = game / "export_presets.cfg"
     cfg = preset.read_text()
