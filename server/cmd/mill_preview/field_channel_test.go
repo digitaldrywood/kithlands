@@ -5,6 +5,47 @@ import (
 	"testing"
 )
 
+func TestSparkImpactOrder(t *testing.T) {
+	for _, flow := range []string{"leader", "handoff"} {
+		for _, tc := range []struct {
+			name        string
+			remaining   float64
+			hit, lethal bool
+		}{
+			{"early", .01, false, false},
+			{"tie", .025, false, false},
+			{"late", .04, true, false},
+			{"fatal", .04, true, true},
+		} {
+			t.Run(flow+"/"+tc.name, func(t *testing.T) {
+				f := marchingTrio(t)
+				f.unlock("vara")
+				f.swap("vara")
+				f, e := startProfileFight(t, f)
+				f.handoff(striker)
+				f.Members[striker] = e.point.add(point{X: 2})
+				f.markCast(e, "Rockfall", .025, 1, f.Members[striker])
+				f.cast("spark")
+				if f.CastID != "spark" || !f.signatures() {
+					t.Fatal(f.Lineup, f.Progress.Message)
+				}
+				f.Casting.Remaining = tc.remaining
+				if flow == "handoff" {
+					f.handoff(healer)
+				}
+				if tc.lethal {
+					f.Progress.HP[striker] = 1
+				}
+				hp := f.Progress.HP[striker]
+				f.fight(combatStep)
+				if (f.Progress.HP[striker] < hp) != tc.hit || (f.Progress.HP[striker] == 0) != tc.lethal || (e.Stun <= 0) != tc.lethal || liveBlast(e) || f.channeling(striker) {
+					t.Fatalf("health %d -> %d, stun %.3f, events %+v", hp, f.Progress.HP[striker], e.Stun, f.events)
+				}
+			})
+		}
+	}
+}
+
 func TestSparkReachAtImpact(t *testing.T) {
 	for _, tc := range []struct {
 		name            string

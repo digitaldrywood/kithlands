@@ -1439,6 +1439,20 @@ func (f *fieldSession) closestPursuer() *foeState {
 	return closest
 }
 
+func (f *fieldSession) advanceManualCasts(dt float64) {
+	if f.Casting.Remaining > 0 {
+		f.Casting.Remaining -= dt
+		if f.Casting.Remaining <= impactTolerance {
+			f.finishCast()
+		}
+	}
+	for i, cast := range f.Support {
+		if cast.Manual && cast.Remaining > 0 {
+			f.advanceSupport(i, dt)
+		}
+	}
+}
+
 func (f *fieldSession) fight(dt float64) {
 	if f.departed() {
 		return
@@ -1476,41 +1490,49 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		return
 	}
-	if f.Casting.Remaining > 0 {
-		f.Casting.Remaining -= dt
-		if f.Casting.Remaining <= impactTolerance {
-			f.finishCast()
-		}
-	}
 	var ordered [enemyID]bool
 	for i, cast := range f.Support {
-		if cast.Manual && cast.Remaining > 0 {
-			ordered[i] = true
-			f.advanceSupport(i, dt)
-		}
+		ordered[i] = cast.Manual && cast.Remaining > 0
 	}
 	previousLeader := f.Leader
-	var slots, order []int
+	var slots []int
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if liveBlast(e) && !e.Returning && e.Remaining <= dt+impactTolerance {
 			slots = append(slots, i)
 		}
 	}
+	order := slots
 	if len(slots) > 1 {
 		order = slices.Clone(slots)
 		slices.SortStableFunc(order, func(a, b int) int {
 			return cmp.Compare(f.Foes[a].Remaining, f.Foes[b].Remaining)
 		})
 	}
+	advanced := 0.
+	advanceUntilImpact := func() {
+		until := dt
+		if len(order) > 0 {
+			until = min(dt, f.Foes[order[0]].Remaining)
+		}
+		if until > advanced {
+			f.advanceManualCasts(until - advanced)
+			advanced = until
+		}
+	}
+	advanceUntilImpact()
 	for i := range f.Foes {
-		if len(order) > 0 && i == slots[0] {
+		impact := len(order) > 0 && i == slots[0]
+		if impact {
 			i = order[0]
 			slots, order = slots[1:], order[1:]
 		}
 		f.advanceFoe(i, dt)
 		if f.departed() {
 			return
+		}
+		if impact {
+			advanceUntilImpact()
 		}
 	}
 	closest := f.closestPursuer()

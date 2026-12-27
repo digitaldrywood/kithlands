@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · When the spell actually lands
+
+A Frostblade could stop Rockfall 15 ms after the hit if both spells finished in the same combat update. This also happened after switching to the healer. The simulation now advances manual casts to each incoming impact in time order. An earlier hit deals damage and a lethal hit prevents the stun. Exact ties favor the player.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(Spark.*|ChannelMovementOwnership|FerryBankAttacks|FerryAttackDelay|TacticsStaggeredBlasts)$'. All seven tests passed, including eight direct and handed-off timing cases. The repository balance simulator also ran via make balance-sim. The timing cases exercise the expedition combat rules directly. Loot odds are unchanged.
+
 ## December 26 · Movement and character review
 
 Reviewed all nine [browser sequences](proofs/expedition-footing-kHB9KE9z/browser.webp), [Mac exits](proofs/expedition-footing-kHB9KE9z/rise.webp), [mounted transitions](proofs/expedition-footing-kHB9KE9z/saddle.webp), [downed poses](proofs/expedition-footing-kHB9KE9z/down.webp) and [facial pairs](proofs/expedition-roll-hInNBgmd/laugh.webp). The earlier browser sequences show the interruption paths. The later Metal captures and joint tests cover the final boot and jaw adjustments. The [combat and handoff checks](#december-26--getting-control-back-in-combat) cover keyboard, portrait touch emulation and reduced motion. The physical tablet check remains open under distribution.
