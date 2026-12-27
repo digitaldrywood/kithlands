@@ -2,10 +2,10 @@
 
 ## Measure the browser game on a tablet
 
-Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26412. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
+Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26424. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
 
 ```sh
-node scripts/expedition_android_metrics.mjs 26412 15
+node scripts/expedition_android_metrics.mjs 26424 15
 ```
 
 Open the printed localhost address in tablet Chrome. The timer starts at the first game-ready signal. Move with the stick, change the party leader, fight, rotate the tablet and try a two-finger gesture. Switch apps while moving. On return check for unwanted movement, then steer again. Repeat the route and reload once before the timer ends. For a manual check, try interrupting a seated pose, approaching a workshop near a slope and tapping it in portrait. Record what you saw separately.
@@ -14,52 +14,7 @@ The terminal prints the location of metrics.jsonl. Compare ready times and trans
 
 ## Test the native client
 
-The emulator runs the Godot ARM64 client. Go runs on the Mac, stores the party and evaluates every command. The debug APK relies on that host. It cannot play offline on its own.
-
-## December 13 · Aftershock on Android
-
-With the SDK settings below, run `QA_AFTERSHOCK=1 scripts/expedition-android-qa.command play` to start directly at the Nameless Pilot. Use this option separately from `QA_PARTY`. The launcher creates an isolated emulator and a fresh Go save. For an unattended render add `QA_HEADLESS=1`.
-
-[Native Android frames](proofs/expedition-wounds-xnB84o82/android.webp) show the warning after the first blast, a joystick dodge and normal healing returning. The initial unattended run ended in defeat and the company reappeared at camp. For the second run we cold-started the app in the same emulator against a new server with a fresh copy of the packaged Aftershock save. At the first change from green to red on Alden's HP bar, we sent a 1,560 ms swipe from (106,675) to (210,675) in the 1280 × 800 guest. The party cleared the second circle. This used Godot 4.7.2 Compatibility, API 36 ARM64 and Guest ANGLE on Apple silicon. No script errors appeared in the captured log.
-
-The local debug export `client/tmp/expedition-android-a6Ow3xJt/field.apk` was 89,381,599 bytes, SHA-256 `9edd71b2cada7dc745a16bba3d2e09e1e43cd9ef53674c88051b682038a3e108`. This is an emulator check. Physical tablet performance and touch comfort remain open.
-
-## Install the December 19 build over USB
-
-The local ARM64 debug build is 94,960,429 bytes. Its SHA-256 is `9dc3001c50586ad0fc072483cf9e76ac22cc52097ab7898d63b911dd765af64a`. Back steps out of Compare or Explore Homeland. From the main character picker, Back opens Your Adventures. Use Home to leave the app.
-
-For another checkout, run the build command below and substitute its output folder in the install command. Build the matching host from the same checkout with `(cd server && go build -o ../client/tmp/tablet-host ./cmd/mill_preview)` and use `client/tmp/tablet-host` in place of the local field binary.
-
-This ARM64 debug package needs a paired Mac for game logic and saves.
-Use the browser on your tablet for a simpler trial. The instructions
-below are for a single USB-debugging device already authorized by you
-and a Mac with Android Platform Tools. They do not require LAN access.
-
-From the 3D checkout, start the matching host in one terminal. Keep it
-open. The printed number is the host port for this session.
-
-```bash
-mkdir -p "$HOME/Library/Application Support/Kithlands"
-client/tmp/expedition-android-4UN5fwn9/field -field -create -shared "$PWD/shared" -port 0 -report-port \
-  -save "$HOME/Library/Application Support/Kithlands/tablet-targeting.json"
-```
-
-From the checkout in another terminal, replace HOST_PORT with that
-number. The debug keys vary by build. If another debug version is
-already installed under this package name, stop and use the browser
-or a fresh test device. The procedure does not remove an existing app.
-
-```bash
-adb -d install -t client/tmp/expedition-android-4UN5fwn9/field.apk
-adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT
-adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa
-```
-
-After closing the client, remove just the mapping you created with
-`adb -d reverse --remove tcp:18772` and stop the Mac host with Control-C.
-On later visits, restart the host and recreate the mapping with the new
-port. Skip installation if the same APK is present. The release was
-tested on an API 36 emulator. Physical USB installation remains unverified.
+The emulator or tablet runs the ARM64 Godot client. The Mac runs the Go host, stores the party and evaluates every command. The APK needs that host throughout play. Run the commands below from the repository root and keep the checkout unchanged until the session ends.
 
 ## Prerequisites
 
@@ -70,23 +25,81 @@ tested on an API 36 emulator. Physical USB installation remains unverified.
 
 ## Run
 
-Set paths for the current terminal. Adjust the two example download paths to match the installed files.
+Set these paths in your terminal. Adjust them to match the installed tools. The launcher looks for the SDK tools, emulator and system image under one `ANDROID_HOME`. For Godot 4.8, confirm that the same SDK contains `build-tools/36.1.0`, `emulator/emulator` and `system-images/android-36/default/arm64-v8a`. Only emulator play needs the last two.
 
 ```bash
 export ANDROID_HOME="$HOME/Android/Sdk"
 export JAVA_HOME="$HOME/Downloads/jdk-17.0.21.1+2/Contents/Home"
 export GODOT_TPZ="$HOME/Downloads/Godot_v4.8-stable_export_templates.tpz"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+```
+
+With the private Kithlands toolchain, the archive can also be found at `$HOME/Library/Application Support/Kithlands/Tools/current/Godot_v4.8-stable_export_templates.tpz`. The launcher checks the installed Godot app and its isolated copy with Gatekeeper and verifies the template digest. Keep macOS protections enabled.
+
+For a fresh emulator session, use one of these commands. Both build the APK and host from the current checkout, start the host with its matching shared data and install the client into a disposable emulator.
+
+```bash
+QA_HEADLESS=1 scripts/expedition-android-qa.command play
+```
+
+To play with a visible emulator window, run this instead.
+
+```bash
 scripts/expedition-android-qa.command play
 ```
 
 Use `build` instead of `play` to export and verify the debug signature without launching an emulator. The launcher checks the private Kithlands tool folder for `Godot.app` and falls back to `/Applications/Godot.app`. Set `GODOT_APP` to select an editor explicitly. The command prints a fresh output folder under `client/tmp/expedition-android-*`. It retains the APK and logs. Only `play` creates a host and a local QA save. Each invocation uses its own temporary debug signing key. The APK includes the full native assets.
 
-`play` starts a clean 1280 × 800 emulated tablet. Dismiss Android's fullscreen introduction if shown. Select a class, begin the adventure and try dragging the lower-left movement stick. Follow the journal to the first quest giver. For automated captures, `QA_HEADLESS=1` hides the emulator window. The launcher prints the emulator serial and its private adb server port.
+`play` starts a clean 1280 × 800 emulated tablet. Dismiss Android's fullscreen introduction if shown. Select a class, begin the adventure and try dragging the lower-left movement stick. Follow the journal to the first quest giver. The headless command hides the emulator window. The launcher prints the emulator serial and its private adb server port.
 
 For a ready-made control test, run `QA_PARTY=1 scripts/expedition-android-qa.command play` with the same SDK settings. It places a disposable level-six party in the fresh output directory. Tap the upper-left party frames to switch among Alden, Rook and Mira. Tap Orders to change formation, hold a companion in place, or edit the companion's normal and boss plans. The standard launcher still begins with a new level-one founder. The party option changes the test host's save only.
 
 Close the emulator or press Ctrl+C to end the session. The launcher removes the temporary editor copy, isolated Android settings, AVD and debug key. It checks the emulator identity before installing, uses a separate adb daemon and forwards Android's loopback port 18772 to the fresh Go server's random loopback port using [adb reverse](https://developer.android.com/tools/adb). It does not require a physical device or LAN access. The separate `scripts/expedition-android.command` opens the browser version over USB.
 
+
+## Install the current build over USB
+
+Use one USB-authorized ARM64 Android device. Keep the same SDK settings in both terminals. If another build of `org.kithlands.fieldqa` is installed, use a fresh device or the browser. Each export uses a different signing key. These steps leave existing installations and campaign saves alone.
+
+In the first terminal, export a fresh APK. Wait for the signed debug export message and copy the absolute folder path from the QA output line.
+
+```bash
+scripts/expedition-android-qa.command build
+```
+
+Set `pair` to that folder in both terminals, replacing the example suffix. In the first terminal, build the host beside the APK. Start it with the shared data from this same checkout. Leave it running and note the port number it prints.
+
+```bash
+pair="$PWD/client/tmp/expedition-android-XXXXXXXX"
+test -f "$pair/field.apk" &&
+  (cd server && go build -o "$pair/field" ./cmd/mill_preview) &&
+  "$pair/field" -field -create -shared "$PWD/shared" -port 0 -report-port -save "$pair/qa.json"
+```
+
+In the second terminal, use the same folder and replace HOST_PORT with the printed number. The tablet reaches the host through the USB connection.
+
+```bash
+pair="$PWD/client/tmp/expedition-android-XXXXXXXX"
+adb -d install --no-incremental -t "$pair/field.apk" &&
+  adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT &&
+  adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa
+```
+
+After closing the client, remove only the mapping you successfully created with `adb -d reverse --remove tcp:18772`. Stop the host with Control-C. The disposable save lives in the output folder. On the same revision you can reuse the existing host, APK and save. Restart the host, recreate the mapping with the new port and launch the app. When the checkout changes, build a new pair. Physical USB installation and tablet performance remain unverified.
+
+## December 13 · Aftershock on Android
+
+With the SDK settings above, run `QA_AFTERSHOCK=1 scripts/expedition-android-qa.command play` to start directly at the Nameless Pilot. Use this option separately from `QA_PARTY`. The launcher creates an isolated emulator and a fresh Go save. For an unattended render add `QA_HEADLESS=1`.
+
+[Native Android frames](proofs/expedition-wounds-xnB84o82/android.webp) show the warning after the first blast, a joystick dodge and normal healing returning. The initial unattended run ended in defeat and the company reappeared at camp. For the second run we cold-started the app in the same emulator against a new server with a fresh copy of the packaged Aftershock save. At the first change from green to red on Alden's HP bar, we sent a 1,560 ms swipe from (106,675) to (210,675) in the 1280 × 800 guest. The party cleared the second circle. This used Godot 4.7.2 Compatibility, API 36 ARM64 and Guest ANGLE on Apple silicon. No script errors appeared in the captured log.
+
+The local debug export `client/tmp/expedition-android-a6Ow3xJt/field.apk` was 89,381,599 bytes, SHA-256 `9edd71b2cada7dc745a16bba3d2e09e1e43cd9ef53674c88051b682038a3e108`. This is an emulator check. Physical tablet performance and touch comfort remain open.
+
+## Install the December 19 build over USB
+
+The archived ARM64 debug build was 94,960,429 bytes. Its SHA-256 was `9dc3001c50586ad0fc072483cf9e76ac22cc52097ab7898d63b911dd765af64a`. Back steps out of Compare or Explore Homeland. From the main character picker, Back opens Your Adventures. Use Home to leave the app.
+
+The December 19 emulator used `client/tmp/expedition-android-4UN5fwn9/field.apk` and the host beside it. For a new USB session, use the [current build instructions](#install-the-current-build-over-usb).
 
 ## December 12 package verification
 
@@ -104,7 +117,7 @@ packaging checks.
 | `bf7bf03d` original packaging | `expedition-android-KZReJ3jG/field.apk` | 87,770,268 | `eec9a75d7ceb320afe171950e51470aa1e72c6b678bc0d654dfc32e13bd28a81` |
 | `1a13e36c` fallback | `expedition-android-Wu7L2qKu/field.apk` | 87,770,268 | `e0c8b756228aeae7cf53ef453407238ef1f057c18d637f7b43ffddbe5c7d36c3` |
 
-The latest build used a clean archive of `2ddee8d4` to match the Mac
+The sleeve and vault bat build used a clean archive of `2ddee8d4` to match the Mac
 and web source while other art was in progress. Its 1,096 entries include
 the compiled sleeve insert (`field_gusset.gdc`, 5,119 bytes) and updated
 attire script. Both script remaps resolve. The APK grew 41,170 bytes
@@ -131,10 +144,10 @@ packages by digest. Each folder has a `verification.log`.
 Run `scripts/expedition-android-qa.command build` with the prerequisites
 above. The launcher verifies the official template hash and checks the
 editor and isolated copy with macOS signing and Gatekeeper tools.
-To inspect the current retained APK offline, run this from the checkout.
+To inspect a fresh Godot 4.8 APK offline, set `pair` to its QA output folder as in the [USB instructions](#install-the-current-build-over-usb).
 
 ```bash
-apk="client/tmp/expedition-android-e2WO81nw/field.apk"
+apk="$pair/field.apk"
 tools="$ANDROID_HOME/build-tools/36.1.0"
 "$tools/apksigner" verify --verbose "$apk"
 "$tools/zipalign" -c -P 16 4 "$apk"

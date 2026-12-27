@@ -13403,6 +13403,10 @@ For benchmark PNGs append `-fenn.png`, `-fenn-clean.png`, `-rook.png` or `-rook-
 
 ### Engineering references
 
+[Theo’s release link](https://x.com/theo/status/2131473050340393137) and the [Astra 6.3 showcase](https://learn.chatgpt.com/showcase/slopwater) identify Slopwater as the underwater exploration reference. The original video was inaccessible during the December 26 review. The rendering notes below describe the playable release. [BrowserGaming’s technical account](https://browsergaming.com/games/slopwater/) distinguishes its WebGL path from its WebGPU presentation. Compare lighting and silhouettes on the WebGL path when assessing browser parity.
+
+[Godot MCP](https://github.com/Coding-Solo/godot-mcp) can launch the editor and collect debug output. Our [command-line workflow](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html) already handles unattended imports, exports and tests without opening an editor on the player’s desktop. Keep the current scripts and use captured game frames to assess changes to rendering. No additional MCP service was installed during this review.
+
 The [published Slopwater demo](https://games.tslop.org/slopwater/) uses Three.js r180, specialized seafloor materials, depth haze, light shafts and bloom. Kithlands uses original Godot shaders. The direct inspiration is how scattered light and sand highlight shape, with a separate dark rock response. No demo assets or source code are included.
 
 Use [Godot instancing guidance](https://docs.godotengine.org/en/stable/tutorials/performance/optimizing_3d_performance.html) for schools grouped by room, [renderer capabilities](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html) for the Forward+ and WebGL split and [texture import guidance](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html) for compression trials. The web export currently compresses opaque detail images and preserves packed data maps. Measure Basis Universal quality, transfer size and startup time before applying it to normal or mask channels.
