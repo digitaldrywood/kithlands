@@ -2,7 +2,7 @@
 // profile server. Never run the disconnected snapshot tour on a player save.
 import { meter } from "./expedition-audio.mjs";
 import { chromium } from "@playwright/test";
-import { execFileSync } from "node:child_process";
+import { residentBytes } from "./expedition-frames.mjs";
 import {
   appendFileSync,
   mkdtempSync,
@@ -13,25 +13,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
-
-async function residentBytes(browser) {
-  const { processInfo } = await browser.send("SystemInfo.getProcessInfo");
-  const roles = new Map(processInfo.map(({ id, type }) => [id, type]));
-  const output = execFileSync(
-    "ps",
-    ["-p", [...roles.keys()].join(","), "-o", "pid=,rss="],
-    { encoding: "utf8" },
-  );
-  const byRole = {};
-  for (const line of output.trim().split("\n")) {
-    const [pid, kb] = line.trim().split(/\s+/).map(Number);
-    const role = roles.get(pid);
-    assert(role && kb > 0);
-    byRole[role] = (byRole[role] ?? 0) + 1024 * kb;
-  }
-  assert(byRole.browser && byRole.renderer, "Missing Chrome processes");
-  return byRole;
-}
 
 async function startRecording(page) {
   await page.waitForFunction(() => {

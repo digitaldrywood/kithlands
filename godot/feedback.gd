@@ -933,6 +933,12 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 	if needed & ROCK_EFFECTS:
 		programs.append(preload("res://rockfall.gdshader"))
 	if needed & BOSS_EFFECTS:
+		var fire := ShaderMaterial.new()
+		fire.shader = preload("res://outpost_fire.gdshader")
+		_warm_instances(stage, fire, 2)
+		var motes := ShaderMaterial.new()
+		motes.shader = preload("res://field_motes.gdshader")
+		_warm_instances(stage, motes, 1)
 		programs.append_array([
 			preload("res://levy.gdshader"),
 			preload("res://undertow.gdshader"),

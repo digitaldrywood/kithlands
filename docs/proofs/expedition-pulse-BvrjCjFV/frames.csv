@@ -1,0 +1,7 @@
+engine,run,frames,elapsed_ms,fps,p95_ms,max_ms,over_33_ms,over_50_ms,shader_calls
+Chrome,baseline,885,14740.4,59.97,18.4,31.9,0,0,6
+WebKit,baseline,738,15155,48.63,26,109,4,1,6
+Chrome,prewarmed,884,14717.1,60.0,17.7,26.9,0,0,0
+WebKit,prewarmed,719,14596,49.19,27,109,3,1,0
+Chrome,repeat,913,15200.8,60.0,18.4,26.9,0,0,0
+WebKit,repeat,776,15109,51.29,25,100,3,1,0

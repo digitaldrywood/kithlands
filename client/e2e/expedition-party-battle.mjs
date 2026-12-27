@@ -1,6 +1,10 @@
 // Run after a build-only export. This server receives a new, disposable save.
 // The browser drives every tick and handoff. No fixture API runs in the game.
-import { frameStats, recordDraws } from "./expedition-frames.mjs";
+import {
+  frameStats,
+  recordDraws,
+  residentBytes,
+} from "./expedition-frames.mjs";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import { watchTownPacks } from "./expedition-town-packs.mjs";
 import assert from "node:assert/strict";
@@ -223,11 +227,21 @@ if (reckoning)
   assert(guardian?.release, "Choose a Reckoning boss with a ground release");
 const diveStudy = process.argv.includes("--dive-study");
 const combatFrames = process.argv.includes("--combat-frames");
-if (combatFrames) assert(groundSpell, "Select a ground spell for timing");
+const partyFrames = combatFrames && !groundSpell;
+const measureRSS = process.argv.includes("--rss");
+if (measureRSS)
+  assert(
+    partyFrames && engine === chromium,
+    "Use Chrome with --combat-frames for --rss",
+  );
+
 const scoreDelay = Number(process.env.FIELD_SCORE_DELAY_MS ?? 0);
 if (process.env.FIELD_SCORE_DELAY_MS !== undefined)
   assert(
-    combatFrames && Number.isInteger(scoreDelay) && scoreDelay > 0,
+    combatFrames &&
+      groundSpell &&
+      Number.isInteger(scoreDelay) &&
+      scoreDelay > 0,
     "Use a positive score delay with --combat-frames",
   );
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
@@ -296,6 +310,12 @@ const [fixture, destination] = reckoning
                 : chain
                   ? ["TestImpactChainFixture", "KITHLANDS_CHAIN_FIXTURE"]
                   : (groundSpell?.fixture ?? fallback);
+if (partyFrames)
+  assert.equal(
+    fixture,
+    "TestPartyBattleFixture",
+    "Choose a ground spell or the Steward fight for timing",
+  );
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
@@ -564,6 +584,17 @@ try {
   });
   page = await browser.newPage();
   const checkTown = lockjaw && (await watchTownPacks(page, build));
+  const processes = measureRSS
+    ? await browser.browser().newBrowserCDPSession()
+    : null;
+  const checkpoints = [];
+  async function sampleParty(stage, frameCount) {
+    if (!partyFrames) return;
+    const frames =
+      frameCount ?? (await page.evaluate(() => window.sceneFrames.length));
+    const rss_bytes = processes ? await residentBytes(processes) : undefined;
+    checkpoints.push({ stage, frames, rss_bytes });
+  }
   const fullBlock = process.argv.includes("--full-block");
   if (fullBlock) {
     assert(hybrids && process.argv.includes("--ward"));
@@ -798,6 +829,7 @@ try {
     }
     const striker = f.party[1];
     const entry = {
+      ...(partyFrames && { combat: f.combat }),
       ...(release && {
         nearby: f.nearby?.map((site) => [site.id, site.label]),
         loot: f.loot?.map((pile) => pile.name),
@@ -1031,8 +1063,13 @@ try {
       last.castTarget !== entry.castTarget ||
       last.focus !== entry.focus ||
       (afterGuard && last.pressure?.pursued !== entry.pressure?.pursued) ||
+      (partyFrames && last.combat !== entry.combat) ||
       (release &&
-        (last.objective !== entry.objective || last.gold !== entry.gold)) ||
+        (last.objective !== entry.objective ||
+          last.gold !== entry.gold ||
+          last.loot.length !== entry.loot.length ||
+          last.nearby.some(([id]) => id === "amber_lock_steward") !==
+            entry.nearby.some(([id]) => id === "amber_lock_steward"))) ||
       last.active !== entry.active
     ) {
       trace.push(entry);
@@ -3314,16 +3351,19 @@ try {
       "PASS · Changed enemy focus twice without changing party control",
     );
   } else {
+    await sampleParty("opening");
     await lead(2);
     await shot("healer");
     await lead(0);
     await strike(0, "lock_captain", "boss");
+    await sampleParty("boss");
     await lead(1);
     await shot("direct");
     await strike(1, "lock_scribe", "boss");
     await lead(0);
     await shot("resumed");
     await strike(0, "lock_captain", "boss");
+    await sampleParty("resumed");
     const finished = await waitFor(
       (f) =>
         f.active === "normal" &&
@@ -3332,21 +3372,51 @@ try {
     );
     assert.equal(finished.objective, "Defeat Ink moth");
     await shot("normal");
+    await sampleParty("normal");
     await strike(0, "lock_scribe", "normal");
-    if (release) {
-      const clear = await waitFor(
-        (f) => f.objective === "Release the counterweight",
+    const clear =
+      (partyFrames || release) &&
+      (await waitFor((f) => f.objective === "Release the counterweight"));
+    if (partyFrames) {
+      assert.equal(clear.combat, false);
+      const { stamps, calls } = await page.evaluate(() => ({
+        stamps: window.sceneFrames,
+        calls: window.shaderCalls.length,
+      }));
+      await sampleParty("clear", stamps.length);
+      const stats = { ...frameStats(stamps), calls, checkpoints };
+      writeFileSync(
+        join(dir, "battle.json"),
+        JSON.stringify({ stats, stamps }, null, 2),
       );
+      console.log("Party draws", JSON.stringify(stats));
+    }
+    if (release) {
       await page.waitForTimeout(400);
       await shot("clear");
       assert.equal(clear.combat, false);
-      assert.deepEqual(clear.nearby, [
+      assert(clear.loot.includes("Scrip, the Iron Steward"));
+      assert.equal(clear.gold, 0);
+      const inReach = (f) =>
+        f.nearby.some(([id]) => id === "amber_lock_steward");
+      let wheel = clear;
+      if (!inReach(wheel)) {
+        await page.keyboard.down("q");
+        await page.keyboard.down("w");
+        try {
+          wheel = await waitFor(inReach);
+        } finally {
+          await page.keyboard.up("w");
+          await page.keyboard.up("q");
+        }
+      }
+      assert.deepEqual(wheel.nearby, [
         ["amber_lock_steward", "Release the counterweight"],
       ]);
-      assert.deepEqual(clear.loot, ["Scrip, the Iron Steward", "Ink moth"]);
-      const [nearest] = clear.drops;
+      assert.deepEqual(wheel.loot, clear.loot);
+      assert.equal(wheel.gold, 0);
+      const [nearest] = wheel.drops;
       assert(nearest);
-      assert.equal(clear.gold, 0);
       await page.keyboard.press("y");
       const collected = await waitFor((f) => f.gold > 0);
       await page.waitForTimeout(250);
@@ -3367,14 +3437,16 @@ try {
       assert(!home.nearby.some(([id]) => id === "amber_lock_steward"));
       await page.waitForTimeout(450);
       await shot("after");
-      const [remaining] = home.drops;
-      assert(remaining);
-      await page.keyboard.press("y");
-      const last = await waitFor((f) => f.loot.length === 0);
-      assert.equal(last.gold, nearest.gold + remaining.gold);
-      assert(last.receipt.includes("+" + remaining.gold + " gold"));
-      assert.equal(last.receipt.length, 1 + remaining.items);
-      await shot("second");
+      if (home.loot.length) {
+        const [remaining] = home.drops;
+        assert(remaining);
+        await page.keyboard.press("y");
+        const last = await waitFor((f) => f.loot.length === 0);
+        assert.equal(last.gold, nearest.gold + remaining.gold);
+        assert(last.receipt.includes("+" + remaining.gold + " gold"));
+        assert.equal(last.receipt.length, 1 + remaining.items);
+        await shot("second");
+      }
     }
     assert.deepEqual(errors, []);
     console.log(

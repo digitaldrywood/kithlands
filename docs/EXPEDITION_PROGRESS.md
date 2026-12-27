@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Live Steward battle in two browsers
+
+The [Steward encounter](proofs/expedition-pulse-BvrjCjFV/resumed.webp) now prepares the fire and mote shaders before the boss fight. [Frame timings](proofs/expedition-pulse-BvrjCjFV/frames.csv) cover the live encounter through the final Ink moth kill, including switches to the healer, damage dealer and tank. Chrome averaged 60 FPS on both repeats. WebKit averaged 49.19 and 51.29 FPS. Six shader calls dropped to zero during combat on both engines. WebKit still had a 100–109 ms frame in each run. [Chrome process samples](proofs/expedition-pulse-BvrjCjFV/rss.csv) cover one fight per trial. They do not measure long-term stability or physical tablet performance.
+
+Run node client/e2e/expedition-party-battle.mjs 26394 --combat-frames --rss and replace --rss with --webkit for WebKit. Use FIELD_SHADER_TIMING=1 on the initial comparison to 26380. The --release test now walks up to the wheel, checks that moving leaves drops alone, collects [the 50 gold receipt](proofs/expedition-pulse-BvrjCjFV/receipt.webp) with Y and releases [the counterweight](proofs/expedition-pulse-BvrjCjFV/after.webp) with F. It checks the second pile only when the moth drops loot. The default party battle and field_flight_test.gd also passed.
+
 ## December 26 · Settlement and landmark review
 
 Reviewed all [nine market comparisons](proofs/expedition-market-D51VBm0v/), the [five roadside kitchens](proofs/expedition-places-VmR50PFg/approach.webp) and [road approaches](proofs/expedition-portraits-xTFK5MO5/roads-views.webp). Brin’s rails and crystal carts, Mira’s flower trellis and Alden’s bakery carry the local trade into the plaza. The [quarry cage](proofs/expedition-rescue-jIZhNfRj/mid.webp), [gallery emblems](proofs/expedition-gallery-fRoDsPYC/metal.webp) and [crossing bells](proofs/expedition-relay-DDyg6rlO/chrome.webp) give each destination a visible interaction or consequence. Unaided discovery by new players remains unmeasured.

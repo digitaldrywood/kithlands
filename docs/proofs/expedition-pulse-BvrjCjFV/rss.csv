@@ -1,0 +1,16 @@
+engine,run,checkpoint,renderer_mib,gpu_process_mib
+Chrome,baseline,opening,919.56,550.67
+Chrome,baseline,boss,828.17,327.72
+Chrome,baseline,resumed,838.31,322.38
+Chrome,baseline,normal,836.27,322.39
+Chrome,baseline,clear,680.34,316.69
+Chrome,prewarmed,opening,969.67,559.78
+Chrome,prewarmed,boss,1006.75,564.12
+Chrome,prewarmed,resumed,1004.72,561.58
+Chrome,prewarmed,normal,993.64,537.47
+Chrome,prewarmed,clear,1016.0,536.08
+Chrome,repeat,opening,895.12,486.62
+Chrome,repeat,boss,922.84,428.67
+Chrome,repeat,resumed,908.17,356.98
+Chrome,repeat,normal,926.73,349.8
+Chrome,repeat,clear,850.69,335.02

@@ -1,4 +1,24 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+
+export async function residentBytes(browser) {
+  const { processInfo } = await browser.send("SystemInfo.getProcessInfo");
+  const roles = new Map(processInfo.map(({ id, type }) => [id, type]));
+  const output = execFileSync(
+    "ps",
+    ["-p", [...roles.keys()].join(","), "-o", "pid=,rss="],
+    { encoding: "utf8" },
+  );
+  const byRole = {};
+  for (const line of output.trim().split("\n")) {
+    const [pid, kb] = line.trim().split(/\s+/).map(Number);
+    const role = roles.get(pid);
+    assert(role && kb > 0);
+    byRole[role] = (byRole[role] ?? 0) + 1024 * kb;
+  }
+  assert(byRole.browser && byRole.renderer, "Missing Chrome processes");
+  return byRole;
+}
 
 export function frameStats(stamps) {
   assert(stamps.length > 1, "No WebGL frame intervals recorded");
