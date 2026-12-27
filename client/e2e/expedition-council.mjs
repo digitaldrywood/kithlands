@@ -68,7 +68,9 @@ const ferryIntro = process.argv.includes("--ferry-intro");
 const pairPractice = process.argv.includes("--pair-practice");
 const pairReturn = process.argv.includes("--pair-return");
 const latePair = process.argv.includes("--late-pair");
+const pairHunt = process.argv.includes("--pair-hunt");
 const firstPair =
+  pairHunt ||
   latePair ||
   pairPractice ||
   pairReturn ||
@@ -124,7 +126,10 @@ const journalReview = process.argv.find((arg) =>
 const family = visit ? "resident" : approach ? "approach" : "pledge";
 const phone = process.argv.includes("--phone");
 const portrait = phone || process.argv.includes("--portrait");
-const keyboard = process.argv.includes("--keyboard") || (risk && !portrait);
+const keyboard =
+  pairHunt || process.argv.includes("--keyboard") || (risk && !portrait);
+if (pairHunt)
+  assert(!pairPractice && !pairReturn && !latePair && pairLink === "Breach");
 const dir = mkdtempSync(join(root, "client/tmp/council-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
@@ -304,6 +309,22 @@ async function run() {
   const press = async (k) => {
     await page.keyboard.press(k);
     await page.waitForTimeout(240);
+  };
+  const walkTo = async (target, arrived) => {
+    for (let i = 0; i < 60; i++) {
+      const state = await frame((f) => f.party?.length);
+      if (arrived(state)) return state;
+      const at = state.party[state.leader];
+      const angle = Math.atan2(target.z - at.z, target.x - at.x);
+      const index = Math.round((angle - 0.361) / (Math.PI / 4));
+      const keys = ["e", "es", "s", "qs", "q", "qw", "w", "ew"][
+        (index + 8) % 8
+      ];
+      for (const k of keys) await page.keyboard.down(k);
+      await page.waitForTimeout(160);
+      for (const k of keys) await page.keyboard.up(k);
+    }
+    assert.fail("Could not reach " + target.id);
   };
   const open = async (click = false) => {
     const arrived = frame((f) => f.events?.some((e) => e.kind === "council"));
@@ -596,19 +617,7 @@ async function run() {
       readFileSync(join(root, "shared/field_world.json"), "utf8"),
     );
     const target = sites.find((s) => s.id === "shaft");
-    for (let i = 0; i < 60; i++) {
-      const state = await frame((f) => f.party?.length);
-      if (state.nearby?.[0]?.id === target.id) break;
-      const at = state.party[state.leader];
-      const angle = Math.atan2(target.z - at.z, target.x - at.x);
-      const index = Math.round((angle - 0.361) / (Math.PI / 4));
-      const keys = ["e", "es", "s", "qs", "q", "qw", "w", "ew"][
-        (index + 8) % 8
-      ];
-      for (const k of keys) await page.keyboard.down(k);
-      await page.waitForTimeout(160);
-      for (const k of keys) await page.keyboard.up(k);
-    }
+    await walkTo(target, (f) => f.nearby?.[0]?.id === target.id);
     await shot("linn");
     const offer = await open();
     assert.equal(offer.selected, "smith");
@@ -2211,6 +2220,62 @@ async function run() {
     await shot("pair-active");
     await press("Escape");
     await shot("pair-route");
+    if (pairHunt) {
+      const { sites } = JSON.parse(
+        readFileSync(join(root, "shared/field_world.json"), "utf8"),
+      );
+      const wolf = (f) => f.enemies.find((e) => e.id === "wood_wolf");
+      const quest = (f) => f.quests.find((q) => q.id === offer.id);
+      const skill = (f, id) => f.skills.find((s) => s.id === id);
+      const cast = async (f, id) => {
+        const action = skill(f, id);
+        assert(action.learned && !action.reason && !action.remaining);
+        await page.keyboard.press(String(f.skills.indexOf(action) + 1));
+      };
+      for (const id of ["camp", "river_lights"]) {
+        const stop = sites.find((s) => s.id === id);
+        await walkTo(stop, (f) => {
+          const at = f.party[f.leader];
+          return Math.hypot(at.x - stop.x, at.z - stop.z) < 1.4;
+        });
+      }
+      const melee = await walkTo(
+        sites.find((s) => s.id === "wolf_rise"),
+        (f) =>
+          f.combat && f.target === "wood_wolf" && !skill(f, "slash").reason,
+      );
+      assert.equal(quest(melee).progress, "0 / 2");
+      await cast(melee, "slash");
+      const linked = await frame((f) => {
+        const spark = skill(f, "spark");
+        return spark.link_name === "Breach" && !spark.reason;
+      }, 5000);
+      assert.equal(linked.target, "wood_wolf");
+      const impact = frame((f) => quest(f).progress !== "0 / 2", 6000);
+      await cast(linked, "spark");
+      const hit = await impact;
+      console.log("Breach", wolf(hit)?.hp, wolf(hit)?.stun_left);
+      await shot("pair-breach");
+      assert.equal(quest(hit).progress, "1 / 2");
+      assert(wolf(hit).hp > 0 && wolf(hit).stun_left > 0);
+      assert(
+        hit.events.some(
+          (e) => e.kind === "link" && e.target === "wood_wolf" && e.amount > 0,
+        ),
+      );
+      assert(
+        hit.events.some(
+          (e) =>
+            e.kind === "technique" &&
+            e.target === "wood_wolf" &&
+            e.label === "Staggered",
+        ),
+      );
+      const clear = await frame((f) => quest(f).ready, 30000);
+      assert.equal(quest(clear).progress, "2 / 2");
+      assert.equal(wolf(clear)?.hp ?? 0, 0);
+      await shot("pair-clear");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS first pair");
     return;

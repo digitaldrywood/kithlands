@@ -69,6 +69,9 @@ type watchLesson struct {
 	LegacyLevel    int
 	HealAdvice     string
 	Patrol         string
+	Stagger        float64
+	StaggerLabel   string
+	StaggerAdvice  string
 	Practice       string
 	PracticeAdvice string
 	Instructions   string
@@ -147,6 +150,9 @@ func (f *fieldSession) watchQuest(book []questDef) []questDef {
 			q.Objective = f.rules.Watch.Success
 		}
 	}
+	if f.duet() != nil && !f.done(q.ID) && f.Marks[q.Event+":patrol"] == 0 && f.Marks[q.Event+":stagger"] == 0 {
+		q.Description += " " + strings.ReplaceAll(f.rules.Watch.StaggerAdvice, "#", fmt.Sprint(f.rules.Watch.Stagger))
+	}
 	return append(book, q)
 }
 
@@ -158,6 +164,34 @@ func (f *fieldSession) creditWatch(step string) {
 	}
 	f.Marks[key] = 1
 	f.questItem(q.Event, 1)
+}
+
+func (f *fieldSession) staggerPatrol(owner int, target *foeState, heal bool) {
+	watch := f.rules.Watch
+	q := watch.Quest
+	key := q.Event + ":stagger"
+	if f.Contract != nil || f.Marks["accepted:"+q.ID] == 0 || f.Marks[key] != 0 || f.Marks[q.Event+":patrol"] > 0 || f.done(q.ID) {
+		return
+	}
+	e := f.foe(watch.Patrol)
+	if e == nil || !e.Chasing || e.Returning || e.HP <= 0 {
+		return
+	}
+	if heal {
+		if e.dist(f.Members[0]) > foeMeleeReach && e.dist(f.Members[1]) > foeMeleeReach {
+			return
+		}
+	} else if target != e {
+		return
+	}
+	f.Marks[key] = 1
+	stopped := f.stopCast(e)
+	e.Stun = max(e.Stun, watch.Stagger)
+	e.Status = "Stunned"
+	f.events = append(f.events, fieldEvent{
+		Actor: fmt.Sprint(owner), Target: e.ID, Kind: "technique",
+		Passive: true, Label: watch.StaggerLabel, StoppedCast: stopped,
+	})
 }
 
 const duetWindow = "link:duet"
@@ -255,6 +289,7 @@ func (f *fieldSession) resolveDuet(id string, target *foeState, before, first in
 		}
 	}
 	delete(f.Cooldowns, duetWindow)
+	f.staggerPatrol(skill.Owner, target, id == "mend")
 	f.creditWatch("link")
 	if target == nil || target.HP > 0 {
 		f.Progress.Message = l.Name + " • " + l.Detail

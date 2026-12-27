@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Saving a combo for the wolf
+
+During The second lantern a pair can stagger the Briar Wolf once for two seconds. A successful combo stops a leap in progress. Brace needs a real heal while the wolf is within biting distance of either hero. Spending a combo on the bat still earns lesson credit and leaves the wolf opening available. No extra loot or XP.
+
+[All nine seed 2048 runs](proofs/expedition-stagger-fC2H5zA9/lesson.txt) start with the same accepted quest for each pair. The previous combo test spent its skills on a bat on the way. The new wolf route waits for the wolf. Compared with basic attacks, Breach took 7 damage instead of 21, Brace 15 instead of 28 and Surge 8 in both cases. Surge spent 7.5 seconds in combat instead of 11.2. These times include the approach fight and reflect the entire choice of tactics. Each wolf route staggered once and each basic or early combo route staggered zero times.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(SecondLantern.*|FirstPair|Pair.*|Combo.*|SurgeLastHit|LanternFinishingBlow|BraceInjuryWindow|Watch.*)$' and go vet ./cmd/mill_preview. All 27 tests passed. From the root run make validate-data, make balance-sim and node client/e2e/expedition-council.mjs 26460 alden --first-pair --pair-hunt --keyboard. [Inspected the offer, active quest, timer and return objective](proofs/expedition-stagger-fC2H5zA9/lesson.webp). Chrome used 26459 browser assets with the new Go host. The Breach banner briefly covers the floating combat label. The dedicated stun countdown remains readable. Full make test is running.
+
 ## December 27 · Loading towns on approach
 
 The browser waits until you approach the Vale to create its residents. It builds the Frontier and wilderness when a trip first calls for them. Civic clothing travels with each ancestry. Compared with 26456, build 26459 saves 459,115 archive bytes for Fenn alone and 479,146 for Rook alone. Downloading every ancestry costs 71,589 extra bytes.

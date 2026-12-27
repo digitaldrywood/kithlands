@@ -275,6 +275,9 @@ func (f *fieldSession) initQuests(dir string) error {
 	watch := f.rules.Watch
 	q := watch.Quest
 	patrol := f.foe(watch.Patrol)
+	if watch.Stagger <= 0 || watch.Stagger > 4 || watch.StaggerLabel == "" || !strings.Contains(watch.StaggerAdvice, "#") {
+		return fmt.Errorf("invalid watch stagger for %q", q.ID)
+	}
 	if watch.Practice == q.To || f.place(watch.Practice).Kind != "search" || watch.PracticeAdvice == "" {
 		return fmt.Errorf("invalid practice site for %q", q.ID)
 	}

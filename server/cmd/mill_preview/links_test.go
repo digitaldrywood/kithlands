@@ -201,7 +201,7 @@ func TestSecondLanternRecruitment(t *testing.T) {
 			if p.v.Pinned != q.ID || p.f.Marks["accepted:"+q.ID] == 0 || p.f.progress(q) != 0 {
 				t.Fatal("lost new pair quest", p.v.Pinned, p.v.Guidance)
 			}
-			for _, mode := range []string{"basic", "combo"} {
+			for _, mode := range []string{"basic", "combo", "wolf"} {
 				t.Run(mode, func(t *testing.T) {
 					playWolfLesson(t, path, mode)
 				})
@@ -216,20 +216,47 @@ func playWolfLesson(t *testing.T, path, mode string) {
 	link := c.f.duet()
 	q := c.f.rules.Watch.Quest
 	foe := c.f.foe(c.f.rules.Watch.Patrol)
+	var hits, damage, absorbed, staggers int
+	step := func(cmd fieldCommand) {
+		c.input(cmd)
+		for _, event := range c.v.Events {
+			if event.Kind == "technique" && event.Target == foe.ID && event.Label == c.f.rules.Watch.StaggerLabel {
+				staggers++
+				if foe.Stun <= 0 || !event.Passive || event.Amount != 0 {
+					c.fail("stagger feedback")
+				}
+			}
+			if event.Kind == "hit" && event.Actor == foe.ID {
+				hits++
+				damage += event.Amount
+				absorbed += event.Absorbed
+			}
+		}
+	}
+	turn := func(action string) {
+		idle := 8
+		if action == link.Start {
+			idle = 3
+		}
+		step(fieldCommand{Action: action})
+		for range idle {
+			step(fieldCommand{})
+		}
+	}
 	for range 120 {
 		if foe.HP <= 0 || c.wipes > 0 {
 			break
 		}
 		if !c.v.Combat {
 			if foe.dist(c.f.anchor()) > 10 {
-				c.input(fieldCommand{Go: true, point: c.f.place(q.To).point})
+				step(fieldCommand{Go: true, point: c.f.place(q.To).point})
 			} else {
-				c.turn("engage:" + foe.ID)
+				turn("engage:" + foe.ID)
 			}
 			continue
 		}
 		action := ""
-		if mode == "combo" && c.f.Marks[q.Event+":link"] == 0 {
+		if mode == "combo" && c.f.Marks[q.Event+":link"] == 0 || mode == "wolf" && foe.Chasing && c.f.Marks[q.Event+":stagger"] == 0 {
 			want := link.Start
 			if c.f.Cooldowns[duetWindow] > 0 {
 				want = link.Finish
@@ -240,17 +267,13 @@ func playWolfLesson(t *testing.T, path, mode string) {
 				}
 			}
 		}
-		if action == link.Start {
-			c.tick(action)
-			for range 3 {
-				c.tick("")
-			}
-		} else {
-			c.turn(action)
-		}
+		turn(action)
 	}
-	t.Logf("WOLF %s %s combat=%d low=%d downs=%d patrol=%d combo=%d", link.Name, mode, c.combat, c.low, c.downs, c.f.Marks[q.Event+":patrol"], c.f.Marks[q.Event+":link"])
-	if foe.HP > 0 || c.wipes > 0 || c.f.Marks[q.Event+":patrol"] != 1 || (c.f.Marks[q.Event+":link"] == 1) != (mode == "combo") {
+	t.Logf("WOLF %s %s combat=%d low=%d downs=%d patrol=%d combo=%d hits=%d hpLost=%d absorbed=%d staggers=%d", link.Name, mode, c.combat, c.low, c.downs, c.f.Marks[q.Event+":patrol"], c.f.Marks[q.Event+":link"], hits, damage, absorbed, staggers)
+	if staggers > 1 || mode == "wolf" && staggers != 1 || mode == "basic" && staggers > 0 {
+		c.fail("wolf stagger")
+	}
+	if foe.HP > 0 || c.wipes > 0 || c.f.Marks[q.Event+":patrol"] != 1 || (c.f.Marks[q.Event+":link"] == 1) != (mode != "basic") {
 		c.fail("wolf lesson")
 	}
 	if mode == "basic" {
@@ -270,9 +293,9 @@ func playWolfLesson(t *testing.T, path, mode string) {
 			}
 		}
 	}
-	if mode == "combo" {
+	if mode != "basic" {
 		c.visit(q.NPC)
-		if out := os.Getenv("KITHLANDS_PAIR_RETURN"); out != "" && link.Name == "Breach" {
+		if out := os.Getenv("KITHLANDS_PAIR_RETURN"); out != "" && link.Name == "Breach" && mode == "combo" {
 			ready := filepath.Join(t.TempDir(), "return.json")
 			if err := c.f.save(ready); err != nil {
 				t.Fatal(err)
@@ -301,6 +324,53 @@ func playWolfLesson(t *testing.T, path, mode string) {
 			}
 			completeFerryShore(c)
 		}
+	}
+}
+
+func TestSecondLanternStagger(t *testing.T) {
+	f, e := pairFight(t, "Breach")
+	watch := f.rules.Watch
+	q := watch.Quest
+	e.HP, e.MaxHP = 1500, 1500
+	f.markCast(e, "Howling leap", 1, 2, e.point)
+	f.staggerPatrol(1, e, false)
+	if e.Stun > 0 || !liveBlast(e) {
+		t.Fatal("stagger before acceptance")
+	}
+	f.Marks = map[string]int{"accepted:" + q.ID: 1}
+	f.creditWatch("link")
+	f.staggerPatrol(1, f.foe("mill_bat"), false)
+	if e.Stun > 0 || !liveBlast(e) {
+		t.Fatal("another target stopped the wolf")
+	}
+	f.resolveCast("slash", e)
+	f.resolveCast("spark", e)
+	last := f.events[len(f.events)-1]
+	if last.StoppedCast != "Howling leap" || last.Target != e.ID || last.Label != watch.StaggerLabel || last.Amount != 0 || !last.Passive || e.Stun != watch.Stagger || e.Remaining != 0 || e.Radius != 0 || f.progress(q) != 1 {
+		t.Fatalf("expected one clean stop after earlier combo credit, got %+v %+v", last, e)
+	}
+	e.Stun = 0
+	f.markCast(e, "Howling leap", 1, 2, e.point)
+	f.resolveCast("slash", e)
+	f.resolveCast("spark", e)
+	if e.Stun > 0 || !liveBlast(e) {
+		t.Fatal("second combo stopped another leap")
+	}
+}
+
+func TestSecondLanternBraceRange(t *testing.T) {
+	f, e := pairFight(t, "Brace")
+	f.Marks = map[string]int{"accepted:" + f.rules.Watch.Quest.ID: 1}
+	e.point = f.Members[0].add(point{X: 10})
+	f.staggerPatrol(1, nil, true)
+	if e.Stun > 0 {
+		t.Fatal("heal staggered a distant wolf")
+	}
+	e.point = f.Members[1]
+	e.Stun = f.rules.Watch.Stagger + 1
+	f.staggerPatrol(1, nil, true)
+	if e.Stun != f.rules.Watch.Stagger+1 || f.Marks[f.rules.Watch.Quest.Event+":stagger"] != 1 {
+		t.Fatal("close heal failed or shortened stronger stun")
 	}
 }
 
