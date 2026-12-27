@@ -206,6 +206,10 @@ func _ready() -> void:
 			link.intent.target = "scout:" + id
 	)
 	hud.route.face_site.connect(_look_at_site)
+	hud.route.preview_quest.connect(func(id: String):
+		show_bag("quests")
+		preload("res://field_journal.gd").open_chapter(bag, "chapter:" + id)
+	)
 	hud.route.face_foe.connect(func(id):
 		if state.get("target") == id:
 			_look_at_enemy()

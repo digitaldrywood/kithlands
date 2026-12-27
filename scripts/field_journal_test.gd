@@ -614,6 +614,29 @@ func _check_tracking() -> void:
 	assert(events.back() == "use:inn")
 	hud.tracked.erase("reminder_site")
 	hud.options.clear()
+	var previews := []
+	route.preview_quest.connect(func(id): previews.append(id))
+	hud.tracked.level = 1
+	hud.tracked.alternate_quest = {"id":"landing", "label":"Lv 3 party quest"}
+	hud.info.quests = [{"id":"landing", "level":3, "recommended":true, "offer":true}]
+	route.context_button(hud, 64)
+	assert(route.secondary.visible and route.secondary_label == "View Lv 3 party quest")
+	route.secondary.button_down.emit()
+	route.secondary.pressed.emit()
+	assert(previews == ["landing"] and events.back() == "use:inn")
+	route.secondary.button_down.emit()
+	hud.info.quests[0].offer = false
+	route.secondary.pressed.emit()
+	assert(previews == ["landing"])
+	route.context_button(hud, 64)
+	assert(not route.secondary.visible)
+	hud.info.quests[0].offer = true
+	hud.tracked.level = 4
+	route.context_button(hud, 64)
+	assert(not route.secondary.visible)
+	hud.tracked.erase("alternate_quest")
+	hud.tracked.erase("level")
+	hud.info.erase("quests")
 	route.context_button(hud, 64)
 	assert(not route.secondary.visible)
 	hud.info.recipe_plan = {"name":"Stonecut edge"}

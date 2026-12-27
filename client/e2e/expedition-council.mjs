@@ -2131,6 +2131,12 @@ async function run() {
       );
       await shot("solo-pin");
       await choose();
+      await shot("journal-preview");
+      await choose();
+      await press("Escape");
+      await shot("pinned-tracker");
+      if (portrait) await page.touchscreen.tap(165, 741);
+      else await page.mouse.click(155, 431);
       await shot("party-preview");
       const preview = await frame((f) => f.pinned === "letter");
       assert(!preview.path?.length && !preview.council);

@@ -5,6 +5,7 @@ extends Button
 signal scout_foe(id: String)
 signal face_foe(id: String)
 signal face_site(id: String)
+signal preview_quest(id: String)
 
 const Journal := preload("res://field_journal.gd")
 const BADGE := preload("res://compass/quest.svg")
@@ -283,7 +284,13 @@ func _context_action(hud) -> String:
 	for option in hud.options:
 		if option.id == hud.tracked.get("reminder_site") or "use:" + option.id == hud.tracked.get("instructor", ""):
 			return "use:" + option.id
-	return "map:" + choice if choice and hud.sites.has(choice) else ""
+	if choice and hud.sites.has(choice):
+		return "map:" + choice
+	if hud.tracked.get("alternate_quest"):
+		for entry in hud.info.get("quests", []):
+			if entry.id == hud.tracked.alternate_quest.id and entry.get("recommended") and entry.get("offer") and entry.level > hud.tracked.level:
+				return "chapter:" + entry.id
+	return ""
 
 
 func context_button(hud, y: float) -> void:
@@ -302,7 +309,9 @@ func context_button(hud, y: float) -> void:
 		held_action = ""
 		return
 	secondary_detail = ""
-	if hud.tracked.get("optional_loot") and secondary_action == "map:" + hud.tracked.optional_loot.id:
+	if secondary_action.begins_with("chapter:"):
+		secondary_label = "View " + hud.tracked.alternate_quest.label
+	elif hud.tracked.get("optional_loot") and secondary_action == "map:" + hud.tracked.optional_loot.id:
 		var loot: Dictionary = hud.tracked.optional_loot
 		var hero: Dictionary = hud.info.party[int(hud.info.leader)]
 		var offset := Vector2(loot.x - hero.x, loot.z - hero.z)
@@ -336,7 +345,9 @@ func _visit(hud) -> void:
 	held_action = ""
 	if not secondary.visible or not action or action != _context_action(hud):
 		return
-	if action.begins_with("map:"):
+	if action.begins_with("chapter:"):
+		preview_quest.emit(action.trim_prefix("chapter:"))
+	elif action.begins_with("map:"):
 		hud.locate_choice.emit(action.trim_prefix("map:"))
 	else:
 		hud.ordered.emit(action)

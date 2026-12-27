@@ -12,7 +12,7 @@ Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1cal
 Each hero has four or five choices. You start at level one, earn a new move at
 level two and learn your group specialty at level four with three heroes.
 
-After three heroes finish their homeland stories, take your level 3 party to Warden Elin. Press **F** and look for the [gold star beside Two bells at the landing](docs/proofs/expedition-first-party-8vZt2uoE/keyboard.webp). If the solo letter is pinned, select the starred row to preview the party quest. Accept it and head to Ferry Bank. The letter stays in your journal.
+After three heroes finish their homeland stories, take your level 3 party to Warden Elin. Press **F** and look for the [gold star beside Two bells at the landing](docs/proofs/expedition-first-party-8vZt2uoE/keyboard.webp). If you pinned a solo quest from Elin, select [View Lv 3 party quest](docs/proofs/expedition-shortcut-T0oPnqm1/mouse-pinned-tracker.webp) under your objective to preview the harder route. The preview keeps your pin and leaves the party where you are. Accept it and head to Ferry Bank. The letter stays in your journal.
 
 For a tougher crossing, wait until the wolf and bat are close enough to join the same fight. Choose Spread before you pull. Sidestep **Bank rush** and keep moving if **Rigging dive** follows. Each extra hero caught in either attack makes it hit everyone in the circle harder. Even a blocked dive can trigger **Rigging echo**. Leave the wider ring or guard the second hit. Anyone hit unguarded receives 30% less healing for four seconds. If you interrupt either attack with **Daze**, move while the enemy is stunned. It can swing as soon as the stun ends. Defeat both before combat ends to secure the landing in one fight.
 

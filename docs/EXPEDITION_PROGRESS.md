@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · From the solo pin to the landing
+
+When an eligible trio tracks a lower-level solo quest from Elin, the [desktop tracker](proofs/expedition-shortcut-T0oPnqm1/mouse-pinned-tracker.webp) and [portrait tracker](proofs/expedition-shortcut-T0oPnqm1/touch-pinned-tracker.webp) now offer a direct link to the harder quest. The [desktop journal](proofs/expedition-shortcut-T0oPnqm1/mouse-party-preview.webp) and [touch journal](proofs/expedition-shortcut-T0oPnqm1/touch-party-preview.webp) preserve the solo pin. The button yields to local interactions, disappears in combat and ignores a release after the offer changes.
+
+Run node client/e2e/expedition-council.mjs 26340 alden --first-party --keyboard and repeat with --portrait. Both passed in headless Chrome, including the original journal link, a separate tracker preview, switching back to automatic guidance and accepting the quest through Elin. The embedded native HUD and journal were inspected at 1280×720 and 820×1180 on a plain background. The headless field_journal_test.gd and field_action_tip_test.gd checks passed, as did seven Go eligibility and handoff tests. The browser export decoded all 47 scenes.
+
 ## December 26 · Earning the next reinforcement
 
 The first five batches of mint and flax could grant a level one tank +10 weapon power and +5 armor. Thornweave now unlocks one rank at company levels 1, 3, 5, 7 and 9. The original company retains earned ranks. A new recruit starting a solo chapter no longer borrows the company bonus. After recruitment the original bonus still belongs to the first company slot regardless of who is under manual control.
