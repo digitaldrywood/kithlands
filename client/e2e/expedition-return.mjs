@@ -315,6 +315,9 @@ try {
         [
           ...performance.getEntriesByType("navigation"),
           ...performance.getEntriesByType("resource"),
+          ...(window.kithlandsRegionTiming
+            ? [window.kithlandsRegionTiming]
+            : []),
         ]
           .filter((r) => new URL(r.name).origin === location.origin)
           .map((r) => ({

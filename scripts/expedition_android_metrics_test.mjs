@@ -97,8 +97,10 @@ test("instrumented shell counts draws, filters API traffic and checks interrupte
     mock,
   );
   const client = mock.window.tabletMetrics;
+  mock.window.kithlandsRegionTiming = { name: "http://localhost:9000/packs/region.zip", transferSize: 410 };
   client.ready();
-  assert.equal(samples[0].transferBytes, 310);
+  assert.equal(samples[0].transferBytes, 720);
+  assert.equal(samples[0].packBytes, 610);
   const gl = new GL();
   gl.drawArrays();
   gl.drawArrays();

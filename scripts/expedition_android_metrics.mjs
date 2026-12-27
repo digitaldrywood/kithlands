@@ -194,6 +194,7 @@ export function probe(endpoint, summarize) {
       start = document.hidden ? null : now();
       const files = performance
         .getEntriesByType("resource")
+        .concat(window.kithlandsRegionTiming ?? [])
         .filter(
           (e) =>
             new URL(e.name).origin === location.origin &&

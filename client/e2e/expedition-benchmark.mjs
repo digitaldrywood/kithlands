@@ -2405,6 +2405,7 @@ async function capture(dir) {
       // Durations include cache lookup and network, not Godot resource parsing.
       downloads: performance
         .getEntriesByType("resource")
+        .concat(window.kithlandsRegionTiming ?? [])
         .filter((r) => /\.(zip|pck|wasm)$/.test(r.name))
         .map((r) => ({
           file: new URL(r.name).pathname,

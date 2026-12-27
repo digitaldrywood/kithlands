@@ -146,20 +146,98 @@ const returningPlayer = false;
 const regionHash = '';
 const regionURL = packURL + regionHash + '.zip';
 let pendingRegion;
+function regionReader() {
+    self.onmessage = async ({data: url}) => {
+        try {
+            const response = await fetch(url, {priority: 'low'});
+            const size = Number(response.headers.get('Content-Length'));
+            if (response.status !== 200 || !(size > 0 && size <= 16 * 1024 * 1024)) throw Error();
+            const buffer = await response.arrayBuffer();
+            if (buffer.byteLength !== size) throw Error();
+            const entry = performance.getEntriesByName(url)[0];
+            const timing = entry && {
+                name: url, startTime: performance.timeOrigin + entry.startTime,
+                responseEnd: performance.timeOrigin + entry.responseEnd,
+                transferSize: entry.transferSize, encodedBodySize: entry.encodedBodySize,
+                decodedBodySize: entry.decodedBodySize
+            };
+            self.postMessage({buffer, timing}, [buffer]);
+        } catch {
+            self.postMessage(null);
+        }
+    };
+    self.postMessage('ready');
+}
+function openRegionReader() {
+    if (!window.Worker || !navigator.userAgentData?.brands?.some(item => item.brand === 'Chromium')) return;
+    let url;
+    try {
+        const code = '(' + regionReader.toString() + ')()';
+        url = URL.createObjectURL(new Blob([code], {type: 'text/javascript'}));
+        return new Worker(url);
+    } catch {
+        return;
+    } finally {
+        if (url) URL.revokeObjectURL(url);
+    }
+}
 function prepareRegion(executable, mainPack) {
     if (!returningPlayer || !regionHash || !window.PerformanceObserver) return;
     const wasm = new URL(executable + '.wasm', location.href).href;
     const data = new URL(mainPack, location.href).href;
     const waiting = new Set([wasm, data]);
-    let cold = false;
+    let cold = false, worker, ready, timer, resolveDownload;
+    function close(response = null) {
+        clearTimeout(timer);
+        worker?.terminate();
+        worker = null;
+        resolveDownload?.(response);
+        resolveDownload = null;
+    }
+    function receive({data}) {
+        if (data === 'ready') {
+            ready = true;
+            return;
+        }
+        if (!data?.buffer) return close();
+        if (data.timing) {
+            data.timing.startTime -= performance.timeOrigin;
+            data.timing.responseEnd -= performance.timeOrigin;
+            window.kithlandsRegionTiming = data.timing;
+        }
+        close(new Response(data.buffer, {headers: {
+            'Content-Type': 'application/zip', 'Content-Length': String(data.buffer.byteLength)
+        }}));
+    }
     const observer = new PerformanceObserver(list => {
         for (const entry of list.getEntries()) {
-            if (waiting.delete(entry.name) && entry.name === wasm) cold = entry.transferSize > 0;
+            if (!waiting.delete(entry.name) || entry.name !== wasm) continue;
+            cold = entry.transferSize > 0;
+            const bytesPerSecond = entry.duration > 0 ? entry.transferSize * 1000 / entry.duration : 0;
+            if (waiting.size && bytesPerSecond >= 640 * 1024 && !requestedPacks.has(regionURL)) {
+                worker = openRegionReader();
+                if (worker) {
+                    worker.onmessage = receive;
+                    worker.onerror = worker.onmessageerror = () => close();
+                    timer = setTimeout(close, 10000);
+                }
+            }
         }
         if (waiting.size) return;
         observer.disconnect();
-        if (cold && !requestedPacks.has(regionURL)) {
+        if (!cold || requestedPacks.has(regionURL)) return close();
+        if (!worker || !ready) {
+            close();
             pendingRegion = send(regionURL, {priority: 'low'}).catch(() => null);
+            return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(close, 30000);
+        pendingRegion = new Promise(resolve => { resolveDownload = resolve; });
+        try {
+            worker.postMessage(regionURL);
+        } catch {
+            close();
         }
     });
     observer.observe({entryTypes: ['resource']});
