@@ -187,6 +187,7 @@ def main(game: Path, origins: Path | None = None) -> None:
         return
     paths = [
         game / "assets" / "valley_tiles.scn",
+        *sorted((game / "assets").glob("tailor_*.scn")),
         *sorted(imports.glob("*.glb-*.scn")),
         *sorted((game / "homelands").glob("*.scn")),
     ]

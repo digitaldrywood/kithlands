@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Party portraits and fitted outfits
+
+The [party portrait comparison](proofs/expedition-tailor-KlswGhKl/portraits.webp) shows builds 26450 above and 26452 below, with the next server response held. The first frame still shows default portraits. Mira in slot three now gets her laurel first at frame three, followed by Alden at six and Rook at nine. Previously the three defaults remained for the full 707 ms hold.
+
+The compressed core shrank from 11,319,750 to 10,634,298 bytes across the two builds. Each hero now carries their own fitted clothing in the existing download. That added 60,905 bytes for Fenn and 92,387 for Rook. The release scene check decoded 55 scenes and 1,772 surfaces. The native and staged fitting tests covered 38 outfits and 64 masks.
+
+Headless Chrome ran node client/e2e/expedition-headwear.mjs 26452 --paths with a disposable save. The inspected previews cover [Alden, Rook and Mira](proofs/expedition-tailor-KlswGhKl/weir-orchard-glade.webp), [Brin, Kest and Fenn](proofs/expedition-tailor-KlswGhKl/foundry-pinion-hollow.webp), [Vara, Oren and Sol](proofs/expedition-tailor-KlswGhKl/court-root-abbey.webp) and [the saved character after reload](proofs/expedition-tailor-KlswGhKl/field.webp).
+
 ## December 26 · When the escape route closes
 
 An enemy’s impact time includes the time it takes to leave the circle. When the server stops offering an exit, the HUD now suggests a usable counter or says “No clear route” while the original countdown continues. Manual movement remains available.

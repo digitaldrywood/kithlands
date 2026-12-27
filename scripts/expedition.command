@@ -144,6 +144,10 @@ if [[ "$mode" == mac || "$mode" == app ]]; then
   # source GLBs out of the app and the split scenes out of web builds.
   godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- --native-houses 2>&1 | LC_ALL=C awk -f scripts/expedition_qa.awk
   sed -i '' 's@exclude_filter="@exclude_filter="assets/heritage_houses.glb,assets/council_halls.glb,@' "$out/game/export_presets.cfg"
+elif [[ "${FIELD_PACKS:-1}" == 1 ]]; then
+  godot --headless --path "$out/game" --script "$PWD/scripts/field_tailor_export.gd" 2>&1 | LC_ALL=C awk -f scripts/expedition_qa.awk
+  sed -i '' 's@assets/wardrobe.glb@assets/tailor_body.scn@;s@assets/career_mantles.glb@assets/tailor_caps.scn@' "$out/game/field_costume.gd"
+  sed -i '' 's@exclude_filter="@exclude_filter="assets/wardrobe.glb,assets/career_mantles.glb,@' "$out/game/export_presets.cfg"
 fi
 godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$out/game/region.gd"

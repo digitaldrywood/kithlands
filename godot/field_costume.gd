@@ -14,9 +14,12 @@ const BOLTS := {
 const OATH_GUARDS := {"brin": "FoundryOath", "rook": "HearthOath", "sol": "CloisterOath"}
 const WATCH_GUARDS := {"brin": "QuarryWatch", "mira": "GladeWatch", "oren": "RootWatch"}
 const FROST_GUARDS := {"kest": "RimePinion", "fenn": "ReefIce", "vara": "LedgerIce"}
+const CLOTH_HEMS := {"mira": "Glade", "rook": "Ashfall", "sol": "Highland", "brin": "Foundry"}
+const KEST_HEMS := {"Pine Hunter": "Falconer", "Frostblade": "Icewing", "Fen Druid": "Reedwing"}
 const FAULD := 16
 static var shapes := {}
 static var caps := {}
+static var _fitted := {}
 var trims: Array[MeshInstance3D] = []
 var original := {}
 var pieces := {}
@@ -26,25 +29,38 @@ var origin := ""
 var skirt := ""
 
 
-func bind(root: MeshInstance3D) -> void:
+static func _index(scene: PackedScene) -> void:
+	var rack := scene.instantiate()
+	for part in rack.find_children("*", "MeshInstance3D", true, false):
+		var label := str(part.name)
+		var cap := scene == APPRENTICE or label.begins_with("Cap_")
+		for i in part.mesh.get_surface_count():
+			var mat := part.mesh.surface_get_material(i) as StandardMaterial3D
+			if mat:
+				mat.vertex_color_use_as_albedo = true
+				if cap:
+					FINISH.detail(mat, mat.resource_name)
+		if cap:
+			caps[label.trim_prefix("Cap_")] = part.mesh
+		else:
+			shapes[label] = part.mesh
+	rack.free()
+
+
+static func fit_origin(id: String) -> void:
 	if shapes.is_empty():
-		var dummy := OUTFITS.instantiate()
-		for part in dummy.find_children("*", "MeshInstance3D", true, false):
-			for i in part.mesh.get_surface_count():
-				var mat := part.mesh.surface_get_material(i) as StandardMaterial3D
-				if mat:
-					mat.vertex_color_use_as_albedo = true
-			shapes[str(part.name)] = part.mesh
-		dummy.free()
-		var rack := APPRENTICE.instantiate()
-		for part in rack.find_children("*", "MeshInstance3D", true, false):
-			for surface in part.mesh.get_surface_count():
-				var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
-				source.vertex_color_use_as_albedo = true
-				FINISH.detail(source, source.resource_name)
-			caps[str(part.name)] = part.mesh
-		rack.free()
+		_index(OUTFITS)
+		_index(APPRENTICE)
+	if OUTFITS.resource_path.ends_with("/tailor_body.scn") and not _fitted.has(id):
+		var path := "res://assets/tailor_%s.scn" % id
+		if FileAccess.file_exists(path):
+			_index(load(path))
+			_fitted[id] = true
+
+
+func bind(root: MeshInstance3D) -> void:
 	origin = root.get_parent().scene_file_path.get_file().get_basename()
+	fit_origin(origin)
 	mantle = root.get_node("Mantle")
 	var shoulder: Vector3 = root.get_node("GloveR").position
 	var width := clampf(absf(shoulder.x) / .26, .81, 1.32)
@@ -103,9 +119,9 @@ func hemline(title: String, fabric: String, cuts: int) -> String:
 	if fabric == "Plate" and origin == "kest" and title == "Ironbound":
 		return "Pinion"
 	if fabric == "Leather" and origin == "kest":
-		return {"Pine Hunter": "Falconer", "Frostblade": "Icewing", "Fen Druid": "Reedwing"}.get(title, "")
+		return KEST_HEMS.get(title, "")
 	if fabric == "Cloth":
-		return {"mira": "Glade", "rook": "Ashfall", "sol": "Highland", "brin": "Foundry"}.get(origin, "")
+		return CLOTH_HEMS.get(origin, "")
 	return ""
 
 

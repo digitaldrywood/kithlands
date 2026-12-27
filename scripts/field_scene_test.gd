@@ -6,6 +6,7 @@ const ENEMIES := [
 	"archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
 	"reef_mantis", "river_crowns", "sentinels", "slime", "sovereigns", "wolf"
 ]
+const TAILORS := ["brin", "fenn", "kest", "mira", "oren", "rook", "sol", "vara"]
 
 var failures := 0
 
@@ -23,12 +24,19 @@ func _initialize() -> void:
 	for track in ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]:
 		deferred.append("audio/" + track + ".ogg")
 	var args := OS.get_cmdline_user_args()
+	var split := FileAccess.file_exists("res://assets/tailor_body.scn")
 	if FileAccess.file_exists("res://hero_index.json"):
 		if args.is_empty():
 			push_error("Supply the matching browser packs directory")
 			quit(1)
 			return
 		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
+		if split:
+			for source in ["wardrobe", "career_mantles"]:
+				_check(not ResourceLoader.exists("res://assets/%s.glb" % source), "Still in core " + source)
+			for id in TAILORS:
+				_check(index.has(id), "Missing hero " + id)
+				_check(not FileAccess.file_exists("res://assets/tailor_%s.scn" % id), "Fittings in core " + id)
 		_check(index.has("region") and index.has("vale"), "Missing common or Vale archive")
 		if index.has("region"):
 			var entry := load("res://expedition.gd") as Script
@@ -65,6 +73,8 @@ func _initialize() -> void:
 				var region := load("res://region.gd") as Script
 				_check(region != null and region.can_instantiate(), "Cannot load region before Vale")
 			_check(ProjectSettings.load_resource_pack(archive, false), "Cannot mount " + id)
+			if split and id in TAILORS:
+				_check(FileAccess.file_exists("res://assets/tailor_%s.scn" % id), "Missing fittings for " + id)
 	for file in deferred:
 		var asset := load("res://" + file)
 		_check(asset != null, "Missing field asset " + file)
@@ -91,7 +101,18 @@ func _initialize() -> void:
 	for file in DirAccess.get_files_at("res://assets"):
 		if file.ends_with(".glb.import"):
 			files.append("res://assets/" + file.trim_suffix(".import"))
-	for id in ["hero", "fenn", "rook", "mill", "wardrobe", "region"] + ENEMIES:
+	if split:
+		var wardrobe = load("res://field_costume.gd")
+		wardrobe.fit_origin("hero")
+		_check(wardrobe.shapes.size() == 14 and wardrobe.caps.size() == 12, "Incorrect shared wardrobe")
+		for id in TAILORS:
+			wardrobe.fit_origin(id)
+		_check(wardrobe.shapes.size() == 26 and wardrobe.caps.size() == 21, "Incomplete wardrobe")
+		for id in ["body", "caps"] + TAILORS:
+			files.append("res://assets/tailor_%s.scn" % id)
+	else:
+		_check(files.has("res://assets/wardrobe.glb"), "Missing wardrobe")
+	for id in ["hero", "fenn", "rook", "mill", "region"] + ENEMIES:
 		_check(files.has("res://assets/" + id + ".glb"), "Missing " + id)
 	var start := Time.get_ticks_msec()
 	var surfaces := 0
