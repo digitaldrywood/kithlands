@@ -1334,6 +1334,8 @@ Research and implement appropriate optimization techniques including:
 - [x] Memory management · [Thirty Mac circuits in motion](EXPEDITION_PROGRESS.md#december-26--thirty-mac-circuits-in-motion) · [Letting go of unused meshes](EXPEDITION_PROGRESS.md#december-24--letting-go-of-unused-meshes) · [Shared enemy models](EXPEDITION_PROGRESS.md#december-23--shared-enemy-models) · [Mixer release on native shutdown](EXPEDITION_PROGRESS.md#december-23--waiting-for-the-mixer) · [Reusing roster rows](EXPEDITION_PROGRESS.md#december-23--party-updates-and-label-placement) · [Browser canvas memory](EXPEDITION_PROGRESS.md#december-21--browser-canvas-memory) · [Distant enemy cleanup and WebGL heap checks](proofs/expedition-tempo-bjxnkK83/README.md). [Reuse unchanged recipe tables](proofs/expedition-recipe-cache-CGkprO4Y/README.md). [Twenty travel circuits and terrain cleanup](proofs/expedition-travel-64ivS2UX/README.md). [First hero startup](proofs/expedition-arrival-MqJ3fRVV/README.md) reduced static memory at scene entry by 4.52 MiB. See [browser renderer and GPU process measurements](EXPEDITION_PROGRESS.md#december-19--thirty-browser-travel-circuits). Physical tablet residency remains open under stable memory consumption.
 - [x] [Shader prewarming](proofs/expedition-shaders/README.md) for seven WebGL combat programs
 
+[KTX2 and Basis Universal comparison](EXPEDITION_WORLD_PACKS.md#standalone-ktx2-trial)
+
 Investigate KTX2, Basis Universal, mesh compression and other suitable
 techniques where compatible with the actual Godot pipeline.
 

@@ -2,6 +2,12 @@
 
 ## December 27 playtest
 
+Start with [your campaign](http://127.0.0.1:19728/) or the [Mac app](../client/tmp/expedition-18768/Kithlands.app). [Your first quest](EXPEDITION_DELIVERY.md#your-first-quest) covers controls, combat and saves. There are 38 race and class combinations across nine homelands. The [playable level cap is 15](../shared/field_combat.json). Level 50 and 60 calculations test how talents scale. Repeat Vault runs change the route and riddle within a saved layout.
+
+Compare [Glasshouse Hollow](proofs/expedition-plazas-h7Yb4Qut/fenn-clean.webp) and [Ashfall Orchard](proofs/expedition-plazas-h7Yb4Qut/rook-clean.webp) before and after, then look through [all nine settlements](proofs/expedition-daylight-bbIWqL81/paired-550.webp) and [class outfits on the same race](proofs/expedition-paired-rdtPPsaA/gallery.webp).
+
+The first two levels are gentle. On the level-three ferry, try spreading the party before the dive. In the seed 2048 automated trial, standing idle in a column led to a wipe. Spreading out cost one hero. In a separate 100,000-kill level-one bat sample, 14,684 left loot and 1,548 dropped gear. Quest and chest rewards roll separately.
+
 The [18 acceptance criteria](EXPEDITION_GOAL.md#16-definition-of-done) are checked. Four supporting checks remain open. Test portrait workbench interaction in motion, player reaction time in combat, physical tablet performance and loading times. The tablet check includes transfer size, memory during travel and interrupted touch gestures. The December 24 count below is historical.
 
 [Play after recruiting a third hero](http://127.0.0.1:23420/) on an isolated save. Rook and Mira accepted Elin’s quest before Alden joined. Press J to check the objective. At Wolf rise, wait for an injury, then press 4 followed by 3 within five seconds.
