@@ -13,6 +13,7 @@ const FIT = {
 }
 static var cache := {}
 var art := SurfaceTool.new()
+var horned := false
 
 
 func wear(rig: Node3D, kind: String, style: String) -> void:
@@ -43,13 +44,19 @@ func wear(rig: Node3D, kind: String, style: String) -> void:
 		piece.position.z = .008
 		fit.y += .007
 		fit.z += .008
+	elif kind == "sol":
+		piece.position += Vector3(0, .018, .012)
+		fit.y = .133
+		fit.z = .142
 	elif kind == "brin":
 		piece.position.z = .006
 		fit.z += .009
 	piece.scale = Vector3(fit.y / .12, minf(1.28, fit.y / .12), fit.z / .12)
-	if not cache.has(style):
-		cache[style] = build(style)
-	piece.mesh = cache[style]
+	horned = kind == "sol"
+	var key := "sol/" + style if horned else style
+	if not cache.has(key):
+		cache[key] = build(style)
+	piece.mesh = cache[key]
 	var helmet := head.get_node_or_null("FittedHead") as MeshInstance3D
 	piece.visible = not helmet or not helmet.visible
 
@@ -63,7 +70,11 @@ func face(a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
 
 
 func point(a: float) -> Vector3:
-	return Vector3(.12 * sin(a), .018 * absf(sin(a)), .12 * cos(a))
+	var rise := .018 * absf(sin(a))
+	if horned:
+		rise -= .051 * smoothstep(.60, .94, absf(sin(a)))
+		rise += .013 * minf(0., cos(a))
+	return Vector3(.12 * sin(a), rise, .12 * cos(a))
 
 
 # Roll a pair of bright rims over a recessed, darker strip of metal.
@@ -147,26 +158,36 @@ func build(style: String) -> Mesh:
 	_band(metal)
 	for s: float in [-1., 1.]:
 		for j in 5:
-			var theta := s * (.17 + j * .29)
+			var theta := s * (.17 + j * (.175 if horned else .29))
 			var normal := Vector3(sin(theta), 0., cos(theta))
 			var along := Vector3(cos(theta), 0., -sin(theta)) * s
 			var a := point(theta) + normal * .002
 			match style:
 				"laurel":
-					var end := a + along * .046 + Vector3.UP * (.056 + .012 * (j % 2))
-					_leaf(a, end, along * .022 - Vector3.UP * .012, normal, Color("5c984d"), gold)
+					var reach := .03 if horned else .046
+					var end := a + along * reach + Vector3.UP * (.056 + .012 * (j % 2))
+					var width := along * (.015 if horned else .022) - Vector3.UP * .012
+					_leaf(a, end, width, normal, Color("5c984d"), gold)
 					_leaf(
 						a,
-						a + along * .042 - Vector3.UP * .015,
+						a + along * (.026 if horned else .042) - Vector3.UP * .015,
 						Vector3.UP * .011,
 						normal,
 						gold,
 						gold
 					)
 				"wings":
-					var root := point(s * (1.05 - .04 * j))
-					var end := root + Vector3(s * (.046 + .016 * j), .125 - .025 * j, -.018)
-					var width := Vector3(s * (.017 - .002 * j), -.006 - .003 * j, 0)
+					var root: Vector3
+					var end: Vector3
+					var width: Vector3
+					if horned:
+						root = point(s * (.47 + .05 * j))
+						end = root + Vector3(s * (.014 + .011 * j), .101 - .018 * j, -.016)
+						width = Vector3(s * (.011 - .001 * j), -.004 - .002 * j, 0)
+					else:
+						root = point(s * (1.05 - .04 * j))
+						end = root + Vector3(s * (.046 + .016 * j), .125 - .025 * j, -.018)
+						width = Vector3(s * (.017 - .002 * j), -.006 - .003 * j, 0)
 					_leaf(root, end, width, Vector3.BACK, metal.darkened(.06 * j), metal)
 				"dawn":
 					var end := a + normal * .011 + along * .013 + Vector3.UP * (.081 - .012 * j)

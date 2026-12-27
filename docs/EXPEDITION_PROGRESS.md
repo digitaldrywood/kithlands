@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Horn clearance and character review
+
+Sol’s three crowns now pass under the horns. Compare [Chrome before and after](proofs/expedition-horns-YyHh9ULP/chrome.webp), [Metal side views](proofs/expedition-horns-YyHh9ULP/metal.webp) and [four hairstyles](proofs/expedition-horns-YyHh9ULP/turn.webp). The head test checks both sides of the band against the horn sockets. Build with FIELD_PORT=26390 GOMAXPROCS=2 scripts/expedition.command build. The Chrome comparison used a local Sol variant of expedition-headwear.mjs through reload.
+
+Reviewed the [nine face shapes](proofs/expedition-contour-HtGu7aEY/jaw.webp), [hair profiles](proofs/expedition-locks-F6JPPzrq/chrome.webp), [mouth poses](proofs/expedition-lips-25tCiLby/press.webp), [enemy eyelids](proofs/expedition-eyelids-SF4SbqMf/lids.webp), [body proportions](proofs/expedition-forms-ryl7uv__/README.md), [resident portraits](proofs/expedition-residents-xBmXw4RT/hosts.webp) and [individual turns](proofs/expedition-signals-8Kvv56KO/turns.webp). Poses framed independently show differences in proportions within a model. They cannot establish relative height or live boss readability.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" -- --rigs and repeat with field_outfit_motion_test.gd. Reviewed 240 bindings across ten enemy families and 38 playable builds against [limb bends](proofs/expedition-joint-NdS3cQuY/metal.webp), [terrain contacts](proofs/expedition-chase-AMNEndG2/metal.webp), [weighted legs](proofs/expedition-joint-NdS3cQuY/weights.csv) and [rigid cuffs](proofs/expedition-wrists-pJVpByEX/cuff.webp). The seated jump still needs a ground contact and clothing pass. Organic materials and live boss silhouettes remain open.
+
 ## December 26 · The first pair in either order
 
 On seed 2048, 30 of 54 default recruitment orders reached level 3 before forming a pair. Rook recruiting Mira previously got the solo letter at 71 XP. [Elin’s offer](proofs/expedition-recruits-lvjaAA99/ship-pair-offer.webp) and the [level 3 tracker](proofs/expedition-recruits-lvjaAA99/ship-pair-route.webp) now agree on the existing level 2 lesson. Finishing the letter or starting the ferry preserves the later route. Blocked finishers no longer get a green countdown, and opening the combo while a shot is blocked explains why.

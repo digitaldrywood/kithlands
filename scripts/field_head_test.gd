@@ -49,6 +49,33 @@ func _check_contour(style: RefCounted, face: int) -> void:
 					_check(tangent.dot(delta.normalized()) > .99999, label + " grain misses plane")
 
 
+func _horn_clearance(actor: Node3D, styles: Array) -> void:
+	var head: Node3D = actor.rig.find_child("Cowl", true, false)
+	var socket := AABB(Vector3(.116, .168, -.034), Vector3(.048, .088, .085))
+	for style in styles:
+		actor.set_headwear(style.id)
+		var piece := head.get_node("Headwear") as MeshInstance3D
+		var vertices := piece.transform * piece.mesh.get_faces()
+		var label: String = "Sol " + style.id
+		var span := 0.
+		var under_horn := false
+		for i in vertices.size():
+			var vertex := vertices[i]
+			vertex.x = absf(vertex.x)
+			vertices[i] = vertex
+			span = maxf(span, vertex.x)
+			if vertex.x > .12 and absf(vertex.z) < .02 and vertex.y > .14 and vertex.y < socket.position.y:
+				under_horn = true
+		_check(under_horn, label + " band missing between horn and ear")
+		_check(span < .15, label + " hides the horn silhouette")
+		for i in vertices.size():
+			var next := i - 2 if i % 3 == 2 else i + 1
+			if socket.intersects_segment(vertices[i], vertices[next]):
+				_check(false, label + " crosses horn socket")
+				break
+	actor.set_headwear("")
+
+
 func _check_crown(kind: String, cut: int) -> void:
 	var rig: Node3D = load("res://assets/%s.glb" % kind).instantiate()
 	var head := rig.find_child("Cowl", true, false) as MeshInstance3D
@@ -244,6 +271,10 @@ func _run() -> void:
 		room.current = hero
 		room._spawn()
 		_check_expression(style, room.actor)
+		if hero.id == "sol":
+			_horn_clearance(room.actor, JSON.parse_string(
+				FileAccess.get_file_as_string(shared + "field_headwear.json")
+			))
 		for path in hero.paths:
 			var card: Dictionary = classes[path].duplicate()
 			card.starter_armor = card.get("starter_armor", card.armor_type)
