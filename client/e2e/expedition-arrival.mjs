@@ -32,7 +32,15 @@ try {
         body: `
 class Engine {
  static getMissingFeatures(){return [];}
- startGame({onProgress}) {
+ constructor({onProgress}) { this.onProgress=onProgress; }
+ init(name) { window.engine=name; }
+ preloadFile(file, path) {
+   window.assets=[file, path];
+   return new Promise((resolve,reject)=>{window.ready=resolve;window.fail=reject;});
+ }
+ start({args}) { window.command=args; }
+ startGame() {
+   const onProgress=this.onProgress;
    window.stage=onProgress;
    onProgress(42,100);
    return new Promise((resolve,reject)=>{window.loaded=resolve;window.fail=reject;});
@@ -170,6 +178,41 @@ class Engine {
   await page.evaluate(() => window.fail("test"));
   await page.getByRole("button", { name: "Try again" }).waitFor();
   await check("recover");
+  for (const exercise of [
+    "flood",
+    "aftershock",
+    "vesper",
+    "hybrids",
+    "drill",
+  ]) {
+    await page.goto(
+      "http://localhost:" + port + "/?" + exercise + "#" + exercise,
+    );
+    const enter = page.getByRole("button", { name: "Enter the fight" });
+    await enter.waitFor();
+    assert.equal(await page.evaluate(() => window.engine), "index");
+    assert.deepEqual(await page.evaluate(() => window.assets), [
+      "index.pck",
+      "index.pck",
+    ]);
+    if (exercise === "drill") {
+      await page.evaluate(() => window.fail("offline"));
+      await page.getByRole("button", { name: "Try again" }).waitFor();
+      assert(!(await enter.isVisible()));
+      continue;
+    }
+    const early = exercise === "flood";
+    if (early) await enter.click();
+    else await page.evaluate(() => window.ready());
+    assert.equal(await page.evaluate(() => window.command), undefined);
+    if (early) await page.evaluate(() => window.ready());
+    else await enter.click();
+    await page.waitForFunction(() => window.command);
+    assert.deepEqual(await page.evaluate(() => window.command.slice(0, 2)), [
+      "--main-pack",
+      "index.pck",
+    ]);
+  }
   assert.deepEqual(errors, []);
   console.log(
     "PASS · six viewports, download, preparation, canvas focus and retry",

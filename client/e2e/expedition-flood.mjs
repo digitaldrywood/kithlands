@@ -129,16 +129,44 @@ try {
     touch
       ? page.touchscreen.tap(54 + 70 * (i - 1), 1040)
       : page.keyboard.press(String(i));
+  const study = process.argv.includes("--briefing");
+  const downloads = [];
+  if (study) {
+    const network = await browser.newCDPSession(page);
+    await network.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 60,
+      downloadThroughput: 2500000,
+      uploadThroughput: 625000,
+    });
+    page.on("request", (request) =>
+      downloads.push(new URL(request.url()).pathname),
+    );
+  }
   await page.goto("http://127.0.0.1:" + port + "/#flood");
   assert.equal(await page.locator("h1").textContent(), "Black Flood");
   await page.evaluate(() => document.fonts.ready);
   await shot("brief");
   const enter = page.getByRole("button", { name: "Enter the fight" });
+  if (study) {
+    await page.waitForTimeout(11000);
+    assert(await enter.isVisible());
+    assert(!downloads.includes("/step"));
+    assert(downloads.some((path) => path.endsWith(".wasm")));
+    assert(downloads.some((path) => path.endsWith(".pck")));
+  }
+  const entering = performance.now();
   if (touch) await enter.tap();
   else await enter.click();
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
+  if (study) {
+    console.log("Enter to field ms", Math.round(performance.now() - entering));
+    for (const suffix of [".wasm", ".pck"]) {
+      assert.equal(downloads.filter((path) => path.endsWith(suffix)).length, 1);
+    }
+  }
   const start = await until((f) => f.attempt === 1, "drill");
   assert.equal(start.level, 14);
   assert.deepEqual(

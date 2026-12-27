@@ -448,6 +448,8 @@ window.kithlandsReady = () => {
     setTimeout(() => arrival.remove(), 400);
 };
 function failed(error) {
+    document.getElementById('briefing').hidden = true;
+    arrival.querySelector('footer').hidden = false;
     window.kithlandsShaderCache?.finish(false);
     console.error(error);
     clearTimeout(slow);
@@ -456,34 +458,36 @@ function failed(error) {
     message.textContent = 'Could not open Kithlands. Check your connection and WebGL 2 support.';
     retry.hidden = false;
 }
-function launch() {
-    armTimeout();
+function launch(enter) {
+    if (!enter) armTimeout();
     try {
-        // The local server stamps these two names for immutable HTTP caching.
-        // A static export still runs with Godot's original names.
         const executable = 'index', mainPack = 'index.pck';
         const config = $GODOT_CONFIG;
         config.executable = executable;
         config.mainPack = mainPack;
         config.fileSizes[executable + '.wasm'] = config.fileSizes['index.wasm'];
         config.fileSizes[mainPack] = config.fileSizes['index.pck'];
-        const engine = new Engine(config);
         const missing = Engine.getMissingFeatures({threads:false});
         if (missing.length) throw Error(missing.join(', '));
         prepareRegion(executable, mainPack);
-        engine.startGame({
-            onProgress(current, total) {
-                if (!total || started || preparing) return;
-                if (current >= total) {
-                    prepare('Preparing the landscape…');
-                    return;
-                }
-                meter.max = total;
-                meter.value = current;
-                message.textContent = 'Loading the expedition…';
-                amount.textContent = Math.floor(current * 100 / total) + '%';
+        config.onProgress = function(current, total) {
+            if (!total || started || preparing) return;
+            if (current >= total) {
+                prepare('Preparing the landscape…');
+                return;
             }
-        }).then(() => {
+            meter.max = total;
+            meter.value = current;
+            message.textContent = 'Loading the expedition…';
+            amount.textContent = Math.floor(current * 100 / total) + '%';
+        };
+        const engine = new Engine(config);
+        const ready = enter ? Promise.all([
+            engine.init(executable),
+            engine.preloadFile(mainPack, mainPack),
+            enter,
+        ]).then(() => engine.start({args: ['--main-pack', mainPack, ...config.args]})) : engine.startGame();
+        ready.then(() => {
             if (!started && retry.hidden && !loadingPacks.size && !requestedPacks.size) prepare('Opening your adventures…');
         }).catch(failed);
         if (returningPlayer && new URLSearchParams(location.search).get('shaderCache') !== 'off') {
@@ -529,11 +533,14 @@ if (hybrids || flood || aftershock || vesper || location.hash === '#drill') {
     document.getElementById('hint').hidden = true;
     footer.hidden = true;
     briefing.hidden = false;
-    document.getElementById('enter').addEventListener('click', () => {
-        briefing.hidden = true;
-        footer.hidden = false;
-        launch();
-    }, {once:true});
+    launch(new Promise(resolve => {
+        document.getElementById('enter').addEventListener('click', () => {
+            briefing.hidden = true;
+            footer.hidden = false;
+            if (retry.hidden) armTimeout();
+            resolve();
+        }, {once:true});
+    }));
 } else {
     launch();
 }
