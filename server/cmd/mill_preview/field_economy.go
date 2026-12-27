@@ -890,11 +890,16 @@ func (f *fieldSession) tunedBoss(e *foeState) bool {
 }
 
 func (f *fieldSession) bossGear(e *foeState, spec foeSpec, bonus int) fieldItem {
-	if spec.ClearEpicPercent == 0 || f.tempestActive() || f.tunedBoss(e) {
-		return f.rewardItem("", 3+bonus, e.Level)
+	quality, ceiling := 3+bonus, len(f.economy.Rarities)-1
+	if spec.ClearEpicPercent > 0 && !f.tempestActive() && !f.tunedBoss(e) {
+		quality = f.siteQuality(e.ID, 2, spec.ClearEpicPercent)
+		ceiling = quality
 	}
-	quality := f.siteQuality(e.ID, 2, spec.ClearEpicPercent)
-	return f.rollLimitedItem("", quality, quality, e.Level)
+	selectDrop := f.partyDrop
+	if f.Marks["kill:"+e.Kind] == 0 {
+		selectDrop = f.matchedPartyDrop
+	}
+	return f.drawGear("", quality, ceiling, e.Level, selectDrop)
 }
 
 func (f *fieldSession) fullBossReward(e *foeState) bool {
@@ -953,14 +958,25 @@ func (f *fieldSession) rewardItem(base string, quality, level int) fieldItem {
 }
 
 func (f *fieldSession) rollLimitedItem(base string, quality, ceiling, level int) fieldItem {
+	return f.drawGear(base, quality, ceiling, level, f.partyDrop)
+}
+
+type dropSelector func(fieldItem, int) fieldItem
+
+func (f *fieldSession) drawGear(base string, quality, ceiling, level int, selectDrop dropSelector) fieldItem {
 	f.Serial++
-	item := f.gearAtSerial(base, quality, ceiling, level, f.Serial)
+	item := f.drawAtSerial(base, quality, ceiling, level, f.Serial, selectDrop)
 	if base == "" && f.OpeningRolls < len(f.economy.Drops.Opening) {
 		f.OpeningRolls++
 	}
 	return item
 }
+
 func (f *fieldSession) gearAtSerial(base string, quality, ceiling, level, serial int) fieldItem {
+	return f.drawAtSerial(base, quality, ceiling, level, serial, f.partyDrop)
+}
+
+func (f *fieldSession) drawAtSerial(base string, quality, ceiling, level, serial int, selectDrop dropSelector) fieldItem {
 	e := f.economy
 	roll := rand.New(rand.NewPCG(uint64(serial), uint64(f.Seed)))
 	m := e.Equipment[roll.IntN(len(e.Equipment))]
@@ -976,7 +992,7 @@ func (f *fieldSession) gearAtSerial(base string, quality, ceiling, level, serial
 	} else {
 		// A separate stream keeps the rarity and affix sequence stable.
 		pick := rand.New(rand.NewPCG(uint64(f.Seed), uint64(serial)))
-		m = f.partyDrop(m, pick.IntN(600))
+		m = selectDrop(m, pick.IntN(600))
 	}
 	for quality < ceiling && roll.IntN(3) == 0 {
 		quality++

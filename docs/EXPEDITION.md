@@ -28,6 +28,8 @@ Press J to track a quest. Select Show on map for distant objectives, then travel
 
 Residents put ready turn-ins and pinned jobs first. Other offers favor work near your level. Orange means the job is three or four levels higher, red means five or more. The quest level stays fixed. When several jobs open together, [Track next quest](proofs/expedition-leads-qKr8HYxr/routes.webp) marks a suggested contact. To pick another, open J and choose Offers. On the Far Roads, each district’s hunter and storyteller can point you to one another.
 
+The first time you defeat a boss, its gear matches a role and armor proficiency in your active party. Level requirements still apply. Click the body to collect it. Later clears can drop gear for a different class.
+
 At the end of a companion’s story, choose one of two trinkets. The numbers compare each choice with what that companion wears. [Click or tap a reward](proofs/expedition-keepsakes-gPZG0h20/touch.webp), then choose Claim reward. On a keyboard, [press 1 or 2, then Enter](proofs/expedition-keepsakes-gPZG0h20/metal.webp). You can leave with Farewell and decide later. After equipping a trinket, press I, select Trinket and choose Zoom in to [inspect it on your belt](proofs/expedition-keepsake-art-rHTeiUDn/tess.webp).
 
 At Brokenwatch, interrupt the first shot, guard it or leave the marked circle. If it hits an unguarded hero, the guard fires again. The second blast hits harder and reaches farther. You can still guard or leave the larger circle before it lands.

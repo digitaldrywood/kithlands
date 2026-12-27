@@ -701,6 +701,34 @@ func TestVeteranCannotUpscaleValeGear(t *testing.T) {
 	}
 }
 
+func TestFirstClearPartyGear(t *testing.T) {
+	f := marchingTrio(t)
+	f.Seed = 2048
+	f.OpeningRolls = len(f.economy.Drops.Opening)
+	e := f.foe("vault_belfry")
+	spec := f.rules.Foes[e.Kind]
+	quality := f.siteQuality(e.ID, 2, spec.ClearEpicPercent)
+	for serial := 10; serial <= 500; serial++ {
+		f.Serial = serial - 1
+		ordinary := f.gearAtSerial("", quality, quality, e.Level, serial)
+		prize := f.bossGear(e, spec, 0)
+		if f.Serial != serial || prize.ID != ordinary.ID || prize.Slot != ordinary.Slot || prize.Affix != ordinary.Affix || prize.Rarity != ordinary.Rarity || prize.Minimum != ordinary.Minimum {
+			t.Fatal("changed the original roll", serial, ordinary, prize)
+		}
+		check := prize
+		check.Minimum = 0
+		if reason := f.requirement(check); reason != "" {
+			t.Fatal("first clear incompatible", serial, reason, prize)
+		}
+		f.questItem("kill:"+e.Kind, 1)
+		f.Serial = serial - 1
+		if repeat := f.bossGear(e, spec, 0); repeat != ordinary {
+			t.Fatal("rematch lost normal party odds", serial, repeat, ordinary)
+		}
+		delete(f.Marks, "kill:"+e.Kind)
+	}
+}
+
 func TestValeBossGear(t *testing.T) {
 	for _, id := range []string{"vault_belfry", "vault_hound"} {
 		f := marchingTrio(t)

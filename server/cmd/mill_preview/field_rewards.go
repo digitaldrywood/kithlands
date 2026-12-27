@@ -417,12 +417,15 @@ func (f *fieldSession) openingPiece(slot string) fieldItem {
 // For a random party drop, prefer the original slot and a member who
 // lacks a wearable piece there. A reserve's loadout stays with its owner.
 func (f *fieldSession) partyDrop(draw fieldItem, pick int) fieldItem {
-	party := f.Lineup[:f.Progress.Size]
-	if len(party) == 0 {
+	if f.Progress.Size > 1 && pick%100 >= f.economy.Drops.PartyChance {
 		return draw
 	}
-	rules := f.economy.Drops
-	if len(party) > 1 && pick%100 >= rules.PartyChance {
+	return f.matchedPartyDrop(draw, pick)
+}
+
+func (f *fieldSession) matchedPartyDrop(draw fieldItem, pick int) fieldItem {
+	party := f.Lineup[:f.Progress.Size]
+	if len(party) == 0 {
 		return draw
 	}
 	first := pick / 100 % len(party)
