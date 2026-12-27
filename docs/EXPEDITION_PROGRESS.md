@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Party quests at camp
+
+Browser build 26448 is live on 19728. The local Apple silicon app at client/tmp/expedition-18768/Kithlands.app uses the matching code at 300c25175. All nine origins passed headless character creation, arrival, first quest and reload with the signed build. The browser campaign reopened a private copy of slot one and the live save files matched their backups after the switch.
+
+The [camp card](proofs/expedition-ambush-zwz5OA0d/camp.webp) previews [Two bells at the landing](proofs/expedition-ambush-zwz5OA0d/preview.webp) when a new trio has a lower-level solo quest pinned. Desktop and touch emulation left the pin and travel path unchanged. At [Tess’s farm](proofs/expedition-ambush-zwz5OA0d/offer-after-start.webp) the sheep now load fleece without downloading a mount. The [quest offer](proofs/expedition-ambush-zwz5OA0d/offer-after-npc.webp) and [partially completed journal](proofs/expedition-ambush-zwz5OA0d/paired-after-touch-journal.webp) show the two patrols separately. The portrait example starts from a staged 3/5 save. Server tests exercised both kill orders, separate fights and a reload.
+
 ## December 26 · Earning and wearing boss rewards
 
 The [new campaign runs](proofs/expedition-ambush-zwz5OA0d/campaign.csv) on seed 2048 revisit inventory after both vaults and each contract. With active tank control the party used both boss drops and 14 of 18 contract pieces. Across 196 encounters they had no knockdowns and stayed at or above 45% HP. They found four dropped equipment pieces across 132 combat wins. Rewards from quests, contracts and chests are counted separately. These are automated choices and one seed.

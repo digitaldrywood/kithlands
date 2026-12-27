@@ -2,6 +2,8 @@
 
 ## December 26 playtest
 
+The [campaign](http://127.0.0.1:19728/) and [local Mac app](../client/tmp/expedition-18768/Kithlands.app) now include [party quest previews and the Cinder road ambush](EXPEDITION_PROGRESS.md#december-26--party-quests-at-camp). First boss clears give armor your active party can wear once they meet the level requirement. [Repeated Archivist hits](EXPEDITION_PROGRESS.md#december-26--earning-and-wearing-boss-rewards) reduce incoming healing. The older practice links and Android package predate this update.
+
 The local Mac app and campaign browser both include [clickable escape arrows](EXPEDITION_PROGRESS.md#december-26--running-clear-with-one-press) from cf9061a7 on codex/old-mill-3d. The browser also includes [first arrival graphics](EXPEDITION_PROGRESS.md#december-26--first-arrival-graphics) from 9af684e6. [Resident lessons](EXPEDITION_PROGRESS.md#december-26--ingredients-from-resident-lessons) grant ingredients and recipe tips. [Returning browsers](EXPEDITION_PROGRESS.md#december-26--preparing-shaders-on-return) can prepare graphics while the world loads. All nine Mac starter quests and save reloads passed in the signed local build. [Caustic bloom](EXPEDITION_PROGRESS.md#december-26--crowding-the-moss-jelly) now punishes crowding at level three. [Ground warnings and healing timers](EXPEDITION_PROGRESS.md#december-26--reading-incoming-attacks) are easier to follow. [Chrome also handles canceled touches](EXPEDITION_PROGRESS.md#december-26--touch-cancellation-in-chrome). The December 24 and December 13 entries below describe older builds. The [goal checklist](EXPEDITION_GOAL.md) tracks unfinished work and the [test log](EXPEDITION_PROGRESS.md) records the evidence.
 
 ### Start here
