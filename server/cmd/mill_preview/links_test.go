@@ -3,8 +3,10 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func pairFight(t *testing.T, name string) (*fieldSession, *foeState) {
@@ -15,7 +17,7 @@ func pairFight(t *testing.T, name string) (*fieldSession, *foeState) {
 	if err := f.loadRoster(&f.fieldRoster, 2); err != nil {
 		t.Fatal(err)
 	}
-	f.Progress.XP = 65
+	f.Progress.XP = f.rules.Levels[2]
 	f.Progress.HP = [3]int{12, 21}
 	f.Mana = [3]float64{60, 60}
 	f.Attack = [3]float64{5, 5}
@@ -45,12 +47,12 @@ func TestFirstPair(t *testing.T) {
 			if l == nil || l.Name != name {
 				t.Fatal("wrong pairing", l)
 			}
-			f.Progress.XP = 64
+			f.Progress.XP = f.rules.Levels[1] - 1
 			f.resolveCast(l.Start, e)
 			if f.Cooldowns[duetWindow] > 0 {
 				t.Fatal("early bonus")
 			}
-			f.Progress.XP = 65
+			f.Progress.XP = f.rules.Levels[1]
 			f.Progress.HP[0] = 8
 			f.Cooldowns["guard"] = 9
 			f.resolveCast(l.Start, e)
@@ -109,6 +111,57 @@ func TestFirstPair(t *testing.T) {
 	}
 }
 
+func TestSecondLanternRecruitment(t *testing.T) {
+	for _, pair := range []struct{ founder, ally, link string }{
+		{"alden", "rook", "Breach"},
+		{"alden", "mira", "Brace"},
+		{"mira", "rook", "Surge"},
+	} {
+		t.Run(pair.link, func(t *testing.T) {
+			t.Parallel()
+			f, path := pilgrimWorld(t, 2048, pair.founder)
+			p := &pilgrimage{
+				campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, walkQuests: true, collectNearby: true},
+				path:     path,
+			}
+			p.turn("guide:seen")
+			p.recruit(pair.founder)
+			p.visit("camp")
+			p.recruit(pair.ally)
+			q := p.f.rules.Watch.Quest
+			t.Logf("Recruited %v at %d XP, guidance %q, pin %q", p.f.Lineup, p.f.Progress.XP, p.v.Guidance, p.v.Pinned)
+			if l := p.f.duet(); l == nil || l.Name != pair.link || l.Level != 2 || p.v.Level != 2 {
+				t.Fatalf("expected level 2 %s, got level %d with %+v", pair.link, p.v.Level, l)
+			}
+			if !slices.ContainsFunc(p.v.Quests, func(row journalEntry) bool {
+				return row.ID == q.ID && row.Level == 2 && row.Offer && row.Recommended
+			}) {
+				t.Fatal("missing level 2 pair offer")
+			}
+			p.visit(q.NPC)
+			p.checkpoint("Pair at Elin")
+			if p.v.Guidance != q.ID || p.v.Pinned != "" || p.f.Marks["accepted:"+q.ID] != 0 {
+				t.Fatal("expected an unpinned offer", p.v.Guidance, p.v.Pinned)
+			}
+			if out := os.Getenv("KITHLANDS_FIRST_PAIR"); pair.link == "Breach" && out != "" {
+				if err := os.Link(path, out); err != nil {
+					t.Fatal(err)
+				}
+			}
+			p.turn("pin:letter")
+			p.checkpoint("Existing pin")
+			if p.v.Pinned != "letter" || p.v.Guidance != "letter" {
+				t.Fatal("lost existing quest", p.v.Pinned, p.v.Guidance)
+			}
+			p.questReply(q.ID, "accept")
+			p.checkpoint("Second lantern")
+			if p.v.Pinned != q.ID || p.f.Marks["accepted:"+q.ID] == 0 || p.f.progress(q) != 0 {
+				t.Fatal("lost new pair quest", p.v.Pinned, p.v.Guidance)
+			}
+		})
+	}
+}
+
 func TestSecondLantern(t *testing.T) {
 	for _, name := range []string{"Breach", "Brace", "Surge"} {
 		t.Run(name, func(t *testing.T) {
@@ -141,11 +194,11 @@ func TestSecondLantern(t *testing.T) {
 			f.creditWatch("link")
 			f.questKill(e)
 			move()
-			f.Progress.XP = 64
+			f.Progress.XP = f.rules.Levels[1] - 1
 			if f.questAction("quest:accept:" + q.ID) {
 				t.Fatal("premature offer")
 			}
-			f.Progress.XP = 65
+			f.Progress.XP = f.rules.Levels[1]
 			save("offer")
 			reply("accept")
 			if f.progress(q) != 0 || f.Pinned != q.ID {
@@ -176,7 +229,7 @@ func TestSecondLantern(t *testing.T) {
 				if name == "Brace" {
 					move()
 					f.unlock("rook")
-					f.Progress.XP = 132
+					f.Progress.XP = f.rules.Levels[3]
 					if got := f.watchObjective(); !strings.Contains(got, "Bulwark") || !strings.Contains(got, "Springwell") {
 						t.Fatal(got)
 					}

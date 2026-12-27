@@ -1187,12 +1187,41 @@ func TestPartyFerryAlongsideSoloWork(t *testing.T) {
 	}
 }
 
+func TestSecondLanternRewardTerms(t *testing.T) {
+	for _, tc := range []struct{ level, xp int }{{3, 24}, {2, 20}} {
+		f := fresh(t)
+		f.unlock("rook")
+		q := f.rules.Watch.Quest
+		f.Progress.XP = f.rules.Levels[7]
+		f.warp(f.place(q.NPC).point)
+		if tc.level == 3 {
+			f.questItem("accepted:"+q.ID, 1)
+		} else if !f.questAction("quest:accept:" + q.ID) {
+			t.Fatal("missing pair offer")
+		}
+		f.creditWatch("link")
+		f.creditWatch("patrol")
+		f = reloadOrders(t, f)
+		v := pulse(f, fieldCommand{Action: "use:warden"})
+		if v.Council == nil || v.Council.Errand == nil || v.Council.Errand.Level != tc.level || v.Council.Errand.XP != tc.xp {
+			t.Fatalf("expected level %d and %d XP, got %+v", tc.level, tc.xp, v.Council)
+		}
+		before := f.Progress.XP
+		pulse(f, fieldCommand{Action: "reply:complete:" + q.ID})
+		if got := f.Progress.XP - before; got != tc.xp || !f.done(q.ID) {
+			t.Fatalf("expected %d XP, got %d", tc.xp, got)
+		}
+	}
+}
+
 func TestPartyFerryPriority(t *testing.T) {
 	for _, tc := range []struct {
 		size, level int
 		pin, want   string
 	}{
 		{1, 3, "", "watch"},
+		{2, 2, "", "second_lamp"},
+		{2, 2, "watch", "watch"},
 		{2, 3, "", "watch"},
 		{3, 2, "", "watch"},
 		{3, 3, "", "night_ferry"},

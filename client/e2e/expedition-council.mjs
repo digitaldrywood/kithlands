@@ -65,6 +65,7 @@ const quarryReturn =
   hoist || vaultLead || process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
+const firstPair = process.argv.includes("--first-pair");
 const firstParty = process.argv.includes("--first-party");
 const shore = ["solo", "duo"].find((size) =>
   process.argv.includes("--shore-" + size),
@@ -119,12 +120,17 @@ const keyboard = process.argv.includes("--keyboard") || (risk && !portrait);
 const dir = mkdtempSync(join(root, "client/tmp/council-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
-const test = firstParty ? "TestFirstPartyCrossing" : "TestCouncilFixture";
+const test = firstPair
+  ? "TestSecondLanternRecruitment$/^Breach"
+  : firstParty
+    ? "TestFirstPartyCrossing"
+    : "TestCouncilFixture";
 execFileSync("go", ["test", ".", "-run", `^${test}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_FIRST_PAIR: firstPair ? save : "",
     KITHLANDS_FIRST_PARTY: firstParty ? save : "",
     KITHLANDS_COUNCIL_BELLS: vaultDoor
       ? "seal"
@@ -2108,6 +2114,31 @@ async function run() {
     await shot(vaultLead ? "vault-offer" : "toll-offer");
     assert.deepEqual(errors, []);
     console.log("PASS quarry to " + (vaultLead ? "vault" : "toll"));
+    return;
+  }
+  if (firstPair) {
+    const start = await frame((f) => f.party?.length === 2, 30000);
+    const offer = start.quests.find((q) => q.id === "second_lamp");
+    assert(offer.recommended && offer.offer);
+    assert.equal(offer.alternate_quest.id, "letter");
+    const card = await open();
+    await shot("pair-offer");
+    assert.equal(card.selected, offer.id);
+    assert.equal(card.topics[0].id, offer.id);
+    assert.equal(card.topics[0].party_start, true);
+    assert.equal(card.topics[0].party_guide, "Pair");
+    assert(card.topics.some((topic) => topic.id === "letter"));
+    assert.equal(card.errand.status, "offer");
+    const active = frame((f) => f.council?.errand?.status === "active");
+    await press("Enter");
+    const accepted = await active;
+    assert.equal(accepted.pinned, offer.id);
+    assert(!accepted.path?.length);
+    await shot("pair-active");
+    await press("Escape");
+    await shot("pair-route");
+    assert.deepEqual(errors, []);
+    console.log("PASS first pair");
     return;
   }
   if (nightFerry) {

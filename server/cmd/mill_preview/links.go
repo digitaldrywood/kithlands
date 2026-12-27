@@ -25,7 +25,7 @@ func (f *fieldSession) checkLinks() error {
 	for i, l := range f.rules.Duets {
 		a, b := f.tacticSkill(l.Start), f.tacticSkill(l.Finish)
 		pair := 1<<a.Owner | 1<<b.Owner
-		if a.ID == "" || b.ID == "" || a.Owner == b.Owner || pairs[pair] || l.Name == "" || l.Detail == "" || l.Window <= b.Duration || !l.validPower() || l.Level < max(a.Unlock, b.Unlock) || l.Level >= f.rules.SignatureLevel {
+		if a.ID == "" || b.ID == "" || a.Owner == b.Owner || pairs[pair] || l.Name == "" || l.Detail == "" || l.Window <= b.Duration || !l.validPower() || l.Level < max(a.Unlock, b.Unlock) || l.Level > f.rules.Watch.Quest.Level || l.Level >= f.rules.SignatureLevel {
 			return fmt.Errorf("invalid duet %q", l.Name)
 		}
 		switch l.Effect {
@@ -66,6 +66,7 @@ func (f *fieldSession) checkLinks() error {
 
 type watchLesson struct {
 	Quest        questDef
+	LegacyLevel  int
 	Patrol       string
 	Instructions string
 	Success      string
@@ -98,8 +99,18 @@ func (f *fieldSession) watchQuest(book []questDef) []questDef {
 		return book
 	}
 	accepted := f.Marks["accepted:"+q.ID] > 0
+	if (accepted || f.done(q.ID)) && f.Marks["terms:"+q.ID] == 0 {
+		q.Level = f.rules.Watch.LegacyLevel
+	}
+	if f.Progress.Size != q.RecommendFromSize {
+		q.PartyGuide, q.PartyAdvice = "", ""
+	}
 	if !accepted && !f.done(q.ID) && (f.level() < q.Level || f.Progress.Size == 3 && !f.signatures()) {
 		return book
+	}
+	if f.Progress.Size == q.RecommendFromSize && f.activeLevel() == q.Level {
+		q.Campaign = true
+		q.OriginPartyStart = true
 	}
 	if !f.done(q.ID) && f.Marks[q.Event+":link"] == 0 {
 		action := f.watchObjective()

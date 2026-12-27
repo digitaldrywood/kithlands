@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · The second lantern at level two
+
+When [Brin joins Alden](proofs/expedition-duo-fiaQ9NP7/joined.webp), the tracker points to Warden Elin. The [offer](proofs/expedition-duo-fiaQ9NP7/pair-offer.webp) names the pair’s two skills. Accepting [pins Wolf rise](proofs/expedition-duo-fiaQ9NP7/pair-route.webp) without moving the party. The level 2 Briar Wolf and a successful combo each count once. You can do them in either order. Elin still honors an earlier level 3 acceptance, worth 24 XP to a level 8 hero compared with 20 XP for a new acceptance. A third hero changes the combo requirement to a level 4 signature.
+
+On seed 2048 all three role combinations reached Elin at 59 XP through normal play, kept a manual solo pin through reload and could accept the pair route. This checks the introduction. The level 2 wolf’s difficulty still needs a direct comparison between basic attacks and active play.
+
+The level 3 landing was replayed with KITHLANDS_FERRY_TRIOS=1 go test ./cmd/mill_preview -count=1 -parallel=3 -run '^Test(FerryTrios|FirstPartyCrossing|Rigging.*|BankRushFormation|FerryDazeRecovery)$' -v. Of 27 teams, 14 had a down with basic attacks including two wipes. One had a down using skills while stationary. All 27 kept everyone up with skills and movement.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(FirstPair|SecondLantern.*|FirstPartyCrossing|PartyFerry.*|Watch.*|CorpseOdds|LessonGearDistribution|ChestPickupReceipt|DungeonPatrolLoot|LanternFinishingBlow|SurgeLastHit)$' and go vet ./cmd/mill_preview. All 29 focused tests passed. From the root run make validate-data, make balance-sim, node client/e2e/expedition-council.mjs 26366 alden --first-pair --keyboard, repeat with --first-party --keyboard and run node client/e2e/expedition-party.mjs 26366 --recruit. Chrome covered offer, acceptance, recruitment, solo pin, ferry preview and reload. The web pack decoded 47 scenes with 1,772 surfaces. The signed local Mac build passed nine headless origin and save checks.
+
 ## December 26 · Who will dodge
 
 On the [recruitment card](proofs/expedition-orders-Y2qYOF2u/touch.webp), Brin shows the active dodge setting. The [keyboard view](proofs/expedition-orders-Y2qYOF2u/desktop.webp) also shows that the new pair is still pointed at a level one solo quest. The normal threat or healing rule is available in the tooltip and accessibility text. Press T to compare [Mira and Rook](proofs/expedition-orders-Y2qYOF2u/evade.webp). [Hold](proofs/expedition-orders-Y2qYOF2u/held.webp) pauses dodging. Follow resumes it. [Skirmish and Lifeline](proofs/expedition-orders-Y2qYOF2u/skirmish.webp) both permit dodging. Auto reads the [active profile](proofs/expedition-orders-Y2qYOF2u/profile.webp). The [phone view](proofs/expedition-orders-Y2qYOF2u/phone.webp) keeps the current settings visible above the handoff profile. The Spread hint now distinguishes formation from avoidance.

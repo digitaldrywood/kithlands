@@ -49,11 +49,12 @@
     "bloom":{"name":"Graft","detail":"an automatic heal hits the nearest engaged foe within 7m for #% of base signature healing.","value":0.45}
   }},
   "watch":{
+    "legacyLevel":3,
     "patrol":"wood_wolf",
     "instructions":"Complete a party combo in any fight and clear the rise, in either order.",
     "success":"Wolf rise is clear. The recruits know your signal.",
     "quest":{
-      "id":"second_lamp","event":"watch:lamps","level":3,"name":"The second lantern","npc":"warden","icon":"guard","to":"wolf_rise",
+      "id":"second_lamp","event":"watch:lamps","level":2,"recommendFromSize":2,"partyGuide":"Pair","partyAdvice":"Pair · Use both heroes’ skills in order from your action bar.","name":"The second lantern","npc":"warden","icon":"guard","to":"wolf_rise",
       "description":"My brother took the watch alone. His lantern came back in a wolf’s jaws. I won’t send the next watch out until they see two people cover each other.",
       "objective":"Defeat the Briar Wolf at Wolf rise",
       "returnNote":"Two lights answer from the ridge. Elin’s recruits are holding the road.",
@@ -63,9 +64,9 @@
     }
   },
   "duets":[
-    {"start":"slash","finish":"spark","level":3,"name":"Breach","window":5,"effect":"damage","percent":30,"detail":"deal #% extra damage based on the finishing skill and gear"},
-    {"start":"guard","finish":"mend","level":3,"name":"Brace","window":5,"effect":"recharge","amount":2,"detail":"shorten Bulwark’s cooldown by 2s"},
-    {"start":"mend","finish":"spark","level":3,"name":"Surge","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to both heroes"}
+    {"start":"slash","finish":"spark","level":2,"name":"Breach","window":5,"effect":"damage","percent":30,"detail":"deal #% extra damage based on the finishing skill and gear"},
+    {"start":"guard","finish":"mend","level":2,"name":"Brace","window":5,"effect":"recharge","amount":2,"detail":"shorten Bulwark’s cooldown by 2s"},
+    {"start":"mend","finish":"spark","level":2,"name":"Surge","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to both heroes"}
   ],
   "links":[
     {"start":"guard","finish":"mend","level":4,"name":"Haven","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to each living ally"},

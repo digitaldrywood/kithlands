@@ -546,11 +546,11 @@ Select the enemy you want the tank to hold. “Melee on Alden · Rook 91% threat
 
 ## Fighting with your first companion
 
-Ask Warden Elin in Kingfisher Vale for **The second lantern**. Bring two heroes at level 3 or three at level 4. Defeat the Briar Wolf at Wolf rise and land a combo in combat in either order. Return to Elin for 24 XP and 18 gold. Watch the lamp beside her when you claim the reward.
+Ask Warden Elin in Kingfisher Vale for **The second lantern**. Bring two heroes at level 2 or three at level 4. Defeat the Briar Wolf at Wolf rise and land a combo in combat in either order. Return to Elin for 24 XP and 18 gold. Watch the lamp beside her when you claim the reward.
 
-At level 3, a two-hero party can chain skills. Use the first skill in combat, then land the second before the five-second timer runs out. You can order both from the same action bar. Healing must restore health and attacks must hit. Inspect either skill in Powers for your class’s skill names.
+At level 2, a two-hero party can chain skills. Use the first skill in combat, then land the second before the five-second timer runs out. You can order both from the same action bar. Healing must restore health and attacks must hit. Inspect either skill in Powers for your class’s skill names.
 
-- Tank and damage dealer — press **1** then **3** for **Breach**. The second hit deals six extra base damage.
+- Tank and damage dealer — press **1** then **3** for **Breach**. The finishing attack deals 30% bonus damage based on the skill and gear.
 - Tank and healer — press **2** then **4** for **Brace**. Healing after Bulwark cuts two seconds off its cooldown.
 - Damage dealer and healer — press **4** then **3** for **Surge**. Landing a hit after a heal restores seven mana to each hero.
 

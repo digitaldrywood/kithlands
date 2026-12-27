@@ -641,6 +641,9 @@ try {
     const joined = await joining;
     await press(1093, 68);
     await shot("joined");
+    const pair = joined.quests.find((q) => q.id === "second_lamp");
+    assert(pair.recommended && pair.offer);
+    assert.equal(pair.alternate_quest.id, "letter");
     const bond = joined.quests.find((q) => q.companion === "brin" && q.offer);
     assert.equal(bond.level, 4);
     assert.equal(bond.objective, "Speak to Miner Linn");

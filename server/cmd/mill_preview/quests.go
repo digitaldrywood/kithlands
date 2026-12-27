@@ -269,6 +269,9 @@ func (f *fieldSession) initQuests(dir string) error {
 	watch := f.rules.Watch
 	q := watch.Quest
 	patrol := f.foe(watch.Patrol)
+	if q.RecommendFromSize != 2 || q.PartyGuide == "" || q.PartyAdvice == "" || watch.LegacyLevel < q.Level || watch.LegacyLevel > len(f.rules.Levels) {
+		return fmt.Errorf("invalid watch party or level %q", q.ID)
+	}
 	if q.ID == "" || q.Name == "" || q.Event == "" || q.Level < 1 || q.Level > f.rules.SignatureLevel || q.Goal != 2 || q.Gold < 1 || q.XP < 1 || q.Description == "" || q.Objective == "" || q.Coda == "" || q.ReadyLine == "" || q.ReturnNote == "" || f.place(q.NPC).Kind != "npc" || f.place(q.To).Kind != "search" || patrol == nil || patrol.dist(f.place(q.To).point) > 8 {
 		return fmt.Errorf("invalid watch lesson %q", q.ID)
 	}
@@ -2060,7 +2063,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			}
 			f.FirstSteps = false
 			f.beginInspection(q)
-			if q.LegacyQuality > 0 {
+			if q.LegacyQuality > 0 || q.ID == f.rules.Watch.Quest.ID {
 				f.questItem("terms:"+q.ID, 1)
 			}
 			if q.OriginPartyStart && !f.done(q.After) {
