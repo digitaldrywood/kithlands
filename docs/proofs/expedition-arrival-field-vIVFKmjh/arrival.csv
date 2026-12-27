@@ -1,0 +1,9 @@
+hero,build,visit,reveal_ms,overlay_gone_ms,bytes_by_reveal,shader_requests
+fenn,26437,cold,19915,20425,29867556,0
+fenn,26437,reload,6817,7294,137242,0
+fenn,26444,cold,17359,17877,29984310,1
+fenn,26444,reload,6195,6663,139900,0
+rook,26437,cold,19821,20333,29143954,0
+rook,26437,reload,6941,7415,137299,0
+rook,26444,cold,16992,17505,29260776,1
+rook,26444,reload,6248,6726,139917,0

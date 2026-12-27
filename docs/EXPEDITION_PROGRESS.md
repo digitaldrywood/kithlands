@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 26 · Moving clear of two attacks
+
+[Warden Elin](proofs/expedition-arrival-field-vIVFKmjh/ferry-keyboard.webp) explains how to clear overlapping attacks. [Portrait](proofs/expedition-arrival-field-vIVFKmjh/ferry-portrait.webp) and keyboard runs accepted the quest, checked the tracker and changed formation. Played node client/e2e/expedition-council.mjs 26444 alden --first-party with --keyboard and --portrait.
+
+[Desktop](proofs/expedition-arrival-field-vIVFKmjh/overlap-desktop.webp) and [portrait](proofs/expedition-arrival-field-vIVFKmjh/overlap-portrait.webp) showed the same 2.6 m escape in the Iron Steward encounter. Ran node client/e2e/expedition-party-battle.mjs 26444 --double-circle with and without --tall. The server exit cleared both circles. These captures verify the guidance. [Two automated interruptions](proofs/expedition-arrival-field-vIVFKmjh/practice.jpg) check practice and retry. Neither measures a human reaction.
+
+The preceding full make test run passed with mill_preview in 1691.654 seconds. Targeted ferry tests, make validate-data, make balance-sim, headless field_notice_test.gd and field_reticle_test.gd passed for the edits. Mac 26445 passed nine starter and save checks. Browser 26444 decoded 47 scenes with no failures and preserved both campaign files.
+
+## December 26 · First arrival graphics
+
+On a simulated 20 Mbps link with 60 ms latency, [Glasshouse Hollow and Ashfall Orchard](proofs/expedition-arrival-field-vIVFKmjh/fields.webp) appeared in 17.36 and 16.99 seconds, down from 19.92 and 19.82 on build 26437. The left column shows earlier visits. The right shows build 26444. [Timings](proofs/expedition-arrival-field-vIVFKmjh/arrival.csv) cover one cold and one returning visit per build and origin in headless Chrome on the development Mac. These are individual observations. The new runs used node client/e2e/expedition-return.mjs 26444 with fenn or rook and --graphics --tablet. Physical tablet loading remains unmeasured.
+
+FIELD_SHADER_SEED=1 collected 207 matching graphics programs from two disposable campaigns. The 112,888 byte download ran once per cold visit. Both reloads skipped it. [Loading progress](proofs/expedition-arrival-field-vIVFKmjh/loading.webp) shows received bytes before drawing begins. All 23 Node checks passed.
+
 ## December 26 · Travel through nine regions
 
 Terrain generation reused column positions and wrote indices into one buffer. Across all nine homelands the 624 surfaces matched exactly. Headless repeat generation on High fell from 30.5 to 22.5 ms and Performance from 27.9 to 22.4 ms. [Two Chrome circuits per build](proofs/expedition-transition-proof-sDj5jRqY/visits.csv) showed no measurable overall gain. Median first arrivals went from 1116 to 1121 ms and revisits from 554 to 558 ms. Further terrain tuning is low priority.
