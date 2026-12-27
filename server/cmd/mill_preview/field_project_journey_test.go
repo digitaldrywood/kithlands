@@ -9,6 +9,9 @@ import (
 // shopping list is a target inventory, not grants. Harvested goods offset
 // purchases and every missing station, supply or skill stops the test.
 func (p *pilgrimage) tradeJourney() {
+	p.prepared = true
+	p.reachCourt()
+	p.route("amber_exit", "quest:queen", "market", "buy:flax", "bench", "make:quest_cloth", "farmer", "quest:cloth")
 	start := p.f.Gold
 	var crafted []string
 	fees, inputs := 0, 0
@@ -27,14 +30,18 @@ func (p *pilgrimage) tradeJourney() {
 	p.route("redcap", "blossom", "marsh", "jetty", "barrow", "moss", "apple", "apiary", "farm", "orchard", "herbbed", "well", "fern", "crossing", "silver", "iron", "crystal", "mint", "millrace")
 	p.checkpoint("Vale survey")
 	f := p.f
-	purse := f.Gold
+	bill := 0
+	supply := func(id string, count int) {
+		before := p.f.Gold
+		p.supply(id, count)
+		bill += before - p.f.Gold
+	}
 	for _, s := range []struct {
 		id string
 		n  int
 	}{{"mint", 7}, {"flax", 5}, {"iron", 5}, {"trout", 4}, {"sage", 7}, {"brook", 1}} {
-		p.supply(s.id, s.n)
+		supply(s.id, s.n)
 	}
-	bill := purse - f.Gold
 	p.route("hearth", "make:broth", "make:fish", "distillery")
 	makePiece("Herbalism", false)
 	p.study("Leatherworking", "Tailoring")
@@ -74,8 +81,8 @@ func (p *pilgrimage) tradeJourney() {
 	p.route("crossing", "iron", "silver", "jetty", "moss", "plot", "bench")
 	makePiece("Farming", true)
 	if p.f.tradeLevel("Alchemy") < 2 {
-		p.supply("mint", 2)
-		p.supply("sage", 2)
+		supply("mint", 2)
+		supply("sage", 2)
 	}
 	p.visit("distillery")
 	for i := 0; i < 2 && p.f.tradeLevel("Alchemy") < 2; i++ {
@@ -88,11 +95,11 @@ func (p *pilgrimage) tradeJourney() {
 	makePiece("Blacksmithing", true)
 	// Enchanting and Fishing each require a pearl. Harvest a third circuit
 	// if the previous circuits supplied only one complete sample set.
-	if f.count("riverpearl") < 2 {
+	if p.f.count("riverpearl") < 2 {
 		p.route("millrace", "crossing", "jetty")
 	}
 	p.study("Enchanting", "Leatherworking")
-	p.supply("fern", 1)
+	supply("fern", 1)
 	p.visit("bench")
 	makePiece("Enchanting", false)
 	makePiece("Fishing", true)
@@ -106,7 +113,6 @@ func (p *pilgrimage) tradeJourney() {
 	}
 	// Compare against all loot earned on the route, not just empty slots.
 	// Keep all non-compromising upgrades and sell only unused project pieces.
-	p.prepared = true
 	p.refit()
 	p.visit("market")
 	proceeds, incompatible, worn, tradeoffs, book := 0, 0, 0, 0, 0

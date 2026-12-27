@@ -6,6 +6,10 @@ The [USB play guide](EXPEDITION_ANDROID.md) uses one development package for the
 
 ## December 26 · Tank control through the vaults
 
+The campaign counter missed the blade equipped directly after crafting. All three runs now count 11 distinct equipped upgrades each, including the crafted weapon. The automated party equipped none of its 18 contract items. That measures the route and its equipment choices, not the value of every reward to a player.
+
+The separate seed 2048 projects route completed all 12 projects at level 8 after turning in orders and collecting vault rewards. Nine pieces stayed equipped after reload. Selling two trade-offs and one incompatible piece brought back 119 gold against 136 in supplies and 180 in collaboration fees, for 197 gold spent. Reproduce from server with `KITHLANDS_PILGRIMAGE=2048/projects go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v`.
+
 [Campaign observations](proofs/expedition-dodge-tap-G70mPR3S/campaign.csv) on seed 2048 through the second contracts showed zero knockdowns over 198 encounters with active play, five over 194 when skipping counters and nine over 201 with basic leader attacks and automatic companions. The active party never fell below 40% HP. All three runs ended at level 12 and each recorded four dropped equipment pieces. Chests, earned rewards and contract grants are separate. These runs use the same seed and do not estimate a general drop rate.
 
 A knockout had left the healer in control and the tank casting automatically. The basic comparison now takes the tank back before each vault. The equipped Queen test allows a victory without a wipe only if the tank falls to 25% or lower. He reached 1%. On the direct ferry route at level 6, both active and slower controls had one knockdown and won. Basic controls had to reclaim and use manual skills. The Archivist check now requires a missed counter, a wipe, a return and a successful counter. No encounter stats changed.

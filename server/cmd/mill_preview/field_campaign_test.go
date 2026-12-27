@@ -154,6 +154,11 @@ func (c *campaign) input(cmd fieldCommand) {
 		}
 	}
 	for _, hit := range v.Events {
+		if hit.Kind == "equip" {
+			if id, ok := strings.CutPrefix(cmd.Action, "equip:"); ok {
+				c.recordUpgrade(id)
+			}
+		}
 		if hit.Kind == "unseal" {
 			c.chests++
 			c.t.Logf("Opened %s at %.1fs: %v", hit.Target, c.f.Elapsed, v.LootReceipt)
@@ -919,6 +924,32 @@ func TestCampaignGearSources(t *testing.T) {
 	c.f.Recent = []questPayout{{GearID: legacy.ID, GearHeroID: d.ID, Name: d.Resident}}
 	if c.gearSource(legacy, "", nil) != "resident" {
 		t.Fatal("missed a legacy resident reward")
+	}
+}
+
+func TestCampaignCraftedUpgrade(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.warp(f.place("smith").point)
+	f.give("iron", 2)
+	c := campaign{t: t, f: f, low: 100}
+	c.tick("make:oreblade")
+	if len(f.Equipment) != 1 || c.gearReceived["craft"] != 1 {
+		t.Fatal("expected a crafted blade", c.gearReceived, f.Progress.Message)
+	}
+	blade := f.Equipment[0]
+	equip := "equip:" + blade.ID
+	f.Equipment[0].Minimum = f.heroLevel(f.Lineup[0]) + 1
+	c.tick(equip)
+	if f.Equipment[0].Equipped || c.gearEquipped["craft"] != 0 || c.upgradeSources[blade.ID] != "craft" {
+		t.Fatal("rejected equip consumed the upgrade", c.gearEquipped)
+	}
+	f.Equipment[0].Minimum = blade.Minimum
+	for _, worn := range []bool{true, false, true} {
+		c.tick(equip)
+		if f.Equipment[0].Equipped != worn || c.gearEquipped["craft"] != 1 {
+			t.Fatal("expected one distinct crafted upgrade", worn, c.gearEquipped, f.Progress.Message)
+		}
 	}
 }
 
