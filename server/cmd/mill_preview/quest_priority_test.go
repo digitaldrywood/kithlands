@@ -202,7 +202,7 @@ func TestInvestigationAdvice(t *testing.T) {
 		}
 		guard := f.foe("quarry")
 		f.Progress.Size = 1
-		if guard == nil || q.Level != guard.Level || q.guardName != f.rules.Foes[guard.Kind].Name || !strings.Contains(f.questAdvice(q), q.Landmark) {
+		if guard == nil || q.Level != guard.Level || guard.Name == "" || q.guardName != guard.Name || !strings.Contains(f.questAdvice(q), guard.Name) || !strings.Contains(f.questAdvice(q), q.Landmark) {
 			t.Fatal("missing quarry danger", f.questAdvice(q))
 		}
 		f.Progress.Size = 2
