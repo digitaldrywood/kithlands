@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Leaving the dungeon until the Vale
+
+A returning web player in a homeland now starts with 502 region nodes instead of 1,909 on the test map. The initial batch of exterior props and dungeon rooms is built once on the way into the Vale. Characters already in a dungeon get the scenery before the first state update. Native startup remains eager. Camera fades also skip unrelated vertex work. An isolated seven-program replay went from 250 to 205 ms median. The blend pass matched eight Metal and eight OpenGL image pairs.
+
+An early version lost contact shadows under columns. The headless compatibility check now compares 3,041,146 Flood and 618,092 Amber contact bytes, including mipmaps. Run godot --headless --rendering-method gl_compatibility --audio-driver Dummy --path godot --script "$PWD/scripts/field_vault_stream_test.gd" -- "$frame" with a disposable initial response including world data. The test covers nine homelands, a return trip, the lift, Fenn leaving the reef, Hound cast bounds, bells and tow state.
+
+The [twelve Chrome views](proofs/expedition-deferred-oGQvEOuy/views.webp) show Oren, Fenn and Rook. Columns compare previous and revised cold starts, then previous and revised reloads. Run node client/e2e/expedition-return.mjs 26424 oren --timing and repeat with fenn and rook. [Local samples](proofs/expedition-deferred-oGQvEOuy/startup.csv) compare 26412 with 26424 during an offscreen Mac study. The median field reveal went from 10.49 to 10.21 seconds cold and 9.53 to 8.74 on reload. Fenn’s cold load was 1.34 seconds slower. Three pairs do not establish a universal speedup. First load still transfers 30.23 to 31.48 MB and compilation still delays play.
+
 ## December 26 · A second interrupt in Chrome
 
 The browser drill still expected the old level 13 party. The fixed seed 30 recovery route now brings level 14 Alden, Rook and Mira to the Pilot. The check now verifies that both attempts actually stopped the same attack and kept the practice save unchanged. On [keyboard](proofs/expedition-drill-CkPOSd4I/keyboard.webp) and [portrait touch emulation](proofs/expedition-drill-CkPOSd4I/touch.webp), Drill showed two interrupts on Borrowed breath. These timings reflect automation.

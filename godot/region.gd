@@ -196,6 +196,9 @@ var _signal_known := false
 var _toll_site := Vector3.INF
 var _vale_ground: Node3D
 var _vale_scenery: Dictionary
+var defer_vault := false
+var _pending_vault: Array = []
+var _pending_batches: Dictionary = {}
 var _watch_gate := Vector3.INF
 var _facades := {}
 var _outdoor_floors := {}
@@ -425,8 +428,25 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			place(kind, site.x, site.z - 0.46, 1, 0)
 	_vale_scenery = {"areas": world.areas, "sites": world.sites}
 	if world.has("vault"):
+		if defer_vault and not world.vault.is_empty():
+			_pending_vault = world.vault
+			_pending_batches = batches
+			batches = {}
+			return
 		dungeon(world.vault)
 	flush()
+
+
+func _approach_vault(x: float) -> void:
+	if _pending_vault.is_empty() or x < -VALE_APPROACH:
+		return
+	var rooms := _pending_vault
+	_pending_vault = []
+	var current := batches
+	batches = _pending_batches
+	dungeon(rooms)
+	flush()
+	batches = current
 
 
 func _bank_heat(_transforms: Array) -> PackedFloat32Array:
@@ -852,6 +872,7 @@ func _shade_village(dt: float) -> void:
 
 
 func follow(point: Vector3, visitors: Array[Rect2] = []) -> void:
+	_approach_vault(point.x)
 	if not _vale_ground and absf(point.x) <= VALE_APPROACH:
 		var terrain := load(EARTH) as PackedScene
 		_vale_ground = terrain.instantiate()
@@ -1158,6 +1179,8 @@ func show_bells(rung: Array) -> void:
 
 
 func refresh(data: Dictionary) -> void:
+	if not _pending_vault.is_empty() and data.has("party") and not data.party.is_empty():
+		_approach_vault(data.party[int(data.leader)].x)
 	orchard.refresh(data)
 	show_bells(data.get("rung_bells", []))
 	if _rescue_line and (data.get("quests") != null or _lift_waiting or (still_apparatus and _lift_motion and _lift_motion.is_valid())):

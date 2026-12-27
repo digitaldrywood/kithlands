@@ -133,6 +133,7 @@ float parapet_cover(vec3 eye, vec3 center, vec3 span, vec4 actor){
 }
 
 void vertex(){
+#ifndef CAMERA_BLEND
 	if(parapet_height>0. && PROJECTION_MATRIX[3][3]<.5){
 		vec3 span=vec3(.5,parapet_height*.5,.5);
 		vec3 center=MODEL_MATRIX[3].xyz+vec3(0.,span.y,0.);
@@ -192,6 +193,7 @@ void vertex(){
 		float taper=smoothstep(.72*t,.72*t+.28,reveal);
 		VERTEX=mix(spine,VERTEX,taper);
 	}
+#endif
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
@@ -221,6 +223,9 @@ void vertex(){
 		cover=max(cover,boulder_cover(eye,center,scale,field_third));
 		cutting.z=max(cover,boulder_cover(eye,center,scale,field_mark));
 	}
+#ifdef CAMERA_BLEND
+	finish=CERAMIC;
+#else
 	if(caldera){
 		vec3 offset=mat3(MODEL_MATRIX)*VERTEX;
 		cutting.xy=offset.xz/max(.001,length(MODEL_MATRIX[0].xyz));
@@ -285,8 +290,11 @@ void vertex(){
 		float cover=max(view_coverage(lower,eye,PROJECTION_MATRIX,vec2(1.44,6.25)),view_coverage(upper,eye,PROJECTION_MATRIX,vec2(1.44,6.25)));
 		cutting.z=smoothstep(.12,.48,cover);
 	}
+#endif
 	if(framed || pillar){
+#ifndef CAMERA_BLEND
 		if(framed) finish=house_finish(COLOR.rgb);
+#endif
 		if(PROJECTION_MATRIX[3][3]<.5 && field_lead.w>0.){
 			vec3 center=(MODEL_MATRIX*vec4(house_center,1.)).xyz;
 			vec3 span=abs(MODEL_MATRIX[0].xyz)*house_size.x*.5+abs(MODEL_MATRIX[1].xyz)*house_size.y*.5+abs(MODEL_MATRIX[2].xyz)*house_size.z*.5;
@@ -299,6 +307,7 @@ void vertex(){
 			cutting.z=max(cut,1.-smoothstep(.04,.32,near_wall));
 		}
 	}
+#ifndef CAMERA_BLEND
 	if(furnace){
 		finish=furnace_finish(COLOR.rgb);
 		cutting.xy=VERTEX.xz;
@@ -322,16 +331,19 @@ void vertex(){
 		float phase=dot(position.xz,vec2(.56,.27))-TIME*1.13+VERTEX.y*.71;
 		vec3 flow=vec3(.21*sin(phase),-.018,.086*cos(phase*.79))*bend;
 		VERTEX+=transpose(mat3(MODEL_MATRIX))*flow;
-	} else if(foliage || (finish == PETAL && !market) || leafy_bough(COLOR.a)){
+	} else
+#endif
+	if(foliage || (finish == PETAL && !market) || leafy_bough(COLOR.a)){
 		float sway=leafy_bough(COLOR.a) && UV.x>=1. ? UV.y*UV.y : 1.;
 		VERTEX+=plant_motion(mat3(MODEL_MATRIX),position,VERTEX.y,TIME,wind_strength,sway,canopy || thicket);
 	}
 #ifdef CAMERA_BLEND
 	if(cutting.z<=.001 || cutting.z>=.999) VERTEX=vec3(0.);
-#endif
+#else
 	if(pool){
 		VERTEX.y+=.021*sin(TIME*1.9+position.x*1.75+position.z)*smoothstep(.0,.31,-.244-UV.y);
 	}
+#endif
 }
 bool foreground_growth(vec3 p,vec3 eye,mat3 view,mat4 projection,float strength){
 	if(field_lead.w<=0. || projection[3][3]>.5) return false;
