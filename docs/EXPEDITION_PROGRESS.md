@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Tank control through the vaults
+
+[Campaign observations](proofs/expedition-dodge-tap-G70mPR3S/campaign.csv) on seed 2048 through the second contracts showed zero knockdowns over 198 encounters with active play, five over 194 when skipping counters and nine over 201 with basic leader attacks and automatic companions. The active party never fell below 40% HP. All three runs ended at level 12 and each recorded four dropped equipment pieces. Chests, earned rewards and contract grants are separate. These runs use the same seed and do not estimate a general drop rate.
+
+A knockout had left the healer in control and the tank casting automatically. The basic comparison now takes the tank back before each vault. The equipped Queen test allows a victory without a wipe only if the tank falls to 25% or lower. He reached 1%. On the direct ferry route at level 6, both active and slower controls had one knockdown and won. Basic controls had to reclaim and use manual skills. The Archivist check now requires a missed counter, a wipe, a return and a successful counter. No encounter stats changed.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^TestFieldCampaign$' and KITHLANDS_CAMPAIGN_PRESSURE=1 go test ./cmd/mill_preview -count=1 -v -timeout=20m -run '^TestFieldCampaignPressure$'. The direct crossing used KITHLANDS_FERRY_VAULT=1 go test ./cmd/mill_preview -count=1 -v -run '^TestNightFerryJourney$/^2048$'. The active run preceded the test changes. The pressure and direct crossing checks passed after the respective fixes. Human timing remains open.
+
 ## December 26 · Running clear with one press
 
 Click or tap the turquoise double arrow to run to the indicated escape at normal speed. The party never moves until you give the order. A new leader, a changed route or an expired impact invalidates the previous marker. If no route is available, a ready counter can still help against the selected foe.
