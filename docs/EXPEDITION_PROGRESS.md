@@ -2,6 +2,8 @@
 
 ## December 27 · A third lantern on the road
 
+Commit aa8be32bd is live on 19728 with the existing save backed up before switching the idle server. Build 26468 pairs the updated host with 26466’s unchanged renderer. All seven practice and drill fixtures started in separate processes with the packaged host. Mac build 26467 passed codesign --verify --deep --strict and all nine --headless --origin runs through the first quest and reload. The previously installed app remains available for rollback.
+
 A pair that accepted Elin’s lesson can now finish it after recruiting the third role. The saved practice combo lasts until the first combo credit or level four. Older saves without a recorded pair use the first available duet. Once the wolf is down, East road bend remains available for practice. Surge restores mana to its two participants only.
 
 Rook and Mira accepted at 71 XP on seed 2048. After playing Alden’s campaign the [reloaded company](proofs/expedition-third-4Hd9cWkT/company.webp) had 83 XP, nine victories and no equipment drops. The [journal](proofs/expedition-third-4Hd9cWkT/journal.webp) showed Deep mend then Cinder at level three with the wolf and quest still pinned. Verified in headless Chrome on Metal at 1087 × 843 on port 23420 with the 26466 renderer and updated host.
