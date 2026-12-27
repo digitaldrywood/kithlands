@@ -5,8 +5,8 @@
     "title": "Grain or Iron",
     "previous_title": "The Last Dry Boat",
     "level": 1, "xp": 8, "gold": 12, "quantity": 3,
-    "clue": "Two families share a ferry. We can launch it once before the water drops. Mother has the seed grain. My brothers have the boatwright’s tools.",
-    "question": "Where do we row?",
+    "clue": "See the wet line on that post? We’ve lost a handspan of water since breakfast. We can take the ferry out once more, for Mother’s seed grain or the boatwright’s tools my brothers lost at the ford. You lead and I’ll follow.",
+    "question": "Which load do we bring home?",
     "paths": [
       {
         "label": "Save the grain",
@@ -19,13 +19,13 @@
             "at": 1,
             "mode": "lead",
             "action": "Haul the punt to the weir",
-            "note": "Bren finds seed tucked into the seams of a coat."
+            "note": "Mother even sewed seed into the lining of her coat. Help me stitch these sacks before we lose another handful."
           },
           {
             "at": 5,
             "mode": "care",
             "action": "Sew the sacks shut",
-            "note": "The wet grain has started to swell. Get the sacks into the air."
+            "note": "Feel how tight the stitching’s pulled? We need those sacks in the drying loft before the seams give way."
           },
           {
             "at": 2,
@@ -34,13 +34,13 @@
             "station": "grain",
             "retry": "Collect dry sacks at the sewing table",
             "miss": "The wet sacks split. Bren saved enough grain for another load.",
-            "note": "The grain rattles like rain on the tin roof."
+            "note": "There’s the sound I wanted to hear. Let’s drop the sluice when the water goes slack."
           },
           {
             "at": 3,
             "mode": "pulse",
             "action": "Drop the sluice at slack water",
-            "note": "A slow turn drains the cellar without tearing its walls."
+            "note": "That’s the cellar drained. I’ll take one end of the bundle if you’ll help me carry the empty sacks home."
           },
           {
             "at": 0,
@@ -61,14 +61,14 @@
           {
             "at": 3,
             "mode": "pulse",
-            "action": "Catch the boat hook",
-            "note": "The current swings a chest up from the ford."
+            "action": "Catch the boat hook at the ford",
+            "note": "You’ve hooked the chest! Take the rope up the bank while I keep it clear of the stones."
           },
           {
             "at": 6,
             "mode": "lead",
             "action": "Carry the chest ashore",
-            "note": "Each tool has the same two initials."
+            "note": "There’s a perfectly good adze in here with a split handle. Can you find a straight ash haft and an iron wedge while I clean the rust off?"
           },
           {
             "at": 4,
@@ -78,7 +78,7 @@
               {"at": 2, "kind": "wood", "name": "Ash haft", "action": "Cut a straight ash haft"},
               {"at": 5, "kind": "ore", "name": "Iron wedge", "action": "Salvage an iron wedge"}
             ],
-            "note": "Those initials belonged to the first woman to cross here."
+            "note": "See those initials? She built the first boat that crossed here. Hurry now, we need these rivets at the keel while they’re hot."
           },
           {
             "at": 1,
@@ -87,13 +87,13 @@
             "station": "rivets",
             "retry": "Reheat the rivets by the adze",
             "miss": "The rivets cooled before they could bend.",
-            "note": "The keel holds. The apprentices line up to sign their work."
+            "note": "That’ll hold. Help me tow the hull home so the apprentices can put their names on it, too."
           },
           {
             "at": 0,
             "mode": "lead",
             "action": "Tow the hull home",
-            "note": "The youngest carves her initials beside the old ones."
+            "note": "The youngest apprentice asked if she could carve her initials beside the old ones. I handed her the adze."
           }
         ]
       }

@@ -82,6 +82,20 @@ func _test_station(camera: Camera3D) -> void:
 	guide._station(true)
 	assert(not guide.station_screen_rect(camera, ["aid_pier"]).has_area())
 	assert(guide.pick_station(camera, camera.unproject_position(Vector3.UP), ["aid_pier"], true).is_empty())
+	var frame := {
+		"fellow": {"active": true, "name": "Guide", "cue": "Wait", "mode": "pulse"},
+		"story": {"action": "use:aid_pier"}, "combat": false
+	}
+	guide.refresh(frame, false)
+	var target := guide._ring.global_position
+	for touch in [false, true]:
+		var edge := camera.unproject_position(target + Vector3.RIGHT * .8)
+		assert(guide.pick_station(camera, edge, ["aid_pier"], touch) == "aid_pier")
+		assert(guide.pick_station(camera, edge, ["aid_gate"], touch).is_empty())
+		assert(guide.pick_station(camera, camera.unproject_position(target + Vector3.RIGHT * 1.2), ["aid_pier"], touch).is_empty())
+	frame.combat = true
+	guide.refresh(frame, false)
+	assert(guide.pick_station(camera, camera.unproject_position(target), ["aid_pier"], false).is_empty())
 	guide.free()
 
 

@@ -407,14 +407,17 @@ func TestOriginPatrolCoins(t *testing.T) {
 			}
 			e := foeState{fieldEnemy: fieldEnemy{ID: d.stepID(step), Kind: row[0], Level: 1}}
 			spec := f.rules.Foes[e.Kind]
-			want := 0
-			if step == sentinel {
-				want = spec.Gold
-			} else {
+			ordinary := e
+			ordinary.ID = "road"
+			if step != sentinel {
 				checked++
 			}
-			for n := 1; n <= 10; n++ {
+			for n := 1; n <= spec.GoldEvery; n++ {
 				f.Progress.Wins = n
+				want := spec.Gold
+				if step != sentinel {
+					want = f.corpseGold(&ordinary, spec)
+				}
 				if got := f.corpseGold(&e, spec); got != want {
 					t.Fatalf("%s win %d paid %d, want %d", e.ID, n, got, want)
 				}
@@ -975,8 +978,8 @@ func TestCorpseOdds(t *testing.T) {
 			}
 		}
 		t.Logf("100000 kills kind=%s level=%d elite=%v piles=%d coinsOnly=%d gear=%d uncommon=%d rare=%d potions=%d", trial.kind, trial.level, trial.elite, piles, coinsOnly, counts.Gear, counts.Uncommon-counts.Rare, counts.Rare, counts.Potion)
-		if !trial.elite && trial.level <= 3 && piles > 16000 {
-			t.Fatal("more than 16% of starter enemies dropped loot", piles)
+		if !trial.elite && trial.level <= 3 && (piles < 50000 || piles > 53000) {
+			t.Fatal("starter piles should include coins on half of kills plus occasional items", piles)
 		}
 		for _, pair := range [][2]int{{counts.Gear, expected.Gear}, {counts.Uncommon, expected.Uncommon}, {counts.Rare, expected.Rare}, {counts.Potion, expected.Potion}} {
 			delta := pair[0] - 10*pair[1]
@@ -1001,40 +1004,39 @@ func TestWildlifeCoins(t *testing.T) {
 		enemy := *bat
 		enemy.Kind = trial.kind
 		rule := f.rules.Foes[trial.kind]
-		paid := 0
-		const kills = 100000
-		for n := 1; n <= kills; n++ {
-			f.Progress.Wins = n
-			enemy.Level = 5
-			gold := f.corpseGold(&enemy, rule)
-			enemy.Level = 4
-			if got := f.corpseGold(&enemy, rule); got != 2*(gold/trial.multiplier) {
-				t.Fatal("level four coin payout", trial.kind, n, got, gold)
-			}
-			for _, level := range []int{1, 3} {
-				enemy.Level = level
-				if got := f.corpseGold(&enemy, rule); got != gold/trial.multiplier {
-					t.Fatal("starter coin payout", trial.kind, level, n, got, gold)
+		for _, level := range []int{1, 3, 4, 5} {
+			enemy.Level = level
+			multiplier := min(trial.multiplier, 1+max(0, level-3))
+			budget := rule.Gold * multiplier
+			paid, total, dry := 0, 0, 0
+			const kills = 10000
+			for n := 1; n <= kills; n++ {
+				f.Progress.Wins = n
+				gold := f.corpseGold(&enemy, rule)
+				if gold != f.corpseGold(&enemy, rule) {
+					t.Fatal("coin roll changed on replay", trial.kind)
+				}
+				if gold == 0 {
+					dry++
+					if dry > 2 {
+						t.Fatal("too long between coin drops", trial.kind, n)
+					}
+				} else {
+					if gold < budget/(trial.every/2) || gold > (budget+trial.every/2-1)/(trial.every/2) {
+						t.Fatal("unexpected coin pile", trial.kind, level, gold)
+					}
+					paid++
+					total += gold
+					dry = 0
+				}
+				if n%2 == 0 && paid != n/2 {
+					t.Fatal("expected one payout per pair", trial.kind, n, paid)
+				}
+				if n%trial.every == 0 && total != (n/trial.every)*budget {
+					t.Fatal("changed total gold", trial.kind, level, n, total)
 				}
 			}
-			enemy.Level = 5
-			if gold != f.corpseGold(&enemy, rule) {
-				t.Fatal("coin roll changed on replay", trial.kind)
-			}
-			switch gold {
-			case 0:
-			case trial.multiplier * rule.Gold:
-				paid++
-			default:
-				t.Fatal("unexpected payout", trial.kind, gold)
-			}
-			if n%trial.every == 0 && paid != n/trial.every {
-				t.Fatal("uneven coin distribution", trial.kind, n, paid)
-			}
-		}
-		t.Logf("%s %d payouts in %d kills", trial.kind, paid, kills)
-		if paid < kills/trial.every || paid > (kills+trial.every-1)/trial.every {
-			t.Fatal("unexpected frequency", trial.kind, paid)
+			t.Logf("%s level %d: %d payouts and %d gold in %d kills", trial.kind, level, paid, total, kills)
 		}
 	}
 	f.Hunting = map[string]int{bat.ID: 1}
@@ -1051,7 +1053,7 @@ func TestWildlifeCoins(t *testing.T) {
 	f.Progress.Wins--
 	xp, serial := f.Progress.XP, f.LootSerial
 	f.hit(bat, 0, bat.HP, "link")
-	if bat.HP > 0 || f.Progress.XP <= xp || bat.LootID != "" || f.LootSerial != serial || len(f.Drops) != 0 || strings.Contains(f.Progress.Message, "Loot the body") {
+	if bat.HP > 0 || f.Progress.XP <= xp || bat.LootID != "" || f.LootSerial != serial || len(f.Drops) != 0 || strings.Contains(f.Progress.Message, "Loot the body") || !strings.Contains(f.Progress.Message, "No loot") {
 		t.Fatalf("empty kill gave wrong credit or loot: %s, %v", f.Progress.Message, f.Drops)
 	}
 }

@@ -171,18 +171,19 @@ func (f *fieldSession) trialMastery(d storyDef, site string, q trialDef) int {
 	return max(0, min(q.Mastery, room))
 }
 
-func (f *fieldSession) rescueCompanyXP(base int) int {
-	firstVisit := killXP(min(f.activeLevel(), 2), 1, base)
-	return min(firstVisit, f.questXP(1, base))
+func (f *fieldSession) rescueBaseXP(d storyDef) int {
+	level := storyPatrolLevel(sentinel)
+	return killXP(min(f.activeLevel(), level), level, f.rules.Foes[d.Chronicle.Foe].XP)
 }
 
 func (f *fieldSession) rescueXP(d storyDef) int {
 	if f.Marks["rescueXP:"+d.ID] != 0 {
 		return 0
 	}
-	base := f.rules.Foes[d.Chronicle.Foe].XP
+	base := f.rescueBaseXP(d)
+	level := storyPatrolLevel(sentinel)
 	gap := max(0, f.Progress.XP-f.Masteries[d.ID].Training)
-	return personalQuestXP(f.rescueCompanyXP(base), gap, f.heroLevel(d.ID), 1, base)
+	return personalQuestXP(f.questXP(level, base), gap, f.heroLevel(d.ID), level, base)
 }
 
 func (f *fieldSession) trialView(d storyDef) *trialView {

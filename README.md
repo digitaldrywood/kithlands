@@ -365,7 +365,7 @@ The blue line under XP shows the selected hero’s reserve. Defeating enemies ca
 
 ### Loot a defeated enemy
 
-The first two patrol fights in each homeland can drop gear or a potion. The guardian carries the gold shown when you choose to fight. On the Vale roads, ordinary enemies sometimes carry coins too. If a body has no sparks, you already have the XP and can keep moving.
+Homeland patrols can carry coins, gear or a potion. The guardian carries the gold shown when you choose to fight. Click a sparkling body to collect its loot, even with auto-loot on. If the defeat message says the body is empty, you already have the XP and can keep moving.
 
 When two enemies fall close together, you can finish the fight before picking up either drop. The party checks wearable gear within looting reach when deciding which empty slot to fill. In this [two-weapon fight](docs/proofs/expedition-pickups-vbDtfkHN/two-weapons.webp), Alden’s weapon is still on the ground when the bat drops [a weapon for Rook](docs/proofs/expedition-pickups-vbDtfkHN/second-weapon.webp).
 

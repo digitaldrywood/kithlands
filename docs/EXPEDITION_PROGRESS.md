@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Homeland combat, loot and escort signals
+
+Homeland enemies previously shared one level and a flat 40% power reduction. The three fixed tiers now have HP floors of 35, 68 and 94. The [Classic level 3 Kobold Worker](https://classicdb.ch/?npc=257) was a reference for early enemy health and damage. Kithlands uses its own armor and skill rules. In TestHomelandCombatPressure, solo Alden at 101 XP hit a low of 21/47 HP against the guardian on auto and 39/47 with skills. Two slimes brought him to 11/47 and 32/47 respectively. A trio still clears one solo patrol easily.
+
+[Browser combat, corpse pickup and Bren’s first crossing](proofs/expedition-pressure-RjutU1ny/field.webp) show the click target and receipt, then the walk, signal and next objective. Run node client/e2e/expedition-loot.mjs 26519 --battle --click-loot against a disposable build. The escort check used an isolated save. In Chrome, a forced 350 ms main-thread stall produced 320 ms of measured music silence before the playback change and none after. Occasional long frames remain.
+
 ## December 27 · Warden visits and travel
 
 [Warden Elin](proofs/expedition-quest-batch-zEo3VP61/replies.webp) accepts both offers and pays both ready quests in separate browser fixtures. Run `node client/e2e/expedition-council.mjs 26514 alden --keyboard --accept-all` and repeat with `--turn-in-all`. The server rechecks each topic against the speaker and current inventory. TestValeBatchReplies covers distance, extra IDs, stale replies and combined rewards.

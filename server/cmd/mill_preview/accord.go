@@ -90,8 +90,9 @@ func (f *fieldSession) approachRewards(d storyDef) string {
 		trial += fmt.Sprintf(" • +%d mastery unaided", bonus)
 	}
 	base := f.rules.Foes[d.Chronicle.Foe].XP
-	xp := killXP(f.activeLevel(), 1, base)
-	personal, rest, _ := f.killTraining(d.ID, f.heroLevel(d.ID), 1, base, xp)
+	level := storyPatrolLevel(sentinel)
+	xp := killXP(f.activeLevel(), level, base)
+	personal, rest, _ := f.killTraining(d.ID, f.heroLevel(d.ID), level, base, xp)
 	combat := fmt.Sprintf("Combat   %d XP", personal)
 	if rest > 0 {
 		combat += fmt.Sprintf(" + %d rested", rest)
@@ -182,12 +183,13 @@ func (f *fieldSession) resolveAccord(d storyDef) {
 			before := f.Masteries[d.ID].Training
 			training := f.rescueXP(d)
 			f.questItem("rescueXP:"+d.ID, 1)
-			base := f.rules.Foes[d.Chronicle.Foe].XP
-			company := f.rescueCompanyXP(base)
+			base := f.rescueBaseXP(d)
+			level := storyPatrolLevel(sentinel)
+			company := f.questXP(level, base)
 			if f.Initiate == d.ID {
 				company = max(0, before+training-f.Progress.XP)
 			}
-			f.distributeXP(company, base, 1, false)
+			f.distributeXP(company, base, level, false)
 			earned := f.Masteries[d.ID].Training - before
 			reward := fmt.Sprintf("+%d XP", earned)
 			if company > 0 && earned != company {

@@ -129,6 +129,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if spec.GoldEvery < 0 || spec.GoldEvery > 100 {
 			return nil, fmt.Errorf("invalid coin frequency for %q", kind)
 		}
+		if spec.GoldPiles < 0 || spec.GoldPiles > 0 && (spec.GoldPiles > spec.Gold || spec.GoldPiles > spec.GoldEvery || spec.GoldEvery%spec.GoldPiles != 0) {
+			return nil, fmt.Errorf("invalid coin split for %q", kind)
+		}
 		if spec.GoldMultiplier < 0 || spec.GoldMultiplier > spec.GoldEvery || spec.GoldEvery > 1 && spec.GoldMultiplier == 0 {
 			return nil, fmt.Errorf("invalid coin multiplier for %q", kind)
 		}
@@ -226,10 +229,11 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		}
 		hp := spec.HP + 12*(p.Level-1) + p.BonusHP
 		if strings.HasPrefix(p.ID, "origin_") {
-			hp = max(1, int(float64(hp)*f.rules.Origin.Health))
-			if p.storyGuardian {
-				hp = max(hp, f.rules.Origin.GuardianHP)
+			o := f.rules.Origin
+			if p.Level > len(o.MinimumHP) || o.MinimumHP[p.Level-1] <= 0 || o.Damage[p.Level-1] <= 0 || o.Health <= 0 {
+				return nil, fmt.Errorf("invalid homeland combat tier for %q", p.ID)
 			}
+			hp = max(o.MinimumHP[p.Level-1], int(float64(hp)*o.Health))
 		}
 		if p.Name != "" {
 			spec.Name = p.Name

@@ -565,7 +565,7 @@ try {
     assert.match(killed.message, /Loot the body/);
     assert(!killed.message.includes("[Y]"));
     const pile = killed.loot[0];
-    assert.equal(pile.gold, 6);
+    assert.equal(pile.gold, 1);
     assert.equal(pile.items.length, 1);
     assert.match(pile.items[0].id, /^gear-/);
     assert.equal(pile.items[0].slot, "main_hand");

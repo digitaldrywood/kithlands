@@ -89,7 +89,7 @@ static func mesh_depth(part: MeshInstance3D, camera: Camera3D, origin: Vector3, 
 	return INF
 
 
-static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, touch: bool) -> String:
+static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, touch: bool, loot_under_pointer := false) -> String:
 	var best := INF
 	var front := INF
 	var chosen := ""
@@ -121,7 +121,8 @@ static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, 
 					chosen = actor.actor_id
 				continue
 		# Forgive small misses on touch without capturing distant movement clicks.
-		if gap > maxf(width, 38. if touch else 24.) + 9. / lens:
+		var reach := width if loot_under_pointer else maxf(width, 38. if touch else 24.) + 9. / lens
+		if gap > reach:
 			continue
 		var score := maxf(0., gap - width * .58)
 		var depth := -camera.to_local(chest).z

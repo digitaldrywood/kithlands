@@ -849,17 +849,14 @@ func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
 			if enemy.ID == story.stepID(sentinel) && !f.completedOrigin(story.ID) {
 				return spec.Gold
 			}
-			for step := 1; step < councilVisit; step++ {
-				if enemy.ID == story.stepID(step) && f.earlyStoryPatrol(story, step) {
-					return 0
-				}
-			}
 		}
 	}
 	index := max(0, f.Progress.Wins-1)
-	group, position := index/spec.GoldEvery, index%spec.GoldEvery
+	piles := max(1, spec.GoldPiles)
+	interval := spec.GoldEvery / piles
+	group, position := index/interval, index%interval
 	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x636f696e73, uint64(group)))
-	if rng.IntN(spec.GoldEvery) != position {
+	if rng.IntN(interval) != position {
 		return 0
 	}
 	multiplier := spec.GoldMultiplier
@@ -867,7 +864,9 @@ func (f *fieldSession) corpseGold(enemy *foeState, spec foeSpec) int {
 		starter := f.economy.StarterRewards
 		multiplier = min(multiplier, starter.MaxCoinMultiplier+max(0, enemy.Level-starter.OrdinaryThrough))
 	}
-	return spec.Gold * multiplier
+	budget := spec.Gold * multiplier
+	share := group % piles
+	return (share+1)*budget/piles - share*budget/piles
 }
 
 func (f *fieldSession) rollCorpse(enemy *foeState, p *lootPile) {

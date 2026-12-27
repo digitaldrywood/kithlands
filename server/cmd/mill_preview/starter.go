@@ -115,6 +115,17 @@ type storyCard struct {
 }
 
 func (d storyDef) stepID(i int) string { return fmt.Sprintf("origin_%s_%d", d.ID, i) }
+func storyPatrolLevel(step int) int {
+	switch {
+	case step >= sentinel:
+		return 3
+	case step >= 3:
+		return 2
+	default:
+		return 1
+	}
+}
+
 func (f *fieldSession) initStories(dir string) error {
 	var book struct {
 		Stories []storyDef
@@ -335,7 +346,7 @@ func (f *fieldSession) initStories(dir string) error {
 				if f.earlyStoryPatrol(d, j) && (name == "" || !strings.Contains(step[1], name)) {
 					return fmt.Errorf("missing target name in %s step %d", d.ID, j)
 				}
-				f.world.Patrols = append(f.world.Patrols, patrol{Name: name, Opener: d.Openers[j], storyGuardian: j == sentinel, point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
+				f.world.Patrols = append(f.world.Patrols, patrol{Name: name, Opener: d.Openers[j], storyGuardian: j == sentinel, point: p, ID: d.stepID(j), Kind: prop, Level: storyPatrolLevel(j), ToX: p.X + 2, ToZ: p.Z + 1})
 				prop = "trail"
 			}
 			name := step[1]
@@ -444,6 +455,9 @@ func (f *fieldSession) chapterFrame(d storyDef, step int, frame *fieldFrame) {
 		text = d.Steps[step-1][2]
 	}
 	frame.Story = storyCard{Level: 1, ID: d.ID, Name: d.chapterTitle(step), Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
+	if step == sentinel || f.earlyStoryPatrol(d, step) {
+		frame.Story.Level = storyPatrolLevel(step)
+	}
 	if f.earlyStoryPatrol(d, step) {
 		if wait := f.patrolReturn(d.stepID(step)); wait != "" {
 			frame.Story.Description += " " + frame.Story.Objective

@@ -131,6 +131,8 @@ func (f *fieldSession) enemyDrop(p lootPile) string {
 	id := f.drop(p)
 	if id != "" {
 		f.Progress.Message += " • Loot the body"
+	} else {
+		f.Progress.Message += " • No loot"
 	}
 	return id
 }

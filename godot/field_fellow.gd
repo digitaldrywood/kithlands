@@ -8,6 +8,7 @@ var _fill := ColorRect.new()
 var _ring := MeshInstance3D.new()
 var _mat := StandardMaterial3D.new()
 var _spot: Dictionary = {}
+var _ring_id := ""
 var _paused := false
 var _guide: Dictionary = {}
 var _supplies: Array[MeshInstance3D] = []
@@ -74,7 +75,9 @@ func refresh(data: Dictionary, indoors: bool) -> void:
 	_ring.visible = show_cue
 	if not show_cue:
 		return
-	_ring.position = _spot.get(data.story.action.trim_prefix("use:"), Vector3.ZERO)
+	_ring_id = data.story.action.trim_prefix("use:")
+	_ring.visible = _spot.has(_ring_id)
+	_ring.position = _spot.get(_ring_id, Vector3.ZERO)
 	var size := get_viewport().get_visible_rect().size
 	var active: bool = _guide.get("ready", false)
 	var tone := Color("8bffc9") if active else Color("ffe5a0")
@@ -190,6 +193,12 @@ func _station_available(camera: Camera3D, available: Variant) -> bool:
 
 
 func pick_station(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> String:
+	if _ring.is_visible_in_tree() and available and _ring_id in available:
+		var center := _ring.global_position
+		var plane := Plane(Vector3.UP, center.y)
+		var hit = plane.intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+		if hit != null and center.distance_to(hit) <= _ring.scale.x * (.99 if touch else .87):
+			return _ring_id
 	if not _station_available(camera, available):
 		return ""
 	var bounds := _bench.global_transform * _bench.get_aabb()

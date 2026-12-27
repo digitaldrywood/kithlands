@@ -173,6 +173,7 @@ type foeSpec struct {
 	Name, Monster, Cast, Release    string
 	HP, Power, XP, Gold             int
 	GoldEvery, GoldMultiplier       int
+	GoldPiles                       int
 	OrdinaryGearPercent             int
 	Aggro, Speed, Interval, Respawn float64
 	Boss                            bool
@@ -260,8 +261,9 @@ type fieldRules struct {
 	Mastery         masteryRules
 	Ancestry        map[string]ancestralSkill
 	Origin          struct {
-		Health, Damage float64
-		GuardianHP     int
+		Health         float64
+		MinimumHP      [3]int
+		Damage         [3]float64
 		Warning, Clear string
 	}
 	Traits map[string]struct {

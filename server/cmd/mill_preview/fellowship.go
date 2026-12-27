@@ -373,7 +373,7 @@ func (path fellowPath) conclusion() string {
 
 func (path fellowPath) preview() string {
 	if path.Extra > 0 {
-		return "Gather two materials · " + path.Stops[0].Action
+		return path.Stops[0].Action + " · Gather two materials later"
 	}
 	return path.Stops[0].Action
 }
@@ -705,7 +705,8 @@ func (f *fieldSession) visitFellow(site fieldSite) {
 		}
 	case "pulse":
 		if r.Seconds < guideSignalStart {
-			f.Progress.Message = "Wait for the signal, then interact again."
+			f.pending = site.ID
+			f.Progress.Message = "Stay here. Your action will finish at the signal."
 			return
 		}
 	case "retry":
@@ -889,7 +890,22 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 		card.Station = kind
 		card.Pickup = fellowID(d.ID, pickup)
 	}
-	card.Cue = map[string]string{"lead": "Escort your companion to the marker", "care": "Stand still while working", "retry": "Interact to restart the timer"}[s.Mode]
+	destination := fellowID(d.ID, s.At)
+	near := f.near(f.place(destination))
+	waiting := near && f.pending == destination
+	switch s.Mode {
+	case "lead":
+		card.Cue = "Lead the way · Walk to the ring"
+		if waiting {
+			card.Cue = "Stay at the ring · Waiting for your guide"
+		} else if near {
+			card.Cue = "Click the ring to finish this step"
+		}
+	case "care":
+		card.Cue = "Click the ring and stand still"
+	case "retry":
+		card.Cue = "Click the ring to restart the timer"
+	}
 	if s.Mode == "collect" {
 		for i, source := range s.Sources {
 			if r.Collected&(1<<i) == 0 {
@@ -901,24 +917,33 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 			card.Cue = "Materials 1/2 · One left"
 		}
 	} else if r.Collected == 3 {
-		card.Cue = "Materials 2/2 · Ready to work"
+		card.Cue = "Materials 2/2 · Click the ring and stand still"
+	}
+	if !near && (s.Mode == "care" || s.Mode == "retry") {
+		card.Cue = "Walk to the ring, then click it"
 	}
 	if s.Mode == "rush" {
 		card.TimeLeft, card.Window = r.Seconds, max(r.Seconds, r.Deadline)
-		card.Cue = fmt.Sprintf("%.0f s left", math.Ceil(r.Seconds))
+		card.Cue = fmt.Sprintf("Run to the ring · %.0f s left", math.Ceil(r.Seconds))
+		if near {
+			card.Cue = fmt.Sprintf("Click the ring · %.0f s left", math.Ceil(r.Seconds))
+		}
 	}
 	if s.Mode == "pulse" {
 		card.Ready = r.Seconds >= guideSignalStart
 		if card.Ready {
 			card.TimeLeft, card.Window = guideSignalCycle-r.Seconds, guideSignalCycle-guideSignalStart
-			cue := "Signal open"
-			if f.near(f.place(fellowID(d.ID, s.At))) {
-				cue = "Interact now"
-			}
-			card.Cue = fmt.Sprintf("%s · %.1f s", cue, math.Ceil(card.TimeLeft*10)/10)
+			card.Cue = fmt.Sprintf("Click the ring now · %.1f s", math.Ceil(card.TimeLeft*10)/10)
 		} else {
 			card.TimeLeft, card.Window = guideSignalStart-r.Seconds, guideSignalStart
-			card.Cue = fmt.Sprintf("Signal in %.0f s", math.Ceil(card.TimeLeft))
+			card.Cue = "Click the ring to wait for the signal"
+			if waiting {
+				card.Cue = fmt.Sprintf("Stay still · Finishes in %.1f s", math.Ceil(card.TimeLeft*10)/10)
+			}
+		}
+		if !near {
+			card.Cue = "Walk to the ring, then click it"
+			card.Window, card.TimeLeft = 0, 0
 		}
 	}
 	desc := v.Clue
@@ -939,7 +964,7 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 		ID: d.ID, Level: v.Level, Name: v.Title,
 		Description: path.Label + " · " + desc,
 		Objective:   checkpoint.Recap, Progress: checkpoint.Progress,
-		Action: "use:" + fellowID(d.ID, s.At), Label: "Track objective",
+		Action: "use:" + destination, Label: "Track objective",
 	}
 	if r.Pending {
 		card.Ready = true

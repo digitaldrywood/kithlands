@@ -1310,7 +1310,7 @@ func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guard
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if f.Visiting == "" && strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
-		power = int(float64(power) * f.rules.Origin.Damage)
+		power = int(float64(power) * f.rules.Origin.Damage[e.Level-1])
 	}
 	absorb := normalAbsorb(m.ArmorAbsorb + armor)
 	cover := f.crewCover(e, victim)

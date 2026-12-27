@@ -199,6 +199,21 @@ func _run() -> void:
 	_check(not lights.shortcut_marker(key), "Missing pile showed a cue")
 	key.free()
 	var pixel := camera.unproject_position(Vector3(1, .5, 0))
+	var actor := preload("res://field_actor.gd").new()
+	root.add_child(actor)
+	actor.spawn({"id": "foe", "kind": "slime", "x": 1., "z": 0., "hp": 3, "name": "Jelly", "level": 1, "cast": ""}, true)
+	actor.set_process(false)
+	actor.badge.hide()
+	const Pick := preload("res://field_pick.gd")
+	for touch in [false, true]:
+		actor.global_position = Vector3(1., .5 - actor.anchor_height * .5, 0.)
+		var chest := actor.global_position + Vector3.UP * actor.anchor_height * .5
+		var over_loot := not lights.pick(camera, pixel, touch).is_empty()
+		_check(Pick.enemy(camera, [actor], pixel, 1., touch, over_loot) == "foe", "Loot blocked a direct enemy click")
+		actor.global_position = camera.project_position(pixel + Vector2(27, 0), -camera.to_local(chest).z) - Vector3.UP * actor.anchor_height * .5
+		_check(Pick.enemy(camera, [actor], pixel, 1., touch) == "foe", "Loose targeting missed a nearby enemy")
+		_check(Pick.enemy(camera, [actor], pixel, 1., touch, over_loot) == "", "Enemy click padding stole a loot pickup")
+	actor.free()
 	var current := ""
 	for id in ["jelly", "rat", "jelly"]:
 		current = lights.pick(camera, pixel, true, current)

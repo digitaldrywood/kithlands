@@ -196,6 +196,42 @@ func TestGuideClockAfterLoading(t *testing.T) {
 	t.Fatal("missing delivery")
 }
 
+func TestGuideSignalWait(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	d := f.story("alden")
+	path := d.Fellow.Paths[1]
+	r := &fellowshipRun{Guide: d.Fellow.home, Path: 1, Gather: true}
+	f.Fellows = map[string]*fellowshipRun{d.ID: r}
+	site := f.place(fellowID(d.ID, path.Stops[0].At))
+	f.warp(d.Fellow.home)
+	if card := f.frame(false).Fellow; card.Window != 0 || !strings.Contains(card.Cue, "Walk to the ring") {
+		t.Fatal("timing prompt before arrival", card)
+	}
+	f.warp(site.point)
+	f.Foes = nil
+	for _, cancel := range []bool{true, false} {
+		v := pulse(f, fieldCommand{Action: "use:" + site.ID})
+		if f.pending != site.ID || r.Stage != 0 || !strings.Contains(v.Fellow.Cue, "Stay still") {
+			t.Fatal("missing signal wait", f.pending, r.Stage, v.Fellow, v.Message, v.Combat)
+		}
+		if cancel {
+			pulse(f, fieldCommand{DX: .2})
+			for range 60 {
+				pulse(f, fieldCommand{})
+			}
+			if f.pending != "" || r.Stage != 0 {
+				t.Fatal("movement did not cancel the wait")
+			}
+		}
+	}
+	waitFor(t, f, func() bool { return r.Stage == 1 })
+	v := f.frame(false)
+	if f.pending != "" || v.Story.Objective != path.Stops[1].Action || !strings.Contains(v.Fellow.Cue, "Lead the way") {
+		t.Fatal("signal did not advance once", f.pending, v.Story, v.Fellow)
+	}
+}
+
 func TestGuideClocks(t *testing.T) {
 	f := fresh(t)
 	f.storyAction("story:alden")
@@ -232,7 +268,7 @@ func TestGuideClocks(t *testing.T) {
 			seen++
 			f.startLeg(r, stop)
 			f.escort(guideSignalStart)
-			if card := f.frame(false).Fellow; !card.Ready || card.TimeLeft != card.Window || strings.Contains(card.Cue, "Interact now") {
+			if card := f.frame(false).Fellow; !card.Ready || card.Window != 0 || !strings.Contains(card.Cue, "Walk to the ring") {
 				t.Fatal("distant signal", card)
 			}
 			f.warp(f.place(fellowID(d.ID, stop.At)).point)
@@ -240,7 +276,7 @@ func TestGuideClocks(t *testing.T) {
 			f.escort(1)
 			f.Foes[0].Chasing = false
 			f.escort(2)
-			if card := f.frame(false).Fellow; !card.Ready || card.TimeLeft != .5 || !strings.Contains(card.Cue, "Interact now") {
+			if card := f.frame(false).Fellow; !card.Ready || card.TimeLeft != .5 || !strings.Contains(card.Cue, "Click the ring now") {
 				t.Fatal("local signal", card)
 			}
 			f.escort(.5)
