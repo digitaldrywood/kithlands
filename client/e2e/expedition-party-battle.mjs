@@ -24,7 +24,8 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
-const chain = process.argv.includes("--chain");
+const doubleCircle = process.argv.includes("--double-circle");
+const chain = doubleCircle || process.argv.includes("--chain");
 const ripple = process.argv.includes("--ripple");
 const refund = process.argv.includes("--refund");
 if (refund) assert(chain && ripple);
@@ -333,6 +334,15 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   stdio: "inherit",
 });
 const reaction = process.argv.includes("--reaction");
+if (doubleCircle) {
+  assert.equal(fixture, "TestImpactChainFixture");
+  assert(!lastChance && !ripple && !reaction && !combatFrames);
+  assert(!process.argv.includes("--break-chain"));
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.Foes.find((e) => e.id === "lock_captain").aoe_x -= 0.8;
+  state.Foes.find((e) => e.id === "lock_scribe").aoe_x += 0.8;
+  writeFileSync(save, JSON.stringify(state));
+}
 if (reaction) {
   const state = JSON.parse(readFileSync(save, "utf8"));
   state.Leader = 1;
@@ -924,6 +934,15 @@ try {
     };
     if (chain) {
       const hero = f.party[0];
+      if (doubleCircle) {
+        entry.rings = f.enemies
+          .filter((e) => e.remaining > 0 && e.impact_slots & (1 << f.leader))
+          .map(({ id, aoe_x, aoe_z, radius }) => [id, aoe_x, aoe_z, radius]);
+        entry.impact = hero.impact;
+        entry.position = [hero.x, hero.z];
+        entry.dodgeExit = hero.dodge_exit;
+        entry.exposed = f.incoming?.exposed_slots;
+      }
       if (healDeadline) entry.autoHeal = hero.auto_heal_in;
       if (lastChance) {
         entry.dodgeExit = f.party[f.leader].dodge_exit;
@@ -1585,7 +1604,28 @@ try {
     assert.equal(opening.chain.total, opening.chain.hp);
     assert(opening.chain.next > 0 && opening.chain.next < opening.chain.hp);
     assert(!opening.chain.lethal);
-    if (process.argv.includes("--break-chain")) {
+    if (doubleCircle) {
+      const frame = await waitFor((f) => f.impact < 1.8);
+      assert.equal(frame.leader, 0);
+      assert.equal(frame.incoming, "lock_captain");
+      assert(frame.exposed & 1);
+      assert.equal(frame.rings.length, 2);
+      assert.notEqual(frame.rings[0][1], frame.rings[1][1]);
+      const { x, z } = frame.dodgeExit;
+      const [px, pz] = frame.position;
+      for (const [, cx, cz, radius] of frame.rings) {
+        assert(Math.hypot(px - cx, pz - cz) < radius);
+        assert(Math.hypot(x - cx, z - cz) > radius);
+      }
+      const distance = Math.hypot(x - px, z - pz).toFixed(1);
+      await page.screenshot({ path: join(dir, "overlap.png") });
+      const captured = trace.at(-1);
+      await waitFor(() => trace.at(-1) !== captured);
+      assert.deepEqual(trace.at(-1).rings, frame.rings);
+      assert.deepEqual(trace.at(-1).dodgeExit, frame.dodgeExit);
+      assert.deepEqual(errors, []);
+      console.log(`PASS · inspect Clear both circles ${distance} m`);
+    } else if (process.argv.includes("--break-chain")) {
       assert.equal(opening.focus, "lock_scribe");
       assert.equal(opening.incoming, "lock_captain");
       const readyBy = Date.now() + 60000;
