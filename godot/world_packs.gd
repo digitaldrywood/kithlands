@@ -171,6 +171,8 @@ func _joined(id: String, success: bool) -> void:
 		return
 	if success:
 		assembling.erase(id)
+		if id == "region" and not assembling.is_empty():
+			_stage_vale(pending)
 	else:
 		assembling[id] = false
 	_check_ready()
@@ -382,16 +384,16 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		_download()
 	else:
 		_check_ready()
-		if (
-			key.is_empty() and not game.booted and not game.founding
-			and data.has("world") and not assembling.has("region")
-			and (not assembling.has("alden") or not map.get("vault", []).is_empty())
-		):
+		if not assembling.has("region"):
 			_stage_vale(data)
 	return true
 
 
 func _stage_vale(frame: Dictionary) -> void:
+	if not key.is_empty() or game.booted or game.founding or not frame.has("world"):
+		return
+	if assembling.has("alden") and frame.world.get("vault", []).is_empty():
+		return
 	# Let HTTPRequest dispatch Fetch before synchronous scene construction.
 	# A cache hit, a failed response or leaving the tree cancels this work.
 	message.text = "Preparing the valley and company…"

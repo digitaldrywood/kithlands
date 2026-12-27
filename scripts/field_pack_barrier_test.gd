@@ -142,29 +142,35 @@ func _run() -> void:
 		assert(not packs.visible and packs.pending.is_empty() and packs.assembling.is_empty())
 	# Keep a pending company frozen even when core scenery finishes early.
 	# A superseding frame may have identical contents but a different identity.
-	for order in ["slow", "failed", "replaced", "fast"]:
-		var frame := {"world": {"id": order}}
+	for order in ["slow", "failed", "replaced", "fast", "cold", "old_map", "homeland", "return"]:
+		game.booted = order == "return"
+		packs.key = "rook" if order == "homeland" else ""
+		var frame := {"world": {"id": order, "vault": [] if order == "old_map" else [{}]}}
 		game.received.clear()
 		game.prepared.clear()
 		game.link.set_process(false)
 		packs.pending = frame
-		packs.assembling = {"a": true, "b": true}
+		packs.assembling = {"alden": true, "b": true}
 		packs.retry.hide()
 		packs.show()
-		packs._stage_vale(frame)
+		if order == "slow":
+			packs._stage_vale(frame)
+		else:
+			packs.assembling.region = true
+			packs._joined("region", true)
 		if order == "failed":
-			packs._joined("a", false)
+			packs._joined("alden", false)
 		elif order == "replaced":
 			packs.pending = frame.duplicate(true)
 		elif order == "fast":
-			packs._joined("a", true)
+			packs._joined("alden", true)
 			packs._joined("b", true)
 		await create_timer(0.15).timeout
-		assert(game.prepared == ([frame.world] if order == "slow" else []))
+		assert(game.prepared == ([frame.world] if order in ["slow", "cold"] else []))
 		if order != "fast":
 			assert(game.received.is_empty() and not game.link.is_processing())
 			if order != "failed":
-				packs._joined("a", true)
+				packs._joined("alden", true)
 			packs._joined("b", true)
 			if order == "failed":
 				assert(packs.retry.visible and game.received.is_empty())

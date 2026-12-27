@@ -9,7 +9,7 @@ const display = shell.slice(shell.indexOf("const arrival ="), shell.indexOf("let
 const site = "http://localhost:9000";
 const region = site + "/packs/test.zip";
 
-function load(mode = "ready") {
+function load(mode = "ready", origin = "") {
   let observer, timer, worker, terminated = 0;
   const reads = [], direct = [], deadlines = [], preloads = [];
   const ui = {
@@ -94,7 +94,7 @@ function load(mode = "ready") {
     PerformanceObserver: Monitor, URL, Blob, Response, TransformStream,
   };
   env.window = env;
-  const code = loader.replace("returningPlayer = false", "returningPlayer = " + (mode !== "new")).replace("regionHash = ''", "regionHash = 'test'").replace("founderHash = ''", "founderHash = 'founder'");
+  const code = loader.replace("returningPlayer = false", "returningPlayer = " + (mode !== "new")).replace("regionHash = ''", "regionHash = 'test'").replace("founderHash = ''", "founderHash = 'founder'").replace("arrivalOrigin = ''", "arrivalOrigin = " + JSON.stringify(origin));
   runInNewContext(code + display + '\nprepareRegion("game", "game.pck"); window.done = () => { started = true; }', env);
   return {
     env, direct, reads, deadlines, ui, preloads,
@@ -151,6 +151,29 @@ test("cold landscape progress reflects actual bytes and waits for the party befo
   app.env.done();
   await (await app.get()).text();
   assert.equal(message.textContent, "Drawing the world…");
+});
+
+test("a cold Vale party shares one bounded wait for the landscape", async () => {
+  for (const release of ["complete", "deadline"]) {
+    const app = load("stream", "vale");
+    app.core();
+    await Promise.resolve();
+    app.data();
+    await new Promise(setImmediate);
+    const map = app.get();
+    const rigs = ["alden", "rook", "mira"].map((id) => site + "/packs/" + id + ".zip");
+    const party = rigs.map((url) => app.env.fetch(url, { method: "GET" }));
+    assert.deepEqual(app.direct, []);
+    assert.deepEqual(app.deadlines, [10000, 30000, 1400]);
+    if (release === "complete") app.finish();
+    else app.timeout();
+    await new Promise(setImmediate);
+    assert.deepEqual(app.direct, rigs.map((url) => [url, undefined]));
+    if (release === "deadline") app.finish();
+    assert.equal((await (await map).arrayBuffer()).byteLength, 524288);
+    for (const response of party) assert.equal(await (await response).text(), "normal");
+    assert.deepEqual(app.reads, [region]);
+  }
 });
 
 test("direct streams report known sizes and leave timeout instructions intact", async () => {

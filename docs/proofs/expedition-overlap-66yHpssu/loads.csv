@@ -1,0 +1,11 @@
+party,version,visit,reveal_ms,handoff_ms,bytes_before_reveal
+trio,before,cold,17596,18143,31005061
+trio,before,reload,6738,7185,150349
+trio,repeat,cold,17189,17715,31005061
+trio,repeat,reload,6447,6905,150479
+trio,after,cold,16063,16594,31005529
+trio,after,reload,6615,7169,150900
+solo,before,cold,17077,17681,28523908
+solo,before,reload,6842,7380,141250
+solo,after,cold,15927,16461,28524376
+solo,after,reload,6680,7220,141779

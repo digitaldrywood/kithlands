@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Loading the valley alongside the party
+
+On cold returns to Kingfisher Vale, hero requests wait for the terrain download for up to 1.4 seconds. Godot can now build the valley while the heroes arrive. The party remains hidden until everyone is ready. Cached returns, other regions and retries bypass the delay. The engine skips early construction on failed and superseded requests.
+
+I compared the [old party arrival](proofs/expedition-overlap-66yHpssu/trio-before.webp) and [new arrival](proofs/expedition-overlap-66yHpssu/trio-after.webp), plus the [solo ferry before](proofs/expedition-overlap-66yHpssu/solo-before.webp) and [after](proofs/expedition-overlap-66yHpssu/solo-after.webp). The scenes matched. In [headless Chrome at 20 Mbps and 60 ms latency](proofs/expedition-overlap-66yHpssu/loads.csv) the trio improved from 17.19–17.60 to 16.06 seconds and the solo save from 17.08 to 15.93 seconds. Reloads still took 6.45–6.84 seconds. These are individual runs on an isolated build, not physical tablet measurements.
+
+The barrier and retry checks passed with godot --headless --path godot --script "$PWD/scripts/field_pack_barrier_test.gd" --quit-after 380 and node --test scripts/expedition_{region,shaders}_test.mjs.
+
 ## December 27 · Android portrait play
 
 The Android export now uses [Godot sensor orientation](https://docs.godotengine.org/en/stable/classes/class_displayserver.html#enum-displayserver-screenorientation) and checks the signed manifest for fullUser (13). The previous build requested landscape (0). Mac and web project settings are unchanged.
