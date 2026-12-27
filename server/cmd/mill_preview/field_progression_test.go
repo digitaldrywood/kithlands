@@ -151,6 +151,19 @@ func TestValePatrolExceptions(t *testing.T) {
 	check(f.foe("watch"), 19, 8)
 }
 
+func TestOriginStoryProtection(t *testing.T) {
+	f := fresh(t)
+	pulse(f, fieldCommand{Action: "story:alden"})
+	bat := f.foe(f.story("alden").stepID(1))
+	for _, heavy := range []bool{false, true} {
+		got := f.incomingDamage(bat, tank, 10, heavy, false)
+		want := f.incomingDamage(f.foe("mill_bat"), tank, 6, heavy, false)
+		if got != want {
+			t.Fatalf("starter heavy=%t took %d, want %d", heavy, got, want)
+		}
+	}
+}
+
 func TestHomelandPatrolXP(t *testing.T) {
 	for i, share := range []int{7, 5, 4} {
 		f := fresh(t)
@@ -168,6 +181,13 @@ func TestHomelandPatrolXP(t *testing.T) {
 		bat := f.foe(d.stepID(1))
 		if bat.Level != 1 || bat.MaxHP != 35 || f.Progress.Size != i+1 {
 			t.Fatal("unexpected homeland encounter", bat, f.Lineup)
+		}
+		for _, heavy := range []bool{false, true} {
+			got := f.incomingDamage(bat, tank, 10, heavy, false)
+			want := f.incomingDamage(f.foe("mill_bat"), tank, 10, heavy, false)
+			if got != want {
+				t.Fatalf("returning party size %d heavy=%t took %d, want %d", i+1, heavy, got, want)
+			}
 		}
 		f.Target = bat.ID
 		if view := f.frame(false).Focus; view == nil || view.KillXP != share {
@@ -449,6 +469,12 @@ func TestHomelandDamageAcrossVisits(t *testing.T) {
 	for _, heavy := range []bool{false, true} {
 		first, later := damage(guardian, &homeTeam{}, heavy), damage(guardian, nil, heavy)
 		vale := damage(bat, nil, heavy)
+		f.Visiting = "alden"
+		visit := damage(guardian, nil, heavy)
+		f.Visiting = ""
+		if visit != vale {
+			t.Fatalf("return visit inherited starter damage %d, want %d", visit, vale)
+		}
 		f.Contract = &contractRun{Backup: [2]foeState{*guardian, *bat}}
 		contract := damage(guardian, nil, heavy)
 		f.Contract = nil

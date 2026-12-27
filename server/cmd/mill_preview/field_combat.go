@@ -1309,7 +1309,7 @@ func (f *fieldSession) incomingDamage(e *foeState, victim, power int, heavy, gua
 func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guarded bool, balance *talentFractions) int {
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
-	if strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
+	if f.Visiting == "" && strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
 		power = int(float64(power) * f.rules.Origin.Damage)
 	}
 	absorb := normalAbsorb(m.ArmorAbsorb + armor)

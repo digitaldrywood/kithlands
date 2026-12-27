@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Returning to a homeland
+
+Visiting a completed homeland kept the starter chapter’s 40% damage reduction. The level 1 Sluice Bat still has 35 HP for a returning solo hero, duo or trio. Its test attack with 10 power now deals 9 damage after armor instead of 5. New chapters retain the reduction. The normal hit and heavy attack share the same calculation with the warning preview.
+
+From server run KITHLANDS_FERRY_TRIOS=1 KITHLANDS_FERRY_SAVINGS=1 go test ./cmd/mill_preview -count=1 -timeout 55m -run '^Test(OriginStoryProtection|Homeland.*|VisitGuide.*|OriginOpening|FirstPartyCrossing|FerryTrios)$' -v. Eighteen tests passed including six approaches and all 27 default trios on seed 2048. The moving and active parties recorded no knockdowns. Basic attacks with companions resulted in 17 knockdowns and two wipes across 27 teams before everyone eventually cleared. The landing is outside the homelands and serves as a regression check. A separate test also verified actual guardian damage during visits.
+
 ## December 26 · Fewer dungeon loot stops
 
 Seven ordinary Ninth Lock and Reckoning patrols used to leave coins on every kill. Across 10,000 consecutive wins per enemy on seed 85481, coin drops fell to 2,500 and the total gold stayed the same for each enemy. The Oath collector left 2,823 loot piles including 278 gear pieces. Each of the other six left 2,718 piles including 138 gear pieces, down from 278. The same seed and win sequence were reused for comparison. Short mixed fights can vary. The six creatures use 1.5% gear odds and the collector uses 3%. Existing corpses, contract rewards and bosses are unchanged.
