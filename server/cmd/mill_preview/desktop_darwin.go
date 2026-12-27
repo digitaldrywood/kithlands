@@ -63,7 +63,11 @@ func desktop() error {
 			return err
 		}
 		if smoke {
-			defer os.RemoveAll(profile)
+			defer func() {
+				if cleanupErr := os.RemoveAll(profile); cleanupErr != nil {
+					log.Printf("Could not remove temporary desktop profile: %v", cleanupErr)
+				}
+			}()
 		} else {
 			log.Printf("Separate desktop QA profile %s", profile)
 		}
