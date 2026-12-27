@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Leading the wolf fight
+
+[The ordered pair results](proofs/expedition-wolf-pairs-GDb7X94H/results.csv) cover 54 default pairings from recruitment through Elin’s quest. The first attempt to save a combo for the wolf staggered it in 50 fights. Fenn with Rook, Oren with Rook, Fenn with Kest and Mira with Kest missed the heal. In the Fenn and Rook trace a wall blocked Mend, then automatic healing filled the gap.
+
+In the revised wolf run, Surge pairs led with the damage dealer. All pairs checked for an opening every 0.4 seconds during the chase until they could act. All 54 staggered the wolf once. Across the 54 fights the wolf landed 49 hits for 285 HP lost, compared with 95 hits for 771 HP when spending the combo early and 104 for 841 HP with basic attacks. No one fell in any mode. These are scripted outcomes on seed 2048, including both recruitment orders. They show a benefit for timing the combo but do not establish how easy the fight feels to a player. No combat rules changed.
+
+From server run GOMAXPROCS=3 KITHLANDS_FIRST_PAIRS=1 go test -count=1 -timeout=25m -parallel=3 -v -run '^TestFirstPartyPairs$|^TestSecondLanternRecruitment$' ./cmd/mill_preview. Both tests passed. The in-app panel on 23419 showed Rowan and Rook at Warden Elin with the quest offer on build 26466. The original campaign on 19728 remained separate.
+
 ## December 27 · Preparing all nine homelands
 
 Alden’s arrival on 26464 linked 345 programs for 273 checks. His region shared just 207 preselected programs with Fenn and Rook. The 26466 archive has 409 unique programs, uses 134,303 compressed bytes and prepares the matching set of 225–269 for each homeland. Other lands retain the 207 fallback. The local cache now checks the saved homeland as well as the engine and game build. A regression test reproduced the wrong cache hit after switching saves.

@@ -139,7 +139,7 @@ func TestFirstPartyPairs(t *testing.T) {
 				}
 				p.questReply(q.ID, "accept")
 				p.checkpoint("First pair")
-				for _, mode := range []string{"basic", "combo"} {
+				for _, mode := range []string{"basic", "combo", "wolf"} {
 					t.Run(mode, func(t *testing.T) { playWolfLesson(t, p.path, mode) })
 				}
 			})
@@ -235,12 +235,20 @@ func playWolfLesson(t *testing.T, path, mode string) {
 	}
 	turn := func(action string) {
 		idle := 8
-		if action == link.Start {
+		if action == link.Start || mode == "wolf" && foe.Chasing && action == "" {
 			idle = 3
 		}
 		step(fieldCommand{Action: action})
 		for range idle {
 			step(fieldCommand{})
+		}
+	}
+	if mode == "wolf" && link.Start == "mend" {
+		for _, skill := range c.v.Skills {
+			if skill.ID == link.Finish {
+				step(fieldCommand{Leader: &skill.Owner})
+				break
+			}
 		}
 	}
 	for range 120 {
