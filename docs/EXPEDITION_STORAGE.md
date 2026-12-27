@@ -5,7 +5,7 @@ Open **Equipment → Bags & vault**. Choose a hero from the list. At camp the li
 - **Worn** shows equipped gear. It takes no bag space.
 - **Pack** holds four spares for that hero at first. They stay with the hero and cannot be sold or salvaged.
 - **Bag** starts with twelve shared gear slots. **Auto-pack** moves unlocked, compatible spares to eligible heroes, starting with higher-level gear and then higher-value pieces. It leaves worn gear alone and skips any slot already represented in the hero’s pack.
-- **Vault** is the company’s shared store at camp. Choose **Store** in Bag or Pack. In Vault, choose **To bag** for the company or **To pack** for the selected hero. Choose a different hero if the piece says **No fit**. Vault gear keeps its enhancements and lock but grants no combat bonuses. Other adventure saves have their own vaults.
+- **Vault** holds shared gear for this adventure. Visit **The Blue Kettle**, **Sailcloth Quay**, or **Cinder Yard** outside combat to access it. Choose **Store** in Bag or Pack. In Vault, choose **To bag** for the company or **To pack** for the selected hero. Choose a different hero if the piece says **No fit**. Vault gear keeps its enhancements and lock but grants no combat bonuses. Other adventure saves have their own vaults.
 
 Press **B** for three shortcuts. **Auto · by use** sorts the list.
 **Auto-pack** moves existing spares. **Bag first** is the default for
@@ -99,7 +99,7 @@ pack when the filter accepts the piece, there is room and that slot has no spare
 in the confirmation. If the slot is taken or the pack is full, the reward
 stays locked in the company bag, even above capacity. This keeps it safe
 from Auto-pack, sale and salvage. Existing saves keep their original gear
-assignments. You can move extra pieces to the vault at camp.
+assignments. To make room, take spare gear to any of the three kingdom vaults and choose **Store**.
 
 [See stacks, automatic assignment and delivery examples](proofs/expedition-packs-osfp7i/README.md).
 
@@ -121,7 +121,7 @@ Choose **Pack** or **Bag**, then **Expand**. The confirmation names the selected
 
 [Storage rules](../shared/field_storage.json) define capacities, costs, profession levels and materials. [Go](../server/cmd/mill_preview/field_storage.go) keeps the vault and tiers in the current save’s field bank. It validates ownership, combat, location, proficiency, price, station, ingredients and the expected tier before moving an item or spending anything. No save conversion is required.
 
-Frames expose `storage.packs` keyed by hero ID or `company`, with used slots, capacity and tier. The normal fitting request adds next offers for the selected hero and company. It includes the full vault only at camp. The [equipment panel](../godot/personal_packs.gd) waits for a confirmed snapshot.
+Frames expose `storage.packs` keyed by hero ID or `company`, with used slots, capacity and tier. The normal fitting request adds next offers for the selected hero and company. The server lists vault locations in `storage.vault_sites` and includes the vault contents only when `storage.accessible` is true. The [equipment panel](../godot/personal_packs.gd) waits for a confirmed snapshot.
 
 | Action | Command |
 | --- | --- |

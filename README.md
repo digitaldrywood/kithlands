@@ -454,9 +454,8 @@ changing the spray width and see how the pattern changes at soil level.
   boots. Both can carry a helmet. Where would you put a new helmet and
   boots? [Watch Auto-pack solve it](docs/proofs/expedition-packing-wNZkHIZi/README.md),
   then look for `matchSpares` in `server/cmd/mill_preview/field_storage.go`.
-- Select **Expand** to buy more room from a merchant or craft a bag upgrade
-  with Weaving. At camp, **Store** puts a piece in the [company vault](docs/EXPEDITION_STORAGE.md)
-  so another hero in the same adventure can take it.
+- Select **Expand** to buy more room from a merchant or craft a bag upgrade with Weaving.
+- To use the [company vault](docs/EXPEDITION_STORAGE.md), visit **The Blue Kettle**, **Sailcloth Quay**, or **Cinder Yard** outside combat. Press **I → Bags & vault**, open **Bag** or **Pack**, and choose **Store**. Another hero in the same adventure can withdraw the gear at any of the three locations.
 - At a merchant, open **Trade → Sell**. Bulk sales leave enough materials for accepted deliveries and crafting orders, even for heroes back at camp. **Sell one** still lets you spend that stock. Check **Journal → Bonds** to see what a reserve hero needs.
 - At the workbench, check the recipe for quest materials before crafting. **Craft ×3** uses three batches and leaves supplies for other orders. You can still craft a single batch when it would leave you short. Pin a quest to choose which active order gets filled first.
 - Press **K → Trades** at a rest area. Pick up to two primary trades per hero.
