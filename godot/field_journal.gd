@@ -55,16 +55,13 @@ const NOTES := [
 		"Build a company",
 		"Recruit, equip and lead",
 		(
-			"R opens the roster. C shows character sheets. F1 to F3 change leaders. Press"
-			+ " T for party orders or Shift+F to change formation."
+			"R roster · C gear · P spells · N talents"
+			+ "\nF1–F3 lead · T orders · Shift+F formation"
 		),
+		"Tap the bag for Roster or Party. Tap a portrait to switch leaders.",
 		(
-			"Tap the bag to open your roster or party. Tap a portrait to lead with that"
-			+ " hero. Choose Orders when companions join."
-		),
-		(
-			"Play each recruit’s story to unlock them. Choose a front-line defender,"
-			+ " damage dealer and healer. Press P for the spellbook or N for talents. Both are on the Party page."
+			"You can add a third hero during The second lantern. Choose Add hero at camp or an inn."
+			+ " Finish their solo story. Bring one Tank, one DPS and one Healer."
 		)
 	],
 	[
@@ -95,12 +92,11 @@ const NOTES := [
 		"coffer",
 		"Collect your loot",
 		"Gold sparks",
-		"Press {loot} to inspect loot. Shift-click or press Shift+{loot} to take one nearby pile.",
-		"Tap a fallen enemy or pouch with gold sparks to inspect it.",
+		"Click a body or pouch with gold sparks, or press {loot}. Shift-click or press Shift+{loot} to take one nearby pile.",
+		"Tap a fallen enemy or pouch with gold sparks.",
 		(
-			"Choose i to compare gear or check crafting uses. Select a row to take it."
-			+ " A pouch holds leftovers when the enemy returns. Auto-loot in Bags takes"
-			+ " everything from the body or pouch you select."
+			"Some enemies drop nothing. Auto-loot in Bags takes the pile you select."
+			+ " Otherwise, tap i to inspect or a row to take it. Leftovers stay in a pouch."
 		)
 	],
 	[
