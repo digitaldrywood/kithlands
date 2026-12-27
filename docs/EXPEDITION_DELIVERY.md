@@ -686,7 +686,7 @@ Missing an ingredient? Press K, open a recipe and choose [Track under the ingred
 
 Under Trades, check which gathering skills come with a profession before spending either primary slot. Weaving includes Herbalism. [Oren can spot herbs by ancestry](proofs/expedition-finder-l46Khwgp/ancestry.webp) and still needs training to pick them. Common skills like Fishing take no primary slot. Catch a fish to unlock tracking if your hero cannot already track fish.
 
-Near merchants, open Town mailbox to deliver spare gear instantly to an eligible hero in the same adventure. Company vaults are at the Blue Kettle, Sailcloth Quay and Cinder Yard. A copied adventure has separate storage.
+In any starter town, right-click or tap the [envelope sign](proofs/expedition-post-kBv9gSbs/alden-after.webp) outside the workshop or the [mailbox on the counter](proofs/expedition-post-kBv9gSbs/fenn-after.webp). Choose Mailbox at the merchant to deliver spare gear instantly to an eligible hero in the same adventure. Company vaults are at the Blue Kettle, Sailcloth Quay and Cinder Yard. A copied adventure has separate storage.
 
 On a wipe, Esc or F8 opens Adventures without losing recovery progress. Choose Release spirit for a run back. Follow the arrow or use Walk to body, then Reclaim body. You have five seconds to move before enemies notice you. Targeting, skills and interactions end protection early. Revive at graveyard restores the party immediately with 20% less damage for 60 seconds. Contracts, rescues, drills and disconnected routes still use their original recovery rules.
 

@@ -584,6 +584,32 @@ func _check_net(region: REGION, net: String, hz: int) -> void:
 	_check(pose.pull == 0., label + " did not settle")
 
 
+func _check_post(id: String, shop: Node3D, camera: Camera3D) -> void:
+	var previous := camera.global_transform
+	var board: AABB = shop.awning.transform * shop.post_sign.transform * shop.post_sign.get_aabb()
+	_check(board.position.x > -4. and board.end.x < -2., id + " post sign blocks door")
+	_check(board.position.z < 4. and board.end.z > 4.9, id + " post bracket misses lintel")
+	var box: AABB = shop.mailbox.transform * shop.mailbox.get_aabb()
+	_check(box.position.y >= 2.483 and box.end.y < 3.12, id + " postbox height")
+	_check(box.position.x >= -1.16 and box.end.x < -.313, id + " postbox overlaps shelf post")
+	var floor := AABB(Vector3(-3., 0., -2.5), Vector3(6., 3.2, 5.))
+	_check(not floor.intersects(shop.mailbox.get_parent().transform * box), id + " postbox above walkway")
+	var porch := shop.to_global(Vector3(0., 0., 7.5))
+	for interior in [false, true]:
+		var target: MeshInstance3D = shop.mailbox if interior else shop.post_sign
+		_check(target.mesh.get_surface_count() == 1 and target.mesh.surface_get_array_index_len(0) <= 1500, id + " mail batch")
+		camera.global_position = shop.to_global(Vector3(0., 4., 7.))
+		shop.follow(shop.global_position if interior else porch)
+		camera.look_at(target.global_position)
+		var mouse := camera.unproject_position(target.global_position)
+		_check(shop.pick_post(camera, mouse, false) == "shop_" + id, id + " post click")
+		_check(shop.pick_post(camera, mouse, true) == "shop_" + id, id + " post touch")
+		_check(shop.pick_post(camera, Vector2.ZERO, true) == "", id + " mail steals ground taps")
+		_check(shop.post_sign.is_visible_in_tree() != interior, id + " post cutaway")
+	shop.follow(porch)
+	camera.global_transform = previous
+
+
 func _check_storefront(id: String, cloth: MeshInstance3D) -> void:
 	var emblem := cloth.get_node_or_null("TradeSign") as MeshInstance3D
 	_check(emblem != null, id + " missing trade sign")
@@ -1123,6 +1149,7 @@ func _run() -> void:
 			var vent := roof.get_node_or_null(id + "Vent") as MeshInstance3D
 			if house == region._workshop:
 				_check_storefront(id, house.awning)
+				_check_post(id, house, camera)
 				_check(vent != null and vent.material_override == materials.ExteriorRock, id + " missing exposed workshop fixture")
 				if vent:
 					var vent_box: AABB = roof.transform * vent.transform * vent.get_aabb()

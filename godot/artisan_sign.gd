@@ -45,6 +45,8 @@ static func build(parent: Node3D, kind: String, region: String) -> Node3D:
 		carving._stud(side * .407, -.1, .026)
 	carving._stud(0, -.443, .024)
 	match kind:
+		"mail":
+			carving._letter(Vector3(0, -.1, .064), 1.)
 		"cook":
 			carving._kettle()
 		"forge":
@@ -55,9 +57,26 @@ static func build(parent: Node3D, kind: String, region: String) -> Node3D:
 			carving._spool()
 		_:
 			push_warning("Missing workshop emblem for " + kind)
+	return carving._attach(parent, "PostSign" if kind == "mail" else "TradeSign", region, kind)
+
+
+static func mailbox(parent: Node3D, region: String) -> MeshInstance3D:
+	var carving := new(region)
+	carving.slab(Vector3.ZERO, Vector3(1., .52, .22), ENAMEL[region])
+	for face: float in [-1., 1.]:
+		carving.slab(Vector3(0, .25 * face, 0), Vector3(1.076, .05, .288), BRASS)
+		carving.slab(Vector3(0, .174, .116 * face), Vector3(.71, .06, .02), "191319")
+		carving._letter(Vector3(0, -.044, .11 * face), face)
+	var box := carving._attach(parent, "Mailbox", region, "mail")
+	box.scale = Vector3(.755, .82, 1.)
+	box.position = Vector3(-.732, 2.709, -.24)
+	return box
+
+
+func _attach(parent: Node3D, label: String, region: String, kind: String) -> MeshInstance3D:
 	var emblem := MeshInstance3D.new()
-	emblem.name = "TradeSign"
-	emblem.mesh = carving.finish()
+	emblem.name = label
+	emblem.mesh = finish()
 	if region == "fenn" and kind == "alchemy":
 		var glass := ShaderMaterial.new()
 		glass.shader = Shader.new()
@@ -71,6 +90,13 @@ static func build(parent: Node3D, kind: String, region: String) -> Node3D:
 		emblem.material_override = finish_material
 	parent.add_child(emblem)
 	return emblem
+
+
+func _letter(origin: Vector3, face: float) -> void:
+	slab(origin + Vector3(0, 0, .016 * face), Vector3(.68, .346, .036), IVORY)
+	for side: float in [-1., 1.]:
+		slab(origin + Vector3(.159 * side, .066, .041 * face), Vector3(.368, .039, .02), IRON, 0, side * .5)
+	slab(origin + Vector3(0, -.028, .059 * face), Vector3(.129, .129, .04), "c32b1a", 0, PI / 4)
 
 
 func _mounting() -> void:

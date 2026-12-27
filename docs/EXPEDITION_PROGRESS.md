@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Post at the workshop
+
+All nine starter workshops have an envelope sign and a counter mailbox. Compare [Alden’s old approach](proofs/expedition-post-kBv9gSbs/alden-before.webp) with [the street sign](proofs/expedition-post-kBv9gSbs/alden-after.webp) and [Fenn’s counter](proofs/expedition-post-kBv9gSbs/fenn-before.webp) with [the mailbox](proofs/expedition-post-kBv9gSbs/fenn-after.webp). Selecting either opens the merchant. Choose Mailbox to [send spare gear](proofs/expedition-post-kBv9gSbs/fenn-delivery.webp).
+
+Run godot --headless --path godot --script "$PWD/scripts/field_exterior_test.gd" for mouse and touch targets, counter clearance and 27 roof checks across nine regions. In the isolated 26386 browser test, Alden approached from 7.5 m, Fenn right-clicked the slot and the delivery reached Brin. The street and counter captures used temporary merchant saves.
+
 ## December 26 · Enemy models on approach
 
 Six ordinary enemy models now load within 48 m. At 26 m a missing model stops gameplay until it arrives. The [original Fenn reveal](proofs/expedition-fauna-2uyqLxHN/base-cold-field.webp) transferred 31,855,663 bytes. The [new reveal](proofs/expedition-fauna-2uyqLxHN/fenn-cold-field.webp) transferred 30,944,569 in the same throttled Chrome tablet test. All 160 packed files matched byte for byte on the isolated build. A single run cannot establish typical startup time. Visiting the full world can cost six additional requests.

@@ -47,6 +47,9 @@ void fragment() {
 }
 """
 var awning: MeshInstance3D
+var post_sign: MeshInstance3D
+var mailbox: MeshInstance3D
+var _merchant := ""
 var flame: OmniLight3D
 
 
@@ -86,6 +89,17 @@ class Canopy extends "res://wild_carving.gd":
 		return finish()
 
 
+func pick_post(camera: Camera3D, mouse: Vector2, touch: bool) -> String:
+	var target := mailbox if inside else post_sign
+	if not is_instance_valid(target) or not target.is_visible_in_tree() or not (target.layers & camera.cull_mask):
+		return ""
+	if not inside and to_local(camera.global_position).z < post_sign.position.z:
+		return ""
+	var shape := target.get_aabb() if inside else AABB(Vector3(-.525, -.55, -.056), Vector3(1.05, .79, .2))
+	var bounds := target.global_transform * shape
+	return _merchant if preload("res://field_pick.gd").story_object(camera, mouse, bounds, touch) else ""
+
+
 func open_shop(
 	id: String, chapter: Dictionary, library: Dictionary, materials: Dictionary
 ) -> Vector2:
@@ -109,6 +123,11 @@ func open_shop(
 	var counter := ACTIVITY.stall(self, layout.counter)
 	ACTIVITY.mount(counter, library[id + "Counter"], surface)
 	activity.display(counter, id, library, surface, true)
+	for resident in chapter.residents:
+		if resident.get("kind") == "merchant":
+			_merchant = resident.id
+			break
+	mailbox = preload("res://artisan_sign.gd").mailbox(counter, id)
 	ACTIVITY.mount(ACTIVITY.stall(self, layout.cot), library[id + "Cot"], surface)
 	var work := ACTIVITY.stall(self, layout.bench)
 	var sections := [
@@ -144,6 +163,8 @@ func open_shop(
 			piece.material_override = dyed
 	var emblem := preload("res://artisan_sign.gd").build(awning, station, id)
 	emblem.position = Vector3(3.12, 2.025, 4.88)
+	post_sign = preload("res://artisan_sign.gd").build(awning, "mail", id)
+	post_sign.position = Vector3(-3.12, 2.025, 4.88)
 	var vent := kit.get_node(id + "Vent") as MeshInstance3D
 	vent.owner = null
 	vent.reparent(roof, false)

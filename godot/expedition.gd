@@ -1289,6 +1289,8 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	if pickup:
 		return {"order": "use:" + pickup}
 	var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
+	if not host and is_instance_valid(region._workshop):
+		host = region._workshop.pick_post(camera, mouse, hud.touch)
 	if not host and frontier.visible:
 		host = Pick.host(camera, frontier.residents.locals, mouse, hud.touch)
 		if not host:
