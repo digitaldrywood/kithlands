@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Faster homeland arrivals
+
+Returning players can now load a homeland while the browser prepares the settlement and downloads the remaining party and location files. The head start ends after 1.4 seconds or when the landscape finishes. The game still waits for the complete party. A failed landscape cancels early preparation.
+
+[Matched cold starts](proofs/expedition-homelands-xhV5XW5X/visits.webp) show 26498 on the left and 26502 on the right. I checked the same hero, objective, party portraits and surroundings in each pair. In Chromium at 20 Mbps and 60 ms latency, Brin reached the field in 13.765 seconds against 14.556, Vara in 13.567 against 14.536 and a visiting trio in Mira’s homeland in 15.456 against 16.009. Cached reloads were 5.671, 5.312 and 5.564 seconds respectively, including an 87 ms regression for Brin. These are single paired observations. The first download remains substantial.
+
+Godot 4.8 headless passed field_pack_barrier_test, field_road_rigs_test and field_vault_stream_test with the three-hero fixture. Browser tests passed expedition-return with --tablet --verify-seed for Brin and Vara, --visit for Mira and --retry for Brin, plus expedition-arrival and expedition-pack-retry. All used isolated saves.
+
 ## December 27 · Local release checks
 
 Builds 26498 and 26499 pair the web and Mac assets from 26496 and 26497 with the Go binaries built at 32143f20f. All nine Mac origins passed headless creation, first quest and reload. The locally signed app passed codesign --verify --deep --strict. A separate smoke run with a private temporary directory left no QA profile behind. Normal player saves use a different path.

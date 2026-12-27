@@ -142,9 +142,13 @@ func _run() -> void:
 		assert(not packs.visible and packs.pending.is_empty() and packs.assembling.is_empty())
 	# Keep a pending company frozen even when core scenery finishes early.
 	# A superseding frame may have identical contents but a different identity.
-	for order in ["slow", "failed", "replaced", "fast", "cold", "old_map", "homeland", "return"]:
+	for order in ["slow", "failed", "replaced", "fast", "cold", "old_map", "homeland", "lost_land", "frontier", "sunwash", "creator", "return"]:
 		game.booted = order == "return"
-		packs.key = "rook" if order == "homeland" else ""
+		game.founding = order == "creator"
+		packs.key = order if order in ["frontier", "sunwash"] else ""
+		if order in ["homeland", "lost_land", "creator"]:
+			packs.key = "rook"
+		packs.loading_land = order == "lost_land"
 		var frame := {"world": {"id": order, "vault": [] if order == "old_map" else [{}]}}
 		game.received.clear()
 		game.prepared.clear()
@@ -154,11 +158,13 @@ func _run() -> void:
 		packs.retry.hide()
 		packs.show()
 		if order == "slow":
-			packs._stage_vale(frame)
+			packs._stage_arrival(frame)
 		else:
 			packs.assembling.region = true
 			packs._joined("region", true)
-		if order == "failed":
+		if order == "lost_land":
+			packs._failed()
+		elif order == "failed":
 			packs._joined("alden", false)
 		elif order == "replaced":
 			packs.pending = frame.duplicate(true)
@@ -166,13 +172,13 @@ func _run() -> void:
 			packs._joined("alden", true)
 			packs._joined("b", true)
 		await create_timer(0.15).timeout
-		assert(game.prepared == ([frame.world] if order in ["slow", "cold"] else []))
+		assert(game.prepared == ([frame.world] if order in ["slow", "cold", "homeland"] else []))
 		if order != "fast":
 			assert(game.received.is_empty() and not game.link.is_processing())
 			if order != "failed":
 				packs._joined("alden", true)
 			packs._joined("b", true)
-			if order == "failed":
+			if order in ["failed", "lost_land"]:
 				assert(packs.retry.visible and game.received.is_empty())
 				packs._retry()
 		if game.received.is_empty():

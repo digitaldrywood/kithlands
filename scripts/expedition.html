@@ -155,7 +155,7 @@ const arrivalOrigin = '';
 const founderHash = '';
 const regionHash = '';
 const regionURL = packURL + regionHash + '.zip';
-let pendingRegion, valeLandscape, companyStart;
+let pendingRegion, sharedLandscape, companyStart;
 const loadingPacks = new Set();
 function fieldPhase() {
     if (started || !retry.hidden) return;
@@ -298,8 +298,8 @@ function prepareRegion(executable, mainPack) {
         clearTimeout(timer);
         timer = setTimeout(close, 30000);
         pendingRegion = new Promise(resolve => { resolveDownload = resolve; });
-        if (arrivalOrigin === 'vale') {
-            valeLandscape = pendingRegion.then(() => { valeLandscape = null; });
+        if (arrivalOrigin) {
+            sharedLandscape = pendingRegion.then(() => { sharedLandscape = null; });
         }
         try {
             worker.postMessage(regionURL);
@@ -321,8 +321,8 @@ window.fetch = (url, init) => {
             pendingRegion = null;
             return download.then(response => response?.ok ? response : send(url, init)).then(response => packBlocks(response, url));
         }
-        if (valeLandscape && url !== regionURL && !retrying) {
-            companyStart ??= Promise.race([valeLandscape, new Promise(resolve => setTimeout(resolve, 1400))]);
+        if (sharedLandscape && url !== regionURL && !retrying) {
+            companyStart ??= Promise.race([sharedLandscape, new Promise(resolve => setTimeout(resolve, 1400))]);
             return companyStart.then(() => send(url, init)).then(response => packBlocks(response, url));
         }
         return send(url, retrying ? {...init, cache: 'reload'} : init).then(response => packBlocks(response, url));

@@ -23,6 +23,8 @@ assert(Number.isInteger(buildPort) && buildPort > 1023 && buildPort < 65536);
 const build = join(root, "client/tmp/expedition-" + buildPort);
 const company = process.argv.includes("--company");
 const vale = company || process.argv.includes("--vale");
+const visit = process.argv.includes("--visit");
+assert(!(visit && vale));
 const hero = process.argv[3] ?? "fenn";
 const {
   region: shared,
@@ -59,7 +61,13 @@ const capture = process.argv[4] === "--capture-shaders";
 const scratch = capture ? process.argv[5] : join(root, "client/tmp");
 const dir = mkdtempSync(join(scratch, "return-" + hero + "-"));
 console.log(dir);
-if (company) {
+if (visit) {
+  assert(
+    process.env.KITHLANDS_PARTY_FIXTURE,
+    "Run TestPartyFixture with a homeland visit first",
+  );
+  copyFileSync(process.env.KITHLANDS_PARTY_FIXTURE, join(dir, "company.json"));
+} else if (company) {
   assert.equal(hero, "rook");
   assert(
     process.env.KITHLANDS_THIRD_RECRUIT,
@@ -104,7 +112,7 @@ try {
   ]);
   assert(Number(port) > 0);
   const base = "http://127.0.0.1:" + port;
-  for (const action of vale
+  for (const action of vale || visit
     ? []
     : ["create:" + hero + ":" + career, "guide:seen"]) {
     const result = await fetch(base + "/step?slot=1", {
@@ -317,6 +325,10 @@ try {
         assert.equal(saved.pinned, "second_lamp");
       } else assert(saved.available.includes("weir_boat"));
     } else assert.equal(saved.story.id, hero);
+    if (visit) {
+      assert.equal(saved.visiting, hero);
+      assert.equal(saved.party.length, 3);
+    }
     const resumed = page.waitForResponse(
       (r) => r.url().startsWith(base + "/step?") && r.ok(),
       { timeout: 120000 },
@@ -333,6 +345,13 @@ try {
     const active = await (await resumed).json();
     if (vale) assert.equal(active.party[active.leader].hero_id, hero);
     else assert.equal(active.story.id, hero);
+    if (visit) {
+      assert.equal(active.visiting, hero);
+      assert.deepEqual(
+        active.party.map((member) => member.hero_id),
+        saved.party.map((member) => member.hero_id),
+      );
+    }
     if (capture) {
       const sample = await page.waitForFunction(
         async () => {
