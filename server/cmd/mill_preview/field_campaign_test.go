@@ -1215,8 +1215,8 @@ func (c *campaign) ferryVault(mode string) {
 			c.report("Bells via ferry " + mode)
 			continue
 		}
+		c.dodgeWarnings = true
 		if mode == "chests" {
-			c.dodgeWarnings = true
 			road := pilgrimage{campaign: c, prepared: true}
 			road.refit()
 			if len(chests) != 2 {
@@ -1232,7 +1232,7 @@ func (c *campaign) ferryVault(mode string) {
 		if c.wipes > 0 {
 			c.fail("defeat before the Queen")
 		}
-		c.vaultFight(c.f.reprise.Boss, mode == "basic")
+		c.vaultFight(c.f.reprise.Boss, mode == "basic", false)
 		c.report("Queen via ferry " + mode)
 		if c.f.Progress.BossWins != 1 || mode != "basic" && c.wipes != 0 || c.f.done("levy") || c.f.done("watch") {
 			c.fail("unexpected outcome on the direct ferry route")
@@ -1841,13 +1841,23 @@ func (c *campaign) replayVaultWarnings(boss *foeState, delay int) {
 	}
 }
 
-func (c *campaign) vaultFight(id string, basic bool) {
+func (c *campaign) vaultFight(id string, basic, preparedQueen bool) {
 	c.t.Helper()
 	before := c.wipes
 	c.f.graveyards = basic
 	c.companionsOnly = basic
+	if basic && c.f.Leader != tank {
+		leader := tank
+		c.input(fieldCommand{Leader: &leader})
+		if c.v.Leader != tank {
+			c.fail("could not take control of the tank at " + id)
+		}
+	}
+	lowest := 100
 	c.turn("engage:" + id)
 	for range 300 {
+		m := c.v.Party[tank]
+		lowest = min(lowest, 100*m.HP/m.MaxHP)
 		if c.f.departed() {
 			if !c.companionsOnly || c.wipes != before+1 || len(c.f.Afterlife.Hits) == 0 {
 				c.fail("unexpected defeat at " + id)
@@ -1871,7 +1881,12 @@ func (c *campaign) vaultFight(id string, basic bool) {
 			c.turn("")
 		}
 	}
-	if basic && (c.wipes != before+1 || c.companionsOnly) {
+	if basic && preparedQueen && c.wipes == before {
+		c.t.Logf("Equipped Belfry party survived with tank at %d%% minimum health", lowest)
+		if lowest > 25 || c.f.Progress.BossWins != 1 {
+			c.fail("equipped party avoided danger without tank skills")
+		}
+	} else if basic && (c.wipes != before+1 || c.companionsOnly) {
 		c.fail("expected a defeat and a return at " + id)
 	}
 	c.companionsOnly = basic
@@ -1980,7 +1995,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	if mode == "choices" {
 		c.compareBossChoices(f.reprise.Boss)
 	}
-	c.vaultFight(f.reprise.Boss, mode == "basic")
+	c.vaultFight(f.reprise.Boss, mode == "basic", true)
 	f = c.f
 	if f.Progress.BossWins != 1 {
 		c.fail("queen survived")
@@ -2000,7 +2015,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 		c.compareBossChoices("vault_hound")
 		return
 	}
-	c.vaultFight("vault_hound", mode == "basic")
+	c.vaultFight("vault_hound", mode == "basic", false)
 	f = c.f
 	if f.Marks["kill:warden_hound"] != 1 {
 		c.fail("failed to defeat Vesper")
