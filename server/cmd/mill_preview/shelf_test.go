@@ -61,6 +61,129 @@ func TestIndependentCompanies(t *testing.T) {
 	}
 }
 
+func TestDeleteAdventure(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	path := filepath.Join(t.TempDir(), "founders.json")
+	h, err := g.fieldHandler(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	send := func(slot int, suffix, body string, want int) string {
+		t.Helper()
+		w := httptest.NewRecorder()
+		url := fmt.Sprintf("/step?slot=%d&pages=1%s", slot, suffix)
+		h.ServeHTTP(w, httptest.NewRequest("POST", url, strings.NewReader(body)))
+		if w.Code != want {
+			t.Fatalf("%s: got %d want %d: %.150s", url, w.Code, want, w.Body.String())
+		}
+		return w.Body.String()
+	}
+	list := func(slot int) saveCard {
+		t.Helper()
+		var cards []saveCard
+		if err := json.Unmarshal([]byte(send(slot, "&list=1", "{}", 200)), &cards); err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range cards {
+			if c.Slot != slot && c.DeleteRevision != "" {
+				t.Fatal("inactive slot offered for deletion")
+			}
+		}
+		return cards[slot-1]
+	}
+	confirm := func(name, revision string) string {
+		return fmt.Sprintf(`{"delete_save":{"name":%q,"revision":%q}}`, name, revision)
+	}
+	const create = `{"action":"create:alden:cleave:Rowan"}`
+	send(1, "", create, 200)
+	send(1, "&list=1&copy=2", "{}", 200)
+	other := path + ".company-02.json"
+	original, err := os.ReadFile(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"", "rowan", "Rowan ", "Alden"} {
+		send(1, "&list=1", confirm(name, list(1).DeleteRevision), 409)
+	}
+	revision := list(1).DeleteRevision
+	if revision == "" {
+		t.Fatal("solo founder missing confirmation")
+	}
+	body := confirm("Rowan", revision)
+	send(2, "&list=1", body, 409)
+	send(1, "&list=1&copy=3", body, 409)
+	send(1, "", body, 409)
+	send(1, "", "{}", 200)
+	send(1, "&list=1", body, 409)
+	if list(1).Name != "Rowan" {
+		t.Fatal("declined removal lost character")
+	}
+	body = confirm("Rowan", list(1).DeleteRevision)
+	send(1, "&list=1", body, 204)
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatal("founder file remains")
+	}
+	if card := list(1); card.Hero != "" || card.DeleteRevision != "" {
+		t.Fatal("stale character preview")
+	}
+	send(1, "", create, 200)
+	send(1, "&list=1", body, 409)
+	if data, err := os.ReadFile(other); err != nil || string(data) != string(original) {
+		t.Fatal("other save changed")
+	}
+	body = confirm("Rowan", list(2).DeleteRevision)
+	if err := os.Rename(other, other+".old"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(other, original, 0600); err != nil {
+		t.Fatal(err)
+	}
+	send(2, "&list=1", body, 409)
+	if _, err := os.Stat(other); err != nil {
+		t.Fatal("replacement deleted")
+	}
+	h, err = g.fieldHandler(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	send(2, "&list=1", confirm("Rowan", list(2).DeleteRevision), 204)
+	if list(2).Hero != "" || list(1).Name != "Rowan" {
+		t.Fatal("wrong slot deleted")
+	}
+}
+
+func TestDeleteProtectsReserve(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	path := filepath.Join(t.TempDir(), "reserve.json")
+	f, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.creationStep(fieldCommand{Action: "create:alden:cleave:Rowan"})
+	f.unlock("rook")
+	if f.Progress.Size != 1 || !f.Unlocked["rook"] {
+		t.Fatal("expected a recruit in reserve")
+	}
+	s := newShelf(g, fieldShared, path, f)
+	w := httptest.NewRecorder()
+	s.list(w, f, path, true)
+	var cards []saveCard
+	if err := json.Unmarshal(w.Body.Bytes(), &cards); err != nil {
+		t.Fatal(err)
+	}
+	if cards[0].CompanySize != 2 || cards[0].DeleteRevision != "" {
+		t.Fatal("reserve not protected")
+	}
+	if err := s.deleteSave(0, "Rowan", ""); err == nil {
+		t.Fatal("deleted protected company")
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestShelfPages(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true

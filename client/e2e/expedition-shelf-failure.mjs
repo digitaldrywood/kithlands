@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -26,15 +26,16 @@ const build = join(
 const dir = mkdtempSync(join(root, "client/tmp/shelf-failure-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
-execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
-  cwd: join(root, "server/cmd/mill_preview"),
-  env: {
-    ...process.env,
-    KITHLANDS_PARTY_FIXTURE: save,
-    KITHLANDS_PACK_FIXTURE: "0",
-  },
-  stdio: "inherit",
-});
+if (!process.argv.includes("--delete"))
+  execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
+    cwd: join(root, "server/cmd/mill_preview"),
+    env: {
+      ...process.env,
+      KITHLANDS_PARTY_FIXTURE: save,
+      KITHLANDS_PACK_FIXTURE: "0",
+    },
+    stdio: "inherit",
+  });
 const server = spawn(
   join(build, "field"),
   [
@@ -53,7 +54,7 @@ const server = spawn(
   { stdio: ["ignore", "pipe", "inherit"] },
 );
 let context;
-try {
+async function run() {
   const [bound] = await Promise.race([
     once(createInterface({ input: server.stdout }), "line"),
     once(server, "exit").then(() => {
@@ -91,6 +92,64 @@ try {
     await page.screenshot({ path: join(dir, name + ".png") });
     console.log(name);
   };
+  if (process.argv.includes("--delete")) {
+    const create = await fetch(base + "/step?slot=1", {
+      method: "POST",
+      body: JSON.stringify({ action: "create:alden:cleave:Rowan" }),
+    });
+    assert.equal((await create.json()).party[0].name, "Rowan");
+    const cloned = await fetch(base + "/step?slot=1&list=1&copy=2", {
+      method: "POST",
+      body: "{}",
+    });
+    assert.equal((await cloned.json())[1].name, "Rowan");
+    const other = save + ".company-02.json";
+    const original = readFileSync(other);
+    const deletes = [];
+    page.on("request", (r) => {
+      if (listing(r) && r.postDataJSON().delete_save)
+        deletes.push(r.postDataJSON().delete_save);
+    });
+    await page.goto(base + "/", { waitUntil: "commit" });
+    await page
+      .locator("#arrival")
+      .waitFor({ state: "detached", timeout: 120000 });
+    const opened = page.waitForResponse(listing);
+    await page.keyboard.press("F8");
+    const [current, copy] = await (await opened).json();
+    assert(current.delete_revision && !copy.delete_revision);
+    await shot("saves");
+    await page.mouse.click(1055, 664);
+    await shot("warning");
+    await page.keyboard.type("rowan");
+    await page.mouse.click(774, 579);
+    await shot("wrong");
+    assert.equal(deletes.length, 0);
+    await page.keyboard.press("Escape");
+    await shot("cancel");
+    await page.mouse.click(1055, 664);
+    await page.waitForTimeout(350);
+    await page.keyboard.type("Rowan");
+    await page.setViewportSize(portrait);
+    await shot("confirm");
+    assert.equal(deletes.length, 0);
+    const cleared = page.waitForResponse(
+      async (r) => moving(r) && r.ok() && (await r.json()).creating === true,
+      { timeout: 30000 },
+    );
+    await page.touchscreen.tap(578, 755);
+    await cleared;
+    assert.equal(deletes.length, 1);
+    assert.equal(deletes[0].name, "Rowan");
+    assert(!existsSync(save));
+    assert.deepEqual(readFileSync(other), original);
+    await shot("empty");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Exact name, cancel, portrait deletion, creator and same-name copy",
+    );
+    return;
+  }
   const active = () =>
     page.waitForResponse(
       async (r) =>
@@ -108,6 +167,7 @@ try {
     const cards = await result.json();
     assert.equal(cards.length, 9);
     assert.equal(cards[0].party, 3);
+    assert(!cards[0].delete_revision);
     assert(!cards[1].hero && !cards[1].unavailable);
     await page.waitForTimeout(450);
   };
@@ -186,6 +246,10 @@ try {
   await active();
   await open();
   await shot("warm");
+  await page.mouse.click(1020, 664);
+  await shot("protected");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(350);
   await resume();
   await attempt(false);
   await attempt(true);
@@ -208,6 +272,10 @@ try {
   console.log(
     "PASS · Save and copy failures blocked stale slot changes. Retry created slot 02.",
   );
+}
+
+try {
+  await run();
 } finally {
   server.kill();
   await closeProofBrowser(context, dir);

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,17 +25,23 @@ type shelf struct {
 	dir, base string
 	sessions  [maxCompanies]*fieldSession
 	conflicts [maxCompanies]bool
-	previews  [maxCompanies]struct {
+	removal   [maxCompanies]struct {
+		file     os.FileInfo
+		revision string
+	}
+	previews [maxCompanies]struct {
 		file os.FileInfo
 		card saveCard
 	}
 }
 type saveCard struct {
-	Location  string `json:"location,omitempty"`
-	Recap     string `json:"recap,omitempty"`
-	Chapter   string `json:"chapter,omitempty"`
-	Objective string `json:"objective,omitempty"`
-	Party     int    `json:"party,omitempty"`
+	DeleteRevision string `json:"delete_revision,omitempty"`
+	CompanySize    int    `json:"company_size,omitempty"`
+	Location       string `json:"location,omitempty"`
+	Recap          string `json:"recap,omitempty"`
+	Chapter        string `json:"chapter,omitempty"`
+	Objective      string `json:"objective,omitempty"`
+	Party          int    `json:"party,omitempty"`
 
 	Minutes int `json:"minutes"`
 
@@ -124,9 +131,41 @@ func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string, 
 	cards := make([]saveCard, s.cardCount(current, pages))
 	for i := range cards {
 		cards[i] = s.card(i)
+		if current == s.sessions[i] && !current.creating && s.base != "" && s.game.chooseFounder {
+			entry := &s.removal[i]
+			entry.revision = ""
+			if file, err := os.Lstat(s.path(i)); err == nil && file.Mode().IsRegular() && cards[i].CompanySize == 1 {
+				entry.file = file
+				entry.revision = rand.Text()
+				cards[i].DeleteRevision = entry.revision
+			}
+		}
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(cards)
+}
+
+func (s *shelf) deleteSave(i int, name, revision string) error {
+	entry := &s.removal[i]
+	if s.base == "" || !s.game.chooseFounder || name == "" || revision == "" || revision != entry.revision || entry.file == nil {
+		return errors.New("unconfirmed deletion")
+	}
+	card := s.card(i)
+	if card.Unavailable || card.CompanySize != 1 || card.Name != name {
+		return errors.New("adventure changed")
+	}
+	file, err := os.Lstat(s.path(i))
+	if err != nil || !file.Mode().IsRegular() || !os.SameFile(file, entry.file) || file.Size() != entry.file.Size() || !file.ModTime().Equal(entry.file.ModTime()) {
+		return errors.New("save changed")
+	}
+	if err := os.Remove(s.path(i)); err != nil {
+		return err
+	}
+	entry.file = nil
+	entry.revision = ""
+	s.sessions[i] = nil
+	s.previews[i].file = nil
+	return nil
 }
 
 func (s *shelf) card(i int) saveCard {
@@ -166,6 +205,12 @@ func (s *shelf) card(i int) saveCard {
 		card.Level = f.heroLevel(id)
 		card.Minutes = int(f.Elapsed / 60)
 		card.Party = f.Progress.Size
+		for _, unlocked := range f.Unlocked {
+			if unlocked {
+				card.CompanySize++
+			}
+		}
+		card.CompanySize = max(card.CompanySize, card.Party)
 		v := f.frame(false)
 		card.Chapter, card.Objective = v.resumeNote()
 		card.Location = f.resumeLocation(&v)

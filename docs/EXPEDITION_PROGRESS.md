@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Deleting a solo character
+
+[The F8 menu, wrong case, exact name and protected company](proofs/expedition-delete-GX8kOLQP/confirmation.webp) show the current slot and the irreversible loss of its items. In build 26507, node client/e2e/expedition-shelf-failure.mjs 26507 --delete used only disposable data. Cancel kept the character. A portrait tap after the correct name removed slot 01 and returned to the creator. Slot 02 contained a second Rowan and was byte-identical afterward. The same script without --delete covered a protected company, failed saves, failed copies and lost responses. TestDeleteAdventure covered old confirmations, wrong slots, a replaced file, a reused name and a restart. TestDeleteProtectsReserve checked a second unlocked hero outside the active lineup.
+
+The locally signed 26508 Mac application passed the headless Alden Pine Hunter creation and reload test. The deletion flow was visually checked in Chrome. The game does not support removing one member of a multi-hero save.
+
 ## December 27 · Faster homeland arrivals
 
 Returning players can now load a homeland while the browser prepares the settlement and downloads the remaining party and location files. The head start ends after 1.4 seconds or when the landscape finishes. The game still waits for the complete party. A failed landscape cancels early preparation.

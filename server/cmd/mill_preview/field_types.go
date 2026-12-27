@@ -6,6 +6,10 @@ import (
 )
 
 type fieldCommand struct {
+	DeleteSave *struct {
+		Name     string `json:"name"`
+		Revision string `json:"revision"`
+	} `json:"delete_save,omitempty"`
 	Roadmap     string      `json:"roadmap,omitempty"`
 	TalkPlace   string      `json:"talk_place,omitempty"`
 	InspectLoot string      `json:"inspect_loot,omitempty"`

@@ -50,6 +50,137 @@ var recap := Label.new()
 var next_step := Label.new()
 
 
+var delete_current := Button.new()
+var removing := false
+var removal := Control.new()
+var remove_title := Label.new()
+var remove_detail := Label.new()
+var remove_prompt := Label.new()
+var typed_name := LineEdit.new()
+var cancel_removal := Button.new()
+var confirm_removal := Button.new()
+var remove_slot := 0
+
+
+func _ask_removal() -> void:
+	if loading or delete_current.disabled or cards.is_empty():
+		return
+	var card: Dictionary = cards[active - 1]
+	remove_slot = active
+	page.hide()
+	removal.show()
+	typed_name.clear()
+	var allowed := card.has("delete_revision")
+	confirm_removal.visible = allowed
+	typed_name.visible = allowed
+	confirm_removal.disabled = true
+	if not allowed:
+		remove_title.text = "Company protected"
+		cancel_removal.position.x = 152
+		remove_detail.text = "Slot %02d contains multiple heroes. They share bags, mail, gold and a vault. Deleting this save would erase the whole company." % active
+		remove_prompt.text = "No characters or items will be removed."
+		cancel_removal.grab_focus()
+		return
+	cancel_removal.position.x = 44
+	remove_title.text = "Delete %s?" % card.name
+	remove_title.add_theme_font_size_override("font_size", 21 if card.name.length() > 10 else 26)
+	remove_detail.text = "Slot %02d   ·   Level %d   ·   %s\n\nThis permanently deletes this adventure, including all progress, gear, gold, mail and vault items. Other saves are unaffected." % [active, card.level, card.career]
+	remove_prompt.text = "This is irreversible.\nType %s exactly to confirm." % card.name
+	typed_name.grab_focus()
+
+
+func _delete_confirmed() -> void:
+	_check_name(typed_name.text)
+	if confirm_removal.disabled or remove_slot != active or not removal.visible:
+		return
+	var card: Dictionary = cards[active - 1]
+	var data := {"delete_save": {"name": typed_name.text, "revision": card.delete_revision}}
+	loading = true
+	removing = true
+	confirm_removal.disabled = true
+	cancel_removal.disabled = true
+	typed_name.editable = false
+	remove_prompt.text = "Deleting slot %02d…" % active
+	if network.request(game.link.endpoint + "&list=1", game.link.headers, HTTPClient.METHOD_POST, JSON.stringify(data)) != OK:
+		_finish_removal(false)
+
+
+func _finish_removal(success: bool) -> void:
+	removing = false
+	loading = false
+	if success:
+		get_tree().set_meta("company_slot", active if active <= PAGE_SIZE else 1)
+		get_tree().reload_current_scene()
+		return
+	_cancel_removal()
+	cancel_removal.disabled = false
+	typed_name.editable = true
+	_failed()
+	status.text = "Deletion unconfirmed"
+	note.text = "Check your saves before trying again."
+
+
+func _build_removal() -> void:
+	_button(delete_current, "Delete", page)
+	delete_current.add_theme_color_override("font_color", Color("ffb4a2"))
+	delete_current.pressed.connect(_ask_removal)
+	veil.add_child(removal)
+	removal.hide()
+	removal.size = Vector2(500, 454)
+	removal.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+	Folio.decorate(removal)
+	for label in [remove_title, remove_detail, remove_prompt]:
+		removal.add_child(label)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_color_override("font_color", IVORY)
+		label.add_theme_font_size_override("font_size", 19)
+		label.position.x = 30
+		label.size.x = 440
+	Folio.heading(remove_title)
+	remove_title.add_theme_font_size_override("font_size", 26)
+	remove_title.add_theme_color_override("font_color", Color("ffb4a2"))
+	remove_title.position.y = 26
+	remove_title.size.y = 46
+	remove_detail.position.y = 76
+	remove_detail.size.y = 148
+	remove_prompt.position.y = 225
+	remove_prompt.size.y = 60
+	remove_prompt.add_theme_color_override("font_color", GOLD)
+	removal.add_child(typed_name)
+	typed_name.position = Vector2(44, 290)
+	typed_name.size = Vector2(412, 50)
+	typed_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	typed_name.placeholder_text = "Character name"
+	typed_name.accessibility_name = "Type the character name exactly"
+	typed_name.add_theme_font_size_override("font_size", 22)
+	typed_name.text_changed.connect(_check_name)
+	_button(cancel_removal, "Cancel", removal)
+	_button(confirm_removal, "Delete", removal)
+	for button in [cancel_removal, confirm_removal]:
+		button.focus_mode = Control.FOCUS_ALL
+		button.size = Vector2(196, 54)
+		button.position = Vector2(44 if button == cancel_removal else 260, 366)
+		button.add_theme_font_size_override("font_size", 19)
+	cancel_removal.pressed.connect(_cancel_removal)
+	confirm_removal.pressed.connect(_delete_confirmed)
+
+
+func _check_name(value: String) -> void:
+	confirm_removal.disabled = loading or not remove_slot or value.is_empty() or value != cards[remove_slot - 1].name
+
+
+func _cancel_removal() -> void:
+	if loading:
+		return
+	remove_slot = 0
+	typed_name.clear()
+	removal.hide()
+	page.show()
+	back.grab_focus()
+
+
 func _init(options: Preferences = Preferences.new()) -> void:
 	settings = options
 
@@ -76,6 +207,7 @@ func _ready() -> void:
 	Folio.decorate(page)
 	_landscape()
 	_build_preview()
+	_build_removal()
 	Folio.decorate(settings)
 	Folio.heading(settings.heading)
 	_button(tune, "Settings   ·   F9", page)
@@ -172,6 +304,9 @@ func _button(b: Button, title: String, parent: Node) -> void:
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color("101f30") if mode == "normal" else Color("253849")
 		box.border_color = Color("8c7650") if mode == "normal" else GOLD
+		if b == confirm_removal and mode != "disabled":
+			box.bg_color = Color("872f2c") if mode == "normal" else Color("aa3e33")
+			box.border_color = Color("ffa28b")
 		if b == back and mode != "disabled":
 			box.bg_color = Color("22514b") if mode == "normal" else Color("32675b")
 			box.border_color = Color("92d6bd")
@@ -315,6 +450,9 @@ static func place_note(label: Label, controls_y: float, portrait: bool) -> void:
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var columns := 3 if screen.x >= screen.y else 1
+	var dialog_width := screen.x * .88 if columns == 1 else 625.
+	removal.scale = Vector2.ONE * minf(dialog_width / removal.size.x, screen.y / removal.size.y)
+	removal.position = (screen - removal.size * removal.scale) * .5
 	page.size = Vector2(970, 645) if columns == 3 else Vector2(530, 1146)
 	page.scale = Vector2.ONE * minf(screen.x / page.size.x, screen.y / page.size.y)
 	page.position = (screen - page.size * page.scale) * .5
@@ -333,15 +471,17 @@ func _layout() -> void:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		label.position.x = 20
 		label.size.x = page.size.x - 40
-	var count := 4 if columns == 3 else 2
+	var count := 5 if columns == 3 else 3
 	var y := page.size.y - (74 if columns == 3 else 154)
 	place_note(note, y, columns == 1)
 	saved.add_theme_font_size_override("font_size", 17 if columns == 1 else 16)
-	var w := minf(190, (page.size.x - 40) / count - 10)
+	var w := minf(160, (page.size.x - 40) / count - 10)
 	var x := (page.size.x - count * (w + 10) + 10) * .5
-	var controls := [back, fresh, duplicate_save, tune]
+	var controls := [back, fresh, tune, duplicate_save, delete_current]
 	for i in controls.size():
 		controls[i].position = Vector2(x + (i % count) * (w + 10), y + floori(float(i) / count) * 70)
+		if columns == 1 and i >= 3:
+			controls[i].position.x += (w + 10) * .5
 		controls[i].size = Vector2(w, 60 if columns == 1 else 46)
 		controls[i].add_theme_font_size_override("font_size", 19 if columns == 1 else 16)
 
@@ -442,6 +582,11 @@ func place_shortcut(button: Button, orders: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if removal.visible:
+			if event.keycode in [KEY_ESCAPE, KEY_F8]:
+				_cancel_removal()
+				get_viewport().set_input_as_handled()
+			return
 		if settings.visible and event.keycode in [KEY_ESCAPE, KEY_F8, KEY_F9]:
 			_back()
 		elif event.keycode == KEY_F9 and (
@@ -533,6 +678,7 @@ func _invalidate_cards() -> void:
 	selecting_copy = false
 	destination = 0
 	confirming = false
+	delete_current.disabled = true
 	fresh.disabled = true
 	fresh.text = "Start fresh"
 	duplicate_save.disabled = true
@@ -559,6 +705,9 @@ func _failed() -> void:
 
 func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	loading = false
+	if removing:
+		_finish_removal(result == HTTPRequest.RESULT_SUCCESS and code == 204)
+		return
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		_failed()
 		return
@@ -679,6 +828,9 @@ func _draw_cards() -> void:
 	elif can_copy:
 		back.tooltip_text = "Resume slot %02d   ·   F8" % active
 	duplicate_save.text = "Copy current"
+	delete_current.disabled = confirming or selecting_copy or not can_copy or cards.size() == 1 or first != _page_start(active)
+	delete_current.text = "Delete %02d" % active
+	delete_current.tooltip_text = "Delete the character in the current slot"
 	duplicate_save.disabled = confirming or selecting_copy or not can_copy or not empty_slot
 	fresh.disabled = selecting_copy or not empty_slot or not can_copy
 	fresh.text = "Confirm slot %02d" % empty_slot if confirming else "Start fresh"

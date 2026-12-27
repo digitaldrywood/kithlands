@@ -515,6 +515,15 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			http.Error(w, "unknown adventure", http.StatusBadRequest)
 			return
 		}
+		if deletion := cmd.DeleteSave; deletion != nil {
+			if !query.Has("slot") || !query.Has("list") || query.Has("copy") || cmd.Action != "" || saves.deleteSave(slot, deletion.Name, deletion.Revision) != nil {
+				http.Error(w, "Deletion declined. Check your saves again.", http.StatusConflict)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		saves.removal[slot].revision = ""
 		if attempt > 0 && cmd.Init && cmd.Action == "retry-drill" && !query.Has("list") {
 			replay, err := g.newField(sharedDir, "")
 			if err != nil {

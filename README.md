@@ -288,6 +288,7 @@ the party at the arch. See [the fight and the 27 party comparisons](docs/proofs/
    To make another hero, pick an empty slot or use **Start fresh** and confirm the number. If page one is full, the first new adventure starts in slot 10. The first nine stay available.
    Each slot keeps its own party, quests and gear. **Copy current** lets
    you try a different path using an empty slot.
+   To permanently delete a solo character, open that slot, press **F8**, choose **Delete** with the current slot number, type the exact name and click the red **Delete** button. This removes that slot’s progress, bags, mail, gold and vault. Other saves keep their items. Companies with additional heroes, including reserves, are protected.
 4. Choose **Continue** to keep playing or close the window or browser tab
    after saving. Reopening starts in slot one. Press **F8** to switch.
 

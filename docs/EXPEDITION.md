@@ -140,7 +140,8 @@ Use Godot 4.8 with matching web templates, the Go version specified by server/go
   The client requires WebGL 2 and uses the same origin for Go requests.
   A static export alone cannot run the simulation.
 - F8 opens Adventures. The local game supports up to 99 companies in groups of nine. When a page fills, use the arrows or Page Up and Page Down to browse. The number keys 1–9 select a card on the current page.
-  **Start fresh** offers an empty slot on this page or the first available slot elsewhere. Confirm its number to open the level-one creator or choose Cancel. The old company stays in its original slot. Once all 99 slots are in use, creation and copying are disabled. There is no in-game deletion.
+  **Start fresh** offers an empty slot on this page or the first available slot elsewhere. Confirm its number to open the level-one creator or choose Cancel. The old company stays in its original slot. Once all 99 slots are in use, creation and copying are disabled. To delete a solo character, open that adventure, press F8 again and choose **Delete** with the current slot number. Check the name, level and class, type the name exactly, then choose the red **Delete** button. Escape or Cancel closes the prompt without deleting anything.
+  Deletion is irreversible. The adventure owns its bags, equipment, gold, mail and vault. Deleting the slot removes all of them. Other adventures and copies keep their own inventories. A company with another unlocked hero is protected even if that hero is resting in reserve. Use **Start fresh** to make another character without erasing a company.
   The first web slot saves in
   `~/Library/Application Support/Kithlands/founders.json`. Mac uses
   `founders-mac.json` in the same directory. Both begin at creation when
