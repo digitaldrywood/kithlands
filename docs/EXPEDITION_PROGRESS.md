@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 26 · Loading the creator before the field
+
+[Hero creation and arrival](proofs/expedition-lantern-session-oGQvEOuy/arrival.webp) in fresh Chrome on 26432 requested the region only after Begin adventure. Relative to 26430 the Brotli core fell from 12,058,472 to 11,316,835 bytes. The region grew from 8,317,059 to 9,100,903 bytes. Players see a 741,637 byte smaller core before choosing a hero and transfer 42,207 bytes more across both packs. Headless Godot loaded the three menu sounds before mounting and all 67 effects and three portrait sheets afterward. python3 -B scripts/expedition_scenes_test.py passed all 14 tests.
+
+[Earlier 26429 field timings](proofs/expedition-lantern-session-oGQvEOuy/timing.csv) in desktop Chrome with simulated 20 Mbps and 60 ms delay show Glasshouse Hollow and Ashfall Orchard taking 21.1 to 21.5 seconds cold and 8.9 to 9.3 seconds on reload. About seven seconds elapsed after the final response. Physical Android measurements are still missing.
+
+## December 26 · Crowding the Moss Jelly
+
+At Lantern Ruins the level-three Moss Jelly now gains two power per extra hero hit by Caustic bloom. The forecast drops from +4 to +2 to zero as the heroes spread out. [Three heroes standing in the ring](proofs/expedition-lantern-session-oGQvEOuy/party.webp) and [a solo touch dodge](proofs/expedition-lantern-session-oGQvEOuy/solo.webp) show the attack and escape. The first Chrome check caught the authored warning masking the overlap bonus. Build 26432 with the corrected server passed node client/e2e/expedition-party-battle.mjs 26432 --spill --stacked. The solo --spill --touch --dodge check ran before the label fix.
+
+In TestLanternPressure the idle trio previously survived the wolf and jelly with 2% minimum health. They now wipe at 4.2 seconds. Active commands held the low point at 53% and dodging at 82%, both unchanged. Isolated solo jelly idle health held at 19%. Level-one and level-two idle encounters were unchanged for both solo and trio. The 27 ferry teams also kept the same outcomes. The isolated wolf trial now excludes the bat and follows counter prompts. All 38 builds won with counters. Three Frost builds lost when relying on basic attacks alone. These are scripted outcomes. Human reaction time is still unverified.
+
+From server/cmd/mill_preview, KITHLANDS_FOUNDER_PRESSURE=1 KITHLANDS_FERRY_TRIOS=1 go test . -run '^Test(LanternPressure|StackedSpillFixture|LanternRuinsBloom|SpillFixture|AcidRelease|RiggingEchoSpread|ThirdLevelPressure|FerryTrios|FirstPartyCrossing)$' -count=1 -v passed. The client passed 880 tests and npm run build. make validate-data and make balance-sim passed. The release decoded 47 scenes and 1,772 surfaces. Chrome completed two touch attempts at Black Flood. Both local campaign saves matched the backups after the server change.
+
 ## December 26 · Reading incoming attacks
 
 In headless Chrome, [Whiteout before and after](proofs/expedition-rings-session-oGQvEOuy/whiteout.webp) shows the near edge clearing the action bar with half a second left. The camera adjustment applies only to the default combat view with motion enabled. The [sluice defense](proofs/expedition-rings-session-oGQvEOuy/waves.webp) shows two ground marks and the timer at 2.0 and 0.7 seconds. The [portrait Mend shortcut](proofs/expedition-rings-session-oGQvEOuy/mend.webp) and its action slot both read 3.5 and then 2.5 seconds.

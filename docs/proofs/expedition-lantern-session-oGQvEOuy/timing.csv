@@ -1,0 +1,5 @@
+hero,build,run,bytes_at_reveal,reveal_ms,handoff_ms,last_pack_end_ms,last_response_to_reveal_ms
+fenn,26429,cold,29820897,21508,22077,14088,7420
+fenn,26429,reload,134103,8910,9416,,6785
+rook,26429,cold,29097300,21127,21645,13631,7496
+rook,26429,reload,134039,9274,9781,,7175

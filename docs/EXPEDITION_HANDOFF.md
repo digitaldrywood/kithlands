@@ -2,7 +2,7 @@
 
 ## December 26 playtest
 
-The local Mac app uses bdb874a54 and the campaign browser build uses 9aec03dfb on codex/old-mill-3d. Both include the short swipe fix. [Chrome also handles canceled touches](EXPEDITION_PROGRESS.md#december-26--touch-cancellation-in-chrome). The December 24 and December 13 entries below describe older builds. The [goal checklist](EXPEDITION_GOAL.md) tracks unfinished work and the [test log](EXPEDITION_PROGRESS.md) records the evidence.
+The local Mac app and campaign browser both include 8d737ff9 on codex/old-mill-3d. All nine Mac starter quests and save reloads passed in the signed local build. [Caustic bloom](EXPEDITION_PROGRESS.md#december-26--crowding-the-moss-jelly) now punishes crowding at level three. [Ground warnings and healing timers](EXPEDITION_PROGRESS.md#december-26--reading-incoming-attacks) are easier to follow. [Chrome also handles canceled touches](EXPEDITION_PROGRESS.md#december-26--touch-cancellation-in-chrome). The December 24 and December 13 entries below describe older builds. The [goal checklist](EXPEDITION_GOAL.md) tracks unfinished work and the [test log](EXPEDITION_PROGRESS.md) records the evidence.
 
 ### Start here
 
