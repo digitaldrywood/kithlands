@@ -125,7 +125,7 @@ class StartupPackTest(unittest.TestCase):
         for finish, owner in (
             ("bark", "oren"),
             ("pelt", "region"),
-            ("fleece", "mount_ram"),
+            ("fleece", "region"),
             ("plumage", "mount_drake"),
         ):
             self.assertEqual([name for name, files in packs.items() if f"surfaces/{finish}.png" in files], [owner])
