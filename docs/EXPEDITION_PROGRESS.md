@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Movement and character review
+
+Reviewed all nine [browser sequences](proofs/expedition-footing-kHB9KE9z/browser.webp), [Mac exits](proofs/expedition-footing-kHB9KE9z/rise.webp), [mounted transitions](proofs/expedition-footing-kHB9KE9z/saddle.webp), [downed poses](proofs/expedition-footing-kHB9KE9z/down.webp) and [facial pairs](proofs/expedition-roll-hInNBgmd/laugh.webp). The earlier browser sequences show the interruption paths. The later Metal captures and joint tests cover the final boot and jaw adjustments. The [combat and handoff checks](#december-26--getting-control-back-in-combat) cover keyboard, portrait touch emulation and reduced motion. The physical tablet check remains open under distribution.
+
+Together with the [character and enemy review](#december-26--horn-clearance-and-character-review), [walking and running](proofs/expedition-bucklers-61HmLzkG/strides.webp), [rider timing](#december-26--forepaws-first) and equipment checks in section 6, this covers the visual and motion review in section 16. Faces are harder to read through long beards and several actors can overlap during melee. Crowd readability is part of combat review.
+
 ## December 26 · Light through fading rocks
 
 Reef light stopped moving on rocks and foliage when the camera faded them. The fade pass now uses the same reef weight as the opaque pass. Run godot --headless --path godot --script "$PWD/scripts/field_region_climate_test.gd" for the nine regions, 72 weather samples and transitions. The comparison checks five material pairs along each Confluence crossing in both directions.
