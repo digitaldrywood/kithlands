@@ -26,7 +26,7 @@ At camp, press N and choose a hero portrait. Each hero has three talent trees. H
 2. Use W and S to move, A and D to turn, and Q and E to strafe unless you assigned Q to a skill. Drag with the left mouse button to look around or hold the right button to steer. Scroll to zoom. Press Home or backslash to center the camera. On a tablet, move with the stick, drag the scenery to look around and pinch to zoom.
 3. Walk up to the marked person or clue. Click it or press F, then choose **Accept quest**. J opens the journal. M opens the map. Selecting a distant objective shows where to go. You walk there yourself.
 4. When you reach Kit’s bread quay in Alden’s story, accept **The last bread boat**. Then [cut three sheaves of wheat](proofs/expedition-bakery-5tzCyDBf/web-wheat-before.webp), grind them at the mill and bake one basket. Deliver it to any island still waiting for bread. Return for the next load.
-5. In a fight, Tab selects an enemy. Right-click to engage and use the keys shown on the action bar. Step out of marked areas before the cast ends. Click a sparkling body or press Y to see the loot. Shift-click takes everything that fits. Press B to open Bags.
+5. In a fight, Tab selects an enemy. Right-click to engage and use the keys shown on the action bar. Step out of marked areas before the cast ends. Click or tap the [turquoise double arrow](proofs/expedition-dodge-tap-G70mPR3S/portrait.webp) when it appears to run toward safety. Click a sparkling body or press Y to see the loot. Shift-click takes everything that fits. Press B to open Bags.
 6. After recruiting companions, use F1 through F3 to take control of a party member. T opens party orders. To [switch adventures](#save-and-switch-heroes), press F8 to save, select a company and press Enter to resume.
 
 [Starter areas](#starter-areas) · [Quest leads and crafting](#quest-leads-and-crafting) · [Party controls](EXPEDITION_PARTY_PLAY.md) · [Android setup](EXPEDITION_ANDROID.md)
@@ -538,6 +538,8 @@ Watch for a blue Select line beneath the incoming attack timer. Click or tap tha
 
 ## Your first dodge
 
+If two attacks overlap, use the turquoise double arrow or move past both outlines. “Outside both circles” confirms the party has cleared the danger. You still need time to run. Daze can interrupt one foe while another finishes casting.
+
 In Splitstone Pass, watch the [Shaft Wolf crouch](EXPEDITION_PROGRESS.md#december-21--tunnel-rush). Sidestep out of the circle while its ears are pinned back. If the rush misses, close in while the wolf is stunned.
 
 Watch the bat [climb and fold its wings](EXPEDITION_PROGRESS.md#december-21--reading-a-dive). Step outside the circle under your feet before the cast finishes. The Sluice Bat dives at the spot you left. When the purple stun timer appears, press Enter to close the gap and use your first attack. Ranged heroes can fire from outside the circle. Rook and Fenn keep their own local fights.
@@ -914,7 +916,7 @@ Use the new Mac browser package. Open **Aftershock drill.command**, then press *
 
 ## December 13 · Compare two promises
 
-[Open the two-council preview](http://127.0.0.1:20162/) · [Browser folder](../client/tmp/Kithlands-Browser-TQXVzye2) · [Local Mac app](../client/tmp/expedition-20161/Kithlands.app) · [Screenshots](proofs/expedition-tales-LQL9IEXH/README.md)
+[Open the two-council preview](http://127.0.0.1:20162/) · [Browser folder](../client/tmp/Kithlands-Browser-TQXVzye2) · Local Mac app (retired build 20161) · [Screenshots](proofs/expedition-tales-LQL9IEXH/README.md)
 
 Slot one starts Rook at Ashfall Orchard. Slot two starts Fenn at Glasshouse Hollow.
 Use **F8** to switch. Press **F** to talk, **↑** or **↓** to review and
@@ -926,19 +928,19 @@ a fresh character.
 
 ## December 13 · Settings recovery
 
-[New adventure](http://127.0.0.1:20158/) · [Browser folder](../client/tmp/Kithlands-Browser-CLAwtvIb) · [Local Mac app](../client/tmp/expedition-20157/Kithlands.app) · [Recovery tests](proofs/expedition-options-XThaI05i/README.md)
+[New adventure](http://127.0.0.1:20158/) · [Browser folder](../client/tmp/Kithlands-Browser-CLAwtvIb) · Local Mac app (retired build 20157) · [Recovery tests](proofs/expedition-options-XThaI05i/README.md)
 
 After entering the world, press **F9** or open **Settings** from Adventures. Test a motion change with Escape, then save it. This preview uses a separate file named `options-XThaI05i.json` under Kithlands in Application Support.
 
 ## December 13 · Finding drops
 
-[Start a separate adventure](http://127.0.0.1:20154/) · [Browser folder](../client/tmp/Kithlands-Browser-LyEa4XhY) · [Local Mac app](../client/tmp/expedition-20153/Kithlands.app) · [Screenshots](proofs/expedition-joint-lM2T5hBO/README.md)
+[Start a separate adventure](http://127.0.0.1:20154/) · [Browser folder](../client/tmp/Kithlands-Browser-LyEa4XhY) · Local Mac app (retired build 20153) · [Screenshots](proofs/expedition-joint-lM2T5hBO/README.md)
 
 Follow the gold sparks after combat. Select the fallen enemy or press **Y**. Take one row or **Loot all**. Toggle **Auto-loot** here or in the bags. This browser preview has its own save under Kithlands in Application Support, `joint-lM2T5hBO.json`.
 
 ## December 13 · Switch between two saved parties
 
-[Try the two-party preview](http://127.0.0.1:20150/) · [Browser folder](../client/tmp/Kithlands-Browser-SKFhoBVk) · [Mac app](../client/tmp/expedition-20149/Kithlands.app) · [Screens and tests](proofs/expedition-haven-6UEz4zhN/README.md)
+[Try the two-party preview](http://127.0.0.1:20150/) · [Browser folder](../client/tmp/Kithlands-Browser-SKFhoBVk) · Mac app (retired build 20149) · [Screens and tests](proofs/expedition-haven-6UEz4zhN/README.md)
 
 Press **F8** or tap **Saves**. Choose **2** and **Enter** to visit
 Vesper, then **F8**, **1**, **Enter** to return to Kingfisher Camp.
@@ -949,7 +951,7 @@ own saves. The Mac app is for local play.
 
 ## December 13 · From cast to loot
 
-[Vesper and rewards](http://127.0.0.1:20143/#vesper) · [New campaign](http://127.0.0.1:20144/) · [Browser folder](../client/tmp/Kithlands-Browser-jczBYUpm) · [Mac app](../client/tmp/expedition-20142/Kithlands.app) · [Touch and desktop](proofs/expedition-grove-x3h9Zmdy/README.md#from-cast-to-collection)
+[Vesper and rewards](http://127.0.0.1:20143/#vesper) · [New campaign](http://127.0.0.1:20144/) · [Browser folder](../client/tmp/Kithlands-Browser-jczBYUpm) · Mac app (retired build 20142) · [Touch and desktop](proofs/expedition-grove-x3h9Zmdy/README.md#from-cast-to-collection)
 
 On touch, tap the target selector, then the name on the target card
 to engage. Tap Daze when its turquoise chevron appears. After victory,
@@ -959,7 +961,7 @@ Bell ash. Auto-loot starts off. The campaign uses
 
 ## December 13 · Counter a cast
 
-[Try the Vesper drill](http://127.0.0.1:19714/#vesper) · [Fresh campaign](http://127.0.0.1:20140/) · [Browser folder](../client/tmp/Kithlands-Browser-npw4k5bF) · [Mac app](../client/tmp/expedition-20139/Kithlands.app) · [Screens and measurements](proofs/expedition-grove-x3h9Zmdy/README.md)
+[Try the Vesper drill](http://127.0.0.1:19714/#vesper) · [Fresh campaign](http://127.0.0.1:20140/) · [Browser folder](../client/tmp/Kithlands-Browser-npw4k5bF) · Mac app (retired build 20139) · [Screens and measurements](proofs/expedition-grove-x3h9Zmdy/README.md)
 
 Right-click Vesper or tap twice. Wait for Briar Circle, then press
 **5** when Daze lights up turquoise. Watch the circle disappear. When
@@ -981,7 +983,7 @@ opens the campaign. Start as Rook or Fenn to see the new enemy casts.
 
 ## December 12 · Enemy loot and smaller game packs
 
-[Play locally](http://127.0.0.1:20119/) · [Mac app](../client/tmp/expedition-20117/Kithlands.app) · [Browser launchers](../client/tmp/Kithlands-Browser-nCps70wc) · [Proof](proofs/expedition-tiles-R9uk2EvM/README.md)
+[Play locally](http://127.0.0.1:20119/) · Mac app (retired build 20117) · [Browser launchers](../client/tmp/Kithlands-Browser-nCps70wc) · [Proof](proofs/expedition-tiles-R9uk2EvM/README.md)
 
 After a fight, tap **Loot** above the action bar to inspect the named enemy.
 Use **Y** or **Next** to switch bodies. Auto-loot starts off. This preview
@@ -989,7 +991,7 @@ has its own save in `tiles-R9uk2EvM.json`. The Mac app is signed locally.
 
 ## December 12 · Faster hero selection, loot and the distant reef
 
-[Play in Chrome](http://127.0.0.1:20104/) · [Mac app](../client/tmp/expedition-20108/Kithlands.app) · [Browser launchers](../client/tmp/Kithlands-Browser-ZpbQwIjK) · [Compare lighting](../client/tmp/field-comparison-jcdy5a8p/index.html) · [Proof](proofs/expedition-shelf-tiWuJxEL/README.md)
+[Play in Chrome](http://127.0.0.1:20104/) · Mac app (retired build 20108) · [Browser launchers](../client/tmp/Kithlands-Browser-ZpbQwIjK) · [Compare lighting](../client/tmp/field-comparison-jcdy5a8p/index.html) · [Proof](proofs/expedition-shelf-tiWuJxEL/README.md)
 
 Defeat an enemy and tap the gold sparks or press **Y**. Take one row
 or choose **Loot all**. Toggle Auto-loot in that window or Bags
@@ -1000,7 +1002,7 @@ woods-tiWuJxEL.json. The Mac app is signed locally for testing.
 
 ## December 12 · Reef light and volcanic smoke
 
-[Play in the browser](http://127.0.0.1:20093/) · [Mac app](../client/tmp/expedition-20092/Kithlands.app) · [Reef light and vent smoke from above](proofs/expedition-columns-SphbuLIG/README.md)
+[Play in the browser](http://127.0.0.1:20093/) · Mac app (retired build 20092) · [Reef light and vent smoke from above](proofs/expedition-columns-SphbuLIG/README.md)
 
 Choose Fenn or Rook. Turn and tilt with the middle mouse button.
 The browser preview uses a separate local save, columns-SphbuLIG.json.
@@ -1009,7 +1011,7 @@ start another adventure. The Mac app has a local ad hoc signature.
 
 ## December 12 · Multiple fallen enemies
 
-[Play in the browser](http://127.0.0.1:20084/) · [Mac app](../client/tmp/expedition-20086/Kithlands.app) · [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md)
+[Play in the browser](http://127.0.0.1:20084/) · Mac app (retired build 20086) · [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md)
 
 The browser uses piles-93bGkiGj.json as a separate adventure on this Mac.
 [Browser launchers](../client/tmp/Kithlands-Browser-2ATemr3E) can start their
@@ -1018,7 +1020,7 @@ a fight. Use Y or Next to switch drops and B to change Auto-loot.
 
 ## December 12 · Reef and orchard
 
-[Browser](http://127.0.0.1:20081/) · [Mac app](../client/tmp/expedition-20080/Kithlands.app) · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md)
+[Browser](http://127.0.0.1:20081/) · Mac app (retired build 20080) · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md)
 
 Choose Fenn or Rook. Use H to see the scenery and Home to reset the
 camera. The browser has a separate local save, masonry-93bGkiGj.json.
@@ -1027,7 +1029,7 @@ The Mac build is signed locally.
 ## December 12 · Full loot names
 
 [Play in the browser](http://127.0.0.1:20076/) or open the
-[Mac app](../client/tmp/expedition-20075/Kithlands.app).
+Mac app (retired build 20075).
 This includes [glowing fallen enemies](proofs/expedition-fallen-SX2uFAaF/README.md)
 and [wrapping loot names](proofs/expedition-panel-qIXYEKuk/README.md).
 The browser uses panel-qIXYEKuk.json. The [launchers](../client/tmp/Kithlands-Browser-Af4mTLNd)
@@ -1036,7 +1038,7 @@ can also start a local game. The app is signed locally for this Mac.
 ## December 12 · Loot a fallen enemy
 
 [Play in the browser](http://127.0.0.1:20074/) or open the
-[Mac app](../client/tmp/expedition-20073/Kithlands.app).
+Mac app (retired build 20073).
 The browser uses fallen-SX2uFAaF.json on this Mac. The Mac app has a
 local ad hoc signature. The [browser launchers](../client/tmp/Kithlands-Browser-4nwDAS1C)
 can start their own local adventure.
@@ -1050,7 +1052,7 @@ it. Auto-loot is optional in B or the loot window.
 ## December 12 · Mill Warden and loot
 
 [Start in the browser](http://127.0.0.1:20067/) or open the
-[local Mac app](../client/tmp/expedition-20064/Kithlands.app).
+local Mac app (retired build 20064).
 The browser uses a separate metal-bn1hl8WZ.json save. The Mac app has
 a local ad hoc signature. [View the creator and pickup sequence](proofs/expedition-metal-bn1hl8WZ/README.md).
 
@@ -1060,7 +1062,7 @@ Auto-loot starts off. Toggle it in the window or press B for Bags.
 ## December 12 · Light on the reef and kiln
 
 [Play a fresh browser adventure](http://127.0.0.1:20061/) or launch
-the [local Mac app](../client/tmp/expedition-20062/Kithlands.app).
+the local Mac app (retired build 20062).
 Pick Fenn for Glasshouse Hollow or Rook for Ashfall Orchard.
 The browser uses a separate grade-9dE5o5Hk.json save. The app has a
 local ad hoc signature. [Compare the two renderers](proofs/expedition-grade-9dE5o5Hk/README.md).
@@ -1071,13 +1073,13 @@ local ad hoc signature. [Compare the two renderers](proofs/expedition-grade-9dE5
 [start a fresh adventure](http://127.0.0.1:20045/).
 These use separate saves on this Mac. The first link is a practice
 party and the second starts in hero creation. The
-[local Mac app](../client/tmp/expedition-20046/Kithlands.app) is
+local Mac app (retired build 20046) is
 ad hoc signed for this machine. [Controls and playtest](proofs/expedition-loot-vDg2eOYN/README.md).
 
 ## December 12 · Explore homeland
 
 [Open a new local adventure](http://127.0.0.1:20035/) or use the
-[local Mac app](../client/tmp/expedition-20036/Kithlands.app).
+local Mac app (retired build 20036).
 The browser uses homes-iqw0sfvs.json. Pick a portrait and use
 [Explore homeland](proofs/expedition-homes-iqw0sfvs/README.md).
 The Mac build is ad hoc signed for this computer.
@@ -1085,7 +1087,7 @@ The Mac build is ad hoc signed for this computer.
 ## December 12 · Finish a short turn
 
 [Play locally in the browser](http://127.0.0.1:20031/) or launch the
-[local Mac app](../client/tmp/expedition-20032/Kithlands.app). The browser
+local Mac app (retired build 20032). The browser
 uses stride-GiQJiIiw.json. This Mac build is ad hoc signed for local use.
 Walk a few steps and briefly tap the opposite direction.
 [Compare the earlier and revised movement](proofs/expedition-turn-GiQJiIiw/README.md).
@@ -1100,7 +1102,7 @@ of two helmets into Alden’s armor pack. Press the sort button to cycle
 through the [other views](proofs/expedition-stacks-1OCOLe/README.md).
 The fresh adventure uses haul-1OCOLe.json in Application Support/Kithlands.
 
-[Local Mac app](../client/tmp/expedition-20028/Kithlands.app) built from
+Local Mac app (retired build 20028) built from
 1db07d5a includes the new satchel and travel changes. The 177 MiB app
 passed local signature verification and a 14-screen founder tour.
 This is an ad hoc build for this Mac. It has no Developer ID notarization.
@@ -1146,7 +1148,7 @@ cues](proofs/expedition-target-pin/README.md), [action key swapping](proofs/expe
 See [release checks and screenshots](proofs/expedition-release-2tllFaQE/README.md).
 
 - [Browser launchers](../client/tmp/Kithlands-Browser-kdeHasVf) include Play, Practice and Boss drill. Engine, JS and game data total 33,054,406 bytes before the extra asset packs. Launchers have separate saves from the links above.
-- [Mac application](../client/tmp/expedition-19842/Kithlands.app) is 170 MiB. Its ad hoc signature is verified for local use. It has not been notarized for distribution.
+- Mac application (retired build 19842) is 170 MiB. Its ad hoc signature is verified for local use. It has not been notarized for distribution.
 - [Android debug client](../client/tmp/expedition-android-mr2HtKXM/field.apk) is 88,702,872 bytes. It requires a running Mac host. See [USB installation](EXPEDITION_ANDROID.md#install-the-current-build-over-usb).
 - On very tall screens a secondary foe's name can cross the XP line in this release. The [follow-up correction](proofs/expedition-target-pin/README.md#protect-the-party-readout) is in 75ee85a1.
 
@@ -1165,7 +1167,7 @@ tablet performance remains unverified.
 Build `b26116f4` includes [seven preloaded combat effects](proofs/expedition-shaders/README.md), [class-specific spell impacts](proofs/expedition-cast-impacts/README.md), [eyelid animation](proofs/expedition-faces/folds.webp), [illuminated terrain](proofs/expedition-spill/README.md), [roof weather](proofs/expedition-eaves/README.md) and [shared boot meshes](proofs/expedition-motion/STORAGE.md). The later settings revision is outside this snapshot.
 
 - [Browser folder](../client/tmp/Kithlands-Browser-afdpx3Ct) contains the three launchers. Initial Brotli engine, JS and game data total 33,051,931 bytes before the extra asset packs.
-- [Mac app](../client/tmp/expedition-19797/Kithlands.app) occupies 171 MiB locally. Ad hoc signature verified. The disposable founder tour captured all 14 screens with no reported shader error.
+- Mac app (retired build 19797) occupies 171 MiB locally. Ad hoc signature verified. The disposable founder tour captured all 14 screens with no reported shader error.
 - [Android debug APK](../client/tmp/expedition-android-nA60Skm5/field.apk) is 88,678,149 bytes. Verified signatures v2 and v3. [Installation guide](EXPEDITION_ANDROID.md). Physical tablet testing remains open.
 
 The portrait handoff trace in client/tmp/party-battle-fc235f passed via `FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs 19796 --touch`. Loading took 11,308 ms. The longest observed frame after arrival was 33 ms. The 37 identified shader links all preceded arrival. This short Chrome run on a Mac uses touch emulation.
@@ -1189,7 +1191,7 @@ Build `ba5f5d24` includes [river reflections](proofs/expedition-millrace/README.
 - [Practice camp](http://127.0.0.1:19770/) has a level-six party on Auto. Press **T** and choose Mira to set healing, mana and threat priorities. **Shift+T** restores automatic selection between Normal and Boss.
 - [Ninth Lock drill](http://127.0.0.1:19772/#drill) has a separate level-ten save. Enter the fight, press **F3** for Mira, then **F1** for Alden. On touch, tap their portraits. Watch the former leader resume their orders. Changes in camp stay in camp.
 - [Browser launchers](../client/tmp/Kithlands-Browser-NfjRdSZf) include the regular campaign, practice and a fresh boss drill per launch. Compressed engine, JavaScript and initial pack total 33,021,715 bytes before regional packs.
-- [Mac application](../client/tmp/expedition-19773/Kithlands.app) uses 171 MiB on disk. Local ad hoc signature verified. The founder tour captured 14 views on a disposable save.
+- Mac application (retired build 19773) uses 171 MiB on disk. Local ad hoc signature verified. The founder tour captured 14 views on a disposable save.
 - [Android debug APK](../client/tmp/expedition-android-9YPEtKa7/field.apk) is 88,554,694 bytes. Signatures v2 and v3 verified. [Install instructions](EXPEDITION_ANDROID.md). Physical device test pending.
 
 Keyboard and touch-emulated runs of `node client/e2e/expedition-party-battle.mjs 19769` with and without `--touch` verified that Rook used Boss priorities, yielded to manual input, resumed Boss and returned to Normal after victory. Local traces under client/tmp/party-battle-k6rzlb and client/tmp/party-battle-goqWBe. The Go command `go test ./cmd/mill_preview -count=1 -run 'Profile|Party|Tactic|Handoff' -v` passed 47 top-level tests. The Godot party lesson, handoff preview and profile summary tests also passed. The first Mac export picked up an unfinished spell shader. The linked Mac and Android builds were rebuilt from a clean archive of ba5f5d24.
@@ -1199,7 +1201,7 @@ Keyboard and touch-emulated runs of `node client/e2e/expedition-party-battle.mjs
 [Choose your hero](http://127.0.0.1:19764/) opens a separate campaign in client/tmp/riverfolk-UrgbNg3D. Select **Customize appearance**, use the arrows beneath the name to try different headpieces, and rotate with **Turn**. Use **Back to ancestries** to see your full outfit. This preview includes the new market reviews, [loot inspection](proofs/expedition-finds/README.md), stop and turn fixes, and enemy landings.
 
 - [Browser launchers](../client/tmp/Kithlands-Browser-f3kyW1s9) include a regular campaign, practice and the boss drill. Brotli-compressed engine, JavaScript and initial game data total 32,932,334 bytes before region packs.
-- [Mac app](../client/tmp/expedition-19763/Kithlands.app) occupies 177 MiB and passed the local founder tour. It is ad hoc signed for local use.
+- Mac app (retired build 19763) occupies 177 MiB and passed the local founder tour. It is ad hoc signed for local use.
 - [Android APK](../client/tmp/expedition-android-hv4F9G9K/field.apk) is an 88,455,970-byte debug export with v2 and v3 signatures. [Installation](EXPEDITION_ANDROID.md). No physical tablet verification.
 
 ## December 12 · inspect a handoff
@@ -1212,7 +1214,7 @@ Keyboard and touch-emulated runs of `node client/e2e/expedition-party-battle.mjs
 
 [Browser launchers](../client/tmp/Kithlands-Browser-lp1gah0C) include Play for a normal level-one start, Practice for a persistent training party and Boss drill for a temporary battle. The three initial compressed engine and game files total 32,815,197 bytes. Region packs load separately.
 
-[Mac app](../client/tmp/expedition-19754/Kithlands.app) passed local ad hoc signature verification and an isolated level-one tour. It occupies 171 MiB. This build is for local use. [Android debug APK](../client/tmp/expedition-android-VpUjzERN/field.apk) is 88,336,890 bytes and passed v2 and v3 signature verification. [Installation guide](EXPEDITION_ANDROID.md). Physical tablet performance remains unverified.
+Mac app (retired build 19754) passed local ad hoc signature verification and an isolated level-one tour. It occupies 171 MiB. This build is for local use. [Android debug APK](../client/tmp/expedition-android-VpUjzERN/field.apk) is 88,336,890 bytes and passed v2 and v3 signature verification. [Installation guide](EXPEDITION_ANDROID.md). Physical tablet performance remains unverified.
 
 Also available in this release are the [spellbook](proofs/expedition-powers/README.md), [talent comparisons](proofs/expedition-talents/README.md), [regional seed rewards](proofs/expedition-crofts/README.md) and [Moonfen’s three trees](proofs/expedition-moonfen/README.md).
 
@@ -1220,14 +1222,14 @@ Also available in this release are the [spellbook](proofs/expedition-powers/READ
 
 [Compare orders at camp](http://127.0.0.1:19737/) and [practice handoffs in a boss fight](http://127.0.0.1:19733/#drill). These are separate saves. The camp is newer and adds [two saved plan summaries](proofs/expedition-party/README.md#compare-saved-orders) plus [improved slope contact](proofs/expedition-motion/README.md). Open **T** and select Mira or Rook.
 
-[Browser launchers](../client/tmp/Kithlands-Browser-YxWbC2Ho) and the [Mac app](../client/tmp/expedition-19736/Kithlands.app) include both updates. The three Brotli web startup files total 32,795,154 bytes before additional region packs. The Mac app occupies 176 MiB and passed local ad hoc signature verification and the isolated level-one founder tour. The Android package below predates these two updates.
+[Browser launchers](../client/tmp/Kithlands-Browser-YxWbC2Ho) and the Mac app (retired build 19736) include both updates. The three Brotli web startup files total 32,795,154 bytes before additional region packs. The Mac app occupies 176 MiB and passed local ad hoc signature verification and the isolated level-one founder tour. The Android package below predates these two updates.
 
 ## December 12 · control handoff rehearsal
 
 - [Boss drill](http://127.0.0.1:19733/#drill) opens at a briefing. Select **Enter the fight** when ready. Try F3 for the healer and F1 for the tank. Watch Rook resume his Boss order after F2 then F1. The fight runs in real time.
 - [Practice camp](http://127.0.0.1:19734/) starts a separate level-six company. Open **T** to try [healing thresholds, damage, mana reserves, threat and cooldowns](EXPEDITION_PARTY_PLAY.md). The two previews have independent saves in client/tmp/drill-hBxSkFQy and client/tmp/auto-camp-ObOU8NpI. They never write to your usual campaign. Edits at camp stay with that company.
 - [Local browser launchers](../client/tmp/Kithlands-Browser-7cpO9EIz) work after the previews close. **Play** starts or resumes the regular campaign. **Practice** resumes the persistent practice save. **Boss drill** copies the temporary fight on server startup. Reloading a tab does not reset a fight. To replay, stop the drill launcher with Control-C and relaunch it. An earlier launcher using the same port needs to be closed first.
-- [Mac app](../client/tmp/expedition-19729/Kithlands.app) passed local ad hoc signature checks and an isolated founder tour through Ashfall Orchard and Glasshouse Hollow. This local build occupies 176 MiB. The launch briefing is browser-only.
+- Mac app (retired build 19729) passed local ad hoc signature checks and an isolated founder tour through Ashfall Orchard and Glasshouse Hollow. This local build occupies 176 MiB. The launch briefing is browser-only.
 - [Android debug APK](../client/tmp/expedition-android-SAEVO6wt/field.apk) is 88,315,963 bytes and passed v2 and v3 signature checks. See [Android installation](EXPEDITION_ANDROID.md). No physical tablet measurements for this build.
 
 The browser package has 32,795,698 bytes of Brotli-compressed startup JS, WASM and PCK, plus on-demand packs. The builds include the [healer and chain fixes](EXPEDITION_PARTY_PLAY.md#profile-edge-cases), [water changes](proofs/expedition-tides/README.md) and [impact sounds](proofs/expedition-rupture/README.md). Later motion changes require a rebuild.
@@ -1244,7 +1246,7 @@ This build includes the [first hunt effects](proofs/expedition-rupture/README.md
 
 [Try the updated rehearsal at camp](http://127.0.0.1:19721/). This isolated level-six trio has Auto enabled. It uses client/tmp/target-practice-rynGSbWt and leaves the original panel and all campaign saves alone.
 
-For the [creature portraits and elite crown](proofs/expedition-targets/README.md), [action cards](proofs/expedition-actions/README.md), [regional farms](proofs/expedition-farms/README.md) and [camp loading changes](proofs/expedition-join/README.md), use the newest [browser launchers](../client/tmp/Kithlands-Browser-L0fHted5) or [Mac app](../client/tmp/expedition-19719/Kithlands.app). The already running previews below keep their earlier renderer until the next launch. The new launchers do not take over a running game.
+For the [creature portraits and elite crown](proofs/expedition-targets/README.md), [action cards](proofs/expedition-actions/README.md), [regional farms](proofs/expedition-farms/README.md) and [camp loading changes](proofs/expedition-join/README.md), use the newest [browser launchers](../client/tmp/Kithlands-Browser-L0fHted5) or Mac app (retired build 19719). The already running previews below keep their earlier renderer until the next launch. The new launchers do not take over a running game.
 
 The three Brotli startup files total 32,769,650 bytes at stage 19718. Additional packs load by region and party. Stage 19719 occupies 171 MiB and passed local signature verification. The app completed the isolated founder tour with FIELD_FOUNDER=1 and FIELD_PROOF set. Inspected creation, opening, selected target and combat in client/tmp/polish-1797104332052-*.png. This was a desktop QA save.
 
@@ -1253,7 +1255,7 @@ The three Brotli startup files total 32,769,650 bytes at stage 19718. Additional
 - [Practice camp](http://127.0.0.1:19712/) is an isolated party at level six. Press **T** to try [Save burst](EXPEDITION_PARTY_PLAY.md). New practice parties start in Auto.
 - [Boss drill](http://127.0.0.1:19713/) starts mid-fight. **F3** takes Mira, **F1** returns to Alden and **F2** takes Rook. On a touchscreen tap the party frames. Rook prefers wounded enemies while a boss is engaged. Take him over to follow your target, then return to Alden and watch Rook resume his orders. This short demonstration has custom health, threat and timers. It uses a temporary save.
 - The new local browser package is `client/tmp/Kithlands-Browser-frTSkSXr`. To run it after shutdown use `Play.command` and `Practice.command` on the usual ports 19710 and 19711. Existing progress takes precedence over the seed. The extra 19712 rehearsal above is independent. `Boss drill.command` on 19713 reconnects while running. Stop its game terminal with Control-C and relaunch for a new drill. There is no transfer of drill progress to your campaign.
-- The matching [Mac app](../client/tmp/expedition-19707/Kithlands.app) is a locally signed build. It uses the normal native profile. The web launchers supply the special rehearsals.
+- The matching Mac app (retired build 19707) is a locally signed build. It uses the normal native profile. The web launchers supply the special rehearsals.
 
 The new builds contain the nine restored workshop recipes, flying insects in three settlements, Brin and Vara’s hair changes and the Save burst policy. Browser stage 19706 totals 32,610,855 bytes for the Brotli JS, WASM and pack before optional assets. Mac stage 19707 occupies 176 MiB and passed ad hoc signature verification. Reviewed Brin, Vara and Rook arrivals and orbit shots under `client/tmp/trade-1797103197794-*.png` using an isolated profile. The keyboard and touch-emulated Chrome boss runs passed in `client/tmp/party-battle-NMZchF` and `client/tmp/party-battle-xGw99O`. A touch-emulated desktop browser cannot establish physical tablet performance.
 

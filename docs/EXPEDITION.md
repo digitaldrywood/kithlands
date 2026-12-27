@@ -128,8 +128,7 @@ lesson. The supplies are awarded only on opening the cache.
 
 See the [3D art and camera guide](EXPEDITION_ART.md) for visual controls, renderers and proof.
 
-Use Godot 4.7.2 with matching web templates, Go as specified by server/go.mod
-Python 3 for the export step and the checked-in models. Blender is needed only to regenerate assets.
+Use Godot 4.8 with matching web templates, the Go version specified by server/go.mod, Python 3 for the export step and the checked-in models. Blender is needed only to regenerate assets.
 
 - On Mac, double-click [expedition.command](../scripts/expedition.command) or run
   `./scripts/expedition.command mac`. It runs a local Go service on 18769
@@ -450,7 +449,7 @@ KITHLANDS_PILGRIMAGE=2048/grand,7331/grand-alt go test ./cmd/mill_preview -run '
 
 ## Local Mac application
 
-Run `./scripts/expedition.command app` on macOS with Godot 4.7.2, its matching standard macOS template, Go, Python 3 and the Apple command line tools. The local app is generated at `client/tmp/expedition-18768/Kithlands.app` by default. Use an isolated FIELD_PORT when building in parallel. This number names the output directory. Each app build removes its temporary Godot project on exit and keeps the app, compile log and any archive prepared for notarization. The app automatically chooses a free local port at runtime.
+Run `./scripts/expedition.command app` on macOS with Godot 4.8, its matching standard macOS template, Go, Python 3 and the Apple command line tools. The local app is generated at `client/tmp/expedition-18768/Kithlands.app` by default. Use an isolated FIELD_PORT when building in parallel. This number names the output directory. Each app build removes its temporary Godot project on exit and keeps the app, compile log and any archive prepared for notarization. The app automatically chooses a free local port at runtime.
 
 Open Kithlands.app from Finder. The launcher serves the authoritative Go game only on loopback, starts the bundled Metal renderer and shuts the server down when the window closes. The packaged app runs without an installed Godot editor, network service or subscription. It uses the architecture of the build host. We have verified Apple silicon. This build is ad hoc signed for local play and has no Apple notarization for distribution.
 

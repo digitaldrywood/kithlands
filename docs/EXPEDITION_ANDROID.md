@@ -4,10 +4,10 @@ The [short swipe fix](EXPEDITION_PROGRESS.md#december-26--short-swipes-during-a-
 
 ## Measure the browser game on a tablet
 
-Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26424. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
+Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26446. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
 
 ```sh
-node scripts/expedition_android_metrics.mjs 26424 15
+node scripts/expedition_android_metrics.mjs 26446 15
 ```
 
 Open the printed localhost address in tablet Chrome. The timer starts at the first game-ready signal. Move with the stick, change the party leader, fight, rotate the tablet and try a two-finger gesture. Switch apps while moving. On return check for unwanted movement, then steer again. Repeat the route and reload once before the timer ends. For a manual check, try interrupting a seated pose, approaching a workshop near a slope and tapping it in portrait. Record what you saw separately.
@@ -50,7 +50,7 @@ To play with a visible emulator window, run this instead.
 scripts/expedition-android-qa.command play
 ```
 
-Use `build` instead of `play` to export and verify the debug signature without launching an emulator. The launcher checks the private Kithlands tool folder for `Godot.app` and falls back to `/Applications/Godot.app`. Set `GODOT_APP` to select an editor explicitly. The command prints a fresh output folder under `client/tmp/expedition-android-*`. It retains the APK and logs. Only `play` creates a host and a local QA save. Each invocation uses its own temporary debug signing key. The APK includes the full native assets.
+Use `build` instead of `play` to export and verify the debug signature without launching an emulator. The launcher checks the private Kithlands tool folder for `Godot.app` and falls back to `/Applications/Godot.app`. Set `GODOT_APP` to select an editor explicitly. The command prints a fresh output folder under `client/tmp/expedition-android-*`. Both commands retain the APK, matching Go host, shared JSON and logs. Only `play` starts the host and creates a local QA save. Each invocation uses its own temporary debug signing key. The APK includes the full native assets.
 
 `play` starts a clean 1280 × 800 emulated tablet. Dismiss Android's fullscreen introduction if shown. Select a class, begin the adventure and try dragging the lower-left movement stick. Follow the journal to the first quest giver. The headless command hides the emulator window. The launcher prints the emulator serial and its private adb server port.
 
@@ -61,33 +61,29 @@ Close the emulator or press Ctrl+C to end the session. The launcher removes the 
 
 ## Install the current build over USB
 
-Use one USB-authorized ARM64 Android device. Keep the same SDK settings in both terminals. If another build of `org.kithlands.fieldqa` is installed, use a fresh device or the browser. Each export uses a different signing key. These steps leave existing installations and campaign saves alone.
+The December 26 development package on this Mac is `client/tmp/expedition-android-K0uzbihX`. It contains the ARM64 debug APK, its matching Mac host and the shared game data. The APK is 103,016,227 bytes with SHA-256 `9f87810c6340e1c348c202c8880cb25ddd294e607c3a74e01307cb14807761e6`. Physical USB installation, touch response and tablet performance remain unverified.
 
-In the first terminal, export a fresh APK. Wait for the signed debug export message and copy the absolute folder path from the QA output line.
+Connect one USB-authorized ARM64 Android device. Open two terminals at the repository root with Android platform tools (`adb`) on your PATH. If a different build of `org.kithlands.fieldqa` is installed, use a fresh device or [play in Chrome](#measure-the-browser-game-on-a-tablet). Each export uses a different signing key.
 
-```bash
-scripts/expedition-android-qa.command build
-```
-
-Set `pair` to that folder in both terminals, replacing the example suffix. In the first terminal, build the host beside the APK. Start it with the shared data from this same checkout. Leave it running and note the port number it prints.
+In the first terminal, start the bundled host. Leave it running and note the port number it prints.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-XXXXXXXX"
-test -f "$pair/field.apk" &&
-  (cd server && go build -o "$pair/field" ./cmd/mill_preview) &&
-  "$pair/field" -field -create -shared "$PWD/shared" -port 0 -report-port -save "$pair/qa.json"
+pair="$PWD/client/tmp/expedition-android-K0uzbihX"
+"$pair/field" -field -create -shared "$pair/shared" -port 0 -report-port -save "$pair/qa.json"
 ```
 
 In the second terminal, use the same folder and replace HOST_PORT with the printed number. The tablet reaches the host through the USB connection.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-XXXXXXXX"
+pair="$PWD/client/tmp/expedition-android-K0uzbihX"
 adb -d install --no-incremental -t "$pair/field.apk" &&
   adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT &&
   adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa
 ```
 
-After closing the client, remove only the mapping you successfully created with `adb -d reverse --remove tcp:18772`. Stop the host with Control-C. The disposable save lives in the output folder. On the same revision you can reuse the existing host, APK and save. Restart the host, recreate the mapping with the new port and launch the app. When the checkout changes, build a new pair. Physical USB installation and tablet performance remain unverified.
+After closing the client, remove only the mapping you successfully created with `adb -d reverse --remove tcp:18772`. Stop the host with Control-C. Your test party stays in the package’s `qa.json`. To resume, restart the host and repeat the reverse and launch commands with the new port. Skip the install command.
+
+If the local package has been cleaned up or you need newer changes, follow [the build setup](#prerequisites) and run `scripts/expedition-android-qa.command build`. Use the printed output folder for `pair` in both terminals. Keep the APK, host and shared data together.
 
 ## December 13 · Aftershock on Android
 

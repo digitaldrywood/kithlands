@@ -93,8 +93,10 @@ fi
 mkdir -p client/tmp
 out="$(mktemp -d "$root/client/tmp/expedition-android-XXXXXXXX")"
 echo "QA output $out"
+(cd server && go build -o "$out/field" ./cmd/mill_preview)
+mkdir "$out/shared"
+rsync -a --include='*/' --include='*.json' --exclude='*' shared/ "$out/shared/"
 if [[ "$mode" == play ]]; then
-  (cd server && go build -o "$out/field" ./cmd/mill_preview)
   if [[ "${QA_AFTERSHOCK:-0}" == 1 ]]; then
     [[ "${QA_PARTY:-0}" != 1 ]] || { echo 'Select only one QA party.' >&2; exit 1; }
     (cd server && FIELD_RECKONING_SAVE="$out/qa.json" go test -count=1 ./cmd/mill_preview -run '^TestReckoningDrillSave$')
@@ -273,7 +275,7 @@ disk.dataPartition.size=6442450944
 skin.name=1280x800
 skin.path=1280x800
 EOF
-"$out/field" -field -create -shared "$root/shared" -port "$port" -save "$out/qa.json" >"$out/server.log" 2>&1 &
+"$out/field" -field -create -shared "$out/shared" -port "$port" -save "$out/qa.json" >"$out/server.log" 2>&1 &
 host=$!
 "$adb" --one-device "$serial" start-server
 started=yes

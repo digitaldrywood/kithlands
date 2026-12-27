@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 26 · A matched Android host and client
+
+The [USB play guide](EXPEDITION_ANDROID.md) uses one development package for the signed debug APK, Apple silicon host and 207 matching JSON files. The Mac host created and resumed a private Glasshouse Hollow character outside the checkout. The APK includes the escape arrows and weighs 103,016,227 bytes. Its SHA-256 is `9f87810c6340e1c348c202c8880cb25ddd294e607c3a74e01307cb14807761e6`. Physical tablet testing is still open.
+
 ## December 26 · Tank control through the vaults
 
 [Campaign observations](proofs/expedition-dodge-tap-G70mPR3S/campaign.csv) on seed 2048 through the second contracts showed zero knockdowns over 198 encounters with active play, five over 194 when skipping counters and nine over 201 with basic leader attacks and automatic companions. The active party never fell below 40% HP. All three runs ended at level 12 and each recorded four dropped equipment pieces. Chests, earned rewards and contract grants are separate. These runs use the same seed and do not estimate a general drop rate.
@@ -4368,7 +4372,7 @@ I ran node client/e2e/expedition-return.mjs 23385 brin --timing and repeated wit
 
 [Brin and Kest in Chrome](proofs/expedition-lantern-qLjqLnkB/arrivals.jpg) resumed the right homeland after a cold start and reload on the ordinary dfc14141 export. Ran node client/e2e/expedition-return.mjs 23379 brin --timing and repeated with kest. Brin reached play in 10.06 s and 7.55 s. Kest took 9.59 s and 7.40 s. Port 22114 served a byte-identical pack and the preview save matched the backup. The original adventure on port 19728 retained its separate 340cef72 export.
 
-Built [the local Apple silicon app](../client/tmp/expedition-23382/Kithlands.app) on 0166a8bf with nice -n19 env GOMAXPROCS=1 FIELD_PORT=23382 FIELD_TEMP_APP=1 bash scripts/expedition.command app. The 155 MiB app passed codesign --verify --deep --strict. All 206 shared JSON files matched byte for byte. The launcher ran --headless --origin=<id> --class=<path> for all 38 distinct pairs in shared/field_roster.json with isolated profiles. Each checked creation, homeland arrival, first quest and save reload. This app includes the wildlife fix and predates Oren’s moorings. I used the embedded Metal renderer for visual checks and kept the packaged app headless.
+Built the local Apple silicon app (retired build 23382) on 0166a8bf with nice -n19 env GOMAXPROCS=1 FIELD_PORT=23382 FIELD_TEMP_APP=1 bash scripts/expedition.command app. The 155 MiB app passed codesign --verify --deep --strict. All 206 shared JSON files matched byte for byte. The launcher ran --headless --origin=<id> --class=<path> for all 38 distinct pairs in shared/field_roster.json with isolated profiles. Each checked creation, homeland arrival, first quest and save reload. This app includes the wildlife fix and predates Oren’s moorings. I used the embedded Metal renderer for visual checks and kept the packaged app headless.
 
 ## December 22 · A visitor on the path
 
@@ -4400,7 +4404,7 @@ I inspected [Alden](proofs/expedition-jumps-uB0Ivvhq/alden.webp), [Rook](proofs/
 
 ## December 22 · The plazas on Apple silicon
 
-[The 155 MiB local app](../client/tmp/expedition-23365/Kithlands.app) contains the two benchmark regions, neck fitting and Archivist phase changes from 6c8aa9f3. It predates Vara’s winter dial. I built it with `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23365 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. The bundle passed `codesign --verify --deep --strict`. All 206 shared JSON files matched. Each of the 38 distinct founder and class pairs passed headless hero creation, homeland arrival, first quest and save reload. The matched Metal views used the Godot editor binary with the embedded display. I did not open the packaged app in a foreground window.
+The 155 MiB local app (retired build 23365) contains the two benchmark regions, neck fitting and Archivist phase changes from 6c8aa9f3. It predates Vara’s winter dial. I built it with `nice -n19 env GOMAXPROCS=1 FIELD_PORT=23365 FIELD_TEMP_APP=1 bash scripts/expedition.command app`. The bundle passed `codesign --verify --deep --strict`. All 206 shared JSON files matched. Each of the 38 distinct founder and class pairs passed headless hero creation, homeland arrival, first quest and save reload. The matched Metal views used the Godot editor binary with the embedded display. I did not open the packaged app in a foreground window.
 
 ## December 22 · The two original plaza views
 
@@ -4432,7 +4436,7 @@ The normal browser export of f34028cc includes these fixes. Both Rook and Fenn p
 
 ## December 22 · Crownwater on Apple silicon
 
-[Mac build d5882204](../client/tmp/expedition-23358/Kithlands.app) adds the goblin turns, raised Silt Bloom petals and Watch Hound brow. All 38 unique --origin and --class pairs passed the packaged headless creation, arrival, first quest and save reload checks. The 154 MiB app passed codesign --verify --deep --strict, and all 206 shared JSON files matched. It predates the Archivist fixes. Metal rendering and motion still require a windowed review.
+Mac build d5882204 (retired build 23358) adds the goblin turns, raised Silt Bloom petals and Watch Hound brow. All 38 unique --origin and --class pairs passed the packaged headless creation, arrival, first quest and save reload checks. The 154 MiB app passed codesign --verify --deep --strict, and all 206 shared JSON files matched. It predates the Archivist fixes. Metal rendering and motion still require a windowed review.
 
 ## December 22 · Crownwater eyes and goblin turns
 
@@ -4444,7 +4448,7 @@ The regular browser export of 42668b38 passed expedition-return.mjs --timing for
 
 ## December 22 · Stone flight on Apple silicon
 
-[Mac build cc34e408](../client/tmp/expedition-23353/Kithlands.app) includes the wolf leg, goblin arm and stone flight changes in the browser preview. The 154 MiB app passed codesign --verify --deep --strict. All 206 shared JSON files matched byte for byte. Running the packaged executable with --headless, --origin and --class for each of 38 distinct pairings passed creation, homeland arrival, the first quest and save reload. These tests use the dummy renderer. The new goblin turn in e46602d5 came after this build and the Metal comparison remains open.
+Mac build cc34e408 (retired build 23353) includes the wolf leg, goblin arm and stone flight changes in the browser preview. The 154 MiB app passed codesign --verify --deep --strict. All 206 shared JSON files matched byte for byte. Running the packaged executable with --headless, --origin and --class for each of 38 distinct pairings passed creation, homeland arrival, the first quest and save reload. These tests use the dummy renderer. The new goblin turn in e46602d5 came after this build and the Metal comparison remains open.
 
 ## December 22 · From fist to impact
 
@@ -7239,7 +7243,7 @@ The earlier go test -timeout=55m ./... on the instructor build passed all 22 tes
 
 ## December 20 · Taking a packet boat to turn in a quest
 
-Build 06960268 is live on port 22114 with separate preview saves. Port 19728 remains on feac8174. Both packs matched their exports. The [local 153 MiB Apple silicon app](../client/tmp/expedition-22122/Kithlands.app) passed strict signature verification and isolated headless creation, arrival and shutdown.
+Build 06960268 is live on port 22114 with separate preview saves. Port 19728 remains on feac8174. Both packs matched their exports. The local 153 MiB Apple silicon app (retired build 22122) passed strict signature verification and isolated headless creation, arrival and shutdown.
 
 [Candlefen and Hartwood before and after boarding](proofs/expedition-boats-8UoQoPEz/packets.webp). Once Sunwash has paid out, a tracked quest at either dock offers Travel now. The tracker still points to the destination host after landing. Reading the quest does not board the boat.
 
@@ -7299,7 +7303,7 @@ The local cleanup found 254 inactive temporary staging folders older than two da
 
 ## December 20 · Returning to a kept pledge
 
-Build feac8174 is live on port 19728 and in the [153 MiB local Mac app](../client/tmp/expedition-22107/Kithlands.app). The served pack matched the export. The development save was unchanged. Strict signature verification, headless hero creation, arrival and shutdown, go vet ./cmd/mill_preview, 880 client tests and the Vite build passed. Vite warned about large chunks. Native Metal review remains open.
+Build feac8174 is live on port 19728 and in the 153 MiB local Mac app (retired build 22107). The served pack matched the export. The development save was unchanged. Strict signature verification, headless hero creation, arrival and shutdown, go vet ./cmd/mill_preview, 880 client tests and the Vite build passed. Vite warned about large chunks. Native Metal review remains open.
 
 [Ada remembers the first bucket](proofs/expedition-guard-bcUApYWT/replay.webp). Replaying a homeland after keeping a pledge used to direct the player back to evidence that could no longer be collected. The speaker now describes the outcome, identifies the completed pledge and gives the next fieldwork and restoration objectives. A first pledge still shows its gift and the first evidence stop.
 
