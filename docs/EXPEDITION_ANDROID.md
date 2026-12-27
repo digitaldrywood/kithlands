@@ -61,21 +61,23 @@ Close the emulator or press Ctrl+C to end the session. The launcher removes the 
 
 ## Install the current build over USB
 
-The December 27 development package with paged adventures on this Mac is `client/tmp/expedition-android-RkpiBiJo`. It contains the ARM64 debug APK, its matching Mac host and the shared game data. The APK is 103,020,323 bytes with SHA-256 `3d4451064584918d069df66b7778dbf8fb981b32495d9addbc64f9879cd1ee20`. Physical USB installation, touch response and tablet performance remain unverified.
+The December 27 development package on this Mac is `client/tmp/expedition-android-j6HS2WtP`. Its ARM64 debug APK targets Android API 36 and requires API 24 or newer. The APK is 103,024,419 bytes with SHA-256 `88d648160d57d1aa56a96ae60dd709f3ad45276b127db2f8b42469ed0472df93`. Android Build Tools 36.1.0 verified the v2 and v3 signatures and 16 KiB page alignment.
+
+The bundled Apple silicon host passed ad hoc signature verification. All 207 shared JSON files matched the checkout at `1aacd178d`. In a temporary campaign, the host saved a level-one Kest, restored the name, headwear and appearance after a restart, and prevented a second creation request from replacing that hero. This check ran on the Mac. Physical USB installation, touch response and tablet performance remain unverified.
 
 Connect one USB-authorized ARM64 Android device. Open two terminals at the repository root with Android platform tools (`adb`) on your PATH. If a different build of `org.kithlands.fieldqa` is installed, use a fresh device or [play in Chrome](#measure-the-browser-game-on-a-tablet). Each export uses a different signing key.
 
 In the first terminal, start the bundled host. Leave it running and note the port number it prints.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-RkpiBiJo"
+pair="$PWD/client/tmp/expedition-android-j6HS2WtP"
 "$pair/field" -field -create -shared "$pair/shared" -port 0 -report-port -save "$pair/qa.json"
 ```
 
 In the second terminal, use the same folder and replace HOST_PORT with the printed number. The tablet reaches the host through the USB connection.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-RkpiBiJo"
+pair="$PWD/client/tmp/expedition-android-j6HS2WtP"
 adb -d install --no-incremental -t "$pair/field.apk" &&
   adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT &&
   adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa

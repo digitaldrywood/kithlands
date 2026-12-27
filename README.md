@@ -8,9 +8,9 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 ## Choose a party
 
-Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1calfDYR/README.md).
-Each hero has four or five choices. You start at level one, earn a new move at
-level two and learn your group specialty at level four with three heroes.
+Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1calfDYR/README.md). Each hero has four or five choices. You start at level one, earn a new move at level two and learn your group specialty at level four with three heroes.
+
+Each new recruit starts their homeland story at level one. Once they join the party, their combat level matches the company’s through level 10. They keep their own training XP. To reach levels 11–15, both the hero and the company must earn enough XP for that level.
 
 With two heroes at level 2, speak to Warden Elin and take [The second lantern](docs/proofs/expedition-duo-fiaQ9NP7/pair-offer.webp). Defeat the Briar Wolf at Wolf rise and land a [two-hero combo](docs/EXPEDITION_DELIVERY.md#fighting-with-your-first-companion). You can do both in the same fight. If one of your skills is a heal, wait until someone has taken damage. At level 3, turn the quest in and choose **Ask about it** to preview the [shore route](docs/proofs/expedition-wolf-lyKgMwYo/ship-shore-offer.webp). Cross Ravenglass Bridge and take the bats at the landing first to avoid fighting both patrols together.
 
@@ -26,11 +26,13 @@ Playing solo at level 4? Ask Tess for **A roof for the crossing** after repairin
 
 Press **P** for the [spellbook](docs/proofs/expedition-grimoire-1JScPbhp/spells.webp). Pick a hero portrait and select a spell to see its effect, cost, cooldown and unlock requirements. **Class tree** follows the signature ability through upgrades and two possible techniques. **Training** shows XP milestones and **Lessons** shows council choices. [Compare all twelve classes](docs/proofs/expedition-spellbook-k9k7nnmK/README.md).
 
-Press **N** for [Talents](docs/proofs/expedition-branches-kbmMAsmu/open.webp). Each class has three tabs with 18 talents apiece. Earn your first point at 24 training XP from combat or quests. Each level from 2 through 15 gives you a point, with extra points between levels for a total of 51. At [level 5](docs/proofs/expedition-interrupt-5HmxQKVJ/five.webp), you have four points to spend. Vanguard’s strike bonus rises from 2% to 10% over five ranks. At full rank, a strike that normally deals 10 damage deals 11, and a strike worth 500 deals 550. At camp, hover to inspect and click a green icon to buy one rank. On touchscreens, tap to inspect, then tap **Train rank**. A gold border means the talent is complete.
+Press **N** for [Talents](docs/proofs/expedition-branches-kbmMAsmu/open.webp). Talent points come from each hero’s training XP, so two heroes at the same combat level can have different builds and point totals. Combat and quests earn training XP. The first point comes at 24 XP, the [fourth at 224 XP](docs/proofs/expedition-interrupt-5HmxQKVJ/five.webp) and the last at 5,020 XP for a total of 51.
+
+Each class has three tabs with 18 talents apiece. At camp, hover to inspect and click a green icon to buy one rank. On touchscreens, tap to inspect, then tap **Train rank**. A gold border means the talent is complete.
 
 A [Vanguard rank](docs/proofs/expedition-scaling-oSSVpUcu/rank-4.webp) adds 2% to the primary strike. At five ranks a strike worth 100 damage deals 110, and one worth 500 deals 550. The brackets show your current rank. Qualifying damage bonuses add together and apply after weapon power. Healing scales after gear and racial bonuses. Damage reduction applies to the hit left after armor and active defenses. Fractional bonuses carry forward across eligible actions during play, so a small hit can still benefit over several swings. Durations use seconds.
 
-Every five points in a tree opens another row. Follow the arrows and check the required rank in the details. At 15 points, [choose a path](docs/proofs/expedition-branches-kbmMAsmu/fork.webp) and confirm with **Train rank**. This locks three talents on the other path until you reset. Spend 30 points in that tree and learn either talent feeding the last row to unlock the [keystone](docs/proofs/expedition-branches-kbmMAsmu/fortress-cleave-0-fork.webp). It improves your signature skill in a full party. Personal training XP awards up to 51 points at 5,020 XP. The party level caps at 15.
+Every five points in a tree opens another row. Follow the arrows and check the required rank in the details. At 15 points, [choose a path](docs/proofs/expedition-branches-kbmMAsmu/fork.webp) and confirm with **Train rank**. This locks three talents on the other path until you reset. Spend 30 points in that tree and learn either talent feeding the last row to unlock the [keystone](docs/proofs/expedition-branches-kbmMAsmu/fortress-cleave-0-fork.webp). It improves your signature skill in a full party.
 
 At camp, [Reset talents](docs/proofs/expedition-keystone-VlHwBSWe/reset.webp) returns the points and clears the technique for the selected build. Check the price before you confirm. Each hero pays 1 gold the first time, then 5, then 10, then another 5 per reset up to 50. The next fee drops by 5 for every 30 days without a reset until it reaches 10. The introductory prices never increase while you wait.
 
@@ -356,14 +358,9 @@ To see how the choices connect, compare one hero’s entry in
 
 ### Rest at an inn
 
-Move close to a camp, inn or starter cot and finish any fight. Open
-**Rest & save** and check for the place name and **Slot saved** message.
-Switch to another adventure or close the game. After a minute away, heroes
-in the resting party start banking bonus XP. One full day earns half a
-level’s worth, up to one level after two days. The blue line under XP
-shows the selected hero’s reserve. Defeat enemies to earn double combat
-XP until the reserve runs out. Logging in and finishing quests leave the
-bonus intact.
+Move close to a camp, inn or starter cot and finish any fight. Open **Rest & save** and check for the place name and **Slot saved** message. Switch to another adventure or close the game for at least a minute. Each active hero below level 15 banks half a level’s worth of bonus XP per day, up to one level. Heroes on the bench keep their existing bonus.
+
+The blue line under XP shows the selected hero’s reserve. Defeating enemies can earn each hero up to double their normal combat training XP. The company gets the largest eligible bonus once, even if several heroes are rested. Logging in and finishing quests leave the bonus intact.
 
 ### Loot a defeated enemy
 
