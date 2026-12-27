@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Leaving the second ring
+
+Bank rush, Rigging dive and Rigging echo now show the number inside and extra attack power while the group is clustered. Each extra hero in the echo adds 3 power on normal difficulty. The [desktop warning](proofs/expedition-overlap-N57g01jK/stacked.webp) and [touch warning](proofs/expedition-overlap-N57g01jK/touch.webp) show three inside and +6 power. [Alden alone](proofs/expedition-overlap-N57g01jK/solo.webp) sees the healing warning and takes no crowd bonus. Run node client/e2e/expedition-party-battle.mjs 26360 --rigging-echo --stacked, repeat with --touch, then replace --stacked with --dodge. The replay isolates the bat. A simultaneous wolf rush takes precedence in the warning panel when it lands first.
+
+From server run KITHLANDS_FERRY_TRIOS=1 go test ./cmd/mill_preview -count=1 -parallel=3 -run '^Test(FerryTrios|FirstPartyCrossing|Rigging.*|BankRushFormation|FerryDazeRecovery)$' -v and repeat for '^Test(FerryRecruitOrders|FerryShore|NightFerryJourney)$'. For the 27 prepared trios on seed 2048, 14 lost a hero on basic attacks, five with skills but no counters, one using counters without moving and none with movement. Two basic teams wiped. Brin, Vara and Oren were already in Spread. With the leader stationary, two heroes took the echo and Brin fell. Using Skirmish and Lifeline in the same fight left one in the echo and the team above 59% HP. These presets also change ability priorities. The replay does not isolate dodging from skill use.
+
+The test still requires all 27 moving teams to survive. A stationary loss with active skills must be limited to one down, no wipe and at least two hits from the echo. The same company must then finish intact with fewer echo hits by changing companion orders. The 27 newly recruited companies kept everyone standing with active skills. Nine Mac starters and 47 web scenes passed.
+
 ## December 26 · Homeland chest rewards
 
 Each of the nine hidden recipe chests awards 18 gold, the lesson and its supplies. A separate roll gives the party a 10% chance of extra equipment. The world seed and chest determine the outcome. Reopening a save cannot reroll it. The uncommon heirloom still comes from the story. Existing inventory and opened chests keep their state.

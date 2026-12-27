@@ -195,7 +195,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				return nil, fmt.Errorf("invalid follow-up cue for %q", p.ID)
 			}
 		}
-		if s := p.FollowUp; s != nil && (s.Impact < 0 || p.Opener == nil || s.Name == "" || s.Name == p.Opener.Name || s.Name == spec.Cast || s.Warning == "" || s.Windup <= 0 || s.Radius <= 0) {
+		if s := p.FollowUp; s != nil && (s.CrowdPower < 0 || s.CrowdPower > f.rules.Tempest.Overlap || s.Impact < 0 || p.Opener == nil || s.Name == "" || s.Name == p.Opener.Name || s.Name == spec.Cast || s.Warning == "" || s.Windup <= 0 || s.Radius <= 0) {
 			return nil, fmt.Errorf("invalid patrol follow-up for %q", p.ID)
 		}
 		if trap := p.Trap; trap != nil {
@@ -212,7 +212,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				f.bracedTraps[p.ID] = trap
 			}
 			for _, strike := range []patrolStrike{trap.Opener, trap.FollowUp} {
-				if strike.Impact < 0 || strike.Name == "" || strike.Warning == "" || strike.Windup <= 0 || strike.Radius <= 0 || strike.Name == spec.Cast {
+				if strike.CrowdPower < 0 || strike.CrowdPower > f.rules.Tempest.Overlap || strike.Impact < 0 || strike.Name == "" || strike.Warning == "" || strike.Windup <= 0 || strike.Radius <= 0 || strike.Name == spec.Cast {
 					return nil, fmt.Errorf("invalid patrol strike for %q", p.ID)
 				}
 			}
@@ -1034,6 +1034,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 		unguarded := false
+		inside := 0
 		var repeats []string
 		if liveBlast(&e) && !e.Returning {
 			var names []string
@@ -1042,6 +1043,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				if !f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 					continue
 				}
+				inside++
 				if e.dist(f.anchor()) <= engageRange {
 					e.ImpactSlots |= 1 << j
 				}
@@ -1092,7 +1094,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				e.WindupCue = n.castCue(e.Cast)
 				e.PulseRadius = f.pendingPulse(&e)
 			}
-			e.CastWarning, e.OpenerTravel, e.OpeningClear, e.PulseRisk = f.openingWarning(i, &e)
+			e.CastWarning, e.OpenerTravel, e.OpeningClear, e.PulseRisk = f.openingWarning(i, &e, inside)
 			if trap := f.world.Patrols[i].Trap; trap != nil {
 				switch e.Cast {
 				case trap.Opener.Name:

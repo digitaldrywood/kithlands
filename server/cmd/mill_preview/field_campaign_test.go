@@ -837,8 +837,22 @@ func TestFerryTrios(t *testing.T) {
 				c.patrolCasts, c.patrolImpacts = map[string]int{}, map[string]int{}
 				c.patrolQuests("night_ferry")
 				t.Logf("LANDING %s %s low=%d downs=%d wipes=%d kills=%d paired=%d counters=%d skipped=%d hits=%v", strings.Join(team[:], "-"), style, c.low, c.downs, c.wipes, c.kills, c.f.Marks["paired:night_ferry"], c.counters, c.skippedCounters, c.patrolImpacts)
-				if c.f.Lineup != team || !c.f.done("night_ferry") || (style == "active" || style == "moving") && (c.downs > 0 || c.wipes > 0) {
+				if c.f.Lineup != team || !c.f.done("night_ferry") || style == "moving" && (c.downs > 0 || c.wipes > 0) {
 					c.fail("company did not clear the landing intact")
+				}
+				if style == "active" && (c.downs > 0 || c.wipes > 0) {
+					if c.wipes > 0 || c.downs > 1 || c.patrolImpacts["Rigging echo"] < 2 {
+						c.fail("unexpected loss outside a crowded echo")
+					}
+					retry := ferryCheckpoint(t, path)
+					mobile := pilgrimage{campaign: retry, prepared: true, mobile: true}
+					mobile.orders()
+					retry.patrolCasts, retry.patrolImpacts = map[string]int{}, map[string]int{}
+					retry.patrolQuests("night_ferry")
+					t.Logf("Evade replay low=%d downs=%d wipes=%d hits=%v", retry.low, retry.downs, retry.wipes, retry.patrolImpacts)
+					if retry.f.Lineup != team || !retry.f.done("night_ferry") || retry.downs > 0 || retry.wipes > 0 || retry.patrolImpacts["Rigging echo"] >= c.patrolImpacts["Rigging echo"] {
+						retry.fail("mobile companions did not save the stationary leader")
+					}
 				}
 			})
 		}

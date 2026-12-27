@@ -157,7 +157,7 @@ func (f *fieldSession) pendingPulse(e *foeState) float64 {
 	return n.habitat.Pulse.Radius
 }
 
-func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool, bool) {
+func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, float64, bool, bool) {
 	if e.Returning || f.Contract.owns(e.ID) {
 		return "", 0, false, false
 	}
@@ -183,14 +183,15 @@ func (f *fieldSession) openingWarning(i int, e *foeState) (string, float64, bool
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
 			warning = p.FollowUp.Warning
 		}
+		if power := p.crowdPower(e.Cast); inside > 1 && power > 0 {
+			warning = fmt.Sprintf("Spread · %d inside · +%d power", inside, f.overlapBonus(inside, power))
+		}
 	}
 	if warning == "" || f.Progress.HP[f.Leader] <= 0 {
 		return warning, travel, false, false
 	}
-	for slot := range f.Progress.Size {
-		if f.insideImpact(slot, point{e.AOEX, e.AOEZ}, e.Radius) {
-			return warning, travel, false, false
-		}
+	if inside > 0 {
+		return warning, travel, false, false
 	}
 	if vent != nil {
 		if f.insideImpact(f.Leader, e.point, vent.Pulse.Radius) {

@@ -144,7 +144,9 @@ const groundSpells = [
     label: "acid",
   },
   {
-    fixture: ["TestRiggingEcho", "KITHLANDS_ECHO_SAVE"],
+    fixture: process.argv.includes("--stacked")
+      ? ["TestRiggingEchoSpread", "KITHLANDS_STACKED_ECHO_SAVE"]
+      : ["TestRiggingEcho", "KITHLANDS_ECHO_SAVE"],
     kind: "bat",
     actor: "ferry",
     cast: "Rigging echo",
@@ -1739,6 +1741,8 @@ try {
     if (groundSpell.flag === "rigging-echo") {
       assert.equal(warning.effect, groundSpell.label);
       assert.equal(warning.radius, 3.1);
+      if (process.argv.includes("--stacked"))
+        assert.equal(warning.cue, "Spread · 3 inside · +6 power");
     }
     if (groundSpell.opener) {
       assert.equal(warning.actor, groundSpell.actor);

@@ -43,6 +43,7 @@ type fieldSite struct {
 }
 
 type patrolStrike struct {
+	CrowdPower     int    `json:"crowdPower,omitempty"`
 	WoundOnHit     bool   `json:"woundOnHit,omitempty"`
 	Cue            string `json:"cue,omitempty"`
 	Impact         int
@@ -96,7 +97,7 @@ func (p patrol) crowdPower(cast string) int {
 	if p.Opener != nil && p.Opener.Name == cast {
 		return p.Opener.CrowdPower
 	}
-	return 0
+	return p.patrolStrike(cast).CrowdPower
 }
 
 func (p patrol) strikeImpact(cast string) int {

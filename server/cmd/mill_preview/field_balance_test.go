@@ -580,6 +580,53 @@ func TestFerryDazeOrdinaryCast(t *testing.T) {
 	}
 }
 
+func TestRiggingEchoSpread(t *testing.T) {
+	f, i := patrolWindup(t, "ferry")
+	wolf := f.foe("ravens")
+	wolf.HP, wolf.Respawn = 0, 30
+	e := &f.Foes[i]
+	f.Shield = 3
+	f.advanceFoe(i, e.Remaining+.01)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.rest(&f.Progress)
+	center := point{e.AOEX, e.AOEZ}
+	f.warpInFormation(center)
+	f.Shield = e.Remaining + 1
+	stacked := f.frame(false)
+	if v := stacked.Enemies[i]; v.Cast != "Rigging echo" || v.ImpactSlots != 7 || v.ExposedSlots != 0 || v.CastWarning != "Spread · 3 inside · +6 power" {
+		t.Fatal(v.Cast, v.CastWarning, v.ImpactSlots, v.ExposedSlots)
+	}
+	f.Shield = 0
+	if out := os.Getenv("KITHLANDS_STACKED_ECHO_SAVE"); out != "" {
+		path := filepath.Join(t.TempDir(), "stacked.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Link(path, out); err != nil {
+			t.Fatal(err)
+		}
+	}
+	power := f.announcedPower(e)
+	f.Members[healer].X = center.X + e.Radius + 1
+	preview := f.frame(false)
+	if v := preview.Enemies[i]; v.CastWarning != "Spread · 2 inside · +3 power" || power-f.announcedPower(e) != 3 {
+		t.Fatal(v.CastWarning, power, f.announcedPower(e))
+	}
+	f.Members[striker].X = center.X + e.Radius + 1
+	if v := f.frame(false).Enemies[i]; v.CastWarning != f.currentPatrol(i).FollowUp.Warning || power-f.announcedPower(e) != 6 {
+		t.Fatal(v.CastWarning, power, f.announcedPower(e))
+	}
+	f.Members[striker] = center
+	hp := f.Progress.HP
+	f.advanceFoe(i, e.Remaining+.01)
+	for slot := range f.Progress.Size {
+		if loss, want := hp[slot]-f.Progress.HP[slot], preview.Party[slot].ImpactDamage; loss != min(want, hp[slot]) {
+			t.Fatalf("slot %d lost %d, forecast %d", slot, loss, want)
+		}
+	}
+}
+
 func TestRiggingEchoGuard(t *testing.T) {
 	f, i := patrolWindup(t, "ferry")
 	e := &f.Foes[i]
