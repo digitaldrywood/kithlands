@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Four smaller field textures
+
+The 9aec03dfb Web build uses Godot’s Basis Universal importer at UASTC level 3 on sward, swell, cleft and pelt. These textures supply grass and trail edges, water movement, stone relief and fur. The common region archive fell from 9,451,816 to 8,317,059 bytes (12.0%). The source images, native imports and resolution are unchanged. This is lossy compression. Run python3 scripts/field_codec_probe.py for the source comparisons. The exported pack test now decompresses the four images to check dimensions, mipmaps and alpha masks. All 47 scenes and 1,772 surfaces loaded.
+
+Compare [Glasshouse Hollow, Ashfall Orchard and the mill](proofs/expedition-deferred-oGQvEOuy/textures.webp) and [Vesper during an interrupt](proofs/expedition-deferred-oGQvEOuy/pelt.jpg), previous on the left. In Chrome the stone paths, water patterns and coat markings remained visible. The [local transfer and timing samples](proofs/expedition-deferred-oGQvEOuy/compression.csv) cover 26427 and 26428. Run node client/e2e/expedition-return.mjs 26428 fenn --timing and repeat with rook and alden. Median bytes at first reveal went from 30,230,002 to 29,095,095. Median cold time went from 9.93 to 9.73 seconds. Rook was slower and all three reloads were slower. Treat this as a download saving. These tests did not measure physical tablets.
+
+Both builds passed node client/e2e/expedition-party-battle.mjs PORT --court --counter --headless --profile-view --low through Vesper’s defeat. The new standalone package passed two touch attempts in expedition-flood.mjs. The exact region archive was verified at 19728, 23403, 23415, 23416 and 23417, with both campaign saves unchanged after the swap.
+
 ## December 26 · Touch cancellation in Chrome
 
 Godot 4.8’s exported JavaScript sends both touchend and touchcancel through the same release callback. With a movement request held, Chrome sent a step after cancellation. The shell now preserves the canceled finger ID for the HUD. In node client/e2e/expedition-turn.mjs 26427 --analog the game received a 130 ms swipe with the poll held until 150 ms after release. Both [Alden](proofs/expedition-deferred-oGQvEOuy/alden-touch.webp) and [Rook](proofs/expedition-deferred-oGQvEOuy/rook-touch.webp) stayed at their original coordinates after cancellation. Normal release produced exactly one movement request followed by zero input. The panels show stopped, canceled and released states from left to right. The same run checked walking, orbit, pinch zoom and taking control from autorun.

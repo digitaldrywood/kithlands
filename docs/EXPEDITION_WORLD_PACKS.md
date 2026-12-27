@@ -88,7 +88,7 @@ Local proof includes `client/tmp/packproof-1797042971456.log`, `client/tmp/packp
 
 The source mill includes the original demo landscape. Expedition immediately hides those terrain nodes and draws its own regional surfaces. The export script now runs `scripts/expedition_mesh.py` on the disposable staging directory only. It retains named transforms and the mill, wheel and lights, removing 168,196 redundant triangles. It rejects unsupported GLB layouts. Run the launcher again after changing the source model. The original demo retains the complete asset.
 
-The Web export alone uses Godot lossy compression at 0.92 for the oak, moraine and geology detail maps. Channel-packed normals and UI remain unchanged. Source PNGs and native imports are unchanged.
+The Web export uses lossy WebP at 0.92 for oak and moraine. Geology uses Basis Universal to retain rock data where the alpha channel is zero. The [December 26 comparison](EXPEDITION_PROGRESS.md#december-26--four-smaller-field-textures) covers the four additional Basis maps and their channel checks. Source PNGs, UI and native imports are unchanged.
 
 Compared identical 986f05f game code before and after both optimizations. The staged mill shrank from 18,498,120 bytes to 4,231,772. Initial PCK shrank from 45,221,584 bytes to 36,070,496. Its gzip transfer size decreased from 44,043,484 to 35,284,385 bytes (19.9%). Engine and optional packs are separate. Later content additions will change these figures. Inspected live Chrome `client/tmp/light-1797044729311/liteproof-1797044762182-{start,field,kit}.png` and native Metal `mac-1797044773070-{game,zoom}.png` in the same folder.
 

@@ -2,7 +2,7 @@
 
 ## December 26 playtest
 
-The local Mac app uses bdb874a54 and the campaign browser build uses 361cb90a8 on codex/old-mill-3d. Both include the short swipe fix. [Chrome also handles canceled touches](EXPEDITION_PROGRESS.md#december-26--touch-cancellation-in-chrome). The December 24 and December 13 entries below describe older builds. The [goal checklist](EXPEDITION_GOAL.md) tracks unfinished work and the [test log](EXPEDITION_PROGRESS.md) records the evidence.
+The local Mac app uses bdb874a54 and the campaign browser build uses 9aec03dfb on codex/old-mill-3d. Both include the short swipe fix. [Chrome also handles canceled touches](EXPEDITION_PROGRESS.md#december-26--touch-cancellation-in-chrome). The December 24 and December 13 entries below describe older builds. The [goal checklist](EXPEDITION_GOAL.md) tracks unfinished work and the [test log](EXPEDITION_PROGRESS.md) records the evidence.
 
 ### Start here
 
@@ -22,7 +22,7 @@ The daylight comparisons use a common traveler in [Alden, Rook and Mira’s town
 
 All nine Mac starts passed creation, arrival, first quest and reload. The browser package decoded 47 scenes and 1,772 surfaces. See [campaign progression](EXPEDITION_PROGRESS.md#december-22--work-and-rewards-across-the-campaign), [save recovery](EXPEDITION_PROGRESS.md#december-17--save-and-recovery-audit), [loot pickup](EXPEDITION_PROGRESS.md#december-26--checking-both-loot-piles) and [combat retries](EXPEDITION_PROGRESS.md#december-26--a-second-interrupt-in-chrome).
 
-The [Android emulator run](EXPEDITION_PROGRESS.md#december-26--aftershock-on-android-with-godot-48) stalled during the first fight. Use Mac or Chrome for feedback on interrupt windows and difficulty. Next check the [tablet route](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet), including workshops on slopes and controls after an interruption. [Chrome startup](proofs/expedition-deferred-oGQvEOuy/startup.csv) still takes about ten seconds on the test Mac and transfers roughly 30–31.5 MB by first reveal. Crowded melee can obscure individual actors. Large warning rings can reach behind the action bar.
+The [Android emulator run](EXPEDITION_PROGRESS.md#december-26--aftershock-on-android-with-godot-48) stalled during the first fight. Use Mac or Chrome for feedback on interrupt windows and difficulty. Next check the [tablet route](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet), including workshops on slopes and controls after an interruption. [Chrome startup](proofs/expedition-deferred-oGQvEOuy/compression.csv) still takes about ten seconds on the test Mac and transfers roughly 28–30 MB by first reveal. Crowded melee can obscure individual actors. Large warning rings can reach behind the action bar.
 
 ## December 24 pause
 
