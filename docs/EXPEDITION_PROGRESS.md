@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Deferring the Vale on Android
+
+Android now waits until the party approaches the Vale to build its distant residents and dungeon scenery. The headless field_vault_stream_test.gd passed on all three renderers, covering all nine homelands, two returns from Sol to camp with the same host and ground, and three dungeon saves. Initial region nodes dropped from 1,909 to 210 under Compatibility and 1,879 to 210 under Mobile and Forward+.
+
+The [API 36 Vulkan emulator](proofs/expedition-vale-ZkrYwL4r/sol.jpg) showed the plaza between 30 and 34 seconds on launch and restart, compared with 36–40 and 33–37 seconds previously. The restart ranges overlap. Total PSS changed from 1,268,078 to 1,207,089 KB and from 1,131,197 to 1,063,920 KB after restart. These are single samples. After walking to the wick and tapping the interaction, the counter changed to 1/2 and the objective switched to sunstone. Both APKs passed signing checks. Physical performance remains open.
+
 ## December 27 · Where the browser waits
 
 I timed a private copy of browser build 26483 with Time.get_ticks_msec at the boundaries of region construction, template extraction, attire, the first camera follow and the first frame_post_draw. I ran node client/e2e/expedition-return.mjs 26486 brin --graphics --verify-seed and repeated with vara. Both clean loads and both reloads passed. The live preview has no timing instrumentation.

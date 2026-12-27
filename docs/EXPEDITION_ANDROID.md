@@ -71,11 +71,11 @@ QA_RENDERER=mobile scripts/expedition-android-qa.command build
 
 Check renderer.txt in the printed output folder for the requested mode. Verify the actual renderer in the Godot startup line with `adb logcat -s godot`. Each build uses a separate temporary signing key. Use a fresh test environment for each package and keep its host and shared data together.
 
-The [Vulkan comparison](EXPEDITION_PROGRESS.md#december-27--vulkan-on-the-tablet-emulator) reached 30 FPS on some visits but also dropped to 15 FPS after a restart. It used more memory than Compatibility. The optional build on this Mac is `client/tmp/expedition-android-mKycuYSV` with APK SHA-256 `e86024e0919c3450b21b557e6676ffc7852a146234a136a173b93cae7b4f10df`. The USB instructions below use the standard build.
+The [Vulkan comparison](EXPEDITION_PROGRESS.md#december-27--vulkan-on-the-tablet-emulator) reached 30 FPS on some visits but also dropped to 15 FPS after a restart. It used more memory than Compatibility. The optional build on this Mac is `client/tmp/expedition-android-lJFXtx47` with APK SHA-256 `12a8a197c3800442c01d1d1e50f0d4838174571587d4f8a0a06af9f293c5b127`. The USB instructions below use the standard build.
 
 ## Install the current build over USB
 
-The December 27 development package on this Mac is `client/tmp/expedition-android-TuWCZwqN`. Its ARM64 debug APK targets Android API 36 and requires API 24 or newer. The APK is 103,024,419 bytes with SHA-256 `f71426738060bf2a0deb32b9ef82f242bd1319707ca3d663f91577daf6df80ec`. Android Build Tools 36.1.0 verified the v2 and v3 signatures and 16 KiB page alignment.
+The December 27 development package on this Mac is `client/tmp/expedition-android-si6gBrd6`. Its ARM64 debug APK targets Android API 36 and requires API 24 or newer. The APK is 103,024,419 bytes with SHA-256 `3e26ce630dc408240942cbb296f796594df5f45a447d6440d68701bd56487418`. Android Build Tools 36.1.0 verified the v2 and v3 signatures and 16 KiB page alignment.
 
 The bundled Apple silicon host passed signature verification. All 207 shared JSON files matched the checkout at `8261b4d3e`. The [Android rotation test](EXPEDITION_PROGRESS.md#december-27--android-portrait-play) used a disposable three-hero save on API 36. Physical USB installation, touch response and tablet performance remain unverified.
 
@@ -84,14 +84,14 @@ Connect one USB-authorized ARM64 Android device. Open two terminals at the repos
 In the first terminal, start the bundled host. Leave it running and note the port number it prints.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-TuWCZwqN"
+pair="$PWD/client/tmp/expedition-android-si6gBrd6"
 "$pair/field" -field -create -shared "$pair/shared" -port 0 -report-port -save "$pair/qa.json"
 ```
 
 In the second terminal, use the same folder and replace HOST_PORT with the printed number. The tablet reaches the host through the USB connection.
 
 ```bash
-pair="$PWD/client/tmp/expedition-android-TuWCZwqN"
+pair="$PWD/client/tmp/expedition-android-si6gBrd6"
 adb -d install --no-incremental -t "$pair/field.apk" &&
   adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT &&
   adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa

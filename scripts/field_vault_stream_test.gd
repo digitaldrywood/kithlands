@@ -100,6 +100,34 @@ func _state(at: Dictionary) -> Dictionary:
 	return {"leader": 1, "party": [sites.vault_exit, at], "combat": false, "rung_bells": ["dawn"]}
 
 
+func _camp_return() -> void:
+	var region := _open(true)
+	var home: Vector2 = region.prologues.sol.center
+	var camp := Vector3(sites.camp.x, 0., sites.camp.z)
+	var first_ground: Node3D
+	var first_host: Node3D
+	for visit in 2:
+		region.refresh(_state({"x": home.x, "z": home.y}))
+		region.follow(Vector3(home.x, 0., home.y))
+		_check(region._active_land == "sol" and region.builds == visit, "Unexpected vault build in Sol’s homeland")
+		region.refresh(_state(sites.camp))
+		_check(region.builds == 1 and region._pending_batches.is_empty(), "Camp snapshot left the Vale pending")
+		region.follow(camp)
+		_ready_once(region)
+		_check(region._active_land.is_empty() and region._vale_scenery.is_empty(), "Incomplete camp crossing")
+		if visit == 0:
+			first_ground = region._vale_ground
+			for actor in region.residents.locals:
+				if actor.get("talk_site", "") in Region.PEOPLE:
+					first_host = actor.rig
+					break
+			_check(is_instance_valid(first_ground) and is_instance_valid(first_host), "Missing camp scenery or host")
+		else:
+			_check(region._vale_ground == first_ground, "Rebuilt the Vale ground on return")
+			_check(region.residents.locals.any(func(actor): return actor.rig == first_host), "Replaced the camp host on return")
+	region.get_parent().free()
+
+
 func _reef_exit() -> void:
 	var region := _open(true)
 	var climate := preload("res://field_climate.gd").new()
@@ -164,6 +192,7 @@ func _run() -> void:
 	region.follow(Vector3(sites.vault_exit.x, 0., sites.vault_exit.z))
 	_ready_once(region)
 	region.get_parent().free()
+	_camp_return()
 
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		_reef_exit()
@@ -194,5 +223,5 @@ func _run() -> void:
 		_ready_once(region)
 		region.get_parent().free()
 	if not failed:
-		print("Verified eager setup, nine deferred homelands, Vale approach, reentry, exterior lift and three direct dungeon saves")
+		print("Verified eager setup, nine deferred homelands, Vale approach, Sol camp visits, reentry, exterior lift and three direct dungeon saves")
 	quit(int(failed))

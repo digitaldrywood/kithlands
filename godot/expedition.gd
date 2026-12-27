@@ -1505,7 +1505,7 @@ func prepare_world(data: Dictionary) -> void:
 	region = load("res://region.gd").new()
 	add_child(region)
 	region.landing_chime.connect(feedback.chapel_bell)
-	region.defer_vault = OS.has_feature("web")
+	region.defer_vault = OS.has_feature("web") or OS.has_feature("android")
 	region.setup(world, weather)
 	if world.has("almanac"):
 		region.residents.configure(world)
