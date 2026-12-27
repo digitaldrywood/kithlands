@@ -666,6 +666,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	if v.RecruitGuide && f.Progress.Size == 1 {
 		v.RecruitOptions = f.recruitOptions(v.Roster)
 	}
+	gear := f.companyGear(f.Progress, f.Lineup[tank])
 	for i := range v.Party {
 		v.Party[i].Primaries = f.primaries(f.Lineup[i])
 		v.Party[i].restedView = f.restedView(f.Lineup[i])
@@ -684,8 +685,8 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Party[i].ClassName = h.Title
 		v.Party[i].StarterProp = h.StarterProp
 		v.Party[i].StarterWeapon = f.regalia(h).Main
-		if power, armor := f.Progress.weaveBonus(i); armor > 0 {
-			v.Party[i].Reinforcement = fmt.Sprintf("%s +%d  ·  +%d power, +%d armor", f.Craft, f.Progress.Weave, power, armor)
+		if power, armor := gear.weaveBonus(i); armor > 0 {
+			v.Party[i].Reinforcement = fmt.Sprintf("%s +%d  ·  +%d power, +%d armor", f.Craft, gear.Weave, power, armor)
 		}
 		v.Party[i].StarterArmor = h.StarterArmor
 		v.Party[i].ArmorType = h.ArmorType

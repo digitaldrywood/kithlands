@@ -209,6 +209,10 @@ func (g *game) rest(s *state) {
 }
 
 func (g *game) apply(s *state, id string) ([]event, bool) {
+	return g.applyWithWeaveLimit(s, id, maxWeave)
+}
+
+func (g *game) applyWithWeaveLimit(s *state, id string, limit int) ([]event, bool) {
 	if !slices.ContainsFunc(g.options(*s), func(a option) bool { return a.ID == id }) {
 		return nil, false
 	}
@@ -249,7 +253,7 @@ func (g *game) apply(s *state, id string) ([]event, bool) {
 		s.Crops--
 		s.Potions++
 		s.Message = "Brewed " + g.data.ConsumableByID(g.Potion).Name + "."
-		if s.Weave < maxWeave {
+		if s.Weave < limit {
 			s.Weave++
 			s.Message = fmt.Sprintf("%s +%d equipped: +1 armor, +2 power. %s", g.Craft, s.Weave, s.Message)
 		}

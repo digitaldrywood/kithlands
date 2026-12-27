@@ -247,6 +247,7 @@ type economyRules struct {
 	Materials, Equipment []fieldItem
 	Vendor               map[string]int
 	MerchantCraftLimit   string `json:"merchant_craft_limit"`
+	WeaveLevels          []int  `json:"weave_levels"`
 	FishingIncome        []struct{ Site, Landmark string }
 	Nodes                map[string]struct {
 		Item, Profession string
@@ -295,6 +296,14 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
+	}
+	if len(e.WeaveLevels) != maxWeave || e.WeaveLevels[0] != 1 {
+		return errors.New("invalid reinforcement levels")
+	}
+	for i, level := range e.WeaveLevels {
+		if level > len(f.rules.Levels) || i > 0 && level <= e.WeaveLevels[i-1] {
+			return errors.New("invalid reinforcement level order")
+		}
 	}
 	if slices.Index(e.Rarities, e.MerchantCraftLimit) < 1 {
 		return errors.New("invalid merchant craft limit")
@@ -583,6 +592,14 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	for _, r := range f.economy.Recipes {
 		if r.Station == v.Station {
 			r.StationName = v.StationName
+		}
+		if r.Output == "weave" {
+			if hint := f.weaveLock(); hint != "" {
+				r.Name = f.data.ConsumableByID(f.Potion).Name
+				r.Description = "Potion only. " + hint
+			} else {
+				r.Description = fmt.Sprintf("%s +%d for %s · +2 power, +1 armor.", f.Craft, f.Progress.Weave+1, f.Company[tank].Name)
+			}
 		}
 		if piece := r.fittedOutput; piece != nil {
 			fit := f.fitted(*piece)
@@ -1324,14 +1341,35 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 	}
 }
 
+func (f *fieldSession) weaveLock() string {
+	if f.Initiate != "" {
+		return "Join the company to use reinforcements."
+	}
+	rank := f.Progress.Weave
+	if rank >= maxWeave {
+		return "Reinforcements complete."
+	}
+	if level := f.economy.WeaveLevels[rank]; f.activeLevel() < level {
+		return fmt.Sprintf("%s +%d unlocks at level %d.", f.Craft, rank+1, level)
+	}
+	return ""
+}
+
 func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 	s := &f.Progress
 	if r.Output == "weave" {
 		previous := s.Weave
-		if _, ok := f.apply(s, "craft"); !ok {
+		hint := f.weaveLock()
+		limit := maxWeave
+		if hint != "" {
+			limit = previous
+		}
+		if _, ok := f.applyWithWeaveLimit(s, "craft", limit); !ok {
 			return false
 		}
-		if s.Weave > previous {
+		if hint != "" {
+			s.Message += " " + hint
+		} else if s.Weave > previous {
 			s.Message = fmt.Sprintf("%s • %s +%d reinforcement (+2 power, +1 armor) • %s", f.Company[tank].Name, f.Craft, s.Weave, f.data.ConsumableByID(f.Potion).Name)
 		}
 	} else {

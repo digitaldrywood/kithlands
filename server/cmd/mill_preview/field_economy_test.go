@@ -392,8 +392,63 @@ func TestRecipeReadinessTracksCraftingCommand(t *testing.T) {
 	}
 }
 
+func TestWeaveProgression(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("bench").point)
+	for rank, level := range []int{1, 3, 5, 7, 9} {
+		for _, current := range []int{level - 1, level} {
+			if current == 0 {
+				continue
+			}
+			f.Progress.XP = f.rules.Levels[current-1]
+			f.give("mint", 1)
+			f.give("flax", 1)
+			potions := f.Progress.Potions
+			var catalog fieldFrame
+			f.economyFrame(&catalog)
+			var description string
+			for _, recipe := range catalog.Recipes {
+				if recipe.ID == "coat" && recipe.CanMake {
+					description = recipe.Description
+				}
+			}
+			view := pulse(f, fieldCommand{Action: "make:coat"})
+			want := rank + 1
+			if current < level {
+				want = rank
+				hint := fmt.Sprintf("level %d", level)
+				if !strings.Contains(description, hint) || !strings.Contains(view.Message, hint) {
+					t.Fatal("missing next rank", description, view.Message)
+				}
+			}
+			if description == "" || f.Progress.Weave != want || f.Progress.Potions != potions+1 {
+				t.Fatalf("level %d, rank %d, potions %d, %s", current, f.Progress.Weave, f.Progress.Potions, view.Message)
+			}
+		}
+	}
+}
+
+func TestWeaveRecruit(t *testing.T) {
+	f := fresh(t)
+	f.Progress.Weave = maxWeave
+	f = reloadOrders(t, f)
+	if !f.beginSolo("rook") || f.Initiate != "rook" {
+		t.Fatal("failed to start recruit")
+	}
+	f = reloadOrders(t, f)
+	view := f.frame(true)
+	if view.Party[0].Reinforcement != "" || view.GearRank != f.Progress.Weapon || f.stats(f.Progress).Weave != 0 {
+		t.Fatal("recruit inherited company gear")
+	}
+	f.endSolo()
+	if f.Progress.Weave != maxWeave || f.frame(true).Party[0].Reinforcement == "" {
+		t.Fatal("company lost earned reinforcement")
+	}
+}
+
 func TestWeaveSheetAcrossHandoff(t *testing.T) {
 	f := marchingTrio(t)
+	f.Progress.XP = f.rules.Levels[8]
 	f.warp(f.place("bench").point)
 	before := f.frame(true).Party
 	f.Leader = 2

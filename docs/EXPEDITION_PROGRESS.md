@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Earning the next reinforcement
+
+The first five batches of mint and flax could grant a level one tank +10 weapon power and +5 armor. Thornweave now unlocks one rank at company levels 1, 3, 5, 7 and 9. The original company retains earned ranks. A new recruit starting a solo chapter no longer borrows the company bonus. After recruitment the original bonus still belongs to the first company slot regardless of who is under manual control.
+
+In headless Chrome at the camp workbench, Alden learned Weaving with one rank already earned. The [level one craft](proofs/expedition-weave-BnIMoEif/brewed.webp) gave only a potion. At level three the [preview](proofs/expedition-weave-BnIMoEif/recipes.webp) and [receipt](proofs/expedition-weave-BnIMoEif/woven.webp) agree on +2 power and +1 armor. Both cases consumed one mint and one flax. The next upgrade now requires level five.
+
+Run go test ./cmd/mill_preview -count=1 -v -run '^Test(Weave.*|Recipe.*|Craft.*|FieldGathering|HomelandDamageAcrossVisits|OriginStoryProtection|HomelandPatrolXP|FieldCurveMigration|OriginRewardPreview.*)$' from server. All 24 tests passed, including saving and reloading a recruit with five existing company ranks. The browser scene check decoded all 47 scenes. The full suite runs separately.
+
 ## December 26 · Returning to a homeland
 
 Visiting a completed homeland kept the starter chapter’s 40% damage reduction. The level 1 Sluice Bat still has 35 HP for a returning solo hero, duo or trio. Its test attack with 10 power now deals 9 damage after armor instead of 5. New chapters retain the reduction. The normal hit and heavy attack share the same calculation with the warning preview.

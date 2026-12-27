@@ -148,12 +148,19 @@ func (f *fieldSession) heroLevels(team [3]string, tracks map[string]masteryTrack
 	return levels
 }
 
+func (f *fieldSession) companyGear(s state, first string) state {
+	if f.Initiate != "" && first == f.Initiate && s.Weave >= 0 && s.Weave <= maxWeave {
+		s.Weave = 0
+	}
+	return s
+}
+
 // Use the original combat formulas with a temporary projection. The
 // expedition stores lifetime XP and individual XP in their original fields.
 func (f *fieldSession) statsFor(s state, team [3]string, tracks map[string]masteryTrack) state {
 	s.XP = 24 * (f.level() - 1)
 	s.levels = f.heroLevels(team, tracks)
-	return s
+	return f.companyGear(s, team[tank])
 }
 func (f *fieldSession) stats(s state) state {
 	return f.statsFor(s, f.Lineup, f.Masteries)
