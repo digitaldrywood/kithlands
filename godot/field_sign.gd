@@ -2,6 +2,9 @@ extends Label3D
 ## Non-resource landmarks use the same emblems as the map. Only build badges
 ## for sites reached by the player, keeping unseen areas free of extra nodes.
 
+const CAST_COLUMNS := [0., -.25, .25, -.5, .5, -1., 1.]
+const NAME_COLUMNS := [0., -1., 1.]
+const CAPTION_ROWS := [0, -1, -2, -3, 1, 2]
 const HUD_LAYER := 20
 const HUD_MASK := 1 << (HUD_LAYER - 1)
 const PERSON := preload("res://compass/folk.svg")
@@ -70,21 +73,54 @@ func _icon(site: Dictionary) -> Texture2D:
 	return TRAVEL
 
 
+class Caption extends Label3D:
+	var _face: Font
+	var _text: String
+	var _pixels := 0
+	var _size: Vector2
+
+	func _invalidate() -> void:
+		_pixels = 0
+
+	func measure() -> Vector2:
+		var current := font if font else ThemeDB.fallback_font
+		if current != _face:
+			if _face:
+				_face.changed.disconnect(_invalidate)
+			_face = current
+			_face.changed.connect(_invalidate)
+			_invalidate()
+		if _text != text or _pixels != font_size:
+			_text = text
+			_pixels = font_size
+			_size = _face.get_multiline_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _pixels)
+		return _size
+
+
+static func _projected_caption(tag: Label3D, center: Vector2, factor: float) -> Rect2:
+	var size: Vector2
+	if tag is Caption:
+		size = tag.measure()
+	else:
+		var face := tag.font if tag.font else ThemeDB.fallback_font
+		size = face.get_multiline_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size)
+	size = (size + Vector2.ONE * tag.outline_size * 2) * factor
+	return Rect2(center - size * .5, size)
+
+
+static func _pixel_density(camera: Camera3D, at: Vector3, center: Vector2) -> float:
+	return center.distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
+
+
 static func caption_bounds(camera: Camera3D, tag: Label3D, shifted := true) -> Rect2:
 	var at := tag.global_position
 	if camera.is_position_behind(at):
 		return Rect2()
 	var center := camera.unproject_position(at)
-	var right := camera.global_basis.x.normalized()
-	var pixels := center.distance_to(camera.unproject_position(at + right))
-	var face: Font = tag.font if tag.font else ThemeDB.fallback_font
-	var size := face.get_multiline_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size)
-	size += Vector2.ONE * tag.outline_size * 2
-	var scale := pixels * tag.pixel_size * tag.global_basis.y.length()
-	size *= scale
+	var factor := _pixel_density(camera, at, center) * tag.pixel_size * tag.global_basis.y.length()
 	if shifted:
-		center += tag.offset * Vector2(1., -1.) * scale
-	return Rect2(center - size * .5, size)
+		center += tag.offset * Vector2(1., -1.) * factor
+	return _projected_caption(tag, center, factor)
 
 
 # Project one loose silhouette per active member. Reuse it across
@@ -134,28 +170,33 @@ static func cast_caption(
 		tag.hide()
 		return
 	var anchor := camera.unproject_position(at)
-	var screen := camera.get_viewport().get_visible_rect().grow(-4.)
-	if not screen.grow(4.).has_point(anchor):
+	var viewport := camera.get_viewport().get_visible_rect()
+	if not viewport.has_point(anchor):
 		var visible_body := (
 			caster != null and anchor.y < 0.
 			and not camera.is_position_behind(caster.global_position)
-			and screen.grow(4.).has_point(camera.unproject_position(caster.global_position))
+			and viewport.has_point(camera.unproject_position(caster.global_position))
 		)
 		if not visible_body:
 			tag.hide()
 			return
-	var pixels := anchor.distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
-	var scale := (16. if touch else 14.) / tag.font_size
-	tag.pixel_size = scale / maxf(.001, pixels * tag.global_basis.y.length())
-	var bounds := caption_bounds(camera, tag, false)
+	var units := _pixel_density(camera, at, anchor) * tag.global_basis.y.length()
+	var factor := (16. if touch else 14.) / tag.font_size
+	tag.pixel_size = factor / maxf(.001, units)
+	var bounds := _projected_caption(tag, anchor, tag.pixel_size * units)
+	var screen := viewport.grow(-4.)
+	if screen.encloses(bounds) and _clear(bounds, areas):
+		_place_caption(tag, Vector2.ZERO)
+		areas.append(bounds)
+		return
 	var step := bounds.size + Vector2(4., 3.)
 	var origin := bounds.position
-	var columns := [0., -.25, .25, -.5, .5, -1., 1.] if tag.text.contains("\n") else [0., -1., 1.]
+	var columns := CAST_COLUMNS if tag.text.contains("\n") else NAME_COLUMNS
 	for side in columns:
-		for row in [0, -1, -2, -3, 1, 2]:
+		for row in CAPTION_ROWS:
 			bounds.position = (origin + Vector2(side, row) * step).clamp(screen.position, screen.end - bounds.size)
 			if _clear(bounds, areas):
-				_place_caption(tag, (bounds.position - origin) * Vector2(1., -1.) / scale)
+				_place_caption(tag, (bounds.position - origin) * Vector2(1., -1.) / factor)
 				areas.append(bounds)
 				return
 	_place_caption(tag, Vector2.ZERO)
@@ -163,15 +204,23 @@ static func cast_caption(
 
 
 static func enemy_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2]) -> void:
-	var bounds := caption_bounds(camera, tag, false)
+	var at := tag.global_position
+	if camera.is_position_behind(at):
+		tag.hide()
+		return
+	var center := camera.unproject_position(at)
 	var screen := camera.get_viewport().get_visible_rect().grow(-3.)
+	if not screen.has_point(center):
+		tag.hide()
+		return
+	var factor := _pixel_density(camera, at, center) * tag.pixel_size * tag.global_basis.y.length()
+	var bounds := _projected_caption(tag, center, factor)
 	var row := bounds.size.y + 2.
-	var scale := tag.pixel_size * tag.global_basis.y.length()
-	if not bounds.has_area() or scale <= 0.:
+	if not bounds.has_area() or factor <= 0.:
 		tag.hide()
 		return
 	var origin := bounds.position
-	if bounds.size.x > screen.size.x or not screen.has_point(bounds.get_center()):
+	if bounds.size.x > screen.size.x:
 		tag.hide()
 		return
 	bounds.position.x = clampf(origin.x, screen.position.x, screen.end.x - bounds.size.x)
@@ -181,9 +230,7 @@ static func enemy_caption(camera: Camera3D, tag: Label3D, areas: Array[Rect2]) -
 		if _clear(bounds, areas):
 			var offset := Vector2.ZERO
 			if bounds.position != origin:
-				var at := tag.global_position
-				var pixels := camera.unproject_position(at).distance_to(camera.unproject_position(at + camera.global_basis.x.normalized()))
-				offset = (bounds.position - origin) * Vector2(1., -1.) / maxf(.001, pixels * scale)
+				offset = (bounds.position - origin) * Vector2(1., -1.) / maxf(.001, factor)
 			_place_caption(tag, offset)
 			areas.append(bounds)
 			return

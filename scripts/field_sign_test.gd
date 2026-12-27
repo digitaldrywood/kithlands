@@ -14,11 +14,104 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _cast_changes(camera: Camera3D) -> void:
+	var actor := preload("res://field_actor.gd").new()
+	root.add_child(actor)
+	actor.set_process(false)
+	var record := {"id": "diver", "kind": "bat", "x": 0., "z": 0., "hp": 5, "level": 1, "cast": "Dive", "name": "Bat", "radius": 2., "duration": 2., "remaining": 1., "aoe_x": 0., "aoe_z": 1.}
+	actor.spawn(record, true)
+	actor.update(record, true, 2., Vector3.BACK)
+	var tag := actor.badge
+	assert(tag.text == "Bat\nDive  ·  1.0s")
+	assert(actor.update_warning(.09) and tag.text.ends_with("1.0s"))
+	assert(actor.update_warning(.1) and tag.text.ends_with("0.9s"))
+	record.cast = "Scree dive"
+	record.remaining = .9
+	actor.update(record, true, 2., Vector3.BACK)
+	assert(tag.text == "Bat\nScree dive  ·  0.9s")
+	var reference := Label3D.new()
+	root.add_child(reference)
+	var start := camera.position
+	for touch in [false, true]:
+		for size in [28, 32]:
+			camera.position.x += .15
+			tag.font_size = size
+			tag.outline_size = size / 4
+			tag.font = FontVariation.new()
+			tag.font.base_font = ThemeDB.fallback_font
+			for spacing in [0, 4]:
+				tag.font.spacing_glyph = spacing
+				var areas: Array[Rect2] = []
+				Sign.cast_caption(camera, tag, areas, touch, actor)
+				reference.global_transform = tag.global_transform
+				reference.font = tag.font
+				reference.font_size = size
+				reference.outline_size = tag.outline_size
+				reference.pixel_size = tag.pixel_size
+				reference.text = tag.text
+				reference.offset = tag.offset
+				assert(areas[0].is_equal_approx(Sign.caption_bounds(camera, reference)))
+				Sign.cast_caption(camera, tag, areas, touch, actor)
+				assert(not areas[0].intersects(areas[1]))
+				assert(areas[1].is_equal_approx(Sign.caption_bounds(camera, tag)))
+	camera.position = start
+	assert(not actor.update_warning(.9) and not tag.visible)
+	record.cast = ""
+	record.remaining = 0.
+	actor.update(record, true, 2., Vector3.BACK)
+	assert(tag.text == "Bat  ·  1")
+	record.cast = "Scree dive"
+	record.remaining = .9
+	actor.update(record, true, 2., Vector3.BACK)
+	assert(tag.visible and tag.text == "Bat\nScree dive  ·  0.9s")
+	reference.free()
+	actor.free()
+
+
+func _time_captions() -> void:
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.position = Vector3(0., 1.75, 5.)
+	camera.current = true
+	var actor := preload("res://field_actor.gd").new()
+	root.add_child(actor)
+	actor.spawn({"id": "probe", "kind": "bat", "x": 0., "z": 0., "hp": 2, "level": 5}, true)
+	actor.set_process(false)
+	actor._warning_title = "Scree Bat\nScree dive  ·  "
+	actor._warning_remaining = 2.
+	var areas: Array[Rect2] = []
+	for mode in ["cast", "name"]:
+		actor.badge.text = "Scree Bat  ·  5"
+		actor.badge.pixel_size = .006
+		var times: Array[float] = []
+		var total := 0.
+		for repeat in 8:
+			var start := Time.get_ticks_usec()
+			for tick in 6000:
+				areas.clear()
+				actor.position.x = sin(tick * .02) * .7
+				if mode == "cast":
+					actor.update_warning(float(tick % 120) / 60.)
+					Sign.cast_caption(camera, actor.badge, areas, false, actor)
+				else:
+					Sign.enemy_caption(camera, actor.badge, areas)
+				total += areas[0].size.x
+			if repeat > 0:
+				times.append((Time.get_ticks_usec() - start) / 6000.)
+		times.sort()
+		print("%s median %.3f us, accumulated width %.3f px" % [mode, times[3], total])
+	actor.free()
+	camera.free()
+
+
 func _run() -> void:
+	if "--timing" in OS.get_cmdline_user_args():
+		_time_captions()
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.position = Vector3(0, 1.5, 4)
 	camera.current = true
+	_cast_changes(camera)
 	var actor := Member.new()
 	root.add_child(actor)
 	var site := {"kind": "npc", "x": 0., "z": 0., "name": "Instructor"}

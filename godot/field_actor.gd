@@ -65,6 +65,7 @@ var kind: String
 var actor_id: String
 var _warning_title := ""
 var _warning_remaining := 0.
+var _warning_tick := -1
 var _ring_duration := 0.
 var _ring_remaining := 0.
 var hostile: bool
@@ -111,7 +112,7 @@ var down := false
 var loot_id := ""
 var loot_lift := 0.
 var motion := 0.0
-var badge := Label3D.new()
+var badge := preload("res://field_sign.gd").Caption.new()
 var ring := MeshInstance3D.new()
 var rim := ShaderMaterial.new()
 var aim: Vector3
@@ -561,10 +562,14 @@ func update(
 		badge.visible = selected or dist < 7.8 or not info.cast.is_empty()
 		badge.modulate = Color("ffce89") if selected else Color("ffb39b")
 		if info.cast.is_empty():
+			_warning_tick = -1
 			badge.pixel_size = .006
 			badge.text = "%s  ·  %d" % [info.name, info.level]
 		else:
-			_warning_title = "%s\n%s  ·  " % [info.name, info.cast]
+			var title := "%s\n%s  ·  " % [info.name, info.cast]
+			if _warning_title != title:
+				_warning_title = title
+				_warning_tick = -1
 			_warning_remaining = info.remaining
 			update_warning(0.)
 			badge.modulate = Color("ffcd85")
@@ -580,7 +585,10 @@ func update_warning(age: float) -> bool:
 	if left <= 0.:
 		badge.hide()
 		return false
-	badge.text = _warning_title + preload("res://field_action_bar.gd").countdown(left) + "s"
+	var tick := ceili(left * 10.)
+	if tick != _warning_tick:
+		_warning_tick = tick
+		badge.text = _warning_title + preload("res://field_action_bar.gd").countdown(left) + "s"
 	return true
 
 

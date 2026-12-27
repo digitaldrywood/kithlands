@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Warning layout during combat
+
+In the [desktop fight](proofs/expedition-captions-GBJBLOjG/desktop.webp) and [touch fight](proofs/expedition-captions-GBJBLOjG/touch.webp), Ink moth has the target card while Scrip’s timer stays above the other enemy. Run node client/e2e/expedition-party-battle.mjs 26352 --chain and repeat with --touch. Both passed, including the change to a single lethal warning after the first hit. In the desktop view the expanded party tooltip still obscures part of Mira’s exposure marker.
+
+Each actor remembers one unscaled text measurement and updates the countdown at the displayed tenth. Placement follows the camera every frame. Run godot --headless --path godot --script "$PWD/scripts/field_sign_test.gd" -- --timing. The test covers font changes, overlapping names, a moving camera, a same-time spell replacement and the 1.0 to 0.9 transition. Four alternating runs on the previous and current game exports yielded a median of 8.46 and 6.03 microseconds per cast layout. Each run used seven measured batches of 6,000 frames after warmup. Accumulated widths matched. Reticle, action tip, picking and creature contact tests passed.
+
+The separate Chrome --scree --dodge --combat-frames run averaged 60 FPS in both builds. The slowest frame went from 26.5 to 28.1 ms. This short run uses a selected enemy with no second caster and cannot measure the overhead label improvement. All 47 web scenes and nine Mac starts passed.
+
 ## December 26 · Turning in flight
 
 The [front](proofs/expedition-banking-qZJxq7Mp/bank-0.webp) and [overhead](proofs/expedition-banking-qZJxq7Mp/bank-1.webp) views compare a quarter turn at the same four instants, with the earlier symmetric strokes above and c9dc98282 below. During a turn the bat sweeps its inside wing back and changes the pitch and stroke of its outside wing. The chest follows with a slower roll. The order follows [observations of a turning bat](https://pubmed.ncbi.nlm.nih.gov/33586665/). The animation uses the game’s actual heading change and speed. It does not simulate aerodynamic forces.
