@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · The Collector and fourteen rare hunts
+
+The Collector’s [three attacks before](proofs/expedition-phase-U2W2I7aC/toll.webp) gave no release. [After](proofs/expedition-phase-U2W2I7aC/toll-after.webp), Coinfall scatters shards, Closing Gate strikes the gold bell and Last Fare leaves a red seal. [Three impact traces](proofs/expedition-phase-U2W2I7aC/collector.csv) show one release per mark. The [28 rare phases before](proofs/expedition-phase-U2W2I7aC/hunts.csv) produced 80 hits without releases. [After](proofs/expedition-phase-U2W2I7aC/hunts-after.csv) every impact matched its warning center, radius and attacker with 80 hits on those frames. No damage, timing or loot changes.
+
+Inspected 1280 × 720 Chrome sequences from private saves at the start of each phase. [33 boss starts](proofs/expedition-phase-U2W2I7aC/live.csv) cover the nine contracts, [Steward](proofs/expedition-phase-U2W2I7aC/steward.webp) and Collector. Reruns of the Collector and 14 hunts used 26396 and updated shared data. A packed party still overlaps at melee range. [Brine](proofs/expedition-phase-U2W2I7aC/rare-after-brine_pack2.webp) and [Clinker](proofs/expedition-phase-U2W2I7aC/rare-after-clinker_pack2.webp) have some foreground rock intrusion. [Fenn’s bolt](proofs/expedition-phase-U2W2I7aC/rare-after-fenn.webp) is pale over water. [Rime’s warning](proofs/expedition-phase-U2W2I7aC/rare-after-rime_pack2.webp) can overlap the previous strike. Those are still open for effects review.
+
+From server run go test ./cmd/mill_preview -parallel=2 -run '^Test(Crossing.*|Hunt.*|HomelandQuarries|Wild.*Hunt.*|TravelForRareHunts)$' -count=1 -v. All 22 tests passed, including interrupted and completed attacks for each of the 31 phases. Go vet on the preview, make validate-data and make balance-sim passed. Reused the signed local export with updated JSON, signed the copy ad hoc, verified all nine founders and rechecked after installation. The live spell comparisons used Chrome only.
+
 ## December 26 · Checking both loot piles
 
 Release 26396 decoded 47 scenes and 1,772 surfaces with zero failures. Chrome preserved [the pinned retry](proofs/expedition-ship-MJrcA3m8/ship-practice-journal.webp) after reload. [Oren at the reed shrine](proofs/expedition-ship-MJrcA3m8/oren-cold-field.webp) appeared after 10.53 s cold and 9.53 s on reload, with 31,478,755 and 133,394 bytes transferred by reveal. Startup is still slow. The locally signed Mac application passed creation, homeland arrival, first quest and reload for each of the nine founders and a further launch after installation.

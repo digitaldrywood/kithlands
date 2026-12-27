@@ -1,0 +1,34 @@
+origin,phase,opening_cast,target,windup_seconds,first_capture_remaining,second_capture_remaining,last_capture_cast,observed_ruptures
+alden,1,Roostfall,origin_alden_1,2.09,0.85,0.41,,1
+alden,2,Lockwheel cry,origin_alden_1,2.2,1.67,0.49,Aftershock,1
+alden,3,Last flight,origin_alden_1,1.64,1.25,0.5,,1
+rook,1,Ash rake,origin_rook_1,2.21,1.68,0.49,,1
+rook,2,Ember levy,origin_rook_1,2.2,1.71,0.5,Aftershock,1
+rook,3,Quench,origin_rook_1,1.76,1.25,0.52,,1
+mira,1,Root hunger,origin_mira_1,2.02,1.7,0.55,,1
+mira,2,Bitter nectar,origin_mira_1,2.2,1.69,0.58,Aftershock,1
+mira,3,Thirst,origin_mira_1,1.57,1.14,0.48,,1
+brin,1,Shift bell,origin_brin_1,2.29,1.55,0.47,,1
+brin,2,Stone press,origin_brin_1,2.2,1.83,0.45,Aftershock,1
+brin,3,Cave-in,origin_brin_1,1.84,1.31,0.42,,1
+kest,1,Pale track,origin_kest_1,1.99,1.48,0.54,,1
+kest,2,Snap frost,origin_kest_1,2.2,1.66,0.45,Aftershock,1
+kest,3,White pursuit,origin_kest_1,1.54,0.98,0.42,,1
+fenn,1,Solvent,origin_fenn_1,2.05,1.12,0.36,,1
+fenn,2,Glass tide,origin_fenn_1,2.2,1.67,0.43,Aftershock,1
+fenn,3,Decant,origin_fenn_1,1.6,1.01,0.38,,1
+vara,1,False step,origin_vara_1,2.17,1.39,0.46,,1
+vara,2,Stolen time,origin_vara_1,2.2,1.72,0.45,Aftershock,1
+vara,3,Curtain call,origin_vara_1,1.72,1.14,0.51,,1
+oren,1,Pale sap,origin_oren_1,2.12,1.59,0.59,,1
+oren,2,Hollow roots,origin_oren_1,2.2,1.68,0.58,Aftershock,1
+oren,3,Moon harvest,origin_oren_1,1.67,1.17,0.58,,1
+sol,1,Evening toll,origin_sol_1,2.26,1.75,0.48,,1
+sol,2,Night vigil,origin_sol_1,2.2,1.68,0.49,Aftershock,1
+sol,3,Sunless hour,origin_sol_1,1.81,1.28,0.52,,1
+toll,1,Coinfall,relay_keeper,1.65,1.23,0.61,,0
+toll,2,Closing Gate,relay_keeper,2.3,1.77,0.57,,0
+toll,3,Last Fare,relay_keeper,1.9,1.32,0.61,,0
+steward,1,Seize cargo,lock_captain,2.1,1.59,0.48,,1
+steward,2,Overdue interest,lock_captain,2.2,1.7,0.6,,1
+steward,3,Call in the debt,lock_captain,1.5,1.03,0.0,,1

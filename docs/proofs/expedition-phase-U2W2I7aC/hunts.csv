@@ -1,0 +1,29 @@
+hunt,phase,cast,target,observed_hit_events,observed_ruptures
+alden,1,Sackcloth hush,rare_alden,2,0
+alden,2,Rafter screech,rare_alden,3,0
+brin,1,Sheared link,rare_brin,3,0
+brin,2,Hoist collapse,rare_brin,3,0
+brine_pack2,1,Flood tide,brine_pack2,3,0
+brine_pack2,2,Breakwater,brine_pack2,3,0
+clinker_pack2,1,Kiln draft,clinker_pack2,3,0
+clinker_pack2,2,Kiln fracture,clinker_pack2,3,0
+fenn,1,Pearl lance,rare_fenn,2,0
+fenn,2,Foam crown,rare_fenn,3,0
+kest,1,Slingstone,rare_kest,2,0
+kest,2,Feather storm,rare_kest,3,0
+mine,1,Coin stamp,mine,3,0
+mine,2,Broken mint,mine,3,0
+mira,1,Graft snare,rare_mira,3,0
+mira,2,Borrowed bloom,rare_mira,3,0
+oren,1,Luring glow,rare_oren,3,0
+oren,2,Hunger light,rare_oren,3,0
+rime_pack2,1,Ice shelf,rime_pack2,3,0
+rime_pack2,2,Whiteout,rime_pack2,3,0
+rook,1,Glass rain,rare_rook,3,0
+rook,2,Ash furnace,rare_rook,3,0
+sol,1,False dawn,rare_sol,2,0
+sol,2,Oathfire,rare_sol,3,0
+tomb,1,Dead air,tomb,3,0
+tomb,2,Last note,tomb,3,0
+vara,1,Stay of sentence,rare_vara,3,0
+vara,2,Winter verdict,rare_vara,3,0

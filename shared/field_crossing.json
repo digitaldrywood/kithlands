@@ -345,6 +345,7 @@
       "phases": [
         {
           "name": "Coinfall",
+          "release": "toll_shards",
           "threshold": 100,
           "radius": 2.8,
           "windup": 1.65,
@@ -354,6 +355,7 @@
         },
         {
           "name": "Closing Gate",
+          "release": "toll",
           "threshold": 68,
           "radius": 4.6,
           "windup": 2.3,
@@ -363,6 +365,7 @@
         },
         {
           "name": "Last Fare",
+          "release": "toll_final",
           "threshold": 32,
           "radius": 3.8,
           "windup": 1.9,

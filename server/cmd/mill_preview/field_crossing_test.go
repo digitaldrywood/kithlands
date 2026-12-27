@@ -43,6 +43,70 @@ func checkCrossingLit(t *testing.T, f *fieldSession, want []string) {
 	}
 }
 
+func TestCrossingKeeperSignals(t *testing.T) {
+	for i, cue := range []string{"toll_shards", "toll", "toll_final"} {
+		for _, interrupt := range []bool{false, true} {
+			f := marchingTrio(t)
+			checkPhaseSignal(t, f, f.tollKeeper(), f.wild.Crossing.Keeper.Phases[i], cue, interrupt)
+		}
+	}
+}
+
+func TestHuntPhaseSignals(t *testing.T) {
+	for id, target := range fresh(t).economy.Hunts.bySite {
+		for _, phase := range target.Phases {
+			t.Run(phase.Name, func(t *testing.T) {
+				if phase.Release == "" {
+					t.Fatal("no release effect")
+				}
+				for _, interrupt := range []bool{false, true} {
+					f := marchingTrio(t)
+					f.callQuarry(id)
+					checkPhaseSignal(t, f, f.foe(id), phase, phase.Release, interrupt)
+				}
+			})
+		}
+	}
+}
+
+func checkPhaseSignal(t *testing.T, f *fieldSession, e *foeState, phase fieldPhase, cue string, interrupt bool) {
+	t.Helper()
+	e.disengage()
+	e.Returning, e.Chasing = false, true
+	f.warpInFormation(e.point.add(point{Z: 1.3}))
+
+	e.Cast, e.Remaining, e.Radius = phase.Name, phase.Windup, phase.Radius
+	e.AOEX, e.AOEZ = f.anchor().X, f.anchor().Z
+	e.HP = e.MaxHP / 4
+	view := f.frame(false)
+	index := slices.IndexFunc(view.Enemies, func(v fieldEnemy) bool { return v.ID == e.ID })
+	if index < 0 || view.Enemies[index].WindupCue != cue {
+		t.Fatalf("missing %s warning for %s", cue, phase.Name)
+	}
+	f.events = nil
+	if interrupt {
+		f.resolveCast("interrupt", e)
+		if e.HP <= 0 || liveBlast(e) {
+			t.Fatalf("expected a living, interrupted opponent during %s", phase.Name)
+		}
+	}
+	foe := slices.IndexFunc(f.Foes, func(v foeState) bool { return v.ID == e.ID })
+	f.advanceFoe(foe, phase.Windup)
+	count := 0
+	for _, ev := range f.events {
+		if ev.Kind != "rupture" || ev.Actor != e.ID {
+			continue
+		}
+		count++
+		if ev.Label != cue || ev.X != view.Enemies[index].AOEX || ev.Z != view.Enemies[index].AOEZ || ev.Radius != phase.Radius {
+			t.Fatalf("wrong release for %s: %+v", phase.Name, ev)
+		}
+	}
+	if count > 1 || (count == 0) != interrupt {
+		t.Fatalf("%s interrupted=%v releases=%d", phase.Name, interrupt, count)
+	}
+}
+
 func TestCrossingFixtures(t *testing.T) {
 	dir := os.Getenv("KITHLANDS_RELAY_SAVES")
 	if dir == "" {

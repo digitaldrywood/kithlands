@@ -1,0 +1,7 @@
+build,phase,cast,observed_hit_events,observed_ruptures,cue
+26380,1,Coinfall,3,0,
+26380,2,Closing Gate,3,0,
+26380,3,Last Fare,3,0,
+26396,1,Coinfall,3,1,toll_shards
+26396,2,Closing Gate,3,1,toll
+26396,3,Last Fare,3,1,toll_final
