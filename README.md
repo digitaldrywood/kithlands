@@ -218,6 +218,8 @@ bash scripts/expedition_browser.sh 20125
 
 For faster first visits to a saved world, add `FIELD_SHADER_SEED=1` before `FIELD_PORT` on the build line. This optional step requires the client dependencies and Chrome on Mac. It runs Glasshouse Hollow and Ashfall Orchard headlessly in disposable profiles and packages only the graphics programs both use. The browser can prepare them while the scenery downloads. If the file is unavailable the game compiles those programs during play as usual.
 
+When attacks overlap, click or tap the [turquoise double arrow](docs/proofs/expedition-dodge-tap-G70mPR3S/portrait.webp) to run clear. The leader moves at normal speed. Wait for “Outside both circles” before moving back in. You can also use movement keys or click open ground beyond both circles.
+
 Open the folder printed at the end. **Vesper drill.command** starts at
 level eight with Rowan, Kest and Oren. Right-click Vesper or tap twice
 to start. When the red circle appears, look for a turquoise outline and

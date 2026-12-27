@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Running clear with one press
+
+Click or tap the turquoise double arrow to run to the indicated escape at normal speed. The party never moves until you give the order. A new leader, a changed route or an expired impact invalidates the previous marker. If no route is available, a ready counter can still help against the selected foe.
+
+The earlier desktop click requested 1.076 m of travel for a 2.558 m exit. Build 26446 sent the full distance on [desktop](proofs/expedition-dodge-tap-G70mPR3S/desktop.webp) and [portrait touch](proofs/expedition-dodge-tap-G70mPR3S/portrait.webp). Both show the opening warning, both circles clear, then the party after impact. [Four runs](proofs/expedition-dodge-tap-G70mPR3S/movement.csv) include regular ground clicks beyond the marker. All four left the tank at 74 HP. These inputs were automated.
+
+Run node client/e2e/expedition-party-battle.mjs 26446 --double-circle --arrow and repeat with --tall. Replace --arrow with --escape to test regular movement. Both Godot headless checks field_notice_test.gd and field_reticle_test.gd passed. The browser package passed the two touch attempts at Black Flood and 47 scene checks. The signed local Mac release 26447 passed all nine origin and save checks.
+
 ## December 26 · Moving clear of two attacks
 
 [Warden Elin](proofs/expedition-arrival-field-vIVFKmjh/ferry-keyboard.webp) explains how to clear overlapping attacks. [Portrait](proofs/expedition-arrival-field-vIVFKmjh/ferry-portrait.webp) and keyboard runs accepted the quest, checked the tracker and changed formation. Played node client/e2e/expedition-council.mjs 26444 alden --first-party with --keyboard and --portrait.
