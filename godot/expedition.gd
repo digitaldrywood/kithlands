@@ -204,10 +204,10 @@ func _ready() -> void:
 	hud.ordered.connect(order)
 	hud.select_member.connect(_select_member)
 	hud.trade_lead.connect(_trade_lead)
-	hud.cycle_target.connect(func(): link.intent.target = "scout:" + hud.scout.id if hud.scout else "next")
+	hud.cycle_target.connect(func(): link.select_target("scout:" + hud.scout.id if hud.scout else "next"))
 	hud.route.scout_foe.connect(func(id):
 		if _field_open() and state.get("scout_id") == id and not state.get("target"):
-			link.intent.target = "scout:" + id
+			link.select_target("scout:" + id)
 	)
 	hud.route.face_site.connect(_look_at_site)
 	hud.route.preview_quest.connect(func(id: String):
@@ -218,8 +218,8 @@ func _ready() -> void:
 		if state.get("target") == id:
 			_look_at_enemy()
 	)
-	hud.select_caster.connect(func(id): link.intent.target = id)
-	hud.target_attacker.connect(func(id): link.intent.target = "attacker:" + id)
+	hud.select_caster.connect(link.select_target)
+	hud.target_attacker.connect(func(id): link.select_target("attacker:" + id))
 	hud.formation.connect(formation)
 	hud.craft.connect(bag.show_trade)
 	hud.inspect_recipe.connect(bag.show_recipe)
@@ -990,7 +990,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE and hud.approach_id and not tactics.pending and _field_open():
 			hud.cancel_approach()
 			return
-		if event.keycode == KEY_ESCAPE and not tactics.pending and _field_open() and not state.get("target") and shelf.trigger.visible:
+		if event.keycode == KEY_ESCAPE and not tactics.pending and _field_open() and not state.get("target") and not link.target_pending() and shelf.trigger.visible:
 			shelf.trigger.pressed.emit()
 			return
 		if event.keycode == spoils.shortcut_key.unicode_at(0) and _field_open() and not tactics.pending:
@@ -1031,7 +1031,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.cycle_target.emit()
 				get_viewport().set_input_as_handled()
 			KEY_ESCAPE:
-				link.intent.target = "clear"
+				link.select_target("clear")
 			KEY_L:
 				change_light()
 			KEY_F:
@@ -1269,7 +1269,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 
 func _apply_field_hit(hit: Dictionary, mouse: Vector2, right_click: bool, shift: bool) -> void:
 	if hit.has("target"):
-		link.intent.target = hit.target
+		link.select_target(hit.target)
 		if right_click or (hud.touch and state.target == hit.target):
 			order("engage:" + hit.target)
 		return

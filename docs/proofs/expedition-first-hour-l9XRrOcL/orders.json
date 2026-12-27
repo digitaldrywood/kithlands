@@ -1,0 +1,18 @@
+[
+  {
+    "target": "clear"
+  },
+  {
+    "resume_menu": true
+  },
+  {
+    "target": "clear"
+  },
+  {
+    "resume_menu": true
+  },
+  {
+    "action": "engage:mill_bat",
+    "target": "mill_bat"
+  }
+]

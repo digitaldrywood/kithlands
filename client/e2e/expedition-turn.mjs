@@ -2171,6 +2171,102 @@ for (const [hero, skill] of subjects) {
       }
       await page.keyboard.press("Tab");
       await page.waitForTimeout(500);
+      if (process.argv.includes("--cancel-attack")) {
+        const selected = await command("");
+        assert(selected.target && !selected.combat);
+        const shot = (name) =>
+          page.screenshot({ path: join(dir, name + ".png") });
+        const bat = () => page.mouse.click(1025, 270, { button: "right" });
+        const inputs = [];
+        const record = () =>
+          writeFileSync(
+            join(dir, "inputs.json"),
+            JSON.stringify(inputs, null, 2),
+          );
+        const at = (frame) => {
+          const { x, z } = frame.party[frame.leader];
+          return [x, z];
+        };
+        const step = (request) =>
+          request.method() === "POST" &&
+          request.url().includes("/step?") &&
+          !request.url().includes("list=");
+        page.on("request", (request) => {
+          if (!step(request)) return;
+          const { action, target, go, resume_menu } = request.postDataJSON();
+          if (action || target || go || resume_menu)
+            inputs.push({ action, target, go, resume_menu });
+        });
+        await shot("selected");
+        for (const phase of ["selected", "unselected"]) {
+          const poll = Promise.withResolvers();
+          const release = Promise.withResolvers();
+          const listed = page.waitForResponse(
+            (r) =>
+              r.url().includes("/step?") &&
+              r.url().includes("list=1") &&
+              r.ok(),
+            { timeout: 9000 },
+          );
+          await page.route(
+            "**/step?*",
+            async (route) => {
+              poll.resolve();
+              await release.promise;
+              await route.continue();
+            },
+            { times: 1 },
+          );
+          try {
+            await Promise.race([poll.promise, listed]);
+            await bat();
+            await page.waitForTimeout(100);
+            await page.keyboard.press("Escape");
+            await page.waitForTimeout(100);
+            await page.keyboard.press("F8");
+            await page.waitForTimeout(100);
+          } finally {
+            release.resolve();
+          }
+          await listed;
+          await page.waitForTimeout(300);
+          await shot(phase + "-adventures");
+          const resumed = page.waitForResponse(
+            (r) => step(r.request()) && r.request().postDataJSON().resume_menu,
+            { timeout: 5000 },
+          );
+          await page.keyboard.press("F8");
+          const state = await (await resumed).json();
+          record();
+          assert(
+            inputs.every((input) => !input.action && !input.go),
+            "Canceled attack reached the server during F8 save",
+          );
+          assert(!state.target && !state.combat && !state.path?.length);
+          assert.equal(state.leader, selected.leader);
+          assert.deepEqual(at(state), at(selected));
+          await position();
+          await shot(phase + "-resumed");
+          assert.equal(inputs.at(-2).target, "clear");
+          assert(inputs.at(-1).resume_menu);
+        }
+        const engaged = page.waitForResponse(
+          (r) =>
+            step(r.request()) &&
+            r.request().postDataJSON().action === "engage:" + selected.target,
+          { timeout: 5000 },
+        );
+        await bat();
+        const response = await engaged;
+        assert.equal(response.request().postDataJSON().target, selected.target);
+        assert.equal((await response.json()).target, selected.target);
+        await position();
+        await shot("engaged");
+        record();
+        assert.deepEqual(errors, []);
+        console.log("PASS queued attack cancellation", inputs);
+        continue;
+      }
       if (process.argv.includes("--scout-actions")) {
         const selected = await command("");
         assert(selected.target);

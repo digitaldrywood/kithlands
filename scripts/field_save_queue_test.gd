@@ -139,11 +139,13 @@ func _check_pages() -> void:
 ## Exercise menu suspension and transport failure without a player save.
 class Probe extends "res://field_link.gd":
 	var sent: Array = []
-	var fail_at := 0
+	var targets: Array[String] = []
+	var fail_at := -1
 
 	func _send(direction: Vector2) -> void:
 		assert(direction == Vector2.ZERO)
 		var payload := _take_intent()
+		targets.append(payload.get("target", ""))
 		var row := [payload.get("leader", -1), orders.pop_front()]
 		if payload.has("order"):
 			row.append(payload.order)
@@ -160,6 +162,44 @@ class Probe extends "res://field_link.gd":
 
 func _initialize() -> void:
 	call_deferred("_test")
+
+
+func _check_retargeting() -> void:
+	var link := Probe.new()
+	root.add_child(link)
+	for target in ["bat", "clear", "next", "attacker:mira", "scout:bat"]:
+		link.menu_open = false
+		link.in_flight = true
+		link.call_deferred("_complete_step")
+		link.intent.leader = 1
+		link.enqueue("loot:a:gold")
+		link.select_target("wolf")
+		link.enqueue("engage:wolf")
+		link.enqueue("potion")
+		assert(link.target_pending())
+		link.select_target(target)
+		assert(link.target_pending() == (target != "clear"))
+		assert(await link.prepare_save())
+		assert(link.sent == [[1, "loot:a:gold"], [-1, "potion"]])
+		assert(link.targets == [target, ""])
+		link.targets.clear()
+		link.sent.clear()
+	for same in ["wolf", "scout:wolf"]:
+		link.enqueue("engage:wolf")
+		assert(link.target_pending())
+		link.select_target(same)
+		assert(await link.prepare_save())
+		assert(link.sent.pop_back() == [-1, "engage:wolf"])
+		assert(link.targets.pop_back() == same)
+	link.navigate(Vector2(8, 5))
+	link.select_target("bat")
+	assert(link.intent == {"go": true, "x": 8., "z": 5., "target": "bat"})
+	link._take_intent()
+	link.in_flight = true
+	assert(link.target_pending())
+	link.in_flight = false
+	assert(not link.target_pending())
+	link.free()
 
 
 func _check_card() -> void:
@@ -256,20 +296,21 @@ func _test() -> void:
 		assert(display.get_string_size("Your adventures").x > 0.)
 	title.free()
 	await _check_card()
+	await _check_retargeting()
 	_check_pages()
 	var link := Probe.new()
 	set_meta("company_slot", 99)
 	root.add_child(link)
 	remove_meta("company_slot")
 	assert(link.endpoint.ends_with("/step?slot=99&pages=1"))
-	link.intent.target = "scout:fox"
+	link.select_target("scout:fox")
 	assert(link.pending_scout() == "fox")
 	link._take_intent()
 	link.in_flight = true
 	assert(link.pending_scout() == "fox")
-	link.intent.target = "clear"
+	link.select_target("clear")
 	assert(link.pending_scout().is_empty())
-	link.intent.target = "scout:bat"
+	link.select_target("scout:bat")
 	assert(link.pending_scout() == "bat")
 	link._take_intent()
 	link.in_flight = false

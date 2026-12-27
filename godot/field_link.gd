@@ -122,6 +122,22 @@ func prepare_save() -> bool:
 	return _failures == failures and intent.is_empty() and orders.is_empty() and pending_profile.is_empty()
 
 
+func select_target(id: String) -> void:
+	var keep := "engage:" + id.trim_prefix("scout:")
+	for i in range(orders.size() - 1, -1, -1):
+		if orders[i].begins_with("engage:") and orders[i] != keep:
+			orders.remove_at(i)
+	intent.target = id
+
+
+func target_pending() -> bool:
+	if intent.has("target"):
+		return intent.target != "clear"
+	if in_flight and (sent_action.begins_with("engage:") or _sent_target not in ["", "clear"]):
+		return true
+	return orders.any(func(action: String): return action.begins_with("engage:"))
+
+
 func pending_scout() -> String:
 	var target: String = intent.get("target", _sent_target if in_flight else "")
 	return target.trim_prefix("scout:") if target.begins_with("scout:") else ""
