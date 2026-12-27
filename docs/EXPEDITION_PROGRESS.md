@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Local release checks
+
+Builds 26498 and 26499 pair the web and Mac assets from 26496 and 26497 with the Go binaries built at 32143f20f. All nine Mac origins passed headless creation, first quest and reload. The locally signed app passed codesign --verify --deep --strict. A separate smoke run with a private temporary directory left no QA profile behind. Normal player saves use a different path.
+
+The browser test node client/e2e/expedition-return.mjs 26498 alden --verify-seed showed [the same dock and quest](proofs/expedition-first-hour-l9XRrOcL/reload.jpg) after a reload. The curtain cleared at 8.42 and 6.12 seconds on this Mac. The target cancellation test on 26498 matched the recorded command sequence. All seven practice fixtures started from private copies. Black Flood took 15.26 seconds from click to field on the throttled briefing test. Both local ports served the expected pack and the campaign save matched its backup after the switch.
+
+GitHub listed zero self-hosted runners. From server, GOTOOLCHAIN=go1.24.0 go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.1.6 run --max-same-issues=0 --max-issues-per-linter=0 --timeout=5m --allow-serial-runners ./... reported zero issues on macOS. This uses the CI lint version. The newer local linter uses different rules. Go build and vet passed. The 10-battle simulation output was unchanged after cleanup. All 207 JSON files parsed, validate_gamedata passed, the sparse encounter simulation passed, 880 client tests passed and the client built. The full make test run started against the revised source. The earlier run was superseded. A full race run and Linux CI remain unverified.
+
 ## December 27 · Reading the fight briefing
 
 The five browser practice briefings now start engine and game data loading while the player reads. Starting a fight requires both a click and the loaded game. The startup timeout begins at the click. The ordinary campaign still starts directly. With an 11-second reading interval, 60 ms latency and 20 Mbps, one private Black Flood trial took 23.59 s from click to play before the change and 15.35 s after it. A repeat alongside two builds took 18.94 s. This overlaps waiting with reading. It does not reduce transfer size or shorten an ordinary campaign launch. The final [portrait run](proofs/expedition-first-hour-l9XRrOcL/drill.jpg) on build 26496 took 15.39 s after Enter.
