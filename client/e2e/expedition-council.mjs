@@ -65,10 +65,14 @@ const quarryReturn =
   hoist || vaultLead || process.argv.includes("--quarry-return");
 const ferryReturn = process.argv.includes("--ferry-return");
 const ferryIntro = process.argv.includes("--ferry-intro");
+const pairPractice = process.argv.includes("--pair-practice");
 const pairReturn = process.argv.includes("--pair-return");
 const latePair = process.argv.includes("--late-pair");
 const firstPair =
-  latePair || pairReturn || process.argv.includes("--first-pair");
+  latePair ||
+  pairPractice ||
+  pairReturn ||
+  process.argv.includes("--first-pair");
 const pairLink = process.argv.includes("--brace") ? "Brace" : "Breach";
 const firstParty = process.argv.includes("--first-party");
 const shore = ["solo", "duo"].find((size) =>
@@ -137,7 +141,8 @@ execFileSync("go", ["test", ".", "-run", `^${test}$`, "-count=1"], {
     ...process.env,
     KITHLANDS_COUNCIL_FIXTURE: save,
     KITHLANDS_FIRST_PAIRS: latePair ? "1" : "",
-    KITHLANDS_FIRST_PAIR: firstPair && !pairReturn ? save : "",
+    KITHLANDS_FIRST_PAIR: firstPair && !pairReturn && !pairPractice ? save : "",
+    KITHLANDS_PAIR_PRACTICE: pairPractice ? save : "",
     KITHLANDS_PAIR_RETURN: pairReturn ? save : "",
     KITHLANDS_PAIR_LINK: pairLink,
     KITHLANDS_FIRST_PARTY: firstParty ? save : "",
@@ -2128,6 +2133,20 @@ async function run() {
   if (firstPair) {
     const start = await frame((f) => f.party?.length === 2, 30000);
     const offer = start.quests.find((q) => q.id === "second_lamp");
+    if (pairPractice) {
+      assert.equal(start.pinned, offer.id);
+      assert(!start.path?.length);
+      assert(!offer.ready);
+      assert.equal(offer.progress, "1 / 2");
+      assert.equal(offer.action, "use:east_cut");
+      assert.match(offer.description, /East road bend or fight any foe/);
+      assert.match(offer.objective, /within 5s in combat/);
+      await shot("practice-route");
+      await press("j");
+      await shot("practice-journal");
+      assert.deepEqual(errors, []);
+      return;
+    }
     if (pairReturn) {
       assert(offer.ready);
       const ready = await open();

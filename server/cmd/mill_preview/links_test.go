@@ -139,7 +139,9 @@ func TestFirstPartyPairs(t *testing.T) {
 				}
 				p.questReply(q.ID, "accept")
 				p.checkpoint("First pair")
-				playWolfLesson(t, p.path, "combo")
+				for _, mode := range []string{"basic", "combo"} {
+					t.Run(mode, func(t *testing.T) { playWolfLesson(t, p.path, mode) })
+				}
 			})
 		}
 	}
@@ -250,6 +252,23 @@ func playWolfLesson(t *testing.T, path, mode string) {
 	t.Logf("WOLF %s %s combat=%d low=%d downs=%d patrol=%d combo=%d", link.Name, mode, c.combat, c.low, c.downs, c.f.Marks[q.Event+":patrol"], c.f.Marks[q.Event+":link"])
 	if foe.HP > 0 || c.wipes > 0 || c.f.Marks[q.Event+":patrol"] != 1 || (c.f.Marks[q.Event+":link"] == 1) != (mode == "combo") {
 		c.fail("wolf lesson")
+	}
+	if mode == "basic" {
+		retry := filepath.Join(t.TempDir(), "retry.json")
+		if err := c.f.save(retry); err != nil {
+			t.Fatal(err)
+		}
+		c = ferryCheckpoint(t, retry)
+		practice := c.f.rules.Watch.Practice
+		lesson := c.f.watchQuest(nil)[0]
+		if c.f.progress(q) != 1 || lesson.To != practice || !strings.Contains(lesson.Description, c.f.rules.Watch.PracticeAdvice) || len(c.f.path) > 0 {
+			c.fail("lost practice lead after wolf")
+		}
+		if out := os.Getenv("KITHLANDS_PAIR_PRACTICE"); out != "" {
+			if err := os.Link(retry, out); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 	if mode == "combo" {
 		c.visit(q.NPC)

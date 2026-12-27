@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · A second chance after Wolf rise
+
+The level 2 patrol stays gentle. On seed 2048 all 54 default recruitment orders survived with basics and again with manual combos. Median combat time from Elin through the wolf fell from 9.65 to 8.35 seconds, including incidental combat. Median lowest party health rose from 76% to 80%. The runs tried the follow-up after 0.4 seconds. Slower human decisions can still miss the opening.
+
+If the wolf dies first the [tracker](proofs/expedition-response-MJrcA3m8/practice-route.webp) keeps the skill order and points to East road bend. The [journal](proofs/expedition-response-MJrcA3m8/practice-journal.webp) explains that any opponent counts. The destination is a fixed landmark. No movement starts on reload. Once the combo lands the repeated skill reminder goes away.
+
+From server run KITHLANDS_FIRST_PAIRS=1 GOMAXPROCS=3 go test ./cmd/mill_preview -count=1 -parallel=3 -run '^Test(FirstPartyPairs|SecondLantern.*|FirstPair|InvestigationAdvice|Watch.*|Pair.*|SurgeLastHit|LanternFinishingBlow)$' -v. Reproduce the Chrome check with node client/e2e/expedition-council.mjs 26388 alden --pair-practice --brace --keyboard on a profile build. Tested with the 26380 browser export and rebuilt preview binary. Also passed make validate-data, make balance-sim, go vet ./cmd/mill_preview and Prettier.
+
 ## December 26 · Horn clearance and character review
 
 Sol’s three crowns now pass under the horns. Compare [Chrome before and after](proofs/expedition-horns-YyHh9ULP/chrome.webp), [Metal side views](proofs/expedition-horns-YyHh9ULP/metal.webp) and [four hairstyles](proofs/expedition-horns-YyHh9ULP/turn.webp). The head test checks both sides of the band against the horn sockets. Build with FIELD_PORT=26390 GOMAXPROCS=2 scripts/expedition.command build. The Chrome comparison used a local Sol variant of expedition-headwear.mjs through reload.

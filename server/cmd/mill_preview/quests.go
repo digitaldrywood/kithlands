@@ -271,6 +271,9 @@ func (f *fieldSession) initQuests(dir string) error {
 	watch := f.rules.Watch
 	q := watch.Quest
 	patrol := f.foe(watch.Patrol)
+	if watch.Practice == q.To || f.place(watch.Practice).Kind != "search" || watch.PracticeAdvice == "" {
+		return fmt.Errorf("invalid practice site for %q", q.ID)
+	}
 	if q.RecommendFromSize != 2 || q.PartyGuide == "" || q.PartyAdvice == "" || watch.HealAdvice == "" || watch.LegacyLevel < q.Level || watch.LegacyLevel > len(f.rules.Levels) {
 		return fmt.Errorf("invalid watch party or level %q", q.ID)
 	}

@@ -65,12 +65,14 @@ func (f *fieldSession) checkLinks() error {
 }
 
 type watchLesson struct {
-	Quest        questDef
-	LegacyLevel  int
-	HealAdvice   string
-	Patrol       string
-	Instructions string
-	Success      string
+	Quest          questDef
+	LegacyLevel    int
+	HealAdvice     string
+	Patrol         string
+	Practice       string
+	PracticeAdvice string
+	Instructions   string
+	Success        string
 }
 
 func (f *fieldSession) watchObjective() string {
@@ -131,12 +133,19 @@ func (f *fieldSession) watchQuest(book []questDef) []questDef {
 		if f.Marks[q.Event+":patrol"] > 0 {
 			q.To = ""
 			q.Objective = action
+			if f.duet() != nil {
+				q.To = f.rules.Watch.Practice
+				q.Description = f.rules.Watch.PracticeAdvice + "\n" + q.Description
+			}
 		} else {
 			q.Objective += ". " + action
 		}
 		q.Description += " " + f.rules.Watch.Instructions
-	} else if f.progress(q) >= q.Goal {
-		q.Objective = f.rules.Watch.Success
+	} else {
+		q.PartyAdvice = ""
+		if f.progress(q) >= q.Goal {
+			q.Objective = f.rules.Watch.Success
+		}
 	}
 	return append(book, q)
 }
