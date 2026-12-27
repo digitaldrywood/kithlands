@@ -2351,13 +2351,16 @@ async function run() {
       console.log("PASS shore", shore);
       return;
     }
+    for (const advice of [card.errand.work, accepted.council.errand.work]) {
+      assert.match(advice, /Move outside every circle, even if they overlap\./);
+    }
     if (!ferryIntro) {
       const hint = (state) =>
         state.quests.find((q) => q.id === "night_ferry").party_guide;
       const start = accepted.formation;
       assert.equal(
         hint(accepted),
-        start === "spread" ? "Dodge wolf first" : "Use Spread",
+        start === "spread" ? "Exit all circles" : "Use Spread",
       );
       for (let i = 0; i < 3; i++) {
         const previous = await frame((f) => f.formation);
@@ -2369,7 +2372,7 @@ async function run() {
         const next = await changed;
         assert.equal(
           hint(next),
-          next.formation === "spread" ? "Dodge wolf first" : "Use Spread",
+          next.formation === "spread" ? "Exit all circles" : "Use Spread",
         );
         await shot("route-" + next.formation);
       }
@@ -2387,7 +2390,7 @@ async function run() {
         if (portrait) await page.touchscreen.tap(115, 660);
         else await page.mouse.click(690, 286);
         const spaced = await spread;
-        assert.equal(hint(spaced), "Dodge wolf first");
+        assert.equal(hint(spaced), "Exit all circles");
         assert.equal(spaced.pinned, "night_ferry");
         assert(!spaced.path?.length);
         await shot("journal-spread");

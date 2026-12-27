@@ -403,6 +403,11 @@ func _stacked_party(scene: Dictionary, numbers: Node2D) -> void:
 	front.impact_lethal = false
 	front.impact_damage = 12
 	check(not Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "single routine hit grew an arrow")
+	hud.info.enemies = [{"impact_slots": 1, "remaining": .6}, {"impact_slots": 1, "remaining": .6}]
+	check(Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "simultaneous circles lost their safe exit")
+	hud.info.enemies[1].impact_slots = 2
+	check(not Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "another hero's circle triggered an arrow")
+	hud.info.erase("enemies")
 	front.impact_total = 26
 	check(Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "staggered impacts lost their safe exit")
 	camera.rotation = angle

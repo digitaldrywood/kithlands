@@ -43,7 +43,34 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _check_overlaps() -> void:
+	var hero := {"name": "Mira", "x": -240., "z": -10., "impact": .7, "dodge_exit": {"x": -238.5, "z": -12.}}
+	var first := {"id": "north", "remaining": .7, "impact_slots": 2, "exposed_slots": 2, "exposed": "Mira", "radius": 2., "aoe_x": -240., "aoe_z": -10.}
+	var second := {"id": "south", "remaining": 1., "impact_slots": 2}
+	var hud := {
+		"foe": first, "age": .1, "touch": false, "action_keys": "5",
+		"skills": [{"counter": true, "name": "Daze", "id": "interrupt"}],
+		"info": {"party": [{"name": "Rook"}, hero], "leader": 1, "enemies": [first, second]}
+	}
+	for touch in [true, false]:
+		hud.touch = touch
+		assert(FOCUS.impact_prompt(hud) == "Mira  •  Clear both circles  ·  2.5 m")
+	hud.info.incoming = first
+	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles  ·  2.5 m"))
+	hero.erase("dodge_exit")
+	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles"))
+	hud.info.enemies.append({"id": "third", "remaining": .2, "impact_slots": 2})
+	assert(FOCUS.impact_prompt(hud).ends_with("Clear all circles"))
+	hud.age = .2
+	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles"))
+	second.impact_slots = 1
+	assert(FOCUS.impact_prompt(hud).ends_with("2.0 m to edge"))
+	hud.info.leader = 0
+	assert(FOCUS.impact_prompt(hud).ends_with("F2 to take control"))
+
+
 func _run() -> void:
+	_check_overlaps()
 	_check_spotting()
 	var plate := Rect2(490., 133., 300., 75.)
 	var moth := Rect2(651., 185., 78., 110.)

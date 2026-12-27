@@ -1183,6 +1183,9 @@ func TestPartyFerryAlongsideSoloWork(t *testing.T) {
 			if preview.Council == nil || preview.Council.Selected != "night_ferry" || preview.Council.Errand.Status != "offer" || f.Pinned != pin || len(f.path) != 0 {
 				t.Fatal("preview replaced the pinned quest or started travel")
 			}
+			if advice := preview.Council.Errand.Work; !strings.Contains(advice, "Move outside every circle, even if they overlap.") {
+				t.Fatal("missing advice for overlapping attacks", advice)
+			}
 		}
 	}
 }
@@ -1586,7 +1589,7 @@ func TestFerryFormationAdvice(t *testing.T) {
 			case size == 1:
 				check("Party advised")
 			case shape == "spread":
-				check("Dodge wolf first")
+				check("Exit all circles")
 			default:
 				check("Use Spread")
 			}

@@ -505,6 +505,15 @@ static func clear_instruction(foe: Dictionary, warning: String) -> String:
 	return "Outside the circle"
 
 
+static func leader_circles(info: Dictionary, age: float) -> int:
+	var slot := 1 << int(info.leader)
+	var count := 0
+	for enemy in info.get("enemies", []):
+		if (int(enemy.get("impact_slots", 0)) & slot) and enemy.get("remaining", 0.) > age:
+			count += 1
+	return count
+
+
 static func _escape_prompt(info: Dictionary, danger: Dictionary) -> String:
 	var ring := danger
 	if not ring.has("radius") and danger.has("id"):
@@ -567,6 +576,16 @@ static func impact_prompt(hud) -> String:
 	if party.size() > 1 and slots == (1 << party.size()) - 1:
 		exposed = "Everyone"
 	var threatened := (slots & (1 << int(hud.info.leader))) != 0
+	if threatened:
+		var circles := leader_circles(hud.info, hud.age)
+		if circles > 1:
+			var hero: Dictionary = party[int(hud.info.leader)]
+			var prompt := "Clear both circles" if circles == 2 else "Clear all circles"
+			if hero.has("dodge_exit") and hero.get("impact", 0.) > hud.age:
+				var exit: Dictionary = hero.dodge_exit
+				var distance := Vector2(exit.x - hero.x, exit.z - hero.z).length()
+				prompt += "  ·  %.1f m" % distance
+			return "%s  •  %s" % [exposed, prompt]
 	var response := _escape_prompt(hud.info, danger) if threatened else "Leave the circle"
 	if not threatened:
 		var priority := -1

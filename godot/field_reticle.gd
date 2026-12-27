@@ -689,7 +689,10 @@ static func exposure_marks(scene, area: Rect2, reserved: Array[Rect2]) -> Array[
 		if i == leader and member.has("dodge_exit"):
 			var starter: bool = party.size() == 1 and member.get("level", 1) <= 2
 			var staggered := int(member.get("impact_total", 0)) > int(member.get("impact_damage", 0))
-			if starter or prominent or staggered or member.get("impact_lethal") or member.get("chain_lethal"):
+			if (
+				starter or prominent or staggered or member.get("impact_lethal") or member.get("chain_lethal")
+				or preload("res://battle_focus.gd").leader_circles(overlay.info, overlay.age) > 1
+			):
 				tip = _exit_tip(scene, foot, member.dodge_exit, reach)
 				if tip.is_finite():
 					var center := tip - foot.direction_to(tip) * reach * .6
