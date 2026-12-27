@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Preparing all nine homelands
+
+Alden’s arrival on 26464 linked 345 programs for 273 checks. His region shared just 207 preselected programs with Fenn and Rook. The 26466 archive has 409 unique programs, uses 134,303 compressed bytes and prepares the matching set of 225–269 for each homeland. Other lands retain the 207 fallback. The local cache now checks the saved homeland as well as the engine and game build. A regression test reproduced the wrong cache hit after switching saves.
+
+[Alden, Rook and Fenn](proofs/expedition-arrivals-P56RL7Cs/three.webp), [Mira, Brin and Kest](proofs/expedition-arrivals-P56RL7Cs/mira.webp) and [Sol, Oren and Vara](proofs/expedition-arrivals-P56RL7Cs/sol.webp) passed [all 18 visits](proofs/expedition-arrivals-P56RL7Cs/visits.csv) with the expected initial program count and no archive request on reload. A Rook Chrome launch timed out before loading the game and passed in isolation. Run node client/e2e/expedition-return.mjs 26466 rook --graphics --verify-seed for each hero, adding --tablet for Alden. His 20 Mbps, 60 ms simulated connection reached first view in 15.07 seconds compared with 17.36 on 26464 using --tablet --timing. In separate graphics checks, link calls fell to 274 for 273 checks and blocking checks from 2.60 to 0.63 seconds. These are individual samples. The eight unthrottled runs overlapped. Browser startup still takes several seconds.
+
+The 26466 release reused the 26464 engine and game pack. Node client/e2e/expedition-shader-seed.mjs collected nine captures for 26465. The release adds the updated cache script and verified gzip and Brotli encodings. All 23 shader and loading tests passed, as did the Black Flood touch drill in the standalone browser package.
+
 ## December 27 · Loading Alden with the party
 
 The 26464 browser build moved Alden’s rig to its own verified archive. The combined Brotli engine, script and core assets dropped from 17,395,600 to 16,017,684 bytes. New players also need Alden for character creation. Their additional 1,366,119 bytes load alongside the engine, bringing the total to 17,383,803 before HTTP overhead.

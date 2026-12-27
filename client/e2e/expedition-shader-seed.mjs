@@ -76,7 +76,9 @@ function collect(hero, scratch) {
   });
 }
 
-function arrivalSeed(fenn, rook) {
+function arrivalSeed(scratch) {
+  const fenn = collect("fenn", scratch);
+  const rook = collect("rook", scratch);
   const remaining = new Map();
   for (const [vertex, fragment] of rook) {
     if (!remaining.has(vertex)) remaining.set(vertex, new Map());
@@ -114,12 +116,22 @@ function arrivalSeed(fenn, rook) {
     fenn: fenn.map(identify),
     rook: rook.map(identify),
   };
+  const { stories } = JSON.parse(
+    readFileSync(
+      new URL("../../shared/field_origins.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  for (const { id } of stories) {
+    if (!Object.hasOwn(origins, id))
+      origins[id] = collect(id, scratch).map(identify);
+  }
   return { blocks: [...blocks.keys()], programs, pairs, origins };
 }
 
 const scratch = mkdtempSync(join(tmp, "shader-samples-"));
 try {
-  const seed = arrivalSeed(collect("fenn", scratch), collect("rook", scratch));
+  const seed = arrivalSeed(scratch);
   const raw = Buffer.from(JSON.stringify(seed));
   assert(raw.length <= 2 * 1024 * 1024, "Seed exceeds cache budget");
   const compressed = gzipSync(raw, { level: 9 });

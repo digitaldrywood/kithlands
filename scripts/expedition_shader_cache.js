@@ -94,7 +94,7 @@ if (typeof window !== "undefined") window.kithlandsShaderCache = (() => {
   async function start(canvas, engine, pack, seed, origin) {
     if (session || !/^kith-[a-f0-9]{64}$/.test(engine) || !/^kith-[a-f0-9]{64}\.pck$/.test(pack)) return;
     const s = session = {
-      canvas, version: "1/" + engine + "/" + pack,
+      canvas, version: "1/" + engine + "/" + pack + "/" + (origin || ""),
       pending: new Map(), programs: [], sources: new WeakMap(),
       blocks: new Map(), pairs: [], total: 0,
     };

@@ -353,6 +353,31 @@ test("a fully matched cold seed still saves a local copy for the next visit", as
   }
 });
 
+test("a warm sample belongs to the saved homeland", async () => {
+  const sample = await savedShaders();
+  const data = await sample.response.clone().json();
+  data.programs = data.pairs;
+  data.origins = { alden: [0], fenn: [1] };
+  data.pairs = [0];
+  const packed = gzipSync(JSON.stringify(data));
+  const store = {
+    match: async () => store.response?.clone(),
+    put: async (_, response) => { store.response = response; },
+  };
+  let requests = 0;
+  for (const [origin, expected] of [["alden", 1], ["alden", 1], ["fenn", 2], ["fenn", 2]]) {
+    const { gl, cache, link } = startup(store, async () => {
+      requests++;
+      return new Response(packed);
+    });
+    await cache.start(gl.canvas, engine, pack, "1f".repeat(32), origin);
+    assert.equal(requests, expected);
+    const suffix = origin === "fenn" ? " " : "";
+    assert.equal(link(fragment + suffix, vertex + suffix), gl.links[0]);
+    await cache.finish(true);
+  }
+});
+
 test("failed preparation and interrupted startup release all unclaimed resources", async () => {
   const store = await savedShaders();
   for (const mode of ["unsupported", "allocation", "cancel"]) {
