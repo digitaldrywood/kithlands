@@ -634,6 +634,14 @@ func _check_restored_lamps(crossing: Node3D) -> void:
 
 
 func _sunwash_finishes(roads: Region, delta: Dictionary, weather: Node3D) -> Array[ShaderMaterial]:
+	var pillar: ShaderMaterial = roads._facades.Column
+	var bounds: AABB = roads.library.Column.get_aabb()
+	_check(pillar != roads._facades.Arcade and pillar.next_pass != null, "Road pillars need independent camera fades")
+	for surface in [pillar, pillar.next_pass]:
+		if surface == null:
+			continue
+		_check(surface in weather.surfaces and surface.get_shader_parameter("pillar"), "Pillar fade lost climate lighting")
+		_check(surface.get_shader_parameter("house_size") == bounds.size and surface.get_shader_parameter("house_center") == bounds.get_center(), "Pillar fade missed mesh bounds")
 	var quay := preload("res://sunwash.gd").new()
 	roads.add_child(quay)
 	quay.setup(roads, {"sunwash": {"decor": delta.sunwash.decor, "residents": []}, "blocks": delta.blocks, "sites": []})
@@ -656,7 +664,7 @@ func _sunwash_finishes(roads: Region, delta: Dictionary, weather: Node3D) -> Arr
 			elif kind == "SunMarket":
 				_check(surface.get_shader_parameter("crafted") == true, "Market awning inherited rock grain")
 			else:
-				_check(surface == roads._facades.Column, kind + " lost masonry finish")
+				_check(surface == roads._facades.Arcade, kind + " lost masonry finish")
 			if surface not in finishes:
 				finishes.append(surface)
 		_check(count > 0, kind + " missing from Sunwash")

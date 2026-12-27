@@ -146,6 +146,15 @@ func _terrain_kit() -> void:
 	if _ground_family() == 2:
 		for kind in ["SunHouse", "SunTower", "SunArch"]:
 			_facades[kind] = _facades.Column
+		var pillar: ShaderMaterial = _facades.Column.duplicate(false)
+		var bounds: AABB = library.Column.get_aabb()
+		pillar.set_shader_parameter("pillar", true)
+		pillar.set_shader_parameter("house_size", bounds.size)
+		pillar.set_shader_parameter("house_center", bounds.get_center())
+		_weather.surfaces.append(pillar)
+		SURFACES.camera_blend(pillar, _weather)
+		exposed.append_array([pillar, pillar.next_pass])
+		_facades.Column = pillar
 		var mosaic: ShaderMaterial = materials.Sun.duplicate(false)
 		var stall: ShaderMaterial = materials.Craft.duplicate(false)
 		for surface in [mosaic, stall]:

@@ -24,6 +24,7 @@ uniform bool market;
 uniform bool tabletop;
 uniform bool hearth;
 uniform bool framed;
+uniform bool pillar;
 uniform bool exterior_finish;
 uniform bool indoor_finish;
 uniform vec3 house_size;
@@ -283,8 +284,8 @@ void vertex(){
 		float cover=max(view_coverage(lower,eye,PROJECTION_MATRIX,vec2(1.44,6.25)),view_coverage(upper,eye,PROJECTION_MATRIX,vec2(1.44,6.25)));
 		cutting.z=smoothstep(.12,.48,cover);
 	}
-	if(framed){
-		finish=house_finish(COLOR.rgb);
+	if(framed || pillar){
+		if(framed) finish=house_finish(COLOR.rgb);
 		if(PROJECTION_MATRIX[3][3]<.5 && field_lead.w>0.){
 			vec3 center=(MODEL_MATRIX*vec4(house_center,1.)).xyz;
 			vec3 span=abs(MODEL_MATRIX[0].xyz)*house_size.x*.5+abs(MODEL_MATRIX[1].xyz)*house_size.y*.5+abs(MODEL_MATRIX[2].xyz)*house_size.z*.5;
@@ -408,7 +409,7 @@ void fragment(){
 #ifdef CAMERA_BLEND
 	ALPHA=(1.-cutting.z)*(1.-cutting.z);
 #else
-	if((canopy || thicket || boulder) && cutting.z>.001) discard;
+	if((canopy || thicket || boulder || pillar) && cutting.z>.001) discard;
 #endif
 	if((colony || (hearth && cutting.w>.12)) && cutting.z>0. && cutting.z>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 	float margin_foliage=kelp ? smoothstep(.21,.35,abs(SCREEN_UV.x-.5)) : 0.;
@@ -425,7 +426,7 @@ void fragment(){
 	bool walking_surface=bridge_span && cutting.w<=.14;
 	if(foliage || thicket){
 		if(view_coverage(position,CAMERA_POSITION_WORLD,PROJECTION_MATRIX,clearance)>.40) discard;
-	}else if(!boulder && !walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
+	}else if(!boulder && !pillar && !walking_surface && !tabletop && !spring && !framed && !ground && !pool && cuts_view_range(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX,clearance)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
 	bool exposed_stone=(natural_rock && (!market || finish==CERAMIC)) || (thicket && !timber && abs(COLOR.a-.625)<.005);
