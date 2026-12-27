@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Reading incoming attacks
+
+In headless Chrome, [Whiteout before and after](proofs/expedition-rings-session-oGQvEOuy/whiteout.webp) shows the near edge clearing the action bar with half a second left. The camera adjustment applies only to the default combat view with motion enabled. The [sluice defense](proofs/expedition-rings-session-oGQvEOuy/waves.webp) shows two ground marks and the timer at 2.0 and 0.7 seconds. The [portrait Mend shortcut](proofs/expedition-rings-session-oGQvEOuy/mend.webp) and its action slot both read 3.5 and then 2.5 seconds.
+
+Build 26430 passed expedition-hunt-cues.mjs for rime_pack2 and expedition-turn.mjs with --directed-mend --phone. The wave used a private save from the Alden contract after wave one. Godot 4.8 headless field_pick_test, field_action_tip_test and field_reinforcements_test passed, along with TestContractReinforcementClock, TestContractWaveTracker and TestReinforcementFormation. Human reaction timing remains open.
+
 ## December 26 · Four smaller field textures
 
 The 9aec03dfb Web build uses Godot’s Basis Universal importer at UASTC level 3 on sward, swell, cleft and pelt. These textures supply grass and trail edges, water movement, stone relief and fur. The common region archive fell from 9,451,816 to 8,317,059 bytes (12.0%). The source images, native imports and resolution are unchanged. This is lossy compression. Run python3 scripts/field_codec_probe.py for the source comparisons. The exported pack test now decompresses the four images to check dimensions, mipmaps and alpha masks. All 47 scenes and 1,772 surfaces loaded.
