@@ -500,6 +500,8 @@ func footfall(
 # its player, even after the synchronized score has been stopped.
 func silence() -> void:
 	_closing = true
+	if score:
+		score.stop_samples()
 	for player in get_children():
 		if player is AudioStreamPlayer or player is AudioStreamPlayer3D:
 			player.stop()

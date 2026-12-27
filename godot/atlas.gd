@@ -21,11 +21,9 @@ const IVORY := Color("ffedc8")
 const AQUA := Color("82e5e0")
 const COMPASS := -0.361
 var bearing := COMPASS
-var leader_yaw := PI:
-	set(value):
-		if absf(angle_difference(leader_yaw, value)) > .004:
-			leader_yaw = value
-			queue_redraw()
+var leader_yaw := PI
+var _next_heading_draw := 0
+
 const TITLE_AREAS := [
 	"apiary",
 	"village",
@@ -96,6 +94,13 @@ var pin_button := Rect2()
 var guide_arrow := Vector2.INF
 var compass := preload("res://wayfinder.gd").new()
 var options := preload("res://compass_options.gd").new()
+
+
+func refresh_heading() -> void:
+	var now := Time.get_ticks_msec()
+	if now >= _next_heading_draw:
+		_next_heading_draw = now + 40
+		queue_redraw()
 
 
 func _ready() -> void:

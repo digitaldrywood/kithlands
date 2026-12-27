@@ -65,8 +65,7 @@ A failed fetch leaves movement and the opening loop running. Retries back
 off from three seconds to one minute. Only a matching SHA-256 permits
 decoding through [ZIPReader](https://docs.godotengine.org/en/stable/classes/class_zipreader.html)
 and [AudioStreamOggVorbis](https://docs.godotengine.org/en/stable/classes/class_audiostreamoggvorbis.html).
-The synchronized player starts at the current phrase and fades the
-opening player out. Mac and unpacked web builds use bundled imports.
+Packed web builds keep the opening loop running and register one [browser audio sample](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) per frame. Each layer joins at the current position. The browser continues playback while Godot waits for the next frame. Mac and unpacked web builds use bundled imports.
 
 When changing PARTS in field_score.gd, update the exclude_filter in
 scripts/expedition.command for the seven deferred tracks. On a fresh

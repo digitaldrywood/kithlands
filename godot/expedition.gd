@@ -1205,7 +1205,7 @@ func _apply_view(yaw: float, pitch: float) -> void:
 	orbit = wrapf(orbit + yaw, -PI, PI)
 	tilt = clampf(tilt + pitch, -.4, .63)
 	atlas.bearing = Lens.COMPASS + orbit
-	atlas.queue_redraw()
+	atlas.refresh_heading()
 	_update_quest_bearing()
 
 
@@ -1295,12 +1295,12 @@ func _apply_field_hit(hit: Dictionary, mouse: Vector2, right_click: bool, shift:
 func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	if hud.reticle.hits_marker(mouse, state.get("target", "")):
 		return {"target": state.target}
+	var pile := drops.pick(camera, mouse, hud.touch, prior)
 	var target := Pick.enemy(
-		camera, actors.values(), mouse, zoom_distance, hud.touch
+		camera, actors.values(), mouse, zoom_distance, hud.touch, not pile.is_empty()
 	)
 	if target:
 		return {"target": target}
-	var pile := drops.pick(camera, mouse, hud.touch, prior)
 	if pile != "":
 		return {"pile": pile}
 	if state.combat:
@@ -2868,7 +2868,9 @@ func _follow_party(dt: float) -> void:
 	var subject := Vector3.ZERO
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
-		atlas.leader_yaw = actor.rotation.y
+		if absf(angle_difference(atlas.leader_yaw, actor.rotation.y)) > .01:
+			atlas.leader_yaw = actor.rotation.y
+			atlas.refresh_heading()
 		stature = smoothstep(2.4, 2.79, float(actor.anchor_height))
 		if actor.jumping and not reduced:
 			airborne = actor.bones.leap.camera_lift()

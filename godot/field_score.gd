@@ -26,6 +26,8 @@ const HOMELANDS := {
 const INDEX := "res://world_index.json"
 var pack: HTTPRequest
 var opening: AudioStreamPlayer
+var samples: Array[AudioStreamPlayer] = []
+var sample_levels := PackedFloat32Array()
 var arrangement := AudioStreamSynchronized.new()
 var intensity := 0
 var levels := Vector3.ZERO
@@ -50,7 +52,7 @@ func _ready() -> void:
 			add_child(pack)
 			opening = AudioStreamPlayer.new()
 			opening.bus = bus
-			opening.playback_type = playback_type
+			opening.playback_type = AudioServer.PLAYBACK_TYPE_SAMPLE
 			opening.stream = load("res://audio/reeds.ogg")
 			opening.stream.loop = true
 			opening.volume_db = linear_to_db(.66)
@@ -62,6 +64,9 @@ func _ready() -> void:
 
 func start_score(layers: Dictionary) -> void:
 	pack = null
+	if opening:
+		_start_samples(layers)
+		return
 	arrangement.stream_count = PARTS.size()
 	for i in PARTS.size():
 		var part: AudioStreamOggVorbis = layers.get(PARTS[i])
@@ -71,12 +76,45 @@ func start_score(layers: Dictionary) -> void:
 		arrangement.set_sync_stream(i, part)
 		arrangement.set_sync_stream_volume(i, -80)
 	stream = arrangement
-	play(opening.get_playback_position() if opening else 0.)
+	play()
+
+
+func _start_samples(layers: Dictionary) -> void:
+	samples.append(opening)
+	sample_levels.resize(PARTS.size())
+	sample_levels[0] = .66
+	balance[0] = 1.
+	levels.x = .66
+	for i in range(1, PARTS.size()):
+		await get_tree().process_frame
+		if not opening.playing:
+			return
+		var layer: AudioStreamOggVorbis = layers[PARTS[i]]
+		layer.loop = true
+		AudioServer.register_stream_as_sample(layer)
+		var player := AudioStreamPlayer.new()
+		player.bus = bus
+		player.playback_type = AudioServer.PLAYBACK_TYPE_SAMPLE
+		player.stream = layer
+		player.volume_linear = 0.
+		add_child(player)
+		player.play(fposmod(opening.get_playback_position(), layer.get_length()))
+		samples.append(player)
+	print("Expedition music ready • ", samples.size(), " layers")
+
+
+func stop_samples() -> void:
 	if opening:
-		var fade := create_tween()
-		fade.tween_property(opening, "volume_linear", 0., 1.2)
-		fade.tween_callback(opening.queue_free)
-		fade.tween_callback(func(): print("Expedition music ready • ", PARTS.size(), " layers"))
+		opening.stop()
+	for player in samples:
+		player.stop()
+
+
+func _mix_layer(index: int, amplitude: float) -> void:
+	if samples.is_empty():
+		arrangement.set_sync_stream_volume(index, linear_to_db(maxf(.0001, amplitude)))
+	else:
+		sample_levels[index] = amplitude
 
 
 func follow(
@@ -111,6 +149,13 @@ func _process(delta: float) -> void:
 		pack.fetch()
 		opening.volume_db = linear_to_db(.66) + volume_db
 		return
+	if not samples.is_empty():
+		for i in samples.size():
+			var amplitude := sample_levels[i] * volume_linear
+			if not is_equal_approx(samples[i].volume_linear, amplitude):
+				samples[i].volume_linear = amplitude
+		if samples.size() < PARTS.size():
+			return
 	_elapsed += delta
 	movement = _route[floori(_elapsed / 60.) % _route.size()]
 	var target: Vector3 = MIX[intensity]
@@ -134,7 +179,7 @@ func _process(delta: float) -> void:
 		if absf(levels[i] - target[i]) < .0005:
 			levels[i] = target[i]
 		if i > 0:
-			arrangement.set_sync_stream_volume(i, linear_to_db(maxf(.0001, levels[i])))
+			_mix_layer(i, levels[i])
 	var gain := levels.x / sqrt(maxf(energy, .000001))
 	for i in balance.size():
-		arrangement.set_sync_stream_volume(LEADS[i], linear_to_db(maxf(.0001, balance[i] * gain)))
+		_mix_layer(LEADS[i], balance[i] * gain)
