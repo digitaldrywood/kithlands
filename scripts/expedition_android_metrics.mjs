@@ -61,11 +61,10 @@ export function summary(samples) {
   };
 }
 
-export function frameSample(stamps, elapsed) {
-  const deltas = stamps
-    .slice(1)
-    .map((t, i) => t - stamps[i])
-    .sort((a, b) => a - b);
+export function frameSample(stamps, elapsed, previous) {
+  const deltas = stamps.slice(1).map((t, i) => t - stamps[i]);
+  if (stamps.length && previous !== undefined) deltas.push(stamps[0] - previous);
+  deltas.sort((a, b) => a - b);
   return {
     frames: stamps.length,
     hz: elapsed > 0 ? Math.round((stamps.length * 10000) / elapsed) / 10 : null,
@@ -102,6 +101,7 @@ export function probe(endpoint, summarize) {
     released = false;
   const raf = [],
     draws = [];
+  let lastRaf, lastDraw;
   const input = {
     touches: 0,
     multi: 0,
@@ -134,13 +134,15 @@ export function probe(endpoint, summarize) {
     if (durationMs > 0)
       log("frames", {
         durationMs: Math.round(durationMs),
-        raf: summarize(raf, durationMs),
-        gameDraws: summarize(draws, durationMs),
+        raf: summarize(raf, durationMs, lastRaf),
+        gameDraws: summarize(draws, durationMs, lastDraw),
         input: { ...input },
         width: innerWidth,
         height: innerHeight,
       });
     start = t;
+    lastRaf = raf.at(-1) ?? lastRaf;
+    lastDraw = draws.at(-1) ?? lastDraw;
     raf.length = draws.length = 0;
   }
   function tick(t) {
@@ -183,6 +185,7 @@ export function probe(endpoint, summarize) {
     if (document.hidden) {
       interrupt();
       flush();
+      lastRaf = lastDraw = undefined;
       start = null;
     } else if (ready) start = now();
     drawn = false;

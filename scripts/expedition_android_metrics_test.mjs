@@ -130,12 +130,33 @@ test("instrumented shell counts draws, filters API traffic and checks interrupte
   );
   assert.equal(result.pssChangeKiB, 3);
   assert.deepEqual(result.missing, []);
+  at += 120;
+  gl.drawArrays();
+  tick(at);
   mock.document.hidden = true;
   events.visibilitychange();
+  const boundary = samples.at(-1);
+  assert.equal(boundary.raf.frames, 1);
+  assert.equal(boundary.raf.p95IntervalMs, 120);
+  assert.equal(boundary.gameDraws.frames, 1);
+  assert.equal(boundary.gameDraws.p95IntervalMs, at - 110);
+  assert.equal(boundary.gameDraws.over50ms, 1);
   const count = samples.length;
   at += 30000;
   tick(at);
   assert.equal(samples.length, count);
+  mock.document.hidden = false;
+  events.visibilitychange();
+  for (let i = 0; i < 2; i++) {
+    at += 16;
+    gl.drawArrays();
+    tick(at);
+  }
+  mock.document.hidden = true;
+  events.visibilitychange();
+  const resumed = samples.at(-1);
+  assert.equal(resumed.raf.over50ms, 0);
+  assert.equal(resumed.gameDraws.p95IntervalMs, 16);
 });
 
 test("invalid ports are rejected before any device command", async () => {
