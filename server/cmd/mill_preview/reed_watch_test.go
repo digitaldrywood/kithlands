@@ -170,6 +170,11 @@ func checkPatrolDive(t *testing.T, id, name string, expected float64) {
 	}
 }
 
+func TestQuarryPatrols(t *testing.T) {
+	t.Run("bat", func(t *testing.T) { checkPatrolDive(t, "quarry", "Scree dive", 1.45) })
+	t.Run("jelly", func(t *testing.T) { checkAcidSpread(t, "saddle", "Silver seep", "Vitriol spill") })
+}
+
 func TestSilverReedBloom(t *testing.T) {
 	checkAcidSpread(t, "bog", "Mire bloom", "Mire flood")
 }

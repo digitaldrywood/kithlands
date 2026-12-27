@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 26 · Mining under pressure
+
+The level 5 Scree Bat in Starfall Quarry now dives at a fixed spot. Each additional hero caught adds three power. Compare [standing still](proofs/expedition-mines-xab0ujRs/stand-scree.webp) with [sidestepping](proofs/expedition-mines-xab0ujRs/final-scree.webp). Alden lost 17 HP standing still. A clean dodge stunned the bat for 1.6 seconds. In Windlass Moor the level 4 Silver Jelly spreads acid only after an unguarded hit. [Touch movement](proofs/expedition-mines-xab0ujRs/final-seep.webp) cleared it. [Standing in both rings](proofs/expedition-mines-xab0ujRs/stand-seep.webp) cost 15 and 19 HP, matching the two forecasts. Neither patrol changes level or pays extra loot.
+
+Run node client/e2e/expedition-party-battle.mjs 26346 with --scree, --scree --dodge, --seep, --seep --touch --dodge and --spill separately. All five Chrome cases passed. TestQuarryPatrols also checks guard, leaving the second ring, landing distance and resuming from a save during each opening warning.
+
+## December 26 · Which defenses saved the party
+
+TestFerryTrios now runs a fourth comparison that skips the player’s guard and interrupt decisions but still uses damage and healing abilities. Companions retain their automatic orders. The log distinguishes interrupt events, released attacks and enemies killed mid-cast. On seed 2048, four of 27 prepared teams lost someone when skipping counters, including two wipes. Median minimum health was 21%, against 74% with counters and 85% with movement as well. The echo hit 17 teams using skills in place and eight with movement. These results cover one route and one seed.
+
+Keep the 3.4-second echo. An isolated 2.5-second trial raised stationary median minimum health to 82% and cost two dodging teams a member. Both teams paired Vara and Oren with a tank, either Sol or Brin. One freshly recruited team also wiped with basic attacks. The trial did not ship.
+
+Run KITHLANDS_FERRY_TRIOS=1 go test ./cmd/mill_preview -count=1 -parallel=2 -run '^Test(FerryRecruitOrders|FerryTrios|FirstPartyCrossing)$' -v from server. The fresh and prepared groups each completed 108 runs. The direct approach also passed. The two wipes when skipping counters were followed by retries. The counts describe the player’s decisions and do not disable automatic party orders.
+
 ## December 26 · Clear sight at the pass
 
 At Clinker–Rime a circular hole through the cap of a pillar surrounded the hero. Scattered Far Roads pillars now fade individually when they obstruct the party or target. The [matched crossing](proofs/expedition-roadlight-wrKEacsr/crossing.webp) shows Metal on the left and Chrome on the right, f95d52c61 above and 5e4f62677 below. Median brightness in the wide view changed from 110 and 134 to 155 and 153. The difference in rain remains eight levels. The full climate comparison matched 24 poses across four crossings using FIELD_ROAD_SEAMS=1 and client/e2e/expedition-benchmark.mjs --compare-climate. Both forward_plus and gl_compatibility passed 72 samples each in scripts/field_region_climate_test.gd.

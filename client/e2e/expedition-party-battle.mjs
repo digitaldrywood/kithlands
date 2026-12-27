@@ -42,6 +42,23 @@ const districtFixture = ["TestWildPatrolFixture", "KITHLANDS_PATROL_WARNING"];
 const groundSpells = [
   {
     fixture: districtFixture,
+    kind: "bat",
+    actor: "quarry",
+    cast: "Scree dive",
+    label: "dive",
+    flag: "scree",
+  },
+  {
+    fixture: districtFixture,
+    kind: "slime",
+    actor: "saddle",
+    cast: "Silver seep",
+    spill: "Vitriol spill",
+    label: "acid",
+    flag: "seep",
+  },
+  {
+    fixture: districtFixture,
     kind: "wolf",
     actor: "rowan_pack3",
     cast: "Thorn rush",
@@ -116,6 +133,7 @@ const groundSpells = [
     kind: "slime",
     actor: "ruin",
     cast: "Caustic bloom",
+    spill: "Acid spill",
     label: "acid",
     flag: "spill",
   },
@@ -1795,11 +1813,11 @@ try {
     for (const key of ["actor", "x", "z", "radius"])
       assert.equal(wave[key], warning[key]);
     let impact = released;
-    if (groundSpell.flag === "spill" && !dodge) {
+    if (groundSpell.spill && !dodge) {
       const spill = released.warning;
       assert.equal(trace[0].spillOrigin, undefined);
       assert.equal(released.spillOrigin, warning.radius);
-      assert.equal(spill.cast, "Acid spill");
+      assert.equal(spill.cast, groundSpell.spill);
       assert.equal(spill.effect, "acid");
       assert(spill.radius > warning.radius);
       for (const key of ["actor", "x", "z"])
@@ -1812,6 +1830,8 @@ try {
       impact = await waitFor((f) => f.waves.length || !f.warning);
       assert.equal(impact.warning, null);
       assert.equal(impact.spillOrigin, undefined);
+      assert(middle.predicted > 0);
+      assert.equal(impact.hp, Math.max(0, middle.hp - middle.predicted));
       assert.equal(impact.waves.length, 1);
       assert.equal(impact.waves[0].label, "acid");
       for (const key of ["actor", "x", "z", "radius"])
