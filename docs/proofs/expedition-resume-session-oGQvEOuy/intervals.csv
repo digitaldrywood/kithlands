@@ -1,0 +1,5 @@
+run,total_intervals,load_gap_ms,first_2500ms_peak_ms,first_4000ms_peak_ms,first_6000ms_peak_ms,first_6000ms_over_100ms,first_6000ms_frames,peak_sample_pss_kib
+control,719,17690,720,720,868,16,38,593866
+treatment,763,17889,513,513,910,12,63,593607
+treatment2,769,17951,564,564,938,17,43,593909
+control2,741,18087,909,909,909,13,48,593747

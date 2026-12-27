@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · The opening seconds of Aftershock
+
+When Android resumes a nearby boss warning, the renderer prepares the matching impact during the existing loading pause. Ordinary arrivals skip this work. In [four API 36 emulator runs](proofs/expedition-resume-session-oGQvEOuy/intervals.csv), the longest gap in the first four seconds fell from 720 and 909 ms to 513 and 564 ms. The long loading gap was 17.69 and 18.09 seconds before, 17.89 and 17.95 after. Sampled process memory peaked near 580 MiB in all four runs.
+
+A later pause still reached 938 ms. Over six seconds the counts above 100 ms were 16 and 13 before, 12 and 17 after. The change helped the opening seconds in these samples. It did not consistently reduce longer-window hitches. [Original at left, prepared at right](proofs/expedition-resume-session-oGQvEOuy/fight.webp). Android’s first-launch full-screen notice obscures the top of the frame. Both parties stood still and wiped. This run did not test player reaction or dodge timing.
+
+Use QA_HEADLESS=1 QA_AFTERSHOCK=1 scripts/expedition-android-qa.command play with the Godot 4.8 SDK setup. Tested two signed ARM64 debug APKs on fresh private 1280 × 800 Guest ANGLE images, in order [control](proofs/expedition-resume-session-oGQvEOuy/control.txt), [prepared](proofs/expedition-resume-session-oGQvEOuy/treatment.txt), [prepared again](proofs/expedition-resume-session-oGQvEOuy/treatment2.txt), [control again](proofs/expedition-resume-session-oGQvEOuy/control2.txt). The text files contain distinct SurfaceFlinger presentation timestamps in nanoseconds. Measure successive intervals beginning with the first timestamp after the longest loading gap. The four-second and six-second columns include intervals starting inside the window. Screen capture and the concurrent Go suite add load. Physical tablet performance remains unverified. Headless field_flight_test.gd and field_rupture_test.gd reported zero failures.
+
 ## December 26 · Reading scenery while the game starts
 
 On a 20 Mbps connection with simulated 60 ms latency, Chrome revealed [Glasshouse Hollow and Ashfall Orchard](proofs/expedition-stream-session-oGQvEOuy/landings.webp) in 19.915 and 19.821 seconds. Reloads took 6.817 and 6.941 seconds. The [transfer log](proofs/expedition-stream-session-oGQvEOuy/download.csv) includes the worker request. Each cold visit fetched the 9,100,903-byte scenery pack once. Neither reload requested it. In the preceding 26435 runs cold reveals took 21.219 and 21.331 seconds. These are individual desktop Chrome measurements. A cold start is still slow.
