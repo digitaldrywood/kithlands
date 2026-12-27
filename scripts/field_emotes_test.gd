@@ -233,11 +233,20 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 		a.set(state, previous)
 		for i in 30:
 			a._process(.033)
+	var weapon := PackedVector3Array()
+	var mesh: Mesh = a.attire.relics.hand.mesh
+	if mesh:
+		for part in mesh.get_surface_count():
+			weapon.append_array(mesh.surface_get_arrays(part)[Mesh.ARRAY_VERTEX])
 	for hz in [30, 60, 120]:
 		_seated_mount(a, model, hz, label)
 		_rise(a, hz, label)
 		for event in ["switch", "combat", "jump", "down"]:
-			_interrupt(a, hz, event, story.jump, label)
+			a.position = Vector3.ZERO
+			a.goal = Vector3.ZERO
+			a.rotation = Vector3.ZERO
+			a.shadow.basis = plane
+			_interrupt(a, hz, event, story.jump, label, normal, contact, weapon)
 	for interrupt in ["combat", "jump", "down", "mount"]:
 		check(a.emote("sit"), label + " sit before " + interrupt)
 		for frame in 30:
@@ -337,7 +346,18 @@ func _seated_mount(a: ACTOR, model: String, hz: int, label: String) -> void:
 			a._process(dt)
 
 
-func _interrupt(a: ACTOR, hz: int, event: String, jump: Dictionary, label: String) -> void:
+func _clearance(segment: Transform3D, vertices: PackedVector3Array, normal: Vector3) -> float:
+	var axis := segment.basis.transposed() * normal
+	var gap := INF
+	for vertex in vertices:
+		gap = minf(gap, axis.dot(vertex))
+	return normal.dot(segment.origin) + gap
+
+
+func _interrupt(
+	a: ACTOR, hz: int, event: String, jump: Dictionary, label: String, normal: Vector3,
+	contact: Dictionary, weapon: PackedVector3Array
+) -> void:
 	var dt := 1. / hz
 	var b = a.bones
 	var context := "%s %s at %d Hz" % [label, event, hz]
@@ -352,9 +372,16 @@ func _interrupt(a: ACTOR, hz: int, event: String, jump: Dictionary, label: Strin
 	var before := PackedVector3Array()
 	for joint in joints:
 		before.append(b.get_bone_global_pose(joint).origin)
+	var foe: SparringTarget
 	match event:
 		"switch": a.cancel_emote()
-		"combat": a.attack = 1.
+		"combat":
+			foe = SparringTarget.new()
+			foe.position = a.position + Vector3.BACK * 1.55
+			root.add_child(foe)
+			a.gesture("attack")
+			if not a.casts("attack", ""):
+				a.melee_recipient = foe
 		"jump": check(a.jump(jump, a.reduced_windup), context + " jump")
 		"down": a.down = true
 	a._process(dt)
@@ -362,9 +389,31 @@ func _interrupt(a: ACTOR, hz: int, event: String, jump: Dictionary, label: Strin
 	for i in joints.size():
 		var step := before[i].distance_to(b.get_bone_global_pose(joints[i]).origin)
 		check(step < 4. * dt, context + " first step %s %f" % [b.get_bone_name(joints[i]), step])
+	var cloth := 1.
+	var feet := INF
+	var prop := INF
+	var held: MeshInstance3D = a.attire.relics.hand
 	for frame in ceili(.32 * hz):
+		for bone in contact:
+			var pose: Transform3D = a.rig.global_transform * b.get_bone_global_pose(bone)
+			feet = minf(feet, _clearance(pose, contact[bone], normal))
+		if held.visible and held.mesh:
+			var wrist: Transform3D = a.rig.global_transform * b.get_bone_global_pose(b._ids.WristR)
+			prop = minf(prop, _clearance(wrist * held.transform, weapon, normal))
+		var next: float = a.social.recovery_cloth
+		check(next <= cloth and cloth - next < 8. * dt, context + " cloth snapped")
+		if a._drape._cape:
+			check(is_equal_approx(a._drape._cape.get_shader_parameter("settled"), next), context + " loose cape")
+		for surface in a.attire._hem._surfaces:
+			var hem: float = surface.get_shader_parameter("hem_contact")
+			check(is_equal_approx(hem, smoothstep(0., .5, next)), context + " loose skirt")
+		cloth = next
 		a._process(dt)
-	check(a.social._departure.is_empty(), context + " lingering recovery")
+	check(feet > (-.005 if a.down else -.003), context + " foot clearance " + str(feet))
+	check(prop > -.003 and (is_finite(prop) or a.down or weapon.is_empty()), context + " weapon clearance " + str(prop))
+	check(a.social._departure.is_empty() and is_zero_approx(cloth), context + " lingering recovery")
+	if foe:
+		foe.free()
 	a.down = false
 	for frame in hz:
 		a._process(dt)
@@ -405,24 +454,47 @@ func _capture_rise(actor: ACTOR, id: String, camera: Camera3D, stage: SubViewpor
 	check(actor.emote("sit"), id + " sit")
 	for frame in 60:
 		actor._process(1. / 60.)
-	var riding := "--saddle" in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	var riding := "--saddle" in args
 	if riding:
 		var mounts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_economy.json")).mounts
 		actor.set_mount(mounts[id].model, true)
-	var jumping := "--jump" in OS.get_cmdline_user_args()
+	var jumping := "--jump" in args
 	if jumping:
 		var stories: Array = JSON.parse_string(FileAccess.get_file_as_string(DATA.SHARED + "field_origins.json")).stories
 		var story: Dictionary = stories.filter(func(h): return h.id == id)[0]
 		check(actor.jump(story.jump, false), id + " seated jump")
-	for frame in 32:
-		if (jumping or riding) and frame > 0:
+	var moments := [0, 1, 6, 11, 16, 22, 31]
+	var moving := not jumping and not riding
+	var foe: SparringTarget
+	if "--combat" in args:
+		foe = SparringTarget.new()
+		stage.add_child(foe)
+		foe.position = actor.position + Vector3.BACK * 1.55
+		actor.gesture("attack")
+		if not actor.casts("attack", ""):
+			actor.melee_recipient = foe
+		moving = false
+	elif "--switch" in args:
+		actor.cancel_emote()
+		moving = false
+	elif "--down" in args:
+		actor.down = true
+		moments = [0, 1, 6, 11, 16, 26, 41]
+		moving = false
+	elif "--laugh" in args:
+		check(actor.emote("laugh"), id + " laugh")
+		moments = [0, 21, 42, 62, 76, 90, 105]
+		moving = false
+	for frame in int(moments.back()) + 1:
+		if not moving and frame > 0:
 			actor._process(1. / 60.)
 		elif frame > 0:
 			if frame % 6 == 1:
 				actor.goal += Vector3.BACK * .24
 			actor.manual_heading = Vector3.BACK
 			actor._process(1. / 60.)
-		if frame in [0, 1, 6, 11, 16, 22, 31]:
+		if frame in moments:
 			var focus := actor.position + Vector3.UP * actor.anchor_height * .53
 			camera.size = 4.5 if riding else maxf(2.4, actor.anchor_height * 1.5)
 			camera.position = focus + Vector3(2.6, 1., 2.)
@@ -430,7 +502,9 @@ func _capture_rise(actor: ACTOR, id: String, camera: Camera3D, stage: SubViewpor
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			var path := out.path_join("%s-%02d.png" % [id, frame])
-			check(stage.get_texture().get_image().save_png(path) == OK, path)
+			check(not FileAccess.file_exists(path) and stage.get_texture().get_image().save_png(path) == OK, path)
+	if foe:
+		foe.free()
 
 
 func _contact_points(a: ACTOR) -> Dictionary:

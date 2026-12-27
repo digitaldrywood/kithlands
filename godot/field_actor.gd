@@ -942,7 +942,7 @@ func set_mount(model: String, animate: bool = false) -> void:
 			mount.hoofbeat.connect(hoofbeat.emit)
 			if animate and visible and not down:
 				_launch = rig.transform
-				_launch_cloth = social.cloth_weight
+				_launch_cloth = maxf(social.cloth_weight, social.recovery_cloth)
 				_mount_time = 0.
 				for i in bones.get_bone_count():
 					_takeoff.append(bones.get_bone_pose(i))
@@ -1293,7 +1293,7 @@ func _process(dt: float) -> void:
 		bones.set_bone_pose_scale(mantle, width)
 		var up := (global_basis * normal).normalized()
 		var plane := Vector4(up.x, up.y, up.z, -up.dot(global_position + Vector3.UP * deck_height))
-		var settled := smoothstep(.64, 1., _loss)
+		var settled := maxf(social.recovery_cloth, smoothstep(.64, 1., _loss))
 		_drape.settle(plane, settled, _footprint_grade, deck_height)
 		attire._hem.settle(plane, settled, _footprint_grade, deck_height)
 	_drape.advance(dt, motion, bones.running())
@@ -1312,8 +1312,9 @@ func _process(dt: float) -> void:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
 	var releasing_reins: bool = not _seat_pose.is_empty() and attack <= 0. and not _charge and bones.support.phase >= 1.
+	var rising := social.recovery_cloth > (.24 if attack > 0. and bones.has_melee_pose() else 0.)
 	var hands_free := (
-		social.posing() or working or listening or mount != null or releasing_reins
+		social.posing() or rising or working or listening or mount != null or releasing_reins
 		or _loss > stow or facade_stowed
 	)
 	var free_palm: bool = (
@@ -1340,6 +1341,7 @@ func _process(dt: float) -> void:
 				var weapon: Transform3D = bones.get_bone_global_pose(bones._ids.WristR) * attire.relics.hand.transform
 				_strike_alignment = bones.weapon_alignment(weapon, attire.relics.striking_edge(), aim_point)
 			bones.align_shoulder(_strike_alignment, smoothstep(.5, 1., hit))
+		_clear_strike()
 	attire.relics.harness.align_grip(attire.relics.hand)
 	var casting: bool = bones.swing_clock > 0. and (attire.relics.caster or bones.sun_cast)
 	if casting or (bones.support.mending() and casts("mend", "")):
@@ -1386,6 +1388,21 @@ func _process(dt: float) -> void:
 			rig.position.y = _landing.height(self, deck_height)
 
 	_project_contacts()
+
+
+func _clear_strike() -> void:
+	if not bones.footing.is_valid() or not attire.relics.hand.mesh or not attire.relics.hand.visible:
+		return
+	var wrist: Transform3D = bones.get_bone_global_pose(bones._ids.WristR)
+	var tip: Vector3 = wrist * (attire.relics.hand.transform * attire.relics.striking_edge())
+	var end: Vector3 = bones.to_global(tip)
+	var gap: float = end.y - position.y - bones.footing.call(end)
+	if gap < .045:
+		var arm: Vector3 = tip - bones.get_bone_global_pose(bones._ids.GloveR).origin
+		var axis := arm.cross(Vector3.UP)
+		if axis.length() > .25:
+			var lift := minf(.32, (.045 - gap) / (axis.length() * rig.scale.y))
+			bones.align_shoulder(Quaternion(axis.normalized(), lift), 1.)
 
 
 func _project_contacts() -> void:

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Rising from the ground
+
+Seated actors now keep foot anchors through recovery, raise weapon tips clear of grade and release cape and hem contact gradually. [324 trials](proofs/expedition-footing-kHB9KE9z/contacts.csv) compare nine characters at three frame rates on three grades in four interruptions. The worst boot gap went from −307.23 mm to +4.92 mm for attacks, jumps and control switches. Seven knockdown cases retained 3–4.02 mm of transient edge penetration. Visible handheld weapons cleared the surface. Fabric was checked visually.
+
+Compare [before](proofs/expedition-footing-kHB9KE9z/old.webp), [jump](proofs/expedition-footing-kHB9KE9z/jump.webp), [attack](proofs/expedition-footing-kHB9KE9z/combat.webp), [switch](proofs/expedition-footing-kHB9KE9z/switch.webp), [mount](proofs/expedition-footing-kHB9KE9z/saddle.webp), [knockdown](proofs/expedition-footing-kHB9KE9z/down.webp) and [ramp](proofs/expedition-footing-kHB9KE9z/ramp.webp). [Chrome gestures](proofs/expedition-footing-kHB9KE9z/browser.webp) cover all nine before the last melee tip refinement. Run godot --headless --path godot --script "$PWD/scripts/field_emotes_test.gd" and repeat with field_limb_test.gd. Native captures used the embedded Metal driver and --rise with --jump, --switch, --saddle, --combat, --laugh and --down separately. Physical tablet gestures remain unverified.
+
 ## December 26 · Live Steward battle in two browsers
 
 The [Steward encounter](proofs/expedition-pulse-BvrjCjFV/resumed.webp) now prepares the fire and mote shaders before the boss fight. [Frame timings](proofs/expedition-pulse-BvrjCjFV/frames.csv) cover the live encounter through the final Ink moth kill, including switches to the healer, damage dealer and tank. Chrome averaged 60 FPS on both repeats. WebKit averaged 49.19 and 51.29 FPS. Six shader calls dropped to zero during combat on both engines. WebKit still had a 100–109 ms frame in each run. [Chrome process samples](proofs/expedition-pulse-BvrjCjFV/rss.csv) cover one fight per trial. They do not measure long-term stability or physical tablet performance.

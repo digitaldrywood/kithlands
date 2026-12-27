@@ -9,6 +9,9 @@ var _settled := false
 var cloth_weight := 0.
 var _departure: Array[Transform3D] = []
 var _elapsed := 0.
+var _seated_feet: Array[Transform3D] = []
+var recovery_cloth := 0.
+var _start_cloth := 0.
 
 
 func start(command: String) -> bool:
@@ -36,6 +39,11 @@ func interrupt(actor) -> void:
 	if _seat > 0. and actor.visible and not actor.mount:
 		_departure.clear()
 		_elapsed = 0.
+		_start_cloth = cloth_weight
+		recovery_cloth = _start_cloth
+		_seated_feet.clear()
+		for leg in actor.bones._legs:
+			_seated_feet.append(actor.bones.get_bone_global_pose(leg.foot))
 		for i in actor.bones.get_bone_count():
 			_departure.append(actor.bones.get_bone_pose(i))
 	clear(actor)
@@ -46,18 +54,46 @@ func recover(actor, dt: float) -> void:
 		return
 	_elapsed += dt
 	var duration := .19 if actor.jumping else .26
-	if actor.mount or not actor.visible or _elapsed >= duration:
+	if actor.mount or not actor.visible or _elapsed >= duration or posing():
 		_departure.clear()
+		_seated_feet.clear()
+		recovery_cloth = 0.
+		if not _settled:
+			drape(actor, 0.)
 		return
 	var weight := smoothstep(0., duration, _elapsed)
+	var b = actor.bones
+	var feet: Array[Transform3D] = []
+	for i in _seated_feet.size():
+		var leg: Dictionary = b._legs[i]
+		feet.append(_seated_feet[i].interpolate_with(b.get_bone_global_pose(leg.foot), weight))
 	for i in _departure.size():
-		var target: Transform3D = actor.bones.get_bone_pose(i)
-		actor.bones.set_bone_pose(i, _departure[i].interpolate_with(target, weight))
+		var target: Transform3D = b.get_bone_pose(i)
+		b.set_bone_pose(i, _departure[i].interpolate_with(target, weight))
+	for i in feet.size():
+		var leg: Dictionary = b._legs[i]
+		var foot := feet[i]
+		if b.footing.is_valid() and actor._loss < .08:
+			var lift := 0.
+			var world: Transform3D = actor.rig.global_transform * foot
+			for point: Vector3 in world * leg.tread:
+				var ground: float = actor.position.y + b.footing.call(point)
+				lift = maxf(lift, ground - point.y + .002)
+			foot.origin.y += lift / actor.rig.scale.y
+		b._anchor(leg, foot.origin, b.get_bone_pose(b._ids.Traveler), i, 0.)
+		var shin: Basis = b.get_bone_global_pose(leg.shin).basis
+		b.set_bone_pose_rotation(leg.foot, (shin.inverse() * foot.basis).orthonormalized().get_rotation_quaternion())
+	recovery_cloth = _start_cloth * (1. - weight)
+	drape(actor, recovery_cloth)
 
 
 func clear(actor) -> void:
 	if _settled:
-		_cloth(actor, 0.)
+		if recovery_cloth > 0.:
+			_settled = false
+			cloth_weight = 0.
+		else:
+			_cloth(actor, 0.)
 	_seat = 0.
 	action = ""
 
