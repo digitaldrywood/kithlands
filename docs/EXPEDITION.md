@@ -503,6 +503,8 @@ Try changing from a tank to a healer during a warning circle. Let the tank inter
 
 With a full party and signature abilities, an unguarded primary blast from a multi-phase guardian of level eight or higher [reduces incoming healing](proofs/expedition-wounds-xnB84o82/README.md) by 30% for four seconds. Check the red health bar and the timer beside the hero’s name. The next danger countdown takes priority if you need to move again. Guarding prevents a new wound, but it still counts as a hit for the second circle.
 
+The Archivist steals health with Memory drain and Undertow. Taking two consecutive blasts without guarding cuts healing by 65% for six seconds. Interrupt the cast, guard or leave the circle.
+
 If you wipe against the Undertow Archivist, check **T → Party orders** at camp. Select each companion, enable Auto and check **Dodge blasts** in the Boss profile. Return to Confluence. You resume at the last station with the same rescue objective. Move your own hero clear of the circle.
 
 ### Make a reactive trinket

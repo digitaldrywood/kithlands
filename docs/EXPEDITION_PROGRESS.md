@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Earning and wearing boss rewards
+
+The [new campaign runs](proofs/expedition-ambush-zwz5OA0d/campaign.csv) on seed 2048 revisit inventory after both vaults and each contract. With active tank control the party used both boss drops and 14 of 18 contract pieces. Across 196 encounters they had no knockdowns and stayed at or above 45% HP. They found four dropped equipment pieces across 132 combat wins. Rewards from quests, contracts and chests are counted separately. These are automated choices and one seed.
+
+The Archivist’s consecutive unguarded hits now suppress healing, and Memory drain and Undertow hit harder inside their warnings. The party skipping counters wiped there and recovered with counters, ending with three knockdowns over 193 encounters. Basic attacks with automatic companions led to wipes at Slate, Vesper and the Archivist, nine knockdowns over 202 encounters. Each comparison allows recovery after a wipe. No change to starter enemy damage or the number of loot rolls.
+
+Run `KITHLANDS_CAMPAIGN_PRESSURE=1 KITHLANDS_FERRY_VAULT=1 go test ./cmd/mill_preview -count=1 -v -timeout=30m -run '^Test(FieldCampaignPressure|FieldCampaign|FieldCampaignRelaxed|NightFerryJourney)$'` from server.
+
 ## December 26 · A matched Android host and client
 
 The [USB play guide](EXPEDITION_ANDROID.md) uses one development package for the signed debug APK, Apple silicon host and 207 matching JSON files. The Mac host created and resumed a private Glasshouse Hollow character outside the checkout. The APK includes the escape arrows and weighs 103,016,227 bytes. Its SHA-256 is `9f87810c6340e1c348c202c8880cb25ddd294e607c3a74e01307cb14807761e6`. Physical tablet testing is still open.

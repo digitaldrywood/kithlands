@@ -953,6 +953,16 @@ func TestCampaignCraftedUpgrade(t *testing.T) {
 	}
 }
 
+func TestCampaignContractUpgrade(t *testing.T) {
+	f := contractParty(t, "alden")
+	c := &campaign{t: t, f: f, v: f.frame(true), low: 100, walkQuests: true}
+	road := pilgrimage{campaign: c, prepared: true}
+	road.campaignContract("alden")
+	if c.gearReceived["contract"] != 1 || c.gearEquipped["contract"] != 1 {
+		t.Fatal("expected one contract upgrade before the next party swap", c.gearReceived, c.gearEquipped)
+	}
+}
+
 func TestFirstPartyCrossing(t *testing.T) {
 	for _, seed := range ferrySeeds() {
 		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {
@@ -1927,6 +1937,13 @@ func runFieldCampaign(t *testing.T, relaxed bool, mode string) {
 	runCampaignSeed(t, relaxed, mode, 2048)
 }
 
+func (p *pilgrimage) campaignContract(id string) {
+	p.t.Helper()
+	p.refit()
+	p.mission("contract", id)
+	p.refit()
+}
+
 func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	if testing.Short() {
 		t.Skip("full campaign")
@@ -2055,8 +2072,11 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	c.visit("amber_return")
 	c.visit("hermit")
 	c.claim("vesper")
+	road.prepared = !relaxed
+	road.refit()
 	c.report("Amber Court")
 	c.claim("queen")
+	road.refit()
 	c.visit("market")
 	c.turn("buy:flax")
 	c.visit("bench")
@@ -2064,6 +2084,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	c.visit("farmer")
 	c.claim("cloth")
 	c.patrolQuests("")
+	road.refit()
 	c.report("Valley patrols")
 	c.visit("camp")
 	for _, h := range f.heroes[3:] {
@@ -2077,7 +2098,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 		if !relaxed {
 			c.turn("mastery:" + h.ID + ":valor")
 		}
-		c.mission("contract", h.ID)
+		road.campaignContract(h.ID)
 		contracts++
 		if contracts == 5 {
 			c.report("Five contracts")
@@ -2113,6 +2134,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 		trial.input(fieldCommand{Formation: "spread"})
 		trial.rescue()
 		trial.report("Rescue without changing contract gear")
+		road.prepared = true
 		road.refit()
 	}
 	c.report("All first contracts")
@@ -2148,7 +2170,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 		for _, h := range f.heroes {
 			c.visit("camp")
 			c.turn("swap:" + h.ID)
-			c.mission("contract", h.ID)
+			road.campaignContract(h.ID)
 			if f.Marks["contract:"+h.ID] != 2 {
 				c.fail("repeat failed " + h.ID)
 			}
