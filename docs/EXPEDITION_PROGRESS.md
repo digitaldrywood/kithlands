@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · A second interrupt in Chrome
+
+The browser drill still expected the old level 13 party. The fixed seed 30 recovery route now brings level 14 Alden, Rook and Mira to the Pilot. The check now verifies that both attempts actually stopped the same attack and kept the practice save unchanged. On [keyboard](proofs/expedition-drill-CkPOSd4I/keyboard.webp) and [portrait touch emulation](proofs/expedition-drill-CkPOSd4I/touch.webp), Drill showed two interrupts on Borrowed breath. These timings reflect automation.
+
+With the standalone package from bash scripts/expedition_browser.sh 26420, run node client/e2e/expedition-flood.mjs "$pkg" and repeat with --touch. The practice results apply to 0af5eae8d. The first 26420 staging attempt caught an incompatible setup signature in Frontier. The rebuilt package passed after switching to a property. The subsequent 26424 browser export also preserves deferred dungeon contact shadows.
+
 ## December 26 · Measuring a tablet session
 
 The [USB browser check](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet) uses a separate temporary party and records startup, transfer, draw cadence and movement acknowledgements. Run node --test scripts/expedition_android_metrics_test.mjs for four offline checks. A desktop Chrome check against 26412 with the USB bridge simulated matched all 19 movement requests, stopped movement after a cancellation in 73 ms, and resumed on the next drag. Over 10.016 seconds the probe observed 409 visible callbacks with draws. It correctly flagged missing device memory and sustained play. These are instrumentation checks only. Physical Android measurements remain open.

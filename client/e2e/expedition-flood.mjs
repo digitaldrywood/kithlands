@@ -87,6 +87,8 @@ try {
       target: f.target,
       bossHP: target?.hp,
       warning: target?.remaining,
+      incoming: target?.cast,
+      verdict: f.drill_counter,
       ready: f.skills
         .filter((s) => s.learned && !s.reason && !s.locked && s.remaining <= 0)
         .map((s) => s.id),
@@ -127,7 +129,7 @@ try {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   const start = await until((f) => f.attempt === 1, "drill");
-  assert.equal(start.level, 13);
+  assert.equal(start.level, 14);
   assert.deepEqual(
     start.party.map((p) => p[0]),
     ["alden", "rook", "mira"],
@@ -149,6 +151,11 @@ try {
       ),
     "Daze",
   );
+  assert.deepEqual(daze.verdict, {
+    target: opening.target,
+    cast: opening.incoming,
+    result: "stopped",
+  });
   assert.equal(daze.caster, "rook");
   assert(daze.left > 0 && daze.left < flame.left && !daze.warning);
   await shot("counter");
@@ -176,7 +183,7 @@ try {
     "second opening",
   );
   await skill(5);
-  await until(
+  const repeat = await until(
     (f) =>
       f.attempt === 2 &&
       f.events.some(
@@ -184,6 +191,7 @@ try {
       ),
     "second Daze",
   );
+  assert.deepEqual(repeat.verdict, daze.verdict);
   if (touch) await page.touchscreen.tap(84, 956);
   else await page.keyboard.press("F8");
   await page.waitForTimeout(400);
