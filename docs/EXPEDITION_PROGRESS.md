@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Alden in profile
+
+Alden’s ears now have a recessed bowl and a folded rim joined to the head. Changes to the brow, cheekbones, beard and neck are visible in [Metal](proofs/expedition-alden-dysZFvvE/metal.webp) and [Chrome](proofs/expedition-alden-dysZFvvE/chrome.webp), with the previous version above the new model. Compare the [portraits](proofs/expedition-alden-dysZFvvE/portraits.png) and [eye movement](proofs/expedition-alden-dysZFvvE/eyes.webp). The hair still has angular edges.
+
+Run python3 -B scripts/rebuild_field_art.py --only forge_heroes --blender /Applications/Blender.app/Contents/MacOS/Blender and repeat with --only forge_kin. All nine models reproduced exactly. The Alden GLB fell from 3,291,976 to 3,280,220 bytes. Run node scripts/field_validate_models.cjs for the 57 models. Zero errors and three existing wardrobe warnings. Expression and gaze checks passed across nine heads and four presets. Run node client/e2e/expedition-headwear.mjs 26376 --faces for the creation view.
+
 ## December 26 · Getting control back in combat
 
 Aggro dismisses [partly typed commands](proofs/expedition-interrupt-X7FLtbMB/command.webp) and the [touch picker](proofs/expedition-interrupt-X7FLtbMB/picker.webp). A [leader change at camp](proofs/expedition-interrupt-X7FLtbMB/handoff.webp) also clears the outgoing hero’s gesture. Downed leaders release command input.

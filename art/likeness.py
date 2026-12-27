@@ -96,7 +96,12 @@ def _profile(kind, x, y):
         return (
             0.0037 * mass(0.003, 0.113, 0.009, 0.012)
             + 0.0025 * mass(0.014, 0.087, 0.007, 0.009)
-            + 0.0021 * mass(0.034, 0.139, 0.021, 0.013)
+            + 0.0045 * mass(0.033, 0.138, 0.029, 0.014)
+            + 0.0032 * mass(0.010, 0.138, 0.009, 0.017)
+            - 0.0019 * mass(0.006, 0.147, 0.003, 0.013)
+            + 0.0020 * mass(0.056, 0.095, 0.019, 0.015)
+            - 0.0012 * mass(0.038, 0.107, 0.022, 0.005)
+            - 0.0018 * mass(0.026 + 0.45 * (0.080 - y), 0.074, 0.005, 0.015)
             - 0.0036 * mass(0.052, 0.064, 0.024, 0.018)
             + 0.0018 * mass(0.015, 0.088, 0.016, 0.012) * sin(x * 115)
         )
@@ -160,10 +165,90 @@ def undertone(h, first, floor, kind, dx=1.0, dy=1.0):
             beard = wash(0.068, 0.046, 0.027, 0.027) + 0.41 * wash(
                 0.031, 0.047, 0.023, 0.018
             )
-            r *= 1 - 0.27 * beard + 0.085 * high
-            g *= 1 - 0.18 * beard - 0.10 * rim - 0.078 * side
-            b *= 1 + 0.21 * beard + 0.18 * side + 0.18 * rim
+            socket = wash(0.032, 0.116, 0.024, 0.015)
+            ridge = wash(0.008, 0.139, 0.005, 0.019)
+            brow_shadow = wash(0.034, 0.129, 0.031, 0.008)
+            r *= 1 - 0.28 * beard - 0.09 * high - 0.16 * socket - 0.24 * brow_shadow
+            g *= 1 - 0.18 * beard - 0.12 * rim - 0.13 * side - 0.23 * brow_shadow - 0.12 * ridge
+            b *= 1 + 0.21 * beard + 0.13 * side + 0.12 * rim - 0.18 * brow_shadow - 0.12 * ridge
         h.colors[i] = r, g, b, a
+
+
+def ear(h, side, y, skin):
+    def pinna(across, height, depth):
+        return (
+            side * (0.093 + 0.58 * across + 0.815 * depth + 0.115 * height),
+            y + 0.097 + height,
+            0.003 - 0.815 * across + 0.58 * depth - 0.155 * height,
+        )
+
+    section = (
+        (0.13, 0.000, 0.42),
+        (0.33, 0.001, 0.60),
+        (0.49, 0.005, 0.90),
+        (0.64, 0.004, 0.80),
+        (0.73, 0.003, 0.69),
+        (0.82, 0.008, 1.05),
+        (0.94, 0.007, 1.10),
+        (1.00, 0.002, 0.92),
+        (0.91, -0.005, 0.77),
+        (0.58, -0.011, 0.68),
+    )
+    previous = []
+    for radius, depth, light in section:
+        ring = []
+        for i in range(25):
+            angle = side * 2 * pi * i / 25
+            u, v = cos(angle), sin(angle)
+            across = 0.018 * radius * u * (1 + 0.28 * v)
+            height = 0.033 * radius * v
+            lobe = max(0, -v) ** 5
+            root = max(0, -u) ** 3
+            ridge = depth * (1 - 0.6 * lobe) + 0.003 * lobe - 0.005 * root
+            ring.append(pinna(across, height, ridge))
+        if previous:
+            for i in range(25):
+                h.face(skin, previous[i - 1], ring[i - 1], ring[i], previous[i])
+        else:
+            h.face(skin, *ring)
+        for p in ring:
+            index = h.lookup[p, skin]
+            r, g, b, a = h.colors[index]
+            h.colors[index] = r * light, g * light**1.34, b * light**1.22, a
+        previous = ring
+    h.face(skin, *reversed(previous))
+
+
+def ear_folds(h, side, y, skin):
+    def ridge(points, widths):
+        h.thread(
+            skin,
+            [(side * x, y + height, z) for x, height, z in points],
+            widths,
+            5,
+        )
+
+    ridge(
+        [
+            (0.093, 0.081, 0.000),
+            (0.098, 0.087, 0.001),
+            (0.103, 0.097, -0.001),
+            (0.105, 0.105, -0.002),
+            (0.105, 0.110, -0.005),
+            (0.103, 0.116, -0.007),
+            (0.100, 0.120, -0.006),
+        ],
+        [0.0008, 0.0024, 0.0032, 0.0030, 0.0026, 0.0018, 0.0006],
+    )
+    ridge(
+        [
+            (0.104, 0.104, -0.003),
+            (0.102, 0.106, 0.001),
+            (0.099, 0.108, 0.005),
+            (0.095, 0.109, 0.010),
+        ],
+        [0.0014, 0.0023, 0.0021, 0.0004],
+    )
 
 
 def orbit(h, point, s, kind):
@@ -180,24 +265,6 @@ def orbit(h, point, s, kind):
                 for t in (0.0, 0.22, 0.54, 0.77, 1.0)
             ]
             h.thread("824334", path, [0.00006, 0.00026, 0.00032, 0.00021, 0.00004], 4)
-        # Sunlight catches the rolled outer rim and paired folds of the antihelix.
-        y = point(0, 0)[1]
-        h.thread(
-            "bd7755",
-            [
-                (s * x, y + u, z)
-                for x, u, z in [
-                    (0.096, 0.08, 0.019),
-                    (0.101, 0.092, 0.019),
-                    (0.102, 0.104, 0.019),
-                    (0.098, 0.111, 0.018),
-                    (0.096, 0.116, 0.017),
-                ]
-            ],
-            [0.0011, 0.0028, 0.0021, 0.0018, 0.0007],
-            5,
-        )
-        h.ball("804032", s * 0.096, y + 0.094, 0.017, 0.0039, 0.006, 0.0018, 6)
     if kind == "rook":
         # Layered cooled rock, with a burnished edge and deep vitreous core.
         for i in range(3):

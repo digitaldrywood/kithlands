@@ -214,7 +214,7 @@ class Part:
                         - ((height - 0.088) / 0.025) ** 2
                     )
                     col *= np.array(
-                        [1 + 0.057 * blush, 1 - 0.052 * blush, 1 - 0.052 * blush]
+                        [1 + 0.015 * blush, 1 - 0.012 * blush, 1 - 0.012 * blush]
                     )
                     col *= max(0.47, min(1.08, 0.47 + height * 8))
                 self.colors.append((*col, 1.0))
@@ -472,7 +472,18 @@ def portrait(root, fire):
     h = Part("Cowl", (0, 1.52 if fire else 1.633, 0), root)
     # Keep shared metal as first Cowl surface. Godot can skip vertex tint
     # on the first surface when it has a material used by no other part.
-    h.ball(gold, 0.097, y0 + 0.063, 0.009, 0.004, 0.007, 0.004, 7)
+    if fire:
+        h.ball(gold, 0.097, y0 + 0.063, 0.009, 0.004, 0.007, 0.004, 7)
+    else:
+        h.thread(
+            gold,
+            [
+                (0.095, y0 + 0.068 + 0.006 * cos(t), 0.006 + 0.006 * sin(t))
+                for t in (tau * j / 7 for j in range(7))
+            ],
+            0.0015,
+            5,
+        )
     locks = {hair, "492922", "60402c", "49291e", "613e29", "42251a", "50342b", "593529"}
     h.strands = locks
     crown(h, y0, fire)
@@ -506,27 +517,28 @@ def portrait(root, fire):
     h.loft(c, rows, 72, sculpt)
     anatomy.complexions(h, first, y0, warm=not fire)
     likeness.undertone(h, first, y0, kind)
-    anatomy.neck(h, c, y0, 1.19 if fire else 1.09, 1.08)
+    anatomy.neck(h, c, y0, 1.19 if fire else 1.01, 1.08 if fire else 0.98)
     for s in [-1, 1]:
-        h.ball(c, s * 0.093, y0 + 0.097, -0.006, 0.016, 0.034, 0.019)
-        # Outer helix curls into the lobule, leaving the concha recessed.
-        h.thread(
-            c,
-            [
-                (
-                    s * (0.097 + 0.011 * cos(a)),
-                    y0 + 0.098 + 0.029 * sin(a),
-                    0.012 - 0.004 * sin(a),
-                )
-                for a in [i * pi / 14 for i in range(-6, 19)]
-            ],
-            0.0046,
-            6,
-        )
-        h.ball(
-            ash if fire else "a8553e", s * 0.1, y0 + 0.101, 0.004, 0.009, 0.024, 0.012
-        )
-        h.ball(gold, s * 0.097, y0 + 0.071, 0.009, 0.005, 0.007, 0.005, 8)
+        if fire:
+            h.ball(c, s * 0.093, y0 + 0.097, -0.006, 0.016, 0.034, 0.019)
+            h.thread(
+                c,
+                [
+                    (
+                        s * (0.097 + 0.011 * cos(a)),
+                        y0 + 0.098 + 0.029 * sin(a),
+                        0.012 - 0.004 * sin(a),
+                    )
+                    for a in [i * pi / 14 for i in range(-6, 19)]
+                ],
+                0.0046,
+                6,
+            )
+            h.ball(ash, s * 0.1, y0 + 0.101, 0.004, 0.009, 0.024, 0.012)
+            h.ball(gold, s * 0.097, y0 + 0.071, 0.009, 0.005, 0.007, 0.005, 8)
+        else:
+            likeness.ear(h, s, y0, c)
+            h.ball(gold, s * 0.095, y0 + 0.073, 0.011, 0.003, 0.0036, 0.003, 8)
         anatomy.eyes(
             h,
             face,
@@ -537,6 +549,8 @@ def portrait(root, fire):
             core if fire else "255561",
         )
         likeness.orbit(h, face, s, kind)
+        if not fire:
+            likeness.ear_folds(h, s, y0, c)
     anatomy.mouth(h, face, kind)
     if fire:
         for s in (-1, 1):
@@ -586,7 +600,7 @@ def portrait(root, fire):
         for i in range(26):
             x = rng.choice([-1, 1]) * rng.uniform(0.028, 0.069)
             y = rng.uniform(0.081, 0.106)
-            h.ball("9c5d42", *face(x, y, 0.0006), 0.00093, 0.00087, 0.00056, 5)
+            h.ball("80503b", *face(x, y, 0.00029), 0.00081, 0.00078, 0.00023, 5)
 
 
 def trim_beard(h, y0, face, rng):
@@ -599,11 +613,12 @@ def trim_beard(h, y0, face, rng):
         top = (
             0.044
             - 0.009 * exp(-(((r - 0.22) / 0.14) ** 2))
-            + 0.080 * r**2.12
+            + 0.080 * r**2.86
+            + 0.0038 * exp(-(((r - 0.52) / 0.18) ** 2))
             + 0.0011 * sin(79 * u)
             + 0.0022 * cos(22 * u)
         )
-        base = 0.009 + 0.039 * r**2.85
+        base = 0.008 + 0.042 * r**3.15
         cluster = 0.5 + 0.5 * cos(43 * u + 1.2 * sin(11 * u) + t * sin(18 * u))
         y = top * (1 - t) + base * t
         w, d, z = profile(skull, y)
@@ -612,7 +627,7 @@ def trim_beard(h, y0, face, rng):
         depth = (0.00031 + loft + extra) * min(1.0, (1.0 - r) * 14)
         return (
             x + depth * sin(angle),
-            y0 + y - (0.016 + 0.002 * cluster - 0.008 * r) * t * t,
+            y0 + y - (0.011 + 0.003 * cluster - 0.006 * r) * t * t,
             z
             - (0.015 - 0.009 * r) * t**4
             + (d + depth) * cos(angle)
@@ -646,7 +661,7 @@ def trim_beard(h, y0, face, rng):
                 bed(
                     a,
                     top + (base - top) * t,
-                    0.0017 * sin(pi * t) - 0.0017 * (1.0 - t) ** 5,
+                    0.0012 * sin(pi * t) - 0.0017 * (1.0 - t) ** 5,
                 )
             )
         h.thread(
@@ -658,7 +673,7 @@ def trim_beard(h, y0, face, rng):
         )
     for i in range(94):
         u = rng.uniform(-0.94, 0.94)
-        t = rng.uniform(-0.118, -0.028)
+        t = rng.uniform(-0.178, -0.041)
         h.thread(
             rng.choice(["57372c", "492922", "734536"]),
             [
