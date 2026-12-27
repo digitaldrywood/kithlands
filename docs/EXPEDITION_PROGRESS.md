@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Turning in flight
+
+The [front](proofs/expedition-banking-qZJxq7Mp/bank-0.webp) and [overhead](proofs/expedition-banking-qZJxq7Mp/bank-1.webp) views compare a quarter turn at the same four instants, with the earlier symmetric strokes above and c9dc98282 below. During a turn the bat sweeps its inside wing back and changes the pitch and stroke of its outside wing. The chest follows with a slower roll. The order follows [observations of a turning bat](https://pubmed.ncbi.nlm.nih.gov/33586665/). The animation uses the game’s actual heading change and speed. It does not simulate aerodynamic forces.
+
+Run scripts/field_creature_contact_test.gd with -- --bat-turn or without arguments for the full test. All 16 combinations of direction, motion setting and frame rate passed. In normal motion the inside wing swept back an extra 12.6 degrees and the body rolled 11.5–11.6 degrees. Reduced motion cut the additional sweep to 5.7 degrees. The check samples the flexed wing meshes against the ground, tracks the shadows and confirms that the wings return to symmetric flight. The full contact and field_pick_test.gd checks passed. Render with STUDIO_MODELS=bat STUDIO_TURN=1 STUDIO_OUT set to a fresh folder and art/creature_studies.gd in Godot.
+
+In Chrome run node client/e2e/expedition-party-battle.mjs 26350 --scree --dodge --combat-frames. In two roughly 2.1 second samples the earlier and updated builds averaged 59.97 and 60.03 FPS. The 95th percentile frame took 18.2 and 17.9 ms and the slowest took 26.7 and 27.1 ms. Neither exceeded 33 ms. This tests a dodge and landing, not sustained flight or a physical tablet. Repeat with --touch in place of --combat-frames for the [portrait dodge](proofs/expedition-banking-qZJxq7Mp/touch.webp). All 47 web scenes and nine native starts passed.
+
 ## December 26 · Mining under pressure
 
 The level 5 Scree Bat in Starfall Quarry now dives at a fixed spot. Each additional hero caught adds three power. Compare [standing still](proofs/expedition-mines-xab0ujRs/stand-scree.webp) with [sidestepping](proofs/expedition-mines-xab0ujRs/final-scree.webp). Alden lost 17 HP standing still. A clean dodge stunned the bat for 1.6 seconds. In Windlass Moor the level 4 Silver Jelly spreads acid only after an unguarded hit. [Touch movement](proofs/expedition-mines-xab0ujRs/final-seep.webp) cleared it. [Standing in both rings](proofs/expedition-mines-xab0ujRs/stand-seep.webp) cost 15 and 19 HP, matching the two forecasts. Neither patrol changes level or pays extra loot.
