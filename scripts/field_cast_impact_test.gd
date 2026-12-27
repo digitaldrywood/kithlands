@@ -145,8 +145,8 @@ func _run() -> void:
 	main.call("_process", .5)
 	check(not main.visible and bounce.visible, "mirror expiry per target")
 	third.free()
-	for key in ["leaf", "sun", "acid", "tide", "stone", "arrow"]:
-		first.hostile = key in ["leaf", "sun", "arrow"]
+	for key in ["leaf", "spring", "distillate", "sun", "acid", "tide", "stone", "arrow"]:
+		first.hostile = key in ["leaf", "spring", "distillate", "sun", "arrow"]
 		shot.kind = "attack" if first.hostile else "hit"
 		shot.projectile = key
 		Impact.land(first, shot, party, true, incoming)

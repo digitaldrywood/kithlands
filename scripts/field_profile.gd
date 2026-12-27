@@ -297,6 +297,49 @@ func _gesture_button(button: Control) -> Array:
 	return [center.x, center.y]
 
 
+func _caster_study() -> void:
+	game.link.set_process(false)
+	while game.link.in_flight:
+		await get_tree().process_frame
+	game.set_process(false)
+	var browser = JavaScriptBridge.get_interface("window")
+	var caster = game.actors[game.state.party[2].id]
+	var tank = game.actors[game.state.party[0].id]
+	var enemy = game.actors[game.state.scout_id]
+	var origin: Vector3 = caster.position + Vector3.UP * caster.anchor_height * .63
+	var destination: Vector3 = enemy.position + Vector3(-1.45, 0., 1.66)
+	destination.y = tank._surface_height(destination)
+	var quiet: bool = game.shelf.settings.values.motion > 0
+	for actor in game.actors.values():
+		actor.set_process(false)
+	get_tree().paused = true
+	tank.position = destination
+	tank.reset_physics_interpolation()
+	enemy.telegraph({"radius": 1.65, "duration": 1., "remaining": .4, "aoe_x": destination.x, "aoe_z": destination.z})
+	enemy.update_ground_warning(0.)
+	for school in ["mend", "Springkeeper", "Field Alchemist", "Fen Druid", "Oathkeeper"]:
+		var healing: bool = school == "mend"
+		var body = tank if healing else enemy
+		var target: Vector3 = body.position + Vector3.UP * body.anchor_height * .55
+		var shot: String = "" if healing else game.feedback.school_shot("leaf", school)
+		var tween: Tween = game.feedback.spell(origin, target, Color("9efddd"), healing, false, func(): pass, body, shot, false, quiet)
+		tween.pause()
+		var stream: MeshInstance3D = game.feedback.get_child(-1)
+		var paint: ShaderMaterial = stream.material_override
+		var distance: float = origin.distance_to(target)
+		var duration := clampf(distance * .032, .14, .29) if healing else .19 if quiet else clampf(distance * .056, .25, .46)
+		for step in 3:
+			tween.custom_step(duration * (.24 if step == 0 else .18))
+			await RenderingServer.frame_post_draw
+			var label: String = school.to_snake_case() + "-" + str(step)
+			browser.casterSample = JSON.stringify({"label": label, "camera": _benchmark_camera(), "quiet": quiet, "age": paint.get_shader_parameter("age"), "shot": shot, "distance": distance})
+			await _wait_for_capture(label)
+		tween.kill()
+		stream.free()
+	get_tree().paused = false
+	browser.casterSample = "done"
+
+
 func _gesture_study() -> void:
 	var window = JavaScriptBridge.get_interface("window")
 	while is_inside_tree():
@@ -566,6 +609,9 @@ func _tour() -> void:
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
+		if "caster_study=1" in flags:
+			await _caster_study()
+			return
 		if "gesture_study=1" in flags:
 			await _gesture_study()
 			return

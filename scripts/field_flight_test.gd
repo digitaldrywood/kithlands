@@ -120,7 +120,11 @@ func _run() -> void:
 			check(tip.distance_to(arc) < .0001, "Shaft left flight path")
 	for rate in [30, 60, 120]:
 		_tide_release(rate)
-	for kind in ["arrow", "stone", "thief", "mend", "tide"]:
+	var shots := {"Springkeeper": "spring", "Field Alchemist": "distillate", "Fen Druid": "leaf", "Oathkeeper": "sun"}
+	for career in shots:
+		check(Feedback.school_shot("leaf", career) == shots[career], "Wrong school for " + career)
+		check(Feedback.school_shot("ember", career) == "ember", "Replaced fire for " + career)
+	for kind in ["arrow", "stone", "thief", "mend", "tide", "spring", "distillate", "leaf", "sun"]:
 		for quiet in [true, false]:
 			for mode in ["move", "warp", "disappear"]:
 				_case(kind, quiet, mode)
@@ -353,7 +357,7 @@ func _case(kind: String, quiet: bool, mode: String) -> void:
 		released = held.global_basis
 	var projectile := "stone" if held else "" if healing else kind
 	var tween := feedback.spell(origin, actor.position + origin, Color.WHITE, healing, false,
-		arrival, actor, projectile, not healing, quiet, false, held)
+		arrival, actor, projectile, kind in ["stone", "thief", "tide", "arrow"], quiet, false, held)
 	var stream: MeshInstance3D = feedback.get_child(-1)
 	var paint: ShaderMaterial = stream.material_override
 	tween.pause()
@@ -375,7 +379,13 @@ func _case(kind: String, quiet: bool, mode: String) -> void:
 		check(paint.get_shader_parameter("shape") == 6, "Wrong crest " + label)
 		check(is_equal_approx(paint.get_shader_parameter("lift"), Feedback.VOLLEY.QUIET_LIFT if quiet else .55), "Tide arc " + label)
 		check(paint.get_shader_parameter("quiet") == quiet, "Tide motion " + label)
+	if kind in ["spring", "distillate", "leaf", "sun"]:
+		check(paint.get_shader_parameter("shape") == Feedback.SHOTS[kind][1], "Wrong silhouette " + label)
+		check(paint.get_shader_parameter("hue") == Feedback.SHOTS[kind][0], "Wrong tint " + label)
+		check(paint.get_shader_parameter("quiet") == quiet, "Wrong motion " + label)
+		check(is_equal_approx(paint.get_shader_parameter("lift"), Feedback.VOLLEY.QUIET_LIFT if quiet else Feedback.SHOTS[kind][2]), "Wrong arc " + label)
 	if healing:
+		check(paint.get_shader_parameter("mending") == true, "Missing healing strand " + label)
 		check(is_equal_approx(paint.get_shader_parameter("lift"), .08 if quiet else .82), "Arc " + label)
 		if quiet:
 			check(paint.get_shader_parameter("quiet") == true, "Animated heal " + label)

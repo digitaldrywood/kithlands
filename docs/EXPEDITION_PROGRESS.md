@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Healer attacks at the bridge
+
+The [bridge fight](proofs/expedition-caster-AXIEwmpy/bridge.webp) keeps the bat warning visible below [Mend’s braided trail](proofs/expedition-caster-AXIEwmpy/mend.webp). Compare the [Springkeeper droplet](proofs/expedition-caster-AXIEwmpy/springkeeper.webp), [Field Alchemist crystal](proofs/expedition-caster-AXIEwmpy/field_alchemist.webp) and [Fen Druid leaves](proofs/expedition-caster-AXIEwmpy/fen_druid.webp). Each study shows the earlier cast above the new version, then reduced motion. Frames show 24%, 42% and 60% of the flight.
+
+On a profile build run node client/e2e/expedition-turn.mjs 26384 --caster-study and repeat with --reduced. The fixture uses Mira for the class comparisons. The separate live handoff ran node client/e2e/expedition-party-battle.mjs 26384 --trained-mend --touch. Headless field_flight_test.gd, field_cast_impact_test.gd, field_support_test.gd and field_bloom_test.gd passed, along with 880 client tests and the client build. Native visual checks remain open.
+
 ## December 26 · Post at the workshop
 
 All nine starter workshops have an envelope sign and a counter mailbox. Compare [Alden’s old approach](proofs/expedition-post-kBv9gSbs/alden-before.webp) with [the street sign](proofs/expedition-post-kBv9gSbs/alden-after.webp) and [Fenn’s counter](proofs/expedition-post-kBv9gSbs/fenn-before.webp) with [the mailbox](proofs/expedition-post-kBv9gSbs/fenn-after.webp). Selecting either opens the merchant. Choose Mailbox to [send spare gear](proofs/expedition-post-kBv9gSbs/fenn-delivery.webp).

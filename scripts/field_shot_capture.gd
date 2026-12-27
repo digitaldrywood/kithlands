@@ -27,8 +27,13 @@ func _run() -> void:
 	game.link.snapshot.connect(func(data):
 		for event in data.events:
 			if event.get("projectile"):
-				announced[event.projectile] = event.kind
-				recipients[event.projectile] = event.target
+				var style: String = event.projectile
+				for member in data.party:
+					if member.id == event.actor:
+						style = game.feedback.school_shot(style, member.get("class_name", ""))
+						break
+				announced[style] = event.kind
+				recipients[style] = event.target
 	)
 	var expected := OS.get_cmdline_user_args()
 	if expected.is_empty():

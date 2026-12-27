@@ -102,7 +102,9 @@ const SHOT_RELEASE := {
 const SHOTS := {
 	"arrow": [Color("87ffdc"), 1, VOLLEY.LIFT],
 	"ember": [Color("ff9436"), 7, .22],
-	"leaf": [Color("acff8c"), 4, .43],
+	"leaf": [Color("c1f86a"), 4, .43],
+	"spring": [Color("53f8cd"), 8, .48],
+	"distillate": [Color("51daff"), 9, .31],
 	"sun": [Color("ffcf68"), 5, .19],
 	"acid": [Color("c4f144"), 3, .79],
 	"stone": [Color("ffb678"), 2, 1.02],
@@ -117,16 +119,17 @@ uniform vec3 hue : source_color;
 uniform float lift;
 uniform bool contact;
 uniform bool siphon;
+uniform bool mending;
 uniform bool quiet;
 varying float fade;
 void vertex() {
 	float head = min(age * 1.36, 1.0);
-	float t = (contact || quiet) ? UV.x : max(0.0, head - (1.0 - UV.x) * (siphon ? .68 : .37) * (1.0 - age));
+	float t = (contact || quiet) ? UV.x : max(0.0, head - (1.0 - UV.x) * (siphon ? .68 : mending ? .75 : .37) * (1.0 - age));
 	vec3 along = travel * t;
 	along.y += lift * 4.0 * t * (1.0 - t);
 	vec3 dir = mat3(VIEW_MATRIX) * (travel + vec3(0.0, 4.0 * lift * (1.0 - 2.0 * t), 0.0));
 	vec2 side = length(dir.xy) > 0.001 ? normalize(vec2(-dir.y, dir.x)) : vec2(1.0,0.0);
-	float width = quiet ? 0.095 : contact ? 0.16 : mix(0.10, 0.34, UV.x * UV.x);
+	float width = quiet ? 0.095 : contact ? 0.16 : mending ? .38 : mix(0.10, 0.34, UV.x * UV.x);
 	VERTEX = along + mat3(INV_VIEW_MATRIX) * vec3(side * (UV.y * 2.0 - 1.0) * width, 0.0);
 	fade = smoothstep(0.0, 0.10, age) * (1.0 - smoothstep(0.74, 1.0, age));
 }
@@ -143,6 +146,21 @@ void fragment() {
 	}
 	ALBEDO = light * (core + 0.55 * glow + flare) + vec3(0.86) * (flare + 0.32*core);
 	ALPHA = fade * (quiet ? .42 * sin(3.14159 * x) : x * smoothstep(0.0,0.19,1.0-x));
+	if (mending && !quiet) {
+		float taper = sin(3.14159 * x);
+		float curl = .44 * sin(8.8 * x - age * 4.) * taper;
+		float silk = exp(-pow(abs(y - curl) * 9., 2.));
+		float gold = exp(-pow(abs(y + curl) * 14., 2.));
+		float lens = length(vec2((x - .91) * 6., y));
+		float bead = exp(-lens * lens * 12.);
+		float wash = exp(-lens * lens * 3.);
+		vec2 rays = vec2(abs(x - .91) * 8., abs(y));
+		float gleam = exp(-4. * (length(rays) + 13. * rays.x * rays.y));
+		float thread = .32 * glow + silk + gold;
+		vec3 strand = mix(hue, hue * hue, .72);
+		ALBEDO = strand * (.22 * glow + .74 * silk + .46 * wash) + vec3(.74, .42, .072) * gold + vec3(.77, 1., .86) * (.48 * bead + gleam);
+		ALPHA = fade * smoothstep(.0, .39, x) * smoothstep(.0, .06, 1. - x) * min(1., thread + wash + gleam);
+	}
 }
 """
 var score: Score
@@ -1063,6 +1081,15 @@ func _warm_piece(stage: SubViewport, mesh: Mesh, material: Material, layer: int)
 	stage.add_child(sample)
 
 
+static func school_shot(projectile: String, career: String) -> String:
+	if projectile == "leaf":
+		match career:
+			"Springkeeper": return "spring"
+			"Field Alchemist": return "distillate"
+			"Oathkeeper": return "sun"
+	return projectile
+
+
 static func flights(events: Array, actors: Dictionary) -> Array:
 	if events.size() < 2:
 		return events
@@ -1162,8 +1189,10 @@ func spell(
 	elif siphoning:
 		paint.set_shader_parameter("siphon", true)
 		lift = .08 if quiet else .55
-	elif quiet:
-		lift = .08
+	else:
+		paint.set_shader_parameter("mending", healing and not hostile)
+		if quiet:
+			lift = .08
 	paint.set_shader_parameter("quiet", quiet)
 	if melee:
 		# Show the entire short glint on the pose frame, even before

@@ -2261,9 +2261,9 @@ func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> v
 	var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .55
 	# Resolve the presentation once for both flight and impact. Preserve
 	# the original snapshot for the combat log and other listeners.
-	var style: String = hit.get("projectile", "")
-	if style == "leaf" and source.bones and source.bones.career == "Oathkeeper":
-		style = "sun"
+	var projectile: String = hit.get("projectile", "")
+	var style: String = Feedback.school_shot(projectile, source.bones.career) if source.bones else projectile
+	if style != projectile:
 		hit = hit.duplicate()
 		hit.projectile = style
 	var arrival := _land.bind(Vector3.INF, hit, source, target, true)

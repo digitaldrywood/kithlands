@@ -117,6 +117,38 @@ void fragment() {
 		body = mix(vec3(.025, .26, .52), hue, .5 + .5 * sin(q.y * 17. - phase));
 		float wash = .66 + .27 * sin(29. * x - phase);
 		body = mix(body, vec3(.83, 1., .96), max(edge * wash, 1. - smoothstep(.0, .028, curl)));
+	} else if (shape == 8) {
+		float pulse = quiet ? 0. : sin(8. * age - 5. * x);
+		float drop = local.y - .058 * pulse * smoothstep(.22, .84, x);
+		float taper = max(.0, x - .17);
+		float radius = length(vec2(min(.0, x - .17), drop)) + taper * .28;
+		d = radius - .157;
+		float edge = smoothstep(.085, .155, radius);
+		float pearl = 1. - smoothstep(.016, .093, length(p - .057 * key_light));
+		body = mix(vec3(.012, .33, .38), hue, clamp(edge + .31 + drop * 2., .0, 1.));
+		body = mix(body, vec3(.89, 1., .95), pearl);
+		if (!quiet) {
+			float foam = length(local - vec2(.6, .112 + .024 * pulse)) - .052;
+			float mist = length(local - vec2(.8, -.064 - .046 * pulse)) - .034;
+			d = min(d, min(foam, mist));
+			float spray = abs(y - .114 * sin(4.4 * (x - .68))) - .019;
+			d = min(d, max(spray, abs(x - 1.) - .32));
+		}
+	} else if (shape == 9) {
+		vec2 gem = local - vec2(.26, .0);
+		float facets = abs(gem.x) * .53 + y;
+		d = max(facets - .194, abs(gem.x) - .238);
+		float spine = abs(local.y + .22 * gem.x);
+		float slant = local.y - .52 * gem.x;
+		body = mix(vec3(.06, .2, .56), hue, .38 + .44 * step(.0, slant));
+		body = mix(body, vec3(.71, 1., 1.), .46 * step(.0, local.y + .22 * gem.x));
+		body += vec3(.67, .86, .96) * (1. - smoothstep(.0, .031, min(spine, abs(slant))));
+		if (!quiet) {
+			float spread = .097 + .039 * cos(age * 8.);
+			float splinter = abs(x - .62 - sign(local.y) * .105) * .39 + abs(y - spread) - .063;
+			d = min(d, splinter);
+			d = min(d, abs(x - .99) * .37 + y - .038);
+		}
 	} else if (shape == 4) {
 		float bend = .04 * sin(5. * x);
 		float rib = abs(local.y - bend);
@@ -124,6 +156,12 @@ void fragment() {
 		d = rib - .108 * (1. - radial * radial);
 		float veins = smoothstep(.63, .98, cos(56. * (x + rib * 1.17)));
 		body = hue * (.55 + .33 * step(bend, local.y) + .17 * veins) + vec3(.45) * exp(-rib * 86.);
+		if (!quiet) {
+			float bud = (x - .7 - sign(local.y) * .12) / .24;
+			float sprout = abs(y - .105 - .055 * bud) - .057 * (1. - bud * bud);
+			d = min(d, sprout);
+			body += vec3(.38, .22, .075) * smoothstep(.04, .16, y);
+		}
 	} else if (shape == 5) {
 		// The four-ray crest leaves its outer ring behind in the wake.
 		vec2 q = abs(local - vec2(.29, 0.));

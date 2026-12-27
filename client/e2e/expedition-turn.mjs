@@ -34,7 +34,8 @@ const analog = process.argv.includes("--analog");
 const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
 const occupied = process.argv.includes("--occupied");
-const targetTurn = process.argv.includes("--target-turn");
+const casterStudy = process.argv.includes("--caster-study");
+const targetTurn = casterStudy || process.argv.includes("--target-turn");
 const boat = process.argv.find((arg) => arg.startsWith("--boat="))?.slice(7);
 const landing = process.argv
   .find((arg) => arg.startsWith("--landing="))
@@ -443,6 +444,46 @@ for (const [hero, skill] of subjects) {
       const player = (await r.json()).party[0];
       return [player.x, player.z];
     };
+    if (casterStudy) {
+      assert(first.scout_id && first.party.length === 3);
+      await page.addInitScript(() => {
+        window.benchmarkCaptured = "";
+      });
+      await page.goto(base + "/?caster_study=1");
+      await page
+        .locator("#arrival")
+        .waitFor({ state: "detached", timeout: 120000 });
+      const samples = [];
+      for (const school of [
+        "mend",
+        "springkeeper",
+        "field_alchemist",
+        "fen_druid",
+        "oathkeeper",
+      ]) {
+        for (let i = 0; i < 3; i++) {
+          const label = school + "-" + i;
+          await page.waitForFunction(
+            (id) => JSON.parse(window.casterSample || "{}").label === id,
+            label,
+          );
+          const shot = await page.evaluate(() =>
+            JSON.parse(window.casterSample),
+          );
+          assert(Math.abs(shot.age - (0.24 + i * 0.18)) < 0.001);
+          assert.equal(shot.quiet, process.argv.includes("--reduced"));
+          if (samples.length) assert.deepEqual(shot.camera, samples[0].camera);
+          await page.screenshot({ path: join(dir, label + ".png") });
+          samples.push(shot);
+          await page.evaluate((id) => (window.benchmarkCaptured = id), label);
+        }
+      }
+      await page.waitForFunction(() => window.casterSample === "done");
+      writeFileSync(join(dir, "casts.json"), JSON.stringify(samples));
+      assert.deepEqual(errors, []);
+      console.log("PASS caster flights", samples.length);
+      continue;
+    }
     if (gestures) {
       const wait = async (expected, time = 0) => {
         await page.waitForFunction(
