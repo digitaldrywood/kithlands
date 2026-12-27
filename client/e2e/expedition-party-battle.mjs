@@ -38,7 +38,32 @@ const guardianOpeners = [
   { flag: "vent", hero: "rook", kind: "goblin", label: "vent" },
 ];
 const rushFixture = ["TestTunnelRushFixture", "KITHLANDS_RUSH_FIXTURE"];
+const districtFixture = ["TestWildPatrolFixture", "KITHLANDS_PATROL_WARNING"];
 const groundSpells = [
+  {
+    fixture: districtFixture,
+    kind: "wolf",
+    actor: "rowan_pack3",
+    cast: "Thorn rush",
+    label: "howl",
+    flag: "thorn",
+  },
+  {
+    fixture: districtFixture,
+    kind: "goblin",
+    actor: "clinker_pack3",
+    cast: "Kiln shot",
+    label: "bolt",
+    flag: "kiln-shot",
+  },
+  {
+    fixture: districtFixture,
+    kind: "bat",
+    actor: "rime_pack0",
+    cast: "Glacier dive",
+    label: "dive",
+    flag: "glacier",
+  },
   {
     fixture: ["TestLockjawDrill", "KITHLANDS_LOCKJAW_FIXTURE"],
     kind: "sun_lockjaw",
@@ -259,6 +284,7 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
     ...(regalia &&
       !starters && { KITHLANDS_REGALIA: "1", KITHLANDS_BULWARK: "1" }),
     KITHLANDS_GUARDIAN_RUSH: groundSpell?.hero ?? "",
+    KITHLANDS_PATROL_ACTOR: groundSpell?.actor ?? "",
     KITHLANDS_PREVIEW_TARGET: preview ? previewTarget : "",
     KITHLANDS_COURT_HERITAGE: heritageCounter ? "1" : "",
   },

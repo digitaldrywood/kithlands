@@ -19,6 +19,7 @@ type campaign struct {
 	patrolCasts                               map[string]int
 	patrolImpacts                             map[string]int
 	dodgeWarnings                             bool
+	district                                  *districtTrial
 	guardian                                  *guardianTrial
 	walkQuests, collectNearby                 bool
 	pilesTaken, lootGold                      int
@@ -236,6 +237,9 @@ func (c *campaign) input(cmd fieldCommand) {
 			c.downs++
 		}
 		c.low = min(c.low, 100*m.HP/m.MaxHP)
+	}
+	if c.district != nil {
+		c.district.observe(c.f, v, wiped)
 	}
 	if c.guardian != nil {
 		c.guardian.observe(c.f, c.v, v, wiped)

@@ -578,6 +578,92 @@ func checkPickupMarker(t *testing.T, f *fieldSession, id string, pile *lootPile,
 	t.Fatalf("missing journal entry %s", id)
 }
 
+func TestWildHuntIronSource(t *testing.T) {
+	f := fresh(t)
+	for _, r := range f.wild.Regions {
+		for _, step := range r.Steps {
+			if step.Item != "iron" {
+				continue
+			}
+			h := r.Hunt
+			f.warp(f.place(h.Host).point)
+			if !f.routeReply(r, "accept") || !f.wildHostReply(h.Host, "accept") {
+				t.Fatal("could not accept both Sootscar errands")
+			}
+			f.questItem("hunt:"+h.Host, h.Goal)
+			before := f.count("iron")
+			if !f.wildHostReply(h.Host, "complete") || f.count("iron") != before+1 {
+				t.Fatal("the crew did not share their iron")
+			}
+			f = reloadOrders(t, f)
+			if f.hasRouteSupply(step) {
+				t.Fatal("hunt reward replaced the regulator iron")
+			}
+			return
+		}
+	}
+	t.Fatal("no iron route")
+}
+
+func TestWildPatrolFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_PATROL_WARNING")
+	if path == "" {
+		t.Skip("set KITHLANDS_PATROL_WARNING")
+	}
+	f, i := patrolWindup(t, os.Getenv("KITHLANDS_PATROL_ACTOR"))
+	f.Progress.XP = f.rules.Levels[f.Foes[i].Level-1]
+	f.rest(&f.Progress)
+	save := filepath.Join(t.TempDir(), "patrol.json")
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Link(save, path); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestWildPatrolStrikes(t *testing.T) {
+	f := fresh(t)
+	for _, r := range f.wild.Regions {
+		if r.Level <= 3 {
+			continue
+		}
+		seen := map[string]bool{}
+		for _, id := range r.Hunt.Patrols {
+			i, _ := f.liveFoe(id)
+			strike := f.currentPatrol(i).Opener
+			if strike == nil {
+				continue
+			}
+			seen[strike.Name] = true
+			t.Run(id, func(t *testing.T) {
+				for _, dodge := range []bool{false, true} {
+					f, i := patrolWindup(t, id)
+					e := &f.Foes[i]
+					if e.Cast != strike.Name || f.frame(false).Enemies[i].CastWarning != strike.Warning {
+						t.Fatal("lost the patrol warning", e.Cast)
+					}
+					if dodge {
+						f.Members[0] = point{e.AOEX, e.AOEZ - strike.Radius - 1}
+					}
+					before := f.Progress.HP[0]
+					f.advanceFoe(i, e.Remaining+.01)
+					if dodge {
+						if f.Progress.HP[0] != before || e.Stun <= 0 || liveBlast(e) {
+							t.Fatal("leaving the strike did not give a safe opening", e.Cast, e.Stun)
+						}
+					} else if f.Progress.HP[0] >= before {
+						t.Fatal("standing in a strike was harmless", e.Cast)
+					}
+				}
+			})
+		}
+		if len(seen) < 2 {
+			t.Fatal("missing distinct patrol attacks", r.Name)
+		}
+	}
+}
+
 func TestWildSupplyCommission(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
@@ -927,6 +1013,72 @@ func TestWildSupplyRecovery(t *testing.T) {
 	}
 }
 
+type districtPressure struct {
+	engages, ticks, low, damage, warnings, impacts, level int
+}
+
+type districtTrial struct {
+	guard        string
+	patrol, boss districtPressure
+	active       map[string]float64
+}
+
+func (d *districtTrial) observe(f *fieldSession, v fieldFrame, wiped bool) {
+	if len(d.active) == 0 && !v.Combat {
+		return
+	}
+	if d.active == nil {
+		d.active = make(map[string]float64)
+	}
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if !e.Chasing {
+			continue
+		}
+		p := &d.patrol
+		if e.ID == d.guard {
+			p = &d.boss
+		}
+		last, ok := d.active[e.ID]
+		if !ok {
+			if p.engages == 0 {
+				p.low, p.level = 100, v.Level
+			}
+			p.engages++
+		}
+		if e.Remaining > last {
+			p.warnings++
+		}
+		d.active[e.ID] = last
+	}
+	for id, remaining := range d.active {
+		p := &d.patrol
+		if id == d.guard {
+			p = &d.boss
+		}
+		for _, hit := range v.Events {
+			if hit.Actor == id && hit.Kind == "hit" && hit.Amount > 0 {
+				p.damage += hit.Amount
+				if remaining > 0 {
+					p.impacts++
+				}
+			}
+		}
+		for _, member := range v.Party {
+			p.low = min(p.low, 100*member.HP/member.MaxHP)
+		}
+		if wiped {
+			p.low = 0
+		}
+		if e := f.foe(id); e == nil || !e.Chasing {
+			delete(d.active, id)
+		} else {
+			d.active[id] = e.Remaining
+			p.ticks++
+		}
+	}
+}
+
 func TestWildJourney(t *testing.T) {
 	if testing.Short() {
 		t.Skip("full field journey")
@@ -954,7 +1106,23 @@ func TestWildJourney(t *testing.T) {
 		}
 		p.report("Arrive " + r.Name)
 		questGear := p.questGear
+		p.companionsOnly = os.Getenv("KITHLANDS_WILD_BASIC") == "1"
+		p.district = &districtTrial{}
+		for _, step := range r.Steps {
+			if step.Guardian != "" {
+				p.district.guard = step.Guardian
+			}
+		}
 		p.visit(r.Hunt.Host)
+		if folder := os.Getenv("KITHLANDS_DISTRICT_SAVES"); folder != "" {
+			snapshot := filepath.Join(t.TempDir(), "arrival.json")
+			if err := p.f.save(snapshot); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Link(snapshot, filepath.Join(folder, r.ID+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
 		p.turn("reply:accept:" + r.Hunt.Host)
 		if p.f.huntStatus(r.Hunt) != "active" {
 			p.fail("unaccepted hunt " + r.ID)
@@ -987,8 +1155,19 @@ func TestWildJourney(t *testing.T) {
 		}
 		p.visit(r.ID + "_camp")
 		p.refit()
+		for i, sample := range []districtPressure{p.district.patrol, p.district.boss} {
+			if r.Level > 3 && i == 0 && sample.warnings < 2 {
+				p.fail("patrol attacks ended before the warnings in " + r.Name)
+			}
+			if sample.engages == 0 {
+				p.fail("unobserved encounter in " + r.Name)
+			}
+			t.Logf("DISTRICT %s guardian=%t party=%d level=%d enemies=%d seconds=%.1f low=%d damage=%d warnings=%d impacts=%d", r.Name, i == 1, p.f.Progress.Size, sample.level, sample.engages, float64(sample.ticks)/10, sample.low, sample.damage, sample.warnings, sample.impacts)
+		}
+		p.district = nil
 		p.checkpoint(r.Name)
 	}
+	p.companionsOnly = false
 	p.route("sun_road", "sun_home")
 	p.report("Arrive Sunwash")
 	p.finishSunwash()
@@ -1343,27 +1522,35 @@ func TestWildFirstCatch(t *testing.T) {
 	}
 }
 
-func TestWildFirstCatchLegacyRing(t *testing.T) {
-	f := fresh(t)
-	r := f.wild.Regions[0]
-	h := r.Hunt
-	f.economy.Drops.QuestSlots[h.Host] = "ring_1"
-	f.questItem(h.Host, 1)
-	f.questItem("hunt:"+h.Host, h.Goal)
-	f.questItem("done:"+h.Host, 1)
-	f.payWildQuest(h.Host, h.Title, r.Level, h.XP, h.Gold, 1)
-	original := f.PaidQuests[h.Host]
-	f = reloadOrders(t, f)
-	f.warp(f.place(h.Host).point)
-	rows := []journalEntry{f.huntNotice(r)}
-	f.paidRewards(rows)
-	if original.GearID == "" || rows[0].GearID != original.GearID || !strings.Contains(rows[0].Reward, original.Loot) || f.wildHostReply(h.Host, "complete") {
-		t.Fatal("changed a historical hunt reward", original, rows[0])
-	}
-	if !slices.ContainsFunc(f.Equipment, func(item fieldItem) bool {
-		return item.ID == original.GearID && item.Slot == "ring_1"
-	}) {
-		t.Fatal("lost original ring", original)
+func TestWildLegacyHuntGear(t *testing.T) {
+	for _, prize := range []struct {
+		region, slot string
+		quality      int
+	}{{"brine", "ring_1", 1}, {"rowan", "hands", 2}, {"clinker", "off_hand", 2}, {"rime", "feet", 3}} {
+		t.Run(prize.region, func(t *testing.T) {
+			f := fresh(t)
+			i := slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.ID == prize.region })
+			r := f.wild.Regions[i]
+			h := r.Hunt
+			f.economy.Drops.QuestSlots[h.Host] = prize.slot
+			f.questItem(h.Host, 1)
+			f.questItem("hunt:"+h.Host, h.Goal)
+			f.questItem("done:"+h.Host, 1)
+			f.payWildQuest(h.Host, h.Title, r.Level, h.XP, h.Gold, prize.quality)
+			original := f.PaidQuests[h.Host]
+			f = reloadOrders(t, f)
+			f.warp(f.place(h.Host).point)
+			rows := []journalEntry{f.huntNotice(r)}
+			f.paidRewards(rows)
+			if original.GearID == "" || rows[0].GearID != original.GearID || !strings.Contains(rows[0].Reward, original.Loot) || f.wildHostReply(h.Host, "complete") {
+				t.Fatal("changed a historical hunt reward", original, rows[0])
+			}
+			if !slices.ContainsFunc(f.Equipment, func(item fieldItem) bool {
+				return item.ID == original.GearID && item.Slot == prize.slot
+			}) {
+				t.Fatal("lost original hunt reward", original)
+			}
+		})
 	}
 }
 
