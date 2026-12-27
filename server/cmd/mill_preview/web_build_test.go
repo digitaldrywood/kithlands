@@ -124,7 +124,11 @@ func TestWebBuildReturningPlayer(t *testing.T) {
 		h = start()
 		check("true", origin)
 	}
+	store(`"vale"`)
+	camp := f.anchor()
+	f.warp(f.place("vault_exit").point)
 	store("''")
+	f.warp(camp)
 	pulse(f, fieldCommand{Action: "story:visit:rook"})
 	leader := healer
 	pulse(f, fieldCommand{Leader: &leader})

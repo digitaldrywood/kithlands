@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Preparing Kingfisher Vale
+
+The first [trio arrival](proofs/expedition-vale-1hv0TMgE/trio70.webp) in Chrome at 20 Mbps and 60 ms latency took 17.26 seconds, down from 18.23. The [solo ferry save](proofs/expedition-vale-1hv0TMgE/solo70.webp) took 16.28 seconds, down from 16.86. [Eight visits](proofs/expedition-vale-1hv0TMgE/loads.csv) include slower and faster reloads. The solo reload regressed by 99 ms and the trio improved by 400 ms. Each case was sampled once per build. The tests used a 1024 × 640 touch viewport on a Mac, so these numbers do not establish tablet performance.
+
+The host identifies the Vale from its authored areas. The seeded build captures a real Rook, Mira and Alden checkpoint in addition to the nine homeland visits. The initial Vale batch increased from 207 to 320 programs. The archive is 151,218 bytes. Browser shader and program checks fell from 1.96 to 0.86 seconds for the trio and 1.91 to 0.92 for the ferry. The vault and distant regions retain the shared list. No texture resolution changed.
+
+From server, run go test -count=1 -run '^Test(WebBuild.*|WebAssetCompression|SecondLanternCompany)$' ./cmd/mill_preview and go vet ./cmd/mill_preview. For the browser, set FIELD_SHADER_SEED=1 for a build. Set KITHLANDS_THIRD_RECRUIT to a fresh JSON path for TestSecondLanternCompany and the following node client/e2e/expedition-return.mjs 26470 rook --company --tablet --graphics --verify-seed. Repeat with alden --vale instead of rook --company using KITHLANDS_FERRY_FIXTURES from TestSoloFerryJourney. All 23 shader and region tests, 880 client tests, Prettier and npm run build passed.
+
 ## December 27 · Two upgrades at the Belfry
 
 The level-six Queen replay now compares the same party from a single checkpoint with both chest rewards in their bags or equipped. It repeats both with Guard hints enabled. The two waits in the bag run cost as much time as the two equip commands. All four approaches reached the seal at 668.8 seconds with HP 65, 55 and 58 and identical mana.

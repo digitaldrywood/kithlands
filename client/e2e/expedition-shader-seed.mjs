@@ -34,11 +34,31 @@ function collect(hero, scratch) {
   const runner = fileURLToPath(
     new URL("expedition-return.mjs", import.meta.url),
   );
-  execFileSync(
-    process.execPath,
-    [runner, String(port), hero, "--capture-shaders", scratch],
-    { stdio: "inherit" },
-  );
+  const company = hero === "vale";
+  const env = { ...process.env };
+  if (company) {
+    env.KITHLANDS_THIRD_RECRUIT = join(scratch, "company.json");
+    execFileSync(
+      "go",
+      [
+        "test",
+        "./cmd/mill_preview",
+        "-count=1",
+        "-run",
+        "^TestSecondLanternCompany$",
+      ],
+      { cwd: new URL("../../server/", import.meta.url), env, stdio: "inherit" },
+    );
+  }
+  const args = [
+    runner,
+    String(port),
+    company ? "rook" : hero,
+    "--capture-shaders",
+    scratch,
+  ];
+  if (company) args.push("--company");
+  execFileSync(process.execPath, args, { env, stdio: "inherit" });
   const text = readFileSync(join(scratch, hero + ".json"), "utf8");
   assert(
     Buffer.byteLength(text) <= 2 * 1024 * 1024,
@@ -126,6 +146,7 @@ function arrivalSeed(scratch) {
     if (!Object.hasOwn(origins, id))
       origins[id] = collect(id, scratch).map(identify);
   }
+  origins.vale = collect("vale", scratch).map(identify);
   return { blocks: [...blocks.keys()], programs, pairs, origins };
 }
 

@@ -601,11 +601,14 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		if party == nil || party.creating {
 			return "", false
 		}
-		x := party.anchor().X
+		at := party.anchor()
+		if party.Contract == nil && slices.ContainsFunc(party.vale, func(area fieldRect) bool { return area.inside(at) }) {
+			return "vale", true
+		}
 		for i := range party.storyDefs {
 			home := &party.storyDefs[i]
 			center := home.Start.X + 1 - home.Points[0].X
-			if math.Abs(x-center) < 48 {
+			if math.Abs(at.X-center) < 48 {
 				return home.ID, true
 			}
 		}

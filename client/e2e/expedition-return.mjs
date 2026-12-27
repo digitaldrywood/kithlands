@@ -21,7 +21,8 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const buildPort = Number(process.argv[2]);
 assert(Number.isInteger(buildPort) && buildPort > 1023 && buildPort < 65536);
 const build = join(root, "client/tmp/expedition-" + buildPort);
-const vale = process.argv.includes("--vale");
+const company = process.argv.includes("--company");
+const vale = company || process.argv.includes("--vale");
 const hero = process.argv[3] ?? "fenn";
 const {
   region: shared,
@@ -58,7 +59,14 @@ const capture = process.argv[4] === "--capture-shaders";
 const scratch = capture ? process.argv[5] : join(root, "client/tmp");
 const dir = mkdtempSync(join(scratch, "return-" + hero + "-"));
 console.log(dir);
-if (vale) {
+if (company) {
+  assert.equal(hero, "rook");
+  assert(
+    process.env.KITHLANDS_THIRD_RECRUIT,
+    "Run TestSecondLanternCompany first",
+  );
+  copyFileSync(process.env.KITHLANDS_THIRD_RECRUIT, join(dir, "company.json"));
+} else if (vale) {
   assert.equal(hero, "alden", "The ferry save uses Alden");
   assert(
     process.env.KITHLANDS_FERRY_FIXTURES,
@@ -304,7 +312,10 @@ try {
     const saved = await (await first).json();
     if (vale) {
       assert.equal(saved.party[saved.leader].hero_id, hero);
-      assert(saved.available.includes("weir_boat"));
+      if (company) {
+        assert.equal(saved.party.length, 3);
+        assert.equal(saved.pinned, "second_lamp");
+      } else assert(saved.available.includes("weir_boat"));
     } else assert.equal(saved.story.id, hero);
     const resumed = page.waitForResponse(
       (r) => r.url().startsWith(base + "/step?") && r.ok(),
@@ -332,9 +343,13 @@ try {
         undefined,
         { polling: 100, timeout: 10000 },
       );
-      writeFileSync(join(scratch, hero + ".json"), await sample.jsonValue(), {
-        flag: "wx",
-      });
+      writeFileSync(
+        join(scratch, company ? "vale.json" : hero + ".json"),
+        await sample.jsonValue(),
+        {
+          flag: "wx",
+        },
+      );
       break;
     }
     if (vale) assert.equal(requests, retry ? 2 : 1, run + " Vale downloads");
@@ -398,7 +413,7 @@ try {
             const archive = readFileSync(join(build, "web/arrival.bin"));
             const data = JSON.parse(gunzipSync(archive));
             const origin = await page.evaluate(() => arrivalOrigin);
-            assert.equal(origin, vale ? "" : hero);
+            assert.equal(origin, vale ? "vale" : hero);
             const expected = data.origins[origin] ?? data.pairs;
             assert.equal(seeds[0].decoded, archive.length);
             assert.equal(graphicsAtReveal.earlyLinks, expected.length);
