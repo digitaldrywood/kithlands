@@ -285,15 +285,22 @@ static func draw(hud) -> void:
 		hud.overlay_areas[i] = transform * hud.overlay_areas[i]
 
 
+static func wave_left(wave: Dictionary, age: float) -> float:
+	return maxf(0., float(wave.remaining) - age)
+
+
 static func _draw_target(hud, next: Rect2, r: Rect2) -> void:
 	hud._box(next, hud.GOLD if hud.target.is_hovered() else hud.BRASS)
 	var foe: Dictionary = hud.foe
 	if foe.is_empty():
 		if hud.info.has("reinforcements"):
 			var wave: Dictionary = hud.info.reinforcements
-			var left := float(wave.remaining)
+			var left := wave_left(wave, hud.age)
 			var tint: Color = Color("ff9561") if left <= 1.0 else hud.GOLD
-			hud._text(Rect2(next.position, Vector2(next.size.x, 30)), "%s   ·   Incoming in %.1f s" % [wave.cast, ceilf(left * 10.0) / 10.0], 16, tint)
+			var label := "%s   ·   Incoming" % wave.cast
+			if left > 0.:
+				label += " in %s s" % hud.BAR.countdown(left)
+			hud._text(Rect2(next.position, Vector2(next.size.x, 30)), label, 16, tint)
 			hud._bar(Rect2(next.position + Vector2(9, 29), Vector2(next.size.x - 18, 5)), left, wave.duration, tint)
 			return
 		if hud.scout:

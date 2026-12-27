@@ -107,7 +107,50 @@ func _touch_movement() -> void:
 	hud.free()
 
 
+func _healing_redraw() -> bool:
+	var passed := true
+	var hud := HUD.new()
+	root.add_child(hud)
+	hud.set_process(false)
+	hud.reticle.free()
+	hud.touch = true
+	var probe := MovementProbe.new()
+	probe.initialized = true
+	probe.in_flight = true
+	probe.set_process(true)
+	hud.frame_age = probe.frame_age
+	await process_frame
+	await process_frame
+	var frames := []
+	hud.sheet.draw.connect(func(): frames.append(hud.age))
+	var patient := {"hp": 12, "max_hp": 28}
+	var data := {"party": [patient, {"hp": 28}], "cast": "", "step_limit": .4}
+	for mode in ["mend", "auto_heal_in"]:
+		hud.age = 0.
+		frames.clear()
+		if mode == "mend":
+			hud.skills = [{"id": "mend", "remaining": .2, "basic": true, "learned": true}]
+		else:
+			hud.skills = []
+			patient.auto_heal_in = .2
+		data.skills = hud.skills
+		for delta in [.1, .2, .1]:
+			hud.info = data
+			hud._process(delta)
+			hud.info = {}
+			await process_frame
+		if frames.size() != 2 or not is_equal_approx(frames[0], .1) or not is_equal_approx(frames[1], .3):
+			push_error("Expected two party redraws through expiry for %s, got %s" % [mode, frames])
+			passed = false
+	probe.free()
+	hud.free()
+	return passed
+
+
 func run() -> void:
+	if not await _healing_redraw():
+		quit(1)
+		return
 	_touch_movement()
 	_phone_tracker()
 	assert(HUD.BAR.countdown(7.01) == "7.1")
@@ -315,7 +358,7 @@ func run() -> void:
 	hud._refresh_bar()
 	assert(hud._slot_display[0] != prior, "The new patient must replace the old portrait")
 	hud.free()
-	print("Touch movement, action tip tap, hold, dismissal, unavailable skill and hover passed")
+	print("Healing redraw, touch movement, action tip tap, hold, dismissal, unavailable skill and hover passed")
 	quit()
 
 

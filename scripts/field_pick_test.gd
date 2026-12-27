@@ -254,6 +254,17 @@ func _test_orbit_tilt() -> void:
 func _test_scout_view() -> void:
 	const Expedition = preload("res://expedition.gd")
 	var eye := Vector3(-4.4, 0., 11.65).normalized()
+	for elevation: float in [.58, 1.08]:
+		var arm := eye.rotated(eye.cross(Vector3.UP).normalized(), elevation) * 15.
+		var rim := eye * 4.3 - Vector3.UP * .5
+		var fit := Expedition.warning_clearance(arm, 1., rim, .82, 37.)
+		var axis := arm.normalized()
+		var shifted := rim - eye * fit.x
+		var depth := arm.length() * (1. + fit.y) - shifted.dot(axis)
+		var projected := .5 - shifted.dot(Vector3.UP.slide(axis).normalized()) / (2. * tan(deg_to_rad(18.5)) * depth)
+		assert(projected <= .82001)
+		assert(Expedition.warning_clearance(arm, 1., eye, .82, 37.) == Vector2.ZERO)
+		assert(Expedition.warning_clearance(arm, 1., eye * 20., .82, 37.).is_equal_approx(Vector2(.65, .24)))
 	for direction in [eye, -eye]:
 		assert(Expedition.melee_clearance(direction * 1.5, eye, .58) > .48)
 		assert(Expedition.melee_clearance(direction * 4., eye, .58) == 0.)

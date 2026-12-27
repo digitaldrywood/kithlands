@@ -90,6 +90,7 @@ var dialogue_motion := DialogueMotion.new()
 var combat_pull := 0.0
 var melee_lift := 0.
 var ranged_view := 0.
+var warning_fit := Vector2.ZERO
 var steady_span := 0.
 var work_pull := 0.0
 var work_angle := 0.
@@ -458,8 +459,17 @@ func _mark_reinforcements(data: Dictionary) -> void:
 		var bank: RefCounted = region.footing.grade(at)
 		var paint: ShaderMaterial = marker.material_override
 		paint.set_shader_parameter("shelf", bank.parameters() if bank else Vector4.ZERO)
-		var progress := 1. - float(wave.remaining) / maxf(.001, wave.duration)
-		paint.set_shader_parameter("charge", 0.5 if shelf.settings.values.motion > 0 else clampf(progress, 0., 1.))
+	if not entries.is_empty():
+		_charge_wave(wave_marks, wave, 0., shelf.settings.values.motion > 0)
+
+
+static func _charge_wave(markers: Array[MeshInstance3D], wave: Dictionary, age: float, reduced: bool) -> void:
+	var left := preload("res://battle_focus.gd").wave_left(wave, age)
+	var charge := .5 if reduced else clampf(1. - left / maxf(.001, wave.duration), 0., 1.)
+	for marker in markers:
+		if marker.visible:
+			var paint: ShaderMaterial = marker.material_override
+			paint.set_shader_parameter("charge", charge)
 
 
 static func interrupted_loot_walk(id: String, data: Dictionary, orders: Array) -> bool:
@@ -2729,6 +2739,38 @@ static func scout_clearance(arm: Vector3, head: Vector3, feet: Vector3, screen: 
 	return Vector3(clampf(lift, 0., clampf(allowance, 0., lerpf(3., 5., journal_weight))) * share, retreat * share, lateral)
 
 
+static func warning_clearance(arm: Vector3, view: float, rim: Vector3, edge: float, fov: float) -> Vector2:
+	var direction := arm.normalized()
+	var up := Vector3.UP.slide(direction).normalized()
+	var forward := arm.slide(Vector3.UP).normalized()
+	var slope := maxf(.2, edge - .5) * 2. * tan(deg_to_rad(fov * .5))
+	var required := direction - up / slope
+	var deficit := maxf(0., rim.dot(required) - view * arm.length())
+	var gain := maxf(1., forward.dot(required))
+	var shift := minf(.65, .52 * deficit / gain)
+	return Vector2(shift, clampf((deficit - shift * gain) / arm.length(), 0., .24))
+
+
+func _fit_warning(arm: Vector3, view: float, focus: Vector3, eye: Vector3) -> Vector2:
+	var leader: Vector3 = actors[state.party[int(state.leader)].id].position
+	var edge: float = 1. - (122. + hud.bar_offset) / hud.sheet.size.y
+	var fit := Vector2.ZERO
+	for caster in ground_warnings:
+		if not is_instance_valid(caster) or not caster.visible:
+			continue
+		var ring: MeshInstance3D = caster.get("warning")
+		if not ring or not ring.visible:
+			continue
+		var radius := ring.scale.x
+		var gap := (ring.global_position - leader).slide(Vector3.UP).length() - radius
+		if gap > .8:
+			continue
+		var rim := ring.global_position + eye * radius - focus
+		var required := warning_clearance(arm, view, rim, edge, camera.fov)
+		fit = fit.max(required * (1. - smoothstep(0., .8, gap)))
+	return fit
+
+
 func _combat_ease(dt: float) -> float:
 	var id: String = state.party[int(state.leader)].id if booted and hud.visible and state.get("combat") else ""
 	if combat_leader and id and combat_leader != id:
@@ -2745,8 +2787,10 @@ func _combat_ease(dt: float) -> float:
 
 func _place_battle_captions(dt: float) -> void:
 	var warning_age := 0.
-	if booted and dt > 0. and (ground_warnings or enemy_warnings):
+	if booted and dt > 0. and (ground_warnings or enemy_warnings or state.has("reinforcements")):
 		warning_age = link.frame_age(state, hud.age, dt)
+		if state.has("reinforcements") and warning_age != hud.age:
+			_charge_wave(wave_marks, state.reinforcements, warning_age, shelf.settings.values.motion > 0)
 	for caster in ground_warnings:
 		if is_instance_valid(caster):
 			caster.update_ground_warning(warning_age)
@@ -3155,6 +3199,16 @@ func _follow_party(dt: float) -> void:
 		focus += arm.cross(Vector3.UP.cross(arm)).normalized() * dialogue_offset.z
 		var distance := arm.length() * view
 		view += maxf(dialogue_offset.y, minf(0., 5.4 - distance)) / arm.length()
+	if reduced or not hud.visible:
+		warning_fit = Vector2.ZERO
+	else:
+		var fit := Vector2.ZERO
+		if fighting and ground_warnings and not looking and is_zero_approx(orbit) and is_zero_approx(tilt) and is_equal_approx(lens, 1.):
+			fit = _fit_warning(arm, view, focus, toward_eye)
+		var rate := 6. if fit.length_squared() > warning_fit.length_squared() else 3.
+		warning_fit = warning_fit.lerp(fit, 1. - exp(-dt * rate))
+		focus += toward_eye * warning_fit.x
+		view += warning_fit.y
 	camera.position = focus + arm * view
 	if booted and (tilt < 0. or orbit != 0.):
 		# Keep the view above uphill bends even on a tight orbit.
