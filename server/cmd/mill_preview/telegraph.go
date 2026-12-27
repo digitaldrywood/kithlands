@@ -92,12 +92,15 @@ func (f *fieldSession) orderedBlasts() []*foeState {
 }
 
 type impactSequence struct {
-	started   bool
-	balance   talentFractions
-	loss      int
-	recovered int
-	healing   int
-	intercede float64
+	started     bool
+	balance     talentFractions
+	loss        int
+	recovered   int
+	healing     int
+	intercede   float64
+	rippleSpent bool
+	woundUntil  float64
+	deepUntil   float64
 }
 
 func (seq impactSequence) netLoss() int {
@@ -137,68 +140,96 @@ func (w rescueWindow) survives(f *fieldSession, j, hp int, intercede float64) bo
 
 type impactParty [enemyID]impactSequence
 
-func (party *impactParty) previewRipple(f *fieldSession, j int, e *foeState, guarded bool) {
-	if !f.signatures() || f.hero(f.Lineup[healer]).Trait != "spring" {
+func (seq *impactSequence) afterWound(f *fieldSession, j, amount int, elapsed float64) int {
+	id := f.Lineup[j]
+	if max(seq.deepUntil, f.Cooldowns["deep:"+id]) > elapsed {
+		return woundHealing(amount, f.rules.Resonance.RepeatPercent)
+	}
+	if max(seq.woundUntil, f.Cooldowns["wound:"+id]) > elapsed {
+		return woundHealing(amount, f.rules.Resonance.WoundPercent)
+	}
+	return amount
+}
+
+func (party *impactParty) previewRipple(f *fieldSession, j int, elapsed float64) {
+	if party[healer].rippleSpent || !f.signatures() || f.hero(f.Lineup[healer]).Trait != "spring" {
 		return
 	}
-	elapsed := impactTick(e.Remaining)
 	if f.Cooldowns[f.rhythmKey(healer)] <= elapsed || party[healer].netLoss() >= f.Progress.HP[healer]+party[healer].healing {
 		return
-	}
-	for _, member := range party {
-		if member.recovered > 0 {
-			return
-		}
 	}
 	hp := f.Progress.HP[j] + party[j].healing - party[j].netLoss()
 	if hp <= 0 || !f.aidVisible(healer, j) {
 		return
 	}
 	balance := f.talentBalance(healer)
-	amount := f.rippleBase(&balance)
-	id := f.Lineup[j]
-	deep := f.Cooldowns["deep:"+id] > elapsed
-	wound := f.Cooldowns["wound:"+id] > elapsed
-	if !guarded && !e.Aftershock {
-		spec := f.combatSpec(e.fieldEnemy)
-		deep = deep || spec.RepeatWound && e.ExposedLast&(1<<j) != 0
-		wound = wound || f.resonant(e, spec) || f.blastPatrol(e).patrolStrike(e.Cast).WoundOnHit
-		for _, phase := range spec.Phases {
-			if phase.Name == e.Cast && (phase.ResonateOnHit || phase.WoundOnHit) {
-				wound = true
-			}
-		}
-	}
-	if deep {
-		amount = woundHealing(amount, f.rules.Resonance.RepeatPercent)
-	} else if wound {
-		amount = woundHealing(amount, f.rules.Resonance.WoundPercent)
-	}
+	amount := party[j].afterWound(f, j, f.rippleBase(&balance), elapsed)
 	amount = f.healingImpactAt(healer, j, hp, amount, &balance)
-	party[j].recovered = min(amount, max(0, f.member(f.Progress, j).MaxHP-hp))
+	amount = min(amount, max(0, f.member(f.Progress, j).MaxHP-hp))
+	party[j].recovered += amount
+	party[healer].rippleSpent = amount > 0
+}
+
+func (party *impactParty) previewTrinkets(f *fieldSession, dodged, blocked uint8, elapsed float64) {
+	hp := f.Progress.HP
+	for j := range f.Progress.Size {
+		hp[j] += party[j].healing - party[j].netLoss()
+	}
+	for i := range f.Progress.Size {
+		if (dodged|blocked)&(1<<i) == 0 || hp[i] <= 0 {
+			continue
+		}
+		mend := f.triggeredTrinket(i, dodged, blocked).Mend
+		if mend <= 0 {
+			continue
+		}
+		j := f.patientAtHP(i, 0, 100, hp)
+		if j < 0 {
+			continue
+		}
+		amount := min(party[j].afterWound(f, j, mend, elapsed), f.member(f.Progress, j).MaxHP-hp[j])
+		hp[j] += amount
+		party[j].recovered += amount
+	}
 }
 
 func (party *impactParty) blast(f *fieldSession, e *foeState, shield float64) (damage [enemyID]int) {
 	var exposed [enemyID]bool
+	dodged, blocked := e.Marked, uint8(0)
+	elapsed := impactTick(e.Remaining)
 	count := 0
 	for j := range f.Progress.Size {
 		if party[j].netLoss() < f.Progress.HP[j]+party[j].healing && f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
 			exposed[j] = true
+			dodged &^= 1 << j
 			count++
 		}
 	}
 	if count == 0 {
+		if dodged != 0 {
+			party.previewTrinkets(f, dodged, blocked, elapsed)
+		}
 		return damage
 	}
-	power := f.blastPower(e, count)
+	effects := f.blastEffects(e, count)
 	for j, hit := range exposed {
 		if hit {
 			guarded := coversImpact(shield, e.Remaining) && (j == tank || f.signatures())
-			damage[j] = party[j].add(f, j, e, power, guarded)
+			if guarded {
+				blocked |= 1 << j
+			} else if effects.deepSlots&(1<<j) != 0 {
+				party[j].deepUntil = elapsed + f.rules.Resonance.RepeatSeconds
+			} else if effects.wounds {
+				party[j].woundUntil = elapsed + f.rules.Resonance.WoundSeconds
+			}
+			damage[j] = party[j].add(f, j, e, effects.power, guarded)
 			if damage[j] > 0 {
-				party.previewRipple(f, j, e, guarded)
+				party.previewRipple(f, j, elapsed)
 			}
 		}
+	}
+	if dodged|blocked != 0 {
+		party.previewTrinkets(f, dodged, blocked, elapsed)
 	}
 	return damage
 }

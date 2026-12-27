@@ -282,13 +282,30 @@ func (f *fieldSession) announcedPower(e *foeState) int {
 }
 
 func (f *fieldSession) blastPower(e *foeState, count int) int {
+	return f.blastEffects(e, count).power
+}
+
+type blastEffects struct {
+	power     int
+	wounds    bool
+	deepSlots uint8
+}
+
+func (f *fieldSession) blastEffects(e *foeState, count int) blastEffects {
+	var effects blastEffects
 	spec := f.combatSpec(e.fieldEnemy)
+	p := f.blastPatrol(e)
 	extra := 0
 	if e.Aftershock {
 		extra = f.rules.Resonance.Power
 	} else {
+		if spec.RepeatWound {
+			effects.deepSlots = e.ExposedLast
+		}
+		effects.wounds = f.resonant(e, spec) || p.patrolStrike(e.Cast).WoundOnHit
 		for _, phase := range spec.Phases {
 			if phase.Name == e.Cast {
+				effects.wounds = effects.wounds || phase.ResonateOnHit || phase.WoundOnHit
 				extra = phase.Power + phase.Impact
 				break
 			}
@@ -298,7 +315,8 @@ func (f *fieldSession) blastPower(e *foeState, count int) int {
 	if f.tempestActive() {
 		extra += f.rules.Tempest.Power
 	}
-	return spec.Power + e.Level + extra + f.strikeBonus(f.blastPatrol(e), e.Cast, count)
+	effects.power = spec.Power + e.Level + extra + f.strikeBonus(p, e.Cast, count)
+	return effects
 }
 
 func (f *fieldSession) blastPatrol(e *foeState) patrol {
@@ -723,11 +741,15 @@ func (f *fieldSession) visiblePatient(i, critical int) int {
 }
 
 func (f *fieldSession) patientBelow(i, critical, threshold int) int {
+	return f.patientAtHP(i, critical, threshold, f.Progress.HP)
+}
+
+func (f *fieldSession) patientAtHP(i, critical, threshold int, health [enemyID]int) int {
 	stats := f.stats(f.Progress)
 	worst, remaining, capacity := -1, critical, 100
 	target, missing := -1, 0
 	for n := range f.Progress.Size {
-		hp := f.Progress.HP[n]
+		hp := health[n]
 		if hp <= 0 {
 			continue
 		}

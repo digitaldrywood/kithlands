@@ -86,19 +86,25 @@ func (f *fieldSession) triggerTrinkets(dodged, blocked uint8) {
 		if (dodged|blocked)&(1<<i) == 0 || f.Progress.HP[i] <= 0 {
 			continue
 		}
-		for _, g := range f.Equipment {
-			if g.Slot != "charm" || !g.Equipped || g.OwnerID != f.Lineup[i] {
-				continue
-			}
-			trigger, benefit := f.trinketPair(g)
-			match := trigger.Trigger == "dodge" && dodged&(1<<i) != 0 || trigger.Trigger == "block" && blocked&(1<<i) != 0
-			if match && f.applyTrinket(i, benefit) {
-				member := strconv.Itoa(i)
-				f.events = append(f.events, fieldEvent{Actor: member, Target: member, Kind: "technique", Label: benefit.Name})
-			}
-			break
+		if benefit := f.triggeredTrinket(i, dodged, blocked); f.applyTrinket(i, benefit) {
+			member := strconv.Itoa(i)
+			f.events = append(f.events, fieldEvent{Actor: member, Target: member, Kind: "technique", Label: benefit.Name})
 		}
 	}
+}
+
+func (f *fieldSession) triggeredTrinket(i int, dodged, blocked uint8) treatment {
+	for _, g := range f.Equipment {
+		if g.Slot != "charm" || !g.Equipped || g.OwnerID != f.Lineup[i] {
+			continue
+		}
+		trigger, benefit := f.trinketPair(g)
+		if trigger.Trigger == "dodge" && dodged&(1<<i) != 0 || trigger.Trigger == "block" && blocked&(1<<i) != 0 {
+			return benefit
+		}
+		break
+	}
+	return treatment{}
 }
 
 func (f *fieldSession) applyTrinket(i int, gem treatment) bool {

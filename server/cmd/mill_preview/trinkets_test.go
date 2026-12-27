@@ -36,6 +36,78 @@ func TestTrinketComparison(t *testing.T) {
 	}
 }
 
+func TestTrinketFerryWarnings(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		hp, heals int
+	}{
+		{"block", 20, 1},
+		{"recharge only", 20, 0},
+		{"lethal block", 1, 0},
+		{"both blocked", 30, 2},
+		{"dodge for wounded ally", 39, 1},
+		{"dodge with Ripple", 36, 1},
+		{"all clear", 23, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := marchingTrio(t)
+			trainToVeteranLevel(f, 6)
+			ferry, bat := f.liveFoe("ferry")
+			ravens, wolf := f.liveFoe("ravens")
+			f.warp(bat.point)
+			f.Members[healer] = bat.point.add(point{Z: 5})
+			bat.Chasing, wolf.Chasing = true, true
+			echo, rush := f.currentPatrol(ferry).FollowUp, f.currentPatrol(ravens).Opener
+			f.markCast(bat, echo.Name, combatStep, echo.Radius, f.anchor())
+			f.Members[striker] = bat.point.add(point{Z: 4})
+			charm := fieldItem{Slot: "charm", OwnerID: f.Lineup[tank], Equipped: true, Enchant: "Briarsteel", Gem: "Honeyglass"}
+			f.Shield = 2 * combatStep
+			switch tc.name {
+			case "recharge only":
+				charm.Gem = "Starfall"
+			case "both blocked":
+				f.Shield = 1
+			case "dodge for wounded ally", "dodge with Ripple", "all clear":
+				f.Shield = 0
+				charm.OwnerID, charm.Enchant = f.Lineup[striker], "Dewsong"
+				if tc.name == "dodge with Ripple" {
+					f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
+				}
+				if tc.name == "all clear" {
+					f.Members[tank] = bat.point.add(point{Z: -4})
+					f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
+				}
+			}
+			f.markCast(wolf, rush.Name, 2*combatStep, rush.Radius, f.anchor())
+			f.Equipment = []fieldItem{charm}
+			f.Attack = [3]float64{10, 10, 10}
+			f.Mana = [3]float64{}
+			f.Progress.HP[tank] = tc.hp
+			before := f.Progress.HP
+			m := f.frame(false).Party[tank]
+			survives := f.survivesWarnings(tank, nil)
+			if f.Progress.HP != before {
+				t.Fatal("preview mutated health")
+			}
+			f.fight(combatStep)
+			afterEcho := f.Progress.HP[tank]
+			f.fight(combatStep)
+			left := f.Progress.HP[tank]
+			heals := 0
+			for _, event := range f.events {
+				if event.Kind == "technique" && event.Label == "Honeyglass" {
+					heals++
+				}
+			}
+			loss := min(tc.hp, max(m.ImpactDamage, m.ImpactTotal))
+			t.Logf("HP %d -> %d -> %d, forecast loss %d, survives %t, heals %d", tc.hp, afterEcho, left, loss, survives, heals)
+			if heals != tc.heals || loss != max(0, tc.hp-left) || survives != (left > 0) || (m.ImpactLethal || m.ChainLethal) != (left == 0) {
+				t.Fatal("charm forecast differs from combat")
+			}
+		})
+	}
+}
+
 func TestTrinketCraftAndResume(t *testing.T) {
 	const healHint = "Heal the ally in sight missing the most HP (up to 6)"
 	for _, socket := range []string{"craft", "forge"} {
