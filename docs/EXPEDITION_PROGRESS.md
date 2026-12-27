@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Clear sight at the pass
+
+At Clinker–Rime a circular hole through the cap of a pillar surrounded the hero. Scattered Far Roads pillars now fade individually when they obstruct the party or target. The [matched crossing](proofs/expedition-roadlight-wrKEacsr/crossing.webp) shows Metal on the left and Chrome on the right, f95d52c61 above and 5e4f62677 below. Median brightness in the wide view changed from 110 and 134 to 155 and 153. The difference in rain remains eight levels. The full climate comparison matched 24 poses across four crossings using FIELD_ROAD_SEAMS=1 and client/e2e/expedition-benchmark.mjs --compare-climate. Both forward_plus and gl_compatibility passed 72 samples each in scripts/field_region_climate_test.gd.
+
+## December 26 · First party replay after equipment changes
+
+On seed 2048 the level 3 landing cost 13 of 27 trios at least one down with basic attacks and automatic companions, including two teams that wiped. All 27 kept everyone up with active skills, even standing still. Median minimum health was 6% with basics, 74% with skills and 85% with skills and movement. The lowest stationary team reached 2%. Both starter bat samples rolled 1,548 pieces of gear and 12,189 coin-only piles in 100,000 kills. For comparison, the [Classic Young Wolf](https://keldurn.com/en/classic/db/npc/299-young-wolf) lists 56 equipment entries at 0.045% each, about 2.52 pieces per 100 kills before bags and vendor goods. The rates vary by enemy.
+
+Run KITHLANDS_FERRY_TRIOS=1 go test ./cmd/mill_preview -count=1 -parallel=2 -run '^Test(CorpseOdds|FerryTrios|FirstPartyCrossing|OriginStoryProtection|HomelandDamageAcrossVisits)$' -v from server.
+
 ## December 26 · From the solo pin to the landing
 
 When an eligible trio tracks a lower-level solo quest from Elin, the [desktop tracker](proofs/expedition-shortcut-T0oPnqm1/mouse-pinned-tracker.webp) and [portrait tracker](proofs/expedition-shortcut-T0oPnqm1/touch-pinned-tracker.webp) now offer a direct link to the harder quest. The [desktop journal](proofs/expedition-shortcut-T0oPnqm1/mouse-party-preview.webp) and [touch journal](proofs/expedition-shortcut-T0oPnqm1/touch-party-preview.webp) preserve the solo pin. The button yields to local interactions, disappears in combat and ignores a release after the offer changes.
