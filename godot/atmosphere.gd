@@ -8,6 +8,8 @@ var lamps: Array[OmniLight3D] = []
 var surfaces: Array[ShaderMaterial] = []
 var mill_shell: Array[ShaderMaterial] = []
 var mill_cut := 0.
+var ground_mark := Vector4.ZERO
+var _mark_until := 0
 var threats: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO]
 var sightlines: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
 var water := ShaderMaterial.new()
@@ -394,6 +396,8 @@ func track(state: Dictionary, actors: Dictionary, speaker := Vector4.ZERO) -> vo
 		mark = _enemy_ray(target)
 	sightlines[3] = mark
 	RenderingServer.global_shader_parameter_set(&"field_mark", mark)
+	var urgent := Vector4.ZERO
+	var soonest := INF
 	var primary := Vector4.ZERO
 	var secondary := Vector4.ZERO
 	if speaker.w == 0. and sightlines[0].w > 0. and state.get("combat", false):
@@ -405,7 +409,17 @@ func track(state: Dictionary, actors: Dictionary, speaker := Vector4.ZERO) -> vo
 			if not casting and not enemy.get("victim", ""):
 				continue
 			var body = actors.get(enemy.id)
-			if not is_instance_valid(body) or body == target or not body.visible or body.down:
+			if not is_instance_valid(body) or not body.visible or body.down:
+				continue
+			if casting and is_instance_valid(body.warning) and body.warning.visible:
+				var center: Vector3 = body.warning.global_position
+				var radius: float = body.warning.scale.x
+				var gap := Vector2(center.x - leader.x, center.z - leader.z).length() - radius
+				var urgency: float = enemy.remaining + (0. if gap <= 0. else 10.)
+				if gap <= 18. and urgency < soonest:
+					urgent = Vector4(center.x, center.y, center.z, radius)
+					soonest = urgency
+			if body == target:
 				continue
 			var distance := leader.distance_squared_to(body.position)
 			if distance > 18. * 18.:
@@ -419,6 +433,13 @@ func track(state: Dictionary, actors: Dictionary, speaker := Vector4.ZERO) -> vo
 			elif score < next:
 				next = score
 				secondary = _enemy_ray(body)
+	var now := Time.get_ticks_msec()
+	if urgent.w > 0.:
+		_mark_until = now + 450
+	elif speaker.w == 0. and sightlines[0].w > 0. and state.get("combat", false) and now < _mark_until:
+		urgent = ground_mark
+	ground_mark = urgent
+	RenderingServer.global_shader_parameter_set(&"field_ground_mark", ground_mark)
 	threats[0] = primary
 	threats[1] = secondary
 	RenderingServer.global_shader_parameter_set(&"field_threat_a", primary)

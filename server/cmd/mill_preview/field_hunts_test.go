@@ -5,9 +5,46 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
+
+func TestHuntCueFixtures(t *testing.T) {
+	dir := os.Getenv("KITHLANDS_HUNT_CUES")
+	if dir == "" {
+		t.Skip("requires a disposable hunt directory")
+	}
+	for _, id := range []string{"rare_fenn", "brine_pack2", "clinker_pack2", "rime_pack2"} {
+		for i := range 2 {
+			f := marchingTrio(t)
+			f.awardXP(f.rules.Levels[5])
+			f.rest(&f.Progress)
+			if id == "rare_fenn" {
+				f = contractParty(t, "fenn")
+				f.Visiting = "fenn"
+			}
+			f.callQuarry(id)
+			phase := f.economy.Hunts.bySite[id].Phases[i]
+			e := f.foe(id)
+			f.warp(e.add(point{-.3, 1.3}))
+			f.Members[1] = e.add(point{-1.15, .8})
+			f.Members[2] = e.add(point{1.4, 1.3})
+			f.Target = id
+			e.HP = int(float64(e.MaxHP) * phase.Threshold / 100)
+			e.Hits, e.Timer, e.Chasing, e.Threat[tank] = 1, 0, true, 400
+			for j := range f.Foes {
+				other := &f.Foes[j]
+				if other != e && other.dist(e.point) < 10 {
+					other.HP, other.Respawn = 0, 60
+				}
+			}
+			if err := f.save(filepath.Join(dir, id+"-"+strconv.Itoa(i+1)+".json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
 
 func TestHuntFromBoss(t *testing.T) {
 	f := marchingTrio(t)

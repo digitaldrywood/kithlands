@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Seeing the hit through scenery
+
+The closest urgent impact now cuts through intervening rocks and foliage for the warning and the first 450 ms of impact. Overlapping warnings stay visible. Run node client/e2e/expedition-hunt-cues.mjs 26406, then repeat on 26410 with brine_pack2 clinker_pack2 for the basalt pass. Chrome passed eight phases with 23 hits, then four with 12. The updated server repeated all eight on 26412 with --server-only. Inspected [Clinker](proofs/expedition-hunt-cues-orxLlA/after-clinker_pack2.webp), [Brine](proofs/expedition-hunt-cues-orxLlA/after-brine_pack2.webp), [Fenn](proofs/expedition-hunt-cues-orxLlA/rare_fenn.webp) and [Rime](proofs/expedition-hunt-cues-orxLlA/rime_pack2.webp). Crystal tips and the action bar can still overlap the outer edge. The contracts, hunts, Steward and Collector cover 26 release labels. [Undertow](proofs/expedition-undertow-yLNbItaR/echo.webp) covers the remaining aftershock.
+
+The same browser run series included [all nine gesture replays](proofs/expedition-roll-hInNBgmd/replay.webp) with the final boot and face changes. Run node client/e2e/expedition-turn.mjs 26408 --gestures --touch with FIELD_PROFILE=1 on the build. All nine passed in Chrome touch emulation.
+
 ## December 26 · When the spell actually lands
 
 A Frostblade could stop Rockfall 15 ms after the hit if both spells finished in the same combat update. This also happened after switching to the healer. The simulation now advances manual casts to each incoming impact in time order. An earlier hit deals damage and a lethal hit prevents the stun. Exact ties favor the player.

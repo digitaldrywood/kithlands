@@ -100,8 +100,11 @@ void fragment() {
 		vec2 p = vec2(cos(a), sin(a)) * r;
 		if (volley > 0) {
 			float burst = abs(r - .78 + .06 * grit);
-			ALBEDO = mix(vec3(.12, .25, .42), vec3(.68, 1.05, 1.3), exp(-19. * burst));
-			ALPHA = fade * (.29 + .57 * exp(-12. * burst)) * smoothstep(.27, .59, r) * (1. - smoothstep(.87, 1., r));
+			float aa = clamp(fwidth(r), .003, .04);
+			float lining = 1. - smoothstep(.047, .077 + aa, burst);
+			float flash = 1. - smoothstep(.013, .028 + aa, burst);
+			ALBEDO = mix(vec3(.018, .035, .084), vec3(.81, 1.19, 1.41), flash);
+			ALPHA = fade * (.17 + .80 * lining) * smoothstep(.27, .59, r) * (1. - smoothstep(.89, 1., r));
 		} else if (lantern) {
 			float t = reduced ? .36 : age;
 			float wick = abs(r - .61 + .15 * cos(7. * a) + .018 * grit);

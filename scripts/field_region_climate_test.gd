@@ -14,6 +14,7 @@ class SightActor:
 	var down := false
 	var anchor_height := 2.
 	var rig := Node3D.new()
+	var warning: MeshInstance3D
 
 	func _init(x: float) -> void:
 		position = Vector3(x, 0., 12.)
@@ -50,6 +51,27 @@ func _check_threats(weather: Node3D) -> void:
 	_check(weather.sightlines[3].x == 41., "Selected foe lost its separate sightline")
 	_check(weather.threats[0].x == 53. and weather.threats[1].x == 43., "Expected caster then closest attacker")
 	_check(weather.threats[0].w > 0. and weather.threats[1].w > 0., "Inactive combat sightlines")
+	for actor in [actors.focus, actors.cast]:
+		actor.warning = MeshInstance3D.new()
+		actor.add_child(actor.warning)
+		actor.warning.scale = Vector3(2., 1., 2.)
+	actors.cast.warning.global_position = Vector3(40., .25, 12.)
+	actors.focus.warning.global_position = Vector3(43., .1, 12.)
+	weather.track(state, actors)
+	_check(weather.ground_mark == Vector4(40., .25, 12., 2.), "An off-party cast obscured the leader's warning")
+	actors.focus.warning.global_position = Vector3(41., .25, 12.)
+	weather.track(state, actors)
+	_check(weather.ground_mark.x == 41., "The selected foe's earlier cast did not take priority")
+	actors.focus.warning.hide()
+	weather.track(state, actors)
+	_check(weather.ground_mark.x == 40., "A hidden warning retained priority")
+	actors.cast.warning.hide()
+	weather.track(state, actors)
+	_check(weather.ground_mark.x == 40., "Impact cutaway ended before its release")
+	weather._mark_until = 0
+	weather.track(state, actors)
+	_check(weather.ground_mark == Vector4.ZERO, "Expired ground cutaway")
+	actors.cast.warning.show()
 	actors.cast.hide()
 	weather.track(state, actors)
 	_check(weather.threats[0].x == 43. and weather.threats[1].x == 47., "Hidden caster displaced an attacker")
@@ -64,6 +86,7 @@ func _check_threats(weather: Node3D) -> void:
 	_check(weather.threats[0].x == 53., "Returning caster missing")
 	weather.track(state, actors, Vector4(45., 1., 12., .9))
 	_check(weather.threats == empty, "Attacker sightlines during dialogue")
+	_check(weather.ground_mark == Vector4.ZERO, "Combat cutaway during dialogue")
 	weather.track(state, actors)
 	state.combat = false
 	weather.track(state, actors)

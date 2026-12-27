@@ -170,8 +170,8 @@ void fragment() {
 		float dart = min(head, min(shaft, tail));
 		float outline = 1. - smoothstep(.017 - aa, .025 + aa, dart);
 		float point = 1. - smoothstep(-aa, aa, dart);
-		light = vec3(.56, .91, 1.);
-		vec3 steel = mix(vec3(.17, .57, .94), vec3(.94, 1., 1.), smoothstep(.12, .79, charge));
+		light = vec3(.9, .98, 1.);
+		vec3 steel = mix(vec3(.56, .87, 1.), vec3(1., .98, .83), smoothstep(.12, .79, charge));
 		ink = mix(ink, mix(vec3(.012, .025, .095), steel, point), outline);
 		opacity = max(opacity, outline);
 		wave *= 1. - outline;
@@ -236,7 +236,8 @@ void fragment() {
 		float cut = max(rail, notch);
 		ink = mix(ink, vec3(.102, .013, .018), .55 * (1. - rim));
 		ink = mix(ink, spill ? vec3(.57, .82, .055) : vec3(1., .41, .095), cut);
-		opacity = max(opacity, max(.43 + .13 * rising, cut));
+		float backing = spill ? .43 : mix(.22, .43, smoothstep(.0, .45, charge));
+		opacity = max(opacity, max(backing + .13 * rising, cut));
 		wave *= 1. - cut;
 		ink = mix(ink, vec3(.086, .002, .018), border);
 		ink = mix(ink, light, glyph);

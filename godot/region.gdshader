@@ -8,6 +8,7 @@ uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool natural_rock;
 uniform float parapet_height = 0.;
 uniform bool boulder;
+global uniform vec4 field_ground_mark;
 uniform bool frosted_outcrop;
 uniform bool nursery;
 uniform bool conservatory;
@@ -405,6 +406,15 @@ float pier_shadow(vec2 water, vec3 incident, vec2 tilt){
 }
 
 void fragment(){
+	if((boulder || basalt || foliage) && field_ground_mark.w>0. && PROJECTION_MATRIX[3][3]<.5 && position.y>field_ground_mark.y){
+		vec3 ray=position-CAMERA_POSITION_WORLD;
+		if(ray.y<-.001){
+			vec2 below=position.xz+ray.xz*((field_ground_mark.y-position.y)/ray.y);
+			vec2 offset=below-field_ground_mark.xz;
+			float radius=field_ground_mark.w+.07;
+			if(dot(offset,offset)<radius*radius) discard;
+		}
+	}
 	if(tabletop && cutting.w>fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00583))))) discard;
 #ifdef CAMERA_BLEND
 	ALPHA=(1.-cutting.z)*(1.-cutting.z);
