@@ -71,7 +71,7 @@ func check_heroes(directory: String) -> void:
 		FileAccess.get_file_as_string("res://hero_index.json")
 	)
 	var vale_models := ["mill", "camp", "herbs"]
-	for id in ["region", "vale"]:
+	for id in ["region", "vale", "ambience"]:
 		check(index.has(id), "Missing field archive " + id)
 		if not index.has(id):
 			continue
@@ -82,14 +82,22 @@ func check_heroes(directory: String) -> void:
 		var field := ZIPReader.new()
 		check(field.open(path) == OK, path)
 		var files := field.get_files()
-		var models := vale_models if id == "vale" else [
-			"region", "civic", "specimens", "hedgerow", "artisan", "menagerie",
+		var models := vale_models if id == "vale" else [] if id == "ambience" else [
+			"region", "specimens", "hedgerow", "artisan", "menagerie",
 			"buried", "region_vault", "verge", "crop", "plot"
 		]
-		var surfaces := [] if id == "vale" else ["pelt", "lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]
-		var tracks := [] if id == "vale" else ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]
-		var scenes := ["valley_tiles"] if id == "vale" else ["origin_base"]
+		var surfaces := ["pelt", "fleece", "lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"] if id == "region" else []
+		var tracks := ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"] if id == "ambience" else []
+		var scenes := ["valley_tiles"] if id == "vale" else [] if id == "ambience" else ["origin_base", "tailor_civic"]
+		var expected := 2 * (models.size() + surfaces.size() + tracks.size()) + scenes.size()
 		if id == "region":
+			for sound in DirAccess.get_files_at("res://audio/sfx"):
+				if sound.ends_with(".wav") and sound not in ["tap.wav", "detent.wav", "page.wav"]:
+					check(files.has("audio/sfx/" + sound + ".import"), "Missing sound " + sound)
+					expected += 2
+			for sheet in ["patrols", "quarry", "regalia"]:
+				check(files.has("portraits/%s.webp" % sheet), "Missing portraits " + sheet)
+				expected += 1
 			check(not files.has("assets/valley_tiles.scn"), "Vale terrain in common archive")
 			for model in vale_models:
 				check(not files.has("assets/%s.glb.import" % model), "Vale model in common archive " + model)
@@ -101,7 +109,6 @@ func check_heroes(directory: String) -> void:
 			check(files.has("audio/%s.ogg.import" % track), "Missing sound " + track)
 		for scene in scenes:
 			check(files.has("assets/%s.scn" % scene), "Missing scene " + scene)
-		var expected := 2 * (models.size() + surfaces.size() + tracks.size()) + scenes.size()
 		check(files.size() == expected, "Unexpected field archive entries in " + id)
 		check_archive_bytes(field)
 		field.close()
@@ -162,10 +169,15 @@ func check_heroes(directory: String) -> void:
 		var remap := "assets/%s.glb.import" % id
 		var files := archive.get_files()
 		check(files.has(remap), "Missing hero or mount " + id)
-		var textures := {"oren": "bark", "mount_ram": "fleece", "mount_drake": "plumage"}
+		var textures := {"oren": "bark", "mount_drake": "plumage"}
+		var expected := 4 if textures.has(id) else 2
+		if id not in mounts and id not in Packs.ENCOUNTER_RIGS and id not in Packs.REGALIA:
+			for prefix in ["tailor_", "tailor_civic_"]:
+				check(files.has("assets/%s%s.scn" % [prefix, id]), "Missing " + prefix + id)
+				expected += 1
 		if textures.has(id):
 			check(files.has("surfaces/%s.png.import" % textures[id]), "Missing coat for " + id)
-		check(files.size() == (4 if textures.has(id) else 2), "Unexpected dependency: " + id)
+		check(files.size() == expected, "Unexpected dependency: " + id)
 		check_archive_bytes(archive)
 		archive.close()
 	print("Verified ", index.size(), " imported hero, encounter and mount scenes byte for byte")

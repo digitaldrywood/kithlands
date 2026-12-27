@@ -32,11 +32,13 @@ func _initialize() -> void:
 			return
 		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
 		if split:
-			for source in ["wardrobe", "career_mantles"]:
+			for source in ["wardrobe", "career_mantles", "civic"]:
 				_check(not ResourceLoader.exists("res://assets/%s.glb" % source), "Still in core " + source)
+			_check(not FileAccess.file_exists("res://assets/tailor_civic.scn"), "Shared civic fittings in core")
 			for id in TAILORS:
 				_check(index.has(id), "Missing hero " + id)
 				_check(not FileAccess.file_exists("res://assets/tailor_%s.scn" % id), "Fittings in core " + id)
+				_check(not FileAccess.file_exists("res://assets/tailor_civic_%s.scn" % id), "Civic fittings in core " + id)
 		_check(index.has("region") and index.has("vale"), "Missing common or Vale archive")
 		if index.has("region"):
 			var entry := load("res://expedition.gd") as Script
@@ -72,9 +74,14 @@ func _initialize() -> void:
 				_check(ResourceLoader.exists("res://assets/region.glb"), "Common field missing before Vale")
 				var region := load("res://region.gd") as Script
 				_check(region != null and region.can_instantiate(), "Cannot load region before Vale")
+			if split and id in TAILORS:
+				_check(not FileAccess.file_exists("res://assets/tailor_civic_%s.scn" % id), "Civic fittings mounted early " + id)
 			_check(ProjectSettings.load_resource_pack(archive, false), "Cannot mount " + id)
 			if split and id in TAILORS:
 				_check(FileAccess.file_exists("res://assets/tailor_%s.scn" % id), "Missing fittings for " + id)
+				_check(FileAccess.file_exists("res://assets/tailor_civic_%s.scn" % id), "Missing civic fittings for " + id)
+			if split and id == "region":
+				_check(FileAccess.file_exists("res://assets/tailor_civic.scn"), "Missing shared civic fittings")
 	for file in deferred:
 		var asset := load("res://" + file)
 		_check(asset != null, "Missing field asset " + file)
@@ -108,8 +115,10 @@ func _initialize() -> void:
 		for id in TAILORS:
 			wardrobe.fit_origin(id)
 		_check(wardrobe.shapes.size() == 26 and wardrobe.caps.size() == 21, "Incomplete wardrobe")
-		for id in ["body", "caps"] + TAILORS:
+		for id in ["body", "caps", "civic"] + TAILORS:
 			files.append("res://assets/tailor_%s.scn" % id)
+		for id in TAILORS:
+			files.append("res://assets/tailor_civic_%s.scn" % id)
 	else:
 		_check(files.has("res://assets/wardrobe.glb"), "Missing wardrobe")
 	for id in ["hero", "fenn", "rook", "mill", "region"] + ENEMIES:

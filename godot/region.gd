@@ -233,6 +233,7 @@ func _terrain_materials(weather: Node3D, floors: Array) -> Array:
 func setup(world: Dictionary, weather: Node3D) -> void:
 	_sky = weather
 	add_child(residents)
+	residents.defer_vale = defer_vault and not world.get("vault", []).is_empty()
 	footing.configure(world, residents)
 	orchard = preload("res://amber_court.gd").new()
 	add_child(orchard)
@@ -406,7 +407,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			watch_post = preload("res://lantern_window.gd").new("Watch post")
 			watch_post.watch(self, post)
 		if PEOPLE.has(site.id):
-			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z), site.id)
+			residents.vale_host(site, PEOPLE[site.id])
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
 		if site.get("resource"):
 			var specimen: String = world.get("specimens", {}).get(site.id, site.id)
@@ -440,6 +441,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 func _approach_vault(x: float) -> void:
 	if _pending_vault.is_empty() or x < -VALE_APPROACH:
 		return
+	residents.populate_vale()
 	var rooms := _pending_vault
 	_pending_vault = []
 	var current := batches

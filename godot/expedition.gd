@@ -25,6 +25,7 @@ var trail := preload("res://field_trail.gd").new()
 var impacts := preload("res://combat_text.gd").new()
 var powers := preload("res://ancestry_effects.gd").new()
 var region
+var _lands: Array = []
 var frontier
 var wilderness
 var hud
@@ -1310,13 +1311,13 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
 	if not host and is_instance_valid(region._workshop):
 		host = region._workshop.pick_post(camera, mouse, hud.touch)
-	if not host and frontier.visible:
+	if not host and frontier and frontier.visible:
 		host = Pick.host(camera, frontier.residents.locals, mouse, hud.touch)
 		if not host:
 			host = frontier.pick_shard(camera, mouse, hud.touch)
 		if not host:
 			host = frontier.pick_bell(camera, mouse, hud.touch)
-	if not host and wilderness.visible:
+	if not host and wilderness and wilderness.visible:
 		host = Pick.host(camera, wilderness.residents.locals, mouse, hud.touch)
 	if host:
 		return {"order": "use:" + host}
@@ -1330,7 +1331,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 	var station: String = region._outposts.pick(camera, mouse, stations, hud.touch)
 	if station:
 		return {"order": "use:" + station}
-	for land in [region, wilderness, frontier]:
+	for land in _lands:
 		if land.visible and not land.residents.captions.is_empty():
 			var resident := Sign.resident_hit(land.residents.locals, camera, mouse)
 			if resident:
@@ -1408,7 +1409,7 @@ func _pick_field(mouse: Vector2, prior: String) -> Dictionary:
 			distance = 0.
 		if sites[id].kind == "ferry" and region.ferry_hit(id, camera, mouse):
 			distance = 0.
-		if sites[id].get("prop") == "Sluice" and id in state.available and wilderness._sunwash:
+		if sites[id].get("prop") == "Sluice" and id in state.available and wilderness and wilderness._sunwash:
 			if wilderness._sunwash.grate_hit(camera, mouse):
 				distance = 0.
 		if sites[id].kind == "dial":
@@ -1508,15 +1509,7 @@ func prepare_world(data: Dictionary) -> void:
 	region.setup(world, weather)
 	if world.has("almanac"):
 		region.residents.configure(world)
-	frontier = load("res://frontier.gd").new()
-	add_child(frontier)
-	frontier.footing = region.footing
-	frontier.setup(world, weather)
-	wilderness = load("res://wilderness.gd").new()
-	add_child(wilderness)
-	wilderness.specimens = region.library
-	wilderness.footing = region.footing
-	wilderness.setup(world, weather)
+	_lands.append(region)
 	for site in world.sites:
 		sites[site.id] = site
 		if site.kind == "search":
@@ -1541,6 +1534,20 @@ func prepare_world(data: Dictionary) -> void:
 			resources[site.id] = spot
 			continue
 		sign_index.add(site)
+
+
+func _prepare_outer_lands() -> void:
+	frontier = load("res://frontier.gd").new()
+	add_child(frontier)
+	frontier.footing = region.footing
+	frontier.setup(world, weather)
+	wilderness = load("res://wilderness.gd").new()
+	add_child(wilderness)
+	wilderness.specimens = region.library
+	wilderness.footing = region.footing
+	wilderness.setup(world, weather)
+	_lands.append(wilderness)
+	_lands.append(frontier)
 
 
 func make_marker(site: Dictionary) -> Label3D:
@@ -1635,12 +1642,15 @@ func receive(data: Dictionary) -> void:
 	region.still_apparatus = shelf.settings.values.motion > 0
 	region.council_open = council.visible
 	region.refresh(data)
-	frontier.still_apparatus = region.still_apparatus
-	frontier.refresh(data)
-	wilderness.still_apparatus = region.still_apparatus
-	wilderness.refresh(data)
+	if not frontier and (landscapes.index.is_empty() or landscapes.key in ["frontier", "sunwash"]):
+		_prepare_outer_lands()
+	if frontier:
+		frontier.still_apparatus = region.still_apparatus
+		frontier.refresh(data)
+		wilderness.still_apparatus = region.still_apparatus
+		wilderness.refresh(data)
 	var hero := point(data.party[int(data.leader)])
-	feedback.indoors = (region.has_method("indoors") and region.indoors()) or wilderness.sheltered(hero)
+	feedback.indoors = (region.has_method("indoors") and region.indoors()) or (wilderness and wilderness.sheltered(hero))
 	climate.update(
 		hero,
 		data.get("contract_id", "") if data.get("contract_id", "") else data.story.id,
@@ -1851,7 +1861,7 @@ func receive(data: Dictionary) -> void:
 		if resident:
 			marker.position.y = 2.46 + region.footing.height(marker.position)
 			if site.kind in ["npc", "wild", "dungeon", "merchant"]:
-				QuestHosts.align(marker, id, wilderness.residents.locals if site.get("wild") else region.residents.locals, camera)
+				QuestHosts.align(marker, id, wilderness.residents.locals if wilderness and site.get("wild") else region.residents.locals, camera)
 		if marker.visible:
 			# Only a visible, tracked story prop can invite an approach.
 			# Hidden gathering nodes never steer the camera.
@@ -2067,7 +2077,7 @@ func play_event(hit: Dictionary) -> void:
 	if hit.kind == "chime":
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
 		var receipt = state.get("council")
-		if site.get("crossing", false):
+		if wilderness and site.get("crossing", false):
 			var tone: float = wilderness.sound_witness(site.id)
 			if tone > 0.:
 				feedback.chapel_bell(Vector2(site.x, site.z), tone)
@@ -2128,7 +2138,7 @@ func play_event(hit: Dictionary) -> void:
 		if bag.visible:
 			bag.close_all()
 		var target: String = hit.get("target", "")
-		var locals: Array = wilderness.residents.locals if sites.get(target, {}).get("wild", false) else region.residents.locals
+		var locals: Array = wilderness.residents.locals if wilderness and sites.get(target, {}).get("wild", false) else region.residents.locals
 		council.show_dialogue(target, locals, shelf.settings.values.motion > 0)
 		return
 	if hit.kind == "review_trade":
@@ -2167,7 +2177,7 @@ func play_event(hit: Dictionary) -> void:
 				subject = subject.duplicate()
 				subject.prop = "treasure"
 				var land = wilderness if subject.kind == "secret" else region
-				var chest: MeshInstance3D = land.harvest.get(hit.target)
+				var chest: MeshInstance3D = land.harvest.get(hit.target) if land else null
 				if chest and chest.is_visible_in_tree():
 					subject.work_spot = chest.global_position
 					land.reveal_contents(chest, subject.kind == "chest")
@@ -2193,7 +2203,7 @@ func play_event(hit: Dictionary) -> void:
 				source.bones.job.preserve_framing = _chest_in_view(source, region.harvest[hit.target])
 		return
 	if hit.kind == "gather":
-		if state.get("frontier", {}).get("bell") and hit.target == state.frontier.next_site:
+		if frontier and state.get("frontier", {}).get("bell") and hit.target == state.frontier.next_site:
 			frontier.ring_bell(hit.target)
 			feedback.chapel_bell(Vector2(sites[hit.target].x, sites[hit.target].z), .52)
 			return
@@ -2510,7 +2520,7 @@ func _clear_travel_view() -> void:
 	if traveling and leader.bones and (leader.social.posing() or leader.jumping):
 		face = leader.bones.face_position()
 	hud.guide_faces.clear()
-	for land in [region, frontier, wilderness]:
+	for land in _lands:
 		if land.visible:
 			_clear_bystanders(land.residents.locals, anchor, traveling, face)
 	if traveling and hud.visible and region.visible:
@@ -2902,18 +2912,17 @@ func _follow_party(dt: float) -> void:
 				if ally.mount:
 					ally.mount.append_footprint(visitors)
 		var visitor_face: Vector3 = actor.bones.face_position() if actor.bones and not actor.down else Vector3.INF
-		for population in [region.residents, frontier.residents, wilderness.residents]:
-			population.visitor_face = visitor_face
-			population.visitor_right = camera.global_basis.x
+		for land in _lands:
+			land.residents.visitor_face = visitor_face
+			land.residents.visitor_right = camera.global_basis.x
 		if council.visible and council.speaker:
 			council.separate_speaker(actor.global_position, camera.global_basis.x, visitors)
 		if council.speaker and visitor_face.is_finite() and is_instance_valid(council.speaker.get("eyes")):
 			council.speaker.listener = visitor_face
 			var eyes: MeshInstance3D = council.speaker.eyes
 			actor.bones.speaker = eyes.to_global(eyes.get_aabb().get_center())
-		region.follow(center, visitors)
-		frontier.follow(center, visitors)
-		wilderness.follow(center, visitors)
+		for land in _lands:
+			land.follow(center, visitors)
 	weather.motes.position = center + Vector3.UP
 	var speaker_mark := Vector4.ZERO
 	if council.visible and not state.get("combat") and is_instance_valid(council.speaker.get("eyes")):
@@ -3245,7 +3254,7 @@ func _follow_party(dt: float) -> void:
 			for rect in Sign.clearances(camera, subjects, actors):
 				hud.skill_obstacles.append(Rect2(rect.position / hud.sheet.scale, rect.size / hud.sheet.scale).grow(12.))
 	if booted and hud.visible:
-		for land in [region, wilderness, frontier]:
+		for land in _lands:
 			if land.visible and not land.residents.captions.is_empty():
 				var leader: Node3D = actors[state.party[int(state.leader)].id]
 				var protected := Rect2()

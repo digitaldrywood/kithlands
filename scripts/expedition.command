@@ -147,7 +147,8 @@ if [[ "$mode" == mac || "$mode" == app ]]; then
 elif [[ "${FIELD_PACKS:-1}" == 1 ]]; then
   godot --headless --path "$out/game" --script "$PWD/scripts/field_tailor_export.gd" 2>&1 | LC_ALL=C awk -f scripts/expedition_qa.awk
   sed -i '' 's@assets/wardrobe.glb@assets/tailor_body.scn@;s@assets/career_mantles.glb@assets/tailor_caps.scn@' "$out/game/field_costume.gd"
-  sed -i '' 's@exclude_filter="@exclude_filter="assets/wardrobe.glb,assets/career_mantles.glb,@' "$out/game/export_presets.cfg"
+  sed -i '' 's@assets/civic.glb@assets/tailor_civic.scn@' "$out/game/region_residents.gd"
+  sed -i '' 's@exclude_filter="@exclude_filter="assets/wardrobe.glb,assets/career_mantles.glb,assets/civic.glb,@' "$out/game/export_presets.cfg"
 fi
 godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$out/game/region.gd"

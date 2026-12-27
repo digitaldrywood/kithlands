@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Loading towns on approach
+
+The browser waits until you approach the Vale to create its residents. It builds the Frontier and wilderness when a trip first calls for them. Civic clothing travels with each ancestry. Compared with 26456, build 26459 saves 459,115 archive bytes for Fenn alone and 479,146 for Rook alone. Downloading every ancestry costs 71,589 extra bytes.
+
+[Matched runs](proofs/expedition-locality-9VIGwJ9a/graphics.csv) in headless Chrome at a simulated 20 Mbps and 60 ms latency used node client/e2e/expedition-return.mjs 26459 fenn --tablet --graphics --verify-seed and the same command for rook and 26456. Cold reveal fell from 18.14 to 16.59 seconds in Glasshouse Hollow and 16.56 to 15.11 in Ashfall Orchard. Cached reveal fell from 6.97 to 5.89 and 7.24 to 5.97 seconds. These are single samples. [Inspected both landscapes](proofs/expedition-locality-9VIGwJ9a/graphics.webp) with party and HUD on each visit.
+
+The headless Vale, instructor, archive and scene checks passed. Browser tests covered returning to the Vale, [joining Pip’s lesson](proofs/expedition-locality-9VIGwJ9a/pip.webp), restoring the rescued engineer at Caravan Halt and surviving Lockjaw in Sunwash. A physical Android tablet remains untested.
+
 ## December 27 · A tenth adventure
 
 A full page of nine used to disable Start fresh. [The same nine parties](proofs/expedition-restart-p11RqDzQ/slots.webp) now have another page. Confirm the new slot number to begin at level one or cancel to stay with the active party. [Touch controls](proofs/expedition-restart-p11RqDzQ/phone.webp) change pages in portrait. The previous party keeps its slot, gear and quests. There is no delete command. The local limit is 99 companies. Legacy clients see only the first nine. Practice drills still use one disposable slot.

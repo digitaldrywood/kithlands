@@ -49,6 +49,9 @@ var _wildlife := preload("res://plaza_fauna.gd").new()
 var _paint := StandardMaterial3D.new()
 const Portraits := preload("res://lineage_style.gd")
 var _portraits: Portraits
+var defer_vale := false
+var _vale_hosts: Array[Callable] = []
+var _vale_square := Vector2.INF
 var _mesh_cache: Dictionary = {}
 var _work_hide := StandardMaterial3D.new()
 var _shadow := ShaderMaterial.new()
@@ -309,13 +312,17 @@ func _ready() -> void:
 	_work_hide.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_work_hide.albedo_texture = preload("res://assets/hero_Handworked leather.png")
 	FINISH.detail(_work_hide, "leather")
-	var wardrobe := CIVIC.instantiate()
-	for part: MeshInstance3D in wardrobe.get_children():
-		_mesh_cache[str(part.name)] = part.mesh
-	wardrobe.free()
+	_stock(CIVIC)
 	add_child(fellow)
 	add_child(_wildlife)
 	add_child(_critters)
+
+
+func _stock(scene: PackedScene) -> void:
+	var wardrobe := scene.instantiate()
+	for part: MeshInstance3D in wardrobe.get_children():
+		_mesh_cache[str(part.name)] = part.mesh
+	wardrobe.free()
 
 
 func configure(world: Dictionary) -> void:
@@ -331,11 +338,32 @@ func configure(world: Dictionary) -> void:
 			rectangles.append(Rect2(Vector2(zone.x, zone.z) - size * .5, size))
 	for site in world.sites:
 		if site.id == "camp":
-			var square := Vector2(site.x, site.z)
-			_critters.populate("", square, habitats.vale.model)
-			_circle("vale", square)
-			_instructor("vale", Vector3(site.x - 2., .022, site.z + 1.08))
+			_vale_square = Vector2(site.x, site.z)
+			if not defer_vale:
+				populate_vale()
 			break
+
+
+func vale_host(site: Dictionary, role: String) -> void:
+	var at := Vector3(site.x, 0., site.z)
+	if defer_vale:
+		_vale_hosts.append(townsfolk.bind(role, at, site.id))
+	else:
+		townsfolk(role, at, site.id)
+
+
+func populate_vale() -> void:
+	defer_vale = false
+	_portraits = Portraits.new()
+	for spawn in _vale_hosts:
+		spawn.call()
+	_vale_hosts.clear()
+	if _vale_square.is_finite():
+		_critters.populate("", _vale_square, habitats.vale.model)
+		_circle("vale", _vale_square)
+		_instructor("vale", Vector3(_vale_square.x - 2., .022, _vale_square.y + 1.08))
+		_vale_square = Vector2.INF
+	_portraits = null
 
 
 func roadside(book: Dictionary, site: Dictionary) -> void:
@@ -631,6 +659,8 @@ func _piece(parent: Node3D, key: String, left := false) -> MeshInstance3D:
 # Preserve the imported joints for the pose driver while replacing military
 # clothing with a work garment. Leave room for fins, horns and living crowns.
 func _clothe(body: MeshInstance3D, role: String, file: String, look: int, outfit := "") -> MeshInstance3D:
+	if not _mesh_cache.has(file + "Wrap"):
+		_stock(load("res://assets/tailor_civic_%s.scn" % file))
 	body.mesh = null
 	body.get_node("Mantle").hide()
 	var shoulder: Vector3 = body.get_node("GloveR").position

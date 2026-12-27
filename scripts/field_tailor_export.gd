@@ -93,6 +93,16 @@ func _initialize() -> void:
 			caps[table[id]] = id
 	_collect(COSTUME.OUTFITS, "body", hems)
 	_collect(COSTUME.APPRENTICE, "caps", caps)
+	var civic := {}
+	for id in groups:
+		if id not in ["body", "caps"]:
+			for piece in ["Wrap", "InstructorJacket", "InstructorWork"]:
+				civic[id + piece] = "civic_" + id
+	_collect(preload("res://assets/civic.glb"), "civic", civic)
+	for key in civic:
+		if not groups.get(civic[key], {}).has(key):
+			push_error("Missing civic fitting " + key)
+			failures += 1
 	for group in groups:
 		if not _export(group, groups[group]):
 			push_error("Invalid wardrobe scene " + group)

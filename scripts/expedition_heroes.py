@@ -15,7 +15,7 @@ MENU_SOUNDS = {"tap", "detent", "page"}
 # expedition needs these, but character creation and the gallery do not.
 FIELD = [
     *(f"assets/{name}.glb" for name in (
-        "region", "civic", "specimens", "hedgerow", "artisan",
+        "region", "specimens", "hedgerow", "artisan",
         "menagerie",
         "buried", "region_vault", "verge", "crop", "plot",
     )),
@@ -30,6 +30,7 @@ FIELD = [
     "surfaces/strandline.png",
     "surfaces/leaflets.png",
     "assets/origin_base.scn",
+    "assets/tailor_civic.scn",
 ]
 VALE = [
     "assets/mill.glb",
@@ -69,7 +70,11 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     # The first hero, also used by the Vale townsfolk, always ships in core.
     stories = json.loads(origins.read_text())["stories"]
     packs = {
-        story["id"]: [f"assets/{story['id']}.glb", f"assets/tailor_{story['id']}.scn"]
+        story["id"]: [
+            f"assets/{story['id']}.glb",
+            f"assets/tailor_{story['id']}.scn",
+            f"assets/tailor_civic_{story['id']}.scn",
+        ]
         for story in stories[1:]
     }
     mounts = json.loads(origins.with_name("field_economy.json").read_text())["mounts"]

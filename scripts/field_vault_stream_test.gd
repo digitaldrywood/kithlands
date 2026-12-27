@@ -52,6 +52,9 @@ func _open(lazy: bool) -> Probe:
 				_check(pose.origin.x >= -Region.VALE_APPROACH, "Delayed starter object " + str(key))
 		_check(region.builds == 0 and region.cavern_bounds.is_empty(), "Built vault on startup")
 	region.residents.configure(world)
+	if lazy:
+		_check(region.residents.locals.is_empty(), "Built Vale residents before departure")
+		_check(region.residents.circles.has("fenn"), "Deferred homeland metadata")
 	return region
 
 
@@ -73,6 +76,19 @@ func _check_contacts(region: Probe) -> void:
 
 func _ready_once(region: Probe) -> void:
 	_check_contacts(region)
+	var hosts := {}
+	var workers := 0
+	var instructors := 0
+	for actor in region.residents.locals:
+		if actor.get("talk_site", "") in Region.PEOPLE:
+			var site: String = actor.talk_site
+			_check(not hosts.has(site) and actor.role == Region.PEOPLE[site], "Incorrect Vale host at " + site)
+			hosts[site] = actor.rig
+		if actor.origin == "vale":
+			workers += 1
+		if actor.get("duty") == "vale":
+			instructors += 1
+	_check(hosts.size() == Region.PEOPLE.size() and workers == 2 and instructors == 1, "Missing or repeated Vale residents")
 	_check(region.builds == 1 and region.rooms == world.vault.size(), "Missing or repeated dungeon build")
 	_check(region.cavern_bounds.size() == 3 and region.batches.is_empty(), "Missing caverns or unflushed geometry")
 	var lift: Dictionary = sites.amber_lock_lift
@@ -137,6 +153,8 @@ func _run() -> void:
 	_check(region.builds == 0, "Camera triggered vault before the Vale approach")
 	var refuge: Vector2 = region.prologues.alden.center
 	region.follow(Vector3(refuge.x, 0., refuge.y))
+	for actor in region.residents.locals:
+		_check(actor.origin == "alden", "Vale resident present at homeland start")
 	_check(region._active_land == "alden" and region.builds == 0, "Alden loaded dungeon geometry")
 	region.follow(Vector3(edge, 0., 0.))
 	_ready_once(region)

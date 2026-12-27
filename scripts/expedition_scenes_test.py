@@ -122,8 +122,12 @@ class StartupPackTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         packs = heroes.pack_sources(root / "shared/field_origins.json")
         heroes.check_startup_preloads(root / "godot", packs)
+        self.assertIn("assets/tailor_civic.scn", packs["region"])
+        self.assertNotIn("assets/civic.glb", packs["region"])
         for story in json.loads((root / "shared/field_origins.json").read_text())["stories"][1:]:
             self.assertIn(f"assets/tailor_{story['id']}.scn", packs[story["id"]])
+            scene = f"assets/tailor_civic_{story['id']}.scn"
+            self.assertEqual([key for key, files in packs.items() if scene in files], [story["id"]])
         for finish, owner in (
             ("bark", "oren"),
             ("pelt", "region"),
