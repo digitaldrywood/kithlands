@@ -1,5 +1,19 @@
 # Expedition production ledger
 
+## December 27 · Reading the fight briefing
+
+The five browser practice briefings now start engine and game data loading while the player reads. Starting a fight requires both a click and the loaded game. The startup timeout begins at the click. The ordinary campaign still starts directly. With an 11-second reading interval, 60 ms latency and 20 Mbps, one private Black Flood trial took 23.59 s from click to play before the change and 15.35 s after it. A repeat alongside two builds took 18.94 s. This overlaps waiting with reading. It does not reduce transfer size or shorten an ordinary campaign launch. The final [portrait run](proofs/expedition-first-hour-l9XRrOcL/drill.jpg) on build 26496 took 15.39 s after Enter.
+
+Run node client/e2e/expedition-arrival.mjs 26496 and node client/e2e/expedition-flood.mjs Kithlands-Browser-10SQWact --briefing --touch. [Shell and fight views](proofs/expedition-first-hour-l9XRrOcL/loading.jpg) include small screens, the retry state and Black Flood. The shell test gates both load orders and handles a failed download. The browser test checks one engine and data request apiece and no step request during the briefing.
+
+## December 27 · Cancelling attacks and resuming solo recruits
+
+The [old input](proofs/expedition-first-hour-l9XRrOcL/before.json) ordered an attack while clearing the same bat. The [fixed inputs](proofs/expedition-first-hour-l9XRrOcL/orders.json) cancel conflicting unsent attack orders without cancelling an intentional attack on the same enemy. Run node client/e2e/expedition-turn.mjs 26496 --target-turn --cancel-attack. [Adventures, resume and a fresh attack](proofs/expedition-first-hour-l9XRrOcL/target.webp) cover both an existing target and the first pending attack. The headless field_save_queue_test.gd and field_loot_order_test.gd also passed.
+
+[Slot 2](proofs/expedition-first-hour-l9XRrOcL/shelf.webp) now shows Mira with her current level and class while keeping Rowan’s company name in the recap. [Resuming the slot](proofs/expedition-first-hour-l9XRrOcL/resumed.webp) returned to Moonwell Walk with Defeat the Well Bat. Long recaps can still end in an ellipsis. TestShelfRecruitCheckpoint, TestShelfMatchesDisplayedHero, TestCopyAdventure and TestIndependentCompanies passed under the race detector.
+
+The guide explains how to unlock resource filters, use the first interaction prompt and find a crafting station. I checked the [wide view](proofs/expedition-first-hour-l9XRrOcL/wide.webp) and [portrait touch view](proofs/expedition-first-hour-l9XRrOcL/portrait.webp) in Chrome. Both field_journal_test.gd and field_action_keys_test.gd passed.
+
 ## December 27 · Visible time in combat practice
 
 The F8 warning timer stops on loss of game window or application focus, suspension and browser page hiding. It resumes on the next visible frame with the same warning. Combat still follows the server. The automated reaction check now counts screenshot overhead toward its requested delay and reports the observed time from receiving the cue to issuing input separately from the time shown in the game.
