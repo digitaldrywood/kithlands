@@ -869,12 +869,32 @@ func _prepare_trail() -> void:
 # same Shader resources used during play without creating actors or hits.
 func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool, snow: bool, nearby: Dictionary, snapshot: Dictionary) -> void:
 	if not OS.has_feature("web"):
+		if OS.has_feature("android"):
+			_warm_resume_sigil(sky, nearby, snapshot.get("combat", false))
 		return
 	var local := 0 if bosses else _arrival_effects(snapshot.sky.place, snapshot.enemies)
 	var needed := _missing_effects(sky.fog_mode, reef, bosses, snow, nearby, local)
 	if not needed:
 		return
 	_prepare_trail()
+	_stage_combat(sky, actors, reef, needed)
+
+
+func _warm_resume_sigil(sky: Environment, nearby: Dictionary, combat: bool) -> void:
+	const Wave := preload("res://rupture.gd")
+	if not combat or not get_viewport().disable_3d:
+		return
+	for foe in nearby.values():
+		if foe.get("hp", 0) <= 0 or foe.get("remaining", 0.) <= 0. or foe.get("radius", 0.) <= 0.:
+			continue
+		var cue: String = foe.get("windup_cue", "")
+		if Wave.SIGILS.has(cue):
+			_stage_combat(sky, {}, false, 0, Wave.SIGILS[cue])
+			return
+
+
+func _stage_combat(sky: Environment, actors: Dictionary, reef: bool, needed: int, sigil := -1) -> void:
+	const Wave := preload("res://rupture.gd")
 	var stage := SubViewport.new()
 	stage.size = Vector2i(16, 16)
 	stage.own_world_3d = true
@@ -905,6 +925,8 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 	camera.look_at(Vector3.ZERO)
 	var release := preload("res://field_release.gdshader")
 	var programs: Array[Shader] = []
+	if sigil >= 0:
+		programs.append(Wave.RECKONING)
 	if needed & COMMON_EFFECTS:
 		programs.append_array([
 			release,
@@ -950,7 +972,9 @@ func warm_combat(sky: Environment, actors: Dictionary, reef: bool, bosses: bool,
 		var sample := MeshInstance3D.new()
 		var paint := ShaderMaterial.new()
 		paint.shader = shader
-		const Wave := preload("res://rupture.gd")
+		if sigil >= 0:
+			paint.set_shader_parameter("sigil", sigil)
+			paint.render_priority = -1
 		sample.mesh = Wave.breaker() if shader in [Wave.SURFACE, Wave.CURRENT, Wave.ACID, Wave.LEVY] else _trail_mesh
 		if shader in [Wave.RECKONING, Wave.ROCKFALL]:
 			sample.mesh = Wave.rubble()

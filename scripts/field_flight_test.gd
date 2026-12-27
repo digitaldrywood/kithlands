@@ -28,7 +28,41 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 
+func _resume_sigil() -> void:
+	const Wave := preload("res://rupture.gd")
+	var view := SubViewport.new()
+	root.add_child(view)
+	var feedback := Feedback.new()
+	view.add_child(feedback)
+	var sky := Environment.new()
+	var pilot := {"hp": 3100, "radius": 2.5, "remaining": 2.3, "windup_cue": "keel"}
+	feedback._warm_resume_sigil(sky, {"pilot": pilot}, true)
+	check(feedback.get_child_count() == 0, "No warmup during play")
+	view.disable_3d = true
+	feedback._warm_resume_sigil(sky, {"pilot": pilot}, false)
+	for change in [{"hp": 0}, {"radius": 0.}, {"remaining": 0.}, {"windup_cue": "dive"}]:
+		feedback._warm_resume_sigil(sky, {"pilot": pilot.merged(change, true)}, true)
+	check(feedback.get_child_count() == 0, "No active sigil on arrival")
+	for cue in Wave.SIGILS:
+		pilot.windup_cue = cue
+		feedback._warm_resume_sigil(sky, {"pilot": pilot, "second": pilot}, true)
+		check(feedback.get_child_count() == 1, "One private stage for simultaneous sigils")
+		var stage := feedback.get_child(0) as SubViewport
+		check(stage.own_world_3d and stage.render_target_update_mode == SubViewport.UPDATE_ONCE, "Isolated single draw")
+		check(stage.get_camera_3d().environment == sky, "Use arriving fog mode")
+		var samples := stage.find_children("*", "MeshInstance3D", false, false)
+		check(samples.size() == 1 and samples[0].mesh == Wave.rubble(), "Only the active release mesh")
+		var paint: ShaderMaterial = samples[0].material_override
+		check(paint.shader == Wave.RECKONING and paint.get_shader_parameter("sigil") == Wave.SIGILS[cue], "Matching release shader")
+		RenderingServer.force_draw(false)
+		await process_frame
+		check(feedback.get_child_count() == 0, "Resume stage survived the first draw")
+	check(feedback._warmed_fog_modes.is_empty() and not feedback._trail_mesh, "Resume warmed unrelated combat resources")
+	view.free()
+
+
 func _run() -> void:
+	await _resume_sigil()
 	var feedback := Feedback.new()
 	for mode in [Environment.FOG_MODE_EXPONENTIAL, Environment.FOG_MODE_DEPTH]:
 		check(feedback._missing_effects(mode, false, false) == Feedback.COMMON_EFFECTS, "Starter effects")
