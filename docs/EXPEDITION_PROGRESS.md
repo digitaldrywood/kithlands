@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Twelve circuits on Metal
+
+The Godot 4.8 Mac motion study now uses the benchmark’s offscreen window arguments. The old command stopped at the embedded window check. Normal launches are unchanged. Run FIELD_STRIDE_STUDY=1 FIELD_LIVE_FRAMES=1 FIELD_LIVE_LAPS=12 FIELD_LIVE_NO_CAPTURE=1 FIELD_PORT=26395 scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60 on a free port. Sample ps -axo pid=,rss=,command= once per second and use the median RSS in the five seconds ending at each PROFILE movement timestamp. The test uses private saves.
+
+[108 Metal visits](proofs/expedition-memory-MJrcA3m8/visits.csv) included 30,354 frames, 5,424 snapshots and zero orphan nodes. The staged renderer included the new movement and fire shader changes, before Oren’s bark. Comparing each hero on circuit six and twelve, the median change was zero nodes, zero resources, one object and 87,262 bytes of static memory. Median matched renderer RSS rose 8.20 MiB and server RSS rose 1.33 MiB. Circuit two dropped to a median 21.6 FPS and a 9.7 FPS minimum under concurrent exports and memory pressure. Circuits four through twelve had medians of 59.7 to 60.0 FPS. These samples do not isolate the cause of the early drop or establish long-term resident memory stability.
+
 ## December 26 · The Collector and fourteen rare hunts
 
 The Collector’s [three attacks before](proofs/expedition-phase-U2W2I7aC/toll.webp) gave no release. [After](proofs/expedition-phase-U2W2I7aC/toll-after.webp), Coinfall scatters shards, Closing Gate strikes the gold bell and Last Fare leaves a red seal. [Three impact traces](proofs/expedition-phase-U2W2I7aC/collector.csv) show one release per mark. The [28 rare phases before](proofs/expedition-phase-U2W2I7aC/hunts.csv) produced 80 hits without releases. [After](proofs/expedition-phase-U2W2I7aC/hunts-after.csv) every impact matched its warning center, radius and attacker with 80 hits on those frames. No damage, timing or loot changes.

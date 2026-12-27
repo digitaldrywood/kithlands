@@ -239,7 +239,7 @@ if ! read -r FIELD_PORT <"$ready" || [[ ! "$FIELD_PORT" =~ ^[0-9]{1,5}$ ]]; then
 fi
 kill -0 "$pid"
 if [[ "$(uname -s)" == Darwin && "${FIELD_QUALITY:-high}" == high ]]; then
-  if [[ -n "${FIELD_PROFILE:-}" && "${FIELD_BENCHMARK:-}" == 1 ]]; then
+  if [[ -n "${FIELD_PROFILE:-}" && ( "${FIELD_BENCHMARK:-}" == 1 || "$motion_study" == 1 ) ]]; then
     case " $* " in
       *" --display-driver "*|*" --headless "*|*" --embedded "*|*" --position "*|*" --screen "*|*" --fullscreen "*|*" --windowed "*) ;;
       *) set -- --embedded --debug --display-driver embedded "$@" ;;
