@@ -1,5 +1,6 @@
 extends Control
 
+signal batch_selected(id: String)
 signal topic_selected(id: String)
 signal lead_selected(index: int)
 signal inspect_gear(id: String)
@@ -24,6 +25,7 @@ const STATES := {"offer": "Quest available", "active": "In progress", "ready": "
 const PAGE_SIZE := 3
 const MARKS := {"offer": "!", "active": "•", "ready": "?", "done": "✓"}
 
+var batch_buttons: Array[Button] = []
 var lead_buttons: Array[Button] = []
 var reward_buttons: Array[Button] = []
 var inspect_button: Button
@@ -266,6 +268,8 @@ func _turn(step: int) -> void:
 
 func set_pending(value: bool) -> void:
 	awaiting_reply = value
+	for button in batch_buttons:
+		button.disabled = value
 	if inspect_button:
 		inspect_button.disabled = value
 	accept.disabled = value or (picking and reward_index < 0)
@@ -385,6 +389,7 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 	for child in writing.get_children():
 		child.free()
 	inspect_button = null
+	batch_buttons.clear()
 	lead_buttons.clear()
 	reward_buttons.clear()
 	column_heading = null
@@ -467,6 +472,19 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	begin(card, portrait, pending, subtitle, Journal.level_color(level, hero_level) if warning else GOLD)
 	back.show()
 	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * topic_pitch
+	var batch: Array = card.get("batch", [])
+	if not batch.is_empty():
+		var width := (BODY + 12 - (batch.size() - 1) * 8) / batch.size()
+		for action in batch:
+			var button := Button.new()
+			_button(button, batch_selected.emit.bind(action.id), RUST, writing)
+			button.text = action.label
+			button.disabled = pending
+			button.position = Vector2(MARGIN - 6 + batch_buttons.size() * (width + 8), start)
+			button.size = Vector2(width, topic_pitch - 4)
+			button.add_theme_font_size_override("font_size", 17)
+			batch_buttons.append(button)
+		start += topic_pitch + 4
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
 	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))

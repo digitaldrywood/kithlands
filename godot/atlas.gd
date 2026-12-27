@@ -21,6 +21,11 @@ const IVORY := Color("ffedc8")
 const AQUA := Color("82e5e0")
 const COMPASS := -0.361
 var bearing := COMPASS
+var leader_yaw := PI:
+	set(value):
+		if absf(angle_difference(leader_yaw, value)) > .004:
+			leader_yaw = value
+			queue_redraw()
 const TITLE_AREAS := [
 	"apiary",
 	"village",
@@ -337,6 +342,10 @@ func _map_center() -> Vector2:
 	if nearby_chart and story:
 		return center
 	return origin()
+
+
+func leader_direction() -> Vector2:
+	return Vector2.DOWN.rotated((0. if expanded else bearing) - leader_yaw)
 
 
 func project(p: Vector2) -> Vector2:
@@ -840,7 +849,7 @@ func _host_status(site: Dictionary) -> String:
 	var hosts = frame.get("quest_hosts")
 	var status: String = hosts.get(site.id, "") if hosts else ""
 	var detour = frame.get("detour")
-	if detour and detour.get("host") == site.id:
+	if status != "ready" and detour and detour.get("host") == site.id:
 		status = detour.get("status", "")
 	if status in HOST_LABELS and fog.known(world_point(site)):
 		return status
@@ -848,11 +857,13 @@ func _host_status(site: Dictionary) -> String:
 
 
 func _site_badge(site: Dictionary) -> String:
+	var status := _host_status(site)
+	if status == "ready":
+		return status
 	if site.get("kind") == "ferry":
 		return "ferry" if site.id in frame.get("open_ferries", []) else "ferry_closed"
 	if site.get("prop") == "quest" or (site.id == compass.target_id and tracked.get("next_site") == site.id):
 		return "quest"
-	var status := _host_status(site)
 	if status == "offer" and site.id == compass.target_id and tracked.get("action") == "use:" + site.id:
 		return "quest"
 	if status:
@@ -950,6 +961,8 @@ func _arrange() -> void:
 			if site.id == compass.target_id:
 				hosts.push_front(site)
 			elif site.id == landmark_id:
+				hosts.push_front(site)
+			elif _host_status(site) == "ready":
 				hosts.push_front(site)
 			elif _host_status(site) or _tracked_station(site) or site.kind == "ferry":
 				hosts.append(site)
@@ -1134,6 +1147,8 @@ func _draw() -> void:
 		guide_arrow = Vector2.INF
 		var goal := center + compass.bearing
 		if compass.target_id and not preview and (not fog.known(goal) or not map.grow(-5).has_point(project(goal))):
+			if not service and map.grow(-20).has_point(project(goal)):
+				compass.highlight(self, project(goal), 19.)
 			var dir := compass.bearing.normalized()
 			var arrow := project(center) + dir * clampf(factor * 7., 27., 44.)
 			if map.grow(-14).has_point(arrow):
@@ -1152,6 +1167,8 @@ func _draw() -> void:
 		for pin in pins:
 			if pin.site == hover:
 				draw_circle(pin.at, 13, IVORY, false, 2, true)
+			if pin.site.id == compass.target_id:
+				compass.highlight(self, pin.at)
 			_symbol(pin.at, _site_badge(pin.site))
 	else:
 		compass.local(self)

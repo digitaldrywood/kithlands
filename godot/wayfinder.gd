@@ -87,7 +87,29 @@ func inspect(a) -> void:
 			bearing = a.world_point(site) - a.center
 
 
+func highlight(a, at: Vector2, radius := 14.) -> void:
+	var amber := Color("ffcd39")
+	a.draw_circle(at, radius, Color(amber, .26), true, -1, true)
+	a.draw_circle(at, radius, Color(INK, .8), false, 4., true)
+	a.draw_circle(at, radius, amber, false, 2., true)
+
+
+func _leader(a, p: Vector2, d: float, forward: Vector2) -> void:
+	var tip := p + forward * d * .52
+	var base := p - forward * d * .36
+	var notch := p - forward * d * .15
+	var wing := forward.orthogonal() * d * .35
+	var edge := PackedVector2Array([tip, base + wing, notch, base - wing, tip])
+	a.draw_polyline(edge, INK, 5., true)
+	a.draw_colored_polygon(PackedVector2Array([tip, base + wing, notch]), Color("8bffff"))
+	a.draw_colored_polygon(PackedVector2Array([tip, notch, base - wing]), Color("27b6e0"))
+	a.draw_polyline(edge, Color("caffff"), 1.2, true)
+
+
 func icon(a, kind: String, p: Vector2, d: float, tint := Color.WHITE) -> void:
+	if kind == "leader":
+		_leader(a, p, d, Vector2.UP)
+		return
 	if kind == "ferry_closed":
 		icon(a, "ferry", p, d, Color("abb2bf"))
 		var seal := p + Vector2(.34, .32) * d
@@ -98,7 +120,11 @@ func icon(a, kind: String, p: Vector2, d: float, tint := Color.WHITE) -> void:
 		var ink := Color("c1d0df") if kind == "active" else Color("ffdb55")
 		var radius := d * .5
 		a.draw_circle(p, radius, INK, true, -1, true)
-		a.draw_circle(p, radius * .86, ink, false, maxf(1., d * .06), true)
+		if kind == "ready":
+			a.draw_circle(p, radius * .84, ink, true, -1, true)
+			ink = INK
+		else:
+			a.draw_circle(p, radius * .86, ink, false, maxf(1., d * .06), true)
 		var mark := "!" if kind == "offer" else "?"
 		var font := ThemeDB.fallback_font
 		var pt := roundi(d * .79)
@@ -161,7 +187,7 @@ func party(a) -> void:
 	for ally in allies:
 		icon(a, ally.icon, ally.at, 20)
 	if not a.preview or _visible(a, a.project(a.center), 12):
-		icon(a, "leader", a.project(a.center), 24)
+		_leader(a, a.project(a.center), 24, a.leader_direction())
 
 
 func gathering(a) -> void:
@@ -239,11 +265,11 @@ func local(a) -> void:
 			continue
 		if site.kind == "ferry" and not a.fog.known(a.world_point(site)):
 			continue
-		if a._host_status(site) or site.kind == "ferry":
-			if site.id == target_id:
-				hosts.push_front(site)
-			else:
-				hosts.append(site)
+		var status: String = a._host_status(site)
+		if site.id == target_id or status == "ready":
+			hosts.push_front(site)
+		elif status or site.kind == "ferry":
+			hosts.append(site)
 		else:
 			ordinary.append(site)
 	for site in hosts + ordinary:
@@ -261,6 +287,8 @@ func local(a) -> void:
 		destinations.append(at)
 		if at.distance_to(pos) > 12:
 			a.draw_line(pos, at, Color("efcd866b"), 1, true)
+		if site.id == target_id:
+			highlight(a, at, 12.)
 		icon(a, badge, at, 21)
 
 

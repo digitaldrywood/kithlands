@@ -51,9 +51,11 @@ const supper = process.argv.includes("--supper");
 const crossing = process.argv
   .find((arg) => arg.startsWith("--crossing="))
   ?.split("=")[1];
+const acceptAll = process.argv.includes("--accept-all");
+const turnInAll = process.argv.includes("--turn-in-all");
 const letters = process.argv.includes("--letters");
 const watchSupper =
-  letters || process.argv.includes("--watch-ready")
+  turnInAll || letters || process.argv.includes("--watch-ready")
     ? "ready"
     : process.argv.includes("--watch-active")
       ? "active"
@@ -211,7 +213,7 @@ execFileSync("go", ["test", ".", "-run", `^${test}$`, "-count=1"], {
               ? "patrol"
               : "opening"
             : ""),
-    KITHLANDS_COUNCIL_MOUNTED: mounted ? "1" : "0",
+    KITHLANDS_COUNCIL_MOUNTED: mounted || acceptAll ? "1" : "0",
     KITHLANDS_COUNCIL_VETERAN: veteran ? "1" : "0",
     KITHLANDS_COUNCIL_HOMECOMING: homecoming ? "1" : "0",
     KITHLANDS_COUNCIL_BENCH: bench ? "1" : "0",
@@ -361,6 +363,67 @@ async function run() {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   const arrival = await frame((f) => f.party?.length, 60000);
+  if (acceptAll || turnInAll) {
+    const card = await open();
+    const status = turnInAll ? "ready" : "offer";
+    const topics = card.topics.filter((t) => t.status === status);
+    assert.deepEqual(
+      topics.map((t) => t.id).sort(),
+      turnInAll ? ["soup", "watch"] : ["letter", "soup"],
+    );
+    await shot(status);
+    const label = turnInAll ? "Turn in all (2)" : "Accept all (2)";
+    const batch = card.batch.find((action) => action.label === label);
+    assert(batch);
+    assert.equal(
+      batch.id.split(":")[0],
+      turnInAll ? "turn_in_all" : "accept_all",
+    );
+    const response = page.waitForResponse(
+      (r) =>
+        r.url().startsWith(base + "/step?") &&
+        r.request().postDataJSON()?.action === "reply:" + batch.id,
+      { timeout: 8000 },
+    );
+    await page.mouse.click(230, turnInAll ? 305 : 208);
+    const result = await (await response).json();
+    assert(!result.path?.length);
+    const visitor = arrival.party[arrival.leader];
+    const current = result.party[result.leader];
+    assert.equal(current.x, visitor.x);
+    assert.equal(current.z, visitor.z);
+    for (const { id } of topics) {
+      const entry = result.quests.find((q) => q.id === id);
+      assert(entry && !entry.offer && entry.done === turnInAll);
+    }
+    if (turnInAll) {
+      assert.deepEqual(
+        result.recent
+          .slice(0, 2)
+          .map((q) => q.name)
+          .sort(),
+        topics.map((t) => t.name).sort(),
+      );
+      const reward = result.council.errand;
+      assert.equal(reward.gold, result.recent[0].gold + result.recent[1].gold);
+      assert.equal(reward.xp, result.recent[0].xp + result.recent[1].xp);
+      assert.equal(result.gold, arrival.gold + reward.gold);
+    } else {
+      assert.equal(
+        result.council.topics.filter((t) => t.status === "active").length,
+        2,
+      );
+      assert.equal(result.gold, arrival.gold);
+    }
+    await shot(turnInAll ? "paid" : "accepted");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS",
+      label,
+      topics.map((t) => t.name),
+    );
+    return;
+  }
   if (vaultDoor) {
     assert.deepEqual([...arrival.rung_bells].sort(), ["dawn", "dusk"]);
     assert(arrival.party[0].x < 285);

@@ -405,6 +405,15 @@ func _check_hosts() -> void:
 	var data := {"leader":0, "party":[{"x":1., "z":2.}], "quest_hosts":{"warden":"offer"}}
 	a.update_state(data)
 	a.hover = host
+	a.bearing = PI * .5
+	a.leader_yaw = PI
+	check(a.leader_direction().is_equal_approx(Vector2.RIGHT), "Turn north while the camera faces west")
+	a.expanded = true
+	check(a.leader_direction().is_equal_approx(Vector2.UP), "Full map stays north up")
+	a.leader_yaw = PI * .5
+	check(a.leader_direction().is_equal_approx(Vector2.RIGHT), "Turn east on the atlas")
+	a.expanded = false
+	check(a.leader_direction().is_equal_approx(Vector2.DOWN), "Facing away from the camera heading")
 	for expanded in [false, true]:
 		a.expanded = expanded
 		check(a._site_badge(host) == "folk", "No status through unexplored fog")
@@ -423,6 +432,13 @@ func _check_hosts() -> void:
 			check(a._site_badge(host) == ("quest" if status == "offer" else status), "Tracked offer matches the field crest")
 			a.compass.target_id = ""
 			a.tracked = {}
+		a.tracked = {"next_site":"warden"}
+		a.compass.inspect(a)
+		check(a._site_badge(host) == "ready", "Turn-in takes priority over tracked site")
+		a.tracked = {"next_site":"other"}
+		a.compass.inspect(a)
+		check(a._site_badge(host) == "ready" and not a.compass.target_id, "Other quests keep a gold turn-in")
+		a.tracked = {}
 		data.hide_objective = true
 		check(a._site_badge(host) == "folk", "Journal tracking off")
 		data.hide_objective = false
@@ -449,6 +465,8 @@ func _host_proof(out: String) -> void:
 	var path := ProjectSettings.globalize_path("res://../shared/field_world.json")
 	chart.world = JSON.parse_string(FileAccess.get_file_as_string(path))
 	chart.options.magnification = 0
+	chart.tracked = {"next_site":"farmer"}
+	chart.leader_yaw = PI * .75
 	var cells := [[-7,-1], [-14,-9], [-5,-14], [-9,-8]]
 	chart.update_state({
 		"leader":0, "party":[{"x":-34., "z":-30.}], "available":[],

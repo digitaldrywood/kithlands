@@ -25,6 +25,7 @@ type councilCard struct {
 	FollowUp string         `json:"follow_up,omitempty"`
 	Pilots   bool           `json:"pilots,omitempty"`
 	Dismiss  string         `json:"dismiss,omitempty"`
+	Batch    []answer       `json:"batch,omitempty"`
 	Topics   []questTopic   `json:"topics,omitempty"`
 	Selected string         `json:"selected,omitempty"`
 	Errand   *errandDetails `json:"errand,omitempty"`

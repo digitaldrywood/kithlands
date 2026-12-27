@@ -2868,6 +2868,7 @@ func _follow_party(dt: float) -> void:
 	var subject := Vector3.ZERO
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
+		atlas.leader_yaw = actor.rotation.y
 		stature = smoothstep(2.4, 2.79, float(actor.anchor_height))
 		if actor.jumping and not reduced:
 			airborne = actor.bones.leap.camera_lift()

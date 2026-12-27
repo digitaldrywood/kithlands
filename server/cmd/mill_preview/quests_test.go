@@ -1948,6 +1948,60 @@ func TestQuestTopic(t *testing.T) {
 	talk("soup", "")
 }
 
+func TestValeBatchReplies(t *testing.T) {
+	f := fresh(t)
+	at := f.place("warden").point
+	f.warp(at)
+	step := func(action string) *councilCard {
+		t.Helper()
+		card := pulse(f, fieldCommand{Action: action}).Council
+		if card == nil || len(f.path) > 0 || f.anchor() != at || f.pending != "" {
+			t.Fatal("unexpected departure", action)
+		}
+		return card
+	}
+	batch := func(card *councilCard, label string) string {
+		t.Helper()
+		if len(card.Batch) != 1 || card.Batch[0].Label != label {
+			t.Fatalf("expected %s, got %+v", label, card.Batch)
+		}
+		return "reply:" + card.Batch[0].ID
+	}
+	accept := batch(step("use:warden"), "Accept all (2)")
+	step(accept + ",watch")
+	if f.Marks["accepted:letter"] != 0 || f.Marks["accepted:soup"] != 0 {
+		t.Fatal("forged list accepted")
+	}
+	if len(step(accept).Batch) != 0 || f.Marks["accepted:letter"] != 1 || f.Marks["accepted:soup"] != 1 {
+		t.Fatal("expected both quests")
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	if len(step("use:warden").Batch) != 0 {
+		t.Fatal("one ready quest should use the single turn-in")
+	}
+	f.questItem("craft:broth", 1)
+	turn := batch(step("use:warden"), "Turn in all (2)")
+	f.warp(f.place("camp").point)
+	f.reply(turn)
+	if f.done("letter") || f.done("soup") {
+		t.Fatal("remote payment")
+	}
+	f.warp(at)
+	turn = batch(step("use:warden"), "Turn in all (2)")
+	gold := f.Gold
+	paid := step(turn)
+	if !f.done("letter") || !f.done("soup") || paid.Quest != "2 quests turned in" || paid.Errand.Gold != f.Gold-gold || paid.Errand.XP != f.Recent[0].XP+f.Recent[1].XP {
+		t.Fatalf("wrong payout %+v", paid)
+	}
+	gold = f.Gold
+	step(turn)
+	step(accept)
+	if gold != f.Gold || f.Marks["accepted:watch"] > 0 {
+		t.Fatal("stale reply paid twice or accepted a new offer")
+	}
+}
+
 func TestValeConversation(t *testing.T) {
 	f := fresh(t)
 	at := f.place("warden").point

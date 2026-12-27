@@ -334,7 +334,96 @@ func (f *fieldSession) openQuestHost(id string) bool {
 }
 
 func (f *fieldSession) hostCard() *councilCard {
+	c := f.questPage(f.meeting)
+	if c == nil || len(c.Topics) < 2 {
+		return c
+	}
+	for _, status := range []string{"ready", "offer"} {
+		var ids []string
+		for _, topic := range c.Topics {
+			if topic.Status == status {
+				ids = append(ids, topic.ID)
+			}
+		}
+		if len(ids) < 2 {
+			continue
+		}
+		label, verb := "Accept all", "accept_all"
+		if status == "ready" {
+			label, verb = "Turn in all", "turn_in_all"
+			ids = slices.DeleteFunc(ids, func(id string) bool {
+				return f.batchPage(id, "complete") == nil
+			})
+		}
+		if len(ids) >= 2 {
+			c.Batch = append(c.Batch, answer{ID: verb + ":" + f.meeting.host + ":" + strings.Join(ids, ","), Label: fmt.Sprintf("%s (%d)", label, len(ids))})
+		}
+	}
+	return c
+}
+
+func (f *fieldSession) batchPage(id, verb string) *councilCard {
 	m := f.meeting
+	m.selected, m.reviewClue, m.paid = id, "", nil
+	page := f.questPage(m)
+	if page == nil || page.Selected != id || len(page.Replies) != 1 || page.Replies[0].ID != verb+":"+id || page.Errand.OptionalLoot != nil && verb == "complete" {
+		return nil
+	}
+	return page
+}
+
+func (f *fieldSession) replyBatch(action string) {
+	kind, rest, _ := strings.Cut(action, ":")
+	_, list, _ := strings.Cut(rest, ":")
+	ids := strings.Split(list, ",")
+	verb := "complete"
+	if kind == "accept_all" {
+		verb = "accept"
+	}
+	var receipts []*councilCard
+	var accepted []string
+	for _, id := range ids {
+		page := f.batchPage(id, verb)
+		if page == nil {
+			continue
+		}
+		before := f.meeting
+		f.meeting.selected, f.meeting.reviewClue, f.meeting.paid = id, "", nil
+		f.hostReply(page, "reply:"+page.Replies[0].ID)
+		if verb == "accept" && f.batchPage(id, "accept") == nil {
+			accepted = append(accepted, id)
+		} else if f.meeting.paid != nil {
+			receipts = append(receipts, f.meeting.paid)
+		} else {
+			f.meeting = before
+		}
+	}
+	if len(accepted) > 0 {
+		f.meeting.selected = accepted[0]
+		f.journalAction("pin:" + accepted[0])
+		f.Progress.Message = fmt.Sprintf("Accepted %d quests", len(accepted))
+	}
+	if len(receipts) > 1 {
+		last := f.meeting.paid
+		var names []string
+		for _, paid := range receipts {
+			line := paid.Quest
+			if paid != last {
+				last.Errand.XP += paid.Errand.XP
+				last.Errand.Gold += paid.Errand.Gold
+				if paid.Errand.Item != "" {
+					line += " · " + paid.Errand.Item
+				}
+			}
+			names = append(names, line)
+		}
+		last.Quest = fmt.Sprintf("%d quests turned in", len(receipts))
+		last.Clue = strings.Join(names, "\n")
+		f.Progress.Message = last.Quest
+	}
+}
+
+func (f *fieldSession) questPage(m questMeeting) *councilCard {
 	site := f.place(m.host)
 	if site.ID == "" || !f.near(site) || f.inBattle() {
 		return nil
@@ -556,6 +645,13 @@ func (f *fieldSession) hostCard() *councilCard {
 
 func (f *fieldSession) hostReply(c *councilCard, action string) {
 	m := &f.meeting
+	for _, batch := range c.Batch {
+		if action == "reply:"+batch.ID {
+			f.replyBatch(batch.ID)
+			return
+		}
+	}
+	c.Batch = nil
 	if id, ok := strings.CutPrefix(action, "reply:topic:"); ok {
 		if slices.ContainsFunc(c.Topics, func(t questTopic) bool { return t.ID == id && t.Status != "done" }) {
 			m.selected = id

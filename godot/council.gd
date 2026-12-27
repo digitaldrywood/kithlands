@@ -92,6 +92,7 @@ func _ready() -> void:
 	sheet.submitted.connect(_submit_sheet)
 	sheet.lead_selected.connect(_choose)
 	sheet.topic_selected.connect(_select_topic)
+	sheet.batch_selected.connect(_submit)
 	sheet.add_child(scroll)
 	sheet.add_child(pledge_rows)
 	_label(pledge_note, 16, RUST)
