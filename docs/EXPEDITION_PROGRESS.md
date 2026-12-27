@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · When the escape route closes
+
+An enemy’s impact time includes the time it takes to leave the circle. When the server stops offering an exit, the HUD now suggests a usable counter or says “No clear route” while the original countdown continues. Manual movement remains available.
+
+On build 26450, [two overlapping attacks](proofs/expedition-counter-route-FKpp6659/plain-overlap.webp) became [an interrupt prompt](proofs/expedition-counter-route-FKpp6659/plain-route-withdrawn.webp) and [a successful Daze](proofs/expedition-counter-route-FKpp6659/plain-countered.webp). The same [opening](proofs/expedition-counter-route-FKpp6659/tall-overlap.webp), [warning](proofs/expedition-counter-route-FKpp6659/tall-route-withdrawn.webp) and [survival](proofs/expedition-counter-route-FKpp6659/tall-countered.webp) passed on emulated portrait touch. The automated input interrupted the Ink moth before its attack could finish the combo. Clicking the earlier arrow still cleared both blasts without damage.
+
+Run `node client/e2e/expedition-party-battle.mjs 26450 --double-circle`, repeat with `--tall` and separately with `--arrow`. Godot headless checks for field_notice_test.gd and field_reticle_test.gd passed. Mac build 26451 passed signature verification and Alden’s opening quest and reload. The [standalone folder](../client/tmp/Kithlands-Browser-8BcIUxxC) passed two Black Flood practice attempts. The matching Android debug APK and host passed package checks and a private host save reload. Physical tablet play and human reaction timing are still open.
+
 ## December 26 · Party quests at camp
 
 Browser build 26448 is live on 19728. The local Apple silicon app at client/tmp/expedition-18768/Kithlands.app uses the matching code at 300c25175. All nine origins passed headless character creation, arrival, first quest and reload with the signed build. The browser campaign reopened a private copy of slot one and the live save files matched their backups after the switch.

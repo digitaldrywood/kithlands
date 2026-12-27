@@ -410,6 +410,12 @@ func _stacked_party(scene: Dictionary, numbers: Node2D) -> void:
 	check(not Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "single routine hit grew an arrow")
 	hud.info.enemies = [{"impact_slots": 1, "remaining": .6}, {"impact_slots": 1, "remaining": .6}]
 	check(Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "simultaneous circles lost their safe exit")
+	var exit: Dictionary = front.dodge_exit
+	front.erase("dodge_exit")
+	check(not Focus.live_escape(hud.info, .1, "0", goal).is_finite(), "withdrawn escape still clickable")
+	var impact: Dictionary = Focus.exposure_marks(scene, area, [])[0]
+	check(not impact.tip.is_finite() and impact.fraction > 0., "withdrawn arrow or missing impact")
+	front.dodge_exit = exit
 	hud.info.enemies[1].impact_slots = 2
 	check(not Focus.exposure_marks(scene, area, [])[0].tip.is_finite(), "another hero's circle triggered an arrow")
 	hud.info.erase("enemies")

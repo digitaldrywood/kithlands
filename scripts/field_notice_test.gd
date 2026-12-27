@@ -57,7 +57,32 @@ func _check_overlaps() -> void:
 		assert(FOCUS.impact_prompt(hud) == "Mira  •  Clear both circles  ·  2.5 m")
 	hud.info.incoming = first
 	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles  ·  2.5 m"))
+	hud.age = .69
+	assert(FOCUS.impact_prompt(hud).ends_with("Clear both circles  ·  2.5 m"))
+	hud.age = .1
 	hero.erase("dodge_exit")
+	assert(FOCUS.impact_prompt(hud) == "Mira  •  [5] Daze")
+	hud.touch = true
+	assert(FOCUS.impact_prompt(hud) == "Mira  •  Tap Daze")
+	hud.foe = second
+	assert(FOCUS.impact_prompt(hud) == "Mira  •  No clear route")
+	hud.foe = first
+	hud.touch = false
+	hud.info.erase("incoming")
+	second.impact_slots = 1
+	assert(FOCUS.impact_prompt(hud) == "Mira  •  [5] Daze")
+	hud.skills[0].counter = false
+	assert(FOCUS.impact_prompt(hud) == "Mira  •  No clear route")
+	hero.impact_guarded = true
+	assert(FOCUS.impact_prompt(hud).ends_with("2.0 m to edge"))
+	hero.chain_lethal = true
+	assert(FOCUS.impact_prompt(hud) == "Mira  •  No clear route")
+	hero.erase("impact_guarded")
+	hero.erase("chain_lethal")
+	hero.erase("impact")
+	second.impact_slots = 2
+	hud.info.incoming = first
+	hud.skills[0].counter = true
 	assert(FOCUS.impact_prompt(hud) == "[5] Daze  •  Move clear")
 	hud.touch = true
 	assert(FOCUS.impact_prompt(hud) == "Tap Daze  •  Move clear")
@@ -182,7 +207,7 @@ func _run() -> void:
 	assert(FOCUS.impact_prompt(hud) == "Protect Mira (Healer)  •  Tap Daze")
 	hud.touch = false
 	hud.info.leader = 2
-	hud.info.party[2].merge({"x": 11., "z": -33.})
+	hud.info.party[2].merge({"x": 11., "z": -33., "dodge_exit": {"x": 11., "z": -30.}})
 	hud.foe.merge({"aoe_x": 11., "aoe_z": -33., "radius": 2.35})
 	hud.skills = []
 	assert(FOCUS.impact_prompt(hud).ends_with("2.4 m to edge"))

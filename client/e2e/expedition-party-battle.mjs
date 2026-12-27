@@ -1670,6 +1670,31 @@ try {
         assert(outside(first.position) && outside(second.position));
         await shot("survived");
         console.log("PASS escaped", walked.walkTo, clear.timers, second.hp[0]);
+      } else {
+        const late = await waitFor((f) => !f.dodgeExit);
+        assert(late.impact > 0 && late.impact < frame.impact);
+        assert.equal(late.leader, frame.leader);
+        assert.deepEqual(late.rings, frame.rings);
+        await waitFor((f) => f !== late);
+        await shot("route-withdrawn");
+        const current = trace.at(-1);
+        assert(current.impact > 0 && !current.dodgeExit);
+        assert.deepEqual(current.rings, late.rings);
+        assert.equal(current.counter, "interrupt");
+        assert.equal(current.focus, "lock_scribe");
+        await useSkill("5");
+        const stopped = await waitFor((f) => f.stunLeft > 0 || !f.chain.hp);
+        assert(stopped.stunLeft > 0 && !stopped.chain.fatal);
+        assert(
+          stopped.hits.some(
+            ([, kind, target]) =>
+              kind === "interrupt" && target === current.focus,
+          ),
+        );
+        const survivor = await waitFor((f) => f.chain.hp < frame.chain.hp);
+        assert(survivor.chain.hp > 0);
+        await shot("countered");
+        console.log("PASS route withdrawn before impact", current.impact);
       }
       assert.deepEqual(errors, []);
       console.log(`PASS · inspect Clear both circles ${distance} m`);

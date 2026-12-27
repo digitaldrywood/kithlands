@@ -598,9 +598,17 @@ static func impact_prompt(hud) -> String:
 		exposed = "Everyone"
 	var threatened := (slots & (1 << int(hud.info.leader))) != 0
 	if threatened:
+		var hero: Dictionary = party[int(hud.info.leader)]
+		var guarded: bool = hero.get("impact_guarded", false) and not hero.get("impact_lethal") and not hero.get("chain_lethal")
+		if hero.get("impact", 0.) > hud.age and not guarded and not hero.has("dodge_exit"):
+			var targets := int(hud.foe.get("exposed_slots", 0))
+			if hud.foe.get("remaining", 0.) > hud.age and (targets & (1 << int(hud.info.leader))):
+				var action := _counter_action(hud, targets)
+				if action:
+					return "%s  •  %s" % [exposed, action]
+			return "%s  •  No clear route" % exposed
 		var circles := leader_circles(hud.info, hud.age)
 		if circles > 1:
-			var hero: Dictionary = party[int(hud.info.leader)]
 			var prompt := "Clear both circles" if circles == 2 else "Clear all circles"
 			if hero.has("dodge_exit") and hero.get("impact", 0.) > hud.age:
 				var exit: Dictionary = hero.dodge_exit
