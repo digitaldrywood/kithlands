@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Fewer dungeon loot stops
+
+Seven ordinary Ninth Lock and Reckoning patrols used to leave coins on every kill. Across 10,000 consecutive wins per enemy on seed 85481, coin drops fell to 2,500 and the total gold stayed the same for each enemy. The Oath collector left 2,823 loot piles including 278 gear pieces. Each of the other six left 2,718 piles including 138 gear pieces, down from 278. The same seed and win sequence were reused for comparison. Short mixed fights can vary. The six creatures use 1.5% gear odds and the collector uses 3%. Existing corpses, contract rewards and bosses are unchanged.
+
+From server run go test ./cmd/mill_preview -count=1 -v -run '^Test(DungeonPatrolLoot|NinthLock.*|Reckoning.*|Tide.*|CorpseOdds|ReturnVoyage|BlackFloodPractice|ExpeditionResumeObjective)$'. Nineteen tests passed across two invocations, including all five voyage routes. The optional drill save was skipped. Go vet on the preview, make validate-data, make balance-sim and nine headless Mac origin checks passed. The full suite runs separately.
+
 ## December 26 · Forepaws first
 
 The wolf used to stop moving while both front paws were still airborne. In the [matched side views](proofs/expedition-paws-BnIMoEif/landing.webp) the original is above and the revised landing below. The shoulders now take the load while the hind legs swing underneath. The [browser fights](proofs/expedition-paws-BnIMoEif/battle.webp) show a Tunnel rush connecting and a Thorn rush missing after a sidestep.

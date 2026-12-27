@@ -55,10 +55,10 @@
   ],
   "gold":165,"xp":185,
   "foes":{
-    "wake_hound":{"name":"Scour hound","model":"wolf","livery":"96b9dc","monster":"wolf","cast":"Foam bite","hp":290,"power":6,"aggro":8,"speed":3.5,"interval":2.2,"respawn":200,"xp":26,"gold":9},
-    "wake_glass":{"name":"Glasswing","model":"bat","livery":"e5b5fa","monster":"mill_bat","cast":"Silver shriek","hp":230,"power":5,"aggro":8,"speed":3.8,"interval":2.1,"respawn":200,"xp":21,"gold":7},
-    "wake_warden":{"name":"Oath collector","model":"goblin","livery":"9ebdae","monster":"goblin","cast":"Chain lash","hp":415,"power":7,"aggro":8,"speed":2.9,"interval":2.4,"respawn":200,"xp":34,"gold":11},
-    "wake_ink":{"name":"Living ink","model":"slime","livery":"d394ea","monster":"slime","cast":"Spilled memory","hp":310,"power":6,"aggro":8,"speed":2.6,"interval":2.35,"respawn":200,"xp":28,"gold":10},
+    "wake_hound":{"ordinaryGearPercent":50,"goldEvery":4,"goldMultiplier":4,"name":"Scour hound","model":"wolf","livery":"96b9dc","monster":"wolf","cast":"Foam bite","hp":290,"power":6,"aggro":8,"speed":3.5,"interval":2.2,"respawn":200,"xp":26,"gold":9},
+    "wake_glass":{"ordinaryGearPercent":50,"goldEvery":4,"goldMultiplier":4,"name":"Glasswing","model":"bat","livery":"e5b5fa","monster":"mill_bat","cast":"Silver shriek","hp":230,"power":5,"aggro":8,"speed":3.8,"interval":2.1,"respawn":200,"xp":21,"gold":7},
+    "wake_warden":{"goldEvery":4,"goldMultiplier":4,"name":"Oath collector","model":"goblin","livery":"9ebdae","monster":"goblin","cast":"Chain lash","hp":415,"power":7,"aggro":8,"speed":2.9,"interval":2.4,"respawn":200,"xp":34,"gold":11},
+    "wake_ink":{"ordinaryGearPercent":50,"goldEvery":4,"goldMultiplier":4,"name":"Living ink","model":"slime","livery":"d394ea","monster":"slime","cast":"Spilled memory","hp":310,"power":6,"aggro":8,"speed":2.6,"interval":2.35,"respawn":200,"xp":28,"gold":10},
     "wake_singer":{"release":"choir","name":"Ilyra, the Empty Choir","model":"boss","livery":"b6daff","monster":"mill_bat","cast":"Choir","hp":1950,"power":8,"aggro":8,"speed":2.8,"interval":2.5,"respawn":200,"xp":104,"gold":58,"boss":true,
       "phases":[
         {"name":"Hush","threshold":100,"windup":2.4,"radius":2.1,"interval":2.5,"power":0,"frequency":3},

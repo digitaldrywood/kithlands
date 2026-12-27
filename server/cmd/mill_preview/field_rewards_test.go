@@ -845,6 +845,50 @@ func TestTempestRepeatRewards(t *testing.T) {
 	}
 }
 
+func TestDungeonPatrolLoot(t *testing.T) {
+	f := fresh(t)
+	f.Seed = 85481
+	seen := map[string]bool{}
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if seen[e.Kind] || !strings.HasPrefix(e.Kind, "lock_") && !strings.HasPrefix(e.Kind, "wake_") || f.elite(e) {
+			continue
+		}
+		seen[e.Kind] = true
+		spec := f.rules.Foes[e.Kind]
+		base := f.rules.Foes[spec.Model]
+		const kills = 10000
+		coins, gold, piles, gear := 0, 0, 0, 0
+		for win := 1; win <= kills; win++ {
+			f.Progress.Wins = win
+			p := lootPile{Gold: f.corpseGold(e, spec)}
+			f.rollCorpse(e, &p)
+			if p.Gold > 0 {
+				coins++
+				gold += p.Gold
+			}
+			if p.Gold > 0 || len(p.Items) > 0 {
+				piles++
+			}
+			for _, item := range p.Items {
+				if item.ID != "potion" {
+					gear++
+				}
+			}
+		}
+		t.Logf("%s level %d per %d kills: %d piles, %d coin drops, %d gold, %d gear", e.Kind, e.Level, kills, piles, coins, gold, gear)
+		if coins != kills/4 || gold != spec.Gold*kills || piles > kills*30/100 {
+			t.Error("unexpected coin or loot frequency", e.Kind)
+		}
+		if base.Name == "" || base.OrdinaryGearPercent != spec.OrdinaryGearPercent {
+			t.Error("gear rate differs from", spec.Model, e.Kind)
+		}
+	}
+	if len(seen) < 7 {
+		t.Fatal("missing patrols", seen)
+	}
+}
+
 func TestCorpseOdds(t *testing.T) {
 	f := fresh(t)
 	f.Seed = 85481
