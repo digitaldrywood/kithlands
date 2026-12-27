@@ -4,6 +4,7 @@ extends Panel
 signal preview_recruit(id: String)
 signal review_join(id: String)
 signal review_bond(id: String)
+signal preview_quest(id: String)
 signal manual
 signal dismiss
 signal inspect_gear(id: String)
@@ -14,6 +15,7 @@ var candidates: Array[Button] = [Button.new(), Button.new()]
 var join_review := Button.new()
 var bond_review := Button.new()
 var bond_id := ""
+var party_quest_id := ""
 var movement_mode := 0
 var orders := Button.new()
 var plans := {}
@@ -113,7 +115,11 @@ func _ready() -> void:
 	bond_review.add_theme_font_size_override("font_size", 15)
 	bond_review.hide()
 	bond_review.pressed.connect(func():
-		if visible and bond_review.visible and bond_id:
+		if not visible or not bond_review.visible:
+			return
+		if party_quest_id:
+			preview_quest.emit(party_quest_id)
+		elif bond_id:
 			review_bond.emit(bond_id)
 	)
 	gear.text = "Inspect gear"
@@ -253,12 +259,17 @@ func _recruitment(info: Dictionary) -> void:
 		return
 
 
-func _bond(info: Dictionary, joined: Dictionary) -> void:
-	var quest := {}
-	if joined.get("active") and joined.get("visit_open") and info.get("quests") and not (info.get("story") and info.story.get("id")):
-		quest = preload("res://field_journal.gd").current_bond(info.quests, joined.id)
-	bond_id = quest.get("id", "")
-	bond_review.visible = not bond_id.is_empty()
+func _welcome_quest(info: Dictionary, joined: Dictionary, tracked: Dictionary) -> void:
+	var party := {}
+	var bond := {}
+	if joined.get("active") and info.get("quests") and not (info.get("story") and info.story.get("id")):
+		if info.party.size() == 3 and not info.get("hide_objective"):
+			party = preload("res://field_journal.gd").party_alternative(info.quests, tracked)
+		if not party and joined.get("visit_open"):
+			bond = preload("res://field_journal.gd").current_bond(info.quests, joined.id)
+	party_quest_id = party.get("id", "")
+	bond_id = bond.get("id", "")
+	bond_review.visible = not bond_id.is_empty() or not party_quest_id.is_empty()
 	title.visible = not bond_review.visible
 	var shift := 22 if bond_review.visible else 0
 	size.y = 136 + shift
@@ -267,9 +278,11 @@ func _bond(info: Dictionary, joined: Dictionary) -> void:
 	text.position.y = 34 + shift
 	for button in [gear, help, skip]:
 		button.position.y = 84 + shift
-	if bond_review.visible:
-		var task: String = quest.objective if quest.get("offer") else quest.name
-		bond_review.text = "%s joined   ·   Lv %d quest  ›\n%s" % [joined.name, quest.level, task]
+	if party:
+		bond_review.text = "%s joined  ·  Lv %d party quest  ›\n%s" % [joined.name, party.level, party.name]
+	elif bond:
+		var task: String = bond.objective if bond.get("offer") else bond.name
+		bond_review.text = "%s joined   ·   Lv %d quest  ›\n%s" % [joined.name, bond.level, task]
 
 
 func refresh(hud, at: Vector2) -> void:
@@ -285,7 +298,7 @@ func refresh(hud, at: Vector2) -> void:
 		choice.hide()
 	handoff.hide()
 	join_review.hide()
-	_bond(hud.info, joined)
+	_welcome_quest(hud.info, joined, hud.tracked)
 	if joined.get("active"):
 		_handoff(hud.info, hud.touch)
 	else:

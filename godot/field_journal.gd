@@ -879,6 +879,14 @@ static func _connections(book, entry: Dictionary, lines: PackedStringArray) -> v
 		)
 
 
+static func party_alternative(quests: Array, tracked: Dictionary) -> Dictionary:
+	if tracked.get("alternate_quest"):
+		for entry in quests:
+			if entry.get("id") == tracked.alternate_quest.id and entry.get("recommended") and entry.get("offer") and entry.level > tracked.level:
+				return entry
+	return {}
+
+
 static func current_bond(quests: Array, hero: String) -> Dictionary:
 	for q in quests:
 		if q.get("companion") == hero and not q.done:

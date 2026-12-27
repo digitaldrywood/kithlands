@@ -288,6 +288,25 @@ func _check_openings() -> void:
 	assert(steps.bond_review.visible and "Lv 4" in steps.bond_review.text and "Miner Linn" in steps.bond_review.text)
 	assert(steps.bond_review.get_rect().end.y < steps.orders.position.y)
 	steps.bond_review.pressed.emit()
+	var previews := []
+	steps.preview_quest.connect(func(id): previews.append(id))
+	hud.info.party.append({"hero_id":"mira", "name":"Mira", "role":"Healer"})
+	hud.info.pinned = "letter"
+	var old_track := hud.tracked
+	hud.tracked = {"id":"letter", "level":1, "alternate_quest":{"id":"ferry"}}
+	hud.info.quests.push_front({"id":"ferry", "offer":true, "recommended":true, "level":3, "name":"Two bells at the landing"})
+	steps.refresh(hud, Vector2.ZERO)
+	assert(steps.bond_review.visible and "Lv 3 party quest" in steps.bond_review.text and "Two bells" in steps.bond_review.text)
+	assert(steps.bond_review.get_rect().end.y < steps.orders.position.y)
+	steps.bond_review.pressed.emit()
+	assert(previews == ["ferry"] and leads == ["bond_brin_0"] and hud.info.pinned == "letter")
+	hud.info.quests[0].offer = false
+	steps.refresh(hud, Vector2.ZERO)
+	assert(not steps.party_quest_id and steps.bond_id == "bond_brin_0")
+	hud.info.party.pop_back()
+	hud.tracked = old_track
+	hud.info.quests.pop_front()
+	hud.info.erase("pinned")
 	hud.info.story.id = "solo"
 	steps.refresh(hud, Vector2.ZERO)
 	assert(not steps.bond_review.visible)

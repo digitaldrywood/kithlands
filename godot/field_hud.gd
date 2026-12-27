@@ -352,6 +352,7 @@ func _ready() -> void:
 	sheet.add_child(steps)
 	steps.select_member.connect(select_member.emit)
 	steps.preview_recruit.connect(review_recruit.emit)
+	steps.preview_quest.connect(route.preview_quest.emit)
 	steps.manual.connect(
 		func():
 			if steps.recruit_id:

@@ -286,10 +286,9 @@ func _context_action(hud) -> String:
 			return "use:" + option.id
 	if choice and hud.sites.has(choice):
 		return "map:" + choice
-	if hud.tracked.get("alternate_quest"):
-		for entry in hud.info.get("quests", []):
-			if entry.id == hud.tracked.alternate_quest.id and entry.get("recommended") and entry.get("offer") and entry.level > hud.tracked.level:
-				return "chapter:" + entry.id
+	var party := Journal.party_alternative(hud.info.get("quests", []), hud.tracked)
+	if party:
+		return "chapter:" + party.id
 	return ""
 
 
