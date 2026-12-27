@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Warden visits and travel
+
+[Warden Elin](proofs/expedition-quest-batch-zEo3VP61/replies.webp) accepts both offers and pays both ready quests in separate browser fixtures. Run `node client/e2e/expedition-council.mjs 26514 alden --keyboard --accept-all` and repeat with `--turn-in-all`. The server rechecks each topic against the speaker and current inventory. TestValeBatchReplies covers distance, extra IDs, stale replies and combined rewards.
+
+[Direction and destination](proofs/expedition-quest-batch-zEo3VP61/navigation.webp) shows the same location in the HUD and atlas. [Standing turn](proofs/expedition-quest-batch-zEo3VP61/turn.webp) compares the old turn above the revised lower step in Chrome. The stride test covers eight walking ancestries at 30, 60 and 120 Hz.
+
+[Mac travel measurements](proofs/expedition-quest-batch-zEo3VP61/travel.csv) come from separate embedded Metal runs at a 60 FPS cap with nine five-second samples per build. The recorded viewport was 1280×720. Build 26515 used full 3D detail. Build 26516 used 85% with a shorter polling interval during manual movement. Median regional FPS went from 57.4 to 60 and median regional p95 movement update gaps fell from 113.8 to 69.0 ms. Median regional p95 frame time went from 23.55 to 24.05 ms. Background load varied. The samples do not establish smoother display pacing. The signed 26517 app passed headless hero creation and reload.
+
 ## December 27 · Character, Bags and Crafting
 
 [Before and after](proofs/expedition-wardrobe-E2uQslpo/menus.webp) shows the same party with Character (C or I), Bags (B) and Crafting (K). [Portrait layouts](proofs/expedition-wardrobe-E2uQslpo/portrait.webp) include Party (O). [Helmet comparison](proofs/expedition-wardrobe-E2uQslpo/helm.webp) shows the empty slot, preview, equipped item and removal through Bags.

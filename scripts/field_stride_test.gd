@@ -396,12 +396,16 @@ func first_turn(id: String, hz: int, side: float) -> void:
 	var previous := {}
 	var slip := 0.
 	var unsupported := 0
+	var hip_range := Vector2(INF, -INF)
 	var start := hero.position
 	for frame in hz * 2:
 		var elapsed := frame * dt
 		if elapsed >= .25 and elapsed < 1.25:
 			hero.manual_heading = Vector3.RIGHT.rotated(Vector3.UP, (elapsed - .25) * 2.4 * side)
 		hero._process(dt)
+		var hips: Vector3 = hero.bones.get_bone_global_pose(hero.bones._ids.Traveler) * (Vector3.UP * hero.bones._hip)
+		hip_range.x = minf(hip_range.x, hips.y)
+		hip_range.y = maxf(hip_range.y, hips.y)
 		var low := INF
 		for i in 2:
 			var leg: Dictionary = hero.bones._legs[i]
@@ -418,7 +422,9 @@ func first_turn(id: String, hz: int, side: float) -> void:
 		if low > .12:
 			unsupported += 1
 	var label := "%s %d Hz %+.0f first turn" % [id, hz, side]
-	print(label, " ankle peaks ", peaks, " unsupported ", unsupported, " slip ", slip)
+	print(label, " ankle peaks ", peaks, " hip travel ", hip_range.y - hip_range.x, " unsupported ", unsupported, " slip ", slip)
+	check(maxf(peaks.x, peaks.y) < .16, label + " raised the knees too high")
+	check(hip_range.y - hip_range.x < .016, label + " bounced the hips")
 	check(slip < .006, label + " sliding ankle")
 	check(minf(peaks.x, peaks.y) > .145, label + " dragged a foot")
 	check(unsupported == 0 and hero.position == start, label + " lost support")
@@ -746,6 +752,13 @@ func brake_turn(id: String, rate: int, side: float, delay: int, packets: int, an
 
 
 func run() -> void:
+	if "--first-turn" in OS.get_cmdline_user_args():
+		for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
+			for rate in [30, 60, 120]:
+				first_turn(founder, rate, 1.)
+				first_turn(founder, rate, -1.)
+		quit(int(failed))
+		return
 	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
 		for rate in [30, 60, 120]:
 			brisk_start(founder, rate)

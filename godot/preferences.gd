@@ -224,7 +224,7 @@ func _defaults() -> void:
 	for key in buttons:
 		values[key] = 100 if key in MIX else 0
 	values.graphics = Graphics.recommended()
-	if OS.has_feature("android"):
+	if OS.has_feature("android") or OS.has_feature("macos"):
 		# Render 28% fewer 3D pixels at first launch. Saved preferences win.
 		values.resolution = 1
 	values.map_opacity = 3

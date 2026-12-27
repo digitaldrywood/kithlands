@@ -122,6 +122,7 @@ var _rest_pose := Vector3.ZERO
 var _travel_pose := Vector3.ZERO
 var _at_ease := 0.
 var _pivot_weight := 0.
+var _stationary_steer := false
 var _replant := false
 var _pivot_rate := 0.
 var _stopping := 1.
@@ -845,7 +846,15 @@ func _pace(dt: float, motion: float) -> void:
 			_pivot_height = _legs[int(_pivot_side > 0.)].last_goal.y
 			_pivot_rate = 4.9 if job.turning else clampf(absf(yaw) / maxf(dt, .001) * .61, 3.0, 4.9)
 			_pivot_step = minf(.5, dt * _pivot_rate)
-			_pivot_weight = clampf(absf(_pivot_angle) * 1.5, .47, 1.)
+			_stationary_steer = (
+				(steering or (_replant and _stationary_steer))
+				and not _flight and _stopping >= SETTLE_TIME and not job.turning
+			)
+			if _stationary_steer:
+				var turn_speed := absf(yaw) / maxf(dt, .001)
+				_pivot_weight = clampf(.12 * turn_speed + .20 * absf(_pivot_angle), .22, .36)
+			else:
+				_pivot_weight = clampf(absf(_pivot_angle) * 1.5, .47, 1.)
 			_replant = false
 		if _pivot_step < .5:
 			_pivot_angle = 0.
@@ -1009,6 +1018,8 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	var step_start := 0. if opening else .50
 	var pivot_phase := clampf((_pivot_step - step_start) * 2., .0, 1.)
 	var shuffle := sin(PI * pivot_phase)
+	if _stationary_steer:
+		shuffle *= 1. + .72 * (1. - shuffle)
 	shuffle *= (1. - _plant) * _pivot_weight * (1. - pace) * (1. - _work) * (1. - fallen)
 	if leap and not riding and _flight and leap.flight > .65 and not leg.fixed:
 		var lead := smoothstep(.68, .97, t) if t > .5 else 1. - smoothstep(.09, .29, t)
@@ -1644,13 +1655,17 @@ func animate(
 		var swivel := sin(TAU * _pivot_step) * _pivot_side * _pivot_weight * balance * (1. - _move)
 		if strike_turn:
 			swivel = sin(PI * _strike_step_phase) * signf(strike_turn) * balance
+		var dip := absf(swivel)
+		if _stationary_steer and not strike_turn:
+			dip = swivel * swivel
+			swivel *= .32
 		var catch := sin(PI * minf(1., _stopping / .32)) * _deceleration * balance
 		var support_side := 1. if _landing_leg == 0 else -1.
 		var transfer := support_side * sin(TAU * minf(1., _stopping / .334)) * catch
 		offset.x += (.052 + .013 * _heft) * (transfer - swivel)
-		offset.y -= (.059 + .046 * _heft) * catch + .033 * absf(swivel)
+		offset.y -= (.059 + .046 * _heft) * catch + .033 * dip
 		offset.z -= (.04 + .035 * _heft) * catch
-		lean += .145 * catch + .068 * absf(swivel)
+		lean += .145 * catch + .068 * dip
 		twist -= .204 * swivel
 		roll += .078 * (swivel - transfer)
 	offset += Vector3(-.054, -.078, -.129) * coil

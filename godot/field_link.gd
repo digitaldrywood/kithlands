@@ -176,6 +176,8 @@ func _send(direction: Vector2) -> void:
 	payload.dz = direction.y
 	in_flight = true
 	delay = POLL_INTERVAL if orders.is_empty() else 0.0
+	if OS.has_feature("macos") and not direction.is_zero_approx():
+		delay = minf(delay, .064)
 	var version := "2"
 	if initialized and not _tags.is_empty():
 		version += "/" + "/".join(_tags)
