@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Returning to basic attacks
+
+The basic campaign comparison used active controls on the Archivist retry and mistakenly kept them for the final 39 encounters. This affected the test harness only. The corrected [seed 2048 run](proofs/expedition-restart-p11RqDzQ/basic.csv) recorded 285 basic tank attacks after the retry. Total combat time rose from 1,151.9 to 1,258.4 seconds. The party still had nine knockdowns over 202 encounters and four equipment drops over 135 combat wins. The final contracts cost time but caused no further knockdowns.
+
+From server, run KITHLANDS_CAMPAIGN_PRESSURE=1 go test ./cmd/mill_preview -run '^TestFieldCampaignPressure$/^basic$|^TestCampaignResumesPressureAfterRescue$' -count=1 -v. This measures companion assistance with basic attacks. It cannot measure how easy it is for a person to react to a warning.
+
 ## December 27 · Preparing the saved homeland
 
 Build 26455 prepares the current homeland even when the leader is a visitor. The browser prepares 269 graphics programs for Fenn, 264 for Rook and 207 shared programs elsewhere. Both specific lists matched separate captures in source and order. The archive shares 321 unique programs and weighs 130,113 bytes compressed, 1,385,112 decoded. Reloads used local samples and skipped the archive.
@@ -40,7 +46,7 @@ The [camp card](proofs/expedition-ambush-zwz5OA0d/camp.webp) previews [Two bells
 
 ## December 26 · Earning and wearing boss rewards
 
-The [new campaign runs](proofs/expedition-ambush-zwz5OA0d/campaign.csv) on seed 2048 revisit inventory after both vaults and each contract. With active tank control the party used both boss drops and 14 of 18 contract pieces. Across 196 encounters they had no knockdowns and stayed at or above 45% HP. They found four dropped equipment pieces across 132 combat wins. Rewards from quests, contracts and chests are counted separately. These are automated choices and one seed.
+For the final 39 encounters of the basic run use the [corrected comparison](#december-27--returning-to-basic-attacks). The [original campaign runs](proofs/expedition-ambush-zwz5OA0d/campaign.csv) on seed 2048 revisit inventory after both vaults and each contract. With active tank control the party used both boss drops and 14 of 18 contract pieces. Across 196 encounters they had no knockdowns and stayed at or above 45% HP. They found four dropped equipment pieces across 132 combat wins. Rewards from quests, contracts and chests are counted separately. These are automated choices and one seed.
 
 The Archivist’s consecutive unguarded hits now suppress healing, and Memory drain and Undertow hit harder inside their warnings. The party skipping counters wiped there and recovered with counters, ending with three knockdowns over 193 encounters. Basic attacks with automatic companions led to wipes at Slate, Vesper and the Archivist, nine knockdowns over 202 encounters. Each comparison allows recovery after a wipe. No change to starter enemy damage or the number of loot rolls.
 

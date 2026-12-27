@@ -1944,6 +1944,36 @@ func (p *pilgrimage) campaignContract(id string) {
 	p.refit()
 }
 
+func TestCampaignResumesPressureAfterRescue(t *testing.T) {
+	for _, mode := range []string{"basic", "uncountered"} {
+		t.Run(mode, func(t *testing.T) {
+			c := campaign{t: t, f: &fieldSession{graveyards: true}, wipes: 3}
+			c.resumeAfterRescue(mode, 2)
+			if c.companionsOnly != (mode == "basic") || c.skipCounters != (mode == "uncountered") || c.f.graveyards {
+				t.Fatalf("after rescue: basic=%t skip counters=%t graveyards=%t", c.companionsOnly, c.skipCounters, c.f.graveyards)
+			}
+		})
+	}
+}
+
+func (c *campaign) resumeAfterRescue(mode string, beforeRescue int) {
+	switch mode {
+	case "basic":
+		if c.wipes != beforeRescue+1 || c.companionsOnly {
+			c.fail("expected one defeat and a successful return")
+		}
+		c.companionsOnly = true
+	case "uncountered":
+		if c.wipes != beforeRescue+1 || c.skipCounters {
+			c.fail("expected an uncountered Archivist defeat and a successful retry")
+		}
+		c.skipCounters = true
+	default:
+		return
+	}
+	c.f.graveyards = false
+}
+
 func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	if testing.Short() {
 		t.Skip("full campaign")
@@ -2155,18 +2185,10 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	if relaxed && mode == "" && c.wipes != beforeRescue {
 		c.fail("equipped party wiped on the rescue")
 	}
-	if mode == "basic" && (c.wipes != beforeRescue+1 || c.companionsOnly) {
-		c.fail("expected one defeat and a successful return")
-	}
-	if mode == "uncountered" {
-		if c.wipes != beforeRescue+1 || c.skipCounters {
-			c.fail("expected an uncountered Archivist defeat and a successful retry")
-		}
-		c.skipCounters = true
-		c.f.graveyards = false
-	}
+	c.resumeAfterRescue(mode, beforeRescue)
 	f = c.f
 	if !c.relaxed {
+		basicsBefore := c.tankBasics
 		for _, h := range f.heroes {
 			c.visit("camp")
 			c.turn("swap:" + h.ID)
@@ -2174,6 +2196,12 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 			if f.Marks["contract:"+h.ID] != 2 {
 				c.fail("repeat failed " + h.ID)
 			}
+		}
+		if mode == "basic" {
+			if !c.companionsOnly || c.tankBasics == basicsBefore {
+				c.fail("expected basic attacks on second contracts")
+			}
+			t.Logf("Second contracts: %d tank basic attacks after the Archivist retry", c.tankBasics-basicsBefore)
 		}
 		c.report("All second contracts")
 	}

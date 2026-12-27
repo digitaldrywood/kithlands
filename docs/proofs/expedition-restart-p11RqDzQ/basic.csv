@@ -1,0 +1,112 @@
+run,observation
+basic,"Founding party 306.3s / 45.8s combat, 9 encounters, 207 actions, 795m walked, level 3 (71 XP), minimum HP 68%, 0 downs, 41 gold, 0 aftershocks (0 hits)"
+basic,"Founding party cumulative totals: 9 combat wins, 4 piles across all sources, 3 coins only, 0 gear dropped"
+basic,"Founding party cumulative nearby pickups: 2 piles, 21 gold, gear (ordinary 0, elite 0, boss 0, other 0), potions (picked up 0, carried 2)"
+basic,"Founding party cumulative gear: 3 acquired, 0 upgrades equipped, 0 chests opened. Acquired/equipped by source: heirloom 3/0"
+basic,"HANDOFF letter 12 XP 11 gold """""
+basic,"HANDOFF watch 16 XP 12 gold ""hands"""
+basic,"HANDOFF soup 14 XP 17 gold """""
+basic,"FIRST DOWN hero=alden encounter=17 elapsed=449.5s location={27.865183649503322 -36.91893991036975} objective=""Watch enemy casts • Move clear of marked ground"" target=""mine"""
+basic,Upgrade after 506.4s from craft: alden equipped Stonecut edge of the Oak in main_hand
+basic,"HANDOFF brew 18 XP 20 gold """""
+basic,Opened abbey at 620.2s: [+6 gold Wild sage ×2]
+basic,Opened cache at 627.5s: [+6 gold Coppercap ×2]
+basic,"HANDOFF nettle 22 XP 19 gold ""neck"""
+basic,"WIPE encounter=27 elapsed=748.6s location={24.25027241093846 -33.582363302727224} objective=""Watch enemy casts • Move clear of marked ground"" target=""slate"""
+basic,"HANDOFF mine 40 XP 28 gold """""
+basic,"HANDOFF smith 20 XP 30 gold """""
+basic,Upgrade after 809.4s from heirloom: rook equipped Smoldering eye of the Oak in charm
+basic,Upgrade after 810.3s from quest: rook equipped Ashwing Starfall pendant of the Oak in neck
+basic,Upgrade after 811.2s from heirloom: alden equipped Weirguard Ferry seal of the Minnow in ring_1
+basic,Upgrade after 812.1s from heirloom: mira equipped Moondrop Pearl strand of the Oak in neck
+basic,Upgrade after 813.0s from quest: alden equipped Weirguard Gripping gauntlets of the Kingfisher in hands
+basic,"Valley trades 813.8s / 200.3s combat, 32 encounters, 358 actions, 2013m walked, level 6 (358 XP), minimum HP 0%, 3 downs, 141 gold, 0 aftershocks (0 hits)"
+basic,"Valley trades cumulative totals: 34 combat wins, 10 piles across all sources, 6 coins only, 0 gear dropped"
+basic,"Valley trades cumulative nearby pickups: 4 piles, 27 gold, gear (ordinary 0, elite 0, boss 0, other 0), potions (picked up 0, carried 3)"
+basic,"Valley trades cumulative gear: 6 acquired, 6 upgrades equipped, 2 chests opened. Acquired/equipped by source: craft 1/1, heirloom 3/3, quest 2/2"
+basic,Opened strongbox at 876.0s: [+18 gold Linden crook of the Kingfisher]
+basic,Opened reliquary at 917.5s: [+18 gold Lantern vestment of the Minnow]
+basic,"HANDOFF bells 27 XP 25 gold ""off_hand"""
+basic,Upgrade after 964.5s from chest: mira equipped Lantern vestment of the Minnow in body
+basic,Upgrade after 965.4s from quest: mira equipped Moondrop Tide codex of the Minnow in off_hand
+basic,Upgrade after 966.3s from chest: mira equipped Linden crook of the Kingfisher in main_hand
+basic,Equipped Belfry party survived with tank at 1% minimum health
+basic,"Belfry 1069.5s / 285.7s combat, 50 encounters, 403 actions, 2694m walked, level 7 (590 XP), minimum HP 0%, 3 downs, 202 gold, 0 aftershocks (0 hits)"
+basic,"Belfry cumulative totals: 58 combat wins, 16 piles across all sources, 10 coins only, 1 gear dropped"
+basic,"Belfry cumulative nearby pickups: 4 piles, 27 gold, gear (ordinary 0, elite 0, boss 0, other 0), potions (picked up 0, carried 3)"
+basic,"Belfry cumulative gear: 9 acquired, 9 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, craft 1/1, heirloom 3/3, quest 3/3"
+basic,"HANDOFF cache 28 XP 45 gold ""head"""
+basic,"HANDOFF orchard 27 XP 32 gold ""shoulders"""
+basic,Upgrade after 1132.0s from quest: alden equipped Weirguard Mantle guards of the Minnow in shoulders
+basic,Upgrade after 1132.9s from pickup: rook equipped Ashwing Kindling sash of the Minnow in waist
+basic,Upgrade after 1133.8s from quest: alden equipped Weirguard Watch helm of the Heron in head
+basic,"WIPE encounter=54 elapsed=1205.5s location={356.9123835957348 -38.122104847925726} objective=""Watch enemy casts • Move clear of marked ground"" target=""vault_hound"""
+basic,"vault_hound final hit Vesper, Keeper of the Orchard (""Snap of winter"") for 12 on Mira, boss HP 61/1777"
+basic,"Reclaimed at vault_hound 1205.5s / 354.3s combat, 54 encounters, 438 actions, 2948m walked, level 7 (661 XP), minimum HP 0%, 6 downs, 339 gold, 0 aftershocks (0 hits)"
+basic,"Reclaimed at vault_hound cumulative totals: 61 combat wins, 16 piles across all sources, 10 coins only, 1 gear dropped"
+basic,"Reclaimed at vault_hound cumulative nearby pickups: 5 piles, 87 gold, gear (ordinary 0, elite 0, boss 1, other 0), potions (picked up 0, carried 3)"
+basic,"Reclaimed at vault_hound cumulative gear: 12 acquired, 12 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, craft 1/1, heirloom 3/3, pickup 1/1, quest 5/5"
+basic,"HANDOFF vesper 48 XP 68 gold ""body"""
+basic,Upgrade after 1232.1s from quest: alden equipped Bracken mail of the Kingfisher in body
+basic,Upgrade after 1233.0s from pickup: mira equipped Springtide seal of the Fox in charm
+basic,"Amber Court 1233.8s / 374.1s combat, 55 encounters, 462 actions, 2962m walked, level 8 (757 XP), minimum HP 0%, 6 downs, 475 gold, 0 aftershocks (0 hits)"
+basic,"Amber Court cumulative totals: 62 combat wins, 17 piles across all sources, 10 coins only, 2 gear dropped"
+basic,"Amber Court cumulative nearby pickups: 6 piles, 155 gold, gear (ordinary 0, elite 0, boss 2, other 0), potions (picked up 0, carried 3)"
+basic,"Amber Court cumulative gear: 14 acquired, 14 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, craft 1/1, heirloom 3/3, pickup 2/2, quest 6/6"
+basic,"HANDOFF queen 54 XP 80 gold ""main_hand"""
+basic,Upgrade after 1250.4s from quest: alden equipped Stonecut edge of the Heron in main_hand
+basic,"HANDOFF cloth 9 XP 18 gold """""
+basic,"HANDOFF passage_roosts 24 XP 19 gold """""
+basic,"HANDOFF waterline 18 XP 14 gold """""
+basic,"HANDOFF drovers 34 XP 21 gold """""
+basic,"HANDOFF levy 55 XP 36 gold ""waist"""
+basic,"HANDOFF night_ferry 21 XP 13 gold """""
+basic,Upgrade after 1677.9s from quest: alden equipped Weirguard Keystone girdle of the Kingfisher in waist
+basic,"Valley patrols 1678.7s / 436.3s combat, 89 encounters, 577 actions, 4294m walked, level 9 (1005 XP), minimum HP 0%, 6 downs, 707 gold, 0 aftershocks (0 hits)"
+basic,"Valley patrols cumulative totals: 100 combat wins, 24 piles across all sources, 15 coins only, 3 gear dropped"
+basic,"Valley patrols cumulative nearby pickups: 8 piles, 193 gold, gear (ordinary 0, elite 0, boss 2, other 0), potions (picked up 0, carried 3)"
+basic,"Valley patrols cumulative gear: 16 acquired, 16 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, craft 1/1, heirloom 3/3, pickup 2/2, quest 8/8"
+basic,"All origins 2253.0s / 542.6s combat, 107 encounters, 973 actions, 5612m walked, level 9 (1035 XP), minimum HP 0%, 6 downs, 828 gold, 0 aftershocks (0 hits)"
+basic,"All origins cumulative totals: 118 combat wins, 31 piles across all sources, 21 coins only, 4 gear dropped"
+basic,"All origins cumulative nearby pickups: 15 piles, 254 gold, gear (ordinary 1, elite 0, boss 2, other 0), potions (picked up 0, carried 3)"
+basic,"All origins cumulative gear: 23 acquired, 16 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, craft 1/1, heirloom 9/3, pickup 3/2, quest 8/8"
+basic,Upgrade after 2255.8s from heirloom: rook equipped Ashwing Gust band of the Kingfisher in ring_1
+basic,Upgrade after 2256.7s from heirloom: mira equipped Moondrop Dew band of the Heron in ring_1
+basic,Upgrade after 2257.6s from heirloom: alden equipped Weirguard Anchor chain of the Fox in neck
+basic,Upgrade after 2258.5s from heirloom: alden equipped Amber sunrise of the Heron in charm
+basic,Upgrade after 2443.1s from contract: rook equipped Starfall branch of the Heron in main_hand
+basic,Upgrade after 2534.6s from contract: brin equipped Bracken mail of the Oak in body
+basic,Upgrade after 2536.4s from pickup: brin equipped Weirguard Mantle guards in shoulders
+basic,Upgrade after 2623.5s from heirloom: kest equipped Ashwing Starfall pendant of the Heron in neck
+basic,Upgrade after 2713.4s from contract: kest equipped Night mantle of the Fox in body
+basic,"Five contracts 2714.2s / 681.1s combat, 130 encounters, 1186 actions, 6640m walked, level 10 (1427 XP), minimum HP 0%, 6 downs, 1078 gold, 3 aftershocks (0 hits)"
+basic,"Five contracts cumulative totals: 118 combat wins, 36 piles across all sources, 21 coins only, 4 gear dropped"
+basic,"Five contracts cumulative nearby pickups: 20 piles, 254 gold, gear (ordinary 1, elite 0, boss 2, other 0), potions (picked up 0, carried 3)"
+basic,"Five contracts cumulative gear: 28 acquired, 25 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, contract 5/3, craft 1/1, heirloom 9/8, pickup 3/3, quest 8/8"
+basic,Upgrade after 2717.0s from contract: fenn equipped Lantern vestment of the Oak in body
+basic,Upgrade after 2717.9s from heirloom: fenn equipped Moondrop Pearl strand of the Heron in neck
+basic,Upgrade after 2806.6s from contract: fenn equipped Springtide seal of the Heron in charm
+basic,Upgrade after 2912.1s from contract: vara equipped Smoldering eye of the Kingfisher in charm
+basic,Upgrade after 3008.7s from contract: oren equipped Linden crook of the Kingfisher in main_hand
+basic,Upgrade after 3012.3s from contract: sol equipped Stonecut edge of the Kingfisher in main_hand
+basic,Upgrade after 3124.0s from contract: sol equipped Amber sunrise of the Oak in charm
+basic,"All first contracts 3144.6s / 816.6s combat, 146 encounters, 1404 actions, 7593m walked, level 11 (1710 XP), minimum HP 0%, 6 downs, 1233 gold, 5 aftershocks (0 hits)"
+basic,"All first contracts cumulative totals: 118 combat wins, 40 piles across all sources, 21 coins only, 4 gear dropped"
+basic,"All first contracts cumulative nearby pickups: 24 piles, 254 gold, gear (ordinary 1, elite 0, boss 2, other 0), potions (picked up 0, carried 3)"
+basic,"All first contracts cumulative gear: 32 acquired, 32 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, contract 9/9, craft 1/1, heirloom 9/9, pickup 3/3, quest 8/8"
+basic,"WIPE encounter=162 elapsed=3540.8s location={478.90167284328294 113.8596191114217} objective=""Defeat the Undertow Archivist"" target=""cf_boss"""
+basic,"Confluence 3578.1s / 941.3s combat, 163 encounters, 1485 actions, 8901m walked, level 11 (1946 XP), minimum HP 0%, 9 downs, 1443 gold, 5 aftershocks (0 hits)"
+basic,"Confluence cumulative totals: 135 combat wins, 46 piles across all sources, 23 coins only, 4 gear dropped"
+basic,"Confluence cumulative nearby pickups: 25 piles, 339 gold, gear (ordinary 1, elite 0, boss 2, other 0), potions (picked up 0, carried 3)"
+basic,"Confluence cumulative gear: 32 acquired, 32 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, contract 9/9, craft 1/1, heirloom 9/9, pickup 3/3, quest 8/8"
+basic,Upgrade after 3976.0s from contract: kest equipped Starfall branch of the Oak in main_hand
+basic,Upgrade after 4070.4s from contract: kest equipped Night mantle of the Minnow in body
+basic,Upgrade after 4275.1s from contract: oren equipped Lantern vestment of the Fox in body
+basic,Upgrade after 4276.0s from contract: oren equipped Springtide seal of the Heron in charm
+basic,Upgrade after 4374.5s from contract: sol equipped Bracken mail of the Heron in body
+basic,Upgrade after 4375.4s from contract: sol equipped Stonecut edge of the Kingfisher in main_hand
+basic,Second contracts: 285 tank basic attacks after the Archivist retry
+basic,"All second contracts 4486.2s / 1258.4s combat, 202 encounters, 1892 actions, 10843m walked, level 12 (2830 XP), minimum HP 0%, 9 downs, 2163 gold, 13 aftershocks (0 hits)"
+basic,"All second contracts cumulative totals: 135 combat wins, 55 piles across all sources, 23 coins only, 4 gear dropped"
+basic,"All second contracts cumulative nearby pickups: 33 piles, 339 gold, gear (ordinary 1, elite 0, boss 2, other 0), potions (picked up 0, carried 3)"
+basic,"All second contracts cumulative gear: 41 acquired, 38 upgrades equipped, 4 chests opened. Acquired/equipped by source: chest 2/2, contract 18/15, craft 1/1, heirloom 9/9, pickup 3/3, quest 8/8"
