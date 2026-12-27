@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · A cotton wick on Android
+
+With the debug APK from 42a4f201f on a headless API 36 tablet I joined Sol, Rook and Mira on a missed supply run. A [portrait tap on the wick](proofs/expedition-android-wick-gIT0Rb7S/step4.webp) at 5 m gave directions without moving the party. The [joystick approach](proofs/expedition-android-wick-gIT0Rb7S/step5.webp) brought up Twist a cotton wick at 2 m. Tapping it [started work](proofs/expedition-android-wick-gIT0Rb7S/step6.webp) and [advanced to the sunstone](proofs/expedition-android-wick-gIT0Rb7S/step7.webp) with one of two materials.
+
+I rotated during a swipe. The old frame stretched while Android resized the surface. The [stick returned to center](proofs/expedition-android-wick-gIT0Rb7S/step9.webp) and the party stopped. I [tapped Mira to lead](proofs/expedition-android-wick-gIT0Rb7S/step10.webp) in the same process. The tracker kept the sunstone. [SurfaceFlinger](proofs/expedition-android-wick-gIT0Rb7S/surface.tsv) recorded 125 intervals averaging 10.05 FPS with a 320.54 ms maximum gap in the settled landscape view. Touch behavior passed in this instance. Frame rate was poor and the host was running concurrent tests. This does not establish performance on a physical device.
+
 ## December 27 · Healing between attacks
 
 At the ferry, Rigging Echo wounds the tank before Bank Rush lands. The HUD and companion AI expected 2 HP left because they missed the wound penalty on Ripple. TestRippleFerryFollowUp now checks the prediction against the attacks, which take the tank from 36 to 17 to zero. With Honeyglass on a blocking tank, the opposite happened. The projection missed the charm heal. TestTrinketFerryWarnings checks seven cases including two blocks, a dodging ally, a lethal first hit and a recharge charm. With one block and Honeyglass the tank went from 20 to 21 to 4. Enemy damage and drop rates are unchanged.
