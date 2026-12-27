@@ -1629,6 +1629,69 @@ func distance_to_floor(p: Vector2, rooms: Array) -> float:
 	return best
 
 
+static func council_entry(id: String, hall: Node3D, finish: Material) -> void:
+	if id not in ["brin", "vara"] or not hall.walls.has("Door"):
+		return
+	var gate := MARKET.new(id + "-entry")
+	if id == "brin":
+		_foundry_gate(gate)
+	else:
+		_archive_vault(gate)
+	var portal := MeshInstance3D.new()
+	portal.mesh = gate.finish()
+	portal.material_override = finish
+	hall.walls.Door.add_child(portal)
+
+
+static func _foundry_gate(gate: MARKET) -> void:
+	for side: float in [-1., 1.]:
+		for x: float in [1.84, 4.14]:
+			var foot := Vector3(side * x, 0., 4.12)
+			gate.slab(foot + Vector3.UP * 1.49, Vector3(.52, 3., .54), "394456")
+			for h: float in [.16, .58, 2.34, 2.79]:
+				gate.slab(foot + Vector3.UP * h, Vector3(.61, .16, .62), "986530")
+				gate.beam(foot + Vector3(0., h, .29), foot + Vector3(0., h, .36), .069, MARKET.BRASS)
+			gate.slab(foot + Vector3(0., 1.46, .28), Vector3(.13, 1.45, .05), MARKET.BRASS)
+			gate.slab(foot + Vector3(0., 1.46, .31), Vector3(.21, .21, .04), "79f5ff", 0., PI / 4.)
+		gate.beam(Vector3(side * 1.84, 1.98, 4.2), Vector3(side * 1.84, 2.98, 5.2), .16, MARKET.BAND, .16, 8)
+	gate.slab(Vector3(0., 2.98, 4.47), Vector3(4.36, .32, 1.46), MARKET.BAND)
+	gate.slab(Vector3(0., 3.13, 4.53), Vector3(4.55, .11, 1.53), MARKET.BRASS)
+	var hub := Vector3(0., 3.38, 5.47)
+	for i in 12:
+		var angle := TAU * i / 12
+		var spoke := Vector3.RIGHT.rotated(Vector3.BACK, angle)
+		gate.slab(hub + spoke * .78, Vector3(.26, .2, .24), "986530", 0., angle)
+		gate.slab(hub + spoke * .63, Vector3(.18, .38, .3), MARKET.BRASS, 0., angle)
+		if i % 2 == 0:
+			gate.beam(hub, hub + spoke * .68, .09, MARKET.BAND)
+	gate.beam(hub - Vector3.BACK * .56, hub + Vector3.BACK * .23, .34, "986530", .34, 8)
+	gate.beam(hub + Vector3.BACK * .22, hub + Vector3.BACK * .3, .23, "79f5ff", .13, 8)
+
+
+static func _archive_vault(gate: MARKET) -> void:
+	for side: float in [-1., 1.]:
+		for x: float in [1.74, 4.13]:
+			var p := Vector3(side * x, 0., 4.19)
+			var height := 4.3 if x < 2. else 3.78
+			gate.beam(p, p + Vector3.UP * height, .26, "7195b6", .11, 8)
+			for h: float in [.24, 2.25, height]:
+				gate.beam(p + Vector3.UP * (h - .16), p + Vector3.UP * h, .17, "bba88c", .29, 8)
+			gate.beam(p + Vector3.UP * height, p + Vector3(side * .32, height + 1.13, .21), .25, "aed5eb", .014, 6)
+		for wing in 3:
+			var last := Vector3(side * 1.74, 1.92, 4.23)
+			for step in range(1, 9):
+				var t := step / 8.
+				var rise := 1.69 * t + (.49 + wing * .48) * t * t
+				var edge := Vector3(side * 1.74 * cos(t * PI / 2.), 1.92 + rise, 4.23 + .94 * t)
+				gate.beam(last, edge, .086, "6d7a9c" if wing == 1 else "accfdf", .092, 6)
+				last = edge
+			var tip := Vector3(side * (2.32 + wing * .44), 3.55 + wing * .43, 4.86)
+			gate.beam(Vector3(side * 1.74, 2.44, 4.25), tip, .165, "aed5eb", .014)
+	gate.beam(Vector3(0., 4.1, 5.17), Vector3(0., 3.24, 5.17), .026, "bba88c")
+	gate.beam(Vector3(0., 3.52, 5.17), Vector3(0., 3.18, 5.17), .024, "79f5ff", .19)
+	gate.beam(Vector3(0., 3.18, 5.17), Vector3(0., 2.78, 5.17), .19, "79f5ff", .012)
+
+
 func landscape(id: String, chapter: Dictionary) -> void:
 	library.StreetLamp = MARKET.street_lamp(id)
 	var styles: Array = BIOMES[id]
@@ -1646,6 +1709,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	_hall = preload("res://council_house.gd").new()
 	_scenery(_hall)
 	_hall.furnish(id, rooms, library, materials)
+	council_entry(id, _hall, materials.Market)
 	_heritage = preload("res://heritage_house.gd").new()
 	_scenery(_heritage)
 	var gallery: Vector2 = _heritage.open(id, chapter, materials)

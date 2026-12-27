@@ -15,9 +15,42 @@ class Plaza:
 
 func _initialize() -> void:
 	var town := Plaza.new()
-	var ok := _inspect(town)
+	var ok := _inspect(town) and _entries(town.materials.Market)
 	town.free()
 	quit(0 if ok else 1)
+
+
+func _entries(finish: Material) -> bool:
+	const Region := preload("res://region.gd")
+	for id in Region.BIOMES:
+		var hall := preload("res://council_house.gd").new()
+		var door := MeshInstance3D.new()
+		hall.add_child(door)
+		hall.walls.Door = door
+		Region.council_entry(id, hall, finish)
+		if id not in ["brin", "vara"]:
+			assert(door.get_child_count() == 0, id)
+			hall.free()
+			continue
+		assert(door.get_child_count() == 1, id)
+		var portal: MeshInstance3D = door.get_child(0)
+		assert(portal.material_override == finish and portal.mesh.get_surface_count() == 1, id)
+		var geom := portal.mesh.surface_get_arrays(0)
+		var indices: PackedInt32Array = geom[Mesh.ARRAY_INDEX]
+		var vertices: PackedVector3Array = geom[Mesh.ARRAY_VERTEX]
+		assert(indices.size() < 6600 and vertices.size() == geom[Mesh.ARRAY_TEX_UV].size(), id)
+		for i in range(0, indices.size(), 3):
+			var bounds := AABB(vertices[indices[i]], Vector3.ZERO)
+			for j in 3:
+				bounds = bounds.expand(vertices[indices[i + j]])
+			assert(bounds.position.z > 3.5, id + " projects into the hall")
+			if bounds.position.y < 2.4:
+				assert(bounds.end.x <= -1.25 or bounds.position.x >= 1.25, id + " obstructs entrance")
+			if bounds.position.y < .1:
+				assert(bounds.end.z <= 4.5, id + " stands on the square")
+		print(id, " entrance triangles ", indices.size() / 3)
+		hall.free()
+	return true
 
 
 func _contacts(id: String, model: MeshInstance3D, plaza: Vector2) -> bool:
