@@ -48,7 +48,67 @@ func _phone_tracker() -> void:
 	hud.free()
 
 
+class MovementProbe extends "res://field_link.gd":
+	var samples: Array[Vector2] = []
+
+	func _send(direction: Vector2) -> void:
+		samples.append(direction)
+
+
+func _touch_movement() -> void:
+	var hud := HUD.new()
+	root.add_child(hud)
+	hud.joystick.size = Vector2.ONE * 144.
+	var probe := MovementProbe.new()
+	probe.initialized = true
+	probe.movement_sent.connect(hud.stick_sent)
+	var press := InputEventScreenTouch.new()
+	press.pressed = true
+	press.position = hud.joystick.size * .5
+	var drag := InputEventScreenDrag.new()
+	drag.position = press.position + Vector2.RIGHT * 50.
+	var release := InputEventScreenTouch.new()
+	hud._move_stick(press)
+	hud._move_stick(drag)
+	hud._move_stick(release)
+	assert(hud.stick == Vector2.ZERO and hud.finger == -1)
+	probe.in_flight = true
+	probe.axis = hud.movement_stick(true)
+	probe._process(3.)
+	assert(probe.samples.is_empty())
+	probe.in_flight = false
+	for i in 2:
+		probe.axis = hud.movement_stick(true)
+		probe._process(.1)
+	assert(probe.samples == [Vector2.RIGHT, Vector2.ZERO])
+	hud._move_stick(press)
+	hud._move_stick(drag)
+	probe.axis = hud.movement_stick(true)
+	probe._process(.1)
+	hud._move_stick(drag)
+	hud._move_stick(release)
+	assert(hud.movement_stick(true) == Vector2.ZERO)
+	for mode in ["cancel", "menu", "focus", "superseded", "center"]:
+		hud._move_stick(press)
+		hud._move_stick(drag)
+		if mode == "center":
+			drag.position = press.position
+			hud._move_stick(drag)
+		release.canceled = mode == "cancel"
+		hud._move_stick(release)
+		if mode == "menu":
+			assert(hud.movement_stick(false) == Vector2.ZERO)
+		if mode == "focus":
+			root.focus_exited.emit()
+		if mode == "superseded":
+			assert(hud.movement_stick(true, true) == Vector2.ZERO)
+		assert(hud.movement_stick(true) == Vector2.ZERO, mode)
+	probe.free()
+	hud.free()
+
+
 func run() -> void:
+	_touch_movement()
 	_phone_tracker()
 	assert(HUD.BAR.countdown(7.01) == "7.1")
 	assert(HUD.BAR.countdown(0.001) == "0.1")
@@ -255,7 +315,7 @@ func run() -> void:
 	hud._refresh_bar()
 	assert(hud._slot_display[0] != prior, "The new patient must replace the old portrait")
 	hud.free()
-	print("Action tip tap, hold, dismissal, unavailable skill and hover passed")
+	print("Touch movement, action tip tap, hold, dismissal, unavailable skill and hover passed")
 	quit()
 
 

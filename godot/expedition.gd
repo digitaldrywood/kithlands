@@ -191,6 +191,8 @@ func _ready() -> void:
 	hud = load("res://field_hud.gd").new()
 	hud.compass = atlas
 	hud.frame_age = link.frame_age
+	link.movement_sent.connect(hud.stick_sent)
+	link.disconnected.connect(hud._release_stick)
 	add_child(hud)
 	# Labels and selection rings live in 3D. Culling them with the HUD
 	# keeps photo mode clean without changing targeting or actor state.
@@ -667,6 +669,8 @@ func _end_look() -> void:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and hud:
+		hud._release_stick()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		gesture_keys.clear()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and OS.has_feature("android"):
@@ -2382,7 +2386,10 @@ func _process(dt: float) -> void:
 			strafe,
 			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
 		)
-	var stick: Vector2 = hud.stick if "stick" in hud else Vector2.ZERO
+	var stick: Vector2 = hud.movement_stick(
+		field_open and not link.menu_open and spirits.stage != "fallen",
+		link.axis != Vector2.ZERO or running_with_mouse or link.intent.has("go") or link.intent.has("talk_place") or link.intent.has("inspect_loot")
+	)
 	if not field_open or spirits.stage == "fallen" or link.axis.y != 0. or running_with_mouse or stick != Vector2.ZERO:
 		auto_run = false
 	if running_with_mouse or auto_run:

@@ -2,6 +2,7 @@ extends HTTPRequest
 ## One request in flight. One-shot inputs are consumed once, never replayed on timeout.
 signal snapshot(data: Dictionary)
 signal disconnected
+signal movement_sent
 signal action_reply(id: String, data: Dictionary)
 const POLL_INTERVAL := .095
 const SECTIONS := ["inventory", "recipes", "roster", "loot"]
@@ -96,6 +97,8 @@ func _process(dt: float) -> void:
 		if moving == sent_movement and axis.distance_squared_to(_sent_axis) < .09:
 			return
 	_send(axis)
+	if not axis.is_zero_approx():
+		movement_sent.emit()
 
 
 # Freeze polling separately from the scene loader. Send just the pending

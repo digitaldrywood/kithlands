@@ -186,6 +186,8 @@ var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile"
 var joystick := Control.new()
 var stick := Vector2.ZERO
 var finger := -1
+var _pending_drag := Vector2.ZERO
+var _stick_sent := false
 var info: Dictionary = {}
 var foe: Dictionary = {}
 var cleared_circle := false
@@ -417,7 +419,22 @@ func _fold() -> void:
 	_layout()
 
 
+func movement_stick(enabled: bool, superseded := false) -> Vector2:
+	if superseded and finger == -1:
+		_pending_drag = Vector2.ZERO
+	if not enabled and (finger != -1 or stick != Vector2.ZERO or _pending_drag != Vector2.ZERO):
+		_release_stick()
+	return stick if stick != Vector2.ZERO else _pending_drag
+
+
+func stick_sent() -> void:
+	_pending_drag = Vector2.ZERO
+	_stick_sent = finger != -1 and stick != Vector2.ZERO
+
+
 func _release_stick() -> void:
+	_pending_drag = Vector2.ZERO
+	_stick_sent = false
 	stick = Vector2.ZERO
 	finger = -1
 	_redraw()
@@ -427,14 +444,23 @@ func _move_stick(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and finger == -1:
 			finger = event.index
+			_pending_drag = Vector2.ZERO
+			_stick_sent = false
 		if event.index != finger:
 			return
-		if not event.pressed or event.canceled:
+		if event.canceled:
 			_release_stick()
+			return
+		if not event.pressed:
+			finger = -1
+			stick = Vector2.ZERO
+			_redraw()
 			return
 	elif event is InputEventScreenDrag:
 		if event.index != finger:
 			return
+	elif event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	elif finger == -1 and event is InputEventMouseButton:
 		if not event.pressed:
 			_release_stick()
@@ -446,6 +472,11 @@ func _move_stick(event: InputEvent) -> void:
 		return
 	var offset: Vector2 = event.position - joystick.size * 0.5
 	stick = offset.limit_length(46.0) / 46.0 if offset.length() > 9 else Vector2.ZERO
+	if event is InputEventScreenDrag:
+		if stick == Vector2.ZERO:
+			_stick_sent = false
+		if not _stick_sent:
+			_pending_drag = stick
 	_redraw()
 
 
