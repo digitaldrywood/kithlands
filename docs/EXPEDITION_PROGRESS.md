@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Light through fading rocks
+
+Reef light stopped moving on rocks and foliage when the camera faded them. The fade pass now uses the same reef weight as the opaque pass. Run godot --headless --path godot --script "$PWD/scripts/field_region_climate_test.gd" for the nine regions, 72 weather samples and transitions. The comparison checks five material pairs along each Confluence crossing in both directions.
+
+The [isolated stone](proofs/expedition-refraction-MFUHnqtL/pixel.gd) uses an empty STUDIO_OUT with the embedded renderer. In [Metal](proofs/expedition-refraction-MFUHnqtL/metal.webp) and [Mac OpenGL](proofs/expedition-refraction-MFUHnqtL/compat.webp), each pair shows the old and new parameters at two and eight seconds. The three faded columns previously had [zero light variation](proofs/expedition-refraction-MFUHnqtL/motion.csv). All now respond while the opaque reference is unchanged. OpenGL here ran locally on Mac. Browser coverage comes from prior location checks.
+
+The [starter regions](proofs/expedition-arrivals-4eFQy804/), [roads](proofs/expedition-roads3213-vbDtfkHN/roads-near.webp), [passes](proofs/expedition-crossings-uJLFNpw5/pass5.webp) and [caverns](proofs/expedition-cavern-p7ZiwK/chrome.webp) share the lighting and surface rules. [Paving](proofs/expedition-stone-WhkSiuwm/clinker.webp), [reef highlights](proofs/expedition-reefstone-3mK2fi2j/final2.csv), [ledge shadows](proofs/expedition-shadows-yvKUYKNB/brin-tuned.webp), [occlusion](proofs/expedition-scenery-9lLqvh5D/chrome.webp) and [mist](proofs/expedition-mist-w5tCoYV3/chrome.webp) cover the remaining review items. Chrome has lighter daytime shadows and warmer reef beams. The lower graphics setting omits mist and bloom.
+
 ## December 26 · Ending a gesture
 
 Rook and Kest now use two more sole contact points. The [81 knockdowns](proofs/expedition-roll-hInNBgmd/roll.csv) had seven interruptions beyond 3 mm before and zero afterward. The worst foot sample in the 324 interruptions was 2.72 mm below grade. The separate 972 whole-body ramp samples reached 3.49 mm. The check covers visible contact with a numerical tolerance, so millimeter intersections remain possible.

@@ -427,6 +427,9 @@ func _skyline(refresh: bool) -> void:
 		for surface in environment.surfaces:
 			if surface.shader == preload("res://region.gdshader"):
 				surface.set_shader_parameter("reef_weight", reef)
+				var fade := surface.next_pass as ShaderMaterial
+				if fade:
+					fade.set_shader_parameter("reef_weight", reef)
 	var skyline := district if not district.is_empty() else active
 	var relief: Vector3 = SKYLINE.get(skyline, Vector3.RIGHT)
 	var tint: Vector3 = RIDGE_TINT.get(skyline, Vector3.ONE)

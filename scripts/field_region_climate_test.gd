@@ -358,7 +358,9 @@ func _check_caverns(climate: Climate) -> void:
 			_check(outside.rotation.is_equal_approx(returned.rotation), "Lost outdoor light after leaving %s" % at)
 
 
-func _check_crossings(climate: Climate, material: ShaderMaterial) -> void:
+func _check_crossings(climate: Climate, materials: Dictionary) -> void:
+	var material: ShaderMaterial = materials.fenn
+	var fading := ["Boulder", "Crown", "Grove", "Thicket", "Cinder"]
 	var districts := ["fenn", "oren", "rook", "brin"]
 	var crossings := [Vector3(720., 0., -80.), Vector3(480., 0., 0.), Vector3(720., 0., 80.)]
 	for scene in ["sun", "moon", "Rain", "Storm"]:
@@ -408,6 +410,13 @@ func _check_crossings(climate: Climate, material: ShaderMaterial) -> void:
 					last_haze = haze
 					var reef := climate.influence("fenn")
 					_check(is_equal_approx(material.get_shader_parameter("reef_weight"), reef), label + "water light")
+					for key in fading:
+						var surface: ShaderMaterial = materials[key]
+						var fade := surface.next_pass as ShaderMaterial
+						var weight: float = surface.get_shader_parameter("reef_weight")
+						if not fade or fade.get_shader_parameter("reef_weight") != weight:
+							_check(false, label + key + " fade loses water light")
+							return
 					_check(climate.environment.shelf.visible == (reef > 0.), label + "shelf visibility")
 					if offset == 0.:
 						for hero in ["fenn", "rook"]:
@@ -1090,7 +1099,7 @@ func _run() -> void:
 	_check(count >= 9 and skies.size() == count and daylight.size() == count, "Missing distinct daylight or horizon")
 	_check(samples == count * 8, "Missed regional weather samples")
 	_check_caverns(climate)
-	_check_crossings(climate, region.materials.fenn)
+	_check_crossings(climate, region.materials)
 	_check_road_crossings(climate, book)
 	_check_streamed_weather(climate, region, book)
 	climate.free()

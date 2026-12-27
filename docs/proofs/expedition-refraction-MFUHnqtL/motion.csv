@@ -1,0 +1,17 @@
+renderer,mode,column,rgb_mae,largest_10pct_differences_mean
+metal,old,1,6.748,26.952
+metal,old,2,0.0,0.0
+metal,old,3,0.0,0.0
+metal,old,4,0.0,0.0
+metal,new,1,6.748,26.952
+metal,new,2,6.81,27.838
+metal,new,3,5.795,23.545
+metal,new,4,3.519,14.213
+compat,old,1,4.045,17.767
+compat,old,2,0.0,0.0
+compat,old,3,0.0,0.0
+compat,old,4,0.0,0.0
+compat,new,1,4.045,17.767
+compat,new,2,4.032,17.974
+compat,new,3,2.994,13.29
+compat,new,4,1.334,5.825
