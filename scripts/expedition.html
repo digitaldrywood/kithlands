@@ -119,9 +119,15 @@ const fieldURL = location.origin + '/step?';
 function packBlocks(response, url) {
     if (response.status !== 200 || !response.body || typeof TransformStream !== 'function' || typeof response.body.pipeThrough !== 'function') return response;
     const size = url === regionURL ? 2 * 1024 * 1024 : 512 * 1024;
+    const total = url === regionURL && !response.headers.has('Content-Encoding') && Number(response.headers.get('Content-Length'));
+    let received = 0;
     let block, used = 0;
     const stream = response.body.pipeThrough(new TransformStream({
         transform(bytes, controller) {
+            if (total && bytes.length < total) {
+                received += bytes.length;
+                landscapeProgress(received, total);
+            }
             for (let offset = 0; offset < bytes.length;) {
                 if (!used) block = new Uint8Array(size);
                 const count = Math.min(size - used, bytes.length - offset);
@@ -136,6 +142,7 @@ function packBlocks(response, url) {
         },
         flush(controller) {
             if (used) controller.enqueue(block.subarray(0, used));
+            if (loadingPacks.delete(url) && !loadingPacks.has(regionURL)) fieldPhase();
         }
     }));
     return new Response(stream, {headers: response.headers, status: response.status});
@@ -146,14 +153,54 @@ const returningPlayer = false;
 const regionHash = '';
 const regionURL = packURL + regionHash + '.zip';
 let pendingRegion;
+const loadingPacks = new Set();
+function fieldPhase() {
+    if (started || !retry.hidden) return;
+    if (loadingPacks.has(regionURL)) {
+        prepare('Loading the landscape…');
+    } else if (loadingPacks.size) {
+        prepare('Preparing your party…');
+    } else {
+        prepare('Drawing the world…');
+    }
+}
+function loadingPack(url) {
+    if (!returningPlayer || started || !retry.hidden) return;
+    const landscape = loadingPacks.has(regionURL);
+    loadingPacks.add(url);
+    if (!landscape) fieldPhase();
+}
+function landscapeProgress(received, total) {
+    if (started || !retry.hidden || !loadingPacks.has(regionURL)) return;
+    if (!Number.isSafeInteger(total) || total < received || total <= 0) return;
+    const label = Math.floor(received * 100 / total) + '%';
+    if (amount.textContent === label) return;
+    meter.setAttribute('aria-label', 'Landscape download');
+    meter.max = total;
+    meter.value = received;
+    amount.textContent = label;
+}
 function regionReader() {
     self.onmessage = async ({data: url}) => {
         try {
             const response = await fetch(url, {priority: 'low'});
             const size = Number(response.headers.get('Content-Length'));
-            if (response.status !== 200 || !(size > 0 && size <= 16 * 1024 * 1024)) throw Error();
-            const buffer = await response.arrayBuffer();
-            if (buffer.byteLength !== size) throw Error();
+            if (response.status !== 200 || response.headers.has('Content-Encoding') || !(size > 0 && size <= 16 * 1024 * 1024)) throw Error();
+            const bytes = new Uint8Array(size);
+            const reader = response.body.getReader();
+            let received = 0, reported = 0;
+            for (;;) {
+                const {done, value} = await reader.read();
+                if (done) break;
+                bytes.set(value, received);
+                received += value.length;
+                if (received - reported >= 256 * 1024 && received < size) {
+                    self.postMessage({received, size});
+                    reported = received;
+                }
+            }
+            if (received !== size) throw Error();
+            const buffer = bytes.buffer;
             const entry = performance.getEntriesByName(url)[0];
             const timing = entry && {
                 name: url, startTime: performance.timeOrigin + entry.startTime,
@@ -191,14 +238,19 @@ function prepareRegion(executable, mainPack) {
         clearTimeout(timer);
         worker?.terminate();
         worker = null;
+        if (resolveDownload && !started && retry.hidden) {
+            prepare(response ? 'Preparing the landscape…' : 'Loading the landscape…');
+        }
         resolveDownload?.(response);
         resolveDownload = null;
     }
     function receive({data}) {
+        if (!worker) return;
         if (data === 'ready') {
             ready = true;
             return;
         }
+        if (data?.received) return landscapeProgress(data.received, data.size);
         if (!data?.buffer) return close();
         if (data.timing) {
             data.timing.startTime -= performance.timeOrigin;
@@ -226,6 +278,7 @@ function prepareRegion(executable, mainPack) {
         if (waiting.size) return;
         observer.disconnect();
         if (!cold || requestedPacks.has(regionURL)) return close();
+        loadingPack(regionURL);
         if (!worker || !ready) {
             close();
             pendingRegion = send(regionURL, {priority: 'low'}).catch(() => null);
@@ -248,6 +301,7 @@ window.fetch = (url, init) => {
         // A second request can follow a corrupt but cacheable HTTP 200.
         const retrying = requestedPacks.has(url);
         requestedPacks.add(url);
+        loadingPack(url);
         if (url === regionURL && pendingRegion) {
             const download = pendingRegion;
             pendingRegion = null;
@@ -412,7 +466,7 @@ function launch() {
                 amount.textContent = Math.floor(current * 100 / total) + '%';
             }
         }).then(() => {
-            if (!started && retry.hidden) prepare('Opening your adventures…');
+            if (!started && retry.hidden && !loadingPacks.size && !requestedPacks.size) prepare('Opening your adventures…');
         }).catch(failed);
         if (returningPlayer && new URLSearchParams(location.search).get('shaderCache') !== 'off') {
             window.kithlandsShaderCache?.start(lookCanvas, executable, mainPack);

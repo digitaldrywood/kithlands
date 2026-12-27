@@ -5,12 +5,35 @@ import { runInNewContext } from "node:vm";
 
 const shell = readFileSync(new URL("expedition.html", import.meta.url), "utf8");
 const loader = shell.slice(shell.indexOf("const send ="), shell.indexOf("const lookCanvas ="));
+const display = shell.slice(shell.indexOf("const arrival ="), shell.indexOf("let slow;"));
 const site = "http://localhost:9000";
 const region = site + "/packs/test.zip";
 
 function load(mode = "ready") {
   let observer, timer, worker, terminated = 0;
   const reads = [], direct = [], deadlines = [];
+  const ui = {
+    message: { textContent: "Opening your adventures…" },
+    retry: { hidden: true },
+    amount: { textContent: "" },
+    download: {
+      setAttribute(name, value) { this[name] = value; },
+      removeAttribute(name) { delete this[name]; },
+    },
+  };
+  let finish;
+  function partial() {
+    const bytes = new Uint8Array(256 * 1024);
+    return new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes);
+        finish = () => {
+          controller.enqueue(bytes);
+          controller.close();
+        };
+      },
+    }), { headers: { "Content-Length": String(2 * bytes.length) } });
+  }
   const wasm = {
     name: site + "/game.wasm",
     transferSize: mode === "cached" ? 0 : 6674931,
@@ -32,6 +55,7 @@ function load(mode = "ready") {
       const fetch = async (url) => {
         reads.push(url);
         if (mode === "offline") throw Error();
+        if (mode === "stream") return partial();
         return new Response("zip", { headers: { "Content-Length": mode === "short" ? "4" : "3" } });
       };
       if (mode !== "slow") runInNewContext(loader.slice(loader.indexOf("function regionReader"), loader.indexOf("function openRegionReader")) + "\nregionReader()", { self, performance, fetch });
@@ -48,8 +72,10 @@ function load(mode = "ready") {
     disconnect() {}
   }
   const env = {
+    document: { getElementById: (id) => ui[id] },
     fetch: async (url, init) => {
       direct.push([url, init.cache]);
+      if (mode === "cached" && url === region) return partial();
       return new Response("normal");
     },
     location: { href: site + "/", origin: site },
@@ -65,9 +91,10 @@ function load(mode = "ready") {
   };
   env.window = env;
   const code = loader.replace("returningPlayer = false", "returningPlayer = " + (mode !== "new")).replace("regionHash = ''", "regionHash = 'test'");
-  runInNewContext(code + '\nprepareRegion("game", "game.pck")', env);
+  runInNewContext(code + display + '\nprepareRegion("game", "game.pck"); window.done = () => { started = true; }', env);
   return {
-    env, direct, reads, deadlines,
+    env, direct, reads, deadlines, ui,
+    finish: () => finish(),
     worker: () => worker,
     terminated: () => terminated,
     core: () => observer?.({ getEntries: () => [wasm] }),
@@ -94,6 +121,61 @@ test("a cold return requests one scene only after both core assets and preserves
   assert.equal(app.env.kithlandsRegionTiming.responseEnd, 280);
   await app.get();
   assert.deepEqual(app.direct, [[region, "reload"]]);
+});
+
+test("cold landscape progress reflects actual bytes and waits for the party before drawing", async () => {
+  const app = load("stream");
+  const { message, download, amount } = app.ui;
+  app.core();
+  await Promise.resolve();
+  app.data();
+  await new Promise(setImmediate);
+  assert.equal(message.textContent, "Loading the landscape…");
+  assert.equal(download.value, 262144);
+  assert.equal(download.max, 524288);
+  assert.equal(amount.textContent, "50%");
+  const party = await app.env.fetch(site + "/packs/hero.zip", { method: "GET" });
+  const result = app.get();
+  assert.equal(amount.textContent, "50%");
+  app.finish();
+  assert.equal((await (await result).arrayBuffer()).byteLength, 524288);
+  assert.equal(message.textContent, "Preparing your party…");
+  assert.equal(amount.textContent, "");
+  assert.equal(download.value, undefined);
+  await party.text();
+  assert.equal(message.textContent, "Drawing the world…");
+  app.env.done();
+  await (await app.get()).text();
+  assert.equal(message.textContent, "Drawing the world…");
+});
+
+test("direct streams report known sizes and leave timeout instructions intact", async () => {
+  const app = load("cached");
+  app.core();
+  app.data();
+  const body = (await app.get()).arrayBuffer();
+  await new Promise(setImmediate);
+  assert.equal(app.ui.amount.textContent, "50%");
+  app.ui.retry.hidden = false;
+  app.ui.message.textContent = "Try again";
+  app.finish();
+  await body;
+  assert.equal(app.ui.message.textContent, "Try again");
+});
+
+test("a failed worker clears stale progress and unknown response sizes stay indeterminate", async () => {
+  const app = load("stream");
+  app.core();
+  await Promise.resolve();
+  app.data();
+  await new Promise(setImmediate);
+  const result = app.get();
+  app.timeout();
+  assert.equal(app.ui.amount.textContent, "");
+  assert.equal(app.ui.download.value, undefined);
+  app.finish();
+  assert.equal(await (await result).text(), "normal");
+  assert.equal(app.ui.message.textContent, "Drawing the world…");
 });
 
 test("blocked, unavailable, stalled or failed readers always fall back to the original request", async () => {
