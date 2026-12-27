@@ -89,6 +89,7 @@ type questOrderHistory struct {
 }
 
 type pairedVictory struct {
+	AlternatePartner                    string
 	Approach, ApproachHint              string
 	SpreadHint, SpreadReady             string
 	Preview, Objective, Finish, Success string
@@ -101,6 +102,9 @@ func (p pairedVictory) valid(q questDef) bool {
 		return false
 	}
 	if len(q.Patrols) != 2 || q.Goal <= 2 || p.Preview == "" || p.Objective == "" || p.Finish == "" || p.Success == "" {
+		return false
+	}
+	if p.AlternatePartner != "" && (q.Goal < 4 || slices.Contains(q.Patrols, p.AlternatePartner) || p.Approach != "") {
 		return false
 	}
 	return p.ReturnNote != "" && p.ReadyLine != "" && p.Coda != "" && (p.EvidenceReady != "") == (q.Evidence != nil) && (p.EvidenceCoda != "") == (q.Evidence != nil)
@@ -534,6 +538,12 @@ func (f *fieldSession) validDestination(q questDef) bool {
 			return false
 		}
 		group := f.world.Patrols[index].Group
+		if pair := q.PairedVictory; i == 1 && pair != nil && pair.AlternatePartner != "" {
+			partner, ally := f.liveFoe(pair.AlternatePartner)
+			if ally == nil || group == "" || f.world.Patrols[partner].Group != group {
+				return false
+			}
+		}
 		if q.Event != "kill:"+e.Kind && (group == "" || q.Event != "kill:group:"+group) {
 			return false
 		}
@@ -793,21 +803,35 @@ func (f *fieldSession) patrolObjective(q questDef) string {
 	text := lines[0] + "\n" + lines[1]
 	if pair := q.PairedVictory; pair != nil {
 		if f.Marks["paired:"+q.ID] > 0 {
+			if pair.AlternatePartner != "" {
+				return lines[0] + "\n" + pair.Success
+			}
 			return pair.Success
 		}
-		if f.progress(q) < q.Goal {
+		if f.progress(q) < q.Goal && len(f.pairedPatrols(q)) > 0 {
 			text += "\n" + pair.Objective
 		}
 	}
 	return text
 }
 
+func (f *fieldSession) pairedPatrols(q questDef) []string {
+	if q.PairedVictory == nil {
+		return nil
+	}
+	if partner := q.PairedVictory.AlternatePartner; partner != "" {
+		if _, second := f.patrolCounts(q); second >= q.Goal/2 {
+			return nil
+		}
+		return []string{q.Patrols[1], partner}
+	}
+	return q.Patrols
+}
+
 func (f *fieldSession) pairedSurvivor(q questDef) *foeState {
-	if q.PairedVictory != nil {
-		for _, id := range q.Patrols {
-			if e := f.foe(id); e != nil && e.PairedQuest == q.ID && e.Chasing {
-				return e
-			}
+	for _, id := range f.pairedPatrols(q) {
+		if e := f.foe(id); e != nil && e.PairedQuest == q.ID && e.Chasing {
+			return e
 		}
 	}
 	return nil
@@ -876,10 +900,11 @@ func (f *fieldSession) patrolQuota(q questDef, id string) (int, int) {
 func (f *fieldSession) markPatrolPartner(e *foeState) {
 	for i := range f.questBook {
 		q := &f.questBook[i]
-		if q.PairedVictory == nil || !slices.Contains(q.Patrols, e.ID) || f.hostStatus(*q) != "active" {
+		ids := f.pairedPatrols(*q)
+		if !slices.Contains(ids, e.ID) || f.hostStatus(*q) != "active" {
 			continue
 		}
-		for _, id := range q.Patrols {
+		for _, id := range ids {
 			if other := f.foe(id); other != nil && other.Chasing && other != e {
 				other.PairedQuest = q.ID
 			}
@@ -888,11 +913,17 @@ func (f *fieldSession) markPatrolPartner(e *foeState) {
 }
 
 func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) bool {
-	if q.PairedVictory != nil && e.PairedQuest == q.ID && f.progress(q) < q.Goal {
+	if e.PairedQuest == q.ID && slices.Contains(f.pairedPatrols(q), e.ID) && f.progress(q) < q.Goal {
+		first, amount := (q.Goal+1)/2, q.Goal-f.progress(q)
+		if q.PairedVictory.AlternatePartner != "" {
+			var second int
+			first, second = f.patrolCounts(q)
+			amount = q.Goal/2 - second
+		}
 		f.Marks["paired:"+q.ID] = 1
-		f.Marks["first:"+q.ID] = (q.Goal + 1) / 2
+		f.Marks["first:"+q.ID] = first
 		delete(f.Marks, "camp:"+q.ID)
-		f.questItem(key, q.Goal-f.progress(q))
+		f.questItem(key, amount)
 		return true
 	}
 	count, goal := f.patrolQuota(q, e.ID)
@@ -916,7 +947,10 @@ func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) bool {
 }
 
 func (f *fieldSession) patrolNotice(q questDef, id string) string {
-	if pair := q.PairedVictory; pair != nil && f.Marks["paired:"+q.ID] > 0 {
+	if pair := q.PairedVictory; pair != nil && f.Marks["paired:"+q.ID] > 0 && (pair.AlternatePartner == "" || id != q.Patrols[0]) {
+		if f.progress(q) < q.Goal {
+			return pair.Success + " • Next up at " + f.place(q.To).Name
+		}
 		return pair.Success + " • Return to " + f.place(q.NPC).Name
 	}
 	if f.pairedSurvivor(q) != nil {
@@ -1172,10 +1206,13 @@ func (f *fieldSession) questKill(e *foeState) {
 	var credited *questDef
 	for i := range f.questBook {
 		q := &f.questBook[i]
-		if slices.Contains(q.Patrols, e.ID) && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) {
-			if f.creditPatrol(*q, e, "patrol:"+q.ID) && (credited == nil || q.ID == f.Pinned) {
-				credited = q
-			}
+		partner := q.PairedVictory != nil && e.ID == q.PairedVictory.AlternatePartner
+		if !partner && !slices.Contains(q.Patrols, e.ID) || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) {
+			continue
+		}
+		advanced := f.creditPatrol(*q, e, "patrol:"+q.ID)
+		if (advanced || partner && f.pairedSurvivor(*q) != nil) && (credited == nil || q.ID == f.Pinned) {
+			credited = q
 		}
 	}
 	for i := range f.memories {
@@ -1702,10 +1739,12 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
 		row := journalEntry{PartyGuide: q.PartyGuide, Level: q.Level, ID: q.ID, Previous: f.previousQuest(q), Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q) && !f.needsInvestigation(q), Done: f.done(q.ID)}
-		if q.PairedVictory != nil && f.Marks["paired:"+q.ID] > 0 {
-			row.Progress = "2 / 2"
-		} else if f.pairedSurvivor(q) != nil {
-			row.Progress = "1 / 2"
+		if pair := q.PairedVictory; pair != nil && pair.AlternatePartner == "" {
+			if f.Marks["paired:"+q.ID] > 0 {
+				row.Progress = "2 / 2"
+			} else if f.pairedSurvivor(q) != nil {
+				row.Progress = "1 / 2"
+			}
 		}
 		if len(q.Sources) > 0 && f.Marks["fresh:"+q.ID] > 0 && f.hostStatus(q) == "active" {
 			for _, source := range q.Sources {

@@ -37,12 +37,13 @@ type focusQuest struct {
 }
 
 func (f *fieldSession) patrolCredit(q questDef, e *foeState, assists []string) focusQuest {
-	if pair := q.PairedVictory; pair != nil && slices.Contains(q.Patrols, e.ID) && f.progress(q) < q.Goal {
+	ids := f.pairedPatrols(q)
+	if pair := q.PairedVictory; slices.Contains(ids, e.ID) && f.progress(q) < q.Goal {
 		if e.PairedQuest == q.ID && e.Chasing {
 			return focusQuest{pair.Preview, 1, 2}
 		}
 		if f.progress(q)+1 < q.Goal {
-			for _, id := range q.Patrols {
+			for _, id := range ids {
 				if id == e.ID {
 					continue
 				}

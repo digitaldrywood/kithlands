@@ -126,6 +126,9 @@ func (f *fieldSession) approachAdvice(npc fieldSite) string {
 }
 
 func (f *fieldSession) questAdvice(q questDef) string {
+	if pair := q.PairedVictory; pair != nil && pair.AlternatePartner != "" && len(f.pairedPatrols(q)) == 0 {
+		return ""
+	}
 	if q.WorkSite != "" && f.needsInvestigation(q) {
 		return ""
 	}
@@ -394,7 +397,7 @@ func (f *fieldSession) hostCard() *councilCard {
 		count = f.progress(q)
 	}
 	details := &errandDetails{PartyGuide: q.PartyGuide, Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
-	if q.PairedVictory != nil && f.Marks["paired:"+q.ID] > 0 {
+	if pair := q.PairedVictory; pair != nil && pair.AlternatePartner == "" && f.Marks["paired:"+q.ID] > 0 {
 		details.Count, details.Goal = 2, 2
 	}
 	details.Training = f.questTraining(q.Level, q.XP)

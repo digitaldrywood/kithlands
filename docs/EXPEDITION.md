@@ -10,7 +10,7 @@ Select a nearby instructor’s **Train** caption or press L to open the Almanac 
 
 ## Taking and finishing quests
 
-On Cinder road, approach the wolf from the south or wait until the thief heads east across Copper Saddle. At the bend the wolf leaps first and the thief fires a wider volley. Keep moving until you clear both circles. Only the wolves count for Tess and Kest.
+On Cinder road, approach the wolf from the south or wait until the thief heads east across Copper Saddle. At the bend the wolf leaps first and the thief fires a wider volley. Keep moving until you clear both circles. For Tess’s A road for the flock, take down the wolf and thief in the same fight to finish Cinder road, or defeat two wolves separately. Either way, you still need three wolves at Wolf rise. Kest counts only wolves.
 
 Every origin starts with a level-one offer. If the speaker or clue is nearby but out of reach, select Face speaker or Look at clue under the quest title. The camera turns while you keep control of movement. Press M to see the map. Follow the gold ! and press F nearby or click the marked person or object. Alden talks to Warden Elin and Vara to the court informant. The others inspect a clue, such as Rook’s ember jar or Fenn’s discarded vials. Choose Not now or press Esc to leave the offer available. Click or tap Accept quest, or press Enter, to reveal the first enemy’s location. Number keys cannot accept an offer. The heirloom comes after the final chapter.
 

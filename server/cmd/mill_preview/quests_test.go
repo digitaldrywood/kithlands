@@ -2043,6 +2043,114 @@ func TestValeConversation(t *testing.T) {
 	}
 }
 
+func TestCinderRoadPairedVictory(t *testing.T) {
+	for _, tc := range []struct {
+		name, first, second  string
+		rise, road, wantRoad int
+		paired               bool
+	}{
+		{"wolf first", "scoria", "saddle_thief", 0, 0, 2, true},
+		{"thief first", "saddle_thief", "scoria", 1, 0, 2, true},
+		{"legacy split", "saddle_thief", "scoria", 1, 0, 2, true},
+		{"finish after Wolf rise", "scoria", "saddle_thief", 3, 0, 2, true},
+		{"separate pulls", "scoria", "saddle_thief", 2, 0, 1, false},
+		{"disengage", "saddle_thief", "scoria", 1, 0, 1, false},
+		{"unrelated wolf", "wood_wolf", "saddle_thief", 0, 0, 0, false},
+		{"road already clear", "saddle_thief", "scoria", 1, 2, 2, false},
+		{"solo", "saddle_thief", "scoria", 2, 1, 2, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			if tc.name != "solo" {
+				f.unlock("rook")
+				f.unlock("mira")
+			}
+			f.awardXP(f.rules.Levels[3])
+			for _, id := range []string{"letter", "watch", "waterline"} {
+				f.questItem("done:"+id, 1)
+			}
+			f.warp(f.place("farmer").point)
+			if !f.questAction("quest:accept:drovers") {
+				t.Fatal("missing drovers offer")
+			}
+			q := f.questLead("drovers")
+			f.Marks["first:drovers"] = tc.rise
+			f.Marks["patrol:drovers"] = tc.rise + tc.road
+			if tc.name == "legacy split" {
+				delete(f.Marks, "first:drovers")
+			}
+			f = reloadOrders(t, f)
+			f.warp(point{36, -14})
+			a, b := f.foe(tc.first), f.foe(tc.second)
+			a.Chasing = true
+			b.Chasing = tc.name != "separate pulls" && tc.name != "solo"
+			f.hit(a, tank, a.HP+100, "attack")
+			if a.ID == "saddle_thief" && f.progress(q) != tc.rise+tc.road {
+				t.Fatal("thief alone advanced a wolf quota")
+			}
+			if tc.name == "disengage" {
+				b.disengage()
+				b.Returning = false
+			}
+			if tc.paired {
+				if !strings.Contains(f.Progress.Message, q.PairedVictory.Finish) {
+					t.Fatal("missing prompt to finish the road ambush", f.Progress.Message)
+				}
+				f = reloadOrders(t, f)
+				b = f.foe(tc.second)
+				if focus := f.focusCredit(b); focus == nil || focus.Count != 1 || focus.Goal != 2 {
+					t.Fatal("missing surviving ambusher on reload", focus)
+				}
+			}
+			b.Chasing = true
+			f.hit(b, tank, b.HP+100, "attack")
+			f = reloadOrders(t, f)
+			wantRise := tc.rise
+			if tc.first == "wood_wolf" {
+				wantRise++
+			}
+			rise, road := f.patrolCounts(q)
+			if rise != wantRise || road != tc.wantRoad || (f.Marks["paired:drovers"] > 0) != tc.paired {
+				t.Fatalf("rise=%d road=%d paired=%d", rise, road, f.Marks["paired:drovers"])
+			}
+			if (f.hostStatus(q) == "ready") != (rise+road == q.Goal) {
+				t.Fatal("turn-in bypassed a quota")
+			}
+			if road == 2 && f.questAdvice(q) != "" {
+				t.Fatal("still advising a cleared Cinder road")
+			}
+			if tc.paired && rise < 3 {
+				if f.patrolDestination(q).ID != q.To || !strings.Contains(f.patrolObjective(q), "Wolf rise") ||
+					!slices.ContainsFunc(f.frame(false).Quests, func(row journalEntry) bool {
+						return row.ID == q.ID && row.Progress == fmt.Sprintf("%d / 5", rise+road) && !row.Ready && !strings.Contains(row.Description, q.PartyAdvice)
+					}) {
+					t.Fatal("missing unfinished Wolf rise objective")
+				}
+			}
+			if tc.paired {
+				f.warp(f.place(q.NPC).point)
+				gold := f.Gold
+				if rise < 3 {
+					if f.questAction("quest:"+q.ID) || f.Gold != gold {
+						t.Fatal("premature road reward")
+					}
+					return
+				}
+				if !f.openQuestTopic(q.ID) {
+					t.Fatal("missing drovers conversation")
+				}
+				card := f.hostCard()
+				if card == nil || card.Errand == nil || card.Errand.Count != rise+road || card.Errand.Goal != 5 {
+					t.Fatal("road ambush replaced the full quest count")
+				}
+				if !f.questAction("quest:"+q.ID) || f.Gold != gold+q.Gold || f.questAction("quest:"+q.ID) {
+					t.Fatal("expected one normal reward for both quotas")
+				}
+			}
+		})
+	}
+}
+
 func TestQuarryPairedVictory(t *testing.T) {
 	for _, tc := range []struct {
 		name, first, second string
