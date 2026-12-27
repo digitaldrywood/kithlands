@@ -306,14 +306,14 @@ func TestWatchChestInspections(t *testing.T) {
 				if next != "use:"+id {
 					t.Fatalf("journal pointed to %q instead of %s", next, id)
 				}
-				approach := site.point.add(point{Z: 1.1})
+				approach := site.add(point{Z: 1.1})
 				f.warp(approach)
 				if !f.near(site) {
 					t.Fatal("bad approach", id)
 				}
 				for j := range f.Foes {
 					enemy := &f.Foes[j]
-					if enemy.point.dist(site.point) < 12 {
+					if enemy.dist(site.point) < 12 {
 						enemy.HP, enemy.Respawn = 0, 600
 					}
 				}

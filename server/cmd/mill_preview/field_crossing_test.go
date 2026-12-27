@@ -73,7 +73,7 @@ func checkPhaseSignal(t *testing.T, f *fieldSession, e *foeState, phase fieldPha
 	t.Helper()
 	e.disengage()
 	e.Returning, e.Chasing = false, true
-	f.warpInFormation(e.point.add(point{Z: 1.3}))
+	f.warpInFormation(e.add(point{Z: 1.3}))
 
 	e.Cast, e.Remaining, e.Radius = phase.Name, phase.Windup, phase.Radius
 	e.AOEX, e.AOEZ = f.anchor().X, f.anchor().Z
@@ -135,7 +135,7 @@ func TestCrossingFixtures(t *testing.T) {
 	export := func(id string, leader int, formation string) {
 		t.Helper()
 		pulse(f, fieldCommand{Leader: &leader, Formation: formation})
-		f.warpInFormation(f.place(id).point.add(point{Z: 1.15}))
+		f.warpInFormation(f.place(id).add(point{Z: 1.15}))
 		path := filepath.Join(dir, id+".json")
 		if err := f.save(path); err != nil {
 			t.Fatal(err)
@@ -172,7 +172,7 @@ func TestCrossingSequence(t *testing.T) {
 	f.unlock("mira")
 	first := title.Shrines[0]
 	for _, gap := range []float64{2, 1.8} {
-		f.warp(f.place(first.Site).point.add(point{0, gap}))
+		f.warp(f.place(first.Site).add(point{0, gap}))
 		shown := slices.ContainsFunc(f.frame(false).Nearby, func(o fieldOption) bool { return o.ID == first.Site })
 		if shown != (gap < 1.9) || shown == f.remoteQuestAction("use:"+first.Site) {
 			t.Fatalf("interaction prompt at %.1f metres: %v", gap, shown)

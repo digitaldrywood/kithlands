@@ -470,7 +470,7 @@ func TestCalderaMovement(t *testing.T) {
 	if still.HP != moving.HP || moving.HP >= before {
 		t.Fatal("first pulse must hit both targets")
 	}
-	moving.point.X += s.Radius + 1
+	moving.X += s.Radius + 1
 	hp := moving.HP
 	f.emberTick(1)
 	f.emberTick(1)

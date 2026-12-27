@@ -299,7 +299,7 @@ func TestRoundLateLesson(t *testing.T) {
 	stop := f.skyReport().Instructor.point
 	f.warp(stop)
 	f.skyAction("round:vale:1:train")
-	if v := f.skyReport().Instructor; v.Result != 1 || v.point.dist(stop) > .001 || v.Heading == nil {
+	if v := f.skyReport().Instructor; v.Result != 1 || v.dist(stop) > .001 || v.Heading == nil {
 		t.Fatal("missing return turn", v)
 	}
 	f.Elapsed += 1.5

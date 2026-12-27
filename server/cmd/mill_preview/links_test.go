@@ -23,7 +23,7 @@ func pairFight(t *testing.T, name string) (*fieldSession, *foeState) {
 	f.Mana = [3]float64{60, 60}
 	f.Attack = [3]float64{5, 5}
 	e := f.foe("wood_wolf")
-	f.warp(e.point.add(point{X: -1}))
+	f.warp(e.add(point{X: -1}))
 	f.Members[1].Z += 1
 	f.Target = e.ID
 	e.Chasing, e.Timer = true, 6
@@ -410,7 +410,7 @@ func TestSecondLanternThirdRecruit(t *testing.T) {
 			q := f.rules.Watch.Quest
 			wolf.Chasing = false
 			f.Target = ""
-			f.warp(f.place(q.NPC).point.add(point{Z: 1.5}))
+			f.warp(f.place(q.NPC).add(point{Z: 1.5}))
 			c := campaign{t: t, f: f, v: pulse(f, fieldCommand{})}
 			c.questReply(q.ID, "accept")
 			objective := f.watchObjective()
@@ -434,7 +434,7 @@ func TestSecondLanternThirdRecruit(t *testing.T) {
 			}
 			f.Marks[l.lessonKey(q)] = 1
 			e := f.foe("mill_bat")
-			f.warp(e.point.add(point{X: -1}))
+			f.warp(e.add(point{X: -1}))
 			e.Chasing, f.Target = true, e.ID
 			f.Progress.HP = [3]int{12, 15, 12}
 			f.Mana = [3]float64{60, 60, 60}
@@ -476,7 +476,7 @@ func TestSecondLantern(t *testing.T) {
 			move := func() {
 				e.Chasing = false
 				f.Target = ""
-				f.warp(f.place(q.NPC).point.add(point{Z: 1.5}))
+				f.warp(f.place(q.NPC).add(point{Z: 1.5}))
 			}
 			reply := func(verb string) {
 				t.Helper()
@@ -496,7 +496,7 @@ func TestSecondLantern(t *testing.T) {
 			if f.progress(q) != 0 || f.Pinned != q.ID {
 				t.Fatal("prior deeds counted")
 			}
-			f.warp(e.point.add(point{X: -1}))
+			f.warp(e.add(point{X: -1}))
 			e.Chasing = true
 			f.Target = e.ID
 			save("hunt")

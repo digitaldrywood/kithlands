@@ -33,7 +33,7 @@ func checkStandClearance(t *testing.T, f *fieldSession, id string, s fieldSite) 
 	if b == nil || b.inside(s.point) {
 		t.Fatal("missing obstacle or obstructed interaction point", s)
 	}
-	a, z := b.point.add(point{-1.5, 0}), b.point.add(point{1.5, 0})
+	a, z := b.add(point{-1.5, 0}), b.add(point{1.5, 0})
 	for _, rider := range []string{"", id} {
 		f.rider = rider
 		m := f.travelMesh()
@@ -53,7 +53,7 @@ func checkStandClearance(t *testing.T, f *fieldSession, id string, s fieldSite) 
 		}
 	}
 	f.rider = ""
-	for _, at := range []point{a, z, s.point, b.point.add(point{0, -1.4})} {
+	for _, at := range []point{a, z, s.point, b.add(point{0, -1.4})} {
 		f.Members[f.Leader] = at
 		if !f.near(s) {
 			t.Fatal("unreachable face", at, b)

@@ -516,7 +516,6 @@ func TestIntercedeAfterSafeHaven(t *testing.T) {
 	level := f.heroLevel(f.Lineup[healer])
 	gain := f.baseHealing(healer, f.mendAmounts(healer, level, true, true)[healer])
 	f.Foes = append(f.Foes, second)
-	first = &f.Foes[0]
 	for _, margin := range []int{1, 0} {
 		hp := f.intercedeDamage(opening) + closing + margin
 		if hp-opening >= half || hp-f.intercedeDamage(opening) < half {

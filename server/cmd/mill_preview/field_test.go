@@ -234,7 +234,7 @@ func TestRemoteQuestChests(t *testing.T) {
 	for _, id := range []string{"abbey", "cache", "altar", "crown", "strongbox", "reliquary"} {
 		site := f.place(id)
 		action := "use:" + id
-		f.warp(site.point.add(point{X: 2.5}))
+		f.warp(site.add(point{X: 2.5}))
 		if !f.remoteQuestAction(action) {
 			t.Fatal("remote quest chest allowed", id)
 		}
@@ -257,7 +257,7 @@ func TestTrailSearchReach(t *testing.T) {
 	f := fresh(t)
 	f.Visiting = "vara"
 	site := f.place(f.story(f.Visiting).stepID(councilVisit))
-	f.warp(site.point.add(point{0, -3}))
+	f.warp(site.add(point{0, -3}))
 	if !site.storyHost() || !f.near(site) {
 		t.Fatal("speaker should be in conversation range")
 	}
@@ -265,7 +265,7 @@ func TestTrailSearchReach(t *testing.T) {
 	if f.near(site) || !f.remoteQuestAction("use:"+site.ID) {
 		t.Fatal("search should require a close approach")
 	}
-	f.warp(site.point.add(point{0, -1.8}))
+	f.warp(site.add(point{0, -1.8}))
 	if !f.near(site) || f.remoteQuestAction("use:"+site.ID) {
 		t.Fatal("search unavailable at the trail")
 	}
@@ -279,7 +279,7 @@ func TestQuestSiteReach(t *testing.T) {
 			action := "use:" + site.ID
 			distance := 2.5
 			if site.ID == steward {
-				f.warp(site.point.add(point{X: distance}))
+				f.warp(site.add(point{X: distance}))
 				if f.remoteQuestAction(action) {
 					t.Fatal("cannot release the wheel at the platform edge")
 				}
@@ -287,7 +287,7 @@ func TestQuestSiteReach(t *testing.T) {
 			} else if site.Kind == "npc" || site.storyHost() {
 				distance = 3.6
 			}
-			f.warp(site.point.add(point{distance, 0}))
+			f.warp(site.add(point{distance, 0}))
 			if !f.remoteQuestAction(action) {
 				t.Fatalf("remote interaction at %s", site.ID)
 			}
@@ -470,7 +470,7 @@ func TestExplorationTrail(t *testing.T) {
 	if err = old.save(path); err != nil {
 		t.Fatal(err)
 	}
-	migrated, err := old.game.newField(fieldShared, path)
+	migrated, err := old.newField(fieldShared, path)
 	if err != nil {
 		t.Fatal(err)
 	}

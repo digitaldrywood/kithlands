@@ -55,11 +55,11 @@ func TestTrinketFerryWarnings(t *testing.T) {
 			ferry, bat := f.liveFoe("ferry")
 			ravens, wolf := f.liveFoe("ravens")
 			f.warp(bat.point)
-			f.Members[healer] = bat.point.add(point{Z: 5})
+			f.Members[healer] = bat.add(point{Z: 5})
 			bat.Chasing, wolf.Chasing = true, true
 			echo, rush := f.currentPatrol(ferry).FollowUp, f.currentPatrol(ravens).Opener
 			f.markCast(bat, echo.Name, combatStep, echo.Radius, f.anchor())
-			f.Members[striker] = bat.point.add(point{Z: 4})
+			f.Members[striker] = bat.add(point{Z: 4})
 			charm := fieldItem{Slot: "charm", OwnerID: f.Lineup[tank], Equipped: true, Enchant: "Briarsteel", Gem: "Honeyglass"}
 			f.Shield = 2 * combatStep
 			switch tc.name {
@@ -74,7 +74,7 @@ func TestTrinketFerryWarnings(t *testing.T) {
 					f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
 				}
 				if tc.name == "all clear" {
-					f.Members[tank] = bat.point.add(point{Z: -4})
+					f.Members[tank] = bat.add(point{Z: -4})
 					f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
 				}
 			}
@@ -245,7 +245,7 @@ func TestTrinketRestrictions(t *testing.T) {
 	f, e := profileParty(t)
 	f.Equipment = []fieldItem{{Slot: "charm", OwnerID: f.Lineup[1], Equipped: true, Enchant: "Dewsong", Gem: "Starfall"}}
 	f.Cooldowns["spark"] = 3
-	f.Members[1] = e.point.add(point{3, 0})
+	f.Members[1] = e.add(point{3, 0})
 	f.markCast(e, "Ring", 1, 1.6, e.point)
 	f.advanceFoe(0, 1)
 	if f.Cooldowns["spark"] != 3 {

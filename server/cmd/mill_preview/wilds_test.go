@@ -43,9 +43,10 @@ func TestWildPursuit(t *testing.T) {
 					if e.Cast != phase.Name || e.Remaining != phase.Windup || e.AOEX != mark.X || e.AOEZ != mark.Z || e.Phase != n+1 {
 						t.Fatalf("missing warning %s: %+v", phase.Name, e)
 					}
-					if mode == "dodge" {
+					switch mode {
+					case "dodge":
 						f.Members[0] = mark.add(point{Z: -5})
-					} else if mode == "guard" {
+					case "guard":
 						f.Shield = 5
 					}
 					f.advanceFoe(i, e.Remaining)
@@ -130,7 +131,7 @@ func TestWildHostConversationStaysPut(t *testing.T) {
 	}
 	for _, id := range hosts {
 		site := f.place(id)
-		f.warp(site.point.add(point{.8, 1.45}))
+		f.warp(site.add(point{.8, 1.45}))
 		start := f.anchor()
 		for range 2 {
 			v := pulse(f, fieldCommand{Action: "use:" + id})

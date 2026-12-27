@@ -631,7 +631,7 @@ func TestWatchRewardAfterHandoff(t *testing.T) {
 func watchSupper(t *testing.T, f *fieldSession, ready bool) {
 	t.Helper()
 	f.questItem("done:letter", 1)
-	f.warp(f.place("warden").point.add(point{-1.62, .73}))
+	f.warp(f.place("warden").add(point{-1.62, .73}))
 	if !f.questAction("quest:accept:watch") || !f.questAction("quest:accept:soup") {
 		t.Fatal("missing watch or supper offer")
 	}

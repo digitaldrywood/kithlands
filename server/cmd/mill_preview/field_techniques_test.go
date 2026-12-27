@@ -272,9 +272,10 @@ func TestTechniqueSignatures(t *testing.T) {
 					power, _, _ := f.bonus(i)
 					level := f.heroLevel(h.ID)
 					base := f.sparkPower(i, level) + power
-					if i == tank {
+					switch i {
+					case tank:
 						base = f.eclipsePower() + power
-					} else if i == healer {
+					case healer:
 						base = f.baseHealing(i, f.mendAmounts(i, level, true, false)[i])
 					}
 					amount := int(math.Round(float64(base) * v))

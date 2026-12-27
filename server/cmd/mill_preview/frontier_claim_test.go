@@ -138,7 +138,7 @@ func TestFrontierClaim(t *testing.T) {
 			unpaid()
 			use(t, f, final.ID)
 			checkCard()
-			f.Members[f.Leader] = final.point.add(point{X: 4})
+			f.Members[f.Leader] = final.add(point{X: 4})
 			pulse(f, claim)
 			unpaid()
 			pulse(f, fieldCommand{Action: "frontier:leave"})

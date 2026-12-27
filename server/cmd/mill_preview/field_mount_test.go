@@ -272,7 +272,7 @@ func mountedVisitor(t *testing.T) *fieldSession {
 	t.Helper()
 	f := fresh(t)
 	f.questItem("mount:"+f.Lineup[f.Leader], 1)
-	f.warp(f.place("warden").point.add(point{-1.62, .73}))
+	f.warp(f.place("warden").add(point{-1.62, .73}))
 	return f
 }
 
@@ -328,10 +328,11 @@ func TestMountDismount(t *testing.T) {
 		t.Run(tc, func(t *testing.T) {
 			f := mountCompany(t)
 			pulse(f, fieldCommand{Action: "mount:buy:alden"})
-			if tc == "gather" {
+			switch tc {
+			case "gather":
 				f.Foes = nil
 				f.warp(f.place("iron").point)
-			} else if tc == "aggro" {
+			case "aggro":
 				f.warp(f.foe("mill_bat").point)
 			}
 			ride := fieldCommand{Action: "mount:ride:alden"}

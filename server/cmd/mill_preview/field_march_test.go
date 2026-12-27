@@ -291,7 +291,7 @@ func TestNormalProfileRockfall(t *testing.T) {
 				}
 			}
 			e := f.foe("slate")
-			f.warp(e.point.add(point{X: 4.8}))
+			f.warp(e.add(point{X: 4.8}))
 			for i := range f.Progress.Size {
 				f.Members[i] = f.anchor()
 			}

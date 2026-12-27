@@ -238,14 +238,15 @@ func TestGuardianReminder(t *testing.T) {
 				}
 				card := f.conversation()
 				want := d.Opening.Recaps[sentinel-1]
-				if plan == 0 {
+				switch plan {
+				case 0:
 					a := d.Chronicle.Accord
 					want = a.Clue + "\n" + a.trialDirection()
 					story := f.currentStoryCard()
 					if story.Objective != a.Choice || !strings.Contains(story.Description, a.Voice) || story.ChoiceSite != d.stepID(fieldwork) || f.guardianPlan(d.ID) != 0 {
 						t.Fatal("missing guardian choice after reload", story)
 					}
-				} else if plan == offerAid {
+				case offerAid:
 					want = d.Chronicle.Accord.Trial.Task
 				}
 				if card == nil || card.Clue != want || card.Question != f.currentStoryCard().Objective {

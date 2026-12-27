@@ -526,7 +526,7 @@ func TestCommissionBudget(t *testing.T) {
 	check("Sell Brook trout ×2 for 6 gold", true)
 	spot := f.place("millrace")
 	for _, distance := range []float64{12.1, 12, 5, 13} {
-		f.warp(spot.point.add(point{-distance, 0}))
+		f.warp(spot.add(point{-distance, 0}))
 		var journal fieldFrame
 		f.questRows(&journal)
 		index := slices.IndexFunc(journal.Quests, func(row journalEntry) bool { return row.ID == "brew" })
@@ -1757,10 +1757,11 @@ func TestHuntingGrounds(t *testing.T) {
 		if got != want {
 			t.Fatalf("after %d kills routed to %q, want %q", i, got, want)
 		}
-		if i == 0 {
+		switch i {
+		case 0:
 			f.questKill(f.foe("mill_bat"))
 			f.questKill(f.foe("mill_bat"))
-		} else if i == 1 {
+		case 1:
 			f.questKill(f.foe("stalker"))
 		}
 	}

@@ -1892,7 +1892,7 @@ func startLocalStop(t *testing.T, id string, n int) *fieldSession {
 	f.warp(host.point)
 	f.visitDetour(host)
 	f.reply("reply:detour:" + id + ":accept")
-	f.warp(f.place(stopID(id, n)).point.add(point{-1, .7}))
+	f.warp(f.place(stopID(id, n)).add(point{-1, .7}))
 	return f
 }
 

@@ -399,12 +399,12 @@ func TestCourtFixture(t *testing.T) {
 		f = marchingTrio(t)
 		f.awardXP(f.rules.Levels[6])
 		f.questItem("bells", 2)
-		f.warp(f.place("vault_return").point.add(point{7, 1.5}))
+		f.warp(f.place("vault_return").add(point{7, 1.5}))
 	case "lock_captain":
 		f = lockCampaign(t).f
 		f.Lock = &lockRun{Phase: "steward", Leg: 3, Captains: f.Lineup}
 		f.wakeLock("captain")
-		f.warp(f.place(steward).point.add(point{Z: -10.8}))
+		f.warp(f.place(steward).add(point{Z: -10.8}))
 	case "", "vault_hound":
 		team := [3]string{"alden", "kest", "oren"}
 		heritage := os.Getenv("KITHLANDS_COURT_HERITAGE") == "1"

@@ -66,7 +66,7 @@ func firstOffer(t *testing.T, g *game) *fieldSession {
 	if !pulse(f, fieldCommand{Action: "create:alden:cleave"}).FirstSteps {
 		t.Fatal("missing first steps")
 	}
-	f.warp(f.place(stopID("alden", 0)).point.add(point{-1.1, .5}))
+	f.warp(f.place(stopID("alden", 0)).add(point{-1.1, .5}))
 	return f
 }
 

@@ -124,11 +124,11 @@ func TestValePatrolClearance(t *testing.T) {
 			line := point{p.ToX, p.ToZ}.sub(p.point)
 			near := p.point
 			if lengthSquared := line.X*line.X + line.Z*line.Z; lengthSquared > 0 {
-				offset := site.point.sub(p.point)
+				offset := site.sub(p.point)
 				toward := (offset.X*line.X + offset.Z*line.Z) / lengthSquared
 				near = near.add(line.mul(min(1, max(0, toward))))
 			}
-			margin := site.point.dist(near) - f.rules.Foes[p.Kind].Aggro
+			margin := site.dist(near) - f.rules.Foes[p.Kind].Aggro
 			if margin <= f.rules.Rested.Radius {
 				t.Errorf("%s patrol leaves %.2fm around %s, need more than %.2fm", p.ID, margin, site.Name, f.rules.Rested.Radius)
 			}

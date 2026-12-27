@@ -527,7 +527,7 @@ func TestBasicRangeDoesNotLimitSkill(t *testing.T) {
 		other.HP, other.MaxHP, other.Chasing = 100, 900, true
 		reach := f.attackReach(i)
 		for _, dir := range []point{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
-			other.point = focus.point.add(point{dir.X * reach, dir.Z * reach})
+			other.point = focus.add(point{dir.X * reach, dir.Z * reach})
 			if f.mesh.clear(focus.point, other.point) && other.dist(focus.point) >= reach && other.dist(focus.point) <= 8 {
 				break
 			}

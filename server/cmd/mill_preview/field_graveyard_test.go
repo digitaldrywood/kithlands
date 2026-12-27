@@ -72,7 +72,7 @@ func TestGraveyardRecapParty(t *testing.T) {
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
 	}
-	next, err := f.game.newField(fieldShared, path)
+	next, err := f.newField(fieldShared, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,7 +119,7 @@ func TestGraveyardImpactDepth(t *testing.T) {
 		if err := f.save(path); err != nil {
 			t.Fatal(err)
 		}
-		next, err := f.game.newField(fieldShared, path)
+		next, err := f.newField(fieldShared, path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -261,7 +261,7 @@ func TestGraveyardWalk(t *testing.T) {
 		if err := f.save(path); err != nil {
 			t.Fatal(err)
 		}
-		next, err := f.game.newField(fieldShared, path)
+		next, err := f.newField(fieldShared, path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -329,7 +329,7 @@ func TestGraveyardRevive(t *testing.T) {
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
 	}
-	next, err := f.game.newField(fieldShared, path)
+	next, err := f.newField(fieldShared, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -856,7 +856,7 @@ func TestGraveyardGrace(t *testing.T) {
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
 	}
-	next, err := f.game.newField(fieldShared, path)
+	next, err := f.newField(fieldShared, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -876,7 +876,7 @@ func TestGraveyardGrace(t *testing.T) {
 		t.Fatal("patrol failed to reengage", v.Message)
 	}
 	for _, cmd := range []fieldCommand{{Target: "ravens"}, {Action: "engage:ravens"}, {Action: "slash"}, {Action: "use:mint"}} {
-		restored, err := f.game.newField(fieldShared, path)
+		restored, err := f.newField(fieldShared, path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -895,7 +895,7 @@ func TestGraveyardGrace(t *testing.T) {
 	if err = f.save(path); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = f.game.newField(fieldShared, path); err == nil {
+	if _, err = f.newField(fieldShared, path); err == nil {
 		t.Fatal("invalid timer accepted")
 	}
 }
@@ -913,7 +913,7 @@ func TestGraveyardPossessions(t *testing.T) {
 				if err := f.save(path); err != nil {
 					t.Fatal(err)
 				}
-				next, err := f.game.newField(fieldShared, path)
+				next, err := f.newField(fieldShared, path)
 				if err != nil {
 					t.Fatal(err)
 				}

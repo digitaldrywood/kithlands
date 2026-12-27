@@ -1358,7 +1358,7 @@ func (p *pilgrimage) retryArchivist(f *fieldSession) {
 	if err := f.save(path); err != nil {
 		p.t.Fatal(err)
 	}
-	run, err := f.game.newField(fieldShared, path)
+	run, err := f.newField(fieldShared, path)
 	if err != nil {
 		p.t.Fatal(err)
 	}

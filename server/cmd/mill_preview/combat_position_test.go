@@ -225,7 +225,7 @@ func TestCombatPositionHandoff(t *testing.T) {
 				}
 			}
 			f.handoff(healer)
-			e.point.X += 1.2
+			e.X += 1.2
 			settleParty(t, f)
 			if f.Members[healer] != start[healer] || e.dist(f.Members[tank]) >= f.attackReach(tank) {
 				t.Fatal("tank did not pursue after switching", f.Members)

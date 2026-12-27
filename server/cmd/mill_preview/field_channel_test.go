@@ -23,7 +23,7 @@ func TestSparkImpactOrder(t *testing.T) {
 				f.swap("vara")
 				f, e := startProfileFight(t, f)
 				f.handoff(striker)
-				f.Members[striker] = e.point.add(point{X: 2})
+				f.Members[striker] = e.add(point{X: 2})
 				f.markCast(e, "Rockfall", .025, 1, f.Members[striker])
 				f.cast("spark")
 				if f.CastID != "spark" || !f.signatures() {
@@ -67,7 +67,7 @@ func TestSparkReachAtImpact(t *testing.T) {
 			}
 			f, e := startProfileFight(t, f)
 			f.handoff(striker)
-			f.Members[striker] = e.point.add(point{X: 2})
+			f.Members[striker] = e.add(point{X: 2})
 			f.markCast(e, "Rockfall", 6, 2, e.point)
 			f.cast("spark")
 			if !f.signatures() || f.CastID != "spark" || f.meleeDPS(striker) == tc.ranged {
@@ -77,7 +77,7 @@ func TestSparkReachAtImpact(t *testing.T) {
 			if tc.handoff {
 				f.handoff(healer)
 			}
-			f.Members[striker] = e.point.add(point{X: tc.gap})
+			f.Members[striker] = e.add(point{X: tc.gap})
 			if !f.mesh.clear(f.Members[striker], e.point) {
 				t.Fatal("blocked test lane")
 			}
@@ -114,9 +114,10 @@ func TestSparkChannelOwnership(t *testing.T) {
 				f.cast("mend")
 			default:
 				f.cast("spark")
-				if mode == "handoff" {
+				switch mode {
+				case "handoff":
 					f.handoff(healer)
-				} else if mode == "takeover" {
+				case "takeover":
 					f.handoff(striker)
 				}
 			}

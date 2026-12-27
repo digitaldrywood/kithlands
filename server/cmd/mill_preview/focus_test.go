@@ -452,7 +452,7 @@ func TestFocusThreatWarning(t *testing.T) {
 	f.Leader = 2
 	check("0", "2", 97)
 	f.Leader = 0
-	f.Members[2] = e.point.add(point{X: pursuitRange + 1})
+	f.Members[2] = e.add(point{X: pursuitRange + 1})
 	check("0", "1", 80)
 	f.Members[2] = e.point
 	e.Threat[2] = 100

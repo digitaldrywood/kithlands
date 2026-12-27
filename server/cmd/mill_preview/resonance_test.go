@@ -297,7 +297,7 @@ func TestGuardianWound(t *testing.T) {
 			}
 			frame := f.frame(false)
 			for j, m := range frame.Party {
-				wounded := mode != "guard" && mode != "interrupt" && mode != "early" && !(mode == "spread" && j == 1)
+				wounded := mode != "guard" && mode != "interrupt" && mode != "early" && (mode != "spread" || j != 1)
 				if wounded {
 					if m.Wound != 4 || m.HealLoss != 30 {
 						t.Fatalf("member %d wound %.2f loss %d", j, m.Wound, m.HealLoss)

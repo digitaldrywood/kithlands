@@ -106,7 +106,7 @@ func patrolWindup(t *testing.T, id string) (*fieldSession, int) {
 		t.Fatal("missing patrol", id)
 	}
 	e := &f.Foes[i]
-	f.warp(e.point.add(point{Z: -3}))
+	f.warp(e.add(point{Z: -3}))
 	f.Target = id
 	f.advanceFoe(i, .05)
 	f.advanceFoe(i, .2)
@@ -385,7 +385,7 @@ func TestReedWatchLookout(t *testing.T) {
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
 	}
-	next, err := f.game.newField(fieldShared, path)
+	next, err := f.newField(fieldShared, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -622,7 +622,7 @@ func TestBrokenwatchAssistBoundary(t *testing.T) {
 		first, archer := f.liveFoe("archer")
 		second, guard := f.liveFoe("watch")
 		archer.point = point{45, 4}
-		f.warp(guard.point.add(point{X: -distance}))
+		f.warp(guard.add(point{X: -distance}))
 		f.selectTarget(archer.ID)
 		focus := f.frame(false).Focus
 		want := distance < pursuitRange
@@ -783,7 +783,7 @@ func TestBrokenwatchCrossfire(t *testing.T) {
 func TestBrokenwatchSplit(t *testing.T) {
 	f := fresh(t)
 	a, b := f.foe("archer"), f.foe("watch")
-	f.warp(a.point.add(point{X: -3}))
+	f.warp(a.add(point{X: -3}))
 	for range 5 {
 		f.fight(combatStep)
 	}
@@ -798,7 +798,7 @@ func TestBrokenwatchApproach(t *testing.T) {
 		f.Progress.XP = f.rules.Levels[4]
 		f.rest(&f.Progress)
 		e := f.foe("archer")
-		f.warp(e.point.add(point{X: -4.95}))
+		f.warp(e.add(point{X: -4.95}))
 		hp := f.Progress.HP[tank]
 		v := pulse(f, fieldCommand{Action: "engage:archer"})
 		if !liveBlast(e) || e.Cast != "Toll shot" || v.Party[tank].DodgeExit == nil {
@@ -876,7 +876,7 @@ func checkPatrolVolley(t *testing.T, id, second, firstCue, secondCue string) {
 					t.Fatal("guard unavailable")
 				}
 			case "interrupt":
-				f.Members[tank] = e.point.add(point{Z: -1})
+				f.Members[tank] = e.add(point{Z: -1})
 				pulse(f, fieldCommand{Action: "interrupt"})
 				if e.Stun <= 0 || liveBlast(e) {
 					t.Fatal("interrupted shot remained active", f.Progress.Message)

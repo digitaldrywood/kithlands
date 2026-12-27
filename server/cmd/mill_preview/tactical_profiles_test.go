@@ -376,7 +376,7 @@ func TestProfileLiveThreat(t *testing.T) {
 	f.Shield = 0
 	check(striker, "100")
 
-	f.Members[striker] = e.point.add(point{X: pursuitRange + 1})
+	f.Members[striker] = e.add(point{X: pursuitRange + 1})
 	check(striker, "")
 	check(tank, "100")
 	f.Progress.HP[healer] = 0
@@ -1042,9 +1042,10 @@ func TestProfileWildfireThreatAtImpact(t *testing.T) {
 			}
 			_, strike := f.projectAttack(striker, e, f.sparkPower(striker, f.heroLevel(f.Lineup[striker])), "spark")
 			e.Threat[tank] = strike + 1 - tankThreat
-			if mode == "safe" {
+			switch mode {
+			case "safe":
 				e.Threat[tank] += 8
-			} else if mode == "stunned" {
+			case "stunned":
 				e.Stun = skill.Duration
 			}
 			instant := skill

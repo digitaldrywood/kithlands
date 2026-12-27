@@ -355,7 +355,7 @@ func readyRollCall(t *testing.T) *fieldSession {
 	f.Chapters = map[string]int{"brin": len(f.story("brin").Steps)}
 	f.questItem("done:bond_brin_0", 1)
 	f.questItem("done:bond_brin_2", 1)
-	f.warp(f.place("shaft").point.add(point{-1, .7}))
+	f.warp(f.place("shaft").add(point{-1, .7}))
 	if !f.questAction("quest:accept:bond_brin_3") {
 		t.Fatal("missing roll call")
 	}

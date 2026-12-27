@@ -25,7 +25,7 @@ func TestLootFixture(t *testing.T) {
 		}
 		f.AutoLoot = true
 		foe := f.foe("barley")
-		f.warp(foe.point.add(point{-1.5, 0}))
+		f.warp(foe.add(point{-1.5, 0}))
 		f.hit(foe, 0, foe.HP, "link")
 		if battle == "archive" {
 			f.takeLoot(foe.LootID + ":all")
@@ -71,7 +71,7 @@ func TestLootFixture(t *testing.T) {
 				t.Fatal("forging spent an opening drop")
 			}
 		}
-		f.warp(f.foe("mill_bat").point.add(point{-1.5, 0}))
+		f.warp(f.foe("mill_bat").add(point{-1.5, 0}))
 		if os.Getenv("KITHLANDS_LOOT_PENDING") == "1" {
 			weapon := f.rollLimitedItem(f.classPiece(f.hero(f.Lineup[tank]), "main_hand").ID, 1, 1, 1)
 			f.drop(lootPile{point: f.anchor().add(point{-1, 0}), Name: "Moss wolf", Items: []fieldItem{weapon}})
@@ -1103,7 +1103,7 @@ func TestLootPreviewFollowsParty(t *testing.T) {
 	if f.Leader != other || after.LootWearer != g.LootWearer || after.Change == nil || *after.Change != *g.Change {
 		t.Fatal("changing leader redirected tank armor", after)
 	}
-	f.Members[other] = f.Drops[0].point.add(point{6, 0})
+	f.Members[other] = f.Drops[0].add(point{6, 0})
 	v := f.frame(false)
 	if len(v.Loot) != 1 || v.Loot[0].Near || v.Loot[0].Items[0].GearDetails != nil {
 		t.Fatal("out of reach pile exposed comparison")

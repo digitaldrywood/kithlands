@@ -249,7 +249,7 @@ func TestReedBendOpening(t *testing.T) {
 		f.Progress.XP = f.rules.Levels[1]
 		f.rest(&f.Progress)
 		e := f.foe("reedling")
-		f.warp(e.point.add(point{Z: -3.9}))
+		f.warp(e.add(point{Z: -3.9}))
 		hp := f.Progress.HP[tank]
 		v := pulse(f, fieldCommand{Action: "engage:" + e.ID})
 		exit := v.Party[tank].DodgeExit
@@ -287,7 +287,7 @@ func TestQuarryApproach(t *testing.T) {
 			f.Progress.XP = f.rules.Levels[3]
 			f.rest(&f.Progress)
 			e := f.foe(test.id)
-			start := e.point.add(point{X: test.side * 4.95})
+			start := e.add(point{X: test.side * 4.95})
 			f.warp(start)
 			hp := f.Progress.HP[tank]
 			v := pulse(f, fieldCommand{Action: "engage:" + test.id})
@@ -322,7 +322,7 @@ func TestQuarryBrace(t *testing.T) {
 	f.awardXP(f.rules.Levels[3])
 	f.rest(&f.Progress)
 	index, e := f.liveFoe("mine")
-	f.warp(e.point.add(point{X: 1.5}))
+	f.warp(e.add(point{X: 1.5}))
 	f.Target = e.ID
 	f.advanceFoe(index, combatStep)
 	normal := f.strikeAmount(e, tank, 40, "attack", false)
@@ -380,7 +380,7 @@ func TestQuarryHoist(t *testing.T) {
 			}
 			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == id })
 			e := &f.Foes[i]
-			f.warp(e.point.add(point{X: 1.5}))
+			f.warp(e.add(point{X: 1.5}))
 			f.Target = id
 			if action == "hunt" {
 				f.Hunting = map[string]int{id: 1}

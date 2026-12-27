@@ -520,7 +520,7 @@ func TestContractGuardianFixtures(t *testing.T) {
 			f.spawnWave()
 			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
 			e := &f.Foes[i]
-			e.point = e.point.toward(f.anchor(), 1.)
+			e.point = e.toward(f.anchor(), 1.)
 			phase := d.Guardian.Phases[1]
 			e.HP = int(float64(e.MaxHP) * phase.Threshold / 100)
 			e.Timer = 0

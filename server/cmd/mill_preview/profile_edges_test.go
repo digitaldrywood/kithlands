@@ -126,7 +126,7 @@ func TestProfileHealingWhileOutOfReach(t *testing.T) {
 	p := f.profilePair(healer).Normal
 	p.Heal = 60
 	setProfile(t, f, healer, "normal", p)
-	f.Members[healer] = e.point.add(point{8, 0})
+	f.Members[healer] = e.add(point{8, 0})
 	f.Attack[healer] = 0
 	f.Progress.HP[tank]--
 	for range 3 {

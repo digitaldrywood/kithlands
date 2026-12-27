@@ -71,7 +71,7 @@ func TestKeptRenewal(t *testing.T) {
 						t.Fatal(err)
 					}
 					site := f.place(d.stepID(map[string]int{"rook": 4, "fenn": 9}[id]))
-					f.warp(site.point.add(point{0, 2.8}))
+					f.warp(site.add(point{0, 2.8}))
 					if err := f.save(filepath.Join(dir, "company.json")); err != nil {
 						t.Fatal(err)
 					}
@@ -125,7 +125,7 @@ func TestRenewalJourney(t *testing.T) {
 					t.Fatal(err)
 				}
 				site := f.place(d.stepID(map[string]int{"rook": 4, "fenn": 9}[id]))
-				f.warp(site.point.add(point{0, 2.8}))
+				f.warp(site.add(point{0, 2.8}))
 				if err := f.save(filepath.Join(dir, "company.json")); err != nil {
 					t.Fatal(err)
 				}

@@ -17,7 +17,7 @@ func stewardParty(t *testing.T) *fieldSession {
 	f.wakeLock("captain")
 	f.wakeLock("scribe")
 	boss, bat := f.foe("lock_captain"), f.foe("lock_scribe")
-	f.warp(boss.point.add(point{1.5, 1.5}))
+	f.warp(boss.add(point{1.5, 1.5}))
 	boss.HP = 124
 	boss.Chasing, bat.Chasing = true, true
 	boss.Threat[tank], bat.Threat[tank] = 400, 400
@@ -53,7 +53,7 @@ func TestStormbreakInterception(t *testing.T) {
 	boss := f.foe("lock_captain")
 	rule := f.rules.Tempest.Opening
 	f.Leader, f.Target, f.Formation = striker, boss.ID, "column"
-	f.Members[striker] = boss.point.add(point{X: -3.8})
+	f.Members[striker] = boss.add(point{X: -3.8})
 	f.Members[tank] = f.anchor().add(point{X: -rule.Radius - .5})
 	f.Members[healer] = f.anchor().add(point{Z: 2})
 	p := f.profilePair(tank).Boss
@@ -500,11 +500,11 @@ func TestNinthLockDefenders(t *testing.T) {
 		e.HP = 0
 	}
 	check("Release the counterweight")
-	f.Members[f.Leader] = site.point.add(point{X: 2.4})
+	f.Members[f.Leader] = site.add(point{X: 2.4})
 	if !f.near(site) {
 		t.Fatal("cannot reach wheel from its platform")
 	}
-	f.Members[f.Leader] = site.point.add(point{X: 2.6})
+	f.Members[f.Leader] = site.add(point{X: 2.6})
 	if f.near(site) {
 		t.Fatal("wheel reached beyond the platform")
 	}

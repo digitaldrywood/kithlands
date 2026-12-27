@@ -239,8 +239,8 @@ func TestSunwashOldLoot(t *testing.T) {
 	gate := f.place("sun_gate")
 	f.warp(gate.point)
 	f.AutoLoot = false
-	inside := gate.point.add(point{0, -4})
-	behind := gate.point.add(point{0, -9})
+	inside := gate.add(point{0, -4})
+	behind := gate.add(point{0, -9})
 	if f.mesh.clear(gate.point, behind) || len(f.mesh.route(gate.point, behind)) < 2 {
 		t.Fatal("party needs a route around the sluice")
 	}
@@ -275,7 +275,7 @@ func TestLockjawDrill(t *testing.T) {
 	f.questItem(deltaFlow, 1)
 	f.Pinned = f.wild.Delta.Tale.ID
 	boss := f.foe(f.wild.Delta.Tale.Guardian)
-	f.warp(boss.point.add(point{X: 1.8, Z: 0.6}))
+	f.warp(boss.add(point{X: 1.8, Z: 0.6}))
 	f.Target = boss.ID
 	boss.Chasing, boss.Threat[tank] = true, 400
 	boss.Hits, boss.Timer = 1, 2.2

@@ -400,12 +400,12 @@ func TestFieldworkApproach(t *testing.T) {
 			f.Chapters[d.ID] = fieldwork
 			f.questItem("vow:"+d.ID, 1)
 			site := f.place(d.stepID(fieldwork))
-			stand := site.point.add(point{0, offset})
+			stand := site.add(point{0, offset})
 			cmd := fieldCommand{Action: "use:" + site.ID}
 			if !f.remoteQuestAction(cmd.Action) {
 				t.Fatal("fieldwork allowed remote travel")
 			}
-			start := site.point.add(point{1.45, 0})
+			start := site.add(point{1.45, 0})
 			f.warp(start)
 			pulse(f, fieldCommand{})
 			if f.anchor() != start || f.pending != "" || f.remoteQuestAction(cmd.Action) {
@@ -865,7 +865,7 @@ func TestCouncilFixture(t *testing.T) {
 			f.questItem("accepted:orchard", 1)
 		}
 		f.Pinned = "orchard"
-		visitTree(site.point.add(point{Z: 1.6}))
+		visitTree(site.add(point{Z: 1.6}))
 	} else if hunt := os.Getenv("KITHLANDS_COUNCIL_CARVING"); hunt != "" {
 		if id != "rook" && id != "vara" {
 			t.Fatal("invalid carving companion", id)
@@ -910,7 +910,7 @@ func TestCouncilFixture(t *testing.T) {
 		replayKeptPledge(f, d, 0)
 	} else if os.Getenv("KITHLANDS_COUNCIL_MERCHANT") == "1" && os.Getenv("KITHLANDS_COUNCIL_MOUNTED") == "1" {
 		f = mountedVisitor(t)
-		f.warp(f.place("market").point.add(point{1.6, .65}))
+		f.warp(f.place("market").add(point{1.6, .65}))
 		if !f.near(f.place("market")) || f.mountCard("market", false).RideBlocked != "" {
 			t.Fatal("cannot ride up to the merchant")
 		}
@@ -922,7 +922,7 @@ func TestCouncilFixture(t *testing.T) {
 		}
 		w := d.Workshop
 		across := point{-w.Z, w.X}
-		center := f.place("shop_" + id).sub(across.mul(w.Layout.Counter.X)).add(w.point.mul(w.Layout.Counter.Z))
+		center := f.place("shop_" + id).sub(across.mul(w.Layout.Counter.X)).add(w.mul(w.Layout.Counter.Z))
 		f.warp(center)
 	} else if os.Getenv("KITHLANDS_COUNCIL_SPRING") == "1" {
 		f = sunwashFounder(t)
@@ -1008,7 +1008,7 @@ func TestCouncilFixture(t *testing.T) {
 			f.warp(site.point)
 			f.visitDetour(site)
 		}
-		f.warp(f.place(stopID(id, 0)).point.add(point{-1, .7}))
+		f.warp(f.place(stopID(id, 0)).add(point{-1, .7}))
 	} else if stop := os.Getenv("KITHLANDS_COUNCIL_LOCAL"); stop != "" {
 		n, err := strconv.Atoi(stop)
 		if err != nil || n < 1 || n > 3 {
@@ -1067,7 +1067,7 @@ func TestCouncilFixture(t *testing.T) {
 	} else if os.Getenv("KITHLANDS_COUNCIL_SUPPER") == "1" {
 		f.questItem("done:letter", 1)
 		f.questItem("done:watch", 1)
-		f.warp(f.place("warden").point.add(point{-1.62, .73}))
+		f.warp(f.place("warden").add(point{-1.62, .73}))
 		if !f.questAction("quest:accept:soup") {
 			t.Fatal("missing supper offer")
 		}
@@ -1080,7 +1080,7 @@ func TestCouncilFixture(t *testing.T) {
 		f.journalAction("chest:track:crown")
 		e := f.foe("ruin")
 		e.HP, e.Respawn = 0, f.rules.Foes[e.Kind].Respawn
-		f.warp(f.place("abbey").point.add(point{-5, 0}))
+		f.warp(f.place("abbey").add(point{-5, 0}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "fish-order" {
 		f.openSchool()
 		f.Gold = 7
@@ -1090,7 +1090,7 @@ func TestCouncilFixture(t *testing.T) {
 		if !f.questAction("quest:accept:brew") {
 			t.Fatal("missing commission")
 		}
-		f.warp(f.place("millrace").point.add(point{-5, 0}))
+		f.warp(f.place("millrace").add(point{-5, 0}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "banks" {
 		f.warp(f.place("brine_watch").point)
 		if !f.wildHostReply("brine_watch", "accept") {
@@ -1103,7 +1103,7 @@ func TestCouncilFixture(t *testing.T) {
 		f.journalAction("pin:brine_watch")
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "risk" {
 		f.openSchool()
-		f.warp(f.place("hermit").point.add(point{-.8, .6}))
+		f.warp(f.place("hermit").add(point{-.8, .6}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "sprigs" {
 		f.Studies = map[string]heroStudy{}
 		f.schoolAction("learn:Herbalism")
@@ -1113,7 +1113,7 @@ func TestCouncilFixture(t *testing.T) {
 		}
 		e := f.foe("shadeleaf")
 		e.HP, e.Respawn = 0, f.rules.Foes[e.Kind].Respawn
-		f.warp(f.place("moss_east").point.add(point{-5, 0}))
+		f.warp(f.place("moss_east").add(point{-5, 0}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_EARLY") == "nettle" {
 		f.openSchool()
 		f.warp(f.place("hermit").point)
@@ -1134,7 +1134,7 @@ func TestCouncilFixture(t *testing.T) {
 		f.rest(&f.Progress)
 		f.questItem("done:letter", 1)
 		f.questItem("done:night_ferry", 1)
-		f.warp(f.place("shaft").point.add(point{-1.45, .73}))
+		f.warp(f.place("shaft").add(point{-1.45, .73}))
 		if !f.questAction("quest:accept:mine") {
 			t.Fatal("missing quarry job")
 		}
@@ -1187,7 +1187,7 @@ func TestCouncilFixture(t *testing.T) {
 			e := f.foe("mill_bat")
 			f.hit(e, 0, e.MaxHP*10, "link")
 		}
-		f.warp(f.place("warden").point.add(point{-1.62, .73}))
+		f.warp(f.place("warden").add(point{-1.62, .73}))
 	} else if os.Getenv("KITHLANDS_COUNCIL_BENCHED") == "1" {
 		f, _ = benchedContractPreview(t)
 	} else if os.Getenv("KITHLANDS_COUNCIL_MOUNTED") == "1" {

@@ -47,7 +47,7 @@ func TestGuardianResponse(t *testing.T) {
 				if signal.Counter == "dodge" {
 					e.Remaining = .001
 					for j := range f.Progress.Size {
-						f.Members[j] = e.point.add(point{p.Radius + 1, 0})
+						f.Members[j] = e.add(point{p.Radius + 1, 0})
 					}
 					f.advanceFoe(idx, .01)
 				} else {

@@ -388,7 +388,7 @@ func TestRippleFerryFollowUp(t *testing.T) {
 	ferry, bat := f.liveFoe("ferry")
 	ravens, wolf := f.liveFoe("ravens")
 	f.warp(bat.point)
-	f.Members[healer], f.Members[striker] = bat.point.add(point{Z: 4}), bat.point.add(point{Z: 5})
+	f.Members[healer], f.Members[striker] = bat.add(point{Z: 4}), bat.add(point{Z: 5})
 	f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
 	bat.Chasing, wolf.Chasing = true, true
 	echo, rush := f.currentPatrol(ferry).FollowUp, f.currentPatrol(ravens).Opener
