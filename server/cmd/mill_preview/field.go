@@ -27,6 +27,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err := f.initRoster(dir); err != nil {
 		return nil, err
 	}
+	if err := f.initBlessings(dir); err != nil {
+		return nil, err
+	}
 	raw, err := os.ReadFile(filepath.Join(dir, "field_world.json"))
 	if err != nil {
 		return nil, err
@@ -918,6 +921,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.study(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
 		f.reply(c.Action)
+	} else if arg, ok := strings.CutPrefix(c.Action, "blessing:"); ok {
+		f.castBlessing(arg)
 	} else if id, ok := strings.CutPrefix(c.Action, "consume:"); ok {
 		f.startSupply(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "help-up:"); ok {

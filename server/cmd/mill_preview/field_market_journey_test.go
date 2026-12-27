@@ -23,6 +23,9 @@ func TestFieldTradeAtMastery(t *testing.T) {
 		f.Marks["path:"+name] = 1
 		f.Marks["craft:"+p.Recipe.ID] = 1
 	}
+	for name := range f.school.Secondary {
+		f.Trades[name] = 60
+	}
 	for _, y := range x.Works.Yards {
 		f.Marks[y.key()+":process"] = x.Works.MasterPairs
 		f.Marks[y.key()+":export"] = x.Works.MasterPairs

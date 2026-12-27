@@ -57,6 +57,11 @@ func (f *fieldSession) heroRewardAt(id, base string, quality, level int) fieldIt
 }
 
 func (f *fieldSession) checkQuestRewards() error {
+	for kind, cut := range f.economy.Drops.CookingCuts {
+		if f.rules.Foes[kind].Name == "" || f.material(cut.Item).ID == "" || cut.Percent <= 0 || cut.Percent >= 100 {
+			return fmt.Errorf("invalid cooking drop for %q", kind)
+		}
+	}
 	slots := f.economy.Drops.QuestSlots
 	expected := make(map[string]bool)
 	for _, book := range [][]questDef{f.questBook, f.memories, f.court.Dock.Homecoming} {
@@ -387,12 +392,18 @@ type watchSupply struct {
 	Amount, Gold int
 }
 
+type cookingCut struct {
+	Item    string
+	Percent int
+}
+
 type dropRules struct {
-	WatchSupplies            []watchSupply   `json:"watch_supplies"`
-	RepeatBoss               repeatBossDrops `json:"repeat_boss"`
-	CacheRarePercent         int             `json:"cache_rare_percent"`
-	LessonGearPercent        int             `json:"lesson_gear_percent"`
-	VaultEpicPercent         int             `json:"vault_epic_percent"`
+	CookingCuts              map[string]cookingCut `json:"cooking_cuts"`
+	WatchSupplies            []watchSupply         `json:"watch_supplies"`
+	RepeatBoss               repeatBossDrops       `json:"repeat_boss"`
+	CacheRarePercent         int                   `json:"cache_rare_percent"`
+	LessonGearPercent        int                   `json:"lesson_gear_percent"`
+	VaultEpicPercent         int                   `json:"vault_epic_percent"`
 	Starter, Ordinary, Elite corpseOdds
 	QuestSlots               map[string]string `json:"quest_slots"`
 	Opening                  []string

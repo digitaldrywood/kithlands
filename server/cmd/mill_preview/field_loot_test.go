@@ -12,6 +12,58 @@ import (
 	"testing"
 )
 
+func TestCookingCuts(t *testing.T) {
+	for patrol, item := range map[string]string{"mill_bat": "bat_wing", "wood_wolf": "wolf_haunch"} {
+		t.Run(patrol, func(t *testing.T) {
+			f := fresh(t)
+			f.Seed = 713
+			e := f.foe(patrol)
+			f.warp(e.point)
+			f.AutoLoot = true
+			spec := f.rules.Foes[e.Kind]
+			cut := f.economy.Drops.CookingCuts[e.Kind]
+			if cut.Item != item {
+				t.Fatal("unexpected ingredient", cut)
+			}
+			found, eligible, first := 0, 0, 0
+			for n := 1; n <= 10000; n++ {
+				f.Progress.Wins = n
+				p := lootPile{Gold: f.corpseGold(e, spec)}
+				f.rollCookingCut(e, &p)
+				if p.Gold > 0 {
+					eligible++
+				}
+				if len(p.Items) == 0 {
+					continue
+				}
+				if p.Gold == 0 || len(p.Items) != 1 || p.Items[0].ID != item || p.Items[0].Quantity != 1 {
+					t.Fatal("unexpected cooking drop", p)
+				}
+				if first == 0 {
+					first = n
+				}
+				found++
+			}
+			if found == 0 || found >= eligible || math.Abs(float64(100*found)/float64(eligible)-float64(cut.Percent)) > 4 {
+				t.Fatal("unexpected cooking rate", found, eligible)
+			}
+			f.Progress.Wins = first - 1
+			f.Progress.Battles = first - 1
+			before := f.count(item)
+			f.hit(e, tank, e.HP, "link")
+			if e.LootID == "" || f.count(item) != before {
+				t.Fatal("ingredient requires corpse click")
+			}
+			id := e.LootID
+			f = reloadOrders(t, f)
+			receipt := f.takeLoot(id + ":all")
+			if !slices.Contains(receipt, f.material(item).Name) || f.count(item) != before+1 || len(f.takeLoot(id+":all")) > 0 {
+				t.Fatal("expected one ingredient after reload and pickup", receipt)
+			}
+		})
+	}
+}
+
 func TestLootFixture(t *testing.T) {
 	path := os.Getenv("KITHLANDS_LOOT_FIXTURE")
 	if path == "" {

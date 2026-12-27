@@ -2,9 +2,14 @@ package main
 
 import (
 	"cmp"
+	"encoding/json"
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 )
 
 type boonCard struct {
@@ -75,9 +80,170 @@ func (f *fieldSession) boonCards() []boonCard {
 			break
 		}
 	}
+	for key, left := range f.Cooldowns {
+		if left <= 0 {
+			continue
+		}
+		target, class, caster := blessingIDs(key)
+		if target == "" || !slices.Contains(f.Lineup[:f.Progress.Size], target) {
+			continue
+		}
+		if b, ok := f.blessings[class]; ok {
+			cards = append(cards, boonCard{key, b.Name, b.Icon, f.blessingSource(caster, target), b.gearStats.label(), int(math.Ceil(left))})
+		}
+	}
 	slices.SortFunc(cards, func(a, b boonCard) int { return cmp.Compare(a.Name, b.Name) })
 	if g := f.rescue.Reward; f.count(g.ID) > 0 {
 		cards = append(cards, boonCard{g.ID, g.Name, g.Icon, "Confluence", fmt.Sprintf("The party recovers %d extra mana each second while carrying %s.", 1, g.Name), 0})
 	}
 	return cards
+}
+
+type blessingDef struct {
+	gearStats
+	Name, Icon, Family   string
+	level, cost, seconds int
+	recovery             float64
+	description          string
+}
+
+type blessingAction struct {
+	boonCard
+	Command string `json:"command"`
+	Reason  string `json:"reason,omitempty"`
+}
+
+func (f *fieldSession) initBlessings(dir string) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "field_blessings.json"))
+	if err != nil {
+		return err
+	}
+	var table struct {
+		Level, Cost, Seconds int
+		Recovery             float64
+		Classes              map[string]blessingDef
+	}
+	if err := json.Unmarshal(raw, &table); err != nil {
+		return err
+	}
+	classes := careerCards(f.heroes)
+	if table.Level < 1 || table.Cost < 1 || table.Cost > fieldMaxMana || table.Seconds < 60 || table.Seconds%60 != 0 || table.Recovery <= 0 || len(table.Classes) != len(classes) {
+		return fmt.Errorf("invalid blessing rules")
+	}
+	for id := range classes {
+		b := table.Classes[id]
+		if b.Name == "" || b.Icon == "" || b.Family == "" || b.Power < 0 || b.Armor < 0 || b.Mana < 0 || b.gearStats == (gearStats{}) {
+			return fmt.Errorf("invalid blessing for %q", id)
+		}
+		b.level, b.cost, b.seconds, b.recovery = table.Level, table.Cost, table.Seconds, table.Recovery
+		b.description = fmt.Sprintf("%s for %d min · %d mana · Replaces other %s blessings.", b.gearStats.label(), b.seconds/60, b.cost, b.Family)
+		table.Classes[id] = b
+	}
+	f.blessings = table.Classes
+	return nil
+}
+
+func blessingIDs(key string) (target, class, caster string) {
+	rest, ok := strings.CutPrefix(key, "blessing:")
+	if !ok {
+		return
+	}
+	target, rest, _ = strings.Cut(rest, ":")
+	class, caster, _ = strings.Cut(rest, ":")
+	return
+}
+
+func (f *fieldSession) blessingBonus(id string) (power, armor, mana int) {
+	if id == "" {
+		return
+	}
+	for key, left := range f.Cooldowns {
+		if left <= 0 {
+			continue
+		}
+		target, class, _ := blessingIDs(key)
+		if target == id {
+			b := f.blessings[class]
+			power += b.Power
+			armor += b.Armor
+			mana += b.Mana
+		}
+	}
+	return
+}
+
+func (f *fieldSession) blessingSource(caster, target string) string {
+	name := f.hero(caster).Name
+	if caster == target {
+		return name + " · Self"
+	}
+	return name + " → " + f.hero(target).Name
+}
+
+func (f *fieldSession) blessingAction(i, j int) blessingAction {
+	caster, target := f.Lineup[i], f.Lineup[j]
+	h := f.hero(caster)
+	b := f.blessings[h.ClassID]
+	cmd := "blessing:" + caster + ":" + target
+	seconds := -1
+	if left := f.Cooldowns["blessing:"+target+":"+h.ClassID+":"+caster]; left > 0 {
+		seconds = int(math.Ceil(left))
+	}
+	action := blessingAction{boonCard: boonCard{cmd, b.Name, b.Icon, f.blessingSource(caster, target), b.description, seconds}, Command: cmd}
+	switch {
+	case b.Name == "":
+		action.Reason = "No blessing available."
+	case f.heroLevel(caster) < b.level:
+		action.Reason = fmt.Sprintf("%s learns this at level %d.", h.Name, b.level)
+	case f.departed() || f.Progress.HP[i] <= 0 || f.Progress.HP[j] <= 0:
+		action.Reason = "Both heroes must be alive."
+	case f.channeling(i) || i == f.Leader && (f.gathering != "" || f.helping != ""):
+		action.Reason = h.Name + " is busy."
+	case f.Cooldowns["recovery:"+caster] > 0:
+		action.Reason = fmt.Sprintf("Ready in %.1fs", math.Ceil(f.Cooldowns["recovery:"+caster]*10)/10)
+	case f.Mana[i] < float64(b.cost):
+		action.Reason = h.Name + " needs more mana."
+	case !f.aidVisible(i, j):
+		action.Reason = h.Name + " needs a clear line to " + f.hero(target).Name + "."
+	}
+	return action
+}
+
+func (f *fieldSession) blessingActions() []blessingAction {
+	n := f.Progress.Size
+	actions := make([]blessingAction, 0, n*n)
+	for i := range n {
+		for j := range n {
+			actions = append(actions, f.blessingAction(i, j))
+		}
+	}
+	return actions
+}
+
+func (f *fieldSession) castBlessing(arg string) {
+	caster, target, _ := strings.Cut(arg, ":")
+	party := f.Lineup[:f.Progress.Size]
+	i, j := slices.Index(party, caster), slices.Index(party, target)
+	if i < 0 || j < 0 || caster == "" || target == "" {
+		f.Progress.Message = "Choose two active heroes or cast on yourself."
+		return
+	}
+	if a := f.blessingAction(i, j); a.Reason != "" {
+		f.Progress.Message = a.Reason
+		return
+	}
+	class := f.hero(caster).ClassID
+	b := f.blessings[class]
+	for key := range f.Cooldowns {
+		recipient, oldClass, _ := blessingIDs(key)
+		if recipient == target && f.blessings[oldClass].Family == b.Family {
+			delete(f.Cooldowns, key)
+		}
+	}
+	f.spendMana(i, float64(b.cost))
+	f.Cooldowns["recovery:"+caster] = b.recovery
+	f.Cooldowns["blessing:"+target+":"+class+":"+caster] = float64(b.seconds)
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(i), Target: strconv.Itoa(j), Kind: "ward"})
+	f.Progress.Message = b.Name + " · " + f.hero(target).Name
+	f.dirty = true
 }

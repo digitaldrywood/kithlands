@@ -2,6 +2,9 @@ extends RefCounted
 ## Interpret the active station and merchant quotes supplied by the field.
 
 const Journal := preload("res://field_journal.gd")
+const SKILL_COLORS := {
+	"Locked": "f69b90", "Orange": "ffab60", "Yellow": "ffdf72", "Green": "8de0a5", "Gray": "b3bfcb"
+}
 
 var notes: Dictionary = {}
 var gear: Dictionary = {}
@@ -41,6 +44,10 @@ func _recipe_trail(bag) -> Array[Dictionary]:
 
 func follow(meta: Variant, bag) -> void:
 	if bag.page != "craft":
+		return
+	if meta == "training-paths":
+		bag.review_ids = "" if bag.review_ids == "training-paths" else "training-paths"
+		bag.call_deferred("_update")
 		return
 	if str(meta).begins_with("pin-recipe/"):
 		var id := str(meta).trim_prefix("pin-recipe/")
@@ -228,7 +235,12 @@ func supply_hint(row: Button, recipe: Dictionary, stock: Dictionary) -> String:
 			title.offset_right = -12
 		return ""
 	var lines := PackedStringArray()
-	lines.append("%s Lv %d  ·  %s" % [recipe.profession, recipe.level, recipe.station_name])
+	if recipe.get("skill_required"):
+		lines.append(caption(recipe, 0) + "  ·  " + recipe.station_name)
+		if recipe.get("skill_hint"):
+			lines.append(recipe.skill_hint)
+	else:
+		lines.append("%s Lv %d  ·  %s" % [recipe.profession, recipe.level, recipe.station_name])
 	var ids: Array = recipe.needs.keys()
 	ids.sort()
 	var missing := 0
@@ -400,6 +412,45 @@ func gather(bag, id: String) -> void:
 		bag.ordered.emit("use:" + id)
 
 
+static func _career_actions(bag, e: Dictionary) -> void:
+	var prefix: String = "school:" + e.name + ":"
+	if e.path != "Maker":
+		bag._action(prefix + "maker", "Train Maker")
+	if e.path != "Broker":
+		bag._alternate(prefix + "broker", "Train Broker")
+
+
+func _training(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	var skill := int(e.get("skill", 0))
+	var cost := int(e.get("cost", 0))
+	bag.lore.add_theme_font_size_override("normal_font_size", 16)
+	if e.get("lesson"):
+		lines.append("[color=#f3ce87]%s[/color]" % e.lesson)
+	if e.get("choice") and e.get("train"):
+		var toggle := "Back to training" if bag.review_ids == "training-paths" else "Maker and Broker"
+		lines.append("[color=#8dd9ec][url=training-paths][u]%s[/u][/url][/color]" % toggle)
+	if e.get("train") and not (e.get("choice") and bag.review_ids == "training-paths"):
+		var verb := "Train next rank" if skill else "Learn " + str(e.name)
+		if cost:
+			verb += "  ·  %dg" % cost
+		bag._action(e.train, verb, not bag.state.combat and bag.state.gold >= cost)
+		if bag.state.gold < cost:
+			lines.append("[color=#f69b90]Need %d more gold[/color]" % (cost - bag.state.gold))
+	lines.append("%s   ·   Secondary skill   ·   No primary slot" % bag.state.party[int(bag.state.leader)].name)
+	if not history.is_empty():
+		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
+	if e.get("specialty"):
+		lines.append(e.specialty)
+	var recipes: Array = bag._array("recipes").filter(func(recipe): return recipe.profession == e.name and recipe.get("skill_required", 0) > 0)
+	recipes.sort_custom(func(a, b): return a.get("skill_required", 0) < b.get("skill_required", 0))
+	lines.append("[color=#f3ce87]Skill   ·   Recipes[/color]")
+	for recipe in recipes:
+		var difficulty: String = recipe.get("difficulty", "")
+		var tint: String = SKILL_COLORS.get(difficulty, "8dd9ec")
+		var lock := "   ·   Locked" if difficulty == "Locked" else ""
+		lines.append("[color=#%s]%3d    [url=%s]%s[/url]%s[/color]" % [tint, recipe.get("skill_required", 0), recipe.id, recipe.name, lock])
+
+
 func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if _reviewing(bag, e, lines):
 		return
@@ -419,6 +470,11 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			bag._action(e.get("command", ""), e.action, e.has("command"))
 		return
 	if bag.category == 2:
+		if e.get("rank"):
+			_training(bag, e, lines)
+			if e.get("choice") and bag.action_id.is_empty():
+				_career_actions(bag, e)
+			return
 		var leader: Dictionary = bag.state.party[int(bag.state.leader)]
 		var primaries: Array = leader.get("primaries", [])
 		var direct: bool = e.name in primaries
@@ -469,11 +525,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		if harvest:
 			bag._action("gather_here:" + harvest.id, harvest.label)
 		elif e.get("choice") and (direct or not e.get("editable")):
-			var prefix: String = "school:" + e.name + ":"
-			if e.path != "Maker":
-				bag._action(prefix + "maker", "Train Maker")
-			if e.path != "Broker":
-				bag._alternate(prefix + "broker", "Train Broker")
+			_career_actions(bag, e)
 		if not history.is_empty():
 			if bag.secondary_id.is_empty():
 				bag._alternate("notebook/back", "Back to trade" if history.back().filter == 2 else "Back to recipe")
@@ -497,6 +549,15 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	for profession in bag._array("professions"):
 		if profession.name != e.profession:
 			continue
+		if e.get("skill_required"):
+			var skill := int(profession.get("skill", 0))
+			trained = skill >= int(e.skill_required) and e.get("difficulty") != "Locked"
+			review_trade = not trained
+			var progress := "%d/%d" % [skill, profession.get("cap", 0)] if skill else "Untrained"
+			requirement = "[color=#8dd9ec][url=trade/%s][u]%s   ·   %s[/u][/url][/color]" % [e.profession, e.profession, progress]
+			if e.get("skill_hint"):
+				requirement += "\n" + str(e.skill_hint)
+			break
 		review_trade = profession.get("primary", false) and not profession.get("learned", true)
 		trained = not review_trade and profession.level >= e.level
 		if review_trade:
@@ -607,7 +668,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			elif e.get("station_name", "") not in bag.subtitle.text:
 				lines.append("Visit " + e.station_name)
 	if review_trade and not bag.state.combat:
-		bag._action("notebook/trade/" + e.profession, "Review trade")
+		var label := "View " + str(e.profession) if e.get("skill_required") else "Review trade"
+		bag._action("notebook/trade/" + e.profession, label)
 		return
 	var caption := "Call quarry" if e.get("quarry") else "Craft"
 	if e.get("reserved"):
@@ -921,6 +983,12 @@ static func _tools(bag, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func caption(e: Dictionary, category: int) -> String:
+	if category == 2 and e.get("rank"):
+		if not e.get("skill"):
+			return "Untrained   ·   Secondary skill"
+		return "%s   ·   %d / %d" % [e.rank, e.skill, e.cap]
+	if e.get("skill_required"):
+		return "%s %d   ·   %s" % [e.profession, e.skill_required, e.get("difficulty", "")]
 	if e.get("lesson_source") and category in [0, 1]:
 		return "Cache lesson   ·   " + e.profession
 	if e.has("technique"):

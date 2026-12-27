@@ -56,43 +56,47 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
-	pattern      *gearPattern
-	Pattern      bool           `json:"pattern,omitempty"`
-	Learned      bool           `json:"learned,omitempty"`
-	Source       string         `json:"source,omitempty"`
-	Technique    *techniqueView `json:"technique,omitempty"`
-	Reserved     bool           `json:"reserved,omitempty"`
-	BatchReview  *guildLot      `json:"batch_review,omitempty"`
-	KeepReview   *guildLot      `json:"keep_review,omitempty"`
-	CanKeep      bool           `json:"can_keep,omitempty"`
-	Provision    bool           `json:"provision,omitempty"`
-	Full         bool           `json:"full,omitempty"`
-	Trophy       string         `json:"trophy,omitempty"`
-	Hunting      bool           `json:"hunting,omitempty"`
-	Quarry       string         `json:"quarry,omitempty"`
-	Project      *projectCard   `json:"project,omitempty"`
-	Lot          *guildLot      `json:"lot,omitempty"`
-	QualityRange string         `json:"quality_range,omitempty"`
-	HigherRecipe string         `json:"higher_recipe,omitempty"`
-	fittedOutput *fieldItem
-	lesson       *hollowLesson
-	LessonSource string         `json:"lesson_source,omitempty"`
-	Description  string         `json:"description,omitempty"`
-	Quality      int            `json:"quality,omitempty"`
-	StationName  string         `json:"station_name"`
-	Icon         string         `json:"icon"`
-	ID           string         `json:"id"`
-	Name         string         `json:"name"`
-	Station      string         `json:"station"`
-	Ingredients  string         `json:"ingredients"`
-	Stocked      bool           `json:"stocked,omitempty"`
-	CanMake      bool           `json:"can_make"`
-	Profession   string         `json:"profession"`
-	Needs        map[string]int `json:"needs"`
-	Level        int            `json:"level"`
-	Output       string         `json:"output"`
+	SkillRequired int    `json:"skill_required,omitempty"`
+	Difficulty    string `json:"difficulty,omitempty"`
+	SkillHint     string `json:"skill_hint,omitempty"`
+	pattern       *gearPattern
+	Pattern       bool           `json:"pattern,omitempty"`
+	Learned       bool           `json:"learned,omitempty"`
+	Source        string         `json:"source,omitempty"`
+	Technique     *techniqueView `json:"technique,omitempty"`
+	Reserved      bool           `json:"reserved,omitempty"`
+	BatchReview   *guildLot      `json:"batch_review,omitempty"`
+	KeepReview    *guildLot      `json:"keep_review,omitempty"`
+	CanKeep       bool           `json:"can_keep,omitempty"`
+	Provision     bool           `json:"provision,omitempty"`
+	Full          bool           `json:"full,omitempty"`
+	Trophy        string         `json:"trophy,omitempty"`
+	Hunting       bool           `json:"hunting,omitempty"`
+	Quarry        string         `json:"quarry,omitempty"`
+	Project       *projectCard   `json:"project,omitempty"`
+	Lot           *guildLot      `json:"lot,omitempty"`
+	QualityRange  string         `json:"quality_range,omitempty"`
+	HigherRecipe  string         `json:"higher_recipe,omitempty"`
+	fittedOutput  *fieldItem
+	lesson        *hollowLesson
+	LessonSource  string         `json:"lesson_source,omitempty"`
+	Description   string         `json:"description,omitempty"`
+	Quality       int            `json:"quality,omitempty"`
+	StationName   string         `json:"station_name"`
+	Icon          string         `json:"icon"`
+	ID            string         `json:"id"`
+	Name          string         `json:"name"`
+	Station       string         `json:"station"`
+	Ingredients   string         `json:"ingredients"`
+	Stocked       bool           `json:"stocked,omitempty"`
+	CanMake       bool           `json:"can_make"`
+	Profession    string         `json:"profession"`
+	Needs         map[string]int `json:"needs"`
+	Level         int            `json:"level"`
+	Output        string         `json:"output"`
 }
 type profession struct {
+	secondaryCard
 	Suggested string `json:"suggested,omitempty"`
 	enrollment
 	Path   string `json:"path,omitempty"`
@@ -433,6 +437,9 @@ func (f *fieldSession) tradeLevel(name string) int {
 	if !f.hasProfession(name) {
 		return 0
 	}
+	if _, ok := f.school.Secondary[name]; ok && f.Studies != nil {
+		return 1 + f.secondarySkill(name)/25
+	}
 	return 1 + f.tradeXP(name)/5
 }
 func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
@@ -469,6 +476,7 @@ func (f *fieldSession) facilities() (fieldSite, string) {
 func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.GearSlots = f.economy.GearSlots
 	v.Benefits = f.boonCards()
+	v.Blessings = f.blessingActions()
 	kits := map[string]*gearLoadout{}
 	for i := range v.Party {
 		m := &v.Party[i]
@@ -590,6 +598,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			})
 		}
 	}
+	for i := range v.Professions {
+		f.describeSecondary(&v.Professions[i], v)
+	}
 	next := map[string]*questDef{}
 	for _, q := range f.craftOrders("") {
 		id := strings.TrimPrefix(q.Event, "craft:")
@@ -636,6 +647,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			r.Description = f.quarryHint(r.Quarry)
 			r.Hunting = f.Hunting[r.Quarry] > 0
 		}
+		f.describeDifficulty(&r)
 		r.Stocked = f.stocked(r)
 		r.CanMake = !v.Combat && f.canMake(r, v.Station)
 		if order := next[r.ID]; order != nil && f.hasProfession(r.Profession) {
@@ -765,7 +777,8 @@ func (f *fieldSession) heroBonuses(id string, kit gearLoadout) (power, armor, ma
 			mana += b.Mana
 		}
 	}
-	return power, armor, mana, kit.haste, kit.ward
+	bp, ba, bm := f.blessingBonus(id)
+	return power + bp, armor + ba, mana + bm, kit.haste, kit.ward
 }
 func (f *fieldSession) gearValue(quality int) int { return gearPrice(quality, f.level()) }
 func gearPrice(quality, level int) int            { return 6 + quality*7 + level }
@@ -1356,6 +1369,9 @@ func (f *fieldSession) keepBatch(r fieldRecipe) {
 			f.PackedMeal = r.ID
 			s.Message = "Packed " + r.Name + " · Serve from Bags between fights."
 		} else if effect, ok := f.economy.Effects[r.Output]; ok {
+			if r.Profession == "Cooking" {
+				f.clearFoodBuffs()
+			}
 			f.Buffs[r.Output] = f.Elapsed + f.boonDuration(r.Profession, effect)
 		} else if m := f.material(r.Output); m.ID != "" {
 			n := f.cargoYield(r)
@@ -1425,10 +1441,14 @@ func (f *fieldSession) makeBatch(r fieldRecipe, personal bool) bool {
 			f.keepBatch(r)
 		}
 	}
-	f.practice(r.Profession, 2)
-	if f.knowsLesson(r) {
-		f.gainTrade(r.Profession, 1)
-		s.Message += " • +1 " + r.Profession + " XP from " + r.lesson.source
+	if _, ok := f.school.Secondary[r.Profession]; ok && f.Studies != nil {
+		f.practiceSecondary(r)
+	} else {
+		f.practice(r.Profession, 2)
+		if f.knowsLesson(r) {
+			f.gainTrade(r.Profession, 1)
+			s.Message += " • +1 " + r.Profession + " XP from " + r.lesson.source
+		}
 	}
 	if personal {
 		f.Marks["craft:"+r.ID]++

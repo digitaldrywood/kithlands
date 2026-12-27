@@ -24,7 +24,9 @@ func TestExchangeSchools(t *testing.T) {
 		if !card.Choice || card.Path != "Maker" {
 			t.Fatal(card)
 		}
-		recipe := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.Level == 5 && r.Profession == prof })
+		recipe := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool {
+			return r.Level == 5 && r.Profession == prof && f.economy.Exchange.exports[r.Output].ID != ""
+		})
 		if recipe < 0 {
 			t.Fatal("no cargo", prof)
 		}

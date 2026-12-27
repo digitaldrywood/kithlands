@@ -106,6 +106,7 @@ func TestSupplyRecovery(t *testing.T) {
 	f.give("ration", 2)
 	f.give("water", 1)
 	f.give("bandage", 2)
+	f.Trades["First Aid"] = 1
 	f.Progress.HP[0] = 1
 	maxHP := f.member(f.Progress, 0).MaxHP
 	v := pulse(f, fieldCommand{Action: "consume:ration"})
@@ -148,5 +149,73 @@ func TestSupplyRecovery(t *testing.T) {
 	f.applyHit(&f.Foes[0], 0, 4, false, "", 0)
 	if f.supply.Cast != "" || f.count("bandage") != 0 {
 		t.Fatal("bandage damage interruption")
+	}
+}
+
+func TestBandageTrainingAndSharedCooldown(t *testing.T) {
+	f := fresh(t)
+	f.Progress.HP[0] = 1
+	f.give("dawn_bandage", 2)
+	f.give("bandage", 1)
+	f.startSupply("dawn_bandage")
+	if f.count("dawn_bandage") != 2 || f.supply.Cast != "" {
+		t.Fatal("novice used an advanced bandage")
+	}
+	f.Trades["First Aid"] = 300
+	f.Foes[0].Chasing = true
+	f.startSupply("dawn_bandage")
+	if f.supply.Cast == "" || f.count("dawn_bandage") != 1 {
+		t.Fatal("trained hero could not bandage in combat", f.Progress.Message)
+	}
+	f.advanceSupply(f.supply.Duration)
+	if f.Progress.HP[0] != f.member(f.Progress, 0).MaxHP {
+		t.Fatal("advanced bandage did not restore full health")
+	}
+	f.Progress.HP[0] = 1
+	f.startSupply("bandage")
+	if f.count("bandage") != 1 || f.supply.Cast != "" {
+		t.Fatal("lower-tier bandage bypassed cooldown")
+	}
+	f = fresh(t)
+	f.openSchool()
+	f.Progress.HP[0] = 1
+	f.give("bandage", 1)
+	f.startSupply("bandage")
+	if f.count("bandage") != 1 || f.supply.Cast != "" {
+		t.Fatal("untrained hero used a bandage")
+	}
+}
+
+func TestMixedMealRecovery(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.give("midsummer_pike", 2)
+	f.Buffs["Well fed"] = f.Elapsed + 120
+	f.Buffs["Ember"] = f.Elapsed + 120
+	f.Buffs["Hearth loaf"] = f.Elapsed + 120
+	f.Mana[0] = 0
+	f.startSupply("midsummer_pike")
+	if f.supply.Cast == "" {
+		t.Fatal("untrained hero at full health could not eat for mana", f.Progress.Message)
+	}
+	f.advanceSupply(1)
+	f.Foes[0].Chasing = true
+	f.advanceSupply(1)
+	if f.Mana[0] <= 0 || f.Mana[0] >= 60 || f.supply.Cast != "" || f.Buffs["Festival"] > 0 || f.Buffs["Well fed"] <= f.Elapsed {
+		t.Fatal("interrupted meal replaced an active buff or failed to restore partial mana")
+	}
+	f.startSupply("midsummer_pike")
+	if f.count("midsummer_pike") != 1 {
+		t.Fatal("consumed food in combat")
+	}
+	f.Foes[0].Chasing = false
+	f.Mana[0], f.Progress.HP[0] = 0, 1
+	f.startSupply("midsummer_pike")
+	f.advanceSupply(f.supply.Duration)
+	if f.Mana[0] != 60 || f.Progress.HP[0] != f.member(f.Progress, 0).MaxHP || f.count("midsummer_pike") != 0 {
+		t.Fatal("mixed meal recovery", f.Mana, f.Progress.HP)
+	}
+	if f.Buffs["Festival"] != f.Elapsed+f.boonDuration("Cooking", f.economy.Effects["Festival"]) || f.Buffs["Well fed"] > 0 || f.Buffs["Ember"] <= f.Elapsed || f.Buffs["Hearth loaf"] <= f.Elapsed {
+		t.Fatal("mixed meal should replace only other food buffs", f.Buffs)
 	}
 }

@@ -198,6 +198,7 @@ func _run() -> void:
 	_works_review(bag)
 	_release_review(bag)
 	_after_training(bag)
+	_secondary_training(bag)
 	_recipe_preview(bag)
 	await _scaled_list(bag)
 	bag.queue_free()
@@ -336,6 +337,48 @@ func _release_review(bag: Satchel) -> void:
 	bag.Exchange.handle_review(bag, approved)
 	before.append("trade:forget:Leatherworking:rook")
 	check(commands == before, "confirm once for the reviewed hero")
+	bag.hide()
+
+
+func _secondary_training(bag: Satchel) -> void:
+	var aid := {
+		"name": "First Aid", "rank": "Untrained", "lesson": "Learn at the workbench.",
+		"train": "trade:train:First Aid:75:alden", "level": 1, "learned": false
+	}
+	var recipe := {
+		"id": "bandage", "name": "Flax bandage", "profession": "First Aid",
+		"station": "craft", "station_name": "Workbench", "level": 1, "needs": {"flax": 1},
+		"can_make": false, "skill_required": 1, "difficulty": "Locked", "skill_hint": "Train first."
+	}
+	var data := {
+		"party": [{"hero_id": "alden", "name": "Alden"}], "leader": 0,
+		"professions": [aid], "recipes": [recipe], "level": 1, "station": "craft",
+		"gold": 1, "message": "", "combat": false, "inventory": []
+	}
+	bag.hide()
+	bag.notebook.notes = {}
+	bag.refresh(data)
+	bag.show_trade(aid.name)
+	check("Untrained" in bag.subtitle.text and aid.lesson in bag.lore.text, "secondary skill training hint")
+	check(not bag.action.disabled and bag.action.text == "Learn First Aid", "first lesson")
+	bag._perform(false)
+	check(commands[-1] == aid.train, "use the trainer quote")
+	bag._filter(0, "craft/bandage")
+	check("First Aid 1" in bag.subtitle.text and "Locked" in bag.subtitle.text, "recipe threshold")
+	check(bag.action_id == "notebook/trade/First Aid" and recipe.skill_hint in bag.lore.text, "locked recipe leads to training")
+	aid.merge({"rank": "Apprentice", "skill": 1, "cap": 75, "learned": true}, true)
+	aid.erase("train")
+	recipe.merge({"difficulty": "Orange", "skill_hint": "Practice here.", "can_make": true}, true)
+	bag.refresh(data)
+	check("Orange" in bag.subtitle.text and bag.action_id == "make:bandage", "trained recipe")
+	bag.show_trade(aid.name)
+	check("1 / 75" in bag.subtitle.text and "[url=bandage]" in bag.lore.text, "rank and recipe link")
+	aid.merge({"skill": 50, "cost": 3, "train": "trade:train:First Aid:150:alden"}, true)
+	bag.refresh(data)
+	check(bag.action.disabled and "3g" in bag.action.text, "training price")
+	data.gold = 3
+	bag.refresh(data)
+	check(not bag.action.disabled and bag.action_id == aid.train, "training affordable")
 	bag.hide()
 
 

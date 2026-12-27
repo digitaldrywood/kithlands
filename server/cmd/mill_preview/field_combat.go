@@ -716,6 +716,7 @@ func (f *fieldSession) resolveStrike(e *foeState, actor, amount int, event field
 		}
 	} else {
 		f.rollCorpse(e, &p)
+		f.rollCookingCut(e, &p)
 	}
 	stage := f.frontierStage()
 	showSupply := f.recoverSupply(e, &p)

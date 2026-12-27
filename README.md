@@ -463,7 +463,11 @@ changing the spray width and see how the pattern changes at soil level.
 - Press **K → Trades** at a rest area. Pick up to two primary trades per hero.
   Alchemy teaches Herbalism and Blacksmithing teaches Mining. Fishing, Cooking, Farming and First Aid don't use these slots. Try **Patterns** to see [what a teacher or a hidden chest can unlock](docs/EXPEDITION_PATTERNS.md).
 - Press **B**, select a trail ration or spring water, then choose **Eat** or **Drink**. Stand still outside combat for ten seconds to recover 60% health or 70% mana. New founders start with three rations and two waters. Merchants sell both for 1 gold each. Cook an apple at a kitchen to make another ration.
-- Craft a flax bandage at a workbench with First Aid or buy one for 3 gold. Choose **Bandage** in Bags to restore 40% health over six seconds. You can start during combat. Moving or taking damage interrupts it, and the hero must wait a minute between bandages.
+- Learn First Aid and craft a flax bandage at a workbench. Choose **Bandage** in Bags to restore 40% health over six seconds. You can start during combat. Moving or taking damage interrupts it, and the hero must wait a minute between bandages.
+- Near a merchant, rest stop or matching workstation, open **K → Trades** and choose Cooking or First Aid. Apprentice training is free. Each hero learns separately. The recipe list shows the skill needed. Orange, yellow, green and gray recipes grant 5, 3, 1 and 0 skill respectively, up to your current cap.
+- Train Journeyman at 50 for 3 gold to raise the cap from 75 to 150. At 125 buy the matching Expert manual at a merchant for 12 gold and turn it in under Trades to reach 225. At 225 turn in two portions of orchard chowder or two Moonblossom bandages for Artisan training up to 300.
+- Click fallen Mill Bats and Briar Wolves to check for wings and haunches. Fish, farm and buy seasoning to make meals like Spiced honey wings. Finish eating to receive the party bonus. A new cooking bonus replaces the previous one.
+- At level 4 open **O → Boons**. Pick the caster and recipient shown on the row and cast for 12 mana. Guard, Might and Clarity last five minutes. Each family can affect a hero once at a time. A matching blessing replaces the previous one.
 - Switch heroes and check the compass. Pine Hunters can track animals.
   A trained herbalist can look for herbs. Resource filters depend on the
   current hero's training and heritage.

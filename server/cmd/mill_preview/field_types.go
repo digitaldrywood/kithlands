@@ -234,7 +234,10 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
-	Supplies       map[string]struct{ Seconds, Percent, Cooldown, Starter int }
+	Supplies map[string]struct {
+		Seconds, Percent, Cooldown, Starter, ManaPercent int
+		Buff                                             string
+	}
 	ManaRecovery   struct{ Full, Casting, Seconds float64 } `json:"mana_recovery"`
 	ValePatrolXP   struct{ Duo, Trio int }                  `json:"vale_patrol_xp"`
 	Recall         struct{ Contract, Escape, Complete, Story, Rescue string }
@@ -433,34 +436,35 @@ type drillCounter struct {
 }
 
 type fieldFrame struct {
-	DrillCounter   *drillCounter  `json:"drill_counter,omitempty"`
-	LeaderGray     int            `json:"leader_gray,omitempty"`
-	PartyGray      int            `json:"party_gray,omitempty"`
-	SurveyRev      int            `json:"survey_rev,omitempty"`
-	Surveyed       []mapCell      `json:"surveyed,omitempty"`
-	Mount          *mountCard     `json:"mount,omitempty"`
-	Escape         *point         `json:"escape,omitempty"`
-	ReturningGrace float64        `json:"returning_grace,omitempty"`
-	Afterlife      *fieldRecovery `json:"recovery,omitempty"`
-	StepLimit      float64        `json:"step_limit"`
-	DrillAttempt   int            `json:"drill_attempt,omitempty"`
-	Loot           []lootView     `json:"loot"`
-	LastLoot       []string       `json:"last_loot,omitempty"`
-	LastLootGear   string         `json:"last_loot_gear,omitempty"`
-	LootReceipt    []string       `json:"loot_receipt,omitempty"`
-	CampPouch      string         `json:"camp_pouch,omitempty"`
-	AutoLoot       bool           `json:"auto_loot"`
-	Caster         string         `json:"caster,omitempty"`
-	PrimaryLimit   int            `json:"primary_limit"`
-	RestArea       string         `json:"rest_area"`
-	RestedBonus    int            `json:"rested_bonus"`
-	Coaches        []coachRoute   `json:"coaches,omitempty"`
-	Interrupted    *fieldOption   `json:"interrupted,omitempty"`
-	Climax         bool           `json:"climax,omitempty"`
-	Delta          *deltaSnapshot `json:"delta,omitempty"`
-	Sky            skyReport      `json:"sky"`
-	Difficulty     difficultyCard `json:"difficulty"`
-	Focus          *focusReadout  `json:"focus,omitempty"`
+	Blessings      []blessingAction `json:"blessings,omitempty"`
+	DrillCounter   *drillCounter    `json:"drill_counter,omitempty"`
+	LeaderGray     int              `json:"leader_gray,omitempty"`
+	PartyGray      int              `json:"party_gray,omitempty"`
+	SurveyRev      int              `json:"survey_rev,omitempty"`
+	Surveyed       []mapCell        `json:"surveyed,omitempty"`
+	Mount          *mountCard       `json:"mount,omitempty"`
+	Escape         *point           `json:"escape,omitempty"`
+	ReturningGrace float64          `json:"returning_grace,omitempty"`
+	Afterlife      *fieldRecovery   `json:"recovery,omitempty"`
+	StepLimit      float64          `json:"step_limit"`
+	DrillAttempt   int              `json:"drill_attempt,omitempty"`
+	Loot           []lootView       `json:"loot"`
+	LastLoot       []string         `json:"last_loot,omitempty"`
+	LastLootGear   string           `json:"last_loot_gear,omitempty"`
+	LootReceipt    []string         `json:"loot_receipt,omitempty"`
+	CampPouch      string           `json:"camp_pouch,omitempty"`
+	AutoLoot       bool             `json:"auto_loot"`
+	Caster         string           `json:"caster,omitempty"`
+	PrimaryLimit   int              `json:"primary_limit"`
+	RestArea       string           `json:"rest_area"`
+	RestedBonus    int              `json:"rested_bonus"`
+	Coaches        []coachRoute     `json:"coaches,omitempty"`
+	Interrupted    *fieldOption     `json:"interrupted,omitempty"`
+	Climax         bool             `json:"climax,omitempty"`
+	Delta          *deltaSnapshot   `json:"delta,omitempty"`
+	Sky            skyReport        `json:"sky"`
+	Difficulty     difficultyCard   `json:"difficulty"`
+	Focus          *focusReadout    `json:"focus,omitempty"`
 	fieldJournal
 	Guidance      string             `json:"guidance,omitempty"`
 	Customization []appearanceOption `json:"customization,omitempty"`
@@ -591,6 +595,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	blessings         map[string]blessingDef
 	blockedSeconds    float64
 	bracedTraps       map[string]*patrolTrap
 	restoredMessage   string

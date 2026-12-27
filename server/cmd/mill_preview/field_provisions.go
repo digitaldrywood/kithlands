@@ -39,9 +39,9 @@ func (f *fieldSession) serveMeal(id string) {
 
 type supplyUse struct {
 	fieldCast
-	id, hero string
-	origin   point
-	ticks    int
+	id, hero, use string
+	origin        point
+	ticks         int
 }
 
 func (f *fieldSession) stopSupply() {
@@ -49,33 +49,61 @@ func (f *fieldSession) stopSupply() {
 	f.supply = supplyUse{}
 }
 
+func (f *fieldSession) clearFoodBuffs() {
+	for _, recipe := range f.economy.Recipes {
+		if recipe.Profession == "Cooking" && !recipe.Provision {
+			delete(f.Buffs, recipe.Output)
+		}
+	}
+	for _, rule := range f.rules.Supplies {
+		if rule.Buff != "" {
+			delete(f.Buffs, rule.Buff)
+		}
+	}
+}
+
+func (f *fieldSession) bandageRequirement(id string) int {
+	for _, recipe := range f.economy.Recipes {
+		if recipe.Profession == "First Aid" && recipe.Output == id {
+			return secondaryRequirement(recipe.Level)
+		}
+	}
+	return 0
+}
+
 func (f *fieldSession) startSupply(id string) {
 	rule, ok := f.rules.Supplies[id]
 	m := f.material(id)
 	i := f.Leader
 	key := "bandage:" + f.Lineup[i]
+	required := 0
+	if m.Use == "Bandage" {
+		required = f.bandageRequirement(id)
+	}
 	switch {
-	case !ok || rule.Seconds <= 0 || m.Use == "" || f.count(id) < 1:
+	case !ok || rule.Seconds <= 0 || f.count(id) < 1 || (m.Use != "Eat" && m.Use != "Drink" && m.Use != "Bandage") || (m.Use == "Bandage" && required == 0):
 		f.Progress.Message = "Check your bags."
 	case f.rider != "" || f.channeling(i) || f.direction != (point{}) || len(f.path) > 0 || f.Progress.HP[i] <= 0 || f.gathering != "" || f.helping != "":
 		f.Progress.Message = "Stand still and dismount first."
-	case rule.Cooldown == 0 && f.inBattle():
+	case required > 0 && required > f.secondarySkill("First Aid"):
+		f.Progress.Message = fmt.Sprintf("%s requires First Aid %d.", m.Name, required)
+	case m.Use != "Bandage" && f.inBattle():
 		f.Progress.Message = "Finish the fight first."
-	case rule.Cooldown > 0 && f.Cooldowns[key] > 0:
+	case m.Use == "Bandage" && f.Cooldowns[key] > 0:
 		f.Progress.Message = fmt.Sprintf("Recently bandaged · %.0fs left", f.Cooldowns[key]+.49)
-	case id == "water" && f.Mana[i] >= fieldMaxMana:
+	case m.Use == "Drink" && f.Mana[i] >= fieldMaxMana:
 		f.Progress.Message = "Mana is full."
-	case id != "water" && f.Progress.HP[i] >= f.member(f.Progress, i).MaxHP:
+	case m.Use != "Drink" && f.Progress.HP[i] >= f.member(f.Progress, i).MaxHP && rule.Buff == "" && (rule.ManaPercent == 0 || f.Mana[i] >= fieldMaxMana):
 		f.Progress.Message = "Health is full."
 	default:
 		if !f.take(id, 1) {
 			return
 		}
-		if rule.Cooldown > 0 {
+		if m.Use == "Bandage" {
 			f.Cooldowns[key] = float64(rule.Cooldown)
 		}
 		duration := float64(rule.Seconds)
-		f.supply = supplyUse{fieldCast: fieldCast{m.Name, duration, duration}, hero: f.Lineup[i], id: id, origin: f.anchor()}
+		f.supply = supplyUse{fieldCast: fieldCast{m.Name, duration, duration}, hero: f.Lineup[i], id: id, use: m.Use, origin: f.anchor()}
 		f.Progress.Message = m.Name + " · Stay still"
 		f.dirty = true
 	}
@@ -85,7 +113,7 @@ func (f *fieldSession) advanceSupply(dt float64) {
 	a := &f.supply
 	i := f.Leader
 	rule := f.rules.Supplies[a.id]
-	if f.departed() || a.hero != f.Lineup[i] || f.Progress.HP[i] <= 0 || f.anchor().dist(a.origin) > .01 || f.rider != "" || rule.Cooldown == 0 && f.inBattle() {
+	if f.departed() || a.hero != f.Lineup[i] || f.Progress.HP[i] <= 0 || f.anchor().dist(a.origin) > .01 || f.rider != "" || a.use != "Bandage" && f.inBattle() {
 		f.stopSupply()
 		return
 	}
@@ -94,15 +122,23 @@ func (f *fieldSession) advanceSupply(dt float64) {
 	if ticks <= a.ticks {
 		return
 	}
-	if a.id == "water" {
-		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+float64(ticks-a.ticks)*fieldMaxMana*float64(rule.Percent)/(100*a.Duration))
+	mana := rule.ManaPercent
+	if a.use == "Drink" {
+		mana = rule.Percent
 	} else {
 		total := (f.member(f.Progress, i).MaxHP*rule.Percent + 50) / 100
 		f.restoreHealth(i, i, total*ticks/rule.Seconds-total*a.ticks/rule.Seconds, true, "")
 	}
+	if mana > 0 {
+		f.Mana[i] = min(fieldMaxMana, f.Mana[i]+float64(ticks-a.ticks)*fieldMaxMana*float64(mana)/(100*a.Duration))
+	}
 	a.ticks = ticks
 	f.dirty = true
 	if ticks == rule.Seconds {
+		if effect, ok := f.economy.Effects[rule.Buff]; ok && a.use == "Eat" {
+			f.clearFoodBuffs()
+			f.Buffs[rule.Buff] = f.Elapsed + f.boonDuration("Cooking", effect)
+		}
 		f.Progress.Message = a.Cast + " finished."
 		f.supply = supplyUse{}
 	}

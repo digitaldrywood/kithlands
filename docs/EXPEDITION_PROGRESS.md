@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Secondary skills, ingredients and blessings
+
+[Training and casting in the browser](proofs/expedition-trades-MxmZI9jz/training.webp) show a level 4 Mill Warden learning Cooking and First Aid at Baker Lin’s counter and casting Watchman’s Knot. The test checked both learned ranks and the blessing timer in an isolated save. TestSecondaryProgression supplies ingredients and checks both routes through all four ranks, including replayed training requests, caps, recipe difficulty and reload. TestCookingCuts checks corpse rolls, save and pickup. TestMixedMealRecovery, TestBandageTrainingAndSharedCooldown, TestBlessingProgression and TestPartyBlessings cover interruption, replacement, targeting and expiration.
+
+The rank sequence draws on [Classic Cooking](https://www.wow-professions.com/classic/cooking-leveling-guide-classic-wow) and [Classic First Aid](https://www.wow-professions.com/classic/first-aid-leveling-guide-classic-wow). Kithlands gives fixed skill gains by recipe difficulty, a manual for Expert and a delivery for Artisan. Ingredients, costs, spell families and values are local game data.
+
 ## December 27 · Recovery and repeat pulls
 
 [Bag recovery and movement at Hearthbank](proofs/expedition-recovery-rfYc0xry/food.webp) show one ration consumed from a stack of three on a disposable browser save. Passive health recovery now starts after about seven seconds and restores two HP every four seconds. [Classic leveling](https://www.icy-veins.com/wow-classic/leveling-guide) varies by class. Its [secondary First Aid skill](https://www.icy-veins.com/wow-classic/classic-first-aid-profession-and-leveling-guide) informed the interruptible bandage. Kithlands uses its own percentages and timings.

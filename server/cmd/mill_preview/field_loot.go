@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"math/rand/v2"
 	"slices"
 	"strconv"
 	"strings"
@@ -331,6 +332,17 @@ func (f *fieldSession) approachLoot(id string) {
 			}
 			return
 		}
+	}
+}
+
+func (f *fieldSession) rollCookingCut(e *foeState, p *lootPile) {
+	cut, ok := f.economy.Drops.CookingCuts[e.Kind]
+	if !ok || p.Gold == 0 || e.Name != f.rules.Foes[e.Kind].Name || f.elite(e) {
+		return
+	}
+	rng := rand.New(rand.NewPCG(uint64(f.Seed)^0x63757473, uint64(f.Progress.Wins)))
+	if rng.IntN(100) < cut.Percent {
+		p.Items = append(p.Items, f.lootMaterial(cut.Item, 1))
 	}
 }
 

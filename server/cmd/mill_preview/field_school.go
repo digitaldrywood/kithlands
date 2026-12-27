@@ -10,11 +10,18 @@ import (
 // The enrollment belongs to the hero, not a career, role or party position.
 // Guild projects, discoveries and inventory remain company property.
 type heroStudy struct {
-	Primaries []string       `json:"primaries"`
-	Practice  map[string]int `json:"practice"`
+	Training  map[string]tradeTraining `json:"training,omitempty"`
+	Primaries []string                 `json:"primaries"`
+	Practice  map[string]int           `json:"practice"`
 }
 
+type tradeTraining struct{ Skill, Cap int }
 type tradeSchool struct {
+	Secondary map[string]struct{ Station, Manual, Exam, Task string }
+	Ranks     []struct {
+		Name                             string
+		Cap, Skill, Cost, Books, Samples int
+	}
 	Limit       int
 	Primary     map[string][]string
 	Common      []string
@@ -35,6 +42,21 @@ type enrollment struct {
 func (s tradeSchool) validate(e *economyRules) error {
 	if s.Limit != 2 || len(s.Primary)+len(s.Common) != len(e.Professions)+len(s.Independent) {
 		return fmt.Errorf("invalid profession school")
+	}
+	if len(s.Ranks) != 4 || len(s.Secondary) != 2 {
+		return fmt.Errorf("missing secondary training")
+	}
+	for i, r := range s.Ranks {
+		if r.Name == "" || r.Cap != (i+1)*75 || r.Skill > i*75 || r.Skill < 0 || r.Books < 0 || r.Samples < 0 || r.Cost < 0 {
+			return fmt.Errorf("invalid secondary rank %d", i+1)
+		}
+	}
+	for name, lesson := range s.Secondary {
+		if !slices.Contains(s.Common, name) || e.Stations[lesson.Station] == "" || e.Vendor[lesson.Manual] <= 0 || !slices.ContainsFunc(e.Recipes, func(r fieldRecipe) bool {
+			return r.Output == lesson.Exam && r.Profession == name && secondaryRequirement(r.Level) <= s.Ranks[3].Skill
+		}) {
+			return fmt.Errorf("invalid secondary training for %s", name)
+		}
 	}
 	for name, tip := range s.Independent {
 		if name == "" || tip == "" || e.Icons[name] == "" || !slices.Contains(s.Common, name) || slices.Contains(e.Professions, name) {
@@ -80,6 +102,11 @@ func (f *fieldSession) checkSchool(s *expedition) error {
 				return fmt.Errorf("invalid primary profession %q", name)
 			}
 		}
+		for name, lesson := range record.Training {
+			if _, ok := f.school.Secondary[name]; !ok || lesson.Cap <= 0 || lesson.Cap > 300 || lesson.Cap%75 != 0 || lesson.Skill < 1 || lesson.Skill > lesson.Cap {
+				return fmt.Errorf("invalid training in %q", name)
+			}
+		}
 		for name, xp := range record.Practice {
 			if xp < 0 || !f.knownTrade(name) {
 				return fmt.Errorf("invalid practice in %q", name)
@@ -97,6 +124,9 @@ func (f *fieldSession) hasProfession(name string) bool {
 	// The original non-creation demo keeps its shared ledger until enrollment.
 	if f.Studies == nil {
 		return f.knownTrade(name)
+	}
+	if _, ok := f.school.Secondary[name]; ok {
+		return f.secondarySkill(name) > 0
 	}
 	return f.school.grants(f.Studies[f.Lineup[f.Leader]].Primaries, name, "")
 }
@@ -177,6 +207,10 @@ func (f *fieldSession) enrollment(name string, combat, atRest bool) enrollment {
 
 func (f *fieldSession) schoolAction(arg string) {
 	op, name, found := strings.Cut(arg, ":")
+	if op == "train" && found {
+		f.trainSecondary(name)
+		return
+	}
 	if op == "forget" {
 		trade, hero, bound := strings.Cut(name, ":")
 		if bound && hero != f.Lineup[f.Leader] {
@@ -210,4 +244,170 @@ func (f *fieldSession) schoolAction(arg string) {
 	}
 	f.Studies[id] = record
 	f.dirty = true
+}
+
+type secondaryCard struct {
+	Skill  int    `json:"skill,omitempty"`
+	Cap    int    `json:"cap,omitempty"`
+	Rank   string `json:"rank,omitempty"`
+	Lesson string `json:"lesson,omitempty"`
+	Train  string `json:"train,omitempty"`
+	Cost   int    `json:"cost,omitempty"`
+}
+
+func secondaryRequirement(level int) int { return max(1, (level-1)*25) }
+
+func (f *fieldSession) training(name string) tradeTraining {
+	record := f.Studies[f.Lineup[f.Leader]]
+	if lesson, ok := record.Training[name]; ok {
+		return lesson
+	}
+	xp := f.tradeXP(name)
+	if xp == 0 && f.Studies != nil {
+		return tradeTraining{}
+	}
+	skill := max(1, min(60, xp)*5)
+	return tradeTraining{Skill: skill, Cap: ((skill + 74) / 75) * 75}
+}
+func (f *fieldSession) secondarySkill(name string) int { return f.training(name).Skill }
+
+func (f *fieldSession) describeSecondary(p *profession, v *fieldFrame) {
+	spec, ok := f.school.Secondary[p.Name]
+	if !ok || f.Studies == nil {
+		return
+	}
+	lesson := f.training(p.Name)
+	p.Skill, p.Cap, p.Rank = lesson.Skill, lesson.Cap, "Untrained"
+	p.Level = f.tradeLevel(p.Name)
+	p.Reason = "Secondary skill · No primary slot needed."
+	if p.Cap > 0 {
+		p.Rank = f.school.Ranks[p.Cap/75-1].Name
+	}
+	for level := 12; level >= 1; level-- {
+		p.Specialty = strings.ReplaceAll(p.Specialty, fmt.Sprintf("Lv %d ", level), fmt.Sprintf("Skill %d ", secondaryRequirement(level)))
+	}
+	if p.Cap == 300 {
+		p.Lesson = "Artisan · Keep practicing to reach 300"
+		if p.Skill == 300 {
+			p.Lesson = "Artisan · Mastered"
+		}
+		return
+	}
+	next := f.school.Ranks[p.Cap/75]
+	p.Cost = next.Cost
+	text := next.Name
+	ready := !v.Combat && (v.Vendor || v.Station == spec.Station || v.RestArea != "")
+	if next.Cost > 0 {
+		text += fmt.Sprintf(" · %dg", next.Cost)
+		ready = ready && f.Gold >= next.Cost
+	}
+	if next.Books > 0 {
+		if f.count(spec.Manual) < next.Books {
+			text += " · Buy " + f.material(spec.Manual).Name + " at a merchant"
+		} else {
+			text += " · Use " + f.material(spec.Manual).Name
+		}
+		ready = ready && f.count(spec.Manual) >= next.Books
+	}
+	if next.Samples > 0 {
+		text += fmt.Sprintf(" · %s · Hand in %d × %s (%d held)", spec.Task, next.Samples, f.material(spec.Exam).Name, f.count(spec.Exam))
+		ready = ready && f.count(spec.Exam) >= next.Samples
+	}
+	if p.Skill < next.Skill {
+		p.Lesson = fmt.Sprintf("At %d · %s", next.Skill, text)
+		return
+	}
+	if v.Combat {
+		text += " · Leave combat"
+	} else if !v.Vendor && v.Station != spec.Station && v.RestArea == "" {
+		text += " · Visit a merchant or inn"
+	}
+	p.Lesson = text
+	if ready {
+		p.Train = fmt.Sprintf("trade:train:%s:%d:%s", p.Name, next.Cap, f.Lineup[f.Leader])
+	}
+}
+
+func (f *fieldSession) trainSecondary(arg string) {
+	name, _, _ := strings.Cut(arg, ":")
+	spec, ok := f.school.Secondary[name]
+	if !ok || f.Studies == nil {
+		return
+	}
+	station, vendor := f.facilities()
+	card := profession{Name: name}
+	f.describeSecondary(&card, &fieldFrame{Combat: f.inBattle(), RestArea: f.restArea(), marketView: marketView{Station: station.Kind, Vendor: vendor != ""}})
+	if card.Train != "trade:train:"+arg {
+		f.Progress.Message = card.Lesson
+		return
+	}
+	next := f.school.Ranks[card.Cap/75]
+	if next.Books > 0 && !f.take(spec.Manual, next.Books) {
+		return
+	}
+	if next.Samples > 0 && !f.take(spec.Exam, next.Samples) {
+		return
+	}
+	f.Gold -= next.Cost
+	f.saveTraining(name, tradeTraining{Skill: max(1, card.Skill), Cap: next.Cap})
+	f.Progress.Message = fmt.Sprintf("%s %s learned · Skill limit %d", next.Name, name, next.Cap)
+}
+func (f *fieldSession) saveTraining(name string, t tradeTraining) {
+	id := f.Lineup[f.Leader]
+	r := f.Studies[id]
+	if r.Training == nil {
+		r.Training = map[string]tradeTraining{}
+	}
+	r.Training[name] = t
+	f.Studies[id] = r
+	f.dirty = true
+}
+
+func (f *fieldSession) describeDifficulty(r *fieldRecipe) {
+	if _, ok := f.school.Secondary[r.Profession]; !ok || f.Studies == nil {
+		return
+	}
+	t := f.training(r.Profession)
+	r.SkillRequired = secondaryRequirement(r.Level)
+	switch delta := t.Skill - r.SkillRequired; {
+	case delta < 0:
+		r.Difficulty = "Locked"
+		r.SkillHint = fmt.Sprintf("Requires %s %d", r.Profession, r.SkillRequired)
+	case delta < 25:
+		r.Difficulty = "Orange"
+		r.SkillHint = "+5 skill"
+	case delta < 40:
+		r.Difficulty = "Yellow"
+		r.SkillHint = "+3 skill"
+	case delta < 50:
+		r.Difficulty = "Green"
+		r.SkillHint = "+1 skill"
+	default:
+		r.Difficulty = "Gray"
+		r.SkillHint = "No skill gain"
+	}
+	if t.Skill > 0 && t.Skill == t.Cap && r.Difficulty != "Locked" {
+		r.SkillHint = "Train the next rank first"
+		if t.Cap == 300 {
+			r.SkillHint = "Skill mastered"
+		}
+	}
+}
+
+func (f *fieldSession) practiceSecondary(r fieldRecipe) {
+	t := f.training(r.Profession)
+	f.describeDifficulty(&r)
+	gain := map[string]int{"Orange": 5, "Yellow": 3, "Green": 1}[r.Difficulty]
+	gain = min(gain, t.Cap-t.Skill)
+	if gain <= 0 {
+		return
+	}
+	before := t.Skill
+	t.Skill += gain
+	f.saveTraining(r.Profession, t)
+	f.practice(r.Profession, max(1, (t.Skill/5)-(before/5)))
+	if f.knowsLesson(r) {
+		f.gainTrade(r.Profession, 1)
+	}
+	f.Progress.Message += fmt.Sprintf(" · %s %d/%d (+%d)", r.Profession, t.Skill, t.Cap, gain)
 }

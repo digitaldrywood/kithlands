@@ -557,6 +557,8 @@ func _matches_craft(record: Dictionary) -> bool:
 	if search_terms.is_empty():
 		return true
 	var words := PackedStringArray([record.name, record.get("profession", ""), record.get("station_name", "")])
+	if record.get("skill_required"):
+		words.append(record.get("difficulty", ""))
 	if record.get("quarry"):
 		words.append("rare hunt quarry")
 		words.append(notebook.notes.get(record.get("trophy", ""), {}).get("name", ""))
@@ -1689,7 +1691,9 @@ func _pattern_before(a: Dictionary, b: Dictionary) -> bool:
 func _source() -> Array:
 	if page == "party" and category in [1, 3, 4]:
 		var entries := Difficulty.options(state) if category == 3 else _array("skills")
-		return GUIDE.boons(_array("benefits")) if category == 4 else entries
+		if category == 4:
+			return GUIDE.boons(_array("benefits"), _array("blessings"))
+		return entries
 	match page:
 		"quests":
 			return Journal.entries(self)
@@ -1871,6 +1875,8 @@ func _update() -> void:
 		if page == "party" and category == 1:
 			caption = GUIDE.binding(entry, state.skills, action_keys) + caption
 		var color := _color(entry)
+		if page == "craft" and entry.get("skill_required"):
+			color = Color(Exchange.SKILL_COLORS.get(entry.get("difficulty"), "eee5d0"))
 		row.get_child(0).texture = art
 		var title: String = entry.name
 		if page == "quests" and entry.get("level", 0) > 0:
@@ -2083,6 +2089,8 @@ func _subtitle(e: Dictionary, task: Dictionary = {}) -> String:
 			return _quest_caption(e)
 		"craft":
 			if e.has("station") and task.get("recipe") == e.id:
+				if e.get("skill_required"):
+					return "Tracked   ·   " + Exchange.caption(e, category)
 				return "Tracked quest   ·   %s Lv %d" % [e.profession, e.level]
 			return Exchange.caption(e, category)
 		"shop":
@@ -2577,6 +2585,11 @@ func _detail(e: Dictionary) -> void:
 					training.refresh(_hero(e.hero_id))
 			elif category in [1, 4]:
 				GUIDE.detail(e, state, lines)
+				if category == 4 and e.get("command"):
+					if e.get("reason"):
+						lines.append("[color=#e8b978]" + str(e.reason) + "[/color]")
+					var verb := "Refresh" if e.seconds > 0 else "Cast"
+					_action(e.command, verb + " · " + str(e.source), not e.get("reason"))
 			else:
 				GUIDE.sheet(e, _hero(e.get("hero_id", "")), _equipment, lines)
 		"craft":

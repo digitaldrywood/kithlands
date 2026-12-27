@@ -653,6 +653,8 @@ static func practice_link(book, trade: String, student: String, lines: PackedStr
 		if profession.name == trade:
 			var caption := "Review " + trade if not profession.learned else "Open " + trade
 			var status := "Rank %d" % profession.level if profession.learned else "Not learned"
+			if profession.get("rank"):
+				status = "%s   ·   %d/%d" % [profession.rank, profession.skill, profession.cap] if profession.get("skill") else "Untrained"
 			lines.append("[url=practice:%s:%s][color=#91dbef]%s   ·   %s[/color][/url]" % [student, trade, caption, status])
 			return
 

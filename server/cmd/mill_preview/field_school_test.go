@@ -20,7 +20,7 @@ func TestPrimarySchoolNewHero(t *testing.T) {
 	}
 	for _, p := range v.Professions {
 		common := slices.Contains([]string{"Fishing", "Cooking", "Farming", "First Aid"}, p.Name)
-		if p.Learned != common || p.Common != common || p.Primary == common || p.Editable == common {
+		if p.Learned != (common && p.Name != "Cooking" && p.Name != "First Aid") || p.Common != common || p.Primary == common || p.Editable == common {
 			t.Fatal(p)
 		}
 	}
@@ -69,8 +69,18 @@ func TestFieldRecoverySupplies(t *testing.T) {
 	f.schoolAction("learn:Alchemy")
 	f.schoolAction("learn:Weaving")
 	f.warp(f.place("market").point)
-	f.Gold = 10
-	for id, action := range map[string]string{"ration": "Eat", "water": "Drink", "bandage": "Bandage"} {
+	f.Gold = 4
+	f.commerce("buy:bandage")
+	if f.count("bandage") != 0 || f.Gold != 4 {
+		t.Fatal("merchant sold crafted bandage")
+	}
+	for _, name := range []string{"Cooking", "First Aid"} {
+		f.commerce("trade:train:" + name + ":75:" + f.Lineup[f.Leader])
+		if f.secondarySkill(name) != 1 {
+			t.Fatal(name, f.Progress.Message)
+		}
+	}
+	for id, action := range map[string]string{"ration": "Eat", "water": "Drink"} {
 		before := f.count(id)
 		for range 2 {
 			f.commerce("buy:" + id)
@@ -434,5 +444,99 @@ func TestPrimarySchoolPersonalPath(t *testing.T) {
 	pulse(loaded, fieldCommand{Leader: &zero})
 	if loaded.artisanPath("Enchanting") != 1 {
 		t.Fatal("overwrote first hero's choice")
+	}
+}
+
+func TestSecondaryProgression(t *testing.T) {
+	for _, name := range []string{"Cooking", "First Aid"} {
+		t.Run(name, func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			f.Gold = 30
+			spec := f.school.Secondary[name]
+			station := "bench"
+			if name == "Cooking" {
+				station = "hearth"
+			}
+			hero := f.Lineup[f.Leader]
+			f.warp(f.place("market").point)
+			read := func() profession {
+				v := f.frame(false)
+				for _, p := range v.Professions {
+					if p.Name == name {
+						return p
+					}
+				}
+				t.Fatal("missing trade", name)
+				return profession{}
+			}
+			if f.secondarySkill(name) != 0 {
+				t.Fatal("unearned skill")
+			}
+			for _, rank := range f.school.Ranks {
+				f.warp(f.place("market").point)
+				if rank.Books > 0 {
+					if read().Train != "" {
+						t.Fatal("manual not required")
+					}
+					f.commerce("buy:" + spec.Manual)
+				}
+				if rank.Samples > 0 && f.count(spec.Exam) < rank.Samples {
+					t.Fatal("exam not produced", spec.Exam)
+				}
+				p := read()
+				if p.Train == "" {
+					t.Fatal("no lesson", p)
+				}
+				f.commerce(p.Train)
+				gold := f.Gold
+				f.commerce(p.Train)
+				if f.Gold != gold || read().Cap != rank.Cap {
+					t.Fatal("invalid enrollment", read())
+				}
+				f.warp(f.place(station).point)
+				for attempts := 0; f.secondarySkill(name) < rank.Cap; attempts++ {
+					if attempts > 40 {
+						t.Fatal("stalled", read())
+					}
+					skill := f.secondarySkill(name)
+					var best fieldRecipe
+					for _, r := range f.economy.Recipes {
+						if r.Profession != name || f.material(r.Output).Use == "" || r.Level <= best.Level || secondaryRequirement(r.Level) > skill {
+							continue
+						}
+						best = r
+					}
+					if best.ID == "" {
+						t.Fatal("gap", skill)
+					}
+					for id, n := range best.Needs {
+						f.give(id, n)
+					}
+					f.commerce("make:" + best.ID)
+					if f.secondarySkill(name) <= skill || f.secondarySkill(name) > rank.Cap {
+						t.Fatal("practice", best.ID, skill, f.Progress.Message)
+					}
+				}
+				var basic fieldRecipe
+				for _, r := range f.economy.Recipes {
+					if r.Profession == name && r.Level == 1 && f.material(r.Output).Use != "" {
+						basic = r
+						break
+					}
+				}
+				f.describeDifficulty(&basic)
+				if basic.Difficulty != "Gray" {
+					t.Fatal("obsolete recipe", basic)
+				}
+			}
+			if f.secondarySkill(name) != 300 || len(f.primaries(hero)) != 0 || read().Train != "" {
+				t.Fatal("mastery", read())
+			}
+			again := reloadOrders(t, f)
+			if again.secondarySkill(name) != 300 {
+				t.Fatal("lost training")
+			}
+		})
 	}
 }

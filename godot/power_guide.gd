@@ -36,7 +36,13 @@ static func status(s: Dictionary) -> String:
 	return s.role + "   ·   " + thresholds(s.unlock_level, s.get("min_party", 1))
 
 
-static func boons(benefits: Array) -> Array:
+static func boons(benefits: Array, blessings: Array = []) -> Array:
+	if not blessings.is_empty():
+		var entries := blessings.duplicate()
+		for effect in benefits:
+			if not blessings.any(func(spell): return spell.seconds > 0 and spell.name == effect.name and spell.source == effect.source):
+				entries.append(effect)
+		return entries
 	if not benefits.is_empty():
 		return benefits
 	return [
@@ -95,7 +101,8 @@ static func costs(s: Dictionary) -> PackedStringArray:
 
 static func detail(s: Dictionary, info: Dictionary, lines: PackedStringArray) -> void:
 	if s.has("seconds") and s.has("source"):
-		lines.append("[color=#f3ce87]" + s.source + "[/color]")
+		if not s.get("command"):
+			lines.append("[color=#f3ce87]" + s.source + "[/color]")
 		lines.append(s.description)
 		return
 	lines.append("[color=#f3ce87]" + source(s, info) + "[/color]")
@@ -227,6 +234,8 @@ static func sheet(
 
 static func subtitle(e: Dictionary, level: int, category: int) -> String:
 	if category == 4:
+		if e.get("command"):
+			return e.source + "  ·  " + (_duration(e) if e.seconds > 0 else ("Locked" if e.get("reason") else "Ready"))
 		return _duration(e)
 	if category == 3:
 		return "Active" if e.active else e.caption
