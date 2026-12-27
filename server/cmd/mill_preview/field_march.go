@@ -103,7 +103,7 @@ func (f *fieldSession) siteRoute(site fieldSite) []point {
 	if last > 0 {
 		start = path[last-1]
 	}
-	path[last] = site.point.toward(start, conversationDistance)
+	path[last] = site.toward(start, conversationDistance)
 	return path
 }
 
@@ -161,7 +161,7 @@ func (f *fieldSession) marchingTarget(e *foeState) *foeState {
 		}
 		retreatCosine = .8
 	}
-	if along(motion, e.point.sub(f.anchor())) < -retreatCosine*distance*motion.dist(point{}) {
+	if along(motion, e.sub(f.anchor())) < -retreatCosine*distance*motion.dist(point{}) {
 		return nil
 	}
 	return e

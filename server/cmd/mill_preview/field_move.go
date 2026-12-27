@@ -449,7 +449,7 @@ func (f *fieldSession) interact() {
 		if f.storyFight(site) || f.guardedSite(site) != "" {
 			return
 		}
-		if f.rider != "" && site.Kind != "npc" && !(site.Kind == "wild" && f.questHosts()[site.ID] != "") {
+		if f.rider != "" && site.Kind != "npc" && (site.Kind != "wild" || f.questHosts()[site.ID] == "") {
 			f.rider = ""
 		}
 		if site.Kind == "search" && f.investigationAt(site.ID) == nil {
@@ -522,7 +522,7 @@ func (f *fieldSession) interact() {
 				return
 			}
 			if offset := site.fieldworkOffset(); offset > 0 && site.Kind == "story" && f.Chapters[f.soloID()] == fieldwork {
-				stand := site.point.add(point{0, offset})
+				stand := site.add(point{0, offset})
 				if f.anchor() != stand {
 					if !f.mesh.clear(f.anchor(), stand) || !f.mesh.clear(stand, site.point) {
 						f.Progress.Message = "No path to that site."

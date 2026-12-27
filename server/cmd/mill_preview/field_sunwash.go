@@ -398,9 +398,10 @@ func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journal
 				continue
 			}
 			dest, row.Objective, _ = f.intakeTarget(s)
-			if dest == s.Cache {
+			switch dest {
+			case s.Cache:
 				row.Description += "\n" + f.wild.Secrets[s.Cache].Hint
-			} else if dest == s.Barter {
+			case s.Barter:
 				row.Description += "\n" + s.BarterTask
 			}
 		}

@@ -66,9 +66,10 @@ func (f *fieldSession) trail(d storyDef) trailState {
 	p := d.Detour
 	key := detourID(d.ID)
 	t := trailState{active: f.Marks[key] > 0, done: f.done(key), mask: f.Marks["lit:"+key] & 7, load: f.Marks["load:"+key] > 0, goal: 3}
-	if p.Mode == "survey" {
+	switch p.Mode {
+	case "survey":
 		t.goal = 2
-	} else if p.Mode == "order" {
+	case "order":
 		t.goal = len(p.Sequence)
 	}
 	if !t.active {
@@ -661,7 +662,8 @@ func (f *fieldSession) localStopRecord(d storyDef, t trailState, description str
 			}
 		}
 	}
-	if len(pending) > 0 && !(p.Bakery != nil && t.load && t.count == 0) {
+	firstBasket := p.Bakery != nil && t.load && t.count == 0
+	if len(pending) > 0 && !firstBasket {
 		if p.Mode == "ferry" {
 			pending = []string{"Still waiting · " + strings.Join(pending, ", ")}
 		}
@@ -1050,9 +1052,10 @@ func (f *fieldSession) detourCard() *councilCard {
 	if t.status() == "offer" || t.status() == "ready" {
 		c.Errand.Choices = f.errandChoices(d)
 	}
-	if p.Mode == "links" {
+	switch p.Mode {
+	case "links":
 		c.Errand.Steps = p.signals(t.mask, 7, " · ")
-	} else if p.Mode == "ferry" || p.Mode == "gather" {
+	case "ferry", "gather":
 		for _, stop := range p.Stops[1:] {
 			c.Errand.Steps = append(c.Errand.Steps, stop.Name)
 		}

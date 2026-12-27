@@ -125,7 +125,7 @@ func (f *fieldSession) homelandSurvey(home storyDef, trade string) string {
 	}
 	for _, lane := range lanes {
 		node := f.economy.Nodes[lane.id]
-		if node.Profession != trade && !(trade == f.economy.Woodlot.Trade && f.woodSource(node.Item)) {
+		if node.Profession != trade && (trade != f.economy.Woodlot.Trade || !f.woodSource(node.Item)) {
 			continue
 		}
 		if f.Refill[lane.id] > f.Elapsed {

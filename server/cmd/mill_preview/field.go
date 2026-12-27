@@ -189,9 +189,10 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			return nil, fmt.Errorf("invalid patrol aim for %q", p.ID)
 		}
 		if s := p.FollowUp; s != nil && s.Cue != "" {
-			if p.Opener == nil || !(s.Cue == "scatter" && p.Opener.Cue == "bolt" ||
+			validCue := p.Opener != nil && (s.Cue == "scatter" && p.Opener.Cue == "bolt" ||
 				s.Cue == "toll_shards" && p.Opener.Cue == "toll" ||
-				s.Cue == "rigging_echo" && p.Opener.Cue == "" && spec.Release == "dive" && p.Opener.FollowOnBlock) {
+				s.Cue == "rigging_echo" && p.Opener.Cue == "" && spec.Release == "dive" && p.Opener.FollowOnBlock)
+			if !validCue {
 				return nil, fmt.Errorf("invalid follow-up cue for %q", p.ID)
 			}
 		}

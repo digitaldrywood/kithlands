@@ -331,7 +331,7 @@ func (f *fieldSession) frontierBusy(site fieldSite, focus *focusReadout) bool {
 
 func (f *fieldSession) waitingForCrew(goal frontierStep) bool {
 	crew := f.Rescue.Follower
-	if !(goal.Escort || goal.Bell) || crew.Stage != goal.ID {
+	if !goal.Escort && !goal.Bell || crew.Stage != goal.ID {
 		return false
 	}
 	at := f.place(goal.ID).point

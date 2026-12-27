@@ -34,7 +34,7 @@ func parseSectionTags(version, validators string) [4]string {
 		return tags
 	}
 	parts := strings.Split(validators, "/")
-	if len(parts) != 3 && !(version == "2" && len(parts) == 4) {
+	if len(parts) != 3 && (version != "2" || len(parts) != 4) {
 		return tags
 	}
 	for _, tag := range parts {

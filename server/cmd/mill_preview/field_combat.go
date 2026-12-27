@@ -1208,7 +1208,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			e.Status = "Pursuing"
 			if visible && spec.Projectile != "" {
 				// Stop just inside range to avoid rounding at the boundary.
-				e.point = e.point.toward(pos, min(spec.Speed*dt, distance-reach+.01))
+				e.point = e.toward(pos, min(spec.Speed*dt, distance-reach+.01))
 			} else {
 				e.point = f.mesh.approach(e.point, pos, spec.Speed*dt)
 			}
@@ -1605,14 +1605,14 @@ func (f *fieldSession) fight(dt float64) {
 			continue
 		}
 		hp := target.HP
-		switch {
-		case role == tank:
+		switch role {
+		case tank:
 			f.hit(target, i, f.power(), "attack")
 			f.Attack[i] = 1.45
 			if cadence := f.rules.Traits[f.hero(f.Lineup[i]).Trait].Interval; cadence > 0 {
 				f.Attack[i] = cadence
 			}
-		case role == striker:
+		case striker:
 			strike := f.strikerBasic(i)
 			if f.Mana[i] < float64(strike.cost) {
 				continue
@@ -1620,7 +1620,7 @@ func (f *fieldSession) fight(dt float64) {
 			f.hit(target, i, strike.damage, strike.kind)
 			f.spendMana(i, float64(strike.cost))
 			f.Attack[i] = strike.interval
-		case role == healer:
+		case healer:
 			f.hit(target, i, f.healerStrike(i), "attack")
 			f.Attack[i] = healerAttackInterval
 			if f.Progress.Size == 1 && target.HP < hp {

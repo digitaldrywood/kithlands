@@ -166,7 +166,7 @@ func (f *fieldSession) stats(s state) state {
 	return f.statsFor(s, f.Lineup, f.Masteries)
 }
 func (f *fieldSession) member(s state, i int) *combat.Combatant {
-	return f.game.memberWithArmor(f.stats(s), i, f.rules.StarterDefense[f.hero(f.Lineup[i]).StarterArmor])
+	return f.memberWithArmor(f.stats(s), i, f.rules.StarterDefense[f.hero(f.Lineup[i]).StarterArmor])
 }
 func (f *fieldSession) injured(s state) int { return f.game.injured(f.stats(s)) }
 func woundHealing(amount, percent int) int {

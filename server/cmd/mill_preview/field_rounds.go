@@ -129,7 +129,9 @@ func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {
 		if j.HomeArc < -3 || j.HomeArc > 3 || j.HomeFrom == 0 && j.HomeArc != 0 {
 			return false
 		}
-		if j.HomeWide != 0 && !(j.HomeArc == 3 && j.HomeWide >= 1 && j.HomeWide <= 2 || j.HomeArc == -3 && j.HomeWide <= -1 && j.HomeWide >= -2) {
+		positiveExtension := j.HomeArc == 3 && j.HomeWide >= 1 && j.HomeWide <= 2
+		negativeExtension := j.HomeArc == -3 && j.HomeWide <= -1 && j.HomeWide >= -2
+		if j.HomeWide != 0 && !positiveExtension && !negativeExtension {
 			return false
 		}
 		for _, n := range j.Results {

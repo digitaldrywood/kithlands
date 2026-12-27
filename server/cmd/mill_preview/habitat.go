@@ -222,7 +222,7 @@ func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string
 		f.markCast(e, h.Pulse.Name, h.Pulse.Windup, h.Pulse.Radius, e.point)
 		return
 	}
-	if cast != n.Cast && !(h.Motion == "vent" && cast == h.Pulse.Name) {
+	if cast != n.Cast && (h.Motion != "vent" || cast != h.Pulse.Name) {
 		return
 	}
 	if caught == 0 {

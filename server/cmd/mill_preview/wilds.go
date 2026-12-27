@@ -551,10 +551,11 @@ func (f *fieldSession) routeOffer(r wildRegion) (questDef, string, int) {
 	i := f.wildStep(r)
 	status := f.routeStatus(r)
 	q := questDef{ID: r.ID, Name: r.Title, Level: r.Level, Description: r.Steps[0].Text, Objective: r.Brief, Goal: len(r.Steps) - 2, XP: r.XP, Gold: r.Gold, Quality: r.Quality}
-	if status == "active" {
+	switch status {
+	case "active":
 		q.Description = f.routeClue(r, i)
 		_, q.Objective = f.routeObjective(r, r.Steps[i])
-	} else if status == "ready" {
+	case "ready":
 		q.Description = r.Steps[i].Text
 	}
 	return q, status, max(0, i-1)

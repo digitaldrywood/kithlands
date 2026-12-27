@@ -139,7 +139,7 @@ func (f *fieldSession) crewStatus(role string, site fieldSite, here bool) (strin
 
 func (f *fieldSession) projectOrder(d storyDef, role, at string) workOrder {
 	site := f.place(d.projectSite(at))
-	delta := site.point.sub(f.anchor())
+	delta := site.sub(f.anchor())
 	w := workOrder{place: site, DX: delta.X, DZ: delta.Z, ID: d.ID + ":" + at, Role: role, Site: site.Name}
 	if role == "" {
 		w.Role = "Team"
