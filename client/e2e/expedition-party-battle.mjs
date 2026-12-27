@@ -25,6 +25,8 @@ assert(
   "Provide the build's FIELD_PORT",
 );
 const doubleCircle = process.argv.includes("--double-circle");
+const escapeRings = process.argv.includes("--escape");
+if (escapeRings) assert(doubleCircle, "Use --escape with --double-circle");
 const chain = doubleCircle || process.argv.includes("--chain");
 const ripple = process.argv.includes("--ripple");
 const refund = process.argv.includes("--refund");
@@ -268,6 +270,7 @@ if (
     "Use --tall with --lockjaw, --chain, --lane, --hybrids, --cycle, --reckoning or --court for portrait targeting",
   );
 const portrait = tall || process.argv.includes("--touch");
+if (escapeRings && portrait) assert(tall, "Use --tall for touch escape");
 if (regalia) assert(!portrait, "Use desktop controls with --regalia");
 if (
   engine === webkit &&
@@ -942,6 +945,13 @@ try {
         entry.position = [hero.x, hero.z];
         entry.dodgeExit = hero.dodge_exit;
         entry.exposed = f.incoming?.exposed_slots;
+        if (escapeRings) {
+          entry.timers = ["lock_captain", "lock_scribe"].map(
+            (id) => f.enemies.find((e) => e.id === id).remaining,
+          );
+          const input = r.request().postDataJSON();
+          if (input.go) entry.walkTo = [input.x, input.z];
+        }
       }
       if (healDeadline) entry.autoHeal = hero.auto_heal_in;
       if (lastChance) {
@@ -1623,6 +1633,38 @@ try {
       await waitFor(() => trace.at(-1) !== captured);
       assert.deepEqual(trace.at(-1).rings, frame.rings);
       assert.deepEqual(trace.at(-1).dodgeExit, frame.dodgeExit);
+      if (escapeRings) {
+        const outside = ([a, b]) =>
+          frame.rings.every(
+            ([, cx, cz, radius]) => Math.hypot(a - cx, b - cz) > radius,
+          );
+        if (tall) await page.touchscreen.tap(603, 845);
+        else await page.mouse.click(769, 574);
+        const walked = await waitFor((f) => f.walkTo || !f.timers[0]);
+        assert(walked.walkTo, "Ground input never reached the field");
+        const [gx, gz] = walked.walkTo;
+        const alignment =
+          ((gx - px) * (x - px) + (gz - pz) * (z - pz)) /
+          (Math.hypot(gx - px, gz - pz) * Math.hypot(x - px, z - pz));
+        assert(alignment > 0.97 && outside(walked.walkTo), walked.walkTo);
+        const clear = await waitFor((f) => outside(f.position) || !f.timers[0]);
+        assert(
+          clear.timers.every((time) => time > 0),
+          "First blast landed",
+        );
+        assert.deepEqual(clear.rings, []);
+        await shot("outside");
+        const first = await waitFor((f) => !f.timers[0]);
+        assert(first.timers[1] > 0);
+        const second = await waitFor((f) => !f.timers[1]);
+        for (const f of trace.slice(0, trace.indexOf(second) + 1)) {
+          assert.equal(f.leader, 0);
+          assert.equal(f.hp[0], opening.hp[0]);
+        }
+        assert(outside(first.position) && outside(second.position));
+        await shot("survived");
+        console.log("PASS escaped", walked.walkTo, clear.timers, second.hp[0]);
+      }
       assert.deepEqual(errors, []);
       console.log(`PASS · inspect Clear both circles ${distance} m`);
     } else if (process.argv.includes("--break-chain")) {
