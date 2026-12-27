@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 27 · Visible time in combat practice
+
+The F8 warning timer stops on loss of game window or application focus, suspension and browser page hiding. It resumes on the next visible frame with the same warning. Combat still follows the server. The automated reaction check now counts screenshot overhead toward its requested delay and reports the observed time from receiving the cue to issuing input separately from the time shown in the game.
+
+In a private Chrome test I blurred the canvas for 850 ms and restored focus. The [application-only test](proofs/expedition-focus-DGjsjGFj/before.jpg) incorrectly counted 1.34 s. The [window-aware build](proofs/expedition-focus-DGjsjGFj/focus.jpg) counted 0.40 s during a 1.18 s interval from cue receipt to input. A separate [simulated hidden page](proofs/expedition-focus-DGjsjGFj/visibility.jpg) counted 0.40 s with 500 ms hidden. An [expired warning](proofs/expedition-focus-DGjsjGFj/late.jpg) correctly showed no match when a longer delay let the attack land.
+
+Run bash scripts/expedition_clock.sh client/tmp/Kithlands-Browser-uiEnc3ib and node client/e2e/expedition-flood.mjs Kithlands-Browser-uiEnc3ib --reaction, then repeat the latter with --touch. The [keyboard](proofs/expedition-focus-DGjsjGFj/keyboard.jpg) run issued inputs at 503, 1001 and 1401 ms. The [touch](proofs/expedition-focus-DGjsjGFj/touch.jpg) run measured 501, 999 and 1400 ms. All six interrupted Borrowed breath. These scripted results do not measure a person’s reaction. All seven fixtures initialized. All nine Mac origins passed creation, first quest and reload. All 880 client tests and the production client build passed.
+
+I compared Web exports on the same Brin save with node client/e2e/expedition-return.mjs PORT brin --tablet --verify-seed. Plain script text reduced the Brotli pack from 9,276,872 to 7,821,247 bytes but exposed the original scripts and took 6.51 s to reload versus 6.15 s with default binary scripts. Cold arrivals took 14.91 and 16.95 s respectively, with concurrent tests. I kept binary scripts in the released build.
+
 ## December 27 · Deferring the Vale on Android
 
 Android now waits until the party approaches the Vale to build its distant residents and dungeon scenery. The headless field_vault_stream_test.gd passed on all three renderers, covering all nine homelands, two returns from Sol to camp with the same host and ground, and three dungeon saves. Initial region nodes dropped from 1,909 to 210 under Compatibility and 1,879 to 210 under Mobile and Forward+.

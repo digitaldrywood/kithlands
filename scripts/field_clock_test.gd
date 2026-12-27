@@ -41,6 +41,33 @@ func _check_exposure(drill) -> void:
 	drill._observe(foe, true, 4900)
 	drill._measure(foe, 5000)
 	assert(drill._last_ms == 100)
+	var now := Time.get_ticks_msec()
+	foe.cast = "Borrowed breath"
+	drill._observe(foe, true, now - 150)
+	drill.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var shown: int = drill._shown_ms
+	assert(drill._visible_since == -1 and shown >= 150)
+	drill.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	drill.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	drill._observe(foe, true, now + 5000)
+	assert(drill._visible_since == -1)
+	drill.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	drill._measure(foe, now + 6000)
+	assert(drill._last_ms == -1)
+	drill._observe(foe, true, now + 7000)
+	drill._measure(foe, now + 7100)
+	assert(drill._last_ms == shown + 100)
+	foe.cast = "Wildfire"
+	drill._observe(foe, true, now - 100)
+	drill.get_window().focus_exited.emit()
+	var focused_ms: int = drill._shown_ms
+	assert(focused_ms >= 100 and drill._visible_since == -1)
+	drill._observe(foe, true, now + 200)
+	assert(drill._visible_since == -1)
+	drill.get_window().focus_entered.emit()
+	drill._observe(foe, true, now + 800)
+	drill._measure(foe, now + 820)
+	assert(drill._last_ms == focused_ms + 20)
 
 
 func _run() -> void:

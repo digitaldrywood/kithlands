@@ -207,11 +207,14 @@ try {
         f.attempt === attempt && f.counter === "interrupt" && f.warning > 1,
       "opening " + attempt,
     );
+    const observed = performance.now();
     const delay = delays[attempt - 2];
     if (delay) {
       assert.equal(cue.incoming, opening.incoming);
       await shot("cue-" + delay);
-      await page.waitForTimeout(delay);
+      await page.waitForTimeout(
+        Math.max(0, observed + delay - performance.now()),
+      );
     }
     const input = performance.now();
     await skill(5);
@@ -222,8 +225,9 @@ try {
     const replyMs = Math.round(performance.now() - input);
     if (delay)
       console.log(
-        "Reaction",
+        "Requested ms, observed cue to input ms, warning remaining, verdict, reply ms",
         delay,
+        Math.round(input - observed),
         cue.warning,
         repeat.verdict.result,
         replyMs,

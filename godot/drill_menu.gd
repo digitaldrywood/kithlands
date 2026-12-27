@@ -12,6 +12,11 @@ var _seen_cast := ""
 var _seen_left := 0.
 var _visible_since := -1
 var _shown_ms := 0
+var _unfocused := false
+var _window_inactive := false
+var _page_hidden := false
+var _visibility_callback
+var _suspended := false
 var _last_ms := -1
 var _prior_ms := -1
 var _link: Node
@@ -44,6 +49,12 @@ func _label(label: Label, y: float, pt: int, text: String, color: String) -> voi
 
 func setup(shelf: Node) -> void:
 	_link = shelf.game.link
+	get_window().focus_exited.connect(_window_focus.bind(false))
+	get_window().focus_entered.connect(_window_focus.bind(true))
+	if OS.has_feature("web"):
+		_visibility_callback = JavaScriptBridge.create_callback(_page_visibility)
+		JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", _visibility_callback)
+		_page_visibility([])
 	RenderingServer.frame_post_draw.connect(_presented.bind(shelf.game))
 	_link.action_reply.connect(_reply)
 	_link.disconnected.connect(_lost_reply)
@@ -117,6 +128,42 @@ func _layout() -> void:
 	position = (screen - size * scale) * .5
 
 
+func _exit_tree() -> void:
+	if _visibility_callback != null:
+		JavaScriptBridge.get_interface("document").removeEventListener("visibilitychange", _visibility_callback)
+		_visibility_callback = null
+
+
+func _window_focus(active: bool) -> void:
+	_window_inactive = not active
+	if _window_inactive:
+		_stop_exposure(Time.get_ticks_msec())
+
+
+func _page_visibility(_args: Array) -> void:
+	_page_hidden = JavaScriptBridge.get_interface("document").hidden
+	if _page_hidden:
+		_stop_exposure(Time.get_ticks_msec())
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_IN:
+			_unfocused = what == NOTIFICATION_APPLICATION_FOCUS_OUT
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED:
+			_suspended = what == NOTIFICATION_APPLICATION_PAUSED
+		_:
+			return
+	if _unfocused or _suspended:
+		_stop_exposure(Time.get_ticks_msec())
+
+
+func _stop_exposure(now: int) -> void:
+	if _visible_since >= 0:
+		_shown_ms += now - _visible_since
+		_visible_since = -1
+
+
 func _presented(game: Node) -> void:
 	var hud = game.hud
 	var visible_now: bool = (
@@ -137,12 +184,11 @@ func _observe(foe: Dictionary, shown: bool, now: int) -> void:
 		_seen_foe = target
 		_seen_cast = cast
 	_seen_left = left
-	if shown and cast:
+	if shown and cast and not (_unfocused or _suspended or _window_inactive or _page_hidden):
 		if _visible_since < 0:
 			_visible_since = now
-	elif _visible_since >= 0:
-		_shown_ms += now - _visible_since
-		_visible_since = -1
+	else:
+		_stop_exposure(now)
 
 
 func _measure(foe: Dictionary, now: int) -> void:
