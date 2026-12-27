@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Thirty attempts at Black Flood
+
+Run node client/e2e/expedition-flood.mjs "$pkg" --attempts=30 on the standalone 26424 package. Chrome kept one tab open through 29 scene reloads. The test verifies the party, boss, abilities and successful interruption on each repeat, then compares the fixture with its original bytes. [Attempt 30](proofs/expedition-deferred-oGQvEOuy/attempt30.webp) still showed both results. The [29 memory samples](proofs/expedition-deferred-oGQvEOuy/practice.csv) begin at attempt two. The last was taken 165 seconds into the run at 585 snapshots. Median renderer RSS was 927.0 MiB in attempts 2–6 and 725.6 MiB in 26–30. GPU process RSS was 487.1 and 368.4 MiB. There was no forced garbage collection. Memory pressure and an overlapping native session can reduce resident pages. These samples show no sustained upward trend in this drill.
+
+Run node client/e2e/expedition-council.mjs 26424 fenn --vale-return --keyboard for [the trip home](proofs/expedition-deferred-oGQvEOuy/homecoming.webp). Fenn reopened the conversation, joined Alden at the mill and received one uncommon heirloom. Chrome fetched the Vale pack once.
+
 ## December 26 · Leaving the dungeon until the Vale
 
 A returning web player in a homeland now starts with 502 region nodes instead of 1,909 on the test map. The initial batch of exterior props and dungeon rooms is built once on the way into the Vale. Characters already in a dungeon get the scenery before the first state update. Native startup remains eager. Camera fades also skip unrelated vertex work. An isolated seven-program replay went from 250 to 205 ms median. The blend pass matched eight Metal and eight OpenGL image pairs.

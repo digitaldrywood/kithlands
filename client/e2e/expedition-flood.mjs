@@ -1,4 +1,5 @@
 // Run against the standalone browser package. All practice state lives in memory.
+import { residentBytes } from "./expedition-frames.mjs";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -12,6 +13,11 @@ import { chromium } from "@playwright/test";
 const tmp = fileURLToPath(new URL("../tmp/", import.meta.url));
 const pkg = resolve(tmp, basename(process.argv[2]));
 assert.match(basename(pkg), /^Kithlands-Browser-\w+$/);
+const attempts = Number(
+  process.argv.find((arg) => arg.startsWith("--attempts="))?.split("=")[1] ?? 2,
+);
+assert(Number.isInteger(attempts) && attempts >= 2 && attempts <= 100);
+const started = performance.now();
 const dir = mkdtempSync(join(tmp, "black-flood-"));
 console.log(dir);
 const touch = process.argv.includes("--touch");
@@ -173,28 +179,48 @@ try {
   else await page.keyboard.press("F8");
   await page.waitForTimeout(400);
   await shot("retry");
-  if (touch) await page.touchscreen.tap(566, 752);
-  else await page.mouse.click(784, 500);
-  const again = await until((f) => f.attempt === 2, "retry");
-  for (const key of ["party", "target", "bossHP", "level", "ready"])
-    assert.deepEqual(again[key], start[key], key);
-  await until(
-    (f) => f.attempt === 2 && f.counter === "interrupt" && f.warning > 1,
-    "second opening",
-  );
-  await skill(5);
-  const repeat = await until(
-    (f) =>
-      f.attempt === 2 &&
-      f.events.some(
-        ([a, k, t]) => a === "0" && k === "interrupt" && t === opening.target,
-      ),
-    "second Daze",
-  );
-  assert.deepEqual(repeat.verdict, daze.verdict);
-  if (touch) await page.touchscreen.tap(84, 956);
-  else await page.keyboard.press("F8");
-  await page.waitForTimeout(400);
+  const samples = [];
+  const processes =
+    attempts > 2 ? await browser.browser().newBrowserCDPSession() : null;
+  const session = processes ? await browser.newCDPSession(page) : null;
+  for (let attempt = 2; attempt <= attempts; attempt++) {
+    if (touch) await page.touchscreen.tap(566, 752);
+    else await page.mouse.click(784, 500);
+    const again = await until((f) => f.attempt === attempt, "retry");
+    for (const key of ["party", "target", "bossHP", "level", "ready"])
+      assert.deepEqual(again[key], start[key], key);
+    await until(
+      (f) =>
+        f.attempt === attempt && f.counter === "interrupt" && f.warning > 1,
+      "opening " + attempt,
+    );
+    await skill(5);
+    const repeat = await until(
+      (f) =>
+        f.attempt === attempt &&
+        f.events.some(
+          ([a, k, t]) => a === "0" && k === "interrupt" && t === opening.target,
+        ),
+      "Daze " + attempt,
+    );
+    assert.deepEqual(repeat.verdict, daze.verdict);
+    if (touch) await page.touchscreen.tap(84, 956);
+    else await page.keyboard.press("F8");
+    await page.waitForTimeout(400);
+    if (processes) {
+      const heap = await session.send("Runtime.getHeapUsage");
+      const rss = await residentBytes(processes);
+      samples.push({
+        attempt,
+        elapsed_ms: Math.round(performance.now() - started),
+        snapshots: trace.length,
+        heap,
+        rss,
+      });
+      writeFileSync(join(dir, "memory.json"), JSON.stringify(samples));
+      console.log("Attempt", attempt, "renderer bytes", rss.renderer);
+    }
+  }
   await shot("comparison");
   assert.deepEqual(readFileSync(save), original);
   assert.deepEqual(errors, []);
