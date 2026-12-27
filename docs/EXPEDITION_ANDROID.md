@@ -1,4 +1,18 @@
-# Android native QA on Apple silicon
+# Android playtesting on Apple silicon
+
+## Measure the browser game on a tablet
+
+Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26412. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
+
+```sh
+node scripts/expedition_android_metrics.mjs 26412 15
+```
+
+Open the printed localhost address in tablet Chrome. The timer starts at the first game-ready signal. Move with the stick, change the party leader, fight, rotate the tablet and try a two-finger gesture. Switch apps while moving. On return check for unwanted movement, then steer again. Repeat the route and reload once before the timer ends. For a manual check, try interrupting a seated pose, approaching a workshop near a slope and tapping it in portrait. Record what you saw separately.
+
+The terminal prints the location of metrics.jsonl. Compare ready times and transferred bytes across the two visits. A zero WASM transfer can mean Chrome already had the file cached. The frames samples measure visible animation callbacks and callbacks with WebGL draws. They cannot establish how many images reached the display. Compare p95 gaps, late frames and Chrome memory early and late in the same route. Other Chrome tabs contribute to the memory totals. The end record flags missing samples. Verify visual comfort, workshop visibility, controls and successful combat in person. USB timing does not measure cellular download speed.
+
+## Test the native client
 
 The emulator runs the Godot ARM64 client. Go runs on the Mac, stores the party and evaluates every command. The debug APK relies on that host. It cannot play offline on its own.
 

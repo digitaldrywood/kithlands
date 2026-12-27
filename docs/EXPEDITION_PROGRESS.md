@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 26 · Measuring a tablet session
+
+The [USB browser check](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet) uses a separate temporary party and records startup, transfer, draw cadence and movement acknowledgements. Run node --test scripts/expedition_android_metrics_test.mjs for four offline checks. A desktop Chrome check against 26412 with the USB bridge simulated matched all 19 movement requests, stopped movement after a cancellation in 73 ms, and resumed on the next drag. Over 10.016 seconds the probe observed 409 visible callbacks with draws. It correctly flagged missing device memory and sustained play. These are instrumentation checks only. Physical Android measurements remain open.
+
 ## December 26 · Did the counter work
 
 Combat Practice now remembers what the simulation did with a Daze or Bulwark input. [Guard in time](proofs/expedition-drill-CkPOSd4I/result.webp) means the shield covered the incoming cast. A hit that leaves the cast running shows Hit only. Practice also distinguishes early, late, unavailable and changed targets. Press F8 or tap Drill and retry to compare [two interrupts](proofs/expedition-drill-CkPOSd4I/comparison.webp). The 0.29 and 0.96 seconds were scripted input times. Human response remains unmeasured.
