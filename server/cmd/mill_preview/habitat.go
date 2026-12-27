@@ -157,6 +157,13 @@ func (f *fieldSession) pendingPulse(e *foeState) float64 {
 	return n.habitat.Pulse.Radius
 }
 
+func (f *fieldSession) patrolWarning(warning string, power, inside int) string {
+	if inside > 1 && power > 0 {
+		return fmt.Sprintf("Spread · %d inside · +%d power", inside, f.overlapBonus(inside, power))
+	}
+	return warning
+}
+
 func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, float64, bool, bool) {
 	if e.Returning || f.Contract.owns(e.ID) {
 		return "", 0, false, false
@@ -179,12 +186,9 @@ func (f *fieldSession) openingWarning(i int, e *foeState, inside int) (string, f
 	} else if p := f.currentPatrol(i); p.Opener != nil {
 		e.WindupCue = p.strikeCue(e.Cast, e.WindupCue)
 		if e.Cast == p.Opener.Name {
-			warning, travel = p.Opener.Warning, p.Opener.Travel
+			warning, travel = f.patrolWarning(p.Opener.Warning, p.Opener.CrowdPower, inside), p.Opener.Travel
 		} else if p.FollowUp != nil && e.Cast == p.FollowUp.Name {
-			warning = p.FollowUp.Warning
-		}
-		if power := p.crowdPower(e.Cast); inside > 1 && power > 0 {
-			warning = fmt.Sprintf("Spread · %d inside · +%d power", inside, f.overlapBonus(inside, power))
+			warning = f.patrolWarning(p.FollowUp.Warning, p.FollowUp.CrowdPower, inside)
 		}
 	}
 	if warning == "" || f.Progress.HP[f.Leader] <= 0 {

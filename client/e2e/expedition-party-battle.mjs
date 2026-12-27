@@ -133,7 +133,9 @@ const groundSpells = [
     label: "rockfall",
   },
   {
-    fixture: ["TestSpillFixture", "KITHLANDS_SPILL_FIXTURE"],
+    fixture: process.argv.includes("--stacked")
+      ? ["TestStackedSpillFixture", "KITHLANDS_STACKED_SPILL_SAVE"]
+      : ["TestSpillFixture", "KITHLANDS_SPILL_FIXTURE"],
     kind: "slime",
     actor: "ruin",
     cast: "Caustic bloom",
@@ -1782,6 +1784,8 @@ try {
       }
     }
     if (groundSpell.flag === "rush") assert.equal(warning.travel, 0.64);
+    if (groundSpell.flag === "spill" && process.argv.includes("--stacked"))
+      assert.equal(warning.cue, "Spread · 3 inside · +4 power");
     if (groundSpell.flag === "rigging-echo") {
       assert.equal(warning.effect, groundSpell.label);
       assert.equal(warning.radius, 3.1);

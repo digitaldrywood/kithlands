@@ -1141,9 +1141,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					if trap.Cue != "" {
 						e.WindupCue = trap.Cue
 					}
-					e.CastWarning = trap.Opener.Warning
+					e.CastWarning = f.patrolWarning(trap.Opener.Warning, trap.Opener.CrowdPower, inside)
 				case trap.FollowUp.Name:
-					e.CastWarning = trap.FollowUp.Warning
+					e.CastWarning = f.patrolWarning(trap.FollowUp.Warning, trap.FollowUp.CrowdPower, inside)
 					if trap.braced(&e) {
 						e.CastWarning = fmt.Sprintf("Braced · Blocks %d%% · %s", trap.BracePercent, e.CastWarning)
 					}

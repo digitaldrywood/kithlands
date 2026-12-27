@@ -196,7 +196,7 @@
     {"id":"tomb","kind":"bat","x":-57,"z":56,"to_x":-45,"to_z":58,"level":5},
     {"id":"ruin","kind":"slime","group":"lantern_ruins","x":-49,"z":39,"to_x":-40,"to_z":39,"level":3,
       "trap":{
-        "opener":{"name":"Caustic bloom","warning":"An unguarded hit spreads the acid.","windup":2.45,"radius":1.9},
+        "opener":{"name":"Caustic bloom","crowdPower":2,"warning":"Spread out. Each extra target adds damage. Guard to stop the spill.","windup":2.45,"radius":1.9},
         "followUp":{"name":"Acid spill","warning":"The pool spreads beyond the first ring.","windup":1.8,"radius":3.15}
       }},
     {"id":"shadeleaf","kind":"wolf","group":"lantern_ruins","x":-36,"z":36,"to_x":-28,"to_z":36,"level":3,
