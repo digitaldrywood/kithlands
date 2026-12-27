@@ -2,7 +2,7 @@
 
 ## December 26 playtest
 
-The local Mac and browser builds use d42b35114 on codex/old-mill-3d. The December 24 and December 13 entries below describe older builds. The [goal checklist](EXPEDITION_GOAL.md) tracks unfinished work and the [test log](EXPEDITION_PROGRESS.md) records the evidence.
+The local Mac app uses bdb874a54 and the campaign browser build uses 361cb90a8 on codex/old-mill-3d. Both include the short swipe fix. [Chrome also handles canceled touches](EXPEDITION_PROGRESS.md#december-26--touch-cancellation-in-chrome). The December 24 and December 13 entries below describe older builds. The [goal checklist](EXPEDITION_GOAL.md) tracks unfinished work and the [test log](EXPEDITION_PROGRESS.md) records the evidence.
 
 ### Start here
 

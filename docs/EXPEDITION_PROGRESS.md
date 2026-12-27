@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Touch cancellation in Chrome
+
+Godot 4.8’s exported JavaScript sends both touchend and touchcancel through the same release callback. With a movement request held, Chrome sent a step after cancellation. The shell now preserves the canceled finger ID for the HUD. In node client/e2e/expedition-turn.mjs 26427 --analog the game received a 130 ms swipe with the poll held until 150 ms after release. Both [Alden](proofs/expedition-deferred-oGQvEOuy/alden-touch.webp) and [Rook](proofs/expedition-deferred-oGQvEOuy/rook-touch.webp) stayed at their original coordinates after cancellation. Normal release produced exactly one movement request followed by zero input. The panels show stopped, canceled and released states from left to right. The same run checked walking, orbit, pinch zoom and taking control from autorun.
+
+The 361cb90a8 browser build decoded 47 scenes and 1,772 surfaces without failures using scripts/field_scene_test.gd. The packs served by ports 19728, 23403 and 23415 through 23417 matched the new export byte for byte. Both live campaign saves matched their backups after restart. Black Flood on 23418 stays on its previous package until the connection goes idle. The Mac app at 18768 includes e635f14d4 from the bdb874a54 checkout. All nine packaged --headless --origin checks passed creation, arrival, first quest and reload. codesign --verify --deep --strict passed before and after switching app bundles.
+
 ## December 26 · Short swipes during a delayed response
 
 A touchscreen drag can begin and end while a previous command is awaiting a response. The new client keeps the unsent direction until one movement request. Returning the stick to center, canceling the gesture, opening a menu, losing focus, disconnecting or issuing new navigation clears it. The server still controls travel speed and combat deadlines.
