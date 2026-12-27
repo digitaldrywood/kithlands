@@ -176,6 +176,21 @@ def xyz(p):
     return V((p[0], -p[2], p[1]))
 
 
+def groom(path, widths):
+    centers = [path[0]]
+    radii = [widths[0]]
+    for i in range(1, len(path) - 1):
+        before = path[i - 1] - path[i]
+        after = path[i + 1] - path[i]
+        turn = 1.0 + before.normalized().dot(after.normalized())
+        fraction = min(0.46, 0.25 + 0.30 * turn)
+        span = before.length + after.length
+        mid = before.lerp(after, before.length / span) if span else before
+        centers.append(path[i] + mid * fraction)
+        radii.append(0.72 * widths[i] + 0.14 * (widths[i - 1] + widths[i + 1]))
+    return centers + [path[-1]], radii + [widths[-1]]
+
+
 class Part:
     def __init__(self, name, pivot, parent=None):
         self.name = name
@@ -187,6 +202,7 @@ class Part:
         self.colors = []
         self.lookup = {}
         self.strands = set()
+        self.scalp = None
         self.fibers = {}
         self.lids = set()
         parts.append(self)
@@ -310,7 +326,7 @@ class Part:
             n,
         )
 
-    def thread(self, c, points, r, n=6, *, whisker=False):
+    def thread(self, c, points, r, n=6, *, whisker=False, braided=False):
         # A parallel-transport frame prevents twisting where a braid turns.
         pts = list(map(V, points))
         # Fine beard hair shares the longitudinal UVs and dye of longer
@@ -318,6 +334,12 @@ class Part:
         fiber = whisker or (
             c in self.strands and isinstance(r, list) and max(r) > 0.0035
         )
+        lock = (
+            fiber and not whisker and not braided
+            and self.scalp is not None and len(pts) >= 4
+        )
+        if lock:
+            pts, r = groom(pts, r)
         phase = 0.0
         start = len(self.faces)
         prev = None
@@ -327,19 +349,27 @@ class Part:
             ).normalized()
             if j == 0:
                 u = direction.orthogonal().normalized()
+                if lock:
+                    outward = pts[1] - self.scalp
+                    axis = outward.cross(direction)
+                    if axis.length > 0.001:
+                        u = axis.normalized()
             v = direction.cross(u).normalized()
             u = v.cross(direction)
             w = r[j] if isinstance(r, list) else r
             if fiber and not whisker:
                 # Flatten and twist each tuft around its own transported axis.
                 curl = 0.63 * sin(pts[0].x * 43 + pts[0].z * 23) * j / (len(pts) - 1)
+                if lock:
+                    curl *= 0.58
                 across = u * cos(curl) + v * sin(curl)
                 normal = direction.cross(across)
+                width = 1.28 if lock else 1.12
                 ring = [
                     p
                     + w
                     * (
-                        across * (1.12 + 0.045 * sin(5 * a + curl * 3.0)) * cos(a)
+                        across * (width + 0.045 * sin(5 * a + curl * 3.0)) * cos(a)
                         + normal
                         * (
                             0.82 * sin(a)
@@ -365,11 +395,17 @@ class Part:
                 for i, point in enumerate(ring):
                     vertex = self.lookup[tuple(point), c]
                     self.fibers[vertex] = (i / n, phase)
-                    light = (
-                        0.73
-                        + 0.19 * sin(pi * j / (len(pts) - 1))
-                        + 0.083 * sin(8.0 * i + j * 0.47)
-                    )
+                    if lock:
+                        radial = (p - self.scalp).normalized()
+                        shade = (point - p).normalized().dot(radial)
+                        light = 0.69 + 0.21 * shade + 0.046 * cos(i * tau / n * 2)
+                        light *= 0.72 + 0.25 * sin(pi * j / (len(pts) - 1)) ** 0.7
+                    else:
+                        light = (
+                            0.73
+                            + 0.19 * sin(pi * j / (len(pts) - 1))
+                            + 0.083 * sin(8.0 * i + j * 0.47)
+                        )
                     red, green, blue, _ = self.colors[vertex]
                     self.colors[vertex] = (
                         red * light,
@@ -486,7 +522,10 @@ def portrait(root, fire):
         )
     locks = {hair, "492922", "60402c", "49291e", "613e29", "42251a", "50342b", "593529"}
     h.strands = locks
+    if not fire:
+        h.scalp = V((0, y0 + 0.147, -0.01))
     crown(h, y0, fire)
+    h.scalp = None
     h.strands = set()
     c = coal if fire else skin
 
@@ -845,9 +884,9 @@ def crown(h, y, fire):
                             0.077 * cos(angle) - 0.041,
                         ),
                         (
-                            0.078 * sin(angle + 0.24 * side),
-                            y + 0.104 + 0.04 * v + 0.011 * flick,
-                            0.066 * cos(angle) - 0.043,
+                            0.080 * sin(angle + 0.32 * side),
+                            y + 0.099 + 0.036 * v + 0.015 * flick,
+                            0.061 * cos(angle) - 0.042,
                         ),
                     ],
                     [0.011, 0.016, 0.015, 0.012, 0.006, 0.00042],
@@ -864,10 +903,10 @@ def crown(h, y, fire):
                     "492922" if i % 4 else hair,
                     [
                         (side * 0.039, y + 0.239, z * 0.7),
-                        (side * 0.071 * radius, y + 0.232 + sweep * 0.3, z),
-                        (side * 0.088 * radius, y + 0.212 + sweep * 0.5, z),
-                        (side * 0.101 * radius, y + 0.183 + sweep, z - 0.012),
-                        (side * 0.104 * radius, y + 0.161 + sweep, z - 0.023),
+                        (side * 0.076 * radius, y + 0.237 + sweep * 0.3, z),
+                        (side * 0.097 * radius, y + 0.214 + sweep * 0.5, z),
+                        (side * 0.108 * radius, y + 0.181 + sweep, z - 0.012),
+                        (side * 0.111 * radius, y + 0.141 + sweep, z - 0.023),
                     ],
                     [0.002, 0.009, 0.011, 0.007, 0.0002],
                     5,
@@ -889,7 +928,7 @@ def crown(h, y, fire):
                 X = (
                     x
                     + lean * sin(pi * t * 1.27)
-                    + 0.007 * sin(11 * t + 14 * v)
+                    + 0.004 * sin(8 * t + 6 * v)
                     - (0.014 if v < 0.76 else -0.004) * (1 - t) ** 4
                 )
                 taper = sqrt(max(0.19, 1 - (X / 0.109) ** 2))
@@ -914,9 +953,9 @@ def crown(h, y, fire):
                 # Break up the occipital edge as the larger locks taper
                 # into the back layers. A straight cut read as a ledge.
                 nape = t**8
-                Y -= nape * (0.047 + 0.008 * sin(i * 2.47) + 0.009 * cos(17 * v))
+                Y -= nape * (0.038 + 0.011 * sin(i * 1.57) + 0.013 * cos(8 * v))
                 Z += nape * (0.017 + 0.005 * sin(i * 1.57))
-                X += nape * 0.012 * sin(11 * v)
+                X += nape * 0.011 * sin(7 * v)
                 pts.append((X, Y, Z))
                 w = (
                     0.0032
@@ -924,7 +963,7 @@ def crown(h, y, fire):
                     + 0.0015 * exp(-(((t - 0.074) / 0.07) ** 2))
                 )
                 widths.append(w * (1.0 - 0.86 * nape) * (0.23 if j == 0 else 1.0))
-                ridge.append((X, Y + w * sin(a), Z + w * cos(a)))
+                ridge.append((X, Y + 0.67 * w * sin(a), Z + 0.67 * w * cos(a)))
             h.thread(
                 rng.choice([hair, "49291e", hair, "42251a", "492922"]), pts, widths, 6
             )
@@ -968,15 +1007,16 @@ def crown(h, y, fire):
         for i in range(18):
             t = i / 17
             wave = sin(1.83 * i)
+            crest = 0.007 * sin(t * pi) + 0.0025 * wave
             end = 0.146 + 0.038 * t + 0.009 * wave
             path = [
                 (0.046, y + 0.194 + 0.033 * t, 0.075 - 0.06 * t),
                 (0.037, y + 0.216 + 0.031 * t, 0.089 - 0.045 * t),
-                (0.014, y + 0.217 + 0.042 * t, 0.107 - 0.058 * t),
-                (-0.011, y + 0.204 + 0.05 * t + 0.003 * wave, 0.121 - 0.055 * t),
-                (-0.031 - 0.019 * t, y + 0.185 + 0.063 * t, 0.12 - 0.058 * t),
+                (0.014, y + 0.217 + 0.042 * t + crest, 0.107 - 0.058 * t),
+                (-0.011, y + 0.204 + 0.05 * t + crest, 0.121 - 0.055 * t),
+                (-0.031 - 0.019 * t, y + 0.185 + 0.063 * t + crest, 0.12 - 0.058 * t),
                 (-0.039 - 0.044 * t, y + 0.167 + 0.056 * t, 0.111 - 0.063 * t),
-                (-0.033 - 0.069 * t + 0.01 * wave, y + end, 0.104 - 0.080 * t),
+                (-0.033 - 0.069 * t + 0.01 * wave, y + end, 0.108 - 0.080 * t),
             ]
             shade = [hair, "492922", "42251a", "50342b", hair][i % 5]
             widths = [0.002, 0.009, 0.012, 0.012, 0.009, 0.005, 0.00025]

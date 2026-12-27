@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Hair above and below the crown
+
+Alden, Brin, Mira, Vara and Sol have new locks and [portraits](proofs/expedition-locks-F6JPPzrq/portraits.webp). Compare [the crown](proofs/expedition-locks-F6JPPzrq/crown.webp), [profile and nape](proofs/expedition-locks-F6JPPzrq/profile.webp), [headwear](proofs/expedition-locks-F6JPPzrq/headwear.webp) and [Chrome creator views](proofs/expedition-locks-F6JPPzrq/chrome.webp). Brin’s rear hair follows the neck, both elves have better coverage at the scalp and Sol’s hair extends below the knot. Angular strands and some overlap between Sol’s horns and the winged crown remain.
+
+The five GLBs grew by a combined 145,728 bytes. Four streamed archives grew by 81,515 bytes. Blender reproduced all nine models. The validator checked 57 models without errors. Expression and gaze checks passed. Run FIELD_PORT=26382 GOMAXPROCS=2 nice -n19 scripts/expedition.command build followed by node client/e2e/expedition-headwear.mjs 26382 --faces. Chrome passed all nine heroes, headwear, field entry, saving and reloading.
+
 ## December 26 · Healer attacks at the bridge
 
 The [bridge fight](proofs/expedition-caster-AXIEwmpy/bridge.webp) keeps the bat warning visible below [Mend’s braided trail](proofs/expedition-caster-AXIEwmpy/mend.webp). Compare the [Springkeeper droplet](proofs/expedition-caster-AXIEwmpy/springkeeper.webp), [Field Alchemist crystal](proofs/expedition-caster-AXIEwmpy/field_alchemist.webp) and [Fen Druid leaves](proofs/expedition-caster-AXIEwmpy/fen_druid.webp). Each study shows the earlier cast above the new version, then reduced motion. Frames show 24%, 42% and 60% of the flight.

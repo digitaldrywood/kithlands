@@ -278,7 +278,7 @@ class Part(kit.Part):
         """Shade the return under the next lock in linear vertex color."""
         start = len(self.vertices)
         sides = 6
-        self.thread(col, path, widths, sides)
+        self.thread(col, path, widths, sides, braided=True)
         # A ring of each strand has its own points, including the two caps.
         assert len(self.vertices) - start == sides * len(shadows)
         for i, occlusion in enumerate(shadows):
@@ -601,6 +601,8 @@ def sculpt(root):
         grove(h, point)
     else:
         h.strands = {k.hair, k.strand, rust}
+        if k.name != "fenn":
+            h.scalp = V((0, y0 + 0.147 * k.dy, -0.01))
         haircap(h)
         if k.elf:
             elf(h, point)
@@ -610,6 +612,36 @@ def sculpt(root):
             ogre(h, point)
         else:
             merfolk(h, point)
+        if k.elf or k.name == "brin":
+            state = kit.rng.getstate()
+            cowlick(h)
+            kit.rng.setstate(state)
+
+
+def cowlick(h):
+    k = h.k
+    y = k.head
+    brin = k.name == "brin"
+    offset = 0.012 if k.name == "vara" else -0.012
+    for j in range(9):
+        t = j / 8
+        x = (t - 0.5) * (0.098 if brin else 0.039)
+        ripple = 0.003 * sin(j * 2.42)
+        peak = k.dy * (0.265 if brin else 0.255) + ripple - 0.012 * (t * 2 - 1) ** 2
+        h.sweep(
+            k.strand if j in (2, 6) else k.hair,
+            [
+                (x + offset, y + peak - 0.040, 0.032),
+                (x + offset, y + peak, 0.012),
+                (x * 1.18 + 0.012, y + peak + 0.002, -0.033),
+                (x * 1.24 + 0.021, y + peak - (0.014 if brin else 0.030), -0.083),
+                (x * 1.48 + 0.017, y + peak - 0.065, -0.110),
+                (x * 1.6 + 0.003, y + peak - 0.090, -0.119),
+            ],
+            [0.001, 0.009, 0.011, 0.010, 0.008, 0.0004],
+            5,
+            2,
+        )
 
 
 def haircap(h):
@@ -618,8 +650,10 @@ def haircap(h):
 
     def hairline(p, a, j):
         x, v, z = p
+        if k.elf and j >= 3:
+            v -= 0.009
         # Raise the nape under the bound hair on Vara.
-        fall = 0.063 if k.name == "vara" else 0.077
+        fall = {"vara": 0.063, "sol": 0.058}.get(k.name, 0.077)
         # Sol's heavier skull extends farther into the horn sockets.
         cover = {"sol": 1.081, "brin": 1.045}.get(k.name, 1.0)
         return (
@@ -628,6 +662,7 @@ def haircap(h):
             z * k.dz * cover,
         )
 
+    first = motion.mark(h)
     h.loft(
         k.hair,
         [
@@ -640,6 +675,11 @@ def haircap(h):
         28,
         hairline,
     )
+
+    if h.scalp is not None:
+        for i in range(first, motion.mark(h)):
+            r, g, b, a = h.colors[i]
+            h.colors[i] = r * 0.49, g * 0.48, b * 0.52, a
 
     if k.name == "brin":
         # The undercut slopes down past the ear. Keep a second shallow
@@ -1027,16 +1067,16 @@ def braids(h, point):
             k.hair if i % 3 else k.strand,
             [
                 (0.073 * sin(a), y + 0.205, -0.088 * cos(a)),
-                (0.112 * sin(a - 0.18), y + 0.142, -0.134 * cos(a)),
+                (0.112 * sin(a + 0.06), y + 0.142, -0.134 * cos(a + 0.06)),
                 (
-                    0.114 * sin(a + 0.087),
+                    0.114 * sin(a + 0.17),
                     y + 0.077 + 0.013 * sin(i * 3.71),
-                    -0.138 * cos(a),
+                    -0.138 * cos(a + 0.17),
                 ),
                 (
-                    0.108 * sin(a + 0.21),
-                    y + 0.021 + 0.011 * sin(i * 2),
-                    -0.124 * cos(a),
+                    0.101 * sin(a + 0.27),
+                    y + 0.030 + 0.014 * sin(i * 1.83),
+                    -0.12 * cos(a + 0.27),
                 ),
             ],
             [0.011, 0.022, 0.016, 0.001],
@@ -1289,17 +1329,21 @@ def ogre(h, point):
             h.sweep(
                 k.strand if i in [3, 7] else k.hair,
                 [
-                    (s * (0.003 + 0.073 * t), y + 0.166 + 0.025 * t, 0.126 - 0.025 * t),
+                    (s * (0.003 + 0.073 * t), y + 0.166 + 0.025 * t, 0.125 - 0.029 * t * t),
                     (
                         s * (0.004 + 0.072 * t),
                         y + 0.206 + 0.006 * cos(i),
-                        0.119 - 0.024 * t,
+                        0.137 - 0.030 * t * t + 0.002 * cos(2.7 * i),
                     ),
-                    (s * (0.007 + 0.055 * t), y + 0.249, 0.079 - 0.022 * t),
-                    (s * (0.008 + 0.042 * t), y + 0.27, 0.012 - 0.024 * t),
-                    (s * (0.004 + 0.031 * t), y + 0.283, -0.042),
+                    (
+                        s * (0.007 + 0.055 * t),
+                        y + 0.246 + 0.005 * sin(i),
+                        0.114 - 0.024 * t * t,
+                    ),
+                    (s * (0.008 + 0.042 * t), y + 0.281, 0.045 - 0.024 * t),
+                    (s * (0.004 + 0.031 * t), y + 0.283, -0.022),
                 ],
-                [0.003, 0.009, 0.009, 0.008, 0.0006],
+                [0.003, 0.011, 0.013, 0.009, 0.0006],
                 6,
                 2,
             )
@@ -1310,8 +1354,8 @@ def ogre(h, point):
                 k.strand if j == 3 else k.hair,
                 [
                     (s * 0.093, y + 0.112 + 0.028 * t, 0.053 - 0.063 * t),
-                    (s * 0.103, y + 0.173 + 0.014 * t, 0.052 - 0.095 * t),
-                    (s * 0.088, y + 0.221, 0.024 - 0.098 * t),
+                    (s * 0.120, y + 0.187 + 0.012 * t, 0.052 - 0.095 * t),
+                    (s * 0.100, y + 0.246, 0.051 - 0.115 * t),
                     (s * 0.053, y + 0.279, -0.043 - 0.019 * t),
                 ],
                 [0.001, 0.016, 0.017, 0.004],
@@ -1404,6 +1448,25 @@ def ogre(h, point):
                 0.0016,
                 4,
             )
+        state = kit.rng.getstate()
+        for i in range(10):
+            t = (i + 0.5) / 10
+            a = 1.38 * t
+            sweep = 0.01 * sin(i * 2.1 + s)
+            h.sweep(
+                k.strand if i in (1, 6) else k.hair,
+                [
+                    (s * 0.105 * sin(a), y + 0.048 + 0.069 * t, -0.137 * cos(a)),
+                    (s * 0.122 * sin(a), y + 0.089 + 0.051 * t + sweep, -0.157 * cos(a)),
+                    (s * 0.117 * sin(a), y + 0.15 + sweep, -0.156 * cos(a)),
+                    (s * 0.092 * sin(a), y + 0.224, -0.135 * cos(a) - 0.02),
+                    (s * 0.041 * sin(a), y + 0.281, -0.035 - 0.04 * cos(a)),
+                ],
+                [0.003, 0.013, 0.014, 0.013, 0.004],
+                5,
+                2,
+            )
+        kit.rng.setstate(state)
     for i in range(16):
         a = i * tau / 16
         x = 0.044 * sin(a)
