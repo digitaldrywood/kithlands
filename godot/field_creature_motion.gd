@@ -63,6 +63,9 @@ var _rush_time := -1.
 var _rush_weight := 0.
 var _bound := 0.
 var _extension := 0.
+var _landing_lead := 0.
+var _air_pose := 0.
+var _compression := 0.
 var _rushing := false
 var _finishing_rush := false
 var _opening := 0.
@@ -661,13 +664,16 @@ func _bound_step(forward: float, dt: float) -> void:
 	if _rush_time < 0.:
 		if not _rushing or _rush_left > _rush_duration or forward <= 1.5 * dt or _rush_left < .16:
 			return
-		_rush_duration = minf(.54, _rush_left + dt)
+		_rush_duration = minf(_rush_duration, _rush_left + dt)
 		_rush_time = 0.
 	_rush_time += dt
 	var t := clampf(_rush_time / _rush_duration, 0., 1.)
 	_bound = 4. * t * (1. - t) * _rush_weight
-	_extension = smoothstep(.12, .63, t) * (1. - smoothstep(.75, 1., t)) * _rush_weight
-	if t >= 1. and not _rushing:
+	var contact := _rush_time - _rush_duration
+	_air_pose = smoothstep(.0, .17, t) * (1. - smoothstep(.16, .31, contact))
+	_extension = smoothstep(.12, .63, t) * (1. - smoothstep(.78, 1., t)) * _rush_weight
+	_compression = smoothstep(-.015, .065, contact) * (1. - smoothstep(.065, .24, contact)) * _rush_weight
+	if contact >= .31 and not _rushing:
 		_rush_time = -1.
 
 
@@ -1053,6 +1059,8 @@ func advance(
 				rise += .02 * _bell.x - .06 * _bell.y
 				rise += .024 * _hoist.x - .095 * _hoist.y
 				rise -= .032 * _spell.x + .094 * _spell.y + .095 * stagger
+			if wolf and _air_pose > 0.:
+				rise = lerpf(rise, -.085 * _compression, _air_pose)
 			rig.position.y = rise * size
 			rig.position.z = size * ((.28 if wolf else .19) * hit - .157 * flinch)
 			_plant = rig.position.z / size
@@ -1073,7 +1081,7 @@ func advance(
 					+ (.066 * gait + .093 * hit if actor.actor_id == "vault_yew" else 0.)
 				)
 				body.rotation.x -= .094 * flinch + .078 * _howl + .16 * _bound
-				body.rotation.x += .23 * _extension
+				body.rotation.x += .23 * _extension + .096 * _compression
 				var crouch := .052 * coil + .057 * _brace
 				if lock_on > 0. and _footing:
 					var bank := _grade(Vector3.BACK * (1. - _plant)) - _grade(Vector3.FORWARD * (1. + _plant))
@@ -1330,10 +1338,15 @@ func _wolf_step(
 	_paw_heading = actor.rotation.y
 	_paw_step = lerpf(7.4, 9.6, absf(_pivot)) * dt * actor._rest_scale.y
 	_paw_inverse = _frame.affine_inverse()
+	if _air_pose > 0.:
+		var offset: Vector3 = _paw_inverse.basis * (actor.goal - actor.position)
+		_landing_lead = clampf(offset.z, 0., .38)
 	if distance > .0001 or absf(_pivot) > .04 or (absf(_plant) > .001 and not actor._melee_lunge) or not _tracking:
 		_braking = 0.
 	else:
 		_braking += dt
+		if _air_pose > 0. and _rush_time - _rush_duration >= .16:
+			_braking = maxf(_braking, .28)
 	if motion < .0001 or (motion < .04 and _braking == 0.):
 		_tracking = false
 		if defer_pose:
@@ -1516,13 +1529,27 @@ func _paw(
 		mark.lift = shift.y + rise
 		mark.curl = curl
 		mark.turn = yaw
-	if _bound > 0.:
+	if _air_pose > 0.:
+		var touchdown := _rush_time - _rush_duration
+		var delay := .019 * mark.side
 		var spread := (-.36 if back else .49) + .055 * mark.side
 		var tuck := (.12 if back else .16) + .028 * mark.side
-		var blend := smoothstep(0., .65 * _rush_weight, _bound)
-		shift.z = lerpf(shift.z, spread * _extension, blend)
-		shift.y = lerpf(shift.y, -rise + tuck * _bound - .10 * _extension, blend)
-		curl = lerpf(curl, (.58 if back else -.48) * _extension, blend)
+		var reach_out := smoothstep(-.13, -.045, touchdown)
+		var landing := smoothstep(-.02, .129 + delay, touchdown)
+		var ahead := lerpf(spread * _extension, _landing_lead, reach_out)
+		var pad_height := tuck * _bound - .10 * _extension
+		if back:
+			ahead = lerpf(spread * _rush_weight, 0., landing) * smoothstep(.12, .63, _rush_time / _rush_duration)
+			pad_height += .16 * reach_out * (1. - landing) * _rush_weight
+		else:
+			pad_height = lerpf(pad_height, .025 * (1. - smoothstep(-.055, .013 + delay, touchdown)), reach_out)
+		shift = shift.lerp(Vector3(0., pad_height - rise, ahead - _plant), _air_pose)
+		curl = lerpf(curl, (.58 if back else -.48) * _extension * (1. - reach_out), _air_pose)
+		yaw *= 1. - _air_pose
+		mark.last = _frame * (mark.base + shift + Vector3.BACK * _plant)
+		mark.lift = shift.y + rise
+		mark.turn = yaw
+		mark.curl = curl
 		mark.released = true
 		mark.offset = Vector3.ZERO
 		mark.yaw = 0.
@@ -1634,6 +1661,9 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_rush_time = -1.
 	_bound = 0.
 	_extension = 0.
+	_air_pose = 0.
+	_compression = 0.
+	_landing_lead = 0.
 	_rushing = false
 	_finishing_rush = false
 	_climb = 0.

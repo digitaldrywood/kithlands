@@ -119,10 +119,17 @@ func _run() -> void:
 	for rate in [12, 30, 60, 120]:
 		_delayed_rush(rate)
 		for quiet in [true, false]:
+			_rush(rate, quiet)
+			for travel in [.48, .55, .57, .68]:
+				_moving_rush(rate, quiet, travel)
+			_moving_rush(rate, quiet, .55, true)
+	if failed or "--rush" in OS.get_cmdline_user_args():
+		quit(int(failed))
+		return
+	for rate in [12, 30, 60, 120]:
+		for quiet in [true, false]:
 			_dive(rate, quiet)
 			_dive(rate, quiet, true)
-			_rush(rate, quiet)
-			_moving_rush(rate, quiet)
 			_howl(rate, quiet)
 			for kind in ["bat", "slime", "goblin"]:
 				_cast_stun(kind, rate, quiet)
@@ -1409,25 +1416,35 @@ func _delayed_rush(rate: int) -> void:
 	wolf.free()
 
 
-func _moving_rush(rate: int, quiet: bool) -> void:
+func _moving_rush(rate: int, quiet: bool, travel: float, deck := false) -> void:
 	var wolf := ACTOR.new()
 	root.add_child(wolf)
 	wolf.set_process(false)
 	wolf.reduced_windup = quiet
-	var record := {"id": "ravens", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 3, "name": "Wolf", "cast": "Bank rush", "duration": 1.3, "opener_travel": .48, "aoe_x": 0., "aoe_z": 5.45, "radius": 1.55}
+	if deck:
+		wolf.ground = preload("res://field_footing.gd").new()
+		for x in range(-10, 11):
+			for z in range(33, 45):
+				wolf.ground._land[Vector2i(x, z)] = .09
+	var record := {"id": "ravens", "kind": "wolf", "x": 0., "z": 0., "hp": 5, "level": 3, "name": "Wolf", "cast": "Bank rush", "duration": 1.3, "opener_travel": travel, "aoe_x": 0., "aoe_z": 5.45, "radius": 1.55}
 	wolf.spawn(record, true)
 	wolf.rotation.y = 0.
 	var apex := 0.
 	var extension := 0.
 	var clearance := 0.
 	var air := 0
+	var first_front := INF
+	var first_hind := INF
+	var landing_drift := 0.
+	var settled_lift := 0.
+	var landing_load := 0.
 	var airborne := false
 	var dt := 1. / rate
 	for tick in range(-rate, rate + 1):
 		var elapsed := tick * dt
-		record.remaining = maxf(0., .48 - elapsed)
-		record.z = 4. * clampf(elapsed / .48, 0., 1.)
-		if elapsed >= .48:
+		record.remaining = maxf(0., travel - elapsed)
+		record.z = 4. * clampf(elapsed / travel, 0., 1.)
+		if elapsed >= travel:
 			record.cast = ""
 			record.erase("opener_travel")
 		wolf.update(record, true, 2., Vector3.BACK * 5.45)
@@ -1436,16 +1453,34 @@ func _moving_rush(rate: int, quiet: bool) -> void:
 		var floor_gap := INF
 		for mark in motion._tracks:
 			var pad: Vector3 = mark.pad.to_global(Vector3(0., -.094, .075))
+			if deck:
+				pad.y -= wolf.ground.resident_height(pad)
 			floor_gap = minf(floor_gap, pad.y)
-			if mark.direction > 0. and elapsed > .23 and elapsed < .43:
+			if elapsed >= travel - .045 and pad.y <= .009:
+				if mark.direction > 0.:
+					first_front = minf(first_front, elapsed)
+				else:
+					first_hind = minf(first_hind, elapsed)
+			if elapsed >= travel + .05 and elapsed <= travel + .21:
+				landing_load = maxf(landing_load, -wolf.rig.position.y)
+				if mark.direction > 0.:
+					var expected: Vector3 = wolf.goal + Vector3.BACK * (mark.base.z + .075) * wolf._rest_scale.y
+					landing_drift = maxf(landing_drift, absf(pad.z - expected.z))
+			if elapsed >= travel + .17:
+				settled_lift = maxf(settled_lift, absf(pad.y))
+			if mark.direction > 0. and elapsed > .48 * travel and elapsed < .9 * travel:
 				extension = maxf(extension, wolf.to_local(pad).z - mark.base.z)
 		if motion._bound > 0. and not airborne:
 			air += 1
 		airborne = motion._bound > 0.
 		apex = maxf(apex, wolf.rig.position.y)
 		clearance = maxf(clearance, floor_gap)
-	var label := "Wolf rush %d Hz quiet=%s rise %.3f reach %.3f clearance %.3f" % [rate, quiet, apex, extension, clearance]
+	var label := "Wolf rush %.2fs %d Hz quiet=%s deck=%s rise %.3f reach %.3f clearance %.3f" % [travel, rate, quiet, deck, apex, extension, clearance]
 	print(label)
+	print("Landing front=%.3f hind=%.3f drift=%.4f recoil=%.4f load=%.4f" % [first_front, first_hind, landing_drift, settled_lift, landing_load])
+	_check(absf(first_front - travel) <= dt + .014 and first_hind > first_front and first_hind <= travel + .17, label + " forefeet must land first")
+	_check(landing_drift < .004 and settled_lift < .006, label + " drift or second step on landing")
+	_check(landing_load > (.018 if quiet else .056) and landing_load < (.04 if quiet else .1), label + " landing compression")
 	_check(air == 1 and not airborne and absf(wolf.rig.position.y) < .01, label + " failed to settle")
 	_check(apex > (.03 if quiet else .18) and apex < (.17 if quiet else .4), label + " arc height")
 	_check(extension > (.08 if quiet else .32) and clearance > (.02 if quiet else .16), label + " paw motion")

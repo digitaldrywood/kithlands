@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Forepaws first
+
+The wolf used to stop moving while both front paws were still airborne. In the [matched side views](proofs/expedition-paws-BnIMoEif/landing.webp) the original is above and the revised landing below. The shoulders now take the load while the hind legs swing underneath. The [browser fights](proofs/expedition-paws-BnIMoEif/battle.webp) show a Tunnel rush connecting and a Thorn rush missing after a sidestep.
+
+Run godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd" for all contacts. Add -- --rush for just the 40 charges across 12, 30, 60 and 120 Hz, both motion settings and a raised surface. Both the full test and the exported browser runs with node client/e2e/expedition-party-battle.mjs 26332 --rush and --thorn --dodge passed. Combat timing and damage rules are unchanged.
+
 ## December 26 · Coming up from the quarry
 
 Linn’s missing shift now [rides the cage](proofs/expedition-rescue-jIZhNfRj/mid.webp). The [front rail folds into a ramp](proofs/expedition-rescue-jIZhNfRj/ramp.webp) and two miners walk off in sequence. [After the rescue](proofs/expedition-rescue-jIZhNfRj/crew.webp) and [after reload](proofs/expedition-rescue-jIZhNfRj/resume.webp) the miners stay beside the shaft. Reduced motion skips directly to the landing. The [portrait viewport](proofs/expedition-rescue-jIZhNfRj/portrait.jpg) leaves one worker behind the tracker at this camera angle.
