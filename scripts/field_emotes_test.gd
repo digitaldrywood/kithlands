@@ -155,6 +155,8 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 		var initial_hip: float = b.get_bone_pose_position(b._ids.Traveler).y
 		var initial: Quaternion = b.get_bone_pose_rotation(b._ids.GloveR)
 		var turn := 0.
+		var smile := 0.
+		var mouth := 0.
 		var t := 0.
 		var n := 0
 		while t < 8.:
@@ -177,6 +179,9 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 				gap += normal.dot(segment.origin)
 				low = minf(low, gap)
 				check(gap > -.003, label + " ground " + cmd + str(gap))
+			if cmd == "laugh":
+				smile = maxf(smile, b._eyes.get_blend_shape_value(4))
+				mouth = maxf(mouth, b._eyes.get_blend_shape_value(5))
 			var spread := palm.get_blend_shape_value(release)
 			if a.social.action == "":
 				check(is_zero_approx(spread), label + " extended fingers after " + cmd)
@@ -189,6 +194,9 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 			if t >= .2:
 				check(is_equal_approx(palm.get_blend_shape_value(relax) + spread, float(cmd != "cheer")), label + " grip during " + cmd)
 			check(not a.attire.relics.hand.visible or not a.attire.relics.hand.mesh, label + " weapon")
+		if cmd == "laugh":
+			check(smile > .88 and mouth > .62, label + " no laughing expression")
+			check(is_zero_approx(b._eyes.get_blend_shape_value(4)) and is_zero_approx(b._eyes.get_blend_shape_value(5)), label + " laughter stuck")
 		if cmd == "sit":
 			var up := normal.normalized()
 			var bank := Vector4(up.x, up.y, up.z, 0.)
@@ -203,6 +211,16 @@ func _sample(story: Dictionary, model: String, card: Dictionary, grade: Vector2)
 			check(drop > .3, label + " sitting left the hips standing")
 		check(turn > .16, label + " no pose " + cmd)
 		check(a.social.action == ("sit" if cmd == "sit" else ""), label + " duration " + cmd)
+	for follow in ["wave", ""]:
+		check(a.emote("laugh"), label + " laugh interruption")
+		for tick in 20:
+			a._process(.033)
+		if follow:
+			check(a.emote(follow), label + " wave after laughing")
+		else:
+			a.cancel_emote()
+		check(is_zero_approx(b._eyes.get_blend_shape_value(4)) and is_zero_approx(b._eyes.get_blend_shape_value(5)), label + " smile after interruption")
+		a.cancel_emote()
 	check(a.emote("bow"), label + " bow interruption")
 	for i in 15:
 		a._process(.033)
@@ -409,7 +427,8 @@ func _interrupt(
 			check(is_equal_approx(hem, smoothstep(0., .5, next)), context + " loose skirt")
 		cloth = next
 		a._process(dt)
-	check(feet > (-.005 if a.down else -.003), context + " foot clearance " + str(feet))
+	low = minf(low, feet)
+	check(feet > -.003, context + " foot clearance " + str(feet))
 	check(prop > -.003 and (is_finite(prop) or a.down or weapon.is_empty()), context + " weapon clearance " + str(prop))
 	check(a.social._departure.is_empty() and is_zero_approx(cloth), context + " lingering recovery")
 	if foe:
@@ -498,6 +517,11 @@ func _capture_rise(actor: ACTOR, id: String, camera: Camera3D, stage: SubViewpor
 			var focus := actor.position + Vector3.UP * actor.anchor_height * .53
 			camera.size = 4.5 if riding else maxf(2.4, actor.anchor_height * 1.5)
 			camera.position = focus + Vector3(2.6, 1., 2.)
+			if "--face" in args:
+				await RenderingServer.frame_post_draw
+				focus = actor.bones.face_position()
+				camera.size = .43 * actor.rig.scale.y
+				camera.position = focus + Vector3(.34, .32, 2.)
 			camera.look_at(focus)
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw

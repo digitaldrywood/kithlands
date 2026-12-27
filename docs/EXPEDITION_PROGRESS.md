@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Ending a gesture
+
+Rook and Kest now use two more sole contact points. The [81 knockdowns](proofs/expedition-roll-hInNBgmd/roll.csv) had seven interruptions beyond 3 mm before and zero afterward. The worst foot sample in the 324 interruptions was 2.72 mm below grade. The separate 972 whole-body ramp samples reached 3.49 mm. The check covers visible contact with a numerical tolerance, so millimeter intersections remain possible.
+
+[Metal face pairs](proofs/expedition-roll-hInNBgmd/laugh.webp) show the old pose at left and the new smile and jaw motion at right. Long beards obscure some of the movement. A new action or cancellation clears both expressions. Run godot --headless --path godot --script "$PWD/scripts/field_emotes_test.gd" and repeat with field_knockdown_test.gd -- --edges. For the faces use the embedded Metal setup from [Rising from the ground](#december-26--rising-from-the-ground) with -- --rise --laugh --face.
+
 ## December 26 · Twelve circuits on Metal
 
 The Godot 4.8 Mac motion study now uses the benchmark’s offscreen window arguments. The old command stopped at the embedded window check. Normal launches are unchanged. Run FIELD_STRIDE_STUDY=1 FIELD_LIVE_FRAMES=1 FIELD_LIVE_LAPS=12 FIELD_LIVE_NO_CAPTURE=1 FIELD_PORT=26395 scripts/expedition.command mac --embedded --debug --display-driver embedded --audio-driver Dummy --resolution 1280x720 --max-fps 60 on a free port. Sample ps -axo pid=,rss=,command= once per second and use the median RSS in the five seconds ending at each PROFILE movement timestamp. The test uses private saves.

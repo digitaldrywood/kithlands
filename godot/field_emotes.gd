@@ -12,6 +12,7 @@ var _elapsed := 0.
 var _seated_feet: Array[Transform3D] = []
 var recovery_cloth := 0.
 var _start_cloth := 0.
+var _laugh_face: MeshInstance3D
 
 
 func start(command: String) -> bool:
@@ -19,6 +20,7 @@ func start(command: String) -> bool:
 		return false
 	if command == "stand" and action == "":
 		return true
+	_relax_face()
 	action = command
 	_time = 0.
 	return true
@@ -87,7 +89,15 @@ func recover(actor, dt: float) -> void:
 	drape(actor, recovery_cloth)
 
 
+func _relax_face() -> void:
+	if is_instance_valid(_laugh_face):
+		_laugh_face.set_blend_shape_value(4, 0.)
+		_laugh_face.set_blend_shape_value(5, 0.)
+	_laugh_face = null
+
+
 func clear(actor) -> void:
+	_relax_face()
 	if _settled:
 		if recovery_cloth > 0.:
 			_settled = false
@@ -169,9 +179,12 @@ func _pose(actor, command: String, weight: float) -> void:
 			right = Vector3(-.56, -1.23 - .3 * chuckle, .10)
 			left = Vector3(-.28, -.62, breadth + .17 * pulse * ease)
 			swivel = -.83
-			if b._eyes:
-				b._eyes.set_blend_shape_value(0, maxf(b._eyes.get_blend_shape_value(0), weight * (.49 + .35 * pulse)))
-				b._eyes.set_blend_shape_value(1, weight * (.38 + .54 * pulse))
+			if b._eyes and b._eyes.get_blend_shape_count() > 5:
+				_laugh_face = b._eyes
+				var squint := weight * (.38 + .40 * pulse * ease)
+				_laugh_face.set_blend_shape_value(0, maxf(_laugh_face.get_blend_shape_value(0), squint))
+				_laugh_face.set_blend_shape_value(4, weight * (.78 + .17 * pulse))
+				_laugh_face.set_blend_shape_value(5, weight * (.18 + .80 * pulse) * (.65 + .35 * ease))
 		"wave":
 			torso.y = -.18
 			head = Vector3(.05, .19, .13)
