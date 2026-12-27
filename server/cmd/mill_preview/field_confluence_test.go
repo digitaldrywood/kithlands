@@ -109,13 +109,24 @@ func (c *campaign) recoverArchivist(route string) {
 }
 
 func (c *campaign) rescueRoute(stopAtBoss bool) {
-	checkRecovery := (c.companionsOnly || c.relaxed) && c.f.graveyards
+	uncountered := c.skipCounters && c.f.graveyards
+	checkRecovery := (c.companionsOnly || c.relaxed || uncountered) && c.f.graveyards
 	initialWipes := c.wipes
+	bossCounters, bossSkipped := -1, 0
 
 	for range 750 {
+		if uncountered && bossCounters < 0 && c.v.Combat && c.f.Target == "cf_boss" {
+			bossCounters, bossSkipped = c.counters, c.skippedCounters
+		}
 		if checkRecovery && c.f.departed() {
 			if c.wipes != initialWipes+1 || c.f.frontierStage().Patrol != "cf_boss" {
 				c.fail("unexpected defeat before the Archivist")
+			}
+			if uncountered {
+				if c.counters != bossCounters || c.skippedCounters <= bossSkipped {
+					c.fail("expected missed counters in the first Archivist fight")
+				}
+				c.skipCounters = false
 			}
 			c.recoverArchivist("reclaim")
 			c.companionsOnly = false
@@ -137,6 +148,9 @@ func (c *campaign) rescueRoute(stopAtBoss bool) {
 			}
 			if c.f.count(c.f.rescue.Reward.ID) != 1 {
 				c.fail("no compass")
+			}
+			if uncountered && c.counters <= bossCounters {
+				c.fail("expected a successful counter on the Archivist retry")
 			}
 			return
 		case c.v.Combat:

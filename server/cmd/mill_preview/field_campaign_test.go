@@ -2071,7 +2071,7 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	}
 	c.report("All first contracts")
 	beforeRescue := c.wipes
-	c.f.graveyards = mode == "basic"
+	c.f.graveyards = mode == "basic" || mode == "uncountered"
 	c.followGuardHint = mode == ""
 	c.dodgeWarnings = mode == ""
 	if relaxed && mode == "" {
@@ -2089,6 +2089,13 @@ func runCampaignSeed(t *testing.T, relaxed bool, mode string, seed int64) {
 	}
 	if mode == "basic" && (c.wipes != beforeRescue+1 || c.companionsOnly) {
 		c.fail("expected one defeat and a successful return")
+	}
+	if mode == "uncountered" {
+		if c.wipes != beforeRescue+1 || c.skipCounters {
+			c.fail("expected an uncountered Archivist defeat and a successful retry")
+		}
+		c.skipCounters = true
+		c.f.graveyards = false
 	}
 	f = c.f
 	if !c.relaxed {
