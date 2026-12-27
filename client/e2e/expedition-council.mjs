@@ -1213,10 +1213,18 @@ async function run() {
     }
     const taught = frame((f) => f.council?.solved);
     await press("1");
-    const result = (await taught).council;
+    const { council: result, recent } = await taught;
     assert(result.reward && result.replies.length === 2);
     assert.equal(result.clue, council.response);
+    assert.equal(result.reward, card.reward);
+    assert.equal(recent[0].loot, result.reward);
+    assert(!recent[0].gear_id);
     await shot("training");
+    await press("Escape");
+    await frame((f) => !f.council);
+    const again = await open();
+    assert(again.solved && !again.reward);
+    assert.deepEqual((await frame((f) => f.council)).recent, recent);
     assert.deepEqual(errors, []);
     console.log("PASS", hero, result.reward);
     return;

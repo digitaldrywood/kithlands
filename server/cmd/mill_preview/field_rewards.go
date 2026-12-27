@@ -83,6 +83,9 @@ func (f *fieldSession) checkQuestRewards() error {
 		valid[slot.ID] = true
 	}
 	for _, d := range f.storyDefs {
+		if f.material(d.Council.Supply).ID == "" || f.residentCookingTip(d.Council) == "" {
+			return fmt.Errorf("invalid resident cooking reward for %s", d.ID)
+		}
 		refuges := map[string]bool{}
 		gifts := map[string]bool{}
 		for i, stop := range d.Detour.Stops {

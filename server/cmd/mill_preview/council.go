@@ -7,10 +7,10 @@ import (
 )
 
 type councilDef struct {
-	Question, Response, Item string
-	Waiting, Reunion         [2]string
-	Answers, Hints           []string
-	Correct                  int
+	Question, Response, Supply, Dish string
+	Waiting, Reunion                 [2]string
+	Answers, Hints                   []string
+	Correct                          int
 }
 type answer struct {
 	Active  bool   `json:"active,omitempty"`
@@ -253,7 +253,9 @@ func (f *fieldSession) conversation() *councilCard {
 	if c.Solved {
 		c.Reward = f.meeting.residentReward
 		c.Response = cfg.Response
-		if c.Reward == "" {
+		if c.Reward != "" {
+			c.FollowUp = f.residentCookingTip(cfg)
+		} else {
 			for i, line := range cfg.Reunion {
 				if f.Marks["pledge:"+d.ID+":"+strconv.Itoa(i)] > 0 {
 					c.Response = cfg.Waiting[i]
@@ -268,7 +270,7 @@ func (f *fieldSession) conversation() *councilCard {
 		}
 		return c
 	}
-	c.Reward = f.heroPrize(d.ID, cfg.Item).Name
+	c.Reward = f.material(cfg.Supply).Name + " ×1"
 	latest := 0
 	for i, label := range cfg.Answers {
 		id := d.ID + "-" + strconv.Itoa(i)
@@ -282,6 +284,21 @@ func (f *fieldSession) conversation() *councilCard {
 		c.Replies = append(c.Replies, answer{ID: id, Label: label})
 	}
 	return c
+}
+
+func (f *fieldSession) residentCookingTip(cfg councilDef) string {
+	for _, recipe := range f.economy.Recipes {
+		if recipe.ID != cfg.Dish || recipe.Profession != "Cooking" || recipe.Needs[cfg.Supply] != 1 || len(recipe.Needs) != 2 {
+			continue
+		}
+		for ingredient, amount := range recipe.Needs {
+			if ingredient != cfg.Supply && amount == 1 {
+				dish, _, _ := strings.Cut(recipe.Name, " · ")
+				return "Cooking " + strconv.Itoa(recipe.Level) + " · " + dish + " · Add " + f.material(ingredient).Name
+			}
+		}
+	}
+	return ""
 }
 
 func (f *fieldSession) reply(action string) {
@@ -436,10 +453,9 @@ func (f *fieldSession) reply(action string) {
 			return
 		}
 		f.questItem("council:"+c.HeroID, 1)
-		prize := f.heroRewardAt(c.HeroID, cfg.Item, 1, 1)
-		paid := f.receipt(c.Name, 0, 0, prize.Name, "")
-		paid.GearID, paid.GearHeroID = prize.ID, c.HeroID
-		f.meeting.residentReward = prize.Name
+		f.give(cfg.Supply, 1)
+		f.receipt(c.Name, 0, 0, c.Reward, "")
+		f.meeting.residentReward = c.Reward
 		f.Progress.Message = c.Name + " • " + f.meeting.residentReward
 		return
 	}

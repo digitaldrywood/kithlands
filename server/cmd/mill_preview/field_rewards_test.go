@@ -92,7 +92,7 @@ func TestCareerRewards(t *testing.T) {
 				if heirloom.Slot != story.Chronicle.Reward || heirloom.Rarity != "uncommon" || ready.Item != heirloom.Rarity+" "+f.fittedFor(heirloom, h).Name || f.proficiency(h, heirloom) != "" {
 					t.Fatal("wrong heirloom", heirloom)
 				}
-				for _, id := range []string{f.story(h.ID).Council.Item, f.contract(h.ID).Relic} {
+				for _, id := range []string{f.contract(h.ID).Relic, f.contract(h.ID).Alternative} {
 					shown := f.heroPrize(h.ID, id)
 					got := f.awardHeroPrize(h.ID, id, 1)
 					item := f.Equipment[len(f.Equipment)-1]

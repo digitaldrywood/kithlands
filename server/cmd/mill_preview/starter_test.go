@@ -320,13 +320,14 @@ func TestResidentReminder(t *testing.T) {
 				}
 			}
 			f.Chapters[d.ID] = 1
+			before := f.count(d.Council.Supply)
 			f.reply("reply:" + original.Replies[d.Council.Correct].ID)
 			if !f.conversation().Solved || f.conversation().Reminder == "" {
 				t.Fatal("training displaced reminder")
 			}
 			f.reply("reply:" + original.Reminder)
 			f.reply("reply:recap:" + d.ID)
-			if f.conversation() != nil || f.frame(false).Guidance != "@story" || len(f.Equipment) != gear+1 {
+			if f.conversation() != nil || f.frame(false).Guidance != "@story" || len(f.Equipment) != gear || f.count(d.Council.Supply) != before+1 {
 				t.Fatal("failed to resume story after training")
 			}
 		})
