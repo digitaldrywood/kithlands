@@ -842,7 +842,14 @@ try {
               p.z - f.party[f.leader].z,
             ),
             gold: p.gold,
-            items: p.items?.length ?? 0,
+            expected: [
+              ...(p.gold > 0 ? ["+" + p.gold + " gold"] : []),
+              ...(p.items ?? []).map(
+                (item) =>
+                  (item.name || item.id) +
+                  (item.quantity > 1 ? " ×" + item.quantity : ""),
+              ),
+            ],
           }))
           .sort((a, b) => a.distance - b.distance),
         combat: f.combat,
@@ -3418,7 +3425,7 @@ try {
       const [nearest] = wheel.drops;
       assert(nearest);
       await page.keyboard.press("y");
-      const collected = await waitFor((f) => f.gold > 0);
+      const collected = await waitFor((f) => f.loot.length < wheel.loot.length);
       await page.waitForTimeout(250);
       await shot("receipt");
       assert.deepEqual(
@@ -3426,8 +3433,8 @@ try {
         clear.loot.filter((name) => name !== nearest.name),
       );
       assert.equal(collected.gold, nearest.gold);
-      assert(collected.receipt.includes("+" + collected.gold + " gold"));
-      assert.equal(collected.receipt.length, 1 + nearest.items);
+      assert(nearest.expected.length);
+      assert.deepEqual(collected.receipt, nearest.expected);
       await page.keyboard.press("f");
       const home = await waitFor(
         (f) => f.objective === "Return to Quaymaster Senn",
@@ -3443,8 +3450,8 @@ try {
         await page.keyboard.press("y");
         const last = await waitFor((f) => f.loot.length === 0);
         assert.equal(last.gold, nearest.gold + remaining.gold);
-        assert(last.receipt.includes("+" + remaining.gold + " gold"));
-        assert.equal(last.receipt.length, 1 + remaining.items);
+        assert(remaining.expected.length);
+        assert.deepEqual(last.receipt, remaining.expected);
         await shot("second");
       }
     }

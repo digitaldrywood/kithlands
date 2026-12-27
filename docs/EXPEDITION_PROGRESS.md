@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Checking both loot piles
+
+Release 26396 decoded 47 scenes and 1,772 surfaces with zero failures. Chrome preserved [the pinned retry](proofs/expedition-ship-MJrcA3m8/ship-practice-journal.webp) after reload. [Oren at the reed shrine](proofs/expedition-ship-MJrcA3m8/oren-cold-field.webp) appeared after 10.53 s cold and 9.53 s on reload, with 31,478,755 and 133,394 bytes transferred by reveal. Startup is still slow. The locally signed Mac application passed creation, homeland arrival, first quest and reload for each of the nine founders and a further launch after installation.
+
+The first Chrome run showed [a potion without gold](proofs/expedition-ship-MJrcA3m8/potion.webp), which exposed a test assumption. The receipt check now compares every line with the actual pile, including item names and quantities. The replay showed [50 gold](proofs/expedition-ship-MJrcA3m8/final-receipt.webp), [the untouched second pile](proofs/expedition-ship-MJrcA3m8/final-after.webp) and [20 more gold](proofs/expedition-ship-MJrcA3m8/final-second.webp) after the interaction. Run node client/e2e/expedition-party-battle.mjs 26396 --release, node client/e2e/expedition-council.mjs 26396 alden --pair-practice --brace --keyboard and node client/e2e/expedition-return.mjs 26396 oren --graphics. This check changes no loot rates.
+
 ## December 26 · Bark on the hands and face
 
 Oren’s head, toes, hands and wooden limbs now share a bark finish with long fibers and broken ridges. In [Metal](proofs/expedition-bark-PfJMWNEZ/metal.webp) and [Chrome](proofs/expedition-bark-PfJMWNEZ/chrome.webp) the lower row replaces cloth weave and pores. Oren’s compressed archive grew by 85,927 bytes. The starter archive and other heroes do not include this texture. Compared [hide and fur](proofs/expedition-bark-PfJMWNEZ/creatures.webp), [shell and scale](proofs/expedition-bark-PfJMWNEZ/shell.webp) and [wing and tentacle](proofs/expedition-bark-PfJMWNEZ/wings.webp) across ten enemy families, Metal left and Chrome right. The bat membranes and jelly are darker in Chrome.
