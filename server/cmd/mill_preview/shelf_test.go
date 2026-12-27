@@ -269,6 +269,42 @@ func TestShelfMatchesDisplayedHero(t *testing.T) {
 	check(heroStyle{Look: "010000", Hat: "wings"})
 }
 
+func TestShelfRecruitCheckpoint(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	path := filepath.Join(t.TempDir(), "campaign.json")
+	f, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := newShelf(g, fieldShared, path, f)
+	pulse(f, fieldCommand{Action: "create:alden:cleave:Rowan:laurel:123255"})
+	pulse(f, fieldCommand{Action: "story:leave"})
+	trainToVeteranLevel(f, 5)
+	pulse(f, fieldCommand{Action: "story:mira"})
+	playChapter(t, f, f.story("mira"), 0)
+	if err := s.duplicate(f, "2", false); err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{Action: "story:leave"})
+	home, solo := s.card(0), s.card(1)
+	copy, err := s.open(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hero := copy.hero(copy.soloID())
+	if hero.ID != "mira" || copy.Chapters[hero.ID] != 1 || home.Hero != "alden" || home.Name != "Rowan" || home.Level <= copy.heroLevel(hero.ID) {
+		t.Fatal("expected separate founder and recruit checkpoints", home, hero.ID)
+	}
+	chapter, objective := copy.resumeNote()
+	if solo.Hero != hero.ID || solo.Name != hero.Name || solo.Career != hero.Title || solo.Level != copy.heroLevel(hero.ID) || solo.Headwear != "" || solo.Appearance != "" {
+		t.Fatalf("resuming %s level %d but the card shows %+v", hero.Name, copy.heroLevel(hero.ID), solo)
+	}
+	if solo.Chapter != chapter || solo.Objective != objective || !strings.Contains(solo.Recap, home.Name) || s.card(1) != solo {
+		t.Fatal("lost founder or checkpoint when resuming", solo, s.card(1))
+	}
+}
+
 func TestShelfSuggestedQuest(t *testing.T) {
 	f := fresh(t)
 	f.addCompanion("rook")

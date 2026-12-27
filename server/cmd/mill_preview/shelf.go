@@ -154,7 +154,7 @@ func (s *shelf) card(i int) saveCard {
 	}
 	if f != nil && !f.creating {
 		id := f.Founder
-		if id == "" {
+		if id == "" || f.Progress.Size == 1 {
 			id = f.Lineup[f.Leader]
 		}
 		h := f.hero(id)
@@ -169,7 +169,11 @@ func (s *shelf) card(i int) saveCard {
 		v := f.frame(false)
 		card.Chapter, card.Objective = v.resumeNote()
 		card.Location = f.resumeLocation(&v)
-		card.Recap = shortRecap(f.resumeRecap(&v))
+		recap := f.resumeRecap(&v)
+		if f.Founder != "" && id != f.Founder {
+			recap = f.hero(f.Founder).Name + "’s company · " + recap
+		}
+		card.Recap = shortRecap(recap)
 	}
 	if file != nil && !card.Unavailable {
 		s.previews[i].file = file
