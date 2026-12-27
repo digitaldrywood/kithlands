@@ -354,7 +354,10 @@ static func draw_inspection(hud, slot: int) -> void:
 	var top: float = hud.FOCUS.below_target(hud) if portrait else 0.
 	var candidates := [Vector2(right, maxf(280., top) if portrait else 244.), Vector2(14, maxf(310., top))]
 	if not portrait:
-		candidates.append(Vector2(right, maxf(10., area.y - extent.y - 120.)))
+		var lower: float = area.y - extent.y - 120. - hud.bar_offset
+		if lower > 310.:
+			candidates.insert(1, Vector2(14, lower))
+		candidates.append(Vector2(right, maxf(10., lower)))
 	if hud.showing_reward():
 		hud.overlay_areas.append(hud._reward_rect())
 		candidates.insert(0, Vector2(right, maxf(top, hud._reward_rect().end.y + 10.)))
@@ -379,6 +382,7 @@ static func draw_inspection(hud, slot: int) -> void:
 			cost = overlap
 	if not best.has_area():
 		return
+	hud.overlay_areas.append(best)
 	hud._box(best, hud.BRASS, Color("0c1626fa"))
 	var row := Rect2(best.position + Vector2(14, 9), Vector2(324, 21))
 	for i in lines.size():

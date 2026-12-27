@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Party markers during inspection
+
+Hovering Alden previously covered Mira’s order marker. In the [desktop fight](proofs/expedition-inspect-h2ZcUjft/desktop.webp) the tooltip now fits below the objective. The [touch view](proofs/expedition-inspect-h2ZcUjft/touch.webp) keeps the tooltip on the right. Both show Rook and Mira targeting Scrip while Alden targets Ink moth.
+
+Run node client/e2e/expedition-party-battle.mjs 26358 --chain and repeat with --touch. Both lethal sequences passed, as did the headless reticle, action tip, combat text, field sign, notice and party lesson tests. All 47 web scenes decoded and nine Mac starters passed creation, arrival, quest and reload.
+
 ## December 26 · Warning layout during combat
 
 In the [desktop fight](proofs/expedition-captions-GBJBLOjG/desktop.webp) and [touch fight](proofs/expedition-captions-GBJBLOjG/touch.webp), Ink moth has the target card while Scrip’s timer stays above the other enemy. Run node client/e2e/expedition-party-battle.mjs 26352 --chain and repeat with --touch. Both passed, including the change to a single lethal warning after the first hit. In the desktop view the expanded party tooltip still obscures part of Mira’s exposure marker.
