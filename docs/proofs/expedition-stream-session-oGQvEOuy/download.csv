@@ -1,0 +1,5 @@
+hero,run,bytes_at_reveal,reveal_ms,overlay_removed_ms,shared_start_ms,shared_end_ms,shared_bytes
+fenn,cold,29867556,19915,20425,7741,12676,9100903
+fenn,reload,137242,6817,7294,,,0
+rook,cold,29143954,19821,20333,7624,12346,9100903
+rook,reload,137299,6941,7415,,,0

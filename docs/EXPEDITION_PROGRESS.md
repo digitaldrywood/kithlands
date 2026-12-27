@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Reading scenery while the game starts
+
+On a 20 Mbps connection with simulated 60 ms latency, Chrome revealed [Glasshouse Hollow and Ashfall Orchard](proofs/expedition-stream-session-oGQvEOuy/landings.webp) in 19.915 and 19.821 seconds. Reloads took 6.817 and 6.941 seconds. The [transfer log](proofs/expedition-stream-session-oGQvEOuy/download.csv) includes the worker request. Each cold visit fetched the 9,100,903-byte scenery pack once. Neither reload requested it. In the preceding 26435 runs cold reveals took 21.219 and 21.331 seconds. These are individual desktop Chrome measurements. A cold start is still slow.
+
+On an eligible cold return Chromium reads the archive on a worker while the main thread starts the engine. Slow transfers, blocked workers and other browsers keep the normal fetch path. Build 26437 reused the 26435 server and game pack with the new HTML. Run node client/e2e/expedition-return.mjs 26437 fenn --tablet and repeat with rook. The arrival check passed six viewports, retry and focus. The standalone package passed the two touch attempts in Black Flood. Nineteen Node checks passed across expedition_region_test.mjs, expedition_android_metrics_test.mjs and expedition_shaders_test.mjs. Verified the updated shell and game pack on 19728, 23403 and 23415–23417. The two original campaign files were byte-identical after the swap.
+
 ## December 26 · Preparing shaders on return
 
 [Glasshouse Hollow](proofs/expedition-lessons-session-oGQvEOuy/glasshouse.webp) took 10.12 seconds cold and 6.73 seconds to reload in headless desktop Chrome on build 26435 with node client/e2e/expedition-return.mjs 26435 fenn --graphics. In a separate [matched comparison](proofs/expedition-lessons-session-oGQvEOuy/cache.csv) on a private build, the same region reloaded in 8.78 seconds with the cache disabled and 7.29 seconds enabled. Both reloads transferred 134,128 bytes. Ashfall Orchard took 21.26 seconds cold and 7.07 seconds on reload under simulated 20 Mbps and 60 ms latency. These are individual samples. Cold startup, travel and physical tablet performance remain open.
