@@ -382,6 +382,34 @@ func TestCareerRhythmThreat(t *testing.T) {
 	}
 }
 
+func TestRippleFerryFollowUp(t *testing.T) {
+	f := marchingTrio(t)
+	trainToVeteranLevel(f, 6)
+	ferry, bat := f.liveFoe("ferry")
+	ravens, wolf := f.liveFoe("ravens")
+	f.warp(bat.point)
+	f.Members[healer], f.Members[striker] = bat.point.add(point{Z: 4}), bat.point.add(point{Z: 5})
+	f.Cooldowns[f.rhythmKey(healer)] = f.rules.Rhythms.Window
+	bat.Chasing, wolf.Chasing = true, true
+	echo, rush := f.currentPatrol(ferry).FollowUp, f.currentPatrol(ravens).Opener
+	f.markCast(bat, echo.Name, combatStep, echo.Radius, f.anchor())
+	f.markCast(wolf, rush.Name, 2*combatStep, rush.Radius, f.anchor())
+	f.Progress.HP[tank] = 36
+	hp := f.Progress.HP[tank]
+	m := f.frame(false).Party[tank]
+	survives := f.survivesWarnings(tank, nil)
+	f.advanceFoe(ferry, combatStep)
+	afterEcho := f.Progress.HP[tank]
+	f.advanceFoe(ravens, 2*combatStep)
+	if afterEcho == 0 || f.Progress.HP[tank] != 0 || f.Cooldowns[f.rhythmKey(healer)] > 0 {
+		t.Fatal("expected Ripple to trigger before the second hit downs the tank")
+	}
+	t.Logf("HP %d -> %d -> %d, forecast %d, lethal %t, survives %t", hp, afterEcho, f.Progress.HP[tank], m.ImpactTotal, m.ChainLethal, survives)
+	if m.ImpactDamage != hp-afterEcho || !m.ChainLethal || survives {
+		t.Fatal("wounding echo and rush disagree with forecast")
+	}
+}
+
 func TestCareerRippleWarnings(t *testing.T) {
 	for _, tc := range []struct {
 		name      string

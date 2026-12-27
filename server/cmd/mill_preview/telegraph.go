@@ -162,7 +162,7 @@ func (party *impactParty) previewRipple(f *fieldSession, j int, e *foeState, gua
 	if !guarded && !e.Aftershock {
 		spec := f.combatSpec(e.fieldEnemy)
 		deep = deep || spec.RepeatWound && e.ExposedLast&(1<<j) != 0
-		wound = wound || f.resonant(e, spec)
+		wound = wound || f.resonant(e, spec) || f.blastPatrol(e).patrolStrike(e.Cast).WoundOnHit
 		for _, phase := range spec.Phases {
 			if phase.Name == e.Cast && (phase.ResonateOnHit || phase.WoundOnHit) {
 				wound = true

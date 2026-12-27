@@ -298,11 +298,14 @@ func (f *fieldSession) blastPower(e *foeState, count int) int {
 	if f.tempestActive() {
 		extra += f.rules.Tempest.Power
 	}
-	var p patrol
+	return spec.Power + e.Level + extra + f.strikeBonus(f.blastPatrol(e), e.Cast, count)
+}
+
+func (f *fieldSession) blastPatrol(e *foeState) patrol {
 	if i, live := f.liveFoe(e.ID); live != nil && i < len(f.world.Patrols) && f.world.Patrols[i].ID == e.ID {
-		p = f.currentPatrol(i)
+		return f.currentPatrol(i)
 	}
-	return spec.Power + e.Level + extra + f.strikeBonus(p, e.Cast, count)
+	return patrol{}
 }
 
 // An interrupt can protect a party member from a second attacker without
