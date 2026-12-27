@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Did the counter work
+
+Combat Practice now remembers what the simulation did with a Daze or Bulwark input. [Guard in time](proofs/expedition-drill-CkPOSd4I/result.webp) means the shield covered the incoming cast. A hit that leaves the cast running shows Hit only. Practice also distinguishes early, late, unavailable and changed targets. Press F8 or tap Drill and retry to compare [two interrupts](proofs/expedition-drill-CkPOSd4I/comparison.webp). The 0.29 and 0.96 seconds were scripted input times. Human response remains unmeasured.
+
+From server/cmd/mill_preview run go test . -run '^Test(DrillCounter|DrillReplay|WarningExpired|OrderedMendDeadline|StoppedCastEvent)$' -count=1. The aftershock and flood checks used scripts/field_clock_test.gd and scripts/field_flood_capture.gd with the embedded Metal driver and private drill saves. Ordinary adventures omit the drill result.
+
 ## December 26 · Seeing the hit through scenery
 
 The closest urgent impact now cuts through intervening rocks and foliage for the warning and the first 450 ms of impact. Overlapping warnings stay visible. Run node client/e2e/expedition-hunt-cues.mjs 26406, then repeat on 26410 with brine_pack2 clinker_pack2 for the basalt pass. Chrome passed eight phases with 23 hits, then four with 12. The updated server repeated all eight on 26412 with --server-only. Inspected [Clinker](proofs/expedition-hunt-cues-orxLlA/after-clinker_pack2.webp), [Brine](proofs/expedition-hunt-cues-orxLlA/after-brine_pack2.webp), [Fenn](proofs/expedition-hunt-cues-orxLlA/rare_fenn.webp) and [Rime](proofs/expedition-hunt-cues-orxLlA/rime_pack2.webp). Crystal tips and the action bar can still overlap the outer edge. The contracts, hunts, Steward and Collector cover 26 release labels. [Undertow](proofs/expedition-undertow-yLNbItaR/echo.webp) covers the remaining aftershock.

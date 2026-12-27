@@ -611,6 +611,37 @@ func (f *fieldSession) chartPosition(frame *fieldFrame, acknowledged int) {
 	frame.Surveyed = f.Surveyed[acknowledged:]
 }
 
+func (f *fieldSession) drillOrder(id string) *drillCounter {
+	reply := &drillCounter{Target: f.Target, Result: "unavailable"}
+	e := f.foe(f.Target)
+	if e != nil && liveBlast(e) {
+		reply.Cast = e.Cast
+	}
+	first := len(f.events)
+	f.cast(id)
+	for _, event := range f.events[first:] {
+		if event.Kind != id {
+			continue
+		}
+		if id == "interrupt" && event.Target == reply.Target {
+			reply.Result = "hit"
+			if event.StoppedCast != "" && event.StoppedCast == reply.Cast {
+				reply.Result = "stopped"
+			}
+		} else if id == "guard" {
+			reply.Result = "shield"
+			if reply.Cast != "" && f.threatensParty(e) {
+				if f.Shield <= e.Remaining {
+					reply.Result = "early"
+				} else if f.guardCoversCast(f.ability(f.tacticSkill(id)), e) {
+					reply.Result = "covered"
+				}
+			}
+		}
+	}
+	return reply
+}
+
 func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	defer f.chartPosition(&result, c.SurveyRev)
 	if c.Roadmap != "" {
@@ -788,6 +819,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	}
 	f.selectTarget(c.Target)
 	var pendingGuard []string
+	var counter *drillCounter
 	if id, ok := strings.CutPrefix(c.Action, "approach-loot:"); ok {
 		f.approachLoot(id)
 	} else if request, ok := strings.CutPrefix(c.Action, "loot:"); ok {
@@ -842,12 +874,19 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	} else if strings.Contains(c.Action, ":") {
 		f.commerce(c.Action)
 	} else if f.expiredCounter(c.Action, dt) {
+		if f.drillSeed != nil {
+			if e := f.foe(f.Target); e != nil && liveBlast(e) && e.Remaining <= dt+impactTolerance {
+				counter = &drillCounter{Target: e.ID, Cast: e.Cast, Result: "late"}
+			}
+		}
 		if c.Action == "guard" {
 			pendingGuard = f.pendingGuardTargets(dt)
 		}
 		if len(pendingGuard) == 0 {
 			f.Progress.Message = "Too late to counter."
 		}
+	} else if f.drillSeed != nil && (c.Action == "guard" || c.Action == "interrupt") {
+		counter = f.drillOrder(c.Action)
 	} else if c.Action != "" {
 		f.cast(c.Action)
 	}
@@ -887,6 +926,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.interact()
 	f.grow()
 	frame := f.frame(c.Init)
+	frame.DrillCounter = counter
 	f.fittingFrame(&frame, c.Fitting)
 	return frame
 }

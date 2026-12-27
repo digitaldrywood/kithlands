@@ -418,7 +418,14 @@ type fieldOption struct {
 	Label        string       `json:"label"`
 }
 
+type drillCounter struct {
+	Target string `json:"target"`
+	Cast   string `json:"cast"`
+	Result string `json:"result"`
+}
+
 type fieldFrame struct {
+	DrillCounter   *drillCounter  `json:"drill_counter,omitempty"`
 	LeaderGray     int            `json:"leader_gray,omitempty"`
 	PartyGray      int            `json:"party_gray,omitempty"`
 	SurveyRev      int            `json:"survey_rev,omitempty"`

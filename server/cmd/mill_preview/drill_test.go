@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestDrillReplay(t *testing.T) {
@@ -96,5 +97,47 @@ func TestDrillReplay(t *testing.T) {
 		if err != nil || bytes.Equal(got, seed) != practice {
 			t.Fatal("incorrect save persistence", err)
 		}
+	}
+}
+
+func TestDrillCounter(t *testing.T) {
+	for _, tc := range []struct {
+		id   string
+		left float64
+		want string
+	}{
+		{"interrupt", .1, "late"},
+		{"interrupt", .101, "stopped"},
+		{"interrupt", 0, "hit"},
+		{"guard", .1, "late"},
+		{"guard", .101, "covered"},
+		{"guard", 6, "early"},
+		{"guard", 0, "shield"},
+		{"guard", 1, "unavailable"},
+	} {
+		t.Run(tc.want+"-"+tc.id, func(t *testing.T) {
+			f, e := profileParty(t)
+			f.drillSeed = []byte("practice")
+			f.last = time.Now()
+			if tc.left > 0 {
+				f.markCast(e, "Sweep", tc.left, 2, f.Members[tank])
+			}
+			if tc.want == "unavailable" {
+				f.Cooldowns[tc.id] = 2
+			}
+			v := pulse(f, fieldCommand{Action: tc.id})
+			got := v.DrillCounter
+			if got == nil || got.Result != tc.want || got.Target != e.ID || (tc.left > 0 && got.Cast != "Sweep") {
+				t.Fatalf("wanted %s, got %+v, %s, %+v", tc.want, got, v.Message, v.Events)
+			}
+			if pulse(f, fieldCommand{}).DrillCounter != nil {
+				t.Fatal("drill repeated a counter on a later frame")
+			}
+		})
+	}
+	f, e := profileParty(t)
+	f.markCast(e, "Sweep", .4, 2, f.Members[tank])
+	if pulse(f, fieldCommand{Action: "interrupt"}).DrillCounter != nil {
+		t.Fatal("adventure exposed practice feedback")
 	}
 }

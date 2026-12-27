@@ -163,7 +163,7 @@ func record_input(id: String, hud: Node) -> void:
 	for skill in hud.skills:
 		if skill.id != id:
 			continue
-		var defensive := id in ["guard", "interrupt"] and float(hud.foe.get("remaining", 0.)) > 0.
+		var defensive: bool = id in ["guard", "interrupt"] and hud.info.get("combat", false) and not hud.foe.is_empty()
 		if not skill.get("counter", false) and not defensive:
 			continue
 		if _pending == id and _target == hud.foe.get("id", ""):
@@ -171,8 +171,8 @@ func record_input(id: String, hud: Node) -> void:
 		var remaining := maxf(0., float(hud.foe.get("remaining", 0.)) - float(hud.age))
 		var clock := preload("res://field_action_bar.gd").countdown(remaining)
 		var duration := float(hud.foe.get("duration", 0.))
-		_warning = hud.foe.get("cast", "")
-		_reading = "%s   ·   %s s left" % [skill.name, clock]
+		_warning = hud.foe.get("cast", "") if float(hud.foe.get("remaining", 0.)) > 0. else ""
+		_reading = "%s   ·   %s s left" % [skill.name, clock] if _warning else skill.name
 		if duration > 0. and _warning:
 			var elapsed := floorf(maxf(0., duration - remaining) * 10. + .00001) / 10.
 			_reading = "%s   ·   %.1f s in   ·   %s s left" % [skill.name, elapsed, clock]
@@ -181,6 +181,8 @@ func record_input(id: String, hud: Node) -> void:
 		_message = hud.info.get("message", "")
 		_ahead = _link.orders.count(id) + int(_link.sent_action == id)
 		_measure(hud.foe, Time.get_ticks_msec())
+		if not _warning:
+			_warning = "No warning"
 		_pending = id
 		if _link.orders_full():
 			_result("Queue full")
@@ -209,13 +211,36 @@ func _reply(id: String, frame: Dictionary) -> void:
 	if _ahead:
 		_ahead -= 1
 		return
+	var reply: Dictionary = frame.get("drill_counter", {})
+	if not reply.is_empty():
+		if reply.target != _target:
+			_result("Target changed")
+		elif reply.result == "unavailable":
+			_result("Unavailable")
+		elif reply.cast and reply.cast != _warning:
+			_result("Cast changed")
+		elif not reply.cast and _warning != "No warning":
+			_result("Cast ended")
+		else:
+			match reply.result:
+				"late": _result("Too late")
+				"early": _result("Too early")
+				"stopped": _result("Interrupted", true)
+				"covered": _result("Guard in time", true)
+				"hit": _result("Hit only")
+				"shield": _result("Shield raised")
+				_: _result("Unconfirmed")
+		return
 	for event in frame.events if frame.get("events") else []:
 		if event.kind != id or event.actor != _owner:
 			continue
 		if id == "interrupt":
 			if event.target != _target:
 				continue
-			_result("Hit confirmed", true)
+			if event.get("stopped_cast", "") == _warning:
+				_result("Interrupted", true)
+			else:
+				_result("Hit only")
 		elif id == "guard":
 			_result("Shield raised", true)
 		else:

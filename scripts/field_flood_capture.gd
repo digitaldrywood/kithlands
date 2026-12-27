@@ -69,7 +69,7 @@ func _run() -> void:
 	await _shot("reset")
 	game.shelf._open()
 	await create_timer(.35).timeout
-	if not timing.text.contains("Hit confirmed") or not timing.text.contains(expected + " s left") or not timing.is_visible_in_tree():
+	if not timing.text.contains("Interrupted") or not timing.text.contains(expected + " s left") or not timing.is_visible_in_tree():
 		quit(1)
 		return
 	await _shot("timing")
@@ -97,7 +97,7 @@ func _run() -> void:
 		await process_frame
 	game.shelf._open()
 	await create_timer(.35).timeout
-	if not drill.last_input.contains("Hit confirmed") or not drill.previous.text.ends_with(prior):
+	if not drill.last_input.contains("Interrupted") or not drill.previous.text.ends_with(prior):
 		push_error("Second counter overwrote the previous attempt")
 		quit(1)
 		return

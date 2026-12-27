@@ -97,7 +97,7 @@ func _run() -> void:
 	for hero in game.state.party:
 		assert(hero.get("impact_guarded", false))
 	assert(hud.foe.remaining < warning)
-	assert(game.shelf.drill.last_input.contains("Shield raised"))
+	assert(game.shelf.drill.last_input.contains("Guard in time"))
 	print("PASS: limit ", limit, ", frozen ", warning, ", next ", hud.foe.remaining)
 	await _capture("covered")
 	game.shelf._open()
@@ -122,6 +122,24 @@ func _check_feedback(drill, hud, link) -> void:
 	drill.record_input("guard", hud)
 	link.action_reply.emit("guard", {"events": null, "message": "Too late to counter."})
 	assert(drill.last_input.contains("Too late"))
+	for outcome in ["early", "late", "covered", "unavailable", "stopped", "changed", "ended"]:
+		var action := "interrupt" if outcome == "stopped" else "guard"
+		drill.record_input(action, hud)
+		var reply := {"target": hud.foe.id, "cast": hud.foe.cast, "result": outcome}
+		if outcome == "changed":
+			reply.cast = "Another spell"
+		elif outcome == "ended":
+			reply.cast = ""
+		link.action_reply.emit(action, {"drill_counter": reply, "message": "Party hit"})
+		var expected := {
+			"early": "Too early", "late": "Too late", "covered": "Guard in time",
+			"unavailable": "Unavailable", "stopped": "Interrupted",
+			"changed": "Cast changed", "ended": "Cast ended"
+		}
+		assert(drill.last_input.contains(expected[outcome]))
+	drill.record_input("interrupt", hud)
+	link.action_reply.emit("interrupt", {"events": [hit]})
+	assert(drill.last_input.contains("Hit only"))
 	link.orders.assign(["spark", "guard", "mend"])
 	drill.record_input("interrupt", hud)
 	assert(drill.last_input.contains("Queue full"))
