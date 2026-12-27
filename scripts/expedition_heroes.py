@@ -8,6 +8,9 @@ from io import BytesIO
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
+GODOT = Path(__file__).resolve().parents[1] / "godot"
+MENU_SOUNDS = {"tap", "detent", "page"}
+
 # Loaded together by region.gd, frontier.gd and wilderness.gd. Every
 # expedition needs these, but character creation and the gallery do not.
 FIELD = [
@@ -20,6 +23,11 @@ FIELD = [
     *(f"audio/{name}.ogg" for name in (
         "river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night",
     )),
+    *(path.relative_to(GODOT).as_posix() for path in sorted((GODOT / "audio/sfx").glob("*.wav"))
+      if path.stem not in MENU_SOUNDS),
+    "portraits/patrols.webp",
+    "portraits/quarry.webp",
+    "portraits/regalia.webp",
     "surfaces/lithic.png",
     "surfaces/sward.png",
     "surfaces/strandline.png",
@@ -35,12 +43,12 @@ VALE = [
 
 
 def resources(game: Path, name: str):
-    if name.endswith(".scn") or (name.startswith("gallery/") and name.endswith(".webp")):
+    if name.endswith(".scn") or (name.startswith(("gallery/", "portraits/")) and name.endswith(".webp")):
         yield name, (game / name).read_bytes()
         return
     source = game / (name + ".import")
     remap, params = source.read_text().split("[deps]", maxsplit=1)
-    path = re.search(r'^path="res://(.+\.(?:scn|ctex|oggvorbisstr))"$', remap, re.MULTILINE)
+    path = re.search(r'^path="res://(.+\.(?:scn|ctex|oggvorbisstr|sample))"$', remap, re.MULTILINE)
     if not path or not path[1].startswith(".godot/imported/") or "source_file=" not in params:
         raise ValueError(f"Missing asset import for {name}")
     yield source.relative_to(game).as_posix(), remap.encode()
@@ -72,7 +80,7 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     packs["mount_ram"].append("surfaces/fleece.png")
     packs["mount_drake"].append("surfaces/plumage.png")
     packs["talent_art"] = ["gallery/talents.webp", "gallery/talent_icons.webp"]
-    specimens = Path(__file__).resolve().parents[1] / "godot/specimens"
+    specimens = GODOT / "specimens"
     packs["specimen_art"] = [f"specimens/{file.name}" for file in sorted(specimens.glob("*.webp"))]
     for model in (
         "archivist", "bat", "boss", "goblin", "kiln_newt", "reef_mantis", "slime", "wolf",
@@ -106,7 +114,7 @@ def check_startup_preloads(game: Path, packs: dict[str, list[str]]) -> None:
 
 def export(root: Path, origins: Path) -> None:
     game = root / "game"
-    loader = Path(__file__).resolve().parents[1] / "godot/world_packs.gd"
+    loader = GODOT / "world_packs.gd"
     if (game / loader.name).read_bytes() != loader.read_bytes():
         raise ValueError("The landscape loader changed during staging. Restart the Web build.")
     output = root / "web" / "packs"

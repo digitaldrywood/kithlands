@@ -130,6 +130,17 @@ class StartupPackTest(unittest.TestCase):
         ):
             self.assertEqual([name for name, files in packs.items() if f"surfaces/{finish}.png" in files], [owner])
 
+    def test_creation_keeps_interface_audio_and_defers_field_media(self):
+        packs = heroes.pack_sources(heroes.GODOT.parent / "shared/field_origins.json")
+        field = set(packs["region"])
+        sounds = {path.relative_to(heroes.GODOT).as_posix() for path in (heroes.GODOT / "audio/sfx").glob("*.wav")}
+        self.assertEqual(sounds - field, {"audio/sfx/tap.wav", "audio/sfx/detent.wav", "audio/sfx/page.wav"})
+        for name in ("patrols", "quarry", "regalia"):
+            path = f"portraits/{name}.webp"
+            self.assertIn(path, field)
+            self.assertIn('importer="keep"', (heroes.GODOT / (path + ".import")).read_text())
+            self.assertEqual(list(heroes.resources(heroes.GODOT, path)), [(path, (heroes.GODOT / path).read_bytes())])
+
     def test_nested_deferred_texture(self):
         with tempfile.TemporaryDirectory() as directory:
             game = Path(directory)
