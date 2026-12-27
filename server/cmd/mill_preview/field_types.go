@@ -234,6 +234,7 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
+	Supplies       map[string]struct{ Seconds, Percent, Cooldown, Starter int }
 	ManaRecovery   struct{ Full, Casting, Seconds float64 } `json:"mana_recovery"`
 	ValePatrolXP   struct{ Duo, Trio int }                  `json:"vale_patrol_xp"`
 	Recall         struct{ Contract, Escape, Complete, Story, Rescue string }
@@ -263,6 +264,7 @@ type fieldRules struct {
 	Origin          struct {
 		Health         float64
 		MinimumHP      [3]int
+		MinimumPower   [3]int
 		Damage         [3]float64
 		Warning, Clear string
 	}
@@ -589,6 +591,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	blockedSeconds    float64
 	bracedTraps       map[string]*patrolTrap
 	restoredMessage   string
 	explored          map[mapCell]bool
@@ -622,6 +625,7 @@ type fieldSession struct {
 	residents         []point
 	helping           string
 	helpCast          fieldCast
+	supply            supplyUse
 	rallying          bool
 	gathering         string
 	gatherCast        fieldCast

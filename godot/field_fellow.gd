@@ -78,6 +78,11 @@ func refresh(data: Dictionary, indoors: bool) -> void:
 	_ring_id = data.story.action.trim_prefix("use:")
 	_ring.visible = _spot.has(_ring_id)
 	_ring.position = _spot.get(_ring_id, Vector3.ZERO)
+	if _guide.get("mode") == "pulse" and _ring.visible and data.get("party"):
+		var hero: Dictionary = data.party[int(data.leader)]
+		if Vector2(hero.x - _ring.position.x, hero.z - _ring.position.z).length_squared() > 144.:
+			_label.hide()
+			return
 	var size := get_viewport().get_visible_rect().size
 	var active: bool = _guide.get("ready", false)
 	var tone := Color("8bffc9") if active else Color("ffe5a0")

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Recovery and repeat pulls
+
+[Bag recovery and movement at Hearthbank](proofs/expedition-recovery-rfYc0xry/food.webp) show one ration consumed from a stack of three on a disposable browser save. Passive health recovery now starts after about seven seconds and restores two HP every four seconds. [Classic leveling](https://www.icy-veins.com/wow-classic/leveling-guide) varies by class. Its [secondary First Aid skill](https://www.icy-veins.com/wow-classic/classic-first-aid-profession-and-leveling-guide) informed the interruptible bandage. Kithlands uses its own percentages and timings.
+
+TestHomelandAttrition puts level 3 Alden against level 2 Floodgate Slimes with two seconds between fights. On auto he has 31 then 15 of 47 HP and dies in the third fight. Against three together he survives with 7 HP using skills and counters. TestHomelandCombatPressure checks double pulls. TestFounderOrigins runs all 38 race and class combinations with counters and food before fights. TestSupplyRecovery and TestFieldRecoverySupplies cover buying, crafting, using and interrupting supplies.
+
 ## December 27 · Homeland combat, loot and escort signals
 
 Homeland enemies previously shared one level and a flat 40% power reduction. The three fixed tiers now have HP floors of 35, 68 and 94. The [Classic level 3 Kobold Worker](https://classicdb.ch/?npc=257) was a reference for early enemy health and damage. Kithlands uses its own armor and skill rules. In TestHomelandCombatPressure, solo Alden at 101 XP hit a low of 21/47 HP against the guardian on auto and 39/47 with skills. Two slimes brought him to 11/47 and 32/47 respectively. A trio still clears one solo patrol easily.

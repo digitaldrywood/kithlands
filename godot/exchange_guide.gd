@@ -733,6 +733,9 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			)
 		return
 	var buy: bool = bag.category == 0
+	if not buy and e.value <= 0:
+		bag._action("", "No resale value", false)
+		return
 	var merchant: bool = state.get("vendor", false)
 	var held := _held(bag, e.id)
 	var affordable: bool = not buy or state.gold >= e.value

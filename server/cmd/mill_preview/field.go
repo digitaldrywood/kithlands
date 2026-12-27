@@ -850,6 +850,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.engaging = ""
 	}
 	// Repeated taps on the same site must not restart a running channel.
+	if f.supply.Cast != "" && (c.Action != "" || c.Go || f.direction != (point{}) || f.supply.hero != f.Lineup[f.Leader]) {
+		f.stopSupply()
+	}
 	if f.helping != "" && c.Action == "help-up:"+f.helping {
 		c.Action = ""
 	}
@@ -915,6 +918,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.study(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
 		f.reply(c.Action)
+	} else if id, ok := strings.CutPrefix(c.Action, "consume:"); ok {
+		f.startSupply(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "help-up:"); ok {
 		f.startHelp(id)
 	} else if patient, ok := strings.CutPrefix(c.Action, "mend:"); ok {
@@ -946,6 +951,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.approachTarget()
 		f.move(h)
 		f.fight(h)
+		if f.supply.Cast != "" {
+			f.advanceSupply(h)
+		}
 		if f.helping != "" {
 			f.advanceHelp(h)
 		}
@@ -976,6 +984,14 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	f.interact()
 	f.grow()
 	frame := f.frame(c.Init)
+	if f.direction != (point{}) && f.anchor() == priorMembers[f.Leader] && !frame.Combat && c.Action == "" {
+		f.blockedSeconds += dtGather
+		if f.blockedSeconds >= .6 {
+			frame.Message = "Path blocked · Back up or turn toward the road"
+		}
+	} else {
+		f.blockedSeconds = 0
+	}
 	frame.DrillCounter = counter
 	f.fittingFrame(&frame, c.Fitting)
 	return frame
@@ -1012,8 +1028,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: f.companyGear(s, f.Lineup[tank]).Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked || f.investigationAt("mint") != nil, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
-	frame.marketView = marketView{Inventory: make([]fieldItem, 0, len(f.Equipment)+len(f.economy.Materials)), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)), Professions: make([]profession, 0, len(f.economy.Professions))}
-	if f.helping != "" && f.helpCast.Duration > 0 {
+	frame.marketView = marketView{Inventory: make([]fieldItem, 0, len(f.Equipment)+len(f.economy.Materials)), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)), Professions: make([]profession, 0, len(f.economy.Professions)+len(f.school.Independent))}
+	if f.supply.Cast != "" {
+		frame.fieldCast = f.supply.fieldCast
+		frame.Caster = f.supply.hero
+	} else if f.helping != "" && f.helpCast.Duration > 0 {
 		frame.fieldCast = f.helpCast
 		frame.Caster = f.Lineup[f.Leader]
 	} else if f.gathering != "" {

@@ -461,9 +461,9 @@ changing the spray width and see how the pattern changes at soil level.
 - At a merchant, open **Trade → Sell**. Bulk sales leave enough materials for accepted deliveries and crafting orders, even for heroes back at camp. **Sell one** still lets you spend that stock. Check **Journal → Bonds** to see what a reserve hero needs.
 - At the workbench, check the recipe for quest materials before crafting. **Craft ×3** uses three batches and leaves supplies for other orders. You can still craft a single batch when it would leave you short. Pin a quest to choose which active order gets filled first.
 - Press **K → Trades** at a rest area. Pick up to two primary trades per hero.
-  Alchemy teaches Herbalism and Blacksmithing teaches Mining. Fishing,
-  Cooking and Farming don't use these slots. Try **Patterns** to see
-  [what a teacher or a hidden chest can unlock](docs/EXPEDITION_PATTERNS.md).
+  Alchemy teaches Herbalism and Blacksmithing teaches Mining. Fishing, Cooking, Farming and First Aid don't use these slots. Try **Patterns** to see [what a teacher or a hidden chest can unlock](docs/EXPEDITION_PATTERNS.md).
+- Press **B**, select a trail ration or spring water, then choose **Eat** or **Drink**. Stand still outside combat for ten seconds to recover 60% health or 70% mana. New founders start with three rations and two waters. Merchants sell both for 1 gold each. Cook an apple at a kitchen to make another ration.
+- Craft a flax bandage at a workbench with First Aid or buy one for 3 gold. Choose **Bandage** in Bags to restore 40% health over six seconds. You can start during combat. Moving or taking damage interrupts it, and the hero must wait a minute between bandages.
 - Switch heroes and check the compass. Pine Hunters can track animals.
   A trained herbalist can look for herbs. Resource filters depend on the
   current hero's training and heritage.

@@ -22,6 +22,15 @@ func chapterReply(id string, card *councilCard) string {
 func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 	t.Helper()
 	s := f.place(d.stepID(step))
+	if (step == sentinel || f.earlyStoryPatrol(d, step)) && f.count("ration") > 0 && f.Progress.HP[f.Leader] < f.member(f.Progress, f.Leader).MaxHP && !f.inBattle() {
+		pulse(f, fieldCommand{Action: "consume:ration"})
+		for range 100 {
+			if f.supply.Cast == "" {
+				break
+			}
+			pulse(f, fieldCommand{})
+		}
+	}
 	pulse(f, fieldCommand{Action: "use:" + s.ID})
 	for tick := range 550 {
 		if f.Chapters[d.ID] > step {
@@ -34,8 +43,15 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 			cmd.Action = chapterReply(d.ID, f.conversation())
 		} else if tick%6 == 0 {
 			if f.frame(false).Combat {
-				for _, skill := range f.frame(false).Skills {
-					if skill.Remaining == 0 && !skill.Locked && f.Casting.Remaining == 0 && skill.ID != "retreat" && skill.ID != "potion" && skill.ID != "guard" {
+				skills := f.frame(false).Skills
+				for _, skill := range skills {
+					if skill.Counter && !skill.Locked && skill.Remaining == 0 && f.Casting.Remaining == 0 {
+						cmd.Action = skill.ID
+						break
+					}
+				}
+				for _, skill := range skills {
+					if cmd.Action == "" && skill.Remaining == 0 && !skill.Locked && f.Casting.Remaining == 0 && skill.ID != "retreat" && skill.ID != "potion" && skill.ID != "guard" {
 						cmd.Action = skill.ID
 						break
 					}

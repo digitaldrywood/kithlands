@@ -15,9 +15,10 @@ type heroStudy struct {
 }
 
 type tradeSchool struct {
-	Limit   int
-	Primary map[string][]string
-	Common  []string
+	Limit       int
+	Primary     map[string][]string
+	Common      []string
+	Independent map[string]string
 }
 
 type enrollment struct {
@@ -32,8 +33,13 @@ type enrollment struct {
 }
 
 func (s tradeSchool) validate(e *economyRules) error {
-	if s.Limit != 2 || len(s.Primary)+len(s.Common) != len(e.Professions) {
+	if s.Limit != 2 || len(s.Primary)+len(s.Common) != len(e.Professions)+len(s.Independent) {
 		return fmt.Errorf("invalid profession school")
+	}
+	for name, tip := range s.Independent {
+		if name == "" || tip == "" || e.Icons[name] == "" || !slices.Contains(s.Common, name) || slices.Contains(e.Professions, name) {
+			return fmt.Errorf("invalid independent skill %q", name)
+		}
 	}
 	for _, name := range e.Professions {
 		supports, primary := s.Primary[name]
@@ -60,6 +66,10 @@ func (f *fieldSession) openSchool() {
 	}
 }
 
+func (f *fieldSession) knownTrade(name string) bool {
+	return slices.Contains(f.economy.Professions, name) || f.school.Independent[name] != ""
+}
+
 func (f *fieldSession) checkSchool(s *expedition) error {
 	for id, record := range s.Studies {
 		if f.hero(id).ID == "" || len(record.Primaries) > f.school.Limit {
@@ -71,7 +81,7 @@ func (f *fieldSession) checkSchool(s *expedition) error {
 			}
 		}
 		for name, xp := range record.Practice {
-			if xp < 0 || !slices.Contains(f.economy.Professions, name) {
+			if xp < 0 || !f.knownTrade(name) {
 				return fmt.Errorf("invalid practice in %q", name)
 			}
 		}
@@ -86,7 +96,7 @@ func (f *fieldSession) primaries(id string) []string {
 func (f *fieldSession) hasProfession(name string) bool {
 	// The original non-creation demo keeps its shared ledger until enrollment.
 	if f.Studies == nil {
-		return slices.Contains(f.economy.Professions, name)
+		return f.knownTrade(name)
 	}
 	return f.school.grants(f.Studies[f.Lineup[f.Leader]].Primaries, name, "")
 }

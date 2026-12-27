@@ -15,11 +15,11 @@ func TestPrimarySchoolNewHero(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := pulse(f, fieldCommand{Action: "create:alden:cleave:Rowan"})
-	if v.PrimaryLimit != 2 || len(v.Party[0].Primaries) != 0 || len(v.Professions) != 12 {
+	if v.PrimaryLimit != 2 || len(v.Party[0].Primaries) != 0 || len(v.Professions) != 13 {
 		t.Fatal("profession setup", v.PrimaryLimit, v.Party[0].Primaries)
 	}
 	for _, p := range v.Professions {
-		common := slices.Contains([]string{"Fishing", "Cooking", "Farming"}, p.Name)
+		common := slices.Contains([]string{"Fishing", "Cooking", "Farming", "First Aid"}, p.Name)
 		if p.Learned != common || p.Common != common || p.Primary == common || p.Editable == common {
 			t.Fatal(p)
 		}
@@ -60,6 +60,50 @@ func TestPrimarySchoolNewHero(t *testing.T) {
 	}
 	if !again.hasProfession("Alchemy") || again.tradeXP("Alchemy") != f.tradeXP("Alchemy") || !slices.Equal(again.primaries("alden"), f.primaries("alden")) {
 		t.Fatal("enrollment lost after reload")
+	}
+}
+
+func TestFieldRecoverySupplies(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.schoolAction("learn:Alchemy")
+	f.schoolAction("learn:Weaving")
+	f.warp(f.place("market").point)
+	f.Gold = 10
+	for id, action := range map[string]string{"ration": "Eat", "water": "Drink", "bandage": "Bandage"} {
+		before := f.count(id)
+		for range 2 {
+			f.commerce("buy:" + id)
+		}
+		if f.count(id) != before+2 || f.material(id).Use != action {
+			t.Fatal("missing supplies", id, f.Progress.Message)
+		}
+	}
+	if f.Gold != 0 {
+		t.Fatal("incorrect bill", f.Gold)
+	}
+	for _, r := range []struct{ item, station, input, skill string }{
+		{"ration", "hearth", "apple", "Cooking"},
+		{"bandage", "bench", "flax", "First Aid"},
+	} {
+		f.warp(f.place(r.station).point)
+		f.give(r.input, 10)
+		before, held, xp := f.count(r.item), f.count(r.input), f.tradeXP(r.skill)
+		f.commerce("make:" + r.item)
+		if f.count(r.item) != before+1 || f.count(r.input) != held-1 || f.tradeXP(r.skill) <= xp {
+			t.Fatal("craft", r.item, f.Progress.Message)
+		}
+	}
+	path := filepath.Join(t.TempDir(), "supplies.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	again, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.tradeXP("First Aid") != f.tradeXP("First Aid") || again.count("bandage") != f.count("bandage") || len(again.primaries(again.Lineup[again.Leader])) != 2 {
+		t.Fatal("lost skills or supplies on reload")
 	}
 }
 

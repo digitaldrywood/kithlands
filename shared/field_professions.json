@@ -1,7 +1,8 @@
 {
   "school": {
     "limit": 2,
-    "common": ["Fishing", "Cooking", "Farming"],
+    "common": ["Fishing", "Cooking", "Farming", "First Aid"],
+    "independent": {"First Aid":"Make flax bandages at a workbench. Use one from Bags to recover health without spending mana."},
     "primary": {
       "Alchemy": ["Herbalism"],
       "Blacksmithing": ["Mining"],

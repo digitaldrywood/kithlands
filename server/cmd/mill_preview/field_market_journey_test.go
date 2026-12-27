@@ -94,7 +94,15 @@ func TestFieldTradeAtMastery(t *testing.T) {
 			if n == 0 {
 				continue
 			}
-			f.warp(f.place(bestBuyer(item.ID)).point)
+			buyer := bestBuyer(item.ID)
+			if buyer == "" {
+				if item.Value != 0 || item.Use == "" {
+					t.Fatal("missing buyer", item.ID)
+				}
+				f.setCount(item.ID, 0)
+				continue
+			}
+			f.warp(f.place(buyer).point)
 			for range n {
 				f.commerce("sell:" + item.ID)
 			}

@@ -148,7 +148,14 @@ func TestExchangePrices(t *testing.T) {
 			if f.Gold != 0 || len(f.events) != 1 {
 				t.Fatal("purchase mismatch", key, good)
 			}
+			held := f.count(good.ID)
 			f.commerce("sell:" + good.ID)
+			if market.bid(f.material(good.ID)) == 0 {
+				if f.Gold != 0 || len(f.events) != 1 || f.count(good.ID) != held {
+					t.Fatal("nonreturnable item sold", key, good)
+				}
+				continue
+			}
 			if f.Gold != market.bid(f.material(good.ID)) || f.Gold >= good.Value || len(f.events) != 2 {
 				t.Fatal("sale mismatch", key, good)
 			}

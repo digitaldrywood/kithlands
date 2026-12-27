@@ -15,6 +15,7 @@ import (
 
 type fieldItem struct {
 	itemAttributes
+	Use       string    `json:"use,omitempty"`
 	Source    string    `json:"source,omitempty"`
 	Delivery  string    `json:"delivery,omitempty"`
 	Serve     string    `json:"serve,omitempty"`
@@ -378,7 +379,7 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return err
 	}
 	for i, r := range e.Recipes {
-		if !slices.Contains(e.Professions, r.Profession) || e.Stations[r.Station] == "" || len(r.Needs) == 0 {
+		if !f.knownTrade(r.Profession) || e.Stations[r.Station] == "" || len(r.Needs) == 0 {
 			return fmt.Errorf("invalid recipe %s", r.ID)
 		}
 		parts := []string{}
@@ -579,6 +580,15 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		card.enrollment = f.enrollment(name, v.Combat, v.RestArea != "")
 		card.Choice = card.Choice && card.Learned
 		v.Professions = append(v.Professions, card)
+	}
+	for _, name := range f.school.Common {
+		if tip := f.school.Independent[name]; tip != "" {
+			xp := f.tradeXP(name)
+			v.Professions = append(v.Professions, profession{
+				Name: name, Icon: f.economy.Icons[name], Specialty: tip,
+				Level: 1 + xp/5, XP: xp % 5, enrollment: f.enrollment(name, v.Combat, v.RestArea != ""),
+			})
+		}
 	}
 	next := map[string]*questDef{}
 	for _, q := range f.craftOrders("") {
@@ -1190,6 +1200,10 @@ func (f *fieldSession) commerce(command string) {
 	case "sell":
 		m := f.material(id)
 		if m.ID != "" {
+			if f.localBid(m, vendor) <= 0 {
+				s.Message = m.Name + " has no resale value."
+				return
+			}
 			if f.questSale(m, vendor, f.ingredientClaims()) != nil {
 				s.Message = "Needed for a quest. Review the sale first."
 				return

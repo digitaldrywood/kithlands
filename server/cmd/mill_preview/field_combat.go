@@ -223,7 +223,7 @@ func (f *fieldSession) manualCaster() int {
 }
 
 func (f *fieldSession) channeling(i int) bool {
-	return f.Support[i].Remaining > 0 || f.manualCaster() == i
+	return f.Support[i].Remaining > 0 || f.manualCaster() == i || (f.supply.Cast != "" && f.Lineup[i] == f.supply.hero)
 }
 
 func (s fieldSkill) duringCompanionCast() bool {
@@ -1310,7 +1310,7 @@ func (f *fieldSession) hitValue(e *foeState, victim, hp, power int, heavy, guard
 	m := f.member(f.Progress, victim)
 	_, armor, _, _, ward := f.memberBonuses(victim)
 	if f.Visiting == "" && strings.HasPrefix(e.ID, "origin_") && !f.Contract.owns(e.ID) && f.Hunting[e.ID] == 0 {
-		power = int(float64(power) * f.rules.Origin.Damage[e.Level-1])
+		power = max(f.rules.Origin.MinimumPower[e.Level-1], int(float64(power)*f.rules.Origin.Damage[e.Level-1]))
 	}
 	absorb := normalAbsorb(m.ArmorAbsorb + armor)
 	cover := f.crewCover(e, victim)
@@ -1337,6 +1337,9 @@ func (f *fieldSession) applyHit(e *foeState, victim, power int, heavy bool, cast
 	}
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
+	if amount > 0 && f.supply.Cast != "" && f.supply.hero == f.Lineup[victim] {
+		f.stopSupply()
+	}
 	if f.rallying && victim == f.Leader && heavy && amount > 0 && !f.guarded(victim) {
 		f.cancelHelp()
 		f.Progress.Message = "Heavy hit interrupted Rally."
@@ -1555,7 +1558,11 @@ func (f *fieldSession) fight(dt float64) {
 	if previousLeader != f.Leader {
 		f.transferCast(f.Leader)
 	}
-	f.Recovery += dt
+	if f.Recovery >= 3 {
+		f.Recovery += dt / 4
+	} else {
+		f.Recovery += dt
+	}
 	if closest == nil {
 		delete(f.Cooldowns, duetWindow)
 	}
@@ -1634,7 +1641,7 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Recovery > 4 {
 		for i := range f.Progress.Size {
-			if f.Progress.HP[i] < f.member(f.Progress, i).MaxHP {
+			if (f.supply.Cast == "" || i != f.Leader) && f.Progress.HP[i] < f.member(f.Progress, i).MaxHP {
 				f.restoreHealth(i, i, 2, true, "")
 			}
 		}

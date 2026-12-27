@@ -337,6 +337,9 @@
     {"id":"filings","name":"Star filings","icon":"ore","value":1,"description":"Salvage spare equipment to recover these fragments for sockets and upgrades."},
     {"id":"mint","name":"River mint","icon":"herb","value":2,"description":"Useful in medicine, weaving and cooking."},
     {"id":"flax","name":"Flax","icon":"crop","value":3,"description":"Harvested from planted beds. Strong cloth for trade or armor."},
+    {"id":"ration","name":"Trail ration","icon":"food","value":0,"use":"Eat","description":"Eat outside combat to restore 60% health over 10 seconds. Stay still."},
+    {"id":"water","name":"Spring water","icon":"potion","value":0,"use":"Drink","description":"Drink outside combat to restore 70% mana over 10 seconds. Stay still."},
+    {"id":"bandage","name":"Flax bandage","icon":"robe","value":1,"use":"Bandage","description":"Restore 40% health over 6 seconds. Taking damage interrupts bandaging. Cooldown 60 seconds."},
     {"id":"potion","name":"Potion","icon":"potion","value":3,"description":"Use the potion skill to heal the most injured ally."},
     {"id":"honey","name":"Suncomb honey","icon":"food","value":5,"description":"Harvest at Honeyhill. Pairs with apple in the hearth."},
     {"id":"apple","name":"Russet apple","icon":"food","value":2,"description":"Orchard fruit for recovery dishes."},
@@ -370,7 +373,7 @@
   },
   "weave_levels":[1,3,5,7,9],
   "merchant_craft_limit":"uncommon",
-  "vendor":{"potion":13,"mint":5,"flax":7,"iron":11,"apple":5,"trout":10,"sage":6,"brook":8,"redcap":13,"pumpkin_seed":7,"blossom_seed":9,"sunroot_seed":13},
+  "vendor":{"ration":1,"water":1,"bandage":3,"potion":13,"mint":5,"flax":7,"iron":11,"apple":5,"trout":10,"sage":6,"brook":8,"redcap":13,"pumpkin_seed":7,"blossom_seed":9,"sunroot_seed":13},
   "plots":{"plot":"flax","farm":"flax","herbbed":"sage","orchard":"apple"},
   "plotGuides":{
     "plot":{"landmark":"camp","hint":"Look just east of Kingfisher Camp for rows of soil."},
@@ -411,7 +414,7 @@
     "moss":{"item":"moss","profession":"Herbalism","delay":45},
     "millrace":{"item":"brook","profession":"Fishing","delay":25}
   },
-  "icons":{"Mining":"ore","Herbalism":"herb","Farming":"crop","Blacksmithing":"armor","Alchemy":"potion","Cooking":"food","Fishing":"fish","Weaving":"robe"},
+  "icons":{"First Aid":"robe","Mining":"ore","Herbalism":"herb","Farming":"crop","Blacksmithing":"armor","Alchemy":"potion","Cooking":"food","Fishing":"fish","Weaving":"robe"},
   "professions":["Mining","Herbalism","Farming","Blacksmithing","Alchemy","Cooking","Fishing","Weaving"],
   "stations":{"forge":"Emberforge","alchemy":"Juniper Apothecary","cook":"Hearthvale Kitchen","craft":"Camp workbench"},
   "recipes":[
@@ -430,6 +433,8 @@
     {"id":"tonic","name":"Ember tonic · +4 power","station":"alchemy","needs":{"mint":1,"redcap":1},"output":"Ember","profession":"Alchemy","level":1},
     {"id":"dew","name":"Lunar dew · mana regen","station":"alchemy","needs":{"blossom":1,"sage":1},"output":"Moonlight","profession":"Alchemy","level":2},
     {"id":"broth","name":"Mint broth · restore party","station":"cook","needs":{"brook":1,"mint":1},"output":"restore","profession":"Cooking","level":1},
+    {"id":"ration","name":"Trail ration","station":"cook","needs":{"apple":1},"output":"ration","profession":"Cooking","level":1,"description":"Dry an apple for the road. Eat from Bags between fights to recover health."},
+    {"id":"bandage","name":"Flax bandage","station":"craft","needs":{"flax":1},"output":"bandage","profession":"First Aid","level":1,"description":"Wind flax into a clean dressing. Use from Bags when you can avoid damage."},
     {"id":"fish","name":"Herbed trout · +3 armor","station":"cook","needs":{"trout":1,"sage":1},"output":"Well fed","profession":"Cooking","level":1},
     {"id":"pie","name":"Suncomb pie · +6 power","station":"cook","needs":{"honey":1,"apple":1},"output":"Suncomb","profession":"Cooking","level":2},
     {"id":"stew","name":"Field stew · +3 power, +2 armor","station":"cook","needs":{"pumpkin":1,"sage":1},"output":"Harvest","profession":"Cooking","level":1},

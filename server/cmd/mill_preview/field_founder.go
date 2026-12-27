@@ -75,6 +75,9 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 	f.openSchool()
 	f.FirstSteps = true
 	f.storyAction("story:" + id)
+	for supply, rule := range f.rules.Supplies {
+		f.give(supply, rule.Starter)
+	}
 	return f.frame(true)
 }
 

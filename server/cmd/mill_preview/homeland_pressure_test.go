@@ -85,3 +85,77 @@ func TestHomelandCombatPressure(t *testing.T) {
 		}
 	}
 }
+
+func TestHomelandAttrition(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	for _, together := range []bool{false, true} {
+		f, err := g.newField(fieldShared, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		pulse(f, fieldCommand{Action: "create:alden:cleave"})
+		f.Chapters["alden"] = 3
+		f.Progress.XP = 101
+		f.rest(&f.Progress)
+		id := f.story("alden").stepID(3)
+		idx, e := f.liveFoe(id)
+		enemy, patrol := *e, f.world.Patrols[idx]
+		f.warp(e.add(point{-1.5, 0}))
+		for pull := range 3 {
+			if together && pull > 0 {
+				break
+			}
+			for n := range 3 {
+				if !together && n > 0 {
+					break
+				}
+				if n == 0 && pull == 0 {
+					continue
+				}
+				clone, p := enemy, patrol
+				clone.ID += string(rune('a' + pull + n))
+				p.ID = clone.ID
+				f.Foes = append(f.Foes, clone)
+				f.world.Patrols = append(f.world.Patrols, p)
+			}
+			f.Target = f.Foes[len(f.Foes)-1].ID
+			if pull == 0 {
+				f.Target = id
+			}
+			v := pulse(f, fieldCommand{})
+			for tick := 0; tick < 400 && v.Combat && f.Home != nil; tick++ {
+				c := fieldCommand{}
+				if together && tick%4 == 0 && f.Casting.Remaining <= 0 {
+					c.Action = founderBasic(v)
+					for _, s := range v.Skills {
+						if s.Counter && !s.Locked && s.Remaining == 0 {
+							c.Action = s.ID
+							break
+						}
+					}
+				}
+				v = pulse(f, c)
+			}
+			t.Logf("together=%t pull=%d HP=%d wins=%d defeated=%t", together, pull+1, f.Progress.HP[0], f.Progress.Wins, f.Home == nil || f.departed())
+			if f.Home == nil || f.departed() {
+				if !together && pull < 2 {
+					t.Fatal("single pulls should allow two fights")
+				}
+				break
+			}
+			if together && (f.Progress.Wins != 3 || f.Progress.HP[0] > 12) {
+				t.Fatal("triple pull should leave very little health")
+			}
+			if !together && pull == 2 {
+				t.Fatal("three passive fights should require recovery")
+			}
+			if !together && f.Progress.Wins != pull+1 {
+				t.Fatal("expected one kill per pull")
+			}
+			for range 20 {
+				pulse(f, fieldCommand{})
+			}
+		}
+	}
+}
