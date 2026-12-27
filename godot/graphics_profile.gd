@@ -12,7 +12,7 @@ const SHIMMER := &"kithlands_shimmer"
 static func recommended() -> int:
 	if OS.has_feature("mobile"):
 		return Level.PERFORMANCE
-	if OS.has_feature("web") or RenderingServer.get_current_rendering_method() != "forward_plus":
+	if OS.has_feature("macos") or OS.has_feature("web") or RenderingServer.get_current_rendering_method() != "forward_plus":
 		return Level.HIGH
 	return Level.ULTRA
 

@@ -20,13 +20,42 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if OS.has_feature("macos") and Profile.recommended() != Profile.Level.HIGH:
+		push_error("The default Mac profile should match the browser's High preset")
+		quit(1)
+		return
 	var game := Field.new()
 	root.add_child(game)
 	game.add_child(game.camera)
 	game.add_child(game.weather)
 	game.weather.add_child(game.weather.sun)
 	game.weather.add_child(game.weather.motes)
-	var options := {"graphics": Profile.Level.ULTRA, "resolution": 1, "shadows": 1, "motion": 1}
+	var options := {"graphics": Profile.Level.HIGH, "resolution": 0, "shadows": 0, "motion": 0}
+	Profile.apply(game, options)
+	var sun := game.weather.sun
+	if (
+		root.msaa_3d != Viewport.MSAA_DISABLED or game.weather.sky.ssao_enabled
+		or not is_equal_approx(root.scaling_3d_scale, 1.)
+		or not sun.shadow_enabled or sun.directional_shadow_mode != DirectionalLight3D.SHADOW_ORTHOGONAL
+		or not is_equal_approx(game.camera.far, Profile.FAR_PLANES[Profile.Level.HIGH])
+	):
+		push_error("High should retain native detail and a single shadow projection")
+		quit(1)
+		return
+	options.graphics = Profile.Level.ULTRA
+	Profile.apply(game, options)
+	if (
+		sun.directional_shadow_mode != DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		or (RenderingServer.get_current_rendering_method() == "forward_plus"
+			and (root.msaa_3d != Viewport.MSAA_2X or not game.weather.sky.ssao_enabled))
+		or not is_equal_approx(game.camera.far, Profile.FAR_PLANES[Profile.Level.ULTRA])
+	):
+		push_error("Selecting Ultra should restore long views and all shadow splits")
+		quit(1)
+		return
+	options.resolution = 1
+	options.shadows = 1
+	options.motion = 1
 	Profile.apply(game, options)
 	var surface := Caldera.new()
 	surface._molten = ShaderMaterial.new()
