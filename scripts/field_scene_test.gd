@@ -18,7 +18,7 @@ func _check(ok: bool, detail: String) -> void:
 
 func _initialize() -> void:
 	var deferred := PackedStringArray(["assets/mill.glb", "assets/camp.glb", "assets/herbs.glb"])
-	for tile_name in ["oak", "cleft", "moraine", "millrace", "swell"]:
+	for tile_name in ["oak", "cleft", "moraine", "millrace", "swell", "sward", "pelt"]:
 		deferred.append("surfaces/" + tile_name + ".png")
 	for track in ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]:
 		deferred.append("audio/" + track + ".ogg")
@@ -70,6 +70,15 @@ func _initialize() -> void:
 		_check(asset != null, "Missing field asset " + file)
 		if file.ends_with(".ogg"):
 			_check(asset is AudioStream and asset.get_length() > 0, "Empty audio " + file)
+	for tile_name in ["sward", "swell", "cleft", "pelt"]:
+		var detail := load("res://surfaces/%s.png" % tile_name) as Texture2D
+		var side := 384 if tile_name in ["sward", "swell"] else 320
+		_check(detail != null and detail.get_size() == Vector2(side, side), "Missing detail " + tile_name)
+		if detail:
+			var levels := detail.get_image()
+			if levels.is_compressed():
+				_check(levels.decompress() == OK, "Cannot decode " + tile_name)
+			_check(levels.has_mipmaps() and levels.detect_alpha() == Image.ALPHA_BLEND, "Lost detail mipmaps or masks for " + tile_name)
 	for region in ["region", "frontier", "wilderness"]:
 		var script := load("res://" + region + ".gd") as Script
 		_check(script != null and script.can_instantiate(), "Cannot load " + region)

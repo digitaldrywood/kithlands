@@ -1,15 +1,18 @@
 """Measure the actual Godot web import settings against Basis in a scratch project."""
 
 import gzip
+import json
 import subprocess
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SURFACES = ROOT / "godot/surfaces"
+FIELD = ("sward", "swell", "cleft", "pelt")
+LABELS = ("oak", "moraine", "geology", *FIELD)
 SCRIPT = """extends SceneTree
 func _initialize():
-	for label in ["oak", "moraine", "geology"]:
+	for label in __LABELS__:
 		var original := Image.new()
 		original.load_png_from_buffer(FileAccess.get_file_as_bytes("res://%s.png" % label))
 		original.convert(Image.FORMAT_RGBA8)
@@ -33,8 +36,8 @@ def probe(mode):
         (workspace / "project.godot").write_text(
             'config_version=5\\n[rendering]\\nrenderer/rendering_method="gl_compatibility"\\n'
         )
-        (workspace / "probe.gd").write_text(SCRIPT)
-        for label in ("oak", "moraine", "geology"):
+        (workspace / "probe.gd").write_text(SCRIPT.replace("__LABELS__", json.dumps(LABELS)))
+        for label in LABELS:
             name = label + ".png"
             (workspace / name).write_bytes((SURFACES / name).read_bytes())
             name += ".import"
@@ -45,6 +48,8 @@ def probe(mode):
             settings = settings.replace(
                 "compress/lossy_quality=0.7", "compress/lossy_quality=0.92"
             )
+            if mode == 4 and label in FIELD:
+                settings = settings.replace("compress/uastc_level=0", "compress/uastc_level=3")
             (workspace / name).write_text(settings)
         args = ["godot", "--headless", "--path", folder]
         subprocess.run(args + ["--import"], check=True, stdout=subprocess.DEVNULL)

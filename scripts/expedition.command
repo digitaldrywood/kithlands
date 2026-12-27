@@ -123,6 +123,9 @@ if [[ "$mode" != mac && "$mode" != app ]]; then
   # channels hold independent rock fractures, stone and dune data. Basis
   # retains the detail at comparable size (scripts/field_codec_probe.py).
   sed -i '' -e 's@compress/mode=0@compress/mode=4@' -e 's@compress/lossy_quality=.*@compress/lossy_quality=0.92@' "$out/game/surfaces/geology.png.import"
+  for surface in sward swell cleft pelt; do
+    sed -i '' -e 's@compress/mode=0@compress/mode=4@' -e 's@compress/uastc_level=0@compress/uastc_level=3@' -e 's@compress/lossy_quality=.*@compress/lossy_quality=0.92@' "$out/game/surfaces/$surface.png.import"
+  done
   for surface in oak moraine; do
     sed -i '' -e 's@compress/mode=0@compress/mode=1@' -e 's@compress/lossy_quality=.*@compress/lossy_quality=0.92@' "$out/game/surfaces/$surface.png.import"
   done
