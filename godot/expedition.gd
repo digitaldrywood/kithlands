@@ -1602,9 +1602,12 @@ func receive(data: Dictionary) -> void:
 	):
 		feedback.fanfare()
 	var arriving := state.is_empty()
-	if not arriving and state.party[int(state.leader)].hero_id != data.party[int(data.leader)].hero_id:
+	var handoff: bool = not arriving and state.party[int(state.leader)].hero_id != data.party[int(data.leader)].hero_id
+	if handoff:
 		_stop_handoff_run()
 	var was_fighting: bool = state.get("combat", false)
+	if gestures.visible and (handoff or (data.combat and not was_fighting) or data.party[int(data.leader)].hp <= 0):
+		gestures.dismiss()
 	feedback.pickup(state, data, 0. if shelf.settings.values.motion > 0 else region.CHEST_REACH)
 	state = data
 	region.still_apparatus = shelf.settings.values.motion > 0

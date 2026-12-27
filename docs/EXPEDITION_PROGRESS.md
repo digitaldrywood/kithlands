@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Getting control back in combat
+
+Aggro dismisses [partly typed commands](proofs/expedition-interrupt-X7FLtbMB/command.webp) and the [touch picker](proofs/expedition-interrupt-X7FLtbMB/picker.webp). A [leader change at camp](proofs/expedition-interrupt-X7FLtbMB/handoff.webp) also clears the outgoing hero’s gesture. Downed leaders release command input.
+
+Build with FIELD_PROFILE=1 FIELD_PORT=26372 scripts/expedition.command build. Run node client/e2e/expedition-turn.mjs 26372 --gestures --target-turn, repeat with --touch --portrait --reduced and run node client/e2e/expedition-turn.mjs 26372 --gestures --hero=alden --from-camp. Chrome verified keyboard and emulated touch. Physical tablet and all-race native visual checks remain open. The client suite passed 880 tests.
+
 ## December 26 · Healing during the first patrol
 
 [Elin explains when to heal](proofs/expedition-wolf-lyKgMwYo/brace.webp). Brace now hides its heal prompt until an injured ally is in sight. Taking a hit reveals only the remaining time. On seed 2048 the three pairs walked from Elin, defeated the Briar Wolf and returned to collect the reward. Basic attacks alone earned patrol credit but never combo credit. Breach took 7.9 combat seconds instead of 8.6, Surge 10.2 instead of 11.2 and Brace 11.3 instead of 13.1. All three emerged at level 3 with the tracker pointing back to the level 1 solo letter.

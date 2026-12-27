@@ -305,6 +305,8 @@ func _gesture_study() -> void:
 		var picker = game.gestures
 		window.gestureSample = JSON.stringify({
 			"action": actor.social.action,
+			"combat": game.state.combat,
+			"recovering": game.state.party.any(func(m): return not game.actors[m.id].social._departure.is_empty()),
 			"leader": game.state.leader,
 			"busy": game.state.party.filter(func(m): return game.actors[m.id].social.action != "").size(),
 			"entry": picker.field.is_visible_in_tree(),

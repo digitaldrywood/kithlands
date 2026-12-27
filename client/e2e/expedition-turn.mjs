@@ -472,6 +472,48 @@ for (const [hero, skill] of subjects) {
           .locator("#arrival")
           .waitFor({ state: "detached", timeout: 120000 });
         await wait({ action: "", reduced: process.argv.includes("--reduced") });
+        if (targetTurn) {
+          assert(first.scout_id && !first.combat);
+          assert.equal(first.leader, 1);
+          const touch = process.argv.includes("--touch");
+          if (touch) {
+            await type("emotes");
+            const picker = await wait({ picker: true });
+            const { width, height } = page.viewportSize();
+            const scale = Math.min(width / 1280, height / 720);
+            const [x, y] = picker.sit;
+            await page.touchscreen.tap(x * scale, y * scale);
+          } else await type("sit");
+          await wait({ action: "sit", seat: 1 });
+          await shot("at-rest");
+          if (touch) {
+            await type("emotes");
+            await wait({ picker: true });
+          } else {
+            await page.keyboard.press("Slash");
+            await wait({ entry: true });
+            await page.keyboard.type("wa");
+          }
+          await shot("before-aggro");
+          await command("engage:" + first.scout_id);
+          await wait({
+            action: "",
+            busy: 0,
+            combat: true,
+            entry: false,
+            picker: false,
+            seat: 0,
+            recovering: false,
+          });
+          await shot("combat");
+          if (touch) await page.touchscreen.tap(45, 45);
+          else await page.keyboard.press("F1");
+          await wait({ leader: 0, action: "", busy: 0, recovering: false });
+          await shot("combat-switch");
+          assert.deepEqual(errors, []);
+          console.log("PASS", hero, "combat interrupted gesture and input");
+          continue;
+        }
         if (fromCamp) {
           assert.equal(first.party.length, 3);
           for (const leader of [1, 2, 0]) {
@@ -485,10 +527,34 @@ for (const [hero, skill] of subjects) {
             );
             await page.keyboard.press("F" + (leader + 1));
             await changed;
-            await wait({ action: "", seat: 0, leader, busy: 0 });
+            await wait({
+              action: "",
+              seat: 0,
+              leader,
+              busy: 0,
+              recovering: false,
+            });
             await page.waitForTimeout(600);
             await shot("switch-" + leader);
           }
+          await type("sit");
+          await wait({ action: "sit", seat: 1 });
+          await type("emotes");
+          await wait({ picker: true });
+          const handoff = await fetch(base + "/step?slot=1", {
+            method: "POST",
+            body: JSON.stringify({ leader: 1 }),
+          });
+          assert.equal((await handoff.json()).leader, 1);
+          await wait({
+            leader: 1,
+            action: "",
+            busy: 0,
+            recovering: false,
+            picker: false,
+            entry: false,
+          });
+          await shot("handoff-picker");
           assert.deepEqual(errors, []);
           console.log("PASS", hero, "gesture handoffs");
           continue;
