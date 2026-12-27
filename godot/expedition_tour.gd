@@ -342,7 +342,7 @@ func _mount_check() -> bool:
 	await pause(.3)
 	await shot("stable-map")
 	await key(KEY_M)
-	await key(KEY_C)
+	await key(KEY_O)
 	await pause(.3)
 	await shot("mount-party")
 	if not game.bag.shortcut.is_visible_in_tree():
@@ -541,7 +541,7 @@ func _controls() -> bool:
 	await _hold(KEY_S, false)
 	if game.auto_run:
 		return false
-	for item in [[KEY_B, "bag"], [KEY_K, "craft"], [KEY_I, "equipment"], [KEY_J, "quests"], [KEY_C, "party"], [KEY_R, "roster"]]:
+	for item in [[KEY_B, "bag"], [KEY_K, "craft"], [KEY_I, "equipment"], [KEY_J, "quests"], [KEY_O, "party"], [KEY_R, "roster"]]:
 		await key(item[0])
 		await pause(.25)
 		await shot(item[1])
@@ -1224,7 +1224,7 @@ func adventure() -> void:
 			for gear in game.state.inventory:
 				if gear.slot and not gear.equipped:
 					await acknowledged("equip:" + gear.id)
-			await key(KEY_C)
+			await key(KEY_O)
 			await pause(.4)
 			await shot("sheet-" + str(stop_index))
 			continue

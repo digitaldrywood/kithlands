@@ -172,19 +172,19 @@ func _gear_preview(bag, piece: Dictionary, lines: PackedStringArray, recipe: Dic
 			break
 	var name := ("%s %s" % [piece.get("armor_type", ""), slot]).strip_edges()
 	var line := "[color=#f3ce87]%s[/color]" % name
+	if piece.base:
+		line += "   [color=#9edebe]%s[/color] base" % piece.base
+	lines.append(line)
 	var wearer: String = bag.state.get("craft_wearers", {}).get(piece.fit, "")
 	if wearer:
 		var worn: Dictionary = bag._equipment(piece.role, piece.slot)
 		var current: String = worn.get("name", "Empty slot")
-		line += "    ·    [color=#9edebe]%s[/color]    ·    %s" % [wearer, current]
-	lines.append(line)
+		lines.append("[color=#bbcada]%s now   ·   %s[/color]" % [wearer, current])
 	if recipe.get("quality_range"):
 		var quality := "Quality   [color=#f3ce87]%s[/color]" % recipe.quality_range
 		if recipe.get("higher_recipe"):
 			quality = "[color=#f3ce87]Max %s[/color]   ·   [color=#8dd9ec][url=%s][u]Higher quality ›[/u][/url][/color]" % [recipe.quality_range, recipe.higher_recipe]
 		lines.append(quality)
-	if piece.base:
-		lines.append("Base   %s   ·   Bonus varies" % piece.base)
 
 
 static func _survey_mode(bag, trade: String) -> String:
@@ -297,7 +297,7 @@ func ingredients(bag, e: Dictionary) -> String:
 		var tint := "9edebe" if enough else "ffb485"
 		var line := "[color=#%s]%d / %d[/color]   %s" % [tint, held, e.needs[id], note.name]
 		if note.get("plate"):
-			line = _sample(bag, note, 44, line)
+			line = _sample(bag, note, 32, line)
 		if (
 			not enough
 			and prices.has(id)
@@ -316,7 +316,7 @@ func ingredients(bag, e: Dictionary) -> String:
 				hint = hint.replace("Garden", "[color=#8dd9ec][url=garden/%s]Garden[/url][/color]" % id)
 			var price := int(prices.get(id, bag.state.get("merchant_prices", {}).get(id, 0)))
 			if price and _seller(bag, id):
-				var quote := _quote(bag, id, "Merchant %dg each" % price)
+				var quote := _quote(bag, id, "Merchant %dg" % price if int(e.needs[id]) - held == 1 else "Merchant %dg each" % price)
 				hint = hint.replace("Merchant", quote) if hint.contains("Merchant") else hint + " or " + quote
 			var trade: String = note.get("trade", "")
 			if trade and hint.contains(trade):
@@ -333,10 +333,10 @@ func ingredients(bag, e: Dictionary) -> String:
 		parts.append(line)
 	_tracking(bag, missing, parts)
 	if bill > 0:
-		var label := "Partial cost" if outside else "Cost"
-		var tip := "%s at %s   ·   %dg" % [label, local.merchant, bill]
+		var label := "Partial cost" if outside else "Restock"
+		var tip := "[color=#f3ce87]%s   %dg[/color]   ·   %s" % [label, bill, local.merchant]
 		if bill > bag.state.gold:
-			tip += "   ·   Earn %dg more from fights or sales." % (bill - bag.state.gold)
+			tip += "   [color=#ffb485]Short %dg[/color]" % (bill - bag.state.gold)
 		parts.append(tip)
 		_service(bag, local.shop, true)
 	return "\n".join(parts)
@@ -491,11 +491,28 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if not history.is_empty():
 		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
+	var review_trade := false
+	var trained := false
+	var requirement := ""
+	for profession in bag._array("professions"):
+		if profession.name != e.profession:
+			continue
+		review_trade = profession.get("primary", false) and not profession.get("learned", true)
+		trained = not review_trade and profession.level >= e.level
+		if review_trade:
+			requirement = "[color=#ffb485]%s   ·   Not learned[/color]" % e.profession
+		elif not trained:
+			requirement = "[color=#ffb485]%s   ·   Lv %d required, now %d[/color]" % [e.profession, e.level, profession.level]
+		break
+	var materials := "[color=#f3ce87]Materials[/color]   [color=#bbcada]Have / Need[/color]"
 	if e.get("needs") and not e.get("technique") and not e.id.begins_with("quest_") and not e.id.begins_with("call_rare_"):
 		var pin := "Unpin recipe" if bag.state.get("recipe_pin") == e.id else "Pin recipe"
-		lines.append("[color=#8dd9ec][url=pin-recipe/%s]%s[/url][/color]   ·   Show supplies in the field" % [e.id, pin])
-	if not e.get("reserved") and gear.has(e.get("output")):
+		materials += "      [color=#8dd9ec][url=pin-recipe/%s]%s[/url][/color]" % [e.id, pin]
+	var wearable: bool = not e.get("reserved", false) and gear.has(e.get("output"))
+	if wearable:
 		_gear_preview(bag, gear[e.output], lines, e)
+	elif requirement:
+		lines.append(requirement)
 	if e.get("pattern"):
 		var learned := "Learned" if e.get("learned") else "Discover"
 		lines.append("[color=#f3ce87]%s[/color]   %s" % [learned, e.source])
@@ -518,7 +535,11 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			return
 		lines.append(benefit + "\n" + e.description)
 	elif e.get("description"):
-		lines.append(e.description)
+		var effect: String = e.description
+		if review_trade:
+			effect = effect.trim_prefix("Learn " + e.profession + " in Crafting › Trades. ").strip_edges()
+		if effect:
+			lines.append(effect)
 	if e.get("quarry"):
 		var rewards := PackedStringArray()
 		for recipe in bag._array("recipes"):
@@ -561,24 +582,18 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 				% [intro, p.partner_id, p.partner, bill]
 			)
 		)
-	lines.append("[color=#f3ce87]In bags   /   needed[/color]\n" + ingredients(bag, e))
+	if lines.size() == 1:
+		lines.append("")
+	lines.append(materials)
+	lines.append(ingredients(bag, e))
+	if wearable and requirement:
+		lines.append(requirement)
 	if e.has("technique"):
 		lines.append(e.technique.source)
-	var review_trade := false
-	var trained := false
-	for profession in bag._array("professions"):
-		if profession.name == e.profession:
-			review_trade = profession.get("primary", false) and not profession.get("learned", true)
-			trained = not review_trade and profession.level >= e.level
-			if review_trade:
-				lines.append("[color=#ffb485]%s   ·   Not learned[/color]" % e.profession)
-			else:
-				lines.append("Your %s level    %d" % [e.profession, profession.level])
-			break
 	var local: Dictionary = bag.state.get("workshop", {})
 	var elsewhere: bool = e.station != bag.state.get("station", "")
 	if local and e.station != local.station:
-		lines.append("Visit %s in the Vale. See Here for local recipes." % e.station_name)
+		lines.append("[color=#bbcada]%s   ·   Kingfisher Vale[/color]" % e.station_name)
 	elif elsewhere:
 		if local:
 			lines.append("%s   ·   %s" % [local.room, e.station_name])
@@ -586,10 +601,11 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		else:
 			var bench: Dictionary = bag.state.get("services", {}).get(e.station, {})
 			if bench:
-				lines.append("Make this at %s." % bench.name)
+				if bench.name != e.get("station_name"):
+					lines.append("[color=#bbcada]%s[/color]" % bench.name)
 				_service(bag, bench.id, false)
-			else:
-				lines.append("Visit %s to make this recipe." % e.station_name)
+			elif e.get("station_name", "") not in bag.subtitle.text:
+				lines.append("Visit " + e.station_name)
 	if review_trade and not bag.state.combat:
 		bag._action("notebook/trade/" + e.profession, "Review trade")
 		return

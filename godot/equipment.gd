@@ -8,13 +8,13 @@ const ACTOR = preload("res://field_actor.gd")
 const HUD = preload("res://field_hud.gd")
 const STAGE = preload("res://hero_stage.gd")
 const ATLAS := preload("res://items/slots.svg")
-const INK := Color("0a121b")
-const BONE := Color("f7f1de")
-const OCHRE := Color("f3ce87")
-const EDGE := Color("555444")
-const PALE := Color("9cb8c5")
+const FRAME := preload("res://grimoire.gd")
+const INK := FRAME.INK
+const BONE := Color("f6eacf")
+const OCHRE := FRAME.GOLD
+const EDGE := FRAME.BRASS
+const PALE := Color("ddc9a6")
 const AQUA := Color("8ce1ca")
-const RUST := Color("ffb094")
 const SLOT_ART := [
 	"head",
 	"shoulders",
@@ -32,11 +32,13 @@ const SLOT_ART := [
 	"ring_2",
 	"charm"
 ]
+const ARMOR_RAIL := ["head", "neck", "shoulders", "cloak", "body", "wrists"]
+const ACCESSORY_RAIL := ["hands", "waist", "legs", "feet", "ring_1", "ring_2", "charm"]
 const ACTIONS := ["upgrade", "socket", "enchant", "rework", "salvage"]
 const LEFT := 680.0
 const HEIGHT := 502.0
 const RIGHT := 436.0
-const STUDY := Color("233946")
+const STUDY := Color("54301b")
 # Orthographic span and focal height in the neutral rig's local metres.
 const STUDY_VIEW := {
 	"head": Vector2(.91, 1.76),
@@ -85,10 +87,12 @@ var description := RichTextLabel.new()
 var equip := Button.new()
 var try_on := Button.new()
 var improve := {}
+var options := Button.new()
+var item_strip: Array[Button] = []
+var options_item := ""
 var change_kit := preload("res://packed_kit.gd").new()
 var pack := Button.new()
 var protect := Button.new()
-var tip := Label.new()
 var item_prev := Button.new()
 var item_next := Button.new()
 var member_prev := Button.new()
@@ -134,7 +138,7 @@ static func emblem(key: String) -> AtlasTexture:
 	return texture
 
 
-static func _border(bg: Color, edge: Color, rounding := 7) -> StyleBoxFlat:
+static func _border(bg: Color, edge: Color, rounding := 4) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = bg
 	box.border_color = edge
@@ -175,10 +179,10 @@ func _button(
 	b.add_theme_font_size_override("font_size", pt)
 	b.add_theme_color_override("font_color", BONE)
 	b.add_theme_color_override("font_disabled_color", PALE)
-	b.add_theme_stylebox_override("normal", _border(Color("182937"), Color("445663")))
+	b.add_theme_stylebox_override("normal", _border(Color("231b17"), EDGE))
 	b.add_theme_stylebox_override("hover", _border(STUDY, OCHRE))
-	b.add_theme_stylebox_override("pressed", _border(Color("235459"), OCHRE))
-	b.add_theme_stylebox_override("disabled", _border(INK, Color("24333e")))
+	b.add_theme_stylebox_override("pressed", _border(Color("481511"), OCHRE))
+	b.add_theme_stylebox_override("disabled", _border(INK, Color("45342b")))
 	b.text = caption
 	b.pressed.connect(callback)
 
@@ -220,33 +224,55 @@ func _build_stage() -> void:
 	studio_ambient = camera.environment.ambient_light_energy
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	backdrop.modulate = Color(.52, .61, .68, .47)
-	_put(left, backdrop, 158, 58, 364, 369)
-	var shadow := ColorRect.new()
-	shadow.color = Color("0815293b")
-	_put(left, shadow, 158, 58, 364, 369)
+	backdrop.modulate = Color(.82, .77, .72, .66)
+	_put(left, backdrop, 3, 3, LEFT - 6, HEIGHT - 6)
+	var shadow := TextureRect.new()
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.offsets = PackedFloat32Array([0., .18, .4, .6, .82, 1.])
+	fade.gradient.colors = PackedColorArray([
+		INK, Color("100e0eda"), Color("100e0e33"), Color("100e0e33"), Color("100e0eda"), INK
+	])
+	fade.fill_to = Vector2.RIGHT
+	shadow.texture = fade
+	_put(left, shadow, 3, 3, LEFT - 6, HEIGHT - 6)
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	view.texture = figures.get_texture()
 	view.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	view.gui_input.connect(_rotate)
 	zoom.tooltip_text = "Drag the hero to turn. Pinch or scroll to zoom."
 	view.visibility_changed.connect(_reset_gesture)
-	_put(left, view, 158, 59, 364, 364)
-	_label(left, stage_name, Rect2(198, 8, 284, 45), 19, OCHRE, true)
-	_label(left, summary, Rect2(155, 424, 370, 37), 16, BONE, true)
-	_button(left, appearance_button, Rect2(159, 456, 118, 36), "Appearance", stylist.open, 14)
-	_label(left, note, Rect2(278, 460, 128, 30), 13, PALE, true)
-	_button(left, change_kit, Rect2(280, 456, 123, 36), "Swap kit", _review.bind("kit"), 14)
-	_button(left, zoom, Rect2(406, 456, 112, 36), "Zoom in", _zoom)
-	_button(left, member_prev, Rect2(156, 9, 42, 43), "‹", _member.bind(-1), 26)
-	_button(left, member_next, Rect2(482, 9, 42, 43), "›", _member.bind(1), 26)
-	_button(left, storage, Rect2(534, 435, 136, 54), "Bags & vault", _packs)
+	_put(left, view, 119, 2, 442, 442)
+	_label(left, stage_name, Rect2(162, 7, 356, 42), 20, OCHRE, true)
+	FRAME.FOLIO.heading(stage_name)
+	stage_name.add_theme_stylebox_override("normal", _border(Color("140f0ee8"), EDGE))
+	_label(left, summary, Rect2(154, 396, 372, 33), 16, BONE, true)
+	summary.add_theme_stylebox_override("normal", _border(Color("140f0ee8"), EDGE))
+	_button(left, member_prev, Rect2(111, 7, 44, 42), "‹", _member.bind(-1), 26)
+	_button(left, member_next, Rect2(525, 7, 44, 42), "›", _member.bind(1), 26)
+	_button(left, appearance_button, Rect2(101, 439, 146, 46), "Appearance", stylist.open)
+	_label(left, note, Rect2(419, 346, 176, 40), 14, PALE, true)
+	_button(left, change_kit, Rect2(83, 346, 144, 46), "Swap kit", _review.bind("kit"))
+	_button(left, zoom, Rect2(433, 439, 146, 46), "Zoom in", _zoom)
+	_button(left, storage, Rect2(15, 429, 60, 60), "", _packs)
+	storage.icon = HUD.ART.bag
+	storage.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	storage.expand_icon = true
+	storage.accessibility_name = "Bags and vault"
+	storage.tooltip_text = "Bags and vault"
 
 
 func _build_details() -> void:
 	_button(right, item_prev, Rect2(16, 14, 44, 40), "‹", _step.bind(-1), 25)
 	_button(right, item_next, Rect2(376, 14, 44, 40), "›", _step.bind(1), 25)
-	_label(right, position_label, Rect2(61, 14, 314, 40), 16, PALE, true)
+	_label(right, position_label, Rect2(61, 14, 314, 40), 20, OCHRE, true)
+	for index in 5:
+		var button := Button.new()
+		_button(right, button, Rect2(0, 62, 54, 54), "", _choose_item.bind(button))
+		button.expand_icon = true
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.hide()
+		item_strip.append(button)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_put(right, art, 18, 69, 68, 68)
@@ -261,7 +287,7 @@ func _build_details() -> void:
 	description.add_theme_constant_override("line_separation", 3)
 	_button(right, try_on, Rect2(17, 307, 197, 44), "Try on", _preview)
 	_button(right, equip, Rect2(222, 307, 197, 44), "Equip", _equip)
-	equip.add_theme_stylebox_override("normal", _border(Color("1d534e"), OCHRE))
+	equip.add_theme_stylebox_override("normal", _border(Color("76231b"), OCHRE))
 	for i in ACTIONS.size():
 		var b := Button.new()
 		var action: String = ACTIONS[i]
@@ -272,13 +298,46 @@ func _build_details() -> void:
 	_button(right, pack, Rect2(17, 429, 260, 44), "", _pack, 16)
 	_button(right, protect, Rect2(286, 429, 133, 44), "Lock", _protect)
 	protect.tooltip_text = "Prevent sale and salvage. Equipping and improving still work."
-	_label(right, tip, Rect2(20, 416, 396, 76), 15, PALE, true)
-	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(right, options, Rect2(17, 429, 402, 44), "Item options", _toggle_options)
+	options.tooltip_text = "Manage storage, upgrades and salvage."
+
+
+func _toggle_options() -> void:
+	options_item = "" if options_item else picked
+	_detail()
+
+
+func _choose_item(button: Button) -> void:
+	_cancel()
+	picked = button.get_meta("gear_id")
+	compare = false
+	refresh(state)
+
+
+func _show_choices() -> void:
+	var count := mini(choices.size(), item_strip.size())
+	var start := clampi(choices.find(inspected) - count / 2, 0, choices.size() - count)
+	for index in item_strip.size():
+		var button := item_strip[index]
+		button.visible = count > 1 and index < count
+		if not button.visible:
+			continue
+		var candidate: Dictionary = choices[start + index]
+		button.position.x = (RIGHT - count * 62.) / 2 + 4 + index * 62
+		button.set_meta("gear_id", candidate.id)
+		button.icon = HUD.RELICS.gear_icon(candidate, emblem(slot))
+		button.tooltip_text = candidate.name + ("   ·   Worn" if candidate.equipped else "")
+		button.accessibility_name = button.tooltip_text
+		var selected: bool = candidate.id == picked
+		var border := OCHRE if selected else Color(HUD.RARITY.get(candidate.rarity, "6d5336"))
+		var style := _border(STUDY if selected else INK, border)
+		style.set_border_width_all(3 if selected else 1)
+		button.add_theme_stylebox_override("normal", style)
 
 
 func _build_confirm() -> void:
 	_put(right, modal, 1, 1, 434, 500)
-	modal.add_theme_stylebox_override("panel", _border(Color("101e2b"), OCHRE))
+	modal.add_theme_stylebox_override("panel", _border(Color("211912"), OCHRE))
 	_label(modal, confirm_title, Rect2(25, 26, 384, 85), 23, OCHRE, true)
 	confirm_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_put(modal, terms_scroll, 22, 114, 390, 195)
@@ -290,7 +349,7 @@ func _build_confirm() -> void:
 	_button(modal, cycle, Rect2(22, 316, 388, 48), "", _next_affix)
 	_button(modal, back, Rect2(22, 385, 186, 54), "Back", _cancel)
 	_button(modal, confirm, Rect2(224, 385, 186, 54), "Confirm", _commit)
-	confirm.add_theme_stylebox_override("normal", _border(Color("1d534e"), OCHRE))
+	confirm.add_theme_stylebox_override("normal", _border(Color("76231b"), OCHRE))
 	modal.hide()
 
 
@@ -316,6 +375,8 @@ func dismiss_panel() -> bool:
 		stylist.cancel()
 	elif personal.visible:
 		personal.hide()
+	elif options_item:
+		_toggle_options()
 	else:
 		return false
 	return true
@@ -330,7 +391,7 @@ func navigation() -> Array:
 	if busy.visible:
 		return [member_prev, member_next]
 	return (
-		[try_on, equip, protect, pack] + improve.values()
+		[try_on, equip, protect, options, pack] + improve.values() + item_strip
 		+ [item_prev, item_next, member_prev, member_next, zoom, appearance_button, change_kit, storage]
 		+ plates.values()
 	)
@@ -345,6 +406,9 @@ func _visibility() -> void:
 	set_process(active)
 	set_process_input(active)
 	if not active:
+		if options_item:
+			options_item = ""
+			_last_kit = []
 		personal.hide()
 		stylist.cancel()
 		_cancel()
@@ -549,29 +613,30 @@ func _spawn() -> void:
 
 
 func _make_slots() -> void:
-	for i in state.gear_slots.size():
-		var info: Dictionary = state.gear_slots[i]
+	for info in state.gear_slots:
 		var key: String = info.id
+		var anchor := Vector2(275 if key == "main_hand" else 345, 433)
+		var on_right := ACCESSORY_RAIL.has(key)
+		var rail := ACCESSORY_RAIL if on_right else ARMOR_RAIL
+		if rail.has(key):
+			anchor = Vector2(605 if on_right else 15, 12 + rail.find(key) * 69)
 		var box := Button.new()
-		_button(
-			left,
-			box,
-			Rect2(10 if i < 8 else 534, 10 + (i % 8) * 61, 136, 54),
-			"",
-			_select.bind(key)
-		)
+		_button(left, box, Rect2(anchor, Vector2(60, 60)), "", _select.bind(key))
 		var icon := TextureRect.new()
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.texture = emblem(key)
-		_put(box, icon, 4, 9, 35, 35)
-		var label := Label.new()
-		_label(box, label, Rect2(42, 3, 92, 25), 15, BONE)
-		label.text = info.name
-		var status := Label.new()
-		_label(box, status, Rect2(42, 27, 92, 20), 13, PALE)
+		_put(box, icon, 5, 5, 50, 50)
+		var tag := Control.new()
+		_put(box, tag, 38, 0, 22, 22)
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.draw.connect(_upgrade_marker.bind(tag))
 		plates[key] = box
 		slot_names[key] = info.name
+
+
+func _upgrade_marker(tag: Control) -> void:
+	tag.draw_circle(Vector2(11, 11), 11., INK, true, -1., true)
+	tag.draw_colored_polygon(PackedVector2Array([Vector2(4, 15), Vector2(11, 5), Vector2(18, 15)]), AQUA)
 
 
 func _packs() -> void:
@@ -922,6 +987,8 @@ func refresh(snapshot: Dictionary) -> void:
 	if inspected.is_empty() and choices:
 		inspected = worn.get(slot, choices[0])
 	picked = inspected.get("id", "")
+	if picked != options_item or _last_kit.is_empty():
+		options_item = ""
 	if picked != previous:
 		compare = false
 		_cancel()
@@ -931,7 +998,7 @@ func refresh(snapshot: Dictionary) -> void:
 	if stylist.visible:
 		change_kit.hide()
 	personal.refresh()
-	note.visible = not change_kit.visible
+	note.visible = compare or not closeup
 	if prompt and (quote != _terms() or (prompt == "release" and not _reserve(inspected))):
 		_cancel()
 	if prompt and prompt != "kit":
@@ -982,6 +1049,7 @@ func _show_gear() -> void:
 		% [current.level, current.power, current.armor, current.armor_type]
 	)
 	note.text = "Preview only" if compare else "Drag to rotate"
+	note.add_theme_stylebox_override("normal", _border(Color("140f0ee8"), EDGE))
 	note.add_theme_color_override("font_color", AQUA if compare else PALE)
 	if reserve:
 		stage_name.text = "%s  ·  %s  ·  Lv %d" % [current.name, current.class_name, current.level]
@@ -989,8 +1057,10 @@ func _show_gear() -> void:
 			"Reserve gear   ·   Pwr +%d   Arm +%d   Mana +%d"
 			% [current.power, current.armor, members[who].locker.mana]
 		)
-	member_prev.disabled = members.size() == 1
-	member_next.disabled = member_prev.disabled
+	member_prev.visible = members.size() > 1
+	member_next.visible = member_prev.visible
+	member_prev.disabled = not member_prev.visible
+	member_next.disabled = not member_next.visible
 
 
 func _starter_model(key: String) -> String:
@@ -1002,26 +1072,26 @@ func _starter_model(key: String) -> String:
 func _draw_slots() -> void:
 	for key in plates:
 		var box: Button = plates[key]
-		var entry: Dictionary = worn.get(key, {})
+		var previewing: bool = compare and key == slot
+		var entry: Dictionary = inspected if previewing else worn.get(key, {})
 		var base := _starter_model(key)
 		var rank: String = entry.get("rarity", "")
-		var tint := Color(HUD.RARITY.get(rank, "eadcb8" if base else "879aa8"))
-		var edge := OCHRE if key == slot else tint.darkened(.3) if entry else Color("364652")
-		box.add_theme_stylebox_override(
-			"normal", _border(STUDY if key == slot else Color("111e2a"), edge)
-		)
-		if key in ["body", "main_hand", "off_hand", "charm"]:
-			var fallback := HUD.RELICS.starter_icon(base, emblem(key))
-			box.get_child(0).texture = HUD.RELICS.gear_icon(entry, fallback)
-		box.get_child(0).modulate = Color.WHITE if entry or base else Color("9dbbccb4")
-		box.get_child(2).text = rank.capitalize() if rank else base if base else "Empty"
-		box.get_child(2).add_theme_color_override("font_color", tint)
-		box.tooltip_text = entry.get("name", base if base else slot_names[key])
+		var tint := Color(HUD.RARITY.get(rank, "baa170" if base else "6d5336"))
+		var edge := AQUA if previewing else OCHRE if key == slot else tint
+		var frame := _border(STUDY if key == slot else INK, edge, 5)
+		frame.set_border_width_all(3 if key == slot else 2 if entry else 1)
+		box.add_theme_stylebox_override("normal", frame)
+		var fallback := HUD.RELICS.starter_icon(base, emblem(key))
+		box.get_child(0).texture = HUD.RELICS.gear_icon(entry, fallback)
+		box.get_child(0).modulate = Color.WHITE if entry or base else Color("dfcaac90")
+		box.get_child(1).visible = upgrades.has(key)
+		var item_name: String = entry.get("name", base + " (Starter)" if base else "Empty")
+		box.tooltip_text = slot_names[key] + "   ·   " + item_name
+		if entry:
+			box.tooltip_text += "\n" + rank.capitalize() + "   ·   " + "   ".join(base_stats(entry))
 		if upgrades.has(key):
-			box.get_child(2).text = "Upgrade"
-			box.get_child(2).add_theme_color_override("font_color", AQUA)
 			box.tooltip_text += "\nInspect upgrade · " + upgrades[key].name
-		box.accessibility_name = slot_names[key] + ". " + box.tooltip_text
+		box.accessibility_name = box.tooltip_text
 
 
 func _can_preview() -> bool:
@@ -1035,15 +1105,34 @@ func _can_preview() -> bool:
 
 
 func _detail() -> void:
+	var options_open := not options_item.is_empty()
 	var empty := inspected.is_empty()
 	item_prev.disabled = choices.size() < 2
 	item_next.disabled = item_prev.disabled
+	item_prev.visible = not item_prev.disabled
+	item_next.visible = item_prev.visible
+	_show_choices()
+	var offset := 62 if choices.size() > 1 else 12
+	art.position.y = 69 + offset
+	name_label.position.y = 58 + offset
+	subtitle.position.y = 117 + offset
+	description.position.y = 155 + offset
+	options.visible = not empty
+	options.text = "Back to item" if options_open else "Item options"
+	options.position.y = 440 if options_open else 429
+	options.size.x = 402 if options_open else 260
+	var action_y := 309 if options_open else 374
+	equip.position.y = action_y
+	try_on.position.y = action_y
+	description.size.y = action_y - description.position.y - 12
+	pack.position.y = 386
+	protect.position.y = 386 if options_open else 429
+
 	position_label.text = slot_names.get(slot, slot.capitalize())
-	if choices:
+	if choices.size() > 1:
 		position_label.text += "    ·    %d / %d" % [choices.find(inspected) + 1, choices.size()]
 	var lines := PackedStringArray()
 	art.texture = HUD.RELICS.gear_icon(inspected, emblem(slot))
-	tip.add_theme_color_override("font_color", PALE)
 	art.modulate = Color.WHITE
 	pack.visible = (
 		inspected.get("equipped", false)
@@ -1055,10 +1144,9 @@ func _detail() -> void:
 			and inspected.role == current.role
 		)
 	)
-	tip.visible = not pack.visible
+	pack.visible = pack.visible and options_open
 	protect.visible = not empty
 	protect.text = "Unlock" if inspected.get("locked") else "Lock"
-	tip.size.x = 396 if empty else 254
 	if pack.visible:
 		var packed := inspected.has("pack_id")
 		pack.text = ("Return to company bags" if packed else "Store in %s’s pack" % current.name)
@@ -1071,33 +1159,36 @@ func _detail() -> void:
 		if pack.disabled:
 			pack.text = "Company bag full" if packed else "Personal pack full"
 			pack.tooltip_text = "Open Bags & vault to expand, mail at a merchant or store gear at a kingdom vault."
-	try_on.visible = not empty
+	try_on.visible = not empty and _can_preview() and not options_open
+	equip.visible = not options_open
 	equip.disabled = false
-	equip.position.x = 17 if empty else 222
-	equip.size.x = 402 if empty else 197
+	equip.position.x = 222 if try_on.visible else 17
+	equip.size.x = 197 if try_on.visible else 402
 	name_label.add_theme_color_override("font_color", OCHRE)
+	var shown: Array[Button] = []
 	for verb in improve:
 		var b: Button = improve[verb]
 		var hint: String = inspected.get(verb + "_hint", "")
 		if verb == "rework" and inspected.get("affix") and state.get("rework"):
 			hint = "Replace this affix at a forge or workbench. Compare costs and bonuses."
-		b.visible = not hint.is_empty()
+		b.visible = options_open and not hint.is_empty()
+		if b.visible:
+			shown.append(b)
 		b.tooltip_text = hint + "\n" + inspected.get(verb + "_blocked", "")
+	for index in shown.size():
+		var width := 406. / shown.size()
+		shown[index].position = Vector2(17 + index * width, 331)
+		shown[index].size.x = width - 4
 	if empty:
 		var starter := _starter_model(slot)
 		art.texture = HUD.RELICS.starter_icon(starter, emblem(slot))
 		name_label.text = starter + "  ·  Starter" if starter else "Empty slot"
 		subtitle.text = current.class_name + "   ·   " + current.role
 		if starter:
-			lines.append("Starter gear is cosmetic. Equipped items replace it and add attributes.")
-		lines.append(
-			(
-				"Find %s gear or craft it at a station. Select a slot to inspect matching pieces."
-				% current.role
-			)
-		)
+			lines.append("This is part of your starting outfit. Equip an item here to gain attributes.")
+		else:
+			lines.append("You have no matching gear for this slot.")
 		equip.text = "Browse recipes"
-		tip.text = "Gear stays with its owner when they leave the active party."
 	else:
 		var item := inspected
 		var tint := Color(HUD.RARITY.get(item.rarity, "eee5d0"))
@@ -1134,7 +1225,7 @@ func _detail() -> void:
 			if worn.has(slot):
 				var replaced: Dictionary = worn[slot]
 				var suffix := " +%d" % replaced.upgrade if replaced.get("upgrade") else ""
-				lines.append("[color=#9cb8c5]Replaces   " + replaced.name + suffix + "[/color]")
+				lines.append("[color=#ddc9a6]Replaces   " + replaced.name + suffix + "[/color]")
 		if item.get("attribute_hint"):
 			lines.append(item.attribute_hint)
 		if item.has("pack_id"):
@@ -1160,10 +1251,8 @@ func _detail() -> void:
 		if (item.equipped or _reserve(item)) and personal.full("company"):
 			equip.disabled = true
 			equip.text = "Bag full"
-		tip.text = item.get("requirement", "")
-		if not tip.text:
-			tip.text = "Select an improvement to review its cost and requirements."
-		tip.add_theme_color_override("font_color", RUST if item.get("requirement") else PALE)
+		if item.get("requirement") and not item.has("pack_id"):
+			lines.insert(0, "[color=#ffb094]" + item.requirement + "[/color]")
 	var text := "\n".join(lines)
 	if description.text != text:
 		description.text = text

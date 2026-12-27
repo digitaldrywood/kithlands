@@ -2519,7 +2519,7 @@ for (const [hero, skill] of subjects) {
               (s) => s.solo_locked && !s.reason.includes("Recruit"),
             ),
         );
-        await page.keyboard.press("c");
+        await page.keyboard.press("o");
         await page.waitForTimeout(500);
         await page.mouse.click(391, 138);
         await shot("solo-powers");

@@ -481,7 +481,7 @@ try {
       } else {
         await choose(216, 61);
         await checkBook("rook", "book-rook");
-        await page.keyboard.press("c");
+        await page.keyboard.press("o");
         await checkBook("", "party-rook");
         await page.keyboard.press("p");
         await checkBook("rook", "return-rook");
@@ -517,7 +517,7 @@ try {
     assert.equal(start.choices.length, 54);
     assert.equal(start.trees.length, 3);
     assert(start.at_camp && start.available >= 7);
-    await page.keyboard.press("c");
+    await page.keyboard.press("o");
     await shot("party");
     await choose(884, 642);
     await shot("open");

@@ -217,7 +217,7 @@ When you start a companion’s homeland, combat XP and the guardian rescue train
    after combat to continue. Moving elsewhere or recalling cancels the trip.
    Loose resources still require you to find them again.
    F uses the first nearby action. Click
-   a plant, planting bed, ore or fishing ripple to interact directly. Open B for the bag and C for the company.
+   a plant, planting bed, ore or fishing ripple to interact directly. Press C or I for Character. Pick a slot to compare gear, then choose Try on or Equip. Drag the hero to rotate. Press B for Bags, right-click gear to equip or remove it, and use Organize for sorting and loot preferences. O opens Party.
 5. Gather mint, plant flax and return when it ripens. Use K to review
    recipes. Choose Trades to browse the recipes of a trade. Follow a
    Recipe link to make an ingredient, then click the previous recipe title to

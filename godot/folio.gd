@@ -28,10 +28,12 @@ static func heading(title: Label, scaled := false) -> void:
 	title.add_theme_font_override("font", display)
 
 
-static func decorate(book: Control, margin := 0.0) -> void:
+static func decorate(book: Control, margin := 0.0, leather := false) -> void:
 	var wash := GradientTexture2D.new()
 	wash.gradient = Gradient.new()
 	wash.gradient.colors = PackedColorArray([Color("304451"), Color("121e29"), DEEP])
+	if leather:
+		wash.gradient.colors = PackedColorArray([Color("412d20"), Color("261b15"), Color("191310")])
 	wash.gradient.offsets = PackedFloat32Array([0, 0.45, 1])
 	wash.fill_to = Vector2.DOWN
 	book.draw.connect(_draw_binding.bind(book, wash, margin))

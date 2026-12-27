@@ -80,7 +80,7 @@ func _ready() -> void:
 		add_child(b)
 	button(books, "Spellbook   P")
 	button(gifts, "Talents   N")
-	button(party, "Party   C")
+	button(party, "Party   O")
 	button(close, "×")
 	close.accessibility_name = "Close"
 	close.add_theme_font_size_override("font_size", 26)

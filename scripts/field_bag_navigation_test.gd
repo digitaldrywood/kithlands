@@ -35,7 +35,7 @@ func _run() -> void:
 	check(gate.accessibility_description.contains("adjacent"), "Describe gate action")
 	bag.ordered.connect(func(id: String): commands.append(id))
 	var items := []
-	for i in 8:
+	for i in 24:
 		items.append({
 			"id": "ore%d" % i, "name": "Ore %d" % i, "icon": "gem", "quantity": 3,
 			"slot": "", "description": "", "value": 1, "equipped": false
@@ -47,7 +47,7 @@ func _run() -> void:
 	bag.show_page("bag")
 	await process_frame
 	await key(KEY_TAB)
-	check(root.gui_get_focus_owner() == bag.filters.get_child(0), "Tab enters Bags")
+	check(bag.bag_category.has_focus(), "Tab enters Bags")
 	await key(KEY_TAB, true)
 	check(root.gui_get_focus_owner() == bag.close_button, "Reverse Tab stays inside Bags")
 	await key(KEY_TAB, true)
@@ -59,12 +59,19 @@ func _run() -> void:
 	check(not bag.expanded_navigation and bag.visible, "Escape returns to inventory")
 	await key(KEY_TAB)
 	await key(KEY_TAB)
+	check(bag.bag_category.has_focus(), "Return to item filters")
+	await key(KEY_RIGHT)
+	await key(KEY_RIGHT)
+	check(bag.category == 2 and bag.bag_category.selected == 2, "Arrow keys activate Goods filter")
+	check(bag.list.columns == 7 and bag.list.get_child_count() == 24, "Seven-column inventory")
 	await key(KEY_TAB)
 	await key(KEY_TAB)
 	await key(KEY_ENTER)
-	check(bag.category == 2, "Enter activates Goods filter")
+	check(bag.auto_pack.visible and not bag.sort_mode.visible, "Organize reveals bag tools")
+	await key(KEY_ENTER)
+	check(not bag.auto_pack.visible and bag.sort_mode.visible, "Done hides bag tools")
 	var last := bag.list.get_child(-1)
-	for i in 12:
+	for i in 30:
 		await key(KEY_TAB)
 		if root.gui_get_focus_owner() == last:
 			break

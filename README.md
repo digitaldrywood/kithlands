@@ -36,7 +36,7 @@ Every five points in a tree opens another row. Follow the arrows and check the r
 
 At camp, [Reset talents](docs/proofs/expedition-keystone-VlHwBSWe/reset.webp) returns the points and clears the technique for the selected build. Check the price before you confirm. Each hero pays 1 gold the first time, then 5, then 10, then another 5 per reset up to 50. The next fee drops by 5 for every 30 days without a reset until it reaches 10. The introductory prices never increase while you wait.
 
-Press **C** for [Party](docs/proofs/expedition-talent-ranks-2O6DlgRi/trained-party.webp). Each learned bonus works automatically when its conditions apply. Click its name to inspect the rank. The portrait selection stays with you across Party, Talents and Spells. Outside camp, use the [map button](docs/proofs/expedition-talent-ranks-2O6DlgRi/map.webp) to find the closest known rest or recruitment site on the current map.
+Press **C** or **I** for Character, **B** for Bags, **K** for Crafting and **O** for [Party](docs/proofs/expedition-talent-ranks-2O6DlgRi/trained-party.webp). Each learned bonus works automatically when its conditions apply. Click its name to inspect the rank. The portrait selection stays with you across Party, Talents and Spells. Outside camp, use the [map button](docs/proofs/expedition-talent-ranks-2O6DlgRi/map.webp) to find the closest known rest or recruitment site on the current map.
 
 To see ranged attacks, launch **Range drill.command** and stand still.
 Alden and the Copper Thief start 5.4 metres apart. Press **F8** or tap
@@ -160,7 +160,7 @@ Choose where to play.
 
 - **Mac window** — Run `./scripts/expedition.command mac`. The first run
    takes longer while Godot prepares the art. Close the window to stop.
-- **Mac app** — Install the matching Godot macOS export template and Apple command line tools. Run `./scripts/expedition.command app` and open `client/tmp/expedition-18768/Kithlands.app` in Finder. To check it without opening a window, run `client/tmp/expedition-18768/Kithlands.app/Contents/MacOS/Kithlands --headless`. The check makes a hero, enters the world, reloads the save and deletes its temporary adventure. Add `--origin=alden --class=chain` to test a Pine Hunter. Each hero’s `paths` in `shared/field_roster.json` lists their class IDs.
+- **Mac app** — Install the matching Godot macOS export template and Apple command line tools. Run `./scripts/expedition.command app` and open `client/tmp/expedition-18768/Kithlands.app` in Finder. Mac and browser builds default to High graphics. F9 lets you choose another preset and keeps your saved preference. To check it without opening a window, run `client/tmp/expedition-18768/Kithlands.app/Contents/MacOS/Kithlands --headless`. The check makes a hero, enters the world, reloads the save and deletes its temporary adventure. Add `--origin=alden --class=chain` to test a Pine Hunter. Each hero’s `paths` in `shared/field_roster.json` lists their class IDs.
 - **Browser** — For this option, install the matching Godot web export
    templates. Run `./scripts/expedition.command web` and open
    [the game](http://127.0.0.1:18772/) in a WebGL 2 browser. Leave Terminal

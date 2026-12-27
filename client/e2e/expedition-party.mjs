@@ -202,6 +202,7 @@ try {
     await page.mouse.click(x, y);
     await snapshot();
   }
+  const openPacks = () => click(115, 604);
   async function enter() {
     // A previous adventure can still send a step during navigation. Wait
     // for the new document before listening for its first inventory frame.
@@ -283,7 +284,37 @@ try {
       JSON.stringify({ Music: 37, action_0: 1, action_1: 0, map_party: 0 }),
     );
   }
-  if (trainer) {
+  if (process.argv.includes("--wardrobe")) {
+    const wearing = (f) =>
+      f.inventory?.find((g) => g.slot === "head" && g.equipped);
+    assert(!wearing(start));
+    await page.keyboard.press("c");
+    await shot("character");
+    await click(115, 183);
+    await shot("head");
+    await click(888, 541);
+    await shot("try");
+    assert(!wearing(await prepare(1, "")));
+    const equipped = snapshot(wearing);
+    await page.mouse.click(1095, 541);
+    const piece = wearing(await equipped);
+    await page.waitForTimeout(600);
+    await shot("wear");
+    await page.keyboard.press("b");
+    await shot("bags");
+    const remove = snapshot((f) => f.inventory && !wearing(f));
+    await page.mouse.click(783, 176, { button: "right" });
+    await remove;
+    await shot("remove");
+    await page.keyboard.press("k");
+    await shot("craft");
+    await page.keyboard.press("o");
+    await shot("party");
+    await page.keyboard.press("i");
+    await shot("inspect");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Preview, equip and remove", piece.name);
+  } else if (trainer) {
     assert.equal(start.sky.place, trainer);
     assert(start.sky.instructor.can);
     await page.waitForTimeout(900);
@@ -341,7 +372,7 @@ try {
     await hover("music-button", 703, 428);
     await hover("music-slider", 849, 428);
     await close();
-    await page.keyboard.press("c");
+    await page.keyboard.press("o");
     await snapshot();
     await click(886, 61);
     await hover("talent", 217, 199);
@@ -361,7 +392,7 @@ try {
   } else if (supplies) {
     await page.keyboard.press("i");
     await shot("bench");
-    await click(677, 610);
+    await openPacks();
     const frame = await snapshot((f) => f.storage?.fitting === "alden");
     const { next, capacity } = frame.storage.packs.alden;
     assert.match(next.warning, /Cloth for the ferryman/);
@@ -835,7 +866,7 @@ try {
     assert.equal(packs.alden.used, 1);
     await page.keyboard.press("i");
     await shot("equipment");
-    await click(677, 610);
+    await openPacks();
     await click(1043, 260);
     await shot("two-spares");
     await click(841, 610);
@@ -871,7 +902,7 @@ try {
     assert(!start.party.some((hero) => hero.hero_id === "brin"));
     await page.keyboard.press("i");
     await shot("equipped");
-    await click(677, 610);
+    await openPacks();
     await click(1043, 260);
     await shot("loose");
     await click(841, 610);
@@ -887,7 +918,7 @@ try {
     // Open the reserve's personal pack in the live fitting room too.
     await page.keyboard.press("i");
     await shot("reloaded");
-    await click(677, 610);
+    await openPacks();
     await click(937, 260);
     await click(935, 210);
     await shot("picker");
@@ -922,7 +953,7 @@ try {
     await shot("trail");
     await page.keyboard.press("i");
     await shot("trail-gear");
-    await click(677, 610);
+    await openPacks();
     await click(1043, 260);
     await shot("trail-bag");
     await click(841, 610);
@@ -970,7 +1001,9 @@ try {
     await snapshot();
     await page.keyboard.press("Escape");
     await page.keyboard.press("b");
+    const toggleOrganize = () => click(1177, 97);
     await shot("supplies");
+    await toggleOrganize();
     for (const enabled of [true, false]) {
       const routed = snapshot((f) => !!f.storage?.route_loot === enabled);
       await click(916, 99);
@@ -978,6 +1011,7 @@ try {
       assert.equal(current.storage.packs.company.used, 2);
       await shot(enabled ? "packs-first" : "bag-first");
     }
+    await toggleOrganize();
     for (const mode of [
       "newest",
       "name",
@@ -987,11 +1021,22 @@ try {
       "auto",
     ]) {
       const applied = snapshot((f) => f.storage?.bag_order === mode);
-      await click(1168, 99);
+      await click(1009, 97);
       await applied;
       await shot("sort-" + mode);
     }
-    await click(900, 356);
+    const selectMint = async (frame) => {
+      const items = [...frame.inventory];
+      const last = items.findIndex((item) => item.id === frame.last_loot_gear);
+      if (last > 0) items.unshift(...items.splice(last, 1));
+      const cell = items.findIndex((item) => item.id === "mint");
+      assert(cell >= 0 && cell < 21);
+      await click(784 + (cell % 7) * 70, 166 + Math.floor(cell / 7) * 69);
+    };
+    const newest = snapshot((f) => f.storage?.bag_order === "newest");
+    await click(1009, 97);
+    await newest;
+    await selectMint(start);
     await shot("shelf-auto");
     await click(980, 613);
     await shot("shelf-choices");
@@ -999,13 +1044,10 @@ try {
     await click(850, 693);
     await assigned;
     await shot("shelf-weaving");
-    const newest = snapshot((f) => f.storage?.bag_order === "newest");
-    await click(1168, 99);
-    await newest;
     await page.keyboard.press("Escape");
     await page.keyboard.press("i");
     await shot("worn");
-    await click(677, 610);
+    await openPacks();
     await shot("packs");
     const chooseFilter = async (id) => {
       await click(937, 260);
@@ -1046,6 +1088,7 @@ try {
     await chooseFilter("armor");
     await page.keyboard.press("Escape");
     await page.keyboard.press("b");
+    await toggleOrganize();
     await shot("before-auto-pack");
     const moved = snapshot(
       (f) => f.storage?.packs?.alden?.used === 1 && !!f.inventory,
@@ -1058,6 +1101,7 @@ try {
     await shot("packed");
     await click(1032, 99);
     await shot("packed-twice");
+    await toggleOrganize();
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 840, height: 1020 });
     await snapshot();
@@ -1073,6 +1117,7 @@ try {
     await shot("sort-reloaded");
     await page.setViewportSize({ width: 1280, height: 720 });
     await snapshot();
+    await selectMint(back);
     await click(980, 613);
     await shot("shelf-reset-menu");
     const resetShelf = snapshot((f) => f.storage && !f.storage.shelves?.mint);
@@ -1110,7 +1155,7 @@ try {
     await shot("tank-resumed");
     assert.deepEqual(errors, []);
   } else if (process.argv.includes("--powers")) {
-    await page.keyboard.press("c");
+    await page.keyboard.press("o");
     await click(391, 138);
     await shot("powers");
     await page.touchscreen.tap(310, 448);

@@ -299,7 +299,7 @@ try {
     );
     await click(952, 582);
     await shot("after-weaving");
-    await click(777, 396);
+    await click(775, 427);
     await shot("growing");
     await click(860, 580);
     for (const n of [1, 2]) {

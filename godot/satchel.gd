@@ -14,8 +14,8 @@ signal locate_service(site_id: String)
 signal locate_clue(site: Dictionary)
 
 const MENU_KEYS := {
-	KEY_B: "bag", KEY_I: "equipment", KEY_K: "craft",
-	KEY_C: "party", KEY_P: "spellbook", KEY_N: "talents", KEY_R: "roster", KEY_J: "quests"
+	KEY_B: "bag", KEY_C: "equipment", KEY_I: "equipment", KEY_K: "craft",
+	KEY_O: "party", KEY_P: "spellbook", KEY_N: "talents", KEY_R: "roster", KEY_J: "quests"
 }
 const Folio := preload("res://folio.gd")
 const FELLOW := preload("res://field_fellow.gd")
@@ -36,6 +36,10 @@ const Equipment := preload("res://equipment.gd")
 var equipment := Equipment.new()
 var tracking := Button.new()
 var finds := preload("res://field_finds.gd").new()
+var bag_category := OptionButton.new()
+var organize := Button.new()
+var organizing := false
+var cell_empty := _plate(Color("100c0ae0"), Color("4a3829"), 5)
 var sort_mode := Button.new()
 var auto_pack := Button.new()
 var loot_route := Button.new()
@@ -129,8 +133,8 @@ var items: Dictionary = {}
 func _ready() -> void:
 	layer = 20
 	hide()
-	resting = _plate(Color("17232e"), Color("36434b"))
-	highlight = _plate(Color("214345"), GOLD)
+	resting = _plate(Color("231b17"), Color("694d32"))
+	highlight = _plate(Color("75231a"), GOLD)
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color("03070ca3")
@@ -156,7 +160,7 @@ func _ready() -> void:
 	craft_search.add_theme_font_size_override("font_size", 17)
 	craft_search.add_theme_color_override("font_color", PAPER)
 	craft_search.add_theme_color_override("caret_color", GOLD)
-	var search_box := _plate(Color("0b1622"), BRASS)
+	var search_box := _plate(Color("130f0c"), BRASS)
 	search_box.content_margin_left = 10
 	search_box.content_margin_right = 10
 	craft_search.add_theme_stylebox_override("normal", search_box)
@@ -180,6 +184,20 @@ func _ready() -> void:
 	)
 	_setup_bag_help()
 	_setup_capacity()
+	list.draw.connect(_draw_cells)
+	frame.add_child(bag_category)
+	_button(bag_category, "", func(): pass)
+	bag_category.focus_mode = Control.FOCUS_ALL
+	for label in FILTERS.bag:
+		bag_category.add_item("All items" if label == "All" else label)
+	bag_category.item_selected.connect(_filter)
+	bag_category.get_popup().add_theme_constant_override("v_separation", 18)
+	bag_category.get_popup().add_theme_stylebox_override("panel", _plate(DEEP, BRASS))
+	bag_category.get_popup().add_theme_color_override("font_color", PAPER)
+	bag_category.tooltip_text = "Filter items   ·   Left or right to switch"
+	frame.add_child(organize)
+	_button(organize, "Organize", _organize)
+	organize.focus_mode = Control.FOCUS_ALL
 	frame.add_child(sort_mode)
 	_button(sort_mode, "Auto · by use", _sort)
 	sort_mode.tooltip_text = "Change how the list is sorted. Items stay in their bags."
@@ -193,7 +211,7 @@ func _ready() -> void:
 	frame.add_child(loot_route)
 	_button(loot_route, "Bag first", _toggle_route)
 	loot_route.tooltip_text = "Switch where new gear goes first. Only active heroes receive drops."
-	Folio.decorate(frame)
+	Folio.decorate(frame, 0., true)
 	Folio.heading(title)
 	_label(title, 25, GOLD)
 	_label(coins, 19, GOLD)
@@ -212,6 +230,7 @@ func _ready() -> void:
 	_button(close_button, "×", handle_escape)
 	close_button.add_theme_font_size_override("font_size", 27)
 	close_button.tooltip_text = "Close  [Esc]"
+	close_button.add_theme_stylebox_override("normal", _plate(Color("601c17"), BRASS, 18))
 	for id in PAGES:
 		var b := Button.new()
 		_button(b, PAGES[id], show_page.bind(id))
@@ -236,7 +255,7 @@ func _ready() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("h_separation", 6)
 	list.add_theme_constant_override("v_separation", 5)
-	details.add_theme_stylebox_override("panel", _plate(Color("0c121a"), BRASS))
+	details.add_theme_stylebox_override("panel", _plate(Color("100e0e"), BRASS))
 	panorama.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	panorama.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panorama.draw.connect(_draw_landscape)
@@ -284,7 +303,7 @@ func _ready() -> void:
 	shelf.hide()
 	shelf.add_theme_font_size_override("font_size", 17)
 	shelf.add_theme_color_override("font_color", PAPER)
-	var shelf_plate := _plate(Color("214345"), GOLD)
+	var shelf_plate := _plate(Color("75231a"), GOLD)
 	shelf_plate.content_margin_left = 14
 	shelf.add_theme_stylebox_override("normal", shelf_plate)
 	shelf.add_theme_stylebox_override("hover", shelf_plate)
@@ -552,6 +571,21 @@ func _matches_craft(record: Dictionary) -> bool:
 func _input(event: InputEvent) -> void:
 	if not visible or not event is InputEventKey or not event.pressed:
 		return
+	if compact_bag and not expanded_navigation and not report.visible and not bag_guide.visible:
+		if bag_category.has_focus() and event.keycode in [KEY_LEFT, KEY_RIGHT]:
+			_filter(posmod(category + (-1 if event.keycode == KEY_LEFT else 1), bag_category.item_count))
+			get_viewport().set_input_as_handled()
+			return
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus and focus.get_parent() == list and event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
+			var offset: int = {KEY_LEFT: -1, KEY_RIGHT: 1, KEY_UP: -7, KEY_DOWN: 7}[event.keycode]
+			var index := clampi(focus.get_index() + offset, 0, list.get_child_count() - 1)
+			var target: Button = list.get_child(index)
+			target.grab_focus()
+			target.pressed.emit()
+			_show_row(target)
+			get_viewport().set_input_as_handled()
+			return
 	if report.visible and event.keycode in [KEY_ESCAPE, KEY_PAGEUP, KEY_PAGEDOWN]:
 		if event.keycode != KEY_ESCAPE:
 			var step := -1 if event.keycode == KEY_PAGEUP else 1
@@ -615,9 +649,9 @@ func _input(event: InputEvent) -> void:
 			controls.append_array(tabs.get_children())
 			controls.append_array([capacity, last_loot])
 		else:
-			controls.append_array(filters.get_children())
+			controls.append_array([bag_category, sort_mode, organize])
 			controls.append_array(list.get_children())
-			controls.append_array([action, compare, secondary, shelf, report_body, capacity, last_loot, auto_loot, loot_route, auto_pack, sort_mode, bag_help])
+			controls.append_array([action, compare, secondary, shelf, report_body, capacity, last_loot, auto_loot, loot_route, auto_pack, bag_help])
 		if page == "shop":
 			controls.append(mailbox)
 		if compact_bag or page in ["craft", "shop"]:
@@ -656,7 +690,7 @@ func _setup_capacity() -> void:
 	feedback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	capacity.draw.connect(_draw_capacity)
 	frame.add_child(report)
-	report.add_theme_stylebox_override("panel", _plate(Color("0d1824"), BRASS))
+	report.add_theme_stylebox_override("panel", _plate(Color("191411"), BRASS))
 	report.hide()
 	report.add_child(report_title)
 	_label(report_title, 21, GOLD)
@@ -789,14 +823,14 @@ func _setup_bag_help() -> void:
 	bag_help.tooltip_text = "How loot and packs work  [?]"
 	bag_help.accessibility_name = "How loot and packs work"
 	frame.add_child(bag_guide)
-	bag_guide.add_theme_stylebox_override("panel", _plate(Color("0d1824"), BRASS))
+	bag_guide.add_theme_stylebox_override("panel", _plate(Color("191411"), BRASS))
 	bag_guide.hide()
 	bag_help.hide()
 	var topics := [
 		["Auto-loot", "Select a fallen enemy or pouch to loot it. Turn Auto-loot off to inspect the items before taking them."],
 		["Bag first or Packs first", "Choose where new gear goes. Only active heroes receive drops. Matching packs keep one spare per slot."],
 		["Auto-pack", "Move loose spares into matching packs. Locked gear stays put. At camp, reserves with filters can receive gear too."],
-		["Sort order", "Use the rightmost button to change the list order. Sorting never moves gear between bags."],
+		["Sort order", "Change the order beside the item filter. Sorting keeps each item in its bag."],
 		["Pack space", "Worn gear and materials use no slots. Open Bags & vault to change filters or buy and craft larger bags."]
 	]
 	for i in topics.size():
@@ -873,9 +907,13 @@ func _navigation(expanded: bool) -> void:
 		bag_help.tooltip_text = bag_help.accessibility_name + "  [?]"
 		details.visible = not bag_guide.visible and not report.visible
 		scroll.visible = details.visible
-		filters.visible = not expanded and details.visible
-		for control in [auto_loot, loot_route, auto_pack, sort_mode]:
-			control.visible = not expanded
+		filters.hide()
+		organize.visible = not expanded
+		organize.text = "Done" if organizing else "Organize"
+		bag_category.visible = not expanded and not organizing
+		sort_mode.visible = bag_category.visible
+		for control in [auto_loot, loot_route, auto_pack]:
+			control.visible = not expanded and organizing
 	more.text = "Back" if expanded else "Menus" if compact_bag else "More"
 	var stable_here: bool = page == "shop" and state.get("mount", {}).get("at_vendor", false)
 	var mount_preview: bool = page == "party" and not state.get("mount", {}).is_empty()
@@ -923,6 +961,9 @@ func close_all() -> void:
 
 
 func handle_escape() -> void:
+	if compact_bag and organizing and not expanded_navigation and not report.visible and not bag_guide.visible:
+		_organize()
+		return
 	if company.menu.is_visible_in_tree():
 		company.menu.hide()
 		company.options.grab_focus()
@@ -948,6 +989,84 @@ func handle_escape() -> void:
 	close_all()
 
 
+func _organize() -> void:
+	organizing = not organizing
+	_navigation(false)
+
+
+func _draw_cells() -> void:
+	if not compact_bag:
+		return
+	var count := maxi(3, floori(scroll.size.y / 69.))
+	for i in count * 7:
+		var at := Vector2(i % 7 * 70, floori(i / 7.) * 69)
+		list.draw_style_box(cell_empty, Rect2(at, Vector2(64, 64)))
+
+
+func _cell_input(event: InputEvent, key: String) -> void:
+	if not event is InputEventMouseButton or not event.pressed or not compact_bag or not items.get(key, {}).get("slot"):
+		return
+	var preview: bool = event.button_index == MOUSE_BUTTON_LEFT and event.is_command_or_control_pressed()
+	if not preview and event.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	get_viewport().set_input_as_handled()
+	_select(key)
+	if preview and secondary_id == "inspect":
+		_perform(true)
+	elif not preview and action_id.begins_with("outfit:") and not action.disabled:
+		_perform(false)
+
+
+func _make_cell(row: Button) -> void:
+	row.custom_minimum_size = Vector2(64, 64)
+	row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var icon := row.get_child(0) as TextureRect
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_place(icon, 5, 5, 54, 54)
+	for i in [1, 2]:
+		var label := row.get_child(i) as Label
+		label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_place(label, 3, 1 if i == 1 else 35, 56, 27)
+		label.add_theme_font_size_override("font_size", 19 if i == 1 else 17)
+		label.add_theme_color_override("font_outline_color", Color("07121f"))
+		label.add_theme_constant_override("outline_size", 6)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if i == 1 else HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_theme_stylebox_override("normal", _plate(Color("261c15"), BRASS, 5))
+	row.get_child(1).draw.connect(_draw_cell_mark.bind(row.get_child(1)))
+
+
+func _draw_cell_mark(row: Label) -> void:
+	var mark: String = row.get_meta("mark", "")
+	if not mark:
+		return
+	var points := PackedVector2Array([Vector2(2, 16), Vector2(10, 3), Vector2(18, 16)])
+	if mark == "worn":
+		points = PackedVector2Array([Vector2(2, 10), Vector2(8, 16), Vector2(20, 3)])
+	row.draw_rect(Rect2(0, 0, 22, 20), Color("150e09ed"))
+	if mark == "worn":
+		row.draw_polyline(points, GOLD, 3, true)
+	else:
+		row.draw_colored_polygon(points, Color("94efab"))
+
+
+func _paint_cell(row: Button, entry: Dictionary, selected: bool, color: Color) -> void:
+	var plate := row.get_theme_stylebox("normal") as StyleBoxFlat
+	plate.bg_color = Color("544328") if selected else Color("261c15")
+	plate.border_color = GOLD if selected else color.darkened(.2) if entry.get("slot") else Color("77583a")
+	plate.set_border_width_all(3 if selected else 2)
+	var flag := row.get_child(1) as Label
+	var amount := row.get_child(2) as Label
+	var mark := "worn" if entry.get("equipped") else "upgrade" if equipment.is_upgrade(entry) else ""
+	if flag.get_meta("mark", "") != mark:
+		flag.set_meta("mark", mark)
+		flag.queue_redraw()
+	amount.add_theme_color_override("font_color", PAPER)
+	amount.text = str(int(entry.quantity)) if entry.get("quantity", 0) > 1 else ""
+	if entry.get("locked"):
+		amount.text = "L"
+		amount.add_theme_color_override("font_color", GOLD)
+
+
 func _compact_layout(viewport: Vector2) -> void:
 	var w := 536
 	var portrait := viewport.y > viewport.x
@@ -968,15 +1087,16 @@ func _compact_layout(viewport: Vector2) -> void:
 	_place(report, 14, 110, w - 28, h - 174)
 	_place(coins, 124, 9, 80, 43)
 	_place(close_button, w - 66, 10, 50, 42)
+	_place(bag_category, 14, 61, 171, 42)
+	_place(sort_mode, 192, 61, 181, 42)
+	_place(organize, 380, 61, 142, 42)
 	var left := 14
-	for button in [auto_loot, loot_route, auto_pack, sort_mode]:
+	for button in [auto_loot, loot_route, auto_pack]:
 		button.add_theme_font_size_override("font_size", 15)
-		var width := 148 if button == sort_mode else 114
-		_place(button, left, 61, width, 42)
-		left += width + 6
-	_place(filters, 14, 110, w - 28, 43)
-	_place(scroll, 14, 163, w - 28, list_height)
-	_place(details, 14, 172 + list_height, w - 28, h - list_height - 236)
+		_place(button, left, 61, 116, 42)
+		left += 122
+	_place(scroll, 26, 119, 494, list_height)
+	_place(details, 14, 128 + list_height, w - 28, h - list_height - 192)
 	_place(illustration, 12, 10, 54, 54)
 	_place(heading, 78, 1, w - 120, 46)
 	_place(subtitle, 78, 45, w - 120, 24)
@@ -1029,7 +1149,7 @@ func _layout() -> void:
 	if compact_bag:
 		_compact_layout(viewport)
 		return
-	for control in [auto_loot, loot_route, auto_pack, sort_mode]:
+	for control in [auto_loot, loot_route, auto_pack, sort_mode, organize, bag_category]:
 		control.hide()
 	_place(tracking, w - 404, 13, 160, 40)
 	frame.size = Vector2(w, h)
@@ -1154,7 +1274,11 @@ func show_page(id: String, destination := "") -> void:
 	report.hide()
 	company.attach(self, id == "party")
 	page = id
-	list.columns = 3 if page == "roster" else 1
+	organizing = false
+	list.columns = 7 if compact_bag else 3 if page == "roster" else 1
+	list.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if compact_bag else Control.SIZE_EXPAND_FILL
+	list.custom_minimum_size = Vector2(484, 207) if compact_bag else Vector2.ZERO
+	list.queue_redraw()
 	expanded_navigation = false
 	show()
 	_layout()
@@ -1253,6 +1377,8 @@ func _filter(index: int, preferred := "", spellbook := false) -> void:
 	search_terms.clear()
 	search_ingredient = ""
 	category = index
+	if compact_bag:
+		bag_category.select(index)
 	if page == "party":
 		company.menu.hide()
 		if index == 0 and preferred.is_empty():
@@ -1722,6 +1848,9 @@ func _update() -> void:
 		var entry: Dictionary = items[key]
 		if not rows.has(key):
 			rows[key] = _row(list, _select.bind(key), page == "roster")
+			if compact_bag:
+				_make_cell(rows[key])
+				rows[key].gui_input.connect(_cell_input.bind(key))
 			if page in ["bag", "quests", "craft", "shop"]:
 				rows[key].focus_mode = Control.FOCUS_ALL
 		var row: Button = rows[key]
@@ -1729,7 +1858,7 @@ func _update() -> void:
 			list.move_child(row, index)
 		if page == "party":
 			company.decorate(row, key == selection)
-		else:
+		elif not compact_bag:
 			row.add_theme_stylebox_override("normal", highlight if key == selection else resting)
 		var art := _art(entry)
 		var caption := _subtitle(entry, task)
@@ -1746,9 +1875,12 @@ func _update() -> void:
 		if page == "quests" and entry.get("level", 0) > 0:
 			title = Journal.ranked_name(entry)
 			color = Journal.level_color(entry.level, state.level)
-		row.get_child(1).text = title
-		row.get_child(1).add_theme_color_override("font_color", color)
-		row.get_child(2).text = caption
+		if compact_bag:
+			_paint_cell(row, entry, key == selection, color)
+		else:
+			row.get_child(1).text = title
+			row.get_child(1).add_theme_color_override("font_color", color)
+			row.get_child(2).text = caption
 		if page == "craft" and category in [0, 1, 4] and not entry.get("reserved") and notebook.gear.has(entry.get("output")):
 			var piece: Dictionary = notebook.gear[entry.output]
 			var wearer: String = state.get("craft_wearers", {}).get(piece.fit, "")
@@ -1765,6 +1897,8 @@ func _update() -> void:
 		var recipe_bill := not hint.is_empty()
 		if not recipe_bill:
 			hint = _hint(entry)
+		if compact_bag and entry.get("slot"):
+			hint += "\nRight-click to equip or remove   ·   Ctrl/Cmd-click to inspect"
 		row.accessibility_name = title
 		row.accessibility_description = hint
 		var showing_detail: bool = key == selection and (page == "quests" or (page == "bag" and entry.get("slot")))

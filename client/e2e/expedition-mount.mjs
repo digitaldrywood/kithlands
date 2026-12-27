@@ -420,7 +420,7 @@ async function exerciseMount() {
     await page.keyboard.press("m");
     await shot("stable-map");
     await page.keyboard.press("m");
-    await page.keyboard.press("c");
+    await page.keyboard.press("o");
     await shot("party");
   }
   const preview = () => (party ? press(925, 127) : toggle());

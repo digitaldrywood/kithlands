@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Character, Bags and Crafting
+
+[Before and after](proofs/expedition-wardrobe-E2uQslpo/menus.webp) shows the same party with Character (C or I), Bags (B) and Crafting (K). [Portrait layouts](proofs/expedition-wardrobe-E2uQslpo/portrait.webp) include Party (O). [Helmet comparison](proofs/expedition-wardrobe-E2uQslpo/helm.webp) shows the empty slot, preview, equipped item and removal through Bags.
+
+Browser build 26510 passed `node client/e2e/expedition-party.mjs 26510 --workshop --wardrobe` and `node client/e2e/expedition-gather.mjs 26510 --craft`. The second run grew two flax, crafted River bindings and equipped them from Bags. The signed Mac build 26511 passed headless Pine Hunter creation, arrival and reload. Mac now defaults to High with saved overrides preserved. Headless testing does not measure display frame times.
+
 ## December 27 · Deleting a solo character
 
 [The F8 menu, wrong case, exact name and protected company](proofs/expedition-delete-GX8kOLQP/confirmation.webp) show the current slot and the irreversible loss of its items. In build 26507, node client/e2e/expedition-shelf-failure.mjs 26507 --delete used only disposable data. Cancel kept the character. A portrait tap after the correct name removed slot 01 and returned to the creator. Slot 02 contained a second Rowan and was byte-identical afterward. The same script without --delete covered a protected company, failed saves, failed copies and lost responses. TestDeleteAdventure covered old confirmations, wrong slots, a replaced file, a reused name and a restart. TestDeleteProtectsReserve checked a second unlocked hero outside the active lineup.

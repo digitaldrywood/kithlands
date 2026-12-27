@@ -2,13 +2,13 @@ extends CanvasLayer
 ## Navigation, typography and common controls for the expedition menus.
 const KEPT := "Keeps locks, packs, worn and improved gear, top tiers and unique stats or sets."
 const GOLD := Color("f3ce87")
-const PAPER := Color("eee5d0")
-const MUTED := Color("b7c4cb")
-const BRASS := Color("94693b")
-const DEEP := Color("101821")
+const PAPER := Color("f6eacf")
+const MUTED := Color("ddc9a6")
+const BRASS := Color("967041")
+const DEEP := Color("191310")
 const PAGES := {
 	"bag": "Bags",
-	"equipment": "Equipment",
+	"equipment": "Character",
 	"party": "Party",
 	"roster": "Roster",
 	"craft": "Crafting",
@@ -136,9 +136,9 @@ func _button(b: Button, caption: String, callback: Callable) -> void:
 	b.add_theme_color_override("font_color", PAPER)
 	b.add_theme_color_override("font_disabled_color", MUTED)
 	b.add_theme_stylebox_override("normal", resting)
-	b.add_theme_stylebox_override("hover", _plate(Color("293e4a"), GOLD))
-	b.add_theme_stylebox_override("pressed", _plate(Color("102633"), GOLD))
-	b.add_theme_stylebox_override("disabled", _plate(Color("151c25"), Color("4a4e52")))
+	b.add_theme_stylebox_override("hover", _plate(Color("54301b"), GOLD))
+	b.add_theme_stylebox_override("pressed", _plate(Color("481511"), GOLD))
+	b.add_theme_stylebox_override("disabled", _plate(Color("221b19"), Color("504238")))
 	b.pressed.connect(callback)
 
 
