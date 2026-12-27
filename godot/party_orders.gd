@@ -11,7 +11,8 @@ const PRIORITIES := {
 	"caster": "Casting first",
 	"protect": "Protect party"
 }
-var profiles := preload("res://companion_profiles.gd").new()
+const Profiles := preload("res://companion_profiles.gd")
+var profiles := Profiles.new()
 var game: Node
 var trigger := Button.new()
 var curtain := ColorRect.new()
@@ -87,6 +88,7 @@ func _process(delta: float) -> void:
 				+ member.priority
 				+ member.tactic.get("target_override", "")
 				+ str(member.has("post"))
+				+ str(member.tactic.get(member.tactic.get("active", ""), {}).get("evade", false))
 				+ member.tactic.label
 				+ member.tactic.get("switch", "")
 				+ member.tactic.get("active", "")
@@ -227,7 +229,7 @@ static func order_status(member: Dictionary, leading: bool) -> String:
 	return preload("res://party_frame.gd").profile_label(member.tactic, true)
 
 
-func _face_line(face: Button, title: String, top: int, tone: Color) -> void:
+func _face_line(face: Button, title: String, top: int, tone: Color, pt: int) -> void:
 	var label := Label.new()
 	face.add_child(label)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -240,7 +242,6 @@ func _face_line(face: Button, title: String, top: int, tone: Color) -> void:
 	label.text = title
 	label.add_theme_color_override("font_color", tone)
 	var font := label.get_theme_font("font")
-	var pt := 19 if top < 30 else 17
 	while pt > 14 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > label.size.x:
 		pt -= 1
 	label.add_theme_font_size_override("font_size", pt)
@@ -269,20 +270,23 @@ func _roles(party: Array, leader: int) -> int:
 			tone = Color("ffa283")
 		elif m.tactic.get("active") == "boss" and i != leader:
 			tone = Color("ffbc87")
-		_face_line(face, nameplate, 5, Color("ffe7a8") if chosen else Color("fff8e8"))
-		_face_line(face, status, 33, tone)
+		var dodge := "" if i == leader else Profiles.dodge_status(m, game.world.plans)
+		var title_color := Color("ffe7a8") if chosen else Color("fff8e8")
+		if dodge.is_empty():
+			_face_line(face, nameplate, 5, title_color, 19)
+			_face_line(face, status, 33, tone, 17)
+		else:
+			_face_line(face, nameplate, -2, title_color, 18)
+			_face_line(face, status, 18, tone, 16)
+			_face_line(face, dodge, 38, Color("96dfd3") if dodge == "Dodge on" else Color("ffbc87"), 15)
+			face.tooltip_text += "\n" + dodge
+			status += ", " + dodge
 		meters.append({
 			"face": face, "status": status,
 			"health": _meter(face, 66, 6, Color("39bf90")),
 			"mana": _meter(face, 73, 4, Color("4299eb"))
 		})
 	return pick
-
-
-static func _dodge(enabled: bool, held: bool) -> String:
-	if not enabled:
-		return "Dodge off"
-	return "Dodge paused" if held else "Dodge on"
 
 
 func _companion(m: Dictionary, index: int) -> void:
@@ -339,7 +343,7 @@ func _companion(m: Dictionary, index: int) -> void:
 		var rect := _row(j % cols, cols, y + heading + 4 + int(j / cols) * (height + 8), height)
 		var b := _card("", rect, _plan.bind(id, j), j == int(m.tactic.mode))
 		var enabled: bool = plans[j].evade
-		var dodge := _dodge(enabled, held)
+		var dodge := Profiles.dodge_label(enabled, held)
 		var title := Rect2(rect.position + Vector2(0, 2), Vector2(rect.size.x, 36 if tall else 24))
 		_label(plans[j].label, title, 21 if tall else 17)
 		var lower := Rect2(rect.position + Vector2(0, 37 if tall else 25), Vector2(rect.size.x, 34 if tall else 20))
@@ -398,7 +402,7 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		card.tooltip_text = "Saving profile…" if card.disabled else "Edit " + slot.capitalize()
 		var top := Rect2(rect.position, Vector2(rect.size.x, 23))
 		var bottom := Rect2(rect.position + Vector2(0, 22), Vector2(rect.size.x, 21))
-		var dodge := _dodge(m.tactic[slot].evade, m.has("post"))
+		var dodge := Profiles.dodge_label(m.tactic[slot].evade, m.has("post"))
 		if tall:
 			top.position.y += 4
 			top.size.y = 38

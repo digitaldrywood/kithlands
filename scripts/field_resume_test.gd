@@ -102,6 +102,18 @@ func _initialize() -> void:
 	member.id = "0"
 	var basic := {"tactic": {"switch": "preset", "mode": 0, "label": "Manual"}, "hp": 6}
 	basic.name = "Rook"
+	var companion := {"hp": 15, "role": "DPS", "tactic": {"mode": 1, "active": "preset", "normal": {"evade": false}, "boss": {"evade": true}}}
+	var plans := {"DPS": [{"evade": false}, {"evade": true}]}
+	assert(Orders.Profiles.dodge_status(companion, plans) == "Dodge on")
+	companion.post = Vector2.ZERO
+	assert(Orders.Profiles.dodge_status(companion, plans) == "Dodge paused")
+	companion.tactic.active = "normal"
+	assert(Orders.Profiles.dodge_status(companion, plans) == "Dodge off")
+	companion.erase("post")
+	companion.tactic.active = "boss"
+	assert(Orders.Profiles.dodge_status(companion, plans) == "Dodge on")
+	companion.hp = 0
+	assert(Orders.Profiles.dodge_status(companion, plans).is_empty())
 	assert(Orders.order_status(basic, false) == "Basic attacks")
 	assert(Orders.order_status(member, false) == "Auto · Normal")
 	assert(Orders.order_status(member, true) == "Leader")

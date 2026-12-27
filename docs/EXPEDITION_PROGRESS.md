@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 26 · Who will dodge
+
+On the [recruitment card](proofs/expedition-orders-Y2qYOF2u/touch.webp), Brin shows the active dodge setting. The [keyboard view](proofs/expedition-orders-Y2qYOF2u/desktop.webp) also shows that the new pair is still pointed at a level one solo quest. The normal threat or healing rule is available in the tooltip and accessibility text. Press T to compare [Mira and Rook](proofs/expedition-orders-Y2qYOF2u/evade.webp). [Hold](proofs/expedition-orders-Y2qYOF2u/held.webp) pauses dodging. Follow resumes it. [Skirmish and Lifeline](proofs/expedition-orders-Y2qYOF2u/skirmish.webp) both permit dodging. Auto reads the [active profile](proofs/expedition-orders-Y2qYOF2u/profile.webp). The [phone view](proofs/expedition-orders-Y2qYOF2u/phone.webp) keeps the current settings visible above the handoff profile. The Spread hint now distinguishes formation from avoidance.
+
+Run node client/e2e/expedition-party.mjs 26364 --recruit, repeat with --mouse, then separately use --presets, --reopen-profile --mouse and --phone-profiles. At 768 × 1024 the old portrait tap landed below Hold. The corrected tap reached Hold and Follow in both the previous build and this one. The browser checks use isolated saves. Phone screens use Chrome touch emulation. Run the Godot field_journal, field_resume, field_profile_summary, field_symbols and party_lesson tests headlessly. All 47 scenes decoded and nine Mac starter paths passed.
+
 ## December 26 · Leaving the second ring
 
 Bank rush, Rigging dive and Rigging echo now show the number inside and extra attack power while the group is clustered. Each extra hero in the echo adds 3 power on normal difficulty. The [desktop warning](proofs/expedition-overlap-N57g01jK/stacked.webp) and [touch warning](proofs/expedition-overlap-N57g01jK/touch.webp) show three inside and +6 power. [Alden alone](proofs/expedition-overlap-N57g01jK/solo.webp) sees the healing warning and takes no crowd bonus. Run node client/e2e/expedition-party-battle.mjs 26360 --rigging-echo --stacked, repeat with --touch, then replace --stacked with --dodge. The replay isolates the bat. A simultaneous wolf rush takes precedence in the warning panel when it lands first.

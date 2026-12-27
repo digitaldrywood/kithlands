@@ -16,6 +16,7 @@ var bond_review := Button.new()
 var bond_id := ""
 var movement_mode := 0
 var orders := Button.new()
+var plans := {}
 var handoff := Button.new()
 var handoff_slot := -1
 var previous_hero := ""
@@ -178,9 +179,13 @@ func _order_caption(info: Dictionary) -> String:
 		if handoff.visible:
 			if i == info.leader:
 				return "You lead\nEdit orders ›"
-			var status := mode + " · " + rule if rule else mode
+			var dodge := Profiles.dodge_status(member, plans)
+			var detail := dodge if dodge else rule
+			var status := mode + " · " + detail if detail else mode
+			orders.tooltip_text = member.name + " · " + status + ("\n" + rule if rule and dodge else "")
+			orders.accessibility_name = "Edit orders · " + orders.tooltip_text
 			if orders.get_theme_font("font").get_string_size(status, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 134:
-				status = mode + " · " + member.role
+				status = dodge if dodge else mode + " · " + member.role
 			return status + "\nEdit orders ›"
 		var subject: String = "On handoff" if i == info.get("leader") else member.role
 		var detail := rule + " · " if rule else ""
@@ -285,6 +290,8 @@ func refresh(hud, at: Vector2) -> void:
 		_handoff(hud.info, hud.touch)
 	else:
 		previous_hero = ""
+	orders.tooltip_text = ""
+	orders.accessibility_name = ""
 	orders.text = _order_caption(hud.info) if joined.get("active") else ""
 	orders.visible = not orders.text.is_empty()
 	text.visible = not orders.visible

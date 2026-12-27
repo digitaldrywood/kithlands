@@ -1474,6 +1474,7 @@ func prepare_world(data: Dictionary) -> void:
 	if region:
 		return
 	world = data
+	hud.steps.plans = data.get("plans", {})
 	for site in data.sites:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
 		if site.resource:

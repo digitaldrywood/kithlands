@@ -19,6 +19,27 @@ var mode := ""
 var skills_tab := false
 
 
+static func dodge_label(enabled: bool, held: bool) -> String:
+	if not enabled:
+		return "Dodge off"
+	return "Dodge paused" if held else "Dodge on"
+
+
+static func dodge_status(member: Dictionary, plans: Dictionary) -> String:
+	if member.get("hp", 1) <= 0:
+		return ""
+	var tactic: Dictionary = member.tactic
+	var active: String = tactic.get("active", "preset")
+	var plan: Dictionary
+	if active == "preset":
+		if not plans.has(member.role) or not tactic.has("mode"):
+			return ""
+		plan = plans[member.role][int(tactic.mode)]
+	else:
+		plan = tactic.get(active, {})
+	return dodge_label(plan.evade, member.has("post")) if plan.has("evade") else ""
+
+
 static func rule_summary(role: String, plan: Dictionary, compact := false) -> String:
 	var moves: Array = plan.get("moves") if plan.get("moves") != null else []
 	if role in ["Healer", "Tank"]:

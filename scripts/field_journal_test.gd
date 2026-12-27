@@ -309,12 +309,23 @@ func _check_openings() -> void:
 	plan.cooldowns = "boss"
 	steps.refresh(hud, Vector2.ZERO)
 	assert("Boss only" in steps.orders.text)
+	plan.evade = true
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Auto · Dodge on" in steps.orders.text and "Boss only" in steps.orders.tooltip_text)
+	hud.info.party[1].post = Vector2.ZERO
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Dodge paused" in steps.orders.text and "Boss only" in steps.orders.accessibility_name)
+	hud.info.party[1].erase("post")
+	plan.evade = false
+	steps.refresh(hud, Vector2.ZERO)
+	assert("Dodge off" in steps.orders.text)
 	hud.info.party[0].hero_id = "alden"
 	steps.refresh(hud, Vector2.ZERO)
 	hud.info.leader = 1
 	hud.touch = true
 	steps.refresh(hud, Vector2.ZERO)
 	assert("You lead" in steps.orders.text and "Auto" not in steps.orders.text)
+	assert(steps.orders.tooltip_text.is_empty() and steps.orders.accessibility_name.is_empty())
 	assert("Alden" in steps.handoff.text and "F1" not in steps.handoff.text)
 	steps.handoff.pressed.emit()
 	assert(controls == [1, 0])

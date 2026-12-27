@@ -682,10 +682,10 @@ try {
     if (!process.argv.includes("--mouse")) {
       await page.setViewportSize({ width: 768, height: 1024 });
       await snapshot();
-      await page.touchscreen.tap(384, 262);
+      await page.touchscreen.tap(384, 232);
       await snapshot((f) => !!f.party[2].post);
       await shot("held");
-      await page.touchscreen.tap(384, 262);
+      await page.touchscreen.tap(384, 232);
       await snapshot((f) => !f.party[2].post);
       await page.touchscreen.tap(380, 138);
       await snapshot();
