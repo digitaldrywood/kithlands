@@ -94,6 +94,14 @@ func _run() -> void:
 		if failed or "--slime-hop" in OS.get_cmdline_user_args():
 			quit(int(failed))
 			return
+	if OS.get_cmdline_user_args().is_empty() or "--bat-turn" in OS.get_cmdline_user_args():
+		for rate in [12, 30, 60, 120]:
+			for quiet in [true, false]:
+				for direction in [-1., 1.]:
+					_bat_turn(rate, quiet, direction)
+		if failed or "--bat-turn" in OS.get_cmdline_user_args():
+			quit(int(failed))
+			return
 	if OS.get_cmdline_user_args().is_empty() or "--bat-landing" in OS.get_cmdline_user_args():
 		for rate in [12, 30, 60, 120]:
 			for quiet in [true, false]:
@@ -1621,6 +1629,73 @@ func _dive(rate: int, quiet: bool, ferry := false) -> void:
 	bat.free()
 
 
+func _wing_vertices(actor: ACTOR, label: String) -> Dictionary:
+	var wings := {}
+	for side in ["WingL", "WingR"]:
+		var wing := actor.body.get_node(side)
+		var meshes := wing.find_children("*", "MeshInstance3D", true, false)
+		if wing is MeshInstance3D:
+			meshes.append(wing)
+		_check(not meshes.is_empty(), label + " missing wing mesh")
+		for mesh in meshes:
+			var vertices := PackedVector3Array()
+			for surface in mesh.mesh.get_surface_count():
+				vertices.append_array(mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+			wings[mesh] = vertices
+	return wings
+
+
+func _check_wings(actor: ACTOR, wings: Dictionary, label: String) -> void:
+	for mesh in wings:
+		var pose: Transform3D = actor.shadow.global_transform.affine_inverse() * mesh.global_transform
+		var lift := clampf(mesh.global_basis.x.normalized().y + float(mesh.get_meta(&"wing_lag", 0.)), -1., 1.)
+		for point: Vector3 in wings[mesh]:
+			var reach := absf(point.x) - .39
+			if reach > 0.:
+				var wrist := Vector3(signf(point.x) * .39, .35, point.z)
+				point = wrist + (point - wrist).rotated(Vector3.BACK, -lift * reach * 1.37)
+			if (pose * point).y + ACTOR.PATCH_HEIGHT < 0.:
+				_check(false, label + " wing below ground")
+				break
+
+
+func _bat_turn(rate: int, quiet: bool, direction: float) -> void:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	actor.spawn({"id": "quarry", "kind": "bat", "x": 0., "z": 0., "hp": 10, "level": 5}, true)
+	actor.reduced_windup = quiet
+	actor.motion = 1.
+	actor.phase = 1.
+	var dt := 1. / rate
+	var flight = actor._creature
+	var inside: Node3D = flight._parts.WingR if direction > 0. else flight._parts.WingL
+	var outside: Node3D = flight._parts.WingL if direction > 0. else flight._parts.WingR
+	var label := "Bat turn %d Hz reduced %s direction %.0f" % [rate, quiet, direction]
+	var peak := 0.
+	var pitch := 0.
+	var stroke := 0.
+	var wings := _wing_vertices(actor, label)
+	for tick in rate:
+		var turn := direction * PI * 1.5 * dt if tick * 3 < rate else 0.
+		actor.rotation.y += turn
+		actor.phase += 1.33 * dt
+		flight.advance(actor, Vector3.BACK * 3. * dt, dt, 0., 0., false, turn)
+		var sweep := direction * (inside.rotation.y + outside.rotation.y)
+		if tick == 0:
+			_check(sweep > .01 and absf(flight._steer) > absf(flight._draft), label + " delayed wing response")
+		peak = maxf(peak, sweep)
+		pitch = maxf(pitch, absf(outside.rotation.x - inside.rotation.x))
+		stroke = maxf(stroke, -direction * actor.body.rotation.z)
+		_check_wings(actor, wings, label)
+		_project(actor, actor.shadow.material_override)
+	print(label, " sweep ", peak, " pitch ", pitch, " bank ", stroke)
+	_check(peak > (.08 if quiet else .19) and peak < (.12 if quiet else .25), label + " inside sweep")
+	_check(pitch > (.026 if quiet else .06) and stroke > (.10 if quiet else .19), label + " outside thrust or bank")
+	_check(absf(inside.rotation.y + outside.rotation.y) < .001 and absf(flight._draft) < .01, label + " trailing turn")
+	actor.free()
+
+
 func _bat_landing(rate: int, quiet: bool) -> void:
 	var dt := 1. / rate
 	for grade in [-.18778, 0., .18778]:
@@ -1709,19 +1784,7 @@ func _cast_stun(kind: String, rate: int, quiet: bool) -> void:
 	cast.stun_left = .8
 	actor.update(cast, true, 2., Vector3.BACK)
 	var boots := _feet(actor)
-	var wings := {}
-	if kind == "bat":
-		for side in ["WingL", "WingR"]:
-			var wing := actor.body.get_node(side)
-			var meshes := wing.find_children("*", "MeshInstance3D", true, false)
-			if wing is MeshInstance3D:
-				meshes.append(wing)
-			_check(not meshes.is_empty(), label + " missing wing mesh")
-			for mesh in meshes:
-				var vertices := PackedVector3Array()
-				for surface in mesh.mesh.get_surface_count():
-					vertices.append_array(mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
-				wings[mesh] = vertices
+	var wings := _wing_vertices(actor, label) if kind == "bat" else {}
 	var minimum: float = {"bat": .11, "slime": .09, "goblin": .12}[kind]
 	for tick in rate * 2:
 		idle._process(dt)
@@ -1733,17 +1796,7 @@ func _cast_stun(kind: String, rate: int, quiet: bool) -> void:
 		elif kind == "slime":
 			_check(absf(actor.rig.basis.determinant() - 1.) < .001, label + " volume drift")
 		else:
-			for mesh in wings:
-				var pose: Transform3D = actor.shadow.global_transform.affine_inverse() * mesh.global_transform
-				var lift := clampf(mesh.global_basis.x.normalized().y + float(mesh.get_meta(&"wing_lag", 0.)), -1., 1.)
-				for point: Vector3 in wings[mesh]:
-					var reach := absf(point.x) - .39
-					if reach > 0.:
-						var wrist := Vector3(signf(point.x) * .39, .35, point.z)
-						point = wrist + (point - wrist).rotated(Vector3.BACK, -lift * reach * 1.37)
-					if (pose * point).y + ACTOR.PATCH_HEIGHT < 0.:
-						_check(false, label + " wing below ground")
-						break
+			_check_wings(actor, wings, label)
 		if tick + 1 == ceili(.45 * rate):
 			var change := _stun_pose(actor) - _stun_pose(idle)
 			_check(change > minimum, label + " missing interruption, pose change %.4f" % change)

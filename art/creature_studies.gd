@@ -96,6 +96,10 @@ func run() -> void:
 			await _howl(actor, info, out)
 			actor.free()
 			continue
+		if kind == "bat" and OS.get_environment("STUDIO_TURN") == "1":
+			await _turn(actor, out)
+			actor.free()
+			continue
 		if kind == "bat" and OS.get_environment("STUDIO_LANDING") == "1":
 			await _landing(actor, out)
 			actor.free()
@@ -512,6 +516,27 @@ func _howl(actor: ACTOR, info: Dictionary, out: String) -> void:
 			await process_frame
 			await RenderingServer.frame_post_draw
 			var path := out.path_join("howl-%d-%03d.png" % [side, tick])
+			var result := stage.get_texture().get_image().save_png(path)
+			assert(result == OK)
+
+
+func _turn(actor: ACTOR, out: String) -> void:
+	lens.size = 3.2
+	actor.motion = 1.
+	for tick in range(-30, 50):
+		var turn := PI / 40. if tick >= 0 and tick < 20 else 0.
+		actor.rotation.y += turn
+		actor.phase += 1.33 / 60.
+		actor._creature.advance(actor, Vector3.BACK * .05, 1. / 60., 0., 0., false, turn)
+		if tick not in [-1, 3, 8, 13, 18, 24, 42]:
+			continue
+		var focus := Vector3.UP * 1.12
+		for side in 2:
+			lens.position = focus + actor.basis * (Vector3(0., 4., 1.) if side else Vector3(0., .6, 4.))
+			lens.look_at(focus)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("turn-%d-%03d.png" % [side, tick + 1])
 			var result := stage.get_texture().get_image().save_png(path)
 			assert(result == OK)
 

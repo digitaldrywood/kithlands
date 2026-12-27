@@ -16,6 +16,7 @@ var _lid := 0.
 var _snarl := -1
 var _curl := 0.
 var _draft := 0.
+var _steer := 0.
 var _climb := 0.
 var _fold := 0.
 var _climb_goal := 0.
@@ -902,7 +903,10 @@ func advance(
 	if _airborne:
 		# A wing or feeler trails a change in course by a fraction of a beat.
 		var lean := clampf(turn / maxf(.001, dt * 9.), -1., 1.)
-		var bank_target := clampf(_travel.x * motion + .64 * lean, -1., 1.)
+		if kind == "bat":
+			var course := lean * motion * (.45 if actor.reduced_windup else 1.)
+			_steer = lerpf(_steer, course, 1. - exp(-dt * 22.))
+		var bank_target := clampf(_travel.x * motion + .64 * lean + .36 * _steer, -1., 1.)
 		_draft = lerpf(_draft, bank_target, 1. - exp(-dt * 7.))
 	if _native:
 		_native.travel(displacement, turn, dt)
@@ -983,9 +987,11 @@ func advance(
 			body.position.y += .75 * (1. - cos(dip)) + .13 * flinch
 			rig.position.y = .04 + .13 * absf(_draft) + .49 * _climb
 			rig.position.z += (.26 * _fold - .12 * _climb) * actor._rest_scale.z
-			body.rotation.z = sin(phase * 3.) * .081 - _draft * .26 + .15 * stagger
-			var bank := .21 * flinch + .12 * motion * sin(phase * 3.6)
-			body.rotation.z = (body.rotation.z + bank) * (1. - landed)
+			var steering := _steer * (1. - _fold) * (1. - landed)
+			var glide := 1. - smoothstep(0., .32, absf(_draft)) * motion
+			var bank := .21 * flinch + .12 * motion * sin(phase * 3.6) * glide
+			var roll := lerpf(.26, .43, motion * (.45 if actor.reduced_windup else 1.))
+			body.rotation.z = (sin(phase * 3.) * .081 * glide - _draft * roll + .15 * stagger + bank) * (1. - landed)
 			body.position.x = .74 * sin(body.rotation.z)
 			if landed > 0.:
 				var toes: Vector3 = rig.quaternion * (body.transform * Vector3(0., .741, -.027))
@@ -994,11 +1000,16 @@ func advance(
 			var tuck := -.34 * hit - .13 * _opening - .12 * motion - .17 * maxf(0., cos(pulse)) - .68 * _fold - .49 * stagger
 			tuck = lerpf(tuck, -.78, landed)
 			var twist := lerpf(.14 * cos(pulse), -.12, landed)
+			var right_turn := maxf(steering, 0.)
+			var left_turn := maxf(-steering, 0.)
+			var pitch := .18 * cos(pulse)
 			_parts.WingL.rotation = Vector3(
-				twist, tuck, -wing + (.6 * bank - .34 * flinch) * (1. - landed)
+				twist + pitch * right_turn, tuck - .42 * left_turn,
+				-wing * (1. + .21 * right_turn) + (.6 * bank - .34 * flinch) * (1. - landed)
 			)
 			_parts.WingR.rotation = Vector3(
-				twist, -tuck, wing + (.6 * bank - .13 * flinch) * (1. - landed)
+				twist + pitch * left_turn, -tuck + .42 * right_turn,
+				wing * (1. + .21 * left_turn) + (.6 * bank - .13 * flinch) * (1. - landed)
 			)
 		"slime":
 			# One compress-launch-land cycle per push. The fronds lag the
@@ -1705,6 +1716,7 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_last_hit = 0.
 	_running = 0.
 	_draft = 0.
+	_steer = 0.
 	if _native:
 		_native.reset()
 	if _guardian:
