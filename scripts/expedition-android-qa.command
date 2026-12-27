@@ -168,6 +168,8 @@ sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill
 # gfxstream on Apple reports a binary format but fails GLES program reads.
 sed -i '' '/^\[application\]$/a\
 config/icon="res://icons/compass.svg"
+ /^\[display\]$/a\
+window/handheld/orientation=6
  /^\[rendering\]$/a\
 textures/vram_compression/import_etc2_astc=true\
 shader_compiler/shader_cache/enabled=false
@@ -235,6 +237,11 @@ python3 -c 'import secrets; print(secrets.token_hex(24))' >"$work/qa.pass"
 "$signer" verify --verbose "$work/signed.apk"
 "$tools/zipalign" -c -P 16 4 "$work/signed.apk"
 "$tools/aapt2" dump badging "$work/signed.apk" >"$out/badging.log" 2>&1
+"$tools/aapt2" dump xmltree "$work/signed.apk" --file AndroidManifest.xml >"$out/manifest.log"
+if ! awk '/:screenOrientation\(/ && /[=]13$/ { found=1 } END { exit !found }' "$out/manifest.log"; then
+  echo 'Android export must support full user rotation' >&2
+  exit 1
+fi
 if grep -F 'but no such path exists' "$out/badging.log" >&2; then
   echo 'Android package has a missing resource' >&2
   exit 1

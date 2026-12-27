@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 27 · Android portrait play
+
+The Android export now uses [Godot sensor orientation](https://docs.godotengine.org/en/stable/classes/class_displayserver.html#enum-displayserver-screenorientation) and checks the signed manifest for fullUser (13). The previous build requested landscape (0). Mac and web project settings are unchanged.
+
+In a headless API 36 emulator I rotated a [three-hero party at the mill](proofs/expedition-rotation-EW3QJURf/land75.webp), [tapped Mira to lead](proofs/expedition-rotation-EW3QJURf/port71.webp) and opened [Herbalism in portrait](proofs/expedition-rotation-EW3QJURf/port72.webp). The same process kept Mira and Herbalism selected on [return to landscape](proofs/expedition-rotation-EW3QJURf/land77.webp). The emulator briefly stretched the panel before the two-column layout returned. This checks interaction and layout only. Cold startup took over a minute on the emulator. Physical device timing and orientation during gestures remain unverified.
+
 ## December 27 · Delayed reactions at Black Flood
 
 The Black Flood browser test now has a --reaction option. It first verifies Daze during Wildfire. Each retry then captures the warning and waits 500, 1,000 or 1,400 ms before pressing 5 or tapping Daze. The three retries use simulated 20 Mbps download, 5 Mbps upload and 60 ms delay. All six stopped Borrowed breath and preserved the practice save.
