@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Short swipes during a delayed response
+
+A touchscreen drag can begin and end while a previous command is awaiting a response. The new client keeps the unsent direction until one movement request. Returning the stick to center, canceling the gesture, opening a menu, losing focus, disconnecting or issuing new navigation clears it. The server still controls travel speed and combat deadlines.
+
+On e635f14d run QA_HEADLESS=1 QA_AFTERSHOCK=1 scripts/expedition-android-qa.command play. The local ARM64 debug export is client/tmp/expedition-android-67yTlGB3/field.apk, SHA-256 d55997de4c83710ccc06f48ed79f692d32511f0b10bd09accb717e62ece8d018. In the disposable API 36 emulator, release spirit after the wipe. Hold a single /step response for 1.25 seconds on a local test relay. Finish input swipe 106 675 215 675 130 before releasing the response. The [command sample](proofs/expedition-deferred-oGQvEOuy/stick.csv) shows one nonzero movement, then zero 29 ms later. All 172 observed requests returned 200 and only one contained movement. Compare [before](proofs/expedition-deferred-oGQvEOuy/stick-release.webp), [after](proofs/expedition-deferred-oGQvEOuy/stick-brief.webp) and [five seconds later](proofs/expedition-deferred-oGQvEOuy/stick-after.webp). Godot 4.8 headless checks covered expedition.gd, field_action_tip_test.gd and field_loot_order_test.gd.
+
+A repeat of the previous APK at ordinary priority reached the fight about 23 seconds after launch. A separate ordinary-priority trial with sun shadows disabled still produced a 50.8 second SurfaceFlinger gap and a 4.72 second hitch. These separate cold boots cannot isolate either factor. Keep sun shadows available. The input correction does not resolve shader stalls or prove touch comfort on hardware.
+
 ## December 26 · Aftershock on Android with Godot 4.8
 
 QA_HEADLESS=1 QA_AFTERSHOCK=1 nice -n 15 scripts/expedition-android-qa.command play built the host and a 103,008,035-byte ARM64 debug APK from the same checkout at c6d50be2. The v2 and v3 signatures passed and installation succeeded on an isolated API 36 emulator. SHA-256 was 3a18163c8e9a28d58b37810046874f606d0293c7bcbaf58a95d5b30c5c1592ba. The emulator ran Guest ANGLE, Godot 4.8 Compatibility and a fresh image at 1280 × 800. The [first encounter frame](proofs/expedition-deferred-oGQvEOuy/next10.webp) shows full health and 2.3 seconds of warning. The party [fell](proofs/expedition-deferred-oGQvEOuy/fightafter.webp) after an attempted joystick dodge. Release spirit [reached the graveyard](proofs/expedition-deferred-oGQvEOuy/releaseguest.webp) and a [second swipe](proofs/expedition-deferred-oGQvEOuy/further.webp) moved the leader. Godot logged no script errors.

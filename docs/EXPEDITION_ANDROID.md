@@ -1,6 +1,6 @@
 # Android playtesting on Apple silicon
 
-The [December 26 Godot 4.8 run](EXPEDITION_PROGRESS.md#december-26--aftershock-on-android-with-godot-48) installed and reached combat. Startup and combat stalled on the emulator. The older measurements below use different builds and scenes.
+The [short swipe fix](EXPEDITION_PROGRESS.md#december-26--short-swipes-during-a-delayed-response) passed in the API 36 emulator under a delayed server response. The [December 26 Godot 4.8 run](EXPEDITION_PROGRESS.md#december-26--aftershock-on-android-with-godot-48) installed and reached combat. Startup and combat stalled on the emulator. The older measurements below use different builds and scenes.
 
 ## Measure the browser game on a tablet
 
