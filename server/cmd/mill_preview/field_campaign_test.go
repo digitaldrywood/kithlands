@@ -140,7 +140,21 @@ func (c *campaign) input(cmd fieldCommand) {
 				continue
 			}
 			if next := slices.IndexFunc(v.Enemies, func(e fieldEnemy) bool { return e.ID == prev.ID }); next < 0 || v.Enemies[next].Cast != prev.Cast {
-				c.t.Logf("Cast ended %s %s %.2fs remaining, %d HP, %d at risk", prev.ID, prev.Cast, prev.Remaining, prev.HP, prev.ExposedSlots)
+				outcome := "ended"
+				if next >= 0 && v.Enemies[next].HP == 0 {
+					outcome = "killed"
+				}
+				for _, event := range v.Events {
+					if event.Target == prev.ID && event.StoppedCast == prev.Cast {
+						outcome = "interrupted"
+						break
+					}
+					if event.Actor == prev.ID && event.Kind == "rupture" {
+						outcome = "released"
+						break
+					}
+				}
+				c.t.Logf("Cast %s %s %s %.2fs remaining, %d HP, %d at risk", outcome, prev.ID, prev.Cast, prev.Remaining, prev.HP, prev.ExposedSlots)
 			}
 		}
 	}
@@ -814,15 +828,16 @@ func TestFerryTrios(t *testing.T) {
 		if v := p.f.frame(false); v.Level != 3 || v.Guidance != "night_ferry" {
 			p.fail(fmt.Sprintf("expected a level three ferry introduction, got %d %q", v.Level, v.Guidance))
 		}
-		for _, style := range []string{"moving", "active", "basic"} {
+		for _, style := range []string{"moving", "active", "no-counters", "basic"} {
 			t.Run(style, func(t *testing.T) {
 				c := ferryCheckpoint(t, path)
 				c.dodgeWarnings = style == "moving"
+				c.skipCounters = style == "no-counters"
 				c.companionsOnly = style == "basic"
 				c.patrolCasts, c.patrolImpacts = map[string]int{}, map[string]int{}
 				c.patrolQuests("night_ferry")
-				t.Logf("LANDING %s %s low=%d downs=%d wipes=%d kills=%d paired=%d hits=%v", strings.Join(team[:], "-"), style, c.low, c.downs, c.wipes, c.kills, c.f.Marks["paired:night_ferry"], c.patrolImpacts)
-				if c.f.Lineup != team || !c.f.done("night_ferry") || style != "basic" && (c.downs > 0 || c.wipes > 0) {
+				t.Logf("LANDING %s %s low=%d downs=%d wipes=%d kills=%d paired=%d counters=%d skipped=%d hits=%v", strings.Join(team[:], "-"), style, c.low, c.downs, c.wipes, c.kills, c.f.Marks["paired:night_ferry"], c.counters, c.skippedCounters, c.patrolImpacts)
+				if c.f.Lineup != team || !c.f.done("night_ferry") || (style == "active" || style == "moving") && (c.downs > 0 || c.wipes > 0) {
 					c.fail("company did not clear the landing intact")
 				}
 			})
