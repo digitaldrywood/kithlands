@@ -22,6 +22,60 @@ class Concert:
 		received = parts
 
 
+class SoundWeather:
+	extends Node3D
+	var current := 0
+
+
+class DelayedAmbience:
+	extends Node
+	var attempts := 0
+	var complete: Callable
+
+	func ensure(id: String, callback: Callable) -> bool:
+		assert(id == "ambience")
+		attempts += 1
+		complete = callback
+		return attempts == 2
+
+
+func _check_ambience_retry() -> void:
+	var packs := DelayedAmbience.new()
+	root.add_child(packs)
+	packs.add_to_group("hero_packs")
+	var sky := SoundWeather.new()
+	var climate := preload("res://field_climate.gd").new()
+	root.add_child(sky)
+	root.add_child(climate)
+	climate.setup(sky)
+	var theme := AudioStreamPlayer.new()
+	root.add_child(theme)
+	theme.stream = load("res://audio/reeds.ogg")
+	theme.play()
+	var playback := theme.get_stream_playback()
+	climate._ambience_pending = true
+	climate._soundscape(Vector3.ZERO, "fenn", false, "Swell")
+	climate._request_ambience()
+	packs.complete.call("ambience", false)
+	climate._soundscape(Vector3.ZERO, "rook", true, "Ash")
+	check(packs.attempts == 1 and climate.fades.is_empty(), "Retry must wait without starting old loops")
+	await create_timer(3.1).timeout
+	check(packs.attempts == 2 and not climate._ambience_pending, "Missing ambience retry")
+	check(not climate.players.reef.playing and not climate.players.river.playing, "Stale sea loops on retry")
+	var bed: AudioStreamPlayer = climate.players.caldera
+	check(bed.playing and bed.volume_db < -18., "Missing arrival fade")
+	await create_timer(1.7).timeout
+	check(is_equal_approx(bed.volume_db, -18.) and is_equal_approx(climate.players.wind.volume_db, -37.), "Wrong indoor mix")
+	check(theme.playing and theme.get_stream_playback() == playback, "Restarted opening music")
+	playback = null
+	theme.stop()
+	for player in climate.players.values():
+		player.stop()
+	await create_timer(.2).timeout
+	for node in [theme, climate, sky, packs]:
+		node.free()
+
+
 func _check_music_cache() -> void:
 	var file := FileAccess.create_temp(FileAccess.READ_WRITE, "concert", "zip")
 	if not file:
@@ -90,6 +144,10 @@ func check_shutdown(fx: Feedback, snapshot: Dictionary) -> void:
 
 func run() -> void:
 	_check_music_cache()
+	if "--ambience-retry" in OS.get_cmdline_user_args():
+		await _check_ambience_retry()
+		quit(int(failed))
+		return
 	for id in ["Music", "Ambience", "Effects"]:
 		var index := AudioServer.get_bus_index(id)
 		check(index > 0 and is_zero_approx(AudioServer.get_bus_volume_db(index)), id)

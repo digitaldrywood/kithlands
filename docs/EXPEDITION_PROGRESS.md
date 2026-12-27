@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 26 · Sound after arrival
+
+Build 26452 requests the eight ambient loops after the field appears. With the new clothing packs, first reveal transferred 1,370,262 fewer bytes for Fenn and 1,338,682 fewer for Rook. [Chrome measurements](proofs/expedition-tailor-KlswGhKl/loading.csv) on a simulated 20 Mbps, 60 ms connection show little change in time to play. Both regions still took about 18 seconds. The [comparison](proofs/expedition-tailor-KlswGhKl/fields.webp) shows cold and reload for 26450 on the left, then cold and reload for 26452 on the right. Each sample used node client/e2e/expedition-return.mjs with the port, hero and --tablet --graphics.
+
+Two separate Fenn runs with --ambience-retry and --score-retry replaced the first archive with corrupt bytes. Each recovered with one retry and made no further request on reload. Reload follows verification of the persisted ambience file outside the reveal timer. An immediate refresh before browser storage finishes syncing can still request the archive again. Headless Godot checked native playback state across nine homelands and changing shelter during retries.
+
+The full make test invocation passed, including mill_preview in 1,894 seconds. The locally signed Mac app from 26453 passed codesign --verify --deep --strict and --headless --origin for each homeland through creation, arrival, quest and reload.
+
 ## December 26 · Party portraits and fitted outfits
 
 The [party portrait comparison](proofs/expedition-tailor-KlswGhKl/portraits.webp) shows builds 26450 above and 26452 below, with the next server response held. The first frame still shows default portraits. Mira in slot three now gets her laurel first at frame three, followed by Alden at six and Rook at nine. Previously the three defaults remained for the full 707 ms hold.

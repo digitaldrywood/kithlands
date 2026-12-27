@@ -20,9 +20,6 @@ FIELD = [
         "buried", "region_vault", "verge", "crop", "plot",
     )),
     *(f"surfaces/{name}.png" for name in ("pelt", "fleece", "oak", "cleft", "moraine", "millrace", "swell")),
-    *(f"audio/{name}.ogg" for name in (
-        "river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night",
-    )),
     *(path.relative_to(GODOT).as_posix() for path in sorted((GODOT / "audio/sfx").glob("*.wav"))
       if path.stem not in MENU_SOUNDS),
     "portraits/patrols.webp",
@@ -90,6 +87,9 @@ def pack_sources(origins: Path) -> dict[str, list[str]]:
     ):
         packs[model] = [f"assets/{model}.glb"]
     packs["region"] = FIELD
+    packs["ambience"] = [f"audio/{name}.ogg" for name in (
+        "river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night",
+    )]
     packs["vale"] = VALE
     return packs
 

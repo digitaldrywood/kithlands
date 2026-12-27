@@ -8,7 +8,9 @@ The local Mac app and campaign browser both include [clickable escape arrows](EX
 
 ### Start here
 
-[Play with a level-three party](http://127.0.0.1:23415/) or [try Black Flood](http://127.0.0.1:23418/#flood) on the development Mac. Click Enter the fight. When Borrowed breath appears, press 3 for Wildfire, then 5 for Daze while Rook casts. Press F8 and choose Retry fight. This time press 5 as soon as the warning appears. Press F8 to compare both results and the time you had left. A hit can land without interrupting the spell. Practice uses a disposable copy and never awards loot.
+[Play with a level-three party](http://127.0.0.1:23415/) on the development Mac to explore and earn rewards.
+
+For [Black Flood practice](http://127.0.0.1:23418/#flood), click Enter the fight. When Borrowed breath appears, press 3 for Wildfire, then 5 for Daze while Rook casts. Press F8 and choose Retry fight. This time press 5 as soon as the warning appears. Press F8 to compare both results and the time you had left. A hit can land without interrupting the spell. Practice uses a disposable copy and never awards loot.
 
 [Continue the campaign](http://127.0.0.1:19728/) to use the original browser save. An open tab can keep the older server running. Close all tabs on that port to let the local updater back up the save and swap servers while idle. The [Mac app](../client/tmp/expedition-18768/Kithlands.app) uses a separate save. For a fresh checkout see [build and play](../README.md#build-and-play-the-3d-game), [the Mac launcher](EXPEDITION.md#local-mac-application) and [Android setup](EXPEDITION_ANDROID.md).
 
@@ -22,7 +24,7 @@ The daylight comparisons use a common traveler in [Alden, Rook and Mira’s town
 
 ### What needs testing
 
-All nine Mac starts passed creation, arrival, first quest and reload. The browser package decoded 47 scenes and 1,772 surfaces. See [campaign progression](EXPEDITION_PROGRESS.md#december-26--tank-control-through-the-vaults), [save recovery](EXPEDITION_PROGRESS.md#december-17--save-and-recovery-audit), [loot pickup](EXPEDITION_PROGRESS.md#december-26--checking-both-loot-piles) and [combat retries](EXPEDITION_PROGRESS.md#december-26--a-second-interrupt-in-chrome).
+All nine Mac starts on build 26453 passed creation, arrival, first quest and reload. Browser build 26452 decoded 55 scenes and 1,772 surfaces. See [arrival and audio measurements](EXPEDITION_PROGRESS.md#december-26--sound-after-arrival). See [campaign progression](EXPEDITION_PROGRESS.md#december-26--tank-control-through-the-vaults), [save recovery](EXPEDITION_PROGRESS.md#december-17--save-and-recovery-audit), [loot pickup](EXPEDITION_PROGRESS.md#december-26--checking-both-loot-piles) and [combat retries](EXPEDITION_PROGRESS.md#december-26--a-second-interrupt-in-chrome).
 
 The [browser loading change](EXPEDITION_PROGRESS.md#december-26--first-arrival-graphics) is live on 19728. The [Android emulator comparison](EXPEDITION_PROGRESS.md#december-26--the-opening-seconds-of-aftershock) showed shorter pauses at the opening attack but still stalled later. Use Mac or Chrome for feedback on interrupt windows and difficulty. Next check the [tablet route](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet), including workshops on slopes and controls after an interruption. [Chrome startup](proofs/expedition-arrival-field-vIVFKmjh/arrival.csv) took about 17 seconds on a simulated 20 Mbps link and about six seconds on reload. The first visit transferred about 29–30 MB before the scene appeared. Graphics settings change lighting immediately. Re-enter the region to see changes to terrain tiling and scenery batching. Crowded melee can obscure individual actors. Large warning rings can reach behind the action bar.
 

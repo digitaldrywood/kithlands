@@ -132,6 +132,15 @@ class StartupPackTest(unittest.TestCase):
         ):
             self.assertEqual([name for name, files in packs.items() if f"surfaces/{finish}.png" in files], [owner])
 
+    def test_ambient_loops_are_independent_of_the_field_and_opening_music(self):
+        packs = heroes.pack_sources(heroes.GODOT.parent / "shared/field_origins.json")
+        loops = {"river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"}
+        self.assertCountEqual(packs["ambience"], [f"audio/{name}.ogg" for name in loops])
+        for name, paths in packs.items():
+            if name != "ambience":
+                self.assertTrue(set(paths).isdisjoint(packs["ambience"]))
+            self.assertNotIn("audio/reeds.ogg", paths)
+
     def test_creation_keeps_interface_audio_and_defers_field_media(self):
         packs = heroes.pack_sources(heroes.GODOT.parent / "shared/field_origins.json")
         field = set(packs["region"])

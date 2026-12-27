@@ -79,6 +79,8 @@ var open_horizon: bool:
 	get: return active.is_empty() or not district.is_empty()
 var sound := ""
 var weather_sound := ""
+var _ambience_pending := false
+var _ambience_failures := 0
 var weather_db := -16.
 var fades: Dictionary = {}
 var indoors := false
@@ -362,9 +364,41 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 	sound = ambience
 	weather_sound = air
 	weather_db = air_db
+	if _ambience_pending:
+		return
+	var packs = get_tree().get_first_node_in_group("hero_packs")
+	if packs and packs.missing.has("ambience"):
+		_ambience_pending = true
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		_request_ambience()
+		return
+	_mix_ambience()
+
+
+func _request_ambience() -> void:
+	var packs = get_tree().get_first_node_in_group("hero_packs")
+	if packs and packs.ensure("ambience", _ambience_ready):
+		_ambience_ready("ambience", true)
+
+
+func _ambience_ready(_id: String, success: bool) -> void:
+	if not success:
+		if not _ambience_failures:
+			push_warning("Ambience pack unavailable. Retrying in the background.")
+		var delay := mini(60, 3 << mini(_ambience_failures, 5))
+		_ambience_failures += 1
+		get_tree().create_timer(delay).timeout.connect(_request_ambience)
+		return
+	_ambience_pending = false
+	_mix_ambience()
+	print("Expedition ambience ready")
+
+
+func _mix_ambience() -> void:
 	for key in players:
 		var layer: AudioStreamPlayer = players[key]
-		var audible: bool = key == sound or key == air
+		var audible: bool = key == sound or key == weather_sound
 		if not audible and not layer.playing:
 			continue
 		if fades.has(key):
@@ -377,7 +411,7 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 			layer.play()
 		var fade := layer.create_tween()
 		fades[key] = fade
-		var level := -10.0 if key == sound else air_db
+		var level := -10.0 if key == sound else weather_db
 		if indoors:
 			level -= 8. if key == sound else 14.
 		fade.tween_property(layer, "volume_linear", db_to_linear(level) if audible else 0.0, 1.6)

@@ -14,7 +14,7 @@ import {
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { chromium, webkit } from "@playwright/test";
+import { chromium, expect, webkit } from "@playwright/test";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const buildPort = Number(process.argv[2]);
@@ -24,6 +24,7 @@ const vale = process.argv.includes("--vale");
 const hero = process.argv[3] ?? "fenn";
 const {
   region: shared,
+  ambience,
   vale: valley,
   boss,
   archivist,
@@ -33,7 +34,8 @@ const {
 } = JSON.parse(readFileSync(join(build, "game/hero_index.json"), "utf8"));
 assert.match(valley.hash, /^[a-f0-9]{64}$/);
 assert.notEqual(valley.hash, shared.hash);
-const music = process.argv.includes("--score-retry");
+const ambientRetry = process.argv.includes("--ambience-retry");
+const music = process.argv.includes("--score-retry") || ambientRetry;
 const engine = process.argv.includes("--webkit") ? webkit : chromium;
 if (engine === webkit) assert(music, "Use --webkit with --score-retry");
 const tablet = process.argv.includes("--tablet");
@@ -132,12 +134,13 @@ try {
   let musicRequests = 0;
   if (music) {
     assert(!timing && !retry, "Run --score-retry separately");
-    await page.route(base + "/packs/" + worlds.score.hash + ".zip", (route) => {
+    const audio = ambientRetry ? ambience : worlds.score;
+    await page.route(base + "/packs/" + audio.hash + ".zip", (route) => {
       musicRequests++;
       if (musicRequests === 1)
         return route.fulfill({
           status: 200,
-          body: Buffer.alloc(worlds.score.bytes),
+          body: Buffer.alloc(audio.bytes),
         });
       return route.continue();
     });
@@ -265,7 +268,13 @@ try {
     const layers = music
       ? page.waitForEvent("console", {
           predicate: (m) =>
-            m.text().includes("Expedition music ready • 8 layers"),
+            m
+              .text()
+              .includes(
+                ambientRetry
+                  ? "Expedition ambience ready"
+                  : "Expedition music ready • 8 layers",
+              ),
           timeout: 120000,
         })
       : null;
@@ -321,6 +330,12 @@ try {
       assert.equal(musicRequests, 2, "Expected one retry and a cached reload");
     }
     await page.screenshot({ path: join(dir, run + "-field.png") });
+    if (run === "cold" && ambience)
+      await expect
+        .poll(() => page.evaluate(persistedAmbience, ambience.hash), {
+          timeout: 30000,
+        })
+        .toBe(ambience.hash);
     if (timing) {
       const reveal = await page.evaluate(() =>
         Math.round(performance.getEntriesByName("field-reveal")[0].startTime),
@@ -423,6 +438,16 @@ try {
           assert.equal(originPack[0].decoded, region.bytes);
         }
         const archives = resources.filter((r) => r.path.startsWith("/packs/"));
+        if (ambience) {
+          const loops = archives.filter(
+            (r) => r.path === "/packs/" + ambience.hash + ".zip",
+          );
+          assert.equal(loops.length, run === "cold" ? 1 : 0);
+          if (loops.length) {
+            assert.equal(loops[0].decoded, ambience.bytes);
+            assert(loops[0].start >= reveal, "Ambience blocked field arrival");
+          }
+        }
         assert.equal(
           archives.some((r) => r.transferred > 0),
           run === "cold",
@@ -490,7 +515,9 @@ try {
   if (music) {
     assert.equal(
       errors.shift(),
-      "WARNING: Music pack unavailable (checksum mismatch). Continuing the opening theme.",
+      ambientRetry
+        ? "WARNING: Ambience pack unavailable. Retrying in the background."
+        : "WARNING: Music pack unavailable (checksum mismatch). Continuing the opening theme.",
     );
     assert.match(
       errors.shift(),
@@ -507,4 +534,29 @@ try {
 } finally {
   server.kill();
   await closeProofBrowser(context, dir);
+}
+
+async function persistedAmbience(hash) {
+  const read = (request) =>
+    new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  const open = indexedDB.open("/userfs");
+  open.onupgradeneeded = () => open.transaction.abort();
+  const db = await read(open);
+  try {
+    const files = () => db.transaction("FILE_DATA").objectStore("FILE_DATA");
+    const keys = await read(files().getAllKeys());
+    const key = keys.find((k) => k.endsWith("/hero_packs/" + hash + ".zip"));
+    if (!key) return null;
+    const file = await read(files().get(key));
+    if (!file?.contents) return null;
+    const digest = await crypto.subtle.digest("SHA-256", file.contents);
+    return Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+  } finally {
+    db.close();
+  }
 }
