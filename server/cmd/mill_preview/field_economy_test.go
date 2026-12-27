@@ -144,7 +144,11 @@ func TestFieldTreasures(t *testing.T) {
 		n := len(f.Equipment)
 		use(t, f, s.ID)
 		use(t, f, s.ID)
-		if supply, ok := f.watchSupply(s.ID); ok {
+		if !wantsLessonGear(f, s.ID) {
+			if len(f.Equipment) != n {
+				t.Fatal("unexpected lesson gear", s.ID)
+			}
+		} else if supply, ok := f.watchSupply(s.ID); ok {
 			if len(f.Equipment) != n || f.count(supply.Item) != supply.Amount {
 				t.Fatal("expected one-time supplies", s.ID)
 			}
@@ -274,10 +278,19 @@ func TestVaultChestReload(t *testing.T) {
 	}
 }
 
+func wantsLessonGear(f *fieldSession, id string) bool {
+	for _, d := range f.storyDefs {
+		if id == hollowChest(d.ID) {
+			return f.lessonGear(id)
+		}
+	}
+	return true
+}
+
 func selectEquipmentSeed(t *testing.T, f *fieldSession, id string) {
 	t.Helper()
 	for f.Seed = 1; f.Seed <= 100; f.Seed++ {
-		if _, supply := f.watchSupply(id); !supply {
+		if _, supply := f.watchSupply(id); !supply && wantsLessonGear(f, id) {
 			return
 		}
 	}

@@ -11,6 +11,9 @@ func (f *fieldSession) checkArmor() error {
 	if drops.CacheRarePercent < 1 || drops.CacheRarePercent > 100 {
 		return fmt.Errorf("invalid cache rarity chance")
 	}
+	if drops.LessonGearPercent < 1 || drops.LessonGearPercent > 100 {
+		return fmt.Errorf("invalid lesson gear chance")
+	}
 	if drops.VaultEpicPercent < 1 || drops.VaultEpicPercent > 100 {
 		return fmt.Errorf("invalid vault epic chance")
 	}

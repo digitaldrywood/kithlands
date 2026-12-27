@@ -43,11 +43,14 @@ func TestHomelandHollows(t *testing.T) {
 				before[id] = c.f.count(id)
 			}
 			gear, gold := len(c.f.Equipment), c.f.Gold
+			if c.f.lessonGear(box) {
+				gear++
+			}
 			c.visit(box)
 			if got := hollowRecipe(t, c.f, lesson.Recipe).LessonSource; got != d.Detour.Hollow.Cache {
 				t.Fatalf("opened lesson source %q, want %q", got, d.Detour.Hollow.Cache)
 			}
-			if !strings.Contains(c.v.Message, lesson.Label) || c.f.Gold != gold+18 || len(c.f.Equipment) != gear+1 {
+			if !strings.Contains(c.v.Message, lesson.Label) || c.f.Gold != gold+18 || len(c.f.Equipment) != gear {
 				c.fail("reward receipt")
 			}
 			for id, n := range recipe.Needs {
@@ -69,7 +72,7 @@ func TestHomelandHollows(t *testing.T) {
 			if _, ok := f.siteAction(chest); ok || f.anchor().dist(chest.point) > 2.3 || f.Refill[key] != c.f.Refill[key] {
 				t.Fatal("hollow progress lost")
 			}
-			if f.useFacility(chest, "") || f.Gold != gold+18 || len(f.Equipment) != gear+1 {
+			if f.useFacility(chest, "") || f.Gold != gold+18 || len(f.Equipment) != gear {
 				t.Fatal("duplicate treasure")
 			}
 			c.f = f
@@ -321,23 +324,61 @@ func TestKeepsakeReturn(t *testing.T) {
 	}
 }
 
+func TestLessonGearDistribution(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.storyDefs {
+		id := hollowChest(d.ID)
+		gear, rare := 0, 0
+		for f.Seed = 1; f.Seed <= 10000; f.Seed++ {
+			if f.lessonGear(id) {
+				gear++
+				if f.cacheQuality(id) == 2 {
+					rare++
+				}
+			}
+		}
+		t.Logf("%s gear %d/10000 including %d rare", id, gear, rare)
+		if gear < 880 || gear > 1120 || rare < 55 || rare > 145 {
+			t.Fatal("unexpected lesson gear distribution", id, gear, rare)
+		}
+	}
+}
+
 func TestChestPickupReceipt(t *testing.T) {
-	for _, automatic := range []bool{false, true} {
+	for _, trial := range []struct{ automatic, equipment bool }{{false, false}, {false, true}, {true, false}, {true, true}} {
 		for _, d := range fresh(t).storyDefs {
-			t.Run(fmt.Sprintf("%s/auto=%t", d.ID, automatic), func(t *testing.T) {
+			t.Run(fmt.Sprintf("%s/auto=%t/gear=%t", d.ID, trial.automatic, trial.equipment), func(t *testing.T) {
 				f := fresh(t)
 				pulse(f, fieldCommand{Action: "story:" + d.ID})
-				f.AutoLoot = automatic
+				f.AutoLoot = trial.automatic
 				id := hollowChest(d.ID)
+				for f.Seed = 1; f.Seed < 1000 && f.lessonGear(id) != trial.equipment; f.Seed++ {
+				}
+				if f.Seed >= 1000 {
+					t.Fatal("missing lesson cache outcome")
+				}
 				f.warp(f.place(id).point)
 				lesson := d.Detour.Hollow.Lesson
 				r := hollowRecipe(t, f, lesson.Recipe)
 				gold, gear := f.Gold, len(f.Equipment)
+				serial, opening := f.Serial, f.OpeningRolls
 				v := pulse(f, fieldCommand{Action: "use:" + id})
-				if f.Gold != gold+18 || len(f.Equipment) != gear+1 {
+				if trial.equipment {
+					gear++
+				}
+				if f.Gold != gold+18 || len(f.Equipment) != gear {
 					t.Fatal(v.Message)
 				}
-				want := []string{"+18 gold", f.fitted(f.Equipment[gear]).Name}
+				want := []string{"+18 gold"}
+				if trial.equipment {
+					item := f.Equipment[gear-1]
+					if v.LastLootGear != item.ID || item.Rarity != f.economy.Rarities[f.cacheQuality(id)] {
+						t.Fatal("wrong lesson gear", item, v.LastLootGear)
+					}
+					want = append(want, f.fitted(item).Name)
+				} else if f.Serial != serial || f.OpeningRolls != opening || v.LastLootGear != "" {
+					t.Fatal("supplies consumed an equipment roll or retained a gear link")
+				}
 				var names []string
 				for key, n := range r.Needs {
 					name := f.material(key).Name
@@ -359,13 +400,13 @@ func TestChestPickupReceipt(t *testing.T) {
 				}
 				want = append(want, lesson.Label+" supplies · +1 XP per craft")
 				checkChestEvent(t, v, f.place(id), "0")
-				if !slices.Equal(v.LootReceipt, want) {
+				if !slices.Equal(v.LootReceipt, want) || !strings.Contains(v.Message, want[1]) {
 					t.Fatalf("%q want %q", v.LootReceipt, want)
 				}
 				for _, action := range []string{"", "use:" + id} {
 					next := pulse(f, fieldCommand{Action: action})
 					checkChestEvent(t, next, f.place(id), "")
-					if len(next.LootReceipt) != 0 || len(f.Equipment) != gear+1 || f.Gold != gold+18 {
+					if len(next.LootReceipt) != 0 || len(f.Equipment) != gear || f.Gold != gold+18 {
 						t.Fatal("repeated chest reward", next.LootReceipt)
 					}
 				}

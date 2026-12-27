@@ -388,6 +388,7 @@ type dropRules struct {
 	WatchSupplies            []watchSupply   `json:"watch_supplies"`
 	RepeatBoss               repeatBossDrops `json:"repeat_boss"`
 	CacheRarePercent         int             `json:"cache_rare_percent"`
+	LessonGearPercent        int             `json:"lesson_gear_percent"`
 	VaultEpicPercent         int             `json:"vault_epic_percent"`
 	Starter, Ordinary, Elite corpseOdds
 	QuestSlots               map[string]string `json:"quest_slots"`

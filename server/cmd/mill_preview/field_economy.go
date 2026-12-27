@@ -789,23 +789,34 @@ func (f *fieldSession) watchSupply(id string) (watchSupply, bool) {
 	return watchSupply{}, false
 }
 
-func (f *fieldSession) chestReward(site fieldSite) (int, string) {
+func (f *fieldSession) lessonGear(id string) bool {
+	return f.siteChance("lesson:"+id, f.economy.Drops.LessonGearPercent)
+}
+
+func (f *fieldSession) chestReward(site fieldSite, lesson []string) (int, []string) {
+	if len(lesson) > 0 && !f.lessonGear(site.ID) {
+		return 18, lesson
+	}
 	if supply, ok := f.watchSupply(site.ID); ok {
 		f.give(supply.Item, supply.Amount)
-		return supply.Gold, fmt.Sprintf("%s ×%d", f.material(supply.Item).Name, supply.Amount)
+		return supply.Gold, []string{fmt.Sprintf("%s ×%d", f.material(supply.Item).Name, supply.Amount)}
 	}
-	return 18, f.treasureGear(site, site.ChestFloor)
+	return 18, append([]string{f.treasureGear(site, site.ChestFloor)}, lesson...)
 }
 
 func (f *fieldSession) cacheQuality(id string) int {
 	return f.siteQuality(id, 1, f.economy.Drops.CacheRarePercent)
 }
 
-func (f *fieldSession) siteQuality(id string, base, chance int) int {
+func (f *fieldSession) siteChance(id string, chance int) bool {
 	key := fnv.New64a()
 	key.Write([]byte(id))
 	rng := rand.New(rand.NewPCG(uint64(f.Seed), key.Sum64()))
-	if rng.IntN(100) < chance {
+	return rng.IntN(100) < chance
+}
+
+func (f *fieldSession) siteQuality(id string, base, chance int) int {
+	if f.siteChance(id, chance) {
 		return base + 1
 	}
 	return base
@@ -1420,12 +1431,11 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		finding := f.readChestSeal(site)
 		f.Refill[site.ID] = 1
 		message, supplies := f.hollowSupplies(site.ID)
-		gold, reward := f.chestReward(site)
+		gold, rewards := f.chestReward(site, supplies)
 		f.Gold += gold
 		coins := fmt.Sprintf("+%d gold", gold)
-		f.chestReceipt(site, coins, reward)
-		f.lootReceipt = append(f.lootReceipt, supplies...)
-		s.Message = message + coins + " • " + reward
+		f.chestReceipt(site, append([]string{coins}, rewards...)...)
+		s.Message = message + coins + " • " + rewards[0]
 		if finding != "" {
 			s.Message = finding
 		}

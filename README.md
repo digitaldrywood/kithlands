@@ -179,6 +179,8 @@ the one you picked.
 
 Finish a homeland story to earn an uncommon heirloom suited to that hero. Older saves keep their original heirlooms. Ordinary enemies roll once for the whole party. At enemy levels 1–3, common gear drops 1.35% of the time and uncommon gear drops 0.15% of the time. A separate roll gives a 1% chance of a potion. A sparkling body can hold just coins.
 
+Each homeland has a hidden chest that teaches a recipe. You always get 18 gold and the materials to make it. There’s a 10% chance of finding equipment too. Each chest rolls once for the whole party. Reloading the save or changing the order you visit the chests keeps the same result.
+
 From enemy level 4, ordinary bats, jellies and wolves have a 1.5% chance to drop equipment, including a 0.02% chance of rare gear. For thieves those chances are 3% and 0.04%. Both groups roll separately for a potion at 1.5%. Elites, bosses and quest items use separate rules.
 
 You can check the odds yourself. From the server directory, run `go test ./cmd/mill_preview -run '^TestCorpseOdds$' -count=1 -v`. Each row shows 100,000 kills. The gear count includes uncommon and rare drops. A single body can hold both equipment and a potion, so adding item counts won’t tell you how many bodies sparkle.

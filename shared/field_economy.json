@@ -5,6 +5,7 @@
     "opening_alternatives":{"main_hand":"off_hand","body":"legs"},
     "party_chance":80,
     "cache_rare_percent":10,
+    "lesson_gear_percent":10,
     "watch_supplies":[
       {"site":"abbey","item":"sage","amount":2,"gold":6},
       {"site":"cache","item":"redcap","amount":2,"gold":6},

@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 26 · Homeland chest rewards
+
+Each of the nine hidden recipe chests awards 18 gold, the lesson and its supplies. A separate roll gives the party a 10% chance of extra equipment. The world seed and chest determine the outcome. Reopening a save cannot reroll it. The uncommon heirloom still comes from the story. Existing inventory and opened chests keep their state.
+
+Run node client/e2e/expedition-trails.mjs 26358 alden --lesson. Alden walked to the cache and found [gold, the stamp and trout](proofs/expedition-lesson-h2ZcUjft/review.webp) followed by [sage, a pattern and the cooking lesson](proofs/expedition-lesson-h2ZcUjft/next.webp). At the oven he [made Herbed trout](proofs/expedition-lesson-h2ZcUjft/crafted.webp) for one Cooking XP and kept all 18 gold.
+
+Run go test ./cmd/mill_preview -run '^Test(LessonGearDistribution|ChestPickupReceipt|CorpseOdds|FirstPartyCrossing)$' -count=1 -v from server. Seeds 1 through 10,000 across all nine chests yielded 9,030 pieces including 890 rare in 90,000 rolls. The receipt test exercises all nine with and without equipment in manual and automatic loot modes. The level one and three bat samples each produced 1,548 pieces, 165 of them uncommon, and 12,189 coin-only piles in 100,000 kills. Shared data validation and make balance-sim passed.
+
+Before the chest change, KITHLANDS_FERRY_TRIOS=1 go test ./cmd/mill_preview -run '^TestFerryTrios$' -count=1 -v confirmed the same 13 teams with a down and two wipes in 27 basic attack trials at the landing. Four teams lost a member while using skills without counters. Every team survived with counters even when stationary. This single seed leaves an open question about how much the fight rewards movement.
+
 ## December 26 · Party markers during inspection
 
 Hovering Alden previously covered Mira’s order marker. In the [desktop fight](proofs/expedition-inspect-h2ZcUjft/desktop.webp) the tooltip now fits below the objective. The [touch view](proofs/expedition-inspect-h2ZcUjft/touch.webp) keeps the tooltip on the right. Both show Rook and Mira targeting Scrip while Alden targets Ink moth.

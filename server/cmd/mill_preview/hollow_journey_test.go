@@ -76,8 +76,11 @@ func TestFounderHollowJourney(t *testing.T) {
 			t.Logf("%s approach %v after %.1fs", hollow.Name, approach, f.Elapsed)
 			chest := hollowChest(h.ID)
 			gold, gear := f.Gold, len(f.Equipment)
+			if f.lessonGear(chest) {
+				gear++
+			}
 			c.visit(chest)
-			if !strings.Contains(c.v.Message, hollow.Lesson.Label) || f.Gold != gold+18 || len(f.Equipment) != gear+1 || f.Refill[chest] != 1 {
+			if !strings.Contains(c.v.Message, hollow.Lesson.Label) || f.Gold != gold+18 || len(f.Equipment) != gear || f.Refill[chest] != 1 {
 				c.fail("missing cache receipt")
 			}
 			t.Logf("chest %.1fs • %s", f.Elapsed, c.v.Message)
