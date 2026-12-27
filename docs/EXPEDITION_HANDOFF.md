@@ -1,6 +1,28 @@
 # Expedition handoff
 
-Check [the current acceptance checklist](EXPEDITION_GOAL.md#16-definition-of-done) and [playtest results](EXPEDITION_PROGRESS.md) before resuming. The December 13 notes below are historical.
+## December 26 playtest
+
+The local Mac and browser builds use d42b35114 on codex/old-mill-3d. The December 24 and December 13 entries below describe older builds. The [goal checklist](EXPEDITION_GOAL.md) tracks unfinished work and the [test log](EXPEDITION_PROGRESS.md) records the evidence.
+
+### Start here
+
+[Play with a level-three party](http://127.0.0.1:23415/) or [try Black Flood](http://127.0.0.1:23418/#flood) on the development Mac. In the drill, wait for Borrowed breath, press 5, then press F8 and choose Retry fight. Try it again and compare both results. A hit can land without interrupting the spell. Practice uses a disposable copy and never awards loot.
+
+[Continue the campaign](http://127.0.0.1:19728/) to use the original browser save. An open tab can keep the older server running. Close all tabs on that port to let the local updater back up the save and swap servers while idle. The [Mac app](../client/tmp/expedition-18768/Kithlands.app) uses a separate save. For a fresh checkout see [build and play](../README.md#build-and-play-the-3d-game), [the Mac launcher](EXPEDITION.md#local-mac-application) and [Android setup](EXPEDITION_ANDROID.md).
+
+[Your first quest](EXPEDITION_DELIVERY.md#your-first-quest) covers movement, quest pickup and saving. Press F1–F3 to take over a companion, T to edit orders and F8 to change adventures outside practice. The party level caps at 15. Personal training XP unlocks up to 51 talent points.
+
+### Compare the art
+
+[Glasshouse Hollow](proofs/expedition-plazas-h7Yb4Qut/fenn.webp) and [Ashfall Orchard](proofs/expedition-plazas-h7Yb4Qut/rook.webp) show December 12 at left and December 22 at right. Metal is above Chrome. See the same views without the interface in [Glasshouse](proofs/expedition-plazas-h7Yb4Qut/fenn-clean.webp) and [Ashfall](proofs/expedition-plazas-h7Yb4Qut/rook-clean.webp). For this release see [three returning heroes](proofs/expedition-deferred-oGQvEOuy/views.webp).
+
+The daylight comparisons use a common traveler in [Alden, Rook and Mira’s towns](proofs/expedition-arrivals-4eFQy804/alden.webp), [Brin, Kest and Fenn’s towns](proofs/expedition-arrivals-4eFQy804/brin.webp) and [Vara, Oren and Sol’s towns](proofs/expedition-arrivals-4eFQy804/vara.webp). Compare [armor silhouettes](proofs/expedition-wardrobe-cMLLTsCH/outfits.webp) with [surface details](proofs/expedition-armor-nqfKvqt4/classes.webp). Mail and leather are above cloth and plate.
+
+### What needs testing
+
+All nine Mac starts passed creation, arrival, first quest and reload. The browser package decoded 47 scenes and 1,772 surfaces. See [campaign progression](EXPEDITION_PROGRESS.md#december-22--work-and-rewards-across-the-campaign), [save recovery](EXPEDITION_PROGRESS.md#december-17--save-and-recovery-audit), [loot pickup](EXPEDITION_PROGRESS.md#december-26--checking-both-loot-piles) and [combat retries](EXPEDITION_PROGRESS.md#december-26--a-second-interrupt-in-chrome).
+
+Start with player feedback on interrupt windows and difficulty. Next check the [tablet route](EXPEDITION_ANDROID.md#measure-the-browser-game-on-a-tablet), including workshops on slopes and controls after an interruption. [Chrome startup](proofs/expedition-deferred-oGQvEOuy/startup.csv) still takes about ten seconds on the test Mac and transfers roughly 30–31.5 MB by first reveal. Crowded melee can obscure individual actors. Large warning rings can reach behind the action bar.
 
 ## December 24 pause
 
