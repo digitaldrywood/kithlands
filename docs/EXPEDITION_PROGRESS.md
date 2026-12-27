@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Delayed reactions at Black Flood
+
+The Black Flood browser test now has a --reaction option. It first verifies Daze during Wildfire. Each retry then captures the warning and waits 500, 1,000 or 1,400 ms before pressing 5 or tapping Daze. The three retries use simulated 20 Mbps download, 5 Mbps upload and 60 ms delay. All six stopped Borrowed breath and preserved the practice save.
+
+On [keyboard](proofs/expedition-responses-I8KPxbsL/keys-cue.webp) the [in-game readings](proofs/expedition-responses-I8KPxbsL/keys.webp) showed 0.67, 1.29 and 1.69 seconds of visible warning before input. On [portrait touch](proofs/expedition-responses-I8KPxbsL/touch-cue.webp) the [same menu](proofs/expedition-responses-I8KPxbsL/touch.webp) showed 0.76, 1.13 and 1.55 seconds. At the longest delay the HUD still showed 0.3 and 0.5 seconds left respectively. These include time spent capturing the frame. The scripted inputs measure whether the action still works, not how quickly a person recognizes the cue.
+
+Run node client/e2e/expedition-flood.mjs Kithlands-Browser-y6NVSK8Z --reaction and repeat with --touch. The test checks the authoritative counter verdict, the interrupted target, unchanged starting stats on each retry and unchanged drill file bytes.
+
 ## December 27 · Preparing Kingfisher Vale
 
 The host built from 82288dd6a serves 26470 on 19728. The live shader archive matched the release byte for byte. All seven packaged drill and practice saves started on private ports. Additional unthrottled Chrome cold starts and reloads for Alden and Kest passed with --graphics --verify-seed. I inspected the field HUD and surrounding scene in both visits.

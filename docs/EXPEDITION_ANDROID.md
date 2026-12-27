@@ -4,10 +4,10 @@ The [short swipe fix](EXPEDITION_PROGRESS.md#december-26--short-swipes-during-a-
 
 ## Measure the browser game on a tablet
 
-Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26456. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
+Connect one USB-authorized Android tablet with Chrome. Use the port of a local browser build, for example 26470. The runner starts its own server and temporary party. It does not install an APK or touch an existing character.
 
 ```sh
-node scripts/expedition_android_metrics.mjs 26456 15
+node scripts/expedition_android_metrics.mjs 26470 15
 ```
 
 Open the printed localhost address in tablet Chrome. The timer starts at the first game-ready signal. Move with the stick, change the party leader, fight, rotate the tablet and try a two-finger gesture. Switch apps while moving. On return check for unwanted movement, then steer again. Repeat the route and reload once before the timer ends. For a manual check, try interrupting a seated pose, approaching a workshop near a slope and tapping it in portrait. Record what you saw separately.

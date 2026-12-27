@@ -13,9 +13,14 @@ import { chromium } from "@playwright/test";
 const tmp = fileURLToPath(new URL("../tmp/", import.meta.url));
 const pkg = resolve(tmp, basename(process.argv[2]));
 assert.match(basename(pkg), /^Kithlands-Browser-\w+$/);
-const attempts = Number(
-  process.argv.find((arg) => arg.startsWith("--attempts="))?.split("=")[1] ?? 2,
-);
+const delays = process.argv.includes("--reaction") ? [500, 1000, 1400] : [];
+const attempts = delays.length
+  ? delays.length + 1
+  : Number(
+      process.argv
+        .find((arg) => arg.startsWith("--attempts="))
+        ?.split("=")[1] ?? 2,
+    );
 assert(Number.isInteger(attempts) && attempts >= 2 && attempts <= 100);
 const started = performance.now();
 const dir = mkdtempSync(join(tmp, "black-flood-"));
@@ -183,30 +188,56 @@ try {
   const processes =
     attempts > 2 ? await browser.browser().newBrowserCDPSession() : null;
   const session = processes ? await browser.newCDPSession(page) : null;
+  if (delays.length) {
+    await session.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 60,
+      downloadThroughput: 2500000,
+      uploadThroughput: 625000,
+    });
+  }
   for (let attempt = 2; attempt <= attempts; attempt++) {
     if (touch) await page.touchscreen.tap(566, 752);
     else await page.mouse.click(784, 500);
     const again = await until((f) => f.attempt === attempt, "retry");
     for (const key of ["party", "target", "bossHP", "level", "ready"])
       assert.deepEqual(again[key], start[key], key);
-    await until(
+    const cue = await until(
       (f) =>
         f.attempt === attempt && f.counter === "interrupt" && f.warning > 1,
       "opening " + attempt,
     );
+    const delay = delays[attempt - 2];
+    if (delay) {
+      assert.equal(cue.incoming, opening.incoming);
+      await shot("cue-" + delay);
+      await page.waitForTimeout(delay);
+    }
+    const input = performance.now();
     await skill(5);
     const repeat = await until(
-      (f) =>
-        f.attempt === attempt &&
-        f.events.some(
-          ([a, k, t]) => a === "0" && k === "interrupt" && t === opening.target,
-        ),
+      (f) => f.attempt === attempt && f.verdict,
       "Daze " + attempt,
     );
-    assert.deepEqual(repeat.verdict, daze.verdict);
+    const replyMs = Math.round(performance.now() - input);
+    if (delay)
+      console.log(
+        "Reaction",
+        delay,
+        cue.warning,
+        repeat.verdict.result,
+        replyMs,
+      );
     if (touch) await page.touchscreen.tap(84, 956);
     else await page.keyboard.press("F8");
     await page.waitForTimeout(400);
+    if (delay) await shot("reply-" + delay);
+    assert.deepEqual(repeat.verdict, daze.verdict);
+    assert(
+      repeat.events.some(
+        ([a, k, t]) => a === "0" && k === "interrupt" && t === opening.target,
+      ),
+    );
     if (processes) {
       const heap = await session.send("Runtime.getHeapUsage");
       const rss = await residentBytes(processes);
