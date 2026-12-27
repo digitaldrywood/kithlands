@@ -522,7 +522,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 	impacts := f.events[first:]
 	f.finishTechnique(technique)
 	f.triggerFinisher(id, impacts, target, technique.profile)
-	if f.Progress.Size == 2 {
+	if !f.signatures() {
 		f.resolveDuet(id, target, before, first, automatic)
 	} else {
 		f.resolveLinks(id, target, before, technique.profile)

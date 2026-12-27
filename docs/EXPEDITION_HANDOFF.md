@@ -2,6 +2,8 @@
 
 ## December 27 playtest
 
+[Play after recruiting a third hero](http://127.0.0.1:23420/) on an isolated save. Rook and Mira accepted Elin’s quest before Alden joined. Press J to check the objective. At Wolf rise, wait for an injury, then press 4 followed by 3 within five seconds.
+
 [Try The second lantern](http://127.0.0.1:23419/) with a separate level-two pair at Warden Elin. Accept the quest and follow the road to Wolf rise. Save Riposte for the Briar Wolf, then use Cinder within five seconds. Watch for the stun countdown beneath the wolf’s health bar. Build 26466 keeps [Staggered visible beside the wolf](proofs/expedition-notices-jvdn3q9H/stagger.webp).
 
 [Play a level-three party](http://127.0.0.1:23415/) on browser build 26466. [Resume your campaign](http://127.0.0.1:19728/) for your original save. If the older campaign is open, save with F8 and close all tabs on 19728 to let the queued update run. The [local Mac app](../client/tmp/expedition-18768/Kithlands.app) is build 26463. Both builds support [starting again after nine saves](EXPEDITION_PROGRESS.md#december-27--a-tenth-adventure).

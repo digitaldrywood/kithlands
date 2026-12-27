@@ -79,10 +79,8 @@ type watchLesson struct {
 }
 
 func (f *fieldSession) watchObjective() string {
-	var link *partyLink
-	if f.Progress.Size == 2 {
-		link = f.duet()
-	} else if f.Progress.Size == 3 {
+	link := f.duet()
+	if link == nil && f.Progress.Size == 3 {
 		for i := range f.rules.Links {
 			if link == nil || f.rules.Links[i].Level < link.Level {
 				link = &f.rules.Links[i]
@@ -136,7 +134,7 @@ func (f *fieldSession) watchQuest(book []questDef) []questDef {
 		if f.Marks[q.Event+":patrol"] > 0 {
 			q.To = ""
 			q.Objective = action
-			if f.duet() != nil {
+			if f.duet() != nil || f.signatures() {
 				q.To = f.rules.Watch.Practice
 				q.Description = f.rules.Watch.PracticeAdvice + "\n" + q.Description
 			}
@@ -178,7 +176,14 @@ func (f *fieldSession) staggerPatrol(owner int, target *foeState, heal bool) {
 		return
 	}
 	if heal {
-		if e.dist(f.Members[0]) > foeMeleeReach && e.dist(f.Members[1]) > foeMeleeReach {
+		near := false
+		for i := range f.Progress.Size {
+			if f.Progress.HP[i] > 0 && e.dist(f.Members[i]) <= foeMeleeReach {
+				near = true
+				break
+			}
+		}
+		if !near {
 			return
 		}
 	} else if target != e {
@@ -196,9 +201,24 @@ func (f *fieldSession) staggerPatrol(owner int, target *foeState, heal bool) {
 
 const duetWindow = "link:duet"
 
+func (l partyLink) lessonKey(q questDef) string {
+	return q.Event + ":pair:" + l.Start + ":" + l.Finish
+}
+
 func (f *fieldSession) duet() *partyLink {
-	if f.Home != nil || f.Progress.Size != 2 {
+	if f.Home != nil || f.Progress.Size < 2 || f.signatures() {
 		return nil
+	}
+	if f.Progress.Size == 3 {
+		q := f.rules.Watch.Quest
+		if f.Contract != nil || f.Marks["accepted:"+q.ID] == 0 || f.Marks[q.Event+":link"] != 0 || f.done(q.ID) {
+			return nil
+		}
+		for i, l := range f.rules.Duets {
+			if f.Marks[l.lessonKey(q)] > 0 {
+				return &f.rules.Duets[i]
+			}
+		}
 	}
 	for i, l := range f.rules.Duets {
 		if f.roleIndex(f.tacticSkill(l.Start).Owner) >= 0 && f.roleIndex(f.tacticSkill(l.Finish).Owner) >= 0 {
@@ -221,7 +241,7 @@ func (f *fieldSession) duetHint(s *fieldSkill, l *partyLink) {
 	start := f.ability(f.tacticSkill(l.Start))
 	finish := f.ability(f.tacticSkill(l.Finish))
 	s.Link = fmt.Sprintf("Pair · Lv %d · %s\n%s then %s within %.0fs to %s.", l.Level, l.Name, start.Name, finish.Name, l.Window, l.Detail)
-	if s.ID == l.Finish && f.Progress.HP[0] > 0 && f.Progress.HP[1] > 0 && f.level() >= l.Level {
+	if s.ID == l.Finish && f.Progress.HP[start.Owner] > 0 && f.Progress.HP[finish.Owner] > 0 && f.level() >= l.Level {
 		if s.ID == "mend" && f.Cooldowns[duetWindow] > 0 && f.visiblePatient(s.Owner, 0) < 0 {
 			return
 		}
@@ -235,7 +255,12 @@ func (f *fieldSession) comboStrike(actor int, target *foeState, profile *tacticP
 
 func (f *fieldSession) resolveDuet(id string, target *foeState, before, first int, automatic bool) {
 	l := f.duet()
-	if l == nil || (id != l.Start && id != l.Finish) || f.level() < l.Level || f.Progress.HP[0] <= 0 || f.Progress.HP[1] <= 0 {
+	if l == nil || (id != l.Start && id != l.Finish) || f.level() < l.Level {
+		return
+	}
+	start := f.roleIndex(f.tacticSkill(l.Start).Owner)
+	finish := f.roleIndex(f.tacticSkill(l.Finish).Owner)
+	if start < 0 || finish < 0 || f.Progress.HP[start] <= 0 || f.Progress.HP[finish] <= 0 {
 		return
 	}
 	skill := f.ability(f.tacticSkill(id))
@@ -284,7 +309,7 @@ func (f *fieldSession) resolveDuet(id string, target *foeState, before, first in
 			return
 		}
 	case "mana":
-		for i := range f.Progress.Size {
+		for _, i := range [...]int{start, finish} {
 			f.Mana[i] = min(100, f.Mana[i]+float64(l.Amount))
 		}
 	}

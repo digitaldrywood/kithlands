@@ -2123,6 +2123,11 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 			if q.LegacyQuality > 0 || q.ID == f.rules.Watch.Quest.ID {
 				f.questItem("terms:"+q.ID, 1)
 			}
+			if q.ID == f.rules.Watch.Quest.ID {
+				if l := f.duet(); l != nil {
+					f.questItem(l.lessonKey(q), 1)
+				}
+			}
 			if f.pairIntroduction(q) {
 				f.questItem("pair_route:"+q.ID, 1)
 			}

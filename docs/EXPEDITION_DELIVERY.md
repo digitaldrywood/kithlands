@@ -558,7 +558,7 @@ At level 2, a two-hero party can chain skills. Use the first skill in combat, th
 - Tank and healer — press **2** then **4** for **Brace**. Healing after Bulwark cuts two seconds off its cooldown.
 - Damage dealer and healer — press **4** then **3** for **Surge**. Landing a hit after a heal restores seven mana to each hero. Select the damage dealer’s portrait before pulling the wolf. Keep the healer in sight and press **4** as soon as someone takes damage, before automatic healing fills the gap.
 
-The opening disappears if someone falls or combat ends. A full party gets its own combinations starting at level 4.
+The opening disappears if someone falls or combat ends. If you take Elin’s quest as a pair, you can still use that combo after a third hero joins until you land it or reach level 4. A full party gets its own combinations starting at level 4. If you already defeated the wolf, practice on the bat at East road bend.
 
 ## Bringing back a fallen companion
 

@@ -382,6 +382,78 @@ func TestSecondLanternBraceRange(t *testing.T) {
 	}
 }
 
+func TestSecondLanternCompany(t *testing.T) {
+	p := recruitFirstPair(t, "rook", "mira")
+	q := p.f.rules.Watch.Quest
+	p.visit(q.NPC)
+	p.questReply(q.ID, "accept")
+	p.visit("camp")
+	p.recruit("alden")
+	p.checkpoint("Third recruit")
+	l := p.f.duet()
+	if p.v.Level != 3 || p.v.Pinned != q.ID || p.v.Guidance != q.ID || l == nil || l.Name != "Surge" {
+		p.fail("lost the accepted pair lesson after recruiting a tank")
+	}
+	if out := os.Getenv("KITHLANDS_THIRD_RECRUIT"); out != "" {
+		if err := os.Link(p.path, out); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestSecondLanternThirdRecruit(t *testing.T) {
+	for _, tc := range []struct{ link, recruit string }{
+		{"Breach", "mira"}, {"Brace", "rook"}, {"Surge", "alden"},
+	} {
+		t.Run(tc.link, func(t *testing.T) {
+			f, wolf := pairFight(t, tc.link)
+			q := f.rules.Watch.Quest
+			wolf.Chasing = false
+			f.Target = ""
+			f.warp(f.place(q.NPC).point.add(point{Z: 1.5}))
+			c := campaign{t: t, f: f, v: pulse(f, fieldCommand{})}
+			c.questReply(q.ID, "accept")
+			objective := f.watchObjective()
+			f.questKill(wolf)
+			f.unlock(tc.recruit)
+			path := filepath.Join(t.TempDir(), "company.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			f, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			l := f.duet()
+			if l == nil || l.Name != tc.link || f.Progress.Size != 3 || f.signatures() || f.Pinned != q.ID || f.progress(q) != 1 || f.watchObjective() != objective || f.watchQuest(nil)[0].To != f.rules.Watch.Practice {
+				t.Fatal("lost pair lesson", l, f.Lineup, f.Pinned, f.watchObjective())
+			}
+			delete(f.Marks, l.lessonKey(q))
+			if legacy := f.duet(); legacy == nil || legacy.Name != f.rules.Duets[0].Name {
+				t.Fatal("older save has no practice combo")
+			}
+			f.Marks[l.lessonKey(q)] = 1
+			e := f.foe("mill_bat")
+			f.warp(e.point.add(point{X: -1}))
+			e.Chasing, f.Target = true, e.ID
+			f.Progress.HP = [3]int{12, 15, 12}
+			f.Mana = [3]float64{60, 60, 60}
+			f.Cooldowns["guard"] = 8
+			f.resolveCast(l.Start, e)
+			if f.Cooldowns[duetWindow] <= 0 {
+				t.Fatal("no combo opening")
+			}
+			f.resolveCast(l.Finish, e)
+			if f.progress(q) != q.Goal || f.duet() != nil || f.Cooldowns[duetWindow] > 0 {
+				t.Fatal("lesson did not end", f.progress(q), f.duet())
+			}
+			if tc.link == "Surge" && f.Mana[0] != 60 {
+				t.Fatal("third recruit received a pair reward")
+			}
+		})
+	}
+}
+
 func TestSecondLantern(t *testing.T) {
 	for _, name := range []string{"Breach", "Brace", "Surge"} {
 		t.Run(name, func(t *testing.T) {

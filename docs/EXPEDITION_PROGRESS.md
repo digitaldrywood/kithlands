@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · A third lantern on the road
+
+A pair that accepted Elin’s lesson can now finish it after recruiting the third role. The saved practice combo lasts until the first combo credit or level four. Older saves without a recorded pair use the first available duet. Once the wolf is down, East road bend remains available for practice. Surge restores mana to its two participants only.
+
+Rook and Mira accepted at 71 XP on seed 2048. After playing Alden’s campaign the [reloaded company](proofs/expedition-third-4Hd9cWkT/company.webp) had 83 XP, nine victories and no equipment drops. The [journal](proofs/expedition-third-4Hd9cWkT/journal.webp) showed Deep mend then Cinder at level three with the wolf and quest still pinned. Verified in headless Chrome on Metal at 1087 × 843 on port 23420 with the 26466 renderer and updated host.
+
+From server run go test ./cmd/mill_preview -run '^Test(FirstPair|PairAutoAndReload|SecondLantern.*|LanternFinishingBlow|ComboPromptAvailability|AbilityRoadmap.*)$' -count=1 -parallel=3 -v. All 15 top-level tests passed, including the three pair orders with the missing role joining, old saves, single-use credit and the real third campaign. Go vet for the package, make balance-sim and make validate-data passed.
+
 ## December 27 · Leading the wolf fight
 
 [The ordered pair results](proofs/expedition-wolf-pairs-GDb7X94H/results.csv) cover 54 default pairings from recruitment through Elin’s quest. The first attempt to save a combo for the wolf staggered it in 50 fights. Fenn with Rook, Oren with Rook, Fenn with Kest and Mira with Kest missed the heal. In the Fenn and Rook trace a wall blocked Mend, then automatic healing filled the gap.
