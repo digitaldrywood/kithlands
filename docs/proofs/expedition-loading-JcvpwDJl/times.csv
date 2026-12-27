@@ -1,0 +1,5 @@
+hero,visit,node_ready_ms,region_script_instance_ms,mesh_extraction_ms,attire_ms,initial_follow_ms,draw_ms,browser_reveal_ms
+brin,cold,2538,680,1,10,701,1206,6924
+brin,reload,1271,652,1,8,697,840,5475
+vara,cold,2343,684,1,19,635,1141,6604
+vara,reload,1524,658,1,19,604,864,5218

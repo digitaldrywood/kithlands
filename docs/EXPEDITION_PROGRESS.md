@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 27 · Where the browser waits
+
+I timed a private copy of browser build 26483 with Time.get_ticks_msec at the boundaries of region construction, template extraction, attire, the first camera follow and the first frame_post_draw. I ran node client/e2e/expedition-return.mjs 26486 brin --graphics --verify-seed and repeated with vara. Both clean loads and both reloads passed. The live preview has no timing instrumentation.
+
+The [four visits](proofs/expedition-loading-JcvpwDJl/times.csv) include two unthrottled reloads of 5.48 and 5.22 seconds. Godot startup through the expedition node’s _ready took 1.27–1.52 seconds from engine start. Loading and instantiating region.gd took 652–658 ms. Once loaded, extracting the five template libraries cost just 1 ms. Initial camera follow, which also streams the settlement, took 604–697 ms. The final wait for frame_post_draw was 840–864 ms. These intervals exclude other work and use a different clock origin from the browser reveal. Prioritize region dependencies and settlement construction over precomputing a mesh index.
+
+The full make test run from 42a4f201f passed. The mill_preview package took 1,815.738 seconds. Checksums confirmed that tactics.go, telegraph.go, trinkets.go and trinkets_test.go were unchanged during that run.
+
 ## December 27 · Vulkan on the tablet emulator
 
 The [Android QA launcher](EXPEDITION_ANDROID.md#compare-the-mobile-renderer) accepts QA_RENDERER=mobile. The standard export keeps Compatibility. I validated both signed exports, the invalid renderer failure and the unchanged default project settings in the APK. Android reported Vulkan 1.3.0 on the Apple M1 Max for the Mobile variant. Both runs used a private API 36 emulator and Sol’s party 5 m from the cotton wick.
