@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -25,8 +26,8 @@ type campaign struct {
 	pilesTaken, lootGold                      int
 	kills, droppedPiles, coinsOnly            int
 	gearDropped, questGear                    int
-	chests, chestGear, chestUpgrades          int
-	lootUpgrades, questUpgrades               int
+	chests                                    int
+	gearReceived, gearEquipped                map[string]int
 	upgradeSources                            map[string]string
 	ordinaryGear, eliteGear                   int
 	bossGear, otherGear                       int
@@ -94,15 +95,9 @@ func (c *campaign) input(cmd fieldCommand) {
 	wins, serial := c.f.Progress.Wins, c.f.LootSerial
 	items := len(c.f.Equipment)
 	v := pulse(c.f, cmd)
-	if len(c.f.Equipment) > items {
+	if len(c.f.Equipment) > items && !strings.HasPrefix(cmd.Action, "vault:withdraw:") {
 		for _, item := range c.f.Equipment[items:] {
-			for _, paid := range c.f.PaidQuests {
-				if paid.GearID != "" && paid.GearID == item.ID {
-					c.questGear++
-					c.trackGear(item.ID, "quest")
-					break
-				}
-			}
+			c.trackGear(item.ID, c.gearSource(item, cmd.Action, v.Events))
 		}
 	}
 	c.kills += c.f.Progress.Wins - wins
@@ -161,10 +156,6 @@ func (c *campaign) input(cmd fieldCommand) {
 	for _, hit := range v.Events {
 		if hit.Kind == "unseal" {
 			c.chests++
-			if v.LastLootGear != "" {
-				c.chestGear++
-				c.trackGear(v.LastLootGear, "chest")
-			}
 			c.t.Logf("Opened %s at %.1fs: %v", hit.Target, c.f.Elapsed, v.LootReceipt)
 		}
 		// The court matrix keeps the tank in party slot zero.
@@ -267,11 +258,64 @@ func (c *campaign) slowDecision() bool {
 	return c.relaxed || (c.relaxedParty && c.v.Combat && len(c.v.Party) == 3)
 }
 
+func (c *campaign) gearSource(item fieldItem, action string, events []fieldEvent) string {
+	if item.Heirloom != "" {
+		return "heirloom"
+	}
+	for id, paid := range c.f.PaidQuests {
+		if paid.GearID != item.ID {
+			continue
+		}
+		if strings.HasPrefix(id, detourID("")) {
+			return "detour"
+		}
+		return "quest"
+	}
+	for _, paid := range c.f.Recent {
+		if paid.GearID != item.ID {
+			continue
+		}
+		if slices.Contains(c.f.rescue.Return.TierNames, paid.Name) {
+			return "reckoning"
+		}
+		switch paid.Name {
+		case c.f.story(paid.GearHeroID).Resident:
+			return "resident"
+		case c.f.contract(paid.GearHeroID).Name:
+			return "contract"
+		default:
+			return "other reward"
+		}
+	}
+	for _, event := range events {
+		switch event.Kind {
+		case "pickup":
+			return "pickup"
+		case "unseal":
+			return "chest"
+		case "craft":
+			if event.GearID == item.ID {
+				return "craft"
+			}
+		}
+	}
+	if strings.HasPrefix(action, "order:") {
+		return "commission"
+	}
+	return "other"
+}
+
 func (c *campaign) trackGear(id, source string) {
 	if c.upgradeSources == nil {
 		c.upgradeSources = make(map[string]string)
+		c.gearReceived = make(map[string]int)
+		c.gearEquipped = make(map[string]int)
 	}
 	c.upgradeSources[id] = source
+	c.gearReceived[source]++
+	if source == "quest" {
+		c.questGear++
+	}
 }
 
 func (c *campaign) recordUpgrade(id string) {
@@ -283,14 +327,7 @@ func (c *campaign) recordUpgrade(id string) {
 		if g.ID != id || !g.Equipped || g.OwnerID == "" {
 			continue
 		}
-		switch source {
-		case "quest":
-			c.questUpgrades++
-		case "chest":
-			c.chestUpgrades++
-		default:
-			c.lootUpgrades++
-		}
+		c.gearEquipped[source]++
 		delete(c.upgradeSources, id)
 		c.t.Logf("Upgrade after %.1fs from %s: %s equipped %s in %s", c.f.Elapsed, source, g.OwnerID, g.Name, g.Slot)
 		return
@@ -333,7 +370,6 @@ func (c *campaign) turn(action string) {
 				switch {
 				case strings.HasPrefix(item.ID, "gear-"):
 					*gear++
-					c.trackGear(item.ID, "pickup")
 				case item.ID == "potion" && item.Delivery == "":
 					c.potionsTaken += item.Quantity
 				}
@@ -864,6 +900,28 @@ func TestFerryTrios(t *testing.T) {
 	})
 }
 
+func TestCampaignGearSources(t *testing.T) {
+	c := &campaign{t: t, f: fresh(t), low: 100, collectNearby: true}
+	d := c.f.story("alden")
+	c.tick("story:" + d.ID)
+	c.visit(d.stepID(-2))
+	c.tick("reply:" + d.ID + "-" + strconv.Itoa(d.Council.Correct))
+	if c.f.Marks["council:"+d.ID] == 0 || len(c.gearReceived) != 0 {
+		t.Fatal("resident supplies should not register as gear", c.gearReceived)
+	}
+	c.report("Resident")
+	runErrand(t, testGame(t), d, c, d.Detour.Rewards[0].Slot, false)
+	if c.gearReceived["detour"] != 1 || c.questGear != 0 || c.upgradeSources[errandGearID(d.ID)] != "detour" {
+		t.Fatal("expected one detour prize across the reload", c.gearReceived)
+	}
+	c.report("Detour")
+	legacy := fieldItem{ID: "gear-legacy"}
+	c.f.Recent = []questPayout{{GearID: legacy.ID, GearHeroID: d.ID, Name: d.Resident}}
+	if c.gearSource(legacy, "", nil) != "resident" {
+		t.Fatal("missed a legacy resident reward")
+	}
+}
+
 func TestFirstPartyCrossing(t *testing.T) {
 	for _, seed := range ferrySeeds() {
 		t.Run(strconv.FormatInt(seed, 10), func(t *testing.T) {
@@ -914,6 +972,9 @@ func firstPartyCrossing(t *testing.T, seed int64) {
 	p.refit()
 	p.visit("warden")
 	p.checkpoint("Party at Elin")
+	if p.gearReceived["heirloom"] != len(p.f.Lineup) || p.gearEquipped["heirloom"] > p.gearReceived["heirloom"] {
+		t.Fatal("incorrect recruitment gear accounting", p.gearReceived, p.gearEquipped)
+	}
 	if seed == 2048 {
 		for _, formation := range []string{"wedge", "column", "spread"} {
 			checkIdleCrossing(t, path, formation)
@@ -1630,10 +1691,16 @@ func (c *campaign) report(label string) {
 	c.t.Helper()
 	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
 	if c.collectNearby {
-		c.t.Logf("%s cumulative totals: %d combat wins, %d piles across all sources, %d coins only, %d equipment pieces", label, c.kills, c.droppedPiles, c.coinsOnly, c.gearDropped)
+		c.t.Logf("%s cumulative totals: %d combat wins, %d piles across all sources, %d coins only, %d gear dropped", label, c.kills, c.droppedPiles, c.coinsOnly, c.gearDropped)
 		c.t.Logf("%s cumulative nearby pickups: %d piles, %d gold, gear (ordinary %d, elite %d, boss %d, other %d), potions (picked up %d, carried %d)", label, c.pilesTaken, c.lootGold, c.ordinaryGear, c.eliteGear, c.bossGear, c.otherGear, c.potionsTaken, c.f.count("potion"))
-		c.t.Logf("%s cumulative chests and quests: %d gear from %d chests, %d from quest handoffs", label, c.chestGear, c.chests, c.questGear)
-		c.t.Logf("%s cumulative upgrades: %d from pickups, %d from chests, %d from quest handoffs", label, c.lootUpgrades, c.chestUpgrades, c.questUpgrades)
+		total, upgrades := 0, 0
+		var rows []string
+		for _, source := range slices.Sorted(maps.Keys(c.gearReceived)) {
+			total += c.gearReceived[source]
+			upgrades += c.gearEquipped[source]
+			rows = append(rows, fmt.Sprintf("%s %d/%d", source, c.gearReceived[source], c.gearEquipped[source]))
+		}
+		c.t.Logf("%s cumulative gear: %d acquired, %d upgrades equipped, %d chests opened. Acquired/equipped by source: %s", label, total, upgrades, c.chests, cmp.Or(strings.Join(rows, ", "), "none"))
 	}
 }
 
